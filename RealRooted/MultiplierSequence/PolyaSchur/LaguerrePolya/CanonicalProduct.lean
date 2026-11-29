@@ -357,7 +357,7 @@ private theorem exists_tendstoLocallyUniformly_canonicalProduct
   have hgc : Continuous g := by fun_prop
   have hG : TendstoLocallyUniformly (fun _ : ℕ => g) g Filter.atTop := fun u hu x =>
     ⟨Set.univ, Filter.univ_mem, Filter.Eventually.of_forall fun _ _ _ => refl_mem_uniformity hu⟩
-  have hcorrection := LaguerrePolya.tendstoLocallyUniformly_of_closedBall
+  have hcorrection := Complex.tendstoLocallyUniformly_of_closedBall
     (LaguerrePolya.tendstoUniformlyOn_correction a b y hy)
   have hconv := (hG.mul₀ hP hgc hPc).mul₀ hcorrection (hgc.mul hPc) continuous_const
   refine (hconv.congr ?_).congr_right ?_
