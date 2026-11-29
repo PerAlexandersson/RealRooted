@@ -425,6 +425,7 @@ public import RealRooted.CombinatorialExamples.PeakValues.Sharpness
 public import RealRooted.CombinatorialExamples.PeakValues.Stability
 public import RealRooted.CombinatorialExamples.PeakValues.TranslatedRecurrence
 public import RealRooted.CombinatorialExamples.PeakValues.WeightedInterleaving
+public import RealRooted.CombinatorialExamples.SecondOrderEulerianRecurrence
 public import RealRooted.CombinatorialExamples.Simsun
 public import RealRooted.CombinatorialExamples.SingletonFreeSetPartitions
 public import RealRooted.CombinatorialExamples.SmoothPermutationDescents
@@ -434,6 +435,7 @@ public import RealRooted.CombinatorialExamples.SturmDerangementsExc
 public import RealRooted.CombinatorialExamples.SuperEulerian
 public import RealRooted.CombinatorialExamples.Touchard
 public import RealRooted.CombinatorialExamples.TypeBEulerian
+public import RealRooted.CombinatorialExamples.TypeDEulerianInterlacing
 public import RealRooted.Combinatorics.BellCatalyticStates
 public import RealRooted.Combinatorics.ComparisonBottom
 public import RealRooted.Combinatorics.ComparisonBottomInsertion
