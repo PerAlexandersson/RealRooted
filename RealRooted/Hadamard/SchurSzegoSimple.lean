@@ -3,6 +3,8 @@ module
 public import RealRooted.HermiteBiehler.Basic
 public import Mathlib.Algebra.Polynomial.Eval.Degree
 public import RealRooted.NewtonAux
+import RealRooted.IteratedDerivativeShift
+import RealRooted.Hadamard.Grace
 import RealRooted.Hadamard.SchurSzegoMultiplicity
 import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 public import RealRooted.Hadamard.Basic
@@ -41,245 +43,75 @@ namespace SchurSzegoAristotle
 private noncomputable def compC (n : ℕ) (P : ℂ[X]) (Q : ℝ[X]) : ℂ[X] :=
   ∑ k ∈ range (n + 1), monomial k (P.coeff k * (Q.coeff k : ℂ) / (n.choose k : ℂ))
 
-private theorem eval_compC (n : ℕ) (P : ℂ[X]) (Q : ℝ[X]) (x : ℂ) :
-    (compC n P Q).eval x =
-      ∑ k ∈ range (n + 1), P.coeff k * (Q.coeff k : ℂ) / (n.choose k : ℂ) * x ^ k := by
-  simp [compC, eval_finsetSum, eval_monomial]
-
-/-- Polar derivative `N P + (ζ - X) P'`. -/
-private noncomputable def polarDeriv (N : ℕ) (ζ : ℂ) (P : ℂ[X]) : ℂ[X] :=
-  C (N : ℂ) * P + (C ζ - X) * derivative P
-
-private theorem coeff_polarDeriv (N : ℕ) (ζ : ℂ) (P : ℂ[X]) (k : ℕ) :
-    (polarDeriv N ζ P).coeff k =
-      ((N : ℂ) - k) * P.coeff k + ζ * ((k : ℂ) + 1) * P.coeff (k + 1) := by
-  simp only [polarDeriv, coeff_add, coeff_C_mul, sub_mul, coeff_sub,
-    coeff_X_mul_derivative, coeff_derivative]
-  ring
-
-private theorem natDegree_polarDeriv_le {n : ℕ} (ζ : ℂ) {P : ℂ[X]}
-    (hP : P.natDegree ≤ n + 1) :
-    (polarDeriv (n + 1) ζ P).natDegree ≤ n := by
-  rw [natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  have hk' : n + 1 ≤ k := by exact_mod_cast hk
-  rw [coeff_polarDeriv, coeff_eq_zero_of_natDegree_lt (show P.natDegree < k + 1 by lia)]
-  rcases Nat.eq_or_lt_of_le hk' with h | h
-  · subst h; push_cast; ring
-  · rw [coeff_eq_zero_of_natDegree_lt (show P.natDegree < k by lia)]; ring
-
-/-- The basic inequality for a single root in the closed lower half-plane. -/
-private theorem term_ineq {z τ : ℂ} (hτ : τ.im ≤ 0) :
-    z.im * Complex.normSq (1 / (z - τ)) ≤ -(1 / (z - τ)).im := by
-  set u := z - τ with hu
-  by_cases h0 : u = 0
-  · simp [h0]
-  have hpos : 0 < Complex.normSq u := Complex.normSq_pos.mpr h0
-  have him : u.im = z.im - τ.im := by simp [hu]
-  rw [one_div, Complex.normSq_inv, Complex.inv_im, neg_div, neg_neg, ← div_eq_mul_inv]
-  exact div_le_div_of_nonneg_right (by linarith) hpos.le
-
-/-- The key inequality for the logarithmic derivative. -/
-private theorem logDeriv_ineq (s : Multiset ℂ) {z : ℂ} (hz : 0 < z.im)
-    (hs : ∀ τ ∈ s, τ.im ≤ 0) :
-    z.im * Complex.normSq (s.map fun τ => 1 / (z - τ)).sum ≤
-      -(Multiset.card s : ℝ) * ((s.map fun τ => 1 / (z - τ)).sum).im := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons τ s ih =>
-    have ih' := ih fun t ht => hs t (Multiset.mem_cons_of_mem ht)
-    have hτ := term_ineq (z := z) (hs τ (Multiset.mem_cons_self τ s))
-    simp only [Multiset.map_cons, Multiset.sum_cons, Multiset.card_cons]
-    set w := 1 / (z - τ)
-    set S := (s.map fun τ => 1 / (z - τ)).sum
-    set d : ℝ := (Multiset.card s : ℝ)
-    have hd : 0 ≤ d := Nat.cast_nonneg _
-    rw [Complex.normSq_apply] at hτ ih' ⊢
-    simp only [Complex.add_re, Complex.add_im] at ⊢
-    push_cast
-    have key : 0 ≤ (d * w.re - S.re) ^ 2 + (d * w.im - S.im) ^ 2 := by positivity
-    rcases hd.lt_or_eq with hd | hd
-    · have : d * (z.im * ((w.re + S.re) * (w.re + S.re) + (w.im + S.im) * (w.im + S.im))) ≤
-          d * (-(d + 1) * (w.im + S.im)) := by
-        nlinarith [hz.le, mul_le_mul_of_nonneg_left hτ (by linarith : (0:ℝ) ≤ d + 1),
-          mul_le_mul_of_nonneg_left hτ hd.le]
-      exact le_of_mul_le_mul_left this hd
-    · have hc : ((Multiset.card s : ℕ) : ℝ) = 0 := hd.symm
-      rw [← hd] at ih'
-      rw [hc]
-      have hS : S.re * S.re + S.im * S.im = 0 := by
-        nlinarith [mul_self_nonneg S.re, mul_self_nonneg S.im,
-          mul_nonneg hz.le (add_nonneg (mul_self_nonneg S.re) (mul_self_nonneg S.im))]
-      have hre : S.re = 0 := by nlinarith [sq_nonneg S.re, sq_nonneg S.im]
-      have him : S.im = 0 := by nlinarith [sq_nonneg S.re, sq_nonneg S.im]
-      rw [hre, him]; linarith
-
-/-- Laguerre's theorem on polar derivatives for the upper half-plane. -/
-private theorem polarDeriv_ne_zero {N : ℕ} (hN : 1 ≤ N) {P : ℂ[X]} (hPdeg : P.natDegree ≤ N)
-    (hP : ∀ z : ℂ, 0 < z.im → P.eval z ≠ 0) {ζ : ℂ} (hζ : 0 < ζ.im) {z : ℂ}
-    (hz : 0 < z.im) :
-    (polarDeriv N ζ P).eval z ≠ 0 := by
-  have hP0 : P ≠ 0 := by
-    rintro rfl; exact hP Complex.I (by simp) (by simp)
-  have hs : P.Splits := IsAlgClosed.splits P
-  have hroots : ∀ τ ∈ P.roots, τ.im ≤ 0 := by
-    intro τ hτ; by_contra h; push Not at h; exact hP τ h ((mem_roots hP0).mp hτ)
-  have hPz : P.eval z ≠ 0 := hP z hz
-  set S := (P.roots.map fun τ => 1 / (z - τ)).sum with hSdef
-  have hS : P.derivative.eval z = P.eval z * S := hs.eval_derivative_eq_eval_mul_sum hPz
-  have hineq := logDeriv_ineq P.roots hz hroots
-  rw [← hSdef] at hineq
-  have hcard : (Multiset.card P.roots : ℝ) ≤ N := by
-    have := card_roots' P; exact_mod_cast this.trans hPdeg
-  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  intro h
-  rw [polarDeriv, eval_add, eval_mul, eval_C, eval_mul, eval_sub, eval_C, eval_X, hS] at h
-  have h2 : (N : ℂ) + (ζ - z) * S = 0 := by
-    have : P.eval z * ((N : ℂ) + (ζ - z) * S) = 0 := by rw [← h]; ring
-    exact (mul_eq_zero.mp this).resolve_left hPz
-  have hre := congrArg Complex.re h2
-  have him := congrArg Complex.im h2
-  simp only [Complex.add_re, Complex.natCast_re, Complex.mul_re, Complex.sub_re,
-    Complex.sub_im, Complex.zero_re, Complex.add_im, Complex.natCast_im, Complex.mul_im,
-    Complex.zero_im, zero_add] at hre him
-  rw [Complex.normSq_apply] at hineq
-  have key : (ζ.im - z.im) * (S.re * S.re + S.im * S.im) = N * S.im := by
-    linear_combination S.re * him - S.im * hre
-  have hSne : S ≠ 0 := fun hS => by simp [hS] at hre; linarith
-  have hS0 : 0 < S.re * S.re + S.im * S.im := by
-    simpa [Complex.normSq_apply] using Complex.normSq_pos.mpr hSne
-  have hcard0 : (0 : ℝ) ≤ Multiset.card P.roots := Nat.cast_nonneg _
-  have hSim : S.im ≤ 0 := by
-    by_contra h4; push Not at h4; nlinarith [mul_pos hz hS0]
-  have h5 : (N : ℝ) * S.im ≤ (Multiset.card P.roots : ℝ) * S.im :=
-    mul_le_mul_of_nonpos_right hcard hSim
-  nlinarith [mul_pos hζ hS0]
-
-/-- The pointwise recursion for the composition. -/
-private theorem compC_recursion (n : ℕ) (P : ℂ[X]) (Q1 : ℝ[X])
-    (hQ1 : Q1.natDegree ≤ n) {β : ℝ} (hβ : β ≠ 0) (x : ℂ) :
-    ((n : ℂ) + 1) * (compC (n + 1) P ((X + C β) * Q1)).eval x =
-      (β : ℂ) * (compC n (polarDeriv (n + 1) (x / β) P) Q1).eval x := by
-  have hβ' : (β : ℂ) ≠ 0 := by exact_mod_cast hβ
-  have hch : ∀ k ≤ n, ((n.choose k : ℕ) : ℂ) ≠ 0 := fun k hk => by
-    exact_mod_cast (Nat.choose_pos hk).ne'
-  have hch1 : ∀ k ≤ n + 1, (((n + 1).choose k : ℕ) : ℂ) ≠ 0 := fun k hk => by
-    exact_mod_cast (Nat.choose_pos hk).ne'
-  have hid1 : ∀ k ≤ n, ((n : ℂ) + 1) * ((n.choose k : ℕ) : ℂ) =
-      (((n : ℂ) + 1) - k) * (((n + 1).choose k : ℕ) : ℂ) := by
-    intro k hk
-    have h := Nat.choose_mul_succ_eq n k
-    have h' : ((n.choose k * (n + 1) : ℕ) : ℂ) =
-        (((n + 1).choose k * (n + 1 - k) : ℕ) : ℂ) := by
-      rw [h]
-    push_cast [Nat.cast_sub (show k ≤ n + 1 by lia)] at h'
-    linear_combination h'
-  have hid2 : ∀ k ≤ n, ((n : ℂ) + 1) * ((n.choose k : ℕ) : ℂ) =
-      ((k : ℂ) + 1) * (((n + 1).choose (k + 1) : ℕ) : ℂ) := by
-    intro k hk
-    have h := Nat.add_one_mul_choose_eq n k
-    have h' : (((n + 1) * n.choose k : ℕ) : ℂ) =
-        (((n + 1).choose (k + 1) * (k + 1) : ℕ) : ℂ) := by
-      rw [h]
-    push_cast at h'
-    linear_combination h'
-  rw [eval_compC, eval_compC]
-  have hQ : ∀ k, ((((X + C β) * Q1).coeff k : ℝ) : ℂ) =
-      (((X * Q1).coeff k : ℝ) : ℂ) + (β : ℂ) * ((Q1.coeff k : ℝ) : ℂ) := by
-    intro k; rw [add_mul, coeff_add, coeff_C_mul]; push_cast; ring
-  have hL : ∑ k ∈ range (n + 1 + 1), P.coeff k * ((((X + C β) * Q1).coeff k : ℝ) : ℂ) /
-      (((n + 1).choose k : ℕ) : ℂ) * x ^ k =
-      ∑ k ∈ range (n + 1 + 1), P.coeff k * (((X * Q1).coeff k : ℝ) : ℂ) /
-        (((n + 1).choose k : ℕ) : ℂ) * x ^ k +
-      ∑ k ∈ range (n + 1 + 1), (β : ℂ) * P.coeff k * ((Q1.coeff k : ℝ) : ℂ) /
-        (((n + 1).choose k : ℕ) : ℂ) * x ^ k := by
-    rw [← sum_add_distrib]; refine sum_congr rfl fun k _ => ?_; rw [hQ]; ring
-  have hR : (β : ℂ) * ∑ k ∈ range (n + 1), (polarDeriv (n + 1) (x / β) P).coeff k *
-      ((Q1.coeff k : ℝ) : ℂ) / ((n.choose k : ℕ) : ℂ) * x ^ k =
-      ∑ k ∈ range (n + 1),
-        (β : ℂ) * (((n : ℂ) + 1) - k) * P.coeff k * ((Q1.coeff k : ℝ) : ℂ) /
-        ((n.choose k : ℕ) : ℂ) * x ^ k +
-      ∑ k ∈ range (n + 1), x * ((k : ℂ) + 1) * P.coeff (k + 1) * ((Q1.coeff k : ℝ) : ℂ) /
-        ((n.choose k : ℕ) : ℂ) * x ^ k := by
-    rw [mul_sum, ← sum_add_distrib]; refine sum_congr rfl fun k _ => ?_
-    rw [coeff_polarDeriv]; push_cast; field_simp
-  rw [hL, hR, mul_add, add_comm]
-  congr 1
-  · -- the part with `β * Q1`
-    rw [mul_sum, sum_range_succ, coeff_eq_zero_of_natDegree_lt (show Q1.natDegree < n + 1 by lia)]
-    simp only [Complex.ofReal_zero, mul_zero, zero_div, zero_mul, add_zero]
-    refine sum_congr rfl fun k hk => ?_
-    have hk' : k ≤ n := by simp at hk; lia
-    have e : ((n : ℂ) + 1) / (((n + 1).choose k : ℕ) : ℂ) =
-        ((n : ℂ) + 1 - k) / ((n.choose k : ℕ) : ℂ) := by
-      rw [div_eq_div_iff (hch1 k (by lia)) (hch k hk')]; linear_combination hid1 k hk'
-    calc ((n : ℂ) + 1) * ((β : ℂ) * P.coeff k * ((Q1.coeff k : ℝ) : ℂ) /
-          (((n + 1).choose k : ℕ) : ℂ) * x ^ k)
-        = (β : ℂ) * P.coeff k * ((Q1.coeff k : ℝ) : ℂ) * x ^ k *
-          (((n : ℂ) + 1) / (((n + 1).choose k : ℕ) : ℂ)) := by ring
-      _ = _ := by rw [e]; ring
-  · -- the part with `X * Q1`
-    rw [mul_sum, sum_range_succ']
-    simp only [coeff_X_mul_zero, Complex.ofReal_zero, mul_zero, zero_div, zero_mul, add_zero]
-    refine sum_congr rfl fun k hk => ?_
-    have hk' : k ≤ n := by simp at hk; lia
-    rw [coeff_X_mul]
-    have e : ((n : ℂ) + 1) / (((n + 1).choose (k + 1) : ℕ) : ℂ) =
-        ((k : ℂ) + 1) / ((n.choose k : ℕ) : ℂ) := by
-      rw [div_eq_div_iff (hch1 (k + 1) (by lia)) (hch k hk')]; linear_combination hid2 k hk'
-    calc ((n : ℂ) + 1) * (P.coeff (k + 1) * ((Q1.coeff k : ℝ) : ℂ) /
-          (((n + 1).choose (k + 1) : ℕ) : ℂ) * x ^ (k + 1))
-        = x * P.coeff (k + 1) * ((Q1.coeff k : ℝ) : ℂ) * x ^ k *
-          (((n : ℂ) + 1) / (((n + 1).choose (k + 1) : ℕ) : ℂ)) := by ring
-      _ = _ := by rw [e]; ring
-
 /-- Stability of the Schur–Szegő composition. -/
 private theorem compC_ne_zero : ∀ (n : ℕ) (Q : ℝ[X]),
     Q ≠ 0 → Q.natDegree = n → Q.Splits →
     (∀ b ∈ Q.roots, b < 0) → ∀ P : ℂ[X], P.natDegree ≤ n →
     (∀ z : ℂ, 0 < z.im → P.eval z ≠ 0) → ∀ x : ℂ,
     0 < x.im → (compC n P Q).eval x ≠ 0 := by
-  intro n
-  induction n with
-  | zero =>
-    intro Q hQ0 hQn _ _ P hP hPH x hx
-    have hP0 : P.coeff 0 ≠ 0 := by
-      have := hPH Complex.I (by simp); rwa [eq_C_of_natDegree_le_zero hP, eval_C] at this
-    have hQc : Q.coeff 0 ≠ 0 := by
-      intro h; apply hQ0; rw [eq_C_of_natDegree_eq_zero hQn, h, C_0]
-    rw [eval_compC]; simp [hP0, hQc]
-  | succ n ih =>
-    intro Q hQ0 hQn hQs hneg P hP hPH x hx
-    have hcard : Q.roots.card = n + 1 := by rw [← hQn]; exact hQs.natDegree_eq_card_roots.symm
-    obtain ⟨b, hb⟩ : ∃ b, b ∈ Q.roots := Multiset.card_pos_iff_exists_mem.mp (by lia)
-    have hbneg := hneg b hb
-    set Q1 := Q /ₘ (X - C b) with hQ1def
-    have hQeq : (X - C b) * Q1 = Q := mul_divByMonic_eq_iff_isRoot.mpr (isRoot_of_mem_roots hb)
-    have hQ10 : Q1 ≠ 0 := fun h => by rw [h, mul_zero] at hQeq; exact hQ0 hQeq.symm
-    have hQ1n : Q1.natDegree = n := by
-      have := natDegree_mul (X_sub_C_ne_zero b) hQ10
-      rw [hQeq, natDegree_X_sub_C, hQn] at this; lia
-    have hQ1s : Q1.Splits := Splits.of_dvd hQs hQ0 ⟨X - C b, by rw [mul_comm]; exact hQeq.symm⟩
-    have hQ1neg : ∀ c ∈ Q1.roots, c < 0 := by
-      intro c hc; apply hneg
-      rw [← hQeq, roots_mul (by rw [hQeq]; exact hQ0)]
-      exact Multiset.mem_add.mpr (Or.inr hc)
-    have hβ : 0 < -b := by linarith
-    have hXb : X + C (-b) = X - C b := by rw [C_neg, ← sub_eq_add_neg]
-    have hrec := compC_recursion n P Q1 hQ1n.le hβ.ne' x
-    rw [hXb, hQeq] at hrec
-    have hζ : 0 < (x / ((-b : ℝ) : ℂ)).im := by rw [Complex.div_ofReal_im]; positivity
-    have hpd : ∀ z : ℂ,
-        0 < z.im → (polarDeriv (n + 1) (x / ((-b : ℝ) : ℂ)) P).eval z ≠ 0 :=
-      fun z hz => polarDeriv_ne_zero (N := n + 1) (by lia) hP hPH hζ hz
-    have hne := ih Q1 hQ10 hQ1n hQ1s hQ1neg (polarDeriv (n + 1) (x / ((-b : ℝ) : ℂ)) P)
-      (natDegree_polarDeriv_le _ hP) hpd x hx
-    intro h0
-    push_cast at hrec
-    rw [h0, mul_zero] at hrec
-    have hb' : (-(b : ℂ)) ≠ 0 := by rw [neg_ne_zero]; exact_mod_cast hbneg.ne
-    push_cast at hne
-    exact hne ((mul_eq_zero.mp hrec.symm).resolve_left hb')
+  intro n Q hQ0 hQn hQs hneg P hP hPH x hx
+  obtain ⟨F, hF⟩ := RealRooted.exists_binomialLift_eq P hP
+  obtain ⟨G, hG⟩ := RealRooted.exists_binomialLift_eq (Q.map Complex.ofRealHom)
+    (by rw [natDegree_map_eq_of_injective Complex.ofReal_injective, hQn])
+  have hQ00 : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by
+    simp only [coeff_map, Complex.ofRealHom_eq_coe, Complex.ofReal_ne_zero]
+    rw [coeff_zero_eq_eval_zero]
+    intro hzero
+    exact (lt_irrefl 0) (hneg 0 ((mem_roots hQ0).mpr hzero))
+  have htw := RealRooted.natDegree_binomialLift_apolarTwist n x hG hQ00
+  intro hzero
+  have hsum : ∑ k ∈ range (n + 1),
+      (n.choose k : ℂ) * F.coeff k * G.coeff k * x ^ k = 0 := by
+    have heval : (compC n P Q).eval x = ∑ k ∈ range (n + 1),
+        P.coeff k * (Q.coeff k : ℂ) / (n.choose k : ℂ) * x ^ k := by
+      simp [compC, eval_finsetSum, eval_monomial]
+    rw [heval] at hzero
+    convert hzero using 1
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hk' : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+    have hFk : (n.choose k : ℂ) * F.coeff k = P.coeff k := by
+      simpa only [RealRooted.coeff_binomialLift, ite_eq_left hk'] using
+        congrArg (fun p => p.coeff k) hF
+    have hGk : (n.choose k : ℂ) * G.coeff k = (Q.coeff k : ℂ) := by
+      simpa only [RealRooted.coeff_binomialLift, ite_eq_left hk', coeff_map,
+        Complex.ofRealHom_eq_coe]
+        using congrArg (fun p => p.coeff k) hG
+    rw [← hFk, ← hGk]
+    field_simp [Nat.cast_choose_ne_zero (R := ℂ) hk']
+  have hroots : (RealRooted.binomialLift n F).RootsIn (RealRooted.lowerHalf 0) := by
+    rw [hF]
+    intro z hz
+    exact le_of_not_gt (fun h => hPH z h hz)
+  obtain ⟨w, hwroot, hwmem⟩ := RealRooted.grace_apolarity_lowerHalf (hF ▸ hP) htw
+    ((RealRooted.areApolar_apolarTwist_iff n F G x).mpr hsum) hroots
+  have hGtop : G.coeff n = (Q.map Complex.ofRealHom).coeff n := by
+    simpa only [RealRooted.coeff_binomialLift, Nat.choose_self, Nat.cast_one, one_mul,
+      ite_eq_left le_rfl]
+      using congrArg (fun p => p.coeff n) hG
+  have hGnz : G.coeff n ≠ 0 := by
+    rw [hGtop, coeff_map, Complex.ofRealHom_eq_coe, ← hQn, coeff_natDegree]
+    exact Complex.ofReal_ne_zero.mpr (leadingCoeff_ne_zero.mpr hQ0)
+  have hwne : w ≠ 0 := by
+    rintro rfl
+    have hconst : (RealRooted.binomialLift n (RealRooted.apolarTwist n x G)).coeff 0 ≠ 0 := by
+      simp only [RealRooted.coeff_binomialLift, Nat.choose_zero_right, Nat.cast_one, one_mul,
+        RealRooted.coeff_apolarTwist, Nat.sub_zero]
+      exact mul_ne_zero (mul_ne_zero (neg_one_pow_ne_zero _) hGnz)
+        (pow_ne_zero _ (by intro h; simp [h] at hx))
+    exact hconst (by simpa only [coeff_zero_eq_eval_zero] using hwroot.eq_zero)
+  have hQr := (RealRooted.isRoot_binomialLift_apolarTwist_iff n x G hwne).mp hwroot
+  rw [hG] at hQr
+  obtain ⟨r, hr⟩ : ∃ r : ℝ, (r : ℂ) = -x / w := hQs.mem_range_of_isRoot hQ0 hQr
+  have hrroot : Q.IsRoot r := by
+    rw [← hr] at hQr
+    exact hQr.of_map Complex.ofReal_injective
+  have hrneg := hneg r ((mem_roots hQ0).mpr hrroot)
+  have him := congrArg Complex.im ((eq_div_iff hwne).mp hr)
+  simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
+    Complex.neg_im] at him
+  change w.im ≤ 0 at hwmem
+  nlinarith
 
 private theorem hb_prod (s : Multiset ℂ) (hs : ∀ τ ∈ s, τ.im ≤ 0) (x : ℝ) :
     ((s.map fun τ => X - C τ).prod.derivative.eval (x : ℂ) *
@@ -341,59 +173,14 @@ open Polynomial
 
 namespace SchurSzegoAristotle
 
-/-- Laguerre's inequality for products of linear factors. -/
-private theorem laguerre_prod (s : Multiset ℝ) (x : ℝ) :
-    0 ≤ ((s.map fun a => X - C a).prod.derivative.eval x) ^ 2 -
-        (s.map fun a => X - C a).prod.eval x *
-          (s.map fun a => X - C a).prod.derivative.derivative.eval x ∧
-    (s ≠ 0 → (s.map fun a => X - C a).prod.eval x ≠ 0 →
-      0 < ((s.map fun a => X - C a).prod.derivative.eval x) ^ 2 -
-        (s.map fun a => X - C a).prod.eval x *
-          (s.map fun a => X - C a).prod.derivative.derivative.eval x) := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-    obtain ⟨ih1, -⟩ := ih
-    set G := (s.map fun a => X - C a).prod with hG
-    simp only [Multiset.map_cons, Multiset.prod_cons]
-    rw [← hG]
-    have key : ((((X - C a) * G).derivative.eval x) ^ 2 -
-        ((X - C a) * G).eval x * ((X - C a) * G).derivative.derivative.eval x) =
-        (G.eval x) ^ 2 + (x - a) ^ 2 * ((G.derivative.eval x) ^ 2 -
-          G.eval x * G.derivative.derivative.eval x) := by
-      simp only [derivative_mul, derivative_add, derivative_sub, derivative_X, derivative_C,
-        sub_zero, one_mul, eval_add, eval_mul, eval_sub, eval_X, eval_C]
-      ring
-    rw [key]
-    refine ⟨by positivity, fun _ hx => ?_⟩
-    have hGx : G.eval x ≠ 0 := fun h => hx (by simp [h])
-    nlinarith [sq_pos_of_ne_zero hGx, sq_nonneg (x - a)]
-
 /-- If a split real polynomial of positive degree has `p'(x) = p''(x) = 0`, then `p(x) = 0`. -/
 private theorem eval_eq_zero_of_derivs {p : ℝ[X]} (hp : p.Splits)
     (hdeg : 0 < p.natDegree) {x : ℝ}
     (h1 : p.derivative.eval x = 0) (h2 : p.derivative.derivative.eval x = 0) :
     p.eval x = 0 := by
   by_contra hx
-  have hroots : p.roots ≠ 0 := by
-    intro h
-    have := hp.natDegree_eq_card_roots
-    rw [h] at this; simp at this; lia
-  obtain ⟨c, F, hpF, hFdef⟩ :
-      ∃ c F, p = C c * F ∧ F = (p.roots.map fun a => X - C a).prod :=
-    ⟨_, _, hp.eq_prod_roots, rfl⟩
-  have hFx : F.eval x ≠ 0 := fun h => hx (by rw [hpF]; simp [h])
-  have hstrict := (laguerre_prod p.roots x).2 hroots (hFdef ▸ hFx)
-  rw [← hFdef] at hstrict
-  have hc : c ≠ 0 := by rintro rfl; apply hx; rw [hpF]; simp
-  have e : (p.derivative.eval x) ^ 2 - p.eval x * p.derivative.derivative.eval x =
-      c ^ 2 * ((F.derivative.eval x) ^ 2 - F.eval x *
-        F.derivative.derivative.eval x) := by
-    rw [hpF]
-    simp only [derivative_mul, derivative_C, zero_mul, zero_add, eval_mul, eval_C]
-    ring
-  rw [h1, h2] at e
-  nlinarith [mul_pos (sq_pos_of_ne_zero hc) hstrict]
+  have hstrict := RealRooted.deriv2_mul_lt_deriv_sq_at_non_root hp hdeg hx
+  simp only [h1, h2, zero_mul, zero_pow (by decide : 2 ≠ 0), lt_self_iff_false] at hstrict
 
 /-- Coefficients of iterated derivatives. -/
 private theorem coeff_iterate_derivative_real (p : ℝ[X]) (k m : ℕ) :

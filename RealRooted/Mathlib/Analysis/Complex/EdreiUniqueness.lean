@@ -12,7 +12,6 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Normed.Group.Tannery
-import RealRooted.Mathlib.Topology.Algebra.InfiniteSum.FiberCardinality
 
 /-!
 # Uniqueness of Edrei–Thoma parameters
@@ -75,7 +74,12 @@ private lemma encard_eq_cnt {u : ℕ → ℝ} (su : Summable u) {t : ℝ} (ht : 
 /-- Fiberwise regrouping of a sum. -/
 private lemma hasSum_cnt {u : ℕ → ℝ} (g : ℝ → ℝ) (hs : Summable (fun i => g (u i))) :
     HasSum (fun t => (cnt u t : ℝ) * g t) (∑' i, g (u i)) := by
-  simpa only [cnt, Set.coe_ofPred] using hs.hasSum_natCard_fiber_mul (u := u) (g := g)
+  convert hs.hasSum.tsum_fiberwise u using 1
+  funext t
+  have hconst : (fun i : u ⁻¹' {t} => g (u i)) = fun _ => g t :=
+    funext fun i => congrArg g i.property
+  rw [hconst, tsum_const, nsmul_eq_mul]
+  rfl
 
 /-- Equal power sums make the signed fiber-count moment sum vanish. -/
 private lemma hasSum_cnt_diff {u₁ u₂ v₁ v₂ : ℕ → ℝ}
@@ -559,3 +563,4 @@ theorem params_eq_of_edreiFunction_eq {C₁ C₂ γ₁ γ₂ : ℝ} {k₁ k₂ :
   · rw [encard_eq_cnt sβ₁ ht, encard_eq_cnt sβ₂ ht, (hcnt t ht).2]
 
 end Complex.EdreiThoma
+

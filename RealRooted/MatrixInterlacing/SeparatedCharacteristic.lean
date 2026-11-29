@@ -126,38 +126,6 @@ private lemma interl_separatedCharacteristicConstant_affineMulX
   simp only [C_add, C_mul]
   ring
 
-private lemma interl_separatedCharacteristicConstant_pencils
-    {A B c D s t : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hc : 0 ≤ c) (hD : 0 ≤ D) (hdet : B * c ≤ A * D)
-    (hs : 0 < s) :
-    Interl ((C s * X + C t) * C B + C D)
-      ((C s * X + C t) * C A + C c) := by
-  by_cases hB0 : B = 0
-  · by_cases hA0 : A = 0
-    · simp [hB0, hA0, interl_C_C]
-    · refine interl_congr (p' := C D)
-        (q' := C (s * A) * X + C (t * A + c)) ?_ ?_ ?_
-      · simp [hB0]
-      · simp only [C_add, C_mul]
-        ring
-      · exact interl_C_affine_linear (mul_pos hs (lt_of_le_of_ne hA (Ne.symm hA0)))
-  have hBpos : 0 < B := lt_of_le_of_ne hB (Ne.symm hB0)
-  by_cases hA0 : A = 0
-  · have hc0 : c = 0 := by nlinarith
-    simp [hA0, hc0, interl_zero_right]
-  have hApos : 0 < A := lt_of_le_of_ne hA (Ne.symm hA0)
-  refine interl_congr
-    (p' := C (s * B) * X + C (t * B + D))
-    (q' := C (s * A) * X + C (t * A + c)) ?_ ?_ ?_
-  · simp only [C_add, C_mul]
-    ring
-  · simp only [C_add, C_mul]
-    ring
-  · apply interl_affine_linear_affine_linear_of_cross
-    · exact mul_pos hs hBpos
-    · exact mul_pos hs hApos
-    · nlinarith [mul_nonneg hs.le (sub_nonneg.mpr hdet)]
-
 private lemma interl_separatedCharacteristicAffineX_self
     {A E s t : ℝ} (hA : 0 ≤ A) (hs : 0 < s) :
     Interl ((C s * X + C t) * C A + (X + C E))
@@ -241,24 +209,21 @@ private lemma separatedCharacteristicScalarEntry_det_nonneg {h m : ℕ}
         separatedCharacteristicScalarEntry a b i₂ j₂ := by
   have ht₁ := separatedCharacteristicTailCoeff_nonpos hb j₁
   have ht₂ := separatedCharacteristicTailCoeff_nonpos hb j₂
-  have hu₁ : 0 ≤ a j₁ - separatedCharacteristicTailCoeff b j₁ := by
-    linarith [ha j₁]
-  have hu₂ : 0 ≤ a j₂ - separatedCharacteristicTailCoeff b j₂ := by
-    linarith [ha j₂]
-  have huu : 0 ≤ (a j₁ - separatedCharacteristicTailCoeff b j₁) *
-      (a j₂ - separatedCharacteristicTailCoeff b j₂) := mul_nonneg hu₁ hu₂
-  have hua₁ : 0 ≤ (a j₂ - separatedCharacteristicTailCoeff b j₂) * a j₁ :=
-    mul_nonneg hu₂ (ha j₁)
-  have hua₂ : 0 ≤ a j₁ * (a j₂ - separatedCharacteristicTailCoeff b j₂) :=
-    mul_nonneg (ha j₁) hu₂
-  have hua₃ : 0 ≤ (a j₁ - separatedCharacteristicTailCoeff b j₁) * a j₂ :=
-    mul_nonneg hu₁ (ha j₂)
-  have haa : 0 ≤ a j₁ * a j₂ := mul_nonneg (ha j₁) (ha j₂)
-  have htailprod : 0 ≤ (a j₂ - separatedCharacteristicTailCoeff b j₂) *
-      (-separatedCharacteristicTailCoeff b j₁) :=
-    mul_nonneg hu₂ (neg_nonneg.mpr ht₁)
+  have ha₁ := ha j₁
+  have ha₂ := ha j₂
+  have hu₁ : 0 ≤ a j₁ - separatedCharacteristicTailCoeff b j₁ := by linarith
+  have hu₂ : 0 ≤ a j₂ - separatedCharacteristicTailCoeff b j₂ := by linarith
+  have hprod : 0 ≤ (a j₁ - separatedCharacteristicTailCoeff b j₁) *
+      (a j₂ - separatedCharacteristicTailCoeff b j₂) ∧
+      0 ≤ (a j₁ - separatedCharacteristicTailCoeff b j₁) * a j₂ ∧
+      0 ≤ (a j₂ - separatedCharacteristicTailCoeff b j₂) * a j₁ ∧
+      0 ≤ a j₁ * a j₂ ∧
+      0 ≤ (a j₂ - separatedCharacteristicTailCoeff b j₂) *
+        (-separatedCharacteristicTailCoeff b j₁) :=
+    ⟨mul_nonneg hu₁ hu₂, mul_nonneg hu₁ ha₂, mul_nonneg hu₂ ha₁,
+      mul_nonneg ha₁ ha₂, mul_nonneg hu₂ (neg_nonneg.mpr ht₁)⟩
   unfold separatedCharacteristicScalarEntry
-  split_ifs <;> simp_all <;> grind
+  split_ifs <;> simp_all only [zero_mul, mul_zero] <;> grind
 
 private def separatedCharacteristicConstantEntry {h m : ℕ}
     (a : Fin (h + m) → ℝ) (b : Fin m → ℝ)
@@ -398,9 +363,9 @@ private lemma separatedCharacteristicFinMatrix_has2x2 {h m : ℕ}
     ha hb i₁ i₂ j₁ j₂ hi hj
   by_cases hi₁ : (i₁ : ℕ) + 1 < h
   · by_cases hi₂ : (i₂ : ℕ) + 1 < h
-    · simpa [hi₁, hi₂] using interl_separatedCharacteristicConstant_pencils
+    · simpa [hi₁, hi₂] using interl_const_entries_affine_of_det_nonneg
         (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₁)
-        (hnonneg i₂ j₂) hdet hs
+        (hnonneg i₂ j₂) hs hdet
     · by_cases hj10 : (j₁ : ℕ) = 0
       · by_cases hj20 : (j₂ : ℕ) = 0
         · have hj_eq : j₁ = j₂ := Fin.ext (by lia)
@@ -417,9 +382,9 @@ private lemma separatedCharacteristicFinMatrix_has2x2 {h m : ℕ}
               (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₂) hs ht
       · have hj20 : (j₂ : ℕ) ≠ 0 := by lia
         simpa [hi₁, hi₂, hj10, hj20] using
-          interl_separatedCharacteristicConstant_pencils
+          interl_const_entries_affine_of_det_nonneg
             (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₁)
-            (hnonneg i₂ j₂) hdet hs
+            (hnonneg i₂ j₂) hs hdet
   · have hi₂ : ¬(i₂ : ℕ) + 1 < h := by lia
     have hanti (j : Fin (h + m)) :
         separatedCharacteristicConstantEntry a b i₂ j ≤
@@ -439,9 +404,9 @@ private lemma separatedCharacteristicFinMatrix_has2x2 {h m : ℕ}
             (by simpa [mul_comm] using hdet) hs ht
     · have hj20 : (j₂ : ℕ) ≠ 0 := by lia
       simpa [hi₁, hi₂, hj10, hj20] using
-        interl_separatedCharacteristicConstant_pencils
+        interl_const_entries_affine_of_det_nonneg
           (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₁)
-          (hnonneg i₂ j₂) hdet hs
+          (hnonneg i₂ j₂) hs hdet
 
 /-- The row-major list form used by the matrix-interlacing API. -/
 def separatedCharacteristicMatrix {h m : ℕ}
