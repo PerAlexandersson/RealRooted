@@ -93,7 +93,7 @@ theorem natDegree_taylorDifferentialOperator_le (f : ℂ → ℂ) (p : ℝ[X]) :
     ((natDegree_iterate_derivative p k).trans (Nat.sub_le _ _))
 
 /-- Only the constant Taylor coefficient contributes to the top input degree. -/
-theorem coeff_taylorDifferentialOperator_natDegree (f : ℂ → ℂ) (p : ℝ[X]) :
+theorem coeff_taylorDifferentialOperator_natDegree_eq_mul (f : ℂ → ℂ) (p : ℝ[X]) :
     (taylorDifferentialOperator f p).coeff p.natDegree = (f 0).re * p.leadingCoeff := by
   rw [taylorDifferentialOperator, finsetSum_coeff, Finset.sum_eq_single 0]
   · simp [coeff_natDegree]
@@ -108,7 +108,7 @@ theorem taylorDifferentialOperator_ne_zero {f : ℂ → ℂ} {p : ℝ[X]}
     (hf : (f 0).re ≠ 0) (hp : p ≠ 0) : taylorDifferentialOperator f p ≠ 0 := by
   intro hz
   have h := congrArg (fun q : ℝ[X] => q.coeff p.natDegree) hz
-  rw [coeff_taylorDifferentialOperator_natDegree, coeff_zero] at h
+  rw [coeff_taylorDifferentialOperator_natDegree_eq_mul, coeff_zero] at h
   exact mul_ne_zero hf (leadingCoeff_ne_zero.mpr hp) h
 
 /-- A nonzero real constant Taylor coefficient preserves the exact input degree. -/
@@ -116,7 +116,7 @@ theorem natDegree_taylorDifferentialOperator {f : ℂ → ℂ} {p : ℝ[X]}
     (hf : (f 0).re ≠ 0) (hp : p ≠ 0) :
     (taylorDifferentialOperator f p).natDegree = p.natDegree :=
   natDegree_eq_of_le_of_coeff_ne_zero (natDegree_taylorDifferentialOperator_le f p)
-    (by rw [coeff_taylorDifferentialOperator_natDegree];
+    (by rw [coeff_taylorDifferentialOperator_natDegree_eq_mul];
         exact mul_ne_zero hf (leadingCoeff_ne_zero.mpr hp))
 
 end RealRooted

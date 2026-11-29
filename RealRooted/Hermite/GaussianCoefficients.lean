@@ -25,16 +25,6 @@ open Complex
 
 namespace RealRooted
 
-/-- Odd homogeneous Hermite values vanish at the origin. -/
-theorem hermiteHomogeneous_zero_odd {R : Type*} [CommRing R] (s : R) (n : ℕ) :
-    hermiteHomogeneous 0 s (2 * n + 1) = 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by lia,
-        hermiteHomogeneous_add_two, ih]
-      simp
-
 /-- Even homogeneous Hermite values at the origin have the Gaussian factorial normalization. -/
 theorem hermiteHomogeneous_zero_even (s : ℂ) (n : ℕ) :
     hermiteHomogeneous 0 s (2 * n) = (2 * n).factorial * s ^ n / n.factorial := by

@@ -31,6 +31,18 @@ def taylorDifferentialOperator (φ : ℂ → ℂ) (g : ℝ[X]) : ℝ[X] :=
   ∑ k ∈ Finset.range (g.natDegree + 1),
     C ((iteratedDeriv k φ 0 / k.factorial).re) * (derivative^[k]) g
 
+/-- A degree bound can replace the intrinsic truncation of a Taylor differential operator. -/
+theorem taylorDifferentialOperator_eq_sum {φ : ℂ → ℂ} (p : ℝ[X]) {N : ℕ}
+    (hN : p.natDegree ≤ N) :
+    taylorDifferentialOperator φ p = ∑ k ∈ Finset.range (N + 1),
+      C ((iteratedDeriv k φ 0 / k.factorial).re) * (derivative^[k]) p := by
+  apply Finset.sum_subset (Finset.range_mono (Nat.add_le_add_right hN 1))
+  intro k _ hk
+  have hlt : p.natDegree < k := by
+    simp only [Finset.mem_range, not_lt] at hk
+    lia
+  rw [iterate_derivative_eq_zero hlt, mul_zero]
+
 /-- If the coefficients of real-rooted polynomials `p n` converge to the Taylor coefficients of
 `φ`, then `φ(D)` maps real-rooted polynomials to real-rooted polynomials or zero. -/
 theorem taylorDifferentialOperator_eq_zero_or_splits_of_tendsto_coeff {φ : ℂ → ℂ}

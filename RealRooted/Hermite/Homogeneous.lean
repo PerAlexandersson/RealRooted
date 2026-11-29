@@ -41,6 +41,15 @@ theorem hermiteHomogeneous_add_two {R : Type*} [CommRing R] (x s : R) (n : ℕ) 
     hermiteHomogeneous x s (n + 2) = x * hermiteHomogeneous x s (n + 1) +
       2 * (n + 1 : ℕ) * s * hermiteHomogeneous x s n := rfl
 
+/-- Odd Gaussian moments vanish over every commutative ring. -/
+theorem hermiteHomogeneous_zero_odd {R : Type*} [CommRing R] (s : R) (j : ℕ) :
+    hermiteHomogeneous 0 s (2 * j + 1) = 0 := by
+  induction j with
+  | zero => simp only [mul_zero, zero_add, hermiteHomogeneous_one]
+  | succ j ih =>
+    rw [show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by lia,
+      hermiteHomogeneous_add_two, zero_mul, zero_add, ih, mul_zero]
+
 /-- A ring homomorphism commutes with homogeneous Hermite polynomials. -/
 theorem map_hermiteHomogeneous {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (x s : R) (n : ℕ) :

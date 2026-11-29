@@ -30,18 +30,6 @@ namespace RealRooted
 def gaussianHeat (s : ℝ) (p : ℝ[X]) : ℝ[X] :=
   taylorDifferentialOperator (fun z => Complex.exp ((s : ℂ) * z ^ 2)) p
 
-/-- A degree bound can replace the intrinsic truncation of a Taylor differential operator. -/
-theorem taylorDifferentialOperator_eq_sum {φ : ℂ → ℂ} (p : ℝ[X]) {N : ℕ}
-    (hN : p.natDegree ≤ N) :
-    taylorDifferentialOperator φ p = ∑ k ∈ range (N + 1),
-      C ((iteratedDeriv k φ 0 / k.factorial).re) * (derivative^[k]) p := by
-  apply sum_subset (range_mono (Nat.add_le_add_right hN 1))
-  intro k _ hk
-  have hlt : p.natDegree < k := by
-    simp only [mem_range, not_lt] at hk
-    lia
-  rw [iterate_derivative_eq_zero hlt, mul_zero]
-
 /-- Taylor differential operators commute with polynomial differentiation. -/
 theorem derivative_taylorDifferentialOperator (φ : ℂ → ℂ) (p : ℝ[X]) :
     (taylorDifferentialOperator φ p).derivative =
@@ -101,15 +89,6 @@ theorem gaussianHeat_isSimpleRealRooted {s : ℝ} (hs : s ≤ 0) {p : ℝ[X]}
   have h := isSimpleRealRooted_taylorDifferentialOperator_exp_neg_mul_sq
     (neg_nonneg.mpr hs) hp
   simpa only [gaussianHeat, Complex.ofReal_neg, neg_neg] using h
-
-/-- Odd Gaussian moments vanish over every commutative ring. -/
-theorem hermiteHomogeneous_zero_odd {R : Type*} [CommRing R] (s : R) (j : ℕ) :
-    hermiteHomogeneous 0 s (2 * j + 1) = 0 := by
-  induction j with
-  | zero => simp only [mul_zero, zero_add, hermiteHomogeneous_one]
-  | succ j ih =>
-    rw [show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by lia,
-      hermiteHomogeneous_add_two, zero_mul, zero_add, ih, mul_zero]
 
 /-- Even Gaussian moments have the exponential-series normalization. -/
 theorem hermiteHomogeneous_zero_even_div_factorial (s : ℝ) (j : ℕ) :
