@@ -2490,8 +2490,8 @@ public import RealRooted.Challenges.Combinatorial.CatalanWordPeaks
 public import RealRooted.CombinatorialExamples.LadderSink
 public import RealRooted.Challenges.Graphs.LadderSink
 public import RealRooted.MultiplierSequence.PolyaSchur.SchurSimple
-public import RealRooted.SimpleRoots.Reverse
 public import RealRooted.OperatorMatrix.CouplingInterior
+public import RealRooted.SimpleRoots.Transforms
 
 /-!
 # RealRooted production umbrella

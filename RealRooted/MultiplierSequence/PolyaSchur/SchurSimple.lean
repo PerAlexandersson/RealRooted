@@ -7,7 +7,7 @@ import RealRooted.Hadamard.Grace
 import RealRooted.MultiplierSequence.InvPochhammerSimple
 import RealRooted.MultiplierSequence.PolyaSchur.Schur
 import RealRooted.MultiplierSequence.ProperPosition
-import RealRooted.SimpleRoots.Reverse
+import RealRooted.SimpleRoots.Transforms
 
 /-!
 # Distinct roots of Schur's factorial product

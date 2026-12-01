@@ -5,10 +5,10 @@ public import Mathlib.Algebra.Polynomial.Reverse
 import RealRooted.Mathlib.Algebra.Polynomial.Reverse
 
 /-!
-# Simple roots under reversal
+# Simple roots under elementary polynomial transformations
 
-Reversal inverts the nonzero roots of a split polynomial and removes its zero
-roots, so it preserves simplicity.
+Negation, variable reflection, and reversal preserve simple real roots. Reversal
+inverts the nonzero roots of a split polynomial and removes its zero roots.
 -/
 
 public section
@@ -18,6 +18,15 @@ open Polynomial
 noncomputable section
 
 namespace RealRooted
+
+/-- Negating the variable preserves simple real roots. -/
+theorem HasSimpleRoots.comp_neg_X {p : ℝ[X]} (hp : HasSimpleRoots p) :
+    HasSimpleRoots (p.comp (-X)) := by
+  simpa using hp.comp_C_mul_X_add_C (a := -1) (b := 0) (by norm_num)
+
+/-- Negating a polynomial preserves simple real roots. -/
+theorem HasSimpleRoots.neg {p : ℝ[X]} (hp : HasSimpleRoots p) : HasSimpleRoots (-p) := by
+  simpa using hp.C_mul (c := -1) (by norm_num)
 
 /-- Reversal preserves simple real roots of a split polynomial, removing a
 possible root at zero. -/
