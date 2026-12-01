@@ -16,7 +16,10 @@
       "module": "RealRooted.Tactic.Row.Frontend",
       "summary": "Replay explicit Poisson update data, including every seed and factor PF proof.",
       "requires": "A certificate term of type Poisson.RecurrenceCertificate P. No parameter inference, nonzero or interlacing conclusion. Without the certificate hint this route is not attempted.",
-      "examples": [],
+      "examples": [
+        "RealRooted.Tactic.Examples.PoissonReplay",
+        "RealRooted.Tactic.Examples.PoissonCubic"
+      ],
       "pseudo": true
     },
     {

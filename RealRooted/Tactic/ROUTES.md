@@ -162,7 +162,8 @@ side conditions, implementing modules, and regression examples.
   inference, nonzero or interlacing conclusion. Without the certificate hint this route is not
   attempted.
 - **Module:** `RealRooted.Tactic.Row.Frontend`
-- **Regression examples:** None recorded.
+- **Regression examples:** `RealRooted.Tactic.Examples.PoissonReplay`,
+  `RealRooted.Tactic.Examples.PoissonCubic`
 
 ## `reuse`
 

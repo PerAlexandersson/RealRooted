@@ -30,6 +30,9 @@ public import RealRooted.Tactic.Examples.OEIS.TransformModels
 public import RealRooted.Tactic.Examples.OEISTestbed.MaWangRows
 public import RealRooted.Tactic.Examples.PFBidiagonal
 public import RealRooted.Tactic.Examples.ParametricRows
+public import RealRooted.Tactic.Examples.PoissonCubic
+public import RealRooted.Tactic.Examples.PoissonReplay
+public import RealRooted.Tactic.Examples.PoissonReplayGenerated
 public import RealRooted.Tactic.Examples.Product
 public import RealRooted.Tactic.Examples.Product.Interlacing
 public import RealRooted.Tactic.Examples.RecurrenceODE

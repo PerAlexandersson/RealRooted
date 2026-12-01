@@ -2583,3 +2583,6 @@ public import RealRooted.Transforms.ReverseHermiteTransport
 public import RealRooted.Tactic.Examples.TransformReplay
 public import RealRooted.Tactic.Examples.TransformReplayGenerated
 public import RealRooted.Transforms.PoissonTransport
+public import RealRooted.Tactic.Examples.PoissonCubic
+public import RealRooted.Tactic.Examples.PoissonReplay
+public import RealRooted.Tactic.Examples.PoissonReplayGenerated
