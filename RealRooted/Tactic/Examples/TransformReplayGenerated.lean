@@ -12,10 +12,17 @@ noncomputable section
 open Polynomial RealRooted
 namespace RealRooted.Tactic.Examples.TransformReplayGenerated
 
-private def a : ℕ → ℝ := fun _ => (1 : ℝ)
-private def b : ℕ → ℝ := fun _ => (-2 : ℝ)
-private def c : ℕ → ℝ := fun _ => (1 : ℝ)
-private def d : ℕ → ℝ := fun _ => (-1 : ℝ)
+/-- Multiplication coefficient at lag one, evaluated at the absolute target index. -/
+def lagOneMultiplication : ℕ → ℝ := fun _ => (1 : ℝ)
+
+/-- Constant coefficient at lag one, evaluated at the absolute target index. -/
+def lagOneConstant : ℕ → ℝ := fun _ => (-2 : ℝ)
+
+/-- Multiplication coefficient at lag two, evaluated at the absolute target index. -/
+def lagTwoMultiplication : ℕ → ℝ := fun _ => (1 : ℝ)
+
+/-- Constant coefficient at lag two, evaluated at the absolute target index. -/
+def lagTwoConstant : ℕ → ℝ := fun _ => (-1 : ℝ)
 
 /-- The source sequence, defined by its exported recurrence and seeds. -/
 def source : ℕ → ℝ[X]
@@ -23,10 +30,12 @@ def source : ℕ → ℝ[X]
   | 1 => 0
   | 2 => C ((1 : ℝ)) * X ^ 2
   | n + 3 =>
-      ((C (a (n + 3)) * X + C (b (n + 3))) * source (n + 2) +
-        C (a (n + 3)) * X * (source (n + 2)).derivative) +
-      ((C (c (n + 3)) * X + C (d (n + 3))) * source (n + 1) +
-        C (c (n + 3)) * X * (source (n + 1)).derivative)
+      ((C (lagOneMultiplication (n + 3)) * X +
+          C (lagOneConstant (n + 3))) * source (n + 2) +
+        C (lagOneMultiplication (n + 3)) * X * (source (n + 2)).derivative) +
+      ((C (lagTwoMultiplication (n + 3)) * X +
+          C (lagTwoConstant (n + 3))) * source (n + 1) +
+        C (lagTwoMultiplication (n + 3)) * X * (source (n + 1)).derivative)
 
 /-- The target sequence, defined by its exported recurrence and seeds. -/
 def target : ℕ → ℝ[X]
@@ -34,17 +43,21 @@ def target : ℕ → ℝ[X]
   | 1 => 0
   | 2 => C ((1 : ℝ)) * X + C ((1 : ℝ)) * X ^ 2
   | n + 3 =>
-      ((C (a (n + 3)) * X + C (b (n + 3))) * target (n + 2) +
-        C (2 * a (n + 3)) * X * (target (n + 2)).derivative) +
-      ((C (c (n + 3)) * X + C (d (n + 3))) * target (n + 1) +
-        C (2 * c (n + 3)) * X * (target (n + 1)).derivative)
+      ((C (lagOneMultiplication (n + 3)) * X +
+          C (lagOneConstant (n + 3))) * target (n + 2) +
+        C (2 * lagOneMultiplication (n + 3)) * X * (target (n + 2)).derivative) +
+      ((C (lagTwoMultiplication (n + 3)) * X +
+          C (lagTwoConstant (n + 3))) * target (n + 1) +
+        C (2 * lagTwoMultiplication (n + 3)) * X * (target (n + 1)).derivative)
 
 /-- The two independently defined sequences agree under the reverse-Hermite transform. -/
 theorem target_eq_transform (n : ℕ) :
     target n = reverseHermiteTransform (source n) := by
   refine eq_reverseHermiteTransform_of_lag_two (P := source) (Q := target)
-    1 (fun n => a (n + 3)) (fun n => b (n + 3))
-    (fun n => c (n + 3)) (fun n => d (n + 3))
+    1 (fun n => lagOneMultiplication (n + 3))
+    (fun n => lagOneConstant (n + 3))
+    (fun n => lagTwoMultiplication (n + 3))
+    (fun n => lagTwoConstant (n + 3))
     ?_ (fun _ => rfl) (fun _ => rfl) n
   intro i hi
   interval_cases i <;>

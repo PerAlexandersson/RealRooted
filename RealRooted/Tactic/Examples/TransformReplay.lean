@@ -4,6 +4,7 @@ import RealRooted.Tactic.Examples.TransformReplayGenerated
 import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
 import RealRooted.Transforms.ReverseHermiteTransport
 import RealRooted.Transforms.ReverseHermite.Preservation
+import RealRooted.QuadraticRoot
 import RealRooted.Tactic.Row.Frontend
 
 /-!
@@ -78,6 +79,37 @@ example : reverseHermiteTransform (C (3 : ℝ)) = C 3 :=
   reverseHermiteTransform_C 3
 
 example : reverseHermiteTransform (0 : ℝ[X]) = 0 := reverseHermiteTransform_zero
+
+private theorem reverseHermiteTransform_quadratic (b c : ℝ) :
+    reverseHermiteTransform (X ^ 2 + C b * X + C c) =
+      X ^ 2 + C (b + 1) * X + C c := by
+  simp only [reverseHermiteTransform_add, reverseHermiteTransform_X_pow,
+    reverseHermiteTransform_C_mul, reverseHermiteTransform_X,
+    reverseHermiteTransform_C, reverseHermiteBasis, Nat.cast_zero,
+    zero_add, map_one, one_mul, map_add]
+  ring
+
+example : ((X - C (1 : ℝ)) ^ 2).Splits ∧
+    ¬ (reverseHermiteTransform ((X - C (1 : ℝ)) ^ 2)).Splits := by
+  constructor
+  · exact (Splits.X_sub_C 1).pow 2
+  · have hform : (X - C (1 : ℝ)) ^ 2 = X ^ 2 + C (-2 : ℝ) * X + C 1 := by
+      norm_num
+      ring
+    rw [hform, reverseHermiteTransform_quadratic]
+    apply monicQuadraticPoly_not_splits_iff_discrim_neg.mpr
+    norm_num
+
+example : ¬ IsPFPolynomial (X ^ 2 + C (-1 : ℝ) * X) ∧
+    IsPFPolynomial (reverseHermiteTransform (X ^ 2 + C (-1 : ℝ) * X)) := by
+  constructor
+  · intro hp
+    have hcoeff := hp.hasNonnegCoeffs 1
+    norm_num at hcoeff
+  · have hform : reverseHermiteTransform (X ^ 2 + C (-1 : ℝ) * X) = X ^ 2 := by
+      simpa using reverseHermiteTransform_quadratic (-1) 0
+    rw [hform]
+    exact isPFPolynomial_X_pow 2
 
 /-- The native target recurrence with an incompatible second seed. -/
 def badSeedRows : ℕ → ℝ[X]
