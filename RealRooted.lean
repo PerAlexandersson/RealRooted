@@ -2572,3 +2572,4 @@ public import RealRooted.SimpleRoots.Transforms
 public import RealRooted.GarloffWagner.SchurProductStrict
 public import RealRooted.IntervalDifferential.EqualDegree
 public import RealRooted.Mathlib.LinearAlgebra.Matrix.PosSemidefPencilCanonical
+public import RealRooted.Wronskian.ZeroSet

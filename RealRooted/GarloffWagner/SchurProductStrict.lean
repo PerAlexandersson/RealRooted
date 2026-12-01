@@ -7,6 +7,7 @@ import RealRooted.GarloffWagner.SchurProductPF
 import RealRooted.MultiplierSequence.PolyaSchur.Schur
 import RealRooted.MultiplierSequence.PolyaSchur.SchurSimple
 import RealRooted.Linear
+import RealRooted.Wronskian.ZeroSet
 import Mathlib.Tactic
 
 /-!
@@ -144,5 +145,40 @@ theorem StrictInterl.factorialHadamardProduct_right {f g p : ℝ[X]}
   exact ⟨(StrictInterl.interl_factorialHadamardProduct_right hf hg hp hfg)
       .toStrictInterl_of_ne hF.ne_zero hG.ne_zero,
     hall.isCoprime_factorialHadamardProduct hp hp0 hp1 hdet⟩
+
+/-- A fixed PF factorial multiplier strictly separates every nonproportional
+ordered PF pair whose left constant coefficient is nonzero. Common and
+repeated input roots are allowed; no separate coefficient determinant test
+is needed. -/
+theorem StrictInterl.factorialHadamardProduct_right_of_not_proportional
+    {f g p : ℝ[X]} (hfg : StrictInterl f g)
+    (hf : IsPFPolynomial f) (hg : IsPFPolynomial g) (hp : IsPFPolynomial p)
+    (hf0 : f.coeff 0 ≠ 0) (hp0 : p.coeff 0 ≠ 0) (hp1 : p.coeff 1 ≠ 0)
+    (hprop : ∀ c : ℝ, g ≠ C c * f) :
+    StrictInterl (factorialHadamardProduct f p) (factorialHadamardProduct g p) ∧
+      IsCoprime (factorialHadamardProduct f p) (factorialHadamardProduct g p) := by
+  apply hfg.factorialHadamardProduct_right hf hg hp hp0 hp1
+  intro hdet
+  obtain ⟨c, hc⟩ :=
+    (hfg.coeff_zero_mul_coeff_one_eq_iff_C_mul
+      (hf.hasNonnegCoeffs.pos_leadingCoeff hfg.1.1)
+      (hg.hasNonnegCoeffs.pos_leadingCoeff hfg.2.1.1) hf0).mp (sub_eq_zero.mp hdet)
+  exact hprop c hc
+
+/-- In the successive-degree case, nonproportionality is automatic. This
+strict factorial-product theorem still applies when the output degrees
+agree because the fixed multiplier truncates both inputs. -/
+theorem StrictInterl.factorialHadamardProduct_right_of_natDegree_lt
+    {f g p : ℝ[X]} (hfg : StrictInterl f g)
+    (hf : IsPFPolynomial f) (hg : IsPFPolynomial g) (hp : IsPFPolynomial p)
+    (hf0 : f.coeff 0 ≠ 0) (hp0 : p.coeff 0 ≠ 0) (hp1 : p.coeff 1 ≠ 0)
+    (hdeg : f.natDegree < g.natDegree) :
+    StrictInterl (factorialHadamardProduct f p) (factorialHadamardProduct g p) ∧
+      IsCoprime (factorialHadamardProduct f p) (factorialHadamardProduct g p) := by
+  apply hfg.factorialHadamardProduct_right_of_not_proportional hf hg hp hf0 hp0 hp1
+  intro c hc
+  have hle : (C c * f).natDegree ≤ f.natDegree := natDegree_C_mul_le c f
+  rw [← hc] at hle
+  exact (not_le_of_gt hdeg) hle
 
 end RealRooted

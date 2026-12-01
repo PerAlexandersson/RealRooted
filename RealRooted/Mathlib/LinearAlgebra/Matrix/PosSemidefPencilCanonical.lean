@@ -20,7 +20,7 @@ respects composition exactly. The algebraic composition statements hold for arbi
 real scalar matrices; only positivity uses nonnegative entries.
 
 The more general correction theorem permits any scalar `r` whose square is at most
-`a*b*c*d` and whose resulting residual is nonnegative. It does not require `r ≥ 0`.
+`a*b*c*d`. The resulting residual is automatically nonnegative; `r` may be negative.
 
 Source: RealRooted #1991, comment 7307066809.
 -/
@@ -78,13 +78,14 @@ theorem quadraticPencilTransportCrossBlock_sub_transpose {ι : Type*}
   module
 
 /-- A scalar correction preserves a quadratic Gram certificate whenever its
-two-by-two correction matrix and its residual are positive semidefinite. -/
+two-by-two correction matrix is positive semidefinite. The residual is then
+automatically positive semidefinite. -/
 theorem posSemidef_quadratic_pencil_transport_of_sq_le {ι : Type*} [Finite ι]
     {H₀ H₁ H₂ S Z : Matrix ι ι ℝ}
     (hZ : Z.PosSemidef) (hB : (fromBlocks H₀ S Sᵀ H₂).PosSemidef)
     (h₁ : H₁ = S + Sᵀ + Z)
     {a b c d r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
-    (hr : r ^ 2 ≤ (b * d) * (a * c)) (hres : 2 * r ≤ a * d + b * c) :
+    (hr : r ^ 2 ≤ (b * d) * (a * c)) :
     ((a * d + b * c - 2 * r) • Z).PosSemidef ∧
       (fromBlocks
         (d ^ 2 • H₀ + (b * d) • H₁ + b ^ 2 • H₂)
@@ -97,6 +98,9 @@ theorem posSemidef_quadratic_pencil_transport_of_sq_le {ι : Type*} [Finite ι]
         (a * d + b * c - 2 * r) • Z := by
   have := Fintype.ofFinite ι
   classical
+  have hres : 2 * r ≤ a * d + b * c :=
+    le_of_sq_le_sq (by nlinarith [sq_nonneg (a * d - b * c)])
+      (add_nonneg (mul_nonneg ha hd) (mul_nonneg hb hc))
   have hsym : (fromBlocks H₀ S Sᵀ H₂)ᵀ = fromBlocks H₀ S Sᵀ H₂ := by
     simpa only [conjTranspose_eq_transpose_of_trivial] using hB.isHermitian.eq
   have h₀ : H₀ᵀ = H₀ := by
@@ -160,10 +164,8 @@ theorem posSemidef_quadratic_pencil_transport_canonical {ι : Type*} [Finite ι]
     simpa only [pow_two, mul_assoc, mul_comm, mul_left_comm] using
       mul_le_mul (min_le_left (a * d) (b * c)) (min_le_right (a * d) (b * c))
         hmin had
-  have hres : 2 * min (a * d) (b * c) ≤ a * d + b * c := by
-    linarith [min_le_left (a * d) (b * c), min_le_right (a * d) (b * c)]
   simpa only [quadraticPencilTransportCrossBlock, sub_two_mul_min_eq_abs] using
-    posSemidef_quadratic_pencil_transport_of_sq_le hZ hB h₁ ha hb hc hd hr hres
+    posSemidef_quadratic_pencil_transport_of_sq_le hZ hB h₁ ha hb hc hd hr
 
 /-- The coefficient action of successive scalar substitutions is multiplication of
 their two-by-two matrices, in the order of application. -/
