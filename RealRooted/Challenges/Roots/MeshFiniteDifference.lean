@@ -98,35 +98,35 @@ sequences.
 
 ## Results
 
-We write $p\in\mathrm{Mesh}_{\ge\alpha}$ if $p$ is real-rooted and consecutive roots, listed
-with multiplicity, differ by at least $\alpha\ge0$. Theorem numbers refer to Brändén, Krasikov
-and Shapiro.
+We write $p\in\mathrm{HP}_{\ge\alpha}$ if $p$ is real-rooted and consecutive roots, listed with
+multiplicity, differ by at least $\alpha\ge0$. Theorem numbers refer to Brändén, Krasikov and
+Shapiro.
 
-**Theorem (Riesz; Theorems 1 and 2).** If $p\in\mathrm{Mesh}_{\ge\beta}$, then
-$p-c\,p'\in\mathrm{Mesh}_{\ge\beta}$ for real $c$, and
-$p(x)-\lambda\,p(x-\alpha)\in\mathrm{Mesh}_{\ge\beta}$ for $\lambda>0$ and $0<\alpha\le\beta$.
+**Theorem (Riesz; Theorems 1 and 2).** If $p\in\mathrm{HP}_{\ge\beta}$, then
+$p-c\,p'\in\mathrm{HP}_{\ge\beta}$ for real $c$, and
+$p(x)-\lambda\,p(x-\alpha)\in\mathrm{HP}_{\ge\beta}$ for $\lambda>0$ and $0<\alpha\le\beta$.
 
-**Theorem (discrete Hermite–Poulain; Theorem 3).** Let $\alpha>0$ and let $Q(t)=\sum_ka_kt^k$
-be real. The operator $p(x)\mapsto\sum_ka_k\,p(x-k\alpha)$ maps $\mathrm{Mesh}_{\ge\alpha}$
-into itself if and only if $Q$ is zero or has only real nonnegative zeros.
+**Theorem (discrete Hermite–Poulain; Theorem 3).** Let $\alpha>0$ and let $Q(t)=\sum_ka_kt^k$ be
+real. The operator $p(x)\mapsto\sum_ka_k\,p(x-k\alpha)$ maps $\mathrm{HP}_{\ge\alpha}$ into itself
+if and only if $Q$ is zero or has only real nonnegative zeros.
 
-**Theorem 5.** If $a,b\ge0$ and $p\in\mathrm{Mesh}_{\ge1}$ has only nonnegative zeros, then so
-has $a\,p(x)+b\,x\,\bigl(p(x)-p(x-1)\bigr)$.
+**Theorem 5.** If $a,b\ge0$ and $p\in\mathrm{HP}_{\ge1}$ has only nonnegative zeros, then so has
+$a\,p(x)+b\,x\,\bigl(p(x)-p(x-1)\bigr)$.
 
 **Lemma 8.** For real polynomials $q_0,\dots,q_k$, the operator $p\mapsto\sum_jq_j(x)\,p(x-j)$
 preserves real-rootedness if and only if at most one $q_j$ is nonzero and that one is
 real-rooted.
 
-A sequence $(a_i)$ is a *discrete multiplier sequence* if the linear map $[x]_i\mapsto
-a_i[x]_i$ on falling factorials $[x]_i=x(x-1)\cdots(x-i+1)$ preserves the polynomials in
-$\mathrm{Mesh}_{\ge1}$ with only nonnegative zeros.
+A sequence $(a_i)$ is a *discrete multiplier sequence* if the linear map $[x]_i\mapsto a_i[x]_i$ on
+falling factorials $[x]_i=x(x-1)\dotsm(x-i+1)$ preserves the polynomials in $\mathrm{HP}_{\ge1}$
+with only nonnegative zeros.
 
 **Corollary 2.** If $\varphi$ is in the Laguerre–Pólya class with nonnegative coefficients, in
 particular if $\varphi\ne0$ is real-rooted with only nonpositive zeros, then
 $(\varphi(i))_{i\ge0}$ is a discrete multiplier sequence.
 
-**Lemma 10 (Brenti).** The map $x^i\mapsto[x]_i$ sends real-rooted polynomials with only
-nonnegative zeros into $\mathrm{Mesh}_{\ge1}$, with only nonnegative zeros.
+**Lemma 10 (Brenti).** The map $x^i\mapsto[x]_i$ sends real-rooted polynomials with only nonnegative
+zeros into $\mathrm{HP}_{\ge1}$, with only nonnegative zeros.
 
 **Proposition 6.** Every discrete multiplier sequence is a
 [multiplier sequence](rr:multiplier-sequences). The converse fails: $(\rho^i)$ with $0<\rho<1$
@@ -140,9 +140,9 @@ which is the natural setting for polynomials in the falling-factorial basis.
 
 ## Proof
 
-For Lemma 8 we apply the operator to $x^m$: two nonzero extreme shifts produce nonreal
-[limits of zeros](rr:limits-of-zeros). Corollary 2 uses that $\mathrm{Mesh}_{\ge\alpha}$ is
-closed under coefficientwise limits of bounded degree.
+For Lemma 8 we apply the operator to $x^m$: two nonzero extreme shifts produce nonreal [limits of
+zeros](rr:limits-of-zeros). Corollary 2 uses that $\mathrm{HP}_{\ge\alpha}$ is closed under
+coefficientwise limits of bounded degree.
 
 ## References
 

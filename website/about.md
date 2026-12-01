@@ -9,8 +9,8 @@ Common and repeated roots are allowed.
 ## The zero polynomial
 
 In closure statements, we allow the zero polynomial as well as real-rooted
-polynomials. The zero-aware interlacing relation allows either polynomial to
-be zero. A statement that requires nonzero polynomials says so.
+polynomials. We extend $f\ll g$ to allow either polynomial to be zero.
+A statement that requires nonzero polynomials says so.
 
 ## Kinds
 

@@ -78,7 +78,9 @@ description of eigenvalues as max-min values of the Rayleigh quotient.
 
 Let $\mathbb K$ be $\mathbb R$ or $\mathbb C$, and let $A$ be a Hermitian $N\times N$ matrix over
 $\mathbb K$ with eigenvalues $\lambda_0\ge\dots\ge\lambda_{N-1}$, listed with multiplicity. The
-*Rayleigh quotient* of $x\ne0$ is $R_A(x)=x^*Ax/x^*x$.
+*Rayleigh quotient* of $x\ne0$ is $R_A(x)=x^*Ax/x^*x$. Here $x^*$ denotes the conjugate
+transpose, $\chi_A(t)=\det(tI-A)$, and we use $\ll$ for
+[interlacing](rr:interlacing).
 
 **Theorem (Courant–Fischer).** [@Fischer1905; @Courant1920] For every $0\le k<N$, some
 subspace $W\subseteq\mathbb K^N$ of dimension $k+1$ satisfies $R_A(x)\ge\lambda_k$ for every

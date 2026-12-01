@@ -96,13 +96,13 @@ tags = ["realrooted-original"]
 [[theorems]]
 name = "Matrix.IsTotallyNonneg.isPFPolynomial_det_map_add_X_smul_checkerboard"
 module = "RealRooted.TotallyNonnegPencil.Checkerboard"
-label = "det(M + x · checkerboard L) is PF for totally nonnegative M, L with det M > 0"
+label = "det(M + xL±), where L±ᵢⱼ = (−1)ⁱ⁺ʲLᵢⱼ, is PF for TNN M, L with det M > 0"
 tags = ["realrooted-original"]
 
 [[theorems]]
 name = "Matrix.IsTotallyNonneg.leading_det_X_smul_one_add_map_interlaces"
 module = "RealRooted.TotallyNonnegPencil.Interlacing"
-label = "The leading section of det(xI + H) interlaces the full pencil for TNN H"
+label = "det(xIₙ + Hₙ) interlaces det(xIₙ₊₁ + H) for a leading principal submatrix Hₙ of TNN H"
 tags = ["realrooted-original"]
 -->
 
@@ -116,7 +116,11 @@ polynomials, and they map interlacing sequences of polynomials to interlacing se
 ## Results
 
 A real matrix is *totally nonnegative* (TNN) if every square minor is nonnegative. By the
-Cauchy–Binet formula, products of TNN matrices are TNN.
+Cauchy–Binet formula, products of TNN matrices are TNN. We use $\ll$ for
+[interlacing](rr:interlacing). A *PF polynomial* has nonnegative coefficients and is zero or
+has only real roots. The $q$th *compound matrix* consists of all $q\times q$ minors, indexed by
+$q$-element row and column sets. A nonnegative square matrix is *primitive* if some power is
+entrywise positive.
 
 **Theorem (Gantmacher–Krein).** Let $A$ be a TNN $n\times n$ matrix. Then
 $\det(xI-A)=\prod_{i=1}^n(x-\mu_i)$ with all $\mu_i\ge0$. If every compound matrix of a real
@@ -171,6 +175,6 @@ Mechanical Systems*, 1941 (Russian); revised English edition, AMS Chelsea, Provi
 2002; [@Karlin1968; @Cryer1976; @FallatJohnson2011]; [@Fisk2006x, Thm. 3.7]. See also
 [totally nonnegative matrices](sf:totallyNonnegativeMatrix), the
 [variation-diminishing property](sf:variationDiminishingProperty) and
-[TNN mixing](sf:tnnMixingInterlacing) on symmetricfunctions.com.
+[preservation of interlacing by TNN matrices](sf:tnnMixingInterlacing) on symmetricfunctions.com.
 <!-- /realrooted-catalog-content -->
 -/

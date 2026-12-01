@@ -141,7 +141,8 @@ roots, and $x\,A_{k,[k]}$ is the second-order Eulerian polynomial.
 Mongelli's triangle is the elementary-symmetric triangle of the weights $i(i+z)\ge0$, a product
 of nonnegative bidiagonal matrices. For the descent polynomials, if $f\ll g$ have simple negative
 roots and no common root, $\deg g=\deg f+1$ and $L>\deg f$, then $D_Lf\ll D_{L+1}g$, by the
-identity $g\,D_Lf-f\,D_{L+1}g=-x\,W\bigl(g,(x-1)f\bigr)$ and the positivity of the Wronskian. An
+identity $g\,D_Lf-f\,D_{L+1}g=-x\,W\bigl(g,(x-1)f\bigr)$ and the positivity of the Wronskian
+$W(f,g)=fg'-f'g$. An
 induction on $k$ compares every $A_{k,S}$ with one fixed polynomial, and nonnegative
 combinations of polynomials that interlace a common polynomial keep that property.
 

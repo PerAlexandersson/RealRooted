@@ -52,6 +52,12 @@ Gurvits's proof by real stable polynomials.
 
 ## Results
 
+A real matrix is *doubly stochastic* if its entries are nonnegative and every row and column
+sums to $1$. A polynomial is *real stable* if it has real coefficients and is nonzero whenever
+all its variables lie in the open upper half-plane. The *capacity* of a polynomial
+$p(x_1,\dotsc,x_n)$ with nonnegative coefficients is
+$\inf_{x_1,\dotsc,x_n>0}p(x_1,\dotsc,x_n)/(x_1\dotsm x_n)$.
+
 **Theorem (Egorychev, Falikman).** [@Egorychev1981; @Falikman1981] If $A$ is an $n\times n$
 doubly stochastic matrix, then
 $$
@@ -65,9 +71,8 @@ real stable polynomial is bounded below by its capacity, one variable at a time.
 
 ## Proof
 
-The proof follows Gurvits [@Gurvits2008]. The *capacity* of a polynomial $p(x_1,\dots,x_n)$
-with nonnegative coefficients is $\inf_{x>0}p(x)/(x_1\cdots x_n)$. Let $p$ be a real stable
-polynomial in $k$ variables of total degree at most $k$. Differentiating in one variable and
+We follow Gurvits [@Gurvits2008]. Let $p$ be a real stable polynomial in $k$ variables of total
+degree at most $k$. Differentiating in one variable and
 setting it to zero gives a real stable polynomial whose capacity is at least $((k-1)/k)^{k-1}$
 times that of $p$. This rests on a univariate inequality: if $q$ is real-rooted with
 nonnegative coefficients and degree at most $d$, and $c\,t\le q(t)$ for all $t>0$, then

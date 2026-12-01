@@ -127,11 +127,14 @@ and real-rooted, and $E^{(c)}_n\ll E^{(c)}_{n+1}$.
 
 ## Use
 
-The recurrence is the case $u=1+(cn+1)t$, $v=ct(1-t)$ of the
-[Ma–Wang criterion](rr:ma-wang-liu-wang): $v\le0$ at the nonpositive roots of $E^{(c)}_n$.
-Many descent polynomials are built from the same Euler steps; see the
+Many descent polynomials satisfy recurrences of this form; see the
 [Euler operator page](rr:eulerian-operators) and the
 [Eulerian-type polynomials](rr:eulerian-compendium).
+
+## Proof
+
+We apply the [Ma–Wang criterion](rr:ma-wang-liu-wang) with
+$u=1+(cn+1)t$ and $v=ct(1-t)$: $v\le0$ at the nonpositive roots of $E^{(c)}_n$.
 
 ## References
 

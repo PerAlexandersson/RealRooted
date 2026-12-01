@@ -76,10 +76,10 @@ is the enumeration of Baril et al. and is not formalized.
 For $n\ge150$ the coefficients of the algebraic generating function are written as integrals
 along four branch cuts. Beta-type moment bounds then fix the sign of $C_{n+1}$ at every zero of
 $C_n$: the interior zeros through a phase function, the two extreme zeros through a pole
-evaluation and Vieta's formulas. Exact interval certificates cover $n<150$.
+evaluation and Vieta's formulas. Exact interval computations cover $n<150$.
 
 Ported from ProgramComputer's formalization (ISC licence), with the word model replaced by the
-coefficient formula, smaller finite certificates, and standard interlacing criteria.
+coefficient formula, smaller finite computations, and standard interlacing criteria.
 
 ## References
 

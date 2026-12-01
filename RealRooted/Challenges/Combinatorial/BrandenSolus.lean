@@ -48,7 +48,7 @@ headline = true
 [[theorems]]
 name = "RealRooted.DerangementTransform.transform_magicExpansion_isPF"
 module = "RealRooted.SymmetricDecomposition.DerangementTransform"
-label = "The derangement image of a nonnegative magic-basis combination is zero or real-rooted"
+label = 'The derangement transform of $∑ c_k x^k(1+x)^{d-k}$, $c_k ≥ 0$, is zero or real-rooted'
 
 [[theorems]]
 name = "RealRooted.DerangementTransform.transform_magicExpansion_strictInterl"
@@ -84,7 +84,7 @@ label = "The f-transform preserves interlacing of polynomials with roots below o
 [[theorems]]
 name = "RealRooted.StrictInterl.fPolynomial_sequence"
 module = "RealRooted.SymmetricDecomposition.FPolynomialSequence"
-label = "Half-growth sequences transfer consecutive interlacing"
+label = 'The $f$-transform preserves interlacing when $\deg Q_j = \lfloor(j+1)/2\rfloor$'
 -->
 
 <!-- realrooted-catalog-content -->
@@ -133,8 +133,8 @@ $n\ge2$.
 ## Use
 
 The equivalences reduce interlacing of $p$ with its reversal to the simpler pair $b\ll a$. The
-f-transform carries the peak polynomials, which have the half-growth degree pattern, to the
-alternating-runs polynomials, so their real-rootedness and interlacing pass over. See also the
+f-transform carries the peak polynomials, whose degrees are $\lfloor(j+1)/2\rfloor$, to the
+alternating-runs polynomials and preserves their real-rootedness and interlacing. See also the
 [symmetric-decomposition overview on symmetricfunctions.com](sf:symmetricIDecomposition).
 
 ## Proof

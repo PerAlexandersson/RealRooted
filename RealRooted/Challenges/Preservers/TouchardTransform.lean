@@ -77,7 +77,7 @@ label = "Brenti–Royle–Wagner: the Stirling transform of the cycle chromatic 
 [[theorems]]
 name = "RealRooted.isPFPolynomial_touchard_linear_mul_quadratic_iff"
 module = "RealRooted.Transforms.StirlingRootRegions"
-label = "Exact coefficient and discriminant criterion for the grouped cubic (X + a)((X + b)² + w)"
+label = "Coefficient and discriminant criterion for the cubic (x + a)((x + b)² + w)"
 tags = ["realrooted-original"]
 
 [[theorems]]
@@ -96,10 +96,10 @@ label = "The Touchard transform of X² + 1/2 is not real-rooted"
 <!-- realrooted-catalog-content -->
 # Touchard and ordered Bell transforms
 
-The Touchard transform $t^n\mapsto\sum_kS(n,k)x^k$ sends every polynomial with all roots in a
-set $J$ to a real-rooted polynomial exactly when $J\subseteq(-\infty,1/4]$. Brändén's ordered
-Bell transform does so exactly when $J\subseteq[L,U]$, with $L=-\frac{1+\sqrt2}2$ and
-$U=\frac{\sqrt2-1}2$.
+The Touchard transform $t^n\mapsto\sum_kS(n,k)x^k$, where $S(n,k)$ are Stirling numbers of the
+second kind, sends every polynomial with all roots in a set $J$ to a real-rooted polynomial exactly
+when $J\subseteq(-\infty,1/4]$. Brändén's ordered Bell transform does so exactly when
+$J\subseteq[L,U]$, with $L=-\frac{1+\sqrt2}2$ and $U=\frac{\sqrt2-1}2$.
 
 ## Results
 
@@ -141,9 +141,9 @@ $\mathcal T(t^{\underline m}f(t))$ is PF. All inequalities include equality.
 For $m=2$, the disk $(s-1)^2+t^2\le1$ satisfies these bounds, so the Touchard transform of the
 chromatic polynomial $(t-1)^n+(-1)^n(t-1)$ of the $n$-cycle, $n\ge3$, is PF.
 
-**Theorem (grouped cubics).** For real $a,b,w$ the transform
-$\mathcal T\bigl((t+a)((t+b)^2+w)\bigr)$ is PF exactly when its coefficients and its
-discriminant are nonnegative. In particular, for $w\ge0$,
+**Theorem (cubic factors).** For real $a,b,w$ the transform $\mathcal T\bigl((t+a)((t+b)^2+w)\bigr)$
+is PF exactly when its coefficients and its discriminant are nonnegative. In particular, for
+$w\ge0$,
 $$
 \mathcal T\bigl((t+b+\tfrac12)((t+b)^2+w)\bigr)\text{ is PF}\iff
 b\ge-\tfrac12\text{ and }w\le3b+\tfrac94 .
@@ -157,9 +157,9 @@ $\mathcal T(t^2+\tfrac12)$ is not real-rooted.
 The root domains say exactly which real-rooted polynomials the two transforms can be applied to.
 With all $a_i=0$ the first recurrence gives the Touchard polynomials; Durán studies such recurrences
 with negative parameters (Problem 1 and Thm. 5). Brenti, Royle and Wagner proposed cubic factors as
-the next step after their quadratic criterion; the grouped cubics give such a criterion. The ordered
-Bell transform has its own [page](rr:branden-e-transform), and Poisson multiplication by a fixed
-factor is classified on the [derivative products](rr:derivative-products) page.
+the next step after their quadratic criterion; the cubic factors above give such a criterion. The
+ordered Bell transform has its own [page](rr:branden-e-transform), and Poisson multiplication by a
+fixed factor is classified on the [derivative products](rr:derivative-products) page.
 
 ## Proof
 

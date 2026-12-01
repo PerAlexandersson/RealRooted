@@ -79,7 +79,7 @@ label = "Rows of P(n+2) = U P(n+1) + V P(n+1)′ + W P(n) interlace when V, W �
 [[theorems]]
 name = "RealRooted.PositiveAffineLag.interlacing_and_roots"
 module = "RealRooted.ThreeTermRecurrence.PositiveAffineLag"
-label = "Positive affine lags: rows interlace, with simple negative roots"
+label = "The recurrence with coefficient dₙx − bₙ has interlacing rows and simple negative roots"
 
 [[theorems]]
 objects = ["Touchard polynomials"]
@@ -155,22 +155,23 @@ derangement and many other combinatorial polynomials form interlacing sequences.
 
 ## Results
 
-A polynomial is *positive* if its leading coefficient is positive. The conclusion $f\ll F$
-includes that $F$ is real-rooted.
+We write $f\ll F$ for [interlacing](rr:interlacing); in particular, $F$ is real-rooted.
 
 **Theorem (Liu–Wang).** [@LiuWang2007, Thm. 2.1] Let $f,g,a,b\in\mathbb R[x]$ and $F=af+bg$.
-Suppose that $g\ll f$, that $g$ and $F$ are positive, and that
+Suppose that $g\ll f$, that $g$ and $F$ have positive leading coefficients, and that
 $\deg f\le\deg F\le\deg f+1$. If $b(r)\le0$ at every real root $r$ of $f$, then $f\ll F$.
 
 **Theorem (Ma–Wang).** [@MaWang2008, Thm. 2] Let $f,u,v\in\mathbb R[x]$ and $F=uf+vf'$. Suppose
-that $f$ is real-rooted, that $f$ and $F$ are positive, and that $\deg f\le\deg F\le\deg f+1$.
+that $f$ is real-rooted, that $f$ and $F$ have positive leading coefficients, and that
+$\deg f\le\deg F\le\deg f+1$.
 If $v(r)\le0$ at every root $r$ of $f$, then $f\ll F$. If moreover $f$ is nonconstant with
 simple roots, $\deg F=\deg f+1$ and $v(r)<0$ at every root, then $F$ has simple roots.
 
-Both are special cases of one statement for $F=af+\sum_ib_ig_i$ with finitely many positive
-$g_i\ll f$.
+Both are special cases of one statement for $F=af+\sum_ib_ig_i$ with finitely many
+$g_i\ll f$ having positive leading coefficients.
 
-**Theorem (recurrences).** Let $(P_n)_{n\ge0}$ be positive with $P_0\ll P_1$ and
+**Theorem (recurrences).** Let $(P_n)_{n\ge0}$ have positive leading coefficients, with $P_0\ll
+P_1$ and
 $\deg P_{n+1}\le\deg P_{n+2}\le\deg P_{n+1}+1$ for all $n$. In each of the following cases
 $P_n\ll P_{n+1}$ for all $n$, so every $P_n$ is real-rooted:
 
@@ -192,7 +193,8 @@ negative roots, and $P_n\ll P_{n+1}$.
 - singleton-free set partitions: $D_0=1$, $D_1=0$, $D_{n+2}=x\bigl((n+1)D_n+D_{n+1}'\bigr)$,
   from $n=2$;
 - colored set partitions, for natural numbers $c,m$: $T_0=1$, $T_{n+1}=(x+c)T_n+mxT_n'$;
-- Motzkin polynomials $M_k=\sum_a\binom k{2a}\mathrm{Cat}_a\,x^a$, $k\ge1$, which satisfy
+- Motzkin polynomials $M_k=\sum_a\binom k{2a}\mathrm{Cat}_a\,x^a$, $k\ge1$, with Catalan
+  numbers $\mathrm{Cat}_a=\binom{2a}a/(a+1)$, satisfying
   $(k+2)M_k=(2k+1)M_{k-1}+(k-1)(4x-1)M_{k-2}$.
 
 **Corollary (path powers).** For all natural numbers $r,m$ the polynomial
@@ -202,10 +204,10 @@ $r$th power of a path, a claw-free graph, so this also follows from the
 
 ## Use
 
-These criteria are the standard route from a recurrence to interlacing. For a first-order
+We use these criteria to prove interlacing from a recurrence. For a first-order
 recurrence $P_{n+1}=uP_n+vP_n'$ with nonnegative coefficients, the roots of $P_n$ are
-nonpositive, so it suffices that $v\le0$ on $(-\infty,0]$. Recurrences whose roots stay in a
-window are treated on the [root-window page](rr:recurrence-root-windows).
+nonpositive, so it suffices that $v\le0$ on $(-\infty,0]$. Recurrences whose roots stay in an
+interval are treated on the [recurrences with confined roots](rr:recurrence-root-windows).
 
 ## Proof
 

@@ -46,7 +46,7 @@ label = "Euler numerator $W_p$ of the values $p(0), p(1), p(2), …$"
 [[theorems]]
 name = "RealRooted.brandenE_strictInterl_of_rootwiseLE"
 module = "RealRooted.Transforms.BrandenE.Interlacing"
-label = "Brändén: rootwise order of polynomials with roots in [−1, 0] gives interlacing E-images"
+label = "Brändén: coordinatewise ordering of roots in [−1, 0] gives interlacing images under E"
 headline = true
 
 [[theorems]]
@@ -74,7 +74,7 @@ label = "E sends x(x − 1)⋯(x − n + 1) to n! xⁿ"
 [[theorems]]
 name = "RealRooted.polynomialValueEulerNumerator_strictInterl_of_rootwiseLE"
 module = "RealRooted.PolynomialValueEulerNumerator.Interlacing"
-label = "Rootwise-ordered polynomials with roots in [−1, 0] have interlacing Euler numerators"
+label = "Coordinatewise ordering of roots in [−1, 0] gives interlacing Euler numerators"
 
 [[theorems]]
 name = "RealRooted.isPFPolynomial_polynomialValueEulerNumerator_of_polyaFreqSeq"
@@ -89,7 +89,7 @@ label = "Brenti: a PF Euler numerator makes the value sequence Pólya frequency"
 [[theorems]]
 name = "RealRooted.IsPolyaFreqSeq.causalFwdDiff_of_eventually_polynomial"
 module = "RealRooted.PolyaFrequency.EventuallyPolynomial.CausalClosure.ZeroPrefix"
-label = "A Pólya frequency sequence with a polynomial tail has a PF causal difference"
+label = "For a PF sequence with a polynomial tail, (a₀, a₁ − a₀, a₂ − a₁, …) is PF"
 tags = ["realrooted-original"]
 -->
 
@@ -97,17 +97,18 @@ tags = ["realrooted-original"]
 # Brändén's E transform and Euler numerators
 
 The E transform sends $x^n$ to the $n$th ordered Bell polynomial. Brändén proved that it maps
-polynomials with all roots in $[-1,0]$ to PF polynomials and turns their rootwise order into
-interlacing. Through the Euler numerator of $\sum_np(n)x^n$, this decides when the values
-$p(0),p(1),\dotsc$ form a Pólya frequency sequence.
+polynomials with all roots in $[-1,0]$ to PF polynomials and turns coordinatewise inequalities
+between their ordered roots into interlacing. Through the Euler numerator of $\sum_np(n)x^n$, this
+decides when the values $p(0),p(1),\dotsc$ form a Pólya frequency sequence.
 
 ## Results
 
-A polynomial is *PF* if it has nonnegative coefficients and is zero or has only real,
-nonpositive roots. The ordered Bell polynomials are $F_0=1$, $F_{n+1}=xF_n+x(1+x)F_n'$, so
-$F_n=\sum_kk!\,S(n,k)\,x^k$. The *E transform* is the linear map with $E(x^n)=F_n$; it sends
-$x(x-1)\dotsm(x-n+1)$ to $n!\,x^n$. For a real polynomial $p$ of degree $d$, the *Euler
-numerator* $W_p$ is defined by
+A polynomial is *PF* if it has nonnegative coefficients and is zero or has only real, nonpositive
+roots. The ordered Bell polynomials are $F_0=1$, $F_{n+1}=xF_n+x(1+x)F_n'$, so
+$F_n=\sum_kk!\,S(n,k)\,x^k$, where $S(n,k)$ are Stirling numbers of the second kind. We write $f\ll
+g$ for [interlacing](rr:interlacing), allowing zero as in [the catalog convention](rr:about). The *E
+transform* is the linear map with $E(x^n)=F_n$; it sends $x(x-1)\dotsm(x-n+1)$ to $n!\,x^n$. For a
+real polynomial $p$ of degree $d$, the *Euler numerator* $W_p$ is defined by
 $$
 \sum_{n\ge0}p(n)\,x^n=\frac{W_p(x)}{(1-x)^{d+1}},\qquad
 W_p(x)=(1-x)^d\,E(p)\Bigl(\frac x{1-x}\Bigr).
@@ -140,10 +141,10 @@ polynomials.
 ## Proof
 
 A polynomial with all roots in $[-1,0]$ is a nonnegative combination of the polynomials
-$x^k(x+1)^{n-k}$. Their images arise by steps $f\mapsto(x+r)f+x(1+x)f'$, which preserve
-interlacing, so they form an interlacing sequence and nonnegative combinations stay real-rooted.
-The rootwise statement follows by moving one root at a time. The Euler numerator criterion
-comes from the polynomial-tail theorem, applied $d+1$ times.
+$x^k(x+1)^{n-k}$. Their images arise by steps $f\mapsto(x+r)f+x(1+x)f'$, which preserve interlacing,
+so they form an interlacing sequence and nonnegative combinations stay real-rooted. We obtain the
+comparison of ordered roots by moving one root at a time. The Euler numerator criterion comes from
+the polynomial-tail theorem, applied $d+1$ times.
 
 ## References
 

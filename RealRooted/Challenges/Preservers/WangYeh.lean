@@ -60,7 +60,8 @@ triangular arrays with bilinear recurrences, such as the Eulerian and Stirling t
 ## Results
 
 A polynomial is *PF* if it has nonnegative coefficients and is zero or real-rooted with only
-nonpositive roots. A sequence is PF if its Toeplitz matrix is totally nonnegative.
+nonpositive roots. A sequence is PF if its Toeplitz matrix is totally nonnegative. We write $f\ll g$
+for [interlacing](rr:interlacing), allowing zero as in [the catalog convention](rr:about).
 
 **Theorem (Wang–Yeh).** [@WangYeh2005, Thm. 1] Let $f,g\in\mathbb R[x]$ have positive
 leading coefficients with $g\ll f$, and let $a,b,c,d\in\mathbb R$ satisfy $bc\le ad$. Then

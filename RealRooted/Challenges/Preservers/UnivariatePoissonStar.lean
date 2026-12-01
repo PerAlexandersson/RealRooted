@@ -42,7 +42,7 @@ headline = true
 [[theorems]]
 name = "RealRooted.Poisson.realRootedOrZero_iff_eulerPencil_stable"
 module = "RealRooted.BorceaBranden.Applications.PoissonStarFinal"
-label = "Poisson real-rootedness preservers are given by Euler-pencil stability"
+label = "Poisson multiplication preserves real-rootedness iff $x(g + cg′) + yg$ is stable"
 
 [[theorems]]
 name = "RealRooted.Poisson.starC_assoc"
@@ -57,7 +57,7 @@ label = "Fixed-factor criterion: preservation holds iff g is real-rooted with w 
 [[theorems]]
 name = "RealRooted.betaProduct_kernel_tfae"
 module = "RealRooted.DerivativeProduct.Kernel"
-label = "Diamond family: preservation holds iff the fixed factor has roots in [−1, 0]"
+label = "For w = x(x + 1), preservation holds iff the fixed factor has roots in [−1, 0]"
 
 [[theorems]]
 name = "RealRooted.derivProduct_isRealRootedIn_univ"
@@ -96,9 +96,10 @@ tags = ["realrooted-original"]
 <!-- realrooted-catalog-content -->
 # Derivative products: Poisson and diamond products
 
-A derivative product $f\ast g=\sum_kc_kw^kf^{(k)}g^{(k)}$ deforms the ordinary product. For the
-associative family, which contains Brändén's Poisson and diamond products, multiplication by a
-fixed $g$ preserves real-rootedness exactly when $g$ is real-rooted and $w\le0$ at its roots.
+We study products $f\ast g=\sum_kc_kw^kf^{(k)}g^{(k)}$, where the $c_k$ are real coefficients and
+$w$ is a polynomial weight. For the associative family, which contains Brändén's Poisson and diamond
+products, multiplication by a fixed $g$ preserves real-rootedness exactly when $g$ is real-rooted
+and $w\le0$ at its roots.
 
 ## Results
 
@@ -106,9 +107,10 @@ For a weight $w=Ax^2+Bx+C$ with $A\ge0$ and $a>0$, the *associative derivative p
 $$
 f\ast g=\sum_{k\ge0}\frac{a^k\,w^k}{k!\prod_{j<k}(1+aAj)}\,f^{(k)}g^{(k)}.
 $$
-It is the *Poisson product* $f\star_cg=\sum_jc^jx^jf^{(j)}g^{(j)}/j!$ for $w=x$ and $a=c$,
-and the *diamond product* for $w=x(x+1)$ and $a=A=1$. A polynomial is *PF* if it has
-nonnegative coefficients and is zero or has only real, nonpositive roots.
+It is the *Poisson product* $f\star_cg=\sum_jc^jx^jf^{(j)}g^{(j)}/j!$ for $w=x$ and $a=c$, and the
+*diamond product* for $w=x(x+1)$ and $a=A=1$. A polynomial is *PF* if it has nonnegative
+coefficients and is zero or has only real, nonpositive roots. We call a bivariate polynomial
+*stable* if it is nonzero whenever both variables have positive imaginary part.
 
 **Theorem (Brändén).** [@Branden2006, Thm. 3.11] Let $c\in\mathbb R$. Then $f\star_cg$ is PF
 for every PF polynomial $g$ if and only if $f$ is PF, when $c\ge0$, and if and only if $f$ is a
@@ -120,8 +122,8 @@ nonnegative constant, when $c<0$. The product $\star_c$ is associative.
 2. The same holds for every $f\ne0$ of degree at most one.
 3. $g$ is real-rooted and $w(r)\le0$ at every root $r$ of $g$.
 
-For the diamond family, (3) says that all roots of $g$ lie in $[-1,0]$. For the Poisson product,
-(1) is also equivalent to stability of the Euler pencil $x(g+cg')+yg$ in the upper half-plane.
+For $w=x(x+1)$ and any $a>0$, (3) says that all roots of $g$ lie in $[-1,0]$. For the Poisson
+product, (1) is also equivalent to stability of the bivariate polynomial $x(g+cg')+yg$.
 
 **Theorem (Weyl symbols; Borcea–Brändén).** [@BorceaBranden2009I, Thms. 1.3–1.4] If
 $\sum_ja_j(x)(-y)^j\ne0$ whenever $\operatorname{Im}x>0$ and $\operatorname{Im}y>0$, then
@@ -133,11 +135,12 @@ with $\gamma_0=1$, $\gamma_k>0$, when $f,g\ne0$ are real-rooted and $w\le0$ at t
 the rows are PF with simple negative roots and consecutive rows interlace.
 
 **Theorem (product powers).** For a polynomial $g$ let $S_g$ be the linear map with
-$S_g(t^n)=g^{\ast n}$. Call a polynomial *rooted in* a set if it is nonzero and real-rooted with
-all roots there. If $\ast$ preserves being rooted in $T$, then $S_g$ maps polynomials rooted in
-$J$ to polynomials rooted in $T$ if and only if $g-r$ is rooted in $T$ for every $r\in J$. For
-the Poisson product with $c\ge0$ and $J=[u,v]$, $T=(-\infty,0]$, the two levels $g-u$ and $g-v$
-suffice. Every power $q^{\ast n}$ is real-rooted if and only if $q$ and $q\ast q$ are.
+$S_g(t^n)=g^{\ast n}$, where $g^{\ast0}=1$ and $g^{\ast(n+1)}=g\ast g^{\ast n}$. Call a polynomial
+*rooted in* a set if it is nonzero and real-rooted with all roots there. If $\ast$ preserves being
+rooted in $T$, then $S_g$ maps polynomials rooted in $J$ to polynomials rooted in $T$ if and only if
+$g-r$ is rooted in $T$ for every $r\in J$. For the Poisson product with $c\ge0$ and $J=[u,v]$,
+$T=(-\infty,0]$, the two polynomials $g-u$ and $g-v$ suffice. Every power $q^{\ast n}$ is
+real-rooted if and only if $q$ and $q\ast q$ are.
 
 ## Use
 
@@ -149,10 +152,10 @@ Weyl-symbol criterion.
 ## Proof
 
 The falling-factorial transform $\Phi_c$ with step $c$ satisfies
-$\Phi_c(f\star_cg)=\Phi_c(f)\,\Phi_c(g)$, which gives associativity. Sufficiency in the
-fixed-factor criterion comes from the stable Weyl symbol of $f\mapsto f\ast g$, since
-$1/\prod_{j<k}(1+aAj)$ is a PF multiplier sequence; necessity uses the inputs $1$ and $x$. For
-product powers, $S_g\bigl((t-r)p\bigr)=(g-r)\ast S_g(p)$ reduces the claim to the levels $g-r$.
+$\Phi_c(f\star_cg)=\Phi_c(f)\,\Phi_c(g)$, which gives associativity. Sufficiency in the fixed-factor
+criterion comes from the stable Weyl symbol of $f\mapsto f\ast g$, since $1/\prod_{j<k}(1+aAj)$ is a
+PF multiplier sequence; necessity uses the inputs $1$ and $x$. For product powers,
+$S_g\bigl((t-r)p\bigr)=(g-r)\ast S_g(p)$ reduces the claim to the polynomials $g-r$.
 
 ## References
 
