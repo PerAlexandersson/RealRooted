@@ -150,6 +150,33 @@
       },
       "label": "AJQ25"
     },
+    "AlexanderssonLeite2026Peaks": {
+      "bibtex": "@article{AlexanderssonLeite2026Peaks,\n  author = {Per Alexandersson and Leonardo Saud Maia Leite},\n  title = {Peaks and peak-nestings on unit interval graphs},\n  year = {2026},\n  eprint = {2609.38084v1},\n  url = {https://arxiv.org/abs/2609.38084v1},\n  journal = {arXiv e-prints}\n}\n",
+      "csl": {
+        "URL": "https://arxiv.org/abs/2609.38084v1",
+        "author": [
+          {
+            "family": "Alexandersson",
+            "given": "Per"
+          },
+          {
+            "family": "Leite",
+            "given": "Leonardo Saud Maia"
+          }
+        ],
+        "container-title": "arXiv e-prints",
+        "issued": {
+          "date-parts": [
+            [
+              2026
+            ]
+          ]
+        },
+        "title": "Peaks and peak-nestings on unit interval graphs",
+        "type": "article-journal"
+      },
+      "label": "AL26"
+    },
     "AlexanderssonLeite2026x": {
       "bibtex": "@article{AlexanderssonLeite2026x,\n  author = {Per Alexandersson and Leonardo Saud Maia Leite},\n  title = {Sink polynomials of line graphs and weighted matching polynomials},\n  year = {2026},\n  eprint = {2610.41502v1},\n  url = {https://arxiv.org/abs/2610.41502v1},\n  journal = {arXiv e-prints}\n}\n",
       "csl": {

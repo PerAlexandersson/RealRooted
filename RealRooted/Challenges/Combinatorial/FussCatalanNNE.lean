@@ -74,6 +74,8 @@ Metzger-Fleetwood independently found the same formula and real-rootedness proof
 [@MetzgerFleetwood2026FussCatalan]. We formalize the closed-form polynomials;
 the path-counting identity is not part of this formalization.
 
+## Results
+
 We prove that these polynomials are nonzero and real-rooted throughout the stated
 range. Their root multisets are independent of $m$. For fixed $k$, consecutive
 sizes are in directed weak proper position, including the initial constant.
@@ -81,6 +83,8 @@ For fixed $n$, the rank sequence is Sturm-unimodal with pivot
 $\lfloor(n+1)/2\rfloor$, including the two proportional central polynomials when
 $n$ is odd. The fixed-$k$ terminology is **generalized Sturm sequence**: equal
 degrees and shared roots are allowed [@WangZhang2024, Thms. 8 and 11].
+
+## Proof
 
 The structural proofs reuse Hadamard-product preservation and the existing
 binary-run Sturm chain. See the [SymCat statement](sf:fussCatalanNNERealRooted)

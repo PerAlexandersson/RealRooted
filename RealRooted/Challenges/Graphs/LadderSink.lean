@@ -54,10 +54,15 @@ label = "The specialization Sₙ(1) = 2 · 7ⁿ⁻¹ (OEIS A109808)"
 We define the ladder sink polynomials by
 $S_1(t)=2t$, $S_2(t)=12t+2t^2$, and
 $$S_{n+2}(t)=(t+6)S_{n+1}(t)+9(t-1)S_n(t)\qquad(n\geq1).$$
+
+## Results
+
 For every $n\geq1$, the polynomial $S_n$ has a simple zero at zero,
 and all its other zeros are simple and negative. After removing the zero
 root, consecutive polynomials strictly interlace. The specialization at
 $t=1$ is $2\cdot7^{n-1}$, the sequence [A109808](https://oeis.org/A109808).
+
+## Proof
 
 We use the three-term recurrence and coefficient positivity of
 $Q_m=S_{m+1}/(2t)$ together with $Q_{m+1}-3Q_m$.
