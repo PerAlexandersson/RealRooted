@@ -16,7 +16,7 @@ authors = ["Halper", "Metzger-Fleetwood", "Wang", "Zhang"]
 years = [2024, 2026]
 
 [[definitions]]
-name = "RealRooted.FussCatalanNNE.core"
+name = "RealRooted.FussCatalanNNE.binomialCore"
 module = "RealRooted.CombinatorialExamples.FussCatalanNNE"
 label = "Binomial core, with the diagonal convention $C_{n,n}=1$"
 
