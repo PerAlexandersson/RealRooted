@@ -52,6 +52,12 @@ Hints `(thm := name)`, `(degree := D₀)`, `(drop := k)`, `(window := [L, U])` a
 only the successful attempt, and the certificate.  The `rr_row_strictInterl?` variant likewise
 prints the successful strict-interlacing call.
 
+For Poisson updates, `(certificate := cert)` supplies a checked
+`RealRooted.Poisson.RecurrenceCertificate` for the goal's row family. This explicit route
+checks the certificate type and projects its splitting theorem; it does not inspect a
+finite row sample. It is also selectable as `(via := poisson)` and requires the certificate
+hint. The certificate contains the update identity, factor PF proofs and all seed PF proofs.
+
 ## Other front ends
 
 * `rr_row_nonneg_coeffs` and `rr_row_nonneg_coeffs?`: `HasNonnegCoeffs (P t)`, first by the
@@ -1611,8 +1617,37 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
     throwError "rr_row_splits: no strategy (probe) for {P}"
   s.fail m!"rr_row_splits: no strategy proves the goal for {P}"
 
-/-- Run the ordinary splitting routes, then project a registered interlacing transfer. -/
+/-- Project splitting from a typed Poisson recurrence certificate. The fully qualified names
+are resolved in the caller's environment, so ordinary row tactics do not import the Poisson
+preservation library. -/
+private def poissonCertificateGoal (cert : Term) : TacticM Unit := do
+  discard introIfForall
+  withMainContext do
+    let witness ← Term.elabTerm cert none
+    Term.synthesizeSyntheticMVarsNoPostponing
+    let witnessType ← whnf (← inferType witness)
+    unless witnessType.isAppOfArity `RealRooted.Poisson.RecurrenceCertificate 1 do
+      throwErrorAt cert "rr_row_splits: expected a Poisson.RecurrenceCertificate"
+    let n ← mkFreshExprMVar (mkConst ``Nat)
+    let proof ← mkAppM `RealRooted.Poisson.RecurrenceCertificate.splits #[witness, n]
+    let goal ← getMainGoal
+    unless ← isDefEq (← inferType proof) (← goal.getType) do
+      throwErrorAt cert "rr_row_splits: the certificate does not match the splitting goal"
+    let proof ← instantiateMVars proof
+    if proof.hasExprMVar then
+      throwErrorAt cert "rr_row_splits: the certificate or row index has unresolved obligations"
+    goal.assign proof
+    replaceMainGoal []
+
+/-- Consume an explicit certificate, or run the ordinary splitting routes and then project
+a registered interlacing transfer. A supplied certificate never falls through to another route. -/
 private def rowSplitsCore (log : RowAttemptLog) (hints : RowHints) : TacticM RowHints := do
+  if let some cert := hints.certificate then
+    match ← rowRoute `poisson (poissonCertificateGoal cert) (some log) with
+    | .ok _ => return { hints with via := some `poisson }
+    | .error err => throwError err
+  if hints.via == some `poisson then
+    throwError "rr_row_splits: the poisson route requires (certificate := cert)"
   match ← rowAttempt (rowSplitsCoreDirect log hints) with
   | .ok result => return result
   | .error directError =>
@@ -1690,10 +1725,10 @@ elab_rules : tactic
         "rr_row_strictInterl"
   | `(tactic| rr_row_splits $hs*) => withMainContext do
     withRowAttemptLog fun log => do
-      discard <| rowSplitsCore log (← parseRowHints hs)
+      discard <| rowSplitsCore log (← parseRowHints hs (allowCertificate := true))
   | `(tactic| rr_row_splits?%$tk $hs*) => withMainContext do
     withRowAttemptLog fun log => do
-      let hints ← parseRowHints hs
+      let hints ← parseRowHints hs (allowCertificate := true)
       rowElabWithHints tk (do return (#[], ← rowSplitsCore log hints)) "rr_row_splits"
 
 end RealRooted.Tactic

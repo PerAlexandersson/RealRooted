@@ -2582,3 +2582,4 @@ public import RealRooted.Recurrence.Transform
 public import RealRooted.Transforms.ReverseHermiteTransport
 public import RealRooted.Tactic.Examples.TransformReplay
 public import RealRooted.Tactic.Examples.TransformReplayGenerated
+public import RealRooted.Transforms.PoissonTransport

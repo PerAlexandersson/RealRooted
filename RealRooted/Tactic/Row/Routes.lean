@@ -24,6 +24,16 @@ structure RowRouteInfo where
 
 /-- Every row route, generated from `scripts/tactic_routes.json`. -/
 def rowRouteTable : List RowRouteInfo := [
+  { name := `poisson
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits from a supplied Poisson recurrence certificate."
+    theorems :=
+      [
+        `RealRooted.Poisson.RecurrenceCertificate.splits
+      ]
+  },
   { name := `reuse
     frontEnds := [
       "rr_row_interlaces",
@@ -584,6 +594,30 @@ def rowRouteTable : List RowRouteInfo := [
 /-- The selectable route names of a front end, in dispatch order. -/
 def rowRoutesOf (frontEnd : String) : List Name :=
   match frontEnd with
+  | "rr_row_splits" => [
+      `poisson,
+      `reuse,
+      `variableDelay,
+      `derivativeXMul,
+      `factorPower,
+      `delayedProduct,
+      `closedForm,
+      `rowModel,
+      `halfGrowth,
+      `pathPower,
+      `lowerOrder,
+      `thresholdOrbit,
+      `parityProduct,
+      `lagFeedback,
+      `subseq,
+      `linearFactors,
+      `splitFactors,
+      `twoStep,
+      `nextRow,
+      `degreePattern,
+      `reversed,
+      `fTransform
+    ]
   | "rr_row_interlaces" => [
       `reuse,
       `variableDelay,
@@ -607,29 +641,6 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `movingWindow,
       `movingUpper,
       `reversed
-    ]
-  | "rr_row_splits" => [
-      `reuse,
-      `variableDelay,
-      `derivativeXMul,
-      `factorPower,
-      `delayedProduct,
-      `closedForm,
-      `rowModel,
-      `halfGrowth,
-      `pathPower,
-      `lowerOrder,
-      `thresholdOrbit,
-      `parityProduct,
-      `lagFeedback,
-      `subseq,
-      `linearFactors,
-      `splitFactors,
-      `twoStep,
-      `nextRow,
-      `degreePattern,
-      `reversed,
-      `fTransform
     ]
   | "rr_row_strictInterl" => [
       `reuse,

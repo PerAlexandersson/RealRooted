@@ -2503,6 +2503,7 @@ public import RealRooted.CombinatorialExamples.CyclePartition
 public import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
 public import RealRooted.Recurrence.Transform
 public import RealRooted.Transforms.ReverseHermiteTransport
+public import RealRooted.Transforms.PoissonTransport
 
 /-!
 # RealRooted production umbrella

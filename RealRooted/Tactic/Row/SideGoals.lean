@@ -61,7 +61,9 @@ syntax (name := rrRowWindow) "rr_row_window" : tactic
 
 /-- `rr_row_splits` closes `(P t).Splits` for a supported row recurrence.  See
 `RealRooted/Tactic/ROUTES.md` for the routes.  The hint `(via := route)` selects one route and
-`(drop := k)` the number of rows split off; interlacing hints pass to interlacing routes. -/
+`(drop := k)` the number of rows split off; interlacing hints pass to interlacing routes.
+`(certificate := cert)` uses a typed Poisson recurrence certificate, with its PF factor and
+seed proofs, and cannot be combined with other recurrence hints. -/
 syntax (name := rrRowSplits) "rr_row_splits" (ppSpace rrRowHint)* : tactic
 
 /-- `rr_row_splits?` runs `rr_row_splits` and prints the hinted call, which replays only the
