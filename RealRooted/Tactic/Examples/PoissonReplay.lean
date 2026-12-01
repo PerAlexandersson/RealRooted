@@ -1,7 +1,6 @@
 module
 
 public import RealRooted.Tactic.Examples.PoissonReplayGenerated
-public import RealRooted.Transforms.PoissonTransport
 public import RealRooted.Touchard
 import RealRooted.CombinatorialExamples.Touchard
 import RealRooted.QuadraticRoot
@@ -38,7 +37,7 @@ private theorem generated_factorization (n : ℕ) :
       (X + C (1 / 2 : ℝ)) * (X + C (3 / 2 : ℝ)) ^ 2 := by
   apply Polynomial.funext
   intro x
-  norm_num [poissonFactor, eval_add, eval_mul, eval_pow, eval_C, eval_X] <;> ring
+  norm_num [poissonFactor, eval_add, eval_mul, eval_pow, eval_C, eval_X]; ring
 
 private theorem generated_factor_isPFPolynomial (n : ℕ) :
     IsPFPolynomial (poissonFactor (n + 1)) := by
@@ -165,7 +164,7 @@ private theorem indexed_factorial_identity (n j : ℕ) (hj : j ≤ 2) :
       C ((1 : ℝ) ^ j) * X ^ j * (derivative^[j]) ((X + C (n + 1 : ℝ)) ^ 2) := by
   interval_cases j <;> apply Polynomial.funext <;> intro x <;>
     norm_num [indexedCoefficients, Function.iterate_succ_apply, derivative_mul,
-      derivative_pow, Nat.factorial, eval_add, eval_mul, eval_pow, eval_C, eval_X] <;> ring
+      derivative_pow, Nat.factorial, eval_add, eval_mul, eval_pow, eval_C, eval_X]; ring
 
 private def indexedCertificate : Poisson.RecurrenceCertificate indexedRows where
   start := 0
@@ -186,7 +185,7 @@ private def indexedCertificate : Poisson.RecurrenceCertificate indexedRows where
     simpa [indexedCoefficients, Finset.sum_range_succ,
       Function.iterate_succ_apply] using
       Poisson.sum_mul_iterate_derivative_eq_starC
-        (indexed_factorial_identity n) (by simp) (indexedRows n)
+        (indexed_factorial_identity n) (by compute_degree!) (indexedRows n)
 
 example (n : ℕ) : IsPFPolynomial (indexedRows n) := indexedCertificate.isPFPolynomial n
 
@@ -271,7 +270,7 @@ example : (C (Nat.factorial 3 : ℝ) * X ^ 3 : ℝ[X]) ≠
 example : ¬ IsPFPolynomial (Poisson.starC (-1) (X + 1) (X + 1)) := by
   have hform : Poisson.starC (-1) (X + 1) (X + 1) = X ^ 2 + C 1 * X + C 1 := by
     rw [Poisson.starC_eq_sum_range (N := 2) (by simp)]
-    norm_num [Finset.sum_range_succ, Function.iterate_succ_apply] <;> ring
+    norm_num [Finset.sum_range_succ, Function.iterate_succ_apply]; ring
   intro hp
   have hsplit := hp.splits
   rw [hform] at hsplit
