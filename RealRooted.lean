@@ -2354,6 +2354,8 @@ public import RealRooted.PFPolynomial.LowCoefficients
 public import RealRooted.Challenges.Interlacing.CoupledQuadraticRecurrence
 public import RealRooted.Challenges.Preservers.BasisTransformPreservers
 public import RealRooted.MultiplierSequence.CoefficientRatio
+public import RealRooted.MultiplierSequence.CoefficientRatioJacobi
+public import RealRooted.MultiplierSequence.CoefficientRatioScaling
 public import RealRooted.MultiplierSequence.EulerCoefficientRatio
 public import RealRooted.DerivativeRecurrence.FiniteLagCoefficients
 public import RealRooted.Tactic.Recurrence.Coefficients
@@ -2573,3 +2575,8 @@ public import RealRooted.GarloffWagner.SchurProductStrict
 public import RealRooted.IntervalDifferential.EqualDegree
 public import RealRooted.Mathlib.LinearAlgebra.Matrix.PosSemidefPencilCanonical
 public import RealRooted.Wronskian.ZeroSet
+public import RealRooted.FiniteFreeAdditive.Injectivity
+public import RealRooted.FiniteFreeAdditive.LowerDegreeRootWindow
+public import RealRooted.FiniteFreeAdditive.Strict
+public import RealRooted.RootLocation.Derivative
+public import RealRooted.SimpleRoots.ConstantPerturbation

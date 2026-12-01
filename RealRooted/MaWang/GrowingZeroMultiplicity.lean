@@ -689,8 +689,4 @@ theorem growingZeroFamily_negative_roots_simple_and_noCommon
   rw [← growingZeroFamily_succ] at hstep
   exact ⟨hsimple n, hstep.2⟩
 
-@[deprecated (since := "2026-11-14")]
-alias growingZeroFamily_pf_degree_multiplicity_interlacing :=
-  GrowingZeroFamily.isPFPolynomial_degree_multiplicity_interlacing
-
 end RealRooted

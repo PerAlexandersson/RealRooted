@@ -369,8 +369,4 @@ theorem eq_pathDerivativeImage_of_seeds_and_recurrence
         rw [hrec, pathDerivativeImage_add_four, ih (k + 3) (by lia),
           ih (k + 2) (by lia), ih (k + 1) (by lia), ih k (by lia)]
 
-@[deprecated (since := "2026-11-14")]
-alias pathDerivativeImage_isPF_and_strictInterl :=
-  pathDerivativeImage_isPFPolynomial_and_strictInterl
-
 end RealRooted

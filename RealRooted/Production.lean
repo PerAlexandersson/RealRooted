@@ -2277,6 +2277,8 @@ public import RealRooted.PFPolynomial.LowCoefficients
 public import RealRooted.Challenges.Interlacing.CoupledQuadraticRecurrence
 public import RealRooted.Challenges.Preservers.BasisTransformPreservers
 public import RealRooted.MultiplierSequence.CoefficientRatio
+public import RealRooted.MultiplierSequence.CoefficientRatioJacobi
+public import RealRooted.MultiplierSequence.CoefficientRatioScaling
 public import RealRooted.MultiplierSequence.EulerCoefficientRatio
 public import RealRooted.DerivativeRecurrence.FiniteLagCoefficients
 public import RealRooted.Tactic.Recurrence.Coefficients
@@ -2504,3 +2506,8 @@ This entry point imports every production module and excludes tactic regression
 examples. Use `RealRooted` for the historical broad compatibility surface and
 `RealRooted.Tactic.Examples` for the mandatory regression suite.
 -/
+public import RealRooted.FiniteFreeAdditive.Injectivity
+public import RealRooted.FiniteFreeAdditive.LowerDegreeRootWindow
+public import RealRooted.FiniteFreeAdditive.Strict
+public import RealRooted.RootLocation.Derivative
+public import RealRooted.SimpleRoots.ConstantPerturbation

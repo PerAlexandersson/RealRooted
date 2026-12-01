@@ -1,5 +1,7 @@
 RealRooted/CombinatorialExamples/LongCycleDescents/Structural/RankBounds.lean: RealRooted.Mathlib.Data.Array.GetD
+RealRooted/DegreeDropReversal.lean: RealRooted.Mathlib.Algebra.Polynomial.Reverse
 RealRooted/HosterStump/Sequence.lean: RealRooted.WagnerX.NonnegativeRoots
+RealRooted/Interlacing/Reversal.lean: RealRooted.Mathlib.Algebra.Polynomial.Reverse
 RealRooted/LiuOppositeSigns/XSub/LeftSucc.lean: RealRooted.QuadraticRoot
 RealRooted/Tactic/Examples/Attr.lean: RealRooted.Tactic.Attr
 RealRooted/Tactic/Examples/Finish/Basic.lean: RealRooted.Tactic.Finish

@@ -348,7 +348,4 @@ theorem interl_of_recurrence
 
 end Recurrence
 
-@[deprecated (since := "2026-11-14")]
-alias preservesScaledPFTriple_of_nonneg := PreservesScaledPFTriple.of_nonneg
-
 end RealRooted

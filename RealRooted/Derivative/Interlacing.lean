@@ -304,12 +304,6 @@ theorem derivative_interlaces_of_natDegree_ne_zero {f : ℝ[X]} (hf : f.Splits)
       ⟨hf'_ne, Polynomial.splits_iff_card_roots.mpr hf'_card⟩, by rw [f.natDegree_derivative]; lia,
       rs, ss, hrs_sorted, hss_sorted, hrs_multiset, hss_eq, hss_interlaces⟩
 
-/-- Deprecated degree-two form of `derivative_interlaces_of_natDegree_ne_zero`. -/
-@[deprecated "Use `derivative_interlaces_of_natDegree_ne_zero`." (since := "2026-10-06")]
-theorem derivative_interlaces {f : ℝ[X]} (hf : f.Splits) (hdeg : 2 ≤ f.natDegree) :
-    Interlaces f.derivative f :=
-  derivative_interlaces_of_natDegree_ne_zero hf (by lia)
-
 /-- A positive-leading splitting polynomial of degree at least four is
 nonnegative at the penultimate derivative-root occurrence.
 

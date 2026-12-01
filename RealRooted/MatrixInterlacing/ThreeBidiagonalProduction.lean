@@ -285,30 +285,6 @@ theorem threeBidiagonalProduction_charpoly_interlaces_and_isCoprime
   simp only [threeBidiagonalProduction_castSucc] at hi hcop
   exact ⟨hi, hcop, hpos⟩
 
-/-- Compatibility form retaining the original simplicity and disjointness tuple. -/
-@[deprecated threeBidiagonalProduction_charpoly_interlaces_and_isCoprime +typeChanged
-  (since := "2026-11-16")]
-theorem threeBidiagonalProduction_charpoly_strictInterlaces
-    (d₀ s₀ d₁ s₁ d₂ s₂ : ℕ → ℝ)
-    (h : ∀ i, 0 ≤ d₀ i ∧ 0 ≤ s₀ i ∧ 0 ≤ d₁ i ∧ 0 ≤ s₁ i ∧
-      0 ≤ d₂ i ∧ 0 ≤ s₂ i)
-    (hdet : ∀ i, 0 < d₀ i * d₁ i * d₂ i)
-    (hsuper : ∀ i, 0 < d₀ i * d₁ i * s₂ i)
-    (hsub : ∀ i, 0 < threeBidiagonalSub d₀ s₀ d₁ s₁ d₂ s₂ i) (n : ℕ) :
-    let H := threeBidiagonalProduction d₀ s₀ d₁ s₁ d₂ s₂
-    RealRooted.Interlaces (H n).charpoly (H (n + 1)).charpoly ∧
-      (∀ x : ℝ, (H (n + 1)).charpoly.IsRoot x →
-        (H (n + 1)).charpoly.rootMultiplicity x = 1) ∧
-      (∀ x : ℝ, (H n).charpoly.IsRoot x → (H n).charpoly.rootMultiplicity x = 1) ∧
-      (∀ x : ℝ, ¬((H (n + 1)).charpoly.IsRoot x ∧ (H n).charpoly.IsRoot x)) ∧
-      ∀ x ∈ (H (n + 1)).charpoly.roots, 0 < x := by
-  obtain ⟨hi, hcop, hpos⟩ :=
-    threeBidiagonalProduction_charpoly_interlaces_and_isCoprime
-      d₀ s₀ d₁ s₁ d₂ s₂ h hdet hsuper hsub n
-  have hsimple := hi.toStrictInterl.hasSimpleRoots_of_isCoprime hcop
-  exact ⟨hi, hsimple.2, hsimple.1,
-    fun _ hx => hcop.not_isRoot_right hx.2 hx.1, hpos⟩
-
 section Oscillation
 
 variable (d₀ s₀ d₁ s₁ d₂ s₂ : ℕ → ℝ)

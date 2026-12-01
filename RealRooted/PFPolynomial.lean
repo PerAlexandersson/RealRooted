@@ -538,7 +538,3 @@ theorem isPolyaFreqSeq_coeff_iff_isPFPolynomial {p : ℝ[X]} :
   ⟨fun h => IsPFPolynomial.of_polyaFreqSeq h, fun h => h.to_sequence⟩
 
 end RealRooted
-
-@[deprecated (since := "2026-11-12")]
-alias RealRooted.reciprocalShift_preserves_pf :=
-  RealRooted.IsPFPolynomial.reciprocalShift

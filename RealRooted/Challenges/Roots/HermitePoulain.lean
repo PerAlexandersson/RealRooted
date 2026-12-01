@@ -156,7 +156,3 @@ namespace RealRooted.Challenges.HermitePoulain
 export RealRooted.HermitePoulain (applyAsDifferentialOperator)
 
 end RealRooted.Challenges.HermitePoulain
-
-@[deprecated (since := "2026-11-12")]
-alias RealRooted.Challenges.HermitePoulain.differential_operator_preserves_real_rooted :=
-  RealRooted.HermitePoulain.applyAsDifferentialOperator_eq_zero_or_splits

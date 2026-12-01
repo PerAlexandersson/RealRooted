@@ -6,7 +6,6 @@ public import RealRooted.Basic.ProperPosition
 import RealRooted.Interlacing.Residue
 import RealRooted.Mathlib.Algebra.Polynomial.Degree.Operations
 import RealRooted.Mathlib.RingTheory.Polynomial.Wronskian
-import RealRooted.SimpleRoots
 import RealRooted.Wronskian.Forward
 import Mathlib.Tactic
 
@@ -40,22 +39,16 @@ private theorem wronskian_eval_pos_of_no_common_root {f g : ℝ[X]}
     (hgpos : HasPosLeadingCoeff g) (hW : wronskian f g ≠ 0)
     (hno : ∀ r, ¬ (f.IsRoot r ∧ g.IsRoot r)) (x : ℝ) :
     0 < (wronskian f g).eval x := by
-  rcases hfg.natDegree_eq_or_eq_succ with hsame | hsucc
-  · have hgdeg : g.natDegree ≠ 0 := by
-      intro hgdeg
-      have hfdeg : f.natDegree = 0 := by lia
-      apply hW
-      rw [eq_C_of_natDegree_eq_zero hfdeg, eq_C_of_natDegree_eq_zero hgdeg]
-      simp [wronskian]
-    have hstrict := StrictInterlSameDegree.of_strictInterl_of_no_common hfg hsame.symm
-      (fun r hfr hgr => hno r ⟨hfr, hgr⟩)
-    simpa only [wronskian, eval_sub, eval_mul, mul_comm] using
-      wronskian_pos_of_strictInterlSameDegree hfpos hgpos
-        (Nat.pos_of_ne_zero hgdeg) hstrict x
-  · have hs := hfg.hasSimpleRoots_of_no_common_root hno
-    simpa only [wronskian, eval_sub, eval_mul, mul_comm] using
-      wronskian_pos_of_strictInterl_succ hgpos hfpos hsucc hfg
-        hs.2.roots_nodup hs.1.roots_nodup (fun r hgr hfr => hno r ⟨hfr, hgr⟩) x
+  have hgdeg : g.natDegree ≠ 0 := by
+    intro hgdeg
+    have hfdeg : f.natDegree = 0 := by
+      have := hfg.natDegree_le
+      lia
+    apply hW
+    rw [eq_C_of_natDegree_eq_zero hfdeg, eq_C_of_natDegree_eq_zero hgdeg]
+    simp [wronskian]
+  exact wronskian_eval_pos_of_strictInterl hfpos hgpos hfg
+    (fun r hfr hgr => hno r ⟨hfr, hgr⟩) hgdeg x
 
 /-- A nonzero Wronskian of an interlacing pair is positive at every point
 that is not a common root. Input roots may be repeated or shared. -/

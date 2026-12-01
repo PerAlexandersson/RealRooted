@@ -18,9 +18,6 @@ noncomputable section
 
 namespace RealRooted
 
-@[deprecated Polynomial.Splits.derivative (since := "2026-10-11")]
-alias splits_derivative := Polynomial.Splits.derivative
-
 /-- Strict real-rootedness is preserved by differentiation unless the
 derivative vanishes. -/
 theorem derivative_eq_zero_or_ne_zero_and_splits {p : ℝ[X]}

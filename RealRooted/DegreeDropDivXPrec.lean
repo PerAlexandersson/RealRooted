@@ -404,10 +404,6 @@ theorem strictInterl_iff_divX_strictInterl_of_coeff_zero
       strictInterl_of_strictInterl_divX_left_of_hasNonnegCoeffs_coeff_zero
         hstrictInterl hfnn hgnn hg0 hdeg⟩
 
-@[deprecated (since := "2026-11-12")]
-alias strictInterl_iff_strictInterl_divX_left_of_hasNonnegCoeffs_coeff_zero :=
-  strictInterl_iff_divX_strictInterl_of_coeff_zero
-
 /-- Bundle the same-degree data for the right-zero succ-degree divX reduction. -/
 lemma sameDegreePair_divX_data_of_succDegree_of_coeff_zero
     {f g : ℝ[X]}
