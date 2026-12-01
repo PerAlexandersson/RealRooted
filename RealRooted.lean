@@ -441,6 +441,7 @@ public import RealRooted.CombinatorialExamples.Touchard
 public import RealRooted.CombinatorialExamples.TypeBEulerian
 public import RealRooted.CombinatorialExamples.TypeDEulerianInterlacing
 public import RealRooted.Combinatorics.BellCatalyticStates
+public import RealRooted.Combinatorics.BellCatalyticStatesSupport
 public import RealRooted.Combinatorics.ComparisonBottom
 public import RealRooted.Combinatorics.ComparisonBottomInsertion
 public import RealRooted.Combinatorics.MinimumInsertionWord
