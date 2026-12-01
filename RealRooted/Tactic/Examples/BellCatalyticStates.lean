@@ -7,6 +7,8 @@ import RealRooted.Wronskian.WeakForward
 import RealRooted.Basic.Coefficients
 import Mathlib.Tactic
 
+set_option linter.privateModule false
+
 /-!
 # Scope guards for Bell catalytic induction
 

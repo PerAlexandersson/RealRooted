@@ -2,6 +2,7 @@ module
 
 public import RealRooted.TetradiagonalFactorization
 public import RealRooted.SimpleRoots
+public import Mathlib.LinearAlgebra.Matrix.Determinant.TotallyNonneg
 import RealRooted.TetradiagonalProducts
 import RealRooted.Basic.AffineInterlacing
 import RealRooted.OscillatoryInterlacing
