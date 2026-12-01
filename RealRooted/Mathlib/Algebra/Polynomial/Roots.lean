@@ -11,6 +11,8 @@ public import Mathlib.Algebra.Polynomial.Roots
 # Additions to Mathlib.Algebra.Polynomial.Roots
 
 This file contains polynomial-root lemmas intended for upstreaming to Mathlib.
+In particular, `Polynomial.roots_comp` decomposes the roots of a composition
+into fibers, without assuming that the outer polynomial splits.
 -/
 
 public section
@@ -36,10 +38,11 @@ lemma rootMultiplicity_le_natDegree (p : R[X]) (a : R) :
   rw [roots_mul (mul_ne_zero X_ne_zero hp), roots_X]
   simp
 
-/-- The number of roots of a composition, counted with multiplicity, is at most
-its inner degree times the number of roots of its outer polynomial. -/
-theorem card_roots_comp_le {f g : R[X]} (hf : f ≠ 0) (hg : g.natDegree ≠ 0) :
-    (f.comp g).roots.card ≤ g.natDegree * f.roots.card := by
+/-- The roots of a nonconstant composition are the roots of the fibers over the outer
+roots, with each fiber repeated according to the outer root's multiplicity.
+No splitting hypothesis on the outer polynomial is needed. -/
+theorem roots_comp {f g : R[X]} (hf : f ≠ 0) (hg : g.natDegree ≠ 0) :
+    (f.comp g).roots = f.roots.bind (fun a => (g - C a).roots) := by
   classical
   obtain ⟨q, hfactor, _, hqroots⟩ := exists_prod_multiset_X_sub_C_mul f
   have hq : q ≠ 0 := by
@@ -62,10 +65,26 @@ theorem card_roots_comp_le {f g : R[X]} (hf : f ≠ 0) (hg : g.natDegree ≠ 0) 
       f.comp g = ((f.roots.map fun a => X - C a).prod).comp g * q.comp g := by
     rw [← mul_comp, hfactor]
   rw [hfactorcomp] at hcomp ⊢
-  rw [roots_mul hcomp, hqcomp, add_zero]
+  rw [roots_mul hcomp, hqcomp, add_zero, multiset_prod_comp, Multiset.map_map]
+  simp only [Function.comp_def, sub_comp, X_comp, C_comp]
+  rw [roots_multiset_prod, Multiset.bind_map]
+  intro hzero
+  obtain ⟨a, _, ha⟩ := Multiset.mem_map.mp hzero
+  exact hg (by rw [sub_eq_zero.mp ha, natDegree_C])
+
+/-- The number of roots of a composition, counted with multiplicity, is at most
+its inner degree times the number of roots of its outer polynomial. -/
+theorem card_roots_comp_le {f g : R[X]} (hf : f ≠ 0) (hg : g.natDegree ≠ 0) :
+    (f.comp g).roots.card ≤ g.natDegree * f.roots.card := by
+  classical
+  rw [roots_comp hf hg, Multiset.card_bind]
   calc
-    _ ≤ (((f.roots.map fun a => X - C a).prod).comp g).natDegree := card_roots' _
-    _ = g.natDegree * f.roots.card := by
-      rw [natDegree_comp, natDegree_multiset_prod_X_sub_C_eq_card, Nat.mul_comm]
+    _ ≤ (f.roots.map (fun _ => g.natDegree)).sum := by
+      induction f.roots using Multiset.induction with
+      | empty => simp
+      | cons a s ih =>
+        simp only [Multiset.map_cons, Multiset.sum_cons, Function.comp_apply]
+        exact Nat.add_le_add (by simpa only [natDegree_sub_C] using card_roots' (g - C a)) ih
+    _ = _ := by simp [Nat.mul_comm]
 
 end Polynomial

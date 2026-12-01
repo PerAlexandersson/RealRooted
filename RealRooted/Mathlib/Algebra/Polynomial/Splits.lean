@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Multiset.Sort
+import RealRooted.Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic
 
 /-!
@@ -24,6 +25,8 @@ point from their root counts, for instance when proving interlacing.
   the roots.
 * `Polynomial.splits_of_finset_roots_of_natDegree_le_card`: a polynomial with at least
   `p.natDegree` distinct roots splits.
+* `Polynomial.splits_of_card_roots_mul_comp_lt`: a strict root-count threshold for
+  a product with a composition forces the outer polynomial to split.
 * `Polynomial.Splits.eval_pos_iff_even_card_roots_gt`: for a splitting real polynomial with
   positive leading coefficient and a non-root `x`, `0 < p.eval x` holds iff the number of roots
   strictly above `x` is even.
@@ -88,6 +91,48 @@ theorem splits_of_finset_roots_of_natDegree_le_card
     intro x hx
     exact (mem_roots hp).mpr (hroot x (by simpa using hx))
   · simpa using hdeg
+
+/-- A polynomial splits as soon as its root count is within one of its degree.
+After removing every linear factor, a remaining polynomial of degree at most one
+would itself split, so it cannot retain any positive degree. -/
+theorem splits_of_natDegree_le_card_roots_add_one
+    {K : Type*} [Field K] {f : K[X]} (h : f.natDegree ≤ f.roots.card + 1) :
+    f.Splits := by
+  obtain ⟨q, _, hdeg, hroots⟩ := exists_prod_multiset_X_sub_C_mul f
+  have hq : q.Splits := Splits.of_natDegree_le_one (by lia)
+  have hz : q.natDegree = 0 := by
+    rw [hq.natDegree_eq_card_roots, hroots, Multiset.card_zero]
+  exact splits_iff_card_roots.mpr (by lia)
+
+/-- A nonsplitting polynomial misses at least two roots, counted with multiplicity. -/
+theorem card_roots_add_two_le_natDegree_of_not_splits
+    {K : Type*} [Field K] {f : K[X]} (hf : ¬ f.Splits) :
+    f.roots.card + 2 ≤ f.natDegree := by
+  have h := mt (splits_of_natDegree_le_card_roots_add_one (f := f)) hf
+  lia
+
+/-- A strict root-count threshold for a product with a composition forces the
+outer polynomial to split. Multiplicities and shared roots are allowed.
+This is the root-count criterion proposed in RealRooted issue #1675. -/
+theorem splits_of_card_roots_mul_comp_lt
+    {K : Type*} [Field K] {f g h : K[X]} {N : ℕ}
+    (hf : f ≠ 0) (hg : g.natDegree ≠ 0) (hh : h ≠ 0)
+    (hdeg : f.natDegree ≤ N)
+    (hcount : h.natDegree + g.natDegree * N <
+      (h * f.comp g).roots.card + 2 * g.natDegree) :
+    f.Splits := by
+  by_contra hn
+  have hgap := card_roots_add_two_le_natDegree_of_not_splits hn
+  have hcomp : f.comp g ≠ 0 := by
+    rw [Ne, comp_eq_zero_iff]
+    rintro (hzero | ⟨_, hconstant⟩)
+    · exact hf hzero
+    · exact hg (by rw [hconstant, natDegree_C])
+  rw [roots_mul (mul_ne_zero hh hcomp), Multiset.card_add] at hcount
+  have hbound := card_roots_comp_le hf hg
+  have hhbound := card_roots' h
+  have hmul := Nat.mul_le_mul_left g.natDegree (hgap.trans hdeg)
+  nlinarith
 
 /-- Sign of `prod (x - r)` over a multiset of reals, normalized by
 `(-1) ^ #{r | x < r}`, provided none of the factors vanish. -/

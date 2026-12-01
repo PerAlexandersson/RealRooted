@@ -441,6 +441,7 @@ public import RealRooted.CombinatorialExamples.Touchard
 public import RealRooted.CombinatorialExamples.TypeBEulerian
 public import RealRooted.CombinatorialExamples.TypeDEulerianInterlacing
 public import RealRooted.Combinatorics.BellCatalyticStates
+public import RealRooted.Combinatorics.BellCatalyticStatesSupport
 public import RealRooted.Combinatorics.ComparisonBottom
 public import RealRooted.Combinatorics.ComparisonBottomInsertion
 public import RealRooted.Combinatorics.MinimumInsertionWord
@@ -2508,6 +2509,7 @@ public import RealRooted.MatrixInterlacing.PartialProductStep
 public import RealRooted.MatrixInterlacing.VariableLastRow
 public import RealRooted.MultiplierSequence.DiagonalSemigroup
 public import RealRooted.MultiplierSequence.FiniteQuadratic
+public import RealRooted.MultiplierSequence.FiniteQuadraticCaps
 public import RealRooted.MultiplierSequence.FiniteQuadraticExponential
 public import RealRooted.Mathlib.Analysis.Calculus.IteratedDeriv.CompPow
 public import RealRooted.Mathlib.Analysis.Calculus.IteratedDeriv.Star
