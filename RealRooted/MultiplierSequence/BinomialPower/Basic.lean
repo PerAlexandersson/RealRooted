@@ -56,7 +56,7 @@ theorem reciprocalFactorialPower_pos (s : ℝ) (k : ℕ) :
     div_eq_mul_inv]
 
 /-- The real-exponent reflected modified Laguerre polynomial has constant term one. -/
-@[simp] theorem coeff_zero_factorialJensenPolynomial (n : ℕ) (s : ℝ) :
+theorem coeff_zero_factorialJensenPolynomial (n : ℕ) (s : ℝ) :
     (factorialJensenPolynomial n s).coeff 0 = 1 := by
   simp only [coeff_factorialJensenPolynomial, Nat.zero_le, ite_true,
     Nat.choose_zero_right, Nat.cast_one, Nat.factorial_zero, Real.one_rpow, div_one]
