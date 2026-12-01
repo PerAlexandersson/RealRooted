@@ -440,8 +440,11 @@ public import RealRooted.CombinatorialExamples.SuperEulerian
 public import RealRooted.CombinatorialExamples.Touchard
 public import RealRooted.CombinatorialExamples.TypeBEulerian
 public import RealRooted.CombinatorialExamples.TypeDEulerianInterlacing
+public import RealRooted.Combinatorics.BellCatalyticIdentities
+public import RealRooted.Combinatorics.BellCatalyticInterlacing
 public import RealRooted.Combinatorics.BellCatalyticStates
 public import RealRooted.Combinatorics.BellCatalyticStatesSupport
+public import RealRooted.Combinatorics.BellImmigration
 public import RealRooted.Combinatorics.ComparisonBottom
 public import RealRooted.Combinatorics.ComparisonBottomInsertion
 public import RealRooted.Combinatorics.MinimumInsertionWord
@@ -735,6 +738,8 @@ public import RealRooted.GeneralizedEulerian
 public import RealRooted.GeneralizedEulerian.GeneratingFunction
 public import RealRooted.HlavacekSolus.PolytopalShelling
 public import RealRooted.Interlacing.QuadraticPFPreservers
+public import RealRooted.InterlacingSequence.CommonLeftEndpoint
+public import RealRooted.InterlacingSequence.Pascal
 public import RealRooted.IntervalDifferential.CenteredBasis
 public import RealRooted.IntervalDifferential.CenteredCoordinates
 public import RealRooted.IntervalDifferential.CenteredTransfer
@@ -813,6 +818,7 @@ public import RealRooted.OperatorMatrix.CommonInputMixedDerivative
 public import RealRooted.OperatorMatrix.CouplingOperators
 public import RealRooted.OperatorMatrix.CouplingThresholds
 public import RealRooted.MatrixInterlacing.WeightedThreeState
+public import RealRooted.OperatorMatrix.DenseFerrers
 public import RealRooted.OperatorMatrix.RowCommonInput
 public import RealRooted.PoweredEulerian
 public import RealRooted.GeneralizedSnakePosets
@@ -1673,6 +1679,7 @@ public import RealRooted.Tactic.Derivative
 public import RealRooted.Tactic.EulerOperator
 public import RealRooted.Tactic.Examples
 public import RealRooted.Tactic.Examples.Attr
+public import RealRooted.Tactic.Examples.BellCatalyticStates
 public import RealRooted.Tactic.Examples.Combinatorial
 public import RealRooted.Tactic.Examples.Finish
 public import RealRooted.Tactic.Examples.Finish.Basic
@@ -1767,7 +1774,12 @@ public import RealRooted.Tactic.WagnerX.PositiveLag
 public import RealRooted.Tactic.WagnerX.Syntax
 public import RealRooted.Tactic.WagnerX.TranslatedLag
 public import RealRooted.Tactic.WeightedSum
+public import RealRooted.TetradiagonalContinuants
 public import RealRooted.TetradiagonalFactorization
+public import RealRooted.TetradiagonalFactorizations
+public import RealRooted.TetradiagonalFinite
+public import RealRooted.TetradiagonalProducts
+public import RealRooted.TetradiagonalSpectra
 public import RealRooted.ThreeTermRecurrence.Degree
 public import RealRooted.ThreeTermRecurrence.HalfGrowth
 public import RealRooted.ThreeTermRecurrence.Interlacing
@@ -2519,8 +2531,11 @@ public import RealRooted.MatrixInterlacing.PartialProductStep
 public import RealRooted.MatrixInterlacing.VariableLastRow
 public import RealRooted.MultiplierSequence.DiagonalSemigroup
 public import RealRooted.MultiplierSequence.FiniteQuadratic
+public import RealRooted.MultiplierSequence.FiniteQuadraticBezout
+public import RealRooted.MultiplierSequence.FiniteQuadraticBlock
 public import RealRooted.MultiplierSequence.FiniteQuadraticCaps
 public import RealRooted.MultiplierSequence.FiniteQuadraticExponential
+public import RealRooted.MultiplierSequence.FiniteQuadraticSuccessor
 public import RealRooted.Mathlib.Analysis.Calculus.IteratedDeriv.CompPow
 public import RealRooted.Mathlib.Analysis.Calculus.IteratedDeriv.Star
 public import RealRooted.Mathlib.NumberTheory.LSeries.RiemannXi
