@@ -2576,3 +2576,9 @@ public import RealRooted.Transforms.BrandenE.Products
 public import RealRooted.Transforms.BrandenE.UnitDisk
 public import RealRooted.CombinatorialExamples.LadderSink
 public import RealRooted.Challenges.Graphs.LadderSink
+public import RealRooted.ExponentialRows.AdmissibleMarkedSeries
+public import RealRooted.ExponentialRows.CubicThresholdInverse
+public import RealRooted.ExponentialRows.CubicThresholdNecessity
+public import RealRooted.ExponentialRows.CubicThresholdNewtonSign
+public import RealRooted.ExponentialRows.CubicThresholdObstruction
+public import RealRooted.ExponentialRows.CubicThresholdRows
