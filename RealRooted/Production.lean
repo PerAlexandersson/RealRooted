@@ -2481,6 +2481,8 @@ public import RealRooted.Transforms.BrandenE.Products
 public import RealRooted.Transforms.BrandenE.UnitDisk
 public import RealRooted.Challenges.Combinatorial.LongCycleDescents
 public import RealRooted.Challenges.Combinatorial.CatalanWordPeaks
+public import RealRooted.CombinatorialExamples.LadderSink
+public import RealRooted.Challenges.Graphs.LadderSink
 
 /-!
 # RealRooted production umbrella
