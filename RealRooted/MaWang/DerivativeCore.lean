@@ -32,10 +32,3 @@ theorem strictInterl_of_step_succ {f u v : ℝ[X]} (hf : f.Splits)
   simpa only [eval_mul_derivative_eq_of_isRoot hr] using hroot_sign r hr
 
 end RealRooted.MaWang
-
-namespace RealRooted.MaWangInternal
-
-@[deprecated (since := "2026-10-28")] alias strictInterl_of_step_succ :=
-  RealRooted.MaWang.strictInterl_of_step_succ
-
-end RealRooted.MaWangInternal

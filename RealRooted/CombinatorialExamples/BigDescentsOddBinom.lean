@@ -24,10 +24,6 @@ noncomputable def oddBinomAuxReal (n : ℕ) : ℝ[X] :=
   ∑ k ∈ Finset.range ((n + 1) / 2),
     C ((Nat.choose n (2 * k + 1) : ℝ)) * X ^ (2 * k)
 
-/-- The coefficient of `X ^ k` in `(1 - X) ^ n` is the signed binomial coefficient. -/
-@[deprecated Polynomial.coeff_one_sub_X_pow (since := "2026-10-11")]
-alias coeff_one_sub_X_pow := Polynomial.coeff_one_sub_X_pow
-
 lemma coeff_oddBinomAuxReal_even (n k : ℕ) :
     (oddBinomAuxReal n).coeff (2 * k) =
       (n.choose (2 * k + 1) : ℝ) := by

@@ -525,15 +525,6 @@ private lemma det_hybrid_nonneg {n : ℕ} (rows cols : Fin n → ℕ) (hrows : S
         updateRow_eq_self C ⟨k, hk_lt⟩
       simpa [hB_eq, hC_eq] using add_nonneg (mul_nonneg ha hB_nonneg) hC_nonneg
 
-/-- Deprecated compatibility wrapper for the former helper name. -/
-@[deprecated "This implementation helper is deprecated." (since := "2026-11-17")]
-lemma hybrid_nonneg_aux {n : ℕ} (rows cols : Fin n → ℕ) (hrows : StrictMono rows)
-    (hcols : StrictMono cols) (M : Matrix ℕ ℕ ℝ) (hM : M.IsTotallyNonneg) (a : ℝ)
-    (ha : 0 ≤ a) (d : ℕ) (k : ℕ) (hk : k ≤ n) (hd : n - k = d)
-    (choices : Fin k → Bool) :
-    0 ≤ (hybrid rows cols M a k choices).det :=
-  det_hybrid_nonneg rows cols hrows hcols M hM a ha d k hk hd choices
-
 lemma toeplitz_linear_mul (r : ℝ) (q : ℝ[X]) :
     toeplitz (fun n ↦ ((X - C r) * q).coeff n) =
     .of fun i j ↦ (-r) * toeplitz q.coeff i j +

@@ -453,22 +453,6 @@ private theorem sourceCoefficientGeneral_binaryRunPointingSource_eq_euler_add
     sourceCoefficientGeneral_output_X_mul]
   simp [binaryRunSourceIndex]
 
-/-- Deprecated compatibility wrapper for the former helper name. -/
-@[deprecated "This implementation helper is deprecated." (since := "2026-11-17")]
-theorem sourceCoefficientGeneral_binaryRunPointingSource_diagonal_aux
-    (n : ℕ) (p : ℝ[X]) (t : ℝ) (k : ℕ) :
-    sourceCoefficientGeneral (binaryRunPointingSource n p t)
-        (binaryRunSourceIndex k k) =
-      MvPolynomial.C (k : ℂ) *
-          sourceCoefficientGeneral (binaryRunHomogenizedSource n p t)
-            (binaryRunSourceIndex k k) +
-        MvPolynomial.X 1 *
-          sourceCoefficientGeneral
-            (MvPolynomial.pderiv (Sum.inr 0)
-              (binaryRunHomogenizedSource n p t))
-            (binaryRunSourceIndex k k) :=
-  sourceCoefficientGeneral_binaryRunPointingSource_eq_euler_add n p t k
-
 /-- Exact diagonal coefficient of the pointing source.  These are precisely
 the coefficients retained by normalized diagonal contraction. -/
 theorem sourceCoefficientGeneral_binaryRunPointingSource_diagonal

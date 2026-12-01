@@ -32,10 +32,6 @@ theorem IsCoprime.not_isRoot_right {p q : R[X]}
 
 namespace RealRooted
 
-@[deprecated Polynomial.splits_iff_card_roots +typeChanged (since := "2026-10-21")]
-lemma splits_of_card_roots {p : ℝ[X]} (h : p.roots.card = p.natDegree) : p.Splits :=
-  splits_iff_card_roots.mpr h
-
 lemma natDegree_X_add_one_pow_le (n : ℕ) :
     ((X + 1 : ℝ[X]) ^ n).natDegree ≤ n := by
   have hX1 : (X + 1 : ℝ[X]).natDegree ≤ 1 := by

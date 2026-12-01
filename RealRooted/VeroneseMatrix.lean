@@ -785,17 +785,6 @@ theorem isInterlacingSeq0Nonneg_and_real_veroneseSectionPolynomialListDesc_of_re
     exact isInterlacingSeq0Nonneg_map_C_mul hlead_pos.le (ne_of_gt hlead_pos) hpkg.1
   · simp_all
 
-/-- Each Veronese section of a real-rooted polynomial with nonnegative coefficients is
-real-rooted, allowing the section to vanish.  The hypothesis `p ≠ 0` is not needed. -/
-@[deprecated splits_veroneseSectionPolynomial_of_splits_nonneg +typeChanged
-  (since := "2026-11-03")]
-theorem isRealRootedOrZero_veroneseSectionPolynomial_of_realRooted_nonneg_matrix
-    {r k : ℕ} (hr : 0 < r) (hk : k < r) {p : ℝ[X]}
-    (hpnn : HasNonnegCoeffs p) (_hprr_ne : p ≠ 0) (hprr_splits : p.Splits) :
-    veroneseSectionPolynomial r k p = 0 ∨
-      (veroneseSectionPolynomial r k p).Splits :=
-  splits_veroneseSectionPolynomial_of_splits_nonneg hpnn hprr_splits hr hk
-
 /-- Veronese sections preserve real-rootedness for polynomials with
 nonnegative coefficients, allowing the selected section to vanish. -/
 theorem veroneseSectionPolynomial_eq_zero_or_splits {r k : ℕ} (hk : k < r)

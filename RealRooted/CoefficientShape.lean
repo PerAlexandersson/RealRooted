@@ -416,12 +416,6 @@ theorem hasUltraLogConcaveCoeffs_of_eq_zero_or_splits {p : ℝ[X]} (hrr : p = 0 
     have hscaled := mul_le_mul_of_nonneg_left hnewton (sq_nonneg p.leadingCoeff)
     grind
 
-@[deprecated hasUltraLogConcaveCoeffs_of_eq_zero_or_splits +typeChanged (since := "2026-11-02")]
-theorem hasUltraLogConcaveCoeffs_of_hasNonnegCoeffs_of_eq_zero_or_splits {p : ℝ[X]}
-    (_hpnn : HasNonnegCoeffs p) (hrr : p = 0 ∨ p.Splits) :
-    HasUltraLogConcaveCoeffs p :=
-  hasUltraLogConcaveCoeffs_of_eq_zero_or_splits hrr
-
 /-- Level-`n` Newton inequalities for a real-rooted polynomial of degree at most `n`. -/
 theorem coeffUltraLogConcaveUpTo_of_natDegree_le {p : ℝ[X]} {n : ℕ} (hpn : p.natDegree ≤ n)
     (hrr : p = 0 ∨ p.Splits) : CoeffUltraLogConcaveUpTo n fun k => p.coeff k :=
@@ -456,12 +450,6 @@ theorem hasNoInternalCoeffZeros_of_hasNonnegCoeffs_of_eq_zero_or_splits {p : ℝ
 theorem hasLogConcaveCoeffs_of_eq_zero_or_splits {p : ℝ[X]} (hrr : p = 0 ∨ p.Splits) :
     HasLogConcaveCoeffs p :=
   (hasUltraLogConcaveCoeffs_of_eq_zero_or_splits hrr).hasLogConcaveCoeffs
-
-@[deprecated hasLogConcaveCoeffs_of_eq_zero_or_splits +typeChanged (since := "2026-11-02")]
-theorem hasLogConcaveCoeffs_of_hasNonnegCoeffs_of_eq_zero_or_splits {p : ℝ[X]}
-    (_hpnn : HasNonnegCoeffs p) (hrr : p = 0 ∨ p.Splits) :
-    HasLogConcaveCoeffs p :=
-  hasLogConcaveCoeffs_of_eq_zero_or_splits hrr
 
 theorem hasUnimodalCoeffs_of_hasNonnegCoeffs_of_eq_zero_or_splits {p : ℝ[X]}
     (hpnn : HasNonnegCoeffs p) (hrr : p = 0 ∨ p.Splits) :

@@ -47,11 +47,6 @@ lemma hasNonnegCoeffs_multiset_prod_X_sub_C :
       exact (hasNonnegCoeffs_X_sub_C (hs a (by simp))).mul
         (ih (fun r hr => hs r (by simp [hr])))
 
-@[deprecated "Use `roots_nonpos_of_hasNonnegCoeffs`." (since := "2026-10-12")]
-theorem roots_nonpos_of_nonneg_coeffs {p : ℝ[X]} (_ : p.Splits)
-    (hnn : HasNonnegCoeffs p) : ∀ r ∈ p.roots, r ≤ 0 :=
-  roots_nonpos_of_hasNonnegCoeffs hnn
-
 lemma hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos {p : ℝ[X]} (hp : p.Splits) :
     HasNonnegCoeffs p ∧ p ≠ 0 ↔ HasPosLeadingCoeff p ∧ ∀ r ∈ p.roots, r ≤ 0 := by
   constructor
