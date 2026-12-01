@@ -2568,3 +2568,7 @@ public import RealRooted.Transforms.BrandenE.Products
 public import RealRooted.Transforms.BrandenE.UnitDisk
 public import RealRooted.CombinatorialExamples.LadderSink
 public import RealRooted.Challenges.Graphs.LadderSink
+public import RealRooted.CombinatorialExamples.CyclePartition
+public import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
+public import RealRooted.Recurrence.Transform
+public import RealRooted.Transforms.ReverseHermiteTransport

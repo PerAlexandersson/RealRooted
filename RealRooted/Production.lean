@@ -2491,6 +2491,10 @@ public import RealRooted.Challenges.Combinatorial.LongCycleDescents
 public import RealRooted.Challenges.Combinatorial.CatalanWordPeaks
 public import RealRooted.CombinatorialExamples.LadderSink
 public import RealRooted.Challenges.Graphs.LadderSink
+public import RealRooted.CombinatorialExamples.CyclePartition
+public import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
+public import RealRooted.Recurrence.Transform
+public import RealRooted.Transforms.ReverseHermiteTransport
 
 /-!
 # RealRooted production umbrella
