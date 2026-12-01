@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Polynomial.Reverse
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Algebra.Polynomial.FieldDivision
-public import RealRooted.Mathlib.Algebra.Polynomial.Reverse
+import RealRooted.Mathlib.Algebra.Polynomial.Reverse
 
 /-!
 # Reversal toolkit for degree-drop root-continuity

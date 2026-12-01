@@ -3,7 +3,7 @@ module
 public import RealRooted.Basic.AffineInterlacing
 public import RealRooted.Basic.Coefficients
 import RealRooted.DegreeDropReversal
-public import RealRooted.Mathlib.Algebra.Polynomial.Reverse
+import RealRooted.Mathlib.Algebra.Polynomial.Reverse
 public import RealRooted.Basic.ProperPosition
 import RealRooted.Mathlib.Data.List.Interleave
 
