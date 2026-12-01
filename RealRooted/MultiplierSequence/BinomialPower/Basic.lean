@@ -129,7 +129,7 @@ theorem schurSzegoComp_factorialJensenPolynomial (n : ℕ) (s t : ℝ) :
     Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range, Nat.lt_succ_iff]
 
 /-- The real-exponent binomial-power polynomial has constant coefficient one. -/
-@[simp] theorem coeff_zero_binomialPowerPolynomial (n : ℕ) (γ : ℝ) :
+theorem coeff_zero_binomialPowerPolynomial (n : ℕ) (γ : ℝ) :
     (binomialPowerPolynomial n γ).coeff 0 = 1 := by
   simp only [coeff_binomialPowerPolynomial, Nat.zero_le, ite_true,
     Nat.choose_zero_right, Nat.cast_one, Real.one_rpow]
