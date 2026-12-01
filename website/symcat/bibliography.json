@@ -150,6 +150,33 @@
       },
       "label": "AJQ25"
     },
+    "AlexanderssonLeite2026Peaks": {
+      "bibtex": "@article{AlexanderssonLeite2026Peaks,\n  author = {Per Alexandersson and Leonardo Saud Maia Leite},\n  title = {Peaks and peak-nestings on unit interval graphs},\n  year = {2026},\n  eprint = {2609.38084v1},\n  url = {https://arxiv.org/abs/2609.38084v1},\n  journal = {arXiv e-prints}\n}\n",
+      "csl": {
+        "URL": "https://arxiv.org/abs/2609.38084v1",
+        "author": [
+          {
+            "family": "Alexandersson",
+            "given": "Per"
+          },
+          {
+            "family": "Leite",
+            "given": "Leonardo Saud Maia"
+          }
+        ],
+        "container-title": "arXiv e-prints",
+        "issued": {
+          "date-parts": [
+            [
+              2026
+            ]
+          ]
+        },
+        "title": "Peaks and peak-nestings on unit interval graphs",
+        "type": "article-journal"
+      },
+      "label": "AL26"
+    },
     "AlexanderssonLeite2026x": {
       "bibtex": "@article{AlexanderssonLeite2026x,\n  author = {Per Alexandersson and Leonardo Saud Maia Leite},\n  title = {Sink polynomials of line graphs and weighted matching polynomials},\n  year = {2026},\n  eprint = {2610.41502v1},\n  url = {https://arxiv.org/abs/2610.41502v1},\n  journal = {arXiv e-prints}\n}\n",
       "csl": {
@@ -2339,6 +2366,29 @@
       },
       "label": "HZ19"
     },
+    "Halper2026FussCatalan": {
+      "bibtex": "@misc{Halper2026FussCatalan,\n  author = {Ryan Halper},\n  title = {Real Zeros for {F}uss--{C}atalan Paths},\n  year = {2026},\n  date = {2026-11-18},\n  howpublished = {Unpublished manuscript}\n}\n",
+      "csl": {
+        "author": [
+          {
+            "family": "Halper",
+            "given": "Ryan"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              11,
+              18
+            ]
+          ]
+        },
+        "title": "Real zeros for Fuss–Catalan paths",
+        "type": ""
+      },
+      "label": "Hal26"
+    },
     "Harper1967": {
       "bibtex": "@article{Harper1967,\n  author = {Harper, L. H.},\n  title = {Stirling {B}ehavior is {A}symptotically {N}ormal},\n  year = {1967},\n  journal = {The Annals of Mathematical Statistics},\n  volume = {38},\n  number = {2},\n  pages = {410--414},\n  doi = {10.1214/aoms/1177698956},\n  url = {https://doi.org/10.1214/aoms/1177698956}\n}\n",
       "csl": {
@@ -3292,6 +3342,30 @@
       },
       "label": "MSS22"
     },
+    "MetzgerFleetwood2026FussCatalan": {
+      "bibtex": "@misc{MetzgerFleetwood2026FussCatalan,\n  author = {Dawson Metzger-Fleetwood},\n  title = {Real zeros of {F}uss--{C}atalan peak polynomials},\n  year = {2026},\n  date = {2026-11-27},\n  howpublished = {Preprint, version 1},\n  url = {https://www.dawsonamf.com/math/fuss-catalan-peak-polynomials/}\n}\n",
+      "csl": {
+        "URL": "https://www.dawsonamf.com/math/fuss-catalan-peak-polynomials/",
+        "author": [
+          {
+            "family": "Metzger-Fleetwood",
+            "given": "Dawson"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              11,
+              27
+            ]
+          ]
+        },
+        "title": "Real zeros of Fuss–Catalan peak polynomials",
+        "type": ""
+      },
+      "label": "Met26"
+    },
     "MicchelliWilloughby1979": {
       "bibtex": "@article{MicchelliWilloughby1979,\n  author = {Micchelli, Charles A. and Willoughby, R.A.},\n  title = {On functions which preserve the class of {S}tieltjes matrices},\n  year = {1979},\n  journal = {Linear Algebra and its Applications},\n  volume = {23},\n  pages = {141--156},\n  doi = {10.1016/0024-3795(79)90098-3},\n  url = {https://doi.org/10.1016/0024-3795(79)90098-3}\n}\n",
       "csl": {
@@ -3949,6 +4023,37 @@
         "type": "article-journal"
       },
       "label": "WZ17"
+    },
+    "WangZhang2024": {
+      "bibtex": "@article{WangZhang2024,\n  title = {Interlacing Property of a Family of Generating Polynomials over {D}yck Paths},\n  volume = {31},\n  ISSN = {1077-8926},\n  url = {http://dx.doi.org/10.37236/12375},\n  DOI = {10.37236/12375},\n  number = {1},\n  journal = {The Electronic Journal of Combinatorics},\n  publisher = {The Electronic Journal of Combinatorics},\n  author = {Wang,  Bo and Zhang,  Candice X.T.},\n  year = {2024},\n  month = mar,\n  eprint = {2309.05903}\n}\n",
+      "csl": {
+        "DOI": "10.37236/12375",
+        "URL": "https://arxiv.org/abs/2309.05903",
+        "author": [
+          {
+            "family": "Wang",
+            "given": "Bo"
+          },
+          {
+            "family": "Zhang",
+            "given": "Candice X. T."
+          }
+        ],
+        "container-title": "The Electronic Journal of Combinatorics",
+        "issue": "1",
+        "issued": {
+          "date-parts": [
+            [
+              2024,
+              3
+            ]
+          ]
+        },
+        "title": "Interlacing property of a family of generating polynomials over Dyck paths",
+        "type": "article-journal",
+        "volume": "31"
+      },
+      "label": "WZ24"
     },
     "Xiao2026x": {
       "bibtex": "@article{Xiao2026x,\n  author = {Qiqi Xiao},\n  title = {The real-rootedness of the toric $g$-contribution polynomials},\n  year = {2026},\n  eprint = {2609.01086v1},\n  url = {https://arxiv.org/abs/2609.01086v1},\n  journal = {arXiv e-prints}\n}\n",

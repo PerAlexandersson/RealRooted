@@ -197,11 +197,13 @@ public import RealRooted.CauchyInterlacing
 public import RealRooted.CauchyInterlacing.Polynomial
 public import RealRooted.CauchyInterlacing.RankOne
 public import RealRooted.CauchyInterlacing.Submatrix
+public import RealRooted.Challenges.Combinatorial.FussCatalanNNE
 public import RealRooted.Challenges.Combinatorial.SchurElementarySubstitution
 public import RealRooted.Challenges.PolyaFrequency.AissenSchoenbergWhitney
 public import RealRooted.Challenges.PolyaFrequency.LeftProductionMatrix
 public import RealRooted.Challenges.Interlacing.Bezoutian
 public import RealRooted.Challenges.Combinatorial.BigDescents321
+public import RealRooted.Challenges.Combinatorial.UnitIntervalPeaks
 public import RealRooted.Challenges.Stability.BorceaBranden
 public import RealRooted.Challenges.Combinatorial.BorosMoll
 public import RealRooted.Challenges.Preservers.BrandenETransform
@@ -393,6 +395,7 @@ public import RealRooted.CombinatorialExamples.Eulerian
 public import RealRooted.CombinatorialExamples.EulerianNormal
 public import RealRooted.CombinatorialExamples.EulerianStatistic
 public import RealRooted.CombinatorialExamples.EvenBinom
+public import RealRooted.CombinatorialExamples.FussCatalanNNE
 public import RealRooted.CombinatorialExamples.JacobiStirling.Descent.Basic
 public import RealRooted.CombinatorialExamples.JacobiStirling.Descent.Comparison
 public import RealRooted.CombinatorialExamples.JacobiStirling.Descent.Families
@@ -405,6 +408,7 @@ public import RealRooted.CombinatorialExamples.JacobiStirling.TotallyNonnegative
 public import RealRooted.CombinatorialExamples.JacobiStirling.Weight
 public import RealRooted.CombinatorialExamples.LongCycleDescents.SmallMixtures
 public import RealRooted.CombinatorialExamples.Motzkin
+public import RealRooted.CombinatorialExamples.UnitIntervalPeaks
 public import RealRooted.CombinatorialExamples.MultisetEulerianNarayana
 public import RealRooted.CombinatorialExamples.MultisetEulerianNarayana.GammaOperator
 public import RealRooted.CombinatorialExamples.MultisetEulerianNarayana.TotallyNonneg
@@ -2481,6 +2485,8 @@ public import RealRooted.Transforms.BrandenE.Products
 public import RealRooted.Transforms.BrandenE.UnitDisk
 public import RealRooted.Challenges.Combinatorial.LongCycleDescents
 public import RealRooted.Challenges.Combinatorial.CatalanWordPeaks
+public import RealRooted.CombinatorialExamples.LadderSink
+public import RealRooted.Challenges.Graphs.LadderSink
 
 /-!
 # RealRooted production umbrella
