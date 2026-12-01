@@ -1292,6 +1292,7 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
       throwError "rr_row_splits: unknown route {v}; the routes are\n\
         {routeNamesForError splitsRoutes}"
   let use (route : Name) : Bool := hints.via.isNone || hints.via == some route
+  let unrestricted := hints.thm.isNone && hints.window.isNone && hints.upper.isNone
   let s ← RouteSearch.new log hints.via
   if ← reuseRoute s false then return { via := some `reuse }
   if use `closedForm then
@@ -1314,11 +1315,10 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
       rowVeto `probe why (some log)
       -- An exactly matching registered model may prove rows that the generic probe rejects,
       -- for example reversed rows that do not interlace.
-      if hints.via.isNone && hints.thm.isNone && hints.window.isNone &&
-          hints.upper.isNone then
+      if hints.via.isNone && unrestricted then
         if let some (P, candidates) ← rowModelCandidates? .direct then
           if (← s.attempt `rowModel (rowModelGoal log P candidates)).isSome then
-            return {}
+            return { via := some `rowModel }
       s.fail m!"rr_row_splits: no strategy (probe: {why})"
   | .closedForm plan =>
       if hints.via.isNone then
@@ -1328,11 +1328,13 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
         if (← s.attempt `closedForm provePlan (what := m!"closedForm plan")).isSome then
           return { via := some `closedForm }
   | .pass => pure ()
-  if hints.via.isNone && hints.thm.isNone && hints.window.isNone &&
-      hints.upper.isNone then
+  if use `rowModel && unrestricted then
     if let some (P, candidates) ← rowModelCandidates? .direct then
       if (← s.attempt `rowModel (rowModelGoal log P candidates)).isSome then
-        return {}
+        return { via := some `rowModel }
+    else if hints.via == some `rowModel then
+      rowVeto `rowModel m!"no registered row model matches the goal" (some log)
+      throwError "rr_row_splits: no registered row model matches the goal"
   else
     rowSkip `rowModel m!"disabled by hints" (some log)
   if ← isDerivLagGoal then

@@ -185,7 +185,8 @@ side conditions, implementing modules, and regression examples.
 - **Summary:** Pseudo-route applying an exact-filtered rr_row_model declaration.
 - **Side conditions:** A compatible model, offset, exact base rows, and transfer proof.
 - **Module:** `RealRooted.Tactic.Row.Frontend`
-- **Regression examples:** `RealRooted.Tactic.Examples.RowModelFamilies`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowModelFamilies`,
+  `RealRooted.Tactic.Examples.TransformReplay`
 
 ## `variableDelay`
 

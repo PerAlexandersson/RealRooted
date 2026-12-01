@@ -615,6 +615,7 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `factorPower,
       `delayedProduct,
       `closedForm,
+      `rowModel,
       `halfGrowth,
       `pathPower,
       `lowerOrder,

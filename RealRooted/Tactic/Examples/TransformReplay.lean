@@ -1,6 +1,7 @@
 module
 
-import RealRooted.Tactic.Examples.TransformReplayGenerated
+public import RealRooted.Tactic.Examples.TransformReplayGenerated
+public import RealRooted.PFPolynomial
 import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
 import RealRooted.Transforms.ReverseHermiteTransport
 import RealRooted.Transforms.ReverseHermite.Preservation
@@ -64,6 +65,14 @@ theorem isPFPolynomial_target (n : ℕ) : IsPFPolynomial (target n) := by
 example (n : ℕ) : (target n).Splits := by
   rr_row_splits (via := rowModel)
 
+/--
+info: Try these:
+  [apply] rr_row_splits (via := rowModel)
+-/
+#guard_msgs in
+example (n : ℕ) : (target n).Splits := by
+  rr_row_splits? (via := rowModel)
+
 example : target 0 = 1 := by simp only [target, map_one]
 
 example : target 1 = 0 := rfl
@@ -94,7 +103,7 @@ example : ((X - C (1 : ℝ)) ^ 2).Splits ∧
   constructor
   · exact (Splits.X_sub_C 1).pow 2
   · have hform : (X - C (1 : ℝ)) ^ 2 = X ^ 2 + C (-2 : ℝ) * X + C 1 := by
-      norm_num
+      norm_num [map_ofNat]
       ring
     rw [hform, reverseHermiteTransform_quadratic]
     apply monicQuadraticPoly_not_splits_iff_discrim_neg.mpr

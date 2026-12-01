@@ -47,7 +47,7 @@
       "name": "rowModel",
       "frontEnds": [
         {"tactic": "rr_row_interlaces", "position": 4},
-        {"tactic": "rr_row_splits", "position": 8, "selectable": false},
+        {"tactic": "rr_row_splits", "position": 8},
         {"tactic": "rr_row_natDegree", "position": 6, "selectable": false},
         {"tactic": "rr_row_leadingCoeff_pos", "position": 9, "selectable": false}
       ],
@@ -56,7 +56,10 @@
       "module": "RealRooted.Tactic.Row.Frontend",
       "summary": "Pseudo-route applying an exact-filtered rr_row_model declaration.",
       "requires": "A compatible model, offset, exact base rows, and transfer proof.",
-      "examples": ["RealRooted.Tactic.Examples.RowModelFamilies"],
+      "examples": [
+        "RealRooted.Tactic.Examples.RowModelFamilies",
+        "RealRooted.Tactic.Examples.TransformReplay"
+      ],
       "pseudo": true
     },
     {
