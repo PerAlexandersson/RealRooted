@@ -78,7 +78,10 @@ theorem isPFPolynomial_row (n : ℕ) : IsPFPolynomial (row n) := by
   | zero => simpa only [row_zero] using IsPFPolynomial.one
   | succ n =>
       cases n with
-      | zero => simpa only [row_one] using IsPFPolynomial.zero
+      | zero =>
+          change IsPFPolynomial (row 1)
+          rw [row_one]
+          exact IsPFPolynomial.zero
       | succ n =>
           exact StirlingRootRegion.isPFPolynomial_cycle (n + 2) (by lia)
 

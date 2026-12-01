@@ -70,13 +70,13 @@ theorem isPFPolynomial_of_reverseHermite_recurrence {Q : ℕ → ℝ[X]}
 /-- Row-model entry point for the native A261318 recurrence. All three seeds
 are checked before the tactic can transfer the source root theorem. -/
 @[rr_row_model]
-theorem splits_of_reverseHermite_recurrence {Q : ℕ → ℝ[X]}
-    (hzero : Q 0 = 1) (hone : Q 1 = 0) (htwo : Q 2 = X ^ 2 + X)
+theorem splits_of_reverseHermite_recurrence {P : ℕ → ℝ[X]}
+    (hzero : P 0 = 1) (hone : P 1 = 0) (htwo : P 2 = X ^ 2 + X)
     (hrec : ∀ n : ℕ,
-      Q (n + 3) =
-        ((X - C 2) * Q (n + 2) + C 2 * X * (Q (n + 2)).derivative) +
-          ((X - C 1) * Q (n + 1) + C 2 * X * (Q (n + 1)).derivative))
-    (n : ℕ) : (Q n).Splits :=
+      P (n + 3) =
+        ((X - C 2) * P (n + 2) + C 2 * X * (P (n + 2)).derivative) +
+          ((X - C 1) * P (n + 1) + C 2 * X * (P (n + 1)).derivative))
+    (n : ℕ) : (P n).Splits :=
   (isPFPolynomial_of_reverseHermite_recurrence hzero hone htwo hrec n).splits
 
 end RealRooted.CyclePartition

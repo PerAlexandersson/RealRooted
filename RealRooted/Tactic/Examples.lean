@@ -70,6 +70,8 @@ public import RealRooted.Tactic.Examples.SequenceSurvey
 public import RealRooted.Tactic.Examples.ShortlistRoutes
 public import RealRooted.Tactic.Examples.SideGoals
 public import RealRooted.Tactic.Examples.Sign
+public import RealRooted.Tactic.Examples.TransformReplay
+public import RealRooted.Tactic.Examples.TransformReplayGenerated
 public import RealRooted.Tactic.Examples.VeroneseRecurrence
 public import RealRooted.Tactic.Examples.WagnerX
 

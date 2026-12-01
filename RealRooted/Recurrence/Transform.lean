@@ -61,7 +61,12 @@ theorem eq_transform
   apply sequence_eq_of_same_finite_recurrence c.seeds c.target_recurrence
     (P := fun n => Q (start + n)) (Q := fun n => T (P (start + n)))
   intro m
-  rw [c.source_recurrence m, c.intertwines m]
+  change T (P (start + (m + order))) =
+    target m (fun i => T (P (start + (m + i))))
+  have hsource : P (start + (m + order)) =
+      source m (fun i => P (start + (m + i))) := c.source_recurrence m
+  rw [hsource]
+  exact c.intertwines m _
 
 /-- Identify an absolute row index lying in the certified tail. -/
 theorem eq_transform_of_le

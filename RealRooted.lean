@@ -2572,3 +2572,5 @@ public import RealRooted.CombinatorialExamples.CyclePartition
 public import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
 public import RealRooted.Recurrence.Transform
 public import RealRooted.Transforms.ReverseHermiteTransport
+public import RealRooted.Tactic.Examples.TransformReplay
+public import RealRooted.Tactic.Examples.TransformReplayGenerated
