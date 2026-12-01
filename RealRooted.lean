@@ -2569,3 +2569,6 @@ public import RealRooted.Challenges.Graphs.LadderSink
 public import RealRooted.MultiplierSequence.PolyaSchur.SchurSimple
 public import RealRooted.OperatorMatrix.CouplingInterior
 public import RealRooted.SimpleRoots.Transforms
+public import RealRooted.GarloffWagner.SchurProductStrict
+public import RealRooted.IntervalDifferential.EqualDegree
+public import RealRooted.Mathlib.LinearAlgebra.Matrix.PosSemidefPencilCanonical
