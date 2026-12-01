@@ -2354,6 +2354,8 @@ public import RealRooted.PFPolynomial.LowCoefficients
 public import RealRooted.Challenges.Interlacing.CoupledQuadraticRecurrence
 public import RealRooted.Challenges.Preservers.BasisTransformPreservers
 public import RealRooted.MultiplierSequence.CoefficientRatio
+public import RealRooted.MultiplierSequence.CoefficientRatioJacobi
+public import RealRooted.MultiplierSequence.CoefficientRatioScaling
 public import RealRooted.MultiplierSequence.EulerCoefficientRatio
 public import RealRooted.DerivativeRecurrence.FiniteLagCoefficients
 public import RealRooted.Tactic.Recurrence.Coefficients
