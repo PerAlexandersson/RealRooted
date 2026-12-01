@@ -87,17 +87,18 @@ parts interlace, and if and only if its Hurwitz matrix is totally nonnegative.
 
 ## Results
 
-A real polynomial is *Hurwitz stable* if it has nonnegative coefficients and no zeros with
-positive real part. Let $p=\sum_k a_kx^k$ with $a_k=0$ for $k<0$. The *Hurwitz matrix* of $p$ is
-$(a_{2j-i})_{i,j\ge0}$.
+A real polynomial is *Hurwitz stable* if it has nonnegative coefficients and no zeros with positive
+real part. We write $f\ll g$ for [interlacing](rr:interlacing). Let $p=\sum_k a_kx^k$ with $a_k=0$
+for $k<0$. The *Hurwitz matrix* of $p$ is $(a_{2j-i})_{i,j\ge0}$.
 
 **Theorem (Hermite–Biehler).** Let $f$ and $g$ be real polynomials with positive leading
 coefficients. Then $g\ll f$ if and only if $f+ig$ has no zeros with positive imaginary part.
 
 **Corollary (odd and even parts).** For nonzero real polynomials $p$ and $q$, the polynomial
-$q(x^2)+x\,p(x^2)$ is Hurwitz stable if and only if $p$ and $q$ have nonnegative coefficients
-and $p\ll q$. In that case the two-row Lace matrix of $(q,p)$, whose rows are shifts of the
-coefficient sequences of $q$ and $p$, is totally nonnegative.
+$q(x^2)+x\,p(x^2)$ is Hurwitz stable if and only if $p$ and $q$ have nonnegative coefficients and
+$p\ll q$. In that case the two-row Lace matrix of $(q,p)$ is totally nonnegative. If $q_k,p_k$ are
+the coefficients, extended by zero to negative indices, this matrix has entries $L_{2i,j}=q_{j-i}$
+and $L_{2i+1,j}=p_{j-i}$ for $i,j\ge0$.
 
 **Theorem (Hurwitz).** A nonzero real polynomial is Hurwitz stable if and only if its Hurwitz
 matrix is totally nonnegative.

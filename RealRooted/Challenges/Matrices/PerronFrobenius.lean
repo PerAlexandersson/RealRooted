@@ -61,7 +61,9 @@ spectral radius.
 
 ## Results
 
-Let $A$ be a nonnegative real $n\times n$ matrix, $n\ge1$. The *Perron root* is
+Let $A$ be a nonnegative real $n\times n$ matrix, $n\ge1$. We call $A$ *irreducible* if the
+directed graph with edge $i\to j$ whenever $A_{ij}>0$ has a directed path of positive length
+from every vertex to every vertex. The *Perron root* is
 $$
 r(A) = \sup_{v \geq 0,\ v \neq 0}\ \min_{i\,:\,v_i > 0} \frac{(Av)_i}{v_i}.
 $$

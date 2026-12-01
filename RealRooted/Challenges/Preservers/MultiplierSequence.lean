@@ -97,19 +97,19 @@ label = "A polynomial with a hypergeometric coefficient ratio is PF"
 # Multiplier sequences and the Pólya–Schur theorem
 
 A real sequence $\gamma$ is a multiplier sequence if $\sum a_kx^k\mapsto\sum\gamma_ka_kx^k$
-preserves real-rootedness. Pólya and Schur characterized these sequences by their Jensen
-polynomials and by the Laguerre–Pólya class; the result underlies most coefficientwise proofs
-of real-rootedness.
+preserves real-rootedness. Pólya and Schur characterized these sequences by their Jensen polynomials
+and by the Laguerre–Pólya class.
 
 ## Results
 
-A polynomial is *real-rooted* if it is zero or splits over $\mathbb R$, and *PF* if moreover
-its coefficients are nonnegative. For a real sequence $\gamma$ let
-$\Gamma\bigl(\sum_ka_kx^k\bigr)=\sum_k\gamma_ka_kx^k$. Then $\gamma$ is a *multiplier sequence*
-if $\Gamma$ maps real-rooted polynomials to real-rooted polynomials, a *PF multiplier sequence*
-if $\Gamma$ maps PF polynomials to PF polynomials, and a *finite* one of degree $n$ if this holds
-for inputs of degree at most $n$. The *Jensen polynomials* are
-$g_n(x)=\sum_{k=0}^n\binom nk\gamma_kx^k$.
+A polynomial is *real-rooted* if it is zero or has only real roots, and *PF* if moreover its
+coefficients are nonnegative. For a real sequence $\gamma$ let
+$\Gamma\bigl(\sum_ka_kx^k\bigr)=\sum_k\gamma_ka_kx^k$. Then $\gamma$ is a *multiplier sequence* if
+$\Gamma$ maps real-rooted polynomials to real-rooted polynomials, a *PF multiplier sequence* if
+$\Gamma$ maps PF polynomials to PF polynomials, and a *finite* one of degree $n$ if this holds for
+inputs of degree at most $n$. The *Jensen polynomials* are $g_n(x)=\sum_{k=0}^n\binom
+nk\gamma_kx^k$. We write $f\ll g$ for [interlacing](rr:interlacing), allowing zero as in [the
+catalog convention](rr:about).
 
 **Theorem (Pólya–Schur).** [@SchurPolya1914] Let $\gamma_k\ge0$ for all $k$. Then $\gamma$ is a
 multiplier sequence if and only if every Jensen polynomial $g_n$ is PF. Suppose that
@@ -136,8 +136,8 @@ $N$, then $\Gamma f\ll\Gamma g$.
 $T_pf=\sum_jp(p-1)\dotsm(p-j+1)\,c_jt^j$. Then $f$ is real-rooted if and only if $T_pf$ is
 real-rooted for every $p\ge0$.
 
-**Corollary (hypergeometric coefficient ratios).** Let $a,b>0$, and let $p$ have degree at
-most $d$ with $p(0)>0$ and
+**Corollary (hypergeometric coefficient ratios).** Let $a,b>0$, and write $p(x)=\sum_kp_kx^k$ with
+degree at most $d$. Suppose that $p(0)>0$ and
 $$
 (k+1)(a+k)\,p_{k+1}=(d-k)(b+d-k-1)\,p_k\qquad(0\le k<d).
 $$

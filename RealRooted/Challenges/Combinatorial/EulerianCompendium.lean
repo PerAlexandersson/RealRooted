@@ -177,12 +177,14 @@ The following are the main theorems of [@Alexandersson2026Eulerian].
    outside $0\le k\le n-1$ equal to zero, and $A^{(\ell)}_n=\sum_{k<n}E^{(\ell)}_{n,k}x^k$. For
    $\ell\ge1$, $A^{(\ell)}_{n+1}$ is real-rooted, $A^{(\ell)}_{n+1}\ll A^{(\ell)}_{n+2}$ without
    common roots [@Shankar2026x, Thm. C], and
-   $A^{(\ell)}_{n+1}(x)=\sum_{i}\gamma_i\,x^i(1+x)^{n-2i}$ with $\gamma$ real-rooted with
-   nonnegative coefficients.
+   $A^{(\ell)}_{n+1}(x)=\sum_{i}\gamma_i\,x^i(1+x)^{n-2i}$ with
+   $\gamma(x)=\sum_i\gamma_ix^i$ real-rooted with nonnegative coefficients.
 5. **Ternary words** (Thm. 6.1). For $w\in\{0,1,2\}^n$ let $\operatorname{run}w$ be the number
    of maximal strictly increasing runs. Then $T_n(x)=\sum_w x^{\operatorname{run}w}$ is a Pólya
    frequency polynomial and $T_n\ll T_{n+1}$.
-6. **Peaks** (Thm. 6.2). The peak polynomial $\sum_{\pi\in\mathfrak S_n}x^{\operatorname{pk}\pi}$
+6. **Peaks** (Thm. 6.2). Let $\operatorname{pk}\pi$ count positions $1<i<n$ with
+   $\pi_{i-1}<\pi_i>\pi_{i+1}$. The peak polynomial
+   $\sum_{\pi\in\mathfrak S_n}x^{\operatorname{pk}\pi}$
    has negative roots for $n\ge3$, which strictly alternate with those for $n+1$. Real-rootedness
    and interlacing are due to D. Warren and E. Seneta, "Peaks and Eulerian numbers in a random
    sequence," *J. Appl. Probab.* 33 (1996), 101–114.

@@ -30,7 +30,7 @@ years = [1992, 2006, 2007, 2008]
 [[theorems]]
 name = "RealRooted.derivativeRecurrence_interlaces_of_roots_mem_Icc"
 module = "RealRooted.DerivativeRecurrence.RootWindow"
-label = "Rows of $P_{n+1} = A_n P_n' + B_n P_n$ interlace if their roots stay in a window"
+label = "Rows of $P_{n+1} = A_n P_n' + B_n P_n$ interlace if their roots stay in an interval"
 headline = true
 
 [[theorems]]
@@ -41,17 +41,17 @@ label = "The same with only an upper root bound"
 [[theorems]]
 name = "RealRooted.derivativeRecurrence_interlaces_of_roots_mem_Icc_mono_of_or"
 module = "RealRooted.DerivativeRecurrence.RootWindow"
-label = "Moving windows that widen with n"
+label = "Root intervals that widen with n"
 
 [[theorems]]
 name = "RealRooted.derivativeRecurrence_interlaces_of_endpoint_windows"
 module = "RealRooted.DerivativeRecurrence.EndpointWindow"
-label = "Interlacing when each new row has its roots in the next window"
+label = "Interlacing when each new row has its roots in the next interval"
 
 [[theorems]]
 name = "RealRooted.threeTerm_interlaces_of_roots_mem_Icc"
 module = "RealRooted.DerivativeRecurrence.RootWindow"
-label = "Rows of $P_{n+2} = a_n P_{n+1} + b_n P_n$ interlace in a fixed root window"
+label = "Rows of $P_{n+2} = a_n P_{n+1} + b_n P_n$ interlace in a fixed interval"
 
 [[theorems]]
 name = "RealRooted.strictInterl_endpointDerivative"
@@ -66,7 +66,7 @@ label = "f ≪ ((x − a)(x − b) f)′ when the roots of f lie in [a, b]"
 [[theorems]]
 name = "RealRooted.MaWang.endpointStep_roots_mem_Ico_iff"
 module = "RealRooted.MaWang.EndpointMultiplicity"
-label = "Ma–Wang step: the roots stay in [−c, 0) iff b ≤ c(a + multiplicity of −c)"
+label = "Ma–Wang recurrence: the roots stay in [−c, 0) iff b ≤ c(a + multiplicity of −c)"
 
 [[theorems]]
 name = "RealRooted.MaWang.affineEndpointSequence_roots_mem_Ico_iff"
@@ -93,22 +93,24 @@ label = "Fixed derivatives of q (x − a)ⁿ and q (x − a)ⁿ⁺¹ interlace"
 # Interlacing for recurrences with confined roots
 
 Consecutive rows of a recurrence $P_{n+1}=A_nP_n'+B_nP_n$ interlace when their roots stay in a
-window on which $A_n\le0$, and sign conditions outside the window keep them there. This turns
+real interval on which $A_n\le0$, and sign conditions outside the interval keep them there. This
+turns
 the Liu–Wang and Ma–Wang criteria into theorems about whole sequences, including the endpoint
 recurrences of Fisk and of Ma and Wang.
 
 ## Results
 
-Let $P_n$ be real polynomials with $\deg P_n=D_0+n$ and positive leading coefficient, and let
+We use $\ll$ for [interlacing](rr:interlacing). Let $P_n$ be real polynomials with $\deg
+P_n=D_0+n$ and positive leading coefficient, and let
 $A_n,B_n,a_n,b_n$ be real polynomials. When $D_0=0$ we also assume $P_0\ll P_1$.
 
-**Theorem (root window).** Let $P_{n+1}=A_nP_n'+B_nP_n$ and $L\le U$. Suppose that $P_0$ is
+**Theorem (roots in an interval).** Let $P_{n+1}=A_nP_n'+B_nP_n$ and $L\le U$. Suppose that $P_0$ is
 real-rooted with all roots in $[L,U]$, and that for every $n$
 
 - $A_n\le0$ on $[L,U]$, and
 - $A_n\ge0$ outside $[L,U]$, with $B_n>0$ on $(U,\infty)$ and $B_n<0$ on $(-\infty,L)$.
 
-Then $P_n\ll P_{n+1}$ for all $n$. The same holds with only an upper bound $U$, and for windows
+Then $P_n\ll P_{n+1}$ for all $n$. The same holds with only an upper bound $U$, and for intervals
 $[L_n,U_n]$ that widen with $n$. More generally, if $A_n\le0$ on sets $W_n$, it suffices that
 each new row has its roots in $W_{n+1}$.
 
@@ -122,7 +124,7 @@ $q=(x-a)(x-b)$. If $f$ has positive leading coefficient, degree at least $1$ and
 $[a,b]$, then $f\ll qf'$ and $f\ll(qf)'$, and both have all roots in $[a,b]$. Iterating either
 map gives an interlacing sequence.
 
-**Theorem (endpoint steps; Ma–Wang).** [@MaWang2008, Thm. 2, Cor. 3] Let
+**Theorem (endpoint multiplicity; Ma–Wang).** [@MaWang2008, Thm. 2, Cor. 3] Let
 $E(p)=(ax+b)p+x(x+c)p'$ with $a,b>0$, and let $p$ be real-rooted with positive leading
 coefficient and all roots in $[-c,0)$. Then $p\ll E(p)$, and all roots of $E(p)$ lie in
 $[-c,0)$ if and only if $b\le c(a+m)$, where $m$ is the multiplicity of $-c$ as a root of $p$.
@@ -130,7 +132,8 @@ For $P_{n+1}=\rho_nE_n(P_n)$ with $\rho_n>0$, $c,\lambda>0$, $0\le\mu<a$ and
 $b_n=c(a+\lambda n-\mu)$, all rows keep their roots in $[-c,0)$ if and only if $\lambda=1/L$
 and $\mu=r/L$ for integers $L\ge1$, $r\ge0$.
 
-**Theorem (growing zero).** Let $u,v\ge0$ and let $f\ne0$ be a Pólya frequency polynomial with
+**Theorem (multiplicity at zero).** Let $u,v\ge0$ and let $f\ne0$ be a Pólya frequency polynomial
+with
 $v\deg f<b$. Then $(a+bx)f+x(u-vx)f'$ interlaces $f$, and it is a Pólya frequency polynomial if
 and only if $a+um\ge0$, where $m$ is the multiplicity of $0$ as a root of $f$.
 
@@ -140,21 +143,22 @@ every $Q_n$ is real-rooted with nonnegative coefficients, and $Q_i\ll Q_n$ whene
 $p(n)\le i\le n$.
 
 **Corollary (fixed derivatives).** If $q$ is real-rooted with positive leading coefficient and
-$r\le\deg q$, then $D^r\bigl(q(x-a)^n\bigr)\ll D^r\bigl(q(x-a)^{n+1}\bigr)$ for all $n$.
+$r\le\deg q$, then $D^r\bigl(q(x-a)^n\bigr)\ll D^r\bigl(q(x-a)^{n+1}\bigr)$ for all $n$,
+where $D^r$ denotes the $r$th derivative.
 
 ## Use
 
-For first-order recurrences with nonnegative coefficients the window is $(-\infty,0]$, and the
-[Liu–Wang and Ma–Wang page](rr:ma-wang-liu-wang) suffices. A bounded window is needed when
+For first-order recurrences with nonnegative coefficients the interval is $(-\infty,0]$, and the
+[Liu–Wang and Ma–Wang page](rr:ma-wang-liu-wang) suffices. A bounded interval is needed when
 $A_n$ changes sign, as in $x(x+c)$. With $p(n)=\max(n-L,0)$ the delay theorem covers
 recurrences with a fixed delay $L$.
 
 ## Proof
 
-Each step is the Ma–Wang criterion: if the roots of $P_n$ lie in the window, then $A_n\le0$ at
-these roots gives $P_n\ll P_{n+1}$. Beyond the window $P_n$ and $P_n'$ have constant signs, and
-the sign conditions make $P_{n+1}$ nonzero there, so its roots stay in the window. The delay
-recurrences follow [@Fisk2006x, Example 16.10] with the cone rules of
+Each step is the Ma–Wang criterion: if the roots of $P_n$ lie in the interval, then $A_n\le0$ at
+these roots gives $P_n\ll P_{n+1}$. Outside the interval $P_n$ and $P_n'$ have constant signs, and
+the sign conditions make $P_{n+1}$ nonzero there, so its roots stay in the interval. The delay
+recurrences follow [@Fisk2006x, Example 16.10] with the nonnegative-sum lemmas of
 [@Wagner1992, Section 3].
 
 ## References

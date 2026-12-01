@@ -116,6 +116,8 @@ Equivalently, the termwise product of two Pólya frequency sequences with finite
 Pólya frequency. If $f$ is real-rooted and $g$ is real-rooted with all roots of one sign, then
 $f\circledast g$ is zero or real-rooted.
 
+We use $f\ll g$ for [interlacing](rr:interlacing), allowing common and repeated roots.
+
 **Theorem (Garloff–Wagner).** [@GarloffWagner1996] If $f\ll g$ and $p\ll q$ have nonnegative
 coefficients, then $f\ast p\ll g\ast q$ unless one side is zero. If $f,g,p$ are PF and
 $f\ll g$, then $f\circledast p\ll g\circledast p$ unless one side is zero. A real polynomial is

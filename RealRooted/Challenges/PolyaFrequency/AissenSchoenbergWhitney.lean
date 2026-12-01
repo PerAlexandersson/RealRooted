@@ -92,7 +92,8 @@ generating functions.
 A real sequence $(a_k)_{k\ge0}$ is a *Pólya frequency sequence* if the lower-triangular
 Toeplitz matrix $(a_{i-j})_{i,j\ge0}$, with $a_{i-j}=0$ for $j>i$, is totally nonnegative. A
 *PF polynomial* is a real polynomial with nonnegative coefficients that is zero or has only
-real zeros.
+real zeros. We call a power series *Pólya frequency* if its coefficient sequence is a Pólya
+frequency sequence.
 
 **Theorem (Aissen–Schoenberg–Whitney).** [@AissenSchoenbergWhitney1952] The coefficient
 sequence of a real polynomial $p$ is a Pólya frequency sequence if and only if $p$ is a PF
@@ -130,7 +131,9 @@ log-concavity of the coefficients.
 ## Proof
 
 Letting $m\to\infty$ in Karlin's estimate puts every zero on the negative real axis, which is
-the forward direction. Karlin's repeated coefficient-window matrices are totally nonnegative,
+the forward direction. The matrices formed from consecutive blocks of coefficients in Karlin's
+proof are totally
+nonnegative,
 and the vector $(\operatorname{Im}z^j)_j$ of a complex zero lies in their kernel; counting the
 sign variations of $(\sin j\arg z)_j$ gives the estimate. The Toeplitz matrix of a convolution
 is the product of the two Toeplitz matrices, which gives the reverse direction from the linear

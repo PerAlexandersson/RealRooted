@@ -40,12 +40,12 @@ label = "Normalized difference operator on a polynomial sequence"
 [[definitions]]
 name = "RealRooted.veroneseProductParent"
 module = "RealRooted.VeroneseRecognition"
-label = "Product parent H(x) ∏ (aᵢ + bᵢ x) with seed H"
+label = "The product H(x) ∏ (aᵢ + bᵢ x) for a fixed polynomial H"
 
 [[definitions]]
 name = "RealRooted.veroneseProductRow"
 module = "RealRooted.VeroneseRecognition"
-label = "Last Veronese section of a product parent"
+label = "The (r−1)st r-Veronese section of H(x) ∏ (aᵢ + bᵢ x)"
 
 [[theorems]]
 name = "RealRooted.veroneseSectionPolynomial_eq_zero_or_splits"
@@ -57,7 +57,7 @@ symcat = "veroneseSectionsRealRooted"
 [[theorems]]
 name = "RealRooted.iterate_sequenceDelta_eq_X_mul_iff_existsUnique_seed"
 module = "RealRooted.VeroneseRecognition"
-label = "$Δ^r P = XP$ holds exactly for the rows of a product parent"
+label = '$\Delta^rP=xP$ characterizes the sections of $H(x)\prod_{i<n}(a_i+b_ix)$'
 
 [[theorems]]
 name = "RealRooted.iterate_sequenceDelta_eq_affine_mul_iff_existsUnique_seed"
@@ -67,12 +67,12 @@ label = "$Δ^r P = (α + βX) P$ holds exactly for affine substitutions of such 
 [[theorems]]
 name = "RealRooted.sequenceDelta_row_eq_zero_or_splits"
 module = "RealRooted.VeroneseRecognition"
-label = "Recognized rows are zero or real-rooted when the seed is nonnegative and splits"
+label = "The sections are zero or real-rooted when H has nonnegative coefficients and real roots"
 
 [[theorems]]
 name = "RealRooted.existsUnique_affineVeroneseProductRow_of_orderTwo_recurrence"
 module = "RealRooted.VeroneseRecognition.Affine"
-label = "P(n+2) = A P(n+1) + (Bx + c) P(n) has a unique affine Veronese parent"
+label = "P(n+2) = A P(n+1) + (Bx + c) P(n) determines a unique polynomial H in the section formula"
 
 [[theorems]]
 name = "LinearRecurrence.exists_veroneseSection"
@@ -82,7 +82,7 @@ label = "Sections of an order-d recurrence share a recurrence of order rd"
 [[theorems]]
 name = "RealRooted.isSolution_and_eq_zero_or_splits_veroneseSectionPolynomial"
 module = "RealRooted.VeroneseSection"
-label = "Sections of nonnegative real-rooted recurrence rows are real-rooted section solutions"
+label = "Veronese sections of nonnegative real-rooted recurrence rows are real-rooted solutions"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -102,23 +102,26 @@ $\sum_{n\ge0}p_{k+rn}x^n$.
 each of its Veronese sections is zero or real-rooted.
 
 Fix $r\ge1$ and real sequences $a_n$, $b_n$ with $b_n\ne0$. For a polynomial sequence
-$P=(P_n)$ put $(\Delta P)_n=(P_{n+1}-a_nP_n)/b_n$. For a polynomial $H$, the *seed*, let
+$P=(P_n)$ put $(\Delta P)_n=(P_{n+1}-a_nP_n)/b_n$. For a fixed polynomial $H$, let
 $R_n(H)$ be the $(r-1)$st $r$-Veronese section of $H(x)\prod_{i<n}(a_i+b_ix)$.
 
 **Theorem (recognition).** $\Delta^rP=xP$ if and only if $P_n=R_n(H)$ for all $n$, for a unique
-seed $H$, whose sections are read off from $(\Delta^jP)_0$. For $\beta\ne0$,
+polynomial $H$, whose sections are read off from $(\Delta^jP)_0$. For $\beta\ne0$,
 $\Delta^rP=(\alpha+\beta x)P$ if and only if $P_n(x)=R_n(H)(\alpha+\beta x)$ for a unique $H$. If
 $a_n\ge0$, $b_n>0$ and $H$ has nonnegative coefficients and is real-rooted, then every $P_n$ is
 zero or real-rooted, in the affine case for $\beta>0$.
 
 **Corollary (second-order recurrences).** If $B\ne0$ and $P_{n+2}=AP_{n+1}+(Bx+c)P_n$, then
 $P_n$ is the odd section ($r=2$) of $H(x)\,(x+A/2)^n$ evaluated at $c+A^2/4+Bx$, for a unique
-seed $H$.
+polynomial $H$.
 
 **Theorem (sections of recurrences).** If a sequence of polynomials satisfies a linear
 recurrence of order $d$ whose coefficients are polynomials in $x$ independent of $n$, then all
 its $r$-Veronese sections satisfy one common recurrence of order $rd$, whose characteristic
-polynomial is a norm of the original one. If every row has nonnegative coefficients and is
+polynomial is the norm of the original one under the substitution $x^r=y$, that is, the
+determinant of multiplication by that polynomial in the basis $1,x,\dotsc,x^{r-1}$ over
+$\mathbb R[y,T]$, where $T$ is the characteristic-polynomial variable. If every row has
+nonnegative coefficients and is
 real-rooted, so is every section row.
 
 ## Use

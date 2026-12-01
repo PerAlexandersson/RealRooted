@@ -66,12 +66,12 @@ label = "N − θ preserves interlacing of PF polynomials of degree at most N"
 [[theorems]]
 name = "RealRooted.IsPFPolynomial.reverseHermiteTransform"
 module = "RealRooted.Transforms.ReverseHermite.Preservation"
-label = "The reverse-Hermite transform preserves PF polynomials"
+label = "The transform $R(x^n) = B_n$ defined by the recurrence below preserves PF"
 
 [[theorems]]
 name = "RealRooted.Interl.reverseHermiteTransform"
 module = "RealRooted.Transforms.ReverseHermite.Preservation"
-label = "The reverse-Hermite transform preserves interlacing"
+label = "The transform $R(x^n) = B_n$ preserves interlacing"
 
 [[theorems]]
 name = "RealRooted.strictInterl_narayanaTransform"
@@ -88,25 +88,25 @@ tags = ["realrooted-original"]
 <!-- realrooted-catalog-content -->
 # Operators preserving interlacing
 
-Brändén showed that every linear operator preserving real-rootedness also preserves
-interlacing, up to orientation. For operators on polynomials with nonnegative coefficients, the
-orientation is fixed once the images of the monomials form an interlacing chain. Euler
-operators, the reverse-Hermite and Narayana transforms are examples.
+Brändén showed that every linear operator preserving real-rootedness also preserves interlacing, up
+to orientation. For operators on polynomials with nonnegative coefficients, the orientation is fixed
+once the images of the monomials form an interlacing sequence. We give examples using the Euler
+operator and basis transforms.
 
 ## Results
 
-A polynomial is *PF* if it has nonnegative coefficients and is zero or has only real,
-nonpositive roots. Here $f\ll g$ also holds when $f$ or $g$ is zero, as in the
-[zero-aware convention](rr:about). Let $\theta=x\,d/dx$ and $D=d/dx$.
+A polynomial is *PF* if it has nonnegative coefficients and is zero or has only real, nonpositive
+roots. We write $f\ll g$ for [interlacing](rr:interlacing), allowing zero as in [the catalog
+convention](rr:about). Let $\theta=x\,d/dx$ and $D=d/dx$.
 
 **Theorem (Brändén).** [@Branden2004operators, Thm. 8 in the arXiv version] Let $T$ be a
 real-linear operator on $\mathbb R[x]$ such that $Tp$ is zero or real-rooted for every nonzero
 real-rooted $p$. If $f\ll g$ are nonzero, then $Tf\ll Tg$ or $Tg\ll Tf$.
 
-**Theorem (monomial chain).** Let $T$ be real-linear and $D\in\mathbb N$. Suppose that $T$
+**Theorem (images of monomials).** Let $T$ be real-linear and $D\in\mathbb N$. Suppose that $T$
 preserves nonnegative coefficients, maps every nonzero PF polynomial of degree at most $D$ to a
-nonzero real-rooted polynomial, and $T(1)\ll T(x)\ll\dotsb\ll T(x^D)$. If $f\ll g$ have
-nonnegative coefficients and $\deg g\le D$, then $Tf\ll Tg$.
+nonzero real-rooted polynomial, and $T(1)\ll T(x)\ll\dotsb\ll T(x^D)$. If $f\ll g$ have nonnegative
+coefficients and $\deg g\le D$, then $Tf\ll Tg$.
 
 **Theorem (from simple roots to PF; Brändén).** [@Branden2006, Cor. 3.5] If $Tq$ is PF for
 every $q$ with positive leading coefficient and simple negative roots, then $Tp$ is PF for
@@ -127,19 +127,19 @@ every PF polynomial $p$.
 ## Use
 
 Brändén's theorem reduces interlacing preservation to real-rootedness preservation, which the
-[Borcea–Brändén classification](rr:borcea-branden-classification) characterizes. The monomial
-chain reduces it further to a finite check on monomials; this is how the Narayana transform is
-handled. [Multiplier sequences](rr:multiplier-sequences) and the operators of the
-[Hermite–Poulain theorem](rr:hermite-poulain) are the classical cases.
+[Borcea–Brändén classification](rr:borcea-branden-classification) characterizes. For the Narayana
+transform, we check the images of finitely many monomials. [Multiplier
+sequences](rr:multiplier-sequences) and the operators of the [Hermite–Poulain
+theorem](rr:hermite-poulain) are the classical cases.
 
 ## Proof
 
-By the [Hermite–Kakeya–Obreschkoff theorem](rr:hermite-kakeya-obreschkoff), $f$ and $g$
-interlace exactly when every real combination $af+bg$ is real-rooted; applying $T$ keeps this
-property, so $Tf$ and $Tg$ interlace. For the monomial chain, a closure property of quadratic
-pencils $H+2bG+b^2F$ with $F\ll G\ll H$ propagates the chain to all PF inputs, one linear factor
-at a time. For the transfer to PF, $(1+\varepsilon D)^dp$ has simple negative roots and tends to
-$p$ as $\varepsilon\to0^+$.
+By the [Hermite–Kakeya–Obreschkoff theorem](rr:hermite-kakeya-obreschkoff), $f$ and $g$ interlace
+exactly when every real combination $af+bg$ is real-rooted; applying $T$ keeps this property, so
+$Tf$ and $Tg$ interlace. For the images of monomials, we use a closure property of the quadratic
+family $H+2bG+b^2F$ with $F\ll G\ll H$ to extend the conclusion to all PF inputs, one linear factor
+at a time. To pass from simple negative roots to PF polynomials, $(1+\varepsilon D)^dp$ has simple
+negative roots and tends to $p$ as $\varepsilon\to0^+$.
 
 ## References
 
