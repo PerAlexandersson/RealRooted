@@ -44,7 +44,7 @@ label = "Rows of an Euler recurrence with a lag-two correction"
 [[definitions]]
 name = "RealRooted.EulerBidiagonal.generalStep"
 module = "RealRooted.EulerBidiagonal.QuadraticEulerStep"
-label = "The second-order step κ(θ + a)(θ + b) + X(u + vθ)"
+label = "The operator κ(θ + a)(θ + b) + x(u + vθ)"
 
 [[theorems]]
 name = "RealRooted.realEulerInsertionStep_simple_roots_strictInterl"
@@ -80,7 +80,7 @@ label = "Consecutive iterates of X + (θ + a)(θ + b) interlace"
 [[theorems]]
 name = "RealRooted.EulerBidiagonal.strictInterl_generalStep_of_strictInterl"
 module = "RealRooted.EulerBidiagonal.PairTheorem"
-label = "The step κ(θ + a)(θ + b) + X(u + vθ) preserves interlacing of negative-simple pairs"
+label = "κ(θ + a)(θ + b) + x(u + vθ) preserves interlacing of pairs with simple negative roots"
 
 -->
 
@@ -94,8 +94,7 @@ second-order steps.
 
 ## Results
 
-A polynomial is *negative-simple* if it has positive leading coefficient, simple roots, and
-only real negative roots. Write $\theta=x\,d/dx$. For real $c$ and $a$, the *Euler step* is
+Write $\theta=x\,d/dx$. For real $c$ and $a$, we define the differential operator
 $$
 E_{c,a}\,p=(c+ax)\,p+(x-x^2)\,p'.
 $$
@@ -124,8 +123,9 @@ $P_n\ll Q_{n+1}$ and $Q_n\ll Q_{n+1}$.
   $E_{n+1}=\bigl(1+(sn+1)x\bigr)E_n+s\,x(1-x)\,E_n'$, then
   $cE_n+(1-c)(1+x)^n\ll cE_{n+1}+(1-c)(1+x)^{n+1}$.
 - *Second-order steps.* Let $\kappa,a,b>0$, $u,v\in\mathbb R$ and
-  $T=\kappa(\theta+a)(\theta+b)+x(u+v\theta)$. Let $f\ll g$ be negative-simple with
-  $\deg f=d$, $\deg g=d+1$ and no common root, assume $u+vk>0$ for $k\le d+1$ and
+  $T=\kappa(\theta+a)(\theta+b)+x(u+v\theta)$. Let $f\ll g$ have positive leading coefficients,
+  only simple negative roots, $\deg f=d$, $\deg g=d+1$ and no common root.
+  Assume $u+vk>0$ for $k\le d+1$ and
   $$
   \kappa\Bigl(ab-\tfrac{(a+b+1)^2}{4}\Bigr)+\Bigl(u-\tfrac{(a+b+1)v}{2}\Bigr)t
   -\tfrac{v^2}{4\kappa}\,t^2<0\quad\text{for all }t\le0.

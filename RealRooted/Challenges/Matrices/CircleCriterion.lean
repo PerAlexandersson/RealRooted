@@ -44,7 +44,7 @@ label = "Consecutive rows have no common root"
 [[theorems]]
 name = "RealRooted.Toeplitz.Circle.energy_identity"
 module = "RealRooted.Toeplitz.CircleCriterion"
-label = "The exact correlation energy identity at a row root"
+label = "A quadratic-form identity at a zero of Pₙ"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -56,7 +56,8 @@ some $R>0$, then every $P_n$ has $n$ simple real zeros and $P_n\ll P_{n+1}$.
 
 ## Results
 
-The matrix $T_n=(b_{i-j})_{i,j=1}^n$ has $b_{-1}=1$ above the diagonal and zeros further up, so
+We use $\ll$ for [interlacing](rr:interlacing). The matrix $T_n=(b_{i-j})_{i,j=1}^n$ has
+$b_{-1}=1$ above the diagonal and zeros further up, so
 $P_0=1$ and
 $$
 P_{n+1}(t)=(t-b_0)P_n(t)-\sum_{k=1}^n b_kP_{n-k}(t).
@@ -74,7 +75,7 @@ zero.
 
 ## Use
 
-The criterion certifies real-rootedness and interlacing for recurrences of Toeplitz type, where
+The criterion proves real-rootedness and interlacing for recurrences of Toeplitz type, where
 the classical three-term theory does not apply; for $b(z)=z^{-1}+z$ the $P_n$ are the Chebyshev
 polynomials of the second kind in $t=2\cos\theta$. As $n\to\infty$, the zeros of $P_n$
 accumulate on the curve described by Schmidt and Spitzer; compare

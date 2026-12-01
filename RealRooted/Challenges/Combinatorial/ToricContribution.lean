@@ -108,8 +108,9 @@ $$
 r_k=\frac{(-m)_k\,(m+1+\varepsilon)_k\,(\varepsilon+\tfrac12+d)_k}
 {(\varepsilon+\tfrac12)_k\,(\varepsilon+\tfrac52+d)_k\,k!}.
 $$
-The polynomials $(-1)^mR_d$, $0\le d\le m$, have a common left interleaver, a Jacobi-type
-polynomial of degree $m-1$. For all weights $w_d>0$, $0\le d\le m$, the polynomial
+The polynomials $(-1)^mR_d$, $0\le d\le m$, have a common left interleaver: a polynomial
+that interlaces each of them. Here it is a Jacobi-type polynomial of degree $m-1$.
+For all weights $w_d>0$, $0\le d\le m$, the polynomial
 $\sum_d w_d\,(-1)^m\rho_d$ is real-rooted.
 
 ## Proof

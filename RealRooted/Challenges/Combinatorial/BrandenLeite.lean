@@ -46,13 +46,13 @@ objects = ["Chain polynomials of totally nonnegative matrices"]
 property = "interlacing"
 name = "RealRooted.BrandenLeite.interl_chainPolynomial_succ_of_isTotallyNonneg"
 module = "RealRooted.BrandenLeite.TotalNonnegativity"
-label = "Brändén–Saud Maia Leite: chain polynomials of a unitriangular TNN matrix interlace"
+label = "Chain polynomials of a unitriangular totally nonnegative matrix interlace"
 headline = true
 
 [[theorems]]
 name = "RealRooted.BrandenLeite.chainPolynomial_eq_zero_or_splits_of_isTotallyNonneg"
 module = "RealRooted.BrandenLeite.TotalNonnegativity"
-label = "Chain polynomials of a unitriangular TNN matrix are real-rooted"
+label = "Chain polynomials of a unitriangular totally nonnegative matrix are real-rooted"
 
 [[theorems]]
 name = "RealRooted.BrandenLeite.roots_chainPolynomial_mem_Icc_of_isTotallyNonneg"
@@ -62,18 +62,18 @@ label = "Their zeros lie in [−1, 0]"
 [[theorems]]
 name = "RealRooted.BrandenLeite.compositionRows_isPFPolynomial_and_interl_of_zero"
 module = "RealRooted.BrandenLeite.ZeroConstant"
-label = "Rows of 1/(1 − x h(z)) with h PF and h(0) = 0 are PF polynomials and interlace"
+label = "The coefficients of $z^n$ in $1/(1 − x h(z))$, $h$ PF, $h(0) = 0$, are PF and interlace"
 
 [[theorems]]
 name = "RealRooted.BrandenLeite.pfFactorNumerators_pf_and_interl"
 module = "RealRooted.BrandenLeite.PFFactorNumerators"
-label = "Rows of g/(1 − x(gh − g(0)h(0))) with g, h PF are PF polynomials and interlace"
+label = "The coefficients of $z^n$ in $g/(1 − x(gh − g(0)h(0)))$, $g, h$ PF, are PF and interlace"
 tags = ["realrooted-original"]
 
 [[theorems]]
 name = "RealRooted.renewalPolynomial_isPF_of_isPFPolynomial"
 module = "RealRooted.BrandenLeite.PFFactorRenewal"
-label = "Rows of 1/(1 − xR(zxᵐ)) are PF polynomials when R is"
+label = "The coefficients of $z^n$ in $1/(1 − xR(zxᵐ))$ are PF polynomials when $R$ is"
 tags = ["realrooted-original"]
 
 [[theorems]]
@@ -91,13 +91,13 @@ tags = ["realrooted-original"]
 [[theorems]]
 name = "RealRooted.weightedDerivativeKernel_isTotallyNonneg"
 module = "RealRooted.BrandenLeite.WeightedDerivativeKernel"
-label = "Weighted derivative kernels of real-rooted nonnegative polynomials are TNN"
+label = "PF polynomials give totally nonnegative weighted derivative matrices"
 tags = ["realrooted-original"]
 
 [[theorems]]
 name = "RealRooted.BrandenLeite.det_weightedDerivativeKernel_affineNegativePowerCoeff"
 module = "RealRooted.BrandenLeite.AffineNegativePower"
-label = "n! qₙ(t) is the determinant of an affine pencil of weighted derivative kernels"
+label = "$n! qₙ(t)$ is the determinant of an affine pencil of weighted derivative matrices"
 tags = ["realrooted-original"]
 -->
 
@@ -112,7 +112,10 @@ $Q(u)-tB(u)$.
 ## Results
 
 A polynomial is a *Pólya frequency (PF) polynomial* if it has nonnegative coefficients and only
-real roots. For a lower-triangular matrix $A$, the *chain polynomials* are $P_0=1$ and
+real roots. A sequence $(a_k)_{k\ge0}$ is a *Pólya frequency sequence* if its Toeplitz
+matrix $(a_{i-j})_{i,j\ge0}$ is totally nonnegative, with $a_k=0$ for $k<0$.
+A matrix is *totally nonnegative* if all its minors are nonnegative.
+For a lower-triangular matrix $A$, the *chain polynomials* are $P_0=1$ and
 $$
 P_{n+1}(x)=x\sum_{k\le n}A(n+1,k)\,P_k(x).
 $$
@@ -121,7 +124,8 @@ $$
 unitriangular and totally nonnegative. Then every $P_n$ is zero or real-rooted with all zeros in
 $[-1,0]$, and $P_n\ll P_{n+1}$ for all $n$.
 
-**Theorem (rows of power series).** Let $g,h$ be Pólya frequency sequences, and let $p_n$ be the
+**Theorem (coefficients of power series).** Let $g,h$ be generating series of Pólya frequency
+sequences, and let $p_n$ be the
 coefficient of $z^n$ in $g(z)/\bigl(1-x\,(g(z)h(z)-g(0)h(0))\bigr)$. Then every $p_n$ is a PF
 polynomial and $p_n\ll p_{n+1}$. For $g=1$ this is [@BrandenLeite2024x, Thm. 4.4]; in
 particular, if $h(0)=0$, the coefficients of $1/(1-x\,h(z))$ are PF polynomials in $x$ and
@@ -152,10 +156,11 @@ matrices](rr:left-production-matrices).
 
 Whitney elimination writes a unitriangular totally nonnegative matrix as the path matrix of a
 planar network, which gives a recurrence assembling each $P_n$ from lower rows by nonnegative
-combinations that preserve interlacing. For powers and logarithms, the *weighted derivative
-kernel* of a coefficient sequence $f$ has entries $\bigl(j+\kappa(i+1-j)\bigr)f_{i+1-j}$; it is
-totally nonnegative when $f$ comes from a real-rooted polynomial with nonnegative coefficients,
-and $n!\,q_n(t)$ is the determinant of an affine pencil of such kernels.
+combinations that preserve interlacing. For powers and logarithms, we use matrices with entries
+$\bigl(j+\kappa(i+1-j)\bigr)f_{i+1-j}$ for $i,j\ge0$, with $f_k=0$ for $k<0$.
+These matrices are totally nonnegative when $(f_k)$ is the coefficient sequence of a real-rooted
+polynomial with nonnegative coefficients. We express $n!\,q_n(t)$ as the determinant of an affine
+pencil of such matrices.
 
 ## References
 

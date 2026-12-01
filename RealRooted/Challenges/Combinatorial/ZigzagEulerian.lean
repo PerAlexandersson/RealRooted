@@ -114,13 +114,13 @@ $$
 $$
 For $n \geq 2$, every complex zero $c$ of $p_n$ satisfies $|c|^2 < 13/3$.
 
-**Theorem (transfer).** [@Alexandersson2026Eulerian, Lemma 7.4] Let
-$LF = (x^2-1)\,F' + 3x\,F$, and call a polynomial *interval-simple* if it has only simple real
-roots, all in $(-1,1)$. If $F\ne0$ is interval-simple and $-3<a<3$, then $(L-a)F$ is
-interval-simple; if $F$ is interval-simple of degree at least $4$ and $a^2+b^2\le 13/3$, then
-$\bigl((L-a)^2+b^2\bigr)F$ is interval-simple. Consequently, if $Q\ne0$ has degree at least
-$3$, $Q(-x)=\pm Q(x)$ and every root of $Q$ satisfies $|c|^2\le 13/3$, then $Q(L)\,1$ is
-interval-simple.
+**Theorem (differential operator).** [@Alexandersson2026Eulerian, Lemma 7.4] Let
+$LF = (x^2-1)\,F' + 3x\,F$. If $F\ne0$ has only simple real roots in $(-1,1)$ and $-3<a<3$,
+then $(L-a)F$ also has only simple real roots in $(-1,1)$. If $F$ has only simple real roots in
+$(-1,1)$, degree at least $4$ and $a^2+b^2\le 13/3$, then $\bigl((L-a)^2+b^2\bigr)F$ has
+the same root property. Consequently, if $Q\ne0$ has degree at least $3$, $Q(-x)=\pm Q(x)$ and
+every root of $Q$ satisfies $|c|^2\le 13/3$, then $Q(L)\,1$ has only simple real roots in
+$(-1,1)$.
 
 ## Proof
 

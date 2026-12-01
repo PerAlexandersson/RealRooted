@@ -24,12 +24,12 @@ years = [1880, 2014]
 [[definitions]]
 name = "RealRooted.laguerreForm"
 module = "RealRooted.Wronskian.PolarLaguerre"
-label = "First Laguerre form L₁ f = f′² − f f′′"
+label = "First Laguerre expression L₁(f) = f′² − f f′′"
 
 [[definitions]]
 name = "RealRooted.secondLaguerreForm"
 module = "RealRooted.LaguerreInequalities.Forms"
-label = "Second Laguerre form L₂ f = (3 f′′² − 4 f′ f′′′ + f f⁽⁴⁾) / 12"
+label = "Second Laguerre expression L₂(f) = (3 f′′² − 4 f′ f′′′ + f f⁽⁴⁾) / 12"
 
 [[definitions]]
 name = "Polynomial.Sonin.envelope"
@@ -39,7 +39,7 @@ label = "Sonin envelope Δ y² + (2a y′ + b y)²"
 [[theorems]]
 name = "RealRooted.splits_iff_splits_derivative_and_forms_nonneg"
 module = "RealRooted.LaguerreInequalities"
-label = "f is real-rooted iff f′ is real-rooted and both Laguerre forms are nonnegative"
+label = "f is real-rooted iff f′ is real-rooted and both Laguerre expressions are nonnegative"
 headline = true
 tags = ["realrooted-original"]
 
@@ -90,9 +90,9 @@ label = "Sonin: no roots on a left half-line"
 # Laguerre inequalities and differential equations
 
 A real polynomial is real-rooted if and only if its derivative is real-rooted and two Laguerre
-forms are nonnegative. Laguerre's inequality also locates roots of polynomials that satisfy a
-second-order differential equation, and with Sonin's function it excludes roots from intervals.
-Both give real roots and interlacing for families defined by differential recurrences.
+expressions are nonnegative. Laguerre's inequality also locates roots of polynomials that satisfy a
+second-order differential equation, and with Sonin's function it excludes roots from intervals. Both
+give real roots and interlacing for families defined by differential recurrences.
 
 ## Results
 
@@ -101,11 +101,12 @@ $$
 L_1(f)=(f')^2-ff'',\qquad
 L_2(f)=\frac{3(f'')^2-4f'f'''+ff^{(4)}}{12},
 $$
-the coefficients of $y^2$ and $y^4$ in $f(t+iy)f(t-iy)$.
+the coefficients of $y^2$ and $y^4$ in $f(t+iy)f(t-iy)$. We write $f\ll g$ for
+[interlacing](rr:interlacing).
 
-**Theorem (derivative descent).** A real polynomial $f$ is real-rooted if and only if $f'$ is
-real-rooted and $L_1(f)\ge0$ and $L_2(f)\ge0$ on $\mathbb R$. The second inequality is needed:
-for $f=t^4-1$, $f'$ is real-rooted and $L_1(f)\ge0$, but $L_2(f)(0)=-2$.
+**Theorem (derivative criterion).** A real polynomial $f$ is real-rooted if and only if $f'$ is
+real-rooted and $L_1(f)\ge0$ and $L_2(f)\ge0$ on $\mathbb R$. The second inequality is needed: for
+$f=t^4-1$, $f'$ is real-rooted and $L_1(f)\ge0$, but $L_2(f)(0)=-2$.
 
 **Lemma (sign alternation).** Let $G$ be real-rooted and $\deg F=\deg G+1$, with leading
 coefficients of the same sign. If $F(\rho)G'(\rho)<0$ at every root $\rho$ of $G$, then $F$ is
@@ -137,26 +138,25 @@ $y$ has no root in $(L,U]$ if $gyW/h\ge0$ at $L$.
 
 ## Use
 
-The derivative descent reduces real-rootedness to one degree lower, which suits families closed
-under differentiation. The family theorem applies to recurrences whose rows satisfy an explicit
-second-order equation, as many hypergeometric families do. The Sonin function
-$w^2+(w')^2/Q$ for $w''+Qw=0$ is a classical tool for zeros of orthogonal polynomials.
+We reduce real-rootedness to one degree lower, which suits families closed under differentiation.
+The family theorem applies to recurrences whose rows satisfy an explicit second-order equation, as
+many hypergeometric families do. The Sonin function $w^2+(w')^2/Q$ for $w''+Qw=0$ is a classical
+tool for zeros of orthogonal polynomials.
 
 ## Proof
 
-For the forward direction, $L_1((t-a)g)=g^2+(t-a)^2L_1(g)$ and
-$L_2((t-a)g)=L_1(g)+(t-a)^2L_2(g)$, so induction on the roots gives nonnegativity. For the
-converse, write $f=dF$ and $f'=dG$ with $d=\gcd(f,f')$; the forms give $F(\rho)G'(\rho)<0$ at
-each root $\rho$ of $G$, and sign alternation applies. In the family theorem, $\delta_n\le0$
-at a negative root $x$ of $F_n$ forces $q_n(x)<0$, and the
-[Ma–Wang criterion](rr:ma-wang-liu-wang) propagates interlacing. For Sonin envelopes,
-$gyW/h$ has derivative $j(W^2-\Delta y^2)/(2h^2)\ge0$, and it vanishes with positive derivative
-at a root, so it is negative just left of the root, a contradiction.
+For the forward direction, $L_1((t-a)g)=g^2+(t-a)^2L_1(g)$ and $L_2((t-a)g)=L_1(g)+(t-a)^2L_2(g)$,
+so induction on the roots gives nonnegativity. For the converse, write $f=dF$ and $f'=dG$ with
+$d=\gcd(f,f')$; the inequalities give $F(\rho)G'(\rho)<0$ at each root $\rho$ of $G$, and sign
+alternation applies. In the family theorem, $\delta_n\le0$ at a negative root $x$ of $F_n$ forces
+$q_n(x)<0$, and the [Ma–Wang criterion](rr:ma-wang-liu-wang) propagates interlacing. For Sonin
+envelopes, $gyW/h$ has derivative $j(W^2-\Delta y^2)/(2h^2)\ge0$, and it vanishes with positive
+derivative at a root, so it is negative just left of the root, a contradiction.
 
 ## References
 
-N. Sonin, *Math. Ann.* 16 (1880), 1–80; I. Krasikov, *LMS J. Comput. Math.* 17 (2014),
-209–225, Section 2; DLMF 1.13.13–15. For rows of $(Q(z)-tB(z))^{-\alpha}$, see the
-[chain polynomial page](rr:branden-leite).
+N. Sonin, *Math. Ann.* 16 (1880), 1–80; I. Krasikov, *LMS J. Comput. Math.* 17 (2014), 209–225,
+Section 2; DLMF 1.13.13–15. For rows of $(Q(z)-tB(z))^{-\alpha}$, see the [chain
+polynomials](rr:branden-leite).
 <!-- /realrooted-catalog-content -->
 -/

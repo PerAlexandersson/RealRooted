@@ -63,12 +63,12 @@ label = "A compatible pair has a common interleaver"
 [[theorems]]
 name = "RealRooted.HasCommonInterleaver.map"
 module = "RealRooted.RootLocation.CommonInterlacer"
-label = "Linear maps preserving real-rootedness on an interval transport common interleavers"
+label = "Linear maps preserving real-rootedness on an interval preserve common interleavers"
 
 [[theorems]]
 name = "RealRooted.Compatible.leanderTransform_ordered"
 module = "RealRooted.Compatibility.Leander"
-label = "Leander: the diagonal-omitting transform preserves ordered compatibility"
+label = "Leander: L(f)ₖ = x Σₕ<ₖ fₕ + Σₕ>ₖ fₕ preserves the stated compatibility conditions"
 
 [[theorems]]
 name = "RealRooted.LiuOppositeSigns.compatible_iff_rootCountBranchesWithCommon"
@@ -89,13 +89,14 @@ label = "Compatible pairs with opposite leading signs differ in degree by at mos
 <!-- realrooted-catalog-content -->
 # Compatible families and common interleavers
 
-A family of real-rooted polynomials is compatible if all its nonnegative combinations are
-real-rooted. For positive leading coefficients, Chudnovsky and Seymour showed that this holds
+A family of real-rooted polynomials is compatible if all its nonnegative combinations are zero
+or real-rooted. For positive leading coefficients, Chudnovsky and Seymour showed that this holds
 exactly when the members have a common interleaver, and that it suffices to check pairs. Liu's
 theorem treats pairs with opposite leading signs.
 
 ## Results
 
+We use $f\ll g$ for [interlacing](rr:interlacing), with common and repeated roots allowed.
 A family $f_1,\dotsc,f_m$ has a *common interleaver* if some $h$ satisfies $f_i\ll h$ for all
 $i$. It is *compatible* if every combination $c_1f_1+\dotsb+c_mf_m$ with $c_i\ge0$ is zero or
 real-rooted, and *pairwise compatible* if every pair is.
@@ -110,7 +111,7 @@ with positive leading coefficients, the following are equivalent:
 Every compatible pair with positive leading coefficients has a common interleaver, and a
 nonempty family with a common interleaver has a real-rooted sum.
 
-**Theorem (transport).** Let $T$ be a linear map on real polynomials, $J$ an interval and $n$ a
+**Theorem (linear maps).** Let $T$ be a linear map on real polynomials, $J$ an interval and $n$ a
 degree, such that $T$ maps every real-rooted polynomial of degree $n$ with positive leading
 coefficient and all roots in $J$ to a real-rooted polynomial with positive leading coefficient.
 If $f_1,\dotsc,f_m$ are such polynomials with a common interleaver, so are
@@ -138,7 +139,7 @@ $0$ of $x$ leaves a root-count gap of two at every $x\le0$.
 ## Use
 
 The Chudnovsky–Seymour theorem gives the real-rootedness of independence polynomials of
-[claw-free graphs](rr:chudnovsky-seymour). The transport theorem is the criterion of Marcus,
+[claw-free graphs](rr:chudnovsky-seymour). The theorem on linear maps is the criterion of Marcus,
 Spielman and Srivastava for common interleavers [@MarcusSpielmanSrivastava2015I, Lemma 4.5].
 
 ## Proof

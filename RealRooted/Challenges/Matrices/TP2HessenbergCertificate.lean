@@ -69,7 +69,7 @@ label = "Rows of 1/(1 − tz + z² + ∑ cⱼ zʲ⁺¹) interlace when A(R) ≤ 
 [[theorems]]
 name = "RealRooted.ToeplitzPerturbation.strictInterl_row_succ_of_sum_le"
 module = "RealRooted.Toeplitz.SignedPerturbation"
-label = "The bandwidth criterion $∑_j j |c_j| ≤ (1/s)(1 - 1/s)^{(s - 1)/2}$ suffices"
+label = "The bound $∑_j j |c_j| ≤ (1/s)(1 - 1/s)^{(s - 1)/2}$ implies strict interlacing"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -82,7 +82,8 @@ real-rooted, and when $Q$ is a small signed perturbation of $1+z^2$.
 
 ## Results
 
-Define monic polynomials $P_n$ of degree $n$ by
+We use $\ll$ for [interlacing](rr:interlacing). We define monic polynomials $P_n$ of degree
+$n$ by
 $$
 \sum_{n\ge0}P_n(t)\,z^n=\frac{1}{Q(z)-tz},\qquad Q(z)=1+\sum_{k\ge1}q_kz^k,
 $$
@@ -98,7 +99,8 @@ and $P_n\ll P_{n+1}$. If moreover $d\ge2$ and $\det A>0$, the roots are simple a
 $P_n$, $P_{n+1}$ have no common root. For $A=(c)$ the rows are $(t-c)^n$.
 
 **Corollary (run polynomials).** Let $A$ satisfy conditions 1 and 2, let
-$u_k=e_1^{\mathsf T}A^k\mathbf 1$ and $a_1,\dots,a_N\ge0$, and put
+$u_k=e_1^{\mathsf T}A^k\mathbf 1$ and $a_1,\dots,a_N\ge0$, where $e_1$ is the first
+coordinate vector and $\mathbf 1$ is the all-ones vector, and put
 $$
 B_N(t)=\sum_{S\subseteq[N]}\Bigl(\prod_{R}u_{|R|}\Bigr)\prod_{i\in S}a_it,
 $$
@@ -119,7 +121,8 @@ $\sum_jj|c_j|\le\frac1s\bigl(1-\frac1s\bigr)^{(s-1)/2}$.
 
 ## Use
 
-For $c=0$ the signed perturbations are the Chebyshev polynomials of the second kind, the rows of
+For $c_j=0$ for every $j$, the polynomials from the perturbation theorem are the Chebyshev
+polynomials of the second kind, the rows of
 $1/(1-tz+z^2)$; see [Favard recurrences](rr:orthogonal-polynomials). That TP2 matrices
 preserve interlacing sequences is a case of [Brändén's matrix criterion](rr:matrix-interlacing);
 see also [totally nonnegative matrices](rr:totally-nonnegative-matrices). For polynomial $Q$, the

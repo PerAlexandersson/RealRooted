@@ -80,13 +80,17 @@ sequences with suitable rational generating functions.
 
 ## Results
 
+A matrix is *totally nonnegative* if every square minor is nonnegative. A sequence is *Pólya
+frequency* if its lower Toeplitz matrix is totally nonnegative. We use $T(a)=(a_{i-j})_{i,j\ge0}$
+for this matrix, with $a_k=0$ for $k<0$.
+
 Let $Q=(q_{n,k})_{n,k\ge0}$ and let the lower-triangular array $A=(a_{n,k})_{n,k\ge0}$ satisfy
 $$
 a_{n,0}=q_{n,0},\qquad
 a_{n+1,k+1}=\sum_{j=k}^{n}q_{n+1,j+1}a_{j,k},
 $$
 that is, $A=Q\,\operatorname{diag}(I_1,Q)\operatorname{diag}(I_2,Q)\cdots$. We call $Q$ the
-*left production matrix* of $A$.
+*left production matrix* of $A$, where $I_j$ is the $j\times j$ identity matrix.
 
 **Theorem (Chen–Fu–Ruan).** [@ChenFuRuan2025x, Thm. 1.3] If $Q$ is lower triangular and every
 finite leading principal submatrix of $Q$ is totally nonnegative, then every row of $A$ is a

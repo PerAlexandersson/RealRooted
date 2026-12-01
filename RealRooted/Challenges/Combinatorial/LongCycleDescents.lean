@@ -70,22 +70,22 @@ label = "Such a mixture has simple roots exactly when $n≠5$"
 [[theorems]]
 name = "RealRooted.LongCycleDescents.all_cutoffs_splits"
 module = "RealRooted.CombinatorialExamples.LongCycleDescents.AllSizes"
-label = "Every cutoff $1≤k≤n$ splits, including the Eulerian and derangement cases"
+label = "Every cutoff $1≤k≤n$ is real-rooted, including Eulerian and derangement polynomials"
 
 [[theorems]]
 name = "RealRooted.LongCycleDescents.mixture_four_roots"
 module = "RealRooted.CombinatorialExamples.LongCycleDescents.SmallMixtures"
-label = "Mixtures of the four rows for $n=4$, with cutoffs 1 and 2, split"
+label = "Nonnegative combinations for $n=4$, including cutoffs 1 and 2, are real-rooted"
 
 [[theorems]]
 name = "RealRooted.LongCycleDescents.mixture_five_roots"
 module = "RealRooted.CombinatorialExamples.LongCycleDescents.SmallMixtures"
-label = "Mixtures of the five rows for $n=5$, with cutoffs 1 and 2, split"
+label = "Nonnegative combinations for $n=5$, including cutoffs 1 and 2, are real-rooted"
 
 [[theorems]]
 name = "RealRooted.IntervalDifferential.intervalSpectralApply_one_roots"
 module = "RealRooted.IntervalDifferential.DiskTransfer"
-label = "Operator insertion: roots of $Q$ in radius $5/4$, $p_2≥-2$ ⇒ simple zeros in $(-1,1)$"
+label = "Roots of $Q$ in $|z|≤5/4$ and $p_2≥-2$ give simple zeros in $(-1,1)$"
 
 [[theorems]]
 objects = ["Descent polynomials of conjugacy classes with distinct cycle lengths"]
@@ -115,13 +115,14 @@ derangement cases [@Alexandersson2026Eulerian].
 ## Results
 
 **Theorem (Zuo).** For $3\le k\le n$, $D_{n,k}$ is real-rooted. More precisely, for $n\ge3$ and
-$n\ne5$, every nonzero nonnegative mixture of the rows $D_{n,k}$, $k\ge3$, has simple
+$n\ne5$, every nonzero nonnegative linear combination of the polynomials $D_{n,k}$, $k\ge3$,
+has simple
 nonpositive roots, and the rows share common isolating intervals. At $n=5$ a repeated root occurs.
 
 Zuo's proof [@Zuo2026LongCycleDescents]
-combines sign evaluations on a mesh with finite certificates; his archive includes a complete
+combines sign evaluations on a mesh with finite exact computations; his archive includes a complete
 formalization.
-Mixtures that include the cutoff-1 and cutoff-2 rows are formalized here only for $n\le5$.
+Linear combinations that include $D_{n,1}$ and $D_{n,2}$ are formalized here only for $n\le5$.
 
 **Cycle types.** For distinct cycle lengths $\ge3$ the class polynomial is real-rooted, by a
 diamond-product argument and Brändén's theorem [@Branden2006]. A single cycle of prime-power
@@ -136,8 +137,8 @@ D_{n,k}(t)=6t(1-t)^{n-3}\,[Q(L/2)\,1](z).
 $$
 Inserting the factors of $Q$ one at a time keeps the zeros simple in $(-1,1)$ when the roots of
 $Q$ lie in the disk of radius $5/4$ and their second power sum is at least $-2$. This is the
-reusable interval-differential theorem. A coefficient bound gives these hypotheses for $n\ge18$,
-and a proved kernel checker covers $n\le17$.
+differential-operator theorem stated above. A coefficient bound gives these hypotheses for
+$n\ge18$, and a verified exact computation covers $n\le17$.
 
 Parts are adapted from Bowen Zuo's formalization (Apache-2.0).
 

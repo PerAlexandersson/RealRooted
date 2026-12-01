@@ -71,22 +71,22 @@ label = "Wang–Zhang: W(n+2) = (ax + b)W(n+1) + (cx + d)W(n) is real-rooted iff
 [[theorems]]
 name = "RealRooted.EffectiveBKW.PairExpansion.splits_nodup_forall_ge"
 module = "RealRooted.EffectiveBKW.ZeroCount"
-label = "Effective BKW: a dominating pair and its phase crossings give simple real zeros for n ≥ N"
+label = "Beraha–Kahane–Weiss with bounds: a dominant pair gives simple real zeros for n ≥ N"
 
 [[theorems]]
 name = "RealRooted.EffectiveBKW.Examples.Chebyshev.splits_nodup"
 module = "RealRooted.EffectiveBKW.Examples.Chebyshev"
-label = "Effective BKW, order two: the rows of 1/(1 − 2tz + z²)"
+label = "Beraha–Kahane–Weiss with bounds, order two: the rows of 1/(1 − 2tz + z²)"
 
 [[theorems]]
 name = "RealRooted.EffectiveBKW.Tiling4.polynomial_roots"
 module = "RealRooted.EffectiveBKW.Tiling4.Roots"
-label = "Effective BKW, order three: tilings of a 4 × n strip by 1 × 1 and 2 × 2 squares"
+label = "Beraha–Kahane–Weiss with bounds: 4 × n tilings by unit squares and 2 × 2 squares"
 
 [[theorems]]
 name = "RealRooted.EffectiveBKW.PathCube.row_splits_nodup"
 module = "RealRooted.EffectiveBKW.PathCube.Roots"
-label = "Effective BKW, order four: a four-state transfer family with a certified remainder bound"
+label = "Beraha–Kahane–Weiss with bounds, order four: a family defined by a 4 × 4 matrix"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -98,25 +98,25 @@ recurrence, a nonreal accumulation point shows that the late members are not rea
 
 ## Results
 
-A point $z_0$ is a *limit of zeros* of $(F_n)$ if every ball around $z_0$ contains a zero of
-$F_n$ for all large $n$. Let $f_n=\sum_{k\in s}\alpha_k\beta_k^n$ with $s$ finite and
-$\alpha_k,\beta_k$ analytic at $z_0$.
+A point $z_0$ is a *limit of zeros* of $(F_n)$ if every ball around $z_0$ contains a zero of $F_n$
+for all large $n$. Let $f_n=\sum_{k\in s}\alpha_k\beta_k^n$ with $s$ finite and $\alpha_k,\beta_k$
+analytic at $z_0$. A base $\beta_i$ is *dominant* at $z_0$ if $|\beta_i(z_0)|=\max_{k\in
+s}|\beta_k(z_0)|$, and *strictly dominant* if it is the unique base attaining this maximum.
 
 **Theorem (Beraha–Kahane–Weiss, Sokal).** [@Sokal2004ChromaticRoots, Thm. 1.5] The point
 $z_0$ is a limit of zeros of $(f_n)$ in each of these cases:
 
 - at least two bases have maximal modulus at $z_0$, provided the data are analytic on a
   domain $D$ containing $z_0$, no coefficient or base is identically zero on $D$, and there
-  is no degenerate dominance: two distinct bases that are unit multiples on $D$ cannot
+  are no distinct bases related on $D$ by a constant factor of modulus one that
   dominate on a nonempty open subset. Coefficients may vanish at $z_0$;
 - one base $\beta_i\ne0$ is strictly dominant at $z_0$, and $\alpha_i(z_0)=0$ while $\alpha_i$
   does not vanish identically near $z_0$.
 
-The local exactly-two-dominant theorem also remains available: the other bases are strictly
-smaller, both leading coefficients and the dominant bases are nonzero at $z_0$, and the ratio
-of the two dominant bases is nonconstant near $z_0$. The general finite-sum theorem includes
-three or more tied bases and supplies the remaining case tracked in
-[RealRooted #2158](https://github.com/PerAlexandersson/RealRooted/issues/2158).
+For exactly two dominant bases, the conclusion also holds if the other bases are strictly smaller,
+the coefficients of the dominant terms and the dominant bases are nonzero at $z_0$, and the ratio of
+the two dominant bases is nonconstant near $z_0$. The finite-sum theorem also covers three or more
+dominant bases ([RealRooted #2158](https://github.com/PerAlexandersson/RealRooted/issues/2158)).
 
 Conversely, at a limit of zeros two bases have equal maximal modulus, or the strictly dominant
 coefficient vanishes, or all bases vanish.
@@ -131,19 +131,17 @@ nonreal limit of zeros, then $W_n$ is not real-rooted for all large $n$.
 $W_1=x$ and $W_{n+2}=(ax+b)\,W_{n+1}+(cx+d)\,W_n$. Then every $W_n$ is real-rooted if and only
 if $ad\le bc$.
 
-**Effective version.** [@Torres2026x, Prop. 5.7, Thm. 7.1] A sign-changing version of the same
-picture proves
-real-rootedness for every $n$, not only in the limit. Write $P_n=2\operatorname{Re}(A\lambda^n)
-+r_n$ on an interval $J$ with a conjugate pair $\lambda,\bar\lambda$. If $|r_n|<2|A\lambda^n|$
-on $J$ for $n\ge N$, then $P_n$ has the sign of $\cos\varphi$ wherever the phase
-$\varphi=\arg(A\lambda^n)$ is a multiple of $\pi$, so consecutive multiples give sign changes.
-Counting them and closing with the degree gives simple real zeros in $J$.
-The remaining rows $n<N$ are checked exactly. This is the method of Torres's proof of the zig-zag
-Eulerian conjecture, here as a general theorem with an explicit domination cutoff.
-Applications: the Chebyshev rows of $1/(1-2tz+z^2)$, the tilings of a $4\times n$ strip by
+**Version with explicit bounds.** [@Torres2026x, Prop. 5.7, Thm. 7.1] We use sign changes to prove
+real-rootedness for every $n$. Write $P_n=2\operatorname{Re}(A\lambda^n) +r_n$ on an interval $J$
+with a conjugate pair $\lambda,\bar\lambda$. If $|r_n|<2|A\lambda^n|$ on $J$ for $n\ge N$, then
+$P_n$ has the sign of $\cos\varphi$ wherever the phase $\varphi=\arg(A\lambda^n)$ is a multiple of
+$\pi$, so consecutive multiples give sign changes. Counting sign changes up to the degree gives
+simple real zeros in $J$. The remaining rows $n<N$ are checked exactly. This is the method of
+Torres's proof of the zig-zag Eulerian conjecture, with an explicit bound $N$ for the remainder
+estimate. Applications: the Chebyshev rows of $1/(1-2tz+z^2)$, the tilings of a $4\times n$ strip by
 $1\times1$ and $2\times2$ squares (with generating function
-$(1-tz)/(1-(1+t)z-(2t+t^2)z^2+(t^2+t^3)z^3)$), and a four-state transfer family
-$1,\ 1+t,\ 1+4t+t^2,\ 1+11t+11t^2+t^3,\dots$ with an exact certified remainder bound.
+$(1-tz)/(1-(1+t)z-(2t+t^2)z^2+(t^2+t^3)z^3)$), and a four-state transfer family $1,\ 1+t,\
+1+4t+t^2,\ 1+11t+11t^2+t^3,\dots$ with an exact bound on the remainder.
 
 ## Use
 

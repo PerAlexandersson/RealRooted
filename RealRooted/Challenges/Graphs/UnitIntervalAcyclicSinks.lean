@@ -117,7 +117,8 @@ $$
 S_G(t)=\sum_{O\text{ acyclic}}t^{\operatorname{sink}(O)},\qquad
 \Sigma_G(t)=\sum_{O}t^{\operatorname{sink}(O)},
 $$
-summed over the acyclic orientations and over all $2^{|E(G)|}$ orientations of $G$. A *reverse
+where $\operatorname{sink}(O)$ counts sinks, and the sums range over the acyclic orientations and
+over all $2^{|E(G)|}$ orientations of $G$, respectively. A *reverse
 perfect elimination order* is a linear order of the vertices in which the earlier neighbours of
 every vertex form a clique; a graph has one exactly when it is [chordal](sf:chordalGraph).
 

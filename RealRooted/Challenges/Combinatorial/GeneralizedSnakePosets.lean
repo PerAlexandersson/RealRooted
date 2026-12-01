@@ -134,9 +134,10 @@ $P_n=x^{-1}N_{n+1}$. Then $P_n$ is the rook polynomial of the full truncated sta
 size $n$, and $M_w=P_{|w|+1}$ for a constant word $w$. In general, let $k$ be the last position
 (counting from $0$) where $w$ differs from its final letter, and $s=|w|-k-1$. Then
 $$
-M_w=M_{w[:k+1]}\,P_s+x\,M_{w[:k]}\,G_s,
+M_w=M_{w_{\le k+1}}\,P_s+x\,M_{w_{\le k}}\,G_s,
 $$
-where $w[:j]$ is the prefix of length $j$ and $x\,G_{n-1}=P_n-(1+x)P_{n-1}$. The theorem follows
+where $w_{\le j}$ is the prefix of length $j$ and $x\,G_{n-1}=P_n-(1+x)P_{n-1}$.
+The theorem follows
 by induction along this recurrence from three facts: each $P_n$ is a Pólya frequency polynomial
 with $P_n\ll P_{n+1}$; $G_n\ll P_n$, and $G_n-G_{n-1}$ has nonnegative coefficients; and
 $(\lambda x+\nu)P_{m-1}+P_m\ll(\lambda x+\nu)P_m+P_{m+1}$ for $m\ge2$, $\lambda\ge0$ and

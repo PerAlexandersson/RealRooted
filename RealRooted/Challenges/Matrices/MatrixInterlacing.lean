@@ -31,7 +31,7 @@ years = [2006, 2015, 2019, 2020]
 [[definitions]]
 name = "RealRooted.PreservesInterlacingSeq0"
 module = "RealRooted.MatrixInterlacing.Converse"
-label = "The matrix preserves zero-aware interlacing sequences"
+label = "The matrix preserves interlacing sequences that may contain zero polynomials"
 
 [[theorems]]
 name = "RealRooted.PreservesInterlacingSeq0.iff_nonneg_and_2x2"
@@ -43,7 +43,7 @@ symcat = "matrixPreservesInterlacingSequences"
 [[theorems]]
 name = "RealRooted.IsInterlacingSeqNonneg.matPolyAction_of_2x2"
 module = "RealRooted.MatrixInterlacing.Preservation"
-label = "Strict form: the strict condition preserves strict interlacing sequences"
+label = "The nonzero condition preserves interlacing sequences of nonzero polynomials"
 
 [[theorems]]
 name = "RealRooted.PreservesInterlacingSeq0.matPolyMul"
@@ -53,7 +53,7 @@ label = "Products of interlacing-preserving matrices preserve interlacing"
 [[theorems]]
 name = "RealRooted.isRealRooted_zipWith_mul_sum_reverse_of_interlacingSeqNonneg"
 module = "RealRooted.ProductFamily"
-label = "The reversed product-sum of two interlacing nonnegative sequences is real-rooted"
+label = "Σᵢ fᵢ gₙ₊₁₋ᵢ is real-rooted for interlacing sequences of PF polynomials"
 
 [[theorems]]
 name = "RealRooted.Atomic2x2Matrix.isNondegenerate_and_interlacing_iff_mem"
@@ -85,7 +85,7 @@ label = "Haglund–Zhang: binomial Eulerian polynomials are real-rooted"
 [[theorems]]
 name = "RealRooted.isInterlacingSeq0Nonneg_gustafssonSolusAction"
 module = "RealRooted.GustafssonSolus"
-label = "Gustafsson–Solus Lemma 3.4: threshold matrices with dropped pivots preserve interlacing"
+label = "Gustafsson–Solus Lemma 3.4: threshold matrices with markers 1 and 0 preserve interlacing"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -99,8 +99,8 @@ the main examples; they prove that the binomial Eulerian polynomials are real-ro
 ## Results
 
 Let $G=(G_{ij})$ be an $m\times n$ matrix of real polynomials, acting on sequences by
-$(GF)_i=\sum_jG_{ij}f_j$. Here $f\ll g$ holds if $f$ or $g$ is zero, as in the zero-aware
-convention of [Conventions](rr:about). Let $\mathcal F_n^{0}$ be the set of sequences
+$(GF)_i=\sum_jG_{ij}f_j$. We use the [interlacing convention](rr:interlacing),
+with $f\ll g$ also holding if $f$ or $g$ is zero. Let $\mathcal F_n^{0}$ be the set of sequences
 $(f_1,\dots,f_n)$ of polynomials with nonnegative coefficients such that every nonzero $f_i$ is
 real-rooted and $f_i\ll f_j$ whenever $i<j$.
 
@@ -118,7 +118,7 @@ $\mathcal F_m^{0}$ if and only if
 If condition 2 holds with both sides of $\ll$ nonzero, $G$ maps sequences of nonzero
 polynomials to such sequences. Products of matrices with this property have it too.
 
-**Theorem (product-sum).** [@Branden2015, §7.8] If $(f_1,\dots,f_n)$ and $(g_1,\dots,g_n)$ are
+**Theorem (sum of products).** [@Branden2015, §7.8] If $(f_1,\dots,f_n)$ and $(g_1,\dots,g_n)$ are
 interlacing sequences of nonzero real-rooted polynomials with nonnegative coefficients, then
 $\sum_if_i\,g_{n+1-i}$ is real-rooted.
 

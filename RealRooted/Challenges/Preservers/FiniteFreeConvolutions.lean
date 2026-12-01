@@ -117,9 +117,10 @@ $$
 \qquad
 (p\boxtimes_dq)(x)=\sum_{k=0}^{d}(-1)^k\binom dk^{-1}a_kb_k\,x^{d-k}.
 $$
-The *rectangular additive convolution* $p\boxplus_{m,n}q$, in degree $n$, multiplies each term
-of $\boxplus_n$ by $\frac{(n+m-i)!\,(n+m-j)!}{(n+m)!\,(n+m-k)!}$. For real $n\times n$ matrices
-$A_1,\dots,A_m$, the *mixed characteristic polynomial* is
+The *rectangular additive convolution* $p\boxplus_{m,n}q$, in degree $n$, multiplies each term of
+$\boxplus_n$ by $\frac{(n+m-i)!\,(n+m-j)!}{(n+m)!\,(n+m-k)!}$. We write $f\ll g$ for
+[interlacing](rr:interlacing). For real $n\times n$ matrices $A_1,\dots,A_m$, the *mixed
+characteristic polynomial* is
 $$
 \mu[A](x)=\prod_{i=1}^m(1-\partial_{z_i})\det\Bigl(xI+\sum_iz_iA_i\Bigr)\Big|_{z=0}.
 $$
@@ -158,12 +159,12 @@ rectangular convolution gives a proof of the [Narayana transformation theorem](r
 ## Proof
 
 The additive theorem follows from the Lieb–Sokal lemma, since the convolution is a differential
-operator in $q$ applied to $p$. The signed reciprocal $x^dp(-1/x)$ turns the
-[Schur–Szegő composition](rr:hadamard-products) into $\boxtimes_d$. Real-rootedness of
-$\mu[A]$ follows from [real stability](rr:real-stability): $\det(xI+\sum_iz_iA_i)$ is real
-stable and each $1-\partial_{z_i}$ preserves real stability. The root bound follows the barrier
-argument of Marcus, Spielman and Srivastava, with the Helton–Vinnikov step replaced by an
-elementary Pick-function lemma.
+operator in $q$ applied to $p$. The signed reciprocal $x^dp(-1/x)$ turns the [Schur–Szegő
+composition](rr:hadamard-products) into $\boxtimes_d$. Real-rootedness of $\mu[A]$ follows from
+[real stability](rr:real-stability): $\det(xI+\sum_iz_iA_i)$ is real stable and each
+$1-\partial_{z_i}$ preserves real stability. The root bound follows the barrier argument of Marcus,
+Spielman and Srivastava, with the Helton–Vinnikov step replaced by a lemma about Pick functions,
+which are analytic on the open upper half-plane and have nonnegative imaginary part.
 
 ## References
 

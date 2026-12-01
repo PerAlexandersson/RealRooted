@@ -62,7 +62,7 @@ theorem target_eq_transform (n : ℕ) :
   intro i hi
   interval_cases i <;>
     norm_num [source, target, reverseHermiteTransform_add,
-      reverseHermiteTransform_C_mul, reverseHermiteBasis] <;> ring
+      reverseHermiteTransform_C_mul, reverseHermiteBasis]; ring
 
 end RealRooted.Tactic.Examples.TransformReplayGenerated
 end

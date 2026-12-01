@@ -31,22 +31,22 @@ label = "Index set of a Toeplitz minor"
 [[definitions]]
 name = "RealRooted.LGV.ChipNetwork.Chip"
 module = "RealRooted.LGV.ChipNetwork.Word"
-label = "Lower-bidiagonal chip"
+label = "Lower-bidiagonal matrix"
 
 [[definitions]]
 name = "RealRooted.LGV.ChipNetwork.wordMatrix"
 module = "RealRooted.LGV.ChipNetwork.Word"
-label = "Matrix of a word of chips"
+label = "Product of lower-bidiagonal matrices"
 
 [[definitions]]
 name = "RealRooted.LGV.RepeatedChip.kernelSequence"
 module = "RealRooted.LGV.RepeatedChip"
-label = "Repeated-chip kernel sequence"
+label = 'The sequence $a_q=(G(KG)^q)_{N,0}$'
 
 [[theorems]]
 name = "LGV.FinitePathNetwork.matrix_isTotallyNonneg_of_orderedCertificates"
 module = "RealRooted.LGV.TotallyNonnegative"
-label = "LGV: path matrices with nonnegative weights and ordered cancellation are TNN"
+label = "LGV: path matrices with nonnegative weights and the stated cancellation condition are TNN"
 headline = true
 
 [[theorems]]
@@ -57,12 +57,12 @@ label = "Toeplitz minors realized by such networks make a Pólya frequency seque
 [[theorems]]
 name = "RealRooted.LGV.RepeatedChip.kernelSequence_isPolyaFreqSeq"
 module = "RealRooted.LGV.RepeatedChip"
-label = "Repeated-chip kernel sequences are PF"
+label = 'The sequence $(G(KG)^q)_{N,0}$ is Pólya frequency'
 
 [[theorems]]
 name = "RealRooted.LGV.RepeatedChip.kernelRow_isPFPolynomial"
 module = "RealRooted.LGV.RepeatedChip"
-label = "Repeated-chip kernel rows are PF polynomials"
+label = 'The generating polynomial of $(G(KG)^q)_{N,0}$ is PF'
 
 [[theorems]]
 name = "Quiver.Path.sum_weight_exactLength_eq_edgeSumMatrix_pow"
@@ -80,31 +80,36 @@ in order, every minor is nonnegative, so the path matrix is totally nonnegative.
 ## Results
 
 The *path matrix* of a finite network has as $(s,t)$ entry the total weight of the paths from
-$s$ to $t$. A minor with sources $s_1<\dots<s_n$ and sinks $t_1<\dots<t_n$ *cancels in order*
-if there is a disjointness relation on pairs of paths such that paths in opposite order are
-never disjoint, and a weight-negating involution on the non-disjoint path families. The
+$s$ to $t$. For a minor with sources $s_1<\dotsc<s_n$ and sinks $t_1<\dotsc<t_n$, suppose that
+there is
+a disjointness relation on pairs of paths such that paths in opposite order are never disjoint,
+and an involution that negates the signed weight on the non-disjoint path families. The
 classical example is vertex-disjointness in a planar network with sources and sinks in order
 along the boundary.
 
 **Theorem (Lindström, Gessel–Viennot).** [@Lindstrom1973; @GesselViennot1985] If a finite
-network has nonnegative path weights and every minor cancels in order, then its path matrix is
+network has nonnegative path weights and every minor satisfies these conditions, then its path
+matrix is
 totally nonnegative.
 
 **Corollary (Pólya frequency sequences).** If every Toeplitz minor of a real sequence $a$ is
 the path matrix of such a network, then $a$ is a Pólya frequency sequence.
 
-**Corollary (chip networks).** A *chip* is a lower-bidiagonal matrix. Let $G,K$ be words of
-chips with nonnegative weights such that the product of $K$ is strictly lower triangular. Then
-the repeated-chip kernel sequence of $(G,K)$ is a Pólya frequency sequence, and its kernel row
-at the last level is a PF polynomial.
+**Corollary (bidiagonal matrices).** Let $G$ and $K$ be products of nonnegative
+lower-bidiagonal matrices indexed by $0,\dotsc,N$, with $K$ strictly lower triangular. Then
+$a_q=\bigl(G(KG)^q\bigr)_{N,0}$ is a Pólya frequency sequence, and $\sum_{q=0}^Na_qx^q$ is a
+PF polynomial, that is, it has nonnegative coefficients and is zero or real-rooted.
 
 In a weighted quiver, the total weight of the paths of length $n$ from $a$ to $b$ is the
-$(a,b)$ entry of the $n$-th power of the edge-sum matrix.
+$(a,b)$ entry of the $n$th power of the matrix whose $(a,b)$ entry is the sum of the weights of
+all edges
+from $a$ to $b$.
 
 ## Use
 
 The lemma is the main source of [totally nonnegative matrices](rr:totally-nonnegative-matrices)
-and Pólya frequency sequences in combinatorics. The chip networks give the kernel rows used by
+and Pólya frequency sequences in combinatorics. Products of lower-bidiagonal matrices give the
+generating polynomials used by
 [Brändén and Saud Maia Leite](rr:branden-leite).
 
 ## Proof
