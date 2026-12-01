@@ -198,6 +198,7 @@ public import RealRooted.CauchyInterlacing
 public import RealRooted.CauchyInterlacing.Polynomial
 public import RealRooted.CauchyInterlacing.RankOne
 public import RealRooted.CauchyInterlacing.Submatrix
+public import RealRooted.Challenges.Combinatorial.FussCatalanNNE
 public import RealRooted.Challenges.Combinatorial.SchurElementarySubstitution
 public import RealRooted.Challenges.PolyaFrequency.AissenSchoenbergWhitney
 public import RealRooted.Challenges.PolyaFrequency.LeftProductionMatrix
@@ -397,6 +398,7 @@ public import RealRooted.CombinatorialExamples.Eulerian
 public import RealRooted.CombinatorialExamples.EulerianNormal
 public import RealRooted.CombinatorialExamples.EulerianStatistic
 public import RealRooted.CombinatorialExamples.EvenBinom
+public import RealRooted.CombinatorialExamples.FussCatalanNNE
 public import RealRooted.CombinatorialExamples.JacobiStirling.Descent.Basic
 public import RealRooted.CombinatorialExamples.JacobiStirling.Descent.Comparison
 public import RealRooted.CombinatorialExamples.JacobiStirling.Descent.Families
