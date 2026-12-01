@@ -204,6 +204,7 @@ public import RealRooted.Challenges.PolyaFrequency.AissenSchoenbergWhitney
 public import RealRooted.Challenges.PolyaFrequency.LeftProductionMatrix
 public import RealRooted.Challenges.Interlacing.Bezoutian
 public import RealRooted.Challenges.Combinatorial.BigDescents321
+public import RealRooted.Challenges.Combinatorial.UnitIntervalPeaks
 public import RealRooted.Challenges.Stability.BorceaBranden
 public import RealRooted.Challenges.Combinatorial.BorosMoll
 public import RealRooted.Challenges.Preservers.BrandenETransform
@@ -411,6 +412,7 @@ public import RealRooted.CombinatorialExamples.JacobiStirling.TotallyNonnegative
 public import RealRooted.CombinatorialExamples.JacobiStirling.Weight
 public import RealRooted.CombinatorialExamples.LongCycleDescents.SmallMixtures
 public import RealRooted.CombinatorialExamples.Motzkin
+public import RealRooted.CombinatorialExamples.UnitIntervalPeaks
 public import RealRooted.CombinatorialExamples.MultisetEulerianNarayana
 public import RealRooted.CombinatorialExamples.MultisetEulerianNarayana.GammaOperator
 public import RealRooted.CombinatorialExamples.MultisetEulerianNarayana.TotallyNonneg
@@ -2560,3 +2562,5 @@ public import RealRooted.CombinatorialExamples.CycleTypeDescents.Results
 public import RealRooted.Transforms.BrandenE.Choose
 public import RealRooted.Transforms.BrandenE.Products
 public import RealRooted.Transforms.BrandenE.UnitDisk
+public import RealRooted.CombinatorialExamples.LadderSink
+public import RealRooted.Challenges.Graphs.LadderSink
