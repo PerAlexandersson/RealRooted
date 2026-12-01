@@ -358,7 +358,7 @@ class NoTomllib(importlib.abc.MetaPathFinder):
 sys.meta_path.insert(0, NoTomllib())
 import challenge_catalog as c
 from pathlib import Path
-assert len(c.load_catalog(Path(sys.argv[1]))) == 74
+assert len(c.load_catalog(Path(sys.argv[1]))) == 75
 '''
         result = subprocess.run([sys.executable, "-B", "-c", code, str(ROOT)],
                                 cwd=ROOT / "scripts", capture_output=True, text=True, timeout=30)
