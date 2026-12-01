@@ -40,16 +40,16 @@ coefficient. Factoring out `X` replaces the right input by its derivative. -/
 theorem IsPFPolynomial.hasSimpleRoots_factorialHadamardProduct_of_coeff_zero
     {f p : ℝ[X]} (hp : IsPFPolynomial p) (hf : f.Splits)
     (hf0 : f.coeff 0 = 0) (hf1 : f.coeff 1 ≠ 0) (hp1 : p.coeff 1 ≠ 0) :
-    HasSimpleRoots (factorialHadamardProduct f p) := by
+    HasSimpleRoots (RealRooted.factorialHadamardProduct f p) := by
   have hdiv : f.divX.Splits :=
     (DegreeDropReversal.splits_iff_divX_splits_of_coeff_zero hf0).mp hf
   have hdiv0 : f.divX.coeff 0 ≠ 0 := by simpa [coeff_divX] using hf1
   have hder0 : p.derivative.coeff 0 ≠ 0 := by simpa [coeff_derivative] using hp1
   have hs := hp.derivative.hasSimpleRoots_factorialHadamardProduct hdiv hdiv0 hder0
-  have hconst : (factorialHadamardProduct f.divX p.derivative).coeff 0 ≠ 0 := by
+  have hconst : (RealRooted.factorialHadamardProduct f.divX p.derivative).coeff 0 ≠ 0 := by
     simpa using mul_ne_zero hdiv0 hder0
-  have hfactor : factorialHadamardProduct f p =
-      X * factorialHadamardProduct f.divX p.derivative := by
+  have hfactor : RealRooted.factorialHadamardProduct f p =
+      X * RealRooted.factorialHadamardProduct f.divX p.derivative := by
     conv_lhs => rw [DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hf0]
     rw [factorialHadamardProduct_comm (X * f.divX) p,
       factorialHadamardProduct_X_mul_right,
@@ -142,8 +142,8 @@ theorem StrictInterl.factorialHadamardProduct_right {f g p : ℝ[X]}
   have hG : HasSimpleRoots (factorialHadamardProduct g p) := by
     simpa using hall.hasSimpleRoots_factorialHadamardProduct hp hp0 hp1 hdet
       (a := 0) (b := 1) (Or.inr one_ne_zero)
-  exact ⟨(StrictInterl.interl_factorialHadamardProduct_right hf hg hp hfg)
-      .toStrictInterl_of_ne hF.ne_zero hG.ne_zero,
+  have hweak := StrictInterl.interl_factorialHadamardProduct_right hf hg hp hfg
+  exact ⟨hweak.toStrictInterl_of_ne hF.ne_zero hG.ne_zero,
     hall.isCoprime_factorialHadamardProduct hp hp0 hp1 hdet⟩
 
 /-- A fixed PF factorial multiplier strictly separates every nonproportional

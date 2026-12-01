@@ -108,11 +108,11 @@ theorem IsPFPolynomial.hasSimpleRoots_factorialHadamardProduct {f g : ℝ[X]}
     (hf0 : f.coeff 0 ≠ 0) (hg0 : g.coeff 0 ≠ 0) :
     HasSimpleRoots (factorialHadamardProduct f g) := by
   let n := max f.natDegree g.natDegree
-  have hcomp : (schurSzegoComp n g f).Splits :=
+  have hcomp : (RealRooted.schurSzegoComp n g f).Splits :=
     splits_schurSzegoComp_of_isPF n g f hg
       (fun h => hg0 (by simp [h])) (le_max_right _ _)
       (fun h => hf0 (by simp [h])) (le_max_left _ _) hf
-  have hconst : (schurSzegoComp n g f).coeff 0 ≠ 0 := by
+  have hconst : (RealRooted.schurSzegoComp n g f).coeff 0 ≠ 0 := by
     rw [coeff_schurSzegoComp_of_le (Nat.zero_le n), Nat.choose_zero_right,
       Nat.cast_one, div_one]
     exact mul_ne_zero hg0 hf0
@@ -133,18 +133,23 @@ theorem hasSimpleRoots_factorialHadamardProduct {f g : ℝ[X]}
       g.coeff 0 ≠ 0 → HasSimpleRoots (factorialHadamardProduct f g) := by
     intro g hg hroots hg0
     rcases le_total 0 g.leadingCoeff with hlc | hlc
-    · exact (isPFPolynomial_of_splits_of_roots_nonpos hg hroots hlc)
-        .hasSimpleRoots_factorialHadamardProduct hf hf0 hg0
-    · have h := (isPFPolynomial_of_splits_of_roots_nonpos hg.neg
-          (by simpa using hroots) (by simpa using hlc))
-        .hasSimpleRoots_factorialHadamardProduct hf hf0 (by simpa using hg0)
+    · have hpf : IsPFPolynomial g :=
+        isPFPolynomial_of_splits_of_roots_nonpos hg hroots hlc
+      exact hpf.hasSimpleRoots_factorialHadamardProduct hf hf0 hg0
+    · have hpf : IsPFPolynomial (-g) :=
+        isPFPolynomial_of_splits_of_roots_nonpos hg.neg
+          (by simpa using hroots) (by simpa using hlc)
+      have h : HasSimpleRoots (factorialHadamardProduct f (-g)) :=
+        hpf.hasSimpleRoots_factorialHadamardProduct hf hf0 (by simpa using hg0)
       rw [factorialHadamardProduct_neg_right] at h
       simpa only [neg_neg] using h.neg
   rcases hsign with hroots | hroots
   · exact hnonpos hg hroots hg0
-  · have h := hnonpos hg.comp_neg_X (by
+  · have hgcomp0 : (g.comp (-X)).coeff 0 ≠ 0 := by
+      simpa only [coeff_zero_eq_eval_zero, eval_comp, eval_neg, eval_X, neg_zero] using hg0
+    have h := hnonpos hg.comp_neg_X (by
         simpa only [roots_comp_neg_X, Multiset.forall_mem_map_iff, neg_nonpos] using hroots)
-      (by simpa only [coeff_comp_neg_X, pow_zero, mul_one] using hg0)
+      hgcomp0
     rw [factorialHadamardProduct_comp_neg_X_right] at h
     simpa only [comp_neg_X_comp_neg_X] using h.comp_neg_X
 
@@ -166,9 +171,10 @@ theorem isSimpleRealRooted_fallingSchur {p : ℝ[X]} (hp : p.Splits)
   have hg := isPFPolynomial_X_add_one_pow n
   have hg0 : ((X + 1 : ℝ[X]) ^ n).coeff 0 ≠ 0 := by
     simp [coeff_X_add_one_pow]
-  have h := hg.hasSimpleRoots_factorialHadamardProduct hp hp0 hg0
-  exact ⟨h.ne_zero,
-    (factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial hp hg)
-      .resolve_left h.ne_zero, h⟩
+  have h : HasSimpleRoots (fallingSchur n p) :=
+    hg.hasSimpleRoots_factorialHadamardProduct hp hp0 hg0
+  have hsplit : (fallingSchur n p).Splits :=
+    (factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial hp hg).resolve_left h.ne_zero
+  exact ⟨h.ne_zero, hsplit, h⟩
 
 end RealRooted

@@ -111,7 +111,7 @@ theorem StrictInterl.wronskian_eval_pos_iff {f g : ℝ[X]}
   · intro hpos
     refine ⟨?_, ?_⟩
     · intro hzero
-      simpa only [hzero, eval_zero, lt_self_iff_false] using hpos
+      simp only [hzero, eval_zero, lt_self_iff_false] at hpos
     · rintro ⟨hfr, hgr⟩
       simp only [wronskian, eval_sub, eval_mul, hfr.eq_zero, hgr.eq_zero,
         zero_mul, mul_zero, sub_self, lt_self_iff_false] at hpos
