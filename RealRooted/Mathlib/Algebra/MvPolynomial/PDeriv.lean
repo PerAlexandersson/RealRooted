@@ -30,7 +30,7 @@ theorem coeff_iterate_pderiv_eq_zero_of_degreeOf_lt
         (notMem_support_of_degreeOf_lt q (by simpa using h))
   | succ k ih =>
       rw [Function.iterate_succ_apply', coeff_pderiv]
-      have hd : p.degreeOf q < (d + Finsupp.single q 1) q + k := by
+      have hd : p.degreeOf q < (d + Finsupp.single q 1 : σ →₀ ℕ) q + k := by
         simpa only [Finsupp.add_apply, Finsupp.single_eq_same,
           Nat.add_assoc, Nat.add_comm 1 k] using h
       rw [ih _ hd, zero_mul]
