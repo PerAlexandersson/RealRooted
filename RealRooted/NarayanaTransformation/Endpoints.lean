@@ -157,7 +157,3 @@ theorem narayanaTransformPreservesNonposRoots :
     (IsPFPolynomial.of_realRooted_nonneg hpnn hpsplits)).hasOnlyNonposRoots
 
 end RealRooted
-
-@[deprecated (since := "2026-11-12")]
-alias RealRooted.narayanaTransformPreservesPF :=
-  RealRooted.IsPFPolynomial.narayanaTransform

@@ -302,7 +302,3 @@ theorem StrictInterl.iterate_derivative_of_le_natDegree
 
 end
 end RealRooted
-
-@[deprecated (since := "2026-11-12")]
-alias RealRooted.derivativePreservesInterl :=
-  RealRooted.Interl.derivative

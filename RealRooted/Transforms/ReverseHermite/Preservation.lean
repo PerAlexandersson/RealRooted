@@ -234,7 +234,3 @@ theorem reverseHermiteTransform_strictInterl_to_interl {f g : ℝ[X]}
   Interl.reverseHermiteTransform hf hg hfg.toInterl
 
 end RealRooted
-
-@[deprecated (since := "2026-11-12")]
-alias RealRooted.reverseHermiteTransform_preserves_pf :=
-  RealRooted.IsPFPolynomial.reverseHermiteTransform

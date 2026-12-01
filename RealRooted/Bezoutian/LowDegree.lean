@@ -43,13 +43,4 @@ theorem strictInterlSameDegree_iff_bezoutMatrix_posDef
   ⟨StrictInterlSameDegree.bezoutMatrix_posDef hp_pos hq_pos hp_deg hq_deg,
     StrictInterlSameDegree.of_bezoutMatrix_posDef hp_pos hq_pos hp_deg hq_deg⟩
 
-@[deprecated strictInterlSameDegree_iff_bezoutMatrix_posDef +typeChanged
-  (since := "2026-11-03")]
-lemma StrictInterlSameDegree.bezoutMatrix_posDef_iff_natDegree_two
-    {p q : ℝ[X]}
-    (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)
-    (hp_deg : p.natDegree = 2) (hq_deg : q.natDegree = 2) :
-    StrictInterlSameDegree p q ↔ (bezoutMatrix 2 q p).PosDef :=
-  strictInterlSameDegree_iff_bezoutMatrix_posDef hp_pos hq_pos hp_deg hq_deg
-
 end RealRooted

@@ -633,15 +633,6 @@ theorem strictInterl_of_strict_signs_of_endSigns_odd
 
 end RealRooted.MaWang
 
-namespace RealRooted.MaWangInternal
-
-@[deprecated (since := "2026-10-28")] alias strictInterl_of_strict_signs_of_endSigns_even :=
-  RealRooted.MaWang.strictInterl_of_strict_signs_of_endSigns_even
-@[deprecated (since := "2026-10-28")] alias strictInterl_of_strict_signs_of_endSigns_odd :=
-  RealRooted.MaWang.strictInterl_of_strict_signs_of_endSigns_odd
-
-end RealRooted.MaWangInternal
-
 namespace RealRooted
 
 export MaWang

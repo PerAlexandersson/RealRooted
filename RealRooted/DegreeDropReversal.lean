@@ -49,9 +49,6 @@ theorem mem_roots_reverse_iff {p : K[X]} (hp : p.Splits) (h0 : p.coeff 0 ≠ 0)
     {x : K} : x ∈ p.reverse.roots ↔ ∃ r ∈ p.roots, r⁻¹ = x := by
   rw [Polynomial.roots_reverse_eq_map_inv hp h0, Multiset.mem_map]
 
-@[deprecated Polynomial.reflect_eq_X_pow_mul_reverse (since := "2026-11-02")]
-alias reflect_eq_X_pow_mul_reverse := Polynomial.reflect_eq_X_pow_mul_reverse
-
 /-- Reflection is linear on a polynomial family `f + C μ * g`. -/
 theorem reflect_add_C_mul {R : Type*} [Semiring R] (f g : R[X]) (μ : R) (N : ℕ) :
     reflect N (f + C μ * g) = reflect N f + C μ * reflect N g := by simp

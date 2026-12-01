@@ -261,15 +261,6 @@ lemma hasPosLeadingCoeff_sub_C_mul_of_interlaces_degree_lower_bound
 
 end RealRooted.MaWang
 
-namespace RealRooted.MaWangInternal
-
-@[deprecated (since := "2026-10-28")] alias strictInterl_of_interlaces_eval_mul_neg_same :=
-  RealRooted.MaWang.strictInterl_of_interlaces_eval_mul_neg_same
-@[deprecated (since := "2026-10-28")] alias strictInterl_of_interlaces_eval_mul_neg_succ :=
-  RealRooted.MaWang.strictInterl_of_interlaces_eval_mul_neg_succ
-
-end RealRooted.MaWangInternal
-
 namespace RealRooted
 
 export MaWang

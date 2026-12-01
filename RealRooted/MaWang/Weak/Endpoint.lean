@@ -27,13 +27,6 @@ theorem strictInterl_of_interlaces_evalCoeff_nonpos
 
 end RealRooted.MaWang
 
-namespace RealRooted.MaWangInternal
-
-@[deprecated (since := "2026-10-28")] alias strictInterl_of_interlaces_evalCoeff_nonpos :=
-  RealRooted.MaWang.strictInterl_of_interlaces_evalCoeff_nonpos
-
-end RealRooted.MaWangInternal
-
 namespace RealRooted
 
 export MaWang

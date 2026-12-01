@@ -71,7 +71,3 @@ theorem Interl.polarTheta {N : ℕ} {p q : ℝ[X]}
       exact hstep₃.toInterl
 
 end RealRooted
-
-@[deprecated (since := "2026-11-12")]
-alias RealRooted.polarTheta_preserves_interl :=
-  RealRooted.Interl.polarTheta
