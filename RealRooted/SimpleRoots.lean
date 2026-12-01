@@ -123,6 +123,11 @@ theorem HasSimpleRoots.comp_C_mul_X_add_C (hsimple : HasSimpleRoots p)
   rw [Polynomial.IsRoot.def] at hr ⊢
   simpa using hr
 
+/-- Negating the variable preserves simple real roots. -/
+theorem HasSimpleRoots.comp_neg_X (hp : HasSimpleRoots p) :
+    HasSimpleRoots (p.comp (-X)) := by
+  simpa using hp.comp_C_mul_X_add_C (a := -1) (b := 0) (by norm_num)
+
 /-- Multiplying by a nonzero scalar preserves simple real roots. -/
 theorem HasSimpleRoots.C_mul {p : ℝ[X]} {c : ℝ}
     (hp : HasSimpleRoots p) (hc : c ≠ 0) :
@@ -133,6 +138,10 @@ theorem HasSimpleRoots.C_mul {p : ℝ[X]} {c : ℝ}
   rw [Polynomial.rootMultiplicity_mul hcp_ne, Polynomial.rootMultiplicity_C]
   have hroot_p : p.IsRoot x := by simpa [Polynomial.IsRoot.def, eval_mul, eval_C, hc] using hx
   rw [hp x hroot_p]
+
+/-- Negating a polynomial preserves simple real roots. -/
+theorem HasSimpleRoots.neg (hp : HasSimpleRoots p) : HasSimpleRoots (-p) := by
+  simpa using hp.C_mul (c := -1) (by norm_num)
 
 /-- A nonzero polynomial with a duplicate-free root multiset has simple real
 roots. -/

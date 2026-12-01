@@ -2564,3 +2564,6 @@ public import RealRooted.Transforms.BrandenE.Products
 public import RealRooted.Transforms.BrandenE.UnitDisk
 public import RealRooted.CombinatorialExamples.LadderSink
 public import RealRooted.Challenges.Graphs.LadderSink
+public import RealRooted.MultiplierSequence.PolyaSchur.SchurSimple
+public import RealRooted.SimpleRoots.Reverse
+public import RealRooted.OperatorMatrix.CouplingInterior
