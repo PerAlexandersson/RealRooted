@@ -2429,6 +2429,7 @@ public import RealRooted.MatrixInterlacing.PartialProductStep
 public import RealRooted.MatrixInterlacing.VariableLastRow
 public import RealRooted.MultiplierSequence.DiagonalSemigroup
 public import RealRooted.MultiplierSequence.FiniteQuadratic
+public import RealRooted.MultiplierSequence.FiniteQuadraticCaps
 public import RealRooted.MultiplierSequence.FiniteQuadraticExponential
 public import RealRooted.Mathlib.Analysis.Calculus.IteratedDeriv.CompPow
 public import RealRooted.Mathlib.Analysis.Calculus.IteratedDeriv.Star
