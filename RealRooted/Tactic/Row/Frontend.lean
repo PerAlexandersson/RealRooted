@@ -426,6 +426,20 @@ private def rowModelRhsDefinitions : TacticM (Array Name) := withMainContext do
   let (_, state) := (collectRowModelDefinitions env moduleIdx name).run {}
   return state.definitions
 
+/-- Coefficient helpers exposed by unfolding the target recurrence once. Only definitions
+from the target sequence's compiled module are visited, and the sequence itself is excluded
+before traversal so its recursive rows cannot be unfolded again. -/
+private def rowModelLhsDefinitions (P : Name) : TacticM (Array Name) := withMainContext do
+  let target ← instantiateMVars (← getMainTarget)
+  let some (_, lhs, _) := target.eq? | return #[]
+  let env ← getEnv
+  let some moduleIdx := env.getModuleIdxFor? P | return #[]
+  let collect : StateM RowModelUnfoldState Unit := do
+    for name in lhs.getUsedConstants do
+      collectRowModelDefinitions env moduleIdx name
+  let (_, state) := collect.run { seen := ({} : NameSet).insert P }
+  return state.definitions
+
 /-- A nested row-model attempt which preserves the enclosing candidate's heartbeat clock. -/
 private def nestedRowModelAttempt (tac : TacticM α) (propagateHeartbeat := true) :
     TacticM (Except MessageData α) := do
@@ -477,10 +491,13 @@ private def closeRowModelIdentity (P : Ident) : TacticM Unit := do
   | .error err => throwError "row-model unfolding failed at{indentExpr target}\n{err}"
   | .ok _ => pure ()
   if ← nestedRowModelSucceeds (evalTactic (← `(tactic| with_reducible rfl))) then return
-  for rhsDefinition in rhsDefinitions do
+  let lhsDefinitions ← rowModelLhsDefinitions P.getId
+  let definitions := lhsDefinitions.foldl
+    (fun names name => if names.contains name then names else names.push name) rhsDefinitions
+  for definition in definitions do
     discard <| nestedRowModelSucceeds <| evalTactic
-      (← `(tactic| unfold $(mkIdent rhsDefinition):ident))
-  if !(← getGoals).isEmpty && !rhsDefinitions.isEmpty then
+      (← `(tactic| unfold $(mkIdent definition):ident))
+  if !(← getGoals).isEmpty && !definitions.isEmpty then
     if ← nestedRowModelSucceeds (evalTactic (← `(tactic| with_reducible rfl))) then return
     if ← nestedRowModelSucceeds do
         evalTactic (← `(tactic| simp only [Polynomial.C_ofNat]))
@@ -489,7 +506,10 @@ private def closeRowModelIdentity (P : Ident) : TacticM Unit := do
           throwError "constant-coefficient normalization did not close the identity"
       then return
   if !(← getGoals).isEmpty then
-    evalTactic (← `(tactic| rr_cf_identity))
+    let target ← instantiateMVars (← getMainTarget)
+    match ← nestedRowModelAttempt <| evalTactic (← `(tactic| rr_cf_identity)) with
+    | .error err => throwError "row-model recurrence identity failed at{indentExpr target}\n{err}"
+    | .ok _ => pure ()
   unless (← getGoals).isEmpty do
     throwError "row-model recurrence identity left goals"
 

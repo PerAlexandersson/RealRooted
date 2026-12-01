@@ -133,9 +133,9 @@ def badSeedRows : ℕ → ℝ[X]
 
 example : badSeedRows 2 ≠ reverseHermiteTransform (source 2) := by
   intro h
-  have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 1) h
-  norm_num [badSeedRows, source, reverseHermiteTransform_C_mul,
-    reverseHermiteTransform_X_pow, reverseHermiteBasis, coeff_mul] at hcoeff
+  have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 1)
+    (h.trans (target_eq_transform 2).symm)
+  norm_num [badSeedRows, target] at hcoeff
 
 example : True := by
   fail_if_success
