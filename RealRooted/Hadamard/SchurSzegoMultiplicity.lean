@@ -242,10 +242,11 @@ private theorem rootMultiplicity_X_sub_C_pow_mul_of_eval_ne_zero {x : ℝ} {R : 
     exact hR eval_zero
   rw [mul_comm, rootMultiplicity_mul_X_sub_C_pow hR0, rootMultiplicity_eq_zero hR, zero_add]
 
-/-- **Kostov–Shapiro.** Let `f` and `g` be real polynomials of degree `n`, and let `a` and `b`
-be nonzero reals that are roots of `f` and `g` of multiplicities `m` and `l` with
-`n ≤ m + l`.  Then `-(a * b)` is a root of the Schur–Szegő composition `f *ₙ g` of
-multiplicity exactly `m + l - n`. -/
+/-- **Kostov–Shapiro.** Let `f` and `g` be real polynomials of natural degree `n`. Let `a`
+and `b` be nonzero reals at which `f` and `g` have root multiplicities `m` and `l`, with
+`n ≤ m + l`. Then the multiplicity of the Schur–Szegő composition `f *ₙ g` at `-(a * b)`
+is exactly `m + l - n`. If `f` and `g` are nonzero and `m + l = n`, then `-(a * b)` is not
+a root. -/
 theorem rootMultiplicity_schurSzegoComp {n m l : ℕ} {f g : ℝ[X]} {a b : ℝ}
     (hf : f.natDegree = n) (hg : g.natDegree = n) (ha : a ≠ 0) (hb : b ≠ 0)
     (hm : f.rootMultiplicity a = m) (hl : g.rootMultiplicity b = l) (hn : n ≤ m + l) :
