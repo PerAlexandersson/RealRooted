@@ -42,15 +42,13 @@ theorem coefficient_identity (n j : ℕ) (hj : j ≤ 3) :
     C (j.factorial : ℝ) * coefficients n j =
       C (parameter ^ j) * X ^ j * (derivative^[j]) (poissonFactor n) := by
   interval_cases j <;> apply Polynomial.funext <;> intro x <;>
-    first
-    | solve
-      | norm_num [coefficients, poissonFactor, parameter, Function.iterate_succ_apply,
+    run_tac do
+      Lean.Elab.Tactic.evalTactic (← `(tactic|
+        norm_num [coefficients, poissonFactor, parameter, Function.iterate_succ_apply,
           derivative_add, derivative_mul, derivative_C, derivative_X, derivative_pow,
-          eval_add, eval_mul, eval_pow, eval_C, eval_X]
-    | norm_num [coefficients, poissonFactor, parameter, Function.iterate_succ_apply,
-        derivative_add, derivative_mul, derivative_C, derivative_X, derivative_pow,
-        eval_add, eval_mul, eval_pow, eval_C, eval_X]
-      ring
+          eval_add, eval_mul, eval_pow, eval_C, eval_X]))
+      unless (← Lean.Elab.Tactic.getGoals).isEmpty do
+        Lean.Elab.Tactic.evalTactic (← `(tactic| ring))
 
 /-- Every specialization has degree bounded by the exported finite derivative range. -/
 theorem factor_degree (n : ℕ) : (poissonFactor n).natDegree ≤ 3 := by
