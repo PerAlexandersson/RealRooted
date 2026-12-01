@@ -490,6 +490,7 @@ private def closeRowModelIdentity (P : Ident) : TacticM Unit := do
   match ← nestedRowModelAttempt <| evalTactic (← `(tactic| conv_lhs => rw [$P:ident])) with
   | .error err => throwError "row-model unfolding failed at{indentExpr target}\n{err}"
   | .ok _ => pure ()
+  if (← getGoals).isEmpty then return
   if ← nestedRowModelSucceeds (evalTactic (← `(tactic| with_reducible rfl))) then return
   let lhsDefinitions ← rowModelLhsDefinitions P.getId
   let definitions := lhsDefinitions.foldl
