@@ -1,6 +1,7 @@
 module
 
 public import RealRooted.Hypergeometric.ThreeFTwo
+import RealRooted.Interlacing.ReversalCommonFactor
 import Mathlib.Tactic
 
 /-!
@@ -162,6 +163,36 @@ theorem monicThreeFTwo_interlaces_and_isCoprime_of_weak {a c b d : ℝ}
   simp_rw [← monicThreeFTwo_eq_charpoly ha hc hb hd] at h
   exact ⟨h.1, h.2.1, (h.1.toStrictInterl.hasSimpleRoots_of_isCoprime h.2.1).1,
     (h.1.toStrictInterl.hasSimpleRoots_of_isCoprime h.2.1).2, h.2.2⟩
+
+/-- The constant-term-one rows inherit coprime consecutive roots throughout
+the sharp weak parameter range. This normalization is used by the native
+A087727 and reflected A318107 models. -/
+theorem threeFTwo_interlaces_and_isCoprime_of_weak {a c b d : ℝ}
+    (ha : 0 < a) (hc : 0 < c) (hb : 0 < b) (hd : 0 < d)
+    (h₁ : a ≤ b) (h₂ : c - 1 ≤ b) (h₃ : a ≤ d) (h₄ : c ≤ d)
+    (hstrict : a < b ∨ c < d) (n : ℕ) :
+    let P := threeFTwo a c b d
+    Interlaces (P n) (P (n + 1)) ∧ IsCoprime (P n) (P (n + 1)) ∧
+      HasSimpleRoots (P n) ∧ HasSimpleRoots (P (n + 1)) ∧
+      ∀ x ∈ (P (n + 1)).roots, 0 < x := by
+  have h := monicThreeFTwo_interlaces_and_isCoprime_of_weak
+    ha hc hb hd h₁ h₂ h₃ h₄ hstrict n
+  have hi : Interlaces (monicThreeFTwo a c b d n) (monicThreeFTwo a c b d (n + 1)) := h.1
+  have hcop : IsCoprime (monicThreeFTwo a c b d n) (monicThreeFTwo a c b d (n + 1)) :=
+    h.2.1
+  have hnz (j : ℕ) : threeFTwoCoeff a c b d j j ≠ 0 :=
+    right_ne_zero_of_mul (threeFTwoCoeff_alternating_pos ha hc hb hd (le_refl j)).ne'
+  have hs (j : ℕ) : C (threeFTwoCoeff a c b d j j) * monicThreeFTwo a c b d j =
+      threeFTwo a c b d j := by
+    rw [monicThreeFTwo, ← mul_assoc, ← C_mul, mul_inv_cancel₀ (hnz j), C_1, one_mul]
+  have hout : Interlaces (threeFTwo a c b d n) (threeFTwo a c b d (n + 1)) := by
+    simpa only [hs] using hi.C_mul_both (hnz n) (hnz (n + 1))
+  have hcopout : IsCoprime (threeFTwo a c b d n) (threeFTwo a c b d (n + 1)) :=
+    hcop.of_mul_left_right.of_mul_right_right
+  obtain ⟨hs₁, hs₂⟩ := hout.toStrictInterl.hasSimpleRoots_of_isCoprime hcopout
+  refine ⟨hout, hcopout, hs₁, hs₂, ?_⟩
+  intro x hx
+  exact isRoot_threeFTwo_pos ha hc hb hd (n + 1) (isRoot_of_mem_roots hx)
 
 /-- On the exceptional face the first two nonconstant monic rows share the root one. -/
 theorem isRoot_one_monicThreeFTwo_one_two {a c : ℝ} (ha : 0 < a) (hc : 0 < c) :

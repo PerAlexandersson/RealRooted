@@ -16,10 +16,10 @@
   ],
   "budgets": {
     "RealRooted": {
-      "max_modules": 2557
+      "max_modules": 2559
     },
     "RealRooted.Production": {
-      "max_modules": 2483
+      "max_modules": 2485
     },
     "RealRooted.Tactic.Examples": {
       "max_modules": 844
@@ -115,16 +115,16 @@
       "max_modules": 138
     },
     "RealRooted.BorceaBranden.Applications.HarmonicSubstitution.BFJOutput.Product": {
-      "max_modules": 54
+      "max_modules": 55
     },
     "RealRooted.BorceaBranden.Applications.HarmonicSubstitution.BFJOutput.Stability": {
       "max_modules": 61
     },
     "RealRooted.BorceaBranden.Applications.HarmonicSubstitution.BFJOutput": {
-      "max_modules": 52
+      "max_modules": 53
     },
     "RealRooted.Basic.Coefficients.Multivariate": {
-      "max_modules": 7
+      "max_modules": 8
     },
     "RealRooted.BorceaBranden.Applications.HarmonicSubstitution.BFJAuxiliary.Homogeneous": {
       "max_modules": 46
@@ -355,7 +355,7 @@
       "max_modules": 11
     },
     "RealRooted.Basic.Coefficients": {
-      "max_modules": 5
+      "max_modules": 6
     },
     "RealRooted.Basic.PolynomialFacts": {
       "max_modules": 6
@@ -364,7 +364,7 @@
       "max_modules": 8
     },
     "RealRooted.Basic.RootLists": {
-      "max_modules": 5
+      "max_modules": 6
     },
     "RealRooted.BrandenLeite.ChainPolynomial": {
       "max_modules": 199
