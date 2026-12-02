@@ -19,6 +19,7 @@ import RealRooted.WagnerX.NonnegativeRoots
 public import RealRooted.GammaTransform.Basic
 import RealRooted.GarloffWagner.SchurProductPF
 import RealRooted.Linear
+import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 
 /-!
 # Super-Eulerian (powered Eulerian) polynomials
@@ -170,12 +171,8 @@ theorem orderedRoot_lt_of_strictInterl {p q : ℝ[X]} {n : ℕ} (h : StrictInter
     (hp : p.natDegree = n) (hq : q.natDegree = n) (hno : ∀ r, p.IsRoot r → ¬ q.IsRoot r)
     (i : Fin n) : orderedRoot p n i < orderedRoot q n i := by
   refine lt_of_le_of_ne (h.orderedRoot_le hp hq i) fun heq => ?_
-  have hpm := orderedRoot_mem_roots (n := n)
-    (by rw [Polynomial.splits_iff_card_roots.mp h.1.2, hp]) i
-  have hqm := orderedRoot_mem_roots (n := n)
-    (by rw [Polynomial.splits_iff_card_roots.mp h.2.1.2, hq]) i
-  rw [← heq] at hqm
-  exact hno _ ((mem_roots h.1.1).mp hpm) ((mem_roots h.2.1.1).mp hqm)
+  exact hno _ (orderedRoot_isRoot_of_splits h.1.2 hp i)
+    (heq.symm ▸ orderedRoot_isRoot_of_splits h.2.1.2 hq i)
 
 /-- The ordered roots are monotone in the index. -/
 theorem orderedRoot_mono {p : ℝ[X]} {n : ℕ} (hcard : p.roots.card = n) {i j : Fin n}
@@ -248,16 +245,14 @@ theorem SimpleNegRooted.polarTheta {g : ℝ[X]} {d N : ℕ} (hd : 0 < d) (hN : d
       simp [RealRooted.polarTheta, theta, hr.eq_zero]
     rw [IsRoot, heval, neg_eq_zero] at hΘ
     exact hg.simple.eval_derivative_ne_zero hr ((mul_eq_zero.mp hΘ).resolve_left hrneg.ne)
+  have htop : ((N : ℝ) - g.natDegree) * g.leadingCoeff ≠ 0 :=
+    mul_ne_zero (ne_of_gt (sub_pos.mpr (by exact_mod_cast (hg.natDegree_eq ▸ hN))))
+      (leadingCoeff_ne_zero.mpr hg0)
   have hdeg : (RealRooted.polarTheta N g).natDegree = d := by
-    apply natDegree_eq_of_le_of_coeff_ne_zero
-    · rw [natDegree_le_iff_coeff_eq_zero]
-      intro k hk
-      simp [coeff_eq_zero_of_natDegree_lt (hg.natDegree_eq ▸ hk)]
-    · rw [coeff_polarTheta]
-      have hNd : (N : ℝ) - d ≠ 0 := by
-        exact ne_of_gt (sub_pos.mpr (by exact_mod_cast hN))
-      exact mul_ne_zero hNd
-        (hg.natDegree_eq ▸ leadingCoeff_ne_zero.mpr hg0)
+    have h := (natDegree_and_leadingCoeff_C_mul_add_affine_mul_derivative
+      g (N : ℝ) 0 (-1) (by
+        simpa only [neg_one_mul, sub_eq_add_neg] using htop)).1
+    simpa [RealRooted.polarTheta, theta, sub_eq_add_neg, hg.natDegree_eq] using h
   have hP0 : (RealRooted.polarTheta N g).coeff 0 ≠ 0 := by
     have hNpos : (0 : ℝ) < N := by exact_mod_cast (by lia : 0 < N)
     simpa [coeff_polarTheta] using (mul_pos hNpos hg.coeff_zero_pos).ne'
@@ -603,18 +598,12 @@ private lemma normRow_step_real (l m j : ℕ) (hj : j < m) (a b : ℝ) :
       ((m + 1).choose (j + 1) : ℝ) * ((j : ℝ) + 1) := by
     have h := congrArg (fun k : ℕ => (k : ℝ)) (Nat.add_one_mul_choose_eq m j)
     simpa only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, mul_comm] using h
-  have ch1 := eq_div_of_mul_eq hm1.ne' e1
-  have ch0 := eq_div_of_mul_eq hm1.ne' e0
+  rw [eq_div_of_mul_eq hm1.ne' e1, eq_div_of_mul_eq hm1.ne' e0]
+  simp only [div_pow, mul_pow]
   have hsub : (m : ℝ) + 1 - (j + 1) = (m : ℝ) - j := by ring
-  have T1 : (((j : ℝ) + 1 + 1) * ((m : ℝ) - j)) ^ l * (a / (m.choose (j + 1) : ℝ) ^ l) /
-      ((m : ℝ) + 1) ^ l = (j + 2 : ℝ) ^ l * a / ((m + 1).choose (j + 1) : ℝ) ^ l := by
-    rw [ch1, div_pow, mul_pow, mul_pow, show (j : ℝ) + 1 + 1 = j + 2 by ring]
-    field_simp
-  have T2 : (((j : ℝ) + 1) * ((m : ℝ) + 1 - j)) ^ l * (b / (m.choose j : ℝ) ^ l) /
-      ((m : ℝ) + 1) ^ l = ((m : ℝ) + 1 - j) ^ l * b / ((m + 1).choose (j + 1) : ℝ) ^ l := by
-    rw [ch0, div_pow, mul_pow, mul_pow]
-    field_simp
-  rw [hsub, one_div, ← div_eq_inv_mul, eq_comm, add_div, T1, T2, add_div]
+  rw [hsub]
+  field_simp
+  ring
 
 private lemma normRow_succ (l m : ℕ) :
     normRow l (m + 1) =

@@ -2,7 +2,7 @@ module
 
 public import RealRooted.CombinatorialExamples.PathPowerClique
 import RealRooted.DerivativeRecurrence.Interlacing
-import RealRooted.MaWang.Weak.DerivativeSign
+import RealRooted.MaWang.DerivativeStep
 import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 
 /-!
@@ -70,56 +70,38 @@ theorem _root_.RealRooted.IsPFPolynomial.degreeControlledDerivativeImage_and_str
       · have hz : f.coeff k = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
         rw [hz, mul_zero, add_zero]
         exact hf.hasNonnegCoeffs (k + 1)
-  have hdegpos :
-      (Q.natDegree = f.natDegree ∨ Q.natDegree = f.natDegree + 1) ∧
-        HasPosLeadingCoeff Q := by
-    let A : ℝ[X] := C 0 * X + C (-c) * X ^ 2
-    let B : ℝ[X] := C (1 : ℝ) + C N * X
-    have hA : A.natDegree ≤ 2 := by
-      dsimp [A]
-      compute_degree
-    have hB : B.natDegree ≤ 1 := by
-      dsimp [B]
-      compute_degree
-    have hAQ : A * f.derivative + B * f = Q := by
-      simp [A, B, Q, degreeControlledDerivativeImage]
-      ring
-    by_cases ht : c * f.natDegree < N
-    · have h := derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
-          (f := f) (A := A) (B := B)
-          (d := f.natDegree) (d' := f.natDegree + 1) (m := 1)
-          (by norm_num) hA hB hf.hasNonnegCoeffs rfl hfpos
-          (Or.inl ⟨by simp [A, B, coeff_one]; nlinarith, rfl⟩)
-      rw [hAQ] at h
-      exact ⟨Or.inr h.1, h.2⟩
-    · have heq : c * f.natDegree = N := by nlinarith
-      have h := derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
-          (f := f) (A := A) (B := B)
-          (d := f.natDegree) (d' := f.natDegree) (m := 1)
-          (by norm_num) hA hB hf.hasNonnegCoeffs rfl hfpos
-          (Or.inr ⟨by simp [A, B, coeff_one, heq], by simp, by simp [A, hc],
-            by simp [A, B]⟩)
-      rw [hAQ] at h
-      exact ⟨Or.inl h.1, h.2⟩
-  have hQpos : HasPosLeadingCoeff Q := hdegpos.2
+  have htop : 0 < Q.coeff f.natDegree := by
+    cases hd : f.natDegree with
+    | zero =>
+      simpa [Q, degreeControlledDerivativeImage, HasPosLeadingCoeff,
+        leadingCoeff, hd, ← coeff_zero_eq_eval_zero]
+        using hfpos
+    | succ k =>
+      change 0 < (degreeControlledDerivativeImage N c f).coeff (k + 1)
+      rw [coeff_degreeControlledDerivativeImage_succ]
+      have hk : (k : ℝ) ≤ f.natDegree := by rw [hd]; norm_cast; lia
+      have hlast : 0 < f.coeff (k + 1) := by simpa [HasPosLeadingCoeff, leadingCoeff, hd]
+        using hfpos
+      exact add_pos_of_pos_of_nonneg hlast
+        (mul_nonneg (by nlinarith) (hf.hasNonnegCoeffs k))
+  have hlo : f.natDegree ≤ Q.natDegree := le_natDegree_of_ne_zero htop.ne'
+  have hhi : Q.natDegree ≤ f.natDegree + 1 := by
+    simpa [Q, degreeControlledDerivativeImage, sub_eq_add_neg, add_comm] using
+      natDegree_quadratic_derivative_add_linear_mul_add_le f 0 0 (-c) 1 N (by simp)
+  have hQpos : HasPosLeadingCoeff Q :=
+    hQnn.pos_leadingCoeff (fun hz => htop.ne' (by simp [hz]))
+  have hrec : Q = (1 + C N * X) * f + (-C c * X ^ 2) * f.derivative := by
+    dsimp [Q, degreeControlledDerivativeImage]
+    ring
   have hinter : StrictInterl f Q := by
-    by_cases hdeg0 : f.natDegree = 0
-    · apply StrictInterl.of_natDegree_eq_zero_left hf0 hdeg0 hQpos.ne_zero
-      rcases hdegpos.1 with hdeg | hdeg <;> lia
-    · apply derivativeRecurrence_strictInterl_step
-        (f := f) (Q := Q) (A := -C c * X ^ 2) (B := 1 + C N * X)
-      · simp [Q, degreeControlledDerivativeImage, sub_eq_add_neg]
-        ring
-      · exact (hf.ne_zero_and_splits hf0).2
-      · exact hdeg0
-      · exact hfpos
-      · exact hQpos
-      · rcases hdegpos.1 with hdeg | hdeg <;> lia
-      · rcases hdegpos.1 with hdeg | hdeg <;> lia
-      · intro r _
-        simp only [neg_mul, eval_neg, eval_mul, eval_C, eval_pow, eval_X,
-          Left.neg_nonpos_iff]
-        positivity
+    rw [hrec]
+    apply MaWang.strictInterl_derivative_neg_C_mul_X_sq_of_splits
+      (hf.ne_zero_and_splits hf0).2
+    · rwa [← hrec]
+    · rwa [← hrec]
+    · rwa [← hrec]
+    · exact hfpos
+    · exact hc
   exact ⟨IsPFPolynomial.of_realRooted_nonneg hQnn hinter.2.1.2, hinter⟩
 
 /-- The weighted path-matching polynomial

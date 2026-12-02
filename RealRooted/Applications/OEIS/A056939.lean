@@ -78,32 +78,23 @@ private lemma modelCoeff_succ_succ_factor {n k : ℕ} :
     modelCoeff (n + 2) k =
       ((n : ℝ) + 1) * ((n : ℝ) + 2) ^ 2 * ((n : ℝ) + 3) ^ 2 *
         ((n : ℝ) + 4) * commonFactor n k := by
-  have hn₁ := factorial_succ_cast n
-  have hn₂ := factorial_succ_cast (n + 1)
-  have hn₃ := factorial_succ_cast (n + 2)
-  have hn₄ := factorial_succ_cast (n + 3)
-  rw [modelCoeff, commonFactor]
-  grind
+  simp only [modelCoeff, commonFactor, Nat.factorial_succ,
+    Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+  field_simp
+  ring
 
 private lemma modelCoeff_succ_factor {n k : ℕ} (hk : k ≤ n) :
     modelCoeff (n + 1) k =
       ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((n : ℝ) + 3) *
         ((n : ℝ) + 4 - k) * ((n : ℝ) + 3 - k) * ((n : ℝ) + 2 - k) *
           commonFactor n k := by
-  have hn₁ := factorial_succ_cast n
-  have hn₂ := factorial_succ_cast (n + 1)
-  have hn₃ := factorial_succ_cast (n + 2)
-  have hs₁ := factorial_succ_cast (n + 1 - k)
-  have hs₂ := factorial_succ_cast (n + 1 - k + 1)
-  have hs₃ := factorial_succ_cast (n + 1 - k + 1 + 1)
   rw [modelCoeff, commonFactor]
-  push_cast at hn₁ hn₂ hn₃ hs₁ hs₂ hs₃ ⊢
   simp only [show n + 1 + 1 = n + 2 by lia,
     show n + 1 + 2 = n + 3 by lia]
   rw [show n + 4 - k = (n + 3 - k) + 1 by lia,
     show n + 3 - k = (n + 2 - k) + 1 by lia,
     show n + 2 - k = (n + 1 - k) + 1 by lia]
-  rw [hs₃, hs₂, hs₁, hn₃, hn₂, hn₁]
+  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp
   rw [Nat.cast_sub (by lia : k ≤ n + 1)]
   grind
@@ -113,14 +104,7 @@ private lemma modelCoeff_succ_pred_factor {n k : ℕ} (hk : 1 ≤ k) :
       (k : ℝ) * ((k : ℝ) + 1) * ((k : ℝ) + 2) *
         ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((n : ℝ) + 3) *
           commonFactor n k := by
-  have hn₁ := factorial_succ_cast n
-  have hn₂ := factorial_succ_cast (n + 1)
-  have hn₃ := factorial_succ_cast (n + 2)
-  have hk₀ := factorial_succ_cast (k - 1)
-  have hk₁ := factorial_succ_cast (k - 1 + 1)
-  have hk₂ := factorial_succ_cast (k - 1 + 1 + 1)
   rw [modelCoeff, commonFactor]
-  push_cast at hn₁ hn₂ hn₃ hk₀ hk₁ hk₂ ⊢
   simp only [show n + 1 + 1 = n + 2 by lia,
     show n + 1 + 2 = n + 3 by lia,
     show k - 1 + 1 = k by lia,
@@ -130,7 +114,7 @@ private lemma modelCoeff_succ_pred_factor {n k : ℕ} (hk : 1 ≤ k) :
     show n + 1 + 2 - (k - 1) = n + 4 - k by lia]
   rw [show k + 1 = (k - 1) + 1 + 1 by lia,
     show k + 2 = (k - 1) + 1 + 1 + 1 by lia]
-  rw [hk₂, hk₁, hk₀, hn₃, hn₂, hn₁]
+  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp
   rw [Nat.cast_sub (by assumption : 1 ≤ k)]
   grind
@@ -140,17 +124,12 @@ private lemma modelCoeff_factor {n k : ℕ} (hk : k ≤ n) :
       ((n : ℝ) + 4 - k) * ((n : ℝ) + 3 - k) ^ 2 *
         ((n : ℝ) + 2 - k) ^ 2 * ((n : ℝ) + 1 - k) *
           commonFactor n k := by
-  have h₀ := factorial_succ_cast (n - k)
-  have h₁ := factorial_succ_cast (n - k + 1)
-  have h₂ := factorial_succ_cast (n - k + 2)
-  have h₃ := factorial_succ_cast (n - k + 3)
   rw [modelCoeff, commonFactor]
-  push_cast at h₀ h₁ h₂ h₃ ⊢
   rw [show n + 1 - k = (n - k) + 1 by lia,
     show n + 2 - k = (n - k) + 1 + 1 by lia,
     show n + 3 - k = (n - k) + 1 + 1 + 1 by lia,
     show n + 4 - k = (n - k) + 1 + 1 + 1 + 1 by lia]
-  rw [h₃, h₂, h₁, h₀]
+  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp
   rw [Nat.cast_sub hk]
   ring
@@ -160,14 +139,7 @@ private lemma modelCoeff_pred_factor {n k : ℕ} (hk₀ : 1 ≤ k) (hk₁ : k �
       (k : ℝ) * ((k : ℝ) + 1) * ((k : ℝ) + 2) *
         ((n : ℝ) + 4 - k) * ((n : ℝ) + 3 - k) * ((n : ℝ) + 2 - k) *
           commonFactor n k := by
-  have hkfac₀ := factorial_succ_cast (k - 1)
-  have hkfac₁ := factorial_succ_cast (k - 1 + 1)
-  have hkfac₂ := factorial_succ_cast (k - 1 + 1 + 1)
-  have hnfac₀ := factorial_succ_cast (n + 1 - k)
-  have hnfac₁ := factorial_succ_cast (n + 1 - k + 1)
-  have hnfac₂ := factorial_succ_cast (n + 1 - k + 1 + 1)
   rw [modelCoeff, commonFactor]
-  push_cast at hkfac₀ hkfac₁ hkfac₂ hnfac₀ hnfac₁ hnfac₂ ⊢
   simp only [show k - 1 + 1 = k by lia,
     show k - 1 + 2 = k + 1 by lia,
     show n - (k - 1) = n + 1 - k by lia,
@@ -178,7 +150,7 @@ private lemma modelCoeff_pred_factor {n k : ℕ} (hk₀ : 1 ≤ k) (hk₁ : k �
     show n + 2 - k = (n + 1 - k) + 1 by lia,
     show n + 3 - k = (n + 1 - k) + 1 + 1 by lia,
     show n + 4 - k = (n + 1 - k) + 1 + 1 + 1 by lia]
-  rw [hkfac₂, hkfac₁, hkfac₀, hnfac₂, hnfac₁, hnfac₀]
+  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp
   rw [Nat.cast_sub (by assumption : 1 ≤ k),
     Nat.cast_sub (by lia : k ≤ n + 1)]
@@ -279,10 +251,12 @@ private lemma coeff_one_schurModel (n : ℕ) (hn : 1 ≤ n) :
   norm_num [Nat.factorial_succ]
   grind
 
-private lemma coeff_pred_schurModel (n : ℕ) (hn : 1 ≤ n) :
-    (schurModel n).coeff (n - 1) =
-      (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 2) / 6 := by
-  rw [coeff_schurModel_symm hn, coeff_one_schurModel n hn]
+private lemma coeff_pred_schurModel (n : ℕ) :
+    (schurModel (n + 1)).coeff n =
+      (n + 1 : ℝ) * ((n + 1 : ℝ) + 1) * ((n + 1 : ℝ) + 2) / 6 := by
+  simpa only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] using
+    (coeff_schurModel_symm (n := n + 1) (k := 1) (by lia)).trans
+      (coeff_one_schurModel (n + 1) (by lia))
 
 private lemma polynomial_succ_normalized (n : ℕ) :
     polynomial (n + 2) =
@@ -356,27 +330,9 @@ private lemma schurModel_succ (n : ℕ) :
       rcases hcases with hnext | htop | habove
       · have hn : n = k + 1 := by lia
         subst n
-        have ht :
-            (schurModel (k + 3)).coeff (k + 2) =
-              ((k + 3 : ℕ) : ℝ) * (((k + 3 : ℕ) : ℝ) + 1) *
-                (((k + 3 : ℕ) : ℝ) + 2) / 6 := by
-          simpa only [show k + 3 - 1 = k + 2 by lia] using
-            coeff_pred_schurModel (k + 3) (by lia)
-        have hq :
-            (schurModel (k + 2)).coeff (k + 1) =
-              ((k + 2 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) + 1) *
-                (((k + 2 : ℕ) : ℝ) + 2) / 6 := by
-          simpa only [show k + 2 - 1 = k + 1 by lia] using
-            coeff_pred_schurModel (k + 2) (by lia)
-        have hr :
-            (schurModel (k + 1)).coeff k =
-              ((k + 1 : ℕ) : ℝ) * (((k + 1 : ℕ) : ℝ) + 1) *
-                (((k + 1 : ℕ) : ℝ) + 2) / 6 := by
-          simpa only [show k + 1 - 1 = k by lia] using
-            coeff_pred_schurModel (k + 1) (by lia)
-        rw [ht, coeff_self_schurModel, hq,
+        rw [coeff_pred_schurModel, coeff_self_schurModel, coeff_pred_schurModel,
           coeff_schurModel_eq_zero_of_lt (by lia : k + 1 < k + 2),
-          coeff_self_schurModel, hr]
+          coeff_self_schurModel, coeff_pred_schurModel]
         have h₁ : ((k : ℝ) + 1) + 5 ≠ 0 := by positivity
         have h₂ : ((k : ℝ) + 1) + 6 ≠ 0 := by positivity
         grind

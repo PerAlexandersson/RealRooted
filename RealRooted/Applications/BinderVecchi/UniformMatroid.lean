@@ -3,6 +3,7 @@ module
 public import RealRooted.SymmetricDecomposition.DerangementTransform
 public import RealRooted.SymmetricDecomposition.EulerianTransform
 public import RealRooted.PFPolynomial
+import RealRooted.Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # Binder--Vecchi: refined Hodge--Poincar\'e polynomials of uniform matroids
@@ -41,56 +42,30 @@ namespace BinderVecchi
 def convSum (a b m : ℕ) : ℕ :=
   ∑ p ∈ range (m + 1), (a + p).choose p * (b + m - p).choose (m - p)
 
-private theorem convSum_zero_right (a b : ℕ) : convSum a b 0 = 1 := by
-  simp [convSum]
-
-private theorem convSum_succ_succ (a b m : ℕ) :
-    convSum (a + 1) b (m + 1) = convSum (a + 1) b m + convSum a b (m + 1) := by
-  unfold convSum
-  rw [sum_range_succ' _ (m + 1), sum_range_succ' _ (m + 1)]
-  have h : ∀ p ∈ range (m + 1),
-      (a + 1 + (p + 1)).choose (p + 1) * (b + (m + 1) - (p + 1)).choose (m + 1 - (p + 1)) =
-        (a + 1 + p).choose p * (b + m - p).choose (m - p) +
-          (a + (p + 1)).choose (p + 1) * (b + (m + 1) - (p + 1)).choose (m + 1 - (p + 1)) := by
-    intro p hp
-    have h1 : a + 1 + (p + 1) = (a + 1 + p) + 1 := by lia
-    have h2 : a + 1 + p = a + (p + 1) := by lia
-    rw [h1, Nat.choose_succ_succ, h2, add_mul]
-    have h3 : b + (m + 1) - (p + 1) = b + m - p := by lia
-    have h4 : m + 1 - (p + 1) = m - p := by lia
-    rw [h3, h4, ← h2]
-  rw [sum_congr rfl h, sum_add_distrib]
-  simp only [Nat.add_zero, Nat.choose_zero_right, one_mul]
-  have h5 : ∀ p ∈ range (m + 1), (b + (m + 1) - (p + 1)) = b + m - p := fun p hp => by lia
-  simp only [Nat.add_sub_add_right]
-  ring
-
 /-- The negative-binomial convolution identity. -/
 theorem convSum_eq (a b m : ℕ) : convSum a b m = (a + b + m + 1).choose m := by
-  induction a generalizing b m with
-  | zero =>
-    unfold convSum
-    have h := Nat.sum_range_add_choose m b
-    have h2 : ∀ p ∈ range (m + 1), (0 + p).choose p * (b + m - p).choose (m - p) =
-        (m - p + b).choose b := by
-      intro p hp
-      have hp' : p ≤ m := by simpa [Nat.lt_succ_iff] using hp
-      rw [zero_add, Nat.choose_self, one_mul, show b + m - p = (m - p) + b by lia,
-        Nat.choose_symm_add]
-    rw [sum_congr rfl h2]
-    have h3 := sum_range_reflect (fun q => (q + b).choose b) (m + 1)
-    simp only [Nat.add_sub_cancel] at h3
-    rw [h3, h, zero_add, show m + b + 1 = b + m + 1 by lia]
-    exact Nat.choose_symm_of_eq_add (by lia)
-  | succ a ih =>
-    induction m with
-    | zero => simp [convSum_zero_right]
-    | succ m ihm =>
-      rw [convSum_succ_succ, ihm, ih b (m + 1)]
-      rw [show a + 1 + b + (m + 1) + 1 = (a + b + m + 2) + 1 by lia,
-        show a + 1 + b + m + 1 = a + b + m + 2 by lia,
-        show a + b + (m + 1) + 1 = a + b + m + 2 by lia]
-      exact (Nat.choose_succ_succ (a + b + m + 2) m).symm
+  have h := Nat.sum_range_succ_choose_mul_choose (a + b + m) a b
+  rw [show a + b + m + 1 = a + (b + m + 1) by lia, sum_range_add] at h
+  have hzero : ∑ i ∈ range a, i.choose a * (a + b + m - i).choose b = 0 := by
+    exact sum_eq_zero fun i hi => by rw [Nat.choose_eq_zero_of_lt (mem_range.mp hi), zero_mul]
+  rw [hzero, zero_add] at h
+  have htail : ∑ i ∈ range (b + m + 1),
+      (a + i).choose a * (a + b + m - (a + i)).choose b = convSum a b m := by
+    rw [convSum]
+    rw [← sum_subset (range_subset_range.mpr (by lia : m + 1 ≤ b + m + 1))]
+    · apply sum_congr rfl
+      intro i hi
+      have hi' : i ≤ m := by simpa only [mem_range, Nat.lt_succ_iff] using hi
+      rw [Nat.choose_symm_add, show a + b + m - (a + i) = b + m - i by lia]
+      congr 1
+      exact Nat.choose_symm_of_eq_add (by lia)
+    · intro i hi_mem hi
+      have := mem_range.mp hi_mem
+      have hi' : m < i := by simpa only [mem_range, Nat.lt_succ_iff, not_le] using hi
+      rw [Nat.choose_eq_zero_of_lt (by lia : a + b + m - (a + i) < b), mul_zero]
+  rw [htail] at h
+  simpa only [Nat.add_assoc] using h.trans
+    (Nat.choose_symm_of_eq_add (by lia : a + (b + m + 1) = a + b + 1 + m))
 
 /-- The coefficientwise form of the magic-basis expansion. -/
 theorem sum_choose_mul_choose_mul_choose {N L d s : ℕ} (hL : 1 ≤ L) (hsd : s ≤ d)

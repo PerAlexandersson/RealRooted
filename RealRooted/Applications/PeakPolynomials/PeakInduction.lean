@@ -1,6 +1,8 @@
 module
 
 import RealRooted.ShiftLemma
+import RealRooted.HosterStump.Sequence
+import RealRooted.PFPolynomial
 import RealRooted.PosCombo
 import RealRooted.WagnerX.NonnegativeRoots
 public import RealRooted.Basic.Coefficients
@@ -65,9 +67,8 @@ namespace RealRooted.Applications.PeakPolynomials
 
 /-! ## Utility lemmas -/
 
-private lemma eval_zero_nonneg {p : ℝ[X]} (hp : HasNonnegCoeffs p) : 0 ≤ p.eval 0 := by
-  rw [← coeff_zero_eq_eval_zero]
-  exact hp 0
+private lemma eval_zero_nonneg {p : ℝ[X]} (hp : HasNonnegCoeffs p) : 0 ≤ p.eval 0 :=
+  hp.eval_nonneg le_rfl
 
 /-- `W = X * D + U` is nonzero when `A = D + U` is nonzero. -/
 private lemma X_mul_add_ne_zero {D U : ℝ[X]}
@@ -89,17 +90,15 @@ private lemma add_ne_zero_of_X_mul_add_ne_zero {D U : ℝ[X]}
 private lemma interl_add_left {f g h : ℝ[X]}
     (hf : Interl h f) (hg : Interl h g)
     (hf_nn : HasNonnegCoeffs f) (hg_nn : HasNonnegCoeffs g) :
-    Interl h (f + g) := by
-  simpa using Interl.sum_left_of_common_left_of_nonneg [f, g] h
-    (by simp [hf, hg]) (by simp [hf_nn, hg_nn])
+    Interl h (f + g) :=
+  interl_add_right_of_common_left_of_nonneg hf hg hf_nn hg_nn
 
 /-- Two-term right cone: `f ≪₀ h` and `g ≪₀ h` give `f + g ≪₀ h`. -/
 private lemma interl_add_right {f g h : ℝ[X]}
     (hf : Interl f h) (hg : Interl g h)
     (hf_nn : HasNonnegCoeffs f) (hg_nn : HasNonnegCoeffs g) :
-    Interl (f + g) h := by
-  simpa [Fin.sum_univ_two] using Interl.finsetSum_right_of_nonneg Finset.univ ![f, g] h
-    (by simp [Fin.forall_fin_two, hf, hg]) (by simp [Fin.forall_fin_two, hf_nn, hg_nn])
+    Interl (f + g) h :=
+  interl_add_left_of_common_right_of_nonneg hf hg hf_nn hg_nn
 
 /-- If `T = H + K` with `H ≪₀ K` and `T` real-rooted, then `H ≪₀ T`. -/
 private lemma interl_left_of_eq_add {H K T : ℝ[X]}
@@ -130,6 +129,17 @@ theorem interl_add_X_sub_C_one_mul {f h : ℝ[X]} (hhf : Interl h f)
   exact (strictInterl_shift hf0 hf hh0 hs.1.2
     (roots_nonpos_of_hasNonnegCoeffs hf_nn) (roots_nonpos_of_hasNonnegCoeffs hh_nn)
     (hf_nn.pos_leadingCoeff hf0) (hh_nn.pos_leadingCoeff hh0) hs heval).toInterl
+
+/-- The nonnegative target supplies the evaluation bound in the shift lemma. -/
+private lemma interl_of_shift_difference {f g H : ℝ[X]}
+    (hdiff : g - f = (X - C 1) * H) (hHf : Interl H f)
+    (hf_nn : HasNonnegCoeffs f) (hH_nn : HasNonnegCoeffs H)
+    (hf : f.Splits) (hg_nn : HasNonnegCoeffs g) : Interl f g := by
+  have heq : g = f + (X - C 1) * H := by linear_combination hdiff
+  have hbound := hg_nn.eval_nonneg (x := 0) le_rfl
+  rw [heq, eval_add, eval_mul, eval_sub, eval_X, eval_C] at hbound
+  rw [heq]
+  exact interl_add_X_sub_C_one_mul hHf hf_nn hH_nn hf (by linarith)
 
 /-! ## Core definitions -/
 
@@ -279,45 +289,25 @@ private lemma sum_filter_Icc_sub {f : Fin m → ℝ[X]} {a b : Fin m} (hab : a �
     (Finset.univ.filter (· < b)).sum f - (Finset.univ.filter (· < a)).sum f =
     (Finset.univ.filter (fun j => a ≤ j ∧ j < b)).sum f := by
   have hsub : Finset.univ.filter (· < a) ⊆ Finset.univ.filter (· < b) := by
-    intro j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    intro h
-    exact lt_of_lt_of_le h hab
-  have hEq :
-      Finset.univ.filter (· < b) \ Finset.univ.filter (· < a) =
-        Finset.univ.filter (fun j => a ≤ j ∧ j < b) := by
-    ext j
-    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, not_lt]
-    exact ⟨fun ⟨h1, h2⟩ => ⟨h2, h1⟩, fun ⟨h1, h2⟩ => ⟨h2, h1⟩⟩
-  calc
-    (Finset.univ.filter (· < b)).sum f - (Finset.univ.filter (· < a)).sum f
-        = ((Finset.univ.filter (· < b) \ Finset.univ.filter (· < a)).sum f +
-            (Finset.univ.filter (· < a)).sum f) - (Finset.univ.filter (· < a)).sum f := by
-            rw [Finset.sum_sdiff hsub]
-    _ = (Finset.univ.filter (· < b) \ Finset.univ.filter (· < a)).sum f := by abel
-    _ = (Finset.univ.filter (fun j => a ≤ j ∧ j < b)).sum f := by rw [hEq]
+    simp only [Finset.subset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact fun _ h => lt_of_lt_of_le h hab
+  rw [← Finset.sum_sdiff_eq_sub hsub]
+  congr 1
+  ext j
+  simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, not_lt]
+  exact and_comm
 
 /-- Tail sum splitting: Σ_{j≥a} f - Σ_{j≥b} f = Σ_{a≤j<b} f. -/
 private lemma sum_filter_tail_sub {f : Fin m → ℝ[X]} {a b : Fin m} (hab : a ≤ b) :
     (Finset.univ.filter (a ≤ ·)).sum f - (Finset.univ.filter (b ≤ ·)).sum f =
     (Finset.univ.filter (fun j => a ≤ j ∧ j < b)).sum f := by
   have hsub : Finset.univ.filter (b ≤ ·) ⊆ Finset.univ.filter (a ≤ ·) := by
-    intro j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    intro h
-    exact le_trans hab h
-  have hEq :
-      Finset.univ.filter (a ≤ ·) \ Finset.univ.filter (b ≤ ·) =
-        Finset.univ.filter (fun j => a ≤ j ∧ j < b) := by
-    ext j
-    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, not_le]
-  calc
-    (Finset.univ.filter (a ≤ ·)).sum f - (Finset.univ.filter (b ≤ ·)).sum f
-        = ((Finset.univ.filter (a ≤ ·) \ Finset.univ.filter (b ≤ ·)).sum f +
-            (Finset.univ.filter (b ≤ ·)).sum f) - (Finset.univ.filter (b ≤ ·)).sum f := by
-            rw [Finset.sum_sdiff hsub]
-    _ = (Finset.univ.filter (a ≤ ·) \ Finset.univ.filter (b ≤ ·)).sum f := by abel
-    _ = (Finset.univ.filter (fun j => a ≤ j ∧ j < b)).sum f := by rw [hEq]
+    simp only [Finset.subset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact fun _ h => hab.trans h
+  rw [← Finset.sum_sdiff_eq_sub hsub]
+  congr 1
+  ext j
+  simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, not_le]
 
 /-- `A⁺_{k'} - A⁺_k = (X - 1) · ∑_{ι k' ≤ j < ι k} D_j` when `ι k' ≤ ι k`.
 
@@ -327,27 +317,15 @@ Derivation: A_{k'}^+ - A_k^+ = (S_{k'} + T_{k'}) - (S_k + T_k)
 lemma next_A_sub_next_A (k k' : Fin m') (hkk' : ι k' ≤ ι k) :
     (F.next m' ι).A k' - (F.next m' ι).A k =
     (X - C 1) * (Finset.univ.filter (fun j => ι k' ≤ j ∧ j < ι k)).sum F.D := by
-  simp only [next_A, S, T]
-  have hT := sum_filter_tail_sub (f := F.W) hkk'
-  have hS := sum_filter_Icc_sub (f := F.A) hkk'
-  have hWmA :
+  have hband :
       (Finset.univ.filter (fun j => ι k' ≤ j ∧ j < ι k)).sum F.W -
-      (Finset.univ.filter (fun j => ι k' ≤ j ∧ j < ι k)).sum F.A =
-      (X - C 1) * (Finset.univ.filter (fun j => ι k' ≤ j ∧ j < ι k)).sum F.D :=
-    (Finset.sum_sub_distrib F.W F.A).symm |>.trans
-      ((Finset.sum_congr rfl (fun j _ => F.W_sub_A j)).trans
-        (Finset.mul_sum _ F.D (X - C 1)).symm)
-  have rearr :
-      (Finset.univ.filter (· < ι k')).sum F.A +
-        (Finset.univ.filter (ι k' ≤ ·)).sum F.W -
-      ((Finset.univ.filter (· < ι k)).sum F.A +
-        (Finset.univ.filter (ι k ≤ ·)).sum F.W) =
-      ((Finset.univ.filter (ι k' ≤ ·)).sum F.W -
-        (Finset.univ.filter (ι k ≤ ·)).sum F.W) -
-      ((Finset.univ.filter (· < ι k)).sum F.A -
-        (Finset.univ.filter (· < ι k')).sum F.A) := by ring
-  rw [rearr, hT, hS]
-  exact hWmA
+        (Finset.univ.filter (fun j => ι k' ≤ j ∧ j < ι k)).sum F.A =
+      (X - C 1) * (Finset.univ.filter (fun j => ι k' ≤ j ∧ j < ι k)).sum F.D := by
+    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => F.W_sub_A j
+  simp only [next_A, S, T]
+  linear_combination sum_filter_tail_sub (f := F.W) hkk' -
+    sum_filter_Icc_sub (f := F.A) hkk' + hband
 
 /-- `W⁺_l - W⁺_k = (X - 1) · ∑_{ι k ≤ j < ι l} U_j` when `ι k ≤ ι l`.
 
@@ -357,31 +335,15 @@ Derivation: W_l^+ - W_k^+ = (X·S_l + T_l) - (X·S_k + T_k)
 lemma next_W_sub_next_W (k l : Fin m') (hkl : ι k ≤ ι l) :
     (F.next m' ι).W l - (F.next m' ι).W k =
     (X - C 1) * (Finset.univ.filter (fun j => ι k ≤ j ∧ j < ι l)).sum F.U := by
-  simp only [next_W, S, T]
-  have hS := sum_filter_Icc_sub (f := F.A) hkl
-  have hT := sum_filter_tail_sub (f := F.W) hkl
-  have hXAmW :
+  have hband :
       X * (Finset.univ.filter (fun j => ι k ≤ j ∧ j < ι l)).sum F.A -
-      (Finset.univ.filter (fun j => ι k ≤ j ∧ j < ι l)).sum F.W =
+        (Finset.univ.filter (fun j => ι k ≤ j ∧ j < ι l)).sum F.W =
       (X - C 1) * (Finset.univ.filter (fun j => ι k ≤ j ∧ j < ι l)).sum F.U := by
-    have h1 : X * (Finset.univ.filter (fun j => ι k ≤ j ∧ j < ι l)).sum F.A =
-        (Finset.univ.filter (fun j => ι k ≤ j ∧ j < ι l)).sum (fun j => X * F.A j) :=
-      Finset.mul_sum _ F.A X
-    rw [h1]
-    exact (Finset.sum_sub_distrib (fun j => X * F.A j) F.W).symm |>.trans
-      ((Finset.sum_congr rfl (fun j _ => F.X_mul_A_sub_W j)).trans
-        (Finset.mul_sum _ F.U (X - C 1)).symm)
-  have rearr :
-      (X * (Finset.univ.filter (· < ι l)).sum F.A +
-        (Finset.univ.filter (ι l ≤ ·)).sum F.W) -
-      (X * (Finset.univ.filter (· < ι k)).sum F.A +
-        (Finset.univ.filter (ι k ≤ ·)).sum F.W) =
-      X * ((Finset.univ.filter (· < ι l)).sum F.A -
-        (Finset.univ.filter (· < ι k)).sum F.A) -
-      ((Finset.univ.filter (ι k ≤ ·)).sum F.W -
-        (Finset.univ.filter (ι l ≤ ·)).sum F.W) := by ring
-  rw [rearr, hS, hT]
-  exact hXAmW
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => F.X_mul_A_sub_W j
+  simp only [next_W, S, T]
+  linear_combination X * sum_filter_Icc_sub (f := F.A) hkl -
+    sum_filter_tail_sub (f := F.W) hkl + hband
 
 /-- The key observation of the paper: `W⁺_l - A⁺_k = (X - 1) · H` for some `H` with
 nonnegative coefficients. -/
@@ -395,25 +357,17 @@ lemma exists_next_W_sub_next_A_eq_mul (k l : Fin m') :
     refine ⟨F.S (ι k) + band.sum F.U, ?_, (F.hasNonnegCoeffs_S _).add
       (hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i))⟩
     have hWW := F.next_W_sub_next_W (ι := ι) k l hkl
-    have hWA : (F.next m' ι).W k - (F.next m' ι).A k =
-        (X - C 1) * F.S (ι k) := by
-      have := (F.next m' ι).W_sub_A k; simp only [next_D] at this; exact this
-    have hsplit : (F.next m' ι).W l - (F.next m' ι).A k =
-        ((F.next m' ι).W l - (F.next m' ι).W k) +
-        ((F.next m' ι).W k - (F.next m' ι).A k) := by ring
-    rw [hsplit, hWW, hWA, ← mul_add, add_comm]
+    have hWA := (F.next m' ι).W_sub_A k
+    simp only [next_D] at hWA
+    linear_combination hWW + hWA
   · -- Case k > l: W_l^+ - A_k^+ = (W_l^+ - A_l^+) + (A_l^+ - A_k^+)
     let band := Finset.univ.filter (fun j : Fin m => ι l ≤ j ∧ j < ι k)
     refine ⟨F.S (ι l) + band.sum F.D, ?_, (F.hasNonnegCoeffs_S _).add
       (hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i))⟩
     have hAA := F.next_A_sub_next_A (ι := ι) k l (le_of_lt hlk)
-    have hWA : (F.next m' ι).W l - (F.next m' ι).A l =
-        (X - C 1) * F.S (ι l) := by
-      have := (F.next m' ι).W_sub_A l; simp only [next_D] at this; exact this
-    have hsplit : (F.next m' ι).W l - (F.next m' ι).A k =
-        ((F.next m' ι).W l - (F.next m' ι).A l) +
-        ((F.next m' ι).A l - (F.next m' ι).A k) := by ring
-    rw [hsplit, hAA, hWA, ← mul_add, add_comm]
+    have hWA := (F.next m' ι).W_sub_A l
+    simp only [next_D] at hWA
+    linear_combination hWA + hAA
 
 private lemma sum_filter_Icc_eq_add {f : Fin m → ℝ[X]} {a b : Fin m} (hab : a ≤ b) :
     (Finset.univ.filter (· < b)).sum f =
@@ -608,32 +562,24 @@ theorem interl_next_D_U (hC : F.Conditions) (j l : Fin m') :
 /-- Each next-level `A⁺_j = S + T` is real-rooted (or zero). -/
 theorem splits_next_A (hC : F.Conditions) (j : Fin m') :
     ((F.next m' ι).A j).Splits := by
-  rw [next_A]
-  rcases eq_or_ne (F.S (ι j)) 0 with hS0 | hS
-  · simpa [hS0] using hC.splits_T (ι j)
-  rcases eq_or_ne (F.S (ι j) + F.T (ι j)) 0 with h0 | h0
-  · rw [h0]; exact Splits.zero
-  have hST : Interl (F.S (ι j)) (F.S (ι j) + F.T (ι j)) :=
-    interl_add_left (Interl.refl fun _ => hC.splits_S _) (hC.interl_next_D_U (ι := ι) j j)
+  by_cases h : (F.next m' ι).A j = 0
+  · rw [h]; exact Splits.zero
+  · exact HosterStump.splits_add_of_interl (hC.interl_next_D_U j j)
       (F.hasNonnegCoeffs_S _) (F.hasNonnegCoeffs_T _)
-  exact (hST.toStrictInterl_of_ne hS h0).2.1.2
+      (fun _ => hC.splits_S _) (fun _ => hC.splits_T _) h
 
 /-- Each next-level `W⁺_j = X * S + T` is real-rooted (or zero). -/
 theorem splits_next_W (hC : F.Conditions) (j : Fin m') :
     ((F.next m' ι).W j).Splits := by
-  rw [next_W]
-  rcases eq_or_ne (F.T (ι j)) 0 with hT0 | hT
-  · rw [hT0, add_zero]
-    exact Splits.X.mul (hC.splits_S _)
-  rcases eq_or_ne (X * F.S (ι j) + F.T (ι j)) 0 with h0 | h0
-  · rw [h0]; exact Splits.zero
-  have hDU : Interl (F.S (ι j)) (F.T (ι j)) := hC.interl_next_D_U (ι := ι) j j
-  have hTW : Interl (F.T (ι j)) (X * F.S (ι j) + F.T (ι j)) :=
-    interl_add_left
-      (interl_mul_X_of_interl hDU (F.hasNonnegCoeffs_S _) (F.hasNonnegCoeffs_T _))
-      (Interl.refl fun _ => hC.splits_T _) (F.hasNonnegCoeffs_S _).X_mul
-      (F.hasNonnegCoeffs_T _)
-  exact (hTW.toStrictInterl_of_ne hT h0).2.1.2
+  by_cases h : (F.next m' ι).W j = 0
+  · rw [h]; exact Splits.zero
+  · rw [next_W, add_comm]
+    exact HosterStump.splits_add_of_interl
+      (interl_mul_X_of_interl (hC.interl_next_D_U j j)
+        (F.hasNonnegCoeffs_S _) (F.hasNonnegCoeffs_T _))
+      (F.hasNonnegCoeffs_T _) (F.hasNonnegCoeffs_S _).X_mul
+      (fun _ => hC.splits_T _) (fun _ => Splits.X.mul (hC.splits_S _))
+      (by simpa only [W, next_D, next_U, add_comm] using h)
 
 /-- **(b) UU at λ+**: `T_j ≪₀ T_l` for `j ≤ l`.
 `T_j = T_l + extra W`'s; each extra `W_i ≪₀ T_l` by left cone from WW.
@@ -668,40 +614,27 @@ private lemma interl_next_A_W_of_le (hC : F.Conditions) (j l : Fin m')
     simpa [next_D] using (F.next m' ι).W_sub_A j
   have hdiff : (F.next m' ι).W l - (F.next m' ι).A j = (X - C 1) * H := by
     have hWW := F.next_W_sub_next_W (ι := ι) j l hjl
-    have hsplit : (F.next m' ι).W l - (F.next m' ι).A j =
-        ((F.next m' ι).W l - (F.next m' ι).W j) +
-        ((F.next m' ι).W j - (F.next m' ι).A j) := by
-      ring
-    rw [hsplit, hWW, hWA, ← mul_add]
-    simp [band, H, add_comm]
-  have hW_eq : (F.next m' ι).W l =
-      (F.next m' ι).A j + (X - C 1) * H := by
-    linear_combination hdiff
+    linear_combination hWW + hWA
   have hbandXD_nn : HasNonnegCoeffs bandXD :=
     hasNonnegCoeffs_finsetSum _ _ (fun i _ => (F.hasNonnegCoeffs_D i).X_mul)
   have hbandU_nn : HasNonnegCoeffs (band.sum F.U) :=
     hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i)
   have hH_nn : HasNonnegCoeffs H := (F.hasNonnegCoeffs_S (ι j)).add hbandU_nn
   have hK_nn : HasNonnegCoeffs K := hbandXD_nn.add (F.hasNonnegCoeffs_T (ι l))
-  have hS_bandXD : Interl (F.S (ι j)) bandXD := by
-    refine Interl.finsetSum_right_of_nonneg _ F.A bandXD (fun i hi => ?_)
-      (fun i _ => F.hasNonnegCoeffs_A i)
-    refine Interl.finsetSum_left_of_nonneg (F.A i) band (fun r => X * F.D r)
-      (fun r hr => ?_) (fun r _ => (F.hasNonnegCoeffs_D r).X_mul)
-    exact hC.interl_A_X_mul_D_of_lt
-      (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2.1)
+  have hS_bandXD : Interl (F.S (ι j)) bandXD :=
+    Interl.finsetSum_pairwise_of_nonneg _ band F.A (fun r => X * F.D r)
+      (fun i hi r hr => hC.interl_A_X_mul_D_of_lt
+        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2.1))
+      (fun i _ => F.hasNonnegCoeffs_A i) (fun r _ => (F.hasNonnegCoeffs_D r).X_mul)
   have hbandU_bandXD : Interl (band.sum F.U) bandXD :=
-    Interl.finsetSum_right_of_nonneg band F.U bandXD
-      (fun i _ => Interl.finsetSum_left_of_nonneg (F.U i) band (fun r => X * F.D r)
-        (fun r _ => hC.interl_U_X_mul_D i r) (fun r _ => (F.hasNonnegCoeffs_D r).X_mul))
-      (fun i _ => F.hasNonnegCoeffs_U i)
-  have hbandU_Tl : Interl (band.sum F.U) (F.T (ι l)) := by
-    refine Interl.finsetSum_right_of_nonneg band F.U (F.T (ι l)) (fun i hi => ?_)
-      (fun i _ => F.hasNonnegCoeffs_U i)
-    refine Interl.finsetSum_left_of_nonneg (F.U i) _ F.W (fun r hr => ?_)
-      (fun r _ => F.hasNonnegCoeffs_W r)
-    exact hC.interl_U_W_of_lt
-      (lt_of_lt_of_le (Finset.mem_filter.mp hi).2.2 (Finset.mem_filter.mp hr).2)
+    Interl.finsetSum_pairwise_of_nonneg band band F.U (fun r => X * F.D r)
+      (fun i _ r _ => hC.interl_U_X_mul_D i r)
+      (fun i _ => F.hasNonnegCoeffs_U i) (fun r _ => (F.hasNonnegCoeffs_D r).X_mul)
+  have hbandU_Tl : Interl (band.sum F.U) (F.T (ι l)) :=
+    Interl.finsetSum_pairwise_of_nonneg band _ F.U F.W
+      (fun i hi r hr => hC.interl_U_W_of_lt
+        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2.2 (Finset.mem_filter.mp hr).2))
+      (fun i _ => F.hasNonnegCoeffs_U i) (fun r _ => F.hasNonnegCoeffs_W r)
   have hHK : Interl H K :=
     interl_add_right
       (interl_add_left hS_bandXD (hC.interl_next_D_U j l) hbandXD_nn
@@ -709,16 +642,10 @@ private lemma interl_next_A_W_of_le (hC : F.Conditions) (j l : Fin m')
       (interl_add_left hbandU_bandXD hbandU_Tl hbandXD_nn
         (F.hasNonnegCoeffs_T (ι l)))
       (F.hasNonnegCoeffs_S (ι j)) hbandU_nn
-  have hH_interl : Interl H ((F.next m' ι).A j) :=
-    interl_left_of_eq_add hA_eq hHK hH_nn hK_nn (hC.splits_next_A j)
-  have hbound : H.eval 0 ≤ ((F.next m' ι).A j).eval 0 := by
-    have := eval_zero_nonneg ((F.next m' ι).hasNonnegCoeffs_W l)
-    rw [hW_eq] at this
-    simp [eval_add, eval_mul, eval_sub, eval_X] at this ⊢
-    linarith
-  rw [hW_eq]
-  exact interl_add_X_sub_C_one_mul hH_interl ((F.next m' ι).hasNonnegCoeffs_A j) hH_nn
-    (hC.splits_next_A j) hbound
+  exact interl_of_shift_difference hdiff
+    (interl_left_of_eq_add hA_eq hHK hH_nn hK_nn (hC.splits_next_A j))
+    ((F.next m' ι).hasNonnegCoeffs_A j) hH_nn (hC.splits_next_A j)
+    ((F.next m' ι).hasNonnegCoeffs_W l)
 
 /-- The next `A` at a higher cut interlaces the next `W` at a lower cut. -/
 private lemma interl_next_A_W_of_gt (hC : F.Conditions) (j l : Fin m')
@@ -739,39 +666,26 @@ private lemma interl_next_A_W_of_gt (hC : F.Conditions) (j l : Fin m')
       (X - C 1) * F.S (ι l) := by
     simpa [next_D] using (F.next m' ι).W_sub_A l
   have hdiff : (F.next m' ι).W l - (F.next m' ι).A j = (X - C 1) * H := by
-    have hsplit : (F.next m' ι).W l - (F.next m' ι).A j =
-        ((F.next m' ι).W l - (F.next m' ι).A l) +
-        ((F.next m' ι).A l - (F.next m' ι).A j) := by
-      ring
-    rw [hsplit, hWA, hAA, ← mul_add]
-  have hW_eq : (F.next m' ι).W l =
-      (F.next m' ι).A j + (X - C 1) * H := by
-    linear_combination hdiff
+    linear_combination hWA + hAA
   have hbandD_nn : HasNonnegCoeffs (band.sum F.D) :=
     hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i)
   have hbandU_nn : HasNonnegCoeffs (band.sum F.U) :=
     hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i)
   have hH_nn : HasNonnegCoeffs H := (F.hasNonnegCoeffs_S (ι l)).add hbandD_nn
   have hK_nn : HasNonnegCoeffs K := hbandU_nn.add (F.hasNonnegCoeffs_T (ι j))
-  have hS_bandU : Interl (F.S (ι l)) (band.sum F.U) := by
-    refine Interl.finsetSum_right_of_nonneg _ F.A (band.sum F.U) (fun i hi => ?_)
-      (fun i _ => F.hasNonnegCoeffs_A i)
-    refine Interl.finsetSum_left_of_nonneg (F.A i) band F.U (fun r hr => ?_)
-      (fun r _ => F.hasNonnegCoeffs_U r)
-    exact hC.interl_A_U_of_lt
-      (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2.1)
+  have hS_bandU : Interl (F.S (ι l)) (band.sum F.U) :=
+    Interl.finsetSum_pairwise_of_nonneg _ band F.A F.U
+      (fun i hi r hr => hC.interl_A_U_of_lt
+        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2.1))
+      (fun i _ => F.hasNonnegCoeffs_A i) (fun r _ => F.hasNonnegCoeffs_U r)
   have hbandD_bandU : Interl (band.sum F.D) (band.sum F.U) :=
-    Interl.finsetSum_right_of_nonneg band F.D (band.sum F.U)
-      (fun i _ => Interl.finsetSum_left_of_nonneg (F.D i) band F.U
-        (fun r _ => hC.interl_D_U i r) (fun r _ => F.hasNonnegCoeffs_U r))
-      (fun i _ => F.hasNonnegCoeffs_D i)
-  have hbandD_Tj : Interl (band.sum F.D) (F.T (ι j)) := by
-    refine Interl.finsetSum_right_of_nonneg band F.D (F.T (ι j)) (fun i hi => ?_)
-      (fun i _ => F.hasNonnegCoeffs_D i)
-    refine Interl.finsetSum_left_of_nonneg (F.D i) _ F.W (fun r hr => ?_)
-      (fun r _ => F.hasNonnegCoeffs_W r)
-    exact hC.interl_D_W_of_lt
-      (lt_of_lt_of_le (Finset.mem_filter.mp hi).2.2 (Finset.mem_filter.mp hr).2)
+    Interl.finsetSum_pairwise_of_nonneg band band F.D F.U (fun i _ r _ => hC.interl_D_U i r)
+      (fun i _ => F.hasNonnegCoeffs_D i) (fun r _ => F.hasNonnegCoeffs_U r)
+  have hbandD_Tj : Interl (band.sum F.D) (F.T (ι j)) :=
+    Interl.finsetSum_pairwise_of_nonneg band _ F.D F.W
+      (fun i hi r hr => hC.interl_D_W_of_lt
+        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2.2 (Finset.mem_filter.mp hr).2))
+      (fun i _ => F.hasNonnegCoeffs_D i) (fun r _ => F.hasNonnegCoeffs_W r)
   have hHK : Interl H K :=
     interl_add_right
       (interl_add_left hS_bandU (hC.interl_next_D_U l j) hbandU_nn
@@ -779,16 +693,10 @@ private lemma interl_next_A_W_of_gt (hC : F.Conditions) (j l : Fin m')
       (interl_add_left hbandD_bandU hbandD_Tj hbandU_nn
         (F.hasNonnegCoeffs_T (ι j)))
       (F.hasNonnegCoeffs_S (ι l)) hbandD_nn
-  have hH_interl : Interl H ((F.next m' ι).A j) :=
-    interl_left_of_eq_add hA_eq hHK hH_nn hK_nn (hC.splits_next_A j)
-  have hbound : H.eval 0 ≤ ((F.next m' ι).A j).eval 0 := by
-    have := eval_zero_nonneg ((F.next m' ι).hasNonnegCoeffs_W l)
-    rw [hW_eq] at this
-    simp [eval_add, eval_mul, eval_sub, eval_X] at this ⊢
-    linarith
-  rw [hW_eq]
-  exact interl_add_X_sub_C_one_mul hH_interl ((F.next m' ι).hasNonnegCoeffs_A j) hH_nn
-    (hC.splits_next_A j) hbound
+  exact interl_of_shift_difference hdiff
+    (interl_left_of_eq_add hA_eq hHK hH_nn hK_nn (hC.splits_next_A j))
+    ((F.next m' ι).hasNonnegCoeffs_A j) hH_nn (hC.splits_next_A j)
+    ((F.next m' ι).hasNonnegCoeffs_W l)
 
 /-- **(c) AW at λ+**: `A⁺_j ≪₀ W⁺_l`.
 The key step: `W⁺_l = A⁺_j + (X - 1) · H` and the shift lemma reduces the claim to
@@ -833,12 +741,9 @@ theorem interl_next_A_A_of_lt (hC : F.Conditions) (hι : Monotone ι) (j j' : Fi
     have hDi_T : ∀ i ∈ band, Interl (F.D i) (F.T (ι j)) := by
       intro i hi
       obtain ⟨_, hilt⟩ := (Finset.mem_filter.mp hi).2
-      exact Interl.finsetSum_left_of_nonneg (F.D i) _ F.W (fun i' hi' => by
-        have hi'ge := (Finset.mem_filter.mp hi').2
-        exact interl_add_left
-          (interl_mul_X_of_interl (hC.interl_D_D_of_lt i' i (lt_of_lt_of_le hilt hi'ge))
-            (F.hasNonnegCoeffs_D i') (F.hasNonnegCoeffs_D i))
-          (hC.interl_D_U i i') (F.hasNonnegCoeffs_D i').X_mul (F.hasNonnegCoeffs_U i'))
+      exact Interl.finsetSum_left_of_nonneg (F.D i) _ F.W
+        (fun i' hi' => hC.interl_D_W_of_lt
+          (lt_of_lt_of_le hilt (Finset.mem_filter.mp hi').2))
         (fun i' _ => F.hasNonnegCoeffs_W i')
     have hDi_S : ∀ i ∈ band, Interl (F.D i) (F.S (ι j')) := by
       intro i hi
@@ -866,15 +771,9 @@ theorem interl_next_A_A_of_lt (hC : F.Conditions) (hι : Monotone ι) (j j' : Fi
       interl_add_left (interl_add_left hH_S hH_bandU (F.hasNonnegCoeffs_S (ι j')) hbandU_nn)
         hH_T hSU_nn (F.hasNonnegCoeffs_T (ι j))
     exact interl_left_of_eq_add hAj_eq hHK hH_nn hK_nn (hC.splits_next_A j)
-  have hA_eq : (F.next m' ι).A j' = (F.next m' ι).A j + (X - C 1) * H := by
-    linear_combination hident
-  have hbound : H.eval 0 ≤ ((F.next m' ι).A j).eval 0 := by
-    have h1 := eval_zero_nonneg ((F.next m' ι).hasNonnegCoeffs_A j')
-    rw [hA_eq, eval_add, eval_mul, eval_sub, eval_X, eval_C] at h1
-    linarith
-  rw [hA_eq]
-  exact interl_add_X_sub_C_one_mul hH_interl ((F.next m' ι).hasNonnegCoeffs_A j) hH_nn
-    (hC.splits_next_A j) hbound
+  exact interl_of_shift_difference hident hH_interl
+    ((F.next m' ι).hasNonnegCoeffs_A j) hH_nn (hC.splits_next_A j)
+    ((F.next m' ι).hasNonnegCoeffs_A j')
 
 /-- **(f) WW at λ+**: `W⁺_k ≪₀ W⁺_l` for `k ≤ l`.
 Shift lemma: `W⁺_l = W⁺_k + (X - 1) · ∑ U_j`, and `∑ U_j ≪₀ W⁺_k` because each
@@ -928,15 +827,9 @@ theorem interl_next_W_W_of_le (hC : F.Conditions) (hι : Monotone ι) (j l : Fin
       interl_add_left (interl_mul_X_of_interl hXi_H hXi_nn hH_nn) hH_Tl hXi_nn.X_mul
         (F.hasNonnegCoeffs_T (ι l))
     exact interl_left_of_eq_add hWj_eq hHK hH_nn hK_nn (hC.splits_next_W j)
-  have hW_eq : (F.next m' ι).W l = (F.next m' ι).W j + (X - C 1) * H := by
-    linear_combination hident
-  have hbound : H.eval 0 ≤ ((F.next m' ι).W j).eval 0 := by
-    have h1 := eval_zero_nonneg ((F.next m' ι).hasNonnegCoeffs_W l)
-    rw [hW_eq, eval_add, eval_mul, eval_sub, eval_X, eval_C] at h1
-    linarith
-  rw [hW_eq]
-  exact interl_add_X_sub_C_one_mul hH_interl ((F.next m' ι).hasNonnegCoeffs_W j) hH_nn
-    (hC.splits_next_W j) hbound
+  exact interl_of_shift_difference hident hH_interl
+    ((F.next m' ι).hasNonnegCoeffs_W j) hH_nn (hC.splits_next_W j)
+    ((F.next m' ι).hasNonnegCoeffs_W l)
 
 /-! ## Main propagation theorem -/
 
@@ -1008,22 +901,12 @@ lemma interl_nextBoundary_A_last_W_last (hC : F.Conditions) :
 
 lemma interl_nextBoundary_A_last_A_castSucc (hC : F.Conditions) (k : Fin m) :
     Interl ((F.nextBoundary).A (Fin.last m)) ((F.nextBoundary).A (Fin.castSucc k)) := by
-  let H : ℝ[X] := (Finset.univ.filter (k ≤ ·)).sum F.D
-  let Utail : ℝ[X] := (Finset.univ.filter (k ≤ ·)).sum F.U
-  have hH_nn : HasNonnegCoeffs H :=
-    hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i)
-  have hP_eq : F.P = H + (F.S k + Utail) := by
-    rw [← F.S_add_sum_le_A k, F.sum_A_eq_sum_D_add_sum_U]
-    ring
-  have hK_nn : HasNonnegCoeffs (F.S k + Utail) :=
-    (F.hasNonnegCoeffs_S k).add (hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i))
-  have hbound : H.eval 0 ≤ F.P.eval 0 := by
-    have hK0 := eval_zero_nonneg hK_nn
-    rw [hP_eq, eval_add]
-    linarith
-  rw [nextBoundary_A_last, F.nextBoundary_A_castSucc_eq k]
-  exact interl_add_X_sub_C_one_mul (hC.interl_sum_D_P k) F.hasNonnegCoeffs_P hH_nn
-    hC.splits_P hbound
+  rw [nextBoundary_A_last]
+  exact interl_of_shift_difference
+    (by rw [F.nextBoundary_A_castSucc_eq k]; ring) (hC.interl_sum_D_P k)
+    F.hasNonnegCoeffs_P
+    (hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i))
+    hC.splits_P (F.nextBoundary.hasNonnegCoeffs_A _)
 
 /-- The boundary `A⁺_{m+1} = P` interlaces every old-position `W⁺_k = X * S_k + T_k`.
 We write `W⁺_k = P + (X - 1) * H` with `H = S_k + ∑_{j ≥ k} D_j` and apply the shift

@@ -115,17 +115,8 @@ theorem SignGrid.check_sound {c : SignGrid} (h : c.check = true) :
     have hsreal : (c.value i : ℝ) * (c.value (i + 1) : ℝ) < 0 := by exact_mod_cast hs'
     rw [heval i hi, heval (i + 1) hj] at hsreal
     have hf := mul_pos (hfac i hi) (hfac (i + 1) hj)
-    have heq :
-        (((c.point i).den : ℝ) ^ c.p.length * c.p.eval (x ⟨i, by lia⟩)) *
-            (((c.point (i + 1)).den : ℝ) ^ c.p.length * c.p.eval (x ⟨i + 1, by lia⟩)) =
-          (((c.point i).den : ℝ) ^ c.p.length *
-            ((c.point (i + 1)).den : ℝ) ^ c.p.length) *
-          (c.p.polynomial.eval (x i.castSucc) * c.p.polynomial.eval (x i.succ)) := by
-      exact mul_mul_mul_comm _ _ _ _
-    rw [heq] at hsreal
-    rcases mul_neg_iff.mp hsreal with ⟨ha, hb⟩ | ⟨ha, hb⟩
-    · exact hb
-    · exact (not_lt_of_gt hf ha).elim
+    rw [mul_mul_mul_comm] at hsreal
+    exact neg_of_mul_neg_right hsreal hf.le
   exact splits_nodup_roots_of_strict_sign_changes hp hdegree x hx hsign
 
 end RealRooted.EffectiveBKW

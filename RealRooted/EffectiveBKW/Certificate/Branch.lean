@@ -5,12 +5,13 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Topology.Homeomorph.Lemmas
+import Mathlib.Topology.Separation.Hausdorff
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Certified root branches
@@ -121,7 +122,6 @@ private theorem eval_trim (f : IntPoly2) (t y : ℝ) : f.trim.eval t y = f.eval 
   simpa only [IntPoly2.trim, List.reverse_reverse] using
     eval_reverse_dropWhile f.reverse t y
 
-
 /-- Homogeneous evaluation agrees with ordinary bivariate evaluation after division. -/
 private theorem bernsteinEval_mul_eval (f : IntPoly2) (t x z : ℝ) (hz : z ≠ 0) :
     z * bernsteinEval (f.map (fun p ↦ p.eval t)) x z =
@@ -135,7 +135,6 @@ private theorem bernsteinEval_mul_eval (f : IntPoly2) (t x z : ℝ) (hz : z ≠ 
       _ = p.eval t * z ^ f.length * z + x *
           (z ^ f.length * IntPoly2.eval f t (x / z)) := by rw [← ih]; ring
       _ = _ := by field_simp
-
 
 /-- The inverse linear substitution reconstructs homogeneous evaluation, after cancellation. -/
 private theorem bernstein_reconstruction_eval (f coeffs : IntPoly2) (d l u : ℤ) (t y : ℝ)
@@ -167,26 +166,15 @@ private theorem bernstein_reconstruction_eval (f coeffs : IntPoly2) (d l u : ℤ
   rw [← heval, hlen] at he₁
   have he₂ := bernsteinEval_mul_eval f t (l + u * s) (d + d * s) hw0
   rw [ha, ← hc s] at he₂
+  have hwz : ((d : ℝ) + d * s) * z = (d : ℝ) * (u - l) := by
+    rw [hw, div_mul_cancel₀ _ hz]
   have hprod : ((d : ℝ) * (u - l)) * (bernsteinList [[-l], [d]] [[u], [-d]] coeffs).eval t y =
       ((d : ℝ) * (u - l)) ^ f.length * f.eval t y := by
-    calc
-      _ = (d + d * s) * (z * (bernsteinList [[-l], [d]] [[u], [-d]] coeffs).eval t y) := by
-        rw [hw, div_mul_eq_mul_div, ← mul_assoc, mul_right_comm _ z,
-          mul_div_cancel_right₀ _ hz]
-      _ = (d + d * s) * (z ^ f.length * coeffs.eval t s) := by rw [he₁]
-      _ = z ^ f.length * ((d + d * s) * coeffs.eval t s) := by ring
-      _ = z ^ f.length * ((d + d * s) ^ f.length * f.eval t y) := by rw [he₂]
-      _ = ((d : ℝ) * (u - l)) ^ f.length * f.eval t y := by
-        rw [← mul_assoc, ← mul_pow, hw, mul_div_cancel₀ _ hz]
-  have hpw : ((d : ℝ) * (u - l)) ^ f.length =
-      ((d : ℝ) * (u - l)) * ((d : ℝ) * (u - l)) ^ (f.length - 1) := by
-    rw [← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn)]
-  have he : ((d : ℝ) * (u - l)) ^ (f.length - 1) * f.eval t y =
-      (bernsteinList [[-l], [d]] [[u], [-d]] coeffs).eval t y := by
-    apply mul_left_cancel₀ hD.ne'
-    rw [← mul_assoc, ← hpw]
-    exact hprod.symm
-  exact he
+    rw [← hwz, mul_pow]
+    linear_combination ((d : ℝ) + d * s) * he₁ + z ^ f.length * he₂
+  apply mul_left_cancel₀ hD.ne'
+  rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn)]
+  exact hprod.symm
 
 /-- The automatic Bernstein coefficients reconstruct the original polynomial when trimming
 preserves the expected degree. -/
@@ -251,7 +239,6 @@ theorem posOnBox_of_bernsteinCoeffs {f : IntPoly2} {tlo thi lo hi : QNum}
   simp only [Bool.and_eq_true]
   exact ⟨⟨⟨⟨⟨⟨hlo, hhi⟩, hlt⟩, decide_eq_true (pow_pos (mul_pos hd (sub_pos.mpr hgap)) _)⟩,
     decide_eq_true hne⟩, hc⟩, bernsteinCoeffs_reconstruction hlo hhi hlt hlen⟩
-
 
 /-- Bivariate polynomial evaluation is continuous. -/
 theorem continuous_eval (f : IntPoly2) :
@@ -645,35 +632,16 @@ private theorem continuousOn_of_compact_graph {s : Set ℝ} {y : ℝ → ℝ}
     exact he ▸ ht⟩
   have hcont : Continuous proj :=
     (continuous_fst.comp continuous_subtype_val).subtype_mk _
-  have hbij : Function.Bijective proj := by
-    constructor
-    · intro v w hvw
-      apply Subtype.ext
-      obtain ⟨t, ht, he⟩ := v.property
-      obtain ⟨u, hu, he'⟩ := w.property
-      have htu : t = u := by
-        have hv := congrArg Subtype.val hvw
-        change v.val.1 = w.val.1 at hv
-        rw [← he, ← he'] at hv
-        exact hv
-      rw [← he, ← he', htu]
-    · intro t
-      exact ⟨⟨(t, y t), mem_image_of_mem _ t.property⟩, rfl⟩
-  let e := Equiv.ofBijective proj hbij
-  have hc : Continuous e.symm := hcont.continuous_symm_of_equiv_compact_to_t2
-  have hsnd : Continuous (fun t : s => ((e.symm t).val).2) :=
-    continuous_snd.comp (continuous_subtype_val.comp hc)
+  have hsurj : Function.Surjective proj := fun t =>
+    ⟨⟨(t, y t), mem_image_of_mem _ t.property⟩, rfl⟩
   apply continuousOn_iff_continuous_domRestrict.mpr
-  convert hsnd using 1
-  funext t
-  obtain ⟨u, hu, he⟩ := (e.symm t).property
-  have hfst := congrArg Subtype.val (e.apply_symm_apply t)
-  change (e.symm t).val.1 = t.val at hfst
-  rw [← he] at hfst
-  change u = t.val at hfst
-  change y t.val = (e.symm t).val.2
+  apply (hcont.isClosedMap.isQuotientMap hcont hsurj).continuous_iff.mpr
+  convert continuous_snd.comp (continuous_subtype_val : Continuous (Subtype.val : g → ℝ × ℝ))
+    using 1
+  funext v
+  obtain ⟨t, ht, he⟩ := v.property
+  change y v.val.1 = v.val.2
   rw [← he]
-  exact congrArg y hfst.symm
 
 /-- A checked branch is continuous, lies on the curve, and stays inside every covering strip. -/
 theorem Branch.check_sound {b : Branch} (h : b.check = true) :

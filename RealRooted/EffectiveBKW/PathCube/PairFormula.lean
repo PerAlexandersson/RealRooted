@@ -221,23 +221,14 @@ theorem rationalAmplitude_eq {t b : ℝ} (ht : t < 0) (hb : 0 < b)
     push_cast
     field_simp
     ring
-  · have hx : (normalizedPositive t b : ℂ) *
+  · have hscale (r : ℝ) : (r / Real.sqrt b : ℝ) *
         (((normalizedReal t b : ℂ) + normalizedImag t b * Complex.I)⁻¹) =
-        (cofactorPositive (cofactorLinear t b) (cofactorConstant t b) : ℂ) *
-          (pairLambda t b)⁻¹ := by
+        (r : ℂ) * (pairLambda t b)⁻¹ := by
       rw [hinv]
-      unfold normalizedPositive
       push_cast
       field_simp
-    have hy : (normalizedNegative t b : ℂ) *
-        (((normalizedReal t b : ℂ) + normalizedImag t b * Complex.I)⁻¹) =
-        (cofactorNegative (cofactorLinear t b) (cofactorConstant t b) : ℂ) *
-          (pairLambda t b)⁻¹ := by
-      rw [hinv]
-      unfold normalizedNegative
-      push_cast
-      field_simp
-    rw [hx, hy]
+    unfold normalizedPositive normalizedNegative
+    rw [hscale, hscale]
     obtain ⟨_, _, hsum, hprod⟩ := cofactor_roots_spec (s := cofactorLinear t b)
       (cofactorConstant_neg ht hb)
     have hsC' := congrArg (fun x : ℝ ↦ (x : ℂ)) hsum
