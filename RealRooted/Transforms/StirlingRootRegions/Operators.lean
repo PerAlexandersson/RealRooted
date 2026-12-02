@@ -61,12 +61,12 @@ theorem preservesPF_aeval_raising_iff (g : ℝ[X]) :
 
 /-- The sharp grouped-cubic region also exactly classifies the differential operator
 `(N + b + 1/2) ((N + b)^2 + w)`, including the repeated-root boundaries. -/
-theorem preservesPF_aeval_raising_half_shifted_cubic_iff {b w : ℝ} (hw : 0 ≤ w) :
+theorem preservesPF_aeval_raising_half_shifted_cubic_iff {b w : ℝ} :
     (∀ p, IsPFPolynomial p → IsPFPolynomial
       (aeval (Poisson.starCLinearMap 1 X)
         ((X + C (b + 1 / 2)) * ((X + C b) ^ 2 + C w)) p)) ↔
-      -(1 / 2) ≤ b ∧ w ≤ 3 * b + 9 / 4 := by
-  rw [preservesPF_aeval_raising_iff, isPFPolynomial_touchard_half_shifted_cubic_iff hw]
+      -(1 / 2) ≤ b ∧ -(b ^ 2) ≤ w ∧ w ≤ 3 * b + 9 / 4 := by
+  rw [preservesPF_aeval_raising_iff, isPFPolynomial_touchard_half_shifted_cubic_iff]
 
 /-- Polynomials in the raising operator with PF Touchard images preserve PF in every
 row of a recurrence. The source polynomial may vary with the row, and the seed is arbitrary. -/
