@@ -2561,6 +2561,12 @@ public import RealRooted.ExponentialRows.CubicThresholdNewtonSign
 public import RealRooted.ExponentialRows.CubicThresholdObstruction
 public import RealRooted.ExponentialRows.CubicThresholdRows
 
+public import RealRooted.FiniteFreeAdditive.Injectivity
+public import RealRooted.FiniteFreeAdditive.LowerDegreeRootWindow
+public import RealRooted.FiniteFreeAdditive.Strict
+public import RealRooted.RootLocation.Derivative
+public import RealRooted.SimpleRoots.ConstantPerturbation
+
 /-!
 # RealRooted production umbrella
 
@@ -2568,8 +2574,3 @@ This entry point imports every production module and excludes tactic regression
 examples. Use `RealRooted` for the historical broad compatibility surface and
 `RealRooted.Tactic.Examples` for the mandatory regression suite.
 -/
-public import RealRooted.FiniteFreeAdditive.Injectivity
-public import RealRooted.FiniteFreeAdditive.LowerDegreeRootWindow
-public import RealRooted.FiniteFreeAdditive.Strict
-public import RealRooted.RootLocation.Derivative
-public import RealRooted.SimpleRoots.ConstantPerturbation
