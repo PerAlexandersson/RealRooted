@@ -52,6 +52,12 @@ Hints `(thm := name)`, `(degree := D₀)`, `(drop := k)`, `(window := [L, U])` a
 only the successful attempt, and the certificate.  The `rr_row_strictInterl?` variant likewise
 prints the successful strict-interlacing call.
 
+For Poisson updates, `(certificate := cert)` supplies a checked
+`RealRooted.Poisson.RecurrenceCertificate` for the goal's row family. This explicit route
+checks the certificate type and projects its splitting theorem; it does not inspect a
+finite row sample. It is also selectable as `(via := poisson)` and requires the certificate
+hint. The certificate contains the update identity, factor PF proofs and all seed PF proofs.
+
 ## Other front ends
 
 * `rr_row_nonneg_coeffs` and `rr_row_nonneg_coeffs?`: `HasNonnegCoeffs (P t)`, first by the
@@ -426,6 +432,20 @@ private def rowModelRhsDefinitions : TacticM (Array Name) := withMainContext do
   let (_, state) := (collectRowModelDefinitions env moduleIdx name).run {}
   return state.definitions
 
+/-- Coefficient helpers exposed by unfolding the target recurrence once. Only definitions
+from the target sequence's compiled module are visited, and the sequence itself is excluded
+before traversal so its recursive rows cannot be unfolded again. -/
+private def rowModelLhsDefinitions (P : Name) : TacticM (Array Name) := withMainContext do
+  let target ← instantiateMVars (← getMainTarget)
+  let some (_, lhs, _) := target.eq? | return #[]
+  let env ← getEnv
+  let some moduleIdx := env.getModuleIdxFor? P | return #[]
+  let collect : StateM RowModelUnfoldState Unit := do
+    for name in lhs.getUsedConstants do
+      collectRowModelDefinitions env moduleIdx name
+  let (_, state) := collect.run { seen := ({} : NameSet).insert P }
+  return state.definitions
+
 /-- A nested row-model attempt which preserves the enclosing candidate's heartbeat clock. -/
 private def nestedRowModelAttempt (tac : TacticM α) (propagateHeartbeat := true) :
     TacticM (Except MessageData α) := do
@@ -476,11 +496,15 @@ private def closeRowModelIdentity (P : Ident) : TacticM Unit := do
   match ← nestedRowModelAttempt <| evalTactic (← `(tactic| conv_lhs => rw [$P:ident])) with
   | .error err => throwError "row-model unfolding failed at{indentExpr target}\n{err}"
   | .ok _ => pure ()
+  if (← getGoals).isEmpty then return
   if ← nestedRowModelSucceeds (evalTactic (← `(tactic| with_reducible rfl))) then return
-  for rhsDefinition in rhsDefinitions do
+  let lhsDefinitions ← rowModelLhsDefinitions P.getId
+  let definitions := lhsDefinitions.foldl
+    (fun names name => if names.contains name then names else names.push name) rhsDefinitions
+  for definition in definitions do
     discard <| nestedRowModelSucceeds <| evalTactic
-      (← `(tactic| unfold $(mkIdent rhsDefinition):ident))
-  if !(← getGoals).isEmpty && !rhsDefinitions.isEmpty then
+      (← `(tactic| unfold $(mkIdent definition):ident))
+  if !(← getGoals).isEmpty && !definitions.isEmpty then
     if ← nestedRowModelSucceeds (evalTactic (← `(tactic| with_reducible rfl))) then return
     if ← nestedRowModelSucceeds do
         evalTactic (← `(tactic| simp only [Polynomial.C_ofNat]))
@@ -489,7 +513,10 @@ private def closeRowModelIdentity (P : Ident) : TacticM Unit := do
           throwError "constant-coefficient normalization did not close the identity"
       then return
   if !(← getGoals).isEmpty then
-    evalTactic (← `(tactic| rr_cf_identity))
+    let target ← instantiateMVars (← getMainTarget)
+    match ← nestedRowModelAttempt <| evalTactic (← `(tactic| rr_cf_identity)) with
+    | .error err => throwError "row-model recurrence identity failed at{indentExpr target}\n{err}"
+    | .ok _ => pure ()
   unless (← getGoals).isEmpty do
     throwError "row-model recurrence identity left goals"
 
@@ -1292,6 +1319,7 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
       throwError "rr_row_splits: unknown route {v}; the routes are\n\
         {routeNamesForError splitsRoutes}"
   let use (route : Name) : Bool := hints.via.isNone || hints.via == some route
+  let unrestricted := hints.thm.isNone && hints.window.isNone && hints.upper.isNone
   let s ← RouteSearch.new log hints.via
   if ← reuseRoute s false then return { via := some `reuse }
   if use `closedForm then
@@ -1314,11 +1342,10 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
       rowVeto `probe why (some log)
       -- An exactly matching registered model may prove rows that the generic probe rejects,
       -- for example reversed rows that do not interlace.
-      if hints.via.isNone && hints.thm.isNone && hints.window.isNone &&
-          hints.upper.isNone then
+      if hints.via.isNone && unrestricted then
         if let some (P, candidates) ← rowModelCandidates? .direct then
           if (← s.attempt `rowModel (rowModelGoal log P candidates)).isSome then
-            return {}
+            return { via := some `rowModel }
       s.fail m!"rr_row_splits: no strategy (probe: {why})"
   | .closedForm plan =>
       if hints.via.isNone then
@@ -1328,11 +1355,13 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
         if (← s.attempt `closedForm provePlan (what := m!"closedForm plan")).isSome then
           return { via := some `closedForm }
   | .pass => pure ()
-  if hints.via.isNone && hints.thm.isNone && hints.window.isNone &&
-      hints.upper.isNone then
+  if use `rowModel && unrestricted then
     if let some (P, candidates) ← rowModelCandidates? .direct then
       if (← s.attempt `rowModel (rowModelGoal log P candidates)).isSome then
-        return {}
+        return { via := some `rowModel }
+    else if hints.via == some `rowModel then
+      rowVeto `rowModel m!"no registered row model matches the goal" (some log)
+      throwError "rr_row_splits: no registered row model matches the goal"
   else
     rowSkip `rowModel m!"disabled by hints" (some log)
   if ← isDerivLagGoal then
@@ -1588,8 +1617,37 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
     throwError "rr_row_splits: no strategy (probe) for {P}"
   s.fail m!"rr_row_splits: no strategy proves the goal for {P}"
 
-/-- Run the ordinary splitting routes, then project a registered interlacing transfer. -/
+/-- Project splitting from a typed Poisson recurrence certificate. The fully qualified names
+are resolved in the caller's environment, so ordinary row tactics do not import the Poisson
+preservation library. -/
+private def poissonCertificateGoal (cert : Term) : TacticM Unit := do
+  discard introIfForall
+  withMainContext do
+    let witness ← Term.elabTerm cert none
+    Term.synthesizeSyntheticMVarsNoPostponing
+    let witnessType ← whnf (← inferType witness)
+    unless witnessType.isAppOfArity `RealRooted.Poisson.RecurrenceCertificate 1 do
+      throwErrorAt cert "rr_row_splits: expected a Poisson.RecurrenceCertificate"
+    let n ← mkFreshExprMVar (mkConst ``Nat)
+    let proof ← mkAppM `RealRooted.Poisson.RecurrenceCertificate.splits #[witness, n]
+    let goal ← getMainGoal
+    unless ← isDefEq (← inferType proof) (← goal.getType) do
+      throwErrorAt cert "rr_row_splits: the certificate does not match the splitting goal"
+    let proof ← instantiateMVars proof
+    if proof.hasExprMVar then
+      throwErrorAt cert "rr_row_splits: the certificate or row index has unresolved obligations"
+    goal.assign proof
+    replaceMainGoal []
+
+/-- Consume an explicit certificate, or run the ordinary splitting routes and then project
+a registered interlacing transfer. A supplied certificate never falls through to another route. -/
 private def rowSplitsCore (log : RowAttemptLog) (hints : RowHints) : TacticM RowHints := do
+  if let some cert := hints.certificate then
+    match ← rowRoute `poisson (poissonCertificateGoal cert) (some log) with
+    | .ok _ => return { hints with via := some `poisson }
+    | .error err => throwError err
+  if hints.via == some `poisson then
+    throwError "rr_row_splits: the poisson route requires (certificate := cert)"
   match ← rowAttempt (rowSplitsCoreDirect log hints) with
   | .ok result => return result
   | .error directError =>
@@ -1667,10 +1725,10 @@ elab_rules : tactic
         "rr_row_strictInterl"
   | `(tactic| rr_row_splits $hs*) => withMainContext do
     withRowAttemptLog fun log => do
-      discard <| rowSplitsCore log (← parseRowHints hs)
+      discard <| rowSplitsCore log (← parseRowHints hs (allowCertificate := true))
   | `(tactic| rr_row_splits?%$tk $hs*) => withMainContext do
     withRowAttemptLog fun log => do
-      let hints ← parseRowHints hs
+      let hints ← parseRowHints hs (allowCertificate := true)
       rowElabWithHints tk (do return (#[], ← rowSplitsCore log hints)) "rr_row_splits"
 
 end RealRooted.Tactic

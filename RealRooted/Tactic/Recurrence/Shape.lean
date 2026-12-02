@@ -997,6 +997,8 @@ syntax rrRowHint := "(" ident " := " term ")"
 structure RowHints where
   /-- the theorem to apply -/
   thm : Option Name := none
+  /-- an explicit recurrence certificate, accepted only by the splitting front end -/
+  certificate : Option Term := none
   /-- the degree `D₀` of the base row of the shifted sequence -/
   degree : Option Nat := none
   /-- the growth `d` of the degrees -/
@@ -1015,8 +1017,9 @@ structure RowHints where
   the other routes -/
   via : Option Name := none
 
-/-- Parse the hints. -/
-def parseRowHints (hs : Array (TSyntax ``rrRowHint)) : TacticM RowHints := do
+/-- Parse the hints. Only front ends with a certificate consumer enable that hint. -/
+def parseRowHints (hs : Array (TSyntax ``rrRowHint)) (allowCertificate := false) :
+    TacticM RowHints := do
   let mut h : RowHints := {}
   for hint in hs do
     let `(rrRowHint| ($key:ident := $v)) := hint | throwUnsupportedSyntax
@@ -1024,6 +1027,12 @@ def parseRowHints (hs : Array (TSyntax ``rrRowHint)) : TacticM RowHints := do
       let some k := v.raw.isNatLit? | throwErrorAt v "rr_row: expected a numeral"
       return k
     match key.getId with
+    | `certificate =>
+        unless allowCertificate do
+          throwErrorAt key "rr_row: certificate is supported only by rr_row_splits"
+        if h.certificate.isSome then
+          throwErrorAt key "rr_row: supply exactly one certificate"
+        h := { h with certificate := some v }
     | `thm =>
         let some id := (if v.raw.isIdent then some v.raw else none)
           | throwErrorAt v "rr_row: expected a theorem name"
@@ -1041,14 +1050,21 @@ def parseRowHints (hs : Array (TSyntax ``rrRowHint)) : TacticM RowHints := do
         match v with
         | `([$l, $u]) => h := { h with window := some (l, u) }
         | _ => throwErrorAt v "rr_row: expected a window `[L, U]`"
-    | k => throwErrorAt key "rr_row: unknown hint {k}; the hints are thm, degree, growth, \
-        drop, ratio, half, window, upper and via"
+    | k => throwErrorAt key "rr_row: unknown hint {k}; the hints are thm, certificate, \
+        degree, growth, drop, ratio, half, window, upper and via"
+  if let some cert := h.certificate then
+    if h.thm.isSome || h.degree.isSome || h.growth.isSome || h.drop.isSome ||
+        h.ratio.isSome || h.half.isSome || h.window.isSome || h.upper.isSome then
+      throwErrorAt cert "rr_row_splits: certificate cannot be combined with recurrence hints"
+    if h.via.isSome && h.via != some `poisson then
+      throwErrorAt cert "rr_row_splits: certificate requires the poisson route"
   return h
 
 /-- The hints as syntax, for printed certificates. -/
 def RowHints.toSyntax (h : RowHints) : TacticM (Array (TSyntax ``rrRowHint)) := do
   let mut out := #[]
   if let some v := h.via then out := out.push (← `(rrRowHint| (via := $(mkIdent v))))
+  if let some c := h.certificate then out := out.push (← `(rrRowHint| (certificate := $c)))
   if let some t := h.thm then out := out.push (← `(rrRowHint| (thm := $(mkIdent t))))
   if let some d := h.degree then out := out.push (← `(rrRowHint| (degree := $(rowNumLit d))))
   if let some d := h.growth then out := out.push (← `(rrRowHint| (growth := $(rowNumLit d))))

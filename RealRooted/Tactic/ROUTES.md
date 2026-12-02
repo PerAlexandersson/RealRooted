@@ -14,6 +14,34 @@ Set `rr.row.disable` to a comma-separated list of route names to skip, for examp
 Read each row as a goal shape and its main theorem(s). The route sections record
 side conditions, implementing modules, and regression examples.
 
+## `rr_row_splits`
+
+| # | route | proves | main theorem(s) |
+|---:|---|---|---|
+| 1 | `poisson` (pseudo) | (P n).Splits from a supplied Poisson recurrence certificate. | `Poisson.RecurrenceCertificate.splits` |
+| 2 | `reuse` | Splits, StrictInterl, or Interlaces for rows of the same sequence | `Interlaces.toStrictInterl`, `StrictInterl.toInterlaces` |
+| 3 | `variableDelay` | StrictInterl, Interlaces, Splits, or HasNonnegCoeffs. | `strictInterl_of_fixedDelay_recurrence`, `strictInterl_of_scaled_fixedDelay_recurrence`, `hasNonnegCoeffs_of_scaled_fixedDelay_recurrence`, `strictInterl_of_constant_prefix_fixed_delay_recurrence`, `hasNonnegCoeffs_of_constant_prefix_fixed_delay_recurrence` |
+| 4 | `derivativeXMul` | (P n).Splits | `splits_of_mul_derivative_X_mul_sequence` |
+| 5 | `factorPower` | (P n).Splits | `eq_pow_mul_of_factoredThreeTerm` |
+| 6 | `delayedProduct` | (P n).Splits | `productSequence_splits` |
+| 7 | `probe` (pseudo) | No conclusion; this is an exact-arithmetic rejection pass. | — |
+| 8 | `closedForm` | Interlaces (P n) (P (n + 1)) or (P n).Splits, according to the front end. | `Interlaces.pow_mul_of_linear_remainder`, `Interlaces.pow_mul_of_quadratic_remainder`, `splits_C_add_C_mul_X_add_C_mul_X_sq`, `splits_palindromic_quartic` |
+| 9 | `rowModel` (pseudo) | The conclusion advertised by a matching registered row-model theorem. | — |
+| 10 | `halfGrowth` | Interlaces, StrictInterl, or Splits for half-growth rows. | `derivLag_strictInterl_of_nonnegCoeffs`, `derivLag_strictInterl_of_nonnegCoeffs_half`, `threeTermHalf_ne_zero_and_splits` |
+| 11 | `pathPower` | Interlaces consecutive rows or Splits for a path-power model. | `strictInterl_pathPowerCliquePolynomial_add`, `strictInterl_reciprocalShift_pathPowerCliquePolynomial`, `splits_pathPowerCliquePolynomial`, `splits_reciprocalShift_pathPowerCliquePolynomial` |
+| 12 | `lowerOrder` | Interlaces consecutive rows, with a splitting projection. | `threeTerm_rec_of_remainder` |
+| 13 | `thresholdOrbit` | (P n).Splits | `HaglundZhang.splits_orbit_sum`, `GustafssonSolus.splits_orbit_sum` |
+| 14 | `parityProduct` | Interlaces (P n) (P (n + 1)) or (P n).Splits. | `eq_parityProduct_of_thirdOrderRecurrence`, `interlaces_of_parityProduct`, `splits_of_parityProduct` |
+| 15 | `lagFeedback` | (P n).Splits | `splits_of_lagFeedback`, `splits_of_lagFeedback_sub` |
+| 16 | `subseq` | Splitting, a natural-degree identity, or a positive leading coefficient. | `productSequence_splits`, `threeTermPos_natDegree`, `productSequence_natDegree_of_constant_degree` |
+| 17 | `linearFactors` | (P n).Splits | `productSequence_ne_zero_and_splits` |
+| 18 | `splitFactors` | (P n).Splits | `productSequence_splits` |
+| 19 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
+| 20 | `nextRow` | (P n).Splits | `productSequence_interlaces`, `derivativeRecurrence_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_eval_nonpos` |
+| 21 | `degreePattern` | (P n).Splits or StrictInterl (P n) (P (n + 1)). | `derivativeRecurrence_splits_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_half_degree`, `derivativeRecurrence_strictInterl_of_floor_half_degree` |
+| 22 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
+| 23 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
+
 ## `rr_row_interlaces`
 
 | # | route | proves | main theorem(s) |
@@ -42,33 +70,6 @@ side conditions, implementing modules, and regression examples.
 | 22 | `movingWindow` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_mem_Icc_mono_div` |
 | 23 | `movingUpper` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_le_mono_div` |
 | 24 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
-
-## `rr_row_splits`
-
-| # | route | proves | main theorem(s) |
-|---:|---|---|---|
-| 1 | `reuse` | Splits, StrictInterl, or Interlaces for rows of the same sequence | `Interlaces.toStrictInterl`, `StrictInterl.toInterlaces` |
-| 2 | `variableDelay` | StrictInterl, Interlaces, Splits, or HasNonnegCoeffs. | `strictInterl_of_fixedDelay_recurrence`, `strictInterl_of_scaled_fixedDelay_recurrence`, `hasNonnegCoeffs_of_scaled_fixedDelay_recurrence`, `strictInterl_of_constant_prefix_fixed_delay_recurrence`, `hasNonnegCoeffs_of_constant_prefix_fixed_delay_recurrence` |
-| 3 | `derivativeXMul` | (P n).Splits | `splits_of_mul_derivative_X_mul_sequence` |
-| 4 | `factorPower` | (P n).Splits | `eq_pow_mul_of_factoredThreeTerm` |
-| 5 | `delayedProduct` | (P n).Splits | `productSequence_splits` |
-| 6 | `probe` (pseudo) | No conclusion; this is an exact-arithmetic rejection pass. | — |
-| 7 | `closedForm` | Interlaces (P n) (P (n + 1)) or (P n).Splits, according to the front end. | `Interlaces.pow_mul_of_linear_remainder`, `Interlaces.pow_mul_of_quadratic_remainder`, `splits_C_add_C_mul_X_add_C_mul_X_sq`, `splits_palindromic_quartic` |
-| 8 | `rowModel` (pseudo) | The conclusion advertised by a matching registered row-model theorem. | — |
-| 9 | `halfGrowth` | Interlaces, StrictInterl, or Splits for half-growth rows. | `derivLag_strictInterl_of_nonnegCoeffs`, `derivLag_strictInterl_of_nonnegCoeffs_half`, `threeTermHalf_ne_zero_and_splits` |
-| 10 | `pathPower` | Interlaces consecutive rows or Splits for a path-power model. | `strictInterl_pathPowerCliquePolynomial_add`, `strictInterl_reciprocalShift_pathPowerCliquePolynomial`, `splits_pathPowerCliquePolynomial`, `splits_reciprocalShift_pathPowerCliquePolynomial` |
-| 11 | `lowerOrder` | Interlaces consecutive rows, with a splitting projection. | `threeTerm_rec_of_remainder` |
-| 12 | `thresholdOrbit` | (P n).Splits | `HaglundZhang.splits_orbit_sum`, `GustafssonSolus.splits_orbit_sum` |
-| 13 | `parityProduct` | Interlaces (P n) (P (n + 1)) or (P n).Splits. | `eq_parityProduct_of_thirdOrderRecurrence`, `interlaces_of_parityProduct`, `splits_of_parityProduct` |
-| 14 | `lagFeedback` | (P n).Splits | `splits_of_lagFeedback`, `splits_of_lagFeedback_sub` |
-| 15 | `subseq` | Splitting, a natural-degree identity, or a positive leading coefficient. | `productSequence_splits`, `threeTermPos_natDegree`, `productSequence_natDegree_of_constant_degree` |
-| 16 | `linearFactors` | (P n).Splits | `productSequence_ne_zero_and_splits` |
-| 17 | `splitFactors` | (P n).Splits | `productSequence_splits` |
-| 18 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
-| 19 | `nextRow` | (P n).Splits | `productSequence_interlaces`, `derivativeRecurrence_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_eval_nonpos` |
-| 20 | `degreePattern` | (P n).Splits or StrictInterl (P n) (P (n + 1)). | `derivativeRecurrence_splits_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_half_degree`, `derivativeRecurrence_strictInterl_of_floor_half_degree` |
-| 21 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
-| 22 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
 
 ## `rr_row_strictInterl`
 
@@ -154,6 +155,16 @@ side conditions, implementing modules, and regression examples.
 
 # Route details
 
+## `poisson` (pseudo)
+
+- **Summary:** Replay explicit Poisson update data, including every seed and factor PF proof.
+- **Side conditions:** A certificate term of type Poisson.RecurrenceCertificate P. No parameter
+  inference, nonzero or interlacing conclusion. Without the certificate hint this route is not
+  attempted.
+- **Module:** `RealRooted.Tactic.Row.Frontend`
+- **Regression examples:** `RealRooted.Tactic.Examples.PoissonReplay`,
+  `RealRooted.Tactic.Examples.PoissonCubic`
+
 ## `reuse`
 
 - **Summary:** Reuse an interlacing certificate already in scope, certifying a strict
@@ -185,7 +196,8 @@ side conditions, implementing modules, and regression examples.
 - **Summary:** Pseudo-route applying an exact-filtered rr_row_model declaration.
 - **Side conditions:** A compatible model, offset, exact base rows, and transfer proof.
 - **Module:** `RealRooted.Tactic.Row.Frontend`
-- **Regression examples:** `RealRooted.Tactic.Examples.RowModelFamilies`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowModelFamilies`,
+  `RealRooted.Tactic.Examples.TransformReplay`
 
 ## `variableDelay`
 
