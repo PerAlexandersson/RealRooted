@@ -861,6 +861,8 @@ public import RealRooted.GraceHalfPlane
 public import RealRooted.Graph.AcyclicOrientation
 public import RealRooted.Graph.AllOrientationSink
 public import RealRooted.Graph.AllOrientationSinkIdentity
+public import RealRooted.Graph.BiasedSinkConverse
+public import RealRooted.Graph.BiasedSinks
 public import RealRooted.Graph.ChordalAcyclicSink
 public import RealRooted.Graph.ClawFree
 public import RealRooted.Graph.FiniteDegree
@@ -870,13 +872,17 @@ public import RealRooted.Graph.IndependencePolynomial.CliqueDeletion
 public import RealRooted.Graph.IndependencePolynomial.CliqueDeletionCompatibility
 public import RealRooted.Graph.IndependencePolynomial.Multivariate
 public import RealRooted.Graph.IndependencePolynomial.Recurrence
+public import RealRooted.Graph.IndependentChoices
+public import RealRooted.Graph.IndicatorPolynomial
 public import RealRooted.Graph.LeakeRyder
+public import RealRooted.Graph.LocalChoiceMarginals
 public import RealRooted.Graph.MatchingPolynomial
 public import RealRooted.Graph.MatchingPolynomial.Multivariate
 public import RealRooted.Graph.MatchingVertexInterlacing
 public import RealRooted.Graph.MinimaForest
 public import RealRooted.Graph.MinimaLocalOrder
 public import RealRooted.Graph.MinimaPolynomial
+public import RealRooted.Graph.MutualChoices
 public import RealRooted.Gurvits
 public import RealRooted.Gurvits.Capacity
 public import RealRooted.Gurvits.Univariate
