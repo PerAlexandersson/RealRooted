@@ -2704,3 +2704,6 @@ public import RealRooted.Mathlib.RingTheory.IteratedLaurentSeries
 public import RealRooted.Mathlib.RingTheory.IteratedLaurentSeries.Polynomial
 public import RealRooted.Mathlib.RingTheory.LaurentSeries.Geometric
 public import RealRooted.MultivariateStability.MorrisConstantTerm
+public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.TypeIZeroFree
+public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.ZeroFree
+public import RealRooted.MultivariateStability.MorrisSpecialization
