@@ -2504,6 +2504,8 @@ public import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
 public import RealRooted.Recurrence.Transform
 public import RealRooted.Transforms.ReverseHermiteTransport
 public import RealRooted.Transforms.PoissonTransport
+public import RealRooted.Transforms.FallingFactorialTransport
+public import RealRooted.Transforms.TouchardTransport
 
 /-!
 # RealRooted production umbrella
