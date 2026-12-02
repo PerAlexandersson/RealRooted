@@ -27,34 +27,10 @@ namespace RealRooted.PathPowerRows
 
 private abbrev Q := RealRooted.pathPowerCliquePolynomial
 
-private theorem Q_rec (k m : ℕ) (hk : 2 ≤ k) :
-    Q k (m + k) = Q k (m + k - 1) + X * Q k m := by
-  exact RealRooted.pathPowerCliquePolynomial_add_lag k m hk
-
 private theorem Q_three_rec (m : ℕ) :
     Q 3 (m + 3) = Q 3 (m + 2) + X * Q 3 m := by
-  simpa only [show m + 3 - 1 = m + 2 by lia] using Q_rec 3 m (by norm_num)
-
-private theorem Q_three_gap_three (m : ℕ) :
-    Q 3 (m + 9) =
-      (1 + 3 * X) * Q 3 (m + 6) - 3 * X ^ 2 * Q 3 (m + 3) +
-        X ^ 3 * Q 3 m :=
-  RealRooted.PathPowerGap.pathPowerCliquePolynomial_three_gap_three m
-
-private theorem Q_three_gap_two (m : ℕ) :
-    Q 3 (m + 6) = Q 3 (m + 4) + 2 * X * Q 3 (m + 2) + X ^ 2 * Q 3 m :=
-  RealRooted.PathPowerGap.pathPowerCliquePolynomial_three_gap_two m
-
-private theorem Q_four_gap_three (m : ℕ) :
-    Q 4 (m + 12) = Q 4 (m + 9) + 3 * X * Q 4 (m + 6) +
-      3 * X ^ 2 * Q 4 (m + 3) + X ^ 3 * Q 4 m :=
-  RealRooted.PathPowerGap.pathPowerCliquePolynomial_four_gap_three m
-
-private theorem Q_four_gap_four (m : ℕ) :
-    Q 4 (m + 16) =
-      (1 + 4 * X) * Q 4 (m + 12) - 6 * X ^ 2 * Q 4 (m + 8) +
-        4 * X ^ 3 * Q 4 (m + 4) - X ^ 4 * Q 4 m :=
-  RealRooted.PathPowerGap.pathPowerCliquePolynomial_four_gap_four m
+  simpa only [show m + 3 - 1 = m + 2 by lia] using
+    RealRooted.pathPowerCliquePolynomial_add_lag 3 m (by norm_num)
 
 /-- The third-section Graeffe recurrence for the cubic path-power family. -/
 theorem pathPowerCliquePolynomial_three_gap_three (m : ℕ) :
@@ -62,7 +38,7 @@ theorem pathPowerCliquePolynomial_three_gap_three (m : ℕ) :
       (1 + 3 * X) * RealRooted.pathPowerCliquePolynomial 3 (m + 6) -
         3 * X ^ 2 * RealRooted.pathPowerCliquePolynomial 3 (m + 3) +
           X ^ 3 * RealRooted.pathPowerCliquePolynomial 3 m :=
-  Q_three_gap_three m
+  RealRooted.PathPowerGap.pathPowerCliquePolynomial_three_gap_three m
 
 /-- The even-section Graeffe recurrence for the cubic path-power family. -/
 theorem pathPowerCliquePolynomial_three_gap_two (m : ℕ) :
@@ -70,7 +46,7 @@ theorem pathPowerCliquePolynomial_three_gap_two (m : ℕ) :
       RealRooted.pathPowerCliquePolynomial 3 (m + 4) +
         2 * X * RealRooted.pathPowerCliquePolynomial 3 (m + 2) +
           X ^ 2 * RealRooted.pathPowerCliquePolynomial 3 m :=
-  Q_three_gap_two m
+  RealRooted.PathPowerGap.pathPowerCliquePolynomial_three_gap_two m
 
 /-- The third-section Graeffe recurrence for the quartic path-power family. -/
 theorem pathPowerCliquePolynomial_four_gap_three (m : ℕ) :
@@ -79,7 +55,7 @@ theorem pathPowerCliquePolynomial_four_gap_three (m : ℕ) :
         3 * X * RealRooted.pathPowerCliquePolynomial 4 (m + 6) +
           3 * X ^ 2 * RealRooted.pathPowerCliquePolynomial 4 (m + 3) +
             X ^ 3 * RealRooted.pathPowerCliquePolynomial 4 m :=
-  Q_four_gap_three m
+  RealRooted.PathPowerGap.pathPowerCliquePolynomial_four_gap_three m
 
 /-- The fourth-section Graeffe recurrence for the quartic path-power family. -/
 theorem pathPowerCliquePolynomial_four_gap_four (m : ℕ) :
@@ -88,7 +64,7 @@ theorem pathPowerCliquePolynomial_four_gap_four (m : ℕ) :
         6 * X ^ 2 * RealRooted.pathPowerCliquePolynomial 4 (m + 8) +
           4 * X ^ 3 * RealRooted.pathPowerCliquePolynomial 4 (m + 4) -
             X ^ 4 * RealRooted.pathPowerCliquePolynomial 4 m :=
-  Q_four_gap_four m
+  RealRooted.PathPowerGap.pathPowerCliquePolynomial_four_gap_four m
 
 private theorem Q_zero : Q 3 0 = 1 := by
   ext i
@@ -139,59 +115,6 @@ private theorem degree_Q_three_one_le (n : ℕ) : (Q 3 n).natDegree ≤ n := by
     (RealRooted.pathPowerCliquePolynomial_subsequence_natDegree_le
       3 1 0 n (by norm_num) (by norm_num) (by norm_num))
 
-/-- Reflection of the two linear initial rows. -/
-private theorem reflect_linear_rows :
-    reflect 1 (1 + 3 * X : ℝ[X]) = 3 + X ∧
-    reflect 1 (1 + 4 * X : ℝ[X]) = 4 + X := by
-  simp [← C_ofNat, reflect_X, add_comm]
-
-private theorem reflect_three_X_sq : reflect 2 (3 * X ^ 2 : ℝ[X]) = 3 := by
-  simp [← C_ofNat]
-
-private theorem reflect_six_X_sq : reflect 2 (6 * X ^ 2 : ℝ[X]) = 6 := by
-  simp [← C_ofNat]
-
-private theorem reflect_four_X_cube : reflect 3 (4 * X ^ 3 : ℝ[X]) = 4 := by
-  simp [← C_ofNat]
-
-private theorem reflect_X_cube : reflect 3 (X ^ 3 : ℝ[X]) = 1 := by simp
-
-private theorem reflect_X_four : reflect 4 (X ^ 4 : ℝ[X]) = 1 := by simp
-
-/-- Reflection fixes these scalar multiples of the linear monomial. -/
-private theorem reflect_linear_monomials :
-    reflect 2 (2 * X : ℝ[X]) = 2 * X ∧
-    reflect 2 (3 * X : ℝ[X]) = 3 * X := by
-  simp [← C_ofNat, reflect_X]
-
-private theorem reflect_three_X_sq_padded :
-    reflect 3 (3 * X ^ 2 : ℝ[X]) = 3 * X := by
-  simp [← C_ofNat]
-
-private theorem reflect_X_sq_padded : reflect 3 (X ^ 2 : ℝ[X]) = X := by
-  simp
-
-private theorem reflect_X_cube_padded : reflect 4 (X ^ 3 : ℝ[X]) = X := by
-  simp
-
-private theorem reflect_X_padded : reflect 3 (X : ℝ[X]) = X ^ 2 := by
-  simp [reflect_X]
-
-private theorem reflect_four_X_middle : reflect 2 (4 * X : ℝ[X]) = 4 * X := by
-  simp [← C_ofNat, reflect_X]
-
-private theorem reflect_two_X_six : reflect 2 (6 * X : ℝ[X]) = 6 * X := by
-  simp [← C_ofNat, reflect_X]
-
-private theorem reflect_two_X_five : reflect 2 (5 * X : ℝ[X]) = 5 * X := by
-  simp [← C_ofNat, reflect_X]
-
-/-- Reflections of the two monomials in the cubic shift. -/
-private theorem reflect_cubic_monomials :
-    reflect 3 (9 * X : ℝ[X]) = 9 * X ^ 2 ∧
-    reflect 3 (15 * X ^ 2 : ℝ[X]) = 15 * X := by
-  simp [← C_ofNat, reflect_X]
-
 private theorem reflected_three_gap_three (c n : ℕ) (hc : c = 0 ∨ c = 2) :
     RealRooted.reciprocalShift (n + 3) (Q 3 (3 * (n + 3) + c)) =
       (3 + X) * RealRooted.reciprocalShift (n + 2) (Q 3 (3 * (n + 2) + c)) -
@@ -200,7 +123,9 @@ private theorem reflected_three_gap_three (c n : ℕ) (hc : c = 0 ∨ c = 2) :
   rw [show 3 * (n + 3) + c = (3 * n + c) + 9 by lia,
     show 3 * (n + 2) + c = (3 * n + c) + 6 by lia,
     show 3 * (n + 1) + c = (3 * n + c) + 3 by lia]
-  rw [RealRooted.reciprocalShift, Q_three_gap_three, reflect_add, reflect_sub]
+  simp only [Q]
+  rw [RealRooted.reciprocalShift, pathPowerCliquePolynomial_three_gap_three,
+    reflect_add, reflect_sub]
   rw [show 3 * n + c + 6 = 3 * (n + 2) + c by lia,
     show 3 * n + c + 3 = 3 * (n + 1) + c by lia]
   rw [show n + 3 = 1 + (n + 2) by lia,
@@ -209,7 +134,8 @@ private theorem reflected_three_gap_three (c n : ℕ) (hc : c = 0 ∨ c = 2) :
     reflect_mul _ _ (by compute_degree!) (degree_Q_three_three_le c (n + 1) hc)]
   rw [show 2 + (n + 1) = 3 + n by lia,
     reflect_mul _ _ (by compute_degree!) (degree_Q_three_three_le c n hc)]
-  rw [reflect_linear_rows.1, reflect_three_X_sq, reflect_X_cube]
+  simp only [← C_ofNat, reflect_add, reflect_one, pow_one, reflect_C_mul, reflect_X,
+    Std.le_refl, revAt_le, tsub_self, pow_zero, mul_one, reflect_monomial, one_mul]
   simp only [RealRooted.reciprocalShift]
   ring
 
@@ -221,7 +147,8 @@ private theorem reflected_three_gap_two (n : ℕ) :
   rw [show 2 * (n + 3) = 2 * n + 6 by lia,
     show 2 * (n + 2) = 2 * n + 4 by lia,
     show 2 * (n + 1) = 2 * n + 2 by lia]
-  rw [RealRooted.reciprocalShift, Q_three_gap_two, reflect_add, reflect_add]
+  simp only [Q]
+  rw [RealRooted.reciprocalShift, pathPowerCliquePolynomial_three_gap_two, reflect_add, reflect_add]
   rw [show 2 * n + 4 = 2 * (n + 2) by lia,
     show 2 * n + 2 = 2 * (n + 1) by lia]
   rw [show n + 3 = (n + 2) + 1 by lia,
@@ -230,7 +157,8 @@ private theorem reflected_three_gap_two (n : ℕ) :
     reflect_mul _ _ (by compute_degree!) (degree_Q_three_two_le (n + 1))]
   rw [show 2 + (n + 1) = 3 + n by lia,
     reflect_mul _ _ (by compute_degree!) (degree_Q_three_two_le n)]
-  rw [reflect_linear_monomials.1, reflect_X_sq_padded]
+  simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
+    Nat.add_one_sub_one, pow_one, reflect_monomial, Nat.reduceLeDiff, Nat.reduceSub]
   simp only [RealRooted.reciprocalShift]
   ring
 
@@ -244,7 +172,9 @@ private theorem reflected_four_gap_three (n : ℕ) :
     show 3 * (n + 3) = 3 * n + 9 by lia,
     show 3 * (n + 2) = 3 * n + 6 by lia,
     show 3 * (n + 1) = 3 * n + 3 by lia]
-  rw [RealRooted.reciprocalShift, Q_four_gap_three, reflect_add, reflect_add,
+  simp only [Q]
+  rw [RealRooted.reciprocalShift, pathPowerCliquePolynomial_four_gap_three,
+    reflect_add, reflect_add,
     reflect_add]
   rw [show 3 * n + 9 = 3 * (n + 3) by lia,
     show 3 * n + 6 = 3 * (n + 2) by lia,
@@ -257,7 +187,8 @@ private theorem reflected_four_gap_three (n : ℕ) :
     reflect_mul _ _ (by compute_degree!) (degree_Q_four_three_le (n + 1))]
   rw [show 3 + (n + 1) = 4 + n by lia,
     reflect_mul _ _ (by compute_degree!) (degree_Q_four_three_le n)]
-  rw [reflect_linear_monomials.2, reflect_three_X_sq_padded, reflect_X_cube_padded]
+  simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
+    Nat.add_one_sub_one, pow_one, reflect_monomial, Nat.reduceLeDiff, Nat.reduceSub]
   simp only [RealRooted.reciprocalShift]
   ring
 
@@ -271,7 +202,8 @@ private theorem reflected_four_gap_four (n : ℕ) :
     show 4 * (n + 3) = 4 * n + 12 by lia,
     show 4 * (n + 2) = 4 * n + 8 by lia,
     show 4 * (n + 1) = 4 * n + 4 by lia]
-  rw [RealRooted.reciprocalShift, Q_four_gap_four, reflect_sub, reflect_add,
+  simp only [Q]
+  rw [RealRooted.reciprocalShift, pathPowerCliquePolynomial_four_gap_four, reflect_sub, reflect_add,
     reflect_sub]
   rw [show 4 * n + 12 = 4 * (n + 3) by lia,
     show 4 * n + 8 = 4 * (n + 2) by lia,
@@ -284,7 +216,8 @@ private theorem reflected_four_gap_four (n : ℕ) :
     reflect_mul _ _ (by compute_degree!) (degree_Q_four_four_le (n + 1))]
   rw [show 3 + (n + 1) = 4 + n by lia,
     reflect_mul _ _ (by compute_degree!) (degree_Q_four_four_le n)]
-  rw [reflect_linear_rows.2, reflect_six_X_sq, reflect_four_X_cube, reflect_X_four]
+  simp only [← C_ofNat, reflect_add, reflect_one, pow_one, reflect_C_mul, reflect_X,
+    Std.le_refl, revAt_le, tsub_self, pow_zero, mul_one, reflect_monomial, one_mul]
   simp only [RealRooted.reciprocalShift]
   ring
 
@@ -299,7 +232,7 @@ private theorem reflected_three_gap_one_padded (n : ℕ) :
   rw [show (n + 3) + 1 = 3 + (n + 1) by lia,
     reflect_mul _ _ (by compute_degree!) ((degree_Q_three_one_le n).trans (by lia))]
   simp only [RealRooted.reciprocalShift]
-  rw [reflect_X_padded]
+  simp only [reflect_X, Nat.one_le_ofNat, revAt_le, Nat.add_one_sub_one, add_left_inj]
   ring
 
 /-- OEIS A109955, copied from its pure-lag row recurrence. -/
@@ -370,7 +303,8 @@ theorem a109955_eq_reciprocalShift (n : ℕ) :
         ring
       · norm_num [a109955, Q, RealRooted.pathPowerCliquePolynomial,
           RealRooted.reciprocalShift, Finset.sum_range_succ]
-        rw [reflect_four_X_middle]
+        simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
+          Nat.add_one_sub_one, pow_one]
         ring
       · rw [a109955, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
         exact (reflected_three_gap_three 0 n (Or.inl rfl)).symm
@@ -392,9 +326,9 @@ theorem a127893_eq_reciprocalShift (n : ℕ) :
             Polynomial.revAt_eq_self_of_lt, coeff_add, coeff_mul, coeff_X]
       · norm_num [a127893, Q, RealRooted.pathPowerCliquePolynomial,
           RealRooted.reciprocalShift, Finset.sum_range_succ]
-        rw [reflect_two_X_six,
-          show ((Nat.choose 4 2 : ℕ) : ℝ[X]) = 6 by norm_num [Nat.choose],
-          reflect_six_X_sq]
+        simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
+          Nat.add_one_sub_one, pow_one, Nat.choose, add_zero, Nat.reduceAdd, Nat.cast_ofNat,
+          reflect_monomial, Std.le_refl, tsub_self, pow_zero, mul_one]
         ring
       · rw [a127893, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
         exact (reflected_three_gap_three 2 n (Or.inr rfl)).symm
@@ -445,13 +379,14 @@ theorem a109960_eq_reciprocalShift (n : ℕ) :
             coeff_X, coeff_X_pow]
       · norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial,
           RealRooted.reciprocalShift, Finset.sum_range_succ]
-        rw [reflect_two_X_five]
+        simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
+          Nat.add_one_sub_one, pow_one]
         ring
       · norm_num [a109960, Q, RealRooted.pathPowerCliquePolynomial,
           RealRooted.reciprocalShift, Finset.sum_range_succ]
-        rw [reflect_cubic_monomials.1,
-          show ((Nat.choose 6 2 : ℕ) : ℝ[X]) = 15 by norm_num [Nat.choose],
-          reflect_cubic_monomials.2]
+        simp only [← C_ofNat, reflect_C_mul, reflect_X, Nat.one_le_ofNat, revAt_le,
+          Nat.add_one_sub_one, Nat.choose, add_zero, Nat.reduceAdd, Nat.cast_ofNat,
+          reflect_monomial, Nat.reduceLeDiff, Nat.reduceSub, pow_one]
         ring
       · rw [a109960, ih (n + 3) (by lia), ih (n + 2) (by lia),
           ih (n + 1) (by lia), ih n (by lia)]

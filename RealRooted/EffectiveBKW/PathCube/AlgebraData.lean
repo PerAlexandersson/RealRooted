@@ -21,11 +21,8 @@ def polyOne : IntPoly2 :=
 
 /-- Scalar interpretation of the list expression one. -/
 theorem eval_polyOne (t b : ℝ) : polyOne.eval t b = 1 := by
-  simp only [polyOne, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
-    BigDescents321.SmallCases.ofList_cons, BigDescents321.SmallCases.ofList_nil,
-    Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_zero]
-  ring
+  norm_num [polyOne, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
+    BigDescents321.SmallCases.ofList_cons]
 
 /-- Integer-list expression for the scalar t. -/
 def polyT : IntPoly2 :=
@@ -33,11 +30,8 @@ def polyT : IntPoly2 :=
 
 /-- Scalar interpretation of the list expression t. -/
 theorem eval_polyT (t b : ℝ) : polyT.eval t b = t := by
-  simp only [polyT, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
-    BigDescents321.SmallCases.ofList_cons, BigDescents321.SmallCases.ofList_nil,
-    Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_zero]
-  ring
+  norm_num [polyT, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
+    BigDescents321.SmallCases.ofList_cons]
 
 /-- Integer-list expression for the scalar b. -/
 def polyB : IntPoly2 :=
@@ -45,11 +39,8 @@ def polyB : IntPoly2 :=
 
 /-- Scalar interpretation of the list expression b. -/
 theorem eval_polyB (t b : ℝ) : polyB.eval t b = b := by
-  simp only [polyB, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
-    BigDescents321.SmallCases.ofList_cons, BigDescents321.SmallCases.ofList_nil,
-    Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_zero]
-  ring
+  norm_num [polyB, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
+    BigDescents321.SmallCases.ofList_cons]
 
 /-- Integer-list expression for the scalar s. -/
 def polyS : IntPoly2 :=
@@ -60,11 +51,8 @@ noncomputable def scalarS (t : ℝ) : ℝ := 1 + 3 * t
 
 /-- Scalar interpretation of the list expression s. -/
 theorem eval_polyS (t b : ℝ) : polyS.eval t b = scalarS t := by
-  simp only [polyS, scalarS, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
-    BigDescents321.SmallCases.ofList_cons, BigDescents321.SmallCases.ofList_nil,
-    Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_zero]
-  ring
+  norm_num [polyS, scalarS, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
+    BigDescents321.SmallCases.ofList_cons]
 
 /-- Integer-list expression for the scalar e. -/
 def polyE : IntPoly2 :=
@@ -279,12 +267,8 @@ theorem exprG1_check : exprG1.eqCheck
 /-- Interpretation of the removed positive factor for G1. -/
 theorem eval_factorG1 (t b : ℝ) :
     factorG1.eval t b = (-t) ^ 0 * (1 - t) ^ 0 := by
-  simp only [factorG1, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
-    BigDescents321.SmallCases.ofList_cons,
-    BigDescents321.SmallCases.ofList_nil, Polynomial.eval_add,
-    Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_zero]
-  ring
+  norm_num [factorG1, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
+    BigDescents321.SmallCases.ofList_cons]
 
 /-- The reduction identity holds on the resolvent curve. -/
 theorem eval_exprG1 {t b : ℝ} (hc : curve.eval t b = 0) :
@@ -321,11 +305,8 @@ theorem exprG2_check : exprG2.eqCheck
 /-- Interpretation of the removed positive factor for G2. -/
 theorem eval_factorG2 (t b : ℝ) :
     factorG2.eval t b = (-t) ^ 2 * (1 - t) ^ 2 := by
-  simp only [factorG2, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
-    BigDescents321.SmallCases.ofList_cons,
-    BigDescents321.SmallCases.ofList_nil, Polynomial.eval_add,
-    Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_zero]
+  norm_num [factorG2, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
+    BigDescents321.SmallCases.ofList_cons]
   ring
 
 /-- The reduction identity holds on the resolvent curve. -/
@@ -364,11 +345,8 @@ theorem exprWIND_check : exprWIND.eqCheck
 /-- Interpretation of the removed positive factor for WIND. -/
 theorem eval_factorWIND (t b : ℝ) :
     factorWIND.eval t b = (-t) ^ 3 * (1 - t) ^ 2 := by
-  simp only [factorWIND, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
-    BigDescents321.SmallCases.ofList_cons,
-    BigDescents321.SmallCases.ofList_nil, Polynomial.eval_add,
-    Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_zero]
+  norm_num [factorWIND, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
+    BigDescents321.SmallCases.ofList_cons]
   ring
 
 /-- The reduction identity holds on the resolvent curve. -/
@@ -407,12 +385,7 @@ theorem exprCPOS_check : exprCPOS.eqCheck
 /-- Interpretation of the removed positive factor for CPOS. -/
 theorem eval_factorCPOS (t b : ℝ) :
     factorCPOS.eval t b = (-t) ^ 0 * (1 - t) ^ 0 := by
-  simp only [factorCPOS, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
-    BigDescents321.SmallCases.ofList_cons,
-    BigDescents321.SmallCases.ofList_nil, Polynomial.eval_add,
-    Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_zero]
-  ring
+  exact eval_factorG1 t b
 
 /-- The reduction identity holds on the resolvent curve. -/
 theorem eval_exprCPOS {t b : ℝ} (hc : curve.eval t b = 0) :
@@ -435,6 +408,5 @@ def quotientFACT : IntPoly2 :=
 theorem exprFACT_check : exprFACT.eqCheck
     (quotientFACT.mul curve) = true := by
   decide +kernel
-
 
 end RealRooted.EffectiveBKW.PathCube

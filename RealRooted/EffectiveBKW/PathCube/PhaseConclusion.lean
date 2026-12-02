@@ -81,53 +81,23 @@ theorem row_splits_nodup_of_sine_error {l u : ℝ} (hlu : l < u)
     rw [hcos] at he
     have hscale : 0 < Real.sin (θ (s j)) * (R (s j))⁻¹ ^ (n + 1) :=
       mul_pos (hsin _ ht) (pow_pos (inv_pos.mpr (hR _ ht)) _)
-    have hsign : (-1 : ℝ) ^ (j.val : ℤ) = 1 ∨ (-1 : ℝ) ^ (j.val : ℤ) = -1 := by
-      rw [neg_one_zpow_eq_ite]
-      split <;> simp
     have he' := abs_lt.mp he
-    rcases hsign with hsign | hsign
-    · rw [hsign, one_mul]
-      rw [hsign] at he'
-      have hp : 0 < (Real.sin (θ (s j)) * (R (s j))⁻¹ ^ (n + 1)) *
-          (row (n + 1)).eval (s j) := by nlinarith [he'.1]
-      exact (mul_pos_iff_of_pos_left hscale).mp hp
-    · rw [hsign, neg_one_mul]
-      rw [hsign] at he'
-      have hp : 0 < (Real.sin (θ (s j)) * (R (s j))⁻¹ ^ (n + 1)) *
-          (-(row (n + 1)).eval (s j)) := by nlinarith [he'.2]
-      exact (mul_pos_iff_of_pos_left hscale).mp hp
+    rw [neg_one_zpow_eq_ite] at he' ⊢
+    simp only [inv_pow] at hscale
+    split_ifs at he' ⊢ <;> norm_num at he' ⊢
+    · exact (mul_pos_iff_of_pos_left hscale).mp (by linarith)
+    · exact neg_of_mul_neg_right he'.2 hscale.le
 
 private theorem continuousOn_phaseAmplitude {S : Set ℝ} {B : ℝ → ℝ}
     (hB : ContinuousOn B S) (hpos : ∀ t ∈ S, 0 < B t)
     (hne : ∀ t ∈ S, amplitudeDenominator t (B t) ≠ 0) :
     ContinuousOn (fun t ↦ phaseAmplitude t (B t)) S := by
-  have ha : ContinuousOn (fun t ↦ scalarA t (B t)) S := by
-    dsimp [scalarA, scalarS, scalarC]
-    fun_prop
-  have hd : ContinuousOn (fun t ↦ scalarD t (B t)) S := by
-    dsimp [scalarD, scalarPi]
-    fun_prop
-  have hp : ContinuousOn (fun t ↦ pairReal t (B t)) S :=
-    ha.div hd (fun t ht ↦ (scalarD_pos (t := t) (hpos t ht)).ne')
-  have hi : ContinuousOn (fun t ↦ Real.sqrt (B t - pairReal t (B t) ^ 2)) S :=
-    (hB.sub (hp.pow 2)).sqrt
-  have hLam : ContinuousOn (fun t ↦ pairLambda t (B t)) S := by
-    have he : (fun t ↦ pairLambda t (B t)) =
-        fun t ↦ (pairReal t (B t) : ℂ) + Real.sqrt (B t - pairReal t (B t) ^ 2) *
-          Complex.I := by
-      funext t
-      apply Complex.ext <;> simp [pairLambda]
-    rw [he]
-    exact (Complex.continuous_ofReal.comp_continuousOn hp).add
-      ((Complex.continuous_ofReal.comp_continuousOn hi).mul continuousOn_const)
-  have hnum : ContinuousOn (fun t ↦ amplitudeNumerator t (B t)) S := by
-    dsimp [amplitudeNumerator, scalarU, scalarV, scalarD, scalarA, scalarS, scalarC, scalarPi]
-    fun_prop
-  have hden : ContinuousOn (fun t ↦ amplitudeDenominator t (B t)) S := by
-    dsimp [amplitudeDenominator, scalarL, scalarH, scalarK, scalarD, scalarA, scalarS,
-      scalarC, scalarPi]
-    fun_prop
-  exact hnum.div hden hne
+  have hD (t : ℝ) (ht : t ∈ S) : scalarD t (B t) ≠ 0 := (scalarD_pos (hpos t ht)).ne'
+  dsimp [phaseAmplitude, amplitudeNumerator, amplitudeDenominator, pairLambda,
+    pairReal, scalarU, scalarV, scalarL, scalarH, scalarK, scalarD, scalarA,
+    scalarS, scalarC, scalarPi] at hne hD ⊢
+  simp only [Complex.mk_eq_add_mul_I] at hne ⊢
+  fun_prop (disch := aesop)
 
 private theorem pair_sq_le_of_ratio_sq_eq_one {t b : ℝ} (hb : 0 < b)
     (he : (pairReal t b / Real.sqrt b) ^ 2 = 1) : pairReal t b ^ 2 ≤ b := by

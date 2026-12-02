@@ -7,6 +7,7 @@ public import RealRooted.EffectiveBKW.PairExpansion
 import Mathlib.Algebra.Polynomial.Eval.Coeff
 import Mathlib.Analysis.Complex.Basic
 import RealRooted.EffectiveBKW.Domination
+import RealRooted.Recurrence.Uniqueness
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
@@ -238,13 +239,8 @@ theorem denominator_mul_rowSeries : denominator * rowSeries = numerator := by
 /-- The formal series equals the numerator times the canonical inverse denominator. -/
 theorem rowSeries_eq_mul_invOfUnit :
     rowSeries = numerator * PowerSeries.invOfUnit denominator 1 := by
-  have hinv : denominator * PowerSeries.invOfUnit denominator 1 = 1 :=
-    PowerSeries.mul_invOfUnit _ _ (by simp [denominator])
-  calc
-    rowSeries = rowSeries * (denominator * PowerSeries.invOfUnit denominator 1) := by
-      rw [hinv, mul_one]
-    _ = (denominator * rowSeries) * PowerSeries.invOfUnit denominator 1 := by ring
-    _ = _ := by rw [denominator_mul_rowSeries]
+  rw [← denominator_mul_rowSeries, mul_right_comm,
+    PowerSeries.mul_invOfUnit _ _ (by simp [denominator]), one_mul]
 
 /-- The reciprocal characteristic cubic of the recurrence. -/
 def characteristic (t r : ℝ) : ℝ :=
@@ -340,18 +336,12 @@ private theorem amplitude_initial_two {t r : ℝ} (hy : 0 < pairImagSq t r)
       1 + 3 * t + t ^ 2 := by
   have hne := (pairImag_pos hy).ne'
   have hs := pairImag_sq hy.le
-  have hc : thirdAmplitude t r * characteristicDeriv t r = r * (r - t) := by
-    exact div_mul_cancel₀ _ hd
-  have heq : 2 * (amplitude t r * eigenvalue t r ^ 2).re +
-      thirdAmplitude t r * r ^ 2 =
-        (1 - thirdAmplitude t r) * (pairReal t r ^ 2 - pairImag t r ^ 2) -
-          2 * pairReal t r * ((1 - thirdAmplitude t r) * pairReal t r - 1 +
-            thirdAmplitude t r * r) + thirdAmplitude t r * r ^ 2 := by
-    dsimp [amplitude, eigenvalue]
-    simp only [pow_two, Complex.mul_re, Complex.mul_im]
-    field_simp
-    ring
-  rw [heq, hs]
+  have hc : thirdAmplitude t r * characteristicDeriv t r = r * (r - t) :=
+    div_mul_cancel₀ _ hd
+  dsimp [amplitude, eigenvalue]
+  simp only [pow_two, Complex.mul_re, Complex.mul_im]
+  field_simp
+  simp only [hs]
   dsimp [pairImagSq, pairNormSq, pairReal, characteristicDeriv] at *
   nlinarith [hc]
 
@@ -420,19 +410,17 @@ theorem eval_polynomial_eq_pair {t r : ℝ} (hr : characteristic t r = 0)
     (hy : 0 < pairImagSq t r) (n : ℕ) :
     (polynomial n).eval t =
       2 * (amplitude t r * eigenvalue t r ^ n).re + thirdAmplitude t r * r ^ n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => simpa using (amplitude_initial_zero t r).symm
-    | 1 => simpa using (amplitude_initial_one hy).symm
-    | 2 =>
-      simpa [polynomial, eval_add, eval_mul, eval_pow, eval_X, eval_ofNat] using
-        (amplitude_initial_two hy (characteristicDeriv_pos hy).ne').symm
-    | n + 3 =>
-      rw [polynomial_add_three]
-      simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_one, eval_ofNat]
-      rw [ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-      exact (pair_recurrence hr hy.le n).symm
+  refine sequence_eq_of_same_lag_three_recurrence (P := fun n => (polynomial n).eval t)
+    (Q := fun n => 2 * (amplitude t r * eigenvalue t r ^ n).re + thirdAmplitude t r * r ^ n)
+    (fun _ (a b c : ℝ) => (1 + t) * a + (2 * t + t ^ 2) * b - (t ^ 2 + t ^ 3) * c)
+    ?_ ?_ ?_ ?_ (pair_recurrence hr hy.le) n
+  · simpa using (amplitude_initial_zero t r).symm
+  · simpa using (amplitude_initial_one hy).symm
+  · simpa [polynomial, eval_add, eval_mul, eval_pow, eval_X, eval_ofNat] using
+      (amplitude_initial_two hy (characteristicDeriv_pos hy).ne').symm
+  · intro n
+    simp only [polynomial_add_three, eval_add, eval_sub, eval_mul, eval_pow,
+      eval_X, eval_one, eval_ofNat]
 
 /-- The numerator of the rational generating function cannot cancel a nonreal mode. -/
 theorem amplitude_ne_zero {t r : ℝ} (hr : characteristic t r = 0)
@@ -456,15 +444,9 @@ theorem amplitude_ne_zero {t r : ℝ} (hr : characteristic t r = 0)
 /-- The chosen eigenvalue varies continuously with any continuous real-root branch. -/
 theorem continuousOn_eigenvalue {J : Set ℝ} {r : ℝ → ℝ}
     (hc : ContinuousOn r J) : ContinuousOn (fun t ↦ eigenvalue t (r t)) J := by
-  have hx : ContinuousOn (fun t ↦ pairReal t (r t)) J := by
-    dsimp [pairReal]
-    fun_prop
-  have hi : ContinuousOn (fun t ↦ pairImag t (r t)) J := by
-    dsimp [pairImag, pairImagSq, pairNormSq, pairReal]
-    fun_prop
   simp only [eigenvalue, Complex.mk_eq_add_mul_I]
-  exact (Complex.continuous_ofReal.comp_continuousOn hx).add
-    ((Complex.continuous_ofReal.comp_continuousOn hi).mul continuousOn_const)
+  dsimp [pairReal, pairImag, pairImagSq, pairNormSq]
+  fun_prop
 
 private theorem continuousOn_thirdAmplitude {J : Set ℝ} {r : ℝ → ℝ}
     (hc : ContinuousOn r J) (hd : ∀ t ∈ J, characteristicDeriv t (r t) ≠ 0) :
@@ -482,25 +464,10 @@ theorem continuousOn_amplitude {J : Set ℝ} {r : ℝ → ℝ}
     (hd : ∀ t ∈ J, characteristicDeriv t (r t) ≠ 0) :
     ContinuousOn (fun t ↦ amplitude t (r t)) J := by
   have hC := continuousOn_thirdAmplitude hc hd
-  have hx : ContinuousOn (fun t ↦ pairReal t (r t)) J := by
-    unfold pairReal
-    fun_prop
-  have hi : ContinuousOn (fun t ↦ pairImag t (r t)) J := by
-    unfold pairImag pairImagSq pairNormSq pairReal
-    fun_prop
-  have him : ContinuousOn (fun t ↦
-      ((1 - thirdAmplitude t (r t)) * pairReal t (r t) - 1 +
-        thirdAmplitude t (r t) * r t) / (2 * pairImag t (r t))) J := by
-    apply ContinuousOn.div
-    · fun_prop
-    · fun_prop
-    · intro t ht
-      exact mul_ne_zero (by norm_num) (pairImag_pos (hy t ht)).ne'
+  have hne (t : ℝ) (ht : t ∈ J) : pairImag t (r t) ≠ 0 := (pairImag_pos (hy t ht)).ne'
   simp only [amplitude, Complex.mk_eq_add_mul_I]
-  have hre : ContinuousOn (fun t ↦ (1 - thirdAmplitude t (r t)) / 2) J := by
-    fun_prop
-  exact (Complex.continuous_ofReal.comp_continuousOn hre).add
-    ((Complex.continuous_ofReal.comp_continuousOn him).mul continuousOn_const)
+  dsimp [pairReal, pairImag, pairImagSq, pairNormSq] at hne ⊢
+  fun_prop (disch := aesop)
 
 /-- A continuous real-root branch supplies the exact dominant-pair data.
 The branch and the sign inequalities are explicit instance obligations. In particular,

@@ -95,8 +95,7 @@ private lemma lavoid_map_add (c : ℕ) (s : List ℕ) : lavoid (s.map (· + c)) 
   | nil => simp [lavoid]
   | cons x s ih =>
     simp only [List.map_cons, lavoid, ih, List.pairwise_map]
-    constructor <;> rintro ⟨h1, h2⟩ <;> refine ⟨?_, h2⟩ <;>
-      refine h1.imp ?_ <;> intro a b h <;> lia
+    simp only [Nat.add_lt_add_iff_right]
 
 private lemma lavoid_append_top {s t : List ℕ} {b : ℕ}
     (hs : ∀ x ∈ s, x < b) (ht : ∀ x ∈ t, x < b) :
@@ -132,23 +131,12 @@ private lemma lavoid_append_top {s t : List ℕ} {b : ℕ}
 
 private lemma append_cons_cancel {s s' t t' : List ℕ} {m : ℕ} (hs : m ∉ s) (hs' : m ∉ s')
     (h : s ++ m :: t = s' ++ m :: t') : s = s' ∧ t = t' := by
-  induction s generalizing s' with
-  | nil =>
-    cases s' with
-    | nil => simpa using h
-    | cons y s' =>
-      simp only [List.nil_append, List.cons_append, List.cons.injEq] at h
-      exact absurd (h.1 ▸ List.mem_cons_self) hs'
-  | cons x s ih =>
-    cases s' with
-    | nil =>
-      simp only [List.nil_append, List.cons_append, List.cons.injEq] at h
-      exact absurd (h.1 ▸ List.mem_cons_self) hs
-    | cons y s' =>
-      simp only [List.cons_append, List.cons.injEq] at h
-      have := ih (fun hm => hs (List.mem_cons_of_mem _ hm))
-        (fun hm => hs' (List.mem_cons_of_mem _ hm)) h.2
-      exact ⟨by rw [h.1, this.1], this.2⟩
+  have hlen : s.length = s'.length := by
+    have hi := congrArg (List.idxOf m) h
+    simpa only [List.idxOf_append_of_notMem hs, List.idxOf_append_of_notMem hs',
+      List.idxOf_cons_self, Nat.add_zero] using hi
+  obtain ⟨heq, htail⟩ := List.append_inj h hlen
+  exact ⟨heq, (List.cons.inj htail).2⟩
 
 private lemma perm_range_of_lt {L : List ℕ} (hnd : L.Nodup) (hlt : ∀ x ∈ L, x < L.length) :
     L.Perm (List.range L.length) := by

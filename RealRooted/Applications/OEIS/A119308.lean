@@ -1,5 +1,6 @@
 module
 
+import RealRooted.Mathlib.Data.Nat.Choose.Cast
 import RealRooted.EulerOperator
 import RealRooted.Mathlib.RingTheory.Polynomial.Pochhammer
 public import RealRooted.FiniteFreeRootCount
@@ -245,40 +246,17 @@ private lemma A119308Coeff_vertical_eq (n k : ℕ) (hk : k < n) :
   apply (eq_div_iff hden).2
   linear_combination A119308Coeff_vertical n k hk
 
-private lemma A119308_choose_two_cast (m : ℕ) (hm : 1 ≤ m) :
-    (Nat.choose m 2 : ℝ) =
-      (m : ℝ) * ((m : ℝ) - 1) / 2 := by
-  have hc := Nat.choose_succ_right_eq m 1
-  norm_num [Nat.choose_one_right] at hc
-  have hcr := congrArg (fun z : ℕ ↦ (z : ℝ)) hc
-  norm_num at hcr
-  rw [Nat.cast_sub hm] at hcr
-  grind
-
-private lemma A119308_choose_three_cast (m : ℕ) (hm : 2 ≤ m) :
-    (Nat.choose m 3 : ℝ) =
-      (m : ℝ) * ((m : ℝ) - 1) * ((m : ℝ) - 2) / 6 := by
-  have hc := Nat.choose_succ_right_eq m 2
-  norm_num at hc
-  have hcr := congrArg (fun z : ℕ => (z : ℝ)) hc
-  norm_num at hcr
-  rw [Nat.cast_sub hm] at hcr
-  norm_num at hcr
-  rw [A119308_choose_two_cast m (by lia)] at hcr
-  linarith
-
-private lemma A119308_choose_four_cast (m : ℕ) (hm : 3 ≤ m) :
+private lemma A119308_choose_four_cast (m : ℕ) :
     (Nat.choose m 4 : ℝ) =
-      (m : ℝ) * ((m : ℝ) - 1) * ((m : ℝ) - 2) *
-        ((m : ℝ) - 3) / 24 := by
-  have hc := Nat.choose_succ_right_eq m 3
-  norm_num at hc
-  have hcr := congrArg (fun z : ℕ => (z : ℝ)) hc
-  norm_num at hcr
-  rw [Nat.cast_sub hm] at hcr
-  norm_num at hcr
-  rw [A119308_choose_three_cast m (by lia)] at hcr
-  linarith
+      (m : ℝ) * ((m : ℝ) - 1) * ((m : ℝ) - 2) * ((m : ℝ) - 3) / 24 := by
+  have h := Nat.cast_choose_succ_right_eq (R := ℝ) m 3
+  rcases m with _ | _ | _ | m
+  · norm_num [Nat.choose]
+  · norm_num [Nat.choose]
+  · norm_num [Nat.choose]
+  · rw [Nat.cast_sub (by lia : 3 ≤ m + 3), Nat.cast_choose_three] at h
+    push_cast at h ⊢
+    linarith
 
 private lemma A119308Coeff_rec_high_of_le (n k : ℕ) (hnk : n ≤ k + 2) :
     A119308Coeff (n + 3) (k + 3) = A119308CoeffRecRhs n k := by
@@ -313,11 +291,8 @@ private lemma A119308Coeff_rec_high_of_le (n k : ℕ) (hnk : n ≤ k + 2) :
         Nat.choose_eq_zero_of_lt (by lia : k + 1 + 1 < k + 2 + 2)]
       simp [Nat.choose]
       field_simp
-      by_cases hk : k = 0
-      · subst k
-        norm_num
-      · rw [A119308_choose_two_cast k (Nat.one_le_iff_ne_zero.mpr hk)]
-        grind
+      rw [Nat.cast_choose_two ℝ k]
+      grind
     · rcases eq_or_lt_of_le (by lia : k + 2 ≤ n) with h | h
       · subst n
         unfold A119308Coeff
@@ -343,16 +318,8 @@ private lemma A119308Coeff_rec_high_of_le (n k : ℕ) (hnk : n ≤ k + 2) :
           (by lia : k + 2 + 1 < k + 3 + 2)]
         simp [Nat.choose]
         field_simp
-        by_cases hk0 : k = 0
-        · subst k
-          norm_num
-        · by_cases hk1 : k = 1
-          · subst k
-            norm_num [Nat.choose]
-          · have hktwo : 2 ≤ k := by lia
-            rw [A119308_choose_two_cast k (by lia),
-              A119308_choose_three_cast k hktwo]
-            grind
+        rw [Nat.cast_choose_two ℝ k, Nat.cast_choose_three k]
+        grind
       · lia
 
 private lemma A119308Coeff_rec_low (n k : ℕ) (hnk : k + 3 < n) :
@@ -454,17 +421,17 @@ private lemma A119308Coeff_rec_boundary (k : ℕ) :
     Nat.choose_symm_of_eq_add
       (show k + 4 = (k + 4) + 0 by lia)]
   simp only [Nat.choose_zero_right, Nat.choose_one_right]
-  rw [A119308_choose_two_cast (k + 7) (by lia),
-    A119308_choose_three_cast (k + 7) (by lia),
-    A119308_choose_four_cast (k + 7) (by lia),
-    A119308_choose_two_cast (k + 6) (by lia),
-    A119308_choose_three_cast (k + 6) (by lia),
-    A119308_choose_four_cast (k + 6) (by lia),
-    A119308_choose_two_cast (k + 5) (by lia),
-    A119308_choose_three_cast (k + 5) (by lia),
-    A119308_choose_four_cast (k + 5) (by lia),
-    A119308_choose_two_cast (k + 4) (by lia),
-    A119308_choose_three_cast (k + 4) (by lia)]
+  rw [Nat.cast_choose_two ℝ (k + 7),
+    Nat.cast_choose_three (k + 7),
+    A119308_choose_four_cast (k + 7),
+    Nat.cast_choose_two ℝ (k + 6),
+    Nat.cast_choose_three (k + 6),
+    A119308_choose_four_cast (k + 6),
+    Nat.cast_choose_two ℝ (k + 5),
+    Nat.cast_choose_three (k + 5),
+    A119308_choose_four_cast (k + 5),
+    Nat.cast_choose_two ℝ (k + 4),
+    Nat.cast_choose_three (k + 4)]
   simp [Nat.add_comm]
   field_simp
   ring
@@ -483,9 +450,7 @@ private lemma A119308Coeff_zero (n : ℕ) :
   unfold A119308Coeff
   simp [Nat.choose, Nat.add_comm]
   field_simp
-  by_cases hn : n = 0
-  · simp_all [Nat.choose_eq_zero_of_lt]
-  rw [A119308_choose_two_cast n (Nat.one_le_iff_ne_zero.mpr hn)]
+  rw [Nat.cast_choose_two ℝ n]
   ring
 
 private lemma A119308Coeff_rec_zero (n : ℕ) :
@@ -504,12 +469,8 @@ private lemma A119308Coeff_one (n : ℕ) :
     A119308Coeff n 1 =
       (n : ℝ) * ((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 6 := by
   unfold A119308Coeff
-  by_cases hn : n = 0
-  · simp_all [Nat.choose_eq_zero_of_lt]
-  have hm1 : 1 ≤ n + 1 := by lia
-  have hm2 : 2 ≤ n + 1 := by lia
-  rw [A119308_choose_two_cast (n + 1) hm1,
-    A119308_choose_three_cast (n + 1) hm2]
+  rw [Nat.cast_choose_two ℝ (n + 1),
+    Nat.cast_choose_three (n + 1)]
   simp [Nat.choose_one_right]
   grind
 
@@ -536,14 +497,9 @@ private lemma A119308Coeff_two (n : ℕ) :
     A119308Coeff n 2 =
       (n : ℝ) ^ 3 * ((n : ℝ) + 1) * ((n : ℝ) - 1) / 24 := by
   unfold A119308Coeff
-  by_cases hn : n < 2
-  · interval_cases n <;> norm_num [Nat.choose]
-  have hm1 : 1 ≤ n + 1 := by lia
-  have hm2 : 2 ≤ n + 1 := by lia
-  have hm3 : 3 ≤ n + 1 := by lia
-  rw [A119308_choose_two_cast (n + 1) hm1,
-    A119308_choose_three_cast (n + 1) hm2,
-    A119308_choose_four_cast (n + 1) hm3]
+  rw [Nat.cast_choose_two ℝ (n + 1),
+    Nat.cast_choose_three (n + 1),
+    A119308_choose_four_cast (n + 1)]
   grind
 
 private lemma A119308Coeff_rec_two (n : ℕ) :
@@ -724,22 +680,11 @@ theorem polynomial_coeff_ratio (n k : ℕ) (hk : k < n) :
 
 /-- The common Euler-Pochhammer coefficient certificate proves A119308 is PF. -/
 theorem polynomial_isPF (n : ℕ) : IsPFPolynomial (polynomial n) := by
-  apply isPFPolynomial_of_euler_pochhammer_coeff_ratio
-    (d := n) (lower := [3]) (upper := [2]) (rising := []) (falling := [(n : ℝ) + 2])
-    (by simp) (by simp) (by simp) (by simpa using (show (0 : ℝ) < n + 2 by positivity))
-  · exact (natDegree_affineThetaJensenPolynomial n).le
-  · rw [polynomial_coeff_eq_euler n 0 (Nat.zero_le n),
-      eulerPochhammerPolynomial_coeff (by simp)
-        (by simpa using (show (0 : ℝ) < n + 2 by positivity))]
-    exact mul_pos (by positivity) (mul_pos
-      (eulerWeight_pos (by simp) (by simpa using (show (0 : ℝ) < n + 2 by positivity)) n 0)
-      (pochhammerJensenPolynomial_coeff_pos (by simp) (by simp) (Nat.zero_le n)))
-  · intro k hk
-    have h := polynomial_coeff_ratio n k hk
-    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
-      eulerWeight, eulerProduct, one_mul, Nat.cast_sub hk.le,
-      Nat.cast_sub (by lia : k + 1 ≤ n), Nat.cast_add, Nat.cast_one]
-    linear_combination h
+  refine IsPFPolynomial.of_realRooted_nonneg ?_
+    (affineThetaJensenPolynomial_strictInterl_succ n).1.2
+  intro k
+  rw [polynomial_coeff, A119308Coeff]
+  positivity
 
 /-- Consecutive A119308 model rows are in directed proper position. -/
 theorem polynomial_strictInterl_succ (n : ℕ) :

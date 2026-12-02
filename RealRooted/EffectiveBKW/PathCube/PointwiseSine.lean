@@ -42,13 +42,6 @@ private theorem normalized_remainder_eq {t b : ℝ} (ht : t < 0) (hb : 0 < b)
   simpa only [spectralRoots, coeff_normalizedSeries, Complex.ofReal_re,
     modeRemainder, normalizedResidue, Bool.false_eq_true, ite_false, ite_true] using hr
 
-private theorem phaseAmplitude_norm_pos {t b : ℝ} (ht : t < 0) (hb : 0 < b)
-    (hab : pairReal t b ^ 2 < b) (hc : curve.eval t b = 0)
-    (hp : 0 < pointwisePlus.eval t b) (hm : 0 < pointwiseMinus.eval t b) :
-    0 < ‖phaseAmplitude t b‖ := by
-  have hi := (normalizedImag_pos hb hab).le
-  exact lt_of_le_of_lt (by positivity) (normalizedResidue_amplitude_lt ht hb hab hc hp hm)
-
 /-- The two certified symmetric signs give the exact sine error bound for every index. -/
 theorem pointwise_sine_error_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)
     (hab : pairReal t b ^ 2 < b) (hc : curve.eval t b = 0)
@@ -58,27 +51,19 @@ theorem pointwise_sine_error_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)
     |Real.sin (Real.arccos (normalizedReal t b)) * (Real.sqrt b)⁻¹ ^ n * (row n).eval t -
       ‖phaseAmplitude t b‖ * Real.sin (((n : ℝ) + 1) * Real.arccos (normalizedReal t b) +
         lowerPhase (phaseAmplitude t b))| < ‖phaseAmplitude t b‖ := by
-  have hF := rationalAmplitude_eq ht hb hab.le
-  have hne : rationalAmplitude (normalizedReal t b) (normalizedImag t b)
-      (normalizedPositive t b) (normalizedNegative t b)
-      (-2 * t * (Real.sqrt b)⁻¹) (-2 * t * (Real.sqrt b)⁻¹ ^ 2)
-      (-t ^ 2 * (1 - t) * (Real.sqrt b)⁻¹ ^ 3) ≠ 0 := by
-    rw [hF]
-    exact norm_pos_iff.mp (phaseAmplitude_norm_pos ht hb hab hc hp hm)
-  have hi : (rationalAmplitude (normalizedReal t b) (normalizedImag t b)
-      (normalizedPositive t b) (normalizedNegative t b)
-      (-2 * t * (Real.sqrt b)⁻¹) (-2 * t * (Real.sqrt b)⁻¹ ^ 2)
-      (-t ^ 2 * (1 - t) * (Real.sqrt b)⁻¹ ^ 3)).im ≤ 0 := by
-    rw [hF]
-    exact phaseAmplitude_im_nonpos ht hb hc hw
-  have hpair := pair_sine_identity (normalized_unit hb hab.le)
-    (normalizedImag_pos hb hab) hne hi n
-  rw [hF] at hpair
+  have hpair := pair_sine_identity
+    (x := normalizedPositive t b) (y := normalizedNegative t b)
+    (u := -2 * t * (Real.sqrt b)⁻¹) (v := -2 * t * (Real.sqrt b)⁻¹ ^ 2)
+    (w := -t ^ 2 * (1 - t) * (Real.sqrt b)⁻¹ ^ 3)
+    (normalized_unit hb hab.le) (normalizedImag_pos hb hab)
+    (by rw [rationalAmplitude_eq ht hb hab.le]
+        exact phaseAmplitude_ne_zero_of_pointwise ht hb hab.le hc hp)
+    (by rw [rationalAmplitude_eq ht hb hab.le]
+        exact phaseAmplitude_im_nonpos ht hb hc hw) n
+  rw [rationalAmplitude_eq ht hb hab.le] at hpair
   obtain ⟨hx, hy⟩ := normalized_real_gap ht hb hc hg₁ hg₂
-  have hx1 : |normalizedPositive t b| ≤ 1 := by linarith
-  have hy1 : |normalizedNegative t b| ≤ 1 := by linarith
   have hrest := abs_add_mul_pow_le (normalizedResidue t b false) (normalizedPositive t b)
-    (normalizedResidue t b true) (normalizedNegative t b) 1 hx1 hy1 n
+    (normalizedResidue t b true) (normalizedNegative t b) 1 hx.le hy.le n
   simp only [one_pow, mul_one] at hrest
   rw [sin_arccos_normalizedReal hb hab.le, ← hpair]
   calc
@@ -88,17 +73,9 @@ theorem pointwise_sine_error_lt {t b : ℝ} (ht : t < 0) (hb : 0 < b)
             (cubicPolynomial (-2 * t * (Real.sqrt b)⁻¹) (-2 * t * (Real.sqrt b)⁻¹ ^ 2)
               (-t ^ 2 * (1 - t) * (Real.sqrt b)⁻¹ ^ 3)) 0 *
             ((normalizedReal t b : ℂ) + normalizedImag t b * Complex.I) ^ n).re| := by
-      let u := (Real.sqrt b)⁻¹ ^ n
-      let v := (row n).eval t
-      let A := (residue (spectralRoots t b)
-        (cubicPolynomial (-2 * t * (Real.sqrt b)⁻¹) (-2 * t * (Real.sqrt b)⁻¹ ^ 2)
-          (-t ^ 2 * (1 - t) * (Real.sqrt b)⁻¹ ^ 3)) 0 *
-        ((normalizedReal t b : ℂ) + normalizedImag t b * Complex.I) ^ n).re
-      change |normalizedImag t b * u * v - 2 * normalizedImag t b * A| =
-        normalizedImag t b * |u * v - 2 * A|
-      rw [show normalizedImag t b * u * v - 2 * normalizedImag t b * A =
-        normalizedImag t b * (u * v - 2 * A) by ring,
-        abs_mul, abs_of_pos (normalizedImag_pos hb hab)]
+      rw [mul_assoc (normalizedImag t b), mul_assoc (2 : ℝ), mul_left_comm (2 : ℝ),
+        ← mul_sub, abs_mul, abs_of_pos (normalizedImag_pos hb hab)]
+      rfl
     _ ≤ normalizedImag t b *
         (|normalizedResidue t b false| + |normalizedResidue t b true|) := by
       rw [normalized_remainder_eq ht hb hab hc]

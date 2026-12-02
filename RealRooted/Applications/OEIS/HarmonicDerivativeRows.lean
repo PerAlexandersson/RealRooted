@@ -254,71 +254,35 @@ unused harmonic node. -/
 theorem harmonicDerivativeRow_root_lt (n : ℕ) {r : ℝ}
     (hr : (harmonicDerivativeRow n).IsRoot r) :
     1 + ((n : ℝ) + 4) * r < 0 := by
-  have hPneg : r < 0 := by
-    have hrnonpos := isRoot_nonpos_of_hasNonnegCoeffs
-      (harmonicDerivativeRow_hasNonnegCoeffs n)
-      (harmonicDerivativeRow_hasPosLeadingCoeff n).ne_zero hr
-    refine lt_of_le_of_ne hrnonpos fun hrzero => ?_
-    have hrEval : (harmonicDerivativeRow n).eval r = 0 := hr
-    rw [hrzero, ← coeff_zero_eq_eval_zero, harmonicDerivativeRow_coeff_zero,
-      harmonicFactorProduct_coeff_zero] at hrEval
-    have hnpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    linarith
+  have hne := (harmonicDerivativeRow_hasPosLeadingCoeff n).ne_zero
+  have hconst : (harmonicDerivativeRow n).coeff 0 ≠ 0 := by
+    rw [harmonicDerivativeRow_coeff_zero, harmonicFactorProduct_coeff_zero]
+    positivity
+  have hPneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+    (harmonicDerivativeRow_hasNonnegCoeffs n) hconst r ((mem_roots hne).mpr hr)
   by_contra hnot
   have hbarrier : 0 ≤ 1 + ((n : ℝ) + 4) * r := by linarith
-  let f := harmonicFactorProduct (n + 2)
-  have hfdeg : f.natDegree = n + 1 := by
-    dsimp only [f]; rw [harmonicFactorProduct_natDegree]; lia
-  have hfpos : HasPosLeadingCoeff f :=
-    (harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
-      (harmonicFactorProduct_ne_zero (n + 2))
-  have hroot : ∀ t ∈ f.roots, t < r := by
-    intro t ht
-    have htroot : f.IsRoot t :=
-      (mem_roots (harmonicFactorProduct_ne_zero (n + 2))).mp ht
-    have htbound := harmonicFactorProduct_root_lt htroot
-    push_cast at htbound
-    have hn2 : (0 : ℝ) < (n : ℝ) + 2 := by positivity
-    have hn4 : (0 : ℝ) < (n : ℝ) + 4 := by positivity
-    have htFrac : t < (-1 : ℝ) / ((n : ℝ) + 2) :=
-      (lt_div_iff₀ hn2).mpr (by nlinarith)
-    have hfrac : (-1 : ℝ) / ((n : ℝ) + 2) < (-1 : ℝ) / ((n : ℝ) + 4) :=
-      (div_lt_div_iff₀ hn2 hn4).mpr (by nlinarith)
-    have hrFrac : (-1 : ℝ) / ((n : ℝ) + 4) ≤ r :=
-      (div_le_iff₀ hn4).mpr (by nlinarith)
-    exact htFrac.trans (hfrac.trans_le hrFrac)
-  have hfeval : 0 < f.eval r :=
-    eval_pos_of_all_roots_lt hfpos.ne_zero (harmonicFactorProduct_splits (n + 2))
-      hfpos hroot
-  have hbound : ∀ t ∈ f.roots, t ≤ -(1 / ((n : ℝ) + 2)) := by
-    intro t ht
-    have htroot : f.IsRoot t :=
-      (mem_roots (harmonicFactorProduct_ne_zero (n + 2))).mp ht
-    have htbound := harmonicFactorProduct_root_lt htroot
-    push_cast at htbound
-    have hn2 : (0 : ℝ) < (n : ℝ) + 2 := by positivity
-    rw [← neg_div]
-    exact le_of_lt ((lt_div_iff₀ hn2).mpr (by nlinarith))
   have hUr : -(1 / ((n : ℝ) + 2)) < r := by
-    have hn2 : (0 : ℝ) < (n : ℝ) + 2 := by positivity
-    have hn4 : (0 : ℝ) < (n : ℝ) + 4 := by positivity
-    have hfrac : (-1 : ℝ) / ((n : ℝ) + 2) < (-1 : ℝ) / ((n : ℝ) + 4) :=
-      (div_lt_div_iff₀ hn2 hn4).mpr (by nlinarith)
-    have hrFrac : (-1 : ℝ) / ((n : ℝ) + 4) ≤ r :=
-      (div_le_iff₀ hn4).mpr (by nlinarith)
-    calc
-      -(1 / ((n : ℝ) + 2)) = (-1 : ℝ) / ((n : ℝ) + 2) := by ring
-      _ < (-1 : ℝ) / ((n : ℝ) + 4) := hfrac
-      _ ≤ r := hrFrac
-  have hfder : 0 < f.derivative.eval r :=
-    derivative_eval_pos_of_roots_le (harmonicFactorProduct_splits (n + 2))
-      hfpos (by rw [hfdeg]; lia) hbound hUr
+    rw [← neg_div, div_lt_iff₀ (by positivity : 0 < (n : ℝ) + 2)]
+    nlinarith
+  have hbound : ∀ t ∈ (harmonicFactorProduct (n + 2)).roots,
+      t ≤ -(1 / ((n : ℝ) + 2)) := by
+    intro t ht
+    have hb := (harmonicFactorProduct_root_lt
+      ((mem_roots (harmonicFactorProduct_ne_zero (n + 2))).mp ht)).2
+    push_cast at hb
+    rw [← neg_div, le_div_iff₀ (by positivity : 0 < (n : ℝ) + 2)]
+    nlinarith
+  have hfpos := (harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
+    (harmonicFactorProduct_ne_zero (n + 2))
+  have hfeval := eval_pos_of_roots_le (harmonicFactorProduct_splits (n + 2))
+    hfpos hbound hUr
+  have hfder := derivative_eval_pos_of_roots_le (harmonicFactorProduct_splits (n + 2))
+    hfpos (by rw [harmonicFactorProduct_natDegree]; lia) hbound hUr
   have hval := congrArg (Polynomial.eval r) (harmonicDerivativeRow_eq n)
   rw [hr.eq_zero] at hval
-  dsimp only [f] at hfeval hfder
   simp only [eval_sub, eval_add, eval_mul, eval_C, eval_X, eval_one] at hval
-  have ha : 0 ≤ (n : ℝ) + 1 + ((n : ℝ) + 2) ^ 2 * r := by
-    nlinarith
+  have ha : 0 ≤ (n : ℝ) + 1 + ((n : ℝ) + 2) ^ 2 * r := by nlinarith
   have hb : 0 < -r * (1 + ((n : ℝ) + 2) * r) := by
     have : 0 < 1 + ((n : ℝ) + 2) * r := by nlinarith
     exact mul_pos (neg_pos.mpr hPneg) this

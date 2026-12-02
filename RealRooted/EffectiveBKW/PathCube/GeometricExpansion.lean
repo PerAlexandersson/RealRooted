@@ -64,8 +64,14 @@ private theorem natDegree_cofactorPolynomial_le (z : Fin 4 → ℂ) (i : Fin 4) 
 
 private theorem linear_mul_cofactor (z : Fin 4 → ℂ) (i : Fin 4) :
     linearPolynomial (z i) * cofactorPolynomial z i = denominatorPolynomial z := by
-  fin_cases i <;>
-    simp [cofactorPolynomial, denominatorPolynomial, Fin.prod_univ_succ] <;> ring
+  classical
+  have he := Finset.prod_filter (s := Finset.univ) (fun j : Fin 4 => j ≠ i)
+    (fun j => linearPolynomial (z j))
+  rw [Finset.filter_ne'] at he
+  simp only [ne_eq, ite_not] at he
+  rw [cofactorPolynomial, ← he]
+  exact Finset.mul_prod_erase Finset.univ (fun j => linearPolynomial (z j))
+    (Finset.mem_univ i)
 
 private theorem cofactor_eval_ne_zero {z : Fin 4 → ℂ}
     (hz : ∀ i, z i ≠ 0) (hinj : Function.Injective z) (i : Fin 4) :

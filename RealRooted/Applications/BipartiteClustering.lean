@@ -16,6 +16,8 @@ import RealRooted.Hadamard.SchurSzegoStrict
 import RealRooted.Interlacing.Reversal
 public import RealRooted.ExponentialRows.Insertion
 import RealRooted.ExponentialRows.SubstitutionRows
+import RealRooted.Recurrence.Uniqueness
+import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic
 
 /-!
@@ -266,13 +268,7 @@ private lemma upperSum_right_inverse (n : ℕ) :
   ext i j
   change (if i ≤ j then (1 : ℝ) else 0) - (if i < j then 1 else 0) =
     if i = j then 1 else 0
-  by_cases h : i = j
-  · subst j
-    simp
-  · by_cases hij : i < j
-    · simp [h, hij, le_of_lt hij]
-    · have hji : ¬ i ≤ j := fun hi => h (le_antisymm hi (le_of_not_gt hij))
-      simp [h, hij, hji]
+  split_ifs <;> grind
 
 private lemma lowerProduct_eq (n : ℕ) :
     lowerFactor (1 / 2) n * lowerFactor (3 / 2) n =
@@ -382,14 +378,11 @@ theorem eq_row {F : ℕ → ℝ[X]} (h₀ : F 0 = 1) (h₁ : F 1 = 1 + X)
     (hrec : ∀ n, F (n + 3) = (1 + X) * F (n + 2) +
       C (2 * (n + 2 : ℝ)) * X * F (n + 1) +
       C (3 / 4 * (n + 2 : ℝ) * (n + 1)) * X * F n) (n : ℕ) : F n = row n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => simpa using h₀
-    | 1 => simpa using h₁
-    | 2 => simpa using h₂
-    | n + 3 => rw [hrec, row_add_three, ih (n + 2) (by lia),
-        ih (n + 1) (by lia), ih n (by lia)]
+  exact sequence_eq_of_same_lag_three_recurrence
+    (fun n p q r => (1 + X) * p + C (2 * (n + 2 : ℝ)) * X * q +
+      C (3 / 4 * (n + 2 : ℝ) * (n + 1)) * X * r)
+    (h₀.trans row_zero.symm) (h₁.trans row_one.symm) (h₂.trans row_two.symm)
+    hrec row_add_three n
 
 /-- The constant term of each determinant row is one. -/
 @[simp] theorem row_coeff_zero (n : ℕ) : (row n).coeff 0 = 1 := by
@@ -611,10 +604,9 @@ private lemma insertionRow_add_three (n : ℕ) :
     simp [blockWeights]
   rw [ht, add_zero]
   have h2 : 2 * ((n + 2).choose 2 : ℝ) = (n + 2 : ℝ) * (n + 1) := by
-    have hh := congrArg (fun k : ℕ => (k : ℝ))
-      (Nat.descFactorial_eq_factorial_mul_choose (n + 2) 2)
-    norm_num [Nat.descFactorial_succ] at hh
-    nlinarith [hh]
+    rw [Nat.cast_choose_two]
+    push_cast
+    ring
   norm_num [Finset.sum_range_succ, blockWeights,
     show n + 2 - 1 = n + 1 by lia] at ⊢
   have hp2 := congrArg C h2
@@ -654,35 +646,18 @@ def blockPolynomial : ℝ[X] := X + X ^ 2 + C (1 / 4) * X ^ 3
 
 /-- The cubic marked block polynomial has a double zero at `-2`. -/
 theorem blockPolynomial_eq : blockPolynomial = X * (1 + C (1 / 2) * X) ^ 2 := by
-  symm
-  calc
-    X * (1 + C (1 / 2) * X) ^ 2 =
-        X + C ((1 / 2 : ℝ) + 1 / 2) * X ^ 2 +
-          C ((1 / 2 : ℝ) * (1 / 2)) * X ^ 3 := by
-      rw [map_add, map_mul]
-      ring
-    _ = blockPolynomial := by norm_num [blockPolynomial]
+  apply Polynomial.funext
+  intro x
+  simp only [blockPolynomial, eval_mul, eval_add, eval_X, eval_pow, eval_C, eval_one]
+  ring
 
 private lemma blockWeights_eq_affine :
     blockWeights = ExponentialRows.affineBlockWeights PowerSeries.X
       (blockPolynomial : PowerSeries ℝ) := by
   funext r
-  match r with
-  | 0 =>
+  rcases r with _ | _ | _ | _ | r <;>
     norm_num [blockWeights, ExponentialRows.affineBlockWeights, blockPolynomial,
-      PowerSeries.coeff_X]
-  | 1 =>
-    norm_num [blockWeights, ExponentialRows.affineBlockWeights, blockPolynomial,
-      PowerSeries.coeff_X]
-  | 2 =>
-    norm_num [blockWeights, ExponentialRows.affineBlockWeights, blockPolynomial,
-      PowerSeries.coeff_X]
-  | 3 =>
-    norm_num [blockWeights, ExponentialRows.affineBlockWeights, blockPolynomial,
-      PowerSeries.coeff_X]
-  | r + 4 =>
-    simp [blockWeights, ExponentialRows.affineBlockWeights, blockPolynomial,
-      PowerSeries.coeff_X, show r + 4 ≠ 2 by lia, show r + 4 ≠ 3 by lia]
+      PowerSeries.coeff_X, Nat.add_eq_right, Nat.add_eq_left]
 
 /-- The exact formal generating function from issue #2647:
 `Gₙ(u) = n! [zⁿ] exp(z + u z(1+z/2)²)`. -/

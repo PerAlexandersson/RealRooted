@@ -49,46 +49,27 @@ private lemma restrictedExp_core (e t : ℕ → ℝ) (N : ℕ)
     · have h1 := he j i h
       have h2 := ht j i h
       exact mul_nonneg (by linarith) (by linarith)
-  have hexp :
-      (∑ i ∈ range N, e (i + 1) * t (i + 1)) * (∑ i ∈ range N, e i * t i) -
-          (∑ i ∈ range N, e (i + 1) * t i) *
-            (∑ i ∈ range N, e i * t (i + 1)) =
-        ∑ i ∈ range N, ∑ j ∈ range N,
-          (e (i + 1) * t (i + 1) * (e j * t j) -
-            e (i + 1) * t i * (e j * t (j + 1))) := by
-    rw [sum_mul_sum, sum_mul_sum, ← sum_sub_distrib]
-    refine sum_congr rfl fun i _ => ?_
-    rw [← sum_sub_distrib]
-  rw [hexp]
-  have hsym :
-      (∑ i ∈ range N, ∑ j ∈ range N,
-          (e (i + 1) * t (i + 1) * (e j * t j) -
-            e (i + 1) * t i * (e j * t (j + 1)))) =
-        ∑ i ∈ range N, ∑ j ∈ range N,
-          (e (j + 1) * t (j + 1) * (e i * t i) -
-            e (j + 1) * t j * (e i * t (i + 1))) :=
-    sum_comm
-  have hpos : 0 ≤ ∑ i ∈ range N, ∑ j ∈ range N,
-      ((e (i + 1) * t (i + 1) * (e j * t j) -
-          e (i + 1) * t i * (e j * t (j + 1))) +
-        (e (j + 1) * t (j + 1) * (e i * t i) -
-          e (j + 1) * t j * (e i * t (i + 1)))) := by
-    refine sum_nonneg fun i _ => sum_nonneg fun j _ => ?_
-    have := key i j
-    linarith
-  rw [show
-      (∑ i ∈ range N, ∑ j ∈ range N,
-        ((e (i + 1) * t (i + 1) * (e j * t j) -
-            e (i + 1) * t i * (e j * t (j + 1))) +
-          (e (j + 1) * t (j + 1) * (e i * t i) -
-            e (j + 1) * t j * (e i * t (i + 1))))) =
-        (∑ i ∈ range N, ∑ j ∈ range N,
-          (e (i + 1) * t (i + 1) * (e j * t j) -
-            e (i + 1) * t i * (e j * t (j + 1)))) +
-        ∑ i ∈ range N, ∑ j ∈ range N,
-          (e (j + 1) * t (j + 1) * (e i * t i) -
-            e (j + 1) * t j * (e i * t (i + 1))) by
-      simp only [sum_add_distrib]] at hpos
+  have hsum := sum_nonneg (s := range N) fun i _ =>
+    sum_nonneg (s := range N) fun j _ => key i j
+  have hid : (∑ i ∈ range N, ∑ j ∈ range N,
+      (e i * e (j + 1) - e (i + 1) * e j) *
+        (t i * t (j + 1) - t j * t (i + 1))) =
+      2 * ((∑ i ∈ range N, e (i + 1) * t (i + 1)) *
+          (∑ i ∈ range N, e i * t i) -
+        (∑ i ∈ range N, e (i + 1) * t i) *
+          (∑ i ∈ range N, e i * t (i + 1))) := by
+    calc
+      _ = ∑ i ∈ range N, ∑ j ∈ range N,
+          (e i * t i * (e (j + 1) * t (j + 1)) +
+            e (i + 1) * t (i + 1) * (e j * t j) -
+            (e i * t (i + 1) * (e (j + 1) * t j) +
+              e (i + 1) * t i * (e j * t (j + 1)))) := by
+        refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+        ring
+      _ = _ := by
+        simp only [sum_sub_distrib, sum_add_distrib, ← mul_sum, ← sum_mul]
+        ring
+  rw [hid] at hsum
   linarith
 
 /-- Earlier log-concavity inequalities for a positive sequence imply all inner-versus-outer

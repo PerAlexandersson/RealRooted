@@ -3784,6 +3784,36 @@
       ],
       "note": "Generated-array extensionality through defaulted entries; no upstream PR yet.",
       "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/IteratedLaurentSeries.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.IteratedLaurentSeries"
+      ],
+      "note": "Ordered Laurent constant-term foundation for #2017. Uses pinned Tau Ceti coefficient maps; no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/IteratedLaurentSeries/Polynomial.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.IteratedLaurentSeries.Polynomial"
+      ],
+      "note": "Ordered Laurent constant-term foundation for #2017. Uses pinned Tau Ceti coefficient maps; no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/LaurentSeries/Geometric.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.LaurentSeries.Geometric"
+      ],
+      "note": "Ordered Laurent constant-term foundation for #2017. Uses pinned Tau Ceti coefficient maps; no upstream PR yet.",
+      "speculative": true
     }
   ]
 }
