@@ -2584,6 +2584,19 @@ public import RealRooted.Applications.BipartiteClusteringMoments
 public import RealRooted.BasisTransform.Arctangent
 public import RealRooted.Favard.JacobiPerturbation
 public import RealRooted.DerivativeRecurrence.GeneralHalfStepLag
+public import RealRooted.CombinatorialExamples.QuadraticLah
+public import RealRooted.CombinatorialExamples.QuadraticLahBeta
+public import RealRooted.CombinatorialExamples.QuadraticLahCentralDifference
+public import RealRooted.CombinatorialExamples.QuadraticLahConnection
+public import RealRooted.CombinatorialExamples.QuadraticLahCurvature
+public import RealRooted.ExponentialRows.NewtonEuler
+public import RealRooted.ExponentialRows.SubproductEuler
+public import RealRooted.ExponentialRows.SubstitutionEulerSeries
+public import RealRooted.ExponentialRows.SubstitutionLimits
+public import RealRooted.ExponentialRows.SubstitutionMixed
+public import RealRooted.ExponentialRows.SubstitutionMixedExamples
+public import RealRooted.ExponentialRows.SubstitutionMixedPreserver
+public import RealRooted.ExponentialRows.SubstitutionSubproducts
 
 /-!
 # RealRooted production umbrella
