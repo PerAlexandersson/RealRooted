@@ -2597,6 +2597,24 @@ public import RealRooted.ExponentialRows.SubstitutionMixed
 public import RealRooted.ExponentialRows.SubstitutionMixedExamples
 public import RealRooted.ExponentialRows.SubstitutionMixedPreserver
 public import RealRooted.ExponentialRows.SubstitutionSubproducts
+public import RealRooted.CombinatorialExamples.CombClusteringQuotient
+public import RealRooted.CombinatorialExamples.CombClusteringSchur
+public import RealRooted.DerivativeProduct.IntervalClosure
+public import RealRooted.DerivativeProduct.ProductPowerBoundary
+public import RealRooted.DerivativeProduct.ProductPowerDegree
+public import RealRooted.DerivativeProduct.ProductPowerEndpointCounts
+public import RealRooted.DerivativeProduct.ProductPowerEvaluation
+public import RealRooted.DerivativeProduct.ProductPowerExterior
+public import RealRooted.DerivativeProduct.ProductPowerOddReference
+public import RealRooted.DerivativeProduct.ProductPowerPairLocation
+public import RealRooted.DerivativeProduct.ProductPowerSourceBounds
+public import RealRooted.DerivativeProduct.ProductPowerTransport
+public import RealRooted.RootLocation.Closed
+public import RealRooted.RootLocation.CommonInterlacerCounts
+public import RealRooted.RootLocation.EvenBoundary
+public import RealRooted.RootLocation.EvenSquare
+public import RealRooted.RootLocation.ExteriorSign
+public import RealRooted.RootLocation.OddSquare
 
 /-!
 # RealRooted production umbrella
