@@ -60,7 +60,7 @@ private theorem raySide_of_pos_rescaling {p h w t : ℝ} (ht : 0 < t)
     0 ≤ p ∨ p ^ 2 ≤ 4 * w * h := by
   rcases hp with hp | hp
   · left
-    exact nonneg_of_mul_nonneg_right hp ht
+    exact nonneg_of_mul_nonneg_left hp ht
   · right
     have hmul : t ^ 2 * p ^ 2 ≤ t ^ 2 * (4 * w * h) := by
       convert hp using 1 <;> ring
@@ -93,7 +93,8 @@ theorem couplingRayCriterion_iff_common_remainder
         · left
           nlinarith
         · right
-          convert hsq using 1 <;> ring
+          convert hsq using 1
+          ring
       rcases raySide_of_pos_rescaling htau hupper with hle | hsq
       · exact Or.inl (sub_nonneg.mp hle)
       · exact Or.inr hsq
@@ -109,7 +110,8 @@ theorem couplingRayCriterion_iff_common_remainder
       · left
         nlinarith
       · right
-        convert hu using 1 <;> ring
+        convert hu using 1
+        ring
 
 /-- Proportional endpoint coefficients give an exact scalar test on the
 whole nonnegative endpoint cone, including either vanishing endpoint. -/

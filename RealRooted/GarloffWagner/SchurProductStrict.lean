@@ -63,7 +63,7 @@ private theorem coeff_zero_or_one_ne_zero_linearCombo {f g : ℝ[X]}
     {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) :
     (C a * f + C b * g).coeff 0 ≠ 0 ∨ (C a * f + C b * g).coeff 1 ≠ 0 := by
   by_contra h
-  push_neg at h
+  push Not at h
   have h0 : a * f.coeff 0 + b * g.coeff 0 = 0 := by
     simpa only [coeff_add, coeff_C_mul] using h.1
   have h1 : a * f.coeff 1 + b * g.coeff 1 = 0 := by
@@ -111,6 +111,7 @@ theorem AllComboRealRooted.isCoprime_factorialHadamardProduct
   have hFs : F.Splits :=
     (factorialHadamardProduct_eq_zero_or_splits_of_isPFPolynomial
       hfg.left_splits hp).resolve_left hF.ne_zero
+  change IsCoprime F G
   apply isCoprime_of_no_common_real_root_of_isRealRooted hF.ne_zero hFs
   intro r hfr hgr
   have hnonzero : -F.derivative.eval r ≠ 0 :=

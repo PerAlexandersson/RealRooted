@@ -3,6 +3,7 @@ module
 public import RealRooted.SimpleRoots
 import RealRooted.CriticalValueContinuation
 import RealRooted.IteratedDerivativeShift
+import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import Mathlib.Tactic
 
 /-!

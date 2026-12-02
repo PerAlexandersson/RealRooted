@@ -12,6 +12,8 @@ import RealRooted.IntervalDifferential.DiagonalSteps
 import RealRooted.Interlacing.OuterDifference
 import RealRooted.Interlacing.Residue
 import RealRooted.Interlacing.Multiplicity
+import RealRooted.Linear
+import RealRooted.Mathlib.Algebra.Polynomial.Degree.Operations
 import RealRooted.MaWang.Weak.DerivativeSign
 import RealRooted.WagnerRightSum.Sign
 import Mathlib.Algebra.Order.BigOperators.Group.Finset

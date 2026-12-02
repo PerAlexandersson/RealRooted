@@ -76,8 +76,8 @@ theorem StrictInterl.finiteFreeAdditiveConvolution
         (finiteFreeAdditiveConvolution D h g) ∧
       IsCoprime (finiteFreeAdditiveConvolution D f g)
         (finiteFreeAdditiveConvolution D h g) := by
-  let A := finiteFreeAdditiveConvolution D f g
-  let B := finiteFreeAdditiveConvolution D h g
+  let A := RealRooted.finiteFreeAdditiveConvolution D f g
+  let B := RealRooted.finiteFreeAdditiveConvolution D h g
   have hAB : StrictInterl A B :=
     strictInterl_finiteFreeAdditiveConvolution_right hg hgs hgdeg hhdeg hfdeg hfh hh hf
   refine ⟨hAB, hAB.isCoprime_iff_no_common_root.mpr ?_⟩

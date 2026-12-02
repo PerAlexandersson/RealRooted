@@ -72,7 +72,7 @@ even beyond the degree bound used for stability preservation. -/
       rw [MvPolynomial.degreeOf_eq_sup]
       exact hmax.le
     have hcoeff := coeff_finiteFreeAdditiveConvolutionAt_of_degreeOf_le q D g p d hdegree
-    rw [hout, MvPolynomial.coeff_zero] at hcoeff
+    rw [hout, AddMonoidAlgebra.coeff_zero] at hcoeff
     exact mul_ne_zero hg (MvPolynomial.mem_support_iff.mp hd) hcoeff.symm
   · rintro rfl
     exact finiteFreeAdditiveConvolutionAt_zero D g q
