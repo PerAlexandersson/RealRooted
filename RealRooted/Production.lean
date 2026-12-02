@@ -2549,6 +2549,17 @@ public import RealRooted.GarloffWagner.SchurProductStrict
 public import RealRooted.IntervalDifferential.EqualDegree
 public import RealRooted.Mathlib.LinearAlgebra.Matrix.PosSemidefPencilCanonical
 public import RealRooted.Wronskian.ZeroSet
+public import RealRooted.CombinatorialExamples.CyclePartition
+public import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
+public import RealRooted.Recurrence.Transform
+public import RealRooted.Transforms.ReverseHermiteTransport
+public import RealRooted.Transforms.PoissonTransport
+public import RealRooted.ExponentialRows.AdmissibleMarkedSeries
+public import RealRooted.ExponentialRows.CubicThresholdInverse
+public import RealRooted.ExponentialRows.CubicThresholdNecessity
+public import RealRooted.ExponentialRows.CubicThresholdNewtonSign
+public import RealRooted.ExponentialRows.CubicThresholdObstruction
+public import RealRooted.ExponentialRows.CubicThresholdRows
 
 /-!
 # RealRooted production umbrella

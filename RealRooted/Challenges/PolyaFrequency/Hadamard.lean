@@ -85,7 +85,7 @@ label = "Schur–Szegő composition with a PF polynomial preserves real-rootedne
 [[theorems]]
 name = "RealRooted.rootMultiplicity_schurSzegoComp"
 module = "RealRooted.Hadamard.SchurSzegoMultiplicity"
-label = "Kostov–Shapiro: the root −ab of f *ₙ g has multiplicity exactly m + l − n"
+label = "Kostov–Shapiro: the multiplicity of f *ₙ g at −ab is exactly m + l − n"
 
 [[theorems]]
 name = "RealRooted.IsRealRootedIn.schurSzegoComp_Icc"
@@ -132,8 +132,9 @@ sequence of $fg$.
 **Theorem (Schur–Szegő; Kostov–Shapiro).** [@KostovShapiro2006] Let $f$ be a PF polynomial
 and $g$ a real-rooted polynomial, both of degree at most $n$. Then $f*_ng$ is zero or
 real-rooted. Now let $f,g$ have degree $n$, let $a\ne0$ be a root of $f$ of multiplicity $m$
-and $b\ne0$ a root of $g$ of multiplicity $l$, with $m+l\ge n$. Then $-ab$ is a root of $f*_ng$
-of multiplicity exactly $m+l-n$. If $g$ has degree $n$ and all roots in $[-b,-a]$, where
+and $b\ne0$ a root of $g$ of multiplicity $l$, with $m+l\ge n$. Then the multiplicity of
+$f*_ng$ at $-ab$ is exactly $m+l-n$; in particular, $-ab$ is not a root when $m+l=n$.
+If $g$ has degree $n$ and all roots in $[-b,-a]$, where
 $0<a\le b$, and $f$ has all roots in $[-v,-u]$, where $0\le u\le v$, then $f*_ng$ has all
 roots in $[-bv,-au]$.
 

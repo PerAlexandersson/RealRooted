@@ -2,6 +2,7 @@ module
 
 public import RealRooted.Tactic.Row.Frontend
 public meta import RealRooted.Tactic.RowInterlacing
+import RealRooted.Transforms.PoissonTransport
 
 /-!
 # Generated row-route table regression
