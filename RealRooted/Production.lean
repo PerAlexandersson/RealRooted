@@ -248,6 +248,11 @@ public import RealRooted.Challenges.Roots.NewtonMaclaurin
 public import RealRooted.Challenges.Stability.BorceaBranden
 public import RealRooted.Challenges.Stability.LeeYang
 public import RealRooted.Challenges.Stability.RealStability
+public import RealRooted.ConjugateProduct.Basic
+public import RealRooted.ConjugateProduct.Multiplicity
+public import RealRooted.ConjugateProduct.Newton
+public import RealRooted.ConjugateProduct.Resultant
+public import RealRooted.ConjugateProduct.Support
 public import RealRooted.ExponentialRows.FactoredBipartite
 public import RealRooted.ExponentialRows.SingletonCoefficients
 public import RealRooted.GarloffWagner.SchurProductOrigin
@@ -1958,7 +1963,9 @@ public import RealRooted.Challenges.Preservers.TouchardOrderedBellDomains
 public import RealRooted.DerivativeProduct.DiamondIntervals
 public import RealRooted.Toeplitz.AffineVector
 public import RealRooted.Toeplitz.HessenbergDeterminant
+public import RealRooted.Toeplitz.HessenbergLimits
 public import RealRooted.Toeplitz.HessenbergRows
+public import RealRooted.Toeplitz.HessenbergSeries
 public import RealRooted.Toeplitz.HessenbergWronskian
 public import RealRooted.Toeplitz.ParityBlock
 public import RealRooted.Toeplitz.ParityRows
@@ -2625,11 +2632,15 @@ public import RealRooted.MultivariateStability.MorrisConstantTerm
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.TypeIZeroFree
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.ZeroFree
 public import RealRooted.MultivariateStability.MorrisSpecialization
+public import RealRooted.DerivativeProduct.DiamondEndpoints
 public import RealRooted.DerivativeProduct.DiamondExamples
+public import RealRooted.DerivativeProduct.DiamondFinite
 public import RealRooted.DerivativeProduct.DiamondInterlacing
 public import RealRooted.DerivativeProduct.DiamondMultiplicity
+public import RealRooted.DerivativeProduct.DiamondPairs
 public import RealRooted.DerivativeProduct.DiamondPower
 public import RealRooted.DerivativeProduct.DiamondRecurrence
+public import RealRooted.DerivativeProduct.DiamondRootCount
 public import RealRooted.DerivativeProduct.DiamondStability
 public import RealRooted.DerivativeProduct.DiamondStrict
 public import RealRooted.DerivativeProduct.KernelSymbol
