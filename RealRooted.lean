@@ -2660,3 +2660,6 @@ public import RealRooted.PositiveInverseAverage.Interlacing
 public import RealRooted.PositiveInverseAverage.Preservation
 public import RealRooted.PositiveInverseAverage.Rising
 public import RealRooted.PositiveInverseAverage.Simplicity
+public import RealRooted.Applications.BipartiteClusteringGaussian
+public import RealRooted.Applications.BipartiteClusteringHermite
+public import RealRooted.Applications.BipartiteClusteringMoments
