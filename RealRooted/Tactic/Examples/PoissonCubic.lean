@@ -41,7 +41,7 @@ private theorem factor_eq_basisTransform (b w : ℝ) :
 private theorem factor_isPFPolynomial {b w : ℝ} (hb : -(1 / 2 : ℝ) ≤ b)
     (hw : 0 ≤ w) (hupper : w ≤ 3 * b + 9 / 4) : IsPFPolynomial (factor b w) := by
   rw [factor_eq_basisTransform]
-  exact (isPFPolynomial_touchard_half_shifted_cubic_iff hw).mpr ⟨hb, hupper⟩
+  exact (isPFPolynomial_touchard_half_shifted_cubic_iff_of_nonneg hw).mpr ⟨hb, hupper⟩
 
 private def coefficients (b w : ℝ) : ℕ → ℝ[X]
   | 0 => factor b w
