@@ -2586,3 +2586,8 @@ public import RealRooted.Transforms.PoissonTransport
 public import RealRooted.Tactic.Examples.PoissonCubic
 public import RealRooted.Tactic.Examples.PoissonReplay
 public import RealRooted.Tactic.Examples.PoissonReplayGenerated
+public import RealRooted.Tactic.Examples.TouchardProduct
+public import RealRooted.Transforms.FallingFactorialTransport
+public import RealRooted.Transforms.TouchardTransport
+public import RealRooted.Tactic.Examples.TouchardReplay
+public import RealRooted.Tactic.Examples.TouchardReplayGenerated
