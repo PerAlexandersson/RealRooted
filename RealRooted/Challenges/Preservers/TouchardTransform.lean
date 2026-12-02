@@ -83,7 +83,7 @@ tags = ["realrooted-original"]
 [[theorems]]
 name = "RealRooted.isPFPolynomial_touchard_half_shifted_cubic_iff"
 module = "RealRooted.Transforms.StirlingRootRegions"
-label = "The Touchard transform of (t + b + 1/2)((t + b)² + w) is PF iff b ≥ −1/2 and w ≤ 3b + 9/4"
+label = "The half-shifted cubic has PF Touchard transform iff b ≥ −1/2 and −b² ≤ w ≤ 3b + 9/4"
 tags = ["realrooted-original"]
 
 [[theorems]]
@@ -143,10 +143,10 @@ chromatic polynomial $(t-1)^n+(-1)^n(t-1)$ of the $n$-cycle, $n\ge3$, is PF.
 
 **Theorem (cubic factors).** For real $a,b,w$ the transform $\mathcal T\bigl((t+a)((t+b)^2+w)\bigr)$
 is PF exactly when its coefficients and its discriminant are nonnegative. In particular, for
-$w\ge0$,
+arbitrary real $b,w$,
 $$
 \mathcal T\bigl((t+b+\tfrac12)((t+b)^2+w)\bigr)\text{ is PF}\iff
-b\ge-\tfrac12\text{ and }w\le3b+\tfrac94 .
+b\ge-\tfrac12\text{ and }-b^2\le w\le3b+\tfrac94 .
 $$
 
 For instance $\mathcal T\bigl((t+\tfrac12)(t^2+\tfrac12)\bigr)$ is PF, while

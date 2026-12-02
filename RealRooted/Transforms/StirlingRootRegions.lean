@@ -82,22 +82,16 @@ theorem isPFPolynomial_basisTransform_touchard_prod
     {ι : Type*} (s : Finset ι) (f : ι → ℝ[X])
     (hf : ∀ i ∈ s, IsPFPolynomial (basisTransform touchard (f i))) :
     IsPFPolynomial (basisTransform touchard (∏ i ∈ s, f i)) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      exact touchardTransformPreservesPF IsPFPolynomial.one
-  | @insert i s hi ih =>
-      rw [Finset.prod_insert hi]
-      exact isPFPolynomial_basisTransform_touchard_mul (hf i (by simp))
-        (ih fun j hj ↦ hf j (by simp [hj]))
+  exact Finset.prod_induction f (fun p ↦ IsPFPolynomial (basisTransform touchard p))
+    (fun _ _ hp hq ↦ isPFPolynomial_basisTransform_touchard_mul hp hq)
+    (touchardTransformPreservesPF IsPFPolynomial.one) hf
 
 /-- The grouped-factor criterion, including a nonnegative scalar and the zero case. -/
 theorem isPFPolynomial_basisTransform_touchard_C_mul_prod
     {ι : Type*} (s : Finset ι) (f : ι → ℝ[X]) {c : ℝ} (hc : 0 ≤ c)
     (hf : ∀ i ∈ s, IsPFPolynomial (basisTransform touchard (f i))) :
     IsPFPolynomial (basisTransform touchard (C c * ∏ i ∈ s, f i)) := by
-  rw [show C c * ∏ i ∈ s, f i = c • (∏ i ∈ s, f i) by
-    rw [Polynomial.smul_eq_C_mul], Polynomial.basisTransform_smul]
+  rw [← Polynomial.smul_eq_C_mul, Polynomial.basisTransform_smul]
   exact (IsPFPolynomial.of_C_nonneg hc).mul
     (isPFPolynomial_basisTransform_touchard_prod s f hf)
 
@@ -142,16 +136,7 @@ theorem basisTransform_touchard_fallingFactorialPolynomial_mul
         simp only [add_comp, X_comp, C_comp, map_add]
         ring] at hshift
       rw [hshift]
-      cases m with
-      | zero =>
-          have hC0 : (C 0 : ℝ[X]) = 0 := map_zero C
-          norm_num [hC0]
-          ring
-      | succ m =>
-          rw [Nat.add_sub_cancel]
-          push_cast
-          simp only [map_neg, map_add, map_one]
-          ring
+      cases m <;> norm_num [pow_succ, map_neg, map_add, map_zero, map_one] <;> ring
 
 /-- A falling-factorial prefix preserves the grouped PF certificate after translation. -/
 theorem isPFPolynomial_basisTransform_touchard_fallingFactorial_mul
@@ -172,16 +157,8 @@ theorem isPFPolynomial_touchard_fallingFactorial_C_mul_prod
     IsPFPolynomial
       (basisTransform touchard
         (fallingFactorialPolynomial m * (C c * ∏ i ∈ s, f i))) := by
-  classical
   apply isPFPolynomial_basisTransform_touchard_fallingFactorial_mul
-  have hprod : (∏ i ∈ s, f i).comp (X + C (m : ℝ)) =
-      ∏ i ∈ s, (f i).comp (X + C (m : ℝ)) := by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih =>
-        rw [Finset.prod_insert hi, Finset.prod_insert hi, mul_comp,
-          ih (fun j hj ↦ hf j (by simp [hj]))]
-  rw [mul_comp, C_comp, hprod]
+  rw [mul_comp, C_comp, Polynomial.prod_comp]
   exact isPFPolynomial_basisTransform_touchard_C_mul_prod s
     (fun i ↦ (f i).comp (X + C (m : ℝ))) hc hf
 
@@ -226,18 +203,15 @@ theorem isPFPolynomial_monic_cubic_iff (A B C₀ : ℝ) :
   have hdisc : cubicDiscr p =
       A ^ 2 * B ^ 2 - 4 * B ^ 3 - 4 * A ^ 3 * C₀ -
         27 * C₀ ^ 2 + 18 * A * B * C₀ := by
-    dsimp [p]
-    rw [show X ^ 3 + C A * X ^ 2 + C B * X + C C₀ =
-      C 1 * X ^ 3 + C A * X ^ 2 + C B * X + C C₀ by simp]
-    rw [cubicDiscr_of_coeffs]
+    convert cubicDiscr_of_coeffs 1 A B C₀ using 1 <;>
+      simp only [p, map_one, one_mul, one_pow, mul_one]
     ring
   constructor
   · intro hp
     have hA : 0 ≤ A := by simpa [p] using hp.hasNonnegCoeffs 2
     have hB : 0 ≤ B := by simpa [p] using hp.hasNonnegCoeffs 1
     have hC : 0 ≤ C₀ := by simpa [p] using hp.hasNonnegCoeffs 0
-    have hsplits : p.Splits := hp.splits
-    have hd := cubicDiscr_nonneg_of_splits_natDegree_le_three hpdeg hsplits
+    have hd := cubicDiscr_nonneg_of_splits_natDegree_le_three hpdeg hp.splits
     rw [hdisc] at hd
     exact ⟨hA, hB, hC, hd⟩
   · rintro ⟨hA, hB, hC, hd⟩
@@ -272,64 +246,60 @@ theorem basisTransform_touchard_half_shifted_cubic (b w : ℝ) :
       (X + C (b + 1 / 2)) *
         (X ^ 2 + C (2 * b + 3) * X + C (b ^ 2 + w)) := by
   rw [basisTransform_touchard_linear_mul_quadratic]
-  norm_num [map_add, map_mul, map_pow]
-  simp only [map_ofNat]
-  have hhalf : (C (1 / 2 : ℝ) : ℝ[X]) * 2 = 1 := by
-    change C (1 / 2 : ℝ) * C 2 = C 1
-    rw [← C_mul]
-    norm_num
-  linear_combination -X * hhalf
+  apply Polynomial.funext
+  intro x
+  simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X]
+  ring
 
-/-- Sharp grouped cubic region: for `w ≥ 0`, the half-shifted cubic has PF Touchard
-transform exactly on `b ≥ -1/2` and `w ≤ 3b+9/4`. -/
-theorem isPFPolynomial_touchard_half_shifted_cubic_iff
+/-- For arbitrary real `b,w`, the half-shifted cubic has PF Touchard transform exactly
+when `b ≥ -1/2` and `-b² ≤ w ≤ 3b+9/4`, including zero and repeated roots (issue #2707). -/
+theorem isPFPolynomial_touchard_half_shifted_cubic_iff {b w : ℝ} :
+    IsPFPolynomial
+        (basisTransform touchard
+          ((X + C (b + 1 / 2)) * ((X + C b) ^ 2 + C w))) ↔
+      -(1 / 2 : ℝ) ≤ b ∧ -(b ^ 2) ≤ w ∧ w ≤ 3 * b + 9 / 4 := by
+  let q : ℝ[X] := X ^ 2 + C (2 * b + 3) * X + C (b ^ 2 + w)
+  rw [basisTransform_touchard_half_shifted_cubic]
+  constructor
+  · intro hp
+    have hprod0 : (X + C (b + 1 / 2)) * q ≠ 0 :=
+      ((monic_X_add_C _).mul (Polynomial.isMonicOfDegree_add_add_two _ _).monic).ne_zero
+    have hroot_nonpos := hp.roots_nonpos (-(b + 1 / 2))
+      ((mem_roots hprod0).mpr (by simp [Polynomial.IsRoot]))
+    have hqpf : IsPFPolynomial q :=
+      hp.of_X_sub_C_mul_factor (u := -(b + 1 / 2))
+        (by simp only [map_neg, sub_neg_eq_add, q])
+    have hconst : 0 ≤ b ^ 2 + w := by
+      simpa only [q, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X_zero,
+        coeff_C_zero, OfNat.zero_ne_ofNat, ite_false, mul_zero, zero_add] using
+          hqpf.hasNonnegCoeffs 0
+    have hdisc := monicQuadraticPoly_splits_iff_discrim_nonneg.mp hqpf.splits
+    exact ⟨by linarith, by linarith, by nlinarith⟩
+  · rintro ⟨hb, hlower, hupper⟩
+    refine (isPFPolynomial_X_add_C (by linarith)).mul
+      (IsPFPolynomial.of_realRooted_nonneg ?_ ?_)
+    · exact ((hasNonnegCoeffs_X.pow 2).add
+        ((hasNonnegCoeffs_C (by linarith)).mul hasNonnegCoeffs_X)).add
+          (hasNonnegCoeffs_C (by linarith))
+    · apply monicQuadraticPoly_splits_iff_discrim_nonneg.mpr
+      nlinarith
+
+/-- For nonnegative `w`, the lower bound in the half-shifted cubic criterion is automatic. -/
+theorem isPFPolynomial_touchard_half_shifted_cubic_iff_of_nonneg
     {b w : ℝ} (hw : 0 ≤ w) :
     IsPFPolynomial
         (basisTransform touchard
           ((X + C (b + 1 / 2)) * ((X + C b) ^ 2 + C w))) ↔
       -(1 / 2 : ℝ) ≤ b ∧ w ≤ 3 * b + 9 / 4 := by
-  let q : ℝ[X] := X ^ 2 + C (2 * b + 3) * X + C (b ^ 2 + w)
-  have hq0 : q ≠ 0 := by
-    exact (Polynomial.isMonicOfDegree_add_add_two
-      (2 * b + 3) (b ^ 2 + w)).ne_zero
-  rw [basisTransform_touchard_half_shifted_cubic]
-  constructor
-  · intro hp
-    have hprod0 : (X + C (b + 1 / 2)) * q ≠ 0 :=
-      mul_ne_zero (by simpa [sub_eq_add_neg] using X_sub_C_ne_zero (-(b + 1 / 2))) hq0
-    have hroot : ((X + C (b + 1 / 2)) * q).IsRoot (-(b + 1 / 2)) := by
-      simp [Polynomial.IsRoot]
-    have hroot_nonpos := hp.roots_nonpos (-(b + 1 / 2))
-      ((mem_roots hprod0).mpr hroot)
-    have hqpf : IsPFPolynomial q := by
-      apply hp.of_X_sub_C_mul_factor (u := -(b + 1 / 2))
-      rw [show X - C (-(b + 1 / 2)) = X + C (b + 1 / 2) by
-        simp only [map_neg, map_add]
-        ring]
-    have hqsplit : q.Splits := hqpf.splits
-    have hdisc : 0 ≤ (2 * b + 3) ^ 2 - 4 * (b ^ 2 + w) := by
-      apply monicQuadraticPoly_splits_iff_discrim_nonneg.mp
-      exact hqsplit
-    constructor <;> nlinarith
-  · rintro ⟨hb, hupper⟩
-    have hlinear : IsPFPolynomial (X + C (b + 1 / 2)) :=
-      isPFPolynomial_X_add_C (by linarith)
-    have hqnn : HasNonnegCoeffs q := by
-      dsimp [q]
-      exact ((hasNonnegCoeffs_X.pow 2).add
-        ((hasNonnegCoeffs_C (by linarith)).mul hasNonnegCoeffs_X)).add
-          (hasNonnegCoeffs_C (by positivity))
-    have hqsplit : q.Splits := by
-      apply monicQuadraticPoly_splits_iff_discrim_nonneg.mpr
-      nlinarith
-    exact hlinear.mul (IsPFPolynomial.of_realRooted_nonneg hqnn hqsplit)
+  rw [isPFPolynomial_touchard_half_shifted_cubic_iff]
+  exact ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, by nlinarith [sq_nonneg b], h.2⟩⟩
 
 /-- The basic grouped example reaches `w = 1/2`, beyond the ungrouped quadratic region. -/
 theorem isPFPolynomial_touchard_half_mul_y_sq_add_half :
     IsPFPolynomial
       (basisTransform touchard ((X + C (1 / 2)) * (X ^ 2 + C (1 / 2)))) := by
   have h := (isPFPolynomial_touchard_half_shifted_cubic_iff
-    (b := 0) (w := 1 / 2) (by norm_num)).mpr (by norm_num)
+    (b := 0) (w := 1 / 2)).mpr (by norm_num)
   simpa only [map_zero, add_zero, zero_add] using h
 
 /-- The corresponding ungrouped quadratic does not split over the reals. -/
