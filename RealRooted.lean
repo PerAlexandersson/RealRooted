@@ -2630,3 +2630,9 @@ public import RealRooted.Transforms.PoissonTransport
 public import RealRooted.Tactic.Examples.PoissonCubic
 public import RealRooted.Tactic.Examples.PoissonReplay
 public import RealRooted.Tactic.Examples.PoissonReplayGenerated
+public import RealRooted.ExponentialRows.AdmissibleMarkedSeries
+public import RealRooted.ExponentialRows.CubicThresholdInverse
+public import RealRooted.ExponentialRows.CubicThresholdNecessity
+public import RealRooted.ExponentialRows.CubicThresholdNewtonSign
+public import RealRooted.ExponentialRows.CubicThresholdObstruction
+public import RealRooted.ExponentialRows.CubicThresholdRows
