@@ -2625,6 +2625,17 @@ public import RealRooted.MultivariateStability.MorrisConstantTerm
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.TypeIZeroFree
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.ZeroFree
 public import RealRooted.MultivariateStability.MorrisSpecialization
+public import RealRooted.DerivativeProduct.DiamondExamples
+public import RealRooted.DerivativeProduct.DiamondInterlacing
+public import RealRooted.DerivativeProduct.DiamondMultiplicity
+public import RealRooted.DerivativeProduct.DiamondPower
+public import RealRooted.DerivativeProduct.DiamondRecurrence
+public import RealRooted.DerivativeProduct.DiamondStability
+public import RealRooted.DerivativeProduct.DiamondStrict
+public import RealRooted.DerivativeProduct.KernelSymbol
+public import RealRooted.DerivativeProduct.QuadraticLimit
+public import RealRooted.RootContinuity.SimplePerturbation
+public import RealRooted.Challenges.Preservers.DiamondProducts
 
 /-!
 # RealRooted production umbrella
