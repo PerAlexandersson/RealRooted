@@ -5,6 +5,8 @@ import RealRooted.Bezoutian.WronskianConverse
 import RealRooted.Bezoutian.RootEvaluation
 public import RealRooted.Bezoutian.StrictInterleaving
 public import RealRooted.Basic.Coefficients
+import RealRooted.SimpleRoots
+public import Mathlib.RingTheory.Polynomial.Wronskian
 
 /-!
 # Global forward Wronskian bridge
@@ -458,5 +460,24 @@ theorem wronskian_pos_of_strictInterl_succ {p q : ℝ[X]}
   rw [e1, e2] at hW_up
   rw [e3, e4] at hW_lo
   nlinarith [hW_up, hW_lo, htM, hmt]
+
+/-- The Wronskian of a positive-leading interlacing pair without common roots
+is positive everywhere when its right polynomial is nonconstant. Both allowed
+degree types are included. -/
+theorem wronskian_eval_pos_of_strictInterl {f g : ℝ[X]} (hfpos : HasPosLeadingCoeff f)
+    (hgpos : HasPosLeadingCoeff g) (hfg : StrictInterl f g)
+    (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r) (hgdegree : g.natDegree ≠ 0) (t : ℝ) :
+    0 < (wronskian f g).eval t := by
+  rcases hfg.natDegree_eq_or_eq_succ with hsame | hsucc
+  · have hstrict := StrictInterlSameDegree.of_strictInterl_of_no_common hfg hsame.symm hno
+    have hw := wronskian_pos_of_strictInterlSameDegree hfpos hgpos
+      (Nat.pos_of_ne_zero hgdegree) hstrict t
+    simp only [wronskian, eval_sub, eval_mul]
+    linarith
+  · have hsimple := hfg.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2
+    have hw := wronskian_pos_of_strictInterl_succ hgpos hfpos hsucc hfg
+      hsimple.2.roots_nodup hsimple.1.roots_nodup (fun r hgr hfr => hno r hfr hgr) t
+    simp only [wronskian, eval_sub, eval_mul]
+    linarith
 
 end RealRooted

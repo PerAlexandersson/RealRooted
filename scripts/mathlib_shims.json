@@ -2904,6 +2904,7 @@
     {
       "sources": [
         "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencil.lean",
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencilCanonical.lean",
         "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencilCrossBlock.lean",
         "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencilFactor.lean",
         "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencilScalar.lean",
@@ -2912,7 +2913,7 @@
       "modules": [
         "Mathlib.LinearAlgebra.Matrix.PosDef"
       ],
-      "note": "Positive semidefinite linear and quadratic pencil criteria (issues #1984 and #1991). Core proofs found by Aristotle. Rectangular Gram factors, exact scalar recovery, nonsymmetric cross-block regression and division-free nonnegative-board transport follow the unpublished manuscript full-operator-block-common-input-reduction.md.",
+      "note": "Positive semidefinite linear and quadratic pencil criteria (issues #1984 and #1991). Core proofs found by Aristotle. Rectangular Gram factors, exact scalar recovery, nonsymmetric cross-block regression and division-free nonnegative-board transport follow the unpublished manuscript full-operator-block-common-input-reduction.md. Canonical minimum/absolute-determinant correction, scalar PSD block lifting and exact composition follow issue #1991, comment 7307066809.",
       "speculative": true
     },
     {

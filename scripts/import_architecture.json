@@ -16,10 +16,10 @@
   ],
   "budgets": {
     "RealRooted": {
-      "max_modules": 2626
+      "max_modules": 2638
     },
     "RealRooted.Production": {
-      "max_modules": 2546
+      "max_modules": 2558
     },
     "RealRooted.Tactic.Examples": {
       "max_modules": 844
@@ -1231,10 +1231,10 @@
       "max_modules": 120
     },
     "RealRooted.Wronskian.Forward": {
-      "max_modules": 22
+      "max_modules": 23
     },
     "RealRooted.Wronskian.Converse": {
-      "max_modules": 39
+      "max_modules": 40
     },
     "RealRooted.Mathlib.Analysis.Polynomial.Basic": {
       "max_modules": 1

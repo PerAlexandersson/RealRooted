@@ -1,6 +1,5 @@
 module
 
-import RealRooted.CriticalValueContinuation
 public import RealRooted.EulerOperator
 import RealRooted.Hadamard.SchurSzegoSigns
 public import RealRooted.Interlacing.OuterDifference
@@ -8,6 +7,7 @@ public import RealRooted.IteratedDerivativeShift
 public import RealRooted.MaWang.Strong
 public import RealRooted.ObreschkoffConverse
 public import RealRooted.SimpleRoots
+import RealRooted.SimpleRoots.ConstantPerturbation
 import RealRooted.Wronskian.Forward
 import RealRooted.Wronskian.WeakForward
 public import RealRooted.Hadamard.Basic
@@ -141,32 +141,6 @@ theorem roots_schurSzegoComp_neg_of_roots_neg {n : ℕ} {P Q : ℝ[X]}
 
 /-! ### Simple roots -/
 
-/-- A simple real-rooted polynomial of positive degree admits two-sided constant perturbations
-that stay real-rooted (openness of the real-rooted polynomials with simple roots). -/
-private theorem exists_pos_add_C_splits {f : ℝ[X]} (hfdegree : f.natDegree ≠ 0)
-    (hfsplit : f.Splits) (hfsimple : HasSimpleRoots f) :
-    ∃ ε : ℝ, 0 < ε ∧ (f + C ε).Splits ∧ (f + C (-ε)).Splits := by
-  obtain ⟨ξ, _hbase, hlocal⟩ :=
-    exists_eventually_polynomial_root_branches (fun u : ℝ => f + C u) (t := 0)
-      (D := f.natDegree) hfdegree
-      (Filter.Eventually.of_forall fun u : ℝ => by rw [natDegree_add_C])
-      (by simpa only [map_zero, add_zero] using hfsplit)
-      (by simpa only [map_zero, add_zero] using hfsimple)
-      (by
-        intro x _
-        have heval : (fun z : ℝ × ℝ => ((fun u : ℝ => f + C u) z.1).eval z.2) =
-            fun z => f.eval z.2 + z.1 := by
-          funext z
-          simp only [eval_add, eval_C]
-        rw [heval]
-        exact (((Polynomial.contDiff_aeval f 1).comp contDiff_snd).add
-          contDiff_fst).contDiffAt)
-  have hsplits : ∀ᶠ u in nhds (0 : ℝ), (f + C u).Splits := hlocal.mono fun u hu => hu.1
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hsplits
-  refine ⟨δ / 2, half_pos hδ, hball ?_, hball ?_⟩ <;>
-    simpa only [Metric.mem_ball, Real.dist_eq, sub_zero, abs_neg, abs_of_pos (half_pos hδ)]
-      using half_lt_self hδ
-
 /-- **Simple roots are preserved** by Schur--Szegő composition with a multiplier of degree `n`
 with positive leading coefficient and only negative roots.  The multiplier may have repeated
 roots, and `P` may have roots anywhere on the real line.
@@ -178,17 +152,11 @@ theorem hasSimpleRoots_schurSzegoComp_of_roots_neg {n : ℕ} {P Q : ℝ[X]}
     (hQ : Q.natDegree = n) (hQs : Q.Splits) (hQpos : HasPosLeadingCoeff Q)
     (hneg : ∀ b ∈ Q.roots, b < 0) :
     HasSimpleRoots (schurSzegoComp n P Q) := by
-  set h := schurSzegoComp n P Q with hh
+  set h := schurSzegoComp n P Q
   have hhne : h ≠ 0 :=
     schurSzegoComp_ne_zero_of_roots_neg hP hPsimple.ne_zero hQ hQs hQpos hneg
-  by_cases hhdegree : h.natDegree ≤ 1
-  · exact hasSimpleRoots_of_natDegree_le_one hhne hhdegree
-  have hPdegree0 : P.natDegree ≠ 0 := by
-    intro hPzero
-    have hPC : P = C (P.coeff 0) := eq_C_of_natDegree_eq_zero hPzero
-    rw [hh, hPC, schurSzegoComp_C_left, natDegree_C] at hhdegree
-    exact hhdegree (Nat.zero_le _)
-  obtain ⟨ε, hε, hPplus, hPminus⟩ := exists_pos_add_C_splits hPdegree0 hPs hPsimple
+  have hPsimpleRR : IsSimpleRealRooted P := ⟨hPsimple.ne_zero, hPs, hPsimple⟩
+  obtain ⟨ε, hε, hPplus, hPminus⟩ := hPsimpleRR.exists_pos_splits_add_C
   have hQ0 : 0 < Q.coeff 0 := coeff_pos_of_roots_neg hQs hQpos hneg (Nat.zero_le _)
   have hc : 0 < ε * Q.coeff 0 := mul_pos hε hQ0
   have hplus : (h + C (ε * Q.coeff 0)).Splits := by
@@ -199,21 +167,7 @@ theorem hasSimpleRoots_schurSzegoComp_of_roots_neg {n : ℕ} {P Q : ℝ[X]}
     have hs := splits_schurSzegoComp_of_roots_neg
       (by rw [natDegree_add_C]; exact hP) hPminus hQ.le hQs hneg
     rwa [schurSzegoComp_add_C_left, neg_mul] at hs
-  intro r hr
-  have hrh : h.eval r = 0 := hr
-  by_contra hmult
-  have hderRoot : h.derivative.eval r = 0 :=
-    ((Polynomial.one_lt_rootMultiplicity_iff_isRoot hhne).1 (by
-      have := (Polynomial.rootMultiplicity_pos hhne).2 hr
-      lia)).2
-  have hplusStrict := deriv2_mul_lt_deriv_sq_at_non_root hplus
-    (by rw [natDegree_add_C]; lia) (by rw [eval_add, eval_C, hrh, zero_add]; exact hc.ne')
-  have hminusStrict := deriv2_mul_lt_deriv_sq_at_non_root hminus
-    (by rw [natDegree_add_C]; lia)
-    (by rw [eval_add, eval_C, hrh, zero_add]; exact neg_ne_zero.mpr hc.ne')
-  simp only [derivative_add, derivative_C, add_zero, hderRoot, eval_add, eval_C, hrh, zero_add,
-    ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_neg] at hplusStrict hminusStrict
-  linarith
+  exact hasSimpleRoots_of_splits_add_C_of_splits_sub_C hhne hc.ne' hplus hminus
 
 /-! ### Strict interlacing -/
 
@@ -231,23 +185,6 @@ theorem wronskian_schurSzegoComp_eval_zero {n : ℕ} (hn : n ≠ 0) (f g Q : ℝ
   simp only [wronskian, eval_sub, eval_mul, hv0, hv1]
   simp only [← coeff_zero_eq_eval_zero, coeff_derivative, Nat.zero_add]
   ring
-
-/-- The Wronskian of a strictly interlacing pair with positive leading coefficients, no common
-root and `g` of positive degree is positive. -/
-private theorem wronskian_eval_pos_of_strictInterl {f g : ℝ[X]} (hfpos : HasPosLeadingCoeff f)
-    (hgpos : HasPosLeadingCoeff g) (hfg : StrictInterl f g)
-    (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r) (hgdegree : 0 < g.natDegree) (t : ℝ) :
-    0 < (wronskian f g).eval t := by
-  rcases hfg.natDegree_eq_or_eq_succ with hsame | hsucc
-  · have hstrict := StrictInterlSameDegree.of_strictInterl_of_no_common hfg hsame.symm hno
-    have hw := wronskian_pos_of_strictInterlSameDegree hfpos hgpos hgdegree hstrict t
-    simp only [wronskian, eval_sub, eval_mul]
-    linarith
-  · have hsimple := hfg.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2
-    have hw := wronskian_pos_of_strictInterl_succ hgpos hfpos hsucc hfg
-      hsimple.2.roots_nodup hsimple.1.roots_nodup (fun r hgr hfr => hno r hfr hgr) t
-    simp only [wronskian, eval_sub, eval_mul]
-    linarith
 
 /-- **Strict interlacing is preserved** by Schur--Szegő composition with a multiplier `Q` of
 degree `n` with positive leading coefficient and only negative roots.
@@ -316,7 +253,7 @@ theorem strictInterl_schurSzegoComp_of_roots_neg {n : ℕ} {f g Q : ℝ[X]} (hn 
     · exact hab
     · exact hba.of_reverse_of_roots_sum_le (by lia) (by simp [haroots, hbroots])
   have hW (t : ℝ) :=
-    wronskian_eval_pos_of_strictInterl hfpos hgpos hfg hno (Nat.pos_of_ne_zero hgzero) t
+    wronskian_eval_pos_of_strictInterl hfpos hgpos hfg hno hgzero t
   have hsourceSimple :=
     ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
       hall (fun t hz => by

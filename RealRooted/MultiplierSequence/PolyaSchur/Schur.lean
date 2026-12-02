@@ -10,7 +10,7 @@ public import RealRooted.GarloffWagner.Algebra
 
 Human statement: https://www.symmetricfunctions.com/realRooted.htm#hadamardProductTheorems,
 the theorem of Schur after the Liu--Mao Hadamard results.  The distinct-zeros
-refinement stated there is not formalized here.
+refinement is in `RealRooted.MultiplierSequence.PolyaSchur.SchurSimple`.
 
 If `f = ∑ aₖ xᵏ` is real-rooted and `g = ∑ bₖ xᵏ` is real-rooted with all zeros
 of one sign, then `∑ k! aₖ bₖ xᵏ` is zero or real-rooted (I. Schur, 1914; see
@@ -32,7 +32,7 @@ namespace RealRooted
 
 /-- A real-rooted polynomial with nonpositive zeros and nonnegative leading
 coefficient is PF. -/
-private theorem isPFPolynomial_of_splits_of_roots_nonpos {g : ℝ[X]} (hg : g.Splits)
+theorem isPFPolynomial_of_splits_of_roots_nonpos {g : ℝ[X]} (hg : g.Splits)
     (hroots : ∀ r ∈ g.roots, r ≤ 0) (hlc : 0 ≤ g.leadingCoeff) :
     IsPFPolynomial g := by
   rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C (Polynomial.splits_iff_card_roots.mp hg)]

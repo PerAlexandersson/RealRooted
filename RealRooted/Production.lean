@@ -2542,6 +2542,13 @@ public import RealRooted.Challenges.Combinatorial.LongCycleDescents
 public import RealRooted.Challenges.Combinatorial.CatalanWordPeaks
 public import RealRooted.CombinatorialExamples.LadderSink
 public import RealRooted.Challenges.Graphs.LadderSink
+public import RealRooted.MultiplierSequence.PolyaSchur.SchurSimple
+public import RealRooted.OperatorMatrix.CouplingInterior
+public import RealRooted.SimpleRoots.Transforms
+public import RealRooted.GarloffWagner.SchurProductStrict
+public import RealRooted.IntervalDifferential.EqualDegree
+public import RealRooted.Mathlib.LinearAlgebra.Matrix.PosSemidefPencilCanonical
+public import RealRooted.Wronskian.ZeroSet
 public import RealRooted.CombinatorialExamples.CyclePartition
 public import RealRooted.CombinatorialExamples.CyclePartitionReverseHermite
 public import RealRooted.Recurrence.Transform
@@ -2553,6 +2560,12 @@ public import RealRooted.ExponentialRows.CubicThresholdNecessity
 public import RealRooted.ExponentialRows.CubicThresholdNewtonSign
 public import RealRooted.ExponentialRows.CubicThresholdObstruction
 public import RealRooted.ExponentialRows.CubicThresholdRows
+
+public import RealRooted.FiniteFreeAdditive.Injectivity
+public import RealRooted.FiniteFreeAdditive.LowerDegreeRootWindow
+public import RealRooted.FiniteFreeAdditive.Strict
+public import RealRooted.RootLocation.Derivative
+public import RealRooted.SimpleRoots.ConstantPerturbation
 
 /-!
 # RealRooted production umbrella

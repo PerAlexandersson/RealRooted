@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 
 /-!
-# Partial derivatives of squarefree monomials
+# Partial derivatives and coefficient support
 -/
 
 public section
@@ -16,6 +16,24 @@ public section
 open scoped BigOperators
 
 namespace MvPolynomial
+
+/-- A coefficient of an iterated partial derivative vanishes when its shifted exponent exceeds
+the degree of the original polynomial in the differentiated variable. -/
+theorem coeff_iterate_pderiv_eq_zero_of_degreeOf_lt
+    {R σ : Type*} [CommSemiring R] (q : σ) (k : ℕ)
+    (p : MvPolynomial σ R) (d : σ →₀ ℕ) (h : p.degreeOf q < d q + k) :
+    ((pderiv q)^[k] p).coeff d = 0 := by
+  classical
+  induction k generalizing d with
+  | zero =>
+      exact notMem_support_iff.mp
+        (notMem_support_of_degreeOf_lt q (by simpa using h))
+  | succ k ih =>
+      rw [Function.iterate_succ_apply', coeff_pderiv]
+      have hd : p.degreeOf q < (d + Finsupp.single q 1 : σ →₀ ℕ) q + k := by
+        simpa only [Finsupp.add_apply, Finsupp.single_eq_same,
+          Nat.add_assoc, Nat.add_comm 1 k] using h
+      rw [ih _ hd, zero_mul]
 
 /-- The partial derivative of a numeral constant is zero. -/
 @[simp] theorem pderiv_ofNat {R σ : Type*} [CommSemiring R]

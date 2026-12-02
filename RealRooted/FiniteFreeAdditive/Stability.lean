@@ -37,6 +37,16 @@ noncomputable section
 def finiteFreeAdditiveDerivativeNormalization (D m : ℕ) (g : ℝ[X]) : ℝ[X] :=
   C ((m.factorial : ℝ) / D.factorial) * derivative^[D - m] g
 
+/-- Normalizing a derivative of a nonzero full-degree kernel never gives zero. -/
+theorem finiteFreeAdditiveDerivativeNormalization_ne_zero (D m : ℕ)
+    {g : ℝ[X]} (hg : g ≠ 0) (hgdeg : g.natDegree = D) :
+    finiteFreeAdditiveDerivativeNormalization D m g ≠ 0 := by
+  rw [finiteFreeAdditiveDerivativeNormalization]
+  apply mul_ne_zero (C_ne_zero.mpr (by positivity))
+  apply iterate_derivative_ne_zero_of_le_natDegree hg
+  rw [hgdeg]
+  exact Nat.sub_le D m
+
 private theorem normalization_differential_coefficient
     {D m i : ℕ} (hmD : m ≤ D) (him : i ≤ m) (g : ℝ[X]) :
     ((m - i).factorial : ℝ) / m.factorial *
@@ -107,6 +117,17 @@ theorem natDegree_finiteFreeAdditiveDerivativeNormalization
   rw [finiteFreeAdditiveDerivativeNormalization, natDegree_C_mul hscale,
     natDegree_iterate_derivative_eq_sub hg (by lia), hgdeg]
   lia
+
+/-- A nonzero full-degree kernel gives a nonzero convolution for every nonzero
+input in the ambient degree box. Monicity and splitting are not needed. -/
+theorem finiteFreeAdditiveConvolution_ne_zero_right
+    {D : ℕ} {f g : ℝ[X]} (hfdeg : f.natDegree ≤ D) (hf : f ≠ 0)
+    (hg : g ≠ 0) (hgdeg : g.natDegree = D) :
+    finiteFreeAdditiveConvolution D f g ≠ 0 := by
+  rw [finiteFreeAdditiveConvolution_eq_lowerDegree hfdeg le_rfl]
+  exact finiteFreeAdditiveConvolution_ne_zero_of_natDegree_eq f.natDegree rfl
+    (natDegree_finiteFreeAdditiveDerivativeNormalization hfdeg hg hgdeg) hf
+    (finiteFreeAdditiveDerivativeNormalization_ne_zero D f.natDegree hg hgdeg)
 
 /-- The normalized derivative of a monic degree-`D` polynomial is monic of degree `m`. -/
 theorem finiteFreeAdditiveDerivativeNormalization_monic
@@ -597,7 +618,8 @@ theorem finiteFreeAdditiveConvolutionAt_realStableOrZero
 
 /-! ### Directed interlacing -/
 
-private theorem finiteFreeAdditiveConvolution_add_left
+/-- Finite-free additive convolution is additive in its left argument. -/
+theorem finiteFreeAdditiveConvolution_add_left
     (D : ℕ) (f h g : ℝ[X]) :
     finiteFreeAdditiveConvolution D (f + h) g =
       finiteFreeAdditiveConvolution D f g +
@@ -611,6 +633,33 @@ private theorem finiteFreeAdditiveConvolution_add_left
     intro i hi
     ring
   · simp
+
+/-- A constant input is multiplied by the ambient top coefficient of the kernel. -/
+theorem finiteFreeAdditiveConvolution_C_left (D : ℕ) (u : ℝ) (g : ℝ[X]) :
+    finiteFreeAdditiveConvolution D (C u) g = C (u * g.coeff D) := by
+  rw [finiteFreeAdditiveConvolution_comm,
+    finiteFreeAdditiveConvolution_eq_sum_iterate_derivative D g (by simp),
+    Finset.sum_range_succ']
+  simp only [iterate_derivative_C (Nat.succ_pos _), mul_zero, Finset.sum_const_zero,
+    Function.iterate_zero_apply, Nat.sub_zero, zero_add]
+  rw [div_self (by positivity : (D.factorial : ℝ) ≠ 0), one_mul, ← C_mul]
+  congr 1
+  ring
+
+/-- Adding a constant to the left input adds that constant times the top kernel coefficient. -/
+theorem finiteFreeAdditiveConvolution_add_C_left (D : ℕ) (f g : ℝ[X]) (u : ℝ) :
+    finiteFreeAdditiveConvolution D (f + C u) g =
+      finiteFreeAdditiveConvolution D f g + C (u * g.coeff D) := by
+  rw [finiteFreeAdditiveConvolution_add_left, finiteFreeAdditiveConvolution_C_left]
+
+/-- Finite-free additive convolution commutes with linear combinations of the left input. -/
+theorem finiteFreeAdditiveConvolution_C_mul_add_left
+    (D : ℕ) (a b : ℝ) (f h g : ℝ[X]) :
+    finiteFreeAdditiveConvolution D (C a * f + C b * h) g =
+      C a * finiteFreeAdditiveConvolution D f g +
+        C b * finiteFreeAdditiveConvolution D h g := by
+  rw [finiteFreeAdditiveConvolution_add_left, finiteFreeAdditiveConvolution_C_mul_left,
+    finiteFreeAdditiveConvolution_C_mul_left]
 
 private def finiteFreeAdditiveConvolutionLinearMap
     (D : ℕ) (g : ℝ[X]) : ℝ[X] →ₗ[ℝ] ℝ[X] where
