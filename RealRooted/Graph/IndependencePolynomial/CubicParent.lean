@@ -3,6 +3,7 @@ module
 public import RealRooted.DegreeDropReversal
 import RealRooted.Graph.IndependencePolynomial.ClawFree
 public import RealRooted.Graph.IndependencePolynomial.Basic
+import RealRooted.Recurrence.Uniqueness
 
 /-!
 # A cubic parent with real-rooted coefficients
@@ -249,18 +250,11 @@ theorem eq_even_of_recurrence
       (1 + 2 * X) * P (n + 2) +
         (2 * X - X ^ 2) * P (n + 1) + X ^ 2 * P n) :
     ∀ n, P n = polynomial (2 * n) := by
+  apply sequence_eq_of_same_lag_three_recurrence
+    (fun _ a b c ↦ (1 + 2 * X) * a + (2 * X - X ^ 2) * b + X ^ 2 * c)
+    (by simpa using h0) (by simpa using h1) (h2.trans polynomial_four.symm) hrec
   intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      rcases n with _ | _ | _ | n
-      · simp [h0]
-      · simp [h1]
-      · simpa [h2] using polynomial_four.symm
-      · rw [hrec, ih (n + 2) (by lia), ih (n + 1) (by lia), ih n (by lia)]
-        simpa only [show 2 * (n + 3) = 2 * n + 6 by lia,
-          show 2 * (n + 2) = 2 * n + 4 by lia,
-          show 2 * (n + 1) = 2 * n + 2 by lia] using
-            (polynomial_add_six (2 * n)).symm
+  simpa only [Nat.mul_add, Nat.mul_one, Nat.reduceMul] using polynomial_add_six (2 * n)
 
 /-- Every family with the cubic-parent even initial rows and recurrence splits. -/
 theorem splits_of_even_recurrence
@@ -288,29 +282,16 @@ private lemma natDegree_le_of_reflected_recurrence
   | 2 => by rcases h2 with h2 | h2 <;> rw [h2] <;> compute_degree!
   | n + 3 => by
       rw [hrec]
-      refine (natDegree_add_le _ _).trans (max_le
-        ((natDegree_add_le _ _).trans (max_le ?_ ?_)) ?_)
-      · exact natDegree_mul_le.trans (by
-          have hfactor : (2 + X : ℝ[X]).natDegree ≤ 1 := by compute_degree!
-          exact (Nat.add_le_add hfactor
-            (natDegree_le_of_reflected_recurrence P h0 h1 h2 hrec (n + 2))).trans
-              (by lia))
-      · exact natDegree_mul_le.trans (by
-          have hfactor : (-1 + 2 * X : ℝ[X]).natDegree ≤ 1 := by compute_degree!
-          exact (Nat.add_le_add hfactor
-            (natDegree_le_of_reflected_recurrence P h0 h1 h2 hrec (n + 1))).trans
-              (by lia))
-      · exact natDegree_mul_le.trans (by
-          exact (Nat.add_le_add natDegree_X_le
-            (natDegree_le_of_reflected_recurrence P h0 h1 h2 hrec n)).trans (by lia))
+      have hd0 := natDegree_le_of_reflected_recurrence P h0 h1 h2 hrec n
+      have hd1 := natDegree_le_of_reflected_recurrence P h0 h1 h2 hrec (n + 1)
+      have hd2 := natDegree_le_of_reflected_recurrence P h0 h1 h2 hrec (n + 2)
+      compute_degree!
+      lia
 
 private lemma reflect_one_two_add_X :
     reflect 1 (2 + X : ℝ[X]) = 1 + 2 * X := by
-  rw [show (2 + X : ℝ[X]) = C 2 * X ^ 0 + C 1 * X ^ 1 by
-      norm_num [map_ofNat],
-    reflect_add, reflect_C_mul_X_pow, reflect_C_mul_X_pow]
-  simp only [revAt_le (by lia : 0 ≤ 1), revAt_le (by lia : 1 ≤ 1)]
-  norm_num [map_ofNat]
+  simp only [reflect_add, reflect_X, ← C_ofNat, reflect_C]
+  norm_num [revAt_le]
   ring
 
 private lemma reflect_two_neg_one_add_two_X :
@@ -322,8 +303,7 @@ private lemma reflect_two_neg_one_add_two_X :
   norm_num [map_ofNat]
 
 private lemma reflect_three_X : reflect 3 (X : ℝ[X]) = X ^ 2 := by
-  rw [show (X : ℝ[X]) = C 1 * X ^ 1 by simp, reflect_C_mul_X_pow]
-  simp
+  norm_num [reflect_X, revAt_le]
 
 private lemma reflect_recurrence
     (P : ℕ → ℝ[X])
@@ -350,11 +330,7 @@ private lemma reflect_recurrence
 
 private lemma reflect_one_one_add_X :
     reflect 1 (1 + X : ℝ[X]) = 1 + X := by
-  rw [show (1 + X : ℝ[X]) = C 1 * X ^ 0 + C 1 * X ^ 1 by simp,
-    reflect_add, reflect_C_mul_X_pow, reflect_C_mul_X_pow]
-  simp only [revAt_le (by lia : 0 ≤ 1), revAt_le (by lia : 1 ≤ 1)]
-  simp
-  ring
+  simp [reflect_add, add_comm]
 
 private lemma reflect_two_one_add_five_X_add_X_sq :
     reflect 2 (1 + 5 * X + X ^ 2 : ℝ[X]) = 1 + 5 * X + X ^ 2 := by
@@ -369,11 +345,8 @@ private lemma reflect_two_one_add_five_X_add_X_sq :
 
 private lemma reflect_one_three_add_X :
     reflect 1 (3 + X : ℝ[X]) = 1 + 3 * X := by
-  rw [show (3 + X : ℝ[X]) = C 3 * X ^ 0 + C 1 * X ^ 1 by
-      norm_num [map_ofNat],
-    reflect_add, reflect_C_mul_X_pow, reflect_C_mul_X_pow]
-  simp only [revAt_le (by lia : 0 ≤ 1), revAt_le (by lia : 1 ≤ 1)]
-  norm_num [map_ofNat]
+  simp only [reflect_add, reflect_X, ← C_ofNat, reflect_C]
+  norm_num [revAt_le]
   ring
 
 private lemma reflect_two_five_add_seven_X_add_X_sq :

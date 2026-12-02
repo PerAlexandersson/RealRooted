@@ -87,14 +87,7 @@ theorem weightedThreeStateRow_roots_halfHeight {a b c eta : ℝ}
   have hn := weightedThreeStateRow_hasNonnegCoeffs_halfHeight ha hb hc hehalf n
   refine ⟨hn, weightedThreeStateRow_coeff_zero a b c eta n,
     weightedThreeStateRow_natDegree_halfHeight ha hb hc hehalf n, hi.1.2, hs.1, ?_⟩
-  intro x hx
-  have hnonpos := roots_nonpos_of_hasNonnegCoeffs hn x hx
-  refine lt_of_le_of_ne hnonpos ?_
-  intro hx0
-  subst x
-  have hroot := (Polynomial.mem_roots hi.1.1).mp hx
-  rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero,
-    weightedThreeStateRow_coeff_zero] at hroot
-  exact (pow_ne_zero n hc.ne') hroot
+  exact roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hn
+    (by rw [weightedThreeStateRow_coeff_zero]; exact pow_ne_zero n hc.ne')
 
 end RealRooted

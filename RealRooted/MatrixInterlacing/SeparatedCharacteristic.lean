@@ -106,26 +106,6 @@ private lemma interl_separatedCharacteristicConstant_X
     · nlinarith [mul_nonneg hs.le hA, mul_nonneg ht.le hB,
         mul_nonneg (mul_nonneg hs.le hA) (mul_nonneg ht.le hB)]
 
-private lemma interl_separatedCharacteristicConstant_affineMulX
-    {B D s t : ℝ} (hD : 0 ≤ D) (hDB : D ≤ B)
-    (hs : 0 < s) (ht : 0 < t) :
-    Interl
-      ((C s * X + C t) * C B + C D)
-      ((C s * X + C t) * X + X) := by
-  by_cases hB0 : B = 0
-  · have hD0 : D = 0 := by linarith
-    simp [hB0, hD0, interl_zero_left]
-  have hBpos : 0 < B := lt_of_le_of_ne (hD.trans hDB) (Ne.symm hB0)
-  rw [show ((C s * X + C t) * X + X : ℝ[X]) =
-    X * (C s * X + C (t + 1)) by
-      simp only [C_add, C_1]
-      ring]
-  convert interl_affine_to_X_mul_affine
-    (u := s) (v := t + 1) (U := B * s) (V := B * t + D)
-    hs (mul_pos hBpos hs) (by nlinarith) (by positivity) (by positivity) using 1
-  simp only [C_add, C_mul]
-  ring
-
 private lemma interl_separatedCharacteristicAffineX_self
     {A E s t : ℝ} (hA : 0 ≤ A) (hs : 0 < s) :
     Interl ((C s * X + C t) * C A + (X + C E))
@@ -294,24 +274,9 @@ private lemma separatedCharacteristicFinMatrix_eq_constantEntry {h m : ℕ}
     separatedCharacteristicFinMatrix a b i j =
       (if (i : ℕ) + 1 < h then 0 else if (j : ℕ) = 0 then X else 0) +
         C (separatedCharacteristicConstantEntry a b i j) := by
-  by_cases hi : (i : ℕ) + 1 < h
-  · simp only [separatedCharacteristicFinMatrix, separatedCharacteristicConstantEntry,
-      hi, ite_true, zero_add]
-    by_cases hji : j = i
-    · subst j
-      simp
-    by_cases hsucc : (j : ℕ) = i + 1
-    · simp [hji, hsucc]
-    · simp [hji, hsucc]
-  · simp only [separatedCharacteristicFinMatrix, separatedCharacteristicConstantEntry,
-      hi, ite_false]
-    by_cases hji : j = i
-    · subst j
-      simp [separatedCharacteristicScalarEntry]
-    have hij' : i ≠ j := Ne.symm hji
-    by_cases hij : i < j
-    · simp [separatedCharacteristicScalarEntry, hji, hij', hij, C_sub]
-    · simp [separatedCharacteristicScalarEntry, hji, hij', hij]
+  unfold separatedCharacteristicFinMatrix separatedCharacteristicConstantEntry
+    separatedCharacteristicScalarEntry
+  split_ifs <;> grind
 
 /-- Under the separated-sign hypotheses, every matrix entry has nonnegative
 coefficients. -/
@@ -319,28 +284,13 @@ theorem separatedCharacteristicFinMatrix_hasNonnegCoeffs {h m : ℕ}
     {a : Fin (h + m) → ℝ} {b : Fin m → ℝ}
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, b j ≤ 0) (i j : Fin (h + m)) :
     HasNonnegCoeffs (separatedCharacteristicFinMatrix a b i j) := by
-  have hdiag : HasNonnegCoeffs (if j = i then C (a i) else 0) := by
-    split
-    · exact hasNonnegCoeffs_C (ha i)
-    · exact hasNonnegCoeffs_zero
-  have hsucc : HasNonnegCoeffs (if (j : ℕ) = i + 1 then 1 else 0) := by
-    split
-    · exact hasNonnegCoeffs_one
-    · exact hasNonnegCoeffs_zero
-  have hX : HasNonnegCoeffs (if (j : ℕ) = 0 then X else 0) := by
-    split
-    · exact hasNonnegCoeffs_X
-    · exact hasNonnegCoeffs_zero
-  have hupp : HasNonnegCoeffs
-      (if i < j then C (a j - separatedCharacteristicTailCoeff b j) else 0) := by
-    split
-    · exact hasNonnegCoeffs_C (sub_nonneg.mpr
-        ((separatedCharacteristicTailCoeff_nonpos hb j).trans (ha j)))
-    · exact hasNonnegCoeffs_zero
-  unfold separatedCharacteristicFinMatrix
-  split
-  · exact hdiag.add hsucc
-  · exact (hX.add hdiag).add hupp
+  rw [separatedCharacteristicFinMatrix_eq_constantEntry]
+  apply HasNonnegCoeffs.add _ (hasNonnegCoeffs_C
+    (separatedCharacteristicConstantEntry_nonneg ha hb i j))
+  split_ifs
+  · exact hasNonnegCoeffs_zero
+  · exact hasNonnegCoeffs_X
+  · exact hasNonnegCoeffs_zero
 
 private lemma separatedCharacteristicFinMatrix_has2x2 {h m : ℕ}
     {a : Fin (h + m) → ℝ} {b : Fin m → ℝ}
@@ -422,10 +372,7 @@ def separatedCharacteristicMatrix {h m : ℕ}
 theorem separatedCharacteristicMatrix_rect {h m : ℕ}
     (a : Fin (h + m) → ℝ) (b : Fin m → ℝ) :
     ∀ row ∈ RealRooted.separatedCharacteristicMatrix a b, row.length = h + m := by
-  intro row hrow
-  simp only [RealRooted.separatedCharacteristicMatrix, List.mem_ofFn] at hrow
-  obtain ⟨i, rfl⟩ := hrow
-  simp
+  simp [RealRooted.separatedCharacteristicMatrix]
 
 @[simp] theorem getElem_getElem_separatedCharacteristicMatrix {h m : ℕ}
     (a : Fin (h + m) → ℝ) (b : Fin m → ℝ)
@@ -441,25 +388,17 @@ theorem PreservesInterlacingSeq0.separatedCharacteristicMatrix {h m : ℕ}
     {a : Fin (h + m) → ℝ} {b : Fin m → ℝ}
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, b j ≤ 0) :
     PreservesInterlacingSeq0 (h + m) (RealRooted.separatedCharacteristicMatrix a b) := by
-  apply (PreservesInterlacingSeq0.iff_nonneg_and_2x2 (RealRooted.separatedCharacteristicMatrix a b)
+  apply (PreservesInterlacingSeq0.iff_nonneg_and_2x2 _
     (separatedCharacteristicMatrix_rect a b)).2
   constructor
-  · intro row hrow p hp
-    simp only [RealRooted.separatedCharacteristicMatrix, List.mem_ofFn] at hrow
-    obtain ⟨i, rfl⟩ := hrow
-    simp only [List.mem_ofFn] at hp
-    obtain ⟨j, rfl⟩ := hp
-    exact separatedCharacteristicFinMatrix_hasNonnegCoeffs ha hb i j
+  · simp only [RealRooted.separatedCharacteristicMatrix, List.forall_mem_ofFn_iff]
+    exact separatedCharacteristicFinMatrix_hasNonnegCoeffs ha hb
   · intro i₁ i₂ j₁ j₂ hi hj
     let i₁' : Fin (h + m) := ⟨i₁, by simpa using i₁.isLt⟩
     let i₂' : Fin (h + m) := ⟨i₂, by simpa using i₂.isLt⟩
-    have hi' : i₁' ≤ i₂' := hi
-    have hi₁ : i₁ = ⟨i₁', by simp [RealRooted.separatedCharacteristicMatrix]⟩ := Fin.ext rfl
-    have hi₂ : i₂ = ⟨i₂', by simp [RealRooted.separatedCharacteristicMatrix]⟩ := Fin.ext rfl
-    rw [hi₁, hi₂]
-    simp only [List.get_eq_getElem]
-    simp only [RealRooted.separatedCharacteristicMatrix, List.getElem_ofFn]
-    exact separatedCharacteristicFinMatrix_has2x2 ha hb i₁' i₂' j₁ j₂ hi' hj
+    dsimp only [RealRooted.separatedCharacteristicMatrix] at i₁ i₂ ⊢
+    simpa only [List.get_eq_getElem, List.getElem_ofFn] using
+      separatedCharacteristicFinMatrix_has2x2 ha hb i₁' i₂' j₁ j₂ hi hj
 
 /-- Shifted form of the preservation theorem.  The displayed matrix is the
 parameter form of `M - ρ I`; its upper-triangular differences are unchanged by

@@ -3,6 +3,7 @@ module
 public import RealRooted.ExponentialRows.ProductInsertion
 import RealRooted.Mathlib.Algebra.Polynomial.Splits.FinRoots
 import RealRooted.PFPolynomial
+import RealRooted.OperatorMatrix.Directed
 import RealRooted.PosCombo
 import RealRooted.Linear
 import Mathlib.Tactic
@@ -53,23 +54,8 @@ noncomputable def derivativeProductRow (s c : ℝ) (r : ℕ → ℝ) (m n : ℕ)
 private lemma derivativeProduct_seed (s c : ℝ) (r : ℕ → ℝ) (m : ℕ) :
     IsInterlacingSeq0NonnegRealRooted
       (List.ofFn (derivativeProductVector s c r m 0)) := by
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_ofFn]
-    intro i j hij
-    induction i using Fin.lastCases with
-    | last => exact (not_lt_of_ge (Fin.le_last j) hij).elim
-    | cast i => simpa [derivativeProductVector] using
-        interl_zero_left (derivativeProductVector s c r m 0 j)
-  · simp only [List.forall_mem_ofFn_iff]
-    intro i
-    induction i using Fin.lastCases with
-    | last => simpa [derivativeProductVector] using hasNonnegCoeffs_one
-    | cast i => simpa [derivativeProductVector] using hasNonnegCoeffs_zero
-  · simp only [List.forall_mem_ofFn_iff]
-    intro i hi
-    induction i using Fin.lastCases with
-    | last => simp [derivativeProductVector]
-    | cast i => simp [derivativeProductVector] at hi
+  simpa only [derivativeProductVector, partialProductVector] using
+    partialProductVector_zero_interlacing r (fun _ => 0) (m + 1)
 
 /-- The old scalar row appended to the new auxiliaries remains interlacing.
 This is the existing partial-product matrix with zero variable-row weights. -/
@@ -94,17 +80,9 @@ private lemma splits_combo {f g : ℝ[X]} (hfg : Interl f g)
     (hf : f.Splits) (hg : g.Splits) (hnf : HasNonnegCoeffs f)
     (hng : HasNonnegCoeffs g) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (C a * f + C b * g).Splits := by
-  by_cases hf0 : f = 0
-  · simp [hf0, hg]
-  by_cases hg0 : g = 0
-  · simp [hg0, hf]
-  by_cases ha0 : a = 0
-  · simp [ha0, hg]
-  by_cases hb0 : b = 0
-  · simp [hb0, hf]
-  exact (hfg.toStrictInterl_of_ne hf0 hg0).isRealRooted_nonneg_combo
-    (hnf.pos_leadingCoeff hf0) (hng.pos_leadingCoeff hg0)
-    ha hb (Or.inl (lt_of_le_of_ne ha (Ne.symm ha0))) |>.2
+  exact (((IsPFPolynomial.of_C_nonneg ha).mul (.of_realRooted_nonneg hnf hf)).add_of_interl
+    ((IsPFPolynomial.of_C_nonneg hb).mul (.of_realRooted_nonneg hng hg))
+    ((hfg.C_mul_left_of_nonneg ha).C_mul_right_of_nonneg hb)).splits
 
 /-- Appending the new scalar row closes the derivative-product induction. -/
 private lemma derivativeProduct_step {s c : ℝ} (hs : 0 ≤ s) (hc : 0 ≤ c)

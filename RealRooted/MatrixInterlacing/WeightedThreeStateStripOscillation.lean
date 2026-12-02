@@ -161,13 +161,9 @@ theorem weightedStripOscillation_mode_lt {rho e r : ℝ} (hrho : 0 < rho)
     rw [abs_mul, abs_of_nonneg hA.1, abs_pow]
     rcases eq_or_lt_of_le hA.1 with hAz | hApos
     · rw [← hAz, zero_mul]
-      have hBne : B ≠ 0 := by
-        intro hz
-        have hp := weightedStripPhaseAmplitude_re_pos hrho he hehalf hr
-        change 0 < B.re at hp
-        rw [hz, Complex.zero_re] at hp
-        exact (lt_irrefl 0) hp
-      exact mul_pos (mul_pos (by norm_num) (norm_pos_iff.mpr hBne)) (pow_pos hR _)
+      have hBpos : 0 < ‖B‖ :=
+        (weightedStripPhaseAmplitude_re_pos hrho he hehalf hr).trans_le (Complex.re_le_norm B)
+      exact mul_pos (mul_pos (by norm_num) hBpos) (pow_pos hR _)
     · calc
         A * |u| ^ n < A * R ^ n := mul_lt_mul_of_pos_left hp hApos
         _ ≤ (1 - A) * R ^ n := mul_le_mul_of_nonneg_right (by linarith [hA.2])
@@ -177,20 +173,14 @@ theorem weightedStripOscillation_mode_lt {rho e r : ℝ} (hrho : 0 < rho)
 private theorem mul_pow_eq_polar (w z : ℂ) (n : ℕ) :
     w * z ^ n = ((‖w‖ * ‖z‖ ^ n : ℝ) : ℂ) *
       Complex.exp ((((n : ℝ) * Complex.arg z + Complex.arg w : ℝ) : ℂ) * Complex.I) := by
+  push_cast
+  rw [add_mul, mul_assoc (n : ℂ) (Complex.arg z : ℂ) Complex.I,
+    Complex.exp_add, Complex.exp_nat_mul]
   calc
     w * z ^ n = ((‖w‖ : ℂ) * Complex.exp (Complex.arg w * Complex.I)) *
         ((‖z‖ : ℂ) * Complex.exp (Complex.arg z * Complex.I)) ^ n := by
-          rw [Complex.norm_mul_exp_arg_mul_I, Complex.norm_mul_exp_arg_mul_I]
-    _ = ((‖w‖ * ‖z‖ ^ n : ℝ) : ℂ) *
-        (Complex.exp (Complex.arg w * Complex.I) *
-          Complex.exp (Complex.arg z * Complex.I) ^ n) := by
-            rw [Complex.ofReal_mul, Complex.ofReal_pow, mul_pow]
-            ring
-    _ = _ := by
-      rw [← Complex.exp_nat_mul, ← Complex.exp_add]
-      apply congrArg (fun t : ℂ => ((‖w‖ * ‖z‖ ^ n : ℝ) : ℂ) * Complex.exp t)
-      push_cast
-      ring
+      rw [Complex.norm_mul_exp_arg_mul_I, Complex.norm_mul_exp_arg_mul_I]
+    _ = _ := by ring
 
 private theorem re_mul_pow_eq_norm_mul_cos (w z : ℂ) (n : ℕ) :
     (w * z ^ n).re = ‖w‖ * ‖z‖ ^ n *

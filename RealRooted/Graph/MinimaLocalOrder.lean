@@ -90,18 +90,13 @@ theorem card_equiv_val_zero_on {α : Type*} [Fintype α] [DecidableEq α] (d : �
         (univ.filter (fun σ : α ≃ Fin d => σ x = i)).card =
           (univ.filter (fun σ : α ≃ Fin d => ∀ y ∈ ({x} : Finset α), (σ y).val = 0)).card := by
       intro i
-      refine Finset.card_bij' (fun σ _ => σ.trans (Equiv.swap i z))
-        (fun σ _ => σ.trans (Equiv.swap i z)) ?_ ?_ ?_ ?_
-      · intro σ hσ
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hσ ⊢
-        simp [hσ, z]
-      · intro σ hσ
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
-          forall_eq] at hσ ⊢
-        have : σ x = z := Fin.ext hσ
-        simp [this]
-      · intro σ _; ext; simp
-      · intro σ _; ext; simp
+      apply Finset.card_equiv (Equiv.equivCongr (Equiv.refl α) (Equiv.swap i z))
+      intro σ
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
+        forall_eq]
+      change σ x = i ↔ (Equiv.swap i z (σ x)).val = 0
+      rw [show (0 : ℕ) = z.val from rfl, ← Fin.ext_iff, Equiv.swap_apply_eq_iff]
+      simp
     have htot := Finset.card_eq_sum_card_fiberwise (f := fun σ : α ≃ Fin d => σ x)
       (s := univ) (t := univ) (by intro _ _; simp)
     simp only [hfib, Finset.sum_const, Finset.card_univ,

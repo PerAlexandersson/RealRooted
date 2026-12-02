@@ -3,6 +3,7 @@ module
 public import RealRooted.MatrixInterlacing.Converse
 import RealRooted.AffineProperPosition
 import RealRooted.AffineFamily
+import RealRooted.Compatibility.NDCutInvariant
 
 /-!
 # Weighted three-state interlacing
@@ -63,22 +64,12 @@ theorem weightedThreeStateMatrix_rect (b alpha d : ℝ) :
 private lemma weightedThreeStateMatrix_nonneg
     {b alpha d : ℝ} (hb : 0 ≤ b) (ha : 0 ≤ alpha) (hd : 0 ≤ d) :
     ∀ row ∈ weightedThreeStateMatrix b alpha d, ∀ p ∈ row, HasNonnegCoeffs p := by
-  intro row hrow p hp
-  simp only [weightedThreeStateMatrix, List.mem_cons, List.not_mem_nil, or_false] at hrow
-  rcases hrow with rfl | rfl | rfl <;>
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  · rcases hp with rfl | rfl | rfl
-    · exact hasNonnegCoeffs_one
-    · exact hasNonnegCoeffs_C hb
-    · exact hasNonnegCoeffs_C hd
-  · rcases hp with rfl | rfl | rfl
-    · exact hasNonnegCoeffs_zero
-    · exact hasNonnegCoeffs_one
-    · exact hasNonnegCoeffs_one
-  · rcases hp with rfl | rfl | rfl
-    · exact hasNonnegCoeffs_X
-    · exact (hasNonnegCoeffs_C ha).mul hasNonnegCoeffs_X
-    · exact hasNonnegCoeffs_one
+  simp only [weightedThreeStateMatrix, List.forall_mem_cons, List.not_mem_nil,
+    false_implies, implies_true, and_true]
+  exact ⟨⟨hasNonnegCoeffs_one, hasNonnegCoeffs_C hb, hasNonnegCoeffs_C hd⟩,
+    ⟨hasNonnegCoeffs_zero, hasNonnegCoeffs_one, hasNonnegCoeffs_one⟩,
+    hasNonnegCoeffs_X, (hasNonnegCoeffs_C ha).mul hasNonnegCoeffs_X,
+    hasNonnegCoeffs_one⟩
 
 private lemma weightedThreeStateMatrix_affine
     {b alpha d : ℝ} (hb : 0 ≤ b) (ha : 0 ≤ alpha) (hd : 0 ≤ d)
@@ -178,32 +169,13 @@ theorem weightedThreeStateStep_toList (b alpha d : ℝ) (S : WeightedThreeState)
 
 private lemma constant_triple_interlacing {r : ℝ} (hr : 0 ≤ r) :
     IsInterlacingSeq0NonnegRealRooted [C r, 1, 0] := by
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise]
-    simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false]
-    refine ⟨?_, ?_⟩
-    · intro p hp
-      rcases hp with rfl | rfl
-      · simpa using interl_C_C r 1
-      · exact interl_zero_right (C r)
-    · refine ⟨?_, ?_, List.Pairwise.nil⟩
-      · intro p hp
-        rcases hp with rfl
-        exact interl_zero_right 1
-      · intro p hp
-        exact hp.elim
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl
-    · exact hasNonnegCoeffs_C hr
-    · exact hasNonnegCoeffs_one
-    · exact hasNonnegCoeffs_zero
-  · intro p hp hp0
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl
-    · exact ⟨hp0, Splits.C r⟩
-    · exact ⟨one_ne_zero, Splits.one⟩
-    · exact (hp0 rfl).elim
+  apply isInterlacingSeq0NonnegRealRooted_of_mem_C_nonneg
+  intro p hp
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl
+  · exact ⟨r, hr, rfl⟩
+  · exact ⟨1, zero_le_one, C_1.symm⟩
+  · exact ⟨0, le_rfl, C_0.symm⟩
 
 /-- Every iterate of the weighted state recurrence is a zero-aware
 nonnegative real-rooted interlacing triple. -/

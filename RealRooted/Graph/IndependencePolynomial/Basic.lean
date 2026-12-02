@@ -103,28 +103,11 @@ theorem weightedIndepPolyOn_hasNonnegCoeffs {V : Type u} [DecidableEq V]
     (hwt : ∀ v ∈ S, 0 ≤ wt v) :
     HasNonnegCoeffs (weightedIndepPolyOn G S wt) := by
   classical
-  have hprod :
-      ∀ t : Finset V, t ⊆ S → HasNonnegCoeffs (∏ v ∈ t, C (wt v)) := by
-    intro t
-    refine Finset.induction_on t ?_ ?_
-    · intro _hsub
-      simp [hasNonnegCoeffs_one]
-    · intro v t hv ih hsub
-      rw [Finset.prod_insert hv]
-      have hv_nonneg : HasNonnegCoeffs (C (wt v)) := by
-        simpa using hasNonnegCoeffs_C_mul (hwt v (hsub (Finset.mem_insert_self v t)))
-          hasNonnegCoeffs_one
-      have hsub_t : t ⊆ S := fun w hw => hsub (Finset.mem_insert.mpr (Or.inr hw))
-      exact hv_nonneg.mul (ih hsub_t)
-  intro n
-  rw [weightedIndepPolyOn, Polynomial.finsetSum_coeff]
-  exact Finset.sum_nonneg fun t ht => by
-    have hsub : t ⊆ S := Finset.mem_powerset.mp (Finset.mem_filter.mp ht).1
-    have hXpow : HasNonnegCoeffs ((X : ℝ[X]) ^ t.card) := by
-      intro m
-      rw [coeff_X_pow]
-      split <;> norm_num
-    exact ((hprod t hsub).mul hXpow) n
+  apply hasNonnegCoeffs_finsetSum
+  intro t ht
+  have hsub := Finset.mem_powerset.mp (Finset.mem_filter.mp ht).1
+  exact (hasNonnegCoeffs_finsetProd _ _ fun v hv ↦ hasNonnegCoeffs_C (hwt v (hsub hv))).mul
+    (hasNonnegCoeffs_X.pow t.card)
 
 /-- Weighted support-restricted independence polynomials have positive leading
 coefficient under nonnegative weights on the support. -/
@@ -139,14 +122,7 @@ theorem weightedIndepPolyOn_hasPosLeadingCoeff {V : Type u} [DecidableEq V]
 theorem weightedIndepPolyOn_empty {V : Type u} [DecidableEq V]
     (G : _root_.SimpleGraph V) [DecidableRel G.Adj] (wt : V → ℝ) :
     weightedIndepPolyOn G (∅ : Finset V) wt = 1 := by
-  rw [weightedIndepPolyOn]
-  rw [Finset.sum_eq_single ∅]
-  · simp
-  · intro s hs hne
-    have hs' : s = ∅ ∧ G.IsIndepSet (s : Set V) := by simpa [indepSetsOn] using hs
-    simp_all
-  · intro hnot
-    simp [indepSetsOn] at hnot
+  simp [weightedIndepPolyOn, indepSetsOn, Finset.filter_singleton, SimpleGraph.IsIndepSet]
 
 /-- The weighted independence polynomial on the empty support splits. -/
 theorem weightedIndepPolyOn_empty_splits {V : Type u} [DecidableEq V]

@@ -4,6 +4,7 @@ public import RealRooted.PFPolynomial
 import RealRooted.GarloffWagner.SchurProductPF
 import RealRooted.Interlacing.NegativeRoots
 import RealRooted.PosCombo
+import RealRooted.OperatorMatrix.Directed
 import RealRooted.CommonInterleaver.RootDesc
 import Mathlib.Tactic
 
@@ -26,22 +27,11 @@ coefficients, and places its output before its input. -/
 theorem interl_derivative_add_C_mul {p : ℝ[X]} (hp : IsPFPolynomial p)
     {c : ℝ} (hc : 0 ≤ c) :
     IsPFPolynomial (p.derivative + C c * p) ∧ Interl (p.derivative + C c * p) p := by
-  have hd : Interl p.derivative p := by
-    by_cases hdeg : p.natDegree = 0
-    · rw [derivative_eq_zero.mpr hdeg]
-      exact interl_zero_left p
-    · exact (derivative_interlaces_of_natDegree_ne_zero hp.splits hdeg).toStrictInterl.toInterl
-  have hself : Interl p p := Interl.refl (fun _ => hp.splits)
-  have hnn := hp.hasNonnegCoeffs.derivative.add (hasNonnegCoeffs_C_mul hc hp.hasNonnegCoeffs)
-  have h := interl_add_left_of_common_right_of_nonneg hd (hself.C_mul_left_of_nonneg hc)
-    hp.hasNonnegCoeffs.derivative (hasNonnegCoeffs_C_mul hc hp.hasNonnegCoeffs)
-  refine ⟨IsPFPolynomial.of_realRooted_nonneg hnn ?_, h⟩
-  by_cases hz : p = 0
-  · simp only [hz, derivative_zero, mul_zero, add_zero, Splits.zero]
-  by_cases hout : p.derivative + C c * p = 0
-  · rw [hout]
-    exact Splits.zero
-  exact (h.toStrictInterl_of_ne hout hz).1.2
+  have hcp := (IsPFPolynomial.of_C_nonneg hc).mul hp
+  have hd := hp.derivative_interl_self
+  exact ⟨hp.derivative.add_of_interl hcp (hd.C_mul_right_of_nonneg hc),
+    interl_add_left_of_common_right_of_nonneg hd (hp.interl_self.C_mul_left_of_nonneg hc)
+      hp.hasNonnegCoeffs.derivative hcp.hasNonnegCoeffs⟩
 
 /-- A differential factor with nonnegative constant cannot create a zero root
 from a PF input with positive constant coefficient. Its output may vanish. -/

@@ -2,10 +2,9 @@ module
 
 public import RealRooted.PFPolynomial
 import RealRooted.PFPolynomial.PreserverClosure
-import RealRooted.OperatorInterlacingUpgrade
-import RealRooted.JensenPencilContraction
-import RealRooted.PFPolynomial.Closure
-import RealRooted.Mathlib.Topology.Algebra.Polynomial
+import RealRooted.WagnerRightSum.Sign
+import RealRooted.ExponentialRows.SubstitutionFactor
+import RealRooted.ExponentialRows.SubproductEuler
 import RealRooted.Mathlib.Algebra.Polynomial.Splits.FinRoots
 import RealRooted.LiuWang.FiniteFamily
 import RealRooted.Mathlib.Algebra.Polynomial.BasisTransform
@@ -34,27 +33,6 @@ open Polynomial Finset
 
 namespace RealRooted.ExponentialRows
 
-/-- The Euler derivative of a product is the sum of its positive-factor
-single deletions, with the corresponding root activities subtracted. -/
-private theorem X_mul_derivative_prod {ι : Type*} [DecidableEq ι]
-    (s : Finset ι) (r : ι → ℝ) :
-    X * (∏ j ∈ s, (X + C (r j))).derivative =
-      C (s.card : ℝ) * (∏ j ∈ s, (X + C (r j))) -
-        ∑ j ∈ s, C (r j) * ∏ k ∈ s.erase j, (X + C (r k)) := by
-  have hder : (∏ j ∈ s, (X + C (r j))).derivative =
-      ∑ j ∈ s, ∏ k ∈ s.erase j, (X + C (r k)) := by
-    simp only [Polynomial.derivative_prod_finset, derivative_add, derivative_X,
-      derivative_C, add_zero, mul_one]
-  rw [hder, mul_sum]
-  have hterm (j : ι) (hj : j ∈ s) :
-      X * (∏ k ∈ s.erase j, (X + C (r k))) =
-        (∏ k ∈ s, (X + C (r k))) -
-          C (r j) * (∏ k ∈ s.erase j, (X + C (r k))) := by
-    rw [← Finset.mul_prod_erase s _ hj]
-    ring
-  simp only [sum_congr rfl hterm, sum_sub_distrib, sum_const, nsmul_eq_mul,
-    map_natCast]
-
 /-- The rational-ODE rule on a positive-factor product has the Liu–Wang
 form: every deletion is multiplied by `b X - d rⱼ`. -/
 private theorem map_prod_rational_rule
@@ -69,7 +47,7 @@ private theorem map_prod_rational_rule
         C l * X * (T (∏ j ∈ s, (X + C (r j)))).derivative +
         ∑ j ∈ s, (C b * X - C (d * r j)) *
           T (∏ k ∈ s.erase j, (X + C (r k))) := by
-  rw [hstep, X_mul_derivative_prod, map_sub, Polynomial.linearMap_C_mul, map_sum]
+  rw [hstep, X_mul_derivative_prod_X_add_C, map_sub, Polynomial.linearMap_C_mul, map_sum]
   have hder : (∏ j ∈ s, (X + C (r j))).derivative =
       ∑ j ∈ s, ∏ k ∈ s.erase j, (X + C (r k)) := by
     simp only [Polynomial.derivative_prod_finset, derivative_add, derivative_X,
@@ -272,13 +250,8 @@ theorem isPFPolynomial_map_and_strictInterl_of_rational_substitution_rule
     have hmem : z i ∈ p.roots := by
       rw [← hz]
       exact Multiset.mem_map.mpr ⟨i, by simp, rfl⟩
-    have hle := hp.roots_nonpos _ hmem
-    have hne : z i ≠ 0 := by
-      intro hz0
-      have hroot := Polynomial.isRoot_of_mem_roots hmem
-      rw [Polynomial.IsRoot.def, hz0, ← coeff_zero_eq_eval_zero] at hroot
-      exact hp0.ne' hroot
-    exact neg_pos.mpr (lt_of_le_of_ne hle hne)
+    exact neg_pos.mpr
+      (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs hp0.ne' _ hmem)
   have hfac' : p = C p.leadingCoeff * ∏ i : Fin p.natDegree, (X + C (-z i)) := by
     simpa only [sub_eq_add_neg, map_neg] using hfac
   have hmap : T p = C p.leadingCoeff * T (∏ i : Fin p.natDegree, (X + C (-z i))) := by
@@ -355,72 +328,12 @@ theorem interl_map_of_rational_substitution_rule
     (hTdeg : ∀ p, (T p).natDegree ≤ p.natDegree)
     {f g : ℝ[X]} (hf : IsPFPolynomial f) (hg : IsPFPolynomial g)
     (hfg : Interl f g) : Interl (T f) (T g) := by
-  classical
-  by_cases hf0 : f = 0
-  · simp only [hf0, map_zero]
-    exact interl_zero_left _
-  by_cases hg0 : g = 0
-  · simp only [hg0, map_zero]
-    exact interl_zero_right _
-  have hstrict := hfg.toStrictInterl_of_ne hf0 hg0
-  have hmap {p : ℝ[X]} (hp : IsPFPolynomial p) : IsPFPolynomial (T p) :=
-    isPFPolynomial_map_of_rational_substitution_rule T hb hl hd hTnn hTc hT1 hstep hp
-  have heps (eps : ℝ) (heps : 0 < eps) :
-      StrictInterl (T (f.comp (X + C eps))) (T (g.comp (X + C eps))) := by
-    let U : ℝ[X] →ₗ[ℝ] ℝ[X] := T.comp (Polynomial.aeval (X + C eps)).toLinearMap
-    have hU (p : ℝ[X]) : U p = T (p.comp (X + C eps)) := by
-      change T (Polynomial.aeval (X + C eps) p) = _
-      rw [← Polynomial.comp_eq_aeval]
-    have hUpf {p : ℝ[X]} (hp : IsPFPolynomial p) (hp0 : p ≠ 0) :
-        IsPFPolynomial (U p) ∧ U p ≠ 0 := by
-      have htrans := hp.comp_X_add_C_and_coeff_zero_pos hp0 heps
-      have hpos : 0 < (U p).coeff 0 := by rw [hU, hTc]; exact htrans.2
-      refine ⟨hmap htrans.1, ?_⟩
-      intro hz
-      simp only [hz, coeff_zero, lt_self_iff_false] at hpos
-    apply strictInterl_map_of_pfLinearFactor (T := U) (D := g.natDegree)
-      hstrict hf.hasNonnegCoeffs hg.hasNonnegCoeffs le_rfl
-    · intro p hp
-      rw [hU]
-      apply hTnn
-      rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def]
-      exact hasNonnegCoeffs_finsetSum _ _ fun n _ =>
-        hasNonnegCoeffs_C_mul (hp n) ((hasNonnegCoeffs_X_add_C heps.le).pow n)
-    · intro p hp hp0 _
-      exact ⟨(hUpf hp hp0).2, (hUpf hp hp0).1.splits⟩
-    · intro p r hp hp0 hr _
-      have ht := hp.comp_X_add_C_and_coeff_zero_pos hp0 heps
-      have H := (isPFPolynomial_map_and_strictInterl_of_rational_substitution_rule
-        T hb hl hd hTnn hTc hT1 hstep ht.1 ht.2).2 (r + eps) (by linarith)
-      simpa only [hU, mul_comp, add_comp, X_comp, C_comp, map_add, add_assoc,
-        add_left_comm, add_comm] using H
-  let eps : ℕ → ℝ := fun n => 1 / (n + 1 : ℝ)
-  have hepspos (n : ℕ) : 0 < eps n := by dsimp [eps]; positivity
-  have hepslim : Filter.Tendsto eps Filter.atTop (nhds 0) := by
-    simpa only [eps, one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-  have hlim (p : ℝ[X]) : ∀ j, Filter.Tendsto
-      (fun n => (T (p.comp (X + C (eps n)))).coeff j) Filter.atTop
-      (nhds ((T p).coeff j)) := by
-    apply tendsto_coeff_linearMap_apply_of_coeff_tendsto T (d := p.natDegree)
-    · intro n
-      simp only [natDegree_comp, natDegree_X_add_C, mul_one, le_refl]
-    · intro j
-      simpa only [Function.comp_def, C_0, add_zero, comp_X] using
-        (p.continuous_coeff_comp_X_add_C j).tendsto 0 |>.comp hepslim
-  apply interl_of_pf_coeff_tendsto_of_natDegree_le (N := max f.natDegree g.natDegree)
-    (fun n => hmap (hf.comp_X_add_C_and_coeff_zero_pos hf0 (hepspos n)).1)
-    (fun n => hmap (hg.comp_X_add_C_and_coeff_zero_pos hg0 (hepspos n)).1)
-    (fun n => (heps _ (hepspos n)).toInterl)
-  · intro n
-    apply (hTdeg _).trans
-    simpa only [natDegree_comp, natDegree_X_add_C, mul_one] using
-      (le_max_left f.natDegree g.natDegree)
-  · intro n
-    apply (hTdeg _).trans
-    simpa only [natDegree_comp, natDegree_X_add_C, mul_one] using
-      (le_max_right f.natDegree g.natDegree)
-  · exact hlim f
-  · exact hlim g
-
+  apply interl_map_of_pos_constant_factor T (D := max f.natDegree g.natDegree)
+    hTnn hTc hTdeg _ _ hf hg (le_max_left _ _) (le_max_right _ _) hfg
+  · intro p hp _
+    exact isPFPolynomial_map_of_rational_substitution_rule T hb hl hd hTnn hTc hT1 hstep hp
+  · intro p hp hp0 _ r hr
+    exact (isPFPolynomial_map_and_strictInterl_of_rational_substitution_rule
+      T hb hl hd hTnn hTc hT1 hstep hp hp0).2 r hr
 
 end RealRooted.ExponentialRows

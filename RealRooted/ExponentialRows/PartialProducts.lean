@@ -4,6 +4,7 @@ public import RealRooted.MatrixInterlacing.PartialProductStep
 public import RealRooted.SimpleRoots
 import RealRooted.WagnerRightSum.Sign
 import RealRooted.PosCombo
+import RealRooted.PFPolynomial
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic
 
@@ -154,31 +155,26 @@ theorem partialProductRow_strictInterl_succ {r q : ℕ → ℝ}
   rw [heq] at hh
   exact hh
 
+/-- Adjacent auxiliary coordinates obey multiplication by their next linear factor. -/
+theorem partialProductVector_aux_succ (r q : ℕ → ℝ) {m i : ℕ} (hi : i + 1 < m)
+    (n : ℕ) :
+    partialProductVector r q m (n + 1) (⟨i, by lia⟩ : Fin m).castSucc =
+      C (r (i + 1)) * partialProductVector r q m (n + 1) (⟨i + 1, hi⟩ : Fin m).castSucc +
+        C (n + 1 : ℝ) * partialProductVector r q m n (⟨i + 1, hi⟩ : Fin m).castSucc := by
+  simp only [partialProductVector, Fin.lastCases_castSucc]
+  exact partialProductMatrix_action_succ r hi (n + 1) (partialProductVector r q m n)
+
 /-- The second partial product is `N V¹` when the second root parameter is zero. -/
 theorem partialProductVector_second_aux {r q : ℕ → ℝ} (m n : ℕ)
     (hr : r (m + 1) = 0) :
     partialProductVector r q (m + 2) (n + 1) ⟨m, by lia⟩ =
       C (n + 1 : ℝ) *
         partialProductVector r q (m + 2) n (Fin.last (m + 1)).castSucc := by
-  have hi : (⟨m, by lia⟩ : Fin (m + 3)) = (⟨m, by lia⟩ : Fin (m + 2)).castSucc := rfl
-  rw [hi]
-  simp only [partialProductVector, Fin.lastCases_castSucc]
-  rw [sum_eq_single (Fin.last (m + 1)).castSucc]
-  · simp [partialProductMatrix]
-  · intro j _ hj
-    induction j using Fin.lastCases with
-    | last => simp [partialProductMatrix, hr]
-    | cast j =>
-      have hj' : ¬ m < (j : ℕ) := by
-        have hne : (j : ℕ) ≠ m + 1 := by
-          intro heq
-          apply hj
-          apply Fin.ext
-          exact heq
-        have := j.isLt
-        lia
-      simp [partialProductMatrix, hj']
-  · simp
+  have h := partialProductVector_aux_succ r q (m := m + 2) (i := m) (by lia) n
+  rw [hr, map_zero, zero_mul, zero_add] at h
+  convert h using 1
+  · congr 1
+  · congr 2
 
 /-- Rows at distance two interlace when the second Newton node is zero. -/
 theorem partialProductRow_strictInterl_add_two {r q : ℕ → ℝ}
@@ -320,31 +316,12 @@ theorem partialProductRow_one_strictInterl_add_two {r q : ℕ → ℝ}
   have hx := (strictInterl_self_X_mul_of_nonneg (partialProductRow_ne_zero r q 1 n)
     (partialProductRow_splits hr hq' hstep n) hnn).toInterl
       |>.C_mul_right_of_nonneg (by positivity : 0 ≤ q 0 * (n + 1))
-  have h := Interl.sum_left_of_common_left_of_nonneg
-    [partialProductRow r q 1 (n + 1), C (q 0 * (n + 1)) * (X * partialProductRow r q 1 n)]
-    (partialProductRow r q 1 n) (by
-      intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact (partialProductRow_strictInterl_succ hr hq' hstep n).toInterl
-      · exact hx) (by
-      intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hnn'
-      · exact (hasNonnegCoeffs_C (by positivity)).mul hnn.X_mul)
-  simp only [List.sum_cons, List.sum_nil, add_zero] at h
+  have h := interl_add_right_of_common_left_of_nonneg
+    (partialProductRow_strictInterl_succ hr hq' hstep n).toInterl hx hnn'
+    (hasNonnegCoeffs_C_mul (by positivity) hnn.X_mul)
   rw [← partialProductRow_one_add_two] at h
   exact h.toStrictInterl_of_ne (partialProductRow_ne_zero r q 1 n)
     (partialProductRow_ne_zero r q 1 (n + 2))
 
-/-- Adjacent auxiliary coordinates obey multiplication by their next linear factor. -/
-theorem partialProductVector_aux_succ (r q : ℕ → ℝ) {m i : ℕ} (hi : i + 1 < m)
-    (n : ℕ) :
-    partialProductVector r q m (n + 1) (⟨i, by lia⟩ : Fin m).castSucc =
-      C (r (i + 1)) * partialProductVector r q m (n + 1) (⟨i + 1, hi⟩ : Fin m).castSucc +
-        C (n + 1 : ℝ) * partialProductVector r q m n (⟨i + 1, hi⟩ : Fin m).castSucc := by
-  simp only [partialProductVector, Fin.lastCases_castSucc]
-  exact partialProductMatrix_action_succ r hi (n + 1) (partialProductVector r q m n)
 
 end RealRooted.ExponentialRows

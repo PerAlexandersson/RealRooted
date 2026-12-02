@@ -42,48 +42,16 @@ def matPolyIdentity (n : ℕ) : List (List ℝ[X]) :=
 /-- The identity matrix acts as the identity on length-`n` polynomial sequences. -/
 theorem matPolyAction_identity (n : ℕ) (fs : List ℝ[X]) (hfs_len : fs.length = n) :
     matPolyAction (matPolyIdentity n) fs = fs := by
-  induction fs generalizing n with
-  | nil => simp_all [matPolyIdentity, matPolyAction]
-  | cons f fs ih =>
-    cases n with
-    | zero => simp at hfs_len
-    | succ n =>
-      simp_all only [matPolyAction, matPolyIdentity, List.map_ofFn, forall_eq', List.length_cons,
-        Nat.add_right_cancel_iff, List.ofFn_succ, ↓reduceIte, Fin.succ_ne_zero, Fin.succ_inj,
-        List.map_cons, List.zipWith_cons_cons, one_mul, List.sum_cons, List.cons.injEq, add_eq_left,
-        Function.comp_apply, Fin.cast_inj]
-      have hzero : ∀ (xs : List ℝ[X]) (k : ℕ),
-          ((List.replicate k (0 : ℝ[X])).zipWith (· * ·) xs).sum = 0 := by
-        intro xs k
-        induction xs generalizing k with
-        | nil => simp
-        | cons x xs ih =>
-          cases k with
-          | zero => simp
-          | succ k => simp [List.replicate_succ, ih]
-      constructor
-      · have hfn :
-            (fun i : Fin n => if (0 : Fin (n + 1)) = i.succ then (1 : ℝ[X]) else 0) =
-              (fun _ => 0) := by
-          funext i
-          simp [eq_comm, Fin.succ_ne_zero]
-        rw [hfn, List.ofFn_const]
-        exact hzero fs n
-      · change List.ofFn (fun i : Fin n =>
-          ((0 :: List.ofFn (fun j : Fin n => if i = j then 1 else 0)).zipWith
-            (· * ·) (f :: fs)).sum) = fs
-        simpa [List.zipWith_cons_cons, matPolyAction, matPolyIdentity] using ih
+  subst n
+  simpa only [matPolyIdentity, Matrix.one_apply, Matrix.one_mulVec, List.ofFn_get] using
+    matPolyAction_ofFn (1 : Matrix (Fin fs.length) (Fin fs.length) ℝ[X]) fs.get
 
 private lemma zipWith_ofFn_ofFn {α β γ : Type} (op : α → β → γ) (n : ℕ)
     (f : Fin n → α) (g : Fin n → β) :
     (List.ofFn f).zipWith op (List.ofFn g) = List.ofFn (fun i => op (f i) (g i)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.ofFn_succ' f, List.ofFn_succ' g, List.ofFn_succ']
-    simp only [List.concat_eq_append]
-    rw [List.zipWith_append (by simp)]
-    simp [ih]
+  apply List.ext_getElem (by simp)
+  intro i hi hj
+  simp
 
 private lemma sum_zipWith_ofFn_get (row : List ℝ[X]) (n : ℕ)
     (hrow : row.length = n) (f : Fin n → ℝ[X]) :
@@ -180,9 +148,8 @@ theorem matPolyMul_hasNonnegCoeffs (n : ℕ) (H G : List (List ℝ[X]))
     (hG : PreservesInterlacingSeq0 n G)
     (hH : PreservesInterlacingSeq0 G.length H) :
     ∀ row ∈ matPolyMul n H G, ∀ p ∈ row, HasNonnegCoeffs p := by
-  exact (PreservesInterlacingSeq0.iff_nonneg_and_2x2 (matPolyMul n H G)
-    (fun row hrow => matPolyMul_row_length n H G row hrow)).mp
-    (PreservesInterlacingSeq0.matPolyMul n H G hH_rect hG_rect hG hH) |>.1
+  exact (PreservesInterlacingSeq0.matPolyMul n H G hH_rect hG_rect hG hH).hasNonnegCoeffs
+    (fun row hrow => matPolyMul_row_length n H G row hrow)
 
 /-- The product of two rectangular preservers satisfies every ordered pencil test. -/
 theorem matPolyMul_has2x2InterlacingProperty0 (n : ℕ) (H G : List (List ℝ[X]))
@@ -213,15 +180,8 @@ theorem matPolyMul_has2x2InterlacingProperty0 (n : ℕ) (H G : List (List ℝ[X]
             ((matPolyMul n H G).get i₂) (List.get_mem _ _)
           rw [hrow]
           exact j₂.isLt⟩) := by
-  exact (PreservesInterlacingSeq0.iff_nonneg_and_2x2 (matPolyMul n H G)
-    (fun row hrow => matPolyMul_row_length n H G row hrow)).mp
-    (PreservesInterlacingSeq0.matPolyMul n H G hH_rect hG_rect hG hH) |>.2
-
-example :
-    matPolyMul 2
-      ([[1, 1], [0, 1]] : List (List ℝ[X]))
-      ([[1, 0], [X, 1]] : List (List ℝ[X])) =
-      ([[1 + X, 1], [X, 1]] : List (List ℝ[X])) := by
-  simp [matPolyMul, Fin.sum_univ_succ, List.getD_eq_getElem?_getD]
+  exact PreservesInterlacingSeq0.has2x2InterlacingProperty0
+    (PreservesInterlacingSeq0.matPolyMul n H G hH_rect hG_rect hG hH)
+    (fun row hrow => matPolyMul_row_length n H G row hrow)
 
 end RealRooted

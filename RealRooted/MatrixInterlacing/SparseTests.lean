@@ -32,41 +32,16 @@ lemma isInterlacingSeq0Nonneg_sparseLinearPairSeq
     {n : ℕ} {i j : Fin n} (hij : i < j) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     IsInterlacingSeq0Nonneg (sparseLinearPairSeq n i j a b) := by
   constructor
-  · rw [isInterlacingSeq0_iff_pairwise]
-    refine List.pairwise_iff_get.2 ?_
+  · rw [isInterlacingSeq0_iff_pairwise, sparseLinearPairSeq, List.pairwise_ofFn]
     intro p q hpq
-    let p' : Fin n := ⟨p, by simpa [length_sparseLinearPairSeq] using p.2⟩
-    let q' : Fin n := ⟨q, by simpa [length_sparseLinearPairSeq] using q.2⟩
-    have : p' < q' := by grind
-    rw [show (sparseLinearPairSeq n i j a b).get p =
-          (if p' = i then (1 : ℝ[X]) else if p' = j then C a * X + C b else 0) by
-          simpa [p'] using get_sparseLinearPairSeq i j a b p']
-    rw [show (sparseLinearPairSeq n i j a b).get q =
-          (if q' = i then (1 : ℝ[X]) else if q' = j then C a * X + C b else 0) by
-          simpa [q'] using get_sparseLinearPairSeq i j a b q']
-    by_cases hpi : p' = i
-    · have hq_ne_i : q' ≠ i := by lia
-      by_cases hqj : q' = j
-      · have hji : j ≠ i := ne_of_gt hij
-        simpa [hpi, hqj, hji] using interl_one_affine_linear ha
-      · simp [hpi, hqj, hq_ne_i, interl_zero_right]
-    · by_cases hpj : p' = j
-      · have hq_ne_i : q' ≠ i := by lia
-        have hq_ne_j : q' ≠ j := by lia
-        simp [hpj, hq_ne_i, hq_ne_j, interl_zero_right]
-      · simp [hpi, hpj, interl_zero_left]
-  · rw [List.forall_mem_iff_get]
+    have hlinear := interl_one_affine_linear (b := b) ha
+    split_ifs <;> simp_all only [interl_zero_left, interl_zero_right] <;> grind
+  · simp only [sparseLinearPairSeq, List.forall_mem_ofFn_iff]
     intro k
-    let k' : Fin n := ⟨k, by simpa [length_sparseLinearPairSeq] using k.2⟩
-    rw [show (sparseLinearPairSeq n i j a b).get k =
-          (if k' = i then (1 : ℝ[X]) else if k' = j then C a * X + C b else 0) by
-          simpa [k'] using get_sparseLinearPairSeq i j a b k']
-    by_cases hki : k' = i
-    · simp [hki, hasNonnegCoeffs_one]
-    · by_cases hkj : k' = j
-      · have hji : j ≠ i := by lia
-        simp [hkj, hji, hasNonnegCoeffs_affine_linear ha.le hb.le]
-      · simp [hki, hkj, hasNonnegCoeffs_zero]
+    split_ifs
+    · exact hasNonnegCoeffs_one
+    · exact hasNonnegCoeffs_affine_linear ha.le hb.le
+    · exact hasNonnegCoeffs_zero
 
 /-- The sparse test sequence also lies in the zero-aware real-rooted family. -/
 lemma isInterlacingSeq0NonnegRealRooted_sparseLinearPairSeq
@@ -94,42 +69,29 @@ lemma get_oneSupportSeq {n : ℕ} (i k : Fin n) :
       (if k = i then (1 : ℝ[X]) else 0) := by
   simp [oneSupportSeq]
 
-lemma isInterlacingSeq0Nonneg_oneSupportSeq {n : ℕ} (i : Fin n) :
-    IsInterlacingSeq0Nonneg (oneSupportSeq n i) := by
-  constructor
-  · rw [isInterlacingSeq0_iff_pairwise]
-    refine List.pairwise_iff_get.2 ?_
-    intro p q hpq
-    let p' : Fin n := ⟨p, by simpa [length_oneSupportSeq] using p.2⟩
-    let q' : Fin n := ⟨q, by simpa [length_oneSupportSeq] using q.2⟩
-    have : p' < q' := by grind
-    rw [show (oneSupportSeq n i).get p =
-          (if p' = i then (1 : ℝ[X]) else 0) by
-          simpa [p'] using get_oneSupportSeq i p']
-    rw [show (oneSupportSeq n i).get q =
-          (if q' = i then (1 : ℝ[X]) else 0) by
-          simpa [q'] using get_oneSupportSeq i q']
-    by_cases hpi : p' = i
-    · have hqi : q' ≠ i := by lia
-      simp [hpi, hqi, interl_zero_right]
-    · by_cases hqi : q' = i <;> simp [hpi, hqi, interl_zero_left]
-  · rw [List.forall_mem_iff_get]
-    intro k
-    let k' : Fin n := ⟨k, by simpa [length_oneSupportSeq] using k.2⟩
-    rw [show (oneSupportSeq n i).get k =
-          (if k' = i then (1 : ℝ[X]) else 0) by
-          simpa [k'] using get_oneSupportSeq i k']
-    by_cases hki : k' = i <;> simp [hki, hasNonnegCoeffs_one, hasNonnegCoeffs_zero]
-
 /-- The single-support test sequence lies in the zero-aware real-rooted
 family. -/
 lemma isInterlacingSeq0NonnegRealRooted_oneSupportSeq {n : ℕ} (i : Fin n) :
     IsInterlacingSeq0NonnegRealRooted (oneSupportSeq n i) := by
-  refine ⟨isInterlacingSeq0Nonneg_oneSupportSeq i, fun f hf hf0 => ⟨hf0, ?_⟩⟩
-  obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hf
-  split_ifs
-  · exact Splits.one
-  · exact Splits.zero
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · rw [isInterlacingSeq0_iff_pairwise, oneSupportSeq, List.pairwise_ofFn]
+    intro p q hpq
+    split_ifs <;> simp_all only [interl_zero_left, interl_zero_right]; grind
+  · simp only [oneSupportSeq, List.forall_mem_ofFn_iff]
+    intro k
+    split_ifs
+    · exact hasNonnegCoeffs_one
+    · exact hasNonnegCoeffs_zero
+  · intro p hp hp0
+    refine ⟨hp0, ?_⟩
+    obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hp
+    split_ifs
+    · exact Splits.one
+    · exact Splits.zero
+
+lemma isInterlacingSeq0Nonneg_oneSupportSeq {n : ℕ} (i : Fin n) :
+    IsInterlacingSeq0Nonneg (oneSupportSeq n i) := by
+  exact (isInterlacingSeq0NonnegRealRooted_oneSupportSeq i).1
 
 lemma zipWith_mul_replicate_zero_sum_eq_zero (row : List ℝ[X]) :
     ((row.zipWith (· * ·) (List.replicate row.length (0 : ℝ[X]))).sum) = 0 := by
@@ -194,28 +156,11 @@ lemma sparseLinearPairSeq_eq_zipWith_oneSupport
     sparseLinearPairSeq n i j a b
       = (oneSupportSeq n i).zipWith (· + ·)
           ((oneSupportSeq n j).map (fun q => (C a * X + C b) * q)) := by
-  apply List.ext_get
-  · simp
-  · intro k hk1 hk2
-    let k' : Fin n := ⟨k, by simp_all⟩
-    rw [show (sparseLinearPairSeq n i j a b).get ⟨k, hk1⟩
-          = (if k' = i then (1 : ℝ[X]) else if k' = j then C a * X + C b else 0) by
-          simpa [k'] using get_sparseLinearPairSeq i j a b k']
-    rw [show ((oneSupportSeq n i).zipWith (· + ·)
-          ((oneSupportSeq n j).map (fun q => (C a * X + C b) * q))).get ⟨k, hk2⟩
-          = (oneSupportSeq n i).get ⟨k, by simp_all⟩
-              + (((oneSupportSeq n j).map (fun q => (C a * X + C b) * q)).get
-                  ⟨k, by simp_all⟩) by
-          simp]
-    rw [show (oneSupportSeq n i).get ⟨k, by simp_all⟩
-          = (if k' = i then (1 : ℝ[X]) else 0) by
-          simpa [k'] using get_oneSupportSeq i k']
-    rw [show ((oneSupportSeq n j).map (fun q => (C a * X + C b) * q)).get
-          ⟨k, by simp_all⟩
-          = (C a * X + C b)
-              * (if k' = j then (1 : ℝ[X]) else 0) by
-          simp [oneSupportSeq, k']]
-    grind
+  apply List.ext_getElem (by simp)
+  intro k hk hk'
+  simp only [sparseLinearPairSeq, oneSupportSeq, List.getElem_ofFn,
+    List.getElem_zipWith, List.getElem_map]
+  split_ifs <;> simp_all
 
 lemma zipWith_mul_sparseLinearPairSeq_sum_eq
     (row : List ℝ[X]) (i j : Fin row.length) (hij : i ≠ j) (a b : ℝ) :

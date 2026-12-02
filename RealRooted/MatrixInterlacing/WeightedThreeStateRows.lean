@@ -3,6 +3,8 @@ module
 public import RealRooted.MatrixInterlacing.WeightedThreeState
 import RealRooted.PFPolynomial
 import RealRooted.QuadraticInterlacingClosure
+import RealRooted.Wronskian.WeakForward
+import RealRooted.AffineFamily
 
 /-!
 # Rows of the weighted three-state recurrence
@@ -31,26 +33,17 @@ theorem weightedThreeState_P_interl_succ
     (heta : eta ≤ d) (hdb : d ≤ b) (halpha_b : alpha ≤ b) (n : ℕ) :
     Interl (weightedThreeState b alpha d eta n).P
       (weightedThreeState b alpha d eta (n + 1)).P := by
-  have hstate :=
-    weightedThreeState_interlacing hb halpha hd heta hdb halpha_b n
+  have hstate := weightedThreeState_interlacing hb halpha hd heta hdb halpha_b n
   have hPD : Interl (weightedThreeState b alpha d eta n).P
-      (weightedThreeState b alpha d eta n).D := by
-    have hpairs := hstate.interlacingSeq0
-    rw [isInterlacingSeq0_iff_pairwise] at hpairs
-    simpa [WeightedThreeState.toList] using
-      List.Pairwise.rel_get_of_lt hpairs
-        (a := ⟨1, by simp [WeightedThreeState.toList]⟩)
-        (b := ⟨2, by simp [WeightedThreeState.toList]⟩) (by norm_num)
-  have hP : HasNonnegCoeffs (weightedThreeState b alpha d eta n).P :=
-    hstate.nonnegCoeffs _ (by simp [WeightedThreeState.toList])
-  have hD : HasNonnegCoeffs (weightedThreeState b alpha d eta n).D :=
-    hstate.nonnegCoeffs _ (by simp [WeightedThreeState.toList])
+      (weightedThreeState b alpha d eta n).D :=
+    hstate.interl_of_le (i := ⟨1, by simp [WeightedThreeState.toList]⟩)
+      (j := ⟨2, by simp [WeightedThreeState.toList]⟩) (by change (1 : ℕ) ≤ 2; norm_num)
   have hPP : Interl (weightedThreeState b alpha d eta n).P
       (weightedThreeState b alpha d eta n).P :=
-    Interl.refl fun hp0 =>
-      hstate.splits (by simp [WeightedThreeState.toList]) hp0
-  rw [show n + 1 = Nat.succ n by lia, weightedThreeState, weightedThreeStateStep]
-  exact interl_add_right_of_common_left_of_nonneg hPP hPD hP hD
+    hstate.interl_of_le (i := ⟨1, by simp [WeightedThreeState.toList]⟩) le_rfl
+  exact interl_add_right_of_common_left_of_nonneg hPP hPD
+    (hstate.nonnegCoeffs _ (by simp [WeightedThreeState.toList]))
+    (hstate.nonnegCoeffs _ (by simp [WeightedThreeState.toList]))
 
 /-- The normalized middle coordinate has constant coefficient one. -/
 theorem weightedThreeState_P_coeff_zero (b alpha d eta : ℝ) (n : ℕ) :
@@ -63,6 +56,25 @@ theorem weightedThreeState_P_coeff_zero (b alpha d eta : ℝ) (n : ℕ) :
         simp only [weightedThreeState, weightedThreeStateStep]
         simp [ih.1, ih.2]
   exact hPD.1
+
+/-- The constant Wronskian of an affine nonnegative pair is its coefficient cross product. -/
+private lemma affine_cross_nonneg_of_interl {u v U V : ℝ}
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (hU : 0 ≤ U) (hV : 0 ≤ V)
+    (h : Interl (C u * X + C v) (C U * X + C V)) : u * V ≤ U * v := by
+  rcases h with h | h | h
+  · have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 1) h
+    simp only [coeff_add, coeff_C_mul, coeff_X_one, coeff_C_succ, mul_one,
+      add_zero, coeff_zero] at hcoeff
+    simp [hcoeff, mul_nonneg hU hv]
+  · have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 0) h
+    simp only [coeff_add, coeff_C_mul, coeff_X_zero, mul_zero, coeff_C_zero,
+      zero_add, coeff_zero] at hcoeff
+    simp [hcoeff, mul_nonneg hU hv]
+  · have hW := wronskian_eval_nonneg_of_strictInterl
+      ((hasNonnegCoeffs_affine_linear hU hV).pos_leadingCoeff h.2.1.1)
+      ((hasNonnegCoeffs_affine_linear hu hv).pos_leadingCoeff h.1.1) h 0
+    norm_num [Polynomial.wronskian] at hW
+    linarith
 
 /-- The weighted three-state matrix preserves all zero-aware nonnegative
 interlacing triples exactly in the parameter region stated in issue #2088.
@@ -99,46 +111,8 @@ theorem PreservesInterlacingSeq0.weightedThreeStateMatrix_iff (b alpha d : ℝ) 
       have hinterl' : Interl (C d * X + C (d + 1))
           (C b * X + C (b + 1)) := by
         convert hinterl using 1 <;> norm_num <;> ring
-      by_cases hd0 : d = 0
-      · simpa [hd0] using hb
-      have hdpos : 0 < d := lt_of_le_of_ne hd (Ne.symm hd0)
-      have hleft0 : (C d * X + C (d + 1) : ℝ[X]) ≠ 0 := by
-        intro hzero
-        have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 1) hzero
-        have : d = 0 := by simpa [Polynomial.coeff_one] using hcoeff
-        exact hd0 this
-      have hright0 : (C b * X + C (b + 1) : ℝ[X]) ≠ 0 := by
-        intro hzero
-        have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 0) hzero
-        simp at hcoeff
-        nlinarith
-      have hstrict : StrictInterl (C d * X + C (d + 1))
-          (C b * X + C (b + 1)) := by
-        exact hinterl'.toStrictInterl_of_ne hleft0 hright0
-      have hbpos : 0 < b := by
-        by_contra hbpos
-        have hb0 : b = 0 := le_antisymm (le_of_not_gt hbpos) hb
-        have hdegree := hstrict.natDegree_le
-        rw [Polynomial.natDegree_linear hd0] at hdegree
-        simp [hb0] at hdegree
-      have hnormalized :=
-        (hstrict.C_mul_left (inv_ne_zero hd0)).C_mul_right
-          (inv_ne_zero hbpos.ne')
-      have hnormalize_d : C d⁻¹ * (C d * X + C (d + 1)) =
-          X + C ((d + 1) / d) := by
-        rw [mul_add, ← mul_assoc, ← C_mul, ← C_mul]
-        field_simp
-        simp only [C_1, one_mul]
-      have hnormalize_b : C b⁻¹ * (C b * X + C (b + 1)) =
-          X + C ((b + 1) / b) := by
-        rw [mul_add, ← mul_assoc, ← C_mul, ← C_mul]
-        field_simp
-        simp only [C_1, one_mul]
-      have hlinear : StrictInterl (X + C ((d + 1) / d))
-          (X + C ((b + 1) / b)) := by
-        rwa [hnormalize_d, hnormalize_b] at hnormalized
-      have hratio := StrictInterl.X_add_C_iff.mp hlinear
-      rw [div_le_div_iff₀ hbpos hdpos] at hratio
+      have hcross := affine_cross_nonneg_of_interl hd (by positivity) hb
+        (by positivity) hinterl'
       nlinarith
     have halpha_b : alpha ≤ b := by
       have hcriterion := hpreserves.has2x2InterlacingProperty0
@@ -157,40 +131,9 @@ theorem PreservesInterlacingSeq0.weightedThreeStateMatrix_iff (b alpha d : ℝ) 
           ring
         · rw [show (2 : ℝ) = 1 + 1 by norm_num, map_add, C_1]
           ring
-      by_cases hslope0 : b + alpha = 0
-      · nlinarith
-      have hslope : 0 < b + alpha :=
-        lt_of_le_of_ne (add_nonneg hb halpha) (Ne.symm hslope0)
-      have hleft0 : (C (b + alpha) * X + C b : ℝ[X]) ≠ 0 := by
-        intro hzero
-        have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 1) hzero
-        have : b + alpha = 0 := by
-          simpa [Polynomial.coeff_one] using hcoeff
-        exact hslope0 this
-      have hright0 : (C 2 * X + C 1 : ℝ[X]) ≠ 0 := by
-        intro hzero
-        have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 1) hzero
-        norm_num [Polynomial.coeff_one] at hcoeff
-      have hstrict := hinterl'.toStrictInterl_of_ne hleft0 hright0
-      have hnormalized :=
-        (hstrict.C_mul_left (inv_ne_zero hslope0)).C_mul_right
-          (by norm_num : (2 : ℝ)⁻¹ ≠ 0)
-      have hnormalize_left : C (b + alpha)⁻¹ *
-          (C (b + alpha) * X + C b) = X + C (b / (b + alpha)) := by
-        rw [mul_add, ← mul_assoc, ← C_mul, ← C_mul]
-        field_simp
-        simp only [C_1, one_mul]
-      have hnormalize_right : C (2 : ℝ)⁻¹ * (C 2 * X + C 1) =
-          X + C (1 / 2) := by
-        rw [mul_add, ← mul_assoc, ← C_mul, ← C_mul]
-        norm_num
-      have hlinear : StrictInterl (X + C (b / (b + alpha)))
-          (X + C (1 / 2)) := by
-        rwa [hnormalize_left, hnormalize_right] at hnormalized
-      have hratio := StrictInterl.X_add_C_iff.mp hlinear
-      have hmul : (1 / 2 : ℝ) * (b + alpha) ≤ b :=
-        (le_div_iff₀ hslope).mp hratio
-      nlinarith
+      have hcross := affine_cross_nonneg_of_interl (add_nonneg hb halpha) hb
+        (by norm_num) (by norm_num) hinterl'
+      linarith
     exact ⟨hb, halpha, hd, hdb, halpha_b⟩
   · rintro ⟨hb, halpha, hd, hdb, halpha_b⟩
     exact weightedThreeStateMatrix_preserves hb halpha hd hdb halpha_b
@@ -246,20 +189,11 @@ theorem weightedThreeStateRow_interl_succ
     (hbac : a * c / 2 ≤ b) (heta : eta ≤ min a (b / c)) (n : ℕ) :
     Interl (weightedThreeStateRow a b c eta n)
       (weightedThreeStateRow a b c eta (n + 1)) := by
-  let A := a / c ^ 2
-  let B := b / c ^ 3
-  let E := eta / c ^ 2
-  let d := min A B
-  obtain ⟨hB, halpha, hd, hE, hdb, halpha_b⟩ :
-      0 ≤ B ∧ 0 ≤ A - d ∧ 0 ≤ d ∧ E ≤ d ∧ d ≤ B ∧ A - d ≤ B := by
-    simpa [A, B, E, d] using
-      scaled_parameters_admissible ha hb hc hbac heta
-  have hnormalized :=
-    weightedThreeState_P_interl_succ hB halpha hd hE hdb halpha_b n
-  have hscaled :=
-    (hnormalized.C_mul_left_of_nonneg (pow_nonneg hc.le n)).C_mul_right_of_nonneg
-      (pow_nonneg hc.le (n + 1))
-  simpa [weightedThreeStateRow, A, B, E, d] using hscaled
+  obtain ⟨hB, halpha, hd, hE, hdb, halpha_b⟩ :=
+    scaled_parameters_admissible ha hb hc hbac heta
+  have h := weightedThreeState_P_interl_succ hB halpha hd hE hdb halpha_b n
+  exact (h.C_mul_left_of_nonneg (pow_nonneg hc.le n)).C_mul_right_of_nonneg
+    (pow_nonneg hc.le (n + 1))
 
 /-- Every scaled row has nonnegative coefficients in the parameter region of
 issue #2088. -/
@@ -267,19 +201,11 @@ theorem weightedThreeStateRow_hasNonnegCoeffs
     {a b c eta : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 < c)
     (hbac : a * c / 2 ≤ b) (heta : eta ≤ min a (b / c)) (n : ℕ) :
     HasNonnegCoeffs (weightedThreeStateRow a b c eta n) := by
-  let A := a / c ^ 2
-  let B := b / c ^ 3
-  let E := eta / c ^ 2
-  let d := min A B
-  obtain ⟨hB, halpha, hd, hE, hdb, halpha_b⟩ :
-      0 ≤ B ∧ 0 ≤ A - d ∧ 0 ≤ d ∧ E ≤ d ∧ d ≤ B ∧ A - d ≤ B := by
-    simpa [A, B, E, d] using
-      scaled_parameters_admissible ha hb hc hbac heta
-  have hstate := weightedThreeState_interlacing hB halpha hd hE hdb halpha_b n
-  have hP : HasNonnegCoeffs (weightedThreeState B (A - d) d E n).P :=
-    hstate.nonnegCoeffs _ (by simp [WeightedThreeState.toList])
-  simpa [weightedThreeStateRow, A, B, E, d] using
-    hasNonnegCoeffs_C_mul (pow_nonneg hc.le n) hP
+  obtain ⟨hB, halpha, hd, hE, hdb, halpha_b⟩ :=
+    scaled_parameters_admissible ha hb hc hbac heta
+  exact hasNonnegCoeffs_C_mul (pow_nonneg hc.le n)
+    ((weightedThreeState_interlacing hB halpha hd hE hdb halpha_b n).nonnegCoeffs _
+      (by simp [WeightedThreeState.toList]))
 
 /-- The constant coefficient of the scaled row is `c ^ n`. -/
 theorem weightedThreeStateRow_coeff_zero (a b c eta : ℝ) (n : ℕ) :
@@ -294,28 +220,13 @@ theorem weightedThreeStateRow_isRealRooted
     (hbac : a * c / 2 ≤ b) (heta : eta ≤ min a (b / c)) (n : ℕ) :
     weightedThreeStateRow a b c eta n ≠ 0 ∧
       (weightedThreeStateRow a b c eta n).Splits := by
-  let A := a / c ^ 2
-  let B := b / c ^ 3
-  let E := eta / c ^ 2
-  let d := min A B
-  obtain ⟨hB, halpha, hd, hE, hdb, halpha_b⟩ :
-      0 ≤ B ∧ 0 ≤ A - d ∧ 0 ≤ d ∧ E ≤ d ∧ d ≤ B ∧ A - d ≤ B := by
-    simpa [A, B, E, d] using
-      scaled_parameters_admissible ha hb hc hbac heta
-  have hstate := weightedThreeState_interlacing hB halpha hd hE hdb halpha_b n
-  have hPsplits : (weightedThreeState B (A - d) d E n).P.Splits :=
-    hstate.splits (by simp [WeightedThreeState.toList])
-      (fun hP0 => by
-        have hcoeff := weightedThreeState_P_coeff_zero B (A - d) d E n
-        rw [hP0] at hcoeff
-        norm_num at hcoeff)
-  refine ⟨?_, ?_⟩
-  · intro hzero
-    have hcoeff := weightedThreeStateRow_coeff_zero a b c eta n
-    rw [hzero] at hcoeff
-    simp only [coeff_zero] at hcoeff
-    exact (pow_ne_zero n hc.ne') hcoeff.symm
-  · simpa [weightedThreeStateRow, A, B, E, d] using hPsplits.C_mul (c ^ n)
+  have hne (k : ℕ) : weightedThreeStateRow a b c eta k ≠ 0 := by
+    intro hzero
+    have hcoeff := weightedThreeStateRow_coeff_zero a b c eta k
+    rw [hzero, coeff_zero] at hcoeff
+    exact (pow_ne_zero k hc.ne') hcoeff.symm
+  exact ((weightedThreeStateRow_interl_succ ha hb hc hbac heta n).toStrictInterl_of_ne
+    (hne n) (hne (n + 1))).1
 
 /-- All roots of every scaled row are strictly negative in the parameter
 region of issue #2088. -/
@@ -337,27 +248,13 @@ theorem weightedThreeStateRow_initial
       weightedThreeStateRow a b c eta 2 =
         C (c ^ 2) + C (a - eta) * X := by
   simp only [weightedThreeStateRow]
-  have hinitial := weightedThreeState_P_initial
-    (b / c ^ 3) (a / c ^ 2 - min (a / c ^ 2) (b / c ^ 3))
-      (min (a / c ^ 2) (b / c ^ 3)) (eta / c ^ 2)
-  rcases hinitial with ⟨hzero, hone, htwo⟩
-  rw [hzero, hone, htwo]
-  refine ⟨by simp, ?_, ?_⟩
-  · simp
-  · have hscalar : c ^ 2 *
-        (a / c ^ 2 - min (a / c ^ 2) (b / c ^ 3) +
-          min (a / c ^ 2) (b / c ^ 3) - eta / c ^ 2) = a - eta := by
-      field_simp [hc]
-      ring
-    calc
-      C (c ^ 2) *
-          (1 + C (a / c ^ 2 - min (a / c ^ 2) (b / c ^ 3) +
-            min (a / c ^ 2) (b / c ^ 3) - eta / c ^ 2) * X) =
-        C (c ^ 2) + C (c ^ 2 *
-          (a / c ^ 2 - min (a / c ^ 2) (b / c ^ 3) +
-            min (a / c ^ 2) (b / c ^ 3) - eta / c ^ 2)) * X := by
-            rw [C_mul]
-            ring
-      _ = C (c ^ 2) + C (a - eta) * X := by rw [hscalar]
+  rw [(weightedThreeState_P_initial _ _ _ _).1,
+    (weightedThreeState_P_initial _ _ _ _).2.1,
+    (weightedThreeState_P_initial _ _ _ _).2.2]
+  simp only [pow_zero, pow_one, C_1, mul_one, sub_add_cancel]
+  refine ⟨trivial, trivial, ?_⟩
+  rw [mul_add, mul_one, ← mul_assoc, ← C_mul]
+  congr 2
+  field_simp [hc]
 
 end RealRooted

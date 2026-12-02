@@ -27,18 +27,12 @@ theorem matPolyAction_ofFn {m n : ℕ} (G : Matrix (Fin m) (Fin n) ℝ[X])
     (fs : Fin n → ℝ[X]) :
     matPolyAction (List.ofFn fun i ↦ List.ofFn fun j ↦ G i j) (List.ofFn fs) =
       List.ofFn (G.mulVec fs) := by
-  have hzip : ∀ (k : ℕ) (f g : Fin k → ℝ[X]),
+  have hzip (k : ℕ) (f g : Fin k → ℝ[X]) :
       (List.ofFn f).zipWith (· * ·) (List.ofFn g) =
         List.ofFn fun i ↦ f i * g i := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      intro f g
-      rw [List.ofFn_succ' f, List.ofFn_succ' g, List.ofFn_succ']
-      simp only [List.concat_eq_append]
-      rw [List.zipWith_append (by simp)]
-      simp [ih]
+    apply List.ext_getElem (by simp)
+    intro i hi hj
+    simp
   simp only [matPolyAction, List.map_ofFn]
   apply congrArg List.ofFn
   funext i
