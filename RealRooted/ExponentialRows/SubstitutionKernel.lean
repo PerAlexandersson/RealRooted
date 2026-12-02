@@ -8,6 +8,7 @@ import RealRooted.Mathlib.RingTheory.PowerSeries.AffineSubstitution
 import RealRooted.TuranHurwitz.CoefficientDerivation
 public import Mathlib.Algebra.Polynomial.Derivation
 public import RealRooted.Mathlib.RingTheory.PowerSeries.MapDerivation
+import RealRooted.Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic
 
 /-!
@@ -79,23 +80,11 @@ theorem coeff_exponentialKernelRow {B : PowerSeries ℝ}
     (hB : PowerSeries.constantCoeff B = 0) (n k : ℕ) :
     (exponentialKernelRow B n).coeff k =
       (n.factorial : ℝ) * (k.factorial : ℝ)⁻¹ * PowerSeries.coeff n (B ^ k) := by
-  rw [exponentialKernelRow_eq_sum hB, finsetSum_coeff]
-  by_cases hk : k ≤ n
-  · rw [sum_eq_single k]
-    · rw [coeff_C_mul_X_pow]
-      simp
-    · intro j _ hj
-      rw [coeff_C_mul_X_pow]
-      simp [Ne.symm hj]
-    · intro h
-      exact (h (mem_range.mpr (by lia))).elim
-  · have hkn : n < k := by lia
-    rw [PowerSeries.coeff_pow_eq_zero_of_lt B hB hkn, mul_zero]
-    apply sum_eq_zero
-    intro j hj
-    have hjk : k ≠ j := by have := mem_range.mp hj; lia
-    rw [coeff_C_mul_X_pow]
-    simp [hjk]
+  simp only [exponentialKernelRow_eq_sum hB, C_mul_X_pow_eq_monomial,
+    coeff_sum_range_monomial]
+  split_ifs with hk
+  · rfl
+  · rw [PowerSeries.coeff_pow_eq_zero_of_lt B hB (by lia), mul_zero]
 
 /-- The kernel row has degree at most its coefficient index, even when leading
 coefficients vanish. -/
@@ -143,11 +132,8 @@ theorem natDegree_exponentialSubstitution_le {B : PowerSeries ℝ}
 private theorem coeff_pow_nonneg {B : PowerSeries ℝ}
     (hB : ∀ n, 0 ≤ PowerSeries.coeff n B) (k n : ℕ) :
     0 ≤ PowerSeries.coeff n (B ^ k) := by
-  induction k generalizing n with
-  | zero => simp only [pow_zero, PowerSeries.coeff_one]; split_ifs <;> positivity
-  | succ k ih =>
-    rw [pow_succ, PowerSeries.coeff_mul]
-    exact sum_nonneg fun i _ => mul_nonneg (ih _) (hB _)
+  rw [PowerSeries.coeff_pow]
+  exact sum_nonneg fun _ _ => prod_nonneg fun _ _ => hB _
 
 /-- Nonnegative kernel coefficients give a coefficientwise nonnegative linear transform. -/
 theorem hasNonnegCoeffs_exponentialSubstitution {B : PowerSeries ℝ}

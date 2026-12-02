@@ -3,6 +3,7 @@ module
 public import RealRooted.ExponentialRows.SubstitutionRows
 public import RealRooted.PFPolynomial
 import RealRooted.ExponentialRows.Substitution
+import RealRooted.ExponentialRows.SubstitutionPolynomial
 import Mathlib.Tactic
 
 /-!
@@ -13,9 +14,10 @@ all directed weak input interlacings. We also cover every even quartic
 `a B² + c B⁴`. These are all-index consequences of quadratic substitution,
 with no restriction on the input marked series.
 
-This subfamily does not settle arbitrary positive integer powers or arbitrary
-PF polynomial outer substitutions. Those are Theorem 1 of the unpublished
-manuscript *Degree-raising substitutions for exponential rows*, issue #2415:
+The iterated-power statements specialize the general positive-power theorem.
+The even quartic statements compose squaring with quadratic substitution.
+The polynomial substitution theorem is Theorem 1 of the unpublished manuscript
+*Degree-raising substitutions for exponential rows*, issue #2415:
 https://github.com/PerAlexandersson/RealRooted/issues/2415#issuecomment-7141592218.
 -/
 
@@ -25,35 +27,6 @@ open Polynomial
 
 namespace RealRooted.ExponentialRows
 
-private theorem square_constantCoeff :
-    PowerSeries.constantCoeff (PowerSeries.X ^ 2 : PowerSeries ℝ) = 0 := by
-  simp only [map_pow, PowerSeries.constantCoeff_X, zero_pow two_ne_zero]
-
-private theorem square_ode :
-    PowerSeries.derivative (PowerSeries.X ^ 2 : PowerSeries ℝ) =
-      PowerSeries.C 0 + PowerSeries.C 2 * PowerSeries.X +
-        PowerSeries.C 0 * PowerSeries.X ^ 2 := by
-  simp only [PowerSeries.derivative_X_pow, Nat.cast_ofNat, Nat.reduceSub, pow_one,
-    map_zero, zero_add, zero_mul, add_zero]
-
-private theorem constantCoeff_pow_two_pow {B : PowerSeries ℝ}
-    (hB : PowerSeries.constantCoeff B = 0) (k : ℕ) :
-    PowerSeries.constantCoeff (B ^ (2 ^ k)) = 0 := by
-  rw [map_pow, hB, zero_pow (pow_ne_zero _ two_ne_zero)]
-
-/-- One squaring step on the marked series agrees with its exponential
-substitution operator. -/
-private theorem exponentialSubstitution_square_insertionRow {A B : PowerSeries ℝ}
-    (hA : PowerSeries.constantCoeff A = 0) (hB : PowerSeries.constantCoeff B = 0)
-    (k n : ℕ) :
-    exponentialSubstitution (PowerSeries.X ^ 2)
-        (insertionRow (affineBlockWeights A (B ^ (2 ^ k))) n) =
-      insertionRow (affineBlockWeights A (B ^ (2 ^ (k + 1)))) n := by
-  rw [exponentialSubstitution_insertionRow hA (constantCoeff_pow_two_pow hB k)
-    square_constantCoeff]
-  have hs := PowerSeries.HasSubst.of_constantCoeff_zero' (constantCoeff_pow_two_pow hB k)
-  rw [PowerSeries.subst_pow hs, PowerSeries.subst_X hs, ← pow_mul, ← pow_succ]
-
 /-- Every iterated square of an admissible nonnegative marked series gives
 PF rows, including all ranks and all iteration counts. -/
 theorem insertionRow_isPF_pow_two_pow {A B : PowerSeries ℝ}
@@ -61,14 +34,12 @@ theorem insertionRow_isPF_pow_two_pow {A B : PowerSeries ℝ}
     (hAnn : ∀ r, 0 ≤ PowerSeries.coeff r A) (hBnn : ∀ r, 0 ≤ PowerSeries.coeff r B)
     (n : ℕ) (hrow : (insertionRow (affineBlockWeights A B) n).Splits) (k : ℕ) :
     IsPFPolynomial (insertionRow (affineBlockWeights A (B ^ (2 ^ k))) n) := by
-  induction k with
-  | zero =>
-    simpa only [pow_zero, pow_one] using IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_insertionRow_affineBlockWeights hAnn hBnn n) hrow
-  | succ k ih =>
-    rw [← exponentialSubstitution_square_insertionRow hA hB]
-    exact isPFPolynomial_exponentialSubstitution square_constantCoeff square_ode
-      le_rfl (by norm_num) le_rfl ih
+  exact IsPFPolynomial.of_realRooted_nonneg
+    (hasNonnegCoeffs_insertionRow_affineBlockWeights hAnn
+      (fun r => by
+        rw [PowerSeries.coeff_pow]
+        exact Finset.sum_nonneg fun _ _ => Finset.prod_nonneg fun _ _ => hBnn _) n)
+    (insertionRow_splits_pow hA hB hAnn hBnn n hrow (pow_ne_zero _ two_ne_zero))
 
 /-- All powers `B^(2^k)` preserve splitting of each input exponential row. -/
 theorem insertionRow_splits_pow_two_pow {A B : PowerSeries ℝ}
@@ -89,15 +60,7 @@ theorem insertionRow_interl_pow_two_pow {A B : PowerSeries ℝ}
       (insertionRow (affineBlockWeights A B) n)) (k : ℕ) :
     Interl (insertionRow (affineBlockWeights A (B ^ (2 ^ k))) m)
       (insertionRow (affineBlockWeights A (B ^ (2 ^ k))) n) := by
-  induction k with
-  | zero => simpa only [pow_zero, pow_one] using hinterl
-  | succ k ih =>
-    rw [← exponentialSubstitution_square_insertionRow hA hB,
-      ← exponentialSubstitution_square_insertionRow hA hB]
-    exact interl_exponentialSubstitution square_constantCoeff square_ode
-      le_rfl (by norm_num) le_rfl
-      (insertionRow_isPF_pow_two_pow hA hB hAnn hBnn m hm k)
-      (insertionRow_isPF_pow_two_pow hA hB hAnn hBnn n hn k) ih
+  exact insertionRow_interl_pow hA hB hAnn hBnn hm hn hinterl (pow_ne_zero _ two_ne_zero)
 
 
 private theorem quadratic_constantCoeff (a c : ℝ) :

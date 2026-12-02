@@ -6,6 +6,7 @@ public import RealRooted.SimpleRoots
 public import RealRooted.TetradiagonalFactorization
 import RealRooted.Interlacing.Reversal
 import RealRooted.Linear
+import RealRooted.Recurrence.Uniqueness
 import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg.Mul
 import RealRooted.OscillatoryInterlacing
 import Mathlib.Tactic
@@ -469,16 +470,10 @@ theorem eq_tetradiagonalPolynomial_of_recurrence
     (hstep : ∀ n, P (n + 3) = (X - C (d (n + 2))) * P (n + 2) -
       C (s (n + 2)) * P (n + 1) - C (t (n + 2)) * P n) :
     ∀ n, P n = tetradiagonalPolynomial d s t n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      match n with
-      | 0 => exact hzero
-      | 1 => exact hone
-      | 2 => exact htwo
-      | n + 3 =>
-          rw [hstep, tetradiagonalPolynomial, ih (n + 2) (by lia),
-            ih (n + 1) (by lia), ih n (by lia)]
+  exact sequence_eq_of_same_lag_three_recurrence
+    (fun n p₂ p₁ p₀ => (X - C (d (n + 2))) * p₂ -
+      C (s (n + 2)) * p₁ - C (t (n + 2)) * p₀)
+    hzero hone htwo hstep (fun _ => rfl)
 
 /-- Three startup identities and the four-term recurrence identify all leading
 characteristic polynomials of a unit-superdiagonal tetradiagonal matrix. -/

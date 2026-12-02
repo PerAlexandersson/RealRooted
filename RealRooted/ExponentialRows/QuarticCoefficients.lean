@@ -3,6 +3,7 @@ module
 public import RealRooted.ExponentialRows.ProductInsertion
 import RealRooted.ExponentialRows.QuarticRecurrence
 import RealRooted.ExponentialRows.SubstitutionRows
+import RealRooted.ExponentialRows.SubstitutionComposition
 import RealRooted.ExponentialRows.QuarticGrace
 public import RealRooted.Basic.Coefficients
 import Mathlib.Tactic
@@ -29,15 +30,8 @@ namespace RealRooted.ExponentialRows
 @[simp] theorem insertionRow_quartic_coeff_zero (a b c : ℝ) (n : ℕ) :
     (insertionRow (markedBlockWeights
       (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) n).coeff 0 = 1 := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    rcases n with _ | _ | _ | _ | n
-    · simp
-    · simp [insertionRow_succ]
-    · simp [insertionRow_quartic_two]
-    · simp [insertionRow_quartic_three]
-    · rw [insertionRow_quartic_add_four]
-      simpa [mul_assoc] using ih (n + 3) (by lia)
+  rw [← affineBlockWeights_X_eq_markedBlockWeights (by simp)]
+  exact insertionRow_affine_X_coeff_zero (by simp) n
 
 /-- Nonnegative quartic block coefficients give nonnegative coefficients in every row. -/
 theorem hasNonnegCoeffs_insertionRow_quartic {a b c : ℝ}
@@ -69,30 +63,19 @@ theorem natDegree_insertionRow_quartic_le (a b c : ℝ) (n : ℕ) :
     · rw [insertionRow_quartic_three]
       compute_degree
     · rw [insertionRow_quartic_add_four]
+      have hmul (r : ℝ) (j : ℕ) (hj : j < n + 4) :
+          (C r * X * insertionRow (markedBlockWeights
+            (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) j).natDegree ≤ 1 + j / 2 := by
+        rw [mul_assoc]
+        exact (natDegree_C_mul_le _ _).trans
+          (natDegree_mul_le.trans (by have := ih j hj; simp only [natDegree_X]; lia))
       apply natDegree_add_le_of_degree_le
       · apply natDegree_add_le_of_degree_le
-        · apply natDegree_add_le_of_degree_le
-          · exact (ih (n + 3) (by lia)).trans (by lia)
-          · have h := natDegree_mul_le (p := C (2 * a * (n + 3)) * X)
-              (q := insertionRow (markedBlockWeights
-                (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) (n + 2))
-            have hX : (C (2 * a * (n + 3)) * X).natDegree ≤ 1 := by compute_degree
-            have hrow := ih (n + 2) (by lia)
-            lia
-        · have h := natDegree_mul_le (p := C (3 * b * (n + 3) * (n + 2)) * X)
-            (q := insertionRow (markedBlockWeights
-              (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) (n + 1))
-          have hX : (C (3 * b * (n + 3) * (n + 2)) * X).natDegree ≤ 1 := by
-            compute_degree
-          have hrow := ih (n + 1) (by lia)
-          lia
-      · have h := natDegree_mul_le (p := C (4 * c * (n + 3) * (n + 2) * (n + 1)) * X)
-          (q := insertionRow (markedBlockWeights
-            (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) n)
-        have hX : (C (4 * c * (n + 3) * (n + 2) * (n + 1)) * X).natDegree ≤ 1 := by
-          compute_degree
-        have hrow := ih n (by lia)
-        lia
+        · exact natDegree_add_le_of_degree_le
+            ((ih (n + 3) (by lia)).trans (by lia))
+            ((hmul _ (n + 2) (by lia)).trans (by lia))
+        · exact (hmul _ (n + 1) (by lia)).trans (by lia)
+      · exact (hmul _ n (by lia)).trans (by lia)
 
 /-- If the pair weight is positive, every coefficient through `n / 2` is positive. -/
 theorem coeff_insertionRow_quartic_pos {a b c : ℝ}

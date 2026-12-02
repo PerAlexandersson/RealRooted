@@ -4,7 +4,8 @@ public import RealRooted.Graph.BiasedSinks
 import RealRooted.Graph.IndependencePolynomial.Recurrence
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic.ComputeDegree
+import RealRooted.Graph.LeakeRyder
+import RealRooted.QuadraticRoot
 
 /-!
 # Frozen orientations and the induced-claw obstruction
@@ -91,38 +92,15 @@ private theorem frozenOutsideSinks_indep (H : Finset V) (O : Orientation G) :
   exact (O.directed_of_adj_iff_not_directed_reverse huv).mp huv' hvu
 
 omit [Fintype V] in
-private theorem weightedIndepPolyOn_eq_of_zero {S T : Finset V} (hTS : T ⊆ S)
-    (w : V → ℝ) (hw : ∀ v ∈ S, v ∉ T → w v = 0) :
-    weightedIndepPolyOn G S w = weightedIndepPolyOn G T w := by
-  unfold weightedIndepPolyOn
-  symm
-  apply sum_subset
-  · intro U hU
-    have h := mem_filter.mp hU
-    exact mem_filter.mpr ⟨mem_powerset.mpr ((mem_powerset.mp h.1).trans hTS), h.2⟩
-  · intro U hUS hUT
-    have hU := mem_filter.mp hUS
-    have hsub : ¬ U ⊆ T := by
-      intro h
-      exact hUT (mem_filter.mpr ⟨mem_powerset.mpr h, hU.2⟩)
-    obtain ⟨v, hv, hvT⟩ := Finset.not_subset.mp hsub
-    have hv0 := hw v ((mem_powerset.mp hU.1) hv) hvT
-    rw [prod_eq_zero hv (by simp [hv0]), zero_mul]
-
-omit [Fintype V] in
 private theorem weightedIndepPolyOn_indep (S : Finset V) (w : V → ℝ)
     (hS : G.IsIndepSet (S : Set V)) :
     weightedIndepPolyOn G S w = ∏ v ∈ S, (1 + C (w v) * X) := by
-  induction S using Finset.induction_on with
-  | empty => simp [weightedIndepPolyOn_empty]
-  | @insert v S hv ih =>
-    have hS' : G.IsIndepSet (S : Set V) := hS.mono (by intro u hu; exact mem_insert_of_mem hu)
-    have hf : S.filter (fun u => ¬ G.Adj v u) = S := by
-      apply filter_true_of_mem
-      intro u hu
-      exact hS (mem_insert_self _ _) (mem_insert_of_mem hu) ((ne_of_mem_of_not_mem hu hv).symm)
-    rw [weightedIndepPolyOn_insert G w hv, hf, ih hS', prod_insert hv]
-    ring
+  have hsets : indepSetsOn G S = S.powerset := Finset.filter_eq_self.mpr fun t ht ↦
+    hS.mono (by intro x hx; exact Finset.mem_powerset.mp ht hx)
+  simp only [weightedIndepPolyOn, hsets]
+  simp_rw [add_comm (1 : ℝ[X])]
+  rw [Finset.prod_add_one]
+  simp only [prod_mul_distrib, prod_const]
 
 omit [Fintype V] in
 private theorem weightedIndepPolyOn_frozen (H D : Finset V) (w : V → ℝ)
@@ -156,12 +134,8 @@ private theorem frozenSinkWeight_center (c : V) (L : Finset V) (O : Orientation 
   congr 2
   ext u
   simp only [mem_filter, mem_insert]
-  constructor
-  · rintro ⟨rfl | hu, ha⟩
-    · exact (G.ne_of_adj ha rfl).elim
-    · exact hu
-  · intro hu
-    exact ⟨Or.inr hu, (hL u hu).symm⟩
+  have hu := hL u
+  grind [G.adj_comm]
 
 private theorem frozenSinkWeight_leaf (c : V) (L : Finset V) (O : Orientation G)
     (hL : ∀ u ∈ L, G.Adj c u) (hI : G.IsIndepSet (L : Set V)) {v : V} (hv : v ∈ L) :
@@ -212,7 +186,7 @@ theorem biasedSinkPolynomial_frozen_star (c : V) (L : Finset V) (O : Orientation
   let D := frozenOutsideSinks G H O
   let q := biasedSinkWeight G (frozenOrientationLaw G H O)
   have hz : weightedIndepPoly G q = weightedIndepPolyOn G (H ∪ D) q := by
-    apply weightedIndepPolyOn_eq_of_zero G (subset_univ _) q
+    apply weightedIndepPolyOn_eq_of_subset_of_eq_zero G (wt := q) (subset_univ _)
     intro v _ hv
     have hvH : v ∉ H := fun h => hv (mem_union_left _ h)
     have hvD : v ∉ D := fun h => hv (mem_union_right _ h)
@@ -280,15 +254,8 @@ theorem exists_biasedSinkPolynomial_claw (hG : ¬ ClawFree G) :
   ring
 
 private theorem quadratic_not_splits : ¬ (X ^ 2 + C 3 * X + C 4 : ℝ[X]).Splits := by
-  intro h
-  have hdeg : (X ^ 2 + C 3 * X + C 4 : ℝ[X]).degree ≠ 0 := by
-    have hn : (X ^ 2 + C 3 * X + C 4 : ℝ[X]).natDegree = 2 := by compute_degree <;> norm_num
-    intro hz
-    have : (X ^ 2 + C 3 * X + C 4 : ℝ[X]).natDegree = 0 := natDegree_eq_of_degree_eq_some hz
-    lia
-  obtain ⟨a, ha⟩ := h.exists_eval_eq_zero hdeg
-  simp only [eval_add, eval_pow, eval_X, eval_mul, eval_C] at ha
-  nlinarith [sq_nonneg (2 * a + 3)]
+  apply monicQuadraticPoly_not_splits_iff_discrim_neg.mpr
+  norm_num
 
 /-- The nonreal quadratic pair survives any number of deterministic outside sinks. -/
 theorem not_splits_claw_sink_polynomial (k : ℕ) :

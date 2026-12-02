@@ -32,20 +32,15 @@ theorem isIndepSet_insert_iff {V : Type u} [DecidableEq V]
     {G : _root_.SimpleGraph V} {v : V} {s : Finset V} (hv : v ∉ s) :
     G.IsIndepSet ((insert v s : Finset V) : Set V) ↔
       G.IsIndepSet (s : Set V) ∧ ∀ w ∈ s, ¬ G.Adj v w := by
+  have hvw : ∀ w ∈ s, v ≠ w := fun w hw h ↦ hv (h ▸ hw)
+  simp only [Finset.coe_insert, SimpleGraph.isIndepSet_iff_isAntichain_adj]
   constructor
   · intro h
-    constructor
-    · intro a ha b hb hne hadj
-      exact h (by simp [ha]) (by simp [hb]) hne hadj
-    · intro w hw hadj
-      exact h (by simp) (by simp [hw]) (fun hvw => hv (by simp_all)) hadj
-  · rintro ⟨hind, hnonadj⟩ a ha b hb hne hadj
-    simp only [Finset.mem_coe, Finset.mem_insert] at ha hb
-    rcases ha with rfl | ha
-    · grind
-    · rcases hb with rfl | hb
-      · exact hnonadj a ha hadj.symm
-      · exact hind ha hb hne hadj
+    exact ⟨h.subset (Set.subset_insert _ _), fun w hw ↦
+      h (Set.mem_insert _ _) (Set.mem_insert_of_mem _ hw) (hvw w hw)⟩
+  · rintro ⟨h, hn⟩
+    exact h.insert (fun w hw _ ↦ by simpa only [G.adj_comm] using hn w hw)
+      (fun w hw _ ↦ hn w hw)
 
 /-- Independent sets on `insert v S` split into those avoiding `v` and those
 containing `v`.  In the latter case the remaining vertices must lie in the
@@ -56,35 +51,20 @@ theorem indepSetsOn_insert {V : Type u} [DecidableEq V]
     indepSetsOn G (insert v S) =
       indepSetsOn G S ∪
         (indepSetsOn G (S.filter fun w => ¬ G.Adj v w)).image (insert v) := by
+  unfold indepSetsOn
+  rw [Finset.powerset_insert, Finset.filter_union, Finset.filter_image]
+  congr 1
+  congr 1
   ext t
-  simp only [indepSetsOn, Finset.mem_filter, Finset.mem_powerset, Finset.mem_union,
-    Finset.mem_image]
+  simp only [Finset.mem_filter, Finset.mem_powerset]
   constructor
-  · rintro ⟨htsub, htind⟩
-    by_cases hvt : v ∈ t
-    · refine Or.inr ?_
-      refine ⟨t.erase v, ?_, ?_⟩
-      · have hsubS : t.erase v ⊆ S := by grind
-        have hnotadj : ∀ w ∈ t.erase v, ¬ G.Adj v w := by
-          intro w hw
-          have hne : v ∉ t.erase v := Finset.notMem_erase v t
-          have ht_eq : insert v (t.erase v) = t := Finset.insert_erase hvt
-          have htind' : G.IsIndepSet ((insert v (t.erase v) : Finset V) : Set V) := by simp_all
-          exact ((isIndepSet_insert_iff hne).mp htind').2 w hw
-        exact ⟨fun w hw ↦ Finset.mem_filter.mpr ⟨hsubS hw, hnotadj w hw⟩,
-          ((isIndepSet_insert_iff (Finset.notMem_erase v t)).mp
-            (by simp_all)).1⟩
-      · simp_all
-    · grind
-  · rintro (hleft | hright)
-    · grind
-    · rcases hright with ⟨u, hu, htu⟩
-      subst htu
-      have hvu : v ∉ u := fun h ↦ hv (Finset.mem_filter.mp (hu.1 h)).1
-      refine ⟨?_, ?_⟩
-      · grind
-      · exact (isIndepSet_insert_iff hvu).mpr
-          ⟨hu.2, fun w hw ↦ (Finset.mem_filter.mp (hu.1 hw)).2⟩
+  · rintro ⟨ht, hind⟩
+    have ht' := (isIndepSet_insert_iff (fun h ↦ hv (ht h))).mp hind
+    exact ⟨fun w hw ↦ Finset.mem_filter.mpr ⟨ht hw, ht'.2 w hw⟩, ht'.1⟩
+  · rintro ⟨ht, hind⟩
+    have hv' : v ∉ t := fun h ↦ hv (Finset.mem_filter.mp (ht h)).1
+    exact ⟨fun w hw ↦ (Finset.mem_filter.mp (ht hw)).1,
+      (isIndepSet_insert_iff hv').mpr ⟨hind, fun w hw ↦ (Finset.mem_filter.mp (ht hw)).2⟩⟩
 
 /-- Vertex insertion recurrence for weighted support-restricted independence
 polynomials.  Varying the weight of the inserted vertex is the graph-side
@@ -168,47 +148,14 @@ theorem compatible_weightedIndepPolyOn_X_mul_of_insert_splits
     Compatible (weightedIndepPolyOn G S wt)
       (X * weightedIndepPolyOn G (S.filter fun w => ¬ G.Adj v w) wt) := by
   intro α β hα hβ
+  refine or_iff_not_imp_left.mpr fun hne ↦ ⟨hne, ?_⟩
   by_cases hα0 : α = 0
-  · by_cases hβ0 : β = 0
-    · simp_all
-    · have hβpos : 0 < β := lt_of_le_of_ne hβ (Ne.symm hβ0)
-      have :
-          (X * weightedIndepPolyOn G (S.filter fun w ↦ ¬ G.Adj v w) wt) ≠ 0 ∧
-            (X * weightedIndepPolyOn G (S.filter fun w ↦ ¬ G.Adj v w) wt).Splits :=
-        isRealRooted_mul (by simp) (by simp)
-          (weightedIndepPolyOn_ne_zero G (S.filter fun w ↦ ¬ G.Adj v w) wt) hN
-      simp_all
-  · have hαpos : 0 < α := lt_of_le_of_ne hα (Ne.symm hα0)
-    have hbase_ne :
-        weightedIndepPolyOn G (insert v S) (Function.update wt v (β / α)) ≠ 0 :=
-      weightedIndepPolyOn_ne_zero G (insert v S) (Function.update wt v (β / α))
-    have hbase_split :
-        (weightedIndepPolyOn G (insert v S) (Function.update wt v (β / α))).Splits :=
-      hinsert (β / α) (div_nonneg hβ hαpos.le)
-    have :
-        C α * weightedIndepPolyOn G (insert v S) (Function.update wt v (β / α)) ≠ 0 ∧
-          (C α * weightedIndepPolyOn G (insert v S)
-            (Function.update wt v (β / α))).Splits := by
-      simp_all
-    have hrec := weightedIndepPolyOn_insert_update G wt hv (β / α)
-    have :
-        C α * weightedIndepPolyOn G (insert v S) (Function.update wt v (β / α)) =
-          C α * weightedIndepPolyOn G S wt +
-            C β * (X * weightedIndepPolyOn G (S.filter fun w ↦ ¬ G.Adj v w) wt) := by
-      rw [hrec, mul_add]
-      congr 1
-      calc
-        C α * (C (β / α) * X *
-            weightedIndepPolyOn G (S.filter fun w ↦ ¬ G.Adj v w) wt) =
-            (C α * C (β / α)) * X *
-              weightedIndepPolyOn G (S.filter fun w ↦ ¬ G.Adj v w) wt := by grind
-        _ = C (α * (β / α)) * X *
-              weightedIndepPolyOn G (S.filter fun w ↦ ¬ G.Adj v w) wt := by simp
-        _ = C β * X *
-              weightedIndepPolyOn G (S.filter fun w ↦ ¬ G.Adj v w) wt := by grind
-        _ = C β *
-              (X * weightedIndepPolyOn G (S.filter fun w ↦ ¬ G.Adj v w) wt) := by grind
-    grind
+  · simpa only [hα0, C_0, zero_mul, zero_add] using (Splits.X.mul hN).C_mul β
+  · have hs := (hinsert (β / α) (div_nonneg hβ hα)).C_mul α
+    rw [weightedIndepPolyOn_insert_update G wt hv, mul_add,
+      mul_assoc (C (β / α)), ← mul_assoc (C α) (C (β / α)),
+      ← map_mul, mul_div_cancel₀ _ hα0] at hs
+    exact hs
 
 /-- Vertex insertion recurrence for the support-restricted independence
 polynomial. -/
@@ -326,36 +273,12 @@ theorem sdiff_commonClosedNeighbor_sdiff_neighborSetOn_eq_deleteClosedNeighborSu
     (S \ commonClosedNeighborSetOn G S u v) \
         neighborSetOn G (S \ commonClosedNeighborSetOn G S u v) u =
       deleteClosedNeighborSupport G S u := by
+  have hvu := huv.symm
   ext w
-  constructor
-  · intro hw
-    have hw' := Finset.mem_sdiff.mp hw
-    have hwH' := Finset.mem_sdiff.mp hw'.1
-    have hwu : w ≠ u := by
-      intro hwu
-      have hwCommon : w ∈ commonClosedNeighborSetOn G S u v :=
-        Finset.mem_inter.mpr
-          ⟨Finset.mem_filter.mpr ⟨hwH'.1, Or.inl hwu⟩,
-            Finset.mem_filter.mpr ⟨hwH'.1, Or.inr (hwu ▸ huv.symm)⟩⟩
-      simp_all
-    have hnotAdj : ¬ G.Adj u w := by
-      intro huw
-      exact hw'.2 (Finset.mem_filter.mpr ⟨hw'.1, huw⟩)
-    exact Finset.mem_filter.mpr
-      ⟨Finset.mem_erase.mpr ⟨hwu, hwH'.1⟩, hnotAdj⟩
-  · intro hwDel
-    have hwFilter := Finset.mem_filter.mp hwDel
-    have hwErase := Finset.mem_erase.mp hwFilter.1
-    have hwS : w ∈ S := hwErase.2
-    have hwu : w ≠ u := hwErase.1
-    have hnotAdj : ¬ G.Adj u w := hwFilter.2
-    have hwNotCommon : w ∉ commonClosedNeighborSetOn G S u v := by
-      intro hwCommon
-      have hwClosedU := (Finset.mem_inter.mp hwCommon).1
-      rcases (Finset.mem_filter.mp hwClosedU).2 with hwu' | huw <;> simp_all
-    refine Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hwS, hwNotCommon⟩, ?_⟩
-    intro hwNeighbor
-    exact hnotAdj (Finset.mem_filter.mp hwNeighbor).2
+  simp only [commonClosedNeighborSetOn, closedNeighborSetOn, neighborSetOn,
+    deleteClosedNeighborSupport, Finset.mem_sdiff, Finset.mem_inter,
+    Finset.mem_filter, Finset.mem_erase]
+  grind [G.adj_comm]
 
 /-- Symmetric version of
 `sdiff_commonClosedNeighbor_sdiff_neighborSetOn_eq_deleteClosedNeighborSupport`. -/
@@ -398,13 +321,9 @@ theorem deleteClosedNeighborSupport_erase_eq_of_clique {V : Type u} [DecidableEq
     (hvK : v ∉ K) (hx : x ∈ K) :
     deleteClosedNeighborSupport G (S.erase v) x =
       deleteClosedNeighborSupport G S x := by
-  ext w
-  by_cases hwv : w = v
-  · subst w
-    have hx_ne : x ≠ v := fun hxv ↦ hvK (by simp_all)
-    have hxv_adj : G.Adj x v := hK (by simp [hx]) (by simp) hx_ne
-    simp [deleteClosedNeighborSupport, hxv_adj]
-  · simp [deleteClosedNeighborSupport, hwv]
+  apply deleteClosedNeighborSupport_erase_eq_of_adj G
+  exact hK (Finset.mem_insert_of_mem hx) (Finset.mem_insert_self _ _)
+    (by rintro rfl; exact hvK hx)
 
 /-- Weighted clique-deletion expansion.  The weight of a chosen clique vertex
 appears as the scalar on its closed-neighborhood deletion term. -/
@@ -417,40 +336,20 @@ theorem weightedIndepPolyOn_sdiff_clique {V : Type u} [DecidableEq V]
           weightedIndepPolyOn G (deleteClosedNeighborSupport G S v) wt := by
   classical
   revert S hK
-  refine Finset.induction_on K ?_ ?_
-  · simp
-  · intro v K hvK ih S hK hKS
-    have hvS : v ∈ S := hKS (Finset.mem_insert_self v K)
-    have hK_old : G.IsClique (K : Set V) := by simp_all
-    have hKS_old : K ⊆ S.erase v := by
-      intro w hw
-      refine Finset.mem_erase.mpr ⟨?_, hKS (Finset.mem_insert.mpr (Or.inr hw))⟩
-      exact fun hwv ↦ hvK (by simp_all)
-    rw [weightedIndepPolyOn_erase G wt hvS,
-      ih (S.erase v) hK_old hKS_old]
+  induction K using Finset.induction_on with
+  | empty => simp
+  | @insert v K hvK ih =>
+    intro S hK hKS
+    have hvS := hKS (Finset.mem_insert_self v K)
+    have hKS' : K ⊆ S.erase v := by grind
+    rw [weightedIndepPolyOn_erase G wt hvS, ih (S.erase v) (by simp_all) hKS']
     have hsdiff : S.erase v \ K = S \ insert v K := by
       ext w
-      by_cases hwv : w = v <;> simp [Finset.mem_sdiff, hwv]
+      simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_insert]
+      tauto
     rw [hsdiff, Finset.sum_insert hvK]
-    have hsum :
-        (∑ x ∈ K, C (wt x) * X *
-            weightedIndepPolyOn G
-              (deleteClosedNeighborSupport G (S.erase v) x) wt) =
-          ∑ x ∈ K, C (wt x) * X *
-            weightedIndepPolyOn G (deleteClosedNeighborSupport G S x) wt := by
-      apply Finset.sum_congr rfl
-      intro x hx
-      rw [deleteClosedNeighborSupport_erase_eq_of_clique G hK hvK hx]
-    rw [hsum]
-    have hsum_swap :
-        (∑ x ∈ K, C (wt x) * X *
-            weightedIndepPolyOn G (deleteClosedNeighborSupport G S x) wt) =
-          ∑ x ∈ K, X * C (wt x) *
-            weightedIndepPolyOn G (deleteClosedNeighborSupport G S x) wt := by
-      apply Finset.sum_congr rfl
-      intro x _hx
-      rw [mul_comm (C (wt x)) X]
-    rw [hsum_swap]
+    rw [Finset.sum_congr rfl fun x hx ↦ by
+      rw [deleteClosedNeighborSupport_erase_eq_of_clique G hK hvK hx]]
     ring
 
 /-- Chudnovsky--Seymour's clique-deletion expansion in finite-support form,

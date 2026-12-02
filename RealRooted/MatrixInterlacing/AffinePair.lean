@@ -105,32 +105,6 @@ lemma isInterlacingSeq_reverse_rowPairAffineSeq
   refine pairwise_reverse_rowPairAffineSeq (n := n) (s := s) (t := t)
     hrow₁_len hrow₂_len StrictInterl (fun j₁ j₂ hj => h2x2 j₁ j₂ hj s t hs ht)
 
-lemma isRealRooted_mem_rowPairAffineSeq
-    {row₁ row₂ : List ℝ[X]}
-    (hrow₁_len : row₁.length = n)
-    (hrow₂_len : row₂.length = n)
-    (h2x2_diag : ∀ (j : Fin n),
-      Has2x2InterlacingProperty
-        (row₁.get ⟨j, by lia⟩)
-        (row₁.get ⟨j, by lia⟩)
-        (row₂.get ⟨j, by lia⟩)
-        (row₂.get ⟨j, by lia⟩))
-    {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
-    (p : ℝ[X]) (hp : p ∈ (rowPairAffineSeq row₁ row₂ s t).reverse) :
-    p ≠ 0 ∧ p.Splits := by
-  obtain ⟨j, rfl⟩ := List.mem_iff_get.1 (by simpa using hp)
-  let j' : Fin n := ⟨j, by
-    simpa [length_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len] using j.2⟩
-  let j₁' : Fin row₁.length := ⟨j', by simp [hrow₁_len]⟩
-  let j₂' : Fin row₂.length := ⟨j', by simp [hrow₂_len]⟩
-  have hself :
-      StrictInterl
-        (((C s * X + C t) * row₁.get j₁') + row₂.get j₂')
-        (((C s * X + C t) * row₁.get j₁') + row₂.get j₂') := by
-    simpa using h2x2_diag j' s t hs ht
-  rw [get_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len j']
-  simpa [j₁', j₂'] using hself.1
-
 lemma isRealRooted_mem_rowPairAffineSeq_of_ne
     {row₁ row₂ : List ℝ[X]}
     (hrow₁_len : row₁.length = n)
@@ -144,28 +118,30 @@ lemma isRealRooted_mem_rowPairAffineSeq_of_ne
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
     (p : ℝ[X]) (hp : p ∈ (rowPairAffineSeq row₁ row₂ s t).reverse)
     (hp_ne : p ≠ 0) : (p ≠ 0 ∧ p.Splits) := by
-  obtain ⟨j, rfl⟩ := List.mem_iff_get.1 (by simpa using hp)
+  obtain ⟨j, rfl⟩ := List.mem_iff_get.1 (List.mem_reverse.mp hp)
   let j' : Fin n := ⟨j, by
-    simpa [length_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len] using j.2⟩
-  let j₁' : Fin row₁.length := ⟨j', by simp [hrow₁_len]⟩
-  let j₂' : Fin row₂.length := ⟨j', by simp [hrow₂_len]⟩
-  have hentry_ne :
-      (((C s * X + C t) * row₁.get j₁') + row₂.get j₂') ≠ 0 := by
-    intro hzero
-    apply hp_ne
-    rw [get_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len j']
-    lia
-  have hself0 :
-      Interl
-        (((C s * X + C t) * row₁.get j₁') + row₂.get j₂')
-        (((C s * X + C t) * row₁.get j₁') + row₂.get j₂') := by
-    simpa using h2x2_diag j' s t hs ht
-  have hself : StrictInterl
-      (((C s * X + C t) * row₁.get j₁') + row₂.get j₂')
-      (((C s * X + C t) * row₁.get j₁') + row₂.get j₂') :=
-    hself0.toStrictInterl_of_ne hentry_ne hentry_ne
-  rw [get_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len j']
-  simpa [j₁', j₂'] using hself.1
+    simpa only [length_rowPairAffineSeq hrow₁_len hrow₂_len] using j.2⟩
+  rw [get_rowPairAffineSeq hrow₁_len hrow₂_len j'] at hp_ne ⊢
+  exact ((h2x2_diag j' s t hs ht).toStrictInterl_of_ne hp_ne hp_ne).1
+
+lemma isRealRooted_mem_rowPairAffineSeq
+    {row₁ row₂ : List ℝ[X]}
+    (hrow₁_len : row₁.length = n)
+    (hrow₂_len : row₂.length = n)
+    (h2x2_diag : ∀ (j : Fin n),
+      Has2x2InterlacingProperty
+        (row₁.get ⟨j, by lia⟩)
+        (row₁.get ⟨j, by lia⟩)
+        (row₂.get ⟨j, by lia⟩)
+        (row₂.get ⟨j, by lia⟩))
+    {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
+    (p : ℝ[X]) (hp : p ∈ (rowPairAffineSeq row₁ row₂ s t).reverse) :
+    p ≠ 0 ∧ p.Splits := by
+  obtain ⟨j, rfl⟩ := List.mem_iff_get.1 (List.mem_reverse.mp hp)
+  let j' : Fin n := ⟨j, by
+    simpa only [length_rowPairAffineSeq hrow₁_len hrow₂_len] using j.2⟩
+  rw [get_rowPairAffineSeq hrow₁_len hrow₂_len j']
+  exact (h2x2_diag j' s t hs ht).1
 
 lemma hasNonnegCoeffs_rowPairAffineSeq
     {row₁ row₂ : List ℝ[X]}
@@ -173,32 +149,11 @@ lemma hasNonnegCoeffs_rowPairAffineSeq
     (hrow₂_nonneg : ∀ p ∈ row₂, HasNonnegCoeffs p)
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     ∀ p ∈ rowPairAffineSeq row₁ row₂ s t, HasNonnegCoeffs p := by
-  induction row₁ generalizing row₂ with
-  | nil =>
-      intro p hp
-      cases row₂ <;> simp [rowPairAffineSeq] at hp
-  | cons a row₁ ih =>
-      cases row₂ with
-      | nil =>
-          intro p hp
-          simp [rowPairAffineSeq] at hp
-      | cons b row₂ =>
-          intro p hp
-          simp only [rowPairAffineSeq, List.zipWith_cons_cons, List.mem_cons] at hp
-          rcases hp with rfl | hp
-          · have ha : HasNonnegCoeffs a := hrow₁_nonneg a (by simp)
-            have hb : HasNonnegCoeffs b := hrow₂_nonneg b (by simp)
-            have hsa : HasNonnegCoeffs (C s * (X * a)) :=
-              hasNonnegCoeffs_C_mul hs ha.X_mul
-            have hta : HasNonnegCoeffs (C t * a) :=
-              hasNonnegCoeffs_C_mul ht ha
-            have hsum : HasNonnegCoeffs (C s * (X * a) + (C t * a + b)) :=
-              hsa.add (hta.add hb)
-            grind
-          · exact ih
-              (fun q hq => hrow₁_nonneg q (by simp [hq]))
-              (fun q hq => hrow₂_nonneg q (by simp [hq]))
-              p hp
+  intro p hp
+  obtain ⟨i, rfl⟩ := List.mem_iff_get.mp hp
+  simp only [rowPairAffineSeq, List.get_eq_getElem, List.getElem_zipWith] at i ⊢
+  exact ((hasNonnegCoeffs_affine_linear hs ht).mul
+    (hrow₁_nonneg _ (List.getElem_mem _))).add (hrow₂_nonneg _ (List.getElem_mem _))
 
 /-- For fixed positive `s, t`, the auxiliary affine row family coming from two
 matrix rows is an interlacing sequence whose members have nonnegative
@@ -287,37 +242,18 @@ lemma rowPairAffine_combo_eq_zipWith_sum
     ((C s * X + C t) * ((row₁.zipWith (· * ·) fs).sum)) + ((row₂.zipWith (· * ·) fs).sum)
       = ((rowPairAffineSeq row₁ row₂ s t).zipWith (· * ·) fs).sum := by
   induction row₁ generalizing row₂ fs with
-  | nil =>
-      cases row₂ with
-      | nil =>
-          cases fs <;> simp [rowPairAffineSeq]
-      | cons b row₂ =>
-          simp at hrows
+  | nil => cases row₂ <;> simp_all [rowPairAffineSeq]
   | cons a row₁ ih =>
       cases row₂ with
-      | nil =>
-          simp at hrows
+      | nil => simp at hrows
       | cons b row₂ =>
-          have hrows' : row₁.length = row₂.length := by simp_all
           cases fs with
-          | nil =>
-              simp
+          | nil => simp
           | cons f fs =>
-              calc
-                ((C s * X + C t) * ((a * f) + ((row₁.zipWith (· * ·) fs).sum))) +
-                    ((b * f) + ((row₂.zipWith (· * ·) fs).sum))
-                    =
-                    ((((C s * X + C t) * a) + b) * f) +
-                      (((C s * X + C t) * ((row₁.zipWith (· * ·) fs).sum)) +
-                        ((row₂.zipWith (· * ·) fs).sum)) := by
-                          simp [mul_add, add_mul, mul_assoc, add_assoc, add_left_comm, add_comm]
-                _ =
-                    ((((C s * X + C t) * a) + b) * f) +
-                      (((rowPairAffineSeq row₁ row₂ s t).zipWith
-                        (· * ·) fs).sum) := by simp_all
-                _ =
-                    ((rowPairAffineSeq (a :: row₁) (b :: row₂) s t).zipWith
-                      (· * ·) (f :: fs)).sum := by simp [rowPairAffineSeq]
+              simp only [rowPairAffineSeq, List.zipWith_cons_cons, List.sum_cons]
+              have h := ih (row₂ := row₂) (fs := fs) (by simpa using hrows)
+              dsimp only [rowPairAffineSeq] at h
+              linear_combination h
 
 lemma zipWith_mul_sum_reverse_reverse
     {row fs : List ℝ[X]} (hlen : row.length = fs.length) :
@@ -325,31 +261,75 @@ lemma zipWith_mul_sum_reverse_reverse
   rw [← List.reverse_zipWith (f := (· * ·)) hlen]
   simp
 
-/-- Reversing both interlacing families in Brändén's product-sum theorem
-gives the product-sum in its original orientation. -/
-private lemma isRealRooted_zipWith_mul_sum_of_reverse_interlacingSeqNonneg
-    {row fs : List ℝ[X]} (hrow_ne : row ≠ [])
-    (hlen : row.length = fs.length)
-    (hrow : IsInterlacingSeqNonneg row.reverse)
+/-- Zero-aware fixed-row form with zero-aware input.  Besides weak
+interlacing and nonnegative coefficients, the input sequence is assumed to have
+real-rooted nonzero entries. -/
+theorem interl_zipWith_sum_pair_of_2x2_weak
+    {row₁ row₂ fs : List ℝ[X]}
+    (hrow₁_len : row₁.length = n)
+    (hrow₂_len : row₂.length = n)
+    (hrow₁_nonneg : ∀ p ∈ row₁, HasNonnegCoeffs p)
+    (hrow₂_nonneg : ∀ p ∈ row₂, HasNonnegCoeffs p)
+    (h2x2 : ∀ (j₁ j₂ : Fin n), j₁ ≤ j₂ →
+      Has2x2InterlacingProperty0
+        (row₁.get ⟨j₁, by lia⟩)
+        (row₁.get ⟨j₂, by lia⟩)
+        (row₂.get ⟨j₁, by lia⟩)
+        (row₂.get ⟨j₂, by lia⟩))
+    (hfs_len : fs.length = n)
+    (hfs : IsInterlacingSeq0Nonneg fs)
+    (hfs_real : ∀ f ∈ fs, f ≠ 0 → (f ≠ 0 ∧ f.Splits)) :
+    Interl ((row₁.zipWith (· * ·) fs).sum) ((row₂.zipWith (· * ·) fs).sum) := by
+  let F := (row₁.zipWith (· * ·) fs).sum
+  let G := (row₂.zipWith (· * ·) fs).sum
+  have hF : HasNonnegCoeffs F := hasNonnegCoeffs_zipWith_mul_sum hrow₁_nonneg hfs.2
+  have hG : HasNonnegCoeffs G := hasNonnegCoeffs_zipWith_mul_sum hrow₂_nonneg hfs.2
+  by_cases hF0 : F = 0
+  · exact Or.inl hF0
+  by_cases hG0 : G = 0
+  · exact Or.inr (Or.inl hG0)
+  refine (strictInterl_of_affine_family_nonneg hF0 hG0 hF hG
+    fun {s t} hs ht => ?_).toInterl
+  let row := rowPairAffineSeq row₁ row₂ s t
+  have hlen : row.length = fs.length :=
+    (length_rowPairAffineSeq hrow₁_len hrow₂_len).trans hfs_len.symm
+  have heq : (C s * X + C t) * F + G = (row.zipWith (· * ·) fs).sum :=
+    rowPairAffine_combo_eq_zipWith_sum (hrow₁_len.trans hrow₂_len.symm)
+  have hne : (row.reverse.zipWith (· * ·) fs.reverse).sum ≠ 0 := by
+    rw [zipWith_mul_sum_reverse_reverse hlen, ← heq]
+    exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
+      (hasNonnegCoeffs_affine_mul hs.le ht.le hF) hG hG0
+  have hrr := zipWith_mul_sum_reverse_isRealRooted
+    (isInterlacingSeq0Nonneg_reverse_rowPairAffineSeq hrow₁_len hrow₂_len
+      hrow₁_nonneg hrow₂_nonneg (fun j₁ j₂ hj => h2x2 j₁ j₂ hj.le) hs ht)
+    (fun p hp hp0 => isRealRooted_mem_rowPairAffineSeq_of_ne hrow₁_len hrow₂_len
+      (fun j => h2x2 j j le_rfl) hs ht p hp hp0) hfs hfs_real hne
+  rwa [zipWith_mul_sum_reverse_reverse hlen, ← heq] at hrr
+
+/-- Zero-aware fixed-row form of the forward matrix theorem. This weak variant
+uses `Has2x2InterlacingProperty0` and returns `Interl`, so either output row sum
+may vanish. When both sums are nonzero, the proof filters zero auxiliary
+affine-row entries and reuses the strict product-family theorem. -/
+theorem interl_zipWith_sum_pair_of_2x2
+    {row₁ row₂ fs : List ℝ[X]}
+    (hrow₁_len : row₁.length = n)
+    (hrow₂_len : row₂.length = n)
+    (hrow₁_nonneg : ∀ p ∈ row₁, HasNonnegCoeffs p)
+    (hrow₂_nonneg : ∀ p ∈ row₂, HasNonnegCoeffs p)
+    (h2x2 : ∀ (j₁ j₂ : Fin n), j₁ ≤ j₂ →
+      Has2x2InterlacingProperty0
+        (row₁.get ⟨j₁, by lia⟩)
+        (row₁.get ⟨j₂, by lia⟩)
+        (row₂.get ⟨j₁, by lia⟩)
+        (row₂.get ⟨j₂, by lia⟩))
+    (hfs_len : fs.length = n)
     (hfs : IsInterlacingSeqNonneg fs) :
-    (row.zipWith (· * ·) fs).sum ≠ 0 ∧
-      (row.zipWith (· * ·) fs).sum.Splits := by
-  have hrr := isRealRooted_zipWith_mul_sum_reverse_of_interlacingSeqNonneg
-    (fs := row.reverse) (gs := fs) (by simpa using hrow_ne)
-    (by simp [hlen]) hrow hfs
-  simpa [zipWith_mul_sum_reverse_reverse (row := row) (fs := fs) hlen] using hrr
+    Interl ((row₁.zipWith (· * ·) fs).sum) ((row₂.zipWith (· * ·) fs).sum) :=
+  interl_zipWith_sum_pair_of_2x2_weak hrow₁_len hrow₂_len hrow₁_nonneg hrow₂_nonneg h2x2
+    hfs_len hfs.toIsInterlacingSeq0Nonneg fun f hf _ => (hfs.1 f hf).1
 
-/-- Fixed-row form of the forward matrix theorem.
-
-This is the point where Brändén's proof uses Lemma 7.8.3: from the 2×2
-hypothesis one gets an interlacing auxiliary column family, and the
-corresponding reversed product-sum against `fs` is real-rooted. The affine
-family criterion above should then convert that real-rootedness statement to
-`StrictInterl` for the two row sums.
-
-Note: in full generality this statement needs row-wise nondegeneracy input
-(at least enough to exclude zero-row counterexamples). The current proof body
-is the forward derivation up to the final affine-family-to-`StrictInterl` conversion. -/
+/-- The strict fixed-row theorem follows from zero-aware preservation once the
+nonzero head entries rule out vanishing row sums. -/
 theorem strictInterl_zipWith_sum_pair_of_2x2
     {row₁ row₂ fs : List ℝ[X]}
     (hn : 0 < n)
@@ -368,82 +348,15 @@ theorem strictInterl_zipWith_sum_pair_of_2x2
     (hfs_len : fs.length = n)
     (hfs : IsInterlacingSeqNonneg fs) :
     StrictInterl ((row₁.zipWith (· * ·) fs).sum) ((row₂.zipWith (· * ·) fs).sum) := by
-  let auxRow := rowPairAffineSeq row₁ row₂
-  have hrows : row₁.length = row₂.length := by lia
-  -- The auxiliary affine row is interlacing, so Brändén's product-sum
-  -- theorem makes every positive affine combination of the two row sums real-rooted.
-  have haux_len : ∀ {s t : ℝ}, (auxRow s t).length = n :=
-    fun {s t} => by
-      simpa [auxRow] using
-        length_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len
-  have hrewrite :
-      ∀ {s t : ℝ},
-        (C s * X + C t) * ((row₁.zipWith (· * ·) fs).sum)
-          + ((row₂.zipWith (· * ·) fs).sum)
-          = ((auxRow s t).zipWith (· * ·) fs).sum :=
-    fun {s t} => by
-      simpa [auxRow] using
-        rowPairAffine_combo_eq_zipWith_sum
-          (row₁ := row₁) (row₂ := row₂) (fs := fs) (s := s) (t := t) hrows
-  have hfs_all : IsInterlacingSeqNonneg fs := hfs
-  rcases hfs with ⟨hfs_mem, hfs_int⟩
-  have hfs_nonneg : ∀ f ∈ fs, HasNonnegCoeffs f :=
-    fun f hf => (hfs_mem f hf).2
-  have hfs_ne : fs ≠ [] := fun hnil => by
-    rw [hnil] at hfs_len
-    simp at hfs_len
-    lia
-  have haux_rr :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((auxRow s t).zipWith (· * ·) fs).sum) ≠ 0 ∧
-          (((auxRow s t).zipWith (· * ·) fs).sum).Splits) := by
-    intro s t hs ht
-    refine isRealRooted_zipWith_mul_sum_of_reverse_interlacingSeqNonneg
-      (row := auxRow s t) (fs := fs) ?_ (haux_len.trans hfs_len.symm) ?_ hfs_all
-    · intro hnil
-      have : n = 0 := by rw [← haux_len (s := s) (t := t), hnil]; simp
-      lia
-    · exact isInterlacingSeqNonneg_reverse_rowPairAffineSeq
-        (n := n) hrow₁_len hrow₂_len hrow₁_nonneg hrow₂_nonneg h2x2 hs ht
-  let F : ℝ[X] := ((row₁.zipWith (· * ·) fs).sum)
-  let G : ℝ[X] := ((row₂.zipWith (· * ·) fs).sum)
-  have haff :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((C s * X + C t) * F) + G) ≠ 0 ∧ (((C s * X + C t) * F) + G).Splits) :=
-    fun {s t} hs ht => by
-      simpa [F, G, hrewrite (s := s) (t := t)] using haux_rr (s := s) (t := t) hs ht
-  have hposCombo :
-      ∀ {t : ℝ}, 0 < t → PosComboRealRooted (C t * F + G) (X * F) :=
-    fun {t} ht =>
-      posComboRealRooted_of_affine_family (f := F) (g := G) haff (t := t) ht
-  have hF_nonneg : HasNonnegCoeffs F := by
-    simpa [F] using
-      hasNonnegCoeffs_zipWith_mul_sum
-        (hrow := hrow₁_nonneg) (hfs := hfs_nonneg)
-  have hG_nonneg : HasNonnegCoeffs G := by
-    simpa [G] using
-      hasNonnegCoeffs_zipWith_mul_sum
-        (hrow := hrow₂_nonneg) (hfs := hfs_nonneg)
-  let j0 : Fin row₁.length := ⟨0, by lia⟩
-  let k0 : Fin row₂.length := ⟨0, by lia⟩
-  have hfs0_ne : fs.get ⟨0, by lia⟩ ≠ 0 :=
-    (hfs_mem _ (List.get_mem _ _)).1.1
-  have hF_ne : F ≠ 0 := by
-    unfold F
-    exact
-      zipWith_mul_sum_ne_zero_of_get_ne_zero
-        (hlen := hrow₁_len.trans hfs_len.symm)
-        hrow₁_nonneg hfs_nonneg j0 hrow₁_head_ne hfs0_ne
-  have hG_ne : G ≠ 0 := by
-    unfold G
-    exact
-      zipWith_mul_sum_ne_zero_of_get_ne_zero
-        (hlen := hrow₂_len.trans hfs_len.symm)
-        hrow₂_nonneg hfs_nonneg k0 hrow₂_head_ne hfs0_ne
-  have hFG : StrictInterl F G :=
-    strictInterl_of_affine_family_nonneg
-      (f := F) (g := G) hF_ne hG_ne hF_nonneg hG_nonneg haff
-  lia
+  have hfs_nonneg : ∀ f ∈ fs, HasNonnegCoeffs f := fun f hf => (hfs.1 f hf).2
+  have hfs0_ne : fs.get ⟨0, by lia⟩ ≠ 0 := (hfs.1 _ (List.get_mem _ _)).1.1
+  refine (interl_zipWith_sum_pair_of_2x2 hrow₁_len hrow₂_len hrow₁_nonneg hrow₂_nonneg
+    (fun j₁ j₂ hj s t hs ht => (h2x2 j₁ j₂ hj s t hs ht).toInterl)
+    hfs_len hfs).toStrictInterl_of_ne ?_ ?_
+  · exact zipWith_mul_sum_ne_zero_of_get_ne_zero (hrow₁_len.trans hfs_len.symm)
+      hrow₁_nonneg hfs_nonneg ⟨0, by lia⟩ hrow₁_head_ne hfs0_ne
+  · exact zipWith_mul_sum_ne_zero_of_get_ne_zero (hrow₂_len.trans hfs_len.symm)
+      hrow₂_nonneg hfs_nonneg ⟨0, by lia⟩ hrow₂_head_ne hfs0_ne
 
 /-- Two-row, two-column form of the forward matrix theorem.
 
@@ -469,17 +382,11 @@ theorem strictInterl_add_mul_pair_of_2x2 {p₁ q₁ p₂ q₂ u v : ℝ[X]}
       (hrow₁_head_ne := by simpa using hp.1.1)
       (hrow₂_head_ne := by simpa using hp.2.1.1)
       (hrow₁_nonneg := by
-        intro p hp_mem
-        have hp_mem' : p = p₁ ∨ p = q₁ := by simpa using hp_mem
-        rcases hp_mem' with rfl | rfl
-        · exact hp₁nn
-        · exact hq₁nn)
+        simpa only [List.forall_mem_cons, List.not_mem_nil, false_implies,
+          implies_true, and_true] using And.intro hp₁nn hq₁nn)
       (hrow₂_nonneg := by
-        intro p hp_mem
-        have hp_mem' : p = p₂ ∨ p = q₂ := by simpa using hp_mem
-        rcases hp_mem' with rfl | rfl
-        · exact hp₂nn
-        · exact hq₂nn)
+        simpa only [List.forall_mem_cons, List.not_mem_nil, false_implies,
+          implies_true, and_true] using And.intro hp₂nn hq₂nn)
       (h2x2 := by
         intro j₁ j₂ hj
         fin_cases j₁ <;> fin_cases j₂
@@ -492,125 +399,11 @@ theorem strictInterl_add_mul_pair_of_2x2 {p₁ q₁ p₂ q₂ u v : ℝ[X]}
       (hfs_len := by simp)
       (hfs := by
         refine ⟨?_, ?_⟩
-        · intro p hp_mem
-          have hp_mem' : p = u ∨ p = v := by simpa using hp_mem
-          rcases hp_mem' with rfl | rfl
-          · exact ⟨huv.1, hunn⟩
-          · exact ⟨huv.2.1, hvnn⟩
+        · simpa only [List.forall_mem_cons, List.not_mem_nil, false_implies,
+            implies_true, and_true] using And.intro ⟨huv.1, hunn⟩ ⟨huv.2.1, hvnn⟩
         · rw [isInterlacingSeq_iff_pairwise]
           simp [huv])
   simpa [mul_comm, mul_left_comm] using hrows
 
-/-- Zero-aware fixed-row form with zero-aware input.  Besides weak
-interlacing and nonnegative coefficients, the input sequence is assumed to have
-real-rooted nonzero entries. -/
-theorem interl_zipWith_sum_pair_of_2x2_weak
-    {row₁ row₂ fs : List ℝ[X]}
-    (hrow₁_len : row₁.length = n)
-    (hrow₂_len : row₂.length = n)
-    (hrow₁_nonneg : ∀ p ∈ row₁, HasNonnegCoeffs p)
-    (hrow₂_nonneg : ∀ p ∈ row₂, HasNonnegCoeffs p)
-    (h2x2 : ∀ (j₁ j₂ : Fin n), j₁ ≤ j₂ →
-      Has2x2InterlacingProperty0
-        (row₁.get ⟨j₁, by lia⟩)
-        (row₁.get ⟨j₂, by lia⟩)
-        (row₂.get ⟨j₁, by lia⟩)
-        (row₂.get ⟨j₂, by lia⟩))
-    (hfs_len : fs.length = n)
-    (hfs : IsInterlacingSeq0Nonneg fs)
-    (hfs_real : ∀ f ∈ fs, f ≠ 0 → (f ≠ 0 ∧ f.Splits)) :
-    Interl ((row₁.zipWith (· * ·) fs).sum) ((row₂.zipWith (· * ·) fs).sum) := by
-  let F : ℝ[X] := ((row₁.zipWith (· * ·) fs).sum)
-  let G : ℝ[X] := ((row₂.zipWith (· * ·) fs).sum)
-  by_cases hF_zero : F = 0
-  · exact Or.inl hF_zero
-  by_cases hG_zero : G = 0
-  · exact Or.inr (Or.inl hG_zero)
-  let auxRow := rowPairAffineSeq row₁ row₂
-  have hrows : row₁.length = row₂.length := by lia
-  have haux_len : ∀ {s t : ℝ}, (auxRow s t).length = n :=
-    fun {s t} => by
-      simpa [auxRow] using
-        length_rowPairAffineSeq (n := n) (s := s) (t := t) hrow₁_len hrow₂_len
-  have hrewrite :
-      ∀ {s t : ℝ},
-        ((C s * X + C t) * F) + G = ((auxRow s t).zipWith (· * ·) fs).sum :=
-    fun {s t} => by
-      simpa [F, G, auxRow] using
-        rowPairAffine_combo_eq_zipWith_sum
-          (row₁ := row₁) (row₂ := row₂) (fs := fs) (s := s) (t := t) hrows
-  have hfs_nonneg : ∀ f ∈ fs, HasNonnegCoeffs f := hfs.2
-  have hF_nonneg : HasNonnegCoeffs F := by
-    simpa [F] using
-      hasNonnegCoeffs_zipWith_mul_sum
-        (hrow := hrow₁_nonneg) (hfs := hfs_nonneg)
-  have hG_nonneg : HasNonnegCoeffs G := by
-    simpa [G] using
-      hasNonnegCoeffs_zipWith_mul_sum
-        (hrow := hrow₂_nonneg) (hfs := hfs_nonneg)
-  have haux_rr :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((auxRow s t).zipWith (· * ·) fs).sum) ≠ 0 ∧
-          (((auxRow s t).zipWith (· * ·) fs).sum).Splits) := by
-    intro s t hs ht
-    have haux0 :
-        IsInterlacingSeq0Nonneg ((auxRow s t).reverse) :=
-      isInterlacingSeq0Nonneg_reverse_rowPairAffineSeq
-        (n := n) (row₁ := row₁) (row₂ := row₂)
-        hrow₁_len hrow₂_len hrow₁_nonneg hrow₂_nonneg
-        (fun j₁ j₂ hj => h2x2 j₁ j₂ (le_of_lt hj)) hs ht
-    have haux_real :
-        ∀ p ∈ (auxRow s t).reverse, p ≠ 0 → (p ≠ 0 ∧ p.Splits) :=
-      fun p hp hp_ne =>
-        isRealRooted_mem_rowPairAffineSeq_of_ne
-          (n := n) (row₁ := row₁) (row₂ := row₂)
-          hrow₁_len hrow₂_len (fun j => h2x2 j j le_rfl) hs ht p hp hp_ne
-    have hleft_nonneg : HasNonnegCoeffs ((C s * X + C t) * F) :=
-      hasNonnegCoeffs_affine_mul hs.le ht.le hF_nonneg
-    have hcombo_ne : (((C s * X + C t) * F) + G) ≠ 0 :=
-      add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hleft_nonneg hG_nonneg hG_zero
-    have haux_sum_ne : ((auxRow s t).zipWith (· * ·) fs).sum ≠ 0 := by simp_all
-    have hsum_ne_rev :
-        (((auxRow s t).reverse.zipWith (· * ·) fs.reverse).sum) ≠ 0 := by
-      simpa [zipWith_mul_sum_reverse_reverse (row := auxRow s t) (fs := fs)
-        (haux_len.trans hfs_len.symm)] using haux_sum_ne
-    have hrr_rev :
-        (((((auxRow s t).reverse).zipWith (· * ·) fs.reverse).sum) ≠ 0 ∧
-          ((((auxRow s t).reverse).zipWith (· * ·) fs.reverse).sum).Splits) :=
-      zipWith_mul_sum_reverse_isRealRooted
-        (fs := (auxRow s t).reverse) (gs := fs)
-        haux0 haux_real hfs hfs_real hsum_ne_rev
-    simpa [zipWith_mul_sum_reverse_reverse (row := auxRow s t) (fs := fs)
-      (haux_len.trans hfs_len.symm)] using hrr_rev
-  have haff :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((C s * X + C t) * F) + G) ≠ 0 ∧ (((C s * X + C t) * F) + G).Splits) := by
-    simp_all
-  have hFG : StrictInterl F G :=
-    strictInterl_of_affine_family_nonneg
-      (f := F) (g := G) hF_zero hG_zero hF_nonneg hG_nonneg haff
-  simpa [F, G] using hFG.toInterl
-
-/-- Zero-aware fixed-row form of the forward matrix theorem. This weak variant
-uses `Has2x2InterlacingProperty0` and returns `Interl`, so either output row sum
-may vanish. When both sums are nonzero, the proof filters zero auxiliary
-affine-row entries and reuses the strict product-family theorem. -/
-theorem interl_zipWith_sum_pair_of_2x2
-    {row₁ row₂ fs : List ℝ[X]}
-    (hrow₁_len : row₁.length = n)
-    (hrow₂_len : row₂.length = n)
-    (hrow₁_nonneg : ∀ p ∈ row₁, HasNonnegCoeffs p)
-    (hrow₂_nonneg : ∀ p ∈ row₂, HasNonnegCoeffs p)
-    (h2x2 : ∀ (j₁ j₂ : Fin n), j₁ ≤ j₂ →
-      Has2x2InterlacingProperty0
-        (row₁.get ⟨j₁, by lia⟩)
-        (row₁.get ⟨j₂, by lia⟩)
-        (row₂.get ⟨j₁, by lia⟩)
-        (row₂.get ⟨j₂, by lia⟩))
-    (hfs_len : fs.length = n)
-    (hfs : IsInterlacingSeqNonneg fs) :
-    Interl ((row₁.zipWith (· * ·) fs).sum) ((row₂.zipWith (· * ·) fs).sum) :=
-  interl_zipWith_sum_pair_of_2x2_weak hrow₁_len hrow₂_len hrow₁_nonneg hrow₂_nonneg h2x2
-    hfs_len hfs.toIsInterlacingSeq0Nonneg fun f hf _ => (hfs.1 f hf).1
 
 end RealRooted

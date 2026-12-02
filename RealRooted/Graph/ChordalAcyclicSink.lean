@@ -101,16 +101,10 @@ theorem relabel_sinkCount
   classical
   unfold sinkCount
   symm
-  apply Finset.card_bij (fun x _ ↦ e x)
-  · intro x hx
-    rw [mem_sinks] at hx ⊢
-    exact (relabel_isSink_iff O e x).2 hx
-  · intro x hx y hy hxy
-    exact e.injective hxy
-  · intro y hy
-    obtain ⟨x, rfl⟩ := e.toEquiv.surjective y
-    rw [mem_sinks] at hy
-    exact ⟨x, by simpa using (relabel_isSink_iff O e x).1 hy, rfl⟩
+  apply Finset.card_equiv e.toEquiv
+  intro x
+  rw [mem_sinks, mem_sinks]
+  exact (relabel_isSink_iff O e x).symm
 
 end Orientation
 
@@ -530,62 +524,32 @@ theorem extendOrientation_isAcyclic {m : ℕ}
     (cut : InsertionCut P O) :
     (P.extendOrientation O cut).IsAcyclic := by
   obtain ⟨rank, hrank⟩ := hO
-  let lowerRank : ℕ := cut.lower.sup rank
-  let fullRank : Fin (m + 1) → ℕ :=
-    if cut.lower.Nonempty then
-      Fin.lastCases (2 * lowerRank + 1) (fun x ↦ 2 * rank x)
-    else
-      Fin.lastCases 0 (fun x ↦ rank x + 1)
+  let lowerRank := cut.lower.sup (fun x ↦ rank x + 1)
+  let fullRank : Fin (m + 1) → ℕ := Fin.lastCases (2 * lowerRank + 1) (fun x ↦ 2 * rank x + 2)
   refine ⟨fullRank, ?_⟩
-  intro u
-  refine Fin.lastCases ?_ (fun x ↦ ?_) u
-  · intro v
-    refine Fin.lastCases ?_ (fun y ↦ ?_) v
-    · intro huv
-      exact False.elim ((P.extendOrientation O cut).not_directed_self _ huv)
-    · intro huv
-      have hyK : y ∈ P.lastEarlierNeighbors :=
-        (P.extendOrientation_directed_from_last O cut y).mp huv |>.1
-      have hyB : y ∉ cut.lower :=
-        (P.extendOrientation_directed_from_last O cut y).mp huv |>.2
-      change fullRank (Fin.last m) < fullRank y.castSucc
-      by_cases hne : cut.lower.Nonempty
-      · obtain ⟨x, hx⟩ := hne
-        have hne' : cut.lower.Nonempty := ⟨x, hx⟩
-        have hxy : rank x < rank y :=
-          hrank (cut.directed_across hx hyK hyB)
-        have hlower : lowerRank < rank y := by
-          apply (Finset.sup_lt_iff (lt_of_le_of_lt (Nat.zero_le _) hxy)).2
-          intro z hz
-          exact hrank (cut.directed_across hz hyK hyB)
-        simp only [fullRank, ite_eq_left hne', Fin.lastCases_last,
-          Fin.lastCases_castSucc]
-        dsimp [lowerRank] at hlower ⊢
-        lia
-      · simp only [fullRank, ite_eq_right hne, Fin.lastCases_last,
-          Fin.lastCases_castSucc]
-        exact Nat.zero_lt_succ _
-  · intro v
-    refine Fin.lastCases ?_ (fun y ↦ ?_) v
-    · intro huv
-      have hxB : x ∈ cut.lower :=
-        (P.extendOrientation_directed_to_last O cut x).mp huv
-      have hxle : rank x ≤ lowerRank := Finset.le_sup hxB
-      change fullRank x.castSucc < fullRank (Fin.last m)
-      have hne : cut.lower.Nonempty := ⟨x, hxB⟩
-      simp only [fullRank, ite_eq_left hne, Fin.lastCases_castSucc,
-        Fin.lastCases_last]
-      dsimp [lowerRank] at hxle ⊢
+  intro u v huv
+  induction u using Fin.lastCases with
+  | last =>
+    induction v using Fin.lastCases with
+    | last => exact ((P.extendOrientation O cut).not_directed_self _ huv).elim
+    | cast y =>
+      obtain ⟨hyK, hyB⟩ := (P.extendOrientation_directed_from_last O cut y).mp huv
+      have hlower : lowerRank ≤ rank y := Finset.sup_le fun z hz ↦
+        Nat.succ_le_iff.mpr (hrank (cut.directed_across hz hyK hyB))
+      simp only [fullRank, Fin.lastCases_last, Fin.lastCases_castSucc]
       lia
-    · intro huv
-      have hxy : rank x < rank y :=
-        hrank ((P.extendOrientation_directed_prefix O cut x y).mp huv)
-      change fullRank x.castSucc < fullRank y.castSucc
-      by_cases hne : cut.lower.Nonempty
-      · simp only [fullRank, ite_eq_left hne, Fin.lastCases_castSucc]
-        exact (Nat.mul_lt_mul_left (by norm_num : 0 < 2)).2 hxy
-      · simp only [fullRank, ite_eq_right hne, Fin.lastCases_castSucc]
-        exact Nat.add_lt_add_right hxy 1
+  | cast x =>
+    induction v using Fin.lastCases with
+    | last =>
+      have hxB := (P.extendOrientation_directed_to_last O cut x).mp huv
+      have hxle : rank x + 1 ≤ lowerRank :=
+        Finset.le_sup (f := fun z ↦ rank z + 1) hxB
+      simp only [fullRank, Fin.lastCases_last, Fin.lastCases_castSucc]
+      lia
+    | cast y =>
+      have hxy := hrank ((P.extendOrientation_directed_prefix O cut x y).mp huv)
+      simp only [fullRank, Fin.lastCases_castSucc]
+      lia
 
 @[simp]
 theorem mem_cutOfAcyclicOrientation_lower {m : ℕ}
@@ -1069,24 +1033,12 @@ theorem weightedIndepPolyOn_last {m : ℕ}
   classical
   by_cases hlast : Fin.last m ∈ S
   · rw [weightedIndepPolyOn_erase P.graph wt hlast,
-      ← P.prefixSupport_map_eq_erase_last S,
-      P.deleteClosedNeighborSupport_last S,
-      P.weightedIndepPolyOn_prefix_map,
-      P.weightedIndepPolyOn_prefix_map]
+      ← P.prefixSupport_map_eq_erase_last S, P.deleteClosedNeighborSupport_last S,
+      P.weightedIndepPolyOn_prefix_map, P.weightedIndepPolyOn_prefix_map]
     simp [hlast]
-  · have herase : S.erase (Fin.last m) = S :=
-      Finset.erase_eq_of_notMem hlast
-    let T := P.prefixSupport S
-    have hmap : T.map Fin.castSuccEmb = S := by
-      dsimp [T]
-      rw [P.prefixSupport_map_eq_erase_last, herase]
-    calc
-      weightedIndepPolyOn P.graph S wt =
-          weightedIndepPolyOn P.graph (T.map Fin.castSuccEmb) wt := by
-        rw [hmap]
-      _ = weightedIndepPolyOn P.init.graph T (wt ∘ Fin.castSucc) :=
-        P.weightedIndepPolyOn_prefix_map T wt
-      _ = _ := by simp [T, hlast]
+  · simp only [hlast, ite_false, zero_mul, add_zero]
+    rw [← P.weightedIndepPolyOn_prefix_map, P.prefixSupport_map_eq_erase_last,
+      Finset.erase_eq_of_notMem hlast]
 
 /-- Relabeling a prefix finset by `Fin.castSucc` commutes with intersecting a
 support, at the level of cardinality. -/
@@ -1167,53 +1119,20 @@ theorem sum_markedSinkShift_extensions {m : ℕ}
       (e.symm k).lower.card = k.val :=
     congrArg Fin.val (e.apply_symm_apply k)
   have hfull (k : Fin (P.lastEarlierNeighbors.card + 1)) :
-      (e.symm k).lower = P.lastEarlierNeighbors ↔
-        k.val = P.lastEarlierNeighbors.card := by
-    constructor
-    · intro h
-      calc
-        k.val = (e.symm k).lower.card := (hcard k).symm
-        _ = P.lastEarlierNeighbors.card := congrArg Finset.card h
-    · intro h
-      apply Finset.eq_of_subset_of_card_le (e.symm k).lower_subset
-      rw [hcard, h]
+      (e.symm k).lower = P.lastEarlierNeighbors ↔ k.val = P.lastEarlierNeighbors.card := by
+    rw [← hcard]
+    exact ⟨congrArg Finset.card, fun h ↦
+      Finset.eq_of_subset_of_card_le (e.symm k).lower_subset h.ge⟩
   rw [← e.symm.sum_comp, Fin.sum_univ_castSucc]
-  have hproperSum :
-      (∑ i : Fin P.lastEarlierNeighbors.card,
-        (X + C 1) ^
-          ((P.extendOrientation O.1 (e.symm i.castSucc)).sinks ∩ S).card) =
-        C (P.lastEarlierNeighbors.card : ℝ) *
-          (X + C 1) ^ (O.1.sinks ∩ P.prefixSupport S).card := by
-    calc
-      (∑ i : Fin P.lastEarlierNeighbors.card,
-          (X + C 1) ^
-            ((P.extendOrientation O.1 (e.symm i.castSucc)).sinks ∩ S).card) =
-          ∑ _i : Fin P.lastEarlierNeighbors.card,
-            (X + C 1) ^ (O.1.sinks ∩ P.prefixSupport S).card := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        have hproper :
-            (e.symm i.castSucc).lower ≠ P.lastEarlierNeighbors := by
-          intro h
-          have hcardEq := (hfull i.castSucc).1 h
-          exact (Nat.ne_of_lt i.isLt) hcardEq
-        rw [P.extendOrientation_sinks_of_properCut O.1 _ hproper,
-          P.card_map_castSucc_inter]
-      _ = C (P.lastEarlierNeighbors.card : ℝ) *
-          (X + C 1) ^ (O.1.sinks ∩ P.prefixSupport S).card := by
-        simp
-  rw [hproperSum]
-  let fullCut := e.symm (Fin.last P.lastEarlierNeighbors.card)
-  have hfullCut : fullCut.lower = P.lastEarlierNeighbors := by
-    apply (hfull (Fin.last P.lastEarlierNeighbors.card)).2
-    rfl
-  rw [show e.symm (Fin.last P.lastEarlierNeighbors.card) = fullCut from rfl,
-    P.extendOrientation_sinks_of_fullCut O.1 fullCut hfullCut,
-    P.card_fullCut_sinks_inter]
-  by_cases hlast : Fin.last m ∈ S
-  · simp only [hlast, ite_true, pow_succ]
-    ring
-  · simp [hlast]
+  have hproper (i : Fin P.lastEarlierNeighbors.card) :
+      ((P.extendOrientation O.1 (e.symm i.castSucc)).sinks ∩ S).card =
+        (O.1.sinks ∩ P.prefixSupport S).card := by
+    rw [P.extendOrientation_sinks_of_properCut O.1 _
+      (fun h ↦ i.isLt.ne ((hfull i.castSucc).mp h)), P.card_map_castSucc_inter]
+  simp_rw [hproper]
+  rw [P.extendOrientation_sinks_of_fullCut O.1 _
+    ((hfull (Fin.last P.lastEarlierNeighbors.card)).mpr rfl), P.card_fullCut_sinks_inter]
+  by_cases hlast : Fin.last m ∈ S <;> simp [hlast, pow_succ, mul_comm]
 
 /-- Exact simplicial-insertion recurrence for the actual marked sink sum. -/
 theorem markedAcyclicSinkShift_succ {m : ℕ}
@@ -1300,12 +1219,7 @@ theorem exists_markedAcyclicSinkShift_eq_weightedIndepPolyOn
           P.init.graph wt T K P.lastEarlierNeighbors_isClique (d / c)
         change E = C (d / c) * A + C (1 - d / c) * B at hscale
         have hE : C c * E = C d * A + B := by
-          rw [hscale]
-          calc
-            C c * (C (d / c) * A + C (1 - d / c) * B) =
-                (C c * C (d / c)) * A +
-                  (C c * C (1 - d / c)) * B := by ring
-            _ = C d * A + B := by rw [hCd, hCsub]; ring
+          rw [hscale, mul_add, ← mul_assoc, ← mul_assoc, hCd, hCsub, one_mul]
         have hcoef : C c * C D * C (1 / c) = C D := by
           rw [← map_mul, ← map_mul]
           congr 1
@@ -1327,21 +1241,9 @@ theorem exists_markedAcyclicSinkShift_eq_weightedIndepPolyOn
           (E + (if Fin.last m ∈ S then C (1 / c) * X else 0) * B)
         by_cases hlast : Fin.last m ∈ S
         · simp only [hlast, ite_true, map_mul, map_one]
-          calc
-            C d * (C D * A) + (X + 1) * (C D * B) =
-                C D * (C d * A + B) + C D * X * B := by ring
-            _ = C D * (C c * E) + C D * X * B := by rw [hE]
-            _ = (C c * C D) * E +
-                (C c * C D * C (1 / c)) * X * B := by
-              rw [hcoef]
-              ring
-            _ = (C c * C D) * (E + C (1 / c) * X * B) := by ring
+          linear_combination -C D * hE - X * B * hcoef
         · simp only [hlast, ite_false, zero_mul, add_zero, map_mul]
-          calc
-            C d * (C D * A) + 1 * (C D * B) =
-                C D * (C d * A + B) := by ring
-            _ = C D * (C c * E) := by rw [hE]
-            _ = (C c * C D) * E := by ring
+          linear_combination -C D * hE
 
 /-- The shifted ordinary acyclic sink polynomial of an ordered chordal graph
 is a positive scalar multiple of a nonnegatively weighted independence
