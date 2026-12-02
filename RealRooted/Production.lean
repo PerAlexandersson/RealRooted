@@ -2581,6 +2581,9 @@ public import RealRooted.PositiveInverseAverage.Simplicity
 public import RealRooted.Applications.BipartiteClusteringGaussian
 public import RealRooted.Applications.BipartiteClusteringHermite
 public import RealRooted.Applications.BipartiteClusteringMoments
+public import RealRooted.BasisTransform.Arctangent
+public import RealRooted.Favard.JacobiPerturbation
+public import RealRooted.DerivativeRecurrence.GeneralHalfStepLag
 
 /-!
 # RealRooted production umbrella
