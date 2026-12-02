@@ -734,6 +734,7 @@ public import RealRooted.GarloffWagner.SchurProductPF
 public import RealRooted.GeneralizedEulerian
 public import RealRooted.GeneralizedEulerian.GeneratingFunction
 public import RealRooted.HlavacekSolus.PolytopalShelling
+public import RealRooted.Interlacing.QuadraticPFInterlacing
 public import RealRooted.Interlacing.QuadraticPFPreservers
 public import RealRooted.InterlacingSequence.CommonLeftEndpoint
 public import RealRooted.InterlacingSequence.Pascal
@@ -806,8 +807,15 @@ public import RealRooted.Mathlib.RingTheory.Polynomial.Laguerre.Solutions
 public import RealRooted.Mathlib.RingTheory.PowerSeries.ExponentialSubstitution
 public import RealRooted.Mathlib.RingTheory.PowerSeries.NewtonSums
 public import RealRooted.MatrixInterlacing.WeightedThreeStateRows
+public import RealRooted.MatrixInterlacing.WeightedThreeStateSeries
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStrip
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripBoundary
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripInterlacing
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripOscillation
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripPhase
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripRootCount
 public import RealRooted.MatrixInterlacing.WeightedThreeStateStripRoots
+public import RealRooted.MatrixInterlacing.WeightedThreeStateStripScaling
 public import RealRooted.Mesh.FiniteDifferenceHyperbolicity
 public import RealRooted.OperatorMatrix.Bounded
 public import RealRooted.OperatorMatrix.CommonInput
@@ -1850,6 +1858,9 @@ public import RealRooted.UnitIntervalGraph.AcyclicSink
 public import RealRooted.UpperDerivativeInterlace
 public import RealRooted.VeroneseMatrix
 public import RealRooted.VeroneseRecognition
+public import RealRooted.VeroneseRecognition.Certificate
+public import RealRooted.VeroneseRecognition.ResidueCoordinates
+public import RealRooted.VeroneseRecognition.ResidueOperators
 public import RealRooted.VeroneseSection
 public import RealRooted.VeroneseSectionPair
 public import RealRooted.VeroneseSectionPair.HermiteBiehler
