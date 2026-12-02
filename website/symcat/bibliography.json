@@ -2584,6 +2584,33 @@
       },
       "label": "Jen13"
     },
+    "KabluchkoMarynych2026x": {
+      "bibtex": "@article{KabluchkoMarynych2026x,\nAuthor = {Zakhar Kabluchko and Alexander Marynych},\nTitle = {Real-rootedness of $\\sum_{k=0}^n\\binom nk^\\gamma z^k$ and $\\sum_{k=0}^{\\infty}\\frac{z^k}{(k!)^\\gamma}$},\nYear = {2026},\nEprint = {2611.40129},\n  url = {https://arxiv.org/abs/2611.40129},\njournal = {arXiv e-prints}\n}\n",
+      "csl": {
+        "URL": "https://arxiv.org/abs/2611.40129",
+        "author": [
+          {
+            "family": "Kabluchko",
+            "given": "Zakhar"
+          },
+          {
+            "family": "Marynych",
+            "given": "Alexander"
+          }
+        ],
+        "container-title": "arXiv e-prints",
+        "issued": {
+          "date-parts": [
+            [
+              2026
+            ]
+          ]
+        },
+        "title": "Real-rootedness of $\\sum_{k=0}^n\\binom nk^\\gamma z^k$ and $\\sum_{k=0}^{\\infty}\\frac{z^k}{(k!)^\\gamma}$",
+        "type": "article-journal"
+      },
+      "label": "KM26"
+    },
     "Karlin1968": {
       "bibtex": "@book{Karlin1968,\n  author    = {Karlin, Samuel},\n  title     = {Total Positivity, {V}ol.~{I}},\n  publisher = {Stanford University Press},\n  year      = {1968}\n}\n",
       "csl": {

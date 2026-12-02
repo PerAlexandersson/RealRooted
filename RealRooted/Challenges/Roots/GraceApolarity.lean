@@ -95,16 +95,18 @@ stability.
 
 ## Results
 
-Let $F(z)=\sum_{k=0}^n\binom nk a_kz^k$ and $G(z)=\sum_{k=0}^n\binom nk b_kz^k$. We call $F$ and
-$G$ *apolar* if $\sum_{k=0}^n(-1)^k\binom nk a_kb_{n-k}=0$. A polynomial in several variables
-is *stable* if it does not vanish when all variables lie in the open upper half-plane.
+Let $F(z)=\sum_{k=0}^n\binom nk a_kz^k$ and $G(z)=\sum_{k=0}^n\binom nk b_kz^k$. We call $F$ and $G$
+*apolar* if $\sum_{k=0}^n(-1)^k\binom nk a_kb_{n-k}=0$. A polynomial in several variables is
+*stable* if it does not vanish when all variables lie in the open upper half-plane, *real stable* if
+it is stable with real coefficients, and *multiaffine* if its degree in each variable is at most
+one.
 
 **Theorem (Grace).** [@Grace1902] Let $F$ and $G$ be apolar of degree exactly $n$. If all
 zeros of $F$ lie in a closed disk or in a closed half-plane, then $G$ has a zero in the same set.
 
 The *polarization* of $p(z)=\sum_{k\le n}p_kz^k$ is the symmetric multiaffine polynomial
-$\operatorname{Pol}_n(p)=\sum_{k=0}^n\binom nk^{-1}p_k\,e_k(z_1,\dots,z_n)$, whose diagonal
-$z_1=\dots=z_n=z$ is $p(z)$.
+$\operatorname{Pol}_n(p)=\sum_{k=0}^n\binom nk^{-1}p_k\,e_k(z_1,\dotsc,z_n)$, where $e_k$ is the
+$k$th elementary symmetric polynomial. Its diagonal $z_1=\dots=z_n=z$ is $p(z)$.
 
 **Theorem (Grace–Walsh–Szegő).** [@Walsh1922; @Szego1922] Let $P\in\mathbb C[z_1,\dots,z_n]$
 be symmetric and multiaffine, with diagonal $p$. Then $P=\operatorname{Pol}_n(p)$, and $P$ is

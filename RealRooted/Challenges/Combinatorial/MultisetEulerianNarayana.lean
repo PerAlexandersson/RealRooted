@@ -51,7 +51,7 @@ label = "$P_α$ is palindromic"
 [[theorems]]
 name = "RealRooted.SimpleNegRooted.darbouxOperator"
 module = "RealRooted.EulerOperator.Darboux.NegativeRoots"
-label = "Darboux steps preserve simple negative zeros and interlace"
+label = "The first-order operator preserves simple negative zeros and gives interlacing"
 
 [[theorems]]
 name = "RealRooted.MultisetEulerianNarayana.simpleNegRooted_gammaOperator"
@@ -78,9 +78,7 @@ palindromic coefficients. This proves a conjecture of Lin, Ma, Ma and Zhou.
 
 ## Results
 
-Call a real polynomial $f$ *admissible of degree $m$* if it has degree $m$, positive leading
-coefficient, nonnegative coefficients, positive constant term and only simple real zeros; then
-all zeros are negative. For $d\in\mathbb N$ and $a>0$ let
+For $d\in\mathbb N$ and $a>0$ we define the first-order differential operator
 $$
 E_{d,a} f = \frac1a\Bigl(t(1-t) f' + \bigl(a + (d+a)t\bigr) f\Bigr).
 $$
@@ -93,7 +91,8 @@ By [@ZhangZhao2026x, Prop. 2.9], $P_\alpha$ is the leaf enumerator of weakly inc
 a multiset with multiplicities $\alpha$.
 
 **Theorem (Zhang–Zhao).** [@ZhangZhao2026x, Thm. 1.1] For a composition $\alpha$ of $N\ge1$,
-$P_\alpha$ is admissible of degree $N-1$ and palindromic: its coefficients of $t^k$ and
+$P_\alpha$ has degree $N-1$, positive leading and constant coefficients, nonnegative coefficients
+and only simple negative zeros. It is palindromic: its coefficients of $t^k$ and
 $t^{N-1-k}$ agree for $0\le k\le N-1$. Let $Q_0=1$ and $Q_{d+1}=E_{d,a_d(\alpha)}Q_d$. Then
 $Q_d\ll Q_{d+1}$ and $Q_d,Q_{d+1}$ have no common zero, for $0\le d\le N-2$.
 
@@ -109,13 +108,15 @@ steps $E_{p+s-1,a_s}$, $0\le s<r$, with $a_0=1$ and $a_s=r-s+1$ for $s\ge1$, eac
 nonnegative lower bidiagonal matrix, restricted to the first $p$ columns.
 
 For the $\gamma$-expansion, let $a>0$ and put
-$\Phi_{d,a}\Gamma=\Gamma+\bigl(t(1-4t)\Gamma'+2dt\Gamma\bigr)/a$. If $\Gamma$ is admissible of
-degree $m$, then $\Phi_{2m,a}\Gamma$ is admissible of degree $m$ and $\Phi_{2m+1,a}\Gamma$ is
-admissible of degree $m+1$ [@ZhangZhao2026x, Lemma 3.2].
+$\Phi_{d,a}\Gamma=\Gamma+\bigl(t(1-4t)\Gamma'+2dt\Gamma\bigr)/a$. If $\Gamma$ has degree $m$,
+positive leading and constant coefficients, nonnegative coefficients and only simple negative
+zeros, then both $\Phi_{2m,a}\Gamma$ and $\Phi_{2m+1,a}\Gamma$ have the same coefficient and
+root properties. Their degrees are $m$ and $m+1$, respectively [@ZhangZhao2026x, Lemma 3.2].
 
 ## Proof
 
-Each step is a Darboux operator $t(1-t)f'+(a+bt)f$ with $a>0$ and $b>\deg f$. It raises the
+Each step has the form $t(1-t)f'+(a+bt)f$, up to a positive scalar, with $a>0$ and
+$b>\deg f$. It raises the
 degree by one; at a zero $r$ of $f$ its value is $r(1-r)f'(r)$, which alternates in sign, so the
 new zeros interlace the old ones. The parameters $a_d(\alpha)$ are positive for $d<N$.
 

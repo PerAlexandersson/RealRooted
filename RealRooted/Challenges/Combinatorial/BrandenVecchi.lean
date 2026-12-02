@@ -56,19 +56,19 @@ objects = ["Chow polynomials of totally nonnegative matrices"]
 property = "interlacing"
 name = "RealRooted.BrandenVecchi.chowPolynomial_interl_succ_of_isTotallyNonneg"
 module = "RealRooted.BrandenVecchi.ChowTotallyNonneg"
-label = "Brändén–Vecchi: consecutive Chow polynomials of a TNN matrix interlace"
+label = "Brändén–Vecchi: consecutive Chow polynomials of a totally nonnegative matrix interlace"
 headline = true
 
 [[theorems]]
 name = "RealRooted.BrandenVecchi.chowPolynomial_eq_zero_or_splits_of_isTotallyNonneg"
 module = "RealRooted.BrandenVecchi.ChowTotallyNonneg"
-label = "Each Chow polynomial of a TNN matrix is zero or real-rooted"
+label = "Each Chow polynomial of a totally nonnegative matrix is zero or real-rooted"
 
 [[theorems]]
 objects = ["Chow derangement polynomials of totally nonnegative matrices"]
 name = "RealRooted.BrandenVecchi.chowDerangement_eq_zero_or_splits_of_isTotallyNonneg"
 module = "RealRooted.BrandenVecchi.ChowTotallyNonneg"
-label = "Each Chow derangement polynomial of a TNN matrix is zero or real-rooted"
+label = "Each Chow derangement polynomial of a totally nonnegative matrix is zero or real-rooted"
 
 [[theorems]]
 name = "RealRooted.BrandenVecchi.chowPolynomial_interl_chowDerangement_of_isTotallyNonneg"
@@ -78,7 +78,7 @@ label = "The Chow polynomial $c_n$ interlaces the Chow derangement polynomial $d
 [[theorems]]
 name = "RealRooted.BrandenVecchi.aissenSchoenbergWhitneyEdreiChow_isPFPolynomial"
 module = "RealRooted.BrandenVecchi.ChowInfinitePF"
-label = "Pólya frequency symbols give Pólya frequency Chow polynomials"
+label = "Pólya frequency generating series give Pólya frequency Chow polynomials"
 
 [[theorems]]
 objects = ["Chow polynomials of simplicial posets"]
@@ -131,7 +131,8 @@ Binder–Vecchi cover simplicial posets and uniform matroids.
 
 ## Results
 
-We use the [zero-aware interlacing convention](rr:about). For a lower-triangular matrix $A$, the
+We use the [interlacing convention allowing zero polynomials](rr:about).
+For a lower-triangular matrix $A$, the
 *Chow derangement polynomials* are $d_0=1$ and
 $$
 d_n=x\,S_{n-1}\Bigl(\sum_{k<n}A(n,k)\,d_k\Bigr),\qquad
@@ -172,7 +173,7 @@ matrix.
 Brändén and Vecchi resolve a totally nonnegative matrix by Whitney elimination, as on the
 [Brändén–Saud Leite page](rr:branden-leite). Hoster and Stump write the $\gamma$-polynomials of
 the three Chow polynomials through refined descent polynomials, using Stanley's formula for the
-flag $h$-vector, and show that these form interlacing diagrams. Binder and Vecchi write
+flag $h$-vector, and prove interlacing relations between them. Binder and Vecchi write
 $\underline H^i_{r,n}$ as a reversed derangement transform and the augmented variant as a
 reversed Eulerian transform of a polynomial with nonnegative coordinates in the basis
 $x^p(1+x)^{r-1-p}$; both transforms are real-rooted on that cone

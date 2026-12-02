@@ -93,7 +93,10 @@ standard way to perturb a real-rooted polynomial into one with simple roots.
 
 ## Results
 
-For $f(x)=\sum_ka_kx^k$ let $f(D)=\sum_ka_kD^k$ with $D=d/dx$.
+For $f(x)=\sum_ka_kx^k$ let $f(D)=\sum_ka_kD^k$ with $D=d/dx$. We write $f\ll g$ for
+[interlacing](rr:interlacing), allowing zero as in [the catalog convention](rr:about). A polynomial
+is *real stable* if it has real coefficients and does not vanish when all variables lie in the open
+upper half-plane.
 
 **Theorem (Hermite–Poulain).** [@Obreschkoff1963; @Levin1964] If $f$ and $p$ are nonzero and
 real-rooted, then $f(D)\,p$ is zero or real-rooted.

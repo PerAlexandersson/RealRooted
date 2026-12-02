@@ -78,7 +78,7 @@ label = "With nonpositive roots, f ≪ g if and only if g ≪ x f"
 [[theorems]]
 name = "RealRooted.interl_weightedSum_cone"
 module = "RealRooted.Interlacing.ConeBounds"
-label = "Cone lemma: a nonnegative combination F of f₀ ≪ ⋯ ≪ fₙ satisfies f₀ ≪ F ≪ fₙ"
+label = "A nonnegative combination F of f₀ ≪ ⋯ ≪ fₙ satisfies f₀ ≪ F ≪ fₙ"
 
 [[theorems]]
 name = "RealRooted.strictInterl_of_forall_affine_mul_add_splits"
@@ -88,7 +88,7 @@ label = "Brändén: if (sx + t) f + g is real-rooted for all s, t > 0, then f �
 [[theorems]]
 name = "RealRooted.reciprocalShift_reverses_strictInterl"
 module = "RealRooted.ReciprocalShift.ProperPosition"
-label = "The reciprocal shift $x^D p(1/x)$ reverses interlacing of PF polynomials"
+label = "Coefficient reversal $x^D p(1/x)$ reverses interlacing of PF polynomials"
 
 [[theorems]]
 name = "RealRooted.HlavacekSolus.isRealRooted_hPolynomial_of_perm_isInterlacingSeqNonneg"
@@ -100,10 +100,10 @@ symcat = "shellingInterlacingCriterion"
 <!-- realrooted-catalog-content -->
 # Interlacing
 
-Two real-rooted polynomials interlace if their roots alternate. Interlacing is the standard
-route to real-rootedness: it survives differentiation, sums with a common partner (Wagner's
-lemma) and nonnegative combinations of an interlacing sequence (the cone lemma). The convention
-below is used throughout the catalog; a page that departs from it says so.
+Two real-rooted polynomials interlace if their roots alternate. We use interlacing to prove
+real-rootedness through differentiation, sums with a common interleaver and nonnegative
+combinations of an interlacing sequence. The convention below is used throughout the catalog; a
+page that departs from it says so.
 
 ## Results
 
@@ -139,7 +139,7 @@ coefficients.
 
 If all real roots of $f$ and $g$ are nonpositive, then $f\ll g$ if and only if $g\ll xf$.
 
-**Theorem (cone lemma; Brändén and Saud Leite).** [@BrandenLeite2024x, Lemma 3.1] Let
+**Theorem (nonnegative combinations; Brändén and Saud Leite).** [@BrandenLeite2024x, Lemma 3.1] Let
 $f_0,\dotsc,f_n$ be an interlacing sequence of nonzero real-rooted polynomials with nonnegative
 coefficients, and let $\lambda_0,\dotsc,\lambda_n\ge0$. Then $F=\sum_i\lambda_if_i$ satisfies
 $f_0\ll F\ll f_n$, where $F$ may be zero. In particular, if $f\ll g$ have nonnegative
@@ -148,7 +148,7 @@ coefficients and $a,b\ge0$, then $f\ll af+bg\ll g$.
 **Theorem (affine combinations; Brändén).** Let $f,g\ne0$ have nonnegative coefficients. If
 $(sx+t)f+g$ is real-rooted for all $s,t>0$, then $f\ll g$.
 
-**Theorem (reciprocal shift).** For $D\ge\deg p$ let $p_D(x)=x^Dp(1/x)$. If $p\ll q$ are PF
+**Theorem (coefficient reversal).** For $D\ge\deg p$ let $p_D(x)=x^Dp(1/x)$. If $p\ll q$ are PF
 polynomials of degree at most $D$, then $q_D\ll p_D$.
 
 **Corollary (shellings; Hlavacek–Solus).** [@HlavacekSolus2022, Thm. 3.1] Let a shellable
@@ -174,7 +174,7 @@ zero of $f$ of multiplicity $m$ is a zero of $f'$ of multiplicity $m-1$; countin
 $f'\ll f$. If $f\ll g$, every real combination of $f$ and $g$ is real-rooted, hence so is its
 derivative, and the converse half of the Hermite–Kakeya–Obreschkoff theorem gives $f'\ll g'$.
 Wagner's lemma is a sign argument: $f$ and $g$ have the same sign pattern at the roots of $h$,
-so $f+g$ does too. For the reciprocal shift, inversion reverses the order of negative roots.
+so $f+g$ does too. For coefficient reversal, inversion reverses the order of negative roots.
 
 ## References
 

@@ -72,7 +72,7 @@ label = "A nonzero coefficientwise limit of the normalized flow is real stable"
 [[theorems]]
 name = "RealRooted.LiuZhang.existsUnique_morrisEigenfunction"
 module = "RealRooted.MultivariateStability.MorrisEigenfunction"
-label = "$D_q$ has a unique eigenfunction in the dominance downset with top coefficient 1"
+label = "$D_q$ has a unique eigenfunction in $V_λ$ with coefficient of $m_λ$ equal to 1"
 
 [[theorems]]
 name = "RealRooted.LiuZhang.MvRealStable.morrisEigenfunction"
@@ -105,13 +105,14 @@ exponential of the restriction of $D_q$ to this space.
 **Theorem (Liu–Zhang).** [@LiuZhang2026bx, Thm. 1.2] Let $t\ge0$ and $N\in\mathbb N$. If
 $P\in\operatorname{Sym}_{q,\le N}$ is real stable, then $e^{tD_q}P$ is real stable.
 
-For a partition $\lambda$ of $N$ with at most $q$ parts, the elementary product is
-$E_\lambda=\prod_je_{\lambda'_j}$, where $\lambda'$ is the conjugate partition and $e_k$ is the
-$k$th elementary symmetric polynomial in $x_1,\dotsc,x_q$; it is real stable. Put
+For a partition $\lambda$ of $N$ with at most $q$ parts, we define the product of elementary
+symmetric polynomials by $E_\lambda=\prod_je_{\lambda'_j}$, where $\lambda'$ is the conjugate
+partition and $e_k$ is the $k$th elementary symmetric polynomial in $x_1,\dotsc,x_q$; it is real
+stable. Put
 $$
 \varepsilon_\lambda=2\sum_{(i,j)\in[\lambda]}(q+1-i-j),
 $$
-the sum over the cells of the Ferrers diagram of $\lambda$.
+where $[\lambda]$ is the set of cells of the Ferrers diagram of $\lambda$.
 
 **Proposition (normalized flow).** The polynomial $e^{-t\varepsilon_\lambda}\,e^{tD_q}E_\lambda$
 is real stable for every $t\ge0$ and has total degree at most $N$. A coefficientwise limit of
@@ -135,10 +136,10 @@ Zhang conjectured.
 The flows $e^{-tA_q}$, a product of coordinate operators on the monomial basis, and $e^{tB_q}$,
 diagonal on the elementary basis, preserve real stability, and the Lie–Trotter product formula
 writes $e^{t(B_q-A_q)}$ as a limit of alternating products of the two. A nonzero coefficientwise
-limit of real stable polynomials of bounded degree is real stable. For the eigenfunction, $D_q$
-is triangular in the monomial basis on the dominance downset of $\lambda$ with diagonal entries
-$\varepsilon_\mu$, and when $\lambda_i-\lambda_{i+1}\le1$ the eigenvalue $\varepsilon_\lambda$ is
-the largest, so the normalized flow from $E_\lambda$ converges to $P$.
+limit of real stable polynomials of bounded degree is real stable. For the eigenfunction, $D_q$ is
+triangular on $V_\lambda$ in the monomial symmetric basis, with diagonal entries $\varepsilon_\mu$,
+and when $\lambda_i-\lambda_{i+1}\le1$ the eigenvalue $\varepsilon_\lambda$ is the largest, so the
+normalized flow from $E_\lambda$ converges to $P$.
 
 ## References
 

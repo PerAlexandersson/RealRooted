@@ -189,7 +189,7 @@ label = "On the diagonal a = b = m the family is the Narayana polynomial"
 [[definitions]]
 name = "RealRooted.Hypergeometric.threeFTwo"
 module = "RealRooted.Hypergeometric.ThreeFTwo"
-label = "Terminating three-over-two hypergeometric series"
+label = "Terminating ₃F₂ hypergeometric series"
 
 [[theorems]]
 objects = ["Terminating ₃F₂ polynomials"]
@@ -211,11 +211,11 @@ label = "Terminating ₃F₂ polynomials are real-rooted at the weak parameter b
 A family of polynomials orthogonal for a positive weight satisfies a three-term recurrence, and
 Favard's theorem gives the converse. Such families are real-rooted and consecutive members
 interlace. This covers the classical Hermite, Laguerre, Jacobi, Legendre and Chebyshev
-polynomials and the multiple orthogonal ₃F₂ polynomials of H. Lima.
+polynomials and the multiple orthogonal ${}_3F_2$ polynomials of H. Lima.
 
 ## Results
 
-Let $P_0=1$, $P_1=x-\alpha_0$ and
+We use $\ll$ for [interlacing](rr:interlacing). Let $P_0=1$, $P_1=x-\alpha_0$ and
 $$
 P_{n+2}=(x-\alpha_{n+1})P_{n+1}-\beta_{n+1}P_n .
 $$
@@ -249,21 +249,28 @@ polynomial with positive roots, $\alpha>-1$, $K\le n$ and $\gamma_0=1$. If
 $Q(x)=\sum_{j=0}^K(-1)^j\gamma_j\,x(x+1)\cdots(x+K-j-1)$ is real-rooted with all roots below
 $\alpha+1$, then $\sum_{j=0}^K\gamma_j\ell_{n-j}^{(\alpha)}$ has only simple positive roots.
 
+We write
+$$
+{}_3F_2(-n,B_1,B_2;a_1,a_2;z)
+=\sum_{k=0}^n\frac{(-n)_k(B_1)_k(B_2)_k}{(a_1)_k(a_2)_k}\frac{z^k}{k!},
+$$
+where $(a)_k=a(a+1)\dotsm(a+k-1)$ is the rising factorial, with $(a)_0=1$.
+
 **Theorem (Lima).** Let $H_0=1$ and $H_n(z)={}_3F_2(-n,B_1,B_2;a_1,a_2;z)$, where
 $(B_1,B_2)=(b_1+m,b_2+m-1)$ for $n=2m>0$ and $(b_1+m,b_2+m)$ for $n=2m+1$. If all parameters
 are positive, $b_1>\max(a_1,a_2-1)$ and $b_2>\max(a_1,a_2)$, then the $H_n$ have simple
 positive zeros and consecutive ones interlace. With weak inequalities they stay real-rooted
 with positive zeros.
 
-**Proposition (a non-orthogonal relative).** For $a,b>-1$ the polynomials
+**Proposition (Jacobi coefficient polynomials).** For $a,b>-1$ the polynomials
 $\sum_k\binom nk\binom{n+b}k\binom{a+k}k^{-1}x^k$ are Pólya frequency polynomials with simple
 negative roots, and consecutive ones interlace. For $a=b=m$ they are the
 [Narayana polynomials](rr:narayana).
 
 ## Use
 
-Favard's theorem is the standard route to real-rootedness of a polynomial sequence: exhibit a
-three-term recurrence with positive $\beta_n$. The roots of $P_n$ are the eigenvalues of the
+We apply Favard's theorem by giving a three-term recurrence with positive $\beta_n$. The roots of
+$P_n$ are the eigenvalues of the
 tridiagonal matrix with diagonal $\alpha_0,\dots,\alpha_{n-1}$ and off-diagonal entries
 $\sqrt{\beta_1},\dots,\sqrt{\beta_{n-1}}$, so [Cauchy interlacing](rr:cauchy-interlacing)
 gives a second proof of $P_n\ll P_{n+1}$.
@@ -272,7 +279,7 @@ gives a second proof of $P_n\ll P_{n+1}$.
 
 The roots of $P_{n+1}$ and $P_n$ interlace by induction on $n$, since $P_{n+2}$ and $P_n$ have
 opposite signs at the roots of $P_{n+1}$. Orthogonality follows from the recurrence by
-expanding $xP_n$ in the basis. Lima identifies the monic ₃F₂ polynomials with characteristic
+expanding $xP_n$ in the basis. Lima identifies the monic ${}_3F_2$ polynomials with characteristic
 polynomials of products of three bidiagonal matrices, which are totally nonnegative.
 
 ## References

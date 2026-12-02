@@ -44,7 +44,7 @@ symcat = "bezoutMatrix"
 [[theorems]]
 name = "RealRooted.bezoutMatrix_posDef_iff_interlaces_succ"
 module = "RealRooted.Bezoutian.Successor"
-label = "Successor degree: g ≪ f without common roots iff the Bézout matrix is positive definite"
+label = "Degree gap one: Bézout positivity iff g ≪ f with no common roots"
 
 [[theorems]]
 name = "RealRooted.bezoutMatrix.wronskian_pos_of_posDef"
@@ -75,7 +75,7 @@ label = "A positive Wronskian gives strict interlacing in equal degree"
 [[theorems]]
 name = "RealRooted.strictInterl_of_wronskian_pos_succ"
 module = "RealRooted.Bezoutian.WronskianConverse"
-label = "A positive Wronskian gives interlacing in successor degree"
+label = "A positive Wronskian gives interlacing when the degrees differ by one"
 
 [[theorems]]
 name = "RealRooted.laguerre_form_nonneg"
@@ -93,7 +93,9 @@ computation.
 
 ## Results
 
-For real polynomials $p,q$ let $W(p,q)=q'p-qp'$. For $p,q$ of degree at most $n$ the
+We use $p\ll q$ for [interlacing](rr:interlacing), allowing common and repeated roots.
+For real polynomials $p,q$ we write $W(p,q)=q'p-qp'$ for their Wronskian. For $p,q$ of degree at
+most $n$ the
 *Bézout matrix* $B_n(q,p)=(b_{ij})_{0\le i,j<n}$ is the symmetric matrix with
 $$
 \frac{q(x)\,p(y)-q(y)\,p(x)}{x-y}=\sum_{i,j=0}^{n-1}b_{ij}\,x^iy^j .
@@ -104,7 +106,7 @@ $p$ and $q$ are real-rooted with roots $\alpha_1<\beta_1<\alpha_2<\dotsb<\alpha_
 where $\alpha_i$ are the roots of $p$ and $\beta_i$ those of $q$, if and only if $B_n(q,p)$ is
 positive definite.
 
-**Theorem (successor degree).** [@Fisk2006x, Cor. 9.145] Let $\deg f=d+1$ and $\deg g=d$, with
+**Theorem (degree difference one).** [@Fisk2006x, Cor. 9.145] Let $\deg f=d+1$ and $\deg g=d$, with
 positive leading coefficients. Then $B_{d+1}(f,g)$ is positive definite if and only if
 $g\ll f$ and $f,g$ have no common root.
 

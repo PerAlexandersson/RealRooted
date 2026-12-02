@@ -93,7 +93,7 @@ symcat = "thm:narayanaTransformationMaoWang"
 [[theorems]]
 name = "RealRooted.LowerTriangularMatrix.RowGeneratingFunctionsPF.mul_listProduct"
 module = "RealRooted.MaoWangMatrixProduct"
-label = "Mao–Wang: products with admissible factors keep Pólya frequency rows"
+label = "Mao–Wang: products with the specified coefficient arrays preserve PF row polynomials"
 
 [[theorems]]
 name = "RealRooted.HasOnlyNonposRoots.of_basisTransform_fallingFactorial"
@@ -144,7 +144,7 @@ objects = ["Motzkin ascent polynomials"]
 property = "interlacing"
 name = "RealRooted.motzkinAscentRow_strictInterl_succ"
 module = "RealRooted.BinaryRunTransformation.MultiplierMotzkin"
-label = "Motzkin ascent polynomials form a Sturm chain"
+label = "Consecutive Motzkin ascent polynomials interlace"
 tags = ["realrooted-original"]
 -->
 
@@ -188,6 +188,8 @@ P_n^{(\theta)}(t)=\sum_{k=0}^n\binom nk\frac{(\theta+1)_n}{(\theta+1)_k\,(\theta
 $$
 with $(a)_n=a(a+1)\cdots(a+n-1)$. For $\theta=0$ it is the type B Narayana polynomial
 $\sum_k\binom nk^2t^k$, and for $\theta=1$ the shifted type A Narayana polynomial.
+The coefficients of $t^j(1+t)^{n-2j}$ in the displayed expansion define the
+$\gamma$-polynomial $\sum_j\gamma_jt^j$; $\gamma$-positivity means that all $\gamma_j\ge0$.
 
 **Theorem (continuous interpolation).** For $\theta>-1$, $P_n^{(\theta)}$ is PF
 and $\gamma$-positive, and both $P_n^{(\theta)}$ and its $\gamma$-polynomial interlace their
@@ -197,7 +199,8 @@ successors.
 $J_n(x^m)=\binom nm^{-1}\sum_k\binom{m-1}{k-1}\binom{n+1-m}kx^k$ for $1\le m\le n$. If $p$ is PF
 with $\deg p\le n$, then $J_np$ is PF. If $f\ll g$ have nonnegative coefficients and
 $\deg g\le\lfloor(n+1)/2\rfloor$, then $J_nf\ll J_ng$. The Motzkin ascent polynomials
-([OEIS A114580](https://oeis.org/A114580)) are images under $J_n$ and form a Sturm chain.
+([OEIS A114580](https://oeis.org/A114580)) are images under $J_n$, and consecutive polynomials
+interlace.
 
 ## Use
 

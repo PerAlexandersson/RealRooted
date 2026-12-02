@@ -57,7 +57,7 @@ label = "The roots of a gamma transform are reciprocal pairs together with roots
 [[theorems]]
 name = "RealRooted.GammaTransform.strictInterl_succ_of_no_common"
 module = "RealRooted.GammaTransform.StrictLifting"
-label = "Strict interlacing of gamma polynomials lifts to simple-rooted gamma transforms"
+label = "Strictly interlacing gamma polynomials give transforms with simple, interlacing roots"
 
 [[theorems]]
 name = "RealRooted.strictInterl_gammaTransform_two_step"
@@ -67,24 +67,24 @@ label = "Two successive gamma-transform steps preserve proper position"
 [[theorems]]
 name = "RealRooted.gammaUV_allComboRealRooted"
 module = "RealRooted.GammaPencil.AllRank"
-label = "Every real combination of the gamma-pencil components is real-rooted"
+label = "Every real combination of $U_n$ and $V_n$ is zero or real-rooted"
 
 [[theorems]]
 name = "RealRooted.rationalSubstitution_splits_iff"
 module = "RealRooted.Transforms.RationalSubstitution"
-label = "The substitution splits exactly when p splits and every fiber A − rB splits"
+label = "The substitution is real-rooted iff p and every factor A − rB are real-rooted"
 tags = ["realrooted-original"]
 
 [[theorems]]
 name = "RealRooted.quadraticSubstitution_splits_iff"
 module = "RealRooted.Transforms.RationalSubstitution"
-label = "The substitution x ↦ x/(1 + sx)² splits iff p splits and 1 − 4sr ≥ 0 at its roots"
+label = "Substitution x ↦ x/(1 + sx)² is real-rooted iff p is and 1 − 4sr ≥ 0 at its roots"
 tags = ["realrooted-original"]
 
 [[theorems]]
 name = "RealRooted.dicksonSubstitution_splits_iff"
 module = "RealRooted.Transforms.RationalSubstitutionDerivative"
-label = "The substitution x ↦ (x² + a)/x splits iff p splits and 4a ≤ r² at its roots"
+label = "Substitution x ↦ (x² + a)/x is real-rooted iff p is and 4a ≤ r² at its roots"
 tags = ["realrooted-original"]
 -->
 
@@ -102,8 +102,9 @@ For $\gamma=\sum_i\gamma_ix^i$ with $\deg\gamma\le d/2$, the *gamma transform* i
 $$
 \Gamma_d(\gamma)=\sum_i\gamma_i\,x^i(1+x)^{d-2i}=(1+x)^d\,\gamma\Bigl(\frac x{(1+x)^2}\Bigr).
 $$
-Every palindromic polynomial with center $d/2$ is $\Gamma_d(\gamma)$ for a unique *gamma
-polynomial* $\gamma$.
+Every palindromic polynomial with center $d/2$ is $\Gamma_d(\gamma)$ for a unique *gamma polynomial*
+$\gamma$. We write $f\ll g$ for [interlacing](rr:interlacing), allowing zero as in [the catalog
+convention](rr:about).
 
 **Theorem (real roots).** Let $\deg\gamma\le d/2$. Then $\gamma$ is nonzero and real-rooted
 with only nonpositive roots if and only if $\Gamma_d(\gamma)$ is. If all roots of
@@ -117,12 +118,12 @@ constant terms. Then $\Gamma_d(\gamma)\ll\Gamma_{d+1}(\delta)$ if and only if $\
 **Corollary (two steps).** If such $\gamma\ll\delta$ have degrees at most $n$ and $n+1$, then
 $\Gamma_{2n}(\gamma)\ll(x+1)\,\Gamma_{2n}(\gamma)\ll\Gamma_{2n+2}(\delta)$.
 
-**Theorem (strict lifting).** [@Zhang2026SeparableInterlacing] If $A\ll B$ have positive leading
-coefficients, only negative roots, no common root, and degrees $\lfloor(n-1)/2\rfloor$ and
-$\lfloor n/2\rfloor$ with $n\ge2$, then $\Gamma_{n-1}(A)\ll\Gamma_n(B)$, and both have simple
-negative roots and no common root.
+**Theorem (strict interlacing).** [@Zhang2026SeparableInterlacing] If $A\ll B$ have positive leading
+coefficients, only negative roots, no common root, and degrees $\lfloor(n-1)/2\rfloor$ and $\lfloor
+n/2\rfloor$ with $n\ge2$, then $\Gamma_{n-1}(A)\ll\Gamma_n(B)$, and both have simple negative roots
+and no common root.
 
-**Proposition (gamma pencil).** For $n\ge2$ let $T_nf=(1+2nx)f+x(1-4x)f'$, $U_2=1$, $V_2=x$,
+**Proposition (linear combinations).** For $n\ge2$ let $T_nf=(1+2nx)f+x(1-4x)f'$, $U_2=1$, $V_2=x$,
 $U_{n+1}=T_nU_n$ and $V_{n+1}=T_nV_n$. Then every real combination $aU_n+bV_n$ is zero or
 real-rooted.
 
@@ -145,11 +146,13 @@ palindromic polynomials through $x+1/x$.
 
 ## Proof
 
-If $p$ splits, then $B^dp(A/B)=\operatorname{lc}(p)\prod_r(A-rB)$, so it splits exactly when
-every fiber does. A nonreal root $z$ of $p$ gives nonreal roots of $A-zB$, because $A/B$ is real
-at real points. For the gamma transform, the fiber $x-r(1+x)^2$ has discriminant $1-4r$, which
-is positive for $r\le0$. For the pencil, $T_n$ has a stable algebraic symbol, so the finite
-Borcea–Brändén theorem [@Branden2015] applies.
+If $p$ is real-rooted, then $B^dp(A/B)=\operatorname{lc}(p)\prod_r(A-rB)$, where
+$\operatorname{lc}(p)$ is its leading coefficient and roots are counted with multiplicity. Thus the
+substitution is real-rooted exactly when every factor is. A nonreal root $z$ of $p$ gives nonreal
+roots of $A-zB$, because $A/B$ is real at real points. For the gamma transform, the factor
+$x-r(1+x)^2$ has discriminant $1-4r$, which is positive for $r\le0$. For the linear combinations
+$aU_n+bV_n$, $T_n$ has a stable algebraic symbol, so the finite Borcea–Brändén theorem
+[@Branden2015] applies.
 
 ## References
 

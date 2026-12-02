@@ -71,7 +71,7 @@ label = "Borcea–Brändén: proper position makes every real combination real s
 [[theorems]]
 name = "RealRooted.AllComboMvRealStableOrZero.eq_zero_or_properPosition"
 module = "RealRooted.BorceaBranden.RealHKOConverse"
-label = "Borcea–Brändén: a real stable real span gives proper position in one order"
+label = "Borcea–Brändén: real stable linear combinations imply proper position in one order"
 
 [[theorems]]
 name = "RealRooted.mvProperPosition_iff_mvStablePencil"
@@ -89,15 +89,16 @@ stability.
 
 ## Results
 
-In this statement the zero polynomial counts as real-rooted, and $f\ll g$ allows $f=0$ or
-$g=0$.
+We use $f\ll g$ for [interlacing](rr:interlacing). In this statement the zero polynomial
+counts as real-rooted, and $f\ll g$ allows $f=0$ or $g=0$.
 
 **Theorem (Hermite–Kakeya–Obreschkoff).** [@Obreschkoff1963; @Dedieu1992] Let $f$ and $g$ be
 real polynomials. If $f\ll g$, then $\alpha f+\beta g$ is real-rooted for all real
 $\alpha,\beta$. Conversely, if $\alpha f+\beta g$ is real-rooted for all real $\alpha,\beta$,
 then $f\ll g$ or $g\ll f$, and if moreover $f,g\ne0$, then $|\deg f-\deg g|\le1$.
 
-**Theorem (stable pencil).** Let $f,g\ne0$ have nonnegative coefficients, with $f$ nonconstant.
+**Theorem (stable pencil).** A *pencil* is a family of linear combinations of two fixed
+polynomials. Let $f,g\ne0$ have nonnegative coefficients, with $f$ nonconstant.
 Then $f(z)+w\,g(z)$ has no zero with $z$ and $w$ both in the open upper half-plane if and only
 if $g\ll f$.
 
@@ -120,7 +121,7 @@ multivariate counterpart of interlacing.
 
 ## Use
 
-The theorem turns interlacing into a statement about a pencil, so it is the usual way to show
+We use the theorem to show
 that a linear operator preserves interlacing: if it preserves real-rootedness, it maps the
 pencil of $f$ and $g$ to the pencil of their images. Its multivariate form is the basis of the
 [Borcea–Brändén classification](rr:borcea-branden-classification) of stability preservers.

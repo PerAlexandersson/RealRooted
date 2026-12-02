@@ -39,23 +39,23 @@ label = "Real stability preserver"
 [[theorems]]
 name = "RealRooted.BorceaBranden.finiteComplexSymbolClassification"
 module = "RealRooted.BorceaBranden.FiniteSymbolClassification"
-label = "On a degree box: stability preserver iff rank one with stable range or stable symbol"
+label = "Bounded degrees: stability preserver iff stable range of dimension ≤ 1, or stable symbol"
 
 [[theorems]]
 name = "RealRooted.BorceaBranden.realStabilityOnDegreeBox_iff_rankTwo_or_stable_symbol"
 module = "RealRooted.BorceaBranden.RealFiniteClassificationIff"
-label = "On a degree box: real stability preserver iff rank two or a real stable symbol"
+label = "Bounded degrees: real stability preserver iff range of dimension ≤ 2 or real stable symbol"
 symcat = "borceaBrandenFiniteSymbol"
 
 [[theorems]]
 name = "RealRooted.BorceaBranden.complexStability_iff_rankOne_or_stableLimit_symbol"
 module = "RealRooted.BorceaBranden.Transcendental.ComplexClassification"
-label = "Stability preserver iff rank one or the symbol is a limit of stable polynomials"
+label = "Stability preserver iff range of dimension ≤ 1 or symbol a limit of stable polynomials"
 
 [[theorems]]
 name = "RealRooted.BorceaBranden.realStability_iff_rankTwo_or_stableLimit_signedSymbol"
 module = "RealRooted.BorceaBranden.Transcendental.RealClassification"
-label = "Borcea–Brändén: real stability preserver iff rank two or a real stable-limit symbol"
+label = "Real stability preserver iff range of dimension ≤ 2 or symbol a limit of real stable ones"
 headline = true
 symcat = "borceaBrandenTranscendentalSymbol"
 
@@ -100,16 +100,18 @@ Schur solved for diagonal operators.
 
 ## Results
 
-A polynomial in $z=(z_i)_{i\in\sigma}$, $\sigma$ finite, is *stable* if it has no zero with
-every $z_i$ in the open upper half-plane, and *real stable* if moreover its coefficients are
-real. An operator *preserves* (real) stability if it maps (real) stable polynomials to (real)
-stable polynomials or to zero. The *algebraic symbol* of $T$ on the degree box
-$\kappa\in\mathbb N^\sigma$ is $T\bigl[\prod_i(z_i+w_i)^{\kappa_i}\bigr]$, and the
-*transcendental symbol* is
+A polynomial in $z=(z_i)_{i\in\sigma}$, $\sigma$ finite, is *stable* if it has no zero with every
+$z_i$ in the open upper half-plane, and *real stable* if moreover its coefficients are real. An
+operator *preserves* (real) stability if it maps (real) stable polynomials to (real) stable
+polynomials or to zero. For $\kappa\in\mathbb N^\sigma$, the *degree box* consists of polynomials
+with degree at most $\kappa_i$ in each variable $z_i$. The *algebraic symbol* of $T$ on this space
+is $T\bigl[\prod_i(z_i+w_i)^{\kappa_i}\bigr]$, and the *transcendental symbol* is
 $$
 T\bigl[e^{-z\cdot w}\bigr]=\sum_\alpha(-1)^{|\alpha|}\,T(z^\alpha)\,\frac{w^\alpha}{\alpha!},
 $$
-with $T$ acting on $z$.
+with $T$ acting on $z$. Here $\alpha\in\mathbb N^\sigma$ is a multi-index,
+$|\alpha|=\sum_i\alpha_i$, $\alpha!=\prod_i\alpha_i!$, $z^\alpha=\prod_i z_i^{\alpha_i}$ and $z\cdot
+w=\sum_i z_iw_i$.
 
 **Theorem (Borcea–Brändén).** [@BorceaBranden2009I, Thms. 1.1–1.4] Let $T$ be a linear
 operator on polynomials in $z$.
@@ -121,10 +123,10 @@ operator on polynomials in $z$.
    $Tf=\varphi(f)P+\psi(f)Q$, where every real combination of $P$ and $Q$ is real stable or
    zero, or one of $T\bigl[\prod_i(z_i\pm w_i)^{\kappa_i}\bigr]$ is real stable.
 3. A complex-linear $T$ on all polynomials preserves stability if and only if it has the
-   rank-one form, or its transcendental symbol is a locally uniform limit of stable
+   form in (1), or its transcendental symbol is a locally uniform limit of stable
    polynomials.
 4. A real-linear $T$ on all polynomials preserves real stability if and only if it has the
-   rank-two form, or its transcendental symbol or the same series with $w$ replaced by $-w$ is
+   form in (2), or its transcendental symbol or the same series with $w$ replaced by $-w$ is
    a locally uniform limit of real stable polynomials.
 
 **Theorem (stable limits).** [@BorceaBranden2009I, Thm. 5.1] A series

@@ -31,7 +31,7 @@ label = "A monic polynomial approximable by real-rooted ones of its degree is re
 [[theorems]]
 name = "RealRooted.splits_of_isPreconnected"
 module = "RealRooted.RootContinuity.Path"
-label = "Real-rootedness persists over a preconnected family of squarefree polynomials"
+label = "Real-rootedness persists over a connected family of squarefree polynomials"
 
 [[theorems]]
 name = "RealRooted.splits_of_path"
@@ -74,16 +74,17 @@ polynomials, and root counts do not change across intervals free of roots.
 
 ## Results
 
-Roots are counted with multiplicity.
+Roots are counted with multiplicity. A polynomial is *squarefree* if it has no repeated complex
+roots.
 
 **Theorem (closure).** Let $f$ be monic. If for every $\varepsilon>0$ there is a monic
 real-rooted polynomial of degree $\deg f$ whose coefficients are within $\varepsilon$ of those
 of $f$, then $f$ is real-rooted. In particular, a coefficientwise limit of monic real-rooted
 polynomials of degree $\deg f$ is real-rooted.
 
-**Theorem (continuous families).** Let $P_t$ be real polynomials of constant degree, indexed by
-a preconnected set $S$, with coefficients continuous in $t$ and each $P_t$ squarefree. If one
-$P_a$ is real-rooted, then every $P_b$ is real-rooted.
+**Theorem (continuous families).** Let $P_t$ be real polynomials of constant degree, indexed by a
+connected set $S$, with coefficients continuous in $t$ and each $P_t$ squarefree. If one $P_a$ is
+real-rooted, then every $P_b$ is real-rooted.
 
 **Theorem (nearby roots).** Let $f,g$ be monic of degree $m$, with $g$ real-rooted and all
 coefficients of $g$ within $\varepsilon>0$ of those of $f$. Every complex root $z$ of $f$ has a
