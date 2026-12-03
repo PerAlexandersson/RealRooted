@@ -265,6 +265,26 @@
     },
     {
       "sources": [
+        "RealRooted/Mathlib/Algebra/LinearRecurrence/Quadratic/ContractGapSign.lean"
+      ],
+      "modules": [
+        "Mathlib.Algebra.LinearRecurrence.Quadratic.ContractGapSign"
+      ],
+      "note": "Arbitrary-gap absolute contraction, trigonometric node signs, and the gap-two quadratic recurrence. Refereed A275442 short-proof manuscript (December 2026); no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Algebra/LinearRecurrence/Quadratic/ContractSign.lean"
+      ],
+      "modules": [
+        "Mathlib.Algebra.LinearRecurrence.Quadratic.ContractSign"
+      ],
+      "note": "Absolute contraction and trigonometric node signs for real quadratic recurrences. Unpublished refereed A272471 short-proof manuscript (December 2026); no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/Algebra/LinearRecurrence/Quadratic/Factors.lean"
       ],
       "modules": [
@@ -3813,6 +3833,16 @@
         "Mathlib.Algebra.Polynomial.DerivativeMultiplicity"
       ],
       "note": "Endpoint character and multiplicity infrastructure (#2375); no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/PowerSeries/ContractQuadratic.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.PowerSeries.ContractQuadratic"
+      ],
+      "note": "Quadratic-denominator coefficient recurrence and initial values over any commutative ring; shared by the A272471 and A275442 contraction proofs. No upstream PR yet.",
       "speculative": true
     }
   ]
