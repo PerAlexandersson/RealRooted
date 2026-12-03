@@ -2710,6 +2710,7 @@ public import RealRooted.DerivativeProduct.QuadraticSquareRootSum
 public import RealRooted.Toeplitz.HessenbergCollisions
 public import RealRooted.Toeplitz.HessenbergSpectrum
 public import RealRooted.Toeplitz.HessenbergTie
+public import RealRooted.DerivativeProduct.BetaDiameter
 
 /-!
 # RealRooted production umbrella
