@@ -3,7 +3,7 @@ module
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.DividedDifference
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.EulerIdentity
 import Mathlib.Data.List.GetD
-import RealRooted.Mathlib.RingTheory.MvPolynomial.Symmetric.Homogeneous
+import TauCeti.RingTheory.MvPolynomial.Symmetric.Homogeneous
 import RealRooted.Mathlib.RingTheory.MvPolynomial.Symmetric.ElementaryMonomial
 import RealRooted.Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 public import RealRooted.Mathlib.LinearAlgebra.TriangularBasis

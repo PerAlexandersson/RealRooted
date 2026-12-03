@@ -8,7 +8,7 @@ public import RealRooted.HomogeneousStability
 import RealRooted.Mathlib.Analysis.Normed.Field.Approximation
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.Hyperbolic
 public import RealRooted.AffineLineRestriction
-import RealRooted.Mathlib.RingTheory.MvPolynomial.Homogeneous
+import TauCeti.RingTheory.MvPolynomial.Homogeneous
 import RealRooted.RootContinuity
 
 /-!
@@ -707,7 +707,7 @@ theorem MvRealStable.ordinaryHomogenization_hyperbolicAt_boundary_of_hasNonnegCo
   hst.ordinaryHomogenization_hyperbolicAt_boundary_of_top
     (MvRealStable.homogeneousComponent_totalDegree_of_hasNonnegCoeffs hst hnn hP) b hb
     ((hnn.homogeneousComponent P.totalDegree).eval_pos
-      (MvPolynomial.homogeneousComponent_totalDegree_ne_zero hP) hb).ne'
+      (MvPolynomial.homogeneousComponent_totalDegree_ne_zero _ hP) hb).ne'
 
 /-- Every positive original-coordinate boundary direction is joined to every
 strictly positive direction inside the nonvanishing locus of a nonzero
@@ -728,7 +728,7 @@ theorem MvPolynomial.HasNonnegCoeffs.ordinaryHomogenization_boundary_joinedIn_po
     hnn.ordinaryHomogenization P.totalDegree
   have hQne : Q ≠ 0 := MvPolynomial.ordinaryHomogenization_ne_zero hP
   have hHtopNe : Htop ≠ 0 :=
-    MvPolynomial.homogeneousComponent_totalDegree_ne_zero hP
+    MvPolynomial.homogeneousComponent_totalDegree_ne_zero _ hP
   have hboundaryPos : 0 < MvPolynomial.eval e Q := by
     rw [show MvPolynomial.eval e Q = MvPolynomial.eval b Htop by
       simpa [e, Q, Htop] using
