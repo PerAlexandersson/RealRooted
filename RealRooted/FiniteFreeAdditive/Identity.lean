@@ -72,45 +72,23 @@ private theorem diagonal_applyNegDifferential_term
             ((i + j).choose j : ℂ) * (d.choose (d - i - j) : ℂ) /
               ((d.choose i : ℂ) * (d.choose j : ℂ))) *
         Polynomial.X ^ (d - i - j) := by
-  have hijd : i ≤ d - j := by lia
-  rw [applyNegDifferential_C_mul_left,
-    applyNegDifferential_C_mul_right,
-    applyNegDifferential_esymm i (d - j), ite_eq_left hijd]
+  rw [applyNegDifferential_C_mul_left, applyNegDifferential_C_mul_right,
+    applyNegDifferential_esymm i (d - j), ite_eq_left (by lia : i ≤ d - j)]
   simp only [Fintype.card_fin]
-  rw [← MvPolynomial.smul_eq_C_mul, map_smul]
-  rw [← MvPolynomial.smul_eq_C_mul, map_smul]
-  rw [← MvPolynomial.smul_eq_C_mul, map_smul]
+  simp only [← MvPolynomial.smul_eq_C_mul, map_smul]
   rw [map_nsmul, diagonalProjection_esymm]
-  rw [show d + i - (d - j) = i + j by lia]
-  rw [show d - j - i = d - i - j by lia]
-  rw [← Nat.choose_symm (Nat.le_add_right i j)]
+  simp only [Polynomial.smul_eq_C_mul, nsmul_eq_mul]
+  rw [show d + i - (d - j) = i + j by lia,
+    show d - j - i = d - i - j by lia,
+    ← Nat.choose_symm (Nat.le_add_right i j)]
   simp only [Nat.add_sub_cancel_left]
-  simp only [Polynomial.smul_eq_C_mul]
-  rw [nsmul_eq_mul]
-  have hchoose :
-      ((i + j).choose j : ℂ[X]) = Polynomial.C ((i + j).choose j : ℂ) :=
-    (map_natCast (Polynomial.C : ℂ →+* ℂ[X]) _).symm
-  rw [hchoose]
-  have hi : i ≤ d := by lia
-  have hscalar :
-      ((((-1 : ℂ) ^ (d - i) * a / (d.choose i : ℂ)) *
-          (b / (d.choose j : ℂ))) * (-1 : ℂ) ^ i) *
-          (i + j).choose j * (d.choose (d - i - j) : ℂ) =
-        (-1 : ℂ) ^ d * a * b *
-          ((i + j).choose j : ℂ) * (d.choose (d - i - j) : ℂ) /
-            ((d.choose i : ℂ) * (d.choose j : ℂ)) := by
-    have hsign : (-1 : ℂ) ^ (d - i) * (-1 : ℂ) ^ i = (-1 : ℂ) ^ d := by
-      rw [← pow_add, Nat.sub_add_cancel hi]
-    calc
-      _ = ((-1 : ℂ) ^ (d - i) * (-1 : ℂ) ^ i) * a * b *
-          ((i + j).choose j : ℂ) * (d.choose (d - i - j) : ℂ) /
-            ((d.choose i : ℂ) * (d.choose j : ℂ)) := by ring
-      _ = _ := by rw [hsign]
-  rw [← mul_assoc, ← Polynomial.C_mul]
-  rw [← mul_assoc, ← Polynomial.C_mul]
-  rw [← mul_assoc, ← Polynomial.C_mul]
-  rw [← mul_assoc, ← Polynomial.C_mul]
-  rw [hscalar]
+  rw [show ((i + j).choose j : ℂ[X]) = Polynomial.C ((i + j).choose j : ℂ) by simp]
+  simp only [← mul_assoc, ← Polynomial.C_mul]
+  congr 2
+  have hsign : (-1 : ℂ) ^ (d - i) * (-1) ^ i = (-1) ^ d := by
+    rw [← pow_add, Nat.sub_add_cancel (by lia : i ≤ d)]
+  linear_combination (a * b * (i + j).choose j * (d.choose (d - i - j) : ℂ) /
+    ((d.choose i : ℂ) * (d.choose j : ℂ))) * hsign
 
 private theorem sum_square_eq_triangle
     {A : Type*} [AddCommMonoid A] (d : ℕ) (F : ℕ → ℕ → A) :
@@ -118,18 +96,13 @@ private theorem sum_square_eq_triangle
       ∑ j ∈ Finset.range (d + 1), if i + j ≤ d then F i j else 0) =
     ∑ i ∈ Finset.range (d + 1),
       ∑ j ∈ Finset.range (d + 1 - i), F i j := by
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi' : i ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+  refine Finset.sum_congr rfl fun i hi => ?_
   rw [← Finset.sum_filter]
   congr 1
   ext j
   simp only [Finset.mem_filter, Finset.mem_range]
-  constructor
-  · intro hj
-    lia
-  · intro hj
-    constructor <;> lia
+  have := Finset.mem_range.mp hi
+  lia
 
 private theorem C_map_finiteFreeAdditiveConvolutionCoeff
     (d k : ℕ) (p q : ℝ[X]) :
@@ -140,17 +113,12 @@ private theorem C_map_finiteFreeAdditiveConvolutionCoeff
             ((finiteFreeAdditiveConvolutionGamma d i (k - i) : ℂ) *
               (p.map Complex.ofRealHom).coeff (d - i) *
               (q.map Complex.ofRealHom).coeff (d - (k - i))) := by
-  unfold finiteFreeAdditiveConvolutionCoeff
-  rw [map_sum]
-  rw [map_sum (Polynomial.C : ℂ →+* ℂ[X])]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp only [Polynomial.coeff_map, map_mul]
-  rfl
+  simp only [finiteFreeAdditiveConvolutionCoeff, map_sum, map_mul, Polynomial.coeff_map,
+    Complex.ofRealHom_eq_coe]
 
 /- One polarized pair evaluates to its triangular convolution summand. -/
 private theorem diagonal_applyNegDifferential_polarization_term
-    (d : ℕ) (p q : ℝ[X]) (i j : ℕ) (_hi : i ≤ d) (hj : j ≤ d) :
+    (d : ℕ) (p q : ℝ[X]) (i j : ℕ) (hj : j ≤ d) :
     diagonalProjection d
         (applyNegDifferential
           (MvPolynomial.C ((-1 : ℂ) ^ (d - i) *
@@ -210,40 +178,16 @@ private theorem sum_diagonal_applyNegDifferential_polarization_eq_triangle
                 (p.map Complex.ofRealHom).coeff (d - i) *
                 (q.map Complex.ofRealHom).coeff (d - j)) *
             Polynomial.X ^ (d - i - j) := by
-  rw [show
-    (∑ i ∈ Finset.range (d + 1),
-      ∑ j ∈ Finset.range (d + 1),
-        diagonalProjection d
-          (applyNegDifferential
-            (MvPolynomial.C ((-1 : ℂ) ^ (d - i) *
-              (p.map Complex.ofRealHom).coeff (d - i) / (d.choose i : ℂ)) *
-              MvPolynomial.esymm (Fin d) ℂ i)
-            (MvPolynomial.C ((q.map Complex.ofRealHom).coeff (d - j) /
-              (d.choose j : ℂ)) * MvPolynomial.esymm (Fin d) ℂ (d - j)))) =
-      ∑ i ∈ Finset.range (d + 1),
-        ∑ j ∈ Finset.range (d + 1),
-          if i + j ≤ d then
-            Polynomial.C
-                ((-1 : ℂ) ^ d *
-                  (finiteFreeAdditiveConvolutionGamma d i j : ℂ) *
-                  (p.map Complex.ofRealHom).coeff (d - i) *
-                  (q.map Complex.ofRealHom).coeff (d - j)) *
-              Polynomial.X ^ (d - i - j)
-          else 0 by
-    apply Finset.sum_congr rfl
-    intro i hi
-    apply Finset.sum_congr rfl
-    intro j hj
-    exact diagonal_applyNegDifferential_polarization_term d p q i j
-      (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
-      (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
-  exact sum_square_eq_triangle d fun i j =>
-    Polynomial.C
-        ((-1 : ℂ) ^ d *
-          (finiteFreeAdditiveConvolutionGamma d i j : ℂ) *
-          (p.map Complex.ofRealHom).coeff (d - i) *
-          (q.map Complex.ofRealHom).coeff (d - j)) *
-      Polynomial.X ^ (d - i - j)
+  trans ∑ i ∈ Finset.range (d + 1), ∑ j ∈ Finset.range (d + 1),
+    if i + j ≤ d then
+      Polynomial.C ((-1 : ℂ) ^ d * (finiteFreeAdditiveConvolutionGamma d i j : ℂ) *
+        (p.map Complex.ofRealHom).coeff (d - i) *
+        (q.map Complex.ofRealHom).coeff (d - j)) * Polynomial.X ^ (d - i - j)
+    else 0
+  · exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj =>
+      diagonal_applyNegDifferential_polarization_term d p q i j
+        (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
+  · exact sum_square_eq_triangle d _
 
 /- One triangular row is the corresponding mapped convolution coefficient. -/
 private theorem sum_finiteFreeAdditiveGamma_row
@@ -259,39 +203,10 @@ private theorem sum_finiteFreeAdditiveGamma_row
         (Polynomial.C
             (Complex.ofRealHom (finiteFreeAdditiveConvolutionCoeff d p q m)) *
           Polynomial.X ^ (d - m)) := by
-  calc
-    _ = ∑ k ∈ Finset.range (m + 1),
-          Polynomial.C ((-1 : ℂ) ^ d) *
-            (Polynomial.C
-                ((finiteFreeAdditiveConvolutionGamma d k (m - k) : ℂ) *
-                  (p.map Complex.ofRealHom).coeff (d - k) *
-                  (q.map Complex.ofRealHom).coeff (d - (m - k))) *
-              Polynomial.X ^ (d - m)) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hk' : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-      rw [Nat.sub_sub_sub_cancel_right hk']
-      rw [← mul_assoc, ← Polynomial.C_mul]
-      congr 1
-      ring_nf
-    _ = Polynomial.C ((-1 : ℂ) ^ d) *
-          ∑ k ∈ Finset.range (m + 1),
-            Polynomial.C
-                ((finiteFreeAdditiveConvolutionGamma d k (m - k) : ℂ) *
-                  (p.map Complex.ofRealHom).coeff (d - k) *
-                  (q.map Complex.ofRealHom).coeff (d - (m - k))) *
-              Polynomial.X ^ (d - m) := by
-      rw [Finset.mul_sum]
-    _ = Polynomial.C ((-1 : ℂ) ^ d) *
-          ((∑ k ∈ Finset.range (m + 1),
-              Polynomial.C
-                ((finiteFreeAdditiveConvolutionGamma d k (m - k) : ℂ) *
-                  (p.map Complex.ofRealHom).coeff (d - k) *
-                  (q.map Complex.ofRealHom).coeff (d - (m - k)))) *
-            Polynomial.X ^ (d - m)) := by
-      rw [Finset.sum_mul]
-    _ = _ := by
-      rw [← C_map_finiteFreeAdditiveConvolutionCoeff]
+  rw [C_map_finiteFreeAdditiveConvolutionCoeff, Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [Nat.sub_sub_sub_cancel_right (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]
+  simp only [← mul_assoc, ← Polynomial.C_mul]
 
 /-- Signed reciprocal polarization followed by negative differential
 evaluation and diagonal projection realizes finite-free additive convolution.

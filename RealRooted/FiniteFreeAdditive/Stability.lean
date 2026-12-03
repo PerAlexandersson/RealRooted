@@ -203,36 +203,11 @@ def finiteFreeAdditiveConvolutionDegreeBox {σ : Type*}
     MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ where
   toFun p := finiteFreeAdditiveConvolutionAt D g q p.1
   map_add' p r := by
-    unfold finiteFreeAdditiveConvolutionAt
-    change (∑ i : Fin (D + 1),
-        MvPolynomial.C
-            (((D - (i : ℕ)).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-          iteratedPDerivAt q i (p.1 + r.1)) =
-      (∑ i : Fin (D + 1),
-        MvPolynomial.C
-            (((D - (i : ℕ)).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-          iteratedPDerivAt q i p.1) +
-      ∑ i : Fin (D + 1),
-        MvPolynomial.C
-            (((D - (i : ℕ)).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-          iteratedPDerivAt q i r.1
-    simp only [iteratedPDerivAt_add, mul_add, Finset.sum_add_distrib]
+    simp only [finiteFreeAdditiveConvolutionAt, Submodule.coe_add,
+      iteratedPDerivAt_add, mul_add, Finset.sum_add_distrib]
   map_smul' c p := by
-    unfold finiteFreeAdditiveConvolutionAt
-    change (∑ i : Fin (D + 1),
-        MvPolynomial.C
-            (((D - (i : ℕ)).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-          iteratedPDerivAt q i (c • p.1)) =
-      c • ∑ i : Fin (D + 1),
-        MvPolynomial.C
-            (((D - (i : ℕ)).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-          iteratedPDerivAt q i p.1
-    rw [Finset.smul_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [iteratedPDerivAt_smul_real, MvPolynomial.smul_eq_C_mul]
-    simp only [MvPolynomial.smul_eq_C_mul]
-    ring_nf
+    simp only [finiteFreeAdditiveConvolutionAt, Submodule.coe_smul,
+      iteratedPDerivAt_smul_real, Finset.smul_sum, mul_smul_comm, RingHom.id_apply]
 
 private def realDegreeBoxInclusion {σ : Type*} (κ : σ → ℕ) :
     MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ where
@@ -317,11 +292,9 @@ private theorem pderiv_rightComplementMonomial_zero_real
     MvPolynomial.pderiv (Sum.inl q)
         (MvPolynomial.rightComplementMonomial (R := ℝ) (τ := τ) κ d) = 0 := by
   rw [MvPolynomial.rightComplementMonomial_eq_prod]
-  have hrename :
-      (∏ i : σ, (MvPolynomial.X (Sum.inr i) : MvPolynomial (τ ⊕ σ) ℝ) ^
-          (κ i - d i)) =
-        MvPolynomial.rename (Sum.inr : σ → τ ⊕ σ)
-          (∏ i : σ, MvPolynomial.X i ^ (κ i - d i)) := by
+  have hrename : (∏ i : σ, (MvPolynomial.X (Sum.inr i) : MvPolynomial (τ ⊕ σ) ℝ) ^
+      (κ i - d i)) = MvPolynomial.rename (Sum.inr : σ → τ ⊕ σ)
+        (∏ i : σ, MvPolynomial.X i ^ (κ i - d i)) := by
     simp only [map_prod, map_pow, MvPolynomial.rename_X]
   rw [hrename]
   exact MvPolynomial.pderiv_eq_zero_of_notMem_vars
@@ -380,17 +353,10 @@ private theorem iteratedPDerivAt_linearForm_pow_real {σ : Type*}
         MvPolynomial.pderiv_X_self,
         MvPolynomial.pderiv_X_of_ne (Ne.symm hqr)]
       simp only [add_zero, mul_one, Nat.descFactorial_succ]
-      by_cases hjn : j < n
-      · rw [← Nat.sub_sub, Nat.cast_mul]
-        simp only [map_mul]
-        norm_num
-        ring_nf
-      · have hnj : n ≤ j := Nat.le_of_not_gt hjn
-        by_cases hEq : n = j
-        · subst n
-          simp
-        · have hlt : n < j := lt_of_le_of_ne hnj hEq
-          simp [Nat.descFactorial_eq_zero_iff_lt.mpr hlt]
+      rw [← Nat.sub_sub, Nat.cast_mul]
+      simp only [map_mul]
+      norm_num
+      ring_nf
 
 private theorem pderiv_spectatorProduct_zero_real
     {σ : Type*} [Fintype σ] [DecidableEq σ]
@@ -459,20 +425,13 @@ private theorem algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox_explicit
         ∏ j ∈ Finset.univ.erase q,
           (MvPolynomial.X (Sum.inl j) + MvPolynomial.X (Sum.inr j)) ^ κ j := by
   rw [finiteFreeAdditiveConvolutionDegreeBox_eq_sum_linearMap]
-  have hsum : ∀ s : Finset (Fin (D + 1)),
-      MvPolynomial.algebraicSymbol κ
-          (s.sum fun i =>
-            (((D - (i : ℕ)).factorial : ℝ) / D.factorial *
-              g.coeff (D - i)) • iteratedPDerivAtDegreeBoxReal q i κ) =
-        s.sum fun i =>
-          MvPolynomial.algebraicSymbol κ
-            ((((D - (i : ℕ)).factorial : ℝ) / D.factorial *
-              g.coeff (D - i)) • iteratedPDerivAtDegreeBoxReal q i κ) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih => simp [Finset.sum_insert hi, ih,
-        MvPolynomial.algebraicSymbol_add]
+  have hsum (s : Finset (Fin (D + 1)))
+      (T : Fin (D + 1) → MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ) :
+      MvPolynomial.algebraicSymbol κ (∑ i ∈ s, T i) =
+        ∑ i ∈ s, MvPolynomial.algebraicSymbol κ (T i) := by
+    simp only [MvPolynomial.algebraicSymbol_eq_sum, LinearMap.sum_apply,
+      map_sum, Finset.mul_sum, Finset.sum_mul]
+    exact Finset.sum_comm
   rw [hsum Finset.univ]
   simp_rw [MvPolynomial.algebraicSymbol_smul,
     algebraicSymbol_iteratedPDerivAtDegreeBoxReal_explicit q _ D κ hκ,
@@ -500,28 +459,14 @@ private theorem finiteFreeAdditive_symbol_sum
       finiteFreeAdditiveConvolutionSymbol g q := by
   let L : MvPolynomial (σ ⊕ σ) ℝ :=
     MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)
-  have hcoefficient : ∀ i : Fin (D + 1),
+  have hcoefficient (i : Fin (D + 1)) :
       (((D - (i : ℕ)).factorial : ℝ) / D.factorial *
-          g.coeff (D - i)) * D.descFactorial i = g.coeff (D - i) := by
-    intro i
-    have hi : (i : ℕ) ≤ D := Nat.le_of_lt_succ i.isLt
-    have hfactor := Nat.factorial_mul_descFactorial hi
+        g.coeff (D - i)) * D.descFactorial i = g.coeff (D - i) := by
+    have hfactor : ((D - (i : ℕ)).factorial : ℝ) * D.descFactorial i = D.factorial := by
+      exact_mod_cast Nat.factorial_mul_descFactorial (Nat.le_of_lt_succ i.isLt)
     have hDfac : (D.factorial : ℝ) ≠ 0 := by positivity
-    have hfactorReal :
-        (((D - (i : ℕ)).factorial : ℕ) : ℝ) * D.descFactorial i =
-          (D.factorial : ℕ) := by
-      exact_mod_cast hfactor
-    calc
-      ((D - (i : ℕ)).factorial : ℝ) / D.factorial *
-            g.coeff (D - i) * D.descFactorial i =
-          (((D - (i : ℕ)).factorial : ℝ) / D.factorial *
-            D.descFactorial i) * g.coeff (D - i) := by ring
-      _ = g.coeff (D - i) := by
-        rw [show ((D - (i : ℕ)).factorial : ℝ) / D.factorial *
-            D.descFactorial i = 1 by
-          field_simp
-          exact hfactorReal]
-        simp
+    field_simp
+    linear_combination g.coeff (D - i) * hfactor
   simp_rw [hcoefficient]
   let term : ℕ → MvPolynomial (σ ⊕ σ) ℝ := fun k =>
     MvPolynomial.C (g.coeff k) * L ^ k
@@ -661,7 +606,8 @@ theorem finiteFreeAdditiveConvolution_C_mul_add_left
   rw [finiteFreeAdditiveConvolution_add_left, finiteFreeAdditiveConvolution_C_mul_left,
     finiteFreeAdditiveConvolution_C_mul_left]
 
-private def finiteFreeAdditiveConvolutionLinearMap
+/-- Convolution with a fixed kernel as a real-linear map in the first argument. -/
+def finiteFreeAdditiveConvolutionLinearMap
     (D : ℕ) (g : ℝ[X]) : ℝ[X] →ₗ[ℝ] ℝ[X] where
   toFun f := finiteFreeAdditiveConvolution D f g
   map_add' f h := finiteFreeAdditiveConvolution_add_left D f h g
@@ -682,15 +628,8 @@ private theorem uniqueAlgEquiv_iteratedPDerivAt_finOne
     MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) (iteratedPDerivAt 0 j p) =
       (Polynomial.derivative^[j])
         (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p) := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-      rw [Function.iterate_succ_apply']
-      change MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)
-          (MvPolynomial.pderiv 0 (iteratedPDerivAt 0 j p)) =
-        Polynomial.derivative ((Polynomial.derivative^[j])
-          (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p))
-      rw [uniqueAlgEquiv_pderiv_finOne, ih]
+  rw [← iteratedPDerivAt_eq_pow, pow_apply_eq_iterate]
+  exact Function.Semiconj.iterate_right uniqueAlgEquiv_pderiv_finOne j p
 
 private theorem univariateDegreeBoxOperator_finiteFreeAdditiveConvolution
     (D : ℕ) (g : ℝ[X]) :
@@ -792,18 +731,10 @@ theorem strictInterl_finiteFreeAdditiveConvolution_right
     (hf : HasPosLeadingCoeff f) (hh : HasPosLeadingCoeff h) :
     StrictInterl (finiteFreeAdditiveConvolution D h g)
       (finiteFreeAdditiveConvolution D f g) := by
-  apply (interl_finiteFreeAdditiveConvolution_right hg hgs hgdeg hfdeg hhdeg
+  exact (interl_finiteFreeAdditiveConvolution_right hg hgs hgdeg hfdeg hhdeg
     hhf hf hh).toStrictInterl_of_ne
-  · intro hout
-    have hlc := leadingCoeff_finiteFreeAdditiveConvolution_right
-      hhdeg hh.ne_zero hg hgdeg
-    have hzero : h.leadingCoeff = 0 := by simpa [hout] using hlc.symm
-    exact (ne_of_gt hh) hzero
-  · intro fout
-    have hlc := leadingCoeff_finiteFreeAdditiveConvolution_right
-      hfdeg hf.ne_zero hg hgdeg
-    have fzero : f.leadingCoeff = 0 := by simpa [fout] using hlc.symm
-    exact (ne_of_gt hf) fzero
+      (finiteFreeAdditiveConvolution_ne_zero_right hhdeg hh.ne_zero hg.ne_zero hgdeg)
+      (finiteFreeAdditiveConvolution_ne_zero_right hfdeg hf.ne_zero hg.ne_zero hgdeg)
 
 end
 

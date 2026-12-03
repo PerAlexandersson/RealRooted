@@ -137,11 +137,9 @@ private theorem weightedHermiteMatrix_quadraticForm (p g : ℝ[X]) (b : Fin p.na
 
 private theorem conjugate_eval₂ (g : ℝ[X]) (z : ℂ) :
     g.eval₂ Complex.ofRealHom (conj z) = conj (g.eval₂ Complex.ofRealHom z) := by
-  induction g using Polynomial.induction_on' with
-  | add g h ihg ihh => simp only [eval₂_add, map_add, ihg, ihh]
-  | monomial j a =>
-    simp only [eval₂_monomial, map_mul, map_pow, Complex.ofRealHom_eq_coe,
-      Complex.conj_ofReal]
+  have hc : (starRingEnd ℂ).comp Complex.ofRealHom = Complex.ofRealHom := by ext; simp
+  simpa only [hc, starRingEnd_apply] using
+    (hom_eval₂ g Complex.ofRealHom (starRingEnd ℂ) z).symm
 
 private theorem complexRoots_count_conj (p : ℝ[X]) (z : ℂ) :
     p.complexRoots.count (conj z) = p.complexRoots.count z := by
@@ -293,12 +291,8 @@ theorem weightedHermiteMatrix_signature {p : ℝ[X]} (hp : p.Monic) (hd : p.natD
     rw [← Matrix.toQuadraticForm'_diagonal, ← Matrix.signature_def, Matrix.signature_diagonal]
     apply Finset.sum_congr rfl
     intro z _
-    by_cases hz : 0 < w z
-    · simp only [ite_eq_left hz, sign_pos hz, SignType.coe_one]
-    · by_cases hneg : w z < 0
-      · simp only [ite_eq_right hz, ite_eq_left hneg, sign_neg hneg, SignType.coe_neg_one]
-      · have hz0 : w z = 0 := le_antisymm (le_of_not_gt hz) (le_of_not_gt hneg)
-        simp only [hz0, sign_zero, SignType.coe_zero, lt_self_iff_false, ite_false]
+    simp only [sign_apply]
+    split_ifs <;> rfl
   have hprod : (_root_.sigPos (rootCoordinateForm p g) : ℤ) -
       (_root_.sigNeg (rootCoordinateForm p g) : ℤ) =
       (_root_.sigPos (QuadraticMap.weightedSumSquares ℝ w) : ℤ) -

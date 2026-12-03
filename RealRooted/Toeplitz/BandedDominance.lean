@@ -43,13 +43,10 @@ private theorem prod_norm_le_of_separated {ι : Type*} [DecidableEq ι] (z : ι 
         prod_le_prod₀ (fun _ _ => norm_nonneg _)
           (fun i _ => hsep i i.property (e i) (e i).property)
       _ = _ := Fintype.prod_equiv e _ _ (fun _ => rfl)
-  have ht : (∏ i ∈ t \ s, ‖z i‖) * ∏ i ∈ s ∩ t, ‖z i‖ = ∏ i ∈ t, ‖z i‖ := by
-    simpa only [sdiff_inter_self_right] using
-      (prod_sdiff (inter_subset_right (s₁ := s) (s₂ := t)) (f := fun i => ‖z i‖))
-  have hs : (∏ i ∈ s \ t, ‖z i‖) * ∏ i ∈ s ∩ t, ‖z i‖ = ∏ i ∈ s, ‖z i‖ := by
-    simpa only [sdiff_inter_self_left] using
-      (prod_sdiff (inter_subset_left (s₁ := s) (s₂ := t)) (f := fun i => ‖z i‖))
-  rw [norm_prod, norm_prod, ← ht, ← hs]
+  rw [norm_prod, norm_prod,
+    ← prod_sdiff (inter_subset_right (s₁ := s) (s₂ := t)),
+    ← prod_sdiff (inter_subset_left (s₁ := s) (s₂ := t)),
+    sdiff_inter_self_right, sdiff_inter_self_left]
   exact mul_le_mul_of_nonneg_right hle (prod_nonneg fun _ _ => norm_nonneg _)
 
 private theorem prod_norm_lt_of_separated {ι : Type*} [DecidableEq ι] (z : ι → ℂ)
@@ -74,13 +71,10 @@ private theorem prod_norm_lt_of_separated {ι : Type*} [DecidableEq ι] (z : ι 
           (fun i _ => (hsep i i.property (e i) (e i).property).le)
           ⟨⟨i, hi⟩, mem_univ _, hsep i hi (e ⟨i, hi⟩) (e ⟨i, hi⟩).property⟩
       _ = _ := Fintype.prod_equiv e _ _ (fun _ => rfl)
-  have ht : (∏ i ∈ t \ s, ‖z i‖) * ∏ i ∈ s ∩ t, ‖z i‖ = ∏ i ∈ t, ‖z i‖ := by
-    simpa only [sdiff_inter_self_right] using
-      (prod_sdiff (inter_subset_right (s₁ := s) (s₂ := t)) (f := fun i => ‖z i‖))
-  have hs : (∏ i ∈ s \ t, ‖z i‖) * ∏ i ∈ s ∩ t, ‖z i‖ = ∏ i ∈ s, ‖z i‖ := by
-    simpa only [sdiff_inter_self_left] using
-      (prod_sdiff (inter_subset_left (s₁ := s) (s₂ := t)) (f := fun i => ‖z i‖))
-  rw [norm_prod, norm_prod, ← ht, ← hs]
+  rw [norm_prod, norm_prod,
+    ← prod_sdiff (inter_subset_right (s₁ := s) (s₂ := t)),
+    ← prod_sdiff (inter_subset_left (s₁ := s) (s₂ := t)),
+    sdiff_inter_self_right, sdiff_inter_self_left]
   exact mul_lt_mul_of_pos_right hlt
     (prod_pos fun i hi => norm_pos_iff.mpr (hz i (mem_of_mem_inter_right hi)))
 

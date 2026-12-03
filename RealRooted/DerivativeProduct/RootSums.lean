@@ -1,22 +1,14 @@
 module
 
+import RealRooted.DerivativeProduct.BetaRootSums
 public import RealRooted.DerivativeProduct.Associative
 public import RealRooted.DerivativeProduct.DiamondFinite
 public import RealRooted.BorceaBranden.Applications.UnivariatePoissonStar
 public import RealRooted.RootLocation.Basic
-import RealRooted.DerivativeProduct.Diamond
-import RealRooted.DerivativeProduct.Transform
-import RealRooted.DerivativeProduct.DiamondRecurrence
 import RealRooted.DerivativeProduct.IntervalClosure
-import RealRooted.Transforms.BrandenE.Basic
-import RealRooted.Transforms.BrandenE.OrderedBell
-import RealRooted.Transforms.BrandenE.Inverse
-import RealRooted.Mathlib.Algebra.Polynomial.BasisTransform
 import RealRooted.Mathlib.Algebra.Polynomial.Splits
 import RealRooted.BorceaBranden.Applications.PoissonStarTransport
 import RealRooted.DerivativeProduct.PoissonPower
-import Mathlib.Algebra.Polynomial.Degree.Support
-import Mathlib.Algebra.Polynomial.Reverse
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic
 
@@ -55,53 +47,6 @@ theorem degreePairSum_eq_of_forall₂ {fs hs : List ℝ[X]}
     simp only [degreePairSum, hfh, ih, heq]
 
 
-private theorem coeff_orderedBellPolynomial_pred (n : ℕ) :
-    2 * (orderedBellPolynomial (n + 1) : ℝ[X]).coeff n =
-      (n : ℝ) * ((n + 1).factorial : ℝ) := by
-  induction n with
-  | zero => simp [orderedBellPolynomial_succ, orderedBellPolynomial_zero]
-  | succ n ih =>
-    rw [coeff_orderedBellPolynomial_succ, coeff_orderedBellPolynomial_self]
-    rw [Nat.factorial_succ (n + 1)]
-    push_cast
-    linear_combination ((n : ℝ) + 1) * ih
-
-private theorem coeff_brandenE_pred {p : ℝ[X]} {n : ℕ} (hp : p.natDegree ≤ n + 1) :
-    2 * (brandenE p).coeff n = 2 * (n.factorial : ℝ) * p.coeff n +
-      (n : ℝ) * ((n + 1).factorial : ℝ) * p.coeff (n + 1) := by
-  rw [brandenE, coeff_basisTransform,
-    p.sum_over_range' (f := fun k a => a * (orderedBellPolynomial k : ℝ[X]).coeff n)
-      (fun _ => zero_mul _) (n + 2) (by lia),
-    Finset.sum_range_succ, Finset.sum_range_succ]
-  have hzero : (∑ k ∈ Finset.range n,
-      p.coeff k * (orderedBellPolynomial k : ℝ[X]).coeff n) = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    rw [coeff_orderedBellPolynomial_eq_zero_of_lt (Finset.mem_range.mp hk), mul_zero]
-  rw [hzero, zero_add, coeff_orderedBellPolynomial_self]
-  linear_combination p.coeff (n + 1) * coeff_orderedBellPolynomial_pred n
-
-private theorem nextCoeff_brandenE {p : ℝ[X]} (hp : p ≠ 0) :
-    2 * p.natDegree * (brandenE p).nextCoeff =
-      (p.natDegree.factorial : ℝ) *
-        (2 * p.nextCoeff + p.natDegree * ((p.natDegree : ℝ) - 1) * p.leadingCoeff) := by
-  by_cases hd : p.natDegree = 0
-  · have hE : (brandenE p).natDegree = 0 := (natDegree_brandenE hp).trans hd
-    simp only [hd, Nat.cast_zero, mul_zero, zero_mul, zero_sub, add_zero,
-      nextCoeff, hE, ite_true]
-  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hd
-  have h := coeff_brandenE_pred (p := p) (n := n) (by lia)
-  rw [nextCoeff, natDegree_brandenE hp, hn, ite_eq_right (by lia), Nat.succ_sub_one,
-    nextCoeff, hn, ite_eq_right (by lia), Nat.succ_sub_one, leadingCoeff, hn]
-  simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ] at h ⊢
-  linear_combination ((n : ℝ) + 1) * h
-
-private theorem nextCoeff_mul (f g : ℝ[X]) :
-    (f * g).nextCoeff = f.nextCoeff * g.leadingCoeff + f.leadingCoeff * g.nextCoeff := by
-  rw [← coeff_one_reverse, reverse_mul_of_domain, mul_coeff_one]
-  simp only [coeff_one_reverse, coeff_zero_reverse]
-  ring
-
 /-- The normalized next coefficient of a diamond product has the exact degree weights.
 This algebraic identity needs only nonzero inputs, without root-location hypotheses. -/
 theorem nextCoeff_div_leadingCoeff_betaProduct_one {f g : ℝ[X]}
@@ -110,30 +55,8 @@ theorem nextCoeff_div_leadingCoeff_betaProduct_one {f g : ℝ[X]}
         ((betaProduct 1 f g).nextCoeff / (betaProduct 1 f g).leadingCoeff) =
       f.natDegree * (f.nextCoeff / f.leadingCoeff) +
         g.natDegree * (g.nextCoeff / g.leadingCoeff) + f.natDegree * g.natDegree := by
-  obtain ⟨u, rfl⟩ := betaTransform_surjective one_pos f
-  obtain ⟨v, rfl⟩ := betaTransform_surjective one_pos g
-  simp only [betaTransform_one_eq_brandenE] at hf hg ⊢
-  have hu : u ≠ 0 := fun h => hf (by rw [h, brandenE_zero])
-  have hv : v ≠ 0 := fun h => hg (by rw [h, brandenE_zero])
-  rw [betaProduct_one_brandenE, natDegree_brandenE hu, natDegree_brandenE hv,
-    leadingCoeff_brandenE hu, leadingCoeff_brandenE hv,
-    leadingCoeff_brandenE (mul_ne_zero hu hv)]
-  have h₁ := nextCoeff_brandenE hu
-  have h₂ := nextCoeff_brandenE hv
-  have h₃ := nextCoeff_brandenE (mul_ne_zero hu hv)
-  rw [natDegree_mul hu hv, leadingCoeff_mul, nextCoeff_mul u v] at h₃
-  have hfac (n : ℕ) : (n.factorial : ℝ) ≠ 0 := by positivity
-  have huc := leadingCoeff_ne_zero.mpr hu
-  have hvc := leadingCoeff_ne_zero.mpr hv
-  rw [leadingCoeff_mul, natDegree_mul hu hv]
-  field_simp
-  push_cast at h₃ ⊢
-  linear_combination
-    ((u.natDegree.factorial : ℝ) * (v.natDegree.factorial : ℝ) / 2) * h₃ -
-      (((u.natDegree + v.natDegree).factorial : ℝ) *
-        (v.natDegree.factorial : ℝ) * v.leadingCoeff / 2) * h₁ -
-      (((u.natDegree + v.natDegree).factorial : ℝ) *
-        (u.natDegree.factorial : ℝ) * u.leadingCoeff / 2) * h₂
+  simpa only [add_assoc, add_sub_cancel_left, Nat.cast_add] using
+    nextCoeff_div_leadingCoeff_betaProduct zero_lt_one hf hg
 
 /-- The two-factor diamond root sum, with no division and including constant factors. -/
 theorem roots_sum_betaProduct_one {f g : ℝ[X]}
@@ -142,15 +65,8 @@ theorem roots_sum_betaProduct_one {f g : ℝ[X]}
     ((f.natDegree + g.natDegree : ℕ) : ℝ) * (betaProduct 1 f g).roots.sum =
       f.natDegree * f.roots.sum + g.natDegree * g.roots.sum -
         f.natDegree * g.natDegree := by
-  have hout := betaProduct_isRealRootedIn_Icc one_pos hf hg
-  rw [hout.splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
-      (leadingCoeff_ne_zero.mpr hout.ne_zero),
-    hf.splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (leadingCoeff_ne_zero.mpr hf.ne_zero),
-    hg.splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (leadingCoeff_ne_zero.mpr hg.ne_zero)]
-  have h := nextCoeff_div_leadingCoeff_betaProduct_one hf.ne_zero hg.ne_zero
-  push_cast at h ⊢
-  simp only [neg_div] at h ⊢
-  nlinarith [h]
+  simpa only [add_assoc, add_sub_cancel_left, Nat.cast_add] using
+    roots_sum_betaProduct zero_lt_one hf hg
 
 /-- The finite diamond root-sum identity, multiplied by the total degree so it also
 covers lists consisting entirely of constants. -/

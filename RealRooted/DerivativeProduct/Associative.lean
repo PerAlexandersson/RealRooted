@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Algebra.Polynomial.Sequence
 public import RealRooted.DerivativeProduct.Basic
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 import RealRooted.Mathlib.Algebra.BigOperators.Group.Finset.Shift
@@ -187,51 +188,31 @@ private theorem xPow_succ (n : ℕ) :
 
 private theorem xPow_spec (hw : w.natDegree ≤ 2) (hA : 0 ≤ w.coeff 2) (hc0 : c 0 = 1)
     (hc : ∀ k, 0 ≤ c k) (n : ℕ) :
-    xPow w c n ≠ 0 ∧ (xPow w c n).natDegree = n ∧ 0 < (xPow w c n).leadingCoeff := by
+    xPow w c n ≠ 0 ∧ (xPow w c n).natDegree = n := by
   induction n with
   | zero => simp [xPow]
   | succ n ih =>
-    obtain ⟨hne, hdeg, hpos⟩ := ih
     rw [xPow_succ]
-    have hX : (X : ℝ[X]) ≠ 0 := X_ne_zero
-    refine ⟨derivProduct_ne_zero hw hA hc0 hc hX hne, ?_, ?_⟩
-    · rw [natDegree_derivProduct hw hA hc0 hc hX hne, natDegree_X, hdeg]
-      lia
-    · exact leadingCoeff_derivProduct_pos hw hA hc0 hc hX hne (by simp) hpos
+    refine ⟨derivProduct_ne_zero hw hA hc0 hc X_ne_zero ih.1, ?_⟩
+    rw [natDegree_derivProduct hw hA hc0 hc X_ne_zero ih.1, natDegree_X, ih.2]
+    lia
 
+/-- A degree-triangular orbit spans the polynomial space. -/
 private theorem induction_xPow (hw : w.natDegree ≤ 2) (hA : 0 ≤ w.coeff 2) (hc0 : c 0 = 1)
     (hc : ∀ k, 0 ≤ c k) {P : ℝ[X] → Prop}
     (hadd : ∀ f g, P f → P g → P (f + g)) (hmul : ∀ (a : ℝ) f, P f → P (C a * f))
     (hx : ∀ n, P (xPow w c n)) (f : ℝ[X]) : P f := by
-  have key : ∀ (n : ℕ) (f : ℝ[X]), f.natDegree ≤ n → P f := by
-    intro n
-    induction n with
-    | zero =>
-      intro f hf
-      have h := hmul (f.coeff 0) _ (hx 0)
-      have h1 : xPow w c 0 = 1 := rfl
-      rw [h1, mul_one, ← eq_C_of_natDegree_le_zero hf] at h
-      exact h
-    | succ n ih =>
-      intro f hf
-      have hxn := hx (n + 1)
-      obtain ⟨hne, hdeg, hpos⟩ := xPow_spec hw hA hc0 hc (n + 1)
-      generalize xPow w c (n + 1) = p at hxn hne hdeg hpos
-      have hp : p.coeff (n + 1) = p.leadingCoeff := by rw [leadingCoeff, hdeg]
-      have hf1 : (f - C (f.coeff (n + 1) / p.leadingCoeff) * p).natDegree ≤ n := by
-        have h1 : (f - C (f.coeff (n + 1) / p.leadingCoeff) * p).natDegree ≤ n + 1 :=
-          (natDegree_sub_le _ _).trans (max_le hf ((natDegree_C_mul_le _ _).trans hdeg.le))
-        have h2 : (f - C (f.coeff (n + 1) / p.leadingCoeff) * p).coeff (n + 1) = 0 := by
-          have h3 : f.coeff (n + 1) / p.leadingCoeff * p.leadingCoeff = f.coeff (n + 1) :=
-            div_mul_cancel₀ _ hpos.ne'
-          rw [coeff_sub, coeff_C_mul, hp, h3, sub_self]
-        have h4 := natDegree_le_pred h1 h2
-        rwa [Nat.add_sub_cancel] at h4
-      have hdecomp : f = (f - C (f.coeff (n + 1) / p.leadingCoeff) * p) +
-          C (f.coeff (n + 1) / p.leadingCoeff) * p := by ring
-      rw [hdecomp]
-      exact hadd _ _ (ih _ hf1) (hmul _ _ hxn)
-  exact key f.natDegree f le_rfl
+  let S : Polynomial.Sequence ℝ := ⟨xPow w c, fun n => by
+    rw [degree_eq_natDegree (xPow_spec hw hA hc0 hc n).1,
+      (xPow_spec hw hA hc0 hc n).2]⟩
+  have hspan := S.span (fun n => isUnit_iff_ne_zero.mpr
+    (leadingCoeff_ne_zero.mpr (xPow_spec hw hA hc0 hc n).1))
+  have hmem : f ∈ Submodule.span ℝ (Set.range S) := by rw [hspan]; trivial
+  induction hmem using Submodule.span_induction with
+  | mem p hp => obtain ⟨n, rfl⟩ := hp; exact hx n
+  | zero => simpa only [C_0, zero_mul] using hmul 0 _ (hx 0)
+  | add p q _ _ hp hq => exact hadd p q hp hq
+  | smul a p _ hp => simpa only [smul_eq_C_mul] using hmul a p hp
 
 /-- Associativity of a derivative product with a quadratic weight of nonnegative leading
 coefficient and coefficients `c k ≥ 0`, `c 0 = 1`, satisfying the recurrence

@@ -8,6 +8,8 @@ module
 public import RealRooted.Toeplitz.HessenbergSeries
 public import RealRooted.Toeplitz.LaurentSection
 public import RealRooted.Mathlib.Analysis.Complex.Hurwitz
+import RealRooted.Toeplitz.BandedRoots
+import Mathlib.Data.Fintype.EquivFin
 import RealRooted.Mathlib.Analysis.Complex.LimitsOfZerosDominant
 import RealRooted.Mathlib.Analysis.Complex.LimitsOfZeros
 import RealRooted.ThreeTermRecurrence.OrderTwoLimitZeros
@@ -23,8 +25,9 @@ import Mathlib.Tactic
 
 We apply the merged finite-sum BKW theorem to the residue formula for Hessenberg Toeplitz
 sections. Distinct inverse branches automatically satisfy the nondegeneracy condition.
-The analytic inverse function theorem constructs a complete local enumeration from any complete
-list of simple roots at one parameter. A smallest-modulus tie gives a liminf limit of zeros,
+The general banded analytic-root theorem constructs a complete local enumeration from any
+complete list of simple roots at one parameter. A smallest-modulus tie gives a liminf limit
+of zeros,
 and a unique smallest root gives an eventually zero-free neighborhood. Thus the liminf and
 limsup characterizations agree away from the finite set of root-collision parameters.
 The sibling module `HessenbergSpectrum` extends both inclusions across root collisions.
@@ -119,7 +122,8 @@ theorem not_eventually_eq_hessenberg_root_ratio (Q : ℂ[X]) (hQ : Q.coeff 0 = 1
   rw [hc1, one_mul] at he
   exact hne he.symm
 
-private theorem exists_analytic_inverse_branch (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
+/-- A simple inverse root extends to an analytic root branch even when other roots collide. -/
+theorem exists_analyticAt_hessenberg_root (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
     {t₀ w : ℂ} (hw : Q.eval w = t₀ * w)
     (hd : (Q - C t₀ * X).derivative.eval w ≠ 0) :
     ∃ u : ℂ → ℂ, AnalyticAt ℂ u t₀ ∧ u t₀ = w ∧
@@ -154,18 +158,9 @@ private theorem exists_analytic_inverse_branch (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
   filter_upwards [he, hn] with t ht htn
   exact (div_eq_iff htn).mp ht
 
-/-- A simple inverse root extends to an analytic root branch even when other roots collide. -/
-theorem exists_analyticAt_hessenberg_root (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
-    {t₀ w : ℂ} (hw : Q.eval w = t₀ * w)
-    (hd : (Q - C t₀ * X).derivative.eval w ≠ 0) :
-    ∃ u : ℂ → ℂ, AnalyticAt ℂ u t₀ ∧ u t₀ = w ∧
-      ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t :=
-  exists_analytic_inverse_branch Q hQ hw hd
-
 /-- A complete list of distinct inverse roots at one parameter extends to a complete analytic
-list on a ball. This constructs the local branches needed by BKW from simple roots, using
-the inverse function theorem for `Q(z) / z`. The degree is at least two for a genuine
-Hessenberg band with a nonzero outer coefficient. -/
+list on a ball. We specialize the general banded branch construction to pole order one.
+The degree is at least two for a genuine Hessenberg band with a nonzero outer coefficient. -/
 theorem exists_ball_hessenberg_roots {ι : Type*}
     (Q : ℂ[X]) (hQ : Q.coeff 0 = 1) (hdeg : 2 ≤ Q.natDegree)
     (s : Finset ι) (w : ι → ℂ) (t₀ a : ℂ) (hinj : Set.InjOn w s)
@@ -176,71 +171,48 @@ theorem exists_ball_hessenberg_roots {ι : Type*}
       (∀ t ∈ ball t₀ r, Set.InjOn (fun k => z k t) s) ∧
       ∀ t ∈ ball t₀ r, Q - C t * X = C a * Lagrange.nodal s (fun k => z k t) := by
   classical
-  have hex (k : ι) : ∃ u : ℂ → ℂ, k ∈ s →
-      AnalyticAt ℂ u t₀ ∧ u t₀ = w k ∧ ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t := by
-    by_cases hk : k ∈ s
-    · obtain ⟨hr, hd⟩ := roots_of_factorization Q hQ s w t₀ a hinj hf hk
-      obtain ⟨u, hu⟩ := exists_analytic_inverse_branch Q hQ hr hd
-      exact ⟨u, fun _ => hu⟩
-    · exact ⟨fun _ => 0, fun h => (hk h).elim⟩
-  choose z hz using hex
-  have han : ∀ᶠ t in 𝓝 t₀, ∀ k ∈ s, AnalyticAt ℂ (z k) t := by
-    rw [Filter.eventually_all_finset]
-    exact fun k hk => (hz k hk).1.eventually_analyticAt
-  have heq : ∀ᶠ t in 𝓝 t₀, ∀ k ∈ s, Q.eval (z k t) = t * z k t := by
-    rw [Filter.eventually_all_finset]
-    exact fun k hk => (hz k hk).2.2
-  have hdist : ∀ᶠ t in 𝓝 t₀, ∀ i ∈ s, ∀ j ∈ s, i ≠ j → z i t ≠ z j t := by
-    rw [Filter.eventually_all_finset]
-    intro i hi
-    rw [Filter.eventually_all_finset]
-    intro j hj
-    by_cases hij : i = j
-    · exact Filter.Eventually.of_forall fun _ h => (h hij).elim
-    · have hne : z i t₀ ≠ z j t₀ := by
-        rw [(hz i hi).2.1, (hz j hj).2.1]
-        exact fun h => hij (hinj hi hj h)
-      filter_upwards [((hz i hi).1.continuousAt.ne_iff_eventually_ne
-        (hz j hj).1.continuousAt).mp hne] with t ht _
-      exact ht
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (han.and (heq.and hdist))
   have ha : a ≠ 0 := by
     intro h
     have he := congrArg (fun p : ℂ[X] => p.coeff 0) hf
     simp [h, hQ] at he
-  have hsmall (t : ℂ) : (C t * X : ℂ[X]).degree < Q.degree := by
-    apply Polynomial.degree_lt_degree
-    have ht : (C t * X : ℂ[X]).natDegree ≤ 1 := by
-      simpa only [Polynomial.natDegree_X] using Polynomial.natDegree_C_mul_le t (X : ℂ[X])
-    lia
+  have hsmall (t : ℂ) : (C t * X : ℂ[X]).degree < Q.degree :=
+    Polynomial.degree_lt_degree
+      ((natDegree_C_mul_le t X).trans_lt (by simp only [natDegree_X]; lia))
   have hdQ : Q.degree = s.card := by
-    have he := congrArg Polynomial.degree hf
-    simpa only [Polynomial.degree_sub_eq_left_of_degree_lt (hsmall t₀),
-      Polynomial.degree_C_mul ha, Lagrange.degree_nodal] using he
+    simpa only [degree_sub_eq_left_of_degree_lt (hsmall t₀), degree_C_mul ha,
+      Lagrange.degree_nodal] using congrArg Polynomial.degree hf
   have hlQ : Q.leadingCoeff = a := by
-    have he := congrArg Polynomial.leadingCoeff hf
-    simpa only [Polynomial.leadingCoeff_sub_of_degree_lt (hsmall t₀),
-      (Lagrange.nodal_monic (s := s) (v := w)).leadingCoeff_C_mul] using he
-  refine ⟨r, hr, z, fun k hk => (hz k hk).2.1,
-    fun k hk t ht => (hball ht).1 k hk, ?_, ?_⟩
+    simpa only [leadingCoeff_sub_of_degree_lt (hsmall t₀),
+      (Lagrange.nodal_monic (s := s) (v := w)).leadingCoeff_C_mul] using
+        congrArg Polynomial.leadingCoeff hf
+  let e : Fin s.card ≃ s := s.equivFin.symm
+  have hprod (v : ι → ℂ) : (∏ i : Fin s.card, (X - C (v (e i)))) = Lagrange.nodal s v := by
+    rw [Lagrange.nodal, ← Finset.prod_coe_sort s]
+    exact Fintype.prod_equiv e _ _ fun _ => rfl
+  have hN := natDegree_eq_of_degree_eq_some hdQ
+  obtain ⟨r, hr, z, hz0, hza, hzi, hzf⟩ := exists_ball_banded_roots Q hN (by lia : 1 < s.card)
+    t₀ (fun i => w (e i))
+    (fun i j he => e.injective (Subtype.ext (hinj (e i).property (e j).property he)))
+    (by simpa only [pow_one, hlQ, hprod] using hf)
+  let u (k : ι) (t : ℂ) := if hk : k ∈ s then z (e.symm ⟨k, hk⟩) t else w k
+  have hu (k : ι) (hk : k ∈ s) : u k = z (e.symm ⟨k, hk⟩) := by
+    funext t
+    exact dite_eq_left hk
+  refine ⟨r, hr, u, ?_, ?_, ?_, ?_⟩
+  · intro k hk
+    rw [hu k hk, hz0]
+    exact congrArg w (congrArg Subtype.val (e.apply_symm_apply ⟨k, hk⟩))
+  · intro k hk
+    rw [hu k hk]
+    exact hza (e.symm ⟨k, hk⟩)
   · intro t ht i hi j hj hij
-    by_contra hne
-    exact (hball ht).2.2 i hi j hj hne hij
+    exact congrArg Subtype.val (e.symm.injective
+      (hzi t ht (by simpa only [hu i hi, hu j hj] using hij)))
   · intro t ht
-    have hzt : Set.InjOn (fun k => z k t) s := by
-      intro i hi j hj hij
-      by_contra hne
-      exact (hball ht).2.2 i hi j hj hne hij
-    apply Polynomial.eq_of_degree_le_of_eval_index_eq s hzt
-    · rw [Polynomial.degree_sub_eq_left_of_degree_lt (hsmall t), hdQ]
-    · rw [Polynomial.degree_sub_eq_left_of_degree_lt (hsmall t), hdQ,
-        Polynomial.degree_C_mul ha, Lagrange.degree_nodal]
-    · rw [Polynomial.leadingCoeff_sub_of_degree_lt (hsmall t), hlQ,
-        (Lagrange.nodal_monic (s := s) (v := fun k => z k t)).leadingCoeff_C_mul]
-    · intro k hk
-      simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
-        Polynomial.eval_X, (hball ht).2.1 k hk, sub_self,
-        Lagrange.eval_nodal_at_node (v := fun k => z k t) hk, mul_zero]
+    have he (i : Fin s.card) : u (e i) t = z i t := by
+      rw [hu (e i) (e i).property]
+      exact congrArg (fun j => z j t) (e.symm_apply_apply i)
+    simpa only [pow_one, hlQ, ← hprod (fun k => u k t), he] using hzf t ht
 
 /-- A continuous inverse root agrees locally with its simple analytic branch. -/
 private theorem eventually_eq_hessenberg_branch {ι : Type*}

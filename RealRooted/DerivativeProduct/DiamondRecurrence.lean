@@ -1,5 +1,6 @@
 module
 
+import RealRooted.DerivativeProduct.BetaRootSums
 import RealRooted.DerivativeProduct.Diamond
 public import RealRooted.Transforms.BrandenE.Inverse
 public import RealRooted.DerivativeProduct.ProductPower
@@ -34,15 +35,8 @@ theorem natDegree_brandenE {p : ℝ[X]} (hp : p ≠ 0) :
 /-- The top coefficient of the `E` transform is multiplied by the degree factorial. -/
 theorem leadingCoeff_brandenE {p : ℝ[X]} (hp : p ≠ 0) :
     (brandenE p).leadingCoeff = p.leadingCoeff * (p.natDegree.factorial : ℝ) := by
-  rw [leadingCoeff, natDegree_brandenE hp]
-  change (basisTransform orderedBellPolynomial p).coeff p.natDegree = _
-  rw [coeff_basisTransform, Polynomial.sum_def,
-    Finset.sum_eq_single_of_mem p.natDegree (natDegree_mem_support_of_ne_zero hp)]
-  · rw [coeff_natDegree, coeff_orderedBellPolynomial_self]
-  · intro k hk hkn
-    rw [coeff_eq_zero_of_natDegree_lt (p := orderedBellPolynomial k) (by
-      rw [orderedBellPolynomial_natDegree]
-      exact lt_of_le_of_ne (le_natDegree_of_mem_supp k hk) hkn), mul_zero]
+  simpa only [betaTransform_one_eq_brandenE, ascPochhammer_eval_one] using
+    leadingCoeff_betaTransform zero_lt_one hp
 
 /-- A diamond product of nonzero polynomials is nonzero, without root hypotheses. -/
 theorem betaProduct_one_ne_zero {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
@@ -61,13 +55,11 @@ theorem natDegree_betaProduct_one {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
 /-- Left diamond multiplication by a nonzero kernel is injective. -/
 theorem betaProduct_one_injective {g : ℝ[X]} (hg : g ≠ 0) :
     Function.Injective (betaProduct 1 g) := by
-  intro p q hpq
-  have hpre : brandenEPreimage g ≠ 0 := fun h => hg (by
-    rw [← brandenE_preimage g, h]
-    exact brandenE_zero)
-  apply_fun brandenEPreimage at hpq
-  simp only [betaProduct_one_eq_brandenE, brandenEPreimage_brandenE] at hpq
-  simpa only [brandenE_preimage] using congrArg brandenE (mul_left_cancel₀ hpre hpq)
+  apply (LinearMap.ker_eq_bot (f := derivProductLinearMap (X * (X + 1)) (betaCoeff 1) g)).mp
+  apply LinearMap.ker_eq_bot'.mpr
+  intro p hp
+  by_contra hp0
+  exact betaProduct_one_ne_zero hg hp0 hp
 
 /-- Diamond powers are `E` applied to ordinary powers of the inverse image of the kernel. -/
 theorem derivProductPow_betaCoeff_one_eq_brandenE (g : ℝ[X]) (n : ℕ) :

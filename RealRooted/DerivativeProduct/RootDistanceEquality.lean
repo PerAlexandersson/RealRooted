@@ -1,5 +1,7 @@
 module
 
+import RealRooted.DerivativeProduct.BetaDiameter
+import RealRooted.DerivativeProduct.BetaRootDistanceEquality
 public import RealRooted.RootDistance
 public import RealRooted.FiniteFreeRootCount
 import RealRooted.DerivativeProduct.RootDistance
@@ -37,30 +39,7 @@ theorem rootwiseLE_diamondProductList {fs hs : List ℝ[X]}
     (hf : ∀ f ∈ fs, IsRealRootedIn (Icc (-1 : ℝ) 0) f)
     (hh : ∀ h ∈ hs, IsRealRootedIn (Icc (-1 : ℝ) 0) h) :
     RootwiseLE (diamondProductList fs) (diamondProductList hs) := by
-  induction hpair with
-  | nil => exact RootwiseLE.refl _
-  | @cons f h fs hs hfh hpair ih =>
-    have hft := fun g hg => hf g (List.mem_cons_of_mem f hg)
-    have hht := fun g hg => hh g (List.mem_cons_of_mem h hg)
-    have hF := isRealRootedIn_diamondProductList hft
-    have hH := isRealRootedIn_diamondProductList hht
-    have hfirst := hfh.betaProduct_one hF (hf f (by simp)).ne_zero
-      (hh h (by simp)).ne_zero (hf f (by simp)).splits (hh h (by simp)).splits
-    rw [betaProduct_comm 1 _ f, betaProduct_comm 1 _ h] at hfirst
-    exact hfirst.trans ((ih hft hht).betaProduct_one (hh h (by simp))
-      hF.ne_zero hH.ne_zero hF.splits hH.splits)
-
-private theorem weighted_rootDistance_sum {fs hs : List ℝ[X]}
-    (hpair : List.Forall₂ (fun f h => RootwiseLE f h ∧ f.natDegree = h.natDegree) fs hs) :
-    (fs.zipWith (fun f h => (f.natDegree : ℝ) * rootDistance f h) hs).sum =
-      (hs.map fun h => (h.natDegree : ℝ) * h.roots.sum).sum -
-        (fs.map fun f => (f.natDegree : ℝ) * f.roots.sum).sum := by
-  induction hpair with
-  | nil => simp
-  | @cons f h fs hs hfh hpair ih =>
-    simp only [List.zipWith_cons_cons, List.sum_cons, List.map_cons,
-      hfh.1.rootDistance_eq, hfh.2, ih]
-    ring
+  simpa only [betaProductList_one] using rootwiseLE_betaProductList zero_lt_one hpair hf hh
 
 /-- Equality in the finite diamond bound when every ordered input root moves upwards,
 multiplied by the total degree to include constant-only lists. -/
@@ -71,15 +50,8 @@ theorem rootDistance_diamondProductList_mul_eq {fs hs : List ℝ[X]}
     ((fs.map natDegree).sum : ℝ) *
         rootDistance (diamondProductList fs) (diamondProductList hs) =
       (fs.zipWith (fun f h => (f.natDegree : ℝ) * rootDistance f h) hs).sum := by
-  have hdeg := hpair.imp (fun _ _ hp => hp.2)
-  have heq : fs.map natDegree = hs.map natDegree := by
-    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    exact hdeg
-  rw [(rootwiseLE_diamondProductList (hpair.imp (fun _ _ hp => hp.1)) hf hh).rootDistance_eq,
-    mul_sub, heq, roots_sum_diamondProductList hh, ← heq,
-    roots_sum_diamondProductList hf, weighted_rootDistance_sum hpair,
-    degreePairSum_eq_of_forall₂ hdeg]
-  ring
+  simpa only [betaProductList_one, add_sub_cancel_left] using
+    rootDistance_betaProductList_mul_eq zero_lt_one hpair hf hh
 
 /-- Equality in the normalized diamond bound for common upward input root movements. -/
 theorem rootDistance_diamondProductList_eq {fs hs : List ℝ[X]}
@@ -90,17 +62,8 @@ theorem rootDistance_diamondProductList_eq {fs hs : List ℝ[X]}
     rootDistance (diamondProductList fs) (diamondProductList hs) =
       (fs.zipWith (fun f h => (f.natDegree : ℝ) / (fs.map natDegree).sum *
         rootDistance f h) hs).sum := by
-  rw [sum_zipWith_degree_mul_rootDistance_div, eq_div_iff (by exact_mod_cast hN)]
-  simpa only [mul_comm] using rootDistance_diamondProductList_mul_eq hpair hf hh
-
-private theorem weighted_rootDistance_sum_comm {fs hs : List ℝ[X]}
-    (hdeg : List.Forall₂ (fun f h => f.natDegree = h.natDegree) fs hs) (N : ℝ) :
-    (fs.zipWith (fun f h => (f.natDegree : ℝ) / N * rootDistance f h) hs).sum =
-      (hs.zipWith (fun h f => (h.natDegree : ℝ) / N * rootDistance h f) fs).sum := by
-  induction hdeg with
-  | nil => rfl
-  | @cons f h fs hs hfh hdeg ih =>
-    simp only [List.zipWith_cons_cons, List.sum_cons, hfh, rootDistance_comm f h, ih]
+  simpa only [betaProductList_one, add_sub_cancel_left] using
+    rootDistance_betaProductList_eq zero_lt_one hpair hf hh hN
 
 /-- Equality in the normalized diamond bound for common downward input root movements. -/
 theorem rootDistance_diamondProductList_eq_of_downward {fs hs : List ℝ[X]}
@@ -111,19 +74,8 @@ theorem rootDistance_diamondProductList_eq_of_downward {fs hs : List ℝ[X]}
     rootDistance (diamondProductList fs) (diamondProductList hs) =
       (fs.zipWith (fun f h => (f.natDegree : ℝ) / (fs.map natDegree).sum *
         rootDistance f h) hs).sum := by
-  have hdeg := hpair.imp (fun _ _ hp => hp.2)
-  have heq : fs.map natDegree = hs.map natDegree := by
-    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    exact hdeg
-  have hrev : List.Forall₂ (fun h f => RootwiseLE h f ∧ h.natDegree = f.natDegree) hs fs :=
-    hpair.flip.imp (fun _ _ hp => ⟨hp.1, hp.2.symm⟩)
-  have h := rootDistance_diamondProductList_eq hrev hh hf (by rw [← heq]; exact hN)
-  rw [← heq] at h
-  calc
-    rootDistance (diamondProductList fs) (diamondProductList hs) =
-        rootDistance (diamondProductList hs) (diamondProductList fs) := rootDistance_comm _ _
-    _ = _ := h
-    _ = _ := (weighted_rootDistance_sum_comm hdeg _).symm
+  simpa only [betaProductList_one, add_sub_cancel_left] using
+    rootDistance_betaProductList_eq_of_downward zero_lt_one hpair hf hh hN
 
 namespace Poisson
 

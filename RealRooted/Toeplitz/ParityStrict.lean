@@ -122,19 +122,10 @@ lemma eval_zero_u_mul_v (m : ℕ) :
     0 < (hessenbergRow (n := n + 1 + n) (parityBlock A) m).eval 0 *
       (PowerSeries.coeff m (parityV A)).eval 0 := by
   rw [hessenbergRow_parityBlock_eq A H.row, coeff_parityV_eq A H.row, eval_signedComp,
-    eval_signedComp, neg_zero]
-  have h1 := eval_zero_parityVector_pos H.isTP2 H.pos m (j := 0) (Or.inl rfl)
-  have h2 := eval_zero_parityVector_pos H.isTP2 H.pos m (j := parityIndex n) (Or.inr rfl)
-  have hsq : ((-1 : ℝ) ^ m) * ((-1) ^ m) = 1 := by rw [← mul_pow]; norm_num
-  have h3 := mul_pos h1 h2
-  change 0 < (hessenbergVector (n := n + 1 + n) (parityBlock A) m 0).eval 0 *
-    (hessenbergVector (n := n + 1 + n) (parityBlock A) m (parityIndex n)).eval 0 at h3
-  generalize (hessenbergVector (n := n + 1 + n) (parityBlock A) m 0).eval 0 = a at h3 ⊢
-  generalize (hessenbergVector (n := n + 1 + n) (parityBlock A) m (parityIndex n)).eval 0 = b
-    at h3 ⊢
-  have : (-1 : ℝ) ^ m * a * ((-1) ^ m * b) = ((-1) ^ m * (-1) ^ m) * (a * b) := by ring
-  rw [this, hsq, one_mul]
-  exact h3
+    eval_signedComp, neg_zero, mul_mul_mul_comm, ← mul_pow]
+  norm_num only [neg_mul_neg, one_mul, one_pow]
+  exact mul_pos (eval_zero_parityVector_pos H.isTP2 H.pos m (j := 0) (Or.inl rfl))
+    (eval_zero_parityVector_pos H.isTP2 H.pos m (j := parityIndex n) (Or.inr rfl))
 
 lemma eval_zero_u_ne (m : ℕ) : (hessenbergRow (n := n + 1 + n) (parityBlock A) m).eval 0 ≠ 0 :=
   fun h => by simpa [h] using H.eval_zero_u_mul_v m
@@ -294,16 +285,10 @@ lemma interlaces_isCoprime_odd (m : ℕ) :
   rw [parityRow_zero_two_mul] at hr ⊢
   rw [parityRow_zero_two_mul_add_one]
   simp only [IsRoot, expand_eval] at hr
-  have hu : (PowerSeries.coeff (m + 1) (parityV A)).IsRoot (r ^ 2) := hr
-  have hpos := H.pos_of_isRoot_v hu
-  have h := H.eval_u_mul_derivative_v_pos m hu
+  have hpos := H.pos_of_isRoot_v hr
+  have h := H.eval_u_mul_derivative_v_pos m hr
   rw [eval_mul, eval_X, expand_eval, eval_derivative_expand_two]
-  have : r * (hessenbergRow (n := n + 1 + n) (parityBlock A) m).eval (r ^ 2) *
-      ((PowerSeries.coeff (m + 1) (parityV A)).derivative.eval (r ^ 2) * (2 * r)) =
-        2 * r ^ 2 * ((hessenbergRow (n := n + 1 + n) (parityBlock A) m).eval (r ^ 2) *
-          (PowerSeries.coeff (m + 1) (parityV A)).derivative.eval (r ^ 2)) := by ring
-  rw [this]
-  exact mul_pos (by positivity) h
+  nlinarith [mul_pos hpos h]
 
 /-- **Strict interlacing of consecutive rows** (`γ = 0`). -/
 lemma interlaces_isCoprime (k : ℕ) :

@@ -1,5 +1,6 @@
 module
 
+import RealRooted.DerivativeProduct.DiamondEndpointCharacters
 public import RealRooted.DerivativeProduct.Associative
 public import RealRooted.RootLocation.Basic
 public import RealRooted.VeroneseRecognition.ResidueOperators
@@ -209,18 +210,8 @@ theorem isRealRootedIn_of_mapsRealRootedIn_normalForm {v : ℝ[X]} (hv : v ≠ 0
         with hz | hs
       · rw [hz]; exact Splits.zero
       · exact hs.splits
-    have hne : betaProduct 2 v (C a + C b * X) ≠ 0 := by
-      apply derivProduct_ne_zero natDegree_X_mul_X_add_one_le
-        (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-        (betaCoeff_zero 2) (betaCoeff_nonneg (by norm_num)) hv
-      intro hz
-      have := derivative_eq_zero.mp (hder.trans hz)
-      have heq := eq_C_of_natDegree_eq_zero this
-      have hp0 : p.eval 0 = 0 := by simp [p]
-      have hc0 : p.coeff 0 = 0 := by simpa only [coeff_zero_eq_eval_zero] using hp0
-      exact hp (by rw [heq, hc0, map_zero])
     simp only [normalForm_apply, map_zero, zero_mul, zero_add, hder] at hres
-    exact hres.of_dvd (mul_ne_zero hw hne) (dvd_mul_left _ _)
+    exact (splits_mul'.mp hres).2.resolve_right hw
   have hr := isRealRootedIn_of_splits_derivProduct_affine natDegree_X_mul_X_add_one_le
     (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) (betaCoeff_zero 2)
     (betaCoeff_nonneg (by norm_num)) (by norm_num [betaCoeff_one]) hv haff
@@ -461,27 +452,7 @@ theorem exists_aeval_of_commute (d : ℕ) (q : ℕ → ℝ[X])
 /-- The generalized geometric transform is injective at every positive parameter. -/
 theorem betaTransform_injective {β : ℝ} (hβ : 0 < β) :
     Function.Injective (betaTransform β) := by
-  have hgeo (n : ℕ) : (generalizedGeometricPolynomial β n).natDegree = n ∧
-      generalizedGeometricPolynomial β n ≠ 0 := by
-    induction n with
-    | zero => simp only [generalizedGeometricPolynomial_zero, natDegree_one, ne_eq,
-        one_ne_zero, not_false_eq_true, and_self]
-    | succ n ih =>
-      have ht : (1 * ((generalizedGeometricPolynomial β n).natDegree : ℝ) + β) *
-          (generalizedGeometricPolynomial β n).leadingCoeff ≠ 0 :=
-        mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr ih.2)
-      have h := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-        (generalizedGeometricPolynomial β n) 0 1 1 0 β (by simp) ht
-      have heq : (C 1 * X + C 1 * X ^ 2) *
-          (generalizedGeometricPolynomial β n).derivative +
-            (C 0 + C β * X) * generalizedGeometricPolynomial β n + 0 =
-              generalizedGeometricPolynomial β (n + 1) := by
-        rw [generalizedGeometricPolynomial_succ]
-        simp only [C_1, map_zero, one_mul, zero_add, add_zero]
-        ring
-      rw [heq, ih.1] at h
-      exact ⟨h.1, leadingCoeff_ne_zero.mp (h.2.trans_ne (by simpa only [ih.1] using ht))⟩
-  exact basisTransform_injective_of_natDegree_eq (fun n => (hgeo n).1) (fun n => (hgeo n).2)
+  exact RealRooted.betaTransform_injective hβ
 
 /-- Differentiating `F(D)x` gives a generalized geometric transform of `F(t+1)`. -/
 theorem derivative_aeval_apply_X (F : ℝ[X]) :
@@ -640,15 +611,10 @@ def kernelProduct (u v : ℝ[X]) : ℝ[X] :=
 /-- The kernel composition law is commutative. -/
 theorem kernelProduct_comm (u v : ℝ[X]) : kernelProduct u v = kernelProduct v u := by
   simp only [kernelProduct, derivative_weight_mul]
-  calc
-    betaProduct 2 u (betaProduct 2 (2 * X + 1) v) =
-        betaProduct 2 (2 * X + 1) (betaProduct 2 u v) := by
-      rw [← betaProduct_assoc (by norm_num : (0 : ℝ) < 2),
-        betaProduct_comm 2 u (2 * X + 1), betaProduct_assoc (by norm_num : (0 : ℝ) < 2)]
-    _ = betaProduct 2 (2 * X + 1) (betaProduct 2 v u) := by rw [betaProduct_comm 2 u v]
-    _ = betaProduct 2 v (betaProduct 2 (2 * X + 1) u) := by
-      rw [← betaProduct_assoc (by norm_num : (0 : ℝ) < 2),
-        betaProduct_comm 2 (2 * X + 1) v, betaProduct_assoc (by norm_num : (0 : ℝ) < 2)]
+  rw [← betaProduct_assoc (by norm_num : (0 : ℝ) < 2),
+    betaProduct_comm 2 u (2 * X + 1), betaProduct_assoc (by norm_num : (0 : ℝ) < 2),
+    betaProduct_comm 2 u v, ← betaProduct_assoc (by norm_num : (0 : ℝ) < 2),
+    betaProduct_comm 2 (2 * X + 1) v, betaProduct_assoc (by norm_num : (0 : ℝ) < 2)]
 
 /-- The kernel composition law is associative. -/
 theorem kernelProduct_assoc (u v z : ℝ[X]) :
