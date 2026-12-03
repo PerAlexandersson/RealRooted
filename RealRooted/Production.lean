@@ -2781,6 +2781,20 @@ public import RealRooted.FiniteFreeAdditive.LeakeRyderMatchedPinching
 public import RealRooted.FiniteFreeAdditive.LeakeRyderPinchingBounds
 public import RealRooted.FiniteFreeAdditive.LeakeRyderRemainder
 public import RealRooted.FiniteFreeAdditive.LeakeRyderRootSign
+public import RealRooted.BinomialConvolutionAppell
+public import RealRooted.BinomialConvolutionAppellWindows
+public import RealRooted.BinomialConvolutionBellJumps
+public import RealRooted.BinomialConvolutionDomainInterlacing
+public import RealRooted.BinomialConvolutionDomains
+public import RealRooted.BinomialConvolutionExponential
+public import RealRooted.BinomialConvolutionLinearDomains
+public import RealRooted.BinomialConvolutionMatching
+public import RealRooted.BinomialConvolutionMatchingComposition
+public import RealRooted.BinomialConvolutionQuadraticDomains
+public import RealRooted.DerivativeProduct.BetaVaryingDiameter
+public import RealRooted.DerivativeProduct.BetaVaryingLimits
+public import RealRooted.DerivativeProduct.BetaVaryingMean
+public import RealRooted.DerivativeProduct.BetaVaryingReferenceLimits
 
 /-!
 # RealRooted production umbrella
