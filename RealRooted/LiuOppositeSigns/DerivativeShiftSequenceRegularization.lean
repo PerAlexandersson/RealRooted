@@ -4,6 +4,7 @@ import RealRooted.Compatibility.Basic
 public import RealRooted.Derivative.ShiftSequence
 import RealRooted.LiuOppositeSigns.DerivativeShiftRegularization
 import RealRooted.Mathlib.Data.Multiset.Rel
+import TauCeti.Data.Multiset.Rel
 import RealRooted.Derivative.ShiftRootMatching
 public import RealRooted.LiuOppositeSigns.NoCommonRoots
 public import RealRooted.Compatibility.Pair
@@ -97,22 +98,20 @@ theorem NoCommonRoots.exists_applyTDerivList_roots_rel
           hf_tail, hg_tail⟩ :=
         ih hcomp_shift hno_shift (tDeriv_ne_zero hf_ne) (tDeriv_ne_zero hg_ne)
           (splits_tDeriv heps hf) (splits_tDeriv heps hg) hhalf
-      have hf_final := Multiset.Rel.comp
-        (fun a b c hab hbc => by
+      have hf_final := (Multiset.Rel.comp hf_step hf_tail).mono
+        (p := fun a c => |c - a| < ρ) fun a _ c _ ⟨b, hab, hbc⟩ => by
           calc
             |c - a| = |(c - b) + (b - a)| := by ring_nf
             _ ≤ |c - b| + |b - a| := abs_add_le _ _
             _ < ρ / 2 + ρ / 2 := add_lt_add hbc hab
-            _ = ρ := by ring)
-        hf_step hf_tail
-      have hg_final := Multiset.Rel.comp
-        (fun a b c hab hbc => by
+            _ = ρ := by ring
+      have hg_final := (Multiset.Rel.comp hg_step hg_tail).mono
+        (p := fun a c => |c - a| < ρ) fun a _ c _ ⟨b, hab, hbc⟩ => by
           calc
             |c - a| = |(c - b) + (b - a)| := by ring_nf
             _ ≤ |c - b| + |b - a| := abs_add_le _ _
             _ < ρ / 2 + ρ / 2 := add_lt_add hbc hab
-            _ = ρ := by ring)
-        hg_step hg_tail
+            _ = ρ := by ring
       refine ⟨eps :: epss, by simp [hlength], ?_, ?_, ?_, ?_, ?_⟩
       · intro eta heta
         rcases List.mem_cons.mp heta with rfl | heta

@@ -9,6 +9,7 @@ import RealRooted.EffectiveBKW.ZeroCount
 import RealRooted.EffectiveBKW.Examples.Chebyshev
 import RealRooted.EffectiveBKW.Tiling4.Roots
 import RealRooted.EffectiveBKW.PathCube.Roots
+import RealRooted.Toeplitz.HessenbergSpectrum
 
 /-!
 # Limits of zeros of recursive families
@@ -24,8 +25,8 @@ references = [
   {key = "WangZhang2017RootGeometryIII", at = "Thm. 2.1"},
   {key = "Torres2026x", at = "Prop. 5.7, Thm. 7.1"},
 ]
-authors = ["Beraha", "Kahane", "Weiss", "Sokal", "Wang", "Zhang", "Torres"]
-years = [2004, 2017, 2026]
+authors = ["Beraha", "Kahane", "Weiss", "Sokal", "Wang", "Zhang", "Torres", "Schmidt", "Spitzer"]
+years = [1960, 2004, 2017, 2026]
 
 [[definitions]]
 name = "Complex.IsLimitOfZeros"
@@ -87,6 +88,24 @@ label = "Beraha–Kahane–Weiss with bounds: 4 × n tilings by unit squares and
 name = "RealRooted.EffectiveBKW.PathCube.row_splits_nodup"
 module = "RealRooted.EffectiveBKW.PathCube.Roots"
 label = "Beraha–Kahane–Weiss with bounds, order four: a family defined by a 4 × 4 matrix"
+
+[[theorems]]
+name = "RealRooted.Toeplitz.isLimitOfZeros_hessenbergSymbol_iff_of_factorization"
+module = "RealRooted.Toeplitz.HessenbergSpectrum"
+label = "Schmidt–Spitzer for normalized Hessenberg symbols, including root collisions"
+objects = ["Hessenberg Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.isLimitOfZeros_iff_frequently_hessenbergSymbol"
+module = "RealRooted.Toeplitz.HessenbergSpectrum"
+label = "Global equality of liminf and limsup zero limits for normalized Hessenberg symbols"
+objects = ["Hessenberg Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.eventually_not_splits_of_hessenbergModulusTie"
+module = "RealRooted.Toeplitz.HessenbergSpectrum"
+label = "Nonreal smallest-modulus ties force late real Hessenberg sections to be not real-rooted"
+objects = ["Hessenberg Toeplitz matrices"]
 -->
 
 <!-- realrooted-catalog-content -->
@@ -126,6 +145,17 @@ $u\ne v$ near $z_0$. If $|u(z_0)|=|v(z_0)|$, $u/v$ is not constant and both coef
 $W_n=c_uu^n+c_vv^n$ are nonzero at $z_0$, then $z_0$ is a limit of zeros. If $|u(z_0)|\ne
 |v(z_0)|$ and the dominant coefficient is nonzero, it is not. If real polynomials $W_n$ have a
 nonreal limit of zeros, then $W_n$ is not real-rooted for all large $n$.
+
+**Corollary (Schmidt–Spitzer, normalized Hessenberg case).**
+[Schmidt and Spitzer (1960), Theorem 1](https://doi.org/10.7146/math.scand.a-10588). Let $Q\in\mathbb C[z]$ have
+$Q(0)=1$ and degree at least two, put $b(z)=Q(z)/z$, and let $P_n(t)$ be the characteristic
+polynomial of its $n\times n$ Toeplitz section. Order the roots of $Q(z)-tz$ by modulus,
+counting multiplicities. Then $t$ is a limit of zeros exactly when $|z_1(t)|=|z_2(t)|$.
+The liminf and subsequential limsup notions agree at every parameter, including all root
+collisions. We obtain the simple-root case from the BKW theorem above, exclude a unique simple
+smallest root by its isolated residue, and include collisions by approximation with simple-root
+ties. For real $Q$, a nonreal tie forces every sufficiently late $P_n$ to fail to split over
+$\mathbb R$. The extension to Laurent symbols with more than one negative power remains open.
 
 **Theorem (Wang–Zhang).** [@WangZhang2017RootGeometryIII, Thm. 2.1] Let $a,b,c,d>0$, $W_0=1$,
 $W_1=x$ and $W_{n+2}=(ax+b)\,W_{n+1}+(cx+d)\,W_n$. Then every $W_n$ is real-rooted if and only

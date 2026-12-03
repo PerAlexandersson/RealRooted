@@ -40,7 +40,9 @@ variable {w : ℝ[X]} {c : ℕ → ℝ}
 
 /-! ## The associator identity -/
 
-private theorem derivative_derivative_of_natDegree_le_two (hw : w.natDegree ≤ 2) :
+/-- The second derivative of a polynomial of degree at most two is twice its quadratic
+coefficient. -/
+theorem derivative_derivative_eq_C_of_natDegree_le_two (hw : w.natDegree ≤ 2) :
     derivative (derivative w) = C (2 * w.coeff 2) := by
   ext n
   rcases n with _ | n
@@ -81,7 +83,9 @@ private theorem iterate_derivative_mul_derivative (A : ℝ)
     simp only [map_mul, map_add, map_sub, map_one, map_natCast, map_ofNat]
     ring
 
-private theorem iterate_derivative_X_mul_add (a A : ℝ)
+/-- Iterated derivatives of left multiplication by the variable under a quadratic
+derivative product. -/
+theorem iterate_derivative_X_mul_add (a A : ℝ)
     (hw2 : derivative (derivative w) = C (2 * A)) (f : ℝ[X]) (k : ℕ) :
     (derivative^[k]) (X * f + C a * w * derivative f) =
       X * (derivative^[k]) f + (k : ℝ[X]) * (derivative^[k - 1]) f +
@@ -92,7 +96,7 @@ private theorem iterate_derivative_X_mul_add (a A : ℝ)
 
 /-- The termwise form of the associator identity: the difference of the two sides is a
 telescoping shift between the `f ^ (k - 1) g ^ (k)` and `f ^ (k) g ^ (k + 1)` terms. -/
-private theorem associator_term (a A : ℝ) (f g : ℝ[X]) (k : ℕ) :
+theorem derivProduct_associator_term (a A : ℝ) (f g : ℝ[X]) (k : ℕ) :
     C (c k) * w ^ k *
         (X * (derivative^[k]) f + (k : ℝ[X]) * (derivative^[k - 1]) f +
           C a * (w * (derivative^[k + 1]) f + (k : ℝ[X]) * derivative w * (derivative^[k]) f +
@@ -156,7 +160,7 @@ private theorem derivProduct_X_left_aux (hw : w.natDegree ≤ 2) (a A : ℝ)
           C (a * c k) * w ^ (k + 1) * (derivative^[k]) f * (derivative^[k + 1]) g) :=
     fun k _ ↦ by
       rw [iterate_derivative_X_mul_add a A hw2 f k]
-      exact associator_term a A f g k
+      exact derivProduct_associator_term a A f g k
   rw [Finset.sum_congr rfl key, Finset.sum_add_distrib, Finset.sum_sub_distrib,
     sum_associator_defect (M := M) a A hrec f g (by lia), sub_self, add_zero]
 
@@ -169,7 +173,7 @@ theorem derivProduct_assoc_X_left (hw : w.natDegree ≤ 2) (hc0 : c 0 = 1)
     derivProduct w c (derivProduct w c X f) g = derivProduct w c X (derivProduct w c f g) := by
   rw [derivProduct_X_left hc0 f, derivProduct_X_left hc0 (derivProduct w c f g)]
   exact derivProduct_X_left_aux hw (c 1) (w.coeff 2)
-    (derivative_derivative_of_natDegree_le_two hw) hrec f g
+    (derivative_derivative_eq_C_of_natDegree_le_two hw) hrec f g
 
 /-! ## Associativity by the cyclic-vector argument -/
 
