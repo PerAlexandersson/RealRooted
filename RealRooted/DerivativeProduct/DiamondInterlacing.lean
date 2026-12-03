@@ -1,5 +1,7 @@
 module
 
+import RealRooted.DerivativeProduct.SelectedVariable
+import RealRooted.DerivativeProduct.CommutingInterlacing
 public import RealRooted.DerivativeProduct.DiamondStability
 public import RealRooted.Basic.ProperPosition
 import RealRooted.DerivativeProduct.KernelSufficiency
@@ -19,8 +21,8 @@ import Mathlib.Tactic
 /-!
 # Directed interlacing under diamond multiplication
 
-The selected-variable stability theorem transports Hermite–Biehler pencils and therefore
-preserves directed weak interlacing, including common and repeated roots. Genuine strictness
+We specialize generalized-product interlacing at `β = 1`, including common and repeated roots.
+Genuine strictness
 is stated separately using coprimality and a positive-degree source pair.
 
 Source: P. Brändén, *On linear transformations preserving the Pólya frequency property*,
@@ -39,95 +41,20 @@ theorem diamondProductAt_toMvPolynomial {σ : Type*} (q : σ) (g : ℝ[X]) (p : 
     diamondProductAt q g (p.toMvPolynomial q) =
       (complexificationLinearMap
         (derivProductLinearMap (X * (X + 1)) (betaCoeff 1) g) p).toMvPolynomial q := by
-  rw [diamondProductAt, finiteOrderWeylOperator]
-  change ∑ j : Fin (g.natDegree + 1),
-      (complexify (C (betaCoeff 1 j) * (X * (X + 1)) ^ (j : ℕ) *
-        (derivative^[j]) g)).toMvPolynomial q * iteratedPDerivAt q j (p.toMvPolynomial q) = _
-  rw [complexificationLinearMap_diamond, map_sum,
-    ← Fin.sum_univ_eq_sum_range (fun k : ℕ =>
-      (complexify (C (betaCoeff 1 k) * (X * (X + 1)) ^ k * (derivative^[k]) g) *
-        (derivative^[k]) p).toMvPolynomial q) (g.natDegree + 1)]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [map_mul]
-  congr 1
-  rw [← MvPolynomial.iterate_pderiv_toMvPolynomial]
-  induction (j : ℕ) with
-  | zero => rfl
-  | succ k ih => rw [iteratedPDerivAt, ih, Function.iterate_succ_apply']
-
-private theorem strictInterl_betaProduct_one_of_posLeadingCoeff {f h g : ℝ[X]}
-    (hfh : StrictInterl f h) (hfpos : HasPosLeadingCoeff f) (hhpos : HasPosLeadingCoeff h)
-    (hg : IsRealRootedIn (Icc (-1) 0) g) (hgpos : HasPosLeadingCoeff g) :
-    StrictInterl (betaProduct 1 g f) (betaProduct 1 g h) := by
-  have hpos {p : ℝ[X]} (hp : HasPosLeadingCoeff p) :
-      HasPosLeadingCoeff (betaProduct 1 g p) :=
-    leadingCoeff_derivProduct_pos natDegree_X_mul_X_add_one_le
-      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-      (betaCoeff_zero 1) (betaCoeff_nonneg one_pos) hg.ne_zero hp.ne_zero hgpos hp
-  have hb : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial h f) :=
-    hermiteBiehlerForwardPos hhpos hfpos hfh
-  have hmv : MvUpperHalfPlaneStable ((hermiteBiehlerPolynomial h f).toMvPolynomial ()) := by
-    intro z hz
-    rw [MvPolynomial.eval_toMvPolynomial]
-    exact hb (z ()) (hz ())
-  have hout := hmv.diamondProductAt () hg
-  rw [diamondProductAt_toMvPolynomial, complexificationLinearMap_hermiteBiehler] at hout
-  have hstable : IsUpperHalfPlaneStable
-      (hermiteBiehlerPolynomial (betaProduct 1 g h) (betaProduct 1 g f)) := by
-    intro z hz
-    simpa only [MvPolynomial.eval_toMvPolynomial, derivProductLinearMap_apply, betaProduct] using
-      (hout (fun _ => z) (fun _ => hz))
-  by_cases hd : 1 ≤ (betaProduct 1 g h).natDegree
-  · exact strictInterl_of_stable_general (hpos hhpos) (hpos hfpos) hstable hd
-  · have hh0 : (betaProduct 1 g h).natDegree = 0 := by lia
-    have hf0 : (betaProduct 1 g f).natDegree = 0 := by
-      have := (natDegree_shape_of_stable (hpos hhpos) (hpos hfpos) hstable).1
-      lia
-    exact StrictInterl.of_degree_zero_degree_zero (hpos hfpos).ne_zero
-      (Splits.of_natDegree_le_one (by lia)) (hpos hhpos).ne_zero
-      (Splits.of_natDegree_le_one (by lia)) hf0 hh0
+  exact derivProductAt_toMvPolynomial q (X * (X + 1)) (betaCoeff 1) g p
 
 /-- Fixed-kernel diamond multiplication preserves directed weak interlacing, including
 repeated and common roots. All three polynomials may have either leading sign. -/
 theorem StrictInterl.betaProduct_one {f h g : ℝ[X]} (hfh : StrictInterl f h)
     (hg : IsRealRootedIn (Icc (-1) 0) g) :
     StrictInterl (betaProduct 1 g f) (betaProduct 1 g h) := by
-  let a := f.leadingCoeff⁻¹
-  let b := h.leadingCoeff⁻¹
-  let c := g.leadingCoeff⁻¹
-  have ha : a ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hfh.1.1)
-  have hb : b ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hfh.2.1.1)
-  have hc : c ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero)
-  have hnorm {p : ℝ[X]} (hp : p ≠ 0) :
-      HasPosLeadingCoeff (C p.leadingCoeff⁻¹ * p) := by
-    change 0 < (C p.leadingCoeff⁻¹ * p).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hp)]
-    exact one_pos
-  have hs := strictInterl_betaProduct_one_of_posLeadingCoeff
-    ((hfh.C_mul_left ha).C_mul_right hb) (hnorm hfh.1.1) (hnorm hfh.2.1.1)
-    (hg.C_mul hc) (hnorm hg.ne_zero)
-  simp only [betaProduct_C_mul_left, betaProduct_C_mul_right] at hs
-  have hscale {p : ℝ[X]} {u v : ℝ} (hu : u ≠ 0) (hv : v ≠ 0) :
-      C (u * v) * (C v⁻¹ * (C u⁻¹ * p)) = p := by
-    rw [← mul_assoc, ← mul_assoc, ← C_mul, ← C_mul]
-    have he : u * v * v⁻¹ * u⁻¹ = 1 := by field_simp
-    rw [he, C_1, one_mul]
-  have hout := (hs.C_mul_left (mul_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero)
-      (leadingCoeff_ne_zero.mpr hfh.1.1))).C_mul_right
-    (mul_ne_zero (leadingCoeff_ne_zero.mpr hg.ne_zero) (leadingCoeff_ne_zero.mpr hfh.2.1.1))
-  simpa only [a, b, c, hscale (leadingCoeff_ne_zero.mpr hg.ne_zero)
-      (leadingCoeff_ne_zero.mpr hfh.1.1),
-    hscale (leadingCoeff_ne_zero.mpr hg.ne_zero) (leadingCoeff_ne_zero.mpr hfh.2.1.1)] using hout
+  exact hfh.betaProduct zero_lt_one hg
 
 /-- Zero-aware directed interlacing is preserved by a nonzero interval kernel. -/
 theorem Interl.betaProduct_one {f h g : ℝ[X]} (hfh : Interl f h)
     (hg : IsRealRootedIn (Icc (-1) 0) g) :
     Interl (betaProduct 1 g f) (betaProduct 1 g h) := by
-  rcases hfh with rfl | rfl | hfh
-  · exact Or.inl (derivProduct_zero_right _ _ _)
-  · exact Or.inr (Or.inl (derivProduct_zero_right _ _ _))
-  · exact (hfh.betaProduct_one hg).toInterl
+  exact hfh.betaProduct zero_lt_one hg
 
 /-- A simple interior diamond kernel preserves coprimality of a genuine strict interlacing
 pair of positive-leading inputs. The positive-degree condition excludes two constants, whose
@@ -210,9 +137,9 @@ theorem StrictInterl.isCoprime_betaProduct_one {f h g : ℝ[X]} (hfh : StrictInt
   apply (hfh.betaProduct_one (hg.mono Ioo_subset_Icc_self)).isCoprime_iff_no_common_root.mpr
   intro r hr
   simp only [betaProduct_C_mul_right] at hs
-  have hAr : (C a * betaProduct 1 g f).IsRoot r := by
+  have hAr : (C a * RealRooted.betaProduct 1 g f).IsRoot r := by
     simp only [IsRoot.def, eval_mul, eval_C, hr.1.eq_zero, mul_zero]
-  have hBr : (C b * betaProduct 1 g h).IsRoot r := by
+  have hBr : (C b * RealRooted.betaProduct 1 g h).IsRoot r := by
     simp only [IsRoot.def, eval_mul, eval_C, hr.2.eq_zero, mul_zero]
   exact hs.not_isRoot_right hAr hBr
 

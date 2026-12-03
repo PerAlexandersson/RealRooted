@@ -162,23 +162,20 @@ private theorem ext_evaluation {p q : Coordinates}
   have hb (a R : ℝ) :
       p.map (eval₂RingHom (eval₂RingHom (algebraMap ℚ ℝ) a) R) =
         q.map (eval₂RingHom (eval₂RingHom (algebraMap ℚ ℝ) a) R) := by
-    apply eq_of_infinite_eval_eq
-    apply Set.infinite_univ.mono
-    intro b _
+    apply Polynomial.funext
+    intro b
     simpa only [evaluation, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using h a R b
   have hR (a : ℝ) :
       (p.coeff i).map (eval₂RingHom (algebraMap ℚ ℝ) a) =
         (q.coeff i).map (eval₂RingHom (algebraMap ℚ ℝ) a) := by
-    apply eq_of_infinite_eval_eq
-    apply Set.infinite_univ.mono
-    intro R _
+    apply Polynomial.funext
+    intro R
     simpa only [coeff_map, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using
       congrArg (fun f : ℝ[X] => f.coeff i) (hb a R)
   have ha : ((p.coeff i).coeff j).map (algebraMap ℚ ℝ) =
       ((q.coeff i).coeff j).map (algebraMap ℚ ℝ) := by
-    apply eq_of_infinite_eval_eq
-    apply Set.infinite_univ.mono
-    intro a _
+    apply Polynomial.funext
+    intro a
     simpa only [coeff_map, coe_eval₂RingHom, eval_map, Set.mem_ofPred_eq] using
       congrArg (fun f : ℝ[X] => f.coeff j) (hR a)
   apply (algebraMap ℚ ℝ).injective

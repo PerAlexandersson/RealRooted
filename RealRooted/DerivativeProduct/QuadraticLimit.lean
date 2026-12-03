@@ -379,12 +379,8 @@ theorem row_splits_of_sq_lt {a : ℝ} (ha : a ^ 2 < 3 / 2) (hm : a ≠ -1) (hp :
     change (scaledSquare (ε m) a).Splits at hsq
     rw [scaledSquare_eq (hepos m).ne'] at hsq
     have hsq' : (betaProduct (ε m) (kernel ((a + 1) / 2))
-        (kernel ((a + 1) / 2))).Splits := hsq.of_dvd (mul_ne_zero (C_ne_zero.mpr (hepos m).ne')
-          (derivProduct_ne_zero natDegree_X_mul_X_add_one_le
-            (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-            (betaCoeff_zero _) (betaCoeff_nonneg (hepos m))
-            (kernel_monic_natDegree _).1.ne_zero (kernel_monic_natDegree _).1.ne_zero))
-          (dvd_mul_left _ _)
+        (kernel ((a + 1) / 2))).Splits :=
+      (splits_mul'.mp hsq).2.resolve_right (C_ne_zero.mpr (hepos m).ne')
     have hc : assocCoeff (ε m)⁻¹ 1 = betaCoeff (ε m) := by
       funext k
       rw [assocCoeff_one_eq_betaCoeff (inv_pos.mpr (hepos m)), inv_inv]

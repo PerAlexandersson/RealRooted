@@ -123,17 +123,13 @@ theorem hasUniqueSimpleDominantRoot_iff_singleton {f : ℂ[X]} :
   constructor
   · rintro ⟨z, hz, hm, hu⟩
     have he : ‖z‖ = f.rootRadius := by
-      have hd : f.natDegree ≠ 0 := by
-        intro h
-        have hc := card_roots' f
-        have hpos := Multiset.card_pos_iff_exists_mem.mpr ⟨z, hz⟩
-        lia
-      obtain ⟨w, hw, hwR⟩ := exists_norm_eq_rootRadius hd
+      apply le_antisymm (norm_le_rootRadius hz)
+      change f.roots.toFinset.sup (fun w => ‖w‖₊) ≤ ‖z‖₊
+      apply Finset.sup_le
+      intro w hw
       by_cases hwz : w = z
-      · simpa only [hwz] using hwR
-      · have hlt := hu w hw hwz
-        have hle := norm_le_rootRadius hz
-        linarith
+      · exact hwz ▸ le_rfl
+      · exact (hu w (Multiset.mem_toFinset.mp hw) hwz).le
     refine ⟨z, Finset.ext fun w => ?_, hm⟩
     rw [mem_dominantRoots, Finset.mem_singleton]
     constructor
@@ -166,34 +162,14 @@ theorem hasUniqueSimpleDominantRoot_iff_rootMultiplicity {f : ℂ[X]}
     simp only [hs, Finset.sum_singleton, hm, one_pow]
   · intro hsum
     obtain ⟨z, hz⟩ := dominantRoots_nonempty hd
-    have hzpos : 0 < f.rootMultiplicity z := by
+    have hn (w : ℂ) (hw : w ∈ f.dominantRoots) : f.rootMultiplicity w ^ 2 ≠ 0 := by
       rw [← count_roots]
-      exact Multiset.count_pos.mpr (mem_dominantRoots.mp hz).1
-    have hzle : f.rootMultiplicity z ^ 2 ≤ 1 := by
-      rw [← hsum]
-      exact Finset.single_le_sum (f := fun w => f.rootMultiplicity w ^ 2)
-        (fun w _ => Nat.zero_le _) hz
-    have hzm : f.rootMultiplicity z = 1 := by nlinarith
-    refine ⟨z, Finset.ext fun w => ?_, hzm⟩
-    rw [Finset.mem_singleton]
-    constructor
-    · intro hw
-      by_contra hwz
-      have hwpos : 0 < f.rootMultiplicity w := by
-        rw [← count_roots]
-        exact Multiset.count_pos.mpr (mem_dominantRoots.mp hw).1
-      have hp : ({z, w} : Finset ℂ) ⊆ f.dominantRoots := by
-        intro v hv
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hv
-        rcases hv with rfl | rfl
-        · exact hz
-        · exact hw
-      have hle := Finset.sum_le_sum_of_subset_of_nonneg hp
-        (f := fun v => f.rootMultiplicity v ^ 2) (fun _ _ _ => Nat.zero_le _)
-      simp only [Finset.sum_pair (Ne.symm hwz), hsum, hzm, one_pow] at hle
-      nlinarith
-    · rintro rfl
-      exact hz
+      exact pow_ne_zero _ (Multiset.count_pos.mpr (mem_dominantRoots.mp hw).1).ne'
+    have hsingle := Finset.sum_le_one_iff.mp hsum.le
+    have hzm := (hsingle z z hz hz (hn z hz) (hn z hz)).2
+    refine ⟨z, Finset.eq_singleton_iff_unique_mem.mpr ⟨hz, ?_⟩, by nlinarith⟩
+    intro w hw
+    exact (hsingle w z hw hz (hn w hw) (hn z hz)).1
 
 /-- Failure of unique simple dominance is equivalent to a repeated largest real product root. -/
 theorem not_hasUniqueSimpleDominantRoot_iff {f : ℂ[X]} (hd : f.natDegree ≠ 0) :
@@ -242,15 +218,8 @@ theorem not_hasUniqueSimpleDominantRoot_iff_of_squarefree {f : ℂ[X]}
     exact Multiset.count_eq_one_of_mem
       (nodup_roots (PerfectField.separable_iff_squarefree.mpr hf))
       (mem_dominantRoots.mp hz).1
-  have he : f.conjugateProduct.rootMultiplicity (↑(f.rootRadius ^ 2) : ℂ) =
-      f.dominantRoots.card := by
-    rw [rootMultiplicity_conjugateProduct]
-    calc
-      _ = ∑ z ∈ f.dominantRoots, (1 : ℕ) := by
-        apply Finset.sum_congr rfl
-        intro z hz
-        rw [hm z hz, one_pow]
-      _ = _ := by simp
-  rw [not_hasUniqueSimpleDominantRoot_iff hd, he, Finset.one_lt_card]
+  rw [not_hasUniqueSimpleDominantRoot_iff hd, rootMultiplicity_conjugateProduct,
+    Finset.sum_congr rfl (fun z hz => by rw [hm z hz, one_pow]),
+    Finset.sum_const, smul_eq_mul, mul_one, Finset.one_lt_card]
 
 end Polynomial

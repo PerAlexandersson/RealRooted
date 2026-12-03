@@ -4,6 +4,8 @@ public import RealRooted.Hermite.PoulainInterlacing
 public import RealRooted.PFPolynomial
 public import RealRooted.FiniteFreeAdditive
 import RealRooted.FiniteFreeAdditive.Preservation
+import RealRooted.FiniteFreeAdditive.RootWindow
+import RealRooted.OperatorMatrix.Directed
 
 /-!
 # Finite-degree tests for constant-coefficient differential operators
@@ -47,44 +49,22 @@ theorem coeff_finiteDifferentialTest_of_le
     (N : ℕ) (h : ℝ[X]) {j : ℕ} (hj : j ≤ N) :
     (finiteDifferentialTest N h).coeff (N - j) =
       (N.descFactorial j : ℝ) * h.coeff j := by
-  rw [finiteDifferentialTest, applyAsDifferentialOperator,
-    Polynomial.finsetSum_coeff]
-  by_cases hh : j ≤ h.natDegree
-  · rw [Finset.sum_eq_single j]
-    · rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative]
-      simp only [nsmul_eq_mul]
-      rw [Nat.sub_add_cancel hj]
-      simp
-      ring
-    · intro k hk hkj
-      rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative]
-      simp only [nsmul_eq_mul]
-      simp [coeff_X_pow, show N - j + k ≠ N by lia]
-    · intro hjnot
-      exact (hjnot (by simpa using Nat.lt_succ_of_le hh)).elim
-  · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_ge hh), mul_zero]
-    apply Finset.sum_eq_zero
-    intro k hk
+  rw [finiteDifferentialTest, applyAsDifferentialOperator_eq_sum_range_right,
+    Polynomial.natDegree_X_pow, Polynomial.finsetSum_coeff]
+  rw [Finset.sum_eq_single_of_mem j (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))]
+  · rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative,
+      Nat.sub_add_cancel hj]
+    simp only [nsmul_eq_mul, Polynomial.coeff_X_pow_self, mul_one]
+    ring
+  · intro k _ hkj
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative]
-    simp only [nsmul_eq_mul]
-    by_cases hkj : k = j
-    · subst k
-      rw [Polynomial.coeff_eq_zero_of_natDegree_lt (Nat.lt_of_not_ge hh)]
-      simp
-    · simp [coeff_X_pow, show N - j + k ≠ N by lia]
+    simp [coeff_X_pow, show N - j + k ≠ N by lia]
 
 /-- The degree-`N` monomial test has degree at most `N`. -/
 theorem natDegree_finiteDifferentialTest_le (N : ℕ) (h : ℝ[X]) :
     (finiteDifferentialTest N h).natDegree ≤ N := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro j hj
-  rw [finiteDifferentialTest, applyAsDifferentialOperator,
-    Polynomial.finsetSum_coeff]
-  apply Finset.sum_eq_zero
-  intro k hk
-  rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative]
-  simp only [nsmul_eq_mul]
-  simp [coeff_X_pow, show j + k ≠ N by lia]
+  simpa only [finiteDifferentialTest, natDegree_X_pow] using
+    natDegree_applyAsDifferentialOperator_le h (X ^ N)
 
 /-- If the degree-`N` test is PF, the symbol coefficients up to `N` are nonnegative. -/
 theorem finiteDifferentialTest_coeff_nonneg
@@ -119,77 +99,26 @@ theorem finiteFreeAdditiveConvolution_finiteDifferentialTest
     (N : ℕ) (h p : ℝ[X]) (hpdeg : p.natDegree ≤ N) :
     finiteFreeAdditiveConvolution N (finiteDifferentialTest N h) p =
       applyAsDifferentialOperator h p := by
-  ext j
-  by_cases hj : j ≤ N
-  · rw [coeff_finiteFreeAdditiveConvolution_of_le N _ _ hj]
-    unfold finiteFreeAdditiveConvolutionCoeff
-    rw [applyAsDifferentialOperator_eq_sum_range_right,
-      Polynomial.finsetSum_coeff]
-    have hterm : ∀ i ∈ Finset.range (N - j + 1),
-        finiteFreeAdditiveConvolutionGamma N i (N - j - i) *
-              (finiteDifferentialTest N h).coeff (N - i) *
-            p.coeff (N - (N - j - i)) =
-          h.coeff i * (j + i).descFactorial i * p.coeff (j + i) := by
-      intro i hi
-      have hi' : i ≤ N - j := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-      have hiN : i ≤ N := hi'.trans (Nat.sub_le N j)
-      rw [coeff_finiteDifferentialTest_of_le N h hiN,
-        finiteFreeAdditiveConvolutionGamma_eq_descFactorial_ratio N i
-          (N - j - i) (by lia)]
-      have hfallN : (N.descFactorial i : ℝ) ≠ 0 := by
-        exact_mod_cast Nat.ne_of_gt (Nat.descFactorial_pos.mpr hiN)
-      have hfallRest : (N.descFactorial (N - j - i) : ℝ) ≠ 0 := by
-        exact_mod_cast Nat.ne_of_gt
-          (Nat.descFactorial_pos.mpr (by lia : N - j - i ≤ N))
-      have hsum : i + (N - j - i) = N - j := by lia
-      have hsub : N - (N - j - i) = j + i := by lia
-      have hlen : N - j - (N - j - i) = i := by lia
-      have hfactor := Nat.descFactorial_mul_descFactorial
-        (k := N - j - i) (m := N - j) (n := N) (by lia)
-      rw [hsub, hlen] at hfactor
-      have hfactorR :
-          ((j + i).descFactorial i : ℝ) * N.descFactorial (N - j - i) =
-            N.descFactorial (N - j) := by
-        exact_mod_cast hfactor
-      rw [hsum, hsub]
-      field_simp
-      rw [← hfactorR]
-      ring
-    rw [Finset.sum_congr rfl hterm]
-    simp_rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative]
-    simp only [nsmul_eq_mul]
-    simp only [mul_assoc]
-    let f : ℕ → ℝ := fun i ↦
-      h.coeff i * ((j + i).descFactorial i * p.coeff (j + i))
-    change (Finset.range (N - j + 1)).sum f =
-      (Finset.range (p.natDegree + 1)).sum f
-    rcases le_total (p.natDegree + 1) (N - j + 1) with hle | hle
-    · symm
-      apply Finset.sum_subset (Finset.range_mono hle)
-      intro i hiBig hiSmall
-      have hip : p.natDegree < j + i := by
-        simp only [Finset.mem_range, not_lt] at hiBig hiSmall
-        lia
-      simp [Polynomial.coeff_eq_zero_of_natDegree_lt hip]
-    · apply Finset.sum_subset (Finset.range_mono hle)
-      intro i hiBig hiSmall
-      have hip : p.natDegree < j + i := by
-        simp only [Finset.mem_range, not_lt] at hiBig hiSmall
-        lia
-      simp [Polynomial.coeff_eq_zero_of_natDegree_lt hip]
-  · have hj' : N < j := Nat.lt_of_not_ge hj
-    rw [coeff_finiteFreeAdditiveConvolution_of_gt N _ _ hj']
-    rw [applyAsDifferentialOperator_eq_sum_range_right,
-      Polynomial.finsetSum_coeff]
-    symm
-    apply Finset.sum_eq_zero
-    intro k hk
-    rw [Polynomial.coeff_C_mul, Polynomial.coeff_iterate_derivative]
-    simp only [nsmul_eq_mul]
-    have hpzero : p.coeff (j + k) = 0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
-    rw [hpzero]
-    simp
+  rw [finiteFreeAdditiveConvolution_eq_sum_iterate_derivative N _ hpdeg,
+    applyAsDifferentialOperator_eq_sum_range_right]
+  have hterm (i : ℕ) (hi : i ∈ Finset.range (N + 1)) :
+      C (((N - i).factorial : ℝ) / N.factorial *
+        (finiteDifferentialTest N h).coeff (N - i)) * derivative^[i] p =
+      C (h.coeff i) * derivative^[i] p := by
+    have hiN := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+    rw [coeff_finiteDifferentialTest_of_le N h hiN]
+    have hfactor : ((N - i).factorial : ℝ) * N.descFactorial i = N.factorial := by
+      exact_mod_cast Nat.factorial_mul_descFactorial hiN
+    congr 2
+    have hfac : (N.factorial : ℝ) ≠ 0 := by positivity
+    field_simp
+    linear_combination h.coeff i * hfactor
+  rw [Finset.sum_congr rfl hterm]
+  symm
+  apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hpdeg))
+  intro i _ hi
+  rw [iterate_derivative_eq_zero (by simp only [Finset.mem_range, not_lt] at hi; lia),
+    mul_zero]
 
 /-- A constant-coefficient differential operator preserves PF polynomials
 through degree `N` exactly when its image of `X ^ N` is PF. -/
@@ -232,18 +161,9 @@ nonnegative multiple of its right member remains in the PF cone. -/
 theorem isPFPolynomial_X_mul_add_C_mul {f g : ℝ[X]}
     (hf : IsPFPolynomial f) (hg : IsPFPolynomial g) (hfg : Interl f g)
     {a : ℝ} (ha : 0 ≤ a) : IsPFPolynomial (X * f + C a * g) := by
-  have hinterl := interl_X_mul_add_C_mul hf hg hfg ha
-  have hnn : HasNonnegCoeffs (X * f + C a * g) :=
-    hf.X_mul.hasNonnegCoeffs.add (hasNonnegCoeffs_C_mul ha hg.hasNonnegCoeffs)
-  by_cases hf0 : f = 0
-  · rw [hf0, mul_zero, zero_add]
-    exact IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_C_mul ha hg.hasNonnegCoeffs)
-      ((Polynomial.Splits.C a).mul hg.splits)
-  rcases hinterl with hleft0 | hright0 | hstrict
-  · exact False.elim (hf0 hleft0)
-  · simpa [hright0] using IsPFPolynomial.zero
-  · exact IsPFPolynomial.of_realRooted_nonneg hnn hstrict.2.1.2
+  have horder := (interl_iff_interl_X_mul hf hg).mp hfg
+  simpa only [add_comm] using ((IsPFPolynomial.of_C_nonneg ha).mul hg).add_of_interl
+    hf.X_mul (horder.C_mul_left_of_nonneg ha)
 
 /-- Recurrence form of the ordered-pair step for two differential symbols. -/
 theorem differentialRecurrence_isPFPolynomial_and_interl {h k p : ℝ[X]}

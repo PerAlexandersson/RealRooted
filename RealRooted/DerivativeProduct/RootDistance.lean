@@ -1,5 +1,7 @@
 module
 
+import RealRooted.DerivativeProduct.BetaDiameter
+import RealRooted.DerivativeProduct.BetaRootDistance
 public import RealRooted.RootDistance
 public import RealRooted.DerivativeProduct.RootSums
 public import RealRooted.DerivativeProduct.DiamondFinite
@@ -41,15 +43,8 @@ theorem rootDistance_betaProduct_one_mul_le {p f h : ℝ[X]}
     ((p.natDegree + f.natDegree : ℕ) : ℝ) *
         rootDistance (betaProduct 1 p f) (betaProduct 1 p h) ≤
       f.natDegree * rootDistance f h := by
-  apply rootDistance_map_mul_le (S := Icc (-1 : ℝ) 0)
-    (T := betaProduct 1 p) (b := p.natDegree * p.roots.sum - p.natDegree * f.natDegree)
-    (by positivity) ?_ ?_ hf hh rfl hd.symm
-  · intro u v hu hv _ _ huv
-    exact huv.betaProduct_one hp hu.ne_zero hv.ne_zero hu.splits hv.splits
-  · intro u hu hud
-    have hs := roots_sum_betaProduct_one hp hu
-    rw [hud] at hs
-    nlinarith [hs]
+  simpa only [add_assoc, add_sub_cancel_left, Nat.cast_add] using
+    rootDistance_betaProduct_mul_le zero_lt_one hp hf hh hd
 
 /-- The two-factor diamond distance bound, multiplied by the common output degree. -/
 theorem rootDistance_betaProduct_one_le {f h p q : ℝ[X]}
@@ -61,24 +56,8 @@ theorem rootDistance_betaProduct_one_le {f h p q : ℝ[X]}
     ((f.natDegree + p.natDegree : ℕ) : ℝ) *
         rootDistance (betaProduct 1 f p) (betaProduct 1 h q) ≤
       f.natDegree * rootDistance f h + p.natDegree * rootDistance p q := by
-  have hfp := betaProduct_isRealRootedIn_Icc one_pos hf hp
-  have hhp := betaProduct_isRealRootedIn_Icc one_pos hh hp
-  have hhq := betaProduct_isRealRootedIn_Icc one_pos hh hq
-  have htri := rootDistance_triangle
-    (f := betaProduct 1 f p) (g := betaProduct 1 h p) (h := betaProduct 1 h q)
-    (by rw [← hfp.splits.natDegree_eq_card_roots, ← hhp.splits.natDegree_eq_card_roots,
-        natDegree_betaProduct_one hf.ne_zero hp.ne_zero,
-        natDegree_betaProduct_one hh.ne_zero hp.ne_zero, hfh])
-    (by rw [← hhp.splits.natDegree_eq_card_roots, ← hhq.splits.natDegree_eq_card_roots,
-        natDegree_betaProduct_one hh.ne_zero hp.ne_zero,
-        natDegree_betaProduct_one hh.ne_zero hq.ne_zero, hpq])
-  have hleft := rootDistance_betaProduct_one_mul_le hp hf hh hfh
-  have hright := rootDistance_betaProduct_one_mul_le hh hp hq hpq
-  rw [betaProduct_comm 1 p f, betaProduct_comm 1 p h, Nat.add_comm] at hleft
-  rw [← hfh] at hright
-  have hscale := mul_le_mul_of_nonneg_left htri
-    (show (0 : ℝ) ≤ ((f.natDegree + p.natDegree : ℕ) : ℝ) by positivity)
-  linarith
+  simpa only [add_assoc, add_sub_cancel_left, Nat.cast_add] using
+    rootDistance_betaProduct_le zero_lt_one hf hh hp hq hfh hpq
 
 /-- The sharp finite diamond estimate, in a form that also covers total degree zero. -/
 theorem rootDistance_diamondProductList_mul_le {fs hs : List ℝ[X]}
@@ -88,36 +67,14 @@ theorem rootDistance_diamondProductList_mul_le {fs hs : List ℝ[X]}
     ((fs.map natDegree).sum : ℝ) *
         rootDistance (diamondProductList fs) (diamondProductList hs) ≤
       (fs.zipWith (fun f h => (f.natDegree : ℝ) * rootDistance f h) hs).sum := by
-  induction hdeg with
-  | nil => simp
-  | @cons f h fs hs hfh hdeg ih =>
-    have hft := fun g hg => hf g (List.mem_cons_of_mem f hg)
-    have hht := fun g hg => hh g (List.mem_cons_of_mem h hg)
-    have hd : (diamondProductList fs).natDegree = (diamondProductList hs).natDegree := by
-      rw [natDegree_diamondProductList (fun g hg => (hft g hg).ne_zero),
-        natDegree_diamondProductList (fun g hg => (hht g hg).ne_zero)]
-      apply congrArg List.sum
-      rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-      exact hdeg
-    have htwo := rootDistance_betaProduct_one_le (hf f (by simp)) (hh h (by simp))
-      (isRealRootedIn_diamondProductList hft) (isRealRootedIn_diamondProductList hht) hfh hd
-    rw [natDegree_diamondProductList (fun g hg => (hft g hg).ne_zero)] at htwo
-    simp only [diamondProductList, List.map_cons, List.sum_cons,
-      List.zipWith_cons_cons] at ⊢
-    linarith [ih hft hht]
+  simpa only [betaProductList_one, add_sub_cancel_left] using
+    rootDistance_betaProductList_mul_le zero_lt_one hdeg hf hh
 
 /-- Dividing the degree weights divides the total weighted root distance. -/
 theorem sum_zipWith_degree_mul_rootDistance_div (fs hs : List ℝ[X]) (N : ℝ) :
     (fs.zipWith (fun f h => (f.natDegree : ℝ) / N * rootDistance f h) hs).sum =
       (fs.zipWith (fun f h => (f.natDegree : ℝ) * rootDistance f h) hs).sum / N := by
-  induction fs generalizing hs with
-  | nil => simp
-  | cons f fs ih =>
-    cases hs with
-    | nil => simp
-    | cons h hs =>
-      simp only [List.zipWith_cons_cons, List.sum_cons, ih, add_div]
-      ring
+  simpa only [add_sub_cancel_left] using sum_zipWith_betaWeight_mul_rootDistance_div 1 fs hs N
 
 /-- The finite diamond distance bound with the exact factor `deg(fᵢ) / N`, for `N > 0`. -/
 theorem rootDistance_diamondProductList_le {fs hs : List ℝ[X]}
@@ -128,9 +85,8 @@ theorem rootDistance_diamondProductList_le {fs hs : List ℝ[X]}
     rootDistance (diamondProductList fs) (diamondProductList hs) ≤
       (fs.zipWith (fun f h => (f.natDegree : ℝ) / (fs.map natDegree).sum *
         rootDistance f h) hs).sum := by
-  rw [sum_zipWith_degree_mul_rootDistance_div,
-    le_div_iff₀ (by exact_mod_cast Nat.pos_of_ne_zero hN)]
-  simpa only [mul_comm] using rootDistance_diamondProductList_mul_le hdeg hf hh
+  simpa only [betaProductList_one, add_sub_cancel_left] using
+    rootDistance_betaProductList_le zero_lt_one hdeg hf hh hN
 
 namespace Poisson
 

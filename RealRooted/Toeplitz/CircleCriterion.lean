@@ -279,15 +279,15 @@ theorem boundary_identity (S g : ℝ[T;T⁻¹]) (n : ℕ)
     apply Finset.sum_congr rfl
     intro j hj
     obtain ⟨hj1, hjn⟩ := hg j hj
-    by_cases h1 : j = 1 <;> by_cases hn : j = n
-    · simp_all [sub_mul]
-    · have hnext : S.coeff (j + 1) = 0 := hz _ (by lia) (by lia)
-      simp_all
-    · have hprev : S.coeff (j - 1) = 0 := hz _ (by lia) (by lia)
-      simp_all
-    · have hprev : S.coeff (j - 1) = 0 := hz _ (by lia) (by lia)
-      have hnext : S.coeff (j + 1) = 0 := hz _ (by lia) (by lia)
-      simp_all
+    have hprev : S.coeff (j - 1) = if j = 1 then 1 else 0 := by
+      split_ifs with h
+      · simpa only [h, sub_self] using hS
+      · exact hz _ (by lia) (by lia)
+    have hnext : S.coeff (j + 1) = if j = n then S.coeff (n + 1) else 0 := by
+      split_ifs with h
+      · rw [h]
+      · exact hz _ (by lia) (by lia)
+    simp only [hprev, hnext, sub_mul, ite_mul, one_mul, zero_mul]
   rw [he, Finsupp.sum_sub]
   simp only [Finsupp.sum, Finset.sum_ite_eq', Finsupp.mem_support_iff]
   split_ifs <;> simp_all

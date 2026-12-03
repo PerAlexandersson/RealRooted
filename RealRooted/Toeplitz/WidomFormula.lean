@@ -182,36 +182,24 @@ private theorem det_restricted_vandermonde_ne_zero {K : Type*} [Field K] {r s : 
   let D : Matrix (Fin s) (Fin s) K := Matrix.of fun i j =>
     α (eC i) ^ (s - 1 - j.val)
   have hblock : M.submatrix e finSumFinEquiv = Matrix.fromBlocks A 0 0 D := by
-    ext i j
-    cases i with
-    | inl i =>
-      cases j with
-      | inl j =>
-        have hj : r + s - 1 - j.val = s + (r - 1 - j.val) := by have := j.isLt; lia
-        simp only [Matrix.submatrix_apply, M, Matrix.of_apply, e, Equiv.trans_apply,
-          Equiv.sumCongr_apply, Sum.map_inl, Equiv.sumCompl_apply_inl,
-          finSumFinEquiv_apply_left, Fin.val_castAdd, j.isLt, (eI i).property,
-          ite_true, Matrix.fromBlocks_apply₁₁, A, hj, pow_add]
-      | inr j =>
-        have hj : ¬r + j.val < r := by lia
-        simp only [Matrix.submatrix_apply, M, Matrix.of_apply, e, Equiv.trans_apply,
-          Equiv.sumCongr_apply, Sum.map_inl, Equiv.sumCompl_apply_inl,
-          finSumFinEquiv_apply_right, Fin.val_natAdd, hj, (eI i).property,
-          iff_true, ite_false, Matrix.fromBlocks_apply₁₂, Matrix.zero_apply]
-    | inr i =>
-      cases j with
-      | inl j =>
-        simp only [Matrix.submatrix_apply, M, Matrix.of_apply, e, Equiv.trans_apply,
-          Equiv.sumCongr_apply, Sum.map_inr, Equiv.sumCompl_apply_inr,
-          finSumFinEquiv_apply_left, Fin.val_castAdd, j.isLt, (eC i).property,
-          iff_false, not_true_eq_false, ite_false, Matrix.fromBlocks_apply₂₁, Matrix.zero_apply]
-      | inr j =>
-        have hj : ¬r + j.val < r := by lia
-        have he : r + s - 1 - (r + j.val) = s - 1 - j.val := by lia
-        simp only [Matrix.submatrix_apply, M, Matrix.of_apply, e, Equiv.trans_apply,
-          Equiv.sumCongr_apply, Sum.map_inr, Equiv.sumCompl_apply_inr,
-          finSumFinEquiv_apply_right, Fin.val_natAdd, hj, (eC i).property,
-          ite_true, Matrix.fromBlocks_apply₂₂, D, he]
+    refine Matrix.ext fun i j => ?_
+    have heI (i : Fin r) : (eI i).val ∈ I := (eI i).property
+    have heC (i : Fin s) : (eC i).val ∉ I := (eC i).property
+    cases i <;> cases j <;>
+      simp only [Matrix.submatrix_apply, M, Matrix.of_apply, e, Equiv.trans_apply,
+        Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.sumCompl_apply_inl,
+        Equiv.sumCompl_apply_inr, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
+        Fin.val_castAdd, Fin.val_natAdd, heI, heC, iff_true, iff_false,
+        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, A, D]
+    · rename_i i j
+      rw [ite_eq_left j.isLt, show r + s - 1 - j.val = s + (r - 1 - j.val) by lia, pow_add]
+    · rw [ite_eq_right (by lia)]
+    · rename_i i j
+      rw [ite_eq_right (not_not.mpr j.isLt)]
+    · rw [ite_eq_left (by lia)]
+      congr 1
+      lia
   have hA : A.det ≠ 0 := by
     change (Matrix.of fun i j : Fin r =>
       (fun i => α (eI i) ^ s) i * (Matrix.of fun i j : Fin r =>

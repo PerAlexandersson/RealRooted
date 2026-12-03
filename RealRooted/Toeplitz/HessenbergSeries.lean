@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 import RealRooted.Mathlib.LinearAlgebra.Matrix.Determinant.Hessenberg
 import Mathlib.RingTheory.PowerSeries.WellKnown
 public import Mathlib.LinearAlgebra.Lagrange
+import RealRooted.Toeplitz.BandedCollision
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Tactic
 
@@ -202,11 +203,8 @@ private theorem coeff_invOfUnit_eq_sum {K ι : Type*} [Field K]
       simpa only [Lagrange.interpolate_apply, Pi.one_apply, map_one, one_mul] using
         Lagrange.interpolate_one hz hs
     simp only [Polynomial.coeToPowerSeries.ringHom_apply, hi, Polynomial.coe_one]
-  have heq : F = PowerSeries.invOfUnit (p : PowerSeries K) 1 := by
-    calc
-      F = F * ((p : PowerSeries K) * PowerSeries.invOfUnit (p : PowerSeries K) 1) := by
-        rw [PowerSeries.mul_invOfUnit _ _ (by simpa using hp), mul_one]
-      _ = _ := by rw [← mul_assoc, hmul, one_mul]
+  have heq : F = PowerSeries.invOfUnit (p : PowerSeries K) 1 :=
+    left_inv_eq_right_inv hmul (PowerSeries.mul_invOfUnit _ _ (by simpa using hp))
   rw [← heq]
   simp only [F, map_sum, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk]
 
@@ -232,29 +230,9 @@ theorem eq_one_of_hessenberg_roots_proportional {K : Type*} [Field K]
     (hu : ∀ t ∈ S, Q.eval (u t) = t * u t)
     (hv : ∀ t ∈ S, Q.eval (v t) = t * v t)
     (hc : ∀ t ∈ S, v t = c * u t) : c = 1 := by
-  have hun (t : K) (ht : t ∈ S) : u t ≠ 0 := by
-    intro h
-    have he := hu t ht
-    simp only [h, ← Polynomial.coeff_zero_eq_eval_zero, hQ, mul_zero] at he
-    exact one_ne_zero he
-  have hinj : Set.InjOn u S := by
-    intro x hx y hy hxy
-    apply mul_right_cancel₀ (hun y hy)
-    rw [← hu y hy, ← hxy, hu x hx, hxy]
-  let p := Q.comp (C c * X) - C c * Q
-  have heval (t : K) (ht : t ∈ S) : p.IsRoot (u t) := by
-    change p.eval (u t) = 0
-    simp only [p, Polynomial.eval_sub, Polynomial.eval_comp, Polynomial.eval_mul,
-      Polynomial.eval_C, Polynomial.eval_X]
-    rw [← hc t ht, hv t ht, hc t ht, hu t ht]
-    ring
-  have hp : p = 0 := Polynomial.eq_zero_of_infinite_isRoot p
-    ((hS.image hinj).mono (by rintro _ ⟨t, ht, rfl⟩; exact heval t ht))
-  have he := congrArg (fun q : K[X] => q.eval 0) hp
-  simp only [p, Polynomial.eval_sub, Polynomial.eval_comp, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_X, mul_zero, ← Polynomial.coeff_zero_eq_eval_zero,
-    hQ, mul_one, Polynomial.eval_zero] at he
-  exact (sub_eq_zero.mp he).symm
+  simpa only [pow_one] using pow_eq_one_of_banded_roots_proportional Q one_ne_zero
+    (hQ.trans_ne one_ne_zero) hS u v c
+    (by simpa only [pow_one] using hu) (by simpa only [pow_one] using hv) hc
 
 /-- Only finitely many spectral parameters of a normalized Hessenberg symbol have a multiple
 inverse root. They are critical values of `Q(z) / z`; the critical polynomial has constant
