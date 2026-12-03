@@ -67,7 +67,7 @@ theorem exponentialKernelRow_eq_sum {B : PowerSeries ℝ}
     exponentialKernelRow B n = ∑ k ∈ range (n + 1),
       C ((n.factorial : ℝ) * (k.factorial : ℝ)⁻¹ * PowerSeries.coeff n (B ^ k)) * X ^ k := by
   rw [exponentialKernelRow, factorialCoeff, exponentialKernel,
-    PowerSeries.coeff_subst_eq_sum_range _ _ (constantCoeff_kernelArgument hB), mul_sum]
+    PowerSeries.coeff_subst_eq_sum_range_mul _ _ (constantCoeff_kernelArgument hB), mul_sum]
   apply sum_congr rfl
   intro k _
   rw [PowerSeries.coeff_exp, rat_factorial_inv, mul_pow, ← map_pow,
