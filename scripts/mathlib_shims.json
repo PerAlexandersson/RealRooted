@@ -2414,16 +2414,6 @@
     },
     {
       "sources": [
-        "RealRooted/Mathlib/RingTheory/MvPolynomial/Homogeneous.lean"
-      ],
-      "modules": [
-        "Mathlib.RingTheory.MvPolynomial.Homogeneous"
-      ],
-      "note": "Speculative target module generated from the shim tree; no upstream PR or attribution has been recorded yet.",
-      "speculative": true
-    },
-    {
-      "sources": [
         "RealRooted/Mathlib/RingTheory/MvPolynomial/Hyperbolic.lean"
       ],
       "modules": [
@@ -2770,16 +2760,6 @@
         "Mathlib.Combinatorics.Enumerative.Partition.Dominance"
       ],
       "note": "Partition dominance and conjugation reversal; no upstream attribution recorded.",
-      "speculative": true
-    },
-    {
-      "sources": [
-        "RealRooted/Mathlib/RingTheory/MvPolynomial/Symmetric/Homogeneous.lean"
-      ],
-      "modules": [
-        "Mathlib.RingTheory.MvPolynomial.Symmetric.Homogeneous"
-      ],
-      "note": "Speculative target module generated from the shim tree; no upstream PR or attribution has been recorded yet.",
       "speculative": true
     },
     {

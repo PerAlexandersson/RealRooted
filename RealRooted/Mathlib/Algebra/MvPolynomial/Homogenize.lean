@@ -6,6 +6,7 @@ Authors: Per Alexandersson
 module
 
 public import RealRooted.Mathlib.Algebra.MvPolynomial.Nonnegative
+import TauCeti.RingTheory.MvPolynomial.Homogeneous
 public import RealRooted.Mathlib.Algebra.MvPolynomial.PDeriv
 public import RealRooted.Mathlib.Algebra.MvPolynomial.Specialize
 
@@ -258,15 +259,6 @@ homogeneous component of the source. -/
     (optionEquivLeft R σ (ordinaryHomogenization p d)).coeff 0 =
       homogeneousComponent d p := by
   simpa using optionEquivLeft_ordinaryHomogenization_coeff p d 0
-
-/-- Taking a homogeneous component commutes with a coefficient map. -/
-theorem map_homogeneousComponent {σ R S : Type*}
-    [CommSemiring R] [CommSemiring S] (f : R →+* S)
-    (k : ℕ) (p : MvPolynomial σ R) :
-    map f (homogeneousComponent k p) = homogeneousComponent k (map f p) := by
-  ext m
-  simp only [coeff_map, coeff_homogeneousComponent]
-  split <;> simp
 
 /-- Ordinary homogenization commutes with a coefficient map. -/
 theorem map_ordinaryHomogenization {σ R S : Type*}

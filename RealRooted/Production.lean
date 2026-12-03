@@ -1349,7 +1349,6 @@ public import RealRooted.Mathlib.Order.Fin.Tuple
 public import RealRooted.Mathlib.Probability.CoeffDistribution
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.BooleanSwapOrbit
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.EulerIdentity
-public import RealRooted.Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.Hyperbolic
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.Symmetric
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.Symmetric.CompleteHomogeneous
@@ -2069,7 +2068,6 @@ public import RealRooted.CoefficientShape.RowCLT
 public import RealRooted.Mathlib.Analysis.Complex.Polynomial.SzaszMultivariate
 public import RealRooted.Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 public import RealRooted.Mathlib.RingTheory.MvPolynomial.DividedDifference
-public import RealRooted.Mathlib.RingTheory.MvPolynomial.Symmetric.Homogeneous
 public import RealRooted.MultiplierSequence.InvPochhammerSimple
 public import RealRooted.Applications.OEIS.ClosedFormRows
 public import RealRooted.MultivariateStability.MorrisOperator
@@ -2710,7 +2708,29 @@ public import RealRooted.DerivativeProduct.QuadraticSquareRootSum
 public import RealRooted.Toeplitz.HessenbergCollisions
 public import RealRooted.Toeplitz.HessenbergSpectrum
 public import RealRooted.Toeplitz.HessenbergTie
+public import RealRooted.ConjugateProduct.CubicClassification
+public import RealRooted.ConjugateProduct.CubicGeometry
+public import RealRooted.ConjugateProduct.CubicParameters
+public import RealRooted.ConjugateProduct.CubicVieta
+public import RealRooted.ConjugateProduct.SignCompilation
+public import RealRooted.ConjugateProduct.SignPatterns
+public import RealRooted.ConjugateProduct.SignSpectral
 public import RealRooted.DerivativeProduct.BetaDiameter
+public import RealRooted.DerivativeProduct.OrderedBellComparison
+public import RealRooted.DerivativeProduct.OrderedBellEmpirical
+public import RealRooted.DerivativeProduct.OrderedBellTransport
+public import RealRooted.DerivativeProduct.OrderedBellWasserstein
+public import RealRooted.DerivativeProduct.QuadraticLimit.OddRoots
+public import RealRooted.DerivativeProduct.QuadraticLimit.Sufficiency
+public import RealRooted.DerivativeProduct.QuadraticLimit.ThirdRow
+public import RealRooted.DerivativeProduct.RootEnvelope
+public import RealRooted.DerivativeProduct.RootEnvelopeJacobi
+public import RealRooted.DerivativeProduct.RootEnvelopeLaguerre
+public import RealRooted.Toeplitz.BandedDominance
+public import RealRooted.Toeplitz.BandedLimits
+public import RealRooted.Toeplitz.BandedRoots
+public import RealRooted.Toeplitz.BandedSchur
+public import RealRooted.Toeplitz.WidomFormula
 
 /-!
 # RealRooted production umbrella
