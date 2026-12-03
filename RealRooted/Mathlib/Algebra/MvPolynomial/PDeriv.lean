@@ -35,8 +35,10 @@ theorem coeff_iterate_pderiv_eq_zero_of_degreeOf_lt
           Nat.add_assoc, Nat.add_comm 1 k] using h
       rw [ih _ hd, zero_mul]
 
-/-- The partial derivative of a numeral constant is zero. -/
-@[simp] theorem pderiv_ofNat {R σ : Type*} [CommSemiring R]
+/-- The partial derivative of a numeral constant is zero. Once Tau Ceti's general
+`Derivation.map_ofNat` is imported, `simp` proves this directly; the lemma stays `simp` for
+files that do not import it. -/
+@[simp, nolint simpNF] theorem pderiv_ofNat {R σ : Type*} [CommSemiring R]
     (i : σ) (n : Nat) [n.AtLeastTwo] :
     pderiv i (ofNat(n) : MvPolynomial σ R) = 0 := by
   rw [← map_ofNat (C : R →+* MvPolynomial σ R) n]

@@ -3013,3 +3013,15 @@ public import RealRooted.PowerSeries.CubicLaurentCoefficients
 public import RealRooted.PowerSeries.CubicLaurentLogarithm
 public import RealRooted.PowerSeries.CubicLogarithmCoefficients
 public import RealRooted.RootCounting.CubicSignGrid
+public import RealRooted.ConjugateProduct.DegreeGapCircle
+public import RealRooted.ConjugateProduct.DegreeGapContinuity
+public import RealRooted.ConjugateProduct.DegreeGapGeneral
+public import RealRooted.ConjugateProduct.DegreeGapQuotient
+public import RealRooted.ConjugateProduct.FirstOrderFullChain
+public import RealRooted.ConjugateProduct.FirstOrderFullContainment
+public import RealRooted.ConjugateProduct.FirstOrderFullPerturbation
+public import RealRooted.ConjugateProduct.FirstOrderFullRows
+public import RealRooted.ConjugateProduct.FirstOrderFullSchurRows
+public import RealRooted.ConjugateProduct.FirstOrderFullSylvester
+public import RealRooted.ConjugateProduct.FirstOrderGuardDifferential
+public import RealRooted.ConjugateProduct.FirstOrderGuardSchur
