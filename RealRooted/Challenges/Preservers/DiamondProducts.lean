@@ -4,8 +4,10 @@ public import RealRooted.DerivativeProduct.Diamond
 public import RealRooted.DerivativeProduct.DiamondExamples
 public import RealRooted.DerivativeProduct.DiamondInterlacing
 public import RealRooted.DerivativeProduct.DiamondMultiplicity
+public import RealRooted.DerivativeProduct.DiamondPairs
 public import RealRooted.DerivativeProduct.DiamondPower
 public import RealRooted.DerivativeProduct.DiamondRecurrence
+public import RealRooted.DerivativeProduct.DiamondRootCount
 public import RealRooted.DerivativeProduct.DiamondStability
 public import RealRooted.DerivativeProduct.DiamondStrict
 public import RealRooted.DerivativeProduct.Kernel
@@ -68,6 +70,20 @@ label = "Interior source roots give simple interior image roots, allowing repeat
 name = "RealRooted.forall_isRealRootedIn_scaling_diamondPowMap_Icc_iff"
 module = "RealRooted.DerivativeProduct.DiamondExamples"
 label = "The sharp quadratic scaling threshold is c ≥ 4"
+[[theorems]]
+name = "RealRooted.StrictInterl.betaProduct_one_of_two_pairs"
+module = "RealRooted.DerivativeProduct.DiamondPairs"
+label = "Two equal-degree interval interlacing pairs can vary simultaneously"
+
+[[theorems]]
+name = "RealRooted.abs_rootCDF_diamondProductList_sub_le"
+module = "RealRooted.DerivativeProduct.DiamondRootCount"
+label = "The empirical root-CDF distance is at most D/N"
+
+[[theorems]]
+name = "RealRooted.exists_rootCDF_diamondProductList_endpoints"
+module = "RealRooted.DerivativeProduct.DiamondRootCount"
+label = "The D/N bound is attained for every prescribed list of factor degrees"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -100,6 +116,26 @@ scaling family $g=cx(x+1)$ preserves $[-1,0]$ exactly when $c\geq4$.
 The Chebyshev kernels $(T_d(2x+1)-1)/2$ realize every positive differential order.
 For order greater than one the row degree gap prevents ordinary consecutive interlacing.
 The general weighted preservation theorem is [@Branden2006, Thm. 3.11].
+
+
+For positive-leading polynomials rooted in $[-1,0]$, we prove
+$$
+ f\preceq h,\quad p\preceq q,\quad
+ \deg f=\deg h,\quad\deg p=\deg q
+ \quad\Longrightarrow\quad f\diamond p\preceq h\diamond q.
+$$
+The relation is directed weak interlacing, including repeated and endpoint roots.
+The two pairs may have different degrees, including zero. For finite products of
+factors with corresponding degrees $d_i$ and positive total degree $N=\sum_i d_i$,
+put $D=\max_i d_i$. Their empirical root distribution functions satisfy
+$$
+ \sup_t|F_{\diamond_i f_i}(t)-F_{\diamond_i h_i}(t)|\leq D/N.
+$$
+The bound is attained for every prescribed degree list by the factors $(x+1)^{d_i}$
+and $x^{d_i}$. These results are recorded in
+[RealRooted #2368](https://github.com/PerAlexandersson/RealRooted/issues/2368).
+The [associative family](rr:associative-derivative-products) extends the simultaneous-pair
+result to $0<\beta\leq1$ and gives sharp source domains.
 
 ## References
 
