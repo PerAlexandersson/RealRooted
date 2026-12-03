@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **192 IDs**; **28 formalized**, **152 shells**, **1 fragments**, and **11 documented-only**.
+Current totals: **195 IDs**; **32 formalized**, **151 shells**, **1 fragments**, and **11 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -81,6 +81,7 @@ Current totals: **192 IDs**; **28 formalized**, **152 shells**, **1 fragments**,
 | A094503 | `shell` | The rows of OEIS and have a summand of degree one more than the claimed<br>OEIS , whose degree law is `n / 2`.<br>+5 additional test intents | `rr_row_splits` | `d`, `f`, `h`, `hlocal`, `k`, `leadingCoeff`, `m`, `q`, `r`, `rho`, `terms` | concrete row definition and proofs of the listed certificates |
 | A098158 | `shell` | ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces` | `via` | concrete row definition and proofs of the listed certificates |
 | A099605 | `shell` | The parity-lifted downstream recurrence for OEIS .<br>Split-row transfer for the parity-factored order-four presentation. | `rr_row_leadingCoeff_pos`, `rr_row_model`, `rr_row_natDegree`, `rr_row_nonneg_coeffs` | `derivative`, `f`, `h`, `h0`, `h1`, `h2`, `h3`, `hdeg`, `hrhi`, `hrlo`, `hscaled`, `ih`, `k`, `leadingCoeff`, `m`, `n`, `r`, `roots`, `s`, `u`, `v` | concrete row definition and proofs of the listed certificates |
+| A099759 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A101280 | `shell` | The recurrence defining the row polynomials.<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_natDegree`, `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A101343 | `shell` | example requires the exact rows-zero-through-eight fit `rho = 1`.<br>The recurrence defining the row polynomials.<br>+8 additional test intents | `rr_row_cancel`, `rr_row_leadingCoeff_pos`, `rr_row_natDegree`, `rr_row_natDegree_leadingCoeff_pos` | `leadingCoeff`, `n`, `via` | concrete row definition and proofs of the listed certificates |
 | A101842 | `documented` | The recurrence from .<br>The recurrence is split in every row.<br>+1 additional test intents | none | not recorded | executable tactic route and its certificates |
@@ -102,6 +103,7 @@ Current totals: **192 IDs**; **28 formalized**, **152 shells**, **1 fragments**,
 | A111910 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A112493 | `shell` | Ward-type rows: `v_n(t) = t(1 + t)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A114123 | `formalized` | copied from the downstream row recurrence. | none | not recorded | none |
+| A114580 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A116088 | `documented` | copied from the downstream row recurrence. | none | not recorded | executable tactic route and its certificates |
 | A116089 | `documented` | copied from the downstream row recurrence. | none | not recorded | executable tactic route and its certificates |
 | A118884 | `shell` | Periodic growth with period four and a lag of changing sign ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_natDegree`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
@@ -137,6 +139,7 @@ Current totals: **192 IDs**; **28 formalized**, **152 shells**, **1 fragments**,
 | A156289 | `shell` | The downstream rows.<br>def : ℕ → ℝ[X]<br>+7 additional test intents | `rr_row_interlaces` | `thm` | concrete row definition and proofs of the listed certificates |
 | A156308 | `shell` | The downstream recurrence for OEIS .<br>Split-row transfer for the three-lag presentation. | `rr_row_model`, `rr_row_natDegree` | `heq`, `n` | concrete row definition and proofs of the listed certificates |
 | A156919 | `shell` | Dirichlet-eta table: `v_n(t) = 2t(1 - t)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A157012 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A158909 | `shell` | ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A159854 | `shell` | The OEIS polynomial sequence, defined by a product recurrence with a linear factor.<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_product_interlaces`, `rr_product_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A160562 | `shell` | The downstream rows.<br>def : ℕ → ℝ[X]<br>+12 additional test intents | `rr_row_interlaces`, `rr_row_natDegree`, `rr_row_ne_zero`, `rr_row_splits` | `thm` | concrete row definition and proofs of the listed certificates |
@@ -201,7 +204,7 @@ Current totals: **192 IDs**; **28 formalized**, **152 shells**, **1 fragments**,
 | A330798 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+7 additional test intents | `rr_row_natDegree` | `n` | concrete row definition and proofs of the listed certificates |
 | A331333 | `shell` | An ODE with a rational coefficient, and a recurrence written with `1 / 2` ().<br>def : ℕ → ℝ[X]<br>+8 additional test intents | `rr_row_interlaces`, `rr_row_natDegree`, `rr_row_ode` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A334009 | `shell` | The scaled downstream recurrence for OEIS .<br>Split-row transfer for the scaled three-lag presentation. | `rr_row_model` | `heq`, `reverse` | concrete row definition and proofs of the listed certificates |
-| A339000 | `shell` | The downstream recurrence used to regress the remaining degree route.<br>def : ℕ → ℝ[X]<br>+6 additional test intents | `rr_row_natDegree` | `via` | concrete row definition and proofs of the listed certificates |
+| A339000 | `formalized` | The downstream recurrence used to regress the remaining degree route.<br>def : ℕ → ℝ[X]<br>+6 additional test intents | `rr_row_natDegree` | `via` | none |
 | A340620 | `shell` | Total-state recurrence, matching OEIS . | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A357613 | `shell` | The downstream recurrence used to regress the remaining degree route.<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_interlaces`, `rr_row_natDegree` | `via` | concrete row definition and proofs of the listed certificates |
 | A358623 | `documented` | active offset: the recurrence<br>active offset: real-rootedness of all shifted active rows<br>+5 additional test intents | none | `g` | executable tactic route and its certificates |
