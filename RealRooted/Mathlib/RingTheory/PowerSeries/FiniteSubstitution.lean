@@ -26,7 +26,7 @@ theorem coeff_pow_eq_zero_of_lt {R : Type*} [CommRing R]
 
 /-- Only exponents at most the desired coefficient contribute to a formal
 substitution with zero constant term. -/
-theorem coeff_subst_eq_sum_range {R : Type*} [CommRing R]
+theorem coeff_subst_eq_sum_range_mul {R : Type*} [CommRing R]
     (G F : PowerSeries R) (hG : constantCoeff G = 0) (n : ℕ) :
     coeff n (subst G F) =
       ∑ j ∈ Finset.range (n + 1), coeff j F * coeff n (G ^ j) := by
