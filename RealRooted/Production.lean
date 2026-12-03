@@ -2818,6 +2818,16 @@ public import RealRooted.Applications.OEIS.A273717
 public import RealRooted.Applications.OEIS.A273717Coefficients
 public import RealRooted.Applications.OEIS.A361357
 public import RealRooted.BorceaBranden.Applications.CubicStableCoefficient
+public import RealRooted.ConjugateProduct.Containment
+public import RealRooted.ConjugateProduct.FixedFactor
+public import RealRooted.ConjugateProduct.FixedFactorPrepasses
+public import RealRooted.ConjugateProduct.Pencil
+public import RealRooted.ConjugateProduct.Reciprocal
+public import RealRooted.ConjugateProduct.ReciprocalTransform
+public import RealRooted.ConjugateProduct.Rotational
+public import RealRooted.ConjugateProduct.TrinomialCertificate
+public import RealRooted.ConjugateProduct.TrinomialReference
+public import RealRooted.ConjugateProduct.TrinomialScaling
 public import RealRooted.Legendre.Cubic
 public import RealRooted.Legendre.CubicBinomial
 public import RealRooted.Legendre.CubicBounds
