@@ -253,11 +253,17 @@ public import RealRooted.ConjugateProduct.Multiplicity
 public import RealRooted.ConjugateProduct.Newton
 public import RealRooted.ConjugateProduct.Resultant
 public import RealRooted.ConjugateProduct.Support
+public import RealRooted.DerivativeProduct.RootDistance
+public import RealRooted.DerivativeProduct.RootDistanceEquality
+public import RealRooted.DerivativeProduct.RootOrder
+public import RealRooted.DerivativeProduct.RootSums
 public import RealRooted.ExponentialRows.FactoredBipartite
 public import RealRooted.ExponentialRows.SingletonCoefficients
 public import RealRooted.GarloffWagner.SchurProductOrigin
 public import RealRooted.GarloffWagner.SchurProductOriginStrict
 public import RealRooted.MultiplierSequence.FallingSchurOrigin
+public import RealRooted.RootDistance
+public import RealRooted.RootOrder
 public import RealRooted.SimpleRoots.ExceptTransforms
 
 public import RealRooted.Challenges.Roots.RootAmplitude
@@ -2416,6 +2422,9 @@ public import RealRooted.Challenges.Roots.ChebyshevLevels
 public import RealRooted.DerivativeRecurrence.HalfStepLag
 public import RealRooted.DerivativeProduct.Associative
 public import RealRooted.DerivativeProduct.Basic
+public import RealRooted.DerivativeProduct.Commuting
+public import RealRooted.DerivativeProduct.CommutingInterlacing
+public import RealRooted.DerivativeProduct.CommutingIterates
 public import RealRooted.DerivativeProduct.Diamond
 public import RealRooted.DerivativeProduct.Kernel
 public import RealRooted.DerivativeProduct.KernelNecessity
@@ -2647,6 +2656,27 @@ public import RealRooted.DerivativeProduct.KernelSymbol
 public import RealRooted.DerivativeProduct.QuadraticLimit
 public import RealRooted.RootContinuity.SimplePerturbation
 public import RealRooted.Challenges.Preservers.DiamondProducts
+public import RealRooted.ConjugateProduct.Cubic
+public import RealRooted.ConjugateProduct.Evaluation
+public import RealRooted.ConjugateProduct.Hermite
+public import RealRooted.ConjugateProduct.HermiteRootCounts
+public import RealRooted.ConjugateProduct.Quadratic
+public import RealRooted.ConjugateProduct.RootCounts
+public import RealRooted.ConjugateProduct.Signature
+public import RealRooted.ConjugateProduct.Spectral
+public import RealRooted.ConjugateProduct.Trace
+public import RealRooted.DerivativeProduct.DiamondEndpointBounds
+public import RealRooted.DerivativeProduct.DiamondEndpointCharacters
+public import RealRooted.DerivativeProduct.DiamondEndpointOrders
+public import RealRooted.DerivativeProduct.DiamondEndpointSimplicity
+public import RealRooted.DerivativeProduct.DiamondSquareMultiplicity
+public import RealRooted.DerivativeProduct.EndpointSquareTests
+public import RealRooted.DerivativeProduct.PoissonEndpointCharacters
+public import RealRooted.DerivativeProduct.PoissonEndpointOrders
+public import RealRooted.DerivativeProduct.PoissonEndpointSimplicity
+public import RealRooted.DerivativeProduct.ProductPowerEndpointDerivatives
+public import RealRooted.Mathlib.Algebra.Group.BinomialInversion
+public import RealRooted.Mathlib.Algebra.Polynomial.DerivativeMultiplicity
 
 /-!
 # RealRooted production umbrella

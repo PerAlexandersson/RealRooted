@@ -5,6 +5,7 @@ public import RealRooted.RootLocation.Basic
 import RealRooted.DerivativeProduct.KernelSufficiency
 import RealRooted.DerivativeProduct.Kernel
 import RealRooted.DerivativeProduct.ProductPowerEvaluation
+import RealRooted.DerivativeProduct.ProductPowerEndpointDerivatives
 import RealRooted.CommonInterleaver.PairBridge.Compatibility.NonnegativeShift
 import RealRooted.WagnerRightSum
 import RealRooted.WagnerRightSum.Sign
@@ -138,30 +139,6 @@ theorem IsRealRootedIn.eventually_add_C_mul {g h : ℝ[X]} {a b : ℝ}
     exact hnu i
   · change 0 < (p u).leadingCoeff
     rwa [leadingCoeff, hdu]
-
-/-- The derivative of a derivative product at a zero of the weight receives contributions
-only from the zeroth and first summands. -/
-theorem eval_derivative_derivProduct_of_eval_eq_zero {w : ℝ[X]} {c : ℕ → ℝ} {e : ℝ}
-    (he : w.eval e = 0) (f g : ℝ[X]) :
-    (derivProduct w c f g).derivative.eval e =
-      c 0 * (f.derivative.eval e * g.eval e + f.eval e * g.derivative.eval e) +
-        c 1 * w.derivative.eval e * f.derivative.eval e * g.derivative.eval e := by
-  rw [derivProduct_eq_sum_range (N := f.natDegree + 3) (by lia), derivative_sum,
-    eval_finsetSum]
-  have hz (k : ℕ) :
-      ((C (c (k + 2)) * w ^ (k + 2) * (derivative^[k + 2]) f *
-        (derivative^[k + 2]) g).derivative).eval e = 0 := by
-    simp [derivative_mul, derivative_pow, he, pow_succ]
-  rw [Finset.sum_range_succ', Finset.sum_range_succ']
-  have hsum : ∑ k ∈ Finset.range (f.natDegree + 1),
-      ((C (c (k + 1 + 1)) * w ^ (k + 1 + 1) * (derivative^[k + 1 + 1]) f *
-        (derivative^[k + 1 + 1]) g).derivative).eval e = 0 :=
-    Finset.sum_eq_zero fun k _ => hz k
-  rw [hsum]
-  simp only [Function.iterate_zero, Function.iterate_one, id, pow_zero, pow_one,
-    mul_one, derivative_mul, derivative_C, zero_mul, mul_zero,
-    zero_add, add_zero, eval_add, eval_mul, eval_C, he]
-  ring
 
 private theorem eval_add_derivative_zero_ne_zero {g : ℝ[X]}
     (hg : IsRealRootedIn (Ioo (-1) 0) g) : g.eval 0 + g.derivative.eval 0 ≠ 0 := by
