@@ -2797,6 +2797,7 @@ public import RealRooted.ConjugateProduct.CubicVieta
 public import RealRooted.ConjugateProduct.SignCompilation
 public import RealRooted.ConjugateProduct.SignPatterns
 public import RealRooted.ConjugateProduct.SignSpectral
+public import RealRooted.DerivativeProduct.BetaDiameter
 public import RealRooted.DerivativeProduct.OrderedBellComparison
 public import RealRooted.DerivativeProduct.OrderedBellEmpirical
 public import RealRooted.DerivativeProduct.OrderedBellTransport
