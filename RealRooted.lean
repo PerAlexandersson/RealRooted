@@ -2893,3 +2893,13 @@ public import RealRooted.BasisTransform.TranslationLahLogarithmLimits
 public import RealRooted.BasisTransform.TranslationLahMeasureApproximation
 public import RealRooted.BasisTransform.TranslationLahMeasureEGF
 public import RealRooted.BasisTransform.TranslationLahMomentLimits
+public import RealRooted.ConjugateProduct.Containment
+public import RealRooted.ConjugateProduct.FixedFactor
+public import RealRooted.ConjugateProduct.FixedFactorPrepasses
+public import RealRooted.ConjugateProduct.Pencil
+public import RealRooted.ConjugateProduct.Reciprocal
+public import RealRooted.ConjugateProduct.ReciprocalTransform
+public import RealRooted.ConjugateProduct.Rotational
+public import RealRooted.ConjugateProduct.TrinomialCertificate
+public import RealRooted.ConjugateProduct.TrinomialReference
+public import RealRooted.ConjugateProduct.TrinomialScaling
