@@ -33,7 +33,7 @@ namespace RealRooted
 
 /-- A uniform degree bound and coefficientwise continuity give continuity of
 evaluation along a continuous parameter-dependent point. -/
-theorem Polynomial.continuous_eval_of_continuous_coeff
+theorem Polynomial.continuous_eval_comp_of_continuous_coeff
     {T : Type*} [TopologicalSpace T]
     (p : T → ℝ[X]) {N : ℕ}
     (hdegree : ∀ t, (p t).natDegree ≤ N)
@@ -141,7 +141,7 @@ theorem isClosed_isPFPolynomial_and_criticalValueMargin
     intro i
     exact continuous_coeff_monicDerivative p hdegree hD0 hcoeff i
   have heval : Continuous fun z : ℝ × ℝ => (p z.1).eval z.2 := by
-    apply Polynomial.continuous_eval_of_continuous_coeff
+    apply Polynomial.continuous_eval_comp_of_continuous_coeff
       (fun z : ℝ × ℝ => p z.1) (N := D)
     · intro z
       exact (hdegree z.1).le

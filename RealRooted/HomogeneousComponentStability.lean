@@ -3,7 +3,7 @@ module
 public import RealRooted.AffineLineRestriction
 public import RealRooted.Mathlib.Algebra.MvPolynomial.Homogenize
 public import RealRooted.Mathlib.Algebra.MvPolynomial.Nonnegative
-import RealRooted.Mathlib.RingTheory.MvPolynomial.Homogeneous
+import TauCeti.RingTheory.MvPolynomial.Homogeneous
 import RealRooted.RootContinuity
 
 /-!
@@ -191,7 +191,7 @@ theorem MvRealStable.homogeneousComponent_totalDegree_of_hasNonnegCoeffs
   have hHhom : H.IsHomogeneous P.totalDegree :=
     MvPolynomial.homogeneousComponent_isHomogeneous P.totalDegree P
   have hHne : H ≠ 0 :=
-    MvPolynomial.homogeneousComponent_totalDegree_ne_zero hP
+    MvPolynomial.homogeneousComponent_totalDegree_ne_zero _ hP
   have hHnn : MvPolynomial.HasNonnegCoeffs H :=
     hnn.homogeneousComponent P.totalDegree
   have hLpos : 0 < L := hHnn.eval_pos hHne hb

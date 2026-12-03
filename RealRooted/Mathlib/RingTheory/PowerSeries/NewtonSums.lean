@@ -18,6 +18,7 @@ import Mathlib.Tactic.Ring
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 import Mathlib.Data.Multiset.Fintype
 public import Mathlib.Topology.Algebra.Ring.Basic
+import TauCeti.RingTheory.MvPolynomial.Symmetric.Elementary
 
 /-!
 # Newton sums from elementary symmetric coefficients

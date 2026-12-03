@@ -6,6 +6,7 @@ Authors: Per Alexandersson
 module
 
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
+import TauCeti.RingTheory.MvPolynomial.Symmetric.Elementary
 public import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg.Bidiagonal
 import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg.Mul
 
@@ -18,18 +19,6 @@ infrastructure.
 -/
 
 @[expose] public section
-
-namespace Multiset
-
-variable {R : Type*} [CommSemiring R]
-
-/-- Adjoining one variable gives the elementary-symmetric recurrence. -/
-theorem esymm_cons (a : R) (s : Multiset R) (n : ℕ) :
-    (a ::ₘ s).esymm (n + 1) = s.esymm (n + 1) + a * s.esymm n := by
-  simp [esymm, powersetCard_cons, Multiset.map_add, Multiset.sum_add,
-    Multiset.map_map, Multiset.sum_map_mul_left]
-
-end Multiset
 
 namespace Matrix
 

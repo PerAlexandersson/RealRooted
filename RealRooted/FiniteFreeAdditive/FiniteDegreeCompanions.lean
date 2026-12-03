@@ -11,6 +11,7 @@ import RealRooted.LinearPowerFamily
 import RealRooted.Mathlib.Algebra.Polynomial.Coeff
 import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg.ElementarySymmetric
 import RealRooted.OperatorMatrix.Directed
+import TauCeti.RingTheory.MvPolynomial.Symmetric.Elementary
 
 /-!
 # Companions and multishift finite-degree differential recurrences
