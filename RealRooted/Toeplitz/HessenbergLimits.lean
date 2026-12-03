@@ -6,6 +6,7 @@ Authors: Per Alexandersson
 module
 
 public import RealRooted.Toeplitz.HessenbergSeries
+public import RealRooted.Toeplitz.LaurentSection
 public import RealRooted.Mathlib.Analysis.Complex.Hurwitz
 import RealRooted.Mathlib.Analysis.Complex.LimitsOfZerosDominant
 import RealRooted.Mathlib.Analysis.Complex.LimitsOfZeros
@@ -26,7 +27,8 @@ The analytic inverse function theorem constructs a complete local enumeration fr
 list of simple roots at one parameter. A smallest-modulus tie gives a liminf limit of zeros,
 and a unique smallest root gives an eventually zero-free neighborhood. Thus the liminf and
 limsup characterizations agree away from the finite set of root-collision parameters.
-Root collisions and the general-band extension of RealRooted issue #2529 remain open.
+The sibling module `HessenbergSpectrum` extends both inclusions across root collisions.
+The general-band extension of RealRooted issue #2529 remains open.
 
 The analytic input is Sokal, *Chromatic roots are dense in the whole complex plane*,
 arXiv:cond-mat/0012369v3, Theorem 1.5. We reuse its formalized finite-sum API.
@@ -39,6 +41,15 @@ noncomputable section
 open Polynomial Filter Topology Metric
 
 namespace RealRooted.Toeplitz
+
+/-- Mapping coefficients commutes with forming a finite Hessenberg Toeplitz section. -/
+theorem laurentSection_hessenbergSymbol_map {R S : Type*} [CommRing R] [CommRing S]
+    (f : R →+* S) (Q : R[X]) (n : ℕ) :
+    laurentSection (hessenbergSymbol (Q.map f)) n =
+      (laurentSection (hessenbergSymbol Q) n).map f := by
+  ext i j
+  simp only [laurentSection, hessenbergSymbol, Matrix.map_apply, Polynomial.coeff_map]
+  split_ifs <;> simp
 
 private theorem root_ne_zero (Q : ℂ[X]) (hQ : Q.coeff 0 = 1) {t w : ℂ}
     (hw : Q.eval w = t * w) : w ≠ 0 := by
@@ -143,6 +154,14 @@ private theorem exists_analytic_inverse_branch (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
   filter_upwards [he, hn] with t ht htn
   exact (div_eq_iff htn).mp ht
 
+/-- A simple inverse root extends to an analytic root branch even when other roots collide. -/
+theorem exists_analyticAt_hessenberg_root (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
+    {t₀ w : ℂ} (hw : Q.eval w = t₀ * w)
+    (hd : (Q - C t₀ * X).derivative.eval w ≠ 0) :
+    ∃ u : ℂ → ℂ, AnalyticAt ℂ u t₀ ∧ u t₀ = w ∧
+      ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t :=
+  exists_analytic_inverse_branch Q hQ hw hd
+
 /-- A complete list of distinct inverse roots at one parameter extends to a complete analytic
 list on a ball. This constructs the local branches needed by BKW from simple roots, using
 the inverse function theorem for `Q(z) / z`. The degree is at least two for a genuine
@@ -222,6 +241,109 @@ theorem exists_ball_hessenberg_roots {ι : Type*}
       simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
         Polynomial.eval_X, (hball ht).2.1 k hk, sub_self,
         Lagrange.eval_nodal_at_node (v := fun k => z k t) hk, mul_zero]
+
+/-- A continuous inverse root agrees locally with its simple analytic branch. -/
+private theorem eventually_eq_hessenberg_branch {ι : Type*}
+    (Q : ℂ[X]) (hQ : Q.coeff 0 = 1) (s : Finset ι) (z : ι → ℂ → ℂ)
+    {t₀ a : ℂ} {r : ℝ} (hr : 0 < r)
+    (hza : ∀ k ∈ s, AnalyticOnNhd ℂ (z k) (ball t₀ r))
+    (hinj : ∀ t ∈ ball t₀ r, Set.InjOn (fun k => z k t) s)
+    (hf : ∀ t ∈ ball t₀ r, Q - C t * X = C a * Lagrange.nodal s (fun k => z k t))
+    {i : ι} (hi : i ∈ s) (u : ℂ → ℂ) (hu : ContinuousAt u t₀)
+    (hu0 : u t₀ = z i t₀) (hroot : ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t) :
+    ∀ᶠ t in 𝓝 t₀, u t = z i t := by
+  classical
+  have hother : ∀ᶠ t in 𝓝 t₀, ∀ k ∈ s.erase i, u t ≠ z k t := by
+    rw [Filter.eventually_all_finset]
+    intro k hk
+    have hne : u t₀ ≠ z k t₀ := by
+      rw [hu0]
+      exact fun he => Finset.ne_of_mem_erase hk
+        (hinj t₀ (mem_ball_self hr) (Finset.mem_of_mem_erase hk) hi he.symm)
+    exact (hu.ne_iff_eventually_ne
+      (hza k (Finset.mem_of_mem_erase hk) t₀ (mem_ball_self hr)).continuousAt).mp hne
+  filter_upwards [hroot, hother, ball_mem_nhds t₀ hr] with t ht ho hb
+  have he : (C a * Lagrange.nodal s (fun k => z k t)).eval (u t) = 0 := by
+    rw [← hf t hb]
+    simpa only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X, sub_eq_zero] using ht
+  have ha : a ≠ 0 := by
+    intro ha
+    have hc := congrArg (fun p : ℂ[X] => p.coeff 0) (hf t₀ (mem_ball_self hr))
+    simp [ha, hQ] at hc
+  simp only [Polynomial.eval_mul, Polynomial.eval_C, mul_eq_zero, ha, false_or,
+    Lagrange.nodal, Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X,
+    Finset.prod_eq_zero_iff, sub_eq_zero] at he
+  obtain ⟨k, hk, hek⟩ := he
+  by_cases hki : k = i
+  · simpa only [hki] using hek
+  · exact (ho k (Finset.mem_erase.mpr ⟨hki, hk⟩) hek).elim
+
+/-- Near a simple-root parameter with a unique smallest inverse root, the characteristic
+polynomials normalized by any continuous branch through that root converge uniformly to the
+isolated residue. The normalization is independent of the enumeration of the other branches. -/
+theorem exists_ball_tendstoUniformlyOn_hessenberg_residue {ι : Type*}
+    (Q : ℂ[X]) (hQ : Q.coeff 0 = 1) (hdeg : 2 ≤ Q.natDegree)
+    (s : Finset ι) (w : ι → ℂ) (t₀ a : ℂ) (hinj : Set.InjOn w s)
+    (hf : Q - C t₀ * X = C a * Lagrange.nodal s w)
+    {i : ι} (hi : i ∈ s) (hmin : ∀ k ∈ s, k ≠ i → ‖w i‖ < ‖w k‖)
+    (u : ℂ → ℂ) (hu : ContinuousAt u t₀) (hu0 : u t₀ = w i)
+    (hroot : ∀ᶠ t in 𝓝 t₀, Q.eval (u t) = t * u t) :
+    ∃ δ > 0, TendstoUniformlyOn
+      (fun n t => (laurentSection (hessenbergSymbol Q) n).charpoly.eval t * u t ^ n +
+        (u t * (Q - C t * X).derivative.eval (u t))⁻¹)
+      (fun _ => (0 : ℂ)) atTop (ball t₀ δ) := by
+  classical
+  obtain ⟨r, hr, z, hz0, hza, hzi, hzf⟩ :=
+    exists_ball_hessenberg_roots Q hQ hdeg s w t₀ a hinj hf
+  have hzroot (t : ℂ) (ht : t ∈ ball t₀ r) (k : ι) (hk : k ∈ s) :=
+    roots_of_factorization Q hQ s (fun k => z k t) t a (hzi t ht) (hzf t ht) hk
+  have hn (t : ℂ) (ht : t ∈ ball t₀ r) (k : ι) (hk : k ∈ s) : z k t ≠ 0 :=
+    root_ne_zero Q hQ (hzroot t ht k hk).1
+  have heq := eventually_eq_hessenberg_branch Q hQ s z hr hza hzi hzf hi u hu
+    (hu0.trans (hz0 i hi).symm) hroot
+  let α (k : ι) (t : ℂ) := -(z k t * (Q - C t * X).derivative.eval (z k t))⁻¹
+  obtain ⟨ρ, hρ, htail⟩ := Complex.exists_ball_tendstoUniformlyOn_sum_mul_pow_zero
+    (s.erase i) α (fun k t => u t * (z k t)⁻¹)
+    (fun k hk => (analyticAt_residue Q
+      (hza k (Finset.mem_of_mem_erase hk) t₀ (mem_ball_self hr))
+      (hn _ (mem_ball_self hr) k (Finset.mem_of_mem_erase hk))
+      (hzroot _ (mem_ball_self hr) k (Finset.mem_of_mem_erase hk)).2).continuousAt)
+    (fun k hk => hu.mul ((hza k (Finset.mem_of_mem_erase hk) t₀
+      (mem_ball_self hr)).continuousAt.inv₀
+      (hn _ (mem_ball_self hr) k (Finset.mem_of_mem_erase hk))))
+    (fun k hk => by
+      rw [norm_mul, norm_inv, hu0, hz0 k (Finset.mem_of_mem_erase hk), ← div_eq_mul_inv]
+      exact (div_lt_one (norm_pos_iff.mpr (by
+        simpa only [hz0 k (Finset.mem_of_mem_erase hk)] using
+          hn _ (mem_ball_self hr) k (Finset.mem_of_mem_erase hk)))).mpr
+        (hmin k (Finset.mem_of_mem_erase hk) (Finset.ne_of_mem_erase hk)))
+  obtain ⟨σ, hσ, hσeq⟩ := Metric.mem_nhds_iff.mp heq
+  refine ⟨min r (min ρ σ), lt_min hr (lt_min hρ hσ), ?_⟩
+  apply (htail.mono (ball_subset_ball (le_trans (min_le_right _ _) (min_le_left _ _)))).congr
+  exact Filter.Eventually.of_forall fun n t ht => by
+    have htr := ball_subset_ball (min_le_left r (min ρ σ)) ht
+    have hts := ball_subset_ball (le_trans (min_le_right r (min ρ σ)) (min_le_right ρ σ)) ht
+    have hui : u t = z i t := hσeq hts
+    dsimp only
+    rw [eval_charpoly_hessenbergSymbol_eq_sum Q hQ t s (fun k => z k t)
+      ⟨i, hi⟩ (hzi t htr) a (hzf t htr)]
+    have he := Finset.sum_erase_add s (fun k => α k t * ((z k t)⁻¹) ^ n) hi
+    have hp : (z i t)⁻¹ ^ n * u t ^ n = 1 := by
+      rw [← mul_pow, hui, inv_mul_cancel₀ (hn t htr i hi), one_pow]
+    change (∑ k ∈ s.erase i, α k t * (u t * (z k t)⁻¹) ^ n) = _
+    have hsum : (∑ k ∈ s.erase i, α k t * (u t * (z k t)⁻¹) ^ n) =
+        (∑ k ∈ s.erase i, α k t * (z k t)⁻¹ ^ n) * u t ^ n := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [mul_pow]
+      ring
+    rw [hsum]
+    change _ = (∑ k ∈ s, α k t * (z k t)⁻¹ ^ n) * u t ^ n + _
+    rw [← he, add_mul, mul_assoc, hp, mul_one, hui]
+    dsimp only [α]
+    ring
 
 /-- A smallest-modulus tie among a complete set of simple analytic inverse branches gives a
 liminf limit of zeros of the actual Toeplitz characteristic polynomials. Any number of roots
@@ -439,11 +561,7 @@ theorem eventually_not_splits_hessenbergSymbol {ι : Type*}
   have hmap (n : ℕ) :
       (laurentSection (hessenbergSymbol (Q.map Complex.ofRealHom)) n).charpoly =
         ((laurentSection (hessenbergSymbol Q) n).charpoly).map Complex.ofRealHom := by
-    have hm : laurentSection (hessenbergSymbol (Q.map Complex.ofRealHom)) n =
-        (laurentSection (hessenbergSymbol Q) n).map Complex.ofRealHom := by
-      ext i j
-      simp only [laurentSection, hessenbergSymbol, Matrix.map_apply, Polynomial.coeff_map]
-      split_ifs <;> simp
+    have hm := laurentSection_hessenbergSymbol_map Complex.ofRealHom Q n
     rw [hm, Matrix.charpoly_map]
   simp_rw [hmap] at hlim
   exact RealRooted.eventually_not_splits_of_nonreal_limit him
