@@ -2961,6 +2961,27 @@ public import RealRooted.PowerSeries.CubicLaurentCoefficients
 public import RealRooted.PowerSeries.CubicLaurentLogarithm
 public import RealRooted.PowerSeries.CubicLogarithmCoefficients
 public import RealRooted.RootCounting.CubicSignGrid
+public import RealRooted.Applications.OEIS.A087727
+public import RealRooted.Applications.OEIS.A318107
+public import RealRooted.Hypergeometric.Hypergeometric3F2
+public import RealRooted.Hypergeometric.Hypergeometric3F2Coefficients
+public import RealRooted.Hypergeometric.Hypergeometric3F2Recurrence
+public import RealRooted.Hypergeometric.Hypergeometric3F2Reversal
+public import RealRooted.Applications.OEIS.A110319
+public import RealRooted.CombinatorialExamples.MatchingProduct
+public import RealRooted.CombinatorialExamples.MatchingProductGeneratingFunction
+public import RealRooted.Applications.OEIS.A114690
+public import RealRooted.Applications.OEIS.A114690.Differential
+public import RealRooted.PowerSeries.FibonacciLaurent
+public import RealRooted.PowerSeries.FibonacciLaurentBoundary
+public import RealRooted.PowerSeries.FibonacciLaurentCoefficients
+public import RealRooted.PowerSeries.FibonacciLaurentRows
+public import RealRooted.PowerSeries.FibonacciLaurentTransform
+public import RealRooted.Applications.OEIS.A123382
+public import RealRooted.Transforms.FallingFactorialTransform
+public import RealRooted.Transforms.FallingFactorialTransformNarayana
+public import RealRooted.Transforms.FallingFactorialTransformRules
+public import RealRooted.Transforms.FallingFactorialTransformSimple
 
 /-!
 # RealRooted production umbrella

@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **195 IDs**; **32 formalized**, **151 shells**, **1 fragments**, and **11 documented-only**.
+Current totals: **199 IDs**; **37 formalized**, **150 shells**, **1 fragments**, and **11 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -70,6 +70,7 @@ Current totals: **195 IDs**; **32 formalized**, **151 shells**, **1 fragments**,
 | A082649 | `shell` | The reversed downstream recurrence for OEIS .<br>Split-row transfer for the reversed three-lag presentation. | `rr_row_model` | `a`, `b`, `c`, `h`, `h0`, `h1`, `hP0`, `hP1`, `hs`, `hstep`, `k`, `m`, `s` | concrete row definition and proofs of the listed certificates |
 | A084534 | `shell` | theorem _natDegree (n : ℕ) : ( n).natDegree = n := by rr_row_natDegree<br>theorem _ne_zero (n : ℕ) : n ≠ 0 := by rr_row_ne_zero<br>+14 additional test intents | `rr_row_eval_zero_pos`, `rr_row_interlaces`, `rr_row_leadingCoeff_pos`, `rr_row_natDegree`, `rr_row_ne_zero`, `rr_row_side`, `rr_row_splits` | `d`, `degree`, `drop`, `growth`, `leadingCoeff`, `n`, `ratio` | concrete row definition and proofs of the listed certificates |
 | A086645 | `shell` | Even binomial rows `∑ₖ C(2n, 2k) tᵏ`: lag `-(1 - t)²` ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A087727 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A088996 | `shell` | The OEIS polynomial sequence, defined by a product recurrence with a linear factor.<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_product_interlaces`, `rr_product_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A089732 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A090452 | `shell` | OEIS in its generated two-lag coefficient form.<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
@@ -98,12 +99,14 @@ Current totals: **195 IDs**; **32 formalized**, **151 shells**, **1 fragments**,
 | A109983 | `shell` | OEIS in its generated two-lag coefficient form.<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A110200 | `shell` | The downstream recurrence used to regress the remaining degree route.<br>def : ℕ → ℝ[X]<br>+8 additional test intents | `rr_row_leadingCoeff_pos`, `rr_row_natDegree` | `leadingCoeff`, `n`, `next`, `via` | concrete row definition and proofs of the listed certificates |
 | A110205 | `shell` | The downstream recurrence, used to regress the degree-model fallback.<br>def : ℕ → ℝ[X]<br>+7 additional test intents | `rr_row_leadingCoeff_pos`, `rr_row_natDegree` | `leadingCoeff` | concrete row definition and proofs of the listed certificates |
+| A110319 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A110608 | `shell` | (, `RealRooted.derivativeRecurrence_interlaces_of_roots_le_mono_div`).<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_interlaces`, `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A111006 | `shell` | A three-term recurrence with root window `[-1, 0]`: `b = X (X + 1)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A111910 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A112493 | `shell` | Ward-type rows: `v_n(t) = t(1 + t)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A114123 | `formalized` | copied from the downstream row recurrence. | none | not recorded | none |
 | A114580 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
+| A114690 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A116088 | `documented` | copied from the downstream row recurrence. | none | not recorded | executable tactic route and its certificates |
 | A116089 | `documented` | copied from the downstream row recurrence. | none | not recorded | executable tactic route and its certificates |
 | A118884 | `shell` | Periodic growth with period four and a lag of changing sign ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_natDegree`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
@@ -111,6 +114,7 @@ Current totals: **195 IDs**; **32 formalized**, **151 shells**, **1 fragments**,
 | A119308 | `formalized` | public import RealRooted.Applications.OEIS.<br>Recurrence presentation of the rows.<br>+5 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A120434 | `shell` | Permutations by big descents: `v_n(t) = t(1 - t)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A120987 | `shell` | `(1, 1), (2, 1), (3, 1)` on the input `[1, 0, 0]` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
+| A123382 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A124324 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A124376 | `shell` | residual (): the rows are `(1 + X) ^ m` times `X⁴ + b X³ + c X² + b X + 1`.<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A124860 | `shell` | the numeric probe finds the factors and their exponents ().<br>def : ℕ → ℝ[X]<br>+2 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
@@ -196,7 +200,7 @@ Current totals: **195 IDs**; **32 formalized**, **151 shells**, **1 fragments**,
 | A307419 | `shell` | A second-order recurrence with derivatives of both earlier rows ().<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A316649 | `shell` | OEIS in its generated order-three coefficient form.<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A317496 | `shell` | `P (n + 3) = P (n + 2) + 3 X P n`: windows of three rows stay interlacing ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
-| A318107 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A318107 | `formalized` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces` | implicit/local certificates resolved by the route | none |
 | A318397 | `formalized` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A321331 | `shell` | The derivative Touchard presentation of the rows. | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A321434 | `shell` | A derivative recurrence of lag two, split along the residues of `n` mod two ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
