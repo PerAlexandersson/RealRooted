@@ -16,10 +16,10 @@
   ],
   "budgets": {
     "RealRooted": {
-      "max_modules": 3072
+      "max_modules": 3099
     },
     "RealRooted.Production": {
-      "max_modules": 2992
+      "max_modules": 3019
     },
     "RealRooted.Tactic.Examples": {
       "max_modules": 844
