@@ -3844,6 +3844,86 @@
       ],
       "note": "Quadratic-denominator coefficient recurrence and initial values over any commutative ring; shared by the A272471 and A275442 contraction proofs. No upstream PR yet.",
       "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Algebra/Polynomial/RootDeletion.lean"
+      ],
+      "modules": [
+        "Mathlib.Algebra.Polynomial.RootDeletion"
+      ],
+      "note": "Deleting a root from a split polynomial; support for converse Cauchy interlacing (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Analysis/Complex/Polynomial/Interlacing.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.Complex.Polynomial.Interlacing"
+      ],
+      "note": "Complex-line root interlacing for shifted power sums (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Analysis/Matrix/Eigenvalues/Ascending.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.Matrix.Eigenvalues.Ascending"
+      ],
+      "note": "Ascending eigenvalue enumeration for Hermitian matrices; used by converse Cauchy interlacing (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/Determinant/Deletion.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Deletion"
+      ],
+      "note": "Determinant of a row/column deletion; used by converse Cauchy interlacing (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/Fekete.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.Fekete"
+      ],
+      "note": "Fekete-type contiguous-minor criteria for total positivity (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/LowerTriangularFekete.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.LowerTriangularFekete"
+      ],
+      "note": "Lower-triangular Fekete criterion through order r (adapted from DeepMind PaperLib LowerTriangularFekete, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/LowerTriangularMinor.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.LowerTriangularMinor"
+      ],
+      "note": "Admissible minors of lower-triangular matrices (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/TotallyNonneg/OfOrder.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.TotallyNonneg.OfOrder"
+      ],
+      "note": "Total nonnegativity and positivity up to a given order (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
     }
   ]
 }
