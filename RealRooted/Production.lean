@@ -1732,6 +1732,7 @@ public import RealRooted.SymmetricDecomposition
 public import RealRooted.SymmetricDecomposition.Decomposition
 public import RealRooted.SymmetricDecomposition.Definitions
 public import RealRooted.SymmetricDecomposition.DerangementTransform
+public import RealRooted.SymmetricDecomposition.EulerianFPolynomial
 public import RealRooted.SymmetricDecomposition.EulerianTransform
 public import RealRooted.SymmetricDecomposition.FPolynomial
 public import RealRooted.SymmetricDecomposition.FPolynomialInterlacing
@@ -1825,6 +1826,7 @@ public import RealRooted.TetradiagonalFactorizations
 public import RealRooted.TetradiagonalFinite
 public import RealRooted.TetradiagonalProducts
 public import RealRooted.TetradiagonalSpectra
+public import RealRooted.ThreeTermRecurrence.ConstantLagRootRegions
 public import RealRooted.ThreeTermRecurrence.Degree
 public import RealRooted.ThreeTermRecurrence.HalfGrowth
 public import RealRooted.ThreeTermRecurrence.Interlacing
