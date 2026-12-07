@@ -278,6 +278,8 @@ public import RealRooted.CombinatorialExamples.GenusPolynomials.QuadraticInserti
 public import RealRooted.CombinatorialExamples.GenusPolynomials.ScalarSign
 public import RealRooted.CombinatorialExamples.GenusPolynomials.WheelSigns
 public import RealRooted.CombinatorialExamples.GenusPolynomials.Wheels
+public import RealRooted.CombinatorialExamples.PoweredTriangular
+public import RealRooted.CombinatorialExamples.PoweredTriangular.Eulerian
 public import RealRooted.ConjugateProduct.Basic
 public import RealRooted.ConjugateProduct.Multiplicity
 public import RealRooted.ConjugateProduct.Newton
@@ -312,6 +314,9 @@ public import RealRooted.GarloffWagner.SchurProductOriginStrict
 public import RealRooted.Interlacing.InsertedRoot
 public import RealRooted.Interlacing.QuadraticElimination
 public import RealRooted.MultiplierSequence.FallingSchurOrigin
+public import RealRooted.MultiplierSequence.FiniteHypergeometric
+public import RealRooted.MultivariateStability.EulerOperators
+public import RealRooted.MultivariateStability.HomogeneousMultiplier
 public import RealRooted.RootDistance
 public import RealRooted.RootOrder
 public import RealRooted.RootShift
