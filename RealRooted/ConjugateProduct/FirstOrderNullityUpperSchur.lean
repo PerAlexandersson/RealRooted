@@ -8,6 +8,7 @@ module
 public import RealRooted.ConjugateProduct.SchurDeterminantNormalization
 public import RealRooted.ConjugateProduct.Resultant
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import RealRooted.ConjugateProduct.SchurDeterminantIdentity
 import RealRooted.ConjugateProduct.FirstOrderNullityUpperCoefficients
 import RealRooted.ConjugateProduct.FirstOrderNullityUpperReflection
 public import RealRooted.ToeplitzFin
@@ -42,47 +43,7 @@ theorem eval_radialSchurMatrix_eq_coefficient_products {p : ℂ[X]} {n : ℕ} (h
           (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ -
         toeplitzFin p.coeff n *
           (toeplitzFin (fun k => (p.reciprocalConjugate r).coeff (n + 1 - k)) n)ᵀ := by
-  apply Matrix.ext
-  intro i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, coe_evalRingHom, radialSchurMatrix,
-    eval_finsetSum,
-    eval_sub, eval_mul, eval_C, eval_pow, eval_X, Matrix.sub_apply, Matrix.mul_apply,
-    transpose_apply, toeplitzFin_apply, Fin.le_iff_val_le_val, ← Finset.sum_sub_distrib]
-  let F (l : ℕ) : ℂ :=
-    (if l ≤ i.val then (p.reciprocalConjugate r).coeff (i.val - l) else 0) *
-        (if l ≤ j.val then p.coeff (n + 1 - (j.val - l)) else 0) -
-      (if l ≤ i.val then p.coeff (i.val - l) else 0) *
-        (if l ≤ j.val then (p.reciprocalConjugate r).coeff (n + 1 - (j.val - l)) else 0)
-  change _ = ∑ l : Fin (n + 1), F l.val
-  rw [Fin.sum_univ_eq_sum_range F (n + 1)]
-  dsimp only [F]
-  symm
-  apply (Finset.sum_subset (s₁ := Finset.range (min i.val j.val + 1))
-    (s₂ := Finset.range (n + 1)) (by
-    intro l hl
-    have := Finset.mem_range.1 hl
-    exact Finset.mem_range.2 (by lia : l < n + 1)) (by
-      intro l hl hn
-      have h : ¬ (l ≤ i.val ∧ l ≤ j.val) := by
-        simpa only [Finset.mem_range, Nat.lt_succ_iff, le_min_iff] using hn
-      by_cases hli : l ≤ i.val
-      · have hlj : ¬ l ≤ j.val := fun hj => h ⟨hli, hj⟩
-        simp only [hli, hlj, ↓reduceIte, mul_zero, sub_self]
-      · simp only [hli, ↓reduceIte, zero_mul, sub_self])).symm.trans
-  refine Finset.sum_congr rfl fun l hl => ?_
-  have hlij : l ≤ i.val ∧ l ≤ j.val := by
-    simpa only [Finset.mem_range, Nat.lt_succ_iff, le_min_iff] using hl
-  simp only [hlij.1, hlij.2, ↓reduceIte]
-  rw [coeff_reciprocalConjugate p r (i.val - l) (by lia),
-    coeff_reciprocalConjugate p r (n + 1 - (j.val - l)) (by lia)]
-  rw [hp]
-  have hi : n + 1 - (i.val - l) = n + 1 - i.val + l := by lia
-  have hj : n + 1 - (j.val - l) = n + 1 - j.val + l := by lia
-  have hj' : n + 1 - (n + 1 - (j.val - l)) = j.val - l := by lia
-  have hi' : n + 1 + l - i.val = n + 1 - i.val + l := by lia
-  rw [hi, hj', hj, hi']
-  ring
-
+  exact eval_radialSchurMatrix hp r
 
 /-- The nonzero radial row powers preserve the evaluated Schur nullity,
 with no monicity or nonzero coefficient-vector hypothesis. -/

@@ -7,6 +7,7 @@ module
 
 public import RealRooted.ConjugateProduct.FirstOrderFullSchurRows
 public import RealRooted.ConjugateProduct.ClosedDiskRightPositive
+import RealRooted.ConjugateProduct.FirstOrderFullTheoremKernel
 import RealRooted.ConjugateProduct.FirstOrderFullChain
 import RealRooted.ConjugateProduct.FirstOrderFullPerturbation
 import RealRooted.ConjugateProduct.FirstOrderRows
@@ -38,65 +39,6 @@ open Filter Topology Matrix
 open scoped ComplexOrder Matrix.Norms.Elementwise
 
 namespace Polynomial
-
-private theorem eventually_posDef_of_firstOrderFullSchurRow
-    {p : ℂ[X]} {R : ℝ} (hR : 0 < R)
-    (hchain : ∀ k, 0 < k → k ≤ p.natDegree → (firstOrderFullSchurRow p k R).RightPositive 0) :
-    ∀ᶠ s : ℝ in 𝓝[>] R, ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).map
-      (eval (s : ℂ))).PosDef := by
-  let G := schurPolynomialMatrix p.coeff p.natDegree p.natDegree
-  let A : ℝ → Matrix (Fin p.natDegree) (Fin p.natDegree) ℂ :=
-    fun s => G.map (eval (s : ℂ))
-  let V := G.map (fun q => q.derivative.eval (R : ℂ))
-  let L := firstOrderSchurVariation G (R : ℂ)
-  let J : Matrix (Fin p.natDegree) (Fin p.natDegree) ℂ :=
-    diagonal fun i => (i.val : ℂ)
-  have hA (s : ℝ) : (A s).IsHermitian :=
-    isHermitian_eval_schurPolynomialMatrix p.coeff p.natDegree p.natDegree s
-  have hV : V.IsHermitian :=
-    isHermitian_eval_derivative_schurPolynomialMatrix p.coeff p.natDegree p.natDegree R
-  have hL : L.IsHermitian :=
-    isHermitian_firstOrderSchurVariation p.coeff p.natDegree p.natDegree R
-  have hderiv : HasDerivAt A V R := by
-    apply hasDerivAt_pi.mpr
-    intro i
-    apply hasDerivAt_pi.mpr
-    intro j
-    exact ((G i j).hasDerivAt (R : ℂ)).comp_ofReal
-  have he : L = (2 * R) • V - J * A R - A R * J := by
-    dsimp only [L]
-    rw [firstOrderSchurVariation_eq]
-    change (2 * (R : ℂ)) • V - J * A R - A R * J = _
-    rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
-    have hc : (RCLike.ofReal (2 * R) : ℂ) = 2 * (R : ℂ) := by
-      change ((2 * R : ℝ) : ℂ) = _
-      rw [Complex.ofReal_mul, Complex.ofReal_ofNat]
-    rw [hc]
-  have hrows : ∀ k : Fin p.natDegree,
-      (firstOrderFullRow
-        ((A R).submatrix (Fin.castLE (Nat.succ_le_of_lt k.isLt))
-          (Fin.castLE (Nat.succ_le_of_lt k.isLt)))
-        (L.submatrix (Fin.castLE (Nat.succ_le_of_lt k.isLt))
-          (Fin.castLE (Nat.succ_le_of_lt k.isLt))) R).RightPositive 0 := by
-    intro k
-    have hblock := schurPolynomialMatrix_submatrix p.coeff p.natDegree
-      (Nat.succ_le_of_lt k.isLt)
-    have hmap : ((A R).submatrix (Fin.castLE (Nat.succ_le_of_lt k.isLt))
-        (Fin.castLE (Nat.succ_le_of_lt k.isLt))) =
-        (schurPolynomialMatrix p.coeff p.natDegree (k.val + 1)).map (eval (R : ℂ)) := by
-      change (G.submatrix _ _).map (eval (R : ℂ)) = _
-      rw [hblock]
-    have hvar : L.submatrix (Fin.castLE (Nat.succ_le_of_lt k.isLt))
-        (Fin.castLE (Nat.succ_le_of_lt k.isLt)) =
-        firstOrderSchurVariation
-          (schurPolynomialMatrix p.coeff p.natDegree (k.val + 1)) (R : ℂ) := by
-      dsimp only [L]
-      rw [firstOrderSchurVariation_submatrix, hblock]
-    rw [hmap, hvar]
-    exact hchain (k.val + 1) (by lia) (by lia)
-  have hpencil := (forall_rightPositive_firstOrderFullRow_iff (hA R) hL hR).mp hrows
-  exact eventually_posDef_of_corrected_affine_pencil
-    hderiv hA hV (by positivity : 0 < 2 * R) hL he hpencil
 
 /-- The full first-order Schur chain is safe: at a positive squared radius,
 every root belongs to the tested closed disk. No boundary simplicity is assumed. -/

@@ -26,9 +26,7 @@ namespace RealRooted.Hypergeometric
 
 private lemma degree_theta {f : ℝ[X]} {m : ℕ} (hf : f.natDegree ≤ m) :
     (X * f.derivative).natDegree ≤ m := by
-  rw [natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  rw [coeff_X_mul_derivative, coeff_eq_zero_of_natDegree_lt (hf.trans_lt hk), mul_zero]
+  simpa using (natDegree_C_mul_add_affine_mul_derivative_le f 0 0 1).trans hf
 
 private lemma reflect_theta {f : ℝ[X]} {m : ℕ} (hf : f.natDegree ≤ m) :
     reflect m (X * f.derivative) = C (m : ℝ) * reflect m f -

@@ -7,7 +7,7 @@ module
 
 public import RealRooted.ConjugateProduct.FirstOrderRows
 public import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.Algebra.Polynomial.Inductions
+import Mathlib.Basic.Complex.BigOperators
 
 /-!
 # Real coefficient rows of the normalized affine Schur pencil
@@ -33,18 +33,8 @@ normalized affine determinant. -/
 theorem coeff_firstOrderFullRow {k : ℕ} (G L : Matrix (Fin k) (Fin k) ℂ) (R : ℝ)
     (i : ℕ) :
     (firstOrderFullRow G L R).coeff i = ((firstOrderMinor G L (R : ℂ)).coeff i).re := by
-  have he (q : ℂ[X]) :
-      (lsum (fun j => (monomial j).comp Complex.reLm) q : ℝ[X]).coeff i =
-        (q.coeff i).re := by
-    induction q using Polynomial.induction_on' with
-    | add q s ihq ihs =>
-      simp only [map_add, coeff_add, Complex.add_re, ihq, ihs]
-    | monomial j a =>
-      by_cases hij : j = i
-      · subst j
-        simp [lsum_apply]
-      · simp [lsum_apply, Ne.symm hij]
-  exact he _
+  classical
+  simp +contextual [firstOrderFullRow, lsum_apply, sum_def, Finsupp.single_apply]
 
 /-- The complete row of order `k` has degree at most `k`, including when
 its leading coefficients or the entire polynomial vanish. -/
@@ -60,14 +50,9 @@ affine determinant evaluated at a real epsilon. -/
 theorem eval_firstOrderFullRow {k : ℕ} (G L : Matrix (Fin k) (Fin k) ℂ) (R ε : ℝ) :
     (firstOrderFullRow G L R).eval ε =
       ((G + (ε : ℂ) • L).det / (R : ℂ) ^ (k * (k - 1) / 2)).re := by
-  have he (q : ℂ[X]) :
-      (lsum (fun j => (monomial j).comp Complex.reLm) q : ℝ[X]).eval ε =
-        (q.eval (ε : ℂ)).re := by
-    induction q using Polynomial.induction_on' with
-    | add q s ihq ihs =>
-      simp only [map_add, eval_add, Complex.add_re, ihq, ihs]
-    | monomial j a =>
-      simp [lsum_apply, Complex.mul_re, ← Complex.ofReal_pow]
-  exact (he _).trans (congrArg Complex.re (eval_firstOrderMinor G L (R : ℂ) (ε : ℂ)))
+  rw [← eval_firstOrderMinor]
+  conv_rhs => rw [eval_eq_sum]
+  simp [firstOrderFullRow, lsum_apply, sum_def, eval_finsetSum, Complex.mul_re,
+    ← Complex.ofReal_pow]
 
 end Polynomial

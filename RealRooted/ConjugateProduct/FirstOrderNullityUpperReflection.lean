@@ -33,11 +33,7 @@ zero roots make the reciprocal-conjugate polynomial drop degree. -/
 theorem natDegree_reciprocalConjugate_le (p : ℂ[X]) (r : ℂ) :
     (p.reciprocalConjugate r).natDegree ≤ p.natDegree := by
   classical
-  have hlin : (C r * X : ℂ[X]).natDegree ≤ 1 := by
-    simpa only [pow_one] using natDegree_C_mul_X_pow_le r 1
-  have hc : ((p.map (starRingEnd ℂ)).comp (C r * X)).natDegree ≤ p.natDegree :=
-    natDegree_comp_le.trans (by
-      simpa only [mul_one] using Nat.mul_le_mul natDegree_map_le hlin)
+  have hc := natDegree_conj_comp_le p r
   exact natDegree_reflect_le.trans (max_le le_rfl hc)
 
 /-- Away from zero, a root of the reflected conjugate corresponds exactly
@@ -45,11 +41,7 @@ to the reflected root of the original polynomial. -/
 theorem isRoot_reciprocalConjugate_iff (p : ℂ[X]) (r : ℂ) {z : ℂ} (hz : z ≠ 0) :
     (p.reciprocalConjugate r).IsRoot z ↔ p.IsRoot (conj (r / z)) := by
   classical
-  have hlin : (C r * X : ℂ[X]).natDegree ≤ 1 := by
-    simpa only [pow_one] using natDegree_C_mul_X_pow_le r 1
-  have hc : ((p.map (starRingEnd ℂ)).comp (C r * X)).natDegree ≤ p.natDegree :=
-    natDegree_comp_le.trans (by
-      simpa only [mul_one] using Nat.mul_le_mul natDegree_map_le hlin)
+  have hc := natDegree_conj_comp_le p r
   let : Invertible z⁻¹ := invertibleOfNonzero (inv_ne_zero hz)
   have href := eval₂_reflect_mul_pow (RingHom.id ℂ) z⁻¹ p.natDegree
     ((p.map (starRingEnd ℂ)).comp (C r * X)) hc
@@ -75,11 +67,8 @@ theorem eval_zero_reciprocalConjugate_ne_zero
     (p.reciprocalConjugate r).eval 0 ≠ 0 := by
   rw [← coeff_zero_eq_eval_zero, coeff_reciprocalConjugate p r 0 (Nat.zero_le _),
     Nat.sub_zero, coeff_natDegree]
-  have hlc : conj p.leadingCoeff ≠ 0 := by
-    intro h
-    apply leadingCoeff_ne_zero.mpr hp
-    have he := congrArg conj h
-    simpa only [Complex.conj_conj, map_zero] using he
+  have hlc : conj p.leadingCoeff ≠ 0 := fun h =>
+    (leadingCoeff_ne_zero.mpr hp) ((starRingEnd ℂ).injective (h.trans (map_zero _).symm))
   exact mul_ne_zero hlc (pow_ne_zero _ hr)
 
 /-- Common roots of a disk-contained polynomial and its reflected conjugate

@@ -104,34 +104,21 @@ theorem polynomial_roots (n : ℕ) {q : ℝ} {a : ℕ → ℝ}
     have he := (div_eq_div_iff hdi hdj).mp hij
     apply hsmono.injective
     nlinarith only [he]
-  let t : Finset ℝ := univ.image r
-  have htcard : t.card = n := by
-    rw [Finset.card_image_of_injective _ hrinj, Finset.card_univ, Fintype.card_fin]
-  have htsub : t ⊆ (polynomial n a).roots.toFinset := by
-    intro x hx
-    obtain ⟨i, _, rfl⟩ := mem_image.mp hx
-    exact Multiset.mem_toFinset.mpr ((mem_roots hFne).mpr (hrroot i))
-  have hcount : (polynomial n a).roots.card = n := by
-    have hl := Finset.card_le_card htsub
-    have hm := Multiset.toFinset_card_le (polynomial n a).roots
-    have hh := card_roots' (polynomial n a)
-    lia
-  have hnodup : (polynomial n a).roots.Nodup := by
-    apply Multiset.toFinset_card_eq_card_iff_nodup.mp
-    have hl := Finset.card_le_card htsub
-    have hm := Multiset.toFinset_card_le (polynomial n a).roots
-    lia
-  have hteq : t = (polynomial n a).roots.toFinset := by
-    apply Finset.eq_of_subset_of_card_le htsub
-    have hm := Multiset.toFinset_card_le (polynomial n a).roots
-    lia
-  refine ⟨hFdeg, splits_iff_card_roots.mpr (by lia), hnodup, hcount, ?_⟩
-  intro x hx
-  have hxt : x ∈ t := by
-    rw [hteq]
-    exact Multiset.mem_toFinset.mpr ((mem_roots hFne).mpr hx)
-  obtain ⟨i, _, rfl⟩ := mem_image.mp hxt
-  exact hrneg i
+  have hfactor := Polynomial.splits_eq_C_mul_prod hFne hFdeg r hrroot hrinj
+  have hroots : (polynomial n a).roots = Finset.univ.val.map r := by
+    rw [hfactor, roots_C_mul _ (leadingCoeff_ne_zero.mpr hFne), roots_prod]
+    · simp
+    · exact Finset.prod_ne_zero_iff.mpr (fun i _ => X_sub_C_ne_zero (r i))
+  refine ⟨hFdeg, ?_, ?_, ?_, ?_⟩
+  · rw [hfactor]
+    exact (Splits.prod fun i _ => Splits.X_sub_C (r i)).C_mul _
+  · rw [hroots]
+    exact Finset.univ.nodup.map hrinj
+  · simp only [hroots, Multiset.card_map, Finset.card_val, Finset.card_univ,
+      Fintype.card_fin]
+  · intro x hx
+    obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp (hroots ▸ (mem_roots hFne).mpr hx)
+    exact hrneg i
 
 /-- The independent bounded perturbation rows split over the reals. -/
 theorem polynomial_splits (n : ℕ) {q : ℝ} {a : ℕ → ℝ}

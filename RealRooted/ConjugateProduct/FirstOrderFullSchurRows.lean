@@ -9,6 +9,7 @@ public import RealRooted.ConjugateProduct.FirstOrderFullRows
 public import RealRooted.ConjugateProduct.FirstOrderRows
 public import RealRooted.ConjugateProduct.SchurDeterminantNormalization
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
+import RealRooted.ConjugateProduct.ClosedDiskReality
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Tactic.Ring
@@ -59,12 +60,7 @@ matrix, before any specialization or determinant is taken. -/
 theorem map_conj_schurPolynomialMatrix_apply (c : ℕ → ℂ) (d k : ℕ) (i j : Fin k) :
     ((schurPolynomialMatrix c d k) i j).map (starRingEnd ℂ) =
       (schurPolynomialMatrix c d k) j i := by
-  simp only [schurPolynomialMatrix, Polynomial.map_sum, Polynomial.map_sub,
-    Polynomial.map_mul, map_C, Polynomial.map_pow, map_X, map_mul, Complex.conj_conj,
-    min_comm j.val i.val]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  rw [Nat.add_comm i.val j.val]
-  ring
+  exact map_conj_schurPolynomialMatrix_entry c d k i j
 
 private theorem isHermitian_eval_of_map_conj {k : ℕ}
     (G : Matrix (Fin k) (Fin k) ℂ[X])

@@ -23,6 +23,7 @@ SOFTWARE.
 -/
 module
 
+import RealRooted.Bezoutian.RootEvaluation
 public import RealRooted.CombinatorialExamples.BigDescents132.Bounds
 
 /-!
@@ -957,39 +958,11 @@ theorem vieta_inv_root_sum {P : Polynomial ℝ} (hlc : 0 < P.leadingCoeff)
     (hprop : ∀ i : Fin P.natDegree, rf i < 0 ∧ P.eval (rf i) = 0) :
     P.coeff 0 = P.leadingCoeff * ∏ i : Fin P.natDegree, (-rf i) ∧
     P.coeff 1 = P.coeff 0 * ∑ i : Fin P.natDegree, (-rf i)⁻¹ := by
-  classical
-  have hP0 : P ≠ 0 := by
-    intro h0; rw [h0, Polynomial.leadingCoeff_zero] at hlc; exact lt_irrefl 0 hlc
-  let s : Finset ℝ := Finset.univ.image rf
-  have hs_card : s.card = P.natDegree := by
-    rw [Finset.card_image_of_injective _ hm.injective, Finset.card_univ, Fintype.card_fin]
-  have hdvd : (∏ a ∈ s, (Polynomial.X - Polynomial.C a)) ∣ P := by
-    refine finset_prod_X_sub_C_dvd_of_roots fun a ha => ?_
-    rcases Finset.mem_image.mp ha with ⟨i, _, rfl⟩
-    exact (hprop i).2
-  rcases hdvd with ⟨Q, hQ⟩
-  have hprod_monic : (∏ a ∈ s, (Polynomial.X - Polynomial.C a)).Monic :=
-    Polynomial.monic_prod_of_monic s _ (fun a _ => Polynomial.monic_X_sub_C a)
-  have hprod_deg : (∏ a ∈ s, (Polynomial.X - Polynomial.C a)).natDegree = P.natDegree := by
-    rw [Polynomial.natDegree_prod_of_monic s _ (fun a _ => Polynomial.monic_X_sub_C a)]
-    simp [hs_card]
-  have hQ0 : Q ≠ 0 := fun h0 => hP0 (by rw [hQ, h0, mul_zero])
-  have hdegQ : Q.natDegree = 0 := by
-    have hdeg := congrArg Polynomial.natDegree hQ
-    rw [Polynomial.natDegree_mul hprod_monic.ne_zero hQ0, hprod_deg] at hdeg; lia
-  have hQ_eq : Q = Polynomial.C P.leadingCoeff := by
-    have hQc := Polynomial.eq_C_of_natDegree_eq_zero hdegQ
-    have hlc_eq := congrArg Polynomial.leadingCoeff hQ
-    rw [Polynomial.leadingCoeff_mul, hprod_monic.leadingCoeff, one_mul, hQc,
-      Polynomial.leadingCoeff_C] at hlc_eq
-    rw [hQc, ← hlc_eq]
-  have hfac : P = Polynomial.C P.leadingCoeff * ∏ i : Fin P.natDegree, (Polynomial.X + Polynomial.C
-    (-rf i)) := by
-    conv_lhs => rw [hQ, hQ_eq, mul_comm]
-    congr 1
-    rw [Finset.prod_image (fun a _ b _ h => hm.injective h)]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    simp [sub_eq_add_neg]
+  have hfac : P = Polynomial.C P.leadingCoeff *
+      ∏ i : Fin P.natDegree, (Polynomial.X + Polynomial.C (-rf i)) := by
+    simpa only [map_neg, sub_eq_add_neg] using
+      Polynomial.splits_eq_C_mul_prod (Polynomial.leadingCoeff_ne_zero.mp hlc.ne') rfl rf
+        (fun i => (hprop i).2) hm.injective
   have hv := prod_X_add_C_coeff_zero_one Finset.univ (fun i => -rf i) (fun i _ => neg_pos.mpr (hprop
     i).1)
   have hc0 : P.coeff 0 = P.leadingCoeff * ∏ i : Fin P.natDegree, (-rf i) := by

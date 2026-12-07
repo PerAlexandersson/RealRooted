@@ -139,13 +139,10 @@ theorem normSq_disk_pair (u v : ℂ) :
   · exact ⟨by linarith, by linarith, hg.imp (by intro h; linarith) id⟩
   · exact ⟨by linarith, by linarith, hg.imp (by intro h; linarith) id⟩
 
-/-- A quadratic has all its roots in the closed unit disk exactly when the code's
-three coefficient inequalities hold. No boundary-root assumption is imposed. -/
-theorem quadratic_closedDisk_iff {α β γ : ℂ} (hα : α ≠ 0) :
-    (∀ z : ℂ, α * z ^ 2 + β * z + γ = 0 → ‖z‖ ≤ 1) ↔
-    0 ≤ ‖α‖ ^ 2 - ‖γ‖ ^ 2 ∧
-      ‖conj α * β - γ * conj β‖ ^ 2 ≤ (‖α‖ ^ 2 - ‖γ‖ ^ 2) ^ 2 ∧
-      (0 < ‖α‖ ^ 2 - ‖γ‖ ^ 2 ∨ ‖β‖ ^ 2 ≤ 4 * ‖α‖ ^ 2) := by
+/-- A nonzero leading coefficient gives two complex roots with their exact Vieta relations. -/
+theorem exists_quadratic_factorization {α β γ : ℂ} (hα : α ≠ 0) :
+    ∃ u v : ℂ, β = -α * (u + v) ∧ γ = α * (u * v) ∧
+      ∀ z : ℂ, α * z ^ 2 + β * z + γ = 0 ↔ z = u ∨ z = v := by
   obtain ⟨s, hs⟩ := IsAlgClosed.isSquare (discrim α β γ)
   let u := (-β + s) / (2 * α)
   let v := (-β - s) / (2 * α)
@@ -157,11 +154,17 @@ theorem quadratic_closedDisk_iff {α β γ : ℂ} (hα : α ≠ 0) :
         dsimp [discrim] at hs
         linear_combination -hs
       _ = _ := by dsimp [u, v]; field_simp; ring
-  have hroots (z : ℂ) : α * z ^ 2 + -α * (u + v) * z + α * (u * v) = 0 ↔
-      z = u ∨ z = v := by
-    rw [← hb, ← hg]
-    exact (by simpa only [pow_two] using quadratic_eq_zero_iff hα hs z)
-  rw [hb, hg]
+  exact ⟨u, v, hb, hg, fun z => by
+    simpa only [pow_two] using quadratic_eq_zero_iff hα hs z⟩
+
+/-- A quadratic has all its roots in the closed unit disk exactly when the code's
+three coefficient inequalities hold. No boundary-root assumption is imposed. -/
+theorem quadratic_closedDisk_iff {α β γ : ℂ} (hα : α ≠ 0) :
+    (∀ z : ℂ, α * z ^ 2 + β * z + γ = 0 → ‖z‖ ≤ 1) ↔
+    0 ≤ ‖α‖ ^ 2 - ‖γ‖ ^ 2 ∧
+      ‖conj α * β - γ * conj β‖ ^ 2 ≤ (‖α‖ ^ 2 - ‖γ‖ ^ 2) ^ 2 ∧
+      (0 < ‖α‖ ^ 2 - ‖γ‖ ^ 2 ∨ ‖β‖ ^ 2 ≤ 4 * ‖α‖ ^ 2) := by
+  obtain ⟨u, v, rfl, rfl, hroots⟩ := exists_quadratic_factorization hα (β := β) (γ := γ)
   have hA : 0 < Complex.normSq α := Complex.normSq_pos.mpr hα
   have hpair := normSq_disk_pair u v
   have hn (z : ℂ) : ‖z‖ ≤ 1 ↔ Complex.normSq z ≤ 1 := by

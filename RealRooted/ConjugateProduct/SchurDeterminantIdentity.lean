@@ -9,7 +9,7 @@ public import RealRooted.ConjugateProduct.Basic
 public import RealRooted.ConjugateProduct.SchurDeterminantNormalization
 public import RealRooted.ConjugateProduct.Resultant
 import RealRooted.ConjugateProduct.SchurDeterminantResultant
-import RealRooted.ToeplitzFin
+public import RealRooted.ToeplitzFin
 
 /-!
 # The full Schur determinant and the conjugate product
@@ -28,7 +28,8 @@ namespace Polynomial
 open Matrix RealRooted
 open scoped ComplexConjugate
 
-private theorem eval_radialSchurMatrix {p : ℂ[X]} {n : ℕ} (hp : p.natDegree = n + 1)
+/-- Evaluation identifies the full radial Schur matrix with its Toeplitz coefficient products. -/
+theorem eval_radialSchurMatrix {p : ℂ[X]} {n : ℕ} (hp : p.natDegree = n + 1)
     (r : ℂ) :
     (evalRingHom r).mapMatrix (radialSchurMatrix p.coeff (n + 1) (n + 1)) =
       toeplitzFin (p.reciprocalConjugate r).coeff n *

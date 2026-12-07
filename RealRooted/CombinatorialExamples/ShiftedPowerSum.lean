@@ -48,9 +48,7 @@ private lemma X_add_one_pow_natDegree (d : ℕ) : ((X + 1 : ℝ[X]) ^ d).natDegr
   rw [hm.natDegree_pow, show (X + 1 : ℝ[X]) = X + C 1 by simp, natDegree_X_add_C, mul_one]
 
 private lemma X_add_one_pow_coeff_self (d : ℕ) : ((X + 1 : ℝ[X]) ^ d).coeff d = 1 := by
-  have hm : (X + 1 : ℝ[X]).Monic := by simpa using monic_X_add_C (1 : ℝ)
-  nth_rw 2 [← X_add_one_pow_natDegree d]
-  exact (hm.pow d).leadingCoeff
+  simp [coeff_X_add_one_pow]
 
 private lemma coeff_self_shiftedPowerSumPoly (d : ℕ) :
     (shiftedPowerSumPoly d).coeff d = 2 := by
@@ -286,48 +284,27 @@ theorem isRoot_shiftedPowerSumPoly_iff {d : ℕ} (hd : 1 ≤ d) {z : ℂ} :
       simpa [φ] using this
     exact (strictMono_oddPiAngle (k + 1)).injective
       (strictAntiOn_cotHalf.injOn (oddPiAngle_mem_Ioo m₁) (oddPiAngle_mem_Ioo m₂) him)
-  have hsub : Finset.univ.image φ ⊆ P.roots.toFinset := by
-    intro w hw
-    rcases Finset.mem_image.mp hw with ⟨m, _, rfl⟩
-    exact Multiset.mem_toFinset.mpr
-      ((mem_roots hP0).mpr (isRoot_shiftedPowerSumPoly_cotHalf m))
-  have hcard : P.roots.toFinset.card ≤ (Finset.univ.image φ).card := by
-    rw [Finset.card_image_of_injective _ hφ_inj, Finset.card_fin]
-    exact (Multiset.toFinset_card_le P.roots).trans ((card_roots' P).trans_eq hPdeg)
-  have heq_set : Finset.univ.image φ = P.roots.toFinset :=
-    Finset.eq_of_subset_of_card_le hsub hcard
+  have hroots : P.roots = (Finset.univ.image φ).val :=
+    roots_eq_of_natDegree_le_card_of_ne_zero
+      (fun w hw ↦ by
+        obtain ⟨m, _, rfl⟩ := Finset.mem_image.mp hw
+        exact isRoot_shiftedPowerSumPoly_cotHalf m)
+      (by simpa only [Finset.card_image_of_injective _ hφ_inj, Finset.card_fin] using hPdeg.le)
+      hP0
   have hz_mem : z ∈ Finset.univ.image φ := by
-    rw [heq_set]
-    exact Multiset.mem_toFinset.mpr ((mem_roots hP0).mpr hz)
+    simpa only [hroots, Finset.mem_val] using (mem_roots hP0).mpr hz
   rcases Finset.mem_image.mp hz_mem with ⟨m, _, hm⟩
   exact ⟨m, hm.symm⟩
-
-private lemma re_eq_neg_half_of_norm_add_one_pow_eq {n : ℕ} (hn : n ≠ 0) {z : ℂ}
-    (hpow : ‖z + 1‖ ^ n = ‖z‖ ^ n) : z.re = -1 / 2 := by
-  have hnorm : ‖z + 1‖ = ‖z‖ := (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) hn).mp hpow
-  have hsq : Complex.normSq (z + 1) = Complex.normSq z := by
-    rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq, hnorm]
-  simp only [Complex.normSq_apply, Complex.add_re, Complex.one_re, Complex.add_im,
-    Complex.one_im, add_zero] at hsq
-  linarith
 
 /-- Every complex root of `shiftedPowerSumPoly d` has real part `-1 / 2`. -/
 theorem re_eq_neg_half_of_isRoot_shiftedPowerSumPoly {d : ℕ} {z : ℂ}
     (hz : ((shiftedPowerSumPoly d).map Complex.ofRealHom).IsRoot z) :
     z.re = -1 / 2 := by
-  rw [IsRoot.def, eval_map_shiftedPowerSumPoly] at hz
   cases d with
-  | zero =>
-    simp at hz
+  | zero => simp [IsRoot.def, eval_map_shiftedPowerSumPoly] at hz
   | succ k =>
-    have hpow : (z + 1) ^ (k + 1) = -(z ^ (k + 1)) := eq_neg_of_add_eq_zero_left hz
-    have hnorm : ‖z + 1‖ ^ (k + 1) = ‖z‖ ^ (k + 1) := by
-      calc
-        ‖z + 1‖ ^ (k + 1) = ‖(z + 1) ^ (k + 1)‖ := (norm_pow _ _).symm
-        _ = ‖-(z ^ (k + 1))‖ := by rw [hpow]
-        _ = ‖z ^ (k + 1)‖ := norm_neg _
-        _ = ‖z‖ ^ (k + 1) := norm_pow _ _
-    exact re_eq_neg_half_of_norm_add_one_pow_eq (Nat.succ_ne_zero k) hnorm
+    obtain ⟨m, rfl⟩ := (isRoot_shiftedPowerSumPoly_iff (by lia)).mp hz
+    simp
 
 end OddPiAnglesAndRoots
 

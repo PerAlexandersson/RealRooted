@@ -9,6 +9,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.InnerProductSpace.Spectrum
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 
 /-!
@@ -71,26 +72,12 @@ theorem orthonormal_of_simple_eigenvectors {m : ℕ}
     Orthonormal ℝ w := by
   refine ⟨hw_norm, fun {i j} hij ↦ ?_⟩
   let μ : Fin m → ℝ := fun r ↦ hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm r)
-  have hμ_ne : μ i ≠ μ j := by
-    intro h
-    apply hij
-    have hcast : Fin.cast (Fintype.card_fin m).symm i = Fin.cast (Fintype.card_fin m).symm j :=
-      hsimple.injective h
-    exact Fin.ext (by simpa using congrArg Fin.val hcast)
-  have hsym : M.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM
-  have hwi : M.toEuclideanLin (w i) = μ i • w i :=
-    (toEuclideanLin_eq_smul_iff M (w i) (μ i)).mpr (hw_eig i)
-  have hwj : M.toEuclideanLin (w j) = μ j • w j :=
-    (toEuclideanLin_eq_smul_iff M (w j) (μ j)).mpr (hw_eig j)
-  have hrel : μ i * ⟪w i, w j⟫_ℝ = μ j * ⟪w i, w j⟫_ℝ := by
-    calc μ i * ⟪w i, w j⟫_ℝ
-        = ⟪μ i • w i, w j⟫_ℝ := by rw [inner_smul_left, conj_trivial]
-      _ = ⟪M.toEuclideanLin (w i), w j⟫_ℝ := by rw [hwi]
-      _ = ⟪w i, M.toEuclideanLin (w j)⟫_ℝ := hsym (w i) (w j)
-      _ = ⟪w i, μ j • w j⟫_ℝ := by rw [hwj]
-      _ = μ j * ⟪w i, w j⟫_ℝ := by rw [inner_smul_right]
-  have hprod : (μ i - μ j) * ⟪w i, w j⟫_ℝ = 0 := by linarith
-  exact (mul_eq_zero.mp hprod).resolve_left (sub_ne_zero.mpr hμ_ne)
+  have hμ_ne : μ i ≠ μ j := fun h ↦ hij (Fin.cast_injective _ (hsimple.injective h))
+  exact (isSymmetric_toEuclideanLin_iff.mpr hM).orthogonalFamily_eigenspaces hμ_ne
+    ⟨w i, Module.End.mem_eigenspace_iff.mpr
+      ((toEuclideanLin_eq_smul_iff M (w i) (μ i)).mpr (hw_eig i))⟩
+    ⟨w j, Module.End.mem_eigenspace_iff.mpr
+      ((toEuclideanLin_eq_smul_iff M (w j) (μ j)).mpr (hw_eig j))⟩
 
 /-- Any family of unit eigenvectors corresponding to the distinct ascending eigenvalues of a
 real symmetric matrix with simple spectrum spans `EuclideanSpace ℝ (Fin m)`. -/
@@ -190,24 +177,13 @@ theorem eq_smul_of_simple_eigenvalue {m : ℕ}
   have hu_lin : M.toEuclideanLin u = μ i • u :=
     (toEuclideanLin_eq_smul_iff M u (μ i)).mpr hu_eig
   have horth : ∀ j : Fin m, j ≠ i → ⟪b j, u⟫_ℝ = 0 := fun j hji ↦ by
-    have hμ_ne : μ j ≠ μ i := by
-      intro h
-      apply hji
-      have hcast : Fin.cast (Fintype.card_fin m).symm j = Fin.cast (Fintype.card_fin m).symm i :=
-        hsimple.injective h
-      exact Fin.ext (by simpa using congrArg Fin.val hcast)
+    have hμ_ne : μ j ≠ μ i := fun h ↦ hji (Fin.cast_injective _ (hsimple.injective h))
     have hbj : M.toEuclideanLin (b j) = μ j • b j := by
       rw [orthonormalBasisOfSimpleEigenvectors_apply]
       exact (toEuclideanLin_eq_smul_iff M (w j) (μ j)).mpr (hw_eig j)
-    have hrel : μ j * ⟪b j, u⟫_ℝ = μ i * ⟪b j, u⟫_ℝ := by
-      calc μ j * ⟪b j, u⟫_ℝ
-          = ⟪μ j • b j, u⟫_ℝ := by rw [inner_smul_left, conj_trivial]
-        _ = ⟪M.toEuclideanLin (b j), u⟫_ℝ := by rw [hbj]
-        _ = ⟪b j, M.toEuclideanLin u⟫_ℝ := hsym (b j) u
-        _ = ⟪b j, μ i • u⟫_ℝ := by rw [hu_lin]
-        _ = μ i * ⟪b j, u⟫_ℝ := by rw [inner_smul_right]
-    have hprod : (μ j - μ i) * ⟪b j, u⟫_ℝ = 0 := by linarith
-    exact (mul_eq_zero.mp hprod).resolve_left (sub_ne_zero.mpr hμ_ne)
+    exact hsym.orthogonalFamily_eigenspaces hμ_ne
+      ⟨b j, Module.End.mem_eigenspace_iff.mpr hbj⟩
+      ⟨u, Module.End.mem_eigenspace_iff.mpr hu_lin⟩
   calc u = ∑ j : Fin m, (b.repr u).ofLp j • b j := (b.sum_repr u).symm
     _ = ∑ j : Fin m, ⟪b j, u⟫_ℝ • b j := by
         refine Finset.sum_congr rfl fun j _ ↦ ?_

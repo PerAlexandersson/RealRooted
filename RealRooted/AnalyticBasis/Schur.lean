@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Vandermonde
 public import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.Basic
 import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.Bialternant
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -36,20 +37,12 @@ namespace RealRooted.AnalyticBasis
 
 private theorem sum_sub_fin (n : ℕ) :
     ∑ i : Fin n, (n - 1 - i.1) = n * (n - 1) / 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_succ]
-    simp only [Fin.val_zero, Nat.add_sub_cancel, Nat.sub_zero, Fin.val_succ]
-    have hshift : (∑ i : Fin n, (n - (i.1 + 1))) = ∑ i : Fin n, (n - 1 - i.1) :=
-      Finset.sum_congr rfl fun i _ ↦ by lia
-    rw [hshift, ih]
-    cases n with
-    | zero => simp
-    | succ m =>
-      simp only [Nat.add_sub_cancel]
-      rw [show (m + 1 + 1) * (m + 1) = 2 * (m + 1) + (m + 1) * m by ring,
-        Nat.mul_add_div (by decide), add_comm]
+  calc
+    ∑ i : Fin n, (n - 1 - i.1) = ∑ i : Fin n, (Fin.revPerm i).1 := by
+      simp only [Fin.revPerm_apply, Fin.val_rev, Nat.sub_sub, Nat.add_comm]
+    _ = ∑ i : Fin n, i.1 := Equiv.sum_comp Fin.revPerm _
+    _ = n * (n - 1) / 2 :=
+      (Fin.sum_univ_eq_sum_range (fun i ↦ i) n).trans (Finset.sum_range_id n)
 
 /-- The sign of order reversal `Fin.revPerm` on `Fin n` is `(-1) ^ (n * (n - 1) / 2)`. -/
 theorem sign_fin_revPerm (n : ℕ) :
@@ -98,14 +91,7 @@ theorem vandermondeDet_one {R : Type*} [CommRing R] (x : Fin 1 → R) :
 /-- The `2 × 2` Vandermonde determinant is `x 1 - x 0`. -/
 theorem vandermondeDet_two {R : Type*} [CommRing R] (x : Fin 2 → R) :
     vandermondeDet x = x 1 - x 0 := by
-  rw [vandermondeDet_eq_prod, Fin.prod_univ_two]
-  have h0 : Finset.Ioi (0 : Fin 2) = {1} := by
-    ext k
-    fin_cases k <;> simp
-  have h1 : Finset.Ioi (1 : Fin 2) = ∅ := by
-    ext k
-    fin_cases k <;> simp
-  simp [h0, h1]
+  simp [vandermondeDet_def, Matrix.det_fin_two, Matrix.vandermonde_apply]
 
 /-- Over an integral domain, `vandermondeDet x` vanishes iff `x` has a repeated entry. -/
 theorem vandermondeDet_eq_zero_iff {n : ℕ} {R : Type*} [CommRing R] [IsDomain R] (x : Fin n → R) :
@@ -136,18 +122,8 @@ theorem vandermondeDet_nonneg_of_monotone {n : ℕ} {R : Type*} [CommRing R] [Li
 /-- Scaling all variables by `c` multiplies `vandermondeDet` by `c ^ (n * (n - 1) / 2)`. -/
 theorem vandermondeDet_smul {n : ℕ} {R : Type*} [CommRing R] (c : R) (x : Fin n → R) :
     vandermondeDet (fun i ↦ c * x i) = c ^ (n * (n - 1) / 2) * vandermondeDet x := by
-  rw [vandermondeDet_eq_prod, vandermondeDet_eq_prod]
-  have hsub : ∀ i : Fin n, ∀ j ∈ Finset.Ioi i, c * x j - c * x i = c * (x j - x i) :=
-    fun i j _ ↦ by ring
-  calc
-    ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (c * x j - c * x i)
-      = ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (c * (x j - x i)) :=
-        Finset.prod_congr rfl fun i _ ↦ Finset.prod_congr rfl (hsub i)
-    _ = (∏ i : Fin n, ∏ _j ∈ Finset.Ioi i, c) *
-          ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (x j - x i) := by
-        simp_rw [Finset.prod_mul_distrib]
-    _ = c ^ (n * (n - 1) / 2) * ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (x j - x i) := by
-        simp [Finset.prod_const, Finset.prod_pow_eq_pow_sum, sum_sub_fin]
+  simp only [vandermondeDet_eq_prod, ← mul_sub, Finset.prod_mul_distrib,
+    Finset.prod_const, Finset.prod_pow_eq_pow_sum, Fin.card_Ioi, sum_sub_fin]
 
 /-- Ring homomorphisms commute with `vandermondeDet`. -/
 theorem vandermondeDet_map {n : ℕ} {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)

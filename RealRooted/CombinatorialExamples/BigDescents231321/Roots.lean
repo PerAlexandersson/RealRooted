@@ -23,6 +23,7 @@ SOFTWARE.
 -/
 module
 
+import RealRooted.Bezoutian.RootEvaluation
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import RealRooted.CombinatorialExamples.BigDescents132.Enumeration
 
@@ -46,7 +47,7 @@ namespace RealRooted.BigDescents231321
 
 open RealRooted.BigDescents132.Lee
 
-open Complex Filter Topology Set Polynomial
+open Complex Filter Topology Set _root_.Polynomial
 
 /-! ### 1. Direct `Equiv.Perm (Fin n)` Proof of `[ERZ26]` Theorem 3.10 -/
 
@@ -1850,44 +1851,10 @@ private theorem enumerator_exists_trapped_root {n : ℕ} (hn : 3 ≤ n) (j : ℕ
 private theorem enumerator_strictMono_roots_eq {P : Polynomial ℝ} (hP : P ≠ 0)
     {r1 r2 : Fin P.natDegree → ℝ} (hm1 : StrictMono r1) (hm2 : StrictMono r2)
     (he1 : ∀ i, P.eval (r1 i) = 0) (he2 : ∀ i, P.eval (r2 i) = 0) : r1 = r2 := by
-  have hEq1 : Finset.univ.image r1 = P.roots.toFinset := by
-    refine Finset.eq_of_subset_of_card_le ?_ ?_
-    · intro x hx; rcases Finset.mem_image.mp hx with ⟨k, _, rfl⟩
-      exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP).mpr (he1 k))
-    · rw [Finset.card_image_of_injective _ hm1.injective, Finset.card_univ, Fintype.card_fin]
-      exact le_trans (Multiset.toFinset_card_le _) (Polynomial.card_roots' _)
-  have hEq2 : Finset.univ.image r2 = P.roots.toFinset := by
-    refine Finset.eq_of_subset_of_card_le ?_ ?_
-    · intro x hx; rcases Finset.mem_image.mp hx with ⟨k, _, rfl⟩
-      exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP).mpr (he2 k))
-    · rw [Finset.card_image_of_injective _ hm2.injective, Finset.card_univ, Fintype.card_fin]
-      exact le_trans (Multiset.toFinset_card_le _) (Polynomial.card_roots' _)
-  have himg : Finset.univ.image r1 = Finset.univ.image r2 := hEq1.trans hEq2.symm
-  funext k
-  have hnat : ∀ m : ℕ, (hm : m < P.natDegree) → r1 ⟨m, hm⟩ = r2 ⟨m, hm⟩ := by
-    intro m; induction m using Nat.strong_induction_on with
-    | ind m ih =>
-      intro hm
-      have h1 : r1 ⟨m, hm⟩ ∈ Finset.univ.image r2 := himg ▸ Finset.mem_image_of_mem r1
-        (Finset.mem_univ _)
-      have h2 : r2 ⟨m, hm⟩ ∈ Finset.univ.image r1 := himg.symm ▸ Finset.mem_image_of_mem r2
-        (Finset.mem_univ _)
-      rcases Finset.mem_image.mp h1 with ⟨j1, _, hj1⟩
-      rcases Finset.mem_image.mp h2 with ⟨j2, _, hj2⟩
-      have hge1 : m ≤ j1.val := by
-        by_contra hlt; push Not at hlt
-        have := hm1 (Fin.mk_lt_mk.mpr hlt : (⟨j1.val, j1.isLt⟩ : Fin _) < ⟨m, hm⟩)
-        rw [ih j1.val hlt j1.isLt] at this; linarith
-      have hge2 : m ≤ j2.val := by
-        by_contra hlt; push Not at hlt
-        have := hm2 (Fin.mk_lt_mk.mpr hlt : (⟨j2.val, j2.isLt⟩ : Fin _) < ⟨m, hm⟩)
-        rw [← ih j2.val hlt j2.isLt] at this; linarith
-      have hle1 : r2 ⟨m, hm⟩ ≤ r2 j1 := hm2.monotone (show (⟨m, hm⟩ : Fin P.natDegree) ≤ j1 from
-        hge1)
-      have hle2 : r1 ⟨m, hm⟩ ≤ r1 j2 := hm1.monotone (show (⟨m, hm⟩ : Fin P.natDegree) ≤ j2 from
-        hge2)
-      linarith
-  exact hnat k.val k.isLt
+  apply List.ofFn_injective
+  rw [List.ofFn_eq_map, List.ofFn_eq_map,
+    ← Polynomial.roots_sort_eq_of_isRoot hP rfl r1 he1 hm1,
+    ← Polynomial.roots_sort_eq_of_isRoot hP rfl r2 he2 hm2]
 
 /-- Choose one root angle in each certified phase interval. -/
 private noncomputable def rootAngle {n : ℕ} (hn : 3 ≤ n) :

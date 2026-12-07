@@ -79,31 +79,16 @@ theorem amplitude_pos {k g : ℝ} (hk : 1 < k) (hg : 0 ≤ g) : 0 < amplitude k 
   have hh : 0 < 3 * k * (k + 1) + 2 * g - 1 := by nlinarith
   exact div_pos (add_pos hw (mul_pos hm hh)) (by norm_num)
 
-private theorem seed_0_add_pos {k g : ℝ} (hk : 1 < k)
-    (hg0 : 0 ≤ g) (hg1 : g ≤ 1) :
+private theorem seed_0_add_pos {k g : ℝ} (hk : 1 < k) :
     0 < (1) * (amplitude k g * (1) + (residualInitial k g)) := by
-  have ht : 0 ≤ k - 1 := by linarith
-  have hm : 2 * k + 1 ≠ 0 := by linarith
-  have heq : (1) * (amplitude k g * (1) + (residualInitial k g)) = (1 - g) * (8 * (k - 1) ^ 4 +
-    48 * (k - 1) ^ 3 + 107 * (k - 1) ^ 2 + 105 * (k - 1) + 37) + g * (8 * (k - 1) ^ 4 + 48 * (k
-    - 1) ^ 3 + 107 * (k - 1) ^ 2 + 105 * (k - 1) + 37) := by
-    dsimp [amplitude, weight, residualInitial, numeratorWeight, residualCoeff, scale]
-    field_simp [hm]; ring
-  rw [heq]
-  exact interpolation_pos hg0 hg1 (by positivity) (by positivity)
+  simpa only [one_mul, mul_one, residualInitial, add_sub_cancel] using weight_pos hk
 
-private theorem seed_0_sub_pos {k g : ℝ} (hk : 1 < k)
-    (hg0 : 0 ≤ g) (hg1 : g ≤ 1) :
+private theorem seed_0_sub_pos {k g : ℝ} (hk : 1 < k) (hg0 : 0 ≤ g) :
     0 < (1) * (amplitude k g * (1) - (residualInitial k g)) := by
-  have ht : 0 ≤ k - 1 := by linarith
-  have hm : 2 * k + 1 ≠ 0 := by linarith
-  have heq : (1) * (amplitude k g * (1) - (residualInitial k g)) = (1 - g) * (6 * (k - 1) ^ 3 +
-    27 * (k - 1) ^ 2 + 37 * (k - 1) + 15) + g * (6 * (k - 1) ^ 3 + 27 * (k - 1) ^ 2 + 41 * (k -
-    1) + 21) := by
-    dsimp [amplitude, weight, residualInitial, numeratorWeight, residualCoeff, scale]
-    field_simp [hm]; ring
-  rw [heq]
-  exact interpolation_pos hg0 hg1 (by positivity) (by positivity)
+  have h : 0 < (2 * k + 1) * (3 * k * (k + 1) + 2 * g - 1) :=
+    mul_pos (by linarith) (by nlinarith)
+  dsimp only [amplitude, residualInitial]
+  linarith only [h]
 
 private theorem seed_1_add_pos {k g : ℝ} (hk : 1 < k)
     (hg0 : 0 ≤ g) (hg1 : g ≤ 1) :
@@ -221,7 +206,7 @@ theorem residual_initial_bounds {k g : ℝ} (hk : 1 < k) (hg0 : 0 ≤ g) (hg1 : 
           amplitude k g * (k ^ 3 / 3) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · simpa only [one_mul, mul_one] using abs_lt_of_scaled_signs zero_lt_one
-      (seed_0_add_pos hk hg0 hg1) (seed_0_sub_pos hk hg0 hg1)
+      (seed_0_add_pos hk) (seed_0_sub_pos hk hg0)
   · exact abs_lt_of_scaled_signs (by norm_num)
       (seed_1_add_pos hk hg0 hg1) (seed_1_sub_pos hk hg0 hg1)
   · exact abs_lt_of_scaled_signs (by linarith)

@@ -44,16 +44,9 @@ theorem rightPositive_iff_exists_coeff {p : ℝ[X]} {r : ℝ} :
   · intro h
     exact ⟨_, h, fun j hj => coeff_eq_zero_of_lt_natTrailingDegree hj⟩
   · rintro ⟨k, hk, hzero⟩
-    have hne : taylor r p ≠ 0 := by
-      intro h
-      rw [h, coeff_zero] at hk
-      exact (lt_irrefl 0 hk)
-    have hle : (taylor r p).natTrailingDegree ≤ k :=
-      natTrailingDegree_le_of_ne_zero hk.ne'
-    have heq : (taylor r p).natTrailingDegree = k := by
-      by_contra h
-      exact (coeff_natTrailingDegree_ne_zero.2 hne)
-        (hzero _ (lt_of_le_of_ne hle h))
+    have hne : taylor r p ≠ 0 := fun h => hk.ne' (by rw [h, coeff_zero])
+    have heq : (taylor r p).natTrailingDegree = k :=
+      le_antisymm (natTrailingDegree_le_of_ne_zero hk.ne') (le_natTrailingDegree hne hzero)
     change 0 < (taylor r p).coeff (taylor r p).natTrailingDegree
     rwa [heq]
 

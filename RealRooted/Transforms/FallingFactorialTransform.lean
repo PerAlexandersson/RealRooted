@@ -59,11 +59,8 @@ theorem fallingFactorialTransform_monomial (α s : ℝ) (n k : ℕ) (a : ℝ) :
   rw [fallingFactorialTransform, diagonalOperator_monomial, basisTransform_monomial]
 
 private theorem falling_degree (k : ℕ) : (fallingFactorialPolynomial k).natDegree ≤ k := by
-  induction k with
-  | zero => simp [fallingFactorialPolynomial]
-  | succ k ih =>
-      rw [fallingFactorialPolynomial_succ_mul]
-      exact (natDegree_mul_le).trans (by rw [natDegree_X_sub_C]; lia)
+  exact (natDegree_finsetProd_X_sub_C_eq_card (Finset.range k)
+    (fun i => (i : ℝ))).le.trans (by simp)
 
 /-- The weighted transform does not increase degree. -/
 theorem natDegree_fallingFactorialTransform_le (α s : ℝ) (n : ℕ) (p : ℝ[X]) :
@@ -73,13 +70,7 @@ theorem natDegree_fallingFactorialTransform_le (α s : ℝ) (n : ℕ) (p : ℝ[X
 
 private theorem falling_coeff_zero (k : ℕ) :
     (fallingFactorialPolynomial k).coeff 0 = if k = 0 then 1 else 0 := by
-  induction k with
-  | zero => simp [fallingFactorialPolynomial]
-  | succ k ih =>
-      by_cases hk : k = 0
-      · subst k
-        simp [fallingFactorialPolynomial_succ_mul]
-      · simp [fallingFactorialPolynomial_succ_mul, ih, hk]
+  cases k <;> simp [fallingFactorialPolynomial, Finset.prod_range_succ']
 
 /-- The constant coefficient of the transform is `(α)_n` times the input constant. -/
 theorem coeff_zero_fallingFactorialTransform (α s : ℝ) (n : ℕ) (p : ℝ[X]) :
@@ -161,18 +152,8 @@ theorem fallingFactorialTransform_negative_roots {α s : ℝ} (hα : 0 < α) (hs
       (leadingCoeff_mul_coeff_pos_of_roots_neg hsp hlc.ne_zero hroots (Nat.zero_le _))
   rw [coeff_zero_fallingFactorialTransform] at hconstant
   have hpconstant := (mul_pos_iff_of_pos_left (ascPochhammer_pos n α hα)).mp hconstant
-  have hpzero : p ≠ 0 := by
-    intro h
-    simp [h] at hpconstant
-  refine ⟨le_antisymm hp (hdeg ▸ natDegree_fallingFactorialTransform_le α s n p),
-    hpconstant, (hpf.ne_zero_and_splits hpzero).2, ?_⟩
-  intro r hr
-  have hnonpos := hpf.roots_nonpos r hr
-  have hne : r ≠ 0 := by
-    intro h
-    subst r
-    have hz := (mem_roots hpzero).mp hr
-    exact hpconstant.ne' (by simpa only [IsRoot.def, ← coeff_zero_eq_eval_zero] using hz)
-  exact lt_of_le_of_ne hnonpos hne
+  exact ⟨le_antisymm hp (hdeg ▸ natDegree_fallingFactorialTransform_le α s n p),
+    hpconstant, hpf.splits,
+    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hpf.hasNonnegCoeffs hpconstant.ne'⟩
 
 end RealRooted

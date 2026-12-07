@@ -24,8 +24,18 @@ SOFTWARE.
 module
 
 public import Mathlib.FieldTheory.Separable
+public import RealRooted.Basic.Coefficients
 public import RealRooted.Basic.ProperPosition
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.List.GetD
+import Mathlib.Order.Fin.Basic
+import Mathlib.Order.Interval.Finset.Basic
+import Mathlib.Order.SuccPred.Nat
+import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.Order.Fin.Tuple
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 import RealRooted.Bezoutian.RootEvaluation
+import Mathlib.Analysis.Polynomial.Order
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Topology.Order.IntermediateValue
 
@@ -70,21 +80,9 @@ def StrictInterlaces (f g : Polynomial ℝ) : Prop :=
 theorem finset_prod_X_sub_C_dvd_of_roots {P : Polynomial ℝ} {s : Finset ℝ}
     (hs : ∀ r ∈ s, P.eval r = 0) :
     (∏ r ∈ s, (Polynomial.X - Polynomial.C r)) ∣ P := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih =>
-    rw [Finset.prod_insert ha]
-    rcases ih (fun r hr => hs r (Finset.mem_insert_of_mem hr)) with ⟨Q, hQ⟩
-    have hPa : P.eval a = 0 := hs a (Finset.mem_insert_self a t)
-    rw [hQ, Polynomial.eval_mul, Polynomial.eval_prod] at hPa
-    have hprod_ne : (∏ r ∈ t, (Polynomial.X - Polynomial.C r).eval a) ≠ 0 := by
-      rw [Finset.prod_ne_zero_iff]
-      intro r hr
-      simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_ne_zero]
-      exact fun heq => ha (heq ▸ hr)
-    rcases Polynomial.dvd_iff_isRoot.mpr ((mul_eq_zero.mp hPa).resolve_left hprod_ne) with ⟨R, hR⟩
-    exact ⟨R, by rw [hQ, hR]; ring⟩
+  exact Finset.prod_dvd_of_coprime
+    (fun a _ b _ hab => pairwise_coprime_X_sub_C Function.injective_id hab)
+    (fun a ha => Polynomial.dvd_iff_isRoot.mpr (hs a ha))
 
 /-- Simple negative roots imply nonzero real splitting. -/
 theorem HasSimpleNegativeRoots.isRealRooted {P : Polynomial ℝ}
@@ -123,6 +121,77 @@ theorem HasSimpleNegativeRoots.root_neg {P : Polynomial ℝ}
   rw [heq]
   exact (hroots i).1
 
+/-- Simple negative roots are exactly splitting, separability, and negativity of all roots,
+together with a positive leading coefficient. -/
+theorem hasSimpleNegativeRoots_iff {P : Polynomial ℝ} :
+    HasSimpleNegativeRoots P ↔
+      HasPosLeadingCoeff P ∧ P.Splits ∧ P.Separable ∧ ∀ x ∈ P.roots, x < 0 := by
+  constructor
+  · intro h
+    exact ⟨h.1, h.isRealRooted.2, h.separable,
+      fun x hx => h.root_neg (Polynomial.isRoot_of_mem_roots hx)⟩
+  · rintro ⟨hlc, hs, hsep, hneg⟩
+    have hP := Polynomial.leadingCoeff_ne_zero.mp hlc.ne'
+    obtain ⟨r, hr, hroot⟩ := Polynomial.exists_strictMono_roots hs rfl (Polynomial.nodup_roots hsep)
+    exact ⟨hlc, r, hr, fun i => ⟨hneg _ ((Polynomial.mem_roots hP).mpr (hroot i)), hroot i⟩⟩
+
+/-- Strict root inequalities imply the library's weak proper-position relation.
+The converse requires additional hypotheses because `StrictInterl` allows shared roots. -/
+theorem StrictInterlaces.toStrictInterl {f g : Polynomial ℝ}
+    (h : StrictInterlaces f g) : StrictInterl f g := by
+  obtain ⟨hflc, hglc, rf, rg, hrf, hrg, hfroot, hgroot, hshape⟩ := h
+  have hf0 := Polynomial.leadingCoeff_ne_zero.mp hflc.ne'
+  have hg0 := Polynomial.leadingCoeff_ne_zero.mp hglc.ne'
+  have hfs : f.Splits := by
+    rw [Polynomial.splits_eq_C_mul_prod hf0 rfl rf hfroot hrf.injective]
+    exact Polynomial.Splits.mul (Polynomial.Splits.C _)
+      (Polynomial.Splits.prod fun i _ => Polynomial.Splits.X_sub_C (rf i))
+  have hgs : g.Splits := by
+    rw [Polynomial.splits_eq_C_mul_prod hg0 rfl rg hgroot hrg.injective]
+    exact Polynomial.Splits.mul (Polynomial.Splits.C _)
+      (Polynomial.Splits.prod fun i _ => Polynomial.Splits.X_sub_C (rg i))
+  have hfr : (↑(List.ofFn rf) : Multiset ℝ) = f.roots := by
+    rw [List.ofFn_eq_map, ← Polynomial.roots_sort_eq_of_isRoot hf0 rfl rf hfroot hrf,
+      Multiset.sort_eq]
+  have hgr : (↑(List.ofFn rg) : Multiset ℝ) = g.roots := by
+    rw [List.ofFn_eq_map, ← Polynomial.roots_sort_eq_of_isRoot hg0 rfl rg hgroot hrg,
+      Multiset.sort_eq]
+  refine ⟨⟨hf0, hfs⟩, ⟨hg0, hgs⟩, List.ofFn rf, List.ofFn rg,
+    List.pairwise_ofFn.mpr (fun _ _ hij => (hrf hij).le),
+    List.pairwise_ofFn.mpr (fun _ _ hij => (hrg hij).le), hfr, hgr, ?_⟩
+  rcases hshape with ⟨hd, hlo, hhi⟩ | ⟨hd, hlo, hhi⟩
+  · left
+    have hlen : (List.ofFn rf).length + 1 = (List.ofFn rg).length := by
+      simpa only [List.length_ofFn] using hd.symm
+    refine ⟨hlen, listInterlaces_of_getD_bounds _ _ hlen ?_ ?_⟩
+    · intro i hi
+      have hif : i < f.natDegree := by simpa only [List.length_ofFn] using hi
+      have hig : i < (List.ofFn rg).length := by simp only [List.length_ofFn]; lia
+      simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hig,
+        List.getElem_ofFn, Fin.cast_mk, Fin.castSucc_mk, Fin.succ_mk] using (hlo ⟨i, hif⟩).le
+    · intro i hi
+      have hif : i < f.natDegree := by simpa only [List.length_ofFn] using hi
+      have hig : i + 1 < (List.ofFn rg).length := by simp only [List.length_ofFn]; lia
+      simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hig,
+        List.getElem_ofFn, Fin.cast_mk, Fin.castSucc_mk, Fin.succ_mk] using (hhi ⟨i, hif⟩).le
+  · right
+    have hlen : (List.ofFn rf).length = (List.ofFn rg).length := by
+      simpa only [List.length_ofFn] using hd.symm
+    refine ⟨hlen, listAlternates_of_getD_bounds _ _ hlen ?_ ?_⟩
+    · intro i hi
+      have hif : i < f.natDegree := by simpa only [List.length_ofFn] using hi
+      have hig : i < (List.ofFn rg).length := by lia
+      simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hig,
+        List.getElem_ofFn, Fin.cast_mk, Fin.castSucc_mk, Fin.succ_mk] using (hlo ⟨i, hif⟩).le
+    · intro i hi
+      have hif : i + 1 < f.natDegree := by simpa only [List.length_ofFn] using hi
+      have hig : i < (List.ofFn rg).length := by lia
+      have hif' : i + 1 < (List.ofFn rf).length := hi
+      rw [List.getD_eq_getElem _ _ hif', List.getD_eq_getElem _ _ hig,
+        List.getElem_ofFn, List.getElem_ofFn]
+      convert (hhi ⟨i, by lia⟩ ⟨i + 1, hif⟩ rfl).le using 1
+      congr 1
+
 /-- A constant with positive leading coefficient has an empty root list. -/
 theorem HasSimpleNegativeRoots.of_natDegree_eq_zero {P : Polynomial ℝ}
     (hlc : 0 < P.leadingCoeff) (hd : P.natDegree = 0) : HasSimpleNegativeRoots P := by
@@ -145,48 +214,54 @@ theorem exists_root_Ioo_of_sign_change {P : Polynomial ℝ} {a b : ℝ} (hab : a
 
 theorem exists_neg_eval_sign_of_leadingCoeff {P : Polynomial ℝ} (hlc : 0 < P.leadingCoeff)
     (B : ℝ) : ∃ M < B, 0 < (-1 : ℝ) ^ P.natDegree * P.eval M := by
-  set d := P.natDegree
-  set S : ℝ := ∑ k ∈ Finset.range d, |P.coeff k|
-  set R : ℝ := max (max 1 (-B + 1)) (2 * S / P.leadingCoeff + 1)
-  have hR1 : 1 ≤ R := le_trans (le_max_left _ _) (le_max_left _ _)
-  have hRB : -B + 1 ≤ R := le_trans (le_max_right _ _) (le_max_left _ _)
-  have hRS : 2 * S / P.leadingCoeff + 1 ≤ R := le_max_right _ _
-  refine ⟨-R, by linarith, ?_⟩
-  have heval : P.eval (-R) = P.leadingCoeff * (-R) ^ d +
-      ∑ k ∈ Finset.range d, P.coeff k * (-R) ^ k := by
-    rw [Polynomial.eval_eq_sum_range, Finset.sum_range_succ, add_comm, Polynomial.coeff_natDegree]
-  rw [heval, mul_add]
-  have hlead : (-1 : ℝ) ^ d * (P.leadingCoeff * (-R) ^ d) = P.leadingCoeff * R ^ d := by
-    have : (-1 : ℝ) ^ d * (-R) ^ d = R ^ d := by rw [← mul_pow]; simp
-    calc (-1 : ℝ) ^ d * (P.leadingCoeff * (-R) ^ d)
-        = P.leadingCoeff * ((-1 : ℝ) ^ d * (-R) ^ d) := by ring
-      _ = P.leadingCoeff * R ^ d := by rw [this]
-  rw [hlead]
-  by_cases hd : d = 0
-  · simp [hd, hlc]
-  · have hd1 : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr hd
-    have hrem : |(-1 : ℝ) ^ d * ∑ k ∈ Finset.range d, P.coeff k * (-R) ^ k| ≤ S * R ^ (d - 1) := by
-      rw [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-      calc |∑ k ∈ Finset.range d, P.coeff k * (-R) ^ k|
-          ≤ ∑ k ∈ Finset.range d, |P.coeff k * (-R) ^ k| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ k ∈ Finset.range d, |P.coeff k| * R ^ (d - 1) := by
-            refine Finset.sum_le_sum fun k hk => ?_
-            rw [abs_mul, abs_pow, abs_neg, abs_of_nonneg (show 0 ≤ R by linarith)]
-            exact mul_le_mul_of_nonneg_left
-              (pow_le_pow_right₀ hR1 (Nat.le_sub_one_of_lt (Finset.mem_range.mp hk)))
-              (abs_nonneg _)
-        _ = S * R ^ (d - 1) := (Finset.sum_mul _ _ _).symm
-    have hrem_ge : -(S * R ^ (d - 1)) ≤ (-1 : ℝ) ^ d * ∑ k ∈ Finset.range d, P.coeff k * (-R) ^ k :=
-      neg_le_of_abs_le hrem
-    have hRpow : R ^ d = R * R ^ (d - 1) := by
-      conv_lhs => rw [← Nat.sub_add_cancel hd1, pow_succ']
-    have hRpos : 0 < R ^ (d - 1) := pow_pos (by linarith) _
-    have hdom : S < P.leadingCoeff * R := by
-      have h1 : 2 * S / P.leadingCoeff < R := by linarith
-      have h2 : 2 * S < R * P.leadingCoeff := (div_lt_iff₀ hlc).mp h1
-      have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ => abs_nonneg _
-      linarith
-    rw [hRpow]; nlinarith
+  classical
+  obtain ⟨L, hL⟩ := P.roots.toFinset.bddBelow
+  refine ⟨min B L - 1, by linarith [min_le_left B L], ?_⟩
+  have hroots : ∀ y, P.IsRoot y → min B L - 1 < y := by
+    intro y hy
+    have := hL (Multiset.mem_toFinset.mpr ((Polynomial.mem_roots
+      (Polynomial.leadingCoeff_ne_zero.mp hlc.ne')).mpr hy))
+    linarith [min_le_right B L]
+  simpa only [Int.cast_negOnePow_natCast] using
+    Polynomial.zero_lt_negOnePow_mul_eval_of_lt_roots_of_leadingCoeff_nonneg hroots hlc.le
+
+/-- Alternating nonzero signs on an ordered grid select one ordered root in each gap. -/
+private theorem roots_between_signed_points {P : Polynomial ℝ} {d : ℕ}
+    (x : Fin (d + 1) → ℝ) (hx : StrictMono x)
+    (hs : ∀ i, 0 < (-1 : ℝ) ^ (d - i.val) * P.eval (x i)) :
+    ∃ r : Fin d → ℝ, StrictMono r ∧
+      ∀ i, x i.castSucc < r i ∧ r i < x i.succ ∧ P.eval (r i) = 0 := by
+  refine Polynomial.exists_ordered_roots_of_strict_sign_changes x hx fun i => ?_
+  have ha := hs i.castSucc
+  have hb := hs i.succ
+  have hexp : d - i.val = (d - (i.val + 1)) + 1 := by lia
+  simp only [Fin.val_castSucc, Fin.val_succ] at ha hb
+  rw [hexp, pow_succ] at ha
+  have hprod := mul_pos ha hb
+  have hsq : ((-1 : ℝ) ^ (d - (i.val + 1))) ^ 2 = 1 := by
+    rw [← pow_mul, mul_comm, pow_mul]; norm_num
+  nlinarith only [hprod, hsq]
+
+/-- Appending zero to the negative root grid supplies its final positive sign. -/
+private theorem root_sign_grid {P : Polynomial ℝ} {d : ℕ} (r : Fin d → ℝ)
+    (hr : StrictMono r) (hneg : ∀ i, r i < 0) (h0 : 0 < P.eval 0)
+    (hs : ∀ i, 0 < (-1 : ℝ) ^ (d - i.val) * P.eval (r i)) :
+    StrictMono (Fin.snoc (α := fun _ => ℝ) r 0) ∧
+      ∀ i, 0 < (-1 : ℝ) ^ (d - i.val) * P.eval (Fin.snoc (α := fun _ => ℝ) r 0 i) := by
+  refine ⟨?_, ?_⟩
+  · intro i j hij
+    cases i using Fin.lastCases with
+    | last => exact (not_lt_of_ge (Fin.le_last _) hij).elim
+    | cast i =>
+      cases j using Fin.lastCases with
+      | last => simpa only [Fin.snoc_castSucc, Fin.snoc_last] using hneg i
+      | cast j =>
+        simpa only [Fin.snoc_castSucc] using hr (by simpa only [Fin.castSucc_lt_castSucc_iff]
+          using hij)
+  · intro i
+    cases i using Fin.lastCases with
+    | last => simpa using h0
+    | cast i => simpa only [Fin.snoc_castSucc, Fin.val_castSucc] using hs i
 
 /-- Unified strict interlacing & simple-negative-root criterion:
     if `f` has simple negative roots `rf`, `0 < g.leadingCoeff`, `0 < g.eval 0`,
@@ -198,158 +273,57 @@ theorem strictInterlaces_and_simpleNeg_of_root_signs {f g : Polynomial ℝ}
     (hsigns : ∀ rf : Fin f.natDegree → ℝ, StrictMono rf → (∀ i, f.eval (rf i) = 0) →
       ∀ i : Fin f.natDegree, 0 < (-1 : ℝ) ^ (f.natDegree - i.val) * g.eval (rf i)) :
     HasSimpleNegativeRoots g ∧ StrictInterlaces f g := by
-  rcases hf with ⟨hflc, rf, hrf_mono, hrf_prop⟩
-  have hrf_root : ∀ i, f.eval (rf i) = 0 := fun i => (hrf_prop i).2
-  have hs := hsigns rf hrf_mono hrf_root
-  have hmid : ∀ (i : Fin f.natDegree), (hi : i.val + 1 < f.natDegree) →
-      ∃ c ∈ Set.Ioo (rf i) (rf ⟨i.val + 1, hi⟩), g.eval c = 0 := by
-    intro i hi
-    refine exists_root_Ioo_of_sign_change (hrf_mono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self i.val))) ?_
-    have h1 := hs i
-    have h2 := hs ⟨i.val + 1, hi⟩
-    have hexp : f.natDegree - i.val = (f.natDegree - (i.val + 1)) + 1 := by lia
-    rw [hexp, pow_succ] at h1
-    have hprod := mul_pos h1 h2
-    have hsq : ((-1 : ℝ) ^ (f.natDegree - (i.val + 1))) ^ 2 = 1 := by
-      rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    nlinarith
-  have hright : (hd : 0 < f.natDegree) →
-      ∃ c ∈ Set.Ioo (rf ⟨f.natDegree - 1, by lia⟩) 0, g.eval c = 0 := by
-    intro hd
-    refine exists_root_Ioo_of_sign_change (hrf_prop ⟨f.natDegree - 1, by lia⟩).1 ?_
-    have h1 := hs ⟨f.natDegree - 1, by lia⟩
-    have hexp : f.natDegree - (f.natDegree - 1) = 1 := by lia
-    rw [hexp, pow_one] at h1
-    nlinarith
-  rcases hdeg with hd_succ | hd_eq
-  · have hleft_pt : ∃ c : ℝ, c < 0 ∧ (∀ i : Fin f.natDegree, c < rf i) ∧ g.eval c = 0 := by
-      by_cases hdf0 : f.natDegree = 0
-      · rcases exists_neg_eval_sign_of_leadingCoeff hglc 0 with ⟨M, hM0, hMsign⟩
-        rw [hd_succ, hdf0, zero_add, pow_one] at hMsign
-        rcases exists_root_Ioo_of_sign_change hM0 (by nlinarith) with ⟨c, hc, hgc⟩
-        exact ⟨c, hc.2, fun i => by have := i.isLt; lia, hgc⟩
-      · have hd0 : 0 < f.natDegree := Nat.pos_of_ne_zero hdf0
-        rcases exists_neg_eval_sign_of_leadingCoeff hglc (rf ⟨0, hd0⟩) with ⟨M, hM, hMsign⟩
-        rw [hd_succ, pow_succ] at hMsign
-        have h0 := hs ⟨0, hd0⟩
-        simp only [Nat.sub_zero] at h0
-        have hsq : ((-1 : ℝ) ^ f.natDegree) ^ 2 = 1 := by
-          rw [← pow_mul, mul_comm, pow_mul]; norm_num
-        have hprod : g.eval M * g.eval (rf ⟨0, hd0⟩) < 0 := by
-          have := mul_pos hMsign h0; nlinarith
-        rcases exists_root_Ioo_of_sign_change hM hprod with ⟨c, hc, hgc⟩
-        refine ⟨c, lt_trans hc.2 (hrf_prop ⟨0, hd0⟩).1, fun i => ?_, hgc⟩
-        rcases eq_or_lt_of_le (Nat.zero_le i.val) with hi0 | hi0
-        · have : i = ⟨0, hd0⟩ := Fin.ext hi0.symm
-          rw [this]; exact hc.2
-        · exact lt_trans hc.2 (hrf_mono (Fin.mk_lt_mk.mpr hi0))
-    choose c0 hc0_neg hc0_lt hgc0 using hleft_pt
-    let pick : Fin (f.natDegree + 1) → ℝ := fun j =>
-      if hj0 : j.val = 0 then c0
-      else if hjend : j.val < f.natDegree then
-        Classical.choose (hmid ⟨j.val - 1, by lia⟩ (by dsimp; lia))
-      else
-        Classical.choose (hright (by lia))
-    have hpick_root : ∀ j : Fin (f.natDegree + 1), g.eval (pick j) = 0 := by
-      intro j; dsimp only [pick]; split_ifs with hj0 hjend
-      · exact hgc0
-      · exact (Classical.choose_spec (hmid ⟨j.val - 1, by lia⟩ (by dsimp; lia))).2
-      · exact (Classical.choose_spec (hright (by lia))).2
-    have hpick_lt_rf : ∀ i : Fin f.natDegree, pick i.castSucc < rf i := by
-      intro i; dsimp only [pick]; split_ifs with hj0 hjend
-      · exact hc0_lt i
-      · have hsp := (Classical.choose_spec (hmid ⟨i.castSucc.val - 1, by lia⟩ (by dsimp; lia))).1.2
-        have heq : (⟨(⟨i.castSucc.val - 1, by lia⟩ : Fin f.natDegree).val + 1, by dsimp; lia⟩ : Fin
-          f.natDegree) = i := by
-          ext; simp [Fin.val_castSucc] at hj0 ⊢; lia
-        exact lt_of_lt_of_eq hsp (congrArg rf heq)
-      · exfalso; simp at hjend
-    have hrf_lt_pick : ∀ i : Fin f.natDegree, rf i < pick i.succ := by
-      intro i; dsimp only [pick]; split_ifs with hj0 hjend
-      · exfalso; simp at hj0
-      · have h1 : i.succ.val - 1 < f.natDegree := by simp [Fin.val_succ]
-        have h2 : (⟨i.succ.val - 1, h1⟩ : Fin f.natDegree).val + 1 < f.natDegree := by
-          dsimp; simp only [Fin.val_succ] at hjend ⊢; exact hjend
-        have hsp := (Classical.choose_spec (hmid ⟨i.succ.val - 1, h1⟩ h2)).1.1
-        have heq : i = ⟨i.succ.val - 1, h1⟩ := by ext; simp [Fin.val_succ]
-        exact lt_of_eq_of_lt (congrArg rf heq) hsp
-      · have hsp := (Classical.choose_spec (hright (by lia))).1.1
-        have heq : i = ⟨f.natDegree - 1, by lia⟩ := by
-          ext; dsimp; simp [Fin.val_succ] at hjend; lia
-        exact lt_of_eq_of_lt (congrArg rf heq) hsp
-    have hpick_neg : ∀ j : Fin (f.natDegree + 1), pick j < 0 := by
-      intro j; dsimp only [pick]; split_ifs with hj0 hjend
-      · exact hc0_neg
-      · exact lt_trans (Classical.choose_spec (hmid ⟨j.val - 1, by lia⟩ (by dsimp; lia))).1.2
-          (hrf_prop _).1
-      · exact (Classical.choose_spec (hright (by lia))).1.2
-    have hpick_mono : StrictMono pick := by
-      intro a b hab
-      have hstep : ∀ k : ℕ, (hk : k + 1 < f.natDegree + 1) →
-          pick ⟨k, by lia⟩ < pick ⟨k + 1, hk⟩ :=
-        fun k hk => lt_trans (hpick_lt_rf ⟨k, by lia⟩) (hrf_lt_pick ⟨k, by lia⟩)
-      have hnat : ∀ (n m : ℕ) (hmn : m < n) (hn : n < f.natDegree + 1),
-          pick ⟨m, Nat.lt_trans hmn hn⟩ < pick ⟨n, hn⟩ := by
-        intro n; induction n with
-        | zero => intro m hmn; lia
-        | succ k ih =>
-          intro m hmn hk
-          rcases eq_or_lt_of_le (Nat.le_of_lt_succ hmn) with hmk | hlt
-          · subst hmk; exact hstep m hk
-          · exact lt_trans (ih m hlt (by lia)) (hstep k hk)
-      exact hnat b.val a.val hab b.isLt
-    let rg : Fin g.natDegree → ℝ := fun j => pick (j.cast hd_succ)
-    have hrg_mono : StrictMono rg := fun a b hab =>
-      hpick_mono (Fin.mk_lt_mk.mpr hab)
-    refine ⟨⟨hglc, rg, hrg_mono, fun j => ⟨hpick_neg _, hpick_root _⟩⟩,
-            ⟨hflc, hglc, rf, rg, hrf_mono, hrg_mono, hrf_root, fun j => hpick_root _,
-             Or.inl ⟨hd_succ, fun i => by simpa [rg] using hpick_lt_rf i,
-                              fun i => by simpa [rg] using hrf_lt_pick i⟩⟩⟩
-  · let pick : Fin f.natDegree → ℝ := fun i =>
-      if hi : i.val + 1 < f.natDegree then Classical.choose (hmid i hi)
-      else Classical.choose (hright (by lia))
-    have hpick_root : ∀ i : Fin f.natDegree, g.eval (pick i) = 0 := by
-      intro i; dsimp only [pick]; split_ifs with hi
-      · exact (Classical.choose_spec (hmid i hi)).2
-      · exact (Classical.choose_spec (hright (by lia))).2
-    have hrf_lt_pick : ∀ i : Fin f.natDegree, rf i < pick i := by
-      intro i; dsimp only [pick]; split_ifs with hi
-      · exact (Classical.choose_spec (hmid i hi)).1.1
-      · have hsp := (Classical.choose_spec (hright (by lia))).1.1
-        have heq : i = ⟨f.natDegree - 1, by lia⟩ := by ext; dsimp; lia
-        exact lt_of_eq_of_lt (congrArg rf heq) hsp
-    have hpick_lt_rf : ∀ (i j : Fin f.natDegree), i.val + 1 = j.val → pick i < rf j := by
-      intro i j hij
-      have hi : i.val + 1 < f.natDegree := by lia
-      dsimp only [pick]; split_ifs
-      have hsp := (Classical.choose_spec (hmid i hi)).1.2
-      have heq : (⟨i.val + 1, hi⟩ : Fin f.natDegree) = j := Fin.ext hij
-      exact lt_of_lt_of_eq hsp (congrArg rf heq)
-    have hpick_neg : ∀ i : Fin f.natDegree, pick i < 0 := by
-      intro i; dsimp only [pick]; split_ifs with hi
-      · exact lt_trans (Classical.choose_spec (hmid i hi)).1.2 (hrf_prop _).1
-      · exact (Classical.choose_spec (hright (by lia))).1.2
-    have hpick_mono : StrictMono pick := by
-      intro a b hab
-      have hstep : ∀ k : ℕ, (hk : k + 1 < f.natDegree) →
-          pick ⟨k, by lia⟩ < pick ⟨k + 1, hk⟩ :=
-        fun k hk => lt_trans (hpick_lt_rf ⟨k, by lia⟩ ⟨k + 1, hk⟩ rfl) (hrf_lt_pick ⟨k + 1, hk⟩)
-      have hnat : ∀ (n m : ℕ) (hmn : m < n) (hn : n < f.natDegree),
-          pick ⟨m, Nat.lt_trans hmn hn⟩ < pick ⟨n, hn⟩ := by
-        intro n; induction n with
-        | zero => intro m hmn; lia
-        | succ k ih =>
-          intro m hmn hk
-          rcases eq_or_lt_of_le (Nat.le_of_lt_succ hmn) with hmk | hlt
-          · subst hmk; exact hstep m hk
-          · exact lt_trans (ih m hlt (by lia)) (hstep k hk)
-      exact hnat b.val a.val hab b.isLt
-    let rg : Fin g.natDegree → ℝ := fun j => pick (j.cast hd_eq)
-    have hrg_mono : StrictMono rg := fun a b hab =>
-      hpick_mono (Fin.mk_lt_mk.mpr hab)
-    refine ⟨⟨hglc, rg, hrg_mono, fun j => ⟨hpick_neg _, hpick_root _⟩⟩,
-            ⟨hflc, hglc, rf, rg, hrf_mono, hrg_mono, hrf_root, fun j => hpick_root _,
-             Or.inr ⟨hd_eq, fun i => by simpa [rg] using hrf_lt_pick i,
-                            fun i j hij => by simpa [rg] using hpick_lt_rf i j hij⟩⟩⟩
+  obtain ⟨hflc, rf, hrf, hfroot⟩ := hf
+  have hs := hsigns rf hrf (fun i => (hfroot i).2)
+  let x : Fin (f.natDegree + 1) → ℝ := Fin.snoc rf 0
+  obtain ⟨hx, hxsign⟩ := root_sign_grid rf hrf (fun i => (hfroot i).1) hg0 hs
+  rcases hdeg with hd | hd
+  · obtain ⟨L, hL⟩ := Finite.bddBelow_range rf
+    obtain ⟨M, hM, hMsign⟩ := exists_neg_eval_sign_of_leadingCoeff hglc (min L 0)
+    let y : Fin (f.natDegree + 1 + 1) → ℝ := Fin.cons M x
+    have hy : StrictMono y := by
+      refine Fin.strictMono_cons.mpr ⟨?_, hx⟩
+      intro i
+      cases i using Fin.lastCases with
+      | last => simpa only [x, Fin.snoc_last] using hM.trans_le (min_le_right L 0)
+      | cast i =>
+        have hri : L ≤ rf i := hL (Set.mem_range_self i)
+        simpa only [x, Fin.snoc_castSucc] using
+          (hM.trans_le (min_le_left L 0)).trans_le hri
+    have hysign : ∀ i, 0 < (-1 : ℝ) ^ (f.natDegree + 1 - i.val) * g.eval (y i) := by
+      intro i
+      cases i using Fin.cases with
+      | zero => simpa only [y, Fin.cons_zero, Fin.val_zero, Nat.sub_zero, ← hd] using hMsign
+      | succ i =>
+        simpa only [y, Fin.cons_succ, Fin.val_succ, Nat.add_sub_add_right] using hxsign i
+    obtain ⟨pick, hpick, hroot⟩ := roots_between_signed_points y hy hysign
+    let rg : Fin g.natDegree → ℝ := fun i => pick (i.cast hd)
+    have hrg : StrictMono rg := hpick.comp (Fin.cast_strictMono hd)
+    have hneg : ∀ i, pick i < 0 := by
+      intro i
+      have h := (hroot i).2.1.trans_le (hy.monotone (Fin.le_last _))
+      simpa only [y, Fin.cons_last, x, Fin.snoc_last] using h
+    refine ⟨⟨hglc, rg, hrg, fun i => ⟨hneg _, (hroot _).2.2⟩⟩,
+      hflc, hglc, rf, rg, hrf, hrg, fun i => (hfroot i).2, fun i => (hroot _).2.2,
+      Or.inl ⟨hd, ?_, ?_⟩⟩
+    · intro i
+      simpa [rg, y, x] using (hroot i.castSucc).2.1
+    · intro i
+      simpa [rg, y, x, ← Fin.succ_castSucc] using (hroot i.succ).1
+  · obtain ⟨pick, hpick, hroot⟩ := roots_between_signed_points x hx hxsign
+    let rg : Fin g.natDegree → ℝ := fun i => pick (i.cast hd)
+    have hrg : StrictMono rg := hpick.comp (Fin.cast_strictMono hd)
+    have hneg : ∀ i, pick i < 0 := by
+      intro i
+      have h := (hroot i).2.1.trans_le (hx.monotone (Fin.le_last _))
+      simpa only [x, Fin.snoc_last] using h
+    refine ⟨⟨hglc, rg, hrg, fun i => ⟨hneg _, (hroot _).2.2⟩⟩,
+      hflc, hglc, rf, rg, hrf, hrg, fun i => (hfroot i).2, fun i => (hroot _).2.2,
+      Or.inr ⟨hd, ?_, ?_⟩⟩
+    · intro i
+      simpa [rg, x] using (hroot i).1
+    · intro i j hij
+      have heq : i.succ = j.castSucc := Fin.ext hij
+      simpa [rg, x, heq] using (hroot i).2.1
 
 end RealRooted

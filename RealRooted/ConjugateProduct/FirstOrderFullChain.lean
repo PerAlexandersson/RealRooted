@@ -53,11 +53,9 @@ theorem eval_firstOrderFullRow_pos_iff {k : ℕ} {G L : Matrix (Fin k) (Fin k) �
     0 < (firstOrderFullRow G L R).eval ε ↔ 0 < (G + ε • L).det := by
   have hA := hG.add (hL.smul (star_trivial ε))
   have him : (G + ε • L).det.im = 0 := by
-    have hstar : star (G + ε • L).det = (G + ε • L).det := by
-      rw [← det_conjTranspose, hA.eq]
-    have h := congrArg Complex.im hstar
-    simp only [Complex.star_def, Complex.conj_im] at h
-    linarith
+    apply Complex.conj_eq_iff_im.mp
+    change star (G + ε • L).det = (G + ε • L).det
+    rw [← det_conjTranspose, hA.eq]
   have heps : (ε : ℂ) • L = ε • L := by
     ext i j
     exact (RCLike.real_smul_eq_coe_mul ε (L i j)).symm

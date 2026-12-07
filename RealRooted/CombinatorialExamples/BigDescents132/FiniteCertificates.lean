@@ -23,6 +23,8 @@ SOFTWARE.
 -/
 module
 
+import Mathlib.Order.Interval.Finset.Basic
+import Mathlib.Order.SuccPred.Nat
 public import RealRooted.CombinatorialExamples.BigDescents132.Coefficients
 
 /-!
@@ -193,11 +195,11 @@ private theorem exists_root_of_alt_signs {P : Polynomial ℝ} {a b : ℝ} {e : �
   have hprod := mul_pos ha hb
   nlinarith only [hprod, hsq]
 
-/-- Alternating rational brackets yield all roots in the successor-degree case. -/
-private theorem roots_and_interlacing_of_succ_brackets
+/-- The alternating signs bracket each root before choosing the root enumerations. -/
+private theorem succ_bracket_root_intervals
     {df dg m : ℕ} {f g : Polynomial ℝ} (hdf1 : 1 ≤ df)
     (hdf : f.natDegree = df) (hdg : g.natDegree = dg)
-    (hflc : 0 < f.leadingCoeff) (hglc : 0 < g.leadingCoeff) (hg0 : 0 < g.eval 0)
+    (hglc : 0 < g.leadingCoeff) (hg0 : 0 < g.eval 0)
     (ptX : (k : ℕ) → k < m → ℝ)
     (hptX_neg : ∀ (k : ℕ) (hk : k < m), ptX k hk < 0)
     (hptX_step : ∀ (k : ℕ) (hk : k + 1 < m), ptX k (by lia) < ptX (k + 1) hk)
@@ -207,7 +209,12 @@ private theorem roots_and_interlacing_of_succ_brackets
       0 < (-1 : ℝ) ^ (df - j / 2 - j % 2) * f.eval (ptX j hj))
     (hg_sign : ∀ (j : ℕ) (hj : j < m),
       0 < (-1 : ℝ) ^ (df - j / 2) * g.eval (ptX j hj)) :
-    HasSimpleNegativeRoots f ∧ HasSimpleNegativeRoots g ∧ StrictInterlaces f g := by
+    (∀ k : Fin f.natDegree,
+      ∃ r ∈ Set.Ioo (ptX (2 * k.val) (by lia)) (ptX (2 * k.val + 1) (by lia)), f.eval r = 0) ∧
+    (∃ r : ℝ, r < ptX 0 (by lia) ∧ g.eval r = 0) ∧
+    (∀ (j : ℕ) (hj1 : 1 ≤ j) (hjlt : j < df),
+      ∃ r ∈ Set.Ioo (ptX (2 * j - 1) (by lia)) (ptX (2 * j) (by lia)), g.eval r = 0) ∧
+    (∃ r ∈ Set.Ioo (ptX (2 * df - 1) (by lia)) 0, g.eval r = 0) := by
   have hrf_ex : ∀ k : Fin f.natDegree,
       ∃ r ∈ Set.Ioo (ptX (2 * k.val) (by lia)) (ptX (2 * k.val + 1) (by lia)), f.eval r = 0 := by
     intro k
@@ -241,6 +248,26 @@ private theorem roots_and_interlacing_of_succ_brackets
     rw [h1] at ha
     have hb : 0 < (-1 : ℝ) ^ 0 * g.eval 0 := by simpa using hg0
     exact exists_root_of_alt_signs (hptX_neg (2 * df - 1) (by lia)) ha hb
+  exact ⟨hrf_ex, hrg0_ex, hrg_mid_ex, hrg_last_ex⟩
+
+/-- Alternating rational brackets yield all roots in the successor-degree case. -/
+private theorem roots_and_interlacing_of_succ_brackets
+    {df dg m : ℕ} {f g : Polynomial ℝ} (hdf1 : 1 ≤ df)
+    (hdf : f.natDegree = df) (hdg : g.natDegree = dg)
+    (hflc : 0 < f.leadingCoeff) (hglc : 0 < g.leadingCoeff) (hg0 : 0 < g.eval 0)
+    (ptX : (k : ℕ) → k < m → ℝ)
+    (hptX_neg : ∀ (k : ℕ) (hk : k < m), ptX k hk < 0)
+    (hptX_step : ∀ (k : ℕ) (hk : k + 1 < m), ptX k (by lia) < ptX (k + 1) hk)
+    (hptX_lt : ∀ (a b : ℕ) (ha : a < m) (hb : b < m), a < b → ptX a ha < ptX b hb)
+    (hd_succ : dg = df + 1) (hlen2 : m = 2 * df)
+    (hf_sign : ∀ (j : ℕ) (hj : j < m),
+      0 < (-1 : ℝ) ^ (df - j / 2 - j % 2) * f.eval (ptX j hj))
+    (hg_sign : ∀ (j : ℕ) (hj : j < m),
+      0 < (-1 : ℝ) ^ (df - j / 2) * g.eval (ptX j hj)) :
+    HasSimpleNegativeRoots f ∧ HasSimpleNegativeRoots g ∧ StrictInterlaces f g := by
+  obtain ⟨hrf_ex, hrg0_ex, hrg_mid_ex, hrg_last_ex⟩ :=
+    succ_bracket_root_intervals hdf1 hdf hdg hglc hg0 ptX hptX_neg hptX_step hptX_lt hd_succ hlen2
+      hf_sign hg_sign
   let rf : Fin f.natDegree → ℝ := fun k => Classical.choose (hrf_ex k)
   let rg : Fin g.natDegree → ℝ := fun j =>
     if hj0 : j.val = 0 then Classical.choose hrg0_ex
@@ -285,23 +312,11 @@ private theorem roots_and_interlacing_of_succ_brackets
       lia) (by lia))
       (hrf_mem b).1)
   have hrg_mono : StrictMono rg := by
-    have hstep : ∀ (j : ℕ) (hj : j + 1 < g.natDegree), rg ⟨j, by lia⟩ < rg ⟨j + 1, hj⟩ := fun j hj
-      => by
-      have h1 := hrg_lt_rf ⟨j, by lia⟩
-      have h2 := hrf_lt_rg ⟨j, by lia⟩
-      exact lt_trans h1 h2
-    intro a b hab
-    have hnat : ∀ (m : ℕ) (hm : m < g.natDegree), a.val < m → rg a < rg ⟨m, hm⟩ := by
-      intro m
-      induction m with
-      | zero => intro _ hlt; lia
-      | succ m' ih =>
-        intro hm hlt
-        rcases eq_or_lt_of_le (Nat.le_of_lt_succ hlt) with heq | hlt'
-        · have ha_eq : a = ⟨m', by lia⟩ := Fin.ext heq
-          rw [ha_eq]; exact hstep m' hm
-        · exact lt_trans (ih (by lia) hlt') (hstep m' hm)
-    exact hnat b.val b.isLt hab
+    refine (strictMono_iff_forall_covBy rg).mpr fun i j hij => ?_
+    have hval := Nat.covBy_iff_add_one_eq.mp hij.coe_fin
+    have hi : i.val < f.natDegree := by lia
+    have h := (hrg_lt_rf ⟨i.val, hi⟩).trans (hrf_lt_rg ⟨i.val, hi⟩)
+    simpa only [Fin.cast_mk, Fin.castSucc_mk, Fin.succ_mk, hval] using h
   have hrg_neg : ∀ j : Fin g.natDegree, rg j < 0 := fun j => by
     dsimp only [rg]; split_ifs with h0 hlt
     · exact lt_trans (Classical.choose_spec hrg0_ex).1 (hptX_neg 0 (by lia))
@@ -314,21 +329,26 @@ private theorem roots_and_interlacing_of_succ_brackets
           ⟨hflc, hglc, rf, rg, hrf_mono, hrg_mono, fun i => (hrf_mem i).2.2, hrg_root,
            Or.inl ⟨by lia, hrg_lt_rf, hrf_lt_rg⟩⟩⟩
 
-/-- Alternating rational brackets yield all roots in the equal-degree case. -/
-private theorem roots_and_interlacing_of_eq_brackets
-    {df dg m : ℕ} {f g : Polynomial ℝ} (hdf1 : 1 ≤ df)
-    (hdf : f.natDegree = df) (hdg : g.natDegree = dg)
-    (hflc : 0 < f.leadingCoeff) (hglc : 0 < g.leadingCoeff) (hg0 : 0 < g.eval 0)
+/-- The alternating signs bracket each root before choosing the root enumerations. -/
+private theorem eq_bracket_root_intervals
+    {df m : ℕ} {f g : Polynomial ℝ} (hdf1 : 1 ≤ df)
+    (hdf : f.natDegree = df)
+    (hflc : 0 < f.leadingCoeff) (hg0 : 0 < g.eval 0)
     (ptX : (k : ℕ) → k < m → ℝ)
     (hptX_neg : ∀ (k : ℕ) (hk : k < m), ptX k hk < 0)
     (hptX_step : ∀ (k : ℕ) (hk : k + 1 < m), ptX k (by lia) < ptX (k + 1) hk)
     (hptX_lt : ∀ (a b : ℕ) (ha : a < m) (hb : b < m), a < b → ptX a ha < ptX b hb)
-    (hd_eq : dg = df) (hlen2 : m = 2 * df - 1)
+    (hlen2 : m = 2 * df - 1)
     (hf_sign : ∀ (j : ℕ) (hj : j < m),
       0 < (-1 : ℝ) ^ (df - j / 2 - 1) * f.eval (ptX j hj))
     (hg_sign : ∀ (j : ℕ) (hj : j < m),
       0 < (-1 : ℝ) ^ (df - j / 2 - j % 2) * g.eval (ptX j hj)) :
-    HasSimpleNegativeRoots f ∧ HasSimpleNegativeRoots g ∧ StrictInterlaces f g := by
+    (∃ r : ℝ, r < ptX 0 (by lia) ∧ f.eval r = 0) ∧
+    (∀ (k : ℕ) (hk1 : 1 ≤ k) (hklt : k < df),
+      ∃ r ∈ Set.Ioo (ptX (2 * k - 1) (by lia)) (ptX (2 * k) (by lia)), f.eval r = 0) ∧
+    (∀ (j : ℕ) (hjlt : j + 1 < df),
+      ∃ r ∈ Set.Ioo (ptX (2 * j) (by lia)) (ptX (2 * j + 1) (by lia)), g.eval r = 0) ∧
+    (∃ r ∈ Set.Ioo (ptX (2 * df - 2) (by lia)) 0, g.eval r = 0) := by
   have hrf0_ex : ∃ r : ℝ, r < ptX 0 (by lia) ∧ f.eval r = 0 := by
     rcases exists_neg_eval_sign_of_leadingCoeff hflc (ptX 0 (by lia)) with ⟨M, hM_lt, hM_sign⟩
     have hb := hf_sign 0 (by lia)
@@ -360,6 +380,25 @@ private theorem roots_and_interlacing_of_eq_brackets
     rw [h1] at ha
     have hb : 0 < (-1 : ℝ) ^ 0 * g.eval 0 := by simpa using hg0
     exact exists_root_of_alt_signs (hptX_neg (2 * df - 2) (by lia)) ha hb
+  exact ⟨hrf0_ex, hrf_mid_ex, hrg_mid_ex, hrg_last_ex⟩
+
+/-- Alternating rational brackets yield all roots in the equal-degree case. -/
+private theorem roots_and_interlacing_of_eq_brackets
+    {df dg m : ℕ} {f g : Polynomial ℝ} (hdf1 : 1 ≤ df)
+    (hdf : f.natDegree = df) (hdg : g.natDegree = dg)
+    (hflc : 0 < f.leadingCoeff) (hglc : 0 < g.leadingCoeff) (hg0 : 0 < g.eval 0)
+    (ptX : (k : ℕ) → k < m → ℝ)
+    (hptX_neg : ∀ (k : ℕ) (hk : k < m), ptX k hk < 0)
+    (hptX_step : ∀ (k : ℕ) (hk : k + 1 < m), ptX k (by lia) < ptX (k + 1) hk)
+    (hptX_lt : ∀ (a b : ℕ) (ha : a < m) (hb : b < m), a < b → ptX a ha < ptX b hb)
+    (hd_eq : dg = df) (hlen2 : m = 2 * df - 1)
+    (hf_sign : ∀ (j : ℕ) (hj : j < m),
+      0 < (-1 : ℝ) ^ (df - j / 2 - 1) * f.eval (ptX j hj))
+    (hg_sign : ∀ (j : ℕ) (hj : j < m),
+      0 < (-1 : ℝ) ^ (df - j / 2 - j % 2) * g.eval (ptX j hj)) :
+    HasSimpleNegativeRoots f ∧ HasSimpleNegativeRoots g ∧ StrictInterlaces f g := by
+  obtain ⟨hrf0_ex, hrf_mid_ex, hrg_mid_ex, hrg_last_ex⟩ :=
+    eq_bracket_root_intervals hdf1 hdf hflc hg0 ptX hptX_neg hptX_step hptX_lt hlen2 hf_sign hg_sign
   let rf : Fin f.natDegree → ℝ := fun k =>
     if hk0 : k.val = 0 then Classical.choose hrf0_ex
     else Classical.choose (hrf_mid_ex k.val (by lia) (by have := k.isLt; lia))
@@ -402,35 +441,15 @@ private theorem roots_and_interlacing_of_eq_brackets
     have hidx : 2 * i.val + 1 = 2 * j.val - 1 := by lia
     exact lt_trans (by simpa [hidx] using hhi) hlo
   have hrf_mono : StrictMono rf := by
-    have hstep : ∀ (k : ℕ) (hk : k + 1 < f.natDegree), rf ⟨k, by lia⟩ < rf ⟨k + 1, hk⟩ := fun k hk
-      =>
-      lt_trans (hrf_lt_rg ⟨k, by lia⟩) (hrg_lt_rf_next ⟨k, by lia⟩ ⟨k + 1, hk⟩ rfl)
-    intro a b hab
-    have hnat : ∀ (m : ℕ) (hm : m < f.natDegree), a.val < m → rf a < rf ⟨m, hm⟩ := by
-      intro m; induction m with
-      | zero => intro _ hlt; lia
-      | succ m' ih =>
-        intro hm hlt
-        rcases eq_or_lt_of_le (Nat.le_of_lt_succ hlt) with heq | hlt'
-        · rw [show a = ⟨m', by lia⟩ from Fin.ext heq]; exact hstep m' hm
-        · exact lt_trans (ih (by lia) hlt') (hstep m' hm)
-    exact hnat b.val b.isLt hab
+    refine (strictMono_iff_forall_covBy rf).mpr fun i j hij => ?_
+    exact (hrf_lt_rg i).trans (hrg_lt_rf_next i j (Nat.covBy_iff_add_one_eq.mp hij.coe_fin))
   have hrg_mono : StrictMono rg := by
-    have hstep : ∀ (j : ℕ) (hj : j + 1 < g.natDegree), rg ⟨j, by lia⟩ < rg ⟨j + 1, hj⟩ := fun j hj
-      => by
-      have h1 := hrg_lt_rf_next ⟨j, by lia⟩ ⟨j + 1, by lia⟩ rfl
-      have h2 := hrf_lt_rg ⟨j + 1, by lia⟩
-      exact lt_trans h1 h2
-    intro a b hab
-    have hnat : ∀ (m : ℕ) (hm : m < g.natDegree), a.val < m → rg a < rg ⟨m, hm⟩ := by
-      intro m; induction m with
-      | zero => intro _ hlt; lia
-      | succ m' ih =>
-        intro hm hlt
-        rcases eq_or_lt_of_le (Nat.le_of_lt_succ hlt) with heq | hlt'
-        · rw [show a = ⟨m', by lia⟩ from Fin.ext heq]; exact hstep m' hm
-        · exact lt_trans (ih (by lia) hlt') (hstep m' hm)
-    exact hnat b.val b.isLt hab
+    refine (strictMono_iff_forall_covBy rg).mpr fun i j hij => ?_
+    have hval := Nat.covBy_iff_add_one_eq.mp hij.coe_fin
+    have hi : i.val < f.natDegree := by lia
+    have hj : j.val < f.natDegree := by lia
+    have h := (hrg_lt_rf_next ⟨i.val, hi⟩ ⟨j.val, hj⟩ hval).trans (hrf_lt_rg ⟨j.val, hj⟩)
+    simpa only [Fin.cast_mk] using h
   have hrf_neg : ∀ k : Fin f.natDegree, rf k < 0 := fun k => by
     dsimp only [rf]; split_ifs with h0
     · exact lt_trans (Classical.choose_spec hrf0_ex).1 (hptX_neg 0 (by lia))

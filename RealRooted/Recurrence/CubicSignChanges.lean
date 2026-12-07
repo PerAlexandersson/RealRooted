@@ -5,7 +5,7 @@ public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Basic.Real.Basic
 import RealRooted.RootCounting.SignChanges
-import RealRooted.MaWang.StrictSigns.RootSigns
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 import Mathlib.Tactic
 
 /-!
@@ -32,40 +32,8 @@ private theorem roots_of_ordered_signs {p : ℝ[X]} {n : ℕ}
     (x : Fin (n + 1) → ℝ) (hx : StrictMono x) (hneg : ∀ i, x i ≤ 0)
     (hsign : ∀ i : Fin n, p.eval (x i.castSucc) * p.eval (x i.succ) < 0) :
     p.Splits ∧ p.roots.Nodup ∧ ∀ z ∈ p.roots, z < 0 := by
-  classical
-  have hex (i : Fin n) : ∃ z, x i.castSucc < z ∧ z < x i.succ ∧ p.IsRoot z :=
-    MaWang.exists_isRoot_between_of_eval_mul_neg (hx Fin.castSucc_lt_succ) (hsign i)
-  choose z hzleft hzright hzroot using hex
-  have hzinj : Function.Injective z := by
-    intro i j hij
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hlt
-    · have hle : i.succ ≤ j.castSucc := by simpa using hlt
-      have := hx.monotone hle
-      have := hzright i
-      have := hzleft j
-      linarith
-    · have hle : j.succ ≤ i.castSucc := by simpa using hlt
-      have := hx.monotone hle
-      have := hzright j
-      have := hzleft i
-      linarith
-  let s := Finset.univ.image z
-  have hs : s.card = n := by simp [s, Finset.card_image_of_injective _ hzinj]
-  have hsub : s.val ≤ p.roots := by
-    rw [Multiset.le_iff_subset s.nodup]
-    intro r hr
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (show r ∈ s from hr)
-    exact (mem_roots hp).mpr (hzroot i)
-  have heq : s.val = p.roots := by
-    apply Multiset.eq_of_le_of_card_le hsub
-    simpa only [Finset.card_val, hs, hdegree] using card_roots' p
-  refine ⟨splits_iff_card_roots.mpr (by rw [← heq, Finset.card_val, hs, hdegree]),
-    heq ▸ s.nodup, ?_⟩
-  intro r hr
-  rw [← heq] at hr
-  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (show r ∈ s from hr)
-  exact (hzright i).trans_le (hneg i.succ)
+  have h := splits_nodup_roots_of_strict_sign_changes hp hdegree.le x hx hsign
+  exact ⟨h.2.1, h.2.2.1, fun z hz => (h.2.2.2 z hz).2.trans_le (hneg _)⟩
 
 /-- Alternating signs at decreasing nonpositive points, starting with a positive
 value, give exactly `n` simple negative roots; the leading term supplies the last interval. -/

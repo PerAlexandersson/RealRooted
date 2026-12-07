@@ -4,6 +4,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
 public import RealRooted.Recurrence.ReciprocalFactorial
 import RealRooted.Recurrence.Telescoping
+import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Tactic
 
 /-!
@@ -74,55 +75,11 @@ lemma A273717_coeff_succ (n m : ℕ) :
       + (16 + 8 * (n : ℝ)) * (A273717 (n + 1)).coeff m
       + ((-12 - 12 * (n : ℝ)) * (A273717 n).coeff m
           + (if 1 ≤ m then (5 + 5 * (n : ℝ)) * (A273717 n).coeff (m - 1) else 0)) := by
-  have hrec := A273717_rec n
-  have hlhs : (C ((n : ℝ) + 5) * A273717 (n + 2)).coeff m
-      = ((n : ℝ) + 5) * (A273717 (n + 2)).coeff m := by grind
-  rw [← hlhs, hrec]
-  rw [coeff_add, coeff_add, coeff_add]
-  have t1 : (C (-14 : ℝ) * X * (A273717 (n + 1)).derivative).coeff m
-      = -14 * (m : ℝ) * (A273717 (n + 1)).coeff m := by
-    rw [show C (-14 : ℝ) * X * (A273717 (n + 1)).derivative
-        = X ^ 1 * (C (-14 : ℝ) * (A273717 (n + 1)).derivative) by ring, coeff_X_pow_mul']
-    by_cases h : 1 ≤ m
-    · rw [ite_eq_left h, coeff_C_mul, coeff_derivative, show m - 1 + 1 = m by lia, Nat.cast_sub h]
-      grind
-    · simp_all
-  have t2 : ((C (12 : ℝ) * X + C (-8 : ℝ) * X ^ 2) * (A273717 n).derivative).coeff m
-      = 12 * (m : ℝ) * (A273717 n).coeff m
-        - (if 2 ≤ m then 8 * ((m : ℝ) - 1) * (A273717 n).coeff (m - 1) else 0) := by
-    rw [add_mul, coeff_add]
-    have a : (C (12 : ℝ) * X * (A273717 n).derivative).coeff m
-        = 12 * (m : ℝ) * (A273717 n).coeff m := by
-      rw [show C (12 : ℝ) * X * (A273717 n).derivative
-          = X ^ 1 * (C (12 : ℝ) * (A273717 n).derivative) by ring, coeff_X_pow_mul']
-      by_cases h : 1 ≤ m
-      · rw [ite_eq_left h, coeff_C_mul, coeff_derivative, show m - 1 + 1 = m by lia, Nat.cast_sub h]
-        grind
-      · simp_all
-    have b : (C (-8 : ℝ) * X ^ 2 * (A273717 n).derivative).coeff m
-        = -(if 2 ≤ m then 8 * ((m : ℝ) - 1) * (A273717 n).coeff (m - 1) else 0) := by
-      rw [show C (-8 : ℝ) * X ^ 2 * (A273717 n).derivative
-          = X ^ 2 * (C (-8 : ℝ) * (A273717 n).derivative) by ring, coeff_X_pow_mul']
-      by_cases h : 2 ≤ m
-      · rw [ite_eq_left h, ite_eq_left h, coeff_C_mul, coeff_derivative,
-          show m - 2 + 1 = m - 1 by lia]
-        have hc : ((m - 2 : ℕ) : ℝ) + 1 = (m : ℝ) - 1 := by
-          have : 2 ≤ m := h
-          push_cast [Nat.cast_sub this]; ring
-        grind
-      · grind
-    grind
-  have t3 : (C (16 + 8 * (n : ℝ)) * A273717 (n + 1)).coeff m
-      = (16 + 8 * (n : ℝ)) * (A273717 (n + 1)).coeff m := by grind
-  have t4 : ((C (-12 - 12 * (n : ℝ)) + C (5 + 5 * (n : ℝ)) * X) * A273717 n).coeff m
-      = (-12 - 12 * (n : ℝ)) * (A273717 n).coeff m
-        + (if 1 ≤ m then (5 + 5 * (n : ℝ)) * (A273717 n).coeff (m - 1) else 0) := by
-    rw [add_mul, coeff_add, coeff_C_mul]
-    congr 1
-    rw [show C (5 + 5 * (n : ℝ)) * X * A273717 n
-        = X ^ 1 * (C (5 + 5 * (n : ℝ)) * A273717 n) by ring, coeff_X_pow_mul']
-    grind
-  simp_all
+  have h := congrArg (fun p : ℝ[X] => p.coeff m) (A273717_rec n)
+  simp only [add_mul, mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul_derivative] at h
+  rcases m with _ | _ | m <;>
+    norm_num [coeff_X_pow_mul', coeff_X_mul, coeff_derivative, Nat.cast_add] at h ⊢ <;>
+    linear_combination h
 
 /-- Coefficients strictly above `n/2` vanish. -/
 lemma A273717_above : ∀ n : ℕ, ∀ m, n / 2 < m → (A273717 n).coeff m = 0 := by
@@ -158,14 +115,9 @@ private lemma a273717ReciprocalFactorial_neg {z : ℤ} (hz : z < 0) :
     a273717ReciprocalFactorial z = 0 := by
   simp [a273717ReciprocalFactorial, reciprocalFactorial_of_neg hz]
 
-private lemma a273717ReciprocalFactorial_eq_reciprocalFactorial (z : ℤ) :
-    a273717ReciprocalFactorial z = (reciprocalFactorial z : ℝ) := by
-  rfl
-
 private lemma a273717ReciprocalFactorial_shift (z : ℤ) :
     a273717ReciprocalFactorial z = ((z : ℝ) + 1) * a273717ReciprocalFactorial (z + 1) := by
-  rw [a273717ReciprocalFactorial_eq_reciprocalFactorial,
-    a273717ReciprocalFactorial_eq_reciprocalFactorial]
+  rw [a273717ReciprocalFactorial, a273717ReciprocalFactorial]
   exact_mod_cast (by simpa using reciprocalFactorial_sub_nat (z + 1) 1)
 
 private lemma a273717Factorial_shift {z : ℤ} (hz : 0 ≤ z) :
@@ -415,62 +367,14 @@ private lemma A273717_three_eq : A273717 3 = 8 + 5 * X := by
 
 private lemma A273717_coeff_eq_Pc_small (m : ℕ) (hm : m ≤ 3) (k : ℕ) :
     (A273717 m).coeff k = a273717Coeff m (k : ℤ) := by
-  match k with
-  | 0 =>
-      interval_cases m
-      · rw [A273717]
-        norm_num [a273717Coeff, Finset.sum_range_succ, a273717Term, a273717Factorial,
-          a273717ReciprocalFactorial, reciprocalFactorial,
-          Nat.factorial, Polynomial.coeff_one,
-          show ((0 : ℤ)).toNat = 0 from rfl, show ((1 : ℤ)).toNat = 1 from rfl,
-          show ((2 : ℤ)).toNat = 2 from rfl, show ((3 : ℤ)).toNat = 3 from rfl]
-      · rw [A273717]
-        norm_num [a273717Coeff, Finset.sum_range_succ, a273717Term, a273717Factorial,
-          a273717ReciprocalFactorial, reciprocalFactorial,
-          Nat.factorial, Polynomial.coeff_one,
-          show ((0 : ℤ)).toNat = 0 from rfl, show ((1 : ℤ)).toNat = 1 from rfl,
-          show ((2 : ℤ)).toNat = 2 from rfl, show ((3 : ℤ)).toNat = 3 from rfl]
-      · rw [A273717_two_eq]
-        norm_num [a273717Coeff, Finset.sum_range_succ, a273717Term, a273717Factorial,
-          a273717ReciprocalFactorial, reciprocalFactorial,
-          Nat.factorial, Polynomial.coeff_one,
-          show ((0 : ℤ)).toNat = 0 from rfl, show ((1 : ℤ)).toNat = 1 from rfl,
-          show ((2 : ℤ)).toNat = 2 from rfl, show ((3 : ℤ)).toNat = 3 from rfl]
-      · rw [A273717_three_eq]
-        norm_num [a273717Coeff, Finset.sum_range_succ, a273717Term, a273717Factorial,
-          a273717ReciprocalFactorial, reciprocalFactorial,
-          Nat.factorial, Polynomial.coeff_one,
-          show ((0 : ℤ)).toNat = 0 from rfl, show ((1 : ℤ)).toNat = 1 from rfl,
-          show ((2 : ℤ)).toNat = 2 from rfl, show ((3 : ℤ)).toNat = 3 from rfl]
-  | 1 =>
-      interval_cases m
-      · rw [A273717]
-        norm_num [a273717Coeff, Finset.sum_range_succ, a273717Term, a273717Factorial,
-          a273717ReciprocalFactorial, reciprocalFactorial,
-          Nat.factorial, Polynomial.coeff_one,
-          show ((0 : ℤ)).toNat = 0 from rfl, show ((1 : ℤ)).toNat = 1 from rfl,
-          show ((2 : ℤ)).toNat = 2 from rfl, show ((3 : ℤ)).toNat = 3 from rfl]
-      · rw [A273717]
-        norm_num [a273717Coeff, Finset.sum_range_succ, a273717Term, a273717Factorial,
-          a273717ReciprocalFactorial, reciprocalFactorial,
-          Nat.factorial, Polynomial.coeff_one,
-          show ((0 : ℤ)).toNat = 0 from rfl, show ((1 : ℤ)).toNat = 1 from rfl,
-          show ((2 : ℤ)).toNat = 2 from rfl, show ((3 : ℤ)).toNat = 3 from rfl]
-      · rw [A273717_two_eq]
-        norm_num [a273717Coeff, Finset.sum_range_succ, a273717Term, a273717Factorial,
-          a273717ReciprocalFactorial, reciprocalFactorial,
-          Nat.factorial, Polynomial.coeff_one,
-          show ((0 : ℤ)).toNat = 0 from rfl, show ((1 : ℤ)).toNat = 1 from rfl,
-          show ((2 : ℤ)).toNat = 2 from rfl, show ((3 : ℤ)).toNat = 3 from rfl]
-      · rw [A273717_three_eq]
-        norm_num [a273717Coeff, Finset.sum_range_succ, a273717Term, a273717Factorial,
-          a273717ReciprocalFactorial, reciprocalFactorial,
-          Nat.factorial, Polynomial.coeff_one,
-          show ((0 : ℤ)).toNat = 0 from rfl, show ((1 : ℤ)).toNat = 1 from rfl,
-          show ((2 : ℤ)).toNat = 2 from rfl, show ((3 : ℤ)).toNat = 3 from rfl]
-  | (k + 2) =>
-      rw [A273717_above m (k + 2) (by lia),
-        a273717Coeff_zero_of_two_lt m (by push_cast; lia)]
+  by_cases hk : k ≤ 1
+  · interval_cases m <;> interval_cases k <;>
+      norm_num [A273717_two_eq, A273717_three_eq,
+        show A273717 0 = 1 from rfl, show A273717 1 = 2 from rfl, a273717Coeff,
+        Finset.sum_range_succ, a273717Term, a273717Factorial,
+        a273717ReciprocalFactorial, reciprocalFactorial, Nat.factorial, Polynomial.coeff_one]
+  · rw [A273717_above m k (by lia),
+      a273717Coeff_zero_of_two_lt m (by lia)]
 
 /-- The native recurrence agrees with its factorial coefficient sum. -/
 lemma A273717_coeff_eq_Pc : ∀ (m k : ℕ),

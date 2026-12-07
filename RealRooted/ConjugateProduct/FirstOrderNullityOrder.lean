@@ -71,12 +71,9 @@ has a positive semidefinite value at the endpoint. -/
 theorem posSemidef_eval_of_eventually_posDef (G : Matrix ι ι ℂ[X]) (R : ℝ)
     (hpos : ∀ᶠ s : ℝ in 𝓝[>] R, (G.map (Polynomial.eval (s : ℂ))).PosDef) :
     (G.map (Polynomial.eval (R : ℂ))).PosSemidef := by
-  have hc : Continuous (fun s : ℝ => G.map (Polynomial.eval (s : ℂ))) := by
-    apply continuous_pi
-    intro i
-    apply continuous_pi
-    intro j
-    exact (G i j).continuous.comp Complex.continuous_ofReal
+  have hc : Continuous (fun s : ℝ => G.map (Polynomial.eval (s : ℂ))) :=
+    continuous_pi fun i => continuous_pi fun j =>
+      (G i j).continuous.comp Complex.continuous_ofReal
   exact isClosed_setOfPred_posSemidef.mem_of_tendsto
     (hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) (hpos.mono fun _ h => h.posSemidef)
 

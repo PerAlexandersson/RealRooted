@@ -32,7 +32,8 @@ The definition handles `r = 0` and zero roots without division. -/
 def reciprocalConjugate (f : ℂ[X]) (r : ℂ) : ℂ[X] :=
   ((f.map (starRingEnd ℂ)).comp (C r * X)).reflect f.natDegree
 
-private theorem natDegree_conj_comp_le (f : ℂ[X]) (r : ℂ) :
+/-- Conjugating coefficients and scaling the variable do not increase the degree. -/
+theorem natDegree_conj_comp_le (f : ℂ[X]) (r : ℂ) :
     ((f.map (starRingEnd ℂ)).comp (C r * X)).natDegree ≤ f.natDegree := by
   have hlin : (C r * X : ℂ[X]).natDegree ≤ 1 := by
     simpa only [pow_one] using natDegree_C_mul_X_pow_le r 1

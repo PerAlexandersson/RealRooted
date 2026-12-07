@@ -106,23 +106,14 @@ private theorem signedLift_ne_zero {n : ℕ} {B : ℝ[X]} (h0 : B.coeff 0 ≠ 0)
 private theorem coeff_binomial_product (m : ℕ) :
     (((C X + X) * (C X * X - 1)) ^ m : Polynomial ℝ[X]).coeff m =
       C ((-1 : ℝ) ^ m) * (narayanaPolynomial 0 m).comp (-(X ^ 2)) := by
-  have he (k : ℕ) (hkm : k ≤ m) :
+  have he (k : ℕ) :
       ((C X * X - 1 : Polynomial ℝ[X]) ^ m).coeff k =
         X ^ k * C ((-1 : ℝ) ^ (m - k)) * (m.choose k : ℝ[X]) := by
-    have hterm (j : ℕ) :
-        (C X * X : Polynomial ℝ[X]) ^ j * C (-1 : ℝ[X]) ^ (m - j) *
-            (m.choose j : Polynomial ℝ[X]) =
-          C (X ^ j * C ((-1 : ℝ) ^ (m - j)) * (m.choose j : ℝ[X])) * X ^ j := by
-      simp only [mul_pow, map_mul, map_pow, map_neg, map_one, C_eq_natCast]
-      ring
-    rw [sub_eq_add_neg, ← C_1, ← C_neg, add_pow, finsetSum_coeff]
-    simp_rw [hterm, coeff_C_mul_X_pow]
-    rw [sum_eq_single k]
-    · simp only [ite_true]
-    · intro j hj hjk
-      exact ite_eq_right (Ne.symm hjk)
-    · intro hk
-      exact False.elim (hk (mem_range.mpr (by lia)))
+    have h : (C X * X - 1 : Polynomial ℝ[X]) ^ m =
+        ((X + C (-1 : ℝ[X])) ^ m).comp (C X * X) := by simp [sub_eq_add_neg]
+    rw [h, comp_C_mul_X_coeff, coeff_X_add_C_pow]
+    simp only [map_pow, map_neg, map_one]
+    ring
   rw [mul_pow, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   rw [narayanaPolynomial, Polynomial.sum_comp, Finset.mul_sum]
   rw [← Finset.sum_range_reflect (fun k =>
@@ -132,7 +123,7 @@ private theorem coeff_binomial_product (m : ℕ) :
   intro k hk
   have hkm : k ≤ m := by simp only [mem_range] at hk; lia
   rw [show m + 1 - 1 - k = m - k by lia,
-    show m - (m - k) = k by lia, he k hkm,
+    show m - (m - k) = k by lia, he k,
     add_comm (C X) X, coeff_X_add_C_pow, Nat.choose_symm hkm,
     show m - (m - k) = k by lia]
   have hpow : (-(X ^ 2) : ℝ[X]) ^ k = C ((-1 : ℝ) ^ k) * X ^ (2 * k) := by

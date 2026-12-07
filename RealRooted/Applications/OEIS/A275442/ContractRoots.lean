@@ -7,8 +7,7 @@ import RealRooted.Applications.OEIS.A275442.ContractParameters
 import RealRooted.Applications.OEIS.A275442.ContractNodes
 import RealRooted.Applications.OEIS.A275442.ContractEvaluation
 import RealRooted.Basic.Coefficients
-import RealRooted.EffectiveBKW.ZeroCount
-import RealRooted.EffectiveBKW.Exterior
+import RealRooted.Recurrence.CubicSignChanges
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic
 
@@ -103,47 +102,26 @@ private theorem signed_eval_nodePoint_pos {g : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤
 
 private theorem polynomial_splits_nodup {g : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤ 1) (n : ℕ) :
     (polynomial g n).Splits ∧ (polynomial g n).roots.Nodup := by
-  let d := n / 4
-  have hdg : (polynomial g n).natDegree = d := polynomial_natDegree hg1 n
-  by_cases hd : d = 0
-  · have hs : (polynomial g n).Splits := Splits.of_natDegree_le_one (by lia)
-    have hcard : (polynomial g n).roots.card = 0 := by
-      rw [← hs.natDegree_eq_card_roots, hdg, hd]
-    have hr : (polynomial g n).roots = 0 := Multiset.card_eq_zero.mp hcard
-    exact ⟨hs, by rw [hr]; exact Multiset.nodup_zero⟩
-  · by_cases hn : n % 4 = 0
-    · let K := d - 1
-      let s : Fin (K + 1) → ℝ := fun i ↦ nodePoint n i
-      have hindex (i : Fin (K + 1)) : 4 * (i : ℕ) < n := by
-        have hi := i.isLt
-        dsimp [K, d] at hi
-        lia
-      have hs : StrictAnti s := fun i j hij ↦ nodePoint_lt hij (hindex j)
-      have hsign : ∀ i, 0 < (-1 : ℝ) ^ ((0 : ℤ) + (i.val : ℤ)) *
-          (polynomial g n).eval (s i) := by
-        intro i
-        simpa only [zero_add, zpow_natCast] using signed_eval_nodePoint_pos hg0 hg1 n i (hindex i)
-      have hlast : 0 < (-1 : ℝ) ^ K * (polynomial g n).eval (s (Fin.last K)) := by
-        simpa only [s, Fin.val_last] using
-          signed_eval_nodePoint_pos hg0 hg1 n K (hindex (Fin.last K))
-      have hleft : (-1 : ℝ) ^ (K + 1) * (polynomial g n).eval (s (Fin.last K)) < 0 := by
-        rw [pow_succ]
-        nlinarith
-      exact EffectiveBKW.splits_nodup_of_strictAnti_alternating_of_leftEscape
-        (by rw [hdg]; dsimp [K]; lia) (polynomial_leadingCoeff_pos hg1 n) s hs hsign hleft
-    · let s : Fin (d + 1) → ℝ := fun i ↦ nodePoint n i
-      have hindex (i : Fin (d + 1)) : 4 * (i : ℕ) < n := by
-        have hi := i.isLt
-        dsimp [d] at hi
-        lia
-      have hs : StrictAnti s := fun i j hij ↦ nodePoint_lt hij (hindex j)
-      have hsign : ∀ i, 0 < (-1 : ℝ) ^ ((0 : ℤ) + (i.val : ℤ)) *
-          (polynomial g n).eval (s i) := by
-        intro i
-        simpa only [zero_add, zpow_natCast] using signed_eval_nodePoint_pos hg0 hg1 n i (hindex i)
-      have h := EffectiveBKW.splits_nodup_of_strictAnti_alternating (J := Set.univ)
-        inferInstance hdg.le s hs (fun _ ↦ Set.mem_univ _) hsign
-      exact ⟨h.2.1, h.2.2.1⟩
+  by_cases hd : n / 4 = 0
+  · have hdeg : (polynomial g n).natDegree = 0 := (polynomial_natDegree hg1 n).trans hd
+    refine ⟨Splits.of_natDegree_le_one (by lia), ?_⟩
+    rw [eq_C_of_natDegree_eq_zero hdeg, roots_C]
+    exact Multiset.nodup_zero
+  · have hindex (i : Fin (n / 4)) : 4 * (i : ℕ) < n := by
+      have := i.isLt
+      lia
+    have hnonpos (i : Fin (n / 4)) : nodePoint n i ≤ 0 := by
+      by_cases hi : (i : ℕ) = 0
+      · simp [hi, nodePoint_zero]
+      · obtain ⟨k, hk, _, he⟩ := nodePoint_spec (by lia) (hindex i)
+        rw [he]
+        exact (coordinate_neg hk).le
+    have h := CubicRecurrence.roots_of_phase_signs (Nat.pos_of_ne_zero hd)
+      (polynomial_natDegree hg1 n) (polynomial_leadingCoeff_pos hg1 n)
+      (fun i : Fin (n / 4) => nodePoint n i)
+      (fun _ j hij => nodePoint_lt hij (hindex j)) hnonpos
+      (fun i => signed_eval_nodePoint_pos hg0 hg1 n i (hindex i))
+    exact ⟨h.1, h.2.1⟩
 
 /-- For every `0 ≤ g ≤ 1`, rank `n` has exactly `n / 4` distinct, strictly negative roots. -/
 theorem polynomial_roots {g : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤ 1) (n : ℕ) :

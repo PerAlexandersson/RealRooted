@@ -24,6 +24,7 @@ SOFTWARE.
 module
 
 public import RealRooted.CombinatorialExamples.BigDescents132.Identification
+import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.Algebra.Polynomial
@@ -412,55 +413,41 @@ theorem b132_eval_one_catalan (n : ℕ) :
       Polynomial.eval_mul]
     ring
 
+/-- The Catalan convolution identifies the evaluation at one with Mathlib's Catalan numbers. -/
+private theorem b132_eval_one_eq_catalan (n : ℕ) : (b132 n).eval 1 = (catalan n : ℝ) := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    cases n with
+    | zero => simp [b132_zero]
+    | succ n =>
+      rw [b132_eval_one_catalan, catalan_succ, Nat.cast_sum,
+        Fin.sum_univ_eq_sum_range (fun k : ℕ => ((catalan k * catalan (n - k) : ℕ) : ℝ))]
+      refine Finset.sum_congr rfl fun k hk => ?_
+      have hk' := Finset.mem_range.mp hk
+      rw [ih k (by lia), ih (n - k) (by lia), Nat.cast_mul]
+
 theorem b132_eval_one_le_four_pow (n : ℕ) : (b132 n).eval 1 ≤ (4 : ℝ) ^ n := by
-  let g : ℕ → ℝ := fun k => (b132 k).eval 1 * (1 / 4 : ℝ) ^ k
-  have hg : ∀ k, 0 ≤ g k := fun k => mul_nonneg (b132_eval_one_nonneg k) (by positivity)
-  have hS : ∀ N : ℕ, ∑ k ∈ Finset.range (N + 1), g k ≤ 2 := by
-    intro N
-    induction N with
-    | zero => simp [g, b132_zero]
-    | succ M ih =>
-      rw [Finset.sum_range_succ']
-      have hg0 : g 0 = 1 := by simp [g, b132_zero]
-      rw [hg0]
-      have hrew : ∑ k ∈ Finset.range (M + 1), g (k + 1) =
-          (1 / 4 : ℝ) * ∑ k ∈ Finset.range (M + 1), ∑ j ∈ Finset.range (k + 1), g j * g (k - j) :=
-            by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        dsimp only [g]
-        rw [b132_eval_one_catalan k, Finset.sum_mul, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j hj => ?_
-        have hjk : j ≤ k := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-        have hpow : (1 / 4 : ℝ) ^ (k + 1) = (1 / 4 : ℝ) * ((1 / 4 : ℝ) ^ j * (1 / 4 : ℝ) ^ (k - j))
-          := by
-          rw [← pow_add, Nat.add_sub_of_le hjk, pow_succ']
-        rw [hpow]; ring
-      have hconv : ∑ k ∈ Finset.range (M + 1), g (k + 1) ≤
-          (1 / 4 : ℝ) * (∑ i ∈ Finset.range (M + 1), g i) ^ 2 := by
-        rw [hrew]; exact mul_le_mul_of_nonneg_left (sum_conv_le_sq hg M) (by norm_num)
-      have hS_nn : 0 ≤ ∑ i ∈ Finset.range (M + 1), g i := Finset.sum_nonneg fun i _ => hg i
-      nlinarith
-  cases n with
-  | zero => simp [b132_zero]
-  | succ m =>
-    have h2 := hS (m + 1)
-    have hterm : g 0 + g (m + 1) ≤ ∑ k ∈ Finset.range (m + 2), g k := by
-      have hsub : ({0, m + 1} : Finset ℕ) ⊆ Finset.range (m + 2) := by
-        intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-        simp only [Finset.mem_range]; lia
-      have hle := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => hg k)
-      rw [Finset.sum_pair (by lia)] at hle; exact hle
-    have hg0 : g 0 = 1 := by simp [g, b132_zero]
-    rw [hg0] at hterm
-    have hpow : (b132 (m + 1)).eval 1 * (1 / 4 : ℝ) ^ (m + 1) ≤ 1 := by
-      change g (m + 1) ≤ 1; linarith
-    have h4pos : (0 : ℝ) < (4 : ℝ) ^ (m + 1) := by positivity
-    have hmul : (b132 (m + 1)).eval 1 * ((1 / 4 : ℝ) ^ (m + 1) * (4 : ℝ) ^ (m + 1)) ≤
-        1 * (4 : ℝ) ^ (m + 1) := by nlinarith
-    have hcancel : (1 / 4 : ℝ) ^ (m + 1) * (4 : ℝ) ^ (m + 1) = 1 := by
-      rw [← mul_pow]; norm_num
-    rw [hcancel] at hmul; linarith
+  rw [b132_eval_one_eq_catalan]
+  have h := (Nat.div_le_self n.centralBinom (n + 1)).trans (Nat.centralBinom_le_four_pow n)
+  rw [← catalan_eq_centralBinom_div] at h
+  exact_mod_cast h
+
+/-- A nonnegative coefficient polynomial is bounded using its value at one and its degree. -/
+private theorem abs_eval_neg_le_eval_one_mul {P : ℝ[X]} {n : ℕ} {u : ℝ}
+    (hp : HasNonnegCoeffs P) (hd : P.natDegree ≤ n) (hu : 0 < u) :
+    |P.eval (-u)| ≤ P.eval 1 * (1 + u) ^ n := by
+  rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hd) (-u)]
+  calc |∑ k ∈ Finset.range (n + 1), P.coeff k * (-u) ^ k|
+      ≤ ∑ k ∈ Finset.range (n + 1), |P.coeff k * (-u) ^ k| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ k ∈ Finset.range (n + 1), P.coeff k * (1 + u) ^ n := by
+        refine Finset.sum_le_sum fun k hk => ?_
+        rw [abs_mul, abs_pow, abs_neg, abs_of_nonneg (hp k), abs_of_pos hu]
+        refine mul_le_mul_of_nonneg_left ?_ (hp k)
+        exact (pow_le_pow_left₀ hu.le (by linarith) k).trans
+          (pow_le_pow_right₀ (by linarith) (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
+    _ = P.eval 1 * (1 + u) ^ n := by
+        rw [← Finset.sum_mul, Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hd)]; simp
 
 theorem abs_B132_eval_neg_le {u : ℝ} (hu : 0 < u) (n : ℕ) :
     |(b132 n).eval (-u)| ≤ (4 * (1 + u)) ^ n := by
@@ -468,22 +455,7 @@ theorem abs_B132_eval_neg_le {u : ℝ} (hu : 0 < u) (n : ℕ) :
     cases n with
     | zero => simp [b132_zero]
     | succ m => rw [b132_natDegree (m + 1)]; unfold deg132; lia
-  have hev_neg : (b132 n).eval (-u) = ∑ k ∈ Finset.range (n + 1), (b132 n).coeff k * (-u) ^ k :=
-    Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg_le) (-u)
-  have h1 : |(b132 n).eval (-u)| ≤ (b132 n).eval 1 * (1 + u) ^ n := by
-    rw [hev_neg]
-    calc |∑ k ∈ Finset.range (n + 1), (b132 n).coeff k * (-u) ^ k|
-        ≤ ∑ k ∈ Finset.range (n + 1), |(b132 n).coeff k * (-u) ^ k| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ k ∈ Finset.range (n + 1), (b132 n).coeff k * (1 + u) ^ n := by
-          refine Finset.sum_le_sum fun k hk => ?_
-          rw [abs_mul, abs_pow, abs_neg, abs_of_nonneg (b132_coeff_nonneg n k), abs_of_pos hu]
-          refine mul_le_mul_of_nonneg_left ?_ (b132_coeff_nonneg n k)
-          calc u ^ k ≤ (1 + u) ^ k := pow_le_pow_left₀ hu.le (by linarith) k
-            _ ≤ (1 + u) ^ n := pow_le_pow_right₀ (by linarith) (Nat.le_of_lt_succ
-              (Finset.mem_range.mp hk))
-      _ = (b132 n).eval 1 * (1 + u) ^ n := by
-          rw [← Finset.sum_mul, Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg_le)]; simp
+  have h1 := abs_eval_neg_le_eval_one_mul (fun k => b132_coeff_nonneg n k) hdeg_le hu
   calc |(b132 n).eval (-u)| ≤ (b132 n).eval 1 * (1 + u) ^ n := h1
     _ ≤ (4 : ℝ) ^ n * (1 + u) ^ n :=
         mul_le_mul_of_nonneg_right (b132_eval_one_le_four_pow n) (by positivity)
@@ -505,23 +477,7 @@ theorem abs_Bbar132_eval_neg_le {u : ℝ} (hu : 0 < u) (n : ℕ) :
       rw [b132_natDegree (m + 1)] at hle
       unfold deg132 at hle
       lia
-  have hev_neg : (bbar132 n).eval (-u) = ∑ k ∈ Finset.range (n + 1), (bbar132 n).coeff k * (-u) ^ k
-    :=
-    Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg_le) (-u)
-  have h1 : |(bbar132 n).eval (-u)| ≤ (bbar132 n).eval 1 * (1 + u) ^ n := by
-    rw [hev_neg]
-    calc |∑ k ∈ Finset.range (n + 1), (bbar132 n).coeff k * (-u) ^ k|
-        ≤ ∑ k ∈ Finset.range (n + 1), |(bbar132 n).coeff k * (-u) ^ k| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ k ∈ Finset.range (n + 1), (bbar132 n).coeff k * (1 + u) ^ n := by
-          refine Finset.sum_le_sum fun k hk => ?_
-          rw [abs_mul, abs_pow, abs_neg, abs_of_nonneg (bbar132_coeff_nonneg n k), abs_of_pos hu]
-          refine mul_le_mul_of_nonneg_left ?_ (bbar132_coeff_nonneg n k)
-          calc u ^ k ≤ (1 + u) ^ k := pow_le_pow_left₀ hu.le (by linarith) k
-            _ ≤ (1 + u) ^ n := pow_le_pow_right₀ (by linarith) (Nat.le_of_lt_succ
-              (Finset.mem_range.mp hk))
-      _ = (bbar132 n).eval 1 * (1 + u) ^ n := by
-          rw [← Finset.sum_mul, Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg_le)]; simp
+  have h1 := abs_eval_neg_le_eval_one_mul (fun k => bbar132_coeff_nonneg n k) hdeg_le hu
   have hle4 : (bbar132 n).eval 1 ≤ (4 : ℝ) ^ n := by
     cases n with
     | zero => simp [bbar132_zero]

@@ -55,12 +55,8 @@ theorem quadratic_derivative_eq_of_certificate (dt : Derivation R A A)
   have hx := congrArg dx hq
   simp only [map_add, map_sub, leibniz, leibniz_pow, smul_eq_mul,
     map_one_eq_zero, map_zero, add_zero] at ht hx
-  have hprod : (2 * a * f - c) * (u * dt f + w * dx f + v * f - r) = 0 := by
-    linear_combination u * ht + w * hx + f ^ 2 * ha + f * hc + r * c * hq
-  apply sub_eq_zero.mp
-  apply hf.mul_left_cancel
-  rw [mul_zero]
-  exact hprod
+  exact quadratic_linear_identity a c f _ _ _ _ _ _ u v w r hq
+    (by linear_combination ht) (by linear_combination hx) ha hc hf
 
 private theorem eval_equivPolynomialSelf (p : PolynomialModule A A) (f : A) :
     Polynomial.eval f (PolynomialModule.equivPolynomialSelf p) =

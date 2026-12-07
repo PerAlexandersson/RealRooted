@@ -27,31 +27,30 @@ namespace Polynomial
 
 open Matrix RealRooted
 
-private def lowerCoefficientMatrix {K : Type*} [Field K] (p : K[X]) (n : ℕ) :=
-  toeplitzFin p.coeff n
-
-private def upperCoefficientMatrix {K : Type*} [Field K] (p : K[X]) (n : ℕ) :=
-  (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ
-
-private theorem upperCoefficientMatrix_commute {K : Type*} [Field K]
+/-- The transposed reversed-coefficient Toeplitz matrices commute. -/
+theorem toeplitzFin_reverse_coeff_transpose_commute {K : Type*} [Field K]
     (p q : K[X]) (n : ℕ) :
-    Commute (upperCoefficientMatrix p n) (upperCoefficientMatrix q n) := by
-  unfold upperCoefficientMatrix Commute SemiconjBy
+    Commute (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ
+      (toeplitzFin (fun k => q.coeff (n + 1 - k)) n)ᵀ := by
+  unfold Commute SemiconjBy
   rw [← transpose_mul, ← transpose_mul, toeplitzFin_mul_coeff, toeplitzFin_mul_coeff, mul_comm]
 
-private theorem det_upperCoefficientMatrix {K : Type*} [Field K] (p : K[X]) (n : ℕ) :
-    (upperCoefficientMatrix p n).det = p.coeff (n + 1) ^ (n + 1) := by
-  rw [upperCoefficientMatrix, det_transpose, det_of_isLowerTriangular]
+/-- The triangular reversed-coefficient Toeplitz determinant is the top coefficient power. -/
+theorem det_toeplitzFin_reverse_coeff_transpose {K : Type*} [Field K] (p : K[X]) (n : ℕ) :
+    (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ.det = p.coeff (n + 1) ^ (n + 1) := by
+  rw [det_transpose, det_of_isLowerTriangular]
   · simp only [toeplitzFin_apply, le_refl, ↓reduceIte, Nat.sub_self, Nat.sub_zero,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   · intro i j hij
     simp only [toeplitzFin_apply, not_le.2 (show i < j from hij), ↓reduceIte]
 
-private theorem sylvester_eq_coefficient_blocks {K : Type*} [Field K]
+/-- The fixed-degree Sylvester matrix consists of lower and upper Toeplitz coefficient blocks. -/
+theorem sylvester_eq_coefficient_blocks {K : Type*} [Field K]
     (p q : K[X]) (n : ℕ) :
     sylvester p q (n + 1) (n + 1) =
-      (fromBlocks (lowerCoefficientMatrix q n) (lowerCoefficientMatrix p n)
-        (upperCoefficientMatrix q n) (upperCoefficientMatrix p n)).submatrix
+      (fromBlocks (toeplitzFin q.coeff n) (toeplitzFin p.coeff n)
+        (toeplitzFin (fun k => q.coeff (n + 1 - k)) n)ᵀ
+        (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ).submatrix
         finSumFinEquiv.symm finSumFinEquiv.symm := by
   ext i j
   induction i using Fin.addCases with
@@ -60,13 +59,13 @@ private theorem sylvester_eq_coefficient_blocks {K : Type*} [Field K]
     | left j =>
       simp only [sylvester, Matrix.of_apply, Fin.addCases_left, Fin.val_castAdd,
         Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_castAdd, fromBlocks_apply₁₁,
-        lowerCoefficientMatrix, toeplitzFin_apply]
+        toeplitzFin_apply]
       congr 1
       exact propext ⟨fun h => h.1, fun h => ⟨h, by lia⟩⟩
     | right j =>
       simp only [sylvester, Matrix.of_apply, Fin.addCases_right, Fin.val_castAdd,
         Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_castAdd,
-        finSumFinEquiv_symm_apply_natAdd, fromBlocks_apply₁₂, lowerCoefficientMatrix,
+        finSumFinEquiv_symm_apply_natAdd, fromBlocks_apply₁₂,
         toeplitzFin_apply]
       congr 1
       exact propext ⟨fun h => h.1, fun h => ⟨h, by lia⟩⟩
@@ -75,8 +74,7 @@ private theorem sylvester_eq_coefficient_blocks {K : Type*} [Field K]
     | left j =>
       simp only [sylvester, Matrix.of_apply, Fin.addCases_left, Fin.val_natAdd,
         Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_natAdd,
-        finSumFinEquiv_symm_apply_castAdd, fromBlocks_apply₂₁, upperCoefficientMatrix,
-        transpose_apply, toeplitzFin_apply]
+        finSumFinEquiv_symm_apply_castAdd, fromBlocks_apply₂₁, transpose_apply, toeplitzFin_apply]
       split_ifs with h h'
       · congr 1
         lia
@@ -88,7 +86,7 @@ private theorem sylvester_eq_coefficient_blocks {K : Type*} [Field K]
     | right j =>
       simp only [sylvester, Matrix.of_apply, Fin.addCases_right, Fin.val_natAdd,
         Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_natAdd,
-        fromBlocks_apply₂₂, upperCoefficientMatrix, transpose_apply, toeplitzFin_apply]
+        fromBlocks_apply₂₂, transpose_apply, toeplitzFin_apply]
       split_ifs with h h'
       · congr 1
         lia
@@ -106,22 +104,23 @@ theorem resultant_eq_det_coefficient_products {K : Type*} [Field K]
     resultant p q (n + 1) (n + 1) =
       (toeplitzFin q.coeff n * (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ -
         toeplitzFin p.coeff n * (toeplitzFin (fun k => q.coeff (n + 1 - k)) n)ᵀ).det := by
-  let A := lowerCoefficientMatrix q n
-  let B := lowerCoefficientMatrix p n
-  let C := upperCoefficientMatrix q n
-  let D := upperCoefficientMatrix p n
+  let A := toeplitzFin q.coeff n
+  let B := toeplitzFin p.coeff n
+  let C := (toeplitzFin (fun k => q.coeff (n + 1 - k)) n)ᵀ
+  let D := (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ
   have hD : D.det ≠ 0 := by
-    rw [det_upperCoefficientMatrix]
+    rw [det_toeplitzFin_reverse_coeff_transpose]
     exact pow_ne_zero _ hp
   let : Invertible D := Matrix.invertibleOfIsUnitDet D (isUnit_iff_ne_zero.2 hD)
-  have hcomm : D * C = C * D := (upperCoefficientMatrix_commute p q n).eq
+  have hcomm : D * C = C * D := (toeplitzFin_reverse_coeff_transpose_commute p q n).eq
   have heq : (A - B * ⅟D * C) * D = A * D - B * C := by
     calc
       _ = A * D - B * (⅟D * (C * D)) := by noncomm_ring
       _ = _ := by
         rw [← hcomm, ← Matrix.mul_assoc (⅟D) D, invOf_mul_self, Matrix.one_mul]
   change resultant p q (n + 1) (n + 1) = (A * D - B * C).det
-  rw [resultant, sylvester_eq_coefficient_blocks, det_submatrix_equiv_self,
-    det_fromBlocks₂₂, mul_comm, ← det_mul, heq]
+  rw [resultant, sylvester_eq_coefficient_blocks, det_submatrix_equiv_self]
+  change (fromBlocks A B C D).det = (A * D - B * C).det
+  rw [det_fromBlocks₂₂, mul_comm, ← det_mul, heq]
 
 end Polynomial

@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 import Mathlib.Tactic
+import RealRooted.Maclaurin
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -123,73 +124,33 @@ theorem rpow_inv_le_of_logConcave {M : ℕ → ℝ} {k : ℕ} (hm0 : M 0 = 1)
       ∀ r, q ≤ r → r ≤ k → M r = 0) :
     ∀ i j, 1 ≤ i → i ≤ j → j ≤ k →
       M j ^ (1 / (j : ℝ)) ≤ M i ^ (1 / (i : ℝ)) := by
-  have hstep : ∀ m, 1 ≤ m → m < k →
+  have hnn (m : ℕ) (hm : m ≤ k) : 0 ≤ M m := by
+    rcases m with _ | m
+    · rw [hm0]; exact zero_le_one
+    · exact hnonneg _ (by lia) hm
+  have habs (m : ℕ) (hm : m ≤ k) : |M m| = M m := abs_of_nonneg (hnn m hm)
+  have hpos (m : ℕ) (hm : m < k) (hmpos : 0 < M (m + 1)) : 0 < M m := by
+    by_cases hm0' : m = 0
+    · simpa only [hm0', hm0] using zero_lt_one (α := ℝ)
+    have hcross := mul_le_of_logConcave (M := M) (l := 1) (k := m + 1)
+      le_rfl (by lia) (fun q hq hq' ↦ hnonneg q hq (by lia))
+      (fun q hq hq' ↦ hlog q hq (by lia))
+      (fun q hq hq' hp h0 h1 ↦ hgap q hq (by lia) hp h0 h1 (m + 1) (by lia) hm)
+      (Or.inr (Or.inl (by rw [Nat.sub_self, hm0]; exact zero_le_one)))
+    simp only [Nat.sub_self, hm0, one_mul, Nat.add_sub_cancel] at hcross
+    exact pos_of_mul_pos_right (hmpos.trans_le hcross) (hnn 1 (by lia))
+  have hstep (m : ℕ) (hm : 1 ≤ m) (hmk : m < k) :
       M (m + 1) ^ (1 / ((m + 1 : ℕ) : ℝ)) ≤ M m ^ (1 / (m : ℝ)) := by
-    intro m
-    induction m using Nat.strong_induction_on with
-    | ind m ih =>
-      intro hm1 hmk
-      have hm_ge0 : 0 ≤ M m := hnonneg m hm1 hmk.le
-      have hm1_ge0 : 0 ≤ M (m + 1) := hnonneg (m + 1) (by lia) hmk
-      rcases eq_or_lt_of_le hm_ge0 with hm_zero | hm_pos
-      · -- Find the smallest index q ≤ m with M q = 0
-        have hex : ∃ q, 1 ≤ q ∧ q ≤ m ∧ M q = 0 := ⟨m, hm1, le_rfl, hm_zero.symm⟩
-        classical
-        let q₀ := Nat.find hex
-        have hq₀_spec := Nat.find_spec hex
-        have hq₀1 : 1 ≤ q₀ := hq₀_spec.1
-        have hq₀m : q₀ ≤ m := hq₀_spec.2.1
-        have hMq₀ : M q₀ = 0 := hq₀_spec.2.2
-        have hprev_pos : 0 < M (q₀ - 1) := by
-          rcases eq_or_lt_of_le hq₀1 with h1 | hgt
-          · rw [← h1, Nat.sub_self, hm0]; norm_num
-          · have hne0 : M (q₀ - 1) ≠ 0 := fun h0 ↦
-              Nat.find_min hex (by lia : q₀ - 1 < q₀) ⟨by lia, by lia, h0⟩
-            exact lt_of_le_of_ne (hnonneg (q₀ - 1) (by lia) (by lia)) hne0.symm
-        have hlog_q₀ := hlog q₀ hq₀1 (by lia)
-        rw [hMq₀, zero_pow (by norm_num)] at hlog_q₀
-        have hnext0 : M (q₀ + 1) = 0 :=
-          le_antisymm (nonpos_of_mul_nonpos_right hlog_q₀ hprev_pos)
-            (hnonneg (q₀ + 1) (by lia) (by lia))
-        have hall0 := hgap q₀ hq₀1 (by lia) hprev_pos.ne' hMq₀ hnext0 (m + 1) (by lia) hmk
-        rw [hall0, ← hm_zero, Real.zero_rpow (by positivity), Real.zero_rpow (by positivity)]
-      · -- Positive step: M m > 0
-        have hm_cast_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr (by lia)
-        have hm1_cast_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by lia)
-        have hprev_bound : M m ^ (((m : ℝ) - 1) / (m : ℝ)) ≤ M (m - 1) := by
-          rcases eq_or_lt_of_le hm1 with rfl | hgt
-          · rw [Nat.sub_self, hm0, Nat.cast_one, sub_self, zero_div, Real.rpow_zero]
-          · have hih := ih (m - 1) (by lia) (by lia) (by lia)
-            rw [show m - 1 + 1 = m by lia] at hih
-            have hpow := Real.rpow_le_rpow (by positivity) hih
-              (show (0 : ℝ) ≤ ((m - 1 : ℕ) : ℝ) by positivity)
-            rw [← Real.rpow_mul hm_pos.le,
-              ← Real.rpow_mul (hnonneg (m - 1) (by lia) (by lia)),
-              one_div_mul_cancel (Nat.cast_ne_zero.mpr (by lia)), Real.rpow_one,
-              Nat.cast_sub hm1, Nat.cast_one] at hpow
-            simpa [one_div, div_eq_mul_inv, mul_comm] using hpow
-        have hmul1 : M m ^ (((m : ℝ) - 1) / (m : ℝ)) * M (m + 1) ≤ M (m - 1) * M (m + 1) :=
-          mul_le_mul_of_nonneg_right hprev_bound hm1_ge0
-        have hmul2 : M m ^ (((m : ℝ) - 1) / (m : ℝ)) * M (m + 1) ≤ M m ^ 2 :=
-          hmul1.trans (hlog m hm1 hmk)
-        have hrpow_split : M m ^ (2 : ℝ) =
-            M m ^ (((m : ℝ) - 1) / (m : ℝ)) * M m ^ (((m : ℝ) + 1) / (m : ℝ)) := by
-          rw [← Real.rpow_add hm_pos]
-          congr 1
-          field_simp [hm_cast_pos.ne']
-          ring
-        have hsq_eq : M m ^ 2 = M m ^ (2 : ℝ) := (Real.rpow_natCast (M m) 2).symm
-        rw [hsq_eq, hrpow_split] at hmul2
-        have hrpow_pos : 0 < M m ^ (((m : ℝ) - 1) / (m : ℝ)) := Real.rpow_pos_of_pos hm_pos _
-        have hle_next : M (m + 1) ≤ M m ^ (((m : ℝ) + 1) / (m : ℝ)) :=
-          le_of_mul_le_mul_left hmul2 hrpow_pos
-        have hfin := Real.rpow_le_rpow hm1_ge0 hle_next
-          (show (0 : ℝ) ≤ 1 / ((m + 1 : ℕ) : ℝ) by positivity)
-        rw [← Real.rpow_mul hm_pos.le] at hfin
-        have hexp : (((m : ℝ) + 1) / (m : ℝ)) * (1 / ((m + 1 : ℕ) : ℝ)) = 1 / (m : ℝ) := by
-          rw [Nat.cast_add, Nat.cast_one]
-          field_simp [hm_cast_pos.ne', (show (m : ℝ) + 1 ≠ 0 by positivity)]
-        rwa [hexp] at hfin
+    have h := Maclaurin.rpow_inv_succ_le_of_logConcave (E := fun q ↦ |M q|) (n := k)
+      (by rw [hm0, abs_one]) (fun _ ↦ abs_nonneg _)
+      (fun q hq hp ↦ by
+        rw [habs _ (by lia)] at hp
+        rw [habs _ hq.le]
+        exact hpos q hq hp)
+      (fun q hq hq' ↦ by
+        simpa only [habs _ (by lia : q - 1 ≤ k), habs _ (by lia : q + 1 ≤ k),
+          habs _ hq'.le] using hlog q hq hq') hm hmk
+    simpa only [habs _ hmk, habs _ hmk.le, Nat.cast_add, Nat.cast_one] using h
   intro i j hi1 hij hjk
   obtain ⟨d, rfl⟩ : ∃ d, j = i + d := ⟨j - i, by lia⟩
   induction d with

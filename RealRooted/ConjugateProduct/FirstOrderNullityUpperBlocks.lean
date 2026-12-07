@@ -14,9 +14,9 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 /-!
 # Kernel bounds for commuting coefficient blocks
 
-The map `x ↦ (Dx,-Cx)` injects the kernel of `AD-BC` into the kernel of
-`[A B; C D]` when `C` and `D` commute and `D` is invertible. This transports
-Sylvester nullity bounds to Schur coefficient products.
+The map `x ↦ (Dx,-Cx)` identifies the kernel of `AD-BC` with the kernel of
+`[A B; C D]` when `C` and `D` commute and `D` is invertible. Both nullity
+bounds follow from this single bijection.
 
 Source: https://github.com/PerAlexandersson/RealRooted/issues/2708.
 -/
@@ -27,11 +27,11 @@ namespace Matrix
 
 variable {K ι : Type*} [Field K] [Fintype ι] [DecidableEq ι]
 
-/-- A commuting invertible lower-right block gives an injection from the
-coefficient-product kernel into the full block kernel. -/
-theorem finrank_ker_mul_sub_mul_le_fromBlocks
+/-- A commuting invertible lower-right block identifies the coefficient-product
+kernel with the full block kernel. -/
+theorem finrank_ker_mul_sub_mul_eq_fromBlocks
     (A B C D : Matrix ι ι K) (hCD : C * D = D * C) (hD : IsUnit D) :
-    Module.finrank K (LinearMap.ker (A * D - B * C).mulVecLin) ≤
+    Module.finrank K (LinearMap.ker (A * D - B * C).mulVecLin) =
       Module.finrank K (LinearMap.ker (fromBlocks A B C D).mulVecLin) := by
   let H := A * D - B * C
   let S := fromBlocks A B C D
@@ -47,22 +47,46 @@ theorem finrank_ker_mul_sub_mul_le_fromBlocks
     simp only [Function.comp_def, Sum.elim_inl, Sum.elim_inr, ht, hb, Sum.elim_zero_zero]
   let F : LinearMap.ker H.mulVecLin →ₗ[K] LinearMap.ker S.mulVecLin :=
     { toFun := fun x => ⟨Sum.elim (D *ᵥ x.val) (-(C *ᵥ x.val)), hzero x⟩
-      map_add' := by
-        intro x y
-        apply Subtype.ext
-        funext i
-        cases i <;> simp [mulVec_add, add_comm]
-      map_smul' := by
-        intro a x
-        apply Subtype.ext
-        funext i
-        cases i <;> simp [mulVec_smul] }
+      map_add' := by intro x y; ext (i | i) <;> simp [mulVec_add, add_comm]
+      map_smul' := by intro a x; ext (i | i) <;> simp [mulVec_smul] }
   have hF : Function.Injective F := by
     intro x y h
     apply Subtype.ext
     apply (mulVec_injective_iff_isUnit.mpr hD)
     exact funext fun i => congrArg (fun z => z.val (.inl i)) h
-  exact F.finrank_le_finrank_of_injective hF
+  have hsurj : Function.Surjective F := by
+    intro y
+    obtain ⟨x, hx⟩ := (mulVec_surjective_iff_isUnit.mpr hD) (y.val ∘ Sum.inl)
+    have hy := y.property
+    change S *ᵥ y.val = 0 at hy
+    rw [fromBlocks_mulVec] at hy
+    have hb := congrArg (fun v => v ∘ Sum.inr) hy
+    change C *ᵥ (y.val ∘ Sum.inl) + D *ᵥ (y.val ∘ Sum.inr) = 0 at hb
+    have hv : y.val ∘ Sum.inr = -(C *ᵥ x) := by
+      apply mulVec_injective_iff_isUnit.mpr hD
+      rw [mulVec_neg, mulVec_mulVec, ← hCD, ← mulVec_mulVec, hx]
+      exact eq_neg_of_add_eq_zero_right hb
+    have ht := congrArg (fun v => v ∘ Sum.inl) hy
+    change A *ᵥ (y.val ∘ Sum.inl) + B *ᵥ (y.val ∘ Sum.inr) = 0 at ht
+    have hHx : H *ᵥ x = 0 := by
+      change (A * D - B * C) *ᵥ x = 0
+      rw [sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, hx]
+      simpa only [hv, mulVec_neg, ← sub_eq_add_neg] using ht
+    refine ⟨⟨x, hHx⟩, ?_⟩
+    apply Subtype.ext
+    funext i
+    cases i with
+    | inl i => exact congrFun hx i
+    | inr i => exact (congrFun hv i).symm
+  exact (LinearEquiv.ofBijective F ⟨hF, hsurj⟩).finrank_eq
+
+/-- A commuting invertible lower-right block gives an injection from the
+coefficient-product kernel into the full block kernel. -/
+theorem finrank_ker_mul_sub_mul_le_fromBlocks
+    (A B C D : Matrix ι ι K) (hCD : C * D = D * C) (hD : IsUnit D) :
+    Module.finrank K (LinearMap.ker (A * D - B * C).mulVecLin) ≤
+      Module.finrank K (LinearMap.ker (fromBlocks A B C D).mulVecLin) := by
+  exact (finrank_ker_mul_sub_mul_eq_fromBlocks A B C D hCD hD).le
 
 omit [DecidableEq ι] in
 /-- Simultaneous reindexing preserves matrix nullity. -/
