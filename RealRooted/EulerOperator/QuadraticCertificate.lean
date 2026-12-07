@@ -47,7 +47,7 @@ theorem powerSeriesEulerDerivation_apply {R : Type*} [CommRing R] (f : PowerSeri
   rw [PowerSeries.derivative_C, mul_zero]
 
 /-- The Euler derivation annihilates numerals. -/
-@[simp] theorem powerSeriesEulerDerivation_ofNat {R : Type*} [CommRing R]
+theorem powerSeriesEulerDerivation_ofNat {R : Type*} [CommRing R]
     (n : ℕ) [Nat.AtLeastTwo n] :
     powerSeriesEulerDerivation (ofNat(n) : PowerSeries R) = 0 :=
   powerSeriesEulerDerivation.map_natCast n
