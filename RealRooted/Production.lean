@@ -2859,6 +2859,9 @@ public import RealRooted.BasisTransform.TranslationLahMomentLimits
 public import RealRooted.Applications.OEIS.A089732
 public import RealRooted.Applications.OEIS.A143007
 public import RealRooted.Applications.OEIS.A176331
+public import RealRooted.Applications.OEIS.A176331.Differential
+public import RealRooted.Applications.OEIS.A176331.GeneratingFunction
+public import RealRooted.Applications.OEIS.A176331.Recurrence
 public import RealRooted.Applications.OEIS.A273717
 public import RealRooted.Applications.OEIS.A273717Coefficients
 public import RealRooted.Applications.OEIS.A361357
@@ -3022,6 +3025,7 @@ public import RealRooted.PowerSeries.FibonacciLaurentBoundary
 public import RealRooted.PowerSeries.FibonacciLaurentCoefficients
 public import RealRooted.PowerSeries.FibonacciLaurentRows
 public import RealRooted.PowerSeries.FibonacciLaurentTransform
+public import RealRooted.PowerSeries.LagrangeGeometric
 public import RealRooted.Applications.OEIS.A123382
 public import RealRooted.Transforms.FallingFactorialTransform
 public import RealRooted.Transforms.FallingFactorialTransformNarayana
