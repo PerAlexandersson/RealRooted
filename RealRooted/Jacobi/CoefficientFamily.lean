@@ -298,6 +298,43 @@ private lemma jacobiCoefficient_pred_rank_mul {n k : ℕ} {a b : ℝ}
           ((a + k) * Ring.choose (a + (k - 1)) (k - 1))) := by rw [hden]
     _ = _ := by ring
 
+/-- The coefficient-successor equation, including the terminal and zero-support cases.
+The second parameter is arbitrary; only the denominator parameter must exceed `-1`. -/
+theorem jacobiCoefficient_succ (n k : ℕ) {a b : ℝ} (ha : -1 < a) :
+    (k + 1 : ℝ) * (a + k + 1) * jacobiCoefficient n (k + 1) a b =
+      (n - k : ℝ) * (n + b - k) * jacobiCoefficient n k a b := by
+  by_cases hk : k < n
+  · have h := jacobiCoefficient_pred_rank_mul (b := b) ha
+      (by lia : 1 ≤ k + 1) (by lia : k + 1 ≤ n)
+    simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at h
+    linear_combination h.symm
+  · by_cases heq : k = n
+    · subst k
+      simp only [jacobiCoefficient, Nat.choose_eq_zero_of_lt (by lia : n < n + 1),
+        Nat.cast_zero, zero_mul, zero_div, mul_zero, sub_self]
+    · have hnk : n < k := by lia
+      simp only [jacobiCoefficient, Nat.choose_eq_zero_of_lt hnk,
+        Nat.choose_eq_zero_of_lt (by lia : n < k + 1), Nat.cast_zero, zero_mul,
+        zero_div, mul_zero]
+
+/-- The coefficient-successor equation for the polynomial family holds at every index. -/
+theorem jacobiCoefficientPolynomial_coeff_succ (n k : ℕ) {a b : ℝ}
+    (ha : -1 < a) :
+    (k + 1 : ℝ) * (a + k + 1) *
+        (jacobiCoefficientPolynomial n a b).coeff (k + 1) =
+      (n - k : ℝ) * (n + b - k) * (jacobiCoefficientPolynomial n a b).coeff k := by
+  by_cases hk : k < n
+  · rw [coeff_jacobiCoefficientPolynomial, coeff_jacobiCoefficientPolynomial,
+      ite_eq_left (by lia : k + 1 ≤ n), ite_eq_left (by lia : k ≤ n)]
+    exact jacobiCoefficient_succ n k ha
+  · by_cases heq : k = n
+    · subst k
+      simp only [coeff_jacobiCoefficientPolynomial,
+        ite_eq_right (by lia : ¬n + 1 ≤ n), mul_zero, sub_self, zero_mul]
+    · have hnk : n < k := by lia
+      simp only [coeff_jacobiCoefficientPolynomial, ite_eq_right (by lia : ¬k + 1 ≤ n),
+        ite_eq_right (by lia : ¬k ≤ n), mul_zero]
+
 private lemma jacobiCoefficient_succ_top_mul (n : ℕ) {a b : ℝ}
     (ha : -1 < a) :
     (n + a + 1) * jacobiCoefficient (n + 1) (n + 1) a b =
