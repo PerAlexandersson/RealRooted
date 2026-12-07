@@ -40,15 +40,7 @@ private lemma continuous_tildeF_prod (n : ℕ) :
     refine Continuous.subtype_mk (continuous_pi fun i ↦ continuous_pi fun j ↦ ?_) _
     simp only [rankOnePerturb_def, Matrix.add_apply, Matrix.diagonal_apply,
       Matrix.vecMulVec_apply, star_trivial]
-    have hp : Continuous (fun q : (Fin n → ℝ) × EuclideanSpace ℝ (Fin n) ↦ q.2 i * q.2 j) :=
-      ((PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) i).comp continuous_snd).mul
-        ((PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) j).comp continuous_snd)
-    by_cases hij : i = j
-    · subst hij
-      simp only [↓reduceIte]
-      exact ((continuous_apply i).comp continuous_fst).add hp
-    · simp only [hij, ↓reduceIte, zero_add]
-      exact hp
+    split_ifs <;> fun_prop
   have hcont : Continuous (fun q : (Fin n → ℝ) × EuclideanSpace ℝ (Fin n) ↦
       (g q).2.eigenvalues₀) :=
     Matrix.continuous_eigenvalues₀.comp hg
@@ -66,50 +58,20 @@ private lemma continuous_tildeG_prod (n : ℕ) :
       isHermitian_borderedMatrix (Matrix.isHermitian_diagonal q.1) q.2.1 q.2.2⟩
   have hg : Continuous g := by
     refine Continuous.subtype_mk (continuous_pi fun i ↦ continuous_pi fun j ↦ ?_) _
-    cases hi : finSumFinEquiv.symm i with
-    | inl i1 =>
-      cases hj : finSumFinEquiv.symm j with
-      | inl j1 =>
-        have heq : (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦
-            borderedMatrix (Matrix.diagonal q.1) q.2.1 q.2.2 i j) =
-            fun q ↦ Matrix.diagonal q.1 i1 j1 := by
-          funext q
-          simp [borderedMatrix_def, Matrix.reindex_apply, hi, hj, Matrix.fromBlocks]
-        rw [heq]
-        by_cases hij : i1 = j1
-        · subst hij
-          simp only [Matrix.diagonal_apply, ↓reduceIte]
-          exact (continuous_apply i1).comp continuous_fst
-        · simp only [Matrix.diagonal_apply, hij, ↓reduceIte]
-          exact continuous_const
-      | inr j2 =>
-        have heq : (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦
-            borderedMatrix (Matrix.diagonal q.1) q.2.1 q.2.2 i j) =
-            fun q ↦ q.2.1 i1 := by
-          funext q
-          simp [borderedMatrix_def, Matrix.reindex_apply, hi, hj, Matrix.fromBlocks]
-        rw [heq]
-        exact (PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) i1).comp
-          (continuous_fst.comp continuous_snd)
-    | inr i2 =>
-      cases hj : finSumFinEquiv.symm j with
-      | inl j1 =>
-        have heq : (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦
-            borderedMatrix (Matrix.diagonal q.1) q.2.1 q.2.2 i j) =
-            fun q ↦ q.2.1 j1 := by
-          funext q
-          simp [borderedMatrix_def, Matrix.reindex_apply, hi, hj, Matrix.fromBlocks]
-        rw [heq]
-        exact (PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) j1).comp
-          (continuous_fst.comp continuous_snd)
-      | inr j2 =>
-        have heq : (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦
-            borderedMatrix (Matrix.diagonal q.1) q.2.1 q.2.2 i j) =
-            fun q ↦ q.2.2 := by
-          funext q
-          simp [borderedMatrix_def, Matrix.reindex_apply, hi, hj, Matrix.fromBlocks]
-        rw [heq]
-        exact continuous_snd.comp continuous_snd
+    simp only [borderedMatrix_def, Matrix.reindex_apply, Matrix.submatrix_apply]
+    cases finSumFinEquiv.symm i with
+    | inl r =>
+      cases finSumFinEquiv.symm j with
+      | inl c =>
+        change Continuous (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦
+          Matrix.diagonal q.1 r c)
+        fun_prop
+      | inr c => exact (EuclideanSpace.proj r).continuous.comp (continuous_fst.comp continuous_snd)
+    | inr r =>
+      cases finSumFinEquiv.symm j with
+      | inl c =>
+        exact (EuclideanSpace.proj c).continuous.comp (continuous_fst.comp continuous_snd)
+      | inr c => exact continuous_snd.comp continuous_snd
   have hcont : Continuous (fun q : (Fin n → ℝ) × (EuclideanSpace ℝ (Fin n) × ℝ) ↦
       (g q).2.eigenvalues₀) :=
     Matrix.continuous_eigenvalues₀.comp hg
@@ -236,23 +198,11 @@ private lemma perturbVec_norm_sq_le {d : ℕ} (μ : EuclideanSpace ℝ (Fin d)) 
 
 private lemma continuous_sum_euclidean {d : ℕ} :
     Continuous (fun x : EuclideanSpace ℝ (Fin d) ↦ ∑ j : Fin d, x j) := by
-  have h : Continuous (∑ j : Fin d, fun x : EuclideanSpace ℝ (Fin d) ↦ x j) :=
-    Finset.sum_induction (fun j (x : EuclideanSpace ℝ (Fin d)) ↦ x j)
-      (fun f ↦ Continuous f) (fun _ _ ha hb ↦ ha.add hb) continuous_const fun j _ ↦
-      (EuclideanSpace.proj j).continuous
-  convert h using 1
-  ext x
-  simp
+  fun_prop
 
 private lemma continuous_sum_pi {d : ℕ} :
     Continuous (fun f : Fin d → ℝ ↦ ∑ i : Fin d, f i) := by
-  have h : Continuous (∑ i : Fin d, fun f : Fin d → ℝ ↦ f i) :=
-    Finset.sum_induction (fun i (f : Fin d → ℝ) ↦ f i)
-      (fun g ↦ Continuous g) (fun _ _ ha hb ↦ ha.add hb) continuous_const fun i _ ↦
-      continuous_apply i
-  convert h using 1
-  ext f
-  simp
+  fun_prop
 
 private lemma tildeF_perturb_mem_closedBall {n : ℕ} (lam : Fin n → ℝ)
     (μ : EuclideanSpace ℝ (Fin n)) (m : ℕ) (p : EuclideanSpace ℝ (Fin n))

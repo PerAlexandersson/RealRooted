@@ -6,7 +6,7 @@ public import Mathlib.Algebra.Polynomial.Roots
 import RealRooted.Applications.OEIS.A272471.ContractGeometry
 import RealRooted.Applications.OEIS.A272471.ContractEvaluation
 import RealRooted.Recurrence.Uniqueness
-import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
+import RealRooted.RootCounting.CubicSignGrid
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic
 
@@ -177,39 +177,17 @@ theorem a272471Polynomial_roots (n : ℕ) :
     (a272471Polynomial n).Splits ∧ (a272471Polynomial n).roots.Nodup ∧
       (a272471Polynomial n).roots.card = n / 2 + 1 ∧
       ∀ x ∈ (a272471Polynomial n).roots, x < 0 := by
-  let d := n / 2 + 1
-  let x : Fin (d + 1) → ℝ := fun i ↦ A272471.nodePoint n i.rev
-  have hindex (i : Fin (d + 1)) : 2 * (i : ℕ) < n + 3 := by
-    have hi := i.isLt
-    dsimp [d] at hi
+  have hindex (i : Fin (n / 2 + 1 + 1)) : 2 * (i : ℕ) < n + 3 := by
+    have := i.isLt
     lia
-  have hx : StrictMono x := by
-    intro i j hij
-    exact A272471.nodePoint_lt (Fin.rev_strictAnti hij) (hindex i.rev)
-  have hsign (i : Fin d) :
-      (a272471Polynomial n).eval (x i.castSucc) *
-        (a272471Polynomial n).eval (x i.succ) < 0 := by
-    have h0 := A272471.signed_eval_nodePoint_pos n _ (hindex i.castSucc.rev)
-    have h1 := A272471.signed_eval_nodePoint_pos n _ (hindex i.succ.rev)
-    have he : (i.castSucc.rev : ℕ) = (i.succ.rev : ℕ) + 1 := by
-      simp only [Fin.val_rev, Fin.val_castSucc, Fin.val_succ]
-      lia
-    change (a272471Polynomial n).eval (A272471.nodePoint n (i.castSucc.rev : ℕ)) *
-      (a272471Polynomial n).eval (A272471.nodePoint n (i.succ.rev : ℕ)) < 0
-    rw [he]
-    rw [he, pow_succ] at h0
-    rcases neg_one_pow_eq_or ℝ (i.succ.rev : ℕ) with h | h <;>
-      simp only [h, one_mul, neg_mul, neg_neg] at h0 h1 <;> nlinarith
-  have hp : a272471Polynomial n ≠ 0 := by
-    intro hp
-    have h := A272471.eval_zero_pos n
-    simp only [hp, eval_zero, lt_self_iff_false] at h
-  obtain ⟨hdeg, hsplit, hnodup, hlocation⟩ := splits_nodup_roots_of_strict_sign_changes hp
-    (a272471Polynomial_natDegree_le n) x hx hsign
-  refine ⟨hsplit, hnodup, hsplit.natDegree_eq_card_roots.symm.trans hdeg, ?_⟩
+  have h := splits_nodup_unique_roots_of_strictAnti_alternating
+    (a272471Polynomial_natDegree_le n)
+    (fun i : Fin (n / 2 + 1 + 1) => A272471.nodePoint n i)
+    (fun _ j hij => A272471.nodePoint_lt hij (hindex j))
+    (fun i => A272471.signed_eval_nodePoint_pos n i (hindex i))
+  refine ⟨h.2.1, h.2.2.1, h.2.1.natDegree_eq_card_roots.symm.trans h.1, ?_⟩
   intro z hz
-  have h := (hlocation z hz).2
-  simpa only [x, Fin.rev_last, Fin.val_zero, A272471.nodePoint_zero] using h
+  simpa only [Fin.val_zero, A272471.nodePoint_zero] using (h.2.2.2.1 z hz).2
 
 /-- The native A272471 row has degree `n / 2 + 1`. -/
 theorem a272471Polynomial_natDegree (n : ℕ) :

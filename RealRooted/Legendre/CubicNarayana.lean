@@ -101,11 +101,8 @@ theorem binomialSection_zero_roots (n : ℕ) :
   refine ⟨hn, hs, (narayanaPolynomial_hasSimpleRoots 0 n).roots_nodup,
     by rw [← hs.natDegree_eq_card_roots, hn], ?_⟩
   intro r hr
-  have hle := narayanaPolynomial_root_nonpos hr
-  have hne : r ≠ 0 := by
-    rintro rfl
-    have := narayanaPolynomial_eval_pos_of_nonneg (by rfl : (0 : ℝ) ≤ 0) 0 n
-    exact this.ne' hr
-  exact lt_of_le_of_ne hle hne
+  exact roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+    (hasNonnegCoeffs_narayanaPolynomial 0 n) (by simp [narayanaTransformCoeff])
+    r ((mem_roots (narayanaPolynomial_ne_zero 0 n)).mpr hr)
 
 end RealRooted.LegendrePerturbation

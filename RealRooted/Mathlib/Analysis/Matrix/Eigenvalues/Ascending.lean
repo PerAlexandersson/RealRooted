@@ -84,36 +84,15 @@ theorem IsHermitian.map_algebraMap_real {𝕜 n : Type*} [RCLike 𝕜] {A : Matr
   exact congrArg RCLike.ofReal (congrFun (congrFun hA.eq i) j)
 
 
-private lemma multiset_map_eigenvalues_eq_of_charpoly {A : Matrix n n 𝕜} (hA : A.IsHermitian)
-    {d : m → ℝ} (hchar : A.charpoly = ∏ j : m, (Polynomial.X - Polynomial.C (d j : 𝕜))) :
-    Multiset.map hA.eigenvalues Finset.univ.val = Multiset.map d Finset.univ.val := by
-  have hroots : A.charpoly.roots = Multiset.map (RCLike.ofReal ∘ d) Finset.univ.val := by
-    rw [hchar, Polynomial.roots_prod]
-    · simp
-    · simp [Finset.prod_ne_zero_iff, Polynomial.X_sub_C_ne_zero]
-  have hmap := congrArg (Multiset.map (RCLike.re (K := 𝕜)))
-    (hA.roots_charpoly_eq_eigenvalues.symm.trans hroots)
-  simpa only [Multiset.map_map, Function.comp_def, RCLike.ofReal_re] using hmap
-
-
 /-- Casting a real symmetric matrix to an `RCLike` field `𝕜` preserves its sorted decreasing
 eigenvalue list `eigenvalues₀`. -/
 theorem IsHermitian.eigenvalues₀_map_algebraMap_real {A : Matrix n n ℝ} (hA : A.IsHermitian) :
     (hA.map_algebraMap_real (𝕜 := 𝕜)).eigenvalues₀ = hA.eigenvalues₀ := by
-  have hchar : (A.map (algebraMap ℝ 𝕜)).charpoly =
-      ∏ i : n, (Polynomial.X - Polynomial.C (hA.eigenvalues i : 𝕜)) := by
-    rw [Matrix.charpoly_map, hA.charpoly_eq, Polynomial.map_prod]
-    refine Finset.prod_congr rfl fun i _ ↦ ?_
-    simp [RCLike.algebraMap_eq_ofReal]
-  have hmult := multiset_map_eigenvalues_eq_of_charpoly (hA.map_algebraMap_real (𝕜 := 𝕜)) hchar
-  have hsort : List.ofFn (hA.map_algebraMap_real (𝕜 := 𝕜)).eigenvalues₀ =
-      List.ofFn hA.eigenvalues₀ := by
-    rw [← (hA.map_algebraMap_real (𝕜 := 𝕜)).sort_roots_charpoly_eq_eigenvalues₀,
-      ← hA.sort_roots_charpoly_eq_eigenvalues₀,
-      (hA.map_algebraMap_real (𝕜 := 𝕜)).roots_charpoly_eq_eigenvalues,
-      hA.roots_charpoly_eq_eigenvalues]
-    simp only [Multiset.map_map, Function.comp_def, RCLike.ofReal_re, hmult]
-  exact List.ofFn_injective hsort
+  apply List.ofFn_injective
+  rw [← (hA.map_algebraMap_real (𝕜 := 𝕜)).sort_roots_charpoly_eq_eigenvalues₀,
+    ← hA.sort_roots_charpoly_eq_eigenvalues₀, Matrix.charpoly_map, hA.splits_charpoly.roots_map]
+  simp only [Multiset.map_map, Function.comp_def, RCLike.algebraMap_eq_ofReal,
+    RCLike.ofReal_re, RCLike.re_to_real, Multiset.map_id']
 
 /-- Casting a real symmetric matrix to an `RCLike` field `𝕜` preserves its matrix-indexed
 eigenvalue function `eigenvalues`. -/

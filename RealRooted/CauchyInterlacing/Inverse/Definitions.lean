@@ -32,10 +32,8 @@ section MatrixHelpers
 
 private lemma reindex_mul_same {α β R : Type*} [Fintype α]
     [Fintype β] [Semiring R] (e : α ≃ β) (A B : Matrix α α R) :
-    Matrix.reindex e e A * Matrix.reindex e e B = Matrix.reindex e e (A * B) := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.reindex_apply]
-  exact Fintype.sum_equiv e.symm _ _ fun _ ↦ rfl
+    Matrix.reindex e e A * Matrix.reindex e e B = Matrix.reindex e e (A * B) :=
+  Matrix.submatrix_mul_equiv A B e.symm e.symm e.symm
 
 private lemma trace_reindex_same {α β R : Type*} [Fintype α] [Fintype β] [AddCommMonoid R]
     (e : α ≃ β) (A : Matrix α α R) : (Matrix.reindex e e A).trace = A.trace := by
@@ -422,18 +420,10 @@ theorem isClosed_polytopeF (lam : Fin n → ℝ) : IsClosed (polytopeF lam) := b
       (isClosed_iInter fun h ↦ isClosed_le (EuclideanSpace.proj i).continuous continuous_const)
 
 theorem convex_polytopeF (lam : Fin n → ℝ) : Convex ℝ (polytopeF lam) := by
-  intro μ hμ ν hν a b ha hb hab i
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  refine ⟨?_, fun hi ↦ ?_⟩
-  · calc lam i = (a + b) * lam i := by rw [hab, one_mul]
-      _ = a * lam i + b * lam i := add_mul _ _ _
-      _ ≤ a * μ i + b * ν i :=
-        add_le_add (mul_le_mul_of_nonneg_left (hμ i).1 ha) (mul_le_mul_of_nonneg_left (hν i).1 hb)
-  · calc a * μ i + b * ν i ≤ a * lam ⟨i.1 + 1, hi⟩ + b * lam ⟨i.1 + 1, hi⟩ :=
-        add_le_add (mul_le_mul_of_nonneg_left ((hμ i).2 hi) ha)
-          (mul_le_mul_of_nonneg_left ((hν i).2 hi) hb)
-      _ = (a + b) * lam ⟨i.1 + 1, hi⟩ := (add_mul _ _ _).symm
-      _ = lam ⟨i.1 + 1, hi⟩ := by rw [hab, one_mul]
+  simp only [polytopeF, Set.ofPred_forall, Set.ofPred_and]
+  refine convex_iInter fun i ↦ Convex.inter ?_ (convex_iInter fun h ↦ ?_)
+  · exact (convex_Ici (lam i)).linear_preimage (EuclideanSpace.proj i).toLinearMap
+  · exact (convex_Iic (lam ⟨i.1 + 1, h⟩)).linear_preimage (EuclideanSpace.proj i).toLinearMap
 
 theorem isClosed_polytopeG (lam : Fin n → ℝ) : IsClosed (polytopeG lam) := by
   have : polytopeG lam = ⋂ i : Fin n,
@@ -446,17 +436,10 @@ theorem isClosed_polytopeG (lam : Fin n → ℝ) : IsClosed (polytopeG lam) := b
     (isClosed_le continuous_const (EuclideanSpace.proj i.succ).continuous)
 
 theorem convex_polytopeG (lam : Fin n → ℝ) : Convex ℝ (polytopeG lam) := by
-  intro μ hμ ν hν a b ha hb hab i
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  refine ⟨?_, ?_⟩
-  · calc a * μ i.castSucc + b * ν i.castSucc ≤ a * lam i + b * lam i :=
-        add_le_add (mul_le_mul_of_nonneg_left (hμ i).1 ha) (mul_le_mul_of_nonneg_left (hν i).1 hb)
-      _ = (a + b) * lam i := (add_mul _ _ _).symm
-      _ = lam i := by rw [hab, one_mul]
-  · calc lam i = (a + b) * lam i := by rw [hab, one_mul]
-      _ = a * lam i + b * lam i := add_mul _ _ _
-      _ ≤ a * μ i.succ + b * ν i.succ :=
-        add_le_add (mul_le_mul_of_nonneg_left (hμ i).2 ha) (mul_le_mul_of_nonneg_left (hν i).2 hb)
+  simp only [polytopeG, Set.ofPred_forall, Set.ofPred_and]
+  refine convex_iInter fun i ↦ Convex.inter ?_ ?_
+  · exact (convex_Iic (lam i)).linear_preimage (EuclideanSpace.proj i.castSucc).toLinearMap
+  · exact (convex_Ici (lam i)).linear_preimage (EuclideanSpace.proj i.succ).toLinearMap
 
 /-- Interior of `polytopeF lam` when `lam` is strictly monotone. -/
 theorem interior_polytopeF {lam : Fin n → ℝ} (hlam : StrictMono lam) :
@@ -503,88 +486,26 @@ theorem frontier_polytopeF {lam : Fin n → ℝ} (hlam : StrictMono lam) :
     · exact ⟨hμ, i, fun hlt ↦ absurd heq hlt.ne'⟩
     · exact ⟨hμ, i, fun _ ↦ ⟨h, heq.symm.le⟩⟩
 
-private lemma mem_polytopeG_iff_pi (lam : Fin n → ℝ) (μ : EuclideanSpace ℝ (Fin (n + 1))) :
-    μ ∈ polytopeG lam ↔
-      ∀ j : Fin (n + 1),
-        (∀ h : j.1 < n, μ j ≤ lam ⟨j.1, h⟩) ∧
-        (∀ h : 0 < j.1, lam ⟨j.1 - 1, by lia⟩ ≤ μ j) := by
-  constructor
-  · intro hμ j
-    refine ⟨fun hj ↦ (hμ ⟨j.1, hj⟩).1, fun hj ↦ ?_⟩
-    have hidx : (⟨j.1 - 1, by lia⟩ : Fin n).succ = j := Fin.ext (by simp; lia)
-    simpa [hidx] using (hμ ⟨j.1 - 1, by lia⟩).2
-  · intro h i
-    refine ⟨(h i.castSucc).1 i.2, ?_⟩
-    have hi := (h i.succ).2 (Nat.succ_pos i.1)
-    have hsucc : (i.succ : ℕ) = i.1 + 1 := Fin.val_succ i
-    have hidx : (⟨i.succ.1 - 1, by lia⟩ : Fin n) = i := Fin.ext (by simp)
-    simpa [hidx] using hi
-
 /-- Interior of `polytopeG lam` when `lam` is strictly monotone. -/
 theorem interior_polytopeG {lam : Fin n → ℝ} :
     interior (polytopeG lam) =
       {μ : EuclideanSpace ℝ (Fin (n + 1)) |
         ∀ i : Fin n, μ i.castSucc < lam i ∧ lam i < μ i.succ} := by
-  let e : EuclideanSpace ℝ (Fin (n + 1)) ≃ₜ (Fin (n + 1) → ℝ) :=
-    (EuclideanSpace.equiv (Fin (n + 1)) ℝ).toHomeomorph
-  let s : Fin (n + 1) → Set ℝ := fun j ↦
-    {x : ℝ | (∀ h : j.1 < n, x ≤ lam ⟨j.1, h⟩) ∧
-      (∀ h : 0 < j.1, lam ⟨j.1 - 1, by lia⟩ ≤ x)}
-  have hs_int : ∀ j : Fin (n + 1), interior (s j) =
-      {x : ℝ | (∀ h : j.1 < n, x < lam ⟨j.1, h⟩) ∧
-        (∀ h : 0 < j.1, lam ⟨j.1 - 1, by lia⟩ < x)} := fun j ↦ by
-    by_cases h0 : (0 : ℕ) < j.1 <;> by_cases hn : j.1 < n
-    · have hsj : s j = Set.Icc (lam ⟨j.1 - 1, by lia⟩) (lam ⟨j.1, hn⟩) := by
-        ext x
-        simp only [s, Set.mem_ofPred_eq, Set.mem_Icc]
-        exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h2 h0, h1 hn⟩, fun ⟨h2, h1⟩ ↦ ⟨fun _ ↦ h1, fun _ ↦ h2⟩⟩
-      rw [hsj, interior_Icc]
-      ext x
-      simp only [Set.mem_Ioo, Set.mem_ofPred_eq]
-      exact ⟨fun ⟨h2, h1⟩ ↦ ⟨fun _ ↦ h1, fun _ ↦ h2⟩, fun ⟨h1, h2⟩ ↦ ⟨h2 h0, h1 hn⟩⟩
-    · have hsj : s j = Set.Ici (lam ⟨j.1 - 1, by lia⟩) := by
-        ext x
-        simp only [s, Set.mem_ofPred_eq, Set.mem_Ici]
-        exact ⟨fun ⟨_, h2⟩ ↦ h2 h0, fun h2 ↦ ⟨fun h ↦ absurd h hn, fun _ ↦ h2⟩⟩
-      rw [hsj, interior_Ici]
-      ext x
-      simp only [Set.mem_Ioi, Set.mem_ofPred_eq]
-      exact ⟨fun h2 ↦ ⟨fun h ↦ absurd h hn, fun _ ↦ h2⟩, fun ⟨_, h2⟩ ↦ h2 h0⟩
-    · have hsj : s j = Set.Iic (lam ⟨j.1, hn⟩) := by
-        ext x
-        simp only [s, Set.mem_ofPred_eq, Set.mem_Iic]
-        exact ⟨fun ⟨h1, _⟩ ↦ h1 hn, fun h1 ↦ ⟨fun _ ↦ h1, fun h ↦ absurd h h0⟩⟩
-      rw [hsj, interior_Iic]
-      ext x
-      simp only [Set.mem_Iio, Set.mem_ofPred_eq]
-      exact ⟨fun h1 ↦ ⟨fun _ ↦ h1, fun h ↦ absurd h h0⟩, fun ⟨h1, _⟩ ↦ h1 hn⟩
-    · have hsj : s j = Set.univ := by
-        ext x
-        simp only [s, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-        exact ⟨fun h ↦ absurd h hn, fun h ↦ absurd h h0⟩
-      rw [hsj, interior_univ]
-      ext x
-      simp only [Set.mem_univ, Set.mem_ofPred_eq, true_iff]
-      exact ⟨fun h ↦ absurd h hn, fun h ↦ absurd h h0⟩
-  have hpre : polytopeG lam = e ⁻¹' Set.univ.pi s := by
-    ext μ
-    simpa [s, e, Set.mem_preimage, Set.mem_pi, Set.mem_univ] using mem_polytopeG_iff_pi lam μ
-  rw [hpre, ← e.preimage_interior, interior_pi_set Set.finite_univ]
-  ext μ
-  simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, forall_true_left, hs_int,
-    Set.mem_ofPred_eq, e]
-  constructor
-  · intro h i
-    refine ⟨(h i.castSucc).1 i.2, ?_⟩
-    have hi := (h i.succ).2 (Nat.succ_pos i.1)
-    have hsucc : (i.succ : ℕ) = i.1 + 1 := Fin.val_succ i
-    have hidx : (⟨i.succ.1 - 1, by lia⟩ : Fin n) = i := Fin.ext (by simp)
-    simpa [hidx] using hi
-  · intro h j
-    refine ⟨fun hj ↦ (h ⟨j.1, hj⟩).1, fun hj ↦ ?_⟩
-    have hj' : 0 < (j : ℕ) := hj
-    have hidx : (⟨j.1 - 1, by lia⟩ : Fin n).succ = j := Fin.ext (by simp; lia)
-    simpa [hidx] using (h ⟨j.1 - 1, by lia⟩).2
+  simp only [polytopeG, Set.ofPred_forall, Set.ofPred_and, interior_iInter_of_finite,
+    interior_inter]
+  congr 1
+  funext i
+  refine congrArg₂ (fun s t : Set (EuclideanSpace ℝ (Fin (n + 1))) ↦ s ∩ t) ?_ ?_
+  · have h := IsOpenMap.preimage_interior_eq_interior_preimage
+      (PiLp.isOpenMap_apply 2 (fun _ : Fin (n + 1) ↦ ℝ) i.castSucc)
+      (EuclideanSpace.proj i.castSucc).continuous (Set.Iic (lam i))
+    rw [interior_Iic] at h
+    simpa only [Set.preimage, Set.Iic, Set.Iio, Set.mem_ofPred_eq] using h.symm
+  · have h := IsOpenMap.preimage_interior_eq_interior_preimage
+      (PiLp.isOpenMap_apply 2 (fun _ : Fin (n + 1) ↦ ℝ) i.succ)
+      (EuclideanSpace.proj i.succ).continuous (Set.Ici (lam i))
+    rw [interior_Ici] at h
+    simpa only [Set.preimage, Set.Ici, Set.Ioi, Set.mem_ofPred_eq] using h.symm
 
 /-- Frontier of `polytopeG lam` when `lam` is strictly monotone. -/
 theorem frontier_polytopeG {lam : Fin n → ℝ} :
@@ -793,40 +714,16 @@ theorem continuous_mapG {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHermitian) :
     fun vc ↦ ⟨borderedMatrix S vc.1 vc.2, isHermitian_borderedMatrix hS vc.1 vc.2⟩
   have hg : Continuous g := by
     refine Continuous.subtype_mk (continuous_pi fun i ↦ continuous_pi fun j ↦ ?_) _
-    have hrow : Continuous (fun vc : EuclideanSpace 𝕜 (Fin n) × ℝ ↦
-        (borderedMatrix S vc.1 vc.2 i j : 𝕜)) := by
-      cases hi : finSumFinEquiv.symm i with
-      | inl i1 =>
-        cases hj : finSumFinEquiv.symm j with
-        | inl j1 =>
-          have heq : (fun vc : EuclideanSpace 𝕜 (Fin n) × ℝ ↦ borderedMatrix S vc.1 vc.2 i j) =
-              fun _ ↦ S i1 j1 := by
-            funext vc
-            simp [borderedMatrix_def, Matrix.reindex_apply, hi, hj, Matrix.fromBlocks]
-          rw [heq]; exact continuous_const
-        | inr j2 =>
-          have heq : (fun vc : EuclideanSpace 𝕜 (Fin n) × ℝ ↦ borderedMatrix S vc.1 vc.2 i j) =
-              fun vc ↦ vc.1 i1 := by
-            funext vc
-            simp [borderedMatrix_def, Matrix.reindex_apply, hi, hj, Matrix.fromBlocks]
-          rw [heq]; exact (PiLp.continuous_apply 2 (fun _ : Fin n ↦ 𝕜) i1).comp continuous_fst
-      | inr i2 =>
-        cases hj : finSumFinEquiv.symm j with
-        | inl j1 =>
-          have heq : (fun vc : EuclideanSpace 𝕜 (Fin n) × ℝ ↦ borderedMatrix S vc.1 vc.2 i j) =
-              fun vc ↦ star (vc.1 j1) := by
-            funext vc
-            simp [borderedMatrix_def, Matrix.reindex_apply, hi, hj, Matrix.fromBlocks]
-          rw [heq]
-          exact continuous_star.comp
-            ((PiLp.continuous_apply 2 (fun _ : Fin n ↦ 𝕜) j1).comp continuous_fst)
-        | inr j2 =>
-          have heq : (fun vc : EuclideanSpace 𝕜 (Fin n) × ℝ ↦ borderedMatrix S vc.1 vc.2 i j) =
-              fun vc ↦ (vc.2 : 𝕜) := by
-            funext vc
-            simp [borderedMatrix_def, Matrix.reindex_apply, hi, hj, Matrix.fromBlocks]
-          rw [heq]; exact RCLike.continuous_ofReal.comp continuous_snd
-    exact hrow
+    simp only [borderedMatrix_def, Matrix.reindex_apply, Matrix.submatrix_apply]
+    cases finSumFinEquiv.symm i with
+    | inl r =>
+      cases finSumFinEquiv.symm j with
+      | inl c => exact continuous_const
+      | inr c => exact (EuclideanSpace.proj r).continuous.comp continuous_fst
+    | inr r =>
+      cases finSumFinEquiv.symm j with
+      | inl c => exact continuous_star.comp ((EuclideanSpace.proj c).continuous.comp continuous_fst)
+      | inr c => exact RCLike.continuous_ofReal.comp continuous_snd
   have hcont : Continuous (fun vc ↦
       (g vc).2.eigenvalues₀ :
         EuclideanSpace 𝕜 (Fin n) × ℝ → Fin (Fintype.card (Fin (n + 1))) → ℝ) :=
@@ -856,70 +753,30 @@ theorem exists_eigenbasisMatrix {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHerm
   let e : Fin n ≃ Fin n :=
     (finCongr (Fintype.card_fin n).symm).trans
       (Fin.revPerm.trans (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin n)))))
-  let P : Matrix (Fin n) (Fin n) 𝕜 := Matrix.of fun i j ↦ if i = e j then 1 else 0
-  let Q : Matrix (Fin n) (Fin n) 𝕜 := (hS.eigenvectorUnitary : Matrix (Fin n) (Fin n) 𝕜) * P
-  have hP : P ∈ Matrix.unitaryGroup (Fin n) 𝕜 := by
-    rw [Matrix.mem_unitaryGroup_iff]
-    ext i j
-    simp only [P, star_eq_conjTranspose, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.of_apply, Matrix.one_apply]
-    rw [Finset.sum_eq_single (e.symm i)]
-    · have hi : i = e (e.symm i) := (e.apply_symm_apply i).symm
-      rw [ite_eq_left_iff.mpr (fun h ↦ absurd hi h), one_mul]
-      by_cases hij : i = j
-      · subst hij
-        rw [ite_eq_left_iff.mpr (fun h ↦ absurd hi h), star_one,
-          ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)]
-      · have hne : j ≠ e (e.symm i) := fun h ↦ hij (hi.trans h.symm)
-        rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hne), star_zero,
-          ite_eq_right_iff.mpr (fun h ↦ absurd h hij)]
-    · intro k _ hk
-      have hne : i ≠ e k := fun h ↦ hk ((Equiv.symm_apply_eq e).mpr h).symm
-      rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hne), zero_mul]
-    · intro hi; exact (hi (Finset.mem_univ _)).elim
-  have hQ : Q ∈ Matrix.unitaryGroup (Fin n) 𝕜 :=
-    Submonoid.mul_mem _ hS.eigenvectorUnitary.2 hP
-  refine ⟨Q, hQ, ?_⟩
   let U : Matrix (Fin n) (Fin n) 𝕜 := hS.eigenvectorUnitary
-  have hU := hS.eigenvectorUnitary.2
-  have hUU : Uᴴ * U = 1 := by
-    simpa [U, star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff'.mp hU)
-  have hspec : S = U * Matrix.diagonal (RCLike.ofReal ∘ hS.eigenvalues) * Uᴴ := hS.spectral_theorem
-  have hdiag : Uᴴ * S * U = Matrix.diagonal (fun i ↦ (hS.eigenvalues i : 𝕜)) := by
-    calc Uᴴ * S * U
-        = Uᴴ * (U * Matrix.diagonal (RCLike.ofReal ∘ hS.eigenvalues) * Uᴴ) * U := by
-          conv_lhs => rw [hspec]
-      _ = (Uᴴ * U) * Matrix.diagonal (RCLike.ofReal ∘ hS.eigenvalues) * (Uᴴ * U) := by
-          simp only [Matrix.mul_assoc]
-      _ = Matrix.diagonal (fun i ↦ (hS.eigenvalues i : 𝕜)) := by
-          rw [hUU, Matrix.one_mul, Matrix.mul_one]
-          rfl
-  calc Qᴴ * S * Q
-      = Pᴴ * (Uᴴ * S * U) * P := by
-        simp only [Q, U, conjTranspose_mul, Matrix.mul_assoc]
-    _ = Pᴴ * Matrix.diagonal (fun i ↦ (hS.eigenvalues i : 𝕜)) * P := by rw [hdiag]
-    _ = Matrix.diagonal
-          (fun i ↦ (hS.eigenvaluesInc (Fin.cast (Fintype.card_fin n).symm i) : 𝕜)) := by
-        ext i j
-        simp only [P, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
-          Matrix.diagonal_apply]
-        rw [Finset.sum_eq_single (e j)]
-        · rw [ite_eq_left_iff.mpr (fun h ↦ absurd rfl h), mul_one, Finset.sum_eq_single (e i)]
-          · rw [ite_eq_left_iff.mpr (fun h ↦ absurd rfl h), star_one, one_mul]
-            by_cases hij : i = j
-            · subst hij
-              rw [ite_eq_left_iff.mpr (fun h ↦ absurd rfl h),
-                ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)]
-              simp [e, eigenvaluesInc_eq_eigenvalues_equiv hS i]
-            · have hne : e i ≠ e j := fun h ↦ hij (e.injective h)
-              rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hne),
-                ite_eq_right_iff.mpr (fun h ↦ absurd h hij)]
-          · intro k _ hk
-            rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hk), star_zero, zero_mul]
-          · intro hi; exact (hi (Finset.mem_univ _)).elim
-        · intro k _ hk
-          rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hk), mul_zero]
-        · intro hi; exact (hi (Finset.mem_univ _)).elim
+  refine ⟨U.submatrix id e, ?_, ?_⟩
+  · rw [Matrix.mem_unitaryGroup_iff]
+    simpa only [star_eq_conjTranspose, Matrix.conjTranspose_submatrix,
+      Matrix.submatrix_mul_equiv, Matrix.submatrix_id_id] using
+      Matrix.mem_unitaryGroup_iff.mp hS.eigenvectorUnitary.2
+  · have hdiag : Uᴴ * S * U = Matrix.diagonal (RCLike.ofReal ∘ hS.eigenvalues) := by
+      simpa only [Unitary.conjStarAlgAut_star_apply, star_eq_conjTranspose] using
+        hS.conjStarAlgAut_star_eigenvectorUnitary
+    change (U.submatrix id e)ᴴ * S * U.submatrix id e = _
+    rw [Matrix.conjTranspose_submatrix]
+    have hmul : Uᴴ.submatrix e id * S = (Uᴴ * S).submatrix e id := by
+      simpa only [Equiv.coe_refl, Matrix.submatrix_id_id] using
+        Matrix.submatrix_mul_equiv Uᴴ S e (Equiv.refl _) id
+    rw [hmul]
+    have hmul' := Matrix.submatrix_mul_equiv (Uᴴ * S) U e (Equiv.refl _) e
+    simp only [Equiv.coe_refl] at hmul'
+    rw [hmul', hdiag]
+    ext i j
+    simp only [Matrix.submatrix_apply, Matrix.diagonal_apply, Function.comp_apply,
+      e.injective.eq_iff]
+    congr 2
+    exact (eigenvaluesInc_eq_eigenvalues_equiv hS i).symm
+
 
 end SpectralMaps
 

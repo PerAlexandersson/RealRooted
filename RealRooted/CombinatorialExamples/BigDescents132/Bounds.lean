@@ -23,6 +23,7 @@ SOFTWARE.
 -/
 module
 
+import RealRooted.Bezoutian.RootEvaluation
 import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import RealRooted.CombinatorialExamples.BigDescents132.Cauchy
@@ -2193,51 +2194,10 @@ theorem strictMono_roots_unique {P : Polynomial ℝ} (hP : P ≠ 0)
     {r1 r2 : Fin P.natDegree → ℝ} (hm1 : StrictMono r1) (hm2 : StrictMono r2)
     (hr1 : ∀ i, P.eval (r1 i) = 0) (hr2 : ∀ i, P.eval (r2 i) = 0) :
     r1 = r2 := by
-  classical
-  have hsub : ∀ r : Fin P.natDegree → ℝ, StrictMono r → (∀ i, P.eval (r i) = 0) →
-      Finset.univ.image r = P.roots.toFinset := by
-    intro r hm hr
-    refine Finset.eq_of_subset_of_card_le ?_ ?_
-    · intro x hx
-      rcases Finset.mem_image.mp hx with ⟨i, _, rfl⟩
-      exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP).mpr (hr i))
-    · have h1 : (Finset.univ.image r).card = P.natDegree := by
-        rw [Finset.card_image_of_injective _ hm.injective, Finset.card_univ, Fintype.card_fin]
-      have h2 : P.roots.toFinset.card ≤ P.natDegree :=
-        le_trans (Multiset.toFinset_card_le _) (Polynomial.card_roots' P)
-      lia
-  have heq : Finset.univ.image r1 = Finset.univ.image r2 := by
-    rw [hsub r1 hm1 hr1, hsub r2 hm2 hr2]
-  have hmem : ∀ i, ∃ j, r1 i = r2 j := fun i => by
-    have : r1 i ∈ Finset.univ.image r2 := heq ▸ Finset.mem_image_of_mem r1 (Finset.mem_univ i)
-    rcases Finset.mem_image.mp this with ⟨j, _, hj⟩
-    exact ⟨j, hj.symm⟩
-  have hmem' : ∀ j, ∃ i, r2 j = r1 i := fun j => by
-    have : r2 j ∈ Finset.univ.image r1 := heq.symm ▸ Finset.mem_image_of_mem r2 (Finset.mem_univ j)
-    rcases Finset.mem_image.mp this with ⟨i, _, hi⟩
-    exact ⟨i, hi.symm⟩
-  funext i
-  have hnat : ∀ k : ℕ, (hk : k < P.natDegree) → r1 ⟨k, hk⟩ = r2 ⟨k, hk⟩ := by
-    intro k
-    induction k using Nat.strong_induction_on with
-    | ind k ih =>
-      intro hk
-      rcases hmem ⟨k, hk⟩ with ⟨j, hj⟩
-      rcases hmem' ⟨k, hk⟩ with ⟨i', hi'⟩
-      have hj_ge : k ≤ j.val := by
-        by_contra hlt; push Not at hlt
-        have heq_j := ih j.val hlt j.isLt
-        have hlt_r := hm1 (Fin.mk_lt_mk.mpr hlt : (⟨j.val, j.isLt⟩ : Fin P.natDegree) < ⟨k, hk⟩)
-        rw [heq_j] at hlt_r; linarith
-      have hi'_ge : k ≤ i'.val := by
-        by_contra hlt; push Not at hlt
-        have heq_i := ih i'.val hlt i'.isLt
-        have hlt_r := hm2 (Fin.mk_lt_mk.mpr hlt : (⟨i'.val, i'.isLt⟩ : Fin P.natDegree) < ⟨k, hk⟩)
-        rw [← heq_i] at hlt_r; linarith
-      have h1 : r2 ⟨k, hk⟩ ≤ r2 j := hm2.monotone (Fin.mk_le_mk.mpr hj_ge)
-      have h2 : r1 ⟨k, hk⟩ ≤ r1 i' := hm1.monotone (Fin.mk_le_mk.mpr hi'_ge)
-      linarith
-  exact hnat i.val i.isLt
+  apply List.ofFn_injective
+  rw [List.ofFn_eq_map, List.ofFn_eq_map,
+    ← Polynomial.roots_sort_eq_of_isRoot hP rfl r1 hr1 hm1,
+    ← Polynomial.roots_sort_eq_of_isRoot hP rfl r2 hr2 hm2]
 
 /-- **Main Theorem 1A for `n ≥ 60` + Complete Phase Trapping (used by `BigDescentInterlacing`):**
     Every `b132 n` (`n ≥ 60`) has `d_n = deg132 n` simple strictly negative roots, and EVERY

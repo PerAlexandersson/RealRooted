@@ -23,7 +23,8 @@ namespace Polynomial
 
 open scoped ComplexConjugate
 
-private theorem map_conj_schurPolynomialMatrix_entry (c : ℕ → ℂ) (d k : ℕ)
+/-- Conjugation of a polynomial Schur entry interchanges its row and column. -/
+theorem map_conj_schurPolynomialMatrix_entry (c : ℕ → ℂ) (d k : ℕ)
     (i j : Fin k) :
     ((schurPolynomialMatrix c d k) i j).map (starRingEnd ℂ) =
       (schurPolynomialMatrix c d k) j i := by
@@ -55,11 +56,9 @@ theorem map_conj_radialSchurMinor (c : ℕ → ℂ) {d k : ℕ} (hk : k ≤ d) :
 /-- Every radial-minor coefficient has zero imaginary part. -/
 theorem radialSchurMinor_coeff_im (c : ℕ → ℂ) {d k : ℕ} (hk : k ≤ d) (i : ℕ) :
     ((radialSchurMinor c d k).coeff i).im = 0 := by
-  have h := congrArg (fun q : ℂ[X] => q.coeff i) (map_conj_radialSchurMinor c hk)
-  rw [coeff_map] at h
-  have hi := congrArg Complex.im h
-  simp only [Complex.conj_im] at hi
-  linarith
+  apply Complex.conj_eq_iff_im.mp
+  exact (coeff_map (starRingEnd ℂ) i).symm.trans
+    (congrArg (fun q : ℂ[X] => q.coeff i) (map_conj_radialSchurMinor c hk))
 
 /-- Real descent recovers the exact radial minor, rather than only its real
 values on positive radii. Thus the closed-disk chain uses the code's `D_k`. -/

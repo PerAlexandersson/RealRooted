@@ -39,18 +39,8 @@ def realConjugateProduct (f : ℂ[X]) : ℝ[X] :=
 /-- Descent to the reals takes the real part of each conjugate-product coefficient. -/
 theorem coeff_realConjugateProduct (f : ℂ[X]) (i : ℕ) :
     f.realConjugateProduct.coeff i = (f.conjugateProduct.coeff i).re := by
-  have he (q : ℂ[X]) :
-      (lsum (fun j => (monomial j).comp Complex.reLm) q : ℝ[X]).coeff i =
-        (q.coeff i).re := by
-    induction q using Polynomial.induction_on' with
-    | add q r ihq ihr =>
-      simp only [map_add, coeff_add, Complex.add_re, ihq, ihr]
-    | monomial j a =>
-      by_cases hij : j = i
-      · subst j
-        simp [lsum_apply]
-      · simp [lsum_apply, Ne.symm hij]
-  exact he _
+  classical
+  simp +contextual [realConjugateProduct, lsum_apply, sum_def, Finsupp.single_apply]
 
 /-- Mapping the real-coefficient conjugate product back to the complexes recovers
 exactly the root-multiset conjugate product. -/

@@ -105,26 +105,14 @@ theorem IsLowerTriangular.det_submatrix_eq_mul_of_cut {ι R : Type*} [LT ι] [Co
       (M.submatrix (rows ∘ Fin.castAdd b) (cols ∘ Fin.castAdd b)).det *
         (M.submatrix (rows ∘ Fin.natAdd a) (cols ∘ Fin.natAdd a)).det := by
   rw [← Matrix.det_submatrix_equiv_self finSumFinEquiv (M.submatrix rows cols)]
-  have hblock :
-      (M.submatrix rows cols).submatrix finSumFinEquiv finSumFinEquiv =
-        Matrix.fromBlocks
-          (M.submatrix (rows ∘ Fin.castAdd b) (cols ∘ Fin.castAdd b)) 0
-          (M.submatrix (rows ∘ Fin.natAdd a) (cols ∘ Fin.castAdd b))
-          (M.submatrix (rows ∘ Fin.natAdd a) (cols ∘ Fin.natAdd a)) := by
-    ext x y
-    cases x with
-    | inl i =>
-      cases y with
-      | inl j => simp [finSumFinEquiv_apply_left]
-      | inr j =>
-        simp only [submatrix_apply, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-          fromBlocks_apply₁₂]
-        exact hM (hcut i j)
-    | inr i =>
-      cases y with
-      | inl j => simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right]
-      | inr j => simp [finSumFinEquiv_apply_right]
-  rw [hblock, Matrix.det_fromBlocks_zero₁₂]
+  rw [← Matrix.fromBlocks_toBlocks
+    ((M.submatrix rows cols).submatrix finSumFinEquiv finSumFinEquiv)]
+  have hzero : ((M.submatrix rows cols).submatrix
+      finSumFinEquiv finSumFinEquiv).toBlocks₁₂ = 0 := by
+    ext i j
+    exact hM (hcut i j)
+  rw [hzero, Matrix.det_fromBlocks_zero₁₂]
+  rfl
 
 /-- Sharp single-inequality zero-cut factorization: for strictly increasing row and column
 indices, a single strict inequality `rows l < cols (l + 1)` splits the minor into the product

@@ -113,24 +113,11 @@ private theorem continuous_TI (w k : ℝ) : Continuous (TI w k) := by
 
 private theorem hasDerivAt_ang (w b : ℝ) :
     HasDerivAt (fun b => ang w b) (par w * Real.cos b / Real.cos (ang w b)) b := by
-  have h (c : ℝ) (hc : |c * Real.sin b| < 1) :
-      HasDerivAt (fun t => Real.arcsin (c * Real.sin t))
-        (c * Real.cos b / Real.cos (Real.arcsin (c * Real.sin b))) b := by
-      obtain ⟨hlo, hhi⟩ := abs_lt.mp hc
-      have hsin : HasDerivAt (fun t : ℝ => c * Real.sin t) (c * Real.cos b) b :=
-        (Real.hasDerivAt_sin b).const_mul c
-      have harc : HasDerivAt Real.arcsin
-          (1 / Real.sqrt (1 - (c * Real.sin b) ^ 2)) (c * Real.sin b) :=
-        Real.hasDerivAt_arcsin (by linarith) (by linarith)
-      have hd : c * Real.cos b / Real.cos (Real.arcsin (c * Real.sin b)) =
-          (1 / Real.sqrt (1 - (c * Real.sin b) ^ 2)) * (c * Real.cos b) := by
-        rw [Real.cos_arcsin]
-        ring
-      rw [hd]
-      exact HasDerivAt.comp (x := b) (h := fun t : ℝ => c * Real.sin t)
-        (h₂ := Real.arcsin) (h' := c * Real.cos b)
-        (h₂' := 1 / Real.sqrt (1 - (c * Real.sin b) ^ 2)) harc hsin
-  exact h (par w) (abs_par_mul_sin_lt_one w b)
+  have h := abs_lt.mp (abs_par_mul_sin_lt_one w b)
+  simpa only [ang, Real.cos_arcsin, one_div, div_eq_mul_inv,
+    mul_comm, one_mul, Function.comp_def] using
+    (Real.hasDerivAt_arcsin (ne_of_gt h.1) (ne_of_lt h.2)).comp b
+      ((Real.hasDerivAt_sin b).const_mul (par w))
 
 /-- The pointwise identity behind the three-term recursion for `Tk`. -/
 private theorem Trec_pointwise (w k b : ℝ) :
@@ -158,19 +145,23 @@ private theorem intervalIntegrable_TI (w k : ℝ) :
     IntervalIntegrable (TI w k) MeasureTheory.volume 0 (Real.pi / 2) :=
   (continuous_TI w k).intervalIntegrable _ _
 
+private theorem int_lin3 {f1 f2 f3 : ℝ → ℝ} (h1 : Continuous f1) (h2 : Continuous f2)
+    (h3 : Continuous f3) (c1 c2 c3 : ℝ) :
+    (∫ b in (0:ℝ)..(Real.pi / 2), (c1 * f1 b + c2 * f2 b + c3 * f3 b)) =
+      c1 * (∫ b in (0:ℝ)..(Real.pi / 2), f1 b) + c2 * (∫ b in (0:ℝ)..(Real.pi / 2), f2 b) +
+        c3 * (∫ b in (0:ℝ)..(Real.pi / 2), f3 b) := by
+  have i1 := (h1.intervalIntegrable (μ := MeasureTheory.volume) (0:ℝ) (Real.pi / 2)).const_mul c1
+  have i2 := (h2.intervalIntegrable (μ := MeasureTheory.volume) (0:ℝ) (Real.pi / 2)).const_mul c2
+  have i3 := (h3.intervalIntegrable (μ := MeasureTheory.volume) (0:ℝ) (Real.pi / 2)).const_mul c3
+  rw [intervalIntegral.integral_add (i1.add i2) i3, intervalIntegral.integral_add i1 i2,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul]
+
 private theorem Tlin (w c1 c2 c3 k1 k2 k3 : ℝ) :
     (∫ b in (0:ℝ)..(Real.pi / 2),
         (c1 * TI w k1 b + c2 * TI w k2 b + c3 * TI w k3 b)) =
       c1 * Tk w k1 + c2 * Tk w k2 + c3 * Tk w k3 := by
-  rw [intervalIntegral.integral_add
-      (((intervalIntegrable_TI w k1).const_mul c1).add
-        ((intervalIntegrable_TI w k2).const_mul c2))
-      ((intervalIntegrable_TI w k3).const_mul c3),
-    intervalIntegral.integral_add ((intervalIntegrable_TI w k1).const_mul c1)
-      ((intervalIntegrable_TI w k2).const_mul c2),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul]
-  rfl
+  exact int_lin3 (continuous_TI w k1) (continuous_TI w k2) (continuous_TI w k3) c1 c2 c3
 
 /-- The three-term recursion for `Tk`. -/
 private theorem Trec (w k : ℝ) :
@@ -241,18 +232,6 @@ private theorem continuous_ZI (w k : ℝ) : Continuous (ZI w k) :=
   (continuous_TI w k).div (continuous_const.add (continuous_const.mul (Real.continuous_cos.pow 2)))
     (fun b => (one_add_four_cos_sq_pos b).ne')
 
-private theorem int_lin3 {f1 f2 f3 : ℝ → ℝ} (h1 : Continuous f1) (h2 : Continuous f2)
-    (h3 : Continuous f3) (c1 c2 c3 : ℝ) :
-    (∫ b in (0:ℝ)..(Real.pi / 2), (c1 * f1 b + c2 * f2 b + c3 * f3 b)) =
-      c1 * (∫ b in (0:ℝ)..(Real.pi / 2), f1 b) + c2 * (∫ b in (0:ℝ)..(Real.pi / 2), f2 b) +
-        c3 * (∫ b in (0:ℝ)..(Real.pi / 2), f3 b) := by
-  have i1 := (h1.intervalIntegrable (μ := MeasureTheory.volume) (0:ℝ) (Real.pi / 2)).const_mul c1
-  have i2 := (h2.intervalIntegrable (μ := MeasureTheory.volume) (0:ℝ) (Real.pi / 2)).const_mul c2
-  have i3 := (h3.intervalIntegrable (μ := MeasureTheory.volume) (0:ℝ) (Real.pi / 2)).const_mul c3
-  rw [intervalIntegral.integral_add (i1.add i2) i3, intervalIntegral.integral_add i1 i2,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul]
-
 private theorem par_sq (w : ℝ) : par w ^ 2 = 4 * Real.sin w ^ 2 / 5 := by
   rw [par, div_pow, Real.sq_sqrt (by norm_num : (5:ℝ) ≥ 0)]
   ring
@@ -301,29 +280,9 @@ private theorem int_cos_sq : (∫ b in (0:ℝ)..(Real.pi / 2), Real.cos b ^ 2) =
 
 private theorem int_sin_sq_cos_sq :
     (∫ b in (0:ℝ)..(Real.pi / 2), Real.sin b ^ 2 * Real.cos b ^ 2) = Real.pi / 16 := by
-  have hderiv : ∀ b : ℝ, HasDerivAt (fun b : ℝ => b / 8 - Real.sin (4 * b) / 32)
-      (Real.sin b ^ 2 * Real.cos b ^ 2) b := by
-    intro b
-    have h1 : HasDerivAt (fun b : ℝ => b / 8) (1 / 8) b := by
-      simpa using (hasDerivAt_id b).div_const 8
-    have hb : HasDerivAt (fun b : ℝ => 4 * b) 4 b := by
-      simpa using (hasDerivAt_id b).const_mul (4:ℝ)
-    have h2 : HasDerivAt (fun b : ℝ => Real.sin (4 * b) / 32)
-        (Real.cos (4 * b) * 4 / 32) b := hb.sin.div_const 32
-    have h3 := h1.sub h2
-    refine h3.congr_deriv ?_
-    have h4 : Real.cos (4 * b) = 1 - 2 * Real.sin (2 * b) ^ 2 := by
-      rw [show (4:ℝ) * b = 2 * (2 * b) by ring, Real.cos_two_mul]
-      nlinarith [Real.sin_sq_add_cos_sq (2 * b)]
-    rw [h4, Real.sin_two_mul]
-    ring
-  have := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (f := fun b : ℝ => b / 8 - Real.sin (4 * b) / 32) (fun b _ => hderiv b)
-    ((Real.continuous_sin.pow 2).mul (Real.continuous_cos.pow 2)|>.intervalIntegrable
-      (μ := MeasureTheory.volume) 0 (Real.pi / 2))
-  rw [this]
-  rw [show (4:ℝ) * (Real.pi / 2) = 2 * Real.pi by ring, Real.sin_two_pi]
-  simp
+  rw [integral_sin_sq_mul_cos_sq, show (4 : ℝ) * (Real.pi / 2) = 2 * Real.pi by ring,
+    Real.sin_two_pi]
+  simp only [sub_zero, mul_zero, Real.sin_zero, zero_div]
   ring
 
 /-- The reciprocal cosine integral determining the endpoint atom. -/
@@ -659,19 +618,8 @@ theorem atomMass_ge : (17 : ℝ) / 45 ≤ atomMass := by
     dsimp [f]
     nlinarith
   have hfour : (∫ b in (0 : ℝ)..(Real.pi / 2), Real.cos b ^ 4) = 3 * Real.pi / 16 := by
-    have hi : (∫ b in (0 : ℝ)..(Real.pi / 2),
-        Real.cos b ^ 2 - Real.sin b ^ 2 * Real.cos b ^ 2) =
-        Real.pi / 4 - Real.pi / 16 := by
-      have h1 : IntervalIntegrable (fun b : ℝ => Real.cos b ^ 2) volume 0 (Real.pi / 2) :=
-        (Real.continuous_cos.pow 2).intervalIntegrable _ _
-      have h2 : IntervalIntegrable (fun b : ℝ => Real.sin b ^ 2 * Real.cos b ^ 2)
-          volume 0 (Real.pi / 2) :=
-        ((Real.continuous_sin.pow 2).mul (Real.continuous_cos.pow 2)).intervalIntegrable _ _
-      rw [intervalIntegral.integral_sub h1 h2, int_cos_sq, int_sin_sq_cos_sq]
-    have he (b : ℝ) : Real.cos b ^ 4 =
-        Real.cos b ^ 2 - Real.sin b ^ 2 * Real.cos b ^ 2 := by
-      linear_combination Real.cos b ^ 2 * (Real.sin_sq_add_cos_sq b)
-    rw [intervalIntegral.integral_congr (fun b _ => he b), hi]
+    rw [show (4 : ℕ) = 2 + 2 from rfl, integral_cos_pow]
+    norm_num [integral_cos_sq]
     ring
   have hint : (∫ b in (0 : ℝ)..(Real.pi / 2), f b) = 17 * Real.pi / 90 := by
     have he (b : ℝ) : f b = (16 / 45 : ℝ) * Real.cos b ^ 4 +

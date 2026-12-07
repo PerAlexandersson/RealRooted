@@ -60,12 +60,9 @@ theorem posSemidef_derivative_block_of_eventually_posDef
     have h := (hs.submatrix Sum.inr_injective).posSemidef.smul (inv_nonneg.mpr ht.le)
     rw [he s, smul_smul, inv_mul_cancel₀ ht.ne', one_smul] at h
     exact h
-  have hc : Continuous (fun s : ℝ => D.map (Polynomial.eval (s : ℂ))) := by
-    apply continuous_pi
-    intro i
-    apply continuous_pi
-    intro j
-    exact (D i j).continuous.comp Complex.continuous_ofReal
+  have hc : Continuous (fun s : ℝ => D.map (Polynomial.eval (s : ℂ))) :=
+    continuous_pi fun i => continuous_pi fun j =>
+      (D i j).continuous.comp Complex.continuous_ofReal
   have hlim : Tendsto (fun s : ℝ => D.map (Polynomial.eval (s : ℂ)))
       (𝓝[>] R) (𝓝 (D.map (Polynomial.eval (R : ℂ)))) :=
     hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds

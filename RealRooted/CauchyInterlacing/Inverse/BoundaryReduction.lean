@@ -4,6 +4,8 @@ public import RealRooted.Mathlib.Analysis.Matrix.Eigenvalues.Ascending
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import RealRooted.CauchyInterlacing.Inverse.Definitions
 import RealRooted.CauchyInterlacing.Inverse.Forward
+import Mathlib.Order.Fin.InsertNth
+import TauCeti.Analysis.InnerProductSpace.CourantFischer
 
 /-!
 # Inverse spectral interlacing: BoundaryReduction
@@ -107,36 +109,18 @@ private lemma monotone_insertNth_of_split {m : ℕ} {μ' : Fin m → ℝ} (hμ' 
     (hk_lt : ∀ j : Fin m, (j : ℕ) < k.1 → μ' j ≤ c)
     (hk_ge : ∀ j : Fin m, k.1 ≤ (j : ℕ) → c ≤ μ' j) :
     Monotone (k.insertNth (α := fun _ ↦ ℝ) c μ') := by
-  intro a b hab
-  revert hab
-  refine Fin.succAboveCases k ?_ ?_ a
-  · refine Fin.succAboveCases k ?_ ?_ b
-    · intro _; simp
-    · intro j₂ hkb
-      have hlt : k < k.succAbove j₂ := lt_of_le_of_ne hkb (Fin.succAbove_ne k j₂).symm
-      have hj₂ : k.1 ≤ (j₂ : ℕ) := by
-        by_contra hnot
-        have hlt2 : (j₂ : ℕ) < k.1 := Nat.lt_of_not_le hnot
-        have hval : (k.succAbove j₂ : ℕ) = j₂.1 := by
-          rw [Fin.succAbove_of_castSucc_lt _ _ (Fin.lt_def.mpr hlt2), Fin.val_castSucc]
-        have : (k.succAbove j₂ : ℕ) < k.1 := by lia
-        exact Nat.not_lt_of_ge (Fin.le_def.mp hlt.le) this
-      simpa using hk_ge j₂ hj₂
-  · intro j₁
-    refine Fin.succAboveCases k ?_ ?_ b
-    · intro hjb
-      have hlt : k.succAbove j₁ < k := lt_of_le_of_ne hjb (Fin.succAbove_ne k j₁)
-      have hj₁ : (j₁ : ℕ) < k.1 := by
-        by_contra hnot
-        have hle1 : k.1 ≤ (j₁ : ℕ) := Nat.le_of_not_lt hnot
-        have hval : (k.succAbove j₁ : ℕ) = j₁.1 + 1 := by
-          rw [Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.mpr hle1), Fin.val_succ]
-        have : k.1 < (k.succAbove j₁ : ℕ) := by lia
-        exact Nat.not_lt_of_ge (Fin.le_def.mp hlt.le) this
-      simpa using hk_lt j₁ hj₁
-    · intro j₂ hj12
-      have hle : j₁ ≤ j₂ := (Fin.strictMono_succAbove k).le_iff_le.mp hj12
-      simpa using hμ' hle
+  cases m with
+  | zero =>
+    intro a b _
+    have hab : a = b := Fin.ext (by lia)
+    rw [hab]
+  | succ m =>
+    rcases k.eq_zero_or_eq_succ with rfl | ⟨k, rfl⟩
+    · exact Fin.insertNth_zero_monotone hμ' c (hk_ge 0 (by simp))
+    · rcases k.eq_castSucc_or_eq_last with ⟨k, rfl⟩ | rfl
+      · exact Fin.insertNth_monotone hμ' k c
+          (hk_lt k.castSucc (by simp)) (hk_ge k.succ (by simp))
+      · exact Fin.insertNth_last_monotone hμ' c (hk_lt (Fin.last m) (by simp))
 
 private lemma toEuclideanLin_single_of_zero_col {m : ℕ}
     {M : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ} {i : Fin (m + 1)} {c : ℝ}
@@ -237,32 +221,26 @@ theorem eigenvaluesInc_insert_of_zero_rowCol {m : ℕ}
     · obtain ⟨j, rfl⟩ := Fin.exists_succAbove_eq_iff.mpr hs
       simp only [v, d, Fin.insertNth_apply_succAbove]
       rw [toEuclideanLin_insertZero_of_zero_row hrow (u j), hu_eig j, insertZero_smul]
-  let Q : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ := Matrix.of fun a s ↦ (v s).ofLp a
-  have hQQ : Qᴴ * Q = 1 := by
-    ext s₁ s₂
-    have hin : (Qᴴ * Q) s₁ s₂ = ⟪v s₁, v s₂⟫_ℝ := by
-      simp only [Q, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, star_trivial,
-        PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
-      exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
-    rw [hin, orthonormal_iff_ite.mp hv_on s₁ s₂, Matrix.one_apply]
-  have hQ_unitary : Q ∈ Matrix.unitaryGroup (Fin (m + 1)) ℝ :=
-    Matrix.mem_unitaryGroup_iff'.mpr (by simpa [star_eq_conjTranspose] using hQQ)
-  have hMQ_mul : M * Q = Q * Matrix.diagonal d := by
-    ext a s
-    have hcol_s : (M * Q) a s = (M.toEuclideanLin (v s)).ofLp a := by
-      simp [Q, Matrix.mul_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
-    rw [hcol_s, hv_eig s]
-    simp [Q, Matrix.mul_diagonal, mul_comm]
-  have hMQ : IsEigenbasisMatrix M Q d := by
-    refine ⟨hQ_unitary, ?_⟩
-    calc Qᴴ * M * Q = Qᴴ * (M * Q) := by rw [Matrix.mul_assoc]
-      _ = Qᴴ * (Q * Matrix.diagonal d) := by rw [hMQ_mul]
-      _ = (Qᴴ * Q) * Matrix.diagonal d := by rw [Matrix.mul_assoc]
-      _ = Matrix.diagonal d := by rw [hQQ, Matrix.one_mul]
-  have heig_eq := eigenvaluesInc_of_eigenbasis hd_mono hMQ r
-  have hcongr := congrFun (IsHermitian.eigenvaluesInc_congr rfl hM hMQ.isHermitian)
-    (Fin.cast (Fintype.card_fin (m + 1)).symm r)
-  exact hcongr.trans heig_eq
+  have hspan : Submodule.span ℝ (Set.range v) = ⊤ := by
+    apply Submodule.eq_top_of_finrank_eq
+    rw [finrank_span_eq_card hv_on.linearIndependent, Fintype.card_fin,
+      finrank_euclideanSpace_fin]
+  let b := OrthonormalBasis.mk hv_on hspan.ge
+  let w := b.reindex ((finCongr (Fintype.card_fin (m + 1))).symm.trans Fin.revPerm)
+  let μ : Fin (Fintype.card (Fin (m + 1))) → ℝ :=
+    fun s ↦ d (Fin.cast (Fintype.card_fin (m + 1)) s.rev)
+  have hw : ∀ s, M.toEuclideanLin (w s) = μ s • w s := fun s ↦ by
+    simpa only [w, b, OrthonormalBasis.reindex_apply, OrthonormalBasis.coe_mk,
+      Equiv.symm_trans, Equiv.trans_apply, Fin.revPerm_symm, Fin.revPerm_apply,
+      finCongr_symm, finCongr_apply, μ] using
+        hv_eig (Fin.cast (Fintype.card_fin (m + 1)) s.rev)
+  have heq := (isSymmetric_toEuclideanLin_iff.mpr hM).eigenvalues_eq_of_eigenbasis
+    finrank_euclideanSpace w (μ := μ)
+    (fun _ _ hrs ↦ hd_mono (by
+      simpa only [Fin.le_def, Fin.val_cast] using Fin.rev_le_rev.mpr hrs)) hw
+  simpa only [IsHermitian.eigenvaluesInc_def, IsHermitian.eigenvalues₀, μ, d, μ', hMhat, Mhat,
+    Fin.rev_rev, Fin.cast_cast, Fin.cast_eq_self] using
+      congrFun heq (Fin.cast (Fintype.card_fin (m + 1)).symm r).rev
 
 end EigenvalueInsertion
 

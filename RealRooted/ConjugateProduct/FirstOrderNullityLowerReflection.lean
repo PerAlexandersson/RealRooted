@@ -36,22 +36,14 @@ theorem rootMultiplicity_reciprocalConjugate
     (p.reciprocalConjugate r).rootMultiplicity z =
       p.rootMultiplicity (conj (r / z)) := by
   classical
-  have hlin : (C r * X : ℂ[X]).natDegree ≤ 1 := by
-    simpa only [pow_one] using natDegree_C_mul_X_pow_le r 1
-  have hc : ((p.map (starRingEnd ℂ)).comp (C r * X)).natDegree ≤ p.natDegree :=
-    natDegree_comp_le.trans (by
-      simpa only [mul_one] using Nat.mul_le_mul natDegree_map_le hlin)
+  have hc := natDegree_conj_comp_le p r
   rw [reciprocalConjugate, rootMultiplicity_reflect_eq_inv _ hc hz]
   have he := rootMultiplicity_comp_C_mul_X_add_C (p.map (starRingEnd ℂ)) r 0 z⁻¹
     (isUnit_iff_ne_zero.mpr hr)
   simp only [C_0, add_zero] at he
   rw [he]
-  have hf : Function.Injective (starRingEnd ℂ) := by
-    intro a b h
-    have he := congrArg conj h
-    simpa only [Complex.conj_conj] using he
   have hm := eq_rootMultiplicity_map (p := p) (f := starRingEnd ℂ)
-    hf (conj (r * z⁻¹))
+    (starRingEnd ℂ).injective (conj (r * z⁻¹))
   simpa only [Complex.conj_conj, div_eq_mul_inv] using hm.symm
 
 /-- Boundary points are fixed by reflected conjugation, so their full
