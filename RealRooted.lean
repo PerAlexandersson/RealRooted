@@ -269,6 +269,15 @@ public import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
 public import RealRooted.CombinatorialExamples.BigDescents231321.Basic
 public import RealRooted.CombinatorialExamples.BigDescents231321.Properties
 public import RealRooted.CombinatorialExamples.BigDescents231321.Roots
+public import RealRooted.CombinatorialExamples.GenusPolynomials.Basic
+public import RealRooted.CombinatorialExamples.GenusPolynomials.CoupledRecurrences
+public import RealRooted.CombinatorialExamples.GenusPolynomials.InitialInterlacing
+public import RealRooted.CombinatorialExamples.GenusPolynomials.InitialSigns
+public import RealRooted.CombinatorialExamples.GenusPolynomials.Prisms
+public import RealRooted.CombinatorialExamples.GenusPolynomials.QuadraticInsertion
+public import RealRooted.CombinatorialExamples.GenusPolynomials.ScalarSign
+public import RealRooted.CombinatorialExamples.GenusPolynomials.WheelSigns
+public import RealRooted.CombinatorialExamples.GenusPolynomials.Wheels
 public import RealRooted.ConjugateProduct.Basic
 public import RealRooted.ConjugateProduct.Multiplicity
 public import RealRooted.ConjugateProduct.Newton
@@ -300,6 +309,8 @@ public import RealRooted.ExponentialRows.FactoredBipartite
 public import RealRooted.ExponentialRows.SingletonCoefficients
 public import RealRooted.GarloffWagner.SchurProductOrigin
 public import RealRooted.GarloffWagner.SchurProductOriginStrict
+public import RealRooted.Interlacing.InsertedRoot
+public import RealRooted.Interlacing.QuadraticElimination
 public import RealRooted.MultiplierSequence.FallingSchurOrigin
 public import RealRooted.RootDistance
 public import RealRooted.RootOrder
