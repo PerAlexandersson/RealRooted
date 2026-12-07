@@ -3,6 +3,16 @@
   "entries": [
     {
       "sources": [
+        "RealRooted/Mathlib/Analysis/Calculus/IteratedDeriv/Mul.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.Calculus.IteratedDeriv.Mul"
+      ],
+      "note": "Taylor derivatives after removing a coordinate factor (#1868). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/Analysis/Complex/Polynomial/RealRootsGrowth.lean"
       ],
       "modules": [
