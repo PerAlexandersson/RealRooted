@@ -36,6 +36,11 @@ public import RealRooted.Applications.EulerianVariations
 public import RealRooted.Applications.EulerianVariations.CyclicPathDescents
 public import RealRooted.Applications.EulerianVariations.TernaryRuns
 public import RealRooted.Applications.EulerianVariations.TernaryRuns.Recurrence
+public import RealRooted.Applications.OEIS.A093127.Coefficients
+public import RealRooted.Applications.OEIS.A093127.Differential
+public import RealRooted.Applications.OEIS.A093127.GeneratingFunction
+public import RealRooted.Applications.OEIS.A093127.Identification
+public import RealRooted.Applications.OEIS.A093127.Recurrence
 public import RealRooted.Applications.OEIS.A114123
 public import RealRooted.Applications.OEIS.A132885
 public import RealRooted.Applications.OEIS.A272471.Recurrence
@@ -304,6 +309,7 @@ public import RealRooted.DerivativeProduct.RootOrder
 public import RealRooted.DerivativeProduct.RootSums
 public import RealRooted.DerivativeProduct.SelectedVariable
 public import RealRooted.DerivativeProduct.SelectedVariableNonzero
+public import RealRooted.EulerOperator.QuadraticCertificate
 public import RealRooted.ExponentialRows.FactoredBipartite
 public import RealRooted.ExponentialRows.SingletonCoefficients
 public import RealRooted.GarloffWagner.SchurProductOrigin
@@ -314,6 +320,7 @@ public import RealRooted.MultiplierSequence.FallingSchurOrigin
 public import RealRooted.MultiplierSequence.FiniteHypergeometric
 public import RealRooted.MultivariateStability.EulerOperators
 public import RealRooted.MultivariateStability.HomogeneousMultiplier
+public import RealRooted.PowerSeries.Narayana.GeneratingFunction
 public import RealRooted.RootDistance
 public import RealRooted.RootOrder
 public import RealRooted.RootShift
@@ -2366,6 +2373,8 @@ public import RealRooted.Derivative.PowerShift
 public import RealRooted.CombinatorialExamples.EvenBinomPerturbation
 public import RealRooted.EulerOperator.CoupledInsertion
 public import RealRooted.Jacobi.CoefficientFamily
+public import RealRooted.Jacobi.CoefficientODE
+public import RealRooted.Jacobi.CoefficientRecurrence
 public import RealRooted.NarayanaTransformation.ReflectedNarayanaGamma
 public import RealRooted.Jacobi.ParameterShifts
 public import RealRooted.CombinatorialExamples.EvenBinomChebyshevTransport
