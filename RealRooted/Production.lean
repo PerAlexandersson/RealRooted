@@ -3073,6 +3073,9 @@ public import RealRooted.AnalyticBasis.PartitionMinors
 public import RealRooted.AnalyticBasis.Polynomial
 public import RealRooted.AnalyticBasis.Schur
 public import RealRooted.AnalyticBasis.TotalNonneg
+public import RealRooted.Mathlib.Analysis.Calculus.IteratedDeriv.Mul
+public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.RootSums
+public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.ZeroRemoval
 
 /-!
 # RealRooted production umbrella
