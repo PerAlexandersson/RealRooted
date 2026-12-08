@@ -354,4 +354,71 @@ theorem diagonalPolynomial_leadingCoeff (n : ℕ) :
     Nat.sub_self, compressedRow, coeff_diagonalOperator, row_coeff_zero]
   simp
 
+/-- The explicit finite coefficient formula of issue #2647 holds for every
+coefficient, including the zero coefficients above degree `n`. This is an
+algebraic identity; its interpretation as a graph-packing count remains separate. -/
+theorem coeff_polynomial_eq_sum (n j : ℕ) :
+    (polynomial n).coeff j = (n.choose j : ℝ) ^ 2 * (j.factorial : ℝ) *
+      ∑ i ∈ range (j + 1), (j.choose i : ℝ) *
+        ((2 * (n - j)).descFactorial i : ℝ) * (1 / 2 : ℝ) ^ i := by
+  by_cases hj : j ≤ n
+  · rw [polynomial, coeff_C_mul, Polynomial.coeff_reverse, compressedRow_natDegree,
+      Polynomial.revAt_le hj, compressedRow, coeff_diagonalOperator,
+      row_coeff n (n - j) (by lia), Nat.sub_sub_self hj]
+    have hs : (∑ i ∈ range (j + 1), (j.choose i : ℝ) *
+        ((2 * (n - j)).descFactorial i : ℝ) * (1 / 2 : ℝ) ^ i) =
+        ∑ i ∈ range (j + 1), ((2 * (n - j)).choose i : ℝ) *
+          (j.descFactorial i : ℝ) * (1 / 2 : ℝ) ^ i := by
+      apply sum_congr rfl
+      intro i _
+      simp only [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
+      ring
+    rw [hs, ← factorial_coeff_exp_mul_linear]
+    have hf : (n.factorial : ℝ) =
+        (n.choose j : ℝ) * (j.factorial : ℝ) * ((n - j).factorial : ℝ) := by
+      exact_mod_cast (Nat.choose_mul_factorial_mul_factorial hj).symm
+    have hjf : (j.factorial : ℝ) ≠ 0 := by positivity
+    have hnf : ((n - j).factorial : ℝ) ≠ 0 := by positivity
+    rw [hf]
+    field_simp [hjf, hnf]
+  · rw [coeff_eq_zero_of_natDegree_lt (by rw [polynomial_natDegree]; lia),
+      Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero, zero_pow (by decide),
+      zero_mul, zero_mul]
+
+/-- The ordinary clustering rows are precisely the polynomials defined by the
+finite coefficient formula in issue #2647. -/
+theorem polynomial_eq_sum (n : ℕ) :
+    polynomial n = ∑ j ∈ range (n + 1),
+      C ((n.choose j : ℝ) ^ 2 * (j.factorial : ℝ) *
+        ∑ i ∈ range (j + 1), (j.choose i : ℝ) *
+          ((2 * (n - j)).descFactorial i : ℝ) * (1 / 2 : ℝ) ^ i) * X ^ j := by
+  have h := Polynomial.as_sum_range_C_mul_X_pow (polynomial n)
+  rw [polynomial_natDegree] at h
+  rw [h]
+  apply sum_congr rfl
+  intro j _
+  rw [coeff_polynomial_eq_sum]
+
+/-- Dividing the finite coefficient formula by the falling factorial gives the
+rescaled rows, also above the degree, where division by zero is interpreted in `ℝ`. -/
+theorem coeff_rescaledPolynomial_eq_sum (n j : ℕ) :
+    (rescaledPolynomial n).coeff j =
+      ((n.choose j : ℝ) ^ 2 * (j.factorial : ℝ) *
+        ∑ i ∈ range (j + 1), (j.choose i : ℝ) *
+          ((2 * (n - j)).descFactorial i : ℝ) * (1 / 2 : ℝ) ^ i) /
+            (n.descFactorial j : ℝ) := by
+  rw [coeff_rescaledPolynomial, coeff_polynomial_eq_sum]
+
+/-- The ordinary rows have exactly `n` real roots; `polynomial_roots` shows
+that these roots are simple, negative, and strictly alternate consecutively. -/
+theorem card_roots_polynomial (n : ℕ) : (polynomial n).roots.card = n := by
+  rw [Polynomial.splits_iff_card_roots.mp (polynomial_roots n).1.2.1.2,
+    polynomial_natDegree]
+
+/-- The rescaled rows also have exactly `n` real roots, all simple and negative
+by `rescaledPolynomial_roots`. -/
+theorem card_roots_rescaledPolynomial (n : ℕ) : (rescaledPolynomial n).roots.card = n := by
+  rw [Polynomial.splits_iff_card_roots.mp (rescaledPolynomial_roots n).1.2.1.2,
+    rescaledPolynomial_natDegree]
+
 end RealRooted.BipartiteClustering
