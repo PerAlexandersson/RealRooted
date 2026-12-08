@@ -167,14 +167,18 @@ side conditions, implementing modules, and regression examples.
 
 ## `reuse`
 
-- **Summary:** Reuse an interlacing certificate already in scope, certifying a strict
-  certificate's degree gap from earlier equations when needed.
-- **Side conditions:** A hypothesis or earlier theorem of the current module concluding
-  Interlaces or StrictInterl for the same sequence, with no remaining hypotheses;
-  strict-to-interlacing conversion also needs checked degree equations. Silent when no
-  certificate is available.
+- **Summary:** Reuse splitting or interlacing certificates already in scope. Splitting can pass
+  through two proved model equalities and use an imported Schur–Szegő backend; strict
+  interlacing needs a checked degree gap for conversion.
+- **Side conditions:** A hypothesis or earlier theorem of the current module concluding Splits,
+  Interlaces or StrictInterl, with no remaining hypotheses. Splitting also accepts a model
+  reached by at most two same-module or local equalities with no remaining hypotheses.
+  Schur–Szegő closure uses the imported Hadamard.Grace theorem, supplied PF/nonzero/splitting
+  facts, and checked degree bounds for finite monomial sums. Strict-to-interlacing conversion
+  needs checked degree equations. Silent when no matching certificate or equality is available.
 - **Module:** `RealRooted.Tactic.Row.Frontend`
 - **Regression examples:** `RealRooted.Tactic.Examples.RowViaRoutes`,
+  `RealRooted.Tactic.Examples.RowRegressions2366`,
   `RealRooted.Tactic.Examples.RowRegressions2366Certificates`
 
 ## `probe` (pseudo)

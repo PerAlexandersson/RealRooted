@@ -2,8 +2,9 @@ module
 
 public import RealRooted.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
-import RealRooted.PFPolynomial
+public import RealRooted.PFPolynomial
 import RealRooted.Hadamard.Basic
+import RealRooted.Hadamard.Grace
 import RealRooted.Tactic.RowInterlacing
 
 /-!
@@ -13,7 +14,7 @@ Definitions and goals come from `sqrt-of-2/real-rooted-oeis-proofs`, revision `9
 The unbounded calls below remain unsupported: the negative tests record the original goals
 and calls, and do not claim those goals are proved. Each failed `have` is rolled back by
 `fail_if_success`; the surrounding proposition is only `True`.
-A079508's explicitly bounded goal and A184883's splitting goal are positive regressions.
+A079508's bounded and conditional goals and A184883's splitting goal are positive regressions.
 The original A181543 certificate context is tested in `RowRegressions2366Certificates`.
 -/
 
@@ -106,19 +107,17 @@ private lemma A079508Closed_eq_schurSzegoComp (n : ℕ) :
     grind
   · grind
 
--- The original conditional goal is still unsupported, even with its model hypotheses.
-example : True := by
-  fail_if_success
-    have : ∀
-        (hmodel : ∀ n : ℕ, A079508 n = A079508Closed n)
-        (hleft : ∀ n : ℕ, IsPFPolynomial (A079508SchurLeft n))
-        (hleft0 : ∀ n : ℕ, A079508SchurLeft n ≠ 0)
-        (hright : ∀ n : ℕ, (A079508SchurRight n).Splits)
-        (hright0 : ∀ n : ℕ, A079508SchurRight n ≠ 0)
-        (n : ℕ), (A079508 n).Splits := by
-      intro hmodel hleft hleft0 hright hright0 n
-      rr_row_splits
-  trivial
+/-- The original conditional unbounded call, transported through its two model identities.
+This tests conditional automation only: the factor hypotheses are not proved here.
+In fact the proposed left factor at row six is `X^3 * (1 + 10*X + 15*X^2 + 7*X^3)`,
+whose cubic discriminant is `-1423`, so the all-row PF hypothesis is uninhabited. -/
+theorem A079508_splits_of_closed_model
+    (hmodel : ∀ n : ℕ, A079508 n = A079508Closed n)
+    (hleft : ∀ n : ℕ, IsPFPolynomial (A079508SchurLeft n))
+    (hleft0 : ∀ n : ℕ, A079508SchurLeft n ≠ 0)
+    (hright : ∀ n : ℕ, (A079508SchurRight n).Splits)
+    (hright0 : ∀ n : ℕ, A079508SchurRight n ≠ 0)
+    (n : ℕ) : (A079508 n).Splits := by rr_row_splits
 
 /-- The original downstream recurrence for A155495. -/
 def A155495 : ℕ → ℝ[X]

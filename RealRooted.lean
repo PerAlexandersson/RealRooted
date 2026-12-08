@@ -2772,7 +2772,11 @@ public import RealRooted.Applications.OEIS.A272471.ContractGeometry
 public import RealRooted.Applications.OEIS.A272471.ContractRoots
 public import RealRooted.Applications.OEIS.A272471.ContractSeries
 public import RealRooted.Applications.OEIS.A273717
+public import RealRooted.Applications.OEIS.A273717.Coefficients
 public import RealRooted.Applications.OEIS.A273717.CubicLaurent
+public import RealRooted.Applications.OEIS.A273717.Differential
+public import RealRooted.Applications.OEIS.A273717.Identification
+public import RealRooted.Applications.OEIS.A273717.Recurrence
 public import RealRooted.Applications.OEIS.A273717Coefficients
 public import RealRooted.Applications.OEIS.A275442.ContractBounds
 public import RealRooted.Applications.OEIS.A275442.ContractEvaluation
