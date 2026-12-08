@@ -204,7 +204,7 @@ example (n : ℕ) : (A019538 n).Splits := by
 
 /--
 info: Try these:
-  [apply] rr_row_splits (drop := 1) (half := 1)
+  [apply] rr_row_splits (via := reuse)
 -/
 #guard_msgs in
 example (n : ℕ) : (A008299 n).Splits := by

@@ -28,8 +28,10 @@ every route runs an exact probe on the computed rows (rational arithmetic, `QPol
 route that the probe rules out fails without elaborating anything.
 
 An earlier strict-interlacing theorem and checked degree equations can certify an interlacing
-call without reading its recurrence. For a small explicitly bounded row index, splitting is
-checked on every possible row before trying routes for an infinite sequence.
+call without reading its recurrence. Splitting also reuses earlier splitting certificates,
+including certificates for a model connected by at most two proved equalities. This search
+uses theorem signatures and does not unfold recursive rows. For a small explicitly bounded
+row index, splitting is checked on every possible row before trying infinite-sequence routes.
 
 Transfer theorems tagged `@[rr_row_model]` provide another automatic route. Before refining
 with one, the tactic checks the theorem's conclusion head and recurrence offset, then compares
@@ -595,6 +597,8 @@ private structure ReuseSource where
   term : MetaM (Expr × Expr)
   /-- whether the conclusion is `StrictInterl` rather than `Interlaces` -/
   strict : Bool
+  /-- whether the conclusion is already a splitting statement -/
+  splits : Bool := false
 
 /-- Whether the statement `ty` is `∀ …, Interlaces a b` (`some false`) or
 `∀ …, StrictInterl a b` (`some true`) for rows `a`, `b` mentioning the sequence `P`.  The check is
@@ -608,23 +612,29 @@ private def reuseConclusion? (P : Name) (ty : Expr) : Option Bool :=
   else none
 
 /-- The hypotheses and the theorems of the current module (other than the one being proved)
-that conclude `Interlaces` or `StrictInterl` for rows of the sequence `P`. -/
+that conclude `Splits`, `Interlaces` or `StrictInterl` for rows of the sequence `P`. -/
 private def reuseSources (P : Name) : TacticM (Array ReuseSource) := do
   let mut out : Array ReuseSource := #[]
   for d in ← getLCtx do
     if d.isImplementationDetail then continue
     let ty ← instantiateMVars d.type
     if let some strict := reuseConclusion? P ty then
-      out := out.push ⟨pure (d.toExpr, ty), strict⟩
+      out := out.push ⟨pure (d.toExpr, ty), strict, false⟩
+    else if ty.getForallBody.isAppOf ``Polynomial.Splits &&
+        ty.getForallBody.appArg!.getAppFn.isConstOf P then
+      out := out.push ⟨pure (d.toExpr, ty), false, true⟩
   let self ← Term.getDeclName?
   for c in ← (← getEnv).getLocalConstantInfos (skipTheoremSubDecls := true) do
     unless c.kind == .thm && some c.name != self do continue
     let sig := c.sig.get
-    if let some strict := reuseConclusion? P sig.type then
+    let split := sig.type.getForallBody.isAppOf ``Polynomial.Splits &&
+      sig.type.getForallBody.appArg!.getAppFn.isConstOf P
+    if let some strict := (reuseConclusion? P sig.type).orElse (fun _ =>
+        if split then some false else none) then
       let term := do
         let lvls ← mkFreshLevelMVars sig.levelParams.length
         return (mkConst c.name lvls, sig.type.instantiateLevelParams sig.levelParams lvls)
-      out := out.push ⟨term, strict⟩
+      out := out.push ⟨term, strict, split⟩
   return out
 
 /-- The proof of `target` (`Splits` of the left row, or `StrictInterl` of consecutive rows,
@@ -632,12 +642,13 @@ according to `strict`) obtained from the source `src` by projection, if it match
 without further hypotheses. -/
 private def reuseProof? (strict : Bool) (src : ReuseSource) (target : Expr) :
     MetaM (Option Expr) := do
+  if strict && src.splits then return none
   let (c, ty) ← src.term
-  let (ms, _, concl) ← forallMetaTelescopeReducing ty
+  let (ms, _, concl) ← forallMetaTelescope ty
   let h := mkAppN c ms
   -- the projection is typed over a local hypothesis, never over the constant itself
   let proof? ← withLocalDeclD `h concl fun hv => do
-    let body ← if strict then
+    let body ← if src.splits then pure hv else if strict then
         if src.strict then pure hv
         else mkAppM ``RealRooted.Interlaces.toStrictInterl #[hv]
       else
@@ -665,18 +676,139 @@ private def reuseProve (strict : Bool) (sources : Array ReuseSource) : TacticM U
       return
   throwError "no earlier interlacing statement of the current module proves the goal"
 
+/-- Equalities identifying a row with a different model. Recurrence equations, whose two
+sides both mention the sequence, are excluded before any unification or unfolding. -/
+private def reuseRowEqualities (P : Name) : TacticM (Array (MetaM (Expr × Expr))) := do
+  let accepts (ty : Expr) := Id.run do
+    let some (_, lhs, rhs) := ty.getForallBody.eq? | return false
+    return lhs.getAppFn.isConstOf P && (rhs.find? (·.isConstOf P)).isNone
+  let mut out := #[]
+  for d in ← getLCtx do
+    if !d.isImplementationDetail && accepts d.type then
+      out := out.push (pure (d.toExpr, d.type))
+  let self ← Term.getDeclName?
+  for c in ← (← getEnv).getLocalConstantInfos (skipTheoremSubDecls := true) do
+    unless c.kind == .thm && some c.name != self do continue
+    let sig := c.sig.get
+    if accepts sig.type then
+      out := out.push do
+        let lvls ← mkFreshLevelMVars sig.levelParams.length
+        return (mkConst c.name lvls, sig.type.instantiateLevelParams sig.levelParams lvls)
+  return out
+
+/-- Bound the degree of a finite monomial sum by its range endpoint. At most its outer
+finite-sum definition is unfolded; rows are not evaluated recursively. -/
+private def reuseMonomialSumDegree : TacticM Unit := withMainContext do
+  let target ← instantiateMVars (← getMainTarget)
+  let args := target.getAppArgs
+  let lhs ← if target.isAppOf ``LE.le && args.size == 4 then pure args[2]!
+    else if target.isAppOf ``Nat.le && args.size == 2 then pure args[0]!
+    else throwError "not a degree bound: {target}"
+  unless lhs.isAppOf ``Polynomial.natDegree do throwError "not a polynomial degree bound"
+  let row := lhs.appArg!
+  unless row.getAppFn.isConstOf ``Finset.sum do
+    let .const name _ := row.getAppFn | throwError "not a named monomial sum"
+    let info ← getConstInfo name
+    unless info.value?.any (fun value => (value.find? (·.isConstOf ``Finset.sum)).isSome) do
+      throwError "not a finite-sum definition"
+    evalTactic (← `(tactic| unfold $(mkIdent name):ident))
+  evalTactic (← `(tactic| (
+    apply Polynomial.natDegree_sum_le_of_forall_le
+    intro k hk
+    refine (Polynomial.natDegree_monomial_le _).trans ?_
+    have h := Finset.mem_range.mp hk
+    lia)))
+
+/-- Instantiate only the written binders of a local certificate. In particular, do not
+unfold PF or splitting predicates into their quantified definitions during proof search. -/
+private def reuseLocalFact : TacticM Unit := withMainContext do
+  let goal ← getMainGoal
+  let target ← instantiateMVars (← goal.getType)
+  for decl in ← getLCtx do
+    if decl.isImplementationDetail then continue
+    let saved ← saveState
+    let (args, _, body) ← forallMetaTelescope decl.type
+    if ← withTransparency .reducible (isDefEq body target) then
+      let proof ← instantiateMVars (mkAppN decl.toExpr args)
+      unless proof.hasExprMVar do
+        goal.assign proof
+        replaceMainGoal []
+        return
+    saved.restore
+  throwError "no local certificate proves the side goal"
+
+/-- Use the checked Schur--Szegő backend when it is imported in the caller's environment.
+Only hypotheses and degree bounds of explicit finite monomial sums discharge its side goals. -/
+private def reuseSchurSplits : TacticM Unit := do
+  let backend := `RealRooted.splits_schurSzegoComp_of_isPF
+  unless (← getEnv).contains backend do
+    throwError "the Schur--Szegő splitting theorem has not been imported"
+  evalTactic (← `(tactic| apply $(mkIdent backend):ident))
+  let goals ← getGoals
+  for goal in goals do
+    setGoals [goal]
+    unless ← rowSucceeds reuseLocalFact do reuseMonomialSumDegree
+    unless (← getGoals).isEmpty do throwError "the Schur--Szegő hypotheses are not proved"
+  setGoals []
+
+/-- Transport a splitting certificate through at most two proved model identities. Only
+same-headed row applications are unified, so recursive row definitions remain opaque. -/
+private partial def reuseSplitsByEquality (fuel : Nat) : TacticM Unit := do
+  discard introIfForall
+  withMainContext do
+  let goal ← getMainGoal
+  let target ← instantiateMVars (← goal.getType)
+  unless target.isAppOf ``Polynomial.Splits do throwError "not a splitting goal"
+  let row := target.appArg!
+  let .const P _ := row.getAppFn | throwError "no named row model"
+  let sources ← reuseSources P
+  for src in sources do
+    let saved ← saveState
+    if let some proof ← reuseProof? false src target then
+      goal.assign proof
+      replaceMainGoal []
+      return
+    saved.restore
+  if row.getAppFn.isConstOf `RealRooted.schurSzegoComp then
+    reuseSchurSplits
+    return
+  let fuel + 1 := fuel | throwError "no splitting certificate for the model"
+  for source in ← reuseRowEqualities P do
+    let saved ← saveState
+    let result ← rowAttempt do
+      let (term, ty) ← source
+      let (ms, _, body) ← forallMetaTelescope ty
+      let some (_, lhs, rhs) := body.eq? | throwError "not an equality"
+      unless ← withTransparency .reducible (isDefEq lhs row) do
+        throwError "the row identity does not match"
+      let equality ← instantiateMVars (mkAppN term ms)
+      if equality.hasExprMVar then throwError "the identity has unproved hypotheses"
+      let rhs ← instantiateMVars rhs
+      let next ← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``Polynomial.Splits #[rhs])
+      let predicate ← withLocalDeclD `p (← inferType row) fun p => do
+        mkLambdaFVars #[p] (← mkAppM ``Polynomial.Splits #[p])
+      let congruence ← mkAppM ``congrArg #[predicate, equality]
+      goal.assign (← mkAppM ``Eq.mpr #[congruence, next])
+      replaceMainGoal [next.mvarId!]
+      reuseSplitsByEquality fuel
+    if result matches .ok _ then return
+    saved.restore
+  throwError "no proved model identity and splitting certificate close the goal"
+
 /-- The route `reuse`: close the goal from a hypothesis or earlier theorem of the module
-that states consecutive interlacing of the same sequence, at the cost of a projection.  It is
-silent when there is no such statement, so that explain tables only show it when it runs. -/
+that states splitting or consecutive interlacing, optionally transporting splitting through
+proved model equalities. It is silent when no matching statement or equality is available. -/
 private def reuseRoute (s : RouteSearch) (strict : Bool) : TacticM Bool := withMainContext do
   if let some v := s.via then
     if v != `reuse then return false
   let tgt ← instantiateMVars (← getMainTarget)
   let some P ← findSeqConstDeep? tgt | return false
   let sources ← reuseSources P
-  if sources.isEmpty && s.via != some `reuse then return false
-  return (← s.attempt `reuse (reuseProve strict sources)
-    (what := m!"an earlier interlacing statement")).isSome
+  let equalities ← if strict then pure #[] else reuseRowEqualities P
+  if sources.isEmpty && equalities.isEmpty && s.via != some `reuse then return false
+  let prove := if strict then reuseProve true sources else reuseSplitsByEquality 2
+  return (← s.attempt `reuse prove
+    (what := m!"an earlier row certificate or model equality")).isSome
 
 /-- Recover a consecutive interlacing from an earlier strict certificate and degree equations.
 The signature filter keeps unrelated theorems and recursive row definitions out of unification. -/
