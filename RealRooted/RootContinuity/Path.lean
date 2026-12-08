@@ -1,8 +1,8 @@
 module
 
 import RealRooted.RootContinuity
+import RealRooted.RootContinuity.SimplePerturbation
 public import Mathlib.Topology.Connected.Clopen
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.Topology.Connected.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
@@ -16,11 +16,8 @@ real-rootedness at every parameter.
 
 The set of parameters where the polynomial splits is clopen:
 
-* **Open.** A monic squarefree split polynomial of degree `d` has `d` distinct real roots.
-  Sample points strictly between consecutive roots, and beyond both extreme roots, see strict
-  sign alternations. Evaluation at a fixed point is continuous in the coefficients, so the
-  alternations persist nearby, and the intermediate value theorem gives `d` distinct real
-  roots there.
+* **Open.** Squarefreeness gives simple roots, so
+  `RealRooted.eventually_splits_of_continuous_coeff` supplies a neighborhood of split fibres.
 * **Closed.** A coefficientwise limit of monic split polynomials of a fixed degree splits
   (`RealRooted.splits_of_monic_of_coeff_approx`).
 
@@ -33,78 +30,6 @@ public section
 open Polynomial Set
 
 namespace RealRooted
-
-/-- Given reals `r 0 < ⋯ < r (d - 1)`, there are sample points `x 0, …, x d` interleaving
-them: `x i` lies strictly above each `r j` with `j < i` and strictly below each `r j` with
-`i ≤ j`. -/
-private lemma exists_separating_points (d : ℕ) (r : ℕ → ℝ)
-    (hmono : ∀ i j : ℕ, i < j → j < d → r i < r j) :
-    ∃ x : ℕ → ℝ,
-      (∀ i j : ℕ, j < i → i ≤ d → j < d → r j < x i) ∧
-      (∀ i j : ℕ, i ≤ j → j < d → x i < r j) := by
-  have hle : ∀ i j : ℕ, i ≤ j → j < d → r i ≤ r j := by
-    intro i j hij hj
-    rcases hij.lt_or_eq with h | rfl
-    · exact (hmono i j h hj).le
-    · exact le_rfl
-  refine ⟨fun i =>
-      if i = 0 then r 0 - 1 else if i < d then (r (i - 1) + r i) / 2 else r (d - 1) + 1,
-    ?_, ?_⟩
-  · intro i j hji hid hjd
-    dsimp only
-    split_ifs with hi0 hid'
-    · lia
-    · linarith [hle j (i - 1) (by lia) (by lia), hmono (i - 1) i (by lia) hid']
-    · linarith [hle j (d - 1) (by lia) (by lia)]
-  · intro i j hij hjd
-    dsimp only
-    split_ifs with hi0 hid'
-    · subst hi0
-      linarith [hle 0 j (by lia) hjd]
-    · linarith [hmono (i - 1) i (by lia) hid', hle i j hij hjd]
-    · lia
-
-/-- A monic squarefree split real polynomial of degree `d` is `∏ i < d, (X - r i)` for a
-strictly increasing enumeration `r 0 < ⋯ < r (d - 1)` of its roots. -/
-private lemma exists_strictMono_roots_enum {p : ℝ[X]} {d : ℕ}
-    (hm : p.Monic) (hdeg : p.natDegree = d) (hs : p.Splits) (hsq : Squarefree p) :
-    ∃ r : ℕ → ℝ, (∀ i j : ℕ, i < j → j < d → r i < r j) ∧
-      ∀ z : ℝ, p.eval z = ∏ i ∈ Finset.range d, (z - r i) := by
-  classical
-  have hnodup : p.roots.Nodup :=
-    nodup_roots (PerfectField.separable_iff_squarefree.mpr hsq)
-  have hcard : Multiset.card p.roots = d := by
-    rw [← hdeg]
-    exact hs.natDegree_eq_card_roots.symm
-  set L : List ℝ := p.roots.sort (· ≤ ·) with hL
-  have hcoe : (L : Multiset ℝ) = p.roots := Multiset.sort_eq _ _
-  have hlen : L.length = d := by rw [hL, Multiset.length_sort, hcard]
-  have hLnodup : L.Nodup := by simpa [← hcoe] using hnodup
-  have hLsorted : L.SortedLT :=
-    List.sortedLT_iff_nodup_and_sortedLE.mpr
-      ⟨hLnodup, (Multiset.pairwise_sort _ _).sortedLE⟩
-  refine ⟨fun i => L.getD i 0, ?_, ?_⟩
-  · intro i j hij hjd
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia : i < L.length),
-      List.getElem?_eq_getElem (by lia : j < L.length), Option.getD_some]
-    exact hLsorted.getElem_lt_getElem_of_lt hij
-  · intro z
-    have hfac : (p.roots.map fun a => X - C a).prod = p :=
-      prod_multiset_X_sub_C_of_monic_of_roots_card_eq hm (by rw [hcard, hdeg])
-    calc p.eval z = ((p.roots.map fun a => X - C a).prod).eval z := by rw [hfac]
-      _ = ((L.map fun a => X - C a).prod).eval z := by
-            rw [← hcoe, Multiset.map_coe, Multiset.prod_coe]
-      _ = (L.map fun a => z - a).prod := by
-            rw [eval_list_prod, List.map_map]
-            congr 1
-            simp
-      _ = ∏ i : Fin L.length, (z - L[(i : ℕ)]) := by
-            rw [← List.ofFn_getElem_eq_map, List.prod_ofFn]
-      _ = ∏ i ∈ Finset.range d, (z - L.getD i 0) := by
-            rw [← hlen, ← Fin.prod_univ_eq_prod_range (fun n => z - L.getD n 0)]
-            refine Finset.prod_congr rfl fun i _ => ?_
-            rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem i.isLt,
-              Option.getD_some]
 
 /-- The monic case of `RealRooted.splits_of_isPreconnected`. -/
 private theorem splits_of_isPreconnected_of_monic {T : Type*} [TopologicalSpace T]
@@ -119,81 +44,14 @@ private theorem splits_of_isPreconnected_of_monic {T : Type*} [TopologicalSpace 
   set S : Set s := {u | (P u).Splits}
   have hcoeffC : ∀ k : ℕ, Continuous fun u : s => (P u).coeff k :=
     fun k => (hcoeff k).domRestrict
-  -- Openness: strict sign alternation at interleaving sample points persists.
   have hopen : IsOpen S := by
-    rw [isOpen_iff_forall_mem_open]
-    intro u₀ hu₀
-    obtain ⟨r, hrmono, hreval⟩ := exists_strictMono_roots_enum
-      (hmonic _ u₀.2) (hdeg _ u₀.2) hu₀ (hsqfree _ u₀.2)
-    obtain ⟨x, hlow, hhigh⟩ := exists_separating_points d r hrmono
-    have hxlt : ∀ i < d, x i < x (i + 1) := fun i hi =>
-      (hhigh i i le_rfl hi).trans (hlow (i + 1) i (by lia) (by lia) hi)
-    -- A continuous surrogate for evaluation at the fixed sample points.
-    set g : ℕ → s → ℝ := fun i u =>
-      ∑ k ∈ Finset.range (d + 1), (P u).coeff k * x i ^ k with hg
-    have hgC : ∀ i, Continuous (g i) := fun i =>
-      continuous_finsetSum _ fun k _ => (hcoeffC k).mul continuous_const
-    have hgeval : ∀ (i : ℕ) (u : s), g i u = (P u).eval (x i) := fun i u =>
-      (eval_eq_sum_range' (by rw [hdeg _ u.2]; lia) _).symm
-    refine ⟨⋂ i ∈ Finset.range d, {u | g i u * g (i + 1) u < 0}, ?_, ?_, ?_⟩
-    · -- Sign alternation forces `d` distinct real roots, hence splitting.
-      intro u hu
-      simp only [mem_iInter, mem_ofPred_eq, Finset.mem_range] at hu
-      have hy : ∀ i : Fin d, ∃ z ∈ Ioo (x i) (x (i + 1)), (P u).eval z = 0 := by
-        intro i
-        have halt := hu i i.isLt
-        rw [hgeval, hgeval] at halt
-        have hcont : ContinuousOn (fun z => (P u).eval z) (Icc (x i) (x (i + 1))) :=
-          (P u).continuous.continuousOn
-        rcases lt_or_gt_of_ne (show (P u).eval (x i) ≠ 0 by
-            rintro h
-            rw [h, zero_mul] at halt
-            exact halt.false) with hneg | hpos
-        · exact intermediate_value_Ioo (hxlt i i.isLt).le hcont
-            ⟨hneg, pos_of_mul_neg_right halt hneg.le⟩
-        · exact intermediate_value_Ioo' (hxlt i i.isLt).le hcont
-            ⟨neg_of_mul_neg_right halt hpos.le, hpos⟩
-      choose y hyIoo hy0 using hy
-      have hxle : ∀ i j : ℕ, i ≤ j → j ≤ d → x i ≤ x j := by
-        intro i j hij hjd
-        induction j, hij using Nat.le_induction with
-        | base => exact le_rfl
-        | succ n hin ih => exact (ih (by lia)).trans (hxlt n (by lia)).le
-      have hyinj : Function.Injective y := (show StrictMono y from fun i j hij =>
-        ((hyIoo i).2.trans_le (hxle (i + 1) j (by lia) (by lia))).trans (hyIoo j).1).injective
-      have hPne : P u ≠ 0 := (hmonic _ u.2).ne_zero
-      have hsub : Finset.univ.image y ⊆ (P u).roots.toFinset := by
-        intro z hz
-        obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
-        rw [Multiset.mem_toFinset, mem_roots hPne]
-        exact hy0 i
-      have hdle : d ≤ Multiset.card (P u).roots := by
-        calc d = (Finset.univ.image y).card := by
-              rw [Finset.card_image_of_injective _ hyinj, Finset.card_univ, Fintype.card_fin]
-          _ ≤ (P u).roots.toFinset.card := Finset.card_le_card hsub
-          _ ≤ Multiset.card (P u).roots := Multiset.toFinset_card_le _
-      exact splits_iff_card_roots.mpr
-        (le_antisymm (card_roots' _) (by rw [hdeg _ u.2]; exact hdle))
-    · exact isOpen_biInter_finset fun i _ =>
-        isOpen_lt ((hgC i).mul (hgC (i + 1))) continuous_const
-    · -- The base point satisfies the sign alternation.
-      simp only [mem_iInter, mem_ofPred_eq, Finset.mem_range]
-      intro i hi
-      rw [hgeval, hgeval, hreval, hreval, ← Finset.prod_mul_distrib,
-        ← Finset.mul_prod_erase _ _ (Finset.mem_range.mpr hi)]
-      have hneg : (x i - r i) * (x (i + 1) - r i) < 0 :=
-        mul_neg_of_neg_of_pos (by linarith [hhigh i i le_rfl hi])
-          (by linarith [hlow (i + 1) i (by lia) (by lia) hi])
-      have hpos : 0 < ∏ j ∈ (Finset.range d).erase i, (x i - r j) * (x (i + 1) - r j) := by
-        refine Finset.prod_pos fun j hj => ?_
-        obtain ⟨hne, hjr⟩ := Finset.mem_erase.mp hj
-        rw [Finset.mem_range] at hjr
-        rcases lt_or_gt_of_ne hne with hji | hij
-        · exact mul_pos (by linarith [hlow i j hji (by lia) hjr])
-            (by linarith [hlow (i + 1) j (by lia) (by lia) hjr])
-        · exact mul_pos_of_neg_of_neg (by linarith [hhigh i j hij.le hjr])
-            (by linarith [hhigh (i + 1) j (by lia) hjr])
-      exact mul_neg_of_neg_of_pos hneg hpos
+    rw [isOpen_iff_mem_nhds]
+    intro u hu
+    exact eventually_splits_of_continuous_coeff (fun v : s => P v)
+      (.of_forall fun v => (hdeg _ v.2).le) (hdeg _ u.2) hu
+      (HasSimpleRoots.of_roots_nodup (hmonic _ u.2).ne_zero
+        (nodup_roots (PerfectField.separable_iff_squarefree.mpr (hsqfree _ u.2))))
+      (fun k => (hcoeffC k).continuousAt)
   -- Closedness: coefficientwise limits of monic split polynomials of degree `d` split.
   have hclosed : IsClosed S := by
     refine isClosed_of_closure_subset fun u₀ hu₀ => ?_

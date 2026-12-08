@@ -5,12 +5,13 @@ public import RealRooted.FiniteFreeAdditive.FiniteDegreeOrderedTests
 public import RealRooted.GarloffWagner.KreinData
 public import Mathlib.RingTheory.Polynomial.Vieta
 import RealRooted.GarloffWagner.SchurProductPF
+import RealRooted.Hermite.PoulainSymbolInterlacing
 import RealRooted.GarloffWagner.KreinExpansion
-import RealRooted.Interlacing.QuadraticPFPreservers
 import RealRooted.LinearPowerFamily
 import RealRooted.Mathlib.Algebra.Polynomial.Coeff
 import RealRooted.Mathlib.LinearAlgebra.Matrix.TotallyNonneg.ElementarySymmetric
 import RealRooted.OperatorMatrix.Directed
+import TauCeti.RingTheory.MvPolynomial.Symmetric.Elementary
 
 /-!
 # Companions and multishift finite-degree differential recurrences
@@ -87,41 +88,6 @@ theorem isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion
     · exact False.elim (hh0 hhzero)
     · exact Or.inr hstrict.1.2
 
-private theorem applyAsDifferentialOperator_weightedSum
-    (l : List (ℝ × ℝ[X])) (p : ℝ[X]) :
-    applyAsDifferentialOperator (weightedSum l) p =
-      weightedSum (l.map fun ap ↦
-        (ap.1, applyAsDifferentialOperator ap.2 p)) := by
-  induction l with
-  | nil => simp [applyAsDifferentialOperator]
-  | cons ap l ih =>
-      rcases ap with ⟨a, q⟩
-      simp only [weightedSum_cons, List.map_cons]
-      rw [applyAsDifferentialOperator_add,
-        applyAsDifferentialOperator_C_mul, ih]
-
-private theorem kreinSummand_image_ordered
-    {h q p : ℝ[X]} (hh : IsPFPolynomial h) (hh0 : h ≠ 0)
-    (hq : IsKreinSummand h q) (hp : IsPFPolynomial p) :
-    IsPFPolynomial (applyAsDifferentialOperator q p) ∧
-      Interl (applyAsDifferentialOperator h p)
-        (applyAsDifferentialOperator q p) := by
-  have hqpf := hq.isPFPolynomial hh
-  have hqimage := isPFPolynomial_applyAsDifferentialOperator hqpf hp
-  refine ⟨hqimage, ?_⟩
-  rcases hq with rfl | ⟨u, hfactor⟩
-  · exact hqimage.interl_self
-  · have hu : h.IsRoot u := by
-      rw [hfactor]
-      simp
-    have huroot : u ∈ h.roots := (mem_roots hh0).mpr hu
-    have hunonpos : u ≤ 0 := hh.roots_nonpos u huroot
-    have hinterl := hqimage.interl_affineDerivative_self (neg_nonneg.mpr hunonpos)
-    rw [hfactor, applyAsDifferentialOperator_mul,
-      show X - C u = X + C (-u) by rw [C_neg]; ring,
-      applyAsDifferentialOperator_X_add_C]
-    simpa [affineDerivative] using hinterl
-
 /-- Every nonnegative root-deletion expansion yields ordered PF images on
 every PF input, including annihilated images. -/
 theorem _root_.RealRooted.HasKreinCompanionExpansion.isPFPolynomial_and_interl
@@ -132,49 +98,29 @@ theorem _root_.RealRooted.HasKreinCompanionExpansion.isPFPolynomial_and_interl
       IsPFPolynomial (applyAsDifferentialOperator k p) ∧
       Interl (applyAsDifferentialOperator h p)
         (applyAsDifferentialOperator k p) := by
-  have hkpf : IsPFPolynomial k :=
-    ((isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion hh hh0).mpr hk).1
+  obtain ⟨hkpf, horder⟩ :=
+    (isPFPolynomial_and_interl_iff_hasKreinCompanionExpansion hh hh0).mpr hk
+  have hhimage := isPFPolynomial_applyAsDifferentialOperator hh hp
   have hkimage := isPFPolynomial_applyAsDifferentialOperator hkpf hp
-  rcases hk with ⟨l, rfl, hnonneg, hsummand⟩
-  let f := applyAsDifferentialOperator h p
-  let images := l.map fun ap ↦ (ap.1, applyAsDifferentialOperator ap.2 p)
-  have hf : IsPFPolynomial f := isPFPolynomial_applyAsDifferentialOperator hh hp
-  have himage : ∀ ap ∈ l,
-      IsPFPolynomial (applyAsDifferentialOperator ap.2 p) ∧
-        Interl f (applyAsDifferentialOperator ap.2 p) := by
-    intro ap hap
-    exact kreinSummand_image_ordered hh hh0 (hsummand ap hap) hp
-  have himages_nonneg : ∀ ap ∈ images, 0 ≤ ap.1 := by
-    rintro ⟨a, q⟩ hap
-    rcases List.mem_map.mp hap with ⟨ap, hap, heq⟩
-    simp only [Prod.mk.injEq] at heq
-    rw [← heq.1]
-    exact hnonneg ap hap
-  have himages_pf : ∀ ap ∈ images, IsPFPolynomial ap.2 := by
-    intro ap hap
-    rcases List.mem_map.mp hap with ⟨source, hsource, rfl⟩
-    exact (himage source hsource).1
-  have hinterl : Interl f (weightedSum images) := by
-    rw [weightedSum_eq_sum_map]
-    apply Interl.sum_left_of_common_left_of_nonneg
-    · intro q hq
-      rcases List.mem_map.mp hq with ⟨ap, hap, rfl⟩
-      rcases List.mem_map.mp hap with ⟨source, hsource, rfl⟩
-      exact (himage source hsource).2.C_mul_right_of_nonneg
-        (hnonneg source hsource)
-    · intro q hq
-      rcases List.mem_map.mp hq with ⟨ap, hap, rfl⟩
-      exact hasNonnegCoeffs_C_mul (himages_nonneg ap hap)
-        (himages_pf ap hap).hasNonnegCoeffs
-  rw [applyAsDifferentialOperator_weightedSum] at hkimage ⊢
-  exact ⟨hf, hkimage, hinterl⟩
+  refine ⟨hhimage, hkimage, ?_⟩
+  by_cases hk0 : k = 0
+  · simpa only [hk0, applyAsDifferentialOperator, coeff_zero, C_0, zero_mul,
+      Finset.sum_const_zero] using interl_zero_right (applyAsDifferentialOperator h p)
+  have hstable := isUpperHalfPlaneStablePencil_of_strictInterl
+    (hh.hasNonnegCoeffs.pos_leadingCoeff hh0)
+    (hkpf.hasNonnegCoeffs.pos_leadingCoeff hk0)
+    (horder.toStrictInterl_of_ne hk0 hh0)
+  rcases eq_zero_pair_or_stablePencil_applyAsDifferentialOperator hstable hp.splits with
+    hzero | hstable
+  · rw [hzero.1, hzero.2]
+    exact interl_zero_left _
+  · exact (pf_pair_interl_of_stablePencil
+      hhimage.hasNonnegCoeffs hkimage.hasNonnegCoeffs hstable).2.2
 
 private theorem IsPFPolynomial.const_mul_nonneg {p : ℝ[X]}
     (hp : IsPFPolynomial p) {a : ℝ} (ha : 0 ≤ a) :
     IsPFPolynomial (C a * p) := by
-  rcases ha.eq_or_lt with rfl | ha
-  · simpa using IsPFPolynomial.zero
-  · exact hp.const_mul ha
+  exact (IsPFPolynomial.of_C_nonneg ha).mul hp
 
 private theorem isPFPolynomial_nonneg_combo_of_interl
     {f g : ℝ[X]} (hf : IsPFPolynomial f) (hg : IsPFPolynomial g)
@@ -371,35 +317,13 @@ private theorem reflect_multishiftJensenPolynomial
   induction r with
   | zero => simp [multishiftJensenPolynomial, Polynomial.reflect_one]
   | succ r ih =>
-      rw [multishiftJensenPolynomial, Fin.prod_univ_succ]
-      rw [Fin.prod_univ_succ]
-      change reflect (r + 1)
-          ((1 + C (s 0) * X) *
-            multishiftJensenPolynomial (fun i : Fin r ↦ s i.succ)) =
-        (X + C (s 0)) * ∏ i : Fin r, (X + C (s i.succ))
-      have hreindex :
-          reflect (r + 1)
-              ((1 + C (s 0) * X) *
-                multishiftJensenPolynomial (fun i : Fin r ↦ s i.succ)) =
-            reflect (1 + r)
-              ((1 + C (s 0) * X) *
-                multishiftJensenPolynomial (fun i : Fin r ↦ s i.succ)) :=
-        congrArg (fun n ↦ reflect n
-          ((1 + C (s 0) * X) *
-            multishiftJensenPolynomial (fun i : Fin r ↦ s i.succ))) (by lia)
-      rw [hreindex]
-      rw [Polynomial.reflect_mul _ _
-          (by
-            exact (Polynomial.natDegree_add_le _ _).trans
-              (max_le (by simp) ((Polynomial.natDegree_C_mul_le _ _).trans (by simp))))
-          (natDegree_multishiftJensenPolynomial_le (fun i : Fin r ↦ s i.succ))]
-      have hlinear : reflect 1 (1 + C (s 0) * X : ℝ[X]) = X + C (s 0) := by
-        ext j
-        rcases j with _ | j
-        · simp
-        · rcases j with _ | j <;> simp
-      rw [hlinear]
-      rw [ih]
+      rw [multishiftJensenPolynomial, Fin.prod_univ_succ, Fin.prod_univ_succ]
+      conv_lhs => arg 1; rw [Nat.add_comm r 1]
+      change reflect (1 + r) ((1 + C (s 0) * X) *
+        multishiftJensenPolynomial (fun i : Fin r => s i.succ)) = _
+      rw [Polynomial.reflect_mul _ _ (by compute_degree)
+        (natDegree_multishiftJensenPolynomial_le _), ih]
+      rw [add_comm (1 : ℝ[X]), reflect_one_C_mul_X_add_one]
 
 /-- The monomial image of the multishift symbol is
 `X ^ (N - r) * ∏ i, (X + s i)`. -/
@@ -516,14 +440,8 @@ theorem _root_.RealRooted.IsPFPolynomial.multishiftDifferentialRecurrence_and_in
     intro i
     exact RealRooted.PreservesOrderedPFUpTo.multishiftDifferentialSymbol_removeNth hrN hs i hp hpdeg
   have hf : IsPFPolynomial f := (hpair 0).1
-  have hgpf : ∀ i, IsPFPolynomial (g i) := by
-    intro i
-    rcases (ha i).eq_or_lt with hzero | hpos
-    · have hai : a i = 0 := hzero.symm
-      change IsPFPolynomial (C (a i) * _)
-      rw [hai]
-      simpa using IsPFPolynomial.zero
-    · exact (hpair i).2.1.const_mul hpos
+  have hgpf (i) : IsPFPolynomial (g i) :=
+    (IsPFPolynomial.of_C_nonneg (ha i)).mul (hpair i).2.1
   have hfg : Interl f (∑ i, g i) := by
     apply Interl.finsetSum_left_of_nonneg f Finset.univ g
     · intro i _

@@ -68,20 +68,9 @@ private theorem weightedThreeState_coeff_support {rho e : ℝ}
           hRzero, hPzero, hDhigh⟩
       simp only [weightedThreeState, weightedThreeStateStep, C_0, C_1,
         zero_mul, one_mul, add_zero]
-      have hRnextnn : HasNonnegCoeffs
-          ((weightedThreeState rho 0 1 e n).R +
-            C rho * (weightedThreeState rho 0 1 e n).P +
-            (weightedThreeState rho 0 1 e n).D) :=
-        (hRnn.add ((hasNonnegCoeffs_C hrho).mul hPnn)).add
-          hDnn
-      have hPnextnn : HasNonnegCoeffs
-          ((weightedThreeState rho 0 1 e n).P +
-            (weightedThreeState rho 0 1 e n).D) := hPnn.add hDnn
-      have hDnextnn : HasNonnegCoeffs
-          (X * (weightedThreeState rho 0 1 e n).R +
-            (weightedThreeState rho 0 1 e n).D) :=
-        (hasNonnegCoeffs_X.mul hRnn).add hDnn
-      refine ⟨hRnextnn, hPnextnn, hDnextnn, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      refine ⟨(hRnn.add ((hasNonnegCoeffs_C hrho).mul hPnn)).add hDnn,
+        hPnn.add hDnn, (hasNonnegCoeffs_X.mul hRnn).add hDnn,
+        ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · intro k hk
         simp only [coeff_add, coeff_C_mul]
         by_cases hkn : k ≤ n / 2
@@ -249,15 +238,10 @@ negative. -/
 theorem weightedStripRow_root_neg {rho e : ℝ}
     (hrho : 0 ≤ rho) (he : e ≤ 1 / 2) (n : ℕ) {r : ℝ}
     (hr : (weightedStripRow rho e n).IsRoot r) : r < 0 := by
-  have hnonpos := roots_nonpos_of_hasNonnegCoeffs
-    (weightedStripRow_hasNonnegCoeffs hrho he n) r
+  exact roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+    (weightedStripRow_hasNonnegCoeffs hrho he n)
+    (by rw [weightedStripRow_coeff_zero]; norm_num) r
     ((mem_roots (weightedStripRow_hasPosLeadingCoeff hrho he n).ne_zero).mpr hr)
-  apply lt_of_le_of_ne hnonpos
-  intro hrzero
-  subst r
-  rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero,
-    weightedStripRow_coeff_zero] at hr
-  norm_num at hr
 
 /-- A strict sign-change grid with one gap per expected root proves that a
 normalized row splits with simple roots, all lying in the grid band.

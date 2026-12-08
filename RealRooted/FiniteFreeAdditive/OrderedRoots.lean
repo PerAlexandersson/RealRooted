@@ -6,16 +6,15 @@ import RealRooted.FiniteFreeAdditive.RootWindow
 import RealRooted.Linear
 public import RealRooted.OrderedRoots
 import RealRooted.OperatorInterlacingUpgrade.RootOrder
-import RealRooted.OperatorPreservesInterlacing
+import RealRooted.FiniteFreeAdditive.Stability
 public import RealRooted.RootLocation.Basic
 
 /-!
 # Ordered roots of finite-free additive convolution
 
 This module proves the coordinatewise Weyl bounds for finite-free additive
-convolution.  Convolution by a fixed split polynomial preserves full-degree
-one-root moves; the orientation left ambiguous by Obreschkoff's theorem is
-resolved by the additive formula for the sum of the roots.
+convolution. Convolution by a fixed split polynomial preserves full-degree
+one-root moves by monic normalization and the general directed interlacing theorem.
 -/
 
 public section
@@ -26,140 +25,44 @@ noncomputable section
 
 namespace RealRooted
 
-private theorem finiteFreeAdditiveConvolution_add_right
-    (d : ℕ) (p q r : ℝ[X]) :
-    finiteFreeAdditiveConvolution d p (q + r) =
-      finiteFreeAdditiveConvolution d p q +
-        finiteFreeAdditiveConvolution d p r := by
-  ext j
-  simp only [coeff_add, coeff_finiteFreeAdditiveConvolution]
-  split_ifs
-  · simp only [finiteFreeAdditiveConvolutionCoeff, coeff_add, mul_add,
-      Finset.sum_add_distrib]
-  · simp
-
-private def finiteFreeAdditiveConvolutionRightLinearMap
-    (d : ℕ) (p : ℝ[X]) : ℝ[X] →ₗ[ℝ] ℝ[X] where
-  toFun q := finiteFreeAdditiveConvolution d p q
-  map_add' q r := finiteFreeAdditiveConvolution_add_right d p q r
-  map_smul' c q := by
-    simpa [smul_eq_C_mul] using
-      finiteFreeAdditiveConvolution_C_mul_right d c p q
-
-private theorem finiteFreeAdditiveConvolutionGamma_zero_one
-    (d : ℕ) :
-    finiteFreeAdditiveConvolutionGamma d 0 1 = 1 := by
-  unfold finiteFreeAdditiveConvolutionGamma
-  simp only [Nat.sub_zero]
-  have hfac : ((d.factorial : ℕ) : ℝ) ≠ 0 := by positivity
-  have hpred : (((d - 1).factorial : ℕ) : ℝ) ≠ 0 := by positivity
-  field_simp
-
-private theorem finiteFreeAdditiveConvolution_coeff_pred
-    {d : ℕ} (hd : d ≠ 0) (p q : ℝ[X]) :
-    (finiteFreeAdditiveConvolution d p q).coeff (d - 1) =
-      p.coeff (d - 1) * q.coeff d + p.coeff d * q.coeff (d - 1) := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd
-  rw [coeff_finiteFreeAdditiveConvolution_of_le _ _ _ (by lia)]
-  rw [show d.succ - (d.succ - 1) = 1 by lia]
-  simp only [finiteFreeAdditiveConvolutionCoeff, Finset.sum_range_succ,
-    Finset.sum_range_zero, zero_add, Nat.sub_zero, Nat.sub_self]
-  rw [finiteFreeAdditiveConvolutionGamma_zero_one,
-    finiteFreeAdditiveConvolutionGamma_symm,
-    finiteFreeAdditiveConvolutionGamma_zero_one]
-  simp
-  ring
-
-private theorem roots_sum_finiteFreeAdditiveConvolution
-    {d : ℕ} (hd : d ≠ 0) {p q : ℝ[X]}
-    (hpd : p.natDegree = d) (hqd : q.natDegree = d)
-    (hp : p.Splits) (hq : q.Splits)
-    (hout : (finiteFreeAdditiveConvolution d p q).Splits) :
-    (finiteFreeAdditiveConvolution d p q).roots.sum =
-      p.roots.sum + q.roots.sum := by
-  have hp0 : p ≠ 0 := by
-    intro hp0
-    simp [hp0] at hpd
-    exact hd hpd.symm
-  have hq0 : q ≠ 0 := by
-    intro hq0
-    simp [hq0] at hqd
-    exact hd hqd.symm
-  have houtdeg := natDegree_finiteFreeAdditiveConvolution_eq d hpd hqd hp0 hq0
-  have hp_vieta := hp.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  have hq_vieta := hq.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  have hout_vieta := hout.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  rw [Polynomial.nextCoeff, hpd, Polynomial.leadingCoeff, hpd] at hp_vieta
-  rw [Polynomial.nextCoeff, hqd, Polynomial.leadingCoeff, hqd] at hq_vieta
-  rw [Polynomial.nextCoeff, houtdeg, Polynomial.leadingCoeff, houtdeg,
-    finiteFreeAdditiveConvolution_coeff_pred hd,
-    coeff_finiteFreeAdditiveConvolution_top] at hout_vieta
-  simp only [hd, ↓reduceIte] at hp_vieta hq_vieta hout_vieta
-  have hp_top : p.coeff d ≠ 0 := by
-    rw [← hpd, Polynomial.coeff_natDegree]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hp0
-  have hq_top : q.coeff d ≠ 0 := by
-    rw [← hqd, Polynomial.coeff_natDegree]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hq0
-  apply mul_left_cancel₀ (mul_ne_zero hp_top hq_top)
-  calc
-    p.coeff d * q.coeff d *
-          (finiteFreeAdditiveConvolution d p q).roots.sum =
-        -(p.coeff (d - 1) * q.coeff d +
-          p.coeff d * q.coeff (d - 1)) := by
-      linarith
-    _ = p.coeff d * q.coeff d * (p.roots.sum + q.roots.sum) := by
-      rw [hp_vieta, hq_vieta]
-      ring
-
 private theorem finiteFreeAdditiveConvolution_preservesFullDegreeRootMoves
     {d : ℕ} (hd : d ≠ 0) {p : ℝ[X]}
     (hpd : p.natDegree = d) (hp : p.Splits) :
     PreservesFullDegreeRootMoves d
       (fun q => finiteFreeAdditiveConvolution d p q) := by
-  have hp0 : p ≠ 0 := by
-    intro hp0
-    simp [hp0] at hpd
-    exact hd hpd.symm
+  classical
+  have hp0 : p ≠ 0 := ne_zero_of_natDegree_gt (by rw [hpd]; exact Nat.pos_of_ne_zero hd)
   constructor
   · intro q hqd
-    have hq0 : q ≠ 0 := by
-      intro hq0
-      simp [hq0] at hqd
-      exact hd hqd.symm
-    exact natDegree_finiteFreeAdditiveConvolution_eq d hpd hqd hp0 hq0
+    exact natDegree_finiteFreeAdditiveConvolution_eq d hpd hqd hp0
+      (ne_zero_of_natDegree_gt (by rw [hqd]; exact Nat.pos_of_ne_zero hd))
   · intro f g hfd hgd hfg
-    have hf0 : f ≠ 0 := hfg.1.1
-    have hg0 : g ≠ 0 := hfg.2.1.1
-    have hTf0 := finiteFreeAdditiveConvolution_ne_zero_of_natDegree_eq
-      d hpd hfd hp0 hf0
-    have hTg0 := finiteFreeAdditiveConvolution_ne_zero_of_natDegree_eq
-      d hpd hgd hp0 hg0
-    have hTfdeg := natDegree_finiteFreeAdditiveConvolution_eq
-      d hpd hfd hp0 hf0
-    have hTgdeg := natDegree_finiteFreeAdditiveConvolution_eq
-      d hpd hgd hp0 hg0
-    have horient := interl_or_reverse_map_of_pencil
-      (T := finiteFreeAdditiveConvolutionRightLinearMap d p)
-      (allComboRealRooted_of_strictInterl hfg) (fun a b hab => by
-        apply Or.inr
-        apply splits_finiteFreeAdditiveConvolution d hp hab.2 hpd.le
-        exact (Polynomial.natDegree_add_le _ _).trans <| max_le
-          ((Polynomial.natDegree_C_mul_le a f).trans hfd.le)
-          ((Polynomial.natDegree_C_mul_le b g).trans hgd.le))
-    rcases horient with hforward | hreverse
-    · exact hforward.toStrictInterl_of_ne hTf0 hTg0
-    · have hreverse' := hreverse.toStrictInterl_of_ne hTg0 hTf0
-      change StrictInterl (finiteFreeAdditiveConvolution d p g)
-        (finiteFreeAdditiveConvolution d p f) at hreverse'
-      apply hreverse'.of_reverse_of_roots_sum_le
-        (hTfdeg.trans hTgdeg.symm)
-      rw [roots_sum_finiteFreeAdditiveConvolution hd hpd hfd hp hfg.1.2
-          (splits_finiteFreeAdditiveConvolution d hp hfg.1.2 hpd.le hfd.le),
-        roots_sum_finiteFreeAdditiveConvolution hd hpd hgd hp hfg.2.1.2
-          (splits_finiteFreeAdditiveConvolution d hp hfg.2.1.2 hpd.le hgd.le)]
-      exact add_le_add_right
-        (hfg.roots_sum_le_of_sameDegree (hfd.trans hgd.symm)) _
+    have hlp := leadingCoeff_ne_zero.mpr hp0
+    have hlf := leadingCoeff_ne_zero.mpr hfg.1.1
+    have hlg := leadingCoeff_ne_zero.mpr hfg.2.1.1
+    have hnorm (q : ℝ[X]) (hq : q ≠ 0) :
+        normalize q = C q.leadingCoeff⁻¹ * q := by
+      rw [normalize_apply, Polynomial.coe_normUnit_of_ne_zero hq, mul_comm]
+    have hfg' : StrictInterl (normalize f) (normalize g) := by
+      rw [hnorm f hfg.1.1, hnorm g hfg.2.1.1]
+      exact (hfg.C_mul_left (inv_ne_zero hlf)).C_mul_right (inv_ne_zero hlg)
+    have hs := strictInterl_finiteFreeAdditiveConvolution_right (D := d)
+      (monic_normalize hp0) (by rw [hnorm p hp0]; exact hp.C_mul _)
+      (by rw [natDegree_normalize, hpd])
+      (by rw [natDegree_normalize, hgd]) (by rw [natDegree_normalize, hfd]) hfg'
+      (hasPosLeadingCoeff_of_monic (monic_normalize hfg.2.1.1))
+      (hasPosLeadingCoeff_of_monic (monic_normalize hfg.1.1))
+    have hscale (q : ℝ[X]) :
+        C (q.leadingCoeff * p.leadingCoeff) *
+            finiteFreeAdditiveConvolution d (normalize q) (normalize p) =
+          finiteFreeAdditiveConvolution d q p := by
+      rw [map_mul, mul_assoc, ← finiteFreeAdditiveConvolution_C_mul_right,
+        ← finiteFreeAdditiveConvolution_C_mul_left,
+        leadingCoeff_mul_normalize, leadingCoeff_mul_normalize]
+    have hs' := (hs.C_mul_left (mul_ne_zero hlf hlp)).C_mul_right (mul_ne_zero hlg hlp)
+    rw [hscale, hscale, finiteFreeAdditiveConvolution_comm d f,
+      finiteFreeAdditiveConvolution_comm d g] at hs'
+    exact hs'
 
 private theorem finiteFreeAdditiveConvolution_X_pow_right
     (d : ℕ) {p : ℝ[X]} (hpd : p.natDegree ≤ d) :

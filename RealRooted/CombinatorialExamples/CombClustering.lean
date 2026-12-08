@@ -20,6 +20,7 @@ import RealRooted.Toeplitz.SignedPerturbation.Factorization
 import RealRooted.Toeplitz.RowDifferenceDeterminant
 import RealRooted.Basic.AffineInterlacing
 import RealRooted.Mathlib.Algebra.Polynomial.Degree.Lemmas
+import RealRooted.Mathlib.Algebra.Polynomial.Reverse
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Tactic
 
@@ -358,19 +359,22 @@ private theorem row_eq_det_one_add (K : ℝ[X]) (n : ℕ) :
       exact h.symm
     rw [← hmul, Matrix.det_mul, hU, mul_one]
 
-private theorem spectralMatrix_adjacent {K : ℝ[X]} (hK : IsPFPolynomial K)
+private theorem spectralMatrix_adjacent {K : ℝ[X]} (hK : HasNonnegCoeffs K)
     (hzero : 0 < K.coeff 0) (hone : 0 < K.coeff 1) (n : ℕ) :
     (∀ i : Fin n, 0 < spectralMatrix K (n + 1) i.castSucc i.succ) ∧
       ∀ i : Fin n, 0 < spectralMatrix K (n + 1) i.succ i.castSucc := by
-  have hL := lowerSection_totallyNonneg hK (n + 1)
-  have hU := upperSection_totallyNonneg (n + 1)
   have hbound (i j k : Fin (n + 1)) :
       lowerSection K (n + 1) i k * upperSection (n + 1) k j ≤
         spectralMatrix K (n + 1) i j := by
     rw [spectralMatrix, Matrix.mul_apply]
     exact Finset.single_le_sum
       (f := fun l => lowerSection K (n + 1) i l * upperSection (n + 1) l j)
-      (fun l _ => mul_nonneg (hL.nonneg i l) (hU.nonneg l j)) (Finset.mem_univ k)
+      (fun l _ => mul_nonneg (by
+        simp only [lowerSection_apply]
+        split_ifs
+        · exact hK _
+        · exact le_rfl)
+        ((upperSection_totallyNonneg _).nonneg l j)) (Finset.mem_univ k)
   constructor
   · intro i
     have h := hbound i.castSucc i.succ i.castSucc
@@ -395,7 +399,8 @@ private theorem spectralMatrix_strict {K : ℝ[X]} (hK : IsPFPolynomial K)
       (∀ x : ℝ, ¬((spectralMatrix K n).charpoly.IsRoot x ∧
         (spectralMatrix K (n + 1)).charpoly.IsRoot x)) ∧
       ∀ x ∈ (spectralMatrix K (n + 1)).charpoly.roots, 0 < x := by
-  obtain ⟨hsuper, hsub⟩ := spectralMatrix_adjacent hK (by rw [hzero]; norm_num) hone n
+  obtain ⟨hsuper, hsub⟩ :=
+    spectralMatrix_adjacent hK.hasNonnegCoeffs (by rw [hzero]; norm_num) hone n
   obtain ⟨hi, -, -, hno, hpos⟩ :=
     (spectralMatrix_totallyNonneg hK (n + 1)).leading_charpoly_strictInterlaces
       (by rw [spectralMatrix_det hzero]; norm_num) hsuper hsub
@@ -404,20 +409,8 @@ private theorem spectralMatrix_strict {K : ℝ[X]} (hK : IsPFPolynomial K)
 
 private theorem reverse_comp_neg (p : ℝ[X]) :
     (p.comp (-X)).reverse = C ((-1 : ℝ) ^ p.natDegree) * p.reverse.comp (-X) := by
-  have hd : (p.comp (-X)).natDegree = p.natDegree := Polynomial.natDegree_comp_neg_X p
-  ext k
-  simp only [Polynomial.coeff_C_mul, Polynomial.coeff_comp_neg_X, Polynomial.coeff_reverse, hd]
-  rcases le_or_gt k p.natDegree with hk | hk
-  · rw [Polynomial.revAt_le hk]
-    have hpow : (-1 : ℝ) ^ p.natDegree = (-1) ^ (p.natDegree - k) * (-1) ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk]
-    have hsq : (-1 : ℝ) ^ k * (-1) ^ k = 1 := by
-      rw [← mul_pow]
-      norm_num
-    rw [hpow]
-    linear_combination (-(p.coeff (p.natDegree - k) * (-1) ^ (p.natDegree - k))) * hsq
-  · rw [Polynomial.revAt_eq_self_of_lt hk, Polynomial.coeff_eq_zero_of_natDegree_lt hk]
-    ring
+  simpa only [Polynomial.reverse, Polynomial.natDegree_comp_neg_X] using
+    (Polynomial.reflect_comp_neg_X_of_natDegree_le (le_refl p.natDegree))
 
 private theorem row_eq_signed_reverse (K : ℝ[X]) (n : ℕ) :
     row K n = C ((-1 : ℝ) ^ n) *
@@ -771,29 +764,20 @@ private theorem shiftedMatrix_det (n : ℕ) : (shiftedMatrix n).det ≠ 0 := by
 private theorem shiftedMatrix_adjacent (n : ℕ) :
     (∀ i : Fin n, 0 < shiftedMatrix (n + 1) i.castSucc i.succ) ∧
       ∀ i : Fin n, 0 < shiftedMatrix (n + 1) i.succ i.castSucc := by
-  have hpositive (i j k : Fin (n + 1)) (h1 : 0 < shiftedSection (n + 1) i k)
-      (h2 : k ≤ j) : 0 < shiftedMatrix (n + 1) i j := by
-    rw [shiftedMatrix_eq, Matrix.mul_apply]
-    apply Finset.sum_pos'
-    · intro l _
-      exact mul_nonneg ((shiftedSection_tnn _).nonneg i l)
-        ((upperSection_totallyNonneg _).nonneg l j)
-    · exact ⟨k, Finset.mem_univ k, by simpa [upperSection, h2] using h1⟩
+  have hK : HasNonnegCoeffs (kernel 4) := by
+    intro i
+    simp only [kernel, Polynomial.coeff_add, Polynomial.coeff_one,
+      Polynomial.coeff_ofNat_mul, Polynomial.coeff_X, Polynomial.coeff_X_pow]
+    positivity
+  obtain ⟨ha, hb⟩ := spectralMatrix_adjacent hK
+    (by rw [kernel_four_coeff.1]; norm_num) (by rw [kernel_four_coeff.2]; norm_num) n
   constructor
   · intro i
-    apply hpositive _ _ i.castSucc _ Fin.castSucc_lt_succ.le
-    change 0 < toeplitz shiftedKernel.coeff (i.val + 1) i.val
-    rw [toeplitz_apply, ite_eq_left (show i.val ≤ i.val + 1 by lia),
-      show i.val + 1 - i.val = 0 + 1 by lia,
-      shiftedKernel_coeff_succ, kernel_four_coeff.1]
-    norm_num
+    simpa [shiftedMatrix, Matrix.scalar_apply, Matrix.diagonal_apply,
+      Fin.castSucc_lt_succ.ne] using ha i
   · intro i
-    apply hpositive _ _ i.castSucc _ le_rfl
-    change 0 < toeplitz shiftedKernel.coeff (i.val + 1 + 1) i.val
-    rw [toeplitz_apply, ite_eq_left (show i.val ≤ i.val + 1 + 1 by lia),
-      show i.val + 1 + 1 - i.val = 1 + 1 by lia,
-      shiftedKernel_coeff_succ, kernel_four_coeff.2]
-    norm_num
+    simpa [shiftedMatrix, Matrix.scalar_apply, Matrix.diagonal_apply,
+      Fin.castSucc_lt_succ.ne'] using hb i
 
 private theorem shiftedMatrix_leading (n : ℕ) :
     (shiftedMatrix (n + 1)).submatrix Fin.castSucc Fin.castSucc = shiftedMatrix n := by

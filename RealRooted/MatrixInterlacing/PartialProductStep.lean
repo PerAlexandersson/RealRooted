@@ -121,23 +121,15 @@ theorem partialProductMatrix_action_succ (r : ℕ → ℝ) {m i : ℕ} (hi : i +
       C (r (i + 1)) * (∑ j, C (partialProductMatrix r m N ⟨i + 1, hi⟩ j) * f j) +
         C N * f ⟨i + 1, by lia⟩ := by
   classical
-  have hterm (j : Fin (m + 1)) :
-      C (partialProductMatrix r m N ⟨i, by lia⟩ j) * f j =
-        C (r (i + 1)) * (C (partialProductMatrix r m N ⟨i + 1, hi⟩ j) * f j) +
-          if j = ⟨i + 1, by lia⟩ then C N * f j else 0 := by
-    rw [partialProductMatrix_row_succ r hi N j]
-    have hj : (j : ℕ) = i + 1 ↔ j = (⟨i + 1, by lia⟩ : Fin (m + 1)) := by
-      constructor
-      · intro h
-        exact Fin.ext h
-      · exact fun h => congrArg Fin.val h
-    by_cases h : j = (⟨i + 1, by lia⟩ : Fin (m + 1))
-    · simp only [ite_eq_left h, ite_eq_left (hj.mpr h), map_add, map_mul]
-      ring
-    · have h' : (j : ℕ) ≠ i + 1 := fun heq => h (hj.mp heq)
-      simp only [ite_eq_right h, ite_eq_right h', map_mul, add_zero]
-      ring
-  simp_rw [hterm]
-  simp [sum_add_distrib, mul_sum]
+  simp_rw [partialProductMatrix_row_succ r hi N, map_add, map_mul, add_mul]
+  simp only [mul_assoc]
+  rw [sum_add_distrib, ← mul_sum]
+  congr 1
+  rw [sum_eq_single (⟨i + 1, by lia⟩ : Fin (m + 1))]
+  · simp
+  · intro j _ hj
+    have hj' : (j : ℕ) ≠ i + 1 := fun h => hj (Fin.ext h)
+    simp [hj']
+  · simp
 
 end RealRooted

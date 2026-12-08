@@ -54,24 +54,8 @@ theorem characteristicScale_pos {rho r : ℝ} (hr : 0 < r) (hrrho : r < rho) :
 theorem characteristicScale_strictMonoOn {rho : ℝ} :
     StrictMonoOn (characteristicScale rho) (Set.Ioo 0 rho) := by
   intro x hx y hy hxy
-  rw [characteristicScale, characteristicScale,
-    div_lt_div_iff₀ (sub_pos.mpr hx.2) (sub_pos.mpr hy.2)]
-  rw [← sub_pos]
-  have hfactor :
-      y ^ 3 * (rho - x) - x ^ 3 * (rho - y) =
-        (y - x) * (rho * (y ^ 2 + x * y + x ^ 2) - x * y * (x + y)) := by
-    ring
-  rw [hfactor]
-  have hxypos : 0 < x * y := mul_pos hx.1 hy.1
-  have hsum : 0 < y ^ 2 + x * y + x ^ 2 := by
-    nlinarith [sq_nonneg x, sq_nonneg y]
-  have hupper :
-      y * (y ^ 2 + x * y + x ^ 2) <
-        rho * (y ^ 2 + x * y + x ^ 2) :=
-    mul_lt_mul_of_pos_right hy.2 hsum
-  have hlower : x * y * (x + y) < y * (y ^ 2 + x * y + x ^ 2) := by
-    nlinarith [pow_pos hy.1 3]
-  exact mul_pos (sub_pos.mpr hxy) (sub_pos.mpr (hlower.trans hupper))
+  exact div_lt_div₀ (pow_lt_pow_left₀ hxy hx.1.le (by decide : 3 ≠ 0))
+    (sub_le_sub_left hxy.le rho) (pow_nonneg hy.1.le 3) (sub_pos.mpr hy.2)
 
 /-- Every `s > 0` has a unique characteristic parameter `r` in `(0,rho)`.
 
@@ -88,17 +72,15 @@ theorem existsUnique_characteristicScale_eq {rho s : ℝ}
     dsimp [f]
     constructor <;> nlinarith [mul_pos hs hrho, pow_pos hrho 3]
   obtain ⟨r, hr, hfr⟩ := intermediate_value_Icc hrho.le hf.continuousOn hzero
-  have hrpos : 0 < r := by
-    rcases hr.1.eq_or_lt with rfl | hrpos
-    · dsimp [f] at hfr
-      nlinarith [mul_pos hs hrho]
-    · exact hrpos
-  have hrrho : r < rho := by
-    rcases hr.2.eq_or_lt with h | h
-    · subst r
-      dsimp [f] at hfr
-      nlinarith [pow_pos hrho 3]
-    · exact h
+  have hrpos : 0 < r := hr.1.lt_of_ne (by
+    rintro rfl
+    dsimp [f] at hfr
+    nlinarith [mul_pos hs hrho])
+  have hrrho : r < rho := hr.2.lt_of_ne (by
+    intro h
+    subst r
+    dsimp [f] at hfr
+    nlinarith [pow_pos hrho 3])
   have hscale : characteristicScale rho r = s := by
     rw [characteristicScale, div_eq_iff (sub_ne_zero.mpr hrrho.ne')]
     dsimp [f] at hfr
@@ -501,44 +483,18 @@ region, are `2Q_4 = 2+8X+X^2` and `8Q_5 = 8+60X+23X^2`. -/
 theorem weightedStripRow_one_fourth_half_example :
     2 * weightedStripRow (1 / 4) (1 / 2) 4 = 2 + 8 * X + X ^ 2 ∧
       8 * weightedStripRow (1 / 4) (1 / 2) 5 = 8 + 60 * X + 23 * X ^ 2 := by
+  have hhalf : (2 : ℝ[X]) * C (1 / 2 : ℝ) = 1 := by
+    change C (2 : ℝ) * C (1 / 2 : ℝ) = C 1
+    rw [← C_mul]
+    norm_num
+  have hquarter : (4 : ℝ[X]) * C (1 / 4 : ℝ) = 1 := by
+    change C (4 : ℝ) * C (1 / 4 : ℝ) = C 1
+    rw [← C_mul]
+    norm_num
   norm_num [weightedStripRow, weightedThreeState, weightedThreeStateStep]
   constructor
-  · have hx :
-        (12 : ℝ[X]) * C (1 / 2 : ℝ) + 8 * C (1 / 4 : ℝ) = 8 := by
-      change C (12 : ℝ) * C (1 / 2 : ℝ) + C 8 * C (1 / 4 : ℝ) = C 8
-      rw [← C_mul, ← C_mul, ← C_add]
-      norm_num
-    have hx2 : (2 : ℝ[X]) * C (1 / 2 : ℝ) = 1 := by
-      change C (2 : ℝ) * C (1 / 2 : ℝ) = C 1
-      rw [← C_mul]
-      norm_num
-    calc
-      _ = 2 + X * (12 * C (1 / 2 : ℝ) + 8 * C (1 / 4 : ℝ)) +
-          X ^ 2 * (2 * C (1 / 2 : ℝ)) := by ring
-      _ = _ := by
-        rw [hx, hx2]
-        ring
-  · have hx :
-        (80 : ℝ[X]) * C (1 / 2 : ℝ) + 80 * C (1 / 4 : ℝ) = 60 := by
-      change C (80 : ℝ) * C (1 / 2 : ℝ) + C 80 * C (1 / 4 : ℝ) = C 60
-      rw [← C_mul, ← C_mul, ← C_add]
-      norm_num
-    have hx2 :
-        (40 : ℝ[X]) * C (1 / 2 : ℝ) +
-            8 * C (1 / 2 : ℝ) * C (1 / 4 : ℝ) +
-          8 * C (1 / 4 : ℝ) = 23 := by
-      change C (40 : ℝ) * C (1 / 2 : ℝ) +
-          C 8 * C (1 / 2 : ℝ) * C (1 / 4 : ℝ) +
-        C 8 * C (1 / 4 : ℝ) = C 23
-      rw [← C_mul, ← C_mul, ← C_mul, ← C_mul, ← C_add, ← C_add]
-      norm_num
-    calc
-      _ = 8 + X * (80 * C (1 / 2 : ℝ) + 80 * C (1 / 4 : ℝ)) +
-          X ^ 2 * (40 * C (1 / 2 : ℝ) +
-            8 * C (1 / 2 : ℝ) * C (1 / 4 : ℝ) + 8 * C (1 / 4 : ℝ)) := by
-        ring
-      _ = _ := by
-        rw [hx, hx2]
-        ring
+  · linear_combination (6 * X + X ^ 2) * hhalf + 2 * X * hquarter
+  · linear_combination (40 * X + 21 * X ^ 2) * hhalf +
+      (20 * X + 2 * X ^ 2 + 2 * C (1 / 2 : ℝ) * X ^ 2) * hquarter
 
 end RealRooted

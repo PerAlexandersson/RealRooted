@@ -9,7 +9,7 @@ import RealRooted.Mathlib.Algebra.Polynomial.Reverse
 import RealRooted.Mathlib.Algebra.Polynomial.Splits.Complex
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
 import RealRooted.ObreschkoffConverse.DegreeGap
-import RealRooted.SameDegreeDerivative
+import RealRooted.RootLocation.Derivative
 import Mathlib.Algebra.Polynomial.Taylor
 
 /-!
@@ -266,30 +266,6 @@ theorem schurSzegoReduction_eq_reflect_iterate_derivative {D m : ℕ} (hmD : m �
     rw [coeff_schurSzegoReduction, ite_eq_right hkm, coeff_C_mul,
       coeff_eq_zero_of_natDegree_lt (houtdeg.trans_lt (Nat.lt_of_not_ge hkm))]
     simp
-
-/-- Iterated differentiation preserves a closed root interval as long as the derivative is not
-taken past the degree. -/
-private theorem IsRealRootedIn.iterate_derivative_Icc {p : ℝ[X]} {u v : ℝ}
-    (hp : IsRealRootedIn (Icc u v) p) {r : ℕ} (hr : r ≤ p.natDegree) :
-    IsRealRootedIn (Icc u v) ((derivative^[r]) p) := by
-  induction r generalizing p with
-  | zero => simpa using hp
-  | succ r ih =>
-      rw [Function.iterate_succ_apply']
-      have hrp : r ≤ p.natDegree := by lia
-      have hq := ih hp hrp
-      have hqdeg : (derivative^[r] p).natDegree = p.natDegree - r :=
-        natDegree_iterate_derivative_eq_sub hp.ne_zero hrp
-      have hqdeg0 : (derivative^[r] p).natDegree ≠ 0 := by lia
-      refine ⟨(derivative_ne_zero.mpr hqdeg0), hq.splits.derivative, ?_⟩
-      by_cases hqdeg2 : 2 ≤ (derivative^[r] p).natDegree
-      · exact roots_derivative_mem_Icc_of_roots_mem_Icc hq.splits hqdeg2
-          fun x hx => hq.mem_of_mem_roots hx
-      · have hderdeg : (derivative (derivative^[r] p)).natDegree = 0 := by
-          rw [(derivative^[r] p).natDegree_derivative]
-          lia
-        rw [eq_C_of_natDegree_eq_zero hderdeg]
-        simp
 
 /-- The reduced factor has the same root interval as the original factor and exact degree `m`.
 The interval is bounded away from zero so reversal preserves the degree at both ends. -/

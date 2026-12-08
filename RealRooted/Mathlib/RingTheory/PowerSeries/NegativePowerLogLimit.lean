@@ -28,7 +28,7 @@ theorem coeff_coeff_subst_binomialSeries_neg_eq_sum_range
     (coeff n (subst G (binomialSeries ℝ[X] (-a)))).coeff k =
       ∑ j ∈ Finset.range (n + 1),
         ((-1 : ℝ) ^ j * Ring.multichoose a j) * (coeff n (G ^ j)).coeff k := by
-  rw [coeff_subst_eq_sum_range G _ hG n, Polynomial.finsetSum_coeff]
+  rw [coeff_subst_eq_sum_range_mul G _ hG n, Polynomial.finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro j _
   simp only [binomialSeries_coeff, smul_mul_assoc, one_mul, AddMonoidAlgebra.coeff_smul_apply,
@@ -81,7 +81,7 @@ theorem tendsto_coeff_coeff_subst_binomialSeries_neg_div
   have htarget : (coeff n (-logOf H)).coeff k = ∑ j ∈ s, d j / (j : ℝ) := by
     have hG : constantCoeff (H - 1) = 0 := by simp [hH]
     rw [map_neg, Polynomial.coeff_neg, logOf_eq,
-      coeff_subst_eq_sum_range (H - 1) _ hG n, Polynomial.finsetSum_coeff,
+      coeff_subst_eq_sum_range_mul (H - 1) _ hG n, Polynomial.finsetSum_coeff,
       ← Finset.sum_neg_distrib]
     have hzero : -(coeff 0 (log ℝ[X]) * coeff n ((H - 1) ^ (0 : ℕ))).coeff k = 0 := by
       simp

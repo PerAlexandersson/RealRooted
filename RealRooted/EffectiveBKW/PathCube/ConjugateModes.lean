@@ -5,6 +5,7 @@ public import RealRooted.EffectiveBKW.PathCube.ResidueBound
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.Ring
 
 /-!
@@ -29,14 +30,8 @@ noncomputable def cubicPolynomial (u v w : ℝ) : Polynomial ℂ :=
 
 private theorem natDegree_cubicPolynomial_le (u v w : ℝ) :
     (cubicPolynomial u v w).natDegree ≤ 3 := by
-  apply (Polynomial.natDegree_add_le _ _).trans
-  apply max_le
-  · apply (Polynomial.natDegree_add_le _ _).trans
-    apply max_le
-    · apply (Polynomial.natDegree_add_le _ _).trans
-      exact max_le (by simp) ((Polynomial.natDegree_C_mul_le _ _).trans (by simp))
-    · exact (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
-  · exact (Polynomial.natDegree_C_mul_le _ _).trans (by simp)
+  unfold cubicPolynomial
+  compute_degree
 
 private theorem residue_conjugate (a c x y u v w : ℝ) :
     residue (normalizedRoots a c x y) (cubicPolynomial u v w) 1 =
@@ -107,14 +102,8 @@ theorem coeff_re_sub_pair_eq {a c x y u v w : ℝ}
   rw [residue_conjugate, residue_real_two hx, residue_real_three hy]
   have hconj : ((a : ℂ) - c * Complex.I) ^ n =
       starRingEnd ℂ (((a : ℂ) + c * Complex.I) ^ n) := by simp [sub_eq_add_neg]
-  have hpair :
-      (starRingEnd ℂ (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 0) *
-        ((a : ℂ) - c * Complex.I) ^ n).re =
-      (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 0 *
-        ((a : ℂ) + c * Complex.I) ^ n).re := by
-    rw [hconj, ← map_mul]
-    rfl
-  simp only [Complex.add_re, hpair, ← Complex.ofReal_pow, ← Complex.ofReal_mul,
+  simp only [Complex.add_re, hconj, ← map_mul, Complex.conj_re,
+    ← Complex.ofReal_pow, ← Complex.ofReal_mul,
     Complex.ofReal_re, Complex.zero_re, modeRemainder]
   ring
 

@@ -13,6 +13,8 @@ import RealRooted.BernsteinCone
 import RealRooted.BrandenLeite.ChainPolynomial
 import RealRooted.MaWang.DerivativeStep
 import RealRooted.Mathlib.Algebra.Polynomial.CayleyTransform.Algebra
+import RealRooted.Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Algebra.Polynomial.RingDivision
 
 /-!
 # Euler shifts through the f-polynomial transform
@@ -114,6 +116,12 @@ theorem fPolynomial_theta_add_C_mul {p : ℝ[X]} {n : ℕ}
       ring
     rw [fPolynomial_add, fPolynomial_C_mul, theta, fPolynomial_X_mul_succ]
     linear_combination -X * hder
+
+/-- The `thetaPlusOne` specialization of the Euler/f-polynomial conjugacy. -/
+theorem fPolynomial_thetaPlusOne {p : ℝ[X]} {n : ℕ} (hdeg : p.natDegree ≤ n) :
+    fPolynomial n (thetaPlusOne p) = (1 - C (n : ℝ) * X) * fPolynomial n p +
+      X * (1 + X) * (fPolynomial n p).derivative := by
+  simpa only [thetaPlusOne, map_one, one_mul] using fPolynomial_theta_add_C_mul hdeg 1
 
 /-- Every real affine Euler shift of a PF polynomial splits over the reals. -/
 theorem splits_theta_add_C_mul {p : ℝ[X]} (hp : IsPFPolynomial p) (a : ℝ) :
@@ -264,6 +272,82 @@ theorem intervalEulerOperator_degree_pos_strictInterl
       (by rw [hout]; exact hFpos) hpos hroot_lo hroot_hi
   rw [hout]
   exact ⟨hFdeg, hFpos, by simpa only [hout] using hinter⟩
+
+/-- Factoring out the full root power proves preservation whenever the residual
+Euler multiplier is nonzero. -/
+private theorem rootMultiplicity_linear_mul_derivative_add
+    {p A B : ℝ[X]} {t : ℝ} (hp : p ≠ 0)
+    (h : A.eval t + (p.rootMultiplicity t : ℝ) * B.eval t ≠ 0) :
+    (A * p + (X - C t) * B * p.derivative).rootMultiplicity t =
+      p.rootMultiplicity t := by
+  obtain ⟨q, hq, hqnot⟩ := p.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hp t
+  have hqeval : q.eval t ≠ 0 := fun hzero => hqnot (dvd_iff_isRoot.mpr hzero)
+  let m := p.rootMultiplicity t
+  let r := (A + C (m : ℝ) * B) * q + (X - C t) * B * q.derivative
+  have hreval : r.eval t ≠ 0 := by
+    change ((A + C (m : ℝ) * B) * q + (X - C t) * B * q.derivative).eval t ≠ 0
+    simpa only [eval_add, eval_mul, eval_C, eval_sub, eval_X, sub_self,
+      zero_mul, zero_add, add_zero] using mul_ne_zero h hqeval
+  have hr0 : r ≠ 0 := fun hr => hreval (by rw [hr, eval_zero])
+  have hfactor : A * p + (X - C t) * B * p.derivative = (X - C t) ^ m * r := by
+    change p = (X - C t) ^ m * q at hq
+    rw [hq, derivative_mul, derivative_X_sub_C_pow]
+    dsimp only [r]
+    cases m with
+    | zero => simp only [pow_zero, Nat.cast_zero, map_zero, zero_mul, zero_add]; ring
+    | succ k => simp only [Nat.succ_sub_one, pow_succ]; ring
+  rw [hfactor, mul_comm, rootMultiplicity_mul_X_sub_C_pow hr0,
+    rootMultiplicity_eq_zero hreval, zero_add]
+
+/-- A positive interval Euler parameter preserves the multiplicity at zero,
+without any splitting or root-location hypotheses. -/
+theorem intervalEulerOperator_rootMultiplicity_zero {p : ℝ[X]} (n : ℕ)
+    {a : ℝ} (ha : 0 < a) :
+    ((C a - C (n : ℝ) * X) * p +
+      X * (1 + X) * p.derivative).rootMultiplicity 0 = p.rootMultiplicity 0 := by
+  by_cases hp : p = 0
+  · simp only [hp, mul_zero, derivative_zero, add_zero]
+  · have h := rootMultiplicity_linear_mul_derivative_add
+      (p := p) (A := C a - C (n : ℝ) * X) (B := 1 + X) (t := 0) hp
+      (by simp only [eval_sub, eval_C, eval_mul, eval_X, mul_zero, sub_zero,
+          eval_add, eval_one, add_zero, mul_one]
+          positivity)
+    simpa only [map_zero, sub_zero] using h
+
+/-- A positive interval Euler parameter preserves the multiplicity at minus one.
+The ambient degree bound rules out cancellation of the endpoint factor. -/
+theorem intervalEulerOperator_rootMultiplicity_neg_one {p : ℝ[X]} {n : ℕ}
+    (hdeg : p.natDegree ≤ n) {a : ℝ} (ha : 0 < a) :
+    ((C a - C (n : ℝ) * X) * p +
+      X * (1 + X) * p.derivative).rootMultiplicity (-1) = p.rootMultiplicity (-1) := by
+  by_cases hp : p = 0
+  · simp only [hp, mul_zero, derivative_zero, add_zero]
+  · have hm : (p.rootMultiplicity (-1) : ℝ) ≤ n := by
+      exact_mod_cast (p.rootMultiplicity_le_natDegree (-1)).trans hdeg
+    have h := rootMultiplicity_linear_mul_derivative_add
+      (p := p) (A := C a - C (n : ℝ) * X) (B := X) (t := -1) hp
+      (by simp only [eval_sub, eval_C, eval_mul, eval_X, mul_neg_one]
+          linarith)
+    have heq : X * (1 + X) * p.derivative = (X - C (-1 : ℝ)) * X * p.derivative := by
+      simp only [map_neg, map_one, sub_neg_eq_add]
+      ring
+    rw [heq]
+    exact h
+
+
+/-- The positive-parameter interval Euler package gives the top-coefficient
+certificate used by consumers, without separate cancellation calculations. -/
+theorem intervalEulerOperator_coeff_top_pos_and_above
+    {p : ℝ[X]} {n : ℕ} (hp : p.Splits) (hdeg : p.natDegree = n)
+    (hpos : HasPosLeadingCoeff p)
+    (hroots : ∀ r ∈ p.roots, r ∈ Set.Icc (-1 : ℝ) 0)
+    {a : ℝ} (ha : 0 < a) :
+    let F := (C a - C (n : ℝ) * X) * p + X * (1 + X) * p.derivative
+    0 < F.coeff n ∧ ∀ k > n, F.coeff k = 0 := by
+  obtain ⟨hd, hposF, _⟩ :=
+    intervalEulerOperator_degree_pos_strictInterl hp hdeg hpos hroots ha
+  exact ⟨by simpa only [HasPosLeadingCoeff, leadingCoeff, hd] using hposF,
+    fun k hk => coeff_eq_zero_of_natDegree_lt (hd.trans_lt hk)⟩
 
 /-- Every parameter strictly between `-n` and `0` has an exact-degree
 positive-leading input rooted in `[-1, 0]` whose interval Euler output has

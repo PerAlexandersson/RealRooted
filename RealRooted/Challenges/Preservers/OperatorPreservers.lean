@@ -124,6 +124,10 @@ every PF polynomial $p$.
   polynomials to real-rooted polynomials of the same degree, and $f\ll g$ implies
   $T_{m,c}f\ll T_{m,c}g$.
 
+The [quadratic-derivative centralizer](rr:commuting-quadratic-preservers) has a complete
+normal-form classification: a universal quadratic-input test, an interval-rooted kernel
+criterion, and selected-variable stability are equivalent for nonscalar commuters.
+
 ## Use
 
 Brändén's theorem reduces interlacing preservation to real-rootedness preservation, which the

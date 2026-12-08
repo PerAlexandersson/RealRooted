@@ -121,8 +121,8 @@ private theorem linearMap_coeff_subst (T : ℝ[X] →ₗ[ℝ] ℝ[X])
         ((PowerSeries.mk fun k => T (PowerSeries.coeff k f)).subst (PowerSeries.map C B)) := by
   have hBmap : PowerSeries.constantCoeff (PowerSeries.map C B) = 0 := by
     simp [constantCoeff_map_C, hB]
-  rw [PowerSeries.coeff_subst_eq_sum_range _ _ hBmap, map_sum,
-    PowerSeries.coeff_subst_eq_sum_range _ _ hBmap]
+  rw [PowerSeries.coeff_subst_eq_sum_range_mul _ _ hBmap, map_sum,
+    PowerSeries.coeff_subst_eq_sum_range_mul _ _ hBmap]
   apply sum_congr rfl
   intro k _
   rw [← map_pow, PowerSeries.coeff_map, PowerSeries.coeff_mk]

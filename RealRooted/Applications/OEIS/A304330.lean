@@ -96,82 +96,31 @@ theorem affineBidiagonalSymbol_eq (d : ℕ) (hd : 1 ≤ d) :
   let x : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0
   let y : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 1
   let S : MvPolynomial (Fin 2) ℝ := (x + y) ^ d
-  have hdx : MvPolynomial.pderiv 0 x = 1 := by simp [x]
-  have hdy : MvPolynomial.pderiv 0 y = 0 := by simp [y]
-  have htermder := symbol_term_derivative d x y hdx hdy
-  have hS : S = ∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) * x ^ k * y ^ (d - k) :=
-    symbol_binomial_sum d x y
+  have hsum : RealRooted.BorceaBranden.affineBidiagonalSymbol alpha beta d =
+      (1 + MvPolynomial.C 6 * x) * S +
+        (1 + MvPolynomial.C 4 * x) * (x * MvPolynomial.pderiv 0 S) := by
+    rw [show S = ∑ k ∈ Finset.range (d + 1),
+      MvPolynomial.C (d.choose k : ℝ) * x ^ k * y ^ (d - k) from
+        symbol_binomial_sum d x y]
+    simp only [RealRooted.BorceaBranden.affineBidiagonalSymbol, map_sum,
+      Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [symbol_term_derivative d x y (by simp [x]) (by simp [y])]
+    simp only [alpha, beta, map_add, map_mul, map_one, map_natCast, map_ofNat]
+    dsimp only [x, y]
+    ring
   have hder : MvPolynomial.pderiv 0 S =
       MvPolynomial.C (d : ℝ) * (x + y) ^ (d - 1) := by
-    dsimp [S]
-    rw [MvPolynomial.pderiv_pow]
-    simp [x, y]
-  have hA : ∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) *
-        (MvPolynomial.C (alpha k) * x ^ k) * y ^ (d - k) =
-      x * MvPolynomial.pderiv 0 S + S := by
-    rw [hS]
-    simp only [map_sum, Finset.mul_sum]
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [htermder]
-    unfold alpha
-    rw [show MvPolynomial.C ((k : ℝ) + 1) =
-      MvPolynomial.C (k : ℝ) + (1 : MvPolynomial (Fin 2) ℝ) by
-        rw [map_add, map_one]]
-    ring
-  have hB : ∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) *
-        (MvPolynomial.C (beta k) * x ^ (k + 1)) * y ^ (d - k) =
-      x * (MvPolynomial.C 4 * (x * MvPolynomial.pderiv 0 S) +
-        MvPolynomial.C 6 * S) := by
-    rw [hS]
-    simp only [map_sum, Finset.mul_sum]
-    rw [mul_add, Finset.mul_sum, Finset.mul_sum]
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [htermder]
-    unfold beta
-    rw [pow_succ]
-    rw [show MvPolynomial.C ((4 : ℝ) * k + 6) =
-      MvPolynomial.C 4 * MvPolynomial.C (k : ℝ) + MvPolynomial.C 6 by
-        rw [map_add, map_mul]]
-    ring
-  rw [RealRooted.BorceaBranden.affineBidiagonalSymbol]
-  change (∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) *
-        (MvPolynomial.C (alpha k) * x ^ k +
-          MvPolynomial.C (beta k) * x ^ (k + 1)) * y ^ (d - k)) = _
-  rw [show (∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) *
-        (MvPolynomial.C (alpha k) * x ^ k +
-          MvPolynomial.C (beta k) * x ^ (k + 1)) * y ^ (d - k)) =
-      (∑ k ∈ Finset.range (d + 1),
-        MvPolynomial.C (d.choose k : ℝ) *
-          (MvPolynomial.C (alpha k) * x ^ k) * y ^ (d - k)) +
-      (∑ k ∈ Finset.range (d + 1),
-        MvPolynomial.C (d.choose k : ℝ) *
-          (MvPolynomial.C (beta k) * x ^ (k + 1)) * y ^ (d - k)) by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    ring, hA, hB, hder]
-  dsimp [S, x, y]
-  push_cast
-  have hpow :
-      (MvPolynomial.X 0 + MvPolynomial.X 1 : MvPolynomial (Fin 2) ℝ) ^ d =
-        (MvPolynomial.X 0 + MvPolynomial.X 1) ^ (d - 1) *
-          (MvPolynomial.X 0 + MvPolynomial.X 1) := by
+    simp [S, x, y]
+  rw [hsum, hder]
+  have hpow : S = (x + y) ^ (d - 1) * (x + y) := by
+    dsimp only [S]
     conv_lhs => rw [show d = (d - 1) + 1 by lia, pow_succ]
   rw [hpow]
-  rw [show MvPolynomial.C ((d : ℝ) + 1) =
-      MvPolynomial.C (d : ℝ) + 1 by rw [map_add, map_one],
-    show MvPolynomial.C (4 * (d : ℝ) + 6) =
-      MvPolynomial.C 4 * MvPolynomial.C (d : ℝ) + MvPolynomial.C 6 by
-        rw [map_add, map_mul]]
+  dsimp only [x, y]
+  push_cast
+  simp only [map_add, map_mul, map_natCast, map_ofNat, map_one]
   ring
 
 /-- The residual quadratic factor in the A304330 finite symbol is stable. -/
@@ -369,11 +318,6 @@ theorem polynomial_interlaces (n : ℕ) :
 private theorem polynomial_zero : polynomial 0 = 1 := rfl
 
 private theorem polynomial_one : polynomial 1 = X := by simp [polynomial, qPolynomial]
-
-private theorem polynomial_two : polynomial 2 = X + 12 * X ^ 2 := by
-  simp [polynomial, qPolynomial, mOperator, thetaPlusOne, theta]
-  norm_num [map_ofNat]
-  ring
 
 /-- Consecutive rows of a sequence with the A304330 initial rows and update interlace. -/
 @[rr_row_model]

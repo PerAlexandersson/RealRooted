@@ -1,7 +1,7 @@
 module
 
 public import RealRooted.MultivariateStability
-public import RealRooted.Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import TauCeti.RingTheory.MvPolynomial.Homogeneous
 import RealRooted.Mathlib.RingTheory.MvPolynomial.Hyperbolic
 import RealRooted.RootContinuity
 import Mathlib.Analysis.Complex.UpperHalfPlane.Basic

@@ -2,6 +2,7 @@ module
 
 public import RealRooted.Tactic.Examples.A049325RecurrenceSpace
 public import RealRooted.Tactic.Examples.Attr
+public import RealRooted.Tactic.Examples.BellCatalyticStates
 public import RealRooted.Tactic.Examples.Combinatorial
 public import RealRooted.Tactic.Examples.EulerBidiagonalOeis
 public import RealRooted.Tactic.Examples.EulerBidiagonalVarying

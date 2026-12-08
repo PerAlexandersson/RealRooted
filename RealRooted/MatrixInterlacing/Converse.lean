@@ -56,34 +56,15 @@ theorem matrix_preserves_interlacing_seq0_sparse_pair_interl
       (((G.get i₂).get ⟨j₁, by simp_all⟩
           + (C a * X + C b)
             * ((G.get i₂).get ⟨j₂, by simp_all⟩))) := by
-  let fs := sparseLinearPairSeq n j₁ j₂ a b
-  have hfs_len : fs.length = n := by simp [fs]
-  have hfs : IsInterlacingSeq0Nonneg fs := by
-    simpa [fs] using isInterlacingSeq0Nonneg_sparseLinearPairSeq hj ha hb
-  have himage : IsInterlacingSeq0Nonneg (matPolyAction G fs) := hpres0 fs hfs_len hfs
-  let iG : Fin (matPolyAction G fs).length := ⟨i₁, by simp [matPolyAction]⟩
-  let iRowJ₁ : Fin (G.get i₁).length := ⟨j₁, by simp_all⟩
-  let iRowJ₂ : Fin (G.get i₁).length := ⟨j₂, by simp_all⟩
-  let jG : Fin (matPolyAction G fs).length := ⟨i₂, by simp [matPolyAction]⟩
-  let jRowJ₁ : Fin (G.get i₂).length := ⟨j₁, by simp_all⟩
-  let jRowJ₂ : Fin (G.get i₂).length := ⟨j₂, by simp_all⟩
-  have hpair : Interl ((matPolyAction G fs).get iG) ((matPolyAction G fs).get jG) :=
-    himage.1.interl (i := iG) (j := jG) (by grind)
-  have hleft :
-      (matPolyAction G fs).get iG
-        = (G.get i₁).get iRowJ₁ + (C a * X + C b) * (G.get i₁).get iRowJ₂ := by
-    simpa [matPolyAction, fs, iG, iRowJ₁, iRowJ₂] using
-      zipWith_mul_sparseLinearPairSeq_sum_eq_of_length
-        (row := G.get i₁) (n := n) (hrow_len := hG_rect _ (G.get_mem i₁))
-        j₁ j₂ (ne_of_lt hj) a b
-  have hright :
-      (matPolyAction G fs).get jG
-        = (G.get i₂).get jRowJ₁ + (C a * X + C b) * (G.get i₂).get jRowJ₂ := by
-    simpa [matPolyAction, fs, jG, jRowJ₁, jRowJ₂] using
-      zipWith_mul_sparseLinearPairSeq_sum_eq_of_length
-        (row := G.get i₂) (n := n) (hrow_len := hG_rect _ (G.get_mem i₂))
-        j₁ j₂ (ne_of_lt hj) a b
-  lia
+  have himage := hpres0 (sparseLinearPairSeq n j₁ j₂ a b) (by simp)
+    (isInterlacingSeq0Nonneg_sparseLinearPairSeq hj ha hb)
+  have hpair := himage.1.interl
+    (i := ⟨i₁, by simp⟩) (j := ⟨i₂, by simp⟩) hi
+  rw [get_matPolyAction, get_matPolyAction] at hpair
+  simpa only [zipWith_mul_sparseLinearPairSeq_sum_eq_of_length _
+    (hG_rect _ (G.get_mem i₁)) j₁ j₂ hj.ne a b,
+    zipWith_mul_sparseLinearPairSeq_sum_eq_of_length _
+      (hG_rect _ (G.get_mem i₂)) j₁ j₂ hj.ne a b] using hpair
 
 /-- Weak handbook-style converse package: a matrix preserving the zero-aware
 family `𝓕ₙ⁰⁺` must have entrywise nonnegative coefficients, and its 2×2 affine

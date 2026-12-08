@@ -1,5 +1,6 @@
 module
 
+import RealRooted.NarayanaTransformation.Recurrences.Identities
 import RealRooted.Wronskian.OdeRootExclusion
 import RealRooted.MaWang.DerivativeStep
 import RealRooted.MultiplierSequence.CoefficientRatio
@@ -74,13 +75,14 @@ theorem rowPoly_leadingCoeff_pos (d : ℕ) : 0 < (rowPoly d).leadingCoeff := by
 /-- A row evaluates positively on the nonnegative real axis. -/
 theorem rowPoly_eval_pos (d : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     0 < (rowPoly d).eval x := by
-  simp only [rowPoly, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
-  have hzero := rowCoeff_pos d 0 (Nat.zero_le d)
-  have hsum := Finset.single_le_sum (f := fun k ↦ rowCoeff d k * x ^ k)
-    (fun k hk => mul_nonneg (rowCoeff_pos d k (by simp at hk; lia)).le (pow_nonneg hx k))
-    (Finset.mem_range.mpr (Nat.succ_pos d))
-  simp only [pow_zero, mul_one] at hsum
-  linarith
+  apply HasNonnegCoeffs.eval_pos_of_coeff_zero_pos (p := rowPoly d) ?_ ?_ hx
+  · intro k
+    rw [coeff_rowPoly]
+    by_cases hk : k ≤ d
+    · exact (rowCoeff_pos d k hk).le
+    · rw [rowCoeff_eq_zero d k (by lia)]
+  · rw [coeff_rowPoly]
+    exact rowCoeff_pos d 0 (Nat.zero_le d)
 
 /-- The hypergeometric coefficient ratio for a row. -/
 theorem rowCoeff_ratio (d k : ℕ) (hk : k ≤ d) :
@@ -250,80 +252,25 @@ private lemma rowCoeff_succ (d k : ℕ) (hk : k ≤ d) :
           (2 * (d : ℝ) + 5) * ((d : ℝ) + 2) /
         (((d : ℝ) + 1 - k) * ((d : ℝ) + 2 - k) *
           ((d : ℝ) + k + 4) * ((d : ℝ) + 3)) := by
-  let leftOld : ℝ := Nat.choose d k
-  let leftNew : ℝ := Nat.choose (d + 1) k
-  let rightOld : ℝ := Nat.choose (2 * d + 4) (d + 1 - k)
-  let rightNew : ℝ := Nat.choose (2 * (d + 1) + 4) (d + 2 - k)
-  have hleftNat := Nat.choose_mul_succ_eq d k
-  have hleft :
-      leftOld * ((d : ℝ) + 1) = leftNew * ((d : ℝ) + 1 - k) := by
-    have hcast := congrArg (fun z : ℕ ↦ (z : ℝ)) hleftNat
-    dsimp [leftOld, leftNew]
-    rw [Nat.cast_mul, Nat.cast_mul] at hcast
-    rw [Nat.cast_sub (by lia : k ≤ d + 1)] at hcast
-    push_cast at hcast ⊢
-    exact hcast
-  have hmiddleNat := Nat.choose_mul_succ_eq (2 * d + 4) (d + 1 - k)
-  have hmiddle :
-      rightOld * (2 * (d : ℝ) + 5) =
-        (Nat.choose (2 * d + 5) (d + 1 - k) : ℝ) *
-          ((d : ℝ) + k + 4) := by
-    have hcast := congrArg (fun z : ℕ ↦ (z : ℝ)) hmiddleNat
-    have htop : 2 * d + 4 + 1 = 2 * d + 5 := by lia
-    rw [htop] at hcast
-    dsimp [rightOld]
-    rw [Nat.cast_mul, Nat.cast_mul] at hcast
-    rw [Nat.cast_sub (by lia : d + 1 - k ≤ 2 * d + 5)] at hcast
-    have hsub :
-        (2 * (d : ℝ) + 5) - ((d + 1 - k : ℕ) : ℝ) =
-          (d : ℝ) + k + 4 := by
-      rw [Nat.cast_sub (by lia : k ≤ d + 1)]
-      push_cast
-      ring
-    push_cast at hcast ⊢
-    rw [hsub] at hcast
-    exact hcast
-  have hrightNat := Nat.add_one_mul_choose_eq (2 * d + 5) (d + 1 - k)
-  have hright :
-      (2 * (d : ℝ) + 6) *
-          (Nat.choose (2 * d + 5) (d + 1 - k) : ℝ) =
-        ((d : ℝ) + 2 - k) * rightNew := by
-    have hcast := congrArg (fun z : ℕ ↦ (z : ℝ)) hrightNat
-    have htop : 2 * d + 5 + 1 = 2 * (d + 1) + 4 := by lia
-    have hindex : d + 1 - k + 1 = d + 2 - k := by lia
-    rw [htop, hindex] at hcast
-    dsimp [rightNew]
-    rw [Nat.cast_mul, Nat.cast_mul] at hcast
-    rw [Nat.cast_sub (by lia : k ≤ d + 2)] at hcast
-    push_cast at hcast ⊢
-    convert hcast using 1 <;> ring
-  have hden₁ : (d : ℝ) + 1 - k ≠ 0 := by
-    have hk' : (k : ℝ) ≤ d := by exact_mod_cast hk
-    nlinarith
-  have hden₂ : (d : ℝ) + 2 - k ≠ 0 := by
-    have hk' : (k : ℝ) ≤ d := by exact_mod_cast hk
-    nlinarith
-  have hden₃ : (d : ℝ) + k + 4 ≠ 0 := by positivity
-  have hden₄ : (d : ℝ) + 3 ≠ 0 := by positivity
-  have hleftValue : leftNew =
-      leftOld * ((d : ℝ) + 1) / ((d : ℝ) + 1 - k) :=
-    (eq_div_iff hden₁).mpr hleft.symm
-  have hrightValue : rightNew =
-      rightOld * (2 * (d : ℝ) + 5) * (2 * (d : ℝ) + 6) /
-        (((d : ℝ) + k + 4) * ((d : ℝ) + 2 - k)) := by
-    apply (eq_div_iff (mul_ne_zero hden₃ hden₂)).mpr
-    grind
+  have hk' : (k : ℝ) ≤ d := by exact_mod_cast hk
+  have h₁ : (d : ℝ) + 1 - k ≠ 0 := by linarith
+  have h₂ : (d : ℝ) + 2 - k ≠ 0 := by linarith
   unfold rowCoeff
-  have htop : 2 * (d + 1) + 4 = 2 * d + 6 := by lia
-  have hindex : d + 1 + 1 - k = d + 2 - k := by lia
-  rw [htop, hindex]
   push_cast
-  dsimp [leftOld, leftNew, rightOld, rightNew] at hleftValue hrightValue
-  rw [htop] at hrightValue
-  have hden_eq : (d : ℝ) + 1 + 2 = (d : ℝ) + 3 := by ring
-  rw [hden_eq, hleftValue, hrightValue]
-  have hden₅ : (d : ℝ) + 2 ≠ 0 := by positivity
-  field_simp [hden₁, hden₂, hden₃, hden₄, hden₅]
+  rw [Nat.cast_choose ℝ (by lia : k ≤ d + 1), Nat.cast_choose ℝ hk,
+    Nat.cast_choose ℝ (by lia : d + 1 + 1 - k ≤ 2 * (d + 1) + 4),
+    Nat.cast_choose ℝ (by lia : d + 1 - k ≤ 2 * d + 4)]
+  rw [show 2 * (d + 1) + 4 = (2 * d + 4) + 2 by lia,
+    show d + 1 + 1 - k = (d - k) + 2 by lia,
+    show d + 1 - k = (d - k) + 1 by lia,
+    show 2 * d + 4 + 2 - (d - k + 2) = (d + k + 3) + 1 by lia,
+    show 2 * d + 4 - (d - k + 1) = d + k + 3 by lia,
+    factorial_succ_succ_cast (2 * d + 4), factorial_succ_cast d,
+    factorial_succ_succ_cast (d - k), factorial_succ_cast (d - k),
+    factorial_succ_cast (d + k + 3), Nat.cast_sub hk]
+  push_cast
+  field_simp [h₁, h₂]
+  ring
 
 private lemma rowCoeff_transition (d k : ℕ) :
     transitionScale d * rowCoeff (d + 1) k =

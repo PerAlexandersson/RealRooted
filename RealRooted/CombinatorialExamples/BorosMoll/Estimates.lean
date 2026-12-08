@@ -1,6 +1,7 @@
 module
 
 import RealRooted.Mathlib.Algebra.QuadraticDiscriminant
+import RealRooted.Mathlib.Algebra.MvPolynomial.Nonnegative
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Algebra.Order.Star.Int
 import Mathlib.LinearAlgebra.Lagrange
@@ -145,11 +146,7 @@ private lemma Lm_Dop_monomial (n : ℕ) (i : Fin 2) (s : Fin 2 →₀ ℕ)
 
 private lemma mem_support_le (p : P2) (s : Fin 2 →₀ ℕ) (hs : s ∈ p.support) (i : Fin 2) :
     s i ≤ p.totalDegree := by
-  have h := le_totalDegree hs
-  have : s i ≤ s.sum (fun _ e => e) := by
-    rw [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_two]
-    fin_cases i <;> simp
-  lia
+  exact (le_degreeOf_of_mem_support i hs).trans (p.degreeOf_le_totalDegree i)
 
 /-- **Integration by parts.** -/
 private lemma Lm_Dop (n : ℕ) (i : Fin 2) (p : P2) (hp : p.totalDegree < 2 * n) :
@@ -160,28 +157,7 @@ private lemma Lm_Dop (n : ℕ) (i : Fin 2) (p : P2) (hp : p.totalDegree < 2 * n)
 
 /-! ### Positivity -/
 
-/-- Nonnegative coefficients. -/
-private def NN (p : P2) : Prop := ∀ s, 0 ≤ p.coeff s
-
-private lemma NN_add {p q : P2} (hp : NN p) (hq : NN q) : NN (p + q) := fun s => by
-  rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]; exact add_nonneg (hp s) (hq s)
-
-private lemma NN_mul {p q : P2} (hp : NN p) (hq : NN q) : NN (p * q) := fun s => by
-  rw [coeff_mul]; exact Finset.sum_nonneg fun x _ => mul_nonneg (hp _) (hq _)
-
-private lemma NN_pow {p : P2} (hp : NN p) (k : ℕ) : NN (p ^ k) := by
-  induction k with
-  | zero => intro s; rw [pow_zero, coeff_one]; split_ifs <;> norm_num
-  | succ k ih => rw [pow_succ]; exact NN_mul ih hp
-
-private lemma NN_X (i : Fin 2) : NN (X i) := fun s => by
-  rw [coeff_X]; split_ifs <;> norm_num
-
-private lemma NN_C {c : ℝ} (hc : 0 ≤ c) : NN (C c) := fun s => by
-  rw [coeff_C]
-  split_ifs <;> positivity
-
-private lemma Lm_nonneg (n : ℕ) (p : P2) (hp : NN p)
+private lemma Lm_nonneg (n : ℕ) (p : P2) (hp : MvPolynomial.HasNonnegCoeffs p)
     (hd : p.totalDegree ≤ 2 * n) : 0 ≤ Lm n p := by
   rw [p.as_sum, map_sum]
   apply Finset.sum_nonneg
@@ -228,10 +204,12 @@ private lemma tt_eq : tt = C 2 * X 0 + C 2 * X 1 + C 4 * (X 0 * X 1) := by
   simp only [tt, xx, yy]
   rw [map_ofNat C 2, map_ofNat C 4]; ring
 
-private lemma NN_tt : NN tt := by
+private lemma NN_tt : MvPolynomial.HasNonnegCoeffs tt := by
   rw [tt_eq]
-  exact NN_add (NN_add (NN_mul (NN_C (by norm_num)) (NN_X 0)) (NN_mul (NN_C (by norm_num))
-    (NN_X 1))) (NN_mul (NN_C (by norm_num)) (NN_mul (NN_X 0) (NN_X 1)))
+  exact (((HasNonnegCoeffs.C (by norm_num)).mul (HasNonnegCoeffs.X 0)).add
+    ((HasNonnegCoeffs.C (by norm_num)).mul (HasNonnegCoeffs.X 1))).add
+    ((HasNonnegCoeffs.C (by norm_num)).mul
+      ((HasNonnegCoeffs.X 0).mul (HasNonnegCoeffs.X 1)))
 
 private lemma totalDegree_xx : xx.totalDegree ≤ 1 := by
   unfold xx
@@ -673,7 +651,7 @@ private lemma Y_id (n k : ℕ) (h : k + 1 < n) :
 /-! ### Positivity -/
 
 private lemma Imom_nonneg (n j : ℕ) (hj : j ≤ n) : 0 ≤ Imom n j :=
-  Lm_nonneg n _ (NN_pow NN_tt j) ((totalDegree_tt_pow j).trans (by lia))
+  Lm_nonneg n _ (NN_tt.pow j) ((totalDegree_tt_pow j).trans (by lia))
 
 private lemma mu_one (n : ℕ) : mu n 1 = 1 / (4 * (n : ℝ)) := by
   rw [mu_succ, mu_zero]; simp
@@ -811,17 +789,8 @@ private lemma ratioP_pos (q h : ℕ) (hn : 36 ≤ q + 4 + h) :
     interval_cases q <;> norm_num <;> nlinarith
   · obtain ⟨s, rfl⟩ : ∃ s, q = s + 5 := ⟨q - 5, by lia⟩
     push_cast
-    have e : 2 * (((s:ℝ) + 5 + 4) ^ 2 - 3 * ((s:ℝ) + 5 + 4) - 1) * (h:ℝ) ^ 3 +
-        2 * (((s:ℝ) + 5 + 4) ^ 3 - 6 * ((s:ℝ) + 5 + 4) ^ 2 -
-          4 * ((s:ℝ) + 5 + 4) - 3) * (h:ℝ) ^ 2 +
-        (2 * ((s:ℝ) + 5 + 4) ^ 4 - 16 * ((s:ℝ) + 5 + 4) ^ 3 - 7 * ((s:ℝ) + 5 + 4) ^ 2 -
-          5 * ((s:ℝ) + 5 + 4) - 4) * (h:ℝ) +
-        ((s:ℝ) + 5 + 4) * ((s:ℝ) + 5 + 4 + 1) *
-          (((s:ℝ) + 5 + 4) ^ 3 - 7 * ((s:ℝ) + 5 + 4) ^ 2 + 2 * ((s:ℝ) + 5 + 4) - 2) =
-        2*h^3*s^2 + 30*h^3*s + 106*h^3 + 2*h^2*s^3 + 42*h^2*s^2 + 262*h^2*s + 408*h^2 +
-        2*h*s^4 + 56*h*s^3 + 533*h*s^2 + 1813*h*s + 842*h + s^5 + 39*s^4 + 589*s^3 +
-        4239*s^2 + 14092*s + 16020 := by ring
-    rw [e]; positivity
+    ring_nf
+    positivity
 
 private lemma ratioQ_pos (q h : ℕ) (hn : 36 ≤ q + 4 + h) :
     0 < ratioQ ((q : ℝ) + 4) (h : ℝ) := by
@@ -830,16 +799,8 @@ private lemma ratioQ_pos (q h : ℕ) (hn : 36 ≤ q + 4 + h) :
     rcases Nat.eq_zero_or_pos h with h0 | h0
     · right; exact_mod_cast (show 1 ≤ q by lia)
     · left; exact_mod_cast h0
-  have e : 4 * (h:ℝ) ^ 3 + 12 * (h:ℝ) ^ 2 + 2 * ((q:ℝ) + 4 - 2) * (((q:ℝ) + 4) ^ 2 -
-      3 * ((q:ℝ) + 4) - 2) * h + ((q:ℝ) + 4) * ((q:ℝ) + 4 - 4) *
-      ((q:ℝ) + 4 - 1) * ((q:ℝ) + 4 + 1) =
-      4*h^3 + 12*h^2 + 2*h*q^3 + 14*h*q^2 + 24*h*q + 8*h + q^4 + 12*q^3 + 47*q^2 + 60*q := by ring
-  rw [e]
-  rcases hh with hh | hh
-  · positivity
-  · have : 0 ≤ 4*(h:ℝ)^3 + 12*h^2 + 2*h*q^3 + 14*h*q^2 + 24*h*q + 8*h + q^4 + 12*q^3 +
-        47*q^2 := by positivity
-    linarith
+  ring_nf
+  rcases hh with hh | hh <;> positivity
 
 /-- **Proposition (moment ratio).** For `n ≥ 36` and `4 ≤ r ≤ n`,
 `(n - r + 2) η_{n,r} < r η_{n,r-1}`. -/

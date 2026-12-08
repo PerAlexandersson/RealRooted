@@ -98,7 +98,7 @@ theorem continuous_coeff_mul_subst_binomialSeries
   have heq (r : ℝ) : coeff n (P * subst G (binomialSeries ℝ r)) =
       ∑ p ∈ Finset.antidiagonal n, coeff p.1 P *
         ∑ j ∈ Finset.range (p.2 + 1), Ring.choose r j * coeff p.2 (G ^ j) := by
-    simp only [coeff_mul, coeff_subst_eq_sum_range G _ hG,
+    simp only [coeff_mul, coeff_subst_eq_sum_range_mul G _ hG,
       binomialSeries_coeff, smul_eq_mul, mul_one]
   simp_rw [heq]
   fun_prop

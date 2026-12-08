@@ -3,6 +3,26 @@
   "entries": [
     {
       "sources": [
+        "RealRooted/Mathlib/Analysis/Calculus/IteratedDeriv/Mul.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.Calculus.IteratedDeriv.Mul"
+      ],
+      "note": "Taylor derivatives after removing a coordinate factor (#1868). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Analysis/Complex/Polynomial/RealRootsGrowth.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.Complex.Polynomial.RealRootsGrowth"
+      ],
+      "note": "Real splitting polynomial reciprocal root sums and exponential growth estimates (#1868). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/Algebra/Polynomial/DifferentialEquation/Degree.lean"
       ],
       "modules": [
@@ -251,6 +271,26 @@
         "Mathlib.Algebra.LinearRecurrence.Quadratic.Chebyshev.Trigonometric"
       ],
       "note": "Speculative target module generated from the shim tree; no upstream PR or attribution has been recorded yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Algebra/LinearRecurrence/Quadratic/ContractGapSign.lean"
+      ],
+      "modules": [
+        "Mathlib.Algebra.LinearRecurrence.Quadratic.ContractGapSign"
+      ],
+      "note": "Arbitrary-gap absolute contraction, trigonometric node signs, and the gap-two quadratic recurrence. Refereed A275442 short-proof manuscript (December 2026); no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Algebra/LinearRecurrence/Quadratic/ContractSign.lean"
+      ],
+      "modules": [
+        "Mathlib.Algebra.LinearRecurrence.Quadratic.ContractSign"
+      ],
+      "note": "Absolute contraction and trigonometric node signs for real quadratic recurrences. Unpublished refereed A272471 short-proof manuscript (December 2026); no upstream PR yet.",
       "speculative": true
     },
     {
@@ -2404,16 +2444,6 @@
     },
     {
       "sources": [
-        "RealRooted/Mathlib/RingTheory/MvPolynomial/Homogeneous.lean"
-      ],
-      "modules": [
-        "Mathlib.RingTheory.MvPolynomial.Homogeneous"
-      ],
-      "note": "Speculative target module generated from the shim tree; no upstream PR or attribution has been recorded yet.",
-      "speculative": true
-    },
-    {
-      "sources": [
         "RealRooted/Mathlib/RingTheory/MvPolynomial/Hyperbolic.lean"
       ],
       "modules": [
@@ -2764,16 +2794,6 @@
     },
     {
       "sources": [
-        "RealRooted/Mathlib/RingTheory/MvPolynomial/Symmetric/Homogeneous.lean"
-      ],
-      "modules": [
-        "Mathlib.RingTheory.MvPolynomial.Symmetric.Homogeneous"
-      ],
-      "note": "Speculative target module generated from the shim tree; no upstream PR or attribution has been recorded yet.",
-      "speculative": true
-    },
-    {
-      "sources": [
         "RealRooted/Mathlib/RingTheory/MvPolynomial/Symmetric/Monomial.lean"
       ],
       "modules": [
@@ -2904,6 +2924,7 @@
     {
       "sources": [
         "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencil.lean",
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencilCanonical.lean",
         "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencilCrossBlock.lean",
         "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencilFactor.lean",
         "RealRooted/Mathlib/LinearAlgebra/Matrix/PosSemidefPencilScalar.lean",
@@ -2912,7 +2933,7 @@
       "modules": [
         "Mathlib.LinearAlgebra.Matrix.PosDef"
       ],
-      "note": "Positive semidefinite linear and quadratic pencil criteria (issues #1984 and #1991). Core proofs found by Aristotle. Rectangular Gram factors, exact scalar recovery, nonsymmetric cross-block regression and division-free nonnegative-board transport follow the unpublished manuscript full-operator-block-common-input-reduction.md.",
+      "note": "Positive semidefinite linear and quadratic pencil criteria (issues #1984 and #1991). Core proofs found by Aristotle. Rectangular Gram factors, exact scalar recovery, nonsymmetric cross-block regression and division-free nonnegative-board transport follow the unpublished manuscript full-operator-block-common-input-reduction.md. Canonical minimum/absolute-determinant correction, scalar PSD block lifting and exact composition follow issue #1991, comment 7307066809.",
       "speculative": true
     },
     {
@@ -3772,6 +3793,146 @@
         "Mathlib.Data.Array.Defs"
       ],
       "note": "Generated-array extensionality through defaulted entries; no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/IteratedLaurentSeries.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.IteratedLaurentSeries"
+      ],
+      "note": "Ordered Laurent constant-term foundation for #2017. Uses pinned Tau Ceti coefficient maps; no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/IteratedLaurentSeries/Polynomial.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.IteratedLaurentSeries.Polynomial"
+      ],
+      "note": "Ordered Laurent constant-term foundation for #2017. Uses pinned Tau Ceti coefficient maps; no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/LaurentSeries/Geometric.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.LaurentSeries.Geometric"
+      ],
+      "note": "Ordered Laurent constant-term foundation for #2017. Uses pinned Tau Ceti coefficient maps; no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Algebra/Group/BinomialInversion.lean"
+      ],
+      "modules": [
+        "Mathlib.Algebra.Group.BinomialInversion"
+      ],
+      "note": "Endpoint character and multiplicity infrastructure (#2375); no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Algebra/Polynomial/DerivativeMultiplicity.lean"
+      ],
+      "modules": [
+        "Mathlib.Algebra.Polynomial.DerivativeMultiplicity"
+      ],
+      "note": "Endpoint character and multiplicity infrastructure (#2375); no upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/PowerSeries/ContractQuadratic.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.PowerSeries.ContractQuadratic"
+      ],
+      "note": "Quadratic-denominator coefficient recurrence and initial values over any commutative ring; shared by the A272471 and A275442 contraction proofs. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Algebra/Polynomial/RootDeletion.lean"
+      ],
+      "modules": [
+        "Mathlib.Algebra.Polynomial.RootDeletion"
+      ],
+      "note": "Deleting a root from a split polynomial; support for converse Cauchy interlacing (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Analysis/Complex/Polynomial/Interlacing.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.Complex.Polynomial.Interlacing"
+      ],
+      "note": "Complex-line root interlacing for shifted power sums (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Analysis/Matrix/Eigenvalues/Ascending.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.Matrix.Eigenvalues.Ascending"
+      ],
+      "note": "Ascending eigenvalue enumeration for Hermitian matrices; used by converse Cauchy interlacing (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/Determinant/Deletion.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Deletion"
+      ],
+      "note": "Determinant of a row/column deletion; used by converse Cauchy interlacing (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/Fekete.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.Fekete"
+      ],
+      "note": "Fekete-type contiguous-minor criteria for total positivity (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/LowerTriangularFekete.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.LowerTriangularFekete"
+      ],
+      "note": "Lower-triangular Fekete criterion through order r (adapted from DeepMind PaperLib LowerTriangularFekete, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/LowerTriangularMinor.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.LowerTriangularMinor"
+      ],
+      "note": "Admissible minors of lower-triangular matrices (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/TotallyNonneg/OfOrder.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.TotallyNonneg.OfOrder"
+      ],
+      "note": "Total nonnegativity and positivity up to a given order (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
       "speculative": true
     }
   ]

@@ -5,7 +5,7 @@ public import RealRooted.BorceaBranden.Applications.RealUnivariateSymbol
 public import RealRooted.Hermite.PoulainInterlacing
 public import RealRooted.PFPolynomial
 public import RealRooted.FiniteFreeAdditive.FiniteDegreeTests
-import RealRooted.HermiteBiehler.StablePencil
+public import RealRooted.HermiteBiehler.StablePencil
 public import RealRooted.MultiplierSequence
 import RealRooted.BorceaBranden.Applications.GeneralDegreeBoxPolarization
 import RealRooted.HermiteBiehler.Converse
@@ -53,36 +53,19 @@ private theorem complexDifferentialOperator_complexify
     (h p : ℝ[X]) :
     complexDifferentialOperator h (complexify p) =
       complexify (applyAsDifferentialOperator h p) := by
-  rw [applyAsDifferentialOperator]
-  change (∑ j ∈ Finset.range (h.natDegree + 1),
-      C (h.coeff j : ℂ) * (derivative^[j]) (complexify p)) =
-    (Polynomial.mapRingHom Complex.ofRealHom)
-      (∑ j ∈ Finset.range (h.natDegree + 1),
-        C (h.coeff j) * (derivative^[j]) p)
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  change C (h.coeff j : ℂ) * (derivative^[j]) (complexify p) =
-    Polynomial.map Complex.ofRealHom
-      (C (h.coeff j) * (derivative^[j]) p)
-  rw [Polynomial.map_mul, Polynomial.map_C]
-  rw [show Polynomial.map Complex.ofRealHom ((derivative^[j]) p) =
-      (derivative^[j]) (complexify p) from
-    complexify_iterate_derivative j p]
-  rfl
+  simp only [complexDifferentialOperator, LinearMap.coe_mk, AddHom.coe_mk,
+    applyAsDifferentialOperator, complexify, Polynomial.map_sum, Polynomial.map_mul,
+    Polynomial.map_C, Complex.ofRealHom_eq_coe]
+  exact Finset.sum_congr rfl fun j _ =>
+    congrArg (C (h.coeff j : ℂ) * ·) (complexify_iterate_derivative j p).symm
 
 private theorem complexDifferentialOperator_taylor
     (h : ℝ[X]) (w : ℂ) (p : ℂ[X]) :
     complexDifferentialOperator h (Polynomial.taylor w p) =
       Polynomial.taylor w (complexDifferentialOperator h p) := by
-  change (∑ j ∈ Finset.range (h.natDegree + 1),
-      C (h.coeff j : ℂ) * (derivative^[j]) (Polynomial.taylor w p)) =
-    Polynomial.taylor w
-      (∑ j ∈ Finset.range (h.natDegree + 1),
-        C (h.coeff j : ℂ) * (derivative^[j]) p)
+  simp only [complexDifferentialOperator, LinearMap.coe_mk, AddHom.coe_mk]
   rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
+  refine Finset.sum_congr rfl fun j _ => ?_
   rw [← Polynomial.taylor_iterate_derivative]
   simp [Polynomial.taylor_apply]
 
@@ -100,18 +83,8 @@ private def differentialPencilDegreeBoxMap (N : ℕ) (h k : ℝ[X]) :
   map_add' p q := by
     simp [complexPolynomialInFirstMv, mul_add, add_assoc, add_left_comm]
   map_smul' c p := by
-    change complexPolynomialInFirstMv
-          (complexDifferentialOperator k
-            (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) (c • p).1)) +
-        MvPolynomial.X 1 * complexPolynomialInFirstMv
-          (complexDifferentialOperator h
-            (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) (c • p).1)) = _
-    rw [show MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) (c • p).1 =
-        c • MvPolynomial.uniqueAlgEquiv ℂ (Fin 1) p.1 by simp]
-    rw [map_smul, map_smul, complexPolynomialInFirstMv_smul,
-      complexPolynomialInFirstMv_smul]
-    rw [mul_smul_comm]
-    exact (smul_add c _ _).symm
+    simp only [Submodule.coe_smul, map_smul, complexPolynomialInFirstMv_smul,
+      mul_smul_comm, smul_add, RingHom.id_apply]
 
 private theorem uniqueAlgEquiv_shiftedBoxPolynomial
     (N : ℕ) (w : ℂ) :
@@ -152,19 +125,9 @@ private theorem eval_differentialPencilDegreeBoxMap_shiftedBoxPolynomial
           (shiftedBoxPolynomial (fun _ : Fin 1 ↦ N) (fun _ ↦ w))) =
       (complexify (finiteDifferentialTest N k)).eval (z 0 + w) +
         z 1 * (complexify (finiteDifferentialTest N h)).eval (z 0 + w) := by
-  change MvPolynomial.eval z
-      (complexPolynomialInFirstMv
-          (complexDifferentialOperator k
-            (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-              (shiftedBoxPolynomial (fun _ : Fin 1 ↦ N) (fun _ ↦ w)).1)) +
-        MvPolynomial.X 1 * complexPolynomialInFirstMv
-          (complexDifferentialOperator h
-            (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-              (shiftedBoxPolynomial (fun _ : Fin 1 ↦ N) (fun _ ↦ w)).1))) = _
-  rw [uniqueAlgEquiv_shiftedBoxPolynomial]
-  simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
-    MvPolynomial.eval_X, eval_complexPolynomialInFirstMv]
-  rw [eval_complexDifferentialOperator_X_add_C_pow,
+  simp only [differentialPencilDegreeBoxMap, LinearMap.coe_mk, AddHom.coe_mk,
+    uniqueAlgEquiv_shiftedBoxPolynomial, MvPolynomial.eval_add, MvPolynomial.eval_mul,
+    MvPolynomial.eval_X, eval_complexPolynomialInFirstMv,
     eval_complexDifferentialOperator_X_add_C_pow]
 
 private theorem algebraicSymbol_differentialPencilDegreeBoxMap_stable
@@ -245,7 +208,9 @@ private theorem applyAsDifferentialOperator_eq_zero_of_test_eq_zero
   rw [coeff_eq_zero_of_differentialTest_eq_zero htest hjN]
   simp
 
-private theorem pf_pair_interl_of_stablePencil {f g : ℝ[X]}
+/-- A stable pencil with nonnegative endpoint coefficients gives an ordered PF pair,
+including a zero endpoint or two constant endpoints. -/
+theorem pf_pair_interl_of_stablePencil {f g : ℝ[X]}
     (hf : HasNonnegCoeffs f) (hg : HasNonnegCoeffs g)
     (hstable : IsUpperHalfPlaneStablePencil g f) :
     IsPFPolynomial f ∧ IsPFPolynomial g ∧ Interl f g := by
@@ -301,16 +266,9 @@ private theorem differentialPencilDegreeBoxMap_complexify
     differentialPencilDegreeBoxMap N h k f =
       bivariatePencil (applyAsDifferentialOperator k p)
         (applyAsDifferentialOperator h p) := by
-  change complexPolynomialInFirstMv
-        (complexDifferentialOperator k
-          (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-            ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm (complexify p)))) +
-      MvPolynomial.X 1 * complexPolynomialInFirstMv
-        (complexDifferentialOperator h
-          (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
-            ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm (complexify p)))) = _
-  rw [AlgEquiv.apply_symm_apply, complexDifferentialOperator_complexify,
-    complexDifferentialOperator_complexify]
+  dsimp only [differentialPencilDegreeBoxMap, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [AlgEquiv.apply_symm_apply]
+  rw [complexDifferentialOperator_complexify, complexDifferentialOperator_complexify]
   rfl
 
 /-- Ordered PF monomial tests suffice for ordered preservation throughout the
@@ -491,41 +449,12 @@ theorem _root_.RealRooted.PreservesOrderedPFUpTo.capNormalizedDifferentialSymbol
 def binomialDifferentialSymbol (N r : ℕ) (s : ℝ) : ℝ[X] :=
   capNormalizedDifferentialSymbol N ((C s * X + 1) ^ r)
 
-private theorem coeff_C_mul_X_pow_mul_natCast
-    (a : ℝ) (i j n : ℕ) :
-    (C a * X ^ i * (n : ℝ[X])).coeff j =
-      if j = i then a * n else 0 := by
-  rw [show (n : ℝ[X]) = C (n : ℝ) by norm_num]
-  rw [show C a * X ^ i * C (n : ℝ) = C (a * n) * X ^ i by
-    calc
-      C a * X ^ i * C (n : ℝ) = (C a * C (n : ℝ)) * X ^ i := by ring
-      _ = C (a * n) * X ^ i := by rw [C_mul]]
-  rw [Polynomial.coeff_C_mul_X_pow]
-
 private theorem coeff_C_mul_X_add_one_pow (r j : ℕ) (s : ℝ) :
     ((C s * X + 1) ^ r : ℝ[X]).coeff j =
       (r.choose j : ℝ) * s ^ j := by
-  rw [add_pow, Polynomial.finsetSum_coeff]
-  by_cases hj : j ≤ r
-  · rw [Finset.sum_eq_single j]
-    · simp only [mul_pow, one_pow, mul_one]
-      rw [← map_pow, coeff_C_mul_X_pow_mul_natCast]
-      simp
-      ring
-    · intro i hi hij
-      simp only [mul_pow, one_pow, mul_one]
-      rw [← map_pow, coeff_C_mul_X_pow_mul_natCast]
-      simp [hij.symm]
-    · simp [hj]
-  · rw [Finset.sum_eq_zero]
-    · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hj)]
-    · intro i hi
-      simp only [mul_pow, one_pow, mul_one]
-      have hij : j ≠ i := by
-        have hir : i ≤ r := by simpa using Finset.mem_range.mp hi
-        lia
-      rw [← map_pow, coeff_C_mul_X_pow_mul_natCast]
-      simp [hij]
+  have hcomp : ((X + 1 : ℝ[X]) ^ r).comp (C s * X) = (C s * X + 1) ^ r := by
+    simp only [pow_comp, add_comp, X_comp, one_comp]
+  rw [← hcomp, Polynomial.comp_C_mul_X_coeff, Polynomial.coeff_X_add_one_pow]
 
 /-- The coefficient formula for the explicit higher-order differential
 symbol. -/
@@ -539,14 +468,10 @@ theorem coeff_binomialDifferentialSymbol
 
 private theorem natDegree_C_mul_X_add_one_pow_le (r : ℕ) (s : ℝ) :
     ((C s * X + 1) ^ r : ℝ[X]).natDegree ≤ r := by
-  have hlin : (C s * X + 1 : ℝ[X]).natDegree ≤ 1 := by
-    exact (Polynomial.natDegree_add_le _ _).trans
-      (max_le ((Polynomial.natDegree_C_mul_le _ _).trans (by simp)) (by simp))
-  have hpow : ((C s * X + 1) ^ r : ℝ[X]).natDegree ≤
-      r * (C s * X + 1 : ℝ[X]).natDegree :=
-    Polynomial.natDegree_pow_le
-  exact hpow.trans (by
-    simpa using Nat.mul_le_mul_left r hlin)
+  exact Polynomial.natDegree_pow_le.trans (by
+    simpa only [Polynomial.natDegree_add_one, mul_one] using
+      Nat.mul_le_mul_left r ((Polynomial.natDegree_C_mul_le s X).trans
+        Polynomial.natDegree_X_le))
 
 /-- The Jensen polynomial of the explicit order-`r` symbol is exactly
 `(1 + s X) ^ r`. -/
@@ -557,7 +482,8 @@ theorem jensenDifferentialTest_binomialDifferentialSymbol
   exact jensenDifferentialTest_capNormalizedDifferentialSymbol N _
     ((natDegree_C_mul_X_add_one_pow_le r s).trans hrN)
 
-private theorem reflect_one_C_mul_X_add_one (s : ℝ) :
+/-- Reflection exchanges the affine factors `s X + 1` and `X + s`. -/
+theorem reflect_one_C_mul_X_add_one (s : ℝ) :
     reflect 1 (C s * X + 1 : ℝ[X]) = X + C s := by
   rw [show (C s * X + 1 : ℝ[X]) = C s * X ^ 1 + C 1 * X ^ 0 by simp,
     Polynomial.reflect_add, Polynomial.reflect_C_mul_X_pow,
@@ -604,17 +530,13 @@ theorem differentialTest_binomialDifferentialSymbol
   simpa only [jensenDifferentialTest, Polynomial.reflect_reflect,
     reflect_C_mul_X_add_one_pow_at_cap s hrN] using h
 
-/-- `C s * X + 1` with `0 ≤ s` is a Pólya-frequency polynomial: it is `C s * (X + C s⁻¹)` for
-`s ≠ 0` and `1` for `s = 0`. -/
+/-- An affine polynomial `C s * X + 1` with `0 ≤ s` is a Pólya-frequency polynomial. -/
 theorem isPFPolynomial_C_mul_X_add_one {s : ℝ} (hs : 0 ≤ s) :
     IsPFPolynomial (C s * X + 1) := by
-  rcases hs.eq_or_lt with rfl | hs
-  · simpa using IsPFPolynomial.one
-  have hfactor : (C s * X + 1 : ℝ[X]) = C s * (X + C s⁻¹) := by
-    rw [mul_add, ← C_mul]
-    simp [hs.ne']
-  rw [hfactor]
-  exact (isPFPolynomial_X_add_C (inv_nonneg.mpr hs.le)).const_mul hs
+  exact IsPFPolynomial.of_realRooted_nonneg
+    ((hasNonnegCoeffs_C_mul hs (isPFPolynomial_X.hasNonnegCoeffs)).add
+      IsPFPolynomial.one.hasNonnegCoeffs)
+    (Polynomial.Splits.of_natDegree_le_one (by compute_degree))
 
 private theorem interl_binomialJensen_consecutive
     {r : ℕ} {s : ℝ} (hr : r ≠ 0) (hs : 0 ≤ s) :

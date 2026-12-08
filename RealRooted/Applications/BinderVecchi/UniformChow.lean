@@ -60,44 +60,12 @@ theorem uniformPolynomial_eq_magicExpansion {r n : ℕ} (hr : 1 ≤ r) (hrn : r 
       Polynomial.magicExpansion (r - 1) (magicWeight r n) := by
   obtain ⟨d, rfl⟩ : ∃ d, r = d + 1 := ⟨r - 1, by lia⟩
   rw [Nat.add_sub_cancel]
-  unfold uniformPolynomial Polynomial.magicExpansion
-  ext s
-  simp only [finsetSum_coeff, coeff_C_mul, coeff_X_pow, coeff_X_pow_mul', mul_ite, mul_one,
-    mul_zero]
-  have hc : ∀ m k : ℕ, ((1 + X : ℝ[X]) ^ m).coeff k = (m.choose k : ℝ) := by
-    intro m k
-    rw [add_comm, coeff_X_add_one_pow]
-  simp only [hc]
-  rw [sum_ite_eq (range (d + 1)) s]
-  by_cases hsd : s ≤ d
-  · have hs : s ∈ range (d + 1) := by simpa [Nat.lt_succ_iff] using hsd
-    simp only [hs, ↓reduceIte]
-    have h := BinderVecchi.convSum_eq (n - (d + 1)) (d - s) s
-    unfold BinderVecchi.convSum at h
-    have h' : ((∑ p ∈ range (s + 1), (n - (d + 1) + p).choose p *
-        (d - s + s - p).choose (s - p) : ℕ) : ℝ) = (n.choose s : ℝ) := by
-      rw [h]
-      congr 2
-      lia
-    push_cast at h'
-    rw [← h']
-    have hsub : range (s + 1) ⊆ range (d + 1) := range_subset_range.mpr (by lia)
-    rw [← sum_subset hsub (fun p _ hp => by
-      have : ¬ p ≤ s := by simpa [Nat.lt_succ_iff] using hp
-      simp [this])]
-    refine sum_congr rfl fun p hp => ?_
-    have hp' : p ≤ s := by simpa [Nat.lt_succ_iff] using hp
-    simp only [hp', ↓reduceIte, magicWeight]
-    rw [show d - s + s - p = d - p by lia]
-  · have hs : s ∉ range (d + 1) := by simpa [Nat.lt_succ_iff] using hsd
-    simp only [hs, ↓reduceIte]
-    symm
-    refine sum_eq_zero fun p hp => ?_
-    have hp' : p ≤ d := by simpa [Nat.lt_succ_iff] using hp
-    have hps : p ≤ s := by lia
-    simp only [hps, ↓reduceIte]
-    rw [Nat.choose_eq_zero_of_lt (n := d - p) (k := s - p) (by lia)]
-    simp
+  have h := BinderVecchi.sum_choose_X_pow_eq (N := d) (L := n - d) (d := d)
+    (by lia) le_rfl
+  have hnd : d + (n - d) = n := by lia
+  have hsub : n - d - 1 = n - (d + 1) := by lia
+  simpa only [hnd, Nat.choose_self, Nat.cast_mul, Nat.cast_one, mul_one,
+    one_mul, hsub, uniformPolynomial, Polynomial.magicExpansion, magicWeight] using h
 
 /-- The first entry of the Chow staircase row transform of a reflection-interlacing sequence
 is a Pólya frequency polynomial. -/

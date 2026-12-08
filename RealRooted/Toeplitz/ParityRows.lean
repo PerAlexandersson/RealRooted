@@ -60,25 +60,15 @@ theorem hessenbergSeries_parityBlock_natAdd_zero (A : Matrix (Fin (n + 1)) (Fin 
     rw [← Fin.sum_univ_add (fun j =>
       hessenbergEmbed (parityBlock A i j - parityBlock A j j) * S j)]
     exact hmul i
-  -- the second block of columns does not contribute
-  have hbot : ∀ (i' : Fin (n + 1)) (j : Fin (n + 1)),
-      hessenbergEmbed (parityBlock A (Fin.castAdd (n + 1) i') (Fin.natAdd (n + 1) j) -
-        parityBlock A (Fin.natAdd (n + 1) j) (Fin.natAdd (n + 1) j)) *
-          S (Fin.natAdd (n + 1) j) = 0 := fun i' j => by
-    rw [parityBlock_castAdd_natAdd, parityBlock_natAdd_natAdd, hrow (Fin.zero_le j), sub_self,
-      map_zero, zero_mul]
-  have hbot' : ∀ j : Fin (n + 1),
-      hessenbergEmbed (parityBlock A (Fin.natAdd (n + 1) (0 : Fin (n + 1)))
-          (Fin.natAdd (n + 1) j) - parityBlock A (Fin.natAdd (n + 1) j) (Fin.natAdd (n + 1) j)) *
-        S (Fin.natAdd (n + 1) j) = 0 := fun j => by
-    rw [parityBlock_natAdd_natAdd, parityBlock_natAdd_natAdd, hrow (Fin.zero_le j), sub_self,
-      map_zero, zero_mul]
+  have hdiag (j : Fin (n + 1)) : A 0 j = A j j := hrow (Fin.zero_le j)
   -- the top block solves the triangular system of `A`
   have hT : ∀ i, (fun j => S (Fin.castAdd (n + 1) j)) i + PowerSeries.X *
       ∑ j, hessenbergEmbed (A i j - A j j) * (fun j => S (Fin.castAdd (n + 1) j)) j =
         (fun j => S (Fin.castAdd (n + 1) j)) 0 := fun i => by
     have h := hsplit (Fin.castAdd (n + 1) i)
-    simp only [parityBlock_castAdd_castAdd, hbot i, Finset.sum_const_zero, add_zero] at h
+    simp only [parityBlock_castAdd_castAdd, parityBlock_castAdd_natAdd,
+      parityBlock_natAdd_natAdd, hdiag, sub_self, map_zero, zero_mul,
+      Finset.sum_const_zero, add_zero] at h
     exact h
   have hkey := X_mul_sum_diag_mul_eq A hrow (fun j => S (Fin.castAdd (n + 1) j)) hT
   have h := hsplit (Fin.natAdd (n + 1) (0 : Fin (n + 1)))
@@ -90,7 +80,9 @@ theorem hessenbergSeries_parityBlock_natAdd_zero (A : Matrix (Fin (n + 1)) (Fin 
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [parityBlock_natAdd_castAdd, parityBlock_castAdd_castAdd, zero_sub, map_neg, neg_mul]
-  rw [Finset.sum_eq_zero fun j _ => hbot' j, hneg, add_zero] at h
+  rw [hneg] at h
+  simp only [parityBlock_natAdd_natAdd, hdiag, sub_self, map_zero, zero_mul,
+    Finset.sum_const_zero, add_zero] at h
   have hc : S (Fin.castAdd (n + 1) (0 : Fin (n + 1))) = S 0 := rfl
   rw [hc] at hkey
   change S (Fin.natAdd (n + 1) (0 : Fin (n + 1))) = _
@@ -185,13 +177,8 @@ theorem parityRowSeries_zero_eq (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     rw [hC] at h1
     simp only [parityDenominator, ← hD, map_zero, zero_mul, add_zero]
     linear_combination h1
-  calc parityRowSeries A 0 = parityRowSeries A 0 * 1 := (mul_one _).symm
-    _ = parityRowSeries A 0 * (parityDenominator A 0 * ((PowerSeries.expand 2 two_ne_zero D +
-          PowerSeries.C X * PowerSeries.X) * PowerSeries.expand 2 two_ne_zero
-            (PowerSeries.map sqSubst (parityU A)))) := by rw [key]
-    _ = _ := by
-      rw [← mul_assoc, mul_comm (parityRowSeries A 0), parityDenominator_mul_parityRowSeries,
-        one_mul]
+  exact left_inv_eq_right_inv
+    (PowerSeries.invOfUnit_mul _ _ (by simpa using constantCoeff_parityDenominator A 0)) key
 
 lemma coeff_map_sqSubst_parityU (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (m : ℕ) :
     PowerSeries.coeff m (PowerSeries.map sqSubst (parityU A)) =

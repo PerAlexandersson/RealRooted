@@ -9,6 +9,8 @@ public import RealRooted.Toeplitz.SchurSign
 import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Algebra.Polynomial.Splits
+import Mathlib.Topology.Instances.Sign
+import Mathlib.Basic.Sign.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -132,16 +134,9 @@ theorem splits_of_schurParametrization {p : ℝ[X]} {n : ℕ}
       intro h
       have := hc t ht
       norm_num [h] at this
-    by_contra h
-    have hm : c u * c v < 0 := lt_of_le_of_ne (le_of_not_gt h)
-      (mul_ne_zero (hnz u hu) (hnz v hv))
-    rcases mul_neg_iff.mp hm with ⟨hu', hv'⟩ | ⟨hu', hv'⟩
-    · obtain ⟨t, ht, he⟩ := isPreconnected_Ioo.intermediate_value hv hu hccont
-        (show (0 : ℝ) ∈ Set.Icc (c v) (c u) from ⟨hv'.le, hu'.le⟩)
-      exact hnz t ht he
-    · obtain ⟨t, ht, he⟩ := isPreconnected_Ioo.intermediate_value hu hv hccont
-        (show (0 : ℝ) ∈ Set.Icc (c u) (c v) from ⟨hu'.le, hv'.le⟩)
-      exact hnz t ht he
+    have he := isPreconnected_Ioo.sign_eq_of_continuousOn hccont hnz hu hv
+    rw [← sign_eq_one_iff, sign_mul, ← he, ← pow_two, ← sign_pow]
+    exact sign_pos (sq_pos_of_ne_zero (hnz u hu))
   have h := splits_of_schurGrid hp hdegree (fun i => x (θ i))
     (fun i j hij => hx (hθ i) (hθ j) (hθmono hij))
     (fun i => a (θ i)) (fun i => c (θ i)) (fun i => κ * r (θ i) ^ (2 * n))

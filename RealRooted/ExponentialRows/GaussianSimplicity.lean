@@ -3,8 +3,7 @@ module
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Operator
 import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.HeatFlow
 public import RealRooted.SimpleRoots
-import RealRooted.CriticalValueContinuation
-import RealRooted.IteratedDerivativeShift
+import RealRooted.SimpleRoots.ConstantPerturbation
 import Mathlib.Tactic
 
 /-!
@@ -24,40 +23,6 @@ public section
 open Polynomial Filter Topology Finset
 
 namespace RealRooted
-
-/-- Small scalar shifts of a simple split polynomial continue to split. -/
-theorem IsSimpleRealRooted.eventually_splits_add_C {p : ℝ[X]} (hp : IsSimpleRealRooted p) :
-    ∀ᶠ u : ℝ in 𝓝 0, (p + C u).Splits := by
-  by_cases hd : p.natDegree = 0
-  · exact .of_forall fun u => Splits.of_natDegree_le_one (by simp [hd])
-  obtain ⟨_, _, h⟩ := exists_eventually_polynomial_root_branches (fun u : ℝ => p + C u)
-    (t := 0) (D := p.natDegree) hd (.of_forall fun _ => natDegree_add_C)
-    (by simpa using hp.2.1) (by simpa using hp.2.2) (by
-      intro x _
-      simp only [eval_add, eval_C]
-      exact (((Polynomial.contDiff_aeval p 1).comp contDiff_snd).add contDiff_fst).contDiffAt)
-  exact h.mono fun _ hu => hu.1
-
-/-- Two opposite nonzero scalar shifts that split exclude a repeated root at the midpoint. -/
-theorem hasSimpleRoots_of_splits_add_C_of_splits_sub_C {p : ℝ[X]} (hp : p ≠ 0)
-    {v : ℝ} (hv : v ≠ 0) (hpos : (p + C v).Splits) (hneg : (p + C (-v)).Splits) :
-    HasSimpleRoots p := by
-  by_cases hd : p.natDegree ≤ 1
-  · exact hasSimpleRoots_of_natDegree_le_one hp hd
-  intro r hr
-  by_contra hm
-  have hval : p.eval r = 0 := hr
-  have hder : p.derivative.eval r = 0 :=
-    ((one_lt_rootMultiplicity_iff_isRoot hp).1 (by
-      have := (rootMultiplicity_pos hp).2 hr
-      lia)).2
-  have h₁ := deriv2_mul_lt_deriv_sq_at_non_root hpos (by rw [natDegree_add_C]; lia)
-    (by rw [eval_add, eval_C, hval, zero_add]; exact hv)
-  have h₂ := deriv2_mul_lt_deriv_sq_at_non_root hneg (by rw [natDegree_add_C]; lia)
-    (by rw [eval_add, eval_C, hval, zero_add]; exact neg_ne_zero.mpr hv)
-  simp only [derivative_add, derivative_C, add_zero, hder, eval_add, eval_C, hval, zero_add,
-    ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_neg] at h₁ h₂
-  linarith
 
 /-- A Taylor differential operator with normalized symbol commutes with scalar shifts. -/
 theorem taylorDifferentialOperator_add_C {φ : ℂ → ℂ} (hφ : φ 0 = 1) (p : ℝ[X]) (v : ℝ) :

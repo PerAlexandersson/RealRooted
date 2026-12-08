@@ -8,6 +8,9 @@ module
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Data.Nat.Choose.Sum
+import RealRooted.Mathlib.Algebra.Polynomial.Coeff
+import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Tactic
 public import RealRooted.CombinatorialExamples.StirlingPermutations
 
@@ -92,52 +95,15 @@ lemma reversedPolynomial_zero : reversedPolynomial 0 = 1 := by
 
 lemma coeff_reversedPolynomial (j k : ℕ) :
     (reversedPolynomial j).coeff k = if k ≤ j then eulerianNumber j (j - k) else 0 := by
-  unfold reversedPolynomial
-  rw [finsetSum_coeff]
-  simp only [coeff_C_mul, coeff_X_pow]
-  split_ifs with hle
-  · rw [Finset.sum_eq_single (j - k)]
-    · have : j - (j - k) = k := by lia
-      simp [this]
-    · intro m hm hne
-      rw [Finset.mem_range] at hm
-      have : k ≠ j - m := by lia
-      simp [this]
-    · intro hnot
-      exfalso; apply hnot
-      rw [Finset.mem_range]; lia
-  · apply Finset.sum_eq_zero
-    intro m hm
-    rw [Finset.mem_range] at hm
-    have : k ≠ j - m := by lia
-    simp [this]
+  exact coeff_sum_range_C_mul_X_pow_sub (eulerianNumber j) j k
 
 /-- Helper for coefficients of `(X - X^2) * derivative p`. -/
 lemma coeff_eulerian_deriv (p : Polynomial ℤ) (k : ℕ) :
     ((X - X ^ 2) * derivative p).coeff k =
       (k : ℤ) * p.coeff k - (if 1 ≤ k then ((k - 1 : ℕ) : ℤ) * p.coeff (k - 1) else 0) := by
-  rw [sub_mul, coeff_sub]
-  have h1 : (X * derivative p).coeff k = (k : ℤ) * p.coeff k := by
-    cases k with
-    | zero => simp
-    | succ k =>
-      rw [coeff_X_mul, coeff_derivative]
-      push_cast; ring
-  have h2 : (X ^ 2 * derivative p).coeff k =
-      if 1 ≤ k then ((k - 1 : ℕ) : ℤ) * p.coeff (k - 1) else 0 := by
-    rw [coeff_X_pow_mul']
-    split_ifs with h2le h1le
-    · rw [coeff_derivative]
-      have hsub : k - 2 + 1 = k - 1 := by lia
-      have hc : ((k - 2 : ℕ) : ℤ) + 1 = ((k - 1 : ℕ) : ℤ) := by lia
-      rw [hsub, ← hc]
-      ring
-    · lia
-    · have hk1 : k = 1 := by lia
-      subst hk1
-      simp
-    · rfl
-  rw [h1, h2]
+  cases k with
+  | zero => simp [sub_mul]
+  | succ k => simpa using coeff_X_sub_X_sq_mul_derivative p k
 
 /-- **1-step differential recurrence** for the reversed second-order Eulerian polynomials
   `reversedPolynomial`. -/
@@ -209,20 +175,11 @@ noncomputable def rowPolynomial (lam : ℤ) (n : ℕ) : Polynomial ℤ :=
 
 lemma coeff_rowPolynomial (lam : ℤ) (n k : ℕ) :
     (rowPolynomial lam n).coeff k = triangle lam n k := by
-  unfold rowPolynomial
-  rw [finsetSum_coeff]
-  simp only [coeff_C_mul, coeff_X_pow]
-  by_cases hle : k ≤ n
-  · rw [Finset.sum_eq_single k]
-    · simp
-    · intro m _ hne; simp [hne.symm]
-    · intro hnot; exfalso; apply hnot; rw [Finset.mem_range]; lia
-  · rw [triangle, ite_eq_right hle]
-    apply Finset.sum_eq_zero
-    intro m hm
-    rw [Finset.mem_range] at hm
-    have : k ≠ m := by lia
-    simp [this]
+  simp only [rowPolynomial, C_mul_X_pow_eq_monomial, coeff_sum_range_monomial,
+    Nat.lt_succ_iff]
+  split_ifs with hk
+  · rfl
+  · simp [triangle, hk]
 
 /-- Binomial-shift representation of `rowPolynomial lam n` in terms of `reversedPolynomial`. -/
 theorem rowPolynomial_eq_binom_sum (lam : ℤ) (n : ℕ) :
@@ -295,51 +252,13 @@ private theorem binomial_step (lam : ℤ) (m : ℕ) : ∀ j ∈ Finset.range (m 
             ring
         _ = C ((d + 1 : ℕ) : ℤ) * (1 - X) * (C (lam ^ (d + 1)) * X ^ (d + 1)) := by
             rw [this]; ring
-  rw [derivative_mul, derivative_mul, derivative_C, zero_mul, zero_add]
-  rw [reversedPolynomial_succ j, hpow_succ]
-  have h1 : (X - X ^ 2) *
-      (C (Nat.choose (m + 1) j : ℤ) *
-          derivative ((C lam * X) ^ (m + 1 - j)) * reversedPolynomial j +
-        C (Nat.choose (m + 1) j : ℤ) *
-          (C lam * X) ^ (m + 1 - j) * derivative (reversedPolynomial j)) =
-      C (Nat.choose (m + 1) j : ℤ) *
-          ((X - X ^ 2) *
-            derivative ((C lam * X) ^ (m + 1 - j))) * reversedPolynomial j +
-        C (Nat.choose (m + 1) j : ℤ) *
-          (C lam * X) ^ (m + 1 - j) *
-          ((X - X ^ 2) * derivative (reversedPolynomial j)) := by ring
-  rw [h1, hderiv_pow]
-  have hcoeff_eq :
-      C ((m + 1 : ℕ) : ℤ) + C ((m + 2 : ℤ) + lam) * X +
-        C ((m + 1 - j : ℕ) : ℤ) * (1 - X) =
-      (C (j : ℤ) + C ((j + 1 : ℕ) : ℤ) * X) +
-        C lam * X +
-        C (2 * ((m + 1 - j : ℕ) : ℤ)) := by
-    have hnat : ((m + 1 - j : ℕ) : ℤ) = (m : ℤ) + 1 - (j : ℤ) := by lia
-    rw [hnat]
-    simp only [map_add, map_sub, map_mul, map_ofNat, map_one, Nat.cast_add, Nat.cast_one]
-    ring
-  set c := C (Nat.choose (m + 1) j : ℤ) * (C lam * X) ^ (m + 1 - j)
-  have hmap : C (2 * ((m + 1 - j : ℕ) : ℤ) * (Nat.choose (m + 1) j : ℤ)) =
-      C (2 * ((m + 1 - j : ℕ) : ℤ)) * C (Nat.choose (m + 1) j : ℤ) := by
-    rw [map_mul]
-  rw [hmap]
-  calc (C ((m + 1 : ℕ) : ℤ) + C ((m + 2 : ℤ) + lam) * X) * (c * reversedPolynomial j) +
-        (C (Nat.choose (m + 1) j : ℤ) *
-            (C ((m + 1 - j : ℕ) : ℤ) * (1 - X) * (C lam * X) ^ (m + 1 - j)) * reversedPolynomial j +
-          c * ((X - X ^ 2) * derivative (reversedPolynomial j)))
-      = (C ((m + 1 : ℕ) : ℤ) + C ((m + 2 : ℤ) + lam) * X +
-          C ((m + 1 - j : ℕ) : ℤ) * (1 - X)) * c * reversedPolynomial j +
-        c * ((X - X ^ 2) * derivative (reversedPolynomial j)) := by ring
-    _ = ((C (j : ℤ) + C ((j + 1 : ℕ) : ℤ) * X) +
-          C lam * X + C (2 * ((m + 1 - j : ℕ) : ℤ))) * c * reversedPolynomial j +
-        c * ((X - X ^ 2) * derivative (reversedPolynomial j)) := by rw [hcoeff_eq]
-    _ = c * ((C (j : ℤ) + C ((j + 1 : ℕ) : ℤ) * X) * reversedPolynomial j +
-          (X - X ^ 2) * derivative (reversedPolynomial j)) +
-        C (Nat.choose (m + 1) j : ℤ) *
-          (C lam * X * (C lam * X) ^ (m + 1 - j)) * reversedPolynomial j +
-        C (2 * ((m + 1 - j : ℕ) : ℤ)) * C (Nat.choose (m + 1) j : ℤ) *
-          (C lam * X) ^ (m + 1 - j) * reversedPolynomial j := by ring
+  rw [derivative_mul, derivative_mul, derivative_C, zero_mul, zero_add,
+    reversedPolynomial_succ, hpow_succ]
+  have he : ((m + 1 - j : ℕ) : ℤ) = (m : ℤ) + 1 - j := by lia
+  rw [he] at hderiv_pow ⊢
+  simp only [map_add, map_sub, map_mul, map_ofNat, map_one, Nat.cast_add,
+    Nat.cast_one] at hderiv_pow ⊢
+  linear_combination C (Nat.choose (m + 1) j : ℤ) * reversedPolynomial j * hderiv_pow
 
 /-- Combine the two shifted binomial sums using Pascal’s identity. -/
 private theorem binomial_pascal (lam : ℤ) (m : ℕ) :
@@ -348,54 +267,10 @@ private theorem binomial_pascal (lam : ℤ) (m : ℕ) :
       (∑ j ∈ Finset.range (m + 2),
         C (Nat.choose (m + 1) j : ℤ) * (C lam * X) ^ (m + 2 - j) * reversedPolynomial j) =
     rowPolynomial lam (m + 2) := by
-  rw [rowPolynomial_eq_binom_sum lam (m + 2)]
-  have hS1 :
-      ∑ j ∈ Finset.range (m + 2),
-          C (Nat.choose (m + 1) j : ℤ) * (C lam * X) ^ (m + 1 - j) * reversedPolynomial (j + 1) =
-      (∑ k ∈ Finset.range (m + 1),
-          C (Nat.choose (m + 1) k : ℤ) * (C lam * X) ^ (m + 1 - k) * reversedPolynomial (k + 1)) +
-        reversedPolynomial (m + 2) := by
-    rw [Finset.sum_range_succ]
-    simp
-  have hS2 :
-      ∑ j ∈ Finset.range (m + 2),
-          C (Nat.choose (m + 1) j : ℤ) * (C lam * X) ^ (m + 2 - j) * reversedPolynomial j =
-      (∑ k ∈ Finset.range (m + 1),
-          C (Nat.choose (m + 1) (k + 1) : ℤ) * (C lam * X) ^ (m + 2 - (k + 1)) * reversedPolynomial
-            (k + 1)) +
-        (C lam * X) ^ (m + 2) * reversedPolynomial 0 := by
-    rw [Finset.sum_range_succ']
-    simp
-  have hRHS :
-      ∑ j ∈ Finset.range (m + 3),
-          C (Nat.choose (m + 2) j : ℤ) * (C lam * X) ^ (m + 2 - j) * reversedPolynomial j =
-      (∑ k ∈ Finset.range (m + 1),
-          C (Nat.choose (m + 2) (k + 1) : ℤ) * (C lam * X) ^ (m + 2 - (k + 1)) * reversedPolynomial
-            (k + 1)) +
-        reversedPolynomial (m + 2) + (C lam * X) ^ (m + 2) * reversedPolynomial 0 := by
-    rw [Finset.sum_range_succ', Finset.sum_range_succ]
-    simp
-  have hmid :
-      (∑ k ∈ Finset.range (m + 1),
-          C (Nat.choose (m + 1) k : ℤ) * (C lam * X) ^ (m + 1 - k) * reversedPolynomial (k + 1)) +
-        (∑ k ∈ Finset.range (m + 1),
-          C (Nat.choose (m + 1) (k + 1) : ℤ) * (C lam * X) ^ (m + 2 - (k + 1)) * reversedPolynomial
-            (k + 1)) =
-      ∑ k ∈ Finset.range (m + 1),
-        C (Nat.choose (m + 2) (k + 1) : ℤ) * (C lam * X) ^ (m + 2 - (k + 1)) * reversedPolynomial (k
-          + 1) := by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k _
-    have hch : (Nat.choose (m + 2) (k + 1) : ℤ) =
-        (Nat.choose (m + 1) k : ℤ) + (Nat.choose (m + 1) (k + 1) : ℤ) := by
-      rw [Nat.choose_succ_succ]
-      push_cast; ring
-    have hsub : m + 2 - (k + 1) = m + 1 - k := by lia
-    rw [hch, hsub, map_add]
-    ring
-  rw [hS1, hS2, hRHS, ← hmid]
-  abel
+  rw [rowPolynomial_eq_binom_sum, add_comm]
+  simpa only [map_natCast, mul_assoc] using
+    (Finset.sum_choose_succ_mul (R := Polynomial ℤ)
+      (fun j k => (C lam * X) ^ k * reversedPolynomial j) (m + 1)).symm
 
 /-- Absorb the weighted binomial sum into the preceding row. -/
 private theorem binomial_absorb (lam : ℤ) (m : ℕ) :
@@ -410,14 +285,7 @@ private theorem binomial_absorb (lam : ℤ) (m : ℕ) :
   intro j hj
   rw [Finset.mem_range] at hj
   have hch : (m + 1 - j) * Nat.choose (m + 1) j = (m + 1) * Nat.choose m j := by
-    have h1 : Nat.choose (m + 1) (m + 1 - j) * (m + 1 - j) = (m + 1) * Nat.choose m (m - j) := by
-      have h2 := Nat.add_one_mul_choose_eq m (m - j)
-      have hs1 : m - j + 1 = m + 1 - j := by lia
-      rw [hs1] at h2
-      linarith
-    rw [Nat.choose_symm (by lia : j ≤ m + 1)] at h1
-    rw [Nat.choose_symm (by lia : j ≤ m)] at h1
-    linarith
+    simpa only [mul_comm] using (Nat.choose_mul_succ_eq m j).symm
   have hchZ : ((m + 1 - j : ℕ) : ℤ) * (Nat.choose (m + 1) j : ℤ) =
       ((m + 1 : ℕ) : ℤ) * (Nat.choose m j : ℤ) := by
     exact_mod_cast hch

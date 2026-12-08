@@ -18,6 +18,7 @@ import Mathlib.Tactic.Ring
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 import Mathlib.Data.Multiset.Fintype
 public import Mathlib.Topology.Algebra.Ring.Basic
+import TauCeti.RingTheory.MvPolynomial.Symmetric.Elementary
 
 /-!
 # Newton sums from elementary symmetric coefficients
@@ -169,9 +170,9 @@ theorem tendsto_coeff_logOf_of_coeff_tendsto
     (ha : ∀ i, constantCoeff (a i) = 1) (hb : constantCoeff b = 1)
     (h : ∀ j, Tendsto (fun i => coeff j (a i)) l (𝓝 (coeff j b))) (k : ℕ) :
     Tendsto (fun i => coeff k (logOf (a i))) l (𝓝 (coeff k (logOf b))) := by
-  have hfa (i : ι) := coeff_subst_eq_sum_range (a i - 1) (log ℝ)
+  have hfa (i : ι) := coeff_subst_eq_sum_range_mul (a i - 1) (log ℝ)
     (by simp [ha i]) k
-  have hfb := coeff_subst_eq_sum_range (b - 1) (log ℝ) (by simp [hb]) k
+  have hfb := coeff_subst_eq_sum_range_mul (b - 1) (log ℝ) (by simp [hb]) k
   simp only [logOf_eq]
   simp_rw [hfa]
   rw [hfb]

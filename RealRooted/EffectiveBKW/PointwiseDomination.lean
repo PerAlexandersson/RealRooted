@@ -19,17 +19,8 @@ namespace RealRooted.EffectiveBKW
 /-- Two symmetric squared bounds control the sum of absolute real amplitudes. -/
 theorem abs_add_abs_lt_of_sq {a b M : ℝ} (hM : 0 ≤ M)
     (hp : (a + b) ^ 2 < M ^ 2) (hm : (a - b) ^ 2 < M ^ 2) : |a| + |b| < M := by
-  rcases le_total 0 a with ha | ha
-  · rcases le_total 0 b with hb | hb
-    · rw [abs_of_nonneg ha, abs_of_nonneg hb]
-      nlinarith
-    · rw [abs_of_nonneg ha, abs_of_nonpos hb]
-      nlinarith
-  · rcases le_total 0 b with hb | hb
-    · rw [abs_of_nonpos ha, abs_of_nonneg hb]
-      nlinarith
-    · rw [abs_of_nonpos ha, abs_of_nonpos hb]
-      nlinarith
+  rcases abs_choice a with ha | ha <;> rcases abs_choice b with hb | hb <;>
+    rw [ha, hb] <;> nlinarith
 
 /-- A pointwise spectral bound controls two real exponential modes at every index. -/
 theorem abs_add_mul_pow_le (a x b y R : ℝ) (hx : |x| ≤ R) (hy : |y| ≤ R) (n : ℕ) :

@@ -56,47 +56,23 @@ local instance conflictGraphDecidableAdj : DecidableRel conflictGraph.Adj :=
 
 private lemma conflictGraph_adj_iff {e f : PathSquareEdge} :
     conflictGraph.Adj e f ↔ e ≠ f ∧ (e.endpoints ∩ f.endpoints).Nonempty := by
-  simp only [conflictGraph, SimpleGraph.fromRel_adj]
-  constructor
-  · rintro ⟨hef, h | h⟩
-    · exact ⟨hef, h⟩
-    · exact ⟨hef, by simpa [Finset.inter_comm] using h⟩
-  · rintro ⟨hef, h⟩
-    exact ⟨hef, Or.inl h⟩
+  simp only [conflictGraph, SimpleGraph.fromRel_adj, Finset.inter_comm f.endpoints]
+  tauto
 
 @[simp] private lemma conflictGraph_adj_short_short {i j : ℕ} :
     conflictGraph.Adj (.short i) (.short j) ↔ i + 1 = j ∨ j + 1 = i := by
-  rw [conflictGraph_adj_iff]
-  constructor
-  · rintro ⟨hij, x, hx⟩
-    have hx' : (x = i ∨ x = i + 1) ∧ (x = j ∨ x = j + 1) := by
-      simpa [endpoints] using hx
-    grind
-  · rintro (h | h)
-    · refine ⟨by lia, i + 1, ?_⟩
-      simp [endpoints, h]
-    · refine ⟨by lia, j + 1, ?_⟩
-      simp [endpoints, h]
+  rw [conflictGraph_adj_iff, ← Finset.not_disjoint_iff_nonempty_inter]
+  simp only [endpoints, Finset.disjoint_insert_left, Finset.disjoint_singleton_left,
+    Finset.mem_insert, Finset.mem_singleton]
+  grind
 
 @[simp] private lemma conflictGraph_adj_short_long {i j : ℕ} :
     conflictGraph.Adj (.short i) (.long j) ↔
       i = j ∨ i = j + 2 ∨ i + 1 = j ∨ i + 1 = j + 2 := by
-  rw [conflictGraph_adj_iff]
-  constructor
-  · rintro ⟨_hne, x, hx⟩
-    have hx' : (x = i ∨ x = i + 1) ∧ (x = j ∨ x = j + 2) := by
-      simpa [endpoints] using hx
-    grind
-  · rintro (h | h | h | h)
-    · refine ⟨by simp, i, ?_⟩
-      simp [endpoints, h]
-    · refine ⟨by simp, i, ?_⟩
-      simp [endpoints, h]
-    · refine ⟨by simp, i + 1, ?_⟩
-      simp [endpoints, h]
-    · refine ⟨by simp, i + 1, ?_⟩
-      simp only [endpoints, mem_inter, mem_insert, mem_singleton]
-      exact ⟨Or.inr trivial, Or.inr h⟩
+  rw [conflictGraph_adj_iff, ← Finset.not_disjoint_iff_nonempty_inter]
+  simp only [endpoints, Finset.disjoint_insert_left, Finset.disjoint_singleton_left,
+    Finset.mem_insert, Finset.mem_singleton]
+  grind
 
 @[simp] private lemma conflictGraph_adj_long_short {i j : ℕ} :
     conflictGraph.Adj (.long i) (.short j) ↔
@@ -105,17 +81,10 @@ private lemma conflictGraph_adj_iff {e f : PathSquareEdge} :
 
 @[simp] private lemma conflictGraph_adj_long_long {i j : ℕ} :
     conflictGraph.Adj (.long i) (.long j) ↔ i + 2 = j ∨ j + 2 = i := by
-  rw [conflictGraph_adj_iff]
-  constructor
-  · rintro ⟨hij, x, hx⟩
-    have hx' : (x = i ∨ x = i + 2) ∧ (x = j ∨ x = j + 2) := by
-      simpa [endpoints] using hx
-    grind
-  · rintro (h | h)
-    · refine ⟨by lia, i + 2, ?_⟩
-      simp [endpoints, h]
-    · refine ⟨by lia, j + 2, ?_⟩
-      simp [endpoints, h]
+  rw [conflictGraph_adj_iff, ← Finset.not_disjoint_iff_nonempty_inter]
+  simp only [endpoints, Finset.disjoint_insert_left, Finset.disjoint_singleton_left,
+    Finset.mem_insert, Finset.mem_singleton]
+  grind
 
 /-- Edges having both endpoints in the integer interval `[a, a + n)`. -/
 @[expose] def support (a n : ℕ) : Finset PathSquareEdge :=
@@ -255,27 +224,6 @@ private lemma support_three (a : ℕ) :
     support a 3 = {short a, short (a + 1), long a} := by
   ext e
   cases e <;> simp <;> lia
-
-private lemma delete_short_zero_triple :
-    Graph.deleteClosedNeighborSupport conflictGraph
-        ({short 0, short 1, long 0} : Finset PathSquareEdge) (short 0) = ∅ := by
-  ext e
-  simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase, mem_insert,
-    mem_singleton, notMem_empty, iff_false]
-  grind [conflictGraph_adj_short_short, conflictGraph_adj_short_long]
-
-private lemma delete_short_one_pair :
-    Graph.deleteClosedNeighborSupport conflictGraph
-        ({short 1, long 0} : Finset PathSquareEdge) (short 1) = ∅ := by
-  ext e
-  simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase, mem_insert,
-    mem_singleton, notMem_empty, iff_false]
-  grind [conflictGraph_adj_short_short, conflictGraph_adj_short_long]
-
-private lemma delete_long_zero_singleton :
-    Graph.deleteClosedNeighborSupport conflictGraph
-        ({long 0} : Finset PathSquareEdge) (long 0) = ∅ := by
-  simp [Graph.deleteClosedNeighborSupport]
 
 private lemma delete_short_support (a n : ℕ) :
     Graph.deleteClosedNeighborSupport conflictGraph (support a (n + 4)) (short a) =
@@ -417,34 +365,35 @@ theorem polynomial_initial (u v : ℝ) :
       polynomial u v 1 = 1 ∧
       polynomial u v 2 = 1 + C u * X ∧
       polynomial u v 3 = 1 + C (2 * u + v) * X := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · change Graph.weightedIndepPolyOn conflictGraph (support 0 0) (weight u v) = 1
-    rw [support_zero, Graph.weightedIndepPolyOn_empty]
-  · change Graph.weightedIndepPolyOn conflictGraph (support 0 1) (weight u v) = 1
-    rw [support_one, Graph.weightedIndepPolyOn_empty]
-  · change Graph.weightedIndepPolyOn conflictGraph (support 0 2) (weight u v) = _
-    rw [support_two]
-    rw [Graph.weightedIndepPolyOn_erase conflictGraph (weight u v)
-      (S := {short 0}) (v := short 0) (by simp)]
-    simp [Graph.deleteClosedNeighborSupport, Graph.weightedIndepPolyOn_empty, weight]
-  · change Graph.weightedIndepPolyOn conflictGraph (support 0 3) (weight u v) = _
-    rw [support_three]
-    rw [Graph.weightedIndepPolyOn_erase conflictGraph (weight u v)
-      (S := {short 0, short 1, long 0}) (v := short 0) (by simp)]
-    rw [show ({short 0, short 1, long 0} : Finset PathSquareEdge).erase (short 0) =
-      {short 1, long 0} by simp]
-    rw [delete_short_zero_triple]
-    rw [Graph.weightedIndepPolyOn_erase conflictGraph (weight u v)
-      (S := {short 1, long 0}) (v := short 1) (by simp)]
-    rw [show ({short 1, long 0} : Finset PathSquareEdge).erase (short 1) =
-      {long 0} by simp]
-    rw [delete_short_one_pair]
-    rw [Graph.weightedIndepPolyOn_erase conflictGraph (weight u v)
-      (S := {long 0}) (v := long 0) (by simp)]
-    rw [delete_long_zero_singleton]
-    simp only [erase_singleton, Graph.weightedIndepPolyOn_empty, weight, map_add, map_mul]
-    rw [map_ofNat C 2]
-    ring
+  have hclique (S : Finset PathSquareEdge) (hc : conflictGraph.IsClique (S : Set _)) :
+      Graph.weightedIndepPolyOn conflictGraph S (weight u v) =
+        1 + ∑ e ∈ S, C (weight u v e) * X := by
+    rw [Graph.weightedIndepPolyOn_sdiff_clique conflictGraph (weight u v) S S hc Subset.rfl,
+      Finset.sdiff_self, Graph.weightedIndepPolyOn_empty]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro e he
+    have hdel : Graph.deleteClosedNeighborSupport conflictGraph S e = ∅ := by
+      ext f
+      simp only [Graph.deleteClosedNeighborSupport, mem_filter, mem_erase,
+        notMem_empty, iff_false]
+      rintro ⟨⟨hne, hf⟩, hnonadj⟩
+      exact hnonadj (hc he hf hne.symm)
+    rw [hdel, Graph.weightedIndepPolyOn_empty, mul_one]
+  change Graph.weightedIndepPolyOn conflictGraph (support 0 0) (weight u v) = 1 ∧
+    Graph.weightedIndepPolyOn conflictGraph (support 0 1) (weight u v) = 1 ∧
+    Graph.weightedIndepPolyOn conflictGraph (support 0 2) (weight u v) = _ ∧
+    Graph.weightedIndepPolyOn conflictGraph (support 0 3) (weight u v) = _
+  rw [support_zero, support_one, support_two, support_three,
+    Graph.weightedIndepPolyOn_empty, hclique _ (by simp)]
+  have htriangle : conflictGraph.IsClique
+      (({short 0, short 1, long 0} : Finset PathSquareEdge) : Set _) := by
+    intro e he f hf hef
+    simp only [Finset.mem_coe, mem_insert, mem_singleton] at he hf
+    rcases he with rfl | rfl | rfl <;> rcases hf with rfl | rfl | rfl <;> simp_all
+  rw [hclique _ htriangle]
+  norm_num [weight, map_add, map_mul, map_ofNat]
+  ring
 
 private def terminalEdges (n : ℕ) : Finset PathSquareEdge :=
   (support 0 (n + 1)).filter fun e => n ∈ e.endpoints
@@ -453,21 +402,13 @@ private def terminalEdges (n : ℕ) : Finset PathSquareEdge :=
     short i ∈ terminalEdges n ↔ i + 1 = n := by
   rw [terminalEdges, mem_filter, short_mem_support]
   simp only [endpoints, mem_insert, mem_singleton]
-  constructor
-  · rintro ⟨⟨_hi, hiend⟩, hn⟩
-    rcases hn with hn | hn <;> lia
-  · intro hin
-    exact ⟨⟨Nat.zero_le _, by lia⟩, Or.inr hin.symm⟩
+  lia
 
 @[simp] private lemma long_mem_terminalEdges {n i : ℕ} :
     long i ∈ terminalEdges n ↔ i + 2 = n := by
   rw [terminalEdges, mem_filter, long_mem_support]
   simp only [endpoints, mem_insert, mem_singleton]
-  constructor
-  · rintro ⟨⟨_hi, hiend⟩, hn⟩
-    rcases hn with hn | hn <;> lia
-  · intro hin
-    exact ⟨⟨Nat.zero_le _, by lia⟩, Or.inr hin.symm⟩
+  lia
 
 private lemma support_sdiff_terminalEdges (n : ℕ) :
     support 0 (n + 1) \ terminalEdges n = support 0 n := by
@@ -554,109 +495,68 @@ theorem polynomial_splits {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (n : ℕ) :
 nonnegative. -/
 theorem isRoot_lt_zero {u v r : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (n : ℕ)
     (hr : (polynomial u v n).IsRoot r) : r < 0 := by
-  have hne : polynomial u v n ≠ 0 :=
-    Graph.weightedIndepPolyOn_ne_zero conflictGraph (support 0 n) (weight u v)
-  have hrmem : r ∈ (polynomial u v n).roots := (Polynomial.mem_roots hne).mpr hr
-  have hrle : r ≤ 0 :=
-    Polynomial.roots_nonpos_of_coeff_nonneg (polynomial_hasNonnegCoeffs hu hv n) hrmem
-  have hrne : r ≠ 0 := by
-    intro hrzero
+  have hnonpos := isRoot_nonpos_of_hasNonnegCoeffs (polynomial_hasNonnegCoeffs hu hv n)
+    (Graph.weightedIndepPolyOn_ne_zero conflictGraph (support 0 n) (weight u v)) hr
+  exact lt_of_le_of_ne hnonpos fun h ↦ by
     subst r
-    have hconstant : (polynomial u v n).coeff 0 = 0 := by
-      simpa [Polynomial.coeff_zero_eq_eval_zero] using hr
-    rw [polynomial_coeff_zero] at hconstant
-    norm_num at hconstant
-  exact lt_of_le_of_ne hrle hrne
-
-private lemma natDegree_add_eq_right_of_nonneg {p q : ℝ[X]}
-    (hp : HasNonnegCoeffs p) (hq : HasNonnegCoeffs q) (hp0 : p ≠ 0) (hq0 : q ≠ 0)
-    (hdeg : p.natDegree ≤ q.natDegree) : (p + q).natDegree = q.natDegree := by
-  rcases hdeg.eq_or_lt with hdeg | hdeg
-  · have hsum := natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff hdeg
-      (hp.pos_leadingCoeff hp0) (hq.pos_leadingCoeff hq0)
-    rw [hsum, hdeg]
-  · exact Polynomial.natDegree_add_eq_right_of_natDegree_lt hdeg
+    simp [Polynomial.IsRoot, ← Polynomial.coeff_zero_eq_eval_zero,
+      polynomial_coeff_zero] at hr
 
 private lemma polynomial_natDegree_of_lt_four {u v : ℝ} (hu : 0 < u) (hv : 0 ≤ v)
     {n : ℕ} (hn : n < 4) : (polynomial u v n).natDegree = n / 2 := by
-  have hn' : n ≤ 3 := by lia
   rcases polynomial_initial u v with ⟨h0, h1, h2, h3⟩
   interval_cases n
   · simp [h0]
   · simp [h1]
-  · have hdeg : (C u * X).natDegree = 1 := by
-      rw [natDegree_mul (C_ne_zero.mpr hu.ne') X_ne_zero]
-      simp
-    rw [h2, Polynomial.natDegree_add_eq_right_of_natDegree_lt] <;> simp [hdeg]
-  · have huv : 0 < 2 * u + v := by positivity
-    have hc : C 2 * C u + C v = C (2 * u + v) := by
-      rw [← map_mul, ← map_add]
-    have hdeg : ((C 2 * C u + C v) * X).natDegree = 1 := by
-      rw [hc]
-      exact Polynomial.natDegree_C_mul_X (2 * u + v) huv.ne'
-    rw [h3, Polynomial.natDegree_add_eq_right_of_natDegree_lt] <;> simp [hdeg]
+  · simp [h2, hu.ne']
+  · have huv : 2 * u + v ≠ 0 := ne_of_gt (by positivity)
+    rw [h3, natDegree_one_add, Polynomial.natDegree_C_mul_X _ huv]
 
 private lemma polynomial_natDegree_add_four {u v : ℝ} (hu : 0 < u) (hv : 0 ≤ v)
     (n : ℕ) (hprev : ∀ m < n + 4, (polynomial u v m).natDegree = m / 2) :
     (polynomial u v (n + 4)).natDegree = (n + 4) / 2 := by
-  let A := polynomial u v (n + 3)
-  let B := C u * X * polynomial u v (n + 2)
-  let Cterm := C v * X * polynomial u v (n + 1)
-  let D := C (v ^ 2) * X ^ 2 * polynomial u v n
-  let R := Cterm + D + A
-  have hA_nn : HasNonnegCoeffs A := polynomial_hasNonnegCoeffs hu.le hv (n + 3)
-  have hB_nn : HasNonnegCoeffs B := by
-    exact (hasNonnegCoeffs_C hu.le).mul hasNonnegCoeffs_X |>.mul
-      (polynomial_hasNonnegCoeffs hu.le hv (n + 2))
-  have hC_nn : HasNonnegCoeffs Cterm := by
-    exact (hasNonnegCoeffs_C hv).mul hasNonnegCoeffs_X |>.mul
-      (polynomial_hasNonnegCoeffs hu.le hv (n + 1))
-  have hD_nn : HasNonnegCoeffs D := by
-    exact (hasNonnegCoeffs_C (sq_nonneg v)).mul (hasNonnegCoeffs_X.pow 2) |>.mul
-      (polynomial_hasNonnegCoeffs hu.le hv n)
-  have hR_nn : HasNonnegCoeffs R := (hC_nn.add hD_nn).add hA_nn
-  have hA0 : A ≠ 0 := by
-    dsimp only [A, polynomial, polynomialFrom]
-    exact Graph.weightedIndepPolyOn_ne_zero conflictGraph (support 0 (n + 3)) (weight u v)
-  have hP2_0 : polynomial u v (n + 2) ≠ 0 := by
-    dsimp only [polynomial, polynomialFrom]
-    exact Graph.weightedIndepPolyOn_ne_zero conflictGraph (support 0 (n + 2)) (weight u v)
-  have hB0 : B ≠ 0 := by
-    dsimp only [B]
-    exact mul_ne_zero (mul_ne_zero (C_ne_zero.mpr hu.ne') X_ne_zero) hP2_0
-  have hR0 : R ≠ 0 :=
-    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero (hC_nn.add hD_nn) hA_nn hA0
-  have hBdeg : B.natDegree = (n + 4) / 2 := by
-    rw [natDegree_mul (mul_ne_zero (C_ne_zero.mpr hu.ne') X_ne_zero) hP2_0]
-    rw [natDegree_mul (C_ne_zero.mpr hu.ne') X_ne_zero, hprev (n + 2) (by lia)]
-    simp only [natDegree_C, natDegree_X]
-    grind
-  have hRdeg : R.natDegree ≤ (n + 4) / 2 := by
-    apply (natDegree_add_le _ _).trans
-    apply max_le
-    · apply (natDegree_add_le _ _).trans
-      apply max_le
-      · apply natDegree_mul_le.trans
-        rw [hprev (n + 1) (by lia)]
-        have hfactor : (C v * X).natDegree ≤ 1 := by
-          simpa using Polynomial.natDegree_C_mul_X_pow_le v 1
-        exact (Nat.add_le_add_right hfactor _).trans (by grind)
-      · apply natDegree_mul_le.trans
-        rw [hprev n (by lia)]
-        have hfactor : (C (v ^ 2) * X ^ 2).natDegree ≤ 2 :=
-          Polynomial.natDegree_C_mul_X_pow_le (v ^ 2) 2
-        exact (Nat.add_le_add_right hfactor _).trans (by grind)
-    · rw [hprev (n + 3) (by lia)]
-      grind
-  rw [polynomial_add_four]
-  have hreorder : A + B + Cterm + D = R + B := by
-    simp only [A, B, Cterm, D, R]
-    ring
-  rw [show polynomial u v (n + 3) + C u * X * polynomial u v (n + 2) +
-    C v * X * polynomial u v (n + 1) + C (v ^ 2) * X ^ 2 * polynomial u v n =
-      R + B by exact hreorder]
-  rw [natDegree_add_eq_right_of_nonneg hR_nn hB_nn hR0 hB0
-    (hRdeg.trans_eq hBdeg.symm), hBdeg]
+  have h0 := hprev n (by lia)
+  have h1 := hprev (n + 1) (by lia)
+  have h2 := hprev (n + 2) (by lia)
+  have h3 := hprev (n + 3) (by lia)
+  have hle : (polynomial u v (n + 4)).natDegree ≤ (n + 4) / 2 := by
+    rw [polynomial_add_four]
+    refine (natDegree_add_le _ _).trans (max_le
+      ((natDegree_add_le _ _).trans (max_le
+        ((natDegree_add_le _ _).trans (max_le ?_ ?_)) ?_)) ?_)
+    · rw [h3]; lia
+    · refine natDegree_mul_le.trans ?_
+      have hf : (C u * X).natDegree ≤ 1 := by
+        simpa using Polynomial.natDegree_C_mul_X_pow_le u 1
+      rw [h2]
+      lia
+    · refine natDegree_mul_le.trans ?_
+      have hf : (C v * X).natDegree ≤ 1 := by
+        simpa using Polynomial.natDegree_C_mul_X_pow_le v 1
+      rw [h1]
+      lia
+    · refine natDegree_mul_le.trans ?_
+      have hf := Polynomial.natDegree_C_mul_X_pow_le (v ^ 2) 2
+      rw [h0]
+      lia
+  have hpos : 0 < (C u * X * polynomial u v (n + 2)).coeff ((n + 4) / 2) := by
+    have heq : (n + 4) / 2 = (n + 2) / 2 + 1 := by lia
+    rw [heq, mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul,
+      ← h2, ← Polynomial.leadingCoeff]
+    exact mul_pos hu
+      ((polynomial_hasNonnegCoeffs hu.le hv (n + 2)).pos_leadingCoeff (by
+        intro h
+        have := congrArg (fun p : ℝ[X] ↦ p.coeff 0) h
+        simp [polynomial_coeff_zero] at this))
+  apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hle
+  rw [polynomial_add_four, Polynomial.coeff_add, Polynomial.coeff_add,
+    Polynomial.coeff_add]
+  have hC := ((hasNonnegCoeffs_C hv).mul hasNonnegCoeffs_X |>.mul
+    (polynomial_hasNonnegCoeffs hu.le hv (n + 1))) ((n + 4) / 2)
+  have hD := ((hasNonnegCoeffs_C (sq_nonneg v)).mul (hasNonnegCoeffs_X.pow 2) |>.mul
+    (polynomial_hasNonnegCoeffs hu.le hv n)) ((n + 4) / 2)
+  have hA := polynomial_hasNonnegCoeffs hu.le hv (n + 3) ((n + 4) / 2)
+  linarith
 
 /-- If the short-edge weight is positive, the degree is the maximum matching
 size, namely `n / 2`. -/

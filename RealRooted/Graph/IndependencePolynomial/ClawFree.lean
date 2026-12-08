@@ -230,72 +230,33 @@ theorem weightedSupportVertexDeletionCompatible_of_smaller
       WeightedSupportVertexDeletionCompatible G wt T) :
     WeightedSupportVertexDeletionCompatible G wt S := by
   intro v hvS
-  let N := neighborSetOn G (S.erase v) v
-  by_cases hN_empty : N = ∅
+  have hVsmall := Finset.card_erase_lt_of_mem hvS
+  by_cases hempty : neighborSetOn G (S.erase v) v = ∅
   · exact
       compatible_weightedIndepPolyOn_erase_X_mul_deleteClosedNeighborSupport_of_no_neighbors
-        G wt hN_empty
-        (hSplitSmall (S.erase v) (Finset.card_erase_lt_of_mem hvS))
-  · rcases Finset.nonempty_iff_ne_empty.mpr hN_empty with ⟨u, huN⟩
-    rcases Finset.mem_filter.mp huN with ⟨huS_erase_v, huv_vu⟩
-    have huv : G.Adj u v := huv_vu.symm
-    have huS : u ∈ S := Finset.mem_of_mem_erase huS_erase_v
-    have hv_ne_u : v ≠ u := (Finset.mem_erase.mp huS_erase_v).1.symm
-    have hvS_erase_u : v ∈ S.erase u :=
-      Finset.mem_erase.mpr ⟨hv_ne_u, hvS⟩
-    have hEraseVSmall : (S.erase v).card < S.card :=
-      Finset.card_erase_lt_of_mem hvS
-    have hEraseUSmall : (S.erase u).card < S.card :=
-      Finset.card_erase_lt_of_mem huS
-    have hBaseSplit :
-        (weightedIndepPolyOn G ((S.erase v).erase u) wt).Splits :=
-      hSplitSmall ((S.erase v).erase u) <|
-        (Finset.card_le_card (Finset.erase_subset u (S.erase v))).trans_lt
-          hEraseVSmall
-    have hDelUSplit :
-        (weightedIndepPolyOn G
-          (deleteClosedNeighborSupport G S u) wt).Splits :=
-      hSplitSmall (deleteClosedNeighborSupport G S u) <|
-        (Finset.card_le_card
-          (deleteClosedNeighborSupport_subset_erase G S u)).trans_lt
-          hEraseUSmall
-    have hDelVSplit :
-        (weightedIndepPolyOn G
-          (deleteClosedNeighborSupport G S v) wt).Splits :=
-      hSplitSmall (deleteClosedNeighborSupport G S v) <|
-        (Finset.card_le_card
-          (deleteClosedNeighborSupport_subset_erase G S v)).trans_lt
-          hEraseVSmall
-    have hBaseDelU :
-        Compatible (weightedIndepPolyOn G ((S.erase v).erase u) wt)
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G S u) wt) := by
-      simpa only [deleteClosedNeighborSupport_erase_eq_of_adj G huv] using
-        hVertexSmall (S.erase v) hEraseVSmall huS_erase_v
-    have hBaseDelV :
-        Compatible (weightedIndepPolyOn G ((S.erase v).erase u) wt)
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G S v) wt) := by
-      have herase : (S.erase u).erase v = (S.erase v).erase u := by
-        ext w
-        by_cases hwv : w = v <;> by_cases hwu : w = u <;>
-          simp [Finset.mem_erase, hwv, hwu]
-      simpa only [herase,
-        deleteClosedNeighborSupport_erase_eq_of_adj G huv_vu] using
-          hVertexSmall (S.erase u) hEraseUSmall hvS_erase_u
-    have huCommon : u ∈ commonClosedNeighborSetOn G S u v :=
-      Finset.mem_inter.mpr
-        ⟨Finset.mem_filter.mpr ⟨huS, Or.inl rfl⟩,
-          Finset.mem_filter.mpr ⟨huS, Or.inr huv.symm⟩⟩
-    have hCommonSmall :
-        (S \ commonClosedNeighborSetOn G S u v).card < S.card :=
-      Finset.card_lt_card <| Finset.sdiff_ssubset
-        (commonClosedNeighborSetOn_subset G S u v) ⟨u, huCommon⟩
-    exact
-      compatible_weighted_erase_X_mul_deleteClosedNeighborSupport_of_adjacent
-        hG wt hwt huS_erase_v huv hBaseSplit hDelUSplit hDelVSplit
-        hBaseDelU hBaseDelV
-        (hPairSmall (S \ commonClosedNeighborSetOn G S u v) hCommonSmall)
+        G wt hempty (hSplitSmall _ hVsmall)
+  obtain ⟨u, hu⟩ := Finset.nonempty_iff_ne_empty.mpr hempty
+  rcases Finset.mem_filter.mp hu with ⟨huS, hvu⟩
+  have hUsmall := Finset.card_erase_lt_of_mem (Finset.mem_of_mem_erase huS)
+  have hDel (w : V) (hw : w ∈ S) :
+      (deleteClosedNeighborSupport G S w).card < S.card :=
+    (Finset.card_le_card (deleteClosedNeighborSupport_subset_erase G S w)).trans_lt
+      (Finset.card_erase_lt_of_mem hw)
+  have hCommonSmall : (S \ commonClosedNeighborSetOn G S u v).card < S.card :=
+    Finset.card_lt_card <| Finset.sdiff_ssubset
+      (commonClosedNeighborSetOn_subset G S u v) ⟨u, by
+        simp [commonClosedNeighborSetOn, closedNeighborSetOn,
+          Finset.mem_of_mem_erase huS, hvu]⟩
+  apply compatible_weighted_erase_X_mul_deleteClosedNeighborSupport_of_adjacent
+    hG wt hwt huS hvu.symm
+    (hSplitSmall _ ((Finset.card_le_card (Finset.erase_subset u (S.erase v))).trans_lt hVsmall))
+    (hSplitSmall _ (hDel u (Finset.mem_of_mem_erase huS)))
+    (hSplitSmall _ (hDel v hvS))
+  · simpa only [deleteClosedNeighborSupport_erase_eq_of_adj G hvu.symm] using
+      hVertexSmall _ hVsmall huS
+  · simpa only [Finset.erase_right_comm, deleteClosedNeighborSupport_erase_eq_of_adj G hvu] using
+      hVertexSmall _ hUsmall (Finset.mem_erase.mpr ⟨hvu.ne, hvS⟩)
+  · exact hPairSmall _ hCommonSmall
 
 /-! ### Pair-deletion induction helpers -/
 
@@ -407,82 +368,32 @@ theorem weightedSupportSimplicialPairCompatible_of_smaller
       WeightedSupportSimplicialXCompatible G wt T) :
     WeightedSupportSimplicialPairCompatible G wt S := by
   intro K L hK hL
-  have hUnionSub : K ∪ L ⊆ S := Finset.union_subset hK.1 hL.1
-  by_cases hUnion_empty : K ∪ L = ∅
-  · rcases Finset.union_eq_empty.mp hUnion_empty with ⟨rfl, rfl⟩
-    have hS : (weightedIndepPolyOn G S wt).Splits :=
-      hSplit S Subset.rfl
-    simpa using Compatible.self_of_splits hS
-  · have hsmall : (S \ (K ∪ L)).card < S.card :=
-      Finset.card_lt_card <| Finset.sdiff_ssubset hUnionSub <|
-        Finset.nonempty_iff_ne_empty.mpr hUnion_empty
-    have hbase :
-        (weightedIndepPolyOn G (S \ (K ∪ L)) wt).Splits :=
-      hSplit (S \ (K ∪ L)) sdiff_subset
-    have hK_support : (S \ L) \ (K \ L) = S \ (K ∪ L) :=
-      by simp [sdiff_sdiff, union_comm]
-    have hL_support : (S \ K) \ (L \ K) = S \ (K ∪ L) :=
-      by simp [sdiff_sdiff]
-    have hK_simp : IsSimplicialCliqueOn G (S \ L) (K \ L) :=
-      hK.sdiff_right L
-    have hL_simp : IsSimplicialCliqueOn G (S \ K) (L \ K) :=
-      hL.sdiff_right K
-    have hKdel : ∀ v ∈ K \ L,
-        (weightedIndepPolyOn G
-          (deleteClosedNeighborSupport G (S \ L) v) wt).Splits := by
-      intro v hv
-      exact hSplit (deleteClosedNeighborSupport G (S \ L) v) <|
-        (deleteClosedNeighborSupport_subset G (S \ L) v).trans sdiff_subset
-    have hLdel : ∀ v ∈ L \ K,
-        (weightedIndepPolyOn G
-          (deleteClosedNeighborSupport G (S \ K) v) wt).Splits := by
-      intro v hv
-      exact hSplit (deleteClosedNeighborSupport G (S \ K) v) <|
-        (deleteClosedNeighborSupport_subset G (S \ K) v).trans sdiff_subset
-    have hbaseK : ∀ v ∈ K \ L,
-        Compatible (weightedIndepPolyOn G (S \ (K ∪ L)) wt)
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G (S \ L) v) wt) :=
-      fun _ hv => compatible_weightedIndepPolyOn_X_mul_delete_of_simplicial
-        hG wt hK_simp hK_support (hXSmall (S \ (K ∪ L)) hsmall) hv
-    have hbaseL : ∀ v ∈ L \ K,
-        Compatible (weightedIndepPolyOn G (S \ (K ∪ L)) wt)
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G (S \ K) v) wt) :=
-      fun _ hv => compatible_weightedIndepPolyOn_X_mul_delete_of_simplicial
-        hG wt hL_simp hL_support (hXSmall (S \ (K ∪ L)) hsmall) hv
-    have hKK : ∀ u ∈ K \ L, ∀ v ∈ K \ L,
-        Compatible
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G (S \ L) u) wt)
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G (S \ L) v) wt) :=
-      fun _ hu _ hv => compatible_X_mul_delete_X_mul_delete_of_simplicial
-        hG wt hK_simp hK_support hK_simp hK_support
-          (hPairSmall (S \ (K ∪ L)) hsmall) hu hv
-    have hLL : ∀ u ∈ L \ K, ∀ v ∈ L \ K,
-        Compatible
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G (S \ K) u) wt)
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G (S \ K) v) wt) :=
-      fun _ hu _ hv => compatible_X_mul_delete_X_mul_delete_of_simplicial
-        hG wt hL_simp hL_support hL_simp hL_support
-          (hPairSmall (S \ (K ∪ L)) hsmall) hu hv
-    have hKL : ∀ u ∈ K \ L, ∀ v ∈ L \ K,
-        Compatible
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G (S \ L) u) wt)
-          (X * weightedIndepPolyOn G
-            (deleteClosedNeighborSupport G (S \ K) v) wt) :=
-      fun _ hu _ hv => compatible_X_mul_delete_X_mul_delete_of_simplicial
-        hG wt hK_simp hK_support hL_simp hL_support
-          (hPairSmall (S \ (K ∪ L)) hsmall) hu hv
-    have hpair := weightedCliquePairDeletionFamily_pairwiseCompatible
-      G wt S K L hbase hbaseK hbaseL hKK hLL hKL
-    exact
-      compatible_weightedIndepPolyOn_sdiff_pair_of_pairDeletion_pairwiseCompatible
-        G wt S K L hK.2.1 hL.2.1 hK.1 hL.1 hwt hbase hKdel hLdel hpair
+  by_cases hempty : K ∪ L = ∅
+  · rcases Finset.union_eq_empty.mp hempty with ⟨rfl, rfl⟩
+    simpa using Compatible.self_of_splits (hSplit S Subset.rfl)
+  have hsmall : (S \ (K ∪ L)).card < S.card :=
+    Finset.card_lt_card <| Finset.sdiff_ssubset (Finset.union_subset hK.1 hL.1)
+      (Finset.nonempty_iff_ne_empty.mpr hempty)
+  have hKsupport : (S \ L) \ (K \ L) = S \ (K ∪ L) := by simp [sdiff_sdiff, union_comm]
+  have hLsupport : (S \ K) \ (L \ K) = S \ (K ∪ L) := by simp [sdiff_sdiff]
+  have hKsimp := hK.sdiff_right L
+  have hLsimp := hL.sdiff_right K
+  have hbase := hSplit (S \ (K ∪ L)) sdiff_subset
+  refine compatible_weightedIndepPolyOn_sdiff_pair_of_pairDeletion_pairwiseCompatible
+    G wt S K L hK.2.1 hL.2.1 hK.1 hL.1 hwt hbase
+    (fun v _ ↦ hSplit _ ((deleteClosedNeighborSupport_subset G (S \ L) v).trans sdiff_subset))
+    (fun v _ ↦ hSplit _ ((deleteClosedNeighborSupport_subset G (S \ K) v).trans sdiff_subset)) ?_
+  refine weightedCliquePairDeletionFamily_pairwiseCompatible G wt S K L hbase
+    (fun _ hv ↦ compatible_weightedIndepPolyOn_X_mul_delete_of_simplicial
+      hG wt hKsimp hKsupport (hXSmall _ hsmall) hv)
+    (fun _ hv ↦ compatible_weightedIndepPolyOn_X_mul_delete_of_simplicial
+      hG wt hLsimp hLsupport (hXSmall _ hsmall) hv)
+    (fun _ hu _ hv ↦ compatible_X_mul_delete_X_mul_delete_of_simplicial
+      hG wt hKsimp hKsupport hKsimp hKsupport (hPairSmall _ hsmall) hu hv)
+    (fun _ hu _ hv ↦ compatible_X_mul_delete_X_mul_delete_of_simplicial
+      hG wt hLsimp hLsupport hLsimp hLsupport (hPairSmall _ hsmall) hu hv)
+    (fun _ hu _ hv ↦ compatible_X_mul_delete_X_mul_delete_of_simplicial
+      hG wt hKsimp hKsupport hLsimp hLsupport (hPairSmall _ hsmall) hu hv)
 
 /-- Weighted support-level simplicial self/shift compatibility induction
 step. -/
@@ -497,57 +408,23 @@ theorem weightedSupportSimplicialXCompatible_of_smaller
       WeightedSupportSimplicialXCompatible G wt T) :
     WeightedSupportSimplicialXCompatible G wt S := by
   intro K hK
-  by_cases hK_empty : K = ∅
-  · subst hK_empty
-    have hS : (weightedIndepPolyOn G S wt).Splits :=
-      hSplit S Subset.rfl
-    simpa using
-      compatible_weightedIndepPolyOn_X_mul_self_of_splits G S wt hS
-  · have hK_nonempty : K.Nonempty :=
-      Finset.nonempty_iff_ne_empty.mpr hK_empty
-    have hsmall : (S \ K).card < S.card :=
-      Finset.card_lt_card (Finset.sdiff_ssubset hK.1 hK_nonempty)
-    have hbase : (weightedIndepPolyOn G (S \ K) wt).Splits :=
-      hSplit (S \ K) sdiff_subset
-    have hneighbor_simp : ∀ v ∈ K,
-        IsSimplicialCliqueOn G (S \ K)
-          (neighborOutsideCliqueOn G S K v) :=
-      fun _ hv => hG.simplicialClique_neighborOutside hK hv
-    have hbase_neighbor_x : ∀ v ∈ K,
-        Compatible (weightedIndepPolyOn G (S \ K) wt)
-          (X * weightedIndepPolyOn G
-            ((S \ K) \ neighborOutsideCliqueOn G S K v) wt) :=
-      fun v hv => hXSmall (S \ K) hsmall (hneighbor_simp v hv)
-    have hbase_neighbor : ∀ v ∈ K,
-        Compatible (weightedIndepPolyOn G (S \ K) wt)
-          (weightedIndepPolyOn G
-            ((S \ K) \ neighborOutsideCliqueOn G S K v) wt) := by
-      intro v hv
-      simpa using (hPairSmall (S \ K) hsmall)
-        (isSimplicialCliqueOn_empty G (S \ K)) (hneighbor_simp v hv)
-    have hneighbor_pair : ∀ u ∈ K, ∀ v ∈ K,
-        Compatible
-          (weightedIndepPolyOn G
-            ((S \ K) \ neighborOutsideCliqueOn G S K u) wt)
-          (weightedIndepPolyOn G
-            ((S \ K) \ neighborOutsideCliqueOn G S K v) wt) :=
-      fun u hu v hv => (hPairSmall (S \ K) hsmall)
-        (hneighbor_simp u hu) (hneighbor_simp v hv)
-    have hdel : ∀ v ∈ K,
-        (weightedIndepPolyOn G
-          (deleteClosedNeighborSupport G S v) wt).Splits := by
-      intro v hv
-      have hsupport :=
-        deleteClosedNeighborSupport_eq_sdiff_neighborOutsideCliqueOn_of_clique
-          G (S := S) hK.2.1 hv
-      simpa [hsupport] using
-        hSplit ((S \ K) \ neighborOutsideCliqueOn G S K v)
-          (sdiff_subset.trans sdiff_subset)
-    exact
-      compatible_weightedIndepPolyOn_X_mul_sdiff_of_cliqueDeletion_pairwiseCompatible
-        G wt S K hK.2.1 hK.1 hwt hbase hdel <|
-          weightedCliqueDeletionCompatibilityFamily_pairwiseCompatible_of_neighborOutside_compatible
-            G wt hK.2.1 hbase hbase_neighbor_x hbase_neighbor hneighbor_pair
+  by_cases hempty : K = ∅
+  · subst K
+    simpa using compatible_weightedIndepPolyOn_X_mul_self_of_splits
+      G S wt (hSplit S Subset.rfl)
+  have hsmall : (S \ K).card < S.card :=
+    Finset.card_lt_card (Finset.sdiff_ssubset hK.1 (Finset.nonempty_iff_ne_empty.mpr hempty))
+  have hbase := hSplit (S \ K) sdiff_subset
+  have hsimp := fun v hv ↦ hG.simplicialClique_neighborOutside hK (k := v) hv
+  refine compatible_weightedIndepPolyOn_X_mul_sdiff_of_cliqueDeletion_pairwiseCompatible
+    G wt S K hK.2.1 hK.1 hwt hbase
+    (fun v _ ↦ hSplit _ (deleteClosedNeighborSupport_subset G S v)) ?_
+  apply weightedCliqueDeletionCompatibilityFamily_pairwiseCompatible_of_neighborOutside_compatible
+    G wt hK.2.1 hbase
+  · exact fun v hv ↦ hXSmall _ hsmall (hsimp v hv)
+  · intro v hv
+    simpa using hPairSmall _ hsmall (isSimplicialCliqueOn_empty G (S \ K)) (hsimp v hv)
+  · exact fun u hu v hv ↦ hPairSmall _ hsmall (hsimp u hu) (hsimp v hv)
 
 /-- The simultaneous weighted Chudnovsky--Seymour induction, indexed by the
 cardinality of the finite support. -/
@@ -563,22 +440,16 @@ private theorem weightedSupportClawFreeInvariants_card
   intro n
   refine Nat.strongRecOn n ?_
   intro n ih S hcard
-  have hSplitSmall : ∀ T : Finset V, T.card < S.card →
-      (weightedIndepPolyOn G T wt).Splits := by
-    intro T hT
-    exact (ih T.card (by simp_all) T rfl).1 T Subset.rfl
-  have hPairSmall : ∀ T : Finset V, T.card < S.card →
-      WeightedSupportSimplicialPairCompatible G wt T := by
-    intro T hT K L hK hL
-    exact (ih T.card (by simp_all) T rfl).2.1 hK hL
-  have hXSmall : ∀ T : Finset V, T.card < S.card →
-      WeightedSupportSimplicialXCompatible G wt T := by
-    intro T hT K hK
-    exact (ih T.card (by simp_all) T rfl).2.2.1 hK
-  have hVertexSmall : ∀ T : Finset V, T.card < S.card →
-      WeightedSupportVertexDeletionCompatible G wt T := by
-    intro T hT v hv
-    exact (ih T.card (by simp_all) T rfl).2.2.2 hv
+  have hsmall (T : Finset V) (hT : T.card < S.card) :=
+    ih T.card (hcard ▸ hT) T rfl
+  have hSplitSmall (T : Finset V) (hT : T.card < S.card) :=
+    (hsmall T hT).1 T Subset.rfl
+  have hPairSmall (T : Finset V) (hT : T.card < S.card) :
+      WeightedSupportSimplicialPairCompatible G wt T := (hsmall T hT).2.1
+  have hXSmall (T : Finset V) (hT : T.card < S.card) :
+      WeightedSupportSimplicialXCompatible G wt T := (hsmall T hT).2.2.1
+  have hVertexSmall (T : Finset V) (hT : T.card < S.card) :
+      WeightedSupportVertexDeletionCompatible G wt T := (hsmall T hT).2.2.2
   have hVertex : WeightedSupportVertexDeletionCompatible G wt S :=
     weightedSupportVertexDeletionCompatible_of_smaller
       hG wt (fun v _hv ↦ hwt v) hSplitSmall hPairSmall hVertexSmall
@@ -587,17 +458,9 @@ private theorem weightedSupportClawFreeInvariants_card
     · subst hS_empty
       exact weightedIndepPolyOn_empty_splits G wt
     · rcases Finset.nonempty_iff_ne_empty.mpr hS_empty with ⟨v, hvS⟩
-      have hsum_ne :
-          weightedIndepPolyOn G (S.erase v) wt +
-            C (wt v) *
-              (X * weightedIndepPolyOn G
-                (deleteClosedNeighborSupport G S v) wt) ≠ 0 := by
-        simpa [weightedIndepPolyOn_erase G wt hvS, mul_assoc] using
-          weightedIndepPolyOn_ne_zero G S wt
-      have hsum_splits := Compatible.splits_add_C_mul
-        (hVertex hvS) (r := wt v) (hwt v) hsum_ne
-      rw [weightedIndepPolyOn_erase G wt hvS]
-      simpa [mul_assoc] using hsum_splits
+      have hsum_ne := weightedIndepPolyOn_ne_zero G S wt
+      rw [weightedIndepPolyOn_erase G wt hvS, mul_assoc] at hsum_ne ⊢
+      exact Compatible.splits_add_C_mul (hVertex hvS) (hwt v) hsum_ne
   have hSplit : WeightedSupportIndepPolySplits G wt S := by
     intro T hTS
     by_cases hTS_eq : T = S

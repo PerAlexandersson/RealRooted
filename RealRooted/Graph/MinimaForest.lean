@@ -44,13 +44,7 @@ omit [Fintype V] [DecidableEq V] in
 omit [Fintype V] [DecidableEq V] in
 lemma edgeAt_inj {v : V} {a b : F.neighborSet v} :
     edgeAt v a = edgeAt v b ↔ a = b := by
-  constructor
-  · intro h
-    have := congrArg Subtype.val h
-    simp only [edgeAt_val, Sym2.congr_right] at this
-    exact Subtype.ext this
-  · rintro rfl
-    rfl
+  simp only [Subtype.ext_iff, edgeAt_val, Sym2.congr_right]
 
 omit [Fintype V] [DecidableEq V] in
 /-- Two edges are adjacent in the line graph iff they are two distinct edges at a
@@ -248,30 +242,17 @@ lemma val_eq_zero_of_isSink (L : LocalOrder F) {v : V} {a : F.neighborSet v}
 lemma isSink_iff_mem_mutualMinima (L : LocalOrder F) (e : F.edgeSet) :
     L.lineOrientation.IsSink e ↔ e ∈ L.mutualMinima := by
   classical
-  simp only [mutualMinima, mem_filter, mem_univ, true_and]
+  rw [← Finset.singleton_subset_iff, LocalOrder.subset_mutualMinima_iff]
+  simp only [Finset.mem_singleton]
   constructor
-  · intro hs
-    obtain ⟨⟨a, b⟩, he⟩ := e
-    have hab : F.Adj a b := (F.mem_edgeSet).1 he
-    refine ⟨a, b, hab, rfl, ?_, ?_⟩
-    · exact val_eq_zero_of_isSink L (a := ⟨b, hab⟩) hs
-    · have : (⟨s(a, b), he⟩ : F.edgeSet) = edgeAt b ⟨a, hab.symm⟩ :=
-        Subtype.ext Sym2.eq_swap
-      rw [this] at hs
-      exact val_eq_zero_of_isSink L hs
-  · rintro ⟨a, b, hab, he, ha, hb⟩ w hw
-    obtain ⟨u, c, d, he', rfl, hlt⟩ := (lineOrientation_directed L _ _).1 hw
-    have h' := congrArg Subtype.val he'
-    rw [he, edgeAt_val, Sym2.eq_iff] at h'
-    rcases h' with ⟨rfl, hc⟩ | ⟨hc, rfl⟩
-    · have : c = ⟨b, hab⟩ := Subtype.ext hc.symm
-      subst this
-      rw [Fin.lt_def, ha] at hlt
-      lia
-    · have : c = ⟨a, hab.symm⟩ := Subtype.ext hc.symm
-      subst this
-      rw [Fin.lt_def, hb] at hlt
-      lia
+  · intro h v a he
+    subst e
+    exact val_eq_zero_of_isSink L h
+  · intro h w hw
+    obtain ⟨v, a, b, rfl, rfl, hlt⟩ := (lineOrientation_directed L _ _).mp hw
+    have ha := h v a rfl
+    have hlt' : (L v b).val < (L v a).val := hlt
+    lia
 
 lemma sinkCount_lineOrientation [Fintype F.edgeSet]
     (L : LocalOrder F) : L.lineOrientation.sinkCount = L.mutualMinima.card := by
@@ -285,19 +266,14 @@ omit [Fintype V] [DecidableEq V] in
 lemma lineOrientation_injective : Function.Injective (lineOrientation (F := F)) := by
   intro L L' h
   funext v
-  have hiff : ∀ a b : F.neighborSet v, L v b < L v a ↔ L' v b < L' v a := by
-    intro a b
+  have hiff (a b : F.neighborSet v) : L v b < L v a ↔ L' v b < L' v a := by
     rw [← rel_edgeAt, ← rel_edgeAt, ← lineOrientation_directed, ← lineOrientation_directed, h]
-  have hmono : StrictMono (L' v ∘ (L v).symm) := by
-    intro i j hij
-    simp only [Function.comp_apply]
-    rw [← hiff]
-    simpa using hij
+  have hmono : StrictMono (L' v ∘ (L v).symm) := fun i j hij ↦ by
+    simpa only [Function.comp_apply, ← hiff, Equiv.apply_symm_apply] using hij
   have hid := hmono.eq_id
-  ext a
-  have := congrFun hid (L v a)
-  simp only [Function.comp_apply, Equiv.symm_apply_apply, id_eq] at this
-  rw [this]
+  apply Equiv.ext
+  intro a
+  simpa only [Function.comp_apply, Equiv.symm_apply_apply, id_eq] using (congrFun hid (L v a)).symm
 
 section FromOrientation
 
@@ -360,22 +336,19 @@ lemma rankAt_lt_iff {v : V} {a b : F.neighborSet v} :
     rankAt O v b < rankAt O v a ↔
       O.topologicalRank (edgeAt v a) < O.topologicalRank (edgeAt v b) := by
   refine ⟨fun h ↦ ?_, rankAt_lt_rankAt O⟩
-  rcases lt_trichotomy (O.topologicalRank (edgeAt v a)) (O.topologicalRank (edgeAt v b))
-    with hlt | heq | hgt
-  · exact hlt
+  by_contra hn
+  rcases (not_lt.mp hn).eq_or_lt with heq | hlt
   · have := topologicalRank_edgeAt_injective O v heq
     subst this
-    exact absurd h (lt_irrefl _)
-  · exact absurd (rankAt_lt_rankAt O hgt) (not_lt.2 h.le)
+    exact h.false
+  · exact (rankAt_lt_rankAt O hlt).not_gt h
 
 omit [DecidableEq V] in
 lemma rankAt_injective (v : V) : Function.Injective (rankAt O v) := by
   intro a b h
-  by_contra hab
-  rcases lt_or_gt_of_ne (fun h' ↦ hab (topologicalRank_edgeAt_injective O v h')) with
-    hlt | hgt
-  · exact absurd h (rankAt_lt_rankAt O hlt).ne'
-  · exact absurd h (rankAt_lt_rankAt O hgt).ne
+  apply topologicalRank_edgeAt_injective O v
+  apply le_antisymm <;> apply le_of_not_gt <;>
+    rw [← rankAt_lt_iff, h] <;> exact lt_irrefl _
 
 /-- The local order read off from an acyclic orientation of the line graph. -/
 def ofAcyclicOrientation : LocalOrder F := by
