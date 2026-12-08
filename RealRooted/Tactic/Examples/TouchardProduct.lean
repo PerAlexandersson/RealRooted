@@ -117,7 +117,7 @@ theorem isPFPolynomial_groupedCubic_productRows (b w : ℕ → ℝ) (seed : ℝ[
     IsPFPolynomial (basisTransform touchard (productRows (groupedCubicFactor b w) seed n)) := by
   apply isPFPolynomial_productRows _ seed ?_ hseed n
   intro k
-  exact (isPFPolynomial_touchard_half_shifted_cubic_iff (hw k)).mpr ⟨hb k, hupper k⟩
+  exact (isPFPolynomial_touchard_half_shifted_cubic_iff_of_nonneg (hw k)).mpr ⟨hb k, hupper k⟩
 
 private theorem one_image : basisTransform touchard (1 : ℝ[X]) = 1 := by
   simpa only [pow_zero, touchard_zero] using basisTransform_X_pow touchard 0
@@ -137,11 +137,11 @@ example : badPrefixRows 0 ≠ basisTransform touchard (1 : ℝ[X]) := by
 private theorem fallingFactorial_square :
     Poisson.fallingFactorialTransform 1 ((1 + X : ℝ[X]) ^ 2) = X ^ 2 + X + 1 := by
   have hexpand : ((1 + X : ℝ[X]) ^ 2) = X ^ 2 + C 2 * X ^ 1 + X ^ 0 := by
-    norm_num; ring
+    norm_num [C_ofNat]; ring
   rw [hexpand, Poisson.fallingFactorialTransform_add,
     Poisson.fallingFactorialTransform_add, Poisson.fallingFactorialTransform_C_mul]
   simp only [Poisson.fallingFactorialTransform_X_pow]
-  norm_num [Poisson.stepFallingFactorial, Finset.prod_range_succ]; ring
+  norm_num [Poisson.stepFallingFactorial, Finset.prod_range_succ, C_ofNat]; ring
 
 example : IsPFPolynomial ((1 + X : ℝ[X]) ^ 2) := by
   simpa only [add_comm] using isPFPolynomial_X_add_one.pow 2

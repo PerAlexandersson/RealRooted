@@ -86,7 +86,8 @@ theorem source_eq_pow (n : ℕ) :
   induction n with
   | zero => simp [source]
   | succ n ih =>
-    rw [source, ih, generated_source_factorization, pow_succ']
+    rw [source, ih, generated_source_factorization]
+    exact (pow_succ' _ _).symm
 
 /-- The first source row does not split, although its Touchard image is PF. -/
 theorem not_splits_source_one : ¬ (source 1).Splits := by

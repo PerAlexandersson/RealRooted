@@ -111,9 +111,9 @@ private theorem touchard_row_0 : touchard 0 = C ((1 : ℝ)) * X ^ 0 := by
     Lean.Elab.Tactic.evalTactic (← `(tactic|
       simp only [touchard_zero]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
+      Lean.Elab.Tactic.evalTactic (← `(tactic| apply Polynomial.funext))
+      Lean.Elab.Tactic.evalTactic (← `(tactic| intro x))
       Lean.Elab.Tactic.evalTactic (← `(tactic|
-        apply Polynomial.funext
-        intro x
         norm_num [derivative_add, derivative_mul, derivative_C, derivative_X,
           derivative_pow, eval_add, eval_mul, eval_pow, eval_C, eval_X]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
@@ -125,9 +125,9 @@ private theorem touchard_row_1 : touchard 1 = C ((1 : ℝ)) * X ^ 1 := by
     Lean.Elab.Tactic.evalTactic (← `(tactic|
       simp only [touchard_succ 0, touchard_row_0]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
+      Lean.Elab.Tactic.evalTactic (← `(tactic| apply Polynomial.funext))
+      Lean.Elab.Tactic.evalTactic (← `(tactic| intro x))
       Lean.Elab.Tactic.evalTactic (← `(tactic|
-        apply Polynomial.funext
-        intro x
         norm_num [derivative_add, derivative_mul, derivative_C, derivative_X,
           derivative_pow, eval_add, eval_mul, eval_pow, eval_C, eval_X]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
@@ -139,9 +139,9 @@ private theorem touchard_row_2 : touchard 2 = C ((1 : ℝ)) * X ^ 1 + C ((1 : �
     Lean.Elab.Tactic.evalTactic (← `(tactic|
       simp only [touchard_succ 1, touchard_row_1]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
+      Lean.Elab.Tactic.evalTactic (← `(tactic| apply Polynomial.funext))
+      Lean.Elab.Tactic.evalTactic (← `(tactic| intro x))
       Lean.Elab.Tactic.evalTactic (← `(tactic|
-        apply Polynomial.funext
-        intro x
         norm_num [derivative_add, derivative_mul, derivative_C, derivative_X,
           derivative_pow, eval_add, eval_mul, eval_pow, eval_C, eval_X]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
@@ -154,9 +154,9 @@ private theorem touchard_row_3 : touchard 3 = C ((1 : ℝ)) * X ^ 1 + C ((3 : �
     Lean.Elab.Tactic.evalTactic (← `(tactic|
       simp only [touchard_succ 2, touchard_row_2]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
+      Lean.Elab.Tactic.evalTactic (← `(tactic| apply Polynomial.funext))
+      Lean.Elab.Tactic.evalTactic (← `(tactic| intro x))
       Lean.Elab.Tactic.evalTactic (← `(tactic|
-        apply Polynomial.funext
-        intro x
         norm_num [derivative_add, derivative_mul, derivative_C, derivative_X,
           derivative_pow, eval_add, eval_mul, eval_pow, eval_C, eval_X]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
@@ -170,9 +170,9 @@ theorem factor_eq_touchard (n : ℕ) :
       simp only [sourceFactor, Target.poissonFactor, basisTransform_add, basisTransform_C_mul_X_pow,
         touchard_row_0, touchard_row_1, touchard_row_2, touchard_row_3]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
+      Lean.Elab.Tactic.evalTactic (← `(tactic| apply Polynomial.funext))
+      Lean.Elab.Tactic.evalTactic (← `(tactic| intro x))
       Lean.Elab.Tactic.evalTactic (← `(tactic|
-        apply Polynomial.funext
-        intro x
         norm_num [derivative_add, derivative_mul, derivative_C, derivative_X,
           derivative_pow, eval_add, eval_mul, eval_pow, eval_C, eval_X]))
     unless (← Lean.Elab.Tactic.getGoals).isEmpty do
@@ -186,9 +186,9 @@ theorem seed_identity (i : ℕ) (hi : i < 1) :
       Lean.Elab.Tactic.evalTactic (← `(tactic|
         simp only [source, Target.rows, basisTransform_C_mul_X_pow, touchard_row_0]))
       unless (← Lean.Elab.Tactic.getGoals).isEmpty do
+        Lean.Elab.Tactic.evalTactic (← `(tactic| apply Polynomial.funext))
+        Lean.Elab.Tactic.evalTactic (← `(tactic| intro x))
         Lean.Elab.Tactic.evalTactic (← `(tactic|
-          apply Polynomial.funext
-          intro x
           norm_num [derivative_add, derivative_mul, derivative_C, derivative_X,
             derivative_pow, eval_add, eval_mul, eval_pow, eval_C, eval_X]))
       unless (← Lean.Elab.Tactic.getGoals).isEmpty do
@@ -203,7 +203,7 @@ theorem target_eq_touchard (n : ℕ) :
     (fun m => factor_eq_touchard (m + 1))
     (fun i hi => seed_identity i (by lia)) ?_ ?_ n
   · intro m
-    simp only [source, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+    simp only [source, Nat.add_comm, Nat.add_assoc]
   · intro m
     simpa [Target.rows, Target.parameter, Nat.add_comm, Nat.add_left_comm,
       Nat.add_assoc] using
