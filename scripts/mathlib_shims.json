@@ -3,6 +3,16 @@
   "entries": [
     {
       "sources": [
+        "RealRooted/Mathlib/Analysis/Complex/UniformCofactors.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.Complex.UniformCofactors"
+      ],
+      "note": "Locally uniform convergence of entire cofactors across common zeros (#1868). No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
         "RealRooted/Mathlib/Analysis/Calculus/IteratedDeriv/Mul.lean"
       ],
       "modules": [
