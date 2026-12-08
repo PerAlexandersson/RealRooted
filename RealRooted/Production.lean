@@ -3078,6 +3078,8 @@ public import RealRooted.Transforms.FallingFactorialTransformRules
 public import RealRooted.Transforms.FallingFactorialTransformSimple
 public import RealRooted.Transforms.FallingFactorialTransport
 public import RealRooted.Transforms.TouchardTransport
+public import RealRooted.CombinatorialExamples.OrderedBigBlocks
+public import RealRooted.Toeplitz.HessenbergNormalization
 
 /-!
 # RealRooted production umbrella

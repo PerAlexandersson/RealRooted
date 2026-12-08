@@ -10,6 +10,7 @@ import RealRooted.EffectiveBKW.Examples.Chebyshev
 import RealRooted.EffectiveBKW.Tiling4.Roots
 import RealRooted.EffectiveBKW.PathCube.Roots
 import RealRooted.Toeplitz.HessenbergSpectrum
+import RealRooted.Toeplitz.HessenbergNormalization
 
 /-!
 # Limits of zeros of recursive families
@@ -106,6 +107,31 @@ name = "RealRooted.Toeplitz.eventually_not_splits_of_hessenbergModulusTie"
 module = "RealRooted.Toeplitz.HessenbergSpectrum"
 label = "Nonreal smallest-modulus ties force late real Hessenberg sections to be not real-rooted"
 objects = ["Hessenberg Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.isLimitOfZeros_hessenbergSymbol_iff_of_ne_zero"
+module = "RealRooted.Toeplitz.HessenbergNormalization"
+label = "Schmidt–Spitzer for arbitrary Hessenberg symbols, including collisions"
+objects = ["Hessenberg Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.frequently_isRoot_hessenbergSymbol_iff_of_ne_zero"
+module = "RealRooted.Toeplitz.HessenbergNormalization"
+label = "The limsup zero-limit set for arbitrary Hessenberg symbols is the smallest-modulus tie set"
+objects = ["Hessenberg Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.isLimitOfZeros_iff_frequently_hessenbergSymbol_of_ne_zero"
+module = "RealRooted.Toeplitz.HessenbergNormalization"
+label = "Liminf and limsup zero limits agree for arbitrary Hessenberg symbols"
+objects = ["Hessenberg Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.eventually_not_splits_hessenbergSymbol_of_ne_zero"
+module = "RealRooted.Toeplitz.HessenbergNormalization"
+label = "A nonreal smallest-modulus tie forces late real Hessenberg sections to be nonsplit"
+objects = ["Hessenberg Toeplitz matrices"]
+
 -->
 
 <!-- realrooted-catalog-content -->
@@ -146,16 +172,25 @@ $W_n=c_uu^n+c_vv^n$ are nonzero at $z_0$, then $z_0$ is a limit of zeros. If $|u
 |v(z_0)|$ and the dominant coefficient is nonzero, it is not. If real polynomials $W_n$ have a
 nonreal limit of zeros, then $W_n$ is not real-rooted for all large $n$.
 
-**Corollary (Schmidt–Spitzer, normalized Hessenberg case).**
-[Schmidt and Spitzer (1960), Theorem 1](https://doi.org/10.7146/math.scand.a-10588). Let $Q\in\mathbb C[z]$ have
-$Q(0)=1$ and degree at least two, put $b(z)=Q(z)/z$, and let $P_n(t)$ be the characteristic
-polynomial of its $n\times n$ Toeplitz section. Order the roots of $Q(z)-tz$ by modulus,
-counting multiplicities. Then $t$ is a limit of zeros exactly when $|z_1(t)|=|z_2(t)|$.
+**Corollary (Schmidt–Spitzer, Hessenberg case).**
+[Schmidt and Spitzer (1960), Theorem 1](https://doi.org/10.7146/math.scand.a-10588).
+Let $Q\in\mathbb C[z]$ have $Q(0)\ne0$ and degree at least two, put $b(z)=Q(z)/z$, and let $P_n(t)$
+be the characteristic polynomial of its $n\times n$ Toeplitz section. Order the roots of
+$Q(z)-tz$ by modulus, counting multiplicities. Then $t$ is a limit of zeros exactly when
+$|z_1(t)|=|z_2(t)|$.
 The liminf and subsequential limsup notions agree at every parameter, including all root
 collisions. We obtain the simple-root case from the BKW theorem above, exclude a unique simple
 smallest root by its isolated residue, and include collisions by approximation with simple-root
 ties. For real $Q$, a nonreal tie forces every sufficiently late $P_n$ to fail to split over
-$\mathbb R$. The extension to Laurent symbols with more than one negative power remains open.
+$\mathbb R$. For $c=Q(0)\ne0$, replacing $Q(z)$ by $c^{-1}Q(cz)$ reduces to the
+normalized case by diagonal similarity; all inverse roots are rescaled by $c^{-1}$,
+so the modulus ties are preserved. No exceptional parameters or root-branch hypotheses remain.
+
+For general bands $b(z)=Q(z)/z^r$ with $r>1$, Widom's formula and the central subset-product
+dominance criterion are proved. The spectral characterization and real-symbol corollary are
+also proved at simple-root parameters when $\gcd(r,\gcd\operatorname{supp}Q)=1$.
+Both inclusions at root collisions and the removal of this common-divisor restriction
+remain open ([RealRooted #2529](https://github.com/PerAlexandersson/RealRooted/issues/2529)).
 
 **Theorem (Wang–Zhang).** [@WangZhang2017RootGeometryIII, Thm. 2.1] Let $a,b,c,d>0$, $W_0=1$,
 $W_1=x$ and $W_{n+2}=(ax+b)\,W_{n+1}+(cx+d)\,W_n$. Then every $W_n$ is real-rooted if and only
