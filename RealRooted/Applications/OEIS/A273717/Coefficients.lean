@@ -41,19 +41,12 @@ private theorem map_logarithmKernel :
   have hT (j : ℤ) :
       AddMonoidAlgebra.commRingEquiv.toRingHom
         (Polynomial.C (LaurentPolynomial.T j : LaurentPolynomial ℝ)) =
-          (LaurentPolynomial.T j : LaurentPolynomial (Polynomial ℝ)) := by
-    change AddMonoidAlgebra.commRingEquiv
-      (AddMonoidAlgebra.single 0 (AddMonoidAlgebra.single j (1 : ℝ))) =
-        AddMonoidAlgebra.single j 1
-    rw [AddMonoidAlgebra.commRingEquiv_single_single]
-    rfl
+          (LaurentPolynomial.T j : LaurentPolynomial (Polynomial ℝ)) :=
+    AddMonoidAlgebra.commRingEquiv_single_single _ _ _
   have hX : AddMonoidAlgebra.commRingEquiv.toRingHom
       (Polynomial.X : Polynomial (LaurentPolynomial ℝ)) =
-        LaurentPolynomial.C (Polynomial.X : Polynomial ℝ) := by
-    change AddMonoidAlgebra.commRingEquiv
-      (AddMonoidAlgebra.single 1 (AddMonoidAlgebra.single 0 (1 : ℝ))) =
-        AddMonoidAlgebra.single 0 (AddMonoidAlgebra.single 1 1)
-    exact AddMonoidAlgebra.commRingEquiv_single_single _ _ _
+        LaurentPolynomial.C (Polynomial.X : Polynomial ℝ) :=
+    AddMonoidAlgebra.commRingEquiv_single_single _ _ _
   simp only [logarithmKernel, quadraticLinear, laurentMonomial, map_sub, map_mul,
     map_add, map_one, map_ofNat, map_pow, map_C, map_X, hT, hX]
   ring
@@ -99,14 +92,10 @@ private theorem coeff_laurent_binomial (r k : ℕ) :
     AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
   apply Finset.sum_congr rfl
   intro j _
-  have he : (2 + LaurentPolynomial.T (-1) : LaurentPolynomial ℝ) ^ r *
-      (LaurentPolynomial.T 1 ^ j * 1 ^ (k - j) * (k.choose j : LaurentPolynomial ℝ)) =
-      LaurentPolynomial.C (k.choose j : ℝ) *
-        ((2 + LaurentPolynomial.T (-1)) ^ r * LaurentPolynomial.T j) := by
-    simp only [one_pow, mul_one, LaurentPolynomial.T_pow, map_natCast]
-    ring
-  rw [he, ← LaurentPolynomial.single_eq_C, AddMonoidAlgebra.coeff_single_zero_mul,
-    coeff_two_add_T_neg_pow_mul_T, mul_assoc]
+  simp only [one_pow, mul_one, LaurentPolynomial.T_pow]
+  rw [← mul_assoc, mul_comm _ (k.choose j : LaurentPolynomial ℝ),
+    ← map_natCast LaurentPolynomial.C, ← LaurentPolynomial.single_eq_C,
+    AddMonoidAlgebra.coeff_single_zero_mul, coeff_two_add_T_neg_pow_mul_T, mul_assoc]
 
 /-- Each time summand is a monomial in the parameter. -/
 private theorem coeff_logarithmTerm (N m k : ℕ) :
@@ -118,18 +107,14 @@ private theorem coeff_logarithmTerm (N m k : ℕ) :
         LaurentPolynomial.C ((1 / (m : ℝ)) * (m.choose (N - m) : ℝ)) *
           ((2 + LaurentPolynomial.T (-1)) ^ (m - (N - m)) *
             (1 + LaurentPolynomial.T 1) ^ (N - m)) else 0 := by
-  have he : algebraMap ℚ (Polynomial (LaurentPolynomial ℝ)) (1 / (m : ℚ)) *
-      (m.choose (N - m) : Polynomial (LaurentPolynomial ℝ)) *
-      Polynomial.C (2 + LaurentPolynomial.T (-1)) ^ (m - (N - m)) *
-      (Polynomial.X * Polynomial.C (1 + LaurentPolynomial.T 1)) ^ (N - m) =
-      Polynomial.C (LaurentPolynomial.C
-        ((1 / (m : ℝ)) * (m.choose (N - m) : ℝ)) *
-          ((2 + LaurentPolynomial.T (-1)) ^ (m - (N - m)) *
-            (1 + LaurentPolynomial.T 1) ^ (N - m))) * Polynomial.X ^ (N - m) := by
-    simp only [Polynomial.algebraMap_apply, LaurentPolynomial.algebraMap_apply,
-      map_div₀, map_one, map_natCast, map_mul, map_pow, mul_pow]
-    ring
-  rw [he, Polynomial.coeff_C_mul_X_pow]
+  rw [← Polynomial.coeff_C_mul_X_pow
+    (LaurentPolynomial.C ((1 / (m : ℝ)) * (m.choose (N - m) : ℝ)) *
+      ((2 + LaurentPolynomial.T (-1)) ^ (m - (N - m)) *
+        (1 + LaurentPolynomial.T 1) ^ (N - m))) (N - m) k]
+  congr 1
+  simp only [Polynomial.algebraMap_apply, LaurentPolynomial.algebraMap_apply,
+    map_div₀, map_one, map_natCast, map_mul, map_pow, mul_pow]
+  ring
 
 /-- The coefficient of the parameter selects exactly one term of the time expansion. -/
 private theorem coeff_logarithmKernel (N k : ℕ) (hk : k ≤ N) :
@@ -205,9 +190,7 @@ private theorem binomialTerm_eq_factorial (n k j : ℕ) (hk : 2 * k ≤ n) (hj :
     rw [show n + 1 - k - k - (j + 1) = n - 2 * k - j by lia,
       show n + 1 - k = (n - k) + 1 by lia, Nat.factorial_succ]
     push_cast
-    have hfac (a : ℕ) : (a.factorial : ℝ) ≠ 0 := by positivity
-    have hn : ((n - k : ℕ) : ℝ) + 1 ≠ 0 := by positivity
-    field_simp [hfac, hn]
+    field_simp
   · rw [ite_eq_right h,
       Nat.choose_eq_zero_of_lt (by lia : n + 1 - k - k < j + 1),
       Nat.cast_zero, mul_zero, zero_mul, mul_zero]

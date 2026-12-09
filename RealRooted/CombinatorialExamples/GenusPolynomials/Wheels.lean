@@ -57,12 +57,7 @@ theorem wheel_factor_strictInterl {n : ℕ} (hn : 1 ≤ n) :
   refine ⟨?_, ?_⟩
   · rw [he]
     exact h.1.C_mul_left (by norm_num)
-  · intro r hr
-    apply h.2 r
-    rw [he] at hr
-    have : (10 : ℝ) * (((X - C (-1 / 10)) * wheel (k + 1)).eval r) = 0 := by
-      simpa [Polynomial.IsRoot.def] using hr
-    exact (mul_eq_zero.mp this).resolve_left (by norm_num)
+  · simpa [he, Polynomial.IsRoot.def] using h.2
 
 /-- Theorem 1.2 (the GMTW conjecture): every positive-index wheel has only
 simple negative real roots. -/

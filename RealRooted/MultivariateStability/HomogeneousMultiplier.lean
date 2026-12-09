@@ -32,11 +32,8 @@ def homogeneousDiagonal {σ R : Type*} [CommSemiring R] (γ : ℕ → R)
     (γ : ℕ → R) (P : MvPolynomial σ R) (m : σ →₀ ℕ) :
     (homogeneousDiagonal γ P).coeff m = γ m.degree * P.coeff m := by
   classical
-  rw [homogeneousDiagonal, MvPolynomial.sum_def, coeff_sum]
-  by_cases hm : m ∈ P.support
-  · simp [hm, coeff_monomial]
-  · have hz : P.coeff m = 0 := Finsupp.notMem_support_iff.mp hm
-    simp [hm, hz, coeff_monomial]
+  by_cases hm : P.coeff m = 0 <;>
+    simp [homogeneousDiagonal, MvPolynomial.sum_def, coeff_monomial, mem_support_iff, hm]
 
 @[simp] theorem homogeneousDiagonal_zero {σ R : Type*} [CommSemiring R]
     (γ : ℕ → R) : homogeneousDiagonal γ (0 : MvPolynomial σ R) = 0 := by
@@ -64,14 +61,6 @@ theorem homogeneousComponent_homogeneousDiagonal {σ R : Type*} [CommSemiring R]
   · rw [h]
   · rw [mul_zero]
 
-/-- A positive degree multiplier preserves coefficientwise nonnegativity. -/
-theorem HasNonnegCoeffs.homogeneousDiagonal {σ : Type*} {P : MvPolynomial σ ℝ}
-    (hP : P.HasNonnegCoeffs) {γ : ℕ → ℝ} (hγ : ∀ j, 0 ≤ γ j) :
-    (MvPolynomial.homogeneousDiagonal γ P).HasNonnegCoeffs := by
-  intro m
-  rw [coeff_homogeneousDiagonal]
-  exact mul_nonneg (hγ _) (hP _)
-
 /-- Nonnegativity is only needed on degrees that occur in the input. -/
 theorem HasNonnegCoeffs.homogeneousDiagonal_of_nonneg {σ : Type*}
     {P : MvPolynomial σ ℝ} (hP : P.HasNonnegCoeffs) {γ : ℕ → ℝ}
@@ -83,6 +72,12 @@ theorem HasNonnegCoeffs.homogeneousDiagonal_of_nonneg {σ : Type*}
   · rw [hm, mul_zero]
   · exact mul_nonneg (hγ _ (le_totalDegree (mem_support_iff.mpr hm))) (hP _)
 
+/-- A positive degree multiplier preserves coefficientwise nonnegativity. -/
+theorem HasNonnegCoeffs.homogeneousDiagonal {σ : Type*} {P : MvPolynomial σ ℝ}
+    (hP : P.HasNonnegCoeffs) {γ : ℕ → ℝ} (hγ : ∀ j, 0 ≤ γ j) :
+    (MvPolynomial.homogeneousDiagonal γ P).HasNonnegCoeffs := by
+  exact hP.homogeneousDiagonal_of_nonneg fun j _ => hγ j
+
 /-- A homogeneous multiplier is nonzero when its entries on accessible degrees are nonzero. -/
 theorem homogeneousDiagonal_ne_zero {σ : Type*} {P : MvPolynomial σ ℝ}
     {γ : ℕ → ℝ} (hP : P ≠ 0) (hγ : ∀ j ≤ P.totalDegree, γ j ≠ 0) :
@@ -90,12 +85,10 @@ theorem homogeneousDiagonal_ne_zero {σ : Type*} {P : MvPolynomial σ ℝ}
   intro hz
   apply hP
   ext m
-  by_cases hm : P.coeff m = 0
-  · exact hm
-  · have hd : m.degree ≤ P.totalDegree := le_totalDegree (mem_support_iff.mpr hm)
-    have he := congrArg (fun Q : MvPolynomial σ ℝ => Q.coeff m) hz
-    simp only [coeff_homogeneousDiagonal, AddMonoidAlgebra.coeff_zero] at he
-    exact ((mul_ne_zero (hγ _ hd) hm) he).elim
+  by_contra hm
+  have he := congrArg (fun Q : MvPolynomial σ ℝ => Q.coeff m) hz
+  simp only [coeff_homogeneousDiagonal, AddMonoidAlgebra.coeff_zero] at he
+  exact mul_ne_zero (hγ _ (le_totalDegree (mem_support_iff.mpr hm))) hm he
 
 /-- The diagonal action is additive. -/
 theorem homogeneousDiagonal_add {σ R : Type*} [CommSemiring R]
@@ -311,9 +304,8 @@ theorem MvRealStable.homogeneousDiagonal {σ : Type*} [Finite σ]
     {d : ℕ} (hd : P.totalDegree ≤ d) {γ : ℕ → ℝ}
     (hJ : IsPFPolynomial (jensenPolynomial d γ)) (hγ : ∀ j ≤ d, γ j ≠ 0) :
     MvRealStable (homogeneousDiagonal γ P) := by
-  rcases hP.homogeneousDiagonal_zero_or hnn hd hJ with hz | hs
-  · exact (homogeneousDiagonal_ne_zero hP.ne_zero (fun j hj => hγ j (hj.trans hd)) hz).elim
-  · exact hs
+  exact (hP.homogeneousDiagonal_zero_or hnn hd hJ).resolve_left
+    (homogeneousDiagonal_ne_zero hP.ne_zero fun j hj => hγ j (hj.trans hd))
 
 /-- The binomial multiplier of Shankar's Lemma `stab:binomial-operator` preserves
 nonnegative real stability in every number of variables. -/

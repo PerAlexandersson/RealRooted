@@ -73,16 +73,8 @@ theorem wheel_eval_mul_eval_neg (n : ℕ) :
   have hsign : (-1 : ℝ) ^ n * (-1 : ℝ) ^ (n + 1) = -1 := by
     rw [← pow_add]
     exact Odd.neg_one_pow ⟨n, by lia⟩
-  dsimp [v] at hm
-  have he : ((-1 : ℝ) ^ n * (wheel (n + 1)).eval (-1 / 10)) *
-      ((-1 : ℝ) ^ (n + 1) * (wheel (n + 1 + 1)).eval (-1 / 10)) =
-      -((wheel (n + 1)).eval (-1 / 10) * (wheel (n + 2)).eval (-1 / 10)) := by
-    rw [show n + 1 + 1 = n + 2 by lia]
-    calc
-      _ = ((-1 : ℝ) ^ n * (-1 : ℝ) ^ (n + 1)) *
-          ((wheel (n + 1)).eval (-1 / 10) * (wheel (n + 2)).eval (-1 / 10)) := by ring
-      _ = _ := by rw [hsign]; ring
-  rw [he] at hm
+  simp only [v, Nat.add_assoc, Nat.reduceAdd] at hm
+  rw [mul_mul_mul_comm, hsign] at hm
   linarith
 
 end RealRooted.GenusPolynomials

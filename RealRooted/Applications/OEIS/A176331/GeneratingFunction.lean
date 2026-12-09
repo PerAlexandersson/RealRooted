@@ -54,11 +54,9 @@ def generatingFunction : PowerSeries (Polynomial ℝ) :=
 theorem kernel_mul_kernelReciprocal :
     ((NarayanaSeries.kernel : PowerSeries (Polynomial ℝ)) + 1) * kernelReciprocal = 1 := by
   apply Ring.mul_inverse_cancel
-  rw [isUnit_iff_constantCoeff]
-  norm_num only [NarayanaSeries.kernel, map_add, map_mul, constantCoeff_one,
-    constantCoeff_X, mul_zero, add_zero, one_mul]
-  simpa only [map_ofNat] using
-    (isUnit_iff_ne_zero.mpr (by norm_num : (2 : ℝ) ≠ 0)).map Polynomial.C
+  apply isUnit_iff_constantCoeff.mpr
+  convert (isUnit_iff_ne_zero.mpr (by norm_num : (2 : ℝ) ≠ 0)).map Polynomial.C using 1
+  norm_num [NarayanaSeries.kernel, map_add, map_mul, map_ofNat]
 
 /-- The reflected reciprocal is exactly the reciprocal of the quadratic denominator. -/
 theorem denominator_mul_rescale_kernelReciprocal :
@@ -66,10 +64,7 @@ theorem denominator_mul_rescale_kernelReciprocal :
   have h := congrArg (rescale (-1 : Polynomial ℝ)) kernel_mul_kernelReciprocal
   have hc : rescale (-1 : Polynomial ℝ) (C Polynomial.X) = C Polynomial.X := by
     ext n
-    simp only [coeff_rescale, coeff_C]
-    split_ifs with hn
-    · subst n; simp
-    · simp
+    by_cases hn : n = 0 <;> simp [coeff_C, hn]
   have he : rescale (-1 : Polynomial ℝ) (NarayanaSeries.kernel + 1) = denominator := by
     simp only [NarayanaSeries.kernel, map_add, map_mul, map_one, rescale_neg_one_X, hc,
       denominator]
@@ -85,13 +80,7 @@ theorem coeff_generatingFunction_eq_section (n : ℕ) :
   · rw [isUnit_iff_constantCoeff]
     simp [NarayanaSeries.kernel]
   · exact NarayanaSeries.constantCoeff_series
-  · have hs : HasSubst (NarayanaSeries.series : PowerSeries (Polynomial ℝ)) :=
-      HasSubst.of_constantCoeff_zero' NarayanaSeries.constantCoeff_series
-    have hone : subst (NarayanaSeries.series (A := ℝ))
-        (1 : PowerSeries (Polynomial ℝ)) = 1 := by
-      rw [← coe_substAlgHom (R := Polynomial ℝ) hs, map_one]
-    simpa only [NarayanaSeries.kernel, subst_mul hs, subst_add hs, hone,
-      subst_X hs, subst_C, ← C_apply, mul_assoc] using (NarayanaSeries.series_eq (A := ℝ))
+  · exact NarayanaSeries.series_eq_X_mul_subst_kernel
   · exact kernel_mul_kernelReciprocal
 
 /-- The generating function has exactly the existing binomial-model coefficients,

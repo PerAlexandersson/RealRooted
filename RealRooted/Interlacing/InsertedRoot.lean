@@ -74,9 +74,7 @@ theorem strictInterl_and_no_common_of_eval_mul_derivative_neg {f g : ℝ[X]}
     StrictInterl f g ∧ ∀ r, f.IsRoot r → ¬g.IsRoot r := by
   refine ⟨strictInterl_of_eval_mul_derivative_neg hf hfpos hgpos hdeg hlo hhi hs, ?_⟩
   intro r hr hgr
-  have := hs r hr
-  rw [hgr.eq_zero, zero_mul] at this
-  exact (lt_irrefl 0) this
+  exact left_ne_zero_of_mul (hs r hr).ne hgr.eq_zero
 
 /-- One step of the fixed-root insertion argument.  The adjacent outer
 values have opposite signs at the current roots. -/
@@ -114,10 +112,7 @@ theorem strictInterl_insertedRoot_step {p f g : ℝ[X]} {a : ℝ}
       simp [derivative_mul, hr.eq_zero]
     rw [he]
     have hprod := mul_neg_of_pos_of_neg hv hs'
-    have hp2 : 0 < (p.eval r) ^ 2 := sq_pos_of_ne_zero (by
-      intro hz
-      rw [hz, zero_mul] at hs'
-      exact (lt_irrefl 0) hs')
+    have hp2 : 0 < (p.eval r) ^ 2 := sq_pos_of_ne_zero (left_ne_zero_of_mul hs'.ne)
     nlinarith [mul_assoc (g.eval r) (r - a) (f.derivative.eval r)]
 
 /-- Alternation at a fixed negative point propagates an inserted-root
@@ -149,11 +144,9 @@ theorem strictInterl_insertedRoot_sequence {F : ℕ → ℝ[X]} {a : ℝ}
       hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
     have hnegative : ∀ r, ((X - C a) * F (n + 1)).IsRoot r → r < 0 := by
       intro r hr
-      have hr' : (r - a) * (F (n + 1)).eval r = 0 := by
-        simpa [Polynomial.IsRoot.def] using hr
-      rcases mul_eq_zero.mp hr' with hr' | hr'
-      · exact sub_eq_zero.mp hr' ▸ ha
-      · exact ih.2.2 r hr'
+      rcases root_or_root_of_root_mul hr with hr | hr
+      · exact (root_X_sub_C.mp hr) ▸ ha
+      · exact ih.2.2 r hr
     exact ⟨hstep,
       (hstep.1.hasSimpleRoots_of_no_common_root (fun r hr => hstep.2 r hr.1 hr.2)).2,
       hstep.1.roots_neg_of_eval_zero_pos (hpos (n + 2)) (hzero (n + 2)) hnegative⟩

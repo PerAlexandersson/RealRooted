@@ -52,6 +52,13 @@ theorem prism_add_three (n : ℕ) :
       54 * X * (2 - 29 * X + 306 * X ^ 2) * prism (n + 1) -
       5832 * X ^ 3 * (1 - 11 * X) * prism n := rfl
 
+/-- A positive top coefficient supplies the exact degree and its leading sign together. -/
+private theorem pos_natDegree_of_coeff_pos (p : ℝ[X]) (d : ℕ)
+    (hd : p.natDegree ≤ d) (hc : 0 < p.coeff d) :
+    HasPosLeadingCoeff p ∧ p.natDegree = d := by
+  have he := natDegree_eq_of_le_of_coeff_ne_zero hd hc.ne'
+  exact ⟨by simpa only [HasPosLeadingCoeff, leadingCoeff, he] using hc, he⟩
+
 /-- Positive leading coefficients and exact degrees propagate together because
 all three recurrence multipliers have positive leading coefficients. -/
 theorem recurrence_pos_natDegree {F : ℕ → ℝ[X]} {e : ℕ}
@@ -60,27 +67,14 @@ theorem recurrence_pos_natDegree {F : ℕ → ℝ[X]} {e : ℕ}
       5832 * X ^ 3 * (1 - 11 * X) * F n)
     (hbase : ∀ n < 3, HasPosLeadingCoeff (F n) ∧ (F n).natDegree = (3 * n + e) / 2)
     (n : ℕ) : HasPosLeadingCoeff (F n) ∧ (F n).natDegree = (3 * n + e) / 2 := by
-  have hA : (1 + 144 * X : ℝ[X]).natDegree = 1 := by compute_degree!
-  have hB : (54 * X * (2 - 29 * X + 306 * X ^ 2) : ℝ[X]).natDegree = 3 := by
-    compute_degree!
-  have hC : (5832 * X ^ 3 * (11 * X - 1) : ℝ[X]).natDegree = 4 := by
-    compute_degree!
-  have hAp : HasPosLeadingCoeff (1 + 144 * X : ℝ[X]) := by
-    change 0 < (1 + 144 * X : ℝ[X]).coeff _
-    rw [hA]
-    norm_num [coeff_one]
-  have hBp : HasPosLeadingCoeff (54 * X * (2 - 29 * X + 306 * X ^ 2) : ℝ[X]) := by
-    change 0 < (54 * X * (2 - 29 * X + 306 * X ^ 2) : ℝ[X]).coeff _
-    rw [hB]
-    rw [show (54 * X * (2 - 29 * X + 306 * X ^ 2) : ℝ[X]) =
-      108 * X - 1566 * X ^ 2 + 16524 * X ^ 3 by ring]
-    norm_num [coeff_X]
-  have hCp : HasPosLeadingCoeff (5832 * X ^ 3 * (11 * X - 1) : ℝ[X]) := by
-    change 0 < (5832 * X ^ 3 * (11 * X - 1) : ℝ[X]).coeff _
-    rw [hC]
-    rw [show (5832 * X ^ 3 * (11 * X - 1) : ℝ[X]) =
-      64152 * X ^ 4 - 5832 * X ^ 3 by ring]
-    norm_num
+  obtain ⟨hAp, hA⟩ := pos_natDegree_of_coeff_pos (1 + 144 * X) 1
+    (by compute_degree!) (by norm_num [coeff_one])
+  obtain ⟨hBp, hB⟩ := pos_natDegree_of_coeff_pos
+    (54 * X * (2 - 29 * X + 306 * X ^ 2)) 3 (by compute_degree!)
+    (lt_of_lt_of_eq (by norm_num : (0 : ℝ) < 16524) (by symm; compute_degree!))
+  obtain ⟨hCp, hC⟩ := pos_natDegree_of_coeff_pos
+    (5832 * X ^ 3 * (11 * X - 1)) 4 (by compute_degree!)
+    (lt_of_lt_of_eq (by norm_num : (0 : ℝ) < 64152) (by symm; compute_degree!))
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     by_cases hn : n < 3
@@ -110,16 +104,12 @@ theorem wheel_pos_natDegree (n : ℕ) :
   intro k hk
   interval_cases k
   · norm_num [wheel, recurrence, HasPosLeadingCoeff]
-  · have hd : (wheel 1).natDegree = 1 := by unfold wheel recurrence; compute_degree!
-    refine ⟨?_, hd⟩
-    change 0 < (wheel 1).coeff _
-    rw [hd]
-    norm_num [wheel, recurrence, coeff_one, coeff_X]
-  · have hd : (wheel 2).natDegree = 3 := by unfold wheel recurrence; compute_degree!
-    refine ⟨?_, hd⟩
-    change 0 < (wheel 2).coeff _
-    rw [hd]
-    norm_num [wheel, recurrence, coeff_one, coeff_X]
+  · exact pos_natDegree_of_coeff_pos (wheel 1) 1
+      (by unfold wheel recurrence; compute_degree!)
+      (by norm_num [wheel, recurrence, coeff_one, coeff_X])
+  · exact pos_natDegree_of_coeff_pos (wheel 2) 3
+      (by unfold wheel recurrence; compute_degree!)
+      (by norm_num [wheel, recurrence, coeff_one, coeff_X])
 
 /-- The prism degree is `⌊(3n+1)/2⌋`, and its leading coefficient is positive. -/
 theorem prism_pos_natDegree (n : ℕ) :
@@ -128,35 +118,29 @@ theorem prism_pos_natDegree (n : ℕ) :
   intro k hk
   interval_cases k
   · norm_num [prism, recurrence, HasPosLeadingCoeff]
-  · have hd : (prism 1).natDegree = 2 := by unfold prism recurrence; compute_degree!
-    refine ⟨?_, hd⟩
-    change 0 < (prism 1).coeff _
-    rw [hd]
-    norm_num [prism, recurrence, coeff_one, coeff_X]
-  · have hd : (prism 2).natDegree = 3 := by unfold prism recurrence; compute_degree!
-    refine ⟨?_, hd⟩
-    change 0 < (prism 2).coeff _
-    rw [hd]
-    norm_num [prism, recurrence, coeff_one, coeff_X]
+  · exact pos_natDegree_of_coeff_pos (prism 1) 2
+      (by unfold prism recurrence; compute_degree!)
+      (by norm_num [prism, recurrence, coeff_one, coeff_X])
+  · exact pos_natDegree_of_coeff_pos (prism 2) 3
+      (by unfold prism recurrence; compute_degree!)
+      (by norm_num [prism, recurrence, coeff_one, coeff_X])
 
 /-- Every positive-index wheel polynomial has constant term one. -/
 theorem wheel_eval_zero (n : ℕ) : (wheel (n + 1)).eval 0 = 1 := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    rcases n with _ | _ | n
-    · norm_num [wheel, recurrence, coeff_one, coeff_X]
-    · norm_num [wheel, recurrence, coeff_one, coeff_X]
-    · rw [wheel_add_three]
-      simpa using ih (n + 1) (by lia)
+  induction n using Nat.twoStepInduction with
+  | zero => norm_num [wheel, recurrence, coeff_one, coeff_X]
+  | one => norm_num [wheel, recurrence, coeff_one, coeff_X]
+  | more n _ ih =>
+      rw [wheel_add_three]
+      simpa using ih
 
 /-- Every positive-index prism polynomial has constant term one. -/
 theorem prism_eval_zero (n : ℕ) : (prism (n + 1)).eval 0 = 1 := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    rcases n with _ | _ | n
-    · norm_num [prism, recurrence, coeff_one, coeff_X]
-    · norm_num [prism, recurrence, coeff_one, coeff_X]
-    · rw [prism_add_three]
-      simpa using ih (n + 1) (by lia)
+  induction n using Nat.twoStepInduction with
+  | zero => norm_num [prism, recurrence, coeff_one, coeff_X]
+  | one => norm_num [prism, recurrence, coeff_one, coeff_X]
+  | more n _ ih =>
+      rw [prism_add_three]
+      simpa using ih
 
 end RealRooted.GenusPolynomials

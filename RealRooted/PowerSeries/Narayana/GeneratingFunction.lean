@@ -6,7 +6,7 @@ Authors: Per Alexandersson
 module
 
 public import RealRooted.PowerSeries.CubicLaurentLogarithm
-import RealRooted.Mathlib.RingTheory.PowerSeries.LagrangeInversion
+import RealRooted.PowerSeries.LagrangeGeometric
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic
@@ -64,23 +64,8 @@ theorem coeff_coeff_kernel_pow (p m k : ℕ) :
         if k ≤ m then (p.choose k : A) * (p.choose (m - k) : A) else 0
       else 0 := by
     rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul']
-    by_cases hj : j ≤ m
-    · rw [ite_eq_left hj, hbin]
-      have he : Polynomial.X ^ j * (p.choose j : Polynomial A) *
-          (p.choose (m - j) : Polynomial A) =
-          Polynomial.C ((p.choose j : A) * (p.choose (m - j) : A)) * Polynomial.X ^ j := by
-        simp only [map_mul, map_natCast]
-        ring
-      rw [he, Polynomial.coeff_C_mul_X_pow]
-      by_cases hkj : k = j
-      · subst k
-        simp only [ite_true, ite_eq_left hj]
-      · simp only [ite_eq_right hkj]
-    · rw [ite_eq_right hj, mul_zero, Polynomial.coeff_zero]
-      by_cases hkj : k = j
-      · subst k
-        simp only [ite_true, ite_eq_right hj]
-      · simp only [ite_eq_right hkj]
+    by_cases hj : j ≤ m <;> by_cases hkj : k = j <;>
+      simp [hj, hkj, hbin, Polynomial.coeff_X_pow]
   simp_rw [hterm]
   rw [Finset.sum_ite_eq]
   split_ifs with hk hkm
@@ -107,37 +92,27 @@ theorem series_eq : (series : PowerSeries (Polynomial A)) =
 @[simp] theorem constantCoeff_series : constantCoeff (series : PowerSeries (Polynomial A)) = 0 :=
   constantCoeff_quadraticCatalan _ _ _ (by simp)
 
+/-- The Narayana equation in the fixed-point form used by Lagrange inversion. -/
+theorem series_eq_X_mul_subst_kernel : (series : PowerSeries (Polynomial A)) =
+    X * subst (R := Polynomial A) series kernel := by
+  have hs : HasSubst (series : PowerSeries (Polynomial A)) :=
+    HasSubst.of_constantCoeff_zero' constantCoeff_series
+  simpa only [kernel, ← coe_substAlgHom hs, map_mul, map_add, map_one,
+    substAlgHom_X, coe_substAlgHom, subst_C, ← C_apply, mul_assoc] using (series_eq (A := A))
+
 /-- Lagrange inversion for the Narayana series, without dividing by the index. -/
 theorem succ_mul_coeff_series [IsDomain A] [CharZero A] (m : ℕ) :
     (m + 1 : Polynomial A) * coeff (m + 1) series =
       coeff m ((kernel : PowerSeries (Polynomial A)) ^ (m + 1)) := by
-  have hT : HasSubst (series : PowerSeries (Polynomial A)) :=
+  have hs : HasSubst (series : PowerSeries (Polynomial A)) :=
     HasSubst.of_constantCoeff_zero' constantCoeff_series
-  let σ := substAlgHom (R := Polynomial A) hT
-  have hσX : σ X = series := substAlgHom_X hT
-  have hσc : σ (C Polynomial.X) = C Polynomial.X := by
-    rw [coe_substAlgHom]
-    exact subst_C _
-  have hσ : σ kernel = (1 + series) * (1 + C Polynomial.X * series) := by
-    simp only [kernel, map_mul, map_add, map_one, hσX, hσc]
-  obtain ⟨ρ, hρ⟩ : ∃ ρ : PowerSeries (Polynomial A), ρ * kernel = 1 := by
-    have hu : IsUnit (kernel : PowerSeries (Polynomial A)) := by
-      rw [isUnit_iff_constantCoeff]
-      simp only [kernel, map_mul, map_add, constantCoeff_one, constantCoeff_X,
-        add_zero, mul_zero, one_mul]
-      exact isUnit_one
-    obtain ⟨u, hu⟩ := hu
-    exact ⟨↑u⁻¹, by rw [← hu]; simp⟩
-  have hVX : (series : PowerSeries (Polynomial A)) = X * σ kernel := by
-    rw [hσ]
-    simpa only [mul_assoc] using (series_eq (A := A))
-  have hsubst : subst (R := Polynomial A) (series : PowerSeries (Polynomial A)) (X * ρ) = X := by
-    rw [← coe_substAlgHom hT, map_mul, hσX]
-    calc
-      series * σ ρ = X * (σ ρ * σ kernel) := by rw [hVX]; ring
-      _ = X := by rw [← map_mul, hρ, map_one, mul_one]
-  have h := succ_mul_coeff_succ_subst ρ kernel series X hρ constantCoeff_series hsubst m
-  simpa only [subst_X hT, derivative_X, one_mul, Nat.cast_add, Nat.cast_one] using h
+  simpa only [subst_X hs, derivative_X, one_mul, Nat.cast_add, Nat.cast_one] using
+    succ_mul_coeff_subst_of_lagrange (A := Polynomial A) kernel series X
+      (isUnit_iff_constantCoeff.mpr (by
+        simp only [kernel, map_mul, map_add, constantCoeff_one, constantCoeff_X,
+          add_zero, mul_zero, one_mul]
+        exact isUnit_one)) constantCoeff_series
+      series_eq_X_mul_subst_kernel m
 
 /-- The exact adjacent-binomial Lagrange coefficients, including zeros outside the support. -/
 theorem succ_mul_coeff_coeff_series [IsDomain A] [CharZero A] (m k : ℕ) :

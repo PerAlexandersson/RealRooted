@@ -3083,6 +3083,8 @@ public import RealRooted.Transforms.FallingFactorialTransformSimple
 public import RealRooted.Transforms.FallingFactorialTransport
 public import RealRooted.Transforms.TouchardTransport
 public import RealRooted.CombinatorialExamples.OrderedBigBlocks
+public import RealRooted.CombinatorialExamples.OrderedBigBlocks.Recurrence
+public import RealRooted.CombinatorialExamples.OrderedBigBlocks.RootProperties
 public import RealRooted.Toeplitz.HessenbergNormalization
 public import RealRooted.Mathlib.Analysis.Complex.UniformCofactors
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.ProductCharacterization

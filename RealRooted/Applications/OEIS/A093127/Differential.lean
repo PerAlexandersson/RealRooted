@@ -8,6 +8,7 @@ module
 public import RealRooted.Applications.OEIS.A093127.GeneratingFunction
 public import RealRooted.EulerOperator.QuadraticCertificate
 public import RealRooted.Mathlib.RingTheory.PowerSeries.Sqrt
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Tactic
 
 /-!
@@ -118,23 +119,12 @@ theorem generatingFunction_differential :
       differentialV * powerSeriesEuler generatingFunction + differentialW * generatingFunction =
         -4 := by
   let : Algebra (Polynomial ℝ) (PowerSeries (Polynomial ℝ)) := MvPowerSeries.instAlgebra
-  let : CharZero (PowerSeries (Polynomial ℝ)) := ⟨fun m n h ↦ by
-    have he := congrArg constantCoeff h
-    simp only [map_natCast] at he
-    exact Nat.cast_injective he⟩
+  let : CharZero (PowerSeries (Polynomial ℝ)) := charZero_of_injective_ringHom C_injective
   have hd : constantCoeff discriminant = 1 := by simp [discriminant]
   have hx : (C Polynomial.X : PowerSeries (Polynomial ℝ)) ≠ 0 := by
-    intro h
-    have he := congrArg constantCoeff h
-    simp only [constantCoeff_C, map_zero] at he
-    exact Polynomial.X_ne_zero he
-  have htwo : (2 : PowerSeries (Polynomial ℝ)) ≠ 0 := by
-    intro h
-    have he := congrArg constantCoeff h
-    norm_num only [map_ofNat, map_zero] at he
-  have hM : numeratorDenominator ≠ 0 := by
-    change (2 : PowerSeries (Polynomial ℝ)) * C Polynomial.X * X ^ 4 ≠ 0
-    exact mul_ne_zero (mul_ne_zero htwo hx) (pow_ne_zero _ X_ne_zero)
+    simpa only [map_zero] using C_injective.ne (Polynomial.X_ne_zero (R := ℝ))
+  have hM : numeratorDenominator ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero hx) (pow_ne_zero _ X_ne_zero)
   have h := secondOrder_differential_eq_of_square_numerator_shift
     (R := Polynomial ℝ) (A := PowerSeries (Polynomial ℝ))
     powerSeriesEulerDerivation (4 : Polynomial ℝ)

@@ -50,18 +50,13 @@ private theorem alternating_of_second_order {f : ℕ → ℝ} {a b c : ℝ}
   induction n with
   | zero => exact hbase
   | succ n ih =>
-    have hne : f (n + 1) ≠ 0 := by
-      intro hz
-      rw [hz, mul_zero] at ih
-      exact (lt_irrefl 0) ih
+    have hne : f (n + 1) ≠ 0 := right_ne_zero_of_mul ih.ne
     have hs := mul_pos hb (sq_pos_of_ne_zero hne)
     have ht := mul_pos_of_neg_of_neg hc ih
     have he := congrArg (fun x => x * f (n + 1)) (hrec n)
     have hp : 0 < a * (f (n + 1) * f (n + 2)) := by
       nlinarith only [hs, ht, he]
-    rcases mul_pos_iff.mp hp with h | h
-    · linarith [h.1]
-    · exact h.2
+    exact neg_of_mul_pos_right hp ha.le
 
 /-- Prism evaluations alternate strictly at the negative quadratic root. -/
 theorem prism_eval_mul_eval_neg {c : ℝ} (hl : -11 / 100 < c) (hu : c < -1 / 10)

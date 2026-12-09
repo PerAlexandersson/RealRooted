@@ -75,37 +75,17 @@ theorem eq_generatingFunction {F : PowerSeries (Polynomial ℝ)}
 theorem X_sq_mul_generatingFunction :
     X ^ 2 * generatingFunction =
       (1 - C Polynomial.X * X ^ 2) * auxiliarySeries - 1 - X + C Polynomial.X * X ^ 2 := by
-  let K : PowerSeries (Polynomial ℝ) := 1 - C Polynomial.X * X ^ 2
-  let B := X ^ 2 * generatingFunction + 1 + X - C Polynomial.X * X ^ 2
-  let S := B * K.invOfUnit 1
-  have hK0 : constantCoeff K = 1 := by simp [K]
-  have hK : IsUnit K := isUnit_iff_constantCoeff.mpr (hK0 ▸ isUnit_one)
-  have hKS : K * S = B := by
-    change K * (B * K.invOfUnit 1) = B
-    rw [mul_left_comm, mul_invOfUnit K 1 hK0, mul_one]
-  have hSq : C Polynomial.X * X ^ 2 * S ^ 2 -
-      (1 - X + C Polynomial.X * X ^ 2) * S + 1 = 0 := by
-    apply (hK.pow 2).mul_left_cancel
-    rw [mul_zero]
-    calc
-      K ^ 2 * (C Polynomial.X * X ^ 2 * S ^ 2 -
-          (1 - X + C Polynomial.X * X ^ 2) * S + 1) =
-          C Polynomial.X * X ^ 2 * B ^ 2 -
-            (1 - X + C Polynomial.X * X ^ 2) * B * K + K ^ 2 := by
-        rw [← hKS]
-        ring
-      _ = X ^ 2 * (C Polynomial.X * X ^ 4 * generatingFunction ^ 2 -
-          quadraticLinear * generatingFunction + 1) := by
-        dsimp only [B, K, quadraticLinear]
-        ring
-      _ = 0 := by rw [generatingFunction_quadratic, mul_zero]
-  have hS : S = auxiliarySeries :=
-    eq_of_quadratic_eq_zero _ _ _ _ _ (by simp) (by simp) hSq (by
-      have h := auxiliarySeries_eq
-      linear_combination -h)
-  rw [hS] at hKS
-  dsimp only [K, B] at hKS
-  linear_combination -hKS
+  have h : X ^ 2 * generatingFunction + 1 + X - C Polynomial.X * X ^ 2 =
+      (1 - C Polynomial.X * X ^ 2) * auxiliarySeries := by
+    apply eq_of_quadratic_eq_zero
+      ((1 - X + C Polynomial.X * X ^ 2) * (1 - C Polynomial.X * X ^ 2))
+      (C Polynomial.X * X ^ 2) ((1 - C Polynomial.X * X ^ 2) ^ 2)
+      _ _ (by simp) (by simp)
+    · have hq := generatingFunction_quadratic
+      dsimp only [quadraticLinear] at hq
+      linear_combination X ^ 2 * hq
+    · linear_combination -(1 - C Polynomial.X * X ^ 2) ^ 2 * auxiliarySeries_eq
+  linear_combination h
 
 /-- The coefficient rows of the normalized algebraic generating function. -/
 def row (n : ℕ) : Polynomial ℝ := coeff n generatingFunction

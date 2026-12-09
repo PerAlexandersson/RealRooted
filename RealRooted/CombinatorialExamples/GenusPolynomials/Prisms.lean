@@ -57,12 +57,7 @@ theorem prism_strictInterl_wheel {n : ℕ} (hn : 1 ≤ n) :
     (by rw [(prism_pos_natDegree _).2, (wheel_pos_natDegree _).2]; lia)
     (by rw [(wheel_pos_natDegree _).2, (prism_pos_natDegree _).2]; lia)
     hneg (by norm_num) (by norm_num) (by linarith) (by linarith)
-  · have hq : (C (324 : ℝ) * X ^ 2 + C (-3) * X - C 4) =
-        (324 * X ^ 2 - 3 * X - 4 : ℝ[X]) := by
-      simp only [map_ofNat, map_neg]
-      ring
-    rw [hq]
-    exact prism_elimination k
+  · simpa only [map_ofNat, map_neg, neg_mul, sub_eq_add_neg] using prism_elimination k
   · intro r hr
     have hs := prism_neighbor_sign (n := k + 1) (by lia) (hneg r hr) hr
     simpa only [Nat.add_sub_cancel, Nat.add_assoc, Nat.reduceAdd] using hs
@@ -117,13 +112,7 @@ theorem wheel_strictInterl_prism {n : ℕ} (hn : 1 ≤ n) :
       (by rw [(wheel_pos_natDegree _).2, (prism_pos_natDegree _).2]; lia)
       (by rw [(prism_pos_natDegree _).2, (wheel_pos_natDegree _).2]; lia)
       hneg (by norm_num) (by norm_num) (by linarith) (by linarith)
-    · have hq : (C (2028 : ℝ) * X ^ 2 + C (-173) * X - C 40) =
-          (2028 * X ^ 2 - 173 * X - 40 : ℝ[X]) := by
-        simp only [map_ofNat, map_neg]
-        ring
-      rw [hq]
-      have he := wheel_elimination k
-      linear_combination he
+    · simpa only [map_ofNat, map_neg, neg_mul, sub_eq_add_neg] using wheel_elimination k
     · intro r hr
       have hs := wheel_neighbor_sign (n := k + 2) (by lia) (hneg r hr) hr
       simpa only [show k + 2 - 1 = k + 1 by lia, Nat.add_assoc, Nat.reduceAdd] using hs

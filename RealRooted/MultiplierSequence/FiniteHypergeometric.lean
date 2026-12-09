@@ -55,16 +55,10 @@ theorem isPFPolynomial_jensenPolynomial_desc_div_ascPochhammer
     {d : ℕ} {A C : ℝ} (hA : 0 < A) (hC : (d : ℝ) - 1 < C) :
     IsPFPolynomial (jensenPolynomial d
       (fun j => (descPochhammer ℝ j).eval C / (ascPochhammer ℝ j).eval A)) := by
-  have heq : jensenPolynomial d
-      (fun j => (descPochhammer ℝ j).eval C / (ascPochhammer ℝ j).eval A) =
-      diagonalOperator (fun j => ((ascPochhammer ℝ j).eval A)⁻¹)
-        (jensenPolynomial d (fun j => (descPochhammer ℝ j).eval C)) := by
-    ext j
-    simp only [coeff_jensenPolynomial, coeff_diagonalOperator]
-    split_ifs <;> ring
-  rw [heq]
-  exact (isPFMultiplierSequence_inv_ascPochhammer hA).diagonalOperator_isPF
-    (isPFPolynomial_jensenPolynomial_descPochhammer hC)
+  have h := (isPFMultiplierSequence_inv_ascPochhammer hA).diagonalOperator_isPF
+    (isPFPolynomial_jensenPolynomial_descPochhammer (d := d) hC)
+  rw [← jensenPolynomial_mul_sequence_eq_diagonalOperator] at h
+  simpa only [div_eq_mul_inv, mul_comm] using h
 
 /-- Positive geometric multipliers correspond to positive rescaling of the variable. -/
 theorem jensenPolynomial_geometric_mul (d : ℕ) (q : ℝ) (γ : ℕ → ℝ) :
