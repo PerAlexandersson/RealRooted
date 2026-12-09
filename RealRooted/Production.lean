@@ -199,7 +199,9 @@ public import RealRooted.BrandenVecchi.SmirnovSubstitutionSeries
 public import RealRooted.BrandenVecchi.SupersymmetricCoefficients
 public import RealRooted.BrandenVecchi.SupersymmetricLimits
 public import RealRooted.CauchyInterlacing
+public import RealRooted.CauchyInterlacing.Compression
 public import RealRooted.CauchyInterlacing.Polynomial
+public import RealRooted.CauchyInterlacing.PseudoSimilarity
 public import RealRooted.CauchyInterlacing.RankOne
 public import RealRooted.CauchyInterlacing.Submatrix
 public import RealRooted.Challenges.Combinatorial.BigDescents321
@@ -271,6 +273,8 @@ public import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
 public import RealRooted.CombinatorialExamples.BigDescents231321.Basic
 public import RealRooted.CombinatorialExamples.BigDescents231321.Properties
 public import RealRooted.CombinatorialExamples.BigDescents231321.Roots
+public import RealRooted.CombinatorialExamples.GeneralizedHyperbolic.Recurrence
+public import RealRooted.CombinatorialExamples.GeneralizedHyperbolic.Roots
 public import RealRooted.CombinatorialExamples.GenusPolynomials.Basic
 public import RealRooted.CombinatorialExamples.GenusPolynomials.CoupledRecurrences
 public import RealRooted.CombinatorialExamples.GenusPolynomials.InitialInterlacing
