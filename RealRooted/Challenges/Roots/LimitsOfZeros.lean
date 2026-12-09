@@ -11,6 +11,7 @@ import RealRooted.EffectiveBKW.Tiling4.Roots
 import RealRooted.EffectiveBKW.PathCube.Roots
 import RealRooted.Toeplitz.HessenbergSpectrum
 import RealRooted.Toeplitz.HessenbergNormalization
+import RealRooted.Toeplitz.BandedSpectrum
 
 /-!
 # Limits of zeros of recursive families
@@ -132,6 +133,30 @@ module = "RealRooted.Toeplitz.HessenbergNormalization"
 label = "A nonreal smallest-modulus tie forces late real Hessenberg sections to be nonsplit"
 objects = ["Hessenberg Toeplitz matrices"]
 
+[[theorems]]
+name = "RealRooted.Toeplitz.isLimitOfZeros_bandedSymbol_iff_of_simple_roots"
+module = "RealRooted.Toeplitz.BandedSpectrum"
+label = "Schmidt–Spitzer for arbitrary bands at simple-root parameters"
+objects = ["Banded Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.frequently_isRoot_bandedSymbol_iff_of_simple_roots"
+module = "RealRooted.Toeplitz.BandedSpectrum"
+label = "The limsup zero-limit set at simple-root parameters is the central-modulus tie set"
+objects = ["Banded Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.isLimitOfZeros_iff_frequently_bandedSymbol_of_simple_roots"
+module = "RealRooted.Toeplitz.BandedSpectrum"
+label = "Liminf and limsup zero limits agree for arbitrary bands at simple-root parameters"
+objects = ["Banded Toeplitz matrices"]
+
+[[theorems]]
+name = "RealRooted.Toeplitz.eventually_not_splits_bandedSymbol_of_simple_roots"
+module = "RealRooted.Toeplitz.BandedSpectrum"
+label = "A nonreal simple-root central tie forces late real banded sections to be nonsplit"
+objects = ["Banded Toeplitz matrices"]
+
 -->
 
 <!-- realrooted-catalog-content -->
@@ -186,11 +211,19 @@ $\mathbb R$. For $c=Q(0)\ne0$, replacing $Q(z)$ by $c^{-1}Q(cz)$ reduces to the
 normalized case by diagonal similarity; all inverse roots are rescaled by $c^{-1}$,
 so the modulus ties are preserved. No exceptional parameters or root-branch hypotheses remain.
 
-For general bands $b(z)=Q(z)/z^r$ with $r>1$, Widom's formula and the central subset-product
-dominance criterion are proved. The spectral characterization and real-symbol corollary are
-also proved at simple-root parameters when $\gcd(r,\gcd\operatorname{supp}Q)=1$.
-Both inclusions at root collisions and the removal of this common-divisor restriction
-remain open ([RealRooted #2529](https://github.com/PerAlexandersson/RealRooted/issues/2529)).
+For general bands $b(z)=Q(z)/z^r$ with $r,s\ge1$, $Q(0)\ne0$, and $\deg Q=r+s$,
+let $P_n(t)$ be the characteristic polynomial of the $n\times n$ Toeplitz section.
+We prove the spectral characterization at every parameter where $Q(z)-tz^r$ has simple roots:
+ordering these roots by modulus, $t$ is a limit of zeros exactly when
+$|z_r(t)|=|z_{r+1}(t)|$. The liminf and subsequential limsup notions agree at such parameters.
+For real $Q$, a nonreal central tie at a simple-root parameter forces every sufficiently late
+$P_n$ to fail to split over $\mathbb R$.
+We apply BKW to the Widom expansion for primitive symbols. For arbitrary support, we write
+$Q(z)=Q_0(z^d)$ and $r=d r_0$, where $d=\gcd(r,\gcd\operatorname{supp}Q)$.
+Each reduced inverse root has $d$ distinct lifts of equal modulus, so the central tie descends
+to the reduced symbol. The Toeplitz section separates into residue blocks, which lift the reduced
+zero limits to the original symbol. Both inclusions at root collisions for $r>1$ remain open
+([RealRooted #2529](https://github.com/PerAlexandersson/RealRooted/issues/2529)).
 
 **Theorem (Wang–Zhang).** [@WangZhang2017RootGeometryIII, Thm. 2.1] Let $a,b,c,d>0$, $W_0=1$,
 $W_1=x$ and $W_{n+2}=(ax+b)\,W_{n+1}+(cx+d)\,W_n$. Then every $W_n$ is real-rooted if and only
