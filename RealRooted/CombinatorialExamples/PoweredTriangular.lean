@@ -2,6 +2,7 @@ module
 
 public import RealRooted.MultivariateStability.HomogeneousMultiplier
 import RealRooted.MultivariateStability.Diagonal
+import RealRooted.MultivariateStability.PolyaFrequency
 import RealRooted.SamePhaseStability.Nonnegative
 import RealRooted.FiniteFreeRootCount
 
@@ -105,16 +106,11 @@ theorem totalDegree_balanced_le (lam : ℕ → ℕ → ℝ) (ℓ m : ℕ) :
   | zero => simp [balanced]
   | succ m ih =>
       apply (totalDegree_mul _ _).trans
-      have hlinear : (1 + X (Fin.last m) : MvPolynomial (Fin (m + 1)) ℝ).totalDegree ≤ 1 :=
-        (totalDegree_add _ _).trans (max_le (by simp) (by simp))
-      have hold : (rename Fin.castSucc (homogeneousDiagonal (fun j => lam m j ^ ℓ)
-          (balanced lam ℓ m))).totalDegree ≤ m :=
-        (totalDegree_rename_le Fin.castSucc _).trans
-          ((totalDegree_homogeneousDiagonal_le _ _).trans ih)
-      change ((1 + X (Fin.last m)).totalDegree +
-        (rename Fin.castSucc (homogeneousDiagonal (fun j => lam m j ^ ℓ)
-          (balanced lam ℓ m))).totalDegree) ≤ m + 1
-      lia
+      simpa only [Nat.add_comm] using add_le_add
+        ((totalDegree_add (1 : MvPolynomial (Fin (m + 1)) ℝ) (X (Fin.last m))).trans
+          (max_le (by simp) (by simp)))
+        ((totalDegree_rename_le Fin.castSucc _).trans
+          ((totalDegree_homogeneousDiagonal_le _ _).trans ih))
 
 /-- Nonnegative accessible transition weights give nonnegative balanced refinements. -/
 theorem hasNonnegCoeffs_balanced (lam : ℕ → ℕ → ℝ) (ℓ : ℕ)
@@ -325,14 +321,11 @@ theorem rowPolynomial_roots_of_jensen (a b : ℕ → ℕ → ℝ)
       IsPFPolynomial (jensenPolynomial m (fun j => restoringWeight a b m j ^ ℓ))) (m : ℕ) :
     (rowPolynomial a b ℓ m).Splits ∧
       ∀ r ∈ (rowPolynomial a b ℓ m).roots, r < 0 := by
-  have hs : (rowPolynomial a b ℓ m).Splits := by
-    rw [← diagonal_crossStep]
-    exact (mvRealStable_crossStep_of_jensen a b ha hb ℓ hJ hW m).diagonal_splits
-  have hnn : HasNonnegCoeffs (rowPolynomial a b ℓ m) := by
-    rw [← diagonal_crossStep, ← commonPhaseRestriction_one_eq_diagonal]
-    exact commonPhaseRestriction_hasNonnegCoeffs (hasNonnegCoeffs_crossStep a b ha hb ℓ m)
+  have hpf := MvRealStable.commonPhaseRestriction_isPFPolynomial
+    (mvRealStable_crossStep_of_jensen a b ha hb ℓ hJ hW m) (hasNonnegCoeffs_crossStep a b ha hb ℓ m)
       (fun _ => 1) (fun _ => zero_le_one)
-  exact ⟨hs, (IsPFPolynomial.of_realRooted_nonneg hnn hs).roots_neg_of_coeff_zero_ne
+  rw [commonPhaseRestriction_one_eq_diagonal, diagonal_crossStep] at hpf
+  exact ⟨hpf.splits, hpf.roots_neg_of_coeff_zero_ne
     (by rw [coeff_rowPolynomial]; exact (entry_zero_pos a b (fun m => ha m 0 (by lia)) ℓ m).ne')⟩
 
 end RealRooted.PoweredTriangular

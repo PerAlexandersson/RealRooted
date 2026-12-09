@@ -44,11 +44,8 @@ theorem sub_mul_quadratic_neg {a s A B K : ℝ} (hA : 0 < A) (hK : 0 < K)
 private theorem mul_neg_of_common_sign {u v w : ℝ} (hp : 0 < u * v)
     (hn : u * w < 0) : v * w < 0 := by
   have hm := mul_neg_of_pos_of_neg hp hn
-  have he : (u * v) * (u * w) = u ^ 2 * (v * w) := by ring
-  rw [he] at hm
-  rcases mul_neg_iff.mp hm with h | h
-  · exact h.2
-  · exact (not_lt_of_ge (sq_nonneg u) h.1).elim
+  rw [mul_mul_mul_comm] at hm
+  exact neg_of_mul_neg_right hm (mul_self_nonneg u)
 
 /-- A quadratic elimination identity transfers strict interlacing from an
 inserted-root predecessor to the target polynomial. The two outer sequence
@@ -90,8 +87,6 @@ theorem strictInterl_of_quadratic_elimination {p f h g U V T : ℝ[X]} {a A B K 
   have hh := congrArg (fun x => x * ((r - a) * f.derivative.eval r)) he
   have hprod : 0 < ((r - a) * (A * r ^ 2 + B * r - K)) *
       (g.eval r * f.derivative.eval r) := by nlinarith only [hh, hu, ht]
-  rcases mul_pos_iff.mp hprod with h | h
-  · exact (not_lt_of_ge hq.le h.1).elim
-  · exact h.2
+  exact neg_of_mul_pos_right hprod hq.le
 
 end RealRooted

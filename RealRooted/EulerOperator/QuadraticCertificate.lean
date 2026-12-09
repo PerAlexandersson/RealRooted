@@ -7,14 +7,18 @@ module
 
 public import RealRooted.EulerOperator.PowerSeries
 public import Mathlib.RingTheory.PowerSeries.Derivative
+public import RealRooted.Mathlib.RingTheory.PowerSeries.MapDerivation
+import RealRooted.PowerSeries.CubicAlgebraicDifferential
+import RealRooted.TuranHurwitz.CoefficientDerivation
+import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Tactic
 
 /-!
-# Square-numerator certificates over domains
+# Differential certificates for quadratic branches
 
-The square-numerator certificate works over a domain and with an arbitrary
-shift, without passing to a fraction field. This allows algebraic generating
-functions to be treated directly in their power-series ring.
+First-order certificates combine time and coefficient derivations. The
+square-numerator certificate works over a domain with an arbitrary shift,
+so both constructions stay directly in the power-series ring.
 -/
 
 @[expose] public noncomputable section
@@ -70,6 +74,24 @@ theorem powerSeriesEulerDerivation_X_pow {R : Type*} [CommRing R] (k : ℕ) :
   · subst n
     rw [ite_eq_left rfl]
   · rw [ite_eq_right h, mul_zero, mul_zero]
+
+/-- The two partial derivatives of a power-series quadratic satisfy a differential
+certificate whenever its derivative in the algebraic variable has unit constant term. -/
+theorem powerSeries_quadratic_differential_eq_of_certificate
+    {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+    (dx : Derivation R A A) (a c f u v w r : PowerSeries A)
+    (hq : a * f ^ 2 - c * f + 1 = 0)
+    (ha : -u * PowerSeries.derivative a - w * PowerSeries.mapDerivation dx a +
+      2 * a * v = a * r * c)
+    (hc : u * PowerSeries.derivative c + w * PowerSeries.mapDerivation dx c -
+      v * c - 2 * a * r = -r * c ^ 2)
+    (hf : IsUnit (PowerSeries.constantCoeff (2 * a * f - c))) :
+    u * PowerSeries.derivative f + w * PowerSeries.mapDerivation dx f + v * f = r := by
+  let : Algebra A (PowerSeries A) := MvPowerSeries.instAlgebra
+  exact Derivation.quadratic_derivative_eq_of_certificate
+    (R := A) (S := R) (A := PowerSeries A) PowerSeries.derivative
+    (TuranHurwitz.coefficientDerivation dx) a c f u v w r hq ha hc
+    (PowerSeries.isUnit_iff_constantCoeff.mpr hf)
 
 /-- A square numerator satisfies a second-order certificate with an arbitrary
 shift. Neither a square-root division nor a fraction field is needed. -/

@@ -32,7 +32,6 @@ private theorem max_before_zero {u : ℕ → ℝ} {a b c d : ℝ} {n : ℕ}
   obtain ⟨j, hj, hmax⟩ := (Finset.range (n + 1)).exists_max_image (fun k => |u k|)
     ⟨0, Finset.mem_range.mpr (by lia)⟩
   have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-  have h0 := hmax 0 (Finset.mem_range.mpr (by lia))
   have h1 := hmax 1 (Finset.mem_range.mpr (by lia))
   have h2 := hmax 2 (Finset.mem_range.mpr (by lia))
   have hpos : 0 < |u j| := lt_trans hu0 (lt_of_lt_of_le hinit (max_le h1 h2))
@@ -50,20 +49,15 @@ private theorem max_before_zero {u : ℕ → ℝ} {a b c d : ℝ} {n : ℕ}
     by_contra hjlast
     have hbound : j + 2 ≤ n := by lia
     have hr := hrec (j - 1)
-    have he1 : j - 1 + 1 = j := by lia
-    have he2 : j - 1 + 2 = j + 1 := by lia
-    have he3 : j - 1 + 3 = j + 2 := by lia
-    rw [he1, he2, he3] at hr
+    rw [show j - 1 + 1 = j by lia, show j - 1 + 2 = j + 1 by lia,
+      show j - 1 + 3 = j + 2 by lia] at hr
     have hb : 0 < b := lt_of_le_of_lt (by positivity) hdom
     have hineq : b * |u j| ≤
         |a| * |u (j + 1)| + |d| * |u (j + 2)| + |c| * |u (j - 1)| := by
-      calc
-        b * |u j| = |b * u j| := by rw [abs_mul, abs_of_pos hb]
-        _ = |a * u (j + 1) + d * u (j + 2) + c * u (j - 1)| := congrArg abs hr
-        _ ≤ |a * u (j + 1) + d * u (j + 2)| + |c * u (j - 1)| := abs_add_le _ _
-        _ ≤ |a * u (j + 1)| + |d * u (j + 2)| + |c * u (j - 1)| :=
-          add_le_add (abs_add_le _ _) le_rfl
-        _ = _ := by simp only [abs_mul]
+      have htri :=
+        (abs_add_le (a * u (j + 1) + d * u (j + 2)) (c * u (j - 1))).trans
+          (add_le_add (abs_add_le _ _) le_rfl)
+      simpa only [← hr, abs_mul, abs_of_pos hb] using htri
     have hm1 := hmax (j + 1) (Finset.mem_range.mpr (by lia))
     have hm2 := hmax (j + 2) (Finset.mem_range.mpr (by lia))
     have hm0 := hmax (j - 1) (Finset.mem_range.mpr (by lia))
@@ -79,14 +73,10 @@ private theorem max_before_zero {u : ℕ → ℝ} {a b c d : ℝ} {n : ℕ}
 theorem scalar_diagonal_dominance {s : ℝ} (hs : s < 0) :
     |1 + 144 * s| + |6 * s| + |-162 * s * (1 - 11 * s)| <
       9 * (2 - 29 * s + 306 * s ^ 2) := by
-  have hc : 0 < -162 * s * (1 - 11 * s) := by
-    have : 0 < 1 - 11 * s := by linarith
-    exact mul_pos (by linarith) this
-  rw [abs_of_neg (by linarith : 6 * s < 0), abs_of_pos hc]
-  have hab : |1 + 144 * s| ≤ 1 - 144 * s := by
-    rw [abs_le]
-    constructor <;> linarith
-  nlinarith [sq_nonneg (s + (17 / 648 : ℝ))]
+  rw [abs_of_neg (by linarith : 6 * s < 0),
+    abs_of_pos (mul_pos (by linarith : 0 < -162 * s) (by linarith : 0 < 1 - 11 * s)),
+    ← lt_sub_iff_add_lt, ← lt_sub_iff_add_lt, abs_lt]
+  constructor <;> nlinarith [sq_nonneg (s + (17 / 648 : ℝ))]
 
 /-- Lemma 2.2: at a negative zero, the two neighboring values have opposite
 signs. The initial polynomials remain arbitrary. -/
@@ -141,10 +131,9 @@ theorem eval_mul_eval_neg_of_recurrence {F : ℕ → ℝ[X]} {s : ℝ} {n : ℕ}
     dsimp [b]
     linarith [abs_nonneg (1 + 144 * s), abs_nonneg (6 * s)]
   have hr := hscaled (n - 2)
-  have he1 : n - 2 + 1 = n - 1 := by lia
-  have he2 : n - 2 + 2 = n := by lia
-  have he3 : n - 2 + 3 = n + 1 := by lia
-  rw [he1, he2, he3, hun, mul_zero, zero_add] at hr
+  have hr : b * u (n - 1) = 6 * s * u (n + 1) + c * u (n - 2) := by
+    simpa only [show n - 2 + 1 = n - 1 by lia, Nat.sub_add_cancel hn,
+      show n - 2 + 3 = n + 1 by lia, hun, mul_zero, zero_add] using hr
   have hsq : 0 < (u (n - 1)) ^ 2 := sq_pos_of_ne_zero (abs_pos.mp hpos)
   have hprod : u (n - 2) * u (n - 1) ≤ (u (n - 1)) ^ 2 := by
     calc
@@ -160,9 +149,7 @@ theorem eval_mul_eval_neg_of_recurrence {F : ℕ → ℝ[X]} {s : ℝ} {n : ℕ}
     have hneg : 6 * s < 0 := by linarith
     have hpositive : 0 < (6 * s) * (u (n - 1) * u (n + 1)) := by
       nlinarith only [hstrict, hle, hm]
-    rcases mul_pos_iff.mp hpositive with h | h
-    · linarith [h.1]
-    · exact h.2
+    exact neg_of_mul_pos_right hpositive hneg.le
   rw [hu (n - 1), hu (n + 1)]
   have := mul_neg_of_pos_of_neg (mul_pos (pow_pos ht (n - 1)) (pow_pos ht (n + 1))) hop
   nlinarith only [this]

@@ -1,6 +1,7 @@
 module
 
 public import RealRooted.CombinatorialExamples.GenusPolynomials.Basic
+import RealRooted.Recurrence.Uniqueness
 import Mathlib.Tactic
 
 /-!
@@ -26,14 +27,11 @@ private theorem identity_of_recurrence {H : ℕ → ℝ[X]}
       54 * X * (2 - 29 * X + 306 * X ^ 2) * H (n + 1) -
       5832 * X ^ 3 * (1 - 11 * X) * H n)
     (hbase : ∀ n < 3, H n = 0) : ∀ n, H n = 0 := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hn : n < 3
-    · exact hbase n hn
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by lia⟩
-      rw [hrec, ih (k + 2) (by lia), ih (k + 1) (by lia), ih k (by lia)]
-      ring
+  exact sequence_eq_of_same_lag_three_recurrence
+    (fun _ f₂ f₁ f₀ => (1 + 144 * X) * f₂ +
+      54 * X * (2 - 29 * X + 306 * X ^ 2) * f₁ -
+      5832 * X ^ 3 * (1 - 11 * X) * f₀)
+    (hbase 0 (by lia)) (hbase 1 (by lia)) (hbase 2 (by lia)) hrec (by simp)
 
 /-- Equation (3.2): the next wheel in terms of the current wheel and prisms. -/
 theorem wheel_coupled (n : ℕ) :

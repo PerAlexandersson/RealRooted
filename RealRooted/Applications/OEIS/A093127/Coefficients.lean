@@ -28,8 +28,7 @@ open Polynomial PowerSeries
 /-- Every row has constant coefficient one. -/
 @[simp] theorem coeff_zero_row (n : ℕ) : (row n).coeff 0 = 1 := by
   by_cases hn : n = 0
-  · subst n
-    rw [row_zero, Polynomial.coeff_one, ite_eq_left rfl]
+  · subst n; simp
   · rw [row_eq_auxiliarySeries hn, Polynomial.coeff_sub, Polynomial.coeff_X_mul_zero,
       sub_zero, coeff_coeff_auxiliarySeries (by lia : n + 2 ≠ 0), ite_eq_left (by lia)]
     simp only [Nat.sub_zero, Nat.choose_zero_right, Nat.cast_one, one_mul]
@@ -55,14 +54,7 @@ private theorem lagrange_difference_factorial (j r : ℕ) :
     Nat.factorial_succ (j + r + 1), Nat.factorial_succ (r + 1),
     Nat.factorial_succ r, Nat.factorial_succ (j + 1), Nat.factorial_succ j]
   push_cast
-  have hF (a : ℕ) : (a.factorial : ℝ) ≠ 0 := by positivity
-  have hj : (j : ℝ) + 1 ≠ 0 := by positivity
-  have hj2 : (j : ℝ) + 1 + 1 ≠ 0 := by positivity
-  have hr : (r : ℝ) + 1 ≠ 0 := by positivity
-  have hr2 : (r : ℝ) + 1 + 1 ≠ 0 := by positivity
-  have hA : (j : ℝ) + r + 1 + 1 ≠ 0 := by positivity
-  have hB : (j : ℝ) + r + 1 + 1 + 1 ≠ 0 := by positivity
-  field_simp [hF, hj, hj2, hr, hr2, hA, hB]
+  field_simp
   ring
 
 /-- The guarded factorial formula for every coefficient of every algebraic row. -/

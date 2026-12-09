@@ -8,6 +8,7 @@ import RealRooted.MultiplierSequence.FiniteHypergeometric
 import RealRooted.MultiplierSequence.FiniteQuadratic
 import RealRooted.MultiplierSequence.Laguerre
 import RealRooted.MultivariateStability.SamePhase
+import RealRooted.MultivariateStability.PolyaFrequency
 import RealRooted.SamePhaseStability.Nonnegative
 import RealRooted.FiniteFreeRootCount
 import RealRooted.MultivariateStability.Diagonal
@@ -82,25 +83,17 @@ theorem eulerianTransition_pos (m j : ℕ) (hj : j ≤ m) :
 /-- Every natural power of the balanced Eulerian multiplier has a PF Jensen polynomial. -/
 theorem isPFPolynomial_jensenPolynomial_eulerianTransition (ℓ m : ℕ) :
     IsPFPolynomial (jensenPolynomial m (fun j => eulerianTransition m j ^ ℓ)) := by
-  have hleft : IsFinitePFMultiplierSequence m (fun j => (j : ℝ) + 1) :=
-    (isPFMultiplierSequence_natCast_add (r := 1) zero_le_one).finite m
-  have hright : IsFinitePFMultiplierSequence m (fun j => (m : ℝ) + 1 - j) :=
-    isFinitePFMultiplierSequence_iff_jensen_isPF.mpr
-      (isPFPolynomial_jensenPolynomial_sub_natCast
-        (d := m) (D := (m : ℝ) + 1) (by linarith))
-  have hscale : IsFinitePFMultiplierSequence m (fun _ => ((m : ℝ) + 1)⁻¹) :=
-    isFinitePFMultiplierSequence_const_sequence (by positivity)
-  have hprod : IsFinitePFMultiplierSequence m
-      (fun j => ((j : ℝ) + 1) * ((m : ℝ) + 1 - j)) :=
-    IsFinitePFMultiplierSequence.mul hleft hright
-  have hscaled : IsFinitePFMultiplierSequence m
-      (fun j => ((j : ℝ) + 1) * ((m : ℝ) + 1 - j) * ((m : ℝ) + 1)⁻¹) :=
-    IsFinitePFMultiplierSequence.mul hprod hscale
-  have hpow : IsFinitePFMultiplierSequence m
-      (fun j => (((j : ℝ) + 1) * ((m : ℝ) + 1 - j) * ((m : ℝ) + 1)⁻¹) ^ ℓ) :=
-    IsFinitePFMultiplierSequence.pow hscaled ℓ
-  simpa only [eulerianTransition, div_eq_mul_inv] using
-    isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence hpow
+  apply isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
+  apply IsFinitePFMultiplierSequence.pow
+  change IsFinitePFMultiplierSequence m
+    (fun j => ((j : ℝ) + 1) * ((m : ℝ) + 1 - j) * ((m : ℝ) + 1)⁻¹)
+  exact IsFinitePFMultiplierSequence.mul
+    (IsFinitePFMultiplierSequence.mul
+      ((isPFMultiplierSequence_natCast_add (r := 1) zero_le_one).finite m)
+      (isFinitePFMultiplierSequence_iff_jensen_isPF.mpr
+        (isPFPolynomial_jensenPolynomial_sub_natCast
+          (d := m) (D := (m : ℝ) + 1) (by linarith))))
+    (isFinitePFMultiplierSequence_const_sequence (by positivity))
 
 /-- The first of the two balancing identities, in binomial normalization. -/
 private theorem choose_mul_eulerianTransition (m j : ℕ) (hj : j ≤ m) :
@@ -171,38 +164,17 @@ theorem commonPhaseRestriction_eulerianCrossStep_splits (ℓ m : ℕ)
       commonPhaseRestriction wt (eulerianCrossStep ℓ m) ≠ 0 :=
   (mvRealStable_eulerianCrossStep ℓ m).commonPhaseRestriction_splits_ne_zero_of_pos wt hwt
 
-/-- The diagonal of the cross-step refinement is the existing super-Eulerian polynomial.
-Thus no second univariate powered Eulerian family is introduced. -/
-theorem diagonal_eulerianCrossStep (ℓ m : ℕ) :
-    MvPolynomial.diagonal (eulerianCrossStep ℓ m) =
-      SuperEulerian.superEulerian ℓ (m + 1) := by
-  induction m with
-  | zero =>
-      ext j
-      cases j <;> simp [eulerianCrossStep, crossStep, SuperEulerian.coeff_superEulerian,
-        SuperEulerian.superEulerianNumber, Polynomial.coeff_one]
+/-- The specialized affine triangle is the existing super-Eulerian number triangle. -/
+theorem entry_eulerian (ℓ m j : ℕ) :
+    entry eulerianNorth eulerianCross ℓ m j =
+      (SuperEulerian.superEulerianNumber ℓ (m + 1) j : ℝ) := by
+  induction m generalizing j with
+  | zero => simp [entry, SuperEulerian.superEulerianNumber]
   | succ m ih =>
-      change MvPolynomial.diagonal
-        (rename Fin.castSucc
-            (homogeneousDiagonal (fun j => eulerianNorth m j ^ ℓ)
-              (eulerianCrossStep ℓ m)) + X (Fin.last m) *
-          rename Fin.castSucc
-            (homogeneousDiagonal (fun j => eulerianCross m j ^ ℓ)
-              (eulerianCrossStep ℓ m))) = _
-      rw [diagonal_add, diagonal_mul, diagonal_X, diagonal_rename, diagonal_rename,
-        diagonal_homogeneousDiagonal, diagonal_homogeneousDiagonal, ih]
-      ext j
       cases j with
-      | zero =>
-          simp only [Polynomial.coeff_add, coeff_diagonalOperator,
-            Polynomial.coeff_X_mul_zero, eulerianNorth, Nat.cast_zero, zero_add,
-            one_pow, one_mul, add_zero, SuperEulerian.coeff_superEulerian,
-            SuperEulerian.superEulerianNumber_succ_succ_zero]
+      | zero => simpa [entry, eulerianNorth, SuperEulerian.superEulerianNumber] using ih 0
       | succ j =>
-          rw [Polynomial.coeff_add, coeff_diagonalOperator, Polynomial.coeff_X_mul,
-            coeff_diagonalOperator, SuperEulerian.coeff_superEulerian,
-            SuperEulerian.coeff_superEulerian, SuperEulerian.coeff_superEulerian,
-            SuperEulerian.superEulerianNumber_succ_succ_succ]
+          rw [entry, ih, ih, SuperEulerian.superEulerianNumber_succ_succ_succ]
           by_cases hj : j ≤ m + 1
           · push_cast [Nat.cast_sub hj]
             simp only [eulerianNorth, eulerianCross, Nat.cast_add, Nat.cast_one]
@@ -211,18 +183,20 @@ theorem diagonal_eulerianCrossStep (ℓ m : ℕ) :
               SuperEulerian.superEulerianNumber_eq_zero_of_le ℓ (m + 1) (j + 1) (by lia)]
             simp
 
+/-- The diagonal of the cross-step refinement is the existing super-Eulerian polynomial.
+Thus no second univariate powered Eulerian family is introduced. -/
+theorem diagonal_eulerianCrossStep (ℓ m : ℕ) :
+    MvPolynomial.diagonal (eulerianCrossStep ℓ m) =
+      SuperEulerian.superEulerian ℓ (m + 1) := by
+  ext j
+  simp only [eulerianCrossStep, coeff_diagonal_crossStep, entry_eulerian,
+    SuperEulerian.coeff_superEulerian]
+
 /-- The shifted row API agrees with the existing super-Eulerian polynomial. -/
 theorem rowPolynomial_eulerian (ℓ m : ℕ) :
     rowPolynomial eulerianNorth eulerianCross ℓ m = SuperEulerian.superEulerian ℓ (m + 1) := by
   rw [← diagonal_crossStep]
   exact diagonal_eulerianCrossStep ℓ m
-
-/-- The specialized affine triangle is the existing super-Eulerian number triangle. -/
-theorem entry_eulerian (ℓ m j : ℕ) :
-    entry eulerianNorth eulerianCross ℓ m j =
-      (SuperEulerian.superEulerianNumber ℓ (m + 1) j : ℝ) := by
-  have h := congrArg (fun p : Polynomial ℝ => p.coeff j) (rowPolynomial_eulerian ℓ m)
-  simpa only [coeff_rowPolynomial, SuperEulerian.coeff_superEulerian] using h
 
 /-- The cross-step refinement has constant coefficient one. -/
 theorem coeff_zero_eulerianCrossStep (ℓ m : ℕ) :
@@ -237,11 +211,9 @@ theorem commonPhaseRestriction_eulerianCrossStep_roots (ℓ m : ℕ)
     (wt : Fin m → ℝ) (hwt : ∀ i, 0 < wt i) :
     (commonPhaseRestriction wt (eulerianCrossStep ℓ m)).Splits ∧
       ∀ r ∈ (commonPhaseRestriction wt (eulerianCrossStep ℓ m)).roots, r < 0 := by
-  have hs := commonPhaseRestriction_eulerianCrossStep_splits ℓ m wt hwt
-  have hpf := IsPFPolynomial.of_realRooted_nonneg
-    (commonPhaseRestriction_hasNonnegCoeffs (hasNonnegCoeffs_eulerianCrossStep ℓ m)
-      wt (fun i => (hwt i).le)) hs.1
-  refine ⟨hs.1, hpf.roots_neg_of_coeff_zero_ne ?_⟩
+  have hpf := (mvRealStable_eulerianCrossStep ℓ m).commonPhaseRestriction_isPFPolynomial
+    (hasNonnegCoeffs_eulerianCrossStep ℓ m) wt (fun i => (hwt i).le)
+  refine ⟨hpf.splits, hpf.roots_neg_of_coeff_zero_ne ?_⟩
   rw [Polynomial.coeff_zero_eq_eval_zero, commonPhaseRestriction_eval]
   simpa only [mul_zero, MvPolynomial.eval_zero', MvPolynomial.constantCoeff_eq,
     coeff_zero_eulerianCrossStep] using
@@ -259,12 +231,11 @@ theorem coeff_zero_eulerianNormalizedCrossStep (ℓ m : ℕ) :
 theorem diagonal_eulerianNormalizedCrossStep_roots (ℓ m : ℕ) :
     (MvPolynomial.diagonal (eulerianNormalizedCrossStep ℓ m)).Splits ∧
       ∀ r ∈ (MvPolynomial.diagonal (eulerianNormalizedCrossStep ℓ m)).roots, r < 0 := by
-  have hs := (mvRealStable_eulerianNormalizedCrossStep ℓ m).diagonal_splits
-  have hnn : HasNonnegCoeffs (MvPolynomial.diagonal (eulerianNormalizedCrossStep ℓ m)) := by
-    rw [← commonPhaseRestriction_one_eq_diagonal]
-    exact commonPhaseRestriction_hasNonnegCoeffs
-      (hasNonnegCoeffs_eulerianNormalizedCrossStep ℓ m) (fun _ => 1) (fun _ => zero_le_one)
-  refine ⟨hs, (IsPFPolynomial.of_realRooted_nonneg hnn hs).roots_neg_of_coeff_zero_ne ?_⟩
+  have hpf := MvRealStable.commonPhaseRestriction_isPFPolynomial
+    (mvRealStable_eulerianNormalizedCrossStep ℓ m) (hasNonnegCoeffs_eulerianNormalizedCrossStep ℓ m)
+      (fun _ => 1) (fun _ => zero_le_one)
+  rw [commonPhaseRestriction_one_eq_diagonal] at hpf
+  refine ⟨hpf.splits, hpf.roots_neg_of_coeff_zero_ne ?_⟩
   rw [Polynomial.coeff_zero_eq_eval_zero, eval_diagonal, MvPolynomial.eval_zero',
     MvPolynomial.constantCoeff_eq, coeff_zero_eulerianNormalizedCrossStep]
   exact one_ne_zero

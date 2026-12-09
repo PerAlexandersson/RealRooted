@@ -95,30 +95,23 @@ private theorem exists_isLaguerrePolya_finite_cofactor {f : ℂ → ℂ}
   let H (ρ : (MeromorphicOn.divisor f Set.univ).support) (z : ℂ) :=
     (((-(ρ : ℂ).re) ^ m ρ : ℝ) : ℂ) *
       exp (((-(m ρ : ℝ) * (ρ : ℂ).re⁻¹ : ℝ) : ℂ) * z)
-  have hH (t : Finset (MeromorphicOn.divisor f Set.univ).support) :
-      IsLaguerrePolya (fun z => ∏ ρ ∈ t, H ρ z) := by
-    induction t using Finset.induction_on with
-    | empty =>
-      simpa only [Finset.prod_empty, ofReal_one, ofReal_zero, zero_mul, exp_zero, mul_one]
-        using isLaguerrePolya_const_mul_exp 1 0
-    | insert ρ t hρ ih =>
-      have hi : IsLaguerrePolya (H ρ) :=
-        (isLaguerrePolya_const_mul_exp ((-(ρ : ℂ).re) ^ m ρ)
-          (-(m ρ : ℝ) * (ρ : ℂ).re⁻¹))
-      convert hi.mul ih using 1
-      funext z
-      exact Finset.prod_insert hρ
-  refine ⟨fun z => (∏ ρ ∈ s, H ρ z) * g z, (hH s).mul hglp, fun z => ?_⟩
-  rw [← mul_assoc, ← Finset.prod_mul_distrib]
-  have hcancel (ρ : (MeromorphicOn.divisor f Set.univ).support) :
-      weierstrassFactor 1 ((ρ : ℂ)⁻¹ * z) ^
-          (MeromorphicOn.divisor f Set.univ ρ).toNat * H ρ z =
-        (z - (ρ : ℂ)) ^ m ρ := by
-    rw [hm, ← hreal ρ]
-    exact weierstrassFactor_one_mul_correction _ (hr ρ) (m ρ) z
-  simp_rw [hcancel]
-  simpa only [p, map_prod, map_pow, map_sub, aeval_X, aeval_C, coe_algebraMap,
-    hreal] using hfact z
+  have hH : IsLaguerrePolya (∏ ρ ∈ s, H ρ) := by
+    refine Finset.prod_induction _ IsLaguerrePolya (fun _ _ => IsLaguerrePolya.mul)
+      ?_ fun ρ _ => isLaguerrePolya_const_mul_exp ((-(ρ : ℂ).re) ^ m ρ)
+        (-(m ρ : ℝ) * (ρ : ℂ).re⁻¹)
+    simpa only [Pi.one_def, map_one] using isLaguerrePolya_aeval (Splits.one (R := ℝ))
+  refine ⟨fun z => (∏ ρ ∈ s, H ρ z) * g z, ?_, fun z => ?_⟩
+  · simpa only [Pi.mul_def, Finset.prod_apply] using hH.mul hglp
+  · rw [← mul_assoc, ← Finset.prod_mul_distrib]
+    have hcancel (ρ : (MeromorphicOn.divisor f Set.univ).support) :
+        weierstrassFactor 1 ((ρ : ℂ)⁻¹ * z) ^
+            (MeromorphicOn.divisor f Set.univ ρ).toNat * H ρ z =
+          (z - (ρ : ℂ)) ^ m ρ := by
+      rw [hm, ← hreal ρ]
+      exact weierstrassFactor_one_mul_correction _ (hr ρ) (m ρ) z
+    simp_rw [hcancel]
+    simpa only [p, map_prod, map_pow, map_sub, aeval_X, aeval_C, coe_algebraMap,
+      hreal] using hfact z
 
 /-- Dividing a Laguerre–Pólya function nonzero at the origin by its genus-one
 canonical product preserves the class, whenever the cofactor is entire. -/

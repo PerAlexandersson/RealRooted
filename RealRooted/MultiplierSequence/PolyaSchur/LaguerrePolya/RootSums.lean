@@ -13,6 +13,7 @@ import TauCeti.Analysis.Meromorphic.Divisor
 import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Zeros
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -48,17 +49,12 @@ private theorem log_curvature_mul {f g : ℂ → ℂ}
         (_root_.deriv (_root_.deriv f) (x : ℂ)).re / (f (x : ℂ)).re) +
       (((_root_.deriv g (x : ℂ)).re / (g (x : ℂ)).re) ^ 2 -
         (_root_.deriv (_root_.deriv g) (x : ℂ)).re / (g (x : ℂ)).re) := by
-  have hD : _root_.deriv (f * g) =
-      fun z => _root_.deriv f z * g z + f z * _root_.deriv g z :=
-    funext fun z => deriv_mul (hf.differentiable z) (hg.differentiable z)
-  have hDD := (((hf.deriv.differentiable (x : ℂ)).hasDerivAt.mul
-    (hg.differentiable (x : ℂ)).hasDerivAt).add
-    ((hf.differentiable (x : ℂ)).hasDerivAt.mul
-      (hg.deriv.differentiable (x : ℂ)).hasDerivAt)).deriv
-  change _root_.deriv (fun z => _root_.deriv f z * g z + f z * _root_.deriv g z)
-    (x : ℂ) = _ at hDD
-  rw [hD, hDD]
-  simp only [Pi.mul_apply, mul_re, add_re, hf.im_ofReal x, hg.im_ofReal x,
+  have hDD := iteratedDeriv_mul (n := 2)
+    (hf.differentiable.analyticAt (x : ℂ)).contDiffAt
+    (hg.differentiable.analyticAt (x : ℂ)).contDiffAt
+  norm_num [Finset.sum_range_succ, iteratedDeriv_succ] at hDD
+  rw [deriv_mul (hf.differentiable (x : ℂ)) (hg.differentiable (x : ℂ)), hDD]
+  simp only [Pi.mul_apply, mul_re, add_re, re_ofNat, hf.im_ofReal x, hg.im_ofReal x,
     hf.deriv.im_ofReal x, hg.deriv.im_ofReal x, zero_mul, mul_zero, sub_zero]
   field_simp [hfx, hgx]
   ring
@@ -203,10 +199,8 @@ theorem IsLaguerrePolya.summable_divisor_toNat_mul_norm_inv_sq {f : ℂ → ℂ}
   have hreal (ρ : (MeromorphicOn.divisor f Set.univ).support) :
       ((ρ : ℂ).re : ℂ) = ρ := by
     apply Complex.ext (by rfl)
-    exact (hf.im_eq_zero_of_eq_zero hzero (by
-      by_contra hn
-      exact ((hf.differentiable.analyticAt _).notMem_divisor_support_of_ne_zero hn)
-        ρ.property)).symm
+    exact (hf.im_eq_zero_of_eq_zero hzero
+      ((hf.differentiable.analyticAt _).apply_eq_zero_of_divisor_ne_zero ρ.property)).symm
   have hinj : Function.Injective
       (fun ρ : (MeromorphicOn.divisor f Set.univ).support => (ρ : ℂ).re) := by
     intro a b hab
