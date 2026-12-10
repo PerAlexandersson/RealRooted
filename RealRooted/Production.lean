@@ -284,6 +284,7 @@ public import RealRooted.CombinatorialExamples.GenusPolynomials.QuadraticInserti
 public import RealRooted.CombinatorialExamples.GenusPolynomials.ScalarSign
 public import RealRooted.CombinatorialExamples.GenusPolynomials.WheelSigns
 public import RealRooted.CombinatorialExamples.GenusPolynomials.Wheels
+public import RealRooted.CombinatorialExamples.Gkp
 public import RealRooted.CombinatorialExamples.PoweredTriangular
 public import RealRooted.CombinatorialExamples.PoweredTriangular.Eulerian
 public import RealRooted.ConjugateProduct.Basic
