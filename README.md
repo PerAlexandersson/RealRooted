@@ -302,6 +302,55 @@ curated in the `RealRooted/Challenges/` entry points and rendered by
   revision deploys to GitHub Pages. Documentation never replaces proof
   validation, and the required `build` check does not depend on publication.
 
+### Literature Links
+
+[`literature-links/`](literature-links/) exports the catalog's paper citations
+and explicit DOI/arXiv or `[@Key, locator]` citations in attached declaration
+docstrings, using the [Literature Links 1.x format](https://github.com/mathlib-initiative/literature-links).
+Regenerate and check the committed files from the repository root:
+
+```bash
+python3 scripts/export_literature_links.py
+python3 scripts/export_literature_links.py --check
+python3 scripts/test_export_literature_links.py
+literature-links scan literature-links
+```
+
+The generator and tests use only Python's standard library. Install the optional
+format checker into an environment **outside the checkout**, using
+`python -m pip install "git+https://github.com/mathlib-initiative/literature-links@v1.0.2"`.
+No Lean build is needed. `--check` exits nonzero for missing, changed, or obsolete
+annotation files. CI can run the same commands with a full-history checkout
+(`fetch-depth: 0`); the exporter needs history for the stable source revision.
+
+Each paper has one JSONL file; the root `_defaults.json` supplies the common Lean
+repository and full commit. The pin is the latest commit affecting `RealRooted/`
+or `website/symcat/`, so committing the export alone does not move it. Source
+inputs must match that commit; commit source changes before regenerating.
+`--output DIR` permits a separate generated folder outside the repository, and
+`--report FILE` writes a detailed JSON coverage report outside the annotation
+folder. Regeneration replaces annotation files in the chosen output folder.
+
+Paper ends use DOI/arXiv publication identifiers and type `generic`: they name
+the work rather than a specific PDF or HTML rendition. A generic location's
+`locator` is the repository's verbatim citation locator, such as `Thm. 2.4` or
+`Sec. 3`; it is a producer convention, not a resolved PDF page or LaTeX label.
+Without a recorded locator, the subject is the whole paper. Known arXiv versions
+are retained and never assigned to a DOI edition. Lean ends name the declaration
+and its owning module. Evidence paths and declaration-specific SymCat links are
+kept in the `org.realrooted.citations` extension.
+
+All current links use `relatedMatch`. A catalog page's references are associated
+with its selected declarations, but catalog membership, a headline flag, and a
+docstring citation do not assert identical statements. We do not infer
+`exactMatch` from them. Page-level citation locators remain page-level evidence;
+they do not assert that every selected declaration states that result. Module
+references without a declaration attachment, author/year-only references,
+ambiguous prose locators, and works lacking a DOI/arXiv identifier are not
+expanded into guessed statement links. The coverage report lists skipped keys
+and pages, unexpanded module reference blocks, and omitted invalid CSL metadata.
+The format checker checks shape, not the mathematics or remote declarations.
+
 ### Repository cleanliness
 
 - Do not commit build logs (`*.log`), patch files (`*.patch`), backups (`*~`),
