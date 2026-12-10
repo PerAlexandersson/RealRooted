@@ -3944,6 +3944,96 @@
       ],
       "note": "Total nonnegativity and positivity up to a given order (adapted from DeepMind PaperLib, Apache-2.0). No upstream PR yet.",
       "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Combinatorics/SymmetricFunction/SkewJacobiTrudi.lean"
+      ],
+      "modules": [
+        "Mathlib.Combinatorics.SymmetricFunction.SkewJacobiTrudi"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Combinatorics/SymmetricFunction/SkewSchur.lean"
+      ],
+      "modules": [
+        "Mathlib.Combinatorics.SymmetricFunction.SkewSchur"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/Determinant/OrderEmbeddingCauchyBinet.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.Determinant.OrderEmbeddingCauchyBinet"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/MvPolynomial/CompleteSymmetric.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.MvPolynomial.CompleteSymmetric"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Combinatorics/Network/GesselViennot.lean"
+      ],
+      "modules": [
+        "Mathlib.Combinatorics.Network.GesselViennot"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Analysis/MvPolynomial/FischerInner/Basic.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.MvPolynomial.FischerInner.Basic"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/LinearAlgebra/Matrix/ExchangeMatrix.lean"
+      ],
+      "modules": [
+        "Mathlib.LinearAlgebra.Matrix.ExchangeMatrix"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/Analysis/TotalPositivity/Basic.lean"
+      ],
+      "modules": [
+        "Mathlib.Analysis.TotalPositivity.Basic"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
+    },
+    {
+      "sources": [
+        "RealRooted/Mathlib/RingTheory/MvPolynomial/Apolarity.lean"
+      ],
+      "modules": [
+        "Mathlib.RingTheory.MvPolynomial.Apolarity"
+      ],
+      "note": "Support for the corrected higher binary Lorentzian criteria (arXiv:2602.09976v1), adapted from Google DeepMind Formal Papers / PaperLib. No upstream PR yet.",
+      "speculative": true
     }
   ]
 }
