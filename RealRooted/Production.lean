@@ -508,6 +508,7 @@ public import RealRooted.CombinatorialExamples.JacobiStirling.SecondKind
 public import RealRooted.CombinatorialExamples.JacobiStirling.TotallyNonnegative
 public import RealRooted.CombinatorialExamples.JacobiStirling.Weight
 public import RealRooted.CombinatorialExamples.LongCycleDescents.SmallMixtures
+public import RealRooted.CombinatorialExamples.MonotoneHurwitz
 public import RealRooted.CombinatorialExamples.Motzkin
 public import RealRooted.CombinatorialExamples.UnitIntervalPeaks
 public import RealRooted.CombinatorialExamples.MultisetEulerianNarayana
@@ -1060,6 +1061,7 @@ public import RealRooted.Interlacing.ConeBounds
 public import RealRooted.Interlacing.DerivativeLagObstruction
 public import RealRooted.Interlacing.Euclid
 public import RealRooted.Interlacing.FiniteFamilyWindow
+public import RealRooted.Interlacing.MobiusTransform
 public import RealRooted.Interlacing.Multiplicity
 public import RealRooted.Interlacing.NegativeRoots
 public import RealRooted.Interlacing.OuterDifference
@@ -1136,6 +1138,7 @@ public import RealRooted.LeeYang
 public import RealRooted.Legendre
 public import RealRooted.Legendre.Basic
 public import RealRooted.Legendre.Roots
+public import RealRooted.Legendre.Unshifted
 public import RealRooted.LiebSokal
 public import RealRooted.LiebSokalBoundary
 public import RealRooted.LiebSokalOperator
@@ -2648,6 +2651,7 @@ public import RealRooted.Transforms.BrandenE.Products
 public import RealRooted.Transforms.BrandenE.UnitDisk
 public import RealRooted.Challenges.Combinatorial.LongCycleDescents
 public import RealRooted.Challenges.Combinatorial.CatalanWordPeaks
+public import RealRooted.Challenges.Combinatorial.MonotoneHurwitz
 public import RealRooted.CombinatorialExamples.LadderSink
 public import RealRooted.Challenges.Graphs.LadderSink
 public import RealRooted.MultiplierSequence.PolyaSchur.SchurSimple
