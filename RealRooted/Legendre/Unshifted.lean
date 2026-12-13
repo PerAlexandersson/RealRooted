@@ -320,7 +320,8 @@ theorem legendreReal_turan_pos (n : ℕ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ
 
 /-! ### Type `B` Narayana polynomials -/
 
-/-- `Pₙ(x) = P̃ₙ((1 - x) / 2)` as a Möbius transform with `c = 0`. -/
+/-- `P_n(x)` is the shifted Legendre polynomial at `(1 - x) / 2`, as a Möbius transform with
+`c = 0`. -/
 private theorem legendreReal_eq_mobiusTransform (n : ℕ) :
     legendreReal n = mobiusTransform n (-2⁻¹) 2⁻¹ 0 1 (shiftedLegendreReal n) := by
   refine Polynomial.funext fun x => ?_
