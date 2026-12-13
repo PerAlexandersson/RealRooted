@@ -76,8 +76,9 @@ label = "Turán's inequality $P_{n+1}^2-P_{n+2}P_n>0$ on $(-1,1)$"
 
 Coulter, Do and Moskovsky introduced deformed monotone Hurwitz numbers $H^t_{g,n}(\mu)$, which
 count monotone transposition factorizations $(a_1\,b_1)\cdots(a_r\,b_r)$ with weight
-$t^{|\{b_1,\dots,b_r\}|}$. They conjectured that $H^t_{g,n}(\mu)$ has only real zeros and that
-the zeros interlace strictly when one part $\mu_i$ increases [@CoulterDoMoskovsky2023x, Conj. 3.13, 3.14].
+$t^{|\{b_1,\dots,b_r\}|}$. They conjectured that $H^t_{g,n}(\mu)$ has only real zeros and
+that the zeros interlace strictly when one part $\mu_i$ increases
+[@CoulterDoMoskovsky2023x, Conj. 3.13, 3.14].
 
 For $(g,n)=(0,2)$, Abdelli derived the closed form
 $$
