@@ -36,7 +36,6 @@ property = "real-rooted"
 name = "RealRooted.MonotoneHurwitz.monotoneHurwitzReduced_isRealRootedIn"
 module = "RealRooted.CombinatorialExamples.MonotoneHurwitz"
 label = "Abdelli: $H^t_{0,2}(\\mu_1,\\mu_2)/t$ has only negative zeros"
-headline = true
 
 [[theorems]]
 objects = ["Genus-zero two-point deformed monotone Hurwitz numbers"]
