@@ -4,6 +4,8 @@ public import RealRooted.DerivativeRecurrence.HalfStepLag
 import RealRooted.CommonInterleaver.RootDesc
 import RealRooted.Interlacing.WindowInduction
 import RealRooted.WagnerX.NonnegativeRoots
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-!
 # Euler-transformed lag recurrences
@@ -150,5 +152,100 @@ theorem isPFPolynomial (h : EulerLagRows A k c) (m : ℕ) : IsPFPolynomial (A m)
   IsPFPolynomial.of_realRooted_nonneg (h.hasNonnegCoeffs m) (h.ne_zero_and_splits m).2
 
 end EulerLagRows
+
+/-!
+## Triangularizing two-lag Euler recurrences
+
+The first difference relative to a sequence of operators can satisfy a scalar
+recurrence even when the operators do not commute with multiplication. The
+product formula below is an equivalence and needs no nonvanishing hypotheses.
+
+For a theta recurrence the lag coefficients give a direct test for this form.
+The cycle-partition family illustrates the constant operator case. We start
+at row one so that the exceptional empty row plays no role.
+
+See [RealRooted #2515](https://github.com/PerAlexandersson/RealRooted/issues/2515).
+-/
+
+/-- Triangularization of a two-lag recurrence. Each step multiplies the residual
+`q (n + 1) - L n (q n)` by the next factor. This works for arbitrary maps `L n`,
+including when a zero factor makes all later residuals vanish. -/
+theorem lagTwo_iff_sub_eq_prod_mul {R : Type*} [CommRing R] (q h : ℕ → R) (L : ℕ → R → R) :
+    (∀ n, q (n + 2) = L (n + 1) (q (n + 1)) + h (n + 1) * q (n + 1) -
+      h (n + 1) * L n (q n)) ↔
+    ∀ n, q (n + 1) - L n (q n) =
+      (∏ i ∈ Finset.range n, h (i + 1)) * (q 1 - L 0 (q 0)) := by
+  constructor
+  · intro hq n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Finset.prod_range_succ]
+      linear_combination hq n + h (n + 1) * ih
+  · intro hr n
+    have hs := hr (n + 1)
+    rw [Finset.prod_range_succ] at hs
+    linear_combination hs - h (n + 1) * hr n
+
+/-- Recognize a factored Euler recurrence from its polynomial coefficients.
+Here `a n` and `b n` act on row `n` in the leading operator, and `c n` and
+`d n` act on row `n` in the lag. The factor `h` stays outside `theta`. -/
+theorem theta_lagTwo_iff_sub_eq_prod_mul (q a b c d h : ℕ → ℝ[X])
+    (hc : ∀ n, c n = -h (n + 1) * (a n - h n))
+    (hd : ∀ n, d n = -h (n + 1) * b n) :
+    (∀ n, q (n + 2) = a (n + 1) * q (n + 1) + b (n + 1) * theta (q (n + 1)) +
+      c n * q n + d n * theta (q n)) ↔
+    ∀ n, q (n + 1) - ((a n - h n) * q n + b n * theta (q n)) =
+      (∏ i ∈ Finset.range n, h (i + 1)) *
+        (q 1 - ((a 0 - h 0) * q 0 + b 0 * theta (q 0))) := by
+  rw [← lagTwo_iff_sub_eq_prod_mul q h (fun n p ↦ (a n - h n) * p + b n * theta p)]
+  apply forall_congr'
+  intro n
+  rw [hc, hd]
+  apply iff_of_eq
+  apply congrArg (q (n + 2) = ·)
+  ring
+
+/-- Closed form for the cycle-partition recurrence with arbitrary real
+Euler coefficient `r`. The recurrence starts at row three. The first two
+positive rows select the orbit of `1` and an alternating correction. -/
+theorem eq_iterate_add_of_cycle_recurrence (q : ℕ → ℝ[X]) (r : ℝ)
+    (h₁ : q 1 = 0) (h₂ : q 2 = X * (X + C r - 1))
+    (hq : ∀ n, q (n + 3) =
+      ((X - 2) * q (n + 2) + C r * theta (q (n + 2))) +
+        ((X - 1) * q (n + 1) + C r * theta (q (n + 1)))) (n : ℕ) :
+    q (n + 1) = (fun p : ℝ[X] ↦ (X - 1) * p + C r * theta p)^[n + 1] 1 +
+      (-1) ^ (n + 1) * (X - 1) := by
+  let L (p : ℝ[X]) := (X - 1) * p + C r * theta p
+  have hstep := (lagTwo_iff_sub_eq_prod_mul (fun i ↦ q (i + 1)) (fun _ ↦ -1)
+    (fun _ ↦ L)).mp (by
+      intro i
+      change q (i + 3) = L (q (i + 2)) + -1 * q (i + 2) - -1 * L (q (i + 1))
+      rw [hq i]
+      dsimp [L]
+      ring)
+  have hsign (k : ℕ) (p : ℝ[X]) : L ((-1) ^ k * p) = (-1) ^ k * L p := by
+    induction k with
+    | zero => rw [pow_zero, one_mul, one_mul]
+    | succ k ih =>
+      have hneg (s : ℝ[X]) : L (-s) = -L s := by
+        simp only [L, theta, map_neg, mul_neg]
+        ring
+      rw [pow_succ, mul_neg_one, neg_mul, neg_mul, hneg, ih]
+  have hL : L 1 = X - 1 := by simp [L, theta]
+  have hseed : X * (X + C r - 1) = L (X - 1) + (X - 1) := by
+    simp only [L, theta, map_sub, derivative_X, derivative_one, sub_zero, mul_one]
+    ring
+  change q (n + 1) = L^[n + 1] 1 + (-1) ^ (n + 1) * (X - 1)
+  induction n with
+  | zero => simp [h₁, hL]
+  | succ n ih =>
+    have hs : q (n + 2) - L (q (n + 1)) = (-1) ^ n * (L (X - 1) + (X - 1)) := by
+      simpa [h₁, h₂, hseed, L, theta] using hstep n
+    have hadd (p s : ℝ[X]) : L (p + s) = L p + L s := by
+      simp only [L, theta, map_add]
+      ring
+    rw [sub_eq_iff_eq_add.mp hs, ih, hadd, hsign, Function.iterate_succ_apply' L (n + 1)]
+    ring
 
 end RealRooted
