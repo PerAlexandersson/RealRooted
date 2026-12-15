@@ -80,3 +80,21 @@ private def a243662Rows : ℕ → ℝ[X]
 
 example (n : ℕ) : (a243662Rows n).Splits := by
   rr_row_splits
+
+/-- A243660: the Fuss--Narayana rows evaluated at `X + 1`. -/
+private def a243660Rows : ℕ → ℝ[X]
+  | 0 => 1
+  | n + 1 => C ((60 + 81 * (n : ℝ) + 27 * (n : ℝ) ^ 2) / (20 + 18 * (n : ℝ) + 4 * (n : ℝ) ^ 2))
+      * a243660Rows n
+      + C ((40 + 64 * (n : ℝ) + 24 * (n : ℝ) ^ 2) / (20 + 18 * (n : ℝ) + 4 * (n : ℝ) ^ 2)) * X
+      * a243660Rows n
+      + C (((n : ℝ) + (n : ℝ) ^ 2) / (20 + 18 * (n : ℝ) + 4 * (n : ℝ) ^ 2)) * X ^ 2 * a243660Rows n
+      - C ((15 + 9 * (n : ℝ)) / (20 + 18 * (n : ℝ) + 4 * (n : ℝ) ^ 2)) * X
+      * (a243660Rows n).derivative
+      - C ((16 + 10 * (n : ℝ)) / (20 + 18 * (n : ℝ) + 4 * (n : ℝ) ^ 2)) * X ^ 2
+      * (a243660Rows n).derivative
+      - C ((1 + (n : ℝ)) / (20 + 18 * (n : ℝ) + 4 * (n : ℝ) ^ 2)) * X ^ 3
+      * (a243660Rows n).derivative
+
+example (n : ℕ) : (a243660Rows n).Splits := by
+  rr_row_splits
