@@ -3206,3 +3206,11 @@ public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Quotient
 public import RealRooted.Tactic.Examples.OEIS.CatalanBinomialRows
 public import RealRooted.Applications.OEIS.FussNarayana
 public import RealRooted.Hadamard.BinomialProduct
+public import RealRooted.Chebyshev.Splitting
+public import RealRooted.GammaTransform.ReflectedChebyshev
+public import RealRooted.Hypergeometric.DoublePochhammerRows
+public import RealRooted.Interlacing.AlternatingDelay
+public import RealRooted.KurtzDeformation
+public import RealRooted.Recurrence.PositiveEvaluation
+public import RealRooted.Recurrence.ProductSecondDerivative
+public import RealRooted.Recurrence.Transport
