@@ -281,7 +281,9 @@ private def rowModelBaseRows? (search : RowModelSearch) (want : RowModelConclusi
           offset? := some offset
           lag? := some lag
           recurrence? := recurrence
-    unless bases.any (fun b => b.1 == 0) && bases.any (fun b => b.1 == 1) do
+    -- A recurrence starting at `P 1` determines the sequence from row zero alone.
+    unless bases.any (fun b => b.1 == 0) &&
+        (offset? == some 1 || bases.any fun b => b.1 == 1) do
       return none
     return some (modelConclusion, bases, offset?, lag?, recurrence?)
 

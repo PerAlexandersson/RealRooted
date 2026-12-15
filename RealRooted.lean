@@ -3204,3 +3204,5 @@ public import RealRooted.Mathlib.Analysis.Complex.UniformCofactors
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.ProductCharacterization
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Quotient
 public import RealRooted.Tactic.Examples.OEIS.CatalanBinomialRows
+public import RealRooted.Applications.OEIS.FussNarayana
+public import RealRooted.Hadamard.BinomialProduct
