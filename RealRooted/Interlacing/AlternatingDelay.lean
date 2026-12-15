@@ -28,7 +28,9 @@ def prefixRows (a b : ℝ) : ℕ → ℝ[X]
   | n + 1 => prefixRows a b n + C (if n % 2 = 0 then a else b) * X *
       prefixRows a b (2 * (n / 2) - 3)
 termination_by n => n
-decreasing_by all_goals lia
+decreasing_by
+  · lia
+  · lia
 
 /-- Nonnegative weights give splitting for every prefix, including zero weights. -/
 theorem prefix_splits (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (n : ℕ) :
