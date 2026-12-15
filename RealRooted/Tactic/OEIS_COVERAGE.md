@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **200 IDs**; **38 formalized**, **150 shells**, **1 fragments**, and **11 documented-only**.
+Current totals: **201 IDs**; **39 formalized**, **150 shells**, **1 fragments**, and **11 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -76,6 +76,7 @@ Current totals: **200 IDs**; **38 formalized**, **150 shells**, **1 fragments**,
 | A090452 | `shell` | OEIS in its generated two-lag coefficient form.<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A090582 | `shell` | `B (x + 1) + min A 0 * deg > 0` replaces `A ≥ 0` there ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A091044 | `shell` | Half the odd entries of even Pascal rows: lag `-(1 - t)²` ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A091156 | `formalized` | import RealRooted.Applications.OEIS.<br>* : Dyck paths by long ascents. | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A092879 | `shell` | A parity product with `μ = -X` and `β = 2 X + 1` ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces` | `via` | concrete row definition and proofs of the listed certificates |
 | A093127 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A094262 | `shell` | The recurrence from .<br>The differentiated-`X` route closes the recurrence.<br>+1 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |

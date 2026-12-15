@@ -2679,6 +2679,7 @@ public import RealRooted.Applications.BipartiteClusteringHermite
 public import RealRooted.Applications.BipartiteClusteringMoments
 public import RealRooted.Applications.OEIS.A087727
 public import RealRooted.Applications.OEIS.A089732
+public import RealRooted.Applications.OEIS.A091156
 public import RealRooted.Applications.OEIS.A099759
 public import RealRooted.Applications.OEIS.A099759.EulerCoefficients
 public import RealRooted.Applications.OEIS.A099759.EulerEndpointRows
