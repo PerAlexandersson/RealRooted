@@ -44,6 +44,7 @@ public import RealRooted.Tactic.Examples.RowCubicParent
 public import RealRooted.Tactic.Examples.RowData
 public import RealRooted.Tactic.Examples.RowDegreeRest
 public import RealRooted.Tactic.Examples.RowDegreeRoutes
+public import RealRooted.Tactic.Examples.RowDoublePochhammer
 public import RealRooted.Tactic.Examples.RowExplain
 public import RealRooted.Tactic.Examples.RowFactorPower
 public import RealRooted.Tactic.Examples.RowFastFail

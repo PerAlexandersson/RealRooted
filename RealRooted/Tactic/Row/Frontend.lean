@@ -954,8 +954,11 @@ private def rowInterlacesTop (log : RowAttemptLog) (hints : RowHints) :
     if use `parityProduct then
       if (← s.attempt `parityProduct (runRowRoute `parityProduct .interlaces)).isSome then
         return (#[], hints)
+    if use `doublePochhammer then
+      if (← s.attempt `doublePochhammer (runRowRoute `doublePochhammer .interlaces)).isSome then
+        return (#[], hints)
   else if hints.via.isSome then
-    for route in [`pathPower, `lowerOrder, `parityProduct] do
+    for route in [`pathPower, `lowerOrder, `parityProduct, `doublePochhammer] do
       rowSkip route m!"not selected by the via hint" (some log)
   -- rows `c m · F · q ^ (m + e)` of a recurrence whose multipliers are powers of `q`, gated
   -- by an exact probe, before the more expensive core
@@ -1541,6 +1544,10 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
     if use `lagFeedback then
       if (← s.attempt `lagFeedback (runRowRoute `lagFeedback .splits)).isSome then
         return { via := some `lagFeedback }
+    -- double-step Pochhammer rows and their reversals (`Row.DoublePochhammer`)
+    if use `doublePochhammer then
+      if (← s.attempt `doublePochhammer (runRowRoute `doublePochhammer .splits)).isSome then
+        return { via := some `doublePochhammer }
     if use `reversed then
       if (← s.attempt `reversed (runRowRoute `reversed .splits)).isSome then
         return { via := some `reversed }

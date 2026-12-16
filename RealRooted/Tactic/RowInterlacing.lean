@@ -4,6 +4,7 @@ public import RealRooted.Tactic.Row.Frontend
 public import RealRooted.Tactic.Row.ClosedFormInterlaces
 public import RealRooted.Tactic.Row.DelayedProduct
 public import RealRooted.Tactic.Row.DerivativeXMul
+public import RealRooted.Tactic.Row.DoublePochhammer
 public import RealRooted.Tactic.Row.EndpointWindow
 public import RealRooted.Tactic.Row.FTransform
 public import RealRooted.Tactic.Row.FactorPower

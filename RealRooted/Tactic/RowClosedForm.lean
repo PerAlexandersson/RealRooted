@@ -438,7 +438,7 @@ elab "rr_cf_field" : tactic => withMainContext do
     evalTactic (← `(tactic| have : (0 : ℝ) ≤ ($xt : ℝ) := Nat.cast_nonneg $xt))
   evalTactic (← `(tactic| field_simp (discharger :=
     (first | assumption | positivity | (intro rr_h0; nlinarith) | nlinarith))))
-  evalTactic (← `(tactic| ring1))
+  unless (← getGoals).isEmpty do evalTactic (← `(tactic| ring1))
 
 /-- Close a polynomial identity by evaluating at a point, with denominators cleared if needed. -/
 macro "rr_cf_identity" : tactic => `(tactic| (

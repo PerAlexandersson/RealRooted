@@ -3129,6 +3129,7 @@ public import RealRooted.Recurrence.PositiveEvaluation
 public import RealRooted.Recurrence.ProductSecondDerivative
 public import RealRooted.Recurrence.Transport
 public import RealRooted.Applications.OEIS.A318408
+public import RealRooted.Tactic.Row.DoublePochhammer
 
 /-!
 # RealRooted production umbrella
