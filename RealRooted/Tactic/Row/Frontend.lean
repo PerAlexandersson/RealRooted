@@ -1470,6 +1470,9 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
     return { via := some `factorPower }
   if (← s.attempt `delayedProduct (runRowRoute `delayedProduct .splits)).isSome then
     return { via := some `delayedProduct }
+  -- Squares have double roots, so consecutive rows fail the interlacing probe below.
+  if (← s.attempt `paritySquare (runRowRoute `paritySquare .splits)).isSome then
+    return { via := some `paritySquare }
   if hints.via.isSome then rowSkip `probe m!"disabled by the via hint" (some log)
   match ← topSplitsProbe hints with
   | .veto why =>

@@ -123,6 +123,17 @@ def rowRouteTable : List RowRouteInfo := [
         `RealRooted.productSequence_splits
       ]
   },
+  { name := `paritySquare
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.eq_paritySquare_of_thirdOrderRecurrence,
+        `RealRooted.splits_of_paritySquare
+      ]
+  },
   { name := `closedForm
     frontEnds := [
       "rr_row_interlaces",
@@ -601,6 +612,7 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `derivativeXMul,
       `factorPower,
       `delayedProduct,
+      `paritySquare,
       `closedForm,
       `rowModel,
       `halfGrowth,
