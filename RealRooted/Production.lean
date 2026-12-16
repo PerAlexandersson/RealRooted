@@ -3129,6 +3129,15 @@ public import RealRooted.Recurrence.PositiveEvaluation
 public import RealRooted.Recurrence.ProductSecondDerivative
 public import RealRooted.Recurrence.Transport
 public import RealRooted.Applications.OEIS.A318408
+public import RealRooted.Applications.OEIS.A145903
+public import RealRooted.NarayanaTransformation.ModifiedStep
+public import RealRooted.Applications.OEIS.A078740
+public import RealRooted.Applications.OEIS.A152666
+public import RealRooted.Applications.OEIS.A399576
+public import RealRooted.DerivativeRecurrence.GeneralizedStirling
+public import RealRooted.Applications.OEIS.A197208
+public import RealRooted.CombinatorialExamples.QuasiStirling
+public import RealRooted.PolynomialValueEulerNumerator.Product.Binomial
 
 /-!
 # RealRooted production umbrella
