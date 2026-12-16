@@ -448,8 +448,8 @@ macro "rr_cf_identity" : tactic => `(tactic| (
     Polynomial.eval_mul, Polynomial.eval_neg, Polynomial.eval_C, Polynomial.eval_X,
     Polynomial.eval_pow, Polynomial.eval_ofNat, Polynomial.eval_one, Polynomial.eval_zero,
     Polynomial.eval_natCast]
-  push_cast
-  first | ring1 | rr_cf_field))
+    <;> push_cast
+    <;> first | ring1 | rr_cf_field))
 
 /-! ### Generating the proof -/
 

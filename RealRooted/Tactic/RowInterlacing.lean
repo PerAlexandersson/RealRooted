@@ -8,6 +8,7 @@ public import RealRooted.Tactic.Row.DoublePochhammer
 public import RealRooted.Tactic.Row.EndpointWindow
 public import RealRooted.Tactic.Row.FTransform
 public import RealRooted.Tactic.Row.FactorPower
+public import RealRooted.Tactic.Row.GammaChebyshev
 public import RealRooted.Tactic.Row.LagFeedback
 public import RealRooted.Tactic.Row.ParityProduct
 public import RealRooted.Tactic.Row.PathPower

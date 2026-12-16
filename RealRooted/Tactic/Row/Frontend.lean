@@ -1732,6 +1732,8 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
       (`halfGrowth, 2, "half growth after splitting off two rows", half 2),
       (`degreePattern, 0, "degrees growing by zero or one, with nonnegative coefficients",
         route `degreePattern viaDegreePattern),
+      (`gammaChebyshev, 0, "an affine gamma transform of reflected Chebyshev rows",
+        route `gammaChebyshev (runRowRoute `gammaChebyshev .splits)),
       (`reversed, 0, "the reversed rows", route `reversed (runRowRoute `reversed .splits)),
       (`fTransform, 0, "the f-polynomial transform of the rows",
         route `fTransform (runRowRoute `fTransform .splits))] do

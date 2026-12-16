@@ -49,6 +49,7 @@ public import RealRooted.Tactic.Examples.RowExplain
 public import RealRooted.Tactic.Examples.RowFactorPower
 public import RealRooted.Tactic.Examples.RowFastFail
 public import RealRooted.Tactic.Examples.RowFixtures
+public import RealRooted.Tactic.Examples.RowGammaChebyshev
 public import RealRooted.Tactic.Examples.RowGeneral
 public import RealRooted.Tactic.Examples.RowInterlacing
 public import RealRooted.Tactic.Examples.RowInterlacingPowers

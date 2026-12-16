@@ -329,6 +329,16 @@ def rowRouteTable : List RowRouteInfo := [
         `RealRooted.DoublePochhammer.interlaces_of_reversed_recurrence
       ]
   },
+  { name := `gammaChebyshev
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.GammaChebyshev.splits_of_gamma_recurrence
+      ]
+  },
   { name := `fTransform
     frontEnds := [
       "rr_row_interlaces",
@@ -640,6 +650,7 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `twoStep,
       `nextRow,
       `degreePattern,
+      `gammaChebyshev,
       `reversed,
       `fTransform
     ]

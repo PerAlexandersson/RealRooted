@@ -3,7 +3,7 @@ module
 public import RealRooted.Hypergeometric.DoublePochhammerRows
 public import RealRooted.Tactic.Row.Registry
 public meta import RealRooted.Tactic.Row.Registry
-public import RealRooted.Tactic.Row.Support
+import RealRooted.Tactic.Row.Support
 public meta import RealRooted.Tactic.Row.Support
 public import RealRooted.Tactic.Row.SideGoals
 

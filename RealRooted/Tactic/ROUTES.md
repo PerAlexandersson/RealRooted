@@ -41,8 +41,9 @@ side conditions, implementing modules, and regression examples.
 | 21 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
 | 22 | `nextRow` | (P n).Splits | `productSequence_interlaces`, `derivativeRecurrence_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_eval_nonpos` |
 | 23 | `degreePattern` | (P n).Splits or StrictInterl (P n) (P (n + 1)). | `derivativeRecurrence_splits_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_half_degree`, `derivativeRecurrence_strictInterl_of_floor_half_degree` |
-| 24 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
-| 25 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
+| 24 | `gammaChebyshev` | (P n).Splits | `GammaChebyshev.splits_of_gamma_recurrence` |
+| 25 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
+| 26 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
 
 ## `rr_row_interlaces`
 
@@ -359,6 +360,14 @@ side conditions, implementing modules, and regression examples.
   recurrence.
 - **Module:** `RealRooted.Tactic.Row.DoublePochhammer`
 - **Regression examples:** `RealRooted.Tactic.Examples.RowDoublePochhammer`
+
+## `gammaChebyshev`
+
+- **Summary:** Read an affine gamma transform of reflected Chebyshev rows from the recurrence.
+- **Side conditions:** Rational parameters -1 <= c and 0 < t, both seeds, and the exact two-lag
+  recurrence.
+- **Module:** `RealRooted.Tactic.Row.GammaChebyshev`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowGammaChebyshev`
 
 ## `fTransform`
 

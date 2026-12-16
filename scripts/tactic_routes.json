@@ -357,7 +357,7 @@
       "name": "reversed",
       "frontEnds": [
         {"tactic": "rr_row_interlaces", "position": 25},
-        {"tactic": "rr_row_splits", "position": 24}
+        {"tactic": "rr_row_splits", "position": 25}
       ],
       "conclusion": "Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection.",
       "theorems": [
@@ -424,10 +424,23 @@
       "pseudo": false
     },
     {
+      "name": "gammaChebyshev",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 24}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.GammaChebyshev.splits_of_gamma_recurrence"],
+      "module": "RealRooted.Tactic.Row.GammaChebyshev",
+      "summary": "Read an affine gamma transform of reflected Chebyshev rows from the recurrence.",
+      "requires": "Rational parameters -1 <= c and 0 < t, both seeds, and the exact two-lag recurrence.",
+      "examples": ["RealRooted.Tactic.Examples.RowGammaChebyshev"],
+      "pseudo": false
+    },
+    {
       "name": "fTransform",
       "frontEnds": [
         {"tactic": "rr_row_interlaces", "position": 11},
-        {"tactic": "rr_row_splits", "position": 25}
+        {"tactic": "rr_row_splits", "position": 26}
       ],
       "conclusion": "Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images.",
       "theorems": [
