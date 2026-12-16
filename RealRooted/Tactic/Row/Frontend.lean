@@ -281,7 +281,9 @@ private def rowModelBaseRows? (search : RowModelSearch) (want : RowModelConclusi
           offset? := some offset
           lag? := some lag
           recurrence? := recurrence
-    unless bases.any (fun b => b.1 == 0) && bases.any (fun b => b.1 == 1) do
+    -- A recurrence starting at `P 1` determines the sequence from row zero alone.
+    unless bases.any (fun b => b.1 == 0) &&
+        (offset? == some 1 || bases.any fun b => b.1 == 1) do
       return none
     return some (modelConclusion, bases, offset?, lag?, recurrence?)
 
@@ -1468,6 +1470,9 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
     return { via := some `factorPower }
   if (← s.attempt `delayedProduct (runRowRoute `delayedProduct .splits)).isSome then
     return { via := some `delayedProduct }
+  -- Squares have double roots, so consecutive rows fail the interlacing probe below.
+  if (← s.attempt `paritySquare (runRowRoute `paritySquare .splits)).isSome then
+    return { via := some `paritySquare }
   if hints.via.isSome then rowSkip `probe m!"disabled by the via hint" (some log)
   match ← topSplitsProbe hints with
   | .veto why =>

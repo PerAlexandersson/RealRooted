@@ -2766,6 +2766,7 @@ public import RealRooted.Applications.BipartiteClusteringHermite
 public import RealRooted.Applications.BipartiteClusteringMoments
 public import RealRooted.Applications.OEIS.A087727
 public import RealRooted.Applications.OEIS.A089732
+public import RealRooted.Applications.OEIS.A091156
 public import RealRooted.Applications.OEIS.A099759
 public import RealRooted.Applications.OEIS.A099759.EulerCoefficients
 public import RealRooted.Applications.OEIS.A099759.EulerEndpointRows
@@ -3202,3 +3203,14 @@ public import RealRooted.Toeplitz.HessenbergNormalization
 public import RealRooted.Mathlib.Analysis.Complex.UniformCofactors
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.ProductCharacterization
 public import RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Quotient
+public import RealRooted.Tactic.Examples.OEIS.CatalanBinomialRows
+public import RealRooted.Applications.OEIS.FussNarayana
+public import RealRooted.Hadamard.BinomialProduct
+public import RealRooted.Chebyshev.Splitting
+public import RealRooted.GammaTransform.ReflectedChebyshev
+public import RealRooted.Hypergeometric.DoublePochhammerRows
+public import RealRooted.Interlacing.AlternatingDelay
+public import RealRooted.KurtzDeformation
+public import RealRooted.Recurrence.PositiveEvaluation
+public import RealRooted.Recurrence.ProductSecondDerivative
+public import RealRooted.Recurrence.Transport
