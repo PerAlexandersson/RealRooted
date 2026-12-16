@@ -20,6 +20,7 @@ public import RealRooted.Tactic.Examples.Lookup
 public import RealRooted.Tactic.Examples.OEIS
 public import RealRooted.Tactic.Examples.OEIS.A259454
 public import RealRooted.Tactic.Examples.OEIS.A304334
+public import RealRooted.Tactic.Examples.OEIS.A318408
 public import RealRooted.Tactic.Examples.OEIS.CatalanBinomialRows
 public import RealRooted.Tactic.Examples.OEIS.DegreeTwoGamma
 public import RealRooted.Tactic.Examples.OEIS.DegreeTwoSplits

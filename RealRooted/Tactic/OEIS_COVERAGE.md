@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **205 IDs**; **39 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
+Current totals: **206 IDs**; **40 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -208,6 +208,7 @@ Current totals: **205 IDs**; **39 formalized**, **154 shells**, **1 fragments**,
 | A317496 | `shell` | `P (n + 3) = P (n + 2) + 3 X P n`: windows of three rows stay interlacing ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A318107 | `formalized` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces` | implicit/local certificates resolved by the route | none |
 | A318397 | `formalized` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
+| A318408 | `formalized` | import RealRooted.Applications.OEIS.<br># Regression example for<br>+1 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A321331 | `shell` | The derivative Touchard presentation of the rows. | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A321434 | `shell` | A derivative recurrence of lag two, split along the residues of `n` mod two ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A330509 | `shell` | Final-state recurrence, matching OEIS . | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |

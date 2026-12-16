@@ -3128,6 +3128,7 @@ public import RealRooted.KurtzDeformation
 public import RealRooted.Recurrence.PositiveEvaluation
 public import RealRooted.Recurrence.ProductSecondDerivative
 public import RealRooted.Recurrence.Transport
+public import RealRooted.Applications.OEIS.A318408
 
 /-!
 # RealRooted production umbrella
