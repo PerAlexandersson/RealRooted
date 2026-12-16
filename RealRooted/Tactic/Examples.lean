@@ -21,6 +21,7 @@ public import RealRooted.Tactic.Examples.OEIS
 public import RealRooted.Tactic.Examples.OEIS.A078740
 public import RealRooted.Tactic.Examples.OEIS.A145903
 public import RealRooted.Tactic.Examples.OEIS.A152666
+public import RealRooted.Tactic.Examples.OEIS.A197208
 public import RealRooted.Tactic.Examples.OEIS.A259454
 public import RealRooted.Tactic.Examples.OEIS.A304334
 public import RealRooted.Tactic.Examples.OEIS.A318408

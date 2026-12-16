@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **210 IDs**; **44 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
+Current totals: **211 IDs**; **45 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -176,6 +176,7 @@ Current totals: **210 IDs**; **44 formalized**, **154 shells**, **1 fragments**,
 | A188440 | `shell` | A two-step product `P (n + 2) = (1 + 2 X) P n` ().<br>def : ℕ → ℝ[X]<br>+2 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A191935 | `shell` | Reversed rows again ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A193636 | `documented` | copied from the downstream row recurrence. | none | not recorded | executable tactic route and its certificates |
+| A197208 | `formalized` | import RealRooted.Applications.OEIS.<br># Regression example for<br>+1 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A199221 | `shell` | The definition and goals below are the literal downstream recurrence.<br>namespace Downstream<br>+9 additional test intents | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A206294 | `documented` | copied from the downstream row recurrence. | none | not recorded | executable tactic route and its certificates |
 | A216182 | `shell` | copied from the downstream row recurrence. | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |

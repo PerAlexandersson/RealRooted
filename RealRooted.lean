@@ -3226,3 +3226,7 @@ public import RealRooted.DerivativeRecurrence.GeneralizedStirling
 public import RealRooted.Tactic.Examples.OEIS.A078740
 public import RealRooted.Tactic.Examples.OEIS.A152666
 public import RealRooted.Tactic.Examples.OEIS.A399576
+public import RealRooted.Applications.OEIS.A197208
+public import RealRooted.CombinatorialExamples.QuasiStirling
+public import RealRooted.PolynomialValueEulerNumerator.Product.Binomial
+public import RealRooted.Tactic.Examples.OEIS.A197208
