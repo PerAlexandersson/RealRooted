@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **206 IDs**; **40 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
+Current totals: **210 IDs**; **44 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -64,6 +64,7 @@ Current totals: **206 IDs**; **40 formalized**, **154 shells**, **1 fragments**,
 | A065826 | `shell` | Top coefficients `n + 1`, with derivatives of both earlier rows ().<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A069138 | `shell` | The Euler-quotient Touchard presentation of the rows. | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A075499 | `shell` | A real-rooted quadratic base row: no base interlacing is needed ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces`, `rr_row_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A078740 | `formalized` | import RealRooted.Applications.OEIS.<br># Regression example for<br>+1 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A079508 | `shell` | 's bounded and conditional goals and 's splitting goal are positive regressions.<br>The original downstream recurrence for .<br>+33 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A080248 | `shell` | The OEIS polynomial sequence, given by a literal second-order derivative recurrence.<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A080721 | `formalized` | public import RealRooted.Applications.OEIS.<br>example : type_of% @Applications.OEIS..legendre_strictInterl_polynomial := by<br>+13 additional test intents | `rr_row_fast_fail`, `rr_row_interlaces`, `rr_row_strictInterl` | `budget`, `lowerReentrantCorner_strictInterl`, `ternaryRunPolynomial_strictInterl` | none |
@@ -140,8 +141,10 @@ Current totals: **206 IDs**; **40 formalized**, **154 shells**, **1 fragments**,
 | A144090 | `shell` | A third-order recurrence whose stable degree law begins after two rows ().<br>def : ℕ → ℝ[X]<br>+6 additional test intents | `rr_row_leadingCoeff_pos` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A144436 | `shell` | `V ≤ 0`, `W < 0` on the negative axis ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A144438 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
+| A145903 | `formalized` | import RealRooted.Applications.OEIS.<br># Regression example for<br>+1 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A147644 | `shell` | OEIS , whose recurrence is a product only after three exceptional rows.<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A151775 | `formalized` | import RealRooted.Applications.OEIS.<br>Regression examples for the transfer and the reflected Euler-bidiagonal families. | `rr_row_interlaces` | implicit/local certificates resolved by the route | none |
+| A152666 | `formalized` | import RealRooted.Applications.OEIS.<br># Regression example for<br>+1 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 | A154602 | `shell` | Scaled Bell rows `2ⁿ Bell(n, (t + 1) / 2)`: `v_n(t) = 2 + 2t` ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A155495 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+7 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A156289 | `shell` | The downstream rows.<br>def : ℕ → ℝ[X]<br>+7 additional test intents | `rr_row_interlaces` | `thm` | concrete row definition and proofs of the listed certificates |
@@ -229,6 +232,7 @@ Current totals: **206 IDs**; **40 formalized**, **154 shells**, **1 fragments**,
 | A394446 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A394813 | `formalized` | import RealRooted.Applications.OEIS. | none | not recorded | none |
 | A395326 | `formalized` | import RealRooted.Applications.OEIS. | `rr_row_interlaces` | implicit/local certificates resolved by the route | none |
+| A399576 | `formalized` | import RealRooted.Applications.OEIS.<br># Regression example for<br>+1 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
 
 ## Unsupported Router Buckets
 

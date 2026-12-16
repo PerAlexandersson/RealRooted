@@ -3216,3 +3216,13 @@ public import RealRooted.Recurrence.ProductSecondDerivative
 public import RealRooted.Recurrence.Transport
 public import RealRooted.Applications.OEIS.A318408
 public import RealRooted.Tactic.Examples.OEIS.A318408
+public import RealRooted.Applications.OEIS.A145903
+public import RealRooted.NarayanaTransformation.ModifiedStep
+public import RealRooted.Tactic.Examples.OEIS.A145903
+public import RealRooted.Applications.OEIS.A078740
+public import RealRooted.Applications.OEIS.A152666
+public import RealRooted.Applications.OEIS.A399576
+public import RealRooted.DerivativeRecurrence.GeneralizedStirling
+public import RealRooted.Tactic.Examples.OEIS.A078740
+public import RealRooted.Tactic.Examples.OEIS.A152666
+public import RealRooted.Tactic.Examples.OEIS.A399576
