@@ -3131,6 +3131,21 @@ public import RealRooted.Recurrence.Transport
 public import RealRooted.Applications.OEIS.A318408
 public import RealRooted.Tactic.Row.DoublePochhammer
 public import RealRooted.Tactic.Row.GammaChebyshev
+public import RealRooted.Tactic.Row.Certificate
+public import RealRooted.Tactic.Row.LagTwoEuler
+public import RealRooted.EulerOperator.OrbitPerturbationRecurrence
+public import RealRooted.Tactic.Row.EulerPerturbation
+public import RealRooted.Tactic.Row.HalfStep
+public import RealRooted.Tactic.Row.WeightedGraph
+public import RealRooted.Tactic.Row.DifferentialLag
+public import RealRooted.MultiplierSequence.JensenRatioRecurrence
+public import RealRooted.Tactic.Row.JensenRatio
+public import RealRooted.Tactic.Row.PoweredEulerian
+public import RealRooted.MaWang.EndpointSeed
+public import RealRooted.Tactic.Row.AffineEndpoint
+public import RealRooted.MaWang.EndpointReflection
+public import RealRooted.Recurrence.ConstantLagDifferential
+public import RealRooted.Tactic.Row.ConstantLagEndpoint
 
 /-!
 # RealRooted production umbrella

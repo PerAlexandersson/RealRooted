@@ -1,6 +1,7 @@
 module
 
 public import RealRooted.GeneralizedEulerian
+import RealRooted.Recurrence.Uniqueness
 
 /-!
 # Linear-factor lifts of Eulerian polynomials
@@ -55,5 +56,20 @@ theorem poweredEulerian_splits (e n : ℕ) : (poweredEulerian e n).Splits := by
   have hlinear : (1 + X : ℝ[X]).Splits := by
     simpa [add_comm] using Polynomial.Splits.X_add_C (1 : ℝ)
   exact (hlinear.pow (n + e)).mul (generalizedEulerian_splits (by norm_num) n)
+
+/-- A polynomial sequence with the first row `(1 + X) ^ e` and the differential recurrence of
+`poweredEulerian e` splits. -/
+theorem splits_of_poweredEulerian_recurrence {P : ℕ → ℝ[X]} (e : ℕ)
+    (hzero : P 0 = (1 + X) ^ e)
+    (hrec : ∀ n, P (n + 1) =
+      (X - X ^ 3) * (P n).derivative +
+        (C 1 + C (2 - (e : ℝ)) * X + C (2 * (n : ℝ) + (e : ℝ) + 1) * X ^ 2) * P n)
+    (n : ℕ) : (P n).Splits := by
+  have heq := sequence_eq_of_same_lag_one_recurrence
+    (fun n p ↦ (X - X ^ 3) * p.derivative +
+      (C 1 + C (2 - (e : ℝ)) * X + C (2 * (n : ℝ) + (e : ℝ) + 1) * X ^ 2) * p)
+    (hzero.trans (by simp [poweredEulerian, generalizedEulerian])) hrec (poweredEulerian_succ e)
+  rw [heq n]
+  exact poweredEulerian_splits e n
 
 end RealRooted

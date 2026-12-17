@@ -14,7 +14,8 @@ Definitions and goals come from `sqrt-of-2/real-rooted-oeis-proofs`, revision `9
 The unbounded calls below remain unsupported: the negative tests record the original goals
 and calls, and do not claim those goals are proved. Each failed `have` is rolled back by
 `fail_if_success`; the surrounding proposition is only `True`.
-A079508's bounded and conditional goals and A184883's splitting goal are positive regressions.
+A079508's bounded and conditional goals and the splitting goals of A111910 and A184883 are
+positive regressions.
 The original A181543 certificate context is tested in `RowRegressions2366Certificates`.
 -/
 
@@ -185,12 +186,8 @@ example : True := by
       rr_row_interlaces
   trivial
 
-example : True := by
-  fail_if_success
-    have : ∀ n : ℕ, (A111910 n).Splits := by
-      intro n
-      rr_row_splits
-  trivial
+/-- The splitting call is proved by the `jensenRatio` route. -/
+theorem A111910_splits (n : ℕ) : (A111910 n).Splits := by rr_row_splits
 
 /-- The original downstream recurrence for A184883. -/
 def A184883 : ℕ → ℝ[X]

@@ -1505,9 +1505,22 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
   else
     rowSkip `rowModel m!"disabled by hints" (some log)
   if ← isDerivLagGoal then
+    -- named families whose recurrence also has the derivative-lag form: tried after the general
+    -- search, or first when the `via` hint selects one
+    let viaNamed : TacticM (Option RowHints) := do
+      for route in [`halfStep, `doublePochhammer, `jensenRatio] do
+        if use route then
+          if (← s.attempt route (runRowRoute route .splits)).isSome then
+            return some { via := some route }
+      return none
+    if hints.via.isSome then
+      if let some result ← viaNamed then return result
     match ← rowRoute `halfGrowth (derivLagCore true false hints (some log)) (some log) with
     | .ok result => return result
-    | .error error => throwError error
+    | .error error =>
+        if hints.via.isNone then
+          if let some result ← viaNamed then return result
+        throwError error
   discard introIfForall
   withMainContext do
   -- closed forms `residual * ∏ qᵢ ^ eᵢ n`, found by a numeric probe before any elaboration
@@ -1548,6 +1561,13 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
     if use `doublePochhammer then
       if (← s.attempt `doublePochhammer (runRowRoute `doublePochhammer .splits)).isSome then
         return { via := some `doublePochhammer }
+    -- named families recognized by their operator and seeds (`Row.Certificate`)
+    for route in [`lagTwoEuler, `eulerPerturbation, `halfStep, `ladder, `pathSquare,
+        `derivativeLag, `eulerDerivativeLag, `jensenRatio,
+        `constantLagEndpoint] do
+      if use route then
+        if (← s.attempt route (runRowRoute route .splits)).isSome then
+          return { via := some route }
     if use `reversed then
       if (← s.attempt `reversed (runRowRoute `reversed .splits)).isSome then
         return { via := some `reversed }
@@ -1734,6 +1754,12 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
         route `degreePattern viaDegreePattern),
       (`gammaChebyshev, 0, "an affine gamma transform of reflected Chebyshev rows",
         route `gammaChebyshev (runRowRoute `gammaChebyshev .splits)),
+      (`poweredEulerian, 0, "Eulerian rows times powers of 1 + X",
+        route `poweredEulerian (runRowRoute `poweredEulerian .splits)),
+      (`affineEndpoint, 0, "an endpoint recurrence with an affine multiplicity schedule",
+        route `affineEndpoint (runRowRoute `affineEndpoint .splits)),
+      (`jensenRatio, 0, "normalized Jensen rows",
+        route `jensenRatio (runRowRoute `jensenRatio .splits)),
       (`reversed, 0, "the reversed rows", route `reversed (runRowRoute `reversed .splits)),
       (`fTransform, 0, "the f-polynomial transform of the rows",
         route `fTransform (runRowRoute `fTransform .splits))] do
@@ -1758,6 +1784,10 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
     | .error e =>
         s.record m!"{what}" e
         if hints.via.isNone && shapeRoute then
+          -- named families that the probe also confirms (`Row.Certificate`)
+          for named in [`poweredEulerian, `affineEndpoint, `jensenRatio] do
+            if (← s.attempt named (runRowRoute named .splits)).isSome then
+              return { via := some named }
           s.fail m!"rr_row_splits: the first strategy confirmed by the probe failed for {P}"
   if hints.via.isNone && !probeConfirmed then
     throwError "rr_row_splits: no strategy (probe) for {P}"

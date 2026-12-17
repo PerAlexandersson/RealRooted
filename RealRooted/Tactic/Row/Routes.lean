@@ -329,6 +329,98 @@ def rowRouteTable : List RowRouteInfo := [
         `RealRooted.DoublePochhammer.interlaces_of_reversed_recurrence
       ]
   },
+  { name := `lagTwoEuler
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.splits_of_lagTwoEuler_recurrence
+      ]
+  },
+  { name := `eulerPerturbation
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.splits_of_eulerianBinomial_recurrence
+      ]
+  },
+  { name := `halfStep
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.HalfStepRows.ne_zero_and_splits
+      ]
+  },
+  { name := `ladder
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.LadderScalarRecurrence.splits
+      ]
+  },
+  { name := `pathSquare
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.PathSquareEdge.splits_of_satisfiesRecurrence
+      ]
+  },
+  { name := `derivativeLag
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.splits_of_derivativeLag_recurrence
+      ]
+  },
+  { name := `eulerDerivativeLag
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.OperatorMatrix.EulerDerivativeLag.splits_of_recurrence_of_common_factor
+      ]
+  },
+  { name := `jensenRatio
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.JensenRatio.splits_of_recurrence
+      ]
+  },
+  { name := `constantLagEndpoint
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.differential_identity_of_constant_recurrence,
+        `RealRooted.MaWang.splits_endpointRows_of_affine,
+        `RealRooted.MaWang.splits_endpointRows_of_reflected
+      ]
+  },
   { name := `gammaChebyshev
     frontEnds := [
       "rr_row_splits"
@@ -337,6 +429,26 @@ def rowRouteTable : List RowRouteInfo := [
     theorems :=
       [
         `RealRooted.GammaChebyshev.splits_of_gamma_recurrence
+      ]
+  },
+  { name := `poweredEulerian
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.splits_of_poweredEulerian_recurrence
+      ]
+  },
+  { name := `affineEndpoint
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.MaWang.affineEndpointSequence
       ]
   },
   { name := `fTransform
@@ -644,6 +756,15 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `parityProduct,
       `lagFeedback,
       `doublePochhammer,
+      `lagTwoEuler,
+      `eulerPerturbation,
+      `halfStep,
+      `ladder,
+      `pathSquare,
+      `derivativeLag,
+      `eulerDerivativeLag,
+      `jensenRatio,
+      `constantLagEndpoint,
       `subseq,
       `linearFactors,
       `splitFactors,
@@ -651,6 +772,8 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `nextRow,
       `degreePattern,
       `gammaChebyshev,
+      `poweredEulerian,
+      `affineEndpoint,
       `reversed,
       `fTransform
     ]

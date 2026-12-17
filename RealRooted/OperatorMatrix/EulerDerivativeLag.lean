@@ -8,6 +8,7 @@ import RealRooted.Interlacing.OuterDifference
 import RealRooted.WagnerX.AffineFactors
 import RealRooted.WagnerX.ListInterlacing
 import RealRooted.Linear
+import RealRooted.AffineProperPosition
 
 /-!
 # The Euler-derivative lag operator matrices
@@ -664,5 +665,39 @@ theorem splits_of_derivative_recurrence_one_X (P : ℕ → ℝ[X])
   rw [hrec k]
   simp only [RealRooted.theta]
   ring
+
+/-- A nonnegative constant and a nonnegative linear polynomial, both multiplied by a split
+polynomial with nonnegative coefficients, form an ordered PF pair. -/
+theorem isOrderedPF_mul_C_mul_linear {r : ℝ[X]} {w u v : ℝ} (hr : r.Splits)
+    (hrnn : HasNonnegCoeffs r) (hw : 0 ≤ w) (hu : 0 ≤ u) (hv : 0 ≤ v) :
+    IsOrderedPF ![r * C w, r * (C v * X + C u)] := by
+  have hrPF : IsPFPolynomial r := IsPFPolynomial.of_realRooted_nonneg hrnn hr
+  have hlinear : IsPFPolynomial (C v * X + C u) :=
+    IsPFPolynomial.of_realRooted_nonneg
+      ((hasNonnegCoeffs_C_mul hv hasNonnegCoeffs_X).add (hasNonnegCoeffs_C hu))
+      (Splits.of_natDegree_le_one (by compute_degree))
+  have hpair : Interl (C w) (C v * X + C u) := by
+    rcases hv.eq_or_lt with rfl | hv
+    · simpa using interl_C_C w u
+    · exact interl_C_affine_linear hv
+  rw [isOrderedPF_pair_iff]
+  refine ⟨hrPF.mul (IsPFPolynomial.of_C_nonneg hw), hrPF.mul hlinear, ?_⟩
+  rcases hpair with h | h | h
+  · simpa [h] using interl_zero_left _
+  · simpa [h] using interl_zero_right _
+  · rcases eq_or_ne r 0 with rfl | hr0
+    · simpa using interl_zero_left _
+    · exact (h.mul_common_factor hr0 hr).toInterl
+
+/-- Every row splits when the first two rows are a nonnegative constant and a nonnegative linear
+polynomial, up to a common split factor with nonnegative coefficients. -/
+theorem splits_of_recurrence_of_common_factor {P : ℕ → ℝ[X]} {r : ℝ[X]} {w u v : ℝ}
+    (hr : r.Splits) (hrnn : HasNonnegCoeffs r) (hw : 0 ≤ w) (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (hzero : P 0 = r * C w) (hone : P 1 = r * (C v * X + C u))
+    (hrec : ∀ k, P (k + 2) = RealRooted.theta (P (k + 1)) + X * RealRooted.theta (P k))
+    (n : ℕ) : (P n).Splits := by
+  refine splits_of_recurrence P hrec ?_ n
+  rw [hzero, hone]
+  exact isOrderedPF_mul_C_mul_linear hr hrnn hw hu hv
 
 end RealRooted.OperatorMatrix.EulerDerivativeLag

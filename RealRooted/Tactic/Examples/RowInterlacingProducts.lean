@@ -222,8 +222,10 @@ example (n : ℕ) : (swappedProduct n).Splits := by rr_row_splits (via := splitF
 error: rr_row_splits: unknown route foo; the routes are
 poisson, reuse, variableDelay, derivativeXMul, factorPower, delayedProduct, paritySquare,
 closedForm, rowModel, halfGrowth, pathPower, lowerOrder, thresholdOrbit, parityProduct,
-lagFeedback, doublePochhammer, subseq, linearFactors, splitFactors, twoStep, nextRow,
-degreePattern, gammaChebyshev, reversed, fTransform
+lagFeedback, doublePochhammer, lagTwoEuler, eulerPerturbation, halfStep, ladder, pathSquare,
+derivativeLag, eulerDerivativeLag, jensenRatio, constantLagEndpoint, subseq, linearFactors,
+splitFactors, twoStep, nextRow, degreePattern, gammaChebyshev, poweredEulerian, affineEndpoint,
+reversed, fTransform
 -/
 #guard_msgs (whitespace := normalized) in
 example (n : ℕ) : (A008292 n).Splits := by rr_row_splits (via := foo)
