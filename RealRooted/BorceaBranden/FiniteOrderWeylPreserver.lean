@@ -3,6 +3,7 @@ module
 import RealRooted.MultivariateStability.Substitution
 public import RealRooted.BorceaBranden.Applications.CoordinatePFMultiplier
 public import RealRooted.LiebSokalOperator
+public import RealRooted.BorceaBranden.SymbolDerivative
 public import RealRooted.MultivariateStability.Inversion
 public import Mathlib.Algebra.MvPolynomial.Monad
 import RealRooted.BorceaBranden.Applications.GeneralDegreeBoxPolarization
@@ -54,13 +55,6 @@ def finiteOrderWeylOperatorDegreeBox {σ : Type*}
       (finiteOrderWeylOperator q m Q).map_add p.1 r.1
     map_smul' := fun c p => (finiteOrderWeylOperator q m Q).map_smul c p.1 }
 
-private def iteratedPDerivAtDegreeBox {σ : Type*}
-    (q : σ) (j : ℕ) (κ : σ → ℕ) :
-    MvPolynomial.degreeOfLE σ ℂ κ →ₗ[ℂ] MvPolynomial σ ℂ where
-  toFun p := iteratedPDerivAt q j p.1
-  map_add' p r := iteratedPDerivAt_add q j p.1 r.1
-  map_smul' c p := iteratedPDerivAt_smul q j c p.1
-
 private def leftMultiply {σ : Type*} (a : MvPolynomial σ ℂ) :
     MvPolynomial σ ℂ →ₗ[ℂ] MvPolynomial σ ℂ where
   toFun p := a * p
@@ -85,196 +79,6 @@ private theorem algebraicSymbol_leftMultiply {σ : Type*} [Fintype σ]
   apply Finset.sum_congr rfl
   intro b hb
   ring_nf
-
-private theorem pderiv_rightComplementMonomial_zero {σ τ : Type*} [Fintype σ]
-    (q : τ) (κ : σ → ℕ) (d : σ →₀ ℕ) :
-    MvPolynomial.pderiv (Sum.inl q)
-        (MvPolynomial.rightComplementMonomial (R := ℂ) (τ := τ) κ d) = 0 := by
-  rw [MvPolynomial.rightComplementMonomial_eq_prod]
-  have hrename :
-      (∏ i : σ, (MvPolynomial.X (Sum.inr i) :
-        MvPolynomial (τ ⊕ σ) ℂ) ^ (κ i - d i)) =
-        MvPolynomial.rename (Sum.inr : σ → τ ⊕ σ)
-          (∏ i : σ, MvPolynomial.X i ^ (κ i - d i)) := by
-    simp only [map_prod, map_pow, MvPolynomial.rename_X]
-  rw [hrename]
-  exact MvPolynomial.pderiv_eq_zero_of_notMem_vars
-    (MvPolynomial.inl_notMem_vars_rename_inr q _)
-
-private def pderivAfter {σ τ : Type*}
-    (q : τ) (κ : σ → ℕ)
-    (T : MvPolynomial.degreeOfLE σ ℂ κ →ₗ[ℂ] MvPolynomial τ ℂ) :
-    MvPolynomial.degreeOfLE σ ℂ κ →ₗ[ℂ] MvPolynomial τ ℂ where
-  toFun p := MvPolynomial.pderiv q (T p)
-  map_add' p r := by rw [T.map_add, map_add]
-  map_smul' c p := by
-    rw [T.map_smul, MvPolynomial.smul_eq_C_mul,
-      MvPolynomial.pderiv_C_mul]
-    simp only [RingHom.id_apply, MvPolynomial.smul_eq_C_mul]
-
-private theorem algebraicSymbol_pderivAfter {σ τ : Type*} [Fintype σ]
-    (q : τ) (κ : σ → ℕ)
-    (T : MvPolynomial.degreeOfLE σ ℂ κ →ₗ[ℂ] MvPolynomial τ ℂ) :
-    MvPolynomial.algebraicSymbol κ (pderivAfter q κ T) =
-      MvPolynomial.pderiv (Sum.inl q) (MvPolynomial.algebraicSymbol κ T) := by
-  classical
-  rw [MvPolynomial.algebraicSymbol_eq_sum,
-    MvPolynomial.algebraicSymbol_eq_sum]
-  simp only [pderivAfter, LinearMap.coe_mk, AddHom.coe_mk, map_sum,
-    MvPolynomial.pderiv_mul, MvPolynomial.pderiv_C,
-    MvPolynomial.pderiv_rename Sum.inl_injective,
-    pderiv_rightComplementMonomial_zero, zero_mul]
-  apply Finset.sum_congr rfl
-  intro b hb
-  ring_nf
-
-private theorem coordinateJensenSymbol_one {σ : Type*} (n : ℕ) (q : σ) :
-    coordinateJensenSymbol n (fun _ => 1) q =
-      (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ n := by
-  unfold coordinateJensenSymbol
-  let g : ℕ → MvPolynomial (σ ⊕ σ) ℂ := fun k =>
-    MvPolynomial.C (n.choose k : ℂ) *
-      MvPolynomial.X (Sum.inl q) ^ k *
-        MvPolynomial.X (Sum.inr q) ^ (n - k)
-  calc
-    (∑ k : Fin (n + 1),
-        MvPolynomial.C (n.choose (k : ℕ) : ℂ) *
-          MvPolynomial.C ((fun _ => 1) (k : ℕ) : ℂ) *
-            MvPolynomial.X (Sum.inl q) ^ (k : ℕ) *
-              MvPolynomial.X (Sum.inr q) ^ (n - (k : ℕ))) =
-        ∑ k ∈ Finset.range (n + 1), g k := by
-          simpa [g, mul_comm, mul_left_comm, mul_assoc] using
-            (Fin.sum_univ_eq_sum_range g (n + 1))
-    _ = (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ n := by
-      rw [add_pow]
-      simp [g, mul_comm, mul_assoc]
-
-private def degreeBoxInclusion {σ : Type*} (κ : σ → ℕ) :
-    MvPolynomial.degreeOfLE σ ℂ κ →ₗ[ℂ] MvPolynomial σ ℂ where
-  toFun p := p.1
-  map_add' p r := rfl
-  map_smul' c p := by rfl
-
-private theorem coordinateDiagonalOperatorDegreeBox_one_eq_inclusion
-    {σ : Type*} (q : σ) (κ : σ → ℕ) :
-    coordinateDiagonalOperatorDegreeBox (fun _ => 1) q κ =
-      degreeBoxInclusion κ := by
-  classical
-  ext p m
-  by_cases h : p.1.coeff m = 0 <;>
-    simp [coordinateDiagonalOperatorDegreeBox, coordinateDiagonalOperator, degreeBoxInclusion, h]
-
-private theorem algebraicSymbol_inclusion_eq_product
-    {σ : Type*} [Fintype σ] [DecidableEq σ] (q : σ) (n : ℕ) (κ : σ → ℕ)
-    (hκ : κ q = n) :
-    MvPolynomial.algebraicSymbol κ (degreeBoxInclusion κ) =
-      (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ n *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i := by
-  rw [← coordinateDiagonalOperatorDegreeBox_one_eq_inclusion q κ,
-    algebraicSymbol_coordinateDiagonalOperatorDegreeBox n (fun _ => 1) q κ hκ,
-    coordinateDiagonalSymbol, coordinateJensenSymbol_one]
-  have he : @Finset.erase σ (Classical.decEq σ) Finset.univ q =
-      @Finset.erase σ (inferInstance : DecidableEq σ) Finset.univ q := by
-    ext i
-    simp
-  rw [he]
-
-private theorem algebraicSymbol_iteratedPDerivAtDegreeBox
-    {σ : Type*} [Fintype σ] (q : σ) (j : ℕ) (κ : σ → ℕ) :
-    MvPolynomial.algebraicSymbol κ
-        (iteratedPDerivAtDegreeBox q j κ) =
-      iteratedPDerivAt (Sum.inl q) j
-        (MvPolynomial.algebraicSymbol κ (degreeBoxInclusion κ)) := by
-  induction j with
-  | zero =>
-      have hzero : iteratedPDerivAtDegreeBox q 0 κ = degreeBoxInclusion κ := by
-        ext p
-        rfl
-      rw [hzero]
-      simp [iteratedPDerivAt]
-  | succ j ih =>
-      have hmap : iteratedPDerivAtDegreeBox q (j + 1) κ =
-          pderivAfter q κ (iteratedPDerivAtDegreeBox q j κ) := by
-        ext p
-        rfl
-      rw [hmap, algebraicSymbol_pderivAfter, ih]
-      rfl
-
-private theorem iteratedPDerivAt_linearForm_pow {σ : Type*}
-    (q r : σ) (hqr : q ≠ r) (j n : ℕ) :
-    iteratedPDerivAt q j
-        ((MvPolynomial.X q + MvPolynomial.X r) ^ n) =
-      MvPolynomial.C (n.descFactorial j : ℂ) *
-        (MvPolynomial.X q + MvPolynomial.X r) ^ (n - j) := by
-  classical
-  induction j generalizing n with
-  | zero =>
-      simp only [iteratedPDerivAt, Nat.descFactorial_zero, Nat.cast_one,
-        MvPolynomial.C_1, one_mul, Nat.sub_zero]
-  | succ j ih =>
-      rw [iteratedPDerivAt, ih, MvPolynomial.pderiv_C_mul,
-        MvPolynomial.pderiv_pow, map_add,
-        MvPolynomial.pderiv_X_self,
-        MvPolynomial.pderiv_X_of_ne (Ne.symm hqr)]
-      simp only [add_zero, mul_one, Nat.descFactorial_succ]
-      by_cases hjn : j < n
-      · rw [← Nat.sub_sub]
-        rw [Nat.cast_mul]
-        simp only [map_mul]
-        norm_num
-        ring_nf
-      · have hnj : n ≤ j := Nat.le_of_not_gt hjn
-        by_cases hEq : n = j
-        · subst n
-          simp
-        · have hlt : n < j := lt_of_le_of_ne hnj hEq
-          simp [Nat.descFactorial_eq_zero_iff_lt.mpr hlt]
-
-private theorem pderiv_spectatorProduct_zero {σ : Type*} [Fintype σ]
-    [DecidableEq σ]
-    (q : σ) (κ : σ → ℕ) :
-    MvPolynomial.pderiv (Sum.inl q)
-        (∏ i ∈ Finset.univ.erase q,
-          ((MvPolynomial.X (Sum.inl i) : MvPolynomial (σ ⊕ σ) ℂ) +
-            MvPolynomial.X (Sum.inr i)) ^ κ i) = 0 := by
-  classical
-  have hprod : ∀ (s : Finset σ), (∀ i ∈ s, i ≠ q) →
-      MvPolynomial.pderiv (Sum.inl q)
-        (∏ i ∈ s,
-          ((MvPolynomial.X (Sum.inl i) : MvPolynomial (σ ⊕ σ) ℂ) +
-            MvPolynomial.X (Sum.inr i)) ^ κ i) = 0 := by
-    intro s hs
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih =>
-        have hiq : i ≠ q := hs i (by simp)
-        rw [Finset.prod_insert hi, MvPolynomial.pderiv_mul, ih (by simp_all),
-          MvPolynomial.pderiv_pow, map_add,
-          MvPolynomial.pderiv_X_of_ne (by simpa using hiq),
-          MvPolynomial.pderiv_X_of_ne Sum.inr_ne_inl]
-        simp
-  apply hprod (Finset.univ.erase q)
-  intro i hi
-  exact (Finset.mem_erase.mp hi).1
-
-private theorem algebraicSymbol_iteratedPDerivAtDegreeBox_explicit
-    {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (q : σ) (j n : ℕ) (κ : σ → ℕ)
-    (hκ : κ q = n) :
-    MvPolynomial.algebraicSymbol κ
-        (iteratedPDerivAtDegreeBox q j κ) =
-      MvPolynomial.C (n.descFactorial j : ℂ) *
-          (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ (n - j) *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i := by
-  rw [algebraicSymbol_iteratedPDerivAtDegreeBox,
-    algebraicSymbol_inclusion_eq_product q n κ hκ]
-  rw [iteratedPDerivAt_mul_of_pderiv_zero]
-  · rw [iteratedPDerivAt_linearForm_pow (Sum.inl q) (Sum.inr q)
-      (Sum.inl_ne_inr : Sum.inl q ≠ Sum.inr q)
-      j n]
-  · exact pderiv_spectatorProduct_zero q κ
 
 private theorem finiteOrderWeylOperatorDegreeBox_algebraicSymbol_explicit
     {σ : Type*} [Fintype σ] [DecidableEq σ] (q : σ) (m n : ℕ)
@@ -307,7 +111,7 @@ private theorem finiteOrderWeylOperatorDegreeBox_algebraicSymbol_explicit
   apply Finset.sum_congr rfl
   intro j _
   rw [algebraicSymbol_leftMultiply,
-    algebraicSymbol_iteratedPDerivAtDegreeBox_explicit q (j : ℕ) n κ hκ]
+    algebraicSymbol_iteratedPDerivAtDegreeBox_eq q (j : ℕ) n κ hκ]
   ring
 
 /-- The signed Weyl symbol of a finite-order differential operator. -/
