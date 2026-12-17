@@ -2,6 +2,7 @@ module
 
 public import RealRooted.Hadamard.BinomialProduct
 import Mathlib.Tactic
+import RealRooted.Mathlib.Data.Nat.Choose.Cast
 import RealRooted.Mathlib.Algebra.Polynomial.Derivative
 import RealRooted.Recurrence.RowModel
 
@@ -46,17 +47,6 @@ theorem oddPolynomial_splits (a : ℕ) : (oddPolynomial a).Splits :=
 /-- The rows of even rank split. -/
 theorem evenPolynomial_splits (a : ℕ) : (evenPolynomial a).Splits :=
   (Splits.C _).mul (Splits.X.mul (binomialProductPolynomial_splits _ _ _))
-
-private lemma choose_succ_eq (m j : ℕ) :
-    (m.choose (j + 1) : ℝ) = ((m : ℝ) - j) / (j + 1) * m.choose j := by
-  have h : ((m.choose (j + 1) * (j + 1) : ℕ) : ℝ) = ((m.choose j * (m - j) : ℕ) : ℝ) := by
-    rw [Nat.choose_succ_right_eq]
-  have hj : (j : ℝ) + 1 ≠ 0 := by positivity
-  rcases le_or_gt j m with hm | hm
-  · push_cast [Nat.cast_sub hm] at h
-    field_simp
-    linarith
-  · simp [Nat.choose_eq_zero_of_lt hm, Nat.choose_eq_zero_of_lt (by lia : m < j + 1)]
 
 private lemma coeff_zero_oddPolynomial (a : ℕ) : (oddPolynomial a).coeff 0 = 0 := by
   rw [oddPolynomial, coeff_C_mul, coeff_X_mul_zero, mul_zero]
@@ -112,7 +102,7 @@ private lemma oddPolynomial_succ (a : ℕ) :
     rw [coeff_succ_nextRow]
     simp only [coeff_succ_oddPolynomial, coeff_succ_evenPolynomial, Nat.factorial_succ,
       Nat.choose_succ_succ' (a + 1), Nat.choose_succ_succ' a, Nat.cast_add, Nat.cast_mul,
-      choose_succ_eq a (k + 1), choose_succ_eq a k]
+      Nat.cast_choose_succ_eq_div_mul a (k + 1), Nat.cast_choose_succ_eq_div_mul a k]
     push_cast
     field_simp
     ring
@@ -133,15 +123,17 @@ private lemma evenPolynomial_succ (a : ℕ) :
     simp only [coeff_succ_oddPolynomial, coeff_succ_evenPolynomial, Nat.factorial_succ]
     rcases k with _ | k
     · simp only [Nat.zero_add, Nat.choose_succ_succ' _ 1, Nat.choose_one_right,
-        Nat.choose_zero_right, Nat.cast_add, Nat.cast_mul, choose_succ_eq a 1]
+        Nat.choose_zero_right, Nat.cast_add, Nat.cast_mul,
+        Nat.cast_choose_succ_eq_div_mul a 1]
       push_cast
       ring
     · have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
       have hk2 : (k : ℝ) + 1 + 1 ≠ 0 := by positivity
       have hk3 : (k : ℝ) + 1 + 1 + 1 ≠ 0 := by positivity
       simp only [Nat.choose_succ_succ' (a + 2), Nat.choose_succ_succ' (a + 1),
-        Nat.choose_succ_succ' a, Nat.cast_add, Nat.cast_mul, choose_succ_eq a (k + 1 + 1),
-        choose_succ_eq a (k + 1), choose_succ_eq a k]
+        Nat.choose_succ_succ' a, Nat.cast_add, Nat.cast_mul,
+        Nat.cast_choose_succ_eq_div_mul a (k + 1 + 1), Nat.cast_choose_succ_eq_div_mul a (k + 1),
+        Nat.cast_choose_succ_eq_div_mul a k]
       push_cast
       field_simp
       ring

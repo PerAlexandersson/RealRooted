@@ -644,33 +644,6 @@ theorem lrTableau_bounds {d a r i : ℕ} {I J : Fin (r + 1) → ℕ} {ν : Young
     lia
   exact ⟨hcol_le, hrow_r, hcol_eq, hrow_0⟩
 
-private lemma continuous_sum_real {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
-    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous fun t ↦ ∑ i ∈ s, f i t := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a s ha ih =>
-    simp only [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
-private lemma continuous_prod_real {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
-    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous fun t ↦ ∏ i ∈ s, f i t := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a s ha ih =>
-    simp only [Finset.prod_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).mul
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
-private lemma continuous_det_of_entries {m : ℕ} (M : ℝ → Matrix (Fin m) (Fin m) ℝ)
-    (hM : ∀ p q, Continuous fun t ↦ M t p q) :
-    Continuous fun t ↦ (M t).det := by
-  simp_rw [Matrix.det_apply]
-  refine continuous_sum_real _ fun σ _ ↦ Continuous.zsmul ?_ _
-  exact continuous_prod_real _ fun p _ ↦ hM (σ p) p
-
 private lemma minor_toeplitzMatrix_eq_sum_lr_of_ne_zero {d a r i : ℕ} (F : MvPolynomial (Fin 2) ℝ)
     (ha : a ≤ r) (hr : r ≤ i) (hi : i ≤ d / 2)
     (hca : normCoeffNat d F a ≠ 0) (hvan : ∀ k < a, normCoeffNat d F k = 0)
@@ -757,17 +730,12 @@ theorem minor_toeplitzMatrix_eq_sum_lr {d a r i : ℕ} (F : MvPolynomial (Fin 2)
       exact continuous_const.add (continuous_id.mul continuous_const)
     have hcont_lhs : Continuous lhs := by
       simp only [lhs, minor_def]
-      refine continuous_det_of_entries (fun t ↦ (toeplitzMatrix d i (F + t • E)).submatrix I J) ?_
-      intro p q
-      exact hcont_entry i (I p) (J q)
+      exact (continuous_matrix fun p q ↦ hcont_entry i (I p) (J q)).matrix_det
     have hcont_rhs : Continuous rhs := by
       simp only [rhs, maxMinor_def]
-      refine continuous_sum_real _ fun ν _ ↦ continuous_const.mul ?_
-      refine continuous_det_of_entries
-        (fun t ↦ (toeplitzMatrix d r (F + t • E)).submatrix id
-          (colsOfPartFin d a r (YoungDiagram.ofPartition ν))) ?_
-      intro p q
-      exact hcont_entry r p (colsOfPartFin d a r (YoungDiagram.ofPartition ν) q)
+      refine continuous_finsetSum _ fun ν _ ↦ continuous_const.mul ?_
+      exact (continuous_matrix fun p q ↦
+        hcont_entry r p (colsOfPartFin d a r (YoungDiagram.ofPartition ν) q)).matrix_det
     have heq_pos : ∀ n : ℕ, lhs ((1 : ℝ) / ((n : ℝ) + 1)) = rhs ((1 : ℝ) / ((n : ℝ) + 1)) := by
       intro n
       have ht_pos : (0 : ℝ) < (1 : ℝ) / ((n : ℝ) + 1) := by positivity

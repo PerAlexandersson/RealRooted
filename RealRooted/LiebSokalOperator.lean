@@ -265,6 +265,12 @@ theorem iteratedPDerivAt_add
   rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow,
     ← iteratedPDerivAt_eq_pow, map_add]
 
+theorem iteratedPDerivAt_smul
+    {R sigma : Type*} [CommSemiring R] (i : sigma) (n : ℕ) (c : R)
+    (P : MvPolynomial sigma R) :
+    iteratedPDerivAt i n (c • P) = c • iteratedPDerivAt i n P := by
+  rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow, map_smul]
+
 theorem applyMonomialDifferential_add
     {R sigma : Type*} [CommSemiring R] [Fintype sigma]
     (d : sigma →₀ ℕ) (P Q : MvPolynomial sigma R) :
