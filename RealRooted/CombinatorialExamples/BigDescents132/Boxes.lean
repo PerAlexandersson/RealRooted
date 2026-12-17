@@ -696,7 +696,8 @@ theorem negBoxCheckZ_sound {S : ℕ} (hS : 0 < S) {mode : ℕ}
   have mone : (ZIv.const S 1).Mem S 1 := by simpa using ZIv.mem_const hS 1
   have minvV := boxCheck_mem_eq _ (ZIv.mem_divPos hS hVlo mone mV) (one_div (fsu a))
   have mdelta := boxCheck_mem_eq _ (ZIv.mem_divPos hS hden_d_lo (boxCheck_const hS 3)
-    (sc 4 (ZIv.mem_add (ZIv.mem_add mc mtau) (boxCheck_constQ hS 1 2)))) (neg_delta_eq a).symm
+    (sc 4 (ZIv.mem_add (ZIv.mem_add mc mtau) (boxCheck_constQ hS 1 2))))
+    (by push_cast; exact (neg_delta_eq a).symm)
   have mwre := ZIv.mem_neg (ZIv.mem_add (boxCheck_constQ hS 3 2) mdelta)
   have mwim := ZIv.mem_neg (hm ma mdc)
   have mYre := ZIv.mem_sub minvV ma
@@ -1204,7 +1205,8 @@ theorem posBoxCheckZ_sound {S : ℕ} (hS : 0 < S) {mode : ℕ}
   have mYre := ZIv.mem_add msu msig
   have mYsq := ZIv.mem_add (ZIv.mem_sq hS mYre) (ZIv.mem_sq hS mdc)
   have mdelta := boxCheck_mem_eq _ (ZIv.mem_divPos hS hden_d_lo (boxCheck_const hS 3)
-    (sc 4 (ZIv.mem_add (ZIv.mem_add mc mtau) (boxCheck_constQ hS 1 2)))) (neg_delta_eq σ).symm
+    (sc 4 (ZIv.mem_add (ZIv.mem_add mc mtau) (boxCheck_constQ hS 1 2))))
+    (by push_cast; exact (neg_delta_eq σ).symm)
   have mdr_sub_s := boxCheck_mem_eq _ (ZIv.mem_divPos hS hdrps_lo (sc 2 mdelta)
     (ZIv.mem_add mdr msig)) (neg_dr_sub_eq hσ0).symm
   have mr2_raw := boxCheck_mem_eq (1 + fsu σ * (σ - fdr σ))
