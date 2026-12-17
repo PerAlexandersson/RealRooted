@@ -258,8 +258,7 @@ theorem isLimitOfZeros_bandedSymbol_of_modulus_tie {r s : ℕ} (Q : ℂ[X])
     intro i j hij
     simp only [α, norm_neg, norm_inv]
     exact inv_anti₀ (norm_pos_iff.mpr (hwn i)) (hmono hij)
-  have htie' : ‖α ⟨r - 1, by lia⟩‖ = ‖α ⟨r, by lia⟩‖ := by
-    simp only [α, norm_neg, norm_inv, htie]
+  have htie' : ‖α ⟨r - 1, by lia⟩‖ = ‖α ⟨r, by lia⟩‖ := by simp only [α, norm_neg, norm_inv, htie]
   obtain ⟨J, hJ, hJI, hprod⟩ :=
     (exists_dominant_subset_tie_iff hr hs α hαm hαn).mpr htie'
   have hdomJ : ∀ K : Finset (Fin (r + s)), K ⊆ univ → K.card = J.card →

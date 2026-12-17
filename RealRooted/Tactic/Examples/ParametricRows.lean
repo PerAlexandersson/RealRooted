@@ -73,8 +73,7 @@ example : True := by
 
 example : True := by
   fail_if_success
-    have _ : Interlaces (weightedLagRows (-4) 1) (weightedLagRows (-4) 2) := by
-      rr_row_interlaces
+    have _ : Interlaces (weightedLagRows (-4) 1) (weightedLagRows (-4) 2) := by rr_row_interlaces
   trivial
 
 /-! ## Issue #2049 application probes
@@ -101,8 +100,7 @@ example : True := by
 
 example : True := by
   fail_if_success
-    have _ (r n : ℕ) : (RealRooted.UniformChow.augChowUniform r n).Splits := by
-      rr_row_splits
+    have _ (r n : ℕ) : (RealRooted.UniformChow.augChowUniform r n).Splits := by rr_row_splits
   trivial
 
 end

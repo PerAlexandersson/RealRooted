@@ -189,8 +189,7 @@ theorem jacobiBetaOneLogFunctional_eq_integral {α : ℝ} (hα : -1 < α)
       apply intervalIntegral.integral_congr_uIoo
       intro x hx
       dsimp only
-      rw [eval_monomial]
-      rw [Real.rpow_add (by simpa using hx.1), Real.rpow_natCast]
+      rw [eval_monomial, Real.rpow_add (by simpa using hx.1), Real.rpow_natCast]
       ring
 
 theorem integral_rpow_mul_one_sub_zero_one {α : ℝ}
@@ -649,8 +648,7 @@ theorem jacobiBetaOneInner_rootQuotient_eq_eval_mul {n : ℕ} {α r : ℝ}
   let s := (h - C (h.eval r)) /ₘ (X - C r)
   have hp_factor : (X - C r) * q = p :=
     Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hr
-  have ht_root : (h - C (h.eval r)).IsRoot r := by
-    simp [Polynomial.IsRoot.def]
+  have ht_root : (h - C (h.eval r)).IsRoot r := by simp [Polynomial.IsRoot.def]
   have ht_factor : (X - C r) * s = h - C (h.eval r) :=
     Polynomial.mul_divByMonic_eq_iff_isRoot.mpr ht_root
   have hn : 1 ≤ n := by lia

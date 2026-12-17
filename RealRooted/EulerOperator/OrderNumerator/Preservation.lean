@@ -76,8 +76,7 @@ theorem orderNumeratorStep_isPF_tight
     IsPFPolynomial (orderNumeratorStep c D p) := by
   have hp0 : p ≠ 0 := fun h => hpzero (by simp [h])
   have hreflect : 2 ≤ (reciprocalShift m p).natDegree := by
-    have htop : (reciprocalShift m p).coeff m ≠ 0 := by
-      simp [hpzero]
+    have htop : (reciprocalShift m p).coeff m ≠ 0 := by simp [hpzero]
     exact hm.trans (le_natDegree_of_ne_zero htop)
   have hpolar : StrictInterl (polarTheta m p) p :=
     strictInterl_polarTheta_self hp hpdeg.le (by lia)

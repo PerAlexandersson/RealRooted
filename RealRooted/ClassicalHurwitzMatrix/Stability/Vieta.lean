@@ -25,8 +25,7 @@ theorem IsStrictlyHurwitzStable.nextCoeff_pos {p : ℝ[X]}
     (h : IsStrictlyHurwitzStable p) (hlead : HasPosLeadingCoeff p)
     (hdegree : p.natDegree ≠ 0) : 0 < p.nextCoeff := by
   let q := complexify p
-  have hqDegree : q.natDegree = p.natDegree := by
-    simp [q, complexify]
+  have hqDegree : q.natDegree = p.natDegree := by simp [q, complexify]
   have hrootsNe : q.roots ≠ 0 := by
     intro hrootsZero
     have hcard :=

@@ -129,8 +129,7 @@ theorem kreinDeletedSummand_dvd_fullRootMultiplicity_of_ne
     intro hq0
     rw [hq0, mul_zero] at hfactor
     exact hg0 hfactor
-  have hmul0 : (X - C u) * q ≠ 0 := by
-    rwa [← hfactor]
+  have hmul0 : (X - C u) * q ≠ 0 := by rwa [← hfactor]
   have hmul := rootMultiplicity_mul (x := v) hmul0
   have hlin : (X - C u : ℝ[X]).rootMultiplicity v = 0 := by
     rw [rootMultiplicity_X_sub_C]
@@ -206,8 +205,7 @@ theorem fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted
               ∃ y : ℝ, g = (X - C y) * ap.2 ∧ x ≠ y := by
           intro ap hap
           rcases List.mem_map.mp hap with ⟨y, hy, rfl⟩
-          have hxy : x ≠ y := by
-            exact fun hxy => hx_not_mem (by simpa [hxy] using hy)
+          have hxy : x ≠ y := by exact fun hxy => hx_not_mem (by simpa [hxy] using hy)
           exact ⟨y, hfactor y (by simp [hy]), hxy⟩
         have htail_dvd :
             (X - C x) ^ (g.rootMultiplicity x) ∣
@@ -226,8 +224,7 @@ theorem fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted
           have hdvd_v :
               (X - C v) ^ (g.rootMultiplicity v) ∣ h - C (a v) * q v :=
             hgain v (by simp [hv])
-          have hvx : v ≠ x := by
-            exact fun hvx => hx_not_mem (by simpa [hvx] using hv)
+          have hvx : v ≠ x := by exact fun hvx => hx_not_mem (by simpa [hvx] using hv)
           have hpres :
               (X - C v) ^ (g.rootMultiplicity v) ∣
                 (h - C (a v) * q v) - C (a x) * q x :=

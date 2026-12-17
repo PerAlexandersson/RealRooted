@@ -121,8 +121,7 @@ private theorem nearMean_norm_sub_one_le {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : 
   have hw : IntegrableOn (fun s => (BetaMoments.rayWeight n s : ℂ)) (Ioi 0) :=
     (rayWeight_integrable hn).ofReal
   have hi := weightedNear_integrable hd hD hn
-  rw [nearMean_eq_weighted]
-  rw [div_sub_one hmass]
+  rw [nearMean_eq_weighted, div_sub_one hmass]
   have hdiff : (∫ s in Ioi (0 : ℝ), weightedNear d n s) - (BetaMoments.mass n : ℂ) =
       ∫ s in Ioi (0 : ℝ), (weightedNear d n s - (BetaMoments.rayWeight n s : ℂ)) := by
     rw [integral_sub hi hw, hcast]
@@ -244,8 +243,7 @@ theorem nearMean_step_centered {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : d < 1)
     exact ofReal_ne_zero.mpr (ne_of_gt (div_pos (by linarith) (by positivity)))
   have hM : (BetaMoments.mass n : ℂ) ≠ 0 :=
     ofReal_ne_zero.mpr (BetaMoments.mass_pos hn).ne'
-  rw [nearMean_eq_weighted, nearMean_eq_weighted]
-  rw [hInt, BetaMoments.mass_succ hn]
+  rw [nearMean_eq_weighted, nearMean_eq_weighted, hInt, BetaMoments.mass_succ hn]
   simp only [ofReal_mul]
   change _ / (η * (BetaMoments.mass n : ℂ)) - _ / (BetaMoments.mass n : ℂ) =
     -_ / ((BetaMoments.mass n : ℂ) * η)
@@ -449,8 +447,7 @@ theorem eval_sign_of_nearPhaseUnit {d : ℝ} {n k : ℕ} (hd : 0 < d) (hD : d < 
   let e := (-1 : ℝ) ^ k
   have he : |e| = 1 := by simp [e, abs_pow]
   have he2 : e ^ 2 = 1 := by dsimp [e]; rw [pow_right_comm]; norm_num
-  have he' : |e * (normalizedCoefficient d n - e)| < 77 / 100 := by
-    rwa [abs_mul, he, one_mul]
+  have he' : |e * (normalizedCoefficient d n - e)| < 77 / 100 := by rwa [abs_mul, he, one_mul]
   have hY : 0 < e * normalizedCoefficient d n := by
     have hm := (abs_lt.mp he').1
     rw [mul_sub, ← pow_two, he2] at hm

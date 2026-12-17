@@ -84,8 +84,7 @@ theorem rename_finSumFinEquiv_symm_hsymmInt_eq_sum_fin (d e K : ℕ) (a b s : �
     · intro k hk
       rw [mem_range] at hk
       have hk1 : (((((s - b).toNat + k : ℕ) : ℤ) - s) + b) = (k : ℤ) := by lia
-      have hk2 : a - ((((s - b).toNat + k : ℕ) : ℤ) - s) = (((a + b).toNat - k : ℕ) : ℤ) := by
-        lia
+      have hk2 : a - ((((s - b).toNat + k : ℕ) : ℤ) - s) = (((a + b).toNat - k : ℕ) : ℤ) := by lia
       simp only [g, hk1, hk2, hsymmInt_natCast]
       rw [mul_comm]
   · have hneg : a + b < 0 := not_le.mp hab
@@ -174,8 +173,7 @@ private lemma orderEmb_add_le {r K : ℕ} (f : Fin r ↪o Fin K) (d : ℕ) :
   | succ d ih =>
     intro w hwd
     have h1 := ih w (by lia)
-    have hlt : (⟨(w : ℕ) + d, by lia⟩ : Fin r) < ⟨(w : ℕ) + (d + 1), hwd⟩ := by
-      simp [Fin.lt_def]
+    have hlt : (⟨(w : ℕ) + d, by lia⟩ : Fin r) < ⟨(w : ℕ) + (d + 1), hwd⟩ := by simp [Fin.lt_def]
     have h2 : (f ⟨(w : ℕ) + d, by lia⟩ : ℕ) < (f ⟨(w : ℕ) + (d + 1), hwd⟩ : ℕ) :=
       f.strictMono hlt
     lia

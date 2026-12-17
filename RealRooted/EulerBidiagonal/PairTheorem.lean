@@ -142,8 +142,7 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
     intro s hs
     have hsroot : f.IsRoot s := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)
     have hfs := isNegativeSimple_divByMonic_X_sub_C hf hsroot
-    have hfsdeg : (f /ₘ (X - C s)).natDegree = d - 1 := by
-      rw [natDegree_divByMonic_X_sub_C, hfd]
+    have hfsdeg : (f /ₘ (X - C s)).natDegree = d - 1 := by rw [natDegree_divByMonic_X_sub_C, hfd]
     have hd1 : 1 ≤ d := by
       have hcard : 0 < Multiset.card f.roots :=
         Multiset.card_pos_iff_exists_mem.mpr ⟨s, Multiset.mem_toFinset.mp hs⟩

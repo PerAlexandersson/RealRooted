@@ -67,8 +67,7 @@ theorem coeff_truncatedStaircaseRookPolynomial_succ_succ (n i k : ℕ) :
           (truncatedStaircaseRookPolynomial (n - c - 1) i).coeff k).sum := by
   have hbottom := truncatedStaircaseBottomRowExpansion_all n i
   dsimp [truncatedStaircaseBottomRowExpansion] at hbottom
-  rw [hbottom, Polynomial.coeff_add, Polynomial.coeff_X_mul]
-  rw [listSum_coeff, List.map_map]
+  rw [hbottom, Polynomial.coeff_add, Polynomial.coeff_X_mul, listSum_coeff, List.map_map]
   simp [Function.comp_def]
 
 /-- The one-row truncated staircase with `n` cells has rook polynomial
@@ -483,8 +482,7 @@ theorem truncatedStaircaseRookPolynomial_six_rows (n : ℕ) (hn : 6 ≤ n) :
   have hcast_sub_five : ((n - 5 : ℕ) : ℝ) = (n : ℝ) - 5 := by
     rw [Nat.cast_sub (by lia : 5 ≤ n)]
     norm_num
-  rw [hcast_sub_five]
-  rw [add_X_mul_quintic_coeffs]
+  rw [hcast_sub_five, add_X_mul_quintic_coeffs]
   congr 1
   ring_nf
 

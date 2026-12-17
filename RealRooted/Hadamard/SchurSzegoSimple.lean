@@ -138,8 +138,7 @@ private theorem hb_prod (s : Multiset ℂ) (hs : ∀ τ ∈ s, τ.im ≤ 0) (x :
 /-- Hermite–Biehler type inequality on the real line. -/
 private theorem hb_ineq {F : ℂ[X]} (hF : ∀ z : ℂ, 0 < z.im → F.eval z ≠ 0) (x : ℝ) :
     (F.derivative.eval (x : ℂ) * conj (F.eval (x : ℂ))).im ≤ 0 := by
-  have hF0 : F ≠ 0 := by
-    rintro rfl; exact hF Complex.I (by simp) (by simp)
+  have hF0 : F ≠ 0 := by rintro rfl; exact hF Complex.I (by simp) (by simp)
   have hs : F.Splits := IsAlgClosed.splits F
   have hroots : ∀ τ ∈ F.roots, τ.im ≤ 0 := by
     intro τ hτ; by_contra h; push Not at h; exact hF τ h ((mem_roots hF0).mp hτ)
@@ -281,8 +280,7 @@ private theorem apo_reflect (n : ℕ) (R W : ℝ[X]) :
   rw [h1, coeff_reflect, coeff_reflect, revAt_le (by lia), revAt_le (by lia),
     show n - (n - k) = k by lia]
   have hpow : (-1 : ℝ) ^ (n - k) = (-1) ^ n * (-1) ^ k := by
-    have : (-1 : ℝ) ^ n = (-1) ^ (n - k) * (-1) ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk']
+    have : (-1 : ℝ) ^ n = (-1) ^ (n - k) * (-1) ^ k := by rw [← pow_add, Nat.sub_add_cancel hk']
     rw [this, mul_assoc, ← pow_add, ← two_mul, pow_mul]; simp
   rw [hpow]; ring
 
@@ -421,8 +419,7 @@ private theorem dvd_of_apo_eq_zero {n k : ℕ} {W : ℝ[X]} {a : ℝ} (hk : k �
     have e : n - (k + (n - k - j)) = j := by lia
     rw [e] at h1
     exact (mul_eq_zero.mp h1).resolve_left (by simp [Nat.factorial_ne_zero])
-  have hdvd : X ^ (n - k + 1) ∣ V := by
-    rw [X_pow_dvd_iff]; intro d hd; exact hcoeff d (by lia)
+  have hdvd : X ^ (n - k + 1) ∣ V := by rw [X_pow_dvd_iff]; intro d hd; exact hcoeff d (by lia)
   obtain ⟨V1, hV1⟩ := hdvd
   refine ⟨taylor (-a) V1, ?_⟩
   have : W = taylor (-a) V := by rw [hV, taylor_taylor, neg_add_cancel, taylor_zero]
@@ -484,8 +481,7 @@ private theorem reflect_taylor_X_sub_C_pow_mul' {N k : ℕ} (hk : k ≤ N)
     {Y : ℝ[X]} (hY : Y.natDegree ≤ N - k) :
     reflect N (taylor a ((X - C c) ^ k * Y)) =
       C ((a - c) ^ k) * ((X - C (1 / (c - a))) ^ k * reflect (N - k) (taylor a Y)) := by
-  have ht : taylor a ((X - C c) ^ k) = (X - C (c - a)) ^ k := by
-    rw [taylor_pow, taylor_X_sub_C']
+  have ht : taylor a ((X - C c) ^ k) = (X - C (c - a)) ^ k := by rw [taylor_pow, taylor_X_sub_C']
   rw [taylor_mul, ht]
   conv_lhs => rw [show N = k + (N - k) by lia]
   rw [reflect_mul _ _ (natDegree_X_sub_C_pow_le _ k) (by rw [natDegree_taylor]; exact hY),
@@ -798,8 +794,7 @@ private theorem derivative_ssc (N : ℕ) (f g : ℝ[X]) :
   rcases Nat.lt_or_ge N j with h | h
   · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by lia)]; simp
   · have h1 : (N.choose j : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos h).ne'
-    have h2 : ((N + 1).choose (j + 1) : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos (by lia)).ne'
+    have h2 : ((N + 1).choose (j + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by lia)).ne'
     have key' : ((N : ℝ) + 1) * N.choose j =
         ((N + 1).choose (j + 1) : ℝ) * ((j : ℝ) + 1) := by
       exact_mod_cast key
@@ -1292,12 +1287,9 @@ private theorem main_ssc : ∀ (n : ℕ) (P Q : ℝ[X]),
     lia
   | succ N ih =>
     intro P Q hP hPs hQ hQs hneg r hr hK
-    have hS0 : ssc (N + 1) P Q ≠ 0 := by
-      intro h; rw [h, rootMultiplicity_zero] at hK; lia
-    have hP0 : P ≠ 0 := by
-      rintro rfl; apply hS0; ext k; simp
-    have hQ0 : Q ≠ 0 := by
-      rintro rfl; apply hS0; ext k; simp
+    have hS0 : ssc (N + 1) P Q ≠ 0 := by intro h; rw [h, rootMultiplicity_zero] at hK; lia
+    have hP0 : P ≠ 0 := by rintro rfl; apply hS0; ext k; simp
+    have hQ0 : Q ≠ 0 := by rintro rfl; apply hS0; ext k; simp
     have hroot : (ssc (N + 1) P Q).IsRoot r := (rootMultiplicity_pos hS0).mp (by lia)
     have hrm1 := rootMultiplicity_ssc_derivative N P Q hroot
     by_cases hK3 : 2 < (ssc (N + 1) P Q).rootMultiplicity r

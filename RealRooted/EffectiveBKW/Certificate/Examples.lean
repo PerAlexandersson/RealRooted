@@ -29,8 +29,7 @@ theorem sqrtBranch_continuousOn : ContinuousOn sqrtBranch.y (Icc 1 4) := by
 
 /-- The toy branch solves the stated polynomial equation. -/
 theorem sqrtBranch_sq {t : ℝ} (ht : t ∈ Icc 1 4) : sqrtBranch.y t ^ 2 = t := by
-  have ht' : t ∈ Icc sqrtBranch.lo.val sqrtBranch.hi.val := by
-    simpa [sqrtBranch, QNum.val] using ht
+  have ht' : t ∈ Icc sqrtBranch.lo.val sqrtBranch.hi.val := by simpa [sqrtBranch, QNum.val] using ht
   have he := (Branch.check_sound sqrtBranch_check).2.1 t ht'
   generalize sqrtBranch.y t = y at he ⊢
   simp only [sqrtBranch, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial,
@@ -48,8 +47,7 @@ def sqrtSign : SignCond where
 theorem sqrtSign_check : sqrtSign.check sqrtBranch = true := by decide +kernel
 
 example {t : ℝ} (ht : t ∈ Icc 1 4) : 0 < 1 + sqrtBranch.y t := by
-  have ht' : t ∈ Icc sqrtBranch.lo.val sqrtBranch.hi.val := by
-    simpa [sqrtBranch, QNum.val] using ht
+  have ht' : t ∈ Icc sqrtBranch.lo.val sqrtBranch.hi.val := by simpa [sqrtBranch, QNum.val] using ht
   have hp := SignCond.check_sound sqrtBranch_check sqrtSign_check ht'
   simpa [sqrtSign, IntPoly2.eval, IntPoly.eval, IntPoly.polynomial, ofList_cons] using hp
 

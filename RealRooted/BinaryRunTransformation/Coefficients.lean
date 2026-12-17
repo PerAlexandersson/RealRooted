@@ -499,8 +499,7 @@ theorem natDegree_comp_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
     ((binaryRunTransform n p).comp (X + 1)).natDegree ≤ (n + 1) / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro k hk
-  rw [coeff_comp_binaryRunTransform hp]
-  rw [Polynomial.sum_def]
+  rw [coeff_comp_binaryRunTransform hp, Polynomial.sum_def]
   apply Finset.sum_eq_zero
   intro m hm
   have hmle : m ≤ n := (Polynomial.le_natDegree_of_ne_zero
@@ -519,8 +518,7 @@ theorem natDegree_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
     (hp : p.natDegree ≤ n) :
     (binaryRunTransform n p).natDegree ≤ (n + 1) / 2 := by
   let q := binaryRunTransform n p
-  have hrecover : q = (q.comp (X + 1)).comp (X - 1) := by
-    simp [Polynomial.comp_assoc, q]
+  have hrecover : q = (q.comp (X + 1)).comp (X - 1) := by simp [Polynomial.comp_assoc, q]
   change q.natDegree ≤ (n + 1) / 2
   rw [hrecover]
   calc

@@ -65,8 +65,7 @@ private theorem ternaryRunPolynomial_degree_and_leadingCoeff (n : ℕ) :
     intro k
     rw [ternaryRunPolynomial_succ]
     ring
-  have hseed : ternaryRunPolynomial 0 ≠ 0 := by
-    simp [ternaryRunPolynomial]
+  have hseed : ternaryRunPolynomial 0 ≠ 0 := by simp [ternaryRunPolynomial]
   have hrem : ∀ k, (0 : ℝ[X]).natDegree ≤
       (ternaryRunPolynomial 0).natDegree + k := by
     intro k
@@ -237,8 +236,7 @@ theorem ternaryRunPolynomial_coeff_nonneg_and_support (n k : ℕ) :
                 simp
               · have heq : 3 * (k + 1) = n := by lia
                 have heqReal : 3 * ((k : ℝ) + 1) - (n : ℝ) = 0 := by
-                  have hcast : 3 * ((k : ℝ) + 1) = (n : ℝ) := by
-                    exact_mod_cast heq
+                  have hcast : 3 * ((k : ℝ) + 1) = (n : ℝ) := by exact_mod_cast heq
                   linarith
                 rw [heqReal]
                 simp

@@ -67,8 +67,7 @@ theorem solutionCoefficientMap_injective
   apply Subtype.ext
   by_contra hpq
   have hr : (p : K[X]) - q ≠ 0 := sub_ne_zero.mpr hpq
-  have hker : L ((p : K[X]) - q) = 0 := by
-    rw [map_sub, p.property, q.property, sub_self]
+  have hker : L ((p : K[X]) - q) = 0 := by rw [map_sub, p.property, q.property, sub_self]
   let m : E := ⟨((p : K[X]) - q).natDegree, hdeg _ hr hker⟩
   have hc := congrFun heq m
   change (p : K[X]).coeff m = (q : K[X]).coeff m at hc

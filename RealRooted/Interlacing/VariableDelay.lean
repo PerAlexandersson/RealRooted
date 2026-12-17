@@ -193,15 +193,13 @@ theorem strictInterl_of_scaled_variableDelay_recurrence
   have hApos : ∀ m, 0 < A m := by
     intro m
     exact Finset.prod_pos fun k _ ↦ ha (k + 1)
-  have hAsucc (m : ℕ) : A (m + 1) = A m * a (m + 1) := by
-    simp [A, Finset.prod_range_succ]
+  have hAsucc (m : ℕ) : A (m + 1) = A m * a (m + 1) := by simp [A, Finset.prod_range_succ]
   let Q : ℕ → ℝ[X] := fun m ↦ C (A m)⁻¹ * F m
   let w : ℕ → ℝ := fun m ↦ b m * A (p m) / A m
   have hw : ∀ m, 0 ≤ w m := by
     intro m
     exact div_nonneg (mul_nonneg (hb m) (hApos (p m)).le) (hApos m).le
-  have hQ0 : Q 0 = 1 := by
-    simp [Q, A, hF0]
+  have hQ0 : Q 0 = 1 := by simp [Q, A, hF0]
   have hQrec : ∀ m,
       Q (m + 1) = Q m + C (w (m + 1)) * X * Q (p (m + 1)) := by
     intro m
@@ -210,8 +208,7 @@ theorem strictInterl_of_scaled_variableDelay_recurrence
     have hAm : A m ≠ 0 := (hApos m).ne'
     have ha_m : a (m + 1) ≠ 0 := (ha (m + 1)).ne'
     have hAp : A (p (m + 1)) ≠ 0 := (hApos (p (m + 1))).ne'
-    have hscalar₁ : (A m * a (m + 1))⁻¹ * a (m + 1) = (A m)⁻¹ := by
-      field_simp
+    have hscalar₁ : (A m * a (m + 1))⁻¹ * a (m + 1) = (A m)⁻¹ := by field_simp
     have hscalar₂ :
         (A m * a (m + 1))⁻¹ * b (m + 1) =
           (b (m + 1) * A (p (m + 1)) / (A m * a (m + 1))) *

@@ -105,8 +105,7 @@ theorem darbouxOperator_shift_strictInterl
   · intro r hr
     have hshifted_ne := hinter.1.1
     have hr_mem : r ∈ shifted.roots := (mem_roots hshifted_ne).mpr hr
-    have hr_upper : r ≤ 1 := by
-      simpa [shifted] using hroots r hr_mem
+    have hr_upper : r ≤ 1 := by simpa [shifted] using hroots r hr_mem
     simp only [eval_mul, eval_C, eval_sub, eval_X]
     nlinarith
 

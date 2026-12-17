@@ -72,8 +72,7 @@ private theorem IsUpperHalfPlaneStablePencil.positive_scale_direction
     {a : ℝ} (ha : 0 < a) :
     IsUpperHalfPlaneStablePencil f (C a * g) := by
   intro z w hz hw
-  have hw' : 0 < (w * (a : ℂ)).im := by
-    simpa using mul_pos hw ha
+  have hw' : 0 < (w * (a : ℂ)).im := by simpa using mul_pos hw ha
   have hne := h z (w * (a : ℂ)) hz hw'
   simpa [complexify, mul_assoc] using hne
 
@@ -142,8 +141,7 @@ private theorem stablePencil_add_base_of_common_direction
   have hG : 0 ≤ (G / F).im := stablePencil_im_ratio_nonneg hf0 hfs hgf hz
   have hH : 0 ≤ (H / F).im := stablePencil_im_ratio_nonneg hf0 hfs hhf hz
   have hsum : (G + H) / F = G / F + H / F := by ring
-  have hmap : complexify (g + h) = complexify g + complexify h := by
-    simp [complexify]
+  have hmap : complexify (g + h) = complexify g + complexify h := by simp [complexify]
   rw [hmap, eval_add]
   change G + H + w * F ≠ 0
   intro hzero
@@ -304,8 +302,7 @@ theorem meshDifference_natDegree_of_ne_one (p : ℝ[X]) (α lam : ℝ)
     rw [leadingCoeff_comp (by simp), leadingCoeff_X_sub_C, one_pow, mul_one]
   have hcoeff : (meshDifference α lam p).coeff p.natDegree =
       (1 - lam) * p.leadingCoeff := by
-    have hqcoeff : q.coeff p.natDegree = p.leadingCoeff := by
-      rw [← hqdeg, coeff_natDegree, hqlead]
+    have hqcoeff : q.coeff p.natDegree = p.leadingCoeff := by rw [← hqdeg, coeff_natDegree, hqlead]
     simp only [meshDifference, coeff_sub, coeff_C_mul]
     change p.coeff p.natDegree - lam * q.coeff p.natDegree = _
     rw [coeff_natDegree, hqcoeff]
@@ -347,8 +344,7 @@ theorem meshDifference_leadingCoeff_of_ne_one (p : ℝ[X]) (α lam : ℝ)
     rw [leadingCoeff_comp (by simp), leadingCoeff_X_sub_C, one_pow, mul_one]
   change (meshDifference α lam p).coeff (meshDifference α lam p).natDegree = _
   rw [meshDifference_natDegree_of_ne_one p α lam hlam]
-  have hqcoeff : q.coeff p.natDegree = p.leadingCoeff := by
-    rw [← hqdeg, coeff_natDegree, hqlead]
+  have hqcoeff : q.coeff p.natDegree = p.leadingCoeff := by rw [← hqdeg, coeff_natDegree, hqlead]
   simp only [meshDifference, coeff_sub, coeff_C_mul]
   change p.coeff p.natDegree - lam * q.coeff p.natDegree = _
   rw [coeff_natDegree, hqcoeff]
@@ -359,8 +355,7 @@ private theorem strictInterl_of_stable_same_degree_lc {f g : ℝ[X]}
     (hlc : f.leadingCoeff = g.leadingCoeff) (hlc0 : f.leadingCoeff ≠ 0)
     (hstable : IsUpperHalfPlaneStablePencil g f) : StrictInterl f g := by
   rcases lt_or_gt_of_ne hlc0 with hneg | hpos
-  · have hfpos : HasPosLeadingCoeff (-f) := by
-      simpa [HasPosLeadingCoeff] using neg_pos.mpr hneg
+  · have hfpos : HasPosLeadingCoeff (-f) := by simpa [HasPosLeadingCoeff] using neg_pos.mpr hneg
     have hgpos : HasPosLeadingCoeff (-g) := by
       simpa [HasPosLeadingCoeff, ← hlc] using neg_pos.mpr hneg
     have hgdeg : (-g).natDegree ≠ 0 := by simpa [← hdeg] using hn.ne'
@@ -425,8 +420,7 @@ private theorem meshGE_left_cofactor (rs : List ℝ) {α β : ℝ}
   have hkpos : 0 < k := Nat.pos_of_ne_zero hk
   by_cases hlast : k + 1 < rs.length
   · have hkprev : k - 1 < rs.length := by lia
-    have htake : rs.take k = rs.take (k - 1) ++ [rs[k - 1]] := by
-      simp [Nat.sub_add_cancel hkpos]
+    have htake : rs.take k = rs.take (k - 1) ++ [rs[k - 1]] := by simp [Nat.sub_add_cancel hkpos]
     have hlast_take : (rs.take k).getLast? = some rs[k - 1] := by
       rw [htake, List.getLast?_append]
       simp
@@ -772,8 +766,7 @@ private theorem meshDifference_rootPolynomial_meshGE (rs : List ℝ)
         ((rootPolynomial (rs : Multiset ℝ)).comp (X - C β))) := by
     simpa only [hfirst, hlast] using
       meshDifference_rootReplacementChain_interl rs hα hαβ hlam hlam1 hgap hn
-  rw [Polynomial.MeshGE.iff_interl_comp_sub (lt_of_lt_of_le hα hαβ)]
-  rw [meshDifference_comp_X_sub_C]
+  rw [Polynomial.MeshGE.iff_interl_comp_sub (lt_of_lt_of_le hα hαβ), meshDifference_comp_X_sub_C]
   exact hstrict.toInterl
 
 /-- BKS Theorem 2 away from the degree-drop weight.  Every mesh bound at least
@@ -817,8 +810,7 @@ private theorem complex_pencil_ne_zero {f g : ℝ[X]} (hf : f ≠ 0)
       w * (f.leadingCoeff : ℂ) = 0 := by
     simpa [complexify, coeff_natDegree] using hcoeff
   have him := congrArg Complex.im hcoe
-  have hmul : w.im * f.leadingCoeff = 0 := by
-    simpa [Complex.add_im, Complex.mul_im] using him
+  have hmul : w.im * f.leadingCoeff = 0 := by simpa [Complex.add_im, Complex.mul_im] using him
   have hlead : f.leadingCoeff = 0 := (mul_eq_zero.mp hmul).resolve_left hw.ne'
   exact (leadingCoeff_ne_zero.mpr hf) hlead
 
@@ -932,8 +924,7 @@ theorem meshDifference_meshGE_one {p : ℝ[X]} {α β : ℝ}
   by_cases hT0 : meshDifference α 1 p = 0
   · rw [hT0]
     exact Polynomial.MeshGE.of_natDegree_le_one (by simp) (by simp) (by linarith)
-  have hp0 : p ≠ 0 := by
-    exact fun hz => hT0 (by simp [meshDifference, hz])
+  have hp0 : p ≠ 0 := by exact fun hz => hT0 (by simp [meshDifference, hz])
   let lam : ℕ → ℝ := fun k => 1 + 1 / (k + 1 : ℝ)
   have hlam_gt (k : ℕ) : 1 < lam k := by
     norm_num [lam]
@@ -1011,8 +1002,7 @@ theorem meshDifference_strictInterl_of_one_lt {p : ℝ[X]} {α lam : ℝ}
     meshDifference_leadingCoeff_of_ne_one p α lam hlam1
   have hlc0 : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
   rcases lt_or_gt_of_ne hlc0 with hneg | hpos
-  · have hfpos : HasPosLeadingCoeff (-p) := by
-      simpa [HasPosLeadingCoeff] using neg_pos.mpr hneg
+  · have hfpos : HasPosLeadingCoeff (-p) := by simpa [HasPosLeadingCoeff] using neg_pos.mpr hneg
     have hgpos : HasPosLeadingCoeff (meshDifference α lam p) := by
       rw [HasPosLeadingCoeff, hTlc]
       exact mul_pos_of_neg_of_neg (sub_neg.mpr hlam) hneg
@@ -1025,8 +1015,7 @@ theorem meshDifference_strictInterl_of_one_lt {p : ℝ[X]} {α lam : ℝ}
     have hgpos : HasPosLeadingCoeff (-(meshDifference α lam p)) := by
       rw [HasPosLeadingCoeff, leadingCoeff_neg, hTlc]
       exact neg_pos.mpr (mul_neg_of_neg_of_pos (sub_neg.mpr hlam) hpos)
-    have hgdeg : (-(meshDifference α lam p)).natDegree ≠ 0 := by
-      simpa [hTdeg] using hdeg.ne'
+    have hgdeg : (-(meshDifference α lam p)).natDegree ≠ 0 := by simpa [hTdeg] using hdeg.ne'
     have hstable : IsUpperHalfPlaneStablePencil
         (-(meshDifference α lam p)) p := by simpa using hswap.neg_neg
     have hstrict : StrictInterl p (-(meshDifference α lam p)) :=

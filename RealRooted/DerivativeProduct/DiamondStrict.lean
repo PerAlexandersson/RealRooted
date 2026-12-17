@@ -86,8 +86,7 @@ theorem isRoot_of_splits_segment_of_one_lt_rootMultiplicity {f h : ℝ[X]} {ε r
     rw [hsum, rootMultiplicity_C_mul (by norm_num : (2 : ℝ) ≠ 0)] at hb
     lia
   have hqr := (rootMultiplicity_pos hAq.2.1.1).mp hqm
-  have hf0 : f ≠ 0 := by
-    simpa using (hseg 0 (by constructor <;> linarith)).1.ne_zero
+  have hf0 : f ≠ 0 := by simpa using (hseg 0 (by constructor <;> linarith)).1.ne_zero
   have hfr : f.IsRoot r := (rootMultiplicity_pos hf0).mp (by lia)
   have hsumroot : (A + B).IsRoot r := by
     rw [hsum, IsRoot.def, eval_mul, eval_C, hfr.eq_zero, mul_zero]
@@ -171,8 +170,7 @@ private theorem eval_sub_derivative_neg_one_ne_zero {g : ℝ[X]}
 private theorem eval_derivative_betaProduct_one_ne_zero_at_endpoint {f g : ℝ[X]} {r : ℝ}
     (hf : HasSimpleRoots f) (hg : IsRealRootedIn (Ioo (-1) 0) g) (hfr : f.IsRoot r)
     (he : r = 0 ∨ r = -1) : (betaProduct 1 g f).derivative.eval r ≠ 0 := by
-  have hw : (X * (X + 1) : ℝ[X]).eval r = 0 := by
-    rcases he with rfl | rfl <;> norm_num
+  have hw : (X * (X + 1) : ℝ[X]).eval r = 0 := by rcases he with rfl | rfl <;> norm_num
   have hform := eval_derivative_derivProduct_of_eval_eq_zero (c := betaCoeff 1) hw g f
   change (betaProduct 1 g f).derivative.eval r = _ at hform
   rw [betaCoeff_zero, betaCoeff_one_param, hfr.eq_zero] at hform
@@ -301,8 +299,7 @@ theorem forall_isSimpleRealRooted_betaProduct_one_iff (g : ℝ[X]) :
   · intro h
     have h1 : IsSimpleRealRooted (1 : ℝ[X]) :=
       ⟨one_ne_zero, Splits.one, hasSimpleRoots_of_natDegree_le_one one_ne_zero (by simp)⟩
-    have hgsimple : IsSimpleRealRooted g := by
-      simpa only [betaProduct_one_right] using h 1 h1
+    have hgsimple : IsSimpleRealRooted g := by simpa only [betaProduct_one_right] using h 1 h1
     have htest : MapsRealRootedIn
         (derivProductLinearMap (X * (X + 1)) (betaCoeff 1) g) 1 univ univ := by
       intro f hd hf
@@ -317,8 +314,7 @@ theorem forall_isSimpleRealRooted_betaProduct_one_iff (g : ℝ[X]) :
         ⟨X_sub_C_ne_zero s, Splits.X_sub_C s,
           hasSimpleRoots_of_natDegree_le_one (X_sub_C_ne_zero s) (by simp)⟩
       have houtput := h (X - C s) hlinear
-      have he : (X * (X + 1) : ℝ[X]).eval r = 0 := by
-        rcases hr with rfl | rfl <;> norm_num
+      have he : (X * (X + 1) : ℝ[X]).eval r = 0 := by rcases hr with rfl | rfl <;> norm_num
       have hroot : (betaProduct 1 g (X - C s)).IsRoot r := by
         change (betaProduct 1 g (X - C s)).eval r = 0
         rw [betaProduct, eval_derivProduct_of_eval_eq_zero he, hgr.eq_zero, mul_zero,

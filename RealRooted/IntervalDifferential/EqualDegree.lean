@@ -76,10 +76,8 @@ private theorem eq_endpoint_root_deletion_sum {F E : ℝ[X]}
   classical
   let P := E - C (E.eval 1 / F.eval 1) * F
   let H := P /ₘ (X - C 1)
-  have hP1 : P.IsRoot 1 := by
-    simp [P, Polynomial.IsRoot.def, hF1]
-  have hfactor : (X - 1) * H = P := by
-    simpa [H] using mul_divByMonic_eq_iff_isRoot.mpr hP1
+  have hP1 : P.IsRoot 1 := by simp [P, Polynomial.IsRoot.def, hF1]
+  have hfactor : (X - 1) * H = P := by simpa [H] using mul_divByMonic_eq_iff_isRoot.mpr hP1
   have hPdeg : P.natDegree ≤ F.natDegree := by
     exact (natDegree_sub_le _ _).trans
       (max_le hdeg (natDegree_C_mul_le _ _))

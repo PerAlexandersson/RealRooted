@@ -39,8 +39,7 @@ theorem zigzag_rational_monomial (D d : ℕ) (hd : d ≤ D)
     (z + 1) ^ D * ((z - 1) / (z + 1)) ^ d =
       (z - 1) ^ d * (z + 1) ^ (D - d) := by
   have hsum : d + (D - d) = D := by lia
-  have hsplit : (z + 1) ^ D = (z + 1) ^ d * (z + 1) ^ (D - d) := by
-    rw [← pow_add, hsum]
+  have hsplit : (z + 1) ^ D = (z + 1) ^ d * (z + 1) ^ (D - d) := by rw [← pow_add, hsum]
   have hpow : (z + 1) ^ d ≠ 0 := pow_ne_zero d hz
   calc
     (z + 1) ^ D * ((z - 1) / (z + 1)) ^ d =
@@ -57,8 +56,7 @@ private theorem zigzagBasis_zero_eval_odd (b k : ℕ) :
   | zero =>
     have hc : Nat.choose (k + 1) 2 * 2 = (k + 1) * k := by
       simpa using Nat.choose_succ_right_eq (k + 1) 1
-    have hcReal : (Nat.choose (k + 1) 2 : ℝ) * 2 = (k + 1 : ℝ) * k := by
-      exact_mod_cast hc
+    have hcReal : (Nat.choose (k + 1) 2 : ℝ) * 2 = (k + 1 : ℝ) * k := by exact_mod_cast hc
     simp only [zero_add, zigzagBasis_zero_zero, mul_one, eval_sub,
       eval_pow, eval_X, eval_one]
     norm_num only [Nat.factorial]
@@ -210,8 +208,7 @@ theorem zigzagTransform_coeff_sum_eval (D : ℕ) (H : ℝ[X])
         (zigzagTransform
           (∑ i ∈ range (D + 1), C (H.coeff i) * zigzagBasis i (D - i))).eval z := by
   classical
-  have hfac : ((D + 2).factorial : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (D + 2)
+  have hfac : ((D + 2).factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero (D + 2)
   have heval := congrArg (fun p : ℝ[X] => p.eval z) (zigzagTransform_coeff_sum D H)
   simp only [eval_mul, eval_C, eval_finsetSum, eval_pow, eval_sub, eval_add,
     eval_X, eval_one] at heval

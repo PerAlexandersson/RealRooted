@@ -522,13 +522,11 @@ private lemma polynomial_natDegree_add_four {u v : ℝ} (hu : 0 < u) (hv : 0 ≤
         ((natDegree_add_le _ _).trans (max_le ?_ ?_)) ?_)) ?_)
     · rw [h3]; lia
     · refine natDegree_mul_le.trans ?_
-      have hf : (C u * X).natDegree ≤ 1 := by
-        simpa using Polynomial.natDegree_C_mul_X_pow_le u 1
+      have hf : (C u * X).natDegree ≤ 1 := by simpa using Polynomial.natDegree_C_mul_X_pow_le u 1
       rw [h2]
       lia
     · refine natDegree_mul_le.trans ?_
-      have hf : (C v * X).natDegree ≤ 1 := by
-        simpa using Polynomial.natDegree_C_mul_X_pow_le v 1
+      have hf : (C v * X).natDegree ≤ 1 := by simpa using Polynomial.natDegree_C_mul_X_pow_le v 1
       rw [h1]
       lia
     · refine natDegree_mul_le.trans ?_

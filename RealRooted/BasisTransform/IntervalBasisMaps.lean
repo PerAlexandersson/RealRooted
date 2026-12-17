@@ -91,14 +91,12 @@ private theorem intervalDifferentialStep_package
     IntervalBasisMapPackage g
       (intervalDifferentialStep alpha beta rho kappa L U xi q) L U := by
   have hqtop : 0 < alpha + kappa * q.natDegree := by
-    have hqdeg' : (g.natDegree : ℝ) ≤ q.natDegree := by
-      exact_mod_cast hq.2.2.1
+    have hqdeg' : (g.natDegree : ℝ) ≤ q.natDegree := by exact_mod_cast hq.2.2.1
     nlinarith
   have hweight : 0 ≤ rho * kappa * (U - L) := by positivity
   have hxiL : rho * (alpha * L + beta -
       kappa * (U - L) * q.rootMultiplicity L) ≤ xi := by
-    have hmult : (g.rootMultiplicity L : ℝ) ≤ q.rootMultiplicity L := by
-      exact_mod_cast hq.2.2.2.1
+    have hmult : (g.rootMultiplicity L : ℝ) ≤ q.rootMultiplicity L := by exact_mod_cast hq.2.2.2.1
     have hmul := mul_le_mul_of_nonneg_left hmult hweight
     calc
       rho * (alpha * L + beta - kappa * (U - L) * q.rootMultiplicity L) =
@@ -112,8 +110,7 @@ private theorem intervalDifferentialStep_package
       _ ≤ xi := hxi.1
   have hxiU : xi ≤ rho * (alpha * U + beta +
       kappa * (U - L) * q.rootMultiplicity U) := by
-    have hmult : (g.rootMultiplicity U : ℝ) ≤ q.rootMultiplicity U := by
-      exact_mod_cast hq.2.2.2.2
+    have hmult : (g.rootMultiplicity U : ℝ) ≤ q.rootMultiplicity U := by exact_mod_cast hq.2.2.2.2
     have hmul := mul_le_mul_of_nonneg_left hmult hweight
     calc
       xi ≤ rho * (alpha * U + beta +
@@ -444,8 +441,7 @@ theorem normalizedAffineEndpointSequence_parameter_trichotomy
         (hcert n).1 (hcert n).2 (fun z hz => hall n z hz)
       have hc : ((n : ℝ) + 1)⁻¹ ≠ 0 := by positivity
       dsimp [m]
-      rw [hrec n, rootMultiplicity_C_mul hc]
-      rw [hpack.2.2.2.2.2.2]
+      rw [hrec n, rootMultiplicity_C_mul hc, hpack.2.2.2.2.2.2]
       congr 1
       apply propext
       constructor <;> intro h <;> nlinarith
@@ -469,8 +465,7 @@ theorem normalizedAffineEndpointSequence_parameter_trichotomy
         (hcert n).1 (hcert n).2 (fun z hz => hall n z hz)
       have hc : ((n : ℝ) + 1)⁻¹ ≠ 0 := by positivity
       dsimp [m]
-      rw [hrec n, rootMultiplicity_C_mul hc]
-      rw [hpack.2.2.2.2.2.1]
+      rw [hrec n, rootMultiplicity_C_mul hc, hpack.2.2.2.2.2.1]
       congr 1
       apply propext
       constructor <;> intro h <;> nlinarith

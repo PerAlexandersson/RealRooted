@@ -312,8 +312,7 @@ theorem fR_mul_sqrt_fr1_fr2_inv (σ : ℝ) :
   have hsq : (fR σ * Real.sqrt (fr1 σ * fr2 σ)) ^ 2 = (fs σ)⁻¹ ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (mul_pos (fr1_pos σ) (fr2_pos σ)).le, ← mul_assoc]
     exact fR_sq_mul_fr1_fr2 σ
-  have hval : fR σ * Real.sqrt (fr1 σ * fr2 σ) = (fs σ)⁻¹ := by
-    nlinarith [inv_pos.mpr (fs_pos σ)]
+  have hval : fR σ * Real.sqrt (fr1 σ * fr2 σ) = (fs σ)⁻¹ := by nlinarith [inv_pos.mpr (fs_pos σ)]
   rw [hval, inv_inv]
 
 /-! ### 3. Exact `d_r`-Free Identities for `d_1, d_2, d_3` via Taylor Expansion of `Δ` -/
@@ -669,8 +668,7 @@ theorem fKB_sq_eq (σ : ℝ) :
   have h3 : Real.sqrt 3 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3)).ne'
   have hY : (fsu σ + σ) ^ 2 + (fdc σ) ^ 2 ≠ 0 :=
     (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (fdc_pos σ))).ne'
-  have hdr_eq : fdr σ = Real.sqrt 3 * ftau σ / fdc σ := by
-    rw [eq_div_iff hdc]; exact fdr_mul_fdc σ
+  have hdr_eq : fdr σ = Real.sqrt 3 * ftau σ / fdc σ := by rw [eq_div_iff hdc]; exact fdr_mul_fdc σ
   rw [show 2 * fsu σ * fdr σ = 2 * fsu σ * (Real.sqrt 3 * ftau σ / fdc σ) by rw [hdr_eq]]
   field_simp [hsu, hdc, htau, hR, hr2, h3, hY]; ring
 
@@ -839,8 +837,7 @@ theorem fR_inv_eq_sqrt_neg {σ : ℝ} :
     (fR σ)⁻¹ = Real.sqrt ((V + a) ^ 2 + (fdc a) ^ 2) / V := by
   intro a V
   have hV_pos : 0 < V := fsu_pos a
-  have hsu : fsu σ = V⁻¹ := by
-    have := fsu_neg a; simp only [a, neg_neg] at this; exact this
+  have hsu : fsu σ = V⁻¹ := by have := fsu_neg a; simp only [a, neg_neg] at this; exact this
   have hdc : fdc σ = fdc a := by have := fdc_neg a; simp only [a, neg_neg] at this; exact this
   have hsq : ((fR σ)⁻¹) ^ 2 = (Real.sqrt ((V + a) ^ 2 + (fdc a) ^ 2) / V) ^ 2 := by
     rw [fR_inv_sq, div_pow, Real.sq_sqrt (by positivity), hsu, hdc]
@@ -955,10 +952,8 @@ theorem sin_fth_cube_ge_of_le_neg_three {σ : ℝ} (hσ : σ ≤ -3) :
       ^ 3 := by
       rw [mul_pow, mul_pow, Real.sq_sqrt htp.le]; ring
     nlinarith
-  have hdc2_lb : 3 * (ftau a + 1) ≤ (fdc a) ^ 2 := by
-    rw [fdc_sq]; linarith [fc_gt_tau_add_half a]
-  have hdc2_ub : (fdc a) ^ 2 ≤ 3 * ftau a + 4 := by
-    rw [fdc_sq]; linarith [fc_lt_tau_add_one a]
+  have hdc2_lb : 3 * (ftau a + 1) ≤ (fdc a) ^ 2 := by rw [fdc_sq]; linarith [fc_gt_tau_add_half a]
+  have hdc2_ub : (fdc a) ^ 2 ≤ 3 * ftau a + 4 := by rw [fdc_sq]; linarith [fc_lt_tau_add_one a]
   have hDR2_ub : (V + a) ^ 2 + (fdc a) ^ 2 ≤ (102 / 100 : ℝ) * V ^ 2 * (1 + (ftau a)⁻¹) := by
     have h2aV : 2 * a * V ≤ (101 / 100 : ℝ) * V ^ 2 * (ftau a)⁻¹ := by
       rw [← div_eq_mul_inv, le_div_iff₀ htp]
@@ -1080,8 +1075,7 @@ theorem regimeR_AQ_bounds {σ : ℝ} (hσ : 1 ≤ σ) :
   have htp : 0 < ftau σ := by linarith
   have hst : 0 < Real.sqrt (ftau σ) := Real.sqrt_pos.mpr htp
   have hsu_pos := fsu_pos σ
-  have hsu_ge1 : 1 ≤ fsu σ := by
-    have := fsu_strictMono.monotone hσ0; rwa [fsu_zero] at this
+  have hsu_ge1 : 1 ≤ fsu σ := by have := fsu_strictMono.monotone hσ0; rwa [fsu_zero] at this
   have hsu_inv_le1 : (fsu σ)⁻¹ ≤ 1 := by rw [inv_le_one₀ hsu_pos]; exact hsu_ge1
   have hkap_lt1 : ‖fkap σ‖ < 1 := by
     rw [fkap_norm, div_lt_one (mul_pos hsu_pos (fY_norm_pos σ))]

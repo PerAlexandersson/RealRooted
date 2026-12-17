@@ -57,8 +57,7 @@ private theorem all_eqCheck_nil_of_polynomial_eq_zero {f : IntPoly2}
         add_zero, coeff_zero] using hc
     have hf : ∀ t, polynomial f t = 0 := by
       intro t
-      have hp' : p.eval t = 0 := by
-        rw [IntPoly.eval, hp, Polynomial.eval_zero]
+      have hp' : p.eval t = 0 := by rw [IntPoly.eval, hp, Polynomial.eval_zero]
       simpa only [polynomial, hp', C_0, zero_add, mul_eq_zero, X_ne_zero, false_or]
         using h t
     exact Bool.and_eq_true_iff.mpr ⟨IntPoly.eqCheck_of_polynomial_eq hp, ih hf⟩
@@ -166,8 +165,7 @@ private theorem bernstein_reconstruction_eval (f coeffs : IntPoly2) (d l u : ℤ
   rw [← heval, hlen] at he₁
   have he₂ := bernsteinEval_mul_eval f t (l + u * s) (d + d * s) hw0
   rw [ha, ← hc s] at he₂
-  have hwz : ((d : ℝ) + d * s) * z = (d : ℝ) * (u - l) := by
-    rw [hw, div_mul_cancel₀ _ hz]
+  have hwz : ((d : ℝ) + d * s) * z = (d : ℝ) * (u - l) := by rw [hw, div_mul_cancel₀ _ hz]
   have hprod : ((d : ℝ) * (u - l)) * (bernsteinList [[-l], [d]] [[u], [-d]] coeffs).eval t y =
       ((d : ℝ) * (u - l)) ^ f.length * f.eval t y := by
     rw [← hwz, mul_pow]
@@ -292,8 +290,7 @@ def specializeY (q : QNum) : IntPoly2 → IntPoly
 /-- Real evaluation of rational specialization, with its positive integer scale. -/
 theorem eval_specializeY (q : QNum) (f : IntPoly2) (hq : q.valid = true) (t : ℝ) :
     (specializeY q f).eval t = (q.den : ℝ) ^ f.length * f.eval t q.val := by
-  have hd : (q.den : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.ne_of_gt (of_decide_eq_true hq : 0 < q.den))
+  have hd : (q.den : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt (of_decide_eq_true hq : 0 < q.den))
   induction f with
   | nil => simp [specializeY, IntPoly.eval, IntPoly.polynomial, eval]
   | cons p f ih =>
@@ -388,10 +385,8 @@ theorem BranchCell.check_sound {c : BranchCell} {f : IntPoly2} {neg : Bool}
   have hu' := IntPoly.posOn_sound hu ht
   rw [IntPoly.eval_signed, IntPoly2.eval_specializeY _ _ hlo] at hl'
   rw [IntPoly2.eval_specializeY _ _ hhi] at hu'
-  have hdl : (0 : ℝ) < c.lo.den := by
-    exact_mod_cast (of_decide_eq_true hlo : 0 < c.lo.den)
-  have hdu : (0 : ℝ) < c.hi.den := by
-    exact_mod_cast (of_decide_eq_true hhi : 0 < c.hi.den)
+  have hdl : (0 : ℝ) < c.lo.den := by exact_mod_cast (of_decide_eq_true hlo : 0 < c.lo.den)
+  have hdu : (0 : ℝ) < c.hi.den := by exact_mod_cast (of_decide_eq_true hhi : 0 < c.hi.den)
   have hgl : g.eval t c.lo.val < 0 := by
     change 0 < (-1 : ℝ) * ((c.lo.den : ℝ) ^ g.length * g.eval t c.lo.val) at hl'
     have hd'' := pow_pos hdl g.length

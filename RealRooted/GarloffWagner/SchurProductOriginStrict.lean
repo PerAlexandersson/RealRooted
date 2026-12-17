@@ -150,8 +150,7 @@ theorem StrictInterl.gcd_factorialHadamardProduct {f g p : ℝ[X]}
     gcd (factorialHadamardProduct f p) (factorialHadamardProduct g p) =
       X ^ f.rootMultiplicity 0 := by
   let m := f.rootMultiplicity 0
-  have hdf : X ^ m ∣ f := by
-    simpa only [map_zero, sub_zero] using pow_rootMultiplicity_dvd f 0
+  have hdf : X ^ m ∣ f := by simpa only [map_zero, sub_zero] using pow_rootMultiplicity_dvd f 0
   have hdg : X ^ m ∣ g := by
     simpa only [map_zero, sub_zero] using
       (le_rootMultiplicity_iff hfg.2.1.1).mp (hfg.rootMultiplicity_zero_le hf hg)

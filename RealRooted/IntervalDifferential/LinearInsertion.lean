@@ -237,8 +237,7 @@ private theorem no_root_between_adjacent {F : ℝ[X]} {n : ℕ}
     (hright : z < s.orderEmbOfFin hcard i.succ) : False := by
   let r := s.orderEmbOfFin hcard
   have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
-  have hzrange : z ∈ Set.range r := by
-    rwa [Finset.range_orderEmbOfFin s hcard]
+  have hzrange : z ∈ Set.range r := by rwa [Finset.range_orderEmbOfFin s hcard]
   obtain ⟨k, rfl⟩ := hzrange
   have hik : i.castSucc < k := r.lt_iff_lt.mp hleft
   have hki : k < i.succ := r.lt_iff_lt.mp hright
@@ -348,15 +347,13 @@ private theorem linear_eval_mul_neg_at_left {F : ℝ[X]} {n : ℕ}
   have hnomid : ∀ z ∈ F.roots, -1 < z → z < r 0 → False := by
     intro z hz _ hz0
     have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
-    have hzrange : z ∈ Set.range r := by
-      rwa [Finset.range_orderEmbOfFin s hcard]
+    have hzrange : z ∈ Set.range r := by rwa [Finset.range_orderEmbOfFin s hcard]
     obtain ⟨k, rfl⟩ := hzrange
     exact (not_lt_of_ge (r.monotone (Fin.zero_le k))) hz0
   have hcount : F.roots.countP (fun z => -1 < z) =
       F.roots.countP (fun z => r 0 < z) + 1 :=
     root_count_jump hnd hleft hr0 hnomid
-  have hnegmem : (-1 : ℝ) ∉ F.roots := by
-    exact fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
+  have hnegmem : (-1 : ℝ) ∉ F.roots := by exact fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
   have heval := eval_signed_away_from_roots hF hF0 hnegmem
   have hder := derivative_signed_at_simple_root hF hnd hF0 hr0
   rw [hcount] at heval
@@ -391,15 +388,13 @@ private theorem linear_eval_mul_neg_at_right {F : ℝ[X]} {n : ℕ}
     apply Multiset.countP_eq_zero.mpr
     intro z hz hlt
     have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
-    have hzrange : z ∈ Set.range r := by
-      rwa [Finset.range_orderEmbOfFin s hcard]
+    have hzrange : z ∈ Set.range r := by rwa [Finset.range_orderEmbOfFin s hcard]
     obtain ⟨k, rfl⟩ := hzrange
     exact (not_lt_of_ge (r.monotone (Fin.le_last k))) hlt
   have hcountone : F.roots.countP (fun z => (1 : ℝ) < z) = 0 := by
     apply Multiset.countP_eq_zero.mpr
     exact fun z hz hlt => (not_lt_of_ge (hinside z hz).2.le) hlt
-  have honemem : (1 : ℝ) ∉ F.roots := by
-    exact fun hz => (lt_irrefl (1 : ℝ)) (hinside _ hz).2
+  have honemem : (1 : ℝ) ∉ F.roots := by exact fun hz => (lt_irrefl (1 : ℝ)) (hinside _ hz).2
   have hder := derivative_signed_at_simple_root hF hnd hF0 hrlast
   have heval := eval_signed_away_from_roots hF hF0 honemem
   rw [hcountlast] at hder
@@ -627,17 +622,13 @@ theorem zigzagLinearFactor_roots (F : ℝ[X]) (a : ℝ)
     have hfactor := sq_sub_one_neg_of_mem_Ioo (hinside z hz)
     rw [zigzagLinearFactor_eval_root a z F ((mem_roots hFne0).mp hz)]
     nlinarith [sq_pos_of_ne_zero hder]
-  · have hnotroot : (-1 : ℝ) ∉ F.roots := by
-      exact fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
-    have hFval : F.eval (-1) ≠ 0 := by
-      exact fun hz => hnotroot ((mem_roots hFne0).mpr hz)
+  · have hnotroot : (-1 : ℝ) ∉ F.roots := by exact fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
+    have hFval : F.eval (-1) ≠ 0 := by exact fun hz => hnotroot ((mem_roots hFne0).mpr hz)
     rw [zigzagLinearFactor_eval_neg_one]
     have hcoef : 0 < 3 + a := by linarith
     nlinarith [sq_pos_of_ne_zero hFval]
-  · have hnotroot : (1 : ℝ) ∉ F.roots := by
-      exact fun hz => (lt_irrefl (1 : ℝ)) (hinside _ hz).2
-    have hFval : F.eval 1 ≠ 0 := by
-      exact fun hz => hnotroot ((mem_roots hFne0).mpr hz)
+  · have hnotroot : (1 : ℝ) ∉ F.roots := by exact fun hz => (lt_irrefl (1 : ℝ)) (hinside _ hz).2
+    have hFval : F.eval 1 ≠ 0 := by exact fun hz => hnotroot ((mem_roots hFne0).mpr hz)
     rw [zigzagLinearFactor_eval_one]
     have hcoef : 0 < 3 - a := by linarith
     nlinarith [sq_pos_of_ne_zero hFval]

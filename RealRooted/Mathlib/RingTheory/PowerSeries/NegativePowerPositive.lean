@@ -69,8 +69,7 @@ theorem coeff_subst_binomialSeries_neg_prod_linear_pos {ι : Type*}
     have haα : 0 < α a := hα a (Finset.mem_insert_self _ _)
     have hsα : ∀ i ∈ s, 0 < α i := fun i hi ↦ hα i (Finset.mem_insert_of_mem hi)
     have hlin : constantCoeff (1 - C (α a) * X : PowerSeries ℝ) = 1 := by simp
-    have hprod : constantCoeff (∏ i ∈ s, (1 - C (α i) * X : PowerSeries ℝ)) = 1 := by
-      simp
+    have hprod : constantCoeff (∏ i ∈ s, (1 - C (α i) * X : PowerSeries ℝ)) = 1 := by simp
     rw [Finset.prod_insert ha, subst_binomialSeries_neg_mul κ _ _ hlin hprod]
     by_cases hsn : s.Nonempty
     · exact coeff_mul_pos_of_coeff_pos

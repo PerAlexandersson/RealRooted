@@ -348,8 +348,7 @@ theorem row_succ_splits_strictInterl (hR : 0 < R) (hA : perturbationA s c R ≤ 
   · intro j h1 h2
     have e1 := hlow j h1 (by lia)
     have e2 := hlow (j + 1) (by lia) h2
-    have hj : (-1 : ℝ) ^ j * (-1) ^ (j + 1) = -1 := by
-      rw [pow_succ, ← mul_assoc, ← mul_pow]; simp
+    have hj : (-1 : ℝ) ^ j * (-1) ^ (j + 1) = -1 := by rw [pow_succ, ← mul_assoc, ← mul_pow]; simp
     have h3 := mul_pos_of_neg_of_neg e1 e2
     have e : ((-1 : ℝ) ^ j * (row s c m).eval (lam s c R (t j))) *
         ((-1 : ℝ) ^ (j + 1) * (row s c m).eval (lam s c R (t (j + 1)))) =

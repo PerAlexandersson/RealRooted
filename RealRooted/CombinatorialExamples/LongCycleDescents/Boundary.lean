@@ -530,8 +530,7 @@ theorem realDescentPolynomial_four_two :
 /-- Every cutoff from three through five gives the same five-letter polynomial. -/
 theorem realDescentPolynomial_five {k : ℕ} (hk : 3 ≤ k) (kn : k ≤ 5) :
     realDescentPolynomial 5 k = C 6 * X * (X + C 1) ^ 2 := by
-  have counts : ∀ i : Fin 3, descentRowDP 5 (i.val + 3) = [0, 6, 12, 6, 0] := by
-    decide +kernel
+  have counts : ∀ i : Fin 3, descentRowDP 5 (i.val + 3) = [0, 6, 12, 6, 0] := by decide +kernel
   let i : Fin 3 := ⟨k - 3, by lia⟩
   have ki : i.val + 3 = k := Nat.sub_add_cancel hk
   have row := counts i

@@ -263,8 +263,7 @@ theorem rootSignSuccessor_of_coeff_neg
         F.roots = (↑(rs ++ [u]) : Multiset ℝ) := by
   have hF_deg : F.natDegree = m + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hF_degree htop.ne
-  have hF_lead : F.leadingCoeff < 0 := by
-    simpa [leadingCoeff, hF_deg] using htop
+  have hF_lead : F.leadingCoeff < 0 := by simpa [leadingCoeff, hF_deg] using htop
   have hF_ne : F ≠ 0 := leadingCoeff_ne_zero.mp hF_lead.ne
   obtain ⟨rs, hrs_len, hrs_sorted, hrs_root, hrs_neg⟩ :=
     exists_negative_root_list_of_endpoint_sign hf_splits hf_pos hf_degree hf_nodup

@@ -70,8 +70,7 @@ theorem transformedPolynomial_eval_mul_pos (k : ℕ) {a : ℕ → ℝ} {q : ℝ}
     have hq1 : q ≤ 1 := (le_abs_self q).trans hq
     have hz : 0 ≤ u * (1 - u) := by positivity
     have hqz := mul_le_mul_of_nonneg_right hq1 hz
-    have hR : 1 / 2 ≤ 1 - 2 * q * u * (1 - u) := by
-      nlinarith [sq_nonneg (u - 1 / 2)]
+    have hR : 1 / 2 ≤ 1 - 2 * q * u * (1 - u) := by nlinarith [sq_nonneg (u - 1 / 2)]
     rw [hrow]
     have hp := head_tail_mul_pos hLne hR
       (by simp only [abs_zero]; positivity : |(0 : ℝ)| < 1 / 2 *

@@ -50,8 +50,7 @@ private theorem grid_strictMono {h : ℝ} (hh : 0 < h) (n : ℕ) :
 private theorem grid_gap {h : ℝ} (hh : 0 < h) (n : ℕ) (i j : Fin n) (hij : i < j) :
     -((n - 1 - i.val : ℕ) : ℝ) * h ≤ -((n - 1 - j.val : ℕ) : ℝ) * h - h := by
   have hsub : (n - 1 - j.val) + 1 ≤ n - 1 - i.val := by lia
-  have hcast : ((n - 1 - j.val : ℕ) : ℝ) + 1 ≤ ((n - 1 - i.val : ℕ) : ℝ) := by
-    exact_mod_cast hsub
+  have hcast : ((n - 1 - j.val : ℕ) : ℝ) + 1 ≤ ((n - 1 - i.val : ℕ) : ℝ) := by exact_mod_cast hsub
   nlinarith
 
 private theorem average_basis_pencil_grid (w s : ι → ℝ) (hsum : ∑ i, w i = 1)

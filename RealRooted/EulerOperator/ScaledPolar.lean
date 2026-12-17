@@ -48,8 +48,7 @@ theorem X_sub_C_comp_negXsq_splits (r : ℝ) (hr : r ≤ 0) :
   have hfactor : (X - C r).comp (-(X : ℝ[X]) ^ 2)
       = -((X - C s) * (X + C s)) := by
     rw [Polynomial.sub_comp, Polynomial.X_comp, Polynomial.C_comp]
-    have hconstant_square : (C s) ^ 2 = C (-r) := by
-      rw [← Polynomial.C_pow, hsquare]
+    have hconstant_square : (C s) ^ 2 = C (-r) := by rw [← Polynomial.C_pow, hsquare]
     have hroot : (C r : ℝ[X]) = -(C s) ^ 2 := by
       rw [hconstant_square]
       simp
@@ -96,8 +95,7 @@ theorem splits_of_comp_negXsq_splits {P : ℝ[X]}
     have hdegree : (P.comp (-(X : ℝ[X]) ^ 2)).natDegree = P.natDegree * 2 := by
       rw [Polynomial.natDegree_comp, hquadratic_degree]
     rw [hcomposition_zero, Polynomial.natDegree_zero] at hdegree
-    have hP_degree : P.natDegree = 0 := by
-      lia
+    have hP_degree : P.natDegree = 0 := by lia
     have hself : P.comp (-(X : ℝ[X]) ^ 2) = P := by
       rw [Polynomial.eq_C_of_natDegree_eq_zero hP_degree, Polynomial.C_comp]
     rw [hself] at hcomposition_zero
@@ -112,8 +110,7 @@ theorem splits_of_comp_negXsq_splits {P : ℝ[X]}
     exact ⟨z, by linear_combination hz'⟩
   have hzroot : (P.comp (-(X : ℝ[X]) ^ 2)).aeval z = 0 := by
     rw [Polynomial.aeval_comp]
-    have hsubstitution : (aeval z) (-(X : ℝ[X]) ^ 2) = -(z ^ 2) := by
-      simp
+    have hsubstitution : (aeval z) (-(X : ℝ[X]) ^ 2) = -(z ^ 2) := by simp
     rwa [hsubstitution, hz, neg_neg]
   have hzim : z.im = 0 := im_eq_zero_of_aeval_eq_zero hcomposition_nonzero hcomp hzroot
   have hrewrite : w = -(z ^ 2) := by

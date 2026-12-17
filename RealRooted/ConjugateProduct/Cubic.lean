@@ -43,8 +43,7 @@ private theorem constantTermCubic_eq_mul {α β γ : ℝ} {x r : ℂ}
   have he : r ^ 3 + (α : ℂ) * r ^ 2 + (β : ℂ) * r + ((γ : ℂ) - x) = 0 := by
     simpa only [constantTermCubic, eval_add, eval_pow, eval_X, eval_mul, eval_C] using hr
   have hb : (β : ℂ) = -3 * r ^ 2 - 2 * (α : ℂ) * r := by linear_combination hd
-  have hc : (γ : ℂ) - x = (α : ℂ) * r ^ 2 + 2 * r ^ 3 := by
-    linear_combination he - r * hd
+  have hc : (γ : ℂ) - x = (α : ℂ) * r ^ 2 + 2 * r ^ 3 := by linear_combination he - r * hd
   rw [constantTermCubic, hb, hc]
   norm_num only [map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat]
   ring

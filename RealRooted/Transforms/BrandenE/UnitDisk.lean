@@ -90,8 +90,7 @@ private theorem spectral_interior (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : IntervalSi
             simp only [Complex.sq_norm, Complex.normSq_apply, map_add, map_mul, map_pow, C_ofNat]
             ring
           rw [he] at hfac
-          have hd : ((X - C z.re) ^ 2 + C (z.im ^ 2)).natDegree = 2 := by
-            compute_degree; norm_num
+          have hd : ((X - C z.re) ^ 2 + C (z.im ^ 2)).natDegree = 2 := by compute_degree; norm_num
           refine ⟨_, B, hfac, ne_zero_of_natDegree_gt (p := (X - C z.re) ^ 2 + C (z.im ^ 2))
               (n := 0) (by rw [hd]; norm_num),
             right_ne_zero_of_mul (hfac ▸ hQ), by rw [hd]; norm_num, ?_⟩
@@ -223,8 +222,7 @@ private theorem scaleRoots_open_unitDisk {Q : ℝ[X]} (hQ : Q ≠ 0)
     scaleRoots_ne_zero (Polynomial.map_ne_zero hQ) _
   have hzmem : z ∈ ((Q.map Complex.ofRealHom).scaleRoots (t : ℂ)).roots := by
     apply (mem_roots hm).mpr
-    rw [← hmap]
-    rw [IsRoot.def, eval_map]
+    rw [← hmap, IsRoot.def, eval_map]
     rw [aeval_def] at hz
     convert hz using 1
   rw [roots_scaleRoots _ (isUnit_iff_ne_zero.mpr (by exact_mod_cast ht.ne')),

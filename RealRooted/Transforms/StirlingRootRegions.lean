@@ -105,8 +105,7 @@ private theorem basisTransform_touchard_comp_X_add_one (p : ℝ[X]) :
       ring
   | monomial n a ih =>
       rw [show C a * X ^ (n + 1) = X * (C a * X ^ n) by ring]
-      rw [mul_comp, X_comp, basisTransform_touchard_mul_X_add_C]
-      rw [ih, basisTransform_touchard_X_mul]
+      rw [mul_comp, X_comp, basisTransform_touchard_mul_X_add_C, ih, basisTransform_touchard_X_mul]
       simp only [derivative_add, derivative_mul, derivative_X, one_mul]
       simp only [map_one]
       ring
@@ -124,8 +123,7 @@ theorem basisTransform_touchard_fallingFactorialPolynomial_mul
           (X + C (-(m : ℝ))) * (fallingFactorialPolynomial m * p) by
         simp only [map_neg]
         ring]
-      rw [basisTransform_touchard_mul_X_add_C, ih]
-      rw [derivative_mul, derivative_X_pow]
+      rw [basisTransform_touchard_mul_X_add_C, ih, derivative_mul, derivative_X_pow]
       have hshift := basisTransform_touchard_comp_X_add_one
         (p.comp (X + C (m : ℝ)))
       rw [show (p.comp (X + C (m : ℝ))).comp (X + C 1) =
@@ -177,10 +175,8 @@ theorem basisTransform_touchard_linear_mul_quadratic (a b w : ℝ) :
       X ^ 3 + C (3 + a + 2 * b) * X ^ 2 +
         C (1 + a + 2 * b + b ^ 2 + w + 2 * a * b) * X +
           C (a * (b ^ 2 + w)) := by
-  rw [basisTransform_touchard_mul_X_add_C]
-  rw [Polynomial.basisTransform_add]
-  rw [show (X + C b) ^ 2 = (X + C b) * (X + C b) by ring]
-  rw [basisTransform_touchard_mul_X_add_C]
+  rw [basisTransform_touchard_mul_X_add_C, Polynomial.basisTransform_add]
+  rw [show (X + C b) ^ 2 = (X + C b) * (X + C b) by ring, basisTransform_touchard_mul_X_add_C]
   rw [basisTransform_touchard_X_add_C]
   simp only [Polynomial.basisTransform_C, touchard_zero, mul_one,
     derivative_add, derivative_X, derivative_C, add_zero]

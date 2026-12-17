@@ -53,8 +53,7 @@ private lemma narC_ratio (n j : ℕ) :
     push_cast
     linear_combination ((n+1).choose (j+1) : ℝ) * ((j:ℝ) + 1) * ((j:ℝ) + 2) * h1 +
       ((j:ℝ) + 2) * ((n:ℝ) - j) * (n.choose j : ℝ) * h2
-  · have h0 : narC n (j+1) = 0 := by
-      simp [narC, Nat.choose_eq_zero_of_lt (show n < j + 1 by lia)]
+  · have h0 : narC n (j+1) = 0 := by simp [narC, Nat.choose_eq_zero_of_lt (show n < j + 1 by lia)]
     rcases Nat.eq_or_lt_of_le hj with rfl | hj'
     · rw [h0]; ring
     · have h0' : narC n j = 0 := by simp [narC, Nat.choose_eq_zero_of_lt hj']
@@ -267,8 +266,7 @@ private lemma bmM_eval_inv_taylor (n : ℕ) (x : ℝ) (hx : x ≠ 0) :
     simp only [Finset.mem_range] at hj
     rw [bmL_eq_eta n j (by lia)]
     have hp : x⁻¹ ^ (n - j) = x⁻¹ ^ n * x ^ j := by
-      rw [show n = (n - j) + j from by lia, pow_add, inv_pow x j]
-      rw [show n - j + j - j = n - j by lia]
+      rw [show n = (n - j) + j from by lia, pow_add, inv_pow x j, show n - j + j - j = n - j by lia]
       field_simp
     rw [hp]
     have hsub : ∑ r ∈ Finset.range (j + 1), (j.choose r : ℝ) * eta n r =
@@ -321,8 +319,7 @@ private lemma Jpoly_eval_trans (n : ℕ) (t : ℝ) (ht : t ≠ 1) :
   simp only [Finset.mem_range] at hi
   have e1 : t / (t - 1) - 1 = 1 / (t - 1) := by field_simp; ring
   rw [e1]
-  have e2 : (t - 1) ^ n = (t - 1) ^ i * (t - 1) ^ (n - i) := by
-    rw [← pow_add]; congr 1; lia
+  have e2 : (t - 1) ^ n = (t - 1) ^ i * (t - 1) ^ (n - i) := by rw [← pow_add]; congr 1; lia
   rw [e2, div_pow, div_pow, one_pow]
   unfold narC
   field_simp
@@ -362,8 +359,7 @@ private theorem sign_at_roots_large (n : ℕ) (hn : 36 ≤ n) (r : ℝ) (hr : (n
     rw [hz, eval_zero, mul_zero] at hA
     have hD1 : Dk n 1 = derivative (narayanaN n) := by simp [Dk]
     rw [hD1] at hA
-    have hF : (n.descFactorial n : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.descFactorial_pos.2 le_rfl).ne'
+    have hF : (n.descFactorial n : ℝ) ≠ 0 := by exact_mod_cast (Nat.descFactorial_pos.2 le_rfl).ne'
     have hAn : (Apoly n n).eval (g t) = 0 := by
       rcases mul_eq_zero.1 hA.symm with h | h
       · rcases mul_eq_zero.1 h with h' | h'

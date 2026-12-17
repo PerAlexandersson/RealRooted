@@ -36,8 +36,7 @@ theorem eq_reflect_of_secondOrderDerivativeRecurrence_of_left_degree
   | zero => simpa using h0
   | succ n ih =>
     have hr : (R n).natDegree ≤ D₀ + n := by
-      have hback : R n = reflect (D₀ + n) (P n) := by
-        rw [ih, reflect_reflect]
+      have hback : R n = reflect (D₀ + n) (P n) := by rw [ih, reflect_reflect]
       rw [hback]
       exact natDegree_reflect_le.trans (max_le le_rfl (hPdeg n))
     set N := D₀ + n with hN

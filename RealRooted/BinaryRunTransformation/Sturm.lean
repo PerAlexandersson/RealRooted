@@ -286,8 +286,7 @@ theorem binaryRunPolynomial_differential_recurrence_normalized (n m : ℕ)
       rw [← C_mul]
       exact congrArg C hlinear
     dsimp only [A, Q]
-    rw [hraw]
-    rw [← hCconst, ← hClinear]
+    rw [hraw, ← hCconst, ← hClinear]
     ring
   simpa [d, b, c, A, Q, mul_assoc] using
     eq_add_C_mul_of_C_mul_eq_C_mul_add_C_mul hd hbc hsplit
@@ -316,10 +315,8 @@ theorem hasPosLeadingCoeff_binaryRunPolynomial (n m : ℕ)
   rw [HasPosLeadingCoeff, Polynomial.leadingCoeff,
     natDegree_binaryRunPolynomial_eq n m hm0 hmid,
     coeff_binaryRunPolynomial_of_pos n m m hm0 hm0]
-  have hnum : (0 : ℝ) < Nat.choose (n + 1 - m) m := by
-    exact_mod_cast Nat.choose_pos (by lia)
-  have hden : (0 : ℝ) < Nat.choose n m := by
-    exact_mod_cast Nat.choose_pos (by lia)
+  have hnum : (0 : ℝ) < Nat.choose (n + 1 - m) m := by exact_mod_cast Nat.choose_pos (by lia)
+  have hden : (0 : ℝ) < Nat.choose n m := by exact_mod_cast Nat.choose_pos (by lia)
   simp only [binaryRunCoeff, Nat.choose_self, Nat.cast_one, one_mul]
   exact div_pos hnum hden
 
@@ -351,8 +348,7 @@ theorem eval_zero_binaryRunPolynomial_divX_pos
   rw [coeff_binaryRunPolynomial_of_pos n m 1 hm0 (by lia)]
   have hnum : (0 : ℝ) < Nat.choose (n + 1 - m) 1 := by
     exact_mod_cast Nat.choose_pos (by lia : 1 ≤ n + 1 - m)
-  have hden : (0 : ℝ) < Nat.choose n m := by
-    exact_mod_cast Nat.choose_pos hm
+  have hden : (0 : ℝ) < Nat.choose n m := by exact_mod_cast Nat.choose_pos hm
   simpa [binaryRunCoeff] using div_pos hnum hden
 
 /-- Consecutive binary-run basis images strictly interlace up to the midpoint.
@@ -556,8 +552,7 @@ theorem hasSimpleRoots_binaryRunPolynomial_divX
       by_cases hm1 : m = 1
       · subst m
         rw [binaryRunPolynomial_one n (by lia)]
-        have hdiv : (X : ℝ[X]).divX = 1 := by
-          simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
+        have hdiv : (X : ℝ[X]).divX = 1 := by simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
         rw [hdiv]
         simp [HasSimpleRoots]
       · let j := m - 1
@@ -581,18 +576,15 @@ theorem roots_neg_binaryRunPolynomial_divX
   by_cases hm1 : m = 1
   · subst m
     rw [binaryRunPolynomial_one n (by lia)] at hr
-    have hdiv : (X : ℝ[X]).divX = 1 := by
-      simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
+    have hdiv : (X : ℝ[X]).divX = 1 := by simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
     simp [hdiv, Polynomial.IsRoot] at hr
   · let j := m - 1
     have hj0 : 0 < j := by simp [j]; lia
     have hjmid : 2 * j < n := by simp [j]; lia
     have hstrict := strictInterl_binaryRunPolynomial_divX_succ n j hj0 hjmid
     have hj : j + 1 = m := by simp [j, Nat.sub_add_cancel (by lia : 1 ≤ m)]
-    have hsplits : (binaryRunPolynomial n m).divX.Splits := by
-      simpa [hj] using hstrict.2.1.2
-    have hne : (binaryRunPolynomial n m).divX ≠ 0 := by
-      simpa [hj] using hstrict.2.1.1
+    have hsplits : (binaryRunPolynomial n m).divX.Splits := by simpa [hj] using hstrict.2.1.2
+    have hne : (binaryRunPolynomial n m).divX ≠ 0 := by simpa [hj] using hstrict.2.1.1
     have hr_nonpos := roots_nonpos_of_realrooted_of_nonneg_coeffs
       ⟨hne, hsplits⟩ (hasNonnegCoeffs_binaryRunPolynomial n m).divX r hr
     have hr0 : r ≠ 0 := by
@@ -628,17 +620,14 @@ theorem splits_binaryRunPolynomial_adjacent_pencil_all
   rcases lt_trichotomy (2 * m) n with hbefore | hcentral | hafter
   · exact allComboRealRooted_of_strictInterl
       (strictInterl_binaryRunPolynomial_succ_of_two_mul_lt n m hbefore) α β
-  · have hm0 : 0 < m := by
-      lia
+  · have hm0 : 0 < m := by lia
     have hsplit : (binaryRunPolynomial n m).Splits := by
       have hpair := strictInterl_binaryRunPolynomial_succ_of_two_mul_lt
         n (m - 1) (by lia)
       simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using hpair.2.1.2
     have heq := binaryRunPolynomial_eq_succ_of_two_mul_eq n m hm0 hcentral
-    have hsuccsplit : (binaryRunPolynomial n (m + 1)).Splits := by
-      rwa [← heq]
-    rw [heq]
-    rw [← add_mul, ← C_add]
+    have hsuccsplit : (binaryRunPolynomial n (m + 1)).Splits := by rwa [← heq]
+    rw [heq, ← add_mul, ← C_add]
     exact hsuccsplit.C_mul (α + β)
   · exact
       (allComboRealRooted_of_strictInterl

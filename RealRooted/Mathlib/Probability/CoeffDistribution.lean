@@ -269,10 +269,8 @@ theorem norm_bernoulli_charFun_sub_le {q s : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1
         cexp ((-(q * (1 - q) * s ^ 2 / 2) : ℝ))‖ ≤ 2 * (q * (1 - q) * |s| ^ 3) := by
   have h1q : 0 ≤ 1 - q := by linarith
   have hsa := abs_nonneg s
-  have hsq : |-s * q| ≤ 1 := by
-    rw [abs_mul, abs_neg, abs_of_nonneg hq0]; nlinarith
-  have hsq' : |s * (1 - q)| ≤ 1 := by
-    rw [abs_mul, abs_of_nonneg h1q]; nlinarith
+  have hsq : |-s * q| ≤ 1 := by rw [abs_mul, abs_neg, abs_of_nonneg hq0]; nlinarith
+  have hsq' : |s * (1 - q)| ≤ 1 := by rw [abs_mul, abs_of_nonneg h1q]; nlinarith
   have e1 := norm_cexp_mul_I_sub_le hsq
   have e2 := norm_cexp_mul_I_sub_le hsq'
   have hs2 : s ^ 2 = |s| ^ 2 := (sq_abs s).symm

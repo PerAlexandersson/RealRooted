@@ -85,8 +85,7 @@ theorem weightedIndepPolyOn_insert {V : Type u} [DecidableEq V]
     have hvt_not : v ∉ t :=
       Finset.notMem_of_mem_powerset_of_notMem (Finset.mem_filter.mp ht).1 hv
     grind
-  rw [Finset.sum_union hdisj]
-  rw [Finset.sum_image]
+  rw [Finset.sum_union hdisj, Finset.sum_image]
   · rw [Finset.mul_sum]
     congr 1
     apply Finset.sum_congr rfl

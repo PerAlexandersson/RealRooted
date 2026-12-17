@@ -48,8 +48,7 @@ theorem logOf_translationLahEGFSeries (β : ℝ) {L : PowerSeries ℝ}
     rfl
   rw [translationLahEGFSeries, hmap, ← PowerSeries.subst_exp_add hLm hB]
   let G := L.map C + PowerSeries.C X * (translationLahSubstitutionSeries β).map C
-  have hG : PowerSeries.constantCoeff G = 0 := by
-    rw [map_add, hLm, hB, add_zero]
+  have hG : PowerSeries.constantCoeff G = 0 := by rw [map_add, hLm, hB, add_zero]
   have hs := PowerSeries.HasSubst.of_constantCoeff_zero' hG
   have hsub : (PowerSeries.exp ℝ[X]).subst G - 1 =
       (PowerSeries.exp ℝ[X] - 1).subst G := by

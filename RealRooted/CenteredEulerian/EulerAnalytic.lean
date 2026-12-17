@@ -89,10 +89,8 @@ lemma abs_cotTau_le (y : ℝ) (hy : |y| ≤ 1 / 12) (p : ℕ × ℕ) :
   obtain ⟨n, k⟩ := p
   simp only [cotTau]
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have ha : |(1 / 4 - ((n : ℝ) + 1))| = n + 3 / 4 := by
-    rw [abs_of_neg (by linarith)]; ring
-  have hb : |(1 / 4 + ((n : ℝ) + 1))| = n + 5 / 4 := by
-    rw [abs_of_pos (by linarith)]; ring
+  have ha : |(1 / 4 - ((n : ℝ) + 1))| = n + 3 / 4 := by rw [abs_of_neg (by linarith)]; ring
+  have hb : |(1 / 4 + ((n : ℝ) + 1))| = n + 5 / 4 := by rw [abs_of_pos (by linarith)]; ring
   rcases k with _ | k
   · simp only [pow_zero, one_mul, zero_add, pow_one]
     have hne1 : (1 / 4 - ((n : ℝ) + 1)) ≠ 0 := by intro h; linarith
@@ -109,13 +107,11 @@ lemma abs_cotTau_le (y : ℝ) (hy : |y| ≤ 1 / 12) (p : ℕ × ℕ) :
     nlinarith
   · -- k + 1 ≥ 1
     have hA : |(1 / 4 - ((n : ℝ) + 1))⁻¹| ≤ (4 / 3) * (1 / ((n : ℝ) + 1)) := by
-      rw [abs_inv, ha]
-      rw [inv_le_iff_one_le_mul₀ (by positivity)]
+      rw [abs_inv, ha, inv_le_iff_one_le_mul₀ (by positivity)]
       field_simp
       linarith
     have hB : |(1 / 4 + ((n : ℝ) + 1))⁻¹| ≤ (4 / 3) * (1 / ((n : ℝ) + 1)) := by
-      rw [abs_inv, hb]
-      rw [inv_le_iff_one_le_mul₀ (by positivity)]
+      rw [abs_inv, hb, inv_le_iff_one_le_mul₀ (by positivity)]
       field_simp
       linarith
     have hu_le : 1 / ((n : ℝ) + 1) ≤ 1 := by
@@ -269,8 +265,7 @@ lemma hasSum_eulerG (z : ℝ) (hz : |z| ≤ 1 / 2) :
   have hpi : 0 < π := Real.pi_pos
   have hyb : |y| ≤ 1 / 12 := by simpa [hy] using abs_div_two_mul_pi_le z hz
   have h := (hasSum_pi_cot y hyb).mul_left (1 / π)
-  have harg : π * (1 / 4 - y) = π / 4 - z / 2 := by
-    rw [hy]; field_simp
+  have harg : π * (1 / 4 - y) = π / 4 - z / 2 := by rw [hy]; field_simp
   rw [harg] at h
   convert h using 1
   · funext k

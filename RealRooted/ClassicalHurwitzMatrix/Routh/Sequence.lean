@@ -100,10 +100,8 @@ theorem hurwitzLeadingPrincipal_routhPolynomialAt_det
   | zero => simp
   | succ n ih =>
       let pair := routhPair odd even k
-      have hpair : routhPair odd even (k + 1) = routhPairStep pair := by
-        simp [pair]
-      have hhead : pair.1.coeff 0 ≠ 0 := by
-        simpa [pair] using hodd 0 (by simp)
+      have hpair : routhPair odd even (k + 1) = routhPairStep pair := by simp [pair]
+      have hhead : pair.1.coeff 0 ≠ 0 := by simpa [pair] using hodd 0 (by simp)
       have hrec := hurwitzLeadingPrincipal_oddEvenPolynomial_det_succ_ratio
         pair.1 pair.2 hhead n
       have htail :

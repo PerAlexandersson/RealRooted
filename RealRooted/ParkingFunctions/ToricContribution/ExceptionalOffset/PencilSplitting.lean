@@ -254,8 +254,7 @@ private theorem integrableOn_exceptionalExteriorIntegrand
       (hexponent j hj) one_pos).const_mul _
   exact hsum.congr_fun (fun x hx => by
     have hxpos : 0 < x := lt_trans one_pos hx
-    rw [Polynomial.eval_eq_sum_range]
-    rw [Finset.sum_mul]
+    rw [Polynomial.eval_eq_sum_range, Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro j hj
     rw [Real.rpow_add hxpos, Real.rpow_natCast]
@@ -325,8 +324,7 @@ theorem exceptionalEulerInverse_pencil_signedMomentIdentity
   have hα : -1 < (ε : ℝ) - 1 / 2 := by linarith
   have hpCast : (p.natDegree : ℝ) ≤ m - 1 := by
     have hpOne : p.natDegree + 1 ≤ m := by lia
-    have hpOneCast : (p.natDegree : ℝ) + 1 ≤ m := by
-      exact_mod_cast hpOne
+    have hpOneCast : (p.natDegree : ℝ) + 1 ≤ m := by exact_mod_cast hpOne
     linarith
   have hγ₁p : c + p.natDegree < γ₁ := by
     dsimp only [c]
@@ -403,8 +401,7 @@ private theorem exists_interiorRootComplement
   refine ⟨s, ?_, ?_⟩
   · simpa only [interiorRootProduct, P, rootsI] using hs.symm
   · intro x hx0 hx1 hsx
-    have hsroot : s.IsRoot x := by
-      simpa only [Polynomial.IsRoot.def] using hsx
+    have hsroot : s.IsRoot x := by simpa only [Polynomial.IsRoot.def] using hsx
     have hsMem : x ∈ s.roots :=
       (Polynomial.mem_roots hs0).mpr hsroot
     have hroots : q.roots = rootsI + s.roots := by
@@ -522,8 +519,7 @@ private theorem exceptionalPencil_parameter_bounds
     {p : ℝ[X]} (hp : p.natDegree < m) :
     (ε : ℝ) + 1 / 2 + p.natDegree < γ₁ ∧
       (ε : ℝ) + 1 / 2 + p.natDegree < γ₂ := by
-  have hpCast : (p.natDegree : ℝ) + 1 ≤ m := by
-    exact_mod_cast (show p.natDegree + 1 ≤ m by lia)
+  have hpCast : (p.natDegree : ℝ) + 1 ≤ m := by exact_mod_cast (show p.natDegree + 1 ≤ m by lia)
   constructor <;> linarith
 
 /-- A density crossing makes the exterior integral of its linear test positive. -/
@@ -713,8 +709,7 @@ private theorem exceptionalPencil_count_false_of_density_ne_zero
     simpa only [test, P, Q, mul_one] using
       interiorRootProduct_signedIntegral_pos
         hQ hQOne hα 1 (by simp)
-  have htestDeg : test.natDegree < m := by
-    simpa only [test, P, Q] using hPdeg
+  have htestDeg : test.natDegree < m := by simpa only [test, P, Q] using hPdeg
   have hmoment := exceptionalEulerInverse_pencil_signedMomentIdentity
     m ε (a := a) (b := b) test hγ₁ hγ₂ htestDeg
   have hbounds := exceptionalPencil_parameter_bounds hγ₁ hγ₂ htestDeg
@@ -750,8 +745,7 @@ theorem exceptionalEulerInverse_pencil_card_roots_Ioo_ge_sub_one
   let Q := C a * exceptionalEulerInverse m ε γ₁ +
     C b * exceptionalEulerInverse m ε γ₂
   let P := interiorRootProduct Q
-  have hQOne : Q.eval 1 ≠ 0 := by
-    simpa only [Q] using hOne
+  have hQOne : Q.eval 1 ≠ 0 := by simpa only [Q] using hOne
   have hQ : Q ≠ 0 := fun hzero => hQOne (by simp [hzero])
   have hR₁One := exceptionalEulerInverse_eval_one_ne_zero m ε hm hγ₁
   have hR₂One := exceptionalEulerInverse_eval_one_ne_zero m ε hm hγ₂
@@ -806,8 +800,7 @@ theorem exceptionalEulerInverse_pencil_splits_of_eval_one_ne_zero
   let Q := C a * exceptionalEulerInverse m ε γ₁ +
     C b * exceptionalEulerInverse m ε γ₂
   let P := interiorRootProduct Q
-  have hQOne : Q.eval 1 ≠ 0 := by
-    simpa only [Q] using hOne
+  have hQOne : Q.eval 1 ≠ 0 := by simpa only [Q] using hOne
   have hQ : Q ≠ 0 := fun hzero => hQOne (by simp [hzero])
   have hPdeg : m - 1 ≤ P.natDegree := by
     rw [show P = interiorRootProduct Q by rfl,
@@ -852,8 +845,7 @@ private theorem exceptionalEulerInverse_pencil_splits_of_eval_one_eq_zero
   by_cases hQ : Q = 0
   · rw [hQ]
     exact Polynomial.Splits.zero
-  have hQOne : Q.eval 1 = 0 := by
-    simpa only [Q, R] using hOne
+  have hQOne : Q.eval 1 = 0 := by simpa only [Q, R] using hOne
   have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hε : 0 ≤ (ε : ℝ) := by positivity
   have hγ₁pos : 0 < γ₁ := by linarith

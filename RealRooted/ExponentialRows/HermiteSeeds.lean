@@ -74,8 +74,7 @@ private theorem hermiteHomogeneous_affine_degree_coeff (κ β : ℝ) (n : ℕ) :
       (q := hermiteHomogeneous (C κ + C β * X) X (n + 1))
     have hsecond : ((2 : ℝ[X]) * ((n + 1 : ℕ) : ℝ[X]) * X *
         hermiteHomogeneous (C κ + C β * X) X n).natDegree ≤ n + 1 := by
-      have hs : ((2 : ℝ[X]) * ((n + 1 : ℕ) : ℝ[X]) * X).natDegree ≤ 1 := by
-        compute_degree
+      have hs : ((2 : ℝ[X]) * ((n + 1 : ℕ) : ℝ[X]) * X).natDegree ≤ 1 := by compute_degree
       exact natDegree_mul_le.trans (by lia)
     constructor
     · rw [hermiteHomogeneous_add_two]

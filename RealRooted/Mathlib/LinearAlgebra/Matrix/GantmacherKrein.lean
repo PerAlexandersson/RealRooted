@@ -155,8 +155,7 @@ private lemma maxGenEigenspace_eq_span_of_eigenspace_eq_span
           rwa [← mul_apply_eq_comp, ← pow_succ]
         have hy_span : y ∈ ℝ ∙ v := ih hy_pow
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy_span
-        have hLy : L y = 0 := by
-          simpa [y, T, LinearMap.sub_apply] using hL x
+        have hLy : L y = 0 := by simpa [y, T, LinearMap.sub_apply] using hL x
         have hc_mul : c * L v = 0 := by
           calc
             c * L v = L (c • v) := by simp
@@ -716,8 +715,7 @@ theorem charpoly_splits_of_forall_compound_primitive
     rw [hmulti, Polynomial.roots_multiset_prod_X_sub_C]
   constructor
   · rw [Polynomial.splits_iff_card_roots, hroots]
-    have hdeg : A.charpoly.natDegree = n := by
-      simp
+    have hdeg : A.charpoly.natDegree = n := by simp
     simp [hdeg]
   · intro t ht
     rw [hroots] at ht

@@ -144,8 +144,7 @@ theorem coefficientNorm_eq_abs_constant_add (r : K) (p : K[X]) :
       simp only [mem_support_iff] at hi ⊢
       exact fun hz => hi (by simp [coeff_C, hi0, hz])
   rw [coefficientNorm_eq_sum (subset_insert 0 p.support), coefficientNorm_eq_sum hs]
-  have hc : (∑ i ∈ insert 0 p.support, if i = 0 then |p.coeff 0| else 0) = |p.coeff 0| := by
-    simp
+  have hc : (∑ i ∈ insert 0 p.support, if i = 0 then |p.coeff 0| else 0) = |p.coeff 0| := by simp
   rw [← hc, ← sum_add_distrib]
   apply sum_congr rfl
   intro i _

@@ -143,8 +143,7 @@ theorem reflect_derivative_of_reflect_eq {p : ℝ[X]} {N : ℕ} (hdeg : p.natDeg
   by_cases hj : j ≤ N
   · rw [revAt_le hj, coeff_derivative]
     have h1 : N - j + 1 = N + 1 - j := by lia
-    rw [h1, hsym j (by lia)]
-    rw [Nat.cast_sub hj]
+    rw [h1, hsym j (by lia), Nat.cast_sub hj]
     push_cast
     ring
   · rw [revAt_eq_self_of_lt (by lia), coeff_derivative]

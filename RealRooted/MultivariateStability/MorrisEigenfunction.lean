@@ -143,8 +143,7 @@ private theorem sum_partition_part_fin {N q : ℕ}
     (mu : N.Partition) (hmu : mu.parts.card ≤ q) :
     ∑ i : Fin q, mu.part i = N := by
   have hp := Nat.Partition.prefixSum_eq_sum_take_sort_parts mu q
-  have hlength : (mu.parts.sort (· ≥ ·)).length ≤ q := by
-    simpa using hmu
+  have hlength : (mu.parts.sort (· ≥ ·)).length ≤ q := by simpa using hmu
   rw [List.take_of_length_le hlength] at hp
   rw [Fin.sum_univ_eq_sum_range, show ∑ i ∈ Finset.range q, mu.part i =
     mu.prefixSum q from rfl, hp, ← Multiset.sum_coe, Multiset.sort_eq, mu.parts_sum]
@@ -479,8 +478,7 @@ private theorem morrisElementary_sub_msymm_mem_downsetLower {N q : ℕ}
     refine ⟨⟨mu, ?_, hlen⟩, ?_, rfl⟩
     · exact (Nat.Partition.mem_erase_dominanceDownset.mp hmu).le
     · exact Nat.Partition.mem_erase_dominanceDownset.mp hmu
-  · have hcard : Fintype.card (Fin q) < mu.parts.card := by
-      simpa using Nat.lt_of_not_ge hlen
+  · have hcard : Fintype.card (Fin q) < mu.parts.card := by simpa using Nat.lt_of_not_ge hlen
     rw [msymm_eq_zero_of_card_lt mu hcard]
     exact Submodule.zero_mem _
 

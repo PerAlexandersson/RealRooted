@@ -112,8 +112,7 @@ theorem row_strictInterl_perturbation {a b l : ℝ} (hb : 0 < b) (hl : 0 < l)
       · simp only [hm.natDegree_eq, (row_isMonicOfDegree a b l _).natDegree_eq]
       · intro r hr
         have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-        have hprev : (row a b l n).eval r ≠ 0 := by
-          exact fun he => row_noCommonRoot hb hl n r he hr
+        have hprev : (row a b l n).eval r ≠ 0 := by exact fun he => row_noCommonRoot hb hl n r he hr
         have hβ : 0 < b * (n + 1) * (n + 2 * l) := by positivity
         simp only [perturbation, row, eval_add, eval_sub, eval_mul, eval_X, eval_C,
           hr.eq_zero, mul_zero, zero_sub, add_zero]

@@ -43,8 +43,7 @@ theorem prod_sub_sign
         simp only [zero_add]
         have hfac : (0 : K) < x - a := by linarith
         nlinarith [hIH, hfac]
-      · rw [ite_eq_left hgt]
-        rw [Multiset.card_add, Multiset.card_singleton]
+      · rw [ite_eq_left hgt, Multiset.card_add, Multiset.card_singleton]
         have hfac : x - a < 0 := by linarith
         have hpow : (-1 : K) ^ (1 + (t.filter (fun ξ => x < ξ)).card) =
             -((-1 : K) ^ (t.filter (fun ξ => x < ξ)).card) := by

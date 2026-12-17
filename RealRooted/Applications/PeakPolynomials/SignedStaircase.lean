@@ -174,8 +174,7 @@ theorem signedVector_step {n m r : ℕ} {D U D' U' : ℕ → ℝ[X]}
       simp only [signedDown, signedUp, Nat.add_sub_cancel,
         show n + 1 - 2 = n - 1 by lia]
     ring
-  have hlen : (signedVector n m D U).length = 2 * m := by
-    simp [signedVector, two_mul]
+  have hlen : (signedVector n m D U).length = 2 * m := by simp [signedVector, two_mul]
   rw [← hlen]
   simp only [matPolyAction, thresholdMatrix, List.map_map,
     thresholdRow_one_action_eq_staircaseSum, Function.comp_def]

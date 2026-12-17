@@ -57,8 +57,7 @@ theorem dist_below_le_dist_above (hconv : ∀ i, gap g i ≤ gap g (i + 1))
     rw [sum_gap]
     congr 2
     lia
-  have hright : ∑ t ∈ range j, gap g (k + 1 + t) = g (k + 1 + j) - g (k + 1) := by
-    rw [sum_gap]
+  have hright : ∑ t ∈ range j, gap g (k + 1 + t) = g (k + 1 + j) - g (k + 1) := by rw [sum_gap]
   rw [← hleft, ← hright]
   refine Finset.sum_le_sum ?_
   exact fun t _ => hmono (by lia)

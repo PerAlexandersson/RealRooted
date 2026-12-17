@@ -44,8 +44,7 @@ private theorem generalizedGeometricPolynomial_eq_pow {β : ℝ} (hβ : 0 < β) 
     rw [generalizedGeometricPolynomial_succ, derivProductPow_succ, ← ih]
     change _ = betaProduct β (C β * X) (generalizedGeometricPolynomial β n)
     rw [betaProduct_C_mul_left, betaProduct_X_left]
-    have hb : C β * C β⁻¹ = (1 : ℝ[X]) := by
-      rw [← C_mul, mul_inv_cancel₀ hβ.ne', C_1]
+    have hb : C β * C β⁻¹ = (1 : ℝ[X]) := by rw [← C_mul, mul_inv_cancel₀ hβ.ne', C_1]
     linear_combination -(X * (X + 1) *
       (generalizedGeometricPolynomial β n).derivative) * hb
 

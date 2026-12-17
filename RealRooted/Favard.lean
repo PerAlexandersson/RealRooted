@@ -122,8 +122,7 @@ theorem rootMultiplicity_eq_one_of_favard
     (P n).rootMultiplicity r = 1 := by
   have hstrictInterl := favardInterlacing hrec hβ n
   have hnext_not_root := noCommonRoot_succ_of_favard hrec hβ n r hr
-  have hnext_mult : (P (n + 1)).rootMultiplicity r = 0 := by
-    simp_all
+  have hnext_mult : (P (n + 1)).rootMultiplicity r = 0 := by simp_all
   have hbound := (hstrictInterl.rootMultiplicity_bounds r).1
   have hpos : 0 < (P n).rootMultiplicity r :=
     (rootMultiplicity_pos hstrictInterl.1.1).mpr hr
@@ -156,8 +155,7 @@ theorem isSturmSeq_reverse_range_map_of_favard
   induction n with
   | zero => simp [IsSturmSeq]
   | succ n ih =>
-      have hdeg : (P n).natDegree + 1 = (P (n + 1)).natDegree := by
-        simp only [hrec.natDegree_eq]
+      have hdeg : (P n).natDegree + 1 = (P (n + 1)).natDegree := by simp only [hrec.natDegree_eq]
       have hinter := (favardInterlacing hrec hβ n).toInterlaces hdeg
       simpa [IsSturmSeq, List.range_succ] using And.intro hinter ih
 

@@ -192,8 +192,7 @@ theorem natDegree_of_constant_prefix_fixed_delay_recurrence
               _ = k / L + 1 := by rw [hn_eq, Nat.add_div_right k (by lia)]
               _ = 1 + k / L := Nat.add_comm _ _
           · lia
-        rw [hn_eq, hrec k, show k + L - 1 = n - 1 by lia]
-        rw [mul_assoc (C (b k)) X (P k)]
+        rw [hn_eq, hrec k, show k + L - 1 = n - 1 by lia, mul_assoc (C (b k)) X (P k)]
         rw [natDegree_pos_combo_eq_right_of_natDegree_le hpred
           ((hnonneg (n - 1)).pos_leadingCoeff (hne (n - 1)))
           ((hasNonnegCoeffs_X.mul (hnonneg k)).pos_leadingCoeff

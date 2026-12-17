@@ -212,8 +212,7 @@ theorem exists_outer_geometric_root_family_of_logConcave
     rcases Nat.eq_zero_or_pos i with rfl | hi0
     · simpa [hlo] using hs0sign
     · have hi_ne : i ≠ 0 := by lia
-      have hloi : lo i = upperDominanceRadius p c i := by
-        simp only [hlo, ite_eq_right hi_ne]
+      have hloi : lo i = upperDominanceRadius p c i := by simp only [hlo, ite_eq_right hi_ne]
       rw [hloi]
       exact hsign_upper i hi0 (by lia)
   have hloup : ∀ i, i < J → lo i < lowerDominanceRadius p c (i + 1) := by
@@ -221,8 +220,7 @@ theorem exists_outer_geometric_root_family_of_logConcave
     rcases Nat.eq_zero_or_pos i with rfl | hi0
     · simpa [hlo] using hs0lt
     · have hi_ne : i ≠ 0 := by lia
-      have hloi : lo i = upperDominanceRadius p c i := by
-        simp only [hlo, ite_eq_right hi_ne]
+      have hloi : lo i = upperDominanceRadius p c i := by simp only [hlo, ite_eq_right hi_ne]
       rw [hloi]
       exact upperDominanceRadius_lt_lowerDominanceRadius_succ
         (by linarith) hpos (by lia)
@@ -238,8 +236,7 @@ theorem exists_outer_geometric_root_family_of_logConcave
       rw [hlo0] at hxi
       linarith
     · have hi_ne : i ≠ 0 := by lia
-      have hloi : lo i = upperDominanceRadius p c i := by
-        simp only [hlo, ite_eq_right hi_ne]
+      have hloi : lo i = upperDominanceRadius p c i := by simp only [hlo, ite_eq_right hi_ne]
       rw [hloi] at hxi
       exact lt_trans (upperDominanceRadius_pos hc0 hpos (by lia)) hxi
   · intro i hi
@@ -326,8 +323,7 @@ theorem exists_top_geometric_root_family_of_logConcave
       rw [hhi]
       have hidx : i + (N - J) + 1 = N := by lia
       rwa [hidx]
-    · have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by
-        simp [hhiend, hilast]
+    · have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by simp [hhiend, hilast]
       rw [hhi]
       have hidx : i + (N - J) + 1 = N - J + i + 1 := by lia
       rw [hidx]
@@ -340,8 +336,7 @@ theorem exists_top_geometric_root_family_of_logConcave
       rw [hhi]
       have hidx : N - J + i = N - 1 := by lia
       rwa [hidx]
-    · have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by
-        simp [hhiend, hilast]
+    · have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by simp [hhiend, hilast]
       rw [hhi]
       exact upperDominanceRadius_lt_lowerDominanceRadius_succ
         (by linarith) hpos (by lia)
@@ -355,8 +350,7 @@ theorem exists_top_geometric_root_family_of_logConcave
     obtain ⟨-, hxi, -⟩ := hx i (by lia)
     obtain ⟨hxi1, -, -⟩ := hx (i + 1) hi
     have hilast : i + 1 ≠ J := by lia
-    have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by
-      simp [hhiend, hilast]
+    have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by simp [hhiend, hilast]
     rw [hhi] at hxi
     have hidx : N - J + (i + 1) = N - J + i + 1 := by lia
     rw [hidx] at hxi1

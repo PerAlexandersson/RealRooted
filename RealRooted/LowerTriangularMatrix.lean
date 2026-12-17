@@ -162,14 +162,12 @@ theorem mul_identity_of_isLowerTriangular [Semiring R]
     mul A identity = A := by
   funext i j
   rcases le_or_gt j i with hji | hij
-  · rw [mul_apply]
-    rw [Finset.sum_eq_single j]
+  · rw [mul_apply, Finset.sum_eq_single j]
     · simp
     · intro k hk hkj
       simp [identity, hkj]
     · exact fun hj => (hj (Finset.mem_Icc.mpr ⟨le_rfl, hji⟩)).elim
-  · rw [hA hij]
-    rw [mul_apply]
+  · rw [hA hij, mul_apply]
     apply Finset.sum_eq_zero
     intro k hk
     have hjk : j ≤ k := (Finset.mem_Icc.mp hk).1
@@ -181,14 +179,12 @@ theorem identity_mul_of_isLowerTriangular [Semiring R]
     mul identity A = A := by
   funext i j
   rcases le_or_gt j i with hji | hij
-  · rw [mul_apply]
-    rw [Finset.sum_eq_single i]
+  · rw [mul_apply, Finset.sum_eq_single i]
     · simp
     · intro k hk hki
       simp [identity, Ne.symm hki]
     · exact fun hi => (hi (Finset.mem_Icc.mpr ⟨hji, le_rfl⟩)).elim
-  · rw [hA hij]
-    rw [mul_apply]
+  · rw [hA hij, mul_apply]
     apply Finset.sum_eq_zero
     intro k hk
     have hjk : j ≤ k := (Finset.mem_Icc.mp hk).1
@@ -227,8 +223,7 @@ theorem mul_assoc [Semiring R] (A B C : LowerTriangularMatrix R) :
       rw [← Finset.Ico_add_one_right_eq_Icc j i]
       apply Finset.sum_congr rfl
       intro k _hk
-      rw [Finset.sum_mul]
-      rw [← Finset.Ico_add_one_right_eq_Icc k i]
+      rw [Finset.sum_mul, ← Finset.Ico_add_one_right_eq_Icc k i]
     _ = ∑ l ∈ Finset.Ico j (i + 1),
             ∑ k ∈ Finset.Ico j (l + 1), (A i l * B l k) * C k j := by
       rw [Finset.sum_Ico_Ico_comm]
@@ -236,8 +231,7 @@ theorem mul_assoc [Semiring R] (A B C : LowerTriangularMatrix R) :
       rw [← Finset.Ico_add_one_right_eq_Icc j i]
       apply Finset.sum_congr rfl
       intro l _hl
-      rw [Finset.mul_sum]
-      rw [← Finset.Ico_add_one_right_eq_Icc j l]
+      rw [Finset.mul_sum, ← Finset.Ico_add_one_right_eq_Icc j l]
       apply Finset.sum_congr rfl
       intro k _hk
       rw [_root_.mul_assoc]

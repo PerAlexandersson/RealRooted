@@ -96,8 +96,7 @@ theorem strictInterl_of_interlaces_eval_mul_nonpos {f g F : ℝ[X]}
       natDegree_sub_C_mul_eq_of_interlaces_degree_lower_bound hgf hdeg_lo δ
     have hG_sign : ∀ r, f.IsRoot r → (F - C δ * g).eval r * g.eval r < 0 := by
       intro r hr
-      have hg_ne : g.eval r ≠ 0 := by
-        exact fun hg_zero => hno r hr hg_zero
+      have hg_ne : g.eval r ≠ 0 := by exact fun hg_zero => hno r hr hg_zero
       simp only [eval_sub, eval_mul, eval_C]
       nlinarith [hsign r hr, sq_pos_iff.mpr hg_ne]
     have hG : StrictInterl f (F - C δ * g) := by

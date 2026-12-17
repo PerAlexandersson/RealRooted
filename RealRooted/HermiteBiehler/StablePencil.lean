@@ -180,15 +180,13 @@ theorem isUpperHalfPlaneStablePencil_of_strictInterl_of_natDegree_pos
     rw [Complex.inv_im]
     exact div_nonneg (neg_nonneg.mpr hratio)
       (Complex.normSq_nonneg (G / F))
-  have hinv_eq : (G / F)⁻¹ = F / G := by
-    field_simp
+  have hinv_eq : (G / F)⁻¹ = F / G := by field_simp
   rw [hinv_eq] at hinv_nonneg
   have hw_eq' : w = -F / G := by
     apply (eq_div_iff hG).2
     dsimp [F, G] at hzero ⊢
     linear_combination hzero
-  have hw_eq : w = -(F / G) := by
-    rwa [← neg_div]
+  have hw_eq : w = -(F / G) := by rwa [← neg_div]
   rw [hw_eq, Complex.neg_im] at hw
   linarith
 

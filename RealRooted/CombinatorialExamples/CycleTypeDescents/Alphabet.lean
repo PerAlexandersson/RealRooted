@@ -75,8 +75,7 @@ theorem brandenE_alphabetPolynomial (n : ℕ) (parts : Multiset ℕ) :
     have he := brandenE_choose_X_add_nat (n - σ.descentCount) (σ.descentCount + 1)
     have hn : (n - σ.descentCount) + (σ.descentCount + 1) = n + 1 := by lia
     rw [hn] at he
-    rw [he]
-    rw [mobiusTransform_X_pow n 1 0 1 1 hd]
+    rw [he, mobiusTransform_X_pow n 1 0 1 1 hd]
     simp only [map_one, map_zero, one_mul, add_zero]
     ring
   · simp [hσ]

@@ -342,8 +342,7 @@ theorem GLCN.elev {n : ℕ} {u : ℕ → ℝ} (h : GLCN n u) : GLCN (n + 1) (Eop
   · intro p hp
     by_cases hpn : n + 1 ≤ p
     · rw [Eop_zero_of_gt (j := p + 1) hz (by lia), mul_zero]; exact sq_nonneg _
-    have hpc : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by
-      rw [Nat.cast_sub (by lia)]; simp
+    have hpc : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by rw [Nat.cast_sub (by lia)]; simp
     have hnp : (p : ℝ) ≤ n := by exact_mod_cast (show p ≤ n by lia)
     have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp
     set x₀ : ℝ := if p = 1 then 0 else u (p - 2) with hx₀
@@ -386,8 +385,7 @@ theorem GLCN.elev {n : ℕ} {u : ℕ → ℝ} (h : GLCN n u) : GLCN (n + 1) (Eop
           have hq' : q = n + 1 := by lia
           subst hq'
           apply hne
-          have h5 : u n = 0 := by
-            by_contra h4; exact h1 ⟨by lia, by simpa using h4⟩
+          have h5 : u n = 0 := by by_contra h4; exact h1 ⟨by lia, by simpa using h4⟩
           unfold Eop; simp [h5]
         · intro h2
           apply hne
@@ -395,11 +393,9 @@ theorem GLCN.elev {n : ℕ} {u : ℕ → ℝ} (h : GLCN n u) : GLCN (n + 1) (Eop
           rw [h2]
           by_cases h3 : q = 0
           · subst h3; simp
-          · have : u (q - 1) = 0 := by
-              by_contra h4; exact h1 ⟨by lia, h4⟩
+          · have : u (q - 1) = 0 := by by_contra h4; exact h1 ⟨by lia, h4⟩
             rw [this]; simp
-    have hk' : k ≤ n + 1 := by
-      by_contra hkn; exact hk (Eop_zero_of_gt hz (by lia))
+    have hk' : k ≤ n + 1 := by by_contra hkn; exact hk (Eop_zero_of_gt hz (by lia))
     obtain ⟨α, hα1, hα2, hα3, hα4⟩ := wit i (by lia) hi
     obtain ⟨β, hβ1, hβ2, hβ3, hβ4⟩ := wit k hk' hk
     have hv : u (j - 1) ≠ 0 := hg.ne_zero_between hα4 hβ4 (by lia) (by lia)
@@ -440,8 +436,7 @@ theorem GLCN.reduce {n : ℕ} {u : ℕ → ℝ} (h : GLCN (n + 1) u) : GLCN n (D
   · intro p hp
     by_cases hpn : n ≤ p
     · rw [Dop_zero_of_gt (j := p + 1) hz (by lia), mul_zero]; exact sq_nonneg _
-    have hpc : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by
-      rw [Nat.cast_sub (by lia)]; simp
+    have hpc : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by rw [Nat.cast_sub (by lia)]; simp
     have hnp : (p : ℝ) + 1 ≤ n := by exact_mod_cast (show p + 1 ≤ n by lia)
     have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp
     have hD1 : Dop (n + 1) u (p - 1) =

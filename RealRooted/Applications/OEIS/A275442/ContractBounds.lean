@@ -34,8 +34,7 @@ theorem residual_gap_contract {k : ℝ} (hk : 1 < k) :
   have hminus : D * (1 - t - u) = 3 * k ^ 3 + 2 * k ^ 2 - 3 * k - 1 := by
     dsimp [D, t, u, dominantCoeff, residualCoeff, scale]
     field_simp; ring
-  have hp0 : 0 < k ^ 3 + 4 * k ^ 2 + k - 1 := by
-    nlinarith [pow_pos hk0 3]
+  have hp0 : 0 < k ^ 3 + 4 * k ^ 2 + k - 1 := by nlinarith [pow_pos hk0 3]
   have hm0 : 0 < 3 * k ^ 3 + 2 * k ^ 2 - 3 * k - 1 := by
     have hid : 3 * k ^ 3 + 2 * k ^ 2 - 3 * k - 1 =
         3 * (k - 1) ^ 3 + 11 * (k - 1) ^ 2 + 10 * (k - 1) + 1 := by ring

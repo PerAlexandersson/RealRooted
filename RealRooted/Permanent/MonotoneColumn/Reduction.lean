@@ -304,8 +304,7 @@ theorem columnPermanent_updateCol_stable_of_zeroOne_decreasing {m : ℕ}
         rw [Finset.sum_insert hrs, columnBase_add]
         exact (hterm r).add_right_of_left_stable hF ih
   let u : Fin (m + 1) → ℝ := ∑ r : Fin m, d r • q r
-  have huPencil : MvStablePencil F (columnBase A j u) := by
-    simpa [u] using hsum Finset.univ
+  have huPencil : MvStablePencil F (columnBase A j u) := by simpa [u] using hsum Finset.univ
   have hvEq : (fun i => u i + v (Fin.last m)) = v := by
     funext i
     have hdecomp := monotonePrefixCombination_eq v i

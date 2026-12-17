@@ -280,8 +280,7 @@ private lemma eigPairDerivLin_injective {m : ℕ}
   have hw₀_lin : M₀.toEuclideanLin w₀ = μ₀ • w₀ :=
     (toEuclideanLin_eq_smul_iff M₀ w₀ μ₀).mpr hw₀_eig
   have hsym : M₀.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM₀
-  have hnorm1 : ⟪w₀, w₀⟫_ℝ = 1 := by
-    rw [real_inner_self_eq_norm_sq, hw₀_norm, one_pow]
+  have hnorm1 : ⟪w₀, w₀⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hw₀_norm, one_pow]
   have hdlam0 : dlam = 0 := by
     have hsub : M₀.toEuclideanLin dw - μ₀ • dw = dlam • w₀ := sub_eq_zero.mp h1'
     have hcalc := congrArg (fun v ↦ ⟪w₀, v⟫_ℝ) hsub
@@ -389,8 +388,7 @@ private lemma exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
     Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin m)))
   let k : Fin m := Fin.cast (Fintype.card_fin m) (e.symm a).rev
   refine ⟨k, ?_⟩
-  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by
-    ext; simp [k]
+  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by ext; simp [k]
   rw [hcast, hM.eigenvaluesInc_rev_eq_eigenvalues₀, ← hM.eigenvalues_apply_equivOfCardEq,
     e.apply_symm_apply, hev]
 
@@ -532,8 +530,7 @@ private lemma exists_smooth_local_eigenpair {m : ℕ}
     refine Filter.eventually_of_mem
       (hι_contDiff.continuous.continuousAt.preimage_mem_nhds (Θ.open_target.mem_nhds hιM₀))
       fun M hM_mem ↦ ?_
-    have hright : eigAugMap m (g M) = ι M := by
-      simpa only [g, hΘ] using Θ.right_inv hM_mem
+    have hright : eigAugMap m (g M) = ι M := by simpa only [g, hΘ] using Θ.right_inv hM_mem
     have hfst : (g M).1 = M := congrArg Prod.fst hright
     have hsnd : eigMap m (g M) = (0, 0) := congrArg Prod.snd hright
     have heq1 := congrArg Prod.fst hsnd
@@ -635,8 +632,7 @@ theorem hasFDerivAt_eigenvaluesInc_of_hasFDerivAt {E : Type*}
   have hsym : M₀.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM₀
   have hw_lin : M₀.toEuclideanLin w = μ₀ • w :=
     (toEuclideanLin_eq_smul_iff M₀ w μ₀).mpr hw_eig
-  have hnorm1 : ⟪w, w⟫_ℝ = 1 := by
-    rw [real_inner_self_eq_norm_sq, hw_norm, one_pow]
+  have hnorm1 : ⟪w, w⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hw_norm, one_pow]
   have hlam_M₀ :
       HasFDerivAt lamMap
         (hellmannFeynmanCLM w (ContinuousLinearMap.id ℝ (Matrix (Fin m) (Fin m) ℝ))) M₀ := by

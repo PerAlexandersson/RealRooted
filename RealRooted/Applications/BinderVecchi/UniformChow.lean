@@ -136,8 +136,7 @@ theorem isPFPolynomial_chowUniform {r n : ℕ} (hr : 1 ≤ r) (hrn : r ≤ n) :
     simp [DerangementTransform.transform_C_mul]
   have := isPF_chowS_head hscaled
   rw [hP] at this
-  rw [chowUniform, Nat.add_sub_cancel]
-  rw [add_comm]
+  rw [chowUniform, Nat.add_sub_cancel, add_comm]
   exact this
 
 /-- The augmented Chow polynomial of `U_{r,n}` is a Pólya frequency polynomial. -/

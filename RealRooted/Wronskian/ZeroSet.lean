@@ -151,8 +151,7 @@ theorem StrictInterl.coeff_zero_mul_coeff_one_eq_iff_C_mul {f g : ℝ[X]}
     simp [← coeff_zero_eq_eval_zero, coeff_derivative]
   constructor
   · intro hcoeff
-    have hzero : (wronskian f g).eval 0 = 0 := by
-      rw [heval, hcoeff, sub_self]
+    have hzero : (wronskian f g).eval 0 = 0 := by rw [heval, hcoeff, sub_self]
     rcases (hfg.wronskian_eval_eq_zero_iff hfpos hgpos 0).mp hzero with hW | hroot
     · exact Polynomial.exists_C_mul_eq_of_wronskian_eq_zero hfg.1.1 hW
     · exact (hf0 (by simpa only [IsRoot.def, ← coeff_zero_eq_eval_zero] using hroot.1)).elim

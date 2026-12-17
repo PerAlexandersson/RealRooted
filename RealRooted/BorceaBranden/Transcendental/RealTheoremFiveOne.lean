@@ -70,8 +70,7 @@ theorem complexifyMv_realGlue
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro α _hα
-  rw [map_sum]
-  rw [MvPolynomial.support_map_of_injective _ Complex.ofRealHom.injective]
+  rw [map_sum, MvPolynomial.support_map_of_injective _ Complex.ofRealHom.injective]
   apply Finset.sum_congr rfl
   intro γ _hγ
   rw [MvPolynomial.map_monomial]
@@ -208,8 +207,7 @@ private theorem isRealStableLimit_of_cofinal_realGlue
     obtain ⟨B, C, m₀, hB⟩ :=
       exists_norm_eval_le_exp_sq (fun e => (realSeriesCoeff P e : ℂ)) κ fc
         hcoef hκt hcst
-    have he₀ : realSeriesCoeff P e₀ ≠ 0 := by
-      simpa [e₀, realSeriesCoeff] using hγ₀
+    have he₀ : realSeriesCoeff P e₀ ≠ 0 := by simpa [e₀, realSeriesCoeff] using hγ₀
     have hev : ∀ᶠ m in atTop, κ m e₀ ∈ Set.Ioo (1 / 2 : ℝ) 2 :=
       (hκt e₀).eventually (Ioo_mem_nhds (by norm_num) (by norm_num))
     obtain ⟨m₁, hm₁⟩ := eventually_atTop.mp hev

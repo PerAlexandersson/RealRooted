@@ -201,8 +201,7 @@ theorem variableLastRowMatrix_action {m n : ℕ}
     simp only [G, Matrix.of_apply, Matrix.mulVec, dotProduct, Fin.lastCases_last]
     rw [Fin.sum_univ_castSucc]
     simp only [Fin.lastCases_castSucc, Fin.lastCases_last, one_mul]
-    rw [Finset.mul_sum]
-    rw [add_comm]
+    rw [Finset.mul_sum, add_comm]
     congr 1
     apply Finset.sum_congr rfl
     intro j _

@@ -68,13 +68,11 @@ theorem tendsto_coeff_of_tendstoLocallyUniformly_tsum
   intro ε hε
   let K : Set (τ → ℂ) := Metric.closedBall 0 1
   have hK : IsCompact K := isCompact_closedBall 0 1
-  have hc : Summable fun e : τ →₀ ℕ => ‖c e‖ := by
-    simpa using hsum (fun _ => 1)
+  have hc : Summable fun e : τ →₀ ℕ => ‖c e‖ := by simpa using hsum (fun _ => 1)
   have hterm : ∀ e (x : τ → ℂ), x ∈ K →
       ‖c e * ∏ i, x i ^ e i‖ ≤ ‖c e‖ := by
     intro e x hx
-    have hxnorm : ‖x‖ ≤ 1 := by
-      simpa only [K, Metric.mem_closedBall, dist_zero_right] using hx
+    have hxnorm : ‖x‖ ≤ 1 := by simpa only [K, Metric.mem_closedBall, dist_zero_right] using hx
     have hxi : ∀ i, ‖x i‖ ≤ 1 := fun i => (norm_le_pi_norm x i).trans hxnorm
     rw [norm_mul, norm_prod]
     have hp : ∏ i, ‖x i ^ e i‖ ≤ 1 := by
@@ -113,8 +111,7 @@ theorem tendsto_coeff_of_tendstoLocallyUniformly_tsum
     intro x hx
     have hxK : x ∈ K := by
       change x ∈ Metric.closedBall 0 1
-      rw [Metric.mem_closedBall, dist_zero_right]
-      rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+      rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (by norm_num)]
       exact fun i => (hx i).le
     have hkx := hk x hxK
     have hsx := hs (s ∪ {m}) (Finset.subset_union_left) x hxK

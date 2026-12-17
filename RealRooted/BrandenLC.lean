@@ -333,8 +333,7 @@ private lemma good_wH : ∀ (n : ℕ) (H : ℝ[X]), H.natDegree = n → H.Splits
         rw [← C_mul]
         field_simp [hr0.ne]
         simp
-      have hC' : C (1 / r) * (-C r) = (-1 : ℝ[X]) := by
-        simpa using hC
+      have hC' : C (1 / r) * (-C r) = (-1 : ℝ[X]) := by simpa using hC
       rw [map_neg]
       linear_combination (X * H₁) * hC'
     set c := Real.sqrt (-1 / r)
@@ -656,8 +655,7 @@ private lemma wcat_eq (k : ℕ) :
       have hsym : (2 * (i + 1)).choose i = (2 * (i + 1)).choose (i + 1 + 1) := by
         rw [← Nat.choose_symm (by lia : i ≤ 2 * (i + 1))]
         congr 1; lia
-      rw [(by ring : i + 1 + (i + 1) = 2 * (i + 1)), hsym]
-      rw [← hc]
+      rw [(by ring : i + 1 + (i + 1) = 2 * (i + 1)), hsym, ← hc]
       push_cast
       ring
   · have h1 : ¬ 2 ∣ 2 * j + 1 := by lia

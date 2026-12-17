@@ -57,8 +57,7 @@ private theorem exists_derivative_row_one_factor {c : ℝ}
     dsimp [p]
     rw [natDegree_derivative, (row_natDegree_leadingCoeff _ _).1]
   have hlc : p.leadingCoeff = 24 := by
-    rw [leadingCoeff, hd]
-    rw [coeff_derivative]
+    rw [leadingCoeff, hd, coeff_derivative]
     norm_num only [Nat.cast_ofNat, Nat.reduceAdd]
     rw [← show (row (2 * c - 1) 1).natDegree = 4 from
       (row_natDegree_leadingCoeff _ _).1, coeff_natDegree,
@@ -274,8 +273,7 @@ private theorem card_roots_filter_lt_eq_two_of_signs {P : ℝ[X]} (hs : P.Splits
   have hfilters : P.roots.filter (· ≤ -1) = P.roots.filter (· < -1) := by
     apply Multiset.filter_congr
     intro x hx
-    have hxne : x ≠ -1 := by
-      exact fun heq => hPm.ne' (heq ▸ (mem_roots hne).mp hx)
+    have hxne : x ≠ -1 := by exact fun heq => hPm.ne' (heq ▸ (mem_roots hne).mp hx)
     exact ⟨fun h => lt_of_le_of_ne h hxne, fun h => h.le⟩
   rw [hfilters, hdeg] at hpartition
   have htwo : (P.roots.filter (· < -1)).card ≤ 2 := by lia

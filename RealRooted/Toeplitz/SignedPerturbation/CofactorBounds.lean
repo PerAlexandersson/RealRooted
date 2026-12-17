@@ -43,8 +43,7 @@ theorem sum_abs_coeff_inv_le {C : PowerSeries ℝ} (h0 : PowerSeries.constantCoe
   obtain ⟨b, hb⟩ : ∃ b : ℕ → ℝ, ∀ k, b k = PowerSeries.coeff k C⁻¹ := ⟨_, fun _ => rfl⟩
   obtain ⟨a, ha⟩ : ∃ a : ℕ → ℝ, ∀ k, a k = PowerSeries.coeff k C := ⟨_, fun _ => rfl⟩
   simp only [← hb]
-  have hb0 : b 0 = 1 := by
-    simp [hb, PowerSeries.coeff_zero_eq_constantCoeff_apply, h0]
+  have hb0 : b 0 = 1 := by simp [hb, PowerSeries.coeff_zero_eq_constantCoeff_apply, h0]
   have hrec : ∀ n, b (n + 1) = -∑ ℓ ∈ Finset.range (n + 1), a (ℓ + 1) * b (n - ℓ) := by
     intro n; simp only [hb, ha]; exact coeff_succ_inv_eq h0 n
   simp only [← ha] at hH

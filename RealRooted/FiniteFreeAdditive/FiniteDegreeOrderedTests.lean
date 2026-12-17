@@ -113,8 +113,7 @@ private theorem eval_complexDifferentialOperator_X_add_C_pow
       Polynomial.taylor w ((X : ℂ[X]) ^ N) := by
     simp [Polynomial.taylor_apply]
   rw [hshift, complexDifferentialOperator_taylor]
-  have hpow : ((X : ℂ[X]) ^ N) = complexify ((X : ℝ[X]) ^ N) := by
-    simp [complexify]
+  have hpow : ((X : ℂ[X]) ^ N) = complexify ((X : ℝ[X]) ^ N) := by simp [complexify]
   rw [hpow, complexDifferentialOperator_complexify]
   simp [finiteDifferentialTest, Polynomial.taylor_apply, Polynomial.eval_comp]
 
@@ -147,8 +146,7 @@ private theorem algebraicSymbol_differentialPencilDegreeBoxMap_stable
   have hw : w = fun _ : Fin 1 ↦ w 0 := by
     funext i
     rw [Subsingleton.elim i 0]
-  rw [hw]
-  rw [eval_differentialPencilDegreeBoxMap_shiftedBoxPolynomial]
+  rw [hw, eval_differentialPencilDegreeBoxMap_shiftedBoxPolynomial]
   have himsum : 0 < (x 0 + w 0).im := by
     dsimp [x, w]
     exact add_pos (hz (Sum.inl 0)) (hz (Sum.inr 0))

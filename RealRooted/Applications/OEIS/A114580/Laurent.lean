@@ -190,8 +190,7 @@ theorem coeff_coeff_logarithmSeries_succ {k : ℕ} (hk : k ≠ 0) (n : ℕ) :
     coeff_pointingModel_eq_pointingCoefficient, pointingCoefficient]
   simp_rw [logarithmTerm_eq_pointingTerm n _ k hk]
   rw [Finset.sum_range_succ]
-  have he : pointingTerm n (n + 1) k = 0 := by
-    simp [pointingTerm, hk]
+  have he : pointingTerm n (n + 1) k = 0 := by simp [pointingTerm, hk]
   rw [he, add_zero]
 
 /-- The constant parameter coefficient of the logarithm is one in every positive time degree. -/

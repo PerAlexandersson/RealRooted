@@ -393,8 +393,7 @@ private theorem product_apply_of_isLeftProductionArray
         exact product_apply_from_start ha n n s (len + 1) j le_rfl hij hjlen
       · have hsi' : s + 1 ≤ i := by lia
         by_cases hjrow : j ≤ n + i
-        · rw [product_succ, LowerTriangularMatrix.mul_apply]
-          rw [Finset.sum_eq_single (n + i)]
+        · rw [product_succ, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single (n + i)]
           · rw [factor_apply_tail q n s (n + i) (n + i) (by lia)]
             simp only [ite_true, one_mul]
             exact ih (s + 1) i j hsi' hij (by lia)
@@ -422,8 +421,7 @@ private theorem product_apply_eq_zero_of_lt
         simpa [show n + s ≠ j by lia] using
           product_apply_prefix q n s (len + 1) (n + s) j hji
       · have hsi' : s + 1 ≤ i := by lia
-        rw [product_succ, LowerTriangularMatrix.mul_apply]
-        rw [Finset.sum_eq_single (n + i)]
+        rw [product_succ, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single (n + i)]
         · rw [factor_apply_tail q n s (n + i) (n + i) (by lia)]
           simp only [ite_true, one_mul]
           exact ih (s + 1) i j hsi' hji (by lia)

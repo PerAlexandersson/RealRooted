@@ -85,8 +85,7 @@ theorem production_eq_toeplitz_mul_oneToeplitz (d K : ℕ → ℝ) :
   by_cases hkn : k ≤ n
   · cases k with
     | zero =>
-        rw [production, ite_eq_left rfl, LowerTriangularMatrix.mul_apply]
-        rw [Finset.sum_eq_single 0]
+        rw [production, ite_eq_left rfl, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single 0]
         · simp [lowerToeplitz, oneToeplitz, toeplitz_apply]
         · intro b hb hb0
           simp [lowerToeplitz, oneToeplitz,
@@ -96,8 +95,7 @@ theorem production_eq_toeplitz_mul_oneToeplitz (d K : ℕ → ℝ) :
         rw [production, ite_eq_right (Nat.succ_ne_zero k), ite_eq_left hkn,
           LowerTriangularMatrix.mul_apply]
         simp only [lowerToeplitz, toeplitz_apply]
-        rw [← Finset.Ico_add_one_right_eq_Icc]
-        rw [Finset.sum_Ico_eq_sum_range]
+        rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
         have hsize : n + 1 - (k + 1) = n - (k + 1) + 1 := by lia
         rw [hsize]
         rw [PowerSeries.coeff_mul,
@@ -461,8 +459,7 @@ theorem recurrence_splits_and_roots_nonpos
       ∑ j ∈ Finset.range (m + 1), Dcoeff j * Q (m - j) = Ecoeff m := by
     apply (BrandenLeite.mk_mul_mk_eq_mk_iff Dcoeff Q Ecoeff).mp
     rwa [hDcoeff, hQseries, hEcoeff]
-  have hDcoeffZero : Dcoeff 0 = 1 := by
-    simp [Dcoeff, hD₀zero, hLzero]
+  have hDcoeffZero : Dcoeff 0 = 1 := by simp [Dcoeff, hD₀zero, hLzero]
   have hPQ : P = Q :=
     BrandenLeite.eq_of_finite_denominator_numerator hDcoeffZero
       (by simpa [Dcoeff, Ecoeff] using hrec) hQrec

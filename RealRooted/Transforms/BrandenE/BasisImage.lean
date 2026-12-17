@@ -159,8 +159,7 @@ theorem brandenBasisImage_reflect :
           have hkn : k ≤ n := by lia
           rw [brandenBasisImage_succ_succ, brandenEulerStep_comp_reflect,
             ih k hkn, brandenEulerStep_C_mul]
-          rw [show 1 - (0 : R) = 1 by ring]
-          rw [← brandenBasisImage_succ_same n (n - k) (by lia)]
+          rw [show 1 - (0 : R) = 1 by ring, ← brandenBasisImage_succ_same n (n - k) (by lia)]
           rw [show n + 1 - (k + 1) = n - k by lia]
           rw [show (-1 : R) ^ (n + 1) = -((-1 : R) ^ n) by ring, map_neg]
           ring
@@ -215,8 +214,7 @@ theorem brandenEulerStep_degree_pos {r : ℝ} {p : ℝ[X]} {n : ℕ}
             · compute_degree
             · rw [p.natDegree_derivative, hdeg]
           _ = n + 1 := by lia
-  have hp_top : 0 < p.coeff n := by
-    rwa [← hdeg]
+  have hp_top : 0 < p.coeff n := by rwa [← hdeg]
   have hp_above : p.coeff (n + 1) = 0 :=
     coeff_eq_zero_of_natDegree_lt (by rw [hdeg]; lia)
   have hcoeff : 0 < (brandenEulerStep r p).coeff (n + 1) := by

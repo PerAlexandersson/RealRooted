@@ -119,8 +119,7 @@ private theorem exists_series_cubic :
   have hH : d⁄dX (X * geom) = geom ^ 2 := by
     simp only [Derivation.leibniz, derivative_geom, smul_eq_mul, derivative_X, mul_one]
     linear_combination (-geom) * one_sub_mul_geom
-  have hσH : subst S (X * geom) = S * J := by
-    rw [← coe_substAlgHom hSs, ← hσ, map_mul, hσX]
+  have hσH : subst S (X * geom) = S * J := by rw [← coe_substAlgHom hSs, ← hσ, map_mul, hσX]
   refine ⟨J, ?_, ?_, ?_⟩
   · linear_combination J ^ 3 * e1 - (J * ((1 - S) * J + 1) - (((1 - S) * J) ^ 2 +
       (1 - S) * J + 1) - X * J * ((1 - S) * J + 1) - c * X * J ^ 2) * hJ
@@ -410,8 +409,7 @@ private theorem exists_series_gammaPolynomial : ∃ G : (Polynomial ℝ)⟦X⟧,
     push_cast
     ring
   refine ⟨X * ev J, ?_, ?_, ?_, ?_⟩
-  · have e : J = 1 + X * J + C sA * X * J ^ 2 + C sA * X * J ^ 3 := by
-      linear_combination hJ
+  · have e : J = 1 + X * J + C sA * X * J ^ 2 + C sA * X * J ^ 3 := by linear_combination hJ
     have := congrArg ev e
     simp only [ev_add, ev_mul, pow_succ, pow_zero, ev_one, ev_X, ev_C_sA] at this
     conv_lhs => rw [this]

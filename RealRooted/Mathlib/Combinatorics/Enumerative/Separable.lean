@@ -340,8 +340,7 @@ private theorem step_sum {α : Type*} [LinearOrder α] (f : ℕ → α) (n : ℕ
   have hlow : ∀ i, i < m' → f i < f n := by
     intro i hi
     grind
-  have hbm : b < m' := by
-    grind
+  have hbm : b < m' := by grind
   refine ⟨m', by lia, by lia, Or.inl fun i j hi hj hjn => ?_⟩
   grind
 

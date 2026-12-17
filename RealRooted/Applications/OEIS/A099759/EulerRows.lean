@@ -182,8 +182,7 @@ theorem interiorRow_hasNonnegCoeffs (n : ℕ) : HasNonnegCoeffs (interiorRow n) 
 theorem interiorRow_two : interiorRow 2 = C 4 := by
   have he := interiorRow_succ (n := 1) (by decide)
   have hr1 : row 1 = 1 + X := by simp [row]
-  have h1 : interiorRow 1 = 0 := by
-    rw [interiorRow, hr1, pow_one, add_sub_cancel_right, divX_one]
+  have h1 : interiorRow 1 = 0 := by rw [interiorRow, hr1, pow_one, add_sub_cancel_right, divX_one]
   rw [h1] at he
   norm_num [map_ofNat] at he ⊢
   exact he

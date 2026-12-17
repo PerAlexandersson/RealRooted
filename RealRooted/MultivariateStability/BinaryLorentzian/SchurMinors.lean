@@ -107,8 +107,7 @@ theorem hsymm_surjective_of_isAlgClosed {K : Type*} [Field K] [IsAlgClosed K] (n
   have hP_lc : P.leadingCoeff = 1 := by
     rw [Polynomial.leadingCoeff, hP_deg, hP_coeff_le n le_rfl, Nat.sub_self, hA0]
   have hsplit : P.Splits := IsAlgClosed.splits P
-  have hcard_roots : P.roots.card = n := by
-    rw [Polynomial.splits_iff_card_roots.mp hsplit, hP_deg]
+  have hcard_roots : P.roots.card = n := by rw [Polynomial.splits_iff_card_roots.mp hsplit, hP_deg]
   have hesymm : ∀ j ≤ n, (-1 : K) ^ j * P.roots.esymm j = PowerSeries.coeff j A := by
     intro j hj
     have hvieta := Polynomial.coeff_eq_esymm_roots_of_splits hsplit (k := n - j)
@@ -507,8 +506,7 @@ theorem minor_toeplitzMatrix_eq_skewSchurPoly {d a r i : ℕ} (F : MvPolynomial 
     ext p q
     simp only [Matrix.map_apply, Matrix.submatrix_apply, Matrix.smul_apply, Matrix.of_apply,
       smul_eq_mul, toeplitzMatrix_apply]
-    have hb_le : i + (J q).1 - (I p).1 ≤ d := by
-      have h1 := (I p).2; have h2 := (J q).2; lia
+    have hb_le : i + (J q).1 - (I p).1 ≤ d := by have h1 := (I p).2; have h2 := (J q).2; lia
     change (normCoeffNat d F (i + (J q).1 - (I p).1) : ℂ) = _
     rw [hz _ hb_le]
     congr 3

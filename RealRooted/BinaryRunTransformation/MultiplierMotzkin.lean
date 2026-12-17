@@ -319,10 +319,8 @@ theorem motzkinWeightedRow_strictInterl_succ {γ : ℕ → ℝ}
   rcases lt_or_ge n 3 with hn | hn
   · have h0 := hpos 0
     have h1 := hpos 1
-    have hc2 : completeMatchingCount 2 1 = 1 := by
-      norm_num [completeMatchingCount, Nat.factorial]
-    have hc3 : completeMatchingCount 3 1 = 3 := by
-      norm_num [completeMatchingCount, Nat.factorial]
+    have hc2 : completeMatchingCount 2 1 = 1 := by norm_num [completeMatchingCount, Nat.factorial]
+    have hc3 : completeMatchingCount 3 1 = 3 := by norm_num [completeMatchingCount, Nat.factorial]
     have hc1 : completeMatchingCount 1 1 = 0 := completeMatchingCount_eq_zero (by norm_num)
     have hR0 : motzkinWeightedRow γ 0 = C (γ 0) := by
       rw [motzkinWeightedRow, motzkinWeightedInput_of_le_three γ (by norm_num),
@@ -411,10 +409,8 @@ theorem motzkinWeightedRow_inv_ascPochhammer_succ_strictInterl {α : ℝ} (hα :
   have hδpos : ∀ m, 0 < δ m := fun m => inv_pos.mpr (ascPochhammer_pos m (α + 1) hα1)
   rcases lt_or_ge n 4 with hn | hn
   · have hc1 : completeMatchingCount 1 1 = 0 := completeMatchingCount_eq_zero (by norm_num)
-    have hc2 : completeMatchingCount 2 1 = 1 := by
-      norm_num [completeMatchingCount, Nat.factorial]
-    have hc3 : completeMatchingCount 3 1 = 3 := by
-      norm_num [completeMatchingCount, Nat.factorial]
+    have hc2 : completeMatchingCount 2 1 = 1 := by norm_num [completeMatchingCount, Nat.factorial]
+    have hc3 : completeMatchingCount 3 1 = 3 := by norm_num [completeMatchingCount, Nat.factorial]
     have hγ0 : γ 0 = 1 := by simp [hγ]
     have hδ0 : δ 0 = 1 := by simp [hδ]
     have hγ1 : γ 1 = α⁻¹ := by simp [hγ]

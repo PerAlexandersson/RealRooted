@@ -73,8 +73,7 @@ private lemma powerDerivativeShift_source_degree_leadingCoeff
   have hr_ne : r ≠ 0 := mul_ne_zero (pow_ne_zero m X_ne_zero) hf
   have hr_degree : r.natDegree = f.natDegree + m := by
     simp [r, natDegree_mul (pow_ne_zero m X_ne_zero) hf, Nat.add_comm]
-  have hr_leadingCoeff : r.leadingCoeff = f.leadingCoeff := by
-    simp [r]
+  have hr_leadingCoeff : r.leadingCoeff = f.leadingCoeff := by simp [r]
   let q : ℝ[X] := C c * r + r.derivative
   have hq : q = C c * tDeriv (-c⁻¹) r := by
     change C c * r + r.derivative = C c * tDeriv (-c⁻¹) r
@@ -120,8 +119,7 @@ theorem powerDerivativeShift_ne_zero {f : ℝ[X]} (hf : f ≠ 0)
     powerDerivativeShift m c f ≠ 0 := by
   have hfactor : ((f.natDegree + m).descFactorial m : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.descFactorial_pos.mpr (by lia)).ne'
-  rw [← leadingCoeff_ne_zero]
-  rw [leadingCoeff_powerDerivativeShift hf m hc]
+  rw [← leadingCoeff_ne_zero, leadingCoeff_powerDerivativeShift hf m hc]
   exact mul_ne_zero (mul_ne_zero hc hfactor) (leadingCoeff_ne_zero.mpr hf)
 
 /-- For positive shift parameter, the power derivative shift preserves a

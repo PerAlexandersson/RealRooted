@@ -112,8 +112,7 @@ theorem endpoint_bound_of_betaProduct_self_test {β e ε : ℝ} (hβ : 0 < β)
     intro h
     apply hg
     simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree h
-  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by
-    rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
+  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
   have hw' : (X * (X + 1) : ℝ[X]).derivative.eval e = ε := by
     rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> norm_num [derivative_mul]
   have hε : ε ^ 2 = 1 := by rcases he with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> norm_num

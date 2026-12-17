@@ -140,8 +140,7 @@ theorem barrierLine_antitoneOn_of_aboveRoots {m : ℕ}
   apply antitoneOn_of_deriv_nonpos (convex_Ici 0) hcont
     (by simpa only [interior_Ici] using hdiff)
   intro t ht
-  have ht' : t ∈ Set.Ioi (0 : ℝ) := by
-    simpa only [interior_Ici] using ht
+  have ht' : t ∈ Set.Ioi (0 : ℝ) := by simpa only [interior_Ici] using ht
   exact (barrierLine_deriv_signs hstable habove i j ht'.le).1
 
 /-- The MSS barrier is convex along every nonnegative coordinate direction. -/
@@ -181,8 +180,7 @@ theorem barrierLine_convexOn_of_aboveRoots {m : ℕ}
     (by simpa only [interior_Ici] using hdiff)
     (by simpa only [interior_Ici] using hdiff2)
   intro t ht
-  have ht' : t ∈ Set.Ioi (0 : ℝ) := by
-    simpa only [interior_Ici] using ht
+  have ht' : t ∈ Set.Ioi (0 : ℝ) := by simpa only [interior_Ici] using ht
   have hsign := barrierLine_deriv_signs hstable habove i j ht'.le
   have hfun : deriv R = deriv (barrierLine i j p z) := by rw [hline]
   change 0 ≤ deriv (deriv R) t

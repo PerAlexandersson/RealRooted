@@ -160,8 +160,7 @@ theorem hermiteBiehlerForwardPos_of_natDegree_le_one {f g : ℝ[X]}
   · have hd₀ : f.natDegree = 0 := by lia
     have hgr : g.roots = 0 := by
       obtain ⟨_, _, ss, rs, _, _, hsseq, hrseq, hshape⟩ := hpq
-      have hfcard : f.roots.card = 0 := by
-        rw [Polynomial.splits_iff_card_roots.mp hfs, hd₀]
+      have hfcard : f.roots.card = 0 := by rw [Polynomial.splits_iff_card_roots.mp hfs, hd₀]
       simp_all
     intro z hz hroot
     rw [eval_hermiteBiehlerPolynomial, eval_complexify_eq_prod hfs, eval_complexify_eq_prod hgs,

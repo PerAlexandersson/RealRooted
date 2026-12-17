@@ -29,8 +29,7 @@ theorem roots_reciprocalShift_eq
   rw [reciprocalShift_eq_X_pow_mul_reverse hdegree]
   have hpow : (X ^ (D - p.natDegree) : ℝ[X]) ≠ 0 :=
     pow_ne_zero _ X_ne_zero
-  have hreverse : p.reverse ≠ 0 := by
-    rwa [Ne, Polynomial.reverse_eq_zero]
+  have hreverse : p.reverse ≠ 0 := by rwa [Ne, Polynomial.reverse_eq_zero]
   rw [Polynomial.roots_mul (mul_ne_zero hpow hreverse), Polynomial.roots_X_pow,
     Multiset.nsmul_singleton, Polynomial.roots_reverse_eq_filter_map_inv hp_ne hp_splits]
 

@@ -78,8 +78,7 @@ theorem shiftedJacobi_collocationMatrix_offdiag
           (quasiJacobiPolynomial q α β τ)).eval (x i) := by rw [hv]
       _ = e * p.eval (x i) :=
         eval_positiveJacobiOperator_quasiJacobiPolynomial_at_root (hroot i)
-  rw [Lagrange.collocationMatrix, eval_positiveJacobiOperator, hb1, hb2]
-  rw [← hv]
+  rw [Lagrange.collocationMatrix, eval_positiveJacobiOperator, hb1, hb2, ← hv]
   change -(σ * ((v.derivative.derivative.eval (x i) - 2 * d i / s) /
       (s * d j)) + ρ * (d i / (s * d j))) =
     e * p.eval (x i) / (s * d j) +

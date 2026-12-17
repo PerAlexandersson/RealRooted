@@ -62,8 +62,7 @@ theorem reverse_roots_esymm_eq_coeff_div
       (DegreeDropReversal.reverse_ne_zero_of_coeff_zero_ne h0) hkq,
       hqcoeff, hqlc]
   · have hkn : p.natDegree < k := Nat.lt_of_not_ge hk
-    have hcard : p.reverse.roots.card < k := by
-      rwa [← hqsplit.natDegree_eq_card_roots, hqdeg]
+    have hcard : p.reverse.roots.card < k := by rwa [← hqsplit.natDegree_eq_card_roots, hqdeg]
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt hkn]
     simp only [mul_zero, zero_div]
     simp [Multiset.esymm, Multiset.powersetCard_eq_empty k hcard]
@@ -410,8 +409,7 @@ private lemma lagrange_im_coeff_eval_sq {s : Finset ℂ} {z r : ℂ}
   · by_cases hrstar : r = star z
     · subst r
       rw [heval_zero (hstar z hz) (Ne.symm hzstar)]
-      have hevalstar : f.eval (star (star z)) = 1 := by
-        simpa only [star_star] using heval_one
+      have hevalstar : f.eval (star (star z)) = 1 := by simpa only [star_star] using heval_one
       rw [hevalstar]
       simp only [star_one, zero_sub, or_true, ite_true]
       convert hconst using 1
@@ -432,11 +430,9 @@ theorem splits_iff_hermiteMatrix_posSemidef {p : ℝ[X]} (hp : p.Monic) :
     apply splits_of_all_roots_real
     intro z hz
     by_contra hzreal
-    have hzmem : z ∈ complexRoots p := by
-      rwa [complexRoots, mem_roots (hp.map _).ne_zero]
+    have hzmem : z ∈ complexRoots p := by rwa [complexRoots, mem_roots (hp.map _).ne_zero]
     have hzfin : z ∈ (complexRoots p).toFinset := Multiset.mem_toFinset.mpr hzmem
-    have hzstar : star z ≠ z := by
-      exact fun h => hzreal (Complex.conj_eq_iff_im.mp h)
+    have hzstar : star z ≠ z := by exact fun h => hzreal (Complex.conj_eq_iff_im.mp h)
     have hstar (w : ℂ) (hw : w ∈ (complexRoots p).toFinset) :
         star w ∈ (complexRoots p).toFinset := by
       rw [Multiset.mem_toFinset] at hw ⊢
@@ -495,8 +491,7 @@ theorem splits_iff_hermiteMatrix_posSemidef {p : ℝ[X]} (hp : p.Monic) :
       rw [hform, ← Finset.add_sum_erase _ _ hzfin]
       simp only [true_or, ite_true]
       have hzterm : -((complexRoots p).count z : ℝ) / 4 < 0 := by
-        have hzcountR : (0 : ℝ) < (complexRoots p).count z := by
-          exact_mod_cast hzcount
+        have hzcountR : (0 : ℝ) < (complexRoots p).count z := by exact_mod_cast hzcount
         linarith
       exact add_neg_of_neg_of_nonpos hzterm hrest
     have hform_nonneg : 0 ≤ b ⬝ᵥ hermiteMatrix p *ᵥ b := by

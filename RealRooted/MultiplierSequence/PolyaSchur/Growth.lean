@@ -71,8 +71,7 @@ theorem IsPFMultiplierSequence.coeff_zero_tail_of_coeff_zero_pos
     exact hzero.ne' hn
   have hnm' : n < m := lt_of_le_of_ne hnm (by rintro rfl; exact hm hn)
   let p := jensenPolynomial m gamma
-  have htop : p.coeff m ≠ 0 := by
-    simp [p, coeff_jensenPolynomial, hm]
+  have htop : p.coeff m ≠ 0 := by simp [p, coeff_jensenPolynomial, hm]
   have hp0 : p ≠ 0 := fun hp0 => htop (by simp [hp0])
   have hp : IsPFPolynomial p := by
     simpa [p] using isPFPolynomial_jensenPolynomial_of_PFMultiplierSequence hgamma m

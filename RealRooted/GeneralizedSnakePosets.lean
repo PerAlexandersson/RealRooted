@@ -259,8 +259,7 @@ theorem deleteFirstColumnPlacement_isNonNestingPlacement
     rcases a with ⟨row, col⟩
     have ha_cell := hP.1 ha
     rw [mem_ferrers_cells] at ha_cell ⊢
-    have hcol_ne : col ≠ 1 := by
-      exact fun hcol => hfree row (by simpa [hcol] using ha)
+    have hcol_ne : col ≠ 1 := by exact fun hcol => hfree row (by simpa [hcol] using ha)
     have hcol_gt : 1 < col := lt_of_le_of_ne (Nat.succ_le_of_lt ha_cell.2.1) hcol_ne.symm
     refine ⟨by simpa [partitionSubOne] using ha_cell.1,
       Nat.sub_pos_of_lt hcol_gt, ?_⟩

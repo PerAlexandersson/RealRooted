@@ -101,8 +101,7 @@ theorem normalizedJacobiFunctional_mixed_moment
   have hΓs : 0 < Real.Gamma (c + d) := Real.Gamma_pos_of_pos hs
   have hrs : 0 < risingFactorial (c + d) (i + k) :=
     risingFactorial_pos _ hs
-  rw [normalizedJacobiFunctional, shiftedJacobiFunctional_X_pow_mul]
-  rw [← mul_one ((1 - X) ^ k : ℝ[X])]
+  rw [normalizedJacobiFunctional, shiftedJacobiFunctional_X_pow_mul, ← mul_one ((1 - X) ^ k : ℝ[X])]
   rw [shiftedJacobiFunctional_one_sub_X_pow_mul (by linarith) (by linarith)]
   rw [shiftedJacobiFunctional_one_eq_gamma, shiftedJacobiMoment]
   rw [show c - 1 + (i : ℝ) + 1 = c + i by ring,

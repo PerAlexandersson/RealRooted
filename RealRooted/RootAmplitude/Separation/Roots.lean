@@ -34,8 +34,7 @@ theorem roots_nodup_of_rootSeq_lt {p : ℝ[X]}
   have hcoe : ((SortedRoots.rootMags p : List ℝ) : Multiset ℝ)
       = p.roots.map (fun r => -r) := by
     rw [SortedRoots.rootMags, Multiset.sort_eq]
-  have hmap : (p.roots.map (fun r : ℝ => -r)).Nodup := by
-    rwa [← hcoe, Multiset.coe_nodup]
+  have hmap : (p.roots.map (fun r : ℝ => -r)).Nodup := by rwa [← hcoe, Multiset.coe_nodup]
   exact (Multiset.nodup_map_iff_of_injective neg_injective).mp hmap
 
 /-- The canonical finite amplitude is the corresponding product over all

@@ -26,8 +26,7 @@ theorem coeff_jacobiCoefficientPolynomial_zero_nat_sub (d m k : ℕ) :
       (d.choose k : ℝ) * (m.choose k : ℝ) := by
   rw [coeff_jacobiCoefficientPolynomial]
   by_cases hk : k ≤ d
-  · rw [ite_eq_left hk, jacobiCoefficient]
-    rw [show (d : ℝ) + ((m : ℝ) - d) = m by ring]
+  · rw [ite_eq_left hk, jacobiCoefficient, show (d : ℝ) + ((m : ℝ) - d) = m by ring]
     simp only [zero_add, Ring.choose_natCast, Nat.choose_self, Nat.cast_one, div_one]
   · rw [ite_eq_right hk, Nat.choose_eq_zero_of_lt (by lia : d < k)]
     simp only [Nat.cast_zero, zero_mul]

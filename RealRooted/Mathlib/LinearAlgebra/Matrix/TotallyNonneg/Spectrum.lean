@@ -103,8 +103,7 @@ theorem exists_ordered_minor_ne_zero_of_le_rank
   obtain ⟨rows, cols, hrows, hcols, hminor⟩ :=
     A.exists_ordered_minor_ne_zero_of_rank_eq rfl
   let M : Matrix (Fin A.rank) (Fin A.rank) R := A.submatrix rows cols
-  have hMunit : IsUnit M := by
-    rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+  have hMunit : IsUnit M := by rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   let selected : Fin q → Fin A.rank := Fin.castLE hq
   have hselected : StrictMono selected := Fin.strictMono_castLE hq
   obtain ⟨rows', hrows', hminor'⟩ :=
@@ -214,8 +213,7 @@ private theorem ordered_eigenvalue_eq_zero_of_rank_le
   · have hrlt : r < n := lt_of_le_of_ne hrn hrn'
     let support : Finset (Fin n) := insert i (rankPrefix n r)
     have hiNot : i ∉ rankPrefix n r := by simp [rankPrefix, Nat.not_lt.mpr hi]
-    have hcard : support.card = r + 1 := by
-      simp [support, hiNot, rankPrefix_card hrn]
+    have hcard : support.card = r + 1 := by simp [support, hiNot, rankPrefix_card hrn]
     let s : Set.powersetCard (Fin n) (r + 1) :=
       ⟨support, Set.powersetCard.mem_iff.mpr hcard⟩
     have hcompound : compound (r + 1) A = 0 := by

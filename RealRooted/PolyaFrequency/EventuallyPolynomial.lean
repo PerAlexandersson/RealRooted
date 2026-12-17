@@ -43,8 +43,7 @@ theorem toeplitz_causalFwdDiff (a : ℕ → ℝ) (i j : ℕ) :
       have hsucc : j + 1 ≤ i :=
         Nat.succ_le_iff.mpr (Nat.lt_of_sub_pos hpos)
       rw [toeplitz_apply, ite_eq_left hsucc]
-      have hindex : i - j = i - (j + 1) + 1 := by
-        lia
+      have hindex : i - j = i - (j + 1) + 1 := by lia
       rw [hindex]
       simp [Function.causalFwdDiff]
   · have hsucc : ¬ j + 1 ≤ i := fun h => hji (le_trans (Nat.le_succ _) h)

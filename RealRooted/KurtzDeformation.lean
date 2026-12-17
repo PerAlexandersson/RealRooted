@@ -127,8 +127,7 @@ theorem choose_pred_mul_choose_succ_lt_sq (m k : ℕ)
     push_cast [Nat.cast_sub hk_le] at hnext_cast
     exact hnext_cast
   have hb : 0 < (Nat.choose m k : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos hk_le)
-  have hkm1 : 0 < (m : ℝ) - (k : ℝ) + 1 := by
-    exact_mod_cast (by lia : 0 < m - k + 1)
+  have hkm1 : 0 < (m : ℝ) - (k : ℝ) + 1 := by exact_mod_cast (by lia : 0 < m - k + 1)
   have hk1 : 0 < (k : ℝ) + 1 := by positivity
   have hprev_eq :
       (Nat.choose m (k - 1) : ℝ) =

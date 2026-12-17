@@ -113,8 +113,7 @@ private theorem exists_signed_node (n j : ℕ) (hj1 : 1 ≤ j) (hj2 : 2 * j < n 
   have hw0 : 0 < w := by linarith
   have hs : Real.sqrt w ^ 2 = w := Real.sq_sqrt hw0.le
   have hr1 : 1 < Real.sqrt w := by linarith
-  have hcu : 1 ≤ Real.cos ((j : ℝ) * Real.pi / (n + 3 : ℕ)) * Real.sqrt w := by
-    nlinarith [hp]
+  have hcu : 1 ≤ Real.cos ((j : ℝ) * Real.pi / (n + 3 : ℕ)) * Real.sqrt w := by nlinarith [hp]
   have hz : 2 < w + 1 / w := by
     nlinarith [mul_one_div_cancel hw0.ne', sq_pos_of_pos (show 0 < w - 1 by linarith)]
   have hθ := angle_bounds hj1 hj2

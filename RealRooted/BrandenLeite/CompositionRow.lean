@@ -88,8 +88,7 @@ theorem compositionRow_succ {R : Type*} [CommSemiring R]
   | zero =>
       simp
   | succ k =>
-      rw [Polynomial.coeff_X_mul]
-      rw [Polynomial.finsetSum_coeff]
+      rw [Polynomial.coeff_X_mul, Polynomial.finsetSum_coeff]
       simp_rw [Polynomial.coeff_C_mul, coeff_compositionRow hzero]
       rw [← coeff_mul_eq_sum_range_of_constantCoeff_eq_zero hzero (h ^ k) n]
       simp [pow_succ, mul_comm]

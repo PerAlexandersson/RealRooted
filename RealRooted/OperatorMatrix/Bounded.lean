@@ -150,8 +150,7 @@ theorem PreservesOrderedPFUpTo.iff_forall_blocks_of_two_le {m n : ℕ} (N : ℕ)
   · intro hblock f hf hfN
     let E : Fin n → ℝ[X] →ₗ[ℝ] ℝ[X] :=
       fun j => (Polynomial.aeval (1 : ℝ)).toLinearMap.smulRight (f j)
-    have hE (j : Fin n) (p : ℝ[X]) : E j p = C (p.eval 1) * f j := by
-      simp [E, smul_eq_C_mul]
+    have hE (j : Fin n) (p : ℝ[X]) : E j p = C (p.eval 1) * f j := by simp [E, smul_eq_C_mul]
     let A : Fin m → Fin n → ℝ[X] →ₗ[ℝ] ℝ[X] := fun i j => (M i j).comp (E j)
     have hA : PreservesOrderedPF A := by
       rw [PreservesOrderedPF.iff_forall_blocks_of_two_le A hm hn]

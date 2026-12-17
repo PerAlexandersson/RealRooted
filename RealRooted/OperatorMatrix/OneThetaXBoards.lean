@@ -320,8 +320,7 @@ private theorem exists_x_suffix_cut {m : ℕ} (f : Fin m → Letter)
   by_cases hempty : xRows = ∅
   · refine ⟨m, le_rfl, fun i ↦ ⟨?_, ?_⟩⟩
     · intro hix
-      have himem : i ∈ xRows := by
-        simpa only [xRows, Finset.mem_filter, Finset.mem_univ, true_and]
+      have himem : i ∈ xRows := by simpa only [xRows, Finset.mem_filter, Finset.mem_univ, true_and]
       rw [hempty] at himem
       simp at himem
     · intro him

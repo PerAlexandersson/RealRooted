@@ -30,8 +30,7 @@ theorem trinomial_scale_powers {d k : ℕ} {c D : ℂ} (hd : d ≠ 0) (hc : c �
     (hD : D ^ d = c ^ k) {u v : ℤ} (huv : (d : ℤ) * u + (k : ℤ) * v = 1) :
     let σ := c ^ u * D ^ v
     σ ≠ 0 ∧ σ ^ d = c ∧ σ ^ k = D := by
-  have hD0 : D ≠ 0 := by
-    exact fun h => pow_ne_zero k hc (by simpa [h, hd] using hD.symm)
+  have hD0 : D ≠ 0 := by exact fun h => pow_ne_zero k hc (by simpa [h, hd] using hD.symm)
   have hd : (c ^ u * D ^ v) ^ d = c := by
     rw [mul_pow, ← zpow_natCast (c ^ u) d, zpow_comm, zpow_natCast,
       ← zpow_natCast (D ^ v) d, zpow_comm, zpow_natCast, hD,
@@ -51,8 +50,7 @@ theorem trinomial_coefficient_power {d m : ℕ} {b c : ℂ}
     (-(-1 : ℂ) ^ (d * m) * b) ^ d = c ^ (d - m) := by
   have hs : (-(-1 : ℂ) ^ (d * m)) ^ d * (-1 : ℂ) ^ (d * (m + 1)) = 1 := by
     rw [neg_pow, Nat.mul_add, Nat.mul_one, pow_add]
-    have hp : ((-1 : ℂ) ^ (d * m)) ^ d = (((-1 : ℂ) ^ d) ^ d) ^ m := by
-      rw [pow_mul, pow_right_comm]
+    have hp : ((-1 : ℂ) ^ (d * m)) ^ d = (((-1 : ℂ) ^ d) ^ d) ^ m := by rw [pow_mul, pow_right_comm]
     rw [hp, pow_mul]
     rcases neg_one_pow_eq_or ℂ d with hd | hd
     · simp [hd]

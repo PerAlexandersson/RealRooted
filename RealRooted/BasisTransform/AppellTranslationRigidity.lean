@@ -132,8 +132,7 @@ private theorem shiftedPowerImage_eq_of_commutes_translation
     (k : ℕ) (r : ℝ) :
     shiftedPowerImage P k r = P k := by
   rw [shiftedPowerImage_eq]
-  have hpow : ((X + C r) ^ k : ℝ[X]) = (X ^ k).comp (X + C r) := by
-    simp
+  have hpow : ((X + C r) ^ k : ℝ[X]) = (X ^ k).comp (X + C r) := by simp
   rw [hpow, hcomm, basisTransform_X_pow, comp_assoc]
   simp [sub_eq_add_neg]
 
@@ -322,8 +321,7 @@ private theorem appellCoefficient_natDegree_eq_zero_of_quadraticCoefficient_eq_z
           (k - 1) * (P k).coeff (k - 1) = 0 := by
       have hprev := hfirst (n := k - 1) (by lia)
       have hcurr := hfirst (n := k) (by lia)
-      rw [show k - 2 = k - 1 - 1 by lia, hprev, hcurr]
-      rw [Nat.cast_sub (by lia : 1 ≤ k)]
+      rw [show k - 2 = k - 1 - 1 by lia, hprev, hcurr, Nat.cast_sub (by lia : 1 ≤ k)]
       ring
     have hbound : ∀ r : ℝ, 0 ≤ r → (q.eval (-r)) ^ 2 ≤ A ^ k := by
       intro r hr

@@ -95,8 +95,7 @@ theorem strictDecreasingWordEnumerator_eq_esymm (k m : ℕ) :
   intro w
   change MvPolynomial.monomial (wordExponent w.1) 1 =
     ∏ i ∈ Finset.univ.image (fun j => w.1 (Fin.rev j)), MvPolynomial.X i
-  rw [wordExponent_eq_sum_image_of_injective w.1 w.2.injective]
-  rw [image_comp_rev_univ]
+  rw [wordExponent_eq_sum_image_of_injective w.1 w.2.injective, image_comp_rev_univ]
   rw [MvPolynomial.monomial_sum_one]
   simp [MvPolynomial.X]
 

@@ -94,8 +94,7 @@ theorem strictInterl_commonKernel_kernel {N ℓ : ℕ} {a : ℝ} (hN : N ≠ 0) 
   intro s hs
   have hd := hsimple.eval_derivative_ne_zero hs
   have hsneg := lt_zero_of_isRoot_commonKernel hs
-  have hs' : (commonKernel (N + ℓ - 1 + 1)).IsRoot s := by
-    rwa [show N + ℓ - 1 + 1 = N + ℓ by lia]
+  have hs' : (commonKernel (N + ℓ - 1 + 1)).IsRoot s := by rwa [show N + ℓ - 1 + 1 = N + ℓ by lia]
   have hprev := eval_commonKernel_of_isRoot_succ (N + ℓ - 1) hs'
   rw [show N + ℓ - 1 + 1 = N + ℓ by lia] at hprev
   have heval : (kernel N ℓ a).eval s =

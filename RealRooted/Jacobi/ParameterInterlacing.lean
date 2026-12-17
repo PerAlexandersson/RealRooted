@@ -465,8 +465,7 @@ theorem shiftedJacobiMonic_strictInterlSameDegree_alpha_add_degree_one
   rw [shiftedJacobiMonic_one α β hden₀.ne',
     shiftedJacobiMonic_one (α + t) β hdenₜ.ne']
   simp only [sub_eq_add_neg, ← map_neg]
-  rw [StrictInterlSameDegree.X_add_C_iff]
-  rw [neg_lt_neg_iff, div_lt_div_iff₀ hden₀ hdenₜ]
+  rw [StrictInterlSameDegree.X_add_C_iff, neg_lt_neg_iff, div_lt_div_iff₀ hden₀ hdenₜ]
   linarith [mul_pos ht (by linarith : 0 < β + 1)]
 
 /-- Interlacing form of arbitrary positive first-parameter movement in
@@ -513,8 +512,7 @@ theorem shiftedJacobiMonic_noCommonRoot_alpha_add
       rcases eq_or_lt_of_le hs_two with rfl | hs_lt
       · exact le_rfl
       · have hαtwo : -1 < α + 2 := by linarith
-        have hshift_lt : α + s < α + 2 := by
-          simpa [add_comm] using add_lt_add_left hs_lt α
+        have hshift_lt : α + s < α + 2 := by simpa [add_comm] using add_lt_add_left hs_lt α
         exact (strictMonoOn_shiftedJacobiMonicRoot_alpha n j
           (a := α + s) (b := α + 2) hαs hαtwo hshift_lt).le
     rw [hi] at hj_endpoint

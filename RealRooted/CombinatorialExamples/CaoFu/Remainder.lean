@@ -82,8 +82,7 @@ theorem norm_pair_inv_pow_le (p : ℕ) {a R : ℝ} (hR : 0 ≤ R) (ha : R < a)
   have hm : (a : ℂ) - z ≠ 0 := by
     intro h
     have heq : z = (a : ℂ) := (sub_eq_zero.mp h).symm
-    have hnorm : ‖z‖ = a := by
-      rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]
+    have hnorm : ‖z‖ = a := by rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]
     linarith
   have hd : a ^ 2 - R ^ 2 ≤ ‖(a : ℂ) ^ 2 - z ^ 2‖ := by
     have h := norm_sub_norm_le ((a : ℂ) ^ 2) (z ^ 2)
@@ -133,8 +132,7 @@ private theorem paired_pole_term_eq {R : Type*} [Field R]
       1 / (z + b * ((-((k : ℤ) + 1) : ℤ) : R)) ^ p =
       1 / (b * (k + 1) + z) ^ p + 1 / (b * (k + 1) - z) ^ p := by
   push_cast
-  rw [show z + b * -((k : R) + 1) = -(b * (k + 1) - z) by ring, hp.neg_pow]
-  rw [add_comm z]
+  rw [show z + b * -((k : R) + 1) = -(b * (k + 1) - z) by ring, hp.neg_pow, add_comm z]
 
 private theorem shifted_int_injective :
     Function.Injective (fun k : ℕ => (k : ℤ) + 1) := by

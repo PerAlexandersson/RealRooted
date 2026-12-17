@@ -34,8 +34,7 @@ theorem isPFPolynomial_map_and_strictInterl_of_polynomial_rule
     (∀ {p}, IsPFPolynomial p → IsPFPolynomial (T p)) ∧
       ∀ {p}, IsPFPolynomial p → 0 < p.coeff 0 →
         ∀ r : ℝ, 0 < r → StrictInterl (T p) (T ((X + C r) * p)) := by
-  have hΦ0 : (P - C (P.coeff 0)).coeff 0 = 0 := by
-    simp only [coeff_sub, coeff_C_zero, sub_self]
+  have hΦ0 : (P - C (P.coeff 0)).coeff 0 = 0 := by simp only [coeff_sub, coeff_C_zero, sub_self]
   have hΦ : HasNonnegCoeffs (P - C (P.coeff 0)) := by
     intro j
     by_cases hj : j = 0

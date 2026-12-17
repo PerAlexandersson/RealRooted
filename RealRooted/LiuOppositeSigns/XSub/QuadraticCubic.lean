@@ -110,8 +110,7 @@ private lemma normalized_cubic {a b c d e μ : ℝ}
     intro x _ _
     have hpbound := succDegreeRootCountAboveOriented_of_strictInterl hpk
       (by simp [p, k, natDegree_mul, X_sub_C_ne_zero]) x
-    have hqdeg : k.natDegree = q.natDegree := by
-      simp [q, k, natDegree_mul, X_sub_C_ne_zero]
+    have hqdeg : k.natDegree = q.natDegree := by simp [q, k, natDegree_mul, X_sub_C_ne_zero]
     have hqbound :=
       (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
         hk_split hq_split hqdeg.symm x).mpr
@@ -122,8 +121,7 @@ private lemma normalized_cubic {a b c d e μ : ℝ}
   have hqnn : HasNonnegCoeffs q :=
     ((hasNonnegCoeffs_X_sub_C (hcd.trans (hde.trans he0))).mul
       (hasNonnegCoeffs_X_sub_C (hde.trans he0))).mul (hasNonnegCoeffs_X_sub_C he0)
-  have hdeg : q.natDegree = p.natDegree + 1 := by
-    simp [p, q, natDegree_mul, X_sub_C_ne_zero]
+  have hdeg : q.natDegree = p.natDegree + 1 := by simp [p, q, natDegree_mul, X_sub_C_ne_zero]
   exact hpair.xSub_splits_of_right_successor_nonneg hpnn hqnn hdeg hμ
 
 /-- Expanded form of the normalized quadratic/cubic endpoint polynomial. -/
@@ -269,15 +267,13 @@ lemma tendsto_eval_xSubQuadraticCubic_atBot_atTop_of_one_lt_mu
   have hQ_deg_pos : 0 < Q.degree := by
     have hnat : 0 < Q.natDegree := by
       dsimp [Q, P]
-      rw [Polynomial.natDegree_neg]
-      rw [natDegree_xSubQuadraticCubic_of_mu_ne_one]
+      rw [Polynomial.natDegree_neg, natDegree_xSubQuadraticCubic_of_mu_ne_one]
       · norm_num
       · exact ne_of_gt hμ
     exact natDegree_pos_iff_degree_pos.mp hnat
   have hQ_odd : Odd Q.natDegree := by
     dsimp [Q, P]
-    rw [Polynomial.natDegree_neg]
-    rw [natDegree_xSubQuadraticCubic_of_mu_ne_one]
+    rw [Polynomial.natDegree_neg, natDegree_xSubQuadraticCubic_of_mu_ne_one]
     · norm_num
     · exact ne_of_gt hμ
   have htQ : Tendsto (fun x => Q.eval x) atBot atBot :=
@@ -286,8 +282,7 @@ lemma tendsto_eval_xSubQuadraticCubic_atBot_atTop_of_one_lt_mu
   convert htneg using 1
   ext x
   dsimp [Q]
-  rw [eval_neg]
-  rw [eval_xSubQuadraticCubic]
+  rw [eval_neg, eval_xSubQuadraticCubic]
   ring
 
 /-- The common splitting tail for the normalized quadratic/cubic endpoint:

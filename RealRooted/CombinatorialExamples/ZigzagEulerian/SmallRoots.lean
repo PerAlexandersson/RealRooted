@@ -85,8 +85,7 @@ private theorem zigzagEulerianPolynomial_four_root_properties :
     simp [hneq]
   · intro r hr
     rw [hroots] at hr
-    have hr' : r = (-3 - Real.sqrt 5) / 2 ∨ r = (-3 + Real.sqrt 5) / 2 := by
-      simpa using hr
+    have hr' : r = (-3 - Real.sqrt 5) / 2 ∨ r = (-3 + Real.sqrt 5) / 2 := by simpa using hr
     rcases hr' with hleft | hright
     · rw [hleft]
       exact div_neg_of_neg_of_pos (by linarith) (by norm_num)

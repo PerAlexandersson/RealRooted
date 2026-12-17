@@ -83,8 +83,7 @@ private theorem strictTuples_card (n N : ℕ) :
   have hcard : (strictTuples n N).card =
       Fintype.card {f : Fin n → Fin N // StrictMono f} := by
     simp [strictTuples, Fintype.card_subtype]
-  rw [hcard, Fintype.card_congr (strictTupleSubsetEquiv n N)]
-  rw [Fintype.card_subtype]
+  rw [hcard, Fintype.card_congr (strictTupleSubsetEquiv n N), Fintype.card_subtype]
   have hpow : (Finset.powersetCard n (univ : Finset (Fin N))).card =
       Nat.choose N n := by simp
   rw [← hpow]

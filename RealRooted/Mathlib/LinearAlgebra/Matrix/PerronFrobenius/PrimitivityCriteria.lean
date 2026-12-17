@@ -272,8 +272,7 @@ theorem IsPrimitive.of_irreducible_pos_diagonal [Fintype n] [Nonempty n] [Decida
     obtain ⟨p_ij, hp_len_le⟩ :=
       Quiver.Path.exists_path_length_le_card_sub_one (a := i) (b := j) ⟨p_any⟩
     let p_loop : Path i i := (show i ⟶ i from ⟨hA_diag_pos i⟩).toPath
-    have hp_loop_len : p_loop.length = 1 := by
-      simp [p_loop]
+    have hp_loop_len : p_loop.length = 1 := by simp [p_loop]
     have hp_len_le_k : p_ij.length ≤ k := by
       have h_card_ge_one : 1 ≤ N := Nat.one_le_of_lt Fintype.card_pos
       have hN_pos : 0 < N := lt_of_lt_of_le Nat.zero_lt_one h_card_ge_one

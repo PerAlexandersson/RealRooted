@@ -39,8 +39,7 @@ theorem IsTotallyNonneg.hurwitz_routhPolynomialAt_of_chain
   | zero => simpa using hfinal
   | succ n ih =>
       let pair := routhPair odd even k
-      have hpair : routhPair odd even (k + 1) = routhPairStep pair := by
-        simp [pair]
+      have hpair : routhPair odd even (k + 1) = routhPairStep pair := by simp [pair]
       have htail :
           (hurwitz (routhPolynomialAt odd even (k + 1)).coeff).IsTotallyNonneg := by
         apply ih

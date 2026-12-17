@@ -386,8 +386,7 @@ theorem strictInterl_gammaTransform_succ_iff
     hasNonnegCoeffs_gammaTransform hγnn
   have hTδnn : HasNonnegCoeffs (gammaTransform (d + 1) δ) :=
     hasNonnegCoeffs_gammaTransform hδnn
-  have hTγ0 : (gammaTransform d γ).coeff 0 ≠ 0 := by
-    simpa [coeff_zero_gammaTransform] using hγ0
+  have hTγ0 : (gammaTransform d γ).coeff 0 ≠ 0 := by simpa [coeff_zero_gammaTransform] using hγ0
   have hTδ0 : (gammaTransform (d + 1) δ).coeff 0 ≠ 0 := by
     simpa [coeff_zero_gammaTransform] using hδ0
   have hTγneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hTγnn hTγ0

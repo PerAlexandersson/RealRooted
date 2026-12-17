@@ -59,8 +59,7 @@ theorem linearPart_eigenspace_line (n : ℕ) (hn : 2 ≤ n) (k : ℕ) (hk : k < 
     · rw [zero_add, mu_one n (by lia)] at hBu hBv
       have fu := eigen_one_form n (by lia) (Gv n u) hdu hBu (Gv_eval_one n u)
       have fv := eigen_one_form n (by lia) (Gv n v) hdv hBv (Gv_eval_one n v)
-      have ha : (Gv n u).coeff 0 ≠ 0 := by
-        intro h; rw [h, map_zero, zero_mul] at fu; exact hGu fu
+      have ha : (Gv n u).coeff 0 ≠ 0 := by intro h; rw [h, map_zero, zero_mul] at fu; exact hGu fu
       refine ⟨(Gv n v).coeff 0 / (Gv n u).coeff 0, ?_⟩
       calc Gv n v = C ((Gv n v).coeff 0) * (1 - X) := fv
         _ = ((Gv n v).coeff 0 / (Gv n u).coeff 0) • (C ((Gv n u).coeff 0) * (1 - X)) := by

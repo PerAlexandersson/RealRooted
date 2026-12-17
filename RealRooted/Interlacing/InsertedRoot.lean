@@ -95,8 +95,7 @@ theorem strictInterl_insertedRoot_step {p f g : ℝ[X]} {a : ℝ}
     ((Splits.X_sub_C a).mul hprev.2.1.2) (hlin.mul hf) hg (by lia)
     (by lia) (by lia) ?_
   intro r hr
-  have hrprod : (r - a) * f.eval r = 0 := by
-    simpa [Polynomial.IsRoot.def] using hr
+  have hrprod : (r - a) * f.eval r = 0 := by simpa [Polynomial.IsRoot.def] using hr
   rcases mul_eq_zero.mp hrprod with hr | hr
   · have hra : r = a := sub_eq_zero.mp hr
     subst r
@@ -170,8 +169,7 @@ theorem strictInterl_insertedRoot_iff_eval_mul_eval_neg {F : ℕ → ℝ[X]} {a 
   · intro h n
     have hlin : HasPosLeadingCoeff (X - C a) :=
       hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
-    have hroot : ((X - C a) * F n).IsRoot a := by
-      simp [Polynomial.IsRoot.def]
+    have hroot : ((X - C a) * F n).IsRoot a := by simp [Polynomial.IsRoot.def]
     have hs := (h n).1.eval_mul_derivative_neg_of_left_root_of_no_common
       (hlin.mul (hpos n)) (hpos (n + 1)) (h n).2 hroot
     simpa [derivative_mul, mul_comm] using hs

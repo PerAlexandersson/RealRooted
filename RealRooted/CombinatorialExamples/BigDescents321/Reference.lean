@@ -63,8 +63,7 @@ theorem satisfiesFavardRecurrence_refMonicQ :
     have hl0 := gegenLead_pos n
     have hl1 := gegenLead_pos (n + 1)
     have hl2 := gegenLead_pos (n + 2)
-    have r1 : gegenLead (n + 1) = gegenLead n * (2 * n + 3) / (n + 1) := by
-      rw [gegenLead]
+    have r1 : gegenLead (n + 1) = gegenLead n * (2 * n + 3) / (n + 1) := by rw [gegenLead]
     have r2 : gegenLead (n + 2) = gegenLead (n + 1) * (2 * n + 5) / (n + 2) := by
       rw [gegenLead]; push_cast; ring
     have e1 : C (gegenLead (n + 2))⁻¹ * (2 * n + 5 : ℚ[X]) =

@@ -41,8 +41,7 @@ theorem rootRadius_eq_zero_iff (f : ℂ[X]) :
 /-- Every degree-one polynomial has a unique simple dominant root. -/
 theorem hasUniqueSimpleDominantRoot_of_natDegree_eq_one {f : ℂ[X]}
     (hf : f.natDegree = 1) : f.HasUniqueSimpleDominantRoot := by
-  have hc : f.roots.card = 1 := by
-    rw [← (IsAlgClosed.splits f).natDegree_eq_card_roots, hf]
+  have hc : f.roots.card = 1 := by rw [← (IsAlgClosed.splits f).natDegree_eq_card_roots, hf]
   obtain ⟨z, hz⟩ := Multiset.card_eq_one.mp hc
   refine ⟨z, ?_, ?_, ?_⟩
   · rw [hz]

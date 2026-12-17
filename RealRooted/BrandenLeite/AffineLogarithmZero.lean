@@ -24,8 +24,7 @@ theorem coeff_zero_affineLogCoeff (Q B : PowerSeries ℝ)
   have hmap : map φ H = Q := by
     ext m
     simp [H, φ, coeff_map]
-  have hlog : map φ (-logOf H) = -logOf Q := by
-    rw [map_neg, map_logOf φ H hH, hmap]
+  have hlog : map φ (-logOf H) = -logOf Q := by rw [map_neg, map_logOf φ H hH, hmap]
   have hc := congrArg (coeff n) hlog
   simpa only [coeff_map, affineLogCoeff, H, φ,
     Polynomial.coe_evalRingHom, ← Polynomial.coeff_zero_eq_eval_zero] using hc

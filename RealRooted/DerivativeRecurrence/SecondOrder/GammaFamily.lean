@@ -71,8 +71,7 @@ theorem secondDerivativeGammaFamily
         hleft hright (hG (2 * m + 1)) (hG (2 * m + 1 + 1))
         (hcoeff (2 * m + 1)) (hcoeff (2 * m + 1 + 1))
         (hpair (2 * m + 1))
-      have hleftPad : (G (2 * m + 1)).natDegree ≤ (2 * m) / 2 := by
-        grind
+      have hleftPad : (G (2 * m + 1)).natDegree ≤ (2 * m) / 2 := by grind
       rw [← gammaTransform_pad_one hleftPad] at htwo
       exact htwo.2
   refine ⟨fun n ↦ (hstrict n).1.2, fun n ↦ (hstrict n).toInterlaces ?_⟩

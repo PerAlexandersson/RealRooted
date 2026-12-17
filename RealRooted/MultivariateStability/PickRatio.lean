@@ -79,8 +79,7 @@ private lemma sign_lemma (A : ℝ) (m : ℕ) (hm : 1 ≤ m) (hA : A ≠ 0)
   have h2 := h (3 * Real.pi / (2 * m)) (by positivity) (by
     rw [div_lt_iff₀ (by positivity)]
     nlinarith [Real.pi_pos])
-  have e2 : (m : ℝ) * (3 * Real.pi / (2 * m)) = Real.pi / 2 + Real.pi := by
-    field_simp; ring
+  have e2 : (m : ℝ) * (3 * Real.pi / (2 * m)) = Real.pi / 2 + Real.pi := by field_simp; ring
   rw [e2, Real.sin_add_pi, Real.sin_pi_div_two] at h2
   linarith
 
@@ -111,8 +110,7 @@ private lemma local_pole (F G : ℝ[X]) (hF : F ≠ 0) (r : ℝ) (hr : F.IsRoot 
       rw [← Complex.coe_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval,
         aeval_algebraMap_apply_eq_algebraMap_eval, hζ, ← Complex.exp_nat_mul]
       simp only [Complex.coe_algebraMap]
-      have harg : ((-(m * θ) : ℝ) : ℂ) * Complex.I = -(m * (θ * Complex.I)) := by
-        push_cast; ring
+      have harg : ((-(m * θ) : ℝ) : ℂ) * Complex.I = -(m * (θ * Complex.I)) := by push_cast; ring
       rw [harg, Complex.exp_neg]
       push_cast; field_simp [hF1r, Complex.exp_ne_zero]
     have hcont : ContinuousAt φ 0 := by
@@ -134,8 +132,7 @@ private lemma local_pole (F G : ℝ[X]) (hF : F ≠ 0) (r : ℝ) (hr : F.IsRoot 
         positivity
       obtain ⟨h1, h2⟩ := hUHP w hwim
       simp only [eval_map_algebraMap] at h1 h2
-      have hFw : aeval w F = ((s : ℂ) * ζ) ^ m * aeval w F1 := by
-        rw [← hFe]; simp [hw]
+      have hFw : aeval w F = ((s : ℂ) * ζ) ^ m * aeval w F1 := by rw [← hFe]; simp [hw]
       rw [hFw] at h1 h2
       have hF1w : aeval w F1 ≠ 0 := right_ne_zero_of_mul h1
       have hs0 : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hs.ne'

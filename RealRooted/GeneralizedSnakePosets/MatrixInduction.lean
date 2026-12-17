@@ -194,8 +194,7 @@ theorem snakeInterlacingNonconstantStep_strictInterl_of_differenceInterlacing
       M w.deleteFinal = f * P (m - 1) + X * g * G (m - 1) := by
     have hbase := hrec hlast_del.not_isConstant hlast_del
     dsimp [f, g, m]
-    rw [hbase]
-    rw [SnakeWord.takePrefix_deleteFinal_eq_takePrefix_of_le hkp1_le]
+    rw [hbase, SnakeWord.takePrefix_deleteFinal_eq_takePrefix_of_le hkp1_le]
     rw [SnakeWord.takePrefix_deleteFinal_eq_takePrefix_of_le hk_le]
     rw [SnakeWord.length_deleteFinal_sub_eq]
   have hrec_diff :
@@ -356,8 +355,7 @@ theorem snakeInterlacing_constant_of_matches_succ_length
     hP_interlaces w.length
   have hright : M w ≠ 0 ∧ (M w).Splits := by simpa [hM_const (w := w) hconstw] using hinter.1
   have hinter_M : Interlaces (M w.deleteFinal) (M w) := by
-    rw [hM_const (w := w) hconstw]
-    rw [hM_const (w := w.deleteFinal) hdel_const]
+    rw [hM_const (w := w) hconstw, hM_const (w := w.deleteFinal) hdel_const]
     rwa [hlen_del]
   exact ⟨hright, hinter_M⟩
 

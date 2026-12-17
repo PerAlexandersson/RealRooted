@@ -52,9 +52,7 @@ theorem oddBinomAuxReal_identity (n : ℕ) :
   | succ d =>
       rw [mul_assoc]
       change (C (2 : ℝ) * (X * oddBinomAuxReal n)).coeff (d + 1) = _
-      rw [coeff_C_mul, coeff_X_mul]
-      rw [Polynomial.coeff_one_add_X_pow]
-      rw [Polynomial.coeff_one_sub_X_pow]
+      rw [coeff_C_mul, coeff_X_mul, Polynomial.coeff_one_add_X_pow, Polynomial.coeff_one_sub_X_pow]
       -- Target:
       --   2 * (oddBinomAuxReal n).coeff d
       --     = ↑(n.choose (d + 1))
@@ -117,8 +115,7 @@ lemma oddBinomPolyReal_natDegree (n : ℕ) (hn : 0 < n) :
     (oddBinomPolyReal n).natDegree = (n - 1) / 2 :=
   natDegree_eq_of_le_of_coeff_ne_zero
     (natDegree_le_iff_coeff_eq_zero.mpr (fun k hk => by
-      rw [coeff_oddBinomPolyReal]
-      rw [Nat.choose_eq_zero_of_lt]
+      rw [coeff_oddBinomPolyReal, Nat.choose_eq_zero_of_lt]
       · lia
       · lia))
     (by

@@ -63,8 +63,7 @@ theorem gaussianEval_hermiteHomogeneous_variance (a b d z : ℂ) (n : ℕ) :
     gaussianEval (-1 / 2)
         (hermiteHomogeneous (C z - C d * X) (C (-b / a)) n) =
       hermiteHomogeneous z (-(d ^ 2 + 2 * b / a) / 2) n := by
-  have he : -b / a + (-d) ^ 2 * (-1 / 2 : ℂ) = -(d ^ 2 + 2 * b / a) / 2 := by
-    ring
+  have he : -b / a + (-d) ^ 2 * (-1 / 2 : ℂ) = -(d ^ 2 + 2 * b / a) / 2 := by ring
   simpa only [map_neg, neg_mul, ← sub_eq_add_neg, he] using
     gaussianEval_hermiteHomogeneous_affine (-1 / 2) z (-d) (-b / a) n
 

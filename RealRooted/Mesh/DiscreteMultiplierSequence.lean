@@ -287,8 +287,7 @@ theorem IsDiscreteMultiplierSequence.le_succ {a : ℕ → ℝ} (ha : IsDiscreteM
     have hPne := (monic_descPochhammer ℝ m).ne_zero
     have hne := mul_ne_zero hPne hQne
     have hQsplit := hmesh.1.of_dvd hne (dvd_mul_left _ _)
-    have hcard : Q.roots.card = 2 := by
-      rw [splits_iff_card_roots.mp hQsplit, hQdeg]
+    have hcard : Q.roots.card = 2 := by rw [splits_iff_card_roots.mp hQsplit, hQdeg]
     obtain ⟨x, y, hxy⟩ := Multiset.card_eq_two.mp hcard
     have hle : Q.roots ≤ (descPochhammer ℝ m * Q).roots := by
       rw [roots_mul hne]
@@ -422,8 +421,7 @@ private theorem shiftedFalling_natDegree (n : ℕ) (t : ℝ) :
 
 private theorem eval_zero_shiftedFalling_ne_zero {t : ℝ} (ht : 0 < t) (n : ℕ) :
     (shiftedFalling n t).eval 0 ≠ 0 := by
-  have h : (shiftedFalling n t).eval 0 = (descPochhammer ℝ n).eval (-t) := by
-    simp [shiftedFalling]
+  have h : (shiftedFalling n t).eval 0 = (descPochhammer ℝ n).eval (-t) := by simp [shiftedFalling]
   rw [h]
   clear h
   induction n with
@@ -520,8 +518,7 @@ private theorem IsDiscreteMultiplierSequence.sign_le {a : ℕ → ℝ}
       unfold HasPosLeadingCoeff
       rw [leadingCoeff_mul, leadingCoeff_C]
       linarith
-    have hVdeg : (C (-1 : ℝ) * U).natDegree = n := by
-      rw [natDegree_C_mul (by norm_num), hdeg]
+    have hVdeg : (C (-1 : ℝ) * U).natDegree = n := by rw [natDegree_C_mul (by norm_num), hdeg]
     intro k hk
     have h' := neg_one_pow_mul_descPochhammerBasis_repr_nonneg hV
       ((Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).2 hU1)

@@ -82,16 +82,14 @@ lemma succAbove_mem_peakSet_insertMaximum_iff {n : ℕ}
     have hI_ne : I ≠ slot := by
       intro h
       subst I
-      have hbad : Fin.last n < (π j).castSucc := by
-        simpa using hI
+      have hbad : Fin.last n < (π j).castSucc := by simpa using hI
       have hjlt := (π j).isLt
       have hbadval : n < (π j).val := hbad
       lia
     have hK_ne : K ≠ slot := by
       intro h
       subst K
-      have hbad : Fin.last n < (π j).castSucc := by
-        simpa using hK
+      have hbad : Fin.last n < (π j).castSucc := by simpa using hK
       have hjlt := (π j).isLt
       have hbadval : n < (π j).val := hbad
       lia
@@ -123,12 +121,10 @@ theorem last_mem_peakValues_insertMaximum_iff {n : ℕ}
   · rintro ⟨i, k, hij, hjk, hi, hk⟩
     constructor
     · intro h
-      have hval : slot.val = 0 := by
-        simpa using congrArg Fin.val h
+      have hval : slot.val = 0 := by simpa using congrArg Fin.val h
       lia
     · intro h
-      have hval : slot.val = n := by
-        simpa using congrArg Fin.val h
+      have hval : slot.val = n := by simpa using congrArg Fin.val h
       have hklt := k.isLt
       lia
   · rintro ⟨hzero, hlast⟩

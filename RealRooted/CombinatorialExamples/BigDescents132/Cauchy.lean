@@ -762,8 +762,7 @@ theorem fg_ray_norm_le (σ : ℝ) {x : ℝ} (hx : 0 ≤ x) :
     have hrt : Real.sqrt (2 * (1 + x)) ≤ Real.sqrt 2 * (1 + x) := by
       rw [Real.sqrt_mul (by norm_num)]
       refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg 2)
-      have hsq1 : (Real.sqrt (1 + x)) ^ 2 ≤ (1 + x) ^ 2 := by
-        rw [Real.sq_sqrt h1xp.le]; nlinarith
+      have hsq1 : (Real.sqrt (1 + x)) ^ 2 ≤ (1 + x) ^ 2 := by rw [Real.sq_sqrt h1xp.le]; nlinarith
       nlinarith [Real.sqrt_nonneg (1 + x)]
     calc Real.sqrt ‖1 - z / starRingEnd ℂ (fzc σ)‖ * Real.sqrt ‖1 - z / (fr1 σ : ℂ)‖ *
           Real.sqrt ‖1 - z / (fr2 σ : ℂ)‖
@@ -772,8 +771,7 @@ theorem fg_ray_norm_le (σ : ℝ) {x : ℝ} (hx : 0 ≤ x) :
       _ = 2 * Real.sqrt 2 * (1 + x) ^ 2 := by ring
   have h1sz_lb : fs σ * fR σ * Real.sin (fth σ) * (1 + x) ≤ ‖1 - (fs σ : ℂ) * z‖ := by
     have him : (1 - (fs σ : ℂ) * z).im = -(fs σ * fR σ * Real.sin (fth σ) * (1 + x)) := by
-      have hzc_im : (fzc σ).im = fR σ * Real.sin (fth σ) := by
-        rw [fzc_im_eq, sin_fth]; ring
+      have hzc_im : (fzc σ).im = fR σ * Real.sin (fth σ) := by rw [fzc_im_eq, sin_fth]; ring
       dsimp only [z]
       simp only [Complex.sub_im, Complex.one_im, Complex.mul_im, Complex.ofReal_re,
         Complex.ofReal_im,
@@ -1224,8 +1222,7 @@ private theorem Brect_outer_bound (σ : ℝ) :
       have ha_pos : 0 < ‖a‖ := lt_of_lt_of_le hR_pos ha
       have h1 : ‖z / a‖ ≤ ‖z‖ / fR σ := by
         rw [norm_div]; exact div_le_div_of_nonneg_left (norm_nonneg z) hR_pos ha
-      have h2 : 1 ≤ ‖z‖ / fR σ := by
-        rw [one_le_div hR_pos]; linarith [fR_lt_fr1 σ, fr1_lt_fr2 σ]
+      have h2 : 1 ≤ ‖z‖ / fR σ := by rw [one_le_div hR_pos]; linarith [fR_lt_fr1 σ, fr1_lt_fr2 σ]
       calc ‖1 - z / a‖ ≤ ‖(1 : ℂ)‖ + ‖z / a‖ := norm_sub_le _ _
         _ ≤ 1 + ‖z‖ / fR σ := by rw [norm_one]; linarith
         _ ≤ (2 / fR σ) * ‖z‖ := by rw [div_mul_eq_mul_div, two_mul, add_div]; linarith
@@ -1815,8 +1812,7 @@ private theorem Brect_cpx_cut_jump (σ : ℝ) (n : ℕ) {a M : ℝ}
         Complex.ofReal_neg]; ring
     rw [hexp_pos, hexp_neg]
     set W : ℂ := fg σ (fzc σ * (1 + (x : ℂ))) * Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))
-    have hsumW : starRingEnd ℂ W + W = ((2 * W.re : ℝ) : ℂ) := by
-      rw [add_comm, Complex.add_conj]
+    have hsumW : starRingEnd ℂ W + W = ((2 * W.re : ℝ) : ℂ) := by rw [add_comm, Complex.add_conj]
     have hLHS : -2 * Complex.I * (Real.sqrt x : ℂ) * starRingEnd ℂ (fg σ (fzc σ * (1 + (x : ℂ)))) *
           ((((Real.exp u)⁻¹ ^ n : ℝ) : ℂ) * starRingEnd ℂ (Complex.exp (-((n : ℂ) * (fth σ : ℂ) *
             Complex.I)))) +

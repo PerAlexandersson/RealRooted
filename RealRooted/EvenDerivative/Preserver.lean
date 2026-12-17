@@ -49,8 +49,7 @@ theorem isPFPolynomial_evenDerivativeOperator (hc0 : c 0 = 1) (hc : ∀ k, 0 ≤
     hf.hasNonnegCoeffs) ?_
   obtain ⟨r, hr, hfr⟩ := Polynomial.Splits.exists_fin_eq_C_mul_prod hf.splits
   have hrnonpos : ∀ i, r i ≤ 0 := fun i => hf.roots_nonpos _ (by rw [← hr]; simp)
-  have hf' : f = C f.leadingCoeff * ∏ i, (X + C (-r i)) := by
-    simpa [sub_eq_add_neg] using hfr
+  have hf' : f = C f.leadingCoeff * ∏ i, (X + C (-r i)) := by simpa [sub_eq_add_neg] using hfr
   have hlc : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hf0
   rw [hf', evenDerivativeOperator_C_mul hlc]
   exact (splits_evenDerivativeOperator_prod hc0

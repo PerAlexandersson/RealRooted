@@ -90,8 +90,7 @@ private theorem exponentialSubstitution_even_quartic_insertionRow {A B : PowerSe
         (insertionRow (affineBlockWeights A (B ^ 2)) n) =
       insertionRow (affineBlockWeights A
         (PowerSeries.C a * B ^ 2 + PowerSeries.C c * B ^ 4)) n := by
-  have hB2 : PowerSeries.constantCoeff (B ^ 2) = 0 := by
-    rw [map_pow, hB, zero_pow two_ne_zero]
+  have hB2 : PowerSeries.constantCoeff (B ^ 2) = 0 := by rw [map_pow, hB, zero_pow two_ne_zero]
   rw [exponentialSubstitution_insertionRow hA hB2 (quadratic_constantCoeff a c)]
   have hs := PowerSeries.HasSubst.of_constantCoeff_zero' hB2
   rw [PowerSeries.subst_add hs, PowerSeries.subst_mul hs, PowerSeries.subst_mul hs,

@@ -201,8 +201,7 @@ theorem exists_constantCoeff_eq_zero_apply_eq_self (T : A⟦X⟧ → A⟦X⟧)
     rw [map_sub, coeff_mk, sub_eq_zero]
     obtain ⟨l, hl⟩ : ∃ l, n + 1 = (i + 1) + l := ⟨n - i, by lia⟩
     have := X_pow_dvd_iff.1 (hfar (i + 1) l) i (by lia)
-    rw [← hl] at this
-    rw [map_sub, sub_eq_zero] at this
+    rw [← hl, map_sub, sub_eq_zero] at this
     exact this.symm
   have hV0 : constantCoeff V = 0 := by
     have := X_pow_dvd_iff.1 (hV 0) 0 (by lia)
@@ -214,8 +213,7 @@ theorem exists_constantCoeff_eq_zero_apply_eq_self (T : A⟦X⟧ → A⟦X⟧)
   have h1 := X_pow_dvd_iff.1 (hT _ _ _ hV0 (hv0 _) (hV n)) n (by lia)
   have h2 := X_pow_dvd_iff.1 (hstep (n + 1)) n (by lia)
   rw [map_sub, sub_eq_zero] at h1 h2
-  have h3 : v (n + 2) = T (v (n + 1)) := by
-    simp only [v, Function.iterate_succ_apply']
+  have h3 : v (n + 2) = T (v (n + 1)) := by simp only [v, Function.iterate_succ_apply']
   rw [h1, ← h3, h2, coeff_mk]
 
 end PowerSeries

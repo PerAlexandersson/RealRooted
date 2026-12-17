@@ -80,10 +80,8 @@ theorem CoeffUltraLogConcaveUpTo.of_le {d n : ℕ} {a : ℕ → ℝ} (hdn : d �
   intro k hk0 hkn
   rcases lt_or_ge k d with hkd | hkd
   · have hk := h k hk0 hkd
-    have e1 : ((d - k + 1 : ℕ) : ℝ) = (d : ℝ) - k + 1 := by
-      push_cast [Nat.cast_sub hkd.le]; ring
-    have e2 : ((n - k + 1 : ℕ) : ℝ) = (n : ℝ) - k + 1 := by
-      push_cast [Nat.cast_sub hkn.le]; ring
+    have e1 : ((d - k + 1 : ℕ) : ℝ) = (d : ℝ) - k + 1 := by push_cast [Nat.cast_sub hkd.le]; ring
+    have e2 : ((n - k + 1 : ℕ) : ℝ) = (n : ℝ) - k + 1 := by push_cast [Nat.cast_sub hkn.le]; ring
     have e3 : ((d - k : ℕ) : ℝ) = (d : ℝ) - k := by push_cast [Nat.cast_sub hkd.le]; ring
     have e4 : ((n - k : ℕ) : ℝ) = (n : ℝ) - k := by push_cast [Nat.cast_sub hkn.le]; ring
     rw [e1, e3] at hk

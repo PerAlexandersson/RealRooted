@@ -34,8 +34,7 @@ theorem splits_comp_neg_C_mul_X_sq {p : ℝ[X]} (hp : p.Splits) (hroots : ∀ r 
     rw [Real.sq_sqrt (div_nonneg (neg_nonneg.mpr (hroots r hr)) ha.le)]
     field_simp
   have hfac : (X - C r).comp (C (-a) * X ^ 2) = C (-a) * ((X - C s) * (X + C s)) := by
-    have hr' : C r = -(C a * C s ^ 2) := by
-      rw [← map_pow, ← map_mul, ← map_neg, hs, neg_neg]
+    have hr' : C r = -(C a * C s ^ 2) := by rw [← map_pow, ← map_mul, ← map_neg, hs, neg_neg]
     rw [sub_comp, X_comp, C_comp, hr', map_neg]
     ring
   rw [Function.comp_apply, hfac]

@@ -258,8 +258,7 @@ private theorem intervalSpectralApply_roots_of_moment (Q F : ℝ[X])
       simp only [natDegree_C_mul hcoef, hz, zero_add]
     · obtain ⟨z, hzmem, hgood⟩ := exists_insertion_root Q F (by lia) hdegree hmoment
       have hzeval := (mem_roots (Polynomial.map_ne_zero hQ)).mp hzmem
-      have hzaeval : aeval z Q = 0 := by
-        simpa only [IsRoot.def, eval_map_algebraMap] using hzeval
+      have hzaeval : aeval z Q = 0 := by simpa only [IsRoot.def, eval_map_algebraMap] using hzeval
       obtain ⟨A, U, hfac, hA, hU, hAdeg, hG, hGdeg⟩ :=
         insertion_factor Q F hQ hF z hzaeval (hdisk z hzeval) hgood
       have hdeg := natDegree_mul hA hU

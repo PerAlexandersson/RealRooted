@@ -116,8 +116,7 @@ private theorem det_rectangular_alternant_eq_sum {K : Type*} [Field K]
     simp only [pow_add, prod_mul_distrib]
     rw [mul_comm]
     congr 1
-    rw [widomSubset, prod_image (fun _ _ _ _ h => σ.injective h), ← prod_pow]
-    rw [prod_filter]
+    rw [widomSubset, prod_image (fun _ _ _ _ h => σ.injective h), ← prod_pow, prod_filter]
     apply prod_congr rfl
     intro j _
     split_ifs <;> simp only [pow_zero]

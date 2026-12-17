@@ -101,8 +101,7 @@ theorem tendsto_coeffVariance_atTop
     hratio.pos_mul_atTop hSlope tendsto_natCast_atTop_atTop
   refine hprod.congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
-  have hn0 : (n : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.ne_of_gt hn)
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
   field_simp
 
 end RealRooted.ThreeTermRecurrence

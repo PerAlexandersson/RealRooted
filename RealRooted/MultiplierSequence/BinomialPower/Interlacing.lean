@@ -54,8 +54,7 @@ theorem derivative_reverse_factorialJensenPolynomial_succ (n : ℕ) (s : ℝ) :
   rw [coeff_derivative, coeff_C_mul, coeff_reverse_factorialJensenPolynomial,
     coeff_reverse_factorialJensenPolynomial]
   by_cases hk : k ≤ n
-  · rw [ite_eq_left (by lia : k + 1 ≤ n + 1), ite_eq_left hk]
-    rw [show n + 1 - (k + 1) = n - k by lia]
+  · rw [ite_eq_left (by lia : k + 1 ≤ n + 1), ite_eq_left hk, show n + 1 - (k + 1) = n - k by lia]
     have hc : (n + 1 : ℝ) * (n.choose k : ℝ) =
         ((n + 1).choose (k + 1) : ℝ) * (k + 1 : ℝ) := by
       exact_mod_cast Nat.add_one_mul_choose_eq n k

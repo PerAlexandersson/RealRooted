@@ -192,8 +192,7 @@ theorem comparisonBottomMonomial_step_add_two_cons
   by_cases hab : a < b
   · rw [ite_eq_left hab, ite_eq_left hab, comparisonBottomMonomial]
   · rw [ite_eq_right hab, ite_eq_right hab]
-    have hposTail : IsPositive (b :: w) := by
-      exact fun x hx => hpos x (by simp [hx])
+    have hposTail : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
     have hnodupTail : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
     have hstepNodup := nodup_step hnodupTail hposTail hr
     rw [step_succ] at hstepNodup
@@ -332,8 +331,7 @@ theorem comparisonBottomInsertionCore_cons_cons
     rw [show (a :: b :: w).length - ((comparisonBottomSupport (b :: w)).card + 1) =
         (b :: w).length - (comparisonBottomSupport (b :: w)).card by
           exact Nat.succ_sub_succ_eq_sub _ _]
-    rw [comparisonBottomMonomial_cons_cons hnodup, ite_eq_right hab]
-    rw [Finset.sum_insert hbnot]
+    rw [comparisonBottomMonomial_cons_cons hnodup, ite_eq_right hab, Finset.sum_insert hbnot]
     simp only [Finset.erase_insert_eq_erase]
     rw [Finset.erase_eq_of_notMem hbnot]
     have hsum :
@@ -349,8 +347,7 @@ theorem comparisonBottomInsertionCore_cons_cons
       apply Finset.sum_congr rfl
       intro x hx
       have hbx : b ≠ x := fun h => hbnot (h ▸ hx)
-      rw [Finset.erase_insert_of_ne hbx]
-      rw [MvPolynomial.finsetMonomial_insert]
+      rw [Finset.erase_insert_of_ne hbx, MvPolynomial.finsetMonomial_insert]
       exact fun hbErase => hbnot (Finset.mem_of_mem_erase hbErase)
     rw [hsum, comparisonBottomMonomial]
     ring
@@ -374,8 +371,7 @@ theorem positiveInsertionPolynomial_eq_core
           rw [comparisonBottomInsertionCore_singleton]
           simp [comparisonBottomMonomial, comparisonBottomSupport]
       | cons b w =>
-          have hposTail : IsPositive (b :: w) := by
-            exact fun x hx => hpos x (by simp [hx])
+          have hposTail : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
           have hnodupTail : (b :: w).Nodup :=
             (List.nodup_cons.mp hnodup).2
           change MvPolynomial.X 1 *
@@ -406,8 +402,7 @@ theorem sum_nonOne_comparisonBottomMonomial_step
     fun r => comparisonBottomMonomial (step r.1 (a :: b :: w))
   have hsplit := Fintype.sum_eq_add_sum_subtype_ne f
     (1 : Fin ((a :: b :: w).length + 1))
-  have htailPos : IsPositive (b :: w) := by
-    exact fun x hx => hpos x (by simp [hx])
+  have htailPos : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
   have htailNodup : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
   rw [Fin.sum_univ_succ] at hsplit
   change f 0 + positiveInsertionPolynomial (R := R) (a :: b :: w) =

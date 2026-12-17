@@ -765,8 +765,7 @@ theorem permutedMixedHessian_eq_factor_entry {d r : ℕ} (F : MvPolynomial (Fin 
         (X 0 ^ p.rev.1 * X 1 ^ (r - p.rev.1)) * (X 0 ^ q.1 * X 1 ^ (r - q.1)) =
         C (elemBivar x y e) * (X 0 ^ (e + r + q.1 - p.1) * X 1 ^ (d - (e + r + q.1 - p.1))) := by
       have hexp0 : e + p.rev.1 + q.1 = e + r + q.1 - p.1 := by lia
-      have hexp1 : (d - 2 * r - e) + (r - p.rev.1) + (r - q.1) = d - (e + r + q.1 - p.1) := by
-        lia
+      have hexp1 : (d - 2 * r - e) + (r - p.rev.1) + (r - q.1) = d - (e + r + q.1 - p.1) := by lia
       calc C (elemBivar x y e) * (X 0 : MvPolynomial (Fin 2) ℝ) ^ e * X 1 ^ (d - 2 * r - e) *
               (X 0 ^ p.rev.1 * X 1 ^ (r - p.rev.1)) * (X 0 ^ q.1 * X 1 ^ (r - q.1))
           = C (elemBivar x y e) * ((X 0 ^ e * X 0 ^ p.rev.1 * X 0 ^ q.1) *
@@ -1019,8 +1018,7 @@ theorem exists_minor_weightedPathMat_pos_of_closedCone {d r : ℕ} (hr : 2 * r �
     have hweq := hw₁_eq.symm.trans hw₂_eq
     have hx := congrArg NEVert.x hweq; have hy := congrArg NEVert.y hweq
     simp only [vertAtStep, K] at hx hy
-    have ht : t₁ = t₂ := by
-      have := (prefixCount_le S t₁).2; have := (prefixCount_le S t₂).2; lia
+    have ht : t₁ = t₂ := by have := (prefixCount_le S t₁).2; have := (prefixCount_le S t₂).2; lia
     subst ht
     have hqlt : q₁.1 < q₂.1 := hq; lia
   have hmem : P₀ ∈ TauCeti.nonIntersectingFinset (neLattice_isAcyclic (d - 2 * r) d)

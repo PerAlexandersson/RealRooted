@@ -116,8 +116,7 @@ theorem generalizedLaguerre_sub_prev_strict_package
     monic_of_natDegree_le_of_coeff_eq_one n hFdegree_le hFcoeff
   have hFdegree : F.natDegree = n :=
     natDegree_eq_of_le_of_coeff_ne_zero hFdegree_le (by simp [hFcoeff])
-  have hmonic : (laguerreRaisingStep a p).Monic := by
-    rwa [← hstep]
+  have hmonic : (laguerreRaisingStep a p).Monic := by rwa [← hstep]
   have hdegree : (laguerreRaisingStep a p).natDegree = p.natDegree + 1 := by
     rw [← hstep, hFdegree, hpdeg]
     lia

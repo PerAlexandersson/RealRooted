@@ -44,8 +44,7 @@ theorem signedFirstKind_eq_zero_of_lt (z : R) {n k : ℕ} (h : n < k) :
 @[simp]
 theorem signedFirstKind_diag (z : R) (n : ℕ) :
     signedFirstKind z n n = 1 := by
-  rw [signedFirstKind, firstKind_diag]
-  rw [show n + n = 2 * n by lia, pow_mul]
+  rw [signedFirstKind, firstKind_diag, show n + n = 2 * n by lia, pow_mul]
   simp
 
 /-- Signed form of the first-kind successor recurrence. -/

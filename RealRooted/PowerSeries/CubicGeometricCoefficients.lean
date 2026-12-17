@@ -48,8 +48,7 @@ theorem coeff_positiveGeometric_pow (a : R) {k : ℕ} (hk : k ≠ 0) (n : ℕ) :
   rw [positiveGeometric, ← map_pow, mul_pow, mk_one_pow_eq_mk_choose_add,
     coeff_rescale, coeff_X_pow_mul']
   by_cases hn : j + 1 ≤ n
-  · rw [ite_eq_left hn, ite_eq_left hn, coeff_mk]
-    rw [show j + (n - (j + 1)) = n - 1 by lia]
+  · rw [ite_eq_left hn, ite_eq_left hn, coeff_mk, show j + (n - (j + 1)) = n - 1 by lia]
     rw [Nat.succ_sub_one]
     ring
   · rw [ite_eq_right hn, ite_eq_right hn, mul_zero, zero_mul]

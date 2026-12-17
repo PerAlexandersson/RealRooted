@@ -331,8 +331,7 @@ theorem HasNonnegCoeffs.coeff_comp_X_add_C_pos
       have hlead : 0 < p.coeff p.natDegree := by
         rw [Polynomial.coeff_natDegree]
         exact hp.pos_leadingCoeff hp0
-      have hchoose : 0 < (Nat.choose p.natDegree k : ℝ) := by
-        exact_mod_cast Nat.choose_pos hk
+      have hchoose : 0 < (Nat.choose p.natDegree k : ℝ) := by exact_mod_cast Nat.choose_pos hk
       positivity
 
 /-- A path-matching polynomial of positive degree admits small positive and
@@ -440,16 +439,14 @@ theorem binaryRunAnchor_hasSimpleRoots {n : ℕ} {p : ℝ[X]}
   have hminus : (h + C (-c)).Splits := by
     rw [schurSzegoComp_add_C_left] at hminusComp
     simpa [h, f, c, binaryRunAnchor] using hminusComp
-  have hh0 : h.coeff 0 = p.coeff 0 := by
-    simp [h, binaryRunAnchor, coeff_zero_schurSzegoComp]
+  have hh0 : h.coeff 0 = p.coeff 0 := by simp [h, binaryRunAnchor, coeff_zero_schurSzegoComp]
   have hhne : h ≠ 0 := fun hz => hp0.ne' (by
     rw [← hh0]
     simpa using congrArg (fun q : ℝ[X] ↦ q.coeff 0) hz)
   by_cases hhdeg : h.natDegree ≤ 1
   · exact hasSimpleRoots_of_natDegree_le_one hhne hhdeg
   intro r hr
-  have hrh : h.eval r = 0 := by
-    simpa [h, Polynomial.IsRoot.def] using hr
+  have hrh : h.eval r = 0 := by simpa [h, Polynomial.IsRoot.def] using hr
   have hmultpos : 0 < h.rootMultiplicity r :=
     (Polynomial.rootMultiplicity_pos hhne).2 hr
   by_contra hmult
@@ -555,8 +552,7 @@ theorem natDegree_rescaledBinaryRunDeformation_eq
     have hnum : 0 < (Nat.choose
         (n + 1 - (n + 1) / 2) ((n + 1) / 2) : ℝ) := by
       exact_mod_cast Nat.choose_pos (by lia)
-    have hden : 0 < (Nat.choose n ((n + 1) / 2) : ℝ) := by
-      exact_mod_cast Nat.choose_pos (by lia)
+    have hden : 0 < (Nat.choose n ((n + 1) / 2) : ℝ) := by exact_mod_cast Nat.choose_pos (by lia)
     simpa using mul_pos hpTop (div_pos hnum hden)
 
 /-- Every coefficient of the rescaled family is a polynomial function of the
@@ -645,16 +641,14 @@ theorem rescaledBinaryRunDeformation_zero (n : ℕ) (p : ℝ[X]) :
   · rw [coeff_rescaledBinaryRunDeformation_of_le p 0 hk]
     by_cases hk0 : k = 0
     · subst k
-      rw [coeff_binaryRunAnchor_of_le p (Nat.zero_le n)]
-      rw [Finset.sum_eq_single_of_mem 0 (by simp)]
+      rw [coeff_binaryRunAnchor_of_le p (Nat.zero_le n), Finset.sum_eq_single_of_mem 0 (by simp)]
       · simp
       · intro m hm hm0
         simp [coeff_zero_binaryRunPolynomial_of_pos n m
           (Nat.pos_of_ne_zero hm0)]
     · have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
       have hkn : k ≤ n := by lia
-      rw [coeff_binaryRunAnchor_of_le p hkn]
-      rw [Finset.sum_eq_single_of_mem k (by simpa using hkn)]
+      rw [coeff_binaryRunAnchor_of_le p hkn, Finset.sum_eq_single_of_mem k (by simpa using hkn)]
       · rw [coeff_binaryRunPolynomial_self n k hkpos]
         simp
         ring

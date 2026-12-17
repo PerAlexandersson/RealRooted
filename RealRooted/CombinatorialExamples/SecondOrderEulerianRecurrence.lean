@@ -245,8 +245,7 @@ private theorem binomial_step (lam : ℤ) (m : ℕ) : ∀ j ∈ Finset.range (m 
     | zero => simp
     | succ d =>
       rw [mul_pow, ← C_pow, derivative_C_mul, derivative_X_pow]
-      have : (X : Polynomial ℤ) * X ^ d = X ^ (d + 1) := by
-        rw [pow_succ]; ring
+      have : (X : Polynomial ℤ) * X ^ d = X ^ (d + 1) := by rw [pow_succ]; ring
       calc (X - X ^ 2) * (C (lam ^ (d + 1)) * (C ((d + 1 : ℕ) : ℤ) * X ^ d))
           = C ((d + 1 : ℕ) : ℤ) * (1 - X) * C (lam ^ (d + 1)) * (X * X ^ d) := by
             ring

@@ -234,8 +234,7 @@ private theorem strictInterl_derivativeLagFamily_succ_of_add_one
     · simpa [f, shifted] using hsame
     · exact hshifted_nonneg
     · exact hf_nonneg
-  have hf_degree : f.natDegree = m := by
-    simp [f, natDegree_derivativeLagFamily]
+  have hf_degree : f.natDegree = m := by simp [f, natDegree_derivativeLagFamily]
   have hderivative : StrictInterl f.derivative f :=
     (derivative_interlaces_of_natDegree_ne_zero hsame.2.1.2 (by
       rwa [hf_degree])).toStrictInterl
@@ -276,8 +275,7 @@ private theorem derivativeLagFamily_interlacing (beta : ℝ) (hbeta : 0 ≤ beta
       constructor
       · simpa using StrictInterl.refl (one_ne_zero : (1 : ℝ[X]) ≠ 0) (Splits.C 1)
       · rw [derivativeLagFamily_zero]
-        have hone : derivativeLagFamily beta 1 a = X + C a := by
-          simp [derivativeLagFamily_succ]
+        have hone : derivativeLagFamily beta 1 a = X + C a := by simp [derivativeLagFamily_succ]
         rw [hone]
         exact (interlaces_one_linear (p := X + C a) (by simp)).toStrictInterl
   | n + 1, a, ha => by

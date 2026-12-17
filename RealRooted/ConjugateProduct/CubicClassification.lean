@@ -35,10 +35,8 @@ private theorem cubic_tie_coefficients {α β γ : ℝ} {x : ℂ} (hx : x.im ≠
   obtain ⟨a, b, hab, hn, hβ, he, hc⟩ :=
     (constantTermCubic_not_hasUniqueSimpleDominantRoot_iff_vieta hx).mp hf
   let s := a + b
-  have hβs : (β : ℂ) = a * b - ((α : ℂ) + s) * s := by
-    simpa only [s, add_assoc] using hβ
-  have hes : x = (γ : ℂ) - a * b * ((α : ℂ) + s) := by
-    simpa only [s, add_assoc] using he
+  have hβs : (β : ℂ) = a * b - ((α : ℂ) + s) * s := by simpa only [s, add_assoc] using hβ
+  have hes : x = (γ : ℂ) - a * b * ((α : ℂ) + s) := by simpa only [s, add_assoc] using he
   have hsi : s.im ≠ 0 := by
     intro hsi
     apply hx
@@ -68,8 +66,7 @@ private theorem cubic_tie_coefficients {α β γ : ℝ} {x : ℂ} (hx : x.im ≠
     have hz : s.im * (2 * q * s.re - α) = 0 := by nlinarith [him]
     have := (mul_eq_zero.mp hz).resolve_left hsi
     linarith
-  have hb : q * (s.re ^ 2 + s.im ^ 2) = -β := by
-    linear_combination hreal + s.re * hu
+  have hb : q * (s.re ^ 2 + s.im ^ 2) = -β := by linear_combination hreal + s.re * hu
   by_cases hq : q = 0
   · right; right
     rw [hq, mul_zero, zero_mul] at hu

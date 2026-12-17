@@ -279,8 +279,7 @@ theorem shiftedChebyshevFamily_strictInterl_parameter
       (constantLagFamily_isMonicOfDegree 1 2 c (n + 1)).monic
   have hcombo := hhq.nonneg_combo_right hhpos hqpos
     (show 0 ≤ d - c by linarith) zero_le_one (Or.inl (sub_pos.mpr hcd))
-  have hcombo' : StrictInterl (C (d - c) * h + q) q := by
-    simpa only [C_1, one_mul] using hcombo
+  have hcombo' : StrictInterl (C (d - c) * h + q) q := by simpa only [C_1, one_mul] using hcombo
   have heq : C (d - c) * h + q = shiftedChebyshevFamily d (n + 1) := by
     dsimp [h, q]
     rw [shiftedChebyshevFamily_affine d n, shiftedChebyshevFamily_affine c n, C_sub]

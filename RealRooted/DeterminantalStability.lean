@@ -116,16 +116,14 @@ theorem mulVec_eq_zero_of_pencil_mulVec_eq_zero
     simpa using this.symm
   have hq_re : ∀ k, 0 ≤ (q k).re := fun k => (Complex.le_def.mp (hq_nonneg k)).1
   -- pair the kernel relation with `star v`
-  have hdot : star v ⬝ᵥ ((A + ∑ k : sigma, z k • B k) *ᵥ v) = 0 := by
-    rw [hv, dotProduct_zero]
+  have hdot : star v ⬝ᵥ ((A + ∑ k : sigma, z k • B k) *ᵥ v) = 0 := by rw [hv, dotProduct_zero]
   rw [pencil_mulVec, dotProduct_add] at hdot
   have hsum : star v ⬝ᵥ (∑ k : sigma, z k • (B k *ᵥ v)) = ∑ k : sigma, z k * q k := by
     rw [dotProduct_sum]
     exact Finset.sum_congr rfl fun k _ => by rw [dotProduct_smul]; rfl
   rw [hsum] at hdot
   -- imaginary parts: the Hermitian part contributes nothing
-  have hAim : (star v ⬝ᵥ (A *ᵥ v)).im = 0 := by
-    simpa using hA.im_star_dotProduct_mulVec_self v
+  have hAim : (star v ⬝ᵥ (A *ᵥ v)).im = 0 := by simpa using hA.im_star_dotProduct_mulVec_self v
   have himsum : ∑ k : sigma, (z k).im * (q k).re = 0 := by
     have h := congrArg Complex.im hdot
     simp only [Complex.add_im, Complex.zero_im, hAim, zero_add, Complex.im_sum] at h
@@ -149,8 +147,7 @@ theorem mulVec_eq_zero_of_pencil_mulVec_eq_zero
   have hBv : ∀ k, B k *ᵥ v = 0 := fun k =>
     ((hB k).dotProduct_mulVec_zero_iff (x := v)).mp (hq_eq_zero k)
   refine ⟨?_, hBv⟩
-  have : A *ᵥ v + ∑ k : sigma, z k • (B k *ᵥ v) = 0 := by
-    rw [← pencil_mulVec]; exact hv
+  have : A *ᵥ v + ∑ k : sigma, z k • (B k *ᵥ v) = 0 := by rw [← pencil_mulVec]; exact hv
   simpa [hBv] using this
 
 /-- **Borcea--Branden determinantal stability.**  For a Hermitian `A` and
@@ -166,8 +163,7 @@ theorem mvUpperHalfPlaneStableOrZero_detPencil
   refine Or.inr ?_
   intro z hz hzero
   -- a kernel vector at `z`
-  have hdet : (A + ∑ k : sigma, z k • B k).det = 0 := by
-    rw [← eval_detPencil]; exact hzero
+  have hdet : (A + ∑ k : sigma, z k • B k).det = 0 := by rw [← eval_detPencil]; exact hzero
   obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
   obtain ⟨hAv, hBv⟩ :=
     mulVec_eq_zero_of_pencil_mulVec_eq_zero hA hB (fun k => hz k) hv

@@ -192,8 +192,7 @@ theorem tendsto_div_nat_of_tendsto_sub_linear {f : ℕ → ℝ} {m c : ℝ}
   have heq : ∀ᶠ n : ℕ in atTop,
       f n / (n : ℝ) = (f n - m * (n : ℝ)) * (n : ℝ)⁻¹ + m := by
     filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn' : (n : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.ne_of_gt hn)
+    have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
     field_simp [hn']
     ring
   have hsum : Tendsto (fun n : ℕ =>
@@ -225,10 +224,8 @@ theorem two_mode_solution {p q r s A B : ℝ} {S : ℕ → ℝ}
     (h0 : S 0 = A + B) (h1 : S 1 = A * r + B * s) :
     ∀ n, S n = A * r ^ n + B * s ^ n := by
   let T : ℕ → ℝ := fun n => A * r ^ n + B * s ^ n
-  have hr : r ^ 2 = p * r + q := by
-    linear_combination r * hsum - hprod
-  have hs : s ^ 2 = p * s + q := by
-    linear_combination s * hsum - hprod
+  have hr : r ^ 2 = p * r + q := by linear_combination r * hsum - hprod
+  have hs : s ^ 2 = p * s + q := by linear_combination s * hsum - hprod
   have hT : ∀ n : ℕ, T (n + 2) = p * T (n + 1) + q * T n := by
     intro n
     dsimp [T]
@@ -251,10 +248,8 @@ theorem forced_linear_two_mode_solution {S T : ℕ → ℝ}
     (h1 : T 1 = (α + β) * r + (γ + δ) * s) :
     ∀ n, T n = (α * (n : ℝ) + β) * r ^ n +
       (γ * (n : ℝ) + δ) * s ^ n := by
-  have hr : r ^ 2 = p * r + q := by
-    linear_combination r * hsum - hprod
-  have hs : s ^ 2 = p * s + q := by
-    linear_combination s * hsum - hprod
+  have hr : r ^ 2 = p * r + q := by linear_combination r * hsum - hprod
+  have hs : s ^ 2 = p * s + q := by linear_combination s * hsum - hprod
   let C : ℕ → ℝ := fun n =>
     (α * (n : ℝ) + β) * r ^ n + (γ * (n : ℝ) + δ) * s ^ n
   have hC : ∀ n : ℕ, C (n + 2) =
@@ -296,10 +291,8 @@ theorem forced_quadratic_two_mode_solution {S T U : ℕ → ℝ}
     (h1 : U 1 = (η + θ + κ) * r + (ζ + ξ + χ) * s) :
     ∀ n, U n = (η * (n : ℝ) ^ 2 + θ * (n : ℝ) + κ) * r ^ n +
       (ζ * (n : ℝ) ^ 2 + ξ * (n : ℝ) + χ) * s ^ n := by
-  have hr : r ^ 2 = p * r + q := by
-    linear_combination r * hsum - hprod
-  have hs : s ^ 2 = p * s + q := by
-    linear_combination s * hsum - hprod
+  have hr : r ^ 2 = p * r + q := by linear_combination r * hsum - hprod
+  have hs : s ^ 2 = p * s + q := by linear_combination s * hsum - hprod
   let C : ℕ → ℝ := fun n =>
     (η * (n : ℝ) ^ 2 + θ * (n : ℝ) + κ) * r ^ n +
       (ζ * (n : ℝ) ^ 2 + ξ * (n : ℝ) + χ) * s ^ n

@@ -66,8 +66,7 @@ theorem compound_mul {l n m : ℕ} (q : ℕ)
     (L : Matrix (Fin l) (Fin n) R) (A : Matrix (Fin n) (Fin m) R) :
     compound q (L * A) = compound q L * compound q A := by
   ext s t
-  rw [compound_apply, Matrix.mul_apply]
-  rw [Matrix.det_submatrix_mul_eq_sum_powersetCard]
+  rw [compound_apply, Matrix.mul_apply, Matrix.det_submatrix_mul_eq_sum_powersetCard]
   rfl
 
 /-- A totally nonnegative matrix has an entrywise nonnegative compound matrix. -/

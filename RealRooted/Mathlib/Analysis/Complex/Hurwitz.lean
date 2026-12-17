@@ -96,10 +96,8 @@ theorem forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball {c : ℂ} {r : 
     linarith
   set ρ := min ε (r - dist z0 c) / 2 with hρdef
   have hρ : 0 < ρ := by positivity
-  have hρε : ρ < ε := by
-    linarith [min_le_left ε (r - dist z0 c)]
-  have hρδ : ρ < r - dist z0 c := by
-    linarith [min_le_right ε (r - dist z0 c)]
+  have hρε : ρ < ε := by linarith [min_le_left ε (r - dist z0 c)]
+  have hρδ : ρ < r - dist z0 c := by linarith [min_le_right ε (r - dist z0 c)]
   have hsub : closedBall z0 ρ ⊆ ball c r := by
     intro z hz
     rw [mem_closedBall] at hz
@@ -174,10 +172,8 @@ theorem isLimitOfZeros_of_tendstoLocallyUniformlyOn_ball {z₀ : ℂ} {r : ℝ}
   obtain ⟨φ, hφ, hφzero⟩ := extraction_of_frequently_atTop hcon
   set ρ := min ε r / 2 with hρdef
   have hρ : 0 < ρ := by positivity
-  have hρε : ρ ≤ ε := by
-    linarith [min_le_left ε r]
-  have hρr : ρ ≤ r := by
-    linarith [min_le_right ε r]
+  have hρε : ρ ≤ ε := by linarith [min_le_left ε r]
+  have hρr : ρ ≤ r := by linarith [min_le_right ε r]
   have hconv' : TendstoLocallyUniformlyOn (fun n => F (φ n)) g atTop (ball z₀ ρ) := by
     intro u hu z hz
     obtain ⟨s, hs, H⟩ := hconv u hu z (Metric.ball_subset_ball hρr hz)
@@ -221,8 +217,7 @@ private theorem log_ratio_not_locally_constant {r : ℂ → ℂ} {z₀ : ℂ} {�
   intro hlog
   apply hr
   filter_upwards [hlog, ball_mem_nhds z₀ hε] with z hz hzball
-  have heq : r z / r z₀ = 1 := by
-    rw [← exp_log (slitPlane_ne_zero (hslit z hzball)), hz, exp_zero]
+  have heq : r z / r z₀ = 1 := by rw [← exp_log (slitPlane_ne_zero (hslit z hzball)), hz, exp_zero]
   exact (div_eq_one_iff_eq hr0).mp heq
 
 private theorem tendstoLocallyUniformlyOn_div_nat_of_tendsto {g : ℂ → ℂ}
@@ -289,8 +284,7 @@ private theorem isLimitOfZeros_of_auxiliary {F G : ℕ → ℂ → ℂ} {g : ℂ
 
 private theorem tendsto_log_rotated_div_nat (ω h : ℂ) (hω : ‖ω‖ = 1) :
     Tendsto (fun n : ℕ => log (ω⁻¹ ^ n * h) / (n : ℂ)) atTop (𝓝 0) := by
-  have hnorm (n : ℕ) : ‖ω⁻¹ ^ n * h‖ = ‖h‖ := by
-    simp [norm_pow, hω]
+  have hnorm (n : ℕ) : ‖ω⁻¹ ^ n * h‖ = ‖h‖ := by simp [norm_pow, hω]
   have hbound (n : ℕ) : ‖log (ω⁻¹ ^ n * h)‖ ≤ |Real.log ‖h‖| + Real.pi := by
     calc
       ‖log (ω⁻¹ ^ n * h)‖ ≤ |(log (ω⁻¹ ^ n * h)).re| +
@@ -590,8 +584,7 @@ private theorem tendstoUniformlyOn_normalized_perturb
   intro ε hε
   have hnorm : 0 < ‖h z₀‖ := norm_pos_iff.mpr hh0
   filter_upwards [hT (ε * ‖h z₀‖) (mul_pos hε hnorm)] with n hn z hz
-  have hsmall : ‖T n z‖ < ε * ‖h z₀‖ := by
-    simpa [dist_zero_left] using hn z hz
+  have hsmall : ‖T n z‖ < ε * ‖h z₀‖ := by simpa [dist_zero_left] using hn z hz
   rw [dist_eq_norm]
   have heq : (h z - T n z) / h z₀ - h z / h z₀ = -(T n z / h z₀) := by ring
   rw [norm_sub_rev, heq, norm_neg, norm_div]
@@ -880,8 +873,7 @@ private theorem exists_nearby_equimodular_nonzero {r a b : ℂ → ℂ} {z₀ : 
   obtain ⟨η, hη, hηim⟩ := Metric.mem_nhds_iff.mp himage
   obtain ⟨w, hwunit, hwne, hwnear⟩ := exists_nearby_unit_complex_ne hrunit hη
   obtain ⟨z, hzδ, hrz⟩ := hηim hwnear
-  have hz0 : z ≠ z₀ := by
-    exact fun heq => hwne (by simpa [heq] using hrz.symm)
+  have hz0 : z ≠ z₀ := by exact fun heq => hwne (by simpa [heq] using hrz.symm)
   have hprops := hball hzδ
   refine ⟨z, hprops.2, hz0, ?_, (hprops.1 hz0).1, (hprops.1 hz0).2⟩
   rwa [hrz]
@@ -930,8 +922,7 @@ theorem isLimitOfZeros_finset_two_dominant_closure {κ : Type*}
       hr.eventually_analyticAt] with z hβjz hαz hβz hsmallz hrz
     exact ⟨hβjz, hαz, hβz, hsmallz, hrz⟩
   obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.mp hnear
-  have hranalytic : ∀ z ∈ ball z₀ ρ, AnalyticAt ℂ r z := by
-    exact fun z hz => (hball hz).2.2.2.2
+  have hranalytic : ∀ z ∈ ball z₀ ρ, AnalyticAt ℂ r z := by exact fun z hz => (hball hz).2.2.2.2
   have hnonconstAt := not_locally_constant_on_analytic_ball hρ hranalytic hnconst
   let F : ℕ → ℂ → ℂ := fun n z => ∑ k ∈ s, α k z * β k z ^ n
   have hclosed : IsClosed {z | IsLimitOfZeros F z} := isClosed_isLimitOfZeros F
@@ -956,8 +947,7 @@ theorem isLimitOfZeros_finset_two_dominant_closure {κ : Type*}
       (∀ k ∈ s, k ≠ i → k ≠ j → ‖β k z‖ < ‖β j z‖) ∧
       AnalyticAt ℂ r z at hdata
     have heqz : ‖β i z‖ = ‖β j z‖ := by
-      have hnorm : ‖β i z‖ / ‖β j z‖ = 1 := by
-        simpa [r, norm_div] using hzunit
+      have hnorm : ‖β i z‖ / ‖β j z‖ = 1 := by simpa [r, norm_div] using hzunit
       exact (div_eq_one_iff_eq (norm_ne_zero_iff.mpr hdata.1)).mp hnorm
     have hzlim : IsLimitOfZeros F z :=
       isLimitOfZeros_finset_two_dominant s α β i j hi hj hij

@@ -41,8 +41,7 @@ theorem branchedWeight_pos_of_nine_le {a c b d : ℝ}
     (h₁ : a ≤ b) (h₂ : c - 1 ≤ b) (h₃ : a ≤ d) (h₄ : c ≤ d)
     {j : ℕ} (hj : 9 ≤ j) : 0 < branchedWeight a c b d j := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hj
-  have hm : (0 : ℝ) < ((k + 6) / 6 : ℕ) := by
-    exact_mod_cast (show 0 < (k + 6) / 6 by lia)
+  have hm : (0 : ℝ) < ((k + 6) / 6 : ℕ) := by exact_mod_cast (show 0 < (k + 6) / 6 by lia)
   have hba : 0 < b - a + ((k + 6) / 6 : ℕ) := by linarith
   have hdc : 0 < d - c + ((k + 6) / 6 : ℕ) := by linarith
   have hda : 0 < d - a + ((k + 6) / 6 : ℕ) := by linarith

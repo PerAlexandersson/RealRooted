@@ -372,8 +372,7 @@ private theorem odd_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
   · subst k
     simp
   · have hkpos : 1 ≤ k := by lia
-    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by
-      rw [← pow_succ', Nat.sub_add_cancel hkpos]
+    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by rw [← pow_succ', Nat.sub_add_cancel hkpos]
     calc
       (k : ℝ[X]) * X ^ (k - 1) + ((n + 1 - k : ℕ) : ℝ[X]) * X ^ k =
           (k : ℝ[X]) * X ^ (k - 1) + ((n + 1 : ℕ) : ℝ[X]) * X ^ k -
@@ -392,10 +391,8 @@ private theorem even_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
   · subst k
     simp
   · have hkpos : 1 ≤ k := by lia
-    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by
-      rw [← pow_succ', Nat.sub_add_cancel hkpos]
-    have hpow2 : (X : ℝ[X]) * X ^ k = X ^ (k + 1) := by
-      rw [← pow_succ']
+    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by rw [← pow_succ', Nat.sub_add_cancel hkpos]
+    have hpow2 : (X : ℝ[X]) * X ^ k = X ^ (k + 1) := by rw [← pow_succ']
     rw [hsub]
     simp only [Nat.cast_add, Nat.cast_one]
     calc

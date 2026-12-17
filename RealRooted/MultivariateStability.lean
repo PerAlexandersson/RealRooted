@@ -315,8 +315,7 @@ def affineLineRestriction {sigma : Type*} (z v : sigma → ℂ)
   rw [MvPolynomial.map_eval₂Hom]
   simp only [Polynomial.coe_evalRingHom, Polynomial.eval_add, Polynomial.eval_C,
     Polynomial.eval_mul, Polynomial.eval_X]
-  have hC : (Polynomial.evalRingHom t).comp Polynomial.C = RingHom.id ℂ := by
-    ext c; simp
+  have hC : (Polynomial.evalRingHom t).comp Polynomial.C = RingHom.id ℂ := by ext c; simp
   rw [hC]
   rfl
 
@@ -354,14 +353,12 @@ theorem affineLineRestriction_derivative_coordinate
   | mul_X P j hP =>
       by_cases hji : j = i
       · subst j
-        have hphiX : phi (MvPolynomial.X i) = Polynomial.X := by
-          simp [phi]
+        have hphiX : phi (MvPolynomial.X i) = Polynomial.X := by simp [phi]
         rw [MvPolynomial.pderiv_mul]
         simp only [map_mul, map_add, Polynomial.derivative_mul, hP]
         rw [hphiX, MvPolynomial.pderiv_X_self, map_one,
           Polynomial.derivative_X]
-      · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by
-          simp [phi, hji]
+      · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by simp [phi, hji]
         rw [MvPolynomial.pderiv_mul]
         simp only [map_mul, map_add, Polynomial.derivative_mul, hP]
         rw [hphiX, MvPolynomial.pderiv_X_of_ne hji, map_zero,
@@ -613,8 +610,7 @@ theorem MvUpperHalfPlaneStable.translate_add_real {sigma : Type*}
   change MvPolynomial.aeval z
       (MvPolynomial.aeval
         (fun i => MvPolynomial.C (a i : ℂ) + MvPolynomial.X i) P) ≠ 0
-  rw [MvPolynomial.comp_aeval_apply]
-  rw [aeval_real_C_add_X]
+  rw [MvPolynomial.comp_aeval_apply, aeval_real_C_add_X]
   exact hP (fun i => (a i : ℂ) + z i) fun i => by
     simpa using hz i
 
@@ -634,8 +630,7 @@ theorem MvUpperHalfPlaneStable.of_translate_add_real {sigma : Type*}
     hP (fun i => z i - (a i : ℂ)) (by
       intro i
       simpa using hz i)
-  rw [MvPolynomial.comp_aeval_apply] at htranslated
-  rw [aeval_real_C_add_X] at htranslated
+  rw [MvPolynomial.comp_aeval_apply, aeval_real_C_add_X] at htranslated
   have hsub : (fun i => (a i : ℂ) + (z i - (a i : ℂ))) = z := by
     funext i
     simp
@@ -833,8 +828,7 @@ theorem natDegree_uniqueAlgEquiv_specializeLeft_le_degreeOf
     rw [MvPolynomial.eval₂_const_uniqueAlgEquiv]
     change MvPolynomial.eval (fun _ : Fin 1 => y)
         (specializeLeft x P) = _
-    rw [eval_specializeLeft]
-    rw [← MvPolynomial.optionEquivLeft_elim_eval ℂ τ x y Q]
+    rw [eval_specializeLeft, ← MvPolynomial.optionEquivLeft_elim_eval ℂ τ x y Q]
     dsimp [Q]
     rw [MvPolynomial.eval_rename]
     apply congrArg (fun z => MvPolynomial.eval z P)
@@ -943,10 +937,8 @@ theorem mul_ne_ofReal_of_im_pos {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im)
     {r : ℝ} (hr : 0 ≤ r) :
     z * w ≠ r := by
   intro hmul
-  have him : z.re * w.im + z.im * w.re = 0 := by
-    simpa using congrArg Complex.im hmul
-  have hre : z.re * w.re - z.im * w.im = r := by
-    simpa using congrArg Complex.re hmul
+  have him : z.re * w.im + z.im * w.re = 0 := by simpa using congrArg Complex.im hmul
+  have hre : z.re * w.re - z.im * w.im = r := by simpa using congrArg Complex.re hmul
   have hnorm : 0 < z.re ^ 2 + z.im ^ 2 := by positivity
   have him_mul := congrArg (fun x : ℝ => z.re * x) him
   have hre_mul := congrArg (fun x : ℝ => z.im * x) hre

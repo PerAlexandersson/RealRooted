@@ -171,8 +171,7 @@ theorem coeff_polynomial (n : ℕ) {m : ℕ} (hm : m ≠ 0) (k : ℕ) :
   rw [polynomial, coeff_sum_range_monomial]
   split_ifs with hk
   · rfl
-  · have hz : (n.choose (k + 0) : ℝ) = 0 := by
-      simp [Nat.choose_eq_zero_of_lt (by lia : n < k)]
+  · have hz : (n.choose (k + 0) : ℝ) = 0 := by simp [Nat.choose_eq_zero_of_lt (by lia : n < k)]
     exact (prod_eq_zero (mem_range.mpr (by lia : 0 < m)) hz).symm
 
 /-- Every coefficient is nonnegative. -/

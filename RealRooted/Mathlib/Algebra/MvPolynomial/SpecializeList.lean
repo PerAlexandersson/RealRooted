@@ -26,8 +26,7 @@ theorem specializeAtList_eq_aeval {σ R : Type*} [CommSemiring R]
   induction l generalizing P with
   | nil => exact (aeval_X_left_apply P).symm
   | cons i l ih =>
-      rw [specializeAtList_cons, ih, specializeAt]
-      rw [← AlgHom.comp_apply, comp_aeval]
+      rw [specializeAtList_cons, ih, specializeAt, ← AlgHom.comp_apply, comp_aeval]
       congr 2
       funext u
       by_cases hu : u = i

@@ -68,8 +68,7 @@ theorem secondOrderRayOperator_upper_test_factor
       change secondOrderRayOperator a b c d f (X * h ^ (n + 2)) = _
       rw [secondOrderRayOperator_eq_formula, hp₂, hp₁]
       simp only [secondOrderUpperResidual]
-      rw [show t / (n + 2 : ℝ) = e by rfl]
-      rw [show 1 + C e * X = h by rfl]
+      rw [show t / (n + 2 : ℝ) = e by rfl, show 1 + C e * X = h by rfl]
       simp
       simp only [map_ofNat]
       ring
@@ -95,9 +94,7 @@ theorem secondOrderRayOperator_upper_test_factor
       change secondOrderRayOperator a b c d f (X ^ (k + 2) * h ^ (n + 2)) = _
       rw [secondOrderRayOperator_eq_formula, hp₂, hp₁]
       simp only [secondOrderUpperResidual]
-      rw [show (n + 2 : ℝ) = N by rfl]
-      rw [show t / N = e by rfl]
-      rw [show 1 + C e * X = h by rfl]
+      rw [show (n + 2 : ℝ) = N by rfl, show t / N = e by rfl, show 1 + C e * X = h by rfl]
       rw [show ((k + 1).succ : ℝ) = M by dsimp [M]; norm_cast]
       simp
       simp only [pow_succ]
@@ -333,10 +330,8 @@ private theorem secondOrder_upper_expression_pos
     0 < b * c ^ 2 - a * d * c +
       f * (a ^ 2 - m * (d ^ 2 - 4 * b * f)) := by
   have hdiff : 0 < (2 * b * c - a * d) ^ 2 - K ^ 2 := by
-    have hminus : 0 < 2 * b * c - a * d - K := by
-      nlinarith only [h2bc]
-    have hplus : 0 < 2 * b * c - a * d + K := by
-      nlinarith only [h2bc, hK]
+    have hminus : 0 < 2 * b * c - a * d - K := by nlinarith only [h2bc]
+    have hplus : 0 < 2 * b * c - a * d + K := by nlinarith only [h2bc, hK]
     nlinarith only [mul_pos hminus hplus]
   have hid : (2 * b * c - a * d) ^ 2 - K ^ 2 =
       4 * b * (b * c ^ 2 - a * d * c +
@@ -419,8 +414,7 @@ private theorem secondOrder_upper_obstruction_signs
   have hlinear :
       (a + d * m) * (c + 2 * f * m) -
         2 * d * m * (c + f * (m - 1)) < 0 := by
-    have : 2 * f * m * (a + d) < c * (d * m - a) := by
-      nlinarith [mul_pos hb (mul_pos hq hc)]
+    have : 2 * f * m * (a + d) < c * (d * m - a) := by nlinarith [mul_pos hb (mul_pos hq hc)]
     nlinarith
   have hupper := secondOrder_upper_expression_pos hb hdisc hK hKsq h2bc
   exact ⟨hconstant, hlinear, hupper⟩
@@ -618,16 +612,14 @@ private theorem secondOrderLowerPerturbedCubic_degree_and_signVariations
     rw [leadingCoeff, hpdeg]
     rwa [hpcoeff3]
   have hnext : 0 < p.nextCoeff := by
-    rw [nextCoeff_of_natDegree_pos (hpdeg.symm ▸ by norm_num), hpdeg]
-    rw [hpcoeff2]
+    rw [nextCoeff_of_natDegree_pos (hpdeg.symm ▸ by norm_num), hpdeg, hpcoeff2]
     exact mul_pos hb (by linarith)
   refine ⟨hpdeg, ?_⟩
   rw [← signVariations_eraseLead (P := p) (by
     rw [sign_pos hlead, sign_pos hnext])]
   have hvariation :=
     List.signVariations_le_length_sub_one p.eraseLead.coeffList
-  have hdeg : p.eraseLead.natDegree = 2 := by
-    rw [natDegree_eraseLead hnext.ne', hpdeg]
+  have hdeg : p.eraseLead.natDegree = 2 := by rw [natDegree_eraseLead hnext.ne', hpdeg]
   have he0 : p.eraseLead ≠ 0 :=
     mt nextCoeff_eq_zero_of_eraseLead_eq_zero hnext.ne'
   have hle : p.eraseLead.signVariations ≤ 2 := by
@@ -861,8 +853,7 @@ private theorem secondOrder_lower_shift_signs
     by_contra hnot
     have hkdiff : k ≤ a - M * k := le_of_not_gt hnot
     have hsum : M * k < a + M * k := by nlinarith
-    have hsmall : M * k * k < k * (a + M * k) := by
-      nlinarith [mul_lt_mul_of_pos_right hsum hk]
+    have hsmall : M * k * k < k * (a + M * k) := by nlinarith [mul_lt_mul_of_pos_right hsum hk]
     have hlarge : k * (a + M * k) ≤ (a - M * k) * (a + M * k) :=
       mul_le_mul_of_nonneg_right hkdiff (by nlinarith)
     nlinarith
@@ -947,8 +938,7 @@ private theorem exists_secondOrder_lower_shift_data
         2 * b * f * (M - 1) * (a - M * k) / (M * k * (d + k)) := by
       dsimp [h, r, u]
       field_simp [hb.ne', hk.ne', ne_of_gt hM]
-    rw [hfirst]
-    rw [hhalf]
+    rw [hfirst, hhalf]
     field_simp [hk.ne', ne_of_gt hM, (show d + k ≠ 0 by positivity)]
     ring
   have hquad : a - b * r + d * M = b * (2 * u - h) := by
@@ -975,8 +965,7 @@ private theorem not_secondOrderRayPreserving_of_lower_branch_one
     rw [hsqrt] at habove
     field_simp [hb.ne'] at habove ⊢
     nlinarith
-  have had : d < a := by
-    nlinarith [sq_nonneg (a + d)]
+  have had : d < a := by nlinarith [sq_nonneg (a + d)]
   let r := (a - d) / b
   have hr : 0 < r := by dsimp [r]; positivity
   have hinput : IsPFPolynomial ((X + C r) : ℝ[X]) :=
@@ -990,8 +979,7 @@ private theorem not_secondOrderRayPreserving_of_lower_branch_one
     field_simp [hb.ne']
     ring
   have hnegative : discrim b (2 * a) (a * r + c) < 0 := by
-    have hbc : a * d < b * c := by
-      simpa [mul_comm] using (div_lt_iff₀ hb).mp hc
+    have hbc : a * d < b * c := by simpa [mul_comm] using (div_lt_iff₀ hb).mp hc
     have hid : discrim b (2 * a) (a * r + c) = 4 * (a * d - b * c) := by
       dsimp [r]
       simp only [discrim]

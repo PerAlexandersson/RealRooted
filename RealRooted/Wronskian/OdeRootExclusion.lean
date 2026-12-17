@@ -99,8 +99,7 @@ theorem isRoot_lt_of_second_order_ode {p a b : ℝ[X]} {lam L U r : ℝ}
   have hHr : H.eval r < 0 := by
     simp only [H, eval_add, eval_mul, eval_C]
     rwa [Polynomial.IsRoot.def.mp hr, mul_zero, add_zero]
-  have hHU : 0 < H.eval U := by
-    simpa only [H, eval_add, eval_mul, eval_C] using hU_sign
+  have hHU : 0 < H.eval U := by simpa only [H, eval_add, eval_mul, eval_C] using hU_sign
   obtain ⟨s, hs, hHs⟩ := intermediate_value_Icc hrU H.continuous.continuousOn
     ⟨hHr.le, hHU.le⟩
   have hrs : r < s := by
@@ -155,8 +154,7 @@ theorem isRoot_lt_of_second_order_ode_of_leadingCoeff_pos
       exact hder_ne hder_root.eq_zero
     lia
   have hr_mem : r ∈ p.roots := (mem_roots hp_ne).mpr hr
-  have hcount : p.roots.count r = 1 := by
-    rwa [count_roots]
+  have hcount : p.roots.count r = 1 := by rwa [count_roots]
   have hder_pos : 0 < p.derivative.eval r := by
     rw [hp.eval_derivative_at_root_of_roots_count_one r hr_mem hcount]
     apply mul_pos hpos

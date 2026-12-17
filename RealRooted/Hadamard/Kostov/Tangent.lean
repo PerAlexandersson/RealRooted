@@ -247,8 +247,7 @@ lemma bern_of_linearPart_eigen (n : ℕ) (hn : 2 ≤ n) (v : Fin (n - 1) → ℝ
     · have := congrFun ht ⟨k - 1, by lia⟩
       simp only [Pi.smul_apply, smul_eq_mul] at this
       rw [coeffMatrix_mulVec n hn, show k - 1 + 1 = k by lia] at this
-      have hk1 : (((k - 1 : ℕ) : ℝ) + 1) = k := by
-        rw [Nat.cast_sub (by lia)]; push_cast; ring
+      have hk1 : (((k - 1 : ℕ) : ℝ) + 1) = k := by rw [Nat.cast_sub (by lia)]; push_cast; ring
       rw [hk1] at this
       simp only [hd]
       rw [this]
@@ -355,11 +354,9 @@ private theorem exists_eigPoly_reduced_factor (n j : ℕ) (hj : j + 3 ≤ n) :
   have hrefl := eigPoly_reflect n (j + 2) (by lia) (by lia)
   obtain ⟨G₁, hG₁⟩ : X ∣ eigPoly n (j + 2) :=
     X_dvd_iff.mpr (by rw [coeff_zero_eq_eval_zero, hG0])
-  have hG₁1 : G₁.IsRoot 1 := by
-    simpa [hG₁] using hG1
+  have hG₁1 : G₁.IsRoot 1 := by simpa [hG₁] using hG1
   obtain ⟨H, hH⟩ := dvd_iff_isRoot.mpr hG₁1
-  have hGH : eigPoly n (j + 2) = X * (X - C 1) * H := by
-    rw [hG₁, hH, mul_assoc]
+  have hGH : eigPoly n (j + 2) = X * (X - C 1) * H := by rw [hG₁, hH, mul_assoc]
   have hXX : (X * (X - C 1) : ℝ[X]).Monic := monic_X.mul (monic_X_sub_C 1)
   have hXXd : (X * (X - C 1) : ℝ[X]).natDegree = 2 := by
     rw [monic_X.natDegree_mul (monic_X_sub_C 1), natDegree_X, natDegree_X_sub_C]
@@ -419,8 +416,7 @@ private theorem exists_normalized_Phi (j : ℕ) (H : ℝ[X]) (hHdeg : H.natDegre
       rw [h3, div_div_div_cancel_right₀ hx0]
       field_simp
       ring
-    rw [key]
-    rw [show 1 + 1 / x = (1 + x) / x by field_simp; ring, div_pow]
+    rw [key, show 1 + 1 / x = (1 + x) / x by field_simp; ring, div_pow]
     field_simp
   have hQrev : Q.reverse = C ((-1 : ℝ) ^ j) * Q := by
     rw [reverse, hQd, hQ, reflect_C_mul, hQ₀refl]
@@ -459,8 +455,7 @@ theorem exists_reduced_eigenpolynomial (n j : ℕ) (hj : j + 3 ≤ n) :
     refine (add_le_add natDegree_mul_le le_rfl).trans ?_
     rw [hQd, natDegree_X, hX1, natDegree_pow, natDegree_X_sub_C]
     lia
-  have hT1 : T.eval (-1) = 0 := by
-    simp [hT, zero_pow (show n - j - 2 ≠ 0 by lia)]
+  have hT1 : T.eval (-1) = 0 := by simp [hT, zero_pow (show n - j - 2 ≠ 0 by lia)]
   obtain ⟨v, hv⟩ := exists_v_of_T n hn T hTd hT1
   have hTne : T ≠ 0 :=
     mul_ne_zero (mul_ne_zero X_ne_zero (pow_ne_zero _ (hX1 ▸ X_sub_C_ne_zero _))) hQmon.ne_zero
@@ -474,8 +469,7 @@ theorem exists_reduced_eigenpolynomial (n j : ℕ) (hj : j + 3 ≤ n) :
       have hy' : y ≠ 1 := by simpa using hy
       have hy'' : 1 - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hy')
       rw [Psi_eval n T (hTd.trans (by lia)) y hy']
-      have ht1 : y / (1 - y) ≠ -1 := by
-        intro h; field_simp at h; linarith
+      have ht1 : y / (1 - y) ≠ -1 := by intro h; field_simp at h; linarith
       simp only [hT, hQ, eval_mul, eval_X, eval_pow, eval_add, eval_one, eval_C, eval_smul,
         smul_eq_mul]
       rw [Phi_eval j H hHdeg.le _ ht1, hGH]

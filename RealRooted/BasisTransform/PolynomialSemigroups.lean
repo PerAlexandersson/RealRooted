@@ -158,8 +158,7 @@ theorem fallingFactorialTransform_raySemigroupBasis (a b t : ℝ) (n : ℕ) :
         rw [Poisson.starC_linear_factor_left]
         simp only [mul_one, map_one, one_mul]
         ring]
-      rw [Poisson.fallingFactorialTransform_starC_affine, ih]
-      rw [risingFactorialPolynomial_succ_mul]
+      rw [Poisson.fallingFactorialTransform_starC_affine, ih, risingFactorialPolynomial_succ_mul]
       simp only [mul_comp, X_comp, add_comp, C_comp, map_mul, map_add, map_natCast]
       simp
       ring
@@ -308,8 +307,7 @@ theorem raySemigroupTransform_X_mul (a b t : ℝ) (p : ℝ[X]) :
       C (t * a) + C (b * t) * C (n : ℝ) := by
     simp only [map_mul, map_add, map_natCast]
     ring
-  rw [raySemigroupBasis_succ]
-  rw [hC]
+  rw [raySemigroupBasis_succ, hC]
   simp only [map_mul, map_natCast]
   ring
 

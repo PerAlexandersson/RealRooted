@@ -88,8 +88,7 @@ private theorem reflectedDegreeBox_eq_smul_sourceNegated
   intro m
   simp only [sourceReflectedOperator, LinearMap.comp_apply, Submodule.coe_subtype,
     sourceNegatedRealOperator, LinearMap.smul_apply]
-  rw [sourceReflectionDegreeBox_basis_explicit]
-  rw [Submodule.coe_smul, map_smul]
+  rw [sourceReflectionDegreeBox_basis_explicit, Submodule.coe_smul, map_smul]
   rw [MvPolynomial.coe_basisDegreeOfLE]
   change ((∏ i, (-1 : ℝ) ^ κ i) * ∏ i, (-1 : ℝ) ^ m.1 i) •
       T (MvPolynomial.monomial m.1 1) =

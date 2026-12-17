@@ -82,10 +82,8 @@ theorem IsolatedRoot.check_sound {c : IsolatedRoot} (h : c.check = true) :
     ∃! y : ℝ, y ∈ Ioo c.lo.val c.hi.val ∧ c.p.eval y = 0 := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨hlo, hhi⟩, hlt⟩, hs⟩, hd⟩ := h
-  have hlo' : (0 : ℝ) < c.lo.den := by
-    exact_mod_cast (of_decide_eq_true hlo : 0 < c.lo.den)
-  have hhi' : (0 : ℝ) < c.hi.den := by
-    exact_mod_cast (of_decide_eq_true hhi : 0 < c.hi.den)
+  have hlo' : (0 : ℝ) < c.lo.den := by exact_mod_cast (of_decide_eq_true hlo : 0 < c.lo.den)
+  have hhi' : (0 : ℝ) < c.hi.den := by exact_mod_cast (of_decide_eq_true hhi : 0 < c.hi.den)
   have hs' : c.p.eval c.lo.val * c.p.eval c.hi.val < 0 := by
     have hsreal : (c.p.evalScaled c.lo.num c.lo.den : ℝ) *
         (c.p.evalScaled c.hi.num c.hi.den : ℝ) < 0 := by exact_mod_cast hs

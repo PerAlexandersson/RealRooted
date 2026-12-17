@@ -128,8 +128,7 @@ theorem forall_splits_quadratic_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 < A)
       constructor
       · intro hr
         have hsq : (2 * A * r + B) ^ 2 ≤ t ^ 2 := by nlinarith
-        have habs : -t ≤ 2 * A * r + B ∧ 2 * A * r + B ≤ t := by
-          constructor <;> nlinarith
+        have habs : -t ≤ 2 * A * r + B ∧ 2 * A * r + B ≤ t := by constructor <;> nlinarith
         constructor <;> nlinarith [habs.1, habs.2]
       · intro hr
         have hprod : 0 ≤ (2 * A * r + B + t) * (t - (2 * A * r + B)) :=
@@ -143,8 +142,7 @@ theorem forall_splits_quadratic_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 < A)
       change 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D at hsr
       have hid : 4 * A * (A * r ^ 2 + B * r + D) =
           (2 * A * r + B) ^ 2 - (B ^ 2 - 4 * A * D) := by ring
-      have hw : 0 < A * r ^ 2 + B * r + D := by
-        nlinarith [sq_nonneg (2 * A * r + B)]
+      have hw : 0 < A * r ^ 2 + B * r + D := by nlinarith [sq_nonneg (2 * A * r + B)]
       have := mul_pos (mul_pos (by norm_num : (0 : ℝ) < 4) hθ) hw
       linarith
     have hp0 : p.natDegree = 0 := by

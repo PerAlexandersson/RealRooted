@@ -44,12 +44,9 @@ theorem terminalXPairMixReal_succ_eq_cutTransformQ
 /-- The two-letter base pair family is `[2, 2]`. -/
 theorem terminalPairMixReal_two_zero :
     terminalPairMixReal 2 0 = ![C 2, C 2] := by
-  have hlt : ({x : Fin 2 | (0 : Fin 2) < x} : Finset (Fin 2)).card = 1 := by
-    decide
-  have hle : ({x : Fin 2 | x ≤ (1 : Fin 2)} : Finset (Fin 2)).card = 2 := by
-    decide
-  have hgt : ({x : Fin 2 | (1 : Fin 2) < x} : Finset (Fin 2)).card = 0 := by
-    decide
+  have hlt : ({x : Fin 2 | (0 : Fin 2) < x} : Finset (Fin 2)).card = 1 := by decide
+  have hle : ({x : Fin 2 | x ≤ (1 : Fin 2)} : Finset (Fin 2)).card = 2 := by decide
+  have hgt : ({x : Fin 2 | (1 : Fin 2) < x} : Finset (Fin 2)).card = 0 := by decide
   funext j
   fin_cases j
   · norm_num [terminalPairMixReal, terminalNonDescentReal,
@@ -68,12 +65,9 @@ theorem terminalPairMixReal_two_zero :
 /-- The two-letter base marked pair family is `[X + 1, 2X]`. -/
 theorem terminalXPairMixReal_two_zero :
     terminalXPairMixReal 2 0 = ![X + 1, C 2 * X] := by
-  have hlt : ({x : Fin 2 | (0 : Fin 2) < x} : Finset (Fin 2)).card = 1 := by
-    decide
-  have hle : ({x : Fin 2 | x ≤ (1 : Fin 2)} : Finset (Fin 2)).card = 2 := by
-    decide
-  have hgt : ({x : Fin 2 | (1 : Fin 2) < x} : Finset (Fin 2)).card = 0 := by
-    decide
+  have hlt : ({x : Fin 2 | (0 : Fin 2) < x} : Finset (Fin 2)).card = 1 := by decide
+  have hle : ({x : Fin 2 | x ≤ (1 : Fin 2)} : Finset (Fin 2)).card = 2 := by decide
+  have hgt : ({x : Fin 2 | (1 : Fin 2) < x} : Finset (Fin 2)).card = 0 := by decide
   funext j
   fin_cases j
   · norm_num [terminalXPairMixReal, terminalNonDescentReal,

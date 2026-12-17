@@ -244,10 +244,8 @@ theorem mixture_roots_of_coefficientNorm_lt {m : ℕ} (hm : 15 ≤ m) {s : Finse
     have hh : 0 < f.coeff (m + 3) := hlead.2.1
     simp [hz] at hh
   have hR : R ≠ 0 := by intro hz; simp only [hz, mul_zero] at hf; exact hfn hf
-  have hb : (X * (X ^ 2 - 1) : ℝ[X]).natDegree = 3 := by
-    compute_degree <;> norm_num
-  have hbn : (X * (X ^ 2 - 1) : ℝ[X]) ≠ 0 := by
-    intro hz; simp [hz] at hb
+  have hb : (X * (X ^ 2 - 1) : ℝ[X]).natDegree = 3 := by compute_degree <;> norm_num
+  have hbn : (X * (X ^ 2 - 1) : ℝ[X]) ≠ 0 := by intro hz; simp [hz] at hb
   have hd : R.natDegree = m := by
     have hh := hlead.1
     change f.natDegree = m + 3 at hh

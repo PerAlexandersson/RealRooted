@@ -77,8 +77,7 @@ then so does its polar derivative with respect to any real `a`. -/
 theorem splits_polarDerivative_of_splits {f : ℝ[X]} (hf : f.Splits) (a : ℝ) :
     (polarDerivative a f).Splits := by
   set g := f.comp (X + C a)
-  have hdeg : g.natDegree = f.natDegree := by
-    simp [g, natDegree_comp]
+  have hdeg : g.natDegree = f.natDegree := by simp [g, natDegree_comp]
   have hs : ((polarDerivative a f).comp (X + C a)).Splits := by
     rw [polarDerivative_comp_X_add_C, C_mul_sub_X_mul_derivative_eq_reflect hdeg.le, ← hdeg]
     refine Polynomial.Splits.reflect ?_ ?_

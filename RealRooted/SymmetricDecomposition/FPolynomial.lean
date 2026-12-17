@@ -148,8 +148,7 @@ lemma coeff_fPolynomial_top_eq_eval_one {d : ℕ} {h : ℝ[X]}
 lemma eval_neg_one_fPolynomial (d : ℕ) (h : ℝ[X]) :
     (fPolynomial d h).eval (-1) = h.coeff d * (-1) ^ d := by
   unfold fPolynomial
-  rw [Polynomial.eval_finsetSum]
-  rw [Finset.sum_eq_single d]
+  rw [Polynomial.eval_finsetSum, Finset.sum_eq_single d]
   · simp
   · intro k hk hkd
     have hk_le : k ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -180,8 +179,7 @@ lemma fPolynomial_X_mul_succ (d : ℕ) (p : ℝ[X]) :
     fPolynomial (d + 1) (X * p) = X * fPolynomial d p := by
   refine Polynomial.induction_on' p ?_ ?_
   · intro p q hp hq
-    rw [show X * (p + q) = X * p + X * q by grind]
-    rw [fPolynomial_add, fPolynomial_add, hp, hq]
+    rw [show X * (p + q) = X * p + X * q by grind, fPolynomial_add, fPolynomial_add, hp, hq]
     ring
   · intro n a
     by_cases h : n ≤ d
@@ -205,8 +203,7 @@ lemma fPolynomial_pad_by_X_add_one_pow {m d : ℕ} {p : ℝ[X]}
         lia
     | succ n ih =>
         have hm' : p.natDegree ≤ m + n := le_trans hm (Nat.le_add_right _ _)
-        rw [show m + n.succ = (m + n) + 1 by lia]
-        rw [fPolynomial_succ_of_natDegree_le hm', ih]
+        rw [show m + n.succ = (m + n) + 1 by lia, fPolynomial_succ_of_natDegree_le hm', ih]
         grind
   grind
 
@@ -416,10 +413,8 @@ private lemma transformedRoot_mono_of_one_lt {r s : ℝ} (hrs : r ≤ s) (hr : 1
     r / (1 - r) ≤ s / (1 - s) := by
   have h1r : 0 < r - 1 := by linarith
   have h1s : 0 < s - 1 := by linarith
-  have hr' : r / (1 - r) = -(r / (r - 1)) := by
-    rw [show 1 - r = -(r - 1) by ring, div_neg]
-  have hs' : s / (1 - s) = -(s / (s - 1)) := by
-    rw [show 1 - s = -(s - 1) by ring, div_neg]
+  have hr' : r / (1 - r) = -(r / (r - 1)) := by rw [show 1 - r = -(r - 1) by ring, div_neg]
+  have hs' : s / (1 - s) = -(s / (s - 1)) := by rw [show 1 - s = -(s - 1) by ring, div_neg]
   rw [hr', hs', neg_le_neg_iff, div_le_div_iff₀ h1s h1r]
   nlinarith
 

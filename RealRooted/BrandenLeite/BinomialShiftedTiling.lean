@@ -211,8 +211,7 @@ theorem binomialShiftedRodRow_three_add_three (n : ℕ) :
     rw [binomialShiftedRecurrenceCoefficient_three (by lia)]
     simp only [(show 3 + j + 1 ≠ 1 by lia), (show 3 + j + 1 ≠ 2 by lia),
       (show 3 + j + 1 ≠ 3 by lia), ↓reduceIte, zero_mul]
-  rw [show n + 3 = 3 + n by lia, Finset.sum_range_add] at h
-  rw [htail] at h
+  rw [show n + 3 = 3 + n by lia, Finset.sum_range_add, htail] at h
   simpa [Finset.sum_range_succ, binomialShiftedRecurrenceCoefficient_three,
     Nat.add_comm 3 n, add_assoc] using h
 
@@ -233,8 +232,7 @@ theorem binomialShiftedRodRow_four_add_four (n : ℕ) :
     rw [binomialShiftedRecurrenceCoefficient_four (by lia)]
     simp only [(show 4 + j + 1 ≠ 1 by lia), (show 4 + j + 1 ≠ 2 by lia),
       (show 4 + j + 1 ≠ 3 by lia), (show 4 + j + 1 ≠ 4 by lia), ↓reduceIte, zero_mul]
-  rw [show n + 4 = 4 + n by lia, Finset.sum_range_add] at h
-  rw [htail] at h
+  rw [show n + 4 = 4 + n by lia, Finset.sum_range_add, htail] at h
   simpa [Finset.sum_range_succ, binomialShiftedRecurrenceCoefficient_four,
     Nat.add_comm 4 n, add_assoc] using h
 

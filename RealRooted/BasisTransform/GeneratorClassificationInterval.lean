@@ -109,8 +109,7 @@ theorem eq_self_of_finiteEndomorphismPower_preserves_interval
     rwa [finiteEndomorphismPower_one_apply N T hT hpin] at heq
   let q := taylor l p
   have hqdeg : q.natDegree ≤ N := by simpa only [q, natDegree_taylor] using hpdeg
-  have hcomp : q.comp (X - C l) = p := by
-    simp [q, Polynomial.taylor_apply, Polynomial.comp_assoc]
+  have hcomp : q.comp (X - C l) = p := by simp [q, Polynomial.taylor_apply, Polynomial.comp_assoc]
   rw [← hcomp]
   conv_lhs => rw [q.as_sum_range_C_mul_X_pow]
   conv_rhs => rw [q.as_sum_range_C_mul_X_pow]

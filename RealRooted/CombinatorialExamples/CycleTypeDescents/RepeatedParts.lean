@@ -102,8 +102,7 @@ theorem realDescentPolynomial_three_three :
     ← LongCycleDescents.Necklace.coefficientPolynomial_descentRowDP (by decide) 3] at he
   have h3 : LongCycleDescents.Necklace.descentRowDP 6 3 = [0, 12, 68, 68, 12, 0] := by
     decide +kernel
-  have h6 : LongCycleDescents.Necklace.descentRowDP 6 6 = [0, 9, 53, 47, 11, 0] := by
-    decide +kernel
+  have h6 : LongCycleDescents.Necklace.descentRowDP 6 6 = [0, 9, 53, 47, 11, 0] := by decide +kernel
   rw [h3, h6] at he
   simp only [LongCycleDescents.Necklace.coefficientPolynomial, Int.cast_ofNat, Int.cast_zero,
     C_0, mul_zero, add_zero, zero_add, C_ofNat] at he

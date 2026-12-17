@@ -63,8 +63,7 @@ theorem not_splits_diamondPowMap_two_X_add_one_sq :
       (X - C (-1 / 2))).Splits := by
   rw [derivProductPowMap_X_sub_C (betaCoeff_zero 1)]
   intro hs
-  have hd : (((C 2 * X + 1) ^ 2 - C (-1 / 2) : ℝ[X])).natDegree = 2 := by
-    compute_degree!
+  have hd : (((C 2 * X + 1) ^ 2 - C (-1 / 2) : ℝ[X])).natDegree = 2 := by compute_degree!
   obtain ⟨r, hr⟩ := hs.exists_eval_eq_zero (degree_ne_of_natDegree_ne (by rw [hd]; norm_num))
   have he : (2 * r + 1) ^ 2 + 1 / 2 = 0 := by
     norm_num only [eval_sub, eval_pow, eval_add, eval_mul, eval_C, eval_X, eval_one] at hr

@@ -252,8 +252,7 @@ theorem derivativeProductRow_interl_add {s c : ℝ} (hs : 0 ≤ s) (hc : 0 ≤ c
     change m + 1 - j < m + 1
     lia)
   rw [derivativeProductVector_eq_earlier_row s c r m n j hj hz] at h
-  have hpos : 0 < ((n + 1).ascFactorial j : ℝ) := by
-    exact_mod_cast Nat.ascFactorial_pos n j
+  have hpos : 0 < ((n + 1).ascFactorial j : ℝ) := by exact_mod_cast Nat.ascFactorial_pos n j
   have hscaled := h.C_mul_left_of_nonneg (inv_nonneg.mpr hpos.le)
   simpa only [← mul_assoc, ← map_mul, inv_mul_cancel₀ hpos.ne', map_one, one_mul,
     derivativeProductRow] using hscaled
@@ -377,8 +376,7 @@ theorem derivativeProductVector_eq_bracket (s c : ℝ) (r : ℕ → ℝ) (m : �
       rw [hX, hf]
       have hN : (n + 1 : ℝ) ≠ 0 := by positivity
       have hcancel : c / (n + 1 : ℝ) * (n + 1) = c := div_mul_cancel₀ c hN
-      have hpoly : C (c / (n + 1 : ℝ)) * C (n + 1 : ℝ) = C c := by
-        rw [← map_mul, hcancel]
+      have hpoly : C (c / (n + 1 : ℝ)) * C (n + 1 : ℝ) = C c := by rw [← map_mul, hcancel]
       linear_combination hpoly *
         (X * polynomialBracket (derivativeProductFactor r m) f n)
 

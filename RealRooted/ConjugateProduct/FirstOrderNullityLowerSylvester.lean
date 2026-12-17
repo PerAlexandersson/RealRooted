@@ -54,8 +54,7 @@ theorem natDegree_le_finrank_ker_sylvesterMap_of_dvd
   obtain ⟨b, hb⟩ := hgq
   have hg : g ≠ 0 := by intro h; exact hp (by rw [ha, h, zero_mul])
   have ha0 : a ≠ 0 := by intro h; exact hp (by rw [ha, h, mul_zero])
-  have hdeg : g.natDegree + a.natDegree = n := by
-    rw [← natDegree_mul hg ha0, ← ha, hn]
+  have hdeg : g.natDegree + a.natDegree = n := by rw [← natDegree_mul hg ha0, ← ha, hn]
   have hd : g.natDegree ≤ n := by lia
   have haDeg : a.natDegree ≤ n - g.natDegree := by lia
   have hbDeg : b.natDegree ≤ n - g.natDegree := by

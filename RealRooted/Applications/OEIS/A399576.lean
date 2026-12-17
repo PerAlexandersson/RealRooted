@@ -91,8 +91,7 @@ private lemma coeff_pos_and_eq_zero (n : ℕ) :
         · rw [coeff_zero_add_two]
           exact h1.1 0 (by lia)
         · rw [coeff_succ_add_two]
-          have hcast : 2 * (k : ℝ) ≤ n + 2 := by
-            exact_mod_cast (by lia : 2 * k ≤ n + 2)
+          have hcast : 2 * (k : ℝ) ≤ n + 2 := by exact_mod_cast (by lia : 2 * k ≤ n + 2)
           have hmul := mul_nonneg (by linarith : (0 : ℝ) ≤ 2 * n + 4 - 4 * k) (hnonneg k)
           have hpos := mul_pos (by positivity : (0 : ℝ) < n + 4) (h0.1 k (by lia))
           have hnext := mul_nonneg (by positivity : (0 : ℝ) ≤ k + 2) (hnonneg (k + 1))
@@ -102,8 +101,7 @@ private lemma coeff_pos_and_eq_zero (n : ℕ) :
         rcases lt_or_ge ((n + 1 + 1) / 2) k with hk' | hk'
         · rw [h1.2 k hk']
           ring
-        · have hcast : 2 * (k : ℝ) = n + 2 := by
-            exact_mod_cast (by lia : 2 * k = n + 2)
+        · have hcast : 2 * (k : ℝ) = n + 2 := by exact_mod_cast (by lia : 2 * k = n + 2)
           rw [show 2 * (n : ℝ) + 4 - 4 * k = 0 by linarith]
           ring
 

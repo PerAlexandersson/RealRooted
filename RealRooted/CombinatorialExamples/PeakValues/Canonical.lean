@@ -29,8 +29,7 @@ theorem peakPositions_map_valEmbedding_eq_peakSet {n : ℕ}
   · intro hi
     let j : Fin n := ⟨i, by
       have h := List.mem_peakSet.mp hi
-      have hbound : i + 1 < n := by
-        simpa only [List.length_ofFn] using h.2.1
+      have hbound : i + 1 < n := by simpa only [List.length_ofFn] using h.2.1
       lia⟩
     refine Finset.mem_map.mpr ⟨j, ?_, rfl⟩
     exact mem_peakPositions_iff.mpr hi
@@ -39,8 +38,7 @@ theorem peakPositions_map_valEmbedding_eq_peakSet {n : ℕ}
 theorem peakPositions_card_eq_peakCount {n : ℕ} (π : Equiv.Perm (Fin n)) :
     (peakPositions π).card = π.peakCount := by
   change (peakPositions π).card = π.peakSet.card
-  rw [← Finset.card_map]
-  rw [peakPositions_map_valEmbedding_eq_peakSet]
+  rw [← Finset.card_map, peakPositions_map_valEmbedding_eq_peakSet]
 
 /-- The local peak-value set is the image of local peak positions under `π`. -/
 theorem peakValues_eq_image_peakPositions {n : ℕ} (π : Equiv.Perm (Fin n)) :

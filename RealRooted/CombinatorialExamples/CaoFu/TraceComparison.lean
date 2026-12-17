@@ -40,8 +40,7 @@ private theorem determinant_mul_cosine_squared_mul_tangentProduct (N : ℕ) :
       C (2 * (N : ℝ) + 1) * sinS * rescale (2 * (N : ℝ) + 1) sinS := by
   let m : ℝ := 2 * N + 1
   have hcos := traceDenominator_eval_sinS_sq_mul_cosS N
-  have hunit : rescale m cosS * rescale m secS = 1 := by
-    rw [← map_mul, cosS_mul_secS, map_one]
+  have hunit : rescale m cosS * rescale m secS = 1 := by rw [← map_mul, cosS_mul_secS, map_one]
   change (traceDenominator N).eval₂ PowerSeries.C (4 * sinS ^ 2) * cosS =
     rescale m cosS at hcos
   simp only [tangentProduct, map_mul]

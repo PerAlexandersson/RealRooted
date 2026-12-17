@@ -113,8 +113,7 @@ theorem sum_sq_sharp (u : K) (hu : 0 < u) (r N : ℕ)
           refine le_trans (le_of_eq (Finset.sum_congr rfl (fun k _ => ?_))) h
           push_cast
           ring_nf
-        have hle1 : (u + 2) / (4 * ((r : K) + 1)) ≤ 1 := by
-          rwa [div_le_one (by positivity)]
+        have hle1 : (u + 2) / (4 * ((r : K) + 1)) ≤ 1 := by rwa [div_le_one (by positivity)]
         linarith
   have hbase : (0 : K) ≤ (u / (u + 2)) ^ (r + 2) := by positivity
   calc

@@ -649,10 +649,8 @@ theorem even_card_roots_filter_Ioo_of_eval_mul_pos
   let A := (p.roots.filter (a < ·)).card
   let B := (p.roots.filter (b < ·)).card
   let I := (p.roots.filter (fun r => a < r ∧ r < b)).card
-  have hpa : ¬ p.IsRoot a := by
-    simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').1
-  have hpb : ¬ p.IsRoot b := by
-    simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').2
+  have hpa : ¬ p.IsRoot a := by simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').1
+  have hpb : ¬ p.IsRoot b := by simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').2
   have hnorm := eval_mul_eval_mul_leadingCoeff_sq_negOnePow_pos hp_ne hp hpa hpb
   have hlc_sq : 0 < p.leadingCoeff * p.leadingCoeff :=
     mul_self_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hp_ne)
@@ -660,8 +658,7 @@ theorem even_card_roots_filter_Ioo_of_eval_mul_pos
     by_contra hnot
     rw [(Nat.not_even_iff_odd.mp hnot).neg_one_pow] at hnorm
     nlinarith
-  have hb_not_mem : b ∉ p.roots := by
-    simpa [Polynomial.mem_roots hp_ne] using hpb
+  have hb_not_mem : b ∉ p.roots := by simpa [Polynomial.mem_roots hp_ne] using hpb
   have hsplit : I + B = A := by
     simpa [I, B, A] using
       card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
@@ -684,8 +681,7 @@ theorem eval_mul_eval_pos_of_even_card_roots_filter_Ioo
   have hnorm := eval_mul_eval_mul_leadingCoeff_sq_negOnePow_pos hp_ne hp ha hb
   have hlc_sq : 0 < p.leadingCoeff * p.leadingCoeff :=
     mul_self_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hp_ne)
-  have hb_not_mem : b ∉ p.roots := by
-    simpa [Polynomial.mem_roots hp_ne] using hb
+  have hb_not_mem : b ∉ p.roots := by simpa [Polynomial.mem_roots hp_ne] using hb
   have hsplit : I + B = A := by
     simpa [I, B, A] using
       card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
@@ -706,10 +702,8 @@ theorem eval_mul_eval_neg_of_odd_card_roots_filter_Ioo
     (hodd : Odd (p.roots.filter (fun r => a < r ∧ r < b)).card)
     (ha : ¬ p.IsRoot a) (hb : ¬ p.IsRoot b) :
     p.eval a * p.eval b < 0 := by
-  have hpa : p.eval a ≠ 0 := by
-    exact fun h => ha (by simpa [Polynomial.IsRoot.def] using h)
-  have hpb : p.eval b ≠ 0 := by
-    exact fun h => hb (by simpa [Polynomial.IsRoot.def] using h)
+  have hpa : p.eval a ≠ 0 := by exact fun h => ha (by simpa [Polynomial.IsRoot.def] using h)
+  have hpb : p.eval b ≠ 0 := by exact fun h => hb (by simpa [Polynomial.IsRoot.def] using h)
   have hprod_ne : p.eval a * p.eval b ≠ 0 := mul_ne_zero hpa hpb
   have hnot_pos : ¬ 0 < p.eval a * p.eval b := by
     intro hpos

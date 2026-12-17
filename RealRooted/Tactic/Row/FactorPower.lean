@@ -187,8 +187,7 @@ def factorPowerSplits : TacticM Unit := do
         rfl))
   let linkAt := mkIdent `h_factorPower_at
   evalTactic (← `(tactic| (
-    have $linkAt:ident := by
-      simpa only [Nat.add_zero] using $link:ident $targetIndex
+    have $linkAt:ident := by simpa only [Nat.add_zero] using $link:ident $targetIndex
     rw [$linkAt:ident])))
   evalTactic (← `(tactic| (
     have hq : ($q).Splits := Polynomial.Splits.of_natDegree_le_one (by compute_degree!)

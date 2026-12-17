@@ -63,10 +63,8 @@ theorem two_le_value_of_mem_peakValues
     2 ≤ v.val := by
   rw [mem_peakValues_iff, Equiv.Perm.mem_peakSet] at hv
   rcases hv with ⟨i, k, hij, hjk, hi, hk⟩
-  have hπi : π i < v := by
-    simpa using hi
-  have hπk : π k < v := by
-    simpa using hk
+  have hπi : π i < v := by simpa using hi
+  have hπk : π k < v := by simpa using hk
   have hik : i ≠ k := by
     intro h
     subst k
@@ -89,8 +87,7 @@ lemma peakPosition_ne_last {m : ℕ}
     j ≠ Fin.last m := by
   intro h
   rcases Equiv.Perm.mem_peakSet.mp hj with ⟨i, k, hij, hjk, hi, hk⟩
-  have hjval : j.val = m := by
-    simpa using congrArg Fin.val h
+  have hjval : j.val = m := by simpa using congrArg Fin.val h
   have hklt : k.val < m + 1 := k.isLt
   lia
 
@@ -155,8 +152,7 @@ lemma peakPairSlot_injective {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) :
     have hjk : j.val + 1 = k.val := by lia
     exact (peakPositions_not_adjacent
       (mem_peakPositions_iff.mp hj) (mem_peakPositions_iff.mp hk) hjk).elim
-  · have hjk : j = k := by
-      apply Subtype.ext_iff.mp h
+  · have hjk : j = k := by apply Subtype.ext_iff.mp h
     subst k
     rfl
 

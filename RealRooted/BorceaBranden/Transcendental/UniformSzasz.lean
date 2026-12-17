@@ -108,8 +108,7 @@ private lemma uniformBound_zero (a : (σ →₀ ℕ) → ℂ) (ha : ∀ α, a α
     UniformBound a := by
   intro κ f hcoef _ _
   refine ⟨0, 0, 0, fun m _ r _ z _ => ?_⟩
-  have : f m = 0 := by
-    ext α; simp [hcoef, ha]
+  have : f m = 0 := by ext α; simp [hcoef, ha]
   simp [this]
 
 private lemma le_exp_sq (r : ℝ) : r ≤ Real.exp (r ^ 2) := by
@@ -192,8 +191,7 @@ private lemma uniformBound_const [Finite σ] (a : (σ →₀ ℕ) → ℂ) (ha :
   obtain ⟨h0, h1, h2⟩ := hm₀ m hm
   set c := (f m).coeff 0 with hcdef
   have hc : c = (κ m 0 : ℂ) * a 0 := hcoef m 0
-  have hκ0 : (κ m 0 : ℂ) ≠ 0 := by
-    have := h0.1; exact_mod_cast (show κ m 0 ≠ 0 by linarith)
+  have hκ0 : (κ m 0 : ℂ) ≠ 0 := by have := h0.1; exact_mod_cast (show κ m 0 ≠ 0 by linarith)
   have hc0 : c ≠ 0 := by rw [hc]; exact mul_ne_zero hκ0 ha
   have hfm : f m ≠ 0 := fun h => hc0 (by simp [hcdef, h])
   have hstab : MvUpperHalfPlaneStable (f m) := (hst m).resolve_right hfm
@@ -220,8 +218,7 @@ private lemma uniformBound_const [Finite σ] (a : (σ →₀ ℕ) → ℂ) (ha :
         (κ m α / κ m 0) * (‖a α‖ / ‖a 0‖) := by
       field_simp
     rw [e, hKdef]
-    have hq : κ m α / κ m 0 ≤ 4 := by
-      rw [div_le_iff₀ (by linarith [h0.1])]; nlinarith [hα.2, h0.1]
+    have hq : κ m α / κ m 0 ≤ 4 := by rw [div_le_iff₀ (by linarith [h0.1])]; nlinarith [hα.2, h0.1]
     calc κ m α / κ m 0 * (‖a α‖ / ‖a 0‖) ≤ 4 * (‖a α‖ / ‖a 0‖) :=
           mul_le_mul_of_nonneg_right hq (by positivity)
       _ = 4 * ‖a α‖ / ‖a 0‖ := by ring

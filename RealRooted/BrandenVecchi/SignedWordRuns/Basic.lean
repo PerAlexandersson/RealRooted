@@ -199,8 +199,7 @@ theorem nil_notMem_blocks {α : Type*} (data : RunLengthData α) :
   rw [blocks, List.mem_map] at hnil
   obtain ⟨run, hrun, hrun_nil⟩ := hnil
   have hpos := data.lengths_pos run hrun
-  have hzero : run.2 = 0 := by
-    simpa using congrArg List.length hrun_nil
+  have hzero : run.2 = 0 := by simpa using congrArg List.length hrun_nil
   exact hpos.ne' hzero
 
 /-- Every block encoded by run-length data is constant. -/
@@ -380,8 +379,7 @@ theorem isSignedList_expand_iff {q p : ℕ}
       lia
     obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le' htwo
     rw [hk] at hchain
-    have hadjacent : SignedAdjacent run.1 run.1 := by
-      simpa [List.replicate_succ] using hchain.rel
+    have hadjacent : SignedAdjacent run.1 run.1 := by simpa [List.replicate_succ] using hchain.rel
     have hnegative := (signedAdjacent_self_iff run.1).mp hadjacent
     exact SignedLetter.not_isNegative_and_isPositive run.1
       ⟨hnegative, hpositive⟩

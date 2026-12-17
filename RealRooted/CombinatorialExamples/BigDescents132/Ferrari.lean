@@ -233,8 +233,7 @@ theorem fu_surj {u : ℝ} (hu : 0 < u) : ∃ σ : ℝ, fu σ = u := by
   exact ⟨σ, hσ⟩
 
 theorem fdr_radicand_pos (σ : ℝ) : 0 < 2 * fc σ - ftau σ - 2 := by
-  have h1 : (ftau σ + 2) ^ 2 < (2 * fc σ) ^ 2 := by
-    rw [mul_pow, fc_sq]; nlinarith [ftau_ge_one σ]
+  have h1 : (ftau σ + 2) ^ 2 < (2 * fc σ) ^ 2 := by rw [mul_pow, fc_sq]; nlinarith [ftau_ge_one σ]
   nlinarith [fc_pos σ, ftau_ge_one σ]
 
 theorem fdc_radicand_pos (σ : ℝ) : 0 < 2 * fc σ + ftau σ + 2 := by
@@ -348,8 +347,7 @@ theorem Delta_eq_prod_inv (σ : ℝ) (z : ℂ) :
   have h4C : ((((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2 : ℝ) : ℂ) *
       (((1 + fsu σ * σ) ^ 2 - (fsu σ * fdr σ) ^ 2 : ℝ) : ℂ)) = (fs σ : ℂ) ^ 2 := by
     rw [hs]; exact_mod_cast hcoeff4
-  have h1C : ((1 - fsu σ * σ : ℝ) : ℂ) + ((1 + fsu σ * σ : ℝ) : ℂ) = 2 := by
-    push_cast; ring
+  have h1C : ((1 - fsu σ * σ : ℝ) : ℂ) + ((1 + fsu σ * σ : ℝ) : ℂ) = 2 := by push_cast; ring
   linear_combination 2 * z * h1C - z ^ 2 * h2C + z ^ 3 * h3C - z ^ 4 * h4C
 
 theorem one_add_fsu_mul_sig_pos (σ : ℝ) : 0 < 1 + fsu σ * σ := by
@@ -362,8 +360,7 @@ theorem one_add_fsu_mul_sig_pos (σ : ℝ) : 0 < 1 + fsu σ * σ := by
     have hlt : (-σ) < ftau σ * Real.sqrt (ftau σ) + (-σ) * fc σ := by
       have hc1 : 1 < fc σ := by linarith [fc_gt_tau_add_half σ, ftau_ge_one σ]
       nlinarith [ftau_pos σ, Real.sqrt_pos.mpr (ftau_pos σ)]
-    have hprod : fsu σ * (-σ) < 1 := by
-      rw [hinv, inv_mul_eq_div, div_lt_one hden]; exact hlt
+    have hprod : fsu σ * (-σ) < 1 := by rw [hinv, inv_mul_eq_div, div_lt_one hden]; exact hlt
     linarith
 
 theorem fr2_inv_pos (σ : ℝ) : 0 < 1 + fsu σ * (σ - fdr σ) := by
@@ -653,8 +650,7 @@ theorem fdc_sq_div_ftau_strictAnti_nonneg {a b : ℝ} (ha : 0 ≤ a) (hab : a < 
     rw [fdc_sq]; field_simp
   have hB : (fdc b) ^ 2 / ftau b = 2 * (fc b / ftau b) + 1 + 2 / ftau b := by
     rw [fdc_sq]; field_simp
-  have hinv : 2 / ftau b < 2 / ftau a := by
-    rw [div_lt_div_iff₀ htb hta]; linarith
+  have hinv : 2 / ftau b < 2 / ftau a := by rw [div_lt_div_iff₀ htb hta]; linarith
   linarith
 
 theorem cot_fth_eq (σ : ℝ) :
@@ -1055,8 +1051,7 @@ theorem fg_zc_norm_sq (σ : ℝ) :
     norm_neg, Complex.norm_ofNat, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (fdc_pos σ), norm_pow, norm_pow, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (fsu_pos σ)]
-  have hnorm_zci : ‖fzcInv σ‖ = (fR σ)⁻¹ := by
-    unfold fR fzc; rw [norm_inv, inv_inv]
+  have hnorm_zci : ‖fzcInv σ‖ = (fR σ)⁻¹ := by unfold fR fzc; rw [norm_inv, inv_inv]
   have hnorm_fac : ‖((σ ^ 2 - fc σ : ℝ) : ℂ) + ((σ * fdc σ : ℝ) : ℂ) * Complex.I‖ =
       Real.sqrt 3 * ftau σ := by
     have hsq : ‖((σ ^ 2 - fc σ : ℝ) : ℂ) + ((σ * fdc σ : ℝ) : ℂ) * Complex.I‖ ^ 2 =

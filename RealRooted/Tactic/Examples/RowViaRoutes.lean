@@ -54,8 +54,7 @@ def reuseOtherRows : ℕ → ℝ[X]
 
 example : True := by
   fail_if_success
-    have : ∀ n, (reuseOtherRows n).Splits := by
-      rr_row_splits (via := reuse)
+    have : ∀ n, (reuseOtherRows n).Splits := by rr_row_splits (via := reuse)
   trivial
 
 /-- A fixed split factor times `(X * P n)'` (A094262). -/

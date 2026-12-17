@@ -118,8 +118,7 @@ theorem sameOrderType_map_of_strictAnti_iff [LinearOrder α] [LinearOrder β]
   constructor
   · intro h
     have hlen := sameOrderType_length h
-    have hmap : (l.map f).length = (m.map g).length := by
-      simpa only [List.length_map] using hlen
+    have hmap : (l.map f).length = (m.map g).length := by simpa only [List.length_map] using hlen
     unfold SameOrderType sameOrderTypeBool at h ⊢
     simp only [dite_eq_left hlen, dite_eq_left hmap] at h ⊢
     apply decide_eq_true
@@ -132,12 +131,9 @@ theorem sameOrderType_map_of_strictAnti_iff [LinearOrder α] [LinearOrder β]
     let mj' : Fin m.length := Fin.cast hlen j'
     have hgi : (l.map f).get i = f (l.get i') := by simp [i']
     have hgj : (l.map f).get j = f (l.get j') := by simp [j']
-    have hmi : (m.map g).get (Fin.cast hmap i) = g (m.get mi') := by
-      simp [mi', i']
-    have hmj : (m.map g).get (Fin.cast hmap j) = g (m.get mj') := by
-      simp [mj', j']
-    rw [hgi, hgj, hmi, hmj]
-    rw [hf.lt_iff_gt, hg.lt_iff_gt]
+    have hmi : (m.map g).get (Fin.cast hmap i) = g (m.get mi') := by simp [mi', i']
+    have hmj : (m.map g).get (Fin.cast hmap j) = g (m.get mj') := by simp [mj', j']
+    rw [hgi, hgj, hmi, hmj, hf.lt_iff_gt, hg.lt_iff_gt]
     have hh' := of_decide_eq_true h j' i'
     simpa [mi', mj'] using hh'
   · intro h
@@ -157,13 +153,10 @@ theorem sameOrderType_map_of_strictAnti_iff [LinearOrder α] [LinearOrder β]
     let mj' : Fin m.length := Fin.cast hlen j'
     have hgi : (l.map f).get iF = f (l.get i') := by simp [iF, i']
     have hgj : (l.map f).get jF = f (l.get j') := by simp [jF, j']
-    have hmi : (m.map g).get (Fin.cast hmap iF) = g (m.get mi') := by
-      simp [mi', iF, i']
-    have hmj : (m.map g).get (Fin.cast hmap jF) = g (m.get mj') := by
-      simp [mj', jF, j']
+    have hmi : (m.map g).get (Fin.cast hmap iF) = g (m.get mi') := by simp [mi', iF, i']
+    have hmj : (m.map g).get (Fin.cast hmap jF) = g (m.get mj') := by simp [mj', jF, j']
     have hh := of_decide_eq_true h jF iF
-    rw [hgj, hgi, hmj, hmi] at hh
-    rw [hf.lt_iff_gt, hg.lt_iff_gt] at hh
+    rw [hgj, hgi, hmj, hmi, hf.lt_iff_gt, hg.lt_iff_gt] at hh
     simpa only [List.get_eq_getElem, i', j', mi', mj'] using hh
 
 /-- Reversing both lists preserves their order type. -/
@@ -188,17 +181,13 @@ theorem sameOrderType_reverse [LT α] [LT β]
   let mj : Fin m.reverse.length := Fin.cast hrevlen j
   let rmi : Fin m.length := Fin.cast hlen ri
   let rmj : Fin m.length := Fin.cast hlen rj
-  have hli : l.reverse.get i = l.get ri := by
-    rw [List.get_reverse']
-  have hlj : l.reverse.get j = l.get rj := by
-    rw [List.get_reverse']
+  have hli : l.reverse.get i = l.get ri := by rw [List.get_reverse']
+  have hlj : l.reverse.get j = l.get rj := by rw [List.get_reverse']
   have hmi_bound : m.length - 1 - (mi : ℕ) < m.length := by
-    have hmi_lt : (mi : ℕ) < m.length := by
-      simpa only [List.length_reverse] using mi.isLt
+    have hmi_lt : (mi : ℕ) < m.length := by simpa only [List.length_reverse] using mi.isLt
     lia
   have hmj_bound : m.length - 1 - (mj : ℕ) < m.length := by
-    have hmj_lt : (mj : ℕ) < m.length := by
-      simpa only [List.length_reverse] using mj.isLt
+    have hmj_lt : (mj : ℕ) < m.length := by simpa only [List.length_reverse] using mj.isLt
     lia
   have hmi : m.reverse.get mi = m.get rmi := by
     rw [List.get_reverse' m mi hmi_bound]
@@ -326,14 +315,10 @@ private theorem sameOrderType_sublist_transport [LT α] [LT β]
     have htj : t.get j = l.get (e' hj) := by
       change (List.ofFn (fun k => l.get (e' k))).get j = l.get (e' hj)
       rw [List.get_ofFn]
-    rw [hti, htj]
-    rw [hh]
-    have hei : Fin.cast hlen (e' hi) = e hi := by
-      simp [e', Fin.cast_cast]
-    have hej : Fin.cast hlen (e' hj) = e hj := by
-      simp [e', Fin.cast_cast]
-    rw [hei, hej]
-    rw [← he hi, ← he hj]
+    rw [hti, htj, hh]
+    have hei : Fin.cast hlen (e' hi) = e hi := by simp [e', Fin.cast_cast]
+    have hej : Fin.cast hlen (e' hj) = e hj := by simp [e', Fin.cast_cast]
+    rw [hei, hej, ← he hi, ← he hj]
 
 /-- Containment is transitive. -/
 theorem containsPattern_trans [LT α] [LT β] [LT γ]
@@ -391,8 +376,7 @@ theorem ofFn_reverse {n : ℕ} (σ : Perm (Fin n)) :
   · simp
   · intro i hi hj
     have hlen : (List.ofFn σ).length = n := List.length_ofFn
-    have hi_n : i < n := by
-      simpa only [List.length_ofFn] using hi
+    have hi_n : i < n := by simpa only [List.length_ofFn] using hi
     have hbound : (List.ofFn σ).length - 1 - i < (List.ofFn σ).length := by
       simpa only [hlen] using (show n - 1 - i < n by lia)
     rw [List.get_ofFn, List.get_reverse' _ _ hbound, List.get_ofFn]

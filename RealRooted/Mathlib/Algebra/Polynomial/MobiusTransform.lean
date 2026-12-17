@@ -243,8 +243,7 @@ theorem mobiusTransform_eq_rootFactorProduct {K : Type*} [Field K] (a b c d : K)
     mobiusTransform n a b c d p =
       C p.leadingCoeff *
         (p.roots.map (fun r => C (a - r * c) * X + C (b - r * d))).prod := by
-  have hcard : p.roots.card = n := by
-    rw [← hp.natDegree_eq_card_roots, hdeg]
+  have hcard : p.roots.card = n := by rw [← hp.natDegree_eq_card_roots, hdeg]
   have h1 : p.homogenize n = MvPolynomial.C p.leadingCoeff *
       (p.roots.map (fun r =>
         MvPolynomial.X 0 - MvPolynomial.C r * MvPolynomial.X 1)).prod := by

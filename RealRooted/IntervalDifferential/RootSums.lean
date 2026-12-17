@@ -58,8 +58,7 @@ private theorem zigzagRootProduct_derivative (roots : List ℝ) :
     change ((X - C r) * zigzagRootProduct roots).derivative =
       zigzagRootProduct roots +
         ((zigzagRootCofactors roots).map (fun p => (X - C r) * p)).sum
-    rw [derivative_mul, derivative_X_sub_C, one_mul]
-    rw [ih, List.sum_map_mul_left]
+    rw [derivative_mul, derivative_X_sub_C, one_mul, ih, List.sum_map_mul_left]
     simp only [List.map_id']
 
 /-- Laguerre's identity for a product of real linear factors. -/
@@ -72,8 +71,7 @@ private theorem zigzagRootProduct_laguerre (roots : List ℝ) :
   | cons r roots ih =>
     let v : ℝ[X] := X - C r
     let F : ℝ[X] := zigzagRootProduct roots
-    have hder : (v * F).derivative = F + v * F.derivative := by
-      simp [v, derivative_mul]
+    have hder : (v * F).derivative = F + v * F.derivative := by simp [v, derivative_mul]
     have hv : v.derivative = 1 := by simp [v]
     have hderder : (v * F).derivative.derivative =
         C 2 * F.derivative + v * F.derivative.derivative := by

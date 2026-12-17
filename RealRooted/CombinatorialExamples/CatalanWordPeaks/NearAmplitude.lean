@@ -131,8 +131,7 @@ private def otherRootRatios (d s : ℝ) : ℂ :=
 private theorem rootRatio_sq_re {z w : ℂ} (hw : w ≠ 0)
     (hq : (z / w).im ≠ 0 ∨ (z / w).re < 0) {s : ℝ} (hs : 0 ≤ s) :
     rootRatio z w s ^ 2 = 1 + z / (z - w) * (s : ℂ) ∧ 0 < (rootRatio z w s).re := by
-  have hq₀ : 1 - z / w ∈ slitPlane := by
-    simpa using one_sub_radial_slit hq (t := 1) zero_lt_one
+  have hq₀ : 1 - z / w ∈ slitPlane := by simpa using one_sub_radial_slit hq (t := 1) zero_lt_one
   have hne := (mem_slitPlane_iff_arg.mp hq₀).2
   have hwz : z - w ≠ 0 := by
     intro hz
@@ -221,10 +220,8 @@ private theorem nearAmplitude_factorization {d s : ℝ} (hd : 0 < d) (hD : d < 1
   have hz : z ≠ 0 := near_ne_zero hd hD
   have hs' : 0 < 1 + s := by positivity
   have ht : 1 + (s : ℂ) ≠ 0 := by exact_mod_cast hs'.ne'
-  have hzc : z - c ≠ 0 := by
-    simpa [z, c] using near_sub_scale_ne hd hD (t := 1) zero_lt_one
-  have hxc : x - c ≠ 0 := by
-    simpa [z, c, x] using near_sub_scale_ne hd hD hs'
+  have hzc : z - c ≠ 0 := by simpa [z, c] using near_sub_scale_ne hd hD (t := 1) zero_lt_one
+  have hxc : x - c ≠ 0 := by simpa [z, c, x] using near_sub_scale_ne hd hD hs'
   have hden : 1 + denominatorCoefficient d * (s : ℂ) = (x - c) / (z - c) := by
     change 1 + z / (z - c) * (s : ℂ) = (x - c) / (z - c)
     field_simp [hzc]
@@ -323,10 +320,8 @@ private theorem reciprocal_global {d s : ℝ} {n : ℕ} (hd : 0 < d) (hD : d < 1
   have hc : 0 < c := scale_pos hd
   have hk : 0 < k := sine_pos hd hD
   have hs1 : 0 < 1 + s := by positivity
-  have hx : x - (c : ℂ) ≠ 0 := by
-    simpa [x, z, c] using near_sub_scale_ne hd hD hs1
-  have hz : z - (c : ℂ) ≠ 0 := by
-    simpa [z, c] using near_sub_scale_ne hd hD (t := 1) zero_lt_one
+  have hx : x - (c : ℂ) ≠ 0 := by simpa [x, z, c] using near_sub_scale_ne hd hD hs1
+  have hz : z - (c : ℂ) ≠ 0 := by simpa [z, c] using near_sub_scale_ne hd hD (t := 1) zero_lt_one
   have heq : 1 + denominatorCoefficient d * (s : ℂ) =
       (x - (c : ℂ)) / (z - (c : ℂ)) := by
     change 1 + z / (z - (c : ℂ)) * (s : ℂ) = _

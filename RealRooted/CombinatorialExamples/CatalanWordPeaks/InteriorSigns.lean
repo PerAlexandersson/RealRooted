@@ -215,8 +215,7 @@ theorem eval_sign_at_oldRoot_of_phaseSign {d : ℝ} {n j : ℕ}
     exact nearMean_close_to_one hd hD hn hS hL0
   have hImpos : 0 < e * Z.im :=
     im_sign_of_near_unit (norm_nearPhaseUnit hd hD n) he hphase hclose hRe'
-  have hIm : e * Z.im = |Z.im| := by
-    rw [← one_mul |Z.im|, ← habsE, ← abs_mul, abs_of_pos hImpos]
+  have hIm : e * Z.im = |Z.im| := by rw [← one_mul |Z.im|, ← habsE, ← abs_mul, abs_of_pos hImpos]
   have hnext : normalizedCoefficient d (n + 1) = σ * Z.im + err := by
     rw [normalizedCoefficient_eq_near_add_far hd hD (Nat.succ_pos n)]
     change (u' * J').re + r' = _

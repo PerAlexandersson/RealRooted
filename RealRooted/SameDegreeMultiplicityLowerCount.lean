@@ -188,8 +188,7 @@ private lemma exists_delta_le_card_filter_roots_near_zero
           Multiset.prod (Multiset.map (fun r => Polynomial.X - Polynomial.C r) R.roots) :=
         hR₂.eq_prod_roots_of_monic hR₁
       convert hprod using 1
-      rw [← Multiset.prod_add]
-      rw [← Multiset.map_add, Multiset.filter_add_not]
+      rw [← Multiset.prod_add, ← Multiset.map_add, Multiset.filter_add_not]
     -- Facts about N:
     have hN_monic : N.Monic :=
       Polynomial.monic_multiset_prod_of_monic _ _ fun x hx => Polynomial.monic_X_sub_C _
@@ -327,8 +326,7 @@ private lemma abs_root_lt_of_coeff_le {p : ℝ[X]} {C0 M : ℝ} (hC0 : 0 < C0)
   have hroot : p.IsRoot r := (mem_roots'.mp hr).2
   have hlt := hroot.norm_lt_cauchyBound hp0
   have hcb : |r| < (p.cauchyBound : ℝ) := by
-    have h2 : ((‖r‖₊ : ℝ≥0) : ℝ) < ((p.cauchyBound : ℝ≥0) : ℝ) := by
-      exact_mod_cast hlt
+    have h2 : ((‖r‖₊ : ℝ≥0) : ℝ) < ((p.cauchyBound : ℝ≥0) : ℝ) := by exact_mod_cast hlt
     simpa [Real.norm_eq_abs] using h2
   set s : ℝ≥0 := Finset.sup (Finset.range p.natDegree) (fun i => ‖p.coeff i‖₊) with hs
   have hsM : (s : ℝ) ≤ M := by
@@ -421,8 +419,7 @@ private lemma abs_sub_lt_add_root_bounds
     |q - a| < (M / C + 1) + (M0 / C0 + 1) := by
   have hqbound := abs_root_lt_of_coeff_le hC hlc hp hq
   have habound := abs_root_lt_of_coeff_le hC0 hlc0 hp0 ha
-  have htri : |q - a| ≤ |q| + |a| := by
-    simpa [sub_eq_add_neg, abs_neg] using abs_add_le q (-a)
+  have htri : |q - a| ≤ |q| + |a| := by simpa [sub_eq_add_neg, abs_neg] using abs_add_le q (-a)
   linarith
 
 /-- Scaling by a controlled leading coefficient preserves a strict Taylor bound. -/
@@ -467,8 +464,7 @@ private lemma root_count_le_card_filter_near_of_scaled_taylor_coeff_lt
     rw [hR, taylor_apply]
     exact hptil_monic.comp (monic_X_add_C a) (by simp)
   have hR_degree : R.natDegree = n := by rw [hR, natDegree_taylor, hptil_degree]
-  have hR_roots : R.roots = p.roots.map (fun r => r - a) := by
-    rw [hR, roots_taylor, hptil_roots]
+  have hR_roots : R.roots = p.roots.map (fun r => r - a) := by rw [hR, roots_taylor, hptil_roots]
   have hR_splits : R.Splits := by
     rw [splits_iff_card_roots, hR_roots, Multiset.card_map, hR_degree,
       ← hp_degree, hp_split.natDegree_eq_card_roots]
@@ -531,8 +527,7 @@ private lemma root_count_le_card_filter_near_of_coeff_and_taylor_near
       |c⁻¹ * (taylor a p).coeff j| < δ := by
     intro j hj
     have hp0z : (taylor a p0).coeff j = 0 := coeff_taylor_eq_zero_of_lt_count hj
-    have hclose : |(taylor a p).coeff j| < δ * c0 := by
-      simpa [hp0z] using htaylor j hj
+    have hclose : |(taylor a p).coeff j| < δ * c0 := by simpa [hp0z] using htaylor j hj
     exact abs_inv_mul_lt_of_abs_lt_mul hc0 (by simpa [hc] using hclower) hclose
   exact root_count_le_card_filter_near_of_scaled_taylor_coeff_lt hp_split hp_degree_eq
     hp0_split hp0_degree hc hcne hroot hlow hδ

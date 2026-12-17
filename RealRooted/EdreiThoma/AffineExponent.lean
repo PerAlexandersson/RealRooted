@@ -95,8 +95,7 @@ private lemma norm_tprod_le {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) (sα : 
   set t : ℝ := δ / (2 * (N + 1)) with ht
   have htpos : 0 < t := by positivity
   have hNt : (N : ℝ) * t ≤ δ / 2 := by
-    rw [ht, mul_div_assoc']
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    rw [ht, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
   set M : ℝ := ∑ i ∈ Finset.range N, α i / t
   refine ⟨Real.exp M, Real.exp_pos _, fun r hr => ?_⟩
@@ -191,8 +190,7 @@ private lemma affine_of_re_le {h : ℂ → ℂ} (hh : Differentiable ℂ h) {A B
     nlinarith [abs_nonneg B, mul_nonneg (abs_nonneg (A - (h 0).re)) (norm_nonneg z)]
   obtain ⟨a, b, hab⟩ :=
     hfd.exists_eq_exp_affine_of_norm_le_exp (fun _ => Complex.exp_ne_zero _) hC
-  have hb : Complex.exp b = 1 := by
-    simpa [hf0] using (hab 0).symm
+  have hb : Complex.exp b = 1 := by simpa [hf0] using (hab 0).symm
   have ha : ∀ w, f w = Complex.exp (a * w) := by
     intro w
     rw [hab w, Complex.exp_add, hb, mul_one]
@@ -273,8 +271,7 @@ private lemma re_le_of_series {h : ℂ → ℂ} {c : ℂ}
         rw [show (2 * ‖c‖ + 4) * r = (2 * ‖c‖ + 2) * r + 1 * r + 1 * r by ring,
           Real.exp_add, Real.exp_add]
         ring
-      have hh0 : Real.exp ((h 0).re) * Real.exp (-(h 0).re) = 1 := by
-        rw [← Real.exp_add]; simp
+      have hh0 : Real.exp ((h 0).re) * Real.exp (-(h 0).re) = 1 := by rw [← Real.exp_add]; simp
       rw [e1]
       linear_combination -(K1 * K2 * Real.exp ((2 * ‖c‖ + 4) * r)) * hh0
     exact le_of_mul_le_mul_right key hE
@@ -316,8 +313,7 @@ private lemma im_eq_zero_of_affine {h : ℂ → ℂ} {a : ℂ}
     (hu1 : ∀ z : ℂ, HasSum (fun n => (p n : ℂ) * z ^ n)
         (Complex.exp (h z + ε * z) * ∏' i, (1 + (α i : ℂ) * z))) : a.im = 0 := by
   have him := fun r : ℝ => (nonneg_series_real hu1 r).2
-  have h0 : Real.sin (h 0).im = 0 := by
-    simpa [Complex.exp_im] using him 0
+  have h0 : Real.sin (h 0).im = 0 := by simpa [Complex.exp_im] using him 0
   set r : ℝ := 1 / (|a.im| + 1) with hr
   have hrpos : 0 < r := by positivity
   have hP : (∏' i, (1 + α i * r) : ℝ) ≠ 0 := by
@@ -407,8 +403,7 @@ private lemma nonneg_of_affine {h : ℂ → ℂ} {γ : ℝ}
   set L := Real.log (K1 * K2)
   have hKpos : 0 < K1 * K2 := by positivity
   set r : ℝ := 2 * (|L| + 1) / (-γ) with hr
-  have hrpos : 0 < r := by
-    apply div_pos (by positivity) (by linarith)
+  have hrpos : 0 < r := by apply div_pos (by positivity) (by linarith)
   have hγr : γ / 2 * r = -(|L| + 1) := by
     have hγ0 : γ ≠ 0 := hneg.ne
     rw [hr]; field_simp

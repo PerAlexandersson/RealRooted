@@ -80,22 +80,19 @@ theorem IsLaguerrePolya.sum_inv_sq_sub_roots_le {f g : ℂ → ℂ}
   have hprod : f = (fun z => aeval z p) * g := funext hfg
   have hpx : aeval (x : ℂ) p ≠ 0 := left_ne_zero_of_mul (hfg (x : ℂ) ▸ hx)
   have hgx : g (x : ℂ) ≠ 0 := right_ne_zero_of_mul (hfg (x : ℂ) ▸ hx)
-  have hp0 : p ≠ 0 := by
-    exact fun h => hpx (by rw [h, map_zero])
+  have hp0 : p ≠ 0 := by exact fun h => hpx (by rw [h, map_zero])
   have hco : IsLaguerrePolya g :=
     (hprod ▸ hf).of_aeval_mul hp hp0 hg
   have hpre : (aeval (x : ℂ) p).re ≠ 0 := by
     exact fun h => hpx (Complex.ext h ((isLaguerrePolya_aeval hp).im_ofReal x))
-  have hgre : (g (x : ℂ)).re ≠ 0 := by
-    exact fun h => hgx (Complex.ext h (hco.im_ofReal x))
+  have hgre : (g (x : ℂ)).re ≠ 0 := by exact fun h => hgx (Complex.ext h (hco.im_ofReal x))
   have hadd := log_curvature_mul (isLaguerrePolya_aeval hp) hco x hpre hgre
   rw [← hprod] at hadd
   have hbound := log_curvature_nonneg hco x hgre
   have heval (q : ℝ[X]) : aeval (x : ℂ) q = ((q.eval x : ℝ) : ℂ) := by
     simpa only [coe_algebraMap] using
       aeval_algebraMap_apply_eq_algebraMap_eval (A := ℂ) x q
-  have hevalre (q : ℝ[X]) : (aeval (x : ℂ) q).re = q.eval x := by
-    rw [heval, ofReal_re]
+  have hevalre (q : ℝ[X]) : (aeval (x : ℂ) q).re = q.eval x := by rw [heval, ofReal_re]
   have hderiv (q : ℝ[X]) : _root_.deriv (fun z : ℂ => aeval z q) =
       fun z => aeval z q.derivative := funext fun _ => q.deriv_aeval
   simp only [hderiv, hevalre] at hadd
@@ -210,7 +207,6 @@ theorem IsLaguerrePolya.summable_divisor_toNat_mul_norm_inv_sq {f : ℂ → ℂ}
   rw [hreal ρ, hf.analyticOnNhd.meromorphicOn.divisor_eq_analyticOrderNatAt
     (hf.differentiable.analyticAt _) (Set.mem_univ _), Int.toNat_natCast]
   congr 1
-  rw [norm_inv, ← hreal ρ, norm_real, Real.norm_eq_abs, ofReal_re]
-  rw [← abs_inv, sq_abs]
+  rw [norm_inv, ← hreal ρ, norm_real, Real.norm_eq_abs, ofReal_re, ← abs_inv, sq_abs]
 
 end RealRooted

@@ -244,8 +244,7 @@ private theorem resolvedChowWeightSum_endpoint_pairs
   have hFbounds : Interl (d 0) F ∧ Interl F (d n) := by
     simpa [F, a, d, resolvedChowWeightSum, resolvedChowCombination] using
       resolvedChowCombination_endpoint_interl resolution ha
-  have hFsum : F = ∑ j ∈ Finset.range (n + 1), C (a j) * d j := by
-    rfl
+  have hFsum : F = ∑ j ∈ Finset.range (n + 1), C (a j) * d j := by rfl
   obtain ⟨h0refF, hFref0, hrefFref0, hFrefn, hnrefF, hrefnrefF, hFrefF⟩ :=
     weightedSum_reflection_relations ha hdnn hdirectReflect
       hreflectLeft hreflectRight hFsum hreflectF

@@ -51,8 +51,7 @@ lemma StrictInterl.of_mul_X_sub_C_left_of_roots_gt
     ring
   rcases h with ⟨hxf_rr, hg_rr, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
   have hsslen : ss.length = f.natDegree + 1 := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hxf_rr.2]
-    rw [hxfdeg]
+    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hxf_rr.2, hxfdeg]
   have hrslen : rs.length = g.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
   have hss_eq_sort : (↑(f.roots.sort (· ≤ ·)) : Multiset ℝ) = f.roots :=
@@ -105,8 +104,7 @@ lemma StrictInterl.of_mul_X_sub_C_left_of_roots_gt
     rcases hshape with ⟨hlen, hi⟩ | ⟨hlen, ha⟩
     · lia
     · rw [hss_is', hrscons] at ha
-      have ha' : r ≤ b ∧ ListInterlaces sf (b :: rest) := by
-        simpa [ListAlternates] using ha
+      have ha' : r ≤ b ∧ ListInterlaces sf (b :: rest) := by simpa [ListAlternates] using ha
       simpa [hrscons] using ha'.2
   exact ⟨hf, hg, sf, rs, hsf, hrs, hss_eq_sort, hrs_eq,
     Or.inl ⟨hshape', hinter⟩⟩
@@ -146,21 +144,17 @@ lemma StrictInterl.of_mul_X_sub_C_right_of_roots_ge
     rw [hrs_eq_sort] at hs'
     exact hrootg s hs'
   have hnew_roots : ((↑(r :: sg) : Multiset ℝ)) = ((X - C r) * g).roots := by
-    rw [roots_mul hxf, roots_X_sub_C]
-    rw [← hrs_eq_sort]
+    rw [roots_mul hxf, roots_X_sub_C, ← hrs_eq_sort]
     simp
   refine ⟨hf_rr, ⟨hxf, (Polynomial.Splits.X_sub_C r).mul hg.2⟩,
     sf, r :: sg, hsf, ?_, hss_eq_sort, hnew_roots, ?_⟩
   · simp only [List.pairwise_cons]
     exact ⟨hrsg, hsg⟩
-  · have hlen0 : sf.length = sg.length := by
-      rw [hsf_len, hsg_len, hdeg]
+  · have hlen0 : sf.length = sg.length := by rw [hsf_len, hsg_len, hdeg]
     rcases hshape with ⟨hbad, hi⟩ | ⟨heq, ha⟩
-    · have hbad' : sf.length + 1 = sg.length := by
-        simpa [hss_is, hrs_is] using hbad
+    · have hbad' : sf.length + 1 = sg.length := by simpa [hss_is, hrs_is] using hbad
       lia
-    · have ha' : ListAlternates sf sg := by
-        simpa [hss_is, hrs_is] using ha
+    · have ha' : ListAlternates sf sg := by simpa [hss_is, hrs_is] using ha
       have hrootsf : ∀ s ∈ sf, r ≤ s := by
         intro s hs
         have hs' : s ∈ (↑sf : Multiset ℝ) := Multiset.mem_coe.mpr hs
@@ -250,8 +244,7 @@ theorem StrictInterl.fPolynomial_sequence
     rw [hq_deg]
     dsimp [m]
     grind
-  have hqnext_deg : (q (n + 1)).natDegree ≤ m := by
-    rw [hq_deg]
+  have hqnext_deg : (q (n + 1)).natDegree ≤ m := by rw [hq_deg]
   have hmax : m = max (q n).natDegree (q (n + 1)).natDegree := by
     rw [hq_deg, hq_deg]
     dsimp [m]
@@ -280,8 +273,7 @@ theorem StrictInterl.fPolynomial_sequence_floor
     rw [hq_deg]
     dsimp [m]
     grind
-  have hqnext_deg : (q (n + 1)).natDegree ≤ m := by
-    rw [hq_deg]
+  have hqnext_deg : (q (n + 1)).natDegree ≤ m := by rw [hq_deg]
   have hmax : m = max (q n).natDegree (q (n + 1)).natDegree := by
     rw [hq_deg, hq_deg]
     dsimp [m]

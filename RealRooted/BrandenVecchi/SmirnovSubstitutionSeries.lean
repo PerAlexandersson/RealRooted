@@ -187,8 +187,7 @@ theorem coeff_smirnovSubstitutionEndingFixed_eq_zero_of_lt {m : ℕ}
       (Polynomial.eval (PowerSeries.C t)
         (C (wordWeight weight (Fin.snoc word i)) *
           X ^ (List.ofFn (Fin.snoc word i)).descentCount)) = 0
-    rw [eval_C_mul, eval_X_pow]
-    rw [← map_pow, PowerSeries.coeff_mul_C]
+    rw [eval_C_mul, eval_X_pow, ← map_pow, PowerSeries.coeff_mul_C]
     rw [coeff_smirnovWordWeight_eq_zero_of_lt weight hweight
       (Fin.snoc word i) hnk]
     simp
@@ -359,10 +358,8 @@ theorem smirnovSubstitutionEndingSeries_eq {m : ℕ}
   rw [(hend i).tsum_eq_zero_add,
     smirnovSubstitutionEndingFixed_zero]
   simp_rw [smirnovSubstitutionEndingFixed_succ]
-  rw [hbody.tsum_mul_left]
-  rw [hlo.tsum_add hhiMul, hhi.tsum_mul_left]
-  rw [Summable.tsum_finsetSum (fun j hj ↦ hend j)]
-  rw [Summable.tsum_finsetSum (fun j hj ↦ hend j)]
+  rw [hbody.tsum_mul_left, hlo.tsum_add hhiMul, hhi.tsum_mul_left]
+  rw [Summable.tsum_finsetSum (fun j hj ↦ hend j), Summable.tsum_finsetSum (fun j hj ↦ hend j)]
   simp_rw [← smirnovSubstitutionEndingSeries_eq_tsum
     t weight hweight]
   ring

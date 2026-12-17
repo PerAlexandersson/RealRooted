@@ -112,14 +112,12 @@ theorem MvRealStable.eval_homogeneousComponent_totalDegree_ne_zero
     MvPolynomial.eval b
       (MvPolynomial.homogeneousComponent P.totalDegree P) ≠ 0 := by
   let H := MvPolynomial.homogeneousComponent P.totalDegree P
-  have hHstable : MvRealStable H := by
-    simpa [H] using hst.homogeneousComponent_totalDegree
+  have hHstable : MvRealStable H := by simpa [H] using hst.homogeneousComponent_totalDegree
   have hHhom : (complexifyMv H).IsHomogeneous P.totalDegree := by
     exact (MvPolynomial.homogeneousComponent_isHomogeneous
       P.totalDegree P).map Complex.ofRealHom
   intro heval
-  have hevalH : MvPolynomial.eval b H = 0 := by
-    simpa [H] using heval
+  have hevalH : MvPolynomial.eval b H = 0 := by simpa [H] using heval
   have hcomplexEval :
       MvPolynomial.eval (fun i => (b i : ℂ)) (complexifyMv H) = 0 := by
     change MvPolynomial.eval (Complex.ofRealHom ∘ b)
@@ -177,8 +175,7 @@ example :
       MvPolynomial.map_C, MvPolynomial.eval_X,
       MvPolynomial.eval_C]
     intro hzero
-    have hmul : z 0 * z 1 = 1 := by
-      simpa using sub_eq_zero.mp hzero
+    have hmul : z 0 * z 1 = 1 := by simpa using sub_eq_zero.mp hzero
     have hz0 : z 0 ≠ 0 := fun h => by
       rw [h, zero_mul] at hmul
       exact zero_ne_one hmul

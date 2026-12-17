@@ -403,10 +403,8 @@ theorem comparisonWord_step_congr {w v : List Nat}
           | nil => simp at hlen
           | cons b v =>
               rw [step_succ, step_succ]
-              have hwTail : IsPositive w := by
-                exact fun x hx => hw x (by simp [hx])
-              have hvTail : IsPositive v := by
-                exact fun x hx => hv x (by simp [hx])
+              have hwTail : IsPositive w := by exact fun x hx => hw x (by simp [hx])
+              have hvTail : IsPositive v := by exact fun x hx => hv x (by simp [hx])
               have hlenTail : w.length = v.length := by simpa using hlen
               have hrTail : r ≤ w.length := by simpa using hr
               have hcompTail : comparisonWord w = comparisonWord v := by

@@ -82,12 +82,10 @@ theorem polynomial_shift_cleared (m : ℕ) (δ c d U V : ℝ) :
   rw [coeff_C_mul, coeff_sub, coeff_C_mul, coeff_theta]
   have hcoeff := coeff_polynomial_shift m k δ c d U V
   by_cases hk : k ≤ m
-  · have hcast : ((m - k : ℕ) : ℝ) = (m : ℝ) - k := by
-      rw [Nat.cast_sub hk]
+  · have hcast : ((m - k : ℕ) : ℝ) = (m : ℝ) - k := by rw [Nat.cast_sub hk]
     rw [hcast] at hcoeff
     linarith
-  · have hzero : (polynomial m δ c d U V).coeff k = 0 := by
-      rw [coeff_polynomial, ite_eq_right hk]
+  · have hzero : (polynomial m δ c d U V).coeff k = 0 := by rw [coeff_polynomial, ite_eq_right hk]
     have hzero' : (polynomial m (δ + 1) c d U V).coeff k = 0 := by
       rw [coeff_polynomial, ite_eq_right hk]
     rw [hzero, hzero']
@@ -125,8 +123,7 @@ theorem isPFPolynomial_polynomial_shift {m : ℕ} {δ c d U V : ℝ}
     (hp : IsPFPolynomial (polynomial m δ c d U V)) :
     IsPFPolynomial (polynomial m (δ + 1) c d U V) := by
   rw [polynomial_shift m δ c d U V hb.ne']
-  have ha : (m : ℝ) < (m : ℝ) + c + d - 1 + δ + m := by
-    linarith
+  have ha : (m : ℝ) < (m : ℝ) + c + d - 1 + δ + m := by linarith
   have hpolar : IsPFPolynomial
       (C ((m : ℝ) + c + d - 1 + δ + m) * polynomial m δ c d U V -
         theta (polynomial m δ c d U V)) :=
@@ -200,8 +197,7 @@ theorem strictInterl_polynomial_shift {m : ℕ} {δ c d U V : ℝ}
   have hconst : 0 < p.coeff 0 :=
     coeff_zero_pos_of_pos hm1 hδ hc hd hU hV
   have hreflect : 2 ≤ (reciprocalShift m p).natDegree := by
-    have htop : (reciprocalShift m p).coeff m ≠ 0 := by
-      simp [hconst.ne']
+    have htop : (reciprocalShift m p).coeff m ≠ 0 := by simp [hconst.ne']
     exact hm.trans (le_natDegree_of_ne_zero htop)
   have hpolar : StrictInterl (polarTheta m p) p :=
     strictInterl_polarTheta_self hp hpdeg.le (by lia)

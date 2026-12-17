@@ -134,8 +134,7 @@ private theorem phase_nodes {n : ℕ} (hn : 150 ≤ n) :
   have hmR : 2 * ((rowDegree n - 1 : ℕ) : ℝ) + 3 ≤ n := by exact_mod_cast hm
   have hlevels (i : Fin (rowDegree n - 1)) :
       ∃ t ∈ Ioo (0 : ℝ) (π / 2), checkpointPhase n t = ((i.val : ℝ) + 1) * π := by
-    have hi : (i.val : ℝ) + 1 ≤ ((rowDegree n - 1 : ℕ) : ℝ) := by
-      exact_mod_cast i.isLt
+    have hi : (i.val : ℝ) + 1 ≤ ((rowDegree n - 1 : ℕ) : ℝ) := by exact_mod_cast i.isLt
     have hlo : checkpointPhase n 0 < ((i.val : ℝ) + 1) * π := by
       rw [checkpointPhase, phaseCorrection_zero]
       nlinarith [pi_pos, Nat.cast_nonneg (α := ℝ) i.val]
@@ -197,8 +196,7 @@ private theorem signed_grid_roots {p : ℝ[X]} {m : ℕ} (hp : p ≠ 0)
       · simpa [x, y] using hsign i
   let P := p.comp (-X)
   have hp0 : P ≠ 0 := by simpa [P] using hp
-  have hPd : P.natDegree ≤ m + 1 := by
-    simpa [P, hdeg] using (natDegree_comp_le (p := p) (q := -X))
+  have hPd : P.natDegree ≤ m + 1 := by simpa [P, hdeg] using (natDegree_comp_le (p := p) (q := -X))
   obtain ⟨r, hr, hb, heq, hs, _⟩ := roots_of_intervals hp0 hPd
     (fun i => x i.castSucc) (fun i => x i.succ)
     (fun i => hx i.castSucc_lt_succ)
@@ -282,8 +280,7 @@ theorem roots_from_150 {n : ℕ} (hn : 150 ≤ n) :
     let curr : Fin m := ⟨i.val, by lia⟩
     have hl : q prev < r i := by
       simpa only [show prev.succ = i from Fin.ext (by dsimp [prev]; lia)] using hlo prev
-    have hu : r i < q curr := by
-      simpa only [show curr.castSucc = i from Fin.ext rfl] using hhi curr
+    have hu : r i < q curr := by simpa only [show curr.castSucc = i from Fin.ext rfl] using hhi curr
     have horder : θ prev < θ curr := hθ (show prev < curr by dsimp [prev, curr]; lia)
     have hc := continuousOn_modulus.mono (show Icc (θ prev) (θ curr) ⊆ Ioo 0 (π / 2) from
       fun _ hx => ⟨(hmem prev).1.trans_le hx.1, hx.2.trans_lt (hmem curr).2⟩)

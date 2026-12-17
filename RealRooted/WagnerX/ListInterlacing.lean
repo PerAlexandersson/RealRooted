@@ -325,8 +325,7 @@ lemma interlaces_of_strictInterl_sameDegree_rightmost_factor
   let qs := q.roots.sort (· ≤ ·)
   have hqs_eq : (↑qs : Multiset ℝ) = q.roots := Multiset.sort_eq ..
   have hqs_sorted : qs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hqs_len : qs.length = q.natDegree := by
-    simp [qs, Polynomial.splits_iff_card_roots.mp hq.2]
+  have hqs_len : qs.length = q.natDegree := by simp [qs, Polynomial.splits_iff_card_roots.mp hq.2]
   have hqs_le_uR : ∀ r ∈ qs, r ≤ uR :=
     fun r hr => hright r (by
       rw [hgq, roots_mul (mul_ne_zero (X_sub_C_ne_zero uR) hq_ne), roots_X_sub_C]

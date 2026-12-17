@@ -41,8 +41,7 @@ theorem lt_abs_re_iff_sq (z : ℂ) {h : ℝ} (hh : 0 < h) :
   have hp : 0 < z.im ^ 2 + h ^ 2 := by positivity
   constructor
   · intro H
-    have : h ^ 2 < z.re ^ 2 := by
-      rw [← sq_abs z.re]; exact pow_lt_pow_left₀ H hh.le two_ne_zero
+    have : h ^ 2 < z.re ^ 2 := by rw [← sq_abs z.re]; exact pow_lt_pow_left₀ H hh.le two_ne_zero
     have : 0 < z.re ^ 2 - h ^ 2 := by linarith
     positivity
   · intro H
@@ -90,8 +89,7 @@ theorem IsPreconnected.lt_re_of_sq_pos {X : Type*} [TopologicalSpace X] {S : Set
   have habs := (Complex.lt_abs_re_iff_sq (H x) hh).2 (hpos x hx)
   by_contra hle
   push Not at hle
-  have hneg : (H x).re < 0 := by
-    rcases lt_abs.1 habs with h1 | h1 <;> linarith
+  have hneg : (H x).re < 0 := by rcases lt_abs.1 habs with h1 | h1 <;> linarith
   obtain ⟨y, hy, hy0⟩ := hS.intermediate_value hx hx₀ hc ⟨hneg.le, h0.le⟩
   have := (Complex.lt_abs_re_iff_sq (H y) hh).2 (hpos y hy)
   simp only at hy0

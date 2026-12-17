@@ -96,15 +96,13 @@ lemma sum_abs_coeff_hS_le (K : ℕ) :
       have : 0 ≤ ∑' n, coeff (n + 1) AtS * s ^ (n + 1) :=
         tsum_nonneg (fun n => mul_nonneg (coeff_AtS_nonneg _) (pow_nonneg hs0 _))
       linarith
-    have hSHeq : SH = 1 / SA := by
-      rw [eq_div_iff (by linarith)]; linarith
+    have hSHeq : SH = 1 / SA := by rw [eq_div_iff (by linarith)]; linarith
     have hSH_ge : 1 / aConst ≤ SH := by
       rw [hSHeq]; exact one_div_le_one_div_of_le (by linarith) hSA_le
     -- `SH = 1 - ∑ |h_{n+1}| s^{n+1}`
     have hsH := Summable.of_norm hH
     have hsplit : SH = 1 - ∑' n, |coeff (n + 1) hS| * s ^ (n + 1) := by
-      rw [hSH, hsH.tsum_eq_zero_add, pow_zero, mul_one, coeff_hS_zero]
-      rw [sub_eq_add_neg, ← tsum_neg]
+      rw [hSH, hsH.tsum_eq_zero_add, pow_zero, mul_one, coeff_hS_zero, sub_eq_add_neg, ← tsum_neg]
       congr 1
       apply tsum_congr; intro n
       rw [abs_of_nonpos (coeff_hS_le_zero (by lia))]; ring

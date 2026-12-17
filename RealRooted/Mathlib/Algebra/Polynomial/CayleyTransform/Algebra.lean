@@ -125,8 +125,7 @@ lemma homogenize_one_add_two_X_pow
   induction n with
   | zero => simp
   | succ n ih =>
-      have hdeg : ((1 + C 2 * X : K[X]) ^ n).natDegree ≤ n := by
-        compute_degree!
+      have hdeg : ((1 + C 2 * X : K[X]) ^ n).natDegree ≤ n := by compute_degree!
       have hmul := Polynomial.homogenize_mul
         ((1 + C 2 * X : K[X]) ^ n) (1 + C 2 * X)
         (m := n) (n := 1) hdeg (by compute_degree!)

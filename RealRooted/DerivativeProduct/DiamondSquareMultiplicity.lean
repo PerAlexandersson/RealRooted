@@ -30,8 +30,7 @@ when the input is not real-rooted. -/
 theorem rootMultiplicity_betaProduct_self_endpoint {β e ε : ℝ} (hβ : 0 < β)
     (he : e = 0 ∧ ε = 1 ∨ e = -1 ∧ ε = -1) {u : ℝ[X]} (hu : u ≠ 0) :
     (betaProduct β u u).rootMultiplicity e = u.rootMultiplicity e := by
-  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by
-    rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
+  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
   by_cases hv : u.eval e = 0
   · have hd : u.natDegree ≠ 0 := by
       intro hzero

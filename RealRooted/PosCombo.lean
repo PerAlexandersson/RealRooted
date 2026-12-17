@@ -181,10 +181,8 @@ lemma Interl.finsetSum_right_of_nonneg {ι : Type}
       · simp_all
       by_cases hh0 : h = 0
       · simpa [Finset.sum_insert, ha, hh0] using interl_zero_right ((insert a s).sum f)
-      have hstrictInterl_a : StrictInterl (f a) h := by
-        rcases hinterl_a with h | h | h <;> simp_all
-      have hstrictInterl_s : StrictInterl (s.sum f) h := by
-        rcases ih' with h | h | h <;> simp_all
+      have hstrictInterl_a : StrictInterl (f a) h := by rcases hinterl_a with h | h | h <;> simp_all
+      have hstrictInterl_s : StrictInterl (s.sum f) h := by rcases ih' with h | h | h <;> simp_all
       have hsum_strict : StrictInterl (f a + s.sum f) h :=
         StrictInterl.add_of_right_of_posLeadingCoeff
           hstrictInterl_a hstrictInterl_s (hnn_a.pos_leadingCoeff hfa0)
@@ -520,8 +518,7 @@ lemma family_no_common_left {f g : ℝ[X]}
     (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r)
     {lam₁ lam₂ : ℝ} (hlam : lam₁ ≠ lam₂) :
     ∀ r, (C lam₁ * f + g).IsRoot r → ¬ (C lam₂ * f + g).IsRoot r := by
-  have hno' : ∀ r, g.IsRoot r → ¬ f.IsRoot r := by
-    exact fun r hgr hfr => hno r hfr hgr
+  have hno' : ∀ r, g.IsRoot r → ¬ f.IsRoot r := by exact fun r hgr hfr => hno r hfr hgr
   simpa [add_comm] using
     family_no_common_right (f := g) (g := f) hno' hlam
 
@@ -547,8 +544,7 @@ lemma family_isCoprime_left {f g : ℝ[X]}
     {lam₁ lam₂ : ℝ} (hlam₁ : 0 < lam₁) (hlam : lam₁ ≠ lam₂) :
     IsCoprime (C lam₁ * f + g) (C lam₂ * f + g) :=
   by
-    have hno' : ∀ r, g.IsRoot r → ¬ f.IsRoot r := by
-      exact fun r hgr hfr => hno r hfr hgr
+    have hno' : ∀ r, g.IsRoot r → ¬ f.IsRoot r := by exact fun r hgr hfr => hno r hfr hgr
     simpa [add_comm] using
       family_isCoprime_right (f := g) (g := f) hfg.comm hno' hlam₁ hlam
 

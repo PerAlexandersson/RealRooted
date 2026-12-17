@@ -68,8 +68,7 @@ theorem forall_isPFPolynomial_starCPowMap_iff (g : ℝ[X]) :
     have hg : IsPFPolynomial g := by simpa only [hX] using h X isPFPolynomial_X
     have hlevel : ∀ r : ℝ, 0 ≤ r → IsPFPolynomial (g + C r) := by
       intro r hr
-      have hm : starCPowMap 1 g (X + C r) = g + C r := by
-        rw [map_add, hX, derivProductPowMap_C]
+      have hm : starCPowMap 1 g (X + C r) = g + C r := by rw [map_add, hX, derivProductPowMap_C]
       simpa only [hm] using h _ (isPFPolynomial_X_add_C hr)
     have hd := natDegree_le_one_of_isPFPolynomial_add_C hlevel
     exact ⟨g.coeff 0, g.coeff 1, hg.hasNonnegCoeffs 0, hg.hasNonnegCoeffs 1,

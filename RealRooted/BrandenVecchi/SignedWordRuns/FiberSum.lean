@@ -576,8 +576,7 @@ theorem runIndexRuns_injective {q p : ℕ} :
     Function.Injective
       (runIndexRuns (q := q) (p := p)) := by
   rintro ⟨k, skeleton, lengths⟩ ⟨k', skeleton', lengths'⟩ hindex
-  have hk : k = k' := by
-    simpa [runIndexRuns] using congrArg List.length hindex
+  have hk : k = k' := by simpa [runIndexRuns] using congrArg List.length hindex
   subst k'
   have hpairs :
       (fun i => (skeleton i, lengths i)) =

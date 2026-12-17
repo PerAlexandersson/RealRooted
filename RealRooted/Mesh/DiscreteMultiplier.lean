@@ -45,8 +45,7 @@ private theorem stablePencil_sub_of_stable {p q : ℝ[X]}
   have hw0 : w ≠ 0 := by
     rintro rfl
     simp at hw
-  have hu : 0 < (-w⁻¹ - 1).im := by
-    simpa using neg_inv_im_pos hw
+  have hu : 0 < (-w⁻¹ - 1).im := by simpa using neg_inv_im_pos hw
   apply h z (-w⁻¹ - 1) hz hu
   have hmap : complexify (p - q) = complexify p - complexify q := by simp [complexify]
   rw [hmap, eval_sub] at hzero
@@ -65,8 +64,7 @@ private theorem stablePencil_left_sub_of_stable {p q : ℝ[X]}
     intro h0
     rw [h0] at hv
     simp at hv
-  have hu : 0 < (-(w - 1)⁻¹ - 1).im := by
-    simpa using neg_inv_im_pos hv
+  have hu : 0 < (-(w - 1)⁻¹ - 1).im := by simpa using neg_inv_im_pos hv
   apply h z (-(w - 1)⁻¹ - 1) hz hu
   have hmap : complexify (p - q) = complexify p - complexify q := by simp [complexify]
   rw [hmap, eval_sub] at hzero
@@ -135,10 +133,8 @@ private theorem sub_comp_X_sub_C_one_natDegree_coeff {p : ℝ[X]} {m : ℕ}
       have := natDegree_hasseDeriv_le p m
       lia
     rw [eval_eq_sum_range' hdeg]
-    have h1 : (1 + m).choose m = m + 1 := by
-      simp [add_comm]
-    have h2 : p.coeff (1 + m) = p.leadingCoeff := by
-      rw [add_comm, leadingCoeff, hp]
+    have h1 : (1 + m).choose m = m + 1 := by simp [add_comm]
+    have h2 : p.coeff (1 + m) = p.leadingCoeff := by rw [add_comm, leadingCoeff, hp]
     simp [Finset.sum_range_succ, hasseDeriv_coeff, h1, h2]
     ring
   have hcoef : (p - taylor (-1 : ℝ) p).coeff m = ((m : ℝ) + 1) * p.leadingCoeff := by
@@ -276,17 +272,13 @@ private theorem meshGE_one_of_strictInterl_comp {W p : ℝ[X]} {n : ℕ}
   have hWs : W.Splits := hWp.1.2
   have hps : p.Splits := hWp.2.1.2
   have hqs : (p.comp (X - C 1)).Splits := hWq.2.1.2
-  have hcardp : p.roots.card = n := by
-    rw [splits_iff_card_roots.mp hps, hpdeg]
-  have hcardW : W.roots.card = n := by
-    rw [splits_iff_card_roots.mp hWs, hWdeg]
-  have hqdeg : (p.comp (X - C 1)).natDegree = n := by
-    rw [natDegree_comp_X_sub_C_one, hpdeg]
+  have hcardp : p.roots.card = n := by rw [splits_iff_card_roots.mp hps, hpdeg]
+  have hcardW : W.roots.card = n := by rw [splits_iff_card_roots.mp hWs, hWdeg]
+  have hqdeg : (p.comp (X - C 1)).natDegree = n := by rw [natDegree_comp_X_sub_C_one, hpdeg]
   have hb1 := (strictInterl_iff_orderedRoot_bounds hWp.1.1 hWs hWp.2.1.1 hps hWdeg hpdeg).mp hWp
   have hb2 := (strictInterl_iff_orderedRoot_bounds hWq.1.1 hWs hWq.2.1.1 hqs hWdeg hqdeg).mp hWq
   refine ⟨hWs, zero_le_one, fun i hi => ?_⟩
-  have hlen : (W.roots.sort (· ≤ ·)).length = n := by
-    rw [Multiset.length_sort, hcardW]
+  have hlen : (W.roots.sort (· ≤ ·)).length = n := by rw [Multiset.length_sort, hcardW]
   rw [hlen] at hi
   have hi0 : i < n := by lia
   have h1 : orderedRoot W n ⟨i, hi0⟩ ≤ orderedRoot p n ⟨i, hi0⟩ := hb1.1 ⟨i, hi0⟩
@@ -363,8 +355,7 @@ private theorem discreteMultiplier_of_posLeadingCoeff {p : ℝ[X]} {m : ℕ} {a 
     rw [roots_comp_X_sub_C_one] at hr
     obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.mp hr
     linarith [hnn s hs]
-  have hqdeg : (p.comp (X - C 1)).natDegree = m + 1 := by
-    rw [natDegree_comp_X_sub_C_one, hn]
+  have hqdeg : (p.comp (X - C 1)).natDegree = m + 1 := by rw [natDegree_comp_X_sub_C_one, hn]
   obtain ⟨hXTp, hTnn⟩ := strictInterl_X_mul_of_succDegree hTp (by lia) hnn
   obtain ⟨hXTq, -⟩ := strictInterl_X_mul_of_succDegree hTq (by lia) hqnn
   obtain ⟨hWp, hWq, hWdeg, hWpos⟩ := strictInterl_add_C_mul_X_mul ha hb hab hpos hn hpq
@@ -404,10 +395,8 @@ private theorem discreteMultiplier_of_natDegree_ne_zero {p : ℝ[X]} {a b : ℝ}
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp0) with hneg | hposlc
   · have hp' : (C (-1 : ℝ) * p).MeshGE 1 :=
       (Polynomial.MeshGE.C_mul_iff p 1 (by norm_num)).2 hp
-    have hnn' : ∀ r ∈ (C (-1 : ℝ) * p).roots, 0 ≤ r := by
-      rwa [roots_C_mul p (by norm_num)]
-    have hdeg' : (C (-1 : ℝ) * p).natDegree = m + 1 := by
-      rw [natDegree_C_mul (by norm_num), hn]
+    have hnn' : ∀ r ∈ (C (-1 : ℝ) * p).roots, 0 ≤ r := by rwa [roots_C_mul p (by norm_num)]
+    have hdeg' : (C (-1 : ℝ) * p).natDegree = m + 1 := by rw [natDegree_C_mul (by norm_num), hn]
     have hpos' : HasPosLeadingCoeff (C (-1 : ℝ) * p) := by
       unfold HasPosLeadingCoeff
       rw [leadingCoeff_mul, leadingCoeff_C]

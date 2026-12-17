@@ -116,8 +116,7 @@ theorem orderedRoot_sub_C_mul_of_interlaces
   have hq_sum := hq_splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
     (ne_of_gt hq_pos)
   have hsum : f.roots.sum ≤ q.roots.sum := by
-    rw [hf_sum, hq_sum, hnext, hq_lc]
-    rw [div_le_div_iff₀ hf_pos hf_pos]
+    rw [hf_sum, hq_sum, hnext, hq_lc, div_le_div_iff₀ hf_pos hf_pos]
     have hcg : 0 ≤ c * g.leadingCoeff := mul_nonneg hc (le_of_lt hg_pos)
     have hprod : 0 ≤ c * g.leadingCoeff * f.leadingCoeff :=
       mul_nonneg hcg (le_of_lt hf_pos)
@@ -276,8 +275,7 @@ theorem rootwiseLE_monomialChain_rootPolynomial_list_set
   have hdeg_r : (rootPolynomial (r : Multiset ℝ)).natDegree = D := by
     rw [natDegree_rootPolynomial]
     simp [hD]
-  have hset_length : (r.set i b : List ℝ).length = D := by
-    simp [hD]
+  have hset_length : (r.set i b : List ℝ).length = D := by simp [hD]
   have hdeg_set :
       (rootPolynomial ((r.set i b : List ℝ) : Multiset ℝ)).natDegree = D := by
     rw [natDegree_rootPolynomial]
@@ -316,8 +314,7 @@ theorem PreservesFullDegreeRootMoves.rootwiseLE_bounds
     RootwiseLE (T ((X + C b) ^ D)) (T p) ∧
       RootwiseLE (T p) (T ((X + C a) ^ D)) := by
   let ps := p.roots.sort (· ≤ ·)
-  have hps_len : ps.length = D := by
-    simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
+  have hps_len : ps.length = D := by simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
   have hps_sort : (↑ps : Multiset ℝ) = p.roots :=
     Multiset.sort_eq p.roots (· ≤ ·)
   have hlo_list : List.Forall₂ (· ≤ ·) (List.replicate D (-b)) ps := by
@@ -366,8 +363,7 @@ theorem rootwiseLE_monomialChain_component_bounds
     RootwiseLE (T ((X + C b) ^ D)) (T p) ∧
       RootwiseLE (T p) (T ((X + C a) ^ D)) := by
   let ps := p.roots.sort (· ≤ ·)
-  have hps_len : ps.length = D := by
-    simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
+  have hps_len : ps.length = D := by simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
   have hps_sort : (↑ps : Multiset ℝ) = p.roots :=
     Multiset.sort_eq p.roots (· ≤ ·)
   have hlo_list : List.Forall₂ (· ≤ ·) (List.replicate D (-b)) ps := by

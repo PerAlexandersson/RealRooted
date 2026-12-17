@@ -155,8 +155,7 @@ theorem gammaEulerianStep_gammaTransform (m : ℕ) (γ : ℝ[X])
       push_cast
       norm_num [map_ofNat, map_add, map_mul, map_natCast]
       ring
-    have hBtop : B s = 0 := by
-      simp [B, hm]
+    have hBtop : B s = 0 := by simp [B, hm]
     have htarget :
         (∑ k ∈ range s,
             C ((gammaOperator m γ).coeff (k + 1)) *

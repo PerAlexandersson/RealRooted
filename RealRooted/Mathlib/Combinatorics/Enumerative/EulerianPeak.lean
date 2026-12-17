@@ -458,8 +458,7 @@ private lemma peak_insertion_card_eq_or_eq_succ (N : ℕ) (l : List ℕ)
       lia
     · simp only [h1, ite_false]
       split_ifs <;> lia
-  have e4 : (if 0 < j ∧ j < L then 1 else 0) ≤ 1 := by
-    split_ifs <;> lia
+  have e4 : (if 0 < j ∧ j < L then 1 else 0) ≤ 1 := by split_ifs <;> lia
   lia
 
 private lemma count_pk (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N)

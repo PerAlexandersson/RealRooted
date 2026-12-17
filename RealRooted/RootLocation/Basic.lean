@@ -175,8 +175,7 @@ variable {S : Set ℝ} {p : ℝ[X]}
 polynomial rooted in the preimage of `S` under `x ↦ a x + b`. -/
 protected theorem comp_C_mul_X_add_C {a : ℝ} (b : ℝ) (ha : a ≠ 0) (h : IsRealRootedIn S p) :
     IsRealRootedIn ((fun x => a * x + b) ⁻¹' S) (p.comp (C a * X + C b)) := by
-  have hlin : (C a * X + C b).natDegree ≤ 1 := by
-    compute_degree
+  have hlin : (C a * X + C b).natDegree ≤ 1 := by compute_degree
   have hne : p.comp (C a * X + C b) ≠ 0 := by
     intro h0
     have := congrArg natDegree h0

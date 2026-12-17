@@ -105,8 +105,7 @@ theorem exists_eigenvector_of_mem_spectrum
     {A' : Matrix n n ℝ} {μ : ℂ} (h : μ ∈ spectrum ℂ (A'.map (algebraMap ℝ ℂ))) :
     ∃ x, x ≠ 0 ∧ (A'.map (algebraMap ℝ ℂ)) *ᵥ x = μ • x := by
   let B := A'.map (algebraMap ℝ ℂ)
-  have h_spec : μ ∈ spectrum ℂ (toLin' B) := by
-    rwa [Matrix.spectrum_toLin']
+  have h_spec : μ ∈ spectrum ℂ (toLin' B) := by rwa [Matrix.spectrum_toLin']
   obtain ⟨x, hx_eig, hx_ne_zero⟩ :=
     (Module.End.hasEigenvalue_iff_mem_spectrum.mpr h_spec).exists_hasEigenvector
   refine ⟨x, hx_ne_zero, ?_⟩
@@ -338,8 +337,7 @@ lemma mem_spectrum_of_eigenvalue
     (hv_ne_zero : v ≠ 0) (h_eig : A *ᵥ v = μ • v) :
     μ ∈ spectrum K A := by
   let f := toLin' A
-  have h_eig_f : f v = μ • v := by
-    simpa [toLin'_apply, f] using h_eig
+  have h_eig_f : f v = μ • v := by simpa [toLin'_apply, f] using h_eig
   have h_has_eigvec : Module.End.HasEigenvector f μ v :=
     ⟨by
       rwa [← Module.End.mem_eigenspace_iff] at h_eig_f,

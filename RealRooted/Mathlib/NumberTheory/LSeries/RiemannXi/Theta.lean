@@ -79,8 +79,7 @@ theorem riemannXi_ofReal_ne_zero (x : ℝ) : riemannXi x ≠ 0 := by
 
 /-- The square-variable xi function is nonzero on the nonnegative real axis. -/
 theorem riemannXiTheta_ofReal_ne_zero {x : ℝ} (hx : 0 ≤ x) : riemannXiTheta x ≠ 0 := by
-  have hsq : ((Real.sqrt x : ℝ) : ℂ) ^ 2 = (x : ℂ) := by
-    exact_mod_cast Real.sq_sqrt hx
+  have hsq : ((Real.sqrt x : ℝ) : ℂ) ^ 2 = (x : ℂ) := by exact_mod_cast Real.sq_sqrt hx
   rw [← hsq, riemannXiTheta_sq]
   convert riemannXi_ofReal_ne_zero (1 / 2 + Real.sqrt x) using 1
   push_cast
@@ -104,8 +103,7 @@ theorem riemannHypothesis_iff_riemannXiTheta_zeros :
     have hw0 : w.re = 0 := by norm_num at hw; linarith
     simp [pow_two, mul_im, hw0]
   · intro h s hs
-    have hz : riemannXiTheta ((s - 1 / 2) ^ 2) = 0 := by
-      rw [riemannXiTheta_sq, add_sub_cancel, hs]
+    have hz : riemannXiTheta ((s - 1 / 2) ^ 2) = 0 := by rw [riemannXiTheta_sq, add_sub_cancel, hs]
     have him := h _ hz
     have him' : 2 * (s.re - 1 / 2) * s.im = 0 := by
       simp only [pow_two, mul_im, sub_re, sub_im, div_re, div_im, one_re, one_im,

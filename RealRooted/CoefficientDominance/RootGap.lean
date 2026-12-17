@@ -23,8 +23,7 @@ theorem gap_of_count {x : ℕ → ℝ} {j : ℕ} {s₁ s₂ : ℝ} (hs₁ : 0 < 
     (hs₂ : 0 < s₂) :
     s₂ / s₁ ≤ x (j - 1) / x j := by
   have hinverse : (0 : ℝ) < 1 / s₂ := by positivity
-  have hrewrite : s₂ / s₁ = (1 / s₁) / (1 / s₂) := by
-    field_simp
+  have hrewrite : s₂ / s₁ = (1 / s₁) / (1 / s₂) := by field_simp
   have hs₁_inverse : (0 : ℝ) < 1 / s₁ := by positivity
   rw [hrewrite, div_le_div_iff₀ hinverse hxj]
   nlinarith [hlow, hhigh, hxj, hinverse, hs₁_inverse]

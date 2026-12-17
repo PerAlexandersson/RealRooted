@@ -174,8 +174,7 @@ omit [IsDomain R] [CharZero R] [BinomialRing R] in
 private theorem expanded_euler {j : ℕ} (hj : 0 < j) (F : R[X]) :
     X * (expand R j F).derivative = (j : R[X]) * expand R j (X * F.derivative) := by
   simp only [derivative_expand, map_mul, expand_X]
-  have hx : (X : R[X]) ^ j = X * X ^ (j - 1) := by
-    rw [← pow_succ', Nat.sub_add_cancel hj]
+  have hx : (X : R[X]) ^ j = X * X ^ (j - 1) := by rw [← pow_succ', Nat.sub_add_cancel hj]
   rw [hx]
   ring
 

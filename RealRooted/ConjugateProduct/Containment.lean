@@ -62,8 +62,7 @@ private theorem disk_pair {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (a ≤ 1 ∧ b ≤ 1) ↔
       (a * b ≤ 1 ∧ 0 ≤ (1 - a) * (1 - b) * (1 + a * b - 2 * c) ∧
         (a * b < 1 ∨ a + b + 2 * c ≤ 4)) := by
-  have hK : 0 ≤ 1 + a * b - 2 * c := by
-    nlinarith [sq_nonneg (c - 1), sq_nonneg d]
+  have hK : 0 ≤ 1 + a * b - 2 * c := by nlinarith [sq_nonneg (c - 1), sq_nonneg d]
   constructor
   · rintro ⟨ha1, hb1⟩
     have hab : a * b ≤ 1 :=

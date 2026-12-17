@@ -95,8 +95,7 @@ theorem zigzagWitness_isUpDown (n : ℕ) : IsUpDown (zigzagWitness n) := by
     · have hodd : j.val % 2 ≠ 0 := by lia
       by_cases hnext : j.val + 1 < n <;>
         simp [zigzagValue, hzero, heven, hodd, hnext] <;> lia
-  · have hpar : ¬Even i.val := by
-      exact fun h => heven (Nat.even_iff.mp h)
+  · have hpar : ¬Even i.val := by exact fun h => heven (Nat.even_iff.mp h)
     simp only [hpar, ↓reduceIte]
     have hzero : i.val ≠ 0 := by lia
     have hnext : i.val + 1 < n := by lia
@@ -256,8 +255,7 @@ theorem zigzagEulerianPolynomial_one : zigzagEulerianPolynomial 1 = 1 := by
       intro π _
       rw [swapCount_one_eq_zero π, pow_zero, Polynomial.coeff_one]
       simp [hk]
-    rw [hz]
-    rw [Polynomial.coeff_one]
+    rw [hz, Polynomial.coeff_one]
     simp [hk]
 
 /-- The size-two zig-zag Eulerian polynomial is constant. -/
@@ -267,12 +265,10 @@ theorem zigzagEulerianPolynomial_two : zigzagEulerianPolynomial 2 = 1 := by
   by_cases hk : k = 0
   · subst k
     rcases zigzagCoefficientCount_small with ⟨_, h, _, _, _, _, _⟩
-    rw [zigzagEulerianPolynomial_coeff, h]
-    rw [Polynomial.coeff_one]
+    rw [zigzagEulerianPolynomial_coeff, h, Polynomial.coeff_one]
     simp
   · have hgt : 2 - 2 < k := by lia
-    rw [zigzagEulerianPolynomial_coeff_eq_zero_of_gt (by norm_num) hgt]
-    rw [Polynomial.coeff_one]
+    rw [zigzagEulerianPolynomial_coeff_eq_zero_of_gt (by norm_num) hgt, Polynomial.coeff_one]
     simp [hk]
 
 /-- The size-three zig-zag Eulerian polynomial is linear. -/

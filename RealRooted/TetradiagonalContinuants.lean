@@ -137,8 +137,7 @@ private theorem canonicalSecondFactor_continuant {ell m : ℕ → ℝ}
   | zero => exact ⟨0, 0, rfl, zero_lt_one, by simp⟩
   | succ n ih =>
       obtain ⟨r, k, hrk, hpos, heq⟩ := ih (by lia)
-      have hb : 0 ≤ canonicalSecondFactor ell m n := by
-        nlinarith [hK r (k + 1) (by lia)]
+      have hb : 0 ≤ canonicalSecondFactor ell m n := by nlinarith [hK r (k + 1) (by lia)]
       by_cases hz : canonicalSecondFactor ell m n = 0
       · have hcur : lowerContinuant ell m r (k + 1) = 0 := by
           rw [hz, zero_mul] at heq

@@ -697,8 +697,7 @@ theorem SatisfiesMixedHRR.satisfiesMixedSL {d i : ℕ} {F : MvPolynomial (Fin 2)
   obtain ⟨ℓ₀, hℓ₀⟩ := hK
   intro j hj ℓ hℓ α hα hmul
   by_contra hne
-  have hprim : apolarMk F (ℓ₀ * ∏ s, ℓ s) * α = 0 := by
-    rw [map_mul, mul_assoc, hmul, mul_zero]
+  have hprim : apolarMk F (ℓ₀ * ∏ s, ℓ s) * α = 0 := by rw [map_mul, mul_assoc, hmul, mul_zero]
   have hpos := h j hj ℓ₀ ℓ hℓ₀ hℓ α hα hprim hne
   rw [hmul, zero_mul, map_zero, mul_zero] at hpos
   exact lt_irrefl 0 hpos

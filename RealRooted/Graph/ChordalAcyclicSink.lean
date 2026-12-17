@@ -217,8 +217,7 @@ theorem weightedIndepPolyOn_scaleWeightsOn_clique
   have hscaled := weightedIndepPolyOn_sdiff_clique
     G (scaleWeightsOn K c wt) T L hL hLT
   have hold := weightedIndepPolyOn_sdiff_clique G wt T L hL hLT
-  rw [hbase] at hscaled
-  rw [Finset.sum_congr rfl fun v hv ↦ by rw [hres v hv]] at hscaled
+  rw [hbase, Finset.sum_congr rfl fun v hv ↦ by rw [hres v hv]] at hscaled
   have hcoefficient (v : W) (hv : v ∈ L) :
       C (scaleWeightsOn K c wt v) = C c * C (wt v) := by
     simp [scaleWeightsOn, (Finset.mem_inter.mp hv).1, map_mul]
@@ -781,8 +780,7 @@ theorem exists_insertionCut_card {m k : ℕ}
     lower := lower
     lower_subset := hlowerSubset
     directed_across := hdirected }, ?_⟩
-  have hcardIndices : indices.card = k := by
-    simp [indices]
+  have hcardIndices : indices.card = k := by simp [indices]
   rw [show lower.card = indices.card by
     exact Finset.card_image_iff.mpr fun i _ j _ hij ↦ by
       apply e.injective
@@ -1205,10 +1203,8 @@ theorem exists_markedAcyclicSinkShift_eq_weightedIndepPolyOn
         have hcsub : c * (1 - d / c) = 1 := by
           field_simp
           ring
-        have hCd : C c * C (d / c) = (C d : ℝ[X]) := by
-          rw [← map_mul, hcd]
-        have hCsub : C c * C (1 - d / c) = (1 : ℝ[X]) := by
-          rw [← map_mul, hcsub, map_one]
+        have hCd : C c * C (d / c) = (C d : ℝ[X]) := by rw [← map_mul, hcd]
+        have hCsub : C c * C (1 - d / c) = (1 : ℝ[X]) := by rw [← map_mul, hcsub, map_one]
         have hscale := weightedIndepPolyOn_scaleWeightsOn_clique
           P.init.graph wt T K P.lastEarlierNeighbors_isClique (d / c)
         change E = C (d / c) * A + C (1 - d / c) * B at hscale
@@ -1219,8 +1215,7 @@ theorem exists_markedAcyclicSinkShift_eq_weightedIndepPolyOn
           congr 1
           field_simp
         have hI := P.weightedIndepPolyOn_last S wt'
-        rw [hcomp] at hI
-        rw [houtside] at hI
+        rw [hcomp, houtside] at hI
         have hlastWeight : wt' (Fin.last m) = 1 / c := by simp [wt']
         rw [hlastWeight] at hI
         rw [P.markedAcyclicSinkShift_succ S,

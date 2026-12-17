@@ -95,8 +95,7 @@ theorem quarter_tail_of_large_radius {p : K[X]} (hp : p ≠ 0) {r : ℝ}
   have hlc : 0 < ‖p.leadingCoeff‖ := norm_pos_iff.mpr (leadingCoeff_ne_zero.mpr hp)
   have hrpos : 0 < r := zero_lt_one.trans_le hr
   by_cases hd : p.natDegree = 0
-  · have he : p.eraseLead = 0 := by
-      rw [eq_C_of_natDegree_eq_zero hd, eraseLead_C]
+  · have he : p.eraseLead = 0 := by rw [eq_C_of_natDegree_eq_zero hd, eraseLead_C]
     simpa only [he, coefficientMagnitudeBound_zero, mul_zero, hd, pow_zero, mul_one] using hlc
   · have htail := coefficientMagnitudeBound_le_mul_div_pow p.eraseLead_natDegree_le one_pos hr
     simp only [div_one] at htail

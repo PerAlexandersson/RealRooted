@@ -256,8 +256,7 @@ theorem coeff_polynomialLift_mul_twoKernelGeneratingSeries
     (PowerSeries.coeff n
         (polynomialLift a * twoKernelGeneratingSeries g h)).coeff k =
       PowerSeries.coeff n (a * (g ^ (k + 1) * h ^ k)) := by
-  rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-  rw [Polynomial.finsetSum_coeff]
+  rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul, Polynomial.finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro ij hij
   simp [coeff_twoKernelRow hzero, Polynomial.coeff_C_mul]

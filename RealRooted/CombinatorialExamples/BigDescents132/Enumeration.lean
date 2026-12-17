@@ -808,8 +808,7 @@ theorem bbar132_succ_succ (n : ℕ) :
           have hval : (τ 0).val ≠ n := fun h => hne (Fin.ext h)
           lia
       by_cases hlast : τ 0 = Fin.last n
-      · have hnot : ¬ ((τ ⟨0, by simp⟩).val + 1 < n + 1) := by
-          rw [hcond]; exact not_not.mpr hlast
+      · have hnot : ¬ ((τ ⟨0, by simp⟩).val + 1 < n + 1) := by rw [hcond]; exact not_not.mpr hlast
         congr 2; split_ifs with h1
         · exact (hnot h1).elim
         · rfl
@@ -846,8 +845,7 @@ theorem bnot132_succ_succ (n : ℕ) :
       refine ⟨(π.symm (Fin.last (n + 1))).val, ⟨?_, (π.symm (Fin.last (n + 1))).isLt⟩, hπ, rfl⟩
       by_contra h0
       have hk0 : π.symm (Fin.last (n + 1)) = 0 := Fin.ext (by change (π.symm _).val = 0; lia)
-      have hπ0 : π 0 = Fin.last (n + 1) := by
-        rw [← hk0, Equiv.apply_symm_apply]
+      have hπ0 : π 0 = Fin.last (n + 1) := by rw [← hk0, Equiv.apply_symm_apply]
       simp only [S, Finset.mem_sdiff, avoiding132StartMax, Finset.mem_filter] at hπ
       exact hπ.2 ⟨hπ.1, hπ0⟩
     · rintro ⟨_, _, hπ, _⟩; exact hπ
@@ -889,8 +887,7 @@ theorem bnot132_succ_succ (n : ℕ) :
       simp only [Finset.mem_filter, S, Finset.mem_sdiff, avoidingPerms_singleton_mem] at hπ
       have hkl : π.symm (Fin.last (n + 1)) = kl := Fin.ext (by simp [kl, hπ.2])
       rcases exists_glue132_of_avoids132 hπ.1.1 kl hkl with ⟨σ, τ, hσ, _, hglue⟩
-      have hτ1 : τ = 1 := by
-        ext i; have := i.isLt; simp [kl] at this
+      have hτ1 : τ = 1 := by ext i; have := i.isLt; simp [kl] at this
       rw [hτ1] at hglue
       exact ⟨σ, (avoidingPerms_singleton_mem pat132 σ).mpr hσ, hglue⟩
     · intro σ _

@@ -95,8 +95,7 @@ theorem splits_of_splits_derivative_of_forms_nonneg {f : ℝ[X]} (hf : f ≠ 0)
     have h3 := natDegree_derivative f
     lia
   have hlc : 0 < F.leadingCoeff * G.leadingCoeff := by
-    have e1 : f.leadingCoeff = d.leadingCoeff * F.leadingCoeff := by
-      rw [← leadingCoeff_mul, ← hF]
+    have e1 : f.leadingCoeff = d.leadingCoeff * F.leadingCoeff := by rw [← leadingCoeff_mul, ← hF]
     have e2 : (derivative f).leadingCoeff = d.leadingCoeff * G.leadingCoeff := by
       rw [← leadingCoeff_mul, ← hG]
     have hld : d.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hd0

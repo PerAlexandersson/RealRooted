@@ -33,8 +33,7 @@ theorem interleaves_reverse_map_one_div_of_length_eq
       · exact hAneg b hb
       · exact hBneg b hb
     exact one_div_antitone_of_nonpos hbneg hab
-  have hlen' : (A.map fun x ↦ 1 / x).length = (B.map fun x ↦ 1 / x).length := by
-    simpa using hlen
+  have hlen' : (A.map fun x ↦ 1 / x).length = (B.map fun x ↦ 1 / x).length := by simpa using hlen
   have hreverse := (List.interleaves_reverse_reverse_of_length_eq_length
     (r := (· ≤ ·)) (l₁ := B.map fun x ↦ 1 / x) (l₂ := A.map fun x ↦ 1 / x)
     hlen'.symm).mpr hmap

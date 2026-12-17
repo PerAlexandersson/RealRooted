@@ -119,8 +119,7 @@ private theorem charpoly_pseudoSimilar_of_range
     conv_lhs => rw [← hQQH]
     simp only [Matrix.mul_assoc]
   rw [hfactor, charpoly_mul_comm_of_le _ _ (by simpa using H.rank_le_card_width)]
-  have hcore : Qᴴ * H * G * A * Q = Qᴴ * A * Q := by
-    rw [Matrix.mul_assoc Qᴴ H G, hQHG]
+  have hcore : Qᴴ * H * G * A * Q = Qᴴ * A * Q := by rw [Matrix.mul_assoc Qᴴ H G, hQHG]
   simp only [Fintype.card_fin, ← Matrix.mul_assoc, hcore]
 
 /-- The characteristic polynomial of any pseudo-similarity has a structural

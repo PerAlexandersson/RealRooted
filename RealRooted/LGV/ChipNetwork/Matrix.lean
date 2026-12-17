@@ -224,8 +224,7 @@ theorem edgeSumMatrix_pow_apply {R : Type*} [Semiring R]
           intro k _hk
           simp [hb, Nat.add_assoc]
       · intro c' _hc' hne
-        have hval : c'.val ≠ a.val + n := by
-          exact fun heq => hne (Fin.ext (by simpa [c] using heq))
+        have hval : c'.val ≠ a.val + n := by exact fun heq => hne (Fin.ext (by simpa [c] using heq))
         simp [ih c' _ hprev, hval]
       · simp
 

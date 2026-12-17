@@ -60,8 +60,7 @@ private lemma sum_zipWith_ofFn_get (row : List ℝ[X]) (n : ℕ)
   have hrow_eq : List.ofFn (fun j : Fin n =>
       row[↑j]'(by simp [hrow])) = row := by
     simpa [hrow] using (List.ofFn_getElem (xs := row))
-  rw [← hrow_eq]
-  rw [zipWith_ofFn_ofFn]
+  rw [← hrow_eq, zipWith_ofFn_ofFn]
   simp only [List.sum_ofFn]
   simp [List.getD_eq_getElem?_getD]
 
@@ -102,8 +101,7 @@ theorem matPolyAction_matPolyMul (n : ℕ) (H G : List (List ℝ[X])) (fs : List
   have houter (q : Fin fs.length → ℝ[X]) :
       ((List.ofFn q).zipWith (· * ·) (List.ofFn fs.get)).sum =
         ∑ j : Fin fs.length, q j * fs.get j := by
-    rw [zipWith_ofFn_ofFn]
-    rw [List.sum_ofFn]
+    rw [zipWith_ofFn_ofFn, List.sum_ofFn]
   let q : Fin fs.length → ℝ[X] := fun j => ∑ x : Fin G.length,
     (List.ofFn (fun i : Fin G.length =>
       a[↑i]'(by simp [hH_rect a ha]))).getD x 0 * (G.get x).getD j 0
@@ -124,8 +122,7 @@ theorem matPolyAction_matPolyMul (n : ℕ) (H G : List (List ℝ[X])) (fs : List
       simp only [q]
       simp_rw [hmap_get, hrow_action]
       conv_rhs =>
-        rw [zipWith_ofFn_ofFn]
-        rw [List.sum_ofFn]
+        rw [zipWith_ofFn_ofFn, List.sum_ofFn]
       simp_rw [Finset.sum_mul, Finset.mul_sum]
       rw [Finset.sum_comm]
       simp [mul_assoc]

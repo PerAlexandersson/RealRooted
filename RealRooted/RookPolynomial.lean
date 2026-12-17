@@ -92,8 +92,7 @@ theorem isRookPlacement_iff_isMatching (P : Finset (Row × Column)) :
     have hxy : x ≠ y :=
       fun hxy ↦ hne (congrArg completeBipartiteEdgeEquiv hxy)
     have hdistinct := h hx hy hxy
-    have hshared : x.1 = y.1 ∨ x.2 = y.2 := by
-      simpa [Set.Nonempty] using hcommon
+    have hshared : x.1 = y.1 ∨ x.2 = y.2 := by simpa [Set.Nonempty] using hcommon
     exact hshared.elim hdistinct.1 hdistinct.2
   · intro h x hx y hy hxy
     have hne :

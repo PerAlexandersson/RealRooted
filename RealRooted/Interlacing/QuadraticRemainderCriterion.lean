@@ -43,13 +43,11 @@ private lemma quadratic_factor_of_roots {a b c r₁ r₂ : ℝ}
     (hr₂ : a * r₂ ^ 2 + b * r₂ + c = 0) (x : ℝ) :
     a * x ^ 2 + b * x + c = a * (x - r₁) * (x - r₂) := by
   have hsum : a * (r₁ + r₂) = -b := by
-    have hdiff : (r₁ - r₂) * (a * (r₁ + r₂) + b) = 0 := by
-      linear_combination hr₁ - hr₂
+    have hdiff : (r₁ - r₂) * (a * (r₁ + r₂) + b) = 0 := by linear_combination hr₁ - hr₂
     have : a * (r₁ + r₂) + b = 0 :=
       (mul_eq_zero.mp hdiff).resolve_left (sub_ne_zero.mpr hne)
     linarith
-  have hprod : a * (r₁ * r₂) = c := by
-    linear_combination r₁ * hsum - hr₁
+  have hprod : a * (r₁ * r₂) = c := by linear_combination r₁ * hsum - hr₁
   rw [show b = -a * (r₁ + r₂) by nlinarith, show c = a * (r₁ * r₂) by
     nlinarith]
   ring
@@ -104,8 +102,7 @@ private lemma quadratic_discrim_pos_of_remainder_value_neg
   have hidentity : u ^ 2 * (b ^ 2 - 4 * a * c) - (2 * a * v - b * u) ^ 2 =
       -4 * a * (a * v ^ 2 - b * u * v + c * u ^ 2) := by
     ring
-  have hDmul : 0 < u ^ 2 * (b ^ 2 - 4 * a * c) := by
-    nlinarith [sq_nonneg (2 * a * v - b * u)]
+  have hDmul : 0 < u ^ 2 * (b ^ 2 - 4 * a * c) := by nlinarith [sq_nonneg (2 * a * v - b * u)]
   exact (pos_iff_pos_of_mul_pos hDmul).mp (sq_pos_of_neg hu)
 
 /-- A positive discriminant, together with positivity and decrease at `L`, places both
@@ -133,10 +130,8 @@ private lemma quadratic_roots_strictly_right_of_point
     dsimp [r₁, r₂]
     field_simp
     linear_combination (-1 : ℝ) * hsqrtD2
-  have hfr₁ : a * r₁ ^ 2 + b * r₁ + c = 0 := by
-    linear_combination r₁ * hsum - hprod
-  have hfr₂ : a * r₂ ^ 2 + b * r₂ + c = 0 := by
-    linear_combination r₂ * hsum - hprod
+  have hfr₁ : a * r₁ ^ 2 + b * r₁ + c = 0 := by linear_combination r₁ * hsum - hprod
+  have hfr₂ : a * r₂ ^ 2 + b * r₂ + c = 0 := by linear_combination r₂ * hsum - hprod
   have hfour := four_mul_quadratic_eq a b c L
   have hLd : 2 * a * L + b < -sqrtD := by
     have hsq : D < (2 * a * L + b) ^ 2 := by
@@ -169,8 +164,7 @@ private lemma remainder_root_strictly_between_quadratic_roots
       dsimp [z]
       field_simp
       ring
-    have hmul : u ^ 2 * (a * z ^ 2 + b * z + c) < 0 := by
-      rwa [hscale]
+    have hmul : u ^ 2 * (a * z ^ 2 + b * z + c) < 0 := by rwa [hscale]
     exact neg_of_mul_neg_right hmul (sq_pos_of_neg hu).le
   have hfactor : a * z ^ 2 + b * z + c = a * (z - r₁) * (z - r₂) := by
     exact quadratic_factor_of_roots hr₁r₂.ne hfr₁ hfr₂ z
@@ -277,8 +271,7 @@ private theorem ordered_roots_of_quadratic_remainder_signs
   have hD : 0 < b ^ 2 - 4 * a * c :=
     quadratic_discrim_pos_of_remainder_value_neg ha hu' hN'
   have hfLalg : 0 < a * L ^ 2 + b * L + c := by simpa [quadratic_eval] using hfL
-  have hfL'alg : 2 * a * L + b < 0 := by
-    rwa [quadratic_derivative_eval] at hfL'
+  have hfL'alg : 2 * a * L + b < 0 := by rwa [quadratic_derivative_eval] at hfL'
   obtain ⟨r₁, r₂, hLr₁, hr₁r₂, hfr₁, hfr₂⟩ :=
     quadratic_roots_strictly_right_of_point ha hD hfLalg hfL'alg
   obtain ⟨z, hr₁z, hzr₂, huz⟩ :=
@@ -366,8 +359,7 @@ private theorem quadratic_remainder_signs_of_ordered_roots
       (mul_neg_of_pos_of_neg ha (sub_neg.mpr hLr₁))
       (sub_neg.mpr (hLr₁.trans (hr₁s₁.trans hs₁r₂)))
   have hsum : a * (r₁ + r₂) = -b := by
-    have hdiff : (r₁ - r₂) * (a * (r₁ + r₂) + b) = 0 := by
-      linear_combination hfr₁' - hfr₂'
+    have hdiff : (r₁ - r₂) * (a * (r₁ + r₂) + b) = 0 := by linear_combination hfr₁' - hfr₂'
     have : a * (r₁ + r₂) + b = 0 :=
       (mul_eq_zero.mp hdiff).resolve_left
         (sub_ne_zero.mpr (hr₁s₁.trans hs₁r₂).ne)
@@ -764,10 +756,8 @@ theorem normalizedQuadraticFamily_strictInterl_iff
         (6 + 11 * y - 3 * y ^ 2) / 7 := by
       simpa only [normalizedQuadraticFamily_nextCoeff] using hcoeff
     have hm : 0 < 11 - 3 * (y + z) := by nlinarith
-    have hprod : 0 ≤ (y - z) * (11 - 3 * (y + z)) := by
-      nlinarith
-    have hprod' : 0 ≤ (11 - 3 * (y + z)) * (y - z) := by
-      simpa only [mul_comm] using hprod
+    have hprod : 0 ≤ (y - z) * (11 - 3 * (y + z)) := by nlinarith
+    have hprod' : 0 ≤ (11 - 3 * (y + z)) * (y - z) := by simpa only [mul_comm] using hprod
     exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hprod' hm)
   · intro hzy
     by_cases hzy' : z = y
@@ -829,8 +819,7 @@ private lemma strictInterl_of_interlaces_mul_X_add_one
     exact Multiset.mem_coe.mpr hr
   have hprod₀ : (X + C 1) * g ≠ 0 := mul_ne_zero (X_add_C_ne_zero 1) hg₀
   have hprodRoots : ((X + C 1) * g).roots = (↑(-1 :: sg) : Multiset ℝ) := by
-    rw [roots_mul hprod₀, roots_X_add_C]
-    rw [← hsgRoots]
+    rw [roots_mul hprod₀, roots_X_add_C, ← hsgRoots]
     simp
   have hrsPerm : rs.Perm (-1 :: sg) := by
     apply Multiset.coe_eq_coe.mp
@@ -928,8 +917,7 @@ theorem normalizedQuadraticRow_degree_coeff_roots
     exact normalizedQuadraticFamily_natDegree _
   have hrow₀ : q * h ≠ 0 := mul_ne_zero q₀ h₀
   have hrowSplits : (q * h).Splits := qs.mul hdata.1
-  have hrowDeg : (q * h).natDegree = n + 2 := by
-    rw [natDegree_mul q₀ h₀, qdeg, hdeg]
+  have hrowDeg : (q * h).natDegree = n + 2 := by rw [natDegree_mul q₀ h₀, qdeg, hdeg]
   have hrowRoots : ∀ r ∈ (q * h).roots, -1 ≤ r ∧ r < 0 := by
     intro r hr
     rw [roots_mul hrow₀] at hr

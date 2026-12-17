@@ -64,8 +64,7 @@ theorem kernelEvenRow_succ (d : ℝ) (n : ℕ) :
   simp only [map_mul]
   change C ((2 * n).factorial : ℝ) * C (2 * n + 1 : ℝ) * C (2 * n + 2 : ℝ) *
       PowerSeries.coeff (2 * n + 2) (hyperbolicKernel d) = _
-  rw [kernelEvenRow]
-  rw [intervalOperator_C_mul]
+  rw [kernelEvenRow, intervalOperator_C_mul]
   simp only [Nat.cast_mul, Nat.cast_ofNat, map_mul] at h ⊢
   linear_combination C ((2 * n).factorial : ℝ) * h
 

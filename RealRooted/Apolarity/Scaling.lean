@@ -65,8 +65,7 @@ theorem exists_isRoot_le_im_of_areApolar_of_natDegree_le {n : ℕ} {b : ℝ} {f 
   have hroothat : (binomialLift n (negComp f)).RootsIn (lowerHalf (-b)) := by
     rw [negComp_binomialLift]
     intro w hw
-    have hw' : (binomialLift n f).IsRoot (-w) := by
-      simpa [negComp, IsRoot.def] using hw
+    have hw' : (binomialLift n f).IsRoot (-w) := by simpa [negComp, IsRoot.def] using hw
     have hh := hroots (-w) hw'
     simp only [Complex.neg_im] at hh
     rw [mem_lowerHalf]

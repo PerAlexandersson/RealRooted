@@ -40,8 +40,7 @@ lemma monomial_comp_X_sq (n : ℕ) (a : ℝ) :
       Polynomial.monomial (2 * n) a := by
   rw [← Polynomial.C_mul_X_pow_eq_monomial]
   simp only [mul_comp, C_comp, pow_comp, X_comp]
-  rw [show (X ^ 2 : ℝ[X]) ^ n = X ^ (2 * n) by rw [pow_mul]]
-  rw [Polynomial.C_mul_X_pow_eq_monomial]
+  rw [show (X ^ 2 : ℝ[X]) ^ n = X ^ (2 * n) by rw [pow_mul], Polynomial.C_mul_X_pow_eq_monomial]
 
 @[simp] lemma coeff_comp_X_sq_even (p : ℝ[X]) (n : ℕ) :
     (p.comp (X ^ 2 : ℝ[X])).coeff (2 * n) = p.coeff n := by

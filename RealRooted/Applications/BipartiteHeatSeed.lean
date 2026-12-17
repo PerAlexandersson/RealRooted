@@ -37,8 +37,7 @@ theorem coeff_matchingSeed (n k : ℕ) :
       have harg : (0 : ℝ) + (n - k : ℕ) + 1 = ((n - k + 1 : ℕ) : ℝ) := by
         push_cast
         ring
-      rw [harg, ascPochhammer_nat_eq_natCast_descFactorial]
-      rw [show n - k + 1 + k - 1 = n by lia]
+      rw [harg, ascPochhammer_nat_eq_natCast_descFactorial, show n - k + 1 + k - 1 = n by lia]
     rw [he, Nat.descFactorial_eq_factorial_mul_choose]
     push_cast
     ring

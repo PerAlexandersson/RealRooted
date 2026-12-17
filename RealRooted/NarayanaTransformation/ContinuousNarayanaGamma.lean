@@ -341,8 +341,7 @@ theorem continuousNarayanaGamma_deriv_rec_normalized {theta : ℝ}
         (C (2 / d) * X * (1 - C 4 * X)) *
           (continuousNarayanaGamma theta n).derivative := by
           have hdinv : d⁻¹ * d = 1 := inv_mul_cancel₀ hd
-          have hfour : d⁻¹ * (4 * (n : ℝ)) = 4 * n / d := by
-            field_simp
+          have hfour : d⁻¹ * (4 * (n : ℝ)) = 4 * n / d := by field_simp
           have htwo : d⁻¹ * (2 : ℝ) = 2 / d := by field_simp
           calc
             C d⁻¹ *
@@ -600,8 +599,7 @@ theorem continuousNarayanaGamma_pure_rec {theta : ℝ}
         C ((n : ℝ) + 1) * continuousNarayanaGamma theta (n + 1) -
           C ((n : ℝ) + 1) * continuousNarayanaGamma theta n := by
     linear_combination hpred
-  have hfour : C (4 * ((n : ℝ) + 1)) = C 4 * C ((n : ℝ) + 1) := by
-    rw [← map_mul]
+  have hfour : C (4 * ((n : ℝ) + 1)) = C 4 * C ((n : ℝ) + 1) := by rw [← map_mul]
   have hsum : C ((2 : ℝ) * n + 2 * theta + 3) =
       C ((n : ℝ) + 2 * theta + 2) + C ((n : ℝ) + 1) := by
     rw [← map_add]

@@ -484,8 +484,7 @@ private theorem tendsto_eval_map_schurSzegoComp_taylor (D : ℕ) (f G : ℝ[X]) 
       (((continuous_const.mul (Polynomial.continuous _)).div_const _))).mul continuous_const
   have h1 : ∀ ε, ((schurSzegoComp D f (taylor ε G)).map Complex.ofRealHom).eval z = Ψ ε :=
     fun ε => by simp only [hform, taylor_coeff, Ψ]
-  have h0 : ((schurSzegoComp D f G).map Complex.ofRealHom).eval z = Ψ 0 := by
-    simpa using h1 0
+  have h0 : ((schurSzegoComp D f G).map Complex.ofRealHom).eval z = Ψ 0 := by simpa using h1 0
   simp only [h1, h0]
   exact (hΨ.tendsto 0).comp he
 
@@ -546,8 +545,7 @@ theorem IsRealRootedIn.schurSzegoComp_Icc_zero {D : ℕ} {f G : ℝ[X]} {b v : �
         obtain ⟨s, hs, rfl⟩ := hr
         have hs' := (hrooted k).mem_of_mem_roots hs
         simp only [mem_Icc] at hs'
-        have h1 : (b + e k) * v ≤ c := by
-          nlinarith [heδ k, mul_le_mul_of_nonneg_right (heδ k) hv]
+        have h1 : (b + e k) * v ≤ c := by nlinarith [heδ k, mul_le_mul_of_nonneg_right (heδ k) hv]
         refine ⟨⟨Complex.ofReal_im s, ?_⟩, ?_⟩
         · change -c ≤ (s : ℂ).re
           rw [Complex.ofReal_re]
@@ -626,8 +624,7 @@ theorem IsRealRootedIn.schurSzegoComp_Icc_zero_of_natDegree_le {D : ℕ} {f G : 
         obtain ⟨s, hs, rfl⟩ := hr
         have hs' := (hrooted k).mem_of_mem_roots hs
         simp only [mem_Icc] at hs'
-        have h1 : (b + e k) * v ≤ c := by
-          nlinarith [heδ k, mul_le_mul_of_nonneg_right (heδ k) hv]
+        have h1 : (b + e k) * v ≤ c := by nlinarith [heδ k, mul_le_mul_of_nonneg_right (heδ k) hv]
         refine ⟨⟨Complex.ofReal_im s, ?_⟩, ?_⟩
         · change -c ≤ (s : ℂ).re
           rw [Complex.ofReal_re]

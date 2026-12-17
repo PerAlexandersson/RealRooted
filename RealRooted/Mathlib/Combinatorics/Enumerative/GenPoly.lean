@@ -97,8 +97,7 @@ theorem genPoly_product [CommSemiring R] (s : Finset ι) (t : Finset κ)
   simp only [genPoly]
   rw [Finset.sum_product s t]
   simp_rw [pow_add]
-  rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
+  rw [Finset.mul_sum, Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro b hb
   rw [Finset.sum_mul]
@@ -162,8 +161,7 @@ example :
     simp [coeff_X, coeff_X_pow, eq_comm]
   apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
   intro k
-  rw [coeff_genPoly]
-  rw [hcoeff]
+  rw [coeff_genPoly, hcoeff]
   by_cases hk : k ≤ 3
   · interval_cases k <;> simp [h0, h1, h2, h3]
   · have hk' : 3 < k := Nat.lt_of_not_ge hk

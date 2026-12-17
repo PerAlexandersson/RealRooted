@@ -194,8 +194,7 @@ private theorem content_zero_of_large {n q k : ℕ} (a : NecklaceContent n q k)
   rw [a.property.1] at hterm
   apply Nat.eq_zero_of_not_pos
   intro h
-  have below : N.1.val ≤ N.1.val * a.val N := by
-    simpa using Nat.mul_le_mul_left N.1.val h
+  have below : N.1.val ≤ N.1.val * a.val N := by simpa using Nat.mul_le_mul_left N.1.val h
   exact (not_le_of_gt large) (below.trans hterm)
 
 private theorem sum_short_types {n q : ℕ} (f : Types n q → ℕ)
@@ -299,8 +298,7 @@ theorem letters_eq_positive_choose {n : ℕ} (hn : 0 < n) (q k : ℕ) :
 theorem card_necklaceContent_zero (q k : ℕ) : Nat.card (NecklaceContent 0 q k) = 1 := by
   have h := card_allowedCompatible_eq_letters_add_empty 0 q k
   rw [Nat.card_congr (originalNecklaceEquiv 0 q k)] at h
-  have cast : (Nat.card (NecklaceContent 0 q k) : ℤ) = 1 := by
-    simpa [letters] using h
+  have cast : (Nat.card (NecklaceContent 0 q k) : ℤ) = 1 := by simpa [letters] using h
   exact_mod_cast cast
 
 end RealRooted.LongCycleDescents.Necklace

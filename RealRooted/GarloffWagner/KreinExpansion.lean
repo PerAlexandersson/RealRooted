@@ -102,12 +102,10 @@ theorem kreinCoefficient_eval_div_nonneg
   have hsr_strictInterl : StrictInterl s ((X - C u) * r) :=
     strictInterl_of_strictInterl_mul_pow_X_sub_C_both u (m - 1) hstrictInterl_common
   have hs_pos : HasPosLeadingCoeff s := by
-    have hfpos' : HasPosLeadingCoeff ((X - C u) ^ (m - 1) * s) := by
-      rwa [← hf_factor_m]
+    have hfpos' : HasPosLeadingCoeff ((X - C u) ^ (m - 1) * s) := by rwa [← hf_factor_m]
     exact hasPosLeadingCoeff_of_pow_X_sub_C_mul hfpos'
   have hr_pos : HasPosLeadingCoeff r := by
-    have hgpos' : HasPosLeadingCoeff ((X - C u) ^ m * r) := by
-      rwa [← hg_factor_m]
+    have hgpos' : HasPosLeadingCoeff ((X - C u) ^ m * r) := by rwa [← hg_factor_m]
     exact hasPosLeadingCoeff_of_pow_X_sub_C_mul hgpos'
   have hrr_strictInterl : StrictInterl r ((X - C u) * r) := strictInterl_self_X_sub_C_mul hr0 hrs u
   have hroot_right : ((X - C u) * r).IsRoot u := by

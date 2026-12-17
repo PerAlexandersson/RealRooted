@@ -68,14 +68,12 @@ private lemma normalized_quadratic {a b c d μ : ℝ}
       hp_split, hq_split, ?_⟩
     apply RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot hp.ne_zero hq.ne_zero
     intro x _ _
-    have hpdeg : k.natDegree = p.natDegree := by
-      simp [p, k, natDegree_mul, X_sub_C_ne_zero]
+    have hpdeg : k.natDegree = p.natDegree := by simp [p, k, natDegree_mul, X_sub_C_ne_zero]
     have hpbound :=
       (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
         hk_split hp_split hpdeg.symm x).mpr
           (sameDegreeRootCountOriented_of_strictInterl hpk hpdeg x)
-    have hqdeg : k.natDegree = q.natDegree := by
-      simp [q, k, natDegree_mul, X_sub_C_ne_zero]
+    have hqdeg : k.natDegree = q.natDegree := by simp [q, k, natDegree_mul, X_sub_C_ne_zero]
     have hqbound :=
       (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
         hk_split hq_split hqdeg.symm x).mpr

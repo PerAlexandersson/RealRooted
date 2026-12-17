@@ -49,8 +49,7 @@ private theorem symbol_nonzero {ψ : ℝ[X]} (hψ : ψ ≠ 0 ∧ ψ.Splits)
     RealRooted.isUpperHalfPlaneStable_complexify_of_splits hψ.2.comp_neg_X hq0
   have hqy := hq y hy
   have hratio := q.derivative_eval_div_eval_im_nonpos hq hy
-  have hval : q.eval y = (complexify ψ).eval (-y) := by
-    simp [q, complexify, Polynomial.map_comp]
+  have hval : q.eval y = (complexify ψ).eval (-y) := by simp [q, complexify, Polynomial.map_comp]
   have hder : q.derivative.eval y = -(complexify ψ.derivative).eval (-y) := by
     simp [q, complexify, Polynomial.map_comp, derivative_comp]
   rw [hval, hder] at hratio

@@ -130,8 +130,7 @@ theorem zigzagQuadraticFactor_endpoint_signs (F : ℝ[X]) (hF : F ≠ 0)
         (zigzagLinearFactor a F).eval (-1) < 0 ∧
       0 < (zigzagQuadraticFactor a b F).eval 1 *
         (zigzagLinearFactor a F).eval 1 := by
-  have ha : -3 < a ∧ a < 3 := by
-    constructor <;> nlinarith [sq_nonneg b]
+  have ha : -3 < a ∧ a < 3 := by constructor <;> nlinarith [sq_nonneg b]
   have hleft : F.eval (-1) ≠ 0 := by
     intro h
     have hr := hroots (-1) ((mem_roots hF).mpr h)
@@ -165,8 +164,7 @@ theorem zigzagQuadraticFactor_roots (F : ℝ[X]) (a b : ℝ)
       (zigzagQuadraticFactor a b F).roots.Nodup ∧
       ∀ r ∈ (zigzagQuadraticFactor a b F).roots, -1 < r ∧ r < 1 := by
   have hF0 : F ≠ 0 := ne_zero_of_natDegree_gt (show 0 < F.natDegree by lia)
-  have ha : -3 < a ∧ a < 3 := by
-    constructor <;> nlinarith [sq_nonneg b]
+  have ha : -3 < a ∧ a < 3 := by constructor <;> nlinarith [sq_nonneg b]
   obtain ⟨hG, hGnd, hGinside⟩ :=
     zigzagLinearFactor_roots F a hF hF0 hnd hinside ha.1 ha.2
   have hG0 := zigzagLinearFactor_ne_zero a F hF0

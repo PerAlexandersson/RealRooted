@@ -235,8 +235,7 @@ private theorem branch_factor {R : S} (hR0 : PowerSeries.constantCoeff R = 1)
     dsimp [E]
     linear_combination (-4*x*poleA) * specialize_quadratic
   have h₂ : E^2 = (poleB*R)^2 := by rw [h₁, discriminant, mul_pow, hR]
-  have hc : PowerSeries.constantCoeff (E + poleB*R) ≠ 0 := by
-    norm_num [E, constantCoeff_K, hR0]
+  have hc : PowerSeries.constantCoeff (E + poleB*R) ≠ 0 := by norm_num [E, constantCoeff_K, hR0]
   apply sub_eq_zero.mp
   apply cancel_unitConstant_zero hc
   linear_combination h₂
@@ -290,8 +289,7 @@ theorem coeff_B_succ (Ri : S) (n : ℕ) :
 /-- Restoring the removable length factor in the value numerator. -/
 theorem X_mul_H {R : S} (hR0 : PowerSeries.constantCoeff R = 1) :
     x * H R = c (1/2) * (1 - c a * x^2 - poleB*R) := by
-  have hf : PowerSeries.constantCoeff (K - poleB*R) = 0 := by
-    simp [constantCoeff_K, hR0]
+  have hf : PowerSeries.constantCoeff (K - poleB*R) = 0 := by simp [constantCoeff_K, hR0]
   have hs := PowerSeries.eq_X_mul_shift_add_const (K - poleB*R)
   rw [hf, map_zero, add_zero] at hs
   unfold H
@@ -351,8 +349,7 @@ theorem dtFTau_eq {R Ri : S} (hR0 : PowerSeries.constantCoeff R = 1)
   have hA : poleA*geo a = 1 := pole_mul_geo a
   have hB : poleB*geo b = 1 := pole_mul_geo b
   have hF : fTau = H R*geo a := fTau_eq hR0 hR
-  have hn : PowerSeries.constantCoeff (E*poleA) ≠ 0 := by
-    simp [E, hR0]
+  have hn : PowerSeries.constantCoeff (E*poleA) ≠ 0 := by simp [E, hR0]
   apply cancel_unitConstant hn
   have hlin : 4*poleA*R*B Ri - 3*poleB*R*B Ri = R*B Ri := by
     linear_combination (R*B Ri)*pole_relation

@@ -100,8 +100,7 @@ private lemma amgm_fin {k : ℕ} (x : Fin k → ℝ) (hx : ∀ j, 0 ≤ x j) :
     rw [← Real.rpow_natCast, ← Real.rpow_mul (hx j)]
     field_simp; simp
   rw [h2]
-  have h3 : ∑ j, (1 / k : ℝ) * x j = (∑ j, x j) / k := by
-    rw [← Finset.mul_sum]; ring
+  have h3 : ∑ j, (1 / k : ℝ) * x j = (∑ j, x j) / k := by rw [← Finset.mul_sum]; ring
   rw [← h3]
   exact pow_le_pow_left₀ (Finset.prod_nonneg fun j _ => by have := hx j; positivity) h k
 
@@ -131,8 +130,7 @@ private lemma sum_powersetCard_two {k : ℕ} (ξ : Fin k → ℂ) :
     rw [Finset.mem_powersetCard]; exact ⟨Finset.subset_univ _, Finset.card_pair hx.2.ne⟩
   · rintro ⟨a, b⟩ hx ⟨c, d⟩ hy hxy
     simp only [Finset.mem_sigma, Finset.mem_Ioi, Finset.mem_univ, true_and] at hx hy
-    have hset : ({a, b} : Set (Fin k)) = {c, d} := by
-      ext x; simpa using Finset.ext_iff.mp hxy x
+    have hset : ({a, b} : Set (Fin k)) = {c, d} := by ext x; simpa using Finset.ext_iff.mp hxy x
     rw [Set.pair_eq_pair_iff] at hset
     rcases hset with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · rfl
@@ -192,10 +190,8 @@ private lemma univ_coeff_bound (g : ℂ[X]) (h0 : g.coeff 0 = 1)
     rw [hξ, Polynomial.eval_prod] at this
     simpa using this)
   have hsq := Complex.sum_norm_sq_le_of_im_nonpos ξ him
-  have hc1 : g.coeff 1 = ∑ j, ξ j := by
-    rw [key, Finset.powersetCard_one, Finset.sum_map]; simp
-  have hc2 : g.coeff 2 = ∑ i, ∑ j ∈ Finset.Ioi i, ξ i * ξ j := by
-    rw [key, sum_powersetCard_two]
+  have hc1 : g.coeff 1 = ∑ j, ξ j := by rw [key, Finset.powersetCard_one, Finset.sum_map]; simp
+  have hc2 : g.coeff 2 = ∑ i, ∑ j ∈ Finset.Ioi i, ξ i * ξ j := by rw [key, sum_powersetCard_two]
   have hck : g.coeff g.natDegree = ∏ j, ξ j := by
     have h := Finset.powersetCard_self (Finset.univ : Finset (Fin g.natDegree))
     rw [Finset.card_univ, Fintype.card_fin] at h
@@ -304,8 +300,7 @@ private lemma exists_single_of_sum_eq_succ {α : σ →₀ ℕ} {n : ℕ}
     (h : ∑ i, α i = n + 1) :
     ∃ i, ∃ α' : σ →₀ ℕ, α = Finsupp.single i 1 + α' ∧ ∑ i, α' i = n := by
   classical
-  obtain ⟨i, hi⟩ : ∃ i, α i ≠ 0 := by
-    by_contra hc; push Not at hc; simp [hc] at h
+  obtain ⟨i, hi⟩ : ∃ i, α i ≠ 0 := by by_contra hc; push Not at hc; simp [hc] at h
   refine ⟨i, α - Finsupp.single i 1, ?_, ?_⟩
   · rw [add_tsub_cancel_of_le]
     rw [Finsupp.single_le_iff]; lia
@@ -573,8 +568,7 @@ theorem norm_eval_le_of_forall_jensenOp_stable (f : MvPolynomial σ ℂ)
       _ ≤ (1 / 2 : ℝ) ^ k * Real.exp (R ^ 2 / 2) := by
         gcongr; exact pow_le_exp_sq k hR
   have hconst : 1 ≤ Real.sqrt (2 * Real.exp 1 ^ 2 - Real.exp 1) / (Real.exp 1 - 1) := by
-    have he : 1 < Real.exp 1 := by
-      have := Real.add_one_lt_exp (x := 1) one_ne_zero; linarith
+    have he : 1 < Real.exp 1 := by have := Real.add_one_lt_exp (x := 1) one_ne_zero; linarith
     rw [le_div_iff₀ (by linarith), one_mul]
     apply Real.le_sqrt_of_sq_le
     nlinarith

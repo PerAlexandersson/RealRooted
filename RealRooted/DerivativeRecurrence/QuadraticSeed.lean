@@ -24,8 +24,7 @@ lemma strictInterl_one_add_X_quadratic_of_two_le (u : ℝ) (hu : 2 ≤ u) :
     StrictInterl (1 + X : ℝ[X]) (1 + X * C u + X ^ 2) := by
   have hInter : Interlaces (1 : ℝ[X]) (1 + X) :=
     interlaces_one_linear (p := 1 + X) (by compute_degree!)
-  have hg_pos : HasPosLeadingCoeff (1 : ℝ[X]) := by
-    norm_num [HasPosLeadingCoeff, leadingCoeff]
+  have hg_pos : HasPosLeadingCoeff (1 : ℝ[X]) := by norm_num [HasPosLeadingCoeff, leadingCoeff]
   have hF_eq :
       (1 + X) * (1 + X) + (C (u - 2) * X) * (1 : ℝ[X]) =
         1 + X * C u + X ^ 2 := by

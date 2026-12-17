@@ -137,8 +137,7 @@ theorem strictInterl_abelianNesting_succ (n : ℕ) :
     StrictInterl (abelianNesting n) (abelianNesting (n + 1)) := by
   cases n with
   | zero =>
-      have h : BigDescents.oddBinomPolyReal 1 = 1 := by
-        simp [BigDescents.oddBinomPolyReal]
+      have h : BigDescents.oddBinomPolyReal 1 = 1 := by simp [BigDescents.oddBinomPolyReal]
       simpa only [abelianNesting, h, mul_one] using
         (interlaces_one_linear (p := (X : ℝ[X])) natDegree_X).toStrictInterl
   | succ n =>
@@ -150,8 +149,7 @@ theorem strictInterl_abelianPeak_succ (n : ℕ) :
     StrictInterl (abelianPeak n) (abelianPeak (n + 1)) := by
   cases n with
   | zero =>
-      have h : BigDescents.evenBinomPolyReal 1 = 1 := by
-        simp [BigDescents.evenBinomPolyReal]
+      have h : BigDescents.evenBinomPolyReal 1 = 1 := by simp [BigDescents.evenBinomPolyReal]
       simpa only [abelianPeak, h, mul_one] using
         (interlaces_one_linear (p := (X : ℝ[X])) natDegree_X).toStrictInterl
   | succ n =>

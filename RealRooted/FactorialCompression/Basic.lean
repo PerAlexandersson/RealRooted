@@ -172,8 +172,7 @@ private theorem kernel_coefficient_bracket (N ℓ : ℕ) (a t : ℝ) (hN : N ≠
         (1 / 4 : ℝ) * (((N + ℓ : ℕ) : ℝ) - 2 * t)) *
         (((N + ℓ : ℕ) : ℝ) + 1 - 2 * t) + kernelBeta N ℓ a * t =
       ((N : ℝ) + 1 - t) * (a + t) := by
-  have hm : ((N + ℓ : ℕ) : ℝ) ≠ 0 := by
-    exact_mod_cast (show N + ℓ ≠ 0 by lia)
+  have hm : ((N + ℓ : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (show N + ℓ ≠ 0 by lia)
   have hm1 : ((N + ℓ : ℕ) : ℝ) + 1 ≠ 0 := by positivity
   unfold kernelAlpha kernelBeta
   field_simp
@@ -187,14 +186,11 @@ private theorem coeff_kernel_normalized (N ℓ : ℕ) (a : ℝ) (k : ℕ) (hN : 
       ((N : ℝ) + 1 - (k : ℝ)) * (a + (k : ℝ)) * (commonKernel (N + ℓ + 1)).coeff k := by
   have hm1 : N + ℓ - 1 + 1 = N + ℓ := by lia
   have hm2 : N + ℓ - 1 + 2 = N + ℓ + 1 := by lia
-  have hmcast : ((N + ℓ - 1 : ℕ) : ℝ) + 1 = ((N + ℓ : ℕ) : ℝ) := by
-    exact_mod_cast hm1
-  have hmcast2 : ((N + ℓ - 1 : ℕ) : ℝ) + 2 = ((N + ℓ : ℕ) : ℝ) + 1 := by
-    linarith [hmcast]
+  have hmcast : ((N + ℓ - 1 : ℕ) : ℝ) + 1 = ((N + ℓ : ℕ) : ℝ) := by exact_mod_cast hm1
+  have hmcast2 : ((N + ℓ - 1 : ℕ) : ℝ) + 2 = ((N + ℓ : ℕ) : ℝ) + 1 := by linarith [hmcast]
   cases k with
   | zero =>
-      have hm : ((N + ℓ : ℕ) : ℝ) ≠ 0 := by
-        exact_mod_cast (show N + ℓ ≠ 0 by lia)
+      have hm : ((N + ℓ : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (show N + ℓ ≠ 0 by lia)
       have hmpos : ((N + ℓ : ℕ) : ℝ) + 1 ≠ 0 := by positivity
       simp only [kernel, sub_mul, mul_assoc, coeff_add, coeff_sub, coeff_C_mul,
         coeff_X_mul_zero, coeff_commonKernel_zero, Nat.cast_zero, sub_zero, add_zero, mul_one]
@@ -226,8 +222,7 @@ theorem coeff_kernel (N ℓ : ℕ) (a : ℝ) (k : ℕ) (hN : N ≠ 0) :
             ((N : ℝ) + 1 - (k : ℝ)) * (a + (k : ℝ))
       else 0 := by
   have hn := coeff_kernel_normalized N ℓ a k hN
-  have hm : ((N + ℓ : ℕ) : ℝ) ≠ 0 := by
-    exact_mod_cast (show N + ℓ ≠ 0 by lia)
+  have hm : ((N + ℓ : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (show N + ℓ ≠ 0 by lia)
   have hm1 : ((N + ℓ : ℕ) : ℝ) + 1 ≠ 0 := by positivity
   have hKnorm : (kernel N ℓ a).coeff k =
       (((N : ℝ) + 1 - (k : ℝ)) * (a + (k : ℝ)) * (commonKernel (N + ℓ + 1)).coeff k) /

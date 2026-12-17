@@ -68,10 +68,8 @@ omit [IsStrictOrderedRing K] in
 theorem topProd_sq {x : ℕ → K} (hpos : ∀ i, 0 < x i) (j : ℕ) :
     (topProd x (j + 1)) ^ 2
       = topProd x j * topProd x (j + 2) * (x j / x (j + 1)) := by
-  have h1 : topProd x (j + 1) = topProd x j * x j := by
-    simp [topProd, prod_range_succ]
-  have h2 : topProd x (j + 2) = topProd x j * x j * x (j + 1) := by
-    simp [topProd, prod_range_succ]
+  have h1 : topProd x (j + 1) = topProd x j * x j := by simp [topProd, prod_range_succ]
+  have h2 : topProd x (j + 2) = topProd x j * x j * x (j + 1) := by simp [topProd, prod_range_succ]
   rw [h1, h2]
   have hne : x (j + 1) ≠ 0 := ne_of_gt (hpos (j + 1))
   field_simp

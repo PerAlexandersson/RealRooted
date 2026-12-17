@@ -111,8 +111,7 @@ theorem complexFiniteAlgebraicSymbol_complexificationLinearMap
   intro k _
   rw [show ((X : ℂ[X]) ^ k) = complexify ((X : ℝ[X]) ^ k) by
     simp [complexify]]
-  rw [complexificationLinearMap_complexify]
-  rw [complexPolynomialInFirstMv_complexify]
+  rw [complexificationLinearMap_complexify, complexPolynomialInFirstMv_complexify]
   simp [complexifyMv]
 
 /-- The general degree-box algebraic symbol of a complexified real operator

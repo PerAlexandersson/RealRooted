@@ -225,8 +225,7 @@ private theorem eventually_eq_hessenberg_minimal_ratio (Q : ℂ[X])
     simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at hr
     exact one_ne_zero hr
   let b (z : ℂ) := Q.eval z / z
-  have hbw : b w = t₀ := by
-    simp only [b, hw, mul_div_cancel_right₀ _ hwn]
+  have hbw : b w = t₀ := by simp only [b, hw, mul_div_cancel_right₀ _ hwn]
   have hb : AnalyticAt ℂ b w :=
     ((AnalyticOnNhd.eval_polynomial Q) w (mem_univ _)).div analyticAt_id hwn
   have huc : AnalyticAt ℂ (fun z => u (b z)) w := by

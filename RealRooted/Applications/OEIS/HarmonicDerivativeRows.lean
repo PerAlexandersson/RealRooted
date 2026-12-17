@@ -209,8 +209,7 @@ theorem harmonicFactorProduct_strictInterl_harmonicDerivativeRow (n : ℕ) :
   let f := harmonicFactorProduct (n + 2)
   let u := C ((n : ℝ) + 1) + C (((n : ℝ) + 2) ^ 2) * X
   let v := -X * (1 + C ((n : ℝ) + 2) * X)
-  have hfdeg : f.natDegree = n + 1 := by
-    dsimp only [f]; rw [harmonicFactorProduct_natDegree]; lia
+  have hfdeg : f.natDegree = n + 1 := by dsimp only [f]; rw [harmonicFactorProduct_natDegree]; lia
   have hfpos : HasPosLeadingCoeff f :=
     (harmonicFactorProduct_hasNonnegCoeffs (n + 2)).pos_leadingCoeff
       (harmonicFactorProduct_ne_zero (n + 2))

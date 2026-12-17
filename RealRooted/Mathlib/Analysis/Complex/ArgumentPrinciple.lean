@@ -285,8 +285,7 @@ theorem circleIntegral_logDeriv_eq_sum_zeros
       (fun z hz => hg0 z (hsub hz))
   rw [hg_zero, add_zero]
   -- Split the finite sum termwise, then each term is `n i · 2πi`.
-  rw [circleIntegral.integral_fun_sum hint_i]
-  rw [Finset.mul_sum]
+  rw [circleIntegral.integral_fun_sum hint_i, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun i hi => ?_)
   rw [circleIntegral.integral_const_mul,
     circleIntegral.integral_sub_inv_of_mem_ball (hw i hi)]

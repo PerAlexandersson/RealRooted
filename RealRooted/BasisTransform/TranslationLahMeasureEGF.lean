@@ -59,10 +59,8 @@ theorem HasTranslationLahMeasureEGF.exists_prefactor
   have hL : PowerSeries.constantCoeff L = 0 := constantCoeff_translationLahMeasureLogSeries ν
   have hs := PowerSeries.HasSubst.of_constantCoeff_zero' hL
   have hlog : PowerSeries.logOf A = L := by
-    have hone : (1 : PowerSeries ℝ).subst L = 1 := by
-      rw [← PowerSeries.coe_substAlgHom hs, map_one]
-    have he : A - 1 = (PowerSeries.exp ℝ - 1).subst L := by
-      rw [PowerSeries.subst_sub hs, hone]
+    have hone : (1 : PowerSeries ℝ).subst L = 1 := by rw [← PowerSeries.coe_substAlgHom hs, map_one]
+    have he : A - 1 = (PowerSeries.exp ℝ - 1).subst L := by rw [PowerSeries.subst_sub hs, hone]
     rw [PowerSeries.logOf_eq, he,
       ← PowerSeries.subst_comp_subst_apply PowerSeries.HasSubst.exp_sub_one hs,
       PowerSeries.subst_log_exp_sub_one, PowerSeries.subst_X hs]

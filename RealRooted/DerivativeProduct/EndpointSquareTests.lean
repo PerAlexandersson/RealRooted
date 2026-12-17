@@ -45,8 +45,7 @@ theorem IsRealRootedIn.mul_eval_derivative_pos {p : ℝ[X]} {e ε : ℝ} (hε : 
       exact hv.ne' (her ▸ (mem_roots hp.ne_zero).mp hr)
     have hpos : 0 < ε * (e - r) :=
       lt_of_le_of_ne (hp.mem_of_mem_roots hr) (Ne.symm (mul_ne_zero hε hne))
-    have heq : ε * (1 / (e - r)) = (ε * (e - r)) / (e - r) ^ 2 := by
-      field_simp
+    have heq : ε * (1 / (e - r)) = (ε * (e - r)) / (e - r) ^ 2 := by field_simp
     rw [heq]
     exact div_pos hpos (sq_pos_of_ne_zero hne)
   have hs : 0 < (p.roots.map fun r ↦ ε * (1 / (e - r))).sum := by

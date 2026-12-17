@@ -36,8 +36,7 @@ theorem roots_lt_iff_eval_pos_of_interlaces (hinter : Interlaces f F)
     have hinter' := interlaces_comp_X_add_C hinter U
     have hFpos' : 0 < (F.comp (X + C U)).leadingCoeff :=
       (HasPosLeadingCoeff.comp_X_add_C hFpos U)
-    have hFU' : 0 < (F.comp (X + C U)).eval 0 := by
-      simpa [Polynomial.eval_comp] using hFU
+    have hFU' : 0 < (F.comp (X + C U)).eval 0 := by simpa [Polynomial.eval_comp] using hFU
     have hfneg' : ∀ r, (f.comp (X + C U)).IsRoot r → r < 0 := by
       intro r hr
       have hr' : f.IsRoot (r + U) := by
@@ -289,8 +288,7 @@ theorem derivativeRecurrence_interlaces_of_endpoint_evaluations
       neg_one_pow_mul_eval_pos_at_lower_of_roots_gt hs (hpos n) holdL
     have hsignU : 0 < (P n).eval (U n) :=
       eval_pos_of_all_roots_lt (leadingCoeff_ne_zero.mp (hpos n).ne') hs (hpos n) holdU
-    have hsignL' : 0 < (-1 : ℝ) ^ (D₀ + n) * (P n).eval (L n) := by
-      simpa only [hdeg n] using hsignL
+    have hsignL' : 0 < (-1 : ℝ) ^ (D₀ + n) * (P n).eval (L n) := by simpa only [hdeg n] using hsignL
     have hnextL : 0 < (-1 : ℝ) ^ (P (n + 1)).natDegree *
         (P (n + 1)).eval (L n) := by
       have heval : (P (n + 1)).eval (L n) =

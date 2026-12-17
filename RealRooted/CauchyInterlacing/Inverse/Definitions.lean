@@ -136,10 +136,8 @@ theorem borderedMatrix_submatrix_castSucc (S : Matrix (Fin n) (Fin n) 𝕜)
     (borderedMatrix S v c).submatrix Fin.castSucc Fin.castSucc = S := by
   ext i j
   rw [borderedMatrix_def, Matrix.submatrix_apply, Matrix.reindex_apply]
-  have hcast : finSumFinEquiv.symm (Fin.castSucc i) = Sum.inl i := by
-    rw [Equiv.symm_apply_eq]; rfl
-  have hcast' : finSumFinEquiv.symm (Fin.castSucc j) = Sum.inl j := by
-    rw [Equiv.symm_apply_eq]; rfl
+  have hcast : finSumFinEquiv.symm (Fin.castSucc i) = Sum.inl i := by rw [Equiv.symm_apply_eq]; rfl
+  have hcast' : finSumFinEquiv.symm (Fin.castSucc j) = Sum.inl j := by rw [Equiv.symm_apply_eq]; rfl
   simp [hcast, hcast']
 
 /-- Trace of `borderedMatrix S v c`. -/

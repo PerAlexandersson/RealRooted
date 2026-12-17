@@ -29,8 +29,7 @@ private theorem C_pow_mul_hasseDeriv_eq (c : ℝ) (j : ℕ) (f : ℝ[X]) :
       complexify
         (C (c ^ j / (j.factorial : ℝ)) * X ^ j *
           (derivative^[j]) f) := by
-  have hfactorial : (j.factorial : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero j
+  have hfactorial : (j.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
   have hhasse := congrFun (factorial_smul_hasseDeriv (R := ℂ) j)
     (complexify f)
   change (j.factorial : ℕ) • hasseDeriv j (complexify f) =

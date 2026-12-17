@@ -381,8 +381,7 @@ theorem iff_eq_zero_or_stablePencil {p : ℝ[X]} {α : ℝ} (hα : 0 < α) :
             have hnegstable :
                 RealRooted.IsUpperHalfPlaneStablePencil
                   (-(p.comp (X - C α))) (-p) := hstable.neg_neg
-            have hnegdeg : (-(p.comp (X - C α))).natDegree ≠ 0 := by
-              simpa using hqdeg
+            have hnegdeg : (-(p.comp (X - C α))).natDegree ≠ 0 := by simpa using hqdeg
             have hneg := (RealRooted.isUpperHalfPlaneStablePencil_iff_strictInterl
               hq_pos hp_pos hnegdeg).1 hnegstable
             have hstrict : RealRooted.StrictInterl p (p.comp (X - C α)) := by

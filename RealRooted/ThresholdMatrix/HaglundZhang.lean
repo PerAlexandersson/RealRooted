@@ -616,8 +616,7 @@ private lemma map_range_indicator_zero (n : ℕ) :
   | zero =>
       simp
   | succ n ih =>
-      rw [show n + 1 + 1 = (n + 1).succ by lia]
-      rw [List.range_succ, List.map_append, ih]
+      rw [show n + 1 + 1 = (n + 1).succ by lia, List.range_succ, List.map_append, ih]
       simp [replicate_append_singleton_zero]
 
 private lemma realListAction_hzConstMatrix_delta (n : ℕ) :

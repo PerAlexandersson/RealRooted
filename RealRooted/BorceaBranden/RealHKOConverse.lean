@@ -27,8 +27,7 @@ private theorem complexifyMv_eval_ratio_im_ne_zero
     {z : σ → ℂ} (hz : ∀ i, 0 < (z i).im) :
     ((MvPolynomial.eval z (complexifyMv F)) /
       (MvPolynomial.eval z (complexifyMv G))).im ≠ 0 := by
-  have hFzero : F ≠ 0 := by
-    exact fun hzero => hindep 0 (by simp [hzero])
+  have hFzero : F ≠ 0 := by exact fun hzero => hindep 0 (by simp [hzero])
   have hFstable : MvRealStable F := hall.left.resolve_left hFzero
   have hGstable : MvRealStable G := hall.right.resolve_left hGzero
   let a := MvPolynomial.eval z (complexifyMv F)
@@ -46,8 +45,7 @@ private theorem complexifyMv_eval_ratio_im_ne_zero
   have hpoly : F + MvPolynomial.C (-c) * G ≠ 0 := by
     intro hzero
     apply hindep c
-    have hneg : MvPolynomial.C (-c) * G = -(MvPolynomial.C c * G) := by
-      simp
+    have hneg : MvPolynomial.C (-c) * G = -(MvPolynomial.C c * G) := by simp
     rw [hneg] at hzero
     exact sub_eq_zero.mp (by simpa only [sub_eq_add_neg] using hzero)
   have hstable : MvRealStable (F + MvPolynomial.C (-c) * G) := by
@@ -194,8 +192,7 @@ private theorem ratio_im_sign_eq_orientation_sign
     0 < (a / b).im ↔ 0 < (a * starRingEnd ℂ b).im := by
   rw [Complex.div_im]
   simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im]
-  rw [← sub_div]
-  rw [show a.re * -b.im + a.im * b.re = a.im * b.re - a.re * b.im by ring]
+  rw [← sub_div, show a.re * -b.im + a.im * b.re = a.im * b.re - a.re * b.im by ring]
   exact div_pos_iff_of_pos_right (Complex.normSq_pos.mpr hb)
 
 /-- A positive orientation value selects the `G + iF` HKO orientation. -/

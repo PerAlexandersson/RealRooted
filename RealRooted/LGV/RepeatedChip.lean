@@ -220,8 +220,7 @@ theorem minorNetwork_matrix_eq_toeplitzSubmatrix
         exact level_minorSink G K I j]
     rw [wordMatrix_repeatedStrip_slice G K (sourceRow_le_minorBound I i)]
     rfl
-  · rw [ite_eq_right hji]
-    rw [pathWeightSum_eq_zero_of_stage_lt]
+  · rw [ite_eq_right hji, pathWeightSum_eq_zero_of_stage_lt]
     exact minorSink_stage_lt_source G K I i j
       (kernelWord_length_pos K hKstrict) (lt_of_not_ge hji)
 

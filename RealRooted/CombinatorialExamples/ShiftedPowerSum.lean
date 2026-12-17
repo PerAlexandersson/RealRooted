@@ -158,8 +158,7 @@ theorem oddPiAngle_mem_Ioo {d : ℕ} (m : Fin d) :
   have hd_pos : (0 : ℝ) < (d : ℝ) := by
     have : 0 < d := Nat.lt_of_le_of_lt (Nat.zero_le _) m.isLt
     exact Nat.cast_pos.mpr this
-  have hm_lt : (m.val : ℝ) + 1 ≤ (d : ℝ) := by
-    exact_mod_cast Nat.succ_le_of_lt m.isLt
+  have hm_lt : (m.val : ℝ) + 1 ≤ (d : ℝ) := by exact_mod_cast Nat.succ_le_of_lt m.isLt
   rw [oddPiAngle_def, Set.mem_Ioo]
   refine ⟨by positivity, ?_⟩
   have hnum : 2 * (m.val : ℝ) + 1 < 2 * (d : ℝ) := by linarith
@@ -272,8 +271,7 @@ theorem isRoot_shiftedPowerSumPoly_iff {d : ℕ} (hd : 1 ≤ d) {z : ℂ} :
   refine ⟨fun hz ↦ ?_, fun ⟨m, hm⟩ ↦ hm ▸ isRoot_shiftedPowerSumPoly_cotHalf m⟩
   set P : ℂ[X] := (shiftedPowerSumPoly (k + 1)).map Complex.ofRealHom
   have hP0 : P ≠ 0 := Polynomial.map_ne_zero (shiftedPowerSumPoly_ne_zero (k + 1))
-  have hPdeg : P.natDegree = k + 1 := by
-    rw [natDegree_map, natDegree_shiftedPowerSumPoly]
+  have hPdeg : P.natDegree = k + 1 := by rw [natDegree_map, natDegree_shiftedPowerSumPoly]
   set φ : Fin (k + 1) → ℂ :=
     fun m ↦ (-1 / 2 : ℂ) + (cotHalf (oddPiAngle (k + 1) m) : ℂ) * Complex.I
   have hφ_inj : Function.Injective φ := fun m₁ m₂ heq ↦ by
@@ -321,10 +319,8 @@ theorem isLineInterlacedBy_shiftedPowerSumPoly {d : ℕ} (hd : 1 ≤ d) :
   set g : ℂ[X] := (shiftedPowerSumPoly (k + 1)).map Complex.ofRealHom
   have hf0 : f ≠ 0 := Polynomial.map_ne_zero (shiftedPowerSumPoly_ne_zero (k + 1 + 1))
   have hg0 : g ≠ 0 := Polynomial.map_ne_zero (shiftedPowerSumPoly_ne_zero (k + 1))
-  have hf_deg : f.natDegree = k + 1 + 1 := by
-    rw [natDegree_map, natDegree_shiftedPowerSumPoly]
-  have hg_deg : g.natDegree = k + 1 := by
-    rw [natDegree_map, natDegree_shiftedPowerSumPoly]
+  have hf_deg : f.natDegree = k + 1 + 1 := by rw [natDegree_map, natDegree_shiftedPowerSumPoly]
+  have hg_deg : g.natDegree = k + 1 := by rw [natDegree_map, natDegree_shiftedPowerSumPoly]
   let t : Fin (g.natDegree + 1) → ℝ :=
     fun i ↦ cotHalf (oddPiAngle (k + 1 + 1) ⟨i.val, by lia⟩)
   let s : Fin g.natDegree → ℝ := fun j ↦ cotHalf (oddPiAngle (k + 1) ⟨j.val, by lia⟩)

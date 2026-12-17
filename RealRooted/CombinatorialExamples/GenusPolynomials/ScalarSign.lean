@@ -147,8 +147,7 @@ theorem eval_mul_eval_neg_of_recurrence {F : ℕ → ℝ[X]} {s : ℝ} {n : ℕ}
   have hm := congrArg (fun x => x * u (n - 1)) hr
   have hop : u (n - 1) * u (n + 1) < 0 := by
     have hneg : 6 * s < 0 := by linarith
-    have hpositive : 0 < (6 * s) * (u (n - 1) * u (n + 1)) := by
-      nlinarith only [hstrict, hle, hm]
+    have hpositive : 0 < (6 * s) * (u (n - 1) * u (n + 1)) := by nlinarith only [hstrict, hle, hm]
     exact neg_of_mul_pos_right hpositive hneg.le
   rw [hu (n - 1), hu (n + 1)]
   have := mul_neg_of_pos_of_neg (mul_pos (pow_pos ht (n - 1)) (pow_pos ht (n + 1))) hop

@@ -221,8 +221,7 @@ theorem factorial_mul_esymm_le_sum_pow
       simp [Multiset.esymm, Multiset.powersetCard_one, Multiset.map_map]
     rw [Nat.choose_one_right, he1] at hmac
     have hcardpos : (0 : ℝ) < t.card := by exact_mod_cast hjpos.trans_le hjcard
-    have hchoosepos : (0 : ℝ) < t.card.choose j := by
-      exact_mod_cast Nat.choose_pos hjcard
+    have hchoosepos : (0 : ℝ) < t.card.choose j := by exact_mod_cast Nat.choose_pos hjcard
     have hsum : 0 ≤ t.sum := Multiset.sum_nonneg ht
     have hchoose := Nat.choose_le_pow_div (α := ℝ) j t.card
     rw [div_pow] at hmac

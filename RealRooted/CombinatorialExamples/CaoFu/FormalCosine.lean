@@ -134,10 +134,8 @@ theorem traceDenominator_eval_sinS_sq_mul_cosS (N : ℕ) :
       Polynomial.eval₂_sub, Polynomial.eval₂_C, Polynomial.eval₂_X, sub_mul, mul_assoc,
       ih1, ih0]
     have h := cs_add_cs_sub (2 * (n + 1 : ℕ) + 1) 2
-    have ha : (2 * (n + 1 : ℕ) + 1 : ℝ) + 2 = 2 * (n + 2 : ℕ) + 1 := by
-      push_cast; ring
-    have hb : (2 * (n + 1 : ℕ) + 1 : ℝ) - 2 = 2 * (n : ℝ) + 1 := by
-      push_cast; ring
+    have ha : (2 * (n + 1 : ℕ) + 1 : ℝ) + 2 = 2 * (n + 2 : ℕ) + 1 := by push_cast; ring
+    have hb : (2 * (n + 1 : ℕ) + 1 : ℝ) - 2 = 2 * (n : ℝ) + 1 := by push_cast; ring
     rw [ha, hb, cs_two] at h
     norm_num only [map_ofNat]
     linear_combination -h

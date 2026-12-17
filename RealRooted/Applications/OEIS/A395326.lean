@@ -92,8 +92,7 @@ private lemma transform_touchard_step_derivative (p : ℝ[X]) :
         3 * X * transform p.derivative.derivative +
         X * transform p.derivative.derivative.derivative := by
   simp only [derivative_add, derivative_mul, derivative_X, one_mul]
-  rw [transform_add, transform_add, transform_add, transform_X_mul]
-  rw [transform_X_mul]
+  rw [transform_add, transform_add, transform_add, transform_X_mul, transform_X_mul]
   ring
 
 private lemma transform_touchard_step_secondDerivative (p : ℝ[X]) :

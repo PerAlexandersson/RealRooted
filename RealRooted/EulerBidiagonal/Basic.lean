@@ -244,15 +244,13 @@ private theorem step_simpleNegRooted_and_strictInterl {a b c : ℝ} {d : ℕ} (q
   have hu_pos : HasPosLeadingCoeff (comparison c q) := by
     rw [HasPosLeadingCoeff, hu_data.2]
     exact mul_pos hfac_u hq.pos
-  have hdq : 1 ≤ q.natDegree := by
-    rwa [hq.natDegree_eq]
+  have hdq : 1 ≤ q.natDegree := by rwa [hq.natDegree_eq]
   have hq_der : Interlaces q.derivative q :=
     derivative_interlaces_of_pos hq.splits hq.pos hdq
   have hq_der_pos : HasPosLeadingCoeff q.derivative :=
     HasPosLeadingCoeff.derivative hq.pos (by rw [hq.natDegree_eq]; lia)
   have hstrict_qu : StrictInterl q (comparison c q) := by
-    have hdeg_u : (comparison c q).natDegree = q.natDegree := by
-      rw [hu_data.1, hq.natDegree_eq]
+    have hdeg_u : (comparison c q).natDegree = q.natDegree := by rw [hu_data.1, hq.natDegree_eq]
     have hu_expr_pos : HasPosLeadingCoeff
         (C (c / 2) * q + X * q.derivative) := by
       simpa [comparison, add_comm] using hu_pos
@@ -277,8 +275,7 @@ private theorem step_simpleNegRooted_and_strictInterl {a b c : ℝ} {d : ℕ} (q
     have hs_mem : s ∈ (comparison c q).roots := (mem_roots hu_simple.ne_zero).mpr hs
     have hq_ne : q.eval s ≠ 0 := by
       intro hzero
-      have hq_root : q.IsRoot s := by
-        simpa [Polynomial.IsRoot.def] using hzero
+      have hq_root : q.IsRoot s := by simpa [Polynomial.IsRoot.def] using hzero
       exact hno_qu s ⟨hq_root, hs⟩
     have hqF := eval_mul_step_neg_of_comparison_isRoot q ha hb hc hq hs
     have hres : 0 < q.eval s * (comparison c q).derivative.eval s := by
@@ -419,8 +416,7 @@ private lemma no_common_root_step_step_X_mul
     intro hr0
     subst r
     have hroot := hr.1.eq_zero
-    have hzero_pos : 0 < (step a b q).eval 0 := by
-      simpa [coeff_zero_eq_eval_zero] using hA
+    have hzero_pos : 0 < (step a b q).eval 0 := by simpa [coeff_zero_eq_eval_zero] using hA
     linarith
   have hroot_sum := hr.2.eq_zero
   rw [hstepX] at hroot_sum
@@ -428,8 +424,7 @@ private lemma no_common_root_step_step_X_mul
   simp only [eval_add, eval_mul, eval_C, eval_X, C_1, one_mul, add_zero] at hroot_sum
   rw [hr.1.eq_zero] at hroot_sum
   have hU_root : (comparison c q).IsRoot r := by
-    have hmul : r * (comparison c q).eval r = 0 := by
-      nlinarith [hroot_sum]
+    have hmul : r * (comparison c q).eval r = 0 := by nlinarith [hroot_sum]
     have hzero : (comparison c q).eval r = 0 :=
       (mul_eq_zero.mp hmul).resolve_left hr_ne
     simpa [Polynomial.IsRoot.def] using hzero
@@ -476,8 +471,7 @@ private theorem splits_step_X_sub_C_mul_of_simpleNegRooted {a b c : ℝ} {d : �
     lia
   have hXq_pos : HasPosLeadingCoeff (X * q) := hq.pos.X_mul
   have hG_data := step_natDegree_and_leadingCoeff a b (X * q) (d + 1) hXq_deg hXq_pos
-  have hG_pos : HasPosLeadingCoeff (step a b (X * q)) := by
-    rwa [HasPosLeadingCoeff, hG_data.2]
+  have hG_pos : HasPosLeadingCoeff (step a b (X * q)) := by rwa [HasPosLeadingCoeff, hG_data.2]
   have hno_FG :=
     no_common_root_step_step_X_mul q hA.1.coeff_zero_pos hstepX hno_UF
   have hFG_simple := hFG.hasSimpleRoots_of_no_common_root hno_FG
@@ -630,8 +624,7 @@ theorem mapsAffineNegativeSimple_step {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
         (by norm_num) hdisc.le
       simp only [C_1, one_mul] at hroots
       rw [hroots]
-      have hsqrt : 0 < Real.sqrt (discrim 1 B (-a * b * ρ)) := by
-        positivity
+      have hsqrt : 0 < Real.sqrt (discrim 1 B (-a * b * ρ)) := by positivity
       simp only [Multiset.insert_eq_cons, Multiset.nodup_cons, Multiset.mem_singleton]
       constructor
       · intro heq

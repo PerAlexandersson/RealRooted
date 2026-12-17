@@ -115,8 +115,7 @@ theorem shiftedLegendreReal_comp_neg_X_splits (n : ℕ) :
 theorem shiftedLegendreReal_comp_neg_X_isRoot_mem_Ioo (n : ℕ) {r : ℝ}
     (hr : ((shiftedLegendreReal n).comp (-X)).IsRoot r) :
     r ∈ Set.Ioo (-1 : ℝ) 0 := by
-  have hraw : (shiftedLegendreReal n).IsRoot (-r) := by
-    simpa [Polynomial.IsRoot.def] using hr
+  have hraw : (shiftedLegendreReal n).IsRoot (-r) := by simpa [Polynomial.IsRoot.def] using hr
   rcases shiftedLegendreReal_isRoot_mem_Ioo n hraw with
     ⟨hzero, hone⟩
   exact ⟨by linarith, by linarith⟩

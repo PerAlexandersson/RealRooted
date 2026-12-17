@@ -426,8 +426,7 @@ lemma isLargestRoot_getLast_of_roots_toFinset_sort_eq_cons_cons
     exact (Polynomial.mem_roots hp_ne).mp hlast_mem
   refine ⟨hlast_root, ?_⟩
   intro r hr
-  have hr_mem : r ∈ p.roots.toFinset.sort (· ≤ ·) := by
-    rwa [Finset.mem_sort, Multiset.mem_toFinset]
+  have hr_mem : r ∈ p.roots.toFinset.sort (· ≤ ·) := by rwa [Finset.mem_sort, Multiset.mem_toFinset]
   have hsorted_le : (p.roots.toFinset.sort (· ≤ ·)).SortedLE :=
     (Finset.sortedLT_sort p.roots.toFinset).sortedLE
   have hle := hsorted_le.pairwise.rel_getLast hr_mem

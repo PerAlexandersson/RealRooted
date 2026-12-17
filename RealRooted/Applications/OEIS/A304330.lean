@@ -224,8 +224,7 @@ private theorem qPolynomial_invariants : ∀ n : ℕ,
       refine ⟨hdeg, (mOperator_nonneg ih.2.1).thetaPlusOne, ?_⟩
       rw [HasPosLeadingCoeff, leadingCoeff, hdeg, qPolynomial,
         coeff_thetaPlusOne]
-      have hindex : n + 1 = (mOperator (qPolynomial n)).natDegree := by
-        rw [hm.1, ih.1]
+      have hindex : n + 1 = (mOperator (qPolynomial n)).natDegree := by rw [hm.1, ih.1]
       rw [hindex, coeff_natDegree]
       exact mul_pos (by positivity) hm.2
 

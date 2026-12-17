@@ -96,8 +96,7 @@ theorem gaussianEval_ne_zero_of_roots_im_pos {p : ℂ[X]} {c : ℝ} (hc : 0 ≤ 
   obtain ⟨g, hg⟩ := exists_binomialLift_eq (hermiteHomogeneousPoly (-(c : ℂ)) n)
     (hermiteHomogeneousPoly_monic (-(c : ℂ)) n).2.le
   intro he
-  have hap : AreApolar n f g := by
-    rw [AreApolar, apolarPairing_eq_gaussianEval hf hg, he]
+  have hap : AreApolar n f g := by rw [AreApolar, apolarPairing_eq_gaussianEval hf hg, he]
   obtain ⟨z, hz, hroot⟩ := exists_isRoot_le_im_of_areApolar_of_natDegree_le
     (natDegree_binomialLift_le n f)
     (by rw [hg]; exact (hermiteHomogeneousPoly_monic _ _).2)

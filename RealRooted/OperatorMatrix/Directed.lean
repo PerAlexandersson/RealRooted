@@ -82,8 +82,7 @@ private theorem lagrange_remainder_evaluations
   · rw [← hu_lagrange]
     simp only [lagInterp, eval_finsetSum, eval_mul, eval_C]
     apply Finset.sum_congr rfl; intro s hs
-    rw [(hroot_data s hs).2.2]
-    rw [hquot_eval 0 s hs (by linarith [(hroot_data s hs).1])]
+    rw [(hroot_data s hs).2.2, hquot_eval 0 s hs (by linarith [(hroot_data s hs).1])]
 
 /-- The Lagrange remainder gives the differential evaluation as a residue sum. -/
 private theorem eval_sub_X_mul_derivative_eq_residue_sum
@@ -175,10 +174,8 @@ private theorem eval_sub_X_mul_derivative_mul_eval_pos
     exact degree_sub_c₀_mul_lt hf_ne hg_ne hdeg.symm hf_pos
   have hu_lagrange : lagInterp f u = u :=
     lagInterp_eq_g hfg.1.2 hf_nodup (by lia) hu_degree
-  have hr_not_root : ¬ f.IsRoot r := by
-    exact fun hfr => (hf_simple.eval_derivative_ne_zero hfr) hr
-  have hfr_ne : f.eval r ≠ 0 := by
-    simpa [Polynomial.IsRoot.def] using hr_not_root
+  have hr_not_root : ¬ f.IsRoot r := by exact fun hfr => (hf_simple.eval_derivative_ne_zero hfr) hr
+  have hfr_ne : f.eval r ≠ 0 := by simpa [Polynomial.IsRoot.def] using hr_not_root
   have hfr_der : f.derivative.eval r = 0 := hr
   have hroot (s : ℝ) (hs : s ∈ f.roots.toFinset) : f.IsRoot s :=
     isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)
@@ -317,14 +314,11 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime
   let F : ℝ[X] := q + X * p.derivative
   have hp_pos : HasPosLeadingCoeff p := hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1
   have hq_pos : HasPosLeadingCoeff q := hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1
-  have hhq : StrictInterl h q := by
-    simpa [h] using hpq.convex_right hp_pos hq_pos one_pos one_pos
-  have hh_pf : IsPFPolynomial h := by
-    simpa [h] using hp.add_of_interl hq hpq.toInterl
+  have hhq : StrictInterl h q := by simpa [h] using hpq.convex_right hp_pos hq_pos one_pos one_pos
+  have hh_pf : IsPFPolynomial h := by simpa [h] using hp.add_of_interl hq hpq.toInterl
   have hh_pos : HasPosLeadingCoeff h :=
     hh_pf.hasNonnegCoeffs.pos_leadingCoeff hhq.1.1
-  have hh_zero : 0 < h.eval 0 := by
-    simp only [h, eval_add]; linarith
+  have hh_zero : 0 < h.eval 0 := by simp only [h, eval_add]; linarith
   have hno : ∀ x, h.IsRoot x → ¬ q.IsRoot x := by
     intro x hhx hqx
     apply hcop.not_isRoot_right
@@ -365,8 +359,7 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime
     exact interl_zero_left _
   rcases eq_or_lt_of_le (show 1 ≤ h.natDegree by lia) with hdeg1 | hdeg2
   · have hhdeg1 : h.natDegree = 1 := by lia
-    have hGdeg0 : h.derivative.natDegree = 0 := by
-      rw [h.natDegree_derivative, hhdeg1]
+    have hGdeg0 : h.derivative.natDegree = 0 := by rw [h.natDegree_derivative, hhdeg1]
     have hGne : h.derivative ≠ 0 := derivative_ne_zero.mpr (by lia)
     have hGsplits : h.derivative.Splits := Splits.of_natDegree_eq_zero hGdeg0
     have hFdeg1 : F.natDegree = 1 := by rw [hF_deg, ← hh_deg, hhdeg1]
@@ -405,8 +398,7 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime
         have hx0 : h.derivative.eval x = 0 := hx
         have hx0' : p.derivative.eval x + q.derivative.eval x = 0 := by
           simpa only [h, derivative_add, eval_add] using hx0
-        have hpq_eval : p.derivative.eval x = -q.derivative.eval x := by
-          linarith
+        have hpq_eval : p.derivative.eval x = -q.derivative.eval x := by linarith
         dsimp only [F]
         simp only [eval_add, eval_mul, eval_X, eval_sub]
         rw [hpq_eval]
@@ -414,8 +406,7 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime
       have hratioF : 0 < F.eval x * h.eval x := by rw [hF_eval]; exact hratio
       have hopposite := hG_h.eval_mul_derivative_neg_of_left_root_of_no_common
         hG_pos hh_pos hG_h_no hx
-      have hh_eval_ne : h.eval x ≠ 0 := by
-        simpa [Polynomial.IsRoot.def] using hG_h_no x hx
+      have hh_eval_ne : h.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hG_h_no x hx
       nlinarith [mul_neg_of_pos_of_neg hratioF hopposite, sq_pos_of_ne_zero hh_eval_ne]
     have hstrict : StrictInterl h.derivative F :=
       strictInterl_of_interlaces_eval_mul_neg_succ hGG hGG_pos hF_pos

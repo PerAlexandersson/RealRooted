@@ -69,8 +69,7 @@ lemma lineGraph_adj_iff {e f : F.edgeSet} :
     rintro hab
     apply hne
     apply Subtype.ext
-    rw [ha, hb]
-    rw [show a = b from congrArg Subtype.val hab]
+    rw [ha, hb, show a = b from congrArg Subtype.val hab]
   · rintro ⟨v, a, b, rfl, rfl, hab⟩
     exact ⟨fun h ↦ hab (edgeAt_inj.1 h), v, by simp, by simp⟩
 

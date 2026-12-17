@@ -190,10 +190,8 @@ theorem core_squeeze {n : Nat} {f p : ℝ[X]}
       (by simpa only [Complex.zero_re] using h) (by simpa only [Complex.zero_im] using huim)
   have hμre0 := re_neg hμim hμre (fun h => hz0 (by simp [hzμ, h]))
   have hμ're0 := re_neg hμ'im hμ're (fun h => hz0 (by simp [hzμ', h]))
-  have hzim : z.im = -(μ.re * w.im) := by
-    simp [hzμ, Complex.mul_im, hμim]
-  have hzim' : z.im = -(μ'.re * w'.im) := by
-    simp [hzμ', Complex.mul_im, hμ'im]
+  have hzim : z.im = -(μ.re * w.im) := by simp [hzμ, Complex.mul_im, hμim]
+  have hzim' : z.im = -(μ'.re * w'.im) := by simp [hzμ', Complex.mul_im, hμ'im]
   have : z.im ≤ 0 := by rw [hzim]; nlinarith [hwmem, hμre0]
   have : 0 ≤ z.im := by rw [hzim']; nlinarith [hw'mem, hμ're0]
   linarith

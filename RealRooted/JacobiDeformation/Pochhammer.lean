@@ -188,8 +188,7 @@ theorem risingFactorial_add_eq_sum_range (x y : ℝ) (n : ℕ) :
     apply Finset.sum_congr rfl
     intro k hk
     have hkn : k ≤ n := Finset.mem_range_succ_iff.mp hk
-    have hpow : (-1 : ℝ) ^ n = (-1) ^ k * (-1) ^ (n - k) := by
-      rw [← pow_add, Nat.add_sub_of_le hkn]
+    have hpow : (-1 : ℝ) ^ n = (-1) ^ k * (-1) ^ (n - k) := by rw [← pow_add, Nat.add_sub_of_le hkn]
     rw [hpow]
     ring
   rw [hsum] at h
@@ -210,8 +209,7 @@ theorem sum_range_neg_one_pow_mul_choose_mul_risingFactorial (a b : ℝ) (j : �
   intro i hi
   rw [Finset.mem_range] at hi
   have hij : i ≤ j := Nat.lt_succ_iff.mp hi
-  have hcast : ((j - i : ℕ) : ℝ) = (j : ℝ) - (i : ℝ) := by
-    push_cast [Nat.cast_sub hij]; ring
+  have hcast : ((j - i : ℕ) : ℝ) = (j : ℝ) - (i : ℝ) := by push_cast [Nat.cast_sub hij]; ring
   have h1 : risingFactorial (b + (i : ℝ)) (j - i) =
       fallingFactorial (b + (j : ℝ) - 1) (j - i) := by
     rw [risingFactorial_eq_fallingFactorial, hcast]

@@ -524,8 +524,7 @@ private theorem case1_tail_discs {σ : ℝ} (hσ : σ ≤ -2) :
     rw [hw1_eq]; unfold fs fu; have := (fsu_pos σ).ne'; field_simp; ring
   have hd2_eq : (fs σ - (fr2 σ)⁻¹) / fsu σ = fsu σ - σ + fdr σ := by
     rw [hw2_eq]; unfold fs fu; have := (fsu_pos σ).ne'; field_simp; ring
-  have hd1_pos : 0 < fsu σ - σ - fdr σ := by
-    rw [← hd1_eq]; exact div_pos (by linarith) (fsu_pos σ)
+  have hd1_pos : 0 < fsu σ - σ - fdr σ := by rw [← hd1_eq]; exact div_pos (by linarith) (fsu_pos σ)
   have hd1_hi : fsu σ - σ - fdr σ < 1 / (4 * ftau σ) := by
     have hdr := fdr_gt_abs σ; rw [abs_of_neg (by linarith : σ < 0)] at hdr; linarith
   have hd2_hi : fsu σ - σ + fdr σ < 41 / 20 * Real.sqrt (ftau σ) := by
@@ -648,8 +647,7 @@ private theorem case1_box_implies_discs {S : ℕ} {B : FerrariZBox} {σ : ℝ} (
       2 * (1 / 3 : ℝ) * (wa + w2) * ((wa - w2) / fsu σ) * (1 - fsu σ * σ) * fdc σ) := by
   have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
   rcases hmem with ⟨hsig, _, _, hsu, hdr, hdc⟩
-  have hone : (ZIv.const S 1).Mem S (1 : ℝ) := by
-    simpa only [Int.cast_one] using ZIv.mem_const hS 1
+  have hone : (ZIv.const S 1).Mem S (1 : ℝ) := by simpa only [Int.cast_one] using ZIv.mem_const hS 1
   have hA : (ZIv.const S 1 |>.sub (B.suIv.mul S B.sigIv)).Mem S (1 - fsu σ * σ) :=
     ZIv.mem_sub hone (ZIv.mem_mul hS hsu hsig)
   have hwa : (ZIv.const S 1 |>.add (B.suIv.sq S)).Mem S (fs σ) := by
@@ -1316,8 +1314,7 @@ theorem fpsi_gt_neg_two_pi_div_three {σ : ℝ} (hσ : 2 ≤ σ) : -(2 * Real.pi
     by
     set w2 := z2 * (-Complex.I)
     have hw2_ne : w2 ≠ 0 := mul_ne_zero hz2_ne (neg_ne_zero.mpr Complex.I_ne_zero)
-    have hz2_fac : z2 = Complex.I * w2 := by
-      dsimp only [w2]; linear_combination z2 * Complex.I_sq
+    have hz2_fac : z2 = Complex.I * w2 := by dsimp only [w2]; linear_combination z2 * Complex.I_sq
     have hw2_re : w2.re = σ * fdc σ := by
       simp only [w2, z2, Complex.mul_re, Complex.add_re, Complex.add_im, Complex.mul_im,
         Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,

@@ -99,8 +99,7 @@ theorem weightedStripRow_no_common_root_zero {e : ℝ} (he : 0 ≤ e)
     have hreal : z.re = 1 := by simp [z]
     have himag : z.im = v := by simp [z]
     rw [Complex.mul_re, hreal, himag] at hnextzero
-    have hzero : (1 - e) * ((z ^ n).im * v) = 0 := by
-      nlinarith [hnzero, hnextzero]
+    have hzero : (1 - e) * ((z ^ n).im * v) = 0 := by nlinarith [hnzero, hnextzero]
     have hp : (z ^ n).im * v = 0 :=
       (mul_eq_zero.mp hzero).resolve_left (by linarith)
     exact (mul_eq_zero.mp hp).resolve_right hv.ne'
@@ -111,8 +110,7 @@ theorem weightedStripRow_no_common_root_zero {e : ℝ} (he : 0 ≤ e)
     rw [heq, abs_div, abs_neg, abs_of_nonneg he, abs_of_pos hd]
     exact (div_le_iff₀ hd).mpr (by linarith)
   have hnorm : ‖z ^ n‖ ≤ 1 := by
-    have heq : z ^ n = ((z ^ n).re : ℝ) := by
-      apply Complex.ext <;> simp [him]
+    have heq : z ^ n = ((z ^ n).re : ℝ) := by apply Complex.ext <;> simp [him]
     rwa [heq, Complex.norm_real]
   have hz : 1 < ‖z‖ := by
     have hz2 : ‖z‖ ^ 2 = 1 + s := by

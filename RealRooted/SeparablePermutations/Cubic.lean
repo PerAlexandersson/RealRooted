@@ -14,8 +14,7 @@ namespace RealRooted.SeparablePermutations
 private lemma gammaBasisTerm_mul (a b i j : ℕ) (hi : 2 * i ≤ a) (hj : 2 * j ≤ b) :
     gammaBasisTerm a i * gammaBasisTerm b j = gammaBasisTerm (a + b) (i + j) := by
   unfold RealRooted.gammaBasisTerm
-  have hsub : a + b - 2 * (i + j) = (a - 2 * i) + (b - 2 * j) := by
-    lia
+  have hsub : a + b - 2 * (i + j) = (a - 2 * i) + (b - 2 * j) := by lia
   rw [hsub, pow_add]
   ring
 
@@ -34,8 +33,7 @@ private lemma gammaTransform_mul_of_natDegree_le {a b : ℕ} {p q : ℝ[X]}
   intro j hj
   have hi' : i ≤ b / 2 := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
   have hj' : j ≤ a / 2 := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-  have hij : i + j ≤ (a + b) / 2 := by
-    lia
+  have hij : i + j ≤ (a + b) / 2 := by lia
   rw [show X ^ j * (C (q.coeff i) * X ^ i) =
       C (q.coeff i) * X ^ (i + j) by
         rw [pow_add]
@@ -59,8 +57,7 @@ private lemma gammaTransform_succ_of_natDegree_le (d : ℕ) (p : ℝ[X])
     simpa [two_mul, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
       (gammaTransform_odd m p)
   · obtain ⟨m, rfl⟩ := hd
-    have hdiv : (2 * m + 1) / 2 = m := by
-      apply Nat.div_eq_of_lt_le <;> lia
+    have hdiv : (2 * m + 1) / 2 = m := by apply Nat.div_eq_of_lt_le <;> lia
     have hp' : p.natDegree ≤ m := by simpa [hdiv] using hp
     have hp'' : p.natDegree ≤ (2 * m) / 2 := by simpa using hp'
     calc
@@ -219,8 +216,7 @@ theorem transformedPolynomial_cubic
   intro n hn
   have hbase : transformedPolynomial Γ 1 = 1 := by
     simp [transformedPolynomial, hone, RealRooted.gammaTransform]
-  rw [transformedPolynomial, hrec hn]
-  rw [gammaTransform_add, gammaTransform_add]
+  rw [transformedPolynomial, hrec hn, gammaTransform_add, gammaTransform_add]
   have hprev : (Γ (n - 1)).natDegree ≤ (n - 2) / 2 := by
     simpa [show n - 1 - 1 = n - 2 by lia] using hdeg (n - 1)
   have hshift := gammaTransform_succ_of_natDegree_le (n - 2) (Γ (n - 1)) hprev
@@ -236,9 +232,7 @@ theorem transformedPolynomial_cubic
       gammaTransform (n - 2) (Γ (n - 1)) := by
     unfold transformedPolynomial
     rw [show n - 1 - 1 = n - 2 by lia]
-  rw [hshift']
-  rw [hquad, hcube]
-  rw [hprevpoly]
+  rw [hshift', hquad, hcube, hprevpoly]
   ring
 
 /-- The descent-polynomial cubic follows once the separate gamma-polynomial cubic is supplied.

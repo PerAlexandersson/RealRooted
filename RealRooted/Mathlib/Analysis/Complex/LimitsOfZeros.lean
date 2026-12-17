@@ -56,8 +56,7 @@ theorem eventually_forall_ne_zero_of_unique_dominant {κ : Type*}
   have hnear : ∀ᶠ z in 𝓝 z₀,
       β i z ≠ 0 ∧ ‖α i z - α i z₀‖ < ‖α i z₀‖ / 4 := by
     refine ((hβ i hi).eventually_ne hβi0).and ?_
-    have hzero : ‖α i z₀ - α i z₀‖ < ‖α i z₀‖ / 4 := by
-      simpa using hquarter
+    have hzero : ‖α i z₀ - α i z₀‖ < ‖α i z₀‖ / 4 := by simpa using hquarter
     simpa using (((hα i hi).sub continuousAt_const).norm.eventually
       (eventually_lt_nhds hzero))
   obtain ⟨r₂, hr₂, hball⟩ := Metric.mem_nhds_iff.mp hnear
@@ -89,16 +88,13 @@ theorem eventually_forall_ne_zero_of_unique_dominant {κ : Type*}
   rw [hfac]
   refine mul_ne_zero (pow_ne_zero n hβiz) ?_
   intro hzero
-  have hαeq : α i z = -(∑ k ∈ t, α k z * (β k z / β i z) ^ n) := by
-    linear_combination hzero
+  have hαeq : α i z = -(∑ k ∈ t, α k z * (β k z / β i z) ^ n) := by linear_combination hzero
   have hle : ‖α i z₀‖ ≤ ‖α i z₀ - α i z‖ + ‖α i z‖ := by
     calc
       ‖α i z₀‖ = ‖(α i z₀ - α i z) + α i z‖ := by ring_nf
       _ ≤ ‖α i z₀ - α i z‖ + ‖α i z‖ := norm_add_le _ _
-  have hclose' : ‖α i z₀ - α i z‖ < ‖α i z₀‖ / 4 := by
-    rwa [norm_sub_rev]
-  have hαnormz : ‖α i z‖ = ‖∑ k ∈ t, α k z * (β k z / β i z) ^ n‖ := by
-    rw [hαeq, norm_neg]
+  have hclose' : ‖α i z₀ - α i z‖ < ‖α i z₀‖ / 4 := by rwa [norm_sub_rev]
+  have hαnormz : ‖α i z‖ = ‖∑ k ∈ t, α k z * (β k z / β i z) ^ n‖ := by rw [hαeq, norm_neg]
   rw [hαnormz] at hle
   linarith
 

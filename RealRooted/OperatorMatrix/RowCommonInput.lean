@@ -227,8 +227,7 @@ private lemma row_of_right_nodup {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
   classical
   let hs : List ℝ := q.roots.toFinset.toList
   let H (r : ℝ) := q /ₘ (X - C r)
-  have hroot {r : ℝ} (hr : r ∈ hs) : r ∈ q.roots := by
-    simpa [hs] using hr
+  have hroot {r : ℝ} (hr : r ∈ hs) : r ∈ q.roots := by simpa [hs] using hr
   have hfactor {r : ℝ} (hr : r ∈ hs) : (X - C r) * H r = q :=
     mul_divByMonic_eq_iff_isRoot.mpr (isRoot_of_mem_roots (hroot hr))
   have hHpf {r : ℝ} (hr : r ∈ hs) : IsPFPolynomial (H r) :=

@@ -253,8 +253,7 @@ private theorem exists_hasDerivAt_isRoot_add_C_mul {P Q : ℝ[X]} {ρ : ℝ}
   let branch : ℝ → ℝ := hcont.implicitFunction (by simp) hAinv
   have hbase : branch 0 = ρ :=
     hcont.implicitFunction_apply_self (by simp) hAinv
-  have hFzero : F (0, ρ) = 0 := by
-    simpa only [F, zero_mul, add_zero, IsRoot.def] using hroot
+  have hFzero : F (0, ρ) = 0 := by simpa only [F, zero_mul, add_zero, IsRoot.def] using hroot
   have hbranch : ∀ᶠ s in 𝓝 0, F (s, branch s) = 0 := by
     have heq := hcont.eventually_apply_implicitFunction (by simp) hAinv
     filter_upwards [heq] with s hs

@@ -78,8 +78,7 @@ private lemma image_segment_frontier_of_mem_compl {D : Set E} {P : Set F}
   let S : Set ℝ := {t ∈ Icc (0 : ℝ) 1 | H (γ t) ∈ P}
   have hS0 : (0 : ℝ) ∈ S := ⟨⟨le_rfl, zero_le_one⟩, by simpa [γ] using hHv₀⟩
   have hS_closed : IsClosed S := by
-    have hpre : S = (Icc (0 : ℝ) 1) ∩ (H ∘ γ) ⁻¹' P := by
-      ext t; simp [S]
+    have hpre : S = (Icc (0 : ℝ) 1) ∩ (H ∘ γ) ⁻¹' P := by ext t; simp [S]
     rw [hpre]
     exact hcomp_cont.preimage_isClosed_of_isClosed isClosed_Icc hP
   have hS_bdd : BddAbove S := ⟨1, fun _ ht ↦ ht.1.2⟩

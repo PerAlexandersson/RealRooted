@@ -58,8 +58,7 @@ theorem mem_lowerHalf_of_recip_avg {b : ℝ} {w ζ : ℂ}
     have himeq : (1 / (w - z)).im = -(w.im - z.im) / Complex.normSq (w - z) := by simp
     have hnsq_mk : Complex.normSq (1 / (w - z)) = 1 / Complex.normSq (w - z) := by simp
     simp only [mem_lowerHalf, hK, Set.mem_ofPred_eq]
-    rw [himeq, hnsq_mk, mul_one_div]
-    rw [← add_div, div_nonpos_iff]
+    rw [himeq, hnsq_mk, mul_one_div, ← add_div, div_nonpos_iff]
     grind
   have : ∀ z ∈ S, (1 / (w - z)) ∈ K := by grind
   set T : Multiset ℂ := S.map (fun z ↦ 1 / (w - z)) with hT
@@ -275,8 +274,7 @@ theorem polarDeriv_natDegree_lowerHalf {n : Nat} {b : ℝ} {ζ : ℂ}
       rw [sub_eq_zero] at h
       have h_avg : A.roots.sum / (A.roots.card : ℂ) ∈ lowerHalf b := by
         apply multiset_avg_mem_lowerHalf
-        · rw [← Multiset.card_pos]
-          rw [Polynomial.splits_iff_card_roots.mp <| IsAlgClosed.splits A, hA]
+        · rw [← Multiset.card_pos, Polynomial.splits_iff_card_roots.mp <| IsAlgClosed.splits A, hA]
           linarith
         · exact fun z hz ↦ hAroots z <| Polynomial.isRoot_of_mem_roots hz
       rw [← h, mul_div_assoc] at h_avg

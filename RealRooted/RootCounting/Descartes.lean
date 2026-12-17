@@ -83,8 +83,7 @@ private theorem exists_pos_isRoot_of_sign_endpoints_ne
     obtain ⟨x, hx, hroot⟩ :=
       exists_pos_isRoot_of_eval_zero_neg_of_leadingCoeff_pos
         (p := -q) (by simp [hqzero, hpTrailPos]) (by simp [hqlead, hpLeadNeg])
-    have hqroot : q.IsRoot x := by
-      rwa [IsRoot, eval_neg, neg_eq_zero] at hroot
+    have hqroot : q.IsRoot x := by rwa [IsRoot, eval_neg, neg_eq_zero] at hroot
     refine ⟨x, hx, ?_⟩
     rw [← hfactor, IsRoot, eval_mul, hqroot, mul_zero]
   · have hpTrailNeg : p.trailingCoeff < 0 := by

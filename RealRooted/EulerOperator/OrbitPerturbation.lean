@@ -94,8 +94,7 @@ theorem centeredEulerStep_degree_leadingCoeff
     have hder : (C α * f.derivative).natDegree ≤ f.natDegree - 1 := by
       exact (natDegree_C_mul_le _ _).trans_eq f.natDegree_derivative
     have hlt : (C α * f.derivative).natDegree < f.natDegree + 1 := by lia
-    have hXA : (X * A).natDegree = f.natDegree + 1 := by
-      simpa [hAdeg] using natDegree_X_mul hA0
+    have hXA : (X * A).natDegree = f.natDegree + 1 := by simpa [hAdeg] using natDegree_X_mul hA0
     rwa [hXA]
   rw [hrewrite, natDegree_sub_eq_left_of_natDegree_lt hsmall,
     natDegree_X_mul hA0, hAdeg]

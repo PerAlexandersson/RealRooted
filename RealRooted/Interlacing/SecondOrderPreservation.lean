@@ -199,8 +199,7 @@ private theorem sum_filter_div_sub_eq {x v : ℝ} {roots : List ℝ} {m : Multis
     simpa using congrArg (fun s : Multiset ℝ ↦ (s.map fun r ↦ x / (x - r)).sum) hroots
   rw [hall]
   simp only [div_eq_mul_inv, Multiset.sum_map_mul_left]
-  have hlog' : (m.map fun r ↦ (x - r)⁻¹).sum = -v := by
-    simpa only [one_div] using hlog
+  have hlog' : (m.map fun r ↦ (x - r)⁻¹).sum = -v := by simpa only [one_div] using hlog
   rw [hlog']
   ring
 
@@ -337,8 +336,7 @@ theorem secondOrderRayOperator_eq_formula
   | monomial n z =>
       have hmap := (secondOrderRayOperatorₗ a b c d f).map_smul z (X ^ n)
       simp only [secondOrderRayOperatorₗ_apply, Polynomial.smul_eq_C_mul] at hmap
-      rw [← Polynomial.C_mul_X_pow_eq_monomial]
-      rw [hmap]
+      rw [← Polynomial.C_mul_X_pow_eq_monomial, hmap]
       cases n with
       | zero =>
           rw [pow_zero, secondOrderRayOperator_one]
@@ -374,8 +372,7 @@ theorem secondOrderRayOperator_eval_div_at_gapPoint
   change (secondOrderRayOperator a b c d f p).eval x / p.eval x =
     a - c * v + (d * v - b - f * v ^ 2) * s / v +
       f * v / s * squareSum
-  have heval : p.eval x ≠ 0 := by
-    simpa [Polynomial.IsRoot.def] using hxroot
+  have heval : p.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hxroot
   have hlog : (p.roots.map fun r ↦ 1 / (x - r)).sum = -v := by
     have hder := hp.eval_derivative_eq_eval_mul_sum hxroot
     have heq : p.derivative.eval x / p.eval x =
@@ -386,8 +383,7 @@ theorem secondOrderRayOperator_eval_div_at_gapPoint
   have hs : s = -v * x := by
     dsimp only [s, terms]
     simp only [div_eq_mul_inv, Multiset.sum_map_mul_left]
-    have hlog' : (p.roots.map fun r ↦ (x - r)⁻¹).sum = -v := by
-      simpa only [one_div] using hlog
+    have hlog' : (p.roots.map fun r ↦ (x - r)⁻¹).sum = -v := by simpa only [one_div] using hlog
     rw [hlog']
     ring
   have hs0 : s ≠ 0 := by
@@ -413,8 +409,7 @@ theorem secondOrderRayOperator_eval_div_at_gapPoint
       rw [hder] at hlag
       nlinarith
     exact sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left heval)
-  rw [hs, hsquare]
-  rw [secondOrderRayOperator_eq_formula]
+  rw [hs, hsquare, secondOrderRayOperator_eq_formula]
   simp only [eval_add, eval_mul, eval_C, eval_X]
   rw [hder, hsecond]
   field_simp [heval, hx, hv]

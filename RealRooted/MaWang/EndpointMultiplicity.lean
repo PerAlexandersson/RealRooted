@@ -223,8 +223,7 @@ theorem endpointStep_rootMultiplicity {c a b : ℝ} {p : ℝ[X]}
     dsimp [H]
     exact endpointCofactor_eval c a b q m
   split_ifs with heq
-  · have hHroot : H.IsRoot (-c) := by
-      rw [Polynomial.IsRoot.def, hHeval, heq, sub_self, zero_mul]
+  · have hHroot : H.IsRoot (-c) := by rw [Polynomial.IsRoot.def, hHeval, heq, sub_self, zero_mul]
     have hpos : 0 < H.rootMultiplicity (-c) := (rootMultiplicity_pos hH).2 hHroot
     lia
   · have hscalar : b - c * (a + m) ≠ 0 := sub_ne_zero.mpr heq
@@ -616,14 +615,12 @@ theorem affineEndpointMultiplicity_eq_card_filter (L r n : ℕ) (hL : 0 < L) :
     by_cases hrn : r < n
     · have hiff : j < affineEndpointMultiplicity L r n ↔ L * j < n - r := by
         rw [affineEndpointMultiplicity, ← not_le, ceilDiv_le_iff_le_mul hL, not_le]
-      rw [hiff]
-      rw [Nat.lt_sub_iff_add_lt']
+      rw [hiff, Nat.lt_sub_iff_add_lt']
       constructor
       · rintro ⟨-, hsum⟩
         simpa [mul_comm] using hsum
       · intro hsum
-        have hjprod : j ≤ L * j := by
-          simpa only [Nat.one_mul] using Nat.mul_le_mul_right j hL
+        have hjprod : j ≤ L * j := by simpa only [Nat.one_mul] using Nat.mul_le_mul_right j hL
         have hjn : j < n :=
           hjprod.trans_lt ((Nat.le_add_left (L * j) r).trans_lt hsum)
         exact ⟨hjn, by simpa [mul_comm] using hsum⟩

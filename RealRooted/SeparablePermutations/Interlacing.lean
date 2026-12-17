@@ -75,8 +75,7 @@ theorem strictInterl_gammaPolynomial {n : ℕ} (hn : 2 ≤ n) :
   by_cases h2 : n = 2
   · subst h2
     rw [gammaPolynomial_two, show (2 + 1 : ℕ) = 3 from rfl, gammaPolynomial_three]
-    have hdeg : (1 + 2 * X : ℝ[X]).natDegree = 1 := by
-      compute_degree!
+    have hdeg : (1 + 2 * X : ℝ[X]).natDegree = 1 := by compute_degree!
     refine ⟨(RealRooted.interlaces_one_linear hdeg).toStrictInterl, ?_⟩
     rintro r ⟨h1, -⟩
     simp at h1

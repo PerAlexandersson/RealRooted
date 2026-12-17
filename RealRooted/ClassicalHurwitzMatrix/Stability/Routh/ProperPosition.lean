@@ -112,8 +112,7 @@ private theorem IsStrictlyHurwitzStable.routhNumerator_divX_interlacing_data
     dsimp only [q, c]
     rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, sub_eq_zero]
     exact routhCoefficient_mul_coeff_zero odd even hodd0.ne'
-  have hqRoot : q.IsRoot 0 := by
-    rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
+  have hqRoot : q.IsRoot 0 := by rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
   have hredNe : routhReducedOddPart c odd even ≠ 0 :=
     h.routhReducedOddPart_ne_zero_of_oddShape hodd heven hdegree hdegreePos
   have hqNe : q ≠ 0 := by

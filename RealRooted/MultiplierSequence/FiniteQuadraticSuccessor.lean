@@ -204,8 +204,7 @@ theorem lateWeight_first_failure_not_splits {m : ℕ} (hm : 1 ≤ m) :
 theorem lateSuccessor_first_failure_not_splits {m : ℕ} (hm : 1 ≤ m) (R : ℝ) :
     ¬ (lateSuccessorLeft m R ((X + 1) ^ (m + 1))).Splits ∧
       ¬ (lateSuccessorRight m R ((X + 1) ^ (m + 1))).Splits := by
-  have hL : (C (2 * R) + X : ℝ[X]) ≠ 0 := by
-    simpa only [add_comm] using X_add_C_ne_zero (2 * R)
+  have hL : (C (2 * R) + X : ℝ[X]) ≠ 0 := by simpa only [add_comm] using X_add_C_ne_zero (2 * R)
   have hG : (C R + C 2 * X : ℝ[X]) ≠ 0 := by
     intro hz
     have hc := congrArg (fun p : ℝ[X] => p.coeff 1) hz

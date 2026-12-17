@@ -241,8 +241,7 @@ private lemma rowCoeff_left (d k : ℕ) (hkpos : 0 < k) (hk : k ≤ d) :
   have hindex : k - 1 + 1 = k := by lia
   rw [hindex] at hratio
   have hk' : (k : ℝ) ≤ d := by exact_mod_cast hk
-  have hden : ((d : ℝ) - k + 1) * ((d : ℝ) - k + 2) ≠ 0 := by
-    positivity
+  have hden : ((d : ℝ) - k + 1) * ((d : ℝ) - k + 2) ≠ 0 := by positivity
   apply (eq_div_iff hden).mpr
   linear_combination -hratio
 
@@ -503,8 +502,7 @@ theorem interlaces_of_recurrence
     induction m with
     | zero => rw [hone, rowPoly_initial.2]
     | succ m ih =>
-        rw [hrec m, ih]
-        rw [tailUpdate_eq_nextRow, ← rowPoly_nextRow (m + 1)]
+        rw [hrec m, ih, tailUpdate_eq_nextRow, ← rowPoly_nextRow (m + 1)]
   cases n with
   | zero =>
       rw [hzero, hone, ← rowPoly_initial.1, ← rowPoly_initial.2]

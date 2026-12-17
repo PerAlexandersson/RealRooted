@@ -36,8 +36,7 @@ theorem zigzagTransform_cubic_factorization (k : ℝ) (hk : k < 11) :
   have hs : Real.sqrt ((11 - k) / 20) ^ 2 = (11 - k) / 20 :=
     Real.sq_sqrt (by linarith)
   rw [zigzagTransform_cubic]
-  have hc : C (Real.sqrt ((11 - k) / 20)) ^ 2 = C ((11 - k) / 20) := by
-    rw [← map_pow, hs]
+  have hc : C (Real.sqrt ((11 - k) / 20)) ^ 2 = C ((11 - k) / 20) := by rw [← map_pow, hs]
   calc
     C 3 * X * (C 20 * X ^ 2 + C (k - 11)) =
       C 60 * X * (X ^ 2 - C ((11 - k) / 20)) := by

@@ -36,8 +36,7 @@ theorem card_roots_eq_natDegree_of_exhibited {p : ℝ[X]} {n : ℕ}
     rcases lt_or_gt_of_ne hne with h | h
     · exact absurd hij (ne_of_lt (hmono i j h hj))
     · exact absurd hij.symm (ne_of_lt (hmono j i h hi))
-  have hcard : S.card = n := by
-    rw [hS, Finset.card_image_of_injOn hinj, Finset.card_range]
+  have hcard : S.card = n := by rw [hS, Finset.card_image_of_injOn hinj, Finset.card_range]
   have hsub : S ⊆ p.roots.toFinset := by
     intro y hy
     rw [hS, Finset.mem_image] at hy
@@ -60,8 +59,7 @@ theorem splits_and_rootSeq_eq_of_exhibited {p : ℝ[X]} {n : ℕ}
   have hcard := card_roots_eq_natDegree_of_exhibited hdeg hp hmono hroot
   have hsp : p.Splits := Polynomial.splits_iff_card_roots.mpr (by lia)
   refine ⟨hsp, ?_⟩
-  have hlen : (rootMags p).length = n := by
-    rw [rootMags_length, hcard, hdeg]
+  have hlen : (rootMags p).length = n := by rw [rootMags_length, hcard, hdeg]
   have hnd : p.roots.Nodup := by
     refine RootCounting.roots_nodup_of_card_roots hcard
       (s := (Finset.range n).image fun i => -(x i)) ?_ hp ?_
@@ -79,8 +77,7 @@ theorem splits_and_rootSeq_eq_of_exhibited {p : ℝ[X]} {n : ℕ}
       · exact absurd hij (ne_of_lt (hmono i j h hj))
       · exact absurd hij.symm (ne_of_lt (hmono j i h hi))
   set T : Finset ℝ := (rootMags p).toFinset with hT
-  have hTcard : T.card = n := by
-    rw [hT, List.toFinset_card_of_nodup (rootMags_nodup p hnd), hlen]
+  have hTcard : T.card = n := by rw [hT, List.toFinset_card_of_nodup (rootMags_nodup p hnd), hlen]
   have hxmem : ∀ i : Fin n, x (i : ℕ) ∈ T := by
     intro i
     rw [hT, List.mem_toFinset, rootMags, Multiset.mem_sort, Multiset.mem_map]

@@ -136,8 +136,7 @@ example : badPrefixRows 0 ≠ basisTransform touchard (1 : ℝ[X]) := by
 
 private theorem fallingFactorial_square :
     Poisson.fallingFactorialTransform 1 ((1 + X : ℝ[X]) ^ 2) = X ^ 2 + X + 1 := by
-  have hexpand : ((1 + X : ℝ[X]) ^ 2) = X ^ 2 + C 2 * X ^ 1 + X ^ 0 := by
-    norm_num [C_ofNat]; ring
+  have hexpand : ((1 + X : ℝ[X]) ^ 2) = X ^ 2 + C 2 * X ^ 1 + X ^ 0 := by norm_num [C_ofNat]; ring
   rw [hexpand, Poisson.fallingFactorialTransform_add,
     Poisson.fallingFactorialTransform_add, Poisson.fallingFactorialTransform_C_mul]
   simp only [Poisson.fallingFactorialTransform_X_pow]

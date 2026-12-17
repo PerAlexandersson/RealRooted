@@ -198,8 +198,7 @@ private theorem det_borderAt {q : ℕ} (A : Matrix (Fin q) (Fin q) R)
             rw [Matrix.det_permute']
       _ = (-1 : R) ^ ((u : ℕ) + (v : ℕ)) * F.det := by
             simp [pow_add, mul_assoc]
-  have hlastSign : (-1 : R) ^ (q + q) = 1 := by
-    rw [show q + q = 2 * q by lia, pow_mul]; simp
+  have hlastSign : (-1 : R) ^ (q + q) = 1 := by rw [show q + q = 2 * q by lia, pow_mul]; simp
   rw [hat, hdet, hlast, hdet]
   simp only [Fin.val_last, hlastSign]; ring
 
@@ -278,8 +277,7 @@ private theorem det_borderAt_pred_insert {q : ℕ}
     (borderAt A p cp b x a).det =
       -(borderAt A (p.pred hp).castSucc cp b x a).det := by
   rw [det_borderAt, det_borderAt]
-  have hpval : (p : ℕ) = (p.pred hp : ℕ) + 1 := by
-    rw [← Fin.val_succ, Fin.succ_pred p hp]
+  have hpval : (p : ℕ) = (p.pred hp : ℕ) + 1 := by rw [← Fin.val_succ, Fin.succ_pred p hp]
   rw [hpval]
   simp only [Fin.val_castSucc]
   rw [show (p.pred hp : ℕ) + 1 + (cp : ℕ) =
@@ -305,8 +303,7 @@ private theorem det_tridiagonal_first_rec {R : Type*} [CommRing R] {N : ℕ}
     have hBrow : ∀ j : Fin N, B 0 j.succ = 0 := by
       intro j
       simpa [B, Matrix.submatrix] using hrow j
-    have hB00 : B 0 0 = A 0 1 := by
-      simp [B, Matrix.submatrix]
+    have hB00 : B 0 0 = A 0 1 := by simp [B, Matrix.submatrix]
     have hBtail : B.submatrix Fin.succ Fin.succ =
         (A.submatrix Fin.succ Fin.succ).submatrix
           Fin.succ Fin.succ := by

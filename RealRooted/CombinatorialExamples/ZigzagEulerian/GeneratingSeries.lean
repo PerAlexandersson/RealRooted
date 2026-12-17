@@ -40,8 +40,7 @@ def weakUpDownWordCount (n k : ℕ) : ℕ := by
 @[simp] theorem weakUpDownWordCount_zero (k : ℕ) :
     weakUpDownWordCount 0 k = 1 := by
   classical
-  have h : ∀ w : Fin 0 → Fin k, IsWeakUpDown w := by
-    exact fun w i => Fin.elim0 i
+  have h : ∀ w : Fin 0 → Fin k, IsWeakUpDown w := by exact fun w i => Fin.elim0 i
   simp [weakUpDownWordCount, h]
 
 /-- A nonempty word cannot use an empty alphabet. -/
@@ -69,8 +68,7 @@ theorem zigzagCenteredQuotient_eval_odd (n k : ℕ)
         (zigzagBinomialWordCount n k : ℝ) := by
   classical
   rw [zigzagCenteredQuotient, eval_mul, eval_finsetSum, mul_sum]
-  rw [zigzagBinomialWordCount, Nat.cast_sum]
-  rw [mul_sum]
+  rw [zigzagBinomialWordCount, Nat.cast_sum, mul_sum]
   apply Finset.sum_congr rfl
   intro π hπ
   have hd := swapCount_le_sub_two hn π

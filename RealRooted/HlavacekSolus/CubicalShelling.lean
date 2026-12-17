@@ -139,8 +139,7 @@ private lemma cayleyTransform_comp_neg_one_sub_X {p : ℝ[X]} {n : ℕ}
   have hpow : x ^ n * ((x - 1) / x) ^ n =
       (-1 : ℝ) ^ n * (1 - x) ^ n := by
     rw [← mul_pow]
-    have hxprod : x * ((x - 1) / x) = x - 1 := by
-      field_simp
+    have hxprod : x * ((x - 1) / x) = x - 1 := by field_simp
     rw [hxprod, show x - 1 = -(1 - x) by ring, neg_pow]
   rw [hpow]
   ring

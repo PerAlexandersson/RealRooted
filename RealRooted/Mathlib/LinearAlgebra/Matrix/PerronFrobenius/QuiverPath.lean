@@ -99,8 +99,7 @@ private lemma mem_dropLast_of_count_ge_two
       (p₁.vertices.dropLast ++ p₂.vertices).count v := by
     rw [← vertices_comp, ← hp]
   rw [h_count_p, List.count_append] at hv_ge₂
-  have h_head : v ∈ p₂.vertices.head? := by
-    simp only [vertices_head?, Option.mem_def]
+  have h_head : v ∈ p₂.vertices.head? := by simp only [vertices_head?, Option.mem_def]
   have h_shape : p₂.vertices = v :: p₂.vertices.tail :=
     (List.cons_head?_tail h_head).symm
   have h_count_p2 : p₂.vertices.count v = 1 := by
@@ -155,8 +154,7 @@ theorem isStrictlySimple_of_shortest
     exists_comp_loop_of_mem_vertices_dropLast p₁ hv_in_p1_dropLast
   let p' : Path a b := q.comp p₂
   have h_shorter : p'.length < p.length := by
-    rw [hp, h_p1_split, length_comp, length_comp]
-    rw [length_comp]
+    rw [hp, h_p1_split, length_comp, length_comp, length_comp]
     lia
   exact (not_le.mpr h_shorter) (h_min p')
 

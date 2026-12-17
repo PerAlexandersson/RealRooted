@@ -34,8 +34,7 @@ theorem brandenE_descPochhammer [CommRing R] :
         show (1 : R[X]) = X ^ 0 by simp, brandenE_X_pow]
       simp
   | n + 1 => by
-      rw [descPochhammer_succ_right]
-      rw [mul_comm (descPochhammer R n) (X - (n : R[X]))]
+      rw [descPochhammer_succ_right, mul_comm (descPochhammer R n) (X - (n : R[X]))]
       rw [show X - (n : R[X]) = X + C (-(n : R)) by
         simp [sub_eq_add_neg]]
       rw [brandenE_mul_X_add_C, brandenE_descPochhammer]

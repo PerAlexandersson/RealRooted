@@ -162,12 +162,9 @@ theorem halfQ_pow_four : halfQ ^ 4 = 1 - 2 * PowerSeries.X +
     PowerSeries.C (3 / 2) * PowerSeries.X ^ 2 - PowerSeries.C (1 / 2) * PowerSeries.X ^ 3 +
     PowerSeries.C (1 / 16) * PowerSeries.X ^ 4 := by
   simp only [halfQ]
-  have h1 : (PowerSeries.C (1 / 2 : ℚ)) ^ 2 = PowerSeries.C (1 / 4) := by
-    rw [← map_pow]; norm_num
-  have h2 : (PowerSeries.C (1 / 2 : ℚ)) ^ 3 = PowerSeries.C (1 / 8) := by
-    rw [← map_pow]; norm_num
-  have h3 : (PowerSeries.C (1 / 2 : ℚ)) ^ 4 = PowerSeries.C (1 / 16) := by
-    rw [← map_pow]; norm_num
+  have h1 : (PowerSeries.C (1 / 2 : ℚ)) ^ 2 = PowerSeries.C (1 / 4) := by rw [← map_pow]; norm_num
+  have h2 : (PowerSeries.C (1 / 2 : ℚ)) ^ 3 = PowerSeries.C (1 / 8) := by rw [← map_pow]; norm_num
+  have h3 : (PowerSeries.C (1 / 2 : ℚ)) ^ 4 = PowerSeries.C (1 / 16) := by rw [← map_pow]; norm_num
   have h4 : (PowerSeries.C (3 / 2 : ℚ)) = 6 * PowerSeries.C (1 / 4) := by
     rw [show (6 : PowerSeries ℚ) = PowerSeries.C 6 from (map_ofNat _ 6).symm, ← map_mul]
     norm_num

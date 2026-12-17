@@ -211,8 +211,7 @@ theorem diagonal_eq_narayanaDiagonal {G : PowerSeries (Polynomial ℝ)}
   simp only [diagonal, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow,
     Finset.sum_ite_eq, Finset.mem_range, coeff_narayanaDiagonal]
   split_ifs with hk hr
-  · rw [coeff_coeff_of_quadratic hG]
-    rw [show n - r * k + 1 = n + 1 - r * k by lia]
+  · rw [coeff_coeff_of_quadratic hG, show n - r * k + 1 = n + 1 - r * k by lia]
   · rw [Nat.sub_eq_zero_of_le (by lia : n ≤ r * k),
       Nat.choose_eq_zero_of_lt (by nlinarith : 0 < k)]
     simp

@@ -150,8 +150,7 @@ theorem exists_shiftedLegendreReal_sign_grid (k : ℕ) :
     refine Fin.lastCases ?_ (fun j => ?_) i
     · simp
     · simpa only [Fin.snoc_castSucc] using (hsbound j).1
-  have hrcritical (i : Fin (k + 1)) : r i.succ.castSucc = s i := by
-    simp [r]
+  have hrcritical (i : Fin (k + 1)) : r i.succ.castSucc = s i := by simp [r]
   have hgzero : g.eval 0 = (-1 : ℝ) ^ k := by
     simp only [g, eval_mul, eval_C, shiftedLegendreReal_eval_zero, mul_one, sgn,
       pow_add, pow_two]

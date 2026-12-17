@@ -67,8 +67,7 @@ private theorem eval_pos_of_forall_lt_roots {f : ℝ[X]} (hs : f.Splits)
     intro a ha
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 ha
     linarith [hx r hr]
-  have h1 : ((-1 : ℝ) ^ f.natDegree) * ((-1) ^ f.natDegree) = 1 := by
-    rw [← mul_pow]; simp
+  have h1 : ((-1 : ℝ) ^ f.natDegree) * ((-1) ^ f.natDegree) = 1 := by rw [← mul_pow]; simp
   calc 0 < f.leadingCoeff * (f.roots.map (· - x)).prod := mul_pos hpos hp
     _ = _ := by linear_combination (-(f.leadingCoeff * (f.roots.map (· - x)).prod)) * h1
 

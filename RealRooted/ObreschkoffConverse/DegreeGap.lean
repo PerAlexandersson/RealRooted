@@ -324,8 +324,7 @@ private theorem not_degree_gap_ge_two_of_allComboRealRooted
   let n : ℕ := f.natDegree
   let fN : ℝ[X] := (derivative^[n]) f
   let gN : ℝ[X] := (derivative^[n]) g
-  have hallN : AllComboRealRooted fN gN := by
-    simpa [n, fN, gN] using hall.iterate_derivative n
+  have hallN : AllComboRealRooted fN gN := by simpa [n, fN, gN] using hall.iterate_derivative n
   have hfN_deg : fN.natDegree = 0 := by
     dsimp [fN, n]
     simpa using natDegree_iterate_derivative_eq_sub hf0 (le_rfl : f.natDegree ≤ f.natDegree)

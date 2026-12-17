@@ -66,8 +66,7 @@ theorem existsUnique_characteristicScale_eq {rho s : ℝ}
     (hrho : 0 < rho) (hs : 0 < s) :
     ∃! r, 0 < r ∧ r < rho ∧ characteristicScale rho r = s := by
   let f : ℝ → ℝ := fun r ↦ r ^ 3 + s * r - s * rho
-  have hf : Continuous f := by
-    fun_prop
+  have hf : Continuous f := by fun_prop
   have hzero : 0 ∈ Set.Icc (f 0) (f rho) := by
     dsimp [f]
     constructor <;> nlinarith [mul_pos hs hrho, pow_pos hrho 3]
@@ -137,11 +136,9 @@ theorem weightedThreeStateCharacteristicRoot_arg_mem {r v : ℝ}
     dsimp [z]
     norm_num
     linarith
-  have hzim : 0 < z.im := by
-    simpa [z] using hv
+  have hzim : 0 < z.im := by simpa [z] using hv
   have hnonneg : 0 ≤ Complex.arg z := Complex.arg_nonneg_iff.mpr hzim.le
-  have hne : Complex.arg z ≠ 0 := by
-    exact fun h => hzim.ne' (Complex.arg_eq_zero_iff.mp h).2
+  have hne : Complex.arg z ≠ 0 := by exact fun h => hzim.ne' (Complex.arg_eq_zero_iff.mp h).2
   exact ⟨lt_of_le_of_ne hnonneg (Ne.symm hne),
     Complex.arg_lt_pi_div_two_iff.mpr (Or.inl hzre)⟩
 
@@ -208,8 +205,7 @@ theorem weightedThreeStateResidue_complexRoot {e r s v : ℝ}
     dsimp [D, lambda] at him
     norm_num [pow_succ] at him
     nlinarith [mul_pos hr hv]
-  have hnorm : Complex.normSq D ≠ 0 := by
-    exact fun h => hD (Complex.normSq_eq_zero.mp h)
+  have hnorm : Complex.normSq D ≠ 0 := by exact fun h => hD (Complex.normSq_eq_zero.mp h)
   have hv0 : v ≠ 0 := hv.ne'
   have hAden : 3 * r ^ 2 + s ≠ 0 := by positivity
   change weightedThreeStateResidue e s lambda = _

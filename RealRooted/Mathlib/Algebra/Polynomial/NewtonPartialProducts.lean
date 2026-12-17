@@ -62,10 +62,8 @@ private lemma newton_sum_mul (r : ℕ → ℝ) (n i : ℕ) :
       rw [newtonOmitCoeff_succ (mem_range.mp hj), map_mul]
       ring
     rw [hsum]
-    have htop : newtonOmitCoeff r (n + 1) n i = 1 := by
-      simp [newtonOmitCoeff]
-    rw [htop, map_one, one_mul]
-    rw [mul_add]
+    have htop : newtonOmitCoeff r (n + 1) n i = 1 := by simp [newtonOmitCoeff]
+    rw [htop, map_one, one_mul, mul_add]
     rw [show (X + C (r i)) * (C (r n - r i) *
         (∑ j ∈ range n, C (newtonOmitCoeff r n j i) *
           ∏ k ∈ range j, (X + C (r k)))) =

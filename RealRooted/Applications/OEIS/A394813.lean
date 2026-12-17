@@ -356,8 +356,7 @@ theorem polynomial_interlaces (n : ℕ) :
     (fun m => by simpa using hRdeg m) hRnn
     (fun m => by simpa using polynomial_natDegree m)
     (fun m => by
-      rw [leadingCoeff, polynomial_natDegree]
-      rw [(coeff_invariant m).2.1]
+      rw [leadingCoeff, polynomial_natDegree, (coeff_invariant m).2.1]
       norm_num)
     hRinterlaces n
 

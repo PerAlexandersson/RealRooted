@@ -67,8 +67,7 @@ private theorem fPolynomial_generalizedEulerian_two_succ (n : ℕ) :
   cases n with
   | zero =>
       rw [show generalizedEulerian 2 1 = 1 + X by
-        rw [generalizedEulerian]
-        rw [show generalizedEulerian 2 0 = 1 by rfl]
+        rw [generalizedEulerian, show generalizedEulerian 2 0 = 1 by rfl]
         simp]
       rw [show generalizedEulerian 2 0 = 1 by rfl]
       rw [show (1 + X : ℝ[X]) = monomial 0 1 + monomial 1 1 by
@@ -119,8 +118,7 @@ private theorem fPolynomial_generalizedEulerian_two_succ (n : ℕ) :
                 ((n : ℝ[X]) + 1) * fPolynomial (n + 1) p -
                   fPolynomial n p.derivative) = 0 := by
         grind
-      have hx1 : (X + 1 : ℝ[X]) ≠ 0 := by
-        simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
+      have hx1 : (X + 1 : ℝ[X]) ≠ 0 := by simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
       have hcore :
           (X + 1) * (fPolynomial (n + 1) p).derivative -
               ((n : ℝ[X]) + 1) * fPolynomial (n + 1) p -
@@ -141,8 +139,7 @@ theorem fPolynomial_generalizedEulerian_two (n : ℕ) :
         rfl
       simpa [fPolynomial] using hE.symm
   | succ n ih =>
-      rw [fPolynomial_generalizedEulerian_two_succ, ih]
-      rw [pow_succ']
+      rw [fPolynomial_generalizedEulerian_two_succ, ih, pow_succ']
       exact (brandenE_one_add_C_mul_X 2 ((1 + C 2 * X) ^ n)).symm
 
 theorem fPolynomial_one_sub_X_pow (n : ℕ) :

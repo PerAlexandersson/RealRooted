@@ -70,8 +70,7 @@ theorem det_eq_last_apply_mul_det_adjacentColumnDifference_of_lastRow_eq
             A i.castSucc j.castSucc - A i.castSucc j.succ := by
         ext i j
         simp [columnDifference]
-      rw [← det_transpose]
-      rw [transpose_submatrix, transpose_transpose, hblock]
+      rw [← det_transpose, transpose_submatrix, transpose_transpose, hblock]
       simp [columnDifference, hrow]
 
 end Matrix

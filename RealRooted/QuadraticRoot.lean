@@ -110,8 +110,7 @@ lemma monicQuadraticPoly_not_splits_iff_discrim_neg {b c : ℝ} :
 /-- Splitting criterion for a quadratic with positive leading coefficient. -/
 lemma quadraticPoly_splits_iff_le {a b c : ℝ} (ha : 0 < a) :
     ((C a * X ^ 2 + C b * X + C c) : ℝ[X]).Splits ↔ 4 * a * c ≤ b ^ 2 := by
-  rw [quadraticPoly_splits_iff_discrim_nonneg ha.ne']
-  rw [discrim]
+  rw [quadraticPoly_splits_iff_discrim_nonneg ha.ne', discrim]
   grind
 
 /-- One-directional splitting criterion for a quadratic with positive leading

@@ -267,8 +267,7 @@ private lemma cayleyRootFactor_data (r : ℝ) :
     have heq : cayleyRootFactor r =
         C (1 + r) * (X - C (cayleyRoot r)) := by
       rw [cayleyRootFactor, cayleyRoot, mul_sub, ← C_mul]
-      have hfrac : (1 + r) * (r / (1 + r)) = r := by
-        field_simp
+      have hfrac : (1 + r) * (r / (1 + r)) = r := by field_simp
       rw [hfrac]
       simp only [map_add, map_one]
     rw [heq]
@@ -332,8 +331,7 @@ private lemma pairwise_cayleyRootList {rs : List ℝ}
   apply pairwise_map_cayleyRoot (hsorted.filter _)
   intro r hr
   have hrmem : r ∈ rs := List.mem_of_mem_filter hr
-  have hrne : r ≠ -1 := by
-    simpa only [decide_eq_true_eq] using (List.mem_filter.mp hr).2
+  have hrne : r ≠ -1 := by simpa only [decide_eq_true_eq] using (List.mem_filter.mp hr).2
   exact lt_of_le_of_ne (hbound r hrmem) (Ne.symm hrne)
 
 /-- The degree-capped Cayley transform preserves oriented weak interlacing

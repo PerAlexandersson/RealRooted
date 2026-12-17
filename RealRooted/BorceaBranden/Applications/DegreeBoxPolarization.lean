@@ -417,13 +417,11 @@ theorem sourceCoefficient_symbol_sum {τ : Type*} (n r : ℕ)
           C (n.choose k : ℂ) * rename Sum.inl (q k) *
             X (Sum.inr default) ^ (n - k)) r =
       C (n.choose (n - r) : ℂ) * q (n - r) := by
-  rw [sourceCoefficient_sum]
-  rw [Finset.sum_eq_single (n - r)]
+  rw [sourceCoefficient_sum, Finset.sum_eq_single (n - r)]
   · rw [sourceCoefficient_C_mul_rename_mul_X_pow]
     simp [Nat.sub_sub_self hr]
   · intro k hk hne
-    rw [sourceCoefficient_C_mul_rename_mul_X_pow]
-    rw [ite_eq_right (by grind)]
+    rw [sourceCoefficient_C_mul_rename_mul_X_pow, ite_eq_right (by grind)]
   · grind
 
 /-- Identify all polarized source variables while leaving output variables
@@ -614,8 +612,7 @@ theorem sourceBlockPolarization_algebraicSymbol_finOne_eq_sum
   apply Finset.sum_congr rfl
   intro r hr
   have hr_le : r ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
-  rw [sourceCoefficient_algebraicSymbol_finOne n r T hr_le]
-  rw [Nat.choose_symm hr_le]
+  rw [sourceCoefficient_algebraicSymbol_finOne n r T hr_le, Nat.choose_symm hr_le]
   have hchoose : n.choose r ≠ 0 := (Nat.choose_pos hr_le).ne'
   rw [map_mul]
   simp only [rename_C]

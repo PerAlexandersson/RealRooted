@@ -73,8 +73,7 @@ private theorem parameter_lower_bound {a u : ℝ} (ha : -1 < a) (hau : a ≤ u)
     (hu : u < 1 / 2) : -8 / (a + 1) ≤ parameter u := by
   have ha1 : 0 < a + 1 := by linarith
   have hu1 : 0 < u + 1 := by linarith
-  have hs : (1 / 4 : ℝ) ≤ (u - 1) ^ 2 := by
-    nlinarith [sq_nonneg (u - 1 / 2)]
+  have hs : (1 / 4 : ℝ) ≤ (u - 1) ^ 2 := by nlinarith [sq_nonneg (u - 1 / 2)]
   have hd : 0 < (u - 1) ^ 2 * (u + 1) := mul_pos (by linarith) hu1
   have hdb : (a + 1) / 4 ≤ (u - 1) ^ 2 * (u + 1) := by
     have hm := mul_le_mul hs (show a + 1 ≤ u + 1 by linarith)

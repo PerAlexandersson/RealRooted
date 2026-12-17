@@ -56,8 +56,7 @@ theorem coeff_binomialConvolution {P Q : ℕ → ℝ[X]} (a b : ℝ) (n : ℕ)
     (hQ (n - k) (Nat.sub_le n k)).le
   rw [show k + (n - k) = n by lia] at ht
   rw [mul_assoc, coeff_C_mul, ht]
-  have hp : (P k).coeff k = (P k).leadingCoeff := by
-    rw [← coeff_natDegree, hP k hk]
+  have hp : (P k).coeff k = (P k).leadingCoeff := by rw [← coeff_natDegree, hP k hk]
   have hq : (Q (n - k)).coeff (n - k) = (Q (n - k)).leadingCoeff := by
     rw [← coeff_natDegree, hQ (n - k) (Nat.sub_le n k)]
   rw [hp, hq]

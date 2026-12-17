@@ -207,8 +207,7 @@ theorem augmentedChowPolynomial_interl_chowEulerian_of_isTotallyNonneg
     (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
     Interl (augmentedChowPolynomial A n) (chowEulerian A n) := by
   rcases n with _ | n
-  · have h0 : augmentedChowPolynomial A 0 = 1 := by
-      simp [augmentedChowPolynomial, hunit.diagonal 0]
+  · have h0 : augmentedChowPolynomial A 0 = 1 := by simp [augmentedChowPolynomial, hunit.diagonal 0]
     rw [h0, chowEulerian_zero]
     exact Interl.refl fun _ => Polynomial.Splits.one
   · rw [augmentedChowPolynomial_eq_chowPolynomial_augmentMatrix,

@@ -191,8 +191,7 @@ theorem SchurCertificate.norm_inv_eval_quartic {q : ℝ[X]}
     intro r hr
     rw [zero_sub, norm_neg]
     exact (h.lt_norm_of_isRoot hq (by norm_num) (isRoot_of_mem_roots hr)).le
-  have hdeg : (q.map Complex.ofRealHom).natDegree ≤ 4 := by
-    simpa only [natDegree_map] using hq
+  have hdeg : (q.map Complex.ofRealHom).natDegree ≤ 4 := by simpa only [natDegree_map] using hq
   have he := norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub
     (μ := (0 : ℂ)) (t := z) (by norm_num : (0 : ℝ) < 3 / 2) hdeg hfar
   rw [← coeff_zero_eq_eval_zero, coeff_map, hzero, map_one, norm_one, mul_one,

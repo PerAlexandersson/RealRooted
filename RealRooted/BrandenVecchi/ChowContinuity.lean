@@ -60,8 +60,7 @@ theorem chowPolynomial_eq_of_blockEq {R : Type*} [CommRing R]
   apply Finset.sum_congr rfl
   intro k hk
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  rw [hblock n le_rfl k hkn]
-  rw [chowDerangement_eq_of_blockEq k (hblock.mono hkn)]
+  rw [hblock n le_rfl k hkn, chowDerangement_eq_of_blockEq k (hblock.mono hkn)]
 
 /-- Toeplitz Chow-derangement data at rank `n` use only symbol coefficients
 through index `n`. -/

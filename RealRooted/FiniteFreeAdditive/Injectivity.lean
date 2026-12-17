@@ -101,8 +101,7 @@ theorem MvRealStable.finiteFreeAdditiveConvolutionAt
     (q : σ) (D : ℕ) {g : ℝ[X]} (hgs : g.Splits) (hgdeg : g.natDegree ≤ D)
     (hg : g.coeff D ≠ 0) (hpq : p.degreeOf q ≤ D) :
     MvRealStable (finiteFreeAdditiveConvolutionAt D g q p) := by
-  have hg0 : g ≠ 0 := by
-    exact fun hzero => hg (by simp [hzero])
+  have hg0 : g ≠ 0 := by exact fun hzero => hg (by simp [hzero])
   rcases finiteFreeAdditiveConvolutionAt_realStableOrZero q D hg0 hgs hgdeg hpq hp with h | h
   · exact (finiteFreeAdditiveConvolutionAt_ne_zero D g q hg hp.ne_zero h).elim
   · exact h

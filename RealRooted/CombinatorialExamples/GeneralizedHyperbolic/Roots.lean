@@ -61,8 +61,7 @@ private lemma differentialStep_nonneg {p q d s : ℕ} {f : ℝ[X]}
   by_cases hk : k ≤ d
   · have hkd : (k : ℝ) ≤ d := by exact_mod_cast hk
     have hq : (0 : ℝ) ≤ q := Nat.cast_nonneg q
-    have hfac : 0 ≤ (s : ℝ) + q * d - q * k := by
-      nlinarith [Nat.cast_nonneg (α := ℝ) s]
+    have hfac : 0 ≤ (s : ℝ) + q * d - q * k := by nlinarith [Nat.cast_nonneg (α := ℝ) s]
     exact add_nonneg (mul_nonneg hfac (hf k))
       (mul_nonneg (by positivity) (hf (k + 1)))
   · rw [coeff_eq_zero_of_natDegree_lt (by lia : f.natDegree < k),

@@ -37,8 +37,7 @@ nondecreasing with the absolute value of the imaginary part. -/
 theorem norm_aeval_mono_im_of_splits {p : ℝ[X]} (hp : p.Splits) (x y y' : ℝ)
     (h : |y'| ≤ |y|) :
     ‖aeval ((x : ℂ) + y' * I) p‖ ≤ ‖aeval ((x : ℂ) + y * I) p‖ := by
-  have hsq : y' ^ 2 ≤ y ^ 2 := by
-    nlinarith [sq_abs y, sq_abs y', abs_nonneg y', abs_nonneg y]
+  have hsq : y' ^ 2 ≤ y ^ 2 := by nlinarith [sq_abs y, sq_abs y', abs_nonneg y', abs_nonneg y]
   rw [← coe_nnNorm, ← coe_nnNorm, NNReal.coe_le_coe,
     nnnorm_aeval_of_splits p _ hp, nnnorm_aeval_of_splits p _ hp]
   gcongr
@@ -84,8 +83,7 @@ theorem IsLaguerrePolya.im_eq_zero_of_eq_zero {f : ℂ → ℂ} (hf : IsLaguerre
   by_contra him
   set x := z.re with hx
   set y₀ := z.im with hy
-  have hzeq : ((x : ℂ) + y₀ * I) = z := by
-    apply Complex.ext <;> simp [hx, hy]
+  have hzeq : ((x : ℂ) + y₀ * I) = z := by apply Complex.ext <;> simp [hx, hy]
   have hseg : ∀ y : ℝ, |y| ≤ |y₀| → f ((x : ℂ) + y * I) = 0 := by
     intro y hy'
     have hle := hmono x y₀ y hy'

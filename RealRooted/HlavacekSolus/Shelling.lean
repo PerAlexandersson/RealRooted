@@ -186,8 +186,7 @@ private lemma faceCount_union_disjoint {A B : Finset (Finset U)} (h : Disjoint A
     faceCount (A ∪ B) k = faceCount A k + faceCount B k := by
   classical
   unfold faceCount
-  rw [Finset.filter_union]
-  rw [Finset.card_union_of_disjoint]
+  rw [Finset.filter_union, Finset.card_union_of_disjoint]
   exact Finset.disjoint_filter_filter h
 
 private lemma hPolynomial_union_disjoint {A B : Finset (Finset U)} (h : Disjoint A B) (d : ℕ) :

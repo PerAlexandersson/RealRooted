@@ -38,8 +38,7 @@ private theorem exists_elementaryMean_polynomial (t : Multiset ℝ) :
     ∃ p : ℝ[X], p.natDegree ≤ t.card ∧ p.Splits ∧
       ∀ k ≤ t.card, p.coeff k / (t.card.choose k : ℝ) = elementaryMean t k := by
   let g : ℝ[X] := (t.map fun a ↦ X + C a).prod
-  have hg : g.natDegree = t.card := by
-    simp [g, natDegree_multiset_prod, X_add_C_ne_zero]
+  have hg : g.natDegree = t.card := by simp [g, natDegree_multiset_prod, X_add_C_ne_zero]
   have hs : g.Splits := by
     apply Polynomial.Splits.multisetProd
     intro p hp

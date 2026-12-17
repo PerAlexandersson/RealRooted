@@ -91,8 +91,7 @@ theorem derivative_roots_sum_le_of_strictInterl_sameDegree_monic {f g : ℝ[X]}
   have hnext_der : g.derivative.nextCoeff ≤ f.derivative.nextCoeff := by
     rw [hf_next_der, hg_next_der]
     exact mul_le_mul_of_nonneg_left hnext (sub_nonneg.mpr (by exact_mod_cast (by lia)))
-  have hf_lc_der : f.derivative.leadingCoeff = (f.natDegree : ℝ) := by
-    simp [hf_monic.leadingCoeff]
+  have hf_lc_der : f.derivative.leadingCoeff = (f.natDegree : ℝ) := by simp [hf_monic.leadingCoeff]
   have hg_lc_der : g.derivative.leadingCoeff = (f.natDegree : ℝ) := by
     simp [hg_monic.leadingCoeff, hdeg]
   have hf_next_roots :
@@ -169,8 +168,7 @@ private lemma derivative_interl_of_strictInterl_sameDegree_of_leadingCoeff_ne_ze
   have hdeg₀ : f₀.natDegree = g₀.natDegree := by
     simpa [f₀, g₀, natDegree_C_mul (inv_ne_zero hf_lc_ne),
       natDegree_C_mul (inv_ne_zero hg_lc_ne)] using hdeg
-  have htwo₀ : 2 ≤ f₀.natDegree := by
-    simpa [f₀, natDegree_C_mul (inv_ne_zero hf_lc_ne)] using htwo
+  have htwo₀ : 2 ≤ f₀.natDegree := by simpa [f₀, natDegree_C_mul (inv_ne_zero hf_lc_ne)] using htwo
   have hscaled : Interl f₀.derivative g₀.derivative :=
     derivative_interl_of_strictInterl_sameDegree_monic
       hf₀_monic hg₀_monic hfg₀ hdeg₀ htwo₀
@@ -271,8 +269,7 @@ nonconstant. -/
 theorem StrictInterl.derivative {f g : ℝ[X]} (h : StrictInterl f g)
     (hf : f.natDegree ≠ 0) :
     StrictInterl f.derivative g.derivative := by
-  have hg : g.natDegree ≠ 0 := by
-    rcases h.natDegree_eq_or_eq_succ with hfg | hfg <;> lia
+  have hg : g.natDegree ≠ 0 := by rcases h.natDegree_eq_or_eq_succ with hfg | hfg <;> lia
   exact (Interl.derivative h.toInterl).toStrictInterl_of_ne
     (derivative_ne_zero.mpr hf) (derivative_ne_zero.mpr hg)
 

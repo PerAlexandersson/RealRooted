@@ -672,8 +672,7 @@ theorem action_comp {R : Type*} [CommRing R]
     Commute.mul_left (actionEnd_commute_euler f) (actionEnd_commute_euler g)
   have hBD : Commute B (eulerOp : Module.End R (MvPolynomial Bool R)) :=
     actionEnd_commute_euler (star f g)
-  have h1 : A 1 = B 1 := by
-    simp [A, B, mul_apply_eq_comp, actionEnd_apply, star_one_right]
+  have h1 : A 1 = B 1 := by simp [A, B, mul_apply_eq_comp, actionEnd_apply, star_one_right]
   have hP := LinearMap.congr_fun (end_eq_of_commute A B hAZ hBZ hAD hBD h1) P
   simpa [A, B, mul_apply_eq_comp, actionEnd_apply] using hP
 

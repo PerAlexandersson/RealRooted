@@ -182,8 +182,7 @@ theorem exists_eval_neg_of_coeff_zero_of_coeff_one_pos {g : ℝ[X]} (h0 : g.coef
   obtain ⟨q, rfl⟩ := X_dvd_iff.mpr h0
   have hq : (X * q).coeff (0 + 1) = q.coeff 0 := coeff_X_mul q 0
   rw [zero_add] at hq
-  have hq0 : 0 < q.eval 0 := by
-    rwa [← coeff_zero_eq_eval_zero, ← hq]
+  have hq0 : 0 < q.eval 0 := by rwa [← coeff_zero_eq_eval_zero, ← hq]
   have hev : ∀ᶠ y in 𝓝[<] (0 : ℝ), 0 < q.eval y :=
     ((q.continuous.tendsto 0).eventually (lt_mem_nhds hq0)).filter_mono nhdsWithin_le_nhds
   obtain ⟨ε, hε, hεI⟩ := (hev.and (Ioo_mem_nhdsLT hB)).exists

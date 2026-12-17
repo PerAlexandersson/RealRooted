@@ -42,8 +42,7 @@ theorem rationalBackgroundDenominator_eq_comp_neg_X (ys : List ℝ) :
           (1 - PowerSeries.C y * PowerSeries.X) *
             rationalBackgroundDenominator ys by
           simp [rationalBackgroundDenominator]]
-      rw [hopt, mul_comp, ih]
-      rw [Polynomial.coe_mul]
+      rw [hopt, mul_comp, ih, Polynomial.coe_mul]
       congr 1
       simp
       ring

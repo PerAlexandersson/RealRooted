@@ -106,8 +106,7 @@ theorem natDegree_lagTwoEulerCore {d : ℕ} {p : ℝ[X]}
     have htop : p.coeff d ≠ 0 := by
       rw [← hp, coeff_natDegree]
       exact leadingCoeff_ne_zero.mpr hp0
-    have hleft : (0 : ℝ) < (d : ℝ) + 1 - d := by
-      norm_num
+    have hleft : (0 : ℝ) < (d : ℝ) + 1 - d := by norm_num
     exact mul_ne_zero (mul_ne_zero hleft.ne' (by positivity)) htop
 
 /-- The successor has degree `d + 1` when `a > 0`. -/
@@ -124,8 +123,7 @@ theorem natDegree_lagTwoEulerStep {d : ℕ} {a b : ℝ} {p : ℝ[X]}
     ring
   · rw [coeff_lagTwoEulerStep_succ,
       coeff_eq_zero_of_natDegree_lt (by simp [hp])]
-    have htop : 0 < p.coeff d := by
-      simpa [HasPosLeadingCoeff, leadingCoeff, hp] using hp_pos
+    have htop : 0 < p.coeff d := by simpa [HasPosLeadingCoeff, leadingCoeff, hp] using hp_pos
     simpa using (mul_pos ha htop).ne'
 
 /-- The successor has nonnegative coefficients on a degree-`d` nonnegative input. -/
@@ -306,8 +304,7 @@ private theorem lagTwoEulerBridge_data {d : ℕ} {p : ℝ[X]}
   have hpf : IsPFPolynomial p :=
     IsPFPolynomial.of_realRooted_nonneg hp.nonneg hp.splits
   have hshift : 2 ≤ (reciprocalShift d p).natDegree := by
-    have hcoeff : (reciprocalShift d p).coeff d ≠ 0 := by
-      simpa using hp.coeff_zero_pos.ne'
+    have hcoeff : (reciprocalShift d p).coeff d ≠ 0 := by simpa using hp.coeff_zero_pos.ne'
     exact hd.trans (le_natDegree_of_ne_zero hcoeff)
   have hpolar : StrictInterl (polarTheta d p) p :=
     strictInterl_polarTheta_self hpf (by rw [hp.natDegree_eq]) (by lia)

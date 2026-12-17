@@ -77,8 +77,7 @@ private theorem log_sign (k : ℕ) : -((algebraMap ℚ R) ((-1 : ℚ) ^ (k + 1) 
     _ = _ := by
       congr 1
       rw [pow_succ]
-      have h : (-1 : ℚ) ^ k * (-1 : ℚ) ^ k = 1 := by
-        rw [← mul_pow]; norm_num
+      have h : (-1 : ℚ) ^ k * (-1 : ℚ) ^ k = 1 := by rw [← mul_pow]; norm_num
       calc
         _ = ((-1 : ℚ) ^ k * (-1 : ℚ) ^ k) / k := by ring
         _ = _ := by rw [h]
@@ -111,8 +110,7 @@ theorem polynomialCoeff_neg_logOf_one_sub (p : PowerSeries R)
 /-- Positive-degree coefficients of a normalized scalar linear logarithm. -/
 theorem coeff_neg_logOf_one_sub_mul_X (a : R) {n : ℕ} (hn : n ≠ 0) :
     coeff n (-logOf (1 - C a * X)) = algebraMap ℚ R (1 / (n : ℚ)) * a ^ n := by
-  have he : -(C a * X : PowerSeries R) = (-a) • X := by
-    rw [smul_eq_C_mul, map_neg, neg_mul]
+  have he : -(C a * X : PowerSeries R) = (-a) • X := by rw [smul_eq_C_mul, map_neg, neg_mul]
   rw [map_neg, logOf_eq, sub_sub_cancel_left, he, ← rescale_eq_subst,
     coeff_rescale, coeff_log, ite_eq_right hn, neg_pow]
   calc

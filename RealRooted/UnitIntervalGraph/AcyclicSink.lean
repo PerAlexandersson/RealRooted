@@ -329,8 +329,7 @@ theorem sum_properInsertionCuts {m : ℕ} (a : Data (m + 1))
   simp only [not_true_eq_false, ite_false, add_zero]
   apply Finset.sum_congr rfl
   intro k hk
-  have hklt : k < a.width (Fin.last m) := by
-    simpa using Finset.mem_range.mp hk
+  have hklt : k < a.width (Fin.last m) := by simpa using Finset.mem_range.mp hk
   simp [hklt, Nat.ne_of_lt hklt]
 
 /-- Inserting the final, largest-labelled vertex adds one ascent for each
@@ -481,8 +480,7 @@ theorem extendOrientation_sinkCount_of_fullCut_of_hasSink {m : ℕ}
   obtain ⟨x, hxK, hxSink⟩ := hhasSink
   rw [a.extendOrientation_sinkCount_of_fullCut O cut hfull,
     Graph.Orientation.sinkCount]
-  have hxmem : x ∈ O.sinks := by
-    simpa only [Graph.Orientation.mem_sinks] using hxSink
+  have hxmem : x ∈ O.sinks := by simpa only [Graph.Orientation.mem_sinks] using hxSink
   rw [show O.sinks.filter (fun y ↦ y ∉ a.lastEarlierNeighbors) =
       O.sinks.erase x by
     ext y
@@ -538,8 +536,7 @@ theorem sum_extensionMonomials {m : ℕ} (a : Data (m + 1))
     rw [qNat, Finset.sum_fin_eq_sum_range]
     apply Finset.sum_congr rfl
     intro k hk
-    have hklt : k < a.width (Fin.last m) := by
-      simpa using Finset.mem_range.mp hk
+    have hklt : k < a.width (Fin.last m) := by simpa using Finset.mem_range.mp hk
     simp [hklt]
   rw [← e.symm.sum_comp, Fin.sum_univ_castSucc]
   have hproperSum :
@@ -687,8 +684,7 @@ theorem noSinkFromPolynomial_succ {m k : ℕ} (a : Data (m + 1))
   classical
   let e := a.acyclicOrientationEquivSigma
   unfold noSinkFromPolynomial
-  rw [← e.symm.sum_comp]
-  rw [Fintype.sum_sigma]
+  rw [← e.symm.sum_comp, Fintype.sum_sigma]
   change (∑ O : Graph.Orientation.AcyclicOrientation a.init.graph,
       ∑ cut : InsertionCut a O.1,
         if a.NoSinkFrom (a.extendOrientation O.1 cut) k then
@@ -992,8 +988,7 @@ theorem acyclicSinkPolynomial_take_comp_X_add_one {q : ℝ} (hq : 0 ≤ q)
             rfl
           have ihK := ih k (Nat.lt_succ_self k) hkLe
           have ihLeft := ih (a.left v) hleftLt hleftN
-          rw [b.acyclicSinkPolynomial_succ q]
-          rw [hleftEq]
+          rw [b.acyclicSinkPolynomial_succ q, hleftEq]
           rw [b.init.noSinkFromPolynomial_eq_suffixFactor_mul hleftK q]
           simp only [Polynomial.add_comp, Polynomial.mul_comp,
             Polynomial.C_comp]

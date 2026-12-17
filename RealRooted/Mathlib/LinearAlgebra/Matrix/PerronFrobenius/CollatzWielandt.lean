@@ -220,8 +220,7 @@ omit [Nonempty n] in
 lemma eq_iInf_of_nonempty (v : n → ℝ) (h : {i | 0 < v i}.toFinset.Nonempty) :
     collatzWielandtFn A v =
       ⨅ i : {i | 0 < v i}, (A *ᵥ v) i / v i := by
-  rw [collatzWielandtFn_eq_inf' A h]
-  rw [Finset.inf'_eq_ciInf h]
+  rw [collatzWielandtFn_eq_inf' A h, Finset.inf'_eq_ciInf h]
   let s : Set n := {i | 0 < v i}
   rw [← Set.toFinite_toFinset s]
   simpa [s] using!

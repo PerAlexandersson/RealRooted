@@ -27,8 +27,7 @@ reverse by `q` counts exactly the original roots whose inverse satisfies `q`. -/
 theorem card_filter_reverse_roots {p : K[X]} (hp : p.Splits) (h0 : p.coeff 0 ≠ 0)
     (q : K → Prop) [DecidablePred q] :
     (p.reverse.roots.filter q).card = (p.roots.filter (fun r ↦ q r⁻¹)).card := by
-  rw [Polynomial.roots_reverse_eq_map_inv hp h0]
-  rw [Multiset.filter_map, Multiset.card_map]
+  rw [Polynomial.roots_reverse_eq_map_inv hp h0, Multiset.filter_map, Multiset.card_map]
   simp
 
 /-- Total root count (with multiplicity) is preserved by reversal for a split

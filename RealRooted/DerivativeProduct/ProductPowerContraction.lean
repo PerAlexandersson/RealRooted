@@ -56,13 +56,11 @@ theorem rootDistance_betaProduct_mul_le_of_splits {β : ℝ} (hβ : 0 < β) {p f
     have ho0 : (betaProduct β p f).natDegree = 0 := by
       rw [natDegree_betaProduct hβ hp.ne_zero hf, hN]
     have hfr : f.roots = 0 := by rw [eq_C_of_natDegree_eq_zero hf0, roots_C]
-    have hor : (betaProduct β p f).roots = 0 := by
-      rw [eq_C_of_natDegree_eq_zero ho0, roots_C]
+    have hor : (betaProduct β p f).roots = 0 := by rw [eq_C_of_natDegree_eq_zero ho0, roots_C]
     simp only [rootDistance, hfr, hor, Multiset.sort_zero,
       List.zipWith_nil_left, List.sum_nil, mul_zero, le_refl]
   · have hscale : 0 ≤ β + p.natDegree + f.natDegree - 1 := by
-      have hn : (1 : ℝ) ≤ p.natDegree + f.natDegree := by
-        exact_mod_cast Nat.pos_of_ne_zero hN
+      have hn : (1 : ℝ) ≤ p.natDegree + f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hN
       linarith
     apply rootDistance_map_mul_le (S := univ) (T := betaProduct β p)
       (b := (β + p.natDegree - 1) * p.roots.sum - p.natDegree * f.natDegree)
@@ -84,8 +82,7 @@ theorem rootDistance_betaProduct_le_of_splits {β : ℝ} (hβ : 0 < β) {p f h :
     rootDistance (betaProduct β p f) (betaProduct β p h) ≤
       (β + f.natDegree - 1) / (β + p.natDegree + f.natDegree - 1) * rootDistance f h := by
   have hpos : 0 < β + p.natDegree + f.natDegree - 1 := by
-    have hn : (1 : ℝ) ≤ p.natDegree + f.natDegree := by
-      exact_mod_cast Nat.pos_of_ne_zero hN
+    have hn : (1 : ℝ) ≤ p.natDegree + f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hN
     linarith
   rw [div_mul_eq_mul_div, le_div_iff₀ hpos]
   simpa only [mul_comm] using

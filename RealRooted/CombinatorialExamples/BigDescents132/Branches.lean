@@ -508,8 +508,7 @@ theorem differentiableAt_sqrtLower {w : ℂ} (hw : w.im < 0) : DifferentiableAt 
 theorem sqrtUpper_eq_cpow_of_arg {w : ℂ} (hw : w ≠ 0) (harg : -(Real.pi / 2) < w.arg) :
     sqrtUpper w = w ^ ((1 : ℂ) / 2) := by
   have hne : (-Complex.I) * w ≠ 0 := mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) hw
-  have hnegI : (-Complex.I).arg = -(Real.pi / 2) := by
-    rw [Complex.arg_neg_I]
+  have hnegI : (-Complex.I).arg = -(Real.pi / 2) := by rw [Complex.arg_neg_I]
   have harg_mul : ((-Complex.I) * w).arg = w.arg - Real.pi / 2 := by
     have hmem : (-Complex.I).arg + w.arg ∈ Set.Ioc (-Real.pi) Real.pi := by
       rw [hnegI]; exact ⟨by linarith, by linarith [Complex.arg_le_pi w, Real.pi_pos]⟩
@@ -659,8 +658,7 @@ theorem sqrtUpper_conj {w : ℂ} (hw : 0 ≤ w.im) :
         linarith [Real.pi_pos]
     have hcc := Complex.cpow_conj z ((1 : ℂ) / 2) harg_ne
     have hcz : starRingEnd ℂ z = (-Complex.I) * w := by simp [z]
-    have hc12 : starRingEnd ℂ ((1 : ℂ) / 2) = ((1 : ℂ) / 2) := by
-      rw [map_div₀, map_one, map_ofNat]
+    have hc12 : starRingEnd ℂ ((1 : ℂ) / 2) = ((1 : ℂ) / 2) := by rw [map_div₀, map_one, map_ofNat]
     rw [hcz, hc12] at hcc
     unfold sqrtUpper sqrtLower
     rw [map_mul, ← Complex.exp_conj, ← hcc]

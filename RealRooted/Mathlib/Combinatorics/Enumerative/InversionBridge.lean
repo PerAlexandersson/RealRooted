@@ -169,8 +169,7 @@ private theorem patternCount_cons {α : Type*} [LinearOrder α] (a : α) (l : Li
     (a :: l).patternCount [1, 0] =
       l.patternCount [1, 0] + (l.filter (fun x => x < a)).length := by
   unfold patternCount
-  rw [show [1, 0].length = 1 + 1 by decide, List.sublistsLen_succ_cons]
-  rw [List.filter_append]
+  rw [show [1, 0].length = 1 + 1 by decide, List.sublistsLen_succ_cons, List.filter_append]
   simp only [List.length_append]
   have hnew :
       (((List.sublistsLen 1 l).map (List.cons a)).filter
@@ -210,8 +209,7 @@ private theorem patternCount_12_cons {α : Type*} [LinearOrder α] (a : α) (l :
     (a :: l).patternCount [0, 1] =
       l.patternCount [0, 1] + (l.filter (fun x => a < x)).length := by
   unfold patternCount
-  rw [show [0, 1].length = 1 + 1 by decide, List.sublistsLen_succ_cons]
-  rw [List.filter_append]
+  rw [show [0, 1].length = 1 + 1 by decide, List.sublistsLen_succ_cons, List.filter_append]
   simp only [List.length_append]
   have hnew :
       (((List.sublistsLen 1 l).map (List.cons a)).filter

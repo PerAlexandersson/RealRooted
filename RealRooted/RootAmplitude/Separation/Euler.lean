@@ -223,8 +223,7 @@ theorem exp_gain_le_amplitude_of_separation {g : ℕ → ℝ} {n : ℕ} {d : ℝ
         (Nat.even_mul_succ_self k).two_dvd (by norm_num)]
       push_cast
       rfl
-    rw [hL, ← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
-    rw [htri]
+    rw [hL, ← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add, htri]
     congr 1
     field_simp
     ring

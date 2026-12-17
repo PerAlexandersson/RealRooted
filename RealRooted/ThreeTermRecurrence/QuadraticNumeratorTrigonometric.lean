@@ -108,8 +108,7 @@ theorem eval_neg_cos_grid (ε : ℝ) {m j : ℕ} (hm : 0 < m) (hj : 0 < j) (hjm 
   have harg : (m : ℝ) * θ = j * Real.pi := by
     dsimp [θ]
     field_simp [hmreal]
-  have harg' : ((m : ℝ) - 1) * θ = j * Real.pi - θ := by
-    rw [sub_mul, one_mul, harg]
+  have harg' : ((m : ℝ) - 1) * θ = j * Real.pi - θ := by rw [sub_mul, one_mul, harg]
   rw [harg, harg', Real.sin_sub, Real.sin_nat_mul_pi, Real.cos_nat_mul_pi] at hform
   simp only [zero_mul, zero_sub, mul_zero, zero_add] at hform
   apply mul_right_cancel₀ hsin
@@ -138,8 +137,7 @@ theorem eval_neg_cos_half_grid_neg {ε : ℝ} (hε : 0 < ε) {m : ℕ} (hm : 2 �
   have harg : (m : ℝ) * θ = Real.pi / 2 := by
     dsimp [θ]
     field_simp [hmpos.ne']
-  have harg' : ((m : ℝ) - 1) * θ = Real.pi / 2 - θ := by
-    rw [sub_mul, one_mul, harg]
+  have harg' : ((m : ℝ) - 1) * θ = Real.pi / 2 - θ := by rw [sub_mul, one_mul, harg]
   rw [harg, harg', Real.sin_pi_div_two, Real.sin_pi_div_two_sub, mul_one] at hform
   have hgap := one_div_sq_lt_cos_gap m (by lia)
   have hneg : (-1 : ℝ) ^ m * (polynomial 1 2 (1 + ε) m).eval (-2 * Real.cos θ) *

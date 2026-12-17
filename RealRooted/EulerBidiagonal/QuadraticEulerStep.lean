@@ -172,12 +172,9 @@ theorem comparisonDefect_neg_of_two_mul_u_ge
     (hu : 2 * u ≥ (a + b + 1) * v) :
     ∀ σ ≤ 0, comparisonDefect κ a b u v σ < 0 := by
   intro σ hσ
-  have hconst : a * b - (a + b + 1) ^ 2 / 4 < 0 := by
-    nlinarith [sq_nonneg (a - b)]
-  have hlin : 0 ≤ u - (a + b + 1) * v / 2 := by
-    linarith
-  have hquad : 0 ≤ v ^ 2 / (4 * κ) * σ ^ 2 := by
-    positivity
+  have hconst : a * b - (a + b + 1) ^ 2 / 4 < 0 := by nlinarith [sq_nonneg (a - b)]
+  have hlin : 0 ≤ u - (a + b + 1) * v / 2 := by linarith
+  have hquad : 0 ≤ v ^ 2 / (4 * κ) * σ ^ 2 := by positivity
   have hconst' : κ * (a * b - (a + b + 1) ^ 2 / 4) < 0 :=
     mul_neg_of_pos_of_neg hκ hconst
   dsimp [comparisonDefect]
@@ -300,8 +297,7 @@ theorem generalComparison_eval_neg_at_last_root
     linarith [hr_last x hxrs]
   have hder := deriv_at_root_sign hq.2.1 hq.2.2.2.1 r
     ((mem_roots hqne).mpr hroot) (hq.2.2.1.roots_count_eq_one hroot)
-  have hder_pos : 0 < q.derivative.eval r := by
-    simpa [hcount] using hder
+  have hder_pos : 0 < q.derivative.eval r := by simpa [hcount] using hder
   have heval : (generalComparison κ a b v q).eval r = 2 * κ * r * q.derivative.eval r := by
     rw [generalComparison]
     simp only [eval_add, eval_mul, eval_C, eval_X, theta, hroot.eq_zero]
@@ -348,15 +344,13 @@ theorem generalStep_eval_mul_neg_of_generalComparison_root
   have hqne : q ≠ 0 := hq.1
   have hqeval : q.eval σ ≠ 0 := by
     intro hzero
-    have hqroot : q.IsRoot σ := by
-      simpa [Polynomial.IsRoot.def] using hzero
+    have hqroot : q.IsRoot σ := by simpa [Polynomial.IsRoot.def] using hzero
     have hderne : q.derivative.eval σ ≠ 0 :=
       hq.2.2.1.eval_derivative_ne_zero hqroot
     have hgeval := hσroot.eq_zero
     rw [generalComparison] at hgeval
     simp only [eval_add, eval_mul, eval_C, eval_X, theta, hzero] at hgeval
-    have hmul : κ * σ * q.derivative.eval σ = 0 := by
-      nlinarith [hgeval]
+    have hmul : κ * σ * q.derivative.eval σ = 0 := by nlinarith [hgeval]
     exact hderne ((mul_eq_zero.mp hmul).resolve_left
       (mul_ne_zero (ne_of_gt hκ) (ne_of_lt hσneg)))
   have hlag := laguerre_form_nonneg hq.2.1 σ
@@ -450,12 +444,10 @@ theorem exists_comparison_roots_with_last
   obtain ⟨σ, hrσ, hσ0, hσroot⟩ := exists_last_comparison_root κ a b v q r
     hκ hq hr_mem_roots (by
       intro x hx
-      have hx' : x ∈ (↑rs : Multiset ℝ) := by
-        rwa [hrs_eq]
+      have hx' : x ∈ (↑rs : Multiset ℝ) := by rwa [hrs_eq]
       exact hr_last x (Multiset.mem_coe.mp hx'))
     hr_neg hzero hneg
-  have hrsσ : ∀ x ∈ rs, x ≤ σ := by
-    exact fun x hx => (hr_last x hx).trans (le_of_lt hrσ)
+  have hrsσ : ∀ x ∈ rs, x ≤ σ := by exact fun x hx => (hr_last x hx).trans (le_of_lt hrσ)
   have hrs_ne : rs ≠ [] := by
     intro hrs_nil
     subst rs
@@ -521,14 +513,12 @@ theorem generalStep_natDegree_and_leadingCoeff
   have hdeg : T.natDegree = m + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by
       intro hz
-      have hz' : (u + v * m) * q.leadingCoeff = 0 := by
-        rw [← htop, hz]
+      have hz' : (u + v * m) * q.leadingCoeff = 0 := by rw [← htop, hz]
       have hℓ : 0 < u + v * m := hell m le_rfl
       have hq' : 0 < q.leadingCoeff := hqpos
       nlinarith)
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg]
-  rw [htop]
+  rw [leadingCoeff, hdeg, htop]
   exact mul_pos (hell m le_rfl) hqpos
 
 theorem hasNonnegCoeffs_generalStep
@@ -711,8 +701,7 @@ private theorem isNegativeSimple_generalStep_of_certificate
     hqdeg hqpos hell
   have hTcoeff := hasNonnegCoeffs_generalStep κ a b u v q m hqdeg
     hκ.le ha.le hb.le (fun k hk => (hell k hk).le) hqcoeff
-  have hq0c : 0 < q.coeff 0 := by
-    simpa [coeff_zero_eq_eval_zero] using hq0
+  have hq0c : 0 < q.coeff 0 := by simpa [coeff_zero_eq_eval_zero] using hq0
   have hT0 : 0 < (generalStep κ a b u v q).eval 0 := by
     calc
       0 < κ * a * b * q.coeff 0 :=
@@ -747,8 +736,7 @@ private theorem isNegativeSimple_C_mul_X_add_C
   have hfne : X + C β ≠ 0 := X_add_C_ne_zero β
   have hfs : (X + C β).Splits := by
     have h := (isRealRooted_X_sub_C (-β : ℝ)).2
-    have heq : X + C β = X - C (-β) := by
-      simp [sub_eq_add_neg]
+    have heq : X + C β = X - C (-β) := by simp [sub_eq_add_neg]
     rwa [heq]
   have hrr := isRealRooted_C_mul hfne hfs (ne_of_gt hc)
   have hsimple : HasSimpleRoots (C c * (X + C β)) := by
@@ -772,8 +760,7 @@ theorem isNegativeSimple_generalStep_zero
       (generalStep κ a b u v q).natDegree = 1 := by
   have hqC : q = C (q.coeff 0) := eq_C_of_natDegree_eq_zero hqd
   have hq0 := eval_zero_pos_of_isNegativeSimple hq
-  have hq0c : 0 < q.coeff 0 := by
-    simpa [coeff_zero_eq_eval_zero] using hq0
+  have hq0c : 0 < q.coeff 0 := by simpa [coeff_zero_eq_eval_zero] using hq0
   have hform : generalStep κ a b u v q =
       C (q.coeff 0) * (C (κ * a * b) + C u * X) := by
     rw [hqC]

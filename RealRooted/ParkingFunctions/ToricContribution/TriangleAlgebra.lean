@@ -126,8 +126,7 @@ theorem iteratedDerivative_differentialEquation
             eigenvalue - d * (b + d - 1) - (b + 2 * d) := by
         ring
       have hparameter : b + 2 * (d + 1) = b + 2 * d + 2 := by ring
-      rw [hvalue, map_sub, hparameter]
-      rw [sub_mul]
+      rw [hvalue, map_sub, hparameter, sub_mul]
       convert hder using 1
       abel_nf
 
@@ -485,8 +484,7 @@ theorem triangleFamily_vertical_differentialEquation (m ε d : ℕ) :
           (triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (d + 1) t) = 0
   | 0 => by
       have ha : (ε : ℝ) + 1 / 2 + d + 3 / 2 = (ε : ℝ) + d + 2 := by ring
-      have hb : (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 = (ε : ℝ) + 2 * d + 4 := by
-        ring
+      have hb : (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 = (ε : ℝ) + 2 * d + 4 := by ring
       simp only [triangleFamily_zero, Nat.cast_zero, sub_zero]
       rw [ha, hb]
       exact iteratedDerivative_jPolynomial_differentialEquation m ε d

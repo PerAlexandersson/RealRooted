@@ -42,8 +42,7 @@ theorem coeff_coordinateDiagonalOperator {σ : Type*} (gamma : ℕ → ℝ) (q :
     _root_.MvPolynomial.coeff_sum]
   by_cases hm : m ∈ p.support
   · simp [hm, _root_.MvPolynomial.coeff_monomial]
-  · have hcoeff : p.coeff m = 0 := by
-      exact Finsupp.notMem_support_iff.mp hm
+  · have hcoeff : p.coeff m = 0 := by exact Finsupp.notMem_support_iff.mp hm
     simp [hm, hcoeff, _root_.MvPolynomial.coeff_monomial]
 
 /-- The coordinate diagonal action on a monomial. -/

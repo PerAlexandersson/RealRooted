@@ -42,8 +42,7 @@ theorem isPFPolynomial_comp_of_leadingCoeff_nonneg {m : ℝ} {p : ℝ[X]}
         simpa only [q, IsRoot.def, eval_mul, eval_C] using hroot
       exact (mul_eq_zero.mp heval).resolve_right hc))
     (fun z hroot hi ↦ hz hp0 z (by
-      have hc : aeval z (C p.leadingCoeff⁻¹ : ℝ[X]) ≠ 0 := by
-        simp [leadingCoeff_ne_zero.mpr hp0]
+      have hc : aeval z (C p.leadingCoeff⁻¹ : ℝ[X]) ≠ 0 := by simp [leadingCoeff_ne_zero.mpr hp0]
       exact (mul_eq_zero.mp (by simpa only [q, map_mul] using hroot)).resolve_right hc) hi)
   have heq : p = C p.leadingCoeff * q := by
     dsimp [q]

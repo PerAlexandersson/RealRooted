@@ -260,8 +260,7 @@ theorem inverse_roots_of_separated {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {
         ∀ x ∈ (inverse w s hsum p).roots, ∃ i, x = z i := by
   classical
   let q := inverse w s hsum p
-  have hq : q ≠ 0 := by
-    simpa only [map_zero] using (inverse w s hsum).injective.ne hp
+  have hq : q ≠ 0 := by simpa only [map_zero] using (inverse w s hsum).injective.ne hp
   have hqdeg : q.natDegree = n := (natDegree_inverse w s hsum p).trans hdegree
   have hz : ∀ i, ∃ x, x ∈ Set.Icc (r i - b) (r i - a) ∧ q.IsRoot x :=
     fun i => exists_isRoot_inverse hw hsum hs (hr i)
@@ -326,8 +325,7 @@ theorem inverse_roots_Ico {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {n : ℕ}
         ∀ i, z i ∈ Set.Ico (r i - b) (r i - a) := by
   classical
   let q := inverse w s hsum p
-  have hq : q ≠ 0 := by
-    simpa only [map_zero] using (inverse w s hsum).injective.ne hp
+  have hq : q ≠ 0 := by simpa only [map_zero] using (inverse w s hsum).injective.ne hp
   have hqdeg : q.natDegree = n := (natDegree_inverse w s hsum p).trans hdegree
   have hz : ∀ i, ∃ x, x ∈ Set.Ico (r i - b) (r i - a) ∧ q.IsRoot x :=
     fun i => exists_isRoot_inverse_Ico hw hsum hs (hr i) hk

@@ -291,8 +291,7 @@ theorem descentSet_reverse (l : List α) :
       dsimp [j]
       rw [Nat.sub_sub]
       lia
-    have hright' : l.length - 1 - (i + 1) + 1 = l.length - 1 - i := by
-      simpa [hleft] using hright
+    have hright' : l.length - 1 - (i + 1) + 1 = l.length - 1 - i := by simpa [hleft] using hright
     have hlt' := hlt
     simp only [List.getElem_reverse] at hlt'
     refine Finset.mem_image.mpr ⟨j, mem_ascentSet.mpr ⟨hj, ?_⟩, ?_⟩
@@ -353,15 +352,13 @@ theorem descentSet_ofFn_snoc {n : ℕ} (w : Fin (n + 1) → α) (x : α) :
   · have h1 : i + 1 < n + 1 := Nat.add_lt_add_right hi 1
     have h2 : i + 1 < n + 2 := by lia
     have hn : i ≠ n := Nat.ne_of_lt hi
-    have e1 : (Fin.snoc w x : Fin (n + 2) → α) ⟨i + 1, h2⟩ = w ⟨i + 1, h1⟩ := by
-      simp [Fin.snoc, h1]
+    have e1 : (Fin.snoc w x : Fin (n + 2) → α) ⟨i + 1, h2⟩ = w ⟨i + 1, h1⟩ := by simp [Fin.snoc, h1]
     have e2 : (Fin.snoc w x : Fin (n + 2) → α) ⟨i, by lia⟩ = w ⟨i, by lia⟩ := by
       simp [Fin.snoc, show i < n + 1 by lia]
     split_ifs <;> simp [h1, h2, e1, e2, hn]
   · have e2 : (Fin.snoc w x : Fin (i + 2) → α) ⟨i, by lia⟩ = w (Fin.last i) := by
       simp [Fin.snoc, Fin.last]
-    have e1 : (Fin.snoc w x : Fin (i + 2) → α) ⟨i + 1, by lia⟩ = x := by
-      simp [Fin.snoc]
+    have e1 : (Fin.snoc w x : Fin (i + 2) → α) ⟨i + 1, by lia⟩ = x := by simp [Fin.snoc]
     split_ifs with h <;> simp [e1, e2, h]
   · have h1 : ¬ i + 1 < n + 2 := by lia
     have h2 : ¬ i + 1 < n + 1 := by lia

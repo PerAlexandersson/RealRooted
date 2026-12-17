@@ -470,8 +470,7 @@ theorem threeTerm_roots_le_step_of_ratio {f g F a b : ℝ[X]} {U ρ : ℝ} (hF :
     have h1 : ρ * g.leadingCoeff * ((t - U) * g.eval t) ≤
         f.leadingCoeff * ((t - U) * g.eval t) :=
       mul_le_mul_of_nonneg_right hρ (mul_pos hxU hg).le
-    have h2 : g.leadingCoeff * (ρ * (t - U) * g.eval t) ≤ g.leadingCoeff * f.eval t := by
-      nlinarith
+    have h2 : g.leadingCoeff * (ρ * (t - U) * g.eval t) ≤ g.leadingCoeff * f.eval t := by nlinarith
     exact le_of_mul_le_mul_left h2 hgpos
   have := hab t hlt
   nlinarith [mul_le_mul_of_nonneg_left hf (ha t hlt), mul_pos hg this]
@@ -808,10 +807,8 @@ theorem derivativeRecurrence_interlaces_of_roots_mem_Icc_mono_div {p q : ℕ →
     (h0 : (P 0).Splits) (hW0 : ∀ t ∈ (P 0).roots, p 0 ≤ q 0 * t ∧ t ≤ U)
     (h01 : D₀ = 0 → Interlaces (P 0) (P 1)) (n : ℕ) :
     Interlaces (P n) (P (n + 1)) := by
-  have hle (m : ℕ) (x : ℝ) : p m / q m ≤ x ↔ p m ≤ q m * x := by
-    rw [div_le_iff₀ (hq m), mul_comm]
-  have hlt (m : ℕ) (x : ℝ) : x < p m / q m ↔ q m * x < p m := by
-    rw [lt_div_iff₀ (hq m), mul_comm]
+  have hle (m : ℕ) (x : ℝ) : p m / q m ≤ x ↔ p m ≤ q m * x := by rw [div_le_iff₀ (hq m), mul_comm]
+  have hlt (m : ℕ) (x : ℝ) : x < p m / q m ↔ q m * x < p m := by rw [lt_div_iff₀ (hq m), mul_comm]
   have hmono (m : ℕ) : p (m + 1) / q (m + 1) ≤ p m / q m := by
     rw [div_le_div_iff₀ (hq _) (hq _)]; exact hL m
   refine derivativeRecurrence_interlaces_of_roots_mem_Icc_mono
@@ -857,8 +854,7 @@ theorem derivativeRecurrence_interlaces_of_roots_le_mono_div {p q : ℕ → ℝ}
     (h0 : (P 0).Splits) (hW0 : ∀ t ∈ (P 0).roots, q 0 * t ≤ p 0)
     (h01 : D₀ = 0 → Interlaces (P 0) (P 1)) (n : ℕ) :
     Interlaces (P n) (P (n + 1)) := by
-  have hle (m : ℕ) (x : ℝ) : x ≤ p m / q m ↔ q m * x ≤ p m := by
-    rw [le_div_iff₀ (hq m), mul_comm]
+  have hle (m : ℕ) (x : ℝ) : x ≤ p m / q m ↔ q m * x ≤ p m := by rw [le_div_iff₀ (hq m), mul_comm]
   refine derivativeRecurrence_interlaces_of_roots_le_mono (U := fun m => p m / q m) hrec hdeg hpos
     (fun m => (div_le_div_iff₀ (hq _) (hq _)).mpr (hU m)) (fun m x h => hA m x ((hle m x).mp h))
     (fun m x hx => ?_) h0 (fun t ht => (hle 0 t).mpr (hW0 t ht)) h01 n

@@ -84,8 +84,7 @@ theorem hasPosLeadingCoeff_derivative_endpointProduct {f : ℝ[X]} {a b : ℝ}
     (hf_pos : HasPosLeadingCoeff f) :
     HasPosLeadingCoeff (((X - C a) * (X - C b) * f).derivative) := by
   apply ((hasPosLeadingCoeff_endpointQuadratic a b).mul hf_pos).derivative
-  rw [natDegree_mul (endpointQuadratic_ne_zero a b) hf_pos.ne_zero]
-  rw [natDegree_endpointQuadratic]
+  rw [natDegree_mul (endpointQuadratic_ne_zero a b) hf_pos.ne_zero, natDegree_endpointQuadratic]
   lia
 
 /-- If the roots of a positive-degree split polynomial lie in `[a,b]`, then

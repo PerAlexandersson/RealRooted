@@ -55,11 +55,9 @@ theorem StrictInterl.eq_of_sameDegree_of_leadingCoeff_eq_of_roots_sum_eq
   have halt : ListAlternates ss rs := by simp_all
   have hlist : ss = rs := by
     apply list_eq_of_forall₂_le_of_sum_ge (listAlternates_forall₂_le halt)
-    have hcoe : (rs : Multiset ℝ).sum = (ss : Multiset ℝ).sum := by
-      rw [hrs_eq, hss_eq, hsum]
+    have hcoe : (rs : Multiset ℝ).sum = (ss : Multiset ℝ).sum := by rw [hrs_eq, hss_eq, hsum]
     simpa using hcoe.le
-  have hroots : f.roots = g.roots := by
-    rw [← hss_eq, ← hrs_eq, hlist]
+  have hroots : f.roots = g.roots := by rw [← hss_eq, ← hrs_eq, hlist]
   rw [hf.2.eq_prod_roots, hg.2.eq_prod_roots, hlc, hroots]
 
 /-- At a root of the right polynomial in a positive-leading coprime
@@ -76,8 +74,7 @@ theorem StrictInterl.eval_mul_derivative_pos_of_right_root_of_isCoprime
   have hsimple : HasSimpleRoots g :=
     (hstrictInterl.hasSimpleRoots_of_isCoprime hcop).2
   have hfroot : ¬f.IsRoot r := hcop.symm.not_isRoot_right hr
-  have hfeval : f.eval r ≠ 0 := by
-    simpa [Polynomial.IsRoot.def] using hfroot
+  have hfeval : f.eval r ≠ 0 := by simpa [Polynomial.IsRoot.def] using hfroot
   have hgder : g.derivative.eval r ≠ 0 := hsimple.eval_derivative_ne_zero hr
   exact lt_of_le_of_ne hnonneg (Ne.symm (mul_ne_zero hfeval hgder))
 
@@ -171,8 +168,7 @@ theorem StrictInterl.eval_mul_derivative_neg_of_left_root_of_isCoprime
     hstrictInterl.eval_mul_derivative_nonpos_of_left_root hf_pos hg_pos hr
   have hsimple : HasSimpleRoots f :=
     (hstrictInterl.hasSimpleRoots_of_isCoprime hcop).1
-  have hgeval : g.eval r ≠ 0 := by
-    simpa [Polynomial.IsRoot.def] using hcop.not_isRoot_right hr
+  have hgeval : g.eval r ≠ 0 := by simpa [Polynomial.IsRoot.def] using hcop.not_isRoot_right hr
   have hfder : f.derivative.eval r ≠ 0 := hsimple.eval_derivative_ne_zero hr
   exact lt_of_le_of_ne hnonpos (mul_ne_zero hgeval hfder)
 
@@ -339,8 +335,7 @@ private theorem natDegree_sub_lower_bound_of_triple
             apply le_antisymm
             · lia
             · exact le_natDegree_of_ne_zero (ne_of_lt hcoeff_neg)
-          have : (h - f).leadingCoeff < 0 := by
-            rwa [leadingCoeff, hsub_deg]
+          have : (h - f).leadingCoeff < 0 := by rwa [leadingCoeff, hsub_deg]
           change 0 < (h - f).leadingCoeff at hsub_pos
           linarith
       · have hdegree : h.degree = f.degree := by
@@ -398,8 +393,7 @@ private theorem strictInterl_sub_of_triple_of_repeated_root
   let qf : ℝ[X] := f /ₘ (X - C r)
   let qg : ℝ[X] := g /ₘ (X - C r)
   let qh : ℝ[X] := h /ₘ (X - C r)
-  have hg_mult : 2 ≤ g.rootMultiplicity r := by
-    rwa [← count_roots]
+  have hg_mult : 2 ≤ g.rootMultiplicity r := by rwa [← count_roots]
   have hrg' : g.IsRoot r :=
     (rootMultiplicity_pos hfg.2.1.1).mp (by lia)
   have hf_mult : 1 ≤ f.rootMultiplicity r := by

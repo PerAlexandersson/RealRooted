@@ -150,8 +150,7 @@ private lemma tendsto_exp_of_norm_exp_lt_one (M : Matrix m m ℝ) (h : ℝ)
   refine squeeze_zero_norm' ?_ hlim
   filter_upwards [eventually_ge_atTop h] with t ht
   set k := ⌊t / h⌋₊ with hkdef
-  have hk1 : 1 ≤ k := by
-    rw [hkdef, Nat.one_le_floor_iff, one_le_div hh]; exact ht
+  have hk1 : 1 ≤ k := by rw [hkdef, Nat.one_le_floor_iff, one_le_div hh]; exact ht
   set s := t - k * h with hs
   have hk_le : (k : ℝ) * h ≤ t := by
     have := Nat.floor_le (div_nonneg (hh.le.trans ht) hh.le)
@@ -209,13 +208,11 @@ private lemma tendsto_exp_of_upperTriangular {k : ℕ} (M : Matrix (Fin k) (Fin 
     intro i j hij
     rw [hentry]
     rcases lt_or_gt_of_ne hij with h | h
-    · have hdj : d j = d i * K ^ ((j : ℕ) - i) := by
-        simp only [d, ← pow_add]; congr 1; lia
+    · have hdj : d j = d i * K ^ ((j : ℕ) - i) := by simp only [d, ← pow_add]; congr 1; lia
       have hpow : K ≤ K ^ ((j : ℕ) - i) := by
         simpa using pow_le_pow_right₀ hK1 (show 1 ≤ (j : ℕ) - i by lia)
       have hKp : 0 < K ^ ((j : ℕ) - i) := pow_pos hKpos _
-      have heq : d i * M i j * (d j)⁻¹ = M i j / K ^ ((j : ℕ) - i) := by
-        rw [hdj]; field_simp [hd i]
+      have heq : d i * M i j * (d j)⁻¹ = M i j / K ^ ((j : ℕ) - i) := by rw [hdj]; field_simp [hd i]
       rw [heq, abs_div, abs_of_pos hKp]
       exact div_le_div_of_nonneg_left (abs_nonneg _) hKpos hpow
     · rw [hM h]; simp
@@ -239,8 +236,7 @@ private lemma tendsto_exp_of_upperTriangular {k : ℕ} (M : Matrix (Fin k) (Fin 
   have hconj : ∀ t : ℝ, NormedSpace.exp (t • M) =
       (u⁻¹).val * NormedSpace.exp (t • M') * u.val := by
     intro t
-    have : t • M' = u.val * (t • M) * (u⁻¹).val := by
-      rw [hM', Matrix.mul_smul, Matrix.smul_mul]
+    have : t • M' = u.val * (t • M) * (u⁻¹).val := by rw [hM', Matrix.mul_smul, Matrix.smul_mul]
     rw [this, Matrix.exp_units_conj]
     simp only [← mul_assoc, Units.inv_mul, one_mul]
     simp only [mul_assoc, Units.inv_mul, mul_one]
@@ -261,8 +257,7 @@ private lemma exists_kernel_vec {n : ℕ} (S : Matrix (Fin (n + 1)) (Fin (n + 1)
     refine ⟨j, Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩⟩
     simpa only [Pi.zero_apply] using hj
   set i := (Finset.univ.filter fun j => v j ≠ 0).max' hne with hidef
-  have hi : v i ≠ 0 := by
-    simpa only [← hidef] using (Finset.mem_filter.1 (Finset.max'_mem _ hne)).2
+  have hi : v i ≠ 0 := by simpa only [← hidef] using (Finset.mem_filter.1 (Finset.max'_mem _ hne)).2
   have hgt : ∀ j, i < j → v j = 0 := fun j hj => by
     by_contra h
     exact not_le.2 hj (Finset.le_max' _ j (by simp [h]))

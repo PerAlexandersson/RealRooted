@@ -249,8 +249,7 @@ private lemma jacobiCoefficient_pred_rank_mul {n k : ℕ} {a b : ℝ}
     have hcast := congrArg (fun m : ℕ ↦ (m : ℝ)) hnat0
     rw [hkpred] at hcast
     norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hcast ⊢
-    rw [Nat.cast_sub (show k - 1 ≤ n by lia)] at hcast
-    rw [Nat.cast_sub hk0] at hcast
+    rw [Nat.cast_sub (show k - 1 ≤ n by lia), Nat.cast_sub hk0] at hcast
     norm_num at hcast
     ring_nf at hcast ⊢
     exact hcast.symm
@@ -500,8 +499,7 @@ theorem eq_jacobiCoefficientPolynomial_of_derivative_recurrence
       | zero => exact hone
       | succ n ih =>
           let r := jacobiCoefficientRecurrenceDen (n + 1) a b
-          have hnReal : (1 : ℝ) ≤ n + 1 := by
-            exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
+          have hnReal : (1 : ℝ) ≤ n + 1 := by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
           have hrpos : 0 < r := by
             dsimp only [r, jacobiCoefficientRecurrenceDen]
             norm_num only [Nat.cast_add, Nat.cast_one]

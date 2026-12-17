@@ -129,8 +129,7 @@ theorem hermiteHomogeneous_zero_even_div_factorial (s : ℝ) (j : ℕ) :
             ((j.factorial : ℝ) * hermiteHomogeneous 0 s (2 * j)) := by ring
         _ = _ := by rw [ih]; ring
   have hj : (j.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-  have h₂j : ((2 * j).factorial : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (2 * j)
+  have h₂j : ((2 * j).factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero (2 * j)
   apply (div_eq_div_iff h₂j hj).mpr
   simpa only [mul_comm] using hm
 
@@ -357,10 +356,8 @@ theorem heatDiagonal_no_common_root_of_derivative {p q : ℝ[X]} {a c : ℝ}
     (hp : HasNonnegCoeffs p) (hp₀ : p.coeff 0 ≠ 0) (hc : 0 ≤ c) (t : ℝ) :
     ¬ ((heatDiagonal c p).IsRoot t ∧ (heatDiagonal c q).IsRoot t) := by
   rintro ⟨hpt, hqt⟩
-  have hc₀ : (heatDiagonal c p).coeff 0 ≠ 0 := by
-    rwa [heatDiagonal_coeff_zero]
-  have hpne : heatDiagonal c p ≠ 0 := by
-    exact fun he => hc₀ (by rw [he, coeff_zero])
+  have hc₀ : (heatDiagonal c p).coeff 0 ≠ 0 := by rwa [heatDiagonal_coeff_zero]
+  have hpne : heatDiagonal c p ≠ 0 := by exact fun he => hc₀ (by rw [he, coeff_zero])
   have ht := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hp.heatDiagonal hc)
     hc₀ t ((mem_roots hpne).mpr hpt)
   apply gaussianHeat_no_common_root_of_derivative hq hder

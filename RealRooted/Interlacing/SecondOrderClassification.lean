@@ -142,12 +142,10 @@ theorem exists_secondOrderMonomialDiscrim_neg_of_discrim_neg
   have hmain : |linear| + a ^ 2 < (-delta) * m :=
     by simpa [mul_comm] using (div_lt_iff₀ hdenom).mp hratio
   have hm_real : (1 : ℝ) ≤ m := hm_one.le
-  have hmul : (|linear| + a ^ 2) * m ≤ (-delta) * m ^ 2 := by
-    nlinarith
+  have hmul : (|linear| + a ^ 2) * m ≤ (-delta) * m ^ 2 := by nlinarith
   have ha_sq : 0 ≤ a ^ 2 := sq_nonneg a
   have habs : linear ≤ |linear| := le_abs_self linear
-  have hstrict : delta * (m : ℝ) ^ 2 + linear * m + a ^ 2 < 0 := by
-    nlinarith
+  have hstrict : delta * (m : ℝ) ^ 2 + linear * m + a ^ 2 < 0 := by nlinarith
   refine ⟨m, hm_pos, ?_⟩
   rw [secondOrderMonomialDiscrim]
   change (a + d * (m : ℝ)) ^ 2 -
@@ -211,8 +209,7 @@ theorem sum_sq_ge_card_and_sum_sq
     (Multiset.ofList positive)
   have htotal_le : positive.sum + negative.sum ≤ positive.sum := by linarith
   have hpos_sum : 0 < positive.sum := lt_of_lt_of_le hsum htotal_le
-  have hsquares : (positive.sum + negative.sum) ^ 2 ≤ positive.sum ^ 2 := by
-    nlinarith
+  have hsquares : (positive.sum + negative.sum) ^ 2 ≤ positive.sum ^ 2 := by nlinarith
   constructor
   · linarith
   · simpa using
@@ -648,8 +645,7 @@ theorem derivative_sub_leadingCoeffRatio_degree_leadingCoeff {p g : ℝ[X]}
     have hgcoeff : g.coeff (p.natDegree + 1) = g.leadingCoeff := by
       rw [← hdeg]
       rfl
-    rw [hgcoeff]
-    rw [show p.coeff p.natDegree = p.leadingCoeff by rfl]
+    rw [hgcoeff, show p.coeff p.natDegree = p.leadingCoeff by rfl]
     change (g.leadingCoeff * ((p.natDegree : ℝ) + 1) -
       beta * p.leadingCoeff) = (p.natDegree : ℝ) * g.leadingCoeff
     dsimp [beta]
@@ -728,10 +724,8 @@ private theorem iterateTDeriv_derivative_sub_ratio_interlaces {p g : ℝ[X]}
   have hGdeg : G.natDegree = g.natDegree := by simp [G]
   have hPlc : P.leadingCoeff = p.leadingCoeff := by simp [P]
   have hGlc : G.leadingCoeff = g.leadingCoeff := by simp [G]
-  have hPpos : HasPosLeadingCoeff P := by
-    simpa [HasPosLeadingCoeff, hPlc] using hp_pos
-  have hGpos : HasPosLeadingCoeff G := by
-    simpa [HasPosLeadingCoeff, hGlc] using hg_pos
+  have hPpos : HasPosLeadingCoeff P := by simpa [HasPosLeadingCoeff, hPlc] using hp_pos
+  have hGpos : HasPosLeadingCoeff G := by simpa [HasPosLeadingCoeff, hGlc] using hg_pos
   have hPGdeg : G.natDegree = P.natDegree + 1 := by rw [hPdeg, hGdeg, hdeg]
   have hpair : StrictInterl P G :=
     hpg.iterateTDeriv_common (-epsilon) g.natDegree
@@ -799,11 +793,9 @@ private theorem derivative_sub_leadingCoeffRatio_interl_of_natDegree_ne_zero
   have hdelta : Tendsto delta atTop (nhds 0) := by
     simpa [delta, one_div] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hneg_delta : Tendsto (fun M ↦ -(delta M)) atTop (nhds 0) := by
-    simpa using hdelta.neg
+  have hneg_delta : Tendsto (fun M ↦ -(delta M)) atTop (nhds 0) := by simpa using hdelta.neg
   have hPdeg (M : ℕ) : (P M).natDegree = p.natDegree := by simp [P]
-  have hGdeg (M : ℕ) : (G M).natDegree = p.natDegree + 1 := by
-    simp [G, hdeg]
+  have hGdeg (M : ℕ) : (G M).natDegree = p.natDegree + 1 := by simp [G, hdeg]
   have hPlc (M : ℕ) : (P M).leadingCoeff = p.leadingCoeff := by simp [P]
   have hGlc (M : ℕ) : (G M).leadingCoeff = g.leadingCoeff := by simp [G]
   have hHdata (M : ℕ) :

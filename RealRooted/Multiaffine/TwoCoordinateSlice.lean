@@ -136,9 +136,7 @@ theorem IsMultiaffine.twoCoordinateAffineSlice_eq {R σ : Type*}
   have hj := hP.eval_update_add_eq j
     (Function.update x i (x i + z 0)) (z 1)
   simp only [Function.update_of_ne (Ne.symm hij)] at hj
-  rw [hj]
-  rw [hP.eval_update_add_eq i x (z 0)]
-  rw [(hP.pderiv j).eval_update_add_eq i x (z 0)]
+  rw [hj, hP.eval_update_add_eq i x (z 0), (hP.pderiv j).eval_update_add_eq i x (z 0)]
   simp only [map_add, map_mul, eval_C, eval_X]
   ring
 

@@ -115,8 +115,7 @@ theorem chowPolynomial_geometricScale
   intro k hk
   rw [chowDerangement_geometricScale]
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  have hpow : c ^ (n - k) * c ^ k = c ^ n := by
-    rw [← pow_add, Nat.sub_add_cancel hkn]
+  have hpow : c ^ (n - k) * c ^ k = c ^ n := by rw [← pow_add, Nat.sub_add_cancel hkn]
   simp only [LowerTriangularMatrix.geometricScale_apply]
   change C (c ^ (n - k) * A n k) *
       (C (c ^ k) * chowDerangement A k) =

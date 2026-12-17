@@ -92,10 +92,8 @@ private theorem realRootedLevels_bounded_of_pos {φ : ℝ[X]}
         ha hlevelpos (by rwa [natDegree_sub_C])
     have hl : C t + (φ - C a) = φ - C (a - t) := by rw [map_sub]; ring
     have hu : (φ - C a) - C s = φ - C (a + s) := by rw [map_add]; ring
-    have hlow : a - t ∉ realRootedLevels φ := by
-      exact fun h => hbad ⟨hl.symm ▸ hne _, hl.symm ▸ h⟩
-    have hupp : a + s ∉ realRootedLevels φ := by
-      exact fun h => hbad' ⟨hu.symm ▸ hne _, hu.symm ▸ h⟩
+    have hlow : a - t ∉ realRootedLevels φ := by exact fun h => hbad ⟨hl.symm ▸ hne _, hl.symm ▸ h⟩
+    have hupp : a + s ∉ realRootedLevels φ := by exact fun h => hbad' ⟨hu.symm ▸ hne _, hu.symm ▸ h⟩
     have hi := ordConnected_realRootedLevels (by lia : φ.natDegree ≠ 0)
     constructor
     · refine ⟨a + s, fun r hr => ?_⟩

@@ -203,10 +203,8 @@ private lemma normalized_properties {φ : ℕ → ℝ} {u : ℝ}
   | succ n ih =>
     have habs := hφ (n + 1) (by lia)
     have hu : 0 < -u := by linarith [abs_nonneg (φ (n + 1))]
-    have hb : 0 < -(u + φ (n + 1)) / 2 := by
-      linarith [le_abs_self (φ (n + 1))]
-    have hba : -(u + φ (n + 1)) / 2 < -u := by
-      linarith [neg_abs_le (φ (n + 1))]
+    have hb : 0 < -(u + φ (n + 1)) / 2 := by linarith [le_abs_self (φ (n + 1))]
+    have hba : -(u + φ (n + 1)) / 2 < -u := by linarith [neg_abs_le (φ (n + 1))]
     have hclosed : ∀ r ∈ (normalized φ u n).roots, -1 ≤ r ∧ r < 0 :=
       fun r hr ↦ ⟨(ih.2.2.1.mem_of_mem_roots hr).1.le,
         (ih.2.2.1.mem_of_mem_roots hr).2⟩

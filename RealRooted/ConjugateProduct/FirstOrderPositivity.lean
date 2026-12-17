@@ -109,8 +109,7 @@ private theorem exists_pos_posDef_add_smul {G L : Matrix ι ι 𝕜}
     change ‖‖x‖⁻¹ • x‖ = 1
     rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hxnorm.ne']
   have hp := hkey _ hs
-  rw [← re_quadratic_add_smul] at hp
-  rw [re_quadratic_smul] at hp
+  rw [← re_quadratic_add_smul, re_quadratic_smul] at hp
   exact pos_of_mul_pos_right hp (sq_nonneg _)
 
 /-- The constant term and its kernel completely determine whether an affine

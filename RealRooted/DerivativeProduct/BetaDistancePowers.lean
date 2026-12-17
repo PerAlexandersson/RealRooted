@@ -155,8 +155,7 @@ private theorem betaReference_distance_sum_le {β : ℝ} (hβ : 0 < β) (fs : Li
   | cons f fs ih =>
     have ht := fun g hm => hf g (List.mem_cons_of_mem f hm)
     have hdt := fun g hm => hdeg g (List.mem_cons_of_mem f hm)
-    have hdpos : (1 : ℝ) ≤ f.natDegree := by
-      exact_mod_cast Nat.pos_of_ne_zero (hdeg f (by simp))
+    have hdpos : (1 : ℝ) ≤ f.natDegree := by exact_mod_cast Nat.pos_of_ne_zero (hdeg f (by simp))
     have hpos : 0 ≤ β + f.natDegree - 1 := by linarith
     have hd := mul_le_mul_of_nonneg_left
       (rootDistance_le_degree (hf f (by simp))

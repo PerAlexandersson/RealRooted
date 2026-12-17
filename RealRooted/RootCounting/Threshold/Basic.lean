@@ -93,8 +93,7 @@ theorem sign_of_dominant {p : K[X]} {s : K} (hs : 0 < s) {j N : ℕ}
           = p.coeff j * ((-1 : K) ^ j * (-s) ^ j) := by ring
       _ = p.coeff j * ((-1 : K) * (-s)) ^ j := by rw [mul_pow]
       _ = p.coeff j * s ^ j := by rw [show ((-1 : K) * (-s)) = s by ring]
-  have hpow : |(-1 : K) ^ j| = 1 := by
-    rw [abs_pow, abs_neg, abs_one, one_pow]
+  have hpow : |(-1 : K) ^ j| = 1 := by rw [abs_pow, abs_neg, abs_one, one_pow]
   have hkey : |(-1 : K) ^ j * ∑ k ∈ (Finset.range N).erase j, p.coeff k * (-s) ^ k|
       < p.coeff j * s ^ j := by
     rw [abs_mul, hpow, one_mul]

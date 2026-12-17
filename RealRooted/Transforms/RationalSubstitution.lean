@@ -171,8 +171,7 @@ theorem rationalSubstitution_ne_zero {A B p : ℝ[X]} (hp : p ≠ 0)
     (hratio : HasNonconstantRatio A B) :
     rationalSubstitution A B p ≠ 0 := by
   intro hzero
-  have hmap : (rationalSubstitution A B p).map Complex.ofRealHom = 0 := by
-    simp [hzero]
+  have hmap : (rationalSubstitution A B p).map Complex.ofRealHom = 0 := by simp [hzero]
   rw [map_rationalSubstitution Complex.ofRealHom Complex.ofRealHom.injective,
     rationalSubstitution_complex_eq_prod] at hmap
   have hpmap : p.map Complex.ofRealHom ≠ 0 :=
@@ -213,8 +212,7 @@ private theorem complex_fiber_natDegree_ne_zero_of_im_ne_zero
     exact h.resolve_left hz
   have hAcoeff (n : ℕ) (hn : 0 < n) : A.coeff n = 0 := by
     have h := hcoeff n hn
-    have h' : (A.coeff n : ℂ) = 0 := by
-      simpa [F, hBcoeff n hn] using h
+    have h' : (A.coeff n : ℂ) = 0 := by simpa [F, hBcoeff n hn] using h
     exact Complex.ofReal_injective h'
   have hAdegree : A.natDegree = 0 := by
     apply Nat.eq_zero_of_le_zero
@@ -286,8 +284,7 @@ private theorem splits_of_rationalSubstitution_splits
     simpa [F, Polynomial.IsRoot.def] using hw
   have hBeval : (B.map Complex.ofRealHom).eval w ≠ 0 := by
     intro hBzero
-    have hAzero : (A.map Complex.ofRealHom).eval w = 0 := by
-      simpa [hBzero] using hFeval
+    have hAzero : (A.map Complex.ofRealHom).eval w = 0 := by simpa [hBzero] using hFeval
     rcases Polynomial.aeval_ne_zero_of_isCoprime hcopmap w with hA | hB'
     · exact hA (by simpa [Polynomial.aeval_def] using hAzero)
     · exact hB' (by simpa [Polynomial.aeval_def] using hBzero)

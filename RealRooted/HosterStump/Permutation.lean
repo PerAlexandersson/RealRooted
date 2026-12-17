@@ -69,8 +69,7 @@ theorem descentSet_decomposeFin'Symm {n : ℕ} (i : Fin (n + 2)) (σ : Equiv.Per
     simp only [h0, or_false, h1]
     split_ifs <;> simp_all
   | succ m =>
-    have h0 : (m + 1) ∉ (if (σ 0 : ℕ) < i then ({0} : Finset ℕ) else ∅) := by
-      split_ifs <;> simp
+    have h0 : (m + 1) ∉ (if (σ 0 : ℕ) < i then ({0} : Finset ℕ) else ∅) := by split_ifs <;> simp
     have key : ∀ j : Fin n,
         Equiv.Perm.decomposeFin'Symm i σ j.succ.succ <
             Equiv.Perm.decomposeFin'Symm i σ j.succ.castSucc ↔
@@ -274,8 +273,7 @@ example : desCount 3 1 {0, 2} = 1 := by decide
 example : desCount 3 3 {0, 1, 2} = 1 := by decide
 
 example : refinedPerm 2 1 ∅ {0, 1} = C 2 * X := by
-  rw [refinedPerm_eq_refined (by lia)]
-  rw [map_ofNat C 2, two_mul]
+  rw [refinedPerm_eq_refined (by lia), map_ofNat C 2, two_mul]
   simp [refined, mem_shiftDown]
 
 example : refinedPerm 3 2 ∅ (Finset.range 3) = 2 * X + 2 * X ^ 2 := by

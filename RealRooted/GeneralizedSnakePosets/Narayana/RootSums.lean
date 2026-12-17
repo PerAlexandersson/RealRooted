@@ -80,8 +80,7 @@ theorem auxiliaryGPencil_leadingCoeff_of_narayanaRecurrence
   simp only [coeff_add, coeff_C_mul]
   have hXGprevLead : (X * FiniteSkewBoard.rookSum (m - 1)).coeff (m - 1) =
       ((m - 1 : ℕ) : ℝ) := by
-    rw [show m - 1 = (m - 2) + 1 by lia, coeff_X_mul]
-    rw [show m - 2 + 1 = m - 1 by lia]
+    rw [show m - 1 = (m - 2) + 1 by lia, coeff_X_mul, show m - 2 + 1 = m - 1 by lia]
     simpa only [show m - 1 - 1 = m - 2 by lia] using
       auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (m - 1) (by lia)
   rw [hXGprevLead,
@@ -190,8 +189,7 @@ theorem shiftedDifferenceInterlacing_modified_roots_sum_le_of_recurrence_of_thre
       V.nextCoeff =
         (m + 1 : ℝ) * m * (m - 1) / 3 +
           lam * m * (m - 1) * (m - 2) / 3 + nu * (m - 1) := by
-    rw [nextCoeff_of_natDegree_pos (by rw [hVdeg]; lia), hVdeg]
-    rw [show m - 1 - 1 = m - 2 by lia]
+    rw [nextCoeff_of_natDegree_pos (by rw [hVdeg]; lia), hVdeg, show m - 1 - 1 = m - 2 by lia]
     dsimp [V]
     rw [show
         (C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) =

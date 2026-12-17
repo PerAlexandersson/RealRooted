@@ -69,8 +69,7 @@ private lemma sum_pow_three_le {s : Finset ι} {f : ι → ℝ} (hs : 2 ≤ #s)
     have h := card_mul_sq_le_card_sub_one_mul_sum_sq hs hf hi
     rw [h₂] at h
     have h' : f i ^ 2 ≤ (((#s : ℝ) - 1) * a) ^ 2 := by
-      have : (#s : ℝ) * (f i ^ 2 - (((#s : ℝ) - 1) * a) ^ 2) ≤ 0 := by
-        nlinarith
+      have : (#s : ℝ) * (f i ^ 2 - (((#s : ℝ) - 1) * a) ^ 2) ≤ 0 := by nlinarith
       nlinarith
     exact (abs_le_of_sq_le_sq' h' (by nlinarith)).2
   have hsum : 0 ≤ ∑ i ∈ s, (f i + a) ^ 2 * (((#s : ℝ) - 1) * a - f i) :=
@@ -104,8 +103,7 @@ private lemma sq_sum_pow_three_le_of_sum_eq_zero_of_two_le {s : Finset ι}
   have ha : 0 ≤ a := Real.sqrt_nonneg _
   have haa : a ^ 2 = S₂ / ((#s : ℝ) * ((#s : ℝ) - 1)) :=
     Real.sq_sqrt (div_nonneg hS₂ hpos.le)
-  have hscale : S₂ = (#s : ℝ) * ((#s : ℝ) - 1) * a ^ 2 := by
-    rw [haa, mul_div_cancel₀ _ hpos.ne']
+  have hscale : S₂ = (#s : ℝ) * ((#s : ℝ) - 1) * a ^ 2 := by rw [haa, mul_div_cancel₀ _ hpos.ne']
   have hu := sum_pow_three_le hs hf a ha hscale
   have hl := sum_pow_three_le (f := fun i ↦ -f i) hs (by simp [hf]) a ha (by
     simpa using hscale)

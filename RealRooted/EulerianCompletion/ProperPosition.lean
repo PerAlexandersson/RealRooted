@@ -29,8 +29,7 @@ theorem loweringEulerStep_strictInterl_self_of_reflect {M : ℕ} {p : ℝ[X]}
     (hsym : p.reflect M = p) :
     StrictInterl (loweringEulerStep M p) p := by
   have hp0 : p ≠ 0 := fun hzero ↦ hconst (by simp [hzero])
-  have hshift : 2 ≤ (reciprocalShift M p).natDegree := by
-    rwa [reciprocalShift, hsym, hpdeg]
+  have hshift : 2 ≤ (reciprocalShift M p).natDegree := by rwa [reciprocalShift, hsym, hpdeg]
   have hpolar : StrictInterl (polarTheta M p) p :=
     strictInterl_polarTheta_self hp hpdeg.le (by lia)
   have hderiv : StrictInterl p.derivative p :=

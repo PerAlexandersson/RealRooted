@@ -48,8 +48,7 @@ private def cubePoly (n : ℕ) : ℝ[X] :=
 
 private lemma coeff_cubePoly_of_le {n k : ℕ} (hk : k ≤ n) :
     (cubePoly n).coeff k = (Nat.choose n k : ℝ) ^ 3 := by
-  rw [cubePoly, coeff_schurSzegoComp_of_le hk]
-  rw [coeff_narayanaPolynomial_of_le hk]
+  rw [cubePoly, coeff_schurSzegoComp_of_le hk, coeff_narayanaPolynomial_of_le hk]
   simp only [narayanaTransformCoeff, add_zero, zero_add, Nat.choose_self, Nat.cast_one,
     div_one]
   grind

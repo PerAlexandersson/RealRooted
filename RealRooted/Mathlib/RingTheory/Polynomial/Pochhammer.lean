@@ -79,8 +79,7 @@ theorem descPochhammerRatio_two_mul {R : Type*} [Field R] [CharZero R]
   change ((4 : R) ^ i * 4 ^ j * a * b) /
       (((4 : R) ^ i * ai * bi) * (4 ^ j * aj * bj)) =
     a / (ai * aj) * (b / (bi * bj))
-  have hfour : (4 : R) ^ i * 4 ^ j ≠ 0 := by
-    apply mul_ne_zero <;> apply pow_ne_zero <;> norm_num
+  have hfour : (4 : R) ^ i * 4 ^ j ≠ 0 := by apply mul_ne_zero <;> apply pow_ne_zero <;> norm_num
   calc
     _ = ((4 : R) ^ i * 4 ^ j * (a * b)) /
         ((4 : R) ^ i * 4 ^ j * ((ai * bi) * (aj * bj))) := by ring

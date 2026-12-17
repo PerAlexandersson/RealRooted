@@ -341,8 +341,7 @@ theorem branchedWeight_nonneg {a₁ a₂ b₁ b₂ : ℝ}
   | 1 => simp [branchedWeight]
   | 2 => dsimp [branchedWeight]; positivity
   | j + 3 =>
-      have hd₅ : 0 ≤ b₁ - a₂ + (j / 6 : ℕ) + 1 := by
-        linarith [Nat.cast_nonneg (α := ℝ) (j / 6)]
+      have hd₅ : 0 ≤ b₁ - a₂ + (j / 6 : ℕ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) (j / 6)]
       dsimp only [branchedWeight]
       split <;> positivity
 
@@ -360,8 +359,7 @@ theorem branchedWeight_pos {a₁ a₂ b₁ b₂ : ℝ}
   | 1 => lia
   | 2 => dsimp [branchedWeight]; positivity
   | j + 3 =>
-      have hd₅ : 0 < b₁ - a₂ + (j / 6 : ℕ) + 1 := by
-        linarith [Nat.cast_nonneg (α := ℝ) (j / 6)]
+      have hd₅ : 0 < b₁ - a₂ + (j / 6 : ℕ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) (j / 6)]
       dsimp only [branchedWeight]
       split <;> positivity
 

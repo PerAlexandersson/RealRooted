@@ -88,8 +88,7 @@ theorem IsRealRootedIn.betaProduct_one_Ioo {f g : ℝ[X]}
   have hrr := (mem_roots hout.ne_zero).mp hr
   have hloc := hout.mem_of_mem_roots hr
   have hn (e : ℝ) (he : e = -1 ∨ e = 0) : (betaProduct 1 f g).eval e ≠ 0 := by
-    have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by
-      rcases he with rfl | rfl <;> norm_num
+    have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with rfl | rfl <;> norm_num
     rw [betaProduct, eval_derivProduct_of_eval_eq_zero hw, betaCoeff_zero, one_mul]
     apply mul_ne_zero
     · intro h
@@ -127,8 +126,7 @@ theorem hasSimpleRoots_sub_C_of_mem_Ioo {g : ℝ[X]} {a b r : ℝ}
     (show (g - C b).eval x ≠ 0 by simp only [eval_sub, eval_C, hxval]; linarith [hr.2])
   simp only [derivative_sub, derivative_C, sub_zero, eval_sub, eval_C, hxval, hzero,
     zero_pow, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true] at h1 h2
-  have hdd : g.derivative.derivative.eval x < 0 := by
-    nlinarith [hr.1]
+  have hdd : g.derivative.derivative.eval x < 0 := by nlinarith [hr.1]
   nlinarith [hr.2]
 
 private theorem not_isRoot_sub_C_at_endpoint {g : ℝ[X]} {a b r e : ℝ}

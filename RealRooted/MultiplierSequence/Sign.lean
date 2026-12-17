@@ -45,8 +45,7 @@ theorem IsMultiplierSequence.parity_mul_nonneg
   let delta := fun j => gamma (j + k)
   let even := fun j => delta (2 * j)
   let q := diagonalOperator even ((X - 1) ^ m)
-  have hdelta : IsMultiplierSequence delta := by
-    simpa [delta] using hgamma.shift k
+  have hdelta : IsMultiplierSequence delta := by simpa [delta] using hgamma.shift k
   have hinput : ((X ^ 2 - 1 : ℝ[X]) ^ m) =
       expand ℝ 2 ((X - 1) ^ m) := by
     rw [map_pow]
@@ -57,10 +56,8 @@ theorem IsMultiplierSequence.parity_mul_nonneg
     rw [hinput]
     exact expand_diagonalOperator_mul delta (by norm_num) ((X - 1) ^ m)
   have hp : (((X ^ 2 - 1 : ℝ[X])) ^ m).Splits := by
-    have hminus : ((X - 1 : ℝ[X])).Splits := by
-      simpa using Polynomial.Splits.X_sub_C (1 : ℝ)
-    have hplus : ((X + 1 : ℝ[X])).Splits := by
-      simpa using Polynomial.Splits.X_sub_C (-1 : ℝ)
+    have hminus : ((X - 1 : ℝ[X])).Splits := by simpa using Polynomial.Splits.X_sub_C (1 : ℝ)
+    have hplus : ((X + 1 : ℝ[X])).Splits := by simpa using Polynomial.Splits.X_sub_C (-1 : ℝ)
     rw [show (X ^ 2 - 1 : ℝ[X]) = (X - 1) * (X + 1) by ring]
     exact (hminus.mul hplus).pow m
   rcases hdelta.diagonalOperator_eq_zero_or_splits hp with hzero | hsplits
@@ -98,8 +95,7 @@ theorem IsMultiplierSequence.parity_mul_nonneg
         Nat.add_comm]
     have hqdeg : q.natDegree = m :=
       natDegree_eq_of_le_of_coeff_ne_zero hqdeg_le (hqcoeffm.trans_ne hkm)
-    have hqlead : q.leadingCoeff = gamma (k + 2 * m) := by
-      rw [leadingCoeff, hqdeg, hqcoeffm]
+    have hqlead : q.leadingCoeff = gamma (k + 2 * m) := by rw [leadingCoeff, hqdeg, hqcoeffm]
     have hqcoeff0 : q.coeff 0 = gamma k * (-1 : ℝ) ^ m := by
       simp [q, even, delta, coeff_diagonalOperator, hbase0]
     have hprod : 0 ≤ q.roots.prod := Multiset.prod_nonneg hroots
@@ -195,8 +191,7 @@ theorem IsMultiplierSequence.exists_pf_sign_normalization
       · simpa [pow_succ, pow_mul] using hodd a
   · left
     right
-    have hmult : IsMultiplierSequence (fun k => -gamma k) := by
-      simpa using hgamma.const_mul (-1)
+    have hmult : IsMultiplierSequence (fun k => -gamma k) := by simpa using hgamma.const_mul (-1)
     exact hmult.toPF fun k => by
       obtain ⟨a, rfl | rfl⟩ := Nat.even_or_odd' k
       · simpa using heven a

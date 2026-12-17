@@ -51,8 +51,7 @@ private theorem parameter_crossing {n : ℕ} (h : Fin n → ℕ) (hh : Monotone 
     have hk' : k < n := lt_trans hk j.isLt
     have hks : k + 1 < n := by lia
     have hmono := hh (show (⟨k, hk'⟩ : Fin n) ≤ ⟨k + 1, hks⟩ by simp)
-    have hmono' : (h ⟨k, hk'⟩ : ℤ) ≤ (h ⟨k + 1, hks⟩ : ℤ) := by
-      exact_mod_cast hmono
+    have hmono' : (h ⟨k, hk'⟩ : ℤ) ≤ (h ⟨k + 1, hks⟩ : ℤ) := by exact_mod_cast hmono
     dsimp [f]
     simp only [dite_eq_left hk', dite_eq_left hks]
     change -((h ⟨k + 1, hks⟩ : ℤ) - (k + 1 : ℕ)) ≤

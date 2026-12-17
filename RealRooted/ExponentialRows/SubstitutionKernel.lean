@@ -210,8 +210,7 @@ theorem exponentialKernelRow_one_of_ode {B : PowerSeries ℝ} {a b l : ℝ}
   rw [factorialCoeff_derivative, factorialCoeff_add, factorialCoeff_add,
     factorialCoeff_C_mul, factorialCoeff_C_mul, factorialCoeff_C_mul,
     factorialCoeff_parameterDerivative] at h
-  have hz : factorialCoeff (PowerSeries.X * exponentialKernel B) 0 = 0 := by
-    simp [factorialCoeff]
+  have hz : factorialCoeff (PowerSeries.X * exponentialKernel B) 0 = 0 := by simp [factorialCoeff]
   change exponentialKernelRow B 1 = _ at h
   have hk0 : factorialCoeff (exponentialKernel B) 0 = 1 := exponentialKernelRow_zero hB
   simpa only [hk0, hz, derivative_one, mul_one, mul_zero, add_zero] using h
@@ -306,8 +305,7 @@ theorem exponentialSubstitution_coeff_kernel_X (P : PowerSeries ℝ) :
   intro k
   rw [PowerSeries.coeff_mk, exponentialKernel_X, PowerSeries.coeff_rescale,
     PowerSeries.coeff_exp]
-  rw [rat_factorial_inv]
-  rw [mul_comm, Polynomial.linearMap_C_mul]
+  rw [rat_factorial_inv, mul_comm, Polynomial.linearMap_C_mul]
   change C ((k.factorial : ℝ)⁻¹) *
     basisTransform (exponentialKernelRow P) (X ^ k) = _
   rw [basisTransform_X_pow, exponentialKernelRow, factorialCoeff,

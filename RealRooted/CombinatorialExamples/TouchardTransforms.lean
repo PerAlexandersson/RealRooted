@@ -41,8 +41,7 @@ theorem eq_touchard_comp_X_add_C_of_recurrence
     (n : ℕ) :
     P n = (touchard n).comp (X + C r) := by
   let Q : ℕ → ℝ[X] := fun m ↦ (touchard m).comp (X + C r)
-  have hQzero : Q 0 = 1 := by
-    simp [Q, touchard_zero]
+  have hQzero : Q 0 = 1 := by simp [Q, touchard_zero]
   have hQrec : ∀ m : ℕ,
       Q (m + 1) = (X + C r) * (Q m + (Q m).derivative) := by
     intro m

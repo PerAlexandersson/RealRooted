@@ -59,8 +59,7 @@ theorem Compatible.hasCommonInterleaver_derivProductPowMap {w g : ℝ[X]} {c : �
       StrictInterl (derivProductPowMap w c g f) H := by
     have h := hf.C_mul_left hL
     have hid : C L * T f = derivProductPowMap w c g f := by
-      rw [hTapply]
-      rw [← mul_assoc, ← map_mul, mul_inv_cancel₀ hL, map_one, one_mul]
+      rw [hTapply, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hL, map_one, one_mul]
     rwa [hid] at h
   refine ⟨H, ?_⟩
   intro f hf

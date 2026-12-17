@@ -284,8 +284,7 @@ theorem msymmCoeff_esymmPart_conjugate_self
   let s : Sym (Fin q) n :=
     ⟨Finsupp.toMultiset d,
       Finsupp.card_toMultiset d |>.trans hdSum⟩
-  have hsCount (i : Fin q) : s.1.count i = lambda.part i := by
-    simp [s, hdeg]
+  have hsCount (i : Fin q) : s.1.count i = lambda.part i := by simp [s, hdeg]
   have hsShape : Nat.Partition.ofSym s = lambda :=
     ofSym_eq_of_count_eq_part lambda hlambda s hsCount
   have hcoeff := msymmCoeff_eq_coeff
@@ -357,8 +356,7 @@ theorem esymmPart_conjugate_eq_msymm_add_lower
   let f := fun mu : N.Partition =>
     msymmCoeff (esymmPart (Fin q) R lambda.conjugate) mu •
       msymm (Fin q) R mu
-  have hlmem : lambda ∈ Nat.Partition.dominanceDownset lambda := by
-    simp
+  have hlmem : lambda ∈ Nat.Partition.dominanceDownset lambda := by simp
   calc
     esymmPart (Fin q) R lambda.conjugate =
         ∑ mu ∈ Nat.Partition.dominanceDownset lambda, f mu :=

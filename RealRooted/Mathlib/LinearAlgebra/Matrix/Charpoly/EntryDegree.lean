@@ -71,8 +71,7 @@ theorem natDegree_charpoly_coeff_le_of_entry {R : Type*} [CommRing R] {d k : ℕ
       k * (d - j) := by
     refine natDegree_sum_le_of_forall_le _ _ ?_
     intro s hs
-    have hcard : Fintype.card s = d - j := by
-      simpa using (Finset.mem_powersetCard.mp hs).2
+    have hcard : Fintype.card s = d - j := by simpa using (Finset.mem_powersetCard.mp hs).2
     refine (natDegree_det_le_of_entry_le _ k ?_).trans_eq ?_
     · exact fun i l => hM i l
     · rw [hcard, mul_comm]

@@ -322,10 +322,8 @@ theorem mem_embeddedParkingFunctions_iff_isParkingWord {n : ℕ}
     have hs_subset : s ⊆ Finset.univ := by
       intro i _
       simp
-    have hsle : s.card ≤ n + 1 := by
-      simpa using Finset.card_le_card hs_subset
-    have hsge : n + 1 ≤ s.card := by
-      simpa [s] using hw (n + 1) le_rfl
+    have hsle : s.card ≤ n + 1 := by simpa using Finset.card_le_card hs_subset
+    have hsge : n + 1 ≤ s.card := by simpa [s] using hw (n + 1) le_rfl
     have hseq : s = Finset.univ :=
       Finset.eq_of_subset_of_card_le hs_subset (by simpa using hsge)
     have hlt : ∀ i : Fin (n + 1), (w i).val < n + 1 := by

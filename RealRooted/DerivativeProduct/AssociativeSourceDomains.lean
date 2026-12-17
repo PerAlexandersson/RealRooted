@@ -41,8 +41,7 @@ theorem betaProduct_isRealRootedIn_enclosing_Icc {β A B : ℝ} (hβ : 0 < β)
     (fun x hx ↦ ?_) (hf.mono (Icc_subset_Icc hA hB)) hg hs.ne_zero hs.splits
   have hw : ¬ (X * (X + 1) : ℝ[X]).eval x ≤ 0 := by
     intro hn
-    have hm : x ∈ Icc (-1 : ℝ) 0 := by
-      rwa [← setOf_eval_X_mul_X_add_one_nonpos]
+    have hm : x ∈ Icc (-1 : ℝ) 0 := by rwa [← setOf_eval_X_mul_X_add_one_nonpos]
     exact hx ⟨hA.trans hm.1, hm.2.trans hB⟩
   exact (lt_of_not_ge hw).le
 

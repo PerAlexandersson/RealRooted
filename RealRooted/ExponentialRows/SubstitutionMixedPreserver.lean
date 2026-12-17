@@ -60,8 +60,7 @@ theorem interl_map_applyDifferential_of_mixed_symbol
   let H := T (applyAsDifferentialOperator (X * Φ.derivative) p)
   have hHnn : HasNonnegCoeffs H := hTnn _
     (hasNonnegCoeffs_applyAsDifferentialOperator hΦ.derivative.X_mul hp.hasNonnegCoeffs)
-  have htheta : T (X * p.derivative) = X * H := by
-    rw [hstep, applyDifferential_derivative]
+  have htheta : T (X * p.derivative) = X * H := by rw [hstep, applyDifferential_derivative]
   have hthetadeg : (X * p.derivative).natDegree ≤ D :=
     (natDegree_theta_le p).trans hpdeg
   have hHpf : IsPFPolynomial H := by
@@ -237,8 +236,7 @@ theorem isPFPolynomial_map_and_strictInterl_of_mixed_symbol
         nlinarith
       have H := hfactor hv hv0 (by lia) (-u) hu'
       have hs : (T q).Splits := by
-        have hvfac : q = (X + C (-u)) * v := by
-          simpa only [sub_eq_add_neg, map_neg] using hfac
+        have hvfac : q = (X + C (-u)) * v := by simpa only [sub_eq_add_neg, map_neg] using hfac
         rw [hvfac]
         exact H.2.1.2
       exact IsPFPolynomial.of_realRooted_nonneg (hTnn q hqpf.hasNonnegCoeffs) hs

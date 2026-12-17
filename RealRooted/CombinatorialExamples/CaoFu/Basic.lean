@@ -89,8 +89,7 @@ theorem lowerPolynomial_natDegree_le (n : ℕ) : (lowerPolynomial n).natDegree �
 theorem reflect_middle (n : ℕ) (a : ℝ) :
     (C a * X ^ (n + 1)).reflect (2 * (n + 1)) = C a * X ^ (n + 1) := by
   have h : 2 * (n + 1) - (n + 1) = n + 1 := by lia
-  rw [reflect_C_mul_X_pow, revAt_le (by lia)]
-  rw [h]
+  rw [reflect_C_mul_X_pow, revAt_le (by lia), h]
 
 /-- The explicit crown formula is reciprocal. -/
 theorem crownPolynomial_reflect (n : ℕ) :
@@ -111,8 +110,7 @@ theorem crownPolynomial_natDegree_le (n : ℕ) :
 
 /-- The crown formula has constant coefficient one. -/
 @[simp] theorem crownPolynomial_coeff_zero (n : ℕ) : (crownPolynomial n).coeff 0 = 1 := by
-  have hlow : (lowerPolynomial n).coeff 0 = 1 := by
-    simp [lowerPolynomial]
+  have hlow : (lowerPolynomial n).coeff 0 = 1 := by simp [lowerPolynomial]
   have hhigh : (lowerPolynomial n).coeff (2 * (n + 1)) = 0 :=
     coeff_eq_zero_of_natDegree_lt ((lowerPolynomial_natDegree_le n).trans_lt (by lia))
   simp [crownPolynomial, coeff_reflect, hlow, hhigh]

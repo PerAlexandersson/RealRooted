@@ -44,8 +44,7 @@ theorem pureLag_eq_of_mul_generatingSeries_eq {R : Type*} [CommRing R]
       rw [Finset.mem_range, not_lt] at hjsmall
       lia
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hDdeg.symm ▸ hj), zero_mul]
-  rw [← hsubset, Finset.sum_range_succ'] at hcoeff
-  rw [hD0, one_mul] at hcoeff
+  rw [← hsubset, Finset.sum_range_succ', hD0, one_mul] at hcoeff
   linear_combination hcoeff
 
 /-- Before the numerator vanishes, coefficient extraction gives its exact
@@ -71,8 +70,7 @@ theorem pureLag_add_sum_eq_coeff_of_mul_generatingSeries_eq
       rw [Finset.mem_range, not_lt] at hjsmall
       lia
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hDdeg.symm ▸ hj), zero_mul]
-  rw [← hsubset, Finset.sum_range_succ'] at hcoeff
-  rw [hD0, one_mul] at hcoeff
+  rw [← hsubset, Finset.sum_range_succ', hD0, one_mul] at hcoeff
   simpa [add_comm] using hcoeff
 
 /-- A numerator of degree below the denominator order gives the homogeneous
@@ -131,8 +129,7 @@ theorem pureLag_zero_ne_of_mul_generatingSeries_eq {R : Type*} [CommRing R]
   have hdefect := pureLag_add_sum_eq_coeff_of_mul_generatingSeries_eq
     P D N q 0 hD0 hDdeg hgen
   simp only [zero_add] at hdefect
-  have hcoeff : N.coeff q = N.leadingCoeff := by
-    rw [leadingCoeff, hNdeg]
+  have hcoeff : N.coeff q = N.leadingCoeff := by rw [leadingCoeff, hNdeg]
   rw [hcoeff] at hdefect
   intro heq
   apply hNlead
@@ -175,8 +172,7 @@ theorem exists_natDegree_lt_and_mul_generatingSeries_eq_of_pureLag
           rw [Finset.mem_range, not_lt] at hjsmall
           lia
         rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hQdeg.trans_lt hj), zero_mul]
-      rw [← hsubset, Finset.sum_range_succ', hQ0, one_mul]
-      rw [add_comm q n]
+      rw [← hsubset, Finset.sum_range_succ', hQ0, one_mul, add_comm q n]
       simp only [Nat.sub_zero]
       rw [hrec n]
       simp
@@ -309,10 +305,8 @@ theorem natDegree_lt_of_full_coprime_mul_generatingSeries_eq
     have hcoeff := congrArg (fun f : K[X] => f.coeff 0) hQC
     rw [mul_coeff_zero, hQ0, hD0, one_mul] at hcoeff
     exact hcoeff.symm
-  have hC : C = 1 := by
-    rw [eq_C_of_natDegree_eq_zero hCdeg, hC0, C_1]
-  have hQD : Q = D := by
-    rw [hQC, hC, mul_one]
+  have hC : C = 1 := by rw [eq_C_of_natDegree_eq_zero hCdeg, hC0, C_1]
+  have hQD : Q = D := by rw [hQC, hC, mul_one]
   rw [hQD] at hQgen
   have hMNPowerSeries : (M : PowerSeries K) = (N : PowerSeries K) :=
     hQgen.symm.trans hDgen
@@ -356,8 +350,7 @@ theorem not_exists_pureLag_of_full_coprime_mul_generatingSeries_eq
     rw [← hDdeg]
     exact natDegree_le_of_coprime_mul_generatingSeries_eq
       P D N Q M hcoprime hQ0 hDgen hQgen
-  have hMdegQ : M.natDegree < Q.natDegree := by
-    rwa [hQeq]
+  have hMdegQ : M.natDegree < Q.natDegree := by rwa [hQeq]
   have hlt := natDegree_lt_of_full_coprime_mul_generatingSeries_eq
     P D N Q M q hcoprime hD0 hQ0 hDdeg hNdeg hMdegQ hDgen hQgen
   exact (Nat.not_lt_of_ge hQdeg) hlt

@@ -104,8 +104,7 @@ theorem hasSimpleRoots_of_average_roots {w s : ι → ℝ} {a b : ℝ} {q : ℝ[
   by_contra hsimple
   have hx2 : 2 ≤ q.rootMultiplicity x := by lia
   obtain ⟨v, hqv⟩ := (le_rootMultiplicity_iff hq).mp hx2
-  have hv : v ≠ 0 := by
-    exact fun hv0 => hq (by rw [hqv, hv0, mul_zero])
+  have hv : v ≠ 0 := by exact fun hv0 => hq (by rw [hqv, hv0, mul_zero])
   have hdeg : 2 + v.natDegree = q.natDegree := by
     rw [hqv, natDegree_mul (pow_ne_zero 2 (X_sub_C_ne_zero x)) hv,
       natDegree_pow, natDegree_X_sub_C]

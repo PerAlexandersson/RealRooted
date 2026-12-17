@@ -198,8 +198,7 @@ theorem rightClosedIntervalRootData_of_one_sub_X_mul_eq_C_mul
     rw [show (1 - X : ℝ[X]) = -(X - 1) by ring, Polynomial.natDegree_neg]
     simpa using (Polynomial.natDegree_X_sub_C (R := ℝ) 1)
   have hone_sub_splits : (1 - X : ℝ[X]).Splits := by
-    have hlinear : (X - 1 : ℝ[X]).Splits := by
-      simpa using (Polynomial.Splits.X_sub_C (1 : ℝ))
+    have hlinear : (X - 1 : ℝ[X]).Splits := by simpa using (Polynomial.Splits.X_sub_C (1 : ℝ))
     rw [show (1 - X : ℝ[X]) = -(X - 1) by ring]
     exact hlinear.neg
   have hproduct_splits : ((1 - X) * f).Splits :=
@@ -575,8 +574,7 @@ theorem consecutive_signedTriangleFamily_strictInterlSameDegree
     have hrH : H.IsRoot r := by
       rw [Polynomial.IsRoot.def]
       exact (mul_eq_zero.mp hrelation.symm).resolve_left hfactor
-    have hr_insert : (insertionOperator a b H).IsRoot r := by
-      rwa [← hhorizontal]
+    have hr_insert : (insertionOperator a b H).IsRoot r := by rwa [← hhorizontal]
     exact insertionOperator_no_common_root a b
       (fun x hx => hH_data.roots_mem_Ioo x
         ((mem_roots (hH_data.ne_zero)).mpr hx))
