@@ -214,7 +214,8 @@ theorem amplitude_eq_lower_mul_upper (g : ℕ → K) (n k : ℕ) (hk : k < n)
     have hlt : g k < g (k + 1 + j) :=
       hstrict k (k + 1 + j) (by lia) hfuture
     have hgj : 0 < g (k + 1 + j) := hpos _ hfuture
-    rw [abs_of_pos, sub_pos]
+    rw [abs_of_pos]
+    rw [sub_pos]
     exact (div_lt_one hgj).mpr hlt
 
 end

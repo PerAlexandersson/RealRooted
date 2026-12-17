@@ -814,7 +814,8 @@ theorem exists_orderTwoBasis_finite_cap_counterexample (N : ℕ) :
     by_cases hk : k ≤ n / 2
     · exact (hcrows n (Finset.mem_range.mpr (by lia)) k
         (Finset.mem_range.mpr (by lia))).le
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt, orderTwoBasis_one_natDegree]
+    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt]
+      rw [orderTwoBasis_one_natDegree]
       exact lt_of_not_ge hk
   refine ⟨c, hc, ?_, ?_⟩
   · intro p hp hpdeg

@@ -144,7 +144,8 @@ theorem MvPolynomial.IsRayleigh.mvRealStableOrZero_of_allCombo_specializeZero_pd
                   exact
                     eval_complexify_realAffineLineRestriction a b G Complex.I
           _ = MvPolynomial.eval z (complexifyMv G) := by rw [haz]
-      rw [hfeval, hgeval, MvPolynomial.IsMultiaffine.eq_specializeZero_add_X_mul_pderiv hma i]
+      rw [hfeval, hgeval]
+      rw [MvPolynomial.IsMultiaffine.eq_specializeZero_add_X_mul_pderiv hma i]
         at hzero
       simpa [complexifyMv, F, G] using hzero
 

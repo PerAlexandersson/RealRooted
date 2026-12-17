@@ -132,7 +132,8 @@ private theorem eval_one_pos_of_coeff_pos {p : ℝ[X]} {N : ℕ}
   · intro i
     by_cases hi : i ≤ N
     · exact (hpos i hi).le
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt, hdegree]
+    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt]
+      rw [hdegree]
       lia
   · intro hp
     subst p

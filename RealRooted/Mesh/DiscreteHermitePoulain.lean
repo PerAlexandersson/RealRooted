@@ -87,7 +87,8 @@ private lemma meshGE_fallPoly (i : ℕ) : (fallPoly i).MeshGE 1 := by
     rw [hf, roots_multiset_prod_X_sub_C]
   have hsort : (fallPoly i).roots.sort (· ≤ ·) =
       (List.range i).map (fun m : ℕ => (m : ℝ)) := by
-    rw [hroots, Multiset.coe_sort, List.mergeSort_eq_self, List.pairwise_map]
+    rw [hroots, Multiset.coe_sort, List.mergeSort_eq_self]
+    rw [List.pairwise_map]
     exact (List.pairwise_lt_range).imp fun h => by exact_mod_cast h.le
   have hdeg : (fallPoly i).natDegree = i := by
     rw [fallPoly, natDegree_finsetProd_X_sub_C_eq_card, Finset.card_range]
