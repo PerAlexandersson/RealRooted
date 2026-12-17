@@ -15,3 +15,4 @@ RealRooted/Tactic/Recurrence/Degree.lean: RealRooted.Tactic.Recurrence.Coefficie
 RealRooted/Tactic/Recurrence/Degree.lean: RealRooted.Tactic.Recurrence.LeadingCoeff
 RealRooted/Tactic/Recurrence/LeadingCoeff.lean: RealRooted.Tactic.SideGoals
 RealRooted/Tactic/Recurrence/RowSide.lean: RealRooted.Tactic.SideGoals
+RealRooted/Tactic/Row/DoublePochhammer.lean: RealRooted.Hypergeometric.DoublePochhammerRows

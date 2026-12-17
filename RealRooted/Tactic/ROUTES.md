@@ -34,14 +34,16 @@ side conditions, implementing modules, and regression examples.
 | 14 | `thresholdOrbit` | (P n).Splits | `HaglundZhang.splits_orbit_sum`, `GustafssonSolus.splits_orbit_sum` |
 | 15 | `parityProduct` | Interlaces (P n) (P (n + 1)) or (P n).Splits. | `eq_parityProduct_of_thirdOrderRecurrence`, `interlaces_of_parityProduct`, `splits_of_parityProduct` |
 | 16 | `lagFeedback` | (P n).Splits | `splits_of_lagFeedback`, `splits_of_lagFeedback_sub` |
-| 17 | `subseq` | Splitting, a natural-degree identity, or a positive leading coefficient. | `productSequence_splits`, `threeTermPos_natDegree`, `productSequence_natDegree_of_constant_degree` |
-| 18 | `linearFactors` | (P n).Splits | `productSequence_ne_zero_and_splits` |
-| 19 | `splitFactors` | (P n).Splits | `productSequence_splits` |
-| 20 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
-| 21 | `nextRow` | (P n).Splits | `productSequence_interlaces`, `derivativeRecurrence_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_eval_nonpos` |
-| 22 | `degreePattern` | (P n).Splits or StrictInterl (P n) (P (n + 1)). | `derivativeRecurrence_splits_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_half_degree`, `derivativeRecurrence_strictInterl_of_floor_half_degree` |
-| 23 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
-| 24 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
+| 17 | `doublePochhammer` | Interlaces (P n) (P (n + 1)) or (P n).Splits. | `DoublePochhammer.interlaces_of_direct_recurrence`, `DoublePochhammer.interlaces_of_reversed_recurrence` |
+| 18 | `subseq` | Splitting, a natural-degree identity, or a positive leading coefficient. | `productSequence_splits`, `threeTermPos_natDegree`, `productSequence_natDegree_of_constant_degree` |
+| 19 | `linearFactors` | (P n).Splits | `productSequence_ne_zero_and_splits` |
+| 20 | `splitFactors` | (P n).Splits | `productSequence_splits` |
+| 21 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
+| 22 | `nextRow` | (P n).Splits | `productSequence_interlaces`, `derivativeRecurrence_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_eval_nonpos` |
+| 23 | `degreePattern` | (P n).Splits or StrictInterl (P n) (P (n + 1)). | `derivativeRecurrence_splits_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_half_degree`, `derivativeRecurrence_strictInterl_of_floor_half_degree` |
+| 24 | `gammaChebyshev` | (P n).Splits | `GammaChebyshev.splits_of_gamma_recurrence` |
+| 25 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
+| 26 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
 
 ## `rr_row_interlaces`
 
@@ -55,22 +57,23 @@ side conditions, implementing modules, and regression examples.
 | 6 | `pathPower` | Interlaces consecutive rows or Splits for a path-power model. | `strictInterl_pathPowerCliquePolynomial_add`, `strictInterl_reciprocalShift_pathPowerCliquePolynomial`, `splits_pathPowerCliquePolynomial`, `splits_reciprocalShift_pathPowerCliquePolynomial` |
 | 7 | `lowerOrder` | Interlaces consecutive rows, with a splitting projection. | `threeTerm_rec_of_remainder` |
 | 8 | `parityProduct` | Interlaces (P n) (P (n + 1)) or (P n).Splits. | `eq_parityProduct_of_thirdOrderRecurrence`, `interlaces_of_parityProduct`, `splits_of_parityProduct` |
-| 9 | `endpointWindow` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_endpoint_evaluations` |
-| 10 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
-| 11 | `powerForm` | Interlaces (P n) (P (n + 1)) | `interlaces_of_forall_eq_C_mul_pow`, `interlaces_of_forall_eq_C_mul_pow_of_pos`, `forall_eq_C_mul_pow_of_rec2`, `forall_eq_C_mul_pow_of_rec3` |
-| 12 | `closedForm` | Interlaces (P n) (P (n + 1)) or (P n).Splits, according to the front end. | `Interlaces.pow_mul_of_linear_remainder`, `Interlaces.pow_mul_of_quadratic_remainder`, `splits_C_add_C_mul_X_add_C_mul_X_sq`, `splits_palindromic_quartic` |
-| 13 | `core` (pseudo) | Interlaces (P n) (P (n + 1)) | — |
-| 14 | `product` | Interlaces (P n) (P (n + 1)) | `productSequence_interlaces` |
-| 15 | `eulerStep` | Interlaces (P n) (P (n + 1)) | `EulerBidiagonal.interlaces_of_generalStep_rec`, `EulerBidiagonal.interlaces_of_generalStep_rec_zero` |
-| 16 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
-| 17 | `sign` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_eval_nonpos`, `derivativeRecurrence_interlaces_of_nonnegCoeffs`, `derivativeRecurrence_interlaces_of_splits_of_eval_nonpos`, `derivativeRecurrence_interlaces_of_splits_of_nonnegCoeffs`, `threeTerm_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_nonnegCoeffs` |
-| 18 | `window` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_mem_Icc`, `derivativeRecurrence_interlaces_of_roots_le`, `derivativeRecurrence_interlaces_of_roots_mem_Icc_of_pos`, `threeTerm_interlaces_of_roots_mem_Icc`, `threeTerm_interlaces_of_roots_le` |
-| 19 | `degreeWindow` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_le_of_degree` |
-| 20 | `ratioWindow` | Interlaces (P n) (P (n + 1)) | `threeTerm_interlaces_of_roots_le_of_ratio` |
-| 21 | `barrierWindow` | Interlaces (P n) (P (n + 1)) | `threeTerm_interlaces_of_roots_mem_Icc_of_barrier` |
-| 22 | `movingWindow` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_mem_Icc_mono_div` |
-| 23 | `movingUpper` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_le_mono_div` |
-| 24 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
+| 9 | `doublePochhammer` | Interlaces (P n) (P (n + 1)) or (P n).Splits. | `DoublePochhammer.interlaces_of_direct_recurrence`, `DoublePochhammer.interlaces_of_reversed_recurrence` |
+| 10 | `endpointWindow` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_endpoint_evaluations` |
+| 11 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
+| 12 | `powerForm` | Interlaces (P n) (P (n + 1)) | `interlaces_of_forall_eq_C_mul_pow`, `interlaces_of_forall_eq_C_mul_pow_of_pos`, `forall_eq_C_mul_pow_of_rec2`, `forall_eq_C_mul_pow_of_rec3` |
+| 13 | `closedForm` | Interlaces (P n) (P (n + 1)) or (P n).Splits, according to the front end. | `Interlaces.pow_mul_of_linear_remainder`, `Interlaces.pow_mul_of_quadratic_remainder`, `splits_C_add_C_mul_X_add_C_mul_X_sq`, `splits_palindromic_quartic` |
+| 14 | `core` (pseudo) | Interlaces (P n) (P (n + 1)) | — |
+| 15 | `product` | Interlaces (P n) (P (n + 1)) | `productSequence_interlaces` |
+| 16 | `eulerStep` | Interlaces (P n) (P (n + 1)) | `EulerBidiagonal.interlaces_of_generalStep_rec`, `EulerBidiagonal.interlaces_of_generalStep_rec_zero` |
+| 17 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
+| 18 | `sign` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_eval_nonpos`, `derivativeRecurrence_interlaces_of_nonnegCoeffs`, `derivativeRecurrence_interlaces_of_splits_of_eval_nonpos`, `derivativeRecurrence_interlaces_of_splits_of_nonnegCoeffs`, `threeTerm_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_nonnegCoeffs` |
+| 19 | `window` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_mem_Icc`, `derivativeRecurrence_interlaces_of_roots_le`, `derivativeRecurrence_interlaces_of_roots_mem_Icc_of_pos`, `threeTerm_interlaces_of_roots_mem_Icc`, `threeTerm_interlaces_of_roots_le` |
+| 20 | `degreeWindow` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_le_of_degree` |
+| 21 | `ratioWindow` | Interlaces (P n) (P (n + 1)) | `threeTerm_interlaces_of_roots_le_of_ratio` |
+| 22 | `barrierWindow` | Interlaces (P n) (P (n + 1)) | `threeTerm_interlaces_of_roots_mem_Icc_of_barrier` |
+| 23 | `movingWindow` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_mem_Icc_mono_div` |
+| 24 | `movingUpper` | Interlaces (P n) (P (n + 1)) | `derivativeRecurrence_interlaces_of_roots_le_mono_div` |
+| 25 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
 
 ## `rr_row_strictInterl`
 
@@ -348,6 +351,23 @@ side conditions, implementing modules, and regression examples.
 - **Side conditions:** Positive data, a common feedback root, and the exact recurrence.
 - **Module:** `RealRooted.Tactic.Row.LagFeedback`
 - **Regression examples:** `RealRooted.Tactic.Examples.RowInterlacing`
+
+## `doublePochhammer`
+
+- **Summary:** Read the parameters of a double-step Pochhammer row or its reversal from the
+  recurrence.
+- **Side conditions:** Rational parameters 1 <= a <= b <= a + 1, both seeds, and the exact
+  recurrence.
+- **Module:** `RealRooted.Tactic.Row.DoublePochhammer`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowDoublePochhammer`
+
+## `gammaChebyshev`
+
+- **Summary:** Read an affine gamma transform of reflected Chebyshev rows from the recurrence.
+- **Side conditions:** Rational parameters -1 <= c and 0 < t, both seeds, and the exact two-lag
+  recurrence.
+- **Module:** `RealRooted.Tactic.Row.GammaChebyshev`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowGammaChebyshev`
 
 ## `fTransform`
 

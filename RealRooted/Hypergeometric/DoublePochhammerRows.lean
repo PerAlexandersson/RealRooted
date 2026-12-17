@@ -28,7 +28,7 @@ def reversedRow (a b : ℝ) (n : ℕ) : ℝ[X] :=
   reflect n (doublePochhammer a b n)
 
 /-- The reflected differential operator before dividing by its positive normalization. -/
-def reversedStep (a b : ℝ) (n : ℕ) (f g : ℝ[X]) : ℝ[X] :=
+@[expose] def reversedStep (a b : ℝ) (n : ℕ) (f g : ℝ[X]) : ℝ[X] :=
   C (2 * doublePochhammerB a b n * ((n : ℝ) + a + b) +
       4 * doublePochhammerB a b n * (n + 1)) * f +
     C (doublePochhammerD a b n - doublePochhammerE a b n +

@@ -3129,6 +3129,8 @@ public import RealRooted.Recurrence.PositiveEvaluation
 public import RealRooted.Recurrence.ProductSecondDerivative
 public import RealRooted.Recurrence.Transport
 public import RealRooted.Applications.OEIS.A318408
+public import RealRooted.Tactic.Row.DoublePochhammer
+public import RealRooted.Tactic.Row.GammaChebyshev
 public import RealRooted.Applications.OEIS.A145903
 public import RealRooted.NarayanaTransformation.ModifiedStep
 public import RealRooted.Applications.OEIS.A078740

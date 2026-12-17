@@ -317,6 +317,28 @@ def rowRouteTable : List RowRouteInfo := [
         `RealRooted.splits_of_lagFeedback_sub
       ]
   },
+  { name := `doublePochhammer
+    frontEnds := [
+      "rr_row_interlaces",
+      "rr_row_splits"
+    ]
+    conclusion := "Interlaces (P n) (P (n + 1)) or (P n).Splits."
+    theorems :=
+      [
+        `RealRooted.DoublePochhammer.interlaces_of_direct_recurrence,
+        `RealRooted.DoublePochhammer.interlaces_of_reversed_recurrence
+      ]
+  },
+  { name := `gammaChebyshev
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits"
+    theorems :=
+      [
+        `RealRooted.GammaChebyshev.splits_of_gamma_recurrence
+      ]
+  },
   { name := `fTransform
     frontEnds := [
       "rr_row_interlaces",
@@ -621,12 +643,14 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `thresholdOrbit,
       `parityProduct,
       `lagFeedback,
+      `doublePochhammer,
       `subseq,
       `linearFactors,
       `splitFactors,
       `twoStep,
       `nextRow,
       `degreePattern,
+      `gammaChebyshev,
       `reversed,
       `fTransform
     ]
@@ -638,6 +662,7 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `pathPower,
       `lowerOrder,
       `parityProduct,
+      `doublePochhammer,
       `endpointWindow,
       `fTransform,
       `powerForm,
