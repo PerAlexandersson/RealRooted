@@ -202,27 +202,18 @@ private theorem ne_zero_last (H : EulerianEdge a b u c w) (n : ℕ) :
 /-- Ordered roots of row `n + 3` on the Eulerian edge: `R k i` for columns `k ≤ n + 1` and
 indices `i ≤ n` (with `R k n = 0` for `k ≥ 1`), `R (n + 2) i` for `i ≤ n + 1` (with
 `R (n + 2) (n + 1) = 0`), and the within-row chain. -/
-private structure Level (a b u c : ℕ → ℝ) (w : ℕ → ℕ → ℝ) (n : ℕ) (R : ℕ → ℕ → ℝ) : Prop where
-  /-- The first `n + 2` columns list their roots increasingly. -/
-  mono : ∀ k ≤ n + 1, ∀ ⦃i j⦄, i < j → j < n + 1 → R k i < R k j
+private structure Level (a b u c : ℕ → ℝ) (w : ℕ → ℕ → ℝ) (n : ℕ) (R : ℕ → ℕ → ℝ) : Prop
+    extends RootChain n R where
   /-- The last column lists its roots increasingly. -/
   mono_last : ∀ ⦃i j⦄, i < j → j < n + 2 → R (n + 2) i < R (n + 2) j
   /-- Roots of the first `n + 2` columns. -/
   root : ∀ k ≤ n + 1, ∀ i < n + 1, (weightedTriangle a b u c w (n + 3) k).IsRoot (R k i)
   /-- Roots of the last column. -/
   root_last : ∀ i < n + 2, (weightedTriangle a b u c w (n + 3) (n + 2)).IsRoot (R (n + 2) i)
-  /-- Column `0` has negative roots. -/
-  last_neg : R 0 n < 0
-  /-- The middle columns have the last root `0`. -/
-  last_zero : ∀ k, k ≠ 0 → k ≤ n + 1 → R k n = 0
   /-- The last column has the last root `0`. -/
   last_last_zero : R (n + 2) (n + 1) = 0
   /-- The weak link of the chain. -/
   last_le : ∀ i ≤ n, R (n + 2) i ≤ R 0 i
-  /-- Chain, first link. -/
-  chain_zero : ∀ i < n, R 0 i < R 1 i
-  /-- Chain, middle links. -/
-  chain_succ : ∀ k, k ≠ 0 → k ≤ n → ∀ i < n, R k i < R (k + 1) i
   /-- Chain, closing link. -/
   chain_last : ∀ i < n, R (n + 1) i < R (n + 2) (i + 1)
 
@@ -230,54 +221,11 @@ namespace Level
 
 variable {n : ℕ} {R : ℕ → ℕ → ℝ}
 
-private theorem mono_le (L : Level a b u c w n R) {k i j : ℕ} (hk : k ≤ n + 1) (hij : i ≤ j)
-    (hj : j ≤ n) : R k i ≤ R k j := by
-  rcases eq_or_lt_of_le hij with rfl | h
-  · exact le_rfl
-  · exact (L.mono k hk h (by lia)).le
-
 private theorem mono_le_last (L : Level a b u c w n R) {i j : ℕ} (hij : i ≤ j)
     (hj : j ≤ n + 1) : R (n + 2) i ≤ R (n + 2) j := by
   rcases eq_or_lt_of_le hij with rfl | h
   · exact le_rfl
   · exact (L.mono_last h (by lia)).le
-
-private theorem zero_lt (L : Level a b u c w n R) {k : ℕ} (hk0 : k ≠ 0) (hk : k ≤ n + 1)
-    {i : ℕ} (hi : i ≤ n) : R 0 i < R k i := by
-  rcases lt_or_eq_of_le hi with hi | rfl
-  · induction k with
-    | zero => exact absurd rfl hk0
-    | succ k ih =>
-      rcases Nat.eq_zero_or_pos k with rfl | hk'
-      · exact L.chain_zero i hi
-      · exact (ih hk'.ne' (by lia)).trans (L.chain_succ k hk'.ne' (by lia) i hi)
-  · rw [L.last_zero k hk0 hk]
-    exact L.last_neg
-
-private theorem lt_of_lt (L : Level a b u c w n R) {k l : ℕ} (hk0 : k ≠ 0) (hkl : k < l)
-    (hl : l ≤ n + 1) {i : ℕ} (hi : i < n) : R k i < R l i := by
-  induction l with
-  | zero => lia
-  | succ l ih =>
-    rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp hkl) with h | rfl
-    · exact (ih h (by lia)).trans (L.chain_succ l (by lia) (by lia) i hi)
-    · exact L.chain_succ k hk0 (by lia) i hi
-
-private theorem lt_of_lt_of_lt (L : Level a b u c w n R) {k l : ℕ} (hkl : k < l)
-    (hl : l ≤ n + 1) {i : ℕ} (hi : i < n) : R k i < R l i := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · exact L.zero_lt (by lia) hl hi.le
-  · exact L.lt_of_lt hk.ne' hkl hl hi
-
-private theorem le_of_le (L : Level a b u c w n R) {k l : ℕ} (hkl : k ≤ l) (hl : l ≤ n + 1)
-    {i : ℕ} (hi : i ≤ n) : R k i ≤ R l i := by
-  rcases eq_or_lt_of_le hkl with rfl | hkl
-  · exact le_rfl
-  rcases lt_or_eq_of_le hi with hi | rfl
-  · exact (L.lt_of_lt_of_lt hkl hl hi).le
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · exact (L.zero_lt (by lia) hl le_rfl).le
-  · rw [L.last_zero k hk.ne' (by lia), L.last_zero l (by lia) hl]
 
 private theorem lt_last_succ (L : Level a b u c w n R) {k : ℕ} (hk : k ≤ n + 1) {i : ℕ}
     (hi : i < n) : R k i < R (n + 2) (i + 1) :=
@@ -352,9 +300,14 @@ private theorem level_zero (H : EulerianEdge a b u c w) :
   have hneg : -(u 2 * a 1 / (c 2 * w 2 1 * u 1)) < 0 := by
     have : 0 < u 2 * a 1 / (c 2 * w 2 1 * u 1) := by positivity
     linarith
-  refine ⟨fun k _ i j hij hj => by lia, fun i j hij hj => ?_, fun k hk i hi => ?_,
-    fun i hi => ?_, ?_, fun k hk0 hk => ?_, ?_, fun i hi => ?_, fun i hi => by lia,
-    fun k _ hk => by lia, fun i hi => by lia⟩
+  refine ⟨⟨fun k _ i j hij hj => by lia, ?_, fun k hk0 hk => ?_, fun i hi => by lia,
+    fun k _ hk => by lia⟩, fun i j hij hj => ?_, fun k hk i hi => ?_, fun i hi => ?_, ?_,
+    fun i hi => ?_, fun i hi => by lia⟩
+  · simp only [↓reduceIte]
+    have : 0 < a 2 * a 1 / (w 2 1 * u 1) := by positivity
+    linarith
+  · obtain rfl : k = 1 := by lia
+    simp
   · obtain ⟨rfl, rfl⟩ : i = 0 ∧ j = 1 := by lia
     simpa using hneg
   · obtain rfl : i = 0 := by lia
@@ -377,11 +330,6 @@ private theorem level_zero (H : EulerianEdge a b u c w) :
         ↓reduceIte]
       rw [IsRoot.def, show 0 + 3 = 3 from rfl, show 0 + 2 = 2 from rfl, H.eval_three_two,
         zero_mul]
-  · simp only [↓reduceIte]
-    have : 0 < a 2 * a 1 / (w 2 1 * u 1) := by positivity
-    linarith
-  · obtain rfl : k = 1 := by lia
-    simp
   · simp
   · obtain rfl : i = 0 := by lia
     simp only [show (0 + 2 : ℕ) ≠ 0 by lia, show (0 + 2 : ℕ) ≠ 1 by lia, ↓reduceIte]
@@ -480,28 +428,8 @@ private theorem step_zero (H : EulerianEdge a b u c w) (L : Level a b u c w n R)
 private theorem sign_zero_at (H : EulerianEdge a b u c w) (L : Level a b u c w n R)
     {U : ℕ → ℝ} (hUR : ∀ i ≤ n, U i < R 0 i ∧ R 0 i < U (i + 1)) {t : ℕ} (ht : t ≤ n + 1) :
     0 < (-1 : ℝ) ^ (n + 1 - t) * (weightedTriangle a b u c w (n + 3) 0).eval (U t) := by
-  have hmono : ∀ ⦃i j⦄, i < j → j < n + 2 → U i < U j :=
-    ordered_of_succ fun i hi => (hUR i (by lia)).1.trans (hUR i (by lia)).2
-  have hbelow : ∀ i < t, R 0 i < U t := by
-    intro i hi
-    rcases eq_or_lt_of_le (show i + 1 ≤ t by lia) with h | h
-    · rw [← h]
-      exact (hUR i (by lia)).2
-    · exact (hUR i (by lia)).2.trans (hmono h (by lia))
-  have habove : ∀ i, t ≤ i → i ≤ n → U t < R 0 i := by
-    intro i hi1 hi2
-    rcases eq_or_lt_of_le hi1 with rfl | h
-    · exact (hUR t hi2).1
-    · exact (hmono h (by lia)).trans (hUR i hi2).1
+  obtain ⟨hbelow, habove⟩ := below_above_of_between hUR ht
   exact L.sign H (k := 0) (κ := t) (by lia) ht hbelow habove
-
-private theorem neg_of_between (L : Level a b u c w n R) {U : ℕ → ℝ}
-    (hUR : ∀ i ≤ n, U i < R 0 i ∧ R 0 i < U (i + 1)) (hUn : U (n + 1) < 0) {t : ℕ}
-    (ht : t ≤ n + 1) : U t < 0 := by
-  rcases lt_or_eq_of_le ht with ht | rfl
-  · exact (hUR t (by lia)).1.trans_le ((L.mono_le (by lia) (by lia : t ≤ n) le_rfl).trans
-      L.last_neg.le)
-  · exact hUn
 
 /-- Step 2, first column: `p (n+4) 1` has a root between consecutive roots of `p (n+4) 0`. -/
 private theorem step_one (H : EulerianEdge a b u c w) (L : Level a b u c w n R) {U : ℕ → ℝ}
@@ -999,7 +927,7 @@ private theorem level_succ (H : EulerianEdge a b u c w) (L : Level a b u c w n R
       show n + 3 ≠ n + 2 by lia, ↓reduceIte]
   have hcases : ∀ k, k ≤ n + 2 → k = 0 ∨ (k ≠ 0 ∧ k ≤ n + 1) ∨ k = n + 2 := fun k hk => by
     lia
-  refine ⟨U, hUR, R', ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, hR'0⟩
+  refine ⟨U, hUR, R', ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩, hR'0⟩
   · intro k hk i j hij hj
     rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
     · rw [hR'0]
@@ -1008,6 +936,25 @@ private theorem level_succ (H : EulerianEdge a b u c w) (L : Level a b u c w n R
       exact extendZero_ordered (hW k h1 h2).1.mono (hW k h1 h2).1.last_neg hij hj
     · rw [hR'pen]
       exact extendZero_ordered hW'.mono hW'.last_neg hij hj
+  · rw [hR'0]
+    exact hUn
+  · intro k hk0 hk
+    rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
+    · exact absurd rfl hk0
+    · rw [hR'mid k h1 h2]
+      exact extendZero_succ n _
+    · rw [hR'pen]
+      exact extendZero_succ n _
+  · intro i hi
+    rw [hR'0, hR'mid 1 one_ne_zero (by lia), extendZero_of_le _ (by lia), hW1 i hi]
+    exact (hV i hi).1
+  · intro k hk0 hk i hi
+    rw [hR'mid k hk0 hk, extendZero_of_le _ (by lia)]
+    rcases lt_or_eq_of_le hk with hk' | rfl
+    · rw [hR'mid (k + 1) (by lia) (by lia), extendZero_of_le _ (by lia)]
+      exact hWsucc k hk0 (by lia) i hi
+    · rw [hR'pen, extendZero_of_le _ (by lia)]
+      exact hWlast i hi
   · intro i j hij hj
     rw [hR'last]
     exact extendZero_ordered hZ.mono hZ.last_neg hij hj
@@ -1023,30 +970,11 @@ private theorem level_succ (H : EulerianEdge a b u c w) (L : Level a b u c w n R
   · intro i hi
     rw [hR'last]
     exact extendZero_isRoot hZ.root (coeff_zero_weightedTriangle_of_ne_zero (by lia)) i hi
-  · rw [hR'0]
-    exact hUn
-  · intro k hk0 hk
-    rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
-    · exact absurd rfl hk0
-    · rw [hR'mid k h1 h2]
-      exact extendZero_succ n _
-    · rw [hR'pen]
-      exact extendZero_succ n _
   · rw [hR'last]
     exact extendZero_succ (n + 1) _
   · intro i hi
     rw [hR'last, hR'0, extendZero_of_le _ hi]
     exact hZU i hi
-  · intro i hi
-    rw [hR'0, hR'mid 1 one_ne_zero (by lia), extendZero_of_le _ (by lia), hW1 i hi]
-    exact (hV i hi).1
-  · intro k hk0 hk i hi
-    rw [hR'mid k hk0 hk, extendZero_of_le _ (by lia)]
-    rcases lt_or_eq_of_le hk with hk' | rfl
-    · rw [hR'mid (k + 1) (by lia) (by lia), extendZero_of_le _ (by lia)]
-      exact hWsucc k hk0 (by lia) i hi
-    · rw [hR'pen, extendZero_of_le _ (by lia)]
-      exact hWlast i hi
   · intro i hi
     rw [hR'pen, hR'last, extendZero_of_le _ (by lia), extendZero_of_le _ (by lia),
       hZY (i + 1) (by lia)]
