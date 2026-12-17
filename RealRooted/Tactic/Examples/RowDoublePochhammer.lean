@@ -55,6 +55,19 @@ example (n : ℕ) : (reversedRows 1 2 n).Splits := by
 example (n : ℕ) : Interlaces (reversedRows 2 2 n) (reversedRows 2 2 (n + 1)) := by
   rr_row_interlaces (via := doublePochhammer)
 
+/-- The triangle A087727.  Its recurrence also has the derivative-lag form. -/
+private def derivativeLagRows : ℕ → ℝ[X]
+  | 0 => 1
+  | 1 => 1 + 5 * X
+  | n + 2 => C (3 * (3 * (n : ℝ) + 8) / (2 * (n + 4) * (n + 5))) * (X + 4 * X ^ 2)
+        * (derivativeLagRows (n + 1)).derivative
+      + (C (((n : ℝ) ^ 2 + 17 * n + 40) / (2 * (n + 4) * (n + 5)))
+        + C (3 * (3 * (n : ℝ) + 8) / (n + 4)) * X) * derivativeLagRows (n + 1)
+      + C ((n : ℝ) * (n + 1) / (2 * (n + 4) * (n + 5))) * derivativeLagRows n
+
+example (n : ℕ) : (derivativeLagRows n).Splits := by
+  rr_row_splits
+
 -- The parameters must lie in the strip `1 ≤ a ≤ b ≤ a + 1`.
 example : True := by
   fail_if_success

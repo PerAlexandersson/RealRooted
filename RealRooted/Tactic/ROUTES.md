@@ -35,15 +35,26 @@ side conditions, implementing modules, and regression examples.
 | 15 | `parityProduct` | Interlaces (P n) (P (n + 1)) or (P n).Splits. | `eq_parityProduct_of_thirdOrderRecurrence`, `interlaces_of_parityProduct`, `splits_of_parityProduct` |
 | 16 | `lagFeedback` | (P n).Splits | `splits_of_lagFeedback`, `splits_of_lagFeedback_sub` |
 | 17 | `doublePochhammer` | Interlaces (P n) (P (n + 1)) or (P n).Splits. | `DoublePochhammer.interlaces_of_direct_recurrence`, `DoublePochhammer.interlaces_of_reversed_recurrence` |
-| 18 | `subseq` | Splitting, a natural-degree identity, or a positive leading coefficient. | `productSequence_splits`, `threeTermPos_natDegree`, `productSequence_natDegree_of_constant_degree` |
-| 19 | `linearFactors` | (P n).Splits | `productSequence_ne_zero_and_splits` |
-| 20 | `splitFactors` | (P n).Splits | `productSequence_splits` |
-| 21 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
-| 22 | `nextRow` | (P n).Splits | `productSequence_interlaces`, `derivativeRecurrence_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_eval_nonpos` |
-| 23 | `degreePattern` | (P n).Splits or StrictInterl (P n) (P (n + 1)). | `derivativeRecurrence_splits_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_half_degree`, `derivativeRecurrence_strictInterl_of_floor_half_degree` |
-| 24 | `gammaChebyshev` | (P n).Splits | `GammaChebyshev.splits_of_gamma_recurrence` |
-| 25 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
-| 26 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
+| 18 | `lagTwoEuler` | (P n).Splits | `splits_of_lagTwoEuler_recurrence` |
+| 19 | `eulerPerturbation` | (P n).Splits | `splits_of_eulerianBinomial_recurrence` |
+| 20 | `halfStep` | (P n).Splits | `HalfStepRows.ne_zero_and_splits` |
+| 21 | `ladder` | (P n).Splits | `LadderScalarRecurrence.splits` |
+| 22 | `pathSquare` | (P n).Splits | `PathSquareEdge.splits_of_satisfiesRecurrence` |
+| 23 | `derivativeLag` | (P n).Splits | `splits_of_derivativeLag_recurrence` |
+| 24 | `eulerDerivativeLag` | (P n).Splits | `OperatorMatrix.EulerDerivativeLag.splits_of_recurrence_of_common_factor` |
+| 25 | `jensenRatio` | (P n).Splits | `JensenRatio.splits_of_recurrence` |
+| 26 | `constantLagEndpoint` | (P n).Splits | `differential_identity_of_constant_recurrence`, `MaWang.splits_endpointRows_of_affine`, `MaWang.splits_endpointRows_of_reflected` |
+| 27 | `subseq` | Splitting, a natural-degree identity, or a positive leading coefficient. | `productSequence_splits`, `threeTermPos_natDegree`, `productSequence_natDegree_of_constant_degree` |
+| 28 | `linearFactors` | (P n).Splits | `productSequence_ne_zero_and_splits` |
+| 29 | `splitFactors` | (P n).Splits | `productSequence_splits` |
+| 30 | `twoStep` | Interlacing, splitting, degree, or positive leading coefficient for P (n + 2) = q * P n. | `twoStepProduct_interlaces`, `twoStepProduct_splits`, `twoStepProduct_natDegree`, `twoStepProduct_leadingCoeff_pos`, `twoStepProduct_leadingCoeff_pos_of_ne_zero` |
+| 31 | `nextRow` | (P n).Splits | `productSequence_interlaces`, `derivativeRecurrence_interlaces_of_eval_nonpos`, `threeTerm_interlaces_of_eval_nonpos` |
+| 32 | `degreePattern` | (P n).Splits or StrictInterl (P n) (P (n + 1)). | `derivativeRecurrence_splits_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_degree_pattern_of_nonnegCoeffs`, `derivativeRecurrence_strictInterl_of_half_degree`, `derivativeRecurrence_strictInterl_of_floor_half_degree` |
+| 33 | `gammaChebyshev` | (P n).Splits | `GammaChebyshev.splits_of_gamma_recurrence` |
+| 34 | `poweredEulerian` | (P n).Splits | `splits_of_poweredEulerian_recurrence` |
+| 35 | `affineEndpoint` | (P n).Splits | `MaWang.affineEndpointSequence` |
+| 36 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
+| 37 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
 
 ## `rr_row_interlaces`
 
@@ -361,6 +372,81 @@ side conditions, implementing modules, and regression examples.
 - **Module:** `RealRooted.Tactic.Row.DoublePochhammer`
 - **Regression examples:** `RealRooted.Tactic.Examples.RowDoublePochhammer`
 
+## `lagTwoEuler`
+
+- **Summary:** Read the coefficients of a positive lag-two Euler recurrence as polynomials in
+  the index.
+- **Side conditions:** Positive constant and linear seeds, 0 < a n <= b n, 0 <= c n, and the
+  exact recurrence.
+- **Module:** `RealRooted.Tactic.Row.LagTwoEuler`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowLagTwoEuler`
+
+## `eulerPerturbation`
+
+- **Summary:** Read the dilation and the weight of a combination of generalized Eulerian and
+  binomial rows.
+- **Side conditions:** Dilation at least one, Eulerian weight at least one half, three seeds,
+  and the exact recurrence.
+- **Module:** `RealRooted.Tactic.Row.EulerPerturbation`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowEulerPerturbation`
+
+## `halfStep`
+
+- **Summary:** Read the weight of a positive lag term added to the Euler step (X * P)'.
+- **Side conditions:** Unit first rows, a positive lag weight polynomial in the index, and the
+  exact recurrence.
+- **Module:** `RealRooted.Tactic.Row.HalfStep`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowHalfStep`
+
+## `ladder`
+
+- **Summary:** Read the two edge weights of a weighted ladder recurrence of order three.
+- **Side conditions:** Positive edge weights, three seeds, and the exact recurrence.
+- **Module:** `RealRooted.Tactic.Row.WeightedGraph`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowWeightedGraph`
+
+## `pathSquare`
+
+- **Summary:** Read the two edge weights of a weighted path-square recurrence of order four.
+- **Side conditions:** Nonnegative edge weights, four seeds, and the exact recurrence.
+- **Module:** `RealRooted.Tactic.Row.WeightedGraph`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowWeightedGraph`
+
+## `derivativeLag`
+
+- **Summary:** Read the two parameters of the parameter-shifted derivative-lag family.
+- **Side conditions:** Nonnegative parameters, the seeds 1 and X + a, and the exact recurrence.
+- **Module:** `RealRooted.Tactic.Row.DifferentialLag`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowDifferentialLag`
+
+## `eulerDerivativeLag`
+
+- **Summary:** Match P (n + 2) = X * P (n + 1)' + X ^ 2 * P n' and split off the common factor
+  of the seeds.
+- **Side conditions:** Constant and linear seeds with nonnegative coefficients, up to a common
+  split factor with nonnegative coefficients.
+- **Module:** `RealRooted.Tactic.Row.DifferentialLag`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowDifferentialLag`
+
+## `jensenRatio`
+
+- **Summary:** Fit the positive parameters of normalized Jensen rows and prove the order-two
+  compatibility identity.
+- **Side conditions:** Rows 1 and 1 + X, at most two rational positive parameters, and a
+  recurrence of order two with derivative multiplier R n X (1 - X).
+- **Module:** `RealRooted.Tactic.Row.JensenRatio`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowJensenRatio`
+
+## `constantLagEndpoint`
+
+- **Summary:** Solve for a first-order differential identity with endpoint operator, prove it by
+  induction, and apply the endpoint criterion, after a reflection if the schedule decreases.
+- **Side conditions:** Order two to eight, multipliers without derivatives that do not depend on
+  n, and an integral schedule; the first row or one of eight earlier rows has degree at most two
+  and roots in (-c, 0).
+- **Module:** `RealRooted.Tactic.Row.ConstantLagEndpoint`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowConstantLagEndpoint`
+
 ## `gammaChebyshev`
 
 - **Summary:** Read an affine gamma transform of reflected Chebyshev rows from the recurrence.
@@ -368,6 +454,22 @@ side conditions, implementing modules, and regression examples.
   recurrence.
 - **Module:** `RealRooted.Tactic.Row.GammaChebyshev`
 - **Regression examples:** `RealRooted.Tactic.Examples.RowGammaChebyshev`
+
+## `poweredEulerian`
+
+- **Summary:** Match the recurrence of Eulerian rows times powers of 1 + X.
+- **Side conditions:** First row (1 + X)^e and the exact differential recurrence of order one.
+- **Module:** `RealRooted.Tactic.Row.PoweredEulerian`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowPoweredEulerian`
+
+## `affineEndpoint`
+
+- **Summary:** Read the endpoint and the integral multiplicity schedule of a Ma-Wang step and
+  prove the root window of the first row.
+- **Side conditions:** First row of degree at most two with roots in (-c, 0), and P (n + 1) =
+  rho n ((a X + b n) P n + X (X + c) (P n)').
+- **Module:** `RealRooted.Tactic.Row.AffineEndpoint`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowAffineEndpoint`
 
 ## `fTransform`
 

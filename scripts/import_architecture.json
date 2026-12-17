@@ -16,13 +16,13 @@
   ],
   "budgets": {
     "RealRooted": {
-      "max_modules": 3224
+      "max_modules": 3248
     },
     "RealRooted.Production": {
-      "max_modules": 3132
+      "max_modules": 3147
     },
     "RealRooted.Tactic.Examples": {
-      "max_modules": 897
+      "max_modules": 987
     },
     "RealRooted.ParkingFunctions.Descents.Words": {
       "max_modules": 137
@@ -1504,7 +1504,7 @@
       "max_modules": 104
     },
     "RealRooted.Tactic": {
-      "max_modules": 642
+      "max_modules": 725
     },
     "RealRooted.Tactic.CommonInterleaver.Core": {
       "max_modules": 182

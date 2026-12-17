@@ -233,7 +233,7 @@
     {
       "name": "subseq",
       "frontEnds": [
-        {"tactic": "rr_row_splits", "position": 18},
+        {"tactic": "rr_row_splits", "position": 27},
         {"tactic": "rr_row_natDegree", "position": 5, "selectable": false},
         {"tactic": "rr_row_leadingCoeff_pos", "position": 7, "selectable": false}
       ],
@@ -252,7 +252,7 @@
     {
       "name": "linearFactors",
       "frontEnds": [
-        {"tactic": "rr_row_splits", "position": 19}
+        {"tactic": "rr_row_splits", "position": 28}
       ],
       "conclusion": "(P n).Splits",
       "theorems": ["RealRooted.productSequence_ne_zero_and_splits"],
@@ -265,7 +265,7 @@
     {
       "name": "splitFactors",
       "frontEnds": [
-        {"tactic": "rr_row_splits", "position": 20}
+        {"tactic": "rr_row_splits", "position": 29}
       ],
       "conclusion": "(P n).Splits",
       "theorems": ["RealRooted.productSequence_splits"],
@@ -280,7 +280,7 @@
       "frontEnds": [
         {"tactic": "rr_row_interlaces", "position": 17},
         {"tactic": "rowInterlacesCoreAt", "position": 3},
-        {"tactic": "rr_row_splits", "position": 21},
+        {"tactic": "rr_row_splits", "position": 30},
         {"tactic": "rr_row_natDegree", "position": 2, "selectable": false},
         {"tactic": "rr_row_leadingCoeff_pos", "position": 4}
       ],
@@ -301,7 +301,7 @@
     {
       "name": "nextRow",
       "frontEnds": [
-        {"tactic": "rr_row_splits", "position": 22}
+        {"tactic": "rr_row_splits", "position": 31}
       ],
       "conclusion": "(P n).Splits",
       "theorems": [
@@ -337,7 +337,7 @@
     {
       "name": "degreePattern",
       "frontEnds": [
-        {"tactic": "rr_row_splits", "position": 23},
+        {"tactic": "rr_row_splits", "position": 32},
         {"tactic": "rr_row_strictInterl", "position": 4}
       ],
       "conclusion": "(P n).Splits or StrictInterl (P n) (P (n + 1)).",
@@ -357,7 +357,7 @@
       "name": "reversed",
       "frontEnds": [
         {"tactic": "rr_row_interlaces", "position": 25},
-        {"tactic": "rr_row_splits", "position": 25}
+        {"tactic": "rr_row_splits", "position": 36}
       ],
       "conclusion": "Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection.",
       "theorems": [
@@ -424,9 +424,130 @@
       "pseudo": false
     },
     {
-      "name": "gammaChebyshev",
+      "name": "lagTwoEuler",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 18}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.splits_of_lagTwoEuler_recurrence"],
+      "module": "RealRooted.Tactic.Row.LagTwoEuler",
+      "summary": "Read the coefficients of a positive lag-two Euler recurrence as polynomials in the index.",
+      "requires": "Positive constant and linear seeds, 0 < a n <= b n, 0 <= c n, and the exact recurrence.",
+      "examples": ["RealRooted.Tactic.Examples.RowLagTwoEuler"],
+      "pseudo": false
+    },
+    {
+      "name": "eulerPerturbation",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 19}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.splits_of_eulerianBinomial_recurrence"],
+      "module": "RealRooted.Tactic.Row.EulerPerturbation",
+      "summary": "Read the dilation and the weight of a combination of generalized Eulerian and binomial rows.",
+      "requires": "Dilation at least one, Eulerian weight at least one half, three seeds, and the exact recurrence.",
+      "examples": ["RealRooted.Tactic.Examples.RowEulerPerturbation"],
+      "pseudo": false
+    },
+    {
+      "name": "halfStep",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 20}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.HalfStepRows.ne_zero_and_splits"],
+      "module": "RealRooted.Tactic.Row.HalfStep",
+      "summary": "Read the weight of a positive lag term added to the Euler step (X * P)'.",
+      "requires": "Unit first rows, a positive lag weight polynomial in the index, and the exact recurrence.",
+      "examples": ["RealRooted.Tactic.Examples.RowHalfStep"],
+      "pseudo": false
+    },
+    {
+      "name": "ladder",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 21}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.LadderScalarRecurrence.splits"],
+      "module": "RealRooted.Tactic.Row.WeightedGraph",
+      "summary": "Read the two edge weights of a weighted ladder recurrence of order three.",
+      "requires": "Positive edge weights, three seeds, and the exact recurrence.",
+      "examples": ["RealRooted.Tactic.Examples.RowWeightedGraph"],
+      "pseudo": false
+    },
+    {
+      "name": "pathSquare",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 22}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.PathSquareEdge.splits_of_satisfiesRecurrence"],
+      "module": "RealRooted.Tactic.Row.WeightedGraph",
+      "summary": "Read the two edge weights of a weighted path-square recurrence of order four.",
+      "requires": "Nonnegative edge weights, four seeds, and the exact recurrence.",
+      "examples": ["RealRooted.Tactic.Examples.RowWeightedGraph"],
+      "pseudo": false
+    },
+    {
+      "name": "derivativeLag",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 23}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.splits_of_derivativeLag_recurrence"],
+      "module": "RealRooted.Tactic.Row.DifferentialLag",
+      "summary": "Read the two parameters of the parameter-shifted derivative-lag family.",
+      "requires": "Nonnegative parameters, the seeds 1 and X + a, and the exact recurrence.",
+      "examples": ["RealRooted.Tactic.Examples.RowDifferentialLag"],
+      "pseudo": false
+    },
+    {
+      "name": "eulerDerivativeLag",
       "frontEnds": [
         {"tactic": "rr_row_splits", "position": 24}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.OperatorMatrix.EulerDerivativeLag.splits_of_recurrence_of_common_factor"],
+      "module": "RealRooted.Tactic.Row.DifferentialLag",
+      "summary": "Match P (n + 2) = X * P (n + 1)' + X ^ 2 * P n' and split off the common factor of the seeds.",
+      "requires": "Constant and linear seeds with nonnegative coefficients, up to a common split factor with nonnegative coefficients.",
+      "examples": ["RealRooted.Tactic.Examples.RowDifferentialLag"],
+      "pseudo": false
+    },
+    {
+      "name": "jensenRatio",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 25}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.JensenRatio.splits_of_recurrence"],
+      "module": "RealRooted.Tactic.Row.JensenRatio",
+      "summary": "Fit the positive parameters of normalized Jensen rows and prove the order-two compatibility identity.",
+      "requires": "Rows 1 and 1 + X, at most two rational positive parameters, and a recurrence of order two with derivative multiplier R n X (1 - X).",
+      "examples": ["RealRooted.Tactic.Examples.RowJensenRatio"],
+      "pseudo": false
+    },
+    {
+      "name": "constantLagEndpoint",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 26}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": [
+        "RealRooted.differential_identity_of_constant_recurrence",
+        "RealRooted.MaWang.splits_endpointRows_of_affine",
+        "RealRooted.MaWang.splits_endpointRows_of_reflected"
+      ],
+      "module": "RealRooted.Tactic.Row.ConstantLagEndpoint",
+      "summary": "Solve for a first-order differential identity with endpoint operator, prove it by induction, and apply the endpoint criterion, after a reflection if the schedule decreases.",
+      "requires": "Order two to eight, multipliers without derivatives that do not depend on n, and an integral schedule; the first row or one of eight earlier rows has degree at most two and roots in (-c, 0).",
+      "examples": ["RealRooted.Tactic.Examples.RowConstantLagEndpoint"],
+      "pseudo": false
+    },
+    {
+      "name": "gammaChebyshev",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 33}
       ],
       "conclusion": "(P n).Splits",
       "theorems": ["RealRooted.GammaChebyshev.splits_of_gamma_recurrence"],
@@ -437,10 +558,36 @@
       "pseudo": false
     },
     {
+      "name": "poweredEulerian",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 34}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.splits_of_poweredEulerian_recurrence"],
+      "module": "RealRooted.Tactic.Row.PoweredEulerian",
+      "summary": "Match the recurrence of Eulerian rows times powers of 1 + X.",
+      "requires": "First row (1 + X)^e and the exact differential recurrence of order one.",
+      "examples": ["RealRooted.Tactic.Examples.RowPoweredEulerian"],
+      "pseudo": false
+    },
+    {
+      "name": "affineEndpoint",
+      "frontEnds": [
+        {"tactic": "rr_row_splits", "position": 35}
+      ],
+      "conclusion": "(P n).Splits",
+      "theorems": ["RealRooted.MaWang.affineEndpointSequence"],
+      "module": "RealRooted.Tactic.Row.AffineEndpoint",
+      "summary": "Read the endpoint and the integral multiplicity schedule of a Ma-Wang step and prove the root window of the first row.",
+      "requires": "First row of degree at most two with roots in (-c, 0), and P (n + 1) = rho n ((a X + b n) P n + X (X + c) (P n)').",
+      "examples": ["RealRooted.Tactic.Examples.RowAffineEndpoint"],
+      "pseudo": false
+    },
+    {
       "name": "fTransform",
       "frontEnds": [
         {"tactic": "rr_row_interlaces", "position": 11},
-        {"tactic": "rr_row_splits", "position": 26}
+        {"tactic": "rr_row_splits", "position": 37}
       ],
       "conclusion": "Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images.",
       "theorems": [

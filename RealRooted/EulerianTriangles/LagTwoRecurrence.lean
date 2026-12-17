@@ -214,4 +214,18 @@ theorem lagTwoEuler_recurrence_simpleNegRooted
   (lagTwoEuler_recurrence_certificate P a b c w u v hw hu hv hzero hone
     ha hab hc hrec n).current
 
+/-- Every row of the positive lag-two Euler recurrence splits.  The coefficients are indexed by
+the lower row of each step, as in a recursive definition of the rows. -/
+theorem splits_of_lagTwoEuler_recurrence
+    {P : ℕ → ℝ[X]} {a b c : ℕ → ℝ} {w u v : ℝ}
+    (hw : 0 < w) (hu : 0 < u) (hv : 0 < v)
+    (hzero : P 0 = C w) (hone : P 1 = C u + C v * X)
+    (ha : ∀ n, 0 < a n) (hab : ∀ n, a n ≤ b n) (hc : ∀ n, 0 ≤ c n)
+    (hrec : ∀ n, P (n + 2) =
+      lagTwoEulerStep (n + 1) (a n) (b n) (P (n + 1)) +
+        C (c n) * X * lagTwoEulerCore n (P n)) (n : ℕ) : (P n).Splits :=
+  (lagTwoEuler_recurrence_simpleNegRooted P (fun k ↦ a (k - 2)) (fun k ↦ b (k - 2))
+    (fun k ↦ c (k - 2)) w u v hw hu hv hzero hone (by simpa using ha) (by simpa using hab)
+    (by simpa using hc) (by simpa using hrec) n).splits
+
 end RealRooted

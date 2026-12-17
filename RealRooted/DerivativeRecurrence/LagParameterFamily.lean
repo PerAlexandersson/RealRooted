@@ -352,4 +352,15 @@ theorem isRoot_zero_derivativeLagFamily (beta : ℝ) {n : ℕ} (hn : n ≠ 0) :
   rw [Polynomial.IsRoot.def, eval_zero_derivativeLagFamily, ascPochhammer_eval_zero]
   simp [hn]
 
+/-- A polynomial sequence with the seeds and the scalar recurrence of the derivative-lag family
+splits for nonnegative parameters. -/
+theorem splits_of_derivativeLag_recurrence {P : ℕ → ℝ[X]} {beta a : ℝ}
+    (hbeta : 0 ≤ beta) (ha : 0 ≤ a) (hzero : P 0 = 1) (hone : P 1 = X + C a)
+    (hrec : ∀ n, P (n + 2) =
+      (X + C (a + 2 * n + 2)) * P (n + 1) + C beta * (X * (P (n + 1)).derivative) -
+        C (n + 1 : ℝ) * (C (a + n) * P n + C beta * (X * (P n).derivative)))
+    (n : ℕ) : (P n).Splits := by
+  rw [eq_derivativeLagFamily_of_recurrence P beta a hzero hone hrec]
+  exact splits_derivativeLagFamily hbeta ha n
+
 end RealRooted
