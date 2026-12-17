@@ -21,6 +21,7 @@ public import RealRooted.Tactic.Row.ParityProduct
 public import RealRooted.Tactic.Row.PathPower
 public import RealRooted.Tactic.Row.PowerForm
 public import RealRooted.Tactic.Row.PoweredEulerian
+public import RealRooted.Tactic.Row.Reflected
 public import RealRooted.Tactic.Row.Reverse
 public import RealRooted.Tactic.Row.ThresholdOrbit
 public import RealRooted.Tactic.Row.Structural.Route

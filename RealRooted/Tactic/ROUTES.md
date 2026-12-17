@@ -56,6 +56,7 @@ side conditions, implementing modules, and regression examples.
 | 36 | `affineEndpoint` | (P n).Splits | `MaWang.affineEndpointSequence` |
 | 37 | `reversed` | Interlaces (P n) (P (n + 1)) or (P n).Splits after reflection. | `eq_reflect_of_secondOrderDerivativeRecurrence`, `eq_reflect_of_linearRecurrence`, `interlaces_of_eq_reflect`, `splits_of_eq_reflect` |
 | 38 | `fTransform` | Interlaces (P n) (P (n + 1)) or (P n).Splits for f-polynomial images. | `Tactic.interlaces_fPolynomial_sequence`, `Tactic.interlaces_fPolynomial_sequence_floor`, `splits_of_eq_fPolynomial` |
+| 39 | `reflected` | (P n).Splits through the reflected rows c * P n (-X). | `eq_C_mul_comp_neg_X_of_linearRecurrence`, `splits_of_eq_C_mul_comp_neg_X` |
 
 ## `rr_row_interlaces`
 
@@ -493,6 +494,16 @@ side conditions, implementing modules, and regression examples.
 - **Side conditions:** Auxiliary recurrence, transform, degree, root bound, and bases.
 - **Module:** `RealRooted.Tactic.Row.FTransform`
 - **Regression examples:** `RealRooted.Tactic.Examples.FTransformInterlaces`
+
+## `reflected`
+
+- **Summary:** Prove reflected auxiliary rows when the leading multiplier has the wrong sign,
+  and transfer splitting back.
+- **Side conditions:** An ordinary linear recurrence of any finite order without parameters,
+  whose leading multiplier has odd degree and a negative leading coefficient, with multipliers
+  polynomial in n of degree at most six. Tried only after every other route has failed.
+- **Module:** `RealRooted.Tactic.Row.Reflected`
+- **Regression examples:** `RealRooted.Tactic.Examples.RowReflected`
 
 ## `endpointWindow`
 

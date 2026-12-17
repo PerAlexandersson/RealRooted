@@ -306,8 +306,8 @@ private def reusableRowHyps (P : Name) (c : Name) : TacticM (Array Ident) := wit
       out := out.push (mkIdent decl.userName)
   return out
 
-/-- Close one side goal of the interlacing theorems. -/
-private def interlaceSideGoal (P? : Option Ident) : TacticM Unit := do
+/-- Close one side goal of the interlacing theorems, without case distinctions. -/
+private def interlaceSideGoalCore (P? : Option Ident) : TacticM Unit := do
   let ty ← instantiateMVars (← getMainTarget)
   let has (n : Name) : Bool := (ty.find? fun e => e.isConstOf n).isSome
   let rowBinder ← if ty.isForall then do
@@ -474,6 +474,49 @@ private def interlaceSideGoal (P? : Option Ident) : TacticM Unit := do
         unless (← getGoals).isEmpty do throwError "goals remain") then
       return
   throwError "rr_row: could not discharge the side goal{indentExpr ty}"
+
+/-- The definitions in `ty` outside the core libraries and Mathlib, other than the sequence,
+that are not recursive and whose value is a case distinction (`match`, `if`), such as a lag
+coefficient defined by cases on small indices. -/
+private def caseDefinitions (P? : Option Ident) (ty : Expr) : MetaM (Array Name) := do
+  let env ← getEnv
+  let mut out : Array Name := #[]
+  for c in ty.getUsedConstants do
+    if out.contains c || P?.any (·.getId == c) then continue
+    if let some idx := env.getModuleIdxFor? c then
+      if [`Init, `Lean, `Std, `Mathlib].any (·.isPrefixOf env.header.moduleNames[idx.toNat]!) then
+        continue
+    let some (.defnInfo info) := env.find? c | continue
+    if (info.value.find? fun e => e.isConstOf c || e.isConstOf ``Nat.brecOn).isSome then
+      continue
+    let cases := info.value.find? fun e => match e.getAppFn with
+      | .const n _ => n == ``ite || n == ``dite || isMatcherCore env n
+      | _ => false
+    if cases.isSome then out := out.push c
+  return out
+
+/-- Close one side goal of the interlacing theorems.  When the direct strategies fail and the
+goal mentions coefficients defined by cases on small indices (`caseDefinitions`), unfold them,
+split every case and close each case directly; a failure keeps the first error. -/
+private def interlaceSideGoal (P? : Option Ident) : TacticM Unit := do
+  let ty ← instantiateMVars (← getMainTarget)
+  match ← rowAttempt (interlaceSideGoalCore P?) with
+  | .ok _ => return
+  | .error err =>
+    let defs ← caseDefinitions P? ty
+    if defs.isEmpty then throwError err
+    let ids := defs.map mkIdent
+    let cases : TacticM Unit := do
+      evalTactic (← `(tactic| (intros; unfold $ids*)))
+      evalTactic (← `(tactic| repeat' split))
+      for g in ← getGoals do
+        if ← g.isAssigned then continue
+        setGoals [g]
+        interlaceSideGoalCore P?
+        unless (← getGoals).isEmpty do throwError "rr_row: goals remain"
+      setGoals []
+    if ← rowSucceeds cases then return
+    throwError err
 
 /-- Close the main goal, a side goal of the row theorems. -/
 def rowSideFull (P? : Option Ident) : TacticM Unit := withMainContext do

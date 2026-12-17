@@ -225,7 +225,7 @@ paritySquare, closedForm, rowModel, halfGrowth, pathPower, lowerOrder, threshold
 lagFeedback, doublePochhammer, lagTwoEuler, eulerPerturbation, halfStep, ladder, pathSquare,
 derivativeLag, eulerDerivativeLag, jensenRatio, constantLagEndpoint, subseq, linearFactors,
 splitFactors, twoStep, nextRow, degreePattern, gammaChebyshev, poweredEulerian, affineEndpoint,
-reversed, fTransform
+reversed, fTransform, reflected
 -/
 #guard_msgs (whitespace := normalized) in
 example (n : ℕ) : (A008292 n).Splits := by rr_row_splits (via := foo)

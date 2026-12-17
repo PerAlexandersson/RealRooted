@@ -3269,3 +3269,7 @@ public import RealRooted.Tactic.Examples.RowStructuralCoefficients
 public import RealRooted.Tactic.Examples.RowStructuralFamilies
 public import RealRooted.Tactic.Row.Structural.Coefficients
 public import RealRooted.Tactic.Row.Structural.Families
+public import RealRooted.Recurrence.Reflection
+public import RealRooted.Tactic.Examples.RowCaseCoefficients
+public import RealRooted.Tactic.Examples.RowReflected
+public import RealRooted.Tactic.Row.Reflected

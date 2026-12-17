@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **237 IDs**; **45 formalized**, **179 shells**, **1 fragments**, and **12 documented-only**.
+Current totals: **242 IDs**; **45 formalized**, **184 shells**, **1 fragments**, and **12 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -98,6 +98,7 @@ Current totals: **237 IDs**; **45 formalized**, **179 shells**, **1 fragments**,
 | A101842 | `documented` | The recurrence from .<br>The recurrence is split in every row.<br>+2 additional test intents | none | not recorded | executable tactic route and its certificates |
 | A102413 | `shell` | theorem _natDegree (n : ℕ) : ( n).natDegree = n := by rr_row_natDegree<br>theorem _ne_zero (n : ℕ) : n ≠ 0 := by rr_row_ne_zero<br>+8 additional test intents | `rr_row_eval_zero_pos`, `rr_row_interlaces`, `rr_row_natDegree`, `rr_row_ne_zero`, `rr_row_nonneg_coeffs`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A102547 | `shell` | Periodic growth: the degree rises every third step ().<br>def : ℕ → ℝ[X]<br>+2 additional test intents | `rr_row_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A102587 | `shell` | the lag coefficient `2` at index `1`, `1` otherwise. | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A103450 | `shell` | theorem _natDegree (n : ℕ) : ( n).natDegree = n := by rr_row_natDegree<br>theorem _leadingCoeff_pos (n : ℕ) : 0 < ( n).leadingCoeff := by<br>+9 additional test intents | `rr_row_eval_zero_pos`, `rr_row_interlaces`, `rr_row_leadingCoeff_pos`, `rr_row_natDegree`, `rr_row_nonneg_coeffs`, `rr_row_side`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A104978 | `shell` | cannot handle (). The route must fail visibly: an error inside its auxiliary command once | `rr_row_interlaces`, `rr_row_strictInterl` | `via` | concrete row definition and proofs of the listed certificates |
 | A105278 | `shell` | Generalized Laguerre rows ().<br>def : ℕ → ℝ[X]<br>+12 additional test intents | `rr_row_interlaces`, `rr_row_ode` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
@@ -130,6 +131,7 @@ Current totals: **237 IDs**; **45 formalized**, **179 shells**, **1 fragments**,
 | A120987 | `shell` | `(1, 1), (2, 1), (3, 1)` on the input `[1, 0, 0]` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A122765 | `shell` | The derivative of a shifted row. | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A123382 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
+| A124039 | `shell` | the leading multiplier `-X`, through a shifted wrapper. | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A124324 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A124376 | `shell` | residual (): the rows are `(1 + X) ^ m` times `X⁴ + b X³ + c X² + b X + 1`.<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A124860 | `shell` | the numeric probe finds the factors and their exponents ().<br>def : ℕ → ℝ[X]<br>+2 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
@@ -188,7 +190,9 @@ Current totals: **237 IDs**; **45 formalized**, **179 shells**, **1 fragments**,
 | A176331 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A177040 | `shell` | The downstream recurrence, used to regress the degree-model fallback.<br>def : ℕ → ℝ[X]<br>+7 additional test intents | `rr_row_leadingCoeff_pos`, `rr_row_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A178820 | `shell` | The OEIS polynomial sequence, defined by a product recurrence with a linear factor.<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_product_interlaces`, `rr_product_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A179900 | `shell` | the leading multiplier `5 - X`. | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A180047 | `shell` | Half growth after the zero row `P 0 = 0` ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A181332 | `shell` | the lag coefficient `1` at index `1`, `2` otherwise. | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A181543 | `shell` | The rows with two parameters of sum `u` and product `v`. The parameters `1, 1` give ,<br>The original certificate context is tested in `RowRegressions2366Certificates`.<br>+35 additional test intents | `rr_row_interlaces`, `rr_row_natDegree`, `rr_row_splits` | `a`, `b`, `f`, `g`, `hcoeff`, `hprec0`, `k`, `p`, `q` | concrete row definition and proofs of the listed certificates |
 | A181738 | `fragment` | -style negative-definite quadratic lag. | `rr_sign` | root sign/interval hypotheses | full recurrence shell, base cases, degree, and leading-coefficient data |
 | A184883 | `shell` | copied from the downstream row recurrence.<br>A cubic-parent row whose recurrence is not written in the canonical form ().<br>+7 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
@@ -225,6 +229,7 @@ Current totals: **237 IDs**; **45 formalized**, **179 shells**, **1 fragments**,
 | A273717 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A275442 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A277627 | `shell` | copied from the downstream row recurrence.<br>A path-power subsequence with lag two (). | `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
+| A285072 | `shell` | the leading multiplier `2 - X`; the reflected rows need the sign `-1`. | `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A286100 | `shell` | The nonzero rows of the reduced three-term recurrence () have positive leaders. | `rr_row_leadingCoeff_pos` | `leadingCoeff` | concrete row definition and proofs of the listed certificates |
 | A286785 | `formalized` | public import RealRooted.Applications.OEIS.<br>namespace Downstream<br>+12 additional test intents | `rr_row_interlaces` | implicit/local certificates resolved by the route | none |
 | A297191 | `formalized` | public import RealRooted.Applications.OEIS.<br>namespace<br>+11 additional test intents | `rr_row_model` | `heq` | none |

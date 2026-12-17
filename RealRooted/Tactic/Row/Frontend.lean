@@ -1852,6 +1852,10 @@ private def rowSplitsCore (log : RowAttemptLog) (hints : RowHints) : TacticM Row
     | .error err => throwError err
   if hints.via == some `poisson then
     throwError "rr_row_splits: the poisson route requires (certificate := cert)"
+  if hints.via == some `reflected then
+    match ← rowRoute `reflected (runRowRoute `reflected .splits) (some log) with
+    | .ok _ => return { hints with via := some `reflected }
+    | .error err => throwError err
   match ← rowAttempt (rowSplitsCoreDirect log hints) with
   | .ok result => return result
   | .error directError =>
@@ -1860,6 +1864,11 @@ private def rowSplitsCore (log : RowAttemptLog) (hints : RowHints) : TacticM Row
         if let some (P, candidates) ← rowModelCandidates? .splitsProjection then
           if let .ok _ ← rowRoute `rowModel (rowModelGoal log P candidates) (some log) then
             return {}
+        -- a leading multiplier of the wrong sign: the reflected rows `P n (-X)`, only after every
+        -- other route failed; a failure keeps the goal and the error above
+        if hints.drop.isNone then
+          if let .ok _ ← rowRoute `reflected (runRowRoute `reflected .splits) (some log) then
+            return { via := some `reflected }
       throwError directError
 
 /-- `some true` when a strict-interlacing target is visibly `StrictInterl (P t) (P (t + 1))`,
