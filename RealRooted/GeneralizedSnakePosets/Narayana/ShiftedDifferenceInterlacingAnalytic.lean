@@ -277,7 +277,8 @@ theorem shiftedDifferenceInterlacing_modified_of_combinatorial
     v_nonpos := ?_
     deg_vu := ?_
     u_v_roots_sum := ?_ }
-  · exact fun m lam nu hm hlam hnu => affineModifiedNarayana_right_posLeadingCoeff hlam
+  · intro m lam nu hm hlam hnu
+    exact affineModifiedNarayana_right_posLeadingCoeff hlam
   · intro m lam nu hm hlam hnu
     calc
       ((C lam * X + C nu) * modifiedNarayanaPolynomial m +
@@ -300,7 +301,8 @@ theorem shiftedDifferenceInterlacing_modified_of_combinatorial
     rw [hUdeg, hWdeg]
   · intro m lam nu hm hlam hnu
     exact affineModifiedNarayana_right_roots_nonpos hlam hnu
-  · exact fun m lam nu hm hlam hnu => affineModifiedNarayana_left_roots_nonpos (by lia) hlam hnu
+  · intro m lam nu hm hlam hnu
+    exact affineModifiedNarayana_left_roots_nonpos (by lia) hlam hnu
   · intro m lam nu hm hlam hnu
     exact shiftedDifferenceInterlacing_modified_middle_hasPosLeadingCoeff
       hrec2 hm hlam

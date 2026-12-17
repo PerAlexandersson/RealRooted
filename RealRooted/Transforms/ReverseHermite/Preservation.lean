@@ -185,7 +185,8 @@ private theorem reverseHermiteTransform_preserves_pf_and_interl :
               Interl f g → g.natDegree < n →
                 Interl (reverseHermiteTransform f)
                   (reverseHermiteTransform g) := by
-          exact fun f g hf hg hfg hdeg => (ih g.natDegree hdeg).2 hf hg hfg rfl
+          intro f g hf hg hfg hdeg
+          exact (ih g.natDegree hdeg).2 hf hg hfg rfl
         have hPF :
             ∀ {p : ℝ[X]}, IsPFPolynomial p → p.natDegree = n →
               IsPFPolynomial (reverseHermiteTransform p) := by
