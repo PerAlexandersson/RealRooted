@@ -25,7 +25,7 @@ module
 
 public import RealRooted.MonotoneHurwitz.OnePoint
 public import RealRooted.Legendre.Unshifted
-public import RealRooted.Legendre.IteratedDerivative
+import RealRooted.Legendre.IteratedDerivative
 import Mathlib.Tactic
 
 /-!
