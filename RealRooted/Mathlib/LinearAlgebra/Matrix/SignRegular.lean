@@ -142,7 +142,8 @@ lemma IsSignConsistentOrder.minorProduct_nonneg {M : Matrix ι κ R} {q : ℕ}
     ∀ ⦃rows rows' : Fin q → ι⦄,
       StrictMono rows → StrictMono rows' →
         0 ≤ (M.submatrix rows cols).det * (M.submatrix rows' cols).det := by
-  exact fun rows rows' hrows hrows' => hM hrows hrows' hcols hcols
+  intro rows rows' hrows hrows'
+  exact hM hrows hrows' hcols hcols
 
 lemma IsStrictlySignConsistentOrder.minorProduct_pos
     {M : Matrix ι κ R} {q : ℕ} (hM : M.IsStrictlySignConsistentOrder q)
@@ -150,7 +151,8 @@ lemma IsStrictlySignConsistentOrder.minorProduct_pos
     ∀ ⦃rows rows' : Fin q → ι⦄,
       StrictMono rows → StrictMono rows' →
         0 < (M.submatrix rows cols).det * (M.submatrix rows' cols).det := by
-  exact fun rows rows' hrows hrows' => hM hrows hrows' hcols hcols
+  intro rows rows' hrows hrows'
+  exact hM hrows hrows' hcols hcols
 
 section LinearOrder
 

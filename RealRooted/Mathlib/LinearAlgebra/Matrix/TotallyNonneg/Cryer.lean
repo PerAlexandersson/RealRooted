@@ -180,7 +180,8 @@ theorem HasNonnegInitialColumnMinors.diagonal_pos_of_upper_zero_of_det_ne_zero
   intro N
   induction N with
   | zero =>
-    exact fun A _ _ _ i => Fin.elim0 i
+    intro A _ _ _ i
+    exact Fin.elim0 i
   | succ N ih =>
     intro A hA hupper hdet i
     have hzero : ∀ j : Fin N, A 0 j.succ = 0 := fun j =>
@@ -284,7 +285,8 @@ theorem HasNonnegInitialColumnMinors.consecutiveColumnMinor_nonneg
       · have hrows_ne_zero : ∀ i, rows i ≠ 0 := fun i hi => hrow ⟨i, hi⟩
         let rows' : Fin m → Fin N := fun i => (rows i).pred (hrows_ne_zero i)
         have hrows' : StrictMono rows' := by
-          exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)
+          intro i j hij
+          exact Fin.pred_lt_pred_iff.mpr (hrows hij)
         have heq : A.submatrix rows (fun j => Fin.castLE hcm (Fin.natAdd (c + 1) j)) =
             (A.submatrix Fin.succ Fin.succ).submatrix rows'
               (fun j => Fin.castLE hcm' (Fin.natAdd c j)) := by

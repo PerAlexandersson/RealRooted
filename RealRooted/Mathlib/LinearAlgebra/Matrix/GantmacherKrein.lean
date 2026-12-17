@@ -550,7 +550,8 @@ private theorem injective_real_eigenvalues_of_simple_perron
       ⟨insert j ((topFinset n q).erase i),
         Set.powersetCard.mem_iff.mpr (hswap.1.trans (topFinset_card hqn))⟩
     have hs_ne : sTop ≠ sAlt := by
-      exact fun h => hswap.2.2 ((congrArg Subtype.val h).symm)
+      intro h
+      exact hswap.2.2 ((congrArg Subtype.val h).symm)
     let g : Set.powersetCard (Fin n) q → ℂ :=
       fun s => ∏ k, μ (powersetEnum s k)
     have hg_eq : g sTop = g sAlt := by

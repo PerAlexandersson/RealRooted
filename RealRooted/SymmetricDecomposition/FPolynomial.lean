@@ -551,9 +551,11 @@ private lemma StrictInterl.fPolynomial_natDegree_of_root_property {P : ℝ → P
     rw [roots_fPolynomial_natDegree_eq_map hg₀.1 hg₀.2 hg₁, Multiset.card_map,
       Polynomial.splits_iff_card_roots.mp hg₀.2, hgdeg]
   have hss_bound : ∀ r ∈ ss, P r := by
-    exact fun r hr => hf r (hss_eq ▸ Multiset.mem_coe.mpr hr)
+    intro r hr
+    exact hf r (hss_eq ▸ Multiset.mem_coe.mpr hr)
   have hrs_bound : ∀ r ∈ rs, P r := by
-    exact fun r hr => hg r (hrs_eq ▸ Multiset.mem_coe.mpr hr)
+    intro r hr
+    exact hg r (hrs_eq ▸ Multiset.mem_coe.mpr hr)
   have hss_map_eq := congrArg (Multiset.map fun r : ℝ => r / (1 - r)) hss_eq
   have hrs_map_eq := congrArg (Multiset.map fun r : ℝ => r / (1 - r)) hrs_eq
   refine ⟨hfr, hgr, ss.map (fun r => r / (1 - r)), rs.map (fun r => r / (1 - r)),

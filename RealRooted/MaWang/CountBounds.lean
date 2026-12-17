@@ -212,7 +212,8 @@ private theorem listInterlaces_of_count_bounds
     have hu_mem : u ∈ ts := by simp_all
     have hhead_le_u : ts.head! ≤ u := by simpa using hts.head!_le hu_mem
     grind
-  · exact fun pre s rest hEq u hu => all_ge_of_countP_lt_drop hts (hlt pre hEq) u hu
+  · intro pre s rest hEq u hu
+    exact all_ge_of_countP_lt_drop hts (hlt pre hEq) u hu
   · intro pre s₁ s₂ rest hEq
     exact exists_mem_drop_le_of_lt_countP
       (ts := ts) (s := s₂) (k := pre.length + 1) (hle pre hEq)

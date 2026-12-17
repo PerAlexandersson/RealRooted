@@ -102,8 +102,10 @@ theorem rookPolynomial_rotate {N : ℕ} {B : FiniteSkewBoard}
   · intro P hP
     exact mem_nonNestingPlacements.mpr (isNonNestingPlacement_image_rot
       (mem_nonNestingPlacements.mp hP) hbox hsub)
-  · exact fun Q hQ => hinv hbox' (mem_nonNestingPlacements.mp hQ)
-  · exact fun P hP => hinv hbox (mem_nonNestingPlacements.mp hP)
+  · intro Q hQ
+    exact hinv hbox' (mem_nonNestingPlacements.mp hQ)
+  · intro P hP
+    exact hinv hbox (mem_nonNestingPlacements.mp hP)
   · intro Q hQ
     have hQ' := mem_nonNestingPlacements.mp hQ
     rw [Finset.card_image_of_injOn]

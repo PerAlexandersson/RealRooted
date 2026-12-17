@@ -181,15 +181,18 @@ private theorem rootwiseLE_monomial_forall₂
   revert fixed hfixed htotal hxs hys
   induction hxy with
   | nil =>
-      exact fun fixed hfixed htotal hxs hys => RootwiseLE.refl _
+      intro fixed hfixed htotal hxs hys
+      exact RootwiseLE.refl _
   | cons hxy htail ih =>
       rename_i u v as bs
       intro fixed hfixed htotal hxs hys
       let s : Multiset ℝ := (as : Multiset ℝ) + fixed
       have has : ∀ z ∈ as, z ≤ 0 := by
-        exact fun z hz => hxs z (List.mem_cons_of_mem u hz)
+        intro z hz
+        exact hxs z (List.mem_cons_of_mem u hz)
       have hbs : ∀ z ∈ bs, z ≤ 0 := by
-        exact fun z hz => hys z (List.mem_cons_of_mem v hz)
+        intro z hz
+        exact hys z (List.mem_cons_of_mem v hz)
       have hs : ∀ z ∈ s, z ≤ 0 := by
         intro z hz
         rcases Multiset.mem_add.mp hz with hz | hz

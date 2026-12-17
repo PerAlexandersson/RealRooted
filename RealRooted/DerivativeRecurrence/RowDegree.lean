@@ -144,7 +144,8 @@ private theorem pos_of_window {k : ℕ} {c : ℕ → ℝ} {ρ : ℝ} {R : ℝ �
         induction j with
         | zero => simpa using hpos
         | succ j ihj =>
-          exact fun hj => (mul_pos hρ (ihj (by lia))).trans_le (hlower (hext j (by lia)))
+          intro hj
+          exact (mul_pos hρ (ihj (by lia))).trans_le (hlower (hext j (by lia)))
       refine ⟨by simpa [add_comm] using hall 1 (by lia), fun j hj => ?_⟩
       simpa [add_assoc, add_comm, add_left_comm] using hext (j + 1) hj
   exact (key n).1

@@ -41,7 +41,8 @@ def basisCoefficientMatrix (P : ℕ → ℝ[X]) : LowerTriangularMatrix ℝ :=
 theorem basisCoefficientMatrix_isLowerTriangular {P : ℕ → ℝ[X]}
     (hP : ∀ i, (P i).natDegree ≤ i) :
     IsLowerTriangular (basisCoefficientMatrix P) := by
-  exact fun i j hij => Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hP i) hij)
+  intro i j hij
+  exact Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hP i) hij)
 
 @[simp] theorem rowPolynomial_basisCoefficientMatrix {P : ℕ → ℝ[X]}
     (hP : ∀ i, (P i).natDegree ≤ i) (i : ℕ) :
@@ -405,7 +406,8 @@ theorem maoWang_matrixProduct_rowGeneratingFunctions_pf :
         ∀ r : ℕ,
           RowGeneratingFunctionsPF M →
             RowGeneratingFunctionsPF (mul M (pow B r)) := by
-  exact fun M B hB r hM => hB.rightPowersPreserveRowGeneratingFunctionsPF M r hM
+  intro M B hB r hM
+  exact hB.rightPowersPreserveRowGeneratingFunctionsPF M r hM
 
 /-- Mao--Wang matrix-product criterion for a finite product of admissible
 one-step factors. -/

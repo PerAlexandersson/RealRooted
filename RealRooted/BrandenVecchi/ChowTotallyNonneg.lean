@@ -173,7 +173,8 @@ private theorem weightedSum_reflection_relations
     · exact fun j hj => hscaled j (hle hj)
   · rw [hreflectF]
     apply Interl.finsetSum_right_of_nonneg
-    · exact fun j hj => Interl.C_mul_left_of_nonneg (hreflectLeft j (hle hj)) (ha j (hle hj))
+    · intro j hj
+      exact Interl.C_mul_left_of_nonneg (hreflectLeft j (hle hj)) (ha j (hle hj))
     · exact fun j hj => hscaledReflect j (hle hj)
   · rw [hF]
     apply Interl.finsetSum_right_of_nonneg
@@ -189,7 +190,8 @@ private theorem weightedSum_reflection_relations
     · exact fun j hj => hscaledReflect j (hle hj)
   · rw [hreflectF]
     apply Interl.finsetSum_left_of_nonneg
-    · exact fun j hj => Interl.C_mul_right_of_nonneg (hreflectRight j (hle hj)) (ha j (hle hj))
+    · intro j hj
+      exact Interl.C_mul_right_of_nonneg (hreflectRight j (hle hj)) (ha j (hle hj))
     · exact fun j hj => hscaledReflect j (hle hj)
   · rw [hreflectF, hF]
     apply Interl.finsetSum_pairwise_of_nonneg

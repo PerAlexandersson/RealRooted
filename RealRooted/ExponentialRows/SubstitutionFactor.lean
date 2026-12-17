@@ -59,7 +59,8 @@ private theorem strictInterl_map_comp_X_add_C
     rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def]
     exact hasNonnegCoeffs_finsetSum _ _ fun n _ =>
       hasNonnegCoeffs_C_mul (hp n) ((hasNonnegCoeffs_X_add_C heps.le).pow n)
-  · exact fun p hp hp0 hpdeg => ⟨(hUpf hp hp0 hpdeg).2, (hUpf hp hp0 hpdeg).1.splits⟩
+  · intro p hp hp0 hpdeg
+    exact ⟨(hUpf hp hp0 hpdeg).2, (hUpf hp hp0 hpdeg).1.splits⟩
   · intro p r hp hp0 hr hpdeg
     have ht := hp.comp_X_add_C_and_coeff_zero_pos hp0 heps
     have H := hfactor ht.1 ht.2 (by

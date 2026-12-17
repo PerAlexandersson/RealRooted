@@ -566,7 +566,8 @@ private theorem isPFPolynomial_binaryRunTransform_limit
     IsPFPolynomial (binaryRunTransform n (r 0)) := by
   apply IsPFPolynomial.of_coeff_tendsto
     (p := fun j ↦ binaryRunTransform n (r (1 / (j + 1 : ℝ))))
-  · exact fun j => hregular (by positivity)
+  · intro j
+    exact hregular (by positivity)
   · intro k
     have hout : Continuous fun u ↦ (binaryRunTransform n (r u)).coeff k := by
       simp_rw [coeff_binaryRunTransform_eq_sum_range (hdegree _) k]

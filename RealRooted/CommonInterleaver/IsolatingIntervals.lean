@@ -117,7 +117,8 @@ private theorem simple_mixture_grid
   have hpos i : HasPosLeadingCoeff (f i) :=
     (hnn i).pos_leadingCoeff (ne_zero_of_mem_roots (hend i).2.2.1)
   have hcombo i j : PosComboRealRooted (f i) (f j) := by
-    exact fun a b ha hb => ⟨ne_zero_of_mem_roots (hpair i j ha hb).2.2.1, (hpair i j ha hb).1⟩
+    intro a b ha hb
+    exact ⟨ne_zero_of_mem_roots (hpair i j ha hb).2.2.1, (hpair i j ha hb).1⟩
   have hcross i j l (hl : 0 < l) (hld : l < m + 1) :=
     rootSeqDesc_getD_lt_of_simple_posCombo (hpos i) (hpos j) (hnn i) (hnn j)
       (hcombo i j) ((hend i).2.2.2.1.trans (hend j).2.2.2.1.symm)

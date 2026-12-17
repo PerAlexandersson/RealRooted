@@ -265,15 +265,18 @@ private theorem exists_rootMove_chain_of_forall₂ :
   intro xs ys hxy
   induction hxy with
   | nil =>
-      exact fun hxs hys => ⟨[0], by simp, by simp, by simp, by simp [rootsInUnitBox], by simp⟩
+      intro hxs hys
+      exact ⟨[0], by simp, by simp, by simp, by simp [rootsInUnitBox], by simp⟩
   | @cons u v xs ys huv htail ih =>
       intro hxs hys
       have hu : (-1 : ℝ) ≤ u ∧ u ≤ 0 := hxs u (by simp)
       have hv : (-1 : ℝ) ≤ v ∧ v ≤ 0 := hys v (by simp)
       have hxs_tail : rootsInUnitBox (xs : Multiset ℝ) := by
-        exact fun r hr => hxs r (Multiset.mem_cons_of_mem hr)
+        intro r hr
+        exact hxs r (Multiset.mem_cons_of_mem hr)
       have hys_tail : rootsInUnitBox (ys : Multiset ℝ) := by
-        exact fun r hr => hys r (Multiset.mem_cons_of_mem hr)
+        intro r hr
+        exact hys r (Multiset.mem_cons_of_mem hr)
       obtain ⟨ms, hms0, hhead, hlast, hbox, hchain⟩ :=
         ih hxs_tail hys_tail
       let lift : Multiset ℝ → Multiset ℝ := fun s ↦ v ::ₘ s

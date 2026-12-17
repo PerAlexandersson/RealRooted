@@ -324,7 +324,8 @@ private theorem exists_x_suffix_cut {m : ℕ} (f : Fin m → Letter)
         simpa only [xRows, Finset.mem_filter, Finset.mem_univ, true_and]
       rw [hempty] at himem
       simp at himem
-    · exact fun him => False.elim ((not_le_of_gt i.2) him)
+    · intro him
+      exact False.elim ((not_le_of_gt i.2) him)
   · have hnonempty : xRows.Nonempty := Finset.nonempty_iff_ne_empty.mpr hempty
     let r : Fin m := xRows.min' hnonempty
     have hr_mem : r ∈ xRows := Finset.min'_mem xRows hnonempty

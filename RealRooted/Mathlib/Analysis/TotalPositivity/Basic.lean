@@ -254,8 +254,10 @@ private lemma fekete_rows_step {m n s : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     A.submatrix id (fun b ↦ ⟨j₀ + b.1, by lia⟩)
   change 0 < (M.submatrix rows id).det
   apply det_submatrix_pos_of_fekete (M := M) _ _ hrows
-  · exact fun rows' hrows' => hsmall (j₀ := j₀) (by lia) hrows'
-  · exact fun i₀ hi => hcontig hi hj
+  · intro rows' hrows'
+    exact hsmall (j₀ := j₀) (by lia) hrows'
+  · intro i₀ hi
+    exact hcontig hi hj
 
 theorem isTotallyPositiveOfOrder_iff_hasPosContiguousMinorsOfOrder {m n : ℕ} (r : ℕ)
     (A : Matrix (Fin m) (Fin n) ℝ) :

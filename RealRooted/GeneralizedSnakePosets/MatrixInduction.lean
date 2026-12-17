@@ -333,7 +333,8 @@ theorem snakeInterlacing_of_strictInterl_step
           have hinter : Interlaces (M w.deleteFinal) (M w) :=
             hstrictInterl.toInterlaces (hdeg hw)
           exact ⟨hinter.1, hinter⟩
-  exact fun w hw => hmain w.length w rfl hw
+  intro w hw
+  exact hmain w.length w rfl hw
 
 /-- Constant-word branch from a successor-length model identity.
 

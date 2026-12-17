@@ -148,7 +148,8 @@ lemma exists_rank_of_not_transGen {α : Type*} [Finite α] (R : α → α → Pr
   · exact ⟨u, by simp [Relation.TransGen.single huv], by simp [h u]⟩
   · intro w
     simp only [mem_filter, mem_univ, true_and]
-    exact fun hw => hw.tail huv
+    intro hw
+    exact hw.tail huv
 
 omit [Fintype V] [DecidableEq V] in
 /-- The invariant of directed walks in the line graph of a forest: a walk leaves its

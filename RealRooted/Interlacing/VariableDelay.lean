@@ -191,13 +191,15 @@ theorem strictInterl_of_scaled_variableDelay_recurrence
     StrictInterl (F i) (F n) := by
   let A : ℕ → ℝ := fun m ↦ ∏ k ∈ range m, a (k + 1)
   have hApos : ∀ m, 0 < A m := by
-    exact fun m => Finset.prod_pos fun k _ ↦ ha (k + 1)
+    intro m
+    exact Finset.prod_pos fun k _ ↦ ha (k + 1)
   have hAsucc (m : ℕ) : A (m + 1) = A m * a (m + 1) := by
     simp [A, Finset.prod_range_succ]
   let Q : ℕ → ℝ[X] := fun m ↦ C (A m)⁻¹ * F m
   let w : ℕ → ℝ := fun m ↦ b m * A (p m) / A m
   have hw : ∀ m, 0 ≤ w m := by
-    exact fun m => div_nonneg (mul_nonneg (hb m) (hApos (p m)).le) (hApos m).le
+    intro m
+    exact div_nonneg (mul_nonneg (hb m) (hApos (p m)).le) (hApos m).le
   have hQ0 : Q 0 = 1 := by
     simp [Q, A, hF0]
   have hQrec : ∀ m,

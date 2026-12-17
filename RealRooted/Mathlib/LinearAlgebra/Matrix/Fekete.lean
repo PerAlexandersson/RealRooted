@@ -140,7 +140,8 @@ theorem det_submatrix_pos_of_fekete {n k : ℕ} {M : Matrix (Fin n) (Fin k) ℝ}
     rw [Matrix.det_isEmpty]
     exact zero_lt_one
   | 1 =>
-    exact fun rows _ => det_submatrix_one_pos hcontig (rows := rows)
+    intro rows _
+    exact det_submatrix_one_pos hcontig (rows := rows)
   | s + 2 =>
     have haux : ∀ (d : ℕ) ⦃rows : Fin (s + 2) → Fin n⦄, StrictMono rows →
         (rows (Fin.last (s + 1))).1 - (rows 0).1 = d → 0 < (M.submatrix rows id).det := by
@@ -206,7 +207,8 @@ theorem det_submatrix_pos_of_fekete {n k : ℕ} {M : Matrix (Fin n) (Fin k) ℝ}
             congr 1; ext; exact hrows_eq a
           rw [hmat]
           exact hcontig hi
-    exact fun rows hrows => haux _ hrows rfl
+    intro rows hrows
+    exact haux _ hrows rfl
 
 end FeketeRectangular
 
