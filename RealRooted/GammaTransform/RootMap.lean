@@ -339,8 +339,7 @@ theorem rootMultiplicity_gammaTransform_of_neg
       (pow_ne_zero _ (mul_ne_zero (neg_ne_zero.mpr hr0)
         (sub_ne_zero.mpr hxxinv)))
       hcore_eval
-  have hp : p ≠ 0 := by
-    exact fun hzero => hp_eval (by simp [hzero])
+  have hp : p ≠ 0 := fun hzero => hp_eval (by simp [hzero])
   have hp_not_root : ¬p.IsRoot x := by simpa [Polynomial.IsRoot.def]
   have hfactor :
       gammaTransform d γ = p * (X - C x) ^ m := by

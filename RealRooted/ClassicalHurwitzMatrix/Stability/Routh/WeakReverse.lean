@@ -134,8 +134,7 @@ private theorem routhApprox_stability_degree_leadingCoeff {q : ℝ[X]} {c : ℝ}
   have hεpos (k : ℕ) : 0 < ε k := by dsimp only [ε]; positivity
   have hqestable (k : ℕ) : IsStrictlyHurwitzStable (qe k) := by
     exact hq.strictlyStable_comp_X_add_C (hεpos k)
-  have hqelead (k : ℕ) : HasPosLeadingCoeff (qe k) := by
-    exact hqlead.comp_X_add_C (ε k)
+  have hqelead (k : ℕ) : HasPosLeadingCoeff (qe k) := hqlead.comp_X_add_C (ε k)
   have hqedegree (k : ℕ) : (qe k).natDegree = q.natDegree := by
     simp [qe, Polynomial.natDegree_comp]
   have hred (k : ℕ) : routhReducedOddPart c (oe k) (ee k) = re k := by

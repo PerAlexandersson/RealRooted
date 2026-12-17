@@ -389,8 +389,7 @@ private theorem even_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
     (k + 1) • (X : ℝ[X]) ^ k + (n - k) • X ^ (k + 1) =
       X * (1 - X) * (X ^ k).derivative + (1 + C (n : ℝ) * X) * X ^ k := by
   simp only [nsmul_eq_mul, derivative_X_pow, C_eq_natCast]
-  have hsub : ((n - k : ℕ) : ℝ[X]) = (n : ℝ[X]) - (k : ℝ[X]) := by
-    exact Nat.cast_sub hk
+  have hsub : ((n - k : ℕ) : ℝ[X]) = (n : ℝ[X]) - (k : ℝ[X]) := Nat.cast_sub hk
   by_cases hkzero : k = 0
   · subst k
     simp

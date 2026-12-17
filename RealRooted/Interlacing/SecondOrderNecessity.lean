@@ -789,8 +789,7 @@ theorem not_splits_secondOrderRayOperator_shifted_pow_of_lower_data
     apply hqsplit
     rw [hzero]
     exact Polynomial.Splits.zero
-  have hfactor0 : (X + C r) ^ n ≠ 0 := by
-    exact pow_ne_zero n (X_add_C_ne_zero r)
+  have hfactor0 : (X + C r) ^ n ≠ 0 := pow_ne_zero n (X_add_C_ne_zero r)
   have hqreal := isRealRooted_of_dvd (mul_ne_zero hfactor0 hq0) hout hq0
     (dvd_mul_left q ((X + C r) ^ n))
   exact hqsplit hqreal.2

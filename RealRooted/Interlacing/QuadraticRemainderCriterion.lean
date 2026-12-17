@@ -57,8 +57,7 @@ private lemma quadratic_factor_of_roots {a b c r₁ r₂ : ℝ}
 private lemma quadratic_pos_eventually_atTop (A B d M : ℝ) (hA : 0 < A) :
     ∃ x > M, 0 < A * x ^ 2 + B * x + d := by
   let g : ℝ[X] := C A * X ^ 2 + C B * X + C d
-  have hgdeg : g.natDegree = 2 := by
-    exact natDegree_quadratic hA.ne'
+  have hgdeg : g.natDegree = 2 := natDegree_quadratic hA.ne'
   have hglc : 0 < g.leadingCoeff := by
     rw [show g = C A * X ^ 2 + C B * X + C d by rfl,
       leadingCoeff_quadratic hA.ne']

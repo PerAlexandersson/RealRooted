@@ -165,8 +165,7 @@ theorem MvUpperHalfPlaneStable.directionalPDeriv_pencil
       simpa only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero] using
         mul_nonpos_of_nonneg_of_nonpos (hc i)
           (hP.eval_pderiv_div_eval_im_nonpos i x fun j => hz (some j))
-  have hzne : z none ≠ 0 := by
-    exact fun h => (ne_of_gt (hz none)) (by simpa using congrArg Complex.im h)
+  have hzne : z none ≠ 0 := fun h => (ne_of_gt (hz none)) (by simpa using congrArg Complex.im h)
   have hw : 0 < (-1 / z none).im := by
     rw [neg_div, one_div, Complex.neg_im, Complex.inv_im]
     exact neg_pos.mpr (div_neg_of_neg_of_pos (neg_neg_of_pos (hz none))
@@ -459,8 +458,7 @@ theorem liebSokalPointwise_of_ne
   have huim : 0 < u.im := by
     simp only [u, Complex.add_im]
     linarith
-  have hune : u ≠ 0 := by
-    exact fun h => (ne_of_gt huim) (by simpa using congrArg Complex.im h)
+  have hune : u ≠ 0 := fun h => (ne_of_gt huim) (by simpa using congrArg Complex.im h)
   have hratioeq : a / (a * z + b) = 1 / u := by
     dsimp [u]
     field_simp

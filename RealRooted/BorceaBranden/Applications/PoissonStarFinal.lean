@@ -149,8 +149,7 @@ theorem mvUpperHalfPlaneStable_poissonSignedSymbol_iff_isAdmissible
   · intro hstable
     refine ⟨hf0, splits_of_poissonSignedSymbol_stable hf0 hstable, ?_⟩
     intro r hr
-    have hroot : f.eval r = 0 := by
-      exact (Polynomial.IsRoot.def.mp ((mem_roots hf0).mp hr))
+    have hroot : f.eval r = 0 := (Polynomial.IsRoot.def.mp ((mem_roots hf0).mp hr))
     by_contra hcr
     have hcrpos : 0 < c * r := lt_of_not_ge hcr
     let d : ℂ := 1 - (c : ℂ) * Complex.I

@@ -161,10 +161,8 @@ private lemma derivative_interl_of_strictInterl_sameDegree_of_leadingCoeff_ne_ze
     Interl f.derivative g.derivative := by
   let f₀ : ℝ[X] := C f.leadingCoeff⁻¹ * f
   let g₀ : ℝ[X] := C g.leadingCoeff⁻¹ * g
-  have hf₀_monic : f₀.Monic := by
-    exact monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hf_lc_ne])
-  have hg₀_monic : g₀.Monic := by
-    exact monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hg_lc_ne])
+  have hf₀_monic : f₀.Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hf_lc_ne])
+  have hg₀_monic : g₀.Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hg_lc_ne])
   have hfg₀ : StrictInterl f₀ g₀ :=
     StrictInterl.C_mul_right (StrictInterl.C_mul_left hfg (inv_ne_zero hf_lc_ne))
       (inv_ne_zero hg_lc_ne)

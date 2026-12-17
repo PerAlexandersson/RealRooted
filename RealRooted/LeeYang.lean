@@ -34,8 +34,7 @@ theorem norm_le_of_forall_add_mul_ne_zero {p q : ℂ}
     (h : ∀ u : ℂ, ‖u‖ < 1 → p + q * u ≠ 0) : ‖q‖ ≤ ‖p‖ := by
   by_contra hlt
   have hlt : ‖p‖ < ‖q‖ := not_le.mp hlt
-  have hq : q ≠ 0 := by
-    exact norm_pos_iff.mp (lt_of_le_of_lt (norm_nonneg p) hlt)
+  have hq : q ≠ 0 := norm_pos_iff.mp (lt_of_le_of_lt (norm_nonneg p) hlt)
   refine h (-p / q) ?_ ?_
   · rw [norm_div, norm_neg, div_lt_one (norm_pos_iff.mpr hq)]
     exact hlt

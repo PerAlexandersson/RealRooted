@@ -432,8 +432,7 @@ theorem narayanaInterpolation_isPF {θ : ℝ} (hθ : -1 < θ) (n : ℕ) :
     unfold invPochhammerJensen
     exact (isPFMultiplierSequence_iff_jensenPolynomial_isPF.mp
       (isPFMultiplierSequence_inv_ascPochhammer hα)) n
-  have hJdeg : (invPochhammerJensen θ n).natDegree ≤ n := by
-    exact natDegree_jensenPolynomial_le n _
+  have hJdeg : (invPochhammerJensen θ n).natDegree ≤ n := natDegree_jensenPolynomial_le n _
   have href : IsPFPolynomial
       (Polynomial.reflect n (invPochhammerJensen θ n)) :=
     isPFPolynomial_reflect hJ hJdeg

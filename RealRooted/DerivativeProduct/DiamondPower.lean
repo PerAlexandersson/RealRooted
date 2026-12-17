@@ -117,8 +117,7 @@ theorem hasSimpleRoots_sub_C_of_mem_Ioo {g : ℝ[X]} {a b r : ℝ}
     have := (rootMultiplicity_pos hne).mpr hx
     lia
   have hder := ((one_lt_rootMultiplicity_iff_isRoot hne).mp hmult).2
-  have hxval : g.eval x = r := by
-    exact sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
+  have hxval : g.eval x = r := sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
   have hzero : g.derivative.eval x = 0 := by simpa using hder
   have h1 := deriv2_mul_lt_deriv_sq_at_non_root ha
     (by rw [natDegree_sub_C]; lia)
@@ -138,8 +137,7 @@ private theorem not_isRoot_sub_C_at_endpoint {g : ℝ[X]} {a b r e : ℝ}
     (hb : IsRealRootedIn (Icc (-1) 0) (g - C b)) (he : e = -1 ∨ e = 0) :
     ¬ (g - C r).IsRoot e := by
   intro hx
-  have hval : g.eval e = r := by
-    exact sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
+  have hval : g.eval e = r := sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
   have hlc (s : ℝ) : (g - C s).leadingCoeff = g.leadingCoeff := by
     apply leadingCoeff_sub_of_degree_lt
     exact degree_C_le.trans_lt (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hd))

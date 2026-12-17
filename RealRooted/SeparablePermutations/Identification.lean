@@ -61,8 +61,7 @@ theorem cubic_recursion_unique
         intro i hi
         apply Finset.sum_congr rfl
         intro j hj
-        have hi_le : i ≤ n := by
-          exact Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+        have hi_le : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
         have hj_le : j ≤ n - i := by
           have hj_lt := Finset.mem_range.mp hj
           lia

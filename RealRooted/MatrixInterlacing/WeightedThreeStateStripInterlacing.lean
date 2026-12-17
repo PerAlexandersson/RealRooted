@@ -126,8 +126,7 @@ theorem weightedStripRow_eval_mul_im_neg {rho e r : ℝ} (hr : 0 < r)
   have heval := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 n
   have heval' := weightedStripRow_eval_eq_real_expansion (e := e) hs hv hc hv2 (n + 1)
   rw [← hA] at heval heval'
-  have hzero : A * (1 - r) ^ n + 2 * (B * z ^ n).re = 0 := by
-    exact heval.symm.trans hroot
+  have hzero : A * (1 - r) ^ n + 2 * (B * z ^ n).re = 0 := heval.symm.trans hroot
   have hsign := next_mul_im_neg (A := A) (mu := 1 - r) (a := 1 + r / 2)
     (v := v) (B := B) (z := z) hv (by simp [z]) (by simp [z]) hmu hg hzero heval'
   have hh : 0 < h ^ n := pow_pos (Real.sqrt_pos.mpr (sub_pos.mpr hrrho)) _

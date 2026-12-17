@@ -141,8 +141,7 @@ theorem aboveRoots_sub_pderiv_of_barrier_le {m : ℕ}
   have hqpos : ∀ t, 0 ≤ t → 0 < q.eval t := by
     intro t ht
     exact coordinateRestriction_eval_pos_of_aboveRoots j hw t ht
-  have hqroots : ∀ r ∈ q.roots, r < 0 := by
-    exact coordinateRestriction_roots_lt_zero_of_aboveRoots j hw
+  have hqroots : ∀ r ∈ q.roots, r < 0 := coordinateRestriction_roots_lt_zero_of_aboveRoots j hw
   have hqsplit : q.Splits := by
     rcases hstable.orZero.coordinateRestriction_zero_or_splits w j with hzero | hsplits
     · have := hqpos 0 (by positivity)
@@ -189,11 +188,9 @@ theorem barrier_sub_pderiv_le_of_barrier_le {m : ℕ}
   have hpoint : Function.update z j (z j + δ) = y := by
     funext k
     by_cases hkj : k = j <;> simp_all [y]
-  have hFpos : 0 < F.eval δ := by
-    exact coordinateRestriction_eval_pos_of_aboveRoots j habove δ hδ.le
+  have hFpos : 0 < F.eval δ := coordinateRestriction_eval_pos_of_aboveRoots j habove δ hδ.le
   have hFne : F.eval δ ≠ 0 := hFpos.ne'
-  have hline : barrierLine i j p z = fun t => G.eval t / F.eval t := by
-    exact barrierLine_ratio i j p z
+  have hline : barrierLine i j p z = fun t => G.eval t / F.eval t := barrierLine_ratio i j p z
   have hratio : HasDerivAt (barrierLine i j p z)
       (PickRatio.polynomialRatioDerivative F G δ) δ := by
     rw [hline]

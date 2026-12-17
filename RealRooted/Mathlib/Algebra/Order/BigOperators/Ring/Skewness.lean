@@ -226,8 +226,7 @@ theorem skewness_sq_le (l : List ℝ) :
     exact (Fin.sum_univ_fun_getElem l g).symm
   have hpowers : ∀ k : ℕ, (l.map (· ^ k)).sum = ∑ i : Fin l.length, l.get i ^ k :=
     fun k ↦ hmap (· ^ k)
-  have hsum : l.sum = ∑ i : Fin l.length, l.get i := by
-    exact (Fin.sum_univ_getElem l).symm
+  have hsum : l.sum = ∑ i : Fin l.length, l.get i := (Fin.sum_univ_getElem l).symm
   have h := Finset.skewness_sq_le Finset.univ (fun i : Fin l.length ↦ l.get i)
   simpa only [Finset.card_univ, Fintype.card_fin, hpowers, hsum] using h
 

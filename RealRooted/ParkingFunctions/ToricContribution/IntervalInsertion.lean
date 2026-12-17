@@ -614,8 +614,7 @@ theorem insertionOperator_natDegree_one_data
   have hf_ne : f ≠ 0 := by rintro rfl; simp at hdeg
   have hcard : f.roots.card = 1 := by rw [Polynomial.splits_iff_card_roots.mp hf, hdeg]
   obtain ⟨u, hu_roots⟩ := Multiset.card_eq_one.mp hcard
-  have hu_root : f.IsRoot u := by
-    exact (mem_roots hf_ne).mp (by simp [hu_roots])
+  have hu_root : f.IsRoot u := (mem_roots hf_ne).mp (by simp [hu_roots])
   have hu := hroots u hu_root
   have hfactor : f = C f.leadingCoeff * (X - C u) := by
     have hprod :=

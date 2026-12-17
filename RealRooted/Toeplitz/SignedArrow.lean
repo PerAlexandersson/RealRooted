@@ -269,8 +269,7 @@ private lemma corner_energy (D : Matrix ι ι ℝ) (hD : D.IsHermitian)
     chebMatrix_first_row D hD v x, hx, mul_zero, zero_mul, zero_add,
     Matrix.mul_apply, Fintype.sum_option, arrow, Finset.sum_neg_distrib,
     neg_mul, mul_neg, Matrix.one_apply_eq] at ht
-  have hcross : (∑ j, (∑ i, b i * D i j) * c j) = b ⬝ᵥ D *ᵥ c := by
-    exact (dotProduct_mulVec b D c).symm
+  have hcross : (∑ j, (∑ i, b i * D i j) * c j) = b ⬝ᵥ D *ᵥ c := (dotProduct_mulVec b D c).symm
   have hprod : (∑ i, b i * v i) = p + q := by
     simpa only [mul_comm, sub_eq_iff_eq_add] using hs.symm
   change -(b ⬝ᵥ b) + (q * q + -(c ⬝ᵥ c)) -

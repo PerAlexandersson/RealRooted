@@ -180,8 +180,7 @@ private theorem exists_insertion_root (Q F : ℝ[X]) (hQ : 0 < Q.natDegree)
   classical
   have hcard : (Q.map (algebraMap ℝ ℂ)).roots.card = Q.natDegree := by
     rw [← (IsAlgClosed.splits _).natDegree_eq_card_roots, natDegree_map]
-  have hne : (Q.map (algebraMap ℝ ℂ)).roots ≠ 0 := by
-    exact Multiset.card_pos.mp (hcard ▸ hQ)
+  have hne : (Q.map (algebraMap ℝ ℂ)).roots ≠ 0 := Multiset.card_pos.mp (hcard ▸ hQ)
   by_cases hd : 6 ≤ F.natDegree
   · obtain ⟨z, hz⟩ := Multiset.exists_mem_of_ne_zero hne
     exact ⟨z, hz, fun h => (by lia : False).elim⟩

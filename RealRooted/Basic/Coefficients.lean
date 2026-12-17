@@ -144,8 +144,7 @@ lemma add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
     p + q ≠ 0 := by
   intro h
   have hc := congrArg (fun r : ℝ[X] => r.coeff q.natDegree) h
-  have hq_pos : 0 < q.coeff q.natDegree := by
-    exact hq.pos_leadingCoeff hq_ne
+  have hq_pos : 0 < q.coeff q.natDegree := hq.pos_leadingCoeff hq_ne
   simp only [coeff_add, coeff_zero] at hc
   linarith [hp q.natDegree]
 

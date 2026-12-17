@@ -347,8 +347,7 @@ theorem forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
   let B := shiftedBoxOutputImag κ T W
   have hall := allCombo_shiftedBox_outputs_of_preserves hT W hW
   have hz : ∀ i, 0 < (upperBasePoint σ i).im := by simp [upperBasePoint]
-  have horient' : mvPencilOrientationValue (upperBasePoint σ) A B = 0 := by
-    exact horient
+  have horient' : mvPencilOrientationValue (upperBasePoint σ) A B = 0 := horient
   obtain ⟨r, s, hrs, hrelation⟩ :=
     exists_nontrivial_combo_eq_zero_of_orientationValue_eq_zero
       hall hz horient'

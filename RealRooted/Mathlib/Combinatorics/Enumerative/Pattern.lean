@@ -141,8 +141,7 @@ theorem sameOrderType_map_of_strictAnti_iff [LinearOrder α] [LinearOrder β]
     have hh' := of_decide_eq_true h j' i'
     simpa [mi', mj'] using hh'
   · intro h
-    have hmap : (l.map f).length = (m.map g).length := by
-      exact sameOrderType_length h
+    have hmap : (l.map f).length = (m.map g).length := sameOrderType_length h
     have hlen : l.length = m.length := by simpa only [List.length_map] using hmap
     unfold SameOrderType sameOrderTypeBool at h ⊢
     simp only [dite_eq_left hmap, dite_eq_left hlen] at h ⊢

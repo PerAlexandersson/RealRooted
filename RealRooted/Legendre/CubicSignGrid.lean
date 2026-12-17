@@ -96,8 +96,7 @@ theorem exists_shiftedLegendreReal_sign_grid (k : ℕ) :
   let sgn : ℝ := (-1) ^ (k + 2)
   let f := C sgn * (shiftedLegendreReal (k + 2)).derivative
   let g := C sgn * shiftedLegendreReal (k + 2)
-  have hsgn : sgn ^ 2 = 1 := by
-    exact Parity.neg_one_pow_sq (k + 2)
+  have hsgn : sgn ^ 2 = 1 := Parity.neg_one_pow_sq (k + 2)
   have hsgn0 : sgn ≠ 0 := by dsimp [sgn]; positivity
   have hfdeg : f.natDegree = k + 1 := by
     rw [natDegree_C_mul hsgn0, natDegree_derivative, shiftedLegendreReal_natDegree]

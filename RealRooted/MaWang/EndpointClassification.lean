@@ -124,8 +124,7 @@ theorem affineEndpointParameters_of_roots_mem_Ico
       lambda * ((s : ℝ) - r) =
           (lambda * (s : ℝ) - mu) - (lambda * (r : ℝ) - mu) := by ring
       _ = 1 := by rw [hs, hr]; norm_num
-  have hlambdaL : lambda = 1 / (L : ℝ) := by
-    exact (eq_div_iff (by positivity : (L : ℝ) ≠ 0)).2 hprod
+  have hlambdaL : lambda = 1 / (L : ℝ) := (eq_div_iff (by positivity : (L : ℝ) ≠ 0)).2 hprod
   refine ⟨L, r, hL, hlambdaL, ?_⟩
   calc
     mu = lambda * (r : ℝ) := (sub_eq_zero.mp hr).symm

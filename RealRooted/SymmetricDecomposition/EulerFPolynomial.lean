@@ -367,8 +367,7 @@ theorem exists_intervalEulerOperator_root_one
     dsimp [c]
     exact div_pos_of_neg_of_neg (neg_neg_of_pos hna) (by nlinarith)
   let q : ℝ[X] := (X + C c) ^ n
-  have hqpf : IsPFPolynomial q := by
-    exact (isPFPolynomial_X_add_C hc.le).pow n
+  have hqpf : IsPFPolynomial q := (isPFPolynomial_X_add_C hc.le).pow n
   have hq0 : q ≠ 0 := pow_ne_zero n (Polynomial.X_add_C_ne_zero c)
   have hqdeg : q.natDegree = n := by
     dsimp [q]

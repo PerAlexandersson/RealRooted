@@ -53,8 +53,7 @@ theorem map_aeval_diskKernel (d : ℝ) (eta : ℕ → ℂ) (ell : ℕ) (z : ℂ)
     (diskKernel d eta ell).map (Polynomial.aeval z).toRingHom =
       scalarDiskKernel d eta ell z := by
   let φ : ℂ[X] →ₐ[ℝ] ℂ := (Polynomial.aeval z).restrictScalars ℝ
-  have hX : (Polynomial.aeval z).toRingHom (X : ℂ[X]) = z := by
-    exact Polynomial.aeval_X _
+  have hX : (Polynomial.aeval z).toRingHom (X : ℂ[X]) = z := Polynomial.aeval_X _
   have hC (r : ℂ) : (Polynomial.aeval z).toRingHom (C r) = r := by
     change Polynomial.aeval z (C r) = r
     simp

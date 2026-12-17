@@ -111,8 +111,7 @@ private theorem reflect_derivative_eq
     {p : ℝ[X]} {n : ℕ} (hp : p.natDegree ≤ n) :
     reflect (n - 1) p.derivative =
       C (n : ℝ) * reflect n p - X * (reflect n p).derivative := by
-  have hreflect : (reflect n p).natDegree ≤ n := by
-    exact natDegree_reflect_le.trans (max_le le_rfl hp)
+  have hreflect : (reflect n p).natDegree ≤ n := natDegree_reflect_le.trans (max_le le_rfl hp)
   simpa using
     (C_mul_sub_X_mul_derivative_eq_reflect (g := reflect n p) hreflect).symm
 
@@ -130,8 +129,7 @@ theorem reflectedNarayanaGamma_derivative_recurrence
   have hG : G.natDegree ≤ n + 1 := by
     rw [natDegree_continuousNarayanaGamma htheta]
     exact Nat.div_le_self (n + 1) 2
-  have hG' : G.derivative.natDegree ≤ n := by
-    exact (natDegree_derivative_le G).trans (by lia)
+  have hG' : G.derivative.natDegree ≤ n := (natDegree_derivative_le G).trans (by lia)
   have hlin :
       (C ((n : ℝ) + 1 + 2 * theta + 1) + C (4 * ((n : ℝ) + 1)) * X).natDegree ≤ 1 := by
     compute_degree!

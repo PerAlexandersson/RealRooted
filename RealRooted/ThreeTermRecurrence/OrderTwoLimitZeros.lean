@@ -43,8 +43,7 @@ theorem exists_ball_analytic_square_root {D : ℂ → ℂ} {z₀ : ℂ}
     rw [sqrt_eq_exp hD0, ← exp_nat_mul]
     convert exp_log hD0 using 1
     ring_nf
-  have hd₀ : d₀ ≠ 0 := by
-    exact fun heq => hD0 (by simpa [heq] using hd₀sq.symm)
+  have hd₀ : d₀ ≠ 0 := fun heq => hD0 (by simpa [heq] using hd₀sq.symm)
   let d : ℂ → ℂ := fun z => d₀ * exp (log (D z / D z₀) / 2)
   refine ⟨ρ, hρ, d, ?_, ?_, ?_⟩
   · intro z hz
@@ -657,10 +656,8 @@ theorem eventually_not_splits_chebyshev_two_step_of_ratio
   have hFrec (n : ℕ) (z : ℂ) :
       F (n + 2) z = Ac z * F (n + 1) z + Bc z * F n z := by
     simp [F, Ac, Bc, hrec]
-  have hAc : AnalyticAt ℂ Ac z₀ := by
-    exact analyticAt_id.aeval_polynomial A
-  have hBc : AnalyticAt ℂ Bc z₀ := by
-    exact analyticAt_id.aeval_polynomial B
+  have hAc : AnalyticAt ℂ Ac z₀ := analyticAt_id.aeval_polynomial A
+  have hBc : AnalyticAt ℂ Bc z₀ := analyticAt_id.aeval_polynomial B
   have hlim : Complex.IsLimitOfZeros F z₀ :=
     isLimitOfZeros_chebyshev_two_step hF0 hF1 hFrec hAc hBc hB0
       hqpos hqlt hq0 hnconst

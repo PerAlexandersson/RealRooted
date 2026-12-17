@@ -81,8 +81,7 @@ private theorem evenTop_odd_successor (n : ℕ) (hn : 2 ≤ n)
   have hrec' : g = C ((n + 1 : ℕ) : ℝ) * f + (1 - X) * f.derivative := by
     dsimp [f, g]
     simpa [add_comm] using hrec
-  have hupper : f.natDegree < n := by
-    exact evenTop_degree_lt_index n (by lia)
+  have hupper : f.natDegree < n := evenTop_degree_lt_index n (by lia)
   have hc : ((n + 1 : ℕ) : ℝ) ≠ (f.natDegree : ℝ) := by
     exact ne_of_gt (by exact_mod_cast (lt_trans hupper (by lia : n < n + 1)))
   have hstrict : RealRooted.StrictInterl g f := by

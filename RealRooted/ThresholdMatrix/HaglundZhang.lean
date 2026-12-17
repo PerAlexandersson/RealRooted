@@ -805,8 +805,7 @@ theorem binomialEulerianPolynomial_strictInterl_succ (n : ℕ) :
       (binomialEulerianPolynomial (n + 1)) := by
   let fs := binomialRefined (n + 1)
   let f : ℝ[X] := fs.get ⟨0, by simp [fs]⟩
-  have hf_eq : f = binomialEulerianPolynomial n := by
-    exact getElem_zero_binomialRefined_succ n
+  have hf_eq : f = binomialEulerianPolynomial n := getElem_zero_binomialRefined_succ n
   have hdata := binomialRefined_interlacing_and_realRooted (n + 1)
   have hf_mem : f ∈ fs := List.get_mem fs _
   have hf_ne : f ≠ 0 := by

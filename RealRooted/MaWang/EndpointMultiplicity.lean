@@ -473,8 +473,7 @@ theorem affineEndpointMultiplicity_threshold (L r n : ℕ) (hL : 0 < L) :
   by_cases hrn : r ≤ n
   · have hceil : n - r ≤ L * affineEndpointMultiplicity L r n := by
       exact (ceilDiv_le_iff_le_mul hL).mp le_rfl
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := by
-      exact Nat.cast_sub hrn
+    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
     rw [div_sub_div_same, ← hcast, div_le_iff₀ (by positivity)]
     exact_mod_cast (show n - r ≤ affineEndpointMultiplicity L r n * L by
       simpa [mul_comm] using hceil)
@@ -503,8 +502,7 @@ private lemma affineEndpointMultiplicity_eq_iff (L r n : ℕ) (hL : 0 < L) :
     have heq' : (n : ℝ) - r = (L : ℝ) * affineEndpointMultiplicity L r n := by
       apply (div_eq_iff hne).mp at heq
       nlinarith
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := by
-      exact Nat.cast_sub hrn
+    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
     rw [← hcast] at heq'
     exact_mod_cast heq'
   · rintro ⟨hrn, heq⟩

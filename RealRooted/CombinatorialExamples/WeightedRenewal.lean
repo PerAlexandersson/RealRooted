@@ -130,8 +130,7 @@ private theorem coeff_weightedGapPolynomial_succ {d : ℕ} [NeZero d]
           simpa [coeff_zero_periodicRenewalProduct] using
             (coeff_periodicRenewalProduct_succ a N 0).symm
         · rw [ih N (Nat.lt_succ_self N) (j + 1)]
-          have hlag : N + 1 - (d * ℓ + 1) < N + 1 := by
-            exact Nat.sub_lt (Nat.succ_pos N) (by positivity)
+          have hlag : N + 1 - (d * ℓ + 1) < N + 1 := Nat.sub_lt (Nat.succ_pos N) (by positivity)
           rw [ih (N + 1 - (d * ℓ + 1)) hlag j]
           have hindex :
               N + 1 - (d * ℓ + 1) - d * ℓ * j = N - d * ℓ * (j + 1) := by
@@ -241,8 +240,7 @@ private theorem weightedRenewalPolynomial_eq_one_of_lt {d : ℕ}
   · simpa using coeff_zero_renewalFactorPolynomial_pow a n
   · have hsub : n - ℓ * (j + 1) = 0 := by
       apply Nat.sub_eq_zero_of_le
-      have hmul : ℓ ≤ ℓ * (j + 1) := by
-        exact Nat.le_mul_of_pos_right ℓ (Nat.succ_pos j)
+      have hmul : ℓ ≤ ℓ * (j + 1) := Nat.le_mul_of_pos_right ℓ (Nat.succ_pos j)
       lia
     rw [hsub, pow_zero, coeff_one]
 

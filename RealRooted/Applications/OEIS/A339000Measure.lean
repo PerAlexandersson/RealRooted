@@ -213,8 +213,7 @@ theorem lowerMeasure_le_momentMeasure :
 theorem strict_domination :
     (1 : ℝ) < 2 * (17 / 45) + (5 / 9) * (4 / 5 - 1 / Real.pi) := by
   have hpi := Real.pi_gt_three
-  have hinv : 1 / Real.pi < (1 : ℝ) / 3 := by
-    exact one_div_lt_one_div_of_lt (by norm_num) hpi
+  have hinv : 1 / Real.pi < (1 : ℝ) / 3 := one_div_lt_one_div_of_lt (by norm_num) hpi
   linarith
 
 /-- The moment transform for A339000 has simple roots in all the Chebyshev gaps. -/

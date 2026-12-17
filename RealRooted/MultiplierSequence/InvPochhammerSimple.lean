@@ -81,10 +81,8 @@ theorem hasSimpleRoots_diagonalOperator_inv_ascPochhammer
   have hp0 : p ≠ 0 := by
     intro hpzero
     simp [hpzero] at h0
-  have hc : c ≠ 0 := by
-    exact (ascPochhammer_pos n α hα).ne'
-  have hscaled : C c * Q = L := by
-    exact C_mul_jensenPolynomial_inv_ascPochhammer hα n
+  have hc : c ≠ 0 := (ascPochhammer_pos n α hα).ne'
+  have hscaled : C c * Q = L := C_mul_jensenPolynomial_inv_ascPochhammer hα n
   have hQeq : Q = C c⁻¹ * L := by
     calc
       Q = C c⁻¹ * (C c * Q) := by

@@ -151,8 +151,7 @@ theorem evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits
     {d : ℕ} {c : ℝ} (hd : 2 ≤ d) (hc : 1 < c) :
     ¬(BigDescents.evenBinomPolyReal (2 * d) + C c * (1 - X) ^ d).Splits := by
   let q := Polynomial.Chebyshev.T ℝ d + C c
-  have hqNotSplits : ¬q.Splits := by
-    exact Chebyshev.not_splits_T_add_C_of_one_lt hd hc
+  have hqNotSplits : ¬q.Splits := Chebyshev.not_splits_T_add_C_of_one_lt hd hc
   have hq : q ≠ 0 := by
     intro hzero
     apply hqNotSplits
@@ -194,8 +193,7 @@ theorem all_evenBinomPolyReal_add_eq_zero_or_splits_iff_le
     let q : ℝ[X] := BigDescents.evenBinomPolyReal (2 * d) +
       C (M / alpha) * (1 - X) ^ d
     have hc : 1 < M / alpha := (one_lt_div halpha).mpr hMalpha
-    have hqNotSplits : ¬q.Splits := by
-      exact evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits hd hc
+    have hqNotSplits : ¬q.Splits := evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits hd hc
     have hq : q ≠ 0 := by
       intro hzero
       apply hqNotSplits

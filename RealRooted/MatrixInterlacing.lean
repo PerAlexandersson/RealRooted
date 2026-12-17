@@ -441,8 +441,7 @@ private lemma not_interl_bad_quadratic_pair :
   intro h
   have hfactor : Interl (X * (X + 1) : ℝ[X]) (X * (X + 2)) := by
     convert h using 1 <;> ring
-  have hreduced : Interl (X + 1 : ℝ[X]) (X + 2) := by
-    exact hfactor.of_mul_X_both
+  have hreduced : Interl (X + 1 : ℝ[X]) (X + 2) := hfactor.of_mul_X_both
   have hcross := affine_cross_of_interl
     (u := 1) (v := 1) (U := 1) (V := 2)
     zero_lt_one zero_lt_one (by

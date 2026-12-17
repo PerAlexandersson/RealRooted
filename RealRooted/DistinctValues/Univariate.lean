@@ -171,8 +171,7 @@ private theorem interl_polarTheta_self {p : ℝ[X]} (hp : IsPFPolynomial p)
     {h : ℕ} (hd : p.natDegree ≤ h) : Interl (polarTheta h p) p := by
   let q := reciprocalShift h p
   have hq : IsPFPolynomial q := hp.reciprocalShift hd
-  have hqd : q.natDegree ≤ h := by
-    exact (natDegree_reflect_le).trans (max_le le_rfl hd)
+  have hqd : q.natDegree ≤ h := (natDegree_reflect_le).trans (max_le le_rfl hd)
   have htheta : Interl q (theta q) := by
     exact interl_mul_X_of_interl hq.derivative_interl_self
       hq.hasNonnegCoeffs.derivative hq.hasNonnegCoeffs

@@ -116,8 +116,7 @@ theorem phaseAmplitude_normSq {t b : ℝ} (hb : 0 < b)
   have hD := scalarD_pos (t := t) hb
   have hnorm := Complex.normSq_pos.mpr hd
   rw [normSq_amplitudeDenominator hb hab] at hnorm
-  have hH : 0 < scalarHh t b := by
-    exact (mul_pos_iff_of_pos_left (mul_pos hb (sq_pos_of_pos hD))).mp hnorm
+  have hH : 0 < scalarHh t b := (mul_pos_iff_of_pos_left (mul_pos hb (sq_pos_of_pos hD))).mp hnorm
   unfold phaseAmplitude
   rw [Complex.normSq_div, normSq_amplitudeNumerator hb hab,
     normSq_amplitudeDenominator hb hab]

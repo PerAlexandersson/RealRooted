@@ -147,8 +147,7 @@ theorem eval_delayPolynomial_neg_pos {k : ℕ} (hk : 2 ≤ k) {q : ℝ}
   have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by lia)
   have hkcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
     rw [Nat.cast_sub (by lia : 1 ≤ k), Nat.cast_one]
-  have hlam : 0 < lam := by
-    exact div_pos (by exact_mod_cast (show 0 < k - 1 by lia)) hkpos
+  have hlam : 0 < lam := div_pos (by exact_mod_cast (show 0 < k - 1 by lia)) hkpos
   have hlam1 : lam ≤ 1 := by dsimp [lam]; rw [div_le_one hkpos, hkcast]; linarith
   have hbound : q ≤ lam ^ (k - 1) * (1 - lam) := by
     have heq : 1 - lam = 1 / (k : ℝ) := by dsimp [lam]; rw [hkcast]; field_simp; ring

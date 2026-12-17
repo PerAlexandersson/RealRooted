@@ -121,10 +121,8 @@ lemma abs_cotTau_le (y : ℝ) (hy : |y| ≤ 1 / 12) (p : ℕ × ℕ) :
     have hu_le : 1 / ((n : ℝ) + 1) ≤ 1 := by
       rw [div_le_one (by positivity)]
       linarith
-    have hA' : |(1 / 4 - ((n : ℝ) + 1))⁻¹| ≤ 4 / 3 := by
-      exact hA.trans (by nlinarith)
-    have hB' : |(1 / 4 + ((n : ℝ) + 1))⁻¹| ≤ 4 / 3 := by
-      exact hB.trans (by nlinarith)
+    have hA' : |(1 / 4 - ((n : ℝ) + 1))⁻¹| ≤ 4 / 3 := hA.trans (by nlinarith)
+    have hB' : |(1 / 4 + ((n : ℝ) + 1))⁻¹| ≤ 4 / 3 := hB.trans (by nlinarith)
     set u := 1 / ((n : ℝ) + 1) with hu
     have hu0 : 0 ≤ u := by positivity
     -- bound for |a|^(k+2) with |a| ≤ 4/3 u, |a| ≤ 4/3

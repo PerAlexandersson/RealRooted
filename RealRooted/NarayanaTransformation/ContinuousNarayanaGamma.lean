@@ -385,8 +385,7 @@ private theorem continuousNarayanaGamma_root_package {theta : ℝ}
         exact continuousNarayanaGamma_hasPosLeadingCoeff htheta (n + 1)
       have hg_pos : HasPosLeadingCoeff g := by
         exact continuousNarayanaGamma_hasPosLeadingCoeff htheta (n + 2)
-      have hf_splits : f.Splits := by
-        exact (ih.2.2.1).2.1.2
+      have hf_splits : f.Splits := (ih.2.2.1).2.1.2
       have hf_simple : HasSimpleRoots f := by
         exact (ih.2.2.1.hasSimpleRoots_of_no_common_root
           (fun r hr ↦ ih.2.2.2 r hr.1 hr.2)).2
@@ -406,8 +405,7 @@ private theorem continuousNarayanaGamma_root_package {theta : ℝ}
         lia
       have hv_neg {r : ℝ} (hr : f.IsRoot r) : v.eval r < 0 := by
         have hrmem : r ∈ f.roots := (mem_roots hf_pos.ne_zero).2 hr
-        have hrneg : r < 0 := by
-          exact continuousNarayanaGamma_roots_neg htheta (n + 1) r hrmem
+        have hrneg : r < 0 := continuousNarayanaGamma_roots_neg htheta (n + 1) r hrmem
         have hc : 0 < 2 / d := div_pos (by norm_num) hd_pos
         have hcr : 2 / d * r < 0 := mul_neg_of_pos_of_neg hc hrneg
         have hfactor : 0 < 1 - 4 * r := by linarith

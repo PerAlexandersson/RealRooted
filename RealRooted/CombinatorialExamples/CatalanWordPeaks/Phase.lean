@@ -100,10 +100,8 @@ private theorem radial_sine_bound {n : ℕ} {x a : ℝ} (hn : 150 ≤ n)
   have hnP : 0 < (n : ℝ) := by linarith
   let t := a / (n : ℝ)
   have ht : 0 < t := div_pos ha.1 hnP
-  have ht' : t ≤ 1 / 10 := by
-    exact (div_le_iff₀ hnP).2 (by linarith [ha.2])
-  have htx : t ≤ x := by
-    exact (div_le_iff₀ hnP).2 (by simpa only [mul_comm] using hangle)
+  have ht' : t ≤ 1 / 10 := (div_le_iff₀ hnP).2 (by linarith [ha.2])
+  have htx : t ≤ x := (div_le_iff₀ hnP).2 (by simpa only [mul_comm] using hangle)
   have hsin := sin_le_sin_of_le_of_le_pi_div_two (by linarith [pi_pos]) hx htx
   have hTaylor := sin_gt_sub_cube ht
   have hpow : t ^ 2 ≤ (1 / 10 : ℝ) ^ 2 := (sq_le_sq₀ ht.le (by norm_num)).2 ht'

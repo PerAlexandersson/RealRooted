@@ -56,8 +56,7 @@ theorem finRootPolynomial_shift_eq_sub_mul_div
     rw [Polynomial.IsRoot.def, finRootPolynomial_eq_prod, eval_prod]
     apply Finset.prod_eq_zero (Finset.mem_univ i)
     simp
-  have hfactor : (X - C (r i)) * q = finRootPolynomial r := by
-    exact IsRoot.mul_div_eq hroot
+  have hfactor : (X - C (r i)) * q = finRootPolynomial r := IsRoot.mul_div_eq hroot
   have hprod : (X - C (r i)) *
       ∏ j ∈ (Finset.univ : Finset (Fin n)).erase i, (X - C (r j)) =
       finRootPolynomial r := by

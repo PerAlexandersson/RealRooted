@@ -626,8 +626,7 @@ private theorem orderTwoBasis_unitSlope_isPFPolynomial_of_conditions
       nlinarith
     have hall : ∀ m, 0 ≤ orderTwoConstants a c s m :=
       (orderTwoConstants_nonneg_iff ha hs).2 ⟨hdisc, hinitial⟩
-    have hhs : h ≤ s := by
-      exact orderTwoConstants_lower_root_le_initial ha hcneg hdisc hall
+    have hhs : h ≤ s := orderTwoConstants_lower_root_le_initial ha hcneg hdisc hall
     have hstate := orderTwoBasis_state_interlacing hh hhk hhs hsum hprod n
     apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
     · exact hstate.nonnegCoeffs _ (by simp)

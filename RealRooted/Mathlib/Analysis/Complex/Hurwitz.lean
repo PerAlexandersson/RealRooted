@@ -376,8 +376,7 @@ private theorem isLimitOfZeros_pow_sub_varying_of_closedBall_one
     (hkmap : Set.MapsTo k (ball z₀ ρ) (closedBall 1 (1 / 2)))
     (hKconv : TendstoLocallyUniformlyOn K k atTop (ball z₀ ρ)) :
     IsLimitOfZeros (fun n z => r z ^ n - h₀ * K n z) z₀ := by
-  have hr0 : r z₀ ≠ 0 := by
-    exact fun heq => by simp [heq] at hrunit
+  have hr0 : r z₀ ≠ 0 := fun heq => by simp [heq] at hrunit
   obtain ⟨ρr, hρr, hRslit, hRanalytic, hRexp⟩ := exists_ball_analytic_log_ratio hr hr0
   let δ := min ρ ρr
   have hδ : 0 < δ := lt_min hρ hρr

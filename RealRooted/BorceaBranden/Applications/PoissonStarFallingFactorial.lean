@@ -71,8 +71,7 @@ theorem preservesPF_affine_of_nonneg {c a b : ℝ} (hc : 0 ≤ c)
   let D : ℝ[X] := C c * f.derivative
   have hD : IsPFPolynomial D :=
     (IsPFPolynomial.of_C_nonneg hc).mul hf.derivative
-  have hDf : Interl D f := by
-    exact hf.derivative_interl_self.C_mul_left_of_nonneg hc
+  have hDf : Interl D f := hf.derivative_interl_self.C_mul_left_of_nonneg hc
   have hstep : IsPFPolynomial (affinePFStep (a / b) D f) :=
     affinePFStep_isPF (div_nonneg ha hb) hDf hD hf
   have hscale : IsPFPolynomial (C b * affinePFStep (a / b) D f) :=

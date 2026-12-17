@@ -819,8 +819,7 @@ theorem exceptionalEulerInverse_pencil_splits_of_eval_one_ne_zero
   have hQdeg : Q.natDegree ≤ m := by
     simpa only [Q] using exceptionalPencil_natDegree_le m ε γ₁ γ₂ a b
   obtain ⟨s, hfactor, -⟩ := exists_interiorRootComplement hQ
-  have hP : P ≠ 0 := by
-    exact (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
+  have hP : P ≠ 0 := (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
   have hs : s ≠ 0 := by
     apply right_ne_zero_of_mul
     rw [hfactor]

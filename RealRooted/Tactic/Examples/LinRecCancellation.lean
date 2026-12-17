@@ -26,8 +26,7 @@ example (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
   let terms : List (ℕ × ℕ × (ℕ → ℝ[X])) :=
     [(0, 1, fun _ => X - X ^ 3),
       (0, 0, fun q => 1 + C 2 * X + C (q : ℝ) * X ^ 2)]
-  have hAdeg : (X - X ^ 3 : ℝ[X]).natDegree ≤ 3 := by
-    exact (natDegree_sub_le _ _).trans (by simp)
+  have hAdeg : (X - X ^ 3 : ℝ[X]).natDegree ≤ 3 := (natDegree_sub_le _ _).trans (by simp)
   have hBdeg : ∀ q : ℕ, (1 + C 2 * X + C (q : ℝ) * X ^ 2 : ℝ[X]).natDegree ≤ 2 := by
     intro q
     refine (natDegree_add_le _ _).trans (max_le ?_ ?_)

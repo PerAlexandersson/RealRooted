@@ -448,8 +448,7 @@ theorem exists_bounded_residue_minimizer {r p q : ℕ} {active : Set ℕ}
       wordCost δ w = residueDefect r q active δ a.1 ∧ w.length < p ∧ p ∉ w := by
   let aq : Fin q := ⟨a.1 % q, Nat.mod_lt _ hq_pos⟩
   obtain ⟨v, hv, hvmod⟩ := exists_lagWord_modEq r q active hq_pos hsetGcd hpos hle aq
-  have hvres : wordLag v % q = a.1 % q := by
-    exact hvmod.trans (Nat.mod_modEq a.1 q)
+  have hvres : wordLag v % q = a.1 % q := hvmod.trans (Nat.mod_modEq a.1 q)
   obtain ⟨v, hv, hvres, hvcost⟩ :=
     exists_wordCost_eq_residueDefect (active := active) (δ := δ) ⟨v, hv, hvres⟩
   have hvmod : Nat.ModEq q (wordLag v) a.1 := hvres

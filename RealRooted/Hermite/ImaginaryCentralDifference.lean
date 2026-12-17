@@ -303,8 +303,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
     intro r hr
     have hshift := eval_complexify_imaginary_shift h p (r : ℂ)
     have hrG : G.eval r = 0 := hr.1
-    have hrE : (imaginaryShiftRealPart h p).eval r = 0 := by
-      exact hr.2
+    have hrE : (imaginaryShiftRealPart h p).eval r = 0 := hr.2
     have hrD : (imaginaryCentralDifference h p).eval r = 0 := by
       change (C h * imaginaryCentralDifference h p).eval r = 0 at hrG
       simpa [eval_mul, eval_C, hh.ne'] using hrG

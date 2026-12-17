@@ -74,10 +74,8 @@ theorem univariateBarrier_antitone {q : Polynomial ℝ}
     (hroots : ∀ r ∈ q.roots, r < 0) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a ≤ b) :
     univariateBarrier q b ≤ univariateBarrier q a := by
-  have hqa : q.eval a ≠ 0 := by
-    exact (hpositive a ha).ne'
-  have hqb : q.eval b ≠ 0 := by
-    exact (hpositive b hb).ne'
+  have hqa : q.eval a ≠ 0 := (hpositive a ha).ne'
+  have hqb : q.eval b ≠ 0 := (hpositive b hb).ne'
   rw [univariateBarrier_eq_sum_inv_sub_root hq hqb,
     univariateBarrier_eq_sum_inv_sub_root hq hqa]
   apply multiset_map_sum_le

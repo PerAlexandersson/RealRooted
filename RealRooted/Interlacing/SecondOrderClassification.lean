@@ -798,8 +798,7 @@ private theorem derivative_sub_leadingCoeffRatio_interl_of_natDegree_ne_zero
   let G : ℕ → ℝ[X] := fun M ↦ iterateTDeriv (-(delta M)) g.natDegree g
   let H : ℕ → ℝ[X] := fun M ↦ (G M).derivative - C beta * P M
   let H₀ : ℝ[X] := g.derivative - C beta * p
-  have hlead_pos : 0 < lead := by
-    exact mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
+  have hlead_pos : 0 < lead := mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
   have hdelta_pos (M : ℕ) : 0 < delta M := by positivity
   have hdelta : Tendsto delta atTop (nhds 0) := by
     simpa [delta, one_div] using

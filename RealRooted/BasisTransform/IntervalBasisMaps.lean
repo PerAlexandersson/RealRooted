@@ -397,8 +397,7 @@ private lemma affine_threshold_parameters
   have hst : s < t := by exact_mod_cast hstReal
   let r := t - s
   have hr : 0 < r := Nat.sub_pos_of_lt hst
-  have hrcast : (r : ℝ) = (t : ℝ) - s := by
-    exact Nat.cast_sub hst.le
+  have hrcast : (r : ℝ) = (t : ℝ) - s := Nat.cast_sub hst.le
   have hprod : lambda * (r : ℝ) = 1 := by
     rw [hrcast]
     nlinarith [hs, ht]

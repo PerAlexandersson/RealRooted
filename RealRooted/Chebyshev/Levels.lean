@@ -567,8 +567,7 @@ theorem affineLevel_isPFPolynomial {α lam h : ℝ} {n : ℕ}
     IsPFPolynomial (affineLevel α lam h n) := by
   let q := (T ℝ n - C h).comp (X + C 1)
   have hlevel_splits := T_sub_C_splits hn hh
-  have hq_splits : q.Splits := by
-    exact hlevel_splits.comp_X_add_C 1
+  have hq_splits : q.Splits := hlevel_splits.comp_X_add_C 1
   have hlevel_pos : HasPosLeadingCoeff (T ℝ n - C h) :=
     hasPosLeadingCoeff_sub_C (f := T ℝ n) (by simp [HasPosLeadingCoeff])
       (by simpa using hn) h
@@ -613,8 +612,7 @@ theorem isRealRootedIn_Ioo_affineLevel_and_hasSimpleRoots {α lam h : ℝ} {n : 
   have hlevel_eval := hfamily_root.resolve_left hα.ne'
   simp only [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_one,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X] at hlevel_eval
-  have hlevel_root : (T ℝ n - C h).IsRoot (1 + lam * r) := by
-    exact hlevel_eval
+  have hlevel_root : (T ℝ n - C h).IsRoot (1 + lam * r) := hlevel_eval
   have hlevel_pos : HasPosLeadingCoeff (T ℝ n - C h) :=
     hasPosLeadingCoeff_sub_C (f := T ℝ n) (by simp [HasPosLeadingCoeff])
       (by simpa using hn) h

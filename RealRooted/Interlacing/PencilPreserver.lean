@@ -172,8 +172,7 @@ private lemma negativeSimple_shape_of_strictInterl
   have hrs_drop_neg : ∀ r ∈ rs.dropLast, r < 0 :=
     listInterlaces_dropLast_lt_zero_of_forall_lt_zero hint hss_neg
   let ρ : ℝ := rs.getLast hrs_ne
-  have hρ_mem : ρ ∈ rs := by
-    exact List.getLast_mem hrs_ne
+  have hρ_mem : ρ ∈ rs := List.getLast_mem hrs_ne
   have hρ_root : p.IsRoot ρ := by
     apply (mem_roots hp_ne).mp
     rw [← hrs_eq]
@@ -288,8 +287,7 @@ theorem hasNegativeSimplePencilShapes_of_strictInterl
         · exact (hβ hβ0).elim
         · exact hgr
       exact hcop r ⟨hfr, hgr⟩
-    have hdeg_lt : (C α * f).natDegree < g.natDegree := by
-      exact (natDegree_C_mul_le α f).trans_lt (by lia)
+    have hdeg_lt : (C α * f).natDegree < g.natDegree := (natDegree_C_mul_le α f).trans_lt (by lia)
     have hPdeg : P.natDegree = g.natDegree := by
       dsimp [P]
       have hβdeg : (C β * g).natDegree = g.natDegree :=
@@ -412,8 +410,7 @@ theorem strictInterl_map_of_negative_simple_pencil
       ring
     have hsource_ne : C t * f + g ≠ 0 := by
       intro hzero
-      have hlt : (C t * f).natDegree < g.natDegree := by
-        exact (natDegree_C_mul_le t f).trans_lt (by lia)
+      have hlt : (C t * f).natDegree < g.natDegree := (natDegree_C_mul_le t f).trans_lt (by lia)
       have hdegsource := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
       rw [hzero] at hdegsource
       have hgdeg : 0 < g.natDegree := by lia
