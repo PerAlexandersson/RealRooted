@@ -3233,3 +3233,6 @@ public import RealRooted.Tactic.Examples.OEIS.A197208
 public import RealRooted.Applications.OEIS.A066094
 public import RealRooted.CombinatorialExamples.TypeDEulerianFormula
 public import RealRooted.Applications.OEIS.A111636
+public import RealRooted.BrandenVecchi.ChowAugmented
+public import RealRooted.Xiao.DualChow
+public import RealRooted.Xiao.SignedInverse
