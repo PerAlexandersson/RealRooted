@@ -3236,3 +3236,9 @@ public import RealRooted.Applications.OEIS.A111636
 public import RealRooted.BrandenVecchi.ChowAugmented
 public import RealRooted.Xiao.DualChow
 public import RealRooted.Xiao.SignedInverse
+public import RealRooted.Legendre.IteratedDerivative
+public import RealRooted.MonotoneHurwitz.ClosedForms
+public import RealRooted.MonotoneHurwitz.GenusThree
+public import RealRooted.MonotoneHurwitz.GenusTwo
+public import RealRooted.MonotoneHurwitz.OnePoint
+public import RealRooted.Challenges.Combinatorial.MonotoneHurwitzOnePoint

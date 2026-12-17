@@ -25,6 +25,55 @@
       },
       "label": "Abd26"
     },
+    "Abdelli2026MonotoneHurwitzGeneralGenus": {
+      "bibtex": "@misc{Abdelli2026MonotoneHurwitzGeneralGenus,\n  author = {Khaled Abdelli},\n  title = {General-Genus One-Point Monotone {H}urwitz Polynomials: Structural Theorems, Obstructions, and an Unconditional Proof for Genus $3$},\n  year = {2026},\n  date = {2026-12-16},\n  howpublished = {Zenodo},\n  doi = {10.5281/zenodo.25305652},\n  url = {https://doi.org/10.5281/zenodo.25305652}\n}\n",
+      "csl": {
+        "DOI": "10.5281/zenodo.25305652",
+        "URL": "https://doi.org/10.5281/zenodo.25305652",
+        "author": [
+          {
+            "family": "Abdelli",
+            "given": "Khaled"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              16
+            ]
+          ]
+        },
+        "title": "General-genus one-point monotone Hurwitz polynomials: structural theorems, obstructions, and an unconditional proof for genus 3",
+        "type": ""
+      },
+      "label": "Abd26"
+    },
+    "Abdelli2026MonotoneHurwitzGenusTwo": {
+      "bibtex": "@misc{Abdelli2026MonotoneHurwitzGenusTwo,\n  author = {Khaled Abdelli},\n  title = {Real-Rootedness and Strict Interlacing for Genus $2$ One-Point Deformed Monotone {H}urwitz Numbers},\n  year = {2026},\n  howpublished = {Zenodo},\n  doi = {10.5281/zenodo.25165037},\n  url = {https://doi.org/10.5281/zenodo.25165037}\n}\n",
+      "csl": {
+        "DOI": "10.5281/zenodo.25165037",
+        "URL": "https://doi.org/10.5281/zenodo.25165037",
+        "author": [
+          {
+            "family": "Abdelli",
+            "given": "Khaled"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12
+            ]
+          ]
+        },
+        "title": "Real-rootedness and strict interlacing for genus 2 one-point deformed monotone Hurwitz numbers",
+        "type": ""
+      },
+      "label": "Abd26"
+    },
     "AissenSchoenbergWhitney1952": {
       "bibtex": "@article{AissenSchoenbergWhitney1952,\n  author = {Aissen, Michael and Schoenberg, I. J. and Whitney, A. M.},\n  title = {On the generating functions of totally positive sequences {I}},\n  year = {1952},\n  journal = {Journal d'Analyse Mathématique},\n  volume = {2},\n  number = {1},\n  pages = {93--103},\n  doi = {10.1007/BF02786970},\n  url = {https://doi.org/10.1007/BF02786970}\n}\n",
       "csl": {
