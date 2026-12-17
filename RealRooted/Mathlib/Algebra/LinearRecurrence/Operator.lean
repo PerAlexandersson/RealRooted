@@ -81,8 +81,7 @@ theorem eq_zero_of_monic_of_shiftAction_eq_zero {p : R[X]} (hp : p.Monic)
     (hinit : ∀ n < p.natDegree, u n = 0) : u = 0 := by
   let E := recurrenceOfMonic p
   have hsol : E.IsSolution u := by
-    rw [isSolution_iff_aeval_charPoly_eq_zero, charPoly_recurrenceOfMonic hp]
-    exact hann
+    rwa [isSolution_iff_aeval_charPoly_eq_zero, charPoly_recurrenceOfMonic hp]
   rw [E.eq_iff_eqOn_range_order u 0 hsol E.solSpace.zero_mem]
   intro n hn
   exact hinit n (mem_range.mp hn)

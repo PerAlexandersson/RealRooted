@@ -150,8 +150,7 @@ private theorem step_natDegree_and_leadingCoeff
   have hdeg : F.natDegree = d + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact ne_of_gt hpos)
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg]
-  exact htop
+  rwa [leadingCoeff, hdeg]
 
 /-- Root-local evaluation identity at a zero of `2 X p' + c p`. -/
 theorem eval_mul_step_of_two_mul_eval_X_mul_derivative_add_eq_zero
@@ -246,8 +245,7 @@ private theorem step_simpleNegRooted_and_strictInterl {a b c : ℝ} {d : ℕ} (q
     rw [HasPosLeadingCoeff, hu_data.2]
     exact mul_pos hfac_u hq.pos
   have hdq : 1 ≤ q.natDegree := by
-    rw [hq.natDegree_eq]
-    exact hd
+    rwa [hq.natDegree_eq]
   have hq_der : Interlaces q.derivative q :=
     derivative_interlaces_of_pos hq.splits hq.pos hdq
   have hq_der_pos : HasPosLeadingCoeff q.derivative :=
@@ -480,8 +478,7 @@ private theorem splits_step_X_sub_C_mul_of_simpleNegRooted {a b c : ℝ} {d : �
   have hXq_pos : HasPosLeadingCoeff (X * q) := hq.pos.X_mul
   have hG_data := step_natDegree_and_leadingCoeff a b (X * q) (d + 1) hXq_deg hXq_pos
   have hG_pos : HasPosLeadingCoeff (step a b (X * q)) := by
-    rw [HasPosLeadingCoeff, hG_data.2]
-    exact hXq_pos
+    rwa [HasPosLeadingCoeff, hG_data.2]
   have hno_FG :=
     no_common_root_step_step_X_mul q hA.1.coeff_zero_pos hstepX hno_UF
   have hFG_simple := hFG.hasSimpleRoots_of_no_common_root hno_FG

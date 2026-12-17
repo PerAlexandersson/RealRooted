@@ -150,8 +150,7 @@ theorem exceptionalEulerInverse_roots_pos
         ↓reduceIte, zero_add]
     apply le_antisymm
     · exact Multiset.card_le_card (Multiset.filter_le _ _)
-    · rw [htailCard, ← hfilterEq]
-      exact hcardInterior
+    · rwa [htailCard, ← hfilterEq]
   have htailAll : ∀ x ∈ tail, 0 < x ∧ x < 1 :=
     Multiset.filter_eq_self.mp
       (Multiset.eq_of_le_of_card_le

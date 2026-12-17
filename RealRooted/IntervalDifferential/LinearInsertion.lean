@@ -238,8 +238,7 @@ private theorem no_root_between_adjacent {F : ℝ[X]} {n : ℕ}
   let r := s.orderEmbOfFin hcard
   have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
   have hzrange : z ∈ Set.range r := by
-    rw [Finset.range_orderEmbOfFin s hcard]
-    exact hzmem
+    rwa [Finset.range_orderEmbOfFin s hcard]
   obtain ⟨k, rfl⟩ := hzrange
   have hik : i.castSucc < k := r.lt_iff_lt.mp hleft
   have hki : k < i.succ := r.lt_iff_lt.mp hright
@@ -350,8 +349,7 @@ private theorem linear_eval_mul_neg_at_left {F : ℝ[X]} {n : ℕ}
     intro z hz _ hz0
     have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
     have hzrange : z ∈ Set.range r := by
-      rw [Finset.range_orderEmbOfFin s hcard]
-      exact hzmem
+      rwa [Finset.range_orderEmbOfFin s hcard]
     obtain ⟨k, rfl⟩ := hzrange
     exact (not_lt_of_ge (r.monotone (Fin.zero_le k))) hz0
   have hcount : F.roots.countP (fun z => -1 < z) =
@@ -395,8 +393,7 @@ private theorem linear_eval_mul_neg_at_right {F : ℝ[X]} {n : ℕ}
     intro z hz hlt
     have hzmem : z ∈ s := hs ▸ Multiset.mem_toFinset.mpr hz
     have hzrange : z ∈ Set.range r := by
-      rw [Finset.range_orderEmbOfFin s hcard]
-      exact hzmem
+      rwa [Finset.range_orderEmbOfFin s hcard]
     obtain ⟨k, rfl⟩ := hzrange
     exact (not_lt_of_ge (r.monotone (Fin.le_last k))) hlt
   have hcountone : F.roots.countP (fun z => (1 : ℝ) < z) = 0 := by

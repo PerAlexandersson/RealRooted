@@ -49,8 +49,7 @@ theorem IsTotallyNonneg.trailing_charpoly_strictInterlaces {N : ℕ}
       RealRooted.principalSubmatrix_charpoly_interlaces S hS 0
   have hInter : RealRooted.Interlaces
       (A.submatrix Fin.succ Fin.succ).charpoly A.charpoly := by
-    rw [← hTchar, ← hTtrailing, ← hSchar, ← hStrailing]
-    exact hInterS
+    rwa [← hTchar, ← hTtrailing, ← hSchar, ← hStrailing]
   have hNoCommon : ∀ x : ℝ, ¬(A.charpoly.IsRoot x ∧
       (A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x) := by
     intro x hroots

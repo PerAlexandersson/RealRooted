@@ -578,8 +578,7 @@ theorem criticalValueMargin_eventually_right_of_branches
     · intro s hs
       rw [interior_Ioo] at hs
       obtain ⟨v, hv, hvnonneg⟩ := (hgood hs).2 i
-      rw [hv.deriv]
-      exact hvnonneg
+      rwa [hv.deriv]
   apply mem_nhdsGT_iff_exists_Ioo_subset.mpr
   refine ⟨r, ht.2, ?_⟩
   intro s hs x hx

@@ -195,8 +195,7 @@ theorem isLocallyConstant_windingNumber (C : Cycle) :
           Complex.Contour.windingNumber γ γ.a γ.b z := by
     funext z
     exact windingNumber_eq_sum_support C z
-  rw [heq]
-  exact hsum
+  rwa [heq]
 
 /-- The winding number of a contour cycle is constant on each connected component of the
 complement of its trace. -/

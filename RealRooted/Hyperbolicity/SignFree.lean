@@ -59,8 +59,7 @@ private theorem MvRealStable.homogeneousComponent_totalDegree_fin
       funext e
       rw [Finsupp.degree_apply]
       rfl
-    rw [MvPolynomial.totalDegree, hfun]
-    exact hdegree
+    rwa [MvPolynomial.totalDegree, hfun]
   have hex : ∃ d ∈ P.support,
       Finsupp.weight w d = -(P.totalDegree : ℤ) := by
     refine ⟨d, hd, ?_⟩

@@ -257,8 +257,7 @@ protected theorem SimpleNegRooted.lagTwoEulerCore {d : ℕ} {p : ℝ[X]}
         unfold polarTheta theta
         rw [hder]
         simp
-      rw [heq]
-      exact htheta
+      rwa [heq]
   | succ d =>
       exact simpleNegRooted_polarTheta_succ (by lia) htheta
 

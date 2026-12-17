@@ -410,12 +410,10 @@ private lemma strictInterl_of_threeHalves_relation {H A B : ℝ[X]} {hDegree deg
     StrictInterl B A := by
   have hHBInterlaces : Interlaces H B := by
     apply hHBStrictInterl.toInterlaces
-    rw [hHData.natDegree_eq, hBData.natDegree_eq]
-    exact hDegreeSucc
+    rwa [hHData.natDegree_eq, hBData.natDegree_eq]
   have hcombinationLeading :
       HasPosLeadingCoeff (1 * B + (-(C (3 / 2 : ℝ) * (1 - X))) * H) := by
-    rw [← hrelation]
-    exact hALeading
+    rwa [← hrelation]
   have hcombinationDegree :
       (1 * B + (-(C (3 / 2 : ℝ) * (1 - X))) * H).natDegree = B.natDegree := by
     rw [← hrelation, hAData.natDegree_eq, hBData.natDegree_eq]

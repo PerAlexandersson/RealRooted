@@ -326,8 +326,7 @@ private theorem deletionComponents_next (a j : ℕ)
       eulerInsertionStep 0 (a + j + 2) (deletionFirst a j) +
         eulerInsertionStep 0 (a + j + 2) (deletionSecond a j)
     rw [← eulerInsertionStep_add, deletionFirst_add_second]
-  rw [hsecond]
-  exact htriple
+  rwa [hsecond]
 
 /-- Every adjacent pair of summands in the deletion-family recurrence is
 compatible. This is the induction behind paper `thm:largerFamily`. -/

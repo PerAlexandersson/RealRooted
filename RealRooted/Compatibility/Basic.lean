@@ -247,8 +247,7 @@ theorem natDegree_right_le_succ
       simpa [hf_deg0] using (Polynomial.coeff_natDegree (p := f))
     have hc : 0 < c := by
       dsimp [c]
-      rw [hcoeff0]
-      exact hf_pos
+      rwa [hcoeff0]
     have hf_const : f = C c := by simpa [c] using eq_C_of_natDegree_eq_zero hf_deg0
     have hfg_const : Compatible (C c) g := by lia
     have hbound : g.natDegree ≤ 1 :=

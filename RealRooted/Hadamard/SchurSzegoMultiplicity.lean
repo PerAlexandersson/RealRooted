@@ -288,7 +288,6 @@ theorem not_isRoot_schurSzegoComp {n m l : ℕ} {f g : ℝ[X]} {a b : ℝ}
     (hn : m + l = n) : ¬ (schurSzegoComp n f g).IsRoot (-(a * b)) := by
   obtain ⟨R, hR, hRx⟩ :=
     exists_schurSzegoComp_eq_X_sub_C_pow_mul hf0 hg0 hf hg ha hb hm hl hn.ge
-  rw [hR, hn, Nat.sub_self, pow_zero, one_mul]
-  exact hRx
+  rwa [hR, hn, Nat.sub_self, pow_zero, one_mul]
 
 end RealRooted

@@ -283,8 +283,7 @@ theorem isLimitOfZeros_bandedSymbol_of_simple_modulus_tie {r s : ℕ} (Q : ℂ[X
   have hvtie : ‖v ⟨q - 1, by lia⟩‖ = ‖v ⟨q, by lia⟩‖ := by
     apply modulus_tie_of_expand hd (hdeg.trans (congrArg (d * ·) hNP)) hrq hq
       (by lia) (by lia) D Q.leadingCoeff P.leadingCoeff hPa w hinj hmono v hmv
-    · rw [hexpand]
-      exact hf
+    · rwa [hexpand]
     · exact hfv'
     · exact htie
   have hlim := isLimitOfZeros_bandedSymbol_of_modulus_tie P hNP hq hk hP hprim t₀

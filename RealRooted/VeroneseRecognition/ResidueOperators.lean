@@ -157,8 +157,7 @@ theorem iterate_commutator_eq_zero_iff [CharZero K] (L : Module.End K K[X]) (d :
         intro h
         have hδ : (commutator (LinearMap.mulLeft K X))^[d + 1]
             (commutator (LinearMap.mulLeft K X) L) = 0 := by
-          rw [← Function.iterate_succ_apply]
-          exact h
+          rwa [← Function.iterate_succ_apply]
         obtain ⟨a, ha⟩ := ih _ hδ
         let Q := ∑ i ∈ Finset.range (d + 1),
           differentialTerm ((i + 1 : K)⁻¹ • a i) (i + 1)

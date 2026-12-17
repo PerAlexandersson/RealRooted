@@ -236,11 +236,9 @@ private lemma isProperMap_interior {D : Set E} {P : Set F}
       have hmemK : (⟨H u', hmaps_int hu_int⟩ : interior P) ∈ K := by
         have hy_sub : (⟨H u', hmaps_int hu_int⟩ : interior P) = ⟨y, hy_int⟩ :=
           Subtype.ext hyu.symm
-        rw [hy_sub]
-        exact hyK
+        rwa [hy_sub]
       exact ⟨u', hu_int, hmemK, rfl⟩
-  rw [himg]
-  exact hE_comp
+  rwa [himg]
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F] in
@@ -311,10 +309,8 @@ private lemma exists_homeomorph_of_interior_frontier {D : Set E} {P : Set F}
         exact ⟨H x.1, hmaps_D x.2, hxK, rfl⟩
       · rintro ⟨y, hyP, hyK, hyx⟩
         have hy_sub : (⟨H x.1, hmaps_D x.2⟩ : P) = ⟨y, hyP⟩ := Subtype.ext hyx.symm
-        rw [hy_sub]
-        exact hyK
-    rw [hpre_eq]
-    exact hpre
+        rwa [hy_sub]
+    rwa [hpre_eq]
   let e : D ≃ₜ P :=
     (Equiv.ofBijective fD ⟨hfD_inj, hfD_surj⟩).toHomeomorphOfContinuousClosed
       hfD_cont hfD_proper.isClosedMap

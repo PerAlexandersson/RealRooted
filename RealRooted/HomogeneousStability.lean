@@ -51,8 +51,7 @@ theorem IsHomogeneous.dehomogenize_pderiv_none
   simp_rw [map_mul, dehomogenize_X_some,
     dehomogenize_pderiv_some] at h
   simp only [dehomogenize_X_none, one_mul, hC] at h
-  rw [eulerOperator]
-  exact h
+  rwa [eulerOperator]
 
 end MvPolynomial
 
@@ -261,8 +260,7 @@ theorem MvUpperHalfPlaneStable.pderiv_none_of_top_coeff_C
   have hqnat : q.natDegree = m := le_antisymm hqnat_le hm_le
   have hqderiv : q.derivative ≠ 0 := by
     apply Polynomial.derivative_ne_zero.mpr
-    rw [hqnat]
-    exact hm
+    rwa [hqnat]
   have hqstable : ∀ y : ℂ, 0 < y.im → q.derivative.eval y ≠ 0 :=
     (Polynomial.derivative_zero_or_upperHalfPlaneStable q hq).resolve_left
       hqderiv

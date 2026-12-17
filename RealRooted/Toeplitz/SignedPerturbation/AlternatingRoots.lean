@@ -78,8 +78,7 @@ theorem splits_and_strictInterl_of_alternating (hf : f.IsMonicOfDegree n) (hFn :
   · intro x hx
     rw [← count_roots, hroots, Multiset.coe_count]
     refine List.count_eq_one_of_mem hnd ?_
-    rw [← Multiset.mem_coe, ← hroots, mem_roots hf.ne_zero]
-    exact hx
+    rwa [← Multiset.mem_coe, ← hroots, mem_roots hf.ne_zero]
   · refine Interlaces.toStrictInterl ?_
     refine RealRooted.MaWang.interlaces_of_consecutive_signs_of_natDegree_lt hf.ne_zero hsplit hF
       (by rw [hf.natDegree_eq]; exact hFn) ?_

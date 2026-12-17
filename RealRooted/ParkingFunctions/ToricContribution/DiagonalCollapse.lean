@@ -223,8 +223,7 @@ theorem one_sub_X_pow_succ_gauge_differentialEquation
             (1 - X) ^ (r + 2) * f.derivative.derivative -
               C (2 * ((r : ℝ) + 2)) * (1 - X) ^ (r + 1) * f.derivative +
                 C (((r : ℝ) + 2) * (r + 1)) * (1 - X) ^ r * f := by
-        rw [show r + 1 + 1 = r + 2 by lia]
-        exact hsecond
+        rwa [show r + 1 + 1 = r + 2 by lia]
       simp only [insertionOperator, darbouxOperator]
       rw [hsecond', hfirst]
       simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub,

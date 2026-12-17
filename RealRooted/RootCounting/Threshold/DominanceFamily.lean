@@ -326,8 +326,7 @@ theorem exists_top_geometric_root_family_of_logConcave
     · have hhi : hiend i = sinf := by simp [hhiend, hilast]
       rw [hhi]
       have hidx : i + (N - J) + 1 = N := by lia
-      rw [hidx]
-      exact hsign_inf
+      rwa [hidx]
     · have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by
         simp [hhiend, hilast]
       rw [hhi]
@@ -341,8 +340,7 @@ theorem exists_top_geometric_root_family_of_logConcave
     · have hhi : hiend i = sinf := by simp [hhiend, hilast]
       rw [hhi]
       have hidx : N - J + i = N - 1 := by lia
-      rw [hidx]
-      exact hsinf_upper
+      rwa [hidx]
     · have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by
         simp [hhiend, hilast]
       rw [hhi]

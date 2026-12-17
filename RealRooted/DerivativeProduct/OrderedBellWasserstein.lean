@@ -75,8 +75,7 @@ theorem wasserstein_diamondProductList_le {fs gs : List ℝ[X]}
     rw [natDegree_diamondProductList (fun f hm => (hf f hm).ne_zero),
       natDegree_diamondProductList (fun g hm => (hg g hm).ne_zero)]
     apply congrArg List.sum
-    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    exact hdeg
+    rwa [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   have hfd : (diamondProductList fs).natDegree = (fs.map natDegree).sum :=
     natDegree_diamondProductList (fun f hm => (hf f hm).ne_zero)
   rw [wassersteinEDist_empiricalRootMeasure_toReal
@@ -226,8 +225,7 @@ theorem wasserstein_poissonProductList_le {fs gs : List ℝ[X]}
     rw [natDegree_poissonProductList (fun f hm => (hf f hm).ne_zero),
       natDegree_poissonProductList (fun g hm => (hg g hm).ne_zero)]
     apply congrArg List.sum
-    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    exact hdeg
+    rwa [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   have hfd : (poissonProductList fs).natDegree = (fs.map natDegree).sum :=
     natDegree_poissonProductList (fun f hm => (hf f hm).ne_zero)
   rw [wassersteinEDist_empiricalRootMeasure_toReal

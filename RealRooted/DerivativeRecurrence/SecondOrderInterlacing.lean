@@ -157,8 +157,7 @@ theorem root_neg_affine_lag_second_order_derivative_of_nonneg_lag
     hasNonnegCoeffs_of_affine_lag_second_order_derivative_of_nonneg_lag
       P a c ha hc h0 h1 hrec n
   have hmem : r ∈ (P n).roots := by
-    rw [mem_roots hpos.ne_zero]
-    exact hr
+    rwa [mem_roots hpos.ne_zero]
   have hle : r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hnonneg r hmem
   rcases lt_or_eq_of_le hle with hlt | rfl
   · exact hlt

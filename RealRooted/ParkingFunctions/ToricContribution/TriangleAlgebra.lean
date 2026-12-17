@@ -473,8 +473,7 @@ theorem iteratedDerivative_jPolynomial_differentialEquation (m ε d : ℕ) :
     ring
   have ha : (ε : ℝ) + d + 2 = (ε : ℝ) + 2 + d := by ring
   have hb : (ε : ℝ) + 2 * d + 4 = (ε : ℝ) + 4 + 2 * d := by ring
-  rw [hvalue, ha, hb]
-  exact h
+  rwa [hvalue, ha, hb]
 
 /-- The vertical differential identity propagated across every Darboux square
 of the finite-offset triangle. -/
@@ -510,8 +509,7 @@ theorem triangleFamily_vertical_differentialEquation (m ε d : ℕ) :
             (ε : ℝ) + 1 / 2 + d + 1 + 1 := by
         ring
       push_cast
-      rw [ht, hd]
-      exact hmap
+      rwa [ht, hd]
 
 /-- The last Darboux square in a row expresses the next diagonal entry using
 the vertical eigenvalue and the `(1-X)` correction. -/

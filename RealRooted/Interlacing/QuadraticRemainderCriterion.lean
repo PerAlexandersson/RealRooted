@@ -170,8 +170,7 @@ private lemma remainder_root_strictly_between_quadratic_roots
       field_simp
       ring
     have hmul : u ^ 2 * (a * z ^ 2 + b * z + c) < 0 := by
-      rw [hscale]
-      exact hN
+      rwa [hscale]
     exact neg_of_mul_neg_right hmul (sq_pos_of_neg hu).le
   have hfactor : a * z ^ 2 + b * z + c = a * (z - r₁) * (z - r₂) := by
     exact quadratic_factor_of_roots hr₁r₂.ne hfr₁ hfr₂ z
@@ -380,8 +379,7 @@ private theorem quadratic_remainder_signs_of_ordered_roots
   refine ⟨by simpa [u] using hu, ?_, ?_, ?_⟩
   · simpa [u, v] using hN'
   · simpa [quadratic_eval] using hfLalg
-  · rw [quadratic_derivative_eval]
-    exact hfL'alg
+  · rwa [quadratic_derivative_eval]
 
 /-- Two positive-leading quadratics have roots in the strict order
 `L < r₁ < s₁ < r₂ < s₂` if and only if the cancelled linear remainder has negative

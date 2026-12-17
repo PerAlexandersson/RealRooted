@@ -124,8 +124,7 @@ theorem pos_and_pow_mul_le_of_delay_recurrence {k : ℕ} (hk : k ≠ 0)
           have h₂ := mul_le_mul_of_nonneg_right hchain (sub_nonneg.mpr hlam1)
           rw [hrec n hkn]
           nlinarith
-        · rw [hinit (n + 1) (by lia), hinit n (by lia), mul_one]
-          exact hlam1
+        · rwa [hinit (n + 1) (by lia), hinit n (by lia), mul_one]
       refine ⟨lt_of_lt_of_le (mul_pos hlam hn.1) hstep, ?_⟩
       intro m hm
       rcases eq_or_lt_of_le hm with rfl | hm

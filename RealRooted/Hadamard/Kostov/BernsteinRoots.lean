@@ -71,8 +71,7 @@ lemma signVariations_le_roots (f : ℝ → ℝ) (hf : Continuous f) (x : ℕ →
   by_cases hcond : SignType.sign P.leadingCoeff = -SignType.sign E.leadingCoeff
   · -- a genuine sign change: produce a new root between `x e` and `x d`
     have hcond' : SignType.sign (f (x d)) = -SignType.sign (f (x e)) := by
-      rw [← hsd, ← hse, ← hEe]
-      exact hcond
+      rwa [← hsd, ← hse, ← hEe]
     have hfd : f (x d) ≠ 0 := by
       intro h0; rw [h0, sign_zero] at hsd; exact hld (sign_eq_zero_iff.mp hsd)
     have hz : ∃ z, x e < z ∧ z < x d ∧ f z = 0 := by

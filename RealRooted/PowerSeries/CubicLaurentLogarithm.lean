@@ -124,8 +124,7 @@ theorem eq_of_quadratic_eq_zero (c a b f g : PowerSeries R)
   have he : (a * (f + g) - c) * (f - g) = 0 := by linear_combination hf - hg
   apply sub_eq_zero.mp
   apply hu.mul_left_cancel
-  rw [mul_zero]
-  exact he
+  rwa [mul_zero]
 
 variable [Algebra ℚ R]
 

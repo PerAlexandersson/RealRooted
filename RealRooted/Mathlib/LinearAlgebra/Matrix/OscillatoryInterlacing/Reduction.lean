@@ -114,8 +114,7 @@ private theorem whitneyClearColumnAux_spec {N : ℕ}
         have htail : ∀ i, s.succ < i → B i c = 0 := by
           intro i hi
           apply hBtail i
-          rw [← hsval]
-          exact hi
+          rwa [← hsval]
         have hleft : ∀ i, s.castSucc ≤ i → ∀ j, j < c → B i j = 0 := by
           intro i hsi j hjc
           apply hBprefix i j (Fin.lt_def.mp hjc)
@@ -594,8 +593,7 @@ private theorem whitneyClearFirstAux_spec {N : ℕ}
         have htail : ∀ i, s.succ < i → B i 0 = 0 := by
           intro i hi
           apply hBtail i
-          rw [← hsval]
-          exact hi
+          rwa [← hsval]
         have hTN := hB.toRect.whitneyEliminateFirst s hpivot htail
         have hdetEq : (whitneyEliminateFirst B s).det = A.det := by
           rw [det_whitneyEliminateFirst, hBdet]

@@ -357,8 +357,7 @@ theorem not_exists_pureLag_of_full_coprime_mul_generatingSeries_eq
     exact natDegree_le_of_coprime_mul_generatingSeries_eq
       P D N Q M hcoprime hQ0 hDgen hQgen
   have hMdegQ : M.natDegree < Q.natDegree := by
-    rw [hQeq]
-    exact hMdeg
+    rwa [hQeq]
   have hlt := natDegree_lt_of_full_coprime_mul_generatingSeries_eq
     P D N Q M q hcoprime hD0 hQ0 hDdeg hNdeg hMdegQ hDgen hQgen
   exact (Nat.not_lt_of_ge hQdeg) hlt

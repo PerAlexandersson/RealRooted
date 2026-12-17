@@ -122,8 +122,7 @@ theorem IsUpperHalfPlaneStablePencil.swap_neg {f g : ℝ[X]}
     rw [Complex.neg_im, Complex.inv_im]
     have hnorm : 0 < Complex.normSq w := Complex.normSq_pos.mpr hw0
     have hquot : 0 < w.im / Complex.normSq w := div_pos hw hnorm
-    rw [neg_div, neg_neg]
-    exact hquot
+    rwa [neg_div, neg_neg]
   have hzero' : (complexify g).eval z +
       w * -(complexify f).eval z = 0 := by
     simpa [complexify] using hzero
@@ -189,8 +188,7 @@ theorem isUpperHalfPlaneStablePencil_of_strictInterl_of_natDegree_pos
     dsimp [F, G] at hzero ⊢
     linear_combination hzero
   have hw_eq : w = -(F / G) := by
-    rw [← neg_div]
-    exact hw_eq'
+    rwa [← neg_div]
   rw [hw_eq, Complex.neg_im] at hw
   linarith
 

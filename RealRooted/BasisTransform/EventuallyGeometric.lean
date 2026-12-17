@@ -377,8 +377,7 @@ theorem exists_not_splits_binomialShiftImage_of_eventually_geometric
         intro n hn
         simpa [y] using htail n hn)
     have hsum : (P k * (y + C r) ^ N + c).Splits := by
-      rw [← hidentity]
-      exact hleft
+      rwa [← hidentity]
     have haffine : y + C r = C d * (X - C (-(a + r) / d)) := by
       dsimp [y]
       ext n

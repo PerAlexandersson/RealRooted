@@ -249,8 +249,7 @@ theorem eventually_compactifiedQuadraticInterlacingPencil_card_roots_gt_eq
   have hp0ne : p 0 ≠ 0 := by
     rw [hp0]
     apply leadingCoeff_ne_zero.mp
-    rw [DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le hF hF0]
-    exact hF0
+    rwa [DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le hF hF0]
   have hp0split : (p 0).Splits := by
     rw [hp0]
     exact Polynomial.Splits.reflect hFsplit hF

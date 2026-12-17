@@ -50,8 +50,7 @@ theorem strictInterl_gammaTransform_two_step
       hγnn hδnn hγ0 hδ0).2 hpair
   have hpad := gammaTransform_pad_one (d := 2 * n) hγdegEven
   constructor
-  · rw [← hpad]
-    exact hfirst
+  · rwa [← hpad]
   · rw [← hpad]
     convert hsecond using 1
 

@@ -223,8 +223,7 @@ theorem exists_prefix_lt_of_card_lt_of_subset_range {n : ℕ} {A B : Finset ℕ}
     (hA : A ⊆ range n) (hB : B ⊆ range n) (hcard : A.card < B.card) :
     ∃ i : ℕ, (A.filter fun x => x ≤ i).card < (B.filter fun x => x ≤ i).card := by
   refine ⟨n, ?_⟩
-  rw [filter_le_range_card_eq_self hA, filter_le_range_card_eq_self hB]
-  exact hcard
+  rwa [filter_le_range_card_eq_self hA, filter_le_range_card_eq_self hB]
 
 /-- Unequal cardinalities inside the same `range n` force failure of prefix dominance. -/
 theorem not_prefixDominates_of_card_lt_of_subset_range {n : ℕ} {A B : Finset ℕ}

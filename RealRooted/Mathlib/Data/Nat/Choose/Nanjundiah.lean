@@ -204,8 +204,7 @@ theorem sum_range_shifted_choose_reindex
     refine ⟨j, Finset.mem_range.mpr (Nat.lt_succ_of_le hjb), ?_, hmap⟩
     intro hz
     apply hne
-    rw [← hterm]
-    exact hz
+    rwa [← hterm]
   · intro j hj hne
     have hjb : j ≤ b := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
     have hjB : j ≤ b - l + k := by

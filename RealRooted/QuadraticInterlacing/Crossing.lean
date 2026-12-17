@@ -538,8 +538,7 @@ private theorem quadraticParameterEvaluation_positiveRootCount_le_one_of_mul_neg
   have htrail : p.trailingCoeff = H.eval r := by
     rw [trailingCoeff_eq_coeff_zero]
     · exact (quadraticParameterEvaluation_end_coeffs F G H r).1
-    · rw [(quadraticParameterEvaluation_end_coeffs F G H r).1]
-      exact hHne
+    · rwa [(quadraticParameterEvaluation_end_coeffs F G H r).1]
   have hodd : Odd p.signVariations := by
     rw [← Nat.not_even_iff_odd]
     intro heven
@@ -699,8 +698,7 @@ theorem quadraticInterlacingPencil_one_positive_crossing_exact_drop
     hFpos hGpos hHpos hFG hGH hrF hrG hrH
   have hbudget : q.roots.count a ≤
       (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    rw [hsum]
-    exact hbudget0
+    rwa [hsum]
   have hFleH : (F.roots.filter (r < ·)).card ≤
       (H.roots.filter (r < ·)).card := by
     have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1
@@ -847,8 +845,7 @@ theorem quadraticInterlacingPencil_two_positive_crossings_exact_drop
     hFpos hGpos hHpos hFG hGH hrF hrG hrH
   have hbudget : q.roots.count a + q.roots.count b ≤
       (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    rw [hsum]
-    exact hbudget0
+    rwa [hsum]
   have hFleH : (F.roots.filter (r < ·)).card ≤
       (H.roots.filter (r < ·)).card := by
     have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1

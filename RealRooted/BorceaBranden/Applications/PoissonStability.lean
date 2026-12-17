@@ -483,12 +483,10 @@ private theorem spectatorAction_ne_zero {τ : Type*}
   by_cases hPdeg : P.totalDegree = 0
   · have hc := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hPdeg
     rw [hc] at hprod ⊢
-    rw [actionRemainder_C, add_zero]
-    exact hprod
+    rwa [actionRemainder_C, add_zero]
   · have hPdegpos : 0 < P.totalDegree := Nat.pos_of_ne_zero hPdeg
     by_cases hrem : actionRemainder Sum.inl f P = 0
-    · rw [hrem, add_zero]
-      exact hprod
+    · rwa [hrem, add_zero]
     · have hremdeg := actionRemainder_totalDegree_le f P hPdegpos
       have hlt : (actionRemainder Sum.inl f P).totalDegree <
           (MvPolynomial.rename Sum.inl f * P).totalDegree := by

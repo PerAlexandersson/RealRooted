@@ -130,8 +130,7 @@ theorem kreinDeletedSummand_dvd_fullRootMultiplicity_of_ne
     rw [hq0, mul_zero] at hfactor
     exact hg0 hfactor
   have hmul0 : (X - C u) * q ≠ 0 := by
-    rw [← hfactor]
-    exact hg0
+    rwa [← hfactor]
   have hmul := rootMultiplicity_mul (x := v) hmul0
   have hlin : (X - C u : ℝ[X]).rootMultiplicity v = 0 := by
     rw [rootMultiplicity_X_sub_C]

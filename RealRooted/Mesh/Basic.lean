@@ -130,8 +130,7 @@ theorem iff_roots_nodup_pairwise_gap {p : ℝ[X]} {α : ℝ} (hα : 0 < α) :
   · rintro ⟨hp, hnodup, hgap⟩
     refine ⟨hp, hα.le, ?_⟩
     have hrs_nodup : rs.Nodup := by
-      rw [← Multiset.coe_nodup, show (↑rs : Multiset ℝ) = p.roots by simp [rs]]
-      exact hnodup
+      rwa [← Multiset.coe_nodup, show (↑rs : Multiset ℝ) = p.roots by simp [rs]]
     intro i hi
     have hi0 : i < rs.length := by lia
     have hne : rs[i] ≠ rs[i + 1] := by

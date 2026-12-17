@@ -1019,8 +1019,7 @@ theorem acyclicSinkPolynomial_take_comp_X_add_one {q : ℝ} (hq : 0 ≤ q)
                 q ^ a.width ⟨k, hkN⟩ *
                   a.insertionNumerator q ⟨k, hkN⟩ *
                     a.prefixNormalization q (a.left ⟨k, hkN⟩) := by
-            rw [← hnorm]
-            exact hbalance
+            rwa [← hnorm]
           have hnormC := congrArg Polynomial.C hnorm
           have hcoeffC := congrArg Polynomial.C hcoeffScalar
           simp only [map_mul] at hnormC hcoeffC

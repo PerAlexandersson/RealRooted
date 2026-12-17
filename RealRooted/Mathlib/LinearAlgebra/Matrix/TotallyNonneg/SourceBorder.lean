@@ -226,8 +226,7 @@ protected theorem IsTotallyNonneg.isolateFirstCoordinate
         (isolateFirstCoordinate G).submatrix Fin.succ Fin.succ = G := by
       ext i j
       rfl
-    rw [htrail]
-    exact hG
+    rwa [htrail]
 
 /-- A nonnegative scalar source step over a nonempty totally nonnegative
 matrix is totally nonnegative. -/

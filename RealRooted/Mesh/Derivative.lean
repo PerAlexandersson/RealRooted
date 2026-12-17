@@ -99,8 +99,7 @@ private lemma sign_near_simple_root (p : ℝ[X]) (s t : ℝ) (hs : p.IsRoot s)
     intro u hu
     by_cases hus : u = s
     · subst hus
-      rw [hrs]
-      exact hd
+      rwa [hrs]
     · intro h0
       apply hno u hu hus
       rw [IsRoot, hpt, h0, mul_zero]
@@ -362,8 +361,7 @@ private lemma card_roots_toFinset_sub_C_mul_derivative_ge (p q : ℝ[X])
     intro y hy
     rw [Multiset.mem_toFinset, mem_roots hq0]
     rcases Finset.mem_insert.mp hy with rfl | hy
-    · rw [hq]
-      exact heq
+    · rwa [hq]
     · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hy
       exact hg3 i
   have hcard := Finset.card_le_card hsub

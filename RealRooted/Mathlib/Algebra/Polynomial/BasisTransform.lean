@@ -185,8 +185,7 @@ theorem coeff_basisTransform_natDegree_eq_one_of_monic
     have hnlt : n < p.natDegree := lt_of_le_of_ne hnle hne
     have hzero : (B n).coeff p.natDegree = 0 := by
       apply coeff_eq_zero_of_natDegree_lt
-      rw [hBdeg n]
-      exact hnlt
+      rwa [hBdeg n]
     simp [hzero]
 
 /-- A degree-exact monic triangular basis sends monic polynomials to monic
@@ -360,8 +359,7 @@ theorem basisTransform_natDegree_eq
       have hnlt : n < p.natDegree := lt_of_le_of_ne hnle hne
       have hzero : (B n).coeff p.natDegree = 0 := by
         apply coeff_eq_zero_of_natDegree_lt
-        rw [hdegree n]
-        exact hnlt
+        rwa [hdegree n]
       simp [hzero]
 
 end Domain

@@ -163,8 +163,7 @@ private theorem routhEliminatePrefix_hurwitz_isTotallyNonneg {N : ℕ}
         rw [ite_eq_right (by simp [s])]
         change 0 < routhExpand c (hurwitz a) (2 * t + 1) (t + 1)
         rw [routhExpand_odd_apply, hurwitz_apply, ite_eq_left (by lia)]
-        rw [show 2 * (t + 1) - (2 * t + 2) = 0 by lia]
-        exact ha0
+        rwa [show 2 * (t + 1) - (2 * t + 2) = 0 by lia]
       have htail : ∀ i, s.succ < i → A i p = 0 := by
         intro i hi
         have hiVal : 2 * t + 2 < i.val := by
@@ -259,8 +258,7 @@ theorem IsTotallyNonneg.hurwitz_of_routhExpand
           · lia)]
         simpa only [rows', cols', Fin.val_mk, Nat.add_assoc,
           Nat.reduceAdd] using hurwitz_add_two_add_one a (rows i) (cols j)
-      rw [← hmatrix]
-      exact hminor
+      rwa [← hmatrix]
 
 open Polynomial
 open RealRooted

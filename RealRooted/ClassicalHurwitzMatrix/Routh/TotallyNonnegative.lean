@@ -137,8 +137,7 @@ private lemma routhHybrid_nonneg_aux {n : ℕ} (rows cols : Fin n → ℕ)
             · have hki : k < (i : ℕ) := by lia
               simp [routhHybrid, choicesNext, routhExtendChoices, hi]
               grind
-        rw [h_eq]
-        exact hnext
+        rwa [h_eq]
 
 /-- The row-finite Routh expansion preserves total nonnegativity when its
 elimination coefficient is nonnegative. -/

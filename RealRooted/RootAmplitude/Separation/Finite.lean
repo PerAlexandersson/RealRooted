@@ -68,8 +68,7 @@ theorem pow_le_ratio (hsep : IsMultiplicativelySeparatedOn q g n)
   have hindex : i + (k - i) = k := by lia
   have hiter := hsep.pow_mul_le hq (i := i) (m := k - i) (by simpa [hindex] using hk)
   rw [hindex] at hiter
-  rw [le_div_iff₀ (hpos i hi)]
-  exact hiter
+  rwa [le_div_iff₀ (hpos i hi)]
 
 /-- A separation factor strictly larger than one makes the finite sequence
 strictly increasing. -/

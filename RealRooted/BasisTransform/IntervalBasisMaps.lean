@@ -297,8 +297,7 @@ theorem normalizedAffineEndpointSequence_roots_mem_Icc_iff
     apply hpack.2.2.2.2.1.mp
     intro r hr
     apply hall (n + 1) r
-    rw [hrec n, roots_C_mul _ hcne]
-    exact hr
+    rwa [hrec n, roots_C_mul _ hcne]
   · intro hthreshold n
     have key : ∀ m, HasPosLeadingCoeff (P m) ∧ (P m).Splits ∧
         ∀ r ∈ (P m).roots, r ∈ Icc (-1 : ℝ) 0 := by

@@ -105,8 +105,7 @@ theorem natDegree_generalStep_add_C_mul_X_mul (κ a b u v s : ℝ) (f g : ℝ[X]
   have hdeg : (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).natDegree = d + 2 :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact hlead.ne')
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg, htop]
-  exact hlead
+  rwa [leadingCoeff, hdeg, htop]
 
 /-- **Theorem C′ (shifted cone).**  Let `f`, `g` be negative-simple of degrees `d`, `d + 1`, with
 `f ≪ g` strictly and no common roots.  If `u + v k > 0` for `k ≤ d` and

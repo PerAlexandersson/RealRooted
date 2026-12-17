@@ -187,8 +187,7 @@ theorem exists_shiftedLegendreReal_sign_grid (k : ℕ) :
           · rw [hp] at ha hb
             exact mul_neg_of_neg_of_pos (by linarith) (by linarith)
         change g.eval (r h.castSucc.succ.castSucc) * g.eval (r h.succ.succ.castSucc) < 0
-        rw [hrcritical, hrcritical]
-        exact hprod
+        rwa [hrcritical, hrcritical]
   refine ⟨r, hrmono, by simp [r], by simp [r], ?_, ?_⟩
   · intro i
     rw [hrcritical]

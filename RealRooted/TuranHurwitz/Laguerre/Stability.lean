@@ -53,8 +53,7 @@ theorem laguerreFamily_turan_stable {c : LaguerreParameters} (hc : c.Admissible)
   intro z hz heval
   have hzroot : z ∈ Q₀.roots := by
     apply (Polynomial.mem_roots (Polynomial.map_ne_zero hne)).mpr
-    rw [IsRoot.def, Polynomial.eval_map_algebraMap]
-    exact heval
+    rwa [IsRoot.def, Polynomial.eval_map_algebraMap]
   exact (not_le_of_gt hz) (hrootlimit z hzroot)
 
 /-- Every admissible part (ii) Turán polynomial excludes the stated open half-plane. -/

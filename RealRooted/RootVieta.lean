@@ -164,8 +164,7 @@ theorem eq_prod_one_add {p : Polynomial ℝ}
     rw [map_multiset_prod, Multiset.map_map]
     rfl
   have hconst : p.leadingCoeff * (p.roots.map (fun ξ => -ξ)).prod = 1 := by
-    rw [← coeff_zero_eq, ← coeff_eq_of_card hcard 0]
-    exact ha0
+    rwa [← coeff_zero_eq, ← coeff_eq_of_card hcard 0]
   calc p = C p.leadingCoeff * (p.roots.map (fun ξ => X - C ξ)).prod := hfac.symm
     _ = C p.leadingCoeff * (C ((p.roots.map (fun ξ => -ξ)).prod)
           * (p.roots.map (fun ξ => 1 + C (-(1 / ξ)) * X)).prod) := by rw [hmap, hC]

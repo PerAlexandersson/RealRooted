@@ -163,8 +163,7 @@ theorem exists_X_sub_C_factor_of_pos_natDegree {p : ℝ[X]}
   have hp0 : p ≠ 0 := by grind
   have hpsplits : p.Splits := hp.ne_zero_and_splits hp0 |>.2
   have hroots_pos : 0 < p.roots.card := by
-    rw [Polynomial.splits_iff_card_roots.mp hpsplits]
-    exact hdeg
+    rwa [Polynomial.splits_iff_card_roots.mp hpsplits]
   rcases Multiset.card_pos_iff_exists_mem.mp hroots_pos with ⟨u, hu_mem⟩
   have hu_root : p.IsRoot u := (mem_roots hp0).mp hu_mem
   rcases (dvd_iff_isRoot).mpr hu_root with ⟨q, hq⟩

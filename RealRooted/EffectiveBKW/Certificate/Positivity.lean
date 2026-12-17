@@ -259,8 +259,7 @@ theorem PosCert.check_of_reconstruction {c : PosCert} {p result : IntPoly} {lo h
       decide (c.coeffs ≠ []) && c.coeffs.all (fun a => decide (0 < a)) &&
       (IntPoly.scale c.scale p).eqCheck result) = true) : c.check p lo hi = true := by
   dsimp only [PosCert.check, intervalData] at he ⊢
-  rw [he]
-  exact h
+  rwa [he]
 
 /-- A checked positive expansion is strictly positive on the entire closed interval. -/
 theorem PosCert.check_sound {c : PosCert} {p : IntPoly} {lo hi : QNum}

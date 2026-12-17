@@ -110,8 +110,7 @@ theorem natDegree_binomialLift_apolarTwist (n : Nat) (z : ℂ) {F₀ f : ℂ[X]}
     (hF : binomialLift n F₀ = f) (hf0 : f.coeff 0 ≠ 0) :
     (binomialLift n (apolarTwist n z F₀)).natDegree = n := by
   refine le_antisymm (natDegree_binomialLift_le n _) (Polynomial.le_natDegree_of_ne_zero ?_)
-  rw [coeff_n_binomialLift_apolarTwist n z hF]
-  exact hf0
+  rwa [coeff_n_binomialLift_apolarTwist n z hF]
 
 theorem pf_complex_root_nonpos_real {f : ℝ[X]} (hf : IsPFPolynomial f) (hf0 : f ≠ 0)
     {μ : ℂ} (hμ : (f.map Complex.ofRealHom).IsRoot μ) :

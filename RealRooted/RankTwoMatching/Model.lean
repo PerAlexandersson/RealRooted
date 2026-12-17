@@ -358,8 +358,7 @@ theorem exists_nonneg_factors_fin_of_prod
   change
     embedRealHom (∏ i, (1 + g i)) *
         (∏ j, normalizedFactor (a j) (b j)) = _
-  rw [map_prod]
-  exact hab
+  rwa [map_prod]
 
 /-- A constant-one PF polynomial of degree at most `M` supplies all normalized
 rank-two factors used in the weighted complete-graph matching model. -/

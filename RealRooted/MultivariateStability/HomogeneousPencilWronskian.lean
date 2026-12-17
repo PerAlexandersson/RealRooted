@@ -92,8 +92,7 @@ theorem MvPolynomial.IsHomogeneous.hasPosLeadingCoeff_realAffineLineRestriction
     Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
       (MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le
         hhom a b) hcoeff.ne'
-  rw [HasPosLeadingCoeff, Polynomial.leadingCoeff, hdegree]
-  exact hcoeff
+  rwa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hdegree]
 
 /-- A stable homogeneous affine extension orients the Wronskian of every
 strictly positive affine-line restriction of its endpoints. -/

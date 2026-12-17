@@ -64,8 +64,7 @@ private lemma interl_separatedCharacteristicLinear_quadratic
     exact natDegree_quadratic hs.ne'
   · exact separatedCharacteristicQuadratic_splits hEA hs
   · unfold HasPosLeadingCoeff
-    rw [separatedCharacteristicQuadratic_eq, leadingCoeff_quadratic hs.ne']
-    exact hs
+    rwa [separatedCharacteristicQuadratic_eq, leadingCoeff_quadratic hs.ne']
   · intro r hr
     have hroot : s * B * r + (t * B + D) = 0 := by
       simpa [affine_mul_C_add_C, Polynomial.IsRoot.def] using hr

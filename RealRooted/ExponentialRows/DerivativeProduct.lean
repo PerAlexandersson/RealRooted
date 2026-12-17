@@ -551,7 +551,6 @@ theorem exponentialFamilyRow_splits {s : ℝ} (hs : 0 ≤ s) {B : ℝ[X]}
     simpa only [coeff_natDegree] using hBnn B.derivative.natDegree
   apply exponentialFamilyRow_splits_of_derivative_product hs hlead hr
     B.derivative.natDegree hB0 (q := q) (n := n)
-  rw [hprod]
-  exact hfac
+  rwa [hprod]
 
 end RealRooted.ExponentialRows

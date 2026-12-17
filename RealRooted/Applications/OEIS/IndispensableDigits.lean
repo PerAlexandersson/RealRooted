@@ -68,8 +68,7 @@ private lemma rows_data : RealRooted.HaglundZhang.RowData rows := by
     simp only [rows, List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> exact Or.inr rfl
   · intro i j hij
-    rw [rows_threshold, rows_threshold]
-    exact hij
+    rwa [rows_threshold, rows_threshold]
   · intro i j _ _ _
     exact rows_marker j
 

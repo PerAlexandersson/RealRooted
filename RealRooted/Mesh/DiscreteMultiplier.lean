@@ -35,8 +35,7 @@ private theorem neg_inv_im_pos {w : ℂ} (hw : 0 < w.im) : 0 < (-w⁻¹).im := b
     rintro rfl
     simp at hw
   have hquot : 0 < w.im / Complex.normSq w := div_pos hw (Complex.normSq_pos.mpr hw0)
-  rw [Complex.neg_im, Complex.inv_im, neg_div, neg_neg]
-  exact hquot
+  rwa [Complex.neg_im, Complex.inv_im, neg_div, neg_neg]
 
 /-- If `q + w p` is stable, then so is `p + w (p - q)`. -/
 private theorem stablePencil_sub_of_stable {p q : ℝ[X]}
@@ -177,8 +176,7 @@ theorem strictInterl_sub_comp_X_sub_C_one {p : ℝ[X]} {m : ℕ}
     ((Polynomial.MeshGE.iff_eq_zero_or_stablePencil one_pos).1 hmesh).resolve_left hp0
   have hqpos : HasPosLeadingCoeff (p.comp (X - C 1)) := by
     unfold HasPosLeadingCoeff
-    rw [leadingCoeff_comp_X_sub_C_one]
-    exact hpos'
+    rwa [leadingCoeff_comp_X_sub_C_one]
   have hqdeg : (p.comp (X - C 1)).natDegree ≠ 0 := by
     rw [natDegree_comp_X_sub_C_one]
     lia
@@ -325,8 +323,7 @@ private theorem hasOnlyNonnegRoots_add_C_mul_X_mul {p T : ℝ[X]} {a b : ℝ} {n
     rw [roots_mul hXTne, roots_X] at ht
     rcases Multiset.mem_add.mp ht with h | h
     · rw [Multiset.mem_singleton] at h
-      rw [h]
-      exact hneg'
+      rwa [h]
     · exact lt_of_lt_of_le hneg' (hTnn t h)
   simp only [eval_add, eval_C, eval_mul, eval_X] at hroot
   rcases Nat.even_or_odd n with he | ho
@@ -408,8 +405,7 @@ private theorem discreteMultiplier_of_natDegree_ne_zero {p : ℝ[X]} {a b : ℝ}
   · have hp' : (C (-1 : ℝ) * p).MeshGE 1 :=
       (Polynomial.MeshGE.C_mul_iff p 1 (by norm_num)).2 hp
     have hnn' : ∀ r ∈ (C (-1 : ℝ) * p).roots, 0 ≤ r := by
-      rw [roots_C_mul p (by norm_num)]
-      exact hnn
+      rwa [roots_C_mul p (by norm_num)]
     have hdeg' : (C (-1 : ℝ) * p).natDegree = m + 1 := by
       rw [natDegree_C_mul (by norm_num), hn]
     have hpos' : HasPosLeadingCoeff (C (-1 : ℝ) * p) := by

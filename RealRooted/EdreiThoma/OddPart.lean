@@ -437,8 +437,7 @@ private lemma circleAverage_posLog_wK_and_wM_le
     have : E ^ 2 = Real.exp (2 * C * (2 + r) ^ 2) := by
       rw [hE, sq, ← Real.exp_add]
       ring_nf
-    rw [← this]
-    exact hX
+    rwa [← this]
   constructor
   · exact circleAverage_posLog_le hK hr fun z hz => hlogb _ <|
       (norm_wK_bound (a := deriv g z) (b := deriv F z) (p := P (-z))

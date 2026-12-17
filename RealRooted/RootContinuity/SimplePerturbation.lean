@@ -87,8 +87,7 @@ private theorem eventually_splits_of_smooth_eval {E : Type*} [NormedAddCommGroup
   · intro x hx
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
     exact hroots i
-  · rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, hcard]
-    exact hdeg
+  · rwa [Finset.card_image_of_injective _ hinj, Finset.card_univ, hcard]
 
 /-- Bounded-degree coefficientwise continuous perturbations of a simple split polynomial
 remain split, provided the base polynomial has the full allowed degree. -/

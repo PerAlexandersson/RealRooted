@@ -261,8 +261,7 @@ theorem strictInterleave_Icc_left (k : ℕ) {S : Finset ℕ} (hS : S ⊆ Finset.
         descentPoly (0 + 1) ∅ = insertion 1 (descentPoly (0 + 1) (Finset.Icc 1 (0 + 1))) := by
       rw [descentPoly_succ_empty, descentPoly_Icc_succ]
       rfl
-    rw [hE]
-    exact h
+    rwa [hE]
   | succ m ih =>
     rcases subset_Icc_succ_cases hS with ⟨hmem, hT⟩ | hS'
     · obtain ⟨hSeq, hTcard⟩ := erase_facts hmem
@@ -286,8 +285,7 @@ theorem strictInterleave_Icc_left (k : ℕ) {S : Finset ℕ} (hS : S ⊆ Finset.
         rw [descentPoly_succ_of_subset subset_rfl, descentPoly_Icc_succ (m + 1), Nat.card_Icc,
           show 3 * (m + 1) - (m + 1 + 1 - 1) = 2 * (m + 1) by lia,
           show 2 * (m + 1) + 1 = 2 * m + 3 by lia]
-      rw [hE]
-      exact h
+      rwa [hE]
 
 /-! ### Two retained letters -/
 

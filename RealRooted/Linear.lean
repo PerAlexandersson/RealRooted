@@ -249,8 +249,7 @@ lemma HasPosLeadingCoeff.comp_X_add_C {p : ℝ[X]}
     (hp : HasPosLeadingCoeff p) (r : ℝ) :
     HasPosLeadingCoeff (p.comp (X + C r)) := by
   unfold HasPosLeadingCoeff
-  rw [leadingCoeff_comp (by simp), leadingCoeff_X_add_C, one_pow, mul_one]
-  exact hp
+  rwa [leadingCoeff_comp (by simp), leadingCoeff_X_add_C, one_pow, mul_one]
 
 lemma isRealRooted_comp_X_add_C
     {p : ℝ[X]} (hp_ne : p ≠ 0) (hp_splits : p.Splits) (r : ℝ) :
@@ -494,8 +493,7 @@ lemma hasPosLeadingCoeff_add_of_natDegree_lt_right {p q : ℝ[X]}
     (hdeg : p.natDegree < q.natDegree) (hq_pos : HasPosLeadingCoeff q) :
     HasPosLeadingCoeff (p + q) := by
   unfold HasPosLeadingCoeff at hq_pos ⊢
-  rw [Polynomial.leadingCoeff_add_of_degree_lt (degree_lt_degree hdeg)]
-  exact hq_pos
+  rwa [Polynomial.leadingCoeff_add_of_degree_lt (degree_lt_degree hdeg)]
 
 /-- If the left summand has strictly larger degree and positive leading coefficient,
 then the sum also has positive leading coefficient. -/

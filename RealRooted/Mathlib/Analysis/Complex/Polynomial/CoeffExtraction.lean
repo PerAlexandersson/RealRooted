@@ -218,8 +218,7 @@ private theorem exists_eval_bound_of_tendstoLocallyUniformly_tsum
   refine ⟨A + M + 1, fun k x hx => ?_⟩
   have hxD : x ∈ D := by
     change x ∈ Metric.closedBall 0 r
-    rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg hr.le]
-    exact hx
+    rwa [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg hr.le]
   have hmono : ∀ e : τ →₀ ℕ,
       ‖c e * ∏ i, x i ^ e i‖ ≤ u e := by
     intro e

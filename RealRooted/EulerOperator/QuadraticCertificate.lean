@@ -121,8 +121,7 @@ theorem secondOrder_derivationShift_eq_zero_of_square
     simp only [D.leibniz, smul_eq_mul, hD2, mul_zero, add_zero] at h
     linear_combination h
   have hhom' : 2 * s * D Q + 2 * Q * D s - 2 * s * Q + 2 * W * K = 0 := by
-    rw [hDQ, hQ]
-    exact hhom
+    rwa [hDQ, hQ]
   change delta * (fun f ↦ D f - algebraMap R A c * f) Q + V * Q + W * (K * s) = 0
   have htwo : 2 * (delta * (D Q - algebraMap R A c * Q) +
       V * Q + W * (K * s)) = 0 := by

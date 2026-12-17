@@ -148,8 +148,7 @@ theorem aboveRoots_sub_pderiv_of_barrier_le {m : ℕ}
       simp_all [q]
     · exact hsplits
   have hqbarrier : univariateBarrier q 0 < 1 := by
-    rw [← barrier_eq_coordinateRestriction w j p]
-    exact hbarrier_w
+    rwa [← barrier_eq_coordinateRestriction w j p]
   have hpositive := sub_derivative_eval_pos_of_univariateBarrier_lt_one
     hqsplit hqpos hqroots hqbarrier (δ) hδ.le
   have hpoly : coordinateRestriction w j (p - MvPolynomial.pderiv j p) = q - q.derivative := by
@@ -172,8 +171,7 @@ theorem aboveRoots_sub_pderiv_of_barrier_le {m : ℕ}
     simp only [Pi.add_apply, Pi.smul_apply]
     dsimp [w]
     ring
-  rw [hpoint, ← heval]
-  exact hpositive
+  rwa [hpoint, ← heval]
 
 /-- The MSS barrier does not increase under one derivative update. -/
 theorem barrier_sub_pderiv_le_of_barrier_le {m : ℕ}

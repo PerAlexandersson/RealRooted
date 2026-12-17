@@ -119,8 +119,7 @@ lemma complex_root_ne_zero_of_coeff_zero_pos {p : ℝ[X]} {z : ℂ}
   rw [Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval] at hroot_map
   have heval : p.eval 0 = 0 := Complex.ofReal_eq_zero.mp hroot_map
   have hcoeff : p.coeff 0 = 0 := by
-    rw [Polynomial.coeff_zero_eq_eval_zero]
-    exact heval
+    rwa [Polynomial.coeff_zero_eq_eval_zero]
   linarith
 
 /-- Karlin's repeated matrices force a linear lower bound on the sampled sine
@@ -236,8 +235,7 @@ theorem aswKarlinSectorThreshold_le_abs_arg_of_im_ne_zero {p : ℝ[X]} {z : ℂ}
       (((p.natDegree + order - 1 : ℕ) : ℝ) * |z.arg|) /
           Real.pi < (order : ℝ) := by
     apply (div_lt_iff₀ Real.pi_pos).2
-    rw [hspan_cast]
-    exact hmul
+    rwa [hspan_cast]
   let gap : ℝ :=
     (order : ℝ) -
       (((p.natDegree + order - 1 : ℕ) : ℝ) * |z.arg|) / Real.pi

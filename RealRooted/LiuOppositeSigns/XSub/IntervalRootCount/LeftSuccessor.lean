@@ -172,8 +172,7 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_left_successor_nonneg_of_noCom
         simpa [Polynomial.splits_iff_card_roots.mp hpair.left_splits] using hp_nat_pos
       obtain ⟨x, hx⟩ := Multiset.card_pos_iff_exists_mem.mp hroots_pos
       have hx_sort : x ∈ p.roots.toFinset.sort (· ≤ ·) := by
-        rw [Finset.mem_sort, Multiset.mem_toFinset]
-        exact hx
+        rwa [Finset.mem_sort, Multiset.mem_toFinset]
       rw [hrs] at hx_sort
       simp at hx_sort
   | cons a xs =>
@@ -187,8 +186,7 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_left_successor_nonneg_of_noCom
             refine ⟨hhead.1, ?_⟩
             intro s hs
             have hs_sort : s ∈ p.roots.toFinset.sort (· ≤ ·) := by
-              rw [Finset.mem_sort, Multiset.mem_toFinset]
-              exact hs
+              rwa [Finset.mem_sort, Multiset.mem_toFinset]
             rw [hrs_single] at hs_sort
             have hs_eq : s = a := by simpa using hs_sort
             exact le_of_eq hs_eq

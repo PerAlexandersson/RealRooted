@@ -184,8 +184,7 @@ theorem mvRealStable_bivariate_coeff_iff (a b c d : ℝ) :
         (bivariateMultiaffinePolynomial (a : ℂ) (b : ℂ) (c : ℂ)
           (d : ℂ)) := by
       have hstableP : MvRealStable P := by simpa [P] using hstable
-      rw [← hcomplexify]
-      exact hstableP
+      rwa [← hcomplexify]
     constructor
     · by_contra hcoeff
       simp only [not_or, ne_eq, not_not] at hcoeff

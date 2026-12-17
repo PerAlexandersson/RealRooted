@@ -90,8 +90,7 @@ private theorem choose_offset_succ_mul
   rw [hnsub, hnsub'] at hcombine
   dsimp only [n, r] at hcombine ⊢
   have htop : m + ε + (k + 1) = m + ε + k + 1 := by lia
-  rw [htop, show m - (k + 1) = m - k - 1 by lia]
-  exact hcombine
+  rwa [htop, show m - (k + 1) = m - k - 1 by lia]
 
 /-- The Catalan quotient in successive reversed packet coefficients. -/
 private theorem catalan_succ_mul (q : ℕ) :

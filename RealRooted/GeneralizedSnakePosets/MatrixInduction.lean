@@ -361,8 +361,7 @@ theorem snakeInterlacing_constant_of_matches_succ_length
   have hinter_M : Interlaces (M w.deleteFinal) (M w) := by
     rw [hM_const (w := w) hconstw]
     rw [hM_const (w := w.deleteFinal) hdel_const]
-    rw [hlen_del]
-    exact hinter
+    rwa [hlen_del]
   exact ⟨hright, hinter_M⟩
 
 /-- Source-matrix length induction from the difference interlacing claim to the snake interlacing

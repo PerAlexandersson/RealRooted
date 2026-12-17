@@ -1956,8 +1956,7 @@ private theorem regimeL_tail_AQ {σ : ℝ} (hσ : σ ≤ -10) :
     have hRHS : (62 / 100 : ℝ) / (Real.sin (fth σ)) ^ 2 + (360 / 100 : ℝ) / Real.sin (fth σ) =
         (62 / 100 + (360 / 100 : ℝ) * Real.sin (fth σ)) / (Real.sin (fth σ)) ^ 2 := by
       field_simp [hsin_pos.ne']
-    rw [hRHS, le_div_iff₀ hs2_pos]
-    exact hgoal_s2
+    rwa [hRHS, le_div_iff₀ hs2_pos]
   exact ⟨hfA, hfQ⟩
 
 private theorem regimeL_tail_real_gap {σ : ℝ} (hσ : σ ≤ -10) :

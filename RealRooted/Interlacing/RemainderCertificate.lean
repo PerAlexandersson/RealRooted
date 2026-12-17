@@ -121,8 +121,7 @@ theorem Interlaces.pow_mul_of_quadratic_remainder {q R S : ℝ[X]} (m : ℕ)
   have hbase := strictInterl_quadratic_of_remainder (a := a) (b := b) (c := c)
     (p := p) (d := d) (α := α) (β := β) ha hp hα hcert
   have hstrict : StrictInterl R (q * S) := by
-    rw [hR, hqS, hR]
-    exact hbase
+    rwa [hR, hqS, hR]
   have hRdeg : R.natDegree = 2 := by rw [hR]; exact natDegree_quadratic ha.ne'
   have hqSform : q * S =
       C (a * p) * X ^ 3 + C (a * d + b * p) * X ^ 2 +
@@ -145,8 +144,7 @@ theorem Interlaces.pow_mul_of_linear_remainder {q R S : ℝ[X]} (m : ℕ)
   have hbase := strictInterl_linear_of_remainder (a := a) (b := b) (p := p)
     (d := d) (β := β) ha hp hβ
   have hstrict : StrictInterl R (q * S) := by
-    rw [hR, hqS, hR]
-    exact hbase
+    rwa [hR, hqS, hR]
   have hRdeg : R.natDegree = 1 := by rw [hR]; exact natDegree_linear ha.ne'
   have hqSform : q * S =
       C (a * p) * X ^ 2 + C (a * d + b * p) * X + C (b * d + β) := by

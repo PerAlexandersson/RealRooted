@@ -82,8 +82,7 @@ theorem endpointStep_natDegree_eq_and_leadingCoeff_pos {c a b : ℝ} {p : ℝ[X]
   have hdeg := natDegree_eq_of_le_of_coeff_ne_zero
     (endpointStep_degree_le c a b p) hcoeff.ne'
   refine ⟨hdeg, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdeg]
-  exact hcoeff
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
 
 /-- Evaluation of the endpoint step at zero. -/
 @[simp] theorem endpointStep_eval_zero (c a b : ℝ) (p : ℝ[X]) :
@@ -271,12 +270,10 @@ theorem endpointStep_roots_ge_neg_iff {c a b : ℝ} {p : ℝ[X]}
       ⟨(X + C c) ^ m, by rw [mul_comm, hfactor]⟩
   have hqpos : HasPosLeadingCoeff q := by
     apply hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := -c) (m := m)
-    rw [← endpointFactor_eq, hfactor]
-    exact hp
+    rwa [← endpointFactor_eq, hfactor]
   have hHpos : HasPosLeadingCoeff H := by
     apply hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := -c) (m := m)
-    rw [← endpointFactor_eq, ← hFfactor]
-    exact hFpos
+    rwa [← endpointFactor_eq, ← hFfactor]
   have hcommon : StrictInterl ((X - C (-c)) ^ m * q) ((X - C (-c)) ^ m * H) := by
     rw [← endpointFactor_eq, hfactor, ← hFfactor]
     exact endpointStep_strictInterl (b := b) ha hp hs hroots

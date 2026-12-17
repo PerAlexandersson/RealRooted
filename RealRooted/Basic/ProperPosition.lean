@@ -471,8 +471,7 @@ lemma StrictInterl.C_mul_left {f g : ℝ[X]} (h : StrictInterl f g) {a : ℝ} (h
   rcases h with ⟨hf, hg, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
   refine ⟨?_, hg, ss, rs, hss, hrs, ?_, hrs_eq, hshape⟩
   · exact ⟨mul_ne_zero (C_ne_zero.mpr ha) hf.1, hf.2.C_mul a⟩
-  · rw [roots_C_mul _ ha]
-    exact hss_eq
+  · rwa [roots_C_mul _ ha]
 
 /-- Multiplying the right polynomial in a proper-position relation by a nonzero
 real scalar preserves proper position. -/
@@ -481,8 +480,7 @@ lemma StrictInterl.C_mul_right {f g : ℝ[X]} (h : StrictInterl f g) {a : ℝ} (
   rcases h with ⟨hf, hg, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
   refine ⟨hf, ?_, ss, rs, hss, hrs, hss_eq, ?_, hshape⟩
   · exact ⟨mul_ne_zero (C_ne_zero.mpr ha) hg.1, hg.2.C_mul a⟩
-  · rw [roots_C_mul _ ha]
-    exact hrs_eq
+  · rwa [roots_C_mul _ ha]
 
 /-- A nonzero scalar multiple of a nonzero real-rooted polynomial is in
 same-degree strict proper position with that polynomial. -/

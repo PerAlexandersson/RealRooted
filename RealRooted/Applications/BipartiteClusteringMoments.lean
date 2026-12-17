@@ -380,8 +380,7 @@ theorem bivariateFactorialFunctional_pow_eq_zero {B : ℝ[X][X]}
     (hB : B.coeff 0 = 0) (m n k : ℕ) (hnk : n < k) :
     bivariateFactorialFunctional m n (B ^ k) = 0 := by
   have hB' : PowerSeries.constantCoeff (B : PowerSeries ℝ[X]) = 0 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_coe]
-    exact hB
+    rwa [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_coe]
   have hc : PowerSeries.coeff n
       (PowerSeries.exp ℝ[X] * ((B ^ k : ℝ[X][X]) : PowerSeries ℝ[X])) = 0 := by
     rw [Polynomial.coe_pow, PowerSeries.coeff_mul]

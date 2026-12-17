@@ -115,8 +115,7 @@ theorem rootDistance_betaProductList_mul_le {β : ℝ} (hβ : 0 < β) {fs hs : L
       rw [natDegree_betaProductList hβ (fun g hg => (hft g hg).ne_zero),
         natDegree_betaProductList hβ (fun g hg => (hht g hg).ne_zero)]
       apply congrArg List.sum
-      rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-      exact hdeg
+      rwa [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
     have htwo := rootDistance_betaProduct_le hβ (hf f (by simp)) (hh h (by simp))
       (isRealRootedIn_betaProductList hβ hft) (isRealRootedIn_betaProductList hβ hht) hfh hd
     rw [natDegree_betaProductList hβ (fun g hg => (hft g hg).ne_zero)] at htwo

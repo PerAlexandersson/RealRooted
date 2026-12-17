@@ -107,10 +107,8 @@ theorem gap_exp_cotangentModel_le (θ : ℕ → ℝ) (h : ℝ)
     rw [← Real.exp_sub, Real.log_exp]
   refine gap_le_gap_of_inv_criterion
     (fun j => Real.exp (cotangentModel (θ j))) hpos k ?_ ?_ ?_
-  · rw [hlog k]
-    exact hgap₀
-  · rw [hlog (k + 1)]
-    exact hgap₁
+  · rwa [hlog k]
+  · rwa [hlog (k + 1)]
   · rw [hlog k, hlog (k + 1), hθ1, hθ2]
     have hbound := inv_cotangentModel_gap_diff_le (θ k) h hk
       (by simpa only [hθ1] using hk1) (by simpa only [hθ2] using hk2) hh

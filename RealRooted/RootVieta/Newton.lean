@@ -63,8 +63,7 @@ theorem reverse_roots_esymm_eq_coeff_div
       hqcoeff, hqlc]
   · have hkn : p.natDegree < k := Nat.lt_of_not_ge hk
     have hcard : p.reverse.roots.card < k := by
-      rw [← hqsplit.natDegree_eq_card_roots, hqdeg]
-      exact hkn
+      rwa [← hqsplit.natDegree_eq_card_roots, hqdeg]
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt hkn]
     simp only [mul_zero, zero_div]
     simp [Multiset.esymm, Multiset.powersetCard_eq_empty k hcard]
@@ -437,8 +436,7 @@ theorem splits_iff_hermiteMatrix_posSemidef {p : ℝ[X]} (hp : p.Monic) :
     intro z hz
     by_contra hzreal
     have hzmem : z ∈ complexRoots p := by
-      rw [complexRoots, mem_roots (hp.map _).ne_zero]
-      exact hz
+      rwa [complexRoots, mem_roots (hp.map _).ne_zero]
     have hzfin : z ∈ (complexRoots p).toFinset := Multiset.mem_toFinset.mpr hzmem
     have hzstar : star z ≠ z := by
       intro h

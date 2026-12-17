@@ -461,8 +461,7 @@ private theorem exists_nonreal_positive_ratio {q : ℂ → ℂ} {x : ℂ} {ρ : 
     linarith [min_le_left η 1]
   have htball : (t : ℂ) ∈ ball (q x) η := by
     rw [hq0, mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]
-    rw [abs_of_pos ht0]
-    exact htη
+    rwa [abs_of_pos ht0]
   obtain ⟨z, hz, hqz⟩ := hηimage htball
   refine ⟨z, hz, t, ht0, ht1, hqz, ?_⟩
   intro hzim

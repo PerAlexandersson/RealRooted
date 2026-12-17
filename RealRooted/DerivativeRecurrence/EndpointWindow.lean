@@ -122,8 +122,7 @@ theorem roots_gt_iff_neg_one_pow_mul_eval_pos_of_interlaces (hinter : Interlaces
         calc
           _ = F.leadingCoeff * ((-1 : ℝ) ^ F.natDegree * (-1 : ℝ) ^ F.natDegree) := by ring
           _ = F.leadingCoeff := by rw [hpow, mul_one]
-      rw [hcalc]
-      exact hFpos
+      rwa [hcalc]
     have hscaled : Interlaces (C ((-1 : ℝ) ^ f.natDegree) * qf)
         (C ((-1 : ℝ) ^ F.natDegree) * qF) := by
       exact (hinter'.toStrictInterl.C_mul_left

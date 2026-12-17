@@ -61,8 +61,7 @@ theorem polynomial_strict_package {m : ℕ} (hm : 1 ≤ m) {δ c d U V : ℝ}
   obtain ⟨hder0, hderSplits, _, hderBound⟩ :=
     imageProduct_derivative_package hm hU hV t htinj ht
   have hhSplits : (polynomial m 0 c d U V).derivative.Splits := by
-    rw [hbase]
-    exact hderSplits
+    rwa [hbase]
   have hhPos : HasPosLeadingCoeff (polynomial m 0 c d U V).derivative :=
     (hasPosLeadingCoeff_of_monic (monic_polynomial m 0 c d U V)).derivative
       (by rw [natDegree_polynomial]; lia)
@@ -113,8 +112,7 @@ theorem polynomial_strict_splits_simple_roots_neg
     have hroot : (polynomial m δ c d U V).IsRoot 0 :=
       (Polynomial.mem_roots hne).mp hr
     have hzero : (polynomial m δ c d U V).coeff 0 = 0 := by
-      rw [Polynomial.coeff_zero_eq_eval_zero]
-      exact hroot
+      rwa [Polynomial.coeff_zero_eq_eval_zero]
     exact (ne_of_gt (coeff_zero_pos_of_pos hm hδ.le hc hd hU hV)) hzero
   exact lt_of_le_of_ne hrle hrne
 

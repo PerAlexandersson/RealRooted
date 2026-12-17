@@ -895,8 +895,7 @@ private theorem exists_nearby_equimodular_nonzero {r a b : ℂ → ℂ} {z₀ : 
     exact hwne (by simpa [heq] using hrz.symm)
   have hprops := hball hzδ
   refine ⟨z, hprops.2, hz0, ?_, (hprops.1 hz0).1, (hprops.1 hz0).2⟩
-  rw [hrz]
-  exact hwunit
+  rwa [hrz]
 
 /-- The coefficient-zero closure extension of Sokal's two-dominant theorem. Each leading
 coefficient need only be nonzero as an analytic germ, not at the equimodular point itself;
@@ -1037,8 +1036,7 @@ theorem isLimitOfZeros_finset_unique_dominant {κ : Type*}
     have hnz := hn z hz
     beta_reduce at hnz
     rw [dist_eq_norm, zero_sub] at hnz
-    rw [hGdef, dist_eq_norm, sub_add_cancel_left]
-    exact hnz
+    rwa [hGdef, dist_eq_norm, sub_add_cancel_left]
   have hnconst' : ¬∀ᶠ z in 𝓝 z₀, α i z = α i z₀ := by
     intro h
     apply hnconst

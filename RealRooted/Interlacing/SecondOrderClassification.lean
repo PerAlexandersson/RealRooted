@@ -672,8 +672,7 @@ theorem derivative_sub_leadingCoeffRatio_degree_leadingCoeff {p g : ℝ[X]}
     simpa [h] using natDegree_sub_le_of_le hderdeg hscaleddeg
   have hnat : h.natDegree = p.natDegree := le_antisymm hupper hlower
   refine ⟨hnat, ?_⟩
-  rw [leadingCoeff, hnat]
-  exact hcoeff
+  rwa [leadingCoeff, hnat]
 
 /-! ## Repeated-root closure -/
 

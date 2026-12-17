@@ -118,8 +118,7 @@ lemma no_upper_root_left_of_stable_of_ne_zero {f g : ℝ[X]}
     have hev := congrArg (fun q : ℂ[X] ↦ q.eval z) hsum
     simp only [eval_add, eval_mul, eval_ofNat] at hev
     rw [hroot, mul_zero, hevalh, hevalhc] at hev
-    rw [add_mul]
-    exact hev
+    rwa [add_mul]
   have hPz : P.eval z ≠ 0 := by
     intro hP₀
     apply hhz

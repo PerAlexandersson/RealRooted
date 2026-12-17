@@ -298,8 +298,7 @@ theorem IsIn.zsmul {C : Cycle} {Ω : Set ℂ} (hC : IsIn C Ω) (n : ℤ) : IsIn 
   by_cases hn : n = 0
   · subst n
     simpa only [zero_zsmul] using IsIn.zero Ω
-  · rw [isIn_iff, trace_zsmul C hn]
-    exact hC
+  · rwa [isIn_iff, trace_zsmul C hn]
 
 /-- The integral of `f` over a cycle, obtained by additively extending the raw contour integral
 `∫ t in γ.a..γ.b, deriv γ t • f (γ t)` from generators. -/

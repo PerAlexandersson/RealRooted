@@ -50,8 +50,7 @@ theorem rootDistance_betaProductList_mul_eq {β : ℝ} (hβ : 0 < β) {fs hs : L
       (fs.zipWith (fun f h => (β + f.natDegree - 1) * rootDistance f h) hs).sum := by
   have hdeg := hpair.imp (fun _ _ hp => hp.2)
   have heq : fs.map natDegree = hs.map natDegree := by
-    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    exact hdeg
+    rwa [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   rw [(rootwiseLE_betaProductList hβ (hpair.imp (fun _ _ hp => hp.1)) hf hh).rootDistance_eq,
     mul_sub, heq, roots_sum_betaProductList hβ hh, ← heq,
     roots_sum_betaProductList hβ hf, weighted_rootDistance_sum β hpair,
@@ -93,8 +92,7 @@ theorem rootDistance_betaProductList_eq_of_downward {β : ℝ} (hβ : 0 < β) {f
         rootDistance f h) hs).sum := by
   have hdeg := hpair.imp (fun _ _ hp => hp.2)
   have heq : fs.map natDegree = hs.map natDegree := by
-    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    exact hdeg
+    rwa [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   have hrev : List.Forall₂ (fun h f => RootwiseLE h f ∧ h.natDegree = f.natDegree) hs fs :=
     hpair.flip.imp (fun _ _ hp => ⟨hp.1, hp.2.symm⟩)
   have h := rootDistance_betaProductList_eq hβ hrev hh hf (by rw [← heq]; exact hN)

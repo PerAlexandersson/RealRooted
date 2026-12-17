@@ -513,8 +513,7 @@ theorem natDegree_le_of_le_succ_of_coeff_succ_eq_zero {p : ℝ[X]} {N : ℕ}
   rw [natDegree_le_iff_coeff_eq_zero]
   intro j hj
   rcases eq_or_lt_of_le (show N + 1 ≤ j by lia) with hj' | hj'
-  · rw [← hj']
-    exact hzero
+  · rwa [← hj']
   · exact coeff_eq_zero_of_natDegree_lt (hle.trans_lt hj')
 
 /-- Cancellation analogue of `natDegree_eq_and_leadingCoeff_pos_of_degreeLaw`.

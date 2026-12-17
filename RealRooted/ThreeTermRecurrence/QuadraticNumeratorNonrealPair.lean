@@ -168,8 +168,7 @@ theorem exists_nonreal_roots_tendsto {s u v : ℝ} (hs : 0 < s) (hv : s < v)
   have hζ : 0 < ζ.im := by
     obtain ⟨w, _, _, _, him, hJ⟩ := exists_exterior_numerator_root hs hv hD
     have he : w + s / w = ζ := hJ
-    rw [← he]
-    exact him
+    rwa [← he]
   have htend : Tendsto z atTop (𝓝 ζ) := by
     apply Metric.tendsto_nhds.2
     intro ε hε

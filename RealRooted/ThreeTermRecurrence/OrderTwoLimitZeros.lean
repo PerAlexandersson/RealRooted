@@ -428,8 +428,7 @@ theorem isLimitOfZeros_two_step_of_roots {A B U V u v : ℂ → ℂ}
     Complex.isLimitOfZeros_two_terms hαu hαv hu hv hαu0 hαv0 hv0 heq hnconst
   exact Complex.isLimitOfZeros_of_eventually_zero_imp hρ htwo <|
     Eventually.of_forall fun n z hz hzero => by
-    rw [hform n z hz]
-    exact hzero
+    rwa [hform n z hz]
 
 /-- The order-two two-dominant theorem when interpolation coefficients may vanish at the
 equimodular point but are nonzero analytic germs. This is the coefficient-zero closure
@@ -496,8 +495,7 @@ theorem isLimitOfZeros_two_step_of_roots_closure {A B U V u v : ℂ → ℂ}
     simpa [α, β, Fintype.sum_bool, add_comm] using h
   exact Complex.isLimitOfZeros_of_eventually_zero_imp hρ htwo <|
     Eventually.of_forall fun n z hz hzero => by
-    rw [hform n z hz]
-    exact hzero
+    rwa [hform n z hz]
 
 /-- General initial data for an order-two recurrence, expressed through an analytic square-root
 branch of `A²+4B`. This applies Sokal's two-dominant theorem; *Combinatorics, Probability and

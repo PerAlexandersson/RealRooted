@@ -162,8 +162,7 @@ theorem HalfStepWindow.succ_of_nonneg_X_lag {H : ℕ → ℝ[X]} {k : ℕ}
       refine ⟨?_, ?_⟩
       · rw [hE, hodd]
         exact hself _ hs.1.1 hs.1.2 (hnn _)
-      · rw [hE', hodd, hodd]
-        exact hend
+      · rwa [hE', hodd, hodd]
     · have heq := heven (t + 1)
       rw [show 2 * (t + 1 + k) - 1 = 2 * t + 1 + 2 * k by lia,
         show 2 * (t + 1 + k) = 2 * t + 1 + 2 * k + 1 by lia,

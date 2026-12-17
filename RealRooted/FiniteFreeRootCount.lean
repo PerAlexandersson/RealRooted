@@ -344,8 +344,7 @@ private theorem sorted_card_filter_ge_at_index
       (b := ⟨i + j, hjlt⟩) (by simp)
     have heq : (l.drop i).get j = l.get ⟨i + j, hjlt⟩ :=
       List.getElem_drop
-    rw [heq]
-    exact hle
+    rwa [heq]
   have hfilter : (l.drop i).filter (l[i] ≤ ·) = l.drop i := by
     apply List.filter_eq_self.mpr
     intro y hy
@@ -412,8 +411,7 @@ private theorem forall₂_drop_append_replicate_of_upper_count_offset
       change (ps.drop ell ++ List.replicate ell M)[i] = ps[i + ell]
       rw [List.getElem_append_left hi]
       simp [Nat.add_comm]
-    rw [htarget]
-    exact hcoord
+    rwa [htarget]
   · have hqmem : qs.get ⟨i, hiq⟩ ∈ qs := List.get_mem _ _
     have hqiM := hM _ hqmem
     have htarget :
@@ -421,8 +419,7 @@ private theorem forall₂_drop_append_replicate_of_upper_count_offset
       change (ps.drop ell ++ List.replicate ell M)[i] = M
       rw [List.getElem_append_right (Nat.le_of_not_gt hi)]
       simp
-    rw [htarget]
-    exact hqiM
+    rwa [htarget]
 
 /-- Coordinatewise root order implies monotonicity of strict upper root
 counts. -/
@@ -434,8 +431,7 @@ theorem RootwiseLE.rootCountAbove_le {p q : ℝ[X]} (hpq : RootwiseLE p q)
     Multiset.sort_eq p.roots (· ≤ ·)
   have hq_sort : (↑(q.roots.sort (· ≤ ·)) : Multiset ℝ) = q.roots :=
     Multiset.sort_eq q.roots (· ≤ ·)
-  rw [← hp_sort, ← hq_sort, Multiset.filter_coe, Multiset.filter_coe]
-  exact hlen
+  rwa [← hp_sort, ← hq_sort, Multiset.filter_coe, Multiset.filter_coe]
 
 /-- Coordinatewise root order is preserved by an operator satisfying the
 full-degree one-root-move hypothesis. -/

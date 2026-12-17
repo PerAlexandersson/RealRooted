@@ -173,8 +173,7 @@ theorem shiftedJacobiMonic_lowering_succ (n : ℕ) {α β : ℝ}
                   C (2 : ℝ) * C A := by
               ring
             _ = _ := by rw [hN, hA], hB]
-  rw [hscale]
-  exact hclear
+  rwa [hscale]
 
 /-- The lower coefficient in `shiftedJacobiMonic_lowering_succ` is positive.
 This includes degree one, with no restriction such as `α + β + 1 ≠ 0`. -/

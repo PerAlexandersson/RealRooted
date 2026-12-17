@@ -155,8 +155,7 @@ private theorem routhApprox_stability_degree_leadingCoeff {q : ℝ[X]} {c : ℝ}
       simpa only [hreduced k] using hqestable k
     apply hredstable.oddEvenPolynomial_of_routhReducedPolynomial hc (hee0 k)
       hoelead (by rw [hred]; exact hrelead)
-    rw [hred]
-    exact hshape
+    rwa [hred]
   refine ⟨hpestable, fun k ↦ ?_⟩
   have hdata := routhApproxSource_degree_leadingCoeff c (hqestable k).ne_zero
   have hqelc : (qe k).leadingCoeff = q.leadingCoeff := by

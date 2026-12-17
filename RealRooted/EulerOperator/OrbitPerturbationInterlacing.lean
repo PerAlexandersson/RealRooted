@@ -117,8 +117,7 @@ theorem strictInterl_centeredEulerStep_add_monomial {α b : ℝ} (hα : 0 < α) 
     (natDegree_add_le_of_degree_le hdeg.le (natDegree_C_mul_X_pow_le b n))
     (hcoeff ▸ hlead.ne')
   have hhpos : HasPosLeadingCoeff h := by
-    rw [HasPosLeadingCoeff, leadingCoeff, hhdeg, hcoeff]
-    exact hlead
+    rwa [HasPosLeadingCoeff, leadingCoeff, hhdeg, hcoeff]
   have hcard := card_roots_filter_Ioo_of_isRealRootedIn hroot
   rw [hdeg] at hcard
   obtain ⟨A, hA0, hAn, hAinc, hAcrit, hAprod, hAder⟩ :=
@@ -172,8 +171,7 @@ theorem strictInterl_centeredEulerStep_add_monomial {α b : ℝ} (hα : 0 < α) 
     (natDegree_add_le_of_degree_le hsdeg.le (natDegree_C_mul_X_pow_le b _))
     (by rw [hFcoeff]; exact hFlc.ne')
   have hFpos : HasPosLeadingCoeff F := by
-    rw [HasPosLeadingCoeff, leadingCoeff, hFdeg, hFcoeff]
-    exact hFlc
+    rwa [HasPosLeadingCoeff, leadingCoeff, hFdeg, hFcoeff]
   refine ⟨hhdeg, hhpos, hreal, HasSimpleRoots.of_roots_nodup hne hnodup,
     strictInterl_of_eval_mul_derivative_neg hsplit hhpos hFpos (by lia) (by lia) (by lia) ?_⟩
   intro r hr

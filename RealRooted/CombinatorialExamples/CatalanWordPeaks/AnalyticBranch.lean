@@ -314,8 +314,7 @@ private theorem analyticGenerating_expands {d : ℝ} (hd : 0 < d) (hD : d < 1) :
       PowerSeries.X * (PowerSeries.C (scale d : ℂ) - PowerSeries.X) * f ^ 2 := by
     simpa [f] using hFormal
   change Expands f (analyticGenerating d)
-  rw [← formal_quadratic_unique (scale d : ℂ) hEQ hf]
-  exact hq
+  rwa [← formal_quadratic_unique (scale d : ℂ) hEQ hf]
 
 /-- The analytic branch has the Taylor coefficients of the Catalan-word series. -/
 theorem analyticGenerating_hasFPowerSeriesAt {d : ℝ} (hd : 0 < d) (hD : d < 1) :

@@ -337,8 +337,7 @@ lemma gammaTransform_pad_one {d : ℕ} {γ : ℝ[X]}
     rw [hcoeff] at hs
     simp only [map_zero, zero_mul, add_zero] at hs
     have heq : 2 * (d / 2 + 1) = 2 * (d / 2) + 1 + 1 := by lia
-    rw [← heq]
-    exact hs
+    rwa [← heq]
 
 @[simp] lemma gammaTransform_odd_eval_neg_one (m : ℕ) (γ : ℝ[X]) :
     (gammaTransform (2 * m + 1) γ).eval (-1) = 0 := by
@@ -375,8 +374,7 @@ theorem rootMultiplicity_neg_one_gammaTransform
     simp [hzero] at hcore_eval
   have hcore_not_root :
       ¬(gammaTransform (2 * γ.natDegree) γ).IsRoot (-1) := by
-    rw [Polynomial.IsRoot.def]
-    exact hcore_eval
+    rwa [Polynomial.IsRoot.def]
   have hlinear : (X + 1 : ℝ[X]) = X - C (-1) := by norm_num
   rw [gammaTransform_eq_X_add_one_pow_mul_minimal hγdeg, mul_comm, hlinear,
     rootMultiplicity_mul_X_sub_C_pow hcore_ne,

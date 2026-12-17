@@ -118,8 +118,7 @@ theorem realGlue_negRight_stableOrZero_of_algebraicSymbolNegRight_realStable
   have hReflected : MvRealStable
       (MvPolynomial.algebraicSymbol (fun i => β i)
         (sourceReflectedOperator (fun i => β i) R)) := by
-    rw [algebraicSymbol_sourceReflectedOperator]
-    exact hSymbol
+    rwa [algebraicSymbol_sourceReflectedOperator]
   have hOperator : sourceReflectedOperator (fun i => β i) R =
       c • (Tn.comp (MvPolynomial.degreeOfLE σ ℝ (fun i => β i)).subtype) := by
     exact reflectedDegreeBox_eq_smul_sourceNegated T (fun i => β i)
@@ -146,8 +145,7 @@ theorem preservesRealStability_of_negRight_transcendentalSymbol_stableLimit
     PreservesRealStability T := by
   have hreflected : IsRealStableLimit
       (realTranscendentalSymbolPolynomial (sourceNegatedRealOperator T)) := by
-    rw [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator]
-    exact hT
+    rwa [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator]
   have hpreserves :=
     preservesRealStability_of_realTranscendentalSymbol_stableLimit
       (sourceNegatedRealOperator T) hreflected

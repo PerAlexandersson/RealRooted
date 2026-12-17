@@ -47,8 +47,7 @@ theorem HalfStepWindow.succ_of_euler_lag {H : ℕ → ℝ[X]} {k : ℕ} {c : ℕ
       refine ⟨?_, ?_⟩
       · rw [hE, hodd]
         exact strictInterl_self_thetaPlusOne_of_nonneg hself.1.1 hself.1.2 (hnn _)
-      · rw [hE', hodd, hodd]
-        exact hend
+      · rwa [hE', hodd, hodd]
     · have heq := heven t
       rw [show 2 * (t + k) - 1 = 2 * t + 1 + 2 * (k - 1) by lia,
         show 2 * (t + k) = 2 * t + 1 + 2 * (k - 1) + 1 by lia] at heq

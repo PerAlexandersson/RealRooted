@@ -211,8 +211,7 @@ theorem chowS_nonnegCoeffs_and_strictInterl_of_triple
     intro r hr
     linarith [hg_nonpos r hr]
   have hfactorStrictInterl : StrictInterl g ((X - C 1) * S) := by
-    rw [hfactor]
-    exact houter
+    rwa [hfactor]
   have hfactor_deg : ((X - C 1) * S).natDegree = S.natDegree + 1 := by
     rw [natDegree_mul (X_sub_C_ne_zero 1) hS_ne, natDegree_X_sub_C]
     lia

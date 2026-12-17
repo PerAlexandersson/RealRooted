@@ -171,8 +171,7 @@ private theorem compression_nextPolynomial_core_general {N ℓ : ℕ} {a : ℝ} 
       lia
     · apply le_natDegree_of_ne_zero
       have hwc : 0 < W.coeff ((N + ℓ + 1) / 2) := by
-        rw [← hWd, coeff_natDegree]
-        exact hWpos
+        rwa [← hWd, coeff_natDegree]
       exact (lt_of_lt_of_le hwc (by
         rw [coeff_add]
         exact le_add_of_nonneg_right ((hasNonnegCoeffs_X.mul hVnonneg) _))).ne'
@@ -208,14 +207,10 @@ private theorem compression_nextPolynomial_core_general {N ℓ : ℕ} {a : ℝ} 
   rw [compression_eq_schurSzegoComp, compression_nextPolynomial N ℓ a p hN hp.le]
   refine ⟨?_, ?_, hasPosLeadingCoeff_C_mul hscale1 hUpos, hasPosLeadingCoeff_C_mul hscale2 hGpos,
     ?_, ?_, ?_, ?_⟩
-  · rw [natDegree_C_mul hscale1.ne']
-    exact hUd
-  · rw [natDegree_C_mul hscale2.ne']
-    exact hGd
-  · rw [roots_C_mul _ hscale1.ne']
-    exact hUneg
-  · rw [roots_C_mul _ hscale2.ne']
-    exact hGneg
+  · rwa [natDegree_C_mul hscale1.ne']
+  · rwa [natDegree_C_mul hscale2.ne']
+  · rwa [roots_C_mul _ hscale1.ne']
+  · rwa [roots_C_mul _ hscale2.ne']
   · exact (hGint.C_mul_left hscale1.ne').C_mul_right hscale2.ne'
   · intro r hr hr'
     rw [IsRoot.def, eval_mul, eval_C] at hr hr'

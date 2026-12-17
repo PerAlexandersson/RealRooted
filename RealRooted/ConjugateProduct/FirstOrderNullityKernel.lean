@@ -79,8 +79,7 @@ theorem IsHermitian.posDef_kernel_compression_iff {A V : Matrix ι ι ℂ}
   constructor
   · intro h x hx hk
     have hmem : x ∈ LinearMap.range S.mulVecLin := by
-      rw [hrange]
-      exact hk
+      rwa [hrange]
     obtain ⟨y, rfl⟩ := hmem
     have hy : y ≠ 0 := by
       intro he

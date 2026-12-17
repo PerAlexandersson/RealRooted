@@ -319,8 +319,7 @@ theorem preservesPFKreinInterlacingOnDegree_of_linearFactor
     have hfactor_deg : ((X + C (-u)) * q).natDegree ≤ D := by
       have hlin : (X + C (-u) : ℝ[X]) = X - C u := by
         simp [sub_eq_add_neg]
-      rw [hlin, ← hfactor]
-      exact hgdeg
+      rwa [hlin, ← hfactor]
     rw [hfactor]
     simpa [sub_eq_add_neg] using
       hTfactor hqpf hq0 (neg_nonneg.mpr hu_nonpos) hfactor_deg

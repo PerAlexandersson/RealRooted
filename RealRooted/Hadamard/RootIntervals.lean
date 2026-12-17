@@ -73,8 +73,7 @@ theorem norm_le_mul_of_isRoot_map_schurSzegoComp {D : ℕ} {f g : ℝ[X]} {v b :
   obtain ⟨G₀, hG⟩ := exists_binomialLift_eq (g.map Complex.ofRealHom) hgmap.le
   have hsum : ∑ k ∈ Finset.range (D + 1),
       (Nat.choose D k : ℂ) * F₀.coeff k * G₀.coeff k * z ^ k = 0 := by
-    rw [← eval_map_schurSzegoComp_eq_sum D f g hF hG z]
-    exact hz
+    rwa [← eval_map_schurSzegoComp_eq_sum D f g hF hG z]
   have hFdeg : (binomialLift D F₀).natDegree = D := by rw [hF, hfmap]
   have hg0c : (g.map Complex.ofRealHom).coeff 0 ≠ 0 := by simpa using hg0
   have hTwdeg : (binomialLift D (apolarTwist D z G₀)).natDegree = D :=

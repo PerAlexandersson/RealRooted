@@ -270,8 +270,7 @@ lemma add_mul_self_lt_mul_self_of_add_mul_sq_lt {u v w x : ℝ} {k : ℕ} (hk₁
 
 lemma div_lt_div_of_mul_lt_sq {u v w : ℝ} (hv : 0 < v) (hw : 0 < w) (h : u * w < v ^ 2) :
     u / v < v / w := by
-  rw [div_lt_div_iff₀ hv hw, ← pow_two]
-  exact h
+  rwa [div_lt_div_iff₀ hv hw, ← pow_two]
 
 lemma mul_neg_of_neg_mul_pos_of_mul_pos {a x y : ℝ} (ha : a * a = 1) (hx : 0 < -a * x)
     (hy : 0 < a * y) :

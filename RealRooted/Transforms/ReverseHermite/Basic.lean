@@ -155,8 +155,7 @@ theorem coeff_reverseHermiteTransform_natDegree {p : ℝ[X]} (hp : p ≠ 0) :
     have hzero :
         (reverseHermiteBasis (R := ℝ) n).coeff p.natDegree = 0 := by
       apply coeff_eq_zero_of_natDegree_lt
-      rw [(reverseHermiteBasis_monic_natDegree n).2]
-      exact hnlt
+      rwa [(reverseHermiteBasis_monic_natDegree n).2]
     simp [hzero]
 
 /-- The reverse-Hermite transform preserves the degree of a nonzero polynomial. -/

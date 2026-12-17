@@ -86,8 +86,7 @@ theorem det_add_vecMulVec (A : Matrix n n R) (u v : n → R) :
     ext i
     simp
   rw [hu, hv] at h0
-  rw [← sub_eq_zero, ← sub_sub]
-  exact h0
+  rwa [← sub_eq_zero, ← sub_sub]
 
 /-- The characteristic polynomial of a rank-one update `A + u vᵀ`. -/
 theorem charpoly_add_vecMulVec (A : Matrix n n R) (u v : n → R) :

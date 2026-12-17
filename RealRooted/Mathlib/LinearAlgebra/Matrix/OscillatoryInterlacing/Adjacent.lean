@@ -243,8 +243,7 @@ theorem IsTotallyNonneg.diagonal_pos_of_det_ne_zero {N : ℕ}
       obtain ⟨hBtrailing, hBtrailingDet⟩ :=
         whitneyClearFirst_trailing A hA hdet
       have hBdetne : B.det ≠ 0 := by
-        rw [hBdet]
-        exact hdet
+        rwa [hBdet]
       have hB00ne : B 0 0 ≠ 0 := by
         intro hzero
         apply hBdetne
@@ -400,8 +399,7 @@ private theorem whitneyClearColumnCycle_adjacent_pos {N : ℕ}
         let E := Matrix.transvection s.succ s.castSucc ratio
         let D := B' * L
         have hBdetne : B.det ≠ 0 := by
-          rw [hBdet]
-          exact hdet
+          rwa [hBdet]
         have htarget : 0 < B s.succ c :=
           lt_of_le_of_ne (hB.nonneg s.succ c) (Ne.symm hzero)
         have hsc : c.val + 1 < s.succ.val := by
@@ -420,8 +418,7 @@ private theorem whitneyClearColumnCycle_adjacent_pos {N : ℕ}
         have hB'TN : B'.IsTotallyNonneg := by simpa [hclear] using hB'
         have hB'detEq : B'.det = A.det := by simpa [hclear] using hB'det
         have hB'detne : B'.det ≠ 0 := by
-          rw [hB'detEq]
-          exact hdet
+          rwa [hB'detEq]
         have hLdet : L.det ≠ 0 := by
           intro hzeroL
           apply hdet

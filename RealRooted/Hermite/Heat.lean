@@ -359,8 +359,7 @@ theorem heatDiagonal_no_common_root_of_derivative {p q : ℝ[X]} {a c : ℝ}
     ¬ ((heatDiagonal c p).IsRoot t ∧ (heatDiagonal c q).IsRoot t) := by
   rintro ⟨hpt, hqt⟩
   have hc₀ : (heatDiagonal c p).coeff 0 ≠ 0 := by
-    rw [heatDiagonal_coeff_zero]
-    exact hp₀
+    rwa [heatDiagonal_coeff_zero]
   have hpne : heatDiagonal c p ≠ 0 := by
     intro he
     exact hc₀ (by rw [he, coeff_zero])

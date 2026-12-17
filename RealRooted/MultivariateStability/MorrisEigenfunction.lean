@@ -880,8 +880,7 @@ private theorem eq_morrisDownset_of_eigen_topCoeff_of_tendsto {N q : ℕ}
   have heq : e Q = y := tendsto_nhds_unique tendsto_const_nhds hconst
   change Q = e.symm y
   apply e.injective
-  rw [e.apply_symm_apply]
-  exact heq
+  rwa [e.apply_symm_apply]
 
 private theorem exists_unique_stable_morrisEigenfunction {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q)
@@ -942,8 +941,7 @@ private theorem exists_unique_stable_morrisEigenfunction {N q : ℕ}
       change b'.equivFun y (Fin.last _) = 1 at hynorm
       simpa [b', e] using hynorm
     change e (e.symm y) (Fin.last _) = 1
-    rw [e.apply_symm_apply]
-    exact hynorm'
+    rwa [e.apply_symm_apply]
   · intro Q hQ
     simpa [P, e, b] using
       eq_morrisDownset_of_eigen_topCoeff_of_tendsto
@@ -979,8 +977,7 @@ theorem MvRealStable.morrisEigenfunction {N q : ℕ}
     MvRealStable (P : MvPolynomial (Fin q) ℝ) := by
   obtain ⟨Q, _, hQstable, hunique⟩ :=
     exists_unique_stable_morrisEigenfunction lambda hlambda hadj
-  rw [hunique P hP]
-  exact hQstable
+  rwa [hunique P hP]
 
 end LiuZhang
 

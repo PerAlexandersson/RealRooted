@@ -93,8 +93,7 @@ theorem preservesPF_affine_of_nonneg {c a b : ℝ} (hc : 0 ≤ c)
               ring
       _ = C b * ((X + C (a / b)) * f + X * (C c * f.derivative)) := by
         ring
-  rw [heq]
-  exact hscale
+  rwa [heq]
 
 /-- A PF polynomial precedes its image under a nonnegative affine Poisson
 factor. -/

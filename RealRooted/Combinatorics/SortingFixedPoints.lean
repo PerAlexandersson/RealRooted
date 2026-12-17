@@ -277,12 +277,10 @@ theorem insPos_removeNth (u : Fin (n + 1) → Fin N) (a : Fin N) (h : a ∈ bad 
       rw [Fin.succAbove_of_castSucc_lt]
       · exact Fin.ext (by simp)
       · rw [Fin.lt_def]; simpa using hqp
-    rw [← hj, Fin.insertNth_apply_succAbove]
-    exact hval
+    rwa [← hj, Fin.insertNth_apply_succAbove]
   have hfixq : IsFixed u q := by
     unfold IsFixed
-    rw [← hu, rank_insertNth_le u' a p q hlt.le (by rw [hu]; exact huq)]
-    exact hq'
+    rwa [← hu, rank_insertNth_le u' a p q hlt.le (by rw [hu]; exact huq)]
   exact absurd (hpmin q hfixq huq) (not_le.2 hlt)
 
 theorem firstFix_insertNth (u' : Fin n → Fin N) (a : Fin N)

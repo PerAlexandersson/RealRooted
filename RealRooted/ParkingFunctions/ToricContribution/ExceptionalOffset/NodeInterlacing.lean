@@ -329,13 +329,11 @@ private theorem exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse
     rw [hrec]
     apply MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree
     · exact huSplits
-    · rw [huDegree]
-      exact hm
+    · rwa [huDegree]
     · rw [← hrec, Polynomial.natDegree_C_mul hγ.ne', hfDegree, huDegree]
     · rw [← hrec, Polynomial.natDegree_C_mul hγ.ne', hfDegree, huDegree]
       lia
-    · rw [← hrec]
-      exact htargetPos
+    · rwa [← hrec]
     · exact huPos
     · intro x hx
       have hxU : U.IsRoot (1 - x) := by
@@ -734,8 +732,7 @@ theorem rPolynomial_strictInterl_rPolynomial_of_lt
       · have hiEq : i.val = m - 1 := by lia
         rw [orderedRoot_finite_eq_one_of_val_eq
           m ε (m - 1) hm le_rfl i hiEq] at hpLePrev
-        rw [orderedRoot_finite_eq_one_of_val_eq m ε d hm hd i hiEq]
-        exact hpLePrev
+        rwa [orderedRoot_finite_eq_one_of_val_eq m ε d hm hd i hiEq]
     · intro i hi
       let k : Fin (m - 1) := ⟨i.val, by lia⟩
       have hqJ := (finiteRoot_interlacing_jPolynomialRoot m ε d hm hd).1 k

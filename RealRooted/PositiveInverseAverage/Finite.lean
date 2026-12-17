@@ -215,8 +215,7 @@ theorem exists_isRoot_of_average_eq_zero {w s : ι → ℝ} {a b x : ℝ} {q : �
   · intro i
     exact ⟨sub_le_sub_left (hs i).2 x, sub_le_sub_left (hs i).1 x⟩
   · exact q.continuous.continuousOn
-  · rw [← eval_average]
-    exact hx
+  · rwa [← eval_average]
 
 /-- The inverse-average equation locates a root in every reflected support interval. -/
 theorem exists_isRoot_inverse {w s : ι → ℝ} {a b x : ℝ} {p : ℝ[X]}
@@ -245,8 +244,7 @@ private theorem roots_eq_of_injective {p : ℝ[X]} {n : ℕ} (hp : p ≠ 0)
   refine ⟨splits_iff_card_roots.mpr ?_, ?_, heq⟩
   · rw [← heq]
     simp only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin, hdeg]
-  · rw [← heq]
-    exact hnodup
+  · rwa [← heq]
 
 /-- For strictly separated input roots, the inverse average has one simple root in each
 reflected support interval, and these are all its roots. The closed-interval localization is
@@ -314,8 +312,7 @@ theorem exists_isRoot_inverse_Ico {w s : ι → ℝ} {a b x : ℝ} {p : ℝ[X]}
   · intro i
     exact ⟨sub_le_sub_left (hs i).2 x, sub_le_sub_left (hs i).1 x⟩
   · exact (inverse w s hsum p).continuous.continuousOn
-  · rw [← eval_average, average_inverse]
-    exact hx
+  · rwa [← eval_average, average_inverse]
   · obtain ⟨k, hkw, hks⟩ := hk
     exact ⟨k, hkw, sub_lt_sub_left hks x⟩
 

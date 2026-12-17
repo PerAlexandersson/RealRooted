@@ -58,8 +58,7 @@ theorem IsAdmissible.isUpperHalfPlaneStablePencil_starC_X
     simpa using hstable.neg_neg
   · have hleft : HasPosLeadingCoeff (starC c f X) := by
       unfold HasPosLeadingCoeff
-      rw [leadingCoeff_starC_X hf.1]
-      exact hlcpos
+      rwa [leadingCoeff_starC_X hf.1]
     have hright : HasPosLeadingCoeff f := hlcpos
     exact isUpperHalfPlaneStablePencil_of_strictInterl hleft hright hinter
 
@@ -88,8 +87,7 @@ theorem preservesAffineRealRooted_of_isUpperHalfPlaneStablePencil_starC_X
       simpa using h
     · have hleft : HasPosLeadingCoeff (starC c f X) := by
         unfold HasPosLeadingCoeff
-        rw [leadingCoeff_starC_X hf0]
-        exact hlcpos
+        rwa [leadingCoeff_starC_X hf0]
       have hright : HasPosLeadingCoeff f := hlcpos
       exact strictInterl_of_stable_general hleft hright hstable.hermiteBiehler
         (by rw [hAdeg]; lia)

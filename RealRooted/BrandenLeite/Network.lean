@@ -427,8 +427,7 @@ private theorem networkPathSumFrom_succ_target {R : Type*} [CommSemiring R]
   have hsub1 : k + r + 1 - k = r + 1 := by
     simpa only [Nat.add_assoc] using Nat.add_sub_cancel_left k (r + 1)
   have hsub2 : k + r + 1 - (k + 1) = r := by
-    rw [Nat.add_assoc]
-    exact hsub
+    rwa [Nat.add_assoc]
   have hlen1 : n + 1 - k = n - k + 1 := by
     simpa only [Nat.succ_eq_add_one] using Nat.succ_sub hkn
   have hlen2' : n.succ - k.succ = n - k := Nat.succ_sub_succ n k

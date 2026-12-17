@@ -822,8 +822,7 @@ theorem exceptionalEulerInverse_pencil_splits_of_eval_one_ne_zero
   have hP : P ≠ 0 := (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
   have hs : s ≠ 0 := by
     apply right_ne_zero_of_mul
-    rw [hfactor]
-    exact hQ
+    rwa [hfactor]
   have hPsplit : P.Splits := by
     apply Polynomial.splits_iff_card_roots.mpr
     rw [show P = interiorRootProduct Q by rfl, interiorRootProduct,

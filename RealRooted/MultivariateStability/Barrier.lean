@@ -432,8 +432,7 @@ theorem MvRealStableOrZero.twoCoordinateRestriction
       · subst k
         simp [hij]
       · by_cases hkj : k = j <;> simp [hki, hkj]
-    rw [hsource, ← hslice]
-    exact hzero
+    rwa [hsource, ← hslice]
 
 end
 

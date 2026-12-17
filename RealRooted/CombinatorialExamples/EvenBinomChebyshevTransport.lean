@@ -162,8 +162,7 @@ theorem evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits
   have htransport := (rationalSubstitution_splits_iff hq one_sub_X_ne_zero
     isCoprime_one_add_X_one_sub_X hasNonconstantRatio_one_add_X_one_sub_X).mp
   apply (htransport ?_).1
-  rw [RealRooted.Chebyshev.rationalSubstitution_T_add_C_eq]
-  exact hsplit
+  rwa [RealRooted.Chebyshev.rationalSubstitution_T_add_C_eq]
 
 /-- In every degree at least two, all binomially bounded perturbations are
 zero or real-rooted exactly up to the sharp coefficient bound. -/

@@ -286,8 +286,7 @@ theorem shiftedChebyshevFamily_strictInterl_parameter
     rw [shiftedChebyshevFamily_affine d n, shiftedChebyshevFamily_affine c n, C_sub]
     ring
   change StrictInterl (shiftedChebyshevFamily d (n + 1)) q
-  rw [← heq]
-  exact hcombo'
+  rwa [← heq]
 
 /-- The positive-degree coefficients of a reflected row. The missing
 `k = 0` case is `reflectedShiftedChebyshevFamily_coeff_zero`. -/

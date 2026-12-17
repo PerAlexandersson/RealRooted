@@ -51,14 +51,11 @@ theorem splits_derivative_of_nonneg_neg_inner {f u v : ℝ[X]}
     (u * f + v * f.derivative).Splits := by
   have hneg_eq : (-u) * f + (-v) * f.derivative = -(u * f + v * f.derivative) := by ring
   have hdeg_lo_neg : f.natDegree ≤ ((-u) * f + (-v) * f.derivative).natDegree := by
-    rw [hneg_eq, natDegree_neg]
-    exact hdeg_lo
+    rwa [hneg_eq, natDegree_neg]
   have hdeg_hi_neg : ((-u) * f + (-v) * f.derivative).natDegree ≤ f.natDegree + 1 := by
-    rw [hneg_eq, natDegree_neg]
-    exact hdeg_hi
+    rwa [hneg_eq, natDegree_neg]
   have hF_neg_pos' : HasPosLeadingCoeff ((-u) * f + (-v) * f.derivative) := by
-    rw [hneg_eq]
-    exact hF_neg_pos
+    rwa [hneg_eq]
   have hneg_splits :
       ((-u) * f + (-v) * f.derivative).Splits := by
     refine

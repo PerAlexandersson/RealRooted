@@ -167,8 +167,7 @@ theorem IsLaguerrePolya.exists_norm_le_exp_sq {f : ℂ → ℂ} (hf : IsLaguerre
       (abs_nonneg s)
     have ht' : ‖z - (x : ℂ)‖ ≤ 1 + ‖z - (x : ℂ)‖ ^ 2 := by nlinarith [sq_nonneg (‖z - (x : ℂ)‖ - 1)]
     have habs : |s * (z - (x : ℂ)).re| ≤ |s| * ‖z - (x : ℂ)‖ := by
-      rw [abs_mul]
-      exact h
+      rwa [abs_mul]
     exact (le_abs_self _).trans (habs.trans
       (mul_le_mul_of_nonneg_left ht' (abs_nonneg s)))
   have hv : v * ‖z - (x : ℂ)‖ ^ 2 / 2 ≤ |v| * (1 + ‖z - (x : ℂ)‖ ^ 2) := by

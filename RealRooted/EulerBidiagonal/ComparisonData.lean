@@ -74,8 +74,7 @@ theorem generalComparison_natDegree_of_v_eq_zero (κ a b : ℝ) (q : ℝ[X]) (m 
   have hdeg : (generalComparison κ a b 0 q).natDegree = m :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact hpos.ne')
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg, htop]
-  exact hpos
+  rwa [leadingCoeff, hdeg, htop]
 
 /-- Degree and leading coefficient of the comparison polynomial when `v ≠ 0`. -/
 theorem generalComparison_natDegree_of_v_ne_zero (κ a b v : ℝ) (q : ℝ[X]) (m : ℕ)
@@ -218,7 +217,6 @@ theorem roots_eq_of_nodup_of_natDegree_le {G : ℝ[X]} {M : Multiset ℝ} (hG : 
   refine ⟨heq.symm, ?_⟩
   apply Polynomial.splits_iff_card_roots.mpr
   apply le_antisymm (card_roots' G)
-  rw [← heq]
-  exact hcard
+  rwa [← heq]
 
 end RealRooted.EulerBidiagonal

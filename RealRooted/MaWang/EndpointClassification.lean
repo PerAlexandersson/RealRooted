@@ -152,8 +152,7 @@ theorem affineEndpointSequence_roots_mem_Ico_iff
       intro n
       simpa [hlambdaL, hmuR, div_eq_mul_inv, mul_comm] using hrec n
     have haR : (r : ℝ) / L < a := by
-      rw [← hmuR]
-      exact ha
+      rwa [← hmuR]
     have hseq := affineEndpointSequence L r hc hL haR
       hrec' hrho h0pos h0s h0roots
     intro n z hz

@@ -298,8 +298,7 @@ theorem IsPFMultiplierSequence.roots_im_pos_complexDiagonal
       (Tf.comp (X + C ((r : ℂ) * Complex.I))).eval w = 0 := by
     rw [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X,
       Polynomial.eval_C]
-    rw [show w + (r : ℂ) * Complex.I = z by simp [w]]
-    exact hzroot
+    rwa [show w + (r : ℂ) * Complex.I = z by simp [w]]
   have hwroot : w ∈ (realDiagonalOperator gamma g).roots := by
     rw [mem_roots (realDiagonalOperator_ne_zero hgamma0 hg0),
       Polynomial.IsRoot.def, hTg]

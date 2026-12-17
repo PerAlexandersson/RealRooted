@@ -110,8 +110,7 @@ private theorem barrierLine_deriv_signs {m : ℕ} {p : MvPolynomial (Fin m) ℝ}
   have hfun : barrierLine i j p z = fun s => G.eval s / F.eval s := by
     funext s
     exact barrierLine_eq_ratio i j p z s
-  rw [hfun]
-  exact hpick
+  rwa [hfun]
 
 /-- The MSS barrier is antitone along every nonnegative coordinate direction. -/
 theorem barrierLine_antitoneOn_of_aboveRoots {m : ℕ}

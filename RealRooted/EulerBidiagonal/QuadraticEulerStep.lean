@@ -296,8 +296,7 @@ theorem generalComparison_eval_neg_at_last_root
     intro x hx hxr
     have hxrs : x ∈ rs := by
       apply Multiset.mem_coe.mp
-      rw [hrs_eq]
-      exact hx
+      rwa [hrs_eq]
     linarith [hr_last x hxrs]
   have hder := deriv_at_root_sign hq.2.1 hq.2.2.2.1 r
     ((mem_roots hqne).mpr hroot) (hq.2.2.1.roots_count_eq_one hroot)
@@ -453,8 +452,7 @@ theorem exists_comparison_roots_with_last
     hκ hq hr_mem_roots (by
       intro x hx
       have hx' : x ∈ (↑rs : Multiset ℝ) := by
-        rw [hrs_eq]
-        exact hx
+        rwa [hrs_eq]
       exact hr_last x (Multiset.mem_coe.mp hx'))
     hr_neg hzero hneg
   have hrsσ : ∀ x ∈ rs, x ≤ σ := by
@@ -557,8 +555,7 @@ theorem hasNonnegCoeffs_generalStep
       · have hkm : m < k := lt_of_not_ge hk
         have hqk : q.coeff k = 0 := by
           apply coeff_eq_zero_of_natDegree_lt
-          rw [hqdeg]
-          exact hkm
+          rwa [hqdeg]
         have hqk1 : q.coeff (k + 1) = 0 := by
           apply coeff_eq_zero_of_natDegree_lt
           rw [hqdeg]
@@ -754,8 +751,7 @@ private theorem isNegativeSimple_C_mul_X_add_C
     have h := (isRealRooted_X_sub_C (-β : ℝ)).2
     have heq : X + C β = X - C (-β) := by
       simp [sub_eq_add_neg]
-    rw [heq]
-    exact h
+    rwa [heq]
   have hrr := isRealRooted_C_mul hfne hfs (ne_of_gt hc)
   have hsimple : HasSimpleRoots (C c * (X + C β)) := by
     apply HasSimpleRoots.of_roots_nodup hrr.1

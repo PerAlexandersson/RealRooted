@@ -331,8 +331,7 @@ theorem intervalEulerOperator_rootMultiplicity_neg_one {p : ℝ[X]} {n : ℕ}
     have heq : X * (1 + X) * p.derivative = (X - C (-1 : ℝ)) * X * p.derivative := by
       simp only [map_neg, map_one, sub_neg_eq_add]
       ring
-    rw [heq]
-    exact h
+    rwa [heq]
 
 
 /-- The positive-parameter interval Euler package gives the top-coefficient

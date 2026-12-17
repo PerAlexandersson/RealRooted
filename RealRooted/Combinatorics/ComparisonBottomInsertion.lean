@@ -95,8 +95,7 @@ theorem mem_comparisonBottomSupport_step_bounds {w : List Nat}
     · have hxgt : 1 < x := by lia
       have hmem : x - 1 ∈ comparisonBottomSupport w := by
         apply succ_mem_comparisonBottomSupport_step_imp hpos hr (by lia)
-        rw [Nat.sub_add_cancel (by lia)]
-        exact hx
+        rwa [Nat.sub_add_cancel (by lia)]
       have := hbound (x - 1) hmem
       lia
 

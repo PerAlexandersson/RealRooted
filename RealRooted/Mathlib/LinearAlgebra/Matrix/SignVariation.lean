@@ -1128,8 +1128,7 @@ lemma exists_strictMono_strictlyAlternates_of_le_signVariations
       exact hk k0
     · rw [← he1]
       exact hk k1
-    · rw [← he0, ← he1]
-      exact hkd
+    · rwa [← he0, ← he1]
 
 /-- A strictly alternating subsequence gives a lower bound on the sign
 variations of the ambient vector. -/

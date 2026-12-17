@@ -93,8 +93,7 @@ private theorem MvRealStable.negVariablesHom {σ : Type*}
     funext i
     simp [w]
   rw [hpoint] at heval
-  rw [heval]
-  exact hconj
+  rwa [heval]
 
 /-- Simultaneously negate all variables of a real multivariate polynomial. -/
 def sourceNegation {σ : Type*} :
@@ -373,8 +372,7 @@ theorem preservesRealStabilityOnDegreeBox_of_algebraicSymbolNegRight_realStable
     PreservesRealStabilityOnDegreeBox κ T := by
   have hReflectedSymbol : MvRealStable
       (MvPolynomial.algebraicSymbol κ (sourceReflectedOperator κ T)) := by
-    rw [algebraicSymbol_sourceReflectedOperator]
-    exact hSymbol
+    rwa [algebraicSymbol_sourceReflectedOperator]
   have hReflected :=
     preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable
       hReflectedSymbol

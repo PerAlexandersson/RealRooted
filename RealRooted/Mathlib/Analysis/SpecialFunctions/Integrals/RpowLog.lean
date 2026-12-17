@@ -156,8 +156,7 @@ theorem integral_rpow_mul_log_zero_one {r : ℝ} (hr : -1 < r) :
     · exact tendsto_rpowLogPrimitive_one hr
   have hneg' : -(∫ x : ℝ in 0..1, x ^ r * Real.log x) =
       (r + 1)⁻¹ ^ 2 := by
-    rw [← integral_neg]
-    exact hneg
+    rwa [← integral_neg]
   calc
     (∫ x : ℝ in 0..1, x ^ r * Real.log x) = -((r + 1)⁻¹ ^ 2) := by
       linarith

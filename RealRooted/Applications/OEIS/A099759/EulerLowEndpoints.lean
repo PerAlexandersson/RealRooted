@@ -85,8 +85,7 @@ theorem endpointRow_low_roots {n : ℕ} (hn : n ≤ 9) {c : ℝ} (hc : 0 < c) (h
   obtain ⟨hd, hs, hnd, hneg⟩ := endpointGamma_roots hn hc hc1
   have hpos : HasPosLeadingCoeff (endpointGamma n c) := by
     have heval : 0 < (endpointGamma n c).eval 0 := by
-      rw [← coeff_zero_eq_eval_zero, endpointGamma_coeff_zero hn]
-      exact hc
+      rwa [← coeff_zero_eq_eval_zero, endpointGamma_coeff_zero hn]
     have hprod : 0 < ((endpointGamma n c).roots.map (fun r => (0 : ℝ) - r)).prod := by
       apply Multiset.prod_pos
       intro a ha

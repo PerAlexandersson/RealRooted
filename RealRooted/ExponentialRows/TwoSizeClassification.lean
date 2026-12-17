@@ -505,8 +505,7 @@ private theorem ordered_recurrence_splits_of_le {a b c d : ℝ}
     let s := a - b * c / d
     have hs : 0 ≤ s := by
       dsimp only [s]
-      rw [sub_nonneg, div_le_iff₀ hdpos]
-      exact hdet
+      rwa [sub_nonneg, div_le_iff₀ hdpos]
     let S (n : ℕ) := (R n).comp (X - C (c / d))
     have hp : (C a + C b * X).comp (X - C (c / d)) = C s + C b * X := by
       simp only [add_comp, mul_comp, C_comp, X_comp, s, map_sub, div_eq_mul_inv, map_mul]

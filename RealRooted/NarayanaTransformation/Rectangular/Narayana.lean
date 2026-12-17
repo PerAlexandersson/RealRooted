@@ -103,8 +103,7 @@ theorem rectangularConvolutionCoeff_narayanaPolynomial_eq_sum_transport
   intro i hi
   have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   have hsum : i + (k - i) ≤ n := by
-    rw [Nat.add_sub_of_le hik]
-    exact hk
+    rwa [Nat.add_sub_of_le hik]
   rw [← rectangularConvolutionGamma_mul_narayanaTransformCoeff m n i (k - i) hsum]
   ring
 

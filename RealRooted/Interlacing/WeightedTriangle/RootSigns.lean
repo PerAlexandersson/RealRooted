@@ -183,8 +183,7 @@ theorem exists_eval_neg_of_coeff_zero_of_coeff_one_pos {g : ℝ[X]} (h0 : g.coef
   have hq : (X * q).coeff (0 + 1) = q.coeff 0 := coeff_X_mul q 0
   rw [zero_add] at hq
   have hq0 : 0 < q.eval 0 := by
-    rw [← coeff_zero_eq_eval_zero, ← hq]
-    exact h1
+    rwa [← coeff_zero_eq_eval_zero, ← hq]
   have hev : ∀ᶠ y in 𝓝[<] (0 : ℝ), 0 < q.eval y :=
     ((q.continuous.tendsto 0).eventually (lt_mem_nhds hq0)).filter_mono nhdsWithin_le_nhds
   obtain ⟨ε, hε, hεI⟩ := (hev.and (Ioo_mem_nhdsLT hB)).exists
@@ -309,8 +308,7 @@ theorem extendZero_ordered {n : ℕ} {s : ℕ → ℝ}
   rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp (Nat.lt_of_succ_lt_succ hi)) with h | rfl
   · rw [extendZero_of_le s (by lia)]
     exact hs (Nat.lt_succ_self i) (by lia)
-  · rw [extendZero_succ]
-    exact hneg
+  · rwa [extendZero_succ]
 
 /-- Appending the root `0` of a polynomial vanishing at `0` to a list of roots. -/
 theorem extendZero_isRoot {n : ℕ} {s : ℕ → ℝ} {Q : ℝ[X]}
@@ -320,8 +318,7 @@ theorem extendZero_isRoot {n : ℕ} {s : ℕ → ℝ} {Q : ℝ[X]}
   rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with h | rfl
   · rw [extendZero_of_le s (by lia)]
     exact hs t h
-  · rw [extendZero_succ, IsRoot.def, ← coeff_zero_eq_eval_zero]
-    exact h0
+  · rwa [extendZero_succ, IsRoot.def, ← coeff_zero_eq_eval_zero]
 
 /-- Two increasing sequences of `n + 1` negative roots of a polynomial of degree at most
 `n + 2` vanishing at `0` agree. -/

@@ -44,8 +44,7 @@ theorem moment_eq_zero_of_coeff_two_eq_half_square
   have hM : M.PosSemidef := posSemidef_limitingAppellMoment hd hs (k + 1) 1
   have hq : star (Pi.single (0 : Fin (k + 1)) (1 : ℝ)) ⬝ᵥ
       M *ᵥ Pi.single 0 1 = 0 := by
-    rw [star_trivial, single_dotProduct, one_mul, Matrix.mulVec_single_one]
-    exact hm
+    rwa [star_trivial, single_dotProduct, one_mul, Matrix.mulVec_single_one]
   have hz := congrFun (hM.dotProduct_mulVec_zero_iff.mp hq) ⟨k, by lia⟩
   rw [Matrix.mulVec_single_one] at hz
   exact hz

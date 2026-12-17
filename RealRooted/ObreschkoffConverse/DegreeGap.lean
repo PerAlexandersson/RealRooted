@@ -232,8 +232,7 @@ lemma exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_natDegree_ge_thr
     natDegree_sub_eq_left_of_natDegree_lt hC_deg
   have hshift_pos : HasPosLeadingCoeff (p - C t) := by
     unfold HasPosLeadingCoeff at hp_pos ⊢
-    rw [leadingCoeff_sub_of_degree_lt (degree_lt_degree hC_deg)]
-    exact hp_pos
+    rwa [leadingCoeff_sub_of_degree_lt (degree_lt_degree hC_deg)]
   have hshift_four : 4 ≤ (p - C t).natDegree := by simpa [hshift_deg] using hfour
   obtain ⟨c, hc_derivative, hc_nonneg⟩ :=
     exists_derivative_root_eval_nonneg_of_four_le_natDegree

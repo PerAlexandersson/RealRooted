@@ -80,8 +80,7 @@ theorem commonKernel_add_two (r : ℕ) :
   | succ k =>
       have h := coeff_commonKernel_succ_succ (r + 1) k (by lia)
       simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at h
-      rw [mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul]
-      exact h
+      rwa [mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul]
 
 /-- The derivative identity `h_r = h_{r+1} - 2 / (r + 1) * x h_{r+1}'` of the common kernel
 (Zhang, SSRN 7510941). -/

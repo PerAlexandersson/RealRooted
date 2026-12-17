@@ -291,8 +291,7 @@ theorem strictInterl_right_shear_of_scaled_cancellation {f g : ℝ[X]} (c : ℝ)
   have hleft : StrictInterl g (f - X * (C c * g)) := by rwa [hcancel_left] at hleft_scaled
   have hinv_pos : 0 < c⁻¹ := inv_pos.mpr hc_pos
   have hone_sub_inv_pos : 0 < 1 - c⁻¹ := by
-    rw [sub_pos, inv_lt_one₀ hc_pos]
-    exact hc
+    rwa [sub_pos, inv_lt_one₀ hc_pos]
   have hfirst : StrictInterl g (C (1 - c⁻¹) * f) :=
     StrictInterl.C_mul_right hgf (ne_of_gt hone_sub_inv_pos)
   have hsecond : StrictInterl g (C c⁻¹ * (f - X * (C c * g))) :=

@@ -95,8 +95,7 @@ theorem levelCapacity_eulerInsertionStep_zero_add_const
 private lemma posLeading_sub_const {p : ℝ[X]} (hp : HasPosLeadingCoeff p)
     (hd : p.natDegree ≠ 0) (s : ℝ) : HasPosLeadingCoeff (p - C s) := by
   change 0 < (p - C s).leadingCoeff
-  rw [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right hd, sub_zero]
-  exact hp
+  rwa [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right hd, sub_zero]
 
 /-- Constant shifts interpolate exactly between two distinct levels. -/
 theorem sub_const_eq_endpoint_combo {a b : ℝ} (hab : a < b) (s : ℝ) (p : ℝ[X]) :

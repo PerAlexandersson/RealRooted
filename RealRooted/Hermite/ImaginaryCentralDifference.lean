@@ -269,8 +269,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
   let G := C h * D
   have hEpos : HasPosLeadingCoeff E := by
     change 0 < (imaginaryShiftRealPart h p).leadingCoeff
-    rw [leadingCoeff_imaginaryShiftRealPart hp0 h]
-    exact hppos
+    rwa [leadingCoeff_imaginaryShiftRealPart hp0 h]
   have hD0 : D ≠ 0 := by
     change imaginaryCentralDifference h p ≠ 0
     apply leadingCoeff_ne_zero.mp
@@ -317,8 +316,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
       linarith)) hzero
   have hEdeg : 1 ≤ E.natDegree := by
     change 1 ≤ (imaginaryShiftRealPart h p).natDegree
-    rw [natDegree_imaginaryShiftRealPart hp0 h]
-    exact hpdeg
+    rwa [natDegree_imaginaryShiftRealPart hp0 h]
   have hinterl : StrictInterl G E :=
     strictInterl_of_stable_general hEpos hGpos hstab hEdeg
   have hsimpleG : HasSimpleRoots G :=
@@ -349,8 +347,7 @@ theorem isSimpleRealRooted_imaginaryCentralDifference
   have hqs : q.Splits := hps.C_mul p.leadingCoeff⁻¹
   have hqdeg : 1 ≤ q.natDegree := by
     change 1 ≤ (C p.leadingCoeff⁻¹ * p).natDegree
-    rw [natDegree_C_mul (inv_ne_zero hlc)]
-    exact hpdeg
+    rwa [natDegree_C_mul (inv_ne_zero hlc)]
   have hqpos : HasPosLeadingCoeff q := by
     apply hasPosLeadingCoeff_of_monic
     apply monic_C_mul_of_mul_leadingCoeff_eq_one

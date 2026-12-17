@@ -46,8 +46,7 @@ theorem exists_isPFPolynomial_coeff_one_pos_approximation
     rw [← hX, h, mul_zero]
   have hdivs : B.divX.Splits := by
     apply Polynomial.Splits.of_X_mul
-    rw [hX]
-    exact hBs
+    rwa [hX]
   have hdivpf := IsPFPolynomial.of_realRooted_nonneg hBnn.divX hdivs
   let P : ℕ → ℝ[X] := fun m => X * B.divX.comp (X + C (ε m))
   have hPpf (m : ℕ) : IsPFPolynomial (P m) := by

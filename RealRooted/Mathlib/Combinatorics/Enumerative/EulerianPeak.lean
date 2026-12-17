@@ -88,8 +88,7 @@ private lemma mem_descentSet_iff_isDes (l : List ℕ) (i : ℕ) :
   constructor
   · rintro ⟨h, hlt⟩
     refine ⟨h, ?_⟩
-    rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)]
-    exact hlt
+    rwa [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)]
   · rintro ⟨h, hlt⟩
     refine ⟨h, ?_⟩
     rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)] at hlt

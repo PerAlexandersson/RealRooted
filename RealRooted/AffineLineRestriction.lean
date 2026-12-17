@@ -156,8 +156,7 @@ theorem mvRealStable_of_forall_realAffineLineRestriction
         (fun i => (a i : ℂ) + (b i : ℂ) * Complex.I) = z := by
       funext i
       exact Complex.ext (by simp [a, b]) (by simp [a, b])
-    rw [hz_eq]
-    exact hzero
+    rwa [hz_eq]
   have him := im_eq_zero_of_aeval_eq_zero hq_ne hq_splits hi
   simp at him
 

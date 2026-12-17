@@ -105,8 +105,7 @@ theorem exists_ordered_minor_ne_zero_of_le_rank
     A.exists_ordered_minor_ne_zero_of_rank_eq rfl
   let M : Matrix (Fin A.rank) (Fin A.rank) R := A.submatrix rows cols
   have hMunit : IsUnit M := by
-    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    exact hminor
+    rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   let selected : Fin q → Fin A.rank := Fin.castLE hq
   have hselected : StrictMono selected := Fin.strictMono_castLE hq
   obtain ⟨rows', hrows', hminor'⟩ :=
@@ -127,8 +126,7 @@ theorem compound_eq_zero_of_rank_lt
   by_contra hminor
   have hunit : IsUnit
       (A.submatrix (powersetEnum rows) (powersetEnum cols)) := by
-    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    exact hminor
+    rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   have hrank :
       (A.submatrix (powersetEnum rows) (powersetEnum cols)).rank = q := by
     simpa using Matrix.rank_of_isUnit _ hunit

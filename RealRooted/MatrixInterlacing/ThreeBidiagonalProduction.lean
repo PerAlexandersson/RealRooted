@@ -539,8 +539,7 @@ private lemma coeff_zero_ne_of_roots_strictly_neg {p : ℝ[X]} (hp : p ≠ 0)
     (hneg : ∀ x ∈ p.roots, x < 0) : p.coeff 0 ≠ 0 := by
   intro hzero
   have hz : p.IsRoot 0 := by
-    rw [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
-    exact hzero
+    rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
   exact (lt_irrefl (0 : ℝ)) (hneg 0 ((Polynomial.mem_roots hp).2 hz))
 
 /-- The reflected reciprocal sends every positive root to its negative inverse,

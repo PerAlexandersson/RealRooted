@@ -121,8 +121,7 @@ private theorem diagonal_ne_zero_of_aboveRoots {m : ℕ}
     simp only [Pi.add_apply, add_zero]
   rw [hadd] at hpos
   have hdiag : 0 < (MvPolynomial.diagonal P).eval c := by
-    rw [MvPolynomial.eval_diagonal]
-    exact hpos
+    rwa [MvPolynomial.eval_diagonal]
   rw [hzero, Polynomial.eval_zero] at hdiag
   exact (lt_irrefl 0 hdiag).elim
 

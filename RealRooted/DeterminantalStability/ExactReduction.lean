@@ -167,8 +167,7 @@ theorem _root_.RealRooted.MvRealStable.normalizedExactReduction_hyperbolicAt
     intro t
     simp [MvPolynomial.eval_affineLineRestriction,
       normalizedExactReduction, H]
-  rw [hnormalize]
-  exact hscaled
+  rwa [hnormalize]
 
 /-- The polynomial substitution `Y = 1`, `T = (z + w) / 2`,
 `X = (z - w) / 2`. -/

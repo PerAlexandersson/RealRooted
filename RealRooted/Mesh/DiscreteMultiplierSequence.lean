@@ -87,8 +87,7 @@ private theorem MeshClass.aeval_X_sub_C {r : ℝ} (hr : r ≤ 0) {p : ℝ[X]} (h
       C (-r) * p + C 1 * (X * meshDifference 1 1 p) := by
     simp [sub_eq_add_neg, smul_eq_C_mul]
     ring
-  rw [e]
-  exact h
+  rwa [e]
 
 private theorem MeshClass.aeval_prod {s : Multiset ℝ} (hs : ∀ r ∈ s, r ≤ 0) {p : ℝ[X]}
     (hp : MeshClass p) :

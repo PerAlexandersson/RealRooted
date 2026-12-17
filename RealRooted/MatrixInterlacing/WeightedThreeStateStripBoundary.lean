@@ -113,8 +113,7 @@ theorem weightedStripRow_no_common_root_zero {e : ℝ} (he : 0 ≤ e)
   have hnorm : ‖z ^ n‖ ≤ 1 := by
     have heq : z ^ n = ((z ^ n).re : ℝ) := by
       apply Complex.ext <;> simp [him]
-    rw [heq, Complex.norm_real]
-    exact hre
+    rwa [heq, Complex.norm_real]
   have hz : 1 < ‖z‖ := by
     have hz2 : ‖z‖ ^ 2 = 1 + s := by
       rw [Complex.sq_norm]

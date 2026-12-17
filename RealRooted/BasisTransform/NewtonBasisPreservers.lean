@@ -353,8 +353,7 @@ theorem NewtonPreservesNonposRootedUpTo.repeatedRootTestsUpTo
     NewtonRepeatedRootTestsUpTo N c := by
   intro n hn r hr
   apply hc _ _ ((isPFPolynomial_X_add_C hr).pow n).hasOnlyNonposRoots
-  rw [natDegree_pow, natDegree_X_add_C, mul_one]
-  exact hn
+  rwa [natDegree_pow, natDegree_X_add_C, mul_one]
 
 /-- Through degree `N ≥ 2`, repeated-root tests force the first `N` Newton
 parameters to form a nondecreasing arithmetic progression. -/

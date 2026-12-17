@@ -643,8 +643,7 @@ private theorem secondOrderLowerPerturbedCubic_degree_and_signVariations
     rw [trailingCoeff_eraseLead_of_ne_zero he0, htrailp]
     exact neg_neg_of_pos (mul_pos (mul_pos hb (sq_pos_of_pos hu)) hh)
   have hqlead : 0 < p.eraseLead.leadingCoeff := by
-    rw [leadingCoeff_eraseLead_eq_nextCoeff hnext.ne']
-    exact hnext
+    rwa [leadingCoeff_eraseLead_eq_nextCoeff hnext.ne']
   have hodd : Odd p.eraseLead.signVariations := by
     rw [← Nat.not_even_iff_odd]
     intro heven

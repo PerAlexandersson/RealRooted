@@ -148,8 +148,7 @@ theorem ValidFrom.drop {n : Nat} {code : List Nat}
           have hkTail : k ≤ code.length := by simpa using hk
           have htail := ih hcode.2 hkTail
           have hadd : n + Nat.succ k = n + 1 + k := by lia
-          rw [hadd]
-          exact htail
+          rwa [hadd]
 
 @[simp] theorem step_zero (w : List Nat) :
     step 0 w = 1 :: raise w := by
@@ -445,8 +444,7 @@ theorem comparisonWord_step_congr {w v : List Nat}
                             List.insertIdx_zero, comparisonWord]
                           have hraise : comparisonWord (raise (c :: w)) =
                               comparisonWord (raise (d :: v)) := by
-                            rw [comparisonWord_raise, comparisonWord_raise]
-                            exact hcompTail
+                            rwa [comparisonWord_raise, comparisonWord_raise]
                           simpa [raise, hc, hd] using
                             congrArg (fun z => false :: true :: z) hraise
               | succ r =>

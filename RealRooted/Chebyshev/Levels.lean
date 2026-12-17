@@ -670,8 +670,7 @@ theorem forall_pos_affineLevel_splits_iff_abs_le_one
       rw [← mul_assoc, ← map_mul]
       simp [hα]
     have hcomp : ((T ℝ n - C h).comp (1 + C lam * X)).Splits := by
-      rw [← hscale_eq]
-      exact hscaled
+      rwa [← hscale_eq]
     exact (Polynomial.splits_iff_comp_splits_of_natDegree_eq_one hinner_degree).mpr hcomp
   · intro hh n hn
     exact affineLevel_splits α lam h hn (abs_le.mp hh)
@@ -732,8 +731,7 @@ theorem not_splits_T_add_C_of_one_lt {d : ℕ} {c : ℝ}
     lia
   obtain ⟨r, hr⟩ := Multiset.card_pos_iff_exists_mem.mp hcardPos
   have hqDegree : 2 ≤ q.natDegree := by
-    rw [hdegree]
-    exact hd
+    rwa [hdegree]
   have hrlt : r < -1 := roots_derivative_lt_of_roots_lt hsplits hqDegree hroots r hr
   have hrzero := Polynomial.isRoot_of_mem_roots hr
   rw [Polynomial.IsRoot.def] at hrzero

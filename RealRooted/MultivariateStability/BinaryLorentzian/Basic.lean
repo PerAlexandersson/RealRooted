@@ -283,8 +283,7 @@ theorem normCoeffNat_pderiv_one {d k : ℕ} (F : MvPolynomial (Fin 2) ℝ) (hd :
     have h5 : (d - 1).choose (d - 1 - k) = (d - 1).choose k := Nat.choose_symm (by lia)
     have h6 : d.choose (d - k) = d.choose k := Nat.choose_symm (by lia)
     rw [h4, h5, h1, h6] at h2
-    rw [h1, Nat.mul_comm (d - k)]
-    exact h2
+    rwa [h1, Nat.mul_comm (d - k)]
   have hch : (d : ℝ) * ((d - 1).choose k : ℝ) = (((d - 1 - k : ℕ) : ℝ) + 1) * (d.choose k : ℝ) := by
     exact_mod_cast hnat
   have hpos1 : ((d - 1).choose k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_pos hk).ne'

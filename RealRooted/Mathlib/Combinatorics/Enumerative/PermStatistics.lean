@@ -100,8 +100,7 @@ theorem mem_descentSet {n : ℕ} {σ : Equiv.Perm (Fin (n + 1))} {m : ℕ} :
       simp only [List.length_ofFn]
       lia
     refine ⟨hi, ?_⟩
-    rw [List.getElem_ofFn, List.getElem_ofFn]
-    exact hlt
+    rwa [List.getElem_ofFn, List.getElem_ofFn]
 
 /-- Every descent position of a permutation of `n + 1` letters is below `n`. -/
 theorem descentSet_subset_range {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :

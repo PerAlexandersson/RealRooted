@@ -539,8 +539,7 @@ theorem IsTotallyNonnegRect.whitneyRestoreFirst_nonneg {m n : ℕ}
         apply Matrix.det_zero_of_row_eq hrp
         funext j
         simp [M, v, Matrix.updateRow_apply, hrp, hr]
-      rw [hzero, mul_zero, add_zero]
-      exact hM
+      rwa [hzero, mul_zero, add_zero]
     · simp only [not_exists] at hprev
       let rows' := Function.update rows p prev
       have hrows' : StrictMono rows' := by

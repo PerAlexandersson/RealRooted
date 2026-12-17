@@ -496,8 +496,7 @@ private theorem span_degreeSubtype_eq_top {q N : ℕ} {ι : Type*}
   apply top_unique
   rintro ⟨P, hPd⟩ -
   have hPb : P ∈ Submodule.span ℝ (Set.range b) := by
-    rw [hspan]
-    exact hPd
+    rwa [hspan]
   revert hPd
   induction hPb using Submodule.span_induction with
   | mem P hP =>

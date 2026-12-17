@@ -201,8 +201,7 @@ private theorem step_zero (H : PositiveBox a b u c w) (L : Level a b u c w n R) 
     (by
       intro t ht
       rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rw [hx0, hxmid 1 one_ne_zero (by lia)]
-        exact hL0
+      · rwa [hx0, hxmid 1 one_ne_zero (by lia)]
       rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | rfl
       · rw [hxmid t ht0.ne' (by lia), hxmid (t + 1) (by lia) (by lia)]
         exact L.mono 0 (by lia) (by lia) (by lia)
@@ -211,8 +210,7 @@ private theorem step_zero (H : PositiveBox a b u c w) (L : Level a b u c w n R) 
     (by
       intro t ht
       rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rw [hx0]
-        exact hL0sign
+      · rwa [hx0]
       rcases lt_or_eq_of_le ht with ht' | rfl
       · rw [hxmid t ht0.ne' (by lia), show n + 2 - t = n + 1 - (t - 1) by lia]
         exact hroot_sign (t - 1) (by lia)
@@ -371,8 +369,7 @@ private theorem step_middle (H : PositiveBox a b u c w) (L : Level a b u c w n R
       intro t ht
       rcases Nat.eq_zero_or_pos t with rfl | ht0
       · rcases Nat.eq_zero_or_pos n with hn | hn
-        · rw [hx0, show (0 : ℕ) + 1 = n + 1 by lia, hxlast]
-          exact hL0ε
+        · rwa [hx0, show (0 : ℕ) + 1 = n + 1 by lia, hxlast]
         · rw [hx0, hxmid 1 one_ne_zero (by lia)]
           exact hL0.trans_le (L.le_of_le (Nat.zero_le k) hk (Nat.zero_le n))
       rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | hteq
@@ -385,8 +382,7 @@ private theorem step_middle (H : PositiveBox a b u c w) (L : Level a b u c w n R
     (by
       intro t ht
       rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rw [hx0]
-        exact hL0sign
+      · rwa [hx0]
       rcases lt_or_eq_of_le ht with ht' | rfl
       · rw [hxmid t ht0.ne' (by lia), show n + 2 - t = n + 1 - (t - 1) by lia]
         exact L.sign_middle H hk0 hk (by lia)
@@ -517,8 +513,7 @@ private theorem level_succ (H : PositiveBox a b u c w) (L : Level a b u c w n R)
       exact extendZero_ordered (hW k h1 h2).1.mono (hW k h1 h2).1.last_neg hij hj
     · rw [hR'last]
       exact extendZero_ordered hZneg.mono hZneg.last_neg hij hj
-  · rw [hR'0]
-    exact hUn
+  · rwa [hR'0]
   · intro k hk0 hk
     rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
     · exact absurd rfl hk0

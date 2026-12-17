@@ -348,8 +348,7 @@ private lemma normalizedPerturbationCoefficient_bound
         _ = _ := by norm_num
     rw [hpow]
     ring
-  rw [Finset.sum_congr rfl hterm]
-  exact ha
+  rwa [Finset.sum_congr rfl hterm]
 
 private lemma joukowski_re_pos {z : ℂ} (hz : 0 < z.re) :
     0 < ((z + z⁻¹) / 2).re := by
@@ -623,8 +622,7 @@ theorem oddEvenPolynomial_binomialPerturbationFamily_strictlyStable
     have hmul : (2 : ℂ) ^ n * z ^ n *
         (binomialCoefficientPerturbation n
           (normalizedPerturbationCoefficient n a)).eval w = 0 := by
-      rw [← hid]
-      exact hroot
+      rwa [← hid]
     exact (mul_eq_zero.mp hmul).resolve_left
       (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hz0))
   have hboundary := binomialCoefficientPerturbation_boundary

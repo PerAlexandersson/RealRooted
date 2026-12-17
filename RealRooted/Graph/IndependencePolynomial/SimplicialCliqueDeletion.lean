@@ -122,8 +122,7 @@ theorem matchingPolynomial_strictInterl_deleteVertex
         Finset.univ.filter fun e : G.edgeSet ↦ v ∉ (e : Sym2 V) := by
     ext e
     simp
-  rw [← hsupp]
-  exact h
+  rwa [← hsupp]
 
 end Graph
 end RealRooted

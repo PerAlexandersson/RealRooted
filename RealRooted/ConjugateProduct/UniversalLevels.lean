@@ -85,8 +85,7 @@ private theorem realRootedLevels_bounded_of_pos {φ : ℝ[X]}
       lia
     have hlevelpos : RealRooted.HasPosLeadingCoeff (φ - C a) := by
       change 0 < (φ - C a).leadingCoeff
-      rw [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right (by lia), sub_zero]
-      exact hpos
+      rwa [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right (by lia), sub_zero]
     obtain ⟨t, ht, hbad⟩ :=
       RealRooted.exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
         ha hlevelpos (by rw [natDegree_sub_C]; lia)

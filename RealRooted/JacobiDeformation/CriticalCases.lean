@@ -84,11 +84,9 @@ theorem imageProduct_critical_boundary_condition
     rw [← hqevalz, hzero]
     simp
   have hpr : p.eval r ≠ 0 := by
-    rw [hnodes]
-    exact hqr
+    rwa [hnodes]
   have hpz : p.eval z ≠ 0 := by
-    rw [hnodes]
-    exact hqz
+    rwa [hnodes]
   have hboundary := imageProduct_derivative_identity_of_derivative_eval_zero
     t ht hprod hcomp hqr hqz himage hderivative
   change ((n + 1 : ℕ) : ℝ) * (r - z) +

@@ -385,8 +385,7 @@ theorem threeTermHalf_step (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n * P 
   rw [hrec n]
   refine ⟨natDegree_add_le_of_degree_le ?_ ?_, ?_⟩
   · refine (natDegree_mul_le_of_le (ha n) h1).trans ?_
-    rw [zero_add]
-    exact hmono
+    rwa [zero_add]
   · rw [e0]; exact natDegree_mul_le_of_le (hb n) h0
   · rw [coeff_add, hcoeffA, e0, coeff_mul_add_of_natDegree_le (hb n) h0]
 

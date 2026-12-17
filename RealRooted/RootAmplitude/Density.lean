@@ -113,8 +113,7 @@ theorem abs_inv_sub_inv_le {d d' e : ℝ} (hd : 0 < d) (he : 0 ≤ e) (hlt : e <
   rw [hrw, abs_div, abs_of_pos (by positivity : (0 : ℝ) < d' * d)]
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   have habs : |d - d'| ≤ e := by
-    rw [abs_sub_comm]
-    exact h
+    rwa [abs_sub_comm]
   have hk1 : |d - d'| * d ^ 2 ≤ e * d ^ 2 := by
     nlinarith [habs, sq_nonneg d]
   have hk2 : e * d ^ 2 ≤ 2 * e * (d' * d) := by

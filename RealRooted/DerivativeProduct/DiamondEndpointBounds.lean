@@ -188,8 +188,7 @@ theorem abs_source_sub_endpoint_lt_of_self_test {β e ε : ℝ} (hβ : 0 < β)
     nlinarith only [hmul]
   have hsqrt : |2 * d * (r - g.eval e) + h| < |h| * Real.sqrt (1 + 2 * d / β) := by
     apply (sq_lt_sq₀ (abs_nonneg _) (mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _))).mp
-    rw [sq_abs, mul_pow, sq_abs, Real.sq_sqrt hrad]
-    exact hscaled
+    rwa [sq_abs, mul_pow, sq_abs, Real.sq_sqrt hrad]
   have hidentity : |r - g.eval e + h / (2 * d)| =
       |2 * d * (r - g.eval e) + h| / (2 * d) := by
     calc

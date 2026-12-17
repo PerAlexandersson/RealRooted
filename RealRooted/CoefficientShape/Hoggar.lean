@@ -160,8 +160,7 @@ private theorem conv_logConcave {a b : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) (hb 
     sum_range_ite_mul (by lia : n + 1 + 1 < n + 3 + 1),
     sum_range_ite_mul (by lia : n + 1 < n + 3 + 1),
     sum_range_succ_ite_mul (by lia : n + 1 < n + 3)] at h
-  rw [sq]
-  exact h
+  rwa [sq]
 
 /-- In a sequence without internal zeros, every index between two nonzero entries carries a
 nonzero entry. -/

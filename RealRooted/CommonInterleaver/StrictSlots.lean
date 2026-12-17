@@ -48,8 +48,7 @@ theorem rootSeqDesc_pairwise_gt {p : ℝ[X]} (hn : p.roots.Nodup) :
     (rootSeqDesc p).Pairwise (· > ·) := by
   have hcoe : (rootSeqDesc p : Multiset ℝ) = p.roots := by simp [rootSeqDesc]
   have hnd : (rootSeqDesc p).Nodup := by
-    rw [← Multiset.coe_nodup, hcoe]
-    exact hn
+    rwa [← Multiset.coe_nodup, hcoe]
   apply List.pairwise_iff_get.mpr
   intro i j hij
   exact lt_of_le_of_ne (List.pairwise_iff_get.mp rootSeqDesc_pairwise i j hij)

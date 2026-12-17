@@ -85,8 +85,7 @@ theorem one_sub_twoPointRankOneCompression_not_posDef_of_one_le
   intro hpos
   apply twoPointRankOneCompression_not_posDef_of_nonpos
     (sub_nonpos.mpr hr) (sub_nonpos.mpr hz) huv
-  rw [← one_sub_twoPointRankOneCompression_eq]
-  exact hpos
+  rwa [← one_sub_twoPointRankOneCompression_eq]
 
 /-- A positive rank-one parameter gives the required numerator when the second point is on
 or to the right of `1`.  The weak inequality deliberately includes the boundary `z = 1`. -/

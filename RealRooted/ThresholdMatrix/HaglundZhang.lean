@@ -219,8 +219,7 @@ private lemma hzMiddleQuadratic_splits {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
 private lemma hzMiddleQuadratic_posLeadingCoeff {s t : ℝ} (hs : 0 < s) :
     HasPosLeadingCoeff ((C s * X + C t) * (1 + X) + X : ℝ[X]) := by
   unfold HasPosLeadingCoeff
-  rw [hzMiddleQuadratic_eq, leadingCoeff_quadratic hs.ne']
-  exact hs
+  rwa [hzMiddleQuadratic_eq, leadingCoeff_quadratic hs.ne']
 
 private lemma interl_hz_affine_add_one_middleQuadratic
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :

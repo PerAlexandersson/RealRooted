@@ -48,8 +48,7 @@ private theorem generalizedRisingFactorialPreservesPF_shiftStrictInterl {μ : �
         have hstep := risingFactorialStep_pf_shiftStrictInterl hμ.le (neg_nonneg.mpr hu)
           ihq.1 ihq.2
         have hfactor' : p = (X + C (-u)) * q := by simpa [sub_eq_add_neg] using hfactor
-        rw [hfactor', basisTransform_risingFactorial_mul_X_add_C]
-        exact hstep
+        rwa [hfactor', basisTransform_risingFactorial_mul_X_add_C]
 
 /-- Su--Yang--Zhang generalized rising-factorial transform preserves PF polynomials. -/
 theorem generalizedRisingFactorialPreservesPF :

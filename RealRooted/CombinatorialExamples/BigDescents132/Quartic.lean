@@ -333,8 +333,7 @@ theorem separable_polynomial {s : ℝ} (hs : 1 < s) : (polynomial s).Separable :
   obtain ⟨a, b, U, V, -, ha1, hb1, -, hV, h, -, -⟩ := exists_root_factorization hs
   have hcop : ∀ (r : ℝ) (g : ℝ[X]), g.eval r ≠ 0 → IsCoprime (X - C r) g := by
     intro r g hg
-    rw [(irreducible_X_sub_C r).coprime_iff_not_dvd, dvd_iff_isRoot]
-    exact hg
+    rwa [(irreducible_X_sub_C r).coprime_iff_not_dvd, dvd_iff_isRoot]
   have hQ : ∀ r, ((X - C U) ^ 2 + C (V ^ 2)).eval r ≠ 0 := by
     intro r
     simp only [eval_add, eval_pow, eval_sub, eval_X, eval_C]

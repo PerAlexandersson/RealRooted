@@ -54,8 +54,7 @@ theorem rootMags_nodup (p : ℝ[X]) (hnd : p.roots.Nodup) : (rootMags p).Nodup :
     hnd.map (fun a b h => by linarith [h])
   have hcoe : ((rootMags p : List ℝ) : Multiset ℝ) = p.roots.map (fun r => -r) :=
     Multiset.sort_eq _ _
-  rw [← Multiset.coe_nodup, hcoe]
-  exact hmap
+  rwa [← Multiset.coe_nodup, hcoe]
 
 theorem rootMags_sortedLT (p : ℝ[X]) (hnd : p.roots.Nodup) : (rootMags p).SortedLT :=
   (rootMags_sortedLE p).sortedLT_of_nodup (rootMags_nodup p hnd)

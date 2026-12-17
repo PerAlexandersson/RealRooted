@@ -49,8 +49,7 @@ theorem _root_.Polynomial.derivative_eval_div_eval_im_neg
       simpa using map_multiset_sum Complex.imAddGroupHom S
     rw [hmap]
     simpa using Multiset.sum_lt_sum_of_nonempty hS_ne hS_im
-  rw [hsplits.eval_derivative_div_eval_of_ne_zero hpz]
-  exact hsum_im
+  rwa [hsplits.eval_derivative_div_eval_of_ne_zero hpz]
 
 /-- The logarithmic derivative of a polynomial with no roots in the open
 upper half-plane has nonpositive imaginary part there. -/
@@ -246,8 +245,7 @@ theorem MvUpperHalfPlaneStable.pderiv_zero_or_of_degreeOf_le_one
   let z₁ : sigma → ℂ := fun j =>
     if j ∈ (MvPolynomial.pderiv i P).vars then u j else z j
   have hQz₁ : MvPolynomial.eval z₁ (MvPolynomial.pderiv i P) ≠ 0 := by
-    rw [MvPolynomial.eval_eq_of_eq_on_vars _ z₁ u fun j hj => by simp [z₁, hj]]
-    exact hQu
+    rwa [MvPolynomial.eval_eq_of_eq_on_vars _ z₁ u fun j hj => by simp [z₁, hj]]
   let v : sigma → ℂ := fun j => z₁ j - z j
   let A : Polynomial ℂ := affineLineRestriction z v (MvPolynomial.pderiv i P)
   let B : Polynomial ℂ := affineLineRestriction
@@ -331,8 +329,7 @@ theorem MvRealStable.pderiv_zero_or_of_degreeOf_le_one
     rw [hdegree]
     exact hi)
   change MvUpperHalfPlaneStableOrZero (complexifyMv (MvPolynomial.pderiv i P))
-  rw [complexifyMv, ← MvPolynomial.pderiv_map]
-  exact h
+  rwa [complexifyMv, ← MvPolynomial.pderiv_map]
 
 /-- A partial derivative of a multiaffine real stable polynomial is either
 zero or real stable. -/
@@ -359,8 +356,7 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_of_degreeOf_le_one
   obtain ⟨u, _, hQu⟩ := exists_upperHalfPlane_eval_ne_zero hQ
   let z₁ : sigma → ℂ := fun j => if j ∈ Q.vars then u j else z j
   have hQz₁ : MvPolynomial.eval z₁ Q ≠ 0 := by
-    rw [MvPolynomial.eval_eq_of_eq_on_vars _ z₁ u fun j hj => by simp [z₁, hj]]
-    exact hQu
+    rwa [MvPolynomial.eval_eq_of_eq_on_vars _ z₁ u fun j hj => by simp [z₁, hj]]
   let v : sigma → ℂ := fun j => z₁ j - z j
   let A : Polynomial ℂ := affineLineRestriction z v Q
   let B : Polynomial ℂ := affineLineRestriction z v (MvPolynomial.pderiv i P)

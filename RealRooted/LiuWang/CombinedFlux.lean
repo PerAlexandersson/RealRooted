@@ -76,13 +76,11 @@ private lemma cofactor_sum_factor_and_degrees
     simp [hd, Nat.add_comm]
   refine ⟨hsum_factor, hF_factor, hqF_pos, ?_, ?_⟩
   · have h : (d * qf).natDegree ≤ (d * qF).natDegree := by
-      rw [hdf, hF_factor]
-      exact hdeg_lo
+      rwa [hdf, hF_factor]
     rw [hqf_deg, hqF_deg] at h
     lia
   · have h : (d * qF).natDegree ≤ (d * qf).natDegree + 1 := by
-      rw [hdf, hF_factor]
-      exact hdeg_hi
+      rwa [hdf, hF_factor]
     rw [hqF_deg, hqf_deg] at h
     lia
 

@@ -50,8 +50,7 @@ private theorem det_delete_interior_pos_of_ordered_plucker
   have hprod : 0 < (M.submatrix id b.castSucc.succ.succAbove).det *
       (M.submatrix Fin.castSucc
         (fun j : Fin (q + 1) => j.castSucc.succ)).det := by
-    rw [h]
-    exact hsum
+    rwa [h]
   rcases (mul_pos_iff.mp hprod) with hpos | hneg
   · exact hpos.1
   · exact (not_lt_of_ge hpivot.le hneg.2).elim

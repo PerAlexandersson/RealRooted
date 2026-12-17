@@ -120,8 +120,7 @@ theorem hasDerivAt_cotHalf {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (2 * Real.pi)) :
   have hfun : cotHalf = fun x : ℝ ↦ Real.sin x / (2 * (1 - Real.cos x)) := by
     ext x
     exact cotHalf_def x
-  rw [hfun, ← hval]
-  exact hdiv
+  rwa [hfun, ← hval]
 
 /-- For every `θ ∈ (0, 2π)`, the derivative expression of `cotHalf` at `θ` is strictly negative.
 -/

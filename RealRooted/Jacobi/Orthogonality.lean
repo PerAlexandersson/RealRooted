@@ -349,11 +349,9 @@ theorem shiftedJacobi_pairwise_orthogonal
   rcases lt_or_gt_of_ne hmn with hmn | hnm
   · rw [shiftedJacobiInner_comm]
     apply shiftedJacobiInner_eq_zero hα hβ
-    rw [natDegree_shiftedJacobi m hα hβ]
-    exact hmn
+    rwa [natDegree_shiftedJacobi m hα hβ]
   · apply shiftedJacobiInner_eq_zero hα hβ
-    rw [natDegree_shiftedJacobi n hα hβ]
-    exact hnm
+    rwa [natDegree_shiftedJacobi n hα hβ]
 
 /-- The generic Favard pairing makes the monic shifted Jacobi family
 orthogonal. -/

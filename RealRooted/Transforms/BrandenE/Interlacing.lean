@@ -336,8 +336,7 @@ private theorem sorted_roots_normalization {p : ℝ[X]} {n : ℕ}
     Multiset.sort_eq p.roots (· ≤ ·)
   refine ⟨?_, ?_, ?_⟩
   · simp [Polynomial.splits_iff_card_roots.mp hsplits, hdegree]
-  · rw [hcoe]
-    exact hroots
+  · rwa [hcoe]
   · rw [hcoe]
     simpa [rootPolynomial] using (hsplits.eq_prod_roots_of_monic hmonic).symm
 

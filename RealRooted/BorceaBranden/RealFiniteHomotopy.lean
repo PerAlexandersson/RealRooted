@@ -147,8 +147,7 @@ private theorem allCombo_of_stable_parts
     (hstable : MvUpperHalfPlaneStable P) :
     AllComboMvRealStableOrZero F G := by
   have hproper : MvProperPosition G F := by
-    rw [MvProperPosition, hparts]
-    exact hstable
+    rwa [MvProperPosition, hparts]
   intro c d
   simpa only [add_comm] using hproper.allComboMvRealStableOrZero d c
 
@@ -385,8 +384,7 @@ theorem forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
     rw [← map_pow, Complex.I_sq, map_neg, map_one]
     ring
   have hproper : MvProperPosition L.1 H.1 := by
-    rw [MvProperPosition, ← hdecomp]
-    exact hstable
+    rwa [MvProperPosition, ← hdecomp]
   have hH : MvRealStableOrZero H.1 :=
     hproper.allComboMvRealStableOrZero.right
   have hTH : MvRealStableOrZero (T H) := by

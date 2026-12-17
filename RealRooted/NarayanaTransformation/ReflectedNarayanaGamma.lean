@@ -325,8 +325,7 @@ theorem rootMultiplicity_zero_reflectedNarayanaGamma
     apply rootMultiplicity_eq_zero
     intro hroot
     have hzero : G.leadingCoeff = 0 := by
-      rw [← Polynomial.coeff_zero_reverse, coeff_zero_eq_eval_zero]
-      exact hroot
+      rwa [← Polynomial.coeff_zero_reverse, coeff_zero_eq_eval_zero]
     exact hGpos.ne' hzero
   rw [hpow, hreverse, add_zero]
   rcases Nat.mod_two_eq_zero_or_one n with heven | hodd <;> lia

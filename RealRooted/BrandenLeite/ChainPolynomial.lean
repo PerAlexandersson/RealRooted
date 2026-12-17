@@ -276,8 +276,7 @@ theorem subdivisionRow_interlacing {R : LowerTriangularMatrix ℝ}
     apply List.map_congr_left
     intro j hj
     exact heq j (by simpa using hj)
-  rw [subdivisionRow, hlist]
-  exact himage
+  rwa [subdivisionRow, hlist]
 
 /-- Every root in a transformed resolving row lies in the closed interval
 `[-1, 0]`.  The assertion is also valid for a zero output, whose root multiset
@@ -314,8 +313,7 @@ theorem chainPolynomial_eq_zero_or_splits
   by_cases h0 : chainPolynomial R n = 0
   · exact Or.inl h0
   · have hmem' : chainPolynomial R n ∈ subdivisionRow resolution n := by
-      rw [← subdivisionOperator_resolutionPolynomial_diagonal resolution n]
-      exact hmem
+      rwa [← subdivisionOperator_resolutionPolynomial_diagonal resolution n]
     exact Or.inr <| hrow.splits hmem' h0
 
 /-- Chain polynomials have nonnegative coefficients. -/
