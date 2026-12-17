@@ -3157,6 +3157,17 @@ public import RealRooted.Challenges.Combinatorial.EulerianMasterInterlacing
 public import RealRooted.Interlacing.WeightedTriangle.EulerianEdge
 public import RealRooted.Interlacing.WeightedTriangle.Families
 public import RealRooted.BorceaBranden.SymbolDerivative
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificate
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K10
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K11
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K12
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K3
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K4
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K5
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K6
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K7
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K8
+public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K9
 
 /-!
 # RealRooted production umbrella
