@@ -3138,6 +3138,8 @@ public import RealRooted.DerivativeRecurrence.GeneralizedStirling
 public import RealRooted.Applications.OEIS.A197208
 public import RealRooted.CombinatorialExamples.QuasiStirling
 public import RealRooted.PolynomialValueEulerNumerator.Product.Binomial
+public import RealRooted.Applications.OEIS.A066094
+public import RealRooted.CombinatorialExamples.TypeDEulerianFormula
 
 /-!
 # RealRooted production umbrella

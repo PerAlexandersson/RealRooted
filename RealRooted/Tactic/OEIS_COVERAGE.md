@@ -19,7 +19,7 @@ sequence formalization:
 - `fragment`: only a sign or root-window subcertificate is exercised;
 - `documented`: the ID is mentioned, but no executable route was associated.
 
-Current totals: **211 IDs**; **45 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
+Current totals: **212 IDs**; **46 formalized**, **154 shells**, **1 fragments**, and **11 documented-only**.
 
 | OEIS ID | Status | Recurrence shape / test intent | Tactic route | Required certificates | Missing blocker |
 |---|---|---|---|---|---|
@@ -62,6 +62,7 @@ Current totals: **211 IDs**; **45 formalized**, **154 shells**, **1 fragments**,
 | A062196 | `shell` | ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_natDegree`, `rr_row_ne_zero` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A064861 | `shell` | A two-step product with higher-degree base rows ().<br>def : ℕ → ℝ[X]<br>+2 additional test intents | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A065826 | `shell` | Top coefficients `n + 1`, with derivatives of both earlier rows ().<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
+| A066094 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
 | A069138 | `shell` | The Euler-quotient Touchard presentation of the rows. | `rr_row_interlaces` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A075499 | `shell` | A real-rooted quadratic base row: no base interlacing is needed ().<br>def : ℕ → ℝ[X]<br>+3 additional test intents | `rr_row_interlaces`, `rr_row_natDegree` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A078740 | `formalized` | import RealRooted.Applications.OEIS.<br># Regression example for<br>+1 additional test intents | `rr_row_splits` | implicit/local certificates resolved by the route | none |
