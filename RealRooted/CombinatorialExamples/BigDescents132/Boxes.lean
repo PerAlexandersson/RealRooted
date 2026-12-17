@@ -616,6 +616,51 @@ def negBoxCheckZ (S : ℕ) (mode : ℕ) (A_lim Q_lim Q2_lim Q1_lim KA_lim KB_lim
   decide (C.KB2.hi * 10000 ≤ KB_lim * KB_lim * Sz) &&
   okA && okQ && okReal
 
+/-! Small interval-membership steps shared by the two box soundness proofs. -/
+
+private theorem boxCheck_mem_eq {S : ℕ} {I : ZIv} {x : ℝ} (y : ℝ) (h : I.Mem S x) (e : x = y) :
+    I.Mem S y := e ▸ h
+
+private theorem boxCheck_pos {S : ℕ} (hS : 0 < S) {I : ZIv} {x : ℝ} (hlo : 0 < I.lo)
+    (h : I.Mem S x) : 0 < x :=
+  (div_pos (by exact_mod_cast hlo) (by exact_mod_cast hS)).trans_le h.1
+
+private theorem boxCheck_scale {S : ℕ} (hS : 0 < S) (n : ℕ) {I : ZIv} {x : ℝ}
+    (h : I.Mem S x) : (I.scaleQ n 1).Mem S (n * x) := by
+  simpa using ZIv.mem_scaleQ hS (Int.natCast_nonneg n) one_pos h
+
+private theorem boxCheck_scaleQ {S : ℕ} (hS : 0 < S) (n d : ℕ) {I : ZIv} {x : ℝ}
+    (h : I.Mem S x) (hd : 0 < d := by norm_num) : (I.scaleQ n d).Mem S (n / d * x) := by
+  simpa only [Int.cast_natCast] using
+    ZIv.mem_scaleQ hS (Int.natCast_nonneg n) (Int.natCast_pos.2 hd) h
+
+private theorem boxCheck_const {S : ℕ} (hS : 0 < S) (n : ℕ) : (ZIv.const S n).Mem S n := by
+  simpa using ZIv.mem_const hS n
+
+private theorem boxCheck_constQ {S : ℕ} (hS : 0 < S) (n d : ℕ) (hd : 0 < d := by norm_num) :
+    (ZIv.constQ S n d).Mem S (n / d) := by
+  simpa only [Int.cast_natCast] using ZIv.mem_constQ hS (num := n) (Int.natCast_pos.2 hd)
+
+private theorem boxCheck_sqrt {S : ℕ} (hS : 0 < S) {I : ZIv} {x : ℝ} (r : ℝ) (h : I.Mem S x)
+    (hr : 0 ≤ r) (e : r ^ 2 = x) : (I.sqrtPos S).Mem S r := by
+  subst e; simpa [Real.sqrt_sq hr] using ZIv.mem_sqrtPos hS (sq_nonneg r) h
+
+private theorem boxCheck_cNorm {S : ℕ} (hS : 0 < S) (z : ℂ) {Re Im : ZIv} {x y : ℝ}
+    (hx : Re.Mem S x) (hy : Im.Mem S y) (e : z = ⟨x, y⟩) : (ZIv.cNorm S Re Im).Mem S ‖z‖ := by
+  subst e; exact ZIv.mem_cNorm hS hx hy
+
+private theorem boxCheck_le_of_sq {S : ℕ} (hS : 0 < S) {I : ZIv} {x : ℝ} {L : ℤ} (hL : 0 ≤ L)
+    (hx : 0 ≤ x) (h : I.Mem S (x ^ 2)) (hchk : I.hi * 10000 ≤ L * L * S) : x ≤ L / 100 := by
+  have h1 := ZIv.mem_le_of_mul_le hS h (by norm_num) hchk
+  have h2 : (0 : ℝ) ≤ L / 100 := div_nonneg (by exact_mod_cast hL) (by norm_num)
+  push_cast at h1
+  exact (pow_le_pow_iff_left₀ hx h2 two_ne_zero).1 (by linarith [div_pow (L : ℝ) 100 2])
+
+private theorem boxCheck_d3_eq (k d : ℂ) (s : ℝ) : (-2 - 2 * k + d) * (s : ℂ) ^ 2 =
+    ⟨-(2 * s ^ 2) - 2 * ((k * s).re * s) + (d * (s : ℂ) ^ 2).re,
+      (d * (s : ℂ) ^ 2).im - 2 * ((k * s).im * s)⟩ := by
+  apply Complex.ext <;> simp [sq] <;> ring
+
 theorem negBoxCheckZ_sound {S : ℕ} (hS : 0 < S) {mode : ℕ}
     {A_lim Q_lim Q2_lim Q1_lim KA_lim KB_lim gl_lim gh_lim rl_lim rh_lim : ℤ}
     (hQ1_nn : 0 ≤ Q1_lim) (hKA_nn : 0 ≤ KA_lim) (hKB_nn : 0 ≤ KB_lim)
@@ -635,495 +680,195 @@ theorem negBoxCheckZ_sound {S : ℕ} (hS : 0 < S) {mode : ℕ}
       fKA σ ≤ ((KA_lim : ℝ) / 100) * Real.sin (fth σ) ∧
       ((gl_lim : ℝ) / 1000) * Real.sin (fth σ) ≤ 1 - fR σ / fr1 σ ∧
       1 - fR σ / fr1 σ ≤ ((gh_lim : ℝ) / 1000) * Real.sin (fth σ)) := by
-  set a := -σ
-  have ha0 : 0 ≤ a := by dsimp only [a]; linarith
-  have hsu : fsu σ = (fsu a)⁻¹ := by
-    have h1 := fsu_neg a; rw [show -a = σ by dsimp only [a]; ring] at h1; exact h1
-  have hta : ftau σ = ftau a := (ftau_neg σ).symm
-  have hca : fc σ = fc a := (fc_neg σ).symm
-  have hdra : fdr σ = fdr a := (fdr_neg σ).symm
-  have hdca : fdc σ = fdc a := (fdc_neg σ).symm
-  have hsin_pos : 0 < Real.sin (fth σ) := sin_fth_pos σ
-  have hV_pos : 0 < fsu a := fsu_pos a
+  obtain ⟨a, rfl⟩ : ∃ a, σ = -a := ⟨-σ, (neg_neg σ).symm⟩
+  rw [neg_neg] at hB
+  have hsu := fsu_neg a
+  have hV := fsu_pos a
+  have hsin := sin_fth_pos (-a)
+  have hm := @ZIv.mem_mul S hS
+  have sc := @boxCheck_scale S hS
   rcases hB with ⟨ma, mtau, mc, mV, mdr, mdc⟩
-  set C := mkNegBoxCtx S B
   unfold negBoxCheckZ at hchk
   change (let Sz : ℤ := (S : ℤ); _) = true at hchk
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk
   rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hVlo, hden_d_lo⟩, hYsq_lo⟩, hRinv_lo⟩, hsth_lo⟩, hdenT_lo⟩,
     hden3_lo⟩, hdenKB_lo⟩, hdc2_lo⟩, hdrpa_lo⟩, hKB_chk⟩, hokA⟩, hokQ⟩, hokReal⟩
-  have mst : C.st.Mem S (Real.sqrt (ftau a)) := ZIv.mem_sqrtPos hS (ftau_pos a).le mtau
-  have mone : (ZIv.const S 1).Mem S (1 : ℝ) := by simpa using ZIv.mem_const hS 1
-  have minvV : C.invV.Mem S (fsu a)⁻¹ := by
-    simpa [C, mkNegBoxCtx, one_div] using ZIv.mem_divPos hS hVlo mone mV
-  have mden_d : C.den_d.Mem S (4 * (fc a + ftau a + 1 / 2)) := by
-    simpa [C, mkNegBoxCtx, div_one] using ZIv.mem_scaleQ hS (by norm_num : (0 : ℤ) ≤ 4) (by norm_num
-      : (0 : ℤ) < 1)
-      (ZIv.mem_add (ZIv.mem_add mc mtau) (by
-          simpa using
-            ZIv.mem_constQ hS (num := 1) (by norm_num : (0 : ℤ) < 2)))
-  have mdelta : C.delta.Mem S (fc a - ftau a - 1 / 2) := by
-    rw [neg_delta_eq a]
-    exact ZIv.mem_divPos hS hden_d_lo (by simpa using ZIv.mem_const hS 3) mden_d
-  have mwre : C.wre.Mem S (-(3 / 2 + (fc a - ftau a - 1 / 2))) := by
-    exact ZIv.mem_neg (ZIv.mem_add (by
-        simpa using
-          ZIv.mem_constQ hS (num := 3) (by norm_num : (0 : ℤ) < 2)) mdelta)
-  have mwim : C.wim.Mem S (-(a * fdc a)) := ZIv.mem_neg (ZIv.mem_mul hS ma mdc)
-  have mYre : C.Yre.Mem S ((fsu a)⁻¹ - a) := ZIv.mem_sub minvV ma
-  have mYsq : C.Ysq.Mem S (((fsu a)⁻¹ - a) ^ 2 + (fdc a) ^ 2) := ZIv.mem_add (ZIv.mem_sq hS mYre)
-    (ZIv.mem_sq hS mdc)
-  have maV : C.aV.Mem S (a / fsu a) := ZIv.mem_divPos hS hVlo ma mV
-  have mdcV : C.dcV.Mem S (fdc a / fsu a) := ZIv.mem_divPos hS hVlo mdc mV
-  have mRinv : C.Rinv.Mem S (fR σ)⁻¹ := by
-    set wR : ℂ := ((1 + a / fsu a : ℝ) : ℂ) + ((fdc a / fsu a : ℝ) : ℂ) * Complex.I
-    have hwR_re : wR.re = 1 + a / fsu a := by
-      dsimp only [wR]; simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.ofReal_im, Complex.I_im]; ring
-    have hwR_im : wR.im = fdc a / fsu a := by
-      dsimp only [wR]; simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.ofReal_re, Complex.I_im]; ring
-    have hR_c : (fR σ)⁻¹ = ‖wR‖ := by
-      have hsq : ((fR σ)⁻¹) ^ 2 = ‖wR‖ ^ 2 := by
-        rw [fR_inv_sq, hsu, hdca, Complex.sq_norm, Complex.normSq_apply, hwR_re, hwR_im]
-        dsimp only [a]; rw [div_eq_mul_inv, div_eq_mul_inv]; ring
-      nlinarith only [hsq, inv_pos.mpr (fR_pos σ), norm_nonneg wR]
-    rw [hR_c]
-    exact ZIv.mem_cNorm hS (by rw [hwR_re]; exact ZIv.mem_add mone maV) (by rw [hwR_im]; exact mdcV)
-  have mR : C.R.Mem S (fR σ) := by
-    have h1 : (1 : ℝ) / (fR σ)⁻¹ = fR σ := by rw [one_div, inv_inv]
-    rw [← h1]; exact ZIv.mem_divPos hS hRinv_lo mone mRinv
-  have msth : C.sth.Mem S (Real.sin (fth σ)) := by
-    have h1 : Real.sin (fth σ) = fdc a * fR σ / fsu a := by
-      rw [sin_fth, hsu, hdca, div_eq_mul_inv]; ring
-    rw [h1]; exact ZIv.mem_divPos hS hVlo (ZIv.mem_mul hS mdc mR) mV
-  have msth2 : C.sth2.Mem S ((Real.sin (fth σ)) ^ 2) := ZIv.mem_sq hS msth
-  have ms : C.s.Mem S (fs σ) := by
-    have h1 : fs σ = 1 + (fsu a)⁻¹ ^ 2 := by unfold fs fu; rw [hsu]
-    rw [h1]; exact ZIv.mem_add mone (ZIv.mem_sq hS minvV)
-  have msR : C.sR.Mem S (fs σ * fR σ) := ZIv.mem_mul hS ms mR
-  have mkRe_s : C.kRe_s.Mem S (fkap σ * (Real.sin (fth σ) : ℂ)).re := by
-    rw [(neg_kap_mul_sin (σ := σ)).1]
-    exact ZIv.mem_divPos hS hYsq_lo (ZIv.mem_mul hS (ZIv.mem_mul hS msR mdc) mYre) mYsq
-  have mkIm_s : C.kIm_s.Mem S (fkap σ * (Real.sin (fth σ) : ℂ)).im := by
-    rw [(neg_kap_mul_sin (σ := σ)).2]
-    exact ZIv.mem_divPos hS hYsq_lo (ZIv.mem_neg (ZIv.mem_mul hS msR (ZIv.mem_sq hS mdc))) mYsq
-  have myw_re := ZIv.mem_sub (ZIv.mem_mul hS mYre mwre) (ZIv.mem_mul hS mdc mwim)
-  have myw_im := ZIv.mem_add (ZIv.mem_mul hS mYre mwim) (ZIv.mem_mul hS mdc mwre)
-  have mdenT : C.denT.Mem S (3 * Real.sqrt (ftau a) * (((fsu a)⁻¹ - a) ^ 2 + (fdc a) ^ 2)) :=
-    ZIv.mem_mul hS (by
-      simpa only [C, mkNegBoxCtx, Int.cast_ofNat] using
-        ZIv.mem_scaleN hS (n := 3) (by norm_num) mst) mYsq
-  have mTRe_s : C.TRe_s.Mem S (fT0 σ * (Real.sin (fth σ) : ℂ)).re := by
-    rw [(neg_T0_mul_sin (σ := σ)).1]
-    exact ZIv.mem_divPos hS hdenT_lo (ZIv.mem_neg (ZIv.mem_mul hS msR myw_im)) mdenT
-  have mTIm_s : C.TIm_s.Mem S (fT0 σ * (Real.sin (fth σ) : ℂ)).im := by
-    rw [(neg_T0_mul_sin (σ := σ)).2]
-    exact ZIv.mem_divPos hS hdenT_lo (ZIv.mem_neg (ZIv.mem_mul hS msR myw_re)) mdenT
-  -- Bound fA σ ≤ A_lim / 100
-  have hfA_le : fA σ ≤ (4 / 3 : ℝ) * ‖fd1 σ‖ := by
-    unfold fA; split_ifs
-    · exact le_rfl
-    · nlinarith [norm_nonneg (fd1 σ)]
-  have hfA : fA σ ≤ (A_lim : ℝ) / 100 := by
+  have mone : (ZIv.const S 1).Mem S 1 := by simpa using ZIv.mem_const hS 1
+  have minvV := boxCheck_mem_eq _ (ZIv.mem_divPos hS hVlo mone mV) (one_div (fsu a))
+  have mdelta := boxCheck_mem_eq _ (ZIv.mem_divPos hS hden_d_lo (boxCheck_const hS 3)
+    (sc 4 (ZIv.mem_add (ZIv.mem_add mc mtau) (boxCheck_constQ hS 1 2)))) (neg_delta_eq a).symm
+  have mwre := ZIv.mem_neg (ZIv.mem_add (boxCheck_constQ hS 3 2) mdelta)
+  have mwim := ZIv.mem_neg (hm ma mdc)
+  have mYre := ZIv.mem_sub minvV ma
+  have mYsq := ZIv.mem_add (ZIv.mem_sq hS mYre) (ZIv.mem_sq hS mdc)
+  have maV := ZIv.mem_divPos hS hVlo ma mV
+  have mdcV := ZIv.mem_divPos hS hVlo mdc mV
+  have mRinv := boxCheck_sqrt hS (fR (-a))⁻¹
+    (ZIv.mem_add (ZIv.mem_sq hS (ZIv.mem_add mone maV)) (ZIv.mem_sq hS mdcV))
+    (inv_pos.2 (fR_pos _)).le (by rw [fR_inv_sq, hsu, fdc_neg]; ring)
+  have mR := boxCheck_mem_eq (fR (-a)) (ZIv.mem_divPos hS hRinv_lo mone mRinv) (by simp)
+  have msth := boxCheck_mem_eq (Real.sin (fth (-a))) (ZIv.mem_divPos hS hVlo (hm mdc mR) mV)
+    (by rw [sin_fth, hsu, fdc_neg]; ring)
+  have msth2 := ZIv.mem_sq hS msth
+  have msR := hm (boxCheck_mem_eq (fs (-a)) (ZIv.mem_add mone (ZIv.mem_sq hS minvV))
+    (by unfold fs fu; rw [hsu])) mR
+  have hk := neg_kap_mul_sin (σ := -a)
+  have hT := neg_T0_mul_sin (σ := -a)
+  have hd3 := neg_d3t_mul_sin_sq (σ := -a)
+  simp only [neg_neg] at hk hT hd3
+  have mkRe := boxCheck_mem_eq _
+    (ZIv.mem_divPos hS hYsq_lo (hm (hm msR mdc) mYre) mYsq) hk.1.symm
+  have mkIm := boxCheck_mem_eq _
+    (ZIv.mem_divPos hS hYsq_lo (ZIv.mem_neg (hm msR (ZIv.mem_sq hS mdc))) mYsq) hk.2.symm
+  have myw_re := ZIv.mem_sub (hm mYre mwre) (hm mdc mwim)
+  have myw_im := ZIv.mem_add (hm mYre mwim) (hm mdc mwre)
+  have mdenT := hm (sc 3 (ZIv.mem_sqrtPos hS (ftau_pos a).le mtau)) mYsq
+  have mTRe := boxCheck_mem_eq _
+    (ZIv.mem_divPos hS hdenT_lo (ZIv.mem_neg (hm msR myw_im)) mdenT) hT.1.symm
+  have mTIm := boxCheck_mem_eq _
+    (ZIv.mem_divPos hS hdenT_lo (ZIv.mem_neg (hm msR myw_re)) mdenT) hT.2.symm
+  have hfA_le : fA (-a) ≤ 4 / 3 * ‖fd1 (-a)‖ := by
+    unfold fA; split_ifs <;> linarith [norm_nonneg (fd1 (-a))]
+  have hfA : fA (-a) ≤ (A_lim : ℝ) / 100 := by
     by_cases hm2 : mode = 2
     · simp only [hm2, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hokA
-      rcases hokA with ⟨hdenA_lo, hA_chk⟩
-      have mYnorm : (C.Ysq.sqrtPos S).Mem S ‖fY σ‖ := by
-        have h1 : ‖fY σ‖ = Real.sqrt (((fsu a)⁻¹ - a) ^ 2 + (fdc a) ^ 2) := by
-          have hsq : ‖fY σ‖ ^ 2 = (Real.sqrt (((fsu a)⁻¹ - a) ^ 2 + (fdc a) ^ 2)) ^ 2 := by
-            rw [fY_norm_sq, hsu, hdca, Real.sq_sqrt (by positivity)]; dsimp only [a]; ring
-          nlinarith only [hsq, fY_norm_pos σ, Real.sqrt_nonneg (((fsu a)⁻¹ - a) ^ 2 + (fdc a) ^ 2)]
-        rw [h1]; exact ZIv.mem_sqrtPos hS (by positivity) mYsq
-      have mtd := ZIv.mem_mul hS mtau mdelta
-      set reN : ℝ := 3 * (fsu σ) ^ 2 + 6 * σ * fsu σ * (ftau σ + fc σ + 2) +
-          4 * (ftau σ) ^ 2 * (ftau σ - fc σ) + 2 * ftau σ * fc σ - 4 * fc σ - 7
-      set imN : ℝ := fdc σ * (4 * σ * ftau σ * (fc σ - ftau σ - 1) + 2 * σ * (fc σ + 1) +
-          6 * fsu σ * (fc σ - ftau σ + 1))
-      have hreN_eq : reN = (3 * (fsu a)⁻¹ ^ 2 + ftau a -
-          6 * (a * (fsu a)⁻¹) * (2 * ftau a + 5 / 2 + (fc a - ftau a - 1 / 2)) -
-          (4 * ftau a - 2) * (ftau a * (fc a - ftau a - 1 / 2)) -
-          (4 * ftau a + 4 * (fc a - ftau a - 1 / 2))) - 9 := by
-        dsimp only [reN]; rw [hsu, hta, hca]; dsimp only [a]; ring
-      have himN_eq : imN = fdc a * (6 * (fsu a)⁻¹ * (3 / 2 + (fc a - ftau a - 1 / 2)) -
-          a * (4 * (ftau a * (fc a - ftau a - 1 / 2)) + 3 + 2 * (fc a - ftau a - 1 / 2))) := by
-        dsimp only [imN]; rw [hsu, hta, hca, hdca]; dsimp only [a]; ring
+      obtain ⟨hdenA_lo, hA_chk⟩ := hokA
+      have mYnorm := boxCheck_sqrt hS ‖fY (-a)‖ mYsq (norm_nonneg _)
+        (by rw [fY_norm_sq, hsu, fdc_neg]; ring)
+      have mdenA := boxCheck_mem_eq ‖2 * Complex.I * (fdc (-a) : ℂ) * fY (-a) * fw (-a)‖
+        (hm (sc 2 (hm mdc mYnorm)) (hm (ZIv.mem_sqrt3 hS) mtau))
+        (by simp only [norm_mul, Complex.norm_ofNat, Complex.norm_I, Complex.norm_real, fw_norm,
+          fdc_neg, ftau_neg, Real.norm_of_nonneg (fdc_pos a).le]; ring)
+      have mtd := hm mtau mdelta
       have mreN := ZIv.mem_sub (ZIv.mem_sub (ZIv.mem_sub (ZIv.mem_sub
-          (ZIv.mem_add (by
-              simpa only [Int.cast_ofNat] using
-                ZIv.mem_scaleN hS (n := 3) (by norm_num) (ZIv.mem_sq hS minvV)) mtau)
-          (ZIv.mem_mul hS (by
-              simpa only [Int.cast_ofNat] using
-                ZIv.mem_scaleN hS (n := 6) (by norm_num) (ZIv.mem_mul hS ma minvV))
-            (ZIv.mem_add (ZIv.mem_add (by
-                simpa only [Int.cast_ofNat] using
-                  ZIv.mem_scaleN hS (n := 2) (by norm_num) mtau)
-              (by
-                  simpa only [Int.cast_ofNat] using
-                    ZIv.mem_constQ hS (num := 5) (by norm_num : (0 : ℤ) < 2))) mdelta)))
-          (ZIv.mem_mul hS (ZIv.mem_sub (by
-              simpa only [Int.cast_ofNat] using
-                ZIv.mem_scaleN hS (n := 4) (by norm_num) mtau)
-            (by simpa only [Int.cast_ofNat] using ZIv.mem_const hS 2)) mtd))
-          (ZIv.mem_add (by
-              simpa only [Int.cast_ofNat] using
-                ZIv.mem_scaleN hS (n := 4) (by norm_num) mtau)
-            (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 4) (by norm_num) mdelta)))
-          (by simpa only [Int.cast_ofNat] using ZIv.mem_const hS 9)
-      rw [← hreN_eq] at mreN
-      have mimN := ZIv.mem_mul hS mdc (ZIv.mem_sub
-          (ZIv.mem_mul hS (by
-              simpa only [Int.cast_ofNat] using
-                ZIv.mem_scaleN hS (n := 6) (by norm_num) minvV)
-            (ZIv.mem_add (by
-                simpa only [Int.cast_ofNat] using
-                  ZIv.mem_constQ hS (num := 3) (by norm_num : (0 : ℤ) < 2)) mdelta))
-          (ZIv.mem_mul hS ma (ZIv.mem_add (ZIv.mem_add
-            (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 4) (by norm_num) mtd)
-            (by simpa only [Int.cast_ofNat] using ZIv.mem_const hS 3))
-            (by
-                simpa only [Int.cast_ofNat] using
-                  ZIv.mem_scaleN hS (n := 2) (by norm_num) mdelta))))
-      rw [← himN_eq] at mimN
-      have mdenA := ZIv.mem_mul hS
-          (by
-              simpa using
-                ZIv.mem_scaleQ hS (by norm_num : (0 : ℤ) ≤ 2) (by norm_num : (0 : ℤ) < 1)
-                  (ZIv.mem_mul hS mdc mYnorm))
-          (ZIv.mem_mul hS (ZIv.mem_sqrt3 hS) mtau)
-      have hdenA_eq : ‖2 * Complex.I * (fdc σ : ℂ) * fY σ * fw σ‖ =
-          2 * (fdc a * ‖fY σ‖) * (Real.sqrt 3 * ftau a) := by
-        rw [norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_ofNat, Complex.norm_I,
-          Complex.norm_real, Real.norm_eq_abs, abs_of_pos (fdc_pos σ), fw_norm, hdca, hta]; ring
-      rw [← hdenA_eq] at mdenA
-      have hri_re : ((reN : ℂ) + (imN : ℂ) * Complex.I).re = reN := by
-        simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-          Complex.ofReal_im, Complex.I_im]; ring
-      have hri_im : ((reN : ℂ) + (imN : ℂ) * Complex.I).im = imN := by
-        simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-          Complex.ofReal_re, Complex.I_im]; ring
-      have mRI := ZIv.mem_cNorm hS (z := (reN : ℂ) + (imN : ℂ) * Complex.I)
-        (by rw [hri_re]; exact mreN) (by rw [hri_im]; exact mimN)
-      have mt3n := ZIv.mem_divPos hS hdenA_lo mRI mdenA
-      have ht3_eq : ‖3 * fT0 σ - fkap σ - 1‖ = ‖(reN : ℂ) + (imN : ℂ) * Complex.I‖ /
-          ‖2 * Complex.I * (fdc σ : ℂ) * fY σ * fw σ‖ := by
-        have hid := three_fT0_sub_fkap_sub_one σ
-        have hden_ne : ‖2 * Complex.I * (fdc σ : ℂ) * fY σ * fw σ‖ ≠ 0 := by
-          rw [hdenA_eq]; have := fdc_pos a; have := fY_norm_pos σ; have := ftau_pos a
-          have := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3); positivity
-        rw [eq_div_iff hden_ne, ← norm_mul, hid]
-      rw [← ht3_eq] at mt3n
-      have mA := ZIv.mem_add (by simpa using ZIv.mem_const hS 2)
-        (by
-            simpa using
-              ZIv.mem_scaleQ hS (by norm_num : (0 : ℤ) ≤ 2) (by norm_num : (0 : ℤ) < 3) mt3n)
-      have hA_tri : fA σ ≤ 2 + (2 / 3 : ℝ) * ‖3 * fT0 σ - fkap σ - 1‖ := by
-        have hfd1 : fd1 σ = -(3 / 2 : ℂ) + (1 / 2 : ℂ) * (3 * fT0 σ - fkap σ - 1) := by
-          rw [fd1_eq_T0]; ring
-        have htri : ‖fd1 σ‖ ≤ 3 / 2 + (1 / 2 : ℝ) * ‖3 * fT0 σ - fkap σ - 1‖ := by
-          rw [hfd1]
-          calc ‖-(3 / 2 : ℂ) + (1 / 2 : ℂ) * (3 * fT0 σ - fkap σ - 1)‖
-              ≤ ‖-(3 / 2 : ℂ)‖ + ‖(1 / 2 : ℂ) * (3 * fT0 σ - fkap σ - 1)‖ := norm_add_le _ _
-            _ = 3 / 2 + (1 / 2 : ℝ) * ‖3 * fT0 σ - fkap σ - 1‖ := by
-              rw [norm_neg, norm_mul]; norm_num
-        linarith
-      exact le_trans hA_tri (ZIv.mem_le_of_mul_le hS mA (by norm_num : (0 : ℤ) < 100) hA_chk)
+        (ZIv.mem_add (sc 3 (ZIv.mem_sq hS minvV)) mtau)
+        (hm (sc 6 (hm ma minvV)) (ZIv.mem_add (ZIv.mem_add (sc 2 mtau) (boxCheck_constQ hS 5 2))
+          mdelta)))
+        (hm (ZIv.mem_sub (sc 4 mtau) (boxCheck_const hS 2)) mtd))
+        (ZIv.mem_add (sc 4 mtau) (sc 4 mdelta))) (boxCheck_const hS 9)
+      have mimN := hm mdc (ZIv.mem_sub
+        (hm (sc 6 minvV) (ZIv.mem_add (boxCheck_constQ hS 3 2) mdelta))
+        (hm ma (ZIv.mem_add (ZIv.mem_add (sc 4 mtd) (boxCheck_const hS 3)) (sc 2 mdelta))))
+      have mt3n := boxCheck_mem_eq ‖3 * fT0 (-a) - fkap (-a) - 1‖ (ZIv.mem_divPos hS hdenA_lo
+        (boxCheck_cNorm hS ((3 * fT0 (-a) - fkap (-a) - 1) *
+          (2 * Complex.I * (fdc (-a) : ℂ) * fY (-a) * fw (-a))) mreN mimN (by
+            rw [three_fT0_sub_fkap_sub_one]
+            apply Complex.ext <;> simp only [Complex.add_re, Complex.add_im, Complex.mul_re,
+              Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, hsu,
+              ftau_neg, fc_neg, fdc_neg] <;> ring)) mdenA)
+        (by rw [norm_mul (3 * fT0 (-a) - fkap (-a) - 1),
+          mul_div_cancel_right₀ _ (boxCheck_pos hS hdenA_lo mdenA).ne'])
+      have htri : ‖fd1 (-a)‖ ≤ 3 / 2 + 1 / 2 * ‖3 * fT0 (-a) - fkap (-a) - 1‖ := by
+        calc ‖fd1 (-a)‖ = ‖-(3 / 2 : ℂ) + (1 / 2 : ℂ) * (3 * fT0 (-a) - fkap (-a) - 1)‖ := by
+              rw [fd1_eq_T0]; congr 1; ring
+          _ ≤ _ := norm_add_le _ _
+          _ = _ := by rw [norm_neg, norm_mul]; norm_num
+      have := ZIv.mem_le_of_mul_le hS (ZIv.mem_add (boxCheck_const hS 2)
+        (boxCheck_scaleQ hS 2 3 mt3n)) (by norm_num) hA_chk
+      linarith
     · simp only [hm2, ↓reduceIte, decide_eq_true_eq] at hokA
-      have hd1_s : fd1 σ * (Real.sin (fth σ) : ℂ) =
-          -(2 * (Real.sin (fth σ) : ℂ)) - (((1 / 2 : ℝ) : ℂ)) * (fkap σ * (Real.sin (fth σ) : ℂ)) +
-          (((3 / 2 : ℝ) : ℂ)) * (fT0 σ * (Real.sin (fth σ) : ℂ)) := by
-            rw [fd1_eq_T0]; push_cast; ring
-      have md1Re := ZIv.mem_add (ZIv.mem_sub
-          (ZIv.mem_neg (by
-              simpa only [Int.cast_ofNat] using
-                ZIv.mem_scaleN hS (n := 2) (by norm_num) msth))
-          (by
-              simpa only [Int.cast_one, Int.cast_ofNat] using
-                ZIv.mem_scaleQ hS (num := 1) (den := 2) (by norm_num) (by norm_num) mkRe_s))
-          (by
-              simpa only [Int.cast_ofNat] using
-                ZIv.mem_scaleQ hS (num := 3) (den := 2) (by norm_num) (by norm_num) mTRe_s)
-      have hre1 : (fd1 σ * (Real.sin (fth σ) : ℂ)).re =
-          -(2 * Real.sin (fth σ)) - (1 / 2 : ℝ) * (fkap σ * (Real.sin (fth σ) : ℂ)).re +
-          (3 / 2 : ℝ) * (fT0 σ * (Real.sin (fth σ) : ℂ)).re := by
-        rw [hd1_s]; simp only [Complex.add_re, Complex.sub_re, Complex.neg_re, Complex.mul_re,
-          Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat]; ring
-      rw [← hre1] at md1Re
-      have md1Im := ZIv.mem_sub
-          (by
-              simpa only [Int.cast_ofNat] using
-                ZIv.mem_scaleQ hS (num := 3) (den := 2) (by norm_num) (by norm_num) mTIm_s)
-          (by
-              simpa only [Int.cast_one, Int.cast_ofNat] using
-                ZIv.mem_scaleQ hS (num := 1) (den := 2) (by norm_num) (by norm_num) mkIm_s)
-      have him1 : (fd1 σ * (Real.sin (fth σ) : ℂ)).im =
-          (3 / 2 : ℝ) * (fT0 σ * (Real.sin (fth σ) : ℂ)).im -
-          (1 / 2 : ℝ) * (fkap σ * (Real.sin (fth σ) : ℂ)).im := by
-        rw [hd1_s]; simp only [Complex.add_im, Complex.sub_im, Complex.neg_im, Complex.mul_im,
-          Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat]; ring
-      rw [← him1] at md1Im
-      have mA := ZIv.mem_scaleQ hS (by norm_num : (0 : ℤ) ≤ 4) (by norm_num : (0 : ℤ) < 3)
-          (ZIv.mem_divPos hS hsth_lo (ZIv.mem_cNorm hS md1Re md1Im) msth)
-      have hnorm : ((4 : ℝ) / (3 : ℝ)) * (‖fd1 σ * (Real.sin (fth σ) : ℂ)‖ / Real.sin (fth σ)) =
-          (4 / 3 : ℝ) * ‖fd1 σ‖ := by
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hsin_pos,
-          mul_div_cancel_right₀ _ hsin_pos.ne']
-      simp only [Int.cast_ofNat] at mA; rw [hnorm] at mA
-      exact le_trans hfA_le (ZIv.mem_le_of_mul_le hS mA (by norm_num : (0 : ℤ) < 100) hokA)
+      have md1 := boxCheck_cNorm hS (fd1 (-a) * (Real.sin (fth (-a)) : ℂ))
+        (ZIv.mem_add (ZIv.mem_sub (ZIv.mem_neg (sc 2 msth)) (boxCheck_scaleQ hS 1 2 mkRe))
+          (boxCheck_scaleQ hS 3 2 mTRe))
+        (ZIv.mem_sub (boxCheck_scaleQ hS 3 2 mTIm) (boxCheck_scaleQ hS 1 2 mkIm))
+        (by
+          rw [fd1_eq_T0]; generalize Real.sin (fth (-a)) = s
+          apply Complex.ext <;> simp <;> ring)
+      refine hfA_le.trans (ZIv.mem_le_of_mul_le hS (boxCheck_mem_eq _
+        (boxCheck_scaleQ hS 4 3 (ZIv.mem_divPos hS hsth_lo md1 msth)) ?_) (by norm_num) hokA)
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hsin.le,
+        mul_div_cancel_right₀ _ hsin.ne']; norm_num
   -- Bound Q * sin² θ
-  have mkRe_p := ZIv.mem_add mkRe_s msth
-  have mprod_re := ZIv.mem_sub (ZIv.mem_mul hS mkRe_p mTRe_s) (ZIv.mem_mul hS mkIm_s mTIm_s)
-  have mprod_im := ZIv.mem_add (ZIv.mem_mul hS mkRe_p mTIm_s) (ZIv.mem_mul hS mkIm_s mTRe_s)
-  have hd2_s2 : fd2 σ * (Real.sin (fth σ) : ℂ) ^ 2 =
-      -(((Real.sin (fth σ)) ^ 2 : ℝ) : ℂ) - 4 * ((fkap σ * (Real.sin (fth σ) : ℂ)) * (Real.sin (fth
-        σ) : ℂ)) +
-      (fkap σ * (Real.sin (fth σ) : ℂ) + (Real.sin (fth σ) : ℂ)) * (fT0 σ * (Real.sin (fth σ) : ℂ))
-        := by
-    rw [fd2_eq_T0]; push_cast; ring
-  have md2Re := ZIv.mem_add (ZIv.mem_sub (ZIv.mem_neg msth2)
-      (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleN hS (n := 4) (by norm_num) (ZIv.mem_mul hS mkRe_s msth)))
-      mprod_re
-  have hre2 : (fd2 σ * (Real.sin (fth σ) : ℂ) ^ 2).re =
-      -((Real.sin (fth σ)) ^ 2) - 4 * ((fkap σ * (Real.sin (fth σ) : ℂ)).re * Real.sin (fth σ)) +
-      (((fkap σ * (Real.sin (fth σ) : ℂ)).re + Real.sin (fth σ)) * (fT0 σ * (Real.sin (fth σ) :
-        ℂ)).re -
-        (fkap σ * (Real.sin (fth σ) : ℂ)).im * (fT0 σ * (Real.sin (fth σ) : ℂ)).im) := by
-    rw [hd2_s2]; simp only [Complex.add_re, Complex.sub_re, Complex.neg_re, Complex.mul_re,
-      Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat];
-        ring
-  rw [← hre2] at md2Re
-  have md2Im := ZIv.mem_sub mprod_im
-      (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleN hS (n := 4) (by norm_num) (ZIv.mem_mul hS mkIm_s msth))
-  have him2 : (fd2 σ * (Real.sin (fth σ) : ℂ) ^ 2).im =
-      (((fkap σ * (Real.sin (fth σ) : ℂ)).re + Real.sin (fth σ)) * (fT0 σ * (Real.sin (fth σ) :
-        ℂ)).im +
-        (fkap σ * (Real.sin (fth σ) : ℂ)).im * (fT0 σ * (Real.sin (fth σ) : ℂ)).re) -
-      4 * ((fkap σ * (Real.sin (fth σ) : ℂ)).im * Real.sin (fth σ)) := by
-    rw [hd2_s2]; simp only [Complex.add_im, Complex.sub_im, Complex.neg_im, Complex.mul_im,
-      Complex.add_re, Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat];
-        ring
-  rw [← him2] at md2Im
-  have md2n := ZIv.mem_cNorm hS md2Re md2Im
+  have mkRe_p := ZIv.mem_add mkRe msth
+  have md2n := boxCheck_cNorm hS (fd2 (-a) * (Real.sin (fth (-a)) : ℂ) ^ 2)
+    (ZIv.mem_add (ZIv.mem_sub (ZIv.mem_neg msth2) (sc 4 (hm mkRe msth)))
+      (ZIv.mem_sub (hm mkRe_p mTRe) (hm mkIm mTIm)))
+    (ZIv.mem_sub (ZIv.mem_add (hm mkRe_p mTIm) (hm mkIm mTRe)) (sc 4 (hm mkIm msth)))
+    (by
+      rw [fd2_eq_T0]; generalize Real.sin (fth (-a)) = s
+      apply Complex.ext <;> simp [sq] <;> ring)
   have mZcre := ZIv.mem_add mone maV
-  have mYZ_re := ZIv.mem_sub (ZIv.mem_mul hS mYre mZcre) (ZIv.mem_mul hS mdc mdcV)
-  have mYZ_im := ZIv.mem_add (ZIv.mem_mul hS mYre mdcV) (ZIv.mem_mul hS mdc mZcre)
-  have mF_re := ZIv.mem_add (ZIv.mem_mul hS mYZ_re mwre) (ZIv.mem_mul hS mYZ_im mwim)
-  have mF_im := ZIv.mem_sub (ZIv.mem_mul hS mYZ_im mwre) (ZIv.mem_mul hS mYZ_re mwim)
-  have mfac3 := ZIv.mem_mul hS (ZIv.mem_mul hS msR (ZIv.mem_sq hS mR)) (ZIv.mem_mul hS mR mdc)
-  have hfac3_eq : fs σ * fR σ * (fR σ) ^ 2 * (fR σ * fdc a) = fs σ * (fR σ) ^ 4 * fdc a := by ring
-  rw [hfac3_eq] at mfac3
-  have mden3 : C.den3.Mem S (24 * (ftau a) ^ 2) := by
-    simpa [C, mkNegBoxCtx] using ZIv.mem_scaleQ hS (by norm_num : (0 : ℤ) ≤ 24) (by norm_num : (0 :
-      ℤ) < 1) (ZIv.mem_sq hS mtau)
-  set d3t := ((fs σ : ℂ) * fY σ) / (8 * Complex.I * (fsu σ : ℂ) ^ 2 * (fdc σ : ℂ) * fzcInv σ * fw σ)
-  have md3tRe := ZIv.mem_divPos hS hden3_lo (ZIv.mem_mul hS mfac3 mF_im) mden3
-  rw [← (neg_d3t_mul_sin_sq (σ := σ)).1] at md3tRe
-  have md3tIm := ZIv.mem_divPos hS hden3_lo (ZIv.mem_neg (ZIv.mem_mul hS mfac3 mF_re)) mden3
-  rw [← (neg_d3t_mul_sin_sq (σ := σ)).2] at md3tIm
-  have hd3_s2 : (fd3 σ / fkap σ) * (Real.sin (fth σ) : ℂ) ^ 2 =
-      -(2 * (((Real.sin (fth σ)) ^ 2 : ℝ) : ℂ)) - 2 * ((fkap σ * (Real.sin (fth σ) : ℂ)) * (Real.sin
-        (fth σ) : ℂ)) +
-      d3t * (Real.sin (fth σ) : ℂ) ^ 2 := by rw [fd3_div_fkap_eq]; push_cast; ring
-  have md3Re := ZIv.mem_add (ZIv.mem_sub
-      (ZIv.mem_neg (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleN hS (n := 2) (by norm_num) msth2))
-      (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleN hS (n := 2) (by norm_num) (ZIv.mem_mul hS mkRe_s msth)))
-      md3tRe
-  have hre3 : ((fd3 σ / fkap σ) * (Real.sin (fth σ) : ℂ) ^ 2).re =
-      -(2 * (Real.sin (fth σ)) ^ 2) - 2 * ((fkap σ * (Real.sin (fth σ) : ℂ)).re * Real.sin (fth σ))
-        +
-      (d3t * (Real.sin (fth σ) : ℂ) ^ 2).re := by
-    rw [hd3_s2]; simp only [Complex.add_re, Complex.sub_re, Complex.neg_re, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat]; ring
-  rw [← hre3] at md3Re
-  have md3Im := ZIv.mem_sub md3tIm
-      (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleN hS (n := 2) (by norm_num) (ZIv.mem_mul hS mkIm_s msth))
-  have him3 : ((fd3 σ / fkap σ) * (Real.sin (fth σ) : ℂ) ^ 2).im =
-      (d3t * (Real.sin (fth σ) : ℂ) ^ 2).im -
-      2 * ((fkap σ * (Real.sin (fth σ) : ℂ)).im * Real.sin (fth σ)) := by
-    rw [hd3_s2]; simp only [Complex.add_im, Complex.sub_im, Complex.neg_im, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat]; ring
-  rw [← him3] at md3Im
-  have md3n := ZIv.mem_cNorm hS md3Re md3Im
-  have hQ_s2_le : fQ σ * (Real.sin (fth σ)) ^ 2 ≤
-      (4 / 3 : ℝ) * ‖fd2 σ * (Real.sin (fth σ) : ℂ) ^ 2‖ +
-      ‖(fd3 σ / fkap σ) * (Real.sin (fth σ) : ℂ) ^ 2‖ + (4 / 3 : ℝ) * (Real.sin (fth σ)) ^ 2 := by
-    have h1 : fQ σ ≤ (4 / 3 : ℝ) * ‖fd2 σ‖ + ‖fd3 σ‖ / ‖fkap σ‖ + 4 / 3 := by
-      unfold fQ; split_ifs
-      · exact le_rfl
-      · have h2 := norm_nonneg (fd2 σ)
-        have h3 : 0 ≤ ‖fd3 σ‖ / ‖fkap σ‖ := div_nonneg (norm_nonneg _) (norm_nonneg _)
-        have h4 : ‖fd3 σ‖ / (2 * ‖fkap σ‖) = (1 / 2 : ℝ) * (‖fd3 σ‖ / ‖fkap σ‖) := by ring
-        linarith
-    have hmul := mul_le_mul_of_nonneg_right h1 (sq_nonneg (Real.sin (fth σ)))
-    have hn2 : ‖fd2 σ * (Real.sin (fth σ) : ℂ) ^ 2‖ = ‖fd2 σ‖ * (Real.sin (fth σ)) ^ 2 := by
-      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hsin_pos]
-    have hn3 : ‖(fd3 σ / fkap σ) * (Real.sin (fth σ) : ℂ) ^ 2‖ = ‖fd3 σ‖ / ‖fkap σ‖ * (Real.sin (fth
-      σ)) ^ 2 := by
-      rw [norm_mul, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hsin_pos]
-    linarith
-  have mQs2 : C.Qs2.Mem S ((4 / 3 : ℝ) * ‖fd2 σ * (Real.sin (fth σ) : ℂ) ^ 2‖ +
-      ‖(fd3 σ / fkap σ) * (Real.sin (fth σ) : ℂ) ^ 2‖ + (4 / 3 : ℝ) * (Real.sin (fth σ)) ^ 2) := by
-    refine ZIv.mem_add (ZIv.mem_add ?_ md3n) ?_
-    · simpa only [C, mkNegBoxCtx, Int.cast_ofNat] using ZIv.mem_scaleQ hS (by norm_num : (0 : ℤ) ≤
-      4) (by norm_num : (0 : ℤ) < 3) md2n
-    · simpa only [C, mkNegBoxCtx, Int.cast_ofNat] using ZIv.mem_scaleQ hS (by norm_num : (0 : ℤ) ≤
-      4) (by norm_num : (0 : ℤ) < 3) msth2
+  have mYZ_re := ZIv.mem_sub (hm mYre mZcre) (hm mdc mdcV)
+  have mYZ_im := ZIv.mem_add (hm mYre mdcV) (hm mdc mZcre)
+  have mF_re := ZIv.mem_add (hm mYZ_re mwre) (hm mYZ_im mwim)
+  have mF_im := ZIv.mem_sub (hm mYZ_im mwre) (hm mYZ_re mwim)
+  have mfac3 := boxCheck_mem_eq _ (hm (hm msR (ZIv.mem_sq hS mR)) (hm mR mdc))
+    (by ring : _ = fs (-a) * fR (-a) ^ 4 * fdc a)
+  have mden3 := sc 24 (ZIv.mem_sq hS mtau)
+  have md3n := boxCheck_cNorm hS (fd3 (-a) / fkap (-a) * (Real.sin (fth (-a)) : ℂ) ^ 2)
+    (ZIv.mem_add (ZIv.mem_sub (ZIv.mem_neg (sc 2 msth2)) (sc 2 (hm mkRe msth)))
+      (boxCheck_mem_eq _ (ZIv.mem_divPos hS hden3_lo (hm mfac3 mF_im) mden3) hd3.1.symm))
+    (ZIv.mem_sub (boxCheck_mem_eq _
+      (ZIv.mem_divPos hS hden3_lo (ZIv.mem_neg (hm mfac3 mF_re)) mden3) hd3.2.symm)
+      (sc 2 (hm mkIm msth)))
+    (by rw [fd3_div_fkap_eq]; exact boxCheck_d3_eq _ _ _)
+  have mQs2 := boxCheck_mem_eq ((4 / 3 * ‖fd2 (-a)‖ + ‖fd3 (-a)‖ / ‖fkap (-a)‖ + 4 / 3) *
+      Real.sin (fth (-a)) ^ 2)
+    (ZIv.mem_add (ZIv.mem_add (boxCheck_scaleQ hS 4 3 md2n) md3n) (boxCheck_scaleQ hS 4 3 msth2))
+    (by simp only [norm_mul, norm_div, norm_pow, Complex.norm_real,
+      Real.norm_of_nonneg hsin.le]; ring)
+  have hQ_le : fQ (-a) ≤ 4 / 3 * ‖fd2 (-a)‖ + ‖fd3 (-a)‖ / ‖fkap (-a)‖ + 4 / 3 := by
+    unfold fQ; split_ifs <;> linarith [norm_nonneg (fd2 (-a)),
+      div_nonneg (norm_nonneg (fd3 (-a))) (norm_nonneg (fkap (-a))),
+      div_mul_eq_div_div_swap ‖fd3 (-a)‖ 2 ‖fkap (-a)‖]
   -- Real-cut quantities KB², (KA/sin)², r1inv
-  have mr2inv : C.r2inv.Mem S (1 + fsu σ * (σ - fdr σ)) := by
-    have h1 : 1 + fsu σ * (σ - fdr σ) = 1 - (a + fdr a) / fsu a := by
-      rw [hsu, hdra]; dsimp only [a]; field_simp [hV_pos.ne']; ring
-    rw [h1]; exact ZIv.mem_sub mone (ZIv.mem_divPos hS hVlo (ZIv.mem_add ma mdr) mV)
-  have mdc2 : C.dc2.Mem S ((fdc a) ^ 2) := ZIv.mem_sq hS mdc
-  have mdenKB : C.denKB.Mem S (16 * (fdc a) ^ 2 * (1 + fsu σ * (σ - fdr σ))) :=
-    ZIv.mem_mul hS (by
-        simpa only [C, mkNegBoxCtx, Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 16) (by norm_num) mdc2) mr2inv
-  have mKB2 : C.KB2.Mem S ((fKB σ) ^ 2) := by
-    rw [fKB_sq_eq, hdca]
-    have hYeq : (fsu σ + σ) ^ 2 + (fdc a) ^ 2 = ((fsu a)⁻¹ - a) ^ 2 + (fdc a) ^ 2 := by
-      rw [hsu]; dsimp only [a]; ring
-    rw [hYeq]; exact ZIv.mem_divPos hS hdenKB_lo (ZIv.mem_mul hS mR mYsq) mdenKB
-  have hKB_nn_real : 0 ≤ fKB σ := by
-    unfold fKB; have := fym_pos σ; have := fu_pos σ; have := fg_zc_norm_pos σ; positivity
-  have hKB : fKB σ ≤ (KB_lim : ℝ) / 100 := by
-    have hsq := ZIv.mem_le_of_mul_le hS mKB2 (num := KB_lim * KB_lim) (den := 10000) (by norm_num)
-      hKB_chk
-    have hsq2 : (fKB σ) ^ 2 ≤ ((KB_lim : ℝ) / 100) ^ 2 := by push_cast at hsq; linarith
-    have hnn : 0 ≤ (KB_lim : ℝ) / 100 := div_nonneg (by exact_mod_cast hKB_nn) (by norm_num)
-    nlinarith only [hsq2, hKB_nn_real, hnn]
-  have msd2 := ZIv.mem_add (ZIv.mem_sq hS (ZIv.mem_sub mdr
-      (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num) ma))) mdc2
-  have hsd2_eq : (2 * σ + fdr σ) ^ 2 + (fdc a) ^ 2 = (fdr a - 2 * a) ^ 2 + (fdc a) ^ 2 := by
-    rw [hdra]; dsimp only [a]; ring
-  rw [← hsd2_eq] at msd2
-  have mKAs2 : C.KAs2.Mem S ((fKA σ / Real.sin (fth σ)) ^ 2) := by
-    rw [fKA_div_sin_eq, div_pow, mul_pow, Real.sq_sqrt (by positivity), hdca]
-    exact ZIv.mem_divPos hS hdc2_lo (ZIv.mem_mul hS mKB2 msd2) mdc2
-  have mdr_sub_a := ZIv.mem_divPos hS hdrpa_lo
-      (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num) mdelta)
-      (ZIv.mem_add mdr ma)
-  rw [← neg_dr_sub_eq ha0] at mdr_sub_a
-  have mr1inv : C.r1inv.Mem S (fr1 σ)⁻¹ := by
-    have h1 : (fr1 σ)⁻¹ = 1 + (fdr a - a) / fsu a := by
-      unfold fr1; rw [inv_inv, hsu, hdra]; dsimp only [a]; field_simp [hV_pos.ne']; ring
-    rw [h1]; exact ZIv.mem_add mone (ZIv.mem_divPos hS hVlo mdr_sub_a mV)
-  have hKA_nn_real : 0 ≤ fKA σ := by
-    unfold fKA; have := fym_pos σ; have := fu_pos σ; have := fg_zc_norm_pos σ; have := fr1_pos σ;
-      positivity
-  refine ⟨hfA, hKB, ?_, ?_⟩
-  · intro hm0
-    simp only [hm0, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hokQ hokReal
-    rcases hokQ with ⟨hsth2_lo, hQ_chk⟩
-    rcases hokReal with ⟨⟨hKA_chk, hrl_chk⟩, hrh_chk⟩
-    have hQ : fQ σ ≤ (Q_lim : ℝ) / 10 := by
-      have mQ_ub := ZIv.mem_divPos hS hsth2_lo mQs2 msth2
-      have hle : fQ σ ≤ ((4 / 3 : ℝ) * ‖fd2 σ * (Real.sin (fth σ) : ℂ) ^ 2‖ +
-          ‖(fd3 σ / fkap σ) * (Real.sin (fth σ) : ℂ) ^ 2‖ +
-          (4 / 3 : ℝ) * (Real.sin (fth σ)) ^ 2) / (Real.sin (fth σ)) ^ 2 :=
-        (le_div_iff₀ (sq_pos_of_pos hsin_pos)).mpr hQ_s2_le
-      exact le_trans hle (ZIv.mem_le_of_mul_le hS mQ_ub (by norm_num : (0 : ℤ) < 10) hQ_chk)
-    have hKA : fKA σ ≤ (KA_lim : ℝ) / 100 := by
-      have mKA2 := ZIv.mem_mul hS mKAs2 msth2
-      have h1 : (fKA σ / Real.sin (fth σ)) ^ 2 * (Real.sin (fth σ)) ^ 2 = (fKA σ) ^ 2 := by
-        field_simp [hsin_pos.ne']
-      rw [h1] at mKA2
-      have hsq := ZIv.mem_le_of_mul_le hS mKA2 (num := KA_lim * KA_lim) (den := 10000) (by norm_num)
-        hKA_chk
-      have hsq2 : (fKA σ) ^ 2 ≤ ((KA_lim : ℝ) / 100) ^ 2 := by push_cast at hsq; linarith
-      have hnn : 0 ≤ (KA_lim : ℝ) / 100 := div_nonneg (by exact_mod_cast hKA_nn) (by norm_num)
-      nlinarith only [hsq2, hKA_nn_real, hnn]
-    have mRr1 := ZIv.mem_mul hS mR mr1inv
-    rw [← div_eq_mul_inv] at mRr1
-    exact ⟨hQ, hKA, ZIv.ge_of_mul_le hS mRr1 (by norm_num : (0 : ℤ) < 1000) hrl_chk,
-      ZIv.mem_le_of_mul_le hS mRr1 (by norm_num : (0 : ℤ) < 1000) hrh_chk⟩
-  · intro hm0
-    simp only [hm0, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hokQ hokReal
-    rcases hokReal with ⟨⟨⟨hden_g_lo, hKA_chk⟩, hgl_chk⟩, hgh_chk⟩
-    have hQ : fQ σ ≤ ((Q2_lim : ℝ) / 100) / (Real.sin (fth σ)) ^ 2 + ((Q1_lim : ℝ) / 100) / Real.sin
-      (fth σ) := by
-      have mrhs := ZIv.mem_add (ZIv.mem_constQ hS (num := Q2_lim) (by norm_num : (0 : ℤ) < 100))
-        (ZIv.mem_scaleQ hS hQ1_nn (by norm_num : (0 : ℤ) < 100) msth)
-      have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
-      have hhi_le : (C.Qs2.hi : ℝ) / (S : ℝ) ≤
-          (((ZIv.constQ S Q2_lim 100).add (C.sth.scaleQ Q1_lim 100)).lo : ℝ) / (S : ℝ) :=
-        div_le_div_of_nonneg_right (by exact_mod_cast hokQ) hSR.le
-      have hle : fQ σ * (Real.sin (fth σ)) ^ 2 ≤ (Q2_lim : ℝ) / 100 + ((Q1_lim : ℝ) / 100) *
-        Real.sin (fth σ) := by
-        have h1 := le_trans hQ_s2_le (le_trans mQs2.2 (le_trans hhi_le mrhs.1))
-        simpa using h1
-      have hRHS : ((Q2_lim : ℝ) / 100) / (Real.sin (fth σ)) ^ 2 + ((Q1_lim : ℝ) / 100) / Real.sin
-        (fth σ) =
-          ((Q2_lim : ℝ) / 100 + ((Q1_lim : ℝ) / 100) * Real.sin (fth σ)) / (Real.sin (fth σ)) ^ 2 :=
-            by
-        field_simp [hsin_pos.ne']
-      rw [hRHS, le_div_iff₀ (sq_pos_of_pos hsin_pos)]; exact hle
-    have hKA : fKA σ ≤ ((KA_lim : ℝ) / 100) * Real.sin (fth σ) := by
-      have hsq := ZIv.mem_le_of_mul_le hS mKAs2 (num := KA_lim * KA_lim) (den := 10000) (by
-        norm_num) hKA_chk
-      have hsq2 : (fKA σ / Real.sin (fth σ)) ^ 2 ≤ ((KA_lim : ℝ) / 100) ^ 2 := by
-        push_cast at hsq; linarith
-      have hnn : 0 ≤ (KA_lim : ℝ) / 100 := div_nonneg (by exact_mod_cast hKA_nn) (by norm_num)
-      have hdiv : fKA σ / Real.sin (fth σ) ≤ (KA_lim : ℝ) / 100 :=
-        by nlinarith only [hsq2, div_nonneg hKA_nn_real hsin_pos.le, hnn]
-      exact (div_le_iff₀ hsin_pos).mp hdiv
-    have hgap_eq : (1 - fR σ / fr1 σ) / Real.sin (fth σ) =
-        (2 * (2 * a - fdr a) + (fsu a)⁻¹ * (2 * (a * fdr a) + 2 * ftau a + 4)) /
-          (fdc a * ((fR σ)⁻¹ + (fr1 σ)⁻¹)) := by
-      have hden1 : (fR σ)⁻¹ + (fr1 σ)⁻¹ ≠ 0 := (add_pos (inv_pos.mpr (fR_pos σ)) (inv_pos.mpr
-        (fr1_pos σ))).ne'
-      have hden2 : fr1 σ + fR σ ≠ 0 := (add_pos (fr1_pos σ) (fR_pos σ)).ne'
-      have h1 : (1 - fR σ / fr1 σ) / Real.sin (fth σ) =
-          (((fR σ)⁻¹ ^ 2 - (fr1 σ)⁻¹ ^ 2) * fsu a) / (fdc a * ((fR σ)⁻¹ + (fr1 σ)⁻¹)) := by
-        rw [sin_fth, hsu, hdca]
-        have hdiff : (fR σ)⁻¹ ^ 2 - (fr1 σ)⁻¹ ^ 2 = ((fR σ)⁻¹ - (fr1 σ)⁻¹) * ((fR σ)⁻¹ + (fr1 σ)⁻¹)
-          := by ring
-        rw [hdiff]
-        field_simp [(fR_pos σ).ne', (fr1_pos σ).ne', (fdc_pos a).ne', hV_pos.ne', hden1, hden2]
-      have h2 : ((fR σ)⁻¹ ^ 2 - (fr1 σ)⁻¹ ^ 2) * fsu a =
-          2 * (2 * a - fdr a) + (fsu a)⁻¹ * (2 * (a * fdr a) + 2 * ftau a + 4) := by
-        rw [fR_inv_sq, show (fr1 σ)⁻¹ = 1 + fsu σ * (σ + fdr σ) by unfold fr1; exact inv_inv _, hsu,
-          hdra, hdca]
-        have hdc2 := fdc_sq a; have hdr2 := fdr_sq a
-        have hexp : (1 - (fsu a)⁻¹ * σ) ^ 2 + ((fsu a)⁻¹ * fdc a) ^ 2 - (1 + (fsu a)⁻¹ * (σ + fdr
-          a)) ^ 2 =
-            (fsu a)⁻¹ * (2 * (2 * a - fdr a)) + ((fsu a)⁻¹) ^ 2 * (2 * a * fdr a + (fdc a) ^ 2 -
-              (fdr a) ^ 2) := by
-          dsimp only [a]; ring
-        rw [hexp, hdc2, hdr2]; field_simp [hV_pos.ne']; ring
-      rw [h1, h2]
-    have m2a : (C.a.scaleQ 2 1).Mem S (2 * a) := by
-      simpa only [C, mkNegBoxCtx, Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num) ma
-    have m2a_dr : ((C.a.scaleQ 2 1).sub C.dr |>.scaleQ 2 1).Mem S (2 * (2 * a - fdr a)) := by
-      simpa only [C, mkNegBoxCtx, Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num)
-        (ZIv.mem_sub m2a mdr)
-    have m2adr : ((C.a.mul S C.dr).scaleQ 2 1).Mem S (2 * (a * fdr a)) := by
-      simpa only [C, mkNegBoxCtx, Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num)
-        (ZIv.mem_mul hS ma mdr)
-    have m2tau : (C.tau.scaleQ 2 1).Mem S (2 * ftau a) := by
-      simpa only [C, mkNegBoxCtx, Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num)
-        mtau
-    have mnum_g := ZIv.mem_add m2a_dr
-      (ZIv.mem_mul hS minvV (ZIv.mem_add (ZIv.mem_add m2adr m2tau) (by
-          simpa using
-            ZIv.mem_const hS 4)))
-    have mden_g := ZIv.mem_mul hS mdc (ZIv.mem_add mRinv mr1inv)
-    have mgap_s := ZIv.mem_divPos hS hden_g_lo mnum_g mden_g
-    rw [← hgap_eq] at mgap_s
-    have hgl := (le_div_iff₀ hsin_pos).mp (ZIv.ge_of_mul_le hS mgap_s (by norm_num : (0 : ℤ) < 1000)
-      hgl_chk)
-    have hgh := (div_le_iff₀ hsin_pos).mp (ZIv.mem_le_of_mul_le hS mgap_s (by norm_num : (0 : ℤ) <
-      1000) hgh_chk)
-    exact ⟨hQ, hKA, hgl, hgh⟩
+  have mr2inv := boxCheck_mem_eq (1 + fsu (-a) * (-a - fdr (-a)))
+    (ZIv.mem_sub mone (ZIv.mem_divPos hS hVlo (ZIv.mem_add ma mdr) mV))
+    (by rw [hsu, fdr_neg]; ring)
+  have mdc2 := ZIv.mem_sq hS mdc
+  have mKB2 := boxCheck_mem_eq (fKB (-a) ^ 2)
+    (ZIv.mem_divPos hS hdenKB_lo (hm mR mYsq) (hm (sc 16 mdc2) mr2inv))
+    (by rw [fKB_sq_eq, hsu, fdc_neg]; ring)
+  have hKB := boxCheck_le_of_sq hS hKB_nn (by unfold fKB; have := fu_pos (-a); positivity)
+    mKB2 hKB_chk
+  have mKAs2 := boxCheck_mem_eq ((fKA (-a) / Real.sin (fth (-a))) ^ 2)
+    (ZIv.mem_divPos hS hdc2_lo (hm mKB2 (ZIv.mem_add (ZIv.mem_sq hS (ZIv.mem_sub mdr (sc 2 ma)))
+      mdc2)) mdc2)
+    (by rw [fKA_div_sin_eq, div_pow, mul_pow, Real.sq_sqrt (by positivity), fdc_neg, fdr_neg]; ring)
+  have mr1inv := boxCheck_mem_eq (fr1 (-a))⁻¹ (ZIv.mem_add mone (ZIv.mem_divPos hS hVlo
+    (boxCheck_mem_eq _ (ZIv.mem_divPos hS hdrpa_lo (sc 2 mdelta) (ZIv.mem_add mdr ma))
+      (neg_dr_sub_eq (by linarith)).symm) mV))
+    (by unfold fr1; rw [inv_inv, hsu, fdr_neg]; ring)
+  have hKA_nn_real : 0 ≤ fKA (-a) := by
+    unfold fKA; have := fu_pos (-a); have := fr1_pos (-a); positivity
+  refine ⟨hfA, hKB, fun hm0 => ?_, fun hm0 => ?_⟩
+  · simp only [hm0, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hokQ hokReal
+    obtain ⟨⟨hsth2_lo, hQ_chk⟩, ⟨hKA_chk, hrl_chk⟩, hrh_chk⟩ := And.intro hokQ hokReal
+    have hQ := ZIv.mem_le_of_mul_le hS (ZIv.mem_divPos hS hsth2_lo mQs2 msth2) (by norm_num) hQ_chk
+    rw [mul_div_cancel_right₀ _ (pow_pos hsin 2).ne'] at hQ
+    have mRr1 := boxCheck_mem_eq _ (hm mR mr1inv) (div_eq_mul_inv _ _).symm
+    exact ⟨hQ_le.trans hQ, boxCheck_le_of_sq hS hKA_nn hKA_nn_real
+      (boxCheck_mem_eq _ (hm mKAs2 msth2) (by field_simp)) hKA_chk,
+      ZIv.ge_of_mul_le hS mRr1 (by norm_num) hrl_chk,
+      ZIv.mem_le_of_mul_le hS mRr1 (by norm_num) hrh_chk⟩
+  · simp only [hm0, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hokQ hokReal
+    obtain ⟨⟨⟨hden_g_lo, hKA_chk⟩, hgl_chk⟩, hgh_chk⟩ := hokReal
+    have hQ := mQs2.2.trans ((div_le_div_of_nonneg_right (by exact_mod_cast hokQ)
+      (Nat.cast_nonneg S)).trans (ZIv.mem_add (ZIv.mem_constQ hS (num := Q2_lim)
+        (by norm_num : (0 : ℤ) < 100)) (ZIv.mem_scaleQ hS hQ1_nn (by norm_num : (0 : ℤ) < 100)
+        msth)).1)
+    push_cast at hQ
+    have key : 2 * (2 * a - fdr a) + (fsu a)⁻¹ * (2 * (a * fdr a) + 2 * ftau a + 4) =
+        fsu a * ((fR (-a))⁻¹ ^ 2 - (fr1 (-a))⁻¹ ^ 2) := by
+      unfold fr1; rw [fR_inv_sq, inv_inv, hsu, fdr_neg, fdc_neg]
+      linear_combination (fsu a)⁻¹ * (fdr_sq a - fdc_sq a) - (4 * a - 2 * fdr a +
+        (fsu a)⁻¹ * (a ^ 2 + fdc a ^ 2 - (fdr a - a) ^ 2)) * mul_inv_cancel₀ hV.ne'
+    have mgap := boxCheck_mem_eq ((1 - fR (-a) / fr1 (-a)) / Real.sin (fth (-a)))
+      (boxCheck_mem_eq _ (ZIv.mem_divPos hS hden_g_lo
+        (ZIv.mem_add (sc 2 (ZIv.mem_sub (sc 2 ma) mdr))
+          (hm minvV (ZIv.mem_add (ZIv.mem_add (sc 2 (hm ma mdr)) (sc 2 mtau))
+            (boxCheck_const hS 4))))
+        (hm mdc (ZIv.mem_add mRinv mr1inv))) (congrArg (· / _) key))
+      (by
+        rw [sin_fth, hsu, fdc_neg]
+        field_simp [(fR_pos (-a)).ne', (fr1_pos (-a)).ne', (fdc_pos a).ne',
+          (add_pos (fr1_pos (-a)) (fR_pos (-a))).ne']
+        ring)
+    refine ⟨?_, (div_le_iff₀ hsin).1 (boxCheck_le_of_sq hS hKA_nn (div_nonneg hKA_nn_real hsin.le)
+      mKAs2 hKA_chk), (le_div_iff₀ hsin).1 (ZIv.ge_of_mul_le hS mgap (by norm_num) hgl_chk),
+      (div_le_iff₀ hsin).1 (ZIv.mem_le_of_mul_le hS mgap (by norm_num) hgh_chk)⟩
+    refine hQ_le.trans (((le_div_iff₀ (pow_pos hsin 2)).2 hQ).trans_eq ?_)
+    field_simp
 
 /-! ### 3. Positive-`σ` Box Identities, `posBoxCheckZ` & Soundness (`σ ≥ 0`) -/
 
@@ -1435,7 +1180,9 @@ theorem posBoxCheckZ_sound {S : ℕ} (hS : 0 < S) {mode : ℕ}
       (rl_lim : ℝ) / 1000 ≤ fR σ / fr1 σ ∧ fR σ / fr1 σ ≤ (rh_lim : ℝ) / 1000) ∧
     (mode = 1 →
       ((gR_lim : ℝ) / 100) * Real.sin (2 * Real.pi / 3 - fth σ) ≤ 1 - fR σ / fr1 σ) := by
-  have hsu_pos : 0 < fsu σ := fsu_pos σ
+  have hV := fsu_pos σ
+  have hm := @ZIv.mem_mul S hS
+  have sc := @boxCheck_scale S hS
   rcases hB with ⟨msig, mtau, mc, msu, mdr, mdc⟩
   set C := mkPosBoxCtx S B
   unfold posBoxCheckZ at hchk
@@ -1443,310 +1190,143 @@ theorem posBoxCheckZ_sound {S : ℕ} (hS : 0 < S) {mode : ℕ}
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk
   rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hsulo, hRslo⟩, hRinvlo⟩, hYsqlo⟩, hden_d_lo⟩, hdrps_lo⟩,
     hden1_lo⟩, hden2_lo⟩, hden3M_lo⟩, hsub_lo⟩, hM0_chk⟩, hokAQ⟩, hokGap⟩
-  have mst : C.st.Mem S (Real.sqrt (ftau σ)) := ZIv.mem_sqrtPos hS (ftau_pos σ).le mtau
-  have mone : (ZIv.const S 1).Mem S (1 : ℝ) := by simpa using ZIv.mem_const hS 1
-  have minv_su : C.inv_su.Mem S (fsu σ)⁻¹ := by
-    simpa [C, mkPosBoxCtx, one_div] using ZIv.mem_divPos hS hsulo mone msu
-  have ms_div_su : C.s_div_su.Mem S (fs σ / fsu σ) := by
-    rw [fs_div_fsu, mul_assoc]
-    simpa only [C, mkPosBoxCtx, Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num)
-      (ZIv.mem_mul hS mtau mst)
-  set Rs : ℝ := (fR σ)⁻¹ / fsu σ
-  have hRs_pos : 0 < Rs := div_pos (inv_pos.mpr (fR_pos σ)) hsu_pos
-  have mRs : C.Rs.Mem S Rs := by
-    set wR : ℂ := (((fsu σ)⁻¹ - σ : ℝ) : ℂ) + (fdc σ : ℂ) * Complex.I
-    have hw_re : wR.re = (fsu σ)⁻¹ - σ := by
-      dsimp only [wR]; simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
-        Complex.ofReal_im, Complex.I_im]; ring
-    have hw_im : wR.im = fdc σ := by
-      dsimp only [wR]; simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.I_re,
-        Complex.ofReal_re, Complex.I_im]; ring
-    have hRs_eq : Rs = ‖wR‖ := by
-      have hsq : Rs ^ 2 = ‖wR‖ ^ 2 := by
-        dsimp only [Rs]; rw [div_pow, fR_inv_sq, Complex.sq_norm, Complex.normSq_apply, hw_re,
-          hw_im]
-        field_simp [hsu_pos.ne']
-      nlinarith only [hsq, hRs_pos, norm_nonneg wR]
-    rw [hRs_eq]
-    exact ZIv.mem_cNorm hS (by rw [hw_re]; exact ZIv.mem_sub minv_su msig) (by rw [hw_im]; exact
-      mdc)
-  have mRinv : C.Rinv.Mem S (fR σ)⁻¹ := by
-    have h1 : fsu σ * Rs = (fR σ)⁻¹ := by dsimp only [Rs]; field_simp [hsu_pos.ne']
-    rw [← h1]; exact ZIv.mem_mul hS msu mRs
-  have mR : C.R.Mem S (fR σ) := by
-    have h1 : (1 : ℝ) / (fR σ)⁻¹ = fR σ := by rw [one_div, inv_inv]
-    rw [← h1]; exact ZIv.mem_divPos hS hRinvlo mone mRinv
-  have mYre : C.Yre.Mem S (fsu σ + σ) := ZIv.mem_add msu msig
-  have mYsq : C.Ysq.Mem S ((fsu σ + σ) ^ 2 + (fdc σ) ^ 2) := ZIv.mem_add (ZIv.mem_sq hS mYre)
-    (ZIv.mem_sq hS mdc)
-  have mden_d : C.den_d.Mem S (4 * (fc σ + ftau σ + 1 / 2)) := by
-    simpa only [C, mkPosBoxCtx, Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 4) (by norm_num)
-      (ZIv.mem_add (ZIv.mem_add mc mtau) (by
-          simpa only [Int.cast_one, Int.cast_ofNat] using
-            ZIv.mem_constQ hS (num := 1) (by norm_num : (0 : ℤ) < 2)))
-  have mdelta : C.delta.Mem S (fc σ - ftau σ - 1 / 2) := by
-    rw [neg_delta_eq σ]
-    exact ZIv.mem_divPos hS hden_d_lo (by simpa only [Int.cast_ofNat] using ZIv.mem_const hS 3)
-      mden_d
-  have mdr_sub_s : C.dr_sub_s.Mem S (fdr σ - σ) := by
-    rw [neg_dr_sub_eq hσ0]
-    exact ZIv.mem_divPos hS hdrps_lo
-      (by
-          simpa only [C, mkPosBoxCtx, Int.cast_ofNat] using
-            ZIv.mem_scaleN hS (n := 2) (by norm_num) mdelta)
-      (ZIv.mem_add mdr msig)
-  have mr2_raw : C.r2_raw.Mem S (1 + fsu σ * (σ - fdr σ)) := by
-    have h1 : 1 + fsu σ * (σ - fdr σ) = 1 - fsu σ * (fdr σ - σ) := by ring
-    rw [h1]; exact ZIv.mem_sub mone (ZIv.mem_mul hS msu mdr_sub_s)
-  have mr2inv : (if mode = 1 then ({ lo := max C.r2_raw.lo (zDivLo (235 * (S : ℤ)) 1000), hi :=
-    C.r2_raw.hi } : ZIv) else C.r2_raw).Mem S
-      (1 + fsu σ * (σ - fdr σ)) := by
+  have mone : (ZIv.const S 1).Mem S 1 := by simpa using ZIv.mem_const hS 1
+  have minv_su := boxCheck_mem_eq _ (ZIv.mem_divPos hS hsulo mone msu) (one_div (fsu σ))
+  have ms_div_su := boxCheck_mem_eq (2 * ftau σ * √(ftau σ))
+    (sc 2 (hm mtau (ZIv.mem_sqrtPos hS (ftau_pos σ).le mtau))) (mul_assoc _ _ _).symm
+  have hRs2 : ((fR σ)⁻¹ / fsu σ) ^ 2 = ((fsu σ)⁻¹ - σ) ^ 2 + fdc σ ^ 2 := by
+    rw [div_pow, fR_inv_sq]; field_simp
+  have mRs := boxCheck_sqrt hS ((fR σ)⁻¹ / fsu σ)
+    (ZIv.mem_add (ZIv.mem_sq hS (ZIv.mem_sub minv_su msig)) (ZIv.mem_sq hS mdc))
+    (div_pos (inv_pos.2 (fR_pos σ)) hV).le hRs2
+  have mR := boxCheck_mem_eq (fR σ) (ZIv.mem_divPos hS hRinvlo mone
+    (boxCheck_mem_eq (fR σ)⁻¹ (hm msu mRs) (by field_simp))) (by simp)
+  have mYre := ZIv.mem_add msu msig
+  have mYsq := ZIv.mem_add (ZIv.mem_sq hS mYre) (ZIv.mem_sq hS mdc)
+  have mdelta := boxCheck_mem_eq _ (ZIv.mem_divPos hS hden_d_lo (boxCheck_const hS 3)
+    (sc 4 (ZIv.mem_add (ZIv.mem_add mc mtau) (boxCheck_constQ hS 1 2)))) (neg_delta_eq σ).symm
+  have mdr_sub_s := boxCheck_mem_eq _ (ZIv.mem_divPos hS hdrps_lo (sc 2 mdelta)
+    (ZIv.mem_add mdr msig)) (neg_dr_sub_eq hσ0).symm
+  have mr2_raw := boxCheck_mem_eq (1 + fsu σ * (σ - fdr σ))
+    (ZIv.mem_sub mone (hm msu mdr_sub_s)) (by ring)
+  have mr2inv : (if mode = 1 then (⟨max C.r2_raw.lo (zDivLo (235 * (S : ℤ)) 1000), C.r2_raw.hi⟩ :
+      ZIv) else C.r2_raw).Mem S (1 + fsu σ * (σ - fdr σ)) := by
     split_ifs with hm1
     · refine ⟨?_, mr2_raw.2⟩
-      have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
-      rw [div_le_iff₀ hSR]
-      simp only [Int.cast_max, max_le_iff]
-      refine ⟨(div_le_iff₀ hSR).mp mr2_raw.1, ?_⟩
+      have hSR : (0 : ℝ) < S := Nat.cast_pos.mpr hS
       have hz := zDivLo_le (x := 235 * (S : ℤ)) (d := 1000) (by norm_num)
       push_cast at hz
-      have hlb := hmode_r2 hm1
-      nlinarith only [hz, hlb, hSR]
+      rw [div_le_iff₀ hSR, Int.cast_max, max_le_iff]
+      exact ⟨(div_le_iff₀ hSR).mp mr2_raw.1, by nlinarith [hmode_r2 hm1]⟩
     · exact mr2_raw
-  have msub_sd : C.sub_sd.Mem S (fsu σ - σ - fdr σ) := ZIv.mem_sub (ZIv.mem_sub msu msig) mdr
-  have hsub_pos : 0 < fsu σ - σ - fdr σ := by
-    have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
-    have h1 : (0 : ℝ) < (C.sub_sd.lo : ℝ) / (S : ℝ) := div_pos (by exact_mod_cast hsub_lo) hSR
-    linarith [msub_sd.1]
-  have mdc2 : C.dc2.Mem S ((fdc σ) ^ 2) := ZIv.mem_sq hS mdc
-  have msd2 : C.sd2.Mem S ((2 * σ + fdr σ) ^ 2 + (fdc σ) ^ 2) :=
-    ZIv.mem_add (ZIv.mem_sq hS (ZIv.mem_add (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 2) (by norm_num) msig) mdr)) mdc2
-  set r1s : ℝ := (fr1 σ)⁻¹ / fsu σ
-  have hr1s_eq : r1s = (fsu σ)⁻¹ + σ + fdr σ := by
-    dsimp only [r1s]; unfold fr1; rw [inv_inv]; field_simp [hsu_pos.ne']; ring
-  have mr1s : C.r1s.Mem S r1s := by rw [hr1s_eq]; exact ZIv.mem_add (ZIv.mem_add minv_su msig) mdr
+  have msub_sd := ZIv.mem_sub (ZIv.mem_sub msu msig) mdr
+  have mdc2 := ZIv.mem_sq hS mdc
+  have hr1s : (fr1 σ)⁻¹ / fsu σ = (fsu σ)⁻¹ + σ + fdr σ := by
+    unfold fr1; rw [inv_inv]; field_simp; ring
+  have mr1s := boxCheck_mem_eq _ (ZIv.mem_add (ZIv.mem_add minv_su msig) mdr) hr1s.symm
   -- M0/2 bound
   have hM0_nn_real : 0 ≤ fM0 σ / 2 := by
     unfold fM0
-    have h1 : 0 < fs σ * fr1 σ - 1 := by
-      have h2 := mul_lt_mul_of_pos_left (inv_fs_lt_fr1 σ) (fs_pos σ)
-      rw [mul_inv_cancel₀ (fs_pos σ).ne'] at h2; linarith
-    have := fu_pos σ; have := fg_zc_norm_pos σ; have := fs_pos σ; positivity
-  have mf1 := ZIv.mem_divPos hS hden1_lo (ZIv.mem_sq hS ms_div_su) (ZIv.mem_mul hS msu (ZIv.mem_mul
-    hS mRs (ZIv.mem_sq hS mRs)))
-  have mf2 := ZIv.mem_divPos hS hden2_lo mYsq (ZIv.mem_sq hS msub_sd)
-  have mf3 := ZIv.mem_divPos hS hden3M_lo msd2
-    (ZIv.mem_mul hS (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 16) (by norm_num) mdc2) mr2inv)
-  have mM0h2 := ZIv.mem_mul hS (ZIv.mem_mul hS mf1 mf2) mf3
-  have hM0_eq : (fs σ / fsu σ) ^ 2 / (fsu σ * (Rs * Rs ^ 2)) *
-      (((fsu σ + σ) ^ 2 + (fdc σ) ^ 2) / (fsu σ - σ - fdr σ) ^ 2) *
-      (((2 * σ + fdr σ) ^ 2 + (fdc σ) ^ 2) / (16 * (fdc σ) ^ 2 * (1 + fsu σ * (σ - fdr σ)))) =
-      (fM0 σ / 2) ^ 2 := by
-    rw [fM0_half_sq_eq, fKB_sq_eq]
-    have hR_eq : fR σ = (fsu σ * Rs)⁻¹ := by
-      dsimp only [Rs]; field_simp [hsu_pos.ne', (fR_pos σ).ne']
-    rw [hR_eq]
-    field_simp [hsu_pos.ne', hRs_pos.ne', hsub_pos.ne', (fdc_pos σ).ne', (fr2_inv_pos σ).ne']
-  rw [hM0_eq] at mM0h2
-  have hM0 : fM0 σ / 2 ≤ (M0_lim : ℝ) / 100 := by
-    have hsq := ZIv.mem_le_of_mul_le hS mM0h2 (num := M0_lim * M0_lim) (den := 10000) (by norm_num)
-      hM0_chk
-    have hsq2 : (fM0 σ / 2) ^ 2 ≤ ((M0_lim : ℝ) / 100) ^ 2 := by push_cast at hsq; linarith
-    have hnn : 0 ≤ (M0_lim : ℝ) / 100 := div_nonneg (by exact_mod_cast hM0_nn) (by norm_num)
-    nlinarith only [hsq2, hM0_nn_real, hnn]
-  refine ⟨hM0, ?_, ?_⟩
-  · intro hm0
-    simp only [hm0, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq,
+    have h1 := mul_lt_mul_of_pos_left (inv_fs_lt_fr1 σ) (fs_pos σ)
+    rw [mul_inv_cancel₀ (fs_pos σ).ne'] at h1
+    have := sub_pos.2 h1; have := fu_pos σ; have := fs_pos σ; positivity
+  have mM0h2 := boxCheck_mem_eq ((fM0 σ / 2) ^ 2) (hm (hm
+    (ZIv.mem_divPos hS hden1_lo (ZIv.mem_sq hS ms_div_su) (hm msu (hm mRs (ZIv.mem_sq hS mRs))))
+    (ZIv.mem_divPos hS hden2_lo mYsq (ZIv.mem_sq hS msub_sd)))
+    (ZIv.mem_divPos hS hden3M_lo (ZIv.mem_add (ZIv.mem_sq hS (ZIv.mem_add (sc 2 msig) mdr)) mdc2)
+      (hm (sc 16 mdc2) mr2inv))) (by
+    rw [fM0_half_sq_eq, fKB_sq_eq, ← fs_div_fsu]
+    field_simp [(boxCheck_pos hS hsub_lo msub_sd).ne', (fdc_pos σ).ne', (fr2_inv_pos σ).ne',
+      (fR_pos σ).ne']
+    ring)
+  refine ⟨boxCheck_le_of_sq hS hM0_nn hM0_nn_real mM0h2 hM0_chk, fun hm0 => ?_, fun hm1 => ?_⟩
+  · simp only [hm0, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq,
       show ¬ (0 = 1) by decide] at hokAQ hokGap
-    rcases hokAQ with ⟨⟨⟨hdenT_lo, hden3_lo⟩, hA_chk⟩, hQ_chk⟩
-    rcases hokGap with ⟨hrl_chk, hrh_chk⟩
-    have mwre := ZIv.mem_neg (ZIv.mem_add (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_constQ hS (num := 3) (by norm_num : (0 : ℤ) < 2)) mdelta)
-    have mwim := ZIv.mem_mul hS msig mdc
-    have mkRe := ZIv.mem_divPos hS hYsqlo (ZIv.mem_mul hS ms_div_su mYre) mYsq
-    rw [fs_div_fsu, ← (pos_kap_re_im σ).1] at mkRe
-    have mkIm := ZIv.mem_divPos hS hYsqlo (ZIv.mem_neg (ZIv.mem_mul hS ms_div_su mdc)) mYsq
-    rw [fs_div_fsu, ← (pos_kap_re_im σ).2] at mkIm
-    have myw_re := ZIv.mem_sub (ZIv.mem_mul hS mYre mwre) (ZIv.mem_mul hS mdc mwim)
-    have myw_im := ZIv.mem_add (ZIv.mem_mul hS mYre mwim) (ZIv.mem_mul hS mdc mwre)
-    have mdenT := ZIv.mem_mul hS (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 3) (by norm_num) mdc) mYsq
-    have mTRe := ZIv.mem_divPos hS hdenT_lo (ZIv.mem_neg (ZIv.mem_mul hS (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 2) (by norm_num) mtau) myw_im)) mdenT
-    rw [← (pos_T0_re_im σ).1] at mTRe
-    have mTIm := ZIv.mem_divPos hS hdenT_lo (ZIv.mem_neg (ZIv.mem_mul hS (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 2) (by norm_num) mtau) myw_re)) mdenT
-    rw [← (pos_T0_re_im σ).2] at mTIm
-    have md1Re := ZIv.mem_add (ZIv.mem_sub (by
-        simpa only [Int.cast_neg, Int.cast_ofNat] using
-          ZIv.mem_const hS (-2))
-      (by
-          simpa only [Int.cast_one, Int.cast_ofNat] using
-            ZIv.mem_scaleQ hS (num := 1) (den := 2) (by norm_num) (by norm_num) mkRe))
-      (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleQ hS (num := 3) (den := 2) (by norm_num) (by norm_num) mTRe)
-    have hre1 : (fd1 σ).re = -2 - (1 / 2 : ℝ) * (fkap σ).re + (3 / 2 : ℝ) * (fT0 σ).re := by
-      rw [fd1_eq_T0]; simp only [Complex.add_re, Complex.sub_re, Complex.neg_re,
-        Complex.div_ofNat_re,
-        Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, Complex.div_ofNat_im]; ring
-    rw [← hre1] at md1Re
-    have md1Im := ZIv.mem_sub
-      (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleQ hS (num := 3) (den := 2) (by norm_num) (by norm_num) mTIm)
-      (by
-          simpa only [Int.cast_one, Int.cast_ofNat] using
-            ZIv.mem_scaleQ hS (num := 1) (den := 2) (by norm_num) (by norm_num) mkIm)
-    have him1 : (fd1 σ).im = (3 / 2 : ℝ) * (fT0 σ).im - (1 / 2 : ℝ) * (fkap σ).im := by
-      rw [fd1_eq_T0]; simp only [Complex.add_im, Complex.sub_im, Complex.neg_im,
-        Complex.div_ofNat_im,
-        Complex.mul_im, Complex.re_ofNat, Complex.im_ofNat, Complex.div_ofNat_re]; ring
-    rw [← him1] at md1Im
+    obtain ⟨⟨⟨⟨hdenT_lo, hden3_lo⟩, hA_chk⟩, hQ_chk⟩, hrl_chk, hrh_chk⟩ := And.intro hokAQ hokGap
+    have mwre := ZIv.mem_neg (ZIv.mem_add (boxCheck_constQ hS 3 2) mdelta)
+    have mwim := hm msig mdc
+    have hk := pos_kap_re_im σ
+    have hT := pos_T0_re_im σ
+    have hd3 := pos_d3t_re_im σ
+    have mkRe := boxCheck_mem_eq _
+      (ZIv.mem_divPos hS hYsqlo (hm ms_div_su mYre) mYsq) hk.1.symm
+    have mkIm := boxCheck_mem_eq _
+      (ZIv.mem_divPos hS hYsqlo (ZIv.mem_neg (hm ms_div_su mdc)) mYsq) hk.2.symm
+    have myw_re := ZIv.mem_sub (hm mYre mwre) (hm mdc mwim)
+    have myw_im := ZIv.mem_add (hm mYre mwim) (hm mdc mwre)
+    have mdenT := hm (sc 3 mdc) mYsq
+    have mTRe := boxCheck_mem_eq _
+      (ZIv.mem_divPos hS hdenT_lo (ZIv.mem_neg (hm (sc 2 mtau) myw_im)) mdenT) hT.1.symm
+    have mTIm := boxCheck_mem_eq _
+      (ZIv.mem_divPos hS hdenT_lo (ZIv.mem_neg (hm (sc 2 mtau) myw_re)) mdenT) hT.2.symm
     have hA : fA σ ≤ (A_lim : ℝ) / 100 := by
-      unfold fA; simp only [not_lt.mpr hσ0, ↓reduceIte]
-      exact ZIv.mem_le_of_mul_le hS (ZIv.mem_cNorm hS md1Re md1Im) (by norm_num : (0 : ℤ) < 100)
-        hA_chk
+      unfold fA; simp only [not_lt.2 hσ0, ↓reduceIte]
+      exact ZIv.mem_le_of_mul_le hS (boxCheck_cNorm hS (fd1 σ)
+        (ZIv.mem_add (ZIv.mem_sub (ZIv.mem_const hS (-2)) (boxCheck_scaleQ hS 1 2 mkRe))
+          (boxCheck_scaleQ hS 3 2 mTRe))
+        (ZIv.mem_sub (boxCheck_scaleQ hS 3 2 mTIm) (boxCheck_scaleQ hS 1 2 mkIm))
+        (by rw [fd1_eq_T0]; apply Complex.ext <;> simp <;> ring)) (by norm_num) hA_chk
     have mkRe_p := ZIv.mem_add mkRe mone
-    have mprod_re := ZIv.mem_sub (ZIv.mem_mul hS mkRe_p mTRe) (ZIv.mem_mul hS mkIm mTIm)
-    have mprod_im := ZIv.mem_add (ZIv.mem_mul hS mkRe_p mTIm) (ZIv.mem_mul hS mkIm mTRe)
-    have md2Re := ZIv.mem_add (ZIv.mem_sub (by
-        simpa only [Int.cast_neg, Int.cast_one] using
-          ZIv.mem_const hS (-1))
-      (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 4) (by norm_num) mkRe)) mprod_re
-    have hre2 : (fd2 σ).re = -1 - 4 * (fkap σ).re + (((fkap σ).re + 1) * (fT0 σ).re - (fkap σ).im *
-      (fT0 σ).im) := by
-      rw [fd2_eq_T0]; simp only [Complex.add_re, Complex.sub_re, Complex.neg_re, Complex.mul_re,
-        Complex.add_im, Complex.one_re, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat]; ring
-    rw [← hre2] at md2Re
-    have md2Im := ZIv.mem_sub mprod_im (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 4) (by norm_num) mkIm)
-    have him2 : (fd2 σ).im = (((fkap σ).re + 1) * (fT0 σ).im + (fkap σ).im * (fT0 σ).re) - 4 * (fkap
-      σ).im := by
-      rw [fd2_eq_T0]; simp only [Complex.add_im, Complex.sub_im, Complex.neg_im, Complex.mul_im,
-        Complex.add_re, Complex.one_re, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat]; ring
-    rw [← him2] at md2Im
-    have md2n := ZIv.mem_cNorm hS md2Re md2Im
+    have md2n := boxCheck_cNorm hS (fd2 σ)
+      (ZIv.mem_add (ZIv.mem_sub (ZIv.mem_const hS (-1)) (sc 4 mkRe))
+        (ZIv.mem_sub (hm mkRe_p mTRe) (hm mkIm mTIm)))
+      (ZIv.mem_sub (ZIv.mem_add (hm mkRe_p mTIm) (hm mkIm mTRe)) (sc 4 mkIm))
+      (by rw [fd2_eq_T0]; exact Complex.ext (by simp) (by simp; ring))
     have mZcre := ZIv.mem_sub minv_su msig
-    have mYZ_re := ZIv.mem_sub (ZIv.mem_mul hS mYre mZcre) (ZIv.mem_mul hS mdc mdc)
-    have mYZ_im := ZIv.mem_add (ZIv.mem_mul hS mYre mdc) (ZIv.mem_mul hS mdc mZcre)
-    have mF_re := ZIv.mem_add (ZIv.mem_mul hS mYZ_re mwre) (ZIv.mem_mul hS mYZ_im mwim)
-    have mF_im := ZIv.mem_sub (ZIv.mem_mul hS mYZ_im mwre) (ZIv.mem_mul hS mYZ_re mwim)
-    have mfac3 := ZIv.mem_mul hS ms_div_su (ZIv.mem_sq hS mR)
-    rw [fs_div_fsu] at mfac3
-    have mden3 := ZIv.mem_mul hS (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 24) (by norm_num) mdc) (ZIv.mem_sq hS mtau)
-    set d3t := ((fs σ : ℂ) * fY σ) / (8 * Complex.I * (fsu σ : ℂ) ^ 2 * (fdc σ : ℂ) * fzcInv σ * fw
-      σ)
-    have md3tRe := ZIv.mem_divPos hS hden3_lo (ZIv.mem_mul hS mfac3 mF_im) mden3
-    rw [← (pos_d3t_re_im σ).1] at md3tRe
-    have md3tIm := ZIv.mem_divPos hS hden3_lo (ZIv.mem_neg (ZIv.mem_mul hS mfac3 mF_re)) mden3
-    rw [← (pos_d3t_re_im σ).2] at md3tIm
-    have md3Re := ZIv.mem_add (ZIv.mem_sub (by
-        simpa only [Int.cast_neg, Int.cast_ofNat] using
-          ZIv.mem_const hS (-2))
-      (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num) mkRe)) md3tRe
-    have hre3 : (fd3 σ / fkap σ).re = -2 - 2 * (fkap σ).re + d3t.re := by
-      rw [fd3_div_fkap_eq]; simp only [Complex.add_re, Complex.sub_re, Complex.neg_re,
-        Complex.mul_re,
-        Complex.re_ofNat, Complex.im_ofNat]; ring
-    rw [← hre3] at md3Re
-    have md3Im := ZIv.mem_sub md3tIm (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_scaleN hS (n := 2) (by norm_num) mkIm)
-    have him3 : (fd3 σ / fkap σ).im = d3t.im - 2 * (fkap σ).im := by
-      rw [fd3_div_fkap_eq]; simp only [Complex.add_im, Complex.sub_im, Complex.neg_im,
-        Complex.mul_im,
-        Complex.re_ofNat, Complex.im_ofNat]; ring
-    rw [← him3] at md3Im
-    have md3n := ZIv.mem_cNorm hS md3Re md3Im
-    have mQ := ZIv.mem_add (ZIv.mem_add md2n
+    have mYZ_re := ZIv.mem_sub (hm mYre mZcre) (hm mdc mdc)
+    have mYZ_im := ZIv.mem_add (hm mYre mdc) (hm mdc mZcre)
+    have mF_re := ZIv.mem_add (hm mYZ_re mwre) (hm mYZ_im mwim)
+    have mF_im := ZIv.mem_sub (hm mYZ_im mwre) (hm mYZ_re mwim)
+    have mfac3 := hm ms_div_su (ZIv.mem_sq hS mR)
+    have mden3 := hm (sc 24 mdc) (ZIv.mem_sq hS mtau)
+    have md3n := boxCheck_cNorm hS (fd3 σ / fkap σ)
+      (ZIv.mem_add (ZIv.mem_sub (ZIv.mem_const hS (-2)) (sc 2 mkRe))
+        (boxCheck_mem_eq _ (ZIv.mem_divPos hS hden3_lo (hm mfac3 mF_im) mden3) hd3.1.symm))
+      (ZIv.mem_sub (boxCheck_mem_eq _
+        (ZIv.mem_divPos hS hden3_lo (ZIv.mem_neg (hm mfac3 mF_re)) mden3) hd3.2.symm)
+        (sc 2 mkIm))
       (by
-          simpa only [Int.cast_one, Int.cast_ofNat] using
-            ZIv.mem_scaleQ hS (num := 1) (den := 2) (by norm_num) (by norm_num) md3n)) mone
+        rw [fd3_div_fkap_eq]
+        generalize (fs σ : ℂ) * fY σ / (8 * Complex.I * (fsu σ : ℂ) ^ 2 * (fdc σ : ℂ) * fzcInv σ *
+          fw σ) = d
+        exact Complex.ext (by simp) (by simp; ring))
     have hQ : fQ σ ≤ (Q_lim : ℝ) / 10 := by
-      unfold fQ; simp only [not_lt.mpr hσ0, ↓reduceIte]
-      have hrew : ‖fd2 σ‖ + ‖fd3 σ‖ / (2 * ‖fkap σ‖) + 1 = ‖fd2 σ‖ + (1 / 2 : ℝ) * ‖fd3 σ / fkap σ‖
-        + 1 := by
-        rw [norm_div]; ring
-      rw [hrew]
-      exact ZIv.mem_le_of_mul_le hS mQ (by norm_num : (0 : ℤ) < 10) hQ_chk
-    have mRr1 := ZIv.mem_divPos hS hRslo mr1s mRs
-    have hRr1_eq : r1s / Rs = fR σ / fr1 σ := by
-      dsimp only [r1s, Rs]; field_simp [hsu_pos.ne', (fR_pos σ).ne', (fr1_pos σ).ne']
-    rw [hRr1_eq] at mRr1
-    exact ⟨hA, hQ, ZIv.ge_of_mul_le hS mRr1 (by norm_num : (0 : ℤ) < 1000) hrl_chk,
-      ZIv.mem_le_of_mul_le hS mRr1 (by norm_num : (0 : ℤ) < 1000) hrh_chk⟩
-  · intro hm1
-    simp only [hm1, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hokGap
-    rcases hokGap with ⟨⟨⟨hden_d1_lo, hden_dc_lo⟩, hden_g_lo⟩, hgR_chk⟩
-    have hsin_pos : 0 < Real.sin (2 * Real.pi / 3 - fth σ) := by
-      have hm := fth_mem_Ioo σ
+      unfold fQ; simp only [not_lt.2 hσ0, ↓reduceIte]
+      refine (le_of_eq ?_).trans (ZIv.mem_le_of_mul_le hS (ZIv.mem_add (ZIv.mem_add md2n
+        (boxCheck_scaleQ hS 1 2 md3n)) mone) (by norm_num) hQ_chk)
+      rw [norm_div]; ring
+    have mRr1 := boxCheck_mem_eq (fR σ / fr1 σ) (ZIv.mem_divPos hS hRslo mr1s mRs) (by field_simp)
+    exact ⟨hA, hQ, ZIv.ge_of_mul_le hS mRr1 (by norm_num) hrl_chk,
+      ZIv.mem_le_of_mul_le hS mRr1 (by norm_num) hrh_chk⟩
+  · simp only [hm1, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hokGap
+    obtain ⟨⟨⟨hden_d1_lo, hden_dc_lo⟩, hden_g_lo⟩, hgR_chk⟩ := hokGap
+    have hsin : 0 < Real.sin (2 * Real.pi / 3 - fth σ) := by
+      have := fth_mem_Ioo σ
       exact Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
-    have mnum_d := ZIv.mem_sub (ZIv.mem_sub (by
-        simpa only [Int.cast_ofNat] using
-          ZIv.mem_const hS 6)
+    have htau : ftau σ = 1 + σ ^ 2 := rfl
+    have mden_d1 := ZIv.mem_add mRs mr1s
+    have mRs_sub := boxCheck_mem_eq ((fR σ)⁻¹ / fsu σ - (fr1 σ)⁻¹ / fsu σ)
+      (ZIv.mem_divPos hS hden_d1_lo (ZIv.mem_sub (ZIv.mem_sub (boxCheck_const hS 6)
+        (sc 2 (hm msig mdr_sub_s))) (hm (ZIv.mem_add (sc 4 msig) (sc 2 mdr)) minv_su)) mden_d1)
       (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleN hS (n := 2) (by norm_num) (ZIv.mem_mul hS msig mdr_sub_s)))
-      (ZIv.mem_mul hS (ZIv.mem_add
-        (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 4) (by norm_num) msig)
-        (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num) mdr))
-          minv_su)
-    have mRs_sub := ZIv.mem_divPos hS hden_d1_lo mnum_d (ZIv.mem_add mRs mr1s)
-    have hRs_sub_eq : (6 - 2 * (σ * (fdr σ - σ)) - (4 * σ + 2 * fdr σ) * (fsu σ)⁻¹) / (Rs + r1s) =
-      Rs - r1s := by
-      have hden_ne : Rs + r1s ≠ 0 := (add_pos hRs_pos (div_pos (inv_pos.mpr (fr1_pos σ))
-        hsu_pos)).ne'
-      rw [div_eq_iff hden_ne]
-      have hRs2 : Rs ^ 2 = ((fsu σ)⁻¹ - σ) ^ 2 + (fdc σ) ^ 2 := by
-        dsimp only [Rs]; rw [div_pow, fR_inv_sq]; field_simp [hsu_pos.ne']
-      have hdiff : (Rs - r1s) * (Rs + r1s) = Rs ^ 2 - r1s ^ 2 := by ring
-      rw [hdiff, hRs2, hr1s_eq]
-      have hdr2 := fdr_sq σ; have hdc2 := fdc_sq σ; have htau : ftau σ = 1 + σ ^ 2 := rfl
-      linear_combination -(hdc2 - hdr2 + 2 * htau)
-    rw [hRs_sub_eq] at mRs_sub
-    have mdc_sub := ZIv.mem_divPos hS hden_dc_lo
-      (ZIv.mem_add (by
-          simpa only [Int.cast_ofNat] using
-            ZIv.mem_scaleN hS (n := 2) (by norm_num) mdelta)
-        (by simpa only [Int.cast_ofNat] using ZIv.mem_const hS 6))
-      (ZIv.mem_add mdc (ZIv.mem_mul hS (ZIv.mem_sqrt3 hS) msig))
-    have hdc_sub_eq : (2 * (fc σ - ftau σ - 1 / 2) + 6) / (fdc σ + Real.sqrt 3 * σ) = fdc σ -
-      Real.sqrt 3 * σ := by
-      have hden_ne : fdc σ + Real.sqrt 3 * σ ≠ 0 := (add_pos_of_pos_of_nonneg (fdc_pos σ)
-        (mul_nonneg (Real.sqrt_nonneg 3) hσ0)).ne'
-      rw [div_eq_iff hden_ne]
-      have hsq3 : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-      have hdc2 := fdc_sq σ; have htau : ftau σ = 1 + σ ^ 2 := rfl
-      linear_combination -hdc2 + σ ^ 2 * hsq3 - 3 * htau
-    rw [hdc_sub_eq] at mdc_sub
-    have mden_g := ZIv.mem_add (ZIv.mem_mul hS (ZIv.mem_sqrt3 hS) minv_su) mdc_sub
-    have mgapR := ZIv.mem_divPos hS hden_g_lo
-      (by simpa only [Int.cast_ofNat] using ZIv.mem_scaleN hS (n := 2) (by norm_num) mRs_sub) mden_g
-    have hgapR_eq : 2 * (Rs - r1s) / (Real.sqrt 3 * (fsu σ)⁻¹ + (fdc σ - Real.sqrt 3 * σ)) =
-        (1 - fR σ / fr1 σ) / Real.sin (2 * Real.pi / 3 - fth σ) := by
-      have hsin_eq := sin_two_pi_div_three_sub_fth σ
-      rw [hsin_eq]
-      have hden1 : Real.sqrt 3 + fsu σ * (fdc σ - Real.sqrt 3 * σ) ≠ 0 := by
-        intro h0; rw [hsin_eq, h0, zero_mul, zero_div] at hsin_pos; exact lt_irrefl 0 hsin_pos
-      have hden2 : Real.sqrt 3 * (fsu σ)⁻¹ + (fdc σ - Real.sqrt 3 * σ) ≠ 0 := by
-        intro h0; apply hden1
-        have := congrArg (fun x => fsu σ * x) h0; field_simp [hsu_pos.ne'] at this; linarith
-      dsimp only [Rs, r1s]
-      field_simp [hsu_pos.ne', (fR_pos σ).ne', (fr1_pos σ).ne', hden1, hden2]
-    rw [hgapR_eq] at mgapR
-    exact (le_div_iff₀ hsin_pos).mp (ZIv.ge_of_mul_le hS mgapR (by norm_num : (0 : ℤ) < 100)
-      hgR_chk)
+        rw [div_eq_iff (boxCheck_pos hS hden_d1_lo mden_d1).ne', hr1s]
+        linear_combination -hRs2 + fdr_sq σ - fdc_sq σ - 2 * htau)
+    have mden_dc := ZIv.mem_add mdc (hm (ZIv.mem_sqrt3 hS) msig)
+    have mdc_sub := boxCheck_mem_eq (fdc σ - √3 * σ) (ZIv.mem_divPos hS hden_dc_lo
+      (ZIv.mem_add (sc 2 mdelta) (boxCheck_const hS 6)) mden_dc) (by
+        rw [div_eq_iff (boxCheck_pos hS hden_dc_lo mden_dc).ne']
+        linear_combination -fdc_sq σ + σ ^ 2 * Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num) -
+          3 * htau)
+    have mden_g := ZIv.mem_add (hm (ZIv.mem_sqrt3 hS) minv_su) mdc_sub
+    have hg := boxCheck_pos hS hden_g_lo mden_g
+    have mgap := boxCheck_mem_eq ((1 - fR σ / fr1 σ) / Real.sin (2 * Real.pi / 3 - fth σ))
+      (ZIv.mem_divPos hS hden_g_lo (sc 2 mRs_sub) mden_g) (by
+        rw [sin_two_pi_div_three_sub_fth] at hsin ⊢
+        have h1 : 0 < √3 + fsu σ * (fdc σ - √3 * σ) := by
+          have := mul_pos hV hg; field_simp at this; linarith
+        field_simp [hV.ne', (fR_pos σ).ne', (fr1_pos σ).ne', h1.ne', hg.ne']
+        ring)
+    exact (le_div_iff₀ hsin).1 (ZIv.ge_of_mul_le hS mgap (by norm_num) hgR_chk)
 
 /-! ### 4. Certified Single-Point Trig Endpoints & All 13 Compact Box `decide` Certificates -/
 
