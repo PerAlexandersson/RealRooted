@@ -2,6 +2,7 @@ module
 
 public import RealRooted.NarayanaTransformation.ModifiedStep
 import Mathlib.Tactic
+import RealRooted.Mathlib.Data.Nat.Choose.Cast
 import RealRooted.NarayanaTransformation.Recurrences.Identities
 import RealRooted.NarayanaTransformation.Rectangular.Preservation
 import RealRooted.Recurrence.RowModel
@@ -54,17 +55,6 @@ theorem typeDNarayanaPolynomial_splits (n : ℕ) : (typeDNarayanaPolynomial n).S
 
 /-! ## Coefficients -/
 
-private lemma choose_succ_eq (m j : ℕ) :
-    (m.choose (j + 1) : ℝ) = ((m : ℝ) - j) / (j + 1) * m.choose j := by
-  have h : ((m.choose (j + 1) * (j + 1) : ℕ) : ℝ) = ((m.choose j * (m - j) : ℕ) : ℝ) := by
-    rw [Nat.choose_succ_right_eq]
-  have hj : (j : ℝ) + 1 ≠ 0 := by positivity
-  rcases le_or_gt j m with hm | hm
-  · push_cast [Nat.cast_sub hm] at h
-    field_simp
-    linarith
-  · simp [Nat.choose_eq_zero_of_lt hm, Nat.choose_eq_zero_of_lt (by lia : m < j + 1)]
-
 private lemma coeff_zero_param (n k : ℕ) :
     (narayanaPolynomial 0 n).coeff k = (n.choose k : ℝ) ^ 2 := by
   rcases le_or_gt k n with h | h
@@ -99,7 +89,7 @@ theorem coeff_typeDNarayanaPolynomial (n k : ℕ) :
     have hk2 : (k : ℝ) + 1 + 1 ≠ 0 := by positivity
     simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_zero_param,
       Nat.choose_succ_succ' (n + 1), Nat.choose_succ_succ' n, Nat.cast_add,
-      choose_succ_eq n (k + 1), choose_succ_eq n k]
+      Nat.cast_choose_succ_eq_div_mul n (k + 1), Nat.cast_choose_succ_eq_div_mul n k]
     push_cast
     field_simp
     ring

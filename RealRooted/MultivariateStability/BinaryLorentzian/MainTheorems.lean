@@ -291,26 +291,6 @@ where
   linarith_add_eq_zero_left {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x + y = 0) : x = 0 := by
     linarith
 
-private lemma continuous_sum_real {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
-    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous fun t ↦ ∑ i ∈ s, f i t := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a s ha ih =>
-    simp only [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
-private lemma continuous_prod_real {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
-    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous fun t ↦ ∏ i ∈ s, f i t := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a s ha ih =>
-    simp only [Finset.prod_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).mul
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
 private lemma pos_of_continuous_ne_zero_of_exists_pos {d j : ℕ} {F : MvPolynomial (Fin 2) ℝ}
     {x₀ y₀ x y : Fin (d - 2 * j) → ℝ}
     (h₀ : ∀ s, 0 < x₀ s ∧ 0 < y₀ s) (hxy : ∀ s, 0 < x s ∧ 0 < y s)
@@ -332,11 +312,11 @@ private lemma pos_of_continuous_ne_zero_of_exists_pos {d j : ℕ} {F : MvPolynom
       · exact add_pos_of_nonneg_of_pos (mul_nonneg (by linarith) hy0.le) (mul_pos ht0' hy)
   have hcont_elem : ∀ e : ℕ, Continuous fun t : ℝ ↦ elemBivar (xt t) (yt t) e := fun e ↦ by
     simp only [elemBivar_def]
-    refine continuous_sum_real _ fun S _ ↦ Continuous.mul ?_ ?_
-    · exact continuous_prod_real _ fun s _ ↦
+    refine continuous_finsetSum _ fun S _ ↦ Continuous.mul ?_ ?_
+    · exact continuous_finsetProd _ fun s _ ↦
         ((continuous_const.sub continuous_id).mul continuous_const).add
           (continuous_id.mul continuous_const)
-    · exact continuous_prod_real _ fun s _ ↦
+    · exact continuous_finsetProd _ fun s _ ↦
         ((continuous_const.sub continuous_id).mul continuous_const).add
           (continuous_id.mul continuous_const)
   have hcont_entry : ∀ p q : Fin (j + 1),
@@ -344,7 +324,7 @@ private lemma pos_of_continuous_ne_zero_of_exists_pos {d j : ℕ} {F : MvPolynom
     intro p q
     simp only [permutedMixedHessian_apply, linearProd_eq_sum_elemBivar, Finset.sum_mul,
       map_sum, LinearMap.sum_apply]
-    refine continuous_sum_real _ fun e _ ↦ ?_
+    refine continuous_finsetSum _ fun e _ ↦ ?_
     have hconst : ∀ t : ℝ,
         constantCoeff (diffOp (C (elemBivar (xt t) (yt t) e) * X 0 ^ e *
           X 1 ^ (d - 2 * j - e) * monomBasis j p.rev * monomBasis j q) F) =
@@ -361,8 +341,8 @@ private lemma pos_of_continuous_ne_zero_of_exists_pos {d j : ℕ} {F : MvPolynom
     exact (hcont_elem e).mul continuous_const
   have hcont : Continuous φ := by
     simp only [φ, Matrix.det_apply]
-    refine continuous_sum_real _ fun σ _ ↦ Continuous.zsmul ?_ _
-    exact continuous_prod_real _ fun p _ ↦ hcont_entry (σ p) p
+    refine continuous_finsetSum _ fun σ _ ↦ Continuous.zsmul ?_ _
+    exact continuous_finsetProd _ fun p _ ↦ hcont_entry (σ p) p
   have hφ0 : 0 < φ 0 := by
     simpa [φ, xt, yt] using hpos₀
   have hφ1_eq : φ 1 = (permutedMixedHessian d j F x y).det := by

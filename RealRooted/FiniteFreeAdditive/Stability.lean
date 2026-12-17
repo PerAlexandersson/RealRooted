@@ -183,12 +183,6 @@ theorem leadingCoeff_finiteFreeAdditiveConvolution_right
 
 open scoped BigOperators
 
-private theorem iteratedPDerivAt_smul_real {σ : Type*} (q : σ) (j : ℕ)
-    (c : ℝ) (p : MvPolynomial σ ℝ) :
-    iteratedPDerivAt q j (c • p) = c • iteratedPDerivAt q j p := by
-  rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow]
-  exact ((MvPolynomial.pderiv q).toLinearMap ^ j).map_smul c p
-
 /-- Apply convolution by `g` in the coordinate `q`, using the differential formula. -/
 def finiteFreeAdditiveConvolutionAt {σ : Type*} (D : ℕ) (g : ℝ[X]) (q : σ)
     (p : MvPolynomial σ ℝ) : MvPolynomial σ ℝ :=
@@ -207,7 +201,7 @@ def finiteFreeAdditiveConvolutionDegreeBox {σ : Type*}
       iteratedPDerivAt_add, mul_add, Finset.sum_add_distrib]
   map_smul' c p := by
     simp only [finiteFreeAdditiveConvolutionAt, Submodule.coe_smul,
-      iteratedPDerivAt_smul_real, Finset.smul_sum, mul_smul_comm, RingHom.id_apply]
+      iteratedPDerivAt_smul, Finset.smul_sum, mul_smul_comm, RingHom.id_apply]
 
 private def realDegreeBoxInclusion {σ : Type*} (κ : σ → ℕ) :
     MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ where
@@ -272,9 +266,7 @@ private def iteratedPDerivAtDegreeBoxReal {σ : Type*}
     MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ where
   toFun p := iteratedPDerivAt q j p.1
   map_add' p r := iteratedPDerivAt_add q j p.1 r.1
-  map_smul' c p := by
-    rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow]
-    exact ((MvPolynomial.pderiv q).toLinearMap ^ j).map_smul c p.1
+  map_smul' c p := iteratedPDerivAt_smul q j c p.1
 
 private def pderivAfterReal {σ τ : Type*}
     (q : τ) (κ : σ → ℕ)

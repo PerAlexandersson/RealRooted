@@ -269,54 +269,6 @@ private lemma exists_orderEmbToDiagram_eq_of_le {outer ν : YoungDiagram} {r : �
           (Nat.not_lt.mp hi)),
         YoungDiagram.rowLen_eq_zero_of_colLen_le (hν_col.trans (Nat.not_lt.mp hi))]
 
-private lemma sumAlgEquiv_rename_inl_diagramSchurPoly_mul_rename_inr {R : Type*} [CommSemiring R]
-    {σ : Type*} (d : ℕ) (μ : YoungDiagram) (q : MvPolynomial σ R) :
-    sumAlgEquiv R (Fin d) σ (rename Sum.inl (diagramSchurPoly d R μ) * rename Sum.inr q) =
-      q • diagramSchurPoly d (MvPolynomial σ R) μ := by
-  have hinl := AlgHom.congr_fun (sumAlgEquiv_comp_rename_inl R (Fin d) σ) (diagramSchurPoly d R μ)
-  have hinr := AlgHom.congr_fun (sumAlgEquiv_comp_rename_inr R (Fin d) σ) q
-  simp only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom] at hinl hinr
-  rw [map_mul, hinl, hinr, mapAlgHom_apply, map_diagramSchurPoly, IsScalarTower.toAlgHom_apply,
-    Algebra.smul_def, mul_comm]
-
-private lemma eq_zero_of_sum_smul_diagramSchurPoly_eq_zero {S : Type*} [CommRing S] {d : ℕ}
-    {s : Finset YoungDiagram} {c : YoungDiagram → S} {μ₀ : YoungDiagram} (hμ₀ : μ₀ ∈ s)
-    (hd : μ₀.card ≤ d) (hsum : ∑ μ ∈ s, c μ • diagramSchurPoly d S μ = 0) : c μ₀ = 0 := by
-  classical
-  have hhom := congrArg (homogeneousComponent μ₀.card) hsum
-  simp only [map_zero, map_sum, LinearMap.map_smul,
-    homogeneousComponent_of_mem ((mem_homogeneousSubmodule _ _).mpr isHomogeneous_diagramSchurPoly),
-    smul_ite, smul_zero, ← Finset.sum_filter] at hhom
-  have hpart : ∑ ν : μ₀.card.Partition,
-      (if YoungDiagram.ofPartition ν ∈ s then c (YoungDiagram.ofPartition ν) else 0) •
-        schurPoly (Fin d) S ν = 0 := by
-    simp only [ite_smul, zero_smul, ← Finset.sum_filter]
-    rw [← hhom]
-    exact Finset.sum_bij (fun ν _ ↦ YoungDiagram.ofPartition ν)
-      (fun ν hν ↦ mem_filter.mpr
-        ⟨(mem_filter.mp hν).2, (YoungDiagram.card_ofPartition ν).symm⟩)
-      (fun _ _ _ _ h ↦ YoungDiagram.ofPartition_injective h)
-      (fun μ hμ ↦ ⟨μ.toPartition (mem_filter.mp hμ).2.symm, mem_filter.mpr
-        ⟨mem_univ _, by rw [YoungDiagram.ofPartition_toPartition]; exact (mem_filter.mp hμ).1⟩,
-        YoungDiagram.ofPartition_toPartition _⟩)
-      fun ν _ ↦ by rw [schurPoly_eq_rename, rename_diagramSchurPoly]
-  have hli := Fintype.linearIndependent_iff.mp
-    (linearIndependent_schurPoly (σ := Fin d) (R := S) (by simpa using hd)) _ hpart
-    (shapePartition μ₀)
-  rwa [ofPartition_shapePartition, ite_eq_left hμ₀] at hli
-
-private lemma eq_of_sum_rename_inl_diagramSchurPoly_mul_rename_inr_eq {R : Type*} [CommRing R]
-    {σ : Type*} {d : ℕ} {s : Finset YoungDiagram} {f g : YoungDiagram → MvPolynomial σ R}
-    {μ₀ : YoungDiagram} (hμ₀ : μ₀ ∈ s) (hd : μ₀.card ≤ d)
-    (h : ∑ μ ∈ s, rename Sum.inl (diagramSchurPoly d R μ) * rename Sum.inr (f μ) =
-      ∑ μ ∈ s, rename Sum.inl (diagramSchurPoly d R μ) * rename Sum.inr (g μ)) :
-    f μ₀ = g μ₀ := by
-  refine sub_eq_zero.mp
-    (eq_zero_of_sum_smul_diagramSchurPoly_eq_zero (c := fun μ ↦ f μ - g μ) hμ₀ hd ?_)
-  have h' := congrArg (sumAlgEquiv R (Fin d) σ) h
-  simp only [map_sum, sumAlgEquiv_rename_inl_diagramSchurPoly_mul_rename_inr] at h'
-  simpa only [← Finset.sum_sub_distrib, sub_smul] using sub_eq_zero.mpr h'
-
 private lemma perm_sign_cast_mul_self {α : Type*} [Fintype α] [DecidableEq α] {R : Type*}
     [CommRing R] (π : Equiv.Perm α) :
     ((Equiv.Perm.sign π : ℤ) : R) * ((Equiv.Perm.sign π : ℤ) : R) = 1 := by

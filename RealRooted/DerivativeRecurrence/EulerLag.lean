@@ -109,12 +109,8 @@ theorem hasNonnegCoeffs (h : EulerLagRows A k c) (m : ℕ) : HasNonnegCoeffs (A 
 
 /-- Every state in the interleaved Euler-lag family has nonnegative coefficients. -/
 theorem hasNonnegCoeffs_halfStepSeq (h : EulerLagRows A k c) (n : ℕ) :
-    HasNonnegCoeffs (halfStepSeq A n) := by
-  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · rw [halfStepSeq_two_mul]
-    exact h.hasNonnegCoeffs m
-  · rw [halfStepSeq_two_mul_add_one]
-    exact (h.hasNonnegCoeffs m).thetaPlusOne
+    HasNonnegCoeffs (halfStepSeq A n) :=
+  hasNonnegCoeffs_halfStepSeq_of_forall h.hasNonnegCoeffs n
 
 /-- Every half-step window of `2 k - 1` states is pairwise interlacing. -/
 theorem halfStepWindow (h : EulerLagRows A k c) (n : ℕ) :

@@ -30,12 +30,6 @@ noncomputable section
 
 open RealRooted
 
-private theorem iteratedPDerivAt_smul {σ : Type*} (q : σ) (j : ℕ)
-    (c : ℂ) (p : MvPolynomial σ ℂ) :
-    iteratedPDerivAt q j (c • p) = c • iteratedPDerivAt q j p := by
-  rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow]
-  exact ((MvPolynomial.pderiv q).toLinearMap ^ j).map_smul c p
-
 /-- A finite-order differential operator in the coordinate `q`. -/
 def finiteOrderWeylOperator {σ : Type*} (q : σ) (m : ℕ)
     (Q : Fin (m + 1) → MvPolynomial σ ℂ) :

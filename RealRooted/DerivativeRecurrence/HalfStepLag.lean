@@ -153,6 +153,13 @@ image `thetaPlusOne (A m)` at odd positions `2 m + 1`. -/
 theorem thetaPlusOne_one : thetaPlusOne (1 : ℝ[X]) = 1 := by
   simp [thetaPlusOne, theta]
 
+/-- The half-step family of rows with nonnegative coefficients has nonnegative coefficients. -/
+theorem hasNonnegCoeffs_halfStepSeq_of_forall {A : ℕ → ℝ[X]} (hA : ∀ m, HasNonnegCoeffs (A m))
+    (n : ℕ) : HasNonnegCoeffs (halfStepSeq A n) := by
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+  · simpa using hA m
+  · simpa using (hA m).thetaPlusOne
+
 namespace HalfStepRows
 
 variable {A : ℕ → ℝ[X]} {k : ℕ} {c : ℕ → ℝ}
@@ -172,12 +179,8 @@ theorem hasNonnegCoeffs (h : HalfStepRows A k c) (m : ℕ) : HasNonnegCoeffs (A 
 
 /-- Every row of the half-step family has nonnegative coefficients. -/
 theorem hasNonnegCoeffs_halfStepSeq (h : HalfStepRows A k c) (n : ℕ) :
-    HasNonnegCoeffs (halfStepSeq A n) := by
-  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · rw [halfStepSeq_two_mul]
-    exact h.hasNonnegCoeffs m
-  · rw [halfStepSeq_two_mul_add_one]
-    exact (h.hasNonnegCoeffs m).thetaPlusOne
+    HasNonnegCoeffs (halfStepSeq A n) :=
+  hasNonnegCoeffs_halfStepSeq_of_forall h.hasNonnegCoeffs n
 
 /-- The first `2 k` half-step rows are the constant `1`. -/
 theorem halfStepSeq_eq_one_of_lt (h : HalfStepRows A k c) {i : ℕ} (hi : i < 2 * k) :

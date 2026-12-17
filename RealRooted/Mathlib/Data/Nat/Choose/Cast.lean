@@ -31,6 +31,17 @@ theorem cast_choose_succ_right_eq {R : Type*} [NonAssocSemiring R] (n k : ℕ) :
   simpa [Nat.cast_mul] using
     congrArg (fun m : ℕ => (m : R)) (Nat.choose_succ_right_eq n k)
 
+/-- Ratio form of `Nat.choose_succ_right_eq` over a field of characteristic zero; both sides
+vanish when `n < k`. -/
+theorem cast_choose_succ_eq_div_mul {R : Type*} [Field R] [CharZero R] (n k : ℕ) :
+    (n.choose (k + 1) : R) = ((n : R) - k) / (k + 1) * n.choose k := by
+  rcases le_or_gt k n with h | h
+  · have := congrArg (fun m : ℕ => (m : R)) (Nat.choose_succ_right_eq n k)
+    push_cast [Nat.cast_sub h] at this
+    rw [div_mul_eq_mul_div, eq_div_iff (Nat.cast_add_one_ne_zero k)]
+    linear_combination this
+  · simp [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by lia : n < k + 1)]
+
 /-- Casted form of `Nat.add_one_mul_choose_eq`, rewritten with Pascal's identity. -/
 theorem cast_add_one_mul_choose_eq {R : Type*} [CommSemiring R] (n k : ℕ) :
     ((n + 1 : ℕ) : R) * (Nat.choose n k : R) =
