@@ -24,7 +24,7 @@ SOFTWARE.
 module
 
 public import RealRooted.CombinatorialExamples.BigDescents132.Permutations
-public import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
+public import RealRooted.SimpleRoots.NegativeRootSigns
 
 /-!
 # Permutation decomposition and positive recurrences

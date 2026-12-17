@@ -26,7 +26,7 @@ module
 public import RealRooted.Interlacing.WeightedTriangle.Basic
 public import RealRooted.SimpleRoots
 import RealRooted.Interlacing.WeightedTriangle.RootSigns
-import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
+import RealRooted.SimpleRoots.NegativeRootSigns
 import Mathlib.Tactic
 
 /-!

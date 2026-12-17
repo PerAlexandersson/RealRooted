@@ -556,7 +556,7 @@ Counts are lexical estimates: distinctive leaves count unqualified references; g
 | 22 | `MvPolynomial.IsRayleigh.specializeAt` | `RealRooted.Multiaffine.Rayleigh` | Real scalar specialization preserves the Rayleigh property. |
 | 21 | `RealRooted.StrictInterl.hasSimpleRoots_of_isCoprime` | `RealRooted.SimpleRoots` | A coprime strictly interlacing pair has simple real roots in both entries. |
 | 18 | `RealRooted.IsRealRootedIn.one` | `RealRooted.RootLocation.Basic` | The constant `1` is rooted in every set. |
-| 15 | `RealRooted.HasSimpleNegativeRoots.of_natDegree_eq_zero` | `RealRooted.CombinatorialExamples.BigDescents132.RootProperties` | A constant with positive leading coefficient has an empty root list. |
+| 15 | `RealRooted.HasSimpleNegativeRoots.of_natDegree_eq_zero` | `RealRooted.SimpleRoots.NegativeRootSigns` | A constant with positive leading coefficient has an empty root list. |
 | 14 | `RealRooted.betaProduct_isRealRootedIn_Icc` | `RealRooted.DerivativeProduct.IntervalClosure` | Every positive generalized diamond parameter preserves the normalized admissible interval. |
 | 13 | `Polynomial.natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add` | `RealRooted.Mathlib.Algebra.Polynomial.Derivative` | A nonzero prospective top coefficient gives both the exact degree and leading coefficient of a quadratic-derivative plus linear-multiple step. |
 | 13 | `RealRooted.IsLaguerrePolya.differentiable` | `RealRooted.MultiplierSequence.PolyaSchur.LaguerrePolya.Derivative` | A zero-aware Laguerre--Pólya limit is complex differentiable everywhere. |

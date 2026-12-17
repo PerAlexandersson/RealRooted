@@ -27,7 +27,7 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.List.OfFn
 public import RealRooted.SimpleRoots
-import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
+import RealRooted.SimpleRoots.NegativeRootSigns
 import Mathlib.Algebra.Polynomial.Splits
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Order.Interval.Finset.Nat

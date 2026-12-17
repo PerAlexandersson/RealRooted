@@ -269,7 +269,7 @@ public import RealRooted.CombinatorialExamples.BigDescents132.Identification
 public import RealRooted.CombinatorialExamples.BigDescents132.Permutations
 public import RealRooted.CombinatorialExamples.BigDescents132.Phase
 public import RealRooted.CombinatorialExamples.BigDescents132.Properties
-public import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
+public import RealRooted.SimpleRoots.NegativeRootSigns
 public import RealRooted.CombinatorialExamples.BigDescents231321.Basic
 public import RealRooted.CombinatorialExamples.BigDescents231321.Properties
 public import RealRooted.CombinatorialExamples.BigDescents231321.Roots
