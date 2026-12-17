@@ -140,90 +140,64 @@ theorem alphaRay_strictMono {σ x w₁ w₂ : ℝ} (hx : 0 ≤ x) (hw₁ : 0 < w
     exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
   linarith
 
+/-- The difference of two ray phases as a single arctangent. -/
+private theorem alphaRay_diff_lt_arctan_eq {σ x w₁ w₂ : ℝ} (hx : 0 ≤ x) (hw₁ : 0 < w₁)
+    (hw₂ : 0 < w₂)
+    (hre : 0 < 1 - (w₂ + w₁) * (1 + x) * (fzc σ).re + w₁ * w₂ * (1 + x) ^ 2 * fR σ ^ 2) :
+    alphaRay σ x w₂ - alphaRay σ x w₁ = Real.arctan ((w₂ - w₁) * (1 + x) * (fzc σ).im /
+      (1 - (w₂ + w₁) * (1 + x) * (fzc σ).re + w₁ * w₂ * (1 + x) ^ 2 * fR σ ^ 2)) := by
+  have h1 := ray_factor_im_neg (σ := σ) hx hw₁
+  have h2 := ray_factor_im_neg (σ := σ) hx hw₂
+  have a2 := Complex.arg_neg_iff.mpr h2
+  have hc : (starRingEnd ℂ (1 - fzc σ * (1 + (x : ℂ)) * (w₂ : ℂ))).arg =
+      -(1 - fzc σ * (1 + (x : ℂ)) * (w₂ : ℂ)).arg := by
+    simp only [Complex.arg_conj, (a2.trans Real.pi_pos).ne, ↓reduceIte]
+  have hP : ((1 - fzc σ * (1 + (x : ℂ)) * (w₁ : ℂ)) *
+      starRingEnd ℂ (1 - fzc σ * (1 + (x : ℂ)) * (w₂ : ℂ))).arg =
+      alphaRay σ x w₂ - alphaRay σ x w₁ := by
+    have := Complex.neg_pi_lt_arg (1 - fzc σ * (1 + (x : ℂ)) * (w₁ : ℂ))
+    have := Complex.neg_pi_lt_arg (1 - fzc σ * (1 + (x : ℂ)) * (w₂ : ℂ))
+    unfold alphaRay
+    rw [Complex.arg_mul (fun h => by simp [h] at h1)
+      ((map_ne_zero _).mpr fun h => by simp [h] at h2), hc]
+    · ring
+    · rw [hc]; constructor <;> linarith [Complex.arg_neg_iff.mpr h1]
+  set P := (1 - fzc σ * (1 + (x : ℂ)) * (w₁ : ℂ)) *
+    starRingEnd ℂ (1 - fzc σ * (1 + (x : ℂ)) * (w₂ : ℂ))
+  have hre' : P.re = 1 - (w₂ + w₁) * (1 + x) * (fzc σ).re + w₁ * w₂ * (1 + x) ^ 2 * fR σ ^ 2 := by
+    simp [P, Complex.mul_re, Complex.mul_im, fR, Complex.sq_norm, Complex.normSq_apply]; ring
+  have him : P.im = (w₂ - w₁) * (1 + x) * (fzc σ).im := by
+    simp [P, Complex.mul_re, Complex.mul_im]; ring
+  have hmem := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl (hre' ▸ hre)))
+  rw [← hP, ← Real.arctan_tan hmem.1 hmem.2, Complex.tan_arg, hre', him]
+
 theorem alphaRay_diff_lt_arctan {σ x w₁ w₂ k : ℝ} (hx : 0 ≤ x) (hw₁ : 0 < w₁) (h12 : w₁ < w₂)
     (hk : 0 < k)
     (hdisc : 0 < 4 * w₂ * w₁ * (fdc σ) ^ 2 -
       ((w₂ - w₁) / fsu σ) ^ 2 * ((1 - fsu σ * σ) ^ 2 + k ^ 2 * (fsu σ * fdc σ) ^ 2) -
       2 * k * (w₂ + w₁) * ((w₂ - w₁) / fsu σ) * (1 - fsu σ * σ) * fdc σ) :
     alphaRay σ x w₂ - alphaRay σ x w₁ < Real.arctan (1 / k) := by
-  have hw₂ : 0 < w₂ := lt_trans hw₁ h12
-  set ζ₁ := starRingEnd ℂ (1 - (fzc σ * (1 + (x : ℂ))) * (w₁ : ℂ))
-  set ζ₂ := starRingEnd ℂ (1 - (fzc σ * (1 + (x : ℂ))) * (w₂ : ℂ))
-  have h1 : alphaRay σ x w₁ = ζ₁.arg := alphaRay_eq_arg_conj hx hw₁
-  have h2 : alphaRay σ x w₂ = ζ₂.arg := alphaRay_eq_arg_conj hx hw₂
-  have him1 : ζ₁.im = (1 + x) * w₁ * (fzc σ).im := by
-    simp [ζ₁, Complex.conj_im, Complex.mul_im]; ring
-  have him2 : ζ₂.im = (1 + x) * w₂ * (fzc σ).im := by
-    simp [ζ₂, Complex.conj_im, Complex.mul_im]; ring
-  have hre1 : ζ₁.re = 1 - (1 + x) * w₁ * (fzc σ).re := by
-    simp [ζ₁, Complex.conj_re, Complex.mul_re]; ring
-  have hre2 : ζ₂.re = 1 - (1 + x) * w₂ * (fzc σ).re := by
-    simp [ζ₂, Complex.conj_re, Complex.mul_re]; ring
-  have hne1 : ζ₁ ≠ 0 := by
-    intro h; have := congrArg Complex.im h; rw [him1, Complex.zero_im] at this
-    exact (mul_pos (mul_pos (by linarith) hw₁) (fzc_im_pos σ)).ne' this
-  have hne2 : ζ₂ ≠ 0 := by
-    intro h; have := congrArg Complex.im h; rw [him2, Complex.zero_im] at this
-    exact (mul_pos (mul_pos (by linarith) hw₂) (fzc_im_pos σ)).ne' this
-  set P := ζ₂ * starRingEnd ℂ ζ₁
-  have hPim : P.im = (w₂ - w₁) * (1 + x) * (fzc σ).im := by
-    simp only [P, Complex.mul_im, Complex.conj_re, Complex.conj_im]; rw [him1, him2, hre1, hre2];
-      ring
-  have hPim_pos : 0 < P.im := by
-    rw [hPim]; exact mul_pos (mul_pos (by linarith) (by linarith)) (fzc_im_pos σ)
-  have hPre : P.re = 1 - (w₂ + w₁) * (1 + x) * (fzc σ).re + w₁ * w₂ * (1 + x) ^ 2 * (fR σ) ^ 2 := by
-    have hnorm : (fzc σ).re ^ 2 + (fzc σ).im ^ 2 = (fR σ) ^ 2 := by
-      unfold fR; rw [Complex.sq_norm, Complex.normSq_apply]; ring
-    simp only [P, Complex.mul_re, Complex.conj_re, Complex.conj_im]
-    rw [him1, him2, hre1, hre2]; linear_combination (1 + x) ^ 2 * w₁ * w₂ * hnorm
-  have hPre_gt : k * P.im < P.re := by
-    set A := 1 - fsu σ * σ; set B := fsu σ * fdc σ; set y := 1 + x
-    have hRinv : (fR σ)⁻¹ ^ 2 = A ^ 2 + B ^ 2 := fR_inv_sq σ
-    have hR2 : (fR σ) ^ 2 * (A ^ 2 + B ^ 2) = 1 := by
-      rw [← hRinv, ← mul_pow, mul_inv_cancel₀ (fR_pos σ).ne', one_pow]
-    have hscale : (P.re - k * P.im) * (A ^ 2 + B ^ 2) =
-        w₁ * w₂ * y ^ 2 - ((w₂ + w₁) * A + k * (w₂ - w₁) * B) * y + (A ^ 2 + B ^ 2) := by
-      rw [hPre, hPim, fzc_re_eq, fzc_im_eq]
-      linear_combination -(w₂ + w₁) * y * A * hR2 + w₁ * w₂ * y ^ 2 * hR2 - k * (w₂ - w₁) * y * B *
-        hR2
-    have hquad : 4 * w₁ * w₂ * ((P.re - k * P.im) * (A ^ 2 + B ^ 2)) =
-        (2 * w₁ * w₂ * y - ((w₂ + w₁) * A + k * (w₂ - w₁) * B)) ^ 2 +
-        (fsu σ) ^ 2 * (4 * w₂ * w₁ * (fdc σ) ^ 2 -
-          ((w₂ - w₁) / fsu σ) ^ 2 * (A ^ 2 + k ^ 2 * B ^ 2) -
-          2 * k * (w₂ + w₁) * ((w₂ - w₁) / fsu σ) * A * fdc σ) := by
-      rw [hscale]; dsimp only [B]; have hsu := (fsu_pos σ).ne'; field_simp; ring
-    have hpos_lhs : 0 < 4 * w₁ * w₂ * ((P.re - k * P.im) * (A ^ 2 + B ^ 2)) := by
-      rw [hquad]; nlinarith only [sq_nonneg (2 * w₁ * w₂ * y - ((w₂ + w₁) * A + k * (w₂ - w₁) * B)),
-        sq_pos_of_pos (fsu_pos σ), hdisc]
-    have hAB : 0 < A ^ 2 + B ^ 2 := by rw [← hRinv]; exact sq_pos_of_pos (inv_pos.mpr (fR_pos σ))
-    have h4w : 0 < 4 * w₁ * w₂ := mul_pos (mul_pos (by norm_num : (0 : ℝ) < 4) hw₁) hw₂
-    have hpos2 : 0 < P.re - k * P.im :=
-      pos_of_mul_pos_left (pos_of_mul_pos_right hpos_lhs h4w.le) hAB.le
-    linarith
-  have hPre_pos : 0 < P.re := lt_trans (mul_pos hk hPim_pos) hPre_gt
-  have hParg_lt : P.arg < Real.arctan (1 / k) := by
-    have hmem : P.arg ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
-      abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hPre_pos))
-    rw [← Real.arctan_tan hmem.1 hmem.2, Complex.tan_arg, Real.arctan_lt_arctan_iff,
-      div_lt_div_iff₀ hPre_pos hk]
-    linarith
-  have hdiff_mem : ζ₂.arg - ζ₁.arg ∈ Set.Ioc (-Real.pi) Real.pi := by
-    have hlt := alphaRay_strictMono (σ := σ) hx hw₁ h12
-    have hm1 := alphaRay_mem_Ioo (σ := σ) hx hw₁; have hm2 := alphaRay_mem_Ioo (σ := σ) hx hw₂
-    rw [h1] at hm1; rw [h2] at hm2; rw [h1, h2] at hlt
-    exact ⟨by linarith [Real.pi_pos], by linarith⟩
-  have hAng : ((P.arg : ℝ) : Real.Angle) = ((ζ₂.arg - ζ₁.arg : ℝ) : Real.Angle) := by
-    have hne1' : starRingEnd ℂ ζ₁ ≠ 0 := by simp [hne1]
-    have hconj1 : ((starRingEnd ℂ ζ₁).arg : Real.Angle) = -(ζ₁.arg : Real.Angle) :=
-      Complex.arg_conj_coe_angle ζ₁
-    rw [Complex.arg_mul_coe_angle hne2 hne1', hconj1, sub_eq_add_neg,
-      Real.Angle.coe_add, Real.Angle.coe_neg]
-  have hEq : P.arg = ζ₂.arg - ζ₁.arg := by
-    have h1' := congrArg Real.Angle.toReal hAng
-    rw [Complex.arg_coe_angle_toReal_eq_arg,
-      Real.Angle.toReal_coe_eq_self_iff_mem_Ioc.mpr hdiff_mem] at h1'
-    exact h1'
-  rw [h1, h2, ← hEq]; exact hParg_lt
+  have hw₂ : 0 < w₂ := hw₁.trans h12
+  have hsu := fsu_pos σ
+  have hlt : k * ((w₂ - w₁) * (1 + x) * (fsu σ * fdc σ)) < (1 - fsu σ * σ) ^ 2 +
+      (fsu σ * fdc σ) ^ 2 - (w₂ + w₁) * (1 + x) * (1 - fsu σ * σ) + w₁ * w₂ * (1 + x) ^ 2 := by
+    obtain ⟨d, rfl⟩ : ∃ d, w₂ = w₁ + d * fsu σ :=
+      ⟨(w₂ - w₁) / fsu σ, by rw [div_mul_cancel₀ _ hsu.ne']; ring⟩
+    rw [add_sub_cancel_left, mul_div_cancel_right₀ _ hsu.ne'] at hdisc
+    nlinarith [sq_nonneg (2 * w₁ * (w₁ + d * fsu σ) * (1 + x) - ((w₁ + d * fsu σ + w₁) *
+      (1 - fsu σ * σ) + k * (d * fsu σ) * (fsu σ * fdc σ))), mul_pos (pow_pos hsu 2) hdisc,
+      mul_pos hw₁ hw₂]
+  have hR2 : fR σ ^ 2 * ((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2) = 1 := by
+    rw [← fR_inv_sq, ← mul_pow, mul_inv_cancel₀ (fR_pos σ).ne', one_pow]
+  have him : 0 < (w₂ - w₁) * (1 + x) * (fzc σ).im :=
+    mul_pos (mul_pos (by linarith) (by linarith)) (fzc_im_pos σ)
+  have hden : k * ((w₂ - w₁) * (1 + x) * (fzc σ).im) <
+      1 - (w₂ + w₁) * (1 + x) * (fzc σ).re + w₁ * w₂ * (1 + x) ^ 2 * fR σ ^ 2 := by
+    rw [fzc_re_eq, fzc_im_eq]
+    linear_combination mul_lt_mul_of_pos_left hlt (pow_pos (fR_pos σ) 2) + hR2
+  rw [alphaRay_diff_lt_arctan_eq hx hw₁ hw₂ ((mul_pos hk him).trans hden),
+    Real.arctan_lt_arctan_iff, div_lt_div_iff₀ ((mul_pos hk him).trans hden) hk]
+  linarith
 
 theorem ray_conj_factor_eq (σ x : ℝ) :
     1 - (fzc σ * (1 + (x : ℂ))) / starRingEnd ℂ (fzc σ) =
@@ -448,178 +422,89 @@ private theorem case1_tail_discs {σ : ℝ} (hσ : σ ≤ -2) :
     (0 < 4 * wa * w2 * (fdc σ) ^ 2 -
       ((wa - w2) / fsu σ) ^ 2 * ((1 - fsu σ * σ) ^ 2 + (1 / 3 : ℝ) ^ 2 * (fsu σ * fdc σ) ^ 2) -
       2 * (1 / 3 : ℝ) * (wa + w2) * ((wa - w2) / fsu σ) * (1 - fsu σ * σ) * fdc σ) := by
-  set a := -σ
-  have ha2 : 2 ≤ a := by linarith
-  have htau5 : 5 ≤ ftau σ := by unfold ftau; nlinarith
-  have hst_pos : 0 < Real.sqrt (ftau σ) := Real.sqrt_pos.mpr (ftau_pos σ)
-  have hst_sq : (Real.sqrt (ftau σ)) ^ 2 = ftau σ := Real.sq_sqrt (ftau_pos σ).le
-  have ha_lt_st : a < Real.sqrt (ftau σ) := by
-    have : a ^ 2 < (Real.sqrt (ftau σ)) ^ 2 := by rw [hst_sq]; unfold ftau; nlinarith
-    nlinarith
-  have hinv_su : fsu σ = (ftau σ * Real.sqrt (ftau σ) + a * fc σ)⁻¹ := by
-    rw [← inv_inv (fsu σ), ← fsu_neg]; unfold fsu; rw [ftau_neg, fc_neg]
-  have hden_lb : ftau σ * (Real.sqrt (ftau σ) + a) < ftau σ * Real.sqrt (ftau σ) + a * fc σ := by
-    have := fc_gt_tau_add_half σ; nlinarith
-  have hden_pos : 0 < ftau σ * Real.sqrt (ftau σ) + a * fc σ := by nlinarith
-  have hsu_lt_inv : fsu σ < (ftau σ * (Real.sqrt (ftau σ) + a))⁻¹ := by
-    rw [hinv_su]; exact inv_strictAnti₀ (by positivity) hden_lb
-  have hsu_lt : fsu σ < 1 / (4 * ftau σ) := by
-    have h1 : 4 * ftau σ < ftau σ * (Real.sqrt (ftau σ) + a) := by nlinarith
-    have h2 := inv_strictAnti₀ (by linarith : 0 < 4 * ftau σ) h1
-    rw [one_div]; exact lt_trans hsu_lt_inv h2
-  have hsu_lt20 : fsu σ < 1 / 20 := by
-    have : 1 / (4 * ftau σ) ≤ 1 / 20 := by
-      rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
-    linarith
-  have hsu_a : fsu σ * a < 1 / (2 * ftau σ) := by
-    have h1 : 2 * a * ftau σ < ftau σ * (Real.sqrt (ftau σ) + a) := by nlinarith
-    have h2 : fsu σ < (2 * a * ftau σ)⁻¹ := lt_trans hsu_lt_inv (inv_strictAnti₀ (by positivity) h1)
-    have h3 : fsu σ * a < (2 * a * ftau σ)⁻¹ * a := mul_lt_mul_of_pos_right h2 (by linarith)
-    have h4 : (2 * a * ftau σ)⁻¹ * a = 1 / (2 * ftau σ) := by field_simp
-    linarith
-  have hsu_adr : fsu σ * (a + fdr σ) < 1 / ftau σ := by
-    have hdr_lt := fdr_lt_sqrt_tau σ
-    have h1 : fsu σ * (a + fdr σ) < (ftau σ * (Real.sqrt (ftau σ) + a))⁻¹ * (Real.sqrt (ftau σ) + a)
-      := by
-      have hlt1 := mul_lt_mul_of_pos_right hsu_lt_inv (by linarith [fdr_pos σ] : 0 < a + fdr σ)
-      have hlt2 := mul_lt_mul_of_pos_left (by linarith : a + fdr σ < Real.sqrt (ftau σ) + a)
-        (inv_pos.mpr (by positivity : 0 < ftau σ * (Real.sqrt (ftau σ) + a)))
-      exact lt_trans hlt1 hlt2
-    have h2 : (ftau σ * (Real.sqrt (ftau σ) + a))⁻¹ * (Real.sqrt (ftau σ) + a) = 1 / ftau σ := by
-      have : Real.sqrt (ftau σ) + a ≠ 0 := by linarith
-      field_simp
-    linarith
-  have hA_lo : 1 < 1 - fsu σ * σ := by nlinarith only [fsu_pos σ, hσ]
-  have hA_hi : 1 - fsu σ * σ < 11 / 10 := by
-    have : 1 / (2 * ftau σ) ≤ 1 / 10 := by
-      rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
-    have : 1 - fsu σ * σ = 1 + fsu σ * a := by ring
-    linarith
-  have hdc_lo : 3 * ftau σ + 3 < (fdc σ) ^ 2 := by rw [fdc_sq]; linarith [fc_gt_tau_add_half σ]
-  have hdc_hi : fdc σ < 2 * Real.sqrt (ftau σ) := by
-    have hsq : (fdc σ) ^ 2 < (2 * Real.sqrt (ftau σ)) ^ 2 := by
-      rw [fdc_sq, mul_pow, hst_sq]; linarith [fc_lt_tau_add_one σ]
-    nlinarith only [hsq, fdc_pos σ, hst_pos]
-  have hsu_dc : fsu σ * fdc σ < 1 / 4 := by
-    have h1 : fsu σ * fdc σ < (1 / (4 * ftau σ)) * (2 * Real.sqrt (ftau σ)) :=
-      mul_lt_mul'' hsu_lt hdc_hi (fsu_pos σ).le (fdc_pos σ).le
-    have h2 : (1 / (4 * ftau σ)) * (2 * Real.sqrt (ftau σ)) = Real.sqrt (ftau σ) / (2 * ftau σ) :=
-      by
-      field_simp; ring
-    have h3 : Real.sqrt (ftau σ) / (2 * ftau σ) < 1 / 4 := by
-      rw [div_lt_div_iff₀ (by linarith) (by norm_num)]
-      have : (2 * Real.sqrt (ftau σ)) ^ 2 < (ftau σ) ^ 2 := by
-        rw [mul_pow, hst_sq]; nlinarith only [htau5]
-      nlinarith only [this, hst_pos, htau5]
-    linarith
-  have hwa_lo : 1 < fs σ := fs_gt_one σ
-  have hwa_hi : fs σ < 101 / 100 := by unfold fs fu; nlinarith only [fsu_pos σ, hsu_lt20]
-  have hw1_eq : (fr1 σ)⁻¹ = 1 + fsu σ * (σ + fdr σ) := by unfold fr1; rw [inv_inv]
-  have hw2_eq : (fr2 σ)⁻¹ = 1 + fsu σ * (σ - fdr σ) := by unfold fr2; rw [inv_inv]
-  have hw1_lo : 1 < (fr1 σ)⁻¹ := by
-    rw [hw1_eq]; have hdr := fdr_gt_abs σ; rw [abs_of_neg (by linarith : σ < 0)] at hdr
-    nlinarith only [fsu_pos σ, hdr]
-  have hw1_hi : (fr1 σ)⁻¹ < fs σ := by rw [hw1_eq]; exact fr1_inv_lt_fs σ
-  have hd1_eq : (fs σ - (fr1 σ)⁻¹) / fsu σ = fsu σ - σ - fdr σ := by
-    rw [hw1_eq]; unfold fs fu; have := (fsu_pos σ).ne'; field_simp; ring
-  have hd2_eq : (fs σ - (fr2 σ)⁻¹) / fsu σ = fsu σ - σ + fdr σ := by
-    rw [hw2_eq]; unfold fs fu; have := (fsu_pos σ).ne'; field_simp; ring
-  have hd1_pos : 0 < fsu σ - σ - fdr σ := by rw [← hd1_eq]; exact div_pos (by linarith) (fsu_pos σ)
-  have hd1_hi : fsu σ - σ - fdr σ < 1 / (4 * ftau σ) := by
-    have hdr := fdr_gt_abs σ; rw [abs_of_neg (by linarith : σ < 0)] at hdr; linarith
-  have hd2_hi : fsu σ - σ + fdr σ < 41 / 20 * Real.sqrt (ftau σ) := by
-    have hdr := fdr_lt_sqrt_tau σ
-    have hst2 : 2 < Real.sqrt (ftau σ) := by nlinarith only [hst_sq, htau5, hst_pos]
-    linarith
-  have hw2_lo : 1 - 1 / ftau σ < (fr2 σ)⁻¹ := by
-    rw [hw2_eq]; have : σ - fdr σ = -(a + fdr σ) := by ring
-    rw [this]; linarith
-  have hw2_hi : (fr2 σ)⁻¹ < 1 := by rw [hw2_eq]; nlinarith only [fsu_pos σ, fdr_pos σ, hσ]
+  have ht : 5 ≤ ftau σ := by unfold ftau; nlinarith only [hσ]
+  have hs := Real.sq_sqrt (ftau_pos σ).le
+  have hs0 := Real.sqrt_nonneg (ftau σ)
+  have hs2 : 2 < Real.sqrt (ftau σ) := by nlinarith only [hs, hs0, ht]
+  have hsa : -σ < Real.sqrt (ftau σ) := by
+    nlinarith only [hs, hs0, hσ, show σ ^ 2 = ftau σ - 1 by unfold ftau; ring]
+  have hdr := fdr_gt_abs σ
+  rw [abs_of_neg (by linarith)] at hdr
+  have hdr' := fdr_lt_sqrt_tau σ
+  have hsu := fsu_pos σ
+  have hdc := fdc_pos σ
+  have hdc2 : 3 * ftau σ + 3 < fdc σ ^ 2 := by rw [fdc_sq]; linarith [fc_gt_tau_add_half σ]
+  have hdcs : fdc σ < 2 * Real.sqrt (ftau σ) := by
+    nlinarith only [fdc_sq σ, fc_lt_tau_add_one σ, hdc, hs, hs0, ht]
+  have hH : fsu σ * ftau σ * (Real.sqrt (ftau σ) - σ) < 1 := by
+    linarith only [fsu_mul_conj σ, mul_pos (mul_pos hsu (by linarith : (0 : ℝ) < -σ))
+      (by linarith [fc_gt_tau_add_half σ] : 0 < fc σ - ftau σ)]
+  have hst := mul_pos hsu (ftau_pos σ)
+  have he : fsu σ * ftau σ * 4 < 1 := by nlinarith only [hH, hst, hs2, hσ]
+  have hea : fsu σ * -σ * ftau σ * 2 < 1 := by nlinarith only [hH, hst, hsa]
+  have hedr : fsu σ * (fdr σ - σ) * ftau σ < 1 := by nlinarith only [hH, hst, hdr']
+  have hedc : fsu σ * fdc σ < 1 / 4 := by
+    nlinarith only [mul_lt_mul_of_pos_left hdcs hsu, mul_lt_mul_of_pos_left hs2 (mul_pos hsu
+      (by linarith : 0 < Real.sqrt (ftau σ))), he, congrArg (fsu σ * ·) hs]
+  have hw1 : (fr1 σ)⁻¹ = 1 + fsu σ * (σ + fdr σ) := by unfold fr1; rw [inv_inv]
+  have hw2 : (fr2 σ)⁻¹ = 1 + fsu σ * (σ - fdr σ) := by unfold fr2; rw [inv_inv]
+  have hfs : fs σ = 1 + fsu σ ^ 2 := rfl
+  have hd1 : 0 < fsu σ - σ - fdr σ := by nlinarith only [fr1_inv_lt_fs σ, hfs, hsu]
   dsimp only
-  rw [hd1_eq, hd2_eq]
+  rw [hw1, hw2, hfs, show (1 + fsu σ ^ 2 - (1 + fsu σ * (σ + fdr σ))) / fsu σ =
+    fsu σ - σ - fdr σ by field_simp; ring, show (1 + fsu σ ^ 2 - (1 + fsu σ * (σ - fdr σ))) /
+    fsu σ = fsu σ - σ + fdr σ by field_simp; ring]
+  have hσe := mul_pos hsu (by linarith : (0 : ℝ) < -σ)
+  have hA : 1 - fsu σ * σ < 11 / 10 := by nlinarith only [hea, ht, hσe]
+  have he20 : fsu σ < 1 / 20 := by nlinarith only [he, ht, hsu]
+  have hA2 : (1 - fsu σ * σ) ^ 2 < 121 / 100 := by nlinarith only [hA, hσe]
+  have hedc2 : (fsu σ * fdc σ) ^ 2 < 1 / 16 := by nlinarith only [hedc, mul_pos hsu hdc]
+  have hA0 : 0 < 1 - fsu σ * σ := by nlinarith only [hsu, hσ]
   constructor
-  · have ht1 : 72 < 4 * fs σ * (fr1 σ)⁻¹ * (fdc σ) ^ 2 := by
-      have h18 : 18 < (fdc σ) ^ 2 := by linarith
-      have h4 : 4 < 4 * fs σ * (fr1 σ)⁻¹ := by nlinarith only [hwa_lo, hw1_lo]
-      nlinarith only [h4, h18]
-    have ht2 : (fsu σ - σ - fdr σ) ^ 2 *
-        ((1 - fsu σ * σ) ^ 2 + (7 / 2 : ℝ) ^ 2 * (fsu σ * fdc σ) ^ 2) < 1 := by
-      have h1 : fsu σ - σ - fdr σ < 1 / 20 := by
-        have : 1 / (4 * ftau σ) ≤ 1 / 20 := by
-          rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
-        linarith
-      have hbr : (1 - fsu σ * σ) ^ 2 + (7 / 2 : ℝ) ^ 2 * (fsu σ * fdc σ) ^ 2 < 2 := by
-        have hsu_dc_nn : 0 ≤ fsu σ * fdc σ := mul_nonneg (fsu_pos σ).le (fdc_pos σ).le
-        nlinarith only [hA_lo, hA_hi, hsu_dc, hsu_dc_nn]
-      nlinarith only [hd1_pos, h1, hbr]
-    have ht3 : 2 * (7 / 2 : ℝ) * (fs σ + (fr1 σ)⁻¹) * (fsu σ - σ - fdr σ) *
+  · have hw : 0 < fsu σ * (σ + fdr σ) := mul_pos hsu (by linarith)
+    have hdd : (fsu σ - σ - fdr σ) * fdc σ < 1 / 4 := by
+      nlinarith only [mul_lt_mul_of_pos_right (by linarith : fsu σ - σ - fdr σ < fsu σ) hdc, hedc]
+    have h1 : 72 < 4 * (1 + fsu σ ^ 2) * (1 + fsu σ * (σ + fdr σ)) * fdc σ ^ 2 := by
+      have : 1 ≤ (1 + fsu σ ^ 2) * (1 + fsu σ * (σ + fdr σ)) := by
+        nlinarith only [hw, mul_nonneg (sq_nonneg (fsu σ)) hw.le, sq_nonneg (fsu σ)]
+      nlinarith only [mul_le_mul_of_nonneg_right this (sq_nonneg (fdc σ)), hdc2, ht]
+    have h2 : (fsu σ - σ - fdr σ) ^ 2 * ((1 - fsu σ * σ) ^ 2 + (7 / 2) ^ 2 * (fsu σ * fdc σ) ^ 2)
+        < 1 := by
+      have hd2 : (fsu σ - σ - fdr σ) ^ 2 < 1 / 400 := by nlinarith only [hd1, he20, hdr]
+      nlinarith only [mul_lt_mul'' hd2 (by linarith : (1 - fsu σ * σ) ^ 2 + (7 / 2) ^ 2 *
+        (fsu σ * fdc σ) ^ 2 < 2) (sq_nonneg _) (by positivity)]
+    have h3 : 2 * (7 / 2) * (1 + fsu σ ^ 2 + (1 + fsu σ * (σ + fdr σ))) * (fsu σ - σ - fdr σ) *
         (1 - fsu σ * σ) * fdc σ < 16 := by
-      have hprod : (fsu σ - σ - fdr σ) * fdc σ < 1 / 4 := by
-        have h1 := mul_lt_mul'' hd1_hi hdc_hi hd1_pos.le (fdc_pos σ).le
-        have h2 : 1 / (4 * ftau σ) * (2 * Real.sqrt (ftau σ)) = Real.sqrt (ftau σ) / (2 * ftau σ) :=
-          by
-          field_simp; ring
-        have h3 : Real.sqrt (ftau σ) / (2 * ftau σ) < 1 / 4 := by
-          rw [div_lt_div_iff₀ (by linarith) (by norm_num)]
-          have : (2 * Real.sqrt (ftau σ)) ^ 2 < (ftau σ) ^ 2 := by
-            rw [mul_pow, hst_sq]; nlinarith only [htau5]
-          nlinarith only [this, hst_pos, htau5]
-        linarith
-      have hsum : fs σ + (fr1 σ)⁻¹ < 21 / 10 := by linarith
-      have hsum_pos : 0 < fs σ + (fr1 σ)⁻¹ := by linarith
-      have hfac1 : 2 * (7 / 2 : ℝ) * (fs σ + (fr1 σ)⁻¹) * (1 - fsu σ * σ) < 20 := by
-        nlinarith only [hsum, hsum_pos, hA_lo, hA_hi]
-      have hprod_pos : 0 < (fsu σ - σ - fdr σ) * fdc σ := mul_pos hd1_pos (fdc_pos σ)
-      have hreord : 2 * (7 / 2 : ℝ) * (fs σ + (fr1 σ)⁻¹) * (fsu σ - σ - fdr σ) *
-          (1 - fsu σ * σ) * fdc σ =
-          (2 * (7 / 2 : ℝ) * (fs σ + (fr1 σ)⁻¹) * (1 - fsu σ * σ)) * ((fsu σ - σ - fdr σ) * fdc σ)
-            := by ring
-      rw [hreord]; nlinarith only [hfac1, hprod, hprod_pos, hsum_pos, hA_lo]
-    linarith
-  · have ht1 : 12 * ftau σ - 12 / 5 < 4 * fs σ * (fr2 σ)⁻¹ * (fdc σ) ^ 2 := by
-      have hinv5 : 12 / ftau σ ≤ 12 / 5 := by
-        rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
-      have hprod : 4 * (1 - 1 / ftau σ) * (3 * ftau σ + 3) = 12 * ftau σ - 12 / ftau σ := by
-        have := (ftau_pos σ).ne'; field_simp; ring
-      have hpos2 : 0 < 1 - 1 / ftau σ := by
-        have : 1 / ftau σ ≤ 1 / 5 := by rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
-        linarith
-      have h1 : 4 * (1 - 1 / ftau σ) < 4 * fs σ * (fr2 σ)⁻¹ := by
-        nlinarith only [hwa_lo, hw2_lo, hpos2]
-      have hstep : 4 * (1 - 1 / ftau σ) * (3 * ftau σ + 3) < 4 * fs σ * (fr2 σ)⁻¹ * (fdc σ) ^ 2 :=
-        by
-        nlinarith only [h1, hdc_lo, hpos2, htau5]
-      linarith
-    have hd2_pos : 0 < fsu σ - σ + fdr σ := by linarith [fsu_pos σ, fdr_pos σ]
-    have hd2_sq : (fsu σ - σ + fdr σ) ^ 2 < (41 / 20) ^ 2 * ftau σ := by
-      have h1 : (fsu σ - σ + fdr σ) ^ 2 < (41 / 20 * Real.sqrt (ftau σ)) ^ 2 := by
-        nlinarith only [hd2_pos, hd2_hi]
-      rwa [mul_pow, hst_sq] at h1
-    have ht2 : (fsu σ - σ + fdr σ) ^ 2 *
-        ((1 - fsu σ * σ) ^ 2 + (1 / 3 : ℝ) ^ 2 * (fsu σ * fdc σ) ^ 2) <
-        (513 / 100 : ℝ) * ftau σ := by
-      have hsu_dc_nn : 0 ≤ fsu σ * fdc σ := mul_nonneg (fsu_pos σ).le (fdc_pos σ).le
-      have hbr : (1 - fsu σ * σ) ^ 2 + (1 / 3 : ℝ) ^ 2 * (fsu σ * fdc σ) ^ 2 < 122 / 100 := by
-        nlinarith only [hA_lo, hA_hi, hsu_dc, hsu_dc_nn]
-      nlinarith only [hd2_sq, hbr, sq_nonneg (fsu σ - σ + fdr σ), htau5]
-    have ht3 : 2 * (1 / 3 : ℝ) * (fs σ + (fr2 σ)⁻¹) * (fsu σ - σ + fdr σ) *
-        (1 - fsu σ * σ) * fdc σ < (632 / 100 : ℝ) * ftau σ := by
-      have hsum : fs σ + (fr2 σ)⁻¹ < 21 / 10 := by linarith
-      have hsum_pos : 0 < fs σ + (fr2 σ)⁻¹ := by linarith [fr2_pos σ]
-      have hmul_rt : (fsu σ - σ + fdr σ) * fdc σ < 41 / 10 * ftau σ := by
-        have h1 := mul_lt_mul'' hd2_hi hdc_hi hd2_pos.le (fdc_pos σ).le
-        have h2 : 41 / 20 * Real.sqrt (ftau σ) * (2 * Real.sqrt (ftau σ)) = 41 / 10 * ftau σ := by
-          linarith [hst_sq]
-        linarith
-      have hprod_pos : 0 < (fsu σ - σ + fdr σ) * fdc σ := mul_pos hd2_pos (fdc_pos σ)
-      have hfac1 : 2 * (1 / 3 : ℝ) * (fs σ + (fr2 σ)⁻¹) * (1 - fsu σ * σ) < 154 / 100 := by
-        nlinarith only [hsum, hsum_pos, hA_lo, hA_hi]
-      have hreord : 2 * (1 / 3 : ℝ) * (fs σ + (fr2 σ)⁻¹) * (fsu σ - σ + fdr σ) *
-          (1 - fsu σ * σ) * fdc σ =
-          (2 * (1 / 3 : ℝ) * (fs σ + (fr2 σ)⁻¹) * (1 - fsu σ * σ)) * ((fsu σ - σ + fdr σ) * fdc σ)
-            := by ring
-      rw [hreord]; nlinarith only [hfac1, hmul_rt, hprod_pos, hsum_pos, hA_lo, htau5]
-    linarith
+      have hW : 0 < 1 + fsu σ ^ 2 + (1 + fsu σ * (σ + fdr σ)) := by positivity
+      have hX : (1 + fsu σ ^ 2 + (1 + fsu σ * (σ + fdr σ))) * (1 - fsu σ * σ) < 12 / 5 := by
+        nlinarith only [mul_lt_mul'' (by nlinarith only [hd1, he20, hsu] : 1 + fsu σ ^ 2 +
+          (1 + fsu σ * (σ + fdr σ)) < 21 / 10) hA hW.le hA0.le]
+      nlinarith only [mul_lt_mul'' hX hdd (mul_pos hW hA0).le (mul_pos hd1 hdc).le]
+    linarith only [h1, h2, h3]
+  · have hw2 : 0 < 1 + fsu σ * (σ - fdr σ) := by rw [← hw2]; exact inv_pos.2 (fr2_pos σ)
+    have hw21 : fsu σ * (σ - fdr σ) < 0 := mul_neg_of_pos_of_neg hsu (by linarith)
+    have hd2 : 0 < fsu σ - σ + fdr σ := by linarith
+    have hd2s : fsu σ - σ + fdr σ < 41 / 20 * Real.sqrt (ftau σ) := by linarith
+    have h1 : 12 * ftau σ - 12 / 5 <
+        4 * (1 + fsu σ ^ 2) * (1 + fsu σ * (σ - fdr σ)) * fdc σ ^ 2 := by
+      nlinarith only [mul_lt_mul_of_pos_right (by linarith : ftau σ - 1 <
+        (1 + fsu σ * (σ - fdr σ)) * ftau σ) (pow_pos hdc 2), mul_le_mul_of_nonneg_left hdc2.le
+        (by linarith : 0 ≤ ftau σ - 1), ht, mul_nonneg (sq_nonneg (fsu σ)) (mul_pos hw2
+        (pow_pos hdc 2)).le]
+    have h2 : (fsu σ - σ + fdr σ) ^ 2 * ((1 - fsu σ * σ) ^ 2 + (1 / 3) ^ 2 * (fsu σ * fdc σ) ^ 2)
+        < 513 / 100 * ftau σ := by
+      have := mul_lt_mul'' (by nlinarith only [hd2, hd2s, hs] : (fsu σ - σ + fdr σ) ^ 2 <
+        1681 / 400 * ftau σ) (by linarith : (1 - fsu σ * σ) ^ 2 + (1 / 3) ^ 2 *
+        (fsu σ * fdc σ) ^ 2 < 122 / 100) (sq_nonneg _) (by positivity)
+      linarith only [this, ht]
+    have h3 : 2 * (1 / 3) * (1 + fsu σ ^ 2 + (1 + fsu σ * (σ - fdr σ))) * (fsu σ - σ + fdr σ) *
+        (1 - fsu σ * σ) * fdc σ < 632 / 100 * ftau σ := by
+      have hW : 0 < 1 + fsu σ ^ 2 + (1 + fsu σ * (σ - fdr σ)) := by positivity
+      have hX := mul_lt_mul'' (by nlinarith only [hw21, he20, hsu] : 1 + fsu σ ^ 2 +
+        (1 + fsu σ * (σ - fdr σ)) < 201 / 100) hA hW.le hA0.le
+      have hY := mul_lt_mul'' hd2s hdcs hd2.le hdc.le
+      nlinarith only [mul_lt_mul'' hX hY (mul_pos hW hA0).le (mul_pos hd2 hdc).le, hs, ht]
+    linarith only [h1, h2, h3, ht]
 
 private theorem case1_sigma_le {σ : ℝ} (hA : 0 ≤ 1 - fsu σ * σ) : σ ≤ 15 / 32 := by
   by_contra hgt; push Not at hgt
@@ -645,301 +530,115 @@ private theorem case1_box_implies_discs {S : ℕ} {B : FerrariZBox} {σ : ℝ} (
     (0 < 4 * wa * w2 * (fdc σ) ^ 2 -
       ((wa - w2) / fsu σ) ^ 2 * ((1 - fsu σ * σ) ^ 2 + (1 / 3 : ℝ) ^ 2 * (fsu σ * fdc σ) ^ 2) -
       2 * (1 / 3 : ℝ) * (wa + w2) * ((wa - w2) / fsu σ) * (1 - fsu σ * σ) * fdc σ) := by
-  have hSR : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
   rcases hmem with ⟨hsig, _, _, hsu, hdr, hdc⟩
   have hone : (ZIv.const S 1).Mem S (1 : ℝ) := by simpa only [Int.cast_one] using ZIv.mem_const hS 1
-  have hA : (ZIv.const S 1 |>.sub (B.suIv.mul S B.sigIv)).Mem S (1 - fsu σ * σ) :=
-    ZIv.mem_sub hone (ZIv.mem_mul hS hsu hsig)
-  have hwa : (ZIv.const S 1 |>.add (B.suIv.sq S)).Mem S (fs σ) := by
-    unfold fs fu; exact ZIv.mem_add hone (ZIv.mem_sq hS hsu)
-  have hw1 : (ZIv.const S 1 |>.add (B.suIv.mul S (B.sigIv.add B.drIv))).Mem S (fr1 σ)⁻¹ := by
-    unfold fr1; rw [inv_inv]; exact ZIv.mem_add hone (ZIv.mem_mul hS hsu (ZIv.mem_add hsig hdr))
-  have hw2 : (ZIv.const S 1 |>.add (B.suIv.mul S (B.sigIv.sub B.drIv))).Mem S (fr2 σ)⁻¹ := by
-    unfold fr2; rw [inv_inv]; exact ZIv.mem_add hone (ZIv.mem_mul hS hsu (ZIv.mem_sub hsig hdr))
-  have hB2 : ((B.suIv.mul S B.dcIv).sq S).Mem S ((fsu σ * fdc σ) ^ 2) :=
-    ZIv.mem_sq hS (ZIv.mem_mul hS hsu hdc)
-  have hd1_eq : (fs σ - (fr1 σ)⁻¹) / fsu σ = fsu σ - σ - fdr σ := by
-    unfold fs fu fr1; rw [inv_inv]; have := (fsu_pos σ).ne'; field_simp; ring
-  have hd2_eq : (fs σ - (fr2 σ)⁻¹) / fsu σ = fsu σ - σ + fdr σ := by
-    unfold fs fu fr2; rw [inv_inv]; have := (fsu_pos σ).ne'; field_simp; ring
-  have hd1 : ((B.suIv.sub B.sigIv).sub B.drIv).Mem S ((fs σ - (fr1 σ)⁻¹) / fsu σ) := by
-    rw [hd1_eq]; exact ZIv.mem_sub (ZIv.mem_sub hsu hsig) hdr
-  have hd2 : ((B.suIv.sub B.sigIv).add B.drIv).Mem S ((fs σ - (fr2 σ)⁻¹) / fsu σ) := by
-    rw [hd2_eq]; exact ZIv.mem_add (ZIv.mem_sub hsu hsig) hdr
-  have eval_sound : ∀ {wrI diffI : ZIv} {wr diff : ℝ} {knum kden : ℤ}
-      (hwr : wrI.Mem S wr) (hdiff : diffI.Mem S diff) (hkn : 0 ≤ knum) (hkd : 0 < kden),
-      let one := ZIv.const S 1
-      let A := one.sub (B.suIv.mul S B.sigIv)
-      let wa := one.add (B.suIv.sq S)
-      let B2 := (B.suIv.mul S B.dcIv).sq S
-      let t1 := ZIv.scaleQ 4 1 ((wa.mul S wrI).mul S (B.dcIv.sq S))
-      let t2 := (diffI.sq S).mul S (A.sq S |>.add (ZIv.scaleQ (knum * knum) (kden * kden) B2))
-      let t3 := ZIv.scaleQ (2 * knum) kden ((((wa.add wrI).mul S diffI).mul S A).mul S B.dcIv)
-      0 < ((t1.sub t2).sub t3).lo →
-      0 < 4 * fs σ * wr * (fdc σ) ^ 2 -
-        diff ^ 2 * ((1 - fsu σ * σ) ^ 2 + ((knum : ℝ) / (kden : ℝ)) ^ 2 * (fsu σ * fdc σ) ^ 2) -
-        2 * ((knum : ℝ) / (kden : ℝ)) * (fs σ + wr) * diff * (1 - fsu σ * σ) * fdc σ := by
-    intro wrI diffI wr diff knum kden hwr hdiff hkn hkd
-    dsimp only
-    intro hpos
-    have ht1 := ZIv.mem_scaleQ hS (num := 4) (den := 1) (by norm_num) (by norm_num)
-      (ZIv.mem_mul hS (ZIv.mem_mul hS hwa hwr) (ZIv.mem_sq hS hdc))
-    have ht2 := ZIv.mem_mul hS (ZIv.mem_sq hS hdiff)
-      (ZIv.mem_add (ZIv.mem_sq hS hA)
-        (ZIv.mem_scaleQ hS (mul_nonneg hkn hkn) (mul_pos hkd hkd) hB2))
-    have ht3 := ZIv.mem_scaleQ hS (by lia : 0 ≤ 2 * knum) hkd
-      (ZIv.mem_mul hS (ZIv.mem_mul hS (ZIv.mem_mul hS (ZIv.mem_add hwa hwr) hdiff) hA) hdc)
-    have hsub := ZIv.mem_sub (ZIv.mem_sub ht1 ht2) ht3
-    have hlo_pos : (0 : ℝ) < (((((ZIv.scaleQ 4 1 ((ZIv.const S 1 |>.add (B.suIv.sq S) |>.mul S
-      wrI).mul S (B.dcIv.sq S))).sub
-        ((diffI.sq S).mul S ((ZIv.const S 1 |>.sub (B.suIv.mul S B.sigIv) |>.sq S).add
-          (ZIv.scaleQ (knum * knum) (kden * kden) ((B.suIv.mul S B.dcIv).sq S))))).sub
-        (ZIv.scaleQ (2 * knum) kden (((((ZIv.const S 1 |>.add (B.suIv.sq S)).add wrI).mul S
-          diffI).mul S
-          (ZIv.const S 1 |>.sub (B.suIv.mul S B.sigIv))).mul S B.dcIv))).lo : ℤ) : ℝ) / (S : ℝ) :=
-      div_pos (by exact_mod_cast hpos) hSR
-    have hval := hsub.1
-    push_cast at hval
-    have hring : ((4 : ℝ) / 1) * (fs σ * wr * (fdc σ) ^ 2) -
-        diff ^ 2 * ((1 - fsu σ * σ) ^ 2 + ((knum : ℝ) * (knum : ℝ)) / ((kden : ℝ) * (kden : ℝ)) *
-          (fsu σ * fdc σ) ^ 2) -
-        (2 * (knum : ℝ) / (kden : ℝ)) * ((fs σ + wr) * diff * (1 - fsu σ * σ) * fdc σ) =
-        4 * fs σ * wr * (fdc σ) ^ 2 -
-        diff ^ 2 * ((1 - fsu σ * σ) ^ 2 + ((knum : ℝ) / (kden : ℝ)) ^ 2 * (fsu σ * fdc σ) ^ 2) -
-        2 * ((knum : ℝ) / (kden : ℝ)) * (fs σ + wr) * diff * (1 - fsu σ * σ) * fdc σ := by
-      have hkdR : (kden : ℝ) ≠ 0 := (by exact_mod_cast hkd : (0 : ℝ) < (kden : ℝ)).ne'
-      field_simp
-    linarith
+  have hA := ZIv.mem_sub hone (ZIv.mem_mul hS hsu hsig)
+  have hwa : (ZIv.const S 1 |>.add (B.suIv.sq S)).Mem S (fs σ) :=
+    ZIv.mem_add hone (ZIv.mem_sq hS hsu)
+  have key := fun {wrI diffI : ZIv} {wr diff : ℝ} (hwr : wrI.Mem S wr) (hdiff : diffI.Mem S diff)
+      {knum kden : ℤ} (hkn : 0 ≤ knum) (hkd : 0 < kden) =>
+    ZIv.mem_sub (ZIv.mem_sub (ZIv.mem_scaleQ hS (num := 4) (den := 1) (by norm_num) (by norm_num)
+      (ZIv.mem_mul hS (ZIv.mem_mul hS hwa hwr) (ZIv.mem_sq hS hdc)))
+      (ZIv.mem_mul hS (ZIv.mem_sq hS hdiff) (ZIv.mem_add (ZIv.mem_sq hS hA)
+        (ZIv.mem_scaleQ hS (mul_nonneg hkn hkn) (mul_pos hkd hkd)
+          (ZIv.mem_sq hS (ZIv.mem_mul hS hsu hdc))))))
+      (ZIv.mem_scaleQ hS (by lia : 0 ≤ 2 * knum) hkd
+        (ZIv.mem_mul hS (ZIv.mem_mul hS (ZIv.mem_mul hS (ZIv.mem_add hwa hwr) hdiff) hA) hdc))
+  have hd : ∀ w, (fs σ - (1 + fsu σ * w)) / fsu σ = fsu σ - w := fun w => by
+    unfold fs fu; field_simp [(fsu_pos σ).ne']; ring
+  have hw1 := ZIv.mem_add hone (ZIv.mem_mul hS hsu (ZIv.mem_add hsig hdr))
+  have hw2 := ZIv.mem_add hone (ZIv.mem_mul hS hsu (ZIv.mem_sub hsig hdr))
   unfold case1DiscCheckZ at hchk
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk
-  refine ⟨?_, ?_⟩
-  · simpa using eval_sound hw1 hd1 (by norm_num : (0 : ℤ) ≤ 7) (by norm_num : (0 : ℤ) < 2) hchk.1
-  · simpa using eval_sound hw2 hd2 (by norm_num : (0 : ℤ) ≤ 1) (by norm_num : (0 : ℤ) < 3) hchk.2
+  dsimp only
+  unfold fr1 fr2; simp only [inv_inv, hd]
+  refine ⟨(div_pos (Int.cast_pos.2 hchk.1) (Nat.cast_pos.2 hS)).trans_le ((key hw1
+    (ZIv.mem_sub (ZIv.mem_sub hsu hsig) hdr) (knum := 7) (kden := 2) (by norm_num)
+    (by norm_num)).1.trans_eq ?_), (div_pos (Int.cast_pos.2 hchk.2) (Nat.cast_pos.2 hS)).trans_le
+    ((key hw2 (ZIv.mem_add (ZIv.mem_sub hsu hsig) hdr) (knum := 1) (kden := 3) (by norm_num)
+    (by norm_num)).1.trans_eq ?_)⟩ <;> push_cast <;> ring
+
+/-- The polynomial inequality behind `case2_lower_bound`, in abstract variables. -/
+private theorem case2_lower_bound_poly {p q C s x : ℝ} (hx : 0 ≤ x) (hp : 1 < p) (hq : 0 < q)
+    (hq6 : q < 1 / 6) (hC : 0 < C) (hC2 : C < 1 / 2) (hCp : 4 * C < p) (hs : s ^ 2 = 1 - C ^ 2) :
+    0 < (p - q) * (1 + x) * (x + 2 * s ^ 2) -
+      2 * C * (1 + (p + q) * (1 + x) * C + p * q * (1 + x) ^ 2) := by
+  have hpq := mul_pos (sub_pos.2 hC2) (mul_pos (by linarith : 0 < p) hq)
+  have hCp' := mul_pos (mul_pos (sub_pos.2 hC2) hC) (by linarith : 0 < p)
+  have h2 : 0 < p - q - 2 * C * p * q := by nlinarith
+  have h1 : 0 < 3 * (p - q) - 4 * C ^ 2 * p - 4 * C * p * q := by nlinarith
+  have h0 : 0 < p - q - 2 * p * C ^ 2 - C - C * p * q := by nlinarith
+  rw [hs]; nlinarith [mul_nonneg (sq_nonneg x) h2.le, mul_nonneg hx h1.le]
 
 private theorem case2_lower_bound {σ x : ℝ} (hx : 0 ≤ x) (hA : 1 - fsu σ * σ < 0) :
     fth σ - (u0Ray σ x).arg < alphaRay σ x (fs σ) - alphaRay σ x (fr2 σ)⁻¹ := by
-  have hσ_pos : 0 < σ := by nlinarith only [fsu_pos σ, hA]
-  have hcos_neg : Real.cos (fth σ) < 0 := by rw [cos_fth]; nlinarith only [fR_pos σ, hA]
-  set C := -Real.cos (fth σ)
-  have hC_pos : 0 < C := by linarith
-  have hC_lt : C < 1 / 2 := by
+  have hσ : 0 < σ := by nlinarith only [fsu_pos σ, hA]
+  have hR := fR_pos σ
+  have hsu := fsu_pos σ
+  have hw₁ := inv_pos.2 (fr2_pos σ)
+  have hcos : Real.cos (fth σ) < 0 := by rw [cos_fth]; nlinarith only [hR, hA]
+  have hC2 : -(1 / 2) < Real.cos (fth σ) := by
     have hm := fth_mem_Ioo σ
-    have hcos_gt : -(1 / 2 : ℝ) < Real.cos (fth σ) := by
-      have hpi : fth σ < Real.pi := by linarith [Real.pi_pos]
-      have h1 := Real.strictAntiOn_cos ⟨hm.1.le, hpi.le⟩
-        ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩ hm.2
-      have hcos23 : Real.cos (2 * Real.pi / 3) = -(1 / 2 : ℝ) := by
-        rw [show (2 * Real.pi / 3 : ℝ) = Real.pi - Real.pi / 3 by ring, Real.cos_pi_sub,
-          Real.cos_pi_div_three]
-      linarith
-    linarith
-  have hsu_gt_4sig : 4 * σ < fsu σ := by
-    have hst : 1 + 3 / 2 * σ ^ 2 ≤ ftau σ * Real.sqrt (ftau σ) := by
-      have hsq : (1 + 3 / 2 * σ ^ 2) ^ 2 ≤ (ftau σ * Real.sqrt (ftau σ)) ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt (ftau_pos σ).le]; unfold ftau; nlinarith [sq_nonneg (σ ^ 2)]
-      have hL : 0 ≤ 1 + 3 / 2 * σ ^ 2 := by positivity
-      have hR : 0 ≤ ftau σ * Real.sqrt (ftau σ) := mul_nonneg (ftau_pos σ).le (Real.sqrt_nonneg _)
-      nlinarith only [hsq, hL, hR]
-    have hc : ftau σ + 1 / 2 < fc σ := fc_gt_tau_add_half σ
-    have hsos : 0 < σ * (σ - 1) ^ 2 + 7 / 2 * (σ - 1 / 2) ^ 2 + 1 / 8 := by positivity
-    unfold fsu; unfold ftau at hc; nlinarith
-  have hu_gt_4 : 4 < fu σ := by
-    unfold fu
-    by_cases h1 : 1 / 2 ≤ σ
-    · have : 2 < fsu σ := by linarith
-      nlinarith
-    · have : 2 < fsu σ := by nlinarith
-      nlinarith
-  have hRinv_gt_5 : 5 < (fR σ)⁻¹ := by
-    have hc17 : 17 / 10 < fc σ := by
-      have : (17 / 10 : ℝ) ^ 2 < (fc σ) ^ 2 := by rw [fc_sq]; nlinarith [ftau_ge_one σ]
-      nlinarith [fc_pos σ]
-    have hdc2 : 32 / 5 < (fdc σ) ^ 2 := by rw [fdc_sq]; linarith [ftau_ge_one σ]
-    have hsq : 25 < (fR σ)⁻¹ ^ 2 := by
-      rw [fR_inv_sq, mul_pow]; unfold fu at hu_gt_4; nlinarith only [hu_gt_4, hdc2, sq_nonneg (1 -
-        fsu σ * σ)]
-    nlinarith only [hsq, inv_pos.mpr (fR_pos σ)]
-  have hfr2_inv_lt : (fr2 σ)⁻¹ < 13 / 16 := by
-    have htau_ge : 1 ≤ ftau σ := ftau_ge_one σ
-    have hst_pos : 0 < Real.sqrt (ftau σ) := Real.sqrt_pos.mpr (ftau_pos σ)
-    have hst_sq : (Real.sqrt (ftau σ)) ^ 2 = ftau σ := Real.sq_sqrt (ftau_pos σ).le
-    have hσ_lt : σ < Real.sqrt (ftau σ) := by
-      have : σ ^ 2 < (Real.sqrt (ftau σ)) ^ 2 := by rw [hst_sq]; unfold ftau; linarith
-      nlinarith
-    have hdr_sum : fdr σ + σ < 2 * Real.sqrt (ftau σ) := by linarith [fdr_lt_sqrt_tau σ]
-    have h2c : 3 / (8 * ftau σ) < 2 * fc σ - 2 * ftau σ - 1 := by
-      have hc := fc_gt_S1_fine σ
-      have hdiff : 2 * (3 / (8 * ftau σ) - 3 / (16 * (ftau σ) ^ 2)) - 3 / (8 * ftau σ) =
-          3 * (ftau σ - 1) / (8 * (ftau σ) ^ 2) := by
-        have := (ftau_pos σ).ne'; field_simp; ring
-      have hnn : 0 ≤ 3 * (ftau σ - 1) / (8 * (ftau σ) ^ 2) := by positivity
-      linarith
-    have hdiff_dr : fdr σ - σ = (2 * fc σ - 2 * ftau σ - 1) / (fdr σ + σ) := by
-      have h1 : (fdr σ - σ) * (fdr σ + σ) = (fdr σ) ^ 2 - σ ^ 2 := by ring
-      have h2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
-      have hpos : fdr σ + σ ≠ 0 := by linarith [fdr_pos σ]
-      rw [eq_div_iff hpos, h1, fdr_sq, h2]; ring
-    have hsu_gt : ftau σ * Real.sqrt (ftau σ) < fsu σ := by unfold fsu; nlinarith [fc_pos σ]
-    have hprod : 3 / 16 < fsu σ * (fdr σ - σ) := by
-      rw [hdiff_dr, ← mul_div_assoc, lt_div_iff₀ (by linarith [fdr_pos σ])]
-      have h1 : 3 / 16 * (2 * Real.sqrt (ftau σ)) = ftau σ * Real.sqrt (ftau σ) * (3 / (8 * ftau σ))
-        := by
-        have := (ftau_pos σ).ne'; field_simp; ring
-      have h2 : 3 / 16 * (fdr σ + σ) < 3 / 16 * (2 * Real.sqrt (ftau σ)) := by linarith
-      have h3 : ftau σ * Real.sqrt (ftau σ) * (3 / (8 * ftau σ)) <
-          fsu σ * (2 * fc σ - 2 * ftau σ - 1) :=
-        mul_lt_mul'' hsu_gt h2c (by positivity) (by positivity)
-      linarith
-    unfold fr2; rw [inv_inv]; linarith
-  set p := fR σ * fs σ
-  set q := fR σ * (fr2 σ)⁻¹
-  have hp_gt1 : 1 < p := by
-    have hfac : σ * ((fs σ) ^ 2 - (fR σ)⁻¹ ^ 2) =
+    rw [← Real.cos_pi_div_three, ← Real.cos_pi_sub]
+    exact Real.cos_lt_cos_of_nonneg_of_le_pi hm.1.le (by linarith [Real.pi_pos]) (by linarith)
+  have hsu4 : 4 * σ < fsu σ := by
+    have h1 : ftau σ ≤ ftau σ * Real.sqrt (ftau σ) :=
+      le_mul_of_one_le_right (ftau_pos σ).le (Real.one_le_sqrt.mpr (ftau_ge_one σ))
+    have := fc_gt_tau_add_half σ
+    unfold fsu; unfold ftau at *
+    nlinarith [mul_nonneg hσ.le (sq_nonneg (σ - 1 / 2)), sq_nonneg (σ - 11 / 16)]
+  have hR2 : fR σ ^ 2 * ((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2) = 1 := by
+    rw [← fR_inv_sq, ← mul_pow, mul_inv_cancel₀ hR.ne', one_pow]
+  have hp : 1 < fR σ * fs σ := by
+    have h2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
+    have h : σ * (fs σ ^ 2 - ((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2)) =
         fsu σ * (fsu σ * σ - 1) * (fu σ - 2 * σ ^ 2 - 1) := by
-      rw [fR_inv_sq]; unfold fs fu
-      have hdc := fdc_sq σ; have h2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
-      have hsu := fsu_sq_sub_one σ
-      linear_combination -σ * (fsu σ) ^ 2 * hdc + σ * (fsu σ) ^ 2 * h2 + fsu σ * hsu
-    have hu_gt : 2 * σ ^ 2 + 1 < fu σ := by
-      unfold fu
-      have h1 : ftau σ * Real.sqrt (ftau σ) < fsu σ := by unfold fsu; nlinarith [fc_pos σ]
-      have h2 : (ftau σ) ^ 3 < (fsu σ) ^ 2 := by
-        have hnn : 0 ≤ ftau σ * Real.sqrt (ftau σ) := mul_nonneg (ftau_pos σ).le (Real.sqrt_nonneg
-          _)
-        have hsq := mul_lt_mul'' h1 h1 hnn hnn
-        have h3 : (ftau σ * Real.sqrt (ftau σ)) * (ftau σ * Real.sqrt (ftau σ)) = (ftau σ) ^ 3 := by
-          rw [show ftau σ * Real.sqrt (ftau σ) * (ftau σ * Real.sqrt (ftau σ)) =
-            (ftau σ) ^ 2 * (Real.sqrt (ftau σ)) ^ 2 by ring, Real.sq_sqrt (ftau_pos σ).le]; ring
-        rw [h3, ← sq] at hsq; exact hsq
-      unfold ftau at h2; nlinarith [sq_nonneg (σ ^ 2)]
-    have hprod_pos : 0 < σ * ((fs σ) ^ 2 - (fR σ)⁻¹ ^ 2) := by
-      rw [hfac]; exact mul_pos (mul_pos (fsu_pos σ) (by linarith)) (by linarith)
-    have hsq : (fR σ)⁻¹ ^ 2 < (fs σ) ^ 2 := by
-      have : 0 < (fs σ) ^ 2 - (fR σ)⁻¹ ^ 2 := pos_of_mul_pos_right hprod_pos hσ_pos.le
-      linarith
-    have hlt : (fR σ)⁻¹ < fs σ := by nlinarith only [hsq, fs_pos σ, inv_pos.mpr (fR_pos σ)]
-    have := mul_lt_mul_of_pos_left hlt (fR_pos σ)
-    rwa [mul_inv_cancel₀ (fR_pos σ).ne'] at this
-  have hq_pos : 0 < q := mul_pos (fR_pos σ) (inv_pos.mpr (fr2_pos σ))
-  have hq_lt : q < 1 / 6 := by
-    have hRlt : fR σ < 1 / 5 := by
-      have h1 := inv_strictAnti₀ (by norm_num : (0 : ℝ) < 5) hRinv_gt_5
-      rwa [inv_inv, ← one_div] at h1
-    have : fR σ * (fr2 σ)⁻¹ < (1 / 5) * (13 / 16) :=
-      mul_lt_mul'' hRlt hfr2_inv_lt (fR_pos σ).le (inv_pos.mpr (fr2_pos σ)).le
-    linarith
-  have hC_div_p : C / p < 1 / 4 := by
-    have hCp : C / p = (fsu σ * σ - 1) / fs σ := by
-      dsimp only [C, p]; rw [cos_fth]
-      have hR := (fR_pos σ).ne'; field_simp; ring
-    rw [hCp, div_lt_div_iff₀ (fs_pos σ) (by norm_num)]
-    unfold fs fu; nlinarith only [fsu_pos σ, hsu_gt_4sig]
-  set y := 1 + x
-  set ζ₁ := starRingEnd ℂ (1 - (fzc σ * (1 + (x : ℂ))) * Complex.ofReal (fr2 σ)⁻¹)
-  set ζ₂ := starRingEnd ℂ (1 - (fzc σ * (1 + (x : ℂ))) * Complex.ofReal (fs σ))
-  set P := ζ₂ * starRingEnd ℂ ζ₁
-  have hre1 : ζ₁.re = 1 + q * y * C := by
-    simp only [ζ₁, Complex.conj_re, Complex.sub_re, Complex.one_re, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.one_im,
-      mul_zero, sub_zero, add_zero]
-    dsimp only [q, y, C]; rw [fzc_re_eq, cos_fth]; ring
-  have him1 : ζ₁.im = q * y * Real.sin (fth σ) := by
-    simp only [ζ₁, Complex.conj_im, Complex.sub_im, Complex.one_im, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.one_re,
-      mul_zero, add_zero, zero_sub, neg_neg]
-    dsimp only [q, y]; rw [fzc_im_eq, sin_fth]; ring
-  have hre2 : ζ₂.re = 1 + p * y * C := by
-    simp only [ζ₂, Complex.conj_re, Complex.sub_re, Complex.one_re, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.one_im,
-      mul_zero, sub_zero, add_zero]
-    dsimp only [p, y, C]; rw [fzc_re_eq, cos_fth]; ring
-  have him2 : ζ₂.im = p * y * Real.sin (fth σ) := by
-    simp only [ζ₂, Complex.conj_im, Complex.sub_im, Complex.one_im, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.add_im, Complex.one_re,
-      mul_zero, add_zero, zero_sub, neg_neg]
-    dsimp only [p, y]; rw [fzc_im_eq, sin_fth]; ring
-  have hPim : P.im = (p - q) * y * Real.sin (fth σ) := by
-    simp only [P, Complex.mul_im, Complex.conj_re, Complex.conj_im]
-    rw [hre1, him1, hre2, him2]; ring
-  have hPre : P.re = 1 + (p + q) * y * C + p * q * y ^ 2 := by
-    have hsc : (Real.sin (fth σ)) ^ 2 + C ^ 2 = 1 := by
-      dsimp only [C]; rw [neg_sq]; exact Real.sin_sq_add_cos_sq (fth σ)
-    simp only [P, Complex.mul_re, Complex.conj_re, Complex.conj_im]
-    rw [hre1, him1, hre2, him2]; linear_combination p * q * y ^ 2 * hsc
-  have hPre_pos : 0 < P.re := by rw [hPre]; positivity
-  have hParg_eq : alphaRay σ x (fs σ) - alphaRay σ x (fr2 σ)⁻¹ = Real.arctan (P.im / P.re) := by
-    have h1 : alphaRay σ x (fr2 σ)⁻¹ = ζ₁.arg := alphaRay_eq_arg_conj (σ := σ) hx (inv_pos.mpr
-      (fr2_pos σ))
-    have h2 : alphaRay σ x (fs σ) = ζ₂.arg := alphaRay_eq_arg_conj (σ := σ) hx (fs_pos σ)
-    have hne1 : ζ₁ ≠ 0 := by
-      intro h; have h0 := congrArg Complex.im h; rw [him1, Complex.zero_im] at h0
-      exact (mul_pos (mul_pos hq_pos (by linarith)) (sin_fth_pos σ)).ne' h0
-    have hne2 : ζ₂ ≠ 0 := by
-      intro h; have h0 := congrArg Complex.im h; rw [him2, Complex.zero_im] at h0
-      exact (mul_pos (mul_pos (by linarith : 0 < p) (by linarith)) (sin_fth_pos σ)).ne' h0
-    have hmemP : P.arg ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) :=
-      abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hPre_pos))
-    have hAng : ((P.arg : ℝ) : Real.Angle) = ((ζ₂.arg - ζ₁.arg : ℝ) : Real.Angle) := by
-      have hconj1 : ((starRingEnd ℂ ζ₁).arg : Real.Angle) = -(ζ₁.arg : Real.Angle) :=
-        Complex.arg_conj_coe_angle ζ₁
-      rw [Complex.arg_mul_coe_angle hne2 (by simp [hne1]), hconj1,
-        sub_eq_add_neg, Real.Angle.coe_add, Real.Angle.coe_neg]
-    have hlt := alphaRay_strictMono (σ := σ) hx (inv_pos.mpr (fr2_pos σ))
-      (lt_trans (inv_strictAnti₀ (fr1_pos σ) (fr1_lt_fr2 σ)) (by
-        have := inv_fs_lt_fr1 σ; exact inv_strictAnti₀ (inv_pos.mpr (fs_pos σ)) this |> fun h => by
-          rwa [inv_inv] at h))
-    have hm1 := alphaRay_mem_Ioo (σ := σ) hx (inv_pos.mpr (fr2_pos σ))
-    have hm2 := alphaRay_mem_Ioo (σ := σ) hx (fs_pos σ)
-    rw [h1] at hm1; rw [h2] at hm2; rw [h1, h2] at hlt ⊢
-    have hEq := congrArg Real.Angle.toReal hAng
-    rw [Complex.arg_coe_angle_toReal_eq_arg,
-      Real.Angle.toReal_coe_eq_self_iff_mem_Ioc.mpr ⟨by linarith [Real.pi_pos], by linarith⟩] at hEq
-    rw [← hEq, ← Real.arctan_tan hmemP.1 hmemP.2, Complex.tan_arg]
-  rw [(arg_u0Ray_sub_fth_neg hx hcos_neg).2, hParg_eq, Real.arctan_lt_arctan_iff]
-  have hden1 : 0 < x + 2 * (Real.sin (fth σ)) ^ 2 := by
-    nlinarith only [hx, sq_pos_of_pos (sin_fth_pos σ)]
-  rw [div_lt_div_iff₀ hden1 hPre_pos, hPim, hPre]
-  have hsc : (Real.sin (fth σ)) ^ 2 = 1 - C ^ 2 := by
-    have := Real.sin_sq_add_cos_sq (fth σ); dsimp only [C]; linarith
-  have haR_lt1 : p⁻¹ < 1 := inv_lt_one_of_one_lt₀ hp_gt1
-  have hCaR : C * p⁻¹ < 1 / 4 := by rwa [div_eq_mul_inv] at hC_div_p
-  have hc2 : 0 < (p - q) - 2 * C * p * q := by
-    have h1 : 0 < 1 - q * p⁻¹ - 2 * C * q := by
-      nlinarith only [hq_pos, hq_lt, haR_lt1, hC_pos, hC_lt]
-    have h2 : (p - q) - 2 * C * p * q = p * (1 - q * p⁻¹ - 2 * C * q) := by
-      have : p ≠ 0 := by linarith
-      field_simp
-    rw [h2]; exact mul_pos (by linarith) h1
-  have hc1 : 0 < (p - q) * (1 + 2 * (1 - C ^ 2)) - 2 * C ^ 2 * (p + q) - 4 * C * p * q := by
-    have h1 : 0 < (1 - q * p⁻¹) * (3 - 2 * C ^ 2) - 2 * C ^ 2 * (1 + q * p⁻¹) - 4 * C * q := by
-      nlinarith only [hq_pos, hq_lt, haR_lt1, hC_pos, hC_lt]
-    have h2 : (p - q) * (1 + 2 * (1 - C ^ 2)) - 2 * C ^ 2 * (p + q) - 4 * C * p * q =
-        p * ((1 - q * p⁻¹) * (3 - 2 * C ^ 2) - 2 * C ^ 2 * (1 + q * p⁻¹) - 4 * C * q) := by
-      have : p ≠ 0 := by linarith
-      field_simp; ring
-    rw [h2]; exact mul_pos (by linarith) h1
-  have hc0 : 0 < (p - q) * (2 * (1 - C ^ 2)) - 2 * C * (1 + (p + q) * C + p * q) := by
-    have h1 : 0 < 2 - 4 * C ^ 2 - 2 * C * p⁻¹ - 2 * q * (p⁻¹ + C) := by
-      nlinarith only [hq_pos, hq_lt, haR_lt1, hC_pos, hC_lt, hCaR]
-    have h2 : (p - q) * (2 * (1 - C ^ 2)) - 2 * C * (1 + (p + q) * C + p * q) =
-        p * (2 - 4 * C ^ 2 - 2 * C * p⁻¹ - 2 * q * (p⁻¹ + C)) := by
-      have : p ≠ 0 := by linarith
-      field_simp; ring
-    rw [h2]; exact mul_pos (by linarith) h1
-  have hpoly : (p - q) * y * (x + 2 * (Real.sin (fth σ)) ^ 2) -
-      2 * C * (1 + (p + q) * y * C + p * q * y ^ 2) =
-      ((p - q) - 2 * C * p * q) * x ^ 2 +
-      ((p - q) * (1 + 2 * (1 - C ^ 2)) - 2 * C ^ 2 * (p + q) - 4 * C * p * q) * x +
-      ((p - q) * (2 * (1 - C ^ 2)) - 2 * C * (1 + (p + q) * C + p * q)) := by
-    rw [hsc]; dsimp only [y]; ring
-  have hpos_poly : 0 < (p - q) * y * (x + 2 * (Real.sin (fth σ)) ^ 2) -
-      2 * C * (1 + (p + q) * y * C + p * q * y ^ 2) := by
-    rw [hpoly]; nlinarith only [hc2, hc1, hc0, hx, sq_nonneg x]
-  have hsin := sin_fth_pos σ
-  have hCeq : -2 * Real.sin (fth σ) * Real.cos (fth σ) = 2 * C * Real.sin (fth σ) := by
-    dsimp only [C]; ring
-  rw [hCeq]
-  nlinarith only [hpos_poly, hsin]
+      unfold fs fu
+      linear_combination -σ * fsu σ ^ 2 * fdc_sq σ + σ * fsu σ ^ 2 * h2 + fsu σ * fsu_sq_sub_one σ
+    have : 0 < fsu σ * (fsu σ * σ - 1) * (fu σ - 2 * σ ^ 2 - 1) :=
+      mul_pos (mul_pos hsu (by linarith)) (by unfold fu; nlinarith)
+    have hN : (1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2 < fs σ ^ 2 := by nlinarith
+    nlinarith [mul_lt_mul_of_pos_left hN (pow_pos hR 2), mul_pos hR (fs_pos σ)]
+  have hw₁13 : (fr2 σ)⁻¹ < 13 / 16 := by
+    have ht := ftau_ge_one σ
+    have hst := Real.sqrt_pos.2 (ftau_pos σ)
+    have h2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
+    have hY : fdr σ + σ < 2 * Real.sqrt (ftau σ) := by
+      linarith [fdr_lt_sqrt_tau σ, (Real.lt_sqrt hσ.le).2 (by linarith : σ ^ 2 < ftau σ)]
+    have hXY : fsu σ * (fdr σ - σ) * (fdr σ + σ) = fsu σ * (2 * fc σ - 2 * ftau σ - 1) := by
+      linear_combination fsu σ * (fdr_sq σ - h2)
+    have hsu' : ftau σ * Real.sqrt (ftau σ) < fsu σ := by unfold fsu; nlinarith [fc_pos σ]
+    have hE : 3 < 8 * ftau σ * (2 * fc σ - 2 * ftau σ - 1) := by
+      have h8 : 8 * ftau σ * (3 / (8 * ftau σ)) = 3 := by field_simp
+      have h16 : 8 * ftau σ * (3 / (16 * ftau σ ^ 2)) ≤ 3 / 2 := by
+        rw [show 8 * ftau σ * (3 / (16 * ftau σ ^ 2)) = 3 / (2 * ftau σ) by field_simp; ring,
+          div_le_iff₀ (by positivity)]
+        linarith
+      nlinarith [mul_lt_mul_of_pos_left (fc_gt_S1_fine σ) (by positivity : 0 < 8 * ftau σ)]
+    have hEpos : 0 < 2 * fc σ - 2 * ftau σ - 1 := by linarith [fc_gt_tau_add_half σ]
+    unfold fr2; rw [inv_inv]
+    nlinarith [mul_lt_mul_of_pos_right hsu' hEpos, mul_lt_mul_of_pos_right hE hst, fdr_pos σ]
+  have hq6 : fR σ * (fr2 σ)⁻¹ < 1 / 6 := by
+    have : 6 < (fdc σ) ^ 2 := by rw [fdc_sq]; linarith [fc_gt_tau_add_half σ, ftau_ge_one σ]
+    have : 24 < (fsu σ * fdc σ) ^ 2 := by rw [mul_pow]; nlinarith
+    have : fR σ ^ 2 * 24 < 1 := by nlinarith [sq_nonneg (1 - fsu σ * σ), pow_pos hR 2]
+    nlinarith [mul_pos hR hw₁, mul_lt_mul_of_pos_left
+      (by nlinarith : (fr2 σ)⁻¹ ^ 2 < (13 / 16) ^ 2) (pow_pos hR 2)]
+  have hz : (fzc σ).re = fR σ * Real.cos (fth σ) ∧ (fzc σ).im = fR σ * Real.sin (fth σ) := by
+    rw [fzc_re_eq, fzc_im_eq, cos_fth, sin_fth]; constructor <;> ring
+  have hden : 0 < 1 - (fs σ + (fr2 σ)⁻¹) * (1 + x) * (fzc σ).re +
+      (fr2 σ)⁻¹ * fs σ * (1 + x) ^ 2 * fR σ ^ 2 := by
+    rw [hz.1]
+    nlinarith [mul_pos (mul_pos (add_pos (fs_pos σ) hw₁) (by linarith : 0 < 1 + x))
+      (mul_pos hR (neg_pos.2 hcos)), mul_pos (mul_pos hw₁ (fs_pos σ)) (pow_pos (mul_pos
+      (by linarith : 0 < 1 + x) hR) 2)]
+  have hpoly := case2_lower_bound_poly (s := Real.sin (fth σ)) hx hp (mul_pos hR hw₁) hq6
+    (neg_pos.2 hcos) (by linarith)
+    (by rw [cos_fth]; unfold fs fu; nlinarith [mul_pos hR (mul_pos hsu (sub_pos.2 hsu4))])
+    (by rw [neg_sq]; linarith [Real.sin_sq_add_cos_sq (fth σ)])
+  rw [(arg_u0Ray_sub_fth_neg hx hcos).2, alphaRay_diff_lt_arctan_eq hx hw₁ (fs_pos σ) hden,
+    Real.arctan_lt_arctan_iff, div_lt_div_iff₀ (by nlinarith [sin_fth_pos σ]) hden, hz.1, hz.2]
+  nlinarith [mul_pos (sin_fth_pos σ) hpoly]
 
 /-- Global fourth-quadrant invariance: `arg g(z_c(σ)(1 + x)) ∈ (-π/2, 0)` for ALL `σ ∈ ℝ, x ≥ 0`. -/
 theorem arg_fg_ray_mem (σ : ℝ) {x : ℝ} (hx : 0 ≤ x) :
