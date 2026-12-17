@@ -24,7 +24,7 @@ SOFTWARE.
 module
 
 public import RealRooted.CombinatorialExamples.BigDescents231321.Basic
-public import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
+public import RealRooted.SimpleRoots.NegativeRootSigns
 public import RealRooted.CombinatorialExamples.BigDescents132.Permutations
 import RealRooted.CombinatorialExamples.BigDescents231321.Roots
 /-!

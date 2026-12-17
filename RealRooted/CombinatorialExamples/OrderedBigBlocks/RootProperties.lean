@@ -25,7 +25,7 @@ module
 
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Roots
-public import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
+public import RealRooted.SimpleRoots.NegativeRootSigns
 public import RealRooted.CombinatorialExamples.OrderedBigBlocks.Recurrence
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Algebra.Polynomial.Degree.Operations
