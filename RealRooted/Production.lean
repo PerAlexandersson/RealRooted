@@ -3150,6 +3150,12 @@ public import RealRooted.MonotoneHurwitz.GenusThree
 public import RealRooted.MonotoneHurwitz.GenusTwo
 public import RealRooted.MonotoneHurwitz.OnePoint
 public import RealRooted.Challenges.Combinatorial.MonotoneHurwitzOnePoint
+public import RealRooted.Interlacing.WeightedTriangle.Basic
+public import RealRooted.Interlacing.WeightedTriangle.PositiveBox
+public import RealRooted.Interlacing.WeightedTriangle.RootSigns
+public import RealRooted.Challenges.Combinatorial.EulerianMasterInterlacing
+public import RealRooted.Interlacing.WeightedTriangle.EulerianEdge
+public import RealRooted.Interlacing.WeightedTriangle.Families
 
 /-!
 # RealRooted production umbrella
