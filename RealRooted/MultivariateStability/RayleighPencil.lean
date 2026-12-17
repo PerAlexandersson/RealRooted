@@ -121,9 +121,7 @@ theorem MvPolynomial.IsRayleigh.mvRealStableOrZero_of_allCombo_specializeZero_pd
       apply hstable Complex.I (z i) (by simp) (hz i)
       have haz : (fun j => (a j : ℂ) + (b j : ℂ) * Complex.I) = z := by
         funext j
-        apply Complex.ext
-        · simp [a, b]
-        · simp [a, b]
+        apply Complex.ext <;> simp [a, b]
       have hfeval : (complexify f).eval Complex.I =
           MvPolynomial.eval z (complexifyMv F) := by
         calc

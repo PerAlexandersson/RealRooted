@@ -288,9 +288,7 @@ theorem peakSet_reverse (l : List α) :
 /-- Position zero belongs to `leftPeakSet` exactly when it is a left peak. -/
 theorem mem_leftPeakSet_zero {l : List α} :
     0 ∈ l.leftPeakSet ↔ 0 ∈ l.peakSet ∨ ∃ h : 1 < l.length, l[1]'h < l[0]'(by lia) := by
-  by_cases h : ∃ h : 1 < l.length, l[1]'h < l[0]'(by lia)
-  · simp [leftPeakSet, h, isLeftPeak]
-  · simp [leftPeakSet, h, isLeftPeak]
+  by_cases h : ∃ h : 1 < l.length, l[1]'h < l[0]'(by lia) <;> simp [leftPeakSet, h, isLeftPeak]
 
 example : [3, 1, 4, 1, 5, 9, 2, 6].peakSet = {2, 5} := by decide
 

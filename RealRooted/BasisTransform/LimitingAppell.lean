@@ -234,9 +234,7 @@ private theorem sum_scaledAppellCoefficient_zero_eq_limiting
   · intro k hk
     simp only [mem_filter, mem_range] at hk
     obtain ⟨j, hj⟩ := hk.2
-    refine ⟨j, Finset.mem_range.mpr ?_, ?_⟩
-    · lia
-    · lia
+    refine ⟨j, Finset.mem_range.mpr ?_, ?_⟩ <;> lia
   · intro j hj
     simp only [show 2 * j / 2 = j by lia]
     rw [show C (N.descFactorial (2 * j) : ℝ) *

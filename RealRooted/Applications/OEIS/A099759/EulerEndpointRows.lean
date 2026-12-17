@@ -32,9 +32,7 @@ theorem endpointRow_degree {n : ℕ} (hn : n ≠ 0) {c : ℝ} (hc : 0 < c) :
     apply natDegree_add_le_of_degree_le
     · exact (row_degree_monic n).1.le
     · apply (natDegree_C_mul_le _ _).trans
-      apply natDegree_add_le_of_degree_le
-      · simp
-      · simp
+      apply natDegree_add_le_of_degree_le <;> simp
   apply natDegree_eq_of_le_of_coeff_ne_zero hle
   simp only [coeff_add, row_coeff_top, coeff_C_mul, coeff_one, ite_eq_right hn,
     coeff_X_pow_self, zero_add]

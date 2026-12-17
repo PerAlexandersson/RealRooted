@@ -38,9 +38,7 @@ theorem weighted_vandermonde
         ∑ j ∈ Finset.Icc r n,
           Nat.choose A j * Nat.choose B (n - j) * Nat.choose j r := by
       symm
-      apply Finset.sum_subset
-      · grind
-      · grind
+      apply Finset.sum_subset <;> grind
     _ = Nat.choose A r *
         ∑ j ∈ Finset.Icc r n,
           Nat.choose (A - r) (j - r) * Nat.choose B (n - j) := by

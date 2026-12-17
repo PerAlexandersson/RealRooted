@@ -111,9 +111,7 @@ private theorem exists_infix_splitByLoop_of_rel {α : Type*} (r : α → α → 
         exact ⟨[], [], rfl⟩
   | cons b pre ih =>
       simp only [cons_append, splitBy.loop]
-      split
-      · exact ih _ _ _
-      · exact ih _ _ _
+      split <;> exact ih _ _ _
 
 /-- If two adjacent entries are related inside a list, they occur in that
 order in one `splitBy` block. -/

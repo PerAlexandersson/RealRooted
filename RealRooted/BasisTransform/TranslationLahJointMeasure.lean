@@ -44,9 +44,7 @@ theorem translationLahJointMeasure_of_pos (a : ℝ) {b : ℝ} (hb : 0 < b) :
 instance instIsFiniteMeasureTranslationLahJointMeasure (a b : ℝ) :
     IsFiniteMeasure (translationLahJointMeasure a b) := by
   unfold translationLahJointMeasure
-  split
-  · exact Measure.smul_finite _ ENNReal.ofReal_ne_top
-  · exact Measure.smul_finite _ ENNReal.ofReal_ne_top
+  split <;> exact Measure.smul_finite _ ENNReal.ofReal_ne_top
 
 /-- The joint-flow measure is supported on the prescribed Lah interval. -/
 theorem ae_mem_Icc_translationLahJointMeasure (a : ℝ) {b : ℝ} (hb : 0 ≤ b) :

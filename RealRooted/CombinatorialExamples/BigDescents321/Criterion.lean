@@ -223,18 +223,14 @@ theorem residCoord_tail_nonpos {j m : ℕ} (hj : 15 ≤ j) (hm : m ≤ j + 3)
   · rw [residCoord_top_b2]
     have hκ : 0 < (2 * ((j : ℚ) + 10) - 11) * ((j : ℚ) + 10 - 1) * ((j : ℚ) + 10 - 3) /
         (((j : ℚ) + 10 - 2) * ((j : ℚ) + 10 - 4) * ((j : ℚ) + 10 - 6)) := by
-      apply div_pos
-      · apply mul_pos (mul_pos _ _) _ <;> linarith
-      · apply mul_pos (mul_pos _ _) _ <;> linarith
+      apply div_pos <;> apply mul_pos (mul_pos _ _) _ <;> linarith
     have hzU : zN (j + 10) - upperU (j + 10) < 0 := by linarith [hz.2]
     exact (mul_neg_of_pos_of_neg hα (mul_neg_of_pos_of_neg hκ hzU)).le
   · rw [residCoord_top_b3]
     have hκ : 0 < (2 * ((j : ℚ) + 10) - 15) * ((j : ℚ) + 10 - 1) * ((j : ℚ) + 10 - 3) *
         ((j : ℚ) + 10 - 5) / (((j : ℚ) + 10 - 2) * ((j : ℚ) + 10 - 4) * ((j : ℚ) + 10 - 6) *
           ((j : ℚ) + 10 - 8)) := by
-      apply div_pos
-      · apply mul_pos (mul_pos (mul_pos _ _) _) _ <;> linarith
-      · apply mul_pos (mul_pos (mul_pos _ _) _) _ <;> linarith
+      apply div_pos <;> apply mul_pos (mul_pos (mul_pos _ _) _) _ <;> linarith
     have hzL : 0 < zN (j + 10) - lowerL (j + 10) := by linarith [hz.1]
     have hneg : -(2 * ((j : ℚ) + 10) - 15) * ((j : ℚ) + 10 - 1) * ((j : ℚ) + 10 - 3) *
         ((j : ℚ) + 10 - 5) / (((j : ℚ) + 10 - 2) * ((j : ℚ) + 10 - 4) * ((j : ℚ) + 10 - 6) *

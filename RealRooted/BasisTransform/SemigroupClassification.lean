@@ -405,9 +405,7 @@ theorem finiteEndomorphismLog_raySemigroupEnd_parameters (a b : ℝ) :
           (finiteEndomorphismLog 2 (raySemigroupEnd a b 1) X).coeff 0 = b := by
   rw [finiteEndomorphismLog_raySemigroupEnd_X,
     finiteEndomorphismLog_raySemigroupEnd_X_sq]
-  constructor
-  · simp
-  · simp
+  constructor <;> simp
 
 /-- Logarithmic recognition of the PF-preserving members of the algebraic ray
 semigroup family.  The degree-two finite logarithm already detects both

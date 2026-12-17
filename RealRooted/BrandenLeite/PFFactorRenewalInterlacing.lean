@@ -103,8 +103,6 @@ theorem strictInterl_renewalPolynomial_residue_wrap
     {m r s : ℕ} (hsr : s ≤ r) (hrm : r < m) (q : ℕ) :
     StrictInterl (renewalPolynomial R m (m * q + r))
       (renewalPolynomial R m (m * (q + 1) + s)) := by
-  apply strictInterl_renewalPolynomial_of_le_add hR hR0 (by lia)
-  · lia
-  · lia
+  apply strictInterl_renewalPolynomial_of_le_add hR hR0 (by lia) <;> lia
 
 end RealRooted

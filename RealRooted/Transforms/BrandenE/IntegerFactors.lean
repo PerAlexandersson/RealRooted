@@ -49,10 +49,7 @@ private theorem brandenE_integerFactorProduct_cons (c : ℤ) (s : Multiset ℤ) 
   simp [MaWang.endpointStep, add_comm]
 
 private theorem endpointData_one : EndpointData 0 0 1 := by
-  refine ⟨hasPosLeadingCoeff_one, Splits.one, ?_, ?_, ?_⟩
-  · simp
-  · simp
-  · simp
+  refine ⟨hasPosLeadingCoeff_one, Splits.one, ?_, ?_, ?_⟩ <;> simp
 
 private theorem EndpointData.step {m b : ℕ} {p : ℝ[X]}
     (hp : EndpointData m b p) (c : ℝ) (hlo : 0 ≤ c + m) (hhi : c ≤ 1 + b) :

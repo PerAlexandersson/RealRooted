@@ -312,9 +312,7 @@ theorem coeff_zero_refined (n k : ℕ) (S T : Finset ℕ) :
           simp
       simp only [h0, ↓reduceIte, finsetSum_coeff]
       simp only [ih, hS]
-      by_cases hSe : S = ∅
-      · simp [hSe]
-      · simp [hSe]
+      by_cases hSe : S = ∅ <;> simp [hSe]
 
 /-- The degree bound behind `natDegree_refined_le`, with the sharper bound when `0 ∉ T`. -/
 private theorem natDegree_refined_le_aux (n : ℕ) :

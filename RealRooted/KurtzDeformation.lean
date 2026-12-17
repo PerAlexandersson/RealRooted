@@ -30,9 +30,7 @@ theorem coeff_deformedRow (q : ℝ) (b : ℕ → ℝ) (d k : ℕ) :
     (deformedRow q b d).coeff k = if k ≤ d then b k * q ^ (k * (d - k)) else 0 := by
   classical
   rw [deformedRow, finsetSum_coeff]
-  by_cases hk : k ≤ d
-  · simp [coeff_monomial, Finsupp.single_apply, hk]
-  · simp [coeff_monomial, Finsupp.single_apply, hk]
+  by_cases hk : k ≤ d <;> simp [coeff_monomial, Finsupp.single_apply, hk]
 
 /-- The deformed row has degree `d` when its last weight is nonzero. -/
 theorem natDegree_deformedRow (q : ℝ) (b : ℕ → ℝ) (d : ℕ) (hb : b d ≠ 0) :

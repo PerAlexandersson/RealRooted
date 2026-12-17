@@ -65,9 +65,7 @@ theorem weightedIndepPoly_eq_indepPolyOn_indicator
         (fun v => if v ∈ T then 1 else 0) =
         weightedIndepPolyOn G T
           (fun v => if v ∈ T then 1 else 0) := by
-      apply weightedIndepPolyOn_eq_of_subset_of_eq_zero G
-      · simp
-      · simp
+      apply weightedIndepPolyOn_eq_of_subset_of_eq_zero G <;> simp
     _ = weightedIndepPolyOn G T (fun _ => 1) := by
       apply weightedIndepPolyOn_congr G
       simp

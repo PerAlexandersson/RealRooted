@@ -276,13 +276,9 @@ theorem collisionSet_snoc {q p n : ℕ}
   ext i
   refine Fin.lastCases ?_ (fun j => ?_) i
   · simp only [mem_collisionSet_iff]
-    by_cases h : w (Fin.last n) = x
-    · simp [h]
-    · simp [h]
+    by_cases h : w (Fin.last n) = x <;> simp [h]
   · simp only [mem_collisionSet_iff, Fin.succ_castSucc, Fin.snoc_castSucc]
-    by_cases h : w (Fin.last n) = x
-    · simp [h]
-    · simp [h]
+    by_cases h : w (Fin.last n) = x <;> simp [h]
 
 /-- Number of collisions in a finite signed word, including the empty word. -/
 def signedCollisionNumber {q p : ℕ} :

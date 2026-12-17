@@ -100,14 +100,10 @@ private theorem reflectionInterlacing_one :
     · simpa using hself
     · intro p hp
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hasNonnegCoeffs_one
-      · exact hasNonnegCoeffs_one
+      rcases hp with rfl | rfl <;> exact hasNonnegCoeffs_one
     · intro p hp hp_ne
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact ⟨one_ne_zero, Polynomial.Splits.one⟩
-      · exact ⟨one_ne_zero, Polynomial.Splits.one⟩
+      rcases hp with rfl | rfl <;> exact ⟨one_ne_zero, Polynomial.Splits.one⟩
 
 /-- Bränden--Vecchi, Theorem 4.16: every transformed resolving row is
 reflection-interlacing at its natural degree bound. -/

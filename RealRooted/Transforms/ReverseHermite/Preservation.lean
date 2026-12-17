@@ -48,10 +48,7 @@ private theorem reverseHermiteTransform_interl_of_weightedSum_right
     Interl (reverseHermiteTransform f)
       (reverseHermiteTransform g) := by
   rw [hf, reverseHermiteTransform_weightedSum]
-  apply interl_weightedSum_right_of_nonneg
-  · grind
-  · grind
-  · grind
+  apply interl_weightedSum_right_of_nonneg <;> grind
 
 /-- PF preservation at one degree follows from the lower-degree simultaneous hypotheses. -/
 private lemma reverseHermiteTransform_isPF_of_lower_degree

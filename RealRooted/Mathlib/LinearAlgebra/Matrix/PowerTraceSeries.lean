@@ -74,9 +74,7 @@ private theorem one_sub_X_mul_powerResolvent (M : Matrix ι ι R) :
     Matrix.of_apply, map_sub, PowerSeries.coeff_mk, Matrix.mul_apply]
   cases r with
   | zero =>
-    by_cases hij : i = j
-    · simp [Matrix.one_apply, hij]
-    · simp [Matrix.one_apply, hij]
+    by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
   | succ r =>
     rw [PowerSeries.coeff_succ_X_mul]
     simp only [map_sum, pow_succ', Matrix.mul_apply]

@@ -400,9 +400,7 @@ theorem IsNullHomologous.add {C D : Cycle} {Ω : Set ℂ} (hC : IsNullHomologous
 theorem isNullHomologous_neg_iff {C : Cycle} {Ω : Set ℂ} :
     IsNullHomologous (-C) Ω ↔ IsNullHomologous C Ω := by
   rw [isNullHomologous_iff, isNullHomologous_iff]
-  constructor <;> intro h z hz
-  · simpa only [map_neg, neg_eq_zero] using h z hz
-  · simpa only [map_neg, neg_eq_zero] using h z hz
+  constructor <;> intro h z hz <;> simpa only [map_neg, neg_eq_zero] using h z hz
 
 /-- Every integer multiple of a null-homologous cycle is null-homologous. -/
 theorem IsNullHomologous.zsmul {C : Cycle} {Ω : Set ℂ} (hC : IsNullHomologous C Ω) (n : ℤ) :

@@ -76,9 +76,7 @@ theorem strictInterl_of_nonneg {s v : ℝ} (hs : 0 ≤ s) (hv : v ≤ s)
     norm_num
   · intro n r
     simp only [eval_neg, eval_C]
-    split_ifs
-    · linarith
-    · linarith
+    split_ifs <;> linarith
   · exact interlaces_one_linear (by simp)
 
 /-- Weak interlacing includes the shared-factor boundary `v = s`. -/

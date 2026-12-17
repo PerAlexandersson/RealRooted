@@ -289,9 +289,7 @@ private lemma cayleyRootFactorProduct_data (rs : Multiset ℝ) :
       simp only [Multiset.map_cons, Multiset.prod_cons]
       refine ⟨mul_ne_zero hr.1 ih.1, hr.2.1.mul ih.2.1, ?_⟩
       rw [roots_mul (mul_ne_zero hr.1 ih.1), hr.2.2, ih.2.2]
-      by_cases h : r = -1
-      · simp [h, cayleyRootMultiset]
-      · simp [h, cayleyRootMultiset]
+      by_cases h : r = -1 <;> simp [h, cayleyRootMultiset]
 
 private lemma cayleyTransform_data {p : ℝ[X]} {n : ℕ}
     (hp0 : p ≠ 0) (hp : p.Splits) (hdeg : p.natDegree = n) :

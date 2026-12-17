@@ -95,9 +95,7 @@ private lemma sq_bound {s a b : ℝ} (hs : 1 < s) (hab : a < b) (hb1 : 1 < b) (h
     rw [hh2, hfb] at this
     have h0 : ((2 * h - 1) * s - h ^ 3 * (2 - h)) * ((2 * h + 1) * s - h ^ 3 * (h + 2)) = 0 := by
       linarith
-    rcases mul_eq_zero.1 h0 with h0 | h0
-    · linarith
-    · linarith
+    rcases mul_eq_zero.1 h0 with h0 | h0 <;> linarith
   set k := (h + 2) / (2 * h + 1) with hk
   have hkh : k * (2 * h + 1) = h + 2 := by rw [hk]; field_simp
   have hk1 : k < 1 := by rw [hk, div_lt_one (by linarith)]; linarith

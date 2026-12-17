@@ -61,9 +61,7 @@ theorem characteristic_neg_iff {t r : ℝ} (hr : characteristic t r = 0)
   rw [characteristic_eq_mul hr]
   constructor
   · intro h
-    rcases mul_neg_iff.mp h with ⟨ha, hb⟩ | ⟨ha, hb⟩
-    · linarith
-    · linarith
+    rcases mul_neg_iff.mp h with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> linarith
   · intro h
     exact mul_neg_of_neg_of_pos (sub_neg.mpr h) hp
 

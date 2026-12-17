@@ -199,9 +199,7 @@ lemma Interl.finsetSum_left_of_nonneg {ι : Type}
     Interl h (s.sum f) := by
   classical
   rw [← Finset.sum_map_toList]
-  apply Interl.sum_left_of_common_left_of_nonneg
-  · simp_all
-  · simp_all
+  apply Interl.sum_left_of_common_left_of_nonneg <;> simp_all
 
 /-- Pairwise finite row-sum wrapper for `Interl`: if every selected left
 summand precedes every selected right summand, and all selected summands have

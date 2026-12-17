@@ -599,9 +599,7 @@ theorem affineEndpointSequence {P : ℕ → ℝ[X]} {c a : ℝ} {rho : ℕ → �
                 c * (a + affineEndpointMultiplicity L r n) ↔
               (n : ℝ) / L - (r : ℝ) / L =
                 affineEndpointMultiplicity L r n := by
-          constructor <;> intro h
-          · nlinarith
-          · nlinarith
+          constructor <;> intro h <;> nlinarith
         simp only [heq] at hmult
         refine ⟨hstep.1, hstep.2.1, hstep.2.2.2.1.mpr hthreshold, ?_⟩
         exact hmult.trans (affineEndpointMultiplicity_succ L r n hL).symm
@@ -638,9 +636,7 @@ theorem affineEndpointMultiplicity_eq_card_filter (L r n : ℕ) (hL : 0 < L) :
     · have hzero : affineEndpointMultiplicity L r n = 0 := by
         simp [affineEndpointMultiplicity, Nat.sub_eq_zero_of_le (Nat.le_of_not_gt hrn)]
       rw [hzero]
-      constructor <;> intro h
-      · lia
-      · lia
+      constructor <;> intro h <;> lia
   rw [hfin, Finset.card_range]
 
 end RealRooted.MaWang

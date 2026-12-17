@@ -397,9 +397,7 @@ theorem derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
     have hP' : (derivative f).natDegree ≤ e :=
       (natDegree_derivative_le _).trans (by lia)
     have hleQ : (A * derivative f + B * f).natDegree ≤ m + 1 + e := by
-      refine natDegree_add_le_of_degree_le ?_ ?_
-      · exact natDegree_mul_le.trans (by lia)
-      · exact natDegree_mul_le.trans (by lia)
+      refine natDegree_add_le_of_degree_le ?_ ?_ <;> exact natDegree_mul_le.trans (by lia)
     have htop : (A * derivative f + B * f).coeff (m + 1 + e) =
         (A.coeff (m + 1) * d + B.coeff m) * f.leadingCoeff := by
       rw [coeff_add, coeff_mul_add_eq_of_natDegree_le hA hP',
