@@ -396,12 +396,7 @@ private lemma card_perm_filter {n : ℕ} (P : List ℕ → Prop)
 
 private lemma second_mem_of_sublist_cons {b c m : ℕ} {B : List ℕ}
     (h : [b, c] <+ m :: B) : c ∈ B := by
-  rw [List.sublist_cons_iff] at h
-  rcases h with h | ⟨r, hr, h⟩
-  · exact h.subset (by simp)
-  · simp only [List.cons.injEq] at hr
-    obtain ⟨-, rfl⟩ := hr
-    exact h.subset (by simp)
+  grind
 
 private lemma av132_append (A B : List ℕ) (m : ℕ) (hA : LAvoids R132 A) (hB : LAvoids R132 B)
     (hAm : ∀ a ∈ A, a < m) (hBm : ∀ b ∈ B, b < m) (hBA : ∀ a ∈ A, ∀ b ∈ B, b < a) :

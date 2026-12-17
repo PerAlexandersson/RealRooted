@@ -149,7 +149,6 @@ private lemma image_succ_subset_iff (D T : Finset ℕ) :
 
 private lemma subset_erase_zero_iff (D A : Finset ℕ) :
     D ⊆ A.erase 0 ↔ D ⊆ A ∧ 0 ∉ D := by
-  simp only [Finset.subset_iff, Finset.mem_erase]
   grind
 
 private lemma card_image_succ (D : Finset ℕ) : (D.image Nat.succ).card = D.card :=
