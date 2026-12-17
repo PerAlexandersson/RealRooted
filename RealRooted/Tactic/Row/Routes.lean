@@ -478,6 +478,17 @@ def rowRouteTable : List RowRouteInfo := [
         `RealRooted.splits_of_eq_fPolynomial
       ]
   },
+  { name := `reflected
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "(P n).Splits through the reflected rows c * P n (-X)."
+    theorems :=
+      [
+        `RealRooted.eq_C_mul_comp_neg_X_of_linearRecurrence,
+        `RealRooted.splits_of_eq_C_mul_comp_neg_X
+      ]
+  },
   { name := `endpointWindow
     frontEnds := [
       "rr_row_interlaces"
@@ -789,7 +800,8 @@ def rowRoutesOf (frontEnd : String) : List Name :=
       `poweredEulerian,
       `affineEndpoint,
       `reversed,
-      `fTransform
+      `fTransform,
+      `reflected
     ]
   | "rr_row_interlaces" => [
       `reuse,

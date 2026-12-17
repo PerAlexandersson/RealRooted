@@ -3163,6 +3163,8 @@ public import RealRooted.CoefficientRow.Narayana
 public import RealRooted.CoefficientRow.Stirling
 public import RealRooted.Tactic.Row.Structural.Coefficients
 public import RealRooted.Tactic.Row.Structural.Families
+public import RealRooted.Recurrence.Reflection
+public import RealRooted.Tactic.Row.Reflected
 
 /-!
 # RealRooted production umbrella

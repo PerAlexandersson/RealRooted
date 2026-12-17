@@ -46,6 +46,7 @@ public import RealRooted.Tactic.Examples.Product.Interlacing
 public import RealRooted.Tactic.Examples.RecurrenceODE
 public import RealRooted.Tactic.Examples.RowAffineEndpoint
 public import RealRooted.Tactic.Examples.RowCancelRho
+public import RealRooted.Tactic.Examples.RowCaseCoefficients
 public import RealRooted.Tactic.Examples.RowConstantLagEndpoint
 public import RealRooted.Tactic.Examples.RowCubicParent
 public import RealRooted.Tactic.Examples.RowData
@@ -77,6 +78,7 @@ public import RealRooted.Tactic.Examples.RowPathPower
 public import RealRooted.Tactic.Examples.RowPathPowerK5
 public import RealRooted.Tactic.Examples.RowPoweredEulerian
 public import RealRooted.Tactic.Examples.RowReaderNormalization
+public import RealRooted.Tactic.Examples.RowReflected
 public import RealRooted.Tactic.Examples.RowRegression1689Degree
 public import RealRooted.Tactic.Examples.RowRegression1689Interlacing
 public import RealRooted.Tactic.Examples.RowRegressions2313
