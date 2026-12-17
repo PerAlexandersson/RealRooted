@@ -36,8 +36,7 @@ noncomputable def phaseAmplitude (t b : ℝ) : ℂ :=
 
 private theorem pair_circle {t b : ℝ} (hab : pairReal t b ^ 2 ≤ b) :
     pairReal t b ^ 2 + Real.sqrt (b - pairReal t b ^ 2) ^ 2 = b := by
-  rw [Real.sq_sqrt (sub_nonneg.mpr hab)]
-  ring
+  grind
 
 private theorem scalarA_eq {t b : ℝ} (hb : 0 < b) :
     scalarA t b = pairReal t b * scalarD t b := by

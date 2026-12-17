@@ -29,31 +29,37 @@ namespace RealRooted.IntervalDifferential
 def intervalSpectralApply (c : ℝ) (Q F : ℝ[X]) : ℝ[X] :=
   aeval ((1 / 2 : ℝ) • intervalOperator c) Q F
 
-private def intervalSimple (F : ℝ[X]) : Prop :=
+/-- `F` is nonzero, real-rooted and has simple roots, all in the open interval `(-1, 1)`. -/
+def IntervalSimple (F : ℝ[X]) : Prop :=
   F ≠ 0 ∧ F.Splits ∧ F.roots.Nodup ∧ ∀ r ∈ F.roots, -1 < r ∧ r < 1
 
-private theorem intervalSimple_C_mul {F : ℝ[X]} (h : intervalSimple F)
-    {a : ℝ} (ha : a ≠ 0) : intervalSimple (C a * F) := by
+/-- Nonzero scalar multiples preserve `IntervalSimple`. -/
+theorem IntervalSimple.C_mul {F : ℝ[X]} (h : IntervalSimple F)
+    {a : ℝ} (ha : a ≠ 0) : IntervalSimple (C a * F) := by
   refine ⟨mul_ne_zero (C_ne_zero.mpr ha) h.1, h.2.1.C_mul a, ?_⟩
   simpa only [roots_C_mul F ha] using h.2.2
 
-private theorem intervalSpectralApply_C (c a : ℝ) (F : ℝ[X]) :
-    intervalSpectralApply c (C a) F = C a * F := by
-  simp [intervalSpectralApply, Module.algebraMap_end_apply, smul_eq_C_mul]
-
-private theorem intervalSpectralApply_mul (c : ℝ) (A B F : ℝ[X]) :
+/-- Functional calculus distributes over products of spectral polynomials. -/
+theorem intervalSpectralApply_mul (c : ℝ) (A B F : ℝ[X]) :
     intervalSpectralApply c (A * B) F =
       intervalSpectralApply c A (intervalSpectralApply c B F) := by
   simp only [intervalSpectralApply, map_mul, mul_apply_eq_comp]
 
-private theorem intervalSpectralApply_linear (c a : ℝ) (F : ℝ[X]) :
+/-- A constant spectral polynomial acts by scalar multiplication. -/
+theorem intervalSpectralApply_C (c a : ℝ) (F : ℝ[X]) :
+    intervalSpectralApply c (C a) F = C a * F := by
+  simp [intervalSpectralApply, Module.algebraMap_end_apply, smul_eq_C_mul]
+
+/-- A real spectral root gives the corresponding half-scaled interval insertion. -/
+theorem intervalSpectralApply_X_sub_C (c a : ℝ) (F : ℝ[X]) :
     intervalSpectralApply c (X - C a) F = C (1 / 2) * intervalLinearFactor c (2 * a) F := by
   simp only [intervalSpectralApply, map_sub, aeval_X, aeval_C,
     LinearMap.sub_apply, LinearMap.smul_apply, Module.algebraMap_end_apply,
     intervalLinearFactor, ← smul_eq_C_mul]
   module
 
-private theorem intervalSpectralApply_pair (c a b : ℝ) (F : ℝ[X]) :
+/-- A spectral conjugate pair gives the corresponding quarter-scaled quadratic insertion. -/
+theorem intervalSpectralApply_pair (c a b : ℝ) (F : ℝ[X]) :
     intervalSpectralApply c ((X - C a) ^ 2 + C (b ^ 2)) F =
       C (1 / 4) * intervalQuadraticFactor c (2 * a) (2 * b) F := by
   have he := intervalSpectralApply_mul c (X - C a) (X - C a) F
@@ -61,7 +67,7 @@ private theorem intervalSpectralApply_pair (c a b : ℝ) (F : ℝ[X]) :
   simp only [intervalSpectralApply, map_add, LinearMap.add_apply, aeval_C,
     Module.algebraMap_end_apply, smul_eq_C_mul]
   change intervalSpectralApply c ((X - C a) * (X - C a)) F + C (b * b) * F = _
-  rw [he, intervalSpectralApply_linear, intervalSpectralApply_linear]
+  rw [he, intervalSpectralApply_X_sub_C, intervalSpectralApply_X_sub_C]
   simp only [intervalQuadraticFactor, intervalLinearFactor, ← smul_eq_C_mul,
     map_sub, map_smul, smul_sub, smul_smul]
   module
@@ -122,23 +128,23 @@ private theorem rootPair_map (z : ℂ) :
   ring
 
 private theorem intervalSpectralApply_linear_roots (a : ℝ) (F : ℝ[X])
-    (hF : intervalSimple F) (ha : a ^ 2 ≤ 25 / 16) :
-    intervalSimple (intervalSpectralApply 4 (X - C a) F) ∧
+    (hF : IntervalSimple F) (ha : a ^ 2 ≤ 25 / 16) :
+    IntervalSimple (intervalSpectralApply 4 (X - C a) F) ∧
       (intervalSpectralApply 4 (X - C a) F).natDegree = F.natDegree + 1 := by
   have hb : -(4 : ℝ) < 2 * a ∧ 2 * a < 4 := by constructor <;> nlinarith
   have hn := intervalLinearFactor_ne_zero 4 (2 * a) F (by norm_num) hF.1
   have hr := intervalLinearFactor_roots 4 (2 * a) F (by norm_num)
     hF.2.1 hF.1 hF.2.2.1 hF.2.2.2 hb
-  rw [intervalSpectralApply_linear]
-  refine ⟨intervalSimple_C_mul ⟨hn, hr⟩ (by norm_num), ?_⟩
+  rw [intervalSpectralApply_X_sub_C]
+  refine ⟨IntervalSimple.C_mul ⟨hn, hr⟩ (by norm_num), ?_⟩
   rw [natDegree_C_mul (by norm_num : (1 / 2 : ℝ) ≠ 0),
     intervalLinearFactor_natDegree 4 (2 * a) F (by norm_num) hF.1]
 
 private theorem intervalSpectralApply_pair_roots (z : ℂ) (F : ℝ[X])
-    (hF : intervalSimple F) (hz : Complex.normSq z ≤ 25 / 16) (hb : z.im ≠ 0)
+    (hF : IntervalSimple F) (hz : Complex.normSq z ≤ 25 / 16) (hb : z.im ≠ 0)
     (hstart : F.natDegree < 6 →
       -(2 + (25 / 16 : ℝ) * F.natDegree) / (15 - F.natDegree) ≤ (z ^ 2).re) :
-    intervalSimple (intervalSpectralApply 4 (rootPair z) F) ∧
+    IntervalSimple (intervalSpectralApply 4 (rootPair z) F) ∧
       (intervalSpectralApply 4 (rootPair z) F).natDegree = F.natDegree + 2 := by
   have hdisk : (2 * z.re) ^ 2 + (2 * z.im) ^ 2 ≤ 25 / 4 := by
     simp only [Complex.normSq_apply] at hz
@@ -162,7 +168,7 @@ private theorem intervalSpectralApply_pair_roots (z : ℂ) (F : ℝ[X])
     rw [hh, natDegree_zero] at hd
     lia
   rw [rootPair_shape, intervalSpectralApply_pair]
-  refine ⟨intervalSimple_C_mul ⟨hn, hr⟩ (by norm_num), ?_⟩
+  refine ⟨IntervalSimple.C_mul ⟨hn, hr⟩ (by norm_num), ?_⟩
   rw [natDegree_C_mul (by norm_num : (1 / 4 : ℝ) ≠ 0), hd]
 
 /-- The remaining power sum supplies the next starting root. -/
@@ -204,12 +210,12 @@ private theorem exists_insertion_root (Q F : ℝ[X]) (hQ : 0 < Q.natDegree)
     nlinarith
 
 /-- Remove one real or conjugate spectral factor while preserving interval roots. -/
-private theorem insertion_factor (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : intervalSimple F)
+private theorem insertion_factor (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : IntervalSimple F)
     (z : ℂ) (hz : aeval z Q = 0) (hdisk : Complex.normSq z ≤ 25 / 16)
     (hgood : F.natDegree < 6 →
       -(2 + (25 / 16 : ℝ) * F.natDegree) / (15 - F.natDegree) ≤ (z ^ 2).re) :
     ∃ A U : ℝ[X], Q = A * U ∧ A ≠ 0 ∧ U ≠ 0 ∧ 0 < A.natDegree ∧
-      intervalSimple (intervalSpectralApply 4 A F) ∧
+      IntervalSimple (intervalSpectralApply 4 A F) ∧
       (intervalSpectralApply 4 A F).natDegree = F.natDegree + A.natDegree := by
   by_cases hz0 : z.im = 0
   · have hzeq : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hz0]
@@ -233,11 +239,11 @@ private theorem insertion_factor (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : intervalSim
 
 /-- The power-sum invariant controls the order of all remaining factors. -/
 private theorem intervalSpectralApply_roots_of_moment (Q F : ℝ[X])
-    (hQ : Q ≠ 0) (hF : intervalSimple F)
+    (hQ : Q ≠ 0) (hF : IntervalSimple F)
     (hdisk : ∀ z : ℂ, (Q.map (algebraMap ℝ ℂ)).eval z = 0 → Complex.normSq z ≤ 25 / 16)
     (hdegree : 15 ≤ Q.natDegree + F.natDegree)
     (hmoment : -2 - (25 / 16 : ℝ) * F.natDegree ≤ rootSquareSum Q) :
-    intervalSimple (intervalSpectralApply 4 Q F) ∧
+    IntervalSimple (intervalSpectralApply 4 Q F) ∧
       (intervalSpectralApply 4 Q F).natDegree = Q.natDegree + F.natDegree := by
   generalize hn : Q.natDegree = n
   induction n using Nat.strong_induction_on generalizing Q F with
@@ -249,7 +255,7 @@ private theorem intervalSpectralApply_roots_of_moment (Q F : ℝ[X])
         apply hQ
         rw [hconst, hh, map_zero]
       rw [hconst, intervalSpectralApply_C]
-      refine ⟨intervalSimple_C_mul hF hcoef, ?_⟩
+      refine ⟨IntervalSimple.C_mul hF hcoef, ?_⟩
       simp only [natDegree_C_mul hcoef, hz, zero_add]
     · obtain ⟨z, hzmem, hgood⟩ := exists_insertion_root Q F (by lia) hdegree hmoment
       have hzeval := (mem_roots (Polynomial.map_ne_zero hQ)).mp hzmem
