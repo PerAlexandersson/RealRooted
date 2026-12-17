@@ -3244,3 +3244,17 @@ public import RealRooted.MaWang.EndpointReflection
 public import RealRooted.Recurrence.ConstantLagDifferential
 public import RealRooted.Tactic.Examples.RowConstantLagEndpoint
 public import RealRooted.Tactic.Row.ConstantLagEndpoint
+public import RealRooted.Applications.OEIS.A145903
+public import RealRooted.NarayanaTransformation.ModifiedStep
+public import RealRooted.Tactic.Examples.OEIS.A145903
+public import RealRooted.Applications.OEIS.A078740
+public import RealRooted.Applications.OEIS.A152666
+public import RealRooted.Applications.OEIS.A399576
+public import RealRooted.DerivativeRecurrence.GeneralizedStirling
+public import RealRooted.Tactic.Examples.OEIS.A078740
+public import RealRooted.Tactic.Examples.OEIS.A152666
+public import RealRooted.Tactic.Examples.OEIS.A399576
+public import RealRooted.Applications.OEIS.A197208
+public import RealRooted.CombinatorialExamples.QuasiStirling
+public import RealRooted.PolynomialValueEulerNumerator.Product.Binomial
+public import RealRooted.Tactic.Examples.OEIS.A197208
