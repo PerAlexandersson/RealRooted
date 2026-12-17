@@ -63,8 +63,7 @@ theorem analyticAt_widomCoefficient {N : ℕ} (r : ℕ) (α : Fin N → ℂ → 
     split_ifs
     · exact (hα i).pow _
     · exact analyticAt_const
-  · intro i j
-    exact (hα i).pow _
+  · exact fun i j => (hα i).pow _
 
 /-- Dominant proportional subset products would force proportional individual
 branches on an open set, by comparing a root selected by only one subset. -/
@@ -179,8 +178,7 @@ theorem isLimitOfZeros_bandedSymbol_of_roots {N r : ℕ} (Q : ℂ[X])
   have hαn (t : ℂ) (ht : t ∈ ball t₀ ρ) (i : Fin N) : α i t ≠ 0 :=
     neg_ne_zero.mpr (inv_ne_zero (hn t ht i))
   have hαj (t : ℂ) (ht : t ∈ ball t₀ ρ) : Function.Injective (fun i => α i t) := by
-    intro i j he
-    exact hinj t ht (inv_injective (neg_injective he))
+    exact fun i j he => hinj t ht (inv_injective (neg_injective he))
   have hA (K : Finset (Fin N)) : AnalyticOnNhd ℂ (A K) (ball t₀ ρ) :=
     fun t ht => analyticAt_widomCoefficient r α (fun i => hα i t ht) (hαj t ht) K
   have hB (K : Finset (Fin N)) : AnalyticOnNhd ℂ (B K) (ball t₀ ρ) :=

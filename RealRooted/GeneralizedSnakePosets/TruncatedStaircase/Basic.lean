@@ -57,8 +57,7 @@ theorem mem_truncatedStaircase_reflectUpperTriangle_iff
   constructor
   · rintro ⟨_hr, hcol⟩
     lia
-  · intro hrc
-    exact ⟨Nat.lt_succ_of_le hr, by lia⟩
+  · exact fun hrc => ⟨Nat.lt_succ_of_le hr, by lia⟩
 
 /-- Reflecting rows after swapping coordinates sends the lower triangle
 `c <= r` in an `(m + 1)` by `(m + 1)` square to the truncated-staircase
@@ -71,8 +70,7 @@ theorem mem_truncatedStaircase_reflectLowerTriangle_iff
   constructor
   · rintro ⟨_hc, hrow⟩
     lia
-  · intro hcr
-    exact ⟨Nat.lt_succ_of_le hc, by lia⟩
+  · exact fun hcr => ⟨Nat.lt_succ_of_le hc, by lia⟩
 
 /-- Full-staircase version of the column-reflection convention used for
 encoding placements by componentwise ordered subset pairs. -/

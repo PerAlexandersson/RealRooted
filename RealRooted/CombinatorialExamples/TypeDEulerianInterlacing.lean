@@ -184,8 +184,7 @@ theorem not_common_row_root (k : ℕ) {r : ℝ} (hr : r ≠ 1) :
       apply h
       apply List.mem_map.mpr
       refine ⟨j, mem_cutoffs.mpr ?_, rfl⟩
-      rw [length_row] at hj
-      exact hj
+      rwa [length_row] at hj
     apply ih
     intro p hp
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hp

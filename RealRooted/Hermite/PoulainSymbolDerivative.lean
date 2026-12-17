@@ -114,8 +114,7 @@ theorem hasNonnegCoeffs_applyAsDifferentialOperator {ψ p : ℝ[X]}
     (hψ : HasNonnegCoeffs ψ) (hp : HasNonnegCoeffs p) :
     HasNonnegCoeffs (applyAsDifferentialOperator ψ p) := by
   apply hasNonnegCoeffs_finsetSum
-  intro j _
-  exact hasNonnegCoeffs_C_mul (hψ j) (hp.iterate_derivative j)
+  exact fun j _ => hasNonnegCoeffs_C_mul (hψ j) (hp.iterate_derivative j)
 
 /-- The PF addendum only needs nonnegative coefficients for the two
 constant-coefficient operator images of the input. -/

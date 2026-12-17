@@ -36,8 +36,7 @@ theorem map_sortAlong_eq_of_forall_not_mem {n : ℕ} (l l' : List (Fin n))
     (f : Fin n → Fin (n + 1)) (hdisj : ∀ i ∈ l', i ∉ l) :
     l'.map (sortAlong l f) = l'.map f := by
   apply List.map_congr_left
-  intro i hi
-  exact sortAlong_apply_of_not_mem l f (hdisj i hi)
+  exact fun i hi => sortAlong_apply_of_not_mem l f (hdisj i hi)
 
 /-- Sorting a chain places its values in weakly increasing chain order. -/
 theorem map_sortAlong_chain {n : ℕ} (l : List (Fin n)) (hl : l.Nodup)
@@ -137,8 +136,7 @@ def IsStrictChainSorted {n : ℕ} (L : List (List (Fin n)))
 theorem isChainSorted_of_isStrictChainSorted {n : ℕ} (L : List (List (Fin n)))
     (f : Fin n → Fin (n + 1)) (h : IsStrictChainSorted L f) :
     IsChainSorted L f := by
-  intro l hl
-  exact (h l hl).pairwise.imp fun hij => hij.le
+  exact fun l hl => (h l hl).pairwise.imp fun hij => hij.le
 
 /-- Every position belongs to one of the listed chains. -/
 def ChainsCover {n : ℕ} (L : List (List (Fin n))) : Prop :=
@@ -167,8 +165,7 @@ theorem eq_of_isChainSorted_of_forall_perm {n : ℕ} (L : List (List (Fin n)))
   have hidx : l.idxOf i < l.length := l.idxOf_lt_length_of_mem hmem
   have hidxf : l.idxOf i < (l.map f).length := by simpa using hidx
   have hidxg : l.idxOf i < (l.map g).length := by
-    rw [← hmap]
-    exact hidxf
+    rwa [← hmap]
   have hget := congrArg (fun v => v.getD (l.idxOf i) (f i)) hmap
   rw [List.getD_eq_getElem _ _ hidxf, List.getD_eq_getElem _ _ hidxg] at hget
   simpa only [List.getElem_map, List.getElem_idxOf hidx] using hget

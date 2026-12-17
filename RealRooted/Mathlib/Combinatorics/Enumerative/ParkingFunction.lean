@@ -43,10 +43,8 @@ theorem isParkingFunction_iff_prefix {w : Fin n → Fin n} :
     IsParkingFunction w ↔
       ∀ k : ℕ, k ≤ n → k ≤ (Finset.univ.filter fun i => (w i).val < k).card := by
   constructor
-  · intro h k hk
-    exact h ⟨k, Nat.lt_succ_of_le hk⟩
-  · intro h k
-    exact h k.val (by lia)
+  · exact fun h k hk => h ⟨k, Nat.lt_succ_of_le hk⟩
+  · exact fun h k => h k.val (by lia)
 
 /-- The finite set of zero-based parking functions of length `n`. -/
 def parkingFunctions (n : ℕ) : Finset (Fin n → Fin n) :=

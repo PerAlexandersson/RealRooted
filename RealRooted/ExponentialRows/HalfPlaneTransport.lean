@@ -99,8 +99,7 @@ theorem isUpperHalfPlaneStable_of_no_real_root {B : Type*} [PseudoMetricSpace B]
   let S : Set B := {y | ∀ z : ℂ, (F y).IsRoot z → z.im < 0}
   have hiff (y : B) : y ∈ S ↔ IsUpperHalfPlaneStable (F y) := by
     constructor
-    · intro h z hz he
-      exact hz.not_ge (h z he).le
+    · exact fun h z hz he => hz.not_ge (h z he).le
     · intro h z hz
       rcases lt_trichotomy z.im 0 with hneg | hzero | hpos
       · exact hneg

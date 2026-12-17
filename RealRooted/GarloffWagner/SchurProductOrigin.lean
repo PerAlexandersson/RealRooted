@@ -79,8 +79,7 @@ theorem IsPFPolynomial.coeff_ne_zero_iff {p : ℝ[X]} (hp : IsPFPolynomial p)
     (hpne : p ≠ 0) (k : ℕ) :
     p.coeff k ≠ 0 ↔ p.natTrailingDegree ≤ k ∧ k ≤ p.natDegree := by
   constructor
-  · intro hk
-    exact ⟨natTrailingDegree_le_of_ne_zero hk, le_natDegree_of_ne_zero hk⟩
+  · exact fun hk => ⟨natTrailingDegree_le_of_ne_zero hk, le_natDegree_of_ne_zero hk⟩
   · rintro ⟨ha, hb⟩
     have hlo := coeff_natTrailingDegree_ne_zero.mpr hpne
     have hhi := leadingCoeff_ne_zero.mpr hpne
@@ -158,8 +157,7 @@ theorem IsPFPolynomial.factorialHadamardProduct_eq_zero_iff_of_coeff_zero_pos
     exact (coeff_natTrailingDegree_ne_zero.mpr hf)
       (h _ (by rw [natTrailingDegree_eq_zero.mpr (Or.inr hp0.ne')]; exact Nat.zero_le _)
         (Nat.le_of_not_gt hn))
-  · intro h k _ hk
-    exact coeff_eq_zero_of_lt_natTrailingDegree (hk.trans_lt h)
+  · exact fun h k _ hk => coeff_eq_zero_of_lt_natTrailingDegree (hk.trans_lt h)
 
 /-- A positive constant kernel preserves the exact origin multiplicity
 whenever the factorial product is nonzero. -/

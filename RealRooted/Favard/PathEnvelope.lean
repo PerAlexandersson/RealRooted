@@ -452,8 +452,7 @@ private theorem envelope_aux (hη1 : ∀ e, η (e + 1) ≤ 1 / 4)
     constructor
     · exact envConst_le_even_step h0 h1 hrec hη1 m hδ hpos fun j hj ↦
         (heven j hj).1
-    · intro x hx
-      exact even_envelope_step h0 h1 hrec m hδ hodd heven hx
+    · exact fun x hx => even_envelope_step h0 h1 hrec m hδ hodd heven hx
 
 variable (hη1 : ∀ e, η (e + 1) ≤ 1 / 4) (h0 : ∀ x, d x 0 = 1) (h1 : ∀ x, d x 1 = x)
   (hrec : ∀ x n, d x (n + 2) = x * d x (n + 1) - η (n + 1) * d x n)

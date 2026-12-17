@@ -193,8 +193,7 @@ private theorem mOperator_degree_pos {p : ℝ[X]}
     natDegree_eq_of_le_of_coeff_ne_zero
       (natDegree_bidiagonalOperator_le alpha beta p) hcoeff_pos.ne'
   refine ⟨hdegree, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdegree]
-  exact hcoeff_pos
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]
 
 private theorem mOperator_nonneg {p : ℝ[X]} (hp : HasNonnegCoeffs p) :
     HasNonnegCoeffs (mOperator p) := by

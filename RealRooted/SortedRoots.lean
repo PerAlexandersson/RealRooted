@@ -36,8 +36,7 @@ theorem mem_rootMags (p : ℝ[X]) {x : ℝ} : x ∈ rootMags p ↔ -x ∈ p.root
   constructor
   · rintro ⟨r, hr, rfl⟩
     simpa using hr
-  · intro h
-    exact ⟨-x, h, by ring⟩
+  · exact fun h => ⟨-x, h, by ring⟩
 
 /-- Every listed magnitude is positive, when the roots are negative. -/
 theorem rootMags_pos (p : ℝ[X]) (hneg : ∀ r ∈ p.roots, r < 0) {x : ℝ}
@@ -54,8 +53,7 @@ theorem rootMags_nodup (p : ℝ[X]) (hnd : p.roots.Nodup) : (rootMags p).Nodup :
     hnd.map (fun a b h => by linarith [h])
   have hcoe : ((rootMags p : List ℝ) : Multiset ℝ) = p.roots.map (fun r => -r) :=
     Multiset.sort_eq _ _
-  rw [← Multiset.coe_nodup, hcoe]
-  exact hmap
+  rwa [← Multiset.coe_nodup, hcoe]
 
 theorem rootMags_sortedLT (p : ℝ[X]) (hnd : p.roots.Nodup) : (rootMags p).SortedLT :=
   (rootMags_sortedLE p).sortedLT_of_nodup (rootMags_nodup p hnd)

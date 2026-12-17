@@ -304,8 +304,7 @@ private theorem degenerate_identity {g F P Q : ℂ → ℂ} (hg : Differentiable
     intro w hw
     apply IsOpen.is_const_of_deriv_eq_zero Metric.isOpen_ball (convex_ball _ _).isPreconnected
       _ _ hw (Metric.mem_ball_self hδ)
-    · intro v hv
-      exact ((hΦd v).div (hΨd v) (hball v hv)).differentiableAt.differentiableWithinAt
+    · exact fun v hv => ((hΦd v).div (hΨd v) (hball v hv)).differentiableAt.differentiableWithinAt
     · intro v hv
       change deriv (Φ / Ψ) v = 0
       rw [((hΦd v).div (hΨd v) (hball v hv)).deriv]
@@ -437,8 +436,7 @@ private lemma circleAverage_posLog_wK_and_wM_le
     have : E ^ 2 = Real.exp (2 * C * (2 + r) ^ 2) := by
       rw [hE, sq, ← Real.exp_add]
       ring_nf
-    rw [← this]
-    exact hX
+    rwa [← this]
   constructor
   · exact circleAverage_posLog_le hK hr fun z hz => hlogb _ <|
       (norm_wK_bound (a := deriv g z) (b := deriv F z) (p := P (-z))

@@ -289,8 +289,7 @@ private theorem mixedCharacteristic_natDegree_eq
       (mixedCharacteristic As).coeff n = 1 := by
   let H : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ := pencil As
   let Q : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ := mixedCharacteristicMv As
-  have hH : H.IsHomogeneous n := by
-    exact pencil_homogeneous As
+  have hH : H.IsHomogeneous n := pencil_homogeneous As
   have hQ : (Q - H).totalDegree ≤ n - 1 := by
     apply oneSubPderivList_sub_le hH
     simp [H]

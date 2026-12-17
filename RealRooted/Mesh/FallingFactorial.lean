@@ -519,8 +519,7 @@ private theorem forwardDifference_of_posLeadingCoeff {p : ℝ[X]} {m : ℕ}
   refine ⟨?_, ?_, hmesh', Or.inr ⟨hmesh'.1, fun r hr => ?_⟩⟩
   · rw [hform, natDegree_comp, hdeg1, mul_one, hWdeg]
   · unfold HasPosLeadingCoeff at hWpos ⊢
-    rw [hform, leadingCoeff_comp hne, leadingCoeff_X_add_C, one_pow, mul_one]
-    exact hWpos
+    rwa [hform, leadingCoeff_comp hne, leadingCoeff_X_add_C, one_pow, mul_one]
   · rw [hform, roots_comp_X_add_C, Multiset.mem_map] at hr
     obtain ⟨w, hw, rfl⟩ := hr
     obtain ⟨q, hq, hqw⟩ := hWroots w hw

@@ -71,8 +71,7 @@ theorem sum_eq_succ_nsmul_of_cyclicValueShift_filter_sum
         intro w _
         simpa using existsUnique_isParkingWord_cyclicValueShift w)
       (by
-        intro c _
-        exact hfiber c)
+        exact fun c _ => hfiber c)
 
 end
 

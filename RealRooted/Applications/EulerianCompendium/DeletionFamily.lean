@@ -59,8 +59,7 @@ theorem deletionPolynomial_degree_nonneg (a r : ℕ) :
       · change (C ((a : ℝ) + 1) * X).natDegree = 1
         rw [natDegree_C_mul ha.ne', natDegree_X]
       · change 0 < (C ((a : ℝ) + 1) * X).leadingCoeff
-        rw [leadingCoeff_mul, leadingCoeff_C, leadingCoeff_X, mul_one]
-        exact ha
+        rwa [leadingCoeff_mul, leadingCoeff_C, leadingCoeff_X, mul_one]
       · exact hasNonnegCoeffs_C_mul ha.le hasNonnegCoeffs_X
   | more r hprev hcur =>
       have hleft := eulerInsertionStep_degree_pos (c := (1 : ℝ))

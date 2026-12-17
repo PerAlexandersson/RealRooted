@@ -59,8 +59,7 @@ theorem nodeOf_lt_one {ρ : ℝ} (hρ : ρ < 0) : nodeOf ρ < 1 := by
   have h1 : 1 < Real.sqrt (1 - ρ) := by
     rw [Real.lt_sqrt (by norm_num)]
     linarith
-  rw [div_lt_one (by linarith)]
-  exact h1
+  rwa [div_lt_one (by linarith)]
 
 theorem one_sub_inv_sq_nodeOf {ρ : ℝ} (hρ : ρ < 0) : 1 - (nodeOf ρ ^ 2)⁻¹ = ρ := by
   unfold nodeOf

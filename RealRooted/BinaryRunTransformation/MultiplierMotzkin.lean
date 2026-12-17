@@ -450,8 +450,7 @@ theorem motzkinWeightedRow_inv_ascPochhammer_succ_strictInterl {α : ℝ} (hα :
       · rw [div_lt_div_iff₀ ha hb]
         linarith
     interval_cases n
-    · rw [hconst δ hδ0, hconst γ hγ0]
-      exact hone
+    · rwa [hconst δ hδ0, hconst γ hγ0]
     · rw [motzkinWeightedRow_of_le_three δ (by norm_num) (by norm_num),
         motzkinWeightedRow_of_le_three γ (by norm_num) (by norm_num), hc1]
       simpa [hγ0, hδ0] using hone

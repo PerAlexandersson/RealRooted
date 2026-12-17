@@ -68,14 +68,12 @@ lemma scaledLowerShiftFin_mul_scaledLowerFin (N : ℕ)
           subst k
           simp [scaledLowerShiftFin, scaledLowerFin, j₀, hd]
         · have hkj₀ : ¬k ≤ j₀ := by
-            intro h
-            exact hk h
+            exact fun h => hk h
           have hki : ¬k ≤ (⟨r + 1, hir⟩ : Fin (N + 1)) := by
             change ¬k.val ≤ r + 1
             lia
           have hik : (⟨r + 1, hir⟩ : Fin (N + 1)) ≠ k := by
-            intro h
-            exact hkeq (congrArg Fin.val h).symm
+            exact fun h => hkeq (congrArg Fin.val h).symm
           simp [scaledLowerShiftFin, scaledLowerFin, j₀, hkj₀, hki, hik]
     · intro j hj hne
       have hval : r ≠ j.val := by
@@ -271,8 +269,7 @@ lemma arrayBandBaseFin_apply (N : ℕ) (i j : Fin (N + 1)) :
         · have hnot1 : r + 1 ≠ j.val + 1 := by lia
           have hnot2 : r + 1 ≠ j.val + 2 := by lia
           have hij : (⟨r + 1, hir⟩ : Fin (N + 1)) ≠ j := by
-            intro h
-            exact hdiag (by simpa using congrArg Fin.val h)
+            exact fun h => hdiag (by simpa using congrArg Fin.val h)
           simp only [ite_eq_right hij, ite_eq_right hsub, ite_eq_right hsub2, ite_eq_right hnot1,
             ite_eq_right hnot2, sub_zero, zero_sub]
           ring

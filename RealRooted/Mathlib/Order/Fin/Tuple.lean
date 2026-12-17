@@ -31,8 +31,7 @@ theorem insertNth_of_bounds
   · intro j hij
     revert hij
     refine Fin.succAboveCases p ?_ (fun j => ?_) j
-    · intro hij
-      exact (lt_irrefl _ hij).elim
+    · exact fun hij => (lt_irrefl _ hij).elim
     · intro hij
       simpa using hafter j ((Fin.lt_succAbove_iff_le_castSucc p j).mp hij)
   · intro j hij
@@ -57,8 +56,7 @@ theorem exists_ordered_interior_insert
   have ht : b < cols t :=
     Fin.find_spec (p := fun i => b < cols i) _
   have ht_ne_zero : t ≠ 0 := by
-    intro h
-    exact (lt_asymm hleft) (by simpa [h] using ht)
+    exact fun h => (lt_asymm hleft) (by simpa [h] using ht)
   obtain ⟨r, hr⟩ := Fin.eq_succ_of_ne_zero ht_ne_zero
   let p : Fin (q + 3) := t.castSucc
   let u : Fin (q + 3) → α := Fin.insertNth p b cols
@@ -68,8 +66,7 @@ theorem exists_ordered_interior_insert
       apply Fin.find_min (p := fun i => b < cols i) _
       exact Fin.castSucc_lt_castSucc_iff.mp hit
     exact lt_of_le_of_ne (not_lt.mp hnot) (by
-      intro h
-      exact hb ⟨i, h⟩)
+      exact fun h => hb ⟨i, h⟩)
   have hafter : ∀ i : Fin (q + 2), p ≤ i.castSucc → b < cols i := by
     intro i hti
     apply ht.trans_le

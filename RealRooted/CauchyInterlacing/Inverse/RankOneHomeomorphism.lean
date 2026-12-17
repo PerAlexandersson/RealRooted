@@ -108,8 +108,7 @@ private lemma tildeFHomeomorph_zero {lam : Fin 0 → ℝ} :
   have hstd_univ : stdOrthant 0 = Set.univ := by
     ext p
     simp only [mem_stdOrthant_iff, Set.mem_univ, iff_true]
-    intro i
-    exact Fin.elim0 i
+    exact fun i => Fin.elim0 i
   have hpoly_univ : polytopeF lam = Set.univ := by
     ext μ
     exact iff_of_true (fun i ↦ Fin.elim0 i) trivial

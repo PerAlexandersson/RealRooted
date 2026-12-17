@@ -52,8 +52,7 @@ theorem appellJacobiKernel_delta_zero_eq_top
       exact lt_of_le_of_ne hale fun h => ha (Fin.ext (h.trans (Fin.val_last m).symm))
     rw [kernelWeight_zero_of_lt halt]
     simp
-  · intro h
-    exact absurd (Finset.mem_univ (Fin.last m)) h
+  · exact fun h => absurd (Finset.mem_univ (Fin.last m)) h
 
 private def baseProductScalar (m : ℕ) (c d : ℝ) (t : Fin m → ℝ) : ℝ :=
   kernelWeight m 0 (c + d) m / normalizedJacobiNorm c d m /
@@ -150,10 +149,8 @@ theorem exists_shiftedJacobiMonic_interior_nodes
   | zero =>
       let t : Fin 0 → ℝ := Fin.elim0
       refine ⟨t, ?_, ?_, ?_⟩
-      · intro i
-        exact Fin.elim0 i
-      · intro i
-        exact Fin.elim0 i
+      · exact fun i => Fin.elim0 i
+      · exact fun i => Fin.elim0 i
       · simp [shiftedJacobiMonic_zero]
   | succ n =>
       have hα : -1 < c - 1 := by linarith
@@ -189,8 +186,7 @@ theorem polynomial_zero_eq_imageProduct
   have heval : polynomial m 0 c d U V = C A * imageProduct U V t := by
     apply Polynomial.eq_of_infinite_eval_eq
     apply (Set.Iio_infinite (-(Real.sqrt U + Real.sqrt V) ^ 2)).mono
-    intro xi hxi
-    exact polynomial_zero_eval_eq_scalar_imageProduct m hc hd t ht hnodes hxi hU hV
+    exact fun xi hxi => polynomial_zero_eval_eq_scalar_imageProduct m hc hd t ht hnodes hxi hU hV
   have hlead := congrArg Polynomial.leadingCoeff heval
   have hA : A = 1 := by
     simpa [monic_polynomial m 0 c d U V, imageProduct_monic U V t] using hlead.symm

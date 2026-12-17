@@ -24,8 +24,7 @@ def IsClosedUpperHalfPlaneStable (p : ℂ[X]) : Prop :=
 namespace IsClosedUpperHalfPlaneStable
 
 theorem ne_zero {p : ℂ[X]} (hp : IsClosedUpperHalfPlaneStable p) : p ≠ 0 := by
-  intro hp0
-  exact hp 0 (by simp) (by simp [hp0])
+  exact fun hp0 => hp 0 (by simp) (by simp [hp0])
 
 theorem upperHalfPlaneStable {p : ℂ[X]}
     (hp : IsClosedUpperHalfPlaneStable p) : IsUpperHalfPlaneStable p :=

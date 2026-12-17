@@ -72,12 +72,10 @@ theorem mvRealStable_xyLift_rectangularAdditiveConvolution
     rw [Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective, hgdeg]
   have hfleadC : (f.map Complex.ofRealHom).leadingCoeff ≠ 0 := by
     rw [Polynomial.leadingCoeff_map_of_injective Complex.ofReal_injective]
-    intro hzero
-    exact hflead.ne' (Complex.ofReal_injective (by simpa using hzero))
+    exact fun hzero => hflead.ne' (Complex.ofReal_injective (by simpa using hzero))
   have hgleadC : (g.map Complex.ofRealHom).leadingCoeff ≠ 0 := by
     rw [Polynomial.leadingCoeff_map_of_injective Complex.ofReal_injective]
-    intro hzero
-    exact hglead.ne' (Complex.ofReal_injective (by simpa using hzero))
+    exact fun hzero => hglead.ne' (Complex.ofReal_injective (by simpa using hzero))
   have hfstable : MvUpperHalfPlaneStable (xyLift (f.map Complex.ofRealHom)) := by
     simpa [MvRealStable] using hfroots.mvRealStable_xyLift hfne
   have hgstable : MvUpperHalfPlaneStable (xyLift (g.map Complex.ofRealHom)) := by

@@ -58,8 +58,7 @@ private theorem widomSubset_eq_iff {N r : ℕ} (σ : Equiv.Perm (Fin N))
     rw [← h]
     simp only [widomSubset, mem_image, mem_filter, mem_univ, true_and]
     constructor
-    · intro hj
-      exact ⟨j, hj, rfl⟩
+    · exact fun hj => ⟨j, hj, rfl⟩
     · rintro ⟨i, hi, hij⟩
       exact σ.injective hij ▸ hi
   · intro h
@@ -82,8 +81,7 @@ theorem card_widomSubset {N r : ℕ} (hr : r ≤ N) (σ : Equiv.Perm (Fin N)) :
     ext i
     simp only [mem_filter, mem_univ, true_and, mem_map, Fin.castLEEmb_apply]
     constructor
-    · intro hi
-      exact ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
+    · exact fun hi => ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
     · rintro ⟨j, rfl⟩
       exact j.isLt
   rw [he, card_map, card_univ, Fintype.card_fin]

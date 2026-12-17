@@ -102,8 +102,7 @@ theorem IsLaguerrePolya.const_mul_real {f : ℂ → ℂ}
       intro u hu x
       refine ⟨Set.univ, univ_mem, ?_⟩
       filter_upwards [] with n y
-      intro _
-      exact refl_mem_uniformity hu
+      exact fun _ => refl_mem_uniformity hu
     let hmul := hconst.mul₀ hptend continuous_const
       (hptend.continuous <| Filter.Frequently.of_forall fun n =>
         Polynomial.continuous ((p n).map Complex.ofRealHom))

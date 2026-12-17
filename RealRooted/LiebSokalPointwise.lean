@@ -36,8 +36,7 @@ theorem _root_.Polynomial.derivative_eval_div_eval_im_neg
   have hsplits : p.Splits := IsAlgClosed.splits p
   have hroots_ne : p.roots ≠ 0 := hsplits.roots_ne_zero hdegree
   have hroots_im : ∀ r ∈ p.roots, r.im ≤ 0 := by
-    intro r hr
-    exact le_of_not_gt fun hrpos => hp r hrpos ((Polynomial.mem_roots hpne).mp hr)
+    exact fun r hr => le_of_not_gt fun hrpos => hp r hrpos ((Polynomial.mem_roots hpne).mp hr)
   let S : Multiset ℂ := p.roots.map fun r => 1 / (z - r)
   have hS_ne : S ≠ 0 := by simp [S, hroots_ne]
   have hS_im (u : ℂ) (hu : u ∈ S) : u.im < 0 := by
@@ -49,8 +48,7 @@ theorem _root_.Polynomial.derivative_eval_div_eval_im_neg
       simpa using map_multiset_sum Complex.imAddGroupHom S
     rw [hmap]
     simpa using Multiset.sum_lt_sum_of_nonempty hS_ne hS_im
-  rw [hsplits.eval_derivative_div_eval_of_ne_zero hpz]
-  exact hsum_im
+  rwa [hsplits.eval_derivative_div_eval_of_ne_zero hpz]
 
 /-- The logarithmic derivative of a polynomial with no roots in the open
 upper half-plane has nonpositive imaginary part there. -/
@@ -165,8 +163,7 @@ theorem MvUpperHalfPlaneStable.directionalPDeriv_pencil
       simpa only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero] using
         mul_nonpos_of_nonneg_of_nonpos (hc i)
           (hP.eval_pderiv_div_eval_im_nonpos i x fun j => hz (some j))
-  have hzne : z none ≠ 0 := by
-    exact fun h => (ne_of_gt (hz none)) (by simpa using congrArg Complex.im h)
+  have hzne : z none ≠ 0 := fun h => (ne_of_gt (hz none)) (by simpa using congrArg Complex.im h)
   have hw : 0 < (-1 / z none).im := by
     rw [neg_div, one_div, Complex.neg_im, Complex.inv_im]
     exact neg_pos.mpr (div_neg_of_neg_of_pos (neg_neg_of_pos (hz none))
@@ -247,8 +244,7 @@ theorem MvUpperHalfPlaneStable.pderiv_zero_or_of_degreeOf_le_one
   let z₁ : sigma → ℂ := fun j =>
     if j ∈ (MvPolynomial.pderiv i P).vars then u j else z j
   have hQz₁ : MvPolynomial.eval z₁ (MvPolynomial.pderiv i P) ≠ 0 := by
-    rw [MvPolynomial.eval_eq_of_eq_on_vars _ z₁ u fun j hj => by simp [z₁, hj]]
-    exact hQu
+    rwa [MvPolynomial.eval_eq_of_eq_on_vars _ z₁ u fun j hj => by simp [z₁, hj]]
   let v : sigma → ℂ := fun j => z₁ j - z j
   let A : Polynomial ℂ := affineLineRestriction z v (MvPolynomial.pderiv i P)
   let B : Polynomial ℂ := affineLineRestriction
@@ -332,8 +328,7 @@ theorem MvRealStable.pderiv_zero_or_of_degreeOf_le_one
     rw [hdegree]
     exact hi)
   change MvUpperHalfPlaneStableOrZero (complexifyMv (MvPolynomial.pderiv i P))
-  rw [complexifyMv, ← MvPolynomial.pderiv_map]
-  exact h
+  rwa [complexifyMv, ← MvPolynomial.pderiv_map]
 
 /-- A partial derivative of a multiaffine real stable polynomial is either
 zero or real stable. -/
@@ -360,8 +355,7 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_of_degreeOf_le_one
   obtain ⟨u, _, hQu⟩ := exists_upperHalfPlane_eval_ne_zero hQ
   let z₁ : sigma → ℂ := fun j => if j ∈ Q.vars then u j else z j
   have hQz₁ : MvPolynomial.eval z₁ Q ≠ 0 := by
-    rw [MvPolynomial.eval_eq_of_eq_on_vars _ z₁ u fun j hj => by simp [z₁, hj]]
-    exact hQu
+    rwa [MvPolynomial.eval_eq_of_eq_on_vars _ z₁ u fun j hj => by simp [z₁, hj]]
   let v : sigma → ℂ := fun j => z₁ j - z j
   let A : Polynomial ℂ := affineLineRestriction z v Q
   let B : Polynomial ℂ := affineLineRestriction z v (MvPolynomial.pderiv i P)
@@ -459,8 +453,7 @@ theorem liebSokalPointwise_of_ne
   have huim : 0 < u.im := by
     simp only [u, Complex.add_im]
     linarith
-  have hune : u ≠ 0 := by
-    exact fun h => (ne_of_gt huim) (by simpa using congrArg Complex.im h)
+  have hune : u ≠ 0 := fun h => (ne_of_gt huim) (by simpa using congrArg Complex.im h)
   have hratioeq : a / (a * z + b) = 1 / u := by
     dsimp [u]
     field_simp
@@ -667,8 +660,7 @@ theorem MvUpperHalfPlaneStable.sub_pderiv_of_stable_mvPencil_of_degreeOf_le_one
     (hFG : MvUpperHalfPlaneStable (mvPencil F G)) :
     MvUpperHalfPlaneStable (F - MvPolynomial.pderiv i G) := by
   apply hF.sub_pderiv_of_stable_pencil_of_degreeOf_le_one hG i hi
-  intro z hz w hw
-  exact hFG.pencil_nonzero z hz w hw
+  exact fun z hz w hw => hFG.pencil_nonzero z hz w hw
 
 /-- Eliminating one variable by replacing it with negative partial
 differentiation in another variable preserves stability, up to zero. -/

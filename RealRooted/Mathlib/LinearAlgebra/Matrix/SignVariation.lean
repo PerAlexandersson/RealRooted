@@ -688,8 +688,7 @@ private theorem nodalInsertion_coreSigns_interior
   have hkMiddle : (k : ℕ) < middle.length := by
     simpa only [middle, List.length_ofFn] using k.isLt
   rw [hpred] at hlocal
-  rw [List.eraseIdx_append_middle left middle right (k : ℕ) hkMiddle] at hlocal
-  exact hlocal
+  rwa [List.eraseIdx_append_middle left middle right (k : ℕ) hkMiddle] at hlocal
 
 /-- A deleted nodal zero can be reinserted in the perturbed core sign list. -/
 private theorem nodalInsertion_coreSigns_remove
@@ -844,8 +843,7 @@ theorem nodalInsertions_coreSigns_remove
   have htail := hrec.tail hstep
   change Relation.ReflTransGen List.NodalInsertion
     ((List.ofFn (fun i => SignType.sign (x' i))).filter (· ≠ 0)) _ at htail
-  rw [hsource] at htail
-  exact htail
+  rwa [hsource] at htail
 
 /-- If there is no interior zero, filtering the original signs already gives
 the perturbed core signs. -/
@@ -1128,8 +1126,7 @@ lemma exists_strictMono_strictlyAlternates_of_le_signVariations
       exact hk k0
     · rw [← he1]
       exact hk k1
-    · rw [← he0, ← he1]
-      exact hkd
+    · rwa [← he0, ← he1]
 
 /-- A strictly alternating subsequence gives a lower bound on the sign
 variations of the ambient vector. -/
@@ -1483,8 +1480,7 @@ theorem Fin.signBlockIndex_last
 theorem Fin.monotone_signBlockIndex
     {n : ℕ} (c : Fin n → ℝ) :
     Monotone (Fin.signBlockIndex c) := by
-  intro i j hij
-  exact Fin.monotone_prefixSignVariations c hij
+  exact fun i j hij => Fin.monotone_prefixSignVariations c hij
 
 /-- Adjacent prefix sign-variation values differ by at most one. -/
 theorem Fin.prefixSignVariations_succ_le

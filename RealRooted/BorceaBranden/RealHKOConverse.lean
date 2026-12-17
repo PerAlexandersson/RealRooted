@@ -28,8 +28,7 @@ private theorem complexifyMv_eval_ratio_im_ne_zero
     ((MvPolynomial.eval z (complexifyMv F)) /
       (MvPolynomial.eval z (complexifyMv G))).im ≠ 0 := by
   have hFzero : F ≠ 0 := by
-    intro hzero
-    exact hindep 0 (by simp [hzero])
+    exact fun hzero => hindep 0 (by simp [hzero])
   have hFstable : MvRealStable F := hall.left.resolve_left hFzero
   have hGstable : MvRealStable G := hall.right.resolve_left hGzero
   let a := MvPolynomial.eval z (complexifyMv F)

@@ -147,8 +147,7 @@ private lemma isHigherLorentzian_of_satisfiesMixedHRR_aux (d i k : ℕ) (hi : i 
           obtain ⟨hH_hom, hH_sp, hH_det⟩ := hδ_prop n (u n) (hu_pos n) (hu_lt n)
           have hH_HR : SatisfiesMixedHRR d i (spernerPerturb d s (u n) (G n)) stdOpenCone := by
             rw [satisfiesMixedHRR_stdOpenCone_iff hH_hom hi]
-            intro j _ hj_sp x y hxy
-            exact hH_det j (by lia) x y hxy
+            exact fun j _ hj_sp x y hxy => hH_det j (by lia) x y hxy
           have hgap : d / 2 + 1 - spernerNumber d (spernerPerturb d s (u n) (G n)) < k := by
             rw [hH_sp]; have := spernerNumber_le_half_add_one hF; lia
           exact ih _ hgap _ hH_hom hH_HR le_rfl

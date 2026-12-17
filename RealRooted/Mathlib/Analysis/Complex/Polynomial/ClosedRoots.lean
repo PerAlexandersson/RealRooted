@@ -84,8 +84,7 @@ theorem norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub
     | cons r s ih => simp [pow_succ, mul_assoc, mul_left_comm, mul_comm]
   have hsplits : p.Splits := IsAlgClosed.splits p
   have hcard : p.roots.card ≤ N := by
-    rw [← hsplits.natDegree_eq_card_roots]
-    exact hdeg
+    rwa [← hsplits.natDegree_eq_card_roots]
   rw [hsplits.eval_eq_prod_roots, hsplits.eval_eq_prod_roots, norm_mul, norm_mul]
   have hprod : ‖(p.roots.map (t - ·)).prod‖ ≤
       C ^ N * ‖(p.roots.map (μ - ·)).prod‖ := by

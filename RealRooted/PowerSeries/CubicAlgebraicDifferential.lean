@@ -39,8 +39,7 @@ theorem quadratic_linear_identity (a c f da dc df ea ec ef u v w r : A)
     linear_combination u * ht + w * hx + f ^ 2 * ha + f * hc + r * c * hq
   apply sub_eq_zero.mp
   apply hf.mul_left_cancel
-  rw [mul_zero]
-  exact hprod
+  rwa [mul_zero]
 
 /-- A quadratic algebraic equation and its two polynomial certificates imply
 an affine differential identity for every nonsingular branch. -/
@@ -92,7 +91,6 @@ theorem derivative_eval_eq_of_certificate (dt : Derivation R A A)
     linear_combination -u * ht - w * hx - he
   apply sub_eq_zero.mp
   apply hf.mul_left_cancel
-  rw [mul_zero]
-  exact hprod
+  rwa [mul_zero]
 
 end Derivation

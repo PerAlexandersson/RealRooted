@@ -66,8 +66,7 @@ theorem tendsto_coeff_coeff_subst_binomialSeries_neg_div
   let s := (Finset.range (n + 1)).erase 0
   let d : ℕ → ℝ := fun j ↦ (-1 : ℝ) ^ j * (coeff n ((H - 1) ^ j)).coeff k
   have hs : ∀ j ∈ s, j ≠ 0 := by
-    intro j hj
-    exact (Finset.mem_erase.mp hj).1
+    exact fun j hj => (Finset.mem_erase.mp hj).1
   have hlim := Ring.tendsto_sum_multichoose_div_nhdsGT s hs d
   have hbin (a : ℝ) : binomialSeries ℝ[X] (-Polynomial.C a) =
       binomialSeries ℝ[X] (-a) := by

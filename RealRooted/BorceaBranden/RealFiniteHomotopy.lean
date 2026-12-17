@@ -147,8 +147,7 @@ private theorem allCombo_of_stable_parts
     (hstable : MvUpperHalfPlaneStable P) :
     AllComboMvRealStableOrZero F G := by
   have hproper : MvProperPosition G F := by
-    rw [MvProperPosition, hparts]
-    exact hstable
+    rwa [MvProperPosition, hparts]
   intro c d
   simpa only [add_comm] using hproper.allComboMvRealStableOrZero d c
 
@@ -347,8 +346,7 @@ theorem forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
   let B := shiftedBoxOutputImag κ T W
   have hall := allCombo_shiftedBox_outputs_of_preserves hT W hW
   have hz : ∀ i, 0 < (upperBasePoint σ i).im := by simp [upperBasePoint]
-  have horient' : mvPencilOrientationValue (upperBasePoint σ) A B = 0 := by
-    exact horient
+  have horient' : mvPencilOrientationValue (upperBasePoint σ) A B = 0 := horient
   obtain ⟨r, s, hrs, hrelation⟩ :=
     exists_nontrivial_combo_eq_zero_of_orientationValue_eq_zero
       hall hz horient'
@@ -386,8 +384,7 @@ theorem forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
     rw [← map_pow, Complex.I_sq, map_neg, map_one]
     ring
   have hproper : MvProperPosition L.1 H.1 := by
-    rw [MvProperPosition, ← hdecomp]
-    exact hstable
+    rwa [MvProperPosition, ← hdecomp]
   have hH : MvRealStableOrZero H.1 :=
     hproper.allComboMvRealStableOrZero.right
   have hTH : MvRealStableOrZero (T H) := by
@@ -601,8 +598,7 @@ theorem forall_realStableOrZero_or_symbol_or_negRight_of_preserves
     · right
       left
       apply algebraicSymbol_realStable_of_orientation_pos hT
-      intro W hW
-      exact (shiftedBoxOrientationValue_pos_iff_of_ne_zero T hne hW₀ hW).1 hpos₀
+      exact fun W hW => (shiftedBoxOrientationValue_pos_iff_of_ne_zero T hne hW₀ hW).1 hpos₀
 
 end BorceaBranden
 end RealRooted

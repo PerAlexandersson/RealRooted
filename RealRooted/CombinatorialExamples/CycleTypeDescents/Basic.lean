@@ -92,8 +92,7 @@ theorem hasLongCycles_iff_singleton {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm (F
           simp only [List.sum_cons] at hs
           lia
     simpa using congrArg (fun l : List ℕ => (l : Multiset ℕ)) he
-  · intro h
-    exact hasLongCycles_of_cycleType h (by simp) (by simp)
+  · exact fun h => hasLongCycles_of_cycleType h (by simp) (by simp)
 
 /-- The single-cycle enumerator agrees with the existing long-cycle permutation sum. -/
 theorem descentPolynomial_singleton {n : ℕ} (hn : 2 ≤ n) :

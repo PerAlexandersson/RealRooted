@@ -244,8 +244,7 @@ theorem eulerShift_zero_strictInterl_of_nonzero
     (isMultiplierSequence_natCast.finite N) hfg (le_max_left _ _) (le_max_right _ _)
     (by exact_mod_cast hfdeg.ne') (by exact_mod_cast hgdeg.ne')
     (fun hsame _ => mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-  rw [hmap_f, hmap_g] at h
-  exact h
+  rwa [hmap_f, hmap_g] at h
 
 /-- The shifted Euler operator preserves the zero-aware directed interlacing
 relation for every nonnegative shift. -/

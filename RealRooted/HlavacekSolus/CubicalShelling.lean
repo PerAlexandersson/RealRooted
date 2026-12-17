@@ -326,8 +326,7 @@ private lemma polynomialValueEulerNumerator_cube_midpoint_monic
     (affineFactorProduct_roots_mem_Icc rs hrs_Icc)
     (affineFactorProduct_roots_mem_Icc _ hright_Icc)
     (affineFactorProduct_rootwiseLE_zero rs hrs_nonneg)
-  rw [hleft, hright] at hW
-  exact hW
+  rwa [hleft, hright] at hW
 
 private def cubeMonicSource (d l : ℕ) : ℝ[X] :=
   X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l)
@@ -469,8 +468,7 @@ private lemma cubeRelativeHPolynomial_strictInterl_succ
       lia
     have hreflect := cubeColoredEulerian_reflect_strictInterl_succ
       (d := d) (l := k) hk_le
-    rw [hk_succ] at hreflect
-    exact hreflect
+    rwa [hk_succ] at hreflect
 
 private lemma cubeRelativeHPolynomial_endpoint {d : ℕ} (hd : 0 < d) :
     StrictInterl (cubeRelativeHPolynomial d 0)

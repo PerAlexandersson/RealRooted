@@ -82,8 +82,7 @@ theorem endpointStep_natDegree_eq_and_leadingCoeff_pos {c a b : ℝ} {p : ℝ[X]
   have hdeg := natDegree_eq_of_le_of_coeff_ne_zero
     (endpointStep_degree_le c a b p) hcoeff.ne'
   refine ⟨hdeg, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdeg]
-  exact hcoeff
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
 
 /-- Evaluation of the endpoint step at zero. -/
 @[simp] theorem endpointStep_eval_zero (c a b : ℝ) (p : ℝ[X]) :
@@ -271,12 +270,10 @@ theorem endpointStep_roots_ge_neg_iff {c a b : ℝ} {p : ℝ[X]}
       ⟨(X + C c) ^ m, by rw [mul_comm, hfactor]⟩
   have hqpos : HasPosLeadingCoeff q := by
     apply hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := -c) (m := m)
-    rw [← endpointFactor_eq, hfactor]
-    exact hp
+    rwa [← endpointFactor_eq, hfactor]
   have hHpos : HasPosLeadingCoeff H := by
     apply hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := -c) (m := m)
-    rw [← endpointFactor_eq, ← hFfactor]
-    exact hFpos
+    rwa [← endpointFactor_eq, ← hFfactor]
   have hcommon : StrictInterl ((X - C (-c)) ^ m * q) ((X - C (-c)) ^ m * H) := by
     rw [← endpointFactor_eq, hfactor, ← hFfactor]
     exact endpointStep_strictInterl (b := b) ha hp hs hroots
@@ -351,8 +348,7 @@ theorem endpointStep_roots_mem_Ico_iff {c a b : ℝ} {p : ℝ[X]}
   rw [← endpointStep_roots_ge_neg_iff ha hp hs hroots]
   constructor
   · exact fun h r hr => (h r hr).1
-  · intro hlo r hr
-    exact ⟨hlo r hr, endpointStep_roots_lt_zero ha hb hp hs hroots r hr⟩
+  · exact fun hlo r hr => ⟨hlo r hr, endpointStep_roots_lt_zero ha hb hp hs hroots r hr⟩
 
 /-- One normalized sequence step, including proper position, the interval
 criterion, and the exact endpoint-multiplicity update. -/
@@ -473,8 +469,7 @@ theorem affineEndpointMultiplicity_threshold (L r n : ℕ) (hL : 0 < L) :
   by_cases hrn : r ≤ n
   · have hceil : n - r ≤ L * affineEndpointMultiplicity L r n := by
       exact (ceilDiv_le_iff_le_mul hL).mp le_rfl
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := by
-      exact Nat.cast_sub hrn
+    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
     rw [div_sub_div_same, ← hcast, div_le_iff₀ (by positivity)]
     exact_mod_cast (show n - r ≤ affineEndpointMultiplicity L r n * L by
       simpa [mul_comm] using hceil)
@@ -503,8 +498,7 @@ private lemma affineEndpointMultiplicity_eq_iff (L r n : ℕ) (hL : 0 < L) :
     have heq' : (n : ℝ) - r = (L : ℝ) * affineEndpointMultiplicity L r n := by
       apply (div_eq_iff hne).mp at heq
       nlinarith
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := by
-      exact Nat.cast_sub hrn
+    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
     rw [← hcast] at heq'
     exact_mod_cast heq'
   · rintro ⟨hrn, heq⟩
@@ -599,9 +593,7 @@ theorem affineEndpointSequence {P : ℕ → ℝ[X]} {c a : ℝ} {rho : ℕ → �
                 c * (a + affineEndpointMultiplicity L r n) ↔
               (n : ℝ) / L - (r : ℝ) / L =
                 affineEndpointMultiplicity L r n := by
-          constructor <;> intro h
-          · nlinarith
-          · nlinarith
+          constructor <;> intro h <;> nlinarith
         simp only [heq] at hmult
         refine ⟨hstep.1, hstep.2.1, hstep.2.2.2.1.mpr hthreshold, ?_⟩
         exact hmult.trans (affineEndpointMultiplicity_succ L r n hL).symm
@@ -638,9 +630,7 @@ theorem affineEndpointMultiplicity_eq_card_filter (L r n : ℕ) (hL : 0 < L) :
     · have hzero : affineEndpointMultiplicity L r n = 0 := by
         simp [affineEndpointMultiplicity, Nat.sub_eq_zero_of_le (Nat.le_of_not_gt hrn)]
       rw [hzero]
-      constructor <;> intro h
-      · lia
-      · lia
+      constructor <;> intro h <;> lia
   rw [hfin, Finset.card_range]
 
 end RealRooted.MaWang

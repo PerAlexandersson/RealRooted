@@ -69,8 +69,7 @@ theorem logOf_prod [HasUniqueDiv R] {ι : Type*} (s : Finset ι)
     rw [Finset.prod_insert hi, logOf_mul _ _ (hH i (by simp)) (by
       simp only [map_prod]
       apply Finset.prod_eq_one
-      intro j hj
-      exact hH j (Finset.mem_insert_of_mem hj)), Finset.sum_insert hi]
+      exact fun j hj => hH j (Finset.mem_insert_of_mem hj)), Finset.sum_insert hi]
     rw [ih (fun j hj ↦ hH j (Finset.mem_insert_of_mem hj))]
 
 /-- Ring maps between rational algebras preserve the formal logarithm of a

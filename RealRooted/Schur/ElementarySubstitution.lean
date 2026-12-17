@@ -40,8 +40,7 @@ theorem activeMatrix_isTotallyNonneg {n : ℕ} {a b : Fin n → ℤ}
       (fun j ↦ -(b j + r)) = activeMatrix a b r := by
     ext i j
     simp only [Matrix.submatrix_apply, Matrix.one_apply, neg_inj, activeMatrix]
-  rw [heq] at h
-  exact h
+  rwa [heq] at h
 
 /-- A common checkerboard sign `ε` at the active positions scales the active matrix by `ε`. -/
 theorem activeMatrix_checkerboard_of_sign {n : ℕ} {a b : Fin n → ℤ} {r : ℤ} {ε : ℝ}

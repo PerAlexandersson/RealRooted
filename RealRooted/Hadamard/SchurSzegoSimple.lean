@@ -56,8 +56,7 @@ private theorem compC_ne_zero : ∀ (n : ℕ) (Q : ℝ[X]),
   have hQ00 : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by
     simp only [coeff_map, Complex.ofRealHom_eq_coe, Complex.ofReal_ne_zero]
     rw [coeff_zero_eq_eval_zero]
-    intro hzero
-    exact (lt_irrefl 0) (hneg 0 ((mem_roots hQ0).mpr hzero))
+    exact fun hzero => (lt_irrefl 0) (hneg 0 ((mem_roots hQ0).mpr hzero))
   have htw := RealRooted.natDegree_binomialLift_apolarTwist n x hG hQ00
   intro hzero
   have hsum : ∑ k ∈ range (n + 1),
@@ -81,8 +80,7 @@ private theorem compC_ne_zero : ∀ (n : ℕ) (Q : ℝ[X]),
     field_simp [Nat.cast_choose_ne_zero (R := ℂ) hk']
   have hroots : (RealRooted.binomialLift n F).RootsIn (RealRooted.lowerHalf 0) := by
     rw [hF]
-    intro z hz
-    exact le_of_not_gt (fun h => hPH z h hz)
+    exact fun z hz => le_of_not_gt (fun h => hPH z h hz)
   obtain ⟨w, hwroot, hwmem⟩ := RealRooted.grace_apolarity_lowerHalf (hF ▸ hP) htw
     ((RealRooted.areApolar_apolarTwist_iff n F G x).mpr hsum) hroots
   have hGtop : G.coeff n = (Q.map Complex.ofRealHom).coeff n := by
@@ -672,8 +670,7 @@ private theorem lstar_aux : ∀ (N : ℕ) (l : List (ℝ × ℕ)),
     obtain ⟨a1, k1⟩ := p
     simp only [List.map_cons, List.sum_cons, List.prod_cons] at hnd hsum h
     have hnotin : ∀ q ∈ l, q.1 ≠ a1 := by
-      intro q hq heq
-      exact (List.nodup_cons.mp hnd).1 (heq ▸ List.mem_map_of_mem hq)
+      exact fun q hq heq => (List.nodup_cons.mp hnd).1 (heq ▸ List.mem_map_of_mem hq)
     have hsl : (l.map Prod.snd).sum ≤ (l.map fun p => p.2 + 1).sum := by
       apply List.sum_le_sum; intro q _; lia
     have hk1n : k1 + 1 ≤ n := by lia

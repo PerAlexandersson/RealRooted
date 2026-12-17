@@ -213,8 +213,7 @@ theorem parkingWordDescentSum_succ_eq_parkingDescentPolynomialInt (n : ℕ) :
     rw [mem_parkingWords_iff]
     exact mem_embeddedParkingFunctions_iff_isParkingWord.mp
       (Finset.mem_image.mpr ⟨w, hw, rfl⟩)
-  · intro w₁ _ w₂ _ h
-    exact parkingWordEmbed_injective h
+  · exact fun w₁ _ w₂ _ h => parkingWordEmbed_injective h
   · intro w hw
     have hw' : w ∈ embeddedParkingFunctions n :=
       mem_embeddedParkingFunctions_iff_isParkingWord.mpr

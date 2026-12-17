@@ -73,8 +73,7 @@ theorem norm_le_mul_of_isRoot_map_schurSzegoComp {D : ℕ} {f g : ℝ[X]} {v b :
   obtain ⟨G₀, hG⟩ := exists_binomialLift_eq (g.map Complex.ofRealHom) hgmap.le
   have hsum : ∑ k ∈ Finset.range (D + 1),
       (Nat.choose D k : ℂ) * F₀.coeff k * G₀.coeff k * z ^ k = 0 := by
-    rw [← eval_map_schurSzegoComp_eq_sum D f g hF hG z]
-    exact hz
+    rwa [← eval_map_schurSzegoComp_eq_sum D f g hF hG z]
   have hFdeg : (binomialLift D F₀).natDegree = D := by rw [hF, hfmap]
   have hg0c : (g.map Complex.ofRealHom).coeff 0 ≠ 0 := by simpa using hg0
   have hTwdeg : (binomialLift D (apolarTwist D z G₀)).natDegree = D :=
@@ -371,8 +370,7 @@ theorem le_abs_mul_of_mem_roots_schurSzegoComp {D : ℕ} {f g : ℝ[X]} {u a : �
       rw [abs_inv]
       exact inv_anti₀ ha (hg s hs))
     ((mem_roots hS').2 hroot)
-  rw [abs_inv, ← mul_inv, inv_le_inv₀ (abs_pos.2 hxne) (by positivity)] at key
-  exact key
+  rwa [abs_inv, ← mul_inv, inv_le_inv₀ (abs_pos.2 hxne) (by positivity)] at key
 
 /-- The composition of two nonzero polynomials of exact degree `D` is nonzero: its coefficient
 in degree `D` is the product of the leading coefficients. -/
@@ -660,7 +658,6 @@ theorem IsRealRootedIn.maps_schurSzegoComp_Icc_zero {D : ℕ} {G : ℝ[X]} {b v 
     (hGdeg : G.natDegree = D) :
     MapsRealRootedIn (schurSzegoCompRightLinearMap D G) D
       (Icc (-v) 0) (Icc (-(b * v)) 0) := by
-  intro f hfdeg hf
-  exact hf.schurSzegoComp_Icc_zero_of_natDegree_le hb hv hG hfdeg hGdeg
+  exact fun f hfdeg hf => hf.schurSzegoComp_Icc_zero_of_natDegree_le hb hv hG hfdeg hGdeg
 
 end RealRooted

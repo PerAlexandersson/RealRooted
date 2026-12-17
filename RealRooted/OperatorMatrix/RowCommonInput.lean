@@ -435,10 +435,8 @@ theorem row_preserves_iff_compatible (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
     ∀ h, IsPFPolynomial h → Compatible (A h) (B (X * h)) := by
   rw [row_preserves_iff_commonInput A B hA hB hP]
   constructor
-  · intro hX h hh
-    exact (compatible_iff_isPFPolynomial_pos (hA h hh) (hB _ hh.X_mul)).mpr (hX h hh)
-  · intro hX h hh
-    exact (compatible_iff_isPFPolynomial_pos (hA h hh) (hB _ hh.X_mul)).mp (hX h hh)
+  · exact fun hX h hh => (compatible_iff_isPFPolynomial_pos (hA h hh) (hB _ hh.X_mul)).mpr (hX h hh)
+  · exact fun hX h hh => (compatible_iff_isPFPolynomial_pos (hA h hh) (hB _ hh.X_mul)).mp (hX h hh)
 
 /-- At input cap zero same-input compatibility alone discharges every ordered row. -/
 theorem row_preservesUpTo_zero (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
@@ -448,7 +446,6 @@ theorem row_preservesUpTo_zero (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
     ∀ p q, IsPFPolynomial p → IsPFPolynomial q → Interl p q →
       p.natDegree ≤ 0 → q.natDegree ≤ 0 → IsPFPolynomial (A p + B q) := by
   apply (row_preserves_iff_commonInputUpTo 0 A B hA hB hP).mpr
-  intro h _ hhN
-  exact (Nat.not_lt_zero _ hhN).elim
+  exact fun h _ hhN => (Nat.not_lt_zero _ hhN).elim
 
 end RealRooted.OperatorMatrix

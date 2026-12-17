@@ -118,8 +118,7 @@ theorem hermiteHomogeneous_affine_no_common_root {κ : ℝ} (hκ : κ ≠ 0) (β
     rw [hermiteHomogeneous_add_two] at heq
     simp only [eval_add, eval_mul, eval_natCast, eval_ofNat, eval_one, eval_X, hx.1.eq_zero,
       mul_zero, zero_add, Nat.cast_add, Nat.cast_one] at heq
-    have hs : (2 : ℝ) * (n + 1) * x ≠ 0 := by
-      exact mul_ne_zero (by positivity) hxne
+    have hs : (2 : ℝ) * (n + 1) * x ≠ 0 := mul_ne_zero (by positivity) hxne
     have hprev : (hermiteHomogeneous (C κ + C β * X) X n).IsRoot x :=
       (mul_eq_zero.mp heq).resolve_left hs
     exact ih x ⟨hprev, hx.1⟩

@@ -88,8 +88,7 @@ theorem IsStrictlyHurwitzStable.noCommonRoot_parts_of_hasNonnegCoeffs
   · change (even.comp (-(X ^ 2))).IsRoot w
     rw [Polynomial.IsRoot.def, Polynomial.eval_comp]
     simp only [Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [hw_sq]
-    exact hevenRoot
+    rwa [hw_sq]
   · change (-X * odd.comp (-(X ^ 2))).IsRoot w
     rw [Polynomial.IsRoot.def, Polynomial.eval_mul,
       Polynomial.eval_neg, Polynomial.eval_X, Polynomial.eval_comp]
@@ -101,8 +100,7 @@ theorem IsStrictlyHurwitzStable.noCommonRoot_parts_of_hasNonnegCoeffs
 theorem hasSimpleRoots_of_neg_X_mul {p : ℝ[X]}
     (h : HasSimpleRoots (-X * p)) : HasSimpleRoots p := by
   have hp0 : p ≠ 0 := by
-    intro hp
-    exact h.ne_zero (by simp [hp])
+    exact fun hp => h.ne_zero (by simp [hp])
   intro r hroot
   have hmul0 : -X * p ≠ 0 := h.ne_zero
   have hmulRoot : (-X * p).IsRoot r := by
@@ -129,8 +127,7 @@ theorem hasSimpleRoots_of_comp_neg_X_sq {p : ℝ[X]} (hp0 : p ≠ 0)
   have hcompRoot : (p.comp (-(X ^ 2))).IsRoot w := by
     rw [Polynomial.IsRoot.def, Polynomial.eval_comp]
     simp only [Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [hw_sq]
-    exact hroot
+    rwa [hw_sq]
   have hpos := (Polynomial.rootMultiplicity_pos hp0).mpr hroot
   by_contra hmult_ne
   have hderRoot : p.derivative.IsRoot r :=
@@ -582,8 +579,7 @@ theorem IsStrictlyHurwitzStable.strictInterl_routhReducedOddPart_of_evenShape
     rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, sub_eq_zero]
     exact routhCoefficient_mul_coeff_zero odd even hodd0.ne'
   have hqRoot : q.IsRoot 0 := by
-    rw [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
-    exact hq0
+    rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
   have hall : AllComboRealRooted odd q := by
     simpa only [q] using allComboRealRooted_routhNumerator hstrictInterl c
   have hqSplits : q.Splits := hall.right_splits

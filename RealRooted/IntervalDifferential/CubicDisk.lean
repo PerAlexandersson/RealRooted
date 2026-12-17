@@ -58,8 +58,7 @@ theorem cubic_abs_le_of_root_normSq_le (k : ℝ)
     (sq_eq_sq₀ (abs_nonneg k) (Complex.normSq_nonneg c)).mp (by
       rw [sq_abs]
       exact hnormSq.symm)
-  rw [habs]
-  exact hbound
+  rwa [habs]
 
 /-- The cubic disk assumption yields three simple transformed roots in `(-1, 1)`. -/
 theorem zigzagTransform_cubic_roots_of_disk (k : ℝ)

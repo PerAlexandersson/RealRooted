@@ -65,8 +65,7 @@ noncomputable def factorialCoeff (f : PowerSeries ℝ[X]) (n : ℕ) : ℝ[X] :=
 theorem factorialCoeff_ext {f g : PowerSeries ℝ[X]}
     (h : ∀ n, factorialCoeff f n = factorialCoeff g n) : f = g := by
   apply PowerSeries.ext
-  intro n
-  exact mul_left_cancel₀ (C_ne_zero.mpr (by positivity : (n.factorial : ℝ) ≠ 0)) (h n)
+  exact fun n => mul_left_cancel₀ (C_ne_zero.mpr (by positivity : (n.factorial : ℝ) ≠ 0)) (h n)
 
 /-- Addition of power series adds their factorial coefficients. -/
 theorem factorialCoeff_add (f g : PowerSeries ℝ[X]) (n : ℕ) :

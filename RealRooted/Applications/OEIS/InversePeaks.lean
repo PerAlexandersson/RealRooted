@@ -256,8 +256,7 @@ theorem inversePeakEulerian_strictInterl_and_noCommonRoot (n : ℕ) :
     rw [inversePeakEulerian_natDegree]
     exact Nat.div_pos (by lia) (by decide)
   · exact inversePeakEulerian_hasPosLeadingCoeff
-  · intro m r hr
-    exact inversePeakEulerian_root_neg m hr
+  · exact fun m r hr => inversePeakEulerian_root_neg m hr
   · exact inversePeakEulerian_base_strictInterl
   · exact inversePeakEulerian_base_noCommon
   · exact inversePeakEulerian_affine_recurrence

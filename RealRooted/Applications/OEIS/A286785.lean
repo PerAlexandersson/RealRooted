@@ -438,8 +438,7 @@ theorem rowPoly_strictInterl_succ (d : ℕ) :
     (by rw [← hrec, rowPoly_natDegree, rowPoly_natDegree])
     (by rw [← hrec]; exact rowPoly_leadingCoeff_pos (d + 1))
     (rowPoly_leadingCoeff_pos d) hv
-  rw [← hrec] at hstrict
-  exact hstrict
+  rwa [← hrec] at hstrict
 
 /-- The first two rows in the degree-two tail. -/
 private lemma rowPoly_initial :

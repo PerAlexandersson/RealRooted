@@ -26,8 +26,7 @@ example (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
   let terms : List (ℕ × ℕ × (ℕ → ℝ[X])) :=
     [(0, 1, fun _ => X - X ^ 3),
       (0, 0, fun q => 1 + C 2 * X + C (q : ℝ) * X ^ 2)]
-  have hAdeg : (X - X ^ 3 : ℝ[X]).natDegree ≤ 3 := by
-    exact (natDegree_sub_le _ _).trans (by simp)
+  have hAdeg : (X - X ^ 3 : ℝ[X]).natDegree ≤ 3 := (natDegree_sub_le _ _).trans (by simp)
   have hBdeg : ∀ q : ℕ, (1 + C 2 * X + C (q : ℝ) * X ^ 2 : ℝ[X]).natDegree ≤ 2 := by
     intro q
     refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
@@ -59,8 +58,7 @@ example (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
       have hdeg : (P q).natDegree = q :=
         natDegree_eq_of_le_of_coeff_ne_zero hle hpos.ne'
       have hlc : 0 < (P q).leadingCoeff := by
-        rw [leadingCoeff, hdeg]
-        exact hpos
+        rwa [leadingCoeff, hdeg]
       have hlocal := derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
         (f := P q) (A := X - X ^ 3)
         (B := 1 + C 2 * X + C (q : ℝ) * X ^ 2) (d := q) (d' := q + 1) (m := 2)
@@ -137,8 +135,7 @@ example (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
       have hdeg : (P q).natDegree = q / 2 :=
         natDegree_eq_of_le_of_coeff_ne_zero hle hpos.ne'
       have hlc : 0 < (P q).leadingCoeff := by
-        rw [leadingCoeff, hdeg]
-        exact hpos
+        rwa [leadingCoeff, hdeg]
       have hlocal := derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
         (f := P q) (A := X - C 2 * X ^ 2) (B := 1 + C (q : ℝ) * X)
         (d := q / 2) (d' := (q + 1) / 2) (m := 1) (by norm_num) hAdeg (hBdeg q)

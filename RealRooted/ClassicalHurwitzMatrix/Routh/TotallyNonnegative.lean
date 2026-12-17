@@ -137,8 +137,7 @@ private lemma routhHybrid_nonneg_aux {n : ℕ} (rows cols : Fin n → ℕ)
             · have hki : k < (i : ℕ) := by lia
               simp [routhHybrid, choicesNext, routhExtendChoices, hi]
               grind
-        rw [h_eq]
-        exact hnext
+        rwa [h_eq]
 
 /-- The row-finite Routh expansion preserves total nonnegativity when its
 elimination coefficient is nonnegative. -/
@@ -167,10 +166,8 @@ theorem IsTotallyNonneg.hurwitz_minor_nonneg_of_routhExpand_of_predecessor_close
   rw [hurwitz_submatrix_det_eq_routhExpand_of_predecessor_closed
     c a rows cols hfirst hpred]
   apply h
-  · intro i j hij
-    exact Nat.add_lt_add_right (hrows hij) 1
-  · intro i j hij
-    exact Nat.add_lt_add_right (hcols hij) 1
+  · exact fun i j hij => Nat.add_lt_add_right (hrows hij) 1
+  · exact fun i j hij => Nat.add_lt_add_right (hcols hij) 1
 
 /-- A strictly increasing row selector is predecessor-closed when every
 selected odd row has its even predecessor among the selected rows. -/

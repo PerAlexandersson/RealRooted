@@ -41,8 +41,7 @@ theorem rightPositive_iff_exists_coeff {p : ℝ[X]} {r : ℝ} :
     p.RightPositive r ↔ ∃ k : ℕ, 0 < (taylor r p).coeff k ∧
       ∀ j < k, (taylor r p).coeff j = 0 := by
   constructor
-  · intro h
-    exact ⟨_, h, fun j hj => coeff_eq_zero_of_lt_natTrailingDegree hj⟩
+  · exact fun h => ⟨_, h, fun j hj => coeff_eq_zero_of_lt_natTrailingDegree hj⟩
   · rintro ⟨k, hk, hzero⟩
     have hne : taylor r p ≠ 0 := fun h => hk.ne' (by rw [h, coeff_zero])
     have heq : (taylor r p).natTrailingDegree = k :=

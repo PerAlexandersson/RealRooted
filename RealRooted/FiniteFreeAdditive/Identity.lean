@@ -151,8 +151,7 @@ private theorem diagonal_applyNegDifferential_polarization_term
     ring_nf
   · rw [ite_eq_right hij]
     have hijd : ¬ i ≤ d - j := by
-      intro h
-      exact hij ((Nat.le_sub_iff_add_le hj).mp h)
+      exact fun h => hij ((Nat.le_sub_iff_add_le hj).mp h)
     rw [applyNegDifferential_C_mul_left,
       applyNegDifferential_C_mul_right,
       applyNegDifferential_esymm i (d - j), ite_eq_right hijd]
@@ -233,8 +232,7 @@ theorem diagonal_applyNegDifferential_signedPolarization
     Polynomial.map_X]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
-  intro m _hm
-  exact sum_finiteFreeAdditiveGamma_row d m p q
+  exact fun m _hm => sum_finiteFreeAdditiveGamma_row d m p q
 
 end
 

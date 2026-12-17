@@ -112,8 +112,7 @@ theorem growingZeroStep_rootMultiplicity
   let m := f.natTrailingDegree
   change (growingZeroStep a b u v f).natTrailingDegree =
     if a + u * (m : ℝ) = 0 then m + 1 else m
-  have hm_le : m ≤ f.natDegree := by
-    exact f.natTrailingDegree_le_natDegree
+  have hm_le : m ≤ f.natDegree := f.natTrailingDegree_le_natDegree
   have hfm_pos : 0 < f.coeff m := by
     dsimp [m]
     rw [← Polynomial.rootMultiplicity_eq_natTrailingDegree']
@@ -469,8 +468,7 @@ private lemma exists_nat_eq_of_growingZeroFamily_pf
     have h := (hall 1).hasNonnegCoeffs 0
     simpa [growingZeroFamily, growingZeroStep] using h
   let A := ⌊a⌋₊
-  have hA_le : (A : ℝ) ≤ a := by
-    exact Nat.floor_le ha
+  have hA_le : (A : ℝ) ≤ a := Nat.floor_le ha
   by_cases haA : a = (A : ℝ)
   · exact ⟨A, haA⟩
   · have hA_lt : (A : ℝ) < a := lt_of_le_of_ne hA_le (Ne.symm haA)

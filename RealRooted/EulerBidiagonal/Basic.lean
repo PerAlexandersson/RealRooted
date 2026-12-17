@@ -150,8 +150,7 @@ private theorem step_natDegree_and_leadingCoeff
   have hdeg : F.natDegree = d + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact ne_of_gt hpos)
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg]
-  exact htop
+  rwa [leadingCoeff, hdeg]
 
 /-- Root-local evaluation identity at a zero of `2 X p' + c p`. -/
 theorem eval_mul_step_of_two_mul_eval_X_mul_derivative_add_eq_zero
@@ -246,8 +245,7 @@ private theorem step_simpleNegRooted_and_strictInterl {a b c : ℝ} {d : ℕ} (q
     rw [HasPosLeadingCoeff, hu_data.2]
     exact mul_pos hfac_u hq.pos
   have hdq : 1 ≤ q.natDegree := by
-    rw [hq.natDegree_eq]
-    exact hd
+    rwa [hq.natDegree_eq]
   have hq_der : Interlaces q.derivative q :=
     derivative_interlaces_of_pos hq.splits hq.pos hdq
   have hq_der_pos : HasPosLeadingCoeff q.derivative :=
@@ -286,8 +284,7 @@ private theorem step_simpleNegRooted_and_strictInterl {a b c : ℝ} {d : ℕ} (q
     have hres : 0 < q.eval s * (comparison c q).derivative.eval s := by
       apply residue_sign_pos hstrict_qu hu_pos hq.pos hu_simple.roots_nodup
         hq.simple.roots_nodup s hs_mem
-      intro hsmem
-      exact hq_ne ((mem_roots hq.pos.ne_zero).mp hsmem).eq_zero
+      exact fun hsmem => hq_ne ((mem_roots hq.pos.ne_zero).mp hsmem).eq_zero
     rcases lt_or_gt_of_ne hq_ne with hq_neg | hq_pos
     · have hF_pos : 0 < (step a b q).eval s := by nlinarith
       have hu_der_neg : (comparison c q).derivative.eval s < 0 := by nlinarith
@@ -480,8 +477,7 @@ private theorem splits_step_X_sub_C_mul_of_simpleNegRooted {a b c : ℝ} {d : �
   have hXq_pos : HasPosLeadingCoeff (X * q) := hq.pos.X_mul
   have hG_data := step_natDegree_and_leadingCoeff a b (X * q) (d + 1) hXq_deg hXq_pos
   have hG_pos : HasPosLeadingCoeff (step a b (X * q)) := by
-    rw [HasPosLeadingCoeff, hG_data.2]
-    exact hXq_pos
+    rwa [HasPosLeadingCoeff, hG_data.2]
   have hno_FG :=
     no_common_root_step_step_X_mul q hA.1.coeff_zero_pos hstepX hno_UF
   have hFG_simple := hFG.hasSimpleRoots_of_no_common_root hno_FG
@@ -492,8 +488,7 @@ private theorem splits_step_X_sub_C_mul_of_simpleNegRooted {a b c : ℝ} {d : �
     have hw := wronskian_pos_of_strictInterl_succ hG_pos hF_pos
       (by rw [hG_data.1, hA.1.natDegree_eq]) hFG
       hFG_simple.2.roots_nodup hFG_simple.1.roots_nodup (by
-        intro r hGr hFr
-        exact hno_FG r ⟨hFr, hGr⟩) t
+        exact fun r hGr hFr => hno_FG r ⟨hFr, hGr⟩) t
     simp only [ObreschkoffConverse.wronskianPoly, eval_sub, eval_mul] at hz
     nlinarith
   have hall := allComboRealRooted_of_strictInterl hFG

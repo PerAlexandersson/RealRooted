@@ -204,8 +204,7 @@ theorem hasDerivAt_shiftedBinaryRunDeformation_eval
         (p.coeff m * ((m : ℝ) * t ^ (m - 1))) *
           ((binaryRunPolynomial n m).comp (X + 1)).eval x) t := by
     apply HasDerivAt.fun_sum
-    intro m hm
-    exact ((hasDerivAt_pow m t).const_mul (p.coeff m)).mul_const _
+    exact fun m hm => ((hasDerivAt_pow m t).const_mul (p.coeff m)).mul_const _
   convert hderiv using 1
   rw [Finset.sum_div]
   apply Finset.sum_congr rfl

@@ -275,8 +275,7 @@ theorem jacobiBetaOneLogFunctional_X_sub_C_mul_sq_pos {α r : ℝ}
     (x - r) * (Real.log x - Real.log r) * (q.eval x) ^ 2 *
       x ^ α * (1 - x)
   have hreg : (∫ x : ℝ in 0..1, p.eval x * x ^ α * (1 - x)) = 0 := by
-    rw [← jacobiBetaOneFunctional_eq_integral hα]
-    exact horth
+    rwa [← jacobiBetaOneFunctional_eq_integral hα]
   have hlogInt := intervalIntegrable_jacobiBetaOneLogIntegrand hα p
   have hregInt := intervalIntegrable_jacobiBetaOneIntegrand hα p
   have hfInt : IntervalIntegrable f MeasureTheory.volume 0 1 := by
@@ -896,8 +895,7 @@ theorem hasDerivAt_shiftedJacobiMonicRoot_alpha
   choose ρ hρderiv hρbase hρroot using hbranch
   have hall_roots : ∀ᶠ a in 𝓝 α, ∀ j : Fin n,
       (shiftedJacobiMonic n a 1).IsRoot (ρ j a) := by
-    rw [Filter.eventually_all]
-    exact hρroot
+    rwa [Filter.eventually_all]
   have hall_order : ∀ᶠ a in 𝓝 α, StrictMono (fun j : Fin n => ρ j a) := by
     change ∀ᶠ a in 𝓝 α, ∀ ⦃j k : Fin n⦄, j < k → ρ j a < ρ k a
     rw [Filter.eventually_all]

@@ -349,11 +349,9 @@ theorem shiftedJacobi_pairwise_orthogonal
   rcases lt_or_gt_of_ne hmn with hmn | hnm
   · rw [shiftedJacobiInner_comm]
     apply shiftedJacobiInner_eq_zero hα hβ
-    rw [natDegree_shiftedJacobi m hα hβ]
-    exact hmn
+    rwa [natDegree_shiftedJacobi m hα hβ]
   · apply shiftedJacobiInner_eq_zero hα hβ
-    rw [natDegree_shiftedJacobi n hα hβ]
-    exact hnm
+    rwa [natDegree_shiftedJacobi n hα hβ]
 
 /-- The generic Favard pairing makes the monic shifted Jacobi family
 orthogonal. -/
@@ -369,8 +367,7 @@ theorem shiftedJacobiMonic_favardPairing_posDef
     {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) :
     (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).pairing.toQuadraticMap.PosDef := by
   apply (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).pairing_posDef
-  intro n
-  exact shiftedJacobiSubdiag_pos (n + 1) (by lia) hα hβ
+  exact fun n => shiftedJacobiSubdiag_pos (n + 1) (by lia) hα hβ
 
 /-- The total mass of the shifted Jacobi moment functional is positive. -/
 theorem shiftedJacobiMoment_zero_pos

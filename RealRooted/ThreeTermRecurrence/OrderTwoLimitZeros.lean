@@ -43,12 +43,10 @@ theorem exists_ball_analytic_square_root {D : ℂ → ℂ} {z₀ : ℂ}
     rw [sqrt_eq_exp hD0, ← exp_nat_mul]
     convert exp_log hD0 using 1
     ring_nf
-  have hd₀ : d₀ ≠ 0 := by
-    exact fun heq => hD0 (by simpa [heq] using hd₀sq.symm)
+  have hd₀ : d₀ ≠ 0 := fun heq => hD0 (by simpa [heq] using hd₀sq.symm)
   let d : ℂ → ℂ := fun z => d₀ * exp (log (D z / D z₀) / 2)
   refine ⟨ρ, hρ, d, ?_, ?_, ?_⟩
-  · intro z hz
-    exact analyticAt_const.mul (((han z hz).div_const).cexp')
+  · exact fun z hz => analyticAt_const.mul (((han z hz).div_const).cexp')
   · intro z hz
     have hlog : (2 : ℂ) * (log (D z / D z₀) / 2) =
         log (D z / D z₀) := by ring
@@ -374,8 +372,7 @@ theorem isLimitOfZeros_chebyshev_two_step {A B : ℂ → ℂ} {W : ℕ → ℂ �
   have hBz : B z ≠ 0 := hBball hzρ
   obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (-B z) (by norm_num : 0 < 2)
   have hu0 : u ≠ 0 := by
-    intro heq
-    exact hBz (by simpa [heq] using hu.symm)
+    exact fun heq => hBz (by simpa [heq] using hu.symm)
   let c : ℂ :=
     (Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) : ℂ)
   have hqparam : A z ^ 2 = -4 * B z * c ^ 2 := by
@@ -429,8 +426,7 @@ theorem isLimitOfZeros_two_step_of_roots {A B U V u v : ℂ → ℂ}
     Complex.isLimitOfZeros_two_terms hαu hαv hu hv hαu0 hαv0 hv0 heq hnconst
   exact Complex.isLimitOfZeros_of_eventually_zero_imp hρ htwo <|
     Eventually.of_forall fun n z hz hzero => by
-    rw [hform n z hz]
-    exact hzero
+    rwa [hform n z hz]
 
 /-- The order-two two-dominant theorem when interpolation coefficients may vanish at the
 equimodular point but are nonzero analytic germs. This is the coefficient-zero closure
@@ -497,8 +493,7 @@ theorem isLimitOfZeros_two_step_of_roots_closure {A B U V u v : ℂ → ℂ}
     simpa [α, β, Fintype.sum_bool, add_comm] using h
   exact Complex.isLimitOfZeros_of_eventually_zero_imp hρ htwo <|
     Eventually.of_forall fun n z hz hzero => by
-    rw [hform n z hz]
-    exact hzero
+    rwa [hform n z hz]
 
 /-- General initial data for an order-two recurrence, expressed through an analytic square-root
 branch of `A²+4B`. This applies Sokal's two-dominant theorem; *Combinatorics, Probability and
@@ -657,10 +652,8 @@ theorem eventually_not_splits_chebyshev_two_step_of_ratio
   have hFrec (n : ℕ) (z : ℂ) :
       F (n + 2) z = Ac z * F (n + 1) z + Bc z * F n z := by
     simp [F, Ac, Bc, hrec]
-  have hAc : AnalyticAt ℂ Ac z₀ := by
-    exact analyticAt_id.aeval_polynomial A
-  have hBc : AnalyticAt ℂ Bc z₀ := by
-    exact analyticAt_id.aeval_polynomial B
+  have hAc : AnalyticAt ℂ Ac z₀ := analyticAt_id.aeval_polynomial A
+  have hBc : AnalyticAt ℂ Bc z₀ := analyticAt_id.aeval_polynomial B
   have hlim : Complex.IsLimitOfZeros F z₀ :=
     isLimitOfZeros_chebyshev_two_step hF0 hF1 hFrec hAc hBc hB0
       hqpos hqlt hq0 hnconst

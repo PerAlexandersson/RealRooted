@@ -105,8 +105,7 @@ lemma signVariations_sin_mul_le_one_of_last_le_two_pi
         have hindex_cast : ((q + 1 + (i : ℕ) : ℕ) : ℝ) ≤ N := by exact_mod_cast hindex
         exact (mul_le_mul_of_nonneg_right hindex_cast hθ0).trans hlast)
     have hsum : q + 1 + (N + 1 - (q + 1)) = N + 1 := Nat.add_sub_of_le hcut
-    rw [hsum] at hle
-    exact hle
+    rwa [hsum] at hle
   · have hNq : N ≤ q := by lia
     have hlast_pi : (N : ℝ) * θ ≤ Real.pi := by
       have hN_le_q : (N : ℝ) ≤ q := by exact_mod_cast hNq

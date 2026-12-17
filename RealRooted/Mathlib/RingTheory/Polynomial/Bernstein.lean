@@ -278,8 +278,7 @@ theorem pos_on_Icc_iff_exists_bernsteinCoeff_pos (p : ℝ[X]) :
       (g := fun i => (n.choose i : ℝ) * x ^ i * (1 - x) ^ (n - i))
       (by simp [hsum])
     apply sum_pos'
-    · intro i hi
-      exact mul_nonneg (hpos i (by simpa [Nat.lt_succ_iff] using hi)).le (hb i hi)
+    · exact fun i hi => mul_nonneg (hpos i (by simpa [Nat.lt_succ_iff] using hi)).le (hb i hi)
     · exact ⟨j, hj, mul_pos (hpos j (by simpa [Nat.lt_succ_iff] using hj)) hjpos⟩
 
 end Polynomial

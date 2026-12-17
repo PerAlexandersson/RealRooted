@@ -88,8 +88,7 @@ theorem eval_iterate_derivative_starCPowMap_of_vanishing {κ : ℝ} (hκ : 0 < �
     · intro j hj hjm
       rw [endpointCharacter_eq_eval_of_vanishing κ
         (by have := mem_range.mp hj; lia) hz, hp, mul_zero]
-    · intro hnot
-      exact False.elim (hnot (mem_range.mpr (by lia)))
+    · exact fun hnot => False.elim (hnot (mem_range.mpr (by lia)))
 
 
 private theorem starC_self_derivative_nonneg {κ : ℝ} (hκ : 0 < κ)

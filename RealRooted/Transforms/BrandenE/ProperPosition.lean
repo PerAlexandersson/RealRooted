@@ -118,8 +118,7 @@ theorem brandenBasisImage_splits :
   intro n
   induction n with
   | zero =>
-      intro k hk
-      exact brandenBasisImage_small_splits 0 k (by norm_num) hk
+      exact fun k hk => brandenBasisImage_small_splits 0 k (by norm_num) hk
   | succ n ih =>
       intro k hk
       by_cases hn : n < 2

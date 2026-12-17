@@ -69,8 +69,7 @@ theorem brandenBasisWeightedSum_nonneg
     HasNonnegCoeffs (brandenBasisWeightedSum n s a) := by
   rw [brandenBasisWeightedSum]
   apply hasNonnegCoeffs_finsetSum
-  intro k hk
-  exact hasNonnegCoeffs_C_mul (ha k hk) (brandenBasisImage_nonneg n k)
+  exact fun k hk => hasNonnegCoeffs_C_mul (ha k hk) (brandenBasisImage_nonneg n k)
 
 /-- Strictly positive combinations of in-range basis images are nonzero and
 split over the reals in every ambient degree. -/
@@ -131,17 +130,14 @@ theorem brandenBasisWeightedSum_ne_zero_and_splits_of_nonneg_of_exists_pos
     · exact Finset.filter_subset _ _
     · intro k hks hkt
       have hk_nonpos : ¬0 < a k := by
-        intro hkpos
-        exact hkt (Finset.mem_filter.mpr ⟨hks, hkpos⟩)
+        exact fun hkpos => hkt (Finset.mem_filter.mpr ⟨hks, hkpos⟩)
       have hkzero : a k = 0 :=
         le_antisymm (le_of_not_gt hk_nonpos) (ha k hks)
       simp [hkzero]
   rw [hsum]
   apply brandenBasisWeightedSum_ne_zero_and_splits_of_pos n t a ht
-  · intro k hkt
-    exact hkn k (Finset.filter_subset _ _ hkt)
-  · intro k hkt
-    exact (Finset.mem_filter.mp hkt).2
+  · exact fun k hkt => hkn k (Finset.filter_subset _ _ hkt)
+  · exact fun k hkt => (Finset.mem_filter.mp hkt).2
 
 theorem brandenBasisWeightedSum_splits_of_nonneg
     (n : ℕ) (s : Finset ℕ) (a : ℕ → ℝ)
@@ -162,8 +158,7 @@ theorem brandenBasisWeightedSum_interl_of_le
   · intro k hk
     exact Interl.C_mul_right_of_nonneg
       (brandenBasisImage_zero_strictInterl n k (hkn k hk)).toInterl (ha k hk)
-  · intro k hk
-    exact hasNonnegCoeffs_C_mul (ha k hk) (brandenBasisImage_nonneg n k)
+  · exact fun k hk => hasNonnegCoeffs_C_mul (ha k hk) (brandenBasisImage_nonneg n k)
 
 /-- With at least one positive weight, the weak cone relation is strict. -/
 theorem brandenBasisWeightedSum_strictInterl_of_le

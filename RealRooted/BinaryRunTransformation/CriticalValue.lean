@@ -52,8 +52,7 @@ theorem coeff_signedParityLift (n : ℕ) (p : ℝ[X]) {k : ℕ}
     rw [coeff_C_mul, coeff_X_pow, ite_eq_right, mul_zero]
     simp only [Finset.mem_range] at hj
     lia
-  · intro hknot
-    exact absurd (Finset.mem_range.mpr (by lia)) hknot
+  · exact fun hknot => absurd (Finset.mem_range.mpr (by lia)) hknot
 
 /-- On its natural degree range, the signed parity lift is injective at zero.
 -/

@@ -107,8 +107,7 @@ theorem brandenEPreimage_leftInverse :
 /-- Brändén's `E` transform is a bijection in characteristic zero. -/
 theorem brandenE_bijective : Function.Bijective (brandenE (R := R)) := by
   refine ⟨brandenE_injective, ?_⟩
-  intro p
-  exact ⟨brandenEPreimage p, brandenE_preimage p⟩
+  exact fun p => ⟨brandenEPreimage p, brandenE_preimage p⟩
 
 end Field
 

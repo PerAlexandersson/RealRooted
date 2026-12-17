@@ -283,10 +283,8 @@ private theorem lowerReentrantCorner_shifted_strictInterl_and_noCommonRoot (n : 
   · intro m
     rw [lowerReentrantCorner_natDegree]
     exact Nat.div_pos (by lia) (by decide)
-  · intro m
-    exact lowerReentrantCorner_hasNonnegCoeffs (m + 1)
-  · intro m
-    exact lowerReentrantCorner_hasPosLeadingCoeff (m + 1)
+  · exact fun m => lowerReentrantCorner_hasNonnegCoeffs (m + 1)
+  · exact fun m => lowerReentrantCorner_hasPosLeadingCoeff (m + 1)
   · exact lowerReentrantCorner_one_strictInterl_two
   · exact lowerReentrantCorner_one_two_noCommon
   · exact lowerReentrantCorner_shifted_recurrence

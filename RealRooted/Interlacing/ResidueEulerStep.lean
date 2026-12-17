@@ -117,8 +117,7 @@ theorem residueEulerStep_strict_package
     hf_pos.ne_zero hhNat hrNat a b
   have hstep_pos : HasPosLeadingCoeff (residueEulerStep a b f h r) := by
     unfold HasPosLeadingCoeff
-    rw [hdegree.2]
-    exact hf_pos
+    rwa [hdegree.2]
   have hroots_lt_one : ∀ x ∈ f.roots, x < (1 : ℝ) := by
     intro x hx
     have hxroot : f.IsRoot x := (mem_roots hf_pos.ne_zero).mp hx
@@ -156,8 +155,7 @@ theorem residueEulerStep_strict_package
           b * x * (r.eval x * f.derivative.eval x) := by
       simp only [tail, eval_mul, eval_C, eval_X]
       ring
-    rw [heval]
-    exact hweighted
+    rwa [heval]
   have hstep := strictInterl_and_hasSimpleRoots_of_auxiliary_sign_succ_add_tail
     hhf.2.1.2 hf_pos hstep_pos hfdeg hdegree.1 hrec haux_sign hX_neg
       htail_nonpos
@@ -169,8 +167,7 @@ theorem residueEulerStep_strict_package
       hrec haux_sign hX_neg htail_nonpos
   have hf_zero : 0 < f.eval 0 := by
     apply eval_pos_of_all_roots_lt hf_pos.ne_zero hhf.2.1.2 hf_pos
-    intro x hx
-    exact hf_neg x ((mem_roots hf_pos.ne_zero).mp hx)
+    exact fun x hx => hf_neg x ((mem_roots hf_pos.ne_zero).mp hx)
   have hstep_zero : (residueEulerStep a b f h r).eval 0 = f.eval 0 := by
     simp [residueEulerStep]
   have hstep_neg : ∀ x, (residueEulerStep a b f h r).IsRoot x → x < 0 := by

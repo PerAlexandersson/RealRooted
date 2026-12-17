@@ -62,15 +62,13 @@ theorem markedShiftKernel_apply
     · rw [lowerShift_pow_apply, ite_eq_left (by rfl), mul_one]
     · intro k' _ hk'
       rw [lowerShift_pow_apply, ite_eq_right, mul_zero]
-      intro heq
-      exact hk' (Fin.ext heq)
+      exact fun heq => hk' (Fin.ext heq)
     · simp
   · rw [dite_eq_right h]
     apply Finset.sum_eq_zero
     intro k _
     rw [lowerShift_pow_apply, ite_eq_right, mul_zero]
-    intro heq
-    exact h (heq ▸ k.isLt)
+    exact fun heq => h (heq ▸ k.isLt)
 
 /-- Recurrence-friendly entry formula for the marked kernel, with all natural
 subtractions guarded by the displayed displacement inequality. -/

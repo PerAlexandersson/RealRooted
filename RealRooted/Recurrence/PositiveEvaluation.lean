@@ -58,8 +58,7 @@ theorem positive_residue_of_recurrence {f : ℕ → ℝ} (order start : ℕ)
       · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_gt hlt)
         rw [Nat.add_comm order t, hrec]
         apply Finset.sum_pos'
-        · intro i _
-          exact mul_nonneg (ha t i) (hall (t + i))
+        · exact fun i _ => mul_nonneg (ha t i) (hall (t + i))
         · refine ⟨pivot, Finset.mem_univ _, ?_⟩
           apply mul_pos (hpositive t)
           apply ih (t + pivot) (by have := pivot.isLt; lia) (by lia)

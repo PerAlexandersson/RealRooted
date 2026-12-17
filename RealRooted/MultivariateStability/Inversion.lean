@@ -70,8 +70,7 @@ theorem eval_invertVariable {τ : Type*} {P : MvPolynomial (Option τ) ℂ} {d :
           (-X : ℂ[X]).natDegree := natDegree_comp_le
       _ ≤ Q.natDegree * 1 := Nat.mul_le_mul natDegree_map_le (by simp)
       _ ≤ d := by
-        rw [mul_one, MvPolynomial.natDegree_optionEquivLeft]
-        exact hd
+        rwa [mul_one, MvPolynomial.natDegree_optionEquivLeft]
   let _ : Invertible (z none)⁻¹ := invertibleOfNonzero (inv_ne_zero hz)
   have key := eval₂_reflect_mul_pow (RingHom.id ℂ) (z none)⁻¹ d g hg
   simp only [invOf_eq_inv, inv_inv, eval₂_id] at key

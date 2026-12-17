@@ -35,8 +35,7 @@ theorem MvRealStable.positive_C_mul_add_fresh_mul_directionalPDeriv
           MvPolynomial.rename some (directionalPDeriv c P)) := by
   let d : σ → ℝ := fun i => c i / k
   have hd : ∀ i, 0 ≤ d i := by
-    intro i
-    exact div_nonneg (hc i) hk.le
+    exact fun i => div_nonneg (hc i) hk.le
   have hscale :
       MvPolynomial.C k * directionalPDeriv d P =
         directionalPDeriv c P := by
@@ -73,8 +72,7 @@ theorem MvRealStable.positive_C_mul_add_fresh_mul_directionalPDeriv
       _ = MvPolynomial.X none *
             MvPolynomial.rename some (directionalPDeriv c P) := by
         rw [hscale]
-  rw [hrewrite] at hstable
-  exact hstable
+  rwa [hrewrite] at hstable
 
 end
 

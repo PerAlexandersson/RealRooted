@@ -98,8 +98,7 @@ theorem derivative_prod_eq_sum_newtonDerivativeCoeff (r : ℕ → ℝ) (n : ℕ)
         ∑ i ∈ range n, ∑ j ∈ range n, C (newtonOmitCoeff r n j i) *
           ∏ k ∈ range j, (X + C (r k)) := by
     apply sum_congr rfl
-    intro i hi
-    exact prod_erase_eq_sum_newtonOmitCoeff r (mem_range.mp hi)
+    exact fun i hi => prod_erase_eq_sum_newtonOmitCoeff r (mem_range.mp hi)
   rw [hsum, sum_comm]
   apply sum_congr rfl
   intro j hj

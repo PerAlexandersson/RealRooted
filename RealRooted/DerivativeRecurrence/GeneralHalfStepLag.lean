@@ -162,8 +162,7 @@ theorem HalfStepWindow.succ_of_nonneg_X_lag {H : ℕ → ℝ[X]} {k : ℕ}
       refine ⟨?_, ?_⟩
       · rw [hE, hodd]
         exact hself _ hs.1.1 hs.1.2 (hnn _)
-      · rw [hE', hodd, hodd]
-        exact hend
+      · rwa [hE', hodd, hodd]
     · have heq := heven (t + 1)
       rw [show 2 * (t + 1 + k) - 1 = 2 * t + 1 + 2 * k by lia,
         show 2 * (t + 1 + k) = 2 * t + 1 + 2 * k + 1 by lia,
@@ -380,8 +379,7 @@ theorem halfStepWindow (h : GeneralHalfStepRows P k a b s r c) (n : ℕ) :
   · intro p hp hs hnn
     exact (IsPFPolynomial.of_realRooted_nonneg hnn hs).strictInterl_affineEulerOperator
       h.identity_pos h.euler_nonneg hp
-  · intro p q hpq hp hq
-    exact hpq.affineEulerOperator h.identity_pos h.euler_nonneg hp hq
+  · exact fun p q hpq hp hq => hpq.affineEulerOperator h.identity_pos h.euler_nonneg hp hq
 
 /-- Every pair of rows at distance at most the full lag interlaces. -/
 theorem strictInterl_add_of_le (h : GeneralHalfStepRows P k a b s r c)

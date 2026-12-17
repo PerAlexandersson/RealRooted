@@ -72,8 +72,7 @@ theorem forall_isRoot_norm_sq_le_iff_rightPositive {p : ℂ[X]} (hp : p ≠ 0)
   filter_upwards [self_mem_nhdsWithin] with s hs
   rw [isSchurStable_dilate_iff_realRadialSchurMinors hp (hR.trans_lt hs)]
   constructor
-  · intro h k
-    exact h (k.val + 1) (by lia) (by lia)
+  · exact fun h k => h (k.val + 1) (by lia) (by lia)
   · intro h k hk hkn
     have hi : k - 1 < p.natDegree := by lia
     have h' := h ⟨k - 1, hi⟩
@@ -90,7 +89,6 @@ theorem forall_isRoot_norm_sq_le_iff_rightPositive_orders {p : ℂ[X]} (hp : p �
   · intro h k hk hkn
     have hi : k - 1 < p.natDegree := by lia
     simpa only [Nat.sub_add_cancel (by lia : 1 ≤ k)] using h ⟨k - 1, hi⟩
-  · intro h k
-    exact h (k.val + 1) (by lia) (by lia)
+  · exact fun h k => h (k.val + 1) (by lia) (by lia)
 
 end Polynomial

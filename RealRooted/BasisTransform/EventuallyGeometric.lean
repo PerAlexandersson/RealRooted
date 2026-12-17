@@ -319,8 +319,7 @@ theorem forall_mem_splits_mul_comp_iff
   constructor
   · intro h
     simpa using h 1 hone
-  · intro hP₀ p hp
-    exact hP₀.mul (hcomp p hp)
+  · exact fun hP₀ p hp => hP₀.mul (hcomp p hp)
 
 /-- A nonzero prefix discrepancy produces a non-split shifted-power image in
 the explicit window from `max k (D + 3)` through `k - 1` degrees later. -/
@@ -377,8 +376,7 @@ theorem exists_not_splits_binomialShiftImage_of_eventually_geometric
         intro n hn
         simpa [y] using htail n hn)
     have hsum : (P k * (y + C r) ^ N + c).Splits := by
-      rw [← hidentity]
-      exact hleft
+      rwa [← hidentity]
     have haffine : y + C r = C d * (X - C (-(a + r) / d)) := by
       dsimp [y]
       ext n

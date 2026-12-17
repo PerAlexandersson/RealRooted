@@ -89,8 +89,7 @@ theorem excedanceCount_add_fixedPointCount_add_antiExcedanceCount (σ : Perm (Fi
     constructor
     · rintro ⟨hle, hne⟩
       exact lt_of_le_of_ne (le_of_not_gt hle) hne
-    · intro hi
-      exact ⟨not_lt_of_ge hi.le, hi.ne⟩
+    · exact fun hi => ⟨not_lt_of_ge hi.le, hi.ne⟩
   change σ.excedanceSet.card + σ.fixedPointSet.card + σ.antiExcedanceSet.card = n
   rw [← hfixed, ← hanti, Nat.add_assoc, h₂]
   simpa [s, excedanceSet, Nat.add_assoc] using h₁
@@ -110,10 +109,8 @@ theorem excedanceCount_inv_eq_antiExcedanceCount (σ : Perm (Fin n)) :
     change σ i < i at hi
     change σ i < Equiv.symm σ (σ i)
     simpa only [Equiv.symm_apply_apply] using hi
-  · intro i hi
-    exact Equiv.apply_symm_apply σ i
-  · intro i hi
-    exact Equiv.symm_apply_apply σ i
+  · exact fun i hi => Equiv.apply_symm_apply σ i
+  · exact fun i hi => Equiv.symm_apply_apply σ i
 
 /-- The inversion set of the inverse permutation is equinumerous with the original one. -/
 theorem inversionCount_inv (σ : Perm (Fin n)) :
@@ -125,8 +122,7 @@ theorem inversionCount_inv (σ : Perm (Fin n)) :
   refine card_bij (fun p _ => e p) ?_ ?_ ?_
   · intro p hp
     simpa [inversionSet, e, and_comm] using hp
-  · intro p hp q hq heq
-    exact e.injective heq
+  · exact fun p hp q hq heq => e.injective heq
   · intro p hp
     refine ⟨e.symm p, ?_, ?_⟩
     · simpa [inversionSet, e, and_comm] using hp

@@ -122,8 +122,7 @@ private theorem affine_cycle_iff_normalized_cycle {r : ℕ}
     have hrecover :
         (affineNormalizeSequence α β P n).comp (C α + C β * X) = P n := by
       exact comp_affineNormalize_comp_affine hβ
-    rw [hrecover] at hn'
-    exact hn'
+    rwa [hrecover] at hn'
 
 private theorem existsUnique_affineProductRow_iff_normalized
     {r : ℕ} {a b : ℕ → ℝ} {P : ℕ → ℝ[X]} {α β : ℝ}

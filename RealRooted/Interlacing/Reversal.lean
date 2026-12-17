@@ -63,8 +63,7 @@ private lemma coeff_zero_ne_of_roots_neg {p : ℝ[X]} (hp : p ≠ 0)
     (hneg : ∀ t ∈ p.roots, t < 0) : p.coeff 0 ≠ 0 := by
   intro h0
   have : (0 : ℝ) ∈ p.roots := by
-    rw [mem_roots hp, IsRoot.def, ← coeff_zero_eq_eval_zero]
-    exact h0
+    rwa [mem_roots hp, IsRoot.def, ← coeff_zero_eq_eval_zero]
   exact lt_irrefl 0 (hneg 0 this)
 
 /-- Reversal preserves legacy interlacing when all roots are negative: it inverts the roots,

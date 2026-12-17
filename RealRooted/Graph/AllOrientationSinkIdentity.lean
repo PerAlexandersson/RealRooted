@@ -114,8 +114,7 @@ lemma ofDartChoice_chosenDart (O : Orientation G) :
       constructor
       · rintro ⟨h', hd⟩
         have := chosenDart_directed O ⟨s(u, v), h'⟩
-        rw [hd] at this
-        exact this
+        rwa [hd] at this
       · intro hd
         exact ⟨h, directed_dart_unique O (chosenDart_edge O _) (chosenDart_directed O _) hd⟩
     simp only [Orientation.Directed] at key
@@ -163,8 +162,7 @@ lemma card_dart_filter_edge (P : V → Prop) [DecidablePred P] (a b : V) (h : G.
   set da : G.Dart := ⟨(a, b), h⟩
   set db : G.Dart := ⟨(b, a), h.symm⟩
   have hne : da ≠ db := by
-    intro heq
-    exact G.ne_of_adj h (congrArg (fun d : G.Dart => d.fst) heq)
+    exact fun heq => G.ne_of_adj h (congrArg (fun d : G.Dart => d.fst) heq)
   have hset : univ.filter (fun d : G.Dart => d.edge = s(a, b) ∧ P d.fst) =
       ({da, db} : Finset G.Dart).filter (fun d => P d.fst) := by
     ext d

@@ -49,8 +49,7 @@ theorem IsTotallyNonneg.trailing_charpoly_strictInterlaces {N : ℕ}
       RealRooted.principalSubmatrix_charpoly_interlaces S hS 0
   have hInter : RealRooted.Interlaces
       (A.submatrix Fin.succ Fin.succ).charpoly A.charpoly := by
-    rw [← hTchar, ← hTtrailing, ← hSchar, ← hStrailing]
-    exact hInterS
+    rwa [← hTchar, ← hTtrailing, ← hSchar, ← hStrailing]
   have hNoCommon : ∀ x : ℝ, ¬(A.charpoly.IsRoot x ∧
       (A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x) := by
     intro x hroots
@@ -68,8 +67,7 @@ theorem IsTotallyNonneg.trailing_charpoly_strictInterlaces {N : ℕ}
     intro x hx
     have hTrailingNotRoot :
         ¬(A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x := by
-      intro hxTrailing
-      exact hNoCommon x ⟨hx, hxTrailing⟩
+      exact fun hxTrailing => hNoCommon x ⟨hx, hxTrailing⟩
     have hTrailingMult :
         (A.submatrix Fin.succ Fin.succ).charpoly.rootMultiplicity x = 0 :=
       Polynomial.rootMultiplicity_eq_zero hTrailingNotRoot
@@ -81,8 +79,7 @@ theorem IsTotallyNonneg.trailing_charpoly_strictInterlaces {N : ℕ}
         (A.submatrix Fin.succ Fin.succ).charpoly.rootMultiplicity x = 1 := by
     intro x hx
     have hFullNotRoot : ¬A.charpoly.IsRoot x := by
-      intro hxFull
-      exact hNoCommon x ⟨hxFull, hx⟩
+      exact fun hxFull => hNoCommon x ⟨hxFull, hx⟩
     have hFullMult : A.charpoly.rootMultiplicity x = 0 :=
       Polynomial.rootMultiplicity_eq_zero hFullNotRoot
     have hbound := (hStrictInterl.rootMultiplicity_bounds x).1

@@ -79,20 +79,17 @@ theorem IsHermitian.posDef_kernel_compression_iff {A V : Matrix ι ι ℂ}
   constructor
   · intro h x hx hk
     have hmem : x ∈ LinearMap.range S.mulVecLin := by
-      rw [hrange]
-      exact hk
+      rwa [hrange]
     obtain ⟨y, rfl⟩ := hmem
     have hy : y ≠ 0 := by
-      intro he
-      exact hx (by rw [he, map_zero])
+      exact fun he => hx (by rw [he, map_zero])
     simpa only [mulVecLin_apply, hq, RCLike.re_eq_complex_re] using h.re_dotProduct_pos hy
   · intro h
     have hc := isHermitian_conjTranspose_mul_mul S hV
     apply PosDef.of_dotProduct_mulVec_pos hc
     intro y hy
     have hsy : S *ᵥ y ≠ 0 := by
-      intro he
-      exact hy (hinj (he.trans (mulVec_zero S).symm))
+      exact fun he => hy (hinj (he.trans (mulVec_zero S).symm))
     have hk : A *ᵥ (S *ᵥ y) = 0 := hle (LinearMap.mem_range_self S.mulVecLin y)
     apply RCLike.pos_iff.mpr
     exact ⟨by rw [hq]; exact h _ hsy hk, hc.im_star_dotProduct_mulVec_self y⟩
@@ -109,8 +106,7 @@ private theorem isHermitian_derivative_eval_of_eventually_posDef
     apply hasDerivAt_pi.mpr
     intro i
     apply hasDerivAt_pi.mpr
-    intro j
-    exact ((G i j).hasDerivAt (R : ℂ)).comp_ofReal
+    exact fun j => ((G i j).hasDerivAt (R : ℂ)).comp_ofReal
   have hlim := hderiv.tendsto_slope.mono_left (nhdsGT_le_nhdsNE R)
   have hsmall : ∀ᶠ s : ℝ in 𝓝[>] R, (slope A R s).IsHermitian := by
     filter_upwards [hpos] with s hs

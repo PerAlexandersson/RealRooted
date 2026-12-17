@@ -23,8 +23,7 @@ theorem isOrderedPF_pair_iff (p q : ℝ[X]) :
     IsOrderedPF ![p, q] ↔
       IsPFPolynomial p ∧ IsPFPolynomial q ∧ Interl p q := by
   constructor
-  · intro h
-    exact ⟨h.1 0, h.1 1, h.2 0 1 (by decide)⟩
+  · exact fun h => ⟨h.1 0, h.1 1, h.2 0 1 (by decide)⟩
   · rintro ⟨hp, hq, hpq⟩
     constructor
     · intro i
@@ -39,8 +38,7 @@ theorem PreservesOrderedPF.two_two_iff
     PreservesOrderedPF M ↔ PreservesOrderedPFPair (M 0 0) (M 0 1) (M 1 0) (M 1 1) := by
   rw [PreservesOrderedPF.iff_forall_blocks_of_two_le M (by decide) (by decide)]
   constructor
-  · intro h
-    exact h 0 1 0 1 (by decide) (by decide)
+  · exact fun h => h 0 1 0 1 (by decide) (by decide)
   · intro h i k j l hik hjl
     fin_cases i <;> fin_cases k <;> fin_cases j <;> fin_cases l <;>
       simp_all [PreservesBlock]

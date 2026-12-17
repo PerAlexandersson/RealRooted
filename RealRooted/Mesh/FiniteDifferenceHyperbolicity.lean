@@ -619,8 +619,7 @@ private theorem limitZeros_extreme_shifts {n : ℕ} (q : Fin n → ℝ[X])
       (by exact_mod_cast lt_of_le_of_ne (hmin k hk) (Ne.symm hki))
       (by exact_mod_cast lt_of_le_of_ne (hmax k hk) hkj))
     (shift_ratio_not_constant (by
-      intro he
-      exact (ne_of_lt hij) (Fin.ext (Nat.cast_injective he))) hbj)
+      exact fun he => (ne_of_lt hij) (Fin.ext (Nat.cast_injective he))) hbj)
   simpa only [hs, sum_support] using hh
 
 /-- The hard direction of BKS (2016), Lemma 8. Two surviving shifts force nonreal

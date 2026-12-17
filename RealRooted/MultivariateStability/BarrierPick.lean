@@ -104,8 +104,7 @@ theorem MvRealStable.cross_coordinate_ratio_nonpos
     have hF_eval : (F.map (algebraMap ℝ ℂ)).eval w =
         MvPolynomial.eval U₀ (complexifyMv p) := by
       exact hline p
-    rw [← hF_eval]
-    exact hFw
+    rwa [← hF_eval]
   let R : ℕ → ℝ := fun n =>
     (MvPolynomial.eval (U n) (MvPolynomial.pderiv i (complexifyMv p)) /
       MvPolynomial.eval (U n) (complexifyMv p)).im
@@ -136,8 +135,7 @@ theorem MvRealStable.cross_coordinate_ratio_nonpos
       exact (MvPolynomial.pderiv_map).symm
     rw [← hpderiv]
     exact hline (MvPolynomial.pderiv i p)
-  rw [← hG_eval, ← hF_eval] at hlimit
-  exact hlimit
+  rwa [← hG_eval, ← hF_eval] at hlimit
 
 /-- Every root of the cross-coordinate denominator lies strictly below any
 nonnegative evaluation parameter. -/

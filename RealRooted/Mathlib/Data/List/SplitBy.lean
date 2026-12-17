@@ -111,9 +111,7 @@ private theorem exists_infix_splitByLoop_of_rel {α : Type*} (r : α → α → 
         exact ⟨[], [], rfl⟩
   | cons b pre ih =>
       simp only [cons_append, splitBy.loop]
-      split
-      · exact ih _ _ _
-      · exact ih _ _ _
+      split <;> exact ih _ _ _
 
 /-- If two adjacent entries are related inside a list, they occur in that
 order in one `splitBy` block. -/
@@ -147,7 +145,6 @@ theorem splitBy_eq_map_singleton_of_forall_eq_false {α : Type*}
         List.splitBy_append (l := [a]) (m := l)]
       · rw [List.splitBy_of_isChain (by simp) (by simp), ih]
         rfl
-      · intro x _ y _
-        exact hfalse x y
+      · exact fun x _ y _ => hfalse x y
 
 end List

@@ -276,7 +276,6 @@ theorem collocationMatrix_mulVec_shiftedJacobiMonic {q n : ℕ}
   · funext i
     rw [positiveJacobiOperator_shiftedJacobiMonic, eval_mul, eval_C]
     rfl
-  · rw [natDegree_shiftedJacobiMonic n hα hβ]
-    exact hn
+  · rwa [natDegree_shiftedJacobiMonic n hα hβ]
 
 end RealRooted.JacobiDeformation

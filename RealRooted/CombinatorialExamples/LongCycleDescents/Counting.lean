@@ -117,8 +117,7 @@ private theorem profilesToContent_surjective (positive : ∀ i, 0 < w i) :
       apply Fin.ext
       change totals i = 0
       apply sum_eq_zero
-      intro b _
-      exact Nat.eq_zero_of_not_pos fun h ↦ (not_le_of_gt below) (a.property.2 ⟨i,b⟩ h)⟩
+      exact fun b _ => Nat.eq_zero_of_not_pos fun h ↦ (not_le_of_gt below) (a.property.2 ⟨i,b⟩ h)⟩
   let fiber (i : ι) : Sym (β i) (profile.val i).val :=
     (fiberCounts (β i) _).symm ⟨fun b ↦ a.val ⟨i, b⟩, rfl⟩
   refine ⟨⟨profile, fiber⟩, Subtype.ext ?_⟩
@@ -464,8 +463,7 @@ theorem countTable_correct (bound : ℕ) (factors : List (ℕ × ℕ))
       (lengthFactor bound pair.1 pair.2 * previous).coeff d
     rw [mul_comm]
     have old : ∀ i ≤ bound, (countTable bound tail).getD i 0 = previous.coeff i := by
-      intro i hi
-      exact ih ht (d := i) hi
+      exact fun i hi => ih ht (d := i) hi
     exact convolveTable_correct hw pair.2 (countTable bound tail) previous old fits
 
 /-- For each positive length, store the number of available types.

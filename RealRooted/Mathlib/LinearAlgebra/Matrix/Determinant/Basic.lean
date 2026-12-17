@@ -129,8 +129,7 @@ theorem det_eq_last_apply_mul_det_castSucc_of_above_eq_zero
     rw [show (Fin.last n : ℕ) + (Fin.last n : ℕ) = n + n by simp,
       ← two_mul n, pow_mul]
     simp
-  rw [heven, one_mul] at hdet
-  exact hdet
+  rwa [heven, one_mul] at hdet
 
 section BorderedDeterminants
 
@@ -301,13 +300,11 @@ theorem det_border_plucker {q : ℕ}
     det_border_update_old_row A r0 b y d beta hy
   have hAx : (A.updateRow r0 x).det = c r0 * A.det := by
     have hsum : ∑ k, c k • A k = x := by
-      rw [← Matrix.vecMul_eq_sum]
-      exact hx
+      rwa [← Matrix.vecMul_eq_sum]
     rw [← hsum, Matrix.det_updateRow_sum, smul_eq_mul]
   have hAy : (A.updateRow r0 y).det = d r0 * A.det := by
     have hsum : ∑ k, d k • A k = y := by
-      rw [← Matrix.vecMul_eq_sum]
-      exact hy
+      rwa [← Matrix.vecMul_eq_sum]
     rw [← hsum, Matrix.det_updateRow_sum, smul_eq_mul]
   have hBx := det_border_of_vecMul_eq A b x c alpha hx
   rw [← hupdate, Matrix.det_updateRow_add, Matrix.det_updateRow_smul,

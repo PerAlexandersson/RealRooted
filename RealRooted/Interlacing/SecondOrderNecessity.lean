@@ -204,8 +204,7 @@ theorem exists_not_splits_secondOrderUpperResidual_of_limit
     ∃ n, ¬(secondOrderUpperResidual a b c d f t m n).Splits := by
   by_contra hall
   have hsplits : ∀ n, (secondOrderUpperResidual a b c d f t m n).Splits := by
-    intro n
-    exact Classical.byContradiction fun hn ↦ hall ⟨n, hn⟩
+    exact fun n => Classical.byContradiction fun hn ↦ hall ⟨n, hn⟩
   have hclosed := Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
     (N := 4) (fun n ↦ secondOrderUpperResidual_natDegree_le a b c d f t m n)
     (fun n ↦ Or.inr (hsplits n))
@@ -643,8 +642,7 @@ private theorem secondOrderLowerPerturbedCubic_degree_and_signVariations
     rw [trailingCoeff_eraseLead_of_ne_zero he0, htrailp]
     exact neg_neg_of_pos (mul_pos (mul_pos hb (sq_pos_of_pos hu)) hh)
   have hqlead : 0 < p.eraseLead.leadingCoeff := by
-    rw [leadingCoeff_eraseLead_eq_nextCoeff hnext.ne']
-    exact hnext
+    rwa [leadingCoeff_eraseLead_eq_nextCoeff hnext.ne']
   have hodd : Odd p.eraseLead.signVariations := by
     rw [← Nat.not_even_iff_odd]
     intro heven
@@ -789,8 +787,7 @@ theorem not_splits_secondOrderRayOperator_shifted_pow_of_lower_data
     apply hqsplit
     rw [hzero]
     exact Polynomial.Splits.zero
-  have hfactor0 : (X + C r) ^ n ≠ 0 := by
-    exact pow_ne_zero n (X_add_C_ne_zero r)
+  have hfactor0 : (X + C r) ^ n ≠ 0 := pow_ne_zero n (X_add_C_ne_zero r)
   have hqreal := isRealRooted_of_dvd (mul_ne_zero hfactor0 hq0) hout hq0
     (dvd_mul_left q ((X + C r) ^ n))
   exact hqsplit hqreal.2

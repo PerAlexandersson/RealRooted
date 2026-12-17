@@ -72,8 +72,7 @@ private theorem count_conjugateProducts_row {f : ℂ[X]} {a : ℂ} (ha : a ∈ f
       f.roots.filter (fun b => (↑(f.rootRadius ^ 2) : ℂ) = a * conj b) =
         f.roots.filter (fun b => a = b ∧ ‖a‖ = f.rootRadius) := by
     apply Multiset.filter_congr
-    intro b hb
-    exact eq_comm.trans (mul_conj_eq_sq_rootRadius_iff ha hb)
+    exact fun b hb => eq_comm.trans (mul_conj_eq_sq_rootRadius_iff ha hb)
   rw [he]
   split_ifs with h
   · simp only [h, and_true, Multiset.filter_eq, Multiset.card_replicate]
@@ -95,8 +94,7 @@ theorem rootMultiplicity_conjugateProduct (f : ℂ[X]) :
         (f.roots.map fun b => a * conj b).count (↑(f.rootRadius ^ 2) : ℂ)) =
       f.roots.map (fun a => if ‖a‖ = f.rootRadius then f.roots.count a else 0) := by
     apply Multiset.map_congr rfl
-    intro a ha
-    exact count_conjugateProducts_row ha
+    exact fun a ha => count_conjugateProducts_row ha
   rw [he, Finset.sum_multiset_map_count]
   simp only [smul_eq_mul, dominantRoots, Finset.sum_filter, count_roots]
   apply Finset.sum_congr rfl
@@ -168,8 +166,7 @@ theorem hasUniqueSimpleDominantRoot_iff_rootMultiplicity {f : ℂ[X]}
     have hsingle := Finset.sum_le_one_iff.mp hsum.le
     have hzm := (hsingle z z hz hz (hn z hz) (hn z hz)).2
     refine ⟨z, Finset.eq_singleton_iff_unique_mem.mpr ⟨hz, ?_⟩, by nlinarith⟩
-    intro w hw
-    exact (hsingle w z hw hz (hn w hw) (hn z hz)).1
+    exact fun w hw => (hsingle w z hw hz (hn w hw) (hn z hz)).1
 
 /-- Failure of unique simple dominance is equivalent to a repeated largest real product root. -/
 theorem not_hasUniqueSimpleDominantRoot_iff {f : ℂ[X]} (hd : f.natDegree ≠ 0) :

@@ -72,8 +72,7 @@ private theorem strictInterl_monomial_mul_of_natDegree_eq_zero
   have hcpos : 0 < c := by
     have hp_pos := hp.hasNonnegCoeffs.pos_leadingCoeff hp0
     change 0 < p.leadingCoeff at hp_pos
-    rw [leadingCoeff, hpdeg] at hp_pos
-    exact hp_pos
+    rwa [leadingCoeff, hpdeg] at hp_pos
   have hmD : m + 1 ≤ D := by
     rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hp0, natDegree_pow,
       natDegree_X, hpdeg] at hbound
@@ -319,8 +318,7 @@ theorem preservesPFKreinInterlacingOnDegree_of_linearFactor
     have hfactor_deg : ((X + C (-u)) * q).natDegree ≤ D := by
       have hlin : (X + C (-u) : ℝ[X]) = X - C u := by
         simp [sub_eq_add_neg]
-      rw [hlin, ← hfactor]
-      exact hgdeg
+      rwa [hlin, ← hfactor]
     rw [hfactor]
     simpa [sub_eq_add_neg] using
       hTfactor hqpf hq0 (neg_nonneg.mpr hu_nonpos) hfactor_deg

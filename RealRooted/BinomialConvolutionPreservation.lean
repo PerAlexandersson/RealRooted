@@ -68,8 +68,7 @@ private theorem degreeOf_polynomialAt {σ : Type*} (q : σ) (p : ℝ[X]) :
   have h := MvPolynomial.degreeOf_rename_of_injective
     (p := polynomialAt (0 : Fin 1) p) (f := fun _ : Fin 1 => q)
     (fun _ _ _ => Subsingleton.elim _ _) 0
-  rw [rename_polynomialAt, degreeOf_polynomialAt_finOne] at h
-  exact h
+  rwa [rename_polynomialAt, degreeOf_polynomialAt_finOne] at h
 
 private theorem complexifyMv_real_pencil (f g : ℝ[X]) :
     complexifyMv (polynomialAt (0 : Fin 2) f +

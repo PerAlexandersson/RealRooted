@@ -124,8 +124,7 @@ theorem isRealRooted_of_perm_sum_of_isInterlacingSeq
     subst ordered
     exact hne (by simpa using hperm)
   have hordered_rr := isRealRooted_sum_of_isInterlacingSeq hseq hreal hpos hordered_ne
-  rw [hperm.sum_eq] at hordered_rr
-  exact hordered_rr
+  rwa [hperm.sum_eq] at hordered_rr
 
 
 variable {U α : Type*} [DecidableEq U] [DecidableEq α]
@@ -204,8 +203,7 @@ lemma relativeHPolynomial_eq_sub {R : RelativeComplex U} (d : ℕ) :
   classical
   have hdisj : Disjoint R.faces R.removed := by
     rw [Finset.disjoint_left]
-    intro F hF hFr
-    exact (Finset.mem_sdiff.mp hF).2 hFr
+    exact fun F hF hFr => (Finset.mem_sdiff.mp hF).2 hFr
   have hunion : R.faces ∪ R.removed = R.ambient := by
     ext F
     simp only [Finset.mem_union, RelativeComplex.faces, Finset.mem_sdiff]
@@ -278,8 +276,7 @@ private lemma greedyPieces_disjoint_prior (prior : Finset α) (Ss : List (Finset
       simp only [greedyPieces, List.mem_cons] at hT
       rcases hT with rfl | hT
       · rw [Finset.disjoint_left]
-        intro a haS haP
-        exact (Finset.mem_sdiff.mp haS).2 haP
+        exact fun a haS haP => (Finset.mem_sdiff.mp haS).2 haP
       · have h := ih (prior := prior ∪ S) T hT
         exact h.mono_right (Finset.subset_union_left)
 
@@ -293,8 +290,7 @@ private lemma greedyPieces_pairwise (prior : Finset α) (Ss : List (Finset α)) 
       · intro T hT
         have h := greedyPieces_disjoint_prior (prior := prior ∪ S) Ss T hT
         rw [Finset.disjoint_left]
-        intro a haS haT
-        exact (Finset.disjoint_left.mp h) haT (by simp_all)
+        exact fun a haS haT => (Finset.disjoint_left.mp h) haT (by simp_all)
       · exact ih (prior := prior ∪ S)
 
 private lemma hPolynomial_unionList_of_pairwise_disjoint
@@ -443,8 +439,7 @@ theorem isRealRooted_hPolynomial_of_perm_isInterlacingSeqNonneg
     apply hpoly_ne
     rw [← hperm.sum_eq, hzero]
   have hrr := isRealRooted_sum_of_isInterlacingSeqNonneg hseq hordered_ne
-  rw [hperm.sum_eq] at hrr
-  exact hrr
+  rwa [hperm.sum_eq] at hrr
 
 /-- A bare interlacing shelling criterion with real-rooted pieces. -/
 theorem isRealRooted_hPolynomial_of_perm_isInterlacingSeq

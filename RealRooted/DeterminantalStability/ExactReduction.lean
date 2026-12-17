@@ -94,8 +94,7 @@ theorem exactReduction_isHomogeneous
             · simpa [exactReductionPolynomialMap] using
                 (MvPolynomial.isHomogeneous_X ℝ (some 0)).sub
                   (MvPolynomial.isHomogeneous_X ℝ (some 1))
-  rw [one_mul] at h
-  exact h
+  rwa [one_mul] at h
 
 /-- The normalized coordinate reduction is homogeneous of the total degree. -/
 theorem normalizedExactReduction_isHomogeneous
@@ -167,8 +166,7 @@ theorem _root_.RealRooted.MvRealStable.normalizedExactReduction_hyperbolicAt
     intro t
     simp [MvPolynomial.eval_affineLineRestriction,
       normalizedExactReduction, H]
-  rw [hnormalize]
-  exact hscaled
+  rwa [hnormalize]
 
 /-- The polynomial substitution `Y = 1`, `T = (z + w) / 2`,
 `X = (z - w) / 2`. -/

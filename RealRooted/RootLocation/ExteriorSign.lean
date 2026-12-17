@@ -69,8 +69,7 @@ theorem isRealRootedIn_Iic_iff_card_gt_eq_zero {p : ℝ[X]} (hp : p ≠ 0) (hs :
     (e : ℝ) : IsRealRootedIn (Iic e) p ↔ (p.roots.filter (e < ·)).card = 0 := by
   rw [Multiset.card_eq_zero]
   constructor
-  · intro h
-    exact Multiset.filter_eq_nil.mpr fun r hr ↦ not_lt.mpr (h.mem_of_mem_roots hr)
+  · exact fun h => Multiset.filter_eq_nil.mpr fun r hr ↦ not_lt.mpr (h.mem_of_mem_roots hr)
   · intro h
     refine ⟨hp, hs, fun r hr ↦ ?_⟩
     exact le_of_not_gt fun hgt ↦ by
@@ -84,8 +83,7 @@ theorem isRealRootedIn_Ici_iff_card_lt_eq_zero {p : ℝ[X]} (hp : p ≠ 0) (hs :
     (e : ℝ) : IsRealRootedIn (Ici e) p ↔ (p.roots.filter (· < e)).card = 0 := by
   rw [Multiset.card_eq_zero]
   constructor
-  · intro h
-    exact Multiset.filter_eq_nil.mpr fun r hr ↦ not_lt.mpr (h.mem_of_mem_roots hr)
+  · exact fun h => Multiset.filter_eq_nil.mpr fun r hr ↦ not_lt.mpr (h.mem_of_mem_roots hr)
   · intro h
     refine ⟨hp, hs, fun r hr ↦ ?_⟩
     exact le_of_not_gt fun hlt ↦ by

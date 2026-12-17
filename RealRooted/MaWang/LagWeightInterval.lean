@@ -183,8 +183,7 @@ theorem lagWeightThreshold_pos {f G : ℝ[X]} (hf : f ≠ 0)
     (hrneg : ∀ r, f.IsRoot r → r < 0) :
     (0 : WithTop ℝ) < lagWeightThreshold f G := by
   apply (lt_lagWeightThreshold_iff hf 0).2
-  intro r hr ha
-  exact div_pos (neg_pos.mpr (hrneg r hr)) ha
+  exact fun r hr ha => div_pos (neg_pos.mpr (hrneg r hr)) ha
 
 /-- A finite threshold is attained by a root with positive lag ratio. -/
 theorem exists_root_lagWeightThreshold_eq {f G : ℝ[X]} (hf : f ≠ 0) {t : ℝ}
@@ -196,8 +195,7 @@ theorem exists_root_lagWeightThreshold_eq {f G : ℝ[X]} (hf : f ≠ 0) {t : ℝ
   by_contra h
   have hlt : (t : WithTop ℝ) < lagWeightThreshold f G := by
     apply (lt_lagWeightThreshold_iff hf t).2
-    intro r hr ha
-    exact lt_of_le_of_ne (hle r hr ha) (fun he => h ⟨r, hr, ha, he⟩)
+    exact fun r hr ha => lt_of_le_of_ne (hle r hr ha) (fun he => h ⟨r, hr, ha, he⟩)
   rw [ht] at hlt
   exact (lt_irrefl _) hlt
 

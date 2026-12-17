@@ -78,8 +78,7 @@ theorem Polynomial.Splits.of_comp_neg_X_sq {p : ℝ[X]}
     simp only [complexify, Polynomial.map_comp, Polynomial.map_neg,
       Polynomial.map_pow, Polynomial.map_X, Polynomial.eval_comp,
       Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [← hzw]
-    exact hz
+    rwa [← hzw]
   have hwim : w.im = 0 := by
     rcases lt_trichotomy w.im 0 with hwneg | hwzero | hwpos
     · have hnegroot :
@@ -88,8 +87,7 @@ theorem Polynomial.Splits.of_comp_neg_X_sq {p : ℝ[X]}
           Polynomial.map_pow, Polynomial.map_X, Polynomial.eval_comp,
           Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X,
           neg_sq]
-        rw [← hzw]
-        exact hz
+        rwa [← hzw]
       exact False.elim (hstable (-w) (by simp [hwneg]) hnegroot)
     · exact hwzero
     · exact False.elim (hstable w hwpos hwroot)

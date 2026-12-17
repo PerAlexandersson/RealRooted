@@ -48,8 +48,7 @@ private theorem natDegree_sum_monic {ι : Type*} {s : Finset ι} (hs : s.Nonempt
   have hdeg : (∑ i ∈ s, f i).natDegree = d :=
     le_antisymm hle (le_natDegree_of_ne_zero (by rw [hcoeff]; exact hpos.ne'))
   refine ⟨hdeg, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdeg, hcoeff]
-  exact hpos
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg, hcoeff]
 
 /-- **Vertex-deletion interlacing** (Heilmann–Lieb, Godsil): for `v ∈ S`, the matching
 polynomial of `G[S - v]` interlaces the matching polynomial of `G[S]`. -/

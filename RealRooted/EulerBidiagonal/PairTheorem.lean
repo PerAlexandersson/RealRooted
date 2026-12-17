@@ -105,8 +105,7 @@ theorem natDegree_generalStep_add_C_mul_X_mul (κ a b u v s : ℝ) (f g : ℝ[X]
   have hdeg : (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).natDegree = d + 2 :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact hlead.ne')
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg, htop]
-  exact hlead
+  rwa [leadingCoeff, hdeg, htop]
 
 /-- **Theorem C′ (shifted cone).**  Let `f`, `g` be negative-simple of degrees `d`, `d + 1`, with
 `f ≪ g` strictly and no common roots.  If `u + v k > 0` for `k ≤ d` and
@@ -148,20 +147,17 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
     have hd1 : 1 ≤ d := by
       have hcard : 0 < Multiset.card f.roots :=
         Multiset.card_pos_iff_exists_mem.mpr ⟨s, Multiset.mem_toFinset.mp hs⟩
-      rw [Polynomial.splits_iff_card_roots.mp hf.2.1, hfd] at hcard
-      exact hcard
+      rwa [Polynomial.splits_iff_card_roots.mp hf.2.1, hfd] at hcard
     obtain ⟨hBint, hBno⟩ := strictInterl_generalStep_mul_X_sub_C κ a b u v s (f /ₘ (X - C s))
       (d - 1) hfs hfsdeg hκ ha hb (fun k hk => hell k (by lia)) hQ
     rw [mul_divByMonic_eq_iff_isRoot.mpr hsroot] at hBint hBno
     obtain ⟨hTfs, _⟩ := isNegativeSimple_generalStep_of_natDegree κ a b u v (f /ₘ (X - C s))
       (d - 1) hfs hfsdeg hκ ha hb (fun k hk => hell k (by lia)) hQ
     have hxs : x ∉ (generalStep κ a b u v (f /ₘ (X - C s))).roots := by
-      intro hxs
-      exact hBno x (isRoot_of_mem_roots hxs) (isRoot_of_mem_roots hx)
+      exact fun hxs => hBno x (isRoot_of_mem_roots hxs) (isRoot_of_mem_roots hx)
     have hcnt := hBint.roots_countP_eq hTf.2.2.1.roots_nodup hTfs.2.2.1.roots_nodup x hx hxs
     have h := eval_sign hTfs.2.1 hTfs.2.2.2.1 x hxs
-    rw [← hcnt] at h
-    exact h
+    rwa [← hcnt] at h
   have hlin : ∀ (c : ℝ) (p : ℝ[X]),
       generalStep κ a b u v (C c * p) = C c * generalStep κ a b u v p := by
     intro c p
@@ -188,8 +184,7 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
   have hsum : 0 ≤ ∑ s ∈ f.roots.toFinset, (-g.eval s / f.derivative.eval s) *
       ((generalStep κ a b u v (f /ₘ (X - C s))).eval x * σ) := by
     apply Finset.sum_nonneg
-    intro s hs
-    exact mul_nonneg (hpos s (Multiset.mem_toFinset.mp hs)).le (hdel s hs).le
+    exact fun s hs => mul_nonneg (hpos s (Multiset.mem_toFinset.mp hs)).le (hdel s hs).le
   have hFx : (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).eval x =
       (generalStep κ a b u v g).eval x := by
     simp only [eval_add, eval_mul, eval_C, eval_X, hxroot, mul_zero, add_zero]

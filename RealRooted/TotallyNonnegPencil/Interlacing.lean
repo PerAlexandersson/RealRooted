@@ -53,8 +53,7 @@ theorem IsLowerTriangular.leading_det_X_smul_one_add_inv_mul_interlaces
       (det ((X : ℝ[X]) • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ[X]) +
         (A⁻¹ * M).map C)) := by
   have hH := (hinv.mul hM).leading_det_X_smul_one_add_map_interlaces
-  rw [hA.leading_submatrix_inv_mul hdet M] at hH
-  exact hH
+  rwa [hA.leading_submatrix_inv_mul hdet M] at hH
 
 /-- Dividing an affine determinant by the determinant of its invertible linear
 coefficient matrix normalizes it to a positive characteristic determinant. -/

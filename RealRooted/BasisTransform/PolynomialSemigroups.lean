@@ -264,8 +264,7 @@ theorem raySemigroupTransform_isPFPolynomial {a b t : ℝ}
     have hfall : IsPFPolynomial
         (Poisson.fallingFactorialTransform c (raySemigroupTransform a b t p)) := by
       rw [show c = b * t by rfl]
-      rw [fallingFactorialTransform_raySemigroupTransform]
-      exact htranslated
+      rwa [fallingFactorialTransform_raySemigroupTransform]
     let q := raySemigroupTransform a b t p
     have hordinary : IsPFPolynomial
         (basisTransform fallingFactorialPolynomial (q.comp (C c * X))) := by

@@ -64,8 +64,7 @@ theorem diskNumerator_eq_prod (d : ℝ) (eta : ℕ → ℂ) (ell : ℕ) :
 /-- The zero-parameter kernel is the scalar extension of the real base kernel. -/
 theorem diskKernel_zero (d : ℝ) (eta : ℕ → ℂ) :
     diskKernel d eta 0 = (tanhKernel d).map complexPolynomialMap.toRingHom := by
-  have hX : complexPolynomialMap.toRingHom (X : ℝ[X]) = (X : ℂ[X]) := by
-    exact Polynomial.map_X _
+  have hX : complexPolynomialMap.toRingHom (X : ℝ[X]) = (X : ℂ[X]) := Polynomial.map_X _
   rw [tanhKernel, map_mul]
   rw [map_subst_algebraHom _ _ _
     (PowerSeries.HasSubst.of_constantCoeff_zero' (by simp))]

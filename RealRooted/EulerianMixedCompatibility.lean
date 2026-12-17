@@ -89,8 +89,7 @@ private theorem residue_div_sub_le_eval_ratio
       (Ne.symm (sub_ne_zero.mpr hne))
   have hres_nonneg : ∀ s ∈ h.roots,
       0 ≤ g.eval s / h.derivative.eval s := by
-    intro s hs
-    exact residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup s hs (hno s hs)
+    exact fun s hs => residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup s hs (hno s hs)
   by_cases hdeg : g.natDegree = h.natDegree
   · let c₀ : ℝ := g.leadingCoeff / h.leadingCoeff
     let q : ℝ[X] := g - C c₀ * h
@@ -173,8 +172,7 @@ private theorem residue_div_neg_lt_eval_ratio_of_natDegree_ge_two
   have hs_neg : s < 0 := by
     have hs_nonpos := hroots_nonpos s hsroots
     have hs_ne : s ≠ 0 := by
-      intro hs0
-      exact hxroot (hs0 ▸ isRoot_of_mem_roots hsroots)
+      exact fun hs0 => hxroot (hs0 ▸ isRoot_of_mem_roots hsroots)
     exact lt_of_le_of_ne hs_nonpos hs_ne
   have hterm_pos :
       0 < (g.eval s / h.derivative.eval s) / (-s) := by
@@ -189,8 +187,7 @@ private theorem residue_div_neg_lt_eval_ratio_of_natDegree_ge_two
     have htroots : t ∈ h.roots := Multiset.mem_toFinset.mp ht
     have ht_nonpos := hroots_nonpos t htroots
     have ht_ne : t ≠ 0 := by
-      intro ht0
-      exact hxroot (ht0 ▸ isRoot_of_mem_roots htroots)
+      exact fun ht0 => hxroot (ht0 ▸ isRoot_of_mem_roots htroots)
     exact div_nonneg
       (residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup
         t htroots (hno t htroots)) (by linarith)
@@ -591,8 +588,7 @@ private theorem mixedEulerStep_strictInterl_of_no_common
     have hcoeff : f.coeff 1 = f.leadingCoeff := by
       rw [Polynomial.leadingCoeff, hfdeg1]
     have hform := eq_X_add_C_of_natDegree_le_one hfdeg1.le
-    rw [hfzero, C_0, add_zero, hcoeff] at hform
-    exact hform
+    rwa [hfzero, C_0, add_zero, hcoeff] at hform
   have hgform : g = C g.leadingCoeff := by
     simpa [Polynomial.leadingCoeff, hgdeg0] using eq_C_of_natDegree_eq_zero hgdeg0
   let h : ℝ[X] := f + C lam * g

@@ -151,8 +151,7 @@ theorem evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits
     {d : ℕ} {c : ℝ} (hd : 2 ≤ d) (hc : 1 < c) :
     ¬(BigDescents.evenBinomPolyReal (2 * d) + C c * (1 - X) ^ d).Splits := by
   let q := Polynomial.Chebyshev.T ℝ d + C c
-  have hqNotSplits : ¬q.Splits := by
-    exact Chebyshev.not_splits_T_add_C_of_one_lt hd hc
+  have hqNotSplits : ¬q.Splits := Chebyshev.not_splits_T_add_C_of_one_lt hd hc
   have hq : q ≠ 0 := by
     intro hzero
     apply hqNotSplits
@@ -163,8 +162,7 @@ theorem evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits
   have htransport := (rationalSubstitution_splits_iff hq one_sub_X_ne_zero
     isCoprime_one_add_X_one_sub_X hasNonconstantRatio_one_add_X_one_sub_X).mp
   apply (htransport ?_).1
-  rw [RealRooted.Chebyshev.rationalSubstitution_T_add_C_eq]
-  exact hsplit
+  rwa [RealRooted.Chebyshev.rationalSubstitution_T_add_C_eq]
 
 /-- In every degree at least two, all binomially bounded perturbations are
 zero or real-rooted exactly up to the sharp coefficient bound. -/
@@ -194,8 +192,7 @@ theorem all_evenBinomPolyReal_add_eq_zero_or_splits_iff_le
     let q : ℝ[X] := BigDescents.evenBinomPolyReal (2 * d) +
       C (M / alpha) * (1 - X) ^ d
     have hc : 1 < M / alpha := (one_lt_div halpha).mpr hMalpha
-    have hqNotSplits : ¬q.Splits := by
-      exact evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits hd hc
+    have hqNotSplits : ¬q.Splits := evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits hd hc
     have hq : q ≠ 0 := by
       intro hzero
       apply hqNotSplits

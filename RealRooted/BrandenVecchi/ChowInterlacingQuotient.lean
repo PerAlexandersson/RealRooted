@@ -113,8 +113,7 @@ theorem strictSelfReflect {n : ℕ} {f g : ℝ[X]}
     (h : IsReflectionInterlacingSeq n [f, g]) (hf_ne : f ≠ 0) :
     StrictInterl f (f.reflect n) := by
   have href_ne : f.reflect n ≠ 0 := by
-    intro href_zero
-    exact hf_ne (Polynomial.reflect_eq_zero_iff.mp href_zero)
+    exact fun href_zero => hf_ne (Polynomial.reflect_eq_zero_iff.mp href_zero)
   have hclosed := h.closedSequence
   have hfref0 : Interl f (f.reflect n) := by
     simpa [reflectionClosure] using
@@ -132,8 +131,7 @@ theorem strictTriple {n : ℕ} {f g : ℝ[X]}
     (hf_ne : f ≠ 0) (hg_ne : g ≠ 0) :
     StrictInterl f g ∧ StrictInterl g (f.reflect n) ∧ StrictInterl f (f.reflect n) := by
   have href_ne : f.reflect n ≠ 0 := by
-    intro href_zero
-    exact hf_ne (Polynomial.reflect_eq_zero_iff.mp href_zero)
+    exact fun href_zero => hf_ne (Polynomial.reflect_eq_zero_iff.mp href_zero)
   have hclosed := h.closedSequence
   have hfg0 : Interl f g := by
     simpa [reflectionClosure] using
@@ -211,8 +209,7 @@ theorem chowS_nonnegCoeffs_and_strictInterl_of_triple
     intro r hr
     linarith [hg_nonpos r hr]
   have hfactorStrictInterl : StrictInterl g ((X - C 1) * S) := by
-    rw [hfactor]
-    exact houter
+    rwa [hfactor]
   have hfactor_deg : ((X - C 1) * S).natDegree = S.natDegree + 1 := by
     rw [natDegree_mul (X_sub_C_ne_zero 1) hS_ne, natDegree_X_sub_C]
     lia

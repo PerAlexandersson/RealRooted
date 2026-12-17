@@ -162,8 +162,7 @@ theorem MvRealStable.affineExtension_directionalPDeriv_zero_or
     | some i => exact hc i
   have hderiv := hPQ.directionalPDeriv_zero_or
     (fun o : Option σ => o.elim t c) hweights
-  rw [directionalPDeriv_add_X_mul_rename_some] at hderiv
-  exact hderiv
+  rwa [directionalPDeriv_add_X_mul_rename_some] at hderiv
 
 /-- Every real specialization of a differentiated stable affine extension is
 weakly stable. -/

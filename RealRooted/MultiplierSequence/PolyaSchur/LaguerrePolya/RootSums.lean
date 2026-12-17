@@ -81,16 +81,13 @@ theorem IsLaguerrePolya.sum_inv_sq_sub_roots_le {f g : ℂ → ℂ}
   have hpx : aeval (x : ℂ) p ≠ 0 := left_ne_zero_of_mul (hfg (x : ℂ) ▸ hx)
   have hgx : g (x : ℂ) ≠ 0 := right_ne_zero_of_mul (hfg (x : ℂ) ▸ hx)
   have hp0 : p ≠ 0 := by
-    intro h
-    exact hpx (by rw [h, map_zero])
+    exact fun h => hpx (by rw [h, map_zero])
   have hco : IsLaguerrePolya g :=
     (hprod ▸ hf).of_aeval_mul hp hp0 hg
   have hpre : (aeval (x : ℂ) p).re ≠ 0 := by
-    intro h
-    exact hpx (Complex.ext h ((isLaguerrePolya_aeval hp).im_ofReal x))
+    exact fun h => hpx (Complex.ext h ((isLaguerrePolya_aeval hp).im_ofReal x))
   have hgre : (g (x : ℂ)).re ≠ 0 := by
-    intro h
-    exact hgx (Complex.ext h (hco.im_ofReal x))
+    exact fun h => hgx (Complex.ext h (hco.im_ofReal x))
   have hadd := log_curvature_mul (isLaguerrePolya_aeval hp) hco x hpre hgre
   rw [← hprod] at hadd
   have hbound := log_curvature_nonneg hco x hgre

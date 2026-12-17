@@ -138,8 +138,7 @@ theorem family_turan_stable_boundary {c : Parameters} (hc : c.Admissible)
   intro z hz heval
   have hzroot : z ∈ P₀.roots := by
     apply (Polynomial.mem_roots (Polynomial.map_ne_zero hne)).mpr
-    rw [IsRoot.def, Polynomial.eval_map_algebraMap]
-    exact heval
+    rwa [IsRoot.def, Polynomial.eval_map_algebraMap]
   exact (not_le_of_gt hz) (hrootlimit z hzroot)
 
 end RealRooted.TuranHurwitz

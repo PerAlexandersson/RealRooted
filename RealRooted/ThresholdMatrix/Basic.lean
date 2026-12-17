@@ -220,8 +220,7 @@ theorem isRealRooted_sum_of_isInterlacingSeq0Nonneg
   have hsum_rr' :
       (fs.filter (· ≠ 0)).sum ≠ 0 ∧ (fs.filter (· ≠ 0)).sum.Splits := by
     simpa [staircaseSum] using hsum_rr
-  rw [← sum_filter_ne_zero fs]
-  exact hsum_rr'
+  rwa [← sum_filter_ne_zero fs]
 
 /-! ## Finite-entry shape helpers -/
 

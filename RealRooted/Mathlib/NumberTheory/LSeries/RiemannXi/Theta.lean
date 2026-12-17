@@ -67,8 +67,7 @@ theorem riemannXiTheta_conj (z : ℂ) :
 /-- The xi function has no real zeros. -/
 theorem riemannXi_ofReal_ne_zero (x : ℝ) : riemannXi x ≠ 0 := by
   have hright {s : ℂ} (hs : 1 ≤ s.re) : riemannXi s ≠ 0 := by
-    intro h
-    exact riemannZeta_ne_zero_of_one_le_re hs ((riemannXi_eq_zero_iff s).mp h).1
+    exact fun h => riemannZeta_ne_zero_of_one_le_re hs ((riemannXi_eq_zero_iff s).mp h).1
   rcases le_or_gt 1 x with hx | hx
   · exact hright hx
   rcases le_or_gt x 0 with hx0 | hx0
@@ -76,8 +75,7 @@ theorem riemannXi_ofReal_ne_zero (x : ℝ) : riemannXi x ≠ 0 := by
     apply hright
     simp only [sub_re, one_re, ofReal_re]
     linarith
-  · intro h
-    exact (TauCeti.riemannZeta_lt_zero hx0 hx).ne ((riemannXi_eq_zero_iff x).mp h).1
+  · exact fun h => (TauCeti.riemannZeta_lt_zero hx0 hx).ne ((riemannXi_eq_zero_iff x).mp h).1
 
 /-- The square-variable xi function is nonzero on the nonnegative real axis. -/
 theorem riemannXiTheta_ofReal_ne_zero {x : ℝ} (hx : 0 ≤ x) : riemannXiTheta x ≠ 0 := by

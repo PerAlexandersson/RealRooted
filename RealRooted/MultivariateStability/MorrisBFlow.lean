@@ -180,8 +180,7 @@ theorem exists_morrisBRootLift {q : ℕ} {t : ℝ} (ht : 0 ≤ t)
       simp
     have ha0 : (a : ℂ) ≠ 0 := by simp [a]
     have : y i ∈ Tf.roots := by
-      rw [← Polynomial.roots_C_mul Tf ha0]
-      exact hyroot
+      rwa [← Polynomial.roots_C_mul Tf ha0]
     exact hTfroots (y i) this
   · have hpoly : polarizationRootPolynomial y = g := by
       unfold polarizationRootPolynomial
@@ -302,8 +301,7 @@ theorem MvRealStable.morrisBFlow {q : ℕ} {t : ℝ} (ht : 0 ≤ t)
   let G := (morrisElementaryEquiv q).symm P
   have hG : MvRealStable ((esymmAlgHom (Fin q) ℝ q G :
       symmetricSubalgebra (Fin q) ℝ) : MvPolynomial (Fin q) ℝ) := by
-    rw [← morrisElementaryEquiv_apply, (morrisElementaryEquiv q).apply_symm_apply]
-    exact hP
+    rwa [← morrisElementaryEquiv_apply, (morrisElementaryEquiv q).apply_symm_apply]
   intro x hx
   obtain ⟨y, hy, hxy⟩ := exists_morrisBRootLift ht x hx
   have hflow := aeval_morrisBFlow t x y hxy G

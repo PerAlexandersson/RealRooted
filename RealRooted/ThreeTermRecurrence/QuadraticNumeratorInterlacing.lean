@@ -76,9 +76,7 @@ theorem strictInterl_of_nonneg {s v : ℝ} (hs : 0 ≤ s) (hv : v ≤ s)
     norm_num
   · intro n r
     simp only [eval_neg, eval_C]
-    split_ifs
-    · linarith
-    · linarith
+    split_ifs <;> linarith
   · exact interlaces_one_linear (by simp)
 
 /-- Weak interlacing includes the shared-factor boundary `v = s`. -/
@@ -133,8 +131,7 @@ theorem forall_strictInterl_no_common_root_iff {s u v : ℝ} (hs : 0 < s) :
       · simp
       · rw [Polynomial.IsRoot.def, polynomial_two_eval_neg, heq, sub_self]
     exact lt_of_le_of_ne hv hne
-  · intro hv n
-    exact ⟨strictInterl_of_lt hs hv u n, no_common_root_of_lt hs hv u n⟩
+  · exact fun hv n => ⟨strictInterl_of_lt hs hv u n, no_common_root_of_lt hs hv u n⟩
 
 /-- Factoring the numerator expresses the rows as a pencil of a positive Favard family. -/
 theorem polynomial_eq_pencil (s a b : ℝ) (n : ℕ) :

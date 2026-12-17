@@ -912,10 +912,8 @@ theorem exceptionalEulerInverse_topCoeff_det_ne_zero
           (exceptionalEulerInverse m ε γ₁).coeff (m - 1) := by
   let R₁ := exceptionalEulerInverse m ε γ₁
   let R₂ := exceptionalEulerInverse m ε γ₂
-  have hb₁ : R₁.coeff (m - 1) ≠ 0 := by
-    exact coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₁
-  have hb₂ : R₂.coeff (m - 1) ≠ 0 := by
-    exact coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₂
+  have hb₁ : R₁.coeff (m - 1) ≠ 0 := coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₁
+  have hb₂ : R₂.coeff (m - 1) ≠ 0 := coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₂
   intro hdet
   have hratio : R₁.coeff m / R₁.coeff (m - 1) =
       R₂.coeff m / R₂.coeff (m - 1) :=

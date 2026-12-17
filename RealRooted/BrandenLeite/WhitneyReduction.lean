@@ -209,8 +209,7 @@ theorem det_principalSection_eq_one
     (hR : LowerTriangularMatrix.IsLowerUnitriangular R) (N : ℕ) :
     (principalSection R N).det = 1 := by
   have hlower : (principalSection R N).BlockTriangular OrderDual.toDual := by
-    intro i j hij
-    exact hR.lower hij
+    exact fun i j hij => hR.lower hij
   rw [Matrix.det_of_isLowerTriangular _ hlower]
   simp [principalSection, hR.diagonal]
 
@@ -230,8 +229,7 @@ theorem whitneyReduce_isTotallyNonneg
   have htrailing :=
     (Matrix.whitneyClearFirst_trailing
       (principalSection R (N + 2)) hsection hdet).1
-  rw [whitneyClearFirst_trailing_eq_principalSection_whitneyReduce] at htrailing
-  exact htrailing
+  rwa [whitneyClearFirst_trailing_eq_principalSection_whitneyReduce] at htrailing
 
 theorem whitneyReduce_isLowerUnitriangular
     {R : LowerTriangularMatrix ℝ}
@@ -404,8 +402,7 @@ def resolutionOfTotallyNonneg
     exact ⟨LowerTriangularMatrix.rowPolynomial
       (whitneyIterate R k) (n - k), rfl⟩
   recurrence := by
-    intro n k hk
-    exact resolutionPolynomial_recurrence hunit hR hk
+    exact fun n k hk => resolutionPolynomial_recurrence hunit hR hk
 
 theorem isResolvable_of_isTotallyNonneg
     {R : LowerTriangularMatrix ℝ}

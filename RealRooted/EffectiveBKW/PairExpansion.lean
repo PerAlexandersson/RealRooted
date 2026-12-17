@@ -73,14 +73,12 @@ theorem norm_amplitude_mul_pow_pos {t : ℝ} (ht : t ∈ J) (n : ℕ) :
 /-- A domination certificate remains valid after increasing the cutoff. -/
 theorem Dom.mono_index {S : Set ℝ} {N M : ℕ} (hd : h.Dom S N) (hNM : N ≤ M) :
     h.Dom S M := by
-  intro n hn t ht
-  exact hd n (hNM.trans hn) t ht
+  exact fun n hn t ht => hd n (hNM.trans hn) t ht
 
 /-- Restrict a domination certificate to a smaller set. -/
 theorem Dom.mono_set {S T : Set ℝ} {N : ℕ} (hd : h.Dom S N) (hTS : T ⊆ S) :
     h.Dom T N := by
-  intro n hn t ht
-  exact hd n hn t (hTS ht)
+  exact fun n hn t ht => hd n hn t (hTS ht)
 
 /-- Certificates on two regions combine at the larger cutoff. -/
 theorem Dom.union {S T : Set ℝ} {N M : ℕ} (hS : h.Dom S N) (hT : h.Dom T M) :

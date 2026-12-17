@@ -97,8 +97,7 @@ private theorem blockEmbedding_injective
     {sigma : Type*} (kappa : sigma → ℕ) (i : sigma) :
     Function.Injective (fun j : Fin (kappa i) ↦
       (⟨i, j⟩ : BorceaBranden.PolarizedSource kappa)) := by
-  intro a b hab
-  exact eq_of_heq (Sigma.mk.inj_iff.mp hab).2
+  exact fun a b hab => eq_of_heq (Sigma.mk.inj_iff.mp hab).2
 
 private theorem blockEmbedding_notMem_vars_rename
     {sigma : Type*} (kappa : sigma → ℕ) {i j : sigma}

@@ -498,8 +498,7 @@ lemma hasSimpleRootsExcept_of_X_sub_C_mul
   intro x hx_ne hx_root
   have hp0 : p ≠ 0 := hp_simple.ne_zero
   have hq0 : q ≠ 0 := by
-    intro hq0
-    exact hp0 (by rw [hp_factor, hq0, mul_zero])
+    exact fun hq0 => hp0 (by rw [hp_factor, hq0, mul_zero])
   have hmul_ne : (X - C u : ℝ[X]) * q ≠ 0 :=
     mul_ne_zero (X_sub_C_ne_zero u) hq0
   have hp_root : p.IsRoot x := by

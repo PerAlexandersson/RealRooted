@@ -78,8 +78,7 @@ theorem HalfStepWindow.succ {H : ℕ → ℝ[X]} {k : ℕ} {c : ℕ → ℝ} (hk
       refine ⟨?_, ?_⟩
       · rw [hE, hodd]
         exact strictInterl_self_thetaPlusOne_of_nonneg hself.1.1 hself.1.2 (hnn _)
-      · rw [hE', hodd, hodd]
-        exact hend
+      · rwa [hE', hodd, hodd]
     · have heq := heven (t + 1)
       rw [show 2 * (t + 1 + k) - 1 = 2 * t + 1 + 2 * k by lia,
         show 2 * (t + 1 + k) = 2 * t + 1 + 2 * k + 1 by lia,
@@ -209,13 +208,11 @@ theorem halfStepWindow_zero (h : HalfStepRows A k c) : HalfStepWindow (halfStepS
     StrictInterl.add_mul_X_of_common_left (h.pos 0) hone hX hpos1 hpos1.X_mul
   intro i j _ hij hj
   by_cases hjk : j < 2 * k
-  · rw [h.halfStepSeq_eq_one_of_lt (by lia), h.halfStepSeq_eq_one_of_lt hjk]
-    exact hone
+  · rwa [h.halfStepSeq_eq_one_of_lt (by lia), h.halfStepSeq_eq_one_of_lt hjk]
   · obtain rfl : j = 2 * k := by lia
     rw [h.halfStepSeq_two_mul_k]
     by_cases hik : i < 2 * k
-    · rw [h.halfStepSeq_eq_one_of_lt hik]
-      exact hedge
+    · rwa [h.halfStepSeq_eq_one_of_lt hik]
     · obtain rfl : i = 2 * k := by lia
       rw [h.halfStepSeq_two_mul_k]
       exact StrictInterl.refl hedge.2.1.1 hedge.2.1.2
@@ -277,12 +274,10 @@ theorem natDegree_eq_div (h : HalfStepRows A k c) (m : ℕ) : (A m).natDegree = 
       apply natDegree_eq_of_le_of_coeff_ne_zero
       · refine natDegree_add_le_of_degree_le ?_ hT.le
         refine (natDegree_thetaPlusOne_le _).trans ?_
-        rw [ih _ (by lia)]
-        exact hle
+        rwa [ih _ (by lia)]
       · rw [coeff_add]
         have hcoeff : (C (c q) * X * A q).coeff (q / k + 1) > 0 := by
-          rw [← hT]
-          exact hTpos
+          rwa [← hT]
         exact (add_pos_of_nonneg_of_pos (hθnn _) hcoeff).ne'
 
 end HalfStepRows

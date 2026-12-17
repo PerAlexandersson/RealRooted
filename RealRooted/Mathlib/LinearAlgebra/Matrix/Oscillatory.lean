@@ -73,8 +73,7 @@ private theorem isStronglyConnected_fin_of_adjacent {n : ℕ}
     (hforward : ∀ i : Fin n, Nonempty (i.castSucc ⟶ i.succ))
     (hbackward : ∀ i : Fin n, Nonempty (i.succ ⟶ i.castSucc)) :
     IsStronglyConnected (Fin (n + 1)) := by
-  intro i j
-  exact ⟨(pathToZeroFin hbackward i).comp (pathFromZeroFin hforward j)⟩
+  exact fun i j => ⟨(pathToZeroFin hbackward i).comp (pathFromZeroFin hforward j)⟩
 
 private theorem isSStronglyConnected_fin_of_adjacent {n : ℕ}
     [Quiver (Fin (n + 2))]

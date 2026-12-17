@@ -29,8 +29,7 @@ namespace Polynomial
 theorem rootRadius_eq_zero_iff (f : ℂ[X]) :
     f.rootRadius = 0 ↔ ∀ z ∈ f.roots, z = 0 := by
   constructor
-  · intro h z hz
-    exact norm_eq_zero.mp (le_antisymm (h ▸ norm_le_rootRadius hz) (norm_nonneg _))
+  · exact fun h z hz => norm_eq_zero.mp (le_antisymm (h ▸ norm_le_rootRadius hz) (norm_nonneg _))
   · intro h
     have he : f.roots.toFinset.sup (fun z : ℂ => ‖z‖₊) = 0 := by
       apply (Finset.sup_eq_bot_iff _ _).mpr
@@ -166,7 +165,6 @@ theorem exists_nonreal_failure_const (f : ℂ[X]) :
   constructor
   · rintro ⟨_, _, h⟩
     exact h
-  · intro h
-    exact ⟨Complex.I, by simpa only [Complex.I_im] using (one_ne_zero : (1 : ℝ) ≠ 0), h⟩
+  · exact fun h => ⟨Complex.I, by simpa only [Complex.I_im] using (one_ne_zero : (1 : ℝ) ≠ 0), h⟩
 
 end Polynomial

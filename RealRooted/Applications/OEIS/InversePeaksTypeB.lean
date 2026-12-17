@@ -231,14 +231,12 @@ theorem inversePeakTypeB_strictInterl_and_noCommonRoot (n : ℕ) :
   · norm_num
   · norm_num
   · norm_num
-  · intro m
-    exact Or.inr (inversePeakTypeB_degree_step m)
+  · exact fun m => Or.inr (inversePeakTypeB_degree_step m)
   · intro m
     rw [inversePeakTypeB_natDegree]
     lia
   · exact inversePeakTypeB_hasPosLeadingCoeff
-  · intro m r hr
-    exact inversePeakTypeB_root_neg m hr
+  · exact fun m r hr => inversePeakTypeB_root_neg m hr
   · exact inversePeakTypeB_base_strictInterl
   · exact inversePeakTypeB_base_noCommon
   · exact inversePeakTypeB_recurrence

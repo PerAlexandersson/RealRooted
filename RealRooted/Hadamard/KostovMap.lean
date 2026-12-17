@@ -348,8 +348,7 @@ theorem coeffMap_eq_sigma (n : ℕ) (c : Fin (n - 1) → ℝ) (a : List ℝ)
   have hpolynomial :
       (coeffMatrix n).mulVec (sigma n a) =
         interiorCoeff n (monicPolynomial n c) - coeffConstant n := by
-    rw [← hfactor]
-    exact hcomposition
+    rwa [← hfactor]
   apply Matrix.mulVec_injective_of_det_ne_zero (det_coeffMatrix_ne_zero n)
   rw [coeffMatrix_mulVec_coeffMap, hpolynomial]
 

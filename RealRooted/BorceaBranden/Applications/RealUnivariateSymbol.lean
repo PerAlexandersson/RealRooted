@@ -131,8 +131,7 @@ theorem algebraicSymbol_complexificationDegreeBoxOperator
   have hcomp : finOneSumEquivFinTwo.symm ∘ finOneSumToFinTwo = id := by
     funext i
     exact finOneSumEquivFinTwo.symm_apply_apply i
-  rw [MvPolynomial.rename_rename, hcomp, MvPolynomial.rename_id] at h
-  exact h
+  rwa [MvPolynomial.rename_rename, hcomp, MvPolynomial.rename_id] at h
 
 /-- The degree-box restriction of the complexified real map preserves upper
 half-plane stability up to the zero output when its finite real symbol is

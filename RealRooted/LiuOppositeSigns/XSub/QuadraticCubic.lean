@@ -166,8 +166,7 @@ lemma natDegree_xSubQuadraticCubic_of_mu_ne_one
   apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
   · exact natDegree_xSubQuadraticCubic_le a b c d e μ
   · rw [coeff_three_xSubQuadraticCubic]
-    intro h
-    exact hμ (by linarith)
+    exact fun h => hμ (by linarith)
 
 /-- Away from the cancellation value `μ = 1`, the normalized quadratic/cubic
 x-subtraction polynomial is nonzero. -/

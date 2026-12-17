@@ -105,8 +105,7 @@ theorem strictInterl_rowsVar_succ {a b : ℕ → ℝ}
         (by rw [(hrows n).2, (hrows (n + 1)).2]) ih.2 (hrows n).1 hp
       have hsign : ∀ r, (rowsVar a b (n + 1)).IsRoot r →
           (rowsVar a b (n + 2)).eval r * (rowsVar a b (n + 1)).derivative.eval r < 0 := by
-        intro r hr
-        exact eval_step_mul_derivative_neg_of_sum_le hp hH hHdeg hi hno (hsum n) hr
+        exact fun r hr => eval_step_mul_derivative_neg_of_sum_le hp hH hHdeg hi hno (hsum n) hr
       refine ⟨MaWang.strictInterl_of_interlaces_eval_mul_neg_succ
         (derivative_interlaces_of_pos hp.2.1 hp.2.2.2.1 (by rw [(hrows (n + 1)).2]; lia))
         (hp.2.2.2.1.derivative (by rw [(hrows (n + 1)).2]; lia))

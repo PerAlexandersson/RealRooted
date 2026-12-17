@@ -38,8 +38,7 @@ theorem natDegree_rootSeqDesc_mono_of_consecutive
       have hp := ih (by lia)
       have hs := strictInterl_iff_rootSeqDesc.mp (hcons (i + d) (by lia) (by lia))
       refine ⟨hp.1.trans (by rcases hs.2.2.1 with h | h <;> lia), ?_⟩
-      intro l hl
-      exact (hp.2 l hl).trans (hs.2.2.2.1 l (by lia))
+      exact fun l hl => (hp.2 l hl).trans (hs.2.2.2.1 l (by lia))
 
 /-- A common nonzero left interleaver of the ends of an adjacent chain forces all pairs in
 that chain to be ordered, and precedes every member of the chain. -/
@@ -73,8 +72,7 @@ theorem strictInterl_chain_of_common_left_endpoints
     have hla : l < (F a).natDegree := by
       rcases hl.2.2.1 with hd | hd <;> lia
     exact (hl.2.2.2.1 l hlh).trans (hai'.2 l hla)
-  · intro l hlh hli
-    exact (hib'.2 (l + 1) hli).trans (hr.2.2.2.2 l hlh (by lia))
+  · exact fun l hlh hli => (hib'.2 (l + 1) hli).trans (hr.2.2.2.2 l hlh (by lia))
 
 /-- Zero-aware window squeeze for nonzero PF rows. If the common anchor vanishes, its
 endpoint degree must be zero; without this condition a zero anchor carries no root bounds. -/

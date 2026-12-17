@@ -200,8 +200,7 @@ theorem coefficientTransitionMatrix_isTotallyNonneg {p r : ℕ} :
     (coefficientTransitionMatrix p r).IsTotallyNonnegRect := by
   apply (paddedFactorWord_isTotallyNonneg (le_refl r)).toRect.submatrix
   · exact Fin.val_strictMono
-  · intro i j hij
-    exact hij
+  · exact fun i j hij => hij
 
 private theorem step_coeff_zero {d : ℕ} {a : ℝ} {f : ℝ[X]} (ha : 0 < a) :
     (step d a f).coeff 0 = f.coeff 0 := by

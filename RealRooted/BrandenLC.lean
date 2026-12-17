@@ -1061,8 +1061,7 @@ private lemma roots_map_logConcavityTransform (p : ℝ[X]) (hp0 : p ≠ 0)
   by_contra hcon
   obtain ⟨s, hsim, rfl⟩ := exists_upper_sqrt z hcon
   apply key_sum_ne_zero p hp0 hs hr hsim
-  rw [← logConcavityTransform_eval_map]
-  exact hz
+  rwa [← logConcavityTransform_eval_map]
 
 theorem coeff_prod_X_sub_C_nonneg (s : Multiset ℝ) (h : ∀ r ∈ s, r ≤ 0) (k : ℕ) :
     0 ≤ ((s.map fun a => X - C a).prod).coeff k :=
@@ -1113,8 +1112,7 @@ theorem IsPFPolynomial.logConcavityTransform {p : ℝ[X]}
   have hsplits : p.Splits := hp.splits
   have hroot := logConcavityTransform_splits_and_nonpos p hp0 hsplits hp.roots_nonpos
   apply IsPFPolynomial.of_realRooted_nonneg
-  · intro k
-    exact logConcavityTransform_coeff_nonneg p hsplits hp.roots_nonpos k
+  · exact fun k => logConcavityTransform_coeff_nonneg p hsplits hp.roots_nonpos k
   · exact hroot.1
 
 end RealRooted.Branden

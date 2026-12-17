@@ -226,8 +226,7 @@ theorem det_mul_det_interior {R : Type*} [CommRing R] {n : ℕ}
       exact one_ne_zero this
     apply hcore
     apply hι
-    rw [map_zero, RingHom.map_det]
-    exact hzero
+    rwa [map_zero, RingHom.map_det]
   have hmap := desnanotJacobiDefect_map
     (MvPolynomial.aeval fun p : Fin (n + 2) × Fin (n + 2) => M p.1 p.2 :
       MvPolynomial _ ℤ →ₐ[ℤ] R).toRingHom X

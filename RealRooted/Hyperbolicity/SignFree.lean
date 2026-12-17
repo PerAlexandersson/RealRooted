@@ -59,8 +59,7 @@ private theorem MvRealStable.homogeneousComponent_totalDegree_fin
       funext e
       rw [Finsupp.degree_apply]
       rfl
-    rw [MvPolynomial.totalDegree, hfun]
-    exact hdegree
+    rwa [MvPolynomial.totalDegree, hfun]
   have hex : ∃ d ∈ P.support,
       Finsupp.weight w d = -(P.totalDegree : ℤ) := by
     refine ⟨d, hd, ?_⟩
@@ -81,8 +80,7 @@ private theorem MvRealStable.homogeneousComponent_totalDegree_fin
     rw [show Finsupp.weight w e = -(e.degree : ℤ) by
       simpa [w] using weight_neg_one_eq_neg_degree e]
     simp
-  rw [heq] at hstable
-  exact hstable
+  rwa [heq] at hstable
 
 private theorem totalDegree_rename_of_injective
     {R σ τ : Type*} [CommSemiring R] (f : σ → τ)

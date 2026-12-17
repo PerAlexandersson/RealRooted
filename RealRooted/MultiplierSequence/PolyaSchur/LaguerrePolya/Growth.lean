@@ -49,8 +49,7 @@ theorem IsLaguerrePolya.norm_add_le_exp {f : ℂ → ℂ} (hf : IsLaguerrePolya 
         (((_root_.deriv f (x : ℂ)).re / (f (x : ℂ)).re) ^ 2 -
           (_root_.deriv (_root_.deriv f) (x : ℂ)).re / (f (x : ℂ)).re) * ‖z‖ ^ 2 / 2) := by
   have hxre : (f (x : ℂ)).re ≠ 0 := by
-    intro h
-    exact hx (Complex.ext h (hf.im_ofReal x))
+    exact fun h => hx (Complex.ext h (hf.im_ofReal x))
   obtain ⟨p, hp, hlim⟩ := hf
   have h0 := tendstoLocallyUniformlyOn_univ.mpr hlim
   have h1 := h0.deriv
@@ -95,8 +94,7 @@ theorem IsLaguerrePolya.exists_tendsto_sum_inv_sq_sub_roots {f : ℂ → ℂ}
         (𝓝 (((_root_.deriv f (x : ℂ)).re / (f (x : ℂ)).re) ^ 2 -
           (_root_.deriv (_root_.deriv f) (x : ℂ)).re / (f (x : ℂ)).re)) := by
   have hxre : (f (x : ℂ)).re ≠ 0 := by
-    intro h
-    exact hx (Complex.ext h (hf.im_ofReal x))
+    exact fun h => hx (Complex.ext h (hf.im_ofReal x))
   obtain ⟨p, hp, hlim⟩ := hf
   have hs : ∀ n, (p n).Splits := fun n =>
     (hp n).elim (fun h => h ▸ Polynomial.Splits.zero) id
@@ -167,8 +165,7 @@ theorem IsLaguerrePolya.exists_norm_le_exp_sq {f : ℂ → ℂ} (hf : IsLaguerre
       (abs_nonneg s)
     have ht' : ‖z - (x : ℂ)‖ ≤ 1 + ‖z - (x : ℂ)‖ ^ 2 := by nlinarith [sq_nonneg (‖z - (x : ℂ)‖ - 1)]
     have habs : |s * (z - (x : ℂ)).re| ≤ |s| * ‖z - (x : ℂ)‖ := by
-      rw [abs_mul]
-      exact h
+      rwa [abs_mul]
     exact (le_abs_self _).trans (habs.trans
       (mul_le_mul_of_nonneg_left ht' (abs_nonneg s)))
   have hv : v * ‖z - (x : ℂ)‖ ^ 2 / 2 ≤ |v| * (1 + ‖z - (x : ℂ)‖ ^ 2) := by

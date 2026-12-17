@@ -96,8 +96,7 @@ theorem exists_shiftedLegendreReal_sign_grid (k : ℕ) :
   let sgn : ℝ := (-1) ^ (k + 2)
   let f := C sgn * (shiftedLegendreReal (k + 2)).derivative
   let g := C sgn * shiftedLegendreReal (k + 2)
-  have hsgn : sgn ^ 2 = 1 := by
-    exact Parity.neg_one_pow_sq (k + 2)
+  have hsgn : sgn ^ 2 = 1 := Parity.neg_one_pow_sq (k + 2)
   have hsgn0 : sgn ≠ 0 := by dsimp [sgn]; positivity
   have hfdeg : f.natDegree = k + 1 := by
     rw [natDegree_C_mul hsgn0, natDegree_derivative, shiftedLegendreReal_natDegree]
@@ -143,8 +142,7 @@ theorem exists_shiftedLegendreReal_sign_grid (k : ℕ) :
     rw [← Fin.insertNth_last' 1 s]
     apply (Fin.strictMono_insertNth_iff (Fin.last (k + 1)) 1 s).mpr
     refine ⟨hsmono, fun i _ => (hsbound i).2, ?_⟩
-    intro i hi
-    exact (not_le_of_gt i.castSucc_lt_last hi).elim
+    exact fun i hi => (not_le_of_gt i.castSucc_lt_last hi).elim
   have hrmono : StrictMono r := by
     apply Fin.strictMono_cons.mpr
     refine ⟨?_, hsnoc⟩
@@ -188,8 +186,7 @@ theorem exists_shiftedLegendreReal_sign_grid (k : ℕ) :
           · rw [hp] at ha hb
             exact mul_neg_of_neg_of_pos (by linarith) (by linarith)
         change g.eval (r h.castSucc.succ.castSucc) * g.eval (r h.succ.succ.castSucc) < 0
-        rw [hrcritical, hrcritical]
-        exact hprod
+        rwa [hrcritical, hrcritical]
   refine ⟨r, hrmono, by simp [r], by simp [r], ?_, ?_⟩
   · intro i
     rw [hrcritical]

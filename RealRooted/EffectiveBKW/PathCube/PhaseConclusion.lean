@@ -159,8 +159,7 @@ theorem row_splits_nodup_of_check (hbranch : branch.check = true)
     (by simp only [normalizedReal, hl, Real.arccos_neg_one])
     (by simp only [normalizedReal, hu, Real.arccos_one])
     (lowerPhase_mem _).1 (lowerPhase_mem _).2 ?_ ?_ ?_ r
-  · intro t ht
-    exact Real.sqrt_pos.mpr (hpos t (Ioo_subset_Icc_self ht))
+  · exact fun t ht => Real.sqrt_pos.mpr (hpos t (Ioo_subset_Icc_self ht))
   · intro t ht
     rw [sin_arccos_normalizedReal (hpos t (Ioo_subset_Icc_self ht)) (hi t ht).le]
     exact normalizedImag_pos (hpos t (Ioo_subset_Icc_self ht)) (hi t ht)

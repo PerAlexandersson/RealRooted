@@ -174,8 +174,7 @@ theorem swapSum_finsetMonomial_of_not_mem_not_mem
     simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
     constructor
     · exact And.left
-    · intro hz
-      exact ⟨hz, by rintro (rfl | rfl) <;> contradiction⟩
+    · exact fun hz => ⟨hz, by rintro (rfl | rfl) <;> contradiction⟩
   rw [hdiff]
   exact swapSum_finsetMonomial_eq_two_mul_of_swapFinset_eq A x y
     (swapFinset_eq_self_of_not_mem A x y hx hy)

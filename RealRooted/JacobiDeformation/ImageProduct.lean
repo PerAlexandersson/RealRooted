@@ -46,8 +46,7 @@ theorem imageProduct_ne_zero {m : ℕ} (U V : ℝ) (x : Fin m → ℝ) :
   unfold imageProduct
   apply Multiset.prod_ne_zero
   simp only [Multiset.mem_map, not_exists, not_and]
-  intro i _
-  exact X_sub_C_ne_zero _
+  exact fun i _ => X_sub_C_ne_zero _
 
 theorem roots_imageProduct {m : ℕ} (U V : ℝ) (x : Fin m → ℝ) :
     (imageProduct U V x).roots =
@@ -445,8 +444,7 @@ private theorem eval_derivative_prod_X_sub_C {m : ℕ} (t : Fin m → ℝ) (a : 
     refine Finset.prod_eq_zero (i := a) ?_ ?_
     · exact Finset.mem_erase.mpr ⟨fun h => hia (h ▸ rfl), Finset.mem_univ a⟩
     · ring
-  · intro h
-    exact absurd (Finset.mem_univ a) h
+  · exact fun h => absurd (Finset.mem_univ a) h
 
 /-- The cleared scalar identity for an image coordinate at an interior node. -/
 private theorem image_coordinate_identity {r z s U V xi : ℝ}

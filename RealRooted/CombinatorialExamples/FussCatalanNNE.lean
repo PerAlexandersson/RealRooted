@@ -66,10 +66,8 @@ theorem coeff_binomialCore_succ {n k : ℕ} (h : n ≠ k) (j : ℕ) :
   by_cases hj : j + 1 ≤ k
   · rw [sum_eq_single (j + 1)]
     · rw [coeff_monomial_same, Nat.add_sub_cancel]
-    · intro b _ hb
-      exact coeff_monomial_of_ne _ (Ne.symm hb)
-    · intro hb
-      exact (hb (mem_Icc.mpr ⟨by lia, hj⟩)).elim
+    · exact fun b _ hb => coeff_monomial_of_ne _ (Ne.symm hb)
+    · exact fun hb => (hb (mem_Icc.mpr ⟨by lia, hj⟩)).elim
   · rw [Nat.choose_eq_zero_of_lt (by lia : k < j + 1), Nat.cast_zero, zero_mul]
     apply sum_eq_zero
     intro b hb

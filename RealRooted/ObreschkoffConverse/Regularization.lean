@@ -531,9 +531,7 @@ private theorem strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
   by_cases hWneg0 : (wronskianPoly f g).eval 0 < 0
   · have hWneg : ∀ x : ℝ, (wronskianPoly f g).eval x < 0 := by
       intro x
-      rcases le_total x 0 with hx | hx
-      · nlinarith [hW_prod hx]
-      · nlinarith [hW_prod hx]
+      rcases le_total x 0 with hx | hx <;> nlinarith [hW_prod hx]
     have hder : Interlaces f.derivative f :=
       derivative_interlaces_of_natDegree_ne_zero hf_splits (by lia)
     have hroot_sign :
@@ -546,9 +544,7 @@ private theorem strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
   · have hWpos0 : 0 < (wronskianPoly f g).eval 0 := by grind
     have hWpos : ∀ x : ℝ, 0 < (wronskianPoly f g).eval x := by
       intro x
-      rcases le_total x 0 with hx | hx
-      · nlinarith [hW_prod hx]
-      · nlinarith [hW_prod hx]
+      rcases le_total x 0 with hx | hx <;> nlinarith [hW_prod hx]
     have hder : Interlaces g.derivative g :=
       derivative_interlaces_of_natDegree_ne_zero hg_splits (by lia)
     have hroot_sign :

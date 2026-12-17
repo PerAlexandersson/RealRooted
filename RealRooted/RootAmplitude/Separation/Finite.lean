@@ -68,8 +68,7 @@ theorem pow_le_ratio (hsep : IsMultiplicativelySeparatedOn q g n)
   have hindex : i + (k - i) = k := by lia
   have hiter := hsep.pow_mul_le hq (i := i) (m := k - i) (by simpa [hindex] using hk)
   rw [hindex] at hiter
-  rw [le_div_iff₀ (hpos i hi)]
-  exact hiter
+  rwa [le_div_iff₀ (hpos i hi)]
 
 /-- A separation factor strictly larger than one makes the finite sequence
 strictly increasing. -/
@@ -144,8 +143,7 @@ theorem staircaseProd_above {q : K} (hq : 1 ≤ q) {g : ℕ → K} {n k N : ℕ}
     have hqpos : 0 < q := lt_of_lt_of_le zero_lt_one hq
     have hqpow : 0 < q ^ (j + 1) := pow_pos hqpos _
     have hmul : q ^ (j + 1) * g k ≤ g (k + 1 + j) := by
-      rw [le_div_iff₀ (hpos k hk)] at hratio
-      exact hratio
+      rwa [le_div_iff₀ (hpos k hk)] at hratio
     have hquot : g k / g (k + 1 + j) ≤ (q ^ (j + 1))⁻¹ := by
       rw [div_le_iff₀ (hpos _ hfuture), inv_mul_eq_div, le_div_iff₀ hqpow]
       simpa [mul_comm] using hmul

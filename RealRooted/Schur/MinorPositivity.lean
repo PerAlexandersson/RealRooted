@@ -85,8 +85,7 @@ theorem det_toeplitzFin_linear_mul_pos {q : ℝ[X]} (hq : IsPolyaFreqSeq q.coeff
     rw [toeplitz_linear_coeff, neg_neg]
     apply det_bidiagonal_submatrix_pos ha
       (Fin.val_strictMono.comp hrows) (Fin.val_strictMono.comp hm)
-    · intro i
-      exact min_le_left _ _
+    · exact fun i => min_le_left _ _
     · intro i
       have hi := hhi i
       change (rows i).val ≤ min (rows i).val ((cols i).val + d) + 1
@@ -95,8 +94,7 @@ theorem det_toeplitzFin_linear_mul_pos {q : ℝ[X]} (hq : IsPolyaFreqSeq q.coeff
     · intro i
       change (cols i).val ≤ min (rows i).val ((cols i).val + d)
       exact le_min (hlo i) (Nat.le_add_right _ _)
-    · intro i
-      exact min_le_right _ _
+    · exact fun i => min_le_right _ _
 
 /-- Products of positive linear factors have PF coefficient sequences. -/
 private theorem isPolyaFreqSeq_prod_linear {ι : Type*} (s : Finset ι) (a : ι → ℝ)

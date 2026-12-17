@@ -232,8 +232,7 @@ theorem exists_schurSzegoComp_eq_X_sub_C_pow_mul {n m l : ℕ} {f g : ℝ[X]} {a
   obtain ⟨R, hR, hRx⟩ := exists_schurSzegoComp_X_sub_C_pow_mul ha hb hv
     (by rw [← hgv, hg]) (n - m) (by lia) (by lia) u (by lia)
   refine ⟨R, ?_, hRx hu⟩
-  rw [show n - (n - m) = m by lia, show l - (n - m) = m + l - n by lia, ← hfu, ← hgv] at hR
-  exact hR
+  rwa [show n - (n - m) = m by lia, show l - (n - m) = m + l - n by lia, ← hfu, ← hgv] at hR
 
 private theorem rootMultiplicity_X_sub_C_pow_mul_of_eval_ne_zero {x : ℝ} {R : ℝ[X]}
     (hR : R.eval x ≠ 0) (k : ℕ) : ((X - C x) ^ k * R).rootMultiplicity x = k := by
@@ -288,7 +287,6 @@ theorem not_isRoot_schurSzegoComp {n m l : ℕ} {f g : ℝ[X]} {a b : ℝ}
     (hn : m + l = n) : ¬ (schurSzegoComp n f g).IsRoot (-(a * b)) := by
   obtain ⟨R, hR, hRx⟩ :=
     exists_schurSzegoComp_eq_X_sub_C_pow_mul hf0 hg0 hf hg ha hb hm hl hn.ge
-  rw [hR, hn, Nat.sub_self, pow_zero, one_mul]
-  exact hRx
+  rwa [hR, hn, Nat.sub_self, pow_zero, one_mul]
 
 end RealRooted

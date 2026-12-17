@@ -270,9 +270,7 @@ private theorem exceptional_properties {p : ℝ[X]} {t : ℝ} (ht : t < 0)
   · intro x hx
     simp only [two_nsmul, Multiset.singleton_add, Multiset.add_cons, Multiset.mem_cons,
       Multiset.mem_singleton] at hx
-    rcases hx with h | h
-    · grind
-    · grind
+    rcases hx with h | h <;> grind
   · simp [two_nsmul, distinct, distinct.symm]
 
 private theorem four_exception (w : ℕ → ℝ) (hw : ∀ k ∈ Icc 1 4, 0 ≤ w k)

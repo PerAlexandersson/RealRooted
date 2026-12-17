@@ -124,8 +124,7 @@ theorem pos_and_pow_mul_le_of_delay_recurrence {k : ℕ} (hk : k ≠ 0)
           have h₂ := mul_le_mul_of_nonneg_right hchain (sub_nonneg.mpr hlam1)
           rw [hrec n hkn]
           nlinarith
-        · rw [hinit (n + 1) (by lia), hinit n (by lia), mul_one]
-          exact hlam1
+        · rwa [hinit (n + 1) (by lia), hinit n (by lia), mul_one]
       refine ⟨lt_of_lt_of_le (mul_pos hlam hn.1) hstep, ?_⟩
       intro m hm
       rcases eq_or_lt_of_le hm with rfl | hm
@@ -147,8 +146,7 @@ theorem eval_delayPolynomial_neg_pos {k : ℕ} (hk : 2 ≤ k) {q : ℝ}
   have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by lia)
   have hkcast : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
     rw [Nat.cast_sub (by lia : 1 ≤ k), Nat.cast_one]
-  have hlam : 0 < lam := by
-    exact div_pos (by exact_mod_cast (show 0 < k - 1 by lia)) hkpos
+  have hlam : 0 < lam := div_pos (by exact_mod_cast (show 0 < k - 1 by lia)) hkpos
   have hlam1 : lam ≤ 1 := by dsimp [lam]; rw [div_le_one hkpos, hkcast]; linarith
   have hbound : q ≤ lam ^ (k - 1) * (1 - lam) := by
     have heq : 1 - lam = 1 / (k : ℝ) := by dsimp [lam]; rw [hkcast]; field_simp; ring
@@ -239,8 +237,7 @@ theorem row_zero_invariant_mem_Ico {k : ℕ} (hk : 2 ≤ k) {a b : ℂ}
         have h := (eq_div_iff (pow_ne_zero k (neg_ne_zero.mpr hb))).mp heq
         have hc : (-b) ^ k = (-1 : ℂ) ^ k * b ^ k := by
           rw [← mul_pow, neg_one_mul]
-        rw [hc] at h
-        exact h
+        rwa [hc] at h
       push_cast
       field_simp
       linear_combination hrel

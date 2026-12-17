@@ -71,10 +71,8 @@ theorem exists_distinct_dominant_of_root_outside {p : ℝ[X]} {r : ℝ}
       simpa only [eval_map_algebraMap] using aeval_conj p z
     rw [IsRoot, he, (isRoot_of_mem_roots hz).eq_zero, map_zero]
   refine ⟨z, hz, conj z, hconj, ?_, (Complex.norm_conj z).symm, ?_⟩
-  · intro he
-    exact hzim (Complex.conj_eq_iff_im.mp he.symm)
-  · intro v hv
-    exact hzn ▸ norm_le_rootRadius hv
+  · exact fun he => hzim (Complex.conj_eq_iff_im.mp he.symm)
+  · exact fun v hv => hzn ▸ norm_le_rootRadius hv
 
 /-- The two outer conjugate roots refute unique simple dominance. -/
 theorem not_hasUniqueSimpleDominantRoot_of_root_outside {p : ℝ[X]} {r : ℝ}

@@ -329,13 +329,11 @@ private theorem exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse
     rw [hrec]
     apply MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree
     · exact huSplits
-    · rw [huDegree]
-      exact hm
+    · rwa [huDegree]
     · rw [← hrec, Polynomial.natDegree_C_mul hγ.ne', hfDegree, huDegree]
     · rw [← hrec, Polynomial.natDegree_C_mul hγ.ne', hfDegree, huDegree]
       lia
-    · rw [← hrec]
-      exact htargetPos
+    · rwa [← hrec]
     · exact huPos
     · intro x hx
       have hxU : U.IsRoot (1 - x) := by
@@ -348,8 +346,7 @@ private theorem exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse
       linarith
   have hstrictInterlComp' : StrictInterl u f := by
     have hscaled := hstrictInterlComp.C_mul_right (inv_ne_zero hγ.ne')
-    rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hγ.ne', C_1, one_mul] at hscaled
-    exact hscaled
+    rwa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hγ.ne', C_1, one_mul] at hscaled
   simpa only [u, f, comp_assoc, show (1 - X : ℝ[X]).comp (1 - X) = X by simp,
     comp_X] using hstrictInterlComp'.comp_one_sub_X_of_natDegree_eq
       (by rw [huDegree, hfDegree])
@@ -416,8 +413,7 @@ private theorem jPolynomialRoot_eq_monicRoot
   have hroots : (jPolynomial m ε).roots =
       (shiftedJacobi (m - 1) ((ε : ℝ) + 1) 1).roots := by
     have h := congrArg Polynomial.roots heq
-    rw [Polynomial.roots_C_mul _ hscale.ne'] at h
-    exact h
+    rwa [Polynomial.roots_C_mul _ hscale.ne'] at h
   rw [jPolynomialRoot, RealRooted.orderedRoot, hroots]
   exact orderedRoot_shiftedJacobi_eq_monicRoot
     (m - 1) (by
@@ -512,8 +508,7 @@ theorem rPolynomial_exceptional_eval_mul_jPolynomial_derivative_pos
         fun j => hinter.2 j
       have hsMono : StrictMono s := by
         rw [Fin.strictMono_iff_lt_succ]
-        intro j
-        exact (hsLeft j).trans (hsRight j)
+        exact fun j => (hsLeft j).trans (hsRight j)
       have hrMono : StrictMono r := hJData.strictMono_orderedRoot
       have hsCross : ∀ (j k : Fin n), j < k → r j < s k.castSucc :=
         fun j k _ => (hsRight j).trans_le (hsMono.monotone (by
@@ -734,8 +729,7 @@ theorem rPolynomial_strictInterl_rPolynomial_of_lt
       · have hiEq : i.val = m - 1 := by lia
         rw [orderedRoot_finite_eq_one_of_val_eq
           m ε (m - 1) hm le_rfl i hiEq] at hpLePrev
-        rw [orderedRoot_finite_eq_one_of_val_eq m ε d hm hd i hiEq]
-        exact hpLePrev
+        rwa [orderedRoot_finite_eq_one_of_val_eq m ε d hm hd i hiEq]
     · intro i hi
       let k : Fin (m - 1) := ⟨i.val, by lia⟩
       have hqJ := (finiteRoot_interlacing_jPolynomialRoot m ε d hm hd).1 k

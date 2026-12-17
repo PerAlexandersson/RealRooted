@@ -80,8 +80,7 @@ theorem exists_phase_avoidsZeros_aswKarlinPhasedSineVector
     intro phase _
     have hnot :
         ¬ AswKarlinPhaseAvoidsZeros phase θ degree order blocks := by
-      intro havoid
-      exact hnone ⟨phase, havoid⟩
+      exact fun havoid => hnone ⟨phase, havoid⟩
     rw [AswKarlinPhaseAvoidsZeros] at hnot
     push Not at hnot
     rcases hnot with ⟨j, hj⟩
@@ -111,8 +110,7 @@ theorem exists_phase_mem_Ioo_avoidsZeros_aswKarlinPhasedSineVector
     intro phase hphase_mem
     have hnot :
         ¬ AswKarlinPhaseAvoidsZeros phase θ degree order blocks := by
-      intro havoid
-      exact hnone ⟨phase, hphase_mem, havoid⟩
+      exact fun havoid => hnone ⟨phase, hphase_mem, havoid⟩
     rw [AswKarlinPhaseAvoidsZeros] at hnot
     push Not at hnot
     rcases hnot with ⟨j, hj⟩

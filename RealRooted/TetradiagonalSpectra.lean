@@ -32,8 +32,7 @@ theorem IsPositivePivotReconstruction.isTotallyNonneg {d s t ell m u : ℕ → �
   obtain ⟨a, b, hab⟩ := (canonicalLowerSplitSucceeds_iff hm).mp hcanon
   rw [h.matrix_eq_threeBidiagonalProduction hab]
   apply Matrix.isTotallyNonneg_threeBidiagonalProduction
-  intro i
-  exact ⟨zero_le_one, hab.1 i, zero_le_one, hab.2.1 i, (h.1 i).le, zero_le_one⟩
+  exact fun i => ⟨zero_le_one, hab.1 i, zero_le_one, hab.2.1 i, (h.1 i).le, zero_le_one⟩
 
 /-- Reconstruction, the exact lower-split criterion and positive first lower
 bands imply strict adjacent interlacing, simple roots and root-disjointness.

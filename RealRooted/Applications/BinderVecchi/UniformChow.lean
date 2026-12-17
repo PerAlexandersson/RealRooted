@@ -172,8 +172,7 @@ theorem coeff_zero_transform_uniformPolynomial {r n : ℕ} (hr : 1 ≤ r) :
       Polynomial.X_dvd_iff.mp (X_dvd_sturmDerangementsExc (m + 1))
     rw [DerangementTransform.transform_C_mul, DerangementTransform.transform_X_pow]
     simp [DerangementTransform.polynomial, h0]
-  · intro h
-    exact absurd (mem_range.mpr (by lia)) h
+  · exact fun h => absurd (mem_range.mpr (by lia)) h
 
 /-- The constant coefficient of `A°(g_{r,n})` is `1`. -/
 theorem coeff_zero_eulerianTransform_uniformPolynomial {r n : ℕ} (hr : 1 ≤ r) :
@@ -185,8 +184,7 @@ theorem coeff_zero_eulerianTransform_uniformPolynomial {r n : ℕ} (hr : 1 ≤ r
     obtain ⟨m, rfl⟩ : ∃ m, j = m + 1 := ⟨j - 1, by lia⟩
     rw [EulerianTransform.transform_C_mul, EulerianTransform.transform_X_pow]
     simp [EulerianTransform.image]
-  · intro h
-    exact absurd (mem_range.mpr (by lia)) h
+  · exact fun h => absurd (mem_range.mpr (by lia)) h
 
 theorem chowUniform_ne_zero {r n : ℕ} (hr : 1 ≤ r) : chowUniform r n ≠ 0 := by
   intro h

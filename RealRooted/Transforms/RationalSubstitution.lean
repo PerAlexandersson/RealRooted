@@ -182,8 +182,7 @@ theorem rationalSubstitution_ne_zero {A B p : ℝ[X]} (hp : p ≠ 0)
         A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom).prod ≠ 0 := by
     apply Multiset.prod_ne_zero
     simp only [Multiset.mem_map, not_exists, not_and]
-    intro z _
-    exact hratio z
+    exact fun z _ => hratio z
   apply mul_ne_zero
       (C_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hpmap))
       hprod
@@ -207,8 +206,7 @@ private theorem complex_fiber_natDegree_ne_zero_of_im_ne_zero
   change F.natDegree = 0 at hdegree
   have hcoeff (n : ℕ) (hn : 0 < n) : F.coeff n = 0 := by
     apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    rw [hdegree]
-    exact hn
+    rwa [hdegree]
   have hBcoeff (n : ℕ) (hn : 0 < n) : B.coeff n = 0 := by
     have h := congrArg Complex.im (hcoeff n hn)
     simp [F] at h
@@ -257,8 +255,7 @@ private theorem splits_of_rationalSubstitution_splits
   have hpmap : p.map Complex.ofRealHom ≠ 0 :=
     (Polynomial.map_ne_zero_iff Complex.ofRealHom.injective).mpr hp
   have hzrootmap : (p.map Complex.ofRealHom).IsRoot z := by
-    rw [Polynomial.IsRoot.def, Polynomial.eval_map]
-    exact hzroot
+    rwa [Polynomial.IsRoot.def, Polynomial.eval_map]
   have hzmem : z ∈ (p.map Complex.ofRealHom).roots :=
     (Polynomial.mem_roots hpmap).mpr hzrootmap
   have hFmem : F ∈
@@ -277,8 +274,7 @@ private theorem splits_of_rationalSubstitution_splits
     have hmap := map_rationalSubstitution Complex.ofRealHom
       Complex.ofRealHom.injective A B p
     rw [← hmap] at hwHmap
-    rw [Polynomial.IsRoot.def, Polynomial.eval_map] at hwHmap
-    exact hwHmap
+    rwa [Polynomial.IsRoot.def, Polynomial.eval_map] at hwHmap
   have hwim : w.im = 0 :=
     im_eq_zero_of_aeval_eq_zero hH0 hH hwH
   have hcopmap : IsCoprime (A.map Complex.ofRealHom)
@@ -402,12 +398,10 @@ theorem natDegree_sub_C_mul_ne_zero_of_ne
       rw [hCBdegree] at hBzero
       rw [hBzero] at hlt
       exact (Nat.not_lt_zero _ hlt)
-    · rw [hCBdegree]
-      exact hlt
+    · rwa [hCBdegree]
   · rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt]
     · exact hA
-    · rw [hCBdegree]
-      exact hgt
+    · rwa [hCBdegree]
 
 /-! ## Quadratic rational substitution -/
 
@@ -548,8 +542,7 @@ theorem quadraticSubstitution_splits_and_roots_nonpos_iff
     have hxzero :
         (C p.leadingCoeff *
           (p.roots.map fun r => X - C r * (1 + C s * X) ^ 2).prod).eval x = 0 := by
-      rw [← hfactor]
-      exact hxroot
+      rwa [← hfactor]
     simp only [Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_multiset_prod] at hxzero
     have hprodzero := (mul_eq_zero.mp hxzero).resolve_left

@@ -95,8 +95,7 @@ theorem cayleyTransform_X_pow {n k : ℕ} (hk : k ≤ n) :
   · simp
   · intro j _ hj
     simp [coeff_X_pow, hj]
-  · intro hk'
-    exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)) hk'
+  · exact fun hk' => absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)) hk'
 
 /-- A polynomial of degree at most `n` as a sum of monomials. -/
 private theorem eq_sum_C_mul_X_pow {p : R[X]} {n : ℕ} (hp : p.natDegree ≤ n) :

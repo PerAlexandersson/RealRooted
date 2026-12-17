@@ -111,8 +111,7 @@ theorem bicoloredRow_splits {q : ℝ} (hq : 2 ≤ q) (n : ℕ) : (bicoloredRow q
     rw [natDegree_bicoloredRow]
     lia
   · refine Kurtz.coefficient_criterion ?_ ?_ ?_
-    · rw [natDegree_bicoloredRow]
-      exact hn
+    · rwa [natDegree_bicoloredRow]
     · intro i hi
       rw [natDegree_bicoloredRow] at hi
       rw [coeff_bicoloredRow]

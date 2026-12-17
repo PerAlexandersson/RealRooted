@@ -90,8 +90,7 @@ theorem rowPolynomial_mul_basisCoefficientMatrix {P : ℕ → ℝ[X]}
   · rw [coeff_rowPolynomial_mul_of_le M (basisCoefficientMatrix P) hji,
       coeff_basisTransform_rowPolynomial]
     have hsubset : Finset.Icc j i ⊆ Finset.range (i + 1) := by
-      intro k hk
-      exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hk).2)
+      exact fun k hk => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hk).2)
     rw [← Finset.sum_subset hsubset]
     · simp [basisCoefficientMatrix]
     · intro k hkrange hkIcc
@@ -183,8 +182,7 @@ theorem RowGeneratingFunctionsPF.mul_affineSubstitutionMatrix
 theorem affineSubstitutionMatrix_rightPreservesRowGeneratingFunctionsPF
     {a d : ℝ} (ha : 0 < a) (hd : 0 ≤ d) :
     RightPreservesRowGeneratingFunctionsPF (affineSubstitutionMatrix a d) := by
-  intro M hM
-  exact hM.mul_affineSubstitutionMatrix ha hd
+  exact fun M hM => hM.mul_affineSubstitutionMatrix ha hd
 
 /-- The falling-factorial basis has degree at most its index. -/
 theorem natDegree_fallingFactorialPolynomial_le (n : ℕ) :
@@ -212,8 +210,7 @@ theorem natDegree_risingFactorialPolynomial_le (μ : ℝ) (n : ℕ) :
       Polynomial.natDegree_prod_le _ _
     _ ≤ ∑ _i ∈ Finset.range n, 1 := by
       apply Finset.sum_le_sum
-      intro i _hi
-      exact le_of_eq (Polynomial.natDegree_X_add_C ((i : ℝ) * μ))
+      exact fun i _hi => le_of_eq (Polynomial.natDegree_X_add_C ((i : ℝ) * μ))
     _ = n := by simp
 
 /-- The Touchard basis has degree at most its index. -/
@@ -297,8 +294,7 @@ theorem RowGeneratingFunctionsPF.mul_touchardMatrix
 
 theorem touchardMatrix_rightPreservesRowGeneratingFunctionsPF :
     RightPreservesRowGeneratingFunctionsPF touchardMatrix := by
-  intro M hM
-  exact hM.mul_touchardMatrix
+  exact fun M hM => hM.mul_touchardMatrix
 
 /-- Coefficient matrix for the generalized rising-factorial basis. -/
 def risingFactorialMatrix (μ : ℝ) : LowerTriangularMatrix ℝ :=
@@ -324,8 +320,7 @@ theorem RowGeneratingFunctionsPF.mul_risingFactorialMatrix
 theorem risingFactorialMatrix_rightPreservesRowGeneratingFunctionsPF
     {μ : ℝ} (hμ : 0 < μ) :
     RightPreservesRowGeneratingFunctionsPF (risingFactorialMatrix μ) := by
-  intro M hM
-  exact hM.mul_risingFactorialMatrix hμ
+  exact fun M hM => hM.mul_risingFactorialMatrix hμ
 
 /-- Mao--Wang's Narayana coefficient matrix, whose row `n` generates
 `N_{n,m}`. -/
@@ -350,8 +345,7 @@ theorem RowGeneratingFunctionsPF.mul_narayanaMatrix
 
 theorem narayanaMatrix_rightPreservesRowGeneratingFunctionsPF (m : ℕ) :
     RightPreservesRowGeneratingFunctionsPF (narayanaMatrix m) := by
-  intro M hM
-  exact hM.mul_narayanaMatrix m
+  exact fun M hM => hM.mul_narayanaMatrix m
 
 /-- The one-step lower-triangular matrix factors covered by Mao--Wang's
 matrix-product criterion.  The falling-factorial coefficient matrix is kept
@@ -434,8 +428,7 @@ def RowGeneratingFunctionsHaveOnlyNonposRoots
 theorem RowGeneratingFunctionsPF.hasOnlyNonposRoots
     {A : LowerTriangularMatrix ℝ} (hA : RowGeneratingFunctionsPF A) :
     RowGeneratingFunctionsHaveOnlyNonposRoots A := by
-  intro i
-  exact (hA.row i).hasOnlyNonposRoots
+  exact fun i => (hA.row i).hasOnlyNonposRoots
 
 
 /-- Mao--Wang matrix-product criterion in the paper-facing root-location

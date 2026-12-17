@@ -70,8 +70,7 @@ theorem IsNullHomologous.symm (h : IsNullHomologous γ a b Ω)
     (hpv : ∀ z ∉ Ω, CauchyPVExistsAt γ a b κ[z] z) :
     IsNullHomologous γ b a Ω := by
   rw [isNullHomologous_iff] at h ⊢
-  intro z hz
-  exact windingNumber_eq_zero_symm (h z hz) (hpv z hz)
+  exact fun z hz => windingNumber_eq_zero_symm (h z hz) (hpv z hz)
 
 /-- Null-homology is preserved by reversing orientation in the ordinary avoided-pole case. If the
 curve lies in `Ω`, every exterior point is avoided, so the required principal values are ordinary
@@ -83,8 +82,7 @@ theorem IsNullHomologous.symm_of_avoidance (h : IsNullHomologous γ a b Ω)
   refine h.symm ?_
   intro z hz
   refine cauchyPVExistsAt_of_avoidance hcont ?_ (hint z hz)
-  intro t ht htz
-  exact hz (htz ▸ hγ t ht)
+  exact fun t ht htz => hz (htz ▸ hγ t ht)
 
 end Complex.Contour
 

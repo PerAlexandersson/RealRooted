@@ -97,8 +97,7 @@ theorem allComboMvRealStableOrZero_of_affine
     simpa using hG.C_mul β
   · have hscaled := (haffine (β / α)).C_mul α
     have hcoeff : α * (β / α) = β := by field_simp
-    rw [mul_add, ← mul_assoc, ← MvPolynomial.C_mul, hcoeff] at hscaled
-    exact hscaled
+    rwa [mul_add, ← mul_assoc, ← MvPolynomial.C_mul, hcoeff] at hscaled
 
 end
 

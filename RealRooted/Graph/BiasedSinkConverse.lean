@@ -76,13 +76,11 @@ private theorem frozenSinkWeight_outside (H : Finset V) (O : Orientation G) {v :
 private theorem frozenOutsideSinks_disjoint (H : Finset V) (O : Orientation G) :
     Disjoint H (frozenOutsideSinks G H O) := by
   rw [disjoint_left]
-  intro v hv hd
-  exact (mem_filter.mp hd).2.1 hv
+  exact fun v hv hd => (mem_filter.mp hd).2.1 hv
 
 private theorem frozenOutsideSinks_not_adj (H : Finset V) (O : Orientation G)
     {u v : V} (hu : u ∈ H) (hv : v ∈ frozenOutsideSinks G H O) : ¬ G.Adj u v := by
-  intro h
-  exact ((mem_filter.mp hv).2.2 u h).1 hu
+  exact fun h => ((mem_filter.mp hv).2.2 u h).1 hu
 
 private theorem frozenOutsideSinks_indep (H : Finset V) (O : Orientation G) :
     G.IsIndepSet (frozenOutsideSinks G H O : Set V) := by
@@ -160,8 +158,7 @@ private theorem frozenIndepPoly_star (c : V) (L : Finset V) (O : Orientation G)
   have hc : c ∉ L := fun hc => G.ne_of_adj (hL c hc) rfl
   have hf : L.filter (fun u => ¬ G.Adj c u) = ∅ := by
     apply filter_eq_empty_iff.mpr
-    intro u hu
-    exact not_not.mpr (hL u hu)
+    exact fun u hu => not_not.mpr (hL u hu)
   rw [weightedIndepPolyOn_insert G _ hc, hf, weightedIndepPolyOn_empty,
     weightedIndepPolyOn_indep G L _ hI, frozenSinkWeight_center G c L O hL, mul_one]
   have hprod : (∏ v ∈ L, (1 + C (biasedSinkWeight G
@@ -290,8 +287,7 @@ theorem clawFree_iff_biasedSinkPolynomial_splits :
   constructor
   · intro hG law
     exact biasedSinkPolynomial_splits G hG law _ (by intro v; exact ⟨zero_le_one, le_rfl⟩)
-  · intro h
-    exact clawFree_of_biasedSinkPolynomial_splits G (fun law _ => h law)
+  · exact fun h => clawFree_of_biasedSinkPolynomial_splits G (fun law _ => h law)
 
 /-- The ternary-bias characterization is equivalent to the unrestricted characterization. -/
 theorem clawFree_iff_ternary_biasedSinkPolynomial_splits :
@@ -299,8 +295,7 @@ theorem clawFree_iff_ternary_biasedSinkPolynomial_splits :
       (∀ d, law.prob d = 0 ∨ law.prob d = 1 / 2 ∨ law.prob d = 1) →
         (biasedSinkPolynomial G law (fun _ => 1)).Splits := by
   constructor
-  · intro hG law _
-    exact (clawFree_iff_biasedSinkPolynomial_splits G).mp hG law
+  · exact fun hG law _ => (clawFree_iff_biasedSinkPolynomial_splits G).mp hG law
   · exact clawFree_of_biasedSinkPolynomial_splits G
 
 /-- Mixing an arbitrary orientation law with unbiased orientations moves into the interior. -/
@@ -365,8 +360,7 @@ theorem biasedSinkPolynomial_splits_of_interior
     dsimp only [p, biasedSinkPolynomial]
     simp only [thinnedIndicatorPolynomial_one, indicatorPolynomial_eval_map]
     apply tendsto_finsetSum
-    intro f _
-    exact ((Complex.continuous_ofReal.tendsto _).comp (hmass f)).mul_const _
+    exact fun f _ => ((Complex.continuous_ofReal.tendsto _).comp (hmass f)).mul_const _
   rcases Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le hdeg
     (fun n => Or.inr (hp n)) heval with hz | hs
   · have h1 := biasedSinkPolynomial_eval_one G law (fun _ => 1)
@@ -379,8 +373,7 @@ theorem clawFree_iff_interior_biasedSinkPolynomial_splits :
     ClawFree G ↔ ∀ law : OrientationLaw G, (∀ d, law.prob d ∈ Set.Ioo 0 1) →
       (biasedSinkPolynomial G law (fun _ => 1)).Splits := by
   constructor
-  · intro hG law _
-    exact (clawFree_iff_biasedSinkPolynomial_splits G).mp hG law
+  · exact fun hG law _ => (clawFree_iff_biasedSinkPolynomial_splits G).mp hG law
   · intro h
     apply (clawFree_iff_biasedSinkPolynomial_splits G).mpr
     exact biasedSinkPolynomial_splits_of_interior G h

@@ -34,10 +34,8 @@ theorem isMultiplierSequence_iff_jensenPolynomial_isPF
     IsMultiplierSequence gamma ↔
       ∀ n : ℕ, IsPFPolynomial (jensenPolynomial n gamma) := by
   constructor
-  · intro hmult n
-    exact (finitePolyaSchur_nonneg hgamma).1 (hmult.finite n)
-  · intro hjensen n
-    exact (finitePolyaSchur_nonneg hgamma).2 (hjensen n)
+  · exact fun hmult n => (finitePolyaSchur_nonneg hgamma).1 (hmult.finite n)
+  · exact fun hjensen n => (finitePolyaSchur_nonneg hgamma).2 (hjensen n)
 
 /-- The PF and real-rootedness-preserving conventions agree precisely for
 pointwise nonnegative infinite sequences. -/

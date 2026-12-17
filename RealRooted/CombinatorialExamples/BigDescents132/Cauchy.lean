@@ -1708,8 +1708,7 @@ private theorem Brect_real_cut_jump (σ : ℝ) (n : ℕ) {a b : ℝ}
         exact mul_ne_zero (pow_ne_zero (n + 2) (Real.exp_pos x).ne') hsr.ne'
     have hc := intervalIntegral.integral_comp_mul_deriv' (f := Real.exp) (f' := Real.exp) (g := gR)
       (fun x _ => Real.hasDerivAt_exp x) Real.continuous_exp.continuousOn hgR_cont
-    rw [Real.exp_log (fr1_pos σ), Real.exp_log (fr2_pos σ)] at hc
-    exact hc
+    rwa [Real.exp_log (fr1_pos σ), Real.exp_log (fr2_pos σ)] at hc
   rw [hsub_r, mul_assoc]; unfold ireal
   have hpi := Real.pi_pos.ne'; have hfu := (fu_pos σ).ne'
   have hcoeff : (1 / fu σ : ℝ) = 2 * Real.pi * (1 / (2 * Real.pi * fu σ)) := by

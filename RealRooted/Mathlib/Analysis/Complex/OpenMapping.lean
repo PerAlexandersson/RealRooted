@@ -124,8 +124,7 @@ theorem exists_neg_self_div_im_pos_of_mem_nhds
     rw [this] at htH
     exact hwne htH.symm
   refine ⟨t, htS.1, hAt, hBt, ?_⟩
-  rw [htH]
-  exact hwim
+  rwa [htH]
 
 /-- If `A` is nonzero and vanishes at zero while `B` does not vanish there,
 then every neighborhood of zero contains a point where `-B / A` lies in the

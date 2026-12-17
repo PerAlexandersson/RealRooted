@@ -259,8 +259,7 @@ theorem PosCert.check_of_reconstruction {c : PosCert} {p result : IntPoly} {lo h
       decide (c.coeffs ≠ []) && c.coeffs.all (fun a => decide (0 < a)) &&
       (IntPoly.scale c.scale p).eqCheck result) = true) : c.check p lo hi = true := by
   dsimp only [PosCert.check, intervalData] at he ⊢
-  rw [he]
-  exact h
+  rwa [he]
 
 /-- A checked positive expansion is strictly positive on the entire closed interval. -/
 theorem PosCert.check_sound {c : PosCert} {p : IntPoly} {lo hi : QNum}
@@ -273,8 +272,7 @@ theorem PosCert.check_sound {c : PosCert} {p : IntPoly} {lo hi : QNum}
     obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
     exact_mod_cast (of_decide_eq_true (List.all_eq_true.mp hc b hb) : 0 < b)
   have hm : c.coeffs.map (fun a : ℤ => (a : ℝ)) ≠ [] := by
-    intro hm
-    exact hne (List.map_eq_nil_iff.mp hm)
+    exact fun hm => hne (List.map_eq_nil_iff.mp hm)
   have hp := bernsteinEval_pos_on_interval hm hc' hlo hhi hlt hx
   have hid := congrArg (Polynomial.eval x) (eqCheck_sound he)
   change (IntPoly.scale c.scale p).eval x = _ at hid
@@ -479,8 +477,7 @@ theorem PosCert.check_sound {c : PosCert} {f : IntPoly2} {tlo thi lo hi : QNum}
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
     exact IntPoly.posOn_sound (List.all_eq_true.mp hc p hp) ht
   have hm : c.coeffs.map (fun p : IntPoly => p.eval t) ≠ [] := by
-    intro hm
-    exact hne (List.map_eq_nil_iff.mp hm)
+    exact fun hm => hne (List.map_eq_nil_iff.mp hm)
   have hp := bernsteinEval_pos_on_interval hm hc' hlo hhi hlt hy
   have hid := eqCheck_sound he t y
   rw [eval_smul, eval_bernsteinList] at hid

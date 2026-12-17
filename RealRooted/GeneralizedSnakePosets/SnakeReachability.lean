@@ -680,8 +680,7 @@ theorem snakeElementReachable_replicate_R_colCode_rowCode_eq_true_iff
     have hle := snakeReachableFuel_le hreach
     simp [snakeRowCode, snakeColCode] at hle
     lia
-  · intro hcr
-    exact snakeElementReachable_replicate_R_colCode_rowCode_of_lt hcr hr
+  · exact fun hcr => snakeElementReachable_replicate_R_colCode_rowCode_of_lt hcr hr
 
 /-- All-`L` row-to-column reachability is exactly the strict index inequality. -/
 theorem snakeElementReachable_replicate_L_rowCode_colCode_eq_true_iff
@@ -694,8 +693,7 @@ theorem snakeElementReachable_replicate_L_rowCode_colCode_eq_true_iff
     rw [snakeElementReachable_rowCode_colCode_eq_false_of_le
       (w := List.replicate n SnakeLetter.L) (Nat.le_of_not_gt hnot)] at hreach
     cases hreach
-  · intro hrc
-    exact snakeElementReachable_replicate_L_rowCode_colCode_of_lt hrc hc
+  · exact fun hrc => snakeElementReachable_replicate_L_rowCode_colCode_of_lt hrc hc
 
 /-- In an all-`R` word, a column fails to reach a row exactly when the row is
 weakly below the column. -/

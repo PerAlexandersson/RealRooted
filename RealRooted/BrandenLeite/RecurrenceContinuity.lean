@@ -44,8 +44,7 @@ theorem tendsto_of_finite_coefficient_recurrence
       apply tendsto_finsetSum
       intro k hk
       apply tendsto_finsetSum
-      intro j hj
-      exact (ha n i k j).mul (ih (n - k) (Nat.lt_succ_of_le (Nat.sub_le n k)) (i - j))
+      exact fun j hj => (ha n i k j).mul (ih (n - k) (Nat.lt_succ_of_le (Nat.sub_le n k)) (i - j))
 
 /-- Coefficients governed by the formal negative-power differential recurrence
 vary continuously with the real exponent and the denominator coefficients.

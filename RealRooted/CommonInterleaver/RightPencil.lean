@@ -52,8 +52,7 @@ theorem succDegree_odd_roots_gt_count_sub_iff_eval_mul_neg
     (Odd (((f.roots.filter (x < ·)).card : ℤ) -
         (g.roots.filter (x < ·)).card) ↔ f.eval x * g.eval x < 0) := by
   have hfx_eval : f.eval x ≠ 0 := by
-    intro hfx
-    exact hxf (by simpa [Polynomial.IsRoot.def] using hfx)
+    exact fun hfx => hxf (by simpa [Polynomial.IsRoot.def] using hfx)
   exact (succDegree_odd_roots_gt_count_sub_iff_exists_pos_isRoot_add_right
     hf_pos hg_pos hfg hdeg hf_split hxf hxg).trans
     (exists_pos_isRoot_add_right_iff_eval_mul_neg hfx_eval)
@@ -74,11 +73,9 @@ theorem succDegree_eval_mul_pos_of_not_odd_roots_gt_count_sub
       ((succDegree_odd_roots_gt_count_sub_iff_eval_mul_neg
         hf_pos hg_pos hfg hdeg hf_split hxf hxg).mpr hneg)
   have hfx_eval : f.eval x ≠ 0 := by
-    intro hfx
-    exact hxf (by simpa [Polynomial.IsRoot.def] using hfx)
+    exact fun hfx => hxf (by simpa [Polynomial.IsRoot.def] using hfx)
   have hgx_eval : g.eval x ≠ 0 := by
-    intro hgx
-    exact hxg (by simpa [Polynomial.IsRoot.def] using hgx)
+    exact fun hgx => hxg (by simpa [Polynomial.IsRoot.def] using hgx)
   have hprod_ne : f.eval x * g.eval x ≠ 0 := mul_ne_zero hfx_eval hgx_eval
   exact lt_of_le_of_ne (le_of_not_gt hnot_neg) hprod_ne.symm
 

@@ -434,8 +434,7 @@ theorem hasStableRankOneRepresentation_of_range_stableOrZero
       push Not at h
       apply hzero
       apply LinearMap.ext
-      intro f
-      exact h f
+      exact fun f => h f
     obtain ⟨f₀, hf₀⟩ := hex
     let P := T f₀
     have hP : MvUpperHalfPlaneStable P := (hT f₀).resolve_left hf₀

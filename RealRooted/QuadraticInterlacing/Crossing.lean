@@ -102,8 +102,7 @@ theorem quadraticInterlacingPencil_card_roots_gt_eq_of_no_crossing
   · intro μ hμ
     rw [hdegree μ hμ, hdegree μ₀ ⟨le_rfl, hμ₀μ₁⟩]
   · exact hsplits
-  · intro μ hμ hroot
-    exact hno μ hμ ((quadraticParameterEvaluation_isRoot_iff F G H r μ).2 hroot)
+  · exact fun μ hμ hroot => hno μ hμ ((quadraticParameterEvaluation_isRoot_iff F G H r μ).2 hroot)
   · intro μ hμ ρ hρ
     obtain ⟨ε, hε, hlocal⟩ :=
       exists_eps_forall_quadraticInterlacingPencil_root_count_le_near
@@ -234,8 +233,7 @@ private theorem eval_mul_derivative_pos_of_root_count_eq
     have heq :
         (p.eval r * e) * (q.derivative.eval r * e) =
           p.eval r * q.derivative.eval r * (e * e) := by ring
-    rw [heq, heSq, mul_one] at hprod0
-    exact hprod0
+    rwa [heq, heSq, mul_one] at hprod0
   exact hprod
 
 /-- An exact downward chamber jump forces a nonnegative tangent residue at the
@@ -316,8 +314,7 @@ theorem quadraticInterlacingTangent_residue_nonneg_of_exact_crossing
       exact hnoRight b ⟨hab, hbμR.le⟩
         ((quadraticParameterEvaluation_isRoot_iff F G H r b).2 hbr)
     have hbNotMem : r ∉ (Q b).roots := by
-      intro hmem
-      exact hbNotRoot (Polynomial.isRoot_of_mem_roots hmem)
+      exact fun hmem => hbNotRoot (Polynomial.isRoot_of_mem_roots hmem)
     have hprod := eval_mul_derivative_pos_of_root_count_eq
       (hsplits b hbIcc) (hpos b hbIcc) (hsplits a haIcc) (hpos a haIcc)
       (hsimple a haIcc) hroot hbNotMem hbCount
@@ -538,8 +535,7 @@ private theorem quadraticParameterEvaluation_positiveRootCount_le_one_of_mul_neg
   have htrail : p.trailingCoeff = H.eval r := by
     rw [trailingCoeff_eq_coeff_zero]
     · exact (quadraticParameterEvaluation_end_coeffs F G H r).1
-    · rw [(quadraticParameterEvaluation_end_coeffs F G H r).1]
-      exact hHne
+    · rwa [(quadraticParameterEvaluation_end_coeffs F G H r).1]
   have hodd : Odd p.signVariations := by
     rw [← Nat.not_even_iff_odd]
     intro heven
@@ -699,8 +695,7 @@ theorem quadraticInterlacingPencil_one_positive_crossing_exact_drop
     hFpos hGpos hHpos hFG hGH hrF hrG hrH
   have hbudget : q.roots.count a ≤
       (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    rw [hsum]
-    exact hbudget0
+    rwa [hsum]
   have hFleH : (F.roots.filter (r < ·)).card ≤
       (H.roots.filter (r < ·)).card := by
     have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1
@@ -847,8 +842,7 @@ theorem quadraticInterlacingPencil_two_positive_crossings_exact_drop
     hFpos hGpos hHpos hFG hGH hrF hrG hrH
   have hbudget : q.roots.count a + q.roots.count b ≤
       (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    rw [hsum]
-    exact hbudget0
+    rwa [hsum]
   have hFleH : (F.roots.filter (r < ·)).card ≤
       (H.roots.filter (r < ·)).card := by
     have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1

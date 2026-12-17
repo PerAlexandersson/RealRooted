@@ -460,8 +460,7 @@ theorem exists_strict_right_root_of_X_mul_of_no_common
     (hno : ∀ r, g.IsRoot r → ¬ (X * f).IsRoot r) :
     ∃ uR, (X * f).IsRoot uR ∧ ∀ r ∈ g.roots, r < uR := by
   refine ⟨0, by simp [Polynomial.IsRoot.def], ?_⟩
-  intro r hr
-  exact roots_strictly_neg_of_nonneg_of_no_common_right_pair hg_ne hgnn hno r hr
+  exact fun r hr => roots_strictly_neg_of_nonneg_of_no_common_right_pair hg_ne hgnn hno r hr
 
 /-- Convenience form of `exists_strict_right_root_of_X_mul_of_no_common` from
 no common roots of `(g, f)` and `¬ g.IsRoot 0`. -/

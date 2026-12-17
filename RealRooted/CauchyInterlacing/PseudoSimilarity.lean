@@ -62,8 +62,7 @@ private theorem exists_orthonormal_range (H : Matrix (Fin N) (Fin K) 𝕜) :
     constructor
     · rintro ⟨y, rfl⟩
       exact (b.repr.symm y).property
-    · intro hx
-      exact ⟨b.repr ⟨x, hx⟩, congrArg Subtype.val (b.repr.symm_apply_apply ⟨x, hx⟩)⟩
+    · exact fun hx => ⟨b.repr ⟨x, hx⟩, congrArg Subtype.val (b.repr.symm_apply_apply ⟨x, hx⟩)⟩
 
 /-- The two projection identities needed from the Moore–Penrose inverse. -/
 private theorem moorePenroseMatrix_projection (H : Matrix (Fin N) (Fin K) 𝕜) :

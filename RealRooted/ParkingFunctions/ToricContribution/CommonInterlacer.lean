@@ -69,8 +69,7 @@ Xiao's Conjecture 4.2. -/
 theorem normalizedRPolynomialRow_isInterlacingSeq (m ε : ℕ) :
     IsInterlacingSeq (normalizedRPolynomialRow m ε) := by
   apply isInterlacingSeq_reverseOffsetRow
-  intro d e hde he
-  exact normalizedRPolynomial_strictInterl_of_lt m ε d e (by lia) hde he
+  exact fun d e hde he => normalizedRPolynomial_strictInterl_of_lt m ε d e (by lia) hde he
 
 /-- The terminating Jacobi polynomial is a common left interlacer of every
 parity-normalized toric-contribution polynomial. -/

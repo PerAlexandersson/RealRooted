@@ -86,8 +86,7 @@ private theorem iteratedDeriv_polyBasis_zero {n : ℕ} (A : Matrix (Fin n) (Fin 
     · intro k _ hk
       have hne : r ≠ k.1 := fun h ↦ hk (Fin.ext h.symm)
       simp [hne]
-    · intro hmem
-      exact absurd (Finset.mem_univ _) hmem
+    · exact fun hmem => absurd (Finset.mem_univ _) hmem
   · refine Finset.sum_eq_zero fun k _ ↦ ?_
     have hne : r ≠ k.1 := fun h ↦ hr (h ▸ k.isLt)
     simp [hne]

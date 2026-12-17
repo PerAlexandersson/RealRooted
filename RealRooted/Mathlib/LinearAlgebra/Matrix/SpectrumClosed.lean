@@ -68,8 +68,7 @@ theorem tendsto_charpoly_coeff {n : ℕ}
       apply Polynomial.coeff_eq_zero_of_natDegree_lt
       have hdeg : A.charpoly.natDegree = n := by
         simpa only [Fintype.card_fin] using A.charpoly_natDegree_eq_dim
-      rw [hdeg]
-      exact hni
+      rwa [hdeg]
     simp_rw [hzero]
     exact tendsto_const_nhds
 

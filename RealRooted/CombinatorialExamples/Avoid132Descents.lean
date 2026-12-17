@@ -446,8 +446,7 @@ private lemma exists_decompPiece {m k : ℕ} {L : List ℕ} (hL : L ∈ Xs (m + 
       rw [← hdes, ldes_append_cons hs, hds, ldes_cons_top ht]
       have : (t = []) ↔ t.length = 0 := List.length_eq_zero_iff.symm
       simp only [this]
-    · rw [← lavoid_map_add t.length, hss]
-      exact havs
+    · rwa [← lavoid_map_add t.length, hss]
   · simp only [combineBlocks]
     rw [hss]
 
@@ -692,8 +691,7 @@ private lemma descents_eq_descentCount {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     obtain ⟨-, h, hlt⟩ := hi
     rw [List.mem_descentSet]
     exact ⟨by simpa using h, by simpa using hlt⟩
-  · intro a _ b _ h
-    exact Fin.ext h
+  · exact fun a _ b _ h => Fin.ext h
   · intro i hi
     rw [List.mem_descentSet] at hi
     obtain ⟨h, hlt⟩ := hi

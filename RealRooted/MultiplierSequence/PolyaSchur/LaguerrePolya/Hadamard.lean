@@ -27,8 +27,7 @@ namespace RealRooted
 private theorem isLaguerrePolya_eval_map {p : ℝ[X]} (hp : p.Splits) :
     IsLaguerrePolya (fun z => (p.map ofRealHom).eval z) := by
   apply IsLaguerrePolya.of_forall_approx
-  intro R ε hε
-  exact ⟨p, Or.inr hp, fun _ _ => by simpa using hε⟩
+  exact fun R ε hε => ⟨p, Or.inr hp, fun _ _ => by simpa using hε⟩
 
 private theorem isLaguerrePolya_one : IsLaguerrePolya (fun _ : ℂ => 1) := by
   simpa using isLaguerrePolya_eval_map (p := 1) Splits.one

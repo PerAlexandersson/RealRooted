@@ -367,8 +367,7 @@ theorem natDegree_wronskian_le_two_mul_sub_two_of_sameDegree
   have hlt : (wronskian p q).natDegree < 2 * n - 1 := by
     apply (natDegree_lt_iff_degree_lt hW).2
     rw [wronskian]
-    rw [degree_eq_natDegree hleft0, hleftdeg] at hltdeg
-    exact hltdeg
+    rwa [degree_eq_natDegree hleft0, hleftdeg] at hltdeg
   lia
 
 /-- If the left polynomial has degree one larger, the top Wronskian

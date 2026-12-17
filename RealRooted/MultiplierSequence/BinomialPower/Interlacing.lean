@@ -108,8 +108,7 @@ theorem strictInterl_binomialPowerPolynomial_succ {γ : ℝ} (hγ : 2 ≤ γ) (n
         twoSidedJensenPolynomial d (reciprocalFactorialPower s) (reciprocalFactorialPower s) := by
     rw [schurSzegoComp_comm]
     apply schurSzegoComp_jensenPolynomial_eq_diagonalOperator_of_natDegree_le
-    rw [natDegree_reverse_factorialJensenPolynomial]
-    exact hd
+    rwa [natDegree_reverse_factorialJensenPolynomial]
   rw [hidentity n (by lia), hidentity (n + 1) le_rfl] at hcomp
   have hγeq : γ = s + 1 := by dsimp [s]; ring
   rw [hγeq, binomialPowerPolynomial_add_one_eq, binomialPowerPolynomial_add_one_eq]

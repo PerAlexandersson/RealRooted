@@ -176,8 +176,7 @@ theorem IsPFPolynomial.secondOrderRayOperator_of_constDerivative_eq_zero
     IsPFPolynomial (secondOrderRayOperator a b 0 d f p) := by
   have hpres := hp.secondOrderPFOperator_of_discrim_nonneg
     (A := f) (B := d) (C₀ := b) (E := a) hf hb hd ha (by nlinarith)
-  rw [secondOrderPFOperator_eq_secondOrderRayOperator] at hpres
-  exact hpres
+  rwa [secondOrderPFOperator_eq_secondOrderRayOperator] at hpres
 
 /-- The sharp root-sum estimate used at a point in a fixed input-root gap.
 
@@ -495,8 +494,7 @@ private theorem derivative_sub_ratio_root_weight_nonneg {p g : ℝ[X]}
     apply Finset.single_le_sum
       (f := fun s ↦ p.eval s / g.derivative.eval s)
       (s := g.roots.toFinset)
-    · intro s hs
-      exact hres_nonneg s (Multiset.mem_toFinset.mp hs)
+    · exact fun s hs => hres_nonneg s (Multiset.mem_toFinset.mp hs)
     · exact hr
   have hone : beta *
       (∑ s ∈ g.roots.toFinset,
@@ -584,8 +582,7 @@ private theorem weighted_rootDeletionSum_strictInterl {g : ℝ[X]}
       (IsKreinSummand.ne_zero_and_splits
         (Or.inr ⟨r, hfactor.symm⟩) hg0 hgs).2
     have hs := strictInterl_self_X_sub_C_mul hq0 hqs r
-    rw [hfactor] at hs
-    exact hs
+    rwa [hfactor] at hs
   · intro ap hap
     rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
     exact hg_pos.divByMonic_X_sub_C
@@ -672,8 +669,7 @@ theorem derivative_sub_leadingCoeffRatio_degree_leadingCoeff {p g : ℝ[X]}
     simpa [h] using natDegree_sub_le_of_le hderdeg hscaleddeg
   have hnat : h.natDegree = p.natDegree := le_antisymm hupper hlower
   refine ⟨hnat, ?_⟩
-  rw [leadingCoeff, hnat]
-  exact hcoeff
+  rwa [leadingCoeff, hnat]
 
 /-! ## Repeated-root closure -/
 
@@ -798,8 +794,7 @@ private theorem derivative_sub_leadingCoeffRatio_interl_of_natDegree_ne_zero
   let G : ℕ → ℝ[X] := fun M ↦ iterateTDeriv (-(delta M)) g.natDegree g
   let H : ℕ → ℝ[X] := fun M ↦ (G M).derivative - C beta * P M
   let H₀ : ℝ[X] := g.derivative - C beta * p
-  have hlead_pos : 0 < lead := by
-    exact mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
+  have hlead_pos : 0 < lead := mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
   have hdelta_pos (M : ℕ) : 0 < delta M := by positivity
   have hdelta : Tendsto delta atTop (nhds 0) := by
     simpa [delta, one_div] using

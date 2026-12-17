@@ -123,11 +123,9 @@ theorem strictInterl_of_wronskian_eval_nonneg {f g : ℝ[X]}
       have hg_deg_pos : 0 < g.natDegree :=
         natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hg_pos.ne_zero hrg)
       have hf₁_splits : (f /ₘ (X - C r)).Splits := by
-        rw [← splits_X_sub_C_mul_iff (a := r), hf_factor]
-        exact hf_splits
+        rwa [← splits_X_sub_C_mul_iff (a := r), hf_factor]
       have hg₁_splits : (g /ₘ (X - C r)).Splits := by
-        rw [← splits_X_sub_C_mul_iff (a := r), hg_factor]
-        exact hg_splits
+        rwa [← splits_X_sub_C_mul_iff (a := r), hg_factor]
       have hmult₁ : ∀ s, (f /ₘ (X - C r)).rootMultiplicity s ≤
           (g /ₘ (X - C r)).rootMultiplicity s + 1 := by
         intro s

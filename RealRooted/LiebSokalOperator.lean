@@ -373,8 +373,7 @@ theorem isMultiaffine_applyNegDifferential
   unfold applyNegDifferential
   rw [MvPolynomial.sum_def]
   apply MvPolynomial.IsMultiaffine.sum
-  intro d _
-  exact (isMultiaffine_applyMonomialDifferential hG d).C_mul _
+  exact fun d _ => (isMultiaffine_applyMonomialDifferential hG d).C_mul _
 
 /-- A paired coordinate contraction preserves multiaffineness. -/
 theorem isMultiaffine_contractVariables

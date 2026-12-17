@@ -85,8 +85,7 @@ theorem degreeOf_algebraicSymbol_inr_le
               · simp
               · intro j hj hji
                 rw [degreeOf_X_pow_of_ne]
-                intro hij
-                exact hji (Sum.inr_injective hij).symm
+                exact fun hij => hji (Sum.inr_injective hij).symm
               · simp
         _ ≤ κ i := Nat.sub_le _ _
     exact (degreeOf_mul_le _ _ _).trans

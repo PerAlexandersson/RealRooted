@@ -98,8 +98,7 @@ theorem isRoot_lt_of_second_order_ode {p a b : ℝ[X]} {lam L U r : ℝ}
   let H : ℝ[X] := C 2 * a * p.derivative + b * p
   have hHr : H.eval r < 0 := by
     simp only [H, eval_add, eval_mul, eval_C]
-    rw [Polynomial.IsRoot.def.mp hr, mul_zero, add_zero]
-    exact hroot_sign
+    rwa [Polynomial.IsRoot.def.mp hr, mul_zero, add_zero]
   have hHU : 0 < H.eval U := by
     simpa only [H, eval_add, eval_mul, eval_C] using hU_sign
   obtain ⟨s, hs, hHs⟩ := intermediate_value_Icc hrU H.continuous.continuousOn
@@ -157,8 +156,7 @@ theorem isRoot_lt_of_second_order_ode_of_leadingCoeff_pos
     lia
   have hr_mem : r ∈ p.roots := (mem_roots hp_ne).mpr hr
   have hcount : p.roots.count r = 1 := by
-    rw [count_roots]
-    exact hmult
+    rwa [count_roots]
   have hder_pos : 0 < p.derivative.eval r := by
     rw [hp.eval_derivative_at_root_of_roots_count_one r hr_mem hcount]
     apply mul_pos hpos
@@ -205,8 +203,7 @@ theorem roots_lt_of_second_order_ode {p a b : ℝ[X]} {lam L U : ℝ}
   obtain ⟨s, hsroot, hsmax_mem⟩ :=
     exists_rightmost_root_of_isRealRooted hp_ne hp hdeg
   have hsmax : ∀ t, p.IsRoot t → t ≤ s := by
-    intro t ht
-    exact hsmax_mem t ((mem_roots hp_ne).mpr ht)
+    exact fun t ht => hsmax_mem t ((mem_roots hp_ne).mpr ht)
   have hrs : r ≤ s := hsmax r hr
   have hsU : s ≤ U := hroots_le s hsroot
   by_contra hrL

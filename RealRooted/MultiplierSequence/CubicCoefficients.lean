@@ -179,8 +179,7 @@ theorem cubicKernel_pow_coeff_coeff (N p n k : ℕ) (w : ℝ) :
         rw [← C_eq_natCast (N.choose i), coeff_C_mul, coeff_C_mul_X_pow,
           ite_eq_right (by lia : k ≠ n - i), mul_zero]
       · simp [hin]
-    · intro hmem
-      exact (hmem (Finset.mem_range.mpr (by lia))).elim
+    · exact fun hmem => (hmem (Finset.mem_range.mpr (by lia))).elim
   · rw [ite_eq_right hk]
     refine Finset.sum_eq_zero ?_
     intro i hi

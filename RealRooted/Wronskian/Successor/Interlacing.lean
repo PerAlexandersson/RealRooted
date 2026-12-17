@@ -49,8 +49,7 @@ private lemma roots_nodup_of_strictMono_isRoot {n : ℕ} {p : ℝ[X]}
     (hx_mono : StrictMono x) (hx_root : ∀ k, p.IsRoot (x k)) : p.roots.Nodup := by
   have hx_sub : Finset.image x Finset.univ ⊆ p.roots.toFinset := by
     rw [Finset.image_subset_iff]
-    intro k _
-    exact Multiset.mem_toFinset.mpr (mem_roots'.mpr ⟨hp_ne, hx_root k⟩)
+    exact fun k _ => Multiset.mem_toFinset.mpr (mem_roots'.mpr ⟨hp_ne, hx_root k⟩)
   have hx_card : n ≤ p.roots.toFinset.card := by
     calc n = (Finset.image x Finset.univ).card := by
             rw [Finset.card_image_of_injective _ hx_mono.injective, Finset.card_univ,

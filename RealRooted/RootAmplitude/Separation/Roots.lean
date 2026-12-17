@@ -35,8 +35,7 @@ theorem roots_nodup_of_rootSeq_lt {p : ℝ[X]}
       = p.roots.map (fun r => -r) := by
     rw [SortedRoots.rootMags, Multiset.sort_eq]
   have hmap : (p.roots.map (fun r : ℝ => -r)).Nodup := by
-    rw [← hcoe, Multiset.coe_nodup]
-    exact hlist
+    rwa [← hcoe, Multiset.coe_nodup]
   exact (Multiset.nodup_map_iff_of_injective neg_injective).mp hmap
 
 /-- The canonical finite amplitude is the corresponding product over all
@@ -52,8 +51,7 @@ theorem amplitude_rootSeq_eq_prod_roots {p : ℝ[X]} (hnd : p.roots.Nodup)
   · intro j hj
     rw [Finset.mem_erase, Finset.mem_range] at hj
     refine Finset.mem_erase.mpr ⟨?_, ?_⟩
-    · intro heq
-      exact hj.1 (SortedRoots.rootSeq_injOn p hnd hj.2 hk (neg_inj.mp heq))
+    · exact fun heq => hj.1 (SortedRoots.rootSeq_injOn p hnd hj.2 hk (neg_inj.mp heq))
     · exact Multiset.mem_toFinset.mpr (SortedRoots.rootSeq_mem p hj.2)
   · intro a ha b hb hab
     rw [Finset.mem_erase, Finset.mem_range] at ha hb

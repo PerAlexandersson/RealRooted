@@ -40,9 +40,7 @@ private lemma factor_bound {r z : ℂ} (hr : 0 < r.im) (hz : z.im ≤ 0) :
   have hp : 0 < 2 * (1 + ‖r‖) := by positivity
   rw [div_mul_eq_mul_div, div_le_iff₀ hp]
   have := norm_nonneg z
-  rcases le_total ‖z‖ (2 * ‖r‖ + 1) with h | h
-  · nlinarith
-  · nlinarith
+  rcases le_total ‖z‖ (2 * ‖r‖ + 1) with h | h <;> nlinarith
 
 /-- Product version of `factor_bound` over upper-half-plane points. -/
 private lemma prod_bound (z : ℂ) (hz : z.im ≤ 0) (s : Multiset ℂ)

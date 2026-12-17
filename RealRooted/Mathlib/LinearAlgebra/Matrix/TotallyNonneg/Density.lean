@@ -145,8 +145,7 @@ theorem IsTotallyNonneg.rank_add_le_rank_tnRankIter {n s k : ℕ}
         have hstep : Matrix.tnRankStep k B = B := by
           simp [Matrix.tnRankStep, hdef]
         simp only [Matrix.tnRankIter]
-        rw [hstep, hfull]
-        exact hs
+        rwa [hstep, hfull]
 
 /-- A canonical nonsingular approximation obtained by iterating exactly the
 rank deficiency many conditional steps. -/
@@ -198,11 +197,9 @@ theorem det_ne_zero_of_rank_eq_card {n : ℕ}
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
       (f := A.mulVecLin) rfl).mpr hsurj
   have hinj' : Function.Injective A.mulVec := by
-    rw [← Matrix.coe_mulVecLin]
-    exact hinj
+    rwa [← Matrix.coe_mulVecLin]
   have hunit : IsUnit A := Matrix.mulVec_injective_iff_isUnit.mp hinj'
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] at hunit
-  exact hunit
+  rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] at hunit
 
 /-- Every canonical totally nonnegative approximant is nonsingular. -/
 theorem IsTotallyNonneg.det_nonsingularTNApprox_ne_zero {n k : ℕ}

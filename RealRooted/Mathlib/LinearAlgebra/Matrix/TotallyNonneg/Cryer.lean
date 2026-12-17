@@ -221,8 +221,7 @@ theorem nonneg_of_isTotallyNonneg_trailing
         simpa [hzeroi] using hrows.monotone (Fin.zero_le i)
       let rows' : Fin (n + 1) → Fin N := fun i => (rows i).pred (hrows_ne_zero i)
       have hrows' : StrictMono rows' := by
-        intro i j hij
-        exact Fin.pred_lt_pred_iff.mpr (hrows hij)
+        exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)
       have heq : A.submatrix rows (fun j => (cols j).succ) =
           (A.submatrix Fin.succ Fin.succ).submatrix rows' cols := by
         ext i j

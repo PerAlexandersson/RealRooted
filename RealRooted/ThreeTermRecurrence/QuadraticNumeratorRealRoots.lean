@@ -68,11 +68,9 @@ theorem le_card_real_roots {s v : ℝ} (hs : 0 < s) (hv : v ≠ s) (u : ℝ) (n 
     have hb := MaWang.isRoot_of_mem_sorted_roots_eq hfr
       (show rs = (pre ++ [a]) ++ b :: rest by simpa [List.append_assoc] using heq)
     have hane : (polynomial s 0 0 n).eval a ≠ 0 := by
-      intro he
-      exact no_common_root_of_lt hs hs 0 n a ⟨he, ha⟩
+      exact fun he => no_common_root_of_lt hs hs 0 n a ⟨he, ha⟩
     have hbne : (polynomial s 0 0 n).eval b ≠ 0 := by
-      intro he
-      exact no_common_root_of_lt hs hs 0 n b ⟨he, hb⟩
+      exact fun he => no_common_root_of_lt hs hs 0 n b ⟨he, hb⟩
     have hneg : (polynomial s 0 0 n).eval a * (polynomial s 0 0 n).eval b < 0 :=
       lt_of_le_of_ne (eval_mul_eval_nonpos_of_interlacing_consecutive hg.2 hrs hgr hlist heq)
         (mul_ne_zero hane hbne)

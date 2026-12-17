@@ -674,8 +674,7 @@ private def assertComputedPathPowerLink (P : Name) (fit : PathPowerFit) : Tactic
     have $link:ident : ∀ n : ℕ, $Pi n = $model n := by
       intro n
       have hp := ($E).eq_mk_of_is_sol_of_eq_init $hP (by
-        intro i
-        exact hinit_pathPower i) n
+        exact fun i => hinit_pathPower i) n
       have hm := ($E).eq_mk_of_is_sol_of_eq_init $hmodel (by
         intro i
         rfl) n

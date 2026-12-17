@@ -54,8 +54,7 @@ theorem hermiteHomogeneous_interlaces {v : ℝ} (hv : 0 < v) (n : ℕ) :
   have hpos (k : ℕ) : 0 < v * (k + 1 : ℕ) := mul_pos hv (by positivity)
   refine ⟨(favardInterlacing hrec hpos n).toInterlaces ?_, ?_⟩
   · rw [hrec.natDegree_eq, hrec.natDegree_eq]
-  · intro x hx
-    exact noCommonRoot_succ_of_favard hrec hpos n x hx.1 hx.2
+  · exact fun x hx => noCommonRoot_succ_of_favard hrec hpos n x hx.1 hx.2
 
 /-- Every positive-variance Hermite polynomial has simple real roots. -/
 theorem hermiteHomogeneous_isSimpleRealRooted {v : ℝ} (hv : 0 < v) (n : ℕ) :

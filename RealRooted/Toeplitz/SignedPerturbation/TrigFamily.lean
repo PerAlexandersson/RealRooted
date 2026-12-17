@@ -50,8 +50,7 @@ theorem hasDerivAt_trigFamily (hT : ∀ t, HasDerivAt T (T' t) t) {θ ρ : ℝ �
   have h2 : ∀ j ∈ Finset.Icc 2 s, HasDerivAt (fun t => c j * ρ t ^ j * T (j * θ t))
       (c j * (j * ρ t₀ ^ (j - 1) * ρ') * T (j * θ t₀) +
         c j * ρ t₀ ^ j * (T' (j * θ t₀) * (j * θ'))) t₀ := by
-    intro j _
-    exact ((hρ.pow j).const_mul (c j)).mul ((hT _).comp t₀ (hθ.const_mul (j : ℝ)))
+    exact fun j _ => ((hρ.pow j).const_mul (c j)).mul ((hT _).comp t₀ (hθ.const_mul (j : ℝ)))
   refine (h1.add (HasDerivAt.fun_sum h2)).congr_deriv ?_
   simp only [trigFamilyθ, trigFamilyρ, add_mul, Finset.sum_mul, Finset.sum_add_distrib]
   have e1 : ∑ x ∈ Finset.Icc 2 s, c x * (x * ρ t₀ ^ (x - 1) * ρ') * T (x * θ t₀) =

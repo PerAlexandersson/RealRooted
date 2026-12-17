@@ -30,7 +30,6 @@ theorem det_vandermonde_pos_of_strictMono {q : ℕ}
   apply Finset.prod_pos
   intro i hi
   apply Finset.prod_pos
-  intro j hj
-  exact sub_pos.mpr (hy (Finset.mem_Ioi.mp hj))
+  exact fun j hj => sub_pos.mpr (hy (Finset.mem_Ioi.mp hj))
 
 end Matrix

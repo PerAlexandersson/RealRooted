@@ -64,7 +64,6 @@ theorem no_root_in_neg_interval_of_eval_ne_zero {p : ℝ[X]} {s₁ s₂ : ℝ}
   have hroot : p.eval ξ = 0 := Polynomial.isRoot_of_mem_roots hξ
   have hrewrite : ξ = -(-ξ) := by ring
   refine h (-ξ) (by linarith) (by linarith) ?_
-  rw [← hrewrite]
-  exact hroot
+  rwa [← hrewrite]
 
 end Polynomial

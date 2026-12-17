@@ -789,8 +789,7 @@ theorem spernerNumber_eq_zero_iff {d : ℕ} {F : MvPolynomial (Fin 2) ℝ} :
     have hbot : apolarPiece F 0 = ⊥ := Submodule.finrank_eq_zero.mp h0
     have h1 : apolarMk F 1 ∈ apolarPiece F 0 :=
       mem_apolarPiece_iff.mpr ⟨1, isHomogeneous_one (Fin 2) ℝ, rfl⟩
-    rw [hbot, Submodule.mem_bot, apolarMk_eq_zero_iff, map_one, one_apply_eq_self] at h1
-    exact h1
+    rwa [hbot, Submodule.mem_bot, apolarMk_eq_zero_iff, map_one, one_apply_eq_self] at h1
   · rintro rfl
     rw [spernerNumber_def]
     refine Nat.eq_zero_of_le_zero (Finset.sup_le fun k _ ↦ ?_)

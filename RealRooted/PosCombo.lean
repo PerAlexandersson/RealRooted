@@ -199,9 +199,7 @@ lemma Interl.finsetSum_left_of_nonneg {ι : Type}
     Interl h (s.sum f) := by
   classical
   rw [← Finset.sum_map_toList]
-  apply Interl.sum_left_of_common_left_of_nonneg
-  · simp_all
-  · simp_all
+  apply Interl.sum_left_of_common_left_of_nonneg <;> simp_all
 
 /-- Pairwise finite row-sum wrapper for `Interl`: if every selected left
 summand precedes every selected right summand, and all selected summands have
@@ -523,8 +521,7 @@ lemma family_no_common_left {f g : ℝ[X]}
     {lam₁ lam₂ : ℝ} (hlam : lam₁ ≠ lam₂) :
     ∀ r, (C lam₁ * f + g).IsRoot r → ¬ (C lam₂ * f + g).IsRoot r := by
   have hno' : ∀ r, g.IsRoot r → ¬ f.IsRoot r := by
-    intro r hgr hfr
-    exact hno r hfr hgr
+    exact fun r hgr hfr => hno r hfr hgr
   simpa [add_comm] using
     family_no_common_right (f := g) (g := f) hno' hlam
 
@@ -551,8 +548,7 @@ lemma family_isCoprime_left {f g : ℝ[X]}
     IsCoprime (C lam₁ * f + g) (C lam₂ * f + g) :=
   by
     have hno' : ∀ r, g.IsRoot r → ¬ f.IsRoot r := by
-      intro r hgr hfr
-      exact hno r hfr hgr
+      exact fun r hgr hfr => hno r hfr hgr
     simpa [add_comm] using
       family_isCoprime_right (f := g) (g := f) hfg.comm hno' hlam₁ hlam
 

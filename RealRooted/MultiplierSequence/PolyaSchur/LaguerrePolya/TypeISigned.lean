@@ -116,8 +116,7 @@ theorem IsMultiplierSequence.iff_signedLaguerrePolya_egf
           (-1 : ℝ) ^ k * ((-1 : ℝ) ^ k * gamma k) =
               (-1 : ℝ) ^ (k + k) * gamma k := by rw [pow_add, mul_assoc]
           _ = gamma k := by rw [← two_mul, pow_mul]; norm_num
-      rw [hseq] at halt
-      exact halt
+      rwa [hseq] at halt
     · have hpf : IsPFMultiplierSequence gammaNegAlt :=
         (IsPFMultiplierSequence.iff_laguerrePolya_egf
           hpositiveNegAlt).mpr (by rw [hegfNegAlt]; exact htype)
@@ -132,7 +131,6 @@ theorem IsMultiplierSequence.iff_signedLaguerrePolya_egf
           (-1 : ℝ) ^ k * ((-1 : ℝ) ^ k * gamma k) =
               (-1 : ℝ) ^ (k + k) * gamma k := by rw [pow_add, mul_assoc]
           _ = gamma k := by rw [← two_mul, pow_mul]; norm_num
-      rw [hseq] at halt
-      exact halt
+      rwa [hseq] at halt
 
 end RealRooted

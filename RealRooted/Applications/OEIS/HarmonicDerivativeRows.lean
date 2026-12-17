@@ -242,8 +242,7 @@ private theorem harmonicFactorProduct_no_common_harmonicDerivativeRow (n : ℕ) 
   rw [hG.eq_zero, hP.eq_zero] at hval
   simp only [mul_zero, zero_sub] at hval
   push_cast at hb
-  have hco : r * (1 + ((n : ℝ) + 2) * r) ≠ 0 := by
-    exact mul_ne_zero (by linarith) (by nlinarith)
+  have hco : r * (1 + ((n : ℝ) + 2) * r) ≠ 0 := mul_ne_zero (by linarith) (by nlinarith)
   have hprod : r * (1 + ((n : ℝ) + 2) * r) *
       (harmonicFactorProduct (n + 2)).derivative.eval r = 0 := by
     linarith

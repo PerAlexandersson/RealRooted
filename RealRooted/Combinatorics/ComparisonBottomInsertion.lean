@@ -95,8 +95,7 @@ theorem mem_comparisonBottomSupport_step_bounds {w : List Nat}
     · have hxgt : 1 < x := by lia
       have hmem : x - 1 ∈ comparisonBottomSupport w := by
         apply succ_mem_comparisonBottomSupport_step_imp hpos hr (by lia)
-        rw [Nat.sub_add_cancel (by lia)]
-        exact hx
+        rwa [Nat.sub_add_cancel (by lia)]
       have := hbound (x - 1) hmem
       lia
 
@@ -139,8 +138,7 @@ theorem comparisonBottomSupport_step_one_cons {a : Nat}
     lia)]
   change insert 1 (comparisonBottomSupport (step 0 w)) = _
   rw [comparisonBottomSupport_step_zero]
-  intro x hx
-  exact hpos x (by simp [hx])
+  exact fun x hx => hpos x (by simp [hx])
 
 /-- Monomial form of insertion immediately after the head. -/
 theorem comparisonBottomMonomial_step_one_cons
@@ -195,8 +193,7 @@ theorem comparisonBottomMonomial_step_add_two_cons
   · rw [ite_eq_left hab, ite_eq_left hab, comparisonBottomMonomial]
   · rw [ite_eq_right hab, ite_eq_right hab]
     have hposTail : IsPositive (b :: w) := by
-      intro x hx
-      exact hpos x (by simp [hx])
+      exact fun x hx => hpos x (by simp [hx])
     have hnodupTail : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
     have hstepNodup := nodup_step hnodupTail hposTail hr
     rw [step_succ] at hstepNodup
@@ -378,8 +375,7 @@ theorem positiveInsertionPolynomial_eq_core
           simp [comparisonBottomMonomial, comparisonBottomSupport]
       | cons b w =>
           have hposTail : IsPositive (b :: w) := by
-            intro x hx
-            exact hpos x (by simp [hx])
+            exact fun x hx => hpos x (by simp [hx])
           have hnodupTail : (b :: w).Nodup :=
             (List.nodup_cons.mp hnodup).2
           change MvPolynomial.X 1 *
@@ -411,8 +407,7 @@ theorem sum_nonOne_comparisonBottomMonomial_step
   have hsplit := Fintype.sum_eq_add_sum_subtype_ne f
     (1 : Fin ((a :: b :: w).length + 1))
   have htailPos : IsPositive (b :: w) := by
-    intro x hx
-    exact hpos x (by simp [hx])
+    exact fun x hx => hpos x (by simp [hx])
   have htailNodup : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
   rw [Fin.sum_univ_succ] at hsplit
   change f 0 + positiveInsertionPolynomial (R := R) (a :: b :: w) =

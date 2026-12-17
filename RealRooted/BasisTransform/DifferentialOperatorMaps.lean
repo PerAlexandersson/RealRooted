@@ -91,8 +91,7 @@ private lemma natDegree_eq_and_hasPosLeadingCoeff_mul_add_mul_derivative {A B p 
   have hdeg := natDegree_eq_of_le_of_coeff_ne_zero
     (natDegree_mul_add_mul_derivative_le hA hB p) hcoeff.ne'
   refine ⟨hdeg, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdeg]
-  exact hcoeff
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
 
 /-- A polynomial of the form `(X - e) ^ m * q`, with `B = B' * (X - e)`, is mapped by the
 first-order step `A * p + B * p'` to `(X - e) ^ m` times a step of `q` with shifted
@@ -121,8 +120,7 @@ private lemma exists_pow_X_sub_C_mul_eval_ne_zero {p : ℝ[X]} (hp : HasPosLeadi
   refine ⟨_, hfactor, hqeval, ?_,
     (isRealRooted_of_dvd hp.ne_zero hs hq ⟨_, by rw [mul_comm, hfactor]⟩).2⟩
   refine hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := e) (m := p.rootMultiplicity e) ?_
-  rw [hfactor]
-  exact hp
+  rwa [hfactor]
 
 /-- The roots of the cofactor `q` in `(X - e) ^ m * q = p` stay in a set containing the roots
 of `p` and avoid `e`. -/
@@ -222,8 +220,7 @@ private theorem rayDifferentialStep_package_of_pos
     constructor
     · intro hnonneg
       nlinarith
-    · intro hrho
-      exact mul_nonneg (by nlinarith) hqevalpos.le
+    · exact fun hrho => mul_nonneg (by nlinarith) hqevalpos.le
   have hH : H ≠ 0 := hHpack.2.ne_zero
   have hprod : (X - C h) ^ m * H ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero h)) hH
@@ -711,8 +708,7 @@ theorem rayBasisMap_maps_realRootedIn_iff
   · intro hS p hp
     have hroots : ∀ rho ∈ p.roots,
         rho ≤ a + b * h + kappa * g.rootMultiplicity h := by
-      intro rho hrho
-      exact hS (hp.2.2 rho hrho)
+      exact fun rho hrho => hS (hp.2.2 rho hrho)
     have hprod := rayBasisMap_prod_package hb hkappa hg p.roots hroots
     let q := (p.roots.map (X - C ·)).prod
     have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.1

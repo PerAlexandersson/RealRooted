@@ -273,8 +273,7 @@ theorem auxiliary_roots (k : ℕ) :
       ∀ r ∈ (auxiliary k).roots, r < 0 := by
   refine ⟨?_, (auxiliary_hasSimpleRoots k).roots_nodup, ?_⟩
   · rw [← (auxiliary_splits k).natDegree_eq_card_roots, natDegree_auxiliary]
-  · intro r hr
-    exact auxiliary_isRoot_neg (isRoot_of_mem_roots hr)
+  · exact fun r hr => auxiliary_isRoot_neg (isRoot_of_mem_roots hr)
 
 /-- Corollary (coeff), strict interlacing part. `Interlaces` together with
 absence of common roots expresses strict, rather than weak, interlacing. -/

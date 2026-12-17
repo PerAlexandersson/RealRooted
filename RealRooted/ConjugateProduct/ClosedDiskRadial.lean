@@ -58,8 +58,7 @@ theorem isSchurStable_comp_C_mul_X_iff {p : ℂ[X]} (hp : p ≠ 0) {r : ℝ} (hr
       simpa only [IsRoot.def, eval_comp, eval_mul, eval_C, eval_X,
         mul_div_cancel₀ _ hr0] using hz
     have hb := h.2 _ hroot
-    rw [norm_div, hnorm, div_lt_one hr] at hb
-    exact hb
+    rwa [norm_div, hnorm, div_lt_one hr] at hb
   · intro h
     refine ⟨(comp_C_mul_X_eq_zero_iff (by simpa using hr0)).not.2 hp, fun z hz => ?_⟩
     have hb := h ((r : ℂ) * z) (by

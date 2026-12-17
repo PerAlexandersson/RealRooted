@@ -91,8 +91,7 @@ private lemma psdPencil_backward {ι : Type*} [Fintype ι]
         by_contra h
         push Not at h
         have hxT : x ∈ T := ⟨hx, h⟩
-        rw [hT] at hxT
-        exact hxT
+        rwa [hT] at hxT
       nlinarith [hCnn x]
     · obtain ⟨x0, hx0T, hmin⟩ := hTc.exists_isMinOn hT hqC.continuousOn
       have hm : 0 < x0 ⬝ᵥ (C *ᵥ x0) := by
@@ -423,8 +422,7 @@ private lemma K_smul {n : ℕ} {p : E n} {c : ℝ} (hp : p ∈ K n) (hc : 0 ≤ 
       hE, transpose_smul, smul_add, smul_add]
 
 private lemma K_convex (n : ℕ) : Convex ℝ (K n) := by
-  intro p hp q hq a b ha hb _
-  exact K_add (K_smul hp ha) (K_smul hq hb)
+  exact fun p hp q hq a b ha hb _ => K_add (K_smul hp ha) (K_smul hq hb)
 
 private lemma psd_entry_bound {ι : Type*} [Finite ι] (M : Matrix ι ι ℝ)
     (hM : M.PosSemidef) (a b : ι) : 2 * |M a b| ≤ M a a + M b b := by

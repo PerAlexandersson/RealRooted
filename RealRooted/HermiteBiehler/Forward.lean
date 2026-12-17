@@ -258,8 +258,7 @@ theorem im_ratio_nonpos_of_distinct {f g : ℝ[X]} (hpq : StrictInterl g f)
     ((complexify g).eval z / (complexify f).eval z).im ≤ 0 := by
   obtain ⟨-, ⟨-, hfs⟩, -⟩ := id hpq
   apply im_partialfraction_nonpos z hz 0 (fun s => g.eval s / f.derivative.eval s)
-  · intro s hsf
-    exact residue_nonneg hpq hflc hglc hfnd hgnd s hsf (hno_common s hsf)
+  · exact fun s hsf => residue_nonneg hpq hflc hglc hfnd hgnd s hsf (hno_common s hsf)
   · rw [complexify_ratio_eq_partialfraction hfs hfnd h_deg₁ hgdeg hz]
     simp
 
@@ -326,8 +325,7 @@ theorem hermiteBiehlerForwardPos_of_distinct {f g : ℝ[X]}
   obtain ⟨-, ⟨hf₀, hfs⟩, -⟩ := id hpq
   unfold HasPosLeadingCoeff at hf hg
   apply stable_of_im_ratio_nonpos hf₀ hfs
-  intro z hz
-  exact im_ratio_nonpos hpq hf hg hfnd hgnd hno_common h_deg₁ hz
+  exact fun z hz => im_ratio_nonpos hpq hf hg hfnd hgnd hno_common h_deg₁ hz
 
 theorem hermiteBiehlerPolynomial_factor_common_root {f g : ℝ[X]} {r : ℝ}
     (hrf : f.IsRoot r) (hrg : g.IsRoot r) :
@@ -356,8 +354,7 @@ theorem isUpperHalfPlaneStable_of_cofactor {f g : ℝ[X]} {r : ℝ}
   apply IsUpperHalfPlaneStable.mul ?_ hcof
   intro z hz
   simp only [eval_sub, eval_X, eval_C, sub_ne_zero]
-  intro h
-  exact hz.ne' (by simpa using congrArg Complex.im h)
+  exact fun h => hz.ne' (by simpa using congrArg Complex.im h)
 
 theorem hermiteBiehlerForwardPos {f g : ℝ[X]}
     (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g) (h : StrictInterl g f) :

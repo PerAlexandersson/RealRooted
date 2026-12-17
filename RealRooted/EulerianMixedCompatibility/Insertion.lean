@@ -119,8 +119,7 @@ theorem eulerInsertionStep_degree_pos
     natDegree_eq_of_le_of_coeff_ne_zero
       (natDegree_eulerInsertionStep_le c d p) hcoeff.ne'
   refine ⟨hdeg, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdeg]
-  exact hcoeff
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
 
 /-- Nonnegative boundary and coefficient weights preserve coefficient
 nonnegativity up to the declared degree bound. -/
@@ -172,8 +171,7 @@ theorem strictInterl_eulerInsertionStep
     rw [eulerInsertionStep_eq]
     refine strictInterl_of_interlaces_evalCoeff_nonpos
       hder hder_pos ?_ ?_ ?_ ?_
-    · rw [← eulerInsertionStep_eq]
-      exact hout_pos
+    · rwa [← eulerInsertionStep_eq]
     · rw [← eulerInsertionStep_eq, hout_deg]
       lia
     · rw [← eulerInsertionStep_eq, hout_deg]

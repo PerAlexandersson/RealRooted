@@ -111,8 +111,7 @@ theorem coeff_quadraticInverse_mul_sin_arccos {a b : ℝ} (hb : 0 < b)
     field_simp
   have h := coeff_quadraticInverse_mul_sin (Real.sqrt b)
     (Real.arccos (a / Real.sqrt b)) n
-  rw [hparam, Real.sq_sqrt hb.le] at h
-  exact h
+  rwa [hparam, Real.sq_sqrt hb.le] at h
 
 /-- Normalizing by the dominant root modulus gives the coefficient identity used by BKW. -/
 theorem sin_mul_inv_sqrt_pow_mul_coeff {a b : ℝ} (hb : 0 < b)

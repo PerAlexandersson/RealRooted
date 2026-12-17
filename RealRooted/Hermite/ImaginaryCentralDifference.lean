@@ -54,8 +54,7 @@ theorem imaginaryCentralDifference_eq_sum_iterate_derivative (h : ℝ) (p : ℝ[
           (derivative^[2 * k + 1]) p := by
   rw [imaginaryCentralDifference]
   apply Finset.sum_congr rfl
-  intro k _
-  exact C_mul_hasseDeriv_eq_C_mul_iterate_derivative _ _ _
+  exact fun k _ => C_mul_hasseDeriv_eq_C_mul_iterate_derivative _ _ _
 
 private lemma imaginaryCentralDifference_C_mul {h c : ℝ} (hc : c ≠ 0) (p : ℝ[X]) :
     imaginaryCentralDifference h (C c * p) = C c * imaginaryCentralDifference h p := by
@@ -269,8 +268,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
   let G := C h * D
   have hEpos : HasPosLeadingCoeff E := by
     change 0 < (imaginaryShiftRealPart h p).leadingCoeff
-    rw [leadingCoeff_imaginaryShiftRealPart hp0 h]
-    exact hppos
+    rwa [leadingCoeff_imaginaryShiftRealPart hp0 h]
   have hD0 : D ≠ 0 := by
     change imaginaryCentralDifference h p ≠ 0
     apply leadingCoeff_ne_zero.mp
@@ -303,8 +301,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
     intro r hr
     have hshift := eval_complexify_imaginary_shift h p (r : ℂ)
     have hrG : G.eval r = 0 := hr.1
-    have hrE : (imaginaryShiftRealPart h p).eval r = 0 := by
-      exact hr.2
+    have hrE : (imaginaryShiftRealPart h p).eval r = 0 := hr.2
     have hrD : (imaginaryCentralDifference h p).eval r = 0 := by
       change (C h * imaginaryCentralDifference h p).eval r = 0 at hrG
       simpa [eval_mul, eval_C, hh.ne'] using hrG
@@ -318,8 +315,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
       linarith)) hzero
   have hEdeg : 1 ≤ E.natDegree := by
     change 1 ≤ (imaginaryShiftRealPart h p).natDegree
-    rw [natDegree_imaginaryShiftRealPart hp0 h]
-    exact hpdeg
+    rwa [natDegree_imaginaryShiftRealPart hp0 h]
   have hinterl : StrictInterl G E :=
     strictInterl_of_stable_general hEpos hGpos hstab hEdeg
   have hsimpleG : HasSimpleRoots G :=
@@ -350,8 +346,7 @@ theorem isSimpleRealRooted_imaginaryCentralDifference
   have hqs : q.Splits := hps.C_mul p.leadingCoeff⁻¹
   have hqdeg : 1 ≤ q.natDegree := by
     change 1 ≤ (C p.leadingCoeff⁻¹ * p).natDegree
-    rw [natDegree_C_mul (inv_ne_zero hlc)]
-    exact hpdeg
+    rwa [natDegree_C_mul (inv_ne_zero hlc)]
   have hqpos : HasPosLeadingCoeff q := by
     apply hasPosLeadingCoeff_of_monic
     apply monic_C_mul_of_mul_leadingCoeff_eq_one

@@ -97,8 +97,7 @@ theorem betaEndpointCharacter_zero_eq_eval (β : ℝ) (j : ℕ) (u : ℝ[X]) :
         ring
       · intro k _ hkn
         simp [Ne.symm hkn]
-      · intro hnot
-        exact False.elim (hnot (mem_range.mpr (by lia)))
+      · exact fun hnot => False.elim (hnot (mem_range.mpr (by lia)))
     · rw [Nat.choose_eq_zero_of_lt (by lia : j < n), Nat.cast_zero, mul_zero, mul_zero, mul_zero]
       apply Finset.sum_eq_zero
       intro k hk

@@ -271,8 +271,7 @@ theorem eulerianPowerSum_mul_one_sub_pow (k : ℕ) : ∀ {q : ℂ}, ‖q‖ < 1 
         have h2 := hb.pow (j + 2)
         have hc : ((j + 2 : ℕ) : ℂ) = (j : ℂ) + 2 := by push_cast; ring
         have hn : j + 2 - 1 = j + 1 := by lia
-        rw [hc, hn] at h2
-        exact h2
+        rwa [hc, hn] at h2
       have hDG : HasDerivAt (fun z : ℂ => eulerianPowerSum (j + 1) z * (1 - z) ^ (j + 2))
           ((∑' m : ℕ, (m : ℂ) ^ (j + 2) * q ^ (m - 1)) * (1 - q) ^ (j + 2) +
             eulerianPowerSum (j + 1) q * (((j : ℂ) + 2) * (1 - q) ^ (j + 1) * (0 - 1))) q :=

@@ -327,8 +327,7 @@ theorem common_isolating_intervals {n : ℕ} (hn : 3 ≤ n) (hi : n ≤ 17) (fiv
   · intro i j hij
     exact negativeMesh_strictMono mesh
       (show Fin.cast count i < Fin.cast count j from hij)
-  · intro i
-    exact negativeMesh_node_neg mesh i.isLt
+  · exact fun i => negativeMesh_node_neg mesh i.isLt
   · intro k hk kn
     have rowCert := representative_checked hk checked
     refine ⟨coefficientPolynomial (quotientCoefficients n (min k (lastRepresentative n))), ?_,
@@ -383,8 +382,7 @@ theorem card_negative_roots {n k : ℕ} (hk : 3 ≤ k) (kn : k ≤ n)
       intro z hz
       have nonpos := data.2.2.2 z hz
       constructor
-      · intro h
-        exact (le_antisymm nonpos (le_of_not_gt h)).symm
+      · exact fun h => (le_antisymm nonpos (le_of_not_gt h)).symm
       · rintro rfl
         exact lt_irrefl _
     rw [eq, Multiset.filter_eq, Multiset.count_eq_one_of_mem data.1 data.2.1]

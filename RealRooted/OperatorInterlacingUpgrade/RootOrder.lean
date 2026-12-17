@@ -163,8 +163,7 @@ theorem hasNonnegCoeffs_rootPolynomial_of_nonpos
       rw [rootPolynomial, Multiset.map_cons, Multiset.prod_cons]
       apply (hasNonnegCoeffs_X_sub_C (hs a (Multiset.mem_cons_self a s))).mul
       apply ih
-      intro r hr
-      exact hs r (Multiset.mem_cons_of_mem hr)
+      exact fun r hr => hs r (Multiset.mem_cons_of_mem hr)
 
 private theorem rootwiseLE_monomial_forall₂
     {T : ℝ[X] → ℝ[X]} {D : ℕ}

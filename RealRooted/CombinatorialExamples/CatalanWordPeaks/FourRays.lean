@@ -437,8 +437,7 @@ private theorem logRayJump_integral_cutoff {d : ℝ} (hd : 0 < d) (hD : d < 1)
     (∫ x in Ioi a, logRayJump d n j.val x) =
       ∫ x in Ioi (Real.log ‖cutPoint d j‖), logRayJump d n j.val x := by
   apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi (Ioi_subset_Ioi ha)
-  intro x hx
-  exact logRayJump_vanishes_inward hd hD n j (le_of_not_gt hx.2)
+  exact fun x hx => logRayJump_vanishes_inward hd hD n j (le_of_not_gt hx.2)
 
 private theorem normalizedRay_integral_data {d : ℝ} (hd : 0 < d) (hD : d < 1)
     {n : ℕ} (hn : 0 < n) (j : Fin 4) :

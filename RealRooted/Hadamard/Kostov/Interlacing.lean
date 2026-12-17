@@ -28,8 +28,7 @@ lemma chain_le {α : Type*} [Preorder α] {p : ℕ → α} {k : ℕ}
 lemma chain_lt {α : Type*} [Preorder α] {p : ℕ → α} {k : ℕ}
     (h : ∀ i < k, p i < p (i + 1)) :
     ∀ i j, i < j → j ≤ k → p i < p j := by
-  intro i j hij hjk
-  exact lt_of_lt_of_le (h i (by lia)) (chain_le h (i + 1) j hij hjk)
+  exact fun i j hij hjk => lt_of_lt_of_le (h i (by lia)) (chain_le h (i + 1) j hij hjk)
 
 private lemma moebius_lt' {a b : ℝ} (hab : a < b) (hb : b < 1) :
     a / (1 - a) < b / (1 - b) := by
@@ -134,8 +133,7 @@ lemma signVariations_alt_idx : ∀ (N : ℕ) (P : ℝ[X]), P.support.card = N �
     have : idE i ≤ E.natDegree := hlast ▸ chain_le hinc i _ hi le_rfl
     rw [hE_def, eraseLead_coeff_of_ne _ (by lia)]
   have hidx_lt : ∀ i ≤ E.signVariations, idE i < P.natDegree := by
-    intro i hi
-    exact lt_of_le_of_lt (hlast ▸ chain_le hinc i _ hi le_rfl) hEd
+    exact fun i hi => lt_of_le_of_lt (hlast ▸ chain_le hinc i _ hi le_rfl) hEd
   have hEl : E.coeff E.natDegree ≠ 0 := leadingCoeff_ne_zero.mpr hE
   set s := E.signVariations with hs
   by_cases hcond : SignType.sign P.leadingCoeff = -SignType.sign E.leadingCoeff
@@ -270,8 +268,7 @@ lemma Alt.of_bernOp {n : ℕ} (hn : 2 ≤ n) {F : ℝ[X]} (h0 : F.eval 0 = 0) (h
   · have := (hrange k le_rfl).2
     rw [div_lt_one hn0]
     exact_mod_cast (show idx k < n by lia)
-  · intro i hi
-    exact div_lt_div_of_pos_right (by exact_mod_cast hiinc i (by lia)) hn0
+  · exact fun i hi => div_lt_div_of_pos_right (by exact_mod_cast hiinc i (by lia)) hn0
   · intro i hi
     have := halt' i (by lia)
     rw [hcoeff i hi.le, hcoeff (i + 1) hi] at this
@@ -654,8 +651,7 @@ lemma interlace_of_between {k : ℕ} (z : Fin k → ℝ) (u : Fin (k + 1) → �
     exact congrArg (fun e : Fin k ≃o Fin k => e i) this
   intro i
   have := hσ i
-  rw [hid] at this
-  exact this
+  rwa [hid] at this
 
 lemma moebius_lt {a b : ℝ} (hab : a < b) (hb : b < 1) : a / (1 - a) < b / (1 - b) := by
   exact moebius_lt' hab hb

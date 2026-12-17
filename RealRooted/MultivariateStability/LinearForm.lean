@@ -36,8 +36,7 @@ theorem MvUpperHalfPlaneStable.finset_sum_C_mul_X
   obtain ⟨i, hi, hai⟩ := hpos
   have hsum : 0 < ∑ j ∈ s, a j * (z (f j)).im := by
     apply Finset.sum_pos'
-    · intro j hj
-      exact mul_nonneg (ha j hj) (hz (f j)).le
+    · exact fun j hj => mul_nonneg (ha j hj) (hz (f j)).le
     · exact ⟨i, hi, mul_pos hai (hz (f i))⟩
   exact (ne_of_gt hsum) him
 

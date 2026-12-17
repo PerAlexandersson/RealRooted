@@ -35,8 +35,7 @@ private theorem false_of_rightFamily_root_of_boundedIntervalContinuity
     (f := p) (g := q) (lt_trans hax hxb) hμ ha_no hsplit hb_no
   have hp_card_zero : (p.roots.filter (fun r ↦ a < r ∧ r < b)).card = 0 := by
     rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-    intro z hz hzab
-    exact hp_no z hzab.1 hzab.2 (Polynomial.isRoot_of_mem_roots hz)
+    exact fun z hz hzab => hp_no z hzab.1 hzab.2 (Polynomial.isRoot_of_mem_roots hz)
   have hfamily_card_zero :
       ((p + C μ * q).roots.filter (fun r ↦ a < r ∧ r < b)).card = 0 :=
     hcount.trans hp_card_zero

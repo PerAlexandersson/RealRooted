@@ -100,11 +100,9 @@ theorem sameDegree_even_card_roots_gt_add_iff_not_exists_pos_isRoot_add_right
     (Even ((f.roots.filter (x < ·)).card + (g.roots.filter (x < ·)).card) ↔
       ¬ ∃ μ : ℝ, 0 < μ ∧ (f + C μ * g).IsRoot x) := by
   have hfx_eval : f.eval x ≠ 0 := by
-    intro hfx
-    exact hxf (by simpa [Polynomial.IsRoot.def] using hfx)
+    exact fun hfx => hxf (by simpa [Polynomial.IsRoot.def] using hfx)
   have hgx_eval : g.eval x ≠ 0 := by
-    intro hgx
-    exact hxg (by simpa [Polynomial.IsRoot.def] using hgx)
+    exact fun hgx => hxg (by simpa [Polynomial.IsRoot.def] using hgx)
   rw [hf.even_card_roots_gt_add_iff_eval_pos_iff hg hf_pos hg_pos hxf hxg]
   exact (not_exists_pos_isRoot_add_right_iff_eval_pos_iff hfx_eval hgx_eval).symm
 

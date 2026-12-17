@@ -178,8 +178,7 @@ def veroneseRecompose (r : ℕ) (v : Fin r → A[X]) : A[X] :=
 @[simp] theorem veroneseRecompose_veroneseSection {r : ℕ} (hr : 0 < r) (p : A[X]) :
     veroneseRecompose r (fun i => p.veroneseSection r i) = p := by
   apply eq_of_veroneseSection_eq hr
-  intro i
-  exact veroneseSection_veroneseRecompose hr _ i
+  exact fun i => veroneseSection_veroneseRecompose hr _ i
 
 /-- The section-coordinate matrix of multiplication by `p`.
 Columns are the sections of `p * X ^ j`, so no algebra instance or quotient is needed. -/
@@ -303,8 +302,7 @@ theorem veroneseSectionCoeffs_map_expand_mul {r i : ℕ} (hr : 0 < r) (hi : i < 
   simp only [coeff_veroneseSectionCoeffs, coeff_mul, coeff_map]
   rw [veroneseSection_sum]
   apply Finset.sum_congr rfl
-  intro j _
-  exact veroneseSection_expand_mul hr hi _ _
+  exact fun j _ => veroneseSection_expand_mul hr hi _ _
 
 /-- Recompose a vector of bivariate polynomials in the inner variable. -/
 def veroneseRecomposeCoeffs (r : ℕ) (v : Fin r → A[X][X]) : A[X][X] :=

@@ -264,8 +264,7 @@ theorem roots_transform_X_pow {w s : ι → ℝ} {h : ℝ}
     intro i
     apply exists_zero_of_sum_eq_zero_Ioc hw
       (t := fun j => r i - s j) (f := fun x => q.eval x)
-    · intro j
-      exact ⟨sub_le_sub_left (hs j).2 _, sub_le_self _ (hs j).1⟩
+    · exact fun j => ⟨sub_le_sub_left (hs j).2 _, sub_le_self _ (hs j).1⟩
     · exact q.continuous.continuousOn
     · rw [← eval_average]
       change (average w s (transform w s hsum h (X ^ n))).eval (r i) = 0
@@ -275,8 +274,7 @@ theorem roots_transform_X_pow {w s : ι → ℝ} {h : ℝ}
       exact ⟨k, hkw, sub_lt_sub_left hks (r i)⟩
   choose y hy using hy
   have hymono : StrictMono y := by
-    intro i j hij
-    exact ((hy i).1.2.trans (grid_gap hh n i j hij)).trans_lt (hy j).1.1
+    exact fun i j hij => ((hy i).1.2.trans (grid_gap hh n i j hij)).trans_lt (hy j).1.1
   have hysub : univ.val.map y ≤ q.roots := by
     apply (Multiset.le_iff_subset (univ.nodup.map hymono.injective)).mpr
     intro x hx

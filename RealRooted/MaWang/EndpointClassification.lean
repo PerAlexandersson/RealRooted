@@ -72,8 +72,7 @@ theorem affineEndpointParameters_of_roots_mem_Ico
     have hn : 0 ≤ lambda * (n : ℝ) := mul_nonneg hlambda.le (by positivity)
     linarith
   have h0roots' : ∀ z ∈ (P 0).roots, -c ≤ z ∧ z < 0 := by
-    intro z hz
-    exact ⟨(h0roots z hz).1.le, (h0roots z hz).2⟩
+    exact fun z hz => ⟨(h0roots z hz).1.le, (h0roots z hz).2⟩
   have hthreshold := (endpointSequence_roots_mem_Ico_iff
     (P := P) (c := c) (a := fun _ => a)
     (b := fun n => c * (a + lambda * (n : ℝ) - mu)) (ρ := rho)
@@ -124,8 +123,7 @@ theorem affineEndpointParameters_of_roots_mem_Ico
       lambda * ((s : ℝ) - r) =
           (lambda * (s : ℝ) - mu) - (lambda * (r : ℝ) - mu) := by ring
       _ = 1 := by rw [hs, hr]; norm_num
-  have hlambdaL : lambda = 1 / (L : ℝ) := by
-    exact (eq_div_iff (by positivity : (L : ℝ) ≠ 0)).2 hprod
+  have hlambdaL : lambda = 1 / (L : ℝ) := (eq_div_iff (by positivity : (L : ℝ) ≠ 0)).2 hprod
   refine ⟨L, r, hL, hlambdaL, ?_⟩
   calc
     mu = lambda * (r : ℝ) := (sub_eq_zero.mp hr).symm
@@ -153,12 +151,10 @@ theorem affineEndpointSequence_roots_mem_Ico_iff
       intro n
       simpa [hlambdaL, hmuR, div_eq_mul_inv, mul_comm] using hrec n
     have haR : (r : ℝ) / L < a := by
-      rw [← hmuR]
-      exact ha
+      rwa [← hmuR]
     have hseq := affineEndpointSequence L r hc hL haR
       hrec' hrho h0pos h0s h0roots
-    intro n z hz
-    exact (hseq n).2.2.1 z hz
+    exact fun n z hz => (hseq n).2.2.1 z hz
 
 /-- The half-slope, half-intercept instance of the affine classification in issue #2087.
 Its endpoint multiplicity is `(n - 1) ⌈/⌉ 2`, and adjacent rows strictly interlace. -/

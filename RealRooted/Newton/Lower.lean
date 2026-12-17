@@ -85,8 +85,7 @@ private theorem binomialMean_prefix_mul_le_sq (t : Multiset ℝ) {a : ℝ} (ha :
         binomialMean t a s k ^ 2 := by
   induction s with
   | zero =>
-    intro k hk _ _
-    exact elementaryMean_mul_le_sq t hk
+    exact fun k hk _ _ => elementaryMean_mul_le_sq t hk
   | succ s ih =>
     intro k hk hkN hkn
     by_cases hk1 : k = 1

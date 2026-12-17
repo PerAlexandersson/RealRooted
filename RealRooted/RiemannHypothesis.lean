@@ -74,7 +74,6 @@ theorem riemannHypothesis_iff_riemannXiJensenPolynomial_splits :
     RiemannHypothesis ↔ ∀ d n, (riemannXiJensenPolynomial d n).Splits := by
   constructor
   · exact riemannXiJensenPolynomial_splits
-  · intro h
-    exact riemannHypothesis_iff_riemannXiJensenPolynomial_zero_splits.mpr (fun d => h d 0)
+  · exact fun h => riemannHypothesis_iff_riemannXiJensenPolynomial_zero_splits.mpr (fun d => h d 0)
 
 end RealRooted

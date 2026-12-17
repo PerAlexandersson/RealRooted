@@ -70,8 +70,7 @@ theorem inv_im_ne_zero_iff (z : ℂ) : z⁻¹.im ≠ 0 ↔ z.im ≠ 0 := by
   · exact fun h => h.1
   · intro h
     refine ⟨h, Complex.normSq_eq_zero.not.mpr ?_⟩
-    intro hz
-    exact h (hz ▸ rfl)
+    exact fun hz => h (hz ▸ rfl)
 
 /-- With `Q(z,s) = z^(kd) P(1/z,s/z^k)`, the failure sets correspond
 under `x = 1/z`. The hypothesis is the polynomial identity after specialization;

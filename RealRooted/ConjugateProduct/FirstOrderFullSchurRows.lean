@@ -100,8 +100,7 @@ theorem isHermitian_firstOrderSchurVariation (c : ℕ → ℂ) (d k : ℕ) (R : 
   have hV := isHermitian_eval_derivative_schurPolynomialMatrix c d k R
   have hJ : J.IsHermitian := by
     apply Matrix.isHermitian_diagonal_iff.mpr
-    intro i
-    exact star_natCast i.val
+    exact fun i => star_natCast i.val
   rw [firstOrderSchurVariation_eq]
   change (((2 * (R : ℂ)) • V - J * A - A * J)ᴴ = _)
   rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_sub,

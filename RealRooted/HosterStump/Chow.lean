@@ -131,10 +131,8 @@ private lemma sum_isolatedSubsets_reflect {n : ℕ} {U V : Finset ℕ} (hU : U �
     refine ⟨fun i hi => ?_, isIsolated_reflectSet hDr hD.2⟩
     rw [mem_reflectSet hDr] at hi
     grind
-  · intro S hS
-    exact reflectSet_reflectSet ((mem_isolatedSubsets.1 hS).1.trans hU)
-  · intro D hD
-    exact reflectSet_reflectSet ((mem_isolatedSubsets.1 hD).1.trans hV)
+  · exact fun S hS => reflectSet_reflectSet ((mem_isolatedSubsets.1 hS).1.trans hU)
+  · exact fun D hD => reflectSet_reflectSet ((mem_isolatedSubsets.1 hD).1.trans hV)
 
 
 /-- Hoster--Stump (1.3) (Stanley): `β` is the flag `h`-vector of `P̂`, for a graded simplicial

@@ -179,10 +179,8 @@ theorem HasNondegenerateDominance.dense_unique_dominant {κ : Type*}
   have hnz : ∀ k ∈ s, α k z ≠ 0 ∧ β k z ≠ 0 := by
     intro k hk
     constructor
-    · intro h
-      exact hz (Or.inr (mem_iUnion₂.mpr ⟨k, hk, Or.inl h⟩))
-    · intro h
-      exact hz (Or.inr (mem_iUnion₂.mpr ⟨k, hk, Or.inr h⟩))
+    · exact fun h => hz (Or.inr (mem_iUnion₂.mpr ⟨k, hk, Or.inl h⟩))
+    · exact fun h => hz (Or.inr (mem_iUnion₂.mpr ⟨k, hk, Or.inr h⟩))
   refine ⟨i, hi, (hnz i hi).1, (hnz i hi).2, fun k hk hki => ?_⟩
   apply lt_of_le_of_ne (himax k hk)
   intro heq

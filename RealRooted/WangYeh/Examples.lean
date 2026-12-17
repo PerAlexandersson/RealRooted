@@ -39,8 +39,7 @@ theorem isPolyaFreqSeq_choose_row :
           congrArg (fun z : ℕ => (z : ℝ))
             (Nat.choose_succ_succ' m k))
       (hnonneg := by
-        intro m k
-        exact Nat.cast_nonneg (Nat.choose m k))
+        exact fun m k => Nat.cast_nonneg (Nat.choose m k))
       (hrb := by norm_num)
       (hboundary := by norm_num)
       n

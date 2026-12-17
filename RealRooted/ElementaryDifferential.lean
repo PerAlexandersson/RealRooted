@@ -72,8 +72,7 @@ private theorem pderiv_esymmOn {R sigma : Type*} [CommSemiring R]
       · intro s hs
         rw [Finset.mem_powersetCard] at hs
         have hxs : x ∉ s := by
-          intro hxs
-          exact Finset.notMem_erase x u (hs.1 hxs)
+          exact fun hxs => Finset.notMem_erase x u (hs.1 hxs)
         refine ⟨insert x s, ?_, ?_⟩
         · rw [Finset.mem_filter, Finset.mem_powersetCard]
           exact ⟨⟨Finset.insert_subset hxu
@@ -205,10 +204,8 @@ private theorem powersetCard_sdiff {sigma : Type*} [DecidableEq sigma]
   constructor
   · rintro ⟨htu, htcard⟩
     refine ⟨⟨?_, htcard⟩, Finset.disjoint_left.mpr ?_⟩
-    · intro x hxt
-      exact (Finset.mem_sdiff.mp (htu hxt)).1
-    · intro x hxs hxt
-      exact (Finset.mem_sdiff.mp (htu hxt)).2 hxs
+    · exact fun x hxt => (Finset.mem_sdiff.mp (htu hxt)).1
+    · exact fun x hxs hxt => (Finset.mem_sdiff.mp (htu hxt)).2 hxs
   · rintro ⟨⟨htu, htcard⟩, hdisj⟩
     refine ⟨?_, htcard⟩
     intro x hxt
@@ -240,8 +237,7 @@ private theorem sum_esymmOn_sdiff {R sigma : Type*} [CommSemiring R]
         (Finset.univ \ t).powersetCard i := by
     rw [powersetCard_sdiff]
     apply Finset.filter_congr
-    intro s hs
-    exact disjoint_comm
+    exact fun s hs => disjoint_comm
   rw [hfilter, Finset.sum_const, Finset.card_powersetCard,
     Finset.card_sdiff_of_subset (Finset.subset_univ t), Finset.card_univ,
     ht.2]

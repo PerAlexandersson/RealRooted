@@ -160,8 +160,7 @@ theorem windingNumber_of {a b : ℝ} (γ : ℝ → ℂ) (hγ : IsPiecewiseC1On �
     Complex.Contour.windingNumber (of γ hγ hclosed) a b z₀ =
       Complex.Contour.windingNumber γ a b z₀ := by
   apply Complex.Contour.windingNumber_congr_curve
-  intro t ht
-  exact of_apply γ hγ hclosed (uIoo_subset_uIcc_self ht)
+  exact fun t ht => of_apply γ hγ hclosed (uIoo_subset_uIcc_self ht)
 
 /-- Bundling a raw curve preserves null-homology. -/
 @[simp]
@@ -203,8 +202,7 @@ theorem mem_trace_iff {C : Cycle} {z : ℂ} :
 theorem avoids_of_mem_support {C : Cycle} {z : ℂ} (hz : z ∉ trace C)
     {γ : PiecewiseC1ClosedCurve} (hγ : γ ∈ FreeAbelianGroup.support C) :
     ∀ t ∈ uIcc γ.a γ.b, γ t ≠ z := by
-  intro t ht htz
-  exact hz (mem_trace_iff.mpr ⟨γ, hγ, t, ht, htz⟩)
+  exact fun t ht htz => hz (mem_trace_iff.mpr ⟨γ, hγ, t, ht, htz⟩)
 
 /-- The trace of a contour cycle is compact. -/
 theorem isCompact_trace (C : Cycle) : IsCompact (trace C) := by
@@ -298,8 +296,7 @@ theorem IsIn.zsmul {C : Cycle} {Ω : Set ℂ} (hC : IsIn C Ω) (n : ℤ) : IsIn 
   by_cases hn : n = 0
   · subst n
     simpa only [zero_zsmul] using IsIn.zero Ω
-  · rw [isIn_iff, trace_zsmul C hn]
-    exact hC
+  · rwa [isIn_iff, trace_zsmul C hn]
 
 /-- The integral of `f` over a cycle, obtained by additively extending the raw contour integral
 `∫ t in γ.a..γ.b, deriv γ t • f (γ t)` from generators. -/
@@ -400,9 +397,7 @@ theorem IsNullHomologous.add {C D : Cycle} {Ω : Set ℂ} (hC : IsNullHomologous
 theorem isNullHomologous_neg_iff {C : Cycle} {Ω : Set ℂ} :
     IsNullHomologous (-C) Ω ↔ IsNullHomologous C Ω := by
   rw [isNullHomologous_iff, isNullHomologous_iff]
-  constructor <;> intro h z hz
-  · simpa only [map_neg, neg_eq_zero] using h z hz
-  · simpa only [map_neg, neg_eq_zero] using h z hz
+  constructor <;> intro h z hz <;> simpa only [map_neg, neg_eq_zero] using h z hz
 
 /-- Every integer multiple of a null-homologous cycle is null-homologous. -/
 theorem IsNullHomologous.zsmul {C : Cycle} {Ω : Set ℂ} (hC : IsNullHomologous C Ω) (n : ℤ) :

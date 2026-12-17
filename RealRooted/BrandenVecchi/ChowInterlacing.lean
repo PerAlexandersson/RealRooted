@@ -429,8 +429,7 @@ private theorem IsReflectionInterlacingSeq.chowSExtension_closedSequence
   have hnonneg : ∀ p ∈ closed, HasNonnegCoeffs p := by
     simpa [closed] using h.chowSExtension_nonnegCoeffs
   have hreal : ∀ p ∈ closed, p ≠ 0 → p.Splits := by
-    intro p hp hp_ne
-    exact hstrict.splits (by simp [closed, hp, hp_ne])
+    exact fun p hp hp_ne => hstrict.splits (by simp [closed, hp, hp_ne])
   have hclosed := isInterlacingSeq0NonnegRealRooted_of_filter_ne_zero
     hstrict hnonneg hreal
   have hfdegree : f.natDegree ≤ n := h.natDegree_le (by simp)

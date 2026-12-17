@@ -192,8 +192,7 @@ theorem exists_orderedRoot_eq {p : ℝ[X]} {n : ℕ} (hcard : p.roots.card = n) 
   have hlen : (p.roots.sort (· ≤ ·)).length = n := by simp [hcard]
   obtain ⟨i, hi, hix⟩ := List.mem_iff_getElem.mp ((Multiset.mem_sort (· ≤ ·)).mpr hx)
   refine ⟨⟨i, by lia⟩, ?_⟩
-  rw [orderedRoot, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-  exact hix
+  rwa [orderedRoot, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
 
 /-- **Root movement for `θ + 1`.**  If `g` has simple negative zeros, so does `(θ + 1) g`, and
 each of its ordered zeros lies strictly to the right of the corresponding zero of `g`. -/

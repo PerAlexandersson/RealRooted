@@ -296,8 +296,7 @@ theorem generalComparison_eval_neg_at_last_root
     intro x hx hxr
     have hxrs : x ∈ rs := by
       apply Multiset.mem_coe.mp
-      rw [hrs_eq]
-      exact hx
+      rwa [hrs_eq]
     linarith [hr_last x hxrs]
   have hder := deriv_at_root_sign hq.2.1 hq.2.2.2.1 r
     ((mem_roots hqne).mpr hroot) (hq.2.2.1.roots_count_eq_one hroot)
@@ -428,8 +427,7 @@ private lemma listInterlaces_append_endpoint
               rcases hint with ⟨hsr₁, hsr₂, htail⟩
               refine ⟨hsr₁, hsr₂, ?_⟩
               apply ih htail (by simp)
-              intro x hx
-              exact hrs x (by simp [hx])
+              exact fun x hx => hrs x (by simp [hx])
 
 theorem exists_comparison_roots_with_last
     (κ a b v : ℝ) (q : ℝ[X]) (rs : List ℝ) (r : ℝ)
@@ -453,13 +451,11 @@ theorem exists_comparison_roots_with_last
     hκ hq hr_mem_roots (by
       intro x hx
       have hx' : x ∈ (↑rs : Multiset ℝ) := by
-        rw [hrs_eq]
-        exact hx
+        rwa [hrs_eq]
       exact hr_last x (Multiset.mem_coe.mp hx'))
     hr_neg hzero hneg
   have hrsσ : ∀ x ∈ rs, x ≤ σ := by
-    intro x hx
-    exact (hr_last x hx).trans (le_of_lt hrσ)
+    exact fun x hx => (hr_last x hx).trans (le_of_lt hrσ)
   have hrs_ne : rs ≠ [] := by
     intro hrs_nil
     subst rs
@@ -557,8 +553,7 @@ theorem hasNonnegCoeffs_generalStep
       · have hkm : m < k := lt_of_not_ge hk
         have hqk : q.coeff k = 0 := by
           apply coeff_eq_zero_of_natDegree_lt
-          rw [hqdeg]
-          exact hkm
+          rwa [hqdeg]
         have hqk1 : q.coeff (k + 1) = 0 := by
           apply coeff_eq_zero_of_natDegree_lt
           rw [hqdeg]
@@ -754,8 +749,7 @@ private theorem isNegativeSimple_C_mul_X_add_C
     have h := (isRealRooted_X_sub_C (-β : ℝ)).2
     have heq : X + C β = X - C (-β) := by
       simp [sub_eq_add_neg]
-    rw [heq]
-    exact h
+    rwa [heq]
   have hrr := isRealRooted_C_mul hfne hfs (ne_of_gt hc)
   have hsimple : HasSimpleRoots (C c * (X + C β)) := by
     apply HasSimpleRoots.of_roots_nodup hrr.1
@@ -903,8 +897,7 @@ theorem exists_comparison_data
     intro i hi
     have hnot : A[i]'(by lia) ∉ q.roots := by
       rw [← hrs_eq]
-      intro h
-      exact hA_not _ (List.getElem_mem _) (List.mem_append_left _ (Multiset.mem_coe.mp h))
+      exact fun h => hA_not _ (List.getElem_mem _) (List.mem_append_left _ (Multiset.mem_coe.mp h))
     have := eval_sign hqsplits hqlc _ hnot
     rw [hcount i hi] at this
     linarith
@@ -923,8 +916,7 @@ theorem exists_comparison_data
   have := generalStep_sign_of_input_sign κ a b u v q (A[i]'(by lia)) (m - i - 1)
     (hA_prod _ (List.getElem_mem _)) (hqsign i hi)
   have hmi : m - i - 1 + 1 = m - i := by lia
-  rw [hmi] at this
-  exact this
+  rwa [hmi] at this
 
 /-- Unconditional general step: a negative-simple input of degree `m ≥ 1` is mapped to a
 negative-simple polynomial of degree `m + 1`; the sign-change certificate is built from the
@@ -984,8 +976,7 @@ theorem isNegativeSimple_generalStep_of_pos
         (generalStep κ a b u v q).eval (r ⟨k, by lia⟩) *
             (generalStep κ a b u v q).eval (r ⟨k + 1, hk⟩) < 0) := by
     refine ⟨fun i => P[i.1]'(by rw [hP_len]; exact i.2), ?_, ?_, ?_⟩
-    · intro i j hij
-      exact List.pairwise_iff_getElem.mp hP_lt i.1 j.1 _ _ hij
+    · exact fun i j hij => List.pairwise_iff_getElem.mp hP_lt i.1 j.1 _ _ hij
     · have h0 := hTsign 0 (by lia)
       simp only [Nat.sub_zero] at h0
       rw [pow_succ]

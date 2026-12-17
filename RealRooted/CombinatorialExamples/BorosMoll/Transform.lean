@@ -624,8 +624,7 @@ lemma bmInterlace_of_points (n : ℕ) (hn : 1 ≤ n) (t : ℕ → ℝ)
   refine ⟨ρ, μ, ?_, ?_, hρroots, ?_, ?_, ?_, hM0, hμroots⟩
   · exact lt_of_succ_lt (fun j hj => ((hρ j (by lia)).2.trans_le
       (hmo _ _ (by lia) (by lia))).trans (hρ (j+1) hj).1)
-  · intro j hj
-    exact (hρ j hj).2.trans_le ((hmo _ _ (by lia) (by lia)).trans h0)
+  · exact fun j hj => (hρ j hj).2.trans_le ((hmo _ _ (by lia) (by lia)).trans h0)
   · exact lt_of_succ_lt (fun j hj => ((hμ j (by lia)).2.trans_le
       (hmo _ _ (by lia) (by lia))).trans (hμ (j+1) hj).1)
   · intro j hj; exact (hμ j hj).2.trans (hρ j hj).1

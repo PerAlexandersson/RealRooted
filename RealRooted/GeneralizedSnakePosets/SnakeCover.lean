@@ -216,8 +216,7 @@ private lemma snakeCrossCoverEdge_takePrefix_succ_shift_forward
         lia
       have hletter_prefixD :
           (w.takePrefix (last + 1)).getD idx SnakeLetter.L = SnakeLetter.L := by
-        rw [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
-        exact hletter
+        rwa [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
       have hletter_prefix? :
           (w.takePrefix (last + 1))[idx]?.getD SnakeLetter.L = SnakeLetter.L := by
         simpa [List.getD_eq_getElem?_getD] using hletter_prefixD
@@ -249,8 +248,7 @@ private lemma snakeCrossCoverEdge_takePrefix_succ_shift_forward
         lia
       have hletter_prefixD :
           (w.takePrefix (last + 1)).getD idx SnakeLetter.L = SnakeLetter.R := by
-        rw [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
-        exact hletter
+        rwa [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
       have hletter_prefix? :
           (w.takePrefix (last + 1))[idx]?.getD SnakeLetter.L = SnakeLetter.R := by
         simpa [List.getD_eq_getElem?_getD] using hletter_prefixD

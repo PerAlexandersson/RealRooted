@@ -698,8 +698,7 @@ private theorem secondOrderRayOperator_degree_and_leadingCoeff
       (natDegree_mul_iterate_derivative_le
         (A := C f * X) (p := p) (d := 0) (j := 2) (D := p.natDegree)
         hfdeg le_rfl)
-  have hr : r.natDegree ≤ p.natDegree := by
-    exact (natDegree_add_le _ _).trans (max_le hr₁ hr₂)
+  have hr : r.natDegree ≤ p.natDegree := (natDegree_add_le _ _).trans (max_le hr₁ hr₂)
   have htop : ((0 : ℝ) * p.natDegree + b) * p.leadingCoeff ≠ 0 := by
     simpa using mul_ne_zero hb.ne' hp_pos.ne'
   have hdata :=

@@ -87,8 +87,7 @@ theorem generalStep_alternating_signs (κ a b u v : ℝ) (q : ℝ[X]) (m : ℕ) 
         rw [List.getElem_append_left hjA]
         have h := hAsign j hjA
         have : (L :: (A ++ [0])).length - 1 - (j + 1) = m - j := by lia
-        rw [this]
-        exact h
+        rwa [this]
       · have hjm' : j = m := by
           have : j < A.length + 1 := by simpa using hj
           lia
@@ -395,8 +394,7 @@ theorem generalComparison_sign_at_generalStep_root_of_natDegree_eq_zero
       rw [hσ]
       field_simp
       ring
-    rw [this]
-    exact hvx
+    rwa [this]
 
 /-- **(A1)**: for a negative-simple `q` of degree `m`, at every root `x` of `T q` the comparison
 polynomial has the sign `(-1)^(number of roots of T q to the right of x)`. -/

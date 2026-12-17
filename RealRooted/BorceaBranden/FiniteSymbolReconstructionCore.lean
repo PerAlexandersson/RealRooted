@@ -81,8 +81,7 @@ theorem eval_zero_applyMonomialDifferential_oneBox
       simp
     rw [ite_eq_left hempty]
   · have hmn : m.1 ≠ n.1 := by
-      intro h
-      exact hsupport (congrArg Finsupp.support h)
+      exact fun h => hsupport (congrArg Finsupp.support h)
     have hrhs :
         (MvPolynomial.monomial n.1 (1 : ℂ)).coeff m.1 = 0 := by
       simp [MvPolynomial.coeff_monomial, Ne.symm hmn]

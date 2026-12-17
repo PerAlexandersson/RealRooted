@@ -54,8 +54,7 @@ private theorem exists_descending_separator {ι : Type*} [Finite ι] [Nonempty �
     · intro i
       have := hlo i j.val
       linarith
-    · intro i hh
-      exact (hlast hh).elim
+    · exact fun i hh => (hlast hh).elim
 
 /-- Strict cross-slot separation supplies a common negative grid with the
 same upper root count for every family member at each grid point. -/

@@ -363,8 +363,7 @@ lemma eigPoly_eq_prod (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
   have hcard := Finset.card_le_card hsub
   have himg : (Finset.univ.image z).card = (Finset.univ : Finset (Fin (m - 2))).card :=
     le_antisymm Finset.card_image_le (by simp; lia)
-  intro a b hab
-  exact Finset.card_image_iff.mp himg (Finset.mem_univ a) (Finset.mem_univ b) hab
+  exact fun a b hab => Finset.card_image_iff.mp himg (Finset.mem_univ a) (Finset.mem_univ b) hab
 
 /-- Given any factorisation `G_{j+2} = X (X - 1) ∏ (X - z_i)` with `z_i ∈ (0,1)`, the
 eigenpolynomial `Q_{n,j}` is `∏ (X - z_i / (1 - z_i))`. -/

@@ -323,8 +323,7 @@ theorem isTotallyNonnegRect_one_iff_isLorentzian {d : ℕ} (hd : 2 ≤ d)
     have hn := (normCoeffNat_nonneg_iff F hF).mpr hnn
     refine ⟨hn, ?_⟩
     apply cross_inequality hn
-    · intro a b k hak hkb hb hca hcb
-      exact support_interval hM hak hkb hb hca hcb
+    · exact fun a b k hak hkb hb hca hcb => support_interval hM hak hkb hb hca hcb
     · intro k hk
       let α := bivarDeg (d - 2) k
       have hα : ∑ i, α i + 2 = d := by

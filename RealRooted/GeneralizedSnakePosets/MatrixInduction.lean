@@ -102,8 +102,7 @@ theorem snakeInterlacingStepMatrix_cross_has2x2_of_differenceInterlacing
     {m : ℕ} (hm : 2 ≤ m) :
     Has2x2InterlacingProperty (P (m - 1)) (G (m - 1))
       (narayanaDifference P m) (auxiliaryDifference G m) := by
-  intro s t hs ht
-  exact hclaim hm hs.le ht.le
+  exact fun s t hs ht => hclaim hm hs.le ht.le
 
 /-- The difference interlacing claim and the source matrix send the induction pair to a interlacing
 pair.  Repeated column indices use the real-rootedness already contained in the
@@ -215,8 +214,7 @@ theorem snakeInterlacingNonconstantStep_strictInterl_of_differenceInterlacing
     have hstep_raw := snakeInterlacingStep_difference_strictInterl_of_differenceInterlacing
       hclaim hm (hP_ne (m - 1)) hP_nonneg hG_nonneg
       (hQ_nonneg hm) (hH_nonneg hm) hprefix hf_nonneg hg_nonneg
-    rw [← hrec_del, ← hrec_diff] at hstep_raw
-    exact hstep_raw
+    rwa [← hrec_del, ← hrec_diff] at hstep_raw
   have hsum0 : Interl (M w.deleteFinal)
       (M w.deleteFinal + (M w - M w.deleteFinal)) :=
     interl_add_right_of_common_left_of_nonneg
@@ -227,8 +225,7 @@ theorem snakeInterlacingNonconstantStep_strictInterl_of_differenceInterlacing
       (hM_nonneg w.deleteFinal) hdiff_nonneg hstep.2.1.1
   have hfinal := hsum0.toStrictInterl_of_ne hstep.1.1 hsum_ne
   have hsum_eq : M w.deleteFinal + (M w - M w.deleteFinal) = M w := by ring
-  rw [hsum_eq] at hfinal
-  exact hfinal
+  rwa [hsum_eq] at hfinal
 
 /-- Polynomial form of the exceptional `m = 1` Braun-Jal step.
 
@@ -361,8 +358,7 @@ theorem snakeInterlacing_constant_of_matches_succ_length
   have hinter_M : Interlaces (M w.deleteFinal) (M w) := by
     rw [hM_const (w := w) hconstw]
     rw [hM_const (w := w.deleteFinal) hdel_const]
-    rw [hlen_del]
-    exact hinter
+    rwa [hlen_del]
   exact ⟨hright, hinter_M⟩
 
 /-- Source-matrix length induction from the difference interlacing claim to the snake interlacing

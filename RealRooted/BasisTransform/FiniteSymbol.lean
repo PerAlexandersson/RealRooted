@@ -66,8 +66,7 @@ theorem basisTransform_splits_or_zero_of_finiteSymbol_stable
   have hfinite : MvUpperHalfPlaneStable
       (complexifyMv
         (finiteAlgebraicSymbol d (Polynomial.basisTransformₗ P))) := by
-    rw [finiteAlgebraicSymbol_basisTransformₗ]
-    exact hSymbol
+    rwa [finiteAlgebraicSymbol_basisTransformₗ]
   simpa using
     (PreservesRealRootedUpTo.of_finiteSymbol hfinite hpdeg hp)
 

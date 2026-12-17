@@ -57,8 +57,7 @@ private lemma quadratic_factor_of_roots {a b c r₁ r₂ : ℝ}
 private lemma quadratic_pos_eventually_atTop (A B d M : ℝ) (hA : 0 < A) :
     ∃ x > M, 0 < A * x ^ 2 + B * x + d := by
   let g : ℝ[X] := C A * X ^ 2 + C B * X + C d
-  have hgdeg : g.natDegree = 2 := by
-    exact natDegree_quadratic hA.ne'
+  have hgdeg : g.natDegree = 2 := natDegree_quadratic hA.ne'
   have hglc : 0 < g.leadingCoeff := by
     rw [show g = C A * X ^ 2 + C B * X + C d by rfl,
       leadingCoeff_quadratic hA.ne']
@@ -171,8 +170,7 @@ private lemma remainder_root_strictly_between_quadratic_roots
       field_simp
       ring
     have hmul : u ^ 2 * (a * z ^ 2 + b * z + c) < 0 := by
-      rw [hscale]
-      exact hN
+      rwa [hscale]
     exact neg_of_mul_neg_right hmul (sq_pos_of_neg hu).le
   have hfactor : a * z ^ 2 + b * z + c = a * (z - r₁) * (z - r₂) := by
     exact quadratic_factor_of_roots hr₁r₂.ne hfr₁ hfr₂ z
@@ -280,8 +278,7 @@ private theorem ordered_roots_of_quadratic_remainder_signs
     quadratic_discrim_pos_of_remainder_value_neg ha hu' hN'
   have hfLalg : 0 < a * L ^ 2 + b * L + c := by simpa [quadratic_eval] using hfL
   have hfL'alg : 2 * a * L + b < 0 := by
-    rw [quadratic_derivative_eval] at hfL'
-    exact hfL'
+    rwa [quadratic_derivative_eval] at hfL'
   obtain ⟨r₁, r₂, hLr₁, hr₁r₂, hfr₁, hfr₂⟩ :=
     quadratic_roots_strictly_right_of_point ha hD hfLalg hfL'alg
   obtain ⟨z, hr₁z, hzr₂, huz⟩ :=
@@ -381,8 +378,7 @@ private theorem quadratic_remainder_signs_of_ordered_roots
   refine ⟨by simpa [u] using hu, ?_, ?_, ?_⟩
   · simpa [u, v] using hN'
   · simpa [quadratic_eval] using hfLalg
-  · rw [quadratic_derivative_eval]
-    exact hfL'alg
+  · rwa [quadratic_derivative_eval]
 
 /-- Two positive-leading quadratics have roots in the strict order
 `L < r₁ < s₁ < r₂ < s₂` if and only if the cancelled linear remainder has negative

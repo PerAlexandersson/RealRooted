@@ -131,8 +131,7 @@ theorem largestRoot_convolution_pinching_midpoint_le
     exact hp
   have hHpos : HasPosLeadingCoeff H := by
     change 0 < H.leadingCoeff
-    rw [leadingCoeff_finiteFreeAdditiveConvolution_right (by lia) hh.ne_zero hr hrn]
-    exact hh
+    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right (by lia) hh.ne_zero hr hrn]
   have hHs : H.Splits := splits_finiteFreeAdditiveConvolution n hhs hrs (by lia) hrn.le
   have h₁ := interlaces_finiteFreeAdditiveConvolution_mul_X_sub_C hh.ne_zero hhs
     hr.ne_zero hrs (by lia) hrn.le (by rw [hrn]; lia) b

@@ -124,5 +124,4 @@ theorem riemannHypothesis_iff_riemannXi_zeros :
   · intro h s hs
     obtain ⟨hz, htriv, hs1⟩ := (riemannXi_eq_zero_iff s).mp hs
     exact h s hz htriv hs1
-  · intro h s hz htriv hs1
-    exact h s ((riemannXi_eq_zero_iff s).mpr ⟨hz, htriv, hs1⟩)
+  · exact fun h s hz htriv hs1 => h s ((riemannXi_eq_zero_iff s).mpr ⟨hz, htriv, hs1⟩)

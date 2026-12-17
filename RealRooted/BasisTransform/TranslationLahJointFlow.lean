@@ -83,8 +83,7 @@ private theorem translationLahEGFSeries_joint_ode (a b : ℝ) {L : PowerSeries �
       linear_combination ((PowerSeries.exp ℝ).subst L) * hode
     have hm := congrArg (PowerSeries.map C) hs
     simp only [map_add, map_mul, PowerSeries.map_C, PowerSeries.map_X] at hm
-    rw [← hAd] at hm
-    exact hm
+    rwa [← hAd] at hm
   have hK : PowerSeries.derivative K = PowerSeries.C X * K +
       PowerSeries.C (C b * X) * PowerSeries.mapDerivation D K +
       PowerSeries.C (C b) * (PowerSeries.X * PowerSeries.derivative K) := by

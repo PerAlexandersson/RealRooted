@@ -471,8 +471,7 @@ theorem roots_eq_map_filter_roots_gammaTransform
           (fun x => x ∈ Set.Ioo (-1 : ℝ) 0)).map gammaRootMap).count y := by
         rfl
   · have hy_not_mem : y ∉ γ.roots := by
-      intro hyroot
-      exact hy (hγneg y hyroot)
+      exact fun hyroot => hy (hγneg y hyroot)
     have hy_not_map : y ∉ s.map gammaRootMap := by
       rw [Multiset.mem_map]
       rintro ⟨x, hxs, hxy⟩

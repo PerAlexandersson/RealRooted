@@ -88,8 +88,7 @@ theorem HasTranslationLahMeasureEGF.isTranslationLahWordClosure
   have heq (M : ℕ) : polynomialRowEGF (translationLahWordBasis (words M)) =
       translationLahEGFSeries β (translationLahLogSeries (atoms M)) := by
     have hw := hasTranslationLahEGF_word (words M)
-    rw [htime M, hatoms M] at hw
-    exact hw
+    rwa [htime M, hatoms M] at hw
   intro n k
   simp_rw [heq]
   rw [show polynomialRowEGF P = _ from h]

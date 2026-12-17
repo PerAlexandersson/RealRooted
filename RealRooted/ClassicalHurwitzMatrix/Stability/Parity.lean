@@ -134,8 +134,7 @@ theorem coeff_zero_ne_of_strictInterl_rotatedParts
       (Polynomial.rootMultiplicity_pos (p := (-X : ℝ[X])) (by simp)).mpr
         hXroot
     have hcompNe : odd.comp (-(X ^ 2)) ≠ 0 := by
-      intro hzero
-      exact hmulNe (by simp [hzero])
+      exact fun hzero => hmulNe (by simp [hzero])
     have hcompPos :=
       (Polynomial.rootMultiplicity_pos hcompNe).mpr hcompRoot
     lia

@@ -75,8 +75,7 @@ theorem bdes_revComp {n : ℕ} (π : Equiv.Perm (Fin n)) : bdes (revComp π) = b
       rw [revComp_apply, revComp_apply, h1, h2] at hk
       simp only [Fin.val_rev] at hk
       lia
-    · intro a _ b _ hab
-      exact Fin.rev_injective hab
+    · exact fun a _ b _ hab => Fin.rev_injective hab
     · intro k hk
       refine ⟨k.rev, ?_, Fin.rev_rev k⟩
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
@@ -127,8 +126,7 @@ theorem bigDescentPoly_image_revComp {m : ℕ} (n : ℕ) (pats : Finset (Equiv.P
     have := (avoidsSet_revComp_iff pats (revComp π)).mpr
     rw [revComp_revComp] at this
     exact this hπ
-  · intro a _ b _ hab
-    exact revComp_injective hab
+  · exact fun a _ b _ hab => revComp_injective hab
   · intro π hπ
     refine ⟨revComp π, ?_, revComp_revComp π⟩
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hπ ⊢
@@ -924,8 +922,7 @@ theorem bnot132_succ_succ (n : ℕ) :
         rw [hpos] at h0'
         have := congrArg Fin.val h0'; simp [kf] at this; lia
       · rw [glue132_pos_max]
-    · intro p1 _ p2 _ heq
-      exact glue132_injective (n := n + 1) kf heq
+    · exact fun p1 _ p2 _ heq => glue132_injective (n := n + 1) kf heq
     · intro π hπ
       simp only [Finset.mem_filter, S, Finset.mem_sdiff, avoidingPerms_singleton_mem] at hπ
       have hkf : π.symm (Fin.last (n + 1)) = kf := Fin.ext hπ.2

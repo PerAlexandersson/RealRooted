@@ -100,8 +100,7 @@ theorem leadingCoeff_betaTransform {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} (hp : 
     rw [coeff_eq_zero_of_natDegree_lt (p := generalizedGeometricPolynomial β k) (by
       rw [(geometric_degree_leadingCoeff hβ k).1]
       exact lt_of_le_of_ne (le_natDegree_of_mem_supp k hk) hkn), mul_zero]
-  · intro hn
-    exact False.elim (hn (mem_support_iff.mpr (leadingCoeff_ne_zero.mpr hp)))
+  · exact fun hn => False.elim (hn (mem_support_iff.mpr (leadingCoeff_ne_zero.mpr hp)))
 
 private theorem coeff_betaTransform_pred {β : ℝ} (hβ : 0 < β) {p : ℝ[X]} {n : ℕ}
     (hp : p.natDegree ≤ n + 1) :

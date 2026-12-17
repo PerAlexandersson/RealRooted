@@ -83,8 +83,7 @@ theorem chainPolynomial_image [DecidableEq β] {r : α → α → Prop} {r' : β
     constructor
     · rintro ⟨haD, b, hb, hba⟩
       rwa [← hf (hPD hb) haD hba]
-    · intro ha
-      exact ⟨hPD ha, a, ha, rfl⟩
+    · exact fun ha => ⟨hPD ha, a, ha, rfl⟩
   · intro Q hQ
     have hQD := (mem_chains.mp hQ).1
     ext y
@@ -191,8 +190,7 @@ theorem chainPolynomial_eq_erase_add [DecidableEq α] {r : α → α → Prop} (
         · rw [hb']
           exact (mem_comparableWith.mp (hTD ha')).2
         · exact hT a ha' b hb' hab
-    · intro S hS
-      exact Finset.insert_erase (Finset.mem_filter.mp hS).2
+    · exact fun S hS => Finset.insert_erase (Finset.mem_filter.mp hS).2
     · intro T hT
       have hcT : c ∉ T := fun h =>
         (mem_comparableWith.mp ((mem_chains.mp hT).1 h)).2.elim (hirr c) (hirr c)

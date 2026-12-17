@@ -192,8 +192,7 @@ theorem sum_parkingWords_descentSetWeight_eq_parkingFunctions
     rw [mem_parkingWords_iff]
     exact mem_embeddedParkingFunctions_iff_isParkingWord.mp
       (Finset.mem_image.mpr ⟨w, hw, rfl⟩)
-  · intro w₁ _ w₂ _ h
-    exact parkingWordEmbed_injective h
+  · exact fun w₁ _ w₂ _ h => parkingWordEmbed_injective h
   · intro w hw
     have hw' : w ∈ embeddedParkingFunctions n :=
       mem_embeddedParkingFunctions_iff_isParkingWord.mpr
@@ -223,8 +222,7 @@ theorem parkingFunctions_zero_eq_singleton :
   · rw [show (default : Fin 0 → Fin 0) = zeroParkingWord 0 by
       exact Subsingleton.elim _ _]
     exact zeroParkingWord_mem_parkingFunctions 0
-  · intro w _
-    exact Subsingleton.elim _ _
+  · exact fun w _ => Subsingleton.elim _ _
 
 /-- Pollak transfer for every finite word length, including the empty word. -/
 theorem sum_wordDescentSetWeight_words_eq_succ_nsmul_parkingFunctions
@@ -240,8 +238,7 @@ theorem sum_wordDescentSetWeight_words_eq_succ_nsmul_parkingFunctions
       simp [wordDescentSet]
   | succ n =>
       simp only [wordDescentSet]
-      intro weight
-      exact (succ_nsmul_parkingDescentSetWeightSum_eq_wordSum n weight).symm
+      exact fun weight => (succ_nsmul_parkingDescentSetWeightSum_eq_wordSum n weight).symm
 
 /-- Exact positive-length descent-set cardinality transfer. -/
 theorem succ_mul_card_parkingFunctions_descentSet_eq_card_words
@@ -253,8 +250,7 @@ theorem succ_mul_card_parkingFunctions_descentSet_eq_card_words
   rw [Finset.card_filter, Finset.card_filter]
   have h := succ_nsmul_parkingDescentSetWeightSum_eq_wordSum n
     (fun T => if T = S then 1 else 0)
-  rw [Nat.nsmul_eq_mul] at h
-  exact h
+  rwa [Nat.nsmul_eq_mul] at h
 
 /-- Exact descent-set cardinality transfer for every finite word length. -/
 theorem succ_mul_card_parkingFunctions_wordDescentSet_eq_card_words
@@ -266,8 +262,7 @@ theorem succ_mul_card_parkingFunctions_wordDescentSet_eq_card_words
   rw [Finset.card_filter, Finset.card_filter]
   have h := (sum_wordDescentSetWeight_words_eq_succ_nsmul_parkingFunctions n
     (fun T => if T = S then 1 else 0)).symm
-  rw [Nat.nsmul_eq_mul] at h
-  exact h
+  rwa [Nat.nsmul_eq_mul] at h
 
 /-- In length zero, both the ordinary parking family and the full word family
 contain only the empty word. -/

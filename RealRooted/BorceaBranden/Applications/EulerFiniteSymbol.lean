@@ -307,8 +307,7 @@ theorem eulerBidiagonalStepWithConstant_degree_pos
       (eulerBidiagonalStepWithConstant c d p).natDegree = m + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hupper hcoeff_pos.ne'
   refine ⟨hdegree, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdegree]
-  exact hcoeff_pos
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]
 
 theorem eulerBidiagonalStep_eq_stepWithConstant_one (d : ℕ) (p : ℝ[X]) :
     eulerBidiagonalStep d p = eulerBidiagonalStepWithConstant 1 d p := by

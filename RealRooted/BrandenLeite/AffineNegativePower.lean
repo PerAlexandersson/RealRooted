@@ -55,7 +55,6 @@ theorem det_weightedDerivativeKernel_affineNegativePowerCoeff
       Polynomial.C (coeff k Q) - Polynomial.X * Polynomial.C (coeff k B) := by
     simp [H, coeff_C_mul]
   simp_rw [hcoeff] at hid
-  rw [weightedDerivativeKernel_signed_sub_X_mul] at hid
-  exact hid
+  rwa [weightedDerivativeKernel_signed_sub_X_mul] at hid
 
 end RealRooted.BrandenLeite

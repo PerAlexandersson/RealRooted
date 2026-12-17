@@ -292,8 +292,7 @@ private theorem morrisConstantTermAt_twoBlock_swap {K : Type*} [Field K] (m : �
   rw [morrisConstantTermAt_twoBlock, morrisConstantTermAt_twoBlock]
   congr 2
   apply prod_congr rfl
-  intro i _
-  exact mul_comm _ _
+  exact fun i _ => mul_comm _ _
 
 private theorem morrisBivariateConstantTermAt_inv {K : Type*} [Field K] (m : ℕ)
     {y w : K} (hy : y ≠ 0) (hw : w ≠ 0) :

@@ -162,8 +162,7 @@ private theorem negativeLagRatioProduct_nonneg (r s : ℕ → ℝ)
     (hr : ∀ n, 1 ≤ n → 0 ≤ r n) (hs : ∀ n, 1 ≤ n → 0 < s n) (n : ℕ) :
     0 ≤ negativeLagRatioProduct r s n := by
   apply Finset.prod_nonneg
-  intro i hi
-  exact div_nonneg (hr (i + 1) (by lia)) (hs (i + 1) (by lia)).le
+  exact fun i hi => div_nonneg (hr (i + 1) (by lia)) (hs (i + 1) (by lia)).le
 
 private theorem negativeLagRatioProduct_scaled_succ_le (r s : ℕ → ℝ)
     (hr : ∀ n, 1 ≤ n → 0 ≤ r n) (hs : ∀ n, 1 ≤ n → 0 < s n)
@@ -393,8 +392,7 @@ private theorem weightedSum_negativeLagWeights (r s : ℕ → ℝ) (n : ℕ) :
 private theorem negativeLagProduct_pos (s : ℕ → ℝ)
     (hs : ∀ n, 1 ≤ n → 0 < s n) (n : ℕ) : 0 < negativeLagProduct s n := by
   apply Finset.prod_pos
-  intro i hi
-  exact hs (i + 1) (by lia)
+  exact fun i hi => hs (i + 1) (by lia)
 
 private theorem brandenE_negativeLagInput_certificate (r s : ℕ → ℝ)
     (hr : ∀ n, 1 ≤ n → 0 ≤ r n) (hs : ∀ n, 1 ≤ n → 0 < s n)

@@ -413,8 +413,7 @@ theorem strictInterl_binaryRunPolynomial_succ (n m : ℕ)
           (by rw [← hrec, hmdeg, hsuccdeg]; lia)
           (by rw [← hrec, hmdeg, hsuccdeg])
           (by rw [← hrec]; exact hsuccpos) hmpos hv
-      rw [← hrec] at hstep
-      exact hstep
+      rwa [← hrec] at hstep
 
 /-- The constant and linear endpoint begins the binary-run Sturm chain. -/
 theorem strictInterl_binaryRunPolynomial_zero_one (n : ℕ) (hn : 0 < n) :
@@ -637,8 +636,7 @@ theorem splits_binaryRunPolynomial_adjacent_pencil_all
       simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using hpair.2.1.2
     have heq := binaryRunPolynomial_eq_succ_of_two_mul_eq n m hm0 hcentral
     have hsuccsplit : (binaryRunPolynomial n (m + 1)).Splits := by
-      rw [← heq]
-      exact hsplit
+      rwa [← heq]
     rw [heq]
     rw [← add_mul, ← C_add]
     exact hsuccsplit.C_mul (α + β)

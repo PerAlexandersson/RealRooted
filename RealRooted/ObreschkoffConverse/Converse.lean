@@ -122,8 +122,7 @@ private theorem exists_leftmost_root_lt_roots_of_interlaces {f g : ℝ[X]}
       rwa [hss_eq]
     have hr₀_le_t := listInterlaces_all_ge ss rs' r₀ hinter_cons t ht_ss
     refine lt_of_le_of_ne hr₀_le_t ?_
-    intro hEq
-    exact hno r₀ hr₀_root (hEq ▸ (mem_roots hg.1).mp ht)
+    exact fun hEq => hno r₀ hr₀_root (hEq ▸ (mem_roots hg.1).mp ht)
   refine ⟨r₀, hr₀_root, hr₀_lt, ?_⟩
   intro r hr
   have hr_mem : r ∈ rs := by

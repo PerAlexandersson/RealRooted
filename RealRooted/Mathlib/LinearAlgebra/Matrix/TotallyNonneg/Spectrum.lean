@@ -89,8 +89,7 @@ private lemma rankPrefix_eq_image {r : ℕ} (hr : r ≤ n) :
   simp only [rankPrefix, Finset.mem_filter, Finset.mem_univ, true_and,
     Finset.mem_image]
   constructor
-  · intro hi
-    exact ⟨⟨(i : ℕ), hi⟩, Fin.ext rfl⟩
+  · exact fun hi => ⟨⟨(i : ℕ), hi⟩, Fin.ext rfl⟩
   · rintro ⟨k, rfl⟩
     exact k.isLt
 
@@ -105,8 +104,7 @@ theorem exists_ordered_minor_ne_zero_of_le_rank
     A.exists_ordered_minor_ne_zero_of_rank_eq rfl
   let M : Matrix (Fin A.rank) (Fin A.rank) R := A.submatrix rows cols
   have hMunit : IsUnit M := by
-    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    exact hminor
+    rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   let selected : Fin q → Fin A.rank := Fin.castLE hq
   have hselected : StrictMono selected := Fin.strictMono_castLE hq
   obtain ⟨rows', hrows', hminor'⟩ :=
@@ -127,8 +125,7 @@ theorem compound_eq_zero_of_rank_lt
   by_contra hminor
   have hunit : IsUnit
       (A.submatrix (powersetEnum rows) (powersetEnum cols)) := by
-    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    exact hminor
+    rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   have hrank :
       (A.submatrix (powersetEnum rows) (powersetEnum cols)).rank = q := by
     simpa using Matrix.rank_of_isUnit _ hunit
@@ -404,8 +401,7 @@ theorem IsTotallyNonneg.rank_lt_rank_gaussianSandwich_add_single_zero_zero
     have hselected_zero (k : Fin (A.rank + 1)) :
         0 = selected k ↔ 0 = k := by
       constructor
-      · intro hk
-        exact hselected.injective (by simpa [selected] using hk)
+      · exact fun hk => hselected.injective (by simpa [selected] using hk)
       · rintro rfl
         rfl
     simp only [hselected_zero]
@@ -514,8 +510,7 @@ theorem IsTotallyNonneg.complex_charpoly_roots_nonneg
   · have hparam : Tendsto (fun k : ℕ => (k : ℝ) + 1) atTop atTop :=
       tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
     have hmatrix := (tendsto_gaussianSandwich_atTop A).comp hparam
-    intro i j
-    exact tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hmatrix i) j
+    exact fun i j => tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hmatrix i) j
   · intro k z hz
     obtain ⟨μ, hμ, hfactor⟩ :=
       hA.gaussianSandwich_charpoly_factorization

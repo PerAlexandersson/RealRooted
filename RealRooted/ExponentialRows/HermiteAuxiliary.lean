@@ -32,8 +32,7 @@ theorem eval_hermiteAuxiliary (β q η : ℂ) (n : ℕ) :
     change (X + C q).eval η = _
     rw [eval_add, eval_X, eval_C]
   have h := map_hermiteHomogeneous (evalRingHom η) (1 + C β * X) (X + C q) n
-  rw [hu, hv] at h
-  exact h
+  rwa [hu, hv] at h
 
 /-- The auxiliary family satisfies the quadratic exponential recurrence. -/
 theorem hermiteAuxiliary_add_two (β q : ℂ) (n : ℕ) :

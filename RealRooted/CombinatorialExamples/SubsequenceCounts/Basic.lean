@@ -69,8 +69,7 @@ theorem subseqSet_eq_empty_of_length_lt {w : List α} {k : ℕ} (hk : w.length <
     w.subseqSet k = ∅ := by
   ext s
   simp only [mem_subseqSet, Set.mem_empty_iff_false, iff_false, not_and]
-  intro hsub hlen
-  exact (hk.trans_eq hlen.symm).not_ge hsub.length_le
+  exact fun hsub hlen => (hk.trans_eq hlen.symm).not_ge hsub.length_le
 
 @[simp, grind =]
 lemma subseqSet_length (w : List α) : w.subseqSet w.length = {w} := by
@@ -258,8 +257,7 @@ theorem alphabetFinset_eq_toFinset [DecidableEq α] (w : List α) :
 /-- Prepending a letter enlarges `List.alphabetFinset` by subset inclusion. -/
 theorem alphabetFinset_subset_cons (a : α) (v : List α) :
     v.alphabetFinset ⊆ (a :: v).alphabetFinset := by
-  intro x hx
-  exact mem_alphabetFinset.mpr (mem_cons_of_mem a (mem_alphabetFinset.mp hx))
+  exact fun x hx => mem_alphabetFinset.mpr (mem_cons_of_mem a (mem_alphabetFinset.mp hx))
 
 /-- Prepending a letter cannot decrease the number of distinct letters. -/
 theorem card_alphabetFinset_le_cons (a : α) (v : List α) :

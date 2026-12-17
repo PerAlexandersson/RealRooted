@@ -160,8 +160,7 @@ private theorem conv_logConcave {a b : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) (hb 
     sum_range_ite_mul (by lia : n + 1 + 1 < n + 3 + 1),
     sum_range_ite_mul (by lia : n + 1 < n + 3 + 1),
     sum_range_succ_ite_mul (by lia : n + 1 < n + 3)] at h
-  rw [sq]
-  exact h
+  rwa [sq]
 
 /-- In a sequence without internal zeros, every index between two nonzero entries carries a
 nonzero entry. -/
@@ -218,8 +217,7 @@ private theorem logConcave_of_upTo {p : ℝ[X]} (hlc : CoeffLogConcaveUpTo p.nat
     p.coeff k * p.coeff (k + 2) ≤ p.coeff (k + 1) ^ 2 := by
   by_cases hk : k + 1 < p.natDegree
   · have h := hlc (k + 1) (by lia) hk
-    rw [Nat.add_sub_cancel] at h
-    exact h
+    rwa [Nat.add_sub_cancel] at h
   · rw [coeff_eq_zero_of_natDegree_lt (by lia : p.natDegree < k + 2), mul_zero]
     positivity
 

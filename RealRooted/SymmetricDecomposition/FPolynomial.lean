@@ -768,8 +768,7 @@ theorem roots_fPolynomial_natDegree_eq_map_of_isRealRooted_of_hasNonnegCoeffs
       p.roots.map (fun r : ℝ => r / (1 - r)) := by
   apply roots_fPolynomial_natDegree_eq_map hp_ne hp_splits
   apply not_isRoot_one_of_forall_roots_lt_one hp_ne
-  intro r hr
-  exact (roots_nonpos_of_hasNonnegCoeffs hpnn r hr).trans_lt zero_lt_one
+  exact fun r hr => (roots_nonpos_of_hasNonnegCoeffs hpnn r hr).trans_lt zero_lt_one
 
 theorem roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
     {d : ℕ} {p : ℝ[X]} (hd : p.natDegree ≤ d)

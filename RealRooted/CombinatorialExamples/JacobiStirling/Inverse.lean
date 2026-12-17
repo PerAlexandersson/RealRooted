@@ -205,8 +205,7 @@ theorem signedFirstKind_mul_secondKind_sum (z : R) (n j : ℕ) :
         ∑ k ∈ Finset.range (n + 1),
             signedFirstKind z i.val k * secondKind z k q.val =
           if i = q then 1 else 0 := by
-      rw [← Fin.sum_univ_eq_sum_range]
-      exact hentry
+      rwa [← Fin.sum_univ_eq_sum_range]
     simpa [Fin.ext_iff, i, q] using hentry'
   · rw [ite_eq_right (by lia)]
     apply Finset.sum_eq_zero

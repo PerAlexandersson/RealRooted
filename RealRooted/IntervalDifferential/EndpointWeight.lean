@@ -258,8 +258,7 @@ theorem intervalQuadraticFactor_roots (c a b : ℝ) (F : ℝ[X]) (hc : 0 < c)
   apply intervalQuadraticFactor_roots_of_eval_mul_neg c a b a F hc hF hF0 hnd hi ha
   · constructor <;> nlinarith [sq_pos_of_pos (show 0 < c + a by linarith [ha.1]),
       sq_pos_of_pos (show 0 < c - a by linarith [ha.2]), sq_nonneg b]
-  · intro s _ hs hg
-    exact intervalQuadraticFactor_eval_mul_neg c a b s F hc hF hs hpair hg
+  · exact fun s _ hs hg => intervalQuadraticFactor_eval_mul_neg c a b s F hc hF hs hpair hg
 
 end RealRooted.IntervalDifferential
 

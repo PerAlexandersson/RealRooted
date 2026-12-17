@@ -197,8 +197,7 @@ lemma listAlternates_dropLast_of_listInterlaces {ss rs : List ℝ}
       (m := rs.getLast hrs_ne) (by
     rw [List.length_dropLast]
     grind)
-  rw [List.dropLast_append_getLast hrs_ne]
-  exact h
+  rwa [List.dropLast_append_getLast hrs_ne]
 
 /-- Dropping the rightmost entry from the right row of an equal-length
 alternation leaves a differ-by-one interlacing into the left row. -/

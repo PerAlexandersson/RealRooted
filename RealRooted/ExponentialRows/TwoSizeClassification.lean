@@ -118,8 +118,7 @@ private theorem matching_exists_small_inverse_root (m : ℕ) :
   obtain ⟨v, hv, hroot, _, _, _, hvlt, _, _, _⟩ :=
     hg.exists_largest_root_lt_two_div_coeff_one h0 (h1 ▸ hm) he he2
   refine ⟨v, hv, ?_, ?_⟩
-  · rw [h1] at hvlt
-    exact hvlt
+  · rwa [h1] at hvlt
   · have hrev : -v ∈ f.reverse.roots := by
       simpa only [g, roots_C_mul _ (inv_ne_zero hlc.ne')] using hroot
     obtain ⟨r, hr, heq⟩ := (DegreeDropReversal.mem_roots_reverse_iff hf.splits
@@ -295,8 +294,7 @@ theorem insertionRow_splits_two_size_iff {a b c d : ℝ}
     apply hn
     rw [← insertionRow_two_size_eq_hermite]
     exact h n
-  · intro hdet n
-    exact insertionRow_splits_two_size_of_le ha hb hc hd hdet n
+  · exact fun hdet n => insertionRow_splits_two_size_of_le ha hb hc hd hdet n
 
 /-- The formal series for ordered weighted set partitions. The unit inverse
 is valid over the polynomial coefficient ring because the denominator starts at one. -/
@@ -505,8 +503,7 @@ private theorem ordered_recurrence_splits_of_le {a b c d : ℝ}
     let s := a - b * c / d
     have hs : 0 ≤ s := by
       dsimp only [s]
-      rw [sub_nonneg, div_le_iff₀ hdpos]
-      exact hdet
+      rwa [sub_nonneg, div_le_iff₀ hdpos]
     let S (n : ℕ) := (R n).comp (X - C (c / d))
     have hp : (C a + C b * X).comp (X - C (c / d)) = C s + C b * X := by
       simp only [add_comp, mul_comp, C_comp, X_comp, s, map_sub, div_eq_mul_inv, map_mul]

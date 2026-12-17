@@ -72,8 +72,7 @@ theorem coeff_starC_natDegree_add (c : ℝ) (f g : ℝ[X]) :
     apply Finset.sum_eq_zero
     intro j hj
     apply coeff_eq_zero_of_natDegree_lt
-    have hjf : j + 1 ≤ f.natDegree := by
-      exact Nat.succ_le_iff.mpr (Finset.mem_range.mp hj)
+    have hjf : j + 1 ≤ f.natDegree := Nat.succ_le_iff.mpr (Finset.mem_range.mp hj)
     exact (natDegree_starCTerm_le_sub hjf).trans_lt (by lia)
   rw [htail, zero_add]
   simp only [starCTerm, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,

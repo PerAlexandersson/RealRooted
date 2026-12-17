@@ -442,8 +442,7 @@ private theorem jLowering_difference (m : ℕ) (b c d r z : ℝ) :
   unfold appellYOperatorValue
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
-  intro i _
-  exact jLowering_fixed_first_coordinate m b c d r z i
+  exact fun i _ => jLowering_fixed_first_coordinate m b c d r z i
 
 private theorem eval_jacobiDifferentialOperator_appellJacobiKernel
     (m : ℕ) (b c d r z : ℝ) :

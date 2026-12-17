@@ -105,8 +105,7 @@ theorem isSimpleRealRooted_of_prefix_bound {ε : ℝ} (hε : 0 < ε) {m : ℕ}
       simp only [x, θ, hi0, hi1, ite_false]
       rw [eval_neg_cos_grid ε (by lia : 0 < m) hj hjm,
         show i.val - 1 + 1 = i.val by lia]
-      rw [mul_comm ε, ← mul_assoc, hpow, one_mul]
-      exact hε
+      rwa [mul_comm ε, ← mul_assoc, hpow, one_mul]
   have hchanges (i : Fin m) :
       (polynomial 1 2 (1 + ε) m).eval (x i.castSucc) *
         (polynomial 1 2 (1 + ε) m).eval (x i.succ) < 0 := by

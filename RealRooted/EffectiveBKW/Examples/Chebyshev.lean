@@ -82,8 +82,7 @@ private theorem continuousOn_amplitude : ContinuousOn amplitude (Ioo (-1 : ℝ) 
   have hs : ContinuousOn scale (Ioo (-1 : ℝ) 1) := by
     apply ContinuousOn.inv₀
       ((continuous_const.mul (Real.continuous_sin.comp Real.continuous_arccos)).continuousOn)
-    intro t ht
-    exact ne_of_gt (mul_pos (by norm_num) (sin_pos ht))
+    exact fun t ht => ne_of_gt (mul_pos (by norm_num) (sin_pos ht))
   unfold amplitude
   exact (Complex.continuous_ofReal.comp_continuousOn hs).mul
     (by fun_prop)
@@ -161,8 +160,7 @@ theorem splits_nodup (n : ℕ) :
     dsimp [φ]
     rw [Real.arccos_cos hθa.1.le hθa.2.le]
     nlinarith [Real.pi_pos]
-  have hdegree : (row n).natDegree ≤ n := by
-    exact (Polynomial.Chebyshev.natDegree_U_natCast (R := ℝ) n).le
+  have hdegree : (row n).natDegree ≤ n := (Polynomial.Chebyshev.natDegree_U_natCast (R := ℝ) n).le
   exact (expansion.splits_nodup (L := 0) (K := n) (N := 0) inferInstance
     (Nat.zero_le n) dom (Nat.zero_le n) hφ hp (cos_mem hθa) (cos_mem hθb)
     hab (by simpa only [Int.cast_zero] using hlo)

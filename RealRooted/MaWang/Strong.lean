@@ -155,8 +155,7 @@ theorem strictInterl_of_interlaces_eval_mul_neg_same {f g F : ℝ[X]}
       intro hEq
       simp_all
     refine ⟨uR, huR_root, ?_⟩
-    intro r hr
-    exact lt_of_le_of_lt (hrs_sorted.rel_getLast hr) hlast_lt_uR
+    exact fun r hr => lt_of_le_of_lt (hrs_sorted.rel_getLast hr) hlast_lt_uR
   exact strictInterl_same_of_strict_signs_of_right_root hf.1 hf.2 hF_ne hrs_sorted hrs_eq
     hdeg hn hsign hright
 

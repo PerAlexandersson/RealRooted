@@ -30,8 +30,7 @@ namespace RealRooted.LiuWang
 private lemma exists_root_of_one_lt_rootMultiplicity {f : ℝ[X]} (hf0 : f ≠ 0)
     (hnodup : ¬ f.roots.Nodup) : ∃ r, f.IsRoot r ∧ 1 < f.rootMultiplicity r := by
   have hnot_count : ¬ ∀ r, f.roots.count r ≤ 1 := by
-    intro hcount
-    exact hnodup (Multiset.nodup_iff_count_le_one.mpr hcount)
+    exact fun hcount => hnodup (Multiset.nodup_iff_count_le_one.mpr hcount)
   obtain ⟨r, hcount⟩ := not_forall.mp hnot_count
   have hmult : 1 < f.rootMultiplicity r := by
     rw [← count_roots]
@@ -76,13 +75,11 @@ private lemma cofactor_sum_factor_and_degrees
     simp [hd, Nat.add_comm]
   refine ⟨hsum_factor, hF_factor, hqF_pos, ?_, ?_⟩
   · have h : (d * qf).natDegree ≤ (d * qF).natDegree := by
-      rw [hdf, hF_factor]
-      exact hdeg_lo
+      rwa [hdf, hF_factor]
     rw [hqf_deg, hqF_deg] at h
     lia
   · have h : (d * qF).natDegree ≤ (d * qf).natDegree + 1 := by
-      rw [hdf, hF_factor]
-      exact hdeg_hi
+      rwa [hdf, hF_factor]
     rw [hqF_deg, hqf_deg] at h
     lia
 
@@ -222,8 +219,7 @@ theorem strictInterl_mul_add_sum_mul_of_combined_flux_of_pos
         ih qf.natDegree hqf_lt hqf_pos hqf_splits hqg_inter hqg_pos hqflux
           hqrepeated hqF_pos hqdeg_lo hqdeg_hi rfl
       have hrestore := hq.mul_X_sub_C_both r
-      rw [hdf, hF_factor] at hrestore
-      exact hrestore
+      rwa [hdf, hF_factor] at hrestore
 
 /-- The derivative--lag specialization of the combined-flux criterion.
 
@@ -284,7 +280,6 @@ theorem strictInterl_derivative_lag_of_combined_flux
       (by rw [hsum]; exact hF_pos)
       (by rw [hsum]; exact hdeg_lo)
       (by rw [hsum]; exact hdeg_hi)
-    rw [hsum] at hstep
-    exact hstep
+    rwa [hsum] at hstep
 
 end RealRooted.LiuWang

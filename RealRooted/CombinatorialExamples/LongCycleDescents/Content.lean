@@ -565,8 +565,7 @@ theorem card_allowedCompatible_eq_letters {n : ℕ} (hn : 0 < n) (q k : ℕ) :
     · simp [allow]
     · intro i _ different
       simp only [allow, true_and, Ne.symm different, ite_false, zero_mul]
-    · intro missing
-      exact (missing (mem_range.mpr (descents_lt_size hn σ))).elim
+    · exact fun missing => (missing (mem_range.mpr (descents_lt_size hn σ))).elim
   · simp [allow]
 
 /-- The empty permutation contributes one labeling. The legacy letters sum is empty at n = 0. -/

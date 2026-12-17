@@ -109,8 +109,7 @@ theorem trinomial_reference_exists_nonreal_dominant {d m : ℕ}
     exact_mod_cast hh
   have hlt := trinomial_reference_abs_lt_one hmd hr
   have hnorm : ‖z‖ < 1 := by
-    rw [← hzreal, Complex.norm_real, Real.norm_eq_abs]
-    exact hlt
+    rwa [← hzreal, Complex.norm_real, Real.norm_eq_abs]
   have := norm_le_rootRadius hw
   linarith
 

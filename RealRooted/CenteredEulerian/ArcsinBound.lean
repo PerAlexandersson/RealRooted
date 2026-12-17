@@ -33,8 +33,7 @@ lemma hasDerivAt_Wsum (N : ℕ) (s : ℝ) : HasDerivAt (Wsum N) (Wder N s) s := 
   unfold Wsum Wder
   have : ∀ n ∈ Finset.range (N + 1), HasDerivAt (fun s => ic n * s ^ n)
       (ic n * ((n : ℝ) * s ^ (n - 1))) s := by
-    intro n _
-    exact (hasDerivAt_pow n s).const_mul (ic n)
+    exact fun n _ => (hasDerivAt_pow n s).const_mul (ic n)
   have h := HasDerivAt.fun_sum this
   convert h using 1
 

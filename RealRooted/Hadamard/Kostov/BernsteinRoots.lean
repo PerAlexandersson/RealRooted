@@ -71,8 +71,7 @@ lemma signVariations_le_roots (f : ℝ → ℝ) (hf : Continuous f) (x : ℕ →
   by_cases hcond : SignType.sign P.leadingCoeff = -SignType.sign E.leadingCoeff
   · -- a genuine sign change: produce a new root between `x e` and `x d`
     have hcond' : SignType.sign (f (x d)) = -SignType.sign (f (x e)) := by
-      rw [← hsd, ← hse, ← hEe]
-      exact hcond
+      rwa [← hsd, ← hse, ← hEe]
     have hfd : f (x d) ≠ 0 := by
       intro h0; rw [h0, sign_zero] at hsd; exact hld (sign_eq_zero_iff.mp hsd)
     have hz : ∃ z, x e < z ∧ z < x d ∧ f z = 0 := by
@@ -173,8 +172,7 @@ lemma bernOp_roots_le (n : ℕ) (hn : 2 ≤ n) (G : ℝ[X]) (h0 : G.eval 0 = 0) 
   have hc1 := card_le_countP_roots p hp0 s₁ hroots
   have hc2 := roots_countP_pos_le_signVariations p
   have hx : StrictMono (fun k : ℕ => (k : ℝ) / n) := by
-    intro a b hab
-    exact div_lt_div_of_pos_right (by exact_mod_cast hab) hn0
+    exact fun a b hab => div_lt_div_of_pos_right (by exact_mod_cast hab) hn0
   obtain ⟨s', hs'1, hs'2⟩ := signVariations_le_roots (fun z => G.eval z)
     (Polynomial.continuous G) _ hx 1 p.support.card p (n - 1) rfl (by
       intro k hk
@@ -525,8 +523,7 @@ lemma eigPoly_reflect (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     rw [natDegree_comp, natDegree_one_sub_X, hdeg, mul_one]
   have hlc : (G.comp (1 - X)).coeff m = (-1) ^ m := by
     have := leadingCoeff_comp (p := G) (q := 1 - X) (by rw [natDegree_one_sub_X]; norm_num)
-    rw [leadingCoeff, hdc, hmon.leadingCoeff, leadingCoeff_one_sub_X, hdeg, one_mul] at this
-    exact this
+    rwa [leadingCoeff, hdc, hmon.leadingCoeff, leadingCoeff_one_sub_X, hdeg, one_mul] at this
   have heig' : bernOp n (G.comp (1 - X)) = mu n m • G.comp (1 - X) := by
     rw [bernOp_comp_reflect n hn, heig]
     simp [smul_eq_C_mul, mul_comp]

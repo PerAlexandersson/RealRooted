@@ -132,8 +132,7 @@ theorem networkPathSum_eq_zero_of_lt {R : Type*} [CommSemiring R]
   classical
   unfold networkPathSum
   apply Finset.sum_eq_zero
-  intro horizontalSteps hpath
-  exact (not_le_of_gt h (networkPath_card_le hpath)).elim
+  exact fun horizontalSteps hpath => (not_le_of_gt h (networkPath_card_le hpath)).elim
 
 /-- A path count is zero when its target diagonal vertex lies left of its
 starting column. -/
@@ -263,8 +262,7 @@ theorem networkPathSum_congr_of_le_lt {R : Type*} [CommSemiring R]
   classical
   unfold networkPathSum
   apply Finset.sum_congr rfl
-  intro s _
-  exact networkPathWeight_congr_of_le_lt weights weights' s h
+  exact fun s _ => networkPathWeight_congr_of_le_lt weights weights' s h
 
 /-- The principal rows below `N` of two network matrices agree when their
 weights agree on the corresponding finite triangular region. -/
@@ -321,8 +319,7 @@ private theorem networkPathWeightFrom_succ_map {R : Type*} [CommSemiring R]
     constructor
     · rintro ⟨u, hu, h⟩
       exact (Fin.succEmb length).injective (by simpa using h) ▸ hu
-    · intro ht
-      exact ⟨t, ht, rfl⟩
+    · exact fun ht => ⟨t, ht, rfl⟩
   by_cases ht : t ∈ s
   · have hsucc : t.succ ∈ s.map (Fin.succEmb length) := hmem.mpr ht
     simp [ht, hsucc]
@@ -349,8 +346,7 @@ private theorem networkPathWeightFrom_zero_insert_succ_map {R : Type*} [CommSemi
     · rintro (hzero | ⟨u, hu, h⟩)
       · exact (Fin.succ_ne_zero t hzero).elim
       · exact (Fin.succEmb length).injective (by simpa using h) ▸ hu
-    · intro ht
-      exact Or.inr ⟨t, ht, rfl⟩
+    · exact fun ht => Or.inr ⟨t, ht, rfl⟩
   by_cases ht : t ∈ s
   · have hsucc : t.succ ∈ insert 0 (s.map (Fin.succEmb length)) := hmem.mpr ht
     simp [ht, hsucc]
@@ -427,8 +423,7 @@ private theorem networkPathSumFrom_succ_target {R : Type*} [CommSemiring R]
   have hsub1 : k + r + 1 - k = r + 1 := by
     simpa only [Nat.add_assoc] using Nat.add_sub_cancel_left k (r + 1)
   have hsub2 : k + r + 1 - (k + 1) = r := by
-    rw [Nat.add_assoc]
-    exact hsub
+    rwa [Nat.add_assoc]
   have hlen1 : n + 1 - k = n - k + 1 := by
     simpa only [Nat.succ_eq_add_one] using Nat.succ_sub hkn
   have hlen2' : n.succ - k.succ = n - k := Nat.succ_sub_succ n k
@@ -556,8 +551,7 @@ theorem networkPathSum_zero_implies_weight_zero_of_normalized
   induction n with
   | zero =>
       rw [networkPathSum_self weights 0]
-      intro hzero
-      exact (one_ne_zero hzero).elim
+      exact fun hzero => (one_ne_zero hzero).elim
   | succ n ih =>
       rw [networkPathSum_succ_zero]
       intro hzero

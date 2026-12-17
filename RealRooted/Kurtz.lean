@@ -270,8 +270,7 @@ lemma add_mul_self_lt_mul_self_of_add_mul_sq_lt {u v w x : ℝ} {k : ℕ} (hk₁
 
 lemma div_lt_div_of_mul_lt_sq {u v w : ℝ} (hv : 0 < v) (hw : 0 < w) (h : u * w < v ^ 2) :
     u / v < v / w := by
-  rw [div_lt_div_iff₀ hv hw, ← pow_two]
-  exact h
+  rwa [div_lt_div_iff₀ hv hw, ← pow_two]
 
 lemma mul_neg_of_neg_mul_pos_of_mul_pos {a x y : ℝ} (ha : a * a = 1) (hx : 0 < -a * x)
     (hy : 0 < a * y) :
@@ -397,8 +396,7 @@ theorem coefficient_criterion_card_roots {p : ℝ[X]}
       change xpt k < r (i + 1)
       linarith [(hxpt_between k hk₁ (hki.trans_lt hin)).2,
         hrmono (k + 1) (i + 1) k.succ_pos (Nat.succ_le_succ hki) hin]
-    · intro hlt
-      exact hineq k hk₁ hlt
+    · exact fun hlt => hineq k hk₁ hlt
     · intro hlt
       unfold xpt
       rw [ite_eq_left hlt]

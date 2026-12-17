@@ -87,7 +87,6 @@ theorem not_hasUniqueSimpleDominantRoot_map_of_support_dvd
     (hg : 1 < g) (hp : ∀ n ∈ p.support, g ∣ n) :
     ¬(p.map f).HasUniqueSimpleDominantRoot := by
   apply not_hasUniqueSimpleDominantRoot_of_support_dvd hg
-  intro n hn
-  exact hp n (support_map_subset f p hn)
+  exact fun n hn => hp n (support_map_subset f p hn)
 
 end Polynomial

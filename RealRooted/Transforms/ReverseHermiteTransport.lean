@@ -84,8 +84,7 @@ theorem eq_reverseHermiteTransform_of_lag_two
       simpa [source, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hsource m
     · intro m
       simpa [target, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htarget m
-    · intro i hi
-      exact hinit (start + i) (by lia)
+    · exact fun i hi => hinit (start + i) (by lia)
     · intro m w
       dsimp [source, target]
       rw [reverseHermiteTransform_add, reverseHermiteTransform_affine_derivative,

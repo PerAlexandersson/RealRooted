@@ -39,8 +39,7 @@ theorem forall_splits_iff {s u v : ℝ} (hs : 0 < s) :
 theorem forall_interlaces_iff {s u v : ℝ} (hs : 0 < s) :
     (∀ n, Interlaces (polynomial s u v n) (polynomial s u v (n + 1))) ↔ v ≤ s := by
   constructor
-  · intro h
-    exact le_of_strictInterl (h 1).toStrictInterl
+  · exact fun h => le_of_strictInterl (h 1).toStrictInterl
   · intro hv n
     exact (strictInterl_of_le hs hv u n).toInterlaces (by
       rw [(isMonicOfDegree s u v n).natDegree_eq,

@@ -60,8 +60,7 @@ theorem derivativeLag_strictInterl_of_nonnegCoeffs_of_step
         (hpos (n + 1)).ne_zero ih.2.1.2 (hpos (n + 1)) ih (hpos n) hF_pos
         hdeg_lo hdeg_hi (fun r hr ↦ hV n r (hroot r hr))
         (fun r hr ↦ hW n r (hroot r hr))
-      rw [← hrec n] at hnext
-      exact hnext
+      rwa [← hrec n] at hnext
 
 /-- A derivative-free affine lag can be translated to a nonnegative `X`-lag.  It is enough
 to check coefficientwise nonnegativity of the two translated base rows; the translated
@@ -107,7 +106,6 @@ theorem derivativeLag_strictInterl_of_affine_lag_of_base_nonneg
       intro n x hx
       simp only [eval_mul, eval_C, eval_X]
       exact mul_nonpos_of_nonneg_of_nonpos (hc n) hx) hQbase
-  intro n
-  exact (StrictInterl.comp_X_add_C_iff (f := P n) (g := P (n + 1)) r).1 (hQstrict n)
+  exact fun n => (StrictInterl.comp_X_add_C_iff (f := P n) (g := P (n + 1)) r).1 (hQstrict n)
 
 end RealRooted

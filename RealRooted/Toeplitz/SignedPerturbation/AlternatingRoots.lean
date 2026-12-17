@@ -57,8 +57,7 @@ theorem roots_eq_of_distinct_roots (hf : f.IsMonicOfDegree n) (r : ℕ → ℝ)
   refine Multiset.eq_of_le_of_card_le hsub ?_
   simp only [Multiset.coe_card, increasingRoots, List.length_map, List.length_range]
   have := card_roots' f
-  rw [hf.natDegree_eq] at this
-  exact this
+  rwa [hf.natDegree_eq] at this
 
 /-- A monic polynomial of degree `n` with prescribed decreasing roots `r 1 > … > r n` is
 real-rooted with simple roots, and a lower-degree polynomial changing sign between consecutive
@@ -78,8 +77,7 @@ theorem splits_and_strictInterl_of_alternating (hf : f.IsMonicOfDegree n) (hFn :
   · intro x hx
     rw [← count_roots, hroots, Multiset.coe_count]
     refine List.count_eq_one_of_mem hnd ?_
-    rw [← Multiset.mem_coe, ← hroots, mem_roots hf.ne_zero]
-    exact hx
+    rwa [← Multiset.mem_coe, ← hroots, mem_roots hf.ne_zero]
   · refine Interlaces.toStrictInterl ?_
     refine RealRooted.MaWang.interlaces_of_consecutive_signs_of_natDegree_lt hf.ne_zero hsplit hF
       (by rw [hf.natDegree_eq]; exact hFn) ?_
@@ -97,8 +95,7 @@ theorem splits_and_strictInterl_of_alternating (hf : f.IsMonicOfDegree n) (hFn :
       have := hsign (n - (i + 1)) (by lia) (by lia)
       rw [show n - (i + 1) + 1 = n - i by lia] at this
       linarith
-    intro pre a b rest h
-    exact List.isChain_iff_forall_rel_of_append_cons_cons.mp hchain h
+    exact fun pre a b rest h => List.isChain_iff_forall_rel_of_append_cons_cons.mp hchain h
   · intro x hx
     have hx' : x ∈ f.roots := (mem_roots hf.ne_zero).mpr hx
     rw [hroots] at hx'

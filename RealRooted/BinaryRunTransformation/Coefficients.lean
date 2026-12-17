@@ -125,8 +125,7 @@ theorem coeff_binaryRunPolynomial_of_pos_formula (n m k : ℕ)
     · simp
     · intro b hb hbk
       simp [coeff_monomial, hbk]
-    · intro hnot
-      exact (hnot (Finset.mem_Icc.mpr ⟨hk0, hkn⟩)).elim
+    · exact fun hnot => (hnot (Finset.mem_Icc.mpr ⟨hk0, hkn⟩)).elim
   · have htop : n + 1 - m < k := by lia
     rw [Finset.sum_eq_zero]
     · simp [Nat.choose_eq_zero_of_lt htop]

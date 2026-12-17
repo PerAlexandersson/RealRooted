@@ -289,9 +289,7 @@ private lemma cayleyRootFactorProduct_data (rs : Multiset ℝ) :
       simp only [Multiset.map_cons, Multiset.prod_cons]
       refine ⟨mul_ne_zero hr.1 ih.1, hr.2.1.mul ih.2.1, ?_⟩
       rw [roots_mul (mul_ne_zero hr.1 ih.1), hr.2.2, ih.2.2]
-      by_cases h : r = -1
-      · simp [h, cayleyRootMultiset]
-      · simp [h, cayleyRootMultiset]
+      by_cases h : r = -1 <;> simp [h, cayleyRootMultiset]
 
 private lemma cayleyTransform_data {p : ℝ[X]} {n : ℕ}
     (hp0 : p ≠ 0) (hp : p.Splits) (hdeg : p.natDegree = n) :
@@ -359,11 +357,9 @@ theorem strictInterl_cayleyTransform_of_roots_mem_Icc
     · lia
     · exact hsame.2
   have hss_box : ∀ r ∈ ss, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-    intro r hr
-    exact hp_roots r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)
+    exact fun r hr => hp_roots r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)
   have hrs_box : ∀ r ∈ rs, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-    intro r hr
-    exact hq_roots r (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr)
+    exact fun r hr => hq_roots r (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr)
   have hp_cayley := cayleyTransform_data hp_rr.1 hp_rr.2 hpdeg
   have hq_cayley := cayleyTransform_data hq_rr.1 hq_rr.2 hqdeg
   refine ⟨⟨hp_cayley.1, hp_cayley.2.1⟩, ⟨hq_cayley.1, hq_cayley.2.1⟩,
@@ -478,15 +474,13 @@ theorem polynomialValueEulerNumerator_strictInterl_of_rootwiseLE
     rw [show rootPolynomial f.roots = f by
       simpa [rootPolynomial] using
         (hf_splits.eq_prod_roots_of_monic hf_monic).symm] at h
-    rw [← hf_splits.natDegree_eq_card_roots, hf_degree] at h
-    exact h
+    rwa [← hf_splits.natDegree_eq_card_roots, hf_degree] at h
   have hgE_degree : (brandenE g).natDegree = n := by
     have h := (brandenE_rootPolynomial_degree_pos g.roots).1
     rw [show rootPolynomial g.roots = g by
       simpa [rootPolynomial] using
         (hg_splits.eq_prod_roots_of_monic hg_monic).symm] at h
-    rw [← hg_splits.natDegree_eq_card_roots, hg_degree] at h
-    exact h
+    rwa [← hg_splits.natDegree_eq_card_roots, hg_degree] at h
   simpa only [polynomialValueEulerNumerator_eq_cayleyTransform_brandenE,
     hf_degree, hg_degree] using
     strictInterl_cayleyTransform_of_roots_mem_Icc

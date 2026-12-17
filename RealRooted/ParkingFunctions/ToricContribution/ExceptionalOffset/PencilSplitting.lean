@@ -300,8 +300,7 @@ private theorem setIntegral_pos_of_pos_Ioi
     hfNonneg hfInt).mpr
   have hsubset : Ioo (1 : ℝ) 2 ⊆
       Function.support f ∩ Ioi 1 := by
-    intro x hx
-    exact ⟨Function.mem_support.mpr (hfPos x hx.1).ne', hx.1⟩
+    exact fun x hx => ⟨Function.mem_support.mpr (hfPos x hx.1).ne', hx.1⟩
   exact ((MeasureTheory.Measure.measure_Ioo_pos _).mpr
     (show (1 : ℝ) < 2 by norm_num)).trans_le
       (MeasureTheory.measure_mono hsubset)
@@ -819,12 +818,10 @@ theorem exceptionalEulerInverse_pencil_splits_of_eval_one_ne_zero
   have hQdeg : Q.natDegree ≤ m := by
     simpa only [Q] using exceptionalPencil_natDegree_le m ε γ₁ γ₂ a b
   obtain ⟨s, hfactor, -⟩ := exists_interiorRootComplement hQ
-  have hP : P ≠ 0 := by
-    exact (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
+  have hP : P ≠ 0 := (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
   have hs : s ≠ 0 := by
     apply right_ne_zero_of_mul
-    rw [hfactor]
-    exact hQ
+    rwa [hfactor]
   have hPsplit : P.Splits := by
     apply Polynomial.splits_iff_card_roots.mpr
     rw [show P = interiorRootProduct Q by rfl, interiorRootProduct,

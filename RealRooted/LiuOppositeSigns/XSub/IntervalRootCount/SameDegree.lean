@@ -152,8 +152,7 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_same_degree_nonneg_of_noCommon
         apply Multiset.eq_zero_of_forall_notMem
         intro x hx
         have hx_sort : x ∈ p.roots.toFinset.sort (· ≤ ·) := by
-          rw [Finset.mem_sort, Multiset.mem_toFinset]
-          exact hx
+          rwa [Finset.mem_sort, Multiset.mem_toFinset]
         rw [hrs] at hx_sort
         simp at hx_sort
       have hpdeg_zero : p.natDegree = 0 := by
@@ -175,8 +174,7 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_same_degree_nonneg_of_noCommon
             refine ⟨hhead.1, ?_⟩
             intro s hs
             have hs_sort : s ∈ p.roots.toFinset.sort (· ≤ ·) := by
-              rw [Finset.mem_sort, Multiset.mem_toFinset]
-              exact hs
+              rwa [Finset.mem_sort, Multiset.mem_toFinset]
             rw [hrs_single] at hs_sort
             have hs_eq : s = a := by simpa using hs_sort
             exact le_of_eq hs_eq

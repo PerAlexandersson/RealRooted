@@ -205,8 +205,7 @@ theorem neg_one_pow_mul_cos_pos {x : ℝ} (j : ℕ) (hlo : (j : ℝ) * Real.pi -
   have h : x = (x - j * Real.pi) + j * Real.pi := by ring
   have hy := Real.cos_pos_of_mem_Ioo (x := x - j * Real.pi) ⟨by linarith, by linarith⟩
   have hsq : (-1 : ℝ) ^ j * (-1) ^ j = 1 := by rw [← mul_pow]; simp
-  rw [h, Real.cos_add_nat_mul_pi, ← mul_assoc, hsq, one_mul]
-  exact hy
+  rwa [h, Real.cos_add_nat_mul_pi, ← mul_assoc, hsq, one_mul]
 
 theorem sign_lower_at_root (hR : 0 ≤ R) (hA : perturbationA s c R ≤ R ^ 2 - 1)
     (hB : perturbationB s c R ≤ 1) {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 Real.pi) (m j : ℕ)

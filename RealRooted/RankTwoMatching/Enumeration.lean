@@ -40,10 +40,8 @@ theorem weightedMatchingNumber_eq_sum_sizeK (a b : V → ℝ) (k : ℕ) :
   simp only [SimpleGraph.completeGraph_eq_top]
   apply Finset.sum_bij (fun M _ ↦ M)
   · simp
-  · intro M _ N _ hMN
-    exact hMN
-  · intro M _
-    exact ⟨M, by simp, rfl⟩
+  · exact fun M _ N _ hMN => hMN
+  · exact fun M _ => ⟨M, by simp, rfl⟩
   · intro M _
     by_cases hm : IsMatchingEdgeFinset (_root_.SimpleGraph.completeGraph V) M
     · by_cases hc : M.card = k <;> simp [hm, hc]
@@ -63,8 +61,7 @@ theorem weightedMatchingNumber_eq_orientedMatchingWeightSum
       orientedMatchingWeightSum a b k := by
   rw [weightedMatchingNumber_eq_sum_sizeK]
   apply Finset.sum_congr rfl
-  intro M hM
-  exact prod_completeGraphRankTwoWeight_eq_sum_orientations a b M
+  exact fun M hM => prod_completeGraphRankTwoWeight_eq_sum_orientations a b M
 
 /-- The sum of `(∏ i ∈ A, a i) * ∏ j ∈ B, b j` over disjoint `k`-sets `A`, `B` and bijections `A ≃
 B`. -/
@@ -338,8 +335,7 @@ def piOrientationEquiv
     Sym2.mem_toFinset.mp (Finset.mem_pi.mp o.2 e.1 e.2)⟩
   invFun q := ⟨fun e he ↦ (q ⟨e, he⟩).1, by
     rw [Finset.mem_pi]
-    intro e he
-    exact Sym2.mem_toFinset.mpr (q ⟨e, he⟩).2⟩
+    exact fun e he => Sym2.mem_toFinset.mpr (q ⟨e, he⟩).2⟩
   left_inv o := by
     apply Subtype.ext
     funext e he
@@ -438,13 +434,11 @@ theorem orientedMatchingWeightSum_eq_disjointEquivWeightSum
         ∑ x : OrientedKMatching (V := V) k,
           orientedKMatchingWeight a b x := by
       apply Fintype.sum_equiv (piOrientedKMatchingEquiv k)
-      intro x
-      exact piOrientedKMatchingEquiv_weight a b x
+      exact fun x => piOrientedKMatchingEquiv_weight a b x
     _ = ∑ y : DisjointEquivIndex (V := V) k,
           disjointEquivIndexWeight a b y := by
       apply Fintype.sum_equiv (orientedKMatchingEquivDisjointEquiv k)
-      intro x
-      exact orientedKMatchingEquivDisjointEquiv_weight a b x
+      exact fun x => orientedKMatchingEquivDisjointEquiv_weight a b x
 
 theorem disjointEquivWeightSum_eq_factorial_mul
     (a b : V → ℝ) (k : ℕ) :

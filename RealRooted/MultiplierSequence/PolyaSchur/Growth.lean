@@ -90,8 +90,7 @@ theorem IsPFMultiplierSequence.coeff_le_geometric_of_coeff_zero_pos
     (hzero : 0 < gamma 0) (n : ℕ) :
     gamma n ≤ gamma 0 * (gamma 1 / gamma 0) ^ n := by
   apply exponential_bound_of_nonneg_logConcave_zero_tail hzero hgamma.nonneg hgamma.logConcave
-  intro i j hi hij
-  exact hgamma.coeff_zero_tail_of_coeff_zero_pos hzero hi hij
+  exact fun i j hi hij => hgamma.coeff_zero_tail_of_coeff_zero_pos hzero hi hij
 
 /-- A PF multiplier sequence with positive zeroth coefficient satisfies the
 all-radius EGF summability hypothesis used by the analytic Jensen limit. -/

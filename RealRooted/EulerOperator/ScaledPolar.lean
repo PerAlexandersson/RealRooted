@@ -114,8 +114,7 @@ theorem splits_of_comp_negXsq_splits {P : ℝ[X]}
     rw [Polynomial.aeval_comp]
     have hsubstitution : (aeval z) (-(X : ℝ[X]) ^ 2) = -(z ^ 2) := by
       simp
-    rw [hsubstitution, hz, neg_neg]
-    exact hw
+    rwa [hsubstitution, hz, neg_neg]
   have hzim : z.im = 0 := im_eq_zero_of_aeval_eq_zero hcomposition_nonzero hcomp hzroot
   have hrewrite : w = -(z ^ 2) := by
     rw [hz]

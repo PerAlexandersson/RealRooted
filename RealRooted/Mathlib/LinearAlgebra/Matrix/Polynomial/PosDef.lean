@@ -239,8 +239,7 @@ theorem posDef_of_continuous_of_det_ne_zero {n : Type*} [Fintype n] [DecidableEq
   intro x
   apply (show (A x).PosSemidef from ?_).posDef_iff_det_ne_zero.mpr (hdet x)
   have hx : x ∈ S := by rw [hSuniv]; exact Set.mem_univ x
-  rw [hS] at hx
-  exact hx
+  rwa [hS] at hx
 
 private theorem exists_real_transpose_mul_mul_eq_one_of_posDef {n : Type*}
     [Fintype n] [DecidableEq n] {H : Matrix n n ℝ} (hH : H.PosDef) :
@@ -482,8 +481,7 @@ private theorem exists_congr_diagDegreeSum_lt {n : Type*} [Fintype n] [Decidable
     apply Polynomial.natDegree_sum_le_of_forall_le
     intro i _
     apply Polynomial.natDegree_sum_le_of_forall_le
-    intro k _
-    exact natDegree_weightedMonomial_mul_le G a d j i k hmax hentry_degree
+    exact fun k _ => natDegree_weightedMonomial_mul_le G a d j i k hmax hentry_degree
   have hterm_coeff (i k : n) :
       (v i * G i k * v k).coeff (2 * d j) = a i * L i k * a k := by
     exact coeff_weightedMonomial_mul G L a d j i k hmax (fun _ _ => rfl)

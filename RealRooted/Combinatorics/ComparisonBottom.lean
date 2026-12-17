@@ -153,8 +153,7 @@ theorem succ_mem_comparisonBottomSupport_raise_iff (w : List Nat) (x : Nat) :
       change y + 1 = x + 1 at hyx
       lia
     simpa [this] using hy
-  · intro hx
-    exact ⟨x, hx, by simp [succEmbedding]⟩
+  · exact fun hx => ⟨x, hx, by simp [succEmbedding]⟩
 
 /-- A minimum insertion can remove an old comparison or introduce bottom
 `1`, but it cannot create a new positive old label as a comparison bottom. -/
@@ -179,8 +178,7 @@ theorem succ_mem_comparisonBottomSupport_step_imp {w : List Nat}
       | cons a w =>
           have ha := hpos a (by simp)
           have hposTail : IsPositive w := by
-            intro y hy
-            exact hpos y (by simp [hy])
+            exact fun y hy => hpos y (by simp [hy])
           have hrTail : r ≤ w.length := by simpa using hr
           cases r with
           | zero =>
@@ -237,8 +235,7 @@ theorem zero_not_mem_comparisonBottomSupport {w : List Nat}
       | cons b w =>
           have hb := hpos b (by simp)
           have htail : IsPositive (b :: w) := by
-            intro x hx
-            exact hpos x (by simp [hx])
+            exact fun x hx => hpos x (by simp [hx])
           rw [comparisonBottomSupport]
           split
           · exact ih htail
@@ -281,8 +278,7 @@ theorem add_length_mem_comparisonBottomSupport_decodeFrom_imp
         have hadd : x + (r :: code).length = x + 1 + code.length := by
           simp
           lia
-        rw [hadd] at hmem
-        exact hmem
+        rwa [hadd] at hmem
       have hstep := ih (isPositive_step r w) htail (by lia) hmemTail
       exact succ_mem_comparisonBottomSupport_step_imp hpos hcode.1 hx hstep
 

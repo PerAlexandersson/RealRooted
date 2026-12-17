@@ -30,8 +30,7 @@ theorem MvUpperHalfPlaneStable.bind₁_of_im_eval_pos
   unfold MvPolynomial.eval at hzero
   rw [MvPolynomial.eval₂Hom_bind₁] at hzero
   apply hP (fun i => MvPolynomial.eval z (f i))
-  · intro i
-    exact hf i z hz
+  · exact fun i => hf i z hz
   · exact hzero
 
 end

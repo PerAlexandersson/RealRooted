@@ -104,8 +104,7 @@ theorem descentCount_directSum {m n : ℕ} (σ : Perm (Fin m)) (τ : Perm (Fin n
   rw [descentCount_eq_list, directSum_toList, ht, List.map_cons]
   rw [List.descentCount_append_cons]
   have hcast : StrictMono (Fin.castAdd n : Fin m → Fin (m + n)) := by
-    intro x y hxy
-    exact hxy
+    exact fun x y hxy => hxy
   have hshift : StrictMono (Fin.natAdd m : Fin n → Fin (m + n)) := by
     intro x y hxy
     change m + x.val < m + y.val

@@ -296,8 +296,7 @@ theorem IsTotallyNonneg.checkerboard_inverse (A B : Matrix (Fin N) (Fin N) ℝ)
     (hA : A.IsTotallyNonneg) :
     (Matrix.of fun (i j : Fin N) =>
       (-1 : ℝ) ^ (i : ℕ) * ((-1 : ℝ) ^ (j : ℕ) * B i j)).IsTotallyNonneg := by
-  intro k r c hr hc
-  exact tn_inverse_aux A B hAB hdet hA r c hr hc
+  exact fun k r c hr hc => tn_inverse_aux A B hAB hdet hA r c hr hc
 
 /-- If a totally nonnegative real matrix has determinant one, then its inverse, conjugated
 by alternating signs, is totally nonnegative. -/

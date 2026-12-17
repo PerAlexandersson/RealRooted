@@ -92,8 +92,7 @@ theorem splits_and_rootSeq_eq_of_exhibited {p : ℝ[X]} {n : ℕ}
     rw [hrootSeq]
     exact List.getElem_mem _
   have hxmono : StrictMono fun i : Fin n => x (i : ℕ) := by
-    intro i j hij
-    exact hmono i j hij j.isLt
+    exact fun i j hij => hmono i j hij j.isLt
   have hrmono : StrictMono fun i : Fin n => rootSeq p (i : ℕ) := by
     intro i j hij
     exact rootSeq_lt p hnd hij (by rw [hlen]; exact j.isLt)

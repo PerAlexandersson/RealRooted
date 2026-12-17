@@ -122,8 +122,7 @@ private theorem card_roots_monicSignedReciprocal_filter_ge_of_nonpos
   · rw [Polynomial.splits_iff_card_roots.mp
       (signedReciprocal_splits_of_splits hFdeg hF.splits),
       natDegree_signedReciprocal_eq_of_coeff_zero_ne hFdeg hF0]
-  · intro r hr
-    exact hs.trans (roots_signedReciprocal_nonneg hF hFdeg hF0 r hr)
+  · exact fun r hr => hs.trans (roots_signedReciprocal_nonneg hF hFdeg hF0 r hr)
 
 private theorem rootCount_band_monicSignedReciprocal
     {d : ℕ} {A B : ℝ[X]}
@@ -300,12 +299,10 @@ private theorem compatible_schurSzego_jensen_of_pos_coeff_zero_of_nonconstant
       simp [Polynomial.IsRoot.def]
     · have hUcount : (U.roots.filter (x < ·)).card = 0 := by
         rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-        intro r hr
-        exact not_lt_of_ge ((hU.roots_nonpos r hr).trans hx.le)
+        exact fun r hr => not_lt_of_ge ((hU.roots_nonpos r hr).trans hx.le)
       have hXVcount : ((X * V).roots.filter (x < ·)).card = 0 := by
         rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
-        intro r hr
-        exact not_lt_of_ge ((hXV.roots_nonpos r hr).trans hx.le)
+        exact fun r hr => not_lt_of_ge ((hXV.roots_nonpos r hr).trans hx.le)
       simp [hUcount, hXVcount]
   exact hcount.compatible_of_pf hU hXV hUne hXVne
 

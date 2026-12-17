@@ -116,12 +116,9 @@ private lemma weightedSum_interl_right (l : List (ℝ × ℝ[X])) (h : ℝ[X])
       · exact (hinterl (a, p) (by simp)).C_mul_left_of_nonneg
           (hweights (a, p) (by simp))
       · apply ih
-        · intro b hb
-          exact hweights b (by simp [hb])
-        · intro b hb
-          exact hinterl b (by simp [hb])
-        · intro b hb
-          exact hnn b (by simp [hb])
+        · exact fun b hb => hweights b (by simp [hb])
+        · exact fun b hb => hinterl b (by simp [hb])
+        · exact fun b hb => hnn b (by simp [hb])
       · exact hasNonnegCoeffs_C_mul
           (hweights (a, p) (by simp)) (hnn (a, p) (by simp))
       · exact hasNonnegCoeffs_weightedSum l

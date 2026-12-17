@@ -163,8 +163,7 @@ private theorem exists_analyticOnNhd_minimal_root_extension (Q : ℂ[X])
     Complex.differentiableOn_update_limUnder_of_bddAbove (ball_mem_nhds t₀ hR)
       ((hua.mono hsub).differentiableOn) hb
   have hveq : ∀ t ∈ ball t₀ R \ {t₀}, v t = u t := by
-    intro t ht
-    exact Function.update_of_ne ht.2 _ _
+    exact fun t ht => Function.update_of_ne ht.2 _ _
   refine ⟨R, hR, v, hv.analyticOnNhd isOpen_ball, ?_, ?_⟩
   · intro t ht
     by_cases htc : t = t₀
@@ -354,8 +353,7 @@ theorem HessenbergModulusTie.isLimitOfZeros_of_no_collision (Q : ℂ[X])
     rw [Multiset.mem_toFinset, mem_roots hpn]
     simpa only [IsRoot.def, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using hz
   have hdn : (Q - C t₀ * X).derivative.eval w ≠ 0 := by
-    intro hd
-    exact hsep ⟨w, by simp [eval_sub, hw], hd⟩
+    exact fun hd => hsep ⟨w, by simp [eval_sub, hw], hd⟩
   obtain ⟨v, hv, hvw, hvnorm⟩ := hwtie.resolve_left hdn
   apply isLimitOfZeros_hessenbergSymbol_of_simple_roots Q hQ hdeg
     (Q - C t₀ * X).roots.toFinset id t₀ (Q - C t₀ * X).leadingCoeff

@@ -388,8 +388,7 @@ theorem shiftedDifferenceInterlacing_modified_left_boundary_not_strictRootBound 
       (C (0 : ℝ) * X + C (-1 : ℝ)) *
           modifiedNarayanaPolynomial (2 - 1) + modifiedNarayanaPolynomial 2 ≠
         0 := by
-    rw [shiftedDifferenceInterlacing_modified_left_boundary_eq]
-    exact hpoly_ne
+    rwa [shiftedDifferenceInterlacing_modified_left_boundary_eq]
   have hzero_mem :
       (0 : ℝ) ∈ (((C (0 : ℝ) * X + C (-1 : ℝ)) *
         modifiedNarayanaPolynomial (2 - 1) + modifiedNarayanaPolynomial 2).roots) :=

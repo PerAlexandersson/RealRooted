@@ -126,7 +126,6 @@ theorem zN_mem_base {n : ℕ} (h1 : 25 ≤ n) (h2 : n ≤ 70) :
   rw [basesCheck, List.all_eq_true] at h
   have hi := h (n - 25) (List.mem_range.mpr (by lia))
   simp only [Bool.and_eq_true, decide_eq_true_eq, show n - 25 + 25 = n by lia] at hi
-  rw [zN, betaN_eq_betaQ n (by lia)]
-  exact hi
+  rwa [zN, betaN_eq_betaQ n (by lia)]
 
 end RealRooted.BigDescents321

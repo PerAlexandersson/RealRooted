@@ -256,8 +256,7 @@ theorem IsQuadraticDifferentialOrbit.exists_nonreal_root_of_obstructionRank_lt
   have hnot := hP.not_splits_of_obstructionRank_lt hρ hγ hsmall hn
   have hnotall :
       ¬∀ z : ℂ, ((P n).map Complex.ofRealHom).eval z = 0 → z.im = 0 := by
-    intro hall
-    exact hnot (Polynomial.splits_of_all_roots_real hall)
+    exact fun hall => hnot (Polynomial.splits_of_all_roots_real hall)
   push Not at hnotall
   exact hnotall
 

@@ -385,8 +385,7 @@ theorem threeTermHalf_step (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n * P 
   rw [hrec n]
   refine ⟨natDegree_add_le_of_degree_le ?_ ?_, ?_⟩
   · refine (natDegree_mul_le_of_le (ha n) h1).trans ?_
-    rw [zero_add]
-    exact hmono
+    rwa [zero_add]
   · rw [e0]; exact natDegree_mul_le_of_le (hb n) h0
   · rw [coeff_add, hcoeffA, e0, coeff_mul_add_of_natDegree_le (hb n) h0]
 
@@ -494,8 +493,7 @@ theorem twoStepProduct_leadingCoeff_pos_of_ne_zero {P : ℕ → ℝ[X]} {q : ℝ
   | one => exact h1 hn
   | more n ih _ =>
     have hp : P n ≠ 0 := by
-      intro hz
-      exact hn (by rw [hrec, hz, mul_zero])
+      exact fun hz => hn (by rw [hrec, hz, mul_zero])
     simpa only [hrec, leadingCoeff_mul] using mul_pos hq (ih hp)
 
 /-- The degrees of a two-step product `P (n + 2) = q * P n`: the row `P n` is

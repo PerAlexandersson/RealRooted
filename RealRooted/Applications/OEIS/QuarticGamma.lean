@@ -302,8 +302,7 @@ theorem forall_splits_polynomial_iff {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (∀ n, (polynomial a b n).Splits) ↔ 2 * b ≤ a ^ 2 := by
   constructor
   · exact two_mul_le_sq_of_forall_splits_polynomial
-  · intro hab n
-    exact splits_polynomial ha hb hab n
+  · exact fun hab n => splits_polynomial ha hb hab n
 
 private lemma gammaPolynomial_ne_zero (a b : ℝ) (n : ℕ) :
     gammaPolynomial a b n ≠ 0 := by

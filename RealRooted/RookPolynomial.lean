@@ -178,8 +178,7 @@ theorem weightedRookPolynomial_isPFPolynomial [Fintype Row] [Fintype Column]
     IsPFPolynomial (weightedRookPolynomial A) := by
   rw [weightedRookPolynomial_eq_weightedMatchingPolynomialByEdges]
   apply Graph.weightedMatchingPolynomialByEdges_isPFPolynomial
-  intro e
-  exact hA _ _
+  exact fun e => hA _ _
 
 /-- Nijenhuis's weighted rook polynomial in the positive convention has only
 real roots. -/
@@ -188,8 +187,7 @@ theorem weightedRookPolynomial_splits [Fintype Row] [Fintype Column]
     (weightedRookPolynomial A).Splits := by
   rw [weightedRookPolynomial_eq_weightedMatchingPolynomialByEdges]
   apply Graph.weightedMatchingPolynomialByEdges_splits
-  intro e
-  exact hA _ _
+  exact fun e => hA _ _
 
 /-- Nijenhuis's signed normalization has only real roots. -/
 theorem nijenhuisRookPolynomial_splits [Fintype Row] [Fintype Column]

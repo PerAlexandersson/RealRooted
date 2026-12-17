@@ -180,8 +180,7 @@ lemma natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
   have hcoeff_ne :
       ((C a * X + C b * X ^ 2) * p.derivative +
         (C c + C d * X) * p + r).coeff (p.natDegree + 1) ≠ 0 := by
-    rw [hcoeff]
-    exact htop
+    rwa [hcoeff]
   have hdegree := natDegree_eq_of_le_of_coeff_ne_zero hle hcoeff_ne
   refine ⟨hdegree, ?_⟩
   rw [← coeff_natDegree, hdegree, hcoeff]
@@ -256,8 +255,7 @@ theorem natDegree_and_leadingCoeff_quadratic_derivative_recurrence_of_ne_zero
         constructor
         · rw [hrec m, hstep.2, ih.1, Finset.prod_range_succ, ih.2.1]
           ring
-        · rw [hrec m, hstep.2]
-          exact htop
+        · rwa [hrec m, hstep.2]
   exact ⟨(hstrong n).1, (hstrong n).2.1⟩
 
 section AddTorsionFree

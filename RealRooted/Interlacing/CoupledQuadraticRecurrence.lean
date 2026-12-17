@@ -185,8 +185,7 @@ private lemma natDegree_and_hasPosLeadingCoeff (h : CoupledQuadraticRecurrence a
     · rwa [hAeq]
     · rw [h.B_succ n, sub_eq_add_neg]
       lia
-    · rw [h.B_succ n, sub_eq_add_neg]
-      exact hposB'
+    · rwa [h.B_succ n, sub_eq_add_neg]
 
 /-- `deg Aₙ = 2n` for `n ≥ 1`. -/
 theorem natDegree_A_succ (h : CoupledQuadraticRecurrence a b u v A B) (n : ℕ) :

@@ -460,8 +460,7 @@ theorem recurrence_splits_and_roots_nonpos
   have hQrec : ∀ m,
       ∑ j ∈ Finset.range (m + 1), Dcoeff j * Q (m - j) = Ecoeff m := by
     apply (BrandenLeite.mk_mul_mk_eq_mk_iff Dcoeff Q Ecoeff).mp
-    rw [hDcoeff, hQseries, hEcoeff]
-    exact hcandidate
+    rwa [hDcoeff, hQseries, hEcoeff]
   have hDcoeffZero : Dcoeff 0 = 1 := by
     simp [Dcoeff, hD₀zero, hLzero]
   have hPQ : P = Q :=

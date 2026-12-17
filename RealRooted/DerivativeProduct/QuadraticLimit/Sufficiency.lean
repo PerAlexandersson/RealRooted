@@ -156,8 +156,7 @@ theorem eventually_forall_scaledPair_splits {c : ℝ}
     rw [scaledPair_zero]
     exact row_one_hasSimpleRoots hc (by intro h; apply h0; linarith)
       (by intro h; apply h1; linarith)
-  · intro z _ k
-    exact continuousAt_coeff_pair c z.1 z.2 k
+  · exact fun z _ k => continuousAt_coeff_pair c z.1 z.2 k
 
 /-- Mixed cubic tests pass uniformly on any compact set of source triples. -/
 theorem eventually_forall_scaledTriple_splits {c : ℝ}
@@ -175,8 +174,7 @@ theorem eventually_forall_scaledTriple_splits {c : ℝ}
   · intro z _
     rw [scaledTriple_zero]
     exact row_two_hasSimpleRoots hc h0 h1
-  · intro z _ k
-    exact continuousAt_coeff_scaledTriple c z.1 z.2.1 z.2.2 k
+  · exact fun z _ k => continuousAt_coeff_scaledTriple c z.1 z.2.1 z.2.2 k
 
 private theorem splits_tests_through_three {β c M : ℝ} (hβ : 0 < β)
     (hpair : ∀ r ∈ Icc 0 M, ∀ s ∈ Icc 0 M, (scaledPair β c r s).Splits)

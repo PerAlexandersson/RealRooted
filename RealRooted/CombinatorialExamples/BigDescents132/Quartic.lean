@@ -95,9 +95,7 @@ private lemma sq_bound {s a b : ℝ} (hs : 1 < s) (hab : a < b) (hb1 : 1 < b) (h
     rw [hh2, hfb] at this
     have h0 : ((2 * h - 1) * s - h ^ 3 * (2 - h)) * ((2 * h + 1) * s - h ^ 3 * (h + 2)) = 0 := by
       linarith
-    rcases mul_eq_zero.1 h0 with h0 | h0
-    · linarith
-    · linarith
+    rcases mul_eq_zero.1 h0 with h0 | h0 <;> linarith
   set k := (h + 2) / (2 * h + 1) with hk
   have hkh : k * (2 * h + 1) = h + 2 := by rw [hk]; field_simp
   have hk1 : k < 1 := by rw [hk, div_lt_one (by linarith)]; linarith
@@ -335,8 +333,7 @@ theorem separable_polynomial {s : ℝ} (hs : 1 < s) : (polynomial s).Separable :
   obtain ⟨a, b, U, V, -, ha1, hb1, -, hV, h, -, -⟩ := exists_root_factorization hs
   have hcop : ∀ (r : ℝ) (g : ℝ[X]), g.eval r ≠ 0 → IsCoprime (X - C r) g := by
     intro r g hg
-    rw [(irreducible_X_sub_C r).coprime_iff_not_dvd, dvd_iff_isRoot]
-    exact hg
+    rwa [(irreducible_X_sub_C r).coprime_iff_not_dvd, dvd_iff_isRoot]
   have hQ : ∀ r, ((X - C U) ^ 2 + C (V ^ 2)).eval r ≠ 0 := by
     intro r
     simp only [eval_add, eval_pow, eval_sub, eval_X, eval_C]

@@ -444,10 +444,8 @@ theorem _root_.RealRooted.IsPFPolynomial.multishiftDifferentialRecurrence_and_in
     (IsPFPolynomial.of_C_nonneg (ha i)).mul (hpair i).2.1
   have hfg : Interl f (∑ i, g i) := by
     apply Interl.finsetSum_left_of_nonneg f Finset.univ g
-    · intro i _
-      exact Interl.C_mul_right_of_nonneg (hpair i).2.2 (ha i)
-    · intro i _
-      exact (hgpf i).hasNonnegCoeffs
+    · exact fun i _ => Interl.C_mul_right_of_nonneg (hpair i).2.2 (ha i)
+    · exact fun i _ => (hgpf i).hasNonnegCoeffs
   have hgsum : IsPFPolynomial (∑ i, g i) := by
     apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
     · exact hasNonnegCoeffs_finsetSum Finset.univ g

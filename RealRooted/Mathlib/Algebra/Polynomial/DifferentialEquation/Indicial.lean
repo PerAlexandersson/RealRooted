@@ -107,8 +107,7 @@ theorem rootMultiplicity_lt_or_indicial_eq_zero
     rw [hmq]
     exact coeff_natTrailingDegree_ne_zero.mpr hq
   have hlow : ∀ i < m, q.coeff i = 0 := by
-    intro i hi
-    exact coeff_eq_zero_of_lt_natTrailingDegree (hmq ▸ hi)
+    exact fun i hi => coeff_eq_zero_of_lt_natTrailingDegree (hmq ▸ hi)
   have hdiv (j : ℕ) (hj : j ∈ Finset.range (d + 1)) (hsj : s ≤ j) :
       X ^ (j - s) ∣ taylor r (A j) := by
     obtain ⟨B, hB⟩ := hA j hj hsj

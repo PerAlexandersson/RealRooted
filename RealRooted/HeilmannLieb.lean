@@ -74,8 +74,7 @@ theorem weightedMatchingPolynomialByEdges_isPFPolynomial
     intro M hM
     split_ifs
     · apply Finset.prod_nonneg
-      intro e he
-      exact hwt e
+      exact fun e he => hwt e
     · positivity
   · exact weightedMatchingPolynomialByEdges_splits G wt hwt
 

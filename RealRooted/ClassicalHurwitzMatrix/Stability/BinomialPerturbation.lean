@@ -261,8 +261,7 @@ private lemma normalizedPerturbationCoefficient_eq_zero
   apply Finset.sum_eq_zero
   intro j hj
   simp only [ite_eq_right_iff]
-  intro heq
-  exact (hk (Finset.mem_image.mpr ⟨j, hj, heq⟩)).elim
+  exact fun heq => (hk (Finset.mem_image.mpr ⟨j, hj, heq⟩)).elim
 
 private lemma normalized_exponent_injective (n : ℕ) :
     Set.InjOn (fun j ↦ n - 2 * j) (Finset.Icc 1 (n / 2)) := by
@@ -348,8 +347,7 @@ private lemma normalizedPerturbationCoefficient_bound
         _ = _ := by norm_num
     rw [hpow]
     ring
-  rw [Finset.sum_congr rfl hterm]
-  exact ha
+  rwa [Finset.sum_congr rfl hterm]
 
 private lemma joukowski_re_pos {z : ℂ} (hz : 0 < z.re) :
     0 < ((z + z⁻¹) / 2).re := by
@@ -424,8 +422,7 @@ private lemma eval_joukowski_binomialPerturbationFamily
   congr 1
   · exact (joukowski_base_identity n hz).symm
   · apply Finset.sum_congr rfl
-    intro j hj
-    exact (joukowski_term_identity hj (a j) hz).symm
+    exact fun j hj => (joukowski_term_identity hj (a j) hz).symm
 
 private lemma oddEvenPolynomial_binomialPerturbationFamily_rhp
     {n : ℕ} {a : ℕ → ℝ} (ha : BinomialPerturbationBound n a) :
@@ -467,8 +464,7 @@ private lemma binomialPerturbationFamily_coeff_top (n : ℕ) (a : ℕ → ℝ) :
     BigDescents.coeff_evenBinomPolyReal]
   norm_num
   apply Finset.sum_eq_zero
-  intro j hj
-  exact coeff_eq_zero_of_natDegree_lt (binomialPerturbationTerm_natDegree_lt a hj)
+  exact fun j hj => coeff_eq_zero_of_natDegree_lt (binomialPerturbationTerm_natDegree_lt a hj)
 
 private lemma isHurwitzStable_of_rhp_of_coeff_zero_pos {p : ℝ[X]}
     (hzero : 0 < p.coeff 0) (hrhp : IsRightHalfPlaneStable (complexify p)) :
@@ -623,8 +619,7 @@ theorem oddEvenPolynomial_binomialPerturbationFamily_strictlyStable
     have hmul : (2 : ℂ) ^ n * z ^ n *
         (binomialCoefficientPerturbation n
           (normalizedPerturbationCoefficient n a)).eval w = 0 := by
-      rw [← hid]
-      exact hroot
+      rwa [← hid]
     exact (mul_eq_zero.mp hmul).resolve_left
       (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hz0))
   have hboundary := binomialCoefficientPerturbation_boundary

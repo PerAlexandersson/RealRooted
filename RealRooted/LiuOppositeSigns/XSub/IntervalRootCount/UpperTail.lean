@@ -198,8 +198,7 @@ theorem
       (by simpa [hR_coeff] using ne_of_gt hcoeff)
   have hR_pos : HasPosLeadingCoeff R := by
     unfold HasPosLeadingCoeff
-    rw [leadingCoeff, hR_natDegree, hR_coeff]
-    exact hcoeff
+    rwa [leadingCoeff, hR_natDegree, hR_coeff]
   exact two_le_card_xSub_ge_of_left_largest_right_root_zero_aux hpair hno ha ha0
     hzero_mem (by simpa [R] using hR_natDegree) (by simpa [R] using hR_pos) hμ
 
@@ -428,8 +427,7 @@ lemma isLargestRoot_getLast_of_roots_toFinset_sort_eq_cons_cons
   refine ⟨hlast_root, ?_⟩
   intro r hr
   have hr_mem : r ∈ p.roots.toFinset.sort (· ≤ ·) := by
-    rw [Finset.mem_sort, Multiset.mem_toFinset]
-    exact hr
+    rwa [Finset.mem_sort, Multiset.mem_toFinset]
   have hsorted_le : (p.roots.toFinset.sort (· ≤ ·)).SortedLE :=
     (Finset.sortedLT_sort p.roots.toFinset).sortedLE
   have hle := hsorted_le.pairwise.rel_getLast hr_mem

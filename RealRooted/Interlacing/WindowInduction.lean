@@ -116,15 +116,12 @@ theorem comp_X_add_C {P : ℕ → ℝ[X]} {degreeLaw : ℕ → ℕ}
     (h : WindowInvariant P degreeLaw E n w) (r : ℝ) :
     WindowInvariant (fun k ↦ (P k).comp (X + C r)) degreeLaw E n w := by
   refine ⟨?_, ?_, ?_, ?_, h.source_lt, h.target_lt, ?_⟩
-  · intro i hi
-    exact (Polynomial.comp_X_add_C_ne_zero_iff).2 (h.ne_zero i hi)
-  · intro i hi
-    exact (isRealRooted_comp_X_add_C (h.ne_zero i hi) (h.splits i hi) r).2
+  · exact fun i hi => (Polynomial.comp_X_add_C_ne_zero_iff).2 (h.ne_zero i hi)
+  · exact fun i hi => (isRealRooted_comp_X_add_C (h.ne_zero i hi) (h.splits i hi) r).2
   · intro i hi
     rw [Polynomial.natDegree_comp, h.natDegree_eq i hi]
     simp
-  · intro i hi
-    exact (h.posLeadingCoeff i hi).comp_X_add_C r
+  · exact fun i hi => (h.posLeadingCoeff i hi).comp_X_add_C r
   · intro e he
     have hedge := h.edge e he
     cases hk : e.kind with
@@ -141,10 +138,8 @@ theorem comp_C_mul_X {P : ℕ → ℝ[X]} {degreeLaw : ℕ → ℕ}
     (h : WindowInvariant P degreeLaw E n w) {a : ℝ} (ha : 0 < a) :
     WindowInvariant (fun k ↦ (P k).comp (C a * X)) degreeLaw E n w := by
   refine ⟨?_, ?_, ?_, ?_, h.source_lt, h.target_lt, ?_⟩
-  · intro i hi
-    exact (isRealRooted_comp_C_mul_X (h.ne_zero i hi) (h.splits i hi) ha.ne').1
-  · intro i hi
-    exact (isRealRooted_comp_C_mul_X (h.ne_zero i hi) (h.splits i hi) ha.ne').2
+  · exact fun i hi => (isRealRooted_comp_C_mul_X (h.ne_zero i hi) (h.splits i hi) ha.ne').1
+  · exact fun i hi => (isRealRooted_comp_C_mul_X (h.ne_zero i hi) (h.splits i hi) ha.ne').2
   · intro i hi
     rw [Polynomial.natDegree_comp, h.natDegree_eq i hi]
     simp [ha.ne']

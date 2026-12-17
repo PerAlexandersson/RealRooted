@@ -351,8 +351,7 @@ private theorem path_diag (n : ℕ) (t b : ℕ → ℝ[X])
         exact ht k (k + 1) (by lia) h1
       by_cases h2 : k = n
       · subst h2
-        rw [hFt k le_rfl, hFb (k + 1) (by lia), show k + 1 - k = 1 by lia]
-        exact hdiag
+        rwa [hFt k le_rfl, hFb (k + 1) (by lia), show k + 1 - k = 1 by lia]
       · rw [hFb k (by lia), hFb (k + 1) (by lia)]
         exact hb (k - n) (k + 1 - n) (by lia) (by lia))
     (by

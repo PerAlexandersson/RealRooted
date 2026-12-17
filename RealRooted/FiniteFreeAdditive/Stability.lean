@@ -342,8 +342,7 @@ theorem BorceaBranden.PreservesRealStabilityOnDegreeBox.finiteFreeAdditiveConvol
   rw [algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox q D hgdeg κ hκ]
   apply (finiteFreeAdditiveConvolutionSymbol_realStable hg0 hgs q).mul
   apply MvRealStable.finset_prod
-  intro i hi
-  exact mvRealStable_pow (MvRealStable.X_add_X (Sum.inl i) (Sum.inr i)) (κ i)
+  exact fun i hi => mvRealStable_pow (MvRealStable.X_add_X (Sum.inl i) (Sum.inr i)) (κ i)
 
 /-- Coordinate convolution preserves real stability with arbitrary spectator variables. Only
 the selected coordinate is required to have degree at most `D`; the output may be zero. -/
@@ -520,12 +519,10 @@ theorem interl_finiteFreeAdditiveConvolution_right
   · exact hh
   · right
     change 0 < (finiteFreeAdditiveConvolution D f g).leadingCoeff
-    rw [leadingCoeff_finiteFreeAdditiveConvolution_right hfdeg hf.ne_zero hg hgdeg]
-    exact hf
+    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hfdeg hf.ne_zero hg hgdeg]
   · right
     change 0 < (finiteFreeAdditiveConvolution D h g).leadingCoeff
-    rw [leadingCoeff_finiteFreeAdditiveConvolution_right hhdeg hh.ne_zero hg hgdeg]
-    exact hh
+    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hhdeg hh.ne_zero hg hgdeg]
 
 /-- In the nonzero `StrictInterl` convention, the same hypotheses give a directed
 interlacing pair. Root inequalities in `StrictInterl` remain weak. -/

@@ -152,8 +152,7 @@ private lemma maxGenEigenspace_eq_span_of_eigenspace_eq_span
         let y := T x
         have hy_pow : (T ^ k) y = 0 := by
           change (T ^ k) (T x) = 0
-          rw [← mul_apply_eq_comp, ← pow_succ]
-          exact hk
+          rwa [← mul_apply_eq_comp, ← pow_succ]
         have hy_span : y ∈ ℝ ∙ v := ih hy_pow
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy_span
         have hLy : L y = 0 := by
@@ -289,8 +288,7 @@ private lemma topFinset_eq_image {q : ℕ} (hq : q ≤ n) :
   ext i
   simp only [topFinset, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
   constructor
-  · intro hi
-    exact ⟨⟨(i : ℕ), hi⟩, Fin.ext rfl⟩
+  · exact fun hi => ⟨⟨(i : ℕ), hi⟩, Fin.ext rfl⟩
   · rintro ⟨k, rfl⟩
     exact k.isLt
 
@@ -459,8 +457,7 @@ private theorem top_product_eq_perronRoot
     rw [hs₀] at h
     have hnonneg : 0 ≤ perronRoot (compound q A) :=
       perronRoot_nonneg hprim.nonneg
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg] at h
-    exact h
+    rwa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg] at h
   exact absurd hge (not_le.mpr hlt)
 
 /-- If the `q`-th compound of `A` is primitive and `μ` lists the complex eigenvalues of `A` by

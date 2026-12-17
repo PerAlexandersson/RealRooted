@@ -309,8 +309,7 @@ private theorem signed_alternation {p : ℝ[X]} {n : ℕ} {C : ℕ → ℝ} (hCn
         · have hpos : 0 < p.eval (C k) := by nlinarith
           rw [abs_of_pos hpos] at h3
           linarith
-  intro k hk
-  exact key (n - k) k (by lia)
+  exact fun k hk => key (n - k) k (by lia)
 
 /-- On each monotone branch `(C k, C (k + 1))` of `p` there is a point where the centered Euler
 step has the sign `(-1) ^ (n - k)` and absolute value at least one, provided `α n ≥ 1`. -/
@@ -510,8 +509,7 @@ theorem centeredEulerOrbit_critical_values {α : ℝ} (hα : 1 / 2 ≤ α) {n : 
           (centeredEulerOrbit α 5).eval (fiveAlternationPoint i) := by
         intro i hi
         have h := centeredEulerOrbit_five_alternation hα ⟨i, by lia⟩
-        rw [fiveAlternationPoint_eq hi]
-        exact h
+        rwa [fiveAlternationPoint_eq hi]
       obtain ⟨halt, hprod⟩ := alternation_of_signed hs
       exact Polynomial.one_le_abs_eval_critical_of_alternation (by norm_num) hdeg
         (by rw [card_roots_filter_Ioo_of_isRealRootedIn hroot, hdeg]) hsimple.roots_nodup

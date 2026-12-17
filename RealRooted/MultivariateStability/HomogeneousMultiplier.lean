@@ -186,8 +186,7 @@ theorem eulerOperator_eq_homogeneousDiagonal {σ R : Type*} [Fintype σ] [CommSe
   simp only [eulerOperator, map_sum, Finset.mul_sum]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
-  intro j hj
-  exact (homogeneousComponent_isHomogeneous j P).eulerOperator_eq_C_mul
+  exact fun j hj => (homogeneousComponent_isHomogeneous j P).eulerOperator_eq_C_mul
 
 end MvPolynomial
 

@@ -321,8 +321,7 @@ theorem coordinate_lt_of_resolventPolynomial_eq_zero {x₁ x₂ z₁ z₂ : ℝ}
     ring
   have hbr : 0 < z₂ ^ 2 + 2 * z₂ - x₁ - x₂ - 6 := by nlinarith
   have hmul : 0 < (x₁ - x₂) * (z₂ ^ 2 + 2 * z₂ - x₁ - x₂ - 6) := by
-    rw [← hid, e₂, sub_zero]
-    exact hpos
+    rwa [← hid, e₂, sub_zero]
   have : 0 < x₁ - x₂ := (mul_pos_iff.mp hmul).resolve_right (by
     rintro ⟨_, h⟩
     exact (not_lt.mpr hbr.le) h) |>.1

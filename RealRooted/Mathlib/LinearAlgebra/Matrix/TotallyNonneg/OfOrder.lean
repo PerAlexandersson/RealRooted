@@ -49,7 +49,6 @@ theorem IsTotallyNonnegOfOrder.submatrix {ι' κ' : Type*} [PartialOrder ι'] [P
     {A : Matrix ι κ R} {r : ℕ} (hA : A.IsTotallyNonnegOfOrder r)
     {rows : ι' → ι} {cols : κ' → κ} (hr : StrictMono rows) (hc : StrictMono cols) :
     (A.submatrix rows cols).IsTotallyNonnegOfOrder r := by
-  intro k hk rows' cols' hr' hc'
-  exact hA hk (hr.comp hr') (hc.comp hc')
+  exact fun k hk rows' cols' hr' hc' => hA hk (hr.comp hr') (hc.comp hc')
 
 end Matrix

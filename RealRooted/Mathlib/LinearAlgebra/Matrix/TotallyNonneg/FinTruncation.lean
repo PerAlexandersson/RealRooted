@@ -29,8 +29,7 @@ protected theorem IsTotallyNonneg.of_fin_truncations
   cases n with
   | zero =>
       have hempty : StrictMono (Fin.elim0 : Fin 0 → Fin 1) := by
-        intro i
-        exact Fin.elim0 i
+        exact fun i => Fin.elim0 i
       have hone := hfin 0 (n := 0) (rows := Fin.elim0)
         (cols := Fin.elim0) hempty hempty
       simpa using hone
@@ -43,11 +42,9 @@ protected theorem IsTotallyNonneg.of_fin_truncations
         ⟨cols i, Nat.lt_succ_of_le <|
           le_trans (hcols.monotone (Fin.le_last i)) (le_max_right _ _)⟩
       have hrows' : StrictMono rows' := by
-        intro i j hij
-        exact Fin.lt_def.mpr (hrows hij)
+        exact fun i j hij => Fin.lt_def.mpr (hrows hij)
       have hcols' : StrictMono cols' := by
-        intro i j hij
-        exact Fin.lt_def.mpr (hcols hij)
+        exact fun i j hij => Fin.lt_def.mpr (hcols hij)
       have hminor : M.submatrix rows cols = (Mfin B).submatrix rows' cols' := by
         ext i j
         symm

@@ -96,8 +96,7 @@ theorem zigzagWitness_isUpDown (n : ℕ) : IsUpDown (zigzagWitness n) := by
       by_cases hnext : j.val + 1 < n <;>
         simp [zigzagValue, hzero, heven, hodd, hnext] <;> lia
   · have hpar : ¬Even i.val := by
-      intro h
-      exact heven (Nat.even_iff.mp h)
+      exact fun h => heven (Nat.even_iff.mp h)
     simp only [hpar, ↓reduceIte]
     have hzero : i.val ≠ 0 := by lia
     have hnext : i.val + 1 < n := by lia
@@ -200,8 +199,7 @@ theorem zigzagEulerianPolynomial_coeff_eq_zero_of_gt {n k : ℕ}
 theorem zigzagEulerianPolynomial_natDegree_le_sub_two {n : ℕ} (hn : 2 ≤ n) :
     (zigzagEulerianPolynomial n).natDegree ≤ n - 2 := by
   apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
-  intro k hk
-  exact zigzagEulerianPolynomial_coeff_eq_zero_of_gt hn hk
+  exact fun k hk => zigzagEulerianPolynomial_coeff_eq_zero_of_gt hn hk
 
 /-- The alternating class contains the explicit pair-swapping witness, so
 its actual generating polynomial is nonzero at every size. -/

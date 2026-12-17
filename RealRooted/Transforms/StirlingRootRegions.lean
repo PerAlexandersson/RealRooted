@@ -221,8 +221,7 @@ theorem isPFPolynomial_monic_cubic_iff (A B C₀ : ℝ) :
           ((hasNonnegCoeffs_C hB).mul hasNonnegCoeffs_X)).add
             (hasNonnegCoeffs_C hC)
     · apply splits_of_natDegree_le_three_cubicDiscr_nonneg hpdeg
-      rw [hdisc]
-      exact hd
+      rwa [hdisc]
 
 /-- Exact coefficient/discriminant criterion for the grouped cubic source. -/
 theorem isPFPolynomial_touchard_linear_mul_quadratic_iff

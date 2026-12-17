@@ -164,8 +164,7 @@ theorem sum_filter_mem_matchingsOn {S : Finset V} {v u : V} (hv : v ∈ S)
         · exact this.1 rfl
         · exact this.2.1 rfl
       · exact hD f hf g hg hfg x hxf hxg
-  · intro M hM
-    exact insert_erase (mem_filter.1 hM).2
+  · exact fun M hM => insert_erase (mem_filter.1 hM).2
   · intro N hN
     refine erase_insert fun he => ?_
     have := ((mem_matchingsOn.1 hN).1 _ he).2 v (Sym2.mem_mk_left _ _)

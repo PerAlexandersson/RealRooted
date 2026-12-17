@@ -166,10 +166,8 @@ theorem reflectedShiftedChebyshevFamily_eq_reflect (c : ℝ) (n : ℕ) :
       simp
     · intro m
       simp
-    · intro m
-      exact reflect_one_one_add_two_mul_X.symm
-    · intro m
-      exact reflect_two_neg_X_sq.symm
+    · exact fun m => reflect_one_one_add_two_mul_X.symm
+    · exact fun m => reflect_two_neg_X_sq.symm
     · intro m
       simpa [shiftedChebyshevFamily] using
         (constantLagFamily_isMonicOfDegree 1 2 c m).natDegree_eq.le
@@ -194,8 +192,7 @@ theorem reflectedShiftedChebyshevFamily_natDegree_eq_of_ne
   rw [reflectedShiftedChebyshevFamily_eq_reflect]
   apply DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne
   · exact (constantLagFamily_isMonicOfDegree 1 2 c n).natDegree_eq.le
-  · rw [coeff_zero_eq_eval_zero, shiftedChebyshevFamily_eval_zero]
-    exact h
+  · rwa [coeff_zero_eq_eval_zero, shiftedChebyshevFamily_eval_zero]
 
 /-- At the exceptional parameter, a positive-index reflected row loses exactly
 one degree. -/
@@ -208,8 +205,7 @@ theorem reflectedShiftedChebyshevFamily_natDegree_eq_sub_one
       (constantLagFamily_isMonicOfDegree 1 2 c n).natDegree_eq
   have hproot : p.IsRoot 0 := by
     change (shiftedChebyshevFamily c n).IsRoot 0
-    rw [Polynomial.IsRoot.def, shiftedChebyshevFamily_eval_zero]
-    exact h
+    rwa [Polynomial.IsRoot.def, shiftedChebyshevFamily_eval_zero]
   have hpsimple : HasSimpleRoots p := by
     simpa [p, shiftedChebyshevFamily] using
       constantLagFamily_hasSimpleRoots (b := 1) one_ne_zero 2 c n

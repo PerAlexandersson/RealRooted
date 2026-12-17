@@ -34,8 +34,7 @@ theorem prism_roots {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by lia⟩
   have h := prism_inserted_root hl hu hc k
   refine ⟨h.1.1.2.1.2, h.2.1, ?_⟩
-  intro r hr
-  exact h.2.2 r ((mem_roots (prism_pos_natDegree _).1.ne_zero).mp hr)
+  exact fun r hr => h.2.2 r ((mem_roots (prism_pos_natDegree _).1.ne_zero).mp hr)
 
 /-- The right half of the chain: each prism strictly precedes the next wheel. -/
 theorem prism_strictInterl_wheel {n : ℕ} (hn : 1 ≤ n) :

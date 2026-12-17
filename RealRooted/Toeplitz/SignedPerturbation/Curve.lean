@@ -389,8 +389,7 @@ theorem strictAntiOn_reB_rho (hR : 0 < R) (hA : perturbationA s c R ≤ R ^ 2 - 
   intro θ hθ
   rw [interior_Ioo] at hθ
   obtain ⟨d, hd, hderiv⟩ := exists_hasDerivAt_reB_rho hR hA hRR1 hR1 hθ
-  rw [hderiv.deriv]
-  exact hd
+  rwa [hderiv.deriv]
 
 end Derivative
 

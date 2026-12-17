@@ -131,8 +131,7 @@ theorem eventually_ne_zero_bandedSymbol_of_simple_roots {N r : ℕ} (Q : ℂ[X])
   have hαc (i : Fin N) : ContinuousAt (α i) t₀ :=
     ((hza i t₀ (mem_ball_self hρ)).continuousAt.inv₀ (hzn _ (mem_ball_self hρ) i)).neg
   have hαj (t : ℂ) (ht : t ∈ ball t₀ ρ) : Function.Injective (fun i => α i t) := by
-    intro i j hij
-    exact hzj t ht (inv_injective (neg_injective hij))
+    exact fun i j hij => hzj t ht (inv_injective (neg_injective hij))
   have hαn (i : Fin N) : α i t₀ ≠ 0 :=
     neg_ne_zero.mpr (inv_ne_zero (hzn _ (mem_ball_self hρ) i))
   refine eventually_ne_zero_bandedSymbol_of_roots Q hrs.le (Q.coeff 0) hQ α hρ

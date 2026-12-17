@@ -234,9 +234,7 @@ private theorem sum_scaledAppellCoefficient_zero_eq_limiting
   · intro k hk
     simp only [mem_filter, mem_range] at hk
     obtain ⟨j, hj⟩ := hk.2
-    refine ⟨j, Finset.mem_range.mpr ?_, ?_⟩
-    · lia
-    · lia
+    refine ⟨j, Finset.mem_range.mpr ?_, ?_⟩ <;> lia
   · intro j hj
     simp only [show 2 * j / 2 = j by lia]
     rw [show C (N.descFactorial (2 * j) : ℝ) *
@@ -308,8 +306,7 @@ theorem tendsto_coeff_rescaledBasisPower
         (tendsto_coeff_scaledAppellCoefficient _ _ _ tendsto_inv_nat_succ)
     · simp only [hki, ite_false, mul_zero]
       exact tendsto_const_nhds
-  rw [sum_scaledAppellCoefficient_zero_eq_limiting] at hsum
-  exact hsum
+  rwa [sum_scaledAppellCoefficient_zero_eq_limiting] at hsum
 
 /-- The normalized zeroth differential coefficient of a preserving monic
 basis has constant coefficient one. -/

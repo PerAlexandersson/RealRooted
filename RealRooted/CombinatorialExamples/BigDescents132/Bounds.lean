@@ -2149,8 +2149,7 @@ theorem b132_fence_sign_int {n j : ℕ} (hn : 60 ≤ n) (hj1 : 1 ≤ j) (hj2 : j
     have hrew : (-1 : ℝ) ^ j * (b132 n).eval (-fu σ) - Amp =
         (-1 : ℝ) ^ j * ((b132 n).eval (-fu σ) - mmain n σ) := by
       rw [hM, mul_sub, mul_left_comm, ← sq, hsq, mul_one]
-    rw [hrew, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-    exact herr
+    rwa [hrew, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
   have hlb := (abs_le.mp habs).1
   nlinarith only [hlb, heb, hAmp]
 
@@ -2184,8 +2183,7 @@ theorem b132_fence_sign_hi {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
       rw [hM, mul_sub, show (-1 : ℝ) ^ deg132 n * (Amp * ((-1 : ℝ) ^ deg132 n * Real.cos (3 / 10 *
         Real.pi))) =
         (((-1 : ℝ) ^ deg132 n) ^ 2) * (Amp * Real.cos (3 / 10 * Real.pi)) by ring, hsq, one_mul]
-    rw [hrew, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-    exact herr
+    rwa [hrew, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
   have hlb := (abs_le.mp habs).1
   nlinarith only [hlb, heb, hcos_lb, hAmp]
 

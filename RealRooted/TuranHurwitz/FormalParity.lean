@@ -34,8 +34,7 @@ theorem rescale_inv_series {A : Type*} [Field A] (a : A) (f : PowerSeries A)
   have hg : PowerSeries.constantCoeff (PowerSeries.rescale a f) ≠ 0 := by
     rwa [constantCoeff_rescale_series a f]
   have hne : PowerSeries.rescale a f ≠ 0 := by
-    intro heq
-    exact hg (by rw [heq, map_zero])
+    exact fun heq => hg (by rw [heq, map_zero])
   apply mul_left_cancel₀ hne
   rw [← map_mul, PowerSeries.mul_inv_cancel f hf, map_one,
     PowerSeries.mul_inv_cancel _ hg]

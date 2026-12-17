@@ -46,10 +46,8 @@ theorem mem_degreeOfLE_iff_degreeOf {κ : σ → ℕ} (p : MvPolynomial σ R) :
     p ∈ degreeOfLE σ R κ ↔ ∀ i, p.degreeOf i ≤ κ i := by
   rw [mem_degreeOfLE]
   constructor
-  · intro h i
-    exact degreeOf_le_iff.mpr fun m hm => h m hm i
-  · intro h m hm i
-    exact degreeOf_le_iff.mp (h i) m hm
+  · exact fun h i => degreeOf_le_iff.mpr fun m hm => h m hm i
+  · exact fun h m hm i => degreeOf_le_iff.mp (h i) m hm
 
 @[simp]
 theorem monomial_mem_degreeOfLE {κ : σ → ℕ} {m : σ →₀ ℕ} {r : R} :

@@ -105,8 +105,7 @@ theorem strictInterl_endpointDerivative {f : ℝ[X]} {a b : ℝ}
       (by simp only [zero_mul, zero_add]; rw [htarget_deg]; lia)
       (by simp only [zero_mul, zero_add]; rw [htarget_deg])
       (by simpa using htarget_pos) hf_pos (by
-        intro r hr
-        exact eval_endpointQuadratic_nonpos_of_mem_Icc (hroots r hr))
+        exact fun r hr => eval_endpointQuadratic_nonpos_of_mem_Icc (hroots r hr))
   simpa [q] using hstrictInterl
 
 /-- The roots of `(X-a)(X-b)f'` stay in `[a,b]`. -/
@@ -154,8 +153,7 @@ theorem strictInterl_derivative_endpointProduct {f : ℝ[X]} {a b : ℝ}
   have hstrictInterl : StrictInterl f (q.derivative * f + q * f.derivative) :=
     MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree hf hdeg
       (by rw [htarget_deg]; lia) (by rw [htarget_deg]) htarget_pos hf_pos (by
-        intro r hr
-        exact eval_endpointQuadratic_nonpos_of_mem_Icc (hroots r hr))
+        exact fun r hr => eval_endpointQuadratic_nonpos_of_mem_Icc (hroots r hr))
   simpa [q, derivative_mul] using hstrictInterl
 
 /-- The roots of `((X-a)(X-b)f)'` stay in `[a,b]`. -/

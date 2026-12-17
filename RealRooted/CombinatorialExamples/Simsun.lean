@@ -127,8 +127,7 @@ lemma simsun_nonnegCoeffs_top_pos_and_above :
   have hpos : 0 < (simsun n).leadingCoeff := by rr_row_leadingCoeff_pos
   refine ⟨hnn n, ?_, ?_⟩
   · simpa only [leadingCoeff, hdeg n] using hpos
-  · intro m hm
-    exact coeff_eq_zero_of_natDegree_lt ((hdeg n).trans_lt hm)
+  · exact fun m hm => coeff_eq_zero_of_natDegree_lt ((hdeg n).trans_lt hm)
 
 lemma simsun_nonnegCoeffs (n : Nat) :
     HasNonnegCoeffs (simsun n) :=

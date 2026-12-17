@@ -101,8 +101,7 @@ theorem deriv_sign_at_root {p : ℝ[X]} (hp : p.Splits) (hnd : p.roots.Nodup)
   have hcard : Multiset.card
       (p.roots.filter (fun r => -(rootSeq p k) < r)) = k := by
     have h := card_at_rootSeq (p := p) hlt hk
-    rw [rootsAbove] at h
-    exact h
+    rwa [rootsAbove] at h
   rw [hcard] at hsgn
   have hkey : (-(rootSeq p k)) * p.derivative.eval (-(rootSeq p k))
       = -(((p.roots.erase (-(rootSeq p k))).map (fun r => 1 - (-(rootSeq p k)) / r)).prod)

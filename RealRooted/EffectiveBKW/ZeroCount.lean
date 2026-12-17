@@ -112,8 +112,7 @@ theorem splits_nodup_of_card_roots_ge {p : Polynomial ℝ} (hp : p ≠ 0)
     p.Splits ∧ p.roots.Nodup ∧ p.roots.toFinset = s := by
   classical
   have hsub : s ⊆ p.roots.toFinset := by
-    intro x hx
-    exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hp).mpr (hs x hx))
+    exact fun x hx => Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hp).mpr (hs x hx))
   have h₁ := Finset.card_le_card hsub
   have h₂ := Multiset.toFinset_card_le p.roots
   have h₃ := Polynomial.card_roots' p

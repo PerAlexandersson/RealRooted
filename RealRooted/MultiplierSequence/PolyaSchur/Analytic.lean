@@ -32,8 +32,7 @@ private theorem tsum_coeff_mul_pow_eq_eval_complex (p : ℝ[X]) (z : ℂ) :
   rw [tsum_eq_sum (s := p.support) (fun k hk => by
     have hzero : p.coeff k = 0 := by
       apply Classical.by_contradiction
-      intro hne
-      exact hk (Finsupp.mem_support_iff.mpr hne)
+      exact fun hne => hk (Finsupp.mem_support_iff.mpr hne)
     simp [hzero]), Polynomial.eval_map, Polynomial.eval₂_eq_sum]
   rfl
 
@@ -158,8 +157,7 @@ private theorem tendstoUniformlyOn_rescaledJensenPolynomial_complex_finset
       exact mul_le_mul_of_nonneg_left
         (by simpa only [norm_pow] using pow_le_pow_left₀ (norm_nonneg z) hzR k) (norm_nonneg _)
     _ < ε := by
-      rw [dist_zero_right, Real.norm_of_nonneg (by positivity)] at hn
-      exact hn
+      rwa [dist_zero_right, Real.norm_of_nonneg (by positivity)] at hn
 
 /-- On every complex closed disk with a summable exponential-generating
 majorant, the complexifications of the rescaled Jensen polynomials converge
@@ -366,7 +364,6 @@ theorem tendsto_rescaledJensenPolynomial_coeffwise (gamma : ℕ → ℝ) :
     Tendsto (fun n k => (rescaledJensenPolynomial n gamma).coeff k) atTop
       (𝓝 fun k => gamma k / k.factorial) := by
   rw [tendsto_pi_nhds]
-  intro k
-  exact tendsto_coeff_rescaledJensenPolynomial gamma k
+  exact fun k => tendsto_coeff_rescaledJensenPolynomial gamma k
 
 end RealRooted

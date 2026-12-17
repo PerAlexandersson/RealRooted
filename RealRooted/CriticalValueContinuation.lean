@@ -130,23 +130,19 @@ theorem isClosed_isPFPolynomial_and_criticalValueMargin
   let q : ℝ → ℝ[X] := fun t => monicDerivative (p t)
   have hD0 : D ≠ 0 := by lia
   have hqmonic : ∀ t, (q t).Monic := by
-    intro t
-    exact monicDerivative_monic (by simpa [hdegree t] using hD0)
+    exact fun t => monicDerivative_monic (by simpa [hdegree t] using hD0)
   have hqdegree : ∀ t, (q t).natDegree = D - 1 := by
     intro t
     change (monicDerivative (p t)).natDegree = D - 1
     rw [natDegree_monicDerivative (by simpa [hdegree t] using hD0),
       hdegree t]
   have hqcoeff : ∀ i : ℕ, Continuous fun t => (q t).coeff i := by
-    intro i
-    exact continuous_coeff_monicDerivative p hdegree hD0 hcoeff i
+    exact fun i => continuous_coeff_monicDerivative p hdegree hD0 hcoeff i
   have heval : Continuous fun z : ℝ × ℝ => (p z.1).eval z.2 := by
     apply Polynomial.continuous_eval_comp_of_continuous_coeff
       (fun z : ℝ × ℝ => p z.1) (N := D)
-    · intro z
-      exact (hdegree z.1).le
-    · intro i
-      exact (hcoeff i).comp continuous_fst
+    · exact fun z => (hdegree z.1).le
+    · exact fun i => (hcoeff i).comp continuous_fst
     · exact continuous_snd
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
   intro t ht
@@ -192,8 +188,7 @@ theorem isClosed_isPFPolynomial_and_criticalValueMargin
   · have hopen : IsOpen {u | ¬IsPFPolynomial (p u)} :=
       (isClosed_isPFPolynomial p hcoeff).isOpen_compl
     apply Filter.mem_of_superset (hopen.mem_nhds htpf)
-    intro u hupf hu
-    exact hupf hu.1
+    exact fun u hupf hu => hupf hu.1
 
 /-- A positive lower bound on all squared critical values excludes repeated
 roots. -/
@@ -368,8 +363,7 @@ theorem exists_eventually_polynomial_root_branches
       filter_upwards [((hξsmooth i).continuousAt.sub
         (hξsmooth j).continuousAt).eventually_ne hne]
         with u hu
-      intro _
-      exact sub_ne_zero.mp hu
+      exact fun _ => sub_ne_zero.mp hu
   have hIcard : I.card = D := by
     dsimp [I]
     rw [Multiset.toFinset_card_of_nodup hsimple.roots_nodup,
@@ -570,16 +564,14 @@ theorem criticalValueMargin_eventually_right_of_branches
   have hmono (i : ι) :
       MonotoneOn (fun u => (p u).eval (ξ i u) ^ 2) (Set.Ioo l r) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ioo l r)
-    · intro s hs
-      exact ((hgood hs).2 i).choose_spec.1.continuousAt.continuousWithinAt
+    · exact fun s hs => ((hgood hs).2 i).choose_spec.1.continuousAt.continuousWithinAt
     · intro s hs
       rw [interior_Ioo] at hs
       exact ((hgood hs).2 i).choose_spec.1.differentiableAt.differentiableWithinAt
     · intro s hs
       rw [interior_Ioo] at hs
       obtain ⟨v, hv, hvnonneg⟩ := (hgood hs).2 i
-      rw [hv.deriv]
-      exact hvnonneg
+      rwa [hv.deriv]
   apply mem_nhdsGT_iff_exists_Ioo_subset.mpr
   refine ⟨r, ht.2, ?_⟩
   intro s hs x hx

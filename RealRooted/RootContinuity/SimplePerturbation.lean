@@ -87,8 +87,7 @@ private theorem eventually_splits_of_smooth_eval {E : Type*} [NormedAddCommGroup
   · intro x hx
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
     exact hroots i
-  · rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, hcard]
-    exact hdeg
+  · rwa [Finset.card_image_of_injective _ hinj, Finset.card_univ, hcard]
 
 /-- Bounded-degree coefficientwise continuous perturbations of a simple split polynomial
 remain split, provided the base polynomial has the full allowed degree. -/
@@ -145,7 +144,6 @@ theorem eventually_forall_splits_of_isCompact {T : Type*} [TopologicalSpace T]
   obtain ⟨U, V, hU, _, h0, hKV, hUV⟩ :=
     generalized_tube_lemma isCompact_singleton hK isOpen_interior hsub
   filter_upwards [hU.mem_nhds (h0 (mem_singleton 0))] with β hβ
-  intro k hk
-  exact (interior_subset (s := S)) (hUV ⟨hβ, hKV hk⟩)
+  exact fun k hk => (interior_subset (s := S)) (hUV ⟨hβ, hKV hk⟩)
 
 end RealRooted

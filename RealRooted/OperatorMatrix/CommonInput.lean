@@ -195,8 +195,7 @@ theorem PreservesOrderedPFPairUpTo.iff_commonInput_zero
   · exact fun h => ⟨h.1, h.2.1⟩
   · rintro ⟨hC, hP⟩
     refine ⟨hC, hP, ?_⟩
-    intro h _ hhN
-    exact (Nat.not_lt_zero _ hhN).elim
+    exact fun h _ hhN => (Nat.not_lt_zero _ hhN).elim
 
 /-- For a nonzero cap the successor-input test uses exactly degree `N - 1`. -/
 theorem commonInputSuccessorUpTo_iff {N : ℕ} (hN : N ≠ 0)
@@ -208,10 +207,8 @@ theorem commonInputSuccessorUpTo_iff {N : ℕ} (hN : N ≠ 0)
           Interl (Polynomial.C r * A h + B (X * h))
             (Polynomial.C r * C h + D (X * h)) := by
   constructor
-  · intro hX h hh hhN
-    exact hX h hh (by lia)
-  · intro hX h hh hhN
-    exact hX h hh (by lia)
+  · exact fun hX h hh hhN => hX h hh (by lia)
+  · exact fun hX h hh hhN => hX h hh (by lia)
 
 /-- The unrestricted three-test equivalence for arbitrary, possibly noncommuting entries. -/
 theorem PreservesOrderedPFPair.iff_commonInput (A B C D : ℝ[X] →ₗ[ℝ] ℝ[X]) :

@@ -298,8 +298,7 @@ theorem exists_hasDerivAt_gammaOperator_parameter_shift
       (gammaOperatorNumerator d a (finRootPolynomial r)).derivative.eval ρ < 0 := by
     have hdiv := div_pos hpos (mul_self_pos.mpr hder)
     rw [mul_div_mul_right _ _ hder] at hdiv
-    rw [neg_div, neg_lt_zero]
-    exact hdiv
+    rwa [neg_div, neg_lt_zero]
   refine ⟨branch, hbranch, hneg, hbase, ?_⟩
   filter_upwards [hroots] with s hs
   rw [gammaOperator, IsRoot.def, eval_mul, gammaOperatorNumerator_add_left]

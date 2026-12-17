@@ -159,8 +159,7 @@ private lemma endpointStep_roots (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (hba : b 
       have := Nat.cast_nonneg (α := ℝ) (p.rootMultiplicity (-1))
       linarith)
   have hnonroot : ¬ p.IsRoot (-1) := by
-    intro h
-    exact (lt_irrefl (-1 : ℝ)) (hr (-1) ((mem_roots hp.ne_zero).mpr h)).1
+    exact fun h => (lt_irrefl (-1 : ℝ)) (hr (-1) ((mem_roots hp.ne_zero).mpr h)).1
   have heval : (MaWang.endpointStep 1 a b p).eval (-1) ≠ 0 := by
     simp only [MaWang.endpointStep, eval_add, eval_mul, eval_C, eval_X, map_one, eval_one]
     have hpval : p.eval (-1) ≠ 0 := hnonroot

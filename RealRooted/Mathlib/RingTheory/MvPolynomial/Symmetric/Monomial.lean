@@ -266,8 +266,7 @@ theorem msymm_eq_zero_of_card_lt [Fintype σ] [DecidableEq σ]
     msymm σ R mu = 0 := by
   rw [msymm]
   apply Finset.sum_eq_zero
-  intro s _
-  exact (Nat.not_le_of_lt hmu (s.2 ▸ card_parts_ofSym_le s.1)).elim
+  exact fun s _ => (Nat.not_le_of_lt hmu (s.2 ▸ card_parts_ofSym_le s.1)).elim
 
 /-- Every symmetric homogeneous polynomial is the sum of its
 monomial-symmetric orbit components. -/

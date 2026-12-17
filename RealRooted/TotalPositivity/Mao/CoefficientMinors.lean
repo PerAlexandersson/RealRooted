@@ -233,8 +233,7 @@ theorem coeffMatrix_mul_fin {s N : ℕ} (F : Fin s → ℝ[X]) (g : ℝ[X]) :
   · intro l hl
     have hle : l.1 ≤ j.1 := (Finset.mem_filter.mp hl).2
     exact Finset.mem_range.mpr (Nat.lt_succ_of_le hle)
-  · intro l₁ _ l₂ _ heq
-    exact Fin.ext heq
+  · exact fun l₁ _ l₂ _ heq => Fin.ext heq
   · intro l hl
     have hle : l ≤ j.1 := Nat.le_of_lt_succ (Finset.mem_range.mp hl)
     refine ⟨⟨l, lt_of_le_of_lt hle j.2⟩, ?_, rfl⟩

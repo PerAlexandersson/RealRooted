@@ -96,8 +96,7 @@ theorem IsInterlacingSeqNonneg.familyCompatible
   apply (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible hrr hpos).mp
   have hstrictInterl := isInterlacingSeq_iff_pairwise.mp hfs.2
   rw [List.pairwise_iff_get] at hstrictInterl
-  intro i j hij
-  exact Compatible.of_strictInterl (hstrictInterl i j hij)
+  exact fun i j hij => Compatible.of_strictInterl (hstrictInterl i j hij)
 
 /-- Every nonnegative weighted sum drawn from a nonnegative interlacing
 sequence is a Pólya-frequency polynomial. -/

@@ -58,8 +58,7 @@ theorem IsAdmissible.isUpperHalfPlaneStablePencil_starC_X
     simpa using hstable.neg_neg
   · have hleft : HasPosLeadingCoeff (starC c f X) := by
       unfold HasPosLeadingCoeff
-      rw [leadingCoeff_starC_X hf.1]
-      exact hlcpos
+      rwa [leadingCoeff_starC_X hf.1]
     have hright : HasPosLeadingCoeff f := hlcpos
     exact isUpperHalfPlaneStablePencil_of_strictInterl hleft hright hinter
 
@@ -88,8 +87,7 @@ theorem preservesAffineRealRooted_of_isUpperHalfPlaneStablePencil_starC_X
       simpa using h
     · have hleft : HasPosLeadingCoeff (starC c f X) := by
         unfold HasPosLeadingCoeff
-        rw [leadingCoeff_starC_X hf0]
-        exact hlcpos
+        rwa [leadingCoeff_starC_X hf0]
       have hright : HasPosLeadingCoeff f := hlcpos
       exact strictInterl_of_stable_general hleft hright hstable.hermiteBiehler
         (by rw [hAdeg]; lia)
@@ -149,8 +147,7 @@ theorem mvUpperHalfPlaneStable_poissonSignedSymbol_iff_isAdmissible
   · intro hstable
     refine ⟨hf0, splits_of_poissonSignedSymbol_stable hf0 hstable, ?_⟩
     intro r hr
-    have hroot : f.eval r = 0 := by
-      exact (Polynomial.IsRoot.def.mp ((mem_roots hf0).mp hr))
+    have hroot : f.eval r = 0 := (Polynomial.IsRoot.def.mp ((mem_roots hf0).mp hr))
     by_contra hcr
     have hcrpos : 0 < c * r := lt_of_not_ge hcr
     let d : ℂ := 1 - (c : ℂ) * Complex.I

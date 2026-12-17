@@ -76,8 +76,7 @@ theorem alternating_inverse_rising_convolution {b : ℝ} (hb : 0 < b) (n : ℕ) 
           rising b j * rising b (2 * n - j))) = rising d n / (n.factorial : ℝ) := by
     rw [Finset.mul_sum, ← alternating_rising_convolution d n]
     apply Finset.sum_congr rfl
-    intro j hj
-    exact hterms j (by simpa using Finset.mem_range.mp hj)
+    exact fun j hj => hterms j (by simpa using Finset.mem_range.mp hj)
   have hn := rising_reverse_mul b (by lia : n ≤ 2 * n)
   have hsub : 2 * n - n = n := by lia
   rw [hsub] at hn

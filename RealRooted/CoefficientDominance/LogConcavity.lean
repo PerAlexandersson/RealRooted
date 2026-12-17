@@ -156,8 +156,7 @@ theorem sum_abs_coeff_mul_pow_erase_lt_of_logConcave {p : ℝ[X]} {N : ℕ}
     intro i hi
     have hindex : i < N + 1 := Finset.mem_range.mp (Finset.mem_of_mem_erase hi)
     rw [abs_of_pos (hpositive i (by lia)), ht]
-  rw [Finset.sum_congr rfl habs, abs_of_pos (hpositive j (by lia))]
-  exact hdominates
+  rwa [Finset.sum_congr rfl habs, abs_of_pos (hpositive j (by lia))]
 
 /-- A polynomial with positive log-concave coefficients has no negative root at
 a point whose two adjacent coefficient terms are each below one third of the

@@ -109,7 +109,6 @@ theorem subdivisionOperator_X_pow_succ_eq
   rw [map_sum]
   congr 1
   apply Finset.sum_congr rfl
-  intro k hk
-  exact (subdivisionOperator_C_mul_X_pow A (A (n + 1) k) k).symm
+  exact fun k hk => (subdivisionOperator_C_mul_X_pow A (A (n + 1) k) k).symm
 
 end RealRooted.BrandenLeite

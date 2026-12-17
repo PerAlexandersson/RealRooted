@@ -94,8 +94,7 @@ private lemma bmM_hasNonnegCoeffs (n : ℕ) (hn : 1 ≤ n) :
   rw [coeff_C_mul]
   refine mul_nonneg ?_ (RealRooted.Branden.coeff_prod_X_sub_C_nonneg _ ?_ i)
   · exact (bmM_leadingCoeff_pos n).le
-  · intro r hr
-    exact (hroots r hr).le
+  · exact fun r hr => (hroots r hr).le
 
 /-- The Boros–Moll coefficient rows are infinitely log-concave. -/
 theorem borosMollRow_isInfinitelyLogConcave (n : ℕ) (hn : 1 ≤ n) :

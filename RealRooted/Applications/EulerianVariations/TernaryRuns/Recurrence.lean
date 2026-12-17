@@ -216,8 +216,7 @@ theorem ternaryRunPolynomial_coeff_nonneg_and_support (n k : ℕ) :
             · by_cases habove : n < k
               · have hzero : (ternaryRunPolynomial n).coeff k = 0 := by
                   apply Polynomial.coeff_eq_zero_of_natDegree_lt
-                  rw [natDegree_ternaryRunPolynomial]
-                  exact habove
+                  rwa [natDegree_ternaryRunPolynomial]
                 rw [hzero]
                 simp
               · apply mul_nonneg

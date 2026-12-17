@@ -114,8 +114,7 @@ private theorem whitneyClearColumnAux_spec {N : ℕ}
         have htail : ∀ i, s.succ < i → B i c = 0 := by
           intro i hi
           apply hBtail i
-          rw [← hsval]
-          exact hi
+          rwa [← hsval]
         have hleft : ∀ i, s.castSucc ≤ i → ∀ j, j < c → B i j = 0 := by
           intro i hsi j hjc
           apply hBprefix i j (Fin.lt_def.mp hjc)
@@ -471,8 +470,7 @@ theorem exists_whitneyUpperHessenberg {N : ℕ}
         let c : Fin (N + 1) := ⟨t, by lia⟩
         obtain ⟨C, hC, hCdet, hCchar, hCtrailing, hCupper, hCprefix⟩ :=
           exists_whitneyClearColumn B hB hBdet c (by
-            intro r k hkt hkr
-            exact hBprefix r k hkt hkr)
+            exact fun r k hkt hkr => hBprefix r k hkt hkr)
         refine ⟨C, hC, hCdet, hCchar.trans hBchar,
           hCtrailing.trans hBtrailing, ?_, ?_⟩
         · exact fun hupper ↦ hCupper (hBupper hupper)
@@ -594,8 +592,7 @@ private theorem whitneyClearFirstAux_spec {N : ℕ}
         have htail : ∀ i, s.succ < i → B i 0 = 0 := by
           intro i hi
           apply hBtail i
-          rw [← hsval]
-          exact hi
+          rwa [← hsval]
         have hTN := hB.toRect.whitneyEliminateFirst s hpivot htail
         have hdetEq : (whitneyEliminateFirst B s).det = A.det := by
           rw [det_whitneyEliminateFirst, hBdet]

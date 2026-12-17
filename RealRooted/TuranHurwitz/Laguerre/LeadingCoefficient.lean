@@ -105,8 +105,7 @@ theorem coeff_turan_laguerreFamily_top {c : LaguerreParameters} (hc : c.Admissib
             rising (b + m) j * rising (b + m) (2 * n - j)) := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
-      intro j hj
-      exact hterm j (by simpa using Finset.mem_range.mp hj)
+      exact fun j hj => hterm j (by simpa using Finset.mem_range.mp hj)
     _ = _ := by
       rw [alternating_inverse_rising_convolution
         (add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg m))]

@@ -126,8 +126,7 @@ theorem PreservesPFUpTo.iff_finiteDifferentialTest
     (N : ℕ) (h : ℝ[X]) :
     PreservesPFUpTo N h ↔ IsPFPolynomial (finiteDifferentialTest N h) := by
   constructor
-  · intro hpres
-    exact hpres (isPFPolynomial_X_pow N) (by simp)
+  · exact fun hpres => hpres (isPFPolynomial_X_pow N) (by simp)
   · intro hF p hp hpdeg
     apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
     · exact applyAsDifferentialOperator_hasNonnegCoeffs_of_test

@@ -108,8 +108,7 @@ theorem norm_root_sum_descentAlphabetPolynomial_lt_of_dominance {n : ℕ} {s : F
   let f := ∑ k ∈ s, C (w k) * descentAlphabetPolynomial n k
   have hd : f.natDegree ≤ n := by
     apply natDegree_sum_le_of_forall_le
-    intro k _
-    exact (natDegree_C_mul_le _ _).trans (natDegree_descentAlphabetPolynomial_le n k)
+    exact fun k _ => (natDegree_C_mul_le _ _).trans (natDegree_descentAlphabetPolynomial_le n k)
   have hmarg := coefficientNorm_sum_sub_constant_lt (by norm_num : (0 : ℝ) ≤ 4 / 5)
     s (fun k => reflect n (descentAlphabetPolynomial n k)) w hw hp (by
       intro k hk

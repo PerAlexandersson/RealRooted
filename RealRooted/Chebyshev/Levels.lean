@@ -548,8 +548,7 @@ theorem affineLevel_isRoot_mem_Icc {α lam h r : ℝ} {n : ℕ}
   simp only [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_one,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X] at hlevel
   have hT : (T ℝ n).eval (1 + lam * r) = h := by
-    rw [Polynomial.eval_sub, Polynomial.eval_C, sub_eq_zero] at hlevel
-    exact hlevel
+    rwa [Polynomial.eval_sub, Polynomial.eval_C, sub_eq_zero] at hlevel
   have hxabs : |1 + lam * r| ≤ 1 :=
     (abs_eval_T_real_le_one_iff (n := (n : ℤ)) (by exact_mod_cast hn) _).mpr (by
       rw [hT]
@@ -567,8 +566,7 @@ theorem affineLevel_isPFPolynomial {α lam h : ℝ} {n : ℕ}
     IsPFPolynomial (affineLevel α lam h n) := by
   let q := (T ℝ n - C h).comp (X + C 1)
   have hlevel_splits := T_sub_C_splits hn hh
-  have hq_splits : q.Splits := by
-    exact hlevel_splits.comp_X_add_C 1
+  have hq_splits : q.Splits := hlevel_splits.comp_X_add_C 1
   have hlevel_pos : HasPosLeadingCoeff (T ℝ n - C h) :=
     hasPosLeadingCoeff_sub_C (f := T ℝ n) (by simp [HasPosLeadingCoeff])
       (by simpa using hn) h
@@ -613,8 +611,7 @@ theorem isRealRootedIn_Ioo_affineLevel_and_hasSimpleRoots {α lam h : ℝ} {n : 
   have hlevel_eval := hfamily_root.resolve_left hα.ne'
   simp only [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_one,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X] at hlevel_eval
-  have hlevel_root : (T ℝ n - C h).IsRoot (1 + lam * r) := by
-    exact hlevel_eval
+  have hlevel_root : (T ℝ n - C h).IsRoot (1 + lam * r) := hlevel_eval
   have hlevel_pos : HasPosLeadingCoeff (T ℝ n - C h) :=
     hasPosLeadingCoeff_sub_C (f := T ℝ n) (by simp [HasPosLeadingCoeff])
       (by simpa using hn) h
@@ -651,8 +648,7 @@ theorem forall_pos_T_sub_C_splits_iff_abs_le_one (h : ℝ) :
     norm_num at hdisc
     rw [hdisc_eq] at hdisc
     exact (sq_le_one_iff_abs_le_one h).mp (by nlinarith)
-  · intro hh n hn
-    exact T_sub_C_splits hn (abs_le.mp hh)
+  · exact fun hh n hn => T_sub_C_splits hn (abs_le.mp hh)
 
 /-- For nonzero affine and scalar parameters, all positive-index affine
 Chebyshev levels split exactly for heights of absolute value at most one. -/
@@ -672,11 +668,9 @@ theorem forall_pos_affineLevel_splits_iff_abs_le_one
       rw [← mul_assoc, ← map_mul]
       simp [hα]
     have hcomp : ((T ℝ n - C h).comp (1 + C lam * X)).Splits := by
-      rw [← hscale_eq]
-      exact hscaled
+      rwa [← hscale_eq]
     exact (Polynomial.splits_iff_comp_splits_of_natDegree_eq_one hinner_degree).mpr hcomp
-  · intro hh n hn
-    exact affineLevel_splits α lam h hn (abs_le.mp hh)
+  · exact fun hh n hn => affineLevel_splits α lam h hn (abs_le.mp hh)
 
 /-- For positive scalar and affine parameters, all positive-index affine
 Chebyshev levels are PF polynomials exactly at heights of absolute value at most one. -/
@@ -689,8 +683,7 @@ theorem forall_pos_affineLevel_isPFPolynomial_iff_abs_le_one
     intro n hn
     exact (hall n hn).ne_zero_and_splits
       (affineLevel_hasPosLeadingCoeff hn hα hlam).ne_zero |>.2
-  · intro hh n hn
-    exact affineLevel_isPFPolynomial hn hα hlam (abs_le.mp hh)
+  · exact fun hh n hn => affineLevel_isPFPolynomial hn hα hlam (abs_le.mp hh)
 
 /-- A Chebyshev polynomial of degree at least two shifted upward by more than one
 cannot split over the reals. -/
@@ -734,8 +727,7 @@ theorem not_splits_T_add_C_of_one_lt {d : ℕ} {c : ℝ}
     lia
   obtain ⟨r, hr⟩ := Multiset.card_pos_iff_exists_mem.mp hcardPos
   have hqDegree : 2 ≤ q.natDegree := by
-    rw [hdegree]
-    exact hd
+    rwa [hdegree]
   have hrlt : r < -1 := roots_derivative_lt_of_roots_lt hsplits hqDegree hroots r hr
   have hrzero := Polynomial.isRoot_of_mem_roots hr
   rw [Polynomial.IsRoot.def] at hrzero

@@ -221,8 +221,7 @@ theorem splits_of_normalized_alternating_approx
   · let q := p.comp (-X)
     let r : Fin d → ℝ := fun i => -x i
     have hq0 : q ≠ 0 := by
-      intro hq
-      exact hp (Polynomial.comp_neg_X_eq_zero_iff.mp hq)
+      exact fun hq => hp (Polynomial.comp_neg_X_eq_zero_iff.mp hq)
     have hqdeg : q.natDegree = d := by
       simp only [q, Polynomial.natDegree_comp, hdeg, natDegree_neg, natDegree_X,
         mul_one]
@@ -230,8 +229,7 @@ theorem splits_of_normalized_alternating_approx
       simpa only [q, Polynomial.comp_neg_X_leadingCoeff_eq, hdeg,
         heven.neg_one_pow, one_mul] using hlc
     have hr : StrictMono r := by
-      intro i j hij
-      exact neg_lt_neg (hx hij)
+      exact fun i j hij => neg_lt_neg (hx hij)
     have hqsplit : q.Splits := by
       apply splits_of_sign_changes_with_left_endpoint hd hq0 hqdeg hqlc r hr
       · have hzero := hpos (⟨0, hd⟩ : Fin d)

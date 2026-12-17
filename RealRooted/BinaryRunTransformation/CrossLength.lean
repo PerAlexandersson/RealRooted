@@ -68,8 +68,7 @@ theorem strictInterl_C_mul_sub_two_theta_self {N : ℕ} {g : ℝ[X]}
       lia)
   have hPnn : HasNonnegCoeffs (polarTheta d g) :=
     (polarTheta_preserves_pf hg le_rfl).hasNonnegCoeffs
-  have hcoef : 0 ≤ (N : ℝ) - 2 * d := by
-    exact sub_nonneg.mpr (by exact_mod_cast hN)
+  have hcoef : 0 ≤ (N : ℝ) - 2 * d := sub_nonneg.mpr (by exact_mod_cast hN)
   have heq : C (N : ℝ) * g - C 2 * theta g =
       C 2 * polarTheta d g + C ((N : ℝ) - 2 * d) * g := by
     simp only [polarTheta, C_sub, C_mul, map_natCast, map_ofNat]

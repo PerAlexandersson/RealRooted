@@ -211,8 +211,7 @@ degrees. -/
 theorem natDegree_derivProduct_le (hw : w.natDegree ≤ 2) (f g : ℝ[X]) :
     (derivProduct w c f g).natDegree ≤ f.natDegree + g.natDegree := by
   apply natDegree_sum_le_of_forall_le
-  intro k hk
-  exact natDegree_term_le hw (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
+  exact fun k hk => natDegree_term_le hw (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
 
 /-- The coefficient of `X ^ (m + n)` in a derivative product with a quadratic weight. -/
 theorem coeff_derivProduct_natDegree_add (hw : w.natDegree ≤ 2) (f g : ℝ[X]) :

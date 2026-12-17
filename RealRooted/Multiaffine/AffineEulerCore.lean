@@ -268,8 +268,7 @@ theorem IsMultiaffine.affineEulerCore
   have hderivs : IsMultiaffine
       (∑ i : ι, MvPolynomial.pderiv (e i) P) := by
     apply IsMultiaffine.sum
-    intro i hi
-    exact hP.pderiv (e i)
+    exact fun i hi => hP.pderiv (e i)
   exact ((hP.C_mul c).sub hweighted).add hderivs
 
 /-- Partial differentiation lowers the affine Euler coefficient by one. -/
@@ -407,13 +406,11 @@ theorem IsMultiaffine.notMem_vars_affineEulerRayleighRemainder
     hP.notMem_vars_pderiv_self (e i)
   have hadd : e i ∉
       (specializeZero (e i) P + MvPolynomial.pderiv (e i) P).vars := by
-    intro h
-    exact (Finset.mem_union.mp (vars_add_subset _ _ h)).elim hzero hderiv
+    exact fun h => (Finset.mem_union.mp (vars_add_subset _ _ h)).elim hzero hderiv
   have hproduct : e i ∉
       ((specializeZero (e i) P + MvPolynomial.pderiv (e i) P) *
         MvPolynomial.pderiv (e i) P).vars := by
-    intro h
-    exact (Finset.mem_union.mp (vars_mul _ _ h)).elim hadd hderiv
+    exact fun h => (Finset.mem_union.mp (vars_mul _ _ h)).elim hadd hderiv
   have hremainder : affineEulerRayleighRemainder e P i =
       affineEulerRayleighRow e P i -
         (specializeZero (e i) P + MvPolynomial.pderiv (e i) P) *

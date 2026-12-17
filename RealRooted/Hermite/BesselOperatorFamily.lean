@@ -500,8 +500,7 @@ theorem nonneg_iff_forall_besselOperator_splits (lambda : ℝ) (r : ℕ) :
     0 ≤ lambda ↔
       ∀ f : ℝ[X], f.Splits → (besselOperator lambda r f).Splits := by
   constructor
-  · intro hlambda f hf
-    exact besselOperator_splits hlambda r hf
+  · exact fun hlambda f hf => besselOperator_splits hlambda r hf
   · intro hpreserves
     by_contra hlambda
     have hnegative : lambda < 0 := lt_of_not_ge hlambda

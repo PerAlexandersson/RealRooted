@@ -32,10 +32,8 @@ private lemma gammaTransform_mul_of_natDegree_le {a b : ℕ} {p q : ℝ[X]}
   intro i hi
   apply Finset.sum_congr rfl
   intro j hj
-  have hi' : i ≤ b / 2 := by
-    exact Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-  have hj' : j ≤ a / 2 := by
-    exact Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+  have hi' : i ≤ b / 2 := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+  have hj' : j ≤ a / 2 := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
   have hij : i + j ≤ (a + b) / 2 := by
     lia
   rw [show X ^ j * (C (q.coeff i) * X ^ i) =

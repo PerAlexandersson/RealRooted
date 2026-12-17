@@ -83,8 +83,7 @@ theorem map_cycleAlphabet {n : ℕ} (hn : 0 < n) (k : ℕ) :
     (cycleAlphabet n k).map (Rat.castHom ℝ) = descentAlphabetPolynomial n k := by
   apply Polynomial.eq_of_infinite_eval_eq
   have hi : Function.Injective (fun q : ℕ => ((q + 1 : ℕ) : ℝ)) := by
-    intro a b h
-    exact Nat.succ.inj (Nat.cast_injective h)
+    exact fun a b h => Nat.succ.inj (Nat.cast_injective h)
   apply (Set.infinite_range_of_injective hi).mono
   rintro _ ⟨q, rfl⟩
   change ((cycleAlphabet n k).map (Rat.castHom ℝ)).eval ((q + 1 : ℕ) : ℝ) =

@@ -159,8 +159,7 @@ theorem pderiv {σ : Type*} {P : MvPolynomial σ ℝ}
   classical
   rw [MvPolynomial.as_sum P, map_sum]
   apply sum
-  intro d hd
-  exact monomial_pderiv d (hP d) i
+  exact fun d hd => monomial_pderiv d (hP d) i
 
 /-- Substitution by polynomials with nonnegative coefficients preserves
 coefficientwise nonnegativity. -/

@@ -296,8 +296,7 @@ theorem forall_appellCoefficient_natDegree_eq_zero_iff_derivative
         ← Function.iterate_succ_apply' derivative]
     have hmonomial := hcomm (X ^ n)
     rw [basisTransform_X_pow, derivative_X_pow] at hmonomial
-    rw [basisTransform_C_mul_X_pow] at hmonomial
-    exact hmonomial
+    rwa [basisTransform_C_mul_X_pow] at hmonomial
   · intro hP n
     exact derivative_eq_zero.mp
       (derivative_appellCoefficient_eq_zero_of_basis_derivative hPdeg hQdeg hP n)

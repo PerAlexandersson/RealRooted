@@ -577,8 +577,7 @@ private theorem jacobiCoefficientPolynomial_step
     hsimple hrec hBneg
   refine ⟨hpair.1, hpair.2, ?_⟩
   apply noCommonRoot_of_auxiliary_sign hrec
-  · intro x hx
-    exact mul_self_pos.mpr (hsimple.eval_derivative_ne_zero hx)
+  · exact fun x hx => mul_self_pos.mpr (hsimple.eval_derivative_ne_zero hx)
   · exact hBneg
 
 private theorem jacobiCoefficientPolynomial_succ_package

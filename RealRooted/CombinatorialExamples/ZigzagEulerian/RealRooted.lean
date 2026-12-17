@@ -76,8 +76,7 @@ theorem zigzagEulerianPolynomial_roots (n : ℕ) (hn : 1 ≤ n) :
     rcases Nat.even_or_odd n with he | ho
     · exact Or.inl (by simpa only [he.neg_one_pow, C_1, one_mul] using h)
     · exact Or.inr (by simpa only [ho.neg_one_pow, C_neg, C_1, neg_one_mul] using h)
-  · intro c hc
-    exact (zigzagCenteredQuotient_root_normSq_lt n (by lia) c hc).le
+  · exact fun c hc => (zigzagCenteredQuotient_root_normSq_lt n (by lia) c hc).le
 
 end RealRooted.ZigzagEulerian
 

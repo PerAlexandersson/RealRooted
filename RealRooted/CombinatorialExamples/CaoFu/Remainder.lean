@@ -258,8 +258,7 @@ theorem norm_inv_sin_even_pow_sub_principalPart_le_one (n : ℕ) {z : ℂ}
   apply (norm_inv_sin_even_pow_sub_principalPart_le n hz hnorm).trans
   have hp : 0 ≤ principalPartReal n (Real.pi / 2) := by
     apply sum_nonneg
-    intro j _
-    exact div_nonneg (principalCoeff_nonneg n j) (by positivity)
+    exact fun j _ => div_nonneg (principalCoeff_nonneg n j) (by positivity)
   linarith
 
 end RealRooted.CaoFu

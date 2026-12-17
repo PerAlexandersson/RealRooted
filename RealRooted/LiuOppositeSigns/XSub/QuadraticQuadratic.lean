@@ -257,8 +257,7 @@ lemma hasPosLeadingCoeff_xSubQuadraticQuadratic (a b c d μ : ℝ) :
   have hdegree_lt : degree (C μ * ((X - C c) * (X - C d))) <
       degree (X * ((X - C a) * (X - C b))) :=
     degree_lt_degree hdeg_lt
-  rw [leadingCoeff_sub_of_degree_lt hdegree_lt]
-  exact hleft_pos
+  rwa [leadingCoeff_sub_of_degree_lt hdegree_lt]
 
 /-- Evaluation form of the normalized quadratic/quadratic x-subtraction leaf. -/
 lemma eval_xSubQuadraticQuadratic (a b c d μ x : ℝ) :

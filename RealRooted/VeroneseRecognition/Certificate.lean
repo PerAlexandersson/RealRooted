@@ -151,7 +151,6 @@ theorem RecognitionSource.exists_certificate_iff [CharZero K] {hr : 0 < r}
     have h := c.iterate_commutator_eq_zero n
     rw [hd] at h
     simpa only [← hc] using h
-  · intro h
-    exact ⟨s.certify d h, rfl, rfl⟩
+  · exact fun h => ⟨s.certify d h, rfl, rfl⟩
 
 end RealRooted.Veronese

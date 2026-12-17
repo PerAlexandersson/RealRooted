@@ -839,13 +839,11 @@ theorem fth_tendsto_atBot : Tendsto fth atBot (nhds 0) := by
       have hsq : Tendsto (fun σ => (1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2) atBot (nhds 1) := by
         simpa using (hnum.pow 2).add (hsu_dc.pow 2)
       have h := (Real.continuous_sqrt.tendsto 1).comp hsq
-      rw [Real.sqrt_one] at h
-      exact h
+      rwa [Real.sqrt_one] at h
     have hdiv : Tendsto (fun σ => (1 - fsu σ * σ) /
         Real.sqrt ((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2)) atBot (nhds 1) := by
       have h := hnum.div hden one_ne_zero
-      rw [div_one] at h
-      exact h
+      rwa [div_one] at h
     refine hdiv.congr fun σ => ?_
     rw [cos_fth]
     have hR : Real.sqrt ((1 - fsu σ * σ) ^ 2 + (fsu σ * fdc σ) ^ 2) = (fR σ)⁻¹ := by
@@ -914,8 +912,7 @@ theorem fth_tendsto_atTop : Tendsto fth atTop (nhds (2 * Real.pi / 3)) := by
       have h := (Real.continuous_sqrt.tendsto 4).comp hrad
       have h4 : Real.sqrt 4 = 2 := by
         rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-      rw [h4] at h
-      exact h
+      rwa [h4] at h
     have hdiv : Tendsto (fun σ => ((fsu σ * σ)⁻¹ - 1) /
         Real.sqrt (((fsu σ * σ)⁻¹ - 1) ^ 2 + (fdc σ / σ) ^ 2)) atTop (nhds (-(1 / 2 : ℝ))) := by
       have h := hnum.div hden (by norm_num : (2 : ℝ) ≠ 0)

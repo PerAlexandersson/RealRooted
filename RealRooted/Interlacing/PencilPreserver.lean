@@ -172,8 +172,7 @@ private lemma negativeSimple_shape_of_strictInterl
   have hrs_drop_neg : ∀ r ∈ rs.dropLast, r < 0 :=
     listInterlaces_dropLast_lt_zero_of_forall_lt_zero hint hss_neg
   let ρ : ℝ := rs.getLast hrs_ne
-  have hρ_mem : ρ ∈ rs := by
-    exact List.getLast_mem hrs_ne
+  have hρ_mem : ρ ∈ rs := List.getLast_mem hrs_ne
   have hρ_root : p.IsRoot ρ := by
     apply (mem_roots hp_ne).mp
     rw [← hrs_eq]
@@ -213,8 +212,7 @@ private lemma negativeSimple_shape_of_strictInterl
         rw [← hfactor, eval_mul]
         simp [hs_q]
       have hs_ne : s ≠ ρ := by
-        intro hEq
-        exact hq_not_root (by simpa [hEq] using hs_q)
+        exact fun hEq => hq_not_root (by simpa [hEq] using hs_q)
       have hs_mem : s ∈ rs := by
         have hs_mem' : s ∈ p.roots := (mem_roots hp_ne).mpr hs_p
         rw [← hrs_eq] at hs_mem'
@@ -288,18 +286,15 @@ theorem hasNegativeSimplePencilShapes_of_strictInterl
         · exact (hβ hβ0).elim
         · exact hgr
       exact hcop r ⟨hfr, hgr⟩
-    have hdeg_lt : (C α * f).natDegree < g.natDegree := by
-      exact (natDegree_C_mul_le α f).trans_lt (by lia)
+    have hdeg_lt : (C α * f).natDegree < g.natDegree := (natDegree_C_mul_le α f).trans_lt (by lia)
     have hPdeg : P.natDegree = g.natDegree := by
       dsimp [P]
       have hβdeg : (C β * g).natDegree = g.natDegree :=
         Polynomial.natDegree_C_mul hβ
       have hlt : (C α * f).natDegree < (C β * g).natDegree := by
-        rw [hβdeg]
-        exact hdeg_lt
+        rwa [hβdeg]
       have h := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
-      rw [hβdeg] at h
-      exact h
+      rwa [hβdeg] at h
     have hdegP₀ : P₀.natDegree = f.natDegree + 1 := by
       dsimp [P₀]
       rw [Polynomial.natDegree_C_mul (inv_ne_zero hβ), hPdeg, hdeg]
@@ -386,8 +381,7 @@ theorem strictInterl_map_of_negative_simple_pencil
       (C α * f + C β * g ≠ 0 ∧ (C α * f + C β * g).Splits) →
         T (C α * f + C β * g) = 0 ∨
           (T (C α * f + C β * g)).Splits := by
-    intro α β hp
-    exact Or.inr (hmapSimple α β hp).2.1
+    exact fun α β hp => Or.inr (hmapSimple α β hp).2.1
   have hallT : AllComboRealRooted (T f) (T g) :=
     allComboRealRooted_map_of_pencil hall hmap
   have hTf := hT₁ hf
@@ -412,8 +406,7 @@ theorem strictInterl_map_of_negative_simple_pencil
       ring
     have hsource_ne : C t * f + g ≠ 0 := by
       intro hzero
-      have hlt : (C t * f).natDegree < g.natDegree := by
-        exact (natDegree_C_mul_le t f).trans_lt (by lia)
+      have hlt : (C t * f).natDegree < g.natDegree := (natDegree_C_mul_le t f).trans_lt (by lia)
       have hdegsource := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
       rw [hzero] at hdegsource
       have hgdeg : 0 < g.natDegree := by lia
@@ -469,8 +462,7 @@ theorem strictInterl_iterate_of_negative_simple
         refine ⟨ih.2.1, ?_, ?_⟩
         · simpa [hrec (n + 1)] using (hT₁ ih.2.1).1
         · simpa [hrec n, hrec (n + 1)] using hstep
-  intro n
-  exact (hmain n).2.2
+  exact fun n => (hmain n).2.2
 
 /-- Multiplication by `X + 1` does not satisfy H1: it creates a double root. -/
 example :

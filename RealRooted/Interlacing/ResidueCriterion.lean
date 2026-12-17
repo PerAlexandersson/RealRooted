@@ -154,8 +154,7 @@ theorem residueAuxiliary_degree_lt
   · exact (degree_le_natDegree.trans (by exact_mod_cast hpolar)).trans_lt hpolar_lt
   · by_cases hm : m = 0
     · simp [hm]
-    · rw [degree_mul, degree_neg, degree_C hm, zero_add]
-      exact hgdeg
+    · rwa [degree_mul, degree_neg, degree_C hm, zero_add]
 
 /-- A positive-point evaluation gap forces the residue auxiliary to have the
 same sign as `f'` at every root of `f`. -/

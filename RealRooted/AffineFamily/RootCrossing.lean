@@ -496,8 +496,7 @@ theorem eval_pos_iff_of_not_exists_pos_isRoot_add_right
     (hno : ¬ ∃ μ : ℝ, 0 < μ ∧ (f + C μ * g).IsRoot x) :
     (0 < f.eval x ↔ 0 < g.eval x) := by
   have hnot_mul : ¬ f.eval x * g.eval x < 0 := by
-    intro hmul
-    exact hno ((exists_pos_isRoot_add_right_iff_eval_mul_neg hfx).mpr hmul)
+    exact fun hmul => hno ((exists_pos_isRoot_add_right_iff_eval_mul_neg hfx).mpr hmul)
   constructor
   · intro hfpos
     by_contra hnot
@@ -544,8 +543,7 @@ theorem eval_right_ne_zero_of_isRoot_add_right_of_no_common
     simpa [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C] using hroot
   have hfx : f.IsRoot x := by
     have hfx_eval : f.eval x = 0 := by
-      rw [hgx, mul_zero, add_zero] at hroot_eval
-      exact hroot_eval
+      rwa [hgx, mul_zero, add_zero] at hroot_eval
     simpa [Polynomial.IsRoot.def] using hfx_eval
   exact hno x hfx (by simpa [Polynomial.IsRoot.def] using hgx)
 

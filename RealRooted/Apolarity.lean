@@ -557,8 +557,7 @@ theorem exists_binomialLift_eq {n : Nat} (Q : ℂ[X]) (hQ : Q.natDegree ≤ n) :
       rw [mul_div_cancel₀ _ (Nat.cast_choose_ne_zero (R := ℂ) hk)]
     · intro b _ hbk
       simp [Polynomial.coeff_monomial, hbk]
-    · intro hknot
-      exact (hknot (by simpa [Finset.mem_range, Nat.lt_succ_iff] using hk)).elim
+    · exact fun hknot => (hknot (by simpa [Finset.mem_range, Nat.lt_succ_iff] using hk)).elim
   · rw [ite_eq_right hk]
     exact (Polynomial.coeff_eq_zero_of_natDegree_lt
       (hQ.trans_lt (Nat.lt_of_not_ge hk))).symm

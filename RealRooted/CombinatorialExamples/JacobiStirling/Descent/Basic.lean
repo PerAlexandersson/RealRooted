@@ -149,8 +149,7 @@ theorem isGood_descentPoly {k : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 k
         rw [hcard]
         simp only [hmem, ↓reduceIte]
         lia
-      rw [this]
-      exact h1
+      rwa [this]
     · rw [descentPoly_succ_of_not_mem hmem]
       have : 2 * (k + 1) - S.card - 1 = 2 * k - T.card - 1 + 1 + 1 := by
         rw [hcard]

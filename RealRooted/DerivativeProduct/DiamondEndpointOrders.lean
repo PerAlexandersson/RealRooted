@@ -94,8 +94,7 @@ theorem eval_iterate_derivative_betaProductPowMap_of_vanishing {β e ε : ℝ} (
     · intro j hj hjm
       rw [betaEndpointCharacter_eq_eval_of_vanishing β e ε
         (by have := mem_range.mp hj; lia) hz, hp, mul_zero]
-    · intro hnot
-      exact False.elim (hnot (mem_range.mpr (by lia)))
+    · exact fun hnot => False.elim (hnot (mem_range.mpr (by lia)))
 
 private theorem betaProduct_self_oriented_derivative_nonneg {β e ε : ℝ} (hβ : 0 < β)
     (he : e = 0 ∧ ε = 1 ∨ e = -1 ∧ ε = -1) {u : ℝ[X]} (hu : u ≠ 0)

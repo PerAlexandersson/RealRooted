@@ -77,8 +77,7 @@ def graph : _root_.SimpleGraph (Fin n) where
   Adj i j :=
     i.val ≠ j.val ∧ a.left i ≤ j.val ∧ a.left j ≤ i.val
   symm.symm := by
-    intro i j h
-    exact ⟨h.1.symm, h.2.2, h.2.1⟩
+    exact fun i j h => ⟨h.1.symm, h.2.2, h.2.1⟩
   loopless.irrefl := by simp
 
 @[simp]
@@ -97,8 +96,7 @@ theorem graph_adj_of_lt {i j : Fin n} (hij : i < j) :
     a.graph.Adj i j ↔ a.left j ≤ i.val := by
   constructor
   · exact fun h ↦ h.2.2
-  · intro hleft
-    exact ⟨ne_of_lt hij, le_trans (a.left_le i) (Nat.le_of_lt hij), hleft⟩
+  · exact fun hleft => ⟨ne_of_lt hij, le_trans (a.left_le i) (Nat.le_of_lt hij), hleft⟩
 
 /-- A natural unit interval graph in its natural order is a reverse perfect elimination
 order: the earlier neighbours of each vertex form a clique. -/
@@ -131,8 +129,7 @@ def take (k : ℕ) (hk : k ≤ n) : Data k where
   left i := a.left (a.prefixEmbedding hk i)
   left_le i := a.left_le (a.prefixEmbedding hk i)
   monotone_left := by
-    intro i j hij
-    exact a.monotone_left ((a.prefixEmbedding hk).monotone hij)
+    exact fun i j hij => a.monotone_left ((a.prefixEmbedding hk).monotone hij)
 
 @[simp]
 theorem take_self : a.take n le_rfl = a := Data.ext rfl
@@ -236,8 +233,7 @@ theorem card_lastEarlierNeighbors {m : ℕ} (a : Data (m + 1)) :
     · intro i hi
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
       exact Finset.mem_Ico.mpr ⟨hi, i.isLt⟩
-    · intro i₁ hi₁ i₂ hi₂ heq
-      exact Fin.ext heq
+    · exact fun i₁ hi₁ i₂ hi₂ heq => Fin.ext heq
     · intro k hk
       rw [Finset.mem_Ico] at hk
       refine ⟨⟨k, hk.2⟩, ?_, rfl⟩
@@ -352,8 +348,7 @@ theorem extendOrientation_ascentCount {m : ℕ} (a : Data (m + 1))
     · intro u hu
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
       exact ⟨hu.1, (a.extendOrientation_directed_prefix O cut u v).2 hu.2⟩
-    · intro u₁ hu₁ u₂ hu₂ heq
-      exact Fin.castSucc_inj.mp heq
+    · exact fun u₁ hu₁ u₂ hu₂ heq => Fin.castSucc_inj.mp heq
     · intro w hw
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
       let u : Fin m := ⟨w.val, lt_trans hw.1 v.isLt⟩
@@ -373,8 +368,7 @@ theorem extendOrientation_ascentCount {m : ℕ} (a : Data (m + 1))
         exact u.isLt
       · rw [← a.prefixEmbedding_succ_apply u]
         exact (a.extendOrientation_directed_to_last O cut u).2 hu
-    · intro u₁ hu₁ u₂ hu₂ heq
-      exact Fin.castSucc_inj.mp heq
+    · exact fun u₁ hu₁ u₂ hu₂ heq => Fin.castSucc_inj.mp heq
     · intro w hw
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
       have hwne : w ≠ Fin.last m := ne_of_lt hw.1
@@ -646,17 +640,14 @@ theorem extendOrientation_noSinkFrom_iff {m k : ℕ} (a : Data (m + 1))
     refine ⟨hproper, ?_⟩
     intro x hxk hxSink
     have hxLower : x ∉ cut.lower := by
-      intro hx
-      exact a.not_isSink_of_mem_properCut O cut hproper hx hxSink
+      exact fun hx => a.not_isSink_of_mem_properCut O cut hproper hx hxSink
     exact hno x.castSucc hxk
       ((a.extendOrientation_isSink_prefix O cut x).2 ⟨hxSink, hxLower⟩)
   · rintro ⟨hproper, hno⟩ v hvk
     revert hvk
     refine Fin.lastCases ?_ (fun x ↦ ?_) v
-    · intro hkLast hlastSink
-      exact hproper ((a.extendOrientation_isSink_last O cut).1 hlastSink)
-    · intro hxk hxSink
-      exact hno x hxk ((a.extendOrientation_isSink_prefix O cut x).1 hxSink).1
+    · exact fun hkLast hlastSink => hproper ((a.extendOrientation_isSink_last O cut).1 hlastSink)
+    · exact fun hxk hxSink => hno x hxk ((a.extendOrientation_isSink_prefix O cut x).1 hxSink).1
 
 /-- The ascent-refined sink polynomial restricted to orientations having no
 sink at or after `k`. -/
@@ -1019,8 +1010,7 @@ theorem acyclicSinkPolynomial_take_comp_X_add_one {q : ℝ} (hq : 0 ≤ q)
                 q ^ a.width ⟨k, hkN⟩ *
                   a.insertionNumerator q ⟨k, hkN⟩ *
                     a.prefixNormalization q (a.left ⟨k, hkN⟩) := by
-            rw [← hnorm]
-            exact hbalance
+            rwa [← hnorm]
           have hnormC := congrArg Polynomial.C hnorm
           have hcoeffC := congrArg Polynomial.C hcoeffScalar
           simp only [map_mul] at hnormC hcoeffC

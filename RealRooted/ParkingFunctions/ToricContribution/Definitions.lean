@@ -212,8 +212,7 @@ theorem rPolynomial_zero_eq_one_sub_X_mul_jPolynomial
 theorem natDegree_rPolynomial_le (m ε d : ℕ) :
     (rPolynomial m ε d).natDegree ≤ m := by
   apply Polynomial.natDegree_sum_le_of_forall_le
-  intro k hk
-  exact (Polynomial.natDegree_monomial_le _).trans (Finset.mem_range_succ_iff.mp hk)
+  exact fun k hk => (Polynomial.natDegree_monomial_le _).trans (Finset.mem_range_succ_iff.mp hk)
 
 theorem natDegree_jPolynomial_le (m ε : ℕ) :
     (jPolynomial m ε).natDegree ≤ m - 1 := by
@@ -221,8 +220,7 @@ theorem natDegree_jPolynomial_le (m ε : ℕ) :
   | zero => simp [jPolynomial]
   | succ m =>
       apply Polynomial.natDegree_sum_le_of_forall_le
-      intro k hk
-      exact (Polynomial.natDegree_monomial_le _).trans (by simpa using hk)
+      exact fun k hk => (Polynomial.natDegree_monomial_le _).trans (by simpa using hk)
 
 @[simp]
 theorem rPolynomial_eval_zero (m ε d : ℕ) :

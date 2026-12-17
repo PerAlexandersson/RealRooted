@@ -274,8 +274,7 @@ theorem avoids_p132_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
   unfold Equiv.Perm.Avoids Avoids132
   rw [contains_p132_iff]
   constructor
-  · intro h i j k hij hjk hrel
-    exact h ⟨i, j, k, hij, hjk, hrel.1, hrel.2⟩
+  · exact fun h i j k hij hjk hrel => h ⟨i, j, k, hij, hjk, hrel.1, hrel.2⟩
   · intro h hex
     rcases hex with ⟨i, j, k, hij, hjk, hik, hkj⟩
     exact h i j k hij hjk ⟨hik, hkj⟩
@@ -286,8 +285,7 @@ theorem avoids_p123_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
   unfold Equiv.Perm.Avoids Avoids123
   rw [contains_p123_iff]
   constructor
-  · intro h i j k hij hjk hrel
-    exact h ⟨i, j, k, hij, hjk, hrel.1, hrel.2⟩
+  · exact fun h i j k hij hjk hrel => h ⟨i, j, k, hij, hjk, hrel.1, hrel.2⟩
   · intro h hex
     rcases hex with ⟨i, j, k, hij, hjk, hik, hkj⟩
     exact h i j k hij hjk ⟨hik, hkj⟩
@@ -761,8 +759,7 @@ private lemma pairs_cons (Q : ℕ → ℕ → Prop) (x : ℕ) (l : List ℕ) :
 private lemma LAvoids_cons (R : ℕ → ℕ → ℕ → Prop) (x : ℕ) (l : List ℕ) :
     LAvoids R (x :: l) ↔ LAvoids R l ∧ ∀ b c, [b, c] <+ l → ¬ R x b c := by
   constructor
-  · intro H
-    exact ⟨H.mono (List.sublist_cons_self x l), fun b c h => H x b c (h.cons_cons x)⟩
+  · exact fun H => ⟨H.mono (List.sublist_cons_self x l), fun b c h => H x b c (h.cons_cons x)⟩
   · rintro ⟨H1, H2⟩ a b c h
     rw [List.sublist_cons_iff] at h
     rcases h with h | ⟨r, hr, h⟩
@@ -815,8 +812,7 @@ private lemma P123_ge (L : List ℕ) (t x : ℕ) (hL : L.Nodup) (l' : List ℕ)
       dsimp [R123] at hbad
       have horder : c ≤ b := ht b c hbc (by lia) (by lia)
       lia
-    · intro c hc _ htc
-      exact hb c (mem_L_of_perm_erase hl hc) htc
+    · exact fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc
 
 private lemma P132_lt (t x : ℕ) (l' : List ℕ) (hxt : x < t) :
     P132 t (x :: l') ↔ P132 (x + 1) l' := by
@@ -843,8 +839,7 @@ private lemma P132_ge (L : List ℕ) (t x : ℕ) (hL : L.Nodup) (l' : List ℕ)
       dsimp [R132] at hbad
       have horder : b ≤ c := ht b c hbc (by lia) (by lia)
       lia
-    · intro c hc _ htc
-      exact hb c (mem_L_of_perm_erase hl hc) htc
+    · exact fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc
 
 private lemma card_max_filter (L : List ℕ) (t : ℕ) :
     (L.toFinset.filter (fun x => t ≤ x ∧ ∀ y ∈ L, t ≤ y → y ≤ x)).card =

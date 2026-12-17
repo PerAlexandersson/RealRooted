@@ -409,8 +409,7 @@ private lemma eventually_eigenvaluesInc_near {m : ℕ}
       ∀ᶠ B : {A : Matrix (Fin m) (Fin m) ℝ // A.IsHermitian} in 𝓝 ⟨M₀, hM₀⟩,
         ∀ j : Fin m, |f B j - f ⟨M₀, hM₀⟩ j| < ε := by
     rw [eventually_all]
-    intro j
-    exact Metric.tendsto_nhds.mp ((continuous_apply j).comp hf_cont).continuousAt ε hε
+    exact fun j => Metric.tendsto_nhds.mp ((continuous_apply j).comp hf_cont).continuousAt ε hε
   rw [Filter.Eventually, nhds_induced] at hsub_nhds
   obtain ⟨U, hU_nhds, hU_sub⟩ := hsub_nhds
   refine Filter.eventually_of_mem hU_nhds fun M hM_mem hM j ↦ ?_
@@ -464,8 +463,7 @@ private lemma eventually_eigenvaluesInc_eq_of_eigenpair {m : ℕ}
     have hε_le : ε ≤ |μ k - μ i| / 2 := by
       have hle := Finset.inf'_le gap (Finset.mem_univ k)
       dsimp [ε, gap] at hle
-      rw [ite_eq_right_iff.mpr fun h ↦ absurd h hne] at hle
-      exact hle
+      rwa [ite_eq_right_iff.mpr fun h ↦ absurd h hne] at hle
     have hk_near := hnearM hM k
     dsimp [μ] at hk_near hε_le hlamM
     rw [hk] at hk_near

@@ -108,8 +108,7 @@ theorem natDegree_genPoly_le [CommSemiring R] (s : Finset ι) (stat : ι → ℕ
     (genPoly s stat : R[X]).natDegree ≤ s.sup stat := by
   change (∑ a ∈ s, (X ^ stat a : R[X])).natDegree ≤ s.sup stat
   apply Polynomial.natDegree_sum_le_of_forall_le
-  intro a ha
-  exact (Polynomial.natDegree_X_pow_le _).trans (Finset.le_sup ha)
+  exact fun a ha => (Polynomial.natDegree_X_pow_le _).trans (Finset.le_sup ha)
 
 /-- Equal fibre cardinalities imply equal generating polynomials. -/
 theorem genPoly_congr [CommSemiring R] (s t : Finset ι) (stat : ι → ℕ)

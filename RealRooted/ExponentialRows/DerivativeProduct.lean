@@ -229,8 +229,7 @@ theorem derivativeProductVector_eq_earlier_row (s c : ℝ) (r : ℕ → ℝ) (m 
       (⟨m + 1 - (j + 1), hi⟩ : Fin (m + 1)).castSucc = _
     simp only [derivativeProductVector, Fin.lastCases_castSucc]
     rw [derivativeProductAux_of_zero r m (n + j) _ _ (by
-      intro _
-      exact hz _ (by lia) (by lia))]
+      exact fun _ => hz _ (by lia) (by lia))]
     simp only [hidx]
     rw [ih (by lia) (fun l hl hlm => hz l (by lia) hlm)]
     rw [← mul_assoc, ← map_mul, Nat.ascFactorial_succ]
@@ -551,7 +550,6 @@ theorem exponentialFamilyRow_splits {s : ℝ} (hs : 0 ≤ s) {B : ℝ[X]}
     simpa only [coeff_natDegree] using hBnn B.derivative.natDegree
   apply exponentialFamilyRow_splits_of_derivative_product hs hlead hr
     B.derivative.natDegree hB0 (q := q) (n := n)
-  rw [hprod]
-  exact hfac
+  rwa [hprod]
 
 end RealRooted.ExponentialRows

@@ -344,12 +344,10 @@ private theorem sorted_card_filter_ge_at_index
       (b := ⟨i + j, hjlt⟩) (by simp)
     have heq : (l.drop i).get j = l.get ⟨i + j, hjlt⟩ :=
       List.getElem_drop
-    rw [heq]
-    exact hle
+    rwa [heq]
   have hfilter : (l.drop i).filter (l[i] ≤ ·) = l.drop i := by
     apply List.filter_eq_self.mpr
-    intro y hy
-    exact decide_eq_true (hsuffix y hy)
+    exact fun y hy => decide_eq_true (hsuffix y hy)
   have hsub := List.drop_sublist i l
   have hfsub := hsub.filter (l[i] ≤ ·)
   have hlen := hfsub.length_le
@@ -372,8 +370,7 @@ private theorem sorted_card_filter_ge_le_of_index_lt
     linarith
   have hfilter_prefix : (l.take (j + 1)).filter (x ≤ ·) = [] := by
     apply List.filter_eq_nil_iff.mpr
-    intro y hy hdec
-    exact hprefix y hy (of_decide_eq_true hdec)
+    exact fun y hy hdec => hprefix y hy (of_decide_eq_true hdec)
   have hsplit := List.take_append_drop (j + 1) l
   rw [← hsplit, List.filter_append, hfilter_prefix, List.nil_append]
   have hlen := List.length_filter_le (x ≤ ·) (l.drop (j + 1))
@@ -412,8 +409,7 @@ private theorem forall₂_drop_append_replicate_of_upper_count_offset
       change (ps.drop ell ++ List.replicate ell M)[i] = ps[i + ell]
       rw [List.getElem_append_left hi]
       simp [Nat.add_comm]
-    rw [htarget]
-    exact hcoord
+    rwa [htarget]
   · have hqmem : qs.get ⟨i, hiq⟩ ∈ qs := List.get_mem _ _
     have hqiM := hM _ hqmem
     have htarget :
@@ -421,8 +417,7 @@ private theorem forall₂_drop_append_replicate_of_upper_count_offset
       change (ps.drop ell ++ List.replicate ell M)[i] = M
       rw [List.getElem_append_right (Nat.le_of_not_gt hi)]
       simp
-    rw [htarget]
-    exact hqiM
+    rwa [htarget]
 
 /-- Coordinatewise root order implies monotonicity of strict upper root
 counts. -/
@@ -434,8 +429,7 @@ theorem RootwiseLE.rootCountAbove_le {p q : ℝ[X]} (hpq : RootwiseLE p q)
     Multiset.sort_eq p.roots (· ≤ ·)
   have hq_sort : (↑(q.roots.sort (· ≤ ·)) : Multiset ℝ) = q.roots :=
     Multiset.sort_eq q.roots (· ≤ ·)
-  rw [← hp_sort, ← hq_sort, Multiset.filter_coe, Multiset.filter_coe]
-  exact hlen
+  rwa [← hp_sort, ← hq_sort, Multiset.filter_coe, Multiset.filter_coe]
 
 /-- Coordinatewise root order is preserved by an operator satisfying the
 full-degree one-root-move hypothesis. -/
@@ -653,8 +647,7 @@ theorem rootCountAbove_schurSzegoComp_reflect_le_add
     have hx := hcount x
     have hPsort : (↑ps : Multiset ℝ) = P.roots := Multiset.sort_eq P.roots (· ≤ ·)
     have hQsort : (↑qs : Multiset ℝ) = Q.roots := Multiset.sort_eq Q.roots (· ≤ ·)
-    rw [← hPsort, ← hQsort, Multiset.filter_coe, Multiset.filter_coe] at hx
-    exact hx
+    rwa [← hPsort, ← hQsort, Multiset.filter_coe, Multiset.filter_coe] at hx
   have hcontract := rootCountAbove_map_le_add_of_input_offset
     (T := fun f => schurSzegoComp d f (reflect d p))
     (schurSzegoComp_reflect_preservesFullDegreeRootMoves

@@ -95,15 +95,13 @@ private theorem point_succ {m k : ℕ} (t δ : ℝ) (hk : k + 1 ≤ m) :
     rw [hieq, Function.update_apply]
     simp only [Nat.lt_irrefl, Nat.lt_succ_self, ↓reduceIte, mul_one, add_zero]
   · have hij : i ≠ (⟨k, Nat.lt_of_succ_le hk⟩ : Fin m) := by
-      intro h
-      exact hi (Fin.ext_iff.mp h)
+      exact fun h => hi (Fin.ext_iff.mp h)
     rw [Function.update_apply]
     by_cases hlt : i.1 < k
     · have hlt' : i.1 < k + 1 := Nat.lt_trans hlt (Nat.lt_succ_self k)
       simp only [hlt, hlt', ↓reduceIte, hij, Pi.zero_apply, mul_zero, add_zero]
     · have hlt' : ¬i.1 < k + 1 := by
-        intro h
-        exact hi (Nat.eq_of_lt_succ_of_not_lt h hlt)
+        exact fun h => hi (Nat.eq_of_lt_succ_of_not_lt h hlt)
       simp only [hlt, hlt', ↓reduceIte, hij, Pi.zero_apply, mul_zero, add_zero]
 
 private theorem point_full {m : ℕ} (t δ : ℝ) :
@@ -121,8 +119,7 @@ private theorem diagonal_ne_zero_of_aboveRoots {m : ℕ}
     simp only [Pi.add_apply, add_zero]
   rw [hadd] at hpos
   have hdiag : 0 < (MvPolynomial.diagonal P).eval c := by
-    rw [MvPolynomial.eval_diagonal]
-    exact hpos
+    rwa [MvPolynomial.eval_diagonal]
   rw [hzero, Polynomial.eval_zero] at hdiag
   exact (lt_irrefl 0 hdiag).elim
 
@@ -432,8 +429,7 @@ theorem mixedCharacteristic_eq_diagonal {n m : ℕ}
     mixedCharacteristic As =
       MvPolynomial.diagonal (stage (realDetPencil 0 As) m (le_refl m)) := by
   apply Polynomial.funext
-  intro x
-  exact mixedCharacteristic_eval_bridge As hsum x
+  exact fun x => mixedCharacteristic_eval_bridge As hsum x
 
 /-- The MSS root endpoint for PSD summands with identity sum. -/
 theorem mixedCharacteristic_roots_le {n m : ℕ}

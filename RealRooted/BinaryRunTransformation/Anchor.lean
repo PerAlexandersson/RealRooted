@@ -74,8 +74,7 @@ theorem pathMatchingPolynomial_ne_zero (N : ℕ) :
 theorem natDegree_pathMatchingPolynomial_le (N : ℕ) :
     (pathMatchingPolynomial N).natDegree ≤ N / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  exact coeff_pathMatchingPolynomial_of_lt hk
+  exact fun k hk => coeff_pathMatchingPolynomial_of_lt hk
 
 theorem natDegree_pathMatchingPolynomial (N : ℕ) :
     (pathMatchingPolynomial N).natDegree = N / 2 := by
@@ -206,8 +205,7 @@ private theorem pathMatchingPolynomial_reflect_add_four (N d : ℕ)
   have hprodBase' : (X ^ 2 * pathMatchingPolynomial N).reflect (d + 2) =
       (X ^ 2 : ℝ[X]).reflect 2 * (pathMatchingPolynomial N).reflect d := by
     simpa only [show d + 2 = 2 + d by lia] using hprodBase
-  rw [hprodNext', hprodBase', reflect_one_add_two_mul_X, reflect_X_sq, one_mul] at hmain
-  exact hmain
+  rwa [hprodNext', hprodBase', reflect_one_add_two_mul_X, reflect_X_sq, one_mul] at hmain
 
 theorem evenPathReverse_add_two (d : ℕ) :
     evenPathReverse (d + 2) =
@@ -522,8 +520,7 @@ theorem natDegree_rescaledBinaryRunDeformation_le
     (n : ℕ) (p : ℝ[X]) (t : ℝ) :
     (rescaledBinaryRunDeformation n p t).natDegree ≤ (n + 1) / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  exact coeff_rescaledBinaryRunDeformation_of_lt p t hk
+  exact fun k hk => coeff_rescaledBinaryRunDeformation_of_lt p t hk
 
 theorem HasNonnegCoeffs.rescaledBinaryRunDeformation
     {n : ℕ} {p : ℝ[X]} (hp : HasNonnegCoeffs p) {t : ℝ}

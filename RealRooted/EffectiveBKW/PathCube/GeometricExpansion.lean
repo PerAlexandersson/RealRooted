@@ -102,8 +102,7 @@ theorem sum_residue_mul_cofactor {z : Fin 4 → ℂ} (hz : ∀ i, z i ≠ 0)
     N = ∑ i, Polynomial.C (residue z N i) * cofactorPolynomial z i := by
   classical
   have hv : Set.InjOn (fun i ↦ (z i)⁻¹) (Finset.univ : Finset (Fin 4)) := by
-    intro i _ j _ he
-    exact hinj (inv_injective he)
+    exact fun i _ j _ he => hinj (inv_injective he)
   have hsum :
       (∑ i, Polynomial.C (residue z N i) * cofactorPolynomial z i).natDegree ≤ 3 :=
     Polynomial.natDegree_sum_le_of_forall_le _ _ (fun i _ ↦
@@ -153,8 +152,7 @@ theorem eq_sum_residue_geometricSeries {z : Fin 4 → ℂ} (hz : ∀ i, z i ≠ 
     have hh := congrArg (fun f : Polynomial ℂ ↦ f.eval 0) he
     simp [linearPolynomial] at hh
   have hD : (denominatorPolynomial z : PowerSeries ℂ) ≠ 0 := by
-    intro he
-    exact hDpoly (Polynomial.coe_eq_zero_iff.mp he)
+    exact fun he => hDpoly (Polynomial.coe_eq_zero_iff.mp he)
   have hidentity := congrArg
     (Polynomial.coeToPowerSeries.ringHom (R := ℂ))
     (sum_residue_mul_cofactor hz hinj N hN)

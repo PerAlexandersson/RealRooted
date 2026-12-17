@@ -64,8 +64,7 @@ theorem finiteSymbol_preserves_stability
   have hQStableOrZero : Q = 0 ∨ MvUpperHalfPlaneStable Q := by
     unfold Q
     apply hThreeBlock.contractMappedVariablePairs_zero_or_of_degreeOf_le_one
-    intro i _hi
-    exact hPairedDegree i
+    exact fun i _hi => hPairedDegree i
   have hQDegree (k : sigma ⊕ sigma) :
       Q.degreeOf (Sum.inr k) ≤ 1 := by
     unfold Q
@@ -87,8 +86,7 @@ theorem finiteSymbol_preserves_stability
       specializeRight (fun _ : sigma ⊕ sigma => 0) Q = T f := by
     rw [hQeq, specializeRight_zero_rename_paperTargetInputEmbedding,
       specializeRight_zero_paperDifferentialSum]
-  rw [hReconstruct] at hQSpecialized
-  exact hQSpecialized
+  rwa [hReconstruct] at hQSpecialized
 
 end
 

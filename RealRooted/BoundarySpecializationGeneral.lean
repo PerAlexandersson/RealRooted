@@ -56,8 +56,7 @@ private lemma tendsto_eval_affineLineRestriction_update_specializeZero
       (fun k j => base k j + direction j * t) Filter.atTop
       (nhds fun j => Function.update z i 0 j + direction j * t) := by
     rw [tendsto_pi_nhds]
-    intro j
-    exact (tendsto_pi_nhds.mp hbase j).add_const _
+    exact fun j => (tendsto_pi_nhds.mp hbase j).add_const _
   have heval := (MvPolynomial.continuous_eval P).continuousAt.tendsto.comp hassign
   have hsource :
       (fun k => (MvPolynomial.affineLineRestriction (base k) direction P).eval t) =
@@ -77,8 +76,7 @@ private lemma tendsto_eval_affineLineRestriction_update_specializeZero
   change Filter.Tendsto
     (fun k => (MvPolynomial.affineLineRestriction (base k) direction P).eval t)
     Filter.atTop (nhds (A.eval t))
-  rw [hsource, htarget]
-  exact heval
+  rwa [hsource, htarget]
 
 /-- Specializing one coordinate to zero preserves upper-half-plane stability
 up to the zero polynomial, with no coordinate-degree restriction. -/
@@ -99,8 +97,7 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_general
       MvPolynomial.eval_eq_of_eq_on_vars Q z₁ u (by
         intro j hj
         simp [z₁, hj])
-    rw [heval]
-    exact hQu
+    rwa [heval]
   let v : alpha → ℂ := fun j => z₁ j - z j
   let A : Polynomial ℂ := MvPolynomial.affineLineRestriction z v Q
   have hA0 : A.eval 0 = 0 := by
@@ -146,8 +143,7 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_general
         · simpa [v, z₁, hjQ] using hz j
     have hnonzero := hP (fun j => base k j + direction j * r) hassign
     apply hnonzero
-    rw [← MvPolynomial.eval_affineLineRestriction]
-    exact hevalzero
+    rwa [← MvPolynomial.eval_affineLineRestriction]
   have hdelta : Filter.Tendsto delta Filter.atTop (nhds 0) := by
     simpa [delta] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))

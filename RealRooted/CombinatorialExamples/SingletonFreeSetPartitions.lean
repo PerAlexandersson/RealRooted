@@ -144,8 +144,7 @@ lemma coeff_singletonFreeSetPartitions_top_pos_and_above :
   have hpos := singletonFreeSetPartitionsTail_posLeadingCoeff k
   constructor
   · simpa [HasPosLeadingCoeff, leadingCoeff, hdeg] using hpos
-  · intro m hm
-    exact coeff_eq_zero_of_natDegree_lt (by lia)
+  · exact fun m hm => coeff_eq_zero_of_natDegree_lt (by lia)
 
 lemma natDegree_singletonFreeSetPartitions (n : Nat) (hn : 2 ≤ n) :
     (singletonFreeSetPartitions n).natDegree = n / 2 := by

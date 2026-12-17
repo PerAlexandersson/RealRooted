@@ -80,8 +80,7 @@ theorem tsum_int_le_two_mul_tsum_nat {ρ : ℕ → ℝ} (hρ : ∀ k, 0 ≤ ρ k
     rcases eq_or_lt_of_le hle with rfl | hlt
     · exact hGz
     · have hn : n = -1 := by lia
-      rw [hn]
-      exact hGm
+      rwa [hn]
   have heq : ∑ n ∈ s1 ∪ s2, G n = ∑ n ∈ s, G n := sum_subset hsub hzero
   have hb1 : ∑ n ∈ s1, G n ≤ ∑' k : ℕ, ρ k := by
     have hinj : Set.InjOn (fun n : ℤ => (n - 1).toNat) s1 := by

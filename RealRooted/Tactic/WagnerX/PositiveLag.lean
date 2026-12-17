@@ -180,8 +180,7 @@ theorem natDegree_pos_X_lag_combo_sequence {P : Nat → ℝ[X]}
           · have hdlt :
                 (C (a m) * P (m + 1)).natDegree <
                   ((C (c m) * X) * P m).natDegree := by
-              rw [hhead_deg, hlag_deg]
-              exact hlt
+              rwa [hhead_deg, hlag_deg]
             refine ⟨?_, ?_⟩
             · rw [hrec m,
                 Polynomial.natDegree_add_eq_right_of_natDegree_lt
@@ -193,8 +192,7 @@ theorem natDegree_pos_X_lag_combo_sequence {P : Nat → ℝ[X]}
           · have hdeq :
                 (C (a m) * P (m + 1)).natDegree =
                   ((C (c m) * X) * P m).natDegree := by
-              rw [hhead_deg, hlag_deg]
-              exact heq
+              rwa [hhead_deg, hlag_deg]
             refine ⟨?_, ?_⟩
             · rw [hrec m,
                 natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff

@@ -40,8 +40,7 @@ private theorem integral_pow_simpleFunc (ν : Measure ℝ) [IsFiniteMeasure ν]
   · apply sum_congr rfl
     intro u hu
     rw [integral_indicator_const _ (f.measurableSet_fiber u), smul_eq_mul]
-  · intro u hu
-    exact (integrable_const _).indicator (f.measurableSet_fiber u)
+  · exact fun u hu => (integrable_const _).indicator (f.measurableSet_fiber u)
 
 /-- Any finite positive measure supported on `[0, β]` is a moment limit of
 reachable finite translation--Lah atom lists, with total Lah time exactly `β`. -/
@@ -81,8 +80,7 @@ theorem exists_translationLahParameters_moments_tendsto
       exact Finset.sum_map_toList _ _
     simp_rw [hsum]
     apply tendsto_integral_of_dominated_convergence (fun _ => β ^ j)
-    · intro M
-      exact ((f M).measurable.pow_const j).aestronglyMeasurable
+    · exact fun M => ((f M).measurable.pow_const j).aestronglyMeasurable
     · exact integrable_const _
     · intro M
       exact ae_of_all _ fun u => by

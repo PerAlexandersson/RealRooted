@@ -63,8 +63,7 @@ theorem reverse_roots_esymm_eq_coeff_div
       hqcoeff, hqlc]
   · have hkn : p.natDegree < k := Nat.lt_of_not_ge hk
     have hcard : p.reverse.roots.card < k := by
-      rw [← hqsplit.natDegree_eq_card_roots, hqdeg]
-      exact hkn
+      rwa [← hqsplit.natDegree_eq_card_roots, hqdeg]
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt hkn]
     simp only [mul_zero, zero_div]
     simp [Multiset.esymm, Multiset.powersetCard_eq_empty k hcard]
@@ -113,8 +112,7 @@ private theorem denominator_mul_powerSum
         ∑ a ∈ Finset.HasAntidiagonal.antidiagonal k with a.1 ∈ Set.Ioo 0 k,
           (c a.1 * s.powerSum a.2) / d := by
     apply Finset.sum_congr rfl
-    intro a ha
-    exact hsummand a.1 a.2 (Set.mem_Ioo.mp (Finset.mem_filter.mp ha).2).2.le
+    exact fun a ha => hsummand a.1 a.2 (Set.mem_Ioo.mp (Finset.mem_filter.mp ha).2).2.le
   rw [hsum, ← Finset.sum_div, ← sub_div] at hn
   simpa [mul_comm] using (eq_div_iff hd).mp hn
 
@@ -130,8 +128,7 @@ theorem leadingCoeff_mul_roots_powerSum
   apply denominator_mul_powerSum p.roots
     (fun i ↦ p.coeff (p.natDegree - i)) p.leadingCoeff
     (Polynomial.leadingCoeff_ne_zero.mpr hne) k hk
-  intro i hi
-  exact hp.esymm_roots_eq_coeff_div_leadingCoeff hne (hi.trans hkdeg)
+  exact fun i hi => hp.esymm_roots_eq_coeff_div_leadingCoeff hne (hi.trans hkdeg)
 
 /-- Newton recurrence for power sums of the reversed roots, expressed through
 the low coefficients of the original polynomial. -/
@@ -144,8 +141,7 @@ theorem coeff_zero_mul_reverse_roots_powerSum
           p.coeff a.1 * p.reverse.roots.powerSum a.2 := by
   apply denominator_mul_powerSum p.reverse.roots (fun i ↦ p.coeff i)
     (p.coeff 0) h0 k hk
-  intro i _
-  exact reverse_roots_esymm_eq_coeff_div hp h0 i
+  exact fun i _ => reverse_roots_esymm_eq_coeff_div hp h0 i
 
 /-- Consumer-facing reciprocal-root form of
 `coeff_zero_mul_reverse_roots_powerSum`. -/
@@ -437,12 +433,10 @@ theorem splits_iff_hermiteMatrix_posSemidef {p : ℝ[X]} (hp : p.Monic) :
     intro z hz
     by_contra hzreal
     have hzmem : z ∈ complexRoots p := by
-      rw [complexRoots, mem_roots (hp.map _).ne_zero]
-      exact hz
+      rwa [complexRoots, mem_roots (hp.map _).ne_zero]
     have hzfin : z ∈ (complexRoots p).toFinset := Multiset.mem_toFinset.mpr hzmem
     have hzstar : star z ≠ z := by
-      intro h
-      exact hzreal (Complex.conj_eq_iff_im.mp h)
+      exact fun h => hzreal (Complex.conj_eq_iff_im.mp h)
     have hstar (w : ℂ) (hw : w ∈ (complexRoots p).toFinset) :
         star w ∈ (complexRoots p).toFinset := by
       rw [Multiset.mem_toFinset] at hw ⊢

@@ -150,8 +150,7 @@ theorem couplingRayCriterion_iff_proportional_endpoints
     apply couplingRayCriterion_iff_common_remainder
       (E := fun t ↦ (a - b * t) ^ 2) (tau := a / b)
       hw htheta₀ htheta₁ (div_pos hapos hbpos)
-    · intro t ht
-      exact sq_nonneg _
+    · exact fun t ht => sq_nonneg _
     · intro t ht
       ring
     · intro t ht

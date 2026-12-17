@@ -75,8 +75,7 @@ private theorem parameter_lower_bound {a u : ℝ} (ha : -1 < a) (hau : a ≤ u)
   have hu1 : 0 < u + 1 := by linarith
   have hs : (1 / 4 : ℝ) ≤ (u - 1) ^ 2 := by
     nlinarith [sq_nonneg (u - 1 / 2)]
-  have hd : 0 < (u - 1) ^ 2 * (u + 1) := by
-    exact mul_pos (by linarith) hu1
+  have hd : 0 < (u - 1) ^ 2 * (u + 1) := mul_pos (by linarith) hu1
   have hdb : (a + 1) / 4 ≤ (u - 1) ^ 2 * (u + 1) := by
     have hm := mul_le_mul hs (show a + 1 ≤ u + 1 by linarith)
       (by linarith : 0 ≤ a + 1) (by linarith : (0 : ℝ) ≤ (u - 1) ^ 2)
@@ -258,9 +257,7 @@ theorem amplitude_im_neg {t : ℝ} (ht : t < rightEdge) :
 /-- The exact pair dominates the single real remainder at every positive index. -/
 theorem expansion_dom : expansion.Dom (Iio rightEdge) 1 := by
   apply pairExpansion_dom
-  · intro t ht
-    exact gapCondition_realRoot_neg (ht.trans rightEdge_neg)
-  · intro t ht
-    exact dominationCondition_realRoot_pos (ht.trans rightEdge_neg)
+  · exact fun t ht => gapCondition_realRoot_neg (ht.trans rightEdge_neg)
+  · exact fun t ht => dominationCondition_realRoot_pos (ht.trans rightEdge_neg)
 
 end RealRooted.EffectiveBKW.Tiling4

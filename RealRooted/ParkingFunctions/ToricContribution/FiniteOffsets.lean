@@ -107,8 +107,7 @@ theorem IntervalRootData.hasPosLeadingCoeff_negOnePow_mul
     HasPosLeadingCoeff (C ((-1 : ℝ) ^ n) * p) := by
   have hprod : 0 < p.roots.prod := by
     apply Multiset.prod_pos
-    intro r hr
-    exact (hp.roots_mem_Ioo r hr).1
+    exact fun r hr => (hp.roots_mem_Ioo r hr).1
   have hcoeff := hp.splits.coeff_zero_eq_leadingCoeff_mul_prod_roots
   rw [coeff_zero_eq_eval_zero, hp.natDegree_eq] at hcoeff
   have hfactor : 0 < (-1 : ℝ) ^ n * p.leadingCoeff := by
@@ -313,8 +312,7 @@ theorem exists_one_sub_X_mul_signedTriangleFamily_diagonal_eq_C_mul_rPolynomial
   have hcoefficient : 0 < sign * coefficient := by
     have hderivative :=
       negOnePow_mul_iterate_derivative_jPolynomial_eval_zero_pos m ε d hm hd
-    rw [iterate_derivative_jPolynomial_eval_zero m ε d (by lia)] at hderivative
-    exact hderivative
+    rwa [iterate_derivative_jPolynomial_eval_zero m ε d (by lia)] at hderivative
   have hk : 0 < k := by
     dsimp only [k]
     linarith [mul_pos hrising hcoefficient]
@@ -410,12 +408,10 @@ private lemma strictInterl_of_threeHalves_relation {H A B : ℝ[X]} {hDegree deg
     StrictInterl B A := by
   have hHBInterlaces : Interlaces H B := by
     apply hHBStrictInterl.toInterlaces
-    rw [hHData.natDegree_eq, hBData.natDegree_eq]
-    exact hDegreeSucc
+    rwa [hHData.natDegree_eq, hBData.natDegree_eq]
   have hcombinationLeading :
       HasPosLeadingCoeff (1 * B + (-(C (3 / 2 : ℝ) * (1 - X))) * H) := by
-    rw [← hrelation]
-    exact hALeading
+    rwa [← hrelation]
   have hcombinationDegree :
       (1 * B + (-(C (3 / 2 : ℝ) * (1 - X))) * H).natDegree = B.natDegree := by
     rw [← hrelation, hAData.natDegree_eq, hBData.natDegree_eq]
@@ -682,8 +678,7 @@ theorem signedTriangleFamily_terminal_strictInterlSameDegree_jPolynomial
       C_1, one_mul] using this
   have hscaled := hstrict_shifted.C_mul_C_mul hk.ne'
     (inv_ne_zero hscale.ne')
-  rw [← hterminal, ← hJ_scaled] at hscaled
-  exact hscaled
+  rwa [← hterminal, ← hJ_scaled] at hscaled
 
 /-- The fractional Jacobi endpoint comparison in the indexed root notation
 of the finite-offset triangle. -/

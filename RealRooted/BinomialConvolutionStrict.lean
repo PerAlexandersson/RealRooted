@@ -95,8 +95,7 @@ theorem PreservesRealRootedUpTo.isCoprime
         rw [show (C (f.coeff 0) : ℝ[X]) = f.coeff 0 • 1 by
           rw [smul_eq_C_mul, mul_one], T.map_smul, h1, smul_eq_C_mul, ← C_mul]
       have hn : f.coeff 0 * c ≠ 0 := by
-        intro hz
-        exact hTf (by rw [heq, hz, C_0])
+        exact fun hz => hTf (by rw [heq, hz, C_0])
       exact hn (by simpa only [heq, IsRoot.def, eval_C] using hr.1)
     have hno : ∀ t, f.IsRoot t → ¬ g.IsRoot t :=
       fun _ hfr hgr => hcop.not_isRoot_right hfr hgr

@@ -63,8 +63,7 @@ theorem sum_sq_lt_one (u : K) (hu : 0 < u) (r N : ℕ)
     (hlt : u < 2 * ((r : K) + 1)) :
     ∑ k ∈ range N, (u / (u + ((k : K) + 1) * ((k : K) + 2))) ^ (r + 2) < 1 := by
   refine lt_of_le_of_lt (sum_sq_le u hu r N) ?_
-  rw [div_lt_one (by positivity)]
-  exact hlt
+  rwa [div_lt_one (by positivity)]
 
 /-- A geometric bound for the quadratic reciprocal-power tail. -/
 theorem sum_sq_sharp (u : K) (hu : 0 < u) (r N : ℕ)
@@ -115,8 +114,7 @@ theorem sum_sq_sharp (u : K) (hu : 0 < u) (r N : ℕ)
           push_cast
           ring_nf
         have hle1 : (u + 2) / (4 * ((r : K) + 1)) ≤ 1 := by
-          rw [div_le_one (by positivity)]
-          exact hcond
+          rwa [div_le_one (by positivity)]
         linarith
   have hbase : (0 : K) ≤ (u / (u + 2)) ^ (r + 2) := by positivity
   calc

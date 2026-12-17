@@ -53,8 +53,7 @@ theorem coeff_C_mul_X_pow_prod_linear
   constructor
   · intro n hn
     rw [hcoeff, ite_eq_right (Nat.not_le.mpr hn), mul_zero]
-  · rw [hcoeff, ite_eq_left le_rfl, Nat.sub_self, hP0, mul_one]
-    exact hc
+  · rwa [hcoeff, ite_eq_left le_rfl, Nat.sub_self, hP0, mul_one]
 
 /-- A nonnegative series beginning in degree `r`, with positive coefficient
 there, shifts the exact positivity support of every power times a series
@@ -94,8 +93,7 @@ theorem coeff_pow_mul_zero_and_pos
     · intro n hn
       rw [hrec, coeff_mul]
       apply Finset.sum_pos'
-      · intro p _
-        exact mul_nonneg (hB p.1) (ihnonneg p.2)
+      · exact fun p _ => mul_nonneg (hB p.1) (ihnonneg p.2)
       · refine ⟨(r, n - r), ?_, ?_⟩
         · rw [Finset.mem_antidiagonal]
           rw [Nat.mul_succ] at hn

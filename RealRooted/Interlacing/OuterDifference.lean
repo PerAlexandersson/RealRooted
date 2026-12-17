@@ -340,8 +340,7 @@ private theorem natDegree_sub_lower_bound_of_triple
             · lia
             · exact le_natDegree_of_ne_zero (ne_of_lt hcoeff_neg)
           have : (h - f).leadingCoeff < 0 := by
-            rw [leadingCoeff, hsub_deg]
-            exact hcoeff_neg
+            rwa [leadingCoeff, hsub_deg]
           change 0 < (h - f).leadingCoeff at hsub_pos
           linarith
       · have hdegree : h.degree = f.degree := by
@@ -400,8 +399,7 @@ private theorem strictInterl_sub_of_triple_of_repeated_root
   let qg : ℝ[X] := g /ₘ (X - C r)
   let qh : ℝ[X] := h /ₘ (X - C r)
   have hg_mult : 2 ≤ g.rootMultiplicity r := by
-    rw [← count_roots]
-    exact hcount
+    rwa [← count_roots]
   have hrg' : g.IsRoot r :=
     (rootMultiplicity_pos hfg.2.1.1).mp (by lia)
   have hf_mult : 1 ≤ f.rootMultiplicity r := by

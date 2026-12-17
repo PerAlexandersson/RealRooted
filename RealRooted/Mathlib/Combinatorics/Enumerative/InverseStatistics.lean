@@ -57,8 +57,7 @@ theorem containsPattern_inv_iff (σ : Perm (Fin n)) (τ : Perm (Fin k)) :
   · rintro ⟨e, he⟩
     let f : Fin k → Fin n := fun i => σ (e (τ⁻¹ i))
     have hf : StrictMono f := by
-      intro i j hij
-      exact (he (τ⁻¹ i) (τ⁻¹ j)).mpr (by simpa using hij)
+      exact fun i j hij => (he (τ⁻¹ i) (τ⁻¹ j)).mpr (by simpa using hij)
     let g : Fin k ↪o Fin n := OrderEmbedding.ofStrictMono f hf
     refine ⟨g, ?_⟩
     intro i j
@@ -70,8 +69,7 @@ theorem containsPattern_inv_iff (σ : Perm (Fin n)) (τ : Perm (Fin k)) :
   · rintro ⟨e, he⟩
     let f : Fin k → Fin n := fun i => σ⁻¹ (e (τ i))
     have hf : StrictMono f := by
-      intro i j hij
-      exact (he (τ i) (τ j)).mpr (by simpa using hij)
+      exact fun i j hij => (he (τ i) (τ j)).mpr (by simpa using hij)
     let g : Fin k ↪o Fin n := OrderEmbedding.ofStrictMono f hf
     refine ⟨g, ?_⟩
     intro i j
