@@ -12,15 +12,16 @@ augmented Chow polynomials `Gₙ[R]` of a lower unitriangular matrix `R` by `A�
 `Aₙ = t Sₙ(∑_{k<n} rₙₖ Aₖ)` and `Gₙ = ∑_{k≤n} rₙₖ Aₖ`.  These are `chowEulerian` and
 `augmentedChowPolynomial`.
 
-Let `R̄` be `R` with a new initial row `(1, 0, 0, …)` and a new initial column
-`(1, r₀₀, r₁₀, …)` (`augmentMatrix`).  Brändén–Vecchi (3.3) state `Gₙ[R] = Hₙ₊₁[R̄]`
+Let `R'` be `R` with a new initial row `(1, 0, 0, …)` and a new initial column
+`(1, r₀₀, r₁₀, …)` (`augmentMatrix`).  Brändén–Vecchi (3.3) state `Gₙ[R] = Hₙ₊₁[R']`
 (`augmentedChowPolynomial_eq_chowPolynomial_augmentMatrix`); in the same way
-`Aₙ[R] = dₙ₊₁[R̄]` for `n ≥ 1` (`chowEulerian_succ_eq_chowDerangement_augmentMatrix`), because
-`d₁[R̄] = 0` removes the duplicated first column.  Since `R̄` is the source border
+`Aₙ[R] = dₙ₊₁[R']` for `n ≥ 1` (`chowEulerian_succ_eq_chowDerangement_augmentMatrix`), because
+`d₁[R'] = 0` removes the duplicated first column.  Since `R'` is the source border
 `[1 0; R e₀, R]`, it is totally nonnegative with `R` (`isTotallyNonneg_augmentMatrix`), and the
-matrix endpoint of Theorem 4.18 for `R̄` gives Theorem 4.19 of Brändén–Vecchi: for a lower
+matrix endpoint of Theorem 4.18 for `R'` gives Theorem 4.19 of Brändén–Vecchi: for a lower
 unitriangular totally nonnegative `R`, the polynomials `Gₙ` and `Aₙ` have nonnegative
-coefficients and only real zeros, `Gₙ ⪯ Aₙ`, `Gₙ ⪯ Gₙ₊₁` and `Aₙ ⪯ Aₙ₊₁` (for `n ≥ 1`).
+coefficients and only real zeros, `Interl Gₙ Aₙ`, `Interl Gₙ Gₙ₊₁` and `Interl Aₙ Aₙ₊₁`
+(for `n ≥ 1`).
 This is Lemma 2.2 of Xiao, *Dual Chow polynomials of totally nonnegative matrices and posets*
 (arXiv:2612.26829).
 -/
@@ -35,7 +36,7 @@ noncomputable section
 
 variable {R : Type*} [CommRing R]
 
-/-- Brändén–Vecchi's matrix `R̄`: `R` with a new initial row `(1, 0, 0, …)` and a new initial
+/-- Brändén–Vecchi's matrix `R'`: `R` with a new initial row `(1, 0, 0, …)` and a new initial
 column `(1, r₀₀, r₁₀, r₂₀, …)`. -/
 def augmentMatrix (A : LowerTriangularMatrix R) : ℕ → ℕ → R
   | 0, 0 => 1
@@ -43,19 +44,19 @@ def augmentMatrix (A : LowerTriangularMatrix R) : ℕ → ℕ → R
   | i + 1, 0 => A i 0
   | i + 1, j + 1 => A i j
 
-/-- The corner entry of `R̄` is `1`. -/
+/-- The corner entry of `R'` is `1`. -/
 @[simp] theorem augmentMatrix_zero_zero (A : LowerTriangularMatrix R) :
     augmentMatrix A 0 0 = 1 := rfl
 
-/-- The new initial row of `R̄` is `(1, 0, 0, …)`. -/
+/-- The new initial row of `R'` is `(1, 0, 0, …)`. -/
 @[simp] theorem augmentMatrix_zero_succ (A : LowerTriangularMatrix R) (j : ℕ) :
     augmentMatrix A 0 (j + 1) = 0 := rfl
 
-/-- The new initial column of `R̄` repeats the first column of `R`. -/
+/-- The new initial column of `R'` repeats the first column of `R`. -/
 @[simp] theorem augmentMatrix_succ_zero (A : LowerTriangularMatrix R) (i : ℕ) :
     augmentMatrix A (i + 1) 0 = A i 0 := rfl
 
-/-- The trailing block of `R̄` is `R`. -/
+/-- The trailing block of `R'` is `R`. -/
 @[simp] theorem augmentMatrix_succ_succ (A : LowerTriangularMatrix R) (i j : ℕ) :
     augmentMatrix A (i + 1) (j + 1) = A i j := rfl
 
@@ -91,7 +92,7 @@ theorem chowEulerian_succ (A : LowerTriangularMatrix R) (n : ℕ) :
 theorem chowDerangement_one (A : LowerTriangularMatrix R) : chowDerangement A 1 = 0 := by
   simp [chowDerangement_succ, chowS, reflect_C]
 
-/-- `Aₙ[R] = dₙ₊₁[R̄]` for `n ≥ 1`. -/
+/-- `Aₙ[R] = dₙ₊₁[R']` for `n ≥ 1`. -/
 theorem chowEulerian_succ_eq_chowDerangement_augmentMatrix (A : LowerTriangularMatrix R)
     (n : ℕ) :
     chowEulerian A (n + 1) = chowDerangement (augmentMatrix A) (n + 2) := by
@@ -107,7 +108,7 @@ theorem chowEulerian_succ_eq_chowDerangement_augmentMatrix (A : LowerTriangularM
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [ih k k.isLt]
 
-/-- Brändén–Vecchi (3.3): `Gₙ[R] = Hₙ₊₁[R̄]`. -/
+/-- Brändén–Vecchi (3.3): `Gₙ[R] = Hₙ₊₁[R']`. -/
 theorem augmentedChowPolynomial_eq_chowPolynomial_augmentMatrix
     (A : LowerTriangularMatrix R) (n : ℕ) :
     augmentedChowPolynomial A n = chowPolynomial (augmentMatrix A) (n + 1) := by
@@ -133,7 +134,7 @@ theorem isLowerUnitriangular_augmentMatrix {A : LowerTriangularMatrix R}
     · rfl
     · exact hA.diagonal n
 
-/-- The augmented matrix `R̄` of a totally nonnegative matrix is totally nonnegative: its
+/-- The augmented matrix `R'` of a totally nonnegative matrix is totally nonnegative: its
 leading blocks are the source borders `[1 0; R e₀, R]`. -/
 theorem isTotallyNonneg_augmentMatrix {A : LowerTriangularMatrix ℝ}
     (hA : Matrix.IsTotallyNonneg A) :
@@ -200,7 +201,7 @@ theorem chowEulerian_eq_zero_or_splits_of_isTotallyNonneg
       (isLowerUnitriangular_augmentMatrix hunit) (isTotallyNonneg_augmentMatrix hA) _
 
 /-- Brändén–Vecchi, Theorem 4.19: in each row the augmented Chow polynomial interlaces the
-Chow–Eulerian polynomial, `Gₙ ⪯ Aₙ`, with vanishing endpoints allowed. -/
+Chow–Eulerian polynomial, `Interl Gₙ Aₙ`, with vanishing endpoints allowed. -/
 theorem augmentedChowPolynomial_interl_chowEulerian_of_isTotallyNonneg
     (hunit : LowerTriangularMatrix.IsLowerUnitriangular A)
     (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
@@ -216,7 +217,7 @@ theorem augmentedChowPolynomial_interl_chowEulerian_of_isTotallyNonneg
       (isLowerUnitriangular_augmentMatrix hunit) (isTotallyNonneg_augmentMatrix hA) _
 
 /-- Brändén–Vecchi, Theorem 4.19: consecutive augmented Chow polynomials interlace,
-`Gₙ ⪯ Gₙ₊₁`. -/
+`Interl Gₙ Gₙ₊₁`. -/
 theorem augmentedChowPolynomial_interl_succ_of_isTotallyNonneg
     (hunit : LowerTriangularMatrix.IsLowerUnitriangular A)
     (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
@@ -227,7 +228,7 @@ theorem augmentedChowPolynomial_interl_succ_of_isTotallyNonneg
     (isLowerUnitriangular_augmentMatrix hunit) (isTotallyNonneg_augmentMatrix hA) _
 
 /-- Brändén–Vecchi, Theorem 4.19: consecutive Chow–Eulerian polynomials interlace,
-`Aₙ ⪯ Aₙ₊₁` for `n ≥ 1`. -/
+`Interl Aₙ Aₙ₊₁` for `n ≥ 1`. -/
 theorem chowEulerian_interl_succ_of_isTotallyNonneg
     (hunit : LowerTriangularMatrix.IsLowerUnitriangular A)
     (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :

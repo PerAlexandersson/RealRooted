@@ -34,9 +34,9 @@ Theorem 3.7: for a lower unitriangular totally nonnegative `R`,
 
 * `isPFPolynomial_dualChowPolynomial`, `isPFPolynomial_dualAugmentedChowPolynomial`:
   `H*ₙ[R]` and `F*ₙ[R]` have nonnegative coefficients and only real (hence nonpositive) zeros;
-* `dualChowPolynomial_interl_dualAugmentedChowPolynomial`: `H*ₙ[R] ⪯ F*ₙ[R]`;
-* `dualChowPolynomial_interl_succ`: `H*ₙ[R] ⪯ H*ₙ₊₁[R]` for `n ≥ 1`;
-* `dualAugmentedChowPolynomial_interl_succ`: `F*ₙ[R] ⪯ F*ₙ₊₁[R]` (for every `n`).
+* `dualChowPolynomial_interl_dualAugmentedChowPolynomial`: `Interl H*ₙ[R] F*ₙ[R]`;
+* `dualChowPolynomial_interl_succ`: `Interl H*ₙ[R] H*ₙ₊₁[R]` for `n ≥ 1`;
+* `dualAugmentedChowPolynomial_interl_succ`: `Interl F*ₙ[R] F*ₙ₊₁[R]` (for every `n`).
 
 The proof follows the paper: `Q` is totally nonnegative by Lemma 3.4
 (`LowerTriangularMatrix.isTotallyNonneg_signedInverse`), Lemma 2.2 (Brändén–Vecchi,
@@ -130,7 +130,7 @@ theorem isPFPolynomial_dualChowPolynomial
         (LowerTriangularMatrix.isTotallyNonneg_signedInverse hunit hA) _)
 
 /-- Xiao, Theorem 3.7: for a lower unitriangular totally nonnegative matrix the dual Chow
-polynomial interlaces the dual right augmented Chow polynomial, `H*ₙ ⪯ F*ₙ`. -/
+polynomial interlaces the dual right augmented Chow polynomial, `Interl H*ₙ F*ₙ`. -/
 theorem dualChowPolynomial_interl_dualAugmentedChowPolynomial
     (hunit : LowerTriangularMatrix.IsLowerUnitriangular A)
     (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
@@ -145,7 +145,7 @@ theorem dualChowPolynomial_interl_dualAugmentedChowPolynomial
       (LowerTriangularMatrix.isTotallyNonneg_signedInverse hunit hA) _
 
 /-- Xiao, Theorem 3.7: consecutive dual Chow polynomials of a lower unitriangular totally
-nonnegative matrix interlace, `H*ₙ ⪯ H*ₙ₊₁` for `n ≥ 1`. -/
+nonnegative matrix interlace, `Interl H*ₙ H*ₙ₊₁` for `n ≥ 1`. -/
 theorem dualChowPolynomial_interl_succ
     (hunit : LowerTriangularMatrix.IsLowerUnitriangular A)
     (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
@@ -157,7 +157,7 @@ theorem dualChowPolynomial_interl_succ
     (LowerTriangularMatrix.isTotallyNonneg_signedInverse hunit hA) n
 
 /-- Xiao, Theorem 3.7: consecutive dual right augmented Chow polynomials of a lower
-unitriangular totally nonnegative matrix interlace, `F*ₙ ⪯ F*ₙ₊₁`. -/
+unitriangular totally nonnegative matrix interlace, `Interl F*ₙ F*ₙ₊₁`. -/
 theorem dualAugmentedChowPolynomial_interl_succ
     (hunit : LowerTriangularMatrix.IsLowerUnitriangular A)
     (hA : Matrix.IsTotallyNonneg A) (n : ℕ) :
