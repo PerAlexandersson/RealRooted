@@ -3258,3 +3258,14 @@ public import RealRooted.Applications.OEIS.A197208
 public import RealRooted.CombinatorialExamples.QuasiStirling
 public import RealRooted.PolynomialValueEulerNumerator.Product.Binomial
 public import RealRooted.Tactic.Examples.OEIS.A197208
+public import RealRooted.Tactic.Examples.RowStructural
+public import RealRooted.Tactic.Row.Structural.Engine
+public import RealRooted.Tactic.Row.Structural.Route
+public import RealRooted.Chebyshev.Combination
+public import RealRooted.CoefficientRow.Basic
+public import RealRooted.CoefficientRow.Narayana
+public import RealRooted.CoefficientRow.Stirling
+public import RealRooted.Tactic.Examples.RowStructuralCoefficients
+public import RealRooted.Tactic.Examples.RowStructuralFamilies
+public import RealRooted.Tactic.Row.Structural.Coefficients
+public import RealRooted.Tactic.Row.Structural.Families

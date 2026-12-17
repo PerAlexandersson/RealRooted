@@ -47,6 +47,19 @@ def rowRouteTable : List RowRouteInfo := [
         `RealRooted.StrictInterl.toInterlaces
       ]
   },
+  { name := `structural
+    frontEnds := [
+      "rr_row_splits"
+    ]
+    conclusion := "p.Splits"
+    theorems :=
+      [
+        `Polynomial.Splits.mul,
+        `Polynomial.Splits.comp_of_natDegree_le_one,
+        `RealRooted.productSequence_splits,
+        `RealRooted.splits_of_natDegree_le_two_of_discrim_nonneg
+      ]
+  },
   { name := `probe
     frontEnds := [
       "rr_row_interlaces",
@@ -742,6 +755,7 @@ def rowRoutesOf (frontEnd : String) : List Name :=
   | "rr_row_splits" => [
       `poisson,
       `reuse,
+      `structural,
       `variableDelay,
       `derivativeXMul,
       `factorPower,

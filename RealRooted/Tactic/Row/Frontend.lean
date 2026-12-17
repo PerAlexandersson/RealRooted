@@ -1273,6 +1273,22 @@ elab "rr_row_eval_zero_pos" : tactic => withMainContext do
 private def splitsRoutes : List Name :=
   rowRoutesOf "rr_row_splits"
 
+/-- Whether the `structural` route may run: the goal is `p.Splits`, possibly under `∀`, and `p`
+is not a row of a recursively defined family outside Mathlib.  Such rows keep their routes. -/
+private def structuralCandidate : TacticM Bool := withMainContext do
+  let target ← instantiateMVars (← getMainTarget)
+  forallTelescope target fun _ body => do
+    let body := (← Core.betaReduce body).consumeMData
+    let (``Polynomial.Splits, #[_, _, p]) := body.getAppFnArgs | return false
+    let .const name _ := p.consumeMData.getAppFn | return true
+    let env ← getEnv
+    if let some idx := env.getModuleIdxFor? name then
+      if [`Init, `Mathlib].any (·.isPrefixOf env.header.moduleNames[idx.toNat]!) then
+        return true
+    if ← isRecursiveDefinition name then return false
+    let some (.defnInfo info) := env.find? name | return true
+    return (info.value.find? fun e => e.isConstOf name || e.isConstOf ``Nat.brecOn).isNone
+
 /-- Whether the exact rows and sampled multiplier signs confirm the half-growth route after
 dropping `k` rows.  The rows must have degree `D₀ + (n + e) / 2`, positive leading
 coefficients, and weak interlacing two steps apart; the recurrence multipliers must satisfy
@@ -1459,6 +1475,16 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
   let unrestricted := hints.thm.isNone && hints.window.isNone && hints.upper.isNone
   let s ← RouteSearch.new log hints.via
   if ← reuseRoute s false then return { via := some `reuse }
+  -- rows that are no recursive family: their structure first; a failure leaves the goal and
+  -- the error of the remaining routes unchanged
+  if use `structural && (hints.via.isSome || unrestricted && hints.drop.isNone) then
+    if ← structuralCandidate then
+      match ← rowRoute `structural (runRowRoute `structural .splits) (some log) with
+      | .ok _ => return { via := some `structural }
+      | .error e => if hints.via.isSome then throwError e
+    else if hints.via.isSome then
+      throwError "rr_row_splits: the structural route does not apply to a row of a recursive \
+        family"
   if use `closedForm then
     if let some (P, index) ← boundedRow? then
       if (← s.attempt `closedForm (boundedRowSplits P index)).isSome then
@@ -1611,9 +1637,11 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
   -- first rows have the same degree
   -- the rows below the shift (zero rows, say) are split off too: only their splitting is needed
   let below := r.shift - c
+  -- the family with its fixed parameters
+  let Q ← r.seqTerm
   let viaLeft (k : Nat) := do
     if k + below == 0 then
-      evalTactic (← `(tactic| refine (?_ : RealRooted.Interlaces ($P $e) ($P ($e + 1))).2.1.2))
+      evalTactic (← `(tactic| refine (?_ : RealRooted.Interlaces ($Q $e) ($Q ($e + 1))).2.1.2))
     else
       let some _ ← splitRows t (k + below) (smallRow P)
         | throwError "rr_row_splits: not a variable"
@@ -1621,7 +1649,7 @@ private def rowSplitsCoreDirect (log : RowAttemptLog) (hints : RowHints) :
       let (t', c') ← rowIndexParts r.P
       let e' ← indexTerm t' c'
       evalTactic (← `(tactic|
-        refine (?_ : RealRooted.Interlaces ($P $e') ($P ($e' + 1))).2.1.2))
+        refine (?_ : RealRooted.Interlaces ($Q $e') ($Q ($e' + 1))).2.1.2))
     let (_, h) ← rowInterlacesCore { hints with via := none, drop := some k } (some log)
     return { h with via := some `nextRow, drop := some k }
   -- half growth: rows two apart interlace (`RealRooted.threeTermHalf_ne_zero_and_splits`)
