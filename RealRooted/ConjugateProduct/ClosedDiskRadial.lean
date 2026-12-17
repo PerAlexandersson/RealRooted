@@ -50,8 +50,7 @@ theorem isSchurStable_comp_C_mul_X_iff {p : ℂ[X]} (hp : p ≠ 0) {r : ℝ} (hr
     (p.comp (C (r : ℂ) * X)).IsSchurStable ↔
       ∀ z : ℂ, p.IsRoot z → ‖z‖ < r := by
   have hr0 : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr.ne'
-  have hnorm : ‖(r : ℂ)‖ = r := by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
+  have hnorm : ‖(r : ℂ)‖ = r := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
   constructor
   · intro h z hz
     have hroot : (p.comp (C (r : ℂ) * X)).IsRoot (z / (r : ℂ)) := by

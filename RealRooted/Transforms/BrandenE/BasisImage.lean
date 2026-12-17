@@ -214,8 +214,7 @@ theorem brandenEulerStep_degree_pos {r : ℝ} {p : ℝ[X]} {n : ℕ}
             · compute_degree
             · rw [p.natDegree_derivative, hdeg]
           _ = n + 1 := by lia
-  have hp_top : 0 < p.coeff n := by
-    rwa [← hdeg]
+  have hp_top : 0 < p.coeff n := by rwa [← hdeg]
   have hp_above : p.coeff (n + 1) = 0 :=
     coeff_eq_zero_of_natDegree_lt (by rw [hdeg]; lia)
   have hcoeff : 0 < (brandenEulerStep r p).coeff (n + 1) := by

@@ -275,8 +275,7 @@ theorem rootwiseLE_monomialChain_rootPolynomial_list_set
   have hdeg_r : (rootPolynomial (r : Multiset ℝ)).natDegree = D := by
     rw [natDegree_rootPolynomial]
     simp [hD]
-  have hset_length : (r.set i b : List ℝ).length = D := by
-    simp [hD]
+  have hset_length : (r.set i b : List ℝ).length = D := by simp [hD]
   have hdeg_set :
       (rootPolynomial ((r.set i b : List ℝ) : Multiset ℝ)).natDegree = D := by
     rw [natDegree_rootPolynomial]
@@ -315,8 +314,7 @@ theorem PreservesFullDegreeRootMoves.rootwiseLE_bounds
     RootwiseLE (T ((X + C b) ^ D)) (T p) ∧
       RootwiseLE (T p) (T ((X + C a) ^ D)) := by
   let ps := p.roots.sort (· ≤ ·)
-  have hps_len : ps.length = D := by
-    simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
+  have hps_len : ps.length = D := by simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
   have hps_sort : (↑ps : Multiset ℝ) = p.roots :=
     Multiset.sort_eq p.roots (· ≤ ·)
   have hlo_list : List.Forall₂ (· ≤ ·) (List.replicate D (-b)) ps := by
@@ -365,8 +363,7 @@ theorem rootwiseLE_monomialChain_component_bounds
     RootwiseLE (T ((X + C b) ^ D)) (T p) ∧
       RootwiseLE (T p) (T ((X + C a) ^ D)) := by
   let ps := p.roots.sort (· ≤ ·)
-  have hps_len : ps.length = D := by
-    simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
+  have hps_len : ps.length = D := by simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
   have hps_sort : (↑ps : Multiset ℝ) = p.roots :=
     Multiset.sort_eq p.roots (· ≤ ·)
   have hlo_list : List.Forall₂ (· ≤ ·) (List.replicate D (-b)) ps := by

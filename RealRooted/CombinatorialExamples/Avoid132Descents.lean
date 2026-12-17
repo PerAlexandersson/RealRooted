@@ -311,8 +311,7 @@ private lemma combineBlocks_mem_Xs {m k : ℕ} {a}
     have := h2 y hy
     lia
   · rw [ldes_append_cons hs, ldes_map_add, ldes_cons_top ht]
-    have : (L2 = []) ↔ l = 0 := by
-      rw [← List.length_eq_zero_iff, length_of_mem_S hL2]
+    have : (L2 = []) ↔ l = 0 := by rw [← List.length_eq_zero_iff, length_of_mem_S hL2]
     simp only [this]
     lia
 
@@ -341,8 +340,7 @@ private lemma combineBlocks_injective {m k : ℕ} {a b}
     lia
   obtain ⟨e1, e2⟩ := append_cons_cancel hm1 hm2 h
   subst e2
-  have hll : l = l' := by
-    rw [← length_of_mem_S hL2, ← length_of_mem_S hL2']
+  have hll : l = l' := by rw [← length_of_mem_S hL2, ← length_of_mem_S hL2']
   subst hll
   have hjj : j = j' := by lia
   subst hjj

@@ -89,8 +89,7 @@ theorem exists_eq_prod_one_add_C_mul_X_of_splits {p : ℝ[X]}
         C (-1 / (r : ℝ)) * (X - C (r : ℝ)) := by
     intro r
     have hr_ne : (r : ℝ) ≠ 0 := ne_of_lt (hroot_neg r (by simp))
-    have hscalar : (-1 / (r : ℝ)) * (r : ℝ) = -1 := by
-      field_simp
+    have hscalar : (-1 / (r : ℝ)) * (r : ℝ) = -1 := by field_simp
     rw [mul_sub, ← C_mul, hscalar]
     simp [add_comm]
   have hprod_eval :

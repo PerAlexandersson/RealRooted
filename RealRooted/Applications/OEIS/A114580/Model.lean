@@ -120,8 +120,7 @@ theorem coeff_pointingModel_eq_pointingCoefficient (n k : ℕ) :
   simp only [motzkinCoefficient, pointingTerm, ite_eq_right hm0,
     ite_eq_right hk0]
   have hmn : m ≤ n := by simpa using (Finset.mem_range.mp hm)
-  have hchoose : (Nat.choose n m : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.choose_ne_zero hmn
+  have hchoose : (Nat.choose n m : ℝ) ≠ 0 := by exact_mod_cast Nat.choose_ne_zero hmn
   field_simp [hchoose]
 
 /-- The binary-run model has only real zeros, all strictly negative. -/

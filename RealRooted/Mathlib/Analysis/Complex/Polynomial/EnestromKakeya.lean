@@ -35,10 +35,8 @@ private lemma norm_le_one_of_sum_eq_zero {a : ℕ → ℝ} {n : ℕ} (h0 : 0 < a
   by_contra! hr
   have hd : ∀ k ∈ range n, 0 ≤ a (k + 1) - a k :=
     fun k hk => sub_nonneg.2 (hmono k (mem_range.1 hk))
-  have hsum : a n = a 0 + ∑ k ∈ range n, (a (k + 1) - a k) := by
-    rw [sum_range_sub]; ring
-  have han : 0 < a n := by
-    rw [hsum]; exact add_pos_of_pos_of_nonneg h0 (sum_nonneg hd)
+  have hsum : a n = a 0 + ∑ k ∈ range n, (a (k + 1) - a k) := by rw [sum_range_sub]; ring
+  have han : 0 < a n := by rw [hsum]; exact add_pos_of_pos_of_nonneg h0 (sum_nonneg hd)
   have key := sub_one_mul_sum_range (fun k => (a k : ℂ)) z n
   rw [hz, mul_zero] at key
   have heq : (a n : ℂ) * z ^ (n + 1) =

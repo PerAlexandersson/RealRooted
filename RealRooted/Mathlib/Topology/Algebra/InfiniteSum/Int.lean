@@ -89,8 +89,7 @@ theorem tsum_int_le_two_mul_tsum_nat {ρ : ℕ → ℝ} (hρ : ∀ k, 0 ≤ ρ k
       have hb1 : 1 ≤ b := (hmem1 b).mp hb |>.2
       have ha0 : 0 ≤ a - 1 := by lia
       have hb0 : 0 ≤ b - 1 := by lia
-      have hab' : ((a - 1).toNat : ℤ) = ((b - 1).toNat : ℤ) := by
-        exact_mod_cast hab
+      have hab' : ((a - 1).toNat : ℤ) = ((b - 1).toNat : ℤ) := by exact_mod_cast hab
       rw [Int.toNat_of_nonneg ha0, Int.toNat_of_nonneg hb0] at hab'
       lia
     calc
@@ -106,8 +105,7 @@ theorem tsum_int_le_two_mul_tsum_nat {ρ : ℕ → ℝ} (hρ : ∀ k, 0 ≤ ρ k
       have hb2 : b ≤ -2 := (hmem2 b).mp hb |>.2
       have ha0 : 0 ≤ -a - 2 := by lia
       have hb0 : 0 ≤ -b - 2 := by lia
-      have hab' : ((-a - 2).toNat : ℤ) = ((-b - 2).toNat : ℤ) := by
-        exact_mod_cast hab
+      have hab' : ((-a - 2).toNat : ℤ) = ((-b - 2).toNat : ℤ) := by exact_mod_cast hab
       rw [Int.toNat_of_nonneg ha0, Int.toNat_of_nonneg hb0] at hab'
       lia
     calc

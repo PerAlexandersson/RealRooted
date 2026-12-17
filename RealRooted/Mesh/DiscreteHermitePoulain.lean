@@ -141,8 +141,7 @@ private lemma cofPoly_roots_loc (Q : ℝ[X]) (hT : PreservesMeshOne Q)
   have hj1 : (j : ℝ) ≤ r := Nat.floor_le hr0
   have hj2 : r < j + 1 := Nat.lt_floor_add_one r
   have hkj : Q.natDegree ≤ j := Nat.le_floor hkr
-  have hji : j < i := by
-    exact_mod_cast (show (j : ℝ) < i by linarith)
+  have hji : j < i := by exact_mod_cast (show (j : ℝ) < i by linarith)
   have hdvd : (X - C r) * (X - C (j : ℝ)) ∣ finiteDifferenceOp 1 Q (fallPoly i) := by
     rw [finiteDifferenceOp_fallPoly Q i hi, mul_comm (∏ m ∈ Finset.Ico Q.natDegree i, _)]
     apply mul_dvd_mul
@@ -200,8 +199,7 @@ private lemma normSq_aeval_le (g : ℝ[X]) (hg : g.roots.card = g.natDegree) (k 
   have hP : 0 ≤ (g.roots.map fun r => (w.re - r) ^ 2 + w.im ^ 2).prod :=
     Multiset.prod_nonneg fun x hx => by
       obtain ⟨r, _, rfl⟩ := Multiset.mem_map.1 hx; positivity
-  have hpow : M ^ Multiset.card g.roots ≤ M ^ k := by
-    rw [hg]; exact pow_le_pow_right₀ hM hk
+  have hpow : M ^ Multiset.card g.roots ≤ M ^ k := by rw [hg]; exact pow_le_pow_right₀ hM hk
   have hL : 0 ≤ Complex.normSq (g.leadingCoeff : ℂ) := Complex.normSq_nonneg _
   calc Complex.normSq (g.leadingCoeff : ℂ) *
         (g.roots.map fun r => (z.re - r) ^ 2 + z.im ^ 2).prod
@@ -240,8 +238,7 @@ private lemma aeval_cofPoly (Q : ℝ[X]) (i : ℕ) (hi : 0 < i) (z : ℂ) :
 private lemma tendsto_scalCof (Q : ℝ[X]) (z : ℂ) :
     Filter.Tendsto (fun i : ℕ => scalCof Q (1 / (i : ℝ)) z) Filter.atTop
       (nhds (scalCof Q 0 z)) := by
-  have hc : Continuous fun ε : ℝ => scalCof Q ε z := by
-    unfold scalCof; fun_prop
+  have hc : Continuous fun ε : ℝ => scalCof Q ε z := by unfold scalCof; fun_prop
   exact (hc.tendsto 0).comp tendsto_one_div_atTop_nhds_zero_nat
 
 private lemma eval_limitPoly (Q : ℝ[X]) (z : ℂ) : (limitPoly Q).eval z = scalCof Q 0 z := by
@@ -255,8 +252,7 @@ private lemma limitPoly_ne_zero (Q : ℝ[X]) (hQ : Q ≠ 0) : limitPoly Q ≠ 0 
     have h'' : Q.coeff Q.natDegree = 0 := by simpa using h'
     exact hQ (leadingCoeff_eq_zero.1 h'')
   · intro j hj hjk
-    have : 0 < Q.natDegree - j := by
-      have := Finset.mem_range.1 hj; lia
+    have : 0 < Q.natDegree - j := by have := Finset.mem_range.1 hj; lia
     simp [zero_pow this.ne']
   · intro h; exact absurd (Finset.mem_range.2 (Nat.lt_succ_self _)) h
 
@@ -325,8 +321,7 @@ private lemma limitPoly_no_bad_root (Q : ℝ[X]) (hQ : Q ≠ 0)
           have hδ2 : 0 < δ ^ 2 := by positivity
           have hkey : (i : ℝ) ^ 2 * b ^ 2 ≤ b ^ 2 / δ ^ 2 *
               ((i : ℝ) ^ 2 * a ^ 2 - (i : ℝ) * a * r * 2 + (i : ℝ) ^ 2 * c ^ 2 + r ^ 2) := by
-            have : b ^ 2 / δ ^ 2 * ((i : ℝ) ^ 2 * δ ^ 2) = (i : ℝ) ^ 2 * b ^ 2 := by
-              field_simp
+            have : b ^ 2 / δ ^ 2 * ((i : ℝ) ^ 2 * δ ^ 2) = (i : ℝ) ^ 2 * b ^ 2 := by field_simp
             rw [← this]
             apply mul_le_mul_of_nonneg_left _ (by positivity)
             linarith
@@ -384,22 +379,17 @@ private lemma complex_root_good (Q : ℝ[X]) (hQ : Q ≠ 0)
   have h1t : (1 - t) ≠ 0 := sub_ne_zero.2 (Ne.symm ht1)
   set x : ℂ := 1 / (1 - t) with hx
   have hx0 : x ≠ 0 := by simp [hx, h1t]
-  have hSx : (limitPoly Q).eval x = 0 := by
-    rw [hx, eval_limitPoly_inv Q t ht1, ht, mul_zero]
-  have htx : t = 1 - 1 / x := by
-    rw [hx]; field_simp; ring
+  have hSx : (limitPoly Q).eval x = 0 := by rw [hx, eval_limitPoly_inv Q t ht1, ht, mul_zero]
+  have htx : t = 1 - 1 / x := by rw [hx]; field_simp; ring
   have key := limitPoly_no_bad_root Q hQ hT x.re x.im
   rw [Complex.re_add_im] at key
   refine key ?_ hSx
   by_cases him : x.im = 0
   · right
     refine ⟨him, ?_⟩
-    have hxr : x = (x.re : ℂ) := by
-      apply Complex.ext <;> simp [him]
-    have hre0 : x.re ≠ 0 := by
-      intro h; apply hx0; rw [hxr, h]; simp
-    have ht' : t = ((1 - 1 / x.re : ℝ) : ℂ) := by
-      rw [htx]; nth_rw 1 [hxr]; push_cast; ring
+    have hxr : x = (x.re : ℂ) := by apply Complex.ext <;> simp [him]
+    have hre0 : x.re ≠ 0 := by intro h; apply hx0; rw [hxr, h]; simp
+    have ht' : t = ((1 - 1 / x.re : ℝ) : ℂ) := by rw [htx]; nth_rw 1 [hxr]; push_cast; ring
     have htim : t.im = 0 := by rw [ht']; simp
     have htre : t.re = 1 - 1 / x.re := by rw [ht']; simp
     have hneg : t.re < 0 := by grind
@@ -407,8 +397,7 @@ private lemma complex_root_good (Q : ℝ[X]) (hQ : Q ≠ 0)
     have hpos : 1 < 1 / x.re := by linarith
     have hxpos : 0 < x.re := by
       by_contra hh
-      have : 1 / x.re ≤ 0 := by
-        apply div_nonpos_of_nonneg_of_nonpos <;> linarith
+      have : 1 / x.re ≤ 0 := by apply div_nonpos_of_nonneg_of_nonpos <;> linarith
       linarith
     refine ⟨hxpos, ?_⟩
     rw [lt_div_iff₀ hxpos] at hpos
@@ -433,8 +422,7 @@ private lemma card_roots_of_complex_real (Q : ℝ[X])
       have h2 := aeval_algebraMap_apply ℂ z.re Q
       rw [coe_aeval_eq_eval] at h2
       rw [IsRoot.def]
-      have : (algebraMap ℝ ℂ) (eval z.re Q) = 0 := by
-        rw [← h2]; simpa [← hzr] using hz'
+      have : (algebraMap ℝ ℂ) (eval z.re Q) = 0 := by rw [← h2]; simpa [← hzr] using hz'
       simpa using this
     set Q' := Q /ₘ (X - C z.re) with hQ'
     have hfac : (X - C z.re) * Q' = Q := mul_divByMonic_eq_iff_isRoot.2 hroot
@@ -497,8 +485,7 @@ theorem forall_finiteDifferenceOp_meshGE_iff {α : ℝ} {Q : ℝ[X]} (hα : 0 < 
       HasOnlyNonnegRoots Q := by
   refine ⟨fun hT => hasOnlyNonnegRoots_of_forall_finiteDifferenceOp_meshGE fun p hp => ?_,
     fun hQ _ hp => finiteDifferenceOp_meshGE hα hQ hp le_rfl⟩
-  have h1 : (p.comp (C α⁻¹ * X)).MeshGE α := by
-    simpa using hp.comp_C_mul_X (inv_pos.2 hα)
+  have h1 : (p.comp (C α⁻¹ * X)).MeshGE α := by simpa using hp.comp_C_mul_X (inv_pos.2 hα)
   have h2 := (hT _ h1).comp_C_mul_X hα
   rw [finiteDifferenceOp_comp_C_mul_X hα, div_self hα.ne', comp_assoc] at h2
   simpa [mul_comp, ← mul_assoc, ← C_mul, hα.ne'] using h2

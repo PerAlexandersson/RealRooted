@@ -103,8 +103,7 @@ theorem secondOrder_derivation_eq_zero_of_square
     have hD2 : D (2 : A) = 0 := D.map_natCast 2
     simp only [hD2, mul_zero, add_zero] at h
     linear_combination h
-  have hhom' : 2 * s * D Q + 2 * Q * D s - 2 * s * Q + 2 * W * K = 0 := by
-    rwa [hDQ, hQ]
+  have hhom' : 2 * s * D Q + 2 * Q * D s - 2 * s * Q + 2 * W * K = 0 := by rwa [hDQ, hQ]
   change delta * derivationShift D 4 Q + V * Q + W * (K * s) = 0
   rw [derivationShift]
   norm_num

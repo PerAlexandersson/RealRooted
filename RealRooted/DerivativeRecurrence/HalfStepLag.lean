@@ -275,8 +275,7 @@ theorem natDegree_eq_div (h : HalfStepRows A k c) (m : ℕ) : (A m).natDegree = 
         refine (natDegree_thetaPlusOne_le _).trans ?_
         rwa [ih _ (by lia)]
       · rw [coeff_add]
-        have hcoeff : (C (c q) * X * A q).coeff (q / k + 1) > 0 := by
-          rwa [← hT]
+        have hcoeff : (C (c q) * X * A q).coeff (q / k + 1) > 0 := by rwa [← hT]
         exact (add_pos_of_nonneg_of_pos (hθnn _) hcoeff).ne'
 
 end HalfStepRows

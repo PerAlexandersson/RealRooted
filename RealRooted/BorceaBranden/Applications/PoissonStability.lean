@@ -184,8 +184,7 @@ private theorem signed_binomial_sum {σ : Type*} (R W : MvPolynomial σ ℂ)
   rw [one_pow, mul_one, neg_pow]
   have hchoose : (MvPolynomial.C (n.choose j : ℂ) : MvPolynomial σ ℂ) =
       (n.choose j : MvPolynomial σ ℂ) := by rw [map_natCast]
-  have hminus : (MvPolynomial.C (-1 : ℂ) : MvPolynomial σ ℂ) = -1 := by
-    rw [map_neg, map_one]
+  have hminus : (MvPolynomial.C (-1 : ℂ) : MvPolynomial σ ℂ) = -1 := by rw [map_neg, map_one]
   rw [hchoose, hminus]
   ac_rfl
 

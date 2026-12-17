@@ -73,8 +73,7 @@ private lemma powerDerivativeShift_source_degree_leadingCoeff
   have hr_ne : r ≠ 0 := mul_ne_zero (pow_ne_zero m X_ne_zero) hf
   have hr_degree : r.natDegree = f.natDegree + m := by
     simp [r, natDegree_mul (pow_ne_zero m X_ne_zero) hf, Nat.add_comm]
-  have hr_leadingCoeff : r.leadingCoeff = f.leadingCoeff := by
-    simp [r]
+  have hr_leadingCoeff : r.leadingCoeff = f.leadingCoeff := by simp [r]
   let q : ℝ[X] := C c * r + r.derivative
   have hq : q = C c * tDeriv (-c⁻¹) r := by
     change C c * r + r.derivative = C c * tDeriv (-c⁻¹) r

@@ -36,8 +36,7 @@ theorem canonicalRouthReducedPolynomial_degree_and_pos {p : ℝ[X]}
   let even := Polynomial.contract 2 p
   let red := routhReducedOddPart c odd even
   let q := routhReducedPolynomial c odd even
-  have htop : 0 < p.coeff p.natDegree := by
-    simpa [HasPosLeadingCoeff] using hlead
+  have htop : 0 < p.coeff p.natDegree := by simpa [HasPosLeadingCoeff] using hlead
   obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' p.natDegree
   · cases k with
     | zero => exact (by simp_all)
@@ -155,8 +154,7 @@ theorem strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos
     apply (IsStrictlyHurwitzStable.C _).2
     simpa using hlead.ne'
   by_cases hdegreeOne : p.natDegree = 1
-  · have hconstant : 0 < p.coeff 0 := by
-      simpa using hdet 1 (by simp) (by rw [hdegreeOne])
+  · have hconstant : 0 < p.coeff 0 := by simpa using hdet 1 (by simp) (by rw [hdegreeOne])
     have hlinear : 0 < p.coeff 1 := by
       simpa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hdegreeOne]
         using hlead

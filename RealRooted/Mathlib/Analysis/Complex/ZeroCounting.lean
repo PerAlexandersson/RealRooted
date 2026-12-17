@@ -131,8 +131,7 @@ theorem zero_count_le {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f 0 �
   rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
   have h1 := neg_abs_le (Real.log ‖f 0‖)
   have h2 : |C| * (1 + 2 * r) ≤ 3 * |C| * r := by nlinarith [abs_nonneg C]
-  have h3 : |Real.log ‖f 0‖| ≤ |Real.log ‖f 0‖| * r := by
-    nlinarith [abs_nonneg (Real.log ‖f 0‖)]
+  have h3 : |Real.log ‖f 0‖| ≤ |Real.log ‖f 0‖| * r := by nlinarith [abs_nonneg (Real.log ‖f 0‖)]
   nlinarith
 
 
@@ -165,8 +164,7 @@ private lemma summable_rpow_of_count {ι : Type*} (x : ι → ℝ) {δ A p : ℝ
       nlinarith [hx k]
     · have h1 : ((g k - 1 : ℕ) : ℝ) < Real.logb 2 (x k) :=
         Nat.lt_ceil.1 (show g k - 1 < g k by lia)
-      have h2 : ((g k - 1 : ℕ) : ℝ) = (g k : ℝ) - 1 := by
-        rw [Nat.cast_sub (by lia)]; simp
+      have h2 : ((g k - 1 : ℕ) : ℝ) = (g k : ℝ) - 1 := by rw [Nat.cast_sub (by lia)]; simp
       rw [h2] at h1
       have h3 : (2:ℝ) ^ ((g k : ℝ) - 1) ≤ x k := by
         calc (2:ℝ) ^ ((g k : ℝ) - 1) ≤ (2:ℝ) ^ Real.logb 2 (x k) :=

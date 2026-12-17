@@ -58,8 +58,7 @@ private lemma finite_ge {u : ℕ → ℝ} (su : Summable u) {ε : ℝ} (hε : 0 
 private lemma cnt_ne_zero {u : ℕ → ℝ} {s : ℝ} (h : cnt u s ≠ 0) :
     ∃ i, u i = s := by
   by_contra hc; push Not at hc; apply h
-  have : {i | u i = s} = (∅ : Set ℕ) := by
-    ext i; simp [hc i]
+  have : {i | u i = s} = (∅ : Set ℕ) := by ext i; simp [hc i]
   simp [cnt, this]
 
 private lemma cnt_neg {u : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) {t : ℝ} (ht : t < 0) :

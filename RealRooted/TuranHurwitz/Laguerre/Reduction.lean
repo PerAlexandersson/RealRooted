@@ -60,8 +60,7 @@ theorem laguerre_numerator {c : LaguerreParameters} (hc : c.Admissible) (j : ℕ
       C (c.a₂ + c.a₁ * j) + C c.b₂ * laguerreShift c := by
     rw [mul_add, hcoordinate, ← map_mul, hconstant]
     ring
-  have hderivative : Y.derivative = C (c.b₂ / c.a₁) := by
-    simp [Y, laguerreVariable, laguerreShift]
+  have hderivative : Y.derivative = C (c.b₂ / c.a₁) := by simp [Y, laguerreVariable, laguerreShift]
   have hvector : C c.a₁ * Y = C c.a₁ * laguerreShift c * Y.derivative := by
     rw [hderivative]
     dsimp [Y, laguerreVariable]

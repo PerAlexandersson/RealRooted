@@ -109,8 +109,7 @@ theorem mul_le_inv_norm_sin_sq {w : ℝ} (hw : 13 / 3 ≤ w) (z : ℂ)
   have hfactorSq := mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (by positivity : 0 ≤ 1 + ‖z‖ ^ 2 / 5) hfactor 2)
     (sq_nonneg ‖z‖)
-  have hupper : ‖Complex.sin z‖ ^ 2 ≤ ‖z‖ ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2 := by
-    nlinarith
+  have hupper : ‖Complex.sin z‖ ^ 2 ≤ ‖z‖ ^ 2 * (1 + 3 * Real.pi ^ 2 / 260) ^ 2 := by nlinarith
   have heq : ‖z‖ ^ 2 * (4 * w) = Real.pi ^ 2 :=
     (eq_div_iff (by positivity : 4 * w ≠ 0)).mp hz
   have hscaled : ‖Complex.sin z‖ ^ 2 * (4 * w) ≤

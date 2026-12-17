@@ -134,8 +134,7 @@ theorem normalized_coeff_mul_le_sq {n j : ℕ} {p : ℝ[X]} (hp : p.natDegree �
   have hA : (0 : ℝ) < n.choose j := by exact_mod_cast Nat.choose_pos (by lia)
   have hB : (0 : ℝ) < n.choose (j + 1) := by exact_mod_cast Nat.choose_pos (by lia)
   have hC : (0 : ℝ) < n.choose (j + 1 + 1) := by exact_mod_cast Nat.choose_pos (by lia)
-  have hd : (0 : ℝ) < ((n - (j + 1) : ℕ) : ℝ) := by
-    exact_mod_cast (by lia : 0 < n - (j + 1))
+  have hd : (0 : ℝ) < ((n - (j + 1) : ℕ) : ℝ) := by exact_mod_cast (by lia : 0 < n - (j + 1))
   have hAB : (n.choose (j + 1) : ℝ) * ((j + 1 : ℕ) : ℝ) =
       n.choose j * ((n - j : ℕ) : ℝ) := by
     exact_mod_cast Nat.choose_succ_right_eq n j

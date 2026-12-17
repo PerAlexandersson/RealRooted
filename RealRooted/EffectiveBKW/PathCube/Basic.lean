@@ -138,10 +138,8 @@ private theorem state_hasNonnegCoeffs (r : ℕ) (i : Fin 4) :
     · exact hasNonnegCoeffs_zero
     · exact hasNonnegCoeffs_zero
   | succ r ih =>
-    have h₂ : HasNonnegCoeffs (2 : ℝ[X]) := by
-      rintro (_ | k) <;> simp
-    have h₃ : HasNonnegCoeffs (3 : ℝ[X]) := by
-      rintro (_ | k) <;> simp
+    have h₂ : HasNonnegCoeffs (2 : ℝ[X]) := by rintro (_ | k) <;> simp
+    have h₃ : HasNonnegCoeffs (3 : ℝ[X]) := by rintro (_ | k) <;> simp
     fin_cases i
     · exact ((hasNonnegCoeffs_one.add hasNonnegCoeffs_X).mul (ih 0)).add
         ((h₂.mul hasNonnegCoeffs_X).mul (ih 1))

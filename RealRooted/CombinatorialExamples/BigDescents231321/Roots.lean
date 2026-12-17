@@ -551,8 +551,7 @@ theorem reverseComplementEnumerator_rec_sum {n : ℕ} (hn : 1 ≤ n) :
   let Sblk := (avoidingPerms (n + 1) {pat312, pat321}).filter fun π => π (Fin.last n) ≠ Fin.last n
   have hpart : avoidingPerms (n + 1) {pat312, pat321} = Slast ∪ Sblk := by
     ext π; simp only [Slast, Sblk, Finset.mem_union, Finset.mem_filter]; tauto
-  have hdisj : Disjoint Slast Sblk := by
-    rw [Finset.disjoint_filter]; intro π _ h1 h2; exact h2 h1
+  have hdisj : Disjoint Slast Sblk := by rw [Finset.disjoint_filter]; intro π _ h1 h2; exact h2 h1
   rw [hpart, Finset.sum_union hdisj]
   have hsum_last : ∑ π ∈ Slast, (Polynomial.X : Polynomial ℝ) ^ bdes π =
       ∑ σ ∈ avoidingPerms n {pat312, pat321}, (Polynomial.X : Polynomial ℝ) ^ bdes σ := by

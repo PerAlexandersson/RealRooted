@@ -51,8 +51,7 @@ private theorem exists_root_mul_eval_pos {q : ℝ[X]} (hq : q ≠ 0) (hs : q.Spl
       have := hrootne a ha
       exact lt_of_le_of_ne (by nlinarith) (hrootne a ha).symm
     have hfilter : q.roots.filter (c < ·) = q.roots := Multiset.filter_eq_self.mpr hgt
-    have hodd : Odd (q.roots.filter (c < ·)).card := by
-      rwa [hfilter, ← hs.natDegree_eq_card_roots]
+    have hodd : Odd (q.roots.filter (c < ·)).card := by rwa [hfilter, ← hs.natDegree_eq_card_roots]
     have := (hs.eval_neg_iff_odd_card_roots_gt (hasPosLeadingCoeff_of_monic hm) hc).mpr hodd
     linarith
 

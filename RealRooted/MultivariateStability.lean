@@ -315,8 +315,7 @@ def affineLineRestriction {sigma : Type*} (z v : sigma → ℂ)
   rw [MvPolynomial.map_eval₂Hom]
   simp only [Polynomial.coe_evalRingHom, Polynomial.eval_add, Polynomial.eval_C,
     Polynomial.eval_mul, Polynomial.eval_X]
-  have hC : (Polynomial.evalRingHom t).comp Polynomial.C = RingHom.id ℂ := by
-    ext c; simp
+  have hC : (Polynomial.evalRingHom t).comp Polynomial.C = RingHom.id ℂ := by ext c; simp
   rw [hC]
   rfl
 
@@ -354,14 +353,12 @@ theorem affineLineRestriction_derivative_coordinate
   | mul_X P j hP =>
       by_cases hji : j = i
       · subst j
-        have hphiX : phi (MvPolynomial.X i) = Polynomial.X := by
-          simp [phi]
+        have hphiX : phi (MvPolynomial.X i) = Polynomial.X := by simp [phi]
         rw [MvPolynomial.pderiv_mul]
         simp only [map_mul, map_add, Polynomial.derivative_mul, hP]
         rw [hphiX, MvPolynomial.pderiv_X_self, map_one,
           Polynomial.derivative_X]
-      · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by
-          simp [phi, hji]
+      · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by simp [phi, hji]
         rw [MvPolynomial.pderiv_mul]
         simp only [map_mul, map_add, Polynomial.derivative_mul, hP]
         rw [hphiX, MvPolynomial.pderiv_X_of_ne hji, map_zero,
@@ -940,10 +937,8 @@ theorem mul_ne_ofReal_of_im_pos {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im)
     {r : ℝ} (hr : 0 ≤ r) :
     z * w ≠ r := by
   intro hmul
-  have him : z.re * w.im + z.im * w.re = 0 := by
-    simpa using congrArg Complex.im hmul
-  have hre : z.re * w.re - z.im * w.im = r := by
-    simpa using congrArg Complex.re hmul
+  have him : z.re * w.im + z.im * w.re = 0 := by simpa using congrArg Complex.im hmul
+  have hre : z.re * w.re - z.im * w.im = r := by simpa using congrArg Complex.re hmul
   have hnorm : 0 < z.re ^ 2 + z.im ^ 2 := by positivity
   have him_mul := congrArg (fun x : ℝ => z.re * x) him
   have hre_mul := congrArg (fun x : ℝ => z.im * x) hre

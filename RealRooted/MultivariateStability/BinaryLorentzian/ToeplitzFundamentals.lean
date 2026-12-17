@@ -853,8 +853,7 @@ theorem finrank_apolarPiece_eq_spernerNumber_of_ge {d j : ℕ} {F : MvPolynomial
 private lemma exists_strictMono_perm_of_embedding {k m : ℕ} (e : Fin k ↪ Fin m) :
     ∃ (I : Fin k → Fin m) (σ : Equiv.Perm (Fin k)), StrictMono I ∧ ∀ a, e a = I (σ a) := by
   let S : Finset (Fin m) := Finset.univ.image e
-  have hcard : S.card = k := by
-    rw [Finset.card_image_of_injective _ e.injective, Finset.card_fin]
+  have hcard : S.card = k := by rw [Finset.card_image_of_injective _ e.injective, Finset.card_fin]
   let I : Fin k ↪o Fin m := S.orderEmbOfFin hcard
   have hrange : ∀ a : Fin k, e a ∈ Set.range I := fun a ↦ by
     rw [Finset.range_orderEmbOfFin]

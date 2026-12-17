@@ -76,8 +76,7 @@ private theorem eventually_variations_pair_eq
     have hfirst : vx[0]'(by lia) ≠ 0 := by
       simp [vx, l, Polynomial.signedRemainderSequence_ne_zero_right p hq, hpx]
     have hlast : vx[vx.length - 1]'(by lia) ≠ 0 := by
-      have hlpos : 0 < l.length := by
-        simp [l, Polynomial.signedRemainderSequence_length_pos]
+      have hlpos : 0 < l.length := by simp [l, Polynomial.signedRemainderSequence_length_pos]
       have hlidx : l.length - 1 < l.length := by lia
       have hlastl : (l[l.length - 1]'hlidx).eval x ≠ 0 := by
         rw [List.getElem_length_sub_one_eq_getLast hlidx]
@@ -126,8 +125,7 @@ private theorem eventually_sturmVariations_root_formula
   let tail := Polynomial.signedRemainderSequence p.derivative r
   obtain ⟨rest, hrest⟩ :=
     Polynomial.exists_tail_signedRemainderSequence p.derivative r
-  have hrest' : tail = p.derivative :: rest := by
-    simpa [tail] using hrest
+  have hrest' : tail = p.derivative :: rest := by simpa [tail] using hrest
   have hnext := hp.noCommonRoot_derivative.next
   have htail :
       ∀ᶠ y in 𝓝 x,
@@ -155,14 +153,12 @@ private theorem eventually_sturmVariations_root_formula
   have hc_y_ne : c.eval y ≠ 0 := by
     intro hzero
     have hs := hsign 0 hcne
-    have : SignType.sign (p.derivative.eval x) = 0 := by
-      simpa [f, hcx, hzero] using hs.symm
+    have : SignType.sign (p.derivative.eval x) = 0 := by simpa [f, hcx, hzero] using hs.symm
     exact hderx (sign_eq_zero_iff.mp this)
   have hd_y_ne : p.derivative.eval y ≠ 0 := by
     intro hzero
     have hs := hsign 1 hderx
-    have : SignType.sign (p.derivative.eval x) = 0 := by
-      simpa [f, hzero] using hs.symm
+    have : SignType.sign (p.derivative.eval x) = 0 := by simpa [f, hzero] using hs.symm
     exact hderx (sign_eq_zero_iff.mp this)
   have hcdsign : SignType.sign (c.eval y) = SignType.sign (p.derivative.eval y) := by
     calc
@@ -252,8 +248,7 @@ private theorem sturmInvariant_isLocallyConstant {p : ℝ[X]}
         (hp.roots_count_eq_one hx)] with y hv hc
     rw [hv, ← hc]
     lia
-  · have hxmem : x ∉ p.roots := by
-      simpa [Polynomial.mem_roots hp.ne_zero] using hx
+  · have hxmem : x ∉ p.roots := by simpa [Polynomial.mem_roots hp.ne_zero] using hx
     filter_upwards [eventually_sturmVariations_eq_of_not_isRoot hp hx,
       Multiset.eventually_card_filter_le_eq_of_not_mem p.roots hxmem] with y hv hc
     simp [hv, hc]
@@ -277,8 +272,7 @@ theorem card_roots_filter_Ioo_eq_sturmVariations_sub
   have hinv := sturmVariations_add_card_roots_filter_le_eq hp a b
   have hpart := card_filter_Ioo_add_card_filter_ge_eq_card_filter_gt p.roots hab
   have hcard := Multiset.card_filter_le_add_card_filter_gt p.roots a
-  have hbmem : b ∉ p.roots := by
-    simpa [Polynomial.mem_roots hp.ne_zero] using hb
+  have hbmem : b ∉ p.roots := by simpa [Polynomial.mem_roots hp.ne_zero] using hb
   have hge : (p.roots.filter (b ≤ ·)).card =
       (p.roots.filter (b < ·)).card := by
     rw [Multiset.filter_ge_eq_filter_gt_of_not_mem p.roots hbmem]

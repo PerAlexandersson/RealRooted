@@ -126,8 +126,7 @@ theorem hurwitzLeadingPrincipal_oddEvenPolynomial_det_succ
         (hurwitzLeadingPrincipal
           (routhReducedPolynomial c odd even).coeff n).det := by
   let A := hurwitzLeadingPrincipal (oddEvenPolynomial odd even).coeff (n + 1)
-  have hzero (i : Fin n) : A i.succ 0 = 0 := by
-    simp [A, hurwitzLeadingPrincipal, hurwitz]
+  have hzero (i : Fin n) : A i.succ 0 = 0 := by simp [A, hurwitzLeadingPrincipal, hurwitz]
   rw [det_succ_column_zero A, Fin.sum_univ_succ]
   simp only [hzero, mul_zero, zero_mul, Finset.sum_const_zero, add_zero,
     Fin.val_zero, pow_zero, one_mul]

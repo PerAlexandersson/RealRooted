@@ -98,8 +98,7 @@ private lemma exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
     Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin m)))
   let k : Fin m := Fin.cast (Fintype.card_fin m) (e.symm a).rev
   refine ⟨k, ?_⟩
-  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by
-    ext; simp [k]
+  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by ext; simp [k]
   rw [hcast, hM.eigenvaluesInc_rev_eq_eigenvalues₀, ← hM.eigenvalues_apply_equivOfCardEq,
     e.apply_symm_apply, hev]
 
@@ -124,8 +123,7 @@ theorem tildeF_eq_lambda_iff {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono 
       rw [hy0, norm_zero] at hy_norm
       exact zero_ne_one hy_norm
     rw [tildeF_def, mapF_apply] at hj
-    have hy_eig' : T *ᵥ y.ofLp = lam i • y.ofLp := by
-      rwa [hj] at hy_eig
+    have hy_eig' : T *ᵥ y.ofLp = lam i • y.ofLp := by rwa [hj] at hy_eig
     have hcoord_i := congrFun hy_eig' i
     change (T *ᵥ y.ofLp) i = lam i * y i at hcoord_i
     rw [mulVec_rankOnePerturb_real] at hcoord_i

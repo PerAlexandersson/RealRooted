@@ -197,8 +197,7 @@ theorem all_evenBinomPolyReal_add_eq_zero_or_splits_iff_le
       apply hqNotSplits
       rw [hzero]
       exact Splits.zero
-    have hscalar : alpha * (M / alpha) = M := by
-      field_simp
+    have hscalar : alpha * (M / alpha) = M := by field_simp
     have hpEq : C alpha * BigDescents.evenBinomPolyReal (2 * d) + h =
         C alpha * q := by
       dsimp [h, q]

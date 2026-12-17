@@ -92,8 +92,7 @@ theorem interlaces_of_monic_of_coeff_tendsto
         have hcancel : β * (α / β) = α := by field_simp
         rw [hcancel, add_comm]
       rwa [← heq]
-  have hsucc : q₀.natDegree = p₀.natDegree + 1 := by
-    rw [hp₀Degree, hq₀Degree]
+  have hsucc : q₀.natDegree = p₀.natDegree + 1 := by rw [hp₀Degree, hq₀Degree]
   have hor : StrictInterl p₀ q₀ ∨ StrictInterl q₀ p₀ :=
     strictInterl_of_allComboRealRooted hp₀Monic.ne_zero hp₀Splits
       hq₀Monic.ne_zero hAll.right_splits hAll (Or.inl hsucc.symm)

@@ -137,8 +137,7 @@ private lemma eval_rows (x : ℝ) :
       (typeDNarayanaPolynomial 5).eval x =
         1 + 20 * x + 70 * x ^ 2 + 70 * x ^ 3 + 20 * x ^ 4 + x ^ 5 := by
   have b0 : (narayanaPolynomial 0 0).eval x = 1 := by simp
-  have b1 : (narayanaPolynomial 0 1).eval x = 1 + x := by
-    simp [narayanaPolynomial_one, add_comm]
+  have b1 : (narayanaPolynomial 0 1).eval x = 1 + x := by simp [narayanaPolynomial_one, add_comm]
   have b2 := eval_narayanaPolynomial_add_two 0 x
   have b3 := eval_narayanaPolynomial_add_two 1 x
   have b4 := eval_narayanaPolynomial_add_two 2 x

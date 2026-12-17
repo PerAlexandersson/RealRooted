@@ -384,10 +384,8 @@ private theorem spectralMatrix_adjacent {K : ℝ[X]} (hK : HasNonnegCoeffs K)
     exact hzero.trans_le h
   · intro i
     have h := hbound i.succ i.castSucc i.castSucc
-    have h1 : lowerSection K (n + 1) i.succ i.castSucc = K.coeff 1 := by
-      simp [lowerSection_apply]
-    have h2 : upperSection (n + 1) i.castSucc i.castSucc = 1 := by
-      simp [upperSection_apply]
+    have h1 : lowerSection K (n + 1) i.succ i.castSucc = K.coeff 1 := by simp [lowerSection_apply]
+    have h2 : upperSection (n + 1) i.castSucc i.castSucc = 1 := by simp [upperSection_apply]
     rw [h1, h2, mul_one] at h
     exact hone.trans_le h
 

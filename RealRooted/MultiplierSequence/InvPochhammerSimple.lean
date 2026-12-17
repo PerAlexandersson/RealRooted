@@ -99,8 +99,7 @@ theorem hasSimpleRoots_diagonalOperator_inv_ascPochhammer
   have hQsplits : Q.Splits := by
     rw [hQeq]
     exact (generalizedLaguerre_splits n (by linarith)).C_mul _
-  have hQroots : Q.roots = L.roots := by
-    rw [hQeq, Polynomial.roots_C_mul _ (inv_ne_zero hc)]
+  have hQroots : Q.roots = L.roots := by rw [hQeq, Polynomial.roots_C_mul _ (inv_ne_zero hc)]
   have hQneg : ∀ b ∈ Q.roots, b < 0 := by
     intro b hb
     apply generalizedLaguerre_roots_neg n (α := α - 1) (by linarith) b

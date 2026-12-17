@@ -77,10 +77,8 @@ theorem minimaEdgeWeight_nonneg (G : _root_.SimpleGraph V) (e : G.edgeSet) :
   rcases e with ⟨e, he⟩
   induction e using Sym2.inductionOn with
   | _ u v =>
-      have huv : G.Adj u v := by
-        simpa using he
-      have hden : 0 ≤ (minimaDegree G u : ℝ) * (minimaDegree G v : ℝ) := by
-        positivity
+      have huv : G.Adj u v := by simpa using he
+      have hden : 0 ≤ (minimaDegree G u : ℝ) * (minimaDegree G v : ℝ) := by positivity
       simpa [minimaEdgeWeight] using (inv_nonneg.mpr hden)
 
 omit [DecidableEq V] in
@@ -109,8 +107,7 @@ theorem minimaPolynomialModel_comp_X_add_one (G : _root_.SimpleGraph V) :
       minimaPolynomialShiftedModel G := by
   unfold minimaPolynomialModel minimaPolynomialShiftedModel
   rw [mul_comp, C_comp, comp_assoc, sub_comp, X_comp, C_comp]
-  have hshift : (X + C 1 - C 1 : ℝ[X]) = X := by
-    ring
+  have hshift : (X + C 1 - C 1 : ℝ[X]) = X := by ring
   rw [hshift, Polynomial.comp_X]
 
 /-- The translated minima model has only real roots. -/

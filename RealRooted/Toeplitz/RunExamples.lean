@@ -69,8 +69,7 @@ theorem hessenbergRow_exampleTwo_strict (k : ℕ) :
   have hrow : ∀ ⦃i j : Fin 2⦄, i ≤ j → hessenbergExampleTwo i j = hessenbergExampleTwo j j := by
     intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all [hessenbergExampleTwo]
-  have hdet : 0 < hessenbergExampleTwo.det := by
-    simp [hessenbergExampleTwo, Matrix.det_fin_two_of]
+  have hdet : 0 < hessenbergExampleTwo.det := by simp [hessenbergExampleTwo, Matrix.det_fin_two_of]
   exact hessenbergRow_strict hessenbergExampleTwo_isTP2 hcol hrow (by norm_num) hdet k
 
 /-! ### The parity lift -/

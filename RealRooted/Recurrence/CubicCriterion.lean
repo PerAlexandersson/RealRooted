@@ -98,8 +98,7 @@ theorem roots_add_of_bounded (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
     constructor
     · positivity
     · exact (div_lt_iff₀ hnreal).mpr (by nlinarith [pi_pos])
-  have hxzero : x ⟨0, hnpos⟩ = 0 := by
-    simp [x, θ, parameter, radius_zero, coordinate]
+  have hxzero : x ⟨0, hnpos⟩ = 0 := by simp [x, θ, parameter, radius_zero, coordinate]
   have hxneg (i : Fin n) : x i ≤ 0 := by
     by_cases hi : (i : ℕ) = 0
     · have heq : i = ⟨0, hnpos⟩ := Fin.ext hi

@@ -49,8 +49,7 @@ theorem partialProductMatrix_isTP2 {r : ℕ → ℝ} (hr : ∀ k, 0 ≤ r k)
       ← prod_Ico_consecutive r (by lia : (b : ℕ) + 1 ≤ (c : ℕ)) hcd.le]
     ring_nf
     exact le_rfl
-  · have hzero : partialProductMatrix r m N b c = 0 := by
-      simp [partialProductMatrix, hbc]
+  · have hzero : partialProductMatrix r m N b c = 0 := by simp [partialProductMatrix, hbc]
     rw [hzero, mul_zero, sub_zero]
     exact mul_nonneg (partialProductMatrix_nonneg hr hN _ _)
       (partialProductMatrix_nonneg hr hN _ _)
@@ -89,8 +88,7 @@ theorem partialProductMatrix_variableLastRow_preserves {r q : ℕ → ℝ}
     have hnonneg : 0 ≤ N * ∏ l ∈ Ico ((i : ℕ) + 1) (j : ℕ), r l :=
       mul_nonneg hN (prod_nonneg fun l _ => hr l)
     nlinarith [mul_le_mul_of_nonneg_left h hnonneg]
-  · have hzero : partialProductMatrix r m N i j.castSucc = 0 := by
-      simp [partialProductMatrix, hij]
+  · have hzero : partialProductMatrix r m N i j.castSucc = 0 := by simp [partialProductMatrix, hij]
     rw [hzero, zero_mul]
     exact mul_nonneg (partialProductMatrix_nonneg hr hN _ _) (hq j j.isLt)
 

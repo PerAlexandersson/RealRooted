@@ -62,8 +62,7 @@ theorem abs_cofactor_roots_lt {x y s p R : ℝ} (hx : 0 < x) (hy : y < 0)
 /-- The squared version of the Jury conditions implies the unsquared inequality. -/
 theorem jury_of_sq {s p R : ℝ} (h₁ : 0 < R ^ 2 + p)
     (h₂ : R ^ 2 * s ^ 2 < (R ^ 2 + p) ^ 2) : |s| * R < R ^ 2 + p := by
-  have hsq : (|s| * R) ^ 2 < (R ^ 2 + p) ^ 2 := by
-    simpa only [mul_pow, sq_abs, mul_comm] using h₂
+  have hsq : (|s| * R) ^ 2 < (R ^ 2 + p) ^ 2 := by simpa only [mul_pow, sq_abs, mul_comm] using h₂
   nlinarith
 
 /-- The explicit opposite roots obey the disk bound from squared Jury conditions. -/

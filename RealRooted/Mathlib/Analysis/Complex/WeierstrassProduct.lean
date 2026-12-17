@@ -133,8 +133,7 @@ private theorem main_aux (g : ℂ → ℂ) (hg : Differentiable ℂ g) (hg0 : g 
   rw [(hfin w).encard_eq_coe_toFinset_card]
   by_cases hw : w = 0
   · subst hw
-    have : (hfin 0).toFinset = ∅ := by
-      ext k; simp [hz k]
+    have : (hfin 0).toFinset = ∅ := by ext k; simp [hz k]
     rw [this, Finset.card_empty, Nat.cast_zero]
     exact (hFd.analyticAt 0).analyticOrderAt_eq_zero.mpr (by simp [hg0])
   set S := (hfin w).toFinset with hS

@@ -196,8 +196,7 @@ theorem exists_hasDerivAt_finRootPolynomial_shift
     apply HasFDerivAt.unique
     · exact hfull.comp 0 (hasFDerivAt_prodMk_left 0 ρ)
     · exact hparam.hasFDerivAt
-  have hregular' : (T p).derivative.eval ρ ≠ 0 := by
-    simpa only [p] using hregular
+  have hregular' : (T p).derivative.eval ρ ≠ 0 := by simpa only [p] using hregular
   have hAinv : A.IsInvertible := by
     rw [hA]
     exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular'

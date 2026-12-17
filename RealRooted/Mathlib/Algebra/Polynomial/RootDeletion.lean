@@ -267,8 +267,7 @@ theorem rootDeletionSum_succ_eq {n : ℕ} (r : Fin n → R) (j : ℕ) :
       ∑ i ∈ Iᶜ, C (rootDeletionWeight r (insert i I)) * rootDeletionPoly r (insert i I) := by
     intro I hI
     have hcard : I.card = j := (Finset.mem_powersetCard.mp hI).2
-    have hcompl_card : Iᶜ.card = n - j := by
-      rw [Finset.card_compl, Fintype.card_fin, hcard]
+    have hcompl_card : Iᶜ.card = n - j := by rw [Finset.card_compl, Fintype.card_fin, hcard]
     have hsum_const : C ((n - j : ℕ) : R) * (C (rootDeletionWeight r I) * rootDeletionPoly r I) =
         ∑ _i ∈ Iᶜ, C (rootDeletionWeight r I) * rootDeletionPoly r I := by
       rw [Finset.sum_const, hcompl_card, nsmul_eq_mul, C_eq_natCast]

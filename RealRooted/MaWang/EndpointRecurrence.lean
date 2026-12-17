@@ -129,8 +129,7 @@ theorem pureLag_zero_ne_of_mul_generatingSeries_eq {R : Type*} [CommRing R]
   have hdefect := pureLag_add_sum_eq_coeff_of_mul_generatingSeries_eq
     P D N q 0 hD0 hDdeg hgen
   simp only [zero_add] at hdefect
-  have hcoeff : N.coeff q = N.leadingCoeff := by
-    rw [leadingCoeff, hNdeg]
+  have hcoeff : N.coeff q = N.leadingCoeff := by rw [leadingCoeff, hNdeg]
   rw [hcoeff] at hdefect
   intro heq
   apply hNlead
@@ -306,10 +305,8 @@ theorem natDegree_lt_of_full_coprime_mul_generatingSeries_eq
     have hcoeff := congrArg (fun f : K[X] => f.coeff 0) hQC
     rw [mul_coeff_zero, hQ0, hD0, one_mul] at hcoeff
     exact hcoeff.symm
-  have hC : C = 1 := by
-    rw [eq_C_of_natDegree_eq_zero hCdeg, hC0, C_1]
-  have hQD : Q = D := by
-    rw [hQC, hC, mul_one]
+  have hC : C = 1 := by rw [eq_C_of_natDegree_eq_zero hCdeg, hC0, C_1]
+  have hQD : Q = D := by rw [hQC, hC, mul_one]
   rw [hQD] at hQgen
   have hMNPowerSeries : (M : PowerSeries K) = (N : PowerSeries K) :=
     hQgen.symm.trans hDgen
@@ -353,8 +350,7 @@ theorem not_exists_pureLag_of_full_coprime_mul_generatingSeries_eq
     rw [← hDdeg]
     exact natDegree_le_of_coprime_mul_generatingSeries_eq
       P D N Q M hcoprime hQ0 hDgen hQgen
-  have hMdegQ : M.natDegree < Q.natDegree := by
-    rwa [hQeq]
+  have hMdegQ : M.natDegree < Q.natDegree := by rwa [hQeq]
   have hlt := natDegree_lt_of_full_coprime_mul_generatingSeries_eq
     P D N Q M q hcoprime hD0 hQ0 hDdeg hNdeg hMdegQ hDgen hQgen
   exact (Nat.not_lt_of_ge hQdeg) hlt

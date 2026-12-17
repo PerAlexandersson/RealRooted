@@ -199,8 +199,7 @@ theorem standardize_stable (w : Fin n → Fin q) : Stable (standardize w) (color
 theorem stable_unique (w : Fin n → Fin q) (σ : Equiv.Perm (Fin n))
     (h : Stable σ (w ∘ σ)) : σ = standardize w := by
   let e := σ.trans (seat w)
-  have he : StrictMono e := by
-    exact fun a b ab => h ab
+  have he : StrictMono e := by exact fun a b ab => h ab
   let o := he.orderIsoOfRightInverse e e.symm e.apply_symm_apply
   have same : o = sorted w := Subsingleton.elim _ _
   apply Equiv.ext

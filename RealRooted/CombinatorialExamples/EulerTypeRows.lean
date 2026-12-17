@@ -43,11 +43,9 @@ private theorem scaledRows_succ (κ a b : ℝ) (hκ : κ ≠ 0) (n : ℕ) :
     map_mul, C_comp, add_comp, mul_comp, X_comp, theta_C_mul,
     theta_comp_C_mul_X]
   rw [pow_succ]
-  have hC : C κ * C κ⁻¹ = (1 : ℝ[X]) := by
-    rw [← C_mul, mul_inv_cancel₀ hκ, C_1]
+  have hC : C κ * C κ⁻¹ = (1 : ℝ[X]) := by rw [← C_mul, mul_inv_cancel₀ hκ, C_1]
   simp only [mul_add]
-  have hCprod : C (κ ^ n * κ) = C (κ ^ n) * C κ := by
-    rw [C_mul]
+  have hCprod : C (κ ^ n * κ) = C (κ ^ n) * C κ := by rw [C_mul]
   rw [hCprod]
   have hfirst (q : ℝ[X]) :
       C (κ ^ n) * C κ * (C κ⁻¹ * X * q) = C (κ ^ n) * X * q := by

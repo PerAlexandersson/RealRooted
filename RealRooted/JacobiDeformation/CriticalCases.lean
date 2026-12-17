@@ -83,10 +83,8 @@ theorem imageProduct_critical_boundary_condition
     apply hcoordinate_nonzero
     rw [← hqevalz, hzero]
     simp
-  have hpr : p.eval r ≠ 0 := by
-    rwa [hnodes]
-  have hpz : p.eval z ≠ 0 := by
-    rwa [hnodes]
+  have hpr : p.eval r ≠ 0 := by rwa [hnodes]
+  have hpz : p.eval z ≠ 0 := by rwa [hnodes]
   have hboundary := imageProduct_derivative_identity_of_derivative_eval_zero
     t ht hprod hcomp hqr hqz himage hderivative
   change ((n + 1 : ℕ) : ℝ) * (r - z) +
@@ -264,8 +262,7 @@ theorem polynomial_eval_mul_imageProduct_secondDerivative_neg_of_nonroot
   have hboundary := imageProduct_critical_boundary_condition (n + 1) hα hβ
     (t := t) ht (by simpa [α, β] using hnodes)
     hprod hcomp himage hderivative
-  obtain ⟨hpr, hpz, hratio⟩ := by
-    simpa [α, β] using hboundary
+  obtain ⟨hpr, hpz, hratio⟩ := by simpa [α, β] using hboundary
   have hkernel : 0 < K r z /
       ((shiftedJacobiMonic (n + 2) α β).eval r *
         (shiftedJacobiMonic (n + 2) α β).eval z) := by
@@ -283,10 +280,8 @@ theorem polynomial_eval_mul_imageProduct_secondDerivative_neg_of_nonroot
   change (shiftedJacobiMonic (n + 2) α β).eval z = _ at hzeval
   rw [← hreval, ← hzeval] at hcoord
   let P := Finset.univ.prod (fun i : Fin (n + 2) => t i * (1 - t i))
-  have hxiNeg : xi < 0 := by
-    nlinarith [sq_nonneg (Real.sqrt U + Real.sqrt V)]
-  have hP : 0 < P := by
-    simpa only [P] using prod_node_mul_one_sub_pos t ht
+  have hxiNeg : xi < 0 := by nlinarith [sq_nonneg (Real.sqrt U + Real.sqrt V)]
+  have hP : 0 < P := by simpa only [P] using prod_node_mul_one_sub_pos t ht
   have hKImage : 0 < K r z * (imageProduct U V t).eval xi := by
     exact mul_image_pos_of_coordinate_identity (m := n + 2) hxiNeg hP himage
       (by simpa only [P, mul_assoc] using hcoord) hKtop

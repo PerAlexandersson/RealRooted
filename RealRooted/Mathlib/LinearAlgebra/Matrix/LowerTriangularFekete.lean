@@ -128,8 +128,7 @@ private lemma inserted_columns_le_rows {N t : ℕ} {rows cols : Fin (t + 2) → 
   · have hidx : a.succ = (q.castSucc.succ).succAbove a := by
       rw [Fin.succAbove_of_le_castSucc _ _ (show q.castSucc.succ ≤ a.castSucc by
         change q.1 + 1 ≤ a.1; lia)]
-    have hval : cols' a.succ = cols a := by
-      rw [hidx, ← Function.comp_apply (f := cols'), hcomp]
+    have hval : cols' a.succ = cols a := by rw [hidx, ← Function.comp_apply (f := cols'), hcomp]
     rw [hval]
     exact hadm a
 

@@ -401,8 +401,7 @@ def explicitPolynomialLeadingCoeff (P? : Option Ident := none)
       else `(tactic| change 0 ≤ ($source : ℝ[X]).leadingCoeff)
     let cert ← `(tactic| (
       $change:tactic
-      have hd : ($source : ℝ[X]).natDegree = $(rowNumLit degree) := by
-        compute_degree!; positivity
+      have hd : ($source : ℝ[X]).natDegree = $(rowNumLit degree) := by compute_degree!; positivity
       rw [Polynomial.leadingCoeff, hd]
       rr_coeff; positivity))
     evalTactic cert

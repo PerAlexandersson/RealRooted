@@ -435,8 +435,7 @@ theorem orderedSubsetPairFullStaircasePlacement_isNonNestingPlacement
     rcases List.getElem_of_mem hyL with ⟨j, hj, hjy⟩
     have hi_rows : i < rows.length := List.lt_length_left_of_zip hi
     have hj_rows : j < rows.length := List.lt_length_left_of_zip hj
-    have hrow_L : (L[i]).1 = (L[j]).1 := by
-      rwa [hix, hjy]
+    have hrow_L : (L[i]).1 = (L[j]).1 := by rwa [hix, hjy]
     have hrow_i_j : rows[i] = rows[j] := by simpa [L, cols'] using hrow_L
     have hij : i = j := (List.Nodup.getElem_inj (A.sort_nodup (· ≤ ·))).mp hrow_i_j
     subst j

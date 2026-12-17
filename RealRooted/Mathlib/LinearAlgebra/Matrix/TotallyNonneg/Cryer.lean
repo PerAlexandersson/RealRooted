@@ -220,8 +220,7 @@ theorem nonneg_of_isTotallyNonneg_trailing
         apply Fin.le_zero_iff.mp
         simpa [hzeroi] using hrows.monotone (Fin.zero_le i)
       let rows' : Fin (n + 1) → Fin N := fun i => (rows i).pred (hrows_ne_zero i)
-      have hrows' : StrictMono rows' := by
-        exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)
+      have hrows' : StrictMono rows' := by exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)
       have heq : A.submatrix rows (fun j => (cols j).succ) =
           (A.submatrix Fin.succ Fin.succ).submatrix rows' cols := by
         ext i j
@@ -293,8 +292,7 @@ theorem HasNonnegInitialColumnMinors.consecutiveColumnMinor_nonneg
           ext i j
           change A (rows i) (Fin.castLE hcm (Fin.natAdd (c + 1) j)) =
             A (rows' i).succ (Fin.castLE hcm' (Fin.natAdd c j)).succ
-          have hrow' : (rows' i).succ = rows i := by
-            simp [rows']
+          have hrow' : (rows' i).succ = rows i := by simp [rows']
           rw [hrow']
           apply congrArg (A (rows i))
           apply Fin.ext

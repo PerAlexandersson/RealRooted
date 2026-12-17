@@ -102,8 +102,7 @@ theorem rowwiseNormalizedSchurProduct_counterexample :
       norm_num [normalizedSchurCounterexampleP, coeff_schurSzegoComp,
         Polynomial.coeff_one, Polynomial.coeff_X]
   constructor
-  · have hin : (1 + C 2 * X : ℝ[X]) = C 1 * X ^ 0 + C 2 * X ^ 1 := by
-      norm_num [Polynomial.C_ofNat]
+  · have hin : (1 + C 2 * X : ℝ[X]) = C 1 * X ^ 0 + C 2 * X ^ 1 := by norm_num [Polynomial.C_ofNat]
     rw [hin, basisTransform_add, basisTransform_C_mul_X_pow,
       basisTransform_C_mul_X_pow, hR0, hR1]
     ext (_ | _ | _ | k) <;>

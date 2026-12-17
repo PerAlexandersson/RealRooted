@@ -102,8 +102,7 @@ private lemma A079508Closed_eq_schurSzegoComp (n : ℕ) :
   by_cases hk : k ≤ n
   · rw [ite_eq_left hk, ite_eq_left hk, A079508SchurLeft_coeff,
       A079508SchurRight_coeff, ite_eq_left hk, ite_eq_left hk]
-    have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos hk).ne'
+    have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
     grind
   · grind
 

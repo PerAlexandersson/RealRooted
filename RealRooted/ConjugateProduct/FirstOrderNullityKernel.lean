@@ -78,18 +78,15 @@ theorem IsHermitian.posDef_kernel_compression_iff {A V : Matrix ι ι ℂ}
     simp only [star_mulVec, dotProduct_mulVec, vecMul_vecMul]
   constructor
   · intro h x hx hk
-    have hmem : x ∈ LinearMap.range S.mulVecLin := by
-      rwa [hrange]
+    have hmem : x ∈ LinearMap.range S.mulVecLin := by rwa [hrange]
     obtain ⟨y, rfl⟩ := hmem
-    have hy : y ≠ 0 := by
-      exact fun he => hx (by rw [he, map_zero])
+    have hy : y ≠ 0 := by exact fun he => hx (by rw [he, map_zero])
     simpa only [mulVecLin_apply, hq, RCLike.re_eq_complex_re] using h.re_dotProduct_pos hy
   · intro h
     have hc := isHermitian_conjTranspose_mul_mul S hV
     apply PosDef.of_dotProduct_mulVec_pos hc
     intro y hy
-    have hsy : S *ᵥ y ≠ 0 := by
-      exact fun he => hy (hinj (he.trans (mulVec_zero S).symm))
+    have hsy : S *ᵥ y ≠ 0 := by exact fun he => hy (hinj (he.trans (mulVec_zero S).symm))
     have hk : A *ᵥ (S *ᵥ y) = 0 := hle (LinearMap.mem_range_self S.mulVecLin y)
     apply RCLike.pos_iff.mpr
     exact ⟨by rw [hq]; exact h _ hsy hk, hc.im_star_dotProduct_mulVec_self y⟩

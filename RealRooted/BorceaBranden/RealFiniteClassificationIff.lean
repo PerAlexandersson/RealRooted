@@ -112,8 +112,7 @@ theorem sourceNegation_monomial_one {σ : Type*} [Fintype σ]
       (-MvPolynomial.X i : MvPolynomial σ ℝ) ^ m i =
         ((-1 : ℝ) ^ m i) • MvPolynomial.X i ^ m i := by
     rw [neg_pow, MvPolynomial.smul_eq_C_mul]
-    have hone : (-1 : MvPolynomial σ ℝ) = MvPolynomial.C (-1 : ℝ) := by
-      simp
+    have hone : (-1 : MvPolynomial σ ℝ) = MvPolynomial.C (-1 : ℝ) := by simp
     rw [hone, map_pow]
   simp_rw [hpow]
   rw [show (∏ i, ((-1 : ℝ) ^ m i • MvPolynomial.X i ^ m i)) =

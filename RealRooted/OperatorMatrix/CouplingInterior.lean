@@ -42,8 +42,7 @@ private theorem raySide_of_nonneg_remainder {p h w t e theta : ℝ}
   · exact Or.inl hsum
   right
   have hleft : 0 ≤ -(p * t + theta * e) := by linarith
-  have hbound : -(p * t + theta * e) ≤ -p * t := by
-    nlinarith [mul_nonneg htheta he]
+  have hbound : -(p * t + theta * e) ≤ -p * t := by nlinarith [mul_nonneg htheta he]
   have hright : 0 ≤ -p * t := hleft.trans hbound
   have hsq := (sq_le_sq₀ hleft hright).mpr hbound
   calc
@@ -62,8 +61,7 @@ private theorem raySide_of_pos_rescaling {p h w t : ℝ} (ht : 0 < t)
   · left
     exact nonneg_of_mul_nonneg_left hp ht
   · right
-    have hmul : t ^ 2 * p ^ 2 ≤ t ^ 2 * (4 * w * h) := by
-      convert hp using 1 <;> ring
+    have hmul : t ^ 2 * p ^ 2 ≤ t ^ 2 * (4 * w * h) := by convert hp using 1 <;> ring
     exact le_of_mul_le_mul_left hmul (sq_pos_of_pos ht)
 
 /-- If `J = h t + E` and `S = c t + theta E` with `E ≥ 0`,
@@ -102,8 +100,7 @@ theorem couplingRayCriterion_iff_common_remainder
     rw [hJ t ht, hS t ht]
     constructor
     · exact raySide_of_nonneg_remainder hw ht (hE t ht) htheta₀ hlower
-    · have hupper' : 0 ≤ h - c ∨ (h - c) ^ 2 ≤ 4 * w * h := by
-        simpa only [sub_nonneg] using hupper
+    · have hupper' : 0 ≤ h - c ∨ (h - c) ^ 2 ≤ 4 * w * h := by simpa only [sub_nonneg] using hupper
       have hu := raySide_of_nonneg_remainder hw ht (hE t ht)
         (sub_nonneg.mpr htheta₁) hupper'
       rcases hu with hu | hu

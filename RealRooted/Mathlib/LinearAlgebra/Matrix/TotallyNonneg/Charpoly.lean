@@ -95,8 +95,7 @@ theorem IsTotallyNonneg.eval_charpoly_ne_zero_of_neg
     · exact mul_nonneg
         (Finset.sum_nonneg fun s _ => hA.principalMinor_nonneg s)
         (le_of_lt (pow_pos hnt j))
-    · have hzero : Finset.univ.powersetCard (N - N) = {(∅ : Finset m)} := by
-        simp
+    · have hzero : Finset.univ.powersetCard (N - N) = {(∅ : Finset m)} := by simp
       rw [hzero, Finset.sum_singleton]
       have hempty : (A.submatrix (Subtype.val : (∅ : Finset m) → m) Subtype.val).det = 1 :=
         det_isEmpty

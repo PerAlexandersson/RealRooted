@@ -114,8 +114,7 @@ theorem a275442Polynomial_roots (n : ℕ) :
     exact hs.comp_of_natDegree_le_one (by compute_degree)
   refine ⟨hs', ?_, ?_, roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
     (a275442Polynomial_hasNonnegCoeffs n) (a275442Polynomial_coeff_zero_pos n).ne'⟩
-  · have hm : ((a275442Polynomial n).roots.map (fun x : ℝ ↦ 2 * x + -1)).Nodup := by
-      rwa [hmap]
+  · have hm : ((a275442Polynomial n).roots.map (fun x : ℝ ↦ 2 * x + -1)).Nodup := by rwa [hmap]
     exact Multiset.Nodup.of_map (fun x : ℝ ↦ 2 * x + -1) hm
   · have hm := congrArg Multiset.card hmap
     simpa only [Multiset.card_map, hcard] using hm

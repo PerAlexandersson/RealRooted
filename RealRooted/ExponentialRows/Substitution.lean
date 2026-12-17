@@ -171,8 +171,7 @@ theorem insertionRow_splits_marked_degree_raising {q : ℝ[X]} {a b : ℝ}
   have hAnn (r : ℕ) : 0 ≤ PowerSeries.coeff r (PowerSeries.X : PowerSeries ℝ) := by
     simp only [PowerSeries.coeff_X]
     split_ifs <;> positivity
-  have hqnn (r : ℕ) : 0 ≤ PowerSeries.coeff r (q : PowerSeries ℝ) := by
-    simpa using hq r
+  have hqnn (r : ℕ) : 0 ≤ PowerSeries.coeff r (q : PowerSeries ℝ) := by simpa using hq r
   have hin : (insertionRow (affineBlockWeights PowerSeries.X
       (PowerSeries.X ^ 2 * (q : PowerSeries ℝ))) n).Splits := by
     simpa only [hweights] using hrow

@@ -225,10 +225,8 @@ theorem IsTotallyNonneg.hurwitz_of_routhExpand
             Nat.le_max_right _ _
           dsimp only [N]
           lia⟩
-      have hrows' : StrictMono rows' := by
-        exact fun i j hij => Nat.add_lt_add_right (hrows hij) 1
-      have hcols' : StrictMono cols' := by
-        exact fun i j hij => Nat.add_lt_add_right (hcols hij) 1
+      have hrows' : StrictMono rows' := by exact fun i j hij => Nat.add_lt_add_right (hrows hij) 1
+      have hcols' : StrictMono cols' := by exact fun i j hij => Nat.add_lt_add_right (hcols hij) 1
       have hfinal :=
         routhEliminatePrefix_hurwitz_isTotallyNonneg c a ha0pos h N le_rfl
       have hminor := hfinal hrows' hcols'

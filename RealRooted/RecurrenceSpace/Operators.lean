@@ -97,8 +97,7 @@ private theorem pow_succ_apply_eq_zero_of_commutator
       subst x
       simp
   | succ q ih =>
-      have hTx : (T ^ q) (T x) = 0 := by
-        simpa only [pow_succ, mul_apply_eq_comp] using hx
+      have hTx : (T ^ q) (T x) = 0 := by simpa only [pow_succ, mul_apply_eq_comp] using hx
       have hN : (T ^ (q + 1)) (N (T x)) = 0 := ih hTx
       have hC : (T ^ (q + 1)) (C x) = 0 := by
         have hc := LinearMap.congr_fun (hTC.pow_left (q + 1)).eq x

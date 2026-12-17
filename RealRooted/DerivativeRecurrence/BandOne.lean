@@ -283,8 +283,7 @@ theorem natDegree_eq_and_leadingCoeff_pos {P U V L : ℕ → ℝ[X]} {D : ℕ �
           (Or.inr ⟨ht.trans he.1, hc.symm ▸ he.2⟩)
         rcases hout with ⟨hdeg, hpos⟩ | ⟨hdeg, hpos⟩
         · have hz := ht.trans he.1
-          have : 0 < (P (n + 2)).coeff (D (n + 1) + 1) := by
-            simpa [leadingCoeff, hdeg] using hpos
+          have : 0 < (P (n + 2)).coeff (D (n + 1) + 1) := by simpa [leadingCoeff, hdeg] using hpos
           simp [hz] at this
         · exact ⟨hdeg.trans hplateau.symm, hpos⟩
 
@@ -344,8 +343,7 @@ theorem eulerLag_natDegree {P : ℕ → ℝ[X]} {lam : ℕ → ℝ}
       by_cases heven : n % 2 = 0
       · have heq : n / 2 = (n + 1) / 2 := by lia
         have hnext : (n + 2) / 2 = (n + 1) / 2 + 1 := by lia
-        have hp : 0 < (P n).coeff ((n + 1) / 2) := by
-          simpa [leadingCoeff, ih0.1, heq] using ih0.2
+        have hp : 0 < (P n).coeff ((n + 1) / 2) := by simpa [leadingCoeff, ih0.1, heq] using ih0.2
         have htop : 0 < (P (n + 2)).coeff ((n + 1) / 2 + 1) := by
           rw [ht]
           exact mul_pos (hlam n) hp
@@ -359,8 +357,7 @@ theorem eulerLag_natDegree {P : ℕ → ℝ[X]} {lam : ℕ → ℝ}
         have hp : 0 < (P n).coeff ((n + 1) / 2 - 1) := by
           have heq : (n + 1) / 2 - 1 = n / 2 := by lia
           simpa [leadingCoeff, ih0.1, heq] using ih0.2
-        have hq : 0 < (P (n + 1)).coeff ((n + 1) / 2) := by
-          simpa [leadingCoeff, ih1.1] using ih1.2
+        have hq : 0 < (P (n + 1)).coeff ((n + 1) / 2) := by simpa [leadingCoeff, ih1.1] using ih1.2
         have hz : (P (n + 2)).coeff ((n + 1) / 2 + 1) = 0 := by simp [ht, hpzero]
         have hpos : 0 < (P (n + 2)).coeff ((n + 1) / 2) := by
           rw [hc, ite_eq_right hm]

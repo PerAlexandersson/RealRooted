@@ -130,8 +130,7 @@ theorem veroneseSectionPolynomial_X_pow_mul {r k : ℕ} (hr : 0 < r)
       rw [coeff_veroneseSectionPolynomial hr]
       simp only [Polynomial.coeff_X_mul]
       rw [Polynomial.coeff_X_pow_mul']
-      have heq : k + r * (n + 1) = k + r * n + r := by
-        simp [Nat.mul_succ, Nat.add_assoc]
+      have heq : k + r * (n + 1) = k + r * n + r := by simp [Nat.mul_succ, Nat.add_assoc]
       rw [ite_eq_left (by rw [heq]; lia), heq, Nat.add_sub_cancel,
         coeff_veroneseSectionPolynomial hr]
 

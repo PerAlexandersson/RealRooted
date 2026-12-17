@@ -50,8 +50,7 @@ theorem derivative_ne_zero_splits_hasSimpleRoots_of_rootMultiplicity_le_two
     (rootMultiplicity_pos hfder0).mpr hx
   apply Nat.le_antisymm
   · by_contra hle
-    have hxmult : 2 ≤ f.derivative.rootMultiplicity x := by
-      lia
+    have hxmult : 2 ≤ f.derivative.rootMultiplicity x := by lia
     have hxder : f.derivative.derivative.IsRoot x :=
       isRoot_derivative_of_rootMultiplicity_ge_two hxmult
     by_cases hfx : f.IsRoot x
@@ -63,10 +62,8 @@ theorem derivative_ne_zero_splits_hasSimpleRoots_of_rootMultiplicity_le_two
       have hsecond_ne :=
         eval_derivative_derivative_ne_zero_of_rootMultiplicity_eq_two hf0 hfmulti_eq
       exact hsecond_ne (by simpa [Polynomial.IsRoot.def] using hxder)
-    · have hfx_eval : f.eval x ≠ 0 := by
-        simpa [Polynomial.IsRoot.def] using hfx
-      have hx_eval : f.derivative.eval x = 0 := by
-        simpa [Polynomial.IsRoot.def] using hx
+    · have hfx_eval : f.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hfx
+      have hx_eval : f.derivative.eval x = 0 := by simpa [Polynomial.IsRoot.def] using hx
       have hxder_eval : f.derivative.derivative.eval x = 0 := by
         simpa [Polynomial.IsRoot.def] using hxder
       have hstrict := deriv2_mul_lt_deriv_sq_at_non_root hf (by lia) hfx_eval
@@ -101,8 +98,7 @@ theorem roots_derivative_lt_of_roots_le_of_rootMultiplicity_eq_one
     intro r hr
     have hroots : f.derivative.roots = 0 := Multiset.card_eq_zero.mp hcard
     simp [hroots] at hr
-  have hdeg2 : 2 ≤ f.natDegree := by
-    lia
+  have hdeg2 : 2 ≤ f.natDegree := by lia
   by_cases hBroot : f.IsRoot B
   · intro r hr
     have hrle : r ≤ B := roots_derivative_le_of_roots_le hf hdeg2 hbound r hr

@@ -57,16 +57,13 @@ theorem quadrature_exact {q : ℕ} (hq : 2 ≤ q)
   let n : ℝ[X] := Lagrange.nodal Finset.univ x
   let g : ℝ[X] := f /ₘ n
   let r : ℝ[X] := f %ₘ n
-  have hn : n.Monic := by
-    simpa [n] using Lagrange.nodal_monic (s := Finset.univ) (v := x)
-  have hndeg : n.natDegree = q := by
-    simp [n]
+  have hn : n.Monic := by simpa [n] using Lagrange.nodal_monic (s := Finset.univ) (v := x)
+  have hndeg : n.natDegree = q := by simp [n]
   have hg : g.natDegree ≤ q - 2 := by
     dsimp only [g]
     rw [natDegree_divByMonic f hn, hndeg]
     lia
-  have hrdeg : r.degree < (q : WithBot ℕ) := by
-    simpa [r, n] using degree_modByMonic_lt f hn
+  have hrdeg : r.degree < (q : WithBot ℕ) := by simpa [r, n] using degree_modByMonic_lt f hn
   have hinterp : r = Lagrange.interpolate Finset.univ x (fun i => r.eval (x i)) := by
     apply Lagrange.eq_interpolate hx.injOn
     simpa using hrdeg

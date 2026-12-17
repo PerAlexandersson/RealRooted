@@ -67,8 +67,7 @@ private lemma neg_inv_roots_pos_mem_max {p : ℝ[X]}
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
     have hrneg := hneg r hr
     have hrs : r ≤ s := by linarith [hmin r hr]
-    have hidentity : (r⁻¹ - s⁻¹) * (r * s) = s - r := by
-      field_simp [hrneg.ne, hsneg.ne]
+    have hidentity : (r⁻¹ - s⁻¹) * (r * s) = s - r := by field_simp [hrneg.ne, hsneg.ne]
     rw [neg_le_neg_iff]
     nlinarith [mul_pos_of_neg_of_neg hrneg hsneg]
 
@@ -196,8 +195,7 @@ theorem amplitude_at_smallest_root {p : ℝ[X]}
     (hneg r hr).ne
   set V : Multiset ℝ := p.roots.map (fun r => -r⁻¹) with hV
   have hsum := RootVieta.poly_sum p hroots hlc hrootNe
-  have hsum' : p.coeff 1 / p.coeff 0 = V.sum := by
-    simpa [hV, one_div] using hsum
+  have hsum' : p.coeff 1 / p.coeff 0 = V.sum := by simpa [hV, one_div] using hsum
   have hsquare := RootVieta.poly_sum_sq p hroots hlc hrootNe
   have hsquare' : V.sum ^ 2 - (V.map (fun x => x ^ 2)).sum
       = 2 * (p.coeff 2 / p.coeff 0) := by

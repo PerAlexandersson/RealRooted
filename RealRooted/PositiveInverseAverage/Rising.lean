@@ -50,8 +50,7 @@ theorem strictInterl_risingFactorial_shift {h : ℝ} (hh : 0 < h) {p : ℝ[X]}
         StrictInterl.refl hp0 (hp.ne_zero_and_splits hp0).2
     · obtain ⟨r, q, hr, hpq, hqpf, hqdeg⟩ :=
         hp.exists_X_sub_C_factor_of_pos_natDegree (by lia)
-      have hq0 : q ≠ 0 := by
-        exact fun hq => hp0 (by rw [hpq, hq, mul_zero])
+      have hq0 : q ≠ 0 := by exact fun hq => hp0 (by rw [hpq, hq, mul_zero])
       have hshift := ih q.natDegree (by lia) hqpf hq0 rfl
       have hqimage := generalizedRisingFactorialPreservesPF hh hqpf
       have hstep := (risingFactorialStep_pf_shiftStrictInterl hh.le

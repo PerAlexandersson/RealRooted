@@ -447,8 +447,7 @@ theorem eval_sign_of_nearPhaseUnit {d : ℝ} {n k : ℕ} (hd : 0 < d) (hD : d < 
   let e := (-1 : ℝ) ^ k
   have he : |e| = 1 := by simp [e, abs_pow]
   have he2 : e ^ 2 = 1 := by dsimp [e]; rw [pow_right_comm]; norm_num
-  have he' : |e * (normalizedCoefficient d n - e)| < 77 / 100 := by
-    rwa [abs_mul, he, one_mul]
+  have he' : |e * (normalizedCoefficient d n - e)| < 77 / 100 := by rwa [abs_mul, he, one_mul]
   have hY : 0 < e * normalizedCoefficient d n := by
     have hm := (abs_lt.mp he').1
     rw [mul_sub, ← pow_two, he2] at hm

@@ -235,8 +235,7 @@ theorem row_zero_invariant_mem_Ico {k : ℕ} (hk : 2 ≤ k) {a b : ℂ}
     · have hynz : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hyneg.ne
       have hrel : (y : ℂ) * ((-1 : ℂ) ^ k * b ^ k) = -a := by
         have h := (eq_div_iff (pow_ne_zero k (neg_ne_zero.mpr hb))).mp heq
-        have hc : (-b) ^ k = (-1 : ℂ) ^ k * b ^ k := by
-          rw [← mul_pow, neg_one_mul]
+        have hc : (-b) ^ k = (-1 : ℂ) ^ k * b ^ k := by rw [← mul_pow, neg_one_mul]
         rwa [hc] at h
       push_cast
       field_simp
@@ -256,8 +255,7 @@ theorem row_isRealRooted {k : ℕ} (hk : 2 ≤ k) (A B : ℝ[X]) (n : ℕ)
     row 1 k A B n ≠ 0 ∧ (row 1 k A B n).Splits := by
   refine ⟨hne, Polynomial.splits_of_all_roots_real ?_⟩
   intro z hz
-  have hzeval : (row 1 k A B n).eval₂ Complex.ofRealHom z = 0 := by
-    simpa [eval_map] using hz
+  have hzeval : (row 1 k A B n).eval₂ Complex.ofRealHom z = 0 := by simpa [eval_map] using hz
   by_cases ha : A.eval₂ Complex.ofRealHom z = 0
   · exact hexception z ha hzeval
   · have hscalar : row 1 k (A.eval₂ Complex.ofRealHom z)

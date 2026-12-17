@@ -245,8 +245,7 @@ theorem sum_abs_mul_pow_eq (H : ℕ) (s : Finset ℕ) (hs : ∀ h ∈ s, h ≤ H
   simp only [Int.cast_sum, Int.cast_mul, Int.cast_abs, Int.cast_pow, Int.cast_ofNat, mul_sum]
   apply sum_congr rfl
   intro h hh
-  have hp : (5 : ℚ) ^ (H - h) * 5 ^ h = 5 ^ H := by
-    rw [← pow_add, Nat.sub_add_cancel (hs h hh)]
+  have hp : (5 : ℚ) ^ (H - h) * 5 ^ h = 5 ^ H := by rw [← pow_add, Nat.sub_add_cancel (hs h hh)]
   rw [div_pow]
   field_simp
   rw [← hp]

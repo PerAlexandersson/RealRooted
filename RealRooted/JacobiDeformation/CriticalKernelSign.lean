@@ -273,10 +273,8 @@ theorem exceptional_prev_root_kernel_sign
     rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc]
   have hmiddle : term (Fin.last (n + 2)).castSucc = 0 := by
     simp only [Polynomial.IsRoot.def] at hr hz
-    have hr' : (shiftedJacobiMonic (n + 2) α β).eval r = 0 := by
-      simpa using hr
-    have hz' : (shiftedJacobiMonic (n + 2) α β).eval z = 0 := by
-      simpa using hz
+    have hr' : (shiftedJacobiMonic (n + 2) α β).eval r = 0 := by simpa using hr
+    have hz' : (shiftedJacobiMonic (n + 2) α β).eval z = 0 := by simpa using hz
     simp [term, Fin.val_last, Fin.val_castSucc, hr', hz']
   have htop : 0 < kernelWeight (n + 3) δ (α + β + 2) (n + 3) /
       shiftedJacobiMonicNorm (n + 3) α β := by

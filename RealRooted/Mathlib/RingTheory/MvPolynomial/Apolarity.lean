@@ -54,8 +54,7 @@ theorem isHomogeneous_diffOp {g F : MvPolynomial σ R} {a d : ℕ}
   rw [g.as_sum, map_sum, LinearMap.sum_apply]
   refine IsHomogeneous.sum _ _ _ fun α hα ↦ ?_
   rw [diffOp_monomial, LinearMap.smul_apply, LinearMap.smul_apply, ← Nat.cast_smul_eq_nsmul R]
-  have hdeg : α.degree = a := by
-    rw [Finsupp.degree_eq_weight_one]; exact hg (mem_support_iff.mp hα)
+  have hdeg : α.degree = a := by rw [Finsupp.degree_eq_weight_one]; exact hg (mem_support_iff.mp hα)
   exact (homogeneousSubmodule σ R (d - a)).smul_mem _
     ((homogeneousSubmodule σ R (d - a)).smul_mem _ (isHomogeneous_hasseDeriv hdeg hF had))
 
@@ -64,8 +63,7 @@ theorem diffOp_eq_zero_of_lt {g F : MvPolynomial σ R} {a d : ℕ}
     diffOp g F = 0 := by
   rw [g.as_sum, map_sum, LinearMap.sum_apply]
   refine Finset.sum_eq_zero fun α hα ↦ ?_
-  have hdeg : α.degree = a := by
-    rw [Finsupp.degree_eq_weight_one]; exact hg (mem_support_iff.mp hα)
+  have hdeg : α.degree = a := by rw [Finsupp.degree_eq_weight_one]; exact hg (mem_support_iff.mp hα)
   rw [diffOp_monomial, LinearMap.smul_apply, LinearMap.smul_apply,
     hasseDeriv_eq_zero_of_lt hdeg hF hda, smul_zero, smul_zero]
 

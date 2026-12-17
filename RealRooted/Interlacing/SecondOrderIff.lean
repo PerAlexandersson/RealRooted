@@ -164,8 +164,7 @@ theorem secondOrder_upper_scalar_lower_bound
     rw [hzsq]
     field_simp
   have hsquare : 0 ≤ (H * s / v - f * v * (j / s)) ^ 2 := sq_nonneg _
-  have hamgm : 2 * z ≤ H * s / v + f * v * (j / s) := by
-    nlinarith
+  have hamgm : 2 * z ≤ H * s / v + f * v * (j / s) := by nlinarith
   calc
     2 * z ≤ H * s / v + f * v * (j / s) := hamgm
     _ ≤ H * s / v + f * v / s * q := by
@@ -241,10 +240,8 @@ private theorem secondOrderThresholdDatum_mono
   have habs : |u₁ - v₁| ≤ |u₂ - v₂| := by
     nlinarith [sq_abs (u₁ - v₁), sq_abs (u₂ - v₂),
       abs_nonneg (u₁ - v₁), abs_nonneg (u₂ - v₂)]
-  have hsumprod₁ : (u₁ + v₁) ^ 2 = (u₁ - v₁) ^ 2 + 4 * P := by
-    nlinarith
-  have hsumprod₂ : (u₂ + v₂) ^ 2 = (u₂ - v₂) ^ 2 + 4 * P := by
-    nlinarith
+  have hsumprod₁ : (u₁ + v₁) ^ 2 = (u₁ - v₁) ^ 2 + 4 * P := by nlinarith
+  have hsumprod₂ : (u₂ + v₂) ^ 2 = (u₂ - v₂) ^ 2 + 4 * P := by nlinarith
   have hmax₁ : 2 * max u₁ v₁ = u₁ + v₁ + |u₁ - v₁| := by
     rcases le_total u₁ v₁ with huv | hvu
     · rw [max_eq_right huv, abs_of_nonpos (sub_nonpos.mpr huv)]
@@ -266,8 +263,7 @@ private theorem secondOrderThresholdDatum_mono
     have hsumdiff₁ : (u₁ + v₁) ^ 2 ≤ K ^ 2 + 4 * P := by
       have := (sq_le_sq₀ (abs_nonneg (u₁ - v₁)) hK.le).2 hdiff₁
       nlinarith [sq_abs (u₁ - v₁)]
-    have hmaxlarge : K + u₁ + v₁ ≤ 2 * max u₂ v₂ := by
-      nlinarith [abs_nonneg (u₂ - v₂)]
+    have hmaxlarge : K + u₁ + v₁ ≤ 2 * max u₂ v₂ := by nlinarith [abs_nonneg (u₂ - v₂)]
     nlinarith [sq_nonneg (K + u₁ + v₁)]
   · rcases houtside₁ with ⟨_, hw₁, hsq₁⟩
     rcases hmiddle₂ with ⟨_, rfl⟩
@@ -472,12 +468,10 @@ theorem secondOrder_upper_formula_certificate
   have hrad : 0 < delta * L := mul_pos hdelta hL
   have hk : 0 < Real.sqrt (delta * L) := Real.sqrt_pos.2 hrad
   have hdpos : 0 < d := by
-    have : 0 < d ^ 2 := by
-      nlinarith [mul_pos hb hf]
+    have : 0 < d ^ 2 := by nlinarith [mul_pos hb hf]
     nlinarith [sq_nonneg d]
   have hden : 0 < d * L + a * Real.sqrt (delta * L) := by positivity
-  have hv : 0 < 2 * b * L / (d * L + a * Real.sqrt (delta * L)) := by
-    positivity
+  have hv : 0 < 2 * b * L / (d * L + a * Real.sqrt (delta * L)) := by positivity
   have hz : 0 < 2 * b * f * j * Real.sqrt (delta * L) /
       (d * L + a * Real.sqrt (delta * L)) := by positivity
   have hksq : Real.sqrt (delta * L) ^ 2 = delta * L :=
@@ -803,8 +797,7 @@ private theorem secondOrderRayOperator_exists_ordered_gap_signs
     rcases neg_one_pow_eq_or ℝ (n - i.1) with he | he
     · rw [he] at hpsign ⊢
       have hpval : 0 < p.eval (x i) := by
-        have hpProd : 0 < p.eval (x i) * p.leadingCoeff := by
-          simpa using hpsign
+        have hpProd : 0 < p.eval (x i) * p.leadingCoeff := by simpa using hpsign
         rcases mul_pos_iff.mp hpProd with hpos | hneg
         · exact hpos.1
         · exact (not_lt_of_ge hp.2.2.2.1.le hneg.2).elim

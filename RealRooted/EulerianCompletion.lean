@@ -344,8 +344,7 @@ theorem loweringEulerStep_theta_eq
 theorem X_mul_loweringEulerStep_eq
     {M : ℕ} (hM : 1 ≤ M) (p : ℝ[X]) :
     X * loweringEulerStep M p = eulerInsertionStep 0 (M - 1) p := by
-  have hcast : (((M - 1 : ℕ) : ℝ) + 1) = (M : ℝ) := by
-    exact_mod_cast (Nat.sub_add_cancel hM)
+  have hcast : (((M - 1 : ℕ) : ℝ) + 1) = (M : ℝ) := by exact_mod_cast (Nat.sub_add_cancel hM)
   simp only [loweringEulerStep, eulerInsertionStep]
   rw [hcast]
   simp

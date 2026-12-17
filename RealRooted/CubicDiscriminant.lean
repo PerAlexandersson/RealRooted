@@ -317,8 +317,7 @@ theorem splits_of_cubicDiscr_nonneg {p : ℝ[X]} (hdeg : p.natDegree = 3)
   obtain ⟨r, hr⟩ := cubic_exists_isRoot hdeg
   have hfact : (X - C r) * (p /ₘ (X - C r)) = p := mul_divByMonic_eq_iff_isRoot.mpr hr
   set q := p /ₘ (X - C r) with hq
-  have hqdeg : q.natDegree = 2 := by
-    rw [hq, natDegree_divByMonic_X_sub_C, hdeg]
+  have hqdeg : q.natDegree = 2 := by rw [hq, natDegree_divByMonic_X_sub_C, hdeg]
   have hsplit : q.Splits := by
     by_cases hroot : q.IsRoot r
     · exact Splits.of_natDegree_eq_two hqdeg hroot

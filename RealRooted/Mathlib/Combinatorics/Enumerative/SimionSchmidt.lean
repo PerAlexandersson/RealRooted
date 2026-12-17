@@ -516,8 +516,7 @@ private theorem count132 : ∀ n (L : List ℕ), L.Nodup → L.length = n →
       · rintro rfl
         exact ⟨List.Perm.refl _, fun a b c h => by simp at h⟩
     rw [this]; simp
-  · have hne : L.toFinset.Nonempty := by
-      rw [List.toFinset_nonempty_iff]; rintro rfl; simp at hlen
+  · have hne : L.toFinset.Nonempty := by rw [List.toFinset_nonempty_iff]; rintro rfl; simp at hlen
     set m := L.toFinset.max' hne
     set s := (L.toFinset.erase m).sort (· ≤ ·)
     have hmL : m ∈ L := List.mem_toFinset.mp (Finset.max'_mem _ _)
@@ -848,8 +847,7 @@ private lemma card_max_filter (L : List ℕ) (t : ℕ) :
   split_ifs with h
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h ⊢
     exact fun x hx hx' => h hx hx'.1
-  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by
-      rw [← Finset.card_pos]; lia
+  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by rw [← Finset.card_pos]; lia
     set m := (L.toFinset.filter (fun y => t ≤ y)).max' hne
     have hm := Finset.max'_mem _ hne
     rw [Finset.mem_filter] at hm
@@ -873,8 +871,7 @@ private lemma card_min_filter (L : List ℕ) (t : ℕ) :
   split_ifs with h
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h ⊢
     exact fun x hx hx' => h hx hx'.1
-  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by
-      rw [← Finset.card_pos]; lia
+  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by rw [← Finset.card_pos]; lia
     set m := (L.toFinset.filter (fun y => t ≤ y)).min' hne
     have hm := Finset.min'_mem _ hne
     rw [Finset.mem_filter] at hm

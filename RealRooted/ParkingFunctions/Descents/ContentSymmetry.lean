@@ -73,8 +73,7 @@ theorem coeff_fixedContentSmirnovPolynomial {n m k : ℕ}
   apply Finset.sum_congr rfl
   intro w _
   by_cases hc : wordContent w = μ
-  · have he : wordExponent w = μ.toFinsupp := by
-      rw [wordExponent_eq_toFinsupp_wordContent, hc]
+  · have he : wordExponent w = μ.toFinsupp := by rw [wordExponent_eq_toFinsupp_wordContent, hc]
     by_cases hk : k = (List.ofFn w).descentCount
     · simp [hc, hk, he, MvPolynomial.coeff_monomial]
     · simp [hc, hk]
@@ -212,8 +211,7 @@ theorem coeff_fixedContentWordDescentPolynomial {n m k : ℕ}
   apply Finset.sum_congr rfl
   intro w _
   by_cases hc : wordContent w = μ
-  · have he : wordExponent w = μ.toFinsupp := by
-      rw [wordExponent_eq_toFinsupp_wordContent, hc]
+  · have he : wordExponent w = μ.toFinsupp := by rw [wordExponent_eq_toFinsupp_wordContent, hc]
     by_cases hk : k = (List.ofFn w).descentCount
     · simp [hc, hk, he, MvPolynomial.coeff_monomial]
     · simp [hc, hk]

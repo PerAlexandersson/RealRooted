@@ -100,8 +100,7 @@ private theorem whitneyClearColumnAux_spec {N : ℕ}
         by_cases his : i = s.succ
         · simpa [his] using hzero
         · apply hBtail i
-          have hle : s.succ.val ≤ i.val := by
-            rw [hsval]; lia
+          have hle : s.succ.val ≤ i.val := by rw [hsval]; lia
           rw [← hsval]
           exact lt_of_le_of_ne hle (fun h ↦ his (Fin.ext h.symm))
       · rw [ite_eq_right hzero]
@@ -235,8 +234,7 @@ private theorem whitneyClearColumnLowerAux_prefix_block {N : ℕ}
         · rw [ite_eq_left hzero]
           exact ih
         · rw [ite_eq_right hzero]
-          have hcs : c.val < s.castSucc.val := by
-            dsimp [s]; lia
+          have hcs : c.val < s.castSucc.val := by dsimp [s]; lia
           constructor
           · intro i j hjc
             have hne : j ≠ s.castSucc := by rintro rfl; lia

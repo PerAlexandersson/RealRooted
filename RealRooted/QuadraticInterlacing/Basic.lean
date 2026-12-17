@@ -331,12 +331,9 @@ theorem eventually_reciprocalQuadraticInterlacingPencil_card_roots_gt_eq
     ∀ᶠ b in 𝓝 0, 0 < b →
       ((quadraticInterlacingPencil H G F b).roots.filter (r < ·)).card =
         (F.roots.filter (r < ·)).card := by
-  have hFsplit : F.Splits := by
-    simpa [quadraticInterlacingPencil] using hsplits 0 le_rfl
-  have hF0 : F.coeff 0 ≠ 0 := by
-    simpa [quadraticInterlacingPencil] using hcoeff0 0 le_rfl
-  have hFneg : ∀ q ∈ F.roots, q < 0 := by
-    simpa [quadraticInterlacingPencil] using hneg 0 le_rfl
+  have hFsplit : F.Splits := by simpa [quadraticInterlacingPencil] using hsplits 0 le_rfl
+  have hF0 : F.coeff 0 ≠ 0 := by simpa [quadraticInterlacingPencil] using hcoeff0 0 le_rfl
+  have hFneg : ∀ q ∈ F.roots, q < 0 := by simpa [quadraticInterlacingPencil] using hneg 0 le_rfl
   have hs : r⁻¹ ∉ (reflect D F).roots := by
     intro hmem
     apply hrF

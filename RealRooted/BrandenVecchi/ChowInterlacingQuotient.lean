@@ -168,8 +168,7 @@ theorem chowS_nonnegCoeffs_and_strictInterl_of_triple
   let fr : ℝ[X] := f.reflect n
   have hf_pos : HasPosLeadingCoeff f := hfnn.pos_leadingCoeff hfg.1.1
   have hg_pos : HasPosLeadingCoeff g := hgnn.pos_leadingCoeff hfg.2.1.1
-  have hfrnn : HasNonnegCoeffs fr := by
-    simpa [fr] using hfnn.reflect n
+  have hfrnn : HasNonnegCoeffs fr := by simpa [fr] using hfnn.reflect n
   have hfr_pos : HasPosLeadingCoeff fr :=
     hfrnn.pos_leadingCoeff hgref.2.1.1
   have hS_pos : HasPosLeadingCoeff S := by
@@ -208,8 +207,7 @@ theorem chowS_nonnegCoeffs_and_strictInterl_of_triple
   have hg_le_one : ∀ r ∈ g.roots, r ≤ 1 := by
     intro r hr
     linarith [hg_nonpos r hr]
-  have hfactorStrictInterl : StrictInterl g ((X - C 1) * S) := by
-    rwa [hfactor]
+  have hfactorStrictInterl : StrictInterl g ((X - C 1) * S) := by rwa [hfactor]
   have hfactor_deg : ((X - C 1) * S).natDegree = S.natDegree + 1 := by
     rw [natDegree_mul (X_sub_C_ne_zero 1) hS_ne, natDegree_X_sub_C]
     lia

@@ -38,8 +38,7 @@ theorem prod_amp_sign {m : Multiset K} {ξ : K} (hm : ∀ r ∈ m, r < 0)
       have hane : a ≠ ξ := hne a (Multiset.mem_cons_self a t)
       have hIH := ih hta hnet
       have hane0 : a ≠ 0 := ne_of_lt haneg
-      have hid : ξ / a - 1 = (ξ - a) / a := by
-        field_simp
+      have hid : ξ / a - 1 = (ξ - a) / a := by field_simp
       rw [Multiset.map_cons, Multiset.prod_cons, Multiset.filter_cons]
       by_cases hlt : ξ < a
       · rw [ite_eq_left hlt, Multiset.card_add, Multiset.card_singleton]

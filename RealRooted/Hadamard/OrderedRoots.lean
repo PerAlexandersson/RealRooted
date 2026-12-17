@@ -98,8 +98,7 @@ private theorem orderedRoot_schurSzegoComp_X_add_C_pow
       simp
     have hmem := orderedRoot_mem_roots hcard i
     rw [roots_C_mul _ htop, roots_X_pow] at hmem
-    have hzero : ¬ m = 0 ∧ orderedRoot (C (H.coeff m) * X ^ m) m i = 0 := by
-      simpa using hmem
+    have hzero : ¬ m = 0 ∧ orderedRoot (C (H.coeff m) * X ^ m) m i = 0 := by simpa using hmem
     simpa using hzero.2
   · rw [schurSzegoComp_X_add_C_pow m H hHdeg.le hc', orderedRoot,
       roots_C_mul _ (pow_ne_zero m hc'.ne'), ← orderedRoot]
@@ -133,14 +132,12 @@ theorem IsRealRootedIn.orderedRoot_schurSzegoComp_bounds
   have hpMonic : p.Monic := by
     apply monic_C_mul_of_mul_leadingCoeff_eq_one
     exact inv_mul_cancel₀ hflc
-  have hpdeg : p.natDegree = m := by
-    simp [p, m, natDegree_C_mul, hflc]
+  have hpdeg : p.natDegree = m := by simp [p, m, natDegree_C_mul, hflc]
   have hpSplits : p.Splits := (Splits.C _).mul hf.splits
   have hQMonic : Q.Monic := by
     apply monic_C_mul_of_mul_leadingCoeff_eq_one
     exact inv_mul_cancel₀ hHlc
-  have hQdeg : Q.natDegree = m := by
-    simp [Q, natDegree_C_mul, hHlc, hHdeg]
+  have hQdeg : Q.natDegree = m := by simp [Q, natDegree_C_mul, hHlc, hHdeg]
   have hQSplits : Q.Splits := (Splits.C _).mul hHrooted.splits
   have hQneg : ∀ r ∈ Q.roots, r < 0 := by
     intro r hr
@@ -240,8 +237,7 @@ theorem IsRealRootedIn.orderedRoot_schurSzegoComp_bounds
   have horderedTp : orderedRoot (T p) m i =
       orderedRoot (schurSzegoComp D f G) m i := by
     simp only [orderedRoot, hTpRoots]
-  have horderedQ : orderedRoot Q m i = orderedRoot H m i := by
-    simp only [orderedRoot, hQRoots]
+  have horderedQ : orderedRoot Q m i = orderedRoot H m i := by simp only [orderedRoot, hQRoots]
   rw [horderedTp, horderedQ] at hloi hhii
   simpa [H, m] using ⟨hloi, hhii⟩
 

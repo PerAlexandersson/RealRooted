@@ -96,8 +96,7 @@ theorem card_ge_of_rootSeq_lt {p : ℝ[X]} {s : ℝ} {i : ℕ}
     obtain ⟨k, hk, rfl⟩ := hx
     have hlen : i + 1 ≤ (rootMags p).length := by lia
     have hki : k ≤ i := by
-      have hlt : k < i + 1 := by
-        simpa [Nat.min_eq_left hlen] using hk
+      have hlt : k < i + 1 := by simpa [Nat.min_eq_left hlen] using hk
       lia
     rcases eq_or_lt_of_le hki with rfl | hlt
     · rwa [← hbase]

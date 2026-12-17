@@ -300,8 +300,7 @@ private lemma snakeCrossCoverEdge_takePrefix_succ_shift_reverse
       have hletter? : w[idx]?.getD SnakeLetter.L = SnakeLetter.L := by
         simpa [List.getD_eq_getElem?_getD] using hletterD
       have ha' : a + 2 * m = snakeRowCode (w.length - (idx + 1)) := by
-        have ha0 : a = 2 * ((last + 1) - (idx + 1)) := by
-          simpa [hprefix_len, snakeRowCode] using ha
+        have ha0 : a = 2 * ((last + 1) - (idx + 1)) := by simpa [hprefix_len, snakeRowCode] using ha
         change a + 2 * m = 2 * (w.length - (idx + 1))
         dsimp [m]
         lia
@@ -389,8 +388,7 @@ theorem snakeCoverEdge_takePrefix_succ_shift_iff
     · left
       constructor
       · lia
-      · have hbound0 : b < 2 * (last + 1 + 1) := by
-          simpa [snakeCodeBound, hprefix_len] using hbound
+      · have hbound0 : b < 2 * (last + 1 + 1) := by simpa [snakeCodeBound, hprefix_len] using hbound
         rw [snakeCodeBound]
         dsimp [m]
         lia

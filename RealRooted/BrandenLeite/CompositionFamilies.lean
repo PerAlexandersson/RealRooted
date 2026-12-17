@@ -547,8 +547,7 @@ theorem a207327Row_recurrence (n : ℕ) :
             a207327Row (n + 3 - j) := by
     apply Finset.sum_subset (Finset.range_mono (by lia))
     intro j hj hnot
-    have hj4 : 4 ≤ j := by
-      simpa using hnot
+    have hj4 : 4 ≤ j := by simpa using hnot
     rw [coeff_a207327DenominatorSeries]
     simp [show j ≠ 0 by lia, show j ≠ 1 by lia,
       show j ≠ 2 by lia, show j ≠ 3 by lia]

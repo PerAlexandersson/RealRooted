@@ -284,8 +284,7 @@ theorem coefficientNorm_lt_of_shortPrefixCertificate {k H n : ℕ}
   have hh : 0 < shortMarginNumerator n (shortCoefficientTable k H) := by
     have he := List.all_eq_true.mp hc n (List.mem_range.mpr (by lia))
     simpa only [ite_eq_left hn, decide_eq_true_eq] using he
-  have hpos : (0 : ℚ) < shortMarginNumerator n (shortCoefficientTable k H) := by
-    exact_mod_cast hh
+  have hpos : (0 : ℚ) < shortMarginNumerator n (shortCoefficientTable k H) := by exact_mod_cast hh
   rw [shortMarginNumerator_eq_of_le k H n hH] at hpos
   have hfac : (0 : ℚ) < (n.factorial : ℚ) * 5 ^ n := by positivity
   exact sub_pos.mp ((mul_pos_iff_of_pos_left hfac).mp hpos)
@@ -307,8 +306,7 @@ theorem shortKernelTailNumerator_eq {k : ℕ} (hk : k ≤ 66) :
   have hp {q : ℕ} (hq : q ≤ 65) : (4 : ℚ) ^ (65 - q) * 5 ^ q =
       (5 / 4 : ℚ) ^ q * ((5 : ℚ) ^ 64 * (4 / 5) ^ 65 / (1 - 4 / 5)) := by
     rw [hc, div_pow]
-    have he : (4 : ℚ) ^ (65 - q) * 4 ^ q = 4 ^ 65 := by
-      rw [← pow_add, Nat.sub_add_cancel hq]
+    have he : (4 : ℚ) ^ (65 - q) * 4 ^ q = 4 ^ 65 := by rw [← pow_add, Nat.sub_add_cancel hq]
     field_simp
     rw [← he]
   calc
@@ -349,8 +347,7 @@ theorem shortTailCertificate_sound {k H : ℕ} (hk : k ≤ 66)
   have hh := of_decide_eq_true hc
   have hB : (0 : ℚ) < 5 ^ 64 := by positivity
   have hA : (0 : ℚ) < (H.factorial : ℚ) * 5 ^ H := by positivity
-  have h1 : (shortTailNumerator k 1 : ℚ) < ((H + 1 : ℕ) : ℚ) * 5 ^ 64 := by
-    exact_mod_cast hh.1
+  have h1 : (shortTailNumerator k 1 : ℚ) < ((H + 1 : ℕ) : ℚ) * 5 ^ 64 := by exact_mod_cast hh.1
   rw [shortTailNumerator_eq hk] at h1
   have h2 : ((∑ j ∈ range (H + 1), ((H.factorial / j.factorial : ℕ) : ℤ) *
       arrayNormNumerator H ((shortCoefficientTable k H).getD j #[]) *

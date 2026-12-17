@@ -185,8 +185,7 @@ theorem rootMultiplicity_betaProductPowMap_eq_endpoint_order {β e ε : ℝ} (h�
     (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).rootMultiplicity e =
       if p.eval (g.eval e) = 0 then (g - C (g.eval e)).rootMultiplicity e else 0 := by
   obtain ⟨hm, _, hz, hmne⟩ := rootMultiplicity_sub_C_eval_data hg e
-  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by
-    rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
+  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
   by_cases hpa : p.eval (g.eval e) = 0
   · rw [ite_eq_left hpa]
     have hb := character_level_not_mem_of_betaProduct_self_tests hβ he hg hm hz hmne ht

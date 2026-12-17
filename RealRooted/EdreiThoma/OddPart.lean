@@ -56,10 +56,8 @@ private theorem posMean_le_of_exp_mul_eq {G K M : ℂ → ℂ}
   have h6 : logCounting M ⊤ = 0 := by
     rw [logCounting_top]
     rw [negPart_eq_zero.mpr (MeromorphicOn.AnalyticOnNhd.divisor_nonneg hMa), map_zero]
-  have h7 : characteristic M ⊤ r = proximity M ⊤ r := by
-    unfold characteristic; simp [h6]
-  have h8 : proximity K ⊤ r = circleAverage (fun z => log⁺ ‖K z‖) 0 r := by
-    rw [proximity_top]
+  have h7 : characteristic M ⊤ r = proximity M ⊤ r := by unfold characteristic; simp [h6]
+  have h8 : proximity K ⊤ r = circleAverage (fun z => log⁺ ‖K z‖) 0 r := by rw [proximity_top]
   rw [h1, h2]
   simp only [Pi.add_apply] at h3
   rw [proximity_top] at h7
@@ -131,8 +129,7 @@ private theorem posMean_bdd {g : ℂ → ℂ} (hg : Differentiable ℂ g) (R : �
   · exact (continuous_re.comp hg.continuous |>.max continuous_const).continuousOn.circleIntegrable'
   · intro z hz
     rw [mem_sphere_zero_iff_norm, abs_of_pos hr.1] at hz
-    have hzR : z ∈ Metric.closedBall (0 : ℂ) R := by
-      rw [mem_closedBall_zero_iff, hz]; exact hr.2
+    have hzR : z ∈ Metric.closedBall (0 : ℂ) R := by rw [mem_closedBall_zero_iff, hz]; exact hr.2
     have := hB z hzR
     apply max_le_max _ le_rfl
     exact (re_le_norm _).trans this
@@ -203,8 +200,7 @@ private theorem posMean_F_le {g F P Q : ℂ → ℂ} (hg : Differentiable ℂ g)
     have e1 := posLog_norm_mul_le 2 (Q z)
     have p1 := posLog_norm_le_of_exp_bound hC hQb z
     rw [hz] at p1
-    have : log⁺ ‖(2:ℂ)‖ = Real.log 2 := by
-      rw [posLog_eq_log (by norm_num)]; simp
+    have : log⁺ ‖(2:ℂ)‖ = Real.log 2 := by rw [posLog_eq_log (by norm_num)]; simp
     linarith
   have hKavg : circleAverage (fun z => |(g z).re| / 2 + (2 * C * (1 + r) ^ 2 + Real.log 2)) 0 r
       = (2 * posMean g r - (g 0).re) / 2 + (2 * C * (1 + r) ^ 2 + Real.log 2) := by
@@ -216,8 +212,7 @@ private theorem posMean_F_le {g F P Q : ℂ → ℂ} (hg : Differentiable ℂ g)
         ((continuous_abs.comp (continuous_re.comp hg.continuous)).div_const _) r
     · exact circleIntegrable_const _ _ _
   rw [hKavg] at hKb
-  have hlog2 : Real.log 2 < 1 := by
-    have := Real.log_two_lt_d9; linarith
+  have hlog2 : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
   have hsq : 1 ≤ (1 + r) ^ 2 := by nlinarith
   have ha : -(g 0).re ≤ |(g 0).re| := neg_le_abs _
   have hc : C₀ ≤ |C₀| := le_abs_self _
@@ -263,10 +258,8 @@ private theorem wronskian_identity {g F P Q : ℂ → ℂ} (hg : Differentiable 
   set x := Complex.exp (g z / 2)
   set y := Complex.exp (-(g z) / 2)
   set e := Complex.exp (F z)
-  have hxx : Complex.exp (g z) = x * x := by
-    simp only [x]; rw [← Complex.exp_add]; ring_nf
-  have hxy : x * y = 1 := by
-    simp only [x, y]; rw [← Complex.exp_add]; ring_nf; simp
+  have hxx : Complex.exp (g z) = x * x := by simp only [x]; rw [← Complex.exp_add]; ring_nf
+  have hxy : x * y = 1 := by simp only [x, y]; rw [← Complex.exp_add]; ring_nf; simp
   have he : (2 * e) ≠ 0 := mul_ne_zero two_ne_zero (Complex.exp_ne_zero _)
   rw [hxx]
   apply mul_left_cancel₀ he
@@ -336,10 +329,8 @@ private theorem degenerate_identity {g F P Q : ℂ → ℂ} (hg : Differentiable
   set x := Complex.exp (g z / 2)
   set y := Complex.exp (-(g z) / 2)
   set e := Complex.exp (F z)
-  have hxx : Complex.exp (g z) = x * x := by
-    simp only [x]; rw [← Complex.exp_add]; ring_nf
-  have hxy : x * y = 1 := by
-    simp only [x, y]; rw [← Complex.exp_add]; ring_nf; simp
+  have hxx : Complex.exp (g z) = x * x := by simp only [x]; rw [← Complex.exp_add]; ring_nf
+  have hxy : x * y = 1 := by simp only [x, y]; rw [← Complex.exp_add]; ring_nf; simp
   have he : e * y ≠ 0 := mul_ne_zero (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
   rw [hxx]
   apply mul_left_cancel₀ he

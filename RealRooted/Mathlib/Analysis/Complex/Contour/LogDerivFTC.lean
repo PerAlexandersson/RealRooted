@@ -412,8 +412,7 @@ theorem intervalIntegrable_deriv_div_and_integral_deriv_div_eq_log_sub_log_of_me
     IntervalIntegrable (fun t ↦ deriv g t / g t) volume a b ∧
     ∫ t in a..b, deriv g t / g t = Complex.log (g b) - Complex.log (g a) := by
   have hu : Set.uIcc a b = Set.Icc a b := uIcc_of_le hab
-  have ho : Set.Ioo (min a b) (max a b) = Set.Ioo a b := by
-    rw [min_eq_left hab, max_eq_right hab]
+  have ho : Set.Ioo (min a b) (max a b) = Set.Ioo a b := by rw [min_eq_left hab, max_eq_right hab]
   have hne : ∀ t ∈ Set.Icc a b, h t ≠ 0 := fun t ht ↦ Complex.slitPlane_ne_zero (hh_slit t ht)
   exact intervalIntegrable_deriv_div_and_integral_deriv_div_eq_log_sub_log_of_mem_slitPlane
     countable_empty (hu ▸ hh_cont) (fun t ht ↦ hh_diff t (ho ▸ ht.1))
@@ -442,8 +441,7 @@ theorem intervalIntegrable_deriv_div_and_integral_deriv_div_eq_log_sub_log_of_im
     IntervalIntegrable (fun t ↦ deriv g t / g t) volume a b ∧
     ∫ t in a..b, deriv g t / g t = Complex.log (g b) - Complex.log (g a) := by
   have hu : Set.uIcc a b = Set.Icc a b := uIcc_of_le hab
-  have ho : Set.Ioo (min a b) (max a b) = Set.Ioo a b := by
-    rw [min_eq_left hab, max_eq_right hab]
+  have ho : Set.Ioo (min a b) (max a b) = Set.Ioo a b := by rw [min_eq_left hab, max_eq_right hab]
   exact intervalIntegrable_deriv_div_and_integral_deriv_div_eq_log_sub_log_of_im_nonneg
     countable_empty (hu ▸ hh_cont) (fun t ht ↦ hh_diff t (ho ▸ ht.1))
     ((hh_deriv_cont.div hh_cont hh_ne).mono (hu ▸ Set.Subset.rfl)).intervalIntegrable

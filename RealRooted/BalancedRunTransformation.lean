@@ -84,8 +84,7 @@ theorem balancedRunPolynomial_ne_zero (n m : ℕ) (hm : m ≤ n) :
     balancedRunPolynomial n m ≠ 0 := by
   have hcoeff : 0 < (balancedRunPolynomial n m).coeff 0 := by
     rw [coeff_balancedRunPolynomial n m 0 hm]
-    have hchoose : 0 < (Nat.choose n m : ℝ) := by
-      exact_mod_cast Nat.choose_pos hm
+    have hchoose : 0 < (Nat.choose n m : ℝ) := by exact_mod_cast Nat.choose_pos hm
     simp only [Nat.choose_zero_right, Nat.cast_one, one_mul]
     positivity
   intro hzero
@@ -119,10 +118,8 @@ theorem hasPosLeadingCoeff_balancedRunPolynomial
     natDegree_balancedRunPolynomial_eq n m hmid,
     coeff_balancedRunPolynomial n m m (by lia)]
   have hmnm : m ≤ n - m := by lia
-  have hnum : 0 < (Nat.choose (n - m) m : ℝ) := by
-    exact_mod_cast Nat.choose_pos hmnm
-  have hden : 0 < (Nat.choose n m : ℝ) := by
-    exact_mod_cast Nat.choose_pos (by lia : m ≤ n)
+  have hnum : 0 < (Nat.choose (n - m) m : ℝ) := by exact_mod_cast Nat.choose_pos hmnm
+  have hden : 0 < (Nat.choose n m : ℝ) := by exact_mod_cast Nat.choose_pos (by lia : m ≤ n)
   simp only [Nat.choose_self, Nat.cast_one, one_mul]
   exact div_pos hnum hden
 
@@ -314,8 +311,7 @@ theorem balancedRunPolynomial_differential_recurrence_normalized
             (((n - m : ℕ) : ℝ) ^ 2)) * X * (1 - X)) *
           (balancedRunPolynomial n m).derivative := by
   have hnm_nat : 0 < n - m := by lia
-  have hnm : (0 : ℝ) < ((n - m : ℕ) : ℝ) := by
-    exact_mod_cast hnm_nat
+  have hnm : (0 : ℝ) < ((n - m : ℕ) : ℝ) := by exact_mod_cast hnm_nat
   have hraw := balancedRunPolynomial_differential_recurrence n m hmid
   let d : ℝ := ((n - m : ℕ) : ℝ) ^ 2
   let b : ℝ := ((n - 2 * m - 1 : ℕ) : ℝ)

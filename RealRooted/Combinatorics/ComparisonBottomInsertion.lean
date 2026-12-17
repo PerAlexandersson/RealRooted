@@ -192,8 +192,7 @@ theorem comparisonBottomMonomial_step_add_two_cons
   by_cases hab : a < b
   · rw [ite_eq_left hab, ite_eq_left hab, comparisonBottomMonomial]
   · rw [ite_eq_right hab, ite_eq_right hab]
-    have hposTail : IsPositive (b :: w) := by
-      exact fun x hx => hpos x (by simp [hx])
+    have hposTail : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
     have hnodupTail : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
     have hstepNodup := nodup_step hnodupTail hposTail hr
     rw [step_succ] at hstepNodup
@@ -372,8 +371,7 @@ theorem positiveInsertionPolynomial_eq_core
           rw [comparisonBottomInsertionCore_singleton]
           simp [comparisonBottomMonomial, comparisonBottomSupport]
       | cons b w =>
-          have hposTail : IsPositive (b :: w) := by
-            exact fun x hx => hpos x (by simp [hx])
+          have hposTail : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
           have hnodupTail : (b :: w).Nodup :=
             (List.nodup_cons.mp hnodup).2
           change MvPolynomial.X 1 *
@@ -404,8 +402,7 @@ theorem sum_nonOne_comparisonBottomMonomial_step
     fun r => comparisonBottomMonomial (step r.1 (a :: b :: w))
   have hsplit := Fintype.sum_eq_add_sum_subtype_ne f
     (1 : Fin ((a :: b :: w).length + 1))
-  have htailPos : IsPositive (b :: w) := by
-    exact fun x hx => hpos x (by simp [hx])
+  have htailPos : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
   have htailNodup : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
   rw [Fin.sum_univ_succ] at hsplit
   change f 0 + positiveInsertionPolynomial (R := R) (a :: b :: w) =

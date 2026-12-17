@@ -63,8 +63,7 @@ theorem div_mem_normalizedBeta_domain_iff {β r : ℝ} (hβ : 0 < β) :
     r / β ∈ Icc (-(1 + √(1 + β⁻¹)) / 2) ((-1 + √(1 + β⁻¹)) / 2) ↔
       r ∈ Icc ((-β - √(β ^ 2 + β)) / 2) ((-β + √(β ^ 2 + β)) / 2) := by
   rw [mem_Icc_normalizedBeta_iff hβ, mem_Icc_betaTransform_iff hβ]
-  have he : 4 * (r / β) ^ 2 + 4 * (r / β) = (4 * r ^ 2 + 4 * β * r) / β ^ 2 := by
-    field_simp
+  have he : 4 * (r / β) ^ 2 + 4 * (r / β) = (4 * r ^ 2 + 4 * β * r) / β ^ 2 := by field_simp
   have hi : β⁻¹ = β / β ^ 2 := by field_simp
   rw [he, hi, div_le_div_iff_of_pos_right (sq_pos_of_pos hβ)]
 
@@ -78,8 +77,7 @@ theorem forall_splits_betaTransform_iff {β : ℝ} (hβ : 0 < β) (J : Set ℝ) 
     have he : ((X - C r) ^ 2 : ℝ[X]).comp (C β * X) =
         C (β ^ 2) * (X - C (r / β)) ^ 2 := by
       have hrβ : β * (r / β) = r := by field_simp
-      have hlin : C β * (X - C (r / β)) = C β * X - C r := by
-        rw [mul_sub, ← C_mul, hrβ]
+      have hlin : C β * (X - C (r / β)) = C β * X - C r := by rw [mul_sub, ← C_mul, hrβ]
       rw [pow_comp, sub_comp, X_comp, C_comp, ← hlin, mul_pow, map_pow]
     rw [betaTransform_eq_normalizedBetaTransform_comp hβ, he, linearMap_C_mul] at hs
     have hs' := (splits_mul_iff_right

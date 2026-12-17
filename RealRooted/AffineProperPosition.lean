@@ -144,8 +144,7 @@ lemma interl_const_entries_affine_of_det_nonneg
       refine interl_congr (q' := 0) rfl ?_ (interl_zero_right _)
       simp_all
     · have hApos : 0 < A := lt_of_le_of_ne hA (Ne.symm hA0)
-      have hcross : (b * s) * (A * t + c) ≤ (A * s) * (b * t + d) := by
-        nlinarith [hdet, hs]
+      have hcross : (b * s) * (A * t + c) ≤ (A * s) * (b * t + d) := by nlinarith [hdet, hs]
       refine
         interl_congr
           (p' := C (b * s) * X + C (b * t + d))

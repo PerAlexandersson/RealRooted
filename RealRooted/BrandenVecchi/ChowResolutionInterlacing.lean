@@ -66,8 +66,7 @@ private theorem chowRowTransform_weightedResolvedChowRow
   apply List.ext_get
   · simp [resolvedChowRow, weightedResolvedChowRow]
   · intro k hkleft hkright
-    have hk : k ≤ n + 1 := by
-      simpa [resolvedChowRow] using hkright
+    have hk : k ≤ n + 1 := by simpa [resolvedChowRow] using hkright
     have hktransform : k < (weightedResolvedChowRow resolution n).length + 1 := by
       simpa [weightedResolvedChowRow] using Nat.lt_succ_of_le hk
     rw [getElem_chowRowTransform hktransform]
@@ -93,8 +92,7 @@ private theorem reflectionInterlacing_one :
     have hp_one : p = 1 := by simpa using hp
     subst p
     simp
-  · have hclosure : reflectionClosure 0 [(1 : ℝ[X])] = [1, 1] := by
-      simp [reflectionClosure]
+  · have hclosure : reflectionClosure 0 [(1 : ℝ[X])] = [1, 1] := by simp [reflectionClosure]
     rw [hclosure]
     refine ⟨⟨isInterlacingSeq0_iff_pairwise.mpr ?_, ?_⟩, ?_⟩
     · simpa using hself

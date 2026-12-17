@@ -264,8 +264,7 @@ theorem iterate_derivative_legendreReal_eval_neg_one_ne_zero {k n : ℕ} (h : k 
     intro h0
     rw [h0] at hode
     refine ih (by lia) ?_
-    have hc : ((n : ℝ) - k) * ((n : ℝ) + k + 1) ≠ 0 := by
-      refine mul_ne_zero ?_ ?_ <;> linarith
+    have hc : ((n : ℝ) - k) * ((n : ℝ) + k + 1) ≠ 0 := by refine mul_ne_zero ?_ ?_ <;> linarith
     refine (mul_eq_zero.1 ?_).resolve_left hc
     linear_combination hode
 

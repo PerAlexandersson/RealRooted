@@ -67,8 +67,7 @@ theorem wheel_inserted_initial {a : ℝ} (hl : -11 / 100 < a) (hu : a ≤ -1 / 1
         simpa [derivative_mul] using hs
       · have he : r = -1 / 7 := by linarith
         subst r
-        have hb : (wheel 2).eval (-1 / 7) = (904 / 343 : ℝ) := by
-          norm_num [wheel, recurrence]
+        have hb : (wheel 2).eval (-1 / 7) = (904 / 343 : ℝ) := by norm_num [wheel, recurrence]
         rw [hb]
         norm_num [wheel, recurrence, derivative_mul]
         linarith)
@@ -117,8 +116,7 @@ theorem prism_inserted_initial {a : ℝ} (hl : -11 / 100 < a) (hu : a < -1 / 10)
       simpa [derivative_mul, prism, recurrence] using hs)
   refine ⟨hstep, hstep.1.roots_neg_of_eval_zero_pos hg (by rw [prism_eval_zero 0]; norm_num) ?_⟩
   intro r hr
-  have : (r - a) * (4 / 27 : ℝ) = 0 := by
-    simpa [Polynomial.IsRoot.def, prism, recurrence] using hr
+  have : (r - a) * (4 / 27 : ℝ) = 0 := by simpa [Polynomial.IsRoot.def, prism, recurrence] using hr
   rcases mul_eq_zero.mp this with h | h
   · linarith
   · norm_num at h

@@ -66,12 +66,9 @@ private theorem coeff_jacobi_endpoint_factor
     rw [Nat.cast_sub hs, Nat.cast_add]
     ring
   have hb : (1 - X : ℝ[X]) = -(X - C 1) := by simp
-  have hbdeg : (1 - X : ℝ[X]).natDegree = 1 := by
-    rw [hb, natDegree_neg, natDegree_X_sub_C]
-  have hblc : (1 - X : ℝ[X]).leadingCoeff = -1 := by
-    rw [hb, leadingCoeff_neg, leadingCoeff_X_sub_C]
-  have hqdeg : ((1 - X : ℝ[X]) ^ q).natDegree = q := by
-    rw [natDegree_pow, hbdeg, mul_one]
+  have hbdeg : (1 - X : ℝ[X]).natDegree = 1 := by rw [hb, natDegree_neg, natDegree_X_sub_C]
+  have hblc : (1 - X : ℝ[X]).leadingCoeff = -1 := by rw [hb, leadingCoeff_neg, leadingCoeff_X_sub_C]
+  have hqdeg : ((1 - X : ℝ[X]) ^ q).natDegree = q := by rw [natDegree_pow, hbdeg, mul_one]
   have hqcoeff : ((1 - X : ℝ[X]) ^ q).coeff q = (-1 : ℝ) ^ q := by
     calc
       _ = ((1 - X : ℝ[X]) ^ q).leadingCoeff := by rw [leadingCoeff, hqdeg]

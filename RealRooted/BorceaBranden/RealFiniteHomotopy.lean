@@ -146,8 +146,7 @@ private theorem allCombo_of_stable_parts
     (hparts : complexifyMv F + MvPolynomial.C Complex.I * complexifyMv G = P)
     (hstable : MvUpperHalfPlaneStable P) :
     AllComboMvRealStableOrZero F G := by
-  have hproper : MvProperPosition G F := by
-    rwa [MvProperPosition, hparts]
+  have hproper : MvProperPosition G F := by rwa [MvProperPosition, hparts]
   intro c d
   simpa only [add_comm] using hproper.allComboMvRealStableOrZero d c
 
@@ -243,8 +242,7 @@ theorem exists_nontrivial_combo_eq_zero_of_orientationValue_eq_zero
         simpa only [mvPencilOrientationValue, a, b, Complex.mul_im,
           Complex.conj_re, Complex.conj_im] using horient
       linarith
-    have hratioIm : (a / b).im = 0 := by
-      rw [Complex.div_im, ← sub_div, hnum, zero_div]
+    have hratioIm : (a / b).im = 0 := by rw [Complex.div_im, ← sub_div, hnum, zero_div]
     let c : ℝ := (a / b).re
     have hratio : a / b = (c : ℂ) :=
       Complex.ext rfl (by simpa [c] using hratioIm)
@@ -292,8 +290,7 @@ theorem exists_pos_stable_smul_shiftedBox_add_complexify
       ε * C = ‖c‖ * ((C + 1)⁻¹ * C) := by ring
       _ < ‖c‖ * 1 := mul_lt_mul_of_pos_left hfrac hcnorm
       _ = ‖c‖ := mul_one _
-  have hεnorm : ‖(ε : ℂ)‖ = ε := by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε]
+  have hεnorm : ‖(ε : ℂ)‖ = ε := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε]
   have hsmall :
       ‖(ε : ℂ) *
           MvPolynomial.eval z (complexifyDegreeBox κ h).1‖ <
@@ -383,8 +380,7 @@ theorem forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
     ring_nf
     rw [← map_pow, Complex.I_sq, map_neg, map_one]
     ring
-  have hproper : MvProperPosition L.1 H.1 := by
-    rwa [MvProperPosition, ← hdecomp]
+  have hproper : MvProperPosition L.1 H.1 := by rwa [MvProperPosition, ← hdecomp]
   have hH : MvRealStableOrZero H.1 :=
     hproper.allComboMvRealStableOrZero.right
   have hTH : MvRealStableOrZero (T H) := by
@@ -394,8 +390,7 @@ theorem forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
       rw [hHSubtype, map_zero]
     · exact hT H hHstable
   have hscaled : MvRealStableOrZero (ε • T h) := by
-    have hTHvalue : T H = ε • T h := by
-      simp only [H, map_add, map_smul, hK, zero_add]
+    have hTHvalue : T H = ε • T h := by simp only [H, map_add, map_smul, hK, zero_add]
     rwa [hTHvalue] at hTH
   exact mvRealStableOrZero_of_nonzero_smul hε.ne' hscaled
 

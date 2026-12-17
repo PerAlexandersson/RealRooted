@@ -60,8 +60,7 @@ theorem secondLaguerreForm_X_sub_C_mul (a : ℝ) (g : ℝ[X]) :
       laguerreForm g + (X - C a) ^ 2 * secondLaguerreForm g := by
   simp only [secondLaguerreForm, laguerreForm, map_add, map_sub, derivative_mul, derivative_X,
     derivative_C, map_zero, derivative_one]
-  have h12 : (C (1 / 12 : ℝ)) * 12 = 1 := by
-    rw [← C_ofNat, ← C_mul]; simp
+  have h12 : (C (1 / 12 : ℝ)) * 12 = 1 := by rw [← C_ofNat, ← C_mul]; simp
   linear_combination (derivative g ^ 2 - g * derivative (derivative g)) * h12
 
 private theorem forms_eval_nonneg_prod (c : ℝ) (s : Multiset ℝ) (t : ℝ) :

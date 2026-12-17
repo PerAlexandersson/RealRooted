@@ -413,10 +413,8 @@ private lemma transformedRoot_mono_of_one_lt {r s : ℝ} (hrs : r ≤ s) (hr : 1
     r / (1 - r) ≤ s / (1 - s) := by
   have h1r : 0 < r - 1 := by linarith
   have h1s : 0 < s - 1 := by linarith
-  have hr' : r / (1 - r) = -(r / (r - 1)) := by
-    rw [show 1 - r = -(r - 1) by ring, div_neg]
-  have hs' : s / (1 - s) = -(s / (s - 1)) := by
-    rw [show 1 - s = -(s - 1) by ring, div_neg]
+  have hr' : r / (1 - r) = -(r / (r - 1)) := by rw [show 1 - r = -(r - 1) by ring, div_neg]
+  have hs' : s / (1 - s) = -(s / (s - 1)) := by rw [show 1 - s = -(s - 1) by ring, div_neg]
   rw [hr', hs', neg_le_neg_iff, div_le_div_iff₀ h1s h1r]
   nlinarith
 

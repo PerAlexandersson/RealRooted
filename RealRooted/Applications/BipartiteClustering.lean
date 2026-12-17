@@ -177,8 +177,7 @@ def row (n : ℕ) : ℝ[X] :=
 
 private lemma reflectedReciprocal_eq (p : ℝ[X]) :
     RealRooted.reflectedReciprocal p = p.reverse.comp (-X) := by
-  have hdeg : (p.comp (-X)).natDegree = p.natDegree := by
-    simp [Polynomial.natDegree_comp]
+  have hdeg : (p.comp (-X)).natDegree = p.natDegree := by simp [Polynomial.natDegree_comp]
   unfold RealRooted.reflectedReciprocal Polynomial.reverse
   rw [hdeg, Polynomial.reflect_comp_neg_X_of_natDegree_le le_rfl, ← mul_assoc, ← map_mul]
   have hsign : (-1 : ℝ) ^ p.natDegree * (-1) ^ p.natDegree = 1 := by
@@ -571,8 +570,7 @@ theorem coeff_rescaledPolynomial (n j : ℕ) :
     (rescaledPolynomial n).coeff j = (polynomial n).coeff j / (n.descFactorial j : ℝ) := by
   by_cases hj : j ≤ n
   · rw [coeff_polynomial]
-    have hd : (n.descFactorial j : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.descFactorial_pos.mpr hj).ne'
+    have hd : (n.descFactorial j : ℝ) ≠ 0 := by exact_mod_cast (Nat.descFactorial_pos.mpr hj).ne'
     field_simp
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [rescaledPolynomial_natDegree]; lia),
       Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [polynomial_natDegree]; lia),

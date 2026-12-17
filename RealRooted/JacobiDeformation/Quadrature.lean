@@ -67,8 +67,7 @@ theorem nodal_eq_quasiJacobiPolynomial {q : ℕ} (hq : 1 ≤ q)
     simp [v]
   have hpdata : p.IsMonicOfDegree q :=
     quasiJacobiPolynomial_isMonicOfDegree hq hα hβ
-  have hpdeg : p.degree = q := by
-    rw [degree_eq_natDegree hpdata.ne_zero, hpdata.natDegree_eq]
+  have hpdeg : p.degree = q := by rw [degree_eq_natDegree hpdata.ne_zero, hpdata.natDegree_eq]
   apply Polynomial.eq_of_degree_le_of_eval_index_eq Finset.univ hx.injOn
   · rw [hvdeg]
     simp

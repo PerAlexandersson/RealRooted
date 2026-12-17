@@ -85,8 +85,7 @@ theorem circleCycle_isIn_acceptanceAnnulus {R : ℝ} (hR0 : 0 ≤ R)
     (hRlo : 1 / 2 < R) (hRhi : R < 3) : IsIn (circleCycle R) acceptanceAnnulus := by
   rw [circleCycle, isIn_of_iff]
   intro t ht
-  have ht' : t ∈ uIcc (0 : ℝ) (2 * Real.pi) := by
-    simpa [circleCurve] using ht
+  have ht' : t ∈ uIcc (0 : ℝ) (2 * Real.pi) := by simpa [circleCurve] using ht
   change (1 / 2 : ℝ) < ‖circleCurve R t‖ ∧ ‖circleCurve R t‖ < 3
   rw [circleCurve, PiecewiseC1ClosedCurve.of_apply _ _ _ ht', norm_circleMap_zero,
     abs_of_nonneg hR0]

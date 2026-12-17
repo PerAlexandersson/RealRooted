@@ -64,10 +64,8 @@ private theorem coeff_zero_or_one_ne_zero_linearCombo {f g : ℝ[X]}
     (C a * f + C b * g).coeff 0 ≠ 0 ∨ (C a * f + C b * g).coeff 1 ≠ 0 := by
   by_contra h
   push Not at h
-  have h0 : a * f.coeff 0 + b * g.coeff 0 = 0 := by
-    simpa only [coeff_add, coeff_C_mul] using h.1
-  have h1 : a * f.coeff 1 + b * g.coeff 1 = 0 := by
-    simpa only [coeff_add, coeff_C_mul] using h.2
+  have h0 : a * f.coeff 0 + b * g.coeff 0 = 0 := by simpa only [coeff_add, coeff_C_mul] using h.1
+  have h1 : a * f.coeff 1 + b * g.coeff 1 = 0 := by simpa only [coeff_add, coeff_C_mul] using h.2
   have ha : a * (f.coeff 0 * g.coeff 1 - f.coeff 1 * g.coeff 0) = 0 := by
     linear_combination g.coeff 1 * h0 - g.coeff 0 * h1
   have hb : b * (f.coeff 0 * g.coeff 1 - f.coeff 1 * g.coeff 0) = 0 := by

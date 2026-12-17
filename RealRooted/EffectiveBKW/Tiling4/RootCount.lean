@@ -76,8 +76,7 @@ theorem splits_nodup_even_of_alternating (k : ℕ)
       one_mul, neg_one_mul] at h
     simpa [x, p] using h
   obtain ⟨a, ha, hpos⟩ := RealRooted.exists_left_endpoint_sign hd hl (x 0)
-  have hpa : 0 < p.eval a := by
-    simpa [pow_add, pow_mul] using hpos
+  have hpa : 0 < p.eval a := by simpa [pow_add, pow_mul] using hpos
   apply splits_nodup_lt_of_left_sign hd.le x hx
   · have hsign' : ∀ j, 0 < (-1 : ℝ) ^ ((0 : ℤ) + (j.val : ℤ)) * p.eval (s j) := by
       simpa [p] using hsign

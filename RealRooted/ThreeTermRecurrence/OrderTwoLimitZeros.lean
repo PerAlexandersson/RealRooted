@@ -154,8 +154,7 @@ private theorem chebyshev_grid_root (t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) :
     Nat.floor_le (by positivity)
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
   have hkn : k ≤ n := by
-    have hlt : ((⌊(n : ℝ) * t⌋₊ : ℕ) : ℝ) < n := by
-      nlinarith [mul_lt_mul_of_pos_left ht1 hnpos]
+    have hlt : ((⌊(n : ℝ) * t⌋₊ : ℕ) : ℝ) < n := by nlinarith [mul_lt_mul_of_pos_left ht1 hnpos]
     have hlt' : ⌊(n : ℝ) * t⌋₊ < n := by exact_mod_cast hlt
     dsimp [k]
     lia
@@ -319,8 +318,7 @@ theorem isLimitOfZeros_chebyshev_two_step {A B : ℂ → ℂ} {W : ℕ → ℂ �
   obtain ⟨ρ, hρ, hBball⟩ := Metric.mem_nhds_iff.mp hBnear
   let t : ℝ := Real.arccos (Real.sqrt q₀) / Real.pi
   have hsqrt0 : 0 < Real.sqrt q₀ := Real.sqrt_pos.2 hqpos
-  have hsqrt1 : Real.sqrt q₀ < 1 := by
-    nlinarith [Real.sq_sqrt hqpos.le]
+  have hsqrt1 : Real.sqrt q₀ < 1 := by nlinarith [Real.sq_sqrt hqpos.le]
   have hθ0 : 0 < Real.arccos (Real.sqrt q₀) :=
     Real.arccos_pos.mpr hsqrt1
   have hθπ : Real.arccos (Real.sqrt q₀) < Real.pi :=
@@ -370,8 +368,7 @@ theorem isLimitOfZeros_chebyshev_two_step {A B : ℂ → ℂ} {W : ℕ → ℂ �
   have hzρ : z ∈ ball z₀ ρ := ball_subset_ball hδρ hzδ
   have hBz : B z ≠ 0 := hBball hzρ
   obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (-B z) (by norm_num : 0 < 2)
-  have hu0 : u ≠ 0 := by
-    exact fun heq => hBz (by simpa [heq] using hu.symm)
+  have hu0 : u ≠ 0 := by exact fun heq => hBz (by simpa [heq] using hu.symm)
   let c : ℂ :=
     (Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) : ℂ)
   have hqparam : A z ^ 2 = -4 * B z * c ^ 2 := by
@@ -580,8 +577,7 @@ theorem chebyshev_two_step_natDegree_of_degree_lt {A B : ℝ[X]} {W : ℕ → �
           _ = B.natDegree + A.natDegree * n := by rw [hn]
           _ < 2 * A.natDegree + A.natDegree * n := Nat.add_lt_add_right hB _
           _ = A.natDegree * (n + 2) := by ring
-      have hright' : (B * W n).natDegree < (A * W (n + 1)).natDegree := by
-        rwa [hleft]
+      have hright' : (B * W n).natDegree < (A * W (n + 1)).natDegree := by rwa [hleft]
       rw [hrec, natDegree_add_eq_left_of_natDegree_lt hright', hleft]
 
 /-- Under strict degree dominance, every Chebyshev-data row is nonzero (hence in
@@ -678,15 +674,13 @@ theorem eventually_not_splits_of_mul_X_const_two_step {p s : ℝ} (hp : p ≠ 0)
     simp only [Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one,
       Complex.ofReal_im, Complex.I_re, zero_mul, add_zero]
     exact div_ne_zero (Real.sqrt_ne_zero'.mpr hs) hp
-  have hB0 : aeval z₀ (C s : ℝ[X]) ≠ 0 := by
-    simp [hs.ne']
+  have hB0 : aeval z₀ (C s : ℝ[X]) ≠ 0 := by simp [hs.ne']
   have hq0 : aeval z₀ (C p * X : ℝ[X]) ^ 2 /
       (-4 * aeval z₀ (C s : ℝ[X])) = ((1 / 4 : ℝ) : ℂ) := by
     simp only [map_mul, aeval_C, aeval_X]
     have hs0 : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
     have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp
-    have hsqrt : ((Real.sqrt s : ℝ) : ℂ) ^ 2 = (s : ℂ) := by
-      exact_mod_cast Real.sq_sqrt hs.le
+    have hsqrt : ((Real.sqrt s : ℝ) : ℂ) ^ 2 = (s : ℂ) := by exact_mod_cast Real.sq_sqrt hs.le
     have hquot : (((Real.sqrt s / p : ℝ) : ℂ) ^ 2) =
         (s : ℂ) / (p : ℂ) ^ 2 := by
       push_cast

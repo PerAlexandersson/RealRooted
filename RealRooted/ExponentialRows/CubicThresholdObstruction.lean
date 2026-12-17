@@ -127,8 +127,7 @@ private theorem ratio_limit {s lam : ℝ} {eps : ℕ → ℝ} (heps : Tendsto ep
       (through_X_mul_succ (through_sub
         (through_add (through_C_mul hc1 (ih j)) (through_C_mul hc2 h12))
         (through_X_mul (through_C_mul hc3 h123))))
-    have hj : ratioStep s lam 0 j E E E = E := by
-      simpa [ratioStep] using hE.symm
+    have hj : ratioStep s lam 0 j E E E = E := by simpa [ratioStep] using hE.symm
     intro i hi
     apply Filter.Tendsto.congr' (f₁ := fun n => coeff i
       (ratioStep s lam (eps n) j (R n j) (R n (j + 1)) (R n (j + 2))))

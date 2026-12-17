@@ -112,8 +112,7 @@ theorem NoCommonRoot.next {p q : K[X]} (h : NoCommonRoot p q) :
   refine ⟨?_, hx.1⟩
   rw [IsRoot, ← EuclideanDomain.div_add_mod p q, eval_add, eval_mul]
   have hqeval : q.eval x = 0 := by simpa [IsRoot] using hx.1
-  have hmodeval : (p % q).eval x = 0 := by
-    simpa [IsRoot] using hx.2
+  have hmodeval : (p % q).eval x = 0 := by simpa [IsRoot] using hx.2
   simp [hqeval, hmodeval]
 
 /-- Structural signed-remainder identities for every three consecutive

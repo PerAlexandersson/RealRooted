@@ -145,8 +145,7 @@ private theorem diagonal_applyNegDifferential_polarization_term
     congr 1
     ring_nf
   · rw [ite_eq_right hij]
-    have hijd : ¬ i ≤ d - j := by
-      exact fun h => hij ((Nat.le_sub_iff_add_le hj).mp h)
+    have hijd : ¬ i ≤ d - j := by exact fun h => hij ((Nat.le_sub_iff_add_le hj).mp h)
     rw [applyNegDifferential_C_mul_left,
       applyNegDifferential_C_mul_right,
       applyNegDifferential_esymm i (d - j), ite_eq_right hijd]

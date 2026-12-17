@@ -32,8 +32,7 @@ stability predicate. -/
 theorem isHurwitzStable_iff_divX_of_coeff_zero {p : ℝ[X]}
     (h0 : p.coeff 0 = 0) :
     IsHurwitzStable p ↔ IsHurwitzStable p.divX := by
-  have hp : p = X * p.divX := by
-    simpa [h0] using (Polynomial.X_mul_divX_add p).symm
+  have hp : p = X * p.divX := by simpa [h0] using (Polynomial.X_mul_divX_add p).symm
   constructor
   · intro h
     refine ⟨h.hasNonnegCoeffs.divX, ?_⟩
@@ -81,8 +80,7 @@ theorem _root_.Matrix.hurwitz_isTotallyNonneg_of_hurwitzStable
     split
     · exact p.continuous_coeff_comp_X_add_C _
     · exact continuous_const
-  have hA0 : A 0 = Matrix.hurwitz p.coeff := by
-    simp [A]
+  have hA0 : A 0 = Matrix.hurwitz p.coeff := by simp [A]
   rw [← hA0]
   apply Matrix.IsTotallyNonneg.of_continuous_curve hA
   intro r hr

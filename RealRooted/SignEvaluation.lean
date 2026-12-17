@@ -353,8 +353,7 @@ lemma eval_neg_C_mul_sq_nonpos_of_nonneg {c r : ℝ} {q : ℝ[X]}
 lemma eval_neg_monic_quadratic_nonpos_of_discrim_nonpos {b c r : ℝ}
     (hdisc : b ^ 2 ≤ 4 * c) :
     (-(X ^ 2 + C b * X + C c) : ℝ[X]).eval r ≤ 0 := by
-  have hpoly : 0 ≤ r ^ 2 + b * r + c := by
-    nlinarith [sq_nonneg (2 * r + b)]
+  have hpoly : 0 ≤ r ^ 2 + b * r + c := by nlinarith [sq_nonneg (2 * r + b)]
   simpa [
     Polynomial.eval_add,
     Polynomial.eval_mul,

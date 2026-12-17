@@ -139,8 +139,7 @@ theorem strictInterl_C_mul_sub_theta_iff {f q : ℝ[X]} {a c : ℝ} (ha : 0 < a)
   apply forall_congr'
   intro r
   have hr : (C a * f).IsRoot r ↔ f.IsRoot r := by simp [IsRoot.def, ha.ne']
-  have hd : (C a * f).derivative.eval r = a * f.derivative.eval r := by
-    simp [derivative_mul]
+  have hd : (C a * f).derivative.eval r = a * f.derivative.eval r := by simp [derivative_mul]
   rw [hr]
   apply imp_congr_right
   intro _

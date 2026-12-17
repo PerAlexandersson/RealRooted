@@ -177,8 +177,7 @@ theorem succ_mem_comparisonBottomSupport_step_imp {w : List Nat}
       | nil => simp at hr
       | cons a w =>
           have ha := hpos a (by simp)
-          have hposTail : IsPositive w := by
-            exact fun y hy => hpos y (by simp [hy])
+          have hposTail : IsPositive w := by exact fun y hy => hpos y (by simp [hy])
           have hrTail : r ≤ w.length := by simpa using hr
           cases r with
           | zero =>
@@ -234,8 +233,7 @@ theorem zero_not_mem_comparisonBottomSupport {w : List Nat}
       | nil => simp [comparisonBottomSupport]
       | cons b w =>
           have hb := hpos b (by simp)
-          have htail : IsPositive (b :: w) := by
-            exact fun x hx => hpos x (by simp [hx])
+          have htail : IsPositive (b :: w) := by exact fun x hx => hpos x (by simp [hx])
           rw [comparisonBottomSupport]
           split
           · exact ih htail

@@ -90,8 +90,7 @@ theorem mul_X_sub_C_injective (a : A) :
   intro p q hpq
   apply sub_eq_zero.mp
   let s := p - q
-  have hs : s * (X - C a) = 0 := by
-    simp only [s, sub_mul, hpq, sub_self]
+  have hs : s * (X - C a) = 0 := by simp only [s, sub_mul, hpq, sub_self]
   by_contra hs0
   have hs0' : s ≠ 0 := by simpa only [s] using hs0
   have hc := congrArg (fun u : A[X] => u.coeff (s.natDegree + 1)) hs

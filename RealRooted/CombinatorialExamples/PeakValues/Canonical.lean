@@ -29,8 +29,7 @@ theorem peakPositions_map_valEmbedding_eq_peakSet {n : ℕ}
   · intro hi
     let j : Fin n := ⟨i, by
       have h := List.mem_peakSet.mp hi
-      have hbound : i + 1 < n := by
-        simpa only [List.length_ofFn] using h.2.1
+      have hbound : i + 1 < n := by simpa only [List.length_ofFn] using h.2.1
       lia⟩
     refine Finset.mem_map.mpr ⟨j, ?_, rfl⟩
     exact mem_peakPositions_iff.mpr hi

@@ -118,8 +118,7 @@ private lemma exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
     Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin m)))
   let k : Fin m := Fin.cast (Fintype.card_fin m) (e.symm a).rev
   refine ⟨k, ?_⟩
-  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by
-    ext; simp [k]
+  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by ext; simp [k]
   rw [hcast, hM.eigenvaluesInc_rev_eq_eigenvalues₀, ← hM.eigenvalues_apply_equivOfCardEq,
     e.apply_symm_apply, hev]
 
@@ -144,8 +143,7 @@ theorem tildeG_eq_lambda_iff {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono 
       rw [hw0, norm_zero] at hw_norm
       exact zero_ne_one hw_norm
     rw [tildeG_def, mapG_apply] at hj
-    have hw_eig' : T *ᵥ w.ofLp = lam i • w.ofLp := by
-      rwa [hj] at hw_eig
+    have hw_eig' : T *ᵥ w.ofLp = lam i • w.ofLp := by rwa [hj] at hw_eig
     by_cases hlast : w (Fin.last n) = 0
     · have hrow_top : ∀ r : Fin n, (lam r - lam i) * w r.castSucc = 0 := fun r ↦ by
         have hr := congrFun hw_eig' r.castSucc
@@ -258,8 +256,7 @@ theorem tildeG_mem_interior_polytopeG_of_mem_interior {n : ℕ} {lam : Fin n →
     ext i
     rw [hD.eigenvaluesInc_diagonal hlam.monotone]
     rfl
-  have hmem : tildeG lam pc ∈ polytopeG lam := by
-    simpa only [tildeG_def, heig] using hfwd
+  have hmem : tildeG lam pc ∈ polytopeG lam := by simpa only [tildeG_def, heig] using hfwd
   rw [interior_polytopeG]
   intro i
   have hpi_ne : pc.1 i ≠ 0 := (hp_pos i).ne'
@@ -347,8 +344,7 @@ theorem isProperMap_tildeG {n : ℕ} (lam : Fin n → ℝ) :
     have hμsq : ‖μ‖ ^ 2 ≤ C ^ 2 := by nlinarith [norm_nonneg μ]
     have hsum_nonneg : 0 ≤ ∑ k : Fin n, lam k ^ 2 :=
       Finset.sum_nonneg fun k _ ↦ sq_nonneg (lam k)
-    have hpsq : ‖pc.1‖ ^ 2 ≤ (C ^ 2 + ∑ k : Fin n, lam k ^ 2) / 2 := by
-      nlinarith [sq_nonneg pc.2]
+    have hpsq : ‖pc.1‖ ^ 2 ≤ (C ^ 2 + ∑ k : Fin n, lam k ^ 2) / 2 := by nlinarith [sq_nonneg pc.2]
     exact Real.le_sqrt_of_sq_le hpsq
   rw [Prod.norm_def]
   exact max_le (hp_norm.trans (le_max_left _ _))

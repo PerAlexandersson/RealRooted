@@ -58,8 +58,7 @@ theorem cubicMultiplier_zero (m k : ℕ) : cubicMultiplier m 0 k = 1 := by
 
 private lemma coeff_one_add_C_mul_X_pow (w : ℝ) (r j : ℕ) :
     ((1 + C w * X) ^ r).coeff j = (r.choose j : ℝ) * w ^ j := by
-  have h : (1 + C w * X) ^ r = ((1 + X) ^ r).comp (C w * X) := by
-    simp
+  have h : (1 + C w * X) ^ r = ((1 + X) ^ r).comp (C w * X) := by simp
   rw [h, comp_C_mul_X_coeff, coeff_one_add_X_pow]
 
 private lemma choose_succ_div (k j : ℕ) (hj : j ≤ k) :

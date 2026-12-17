@@ -55,8 +55,7 @@ private theorem tendstoUniformlyOn_closedBall_of_sphere {F : ℕ → ℂ → ℂ
       (((hF n).differentiableOn.mono closure_ball_subset_closedBall).diffContOnCl) ?_ ?_
     · intro w hw
       have hw' := frontier_ball_subset_sphere hw
-      have hwNorm : ‖F n w‖ < ε / 2 := by
-        simpa only [dist_zero_left] using hn w hw'
+      have hwNorm : ‖F n w‖ < ε / 2 := by simpa only [dist_zero_left] using hn w hw'
       exact hwNorm.le
     · rwa [_root_.closure_ball c hr.ne']
   simpa only [dist_zero_left] using hbound.trans_lt (half_lt_self hε)

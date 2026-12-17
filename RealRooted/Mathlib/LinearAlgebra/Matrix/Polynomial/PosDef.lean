@@ -553,8 +553,7 @@ theorem exists_transpose_mul_mul_eq_one_of_posDef_eval_at {n : Type*}
     ∃ Q : Matrix n n ℝ[X], IsUnit Q.det ∧ Qᵀ * G * Q = 1 := by
   let A : ℝ → Matrix n n ℝ := fun x => G.map (evalRingHom x)
   have hA : Continuous A := continuous_matrix fun i j => (G i j).continuous
-  have hAsymm (x : ℝ) : (A x)ᵀ = A x := by
-    simp only [A, ← transpose_map, hGsymm]
+  have hAsymm (x : ℝ) : (A x)ᵀ = A x := by simp only [A, ← transpose_map, hGsymm]
   have hdet (x : ℝ) : (A x).det ≠ 0 := by
     change ((evalRingHom x).mapMatrix G).det ≠ 0
     simpa only [RingHom.map_det] using (hGdet.map (evalRingHom x)).ne_zero

@@ -130,10 +130,8 @@ theorem IsHermitian.charpoly_add_vecMulVec_self {A : Matrix n n ℝ} (hA : A.IsH
   have hA' : A = U * diagonal hA.eigenvalues * star U := by
     conv_lhs => rw [hA.spectral_theorem]
     rw [Unitary.conjStarAlgAut_apply, RCLike.ofReal_real_eq_id, Function.id_comp]
-  have hw : U *ᵥ w = v := by
-    rw [mulVec_mulVec, hU', one_mulVec]
-  have hst : star U = Uᵀ := by
-    rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial]
+  have hw : U *ᵥ w = v := by rw [mulVec_mulVec, hU', one_mulVec]
+  have hst : star U = Uᵀ := by rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial]
   have hv : vecMulVec v v = U * vecMulVec w w * star U := by
     rw [mul_vecMulVec, vecMulVec_mul, hw, hst, vecMul_transpose, hw]
   have hsum : A + vecMulVec v v = U * (diagonal hA.eigenvalues + vecMulVec w w) * star U := by

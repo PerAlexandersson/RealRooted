@@ -35,8 +35,7 @@ example (n : ℕ) : Interlaces (a394813Rows n) (a394813Rows (n + 1)) := by
   rr_row_interlaces
 
 example (n : ℕ) : StrictInterl (a394813Rows n) (a394813Rows (n + 1)) := by
-  have h : Interlaces (a394813Rows n) (a394813Rows (n + 1)) := by
-    rr_row_interlaces
+  have h : Interlaces (a394813Rows n) (a394813Rows (n + 1)) := by rr_row_interlaces
   exact h.toStrictInterl
 
 private def a395326Rows : ℕ → ℝ[X]
@@ -53,6 +52,5 @@ example (n : ℕ) : Interlaces (a395326Rows n) (a395326Rows (n + 1)) := by
   rr_row_interlaces
 
 example (n : ℕ) : StrictInterl (a395326Rows n) (a395326Rows (n + 1)) := by
-  have h : Interlaces (a395326Rows n) (a395326Rows (n + 1)) := by
-    rr_row_interlaces
+  have h : Interlaces (a395326Rows n) (a395326Rows (n + 1)) := by rr_row_interlaces
   exact h.toStrictInterl

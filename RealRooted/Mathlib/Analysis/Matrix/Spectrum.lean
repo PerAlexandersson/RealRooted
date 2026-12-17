@@ -58,8 +58,7 @@ theorem posSemidef_of_det_one_add_smul_ne_zero (hM : M.IsHermitian)
     push Not at hlt
     set μ := hM.eigenvalues i with hμdef
     have hμ : μ ≠ 0 := by intro h0; rw [h0] at hlt; norm_num at hlt
-    have hinv : |-μ⁻¹| < 1 := by
-      rw [abs_neg, abs_inv]; exact inv_lt_one_of_one_lt₀ hlt
+    have hinv : |-μ⁻¹| < 1 := by rw [abs_neg, abs_inv]; exact inv_lt_one_of_one_lt₀ hlt
     obtain ⟨h1, h2⟩ := abs_lt.mp hinv
     apply h (-μ⁻¹) h1 h2
     rw [← exists_mulVec_eq_zero_iff]

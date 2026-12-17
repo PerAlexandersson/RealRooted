@@ -51,8 +51,7 @@ private theorem finiteFreeAdditiveConvolutionCoeff_evenLift_eq_generalized
     intro i hi
     have hi' : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
     have hin : i ≤ n := hi'.trans hk
-    have hkin : i + (k - i) ≤ n := by
-      rwa [Nat.add_sub_of_le hi']
+    have hkin : i + (k - i) ≤ n := by rwa [Nat.add_sub_of_le hi']
     rw [show 2 * k - 2 * i = 2 * (k - i) by lia]
     rw [finiteFreeAdditiveConvolutionGamma_even_eq_generalized n i (k - i) hkin]
     rw [show 2 * n - 2 * i = 2 * (n - i) by lia]
@@ -81,8 +80,7 @@ private theorem finiteFreeAdditiveConvolutionCoeff_oddLift_eq_generalized
   · apply Finset.sum_congr rfl
     intro i hi
     have hi' : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    have hkin : i + (k - i) ≤ n := by
-      rwa [Nat.add_sub_of_le hi']
+    have hkin : i + (k - i) ≤ n := by rwa [Nat.add_sub_of_le hi']
     rw [show 2 * k - 2 * i = 2 * (k - i) by lia]
     rw [finiteFreeAdditiveConvolutionGamma_odd_eq_generalized n i (k - i) hkin]
     rw [show 2 * n + 1 - 2 * i = 2 * (n - i) + 1 by lia]
@@ -144,8 +142,7 @@ theorem generalizedRectangularAdditiveConvolution_nat_eq_rectangular (m n : ℕ)
   intro i hi
   have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
   have hi' : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hij : i + (k - i) ≤ n := by
-    rwa [Nat.add_sub_of_le hi']
+  have hij : i + (k - i) ≤ n := by rwa [Nat.add_sub_of_le hi']
   rw [generalizedRectangularConvolutionGamma_nat_eq_rectangular m n i (k - i) hij]
 
 /-- Finite-free additive convolution of even lifts is the even lift of the

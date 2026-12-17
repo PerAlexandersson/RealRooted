@@ -327,8 +327,7 @@ theorem not_interl_X_add_one_eight_X_add_ten :
 /-- Exact orientation regression: the actual threshold-three step has the desired direction. -/
 theorem interl_X_add_four_five_X_add_ten :
     Interl (X + C 4) (C 5 * X + C 10) := by
-  have heq : C (5 : ℝ) * (X + C 2) = C 5 * X + C 10 := by
-    norm_num [mul_add, ← mul_assoc, ← C_mul]
+  have heq : C (5 : ℝ) * (X + C 2) = C 5 * X + C 10 := by norm_num [mul_add, ← mul_assoc, ← C_mul]
   rw [← heq]
   exact ((StrictInterl.X_add_C_iff.mpr (by norm_num : (2 : ℝ) ≤ 4)).C_mul_right
     (by norm_num : (5 : ℝ) ≠ 0)).toInterl

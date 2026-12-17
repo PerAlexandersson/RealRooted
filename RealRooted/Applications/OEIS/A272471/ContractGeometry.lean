@@ -39,8 +39,7 @@ private theorem lt_three_of_coefficientPolynomial_eq_zero {w p : ℝ}
   have h1 : (0 : ℝ) < 5 * w - 4 := by linarith
   have h2 : (0 : ℝ) < w ^ 2 + 4 * w - 1 := by nlinarith
   have h3 : (0 : ℝ) ≤ w * (p - 3) ^ 2 := by positivity
-  have : 0 < coefficientPolynomial w p := by
-    rw [hexp]; nlinarith [mul_nonneg ht h2.le]
+  have : 0 < coefficientPolynomial w p := by rw [hexp]; nlinarith [mul_nonneg ht h2.le]
   linarith [hroot]
 
 private theorem coefficientPolynomial_neg {w a : ℝ} (hw : 1 < w) (ha0 : 0 ≤ a) (ha2 : a ≤ 2) :
@@ -104,15 +103,13 @@ private theorem branchPolynomial_six_div (c : ℝ) (hc : c ≠ 0) :
 private theorem branchPolynomial_six_div_pos {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) :
     0 < branchPolynomial c (6 / c) := by
   rw [branchPolynomial_six_div c (ne_of_gt hc0)]
-  have h6 : (6 : ℝ) ≤ 6 / c := by
-    rw [le_div_iff₀ hc0]; nlinarith
+  have h6 : (6 : ℝ) ≤ 6 / c := by rw [le_div_iff₀ hc0]; nlinarith
   nlinarith [h6, pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 6) h6 2,
     pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 6) h6 4]
 
 private theorem exists_branchPolynomial_root {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) :
     ∃ u, 1 < u ∧ branchPolynomial c u = 0 := by
-  have h6 : (1 : ℝ) < 6 / c := by
-    rw [lt_div_iff₀ hc0]; nlinarith
+  have h6 : (1 : ℝ) < 6 / c := by rw [lt_div_iff₀ hc0]; nlinarith
   have hcont : ContinuousOn (fun t => branchPolynomial c t) (Set.Icc 1 (6 / c)) := by
     unfold branchPolynomial; fun_prop
   have hneg : branchPolynomial c 1 < 0 := branchPolynomial_one_neg hc0.le hc1
@@ -207,8 +204,7 @@ theorem exists_node_data {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) :
     sqrt_gt_of_boundaryPolynomial_pos hw1 (by rw [hsqrt]; exact hbq)⟩
   have hneg := coordinate_numerator_neg hw32 hp2 hdom
   have hid := mul_sub_one_sq hdom
-  have hkey : u ^ 2 * (2 * c * u - 1) ^ 2 - ((u ^ 2) ^ 2 + 1) < 0 := by
-    nlinarith [hid, hneg]
+  have hkey : u ^ 2 * (2 * c * u - 1) ^ 2 - ((u ^ 2) ^ 2 + 1) < 0 := by nlinarith [hid, hneg]
   have hsplit : (2 * c * u - 1) ^ 2 - (u ^ 2 + 1 / u ^ 2)
       = (u ^ 2 * (2 * c * u - 1) ^ 2 - ((u ^ 2) ^ 2 + 1)) / u ^ 2 := by
     field_simp
@@ -229,8 +225,7 @@ theorem sq_add_inv_sq_lt {u₁ u₂ : ℝ} (h1 : 1 < u₁) (h12 : u₁ < u₂) :
     field_simp; ring
   have hprod : (1 : ℝ) < u₁ ^ 2 * u₂ ^ 2 := by nlinarith
   have hsecond : (0 : ℝ) < 1 - 1 / (u₁ ^ 2 * u₂ ^ 2) := by
-    have : 1 / (u₁ ^ 2 * u₂ ^ 2) < 1 := by
-      rw [div_lt_one (by positivity)]; linarith
+    have : 1 / (u₁ ^ 2 * u₂ ^ 2) < 1 := by rw [div_lt_one (by positivity)]; linarith
     linarith
   nlinarith [hfac, hs2, hsecond]
 
@@ -320,8 +315,7 @@ theorem coordinate_lt_of_resolventPolynomial_eq_zero {x₁ x₂ z₁ z₂ : ℝ}
     dsimp [resolventPolynomial]
     ring
   have hbr : 0 < z₂ ^ 2 + 2 * z₂ - x₁ - x₂ - 6 := by nlinarith
-  have hmul : 0 < (x₁ - x₂) * (z₂ ^ 2 + 2 * z₂ - x₁ - x₂ - 6) := by
-    rwa [← hid, e₂, sub_zero]
+  have hmul : 0 < (x₁ - x₂) * (z₂ ^ 2 + 2 * z₂ - x₁ - x₂ - 6) := by rwa [← hid, e₂, sub_zero]
   have : 0 < x₁ - x₂ := (mul_pos_iff.mp hmul).resolve_right (by
     rintro ⟨_, h⟩
     exact (not_lt.mpr hbr.le) h) |>.1
@@ -343,16 +337,14 @@ theorem contraction_parameters {r p : ℝ} (hr : 1 < r) (hp2 : 2 < p)
       have hs0 : 0 < s := by dsimp [s]; linarith
       have hs1 : s ≤ 1 / 2 := by dsimp [s]; linarith
       have hs2 : s ^ 2 ≤ 1 / 4 := by nlinarith
-      have hs3 : s ^ 3 ≤ 1 / 8 := by
-        nlinarith [mul_le_mul_of_nonneg_right hs2 hs0.le]
+      have hs3 : s ^ 3 ≤ 1 / 8 := by nlinarith [mul_le_mul_of_nonneg_right hs2 hs0.le]
       have hpoly : r ^ 4 - 2 * r ^ 3 + 1 < 0 := by
         have hid : r ^ 4 - 2 * r ^ 3 + 1 = s * (s ^ 3 + 2 * s ^ 2 - 2) := by
           dsimp [s]
           ring
         rw [hid]
         exact mul_neg_of_pos_of_neg hs0 (by linarith)
-      have heq : (p - 2) / r + 1 / r ^ 4 = ((p - 2) * r ^ 3 + 1) / r ^ 4 := by
-        field_simp
+      have heq : (p - 2) / r + 1 / r ^ 4 = ((p - 2) * r ^ 3 + 1) / r ^ 4 := by field_simp
       rw [heq, div_lt_one hr4]
       nlinarith [mul_lt_mul_of_pos_right hpr (pow_pos hr0 3)]
     · have hbig : 3 / 2 ≤ r := le_of_lt (lt_of_not_ge hr3)

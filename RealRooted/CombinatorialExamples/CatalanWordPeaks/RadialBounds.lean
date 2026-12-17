@@ -140,8 +140,7 @@ theorem small_covariance_numeric {n : ℕ} (hn : 150 ≤ n) :
   have hx : 0 < (n : ℝ) := by linarith
   let y : ℝ := (n : ℝ)⁻¹
   have hy : 0 ≤ y := by dsimp [y]; positivity
-  have hy' : y ≤ 1 / 150 := by
-    simpa only [y, one_div] using (inv_le_inv₀ hx (by norm_num)).mpr hnR
+  have hy' : y ≤ 1 / 150 := by simpa only [y, one_div] using (inv_le_inv₀ hx (by norm_num)).mpr hnR
   let T1 := (n : ℝ) ^ 2 * tiltedMoment n 1
   let T2 := (n : ℝ) ^ 3 * tiltedMoment n 2
   let T3 := (n : ℝ) ^ 4 * tiltedMoment n 3
@@ -178,8 +177,7 @@ theorem broad_covariance_numeric {n : ℕ} (hn : 150 ≤ n) :
   have hx : 0 < (n : ℝ) := by linarith
   let y : ℝ := (n : ℝ)⁻¹
   have hy : 0 ≤ y := by dsimp [y]; positivity
-  have hy' : y ≤ 1 / 150 := by
-    simpa only [y, one_div] using (inv_le_inv₀ hx (by norm_num)).mpr hnR
+  have hy' : y ≤ 1 / 150 := by simpa only [y, one_div] using (inv_le_inv₀ hx (by norm_num)).mpr hnR
   let T1 := (n : ℝ) ^ 2 * tiltedMoment n 1
   let T2 := (n : ℝ) ^ 3 * tiltedMoment n 2
   obtain ⟨b1, b2, _⟩ := scaled_tilted_bounds hn
@@ -208,8 +206,7 @@ theorem small_real_part_numeric {n : ℕ} (hn : 150 ≤ n) :
   have hx : 0 < (n : ℝ) := by linarith
   let y : ℝ := (n : ℝ)⁻¹
   have hy : 0 ≤ y := by dsimp [y]; positivity
-  have hy' : y ≤ 1 / 150 := by
-    simpa only [y, one_div] using (inv_le_inv₀ hx (by norm_num)).mpr hnR
+  have hy' : y ≤ 1 / 150 := by simpa only [y, one_div] using (inv_le_inv₀ hx (by norm_num)).mpr hnR
   obtain ⟨b1, b2, b3, _⟩ := scaled_bounds hn
   have heq :
       11 * moment n 1 + (1 + 11 * (n : ℝ) / 8) * moment n 2 +

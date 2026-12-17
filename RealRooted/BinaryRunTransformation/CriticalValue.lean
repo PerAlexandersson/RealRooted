@@ -93,8 +93,7 @@ theorem aeval_signedParityLift {n : ℕ} {p : ℝ[X]}
     rw [← pow_add]
     congr 1
     lia
-  have hinv : ((z ^ 2)⁻¹) ^ k = (z ^ (2 * k))⁻¹ := by
-    rw [inv_pow, ← pow_mul]
+  have hinv : ((z ^ 2)⁻¹) ^ k = (z ^ (2 * k))⁻¹ := by rw [inv_pow, ← pow_mul]
   have hneg : (-(z ^ 2)⁻¹) ^ k =
       (-1) ^ k * (z ^ (2 * k))⁻¹ := by
     rw [neg_pow, hinv]
@@ -121,8 +120,7 @@ theorem eval_signedParityLift {n : ℕ} {p : ℝ[X]}
     rw [← pow_add]
     congr 1
     lia
-  have hinv : ((r ^ 2)⁻¹) ^ k = (r ^ (2 * k))⁻¹ := by
-    rw [inv_pow, ← pow_mul]
+  have hinv : ((r ^ 2)⁻¹) ^ k = (r ^ (2 * k))⁻¹ := by rw [inv_pow, ← pow_mul]
   have hneg : (-(r ^ 2)⁻¹) ^ k =
       (-1) ^ k * (r ^ (2 * k))⁻¹ := by
     rw [neg_pow, hinv]
@@ -179,8 +177,7 @@ theorem X_mul_derivative_signedParityLift (n : ℕ) (p : ℝ[X]) :
     C (n : ℝ) * (C c * X ^ (n - 2 * k)) -
       C 2 * (C c' * X ^ (n - 2 * k))
   rw [hderiv, hscalar, map_sub, map_mul, map_mul]
-  have hc' : C (2 * c') = (C 2 : ℝ[X]) * C c' := by
-    rw [← C_mul]
+  have hc' : C (2 * c') = (C 2 : ℝ[X]) * C c' := by rw [← C_mul]
   rw [hc']
   ring
 

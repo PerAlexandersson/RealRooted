@@ -123,8 +123,7 @@ lemma parityDenominator_mul_parityRowSeries (A : Matrix (Fin (n + 1)) (Fin (n + 
 /-- The rows form the generating function of `1 / (G(z²) + γ z - t z)`. -/
 theorem parityDenominator_mul_mk_parityRow (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (γ : ℝ) :
     parityDenominator A γ * PowerSeries.mk (parityRow A γ) = 1 := by
-  have : PowerSeries.mk (parityRow A γ) = parityRowSeries A γ := by
-    ext k; simp [parityRow]
+  have : PowerSeries.mk (parityRow A γ) = parityRowSeries A γ := by ext k; simp [parityRow]
   rw [this]
   exact parityDenominator_mul_parityRowSeries A γ
 

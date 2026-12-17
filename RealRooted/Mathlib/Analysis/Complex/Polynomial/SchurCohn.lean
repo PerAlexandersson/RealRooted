@@ -230,10 +230,8 @@ theorem eval_conjReverse_schurTransform {p : ℂ[X]} (h : ‖p.coeff 0‖ < ‖p
   simp only [map_mul, map_sub, map_pow, map_inv₀, Complex.conj_conj] at e1'
   rw [eval_conjReverse hz, natDegree_schurTransform h, hm, Nat.add_sub_cancel]
   rw [hm] at e1' e3
-  have f1 : z ^ m = z ^ (m + 1) * z⁻¹ := by
-    rw [pow_succ, mul_assoc, mul_inv_cancel₀ hz, mul_one]
-  have f2 : z ^ (m + 1) * z⁻¹ ^ (m + 1) = 1 := by
-    rw [← mul_pow, mul_inv_cancel₀ hz, one_pow]
+  have f1 : z ^ m = z ^ (m + 1) * z⁻¹ := by rw [pow_succ, mul_assoc, mul_inv_cancel₀ hz, mul_one]
+  have f2 : z ^ (m + 1) * z⁻¹ ^ (m + 1) = 1 := by rw [← mul_pow, mul_inv_cancel₀ hz, one_pow]
   linear_combination conj (p.schurTransform.eval (conj z)⁻¹) * f1 + z ^ (m + 1) * e1' -
     p.leadingCoeff * e3 - conj (p.coeff 0) * p.eval z * f2
 

@@ -79,8 +79,7 @@ theorem exists_roots_critical_points {p : ℝ[X]} {n : ℕ}
       (Multiset.filter_le _ _) ?_
     exact hcard.le.trans_eq hroots.symm
   have hall (x : ℝ) (hx : x ∈ p.roots) : x ∈ Ioo (-1 : ℝ) 1 := by
-    have hx' : x ∈ p.roots.filter (· ∈ Ioo (-1 : ℝ) 1) := by
-      rwa [hfilter_eq]
+    have hx' : x ∈ p.roots.filter (· ∈ Ioo (-1 : ℝ) 1) := by rwa [hfilter_eq]
     exact (Multiset.mem_filter.mp hx').2
   have hcard_finset : p.roots.toFinset.card = n := by
     rw [Multiset.toFinset_card_of_nodup hsimple, hcard]
@@ -132,8 +131,7 @@ theorem sq_mul_one_sub_sq_le_of_one_le_abs_eval {p : ℝ[X]} {n : ℕ} {x : ℝ}
     (hx : x ∈ Icc (-1 : ℝ) 1) (hpx : 1 ≤ |p.eval x|) :
     (n : ℝ) ^ 2 * (1 - p.eval x ^ 2) ≤
       (1 - x ^ 2) * p.derivative.eval x ^ 2 := by
-  have hx_sq : x ^ 2 ≤ 1 := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr hx.1) (sub_nonneg.mpr hx.2)]
+  have hx_sq : x ^ 2 ≤ 1 := by nlinarith [mul_nonneg (sub_nonneg.mpr hx.1) (sub_nonneg.mpr hx.2)]
   have hp_sq : 1 ≤ p.eval x ^ 2 := by
     rw [← sq_abs]
     nlinarith [sq_nonneg (|p.eval x| - 1)]
@@ -336,10 +334,8 @@ theorem one_le_abs_eval_critical_of_alternation {q : ℝ[X]} {N : ℕ} (hN : 0 <
     fun i hi ↦ exists_Ioo_eq_zero_of_mul_neg q.continuous (hξinc i hi) (hprod i hi)
   choose! z hz hz0 using hex
   let zF : Fin N → ℝ := fun i ↦ z i
-  have hzF_gap (i : Fin N) : zF i ∈ Ioo (ξ i) (ξ (i + 1)) := by
-    simpa only [zF] using hz i i.isLt
-  have hzF_zero (i : Fin N) : q.eval (zF i) = 0 := by
-    simpa only [zF] using hz0 i i.isLt
+  have hzF_gap (i : Fin N) : zF i ∈ Ioo (ξ i) (ξ (i + 1)) := by simpa only [zF] using hz i i.isLt
+  have hzF_zero (i : Fin N) : q.eval (zF i) = 0 := by simpa only [zF] using hz0 i i.isLt
   have hzF_mono : StrictMono zF := by
     intro i j hij
     have hmid : ξ (i.val + 1) ≤ ξ j.val :=
@@ -520,8 +516,7 @@ theorem alternation_angles {p : ℝ[X]} {n : ℕ} (hn : 0 < n) {C : ℕ → ℝ}
 /-- A value of absolute value at least one, perturbed by less than one, keeps its sign. -/
 private theorem mul_sub_pos_of_one_le_abs {r s a : ℝ} (hr : 1 ≤ |r|) (hs : |s| ≤ a)
     (ha : a < 1) : 0 < (r - s) * r := by
-  have h1 : s * r ≤ |s| * |r| := by
-    rw [← abs_mul]; exact le_abs_self _
+  have h1 : s * r ≤ |s| * |r| := by rw [← abs_mul]; exact le_abs_self _
   have h2 : |s| * |r| ≤ a * |r| := mul_le_mul_of_nonneg_right hs (abs_nonneg _)
   have h3 : r * r = |r| * |r| := (abs_mul_abs_self r).symm
   nlinarith

@@ -193,8 +193,7 @@ private theorem rescaledBasisPower_eq_sum_scaled
   rw [hcancel, mul_pow, ← C_pow]
   have hscaled := scaledAppellCoefficient_eq (hQdeg k) hs
   have hscalar : (s ^ N)⁻¹ * s ^ (N - k) = (s ^ k)⁻¹ := by
-    have hpow : s ^ N = s ^ (N - k) * s ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hkn]
+    have hpow : s ^ N = s ^ (N - k) * s ^ k := by rw [← pow_add, Nat.sub_add_cancel hkn]
     rw [hpow]
     field_simp
   calc

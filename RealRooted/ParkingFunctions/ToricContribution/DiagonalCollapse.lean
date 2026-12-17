@@ -228,8 +228,7 @@ theorem one_sub_X_pow_succ_gauge_differentialEquation
       rw [hsecond', hfirst]
       simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub,
         map_one]
-      have hpowOne : (1 - X : ℝ[X]) ^ (r + 1) = (1 - X) ^ r * (1 - X) := by
-        rw [pow_succ]
+      have hpowOne : (1 - X : ℝ[X]) ^ (r + 1) = (1 - X) ^ r * (1 - X) := by rw [pow_succ]
       have hpowTwo :
           (1 - X : ℝ[X]) ^ (r + 2) = (1 - X) ^ r * (1 - X) * (1 - X) := by
         rw [show r + 2 = (r + 1) + 1 by lia, pow_succ, pow_succ]
@@ -432,8 +431,7 @@ theorem one_sub_X_pow_mul_triangleFamily
   | succ t ih =>
       have ht' : t ≤ d := by lia
       rw [show d + 1 - (t + 1) = d - t by lia, triangleFamily_succ]
-      have hb : c + d + 1 = (c + t) + (d - t + 1) := by
-        ring
+      have hb : c + d + 1 = (c + t) + (d - t + 1) := by ring
       rw [hb, ← Nat.cast_sub ht', one_sub_X_pow_mul_insertionOperator]
       have hexponent : d - t + 1 = d + 1 - t := by lia
       rw [hexponent, ih ht', risingEulerOperator]

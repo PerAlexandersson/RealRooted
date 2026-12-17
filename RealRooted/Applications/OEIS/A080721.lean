@@ -69,8 +69,7 @@ private theorem reflected_shiftedLegendre_succ_succ (n : ℕ) :
     norm_num at heval
     simp only [← Polynomial.shiftedJacobi_zero_zero_eq_map_shiftedLegendre]
       at heval
-    have hscale : 4 * ((n : ℝ) + 1) * ((n : ℝ) + 2) ≠ 0 := by
-      positivity
+    have hscale : 4 * ((n : ℝ) + 1) * ((n : ℝ) + 2) ≠ 0 := by positivity
     have hnormalized :
         ((n : ℝ) + 2) *
             (Polynomial.shiftedJacobi (n + 2) 0 0).eval (-x) =

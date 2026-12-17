@@ -168,8 +168,7 @@ theorem residueEulerStep_strict_package
   have hf_zero : 0 < f.eval 0 := by
     apply eval_pos_of_all_roots_lt hf_pos.ne_zero hhf.2.1.2 hf_pos
     exact fun x hx => hf_neg x ((mem_roots hf_pos.ne_zero).mp hx)
-  have hstep_zero : (residueEulerStep a b f h r).eval 0 = f.eval 0 := by
-    simp [residueEulerStep]
+  have hstep_zero : (residueEulerStep a b f h r).eval 0 = f.eval 0 := by simp [residueEulerStep]
   have hstep_neg : ∀ x, (residueEulerStep a b f h r).IsRoot x → x < 0 := by
     apply roots_neg_of_interlaces_of_eval_zero_pos
       (hstrictInterl.toInterlaces (by lia)) hstep_pos

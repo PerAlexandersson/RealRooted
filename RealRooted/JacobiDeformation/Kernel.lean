@@ -261,8 +261,7 @@ theorem kernelWeight_div_kernelWeight_zero {m j : ℕ} {δ s : ℝ}
     apply descPochhammer_pos
     have hj : (j : ℝ) ≤ m := by exact_mod_cast hjm
     linarith
-  have hsm_pos : 0 < (m : ℝ) + s := by
-    positivity
+  have hsm_pos : 0 < (m : ℝ) + s := by positivity
   have hbase_pos : 0 < risingFactorial s m :=
     risingFactorial_pos _ hs
   have hhead_pos : 0 < risingFactorial ((m : ℝ) + s) j :=

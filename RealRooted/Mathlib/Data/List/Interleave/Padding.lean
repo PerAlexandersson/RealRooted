@@ -143,8 +143,7 @@ lemma Interleaves.append_replicate_left_of_length_add_one_eq
       Interleaves r (l₁ ++ List.replicate k a) (l₂ ++ List.replicate k a) ∧
       Interleaves r (l₁ ++ List.replicate (k + 1) a) (l₂ ++ List.replicate k a) := by
   have hleft := h.append_left_of_length_add_one_eq hlen hupper
-  have hupper' : ∀ ⦃x⦄, x ∈ l₁ ++ [a] ∨ x ∈ l₂ → r x a := by
-    grind
+  have hupper' : ∀ ⦃x⦄, x ∈ l₁ ++ [a] ∨ x ∈ l₂ → r x a := by grind
   have hpad := hleft.append_replicate_right_of_length_eq
     (by simpa only [length_append, length_singleton] using hlen) hself hupper'
   intro k
@@ -167,8 +166,7 @@ private lemma not_interleaves_append_replicate_succ_left
   rw [show l₁ ++ List.replicate (k + 1) a =
         (l₁ ++ List.replicate k a) ++ [a] by
       rw [append_assoc, ← replicate_succ']] at h hlen
-  have hlength' : (l₁ ++ List.replicate k a).length + 1 = l₂'.length := by
-    grind
+  have hlength' : (l₁ ++ List.replicate k a).length + 1 = l₂'.length := by grind
   rw [interleaves_append_singleton_append_singleton_of_length_eq_length_add_one hlength'] at h
   have hb : b ∈ l₂' ++ [b] := by simp
   grind
@@ -187,8 +185,7 @@ private lemma not_interleaves_append_replicate_succ_right
   rw [show l₂ ++ List.replicate (k + 1) a =
         (l₂ ++ List.replicate k a) ++ [a] by
       rw [append_assoc, ← replicate_succ']] at h hlen
-  have hlength' : l₁'.length = (l₂ ++ List.replicate k a).length := by
-    grind
+  have hlength' : l₁'.length = (l₂ ++ List.replicate k a).length := by grind
   rw [interleaves_append_singleton_append_singleton_of_length_eq_length hlength'] at h
   have hb : b ∈ l₁' ++ [b] := by simp
   grind
@@ -241,8 +238,7 @@ private lemma interleaves_drop_replicate_of_lt_aux
           · rw [show l₂ ++ List.replicate (k₂ + 1) a =
                 (l₂ ++ List.replicate k₂ a) ++ [a] by
               rw [append_assoc, ← replicate_succ']] at h
-            have hlength' : l₁.length = (l₂ ++ List.replicate k₂ a).length := by
-              grind
+            have hlength' : l₁.length = (l₂ ++ List.replicate k₂ a).length := by grind
             have hlength'' : (l₁ ++ List.replicate 0 a).length =
                 (l₂ ++ List.replicate k₂ a).length := by
               simpa using hlength'

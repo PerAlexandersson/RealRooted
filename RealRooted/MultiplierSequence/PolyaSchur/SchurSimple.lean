@@ -169,8 +169,7 @@ with nonzero constant coefficient, even when the cap is below its degree. -/
 theorem isSimpleRealRooted_fallingSchur {p : ℝ[X]} (hp : p.Splits)
     (hp0 : p.coeff 0 ≠ 0) (n : ℕ) : IsSimpleRealRooted (fallingSchur n p) := by
   have hg := isPFPolynomial_X_add_one_pow n
-  have hg0 : ((X + 1 : ℝ[X]) ^ n).coeff 0 ≠ 0 := by
-    simp [coeff_X_add_one_pow]
+  have hg0 : ((X + 1 : ℝ[X]) ^ n).coeff 0 ≠ 0 := by simp [coeff_X_add_one_pow]
   have h : HasSimpleRoots (fallingSchur n p) :=
     hg.hasSimpleRoots_factorialHadamardProduct hp hp0 hg0
   have hsplit : (fallingSchur n p).Splits :=

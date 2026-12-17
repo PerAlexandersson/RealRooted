@@ -47,12 +47,10 @@ theorem ratio_sq_ge_of_coeffs {x0 x1 a0 a1 a2 c : K} (hx1 : 0 < x1)
     (hcbound : c * (2 * (a2 / a0)) ≤ (a1 / a0) ^ 2 - 2 * (a2 / a0)) :
     c ≤ (x0 / x1) ^ 2 := by
   refine ratio_sq_ge hx1 hs2 hdom hsum ?_ ?_
-  · have h : (a1 / a0) ^ 2 - ((a1 / a0) ^ 2 - 2 * (a2 / a0)) = 2 * (a2 / a0) := by
-      ring
+  · have h : (a1 / a0) ^ 2 - ((a1 / a0) ^ 2 - 2 * (a2 / a0)) = 2 * (a2 / a0) := by ring
     rw [h]
     linarith
-  · have h : (a1 / a0) ^ 2 - ((a1 / a0) ^ 2 - 2 * (a2 / a0)) = 2 * (a2 / a0) := by
-      ring
+  · have h : (a1 / a0) ^ 2 - ((a1 / a0) ^ 2 - 2 * (a2 / a0)) = 2 * (a2 / a0) := by ring
     rwa [h]
 
 /-- A square ratio of at least `exp 4` gives a logarithmic gap of at least two. -/

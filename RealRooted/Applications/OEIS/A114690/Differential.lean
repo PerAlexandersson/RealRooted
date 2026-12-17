@@ -91,8 +91,7 @@ theorem ode_of_quadratic (F : PowerSeries ℝ[X])
     ring
   have hf : IsUnit (2 * A * F - -B) := by
     apply PowerSeries.isUnit_iff_constantCoeff.mpr
-    have he : PowerSeries.constantCoeff (2 * A * F - -B) = -1 := by
-      simp [A, B, seriesX, seriesZ]
+    have he : PowerSeries.constantCoeff (2 * A * F - -B) = -1 := by simp [A, B, seriesX, seriesZ]
     rw [he]
     exact isUnit_one.neg
   have hout := he (by simpa only [zero_mul, sub_zero, add_zero] using ha)

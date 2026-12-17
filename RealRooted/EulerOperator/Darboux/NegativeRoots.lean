@@ -90,8 +90,7 @@ theorem darbouxOperator (hf : SimpleNegRooted f d) {a b : ℝ} (ha : 0 < a) (hb 
     obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia⟩
     rw [hcoeff, hcoeff_gt (k + 1) (by lia), hcoeff_gt k (by lia)]
     ring
-  have hpos : HasPosLeadingCoeff F := by
-    rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
+  have hpos : HasPosLeadingCoeff F := by rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
   have hrec : F = (C a + C b * X) * f + X * (1 - X) * f.derivative := by
     rw [hF, RealRooted.darbouxOperator, map_neg]
     ring

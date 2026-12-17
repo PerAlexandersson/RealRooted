@@ -289,8 +289,7 @@ private theorem closed_step (m : ℕ) (T : ℝ) :
         C (-448 / 3) * X ^ 2 + C (-64 / 3) * X ^ 3) *
         ((X + 1) ^ m * quadraticFactor T) =
       (X + 1) ^ (m + 3) * quadraticFactor (8 * T) := by
-  have hX1 : ((X : ℝ[X]) + 1) ≠ 0 := by
-    simpa using X_add_C_ne_zero (R := ℝ) 1
+  have hX1 : ((X : ℝ[X]) + 1) ≠ 0 := by simpa using X_add_C_ne_zero (R := ℝ) 1
   apply mul_left_cancel₀ hX1
   have d4 := derivative_pow_mul (m + 2) (quadraticFactor (4 * T))
   have d2 := derivative_pow_mul (m + 1) (quadraticFactor (2 * T))

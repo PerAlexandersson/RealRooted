@@ -241,8 +241,7 @@ private lemma rowCoeff_left (d k : ℕ) (hkpos : 0 < k) (hk : k ≤ d) :
   have hindex : k - 1 + 1 = k := by lia
   rw [hindex] at hratio
   have hk' : (k : ℝ) ≤ d := by exact_mod_cast hk
-  have hden : ((d : ℝ) - k + 1) * ((d : ℝ) - k + 2) ≠ 0 := by
-    positivity
+  have hden : ((d : ℝ) - k + 1) * ((d : ℝ) - k + 2) ≠ 0 := by positivity
   apply (eq_div_iff hden).mpr
   linear_combination -hratio
 

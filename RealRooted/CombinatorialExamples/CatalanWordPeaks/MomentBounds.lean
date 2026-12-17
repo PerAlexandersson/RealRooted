@@ -165,8 +165,7 @@ theorem affine_moment {n : ℕ} (hn : (3 / 2 : ℝ) < (n : ℝ)) (A B : ℝ) :
   have h₁ : (((1 : ℕ) : ℝ)) + 1 / 2 < (n : ℝ) := by norm_num; linarith
   have hnR : (0 : ℝ) < (n : ℝ) := by linarith
   have hnNat : 0 < n := by exact_mod_cast hnR
-  have hw₀ : IntegrableOn (rayWeight n) (Ioi 0) := by
-    simpa using integrableOn_moment h₀
+  have hw₀ : IntegrableOn (rayWeight n) (Ioi 0) := by simpa using integrableOn_moment h₀
   have hw₁ : IntegrableOn (fun s => s * rayWeight n s) (Ioi 0) := by
     simpa using integrableOn_moment h₁
   have hA : IntegrableOn (fun s => A * rayWeight n s) (Ioi 0) := hw₀.const_mul A

@@ -214,8 +214,7 @@ theorem chainPolynomial_bandCells_split {m : ℕ} {b : SnakeLetter}
       refine chainPolynomial_bandCells_split_R htail ?_
       cases h : ℓ s <;> simp_all
   | L =>
-      have hR : ℓ s = .R := by
-        cases h : ℓ s <;> simp_all
+      have hR : ℓ s = .R := by cases h : ℓ s <;> simp_all
       have h := chainPolynomial_bandCells_split_R (ℓ := fun g => (ℓ g).flip) (m := m) (s := s)
         (fun g hg => SnakeLetter.flip_eq_R.mpr (htail g hg)) (SnakeLetter.flip_eq_L.mpr hR)
       simpa only [chainPolynomial_bandCells_flip] using h
@@ -269,10 +268,8 @@ theorem generalizedSnakeRookModel_natDegree_eq (w : SnakeWord) :
           modifiedNarayanaPolynomial_natDegree, hn]
       · obtain ⟨k, hk⟩ := SnakeWord.exists_isLastChangeIndex_of_not_isConstant hc
         have hk1 := hk.succ_lt_length
-        have hlen1 : (w.takePrefix (k + 1)).length = k + 1 := by
-          simp [SnakeWord.takePrefix]; lia
-        have hlen0 : (w.takePrefix k).length = k := by
-          simp [SnakeWord.takePrefix]; lia
+        have hlen1 : (w.takePrefix (k + 1)).length = k + 1 := by simp [SnakeWord.takePrefix]; lia
+        have hlen0 : (w.takePrefix k).length = k := by simp [SnakeWord.takePrefix]; lia
         have hu := ih (k + 1) (by lia) (w.takePrefix (k + 1)) hlen1
         have hv := ih k (by lia) (w.takePrefix k) hlen0
         set s := w.length - (k + 1) with hs

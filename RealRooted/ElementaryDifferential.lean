@@ -71,8 +71,7 @@ private theorem pderiv_esymmOn {R sigma : Type*} [CommSemiring R]
           _ = t₂ := Finset.insert_erase ht₂.2
       · intro s hs
         rw [Finset.mem_powersetCard] at hs
-        have hxs : x ∉ s := by
-          exact fun hxs => Finset.notMem_erase x u (hs.1 hxs)
+        have hxs : x ∉ s := by exact fun hxs => Finset.notMem_erase x u (hs.1 hxs)
         refine ⟨insert x s, ?_, ?_⟩
         · rw [Finset.mem_filter, Finset.mem_powersetCard]
           exact ⟨⟨Finset.insert_subset hxu

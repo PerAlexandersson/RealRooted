@@ -284,8 +284,7 @@ private theorem exists_hasSum_exp_mul_prod_div {a : ℕ → ℝ} (hpf : IsPolyaF
     have hev : (fun z => F z * G (-z)) =ᶠ[𝓝 0] fun z => Qf z * N z := by
       filter_upwards [hpe, t1.eventually hqe, Lib.eventually_inverse_mul hpf h0 hbpf hb0 hb]
         with z e1 e2 e3
-      have e2' : G (-z) = (∑' n, (b n : ℂ) * (-z) ^ n) * N z := by
-        rw [← hNneg z]; exact e2
+      have e2' : G (-z) = (∑' n, (b n : ℂ) * (-z) ^ n) * N z := by rw [← hNneg z]; exact e2
       rw [show F z = _ from e1, e2']
       linear_combination (Qf z * N z) * e3
     have dG' : Differentiable ℂ fun z => G (-z) := dG.comp differentiable_neg
@@ -315,8 +314,7 @@ private theorem exists_hasSum_exp_mul_prod_div {a : ℕ → ℝ} (hpf : IsPolyaF
       exact Lib.tprod_one_add_ne_zero
         (Lib.summable_norm_ofReal (α := fun i => -β i) sβ.neg) hc hz
     obtain ⟨hbi, hzi⟩ := Lib.eq_neg_inv_of_one_add_mul_eq_zero hi
-    have hr : (0 : ℝ) ≤ -(1 / -β i) := by
-      rw [div_neg, neg_neg]; exact div_nonneg zero_le_one (hβ i)
+    have hr : (0 : ℝ) ≤ -(1 / -β i) := by rw [div_neg, neg_neg]; exact div_nonneg zero_le_one (hβ i)
     have := nonneg_series_ge hp hFs hr
     rw [hp0] at this
     rw [hzi]

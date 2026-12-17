@@ -134,8 +134,7 @@ theorem reversedContributionCoeff_succ_mul
   dsimp only [reversedContributionCoeff]
   push_cast at hchooseR hcatalanR ⊢
   have hproduct := congrArg₂ (· * ·) hchooseR hcatalanR
-  have hsub : ((m - k : ℕ) : ℝ) = (m : ℝ) - k := by
-    rw [Nat.cast_sub (Nat.le_of_lt hk)]
+  have hsub : ((m - k : ℕ) : ℝ) = (m : ℝ) - k := by rw [Nat.cast_sub (Nat.le_of_lt hk)]
   rw [hsub] at hproduct
   rcases Nat.eq_zero_or_pos ε with rfl | hεpos
   · simp only [Nat.cast_zero, zero_add] at hchooseR hcatalanR ⊢

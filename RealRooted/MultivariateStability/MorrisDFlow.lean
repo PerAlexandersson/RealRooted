@@ -494,8 +494,7 @@ private theorem span_degreeSubtype_eq_top {q N : ℕ} {ι : Type*}
   let b' : ι → MorrisDegreeSpace q N := fun i => ⟨b i, hb i⟩
   apply top_unique
   rintro ⟨P, hPd⟩ -
-  have hPb : P ∈ Submodule.span ℝ (Set.range b) := by
-    rwa [hspan]
+  have hPb : P ∈ Submodule.span ℝ (Set.range b) := by rwa [hspan]
   revert hPd
   induction hPb using Submodule.span_induction with
   | mem P hP =>
@@ -587,10 +586,8 @@ private theorem morrisBFlow_prod_esymm (q : ℕ) (t : ℝ)
   | @cons k s ih =>
       have hkpos : 0 < k := hspos k (by simp)
       have hkq : k ≤ q := hsq k (by simp)
-      have hspos' : ∀ l ∈ s, 0 < l := by
-        exact fun l hl => hspos l (by simp [hl])
-      have hsq' : ∀ l ∈ s, l ≤ q := by
-        exact fun l hl => hsq l (by simp [hl])
+      have hspos' : ∀ l ∈ s, 0 < l := by exact fun l hl => hspos l (by simp [hl])
+      have hsq' : ∀ l ∈ s, l ≤ q := by exact fun l hl => hsq l (by simp [hl])
       let i : Fin q :=
         ⟨k - 1, (Nat.sub_lt hkpos Nat.zero_lt_one).trans_le hkq⟩
       have hi : (i : ℕ) + 1 = k := Nat.sub_add_cancel hkpos

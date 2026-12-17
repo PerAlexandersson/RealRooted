@@ -117,8 +117,7 @@ theorem pow_mul_binomialShiftImage_eq_add_discrepancies
     intro j hj hjk
     have hkj : k ≤ j := by simpa using hjk
     rw [geometricDiscrepancy, htail j hkj]
-    have hp : y ^ k * y ^ (j - k) = y ^ j := by
-      rw [← pow_add, Nat.add_sub_of_le hkj]
+    have hp : y ^ k * y ^ (j - k) = y ^ j := by rw [← pow_add, Nat.add_sub_of_le hkj]
     have : y ^ k * (P k * y ^ (j - k)) = P k * y ^ j := by
       calc
         y ^ k * (P k * y ^ (j - k)) = P k * (y ^ k * y ^ (j - k)) := by ring
@@ -372,8 +371,7 @@ theorem exists_not_splits_binomialShiftImage_of_eventually_geometric
       (P := P) (y := y) (r := r) hNge (by
         intro n hn
         simpa [y] using htail n hn)
-    have hsum : (P k * (y + C r) ^ N + c).Splits := by
-      rwa [← hidentity]
+    have hsum : (P k * (y + C r) ^ N + c).Splits := by rwa [← hidentity]
     have haffine : y + C r = C d * (X - C (-(a + r) / d)) := by
       dsimp [y]
       ext n

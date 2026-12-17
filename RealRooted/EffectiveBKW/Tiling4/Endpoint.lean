@@ -64,8 +64,7 @@ private theorem edgeFunction_neg_of_le {t : ℝ} (ht : t ≤ -1 / 10) :
     edgeFunction t < 0 := by
   let u := -t - 1 / 10
   have hu : 0 ≤ u := by dsimp [u]; linarith
-  have hsum : 0 ≤ 16 * u * (u - 161 / 160) ^ 2 + (1407 / 1600 : ℝ) * u := by
-    positivity
+  have hsum : 0 ≤ 16 * u * (u - 161 / 160) ^ 2 + (1407 / 1600 : ℝ) * u := by positivity
   have heq : edgeFunction t =
       -(16 * u * (u - 161 / 160) ^ 2 + (1407 / 1600 : ℝ) * u + 23 / 500) := by
     dsimp [edgeFunction, u]
@@ -76,8 +75,7 @@ private theorem edgeFunction_neg_of_le {t : ℝ} (ht : t ≤ -1 / 10) :
 private theorem strictMonoOn_edgeFunction :
     StrictMonoOn edgeFunction (Ici (-1 / 10 : ℝ)) := by
   intro a ha b hb hab
-  have hs : 0 ≤ a ^ 2 + a * b + b ^ 2 := by
-    nlinarith [sq_nonneg (a + b), sq_nonneg (a - b)]
+  have hs : 0 ≤ a ^ 2 + a * b + b ^ 2 := by nlinarith [sq_nonneg (a + b), sq_nonneg (a - b)]
   have hf : 0 < 16 * (a ^ 2 + a * b + b ^ 2) + 37 * (a + b) + 24 := by
     simp only [mem_Ici] at ha hb
     linarith

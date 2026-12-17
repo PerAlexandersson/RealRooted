@@ -648,8 +648,7 @@ theorem jacobiBetaOneInner_rootQuotient_eq_eval_mul {n : ℕ} {α r : ℝ}
   let s := (h - C (h.eval r)) /ₘ (X - C r)
   have hp_factor : (X - C r) * q = p :=
     Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hr
-  have ht_root : (h - C (h.eval r)).IsRoot r := by
-    simp [Polynomial.IsRoot.def]
+  have ht_root : (h - C (h.eval r)).IsRoot r := by simp [Polynomial.IsRoot.def]
   have ht_factor : (X - C r) * s = h - C (h.eval r) :=
     Polynomial.mul_divByMonic_eq_iff_isRoot.mpr ht_root
   have hn : 1 ≤ n := by lia

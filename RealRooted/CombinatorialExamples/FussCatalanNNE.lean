@@ -108,8 +108,7 @@ theorem binomialCore_ne_zero {n k : ℕ} (hk : 0 < k) : binomialCore n k ≠ 0 :
 /-- The Fuss scalar is positive throughout the path-polynomial parameter range. -/
 theorem weight_pos {m n k : ℕ} (hm : 0 < m) (hk : 0 < k) (hkn : k ≤ n) :
     0 < weight m n k := by
-  have hnm : n ≤ m * n := by
-    simpa only [one_mul] using Nat.mul_le_mul_right n (show 1 ≤ m by lia)
+  have hnm : n ≤ m * n := by simpa only [one_mul] using Nat.mul_le_mul_right n (show 1 ≤ m by lia)
   exact div_pos (by exact_mod_cast Nat.choose_pos (by lia : k - 1 ≤ m * n))
     (by exact_mod_cast hk)
 

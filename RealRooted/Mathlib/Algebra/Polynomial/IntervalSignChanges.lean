@@ -86,15 +86,13 @@ theorem splits_nodup_ordered_roots_of_strict_sign_changes {p : ℝ[X]} {n : ℕ}
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
     exact Multiset.mem_toFinset.mpr ((mem_roots hp).mpr (hr i).2.2)
   have hcount : p.roots.card = n := by
-    have h₁ : n ≤ p.roots.toFinset.card := by
-      simpa only [hs_card] using Finset.card_le_card hs_sub
+    have h₁ : n ≤ p.roots.toFinset.card := by simpa only [hs_card] using Finset.card_le_card hs_sub
     have h₂ : p.roots.toFinset.card ≤ p.roots.card :=
       Multiset.toFinset_card_le _
     have h₃ : p.roots.card ≤ p.natDegree := card_roots' p
     lia
   have hsetCard : p.roots.toFinset.card = p.roots.card := by
-    have h₁ : n ≤ p.roots.toFinset.card := by
-      simpa only [hs_card] using Finset.card_le_card hs_sub
+    have h₁ : n ≤ p.roots.toFinset.card := by simpa only [hs_card] using Finset.card_le_card hs_sub
     exact Nat.le_antisymm (Multiset.toFinset_card_le _) (by lia)
   have hs_eq : s = p.roots.toFinset := by
     apply Finset.eq_of_subset_of_card_le hs_sub

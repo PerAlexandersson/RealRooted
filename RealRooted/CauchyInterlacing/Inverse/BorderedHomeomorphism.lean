@@ -130,8 +130,7 @@ private lemma tildeGHomeomorph_zero {lam : Fin 0 → ℝ} :
       tildeG lam pc = WithLp.toLp 2 (fun _ : Fin 1 ↦ pc.2) := by
     intro pc
     have hsum := sum_mapG (Matrix.isHermitian_diagonal lam) pc.1 pc.2
-    have h0 : tildeG lam pc 0 = pc.2 := by
-      simpa [tildeG_def, Matrix.trace_diagonal] using hsum
+    have h0 : tildeG lam pc 0 = pc.2 := by simpa [tildeG_def, Matrix.trace_diagonal] using hsum
     ext j
     fin_cases j
     exact h0

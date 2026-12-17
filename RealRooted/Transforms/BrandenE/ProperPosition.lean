@@ -200,8 +200,7 @@ theorem brandenBasisImage_endpoint_strictInterl (n : ℕ) (hn : 1 ≤ n) :
     divX_realRooted_of_coeff_zero hg_ne hg0 hg_split
   have hg_factor : g = X * h :=
     DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg0
-  have hg_factor' : brandenBasisImage (R := ℝ) n n = X * h := by
-    simpa [g] using hg_factor
+  have hg_factor' : brandenBasisImage (R := ℝ) n n = X * h := by simpa [g] using hg_factor
   have hf_factor : brandenBasisImage (R := ℝ) n 0 = (X + 1) * h := by
     have hid := brandenBasisImage_endpoint_identity n hn
     rw [hg_factor'] at hid

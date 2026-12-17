@@ -51,8 +51,7 @@ theorem coeff_coeff_subst_binomialSeries_neg
     simpa only [Polynomial.algebraMap_eq, map_neg] using
       binomialSeries_algebraMap (A := Polynomial ℝ) (-κ)
   rw [hbin, ← harg, h]
-  have hpow : (-B) ^ k = C ((-1 : ℝ) ^ k) * B ^ k := by
-    rw [neg_pow, map_pow, map_neg, map_one]
+  have hpow : (-B) ^ k = C ((-1 : ℝ) ^ k) * B ^ k := by rw [neg_pow, map_pow, map_neg, map_one]
   calc
     _ = ((-1 : ℝ) ^ k * Ring.choose (-κ) k) *
         coeff n (B ^ k * subst (Q - 1) (binomialSeries ℝ (-κ - (k : ℝ)))) := by

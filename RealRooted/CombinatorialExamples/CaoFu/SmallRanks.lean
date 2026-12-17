@@ -35,10 +35,8 @@ private theorem trace_three_two : transferTrace 3 2 = 129 := by
 
 /-- The exceptional rank-two polynomial is `(1+t)^2`, Cao–Fu, equation (3.9). -/
 theorem crownPolynomial_zero : crownPolynomial 0 = (1 + X) ^ 2 := by
-  have hlow : lowerPolynomial 0 = 1 := by
-    simp [lowerPolynomial]
-  have hmid : numeratorCoeff 2 1 = 2 := by
-    norm_num [numeratorCoeff, sum_range_succ, trace_two_one]
+  have hlow : lowerPolynomial 0 = 1 := by simp [lowerPolynomial]
+  have hmid : numeratorCoeff 2 1 = 2 := by norm_num [numeratorCoeff, sum_range_succ, trace_two_one]
   rw [crownPolynomial, hlow, hmid, reflect_one]
   norm_num [C_ofNat]
   ring
@@ -63,8 +61,7 @@ theorem crownPolynomial_one :
   have hlow : lowerPolynomial 1 = 1 + C 11 * X := by
     norm_num [lowerPolynomial, sum_range_succ, hcoeff]
   rw [crownPolynomial, hlow, hmid, reflect_add, reflect_one, reflect_C_mul]
-  have hx : (X : ℝ[X]).reflect 4 = X ^ 3 := by
-    simpa using reflect_monomial (R := ℝ) 4 1
+  have hx : (X : ℝ[X]).reflect 4 = X ^ 3 := by simpa using reflect_monomial (R := ℝ) 4 1
   norm_num only [Nat.reduceAdd, Nat.reduceMul] at *
   rw [hx]
   ring

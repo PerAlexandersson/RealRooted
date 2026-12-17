@@ -64,8 +64,7 @@ theorem Z_eq (n N : ℕ) :
     rw [Z, Finset.card_filter, Nat.cast_sum]
     refine Finset.sum_congr rfl fun u _ => ?_
     rw [Finset.sum_powerset_neg_one_pow_card]
-    have : (∀ x, ¬ IsFixed u x) ↔ bad u = ∅ := by
-      simp [bad, Finset.eq_empty_iff_forall_notMem]
+    have : (∀ x, ¬ IsFixed u x) ↔ bad u = ∅ := by simp [bad, Finset.eq_empty_iff_forall_notMem]
     by_cases h : ∀ x, ¬ IsFixed u x
     · simp [h, this.1 h]
     · simp [h, mt this.2 h]

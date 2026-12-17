@@ -70,8 +70,7 @@ theorem strictInterl_mul_add_sum_mul_of_eval_nonpos
     (hdeg_hi : (a * f + ∑ i ∈ s, b i * g i).natDegree ≤ f.natDegree + 1) :
     StrictInterl f (a * f + ∑ i ∈ s, b i * g i) := by
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hf_ne) with hneg | hpos
-  · have hnf_pos : HasPosLeadingCoeff (-f) := by
-      simpa [HasPosLeadingCoeff] using hneg
+  · have hnf_pos : HasPosLeadingCoeff (-f) := by simpa [HasPosLeadingCoeff] using hneg
     have hng : ∀ i ∈ s, StrictInterl (g i) (-f) := by
       intro i hi
       simpa using (hg i hi).C_mul_right (a := (-1 : ℝ)) (by norm_num)

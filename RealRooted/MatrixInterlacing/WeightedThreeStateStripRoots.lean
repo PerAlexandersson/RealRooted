@@ -162,14 +162,10 @@ theorem weightedThreeState_P_eq_strip_comp {A B E alpha d : ℝ}
       (weightedStripRow (B / A) (E / A) n).comp (C A * X) := by
   have hp := weightedThreeState_P_initial B alpha d E
   have hq := weightedStripRow_initial (B / A) (E / A)
-  have hEA : (1 - E / A) * A = A - E := by
-    field_simp [hA]
-  have hBA : (B / A - 1) * A = B - A := by
-    field_simp [hA]
-  have hscaleE : C (1 - E / A) * (C A * X) = C (A - E) * X := by
-    rw [← mul_assoc, ← C_mul, hEA]
-  have hscaleB : C (B / A - 1) * (C A * X) = C (B - A) * X := by
-    rw [← mul_assoc, ← C_mul, hBA]
+  have hEA : (1 - E / A) * A = A - E := by field_simp [hA]
+  have hBA : (B / A - 1) * A = B - A := by field_simp [hA]
+  have hscaleE : C (1 - E / A) * (C A * X) = C (A - E) * X := by rw [← mul_assoc, ← C_mul, hEA]
+  have hscaleB : C (B / A - 1) * (C A * X) = C (B - A) * X := by rw [← mul_assoc, ← C_mul, hBA]
   induction n using nat_threeStepInduction with
   | zero => simp [hp.1, hq.1]
   | one => simp [hp.2.1, hq.2.1]
@@ -192,10 +188,8 @@ theorem weightedThreeStateRow_eq_strip_comp {a b c eta : ℝ}
       C (c ^ n) *
         (weightedStripRow (b / (a * c)) (eta / a) n).comp
           (C (a / c ^ 2) * X) := by
-  have hrho : (b / c ^ 3) / (a / c ^ 2) = b / (a * c) := by
-    field_simp [ha, hc]
-  have he : (eta / c ^ 2) / (a / c ^ 2) = eta / a := by
-    field_simp [ha, hc]
+  have hrho : (b / c ^ 3) / (a / c ^ 2) = b / (a * c) := by field_simp [ha, hc]
+  have he : (eta / c ^ 2) / (a / c ^ 2) = eta / a := by field_simp [ha, hc]
   rw [weightedThreeStateRow]
   rw [weightedThreeState_P_eq_strip_comp (A := a / c ^ 2)
     (hA := div_ne_zero ha (pow_ne_zero 2 hc))

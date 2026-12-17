@@ -247,8 +247,7 @@ private theorem step_one (H : PositiveBox a b u c w) (L : Level a b u c w n R) {
   have hUneg := L.neg_of_between hUR hUn ht
   have hbu : 0 ≤ (b (n + 2) - u (n + 2)) * U t :=
     mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr (H.b_le _)) hUneg.le
-  have hfac : 0 < a (n + 2) + (b (n + 2) - u (n + 2)) * U t := by
-    linarith [H.a_pos (n + 2)]
+  have hfac : 0 < a (n + 2) + (b (n + 2) - u (n + 2)) * U t := by linarith [H.a_pos (n + 2)]
   rw [show n + 2 - t = n + 1 - t + 1 by lia, pow_succ]
   have hev : (weightedTriangle a b u c w (n + 2 + 1) 1).eval (U t) =
       -((a (n + 2) + (b (n + 2) - u (n + 2)) * U t) *

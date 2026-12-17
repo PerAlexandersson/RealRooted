@@ -170,8 +170,7 @@ private theorem compression_nextPolynomial_core_general {N ℓ : ℕ} {a : ℝ} 
       rw [natDegree_X, hVd] at hv
       lia
     · apply le_natDegree_of_ne_zero
-      have hwc : 0 < W.coeff ((N + ℓ + 1) / 2) := by
-        rwa [← hWd, coeff_natDegree]
+      have hwc : 0 < W.coeff ((N + ℓ + 1) / 2) := by rwa [← hWd, coeff_natDegree]
       exact (lt_of_lt_of_le hwc (by
         rw [coeff_add]
         exact le_add_of_nonneg_right ((hasNonnegCoeffs_X.mul hVnonneg) _))).ne'

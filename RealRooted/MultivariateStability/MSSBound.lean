@@ -94,14 +94,12 @@ private theorem point_succ {m k : ℕ} (t δ : ℝ) (hk : k + 1 ≤ m) :
   · have hieq : i = ⟨k, Nat.lt_of_succ_le hk⟩ := Fin.ext hi
     rw [hieq, Function.update_apply]
     simp only [Nat.lt_irrefl, Nat.lt_succ_self, ↓reduceIte, mul_one, add_zero]
-  · have hij : i ≠ (⟨k, Nat.lt_of_succ_le hk⟩ : Fin m) := by
-      exact fun h => hi (Fin.ext_iff.mp h)
+  · have hij : i ≠ (⟨k, Nat.lt_of_succ_le hk⟩ : Fin m) := by exact fun h => hi (Fin.ext_iff.mp h)
     rw [Function.update_apply]
     by_cases hlt : i.1 < k
     · have hlt' : i.1 < k + 1 := Nat.lt_trans hlt (Nat.lt_succ_self k)
       simp only [hlt, hlt', ↓reduceIte, hij, Pi.zero_apply, mul_zero, add_zero]
-    · have hlt' : ¬i.1 < k + 1 := by
-        exact fun h => hi (Nat.eq_of_lt_succ_of_not_lt h hlt)
+    · have hlt' : ¬i.1 < k + 1 := by exact fun h => hi (Nat.eq_of_lt_succ_of_not_lt h hlt)
       simp only [hlt, hlt', ↓reduceIte, hij, Pi.zero_apply, mul_zero, add_zero]
 
 private theorem point_full {m : ℕ} (t δ : ℝ) :
@@ -118,8 +116,7 @@ private theorem diagonal_ne_zero_of_aboveRoots {m : ℕ}
     funext i
     simp only [Pi.add_apply, add_zero]
   rw [hadd] at hpos
-  have hdiag : 0 < (MvPolynomial.diagonal P).eval c := by
-    rwa [MvPolynomial.eval_diagonal]
+  have hdiag : 0 < (MvPolynomial.diagonal P).eval c := by rwa [MvPolynomial.eval_diagonal]
   rw [hzero, Polynomial.eval_zero] at hdiag
   exact (lt_irrefl 0 hdiag).elim
 
@@ -458,8 +455,7 @@ theorem mixedCharacteristic_roots_le_one_add_sqrt_sq {n m : ℕ}
   have hεt : ε < t := by
     dsimp [t]
     linarith
-  have hparam : 0 < δ ∧ ε / t ≤ 1 - 1 / δ := by
-    simpa only [δ] using update_parameter hε.le hεt
+  have hparam : 0 < δ ∧ ε / t ≤ 1 - 1 / δ := by simpa only [δ] using update_parameter hε.le hεt
   intro r hr
   calc
     r ≤ t + δ := mixedCharacteristic_roots_le As hAs hsum ht

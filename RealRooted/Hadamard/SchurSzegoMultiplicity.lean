@@ -74,8 +74,7 @@ theorem schurSzegoComp_X_sub_C_pow {n : ℕ} {a : ℝ} (ha : a ≠ 0) {g : ℝ[X
     coeff_X_add_C_pow]
   rcases le_or_gt k n with hk | hk
   · have hc : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
-    have hpow : (-a) ^ n = (-a) ^ (n - k) * (-a) ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk]
+    have hpow : (-a) ^ n = (-a) ^ (n - k) * (-a) ^ k := by rw [← pow_add, Nat.sub_add_cancel hk]
     have hak : (-a) ^ k ≠ 0 := pow_ne_zero _ (neg_ne_zero.mpr ha)
     rw [hpow, neg_inv, inv_pow]
     field_simp

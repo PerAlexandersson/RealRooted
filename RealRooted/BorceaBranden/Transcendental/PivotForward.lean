@@ -63,8 +63,7 @@ private theorem lambdaBar_eq_glue_coeffPoly (β : σ →₀ ℕ)
   rw [MvPolynomial.coeff_coeffPoly, he]
   by_cases hle : (E e).2 ≤ β
   · simp only [hle, ite_true, E]
-  · have hle' : ¬(Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β := by
-      simpa only [E] using hle
+  · have hle' : ¬(Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β := by simpa only [E] using hle
     have hfall : fall (Finsupp.sumFinsuppEquivProdFinsupp e).2 β = 0 := by
       apply fall_eq_zero_of_not_le
       exact hle'
@@ -165,8 +164,7 @@ theorem mvUpperHalfPlaneStableOrZero_of_tendstoLocallyUniformly
     have hfrequent : ∃ᶠ k in atTop, MvPolynomial.eval x (p k) = 0 :=
       hzero.mono fun k hk => by simp only [hk, map_zero]
     exact tendsto_nhds_unique_of_frequently_eq heval tendsto_const_nhds hfrequent
-  · have hnonzero : ∀ᶠ k in atTop, p k ≠ 0 := by
-      simpa only [not_frequently] using hzero
+  · have hnonzero : ∀ᶠ k in atTop, p k ≠ 0 := by simpa only [not_frequently] using hzero
     have hstable : ∀ᶠ k in atTop, MvUpperHalfPlaneStable (p k) := by
       filter_upwards [hnonzero] with k hk
       rcases hp k with hkzero | hkstable

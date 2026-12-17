@@ -110,8 +110,7 @@ private lemma normalized_cubic {a b c d e μ : ℝ}
     intro x _ _
     have hpbound := succDegreeRootCountAboveOriented_of_strictInterl hpk
       (by simp [p, k, natDegree_mul, X_sub_C_ne_zero]) x
-    have hqdeg : k.natDegree = q.natDegree := by
-      simp [q, k, natDegree_mul, X_sub_C_ne_zero]
+    have hqdeg : k.natDegree = q.natDegree := by simp [q, k, natDegree_mul, X_sub_C_ne_zero]
     have hqbound :=
       (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
         hk_split hq_split hqdeg.symm x).mpr
@@ -122,8 +121,7 @@ private lemma normalized_cubic {a b c d e μ : ℝ}
   have hqnn : HasNonnegCoeffs q :=
     ((hasNonnegCoeffs_X_sub_C (hcd.trans (hde.trans he0))).mul
       (hasNonnegCoeffs_X_sub_C (hde.trans he0))).mul (hasNonnegCoeffs_X_sub_C he0)
-  have hdeg : q.natDegree = p.natDegree + 1 := by
-    simp [p, q, natDegree_mul, X_sub_C_ne_zero]
+  have hdeg : q.natDegree = p.natDegree + 1 := by simp [p, q, natDegree_mul, X_sub_C_ne_zero]
   exact hpair.xSub_splits_of_right_successor_nonneg hpnn hqnn hdeg hμ
 
 /-- Expanded form of the normalized quadratic/cubic endpoint polynomial. -/

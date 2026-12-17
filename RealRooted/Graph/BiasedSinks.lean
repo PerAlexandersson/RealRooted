@@ -222,8 +222,7 @@ theorem biasedSinkWeight_eq_prod_ite (law : OrientationLaw G) (v : V) :
   rw [← hsub]
   apply prod_subset (filter_subset _ _)
   intro u _ hu
-  have hnot : ¬ G.Adj u v := by
-    exact fun h => hu (mem_filter.mpr ⟨mem_univ _, h.symm⟩)
+  have hnot : ¬ G.Adj u v := by exact fun h => hu (mem_filter.mpr ⟨mem_univ _, h.symm⟩)
   exact dite_eq_right hnot
 
 /-- The actual sink-count PGF with optional independent vertex retention. -/

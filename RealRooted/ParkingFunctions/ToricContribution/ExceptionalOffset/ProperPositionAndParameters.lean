@@ -89,8 +89,7 @@ theorem exceptionalEulerInverse_roots_pos
   have hdegree : R.natDegree = m := by
     dsimp only [R]
     exact natDegree_exceptionalEulerInverse m ε hγpos
-  have hcardRoots : R.roots.card = m := by
-    rw [Polynomial.splits_iff_card_roots.mp hsplit, hdegree]
+  have hcardRoots : R.roots.card = m := by rw [Polynomial.splits_iff_card_roots.mp hsplit, hdegree]
   have hOne : R.eval 1 ≠ 0 := by
     have hsign :=
       negOnePow_mul_exceptionalEulerInverse_eval_one_pos
@@ -659,8 +658,7 @@ private theorem exceptionalEulerInverse_lower_allComboRealRooted
           (natDegree_exceptionalEulerInverse_le m ε A))
         ((Polynomial.natDegree_C_mul_le b _).trans
           (natDegree_exceptionalEulerInverse_le m ε γ)))
-  have hQdegree : Q.natDegree = m - 1 ∨ Q.natDegree = m := by
-    lia
+  have hQdegree : Q.natDegree = m - 1 ∨ Q.natDegree = m := by lia
   obtain ⟨γn, hγnLower, hγnUpper, hγnTendsto⟩ :=
     exists_strictly_between_tendsto_lower hγ
   let R : ℕ → ℝ[X] := fun n => exceptionalEulerInverse m ε (γn n)

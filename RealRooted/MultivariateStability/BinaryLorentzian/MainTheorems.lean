@@ -342,10 +342,8 @@ private lemma pos_of_continuous_ne_zero_of_exists_pos {d j : ℕ} {F : MvPolynom
     simp only [φ, Matrix.det_apply]
     refine continuous_finsetSum _ fun σ _ ↦ Continuous.zsmul ?_ _
     exact continuous_finsetProd _ fun p _ ↦ hcont_entry (σ p) p
-  have hφ0 : 0 < φ 0 := by
-    simpa [φ, xt, yt] using hpos₀
-  have hφ1_eq : φ 1 = (permutedMixedHessian d j F x y).det := by
-    simp [φ, xt, yt]
+  have hφ0 : 0 < φ 0 := by simpa [φ, xt, yt] using hpos₀
+  have hφ1_eq : φ 1 = (permutedMixedHessian d j F x y).det := by simp [φ, xt, yt]
   rw [← hφ1_eq]
   by_contra hle
   have hle' : φ 1 ≤ 0 := not_lt.mp hle
@@ -401,8 +399,7 @@ private lemma exists_spec_permutedMixedHessian_pos {d i j : ℕ} {F : MvPolynomi
         Polynomial.eval_pow, Polynomial.eval_X, ← eval_specWeightedPathMinor, hQ_eq S,
         Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X]
       have hle : α₀ ≤ α S := hSmin_le S hS
-      have hpow : t ^ α S = t ^ α₀ * t ^ (α S - α₀) := by
-        rw [← pow_add, Nat.add_sub_of_le hle]
+      have hpow : t ^ α S = t ^ α₀ * t ^ (α S - α₀) := by rw [← pow_add, Nat.add_sub_of_le hle]
       rw [hpow]; ring
     · simp only [S₀, Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hSnot
       rw [hSnot, zero_mul]

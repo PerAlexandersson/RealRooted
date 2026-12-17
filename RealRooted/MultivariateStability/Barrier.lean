@@ -213,15 +213,13 @@ private theorem realAffineLineRestriction_derivative_coordinate
   | mul_X p j hp =>
       by_cases hji : j = i
       · subst j
-        have hphiX : phi (MvPolynomial.X i) = Polynomial.C (z i) + Polynomial.X := by
-          simp [phi]
+        have hphiX : phi (MvPolynomial.X i) = Polynomial.C (z i) + Polynomial.X := by simp [phi]
         rw [MvPolynomial.pderiv_mul]
         simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
         rw [hphiX, MvPolynomial.pderiv_X_self, map_one, Polynomial.derivative_add,
           Polynomial.derivative_C, Polynomial.derivative_X]
         ring
-      · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by
-          simp [phi, hji]
+      · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by simp [phi, hji]
         rw [MvPolynomial.pderiv_mul]
         simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
         rw [hphiX, MvPolynomial.pderiv_X_of_ne hji, map_zero, Polynomial.derivative_C]

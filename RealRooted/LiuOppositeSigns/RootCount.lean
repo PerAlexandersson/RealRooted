@@ -544,8 +544,7 @@ theorem exists_nonRoot_threshold_count_gt_eq_rootCountAtOrAbove
       (q.roots.filter (x' < ·)).card = rootCountAtOrAbove q x := by
   classical
   set combined : Multiset ℝ := p.roots + q.roots with hcombined
-  have hmem_combined {r : ℝ} : r ∈ p.roots ∨ r ∈ q.roots → r ∈ combined := by
-    simp [hcombined]
+  have hmem_combined {r : ℝ} : r ∈ p.roots ∨ r ∈ q.roots → r ∈ combined := by simp [hcombined]
   obtain ⟨x', hx'_lt, hgap⟩ := exists_threshold_no_mem_Ico_left combined x
   have hfilter (s : Multiset ℝ) (hs : ∀ r ∈ s, r ∈ combined) :
       s.filter (x' < ·) = s.filter (fun r => x ≤ r) := by

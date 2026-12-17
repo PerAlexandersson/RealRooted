@@ -76,8 +76,7 @@ private lemma abs_entry_le_of_charpoly_coeff_le {d : ℕ}
       Matrix.trace M ^ 2 = |Matrix.trace M| ^ 2 := (sq_abs _).symm
       _ ≤ C ^ 2 := (sq_le_sq₀ (abs_nonneg _) hC).2 htrace
   have hc2lower : -C ≤ M.charpolyRev.coeff 2 := neg_le_of_abs_le hc2
-  have habs : |M i j| ≤ M i j ^ 2 + 1 := by
-    nlinarith [sq_nonneg (|M i j| - 1), sq_abs (M i j)]
+  have habs : |M i j| ≤ M i j ^ 2 + 1 := by nlinarith [sq_nonneg (|M i j| - 1), sq_abs (M i j)]
   linarith
 
 private lemma tendsto_symmetricPencilEvaluation {d : ℕ}

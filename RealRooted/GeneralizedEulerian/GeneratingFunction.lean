@@ -134,8 +134,7 @@ theorem eulerianPowerSumSeries_mul_one_sub_X_pow : ∀ k : ℕ,
       have hc2 : ((k + 2 : ℕ) : PowerSeries ℝ) = PowerSeries.C (k : ℝ) + 2 := by
         push_cast
         simp
-      have hc1 : PowerSeries.C ((k : ℝ) + 1) = PowerSeries.C (k : ℝ) + 1 := by
-        rw [map_add, map_one]
+      have hc1 : PowerSeries.C ((k : ℝ) + 1) = PowerSeries.C (k : ℝ) + 1 := by rw [map_add, map_one]
       rw [hc2] at hd
       rw [coe_generalizedEulerian_one_succ, hc1]
       linear_combination (PowerSeries.X * (1 - PowerSeries.X)) * hd +

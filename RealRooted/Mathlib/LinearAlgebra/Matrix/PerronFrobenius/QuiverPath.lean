@@ -99,8 +99,7 @@ private lemma mem_dropLast_of_count_ge_two
       (p₁.vertices.dropLast ++ p₂.vertices).count v := by
     rw [← vertices_comp, ← hp]
   rw [h_count_p, List.count_append] at hv_ge₂
-  have h_head : v ∈ p₂.vertices.head? := by
-    simp only [vertices_head?, Option.mem_def]
+  have h_head : v ∈ p₂.vertices.head? := by simp only [vertices_head?, Option.mem_def]
   have h_shape : p₂.vertices = v :: p₂.vertices.tail :=
     (List.cons_head?_tail h_head).symm
   have h_count_p2 : p₂.vertices.count v = 1 := by

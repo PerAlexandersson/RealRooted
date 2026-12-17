@@ -114,8 +114,7 @@ theorem mvRealStable_mixedCharacteristicQuadratic :
     have hz0 : 0 < (z 0).im := hz 0
     have hz1 : 0 < (z 1).im := hz 1
     have hz2 : 0 < (z 2).im := hz 2
-    have him : (z 0).im + (z 1).im + (z 2).im = 0 := by
-      simpa using congrArg Complex.im hzero
+    have him : (z 0).im + (z 1).im + (z 2).im = 0 := by simpa using congrArg Complex.im hzero
     linarith
   simpa [MvRealStable, complexifyMv, mixedCharacteristicQuadratic, pow_two] using
     hlinear.mul hlinear

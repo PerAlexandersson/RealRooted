@@ -35,8 +35,7 @@ private lemma quarticRoots_nonneg {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     0 ≤ quarticRoots a b c k := by
   have hs := Real.sqrt_nonneg (b ^ 2 - 4 * a * c)
   have hs_sq := Real.sq_sqrt (sub_nonneg.mpr hdisc)
-  have hsb : Real.sqrt (b ^ 2 - 4 * a * c) ≤ b := by
-    nlinarith [mul_nonneg ha hc.le]
+  have hsb : Real.sqrt (b ^ 2 - 4 * a * c) ≤ b := by nlinarith [mul_nonneg ha hc.le]
   unfold quarticRoots
   split_ifs
   · exact div_nonneg (sub_nonneg.mpr hsb) (by positivity)

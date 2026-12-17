@@ -65,8 +65,7 @@ theorem nonreal_pair_of_root {s u v : ℝ} (hs : 0 < s) (hv : v ≠ s) (n : ℕ)
     rcases Finset.mem_insert.1 hw with rfl | hw
     · simpa only [p, q, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using hz
     · rcases Finset.mem_insert.1 hw with rfl | hw
-      · have hc : aeval (starRingEnd ℂ z) q = 0 := by
-          rw [Polynomial.aeval_conj, hz, map_zero]
+      · have hc : aeval (starRingEnd ℂ z) q = 0 := by rw [Polynomial.aeval_conj, hz, map_zero]
         simpa only [p, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using hc
       · obtain ⟨r, hr, rfl⟩ := Finset.mem_image.1 hw
         have hrroot := (mem_roots (isMonicOfDegree s u v (n + 2)).monic.ne_zero).1

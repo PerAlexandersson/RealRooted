@@ -76,8 +76,7 @@ theorem leading_charpoly_interlaces_of_tridiagonal_of_nonneg_product {N : ℕ}
       (B.submatrix Fin.succ Fin.succ).charpoly B.charpoly :=
     trailing_charpoly_interlaces_of_tridiagonal_of_nonneg_product
       B hBlower hBupper hBprod
-  have hBchar : B.charpoly = T.charpoly := by
-    simpa [B] using Matrix.charpoly_reindex Fin.revPerm T
+  have hBchar : B.charpoly = T.charpoly := by simpa [B] using Matrix.charpoly_reindex Fin.revPerm T
   have hBtail : (B.submatrix Fin.succ Fin.succ).charpoly =
       (T.submatrix Fin.castSucc Fin.castSucc).charpoly := by
     simpa only [B] using Matrix.charpoly_reindex_finRev_submatrix_succ T
@@ -106,11 +105,9 @@ theorem IsTotallyNonneg.leading_charpoly_interlaces_of_det_ne_zero {N : ℕ}
   let B : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
     Matrix.reindex Fin.revPerm Fin.revPerm A
   have hB : B.IsTotallyNonneg := hA.finRev
-  have hBdet : B.det ≠ 0 := by
-    simpa [B] using hdet
+  have hBdet : B.det ≠ 0 := by simpa [B] using hdet
   have hInterlaces := hB.trailing_charpoly_interlaces_of_det_ne_zero hBdet
-  have hBchar : B.charpoly = A.charpoly := by
-    simpa [B] using Matrix.charpoly_reindex Fin.revPerm A
+  have hBchar : B.charpoly = A.charpoly := by simpa [B] using Matrix.charpoly_reindex Fin.revPerm A
   have hBtail : (B.submatrix Fin.succ Fin.succ).charpoly =
       (A.submatrix Fin.castSucc Fin.castSucc).charpoly := by
     simpa only [B] using Matrix.charpoly_reindex_finRev_submatrix_succ A
@@ -152,8 +149,7 @@ theorem IsTotallyNonneg.leading_charpoly_interlaces {N : ℕ}
     Matrix.reindex Fin.revPerm Fin.revPerm A
   have hB : B.IsTotallyNonneg := hA.finRev
   have hInterlaces := hB.trailing_charpoly_interlaces
-  have hBchar : B.charpoly = A.charpoly := by
-    simpa [B] using Matrix.charpoly_reindex Fin.revPerm A
+  have hBchar : B.charpoly = A.charpoly := by simpa [B] using Matrix.charpoly_reindex Fin.revPerm A
   have hBtail : (B.submatrix Fin.succ Fin.succ).charpoly =
       (A.submatrix Fin.castSucc Fin.castSucc).charpoly := by
     simpa only [B] using Matrix.charpoly_reindex_finRev_submatrix_succ A

@@ -198,8 +198,7 @@ def boolIic (A : Finset (Fin r)) : Set.Iic A ≃o Finset (Fin A.card) where
       have h' := (Finset.map_subset_map (f := (A.orderEmbOfFin rfl).toEmbedding)).2 h
       have h1 := map_preimage_orderEmb a.2
       have h2 := map_preimage_orderEmb b.2
-      have h3 : a.1 ⊆ b.1 := by
-        rwa [← h1, ← h2]
+      have h3 : a.1 ⊆ b.1 := by rwa [← h1, ← h2]
       exact h3
     · intro h c hc
       change c ∈ a.1.preimage (A.orderEmbOfFin rfl)

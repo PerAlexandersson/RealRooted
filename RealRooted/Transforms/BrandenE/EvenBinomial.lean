@@ -118,8 +118,7 @@ private theorem fPolynomial_generalizedEulerian_two_succ (n : ℕ) :
                 ((n : ℝ[X]) + 1) * fPolynomial (n + 1) p -
                   fPolynomial n p.derivative) = 0 := by
         grind
-      have hx1 : (X + 1 : ℝ[X]) ≠ 0 := by
-        simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
+      have hx1 : (X + 1 : ℝ[X]) ≠ 0 := by simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
       have hcore :
           (X + 1) * (fPolynomial (n + 1) p).derivative -
               ((n : ℝ[X]) + 1) * fPolynomial (n + 1) p -

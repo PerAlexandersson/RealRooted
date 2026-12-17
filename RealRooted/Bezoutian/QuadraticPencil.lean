@@ -137,8 +137,7 @@ theorem not_interl_repeated_cubic (t : ℝ) (ht : 0 < t) :
     have hr₁ := eq_zero_of_pow_eq_zero ((mul_eq_zero.mp hrg').resolve_left ht.ne')
     linarith
   have hs := ((h.toStrictInterl_of_ne hf hg).hasSimpleRoots_of_no_common_root hno).1
-  have hroot : ((X + C 2) ^ 3 : ℝ[X]).IsRoot (-2) := by
-    norm_num [IsRoot.def]
+  have hroot : ((X + C 2) ^ 3 : ℝ[X]).IsRoot (-2) := by norm_num [IsRoot.def]
   have hd := hs.eval_derivative_ne_zero hroot
   norm_num [derivative_pow] at hd
 

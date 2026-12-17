@@ -211,8 +211,7 @@ private lemma negativeSimple_shape_of_strictInterl
         rw [Polynomial.IsRoot.def] at hs_q ⊢
         rw [← hfactor, eval_mul]
         simp [hs_q]
-      have hs_ne : s ≠ ρ := by
-        exact fun hEq => hq_not_root (by simpa [hEq] using hs_q)
+      have hs_ne : s ≠ ρ := by exact fun hEq => hq_not_root (by simpa [hEq] using hs_q)
       have hs_mem : s ∈ rs := by
         have hs_mem' : s ∈ p.roots := (mem_roots hp_ne).mpr hs_p
         rw [← hrs_eq] at hs_mem'
@@ -280,8 +279,7 @@ theorem hasNegativeSimplePencilShapes_of_strictInterl
         rw [Polynomial.IsRoot.def] at hfr hPr ⊢
         dsimp [P] at hPr
         rw [eval_add, eval_mul, eval_mul] at hPr
-        have hPr' : β = 0 ∨ g.eval r = 0 := by
-          simpa [hfr] using hPr
+        have hPr' : β = 0 ∨ g.eval r = 0 := by simpa [hfr] using hPr
         rcases hPr' with hβ0 | hgr
         · exact (hβ hβ0).elim
         · exact hgr
@@ -291,8 +289,7 @@ theorem hasNegativeSimplePencilShapes_of_strictInterl
       dsimp [P]
       have hβdeg : (C β * g).natDegree = g.natDegree :=
         Polynomial.natDegree_C_mul hβ
-      have hlt : (C α * f).natDegree < (C β * g).natDegree := by
-        rwa [hβdeg]
+      have hlt : (C α * f).natDegree < (C β * g).natDegree := by rwa [hβdeg]
       have h := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
       rwa [hβdeg] at h
     have hdegP₀ : P₀.natDegree = f.natDegree + 1 := by
@@ -386,8 +383,7 @@ theorem strictInterl_map_of_negative_simple_pencil
     allComboRealRooted_map_of_pencil hall hmap
   have hTf := hT₁ hf
   have hTg := hT₁ hg
-  have hdegT : (T f).natDegree + 1 = (T g).natDegree := by
-    rw [hTf.2, hTg.2, hdeg]
+  have hdegT : (T f).natDegree + 1 = (T g).natDegree := by rw [hTf.2, hTg.2, hdeg]
   have hor : StrictInterl (T f) (T g) ∨ StrictInterl (T g) (T f) :=
     strictInterl_of_allComboRealRooted hTf.1.1 hTf.1.2.1 hTg.1.1 hTg.1.2.1
       hallT (Or.inl hdegT)
@@ -410,22 +406,18 @@ theorem strictInterl_map_of_negative_simple_pencil
       have hdegsource := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
       rw [hzero] at hdegsource
       have hgdeg : 0 < g.natDegree := by lia
-      have hdegsource' : (0 : ℕ) = g.natDegree := by
-        simpa using hdegsource
+      have hdegsource' : (0 : ℕ) = g.natDegree := by simpa using hdegsource
       lia
-    have hsource_splits : (C t * f + g).Splits := by
-      simpa using hall t 1
+    have hsource_splits : (C t * f + g).Splits := by simpa using hall t 1
     have hsimple_source := hmapSimple t 1
       ⟨by simpa using hsource_ne, by simpa using hsource_splits⟩
-    have himage : T (C t * f + g) = C t * T f + T g := by
-      rw [T.map_add, map_C_mul]
+    have himage : T (C t * f + g) = C t * T f + T g := by rw [T.map_add, map_C_mul]
     have hsimple_image : HasSimpleRoots (C t * T f + T g) := by
       rw [← himage]
       simpa using hsimple_source.2.2
     have hroot : (T g + C t * T f).IsRoot s := by
       have hTf_root : (T f).eval s = 0 := hs.1
-      have hTg_root : (T g).eval s = 0 := by
-        simpa [Polynomial.IsRoot.def] using hs.2
+      have hTg_root : (T g).eval s = 0 := by simpa [Polynomial.IsRoot.def] using hs.2
       rw [Polynomial.IsRoot.def]
       simp [hTf_root, hTg_root]
     have hsimple_image' : HasSimpleRoots (T g + C t * T f) := by
@@ -479,8 +471,7 @@ example :
       norm_num
   have hsimple := (hT hq).1.2.2.1
   change HasSimpleRoots ((X + C 1) * (X + C 1)) at hsimple
-  have hroot : ((X + C 1) * (X + C 1) : ℝ[X]).IsRoot (-1) := by
-    simp [Polynomial.IsRoot.def]
+  have hroot : ((X + C 1) * (X + C 1) : ℝ[X]).IsRoot (-1) := by simp [Polynomial.IsRoot.def]
   have hder : ((X + C 1) * (X + C 1) : ℝ[X]).derivative.eval (-1) = 0 := by
     simp [Polynomial.derivative_mul]
   exact hsimple.eval_derivative_ne_zero hroot hder

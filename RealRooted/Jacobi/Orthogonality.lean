@@ -296,8 +296,7 @@ theorem shiftedJacobiInner_X_pow_eq_zero
         zero_add, sub_self, map_zero, shiftedJacobiInner_zero_right,
         pow_zero] at hs
       have hn : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by lia)
-      have hn1 : 1 ≤ (n : ℝ) := by
-        exact_mod_cast (show 1 ≤ n by lia)
+      have hn1 : 1 ≤ (n : ℝ) := by exact_mod_cast (show 1 ≤ n by lia)
       have hfactor : 0 < (n : ℝ) + α + β + 1 := by linarith
       exact (mul_eq_zero.mp hs).resolve_left
         (neg_ne_zero.mpr (mul_ne_zero hn.ne' hfactor.ne'))

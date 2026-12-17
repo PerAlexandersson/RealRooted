@@ -315,10 +315,8 @@ theorem coeff_wronskian_two_mul_sub_two_of_sameDegree
   rw [← hsum]
   have hp_pos : 0 < p.natDegree := by rw [hp]; exact hn
   have hq_pos : 0 < q.natDegree := by rw [hq]; exact hn
-  have hp_next : p.coeff (n - 1) = p.nextCoeff := by
-    rw [nextCoeff_of_natDegree_pos hp_pos, hp]
-  have hq_next : q.coeff (n - 1) = q.nextCoeff := by
-    rw [nextCoeff_of_natDegree_pos hq_pos, hq]
+  have hp_next : p.coeff (n - 1) = p.nextCoeff := by rw [nextCoeff_of_natDegree_pos hp_pos, hp]
+  have hq_next : q.coeff (n - 1) = q.nextCoeff := by rw [nextCoeff_of_natDegree_pos hq_pos, hq]
   have hp_lead : p.coeff n = p.leadingCoeff := by simp [leadingCoeff, hp]
   have hq_lead : q.coeff n = q.leadingCoeff := by simp [leadingCoeff, hq]
   have hleft : 2 * n - 1 - (n - 1) = n := by lia
@@ -408,8 +406,7 @@ theorem coeff_wronskian_two_mul_of_natDegree_eq_succ
   have hsum := Finset.sum_subset hsubset hzero
   rw [← hsum, Finset.sum_singleton]
   have hidx : 2 * n + 1 - (n + 1) = n := by lia
-  have hp_lead : p.coeff (n + 1) = p.leadingCoeff := by
-    simp [leadingCoeff, hp]
+  have hp_lead : p.coeff (n + 1) = p.leadingCoeff := by simp [leadingCoeff, hp]
   have hq_lead : q.coeff n = q.leadingCoeff := by simp [leadingCoeff, hq]
   simp only [F, hidx, hp_lead, hq_lead]
   push_cast

@@ -51,8 +51,7 @@ theorem even_eq_C_mul_odd_add_X_mul_routhReducedOddPart
     (c : ℝ) (odd even : ℝ[X])
     (h0 : even.coeff 0 = c * odd.coeff 0) :
     even = C c * odd + X * routhReducedOddPart c odd even := by
-  have hcoeff : (even - C c * odd).coeff 0 = 0 := by
-    simp [h0]
+  have hcoeff : (even - C c * odd).coeff 0 = 0 := by simp [h0]
   have hdiv := Polynomial.X_mul_divX_add (even - C c * odd)
   simp only [hcoeff, C_0, add_zero] at hdiv
   rw [routhReducedOddPart, hdiv]

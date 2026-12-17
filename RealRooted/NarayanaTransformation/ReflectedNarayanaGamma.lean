@@ -133,8 +133,7 @@ theorem reflectedNarayanaGamma_derivative_recurrence
   have hlin :
       (C ((n : ℝ) + 1 + 2 * theta + 1) + C (4 * ((n : ℝ) + 1)) * X).natDegree ≤ 1 := by
     compute_degree!
-  have hquad : (C 2 * X * (1 - C 4 * X) : ℝ[X]).natDegree ≤ 2 := by
-    compute_degree!
+  have hquad : (C 2 * X * (1 - C 4 * X) : ℝ[X]).natDegree ≤ 2 := by compute_degree!
   have hrec := congrArg (reflect (n + 2))
     (continuousNarayanaGamma_deriv_rec htheta (n + 1))
   dsimp only [G] at hG hG'
@@ -372,8 +371,7 @@ theorem reflectedNarayanaGamma_hasSimpleRootsExcept_zero
   have hfactor := reflectedNarayanaGamma_eq_X_pow_mul_reverse htheta n
   have hprod : X ^ (n - n / 2) * G.reverse ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ X_ne_zero) hrev
-  have hpow : ¬ (X ^ (n - n / 2) : ℝ[X]).IsRoot r := by
-    simp [Polynomial.IsRoot.def, hr0]
+  have hpow : ¬ (X ^ (n - n / 2) : ℝ[X]).IsRoot r := by simp [Polynomial.IsRoot.def, hr0]
   have hrevroot : G.reverse.IsRoot r := by
     rw [hfactor, Polynomial.IsRoot.def, eval_mul] at hr
     exact (mul_eq_zero.mp hr).resolve_left (by simpa [Polynomial.IsRoot.def] using hpow)

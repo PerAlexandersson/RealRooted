@@ -169,8 +169,7 @@ theorem hasAtMostOnePositiveEigenvalue_of_stable {H : Matrix (Fin n) (Fin n) ℝ
           · have hc1' : c1 ≠ 0 := fun h => h0 ⟨h, hc⟩
             have : 0 < (c1 * X + c2 * Z) ^ 2 := by
               rw [hc]; simp only [zero_mul, add_zero]; positivity
-            have : 0 ≤ c2 ^ 2 * (X * Y - Z ^ 2) := by
-              rw [hc]; simp
+            have : 0 ≤ c2 ^ 2 * (X * Y - Z ^ 2) := by rw [hc]; simp
             linarith
           · have : 0 < c2 ^ 2 * (X * Y - Z ^ 2) := mul_pos (by positivity) (by linarith)
             have := sq_nonneg (c1 * X + c2 * Z)

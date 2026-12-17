@@ -1342,8 +1342,7 @@ theorem rename_pderiv_block_clone_eq
   let e : ∀ a, Equiv.Perm (Fin (κ a)) :=
     Function.update (fun a => Equiv.refl (Fin (κ a))) i (Equiv.swap j k)
   let E : Equiv.Perm (PolarizedSource κ) := Equiv.Perm.sigmaCongrRight e
-  have hE_j : E ⟨i, j⟩ = ⟨i, k⟩ := by
-    simp [E, e]
+  have hE_j : E ⟨i, j⟩ = ⟨i, k⟩ := by simp [E, e]
   have hfst : Sigma.fst ∘ E = Sigma.fst := rfl
   have hderiv :
       MvPolynomial.pderiv ⟨i, k⟩ Q =
@@ -1550,8 +1549,7 @@ private theorem rename_blockwisePolarizationFactor
   rw [MvPolynomial.rename_rename]
   change MvPolynomial.rename (fun _ : Fin (κ i) => i)
     (_root_.RealRooted.polarization (κ i) (Polynomial.X ^ m.1 i)) = _
-  have hdegree : (Polynomial.X ^ m.1 i : Polynomial ℂ).natDegree ≤ κ i := by
-    simpa using m.2 i
+  have hdegree : (Polynomial.X ^ m.1 i : Polynomial ℂ).natDegree ≤ κ i := by simpa using m.2 i
   calc
     MvPolynomial.rename (fun _ : Fin (κ i) => i)
         (_root_.RealRooted.polarization (κ i) (Polynomial.X ^ m.1 i)) =

@@ -69,8 +69,7 @@ lemma toepMat_mul {a c : ℕ → ℝ}
   · have := Fin.sum_univ_eq_sum_range
       (fun l => toeplitz a i l * toeplitz c l j) N
     rw [this]
-    have hsub : Finset.Ico (j : ℕ) (i + 1) ⊆ Finset.range N := by
-      intro l hl; simp at hl ⊢; lia
+    have hsub : Finset.Ico (j : ℕ) (i + 1) ⊆ Finset.range N := by intro l hl; simp at hl ⊢; lia
     rw [← Finset.sum_subset hsub (fun l _ hl => by
       simp only [Finset.mem_Ico, not_and_or, not_le, not_lt] at hl
       simp only [toeplitz_apply]; split_ifs <;> first | (exfalso; lia) | simp)]
@@ -148,11 +147,9 @@ theorem IsPolyaFreqSeq.exists_inverse {a : ℕ → ℝ} (h : IsPolyaFreqSeq a) (
     ext i j
     simp only [Matrix.submatrix_apply, Matrix.of_apply, toepMat, toeplitz_apply]
     split_ifs with hle
-    · have : (-1 : ℝ) ^ r i = (-1) ^ (r i - cc j) * (-1) ^ cc j := by
-        rw [← pow_add]; congr 1; lia
+    · have : (-1 : ℝ) ^ r i = (-1) ^ (r i - cc j) * (-1) ^ cc j := by rw [← pow_add]; congr 1; lia
       rw [this]
-      have h2 : ((-1 : ℝ) ^ cc j) * (-1) ^ cc j = 1 := by
-        rw [← pow_add, ← two_mul, pow_mul]; simp
+      have h2 : ((-1 : ℝ) ^ cc j) * (-1) ^ cc j = 1 := by rw [← pow_add, ← two_mul, pow_mul]; simp
       linear_combination (-(-1) ^ (r i - cc j) * c (r i - cc j)) * h2
     · simp
   · simp [hc, h0]

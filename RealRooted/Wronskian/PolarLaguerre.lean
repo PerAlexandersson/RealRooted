@@ -82,8 +82,7 @@ private theorem product_laguerre_bounds (c : ℝ) (s : Multiset ℝ) (t : ℝ) :
             mul_one] at *
           simp only [hq]
           simp
-        · have hcard : (0 : ℝ) < (s.card : ℝ) := by
-            exact_mod_cast Multiset.card_pos.mpr hsne
+        · have hcard : (0 : ℝ) < (s.card : ℝ) := by exact_mod_cast Multiset.card_pos.mpr hsne
           nlinarith [ih.1,
             sq_nonneg ((s.card : ℝ) * q.eval t -
               (t - a) * q.derivative.eval t),
@@ -132,8 +131,7 @@ theorem polar_laguerreForm_nonneg {p : ℝ[X]} (hp : p.Splits) {M : ℕ}
       (M : ℝ) * (p.eval t * (derivative (derivative p)).eval t) := by
   have hdegree := derivative_sq_le_natDegree_mul_laguerreForm hp t
   have hlaguerre := laguerreForm_eval_nonneg hp t
-  have hM : (p.natDegree : ℝ) ≤ (M : ℝ) := by
-    exact_mod_cast hdeg
+  have hM : (p.natDegree : ℝ) ≤ (M : ℝ) := by exact_mod_cast hdeg
   simp only [eval_laguerreForm] at hdegree hlaguerre
   nlinarith
 

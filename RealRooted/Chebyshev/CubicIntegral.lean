@@ -68,8 +68,7 @@ private noncomputable def TI (w k b : ℝ) : ℝ :=
 private noncomputable def Tk (w k : ℝ) : ℝ := ∫ b in (0:ℝ)..(Real.pi / 2), TI w k b
 
 private theorem sqrt_five_gt_two : (2:ℝ) < Real.sqrt 5 := by
-  have h : Real.sqrt 4 < Real.sqrt 5 := by
-    apply Real.sqrt_lt_sqrt <;> norm_num
+  have h : Real.sqrt 4 < Real.sqrt 5 := by apply Real.sqrt_lt_sqrt <;> norm_num
   rwa [show (4:ℝ) = 2^2 by norm_num, Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)] at h
 
 private theorem abs_par_lt_one (w : ℝ) : |par w| < 1 := by
@@ -253,8 +252,7 @@ private theorem Zrec (w k : ℝ) :
     have hcw : Real.cos (2 * w) = 1 - 2 * Real.sin w ^ 2 := by
       rw [Real.cos_two_mul]
       nlinarith [Real.sin_sq_add_cos_sq w]
-    have hps : Real.sin w ^ 2 = 5 * par w ^ 2 / 4 := by
-      rw [par_sq]; ring
+    have hps : Real.sin w ^ 2 = 5 * par w ^ 2 / 4 := by rw [par_sq]; ring
     unfold ZI TI
     rw [h2, h3, Real.cos_add, Real.cos_sub, hcos2, hcw, hps]
     field_simp

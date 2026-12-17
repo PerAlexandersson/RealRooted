@@ -50,8 +50,7 @@ theorem posComboRealRooted_of_compatible_noCommon_nonconstant
   intro α β hα hβ
   rcases hcompat α β hα.le hβ.le with hzero | hrr
   · exfalso
-    have hg_ne : g ≠ 0 := by
-      exact fun hg_zero => hg_deg (by simp [hg_zero])
+    have hg_ne : g ≠ 0 := by exact fun hg_zero => hg_deg (by simp [hg_zero])
     obtain ⟨r, hr_mem⟩ :=
       Multiset.exists_mem_of_ne_zero (hg.roots_ne_zero hg_deg)
     have hgr : g.IsRoot r := (Polynomial.mem_roots hg_ne).mp hr_mem

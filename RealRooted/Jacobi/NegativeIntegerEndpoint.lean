@@ -244,10 +244,8 @@ theorem endpoint_factor_jacobi_natDegree
     intro hzero
     exact shiftedJacobi_ne_zero (n - m) halpha hm
       (Polynomial.comp_neg_X_eq_zero_iff.mp hzero)
-  have hbase : (1 + X : ℝ[X]) ≠ 0 := by
-    simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
-  have hbasedeg : (1 + X : ℝ[X]).natDegree = 1 := by
-    simp
+  have hbase : (1 + X : ℝ[X]) ≠ 0 := by simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
+  have hbasedeg : (1 + X : ℝ[X]).natDegree = 1 := by simp
   rw [Polynomial.natDegree_mul (pow_ne_zero m hbase) hqne, natDegree_pow,
     hbasedeg, natDegree_comp_neg_X,
     Polynomial.natDegree_shiftedJacobi (n - m) halpha hm]
@@ -299,8 +297,7 @@ theorem endpoint_factor_jacobi_rootMultiplicity_neg_one
   have hfactor : (1 + X : ℝ[X]) = X - C (-1) := by
     simp only [map_neg, map_one]
     ring
-  have hbase : (1 + X : ℝ[X]) ≠ 0 := by
-    simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
+  have hbase : (1 + X : ℝ[X]) ≠ 0 := by simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
   rw [show (shiftedJacobi (n - m) alpha m).comp (-X) = q by rfl,
     Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero m hbase) hqne),
     hfactor, rootMultiplicity_X_sub_C_pow,
@@ -329,8 +326,7 @@ theorem endpoint_factor_jacobi_hasSimpleRootsExcept
   intro r hrne hroot
   have hfactor_notroot : ¬((1 + X) ^ m : ℝ[X]).IsRoot r := by
     intro hfactor
-    have hpow : (1 + r) ^ m = 0 := by
-      simpa [Polynomial.IsRoot.def] using hfactor
+    have hpow : (1 + r) ^ m = 0 := by simpa [Polynomial.IsRoot.def] using hfactor
     have hzero : 1 + r = 0 := eq_zero_of_pow_eq_zero hpow
     exact hrne (by linarith)
   have hqroot : q.IsRoot r := by
@@ -339,8 +335,7 @@ theorem endpoint_factor_jacobi_hasSimpleRootsExcept
     have hleft : ((1 + X) ^ m : ℝ[X]).eval r ≠ 0 := by
       simpa [Polynomial.IsRoot.def] using hfactor_notroot
     exact (mul_eq_zero.mp hroot).resolve_left hleft
-  have hbase : (1 + X : ℝ[X]) ≠ 0 := by
-    simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
+  have hbase : (1 + X : ℝ[X]) ≠ 0 := by simpa [add_comm] using X_add_C_ne_zero (1 : ℝ)
   rw [Polynomial.rootMultiplicity_mul (mul_ne_zero (pow_ne_zero m hbase) hqne),
     rootMultiplicity_eq_zero hfactor_notroot, zero_add]
   exact hqsimple r hqroot

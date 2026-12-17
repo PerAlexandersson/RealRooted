@@ -230,8 +230,7 @@ theorem extra_eq_gsum (m : ℕ) :
     simp only [← C_mul, ← C_add, ← C_sub]
     congr 1
     simp only [a1, b2, b1, a0]
-    have h1 : (2 * ((m : ℚ) + 3) - 1) ≠ 0 := by
-      intro h; linarith [(m.cast_nonneg : (0 : ℚ) ≤ m)]
+    have h1 : (2 * ((m : ℚ) + 3) - 1) ≠ 0 := by intro h; linarith [(m.cast_nonneg : (0 : ℚ) ≤ m)]
     field_simp
     ring
   have s0 : C (1 / 2 : ℚ) * C (2 / (((m : ℚ) + 2 + 1) * ((m : ℚ) + 2 + 2))) * C b1 * C b0 =
@@ -239,8 +238,7 @@ theorem extra_eq_gsum (m : ℕ) :
     simp only [← C_mul]
     congr 1
     simp only [b1, b0]
-    have h1 : (2 * ((m : ℚ) + 3) - 1) ≠ 0 := by
-      intro h; linarith [(m.cast_nonneg : (0 : ℚ) ≤ m)]
+    have h1 : (2 * ((m : ℚ) + 3) - 1) ≠ 0 := by intro h; linarith [(m.cast_nonneg : (0 : ℚ) ≤ m)]
     field_simp
     ring
   set κ : ℚ[X] := C (2 / (((m : ℚ) + 2 + 1) * ((m : ℚ) + 2 + 2)))
@@ -293,10 +291,8 @@ theorem kernelCoord_rec_succ (t j : ℕ) :
   have hj3 : ((j : ℚ) + 3) ≠ 0 := by positivity
   have hj4 : ((j : ℚ) + 4) ≠ 0 := by positivity
   have hj5 : ((j : ℚ) + 5) ≠ 0 := by positivity
-  have hs2 : (2 * ((j : ℚ) + 2) - 1) ≠ 0 := by
-    intro h; linarith [(j.cast_nonneg : (0 : ℚ) ≤ j)]
-  have hs4 : (2 * ((j : ℚ) + 4) - 1) ≠ 0 := by
-    intro h; linarith [(j.cast_nonneg : (0 : ℚ) ≤ j)]
+  have hs2 : (2 * ((j : ℚ) + 2) - 1) ≠ 0 := by intro h; linarith [(j.cast_nonneg : (0 : ℚ) ≤ j)]
+  have hs4 : (2 * ((j : ℚ) + 4) - 1) ≠ 0 := by intro h; linarith [(j.cast_nonneg : (0 : ℚ) ≤ j)]
   simp only [kernelCoord_eq]
   rw [show (t : ℤ) - 1 - 1 = t - 2 by ring, show (t : ℤ) - 2 - 1 = t - 3 by ring]
   rcases t with _ | _ | _ | _ | _ | t
@@ -444,8 +440,7 @@ theorem transformed_one : transformed 1 = C (1 / 2) * X := by
 theorem transformed_two : transformed 2 = C (1 / 2) * X ^ 2 := by
   simp only [transformed_succ, Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
     firstReturnHom, Nat.sub_zero, Nat.sub_self, transformed_zero, mul_one]
-  have h : (C (1 / 2 : ℚ)) * C (1 / 2) + C (1 / 4) = C (1 / 2) := by
-    rw [← C_mul, ← C_add]; norm_num
+  have h : (C (1 / 2 : ℚ)) * C (1 / 2) + C (1 / 4) = C (1 / 2) := by rw [← C_mul, ← C_add]; norm_num
   linear_combination X ^ 2 * h
 
 /-- The Gegenbauer expansion `Q_n = ∑_(j ≤ n) q_(n,j) G_j`. -/

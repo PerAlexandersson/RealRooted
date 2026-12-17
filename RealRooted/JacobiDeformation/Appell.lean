@@ -106,8 +106,7 @@ theorem appellKernelCoefficient_zero_left (m j : ℕ) (b c d : ℝ) (hj : j ≤ 
   have hdesc : (m.descFactorial j : ℝ) =
       (j.factorial : ℝ) * (m.choose j : ℝ) := by
     exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose m j
-  have hfactorial : (j.factorial : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero j
+  have hfactorial : (j.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
   rw [appellKernelCoefficient]
   simp only [show 0 + j ≤ m by simpa using hj, ↓reduceIte]
   simp only [zero_add, risingFactorial_zero, Nat.factorial_zero, Nat.cast_one,
@@ -524,10 +523,8 @@ theorem eval_jacobiDifferentialOperator_appellJacobiKernel_eq
 
 theorem natDegree_jacobiBernstein_le (i j : ℕ) :
     (jacobiBernstein i j).natDegree ≤ i + j := by
-  have hX : (X ^ i : ℝ[X]).natDegree ≤ i := by
-    simp
-  have hOneSubX : (1 - X : ℝ[X]).natDegree ≤ 1 := by
-    simp [sub_eq_add_neg]
+  have hX : (X ^ i : ℝ[X]).natDegree ≤ i := by simp
+  have hOneSubX : (1 - X : ℝ[X]).natDegree ≤ 1 := by simp [sub_eq_add_neg]
   have hOneSubXPow : ((1 - X : ℝ[X]) ^ j).natDegree ≤ j := by
     simpa using Polynomial.natDegree_pow_le_of_le j hOneSubX
   unfold jacobiBernstein

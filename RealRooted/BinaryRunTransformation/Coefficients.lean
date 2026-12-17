@@ -518,8 +518,7 @@ theorem natDegree_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
     (hp : p.natDegree ≤ n) :
     (binaryRunTransform n p).natDegree ≤ (n + 1) / 2 := by
   let q := binaryRunTransform n p
-  have hrecover : q = (q.comp (X + 1)).comp (X - 1) := by
-    simp [Polynomial.comp_assoc, q]
+  have hrecover : q = (q.comp (X + 1)).comp (X - 1) := by simp [Polynomial.comp_assoc, q]
   change q.natDegree ≤ (n + 1) / 2
   rw [hrecover]
   calc

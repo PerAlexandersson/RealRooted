@@ -40,8 +40,7 @@ theorem sum_eq_card_nsmul_of_existsUnique_mem_and_filter_sum
     rw [Finset.sum_eq_single i]
     · simp [hi.2]
     · intro j hj hji
-      have hn : ¬success j a := by
-        exact fun hsuccess => hji (hunique j ⟨hj, hsuccess⟩)
+      have hn : ¬success j a := by exact fun hsuccess => hji (hunique j ⟨hj, hsuccess⟩)
       simp [hn]
     · exact fun hi' => (hi' hi.1).elim
   calc

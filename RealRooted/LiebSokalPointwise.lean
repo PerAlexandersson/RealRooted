@@ -359,8 +359,7 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_of_degreeOf_le_one
   let v : sigma → ℂ := fun j => z₁ j - z j
   let A : Polynomial ℂ := affineLineRestriction z v Q
   let B : Polynomial ℂ := affineLineRestriction z v (MvPolynomial.pderiv i P)
-  have hA0 : A.eval 0 = 0 := by
-    simpa [A, Q] using hQz
+  have hA0 : A.eval 0 = 0 := by simpa [A, Q] using hQz
   have hA1 : A.eval 1 ≠ 0 := by simpa [A, v] using hQz₁
   have hA : A ≠ 0 := fun hzero => by simp [hzero] at hA1
   have hPz : MvPolynomial.eval z P ≠ 0 := hP z hz

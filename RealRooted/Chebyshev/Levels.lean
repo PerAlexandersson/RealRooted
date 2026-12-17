@@ -145,10 +145,8 @@ theorem roots_sub_C_mem_Icc_of_endpoint_roots_mem_Icc {f : ℝ[X]} {a b s L U : 
       rw [ha_eval] at ha_eval_pos
       rw [hb_eval] at hb_eval_pos
       nlinarith [hs.1, hs.2]
-    · have hodd_a : Odd (f - C a).natDegree := by
-        simpa only [Polynomial.natDegree_sub_C] using hodd
-      have hodd_b : Odd (f - C b).natDegree := by
-        simpa only [Polynomial.natDegree_sub_C] using hodd
+    · have hodd_a : Odd (f - C a).natDegree := by simpa only [Polynomial.natDegree_sub_C] using hodd
+      have hodd_b : Odd (f - C b).natDegree := by simpa only [Polynomial.natDegree_sub_C] using hodd
       have ha_eval_neg := eval_neg_of_all_roots_gt_of_odd
         ha_pos.ne_zero ha_pos hodd_a hroot_gt_a
       have hb_eval_neg := eval_neg_of_all_roots_gt_of_odd
@@ -236,15 +234,12 @@ theorem affineLevel_add_three (α lam h : ℝ) (n : ℕ) :
   have hn3 : ((n + 3 : ℕ) : ℤ) = (n : ℤ) + 1 + 2 := by
     norm_num
     ring
-  have hn2 : ((n + 2 : ℕ) : ℤ) = (n : ℤ) + 2 := by
-    norm_num
-  have hn1 : ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by
-    norm_num
+  have hn2 : ((n + 2 : ℕ) : ℤ) = (n : ℤ) + 2 := by norm_num
+  have hn1 : ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by norm_num
   have hn2' : (n : ℤ) + 1 + 1 = ((n + 2 : ℕ) : ℤ) := by
     rw [hn2]
     ring
-  have hrec2 : T ℝ (n + 2 : ℕ) = 2 * X * T ℝ (n + 1 : ℕ) - T ℝ n := by
-    rw [hn2, T_add_two, hn1]
+  have hrec2 : T ℝ (n + 2 : ℕ) = 2 * X * T ℝ (n + 1 : ℕ) - T ℝ n := by rw [hn2, T_add_two, hn1]
   have hrec3 : T ℝ (n + 3 : ℕ) =
       2 * X * T ℝ (n + 2 : ℕ) - T ℝ (n + 1 : ℕ) := by
     rw [hn3, T_add_two, hn2', hn1]
@@ -333,8 +328,7 @@ private lemma eval_secondDerivative_mul_sub_nonpos {n : ℕ} (hn : 2 ≤ n)
     Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_X, sub_add_cancel,
     hU] at hpell
   norm_num at hpell
-  have hTsq : (T ℝ n).eval r ^ 2 = 1 := by
-    rcases hpell with hT | hT <;> rw [hT] <;> norm_num
+  have hTsq : (T ℝ n).eval r ^ 2 = 1 := by rcases hpell with hT | hT <;> rw [hT] <;> norm_num
   have hode := congrArg (Polynomial.eval r)
     (one_sub_X_sq_mul_derivative_derivative_T_eq_poly_in_T (R := ℝ) (n : ℤ))
   simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_one,
@@ -501,8 +495,7 @@ theorem affineLevel_natDegree {α lam h : ℝ} {n : ℕ}
   have hlevel_pos : HasPosLeadingCoeff (T ℝ n - C h) :=
     hasPosLeadingCoeff_sub_C (f := T ℝ n) (by simp [HasPosLeadingCoeff])
       (by simpa using hn) h
-  have hinner_degree : (1 + C lam * X : ℝ[X]).natDegree = 1 := by
-    compute_degree!; exact hlam.ne'
+  have hinner_degree : (1 + C lam * X : ℝ[X]).natDegree = 1 := by compute_degree!; exact hlam.ne'
   have hinner_lc : (1 + C lam * X : ℝ[X]).leadingCoeff = lam := by
     rw [Polynomial.leadingCoeff, hinner_degree]
     compute_degree!
@@ -523,8 +516,7 @@ theorem affineLevel_leadingCoeff {α lam h : ℝ} {n : ℕ}
     unfold Polynomial.leadingCoeff
     rw [Polynomial.natDegree_sub_C, hT_degree, Polynomial.coeff_sub]
     simp [Polynomial.coeff_C, hn]
-  have hinner_degree : (1 + C lam * X : ℝ[X]).natDegree = 1 := by
-    compute_degree!; exact hlam.ne'
+  have hinner_degree : (1 + C lam * X : ℝ[X]).natDegree = 1 := by compute_degree!; exact hlam.ne'
   have hinner_lc : (1 + C lam * X : ℝ[X]).leadingCoeff = lam := by
     rw [Polynomial.leadingCoeff, hinner_degree]
     compute_degree!
@@ -654,8 +646,7 @@ Chebyshev levels split exactly for heights of absolute value at most one. -/
 theorem forall_pos_affineLevel_splits_iff_abs_le_one
     (α lam h : ℝ) (hα : α ≠ 0) (hlam : lam ≠ 0) :
     (∀ n : ℕ, n ≠ 0 → (affineLevel α lam h n).Splits) ↔ |h| ≤ 1 := by
-  have hinner_degree : (1 + C lam * X : ℝ[X]).natDegree = 1 := by
-    compute_degree!
+  have hinner_degree : (1 + C lam * X : ℝ[X]).natDegree = 1 := by compute_degree!
   constructor
   · intro hall
     apply (forall_pos_T_sub_C_splits_iff_abs_le_one h).mp
@@ -666,8 +657,7 @@ theorem forall_pos_affineLevel_splits_iff_abs_le_one
       unfold affineLevel
       rw [← mul_assoc, ← map_mul]
       simp [hα]
-    have hcomp : ((T ℝ n - C h).comp (1 + C lam * X)).Splits := by
-      rwa [← hscale_eq]
+    have hcomp : ((T ℝ n - C h).comp (1 + C lam * X)).Splits := by rwa [← hscale_eq]
     exact (Polynomial.splits_iff_comp_splits_of_natDegree_eq_one hinner_degree).mpr hcomp
   · exact fun hh n hn => affineLevel_splits α lam h hn (abs_le.mp hh)
 
@@ -690,8 +680,7 @@ theorem not_splits_T_add_C_of_one_lt {d : ℕ} {c : ℝ}
     (hd : 2 ≤ d) (hc : 1 < c) :
     ¬(Polynomial.Chebyshev.T ℝ d + C c).Splits := by
   let q := Polynomial.Chebyshev.T ℝ d + C c
-  have hTdegree : (Polynomial.Chebyshev.T ℝ d).natDegree = d := by
-    simp
+  have hTdegree : (Polynomial.Chebyshev.T ℝ d).natDegree = d := by simp
   have hdegree : q.natDegree = d := by
     dsimp [q]
     rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt]
@@ -716,8 +705,7 @@ theorem not_splits_T_add_C_of_one_lt {d : ℕ} {c : ℝ}
         (le_of_not_ge hrle)
       simp only [q, eval_add, eval_C] at hrzero
       linarith
-  have hderDegree : q.derivative.natDegree = d - 1 := by
-    rw [q.natDegree_derivative, hdegree]
+  have hderDegree : q.derivative.natDegree = d - 1 := by rw [q.natDegree_derivative, hdegree]
   have hderSplits : q.derivative.Splits := hsplits.derivative
   have hcard : q.derivative.roots.card = d - 1 := by
     rw [Polynomial.splits_iff_card_roots.mp hderSplits, hderDegree]
@@ -725,8 +713,7 @@ theorem not_splits_T_add_C_of_one_lt {d : ℕ} {c : ℝ}
     rw [hcard]
     lia
   obtain ⟨r, hr⟩ := Multiset.card_pos_iff_exists_mem.mp hcardPos
-  have hqDegree : 2 ≤ q.natDegree := by
-    rwa [hdegree]
+  have hqDegree : 2 ≤ q.natDegree := by rwa [hdegree]
   have hrlt : r < -1 := roots_derivative_lt_of_roots_lt hsplits hqDegree hroots r hr
   have hrzero := Polynomial.isRoot_of_mem_roots hr
   rw [Polynomial.IsRoot.def] at hrzero

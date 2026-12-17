@@ -106,8 +106,7 @@ theorem fPolynomial_theta_add_C_mul {p : ℝ[X]} {n : ℕ}
         (X + 1) * fPolynomial n p.derivative :=
       fPolynomial_succ_of_natDegree_le hpder
     have hbase := fPolynomial_derivative hdeg
-    have hX : (X + 1 : ℝ[X]) ≠ 0 := by
-      simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
+    have hX : (X + 1 : ℝ[X]) ≠ 0 := by simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
     have hder : (X + 1) * (fPolynomial (n + 1) p).derivative =
         C ((n + 1 : ℕ) : ℝ) * fPolynomial (n + 1) p +
           fPolynomial n p.derivative := by

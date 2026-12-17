@@ -54,8 +54,7 @@ private theorem alternating_of_second_order {f : ℕ → ℝ} {a b c : ℝ}
     have hs := mul_pos hb (sq_pos_of_ne_zero hne)
     have ht := mul_pos_of_neg_of_neg hc ih
     have he := congrArg (fun x => x * f (n + 1)) (hrec n)
-    have hp : 0 < a * (f (n + 1) * f (n + 2)) := by
-      nlinarith only [hs, ht, he]
+    have hp : 0 < a * (f (n + 1) * f (n + 2)) := by nlinarith only [hs, ht, he]
     exact neg_of_mul_pos_right hp ha.le
 
 /-- Prism evaluations alternate strictly at the negative quadratic root. -/

@@ -499,8 +499,7 @@ theorem eq_jacobiCoefficientPolynomial_of_derivative_recurrence
       | zero => exact hone
       | succ n ih =>
           let r := jacobiCoefficientRecurrenceDen (n + 1) a b
-          have hnReal : (1 : ℝ) ≤ n + 1 := by
-            exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
+          have hnReal : (1 : ℝ) ≤ n + 1 := by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
           have hrpos : 0 < r := by
             dsimp only [r, jacobiCoefficientRecurrenceDen]
             norm_num only [Nat.cast_add, Nat.cast_one]

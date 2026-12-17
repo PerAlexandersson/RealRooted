@@ -410,13 +410,11 @@ theorem exists_imageProduct_double_nodes {m : ℕ} {U V : ℝ}
     apply (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr hnodes)
     rw [← imageQuadratic_sub, hquadratic_a, hquadratic_b]
     ring
-  have hfactor : xi * (1 - t a - t b) + V - U = 0 := by
-    linarith
+  have hfactor : xi * (1 - t a - t b) + V - U = 0 := by linarith
   have hcleared : xi * t a * (1 - t a) + U * (1 - t a) + V * t a = 0 := by
     unfold imageQuadratic at hquadratic_a
     linarith
-  have hproduct : xi * t a * t b + U = 0 := by
-    linear_combination hcleared - t a * hfactor
+  have hproduct : xi * t a * t b + U = 0 := by linear_combination hcleared - t a * hfactor
   have hcomplement : xi * (1 - t a) * (1 - t b) + V = 0 := by
     linear_combination hcleared + (1 - t a) * hfactor
   refine ⟨a, b, hab, hxi, ?_, ?_⟩ <;> linarith

@@ -280,8 +280,7 @@ private theorem charpoly_splits_of_complex_roots_real
   apply Polynomial.Splits.of_splits_map_of_injective
     (algebraMap ℝ ℂ).injective (IsAlgClosed.splits _)
   intro z hz
-  have hz' : z ∈ (A.map (algebraMap ℝ ℂ)).charpoly.roots := by
-    rwa [Matrix.charpoly_map]
+  have hz' : z ∈ (A.map (algebraMap ℝ ℂ)).charpoly.roots := by rwa [Matrix.charpoly_map]
   obtain ⟨r, hrz⟩ := hroots z hz'
   exact ⟨r, hrz⟩
 

@@ -99,8 +99,7 @@ private theorem base_cross {m : ℕ} {i j : Fin m} (hij : i ≤ j) :
   have hi : i.val + 1 ≤ m := Nat.succ_le_iff.mpr i.isLt
   have hj : j.val + 1 ≤ m := Nat.succ_le_iff.mpr j.isLt
   rw [Nat.cast_sub hi, Nat.cast_sub hj]
-  have hij_real : (i.val : ℝ) ≤ j.val := by
-    exact_mod_cast hij
+  have hij_real : (i.val : ℝ) ≤ j.val := by exact_mod_cast hij
   have hm_nonneg : 0 ≤ (m : ℝ) := by positivity
   norm_num [Nat.cast_add, Nat.cast_one] at ⊢
   have hproduct :
@@ -113,8 +112,7 @@ compatibility clauses, including the directed `XQ_i/Q_j` clause. -/
 theorem terminalPairMixReal_orderedCutCompatible_zero (m : ℕ) :
     OrderedCutCompatible (terminalPairMixReal m 0)
       (terminalXPairMixReal m 0) := by
-  have hm_pos (i : Fin m) : 0 < (m : ℝ) := by
-    exact_mod_cast Nat.zero_lt_of_lt i.isLt
+  have hm_pos (i : Fin m) : 0 < (m : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt i.isLt
   have hP_pos (i : Fin m) :
       HasPosLeadingCoeff (terminalPairMixReal m 0 i) := by
     rw [terminalPairMixReal_zero_closed]

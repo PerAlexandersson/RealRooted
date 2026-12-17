@@ -111,8 +111,7 @@ theorem isRealRootedIn_of_splits_derivProduct_affine (hw : w.natDegree ≤ 2)
   set G : ℝ[X] := X * (q * h) + C (c 1) * w * (C (m : ℝ) * h + q * derivative h) with hG
   set E : ℝ[X] := X * g + C (c 1) * w * derivative g with hEdef
   have hEDG : E = D * G := pencil_eq_mul_reduced hm hfactor (c 1)
-  have hgDF : g = D * F := by
-    rw [hfactor, hD, hF, ← mul_assoc, ← pow_succ, Nat.sub_add_cancel hm]
+  have hgDF : g = D * F := by rw [hfactor, hD, hF, ← mul_assoc, ← pow_succ, Nat.sub_add_cancel hm]
   have hE : E = derivProduct w c X g := by rw [derivProduct_X_left hc0]
   have hEne : E ≠ 0 := by
     rw [hE]
@@ -135,10 +134,8 @@ theorem isRealRootedIn_of_splits_derivProduct_affine (hw : w.natDegree ≤ 2)
   have hG0 : G ≠ 0 := by
     rintro hzero
     exact hEne (by rw [hEDG, hzero, mul_zero])
-  have hFdeg : g.natDegree = D.natDegree + F.natDegree := by
-    rw [← natDegree_mul hD0 hF0, ← hgDF]
-  have hGdeg : E.natDegree = D.natDegree + G.natDegree := by
-    rw [hEDG, natDegree_mul hD0 hG0]
+  have hFdeg : g.natDegree = D.natDegree + F.natDegree := by rw [← natDegree_mul hD0 hF0, ← hgDF]
+  have hGdeg : E.natDegree = D.natDegree + G.natDegree := by rw [hEDG, natDegree_mul hD0 hG0]
   have hsucc : G.natDegree = F.natDegree + 1 := by lia
   have hFlc : F.leadingCoeff = g.leadingCoeff := by
     have := congrArg leadingCoeff hgDF
@@ -171,8 +168,7 @@ theorem isRealRootedIn_of_splits_derivProduct_affine (hw : w.natDegree ≤ 2)
     rw [leadingCoeff_mul, leadingCoeff_C, hGlc, inv_mul_cancel₀ (mul_ne_zero hlc0 hkpos.ne')]
     exact one_pos
   have hab : 0 < (g.leadingCoeff)⁻¹ * (g.leadingCoeff * k)⁻¹ := by
-    have : (g.leadingCoeff)⁻¹ * (g.leadingCoeff * k)⁻¹ = (g.leadingCoeff ^ 2 * k)⁻¹ := by
-      field_simp
+    have : (g.leadingCoeff)⁻¹ * (g.leadingCoeff * k)⁻¹ = (g.leadingCoeff ^ 2 * k)⁻¹ := by field_simp
     rw [this]
     exact inv_pos.mpr (mul_pos (sq_pos_of_ne_zero hlc0) hkpos)
   exact weight_nonpos_of_reduced_pencil hc1 hm hheval hab hF hG hscaled hFpos hGpos

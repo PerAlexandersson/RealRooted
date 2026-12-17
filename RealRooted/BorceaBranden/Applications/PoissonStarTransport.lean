@@ -40,8 +40,7 @@ private theorem natDegree_starCTerm_le_sub {c : ℝ} {f g : ℝ[X]} {j : ℕ}
     have hg := natDegree_iterate_derivative g j
     have hCX : (C (c ^ j / (j.factorial : ℝ)) * X ^ j).natDegree ≤ j := by
       refine natDegree_mul_le.trans ?_
-      have hC : (C (c ^ j / (j.factorial : ℝ)) : ℝ[X]).natDegree ≤ 0 := by
-        simp
+      have hC : (C (c ^ j / (j.factorial : ℝ)) : ℝ[X]).natDegree ≤ 0 := by simp
       lia
     have hCXf :
         (C (c ^ j / (j.factorial : ℝ)) * X ^ j *
@@ -273,10 +272,8 @@ theorem strictInterl_package_starC_affine_of_pos {c a b : ℝ}
   have hL_eq : L = C b * X + C a := by
     dsimp [L]
     ring
-  have hLdeg : L.natDegree = 1 := by
-    rw [hL_eq, natDegree_linear hb.ne']
-  have hLlc : L.leadingCoeff = b := by
-    rw [hL_eq, leadingCoeff_linear hb.ne']
+  have hLdeg : L.natDegree = 1 := by rw [hL_eq, natDegree_linear hb.ne']
+  have hLlc : L.leadingCoeff = b := by rw [hL_eq, leadingCoeff_linear hb.ne']
   have hL0 : L ≠ 0 := by
     intro hzero
     have := congrArg natDegree hzero

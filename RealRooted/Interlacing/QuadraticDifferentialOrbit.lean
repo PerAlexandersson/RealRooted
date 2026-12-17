@@ -206,8 +206,7 @@ theorem IsQuadraticDifferentialOrbit.newtonSum_obstruction_eq
       n ^ 2 * (n - 1) / 12 *
         ((5 * ρ ^ 2 - 8) * n + 16 - 7 * ρ ^ 2 + 12 * ρ * γ) := by
   have hfirst := hP.neg_newtonSum_one_eq n
-  have hfirst' : newtonSum (P n) 1 = -quadraticOrbitFirstMoment ρ γ n := by
-    linarith
+  have hfirst' : newtonSum (P n) 1 = -quadraticOrbitFirstMoment ρ γ n := by linarith
   rw [hP.newtonSum_two_eq n, hfirst']
   simp only [quadraticOrbitFirstMoment, quadraticOrbitSecondMoment]
   ring

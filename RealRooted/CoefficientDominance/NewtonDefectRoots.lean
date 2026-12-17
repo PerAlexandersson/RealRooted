@@ -246,8 +246,7 @@ theorem defectConstant_le_leadingRatio
                 esym x n k ^ 2 := by field_simp
           _ ≤ (esym x n (k - 1) * esym x n (k + 1)) / esym x n k ^ 2 :=
             (div_le_div_iff_of_pos_right (sq_pos_of_pos hepos)).2 hquad_cross
-      have hhalf : 1 / 2 ≤ leadingRatio x n k := by
-        nlinarith [hbox.1]
+      have hhalf : 1 / 2 ≤ leadingRatio x n k := by nlinarith [hbox.1]
       have hsqrt : Real.sqrt (1 - 4 * localDefect x n k) ≤
           2 * leadingRatio x n k - 1 := by
         apply (Real.sqrt_le_left (by linarith)).2
@@ -271,8 +270,7 @@ private theorem rootParameter_eq_coefficientRatio_mul_leadingRatio
   have hei1 : esym x n (i + 1) ≠ 0 := ne_of_gt (esym_pos hpos hi)
   have hpi : topProd x i ≠ 0 := ne_of_gt (topProd_pos hpos i)
   have hxi : x i ≠ 0 := ne_of_gt (hpos i)
-  have hprod : topProd x (i + 1) = topProd x i * x i := by
-    simp only [topProd, prod_range_succ]
+  have hprod : topProd x (i + 1) = topProd x i * x i := by simp only [topProd, prod_range_succ]
   simp only [rootParameter, coefficientRatio, leadingRatio, hprod]
   field_simp
 

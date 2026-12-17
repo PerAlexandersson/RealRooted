@@ -139,8 +139,7 @@ lemma mulVec_eq_sub_one_smul_of_one_add_mulVec
     {A : Matrix n n ℝ} {r : ℝ} {v : n → ℝ}
     (h : (1 + A) *ᵥ v = r • v) :
     A *ᵥ v = (r - 1) • v := by
-  have h_exp : v + A *ᵥ v = r • v := by
-    simpa [add_mulVec, one_mulVec] using h
+  have h_exp : v + A *ᵥ v = r • v := by simpa [add_mulVec, one_mulVec] using h
   have : A *ᵥ v = r • v - v := eq_sub_of_add_eq' h_exp
   simpa [sub_smul, one_smul] using this
 
@@ -230,8 +229,7 @@ theorem uniqueness_of_positive_eigenvector_gen
   · -- 4a. (`z = 0`)  ⇒  `v = c • w`
     refine ⟨c, hc_pos, ?_⟩
     have h_v_eq : v = c • w := by
-      have : v - c • w = 0 := by
-        simpa [z] using hz_zero
+      have : v - c • w = 0 := by simpa [z] using hz_zero
       exact (sub_eq_zero.1 this)
     exact h_v_eq
   · -- 4b. (`z ≠ 0`)  ⇒  contradiction
@@ -337,10 +335,8 @@ theorem pft_primitive
   let v0 : n → ℝ := (∑ i, v_raw i)⁻¹ • v_raw
   have hv0_simplex : v0 ∈ RealRooted.standardSimplex ℝ n := by
     simpa [v0] using inv_sum_smul_mem_stdSimplex_of_pos hv_raw_pos
-  have hv0_pos : ∀ i, 0 < v0 i := by
-    simpa [v0] using inv_sum_smul_pos_of_pos hv_raw_pos
-  have hv0_eig : A *ᵥ v0 = r • v0 := by
-    simpa [v0] using inv_sum_smul_eigenvector hv_raw_eig
+  have hv0_pos : ∀ i, 0 < v0 i := by simpa [v0] using inv_sum_smul_pos_of_pos hv_raw_pos
+  have hv0_eig : A *ᵥ v0 = r • v0 := by simpa [v0] using inv_sum_smul_eigenvector hv_raw_eig
   refine ⟨⟨v0, hv0_simplex⟩, ?_, ?_⟩
   · exact ⟨r, hr_pos, hv0_eig⟩
   · intro w ⟨r', hr'_pos, hw_eig⟩

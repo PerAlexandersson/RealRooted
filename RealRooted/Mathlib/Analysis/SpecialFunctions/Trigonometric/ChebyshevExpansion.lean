@@ -39,10 +39,8 @@ theorem exists_eq_sum_C_mul_chebyshev_T {p : ℝ[X]} {n : ℕ} (hp : p.natDegree
   let b := S.basis hunit
   let d : ℕ → ℝ := b.repr p
   refine ⟨d, ?_⟩
-  have hp_mem : p ∈ degreeLE ℝ n := by
-    rwa [mem_degreeLE, ← natDegree_le_iff_degree_le]
-  have hp_span : p ∈ Submodule.span ℝ (S '' Set.Iic n) := by
-    rwa [S.span_degreeLE fun i _ ↦ hunit i]
+  have hp_mem : p ∈ degreeLE ℝ n := by rwa [mem_degreeLE, ← natDegree_le_iff_degree_le]
+  have hp_span : p ∈ Submodule.span ℝ (S '' Set.Iic n) := by rwa [S.span_degreeLE fun i _ ↦ hunit i]
   have hsupp_set : ↑(b.repr p).support ⊆ Set.Iic n := by
     apply b.repr_support_subset_of_mem_span
     simpa [b, Polynomial.Sequence.basis_eq_self] using hp_span

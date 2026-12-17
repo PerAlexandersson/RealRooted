@@ -50,8 +50,7 @@ private theorem companionRow_degree_pos_nonneg {c : ℕ → ℝ}
   have hn := (row_hasNonnegCoeffs hc n).eulerInsertionStep (c := 0) (by norm_num)
     (row_degree_pos c n).1.le
   rw [he] at hp hn
-  have hne : companionRow c n ≠ 0 := by
-    exact fun hz => hp.2.ne_zero (by rw [hz, mul_zero])
+  have hne : companionRow c n ≠ 0 := by exact fun hz => hp.2.ne_zero (by rw [hz, mul_zero])
   refine ⟨?_, ?_, ?_⟩
   · rw [natDegree_X_mul hne, (row_degree_pos c n).1] at hp
     lia

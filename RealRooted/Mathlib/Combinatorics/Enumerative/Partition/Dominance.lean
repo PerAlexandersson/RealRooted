@@ -251,8 +251,7 @@ theorem sum_min_part_fin_eq_sum_min_parts {n q : ℕ}
       symm
       apply Finset.sum_subset hsub
       intro i _ hi
-      have hle : Y.colLen 0 ≤ i := by
-        simpa using hi
+      have hle : Y.colLen 0 ≤ i := by simpa using hi
       have hirow : Y.rowLen i = 0 := by
         apply Nat.eq_zero_of_not_pos
         intro hpos
@@ -323,8 +322,7 @@ private theorem conjugate_le_conjugate_of_le {n : ℕ}
           (topRows_subset_rectangle_union_right M r k)
         _ ≤ #rect + #rightM := Finset.card_union_le rect rightM
         _ = r * k + #rightM := by simp [rect]
-    have hright : #rightL ≤ #rightM := by
-      lia
+    have hright : #rightL ≤ #rightM := by lia
     have hMsplit := Finset.card_filter_add_card_filter_not
       (s := M.cells) (fun c => c.2 < k)
     have hLsplit := Finset.card_filter_add_card_filter_not

@@ -519,8 +519,7 @@ theorem intervalDifferentialStep_strictInterl
       HasPosLeadingCoeff
         (intervalDifferentialStep alpha beta rho kappa L U xi p) ∧
       StrictInterl p (intervalDifferentialStep alpha beta rho kappa L U xi p) := by
-  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by
-    nlinarith [mul_pos hrho htop]
+  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by nlinarith [mul_pos hrho htop]
   have hpack := intervalRawStep_degree_eq_and_leadingCoeff_pos
     (b := rho * beta - xi) (L := L) (U := U) htop' hp
   exact ⟨hpack.1, hpack.2,
@@ -540,8 +539,7 @@ theorem intervalDifferentialStep_rootMultiplicity
       (intervalDifferentialStep alpha beta rho kappa L U xi p).rootMultiplicity U =
         if xi = rho * (alpha * U + beta + kappa * (U - L) * p.rootMultiplicity U)
           then p.rootMultiplicity U + 1 else p.rootMultiplicity U := by
-  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by
-    nlinarith [mul_pos hrho htop]
+  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by nlinarith [mul_pos hrho htop]
   have hk := mul_pos hrho hkappa
   constructor
   · refine (intervalRawStep_rootMultiplicity_eq (b := rho * beta - xi) (e := L) (o := U) hk
@@ -579,8 +577,7 @@ theorem intervalDifferentialStep_closed
     htop hp hs hroots
   have hmult := intervalDifferentialStep_rootMultiplicity (beta := beta) (xi := xi) hrho hkappa
     htop hp hs hroots
-  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by
-    nlinarith [mul_pos hrho htop]
+  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by nlinarith [mul_pos hrho htop]
   have hk := mul_pos hrho hkappa
   have hlower := intervalRawStep_roots_ge_iff (b := rho * beta - xi) hk htop' hp hs hroots
   have hupper := intervalRawStep_roots_le_iff (b := rho * beta - xi) hk htop' hp hs hroots
@@ -647,8 +644,7 @@ private theorem rayBasisMap_prod_package
       have ih' := ih (fun r hr => hs r (Multiset.mem_cons_of_mem hr))
       let q := rayBasisMap a b kappa h g (s.map (X - C ·)).prod
       have hq : IsRealRootedIn (Set.Iic h) q := ih'.1
-      have hmult : g.rootMultiplicity h ≤ q.rootMultiplicity h := by
-        simpa only [q] using ih'.2
+      have hmult : g.rootMultiplicity h ≤ q.rootMultiplicity h := by simpa only [q] using ih'.2
       have hrho : rho ≤ a + b * h + kappa * q.rootMultiplicity h := by
         have hmult_real : (g.rootMultiplicity h : ℝ) ≤ q.rootMultiplicity h := by
           exact_mod_cast hmult
@@ -698,8 +694,7 @@ theorem rayBasisMap_maps_realRootedIn_iff
       (fun r hr => hg.2.2 r hr)
     have hroot : ∀ r ∈ (rayDifferentialStep a b kappa h rho g).roots, r ≤ h := by
       intro r hr
-      have hr' : r ∈ (rayBasisMap a b kappa h g p).roots := by
-        simpa only [hlinear] using hr
+      have hr' : r ∈ (rayBasisMap a b kappa h g p).roots := by simpa only [hlinear] using hr
       have hh := himage.2.2 r hr'
       change r ≤ h at hh
       exact hh

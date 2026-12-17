@@ -478,8 +478,7 @@ theorem natDegree_multishiftDifferentialRecurrence
   have hfdeg : f.natDegree = p.natDegree :=
     natDegree_applyAsDifferentialOperator_of_coeff_zero_eq_one
       (coeff_zero_multishiftDifferentialSymbol N s) hp0
-  have hleft : (X * f).natDegree = p.natDegree + 1 := by
-    rw [Polynomial.natDegree_X_mul hf0, hfdeg]
+  have hleft : (X * f).natDegree = p.natDegree + 1 := by rw [Polynomial.natDegree_X_mul hf0, hfdeg]
   have hright : (∑ i, g i).natDegree ≤ p.natDegree := by
     apply Polynomial.natDegree_sum_le_of_forall_le
     intro i _

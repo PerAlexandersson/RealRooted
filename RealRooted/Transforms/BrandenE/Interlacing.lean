@@ -169,8 +169,7 @@ theorem brandenE_strictInterl_rootPolynomial_cons_move
     have hp_deg_pos : 1 ≤ s.card := Multiset.card_pos.mpr hs0
     have hp_lo : ∀ r ∈ p.roots, (-1 : ℝ) ≤ r :=
       brandenE_rootPolynomial_roots_ge_neg_one s hs
-    have hp_hi : ∀ r ∈ p.roots, r ≤ 0 := by
-      exact fun r hr => hp_pf.roots_nonpos r hr
+    have hp_hi : ∀ r ∈ p.roots, r ≤ 0 := by exact fun r hr => hp_pf.roots_nonpos r hr
     have hpF : StrictInterl p F := by
       exact brandenEulerStep_strictInterl hp_splits hp_pos hp_deg hp_deg_pos hp_lo hp_hi
     have hF_degree_pos := brandenEulerStep_degree_pos (r := -u) hp_pos hp_deg

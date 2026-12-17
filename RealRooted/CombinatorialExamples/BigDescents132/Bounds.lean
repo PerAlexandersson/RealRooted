@@ -617,8 +617,7 @@ theorem ireal_eq_tan_sub (n : ℕ) (σ : ℝ) :
       exact mul_ne_zero (pow_pos h1y (n + 2)).ne' hsr.ne'
   have hcomp := intervalIntegral.integral_comp_mul_deriv' hderiv hderiv_cont hgY_cont
   have h0 : ψ 0 = 0 := by dsimp only [ψ]; simp
-  have h1 : ψ φm = fym σ := by
-    dsimp only [ψ, φm]; rw [Real.tan_arctan, Real.sq_sqrt (fym_pos σ).le]
+  have h1 : ψ φm = fym σ := by dsimp only [ψ, φm]; rw [Real.tan_arctan, Real.sq_sqrt (fym_pos σ).le]
   rw [h0, h1] at hcomp
   rw [← hcomp]
   refine intervalIntegral.integral_congr fun φ hφ => ?_

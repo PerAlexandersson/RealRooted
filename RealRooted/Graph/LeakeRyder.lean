@@ -102,8 +102,7 @@ theorem indepPolyOn_claw_obstruction
     (hind : G.IsNIndepSet 3 s) :
     indepPolyOn G (insert v s) =
       1 + 4 * X + 3 * X ^ 2 + X ^ 3 := by
-  have hv : v ∉ s := by
-    exact fun hvs => (G.loopless.irrefl v) (hneigh v hvs)
+  have hv : v ∉ s := by exact fun hvs => (G.loopless.irrefl v) (hneigh v hvs)
   have hfilter : s.filter (fun w => ¬ G.Adj v w) = ∅ := by
     apply Finset.filter_eq_empty_iff.mpr
     intro w hw

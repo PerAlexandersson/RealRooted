@@ -119,8 +119,7 @@ theorem reflect_chowPolynomial_succ (A : LowerTriangularMatrix R)
     simpa [P] using
       LowerTriangularMatrix.sum_C_mul_range_succ_eq_fin_sum_add A (hdiag (n + 1))
         (chowDerangement A)
-  have hd : chowDerangement A (n + 1) = X * S := by
-    rw [chowDerangement_succ]
+  have hd : chowDerangement A (n + 1) = X * S := by rw [chowDerangement_succ]
   have hS : (X - 1) * S = P.reflect n - P :=
     X_sub_one_mul_chowS n P hPdegree
   have hreflectP : P.reflect n = P + (X - 1) * S := by

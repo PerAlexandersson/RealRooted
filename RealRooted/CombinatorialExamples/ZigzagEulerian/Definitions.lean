@@ -95,8 +95,7 @@ theorem zigzagWitness_isUpDown (n : ℕ) : IsUpDown (zigzagWitness n) := by
     · have hodd : j.val % 2 ≠ 0 := by lia
       by_cases hnext : j.val + 1 < n <;>
         simp [zigzagValue, hzero, heven, hodd, hnext] <;> lia
-  · have hpar : ¬Even i.val := by
-      exact fun h => heven (Nat.even_iff.mp h)
+  · have hpar : ¬Even i.val := by exact fun h => heven (Nat.even_iff.mp h)
     simp only [hpar, ↓reduceIte]
     have hzero : i.val ≠ 0 := by lia
     have hnext : i.val + 1 < n := by lia

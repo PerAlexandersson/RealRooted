@@ -34,8 +34,7 @@ def bernsteinCoeff (p : ℝ[X]) (n i : ℕ) : ℝ :=
 private lemma X_pow_eq_sum_bernsteinPolynomial (n k : ℕ) (hk : k ≤ n) :
     (X : ℝ[X]) ^ k = ∑ i ∈ range (n + 1),
       C ((i.choose k : ℝ) / (n.choose k : ℝ)) * bernsteinPolynomial ℝ n i := by
-  have hnk : (n.choose k : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.choose_pos hk).ne'
+  have hnk : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
   have h1 : (X : ℝ[X]) ^ k = X ^ k * (X + (1 - X)) ^ (n - k) := by simp
   rw [h1, add_pow, mul_sum]
   have hr : n + 1 = k + (n - k + 1) := by lia
@@ -137,8 +136,7 @@ private lemma choose_ratio_bound (n i k : ℕ) (hn : 0 < n) (hi : i ≤ n) (hk :
         rw [Nat.choose_succ_right_eq]
       push_cast [Nat.cast_sub (by lia : k ≤ i), Nat.cast_sub hkn] at e1 e2
       have hd : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hkn
-      have hb : (0 : ℝ) < n.choose (k + 1) := by
-        exact_mod_cast Nat.choose_pos hkn'
+      have hb : (0 : ℝ) < n.choose (k + 1) := by exact_mod_cast Nat.choose_pos hkn'
       have hnk : (0 : ℝ) < (n : ℝ) - k := by
         have : (k : ℝ) + 1 ≤ n := by exact_mod_cast hkn'
         linarith

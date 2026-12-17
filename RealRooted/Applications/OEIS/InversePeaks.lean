@@ -122,8 +122,7 @@ theorem inversePeakEulerian_coeff_support :
           have hkprev : k ≤ (n + 2) / 2 :=
             (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr (by lia)
           have hfactor : 0 < (n : ℝ) + 2 - 2 * k := by
-            have hmulReal : (((k + 1) * 2 : ℕ) : ℝ) ≤ (n + 3 : ℕ) := by
-              exact_mod_cast hmul
+            have hmulReal : (((k + 1) * 2 : ℕ) : ℝ) ≤ (n + 3 : ℕ) := by exact_mod_cast hmul
             push_cast at hmulReal
             linarith
           have hfirst :
@@ -161,8 +160,7 @@ theorem inversePeakEulerian_coeff_support :
               (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mp hk
             have heq : (n : ℝ) + 2 - 2 * k = 0 := by
               have heqNat : k * 2 = n + 2 := by lia
-              have heqReal : ((k * 2 : ℕ) : ℝ) = (n + 2 : ℕ) := by
-                exact_mod_cast heqNat
+              have heqReal : ((k * 2 : ℕ) : ℝ) = (n + 2 : ℕ) := by exact_mod_cast heqNat
               push_cast at heqReal
               linarith
             rw [heq]

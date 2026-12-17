@@ -386,8 +386,7 @@ theorem not_preservesPF_X {c : ℝ} (hc : c < 0) :
   intro hpres
   have hcoeff := (hpres X isPFPolynomial_X).hasNonnegCoeffs 1
   rw [starC_X_X] at hcoeff
-  have hc_nonneg : 0 ≤ c := by
-    simpa [coeff_add, coeff_C_mul, coeff_X_pow] using hcoeff
+  have hc_nonneg : 0 ≤ c := by simpa [coeff_add, coeff_C_mul, coeff_X_pow] using hcoeff
   exact (not_lt_of_ge hc_nonneg) hc
 
 /-- On a monomial test input, a fixed affine factor has exactly two
@@ -418,8 +417,7 @@ theorem starC_X_pow_eq_X_pow_mul (c : ℝ) (f : ℝ[X]) (N : ℕ)
   simp only [Finset.mem_range] at hj
   have hjN : j ≤ N := (Nat.le_of_lt_succ hj).trans hN
   rw [iterate_derivative_X_pow_eq_C_mul]
-  have hpow : (X : ℝ[X]) ^ j * X ^ (N - j) = X ^ N := by
-    rw [← pow_add, Nat.add_sub_of_le hjN]
+  have hpow : (X : ℝ[X]) ^ j * X ^ (N - j) = X ^ N := by rw [← pow_add, Nat.add_sub_of_le hjN]
   calc
     C (c ^ j / (j.factorial : ℝ)) * X ^ j * (derivative^[j]) f *
           (C (N.descFactorial j : ℝ) * X ^ (N - j)) =
@@ -482,8 +480,7 @@ theorem not_preservesPF_affine_of_neg {c b : ℝ} (hc : c < 0) (hb : 0 < b)
   obtain ⟨N, hN⟩ := exists_nat_gt (a / (-(c * b)))
   have hscaled := mul_lt_mul_of_pos_right hN hden
   rw [div_mul_cancel₀ a hden.ne'] at hscaled
-  have hnegative : a + c * b * N < 0 := by
-    nlinarith
+  have hnegative : a + c * b * N < 0 := by nlinarith
   have hpow : IsPFPolynomial ((X : ℝ[X]) ^ N) := isPFPolynomial_X.pow N
   have hcoeff := (hpres (X ^ N) hpow).hasNonnegCoeffs N
   rw [starC_affine_X_pow] at hcoeff

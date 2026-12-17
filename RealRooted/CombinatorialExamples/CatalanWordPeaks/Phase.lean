@@ -125,8 +125,7 @@ theorem checkpointPhase_interior {n : ℕ} {θ : ℝ} (hn : 150 ≤ n)
   have hmR : 2 * ((((n - 1) / 2 : ℕ) : ℝ)) + 1 ≤ (n : ℝ) := by exact_mod_cast hm
   have hlast' : (n : ℝ) * θ - phaseCorrection θ ≤ ((n : ℝ) / 2 - 3 / 2) * π :=
     hlast.trans (mul_le_mul_of_nonneg_right (by linarith) pi_pos.le)
-  have hΔn : (25 / 8 : ℝ) ≤ (n : ℝ) * (π / 2 - θ) := by
-    nlinarith [pi_gt_three]
+  have hΔn : (25 / 8 : ℝ) ≤ (n : ℝ) * (π / 2 - θ) := by nlinarith [pi_gt_three]
   have hc := radial_sine_bound hn (a := 25 / 8) (by constructor <;> norm_num)
     (by linarith [hθ.1]) hΔn
   have hs := radial_sine_bound hn (a := 9 / 4) (by constructor <;> norm_num) hθ.2 hθn

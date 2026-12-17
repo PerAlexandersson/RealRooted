@@ -329,8 +329,7 @@ theorem sum_properInsertionCuts {m : ℕ} (a : Data (m + 1))
   simp only [not_true_eq_false, ite_false, add_zero]
   apply Finset.sum_congr rfl
   intro k hk
-  have hklt : k < a.width (Fin.last m) := by
-    simpa using Finset.mem_range.mp hk
+  have hklt : k < a.width (Fin.last m) := by simpa using Finset.mem_range.mp hk
   simp [hklt, Nat.ne_of_lt hklt]
 
 /-- Inserting the final, largest-labelled vertex adds one ascent for each
@@ -481,8 +480,7 @@ theorem extendOrientation_sinkCount_of_fullCut_of_hasSink {m : ℕ}
   obtain ⟨x, hxK, hxSink⟩ := hhasSink
   rw [a.extendOrientation_sinkCount_of_fullCut O cut hfull,
     Graph.Orientation.sinkCount]
-  have hxmem : x ∈ O.sinks := by
-    simpa only [Graph.Orientation.mem_sinks] using hxSink
+  have hxmem : x ∈ O.sinks := by simpa only [Graph.Orientation.mem_sinks] using hxSink
   rw [show O.sinks.filter (fun y ↦ y ∉ a.lastEarlierNeighbors) =
       O.sinks.erase x by
     ext y
@@ -538,8 +536,7 @@ theorem sum_extensionMonomials {m : ℕ} (a : Data (m + 1))
     rw [qNat, Finset.sum_fin_eq_sum_range]
     apply Finset.sum_congr rfl
     intro k hk
-    have hklt : k < a.width (Fin.last m) := by
-      simpa using Finset.mem_range.mp hk
+    have hklt : k < a.width (Fin.last m) := by simpa using Finset.mem_range.mp hk
     simp [hklt]
   rw [← e.symm.sum_comp, Fin.sum_univ_castSucc]
   have hproperSum :

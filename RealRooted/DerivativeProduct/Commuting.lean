@@ -594,8 +594,7 @@ theorem normalForm_kernel_eq_brandenE {F : ℝ[X]} {c : ℝ} {v : ℝ[X]}
   refine ⟨hc, ?_⟩
   have hx := congrArg (fun A : Module.End ℝ ℝ[X] => A X) hF
   rw [aeval_apply_X, normalForm_X, ← hc] at hx
-  have hn : (X + 1 : ℝ[X]) ≠ 0 := by
-    simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero
+  have hn : (X + 1 : ℝ[X]) ≠ 0 := by simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero
   apply mul_left_cancel₀ hn
   linear_combination -hx
 

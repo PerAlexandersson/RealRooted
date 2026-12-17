@@ -142,8 +142,7 @@ def negativeDelayRows : ℕ → ℝ[X]
 
 example : True := by
   fail_if_success
-    have _ (n : ℕ) : (negativeDelayRows n).Splits := by
-      rr_row_splits
+    have _ (n : ℕ) : (negativeDelayRows n).Splits := by rr_row_splits
   trivial
 
 example : True := by

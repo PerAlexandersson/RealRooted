@@ -40,8 +40,7 @@ theorem isHurwitzStable_of_classicalHurwitzMatrix_isTotallyNonneg_of_coeff_one_e
     simpa [Nat.mul_comm] using hodd n
   have hreconstruct : oddEvenPolynomial 0 q = p := by
     simpa [q, hoddContract] using oddEvenPolynomial_contract_divX_contract p
-  have hqcoeffZero : q.coeff 0 = p.coeff 0 := by
-    simp [q, Polynomial.coeff_contract]
+  have hqcoeffZero : q.coeff 0 = p.coeff 0 := by simp [q, Polynomial.coeff_contract]
   have hqne : q ≠ 0 := by
     intro hq
     rw [hq, coeff_zero] at hqcoeffZero

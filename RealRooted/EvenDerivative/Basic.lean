@@ -89,8 +89,7 @@ theorem evenDerivativeOperator_X_pow (N : ℕ) :
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' : 2 * k ≤ N := by simp only [Finset.mem_range] at hk; lia
   rw [iterate_derivative_X_pow_eq_smul, smul_eq_C_mul, C_mul]
-  have : (X : ℝ[X]) ^ k * X ^ (N - 2 * k) = X ^ (N - k) := by
-    rw [← pow_add]; congr 1; lia
+  have : (X : ℝ[X]) ^ k * X ^ (N - 2 * k) = X ^ (N - k) := by rw [← pow_add]; congr 1; lia
   rw [← this]
   ring
 
@@ -106,11 +105,9 @@ theorem evenDerivativeOperator_X_pow_comp (N : ℕ) :
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' : 2 * k ≤ N := by simp only [Finset.mem_range] at hk; lia
   have h1 : (-1 : ℝ) ^ (N - k) = (-1) ^ N * (-1) ^ k := by
-    have : (-1 : ℝ) ^ N = (-1) ^ (N - k) * (-1) ^ k := by
-      rw [← pow_add]; congr 1; lia
+    have : (-1 : ℝ) ^ N = (-1) ^ (N - k) * (-1) ^ k := by rw [← pow_add]; congr 1; lia
     rw [this]; ring_nf; simp [mul_comm k 2]
-  have h2 : (X : ℝ[X]) ^ N * X ^ (N - 2 * k) = X ^ (2 * (N - k)) := by
-    rw [← pow_add]; congr 1; lia
+  have h2 : (X : ℝ[X]) ^ N * X ^ (N - 2 * k) = X ^ (2 * (N - k)) := by rw [← pow_add]; congr 1; lia
   have h3 : ((-(X ^ 2)) : ℝ[X]) ^ (N - k) = C ((-1) ^ (N - k)) * X ^ (2 * (N - k)) := by
     rw [show (-(X ^ 2) : ℝ[X]) = C (-1) * X ^ 2 by simp, mul_pow, ← C_pow, ← pow_mul]
   simp only [mul_comp, C_comp, pow_comp, X_comp, h3, h1]
@@ -138,8 +135,7 @@ private theorem degree_evenDerivativeOperator_sub_lt (hc : c 0 = 1) {f : ℝ[X]}
   have hle := evenDerivativeOperator_sub_natDegree_le c f
   rw [hc, C_1, one_mul] at hle
   by_cases hn : f.natDegree = 0
-  · have h0 : evenDerivativeOperator c f - f = 0 := by
-      rw [evenDerivativeOperator, hn]; simp [hc]
+  · have h0 : evenDerivativeOperator c f - f = 0 := by rw [evenDerivativeOperator, hn]; simp [hc]
     rw [h0, degree_zero]
     exact bot_lt_iff_ne_bot.2 (by simpa using hf)
   · exact degree_lt_degree (by lia)

@@ -44,8 +44,7 @@ theorem eval_mul_neg_of_alternating {F : ℝ[X]} {Pts : List ℝ}
     lia
   rw [hl1, pow_succ] at h1
   rw [hl2] at h2
-  have hsq : (-1 : ℝ) ^ rest.length * (-1 : ℝ) ^ rest.length = 1 := by
-    simp [← pow_add]
+  have hsq : (-1 : ℝ) ^ rest.length * (-1 : ℝ) ^ rest.length = 1 := by simp [← pow_add]
   have hprod := mul_pos h1 h2
   have : (-1 : ℝ) ^ rest.length * -1 * F.eval r₁ * ((-1 : ℝ) ^ rest.length * F.eval r₂) =
       -(F.eval r₁ * F.eval r₂) *

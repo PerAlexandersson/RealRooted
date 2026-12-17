@@ -162,8 +162,7 @@ theorem eq_of_isChainSorted_of_forall_perm {n : ℕ} (L : List (List (Fin n)))
     map_eq_of_perm_of_pairwise l f g (hperm l hlL) (hf l hlL) (hg l hlL)
   have hidx : l.idxOf i < l.length := l.idxOf_lt_length_of_mem hmem
   have hidxf : l.idxOf i < (l.map f).length := by simpa using hidx
-  have hidxg : l.idxOf i < (l.map g).length := by
-    rwa [← hmap]
+  have hidxg : l.idxOf i < (l.map g).length := by rwa [← hmap]
   have hget := congrArg (fun v => v.getD (l.idxOf i) (f i)) hmap
   rw [List.getD_eq_getElem _ _ hidxf, List.getD_eq_getElem _ _ hidxg] at hget
   simpa only [List.getElem_map, List.getElem_idxOf hidx] using hget

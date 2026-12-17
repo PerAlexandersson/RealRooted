@@ -166,8 +166,7 @@ theorem splits_of_sign_changes_with_left_endpoint {p : ℝ[X]} {d : ℕ}
         rw [← pow_mul]
         simp
       have hprod := mul_pos hRsign (neg_pos.mpr hfirst)
-      have hss : (-1 : ℝ) ^ d * (-1 : ℝ) ^ d = 1 := by
-        simpa [pow_two] using hs
+      have hss : (-1 : ℝ) ^ d * (-1 : ℝ) ^ d = 1 := by simpa [pow_two] using hs
       have heq :
           ((-1 : ℝ) ^ d * p.eval R) *
               (-((-1 : ℝ) ^ d * p.eval (r ⟨0, hd⟩))) =
@@ -220,16 +219,14 @@ theorem splits_of_normalized_alternating_approx
   rcases Nat.even_or_odd d with heven | hodd
   · let q := p.comp (-X)
     let r : Fin d → ℝ := fun i => -x i
-    have hq0 : q ≠ 0 := by
-      exact fun hq => hp (Polynomial.comp_neg_X_eq_zero_iff.mp hq)
+    have hq0 : q ≠ 0 := by exact fun hq => hp (Polynomial.comp_neg_X_eq_zero_iff.mp hq)
     have hqdeg : q.natDegree = d := by
       simp only [q, Polynomial.natDegree_comp, hdeg, natDegree_neg, natDegree_X,
         mul_one]
     have hqlc : 0 < q.leadingCoeff := by
       simpa only [q, Polynomial.comp_neg_X_leadingCoeff_eq, hdeg,
         heven.neg_one_pow, one_mul] using hlc
-    have hr : StrictMono r := by
-      exact fun i j hij => neg_lt_neg (hx hij)
+    have hr : StrictMono r := by exact fun i j hij => neg_lt_neg (hx hij)
     have hqsplit : q.Splits := by
       apply splits_of_sign_changes_with_left_endpoint hd hq0 hqdeg hqlc r hr
       · have hzero := hpos (⟨0, hd⟩ : Fin d)

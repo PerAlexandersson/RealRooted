@@ -34,8 +34,7 @@ The dilation may have either sign or vanish. -/
 theorem comp_affine_eq_touchard {θ : ℝ} (hθ : θ ≠ 0) (a r : ℝ) (p : ℝ[X]) :
     (derivProductPowMap (C (θ * a) * (X - C r)) (assocCoeff θ⁻¹ 0) X p).comp
       (C a * X + C r) = basisTransform touchard (p.comp (C a * X + C r)) := by
-  have hscalar : C θ⁻¹ * C (θ * a) = (C a : ℝ[X]) := by
-    rw [← C_mul, inv_mul_cancel_left₀ hθ]
+  have hscalar : C θ⁻¹ * C (θ * a) = (C a : ℝ[X]) := by rw [← C_mul, inv_mul_cancel_left₀ hθ]
   have hrow : ∀ n : ℕ,
       (derivProductPow (C (θ * a) * (X - C r)) (assocCoeff θ⁻¹ 0) X n).comp
         (C a * X + C r) = basisTransform touchard ((C a * X + C r) ^ n) := by

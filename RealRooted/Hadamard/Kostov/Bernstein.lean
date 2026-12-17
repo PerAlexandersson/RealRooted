@@ -167,8 +167,7 @@ lemma bernOp_deg (n : ℕ) (hn : n ≠ 0) (m : ℕ) (G : ℝ[X]) (hG : G.natDegr
   induction m generalizing G with
   | zero =>
     refine bernOp_deg_step n 0 hn (fun r hr hr0 => ?_) G hG
-    have : r = 0 := by
-      rw [eq_C_of_natDegree_le_zero hr, hr0, map_zero]
+    have : r = 0 := by rw [eq_C_of_natDegree_le_zero hr, hr0, map_zero]
     simp [this]
   | succ m ih =>
     refine bernOp_deg_step n (m + 1) hn (fun r hr hr0 => ?_) G hG
@@ -402,8 +401,7 @@ lemma eigen_unique (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) (G₁ G₂ : ℝ[X
   by_contra hne
   set D : ℝ[X] := G₂ - c • G₁ with hD
   have hD0 : D ≠ 0 := sub_ne_zero.mpr hne
-  have hDe : bernOp n D = mu n m • D := by
-    rw [hD, map_sub, map_smul, hG₁, hG₂]; module
+  have hDe : bernOp n D = mu n m • D := by rw [hD, map_sub, map_smul, hG₁, hG₂]; module
   have hDd : D.natDegree ≤ n :=
     (natDegree_sub_le _ _).trans (max_le hd2 ((natDegree_smul_le _ _).trans hd1))
   have eD := hdeg D hD0 hDd hDe

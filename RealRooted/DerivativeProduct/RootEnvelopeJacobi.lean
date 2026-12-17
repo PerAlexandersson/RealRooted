@@ -111,8 +111,7 @@ including constant inputs. In classical notation it is
 theorem betaProduct_one_X_add_one_pow {r M : ℕ} (hrM : r ≤ M) :
     betaProduct 1 ((X + 1) ^ r) ((X + 1) ^ M) =
       (X + 1) ^ M * (shiftedJacobi r 0 (M - r : ℕ)).comp (-X) := by
-  have hd : ((X + 1 : ℝ[X]) ^ r).natDegree = r := by
-    simp
+  have hd : ((X + 1 : ℝ[X]) ^ r).natDegree = r := by simp
   have hder (n k : ℕ) :
       (derivative^[k]) ((X + 1 : ℝ[X]) ^ n) =
         C (n.descFactorial k : ℝ) * (X + 1) ^ (n - k) := by

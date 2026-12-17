@@ -239,8 +239,7 @@ private lemma coeff_succ_lt_coeff_bernPoly (w : ι → ℝ) (s : Finset ι)
   have h3 : ((s.card : ℝ) - ∑ i ∈ s, w i) * (bernPoly w s).coeff (k + 1) =
       ∑ i ∈ s, (1 - w i) * ((1 - w i) * (bernPoly w (s.erase i)).coeff (k + 1) +
         w i * (bernPoly w (s.erase i)).coeff k) := by
-    have hc : (s.card : ℝ) - ∑ i ∈ s, w i = ∑ i ∈ s, (1 - w i) := by
-      simp [sum_sub_distrib]
+    have hc : (s.card : ℝ) - ∑ i ∈ s, w i = ∑ i ∈ s, (1 - w i) := by simp [sum_sub_distrib]
     rw [hc, sum_mul]
     exact sum_congr rfl fun i hi => by rw [bernPoly_erase w hi, coeff_bernFactor_mul_succ]
   have h4 : ((s.card : ℝ) - k) * (bernPoly w s).coeff k -

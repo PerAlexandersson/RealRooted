@@ -39,8 +39,7 @@ private theorem nat_pole_norm_lower {R : ℝ} (hR₀ : 0 ≤ R)
     {z : ℂ} (hz : ‖z‖ < R) (n : ℕ) :
     (1 - R) * ((n : ℝ) + 1) ≤ ‖z - ((n : ℂ) + 1)‖ ∧
       (1 - R) * ((n : ℝ) + 1) ≤ ‖z + ((n : ℂ) + 1)‖ := by
-  have hnorm : ‖(n : ℂ) + 1‖ = (n : ℝ) + 1 := by
-    norm_cast
+  have hnorm : ‖(n : ℂ) + 1‖ = (n : ℝ) + 1 := by norm_cast
   have hsub := norm_sub_norm_le ((n : ℂ) + 1) z
   have hadd := norm_sub_norm_le ((n : ℂ) + 1) (-z)
   rw [hnorm, norm_sub_rev] at hsub

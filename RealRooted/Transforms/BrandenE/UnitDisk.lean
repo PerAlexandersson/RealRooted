@@ -90,8 +90,7 @@ private theorem spectral_interior (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : IntervalSi
             simp only [Complex.sq_norm, Complex.normSq_apply, map_add, map_mul, map_pow, C_ofNat]
             ring
           rw [he] at hfac
-          have hd : ((X - C z.re) ^ 2 + C (z.im ^ 2)).natDegree = 2 := by
-            compute_degree; norm_num
+          have hd : ((X - C z.re) ^ 2 + C (z.im ^ 2)).natDegree = 2 := by compute_degree; norm_num
           refine ⟨_, B, hfac, ne_zero_of_natDegree_gt (p := (X - C z.re) ^ 2 + C (z.im ^ 2))
               (n := 0) (by rw [hd]; norm_num),
             right_ne_zero_of_mul (hfac ▸ hQ), by rw [hd]; norm_num, ?_⟩

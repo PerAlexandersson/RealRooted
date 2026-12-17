@@ -721,8 +721,7 @@ private theorem morrisElementary_sub_msymm_mem_lowerSpan
     apply Submodule.subset_span
     refine ⟨⟨mu, hlen⟩, ?_, rfl⟩
     exact Nat.Partition.mem_erase_dominanceDownset.mp hmu
-  · have hcard : Fintype.card (Fin q) < mu.parts.card := by
-      simpa using Nat.lt_of_not_ge hlen
+  · have hcard : Fintype.card (Fin q) < mu.parts.card := by simpa using Nat.lt_of_not_ge hlen
     simp [msymm_eq_zero_of_card_lt mu hcard]
 
 private theorem msymm_sub_morrisElementary_mem_lowerSpan

@@ -71,8 +71,7 @@ private theorem zigzagRootProduct_laguerre (roots : List ℝ) :
   | cons r roots ih =>
     let v : ℝ[X] := X - C r
     let F : ℝ[X] := zigzagRootProduct roots
-    have hder : (v * F).derivative = F + v * F.derivative := by
-      simp [v, derivative_mul]
+    have hder : (v * F).derivative = F + v * F.derivative := by simp [v, derivative_mul]
     have hv : v.derivative = 1 := by simp [v]
     have hderder : (v * F).derivative.derivative =
         C 2 * F.derivative + v * F.derivative.derivative := by

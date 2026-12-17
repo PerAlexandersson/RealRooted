@@ -785,8 +785,7 @@ theorem base_case {q : MvPolynomial (Fin n) ℝ} (hq : Stable q) (i : Fin n)
     ⟨0, h0q2, by simp⟩
   have hcoeffF : ∀ γ, F.coeff γ = if Finsupp.weight w γ = 0 then q2.coeff γ else 0 := by
     intro γ; rw [hF, coeff_weightedHomogeneousComponent]
-  have hγsne : γs ≠ 0 := by
-    intro h; have := hγsi; simp [h] at this
+  have hγsne : γs ≠ 0 := by intro h; have := hγsi; simp [h] at this
   by_contra hcon
   have hsmall : γs i + b γs ≥ 3 := by
     by_contra hlt

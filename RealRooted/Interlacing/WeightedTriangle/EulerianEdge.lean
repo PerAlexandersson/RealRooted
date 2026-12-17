@@ -445,8 +445,7 @@ private theorem step_one (H : EulerianEdge a b u c w) (L : Level a b u c w n R) 
   have hUneg := L.neg_of_between hUR hUn ht
   have hbu : 0 ≤ (0 - u (n + 3)) * U t :=
     mul_nonneg_of_nonpos_of_nonpos (by linarith [H.u_pos (n + 3)]) hUneg.le
-  have hfac : 0 < a (n + 3) + (0 - u (n + 3)) * U t := by
-    linarith [H.a_pos (n + 3)]
+  have hfac : 0 < a (n + 3) + (0 - u (n + 3)) * U t := by linarith [H.a_pos (n + 3)]
   rw [show n + 2 - t = n + 1 - t + 1 by lia, pow_succ]
   have hev : (weightedTriangle a b u c w (n + 3 + 1) 1).eval (U t) =
       -((a (n + 3) + (0 - u (n + 3)) * U t) *

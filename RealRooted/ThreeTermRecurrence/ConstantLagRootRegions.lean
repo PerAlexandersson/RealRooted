@@ -58,8 +58,7 @@ private theorem scalar_necessary {b d : ℝ} (hb : 0 < b) (s : ℕ → ℝ)
     le_csInf hne (by rintro x ⟨n, rfl⟩; exact hbound n)
   have hLpos : 0 < L := lt_of_lt_of_le (div_pos (sq_pos_of_pos hb) hdL) hLL
   have hquad : b ^ 2 ≤ L * (d - L) := (div_le_iff₀ hdL).mp hLL
-  have hd : 2 * b ≤ d := by
-    nlinarith [sq_nonneg (L - b)]
+  have hd : 2 * b ≤ d := by nlinarith [sq_nonneg (L - b)]
   have hdisc : 0 ≤ d ^ 2 - 4 * b ^ 2 := by nlinarith
   have hsqrt := Real.sq_sqrt hdisc
   have hsqrt0 := Real.sqrt_nonneg (d ^ 2 - 4 * b ^ 2)

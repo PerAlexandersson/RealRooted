@@ -166,8 +166,7 @@ theorem isLaguerrePolya_tsum
     rw [dist_eq_norm, ← Finset.sum_sub_distrib]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
     have hqk : q ^ (k ^ 2) ≤ 1 := pow_le_one₀ hq.1.le hq.2.le
-    have hnn : 0 ≤ a k - a k * q ^ (k ^ 2) := by
-      nlinarith [ha k]
+    have hnn : 0 ≤ a k - a k * q ^ (k ^ 2) := by nlinarith [ha k]
     have hcast : (a k : ℂ) * z ^ k - (b k : ℂ) * z ^ k =
         ((a k - a k * q ^ (k ^ 2) : ℝ) : ℂ) * z ^ k := by
       simp only [b]

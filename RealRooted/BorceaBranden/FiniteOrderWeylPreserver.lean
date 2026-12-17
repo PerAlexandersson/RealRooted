@@ -388,8 +388,7 @@ private theorem signedWeylSymbol_descFactorial_eq_zero_imp
   · simp only [ite_true] at hcoeff
     have hdescNat : n.descFactorial (j : ℕ) ≠ 0 :=
       Nat.ne_of_gt (Nat.descFactorial_pos.mpr hj)
-    have hdesc : (((n.descFactorial (j : ℕ) : ℝ) : ℂ)) ≠ 0 := by
-      exact_mod_cast hdescNat
+    have hdesc : (((n.descFactorial (j : ℕ) : ℝ) : ℂ)) ≠ 0 := by exact_mod_cast hdescNat
     have hCdesc :
         MvPolynomial.C (((n.descFactorial (j : ℕ) : ℝ) : ℂ)) ≠
           (0 : MvPolynomial σ ℂ) := MvPolynomial.C_ne_zero.mpr hdesc

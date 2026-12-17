@@ -27,14 +27,11 @@ theorem one_div_antitone_of_nonpos {a b : ℝ}
   have ha : a < 0 := lt_of_le_of_lt hab hb
   have ha_ne : a ≠ 0 := ne_of_lt ha
   have hb_ne : b ≠ 0 := ne_of_lt hb
-  have hleft : (1 : ℝ) / b = a * (1 / (a * b)) := by
-    grind
-  have hright : (1 : ℝ) / a = b * (1 / (a * b)) := by
-    grind
+  have hleft : (1 : ℝ) / b = a * (1 / (a * b)) := by grind
+  have hright : (1 : ℝ) / a = b * (1 / (a * b)) := by grind
   rw [hleft, hright]
   have hproduct : 0 < a * b := mul_pos_of_neg_of_neg ha hb
-  have hpositive : 0 < 1 / (a * b) := by
-    positivity
+  have hpositive : 0 < 1 / (a * b) := by positivity
   exact mul_le_mul_of_nonneg_right hab hpositive.le
 
 /-- The ordered model list for a degree-padded reciprocal shift is sorted. -/
@@ -43,8 +40,7 @@ theorem reciprocalShift_model_sorted (l : List ℝ) (k : ℕ)
     ((l.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r)
       ++ List.replicate k 0).Pairwise (· ≤ ·) := by
   set L := l.filter fun r ↦ decide (r ≠ 0) with hL
-  have hnegative : ∀ x ∈ L, x < 0 := by
-    grind
+  have hnegative : ∀ x ∈ L, x < 0 := by grind
   have hsortedL : L.Pairwise (· ≤ ·) := hsorted.filter _
   have hinverse : (L.reverse.map fun r ↦ 1 / r).Pairwise (· ≤ ·) := by
     rw [List.pairwise_map, List.pairwise_reverse]

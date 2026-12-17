@@ -158,8 +158,7 @@ theorem eval_mul_derivative_neg {k : ℕ} (hk : 23 ≤ k) {r : ℝ}
   have key : A * M' * ((a / 2) ^ (k + 2) * ((a / 2) ^ k * (2 * a / (a ^ 2) ^ 2))) =
       -a * (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) * zetaF k a *
         (aeval a (gegen (k - 1)) * aeval a (derivative (gegen k))) := by
-    have e1 : (a / 2) ^ (k + 2) * A = -a * aeval a (gegen (k - 1)) * zetaF k a := by
-      rw [← hQ, hQ2]
+    have e1 : (a / 2) ^ (k + 2) * A = -a * aeval a (gegen (k - 1)) * zetaF k a := by rw [← hQ, hQ2]
     have e2 : (a / 2) ^ k * M' * (2 * a / (a ^ 2) ^ 2) =
         (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) * aeval a (derivative (gegen k)) := hD.symm
     calc A * M' * ((a / 2) ^ (k + 2) * ((a / 2) ^ k * (2 * a / (a ^ 2) ^ 2)))

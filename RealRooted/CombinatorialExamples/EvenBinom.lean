@@ -275,10 +275,8 @@ lemma evenBinomPolyReal_leadingCoeff_pos (n : ℕ) :
 only real roots. -/
 theorem evenBinomPolyReal_ne_zero_and_splits (n : ℕ) :
     evenBinomPolyReal n ≠ 0 ∧ (evenBinomPolyReal n).Splits := by
-  have hzero : evenBinomPolyReal 0 = 1 := by
-    simp [evenBinomPolyReal]
-  have hone : evenBinomPolyReal 1 = 1 := by
-    simp [evenBinomPolyReal]
+  have hzero : evenBinomPolyReal 0 = 1 := by simp [evenBinomPolyReal]
+  have hone : evenBinomPolyReal 1 = 1 := by simp [evenBinomPolyReal]
   have htwo : evenBinomPolyReal 2 = 1 + X := by
     norm_num [evenBinomPolyReal, Finset.sum_range_succ, Nat.choose]
   have hthree : evenBinomPolyReal 3 = 1 + 3 * X := by

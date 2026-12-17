@@ -79,8 +79,7 @@ theorem IsStrictlyHurwitzStable.canonicalParityData {p : ℝ[X]}
         have hnextIndex : p.natDegree - 1 = 2 * k + 1 := by
           rw [hk]
           lia
-        have hnextTop : 0 < p.coeff (2 * k + 1) := by
-          rwa [hnextIndex] at hnext
+        have hnextTop : 0 < p.coeff (2 * k + 1) := by rwa [hnextIndex] at hnext
         have hevenDegree : (Polynomial.contract 2 p).natDegree = k + 1 :=
           natDegree_contract_two_of_coeff_ne_zero (by lia) htop.ne'
         have hoddDegree :
@@ -92,8 +91,7 @@ theorem IsStrictlyHurwitzStable.canonicalParityData {p : ℝ[X]}
             Or.inl (by rw [hevenDegree, hoddDegree])⟩
   · have htop : 0 < p.coeff (2 * k + 1) := by
       simpa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hk] using hlead
-    have hnextTop : 0 < p.coeff (2 * k) := by
-      simpa [hk] using hnext
+    have hnextTop : 0 < p.coeff (2 * k) := by simpa [hk] using hnext
     have hevenDegree : (Polynomial.contract 2 p).natDegree = k :=
       natDegree_contract_two_of_coeff_ne_zero (by lia) hnextTop.ne'
     have hoddDegree : (Polynomial.contract 2 p.divX).natDegree = k :=

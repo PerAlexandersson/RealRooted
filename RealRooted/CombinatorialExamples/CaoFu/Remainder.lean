@@ -82,8 +82,7 @@ theorem norm_pair_inv_pow_le (p : ℕ) {a R : ℝ} (hR : 0 ≤ R) (ha : R < a)
   have hm : (a : ℂ) - z ≠ 0 := by
     intro h
     have heq : z = (a : ℂ) := (sub_eq_zero.mp h).symm
-    have hnorm : ‖z‖ = a := by
-      rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]
+    have hnorm : ‖z‖ = a := by rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]
     linarith
   have hd : a ^ 2 - R ^ 2 ≤ ‖(a : ℂ) ^ 2 - z ^ 2‖ := by
     have h := norm_sub_norm_le ((a : ℂ) ^ 2) (z ^ 2)

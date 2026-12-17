@@ -332,8 +332,7 @@ section
 lemma coeff_X_mul_one_sub_X_mul_derivative (p : R[X]) (k : ℕ) :
     (X * (1 - X) * p.derivative).coeff k =
       (k : R) * p.coeff k - ((k - 1 : ℕ) : R) * p.coeff (k - 1) := by
-  have hpoly : X * (1 - X) * p.derivative = X * p.derivative - X * (X * p.derivative) := by
-    ring
+  have hpoly : X * (1 - X) * p.derivative = X * p.derivative - X * (X * p.derivative) := by ring
   rw [hpoly, coeff_sub]
   cases k with
   | zero => simp

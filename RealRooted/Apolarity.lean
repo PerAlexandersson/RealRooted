@@ -599,8 +599,7 @@ theorem mem_closedBall_of_recip_avg {c : ℂ} {r : ℝ} (hr : 0 ≤ r) {w ζ : �
       (1 / (w - z)) ∈ {u : ℂ | A * Complex.normSq u - 2 * (α * u).re + 1 ≤ 0} := by
     intro z hzS
     have hz_dist : Complex.normSq (z - c) ≤ r^2 := by
-      have hz_norm : ‖z - c‖ ≤ r := by
-        simpa [Metric.mem_closedBall, dist_eq_norm] using hz z hzS
+      have hz_norm : ‖z - c‖ ≤ r := by simpa [Metric.mem_closedBall, dist_eq_norm] using hz z hzS
       rw [Complex.normSq_eq_norm_sq]
       exact pow_le_pow_left₀ (norm_nonneg (z - c)) hz_norm 2
     have hwz_ne : w - z ≠ 0 := by grind
@@ -760,8 +759,7 @@ theorem polarDeriv_rootsIn {n : Nat} {c : ℂ} {r : ℝ} (hr : 0 ≤ r) {ζ : �
   have hlog : eval w (derivative A) / eval w A
       = (A.roots.map (fun z => 1 / (w - z))).sum :=
     hsplit.eval_derivative_div_eval_of_ne_zero hAw
-  have hdiv : eval w (derivative A) / eval w A = (n : ℂ) / (w - ζ) := by
-    grind
+  have hdiv : eval w (derivative A) / eval w A = (n : ℂ) / (w - ζ) := by grind
   have hζeq : (A.roots.card : ℂ) / (w - ζ)
       = (A.roots.map (fun z => 1 / (w - z))).sum := by simp_all
   have hmem : ζ ∈ Metric.closedBall c r := by

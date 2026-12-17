@@ -67,8 +67,7 @@ lemma scaledLowerShiftFin_mul_scaledLowerFin (N : ℕ)
         · have hki : k = (⟨r + 1, hir⟩ : Fin (N + 1)) := Fin.ext hkeq
           subst k
           simp [scaledLowerShiftFin, scaledLowerFin, j₀, hd]
-        · have hkj₀ : ¬k ≤ j₀ := by
-            exact fun h => hk h
+        · have hkj₀ : ¬k ≤ j₀ := by exact fun h => hk h
           have hki : ¬k ≤ (⟨r + 1, hir⟩ : Fin (N + 1)) := by
             change ¬k.val ≤ r + 1
             lia

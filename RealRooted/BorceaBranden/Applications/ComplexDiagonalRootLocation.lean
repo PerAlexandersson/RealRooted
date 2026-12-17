@@ -291,8 +291,7 @@ theorem IsPFMultiplierSequence.roots_im_pos_complexDiagonal
       Tf.comp (X + C ((r : ℂ) * Complex.I)) := by
     exact realDiagonalOperator_inverse gamma hgamma0 _
   let w : ℂ := z - (r : ℂ) * Complex.I
-  have hzroot : Tf.IsRoot z := by
-    simpa [Tf] using Polynomial.isRoot_of_mem_roots hz
+  have hzroot : Tf.IsRoot z := by simpa [Tf] using Polynomial.isRoot_of_mem_roots hz
   have hweval :
       (Tf.comp (X + C ((r : ℂ) * Complex.I))).eval w = 0 := by
     rw [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X,
@@ -303,8 +302,7 @@ theorem IsPFMultiplierSequence.roots_im_pos_complexDiagonal
       Polynomial.IsRoot.def, hTg]
     exact hweval
   have hwim := hgweak w hwroot
-  have hwim_eq : w.im = -r := by
-    simp [w, hzim]
+  have hwim_eq : w.im = -r := by simp [w, hzim]
   exact (not_lt_of_ge hwim) (hwim_eq.symm ▸ neg_neg_of_pos hr)
 
 

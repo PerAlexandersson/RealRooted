@@ -98,8 +98,7 @@ lemma listInterlaces_getElem_le {ss rs : List ℝ}
     · simp [ListInterlaces] at h
     · simp [ListInterlaces] at h
     · obtain ⟨h1, h2, htail⟩ := h
-      have hlen' : ss.length + 1 = (r₂ :: rs').length := by
-        simpa using hlen
+      have hlen' : ss.length + 1 = (r₂ :: rs').length := by simpa using hlen
       match k with
       | 0 => exact ⟨h1, h2⟩
       | k + 1 =>
@@ -175,8 +174,7 @@ private theorem exists_upper_padded_root_enumeration {q : ℝ[X]} {n : ℕ}
       (∀ x ∈ (q * (X - C M)).roots, ∃ i, rp i = x) ∧
       (q * (X - C M)).roots.Nodup := by
   have hqM_ne : q * (X - C M) ≠ 0 := mul_ne_zero hq_ne (X_sub_C_ne_zero M)
-  have hroots : (q * (X - C M)).roots = q.roots + {M} := by
-    rw [roots_mul hqM_ne, roots_X_sub_C]
+  have hroots : (q * (X - C M)).roots = q.roots + {M} := by rw [roots_mul hqM_ne, roots_X_sub_C]
   have hM_not_root : M ∉ q.roots := by
     intro hMr
     obtain ⟨k, hk⟩ := hr_surj M hMr
@@ -238,8 +236,7 @@ private theorem exists_lower_padded_root_enumeration {q : ℝ[X]} {n : ℕ}
       (∀ x ∈ (q * (X - C m)).roots, ∃ i, rm i = x) ∧
       (q * (X - C m)).roots.Nodup := by
   have hqm_ne : q * (X - C m) ≠ 0 := mul_ne_zero hq_ne (X_sub_C_ne_zero m)
-  have hroots : (q * (X - C m)).roots = q.roots + {m} := by
-    rw [roots_mul hqm_ne, roots_X_sub_C]
+  have hroots : (q * (X - C m)).roots = q.roots + {m} := by rw [roots_mul hqm_ne, roots_X_sub_C]
   have hm_not_root : m ∉ q.roots := by
     intro hmem
     obtain ⟨k, hk⟩ := hr_surj m hmem

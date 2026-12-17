@@ -657,8 +657,7 @@ private lemma coeff_succ_relation (n k : ℕ) (α β : ℝ) (hk : k < n) :
     ring
   norm_num only [Nat.cast_add, Nat.cast_one] at hfirst hsecond ⊢
   rw [hsub, htop] at hfirst
-  have hcast : ((n - k - 1 : ℕ) : ℝ) + 1 = ((n - k : ℕ) : ℝ) := by
-    exact_mod_cast hsub
+  have hcast : ((n - k - 1 : ℕ) : ℝ) + 1 = ((n - k : ℕ) : ℝ) := by exact_mod_cast hsub
   have hfirst' :
       (k + α + 1) * Ring.choose (n + α) (n - k - 1) =
         ((n - k : ℕ) : ℝ) * Ring.choose (n + α) (n - k) := by
@@ -1049,8 +1048,7 @@ private lemma coeff_shiftedJacobi_pred_degree
   rw [hnksub] at hfirst
   rw [Nat.cast_sub hn] at hfirst hsecond ⊢
   norm_num only [Nat.cast_one] at hfirst hsecond ⊢
-  have hcastsub : ((n - k : ℕ) : ℝ) = ((n - 1 - k : ℕ) : ℝ) + 1 := by
-    exact_mod_cast hnksub.symm
+  have hcastsub : ((n - k : ℕ) : ℝ) = ((n - 1 - k : ℕ) : ℝ) + 1 := by exact_mod_cast hnksub.symm
   have hfirst' :
       ((n - k : ℕ) : ℝ) * Ring.choose (n + α) (n - k) =
         (n + α) * Ring.choose (n - 1 + α) (n - 1 - k) := by

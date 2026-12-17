@@ -132,8 +132,7 @@ private theorem shiftedPowerImage_eq_of_commutes_translation
     (k : ℕ) (r : ℝ) :
     shiftedPowerImage P k r = P k := by
   rw [shiftedPowerImage_eq]
-  have hpow : ((X + C r) ^ k : ℝ[X]) = (X ^ k).comp (X + C r) := by
-    simp
+  have hpow : ((X + C r) ^ k : ℝ[X]) = (X ^ k).comp (X + C r) := by simp
   rw [hpow, hcomm, basisTransform_X_pow, comp_assoc]
   simp [sub_eq_add_neg]
 

@@ -191,8 +191,7 @@ theorem interiorRow_seed_amplitude :
     norm_num
     rw [mul_add, mul_inv_cancel₀ ht0.ne']
     ring
-  have hDsq : t ^ 2 * amplitudeBudget 8 t ^ 2 = (37 * t + 1) ^ 2 := by
-    rw [← mul_pow, hD]
+  have hDsq : t ^ 2 * amplitudeBudget 8 t ^ 2 = (37 * t + 1) ^ 2 := by rw [← mul_pow, hD]
   have hscaled : 0 < t ^ 2 *
       (t * (1 + t) ^ 2 *
         ((interiorRow 9).derivative.eval (-t) * (interiorRow 8).eval (-t) -

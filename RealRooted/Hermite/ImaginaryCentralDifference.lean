@@ -37,8 +37,7 @@ private def imaginaryShiftRealPart (h : ℝ) (p : ℝ[X]) : ℝ[X] :=
 private lemma C_mul_hasseDeriv_eq_C_mul_iterate_derivative
     (a : ℝ) (n : ℕ) (p : ℝ[X]) :
     C a * hasseDeriv n p = C (a / (n.factorial : ℝ)) * (derivative^[n]) p := by
-  have hfactorial : (n.factorial : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
+  have hfactorial : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
   have hderiv := congrFun (factorial_smul_hasseDeriv (R := ℝ) n) p
   have hderiv' : C (n.factorial : ℝ) * hasseDeriv n p = (derivative^[n]) p := by
     simpa [nsmul_eq_mul] using hderiv
@@ -150,8 +149,7 @@ private lemma sum_even_odd_split {M : Type*} [AddCommMonoid M]
 
 private lemma pow_I_mul_even (h : ℝ) (k : ℕ) :
     (Complex.I * (h : ℂ)) ^ (2 * k) = ((-1) ^ k * h ^ (2 * k) : ℝ) := by
-  have hI : Complex.I ^ (2 * k) = (-1 : ℂ) ^ k := by
-    rw [pow_mul, Complex.I_sq]
+  have hI : Complex.I ^ (2 * k) = (-1 : ℂ) ^ k := by rw [pow_mul, Complex.I_sq]
   rw [mul_pow, hI]
   norm_cast
 

@@ -125,8 +125,7 @@ private lemma norm_min_div_two_lt {δ₁ δ₂ : ℝ} (hδ₁ : 0 < δ₁) (hδ�
     0 < min δ₁ δ₂ / 2 ∧ ‖min δ₁ δ₂ / 2‖ < δ₁ ∧
       ‖min δ₁ δ₂ / 2‖ < δ₂ := by
   have hη : 0 < min δ₁ δ₂ / 2 := half_pos (lt_min hδ₁ hδ₂)
-  have hnorm : ‖min δ₁ δ₂ / 2‖ = min δ₁ δ₂ / 2 := by
-    rw [Real.norm_eq_abs, abs_of_pos hη]
+  have hnorm : ‖min δ₁ δ₂ / 2‖ = min δ₁ δ₂ / 2 := by rw [Real.norm_eq_abs, abs_of_pos hη]
   rw [hnorm]
   exact ⟨hη, by linarith [min_le_left δ₁ δ₂], by linarith [min_le_right δ₁ δ₂]⟩
 
@@ -181,17 +180,13 @@ private lemma iterateTDeriv_bounded_right_family
 private lemma mul_neg_of_companion_signs {u v w r : ℝ} (hr : r < 0) (hw : w ≠ 0)
     (hu : 0 < u * w) (hv : 0 < v * (r / 2 * w)) : u * v < 0 := by
   rcases lt_or_gt_of_ne hw with hw_neg | hw_pos
-  · have hu_neg : u < 0 := by
-      rcases (mul_pos_iff.mp hu) with h | h <;> linarith
+  · have hu_neg : u < 0 := by rcases (mul_pos_iff.mp hu) with h | h <;> linarith
     have hrw_pos : 0 < r / 2 * w := mul_pos_of_neg_of_neg (by linarith) hw_neg
-    have hv_pos : 0 < v := by
-      rcases (mul_pos_iff.mp hv) with h | h <;> linarith
+    have hv_pos : 0 < v := by rcases (mul_pos_iff.mp hv) with h | h <;> linarith
     exact mul_neg_of_neg_of_pos hu_neg hv_pos
-  · have hu_pos : 0 < u := by
-      rcases (mul_pos_iff.mp hu) with h | h <;> linarith
+  · have hu_pos : 0 < u := by rcases (mul_pos_iff.mp hu) with h | h <;> linarith
     have hrw_neg : r / 2 * w < 0 := mul_neg_of_neg_of_pos (by linarith) hw_pos
-    have hv_neg : v < 0 := by
-      rcases (mul_pos_iff.mp hv) with h | h <;> linarith
+    have hv_neg : v < 0 := by rcases (mul_pos_iff.mp hv) with h | h <;> linarith
     exact mul_neg_of_pos_of_neg hu_pos hv_neg
 
 /-- Two opposite companions force one forbidden positive second-derivative product. -/
@@ -214,11 +209,9 @@ private lemma false_of_opposite_bounded_right_families
     have hprod₂ : 0 < p.derivative.derivative.eval x * q₂.eval x := by
       rcases (mul_neg_iff.mp hprod₁_neg) with ⟨hpp_pos, hq₁_neg⟩ |
         ⟨hpp_neg, hq₁_pos⟩
-      · have hq₂_pos : 0 < q₂.eval x := by
-          rcases (mul_neg_iff.mp hopp) with h | h <;> linarith
+      · have hq₂_pos : 0 < q₂.eval x := by rcases (mul_neg_iff.mp hopp) with h | h <;> linarith
         exact mul_pos hpp_pos hq₂_pos
-      · have hq₂_neg : q₂.eval x < 0 := by
-          rcases (mul_neg_iff.mp hopp) with h | h <;> linarith
+      · have hq₂_neg : q₂.eval x < 0 := by rcases (mul_neg_iff.mp hopp) with h | h <;> linarith
         exact mul_pos_of_neg_of_neg hpp_neg hq₂_neg
     exact false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
       hfamily₂ zero_lt_one hp_mult hq₂_ne hprod₂
@@ -356,8 +349,7 @@ theorem PosComboRealRooted.hasSimpleRoots_add_right
   let η : ℝ := δ / 2
   have hη_pos : 0 < η := by grind
   have hη_small : ‖η‖ < δ := by
-    have hη_norm : ‖η‖ = δ / 2 := by
-      rw [Real.norm_eq_abs, show η = δ / 2 by lia, abs_of_pos hη_pos]
+    have hη_norm : ‖η‖ = δ / 2 := by rw [Real.norm_eq_abs, show η = δ / 2 by lia, abs_of_pos hη_pos]
     simp_all
   have hgk_not_root_x : ¬ (iterateTDeriv η k g).IsRoot x := hgk_not_root hη_small
   have hgk_eval_ne : (iterateTDeriv η k g).eval x ≠ 0 := by simp_all
@@ -542,8 +534,7 @@ theorem eval_right_ne_zero_of_isRoot_add_right_of_no_common
   have hroot_eval : f.eval x + mu * g.eval x = 0 := by
     simpa [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C] using hroot
   have hfx : f.IsRoot x := by
-    have hfx_eval : f.eval x = 0 := by
-      rwa [hgx, mul_zero, add_zero] at hroot_eval
+    have hfx_eval : f.eval x = 0 := by rwa [hgx, mul_zero, add_zero] at hroot_eval
     simpa [Polynomial.IsRoot.def] using hfx_eval
   exact hno x hfx (by simpa [Polynomial.IsRoot.def] using hgx)
 

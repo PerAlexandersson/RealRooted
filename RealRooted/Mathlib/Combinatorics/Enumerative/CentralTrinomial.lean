@@ -360,8 +360,7 @@ theorem cast_centralTrinomial_two_mul_add_eq_sum_antidiagonal (q e : ℕ) (he : 
             ((i.factorial : ℝ) ^ 2 * ((2 * (q - i) + e).factorial : ℝ)) := by
       refine sum_congr rfl ?_
       intro i hi
-      have hiq : i ≤ q := by
-        simpa only [mem_range, Nat.lt_succ_iff] using hi
+      have hiq : i ≤ q := by simpa only [mem_range, Nat.lt_succ_iff] using hi
       have hsupport : 2 * i ≤ 2 * q + e := by lia
       have hindex : 2 * q + e - 2 * i = 2 * (q - i) + e := by lia
       rw [ite_eq_left hsupport, hindex]

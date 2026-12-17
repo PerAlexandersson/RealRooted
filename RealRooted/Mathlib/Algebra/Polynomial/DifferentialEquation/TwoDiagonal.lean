@@ -215,8 +215,7 @@ finite coefficient-system theorem, including the no-zero and one-zero cases. -/
       rw [Finset.sum_eq_single k]
       · simp
       · intro j _ hj
-        have hjk : (k : ℕ) ≠ (j : ℕ) := by
-          exact fun heq => hj (Subtype.ext heq.symm)
+        have hjk : (k : ℕ) ≠ (j : ℕ) := by exact fun heq => hj (Subtype.ext heq.symm)
         simp [hjk]
       · simp
     map_add' p q := by ext n; simp

@@ -329,8 +329,7 @@ theorem det_upperToeplitz_rect_three_pos {n : ℕ} {r : Fin n → ℝ}
     (by intro i; fin_cases i <;> simp)
     (by
       intro i
-      have hrow : (![k, k + 1, k + 2] : Fin 3 → ℕ) i = k + i.1 := by
-        fin_cases i <;> rfl
+      have hrow : (![k, k + 1, k + 2] : Fin 3 → ℕ) i = k + i.1 := by fin_cases i <;> rfl
       have hcol : (![0, 1, 2] : Fin 3 → ℕ) i = i.1 := by fin_cases i <;> rfl
       rw [hrow, hcol, Finset.card_univ, Fintype.card_fin]
       lia)

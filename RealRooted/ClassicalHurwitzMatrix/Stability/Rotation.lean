@@ -66,8 +66,7 @@ theorem eval_rotateLeftHalfPlaneToUpper_oddEvenPolynomial
         Complex.I * z * (complexify odd).eval (-(z ^ 2)) := by
   rw [eval_rotateLeftHalfPlaneToUpper,
     eval_complexify_oddEvenPolynomial]
-  have hsquare : (-Complex.I * z) ^ 2 = -(z ^ 2) := by
-    simp [mul_pow, Complex.I_sq]
+  have hsquare : (-Complex.I * z) ^ 2 = -(z ^ 2) := by simp [mul_pow, Complex.I_sq]
   rw [hsquare]
   ring
 
@@ -109,8 +108,7 @@ theorem isClosedUpperHalfPlaneStable_rotateLeftHalfPlaneToUpper_iff
   · intro hp z hz
     by_contra hzneg
     have hzre : 0 ≤ z.re := le_of_not_gt hzneg
-    have hwim : 0 ≤ (Complex.I * z).im := by
-      simpa [Complex.mul_im] using hzre
+    have hwim : 0 ≤ (Complex.I * z).im := by simpa [Complex.mul_im] using hzre
     have hne := hp (Complex.I * z) hwim
     apply hne
     rw [eval_rotateLeftHalfPlaneToUpper]
@@ -121,8 +119,7 @@ theorem isClosedUpperHalfPlaneStable_rotateLeftHalfPlaneToUpper_iff
   · intro hp z hzim hroot
     rw [eval_rotateLeftHalfPlaneToUpper] at hroot
     have hlt := hp (-Complex.I * z) hroot
-    have hre : (-Complex.I * z).re = z.im := by
-      simp [Complex.mul_re]
+    have hre : (-Complex.I * z).re = z.im := by simp [Complex.mul_re]
     rw [hre] at hlt
     exact (not_lt_of_ge hzim) hlt
 

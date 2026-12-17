@@ -124,14 +124,12 @@ theorem turan_zero_one (c : Parameters) :
 /-- The first Turán expression has no root to the right of the shifted boundary. -/
 theorem aeval_turan_zero_one_ne_zero {c : Parameters} (hc : c.Admissible) (z : ℂ)
     (hz : -c.lam < z.re) : aeval z (turan 0 1 (family c)) ≠ 0 := by
-  have hq : 0 < (z + (c.lam : ℂ)).re := by
-    simpa using (show 0 < z.re + c.lam by linarith)
+  have hq : 0 < (z + (c.lam : ℂ)).re := by simpa using (show 0 < z.re + c.lam by linarith)
   have hq0 : z + (c.lam : ℂ) ≠ 0 := by
     intro heq
     rw [heq] at hq
     exact (lt_irrefl 0) hq
-  have hs : (c.b₁ + c.b₂ + c.tau * c.a₂ : ℂ) ≠ 0 := by
-    exact_mod_cast hc.numerator_pos.ne'
+  have hs : (c.b₁ + c.b₂ + c.tau * c.a₂ : ℂ) ≠ 0 := by exact_mod_cast hc.numerator_pos.ne'
   have hlin : 0 < ((c.a₁ : ℂ) + (c.b₁ : ℂ) * (z + (c.lam : ℂ))).re := by
     simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
       zero_mul, sub_zero]

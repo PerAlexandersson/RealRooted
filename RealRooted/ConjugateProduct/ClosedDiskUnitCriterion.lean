@@ -76,8 +76,7 @@ private theorem isSchurStable_iff_minors_degree (n : ℕ) :
       · intro _
         refine ⟨hp, fun z hz => ?_⟩
         have hC := eq_C_of_natDegree_eq_zero hd
-        have hc : p.coeff 0 ≠ 0 := by
-          exact fun h0 => hp (by rw [hC, h0, C_0])
+        have hc : p.coeff 0 ≠ 0 := by exact fun h0 => hp (by rw [hC, h0, C_0])
         have hz0 : p.coeff 0 = 0 := by
           change p.eval z = 0 at hz
           rwa [hC, eval_C] at hz

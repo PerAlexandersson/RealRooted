@@ -97,8 +97,7 @@ theorem IsTotallyNonneg.adjacent_diagonal_pos {n : ℕ}
     Matrix.cons_val_zero, Matrix.cons_val_one] at hminor
   have hcross : 0 < A i.castSucc i.succ * A i.succ i.castSucc :=
     mul_pos (hsuper i) (hsub i)
-  have hdiag : 0 < A i.castSucc i.castSucc * A i.succ i.succ := by
-    linarith
+  have hdiag : 0 < A i.castSucc i.castSucc * A i.succ i.succ := by linarith
   constructor
   · nlinarith [hA.nonneg i.castSucc i.castSucc,
       hA.nonneg i.succ i.succ]
@@ -143,8 +142,7 @@ theorem IsTotallyNonneg.isPrimitive_of_det_ne_zero_of_adjacent_pos
         (hA.isIrreducible_of_det_ne_zero_of_adjacent_pos hdet hsuper hsub)
       intro i
       rw [Fin.eq_zero i]
-      have hne : A 0 0 ≠ 0 := by
-        simpa [Matrix.det_fin_one] using hdet
+      have hne : A 0 0 ≠ 0 := by simpa [Matrix.det_fin_one] using hdet
       exact lt_of_le_of_ne (hA.nonneg 0 0) hne.symm
   | succ n =>
       exact hA.isPrimitive_of_adjacent_pos hsuper hsub
@@ -232,8 +230,7 @@ theorem IsTotallyNonneg.diagonal_pos_of_det_ne_zero {N : ℕ}
   | zero =>
       intro i
       rw [Fin.eq_zero i]
-      have hne : A 0 0 ≠ 0 := by
-        simpa [Matrix.det_fin_one] using hdet
+      have hne : A 0 0 ≠ 0 := by simpa [Matrix.det_fin_one] using hdet
       exact lt_of_le_of_ne (hA.nonneg 0 0) hne.symm
   | succ N ih =>
       let L := whitneyClearLowerAux A (N + 1)
@@ -242,8 +239,7 @@ theorem IsTotallyNonneg.diagonal_pos_of_det_ne_zero {N : ℕ}
         whitneyClearFirst_factorization A hA hdet
       obtain ⟨hBtrailing, hBtrailingDet⟩ :=
         whitneyClearFirst_trailing A hA hdet
-      have hBdetne : B.det ≠ 0 := by
-        rwa [hBdet]
+      have hBdetne : B.det ≠ 0 := by rwa [hBdet]
       have hB00ne : B 0 0 ≠ 0 := by
         intro hzero
         apply hBdetne
@@ -398,12 +394,10 @@ private theorem whitneyClearColumnCycle_adjacent_pos {N : ℕ}
         let ratio := B s.succ c / B s.castSucc c
         let E := Matrix.transvection s.succ s.castSucc ratio
         let D := B' * L
-        have hBdetne : B.det ≠ 0 := by
-          rwa [hBdet]
+        have hBdetne : B.det ≠ 0 := by rwa [hBdet]
         have htarget : 0 < B s.succ c :=
           lt_of_le_of_ne (hB.nonneg s.succ c) (Ne.symm hzero)
-        have hsc : c.val + 1 < s.succ.val := by
-          dsimp [s]; lia
+        have hsc : c.val + 1 < s.succ.val := by dsimp [s]; lia
         have hpivot : 0 < B s.castSucc c := by
           have hpred := hB.column_pred_pos_of_det_ne_zero hBdetne c s.succ
             hsc hBprefix htarget
@@ -417,8 +411,7 @@ private theorem whitneyClearColumnCycle_adjacent_pos {N : ℕ}
           rw [ite_eq_right hzero]
         have hB'TN : B'.IsTotallyNonneg := by simpa [hclear] using hB'
         have hB'detEq : B'.det = A.det := by simpa [hclear] using hB'det
-        have hB'detne : B'.det ≠ 0 := by
-          rwa [hB'detEq]
+        have hB'detne : B'.det ≠ 0 := by rwa [hB'detEq]
         have hLdet : L.det ≠ 0 := by
           intro hzeroL
           apply hdet

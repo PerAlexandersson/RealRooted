@@ -288,8 +288,7 @@ theorem optionalRiseMatrix_apply
           let p : Fin (N + 1) := ⟨i.val - 1, by lia⟩
           have hjp : j.val ≤ p.val := by simp only [p]; lia
           rw [ite_eq_left hi, ih, ih, ite_eq_left hji, ite_eq_left hjp]
-          have hlag : i.val - j.val = (i.val - j.val - 1) + 1 := by
-            lia
+          have hlag : i.val - j.val = (i.val - j.val - 1) + 1 := by lia
           rw [hlag, orderedOptionalRiseCoefficient]
           congr 2
           · lia

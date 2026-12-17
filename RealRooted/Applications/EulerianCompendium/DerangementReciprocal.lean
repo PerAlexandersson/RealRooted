@@ -74,8 +74,7 @@ theorem derangementDescentPolynomial_recurrence (n : ℕ) (hn : 2 ≤ n) :
   rw [← derangementDescent_D_eq n,
     ← derangementDescent_D_eq (n - 1), DerangementDescent.D_recurrence n hn,
     eulerInsertionStep_eq, hcoef]
-  have hnegpow : (-1 : ℝ[X]) ^ n = C ((-1 : ℝ) ^ n) := by
-    simp
+  have hnegpow : (-1 : ℝ[X]) ^ n = C ((-1 : ℝ) ^ n) := by simp
   rw [hnegpow, hcast]
   simp only [map_one]
   ring

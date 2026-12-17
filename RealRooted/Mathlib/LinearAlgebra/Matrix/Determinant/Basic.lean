@@ -299,12 +299,10 @@ theorem det_border_plucker {q : ℕ}
       -d r0 * A.det :=
     det_border_update_old_row A r0 b y d beta hy
   have hAx : (A.updateRow r0 x).det = c r0 * A.det := by
-    have hsum : ∑ k, c k • A k = x := by
-      rwa [← Matrix.vecMul_eq_sum]
+    have hsum : ∑ k, c k • A k = x := by rwa [← Matrix.vecMul_eq_sum]
     rw [← hsum, Matrix.det_updateRow_sum, smul_eq_mul]
   have hAy : (A.updateRow r0 y).det = d r0 * A.det := by
-    have hsum : ∑ k, d k • A k = y := by
-      rwa [← Matrix.vecMul_eq_sum]
+    have hsum : ∑ k, d k • A k = y := by rwa [← Matrix.vecMul_eq_sum]
     rw [← hsum, Matrix.det_updateRow_sum, smul_eq_mul]
   have hBx := det_border_of_vecMul_eq A b x c alpha hx
   rw [← hupdate, Matrix.det_updateRow_add, Matrix.det_updateRow_smul,

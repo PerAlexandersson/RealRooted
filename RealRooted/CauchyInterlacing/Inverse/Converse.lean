@@ -104,8 +104,7 @@ private lemma perturbShift_nonneg (n m : ℕ) (i : Fin n) : 0 ≤ perturbShift n
 
 private lemma perturbShift_le (n m : ℕ) (i : Fin n) : perturbShift n m i ≤ n := by
   dsimp only [perturbShift]
-  have hi : (i.1 : ℝ) + 1 ≤ (n : ℝ) := by
-    exact_mod_cast Nat.succ_le_of_lt i.2
+  have hi : (i.1 : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast Nat.succ_le_of_lt i.2
   calc ((i.1 : ℝ) + 1) * perturbEps m
       ≤ (n : ℝ) * 1 :=
         mul_le_mul hi (perturbEps_le_one m) (perturbEps_pos m).le (Nat.cast_nonneg n)
@@ -221,8 +220,7 @@ private lemma tildeF_perturb_mem_closedBall {n : ℕ} (lam : Fin n → ℝ)
   have hlamsum : ∑ i : Fin n, perturbLam lam m i =
       (∑ i : Fin n, lam i) + ∑ i : Fin n, perturbShift n m i := by
     simpa [perturbLam] using Finset.sum_add_distrib
-  have hnorm_sq : ‖p‖ ^ 2 = ∑ i : Fin n, μ i - ∑ i : Fin n, lam i := by
-    linarith
+  have hnorm_sq : ‖p‖ ^ 2 = ∑ i : Fin n, μ i - ∑ i : Fin n, lam i := by linarith
   rw [Metric.mem_closedBall, dist_zero_right, ← Real.sqrt_sq (norm_nonneg p), hnorm_sq]
 
 private lemma tildeG_perturb_mem_closedBall {n : ℕ} (lam : Fin n → ℝ)
@@ -243,8 +241,7 @@ private lemma tildeG_perturb_mem_closedBall {n : ℕ} (lam : Fin n → ℝ)
     exact Finset.sum_nonneg fun i _ ↦ mul_self_nonneg _
   have hμ_le := perturbVec_norm_sq_le μ m
   have hcsq := sq_nonneg c
-  have hnorm_le : ‖p‖ ^ 2 ≤ (∑ j : Fin (n + 1), (|μ j| + ((n + 1 : ℕ) : ℝ)) ^ 2) / 2 := by
-    linarith
+  have hnorm_le : ‖p‖ ^ 2 ≤ (∑ j : Fin (n + 1), (|μ j| + ((n + 1 : ℕ) : ℝ)) ^ 2) / 2 := by linarith
   rw [Metric.mem_closedBall, dist_zero_right, ← Real.sqrt_sq (norm_nonneg p)]
   exact Real.sqrt_le_sqrt hnorm_le
 
@@ -402,10 +399,8 @@ theorem not_exists_pos_corner_of_negative_trace :
   · rintro ⟨v, c, hc, hmap⟩
     have hsum := sum_mapG hS v c
     rw [hmap] at hsum
-    have hμsum : ∑ i : Fin 2, μ i = -2 := by
-      simp [Fin.sum_univ_two, μ]
-    have htr : RCLike.re S.trace = 0 := by
-      simp [S]
+    have hμsum : ∑ i : Fin 2, μ i = -2 := by simp [Fin.sum_univ_two, μ]
+    have htr : RCLike.re S.trace = 0 := by simp [S]
     linarith
 
 end ConverseTheorems

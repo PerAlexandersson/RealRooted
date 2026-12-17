@@ -128,8 +128,7 @@ theorem aeval_weightNewtonPolynomial_entry_pos {N : ℕ}
     rw [aeval_C_mul_apply]
     have hcoeff : 0 < newtonCoefficient (N + 1) δ s 1 :=
       newtonCoefficient_one_pos (by lia) hδ hδ1 hs
-    have hone : aeval A (newtonPolynomial s 1) = A := by
-      simp [newtonPolynomial, eigenvalue]
+    have hone : aeval A (newtonPolynomial s 1) = A := by simp [newtonPolynomial, eigenvalue]
     rw [hone]
     exact mul_pos hcoeff hij
 
@@ -183,8 +182,7 @@ theorem aeval_weightNewtonPolynomial_entry_pos_of_dimension_le {N : ℕ}
     rw [aeval_C_mul_apply]
     have hcoeff : 0 < newtonCoefficient m δ s 1 :=
       newtonCoefficient_one_pos (by lia) hδ hδ1 hs
-    have hone : aeval A (newtonPolynomial s 1) = A := by
-      simp [newtonPolynomial, eigenvalue]
+    have hone : aeval A (newtonPolynomial s 1) = A := by simp [newtonPolynomial, eigenvalue]
     rw [hone]
     exact mul_pos hcoeff hij
 

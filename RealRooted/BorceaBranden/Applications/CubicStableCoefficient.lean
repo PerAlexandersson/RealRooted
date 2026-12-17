@@ -130,8 +130,7 @@ private theorem coeff_binomial_product (m : ℕ) :
     simp only [map_pow, map_neg, map_one]
     rw [neg_pow, pow_mul]
   have hsign : (-1 : ℝ) ^ m * (-1) ^ k = (-1) ^ (m - k) := by
-    have hm : (-1 : ℝ) ^ m = (-1) ^ (m - k) * (-1) ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hkm]
+    have hm : (-1 : ℝ) ^ m = (-1) ^ (m - k) * (-1) ^ k := by rw [← pow_add, Nat.sub_add_cancel hkm]
     rw [hm, mul_assoc, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, mul_one]
   simp only [mul_comp, C_comp, pow_comp, X_comp, narayanaTransformCoeff,
     zero_add, add_zero, Nat.choose_self, Nat.cast_one, div_one]

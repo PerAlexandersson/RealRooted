@@ -82,8 +82,7 @@ theorem brandenBasisWeightedSum_ne_zero_and_splits_of_pos
   classical
   let fs : List ℝ[X] :=
     s.toList.map fun k => C (a k) * brandenBasisImage n k
-  have hfs_sum : fs.sum = brandenBasisWeightedSum n s a := by
-    simp [fs, brandenBasisWeightedSum]
+  have hfs_sum : fs.sum = brandenBasisWeightedSum n s a := by simp [fs, brandenBasisWeightedSum]
   have hcommon : HasCommonLeftInterleaver fs := by
     refine ⟨brandenBasisImage n 0, ?_⟩
     intro p hp
@@ -97,8 +96,7 @@ theorem brandenBasisWeightedSum_ne_zero_and_splits_of_pos
     rcases hp with ⟨k, hk, rfl⟩
     exact hasPosLeadingCoeff_C_mul (ha k hk)
       (brandenBasisImage_degree_pos n k (hkn k hk)).2
-  have hne : fs ≠ [] := by
-    simpa [fs] using hs.ne_empty
+  have hne : fs ≠ [] := by simpa [fs] using hs.ne_empty
   rw [← hfs_sum]
   exact isRealRooted_sum_of_commonLeftInterleaver hcommon hpos hne
 
@@ -129,8 +127,7 @@ theorem brandenBasisWeightedSum_ne_zero_and_splits_of_nonneg_of_exists_pos
     apply Finset.sum_subset
     · exact Finset.filter_subset _ _
     · intro k hks hkt
-      have hk_nonpos : ¬0 < a k := by
-        exact fun hkpos => hkt (Finset.mem_filter.mpr ⟨hks, hkpos⟩)
+      have hk_nonpos : ¬0 < a k := by exact fun hkpos => hkt (Finset.mem_filter.mpr ⟨hks, hkpos⟩)
       have hkzero : a k = 0 :=
         le_antisymm (le_of_not_gt hk_nonpos) (ha k hks)
       simp [hkzero]

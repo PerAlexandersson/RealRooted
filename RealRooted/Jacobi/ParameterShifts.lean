@@ -365,10 +365,8 @@ private theorem natDegree_eq_sub_of_mul_comp_X_add_C_eq_mul
     norm_num
     linarith
   · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hd
-    have hm' : p.natDegree = m + 1 := by
-      simpa only [Nat.succ_eq_add_one] using hm
-    have hshift : p.comp (X + C 1) = taylor 1 p := by
-      rw [taylor_apply]
+    have hm' : p.natDegree = m + 1 := by simpa only [Nat.succ_eq_add_one] using hm
+    have hshift : p.comp (X + C 1) = taylor 1 p := by rw [taylor_apply]
     have htop : (taylor 1 p).coeff (m + 1) = p.coeff (m + 1) := by
       rw [← hm', coeff_taylor_natDegree, leadingCoeff]
     have hmid :
@@ -379,10 +377,8 @@ private theorem natDegree_eq_sub_of_mul_comp_X_add_C_eq_mul
         have hle := natDegree_hasseDeriv_le p m
         lia
       rw [eval_eq_sum_range' hdeg]
-      have h1 : (1 + m).choose m = m + 1 := by
-        simp [add_comm]
-      have h2 : p.coeff (1 + m) = p.leadingCoeff := by
-        rw [add_comm, leadingCoeff, hm']
+      have h1 : (1 + m).choose m = m + 1 := by simp [add_comm]
+      have h2 : p.coeff (1 + m) = p.leadingCoeff := by rw [add_comm, leadingCoeff, hm']
       simp [Finset.sum_range_succ, hasseDeriv_coeff, h1, h2]
     have h' :
         X * taylor 1 p + C (a + 1) * taylor 1 p =
@@ -396,11 +392,9 @@ private theorem natDegree_eq_sub_of_mul_comp_X_add_C_eq_mul
     have he := congrArg (fun q : ℝ[X] ↦ q.coeff (m + 1)) h'
     rw [coeff_add, coeff_add, coeff_X_mul, coeff_X_mul,
       coeff_C_mul, coeff_C_mul, hmid, htop] at he
-    have hlead : p.coeff (m + 1) = p.leadingCoeff := by
-      rw [leadingCoeff, hm']
+    have hlead : p.coeff (m + 1) = p.leadingCoeff := by rw [leadingCoeff, hm']
     rw [hlead] at he
-    have hscalar : ((m : ℝ) + 1 + a - b) * p.leadingCoeff = 0 := by
-      linear_combination he
+    have hscalar : ((m : ℝ) + 1 + a - b) * p.leadingCoeff = 0 := by linear_combination he
     have hlead0 : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
     have hab := (mul_eq_zero.mp hscalar).resolve_right hlead0
     rw [hm']

@@ -38,8 +38,7 @@ theorem renewalPolynomial_C_mul (R : ℝ[X]) {c : ℝ} (hc : c ≠ 0)
     comp_C_mul_X_coeff, coeff_renewalPolynomial _ _ _ _ hm,
     mul_pow, ← C_pow, coeff_C_mul]
   by_cases hj : m * j ≤ n
-  · have hexp : c ^ (n - m * j) * c ^ (m * j) = c ^ n := by
-      rw [← pow_add, Nat.sub_add_cancel hj]
+  · have hexp : c ^ (n - m * j) * c ^ (m * j) = c ^ n := by rw [← pow_add, Nat.sub_add_cancel hj]
     rw [inv_pow, ← pow_mul]
     have hpow : c ^ (m * j) ≠ 0 := pow_ne_zero _ hc
     apply (mul_right_cancel₀ hpow)
@@ -64,8 +63,7 @@ theorem strictInterl_renewalPolynomial_add_of_coeff_zero_pos
   have hS : IsPFPolynomial S := hR.const_mul (inv_pos.mpr hR0)
   have hS0 : S.coeff 0 = 1 := by simp [S, hR0.ne']
   have hSd : S.natDegree = R.natDegree := natDegree_C_mul (inv_ne_zero hR0.ne')
-  have hRS : R = C (R.coeff 0) * S := by
-    simp [S, ← mul_assoc, ← C_mul, hR0.ne']
+  have hRS : R = C (R.coeff 0) * S := by simp [S, ← mul_assoc, ← C_mul, hR0.ne']
   have hwindow := strictInterl_renewalPolynomial_add S m n s
     hS.hasNonnegCoeffs hS0 hS.splits hm (by simpa [hSd] using hs)
   have hscaled := ((hwindow.comp_C_mul_X (inv_pos.mpr (pow_pos hR0 m))).C_mul_left

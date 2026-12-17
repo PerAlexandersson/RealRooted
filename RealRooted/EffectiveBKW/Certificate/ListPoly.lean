@@ -89,8 +89,7 @@ def evalScaled : IntPoly → ℤ → ℕ → ℤ
 /-- The scaling in integer Horner evaluation is positive at valid endpoints. -/
 theorem evalScaled_eq (p : IntPoly) (q : QNum) (hq : q.valid = true) :
     (p.evalScaled q.num q.den : ℝ) = (q.den : ℝ) ^ p.length * p.eval q.val := by
-  have hd : (q.den : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.ne_of_gt (of_decide_eq_true hq : 0 < q.den))
+  have hd : (q.den : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt (of_decide_eq_true hq : 0 < q.den))
   induction p with
   | nil => simp [evalScaled, eval, polynomial]
   | cons a p ih =>

@@ -266,8 +266,7 @@ private theorem coeff_composition_succ (n k : ℕ) (a : List ℝ)
         coeff_schurSzegoComp_factor_succ hk, ih]
       rw [← Multiset.cons_coe]
       simp only [List.length_cons, Multiset.map_cons, Multiset.prod_cons]
-      have hc : (Nat.choose n (k + 1) : ℝ) ≠ 0 := by
-        exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
+      have hc : (Nat.choose n (k + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
       field_simp [hc]
       ring
 
@@ -285,14 +284,12 @@ theorem interiorCoeff_composition (n : ℕ) (a : List ℝ)
     Multiset.coe_card, ha, kostov_sum_split]
   dsimp [coeffMatrix, sigma, coeffConstant, Matrix.mulVec,
     dotProduct]
-  have hc : (Nat.choose n (i.1 + 1) : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hki)
+  have hc : (Nat.choose n (i.1 + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hki)
   have hc' : (Nat.choose n (1 + i.1) : ℝ) ≠ 0 := by
     exact_mod_cast Nat.ne_of_gt (Nat.choose_pos (by lia))
   have hd : (Nat.choose (n - 1) i.1 : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.ne_of_gt (kostov_choose_prev_pos i))
-  have he0 : (a : Multiset ℝ).esymm 0 = 1 := by
-    simp [Multiset.esymm]
+  have he0 : (a : Multiset ℝ).esymm 0 = 1 := by simp [Multiset.esymm]
   have hpow : ∀ j : Fin (n - 1), n - 1 - (j.1 + 1) = n - 2 - j.1 := by
     intro j
     lia

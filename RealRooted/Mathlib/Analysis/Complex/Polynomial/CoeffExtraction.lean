@@ -68,13 +68,11 @@ theorem tendsto_coeff_of_tendstoLocallyUniformly_tsum
   intro ε hε
   let K : Set (τ → ℂ) := Metric.closedBall 0 1
   have hK : IsCompact K := isCompact_closedBall 0 1
-  have hc : Summable fun e : τ →₀ ℕ => ‖c e‖ := by
-    simpa using hsum (fun _ => 1)
+  have hc : Summable fun e : τ →₀ ℕ => ‖c e‖ := by simpa using hsum (fun _ => 1)
   have hterm : ∀ e (x : τ → ℂ), x ∈ K →
       ‖c e * ∏ i, x i ^ e i‖ ≤ ‖c e‖ := by
     intro e x hx
-    have hxnorm : ‖x‖ ≤ 1 := by
-      simpa only [K, Metric.mem_closedBall, dist_zero_right] using hx
+    have hxnorm : ‖x‖ ≤ 1 := by simpa only [K, Metric.mem_closedBall, dist_zero_right] using hx
     have hxi : ∀ i, ‖x i‖ ≤ 1 := fun i => (norm_le_pi_norm x i).trans hxnorm
     rw [norm_mul, norm_prod]
     have hp : ∏ i, ‖x i ^ e i‖ ≤ 1 := by

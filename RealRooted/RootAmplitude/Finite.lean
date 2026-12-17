@@ -42,8 +42,7 @@ theorem amplitude_mul_prod (n k : ℕ) (hpositive : ∀ i, 0 < g i) :
   refine Finset.prod_congr rfl ?_
   intro j _
   have hj : 0 < g j := hpositive j
-  have hrewrite : |1 - g k / g j| * g j = |(1 - g k / g j) * g j| := by
-    rw [abs_mul, abs_of_pos hj]
+  have hrewrite : |1 - g k / g j| * g j = |(1 - g k / g j) * g j| := by rw [abs_mul, abs_of_pos hj]
   have hdivision : (1 - g k / g j) * g j = g j - g k := by field_simp
   rw [hrewrite, hdivision]
   exact abs_sub_comm _ _

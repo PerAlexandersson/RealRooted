@@ -110,8 +110,7 @@ theorem MvRealStable.realAffineLineRestriction_splits_ne_zero
     intro w hw
     by_contra him
     rcases lt_or_gt_of_ne him with him_neg | him_pos
-    · have hw_conj : q.aeval (starRingEnd ℂ w) = 0 := by
-        rw [Polynomial.aeval_conj, hw, map_zero]
+    · have hw_conj : q.aeval (starRingEnd ℂ w) = 0 := by rw [Polynomial.aeval_conj, hw, map_zero]
       rw [aeval_realAffineLineRestriction] at hw_conj
       apply hP (fun i => (a i : ℂ) + (b i : ℂ) * starRingEnd ℂ w) ?_
         hw_conj

@@ -104,8 +104,7 @@ theorem roots_nonpos_of_splits_comp_neg_X_sq {p : ℝ[X]}
   have hp0 : p ≠ 0 := Polynomial.ne_zero_of_mem_roots hr
   have hrroot : p.IsRoot r := (Polynomial.mem_roots hp0).mp hr
   let w : ℂ := Complex.I * (Real.sqrt r : ℂ)
-  have hwim : 0 < w.im := by
-    simp [w, Real.sqrt_pos.2 hrpos]
+  have hwim : 0 < w.im := by simp [w, Real.sqrt_pos.2 hrpos]
   have hwsquare : -(w ^ 2) = (r : ℂ) := by
     dsimp [w]
     rw [mul_pow, Complex.I_sq]
@@ -137,8 +136,7 @@ theorem Polynomial.Splits.comp_neg_X_sq_of_roots_nonpos {p : ℝ[X]} (hp : p.Spl
   have : ((X - C a).comp (-(X ^ 2)) : ℝ[X]) =
       (-(X - C (Real.sqrt (-a)))) * (X - C (-Real.sqrt (-a))) := by
     simp only [sub_comp, X_comp, C_comp, C_neg]
-    have hC : (C a : ℝ[X]) = -(C (Real.sqrt (-a)) ^ 2) := by
-      rw [← C_pow, hb]; simp
+    have hC : (C a : ℝ[X]) = -(C (Real.sqrt (-a)) ^ 2) := by rw [← C_pow, hb]; simp
     rw [hC]
     ring
   rw [this]

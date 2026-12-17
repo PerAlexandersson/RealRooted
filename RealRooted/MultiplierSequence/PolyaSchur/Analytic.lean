@@ -102,8 +102,7 @@ theorem hasSumUniformlyOn_expGeneratingSeries (gamma : ℕ → ℝ) (R : ℝ)
       (Metric.closedBall 0 R) := by
   apply HasSumUniformlyOn.of_norm_le_summable hsum
   intro k x hx
-  have hxR : ‖x‖ ≤ R := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hx
+  have hxR : ‖x‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hx
   calc
     ‖(gamma k / k.factorial) * x ^ k‖ =
         (‖gamma k‖ / k.factorial) * ‖x‖ ^ k := by
@@ -139,8 +138,7 @@ private theorem tendstoUniformlyOn_rescaledJensenPolynomial_complex_finset
     simpa using tendsto_finsetSum t fun k _ => hterm k
   rw [Metric.tendsto_nhds] at hsum
   filter_upwards [hsum ε hε] with n hn z hz
-  have hzR : ‖z‖ ≤ R := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hz
+  have hzR : ‖z‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hz
   rw [dist_eq_norm, ← Finset.sum_sub_distrib]
   calc
     _ ≤ ∑ k ∈ t, ‖((gamma k / k.factorial : ℝ) : ℂ) * z ^ k -
@@ -185,8 +183,7 @@ theorem tendstoUniformlyOn_eval_complex_rescaledJensenPolynomial_of_summable
   have hfinite := tendstoUniformlyOn_rescaledJensenPolynomial_complex_finset gamma R hR T
   rw [Metric.tendstoUniformlyOn_iff] at hfinite
   filter_upwards [hfinite (ε / 3) (by positivity)] with n hn z hz
-  have hzR : ‖z‖ ≤ R := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hz
+  have hzR : ‖z‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hz
   have hbound (k : ℕ) :
       ‖((rescaledJensenPolynomial n gamma).coeff k : ℂ) * z ^ k‖ ≤
         ‖gamma k‖ * R ^ k / k.factorial := by
@@ -313,8 +310,7 @@ theorem analyticOnNhd_complexExpGeneratingFunction_of_summable (gamma : ℕ → 
     ext n
     simp only [Complex.norm_real, c, norm_div, Real.norm_natCast]
     ring
-  have hball : Metric.eball (0 : ℂ) p.radius = Set.univ := by
-    simp [hp]
+  have hball : Metric.eball (0 : ℂ) p.radius = Set.univ := by simp [hp]
   rw [← hball]
   simpa only [complexExpGeneratingFunction, p,
     FormalMultilinearSeries.ofScalarsSum] using p.analyticOnNhd

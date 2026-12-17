@@ -572,8 +572,7 @@ private theorem ferrersLastOneContribution_eq_expansion {n : ℕ}
       simp [h]
     ring
   · intro x hx
-    have hxq : σ x ≠ σ q := by
-      intro h; simp [σ.injective h] at hx
+    have hxq : σ x ≠ σ q := by intro h; simp [σ.injective h] at hx
     rw [he_cs, Equiv.swap_apply_of_ne_of_ne (by simp)
       (by simpa using hxq), finSuccEquivLast_symm_some]
 

@@ -113,8 +113,7 @@ private theorem eval_complexDifferentialOperator_X_add_C_pow
       Polynomial.taylor w ((X : ℂ[X]) ^ N) := by
     simp [Polynomial.taylor_apply]
   rw [hshift, complexDifferentialOperator_taylor]
-  have hpow : ((X : ℂ[X]) ^ N) = complexify ((X : ℝ[X]) ^ N) := by
-    simp [complexify]
+  have hpow : ((X : ℂ[X]) ^ N) = complexify ((X : ℝ[X]) ^ N) := by simp [complexify]
   rw [hpow, complexDifferentialOperator_complexify]
   simp [finiteDifferentialTest, Polynomial.taylor_apply, Polynomial.eval_comp]
 

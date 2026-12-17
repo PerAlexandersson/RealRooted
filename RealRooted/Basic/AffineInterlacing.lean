@@ -38,8 +38,7 @@ private lemma interlaces_reverse_map_neg {ss rs : List ℝ}
     ListInterlaces (ss.map Neg.neg).reverse (rs.map Neg.neg).reverse := by
   have hi := interleaves_of_listInterlaces_of_length hlen h
   have him := interleaves_map_neg hi
-  have hlen' : (ss.map Neg.neg).length + 1 = (rs.map Neg.neg).length := by
-    simpa using hlen
+  have hlen' : (ss.map Neg.neg).length + 1 = (rs.map Neg.neg).length := by simpa using hlen
   change List.Interleaves (Function.swap (fun x y : ℝ => x ≤ y))
       (ss.map Neg.neg) (rs.map Neg.neg) at him
   have hir := (List.interleaves_reverse_reverse_of_length_eq_length_add_one

@@ -172,8 +172,7 @@ theorem root_bound_of_columnBound (hcol : ColumnBound) {n : ℕ} (hn : 2 ≤ n) 
     (hc : pC n c = 0) : Complex.normSq c < 13 / 3 := by
   by_cases hc1 : c ^ 2 - 1 = 0
   · have : c ^ 2 = 1 := by linear_combination hc1
-    have h2 : Complex.normSq c ^ 2 = 1 := by
-      rw [← map_pow, this, map_one]
+    have h2 : Complex.normSq c ^ 2 = 1 := by rw [← map_pow, this, map_one]
     have h3 : Complex.normSq c = 1 := by
       have h0 := Complex.normSq_nonneg c
       nlinarith

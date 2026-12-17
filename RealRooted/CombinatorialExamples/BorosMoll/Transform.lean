@@ -119,8 +119,7 @@ private lemma roots_of_intervals (p : ℝ[X]) (n : ℕ) (hn : 1 ≤ n) (hdeg : p
       exact ⟨x, fun _ => ⟨hx.1, hx.2, hx0⟩⟩
     · exact ⟨0, fun h => absurd h hj⟩
   choose s hs using this
-  have hp0 : p ≠ 0 := by
-    intro h; have := hsign 0 hn; simp [h] at this
+  have hp0 : p ≠ 0 := by intro h; have := hsign 0 hn; simp [h] at this
   have hmono : ∀ i j, i < j → j < n → s i < s j :=
     lt_of_succ_lt (fun j hj => (((hs j (by lia)).2.1).trans_le (hba j hj)).trans
       (hs (j+1) hj).1)

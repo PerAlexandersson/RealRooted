@@ -44,8 +44,7 @@ private lemma newton_summand_eq_pfaffSaalschutz (m j k : ℕ) (hjm : j ≤ m) (h
   have hkm : k ≤ m := le_trans hkj hjm
   have hFne := ne_of_gt (hposF k hkm)
   have hRne := ne_of_gt (hposR k)
-  have hfacne : (k.factorial : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero k
+  have hfacne : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
   have e1 : risingFactorial c k * risingFactorial (c + (k : ℝ)) (j - k) =
       risingFactorial c j := by
     rw [← risingFactorial_add]

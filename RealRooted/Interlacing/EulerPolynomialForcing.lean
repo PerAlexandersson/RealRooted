@@ -111,8 +111,7 @@ private theorem euler_polynomial_budget_step
       have hsq : D ^ 2 < u ^ 2 := by nlinarith
       exact (le_of_not_gt hE).trans_lt (mul_lt_mul_of_pos_left hsq hβ)
     have hzu : (m - β) * u < z := by nlinarith only [hcleared, hEu, hu0]
-    have hD'u : D' < (3 / 2 : ℝ) * u := by
-      nlinarith [sq_nonneg D, sq_nonneg (D' - 3 / 2 * u)]
+    have hD'u : D' < (3 / 2 : ℝ) * u := by nlinarith [sq_nonneg D, sq_nonneg (D' - 3 / 2 * u)]
     exact hD'u.trans_le ((mul_le_mul_of_nonneg_right hmβ hu0.le).trans hzu.le)
 
 /-- A pointwise amplitude bound controls every small pencil at the covered

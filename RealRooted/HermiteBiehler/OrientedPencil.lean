@@ -118,10 +118,8 @@ theorem isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg_o
         unfold HasPosLeadingCoeff
         simp only [leadingCoeff_neg]
         linarith
-      have hall_left : AllComboRealRooted (-f) g := by
-        simpa using hall.C_mul_left (c := -1)
-      have hall' : AllComboRealRooted (-f) (-g) := by
-        simpa using hall_left.C_mul_right (c := -1)
+      have hall_left : AllComboRealRooted (-f) g := by simpa using hall.C_mul_left (c := -1)
+      have hall' : AllComboRealRooted (-f) (-g) := by simpa using hall_left.C_mul_right (c := -1)
       have hW' : ∀ x : ℝ, 0 ≤ (wronskian (-g) (-f)).eval x := by
         intro x
         rw [wronskian_neg_left, wronskian_neg_right, neg_neg]
@@ -134,8 +132,7 @@ theorem isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg_o
         unfold HasPosLeadingCoeff
         simp only [leadingCoeff_neg]
         linarith
-      have hall_left : AllComboRealRooted (-f) g := by
-        simpa using hall.C_mul_left (c := -1)
+      have hall_left : AllComboRealRooted (-f) g := by simpa using hall.C_mul_left (c := -1)
       have hall' : AllComboRealRooted g (-f) :=
         hall_left.comm
       have hW' : ∀ x : ℝ, 0 ≤ (wronskian (-f) g).eval x := by
@@ -151,8 +148,7 @@ theorem isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg_o
         unfold HasPosLeadingCoeff
         simp only [leadingCoeff_neg]
         linarith
-      have hall_right : AllComboRealRooted f (-g) := by
-        simpa using hall.C_mul_right (c := -1)
+      have hall_right : AllComboRealRooted f (-g) := by simpa using hall.C_mul_right (c := -1)
       have hall' : AllComboRealRooted (-g) f :=
         hall_right.comm
       have hW' : ∀ x : ℝ, 0 ≤ (wronskian f (-g)).eval x := by

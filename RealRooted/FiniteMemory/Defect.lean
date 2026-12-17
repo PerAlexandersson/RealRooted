@@ -198,8 +198,7 @@ theorem SharpResidueMinimizers.exists_exact_minimizer
       ∀ v, IsLagWord r active v → wordLag v = n → K (n % q) ≤ wordCost δ v := by
   let a : Fin p := ⟨n % p, Nat.mod_lt n h.p_pos⟩
   let b := h.bridge a
-  have ha_mod : Nat.ModEq p a.1 n := by
-    simp only [a, Nat.ModEq, Nat.mod_mod]
+  have ha_mod : Nat.ModEq p a.1 n := by simp only [a, Nat.ModEq, Nat.mod_mod]
   have hb_mod : Nat.ModEq p (wordLag b) n := (h.congruent a).trans ha_mod
   have hb_lt : wordLag b < n + p := by
     have hsharp := h.sharp a
@@ -317,8 +316,7 @@ private theorem exists_short_lagWord {r p : ℕ} {active : Set ℕ} {δ : ℕ �
       rw [hw_decomp]
       simp only [w', List.mem_append] at hl ⊢
       exact hl.elim (fun hlu ↦ Or.inl (Or.inl hlu)) Or.inr
-    have heval : M.eval w' = M.eval w := by
-      simp only [w', DFA.eval, M.evalFrom_of_append, hu, hz]
+    have heval : M.eval w' = M.eval w := by simp only [w', DFA.eval, M.evalFrom_of_append, hu, hz]
     have hw'_mod : Nat.ModEq p (wordLag w') (wordLag w) := by
       change wordLag w' % p = wordLag w % p
       rw [← residueDFA_eval_val p hp w', ← residueDFA_eval_val p hp w, heval]
@@ -644,8 +642,7 @@ theorem fractionalUpperResidueDefect_le_wordCost (w : List ℕ)
   | nil => norm_num [fractionalUpperResidueDefect, wordLag, wordCost]
   | cons l w ih =>
       have hl := hw l (by simp)
-      have htail : IsLagWord 3 fractionalActiveLags w := by
-        exact fun x hx => hw x (by simp [hx])
+      have htail : IsLagWord 3 fractionalActiveLags w := by exact fun x hx => hw x (by simp [hx])
       have hi := ih htail
       simp only [fractionalActiveLags, Set.mem_insert_iff, Set.mem_singleton_iff] at hl
       rcases hl.1 with rfl | rfl

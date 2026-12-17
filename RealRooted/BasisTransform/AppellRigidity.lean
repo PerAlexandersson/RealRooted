@@ -137,8 +137,7 @@ private theorem coeff_basisTransform_add_pow_sub_one
   have hlead : (P (k - 1)).coeff (k - 1) = 1 := by
     simpa only [hPdeg] using (hPmonic (k - 1)).coeff_natDegree
   rw [hlead]
-  have hchoose : k.choose (k - 1) = k := by
-    rw [Nat.choose_symm (by lia), Nat.choose_one_right]
+  have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
   rw [hchoose]
   simp only [show k - (k - 1) = 1 by lia]
   simp
@@ -162,8 +161,7 @@ private theorem coeff_basisTransform_add_pow_sub_two
   have hlead : (P (k - 2)).coeff (k - 2) = 1 := by
     simpa only [hPdeg] using (hPmonic (k - 2)).coeff_natDegree
   rw [hlead]
-  have hchoose : k.choose (k - 1) = k := by
-    rw [Nat.choose_symm (by lia), Nat.choose_one_right]
+  have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
   have hchoose_two : k.choose (k - 2) = k.choose 2 := by
     simpa only [show k - (k - 2) = 2 by lia] using
       (Nat.choose_symm (by lia : k - 2 ≤ k)).symm
@@ -184,8 +182,7 @@ private theorem coeff_taylor_sub_one {G : ℝ[X]} {k : ℕ} (hk : 1 ≤ k)
     rw [← hks, Finset.sum_Icc_succ_top (by lia)]
     simp only [hks]
     rw [Finset.Icc_self, Finset.sum_singleton]
-    have hchoose : k.choose (k - 1) = k := by
-      rw [Nat.choose_symm (by lia), Nat.choose_one_right]
+    have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
     rw [hchoose]
     simp only [show k - (k - 1) = 1 by lia]
     norm_num
@@ -518,8 +515,7 @@ theorem coeff_sub_one_eq_linear_add_choose
       _ = 2 * n.choose 2 := by
         rw [Nat.descFactorial_eq_factorial_mul_choose]
         norm_num
-  have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by
-    exact_mod_cast hchoose
+  have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by exact_mod_cast hchoose
   rw [mul_comm (↑(n - 1) : ℝ) (↑n : ℝ), hchooseR]
   ring
 
@@ -574,10 +570,8 @@ theorem natDegree_le_half_of_sq_eval_neg_le_affine_pow
     q.natDegree ≤ k / 2 := by
   let g := q.comp (-(X ^ 2))
   let h := (C A + C B * X ^ 2) ^ k + 1
-  have hg_eval (x : ℝ) : g.eval x = q.eval (-(x ^ 2)) := by
-    simp [g]
-  have hh_eval (x : ℝ) : h.eval x = (A + B * x ^ 2) ^ k + 1 := by
-    simp [h]
+  have hg_eval (x : ℝ) : g.eval x = q.eval (-(x ^ 2)) := by simp [g]
+  have hh_eval (x : ℝ) : h.eval x = (A + B * x ^ 2) ^ k + 1 := by simp [h]
   have hh_pos (x : ℝ) : 0 < h.eval x := by
     rw [hh_eval]
     nlinarith [hbound (x ^ 2) (sq_nonneg x)]

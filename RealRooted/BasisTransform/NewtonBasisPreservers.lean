@@ -148,8 +148,7 @@ private theorem newtonBasisPolynomial_coeff_sub_one_eq_appell_of_le
         _ = 2 * n.choose 2 := by
           rw [Nat.descFactorial_eq_factorial_mul_choose]
           norm_num
-    have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by
-      exact_mod_cast hchoose
+    have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by exact_mod_cast hchoose
     rw [mul_comm (↑(n - 1) : ℝ) (↑n : ℝ), hchooseR]
     ring
   · intro k hkbig hksmall
@@ -302,8 +301,7 @@ theorem NewtonParametersAffine.repeatedRootTests {c : ℕ → ℝ}
 arithmetic progression. -/
 theorem NewtonRepeatedRootTests.parametersAffine {c : ℕ → ℝ}
     (hc : NewtonRepeatedRootTests c) : NewtonParametersAffine c := by
-  have htestN (N : ℕ) : NewtonRepeatedRootTestsUpTo N c := by
-    exact fun n _ r hr => hc n r hr
+  have htestN (N : ℕ) : NewtonRepeatedRootTestsUpTo N c := by exact fun n _ r hr => hc n r hr
   refine ⟨2 * (appellCoefficient (newtonBasisPolynomial c) 2).coeff 1,
     (newton_parameters_affine_data_of_repeatedRootTestsUpTo
       (N := 2) (by norm_num) (htestN 2)).1, ?_⟩

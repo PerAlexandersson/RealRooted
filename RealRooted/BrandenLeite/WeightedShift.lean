@@ -107,8 +107,7 @@ theorem weightedLowerShift_pow_apply
             rw [ite_eq_right hik, zero_mul]
         · intro k' _ hk'
           rw [weightedLowerShift_apply]
-          have hne : k'.val ≠ j.val + 1 := by
-            exact fun heq => hk' (Fin.ext (heq.trans (by rfl)))
+          have hne : k'.val ≠ j.val + 1 := by exact fun heq => hk' (Fin.ext (heq.trans (by rfl)))
           simp [hne]
         · simp
       · have hjmax : j.val = N := by lia

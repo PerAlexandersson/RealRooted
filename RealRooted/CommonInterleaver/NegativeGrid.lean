@@ -88,11 +88,9 @@ theorem exists_negative_root_grid {ι : Type*} [Finite ι] [Nonempty ι]
   have hleni : l.length = m + 1 := hlen i
   have hsorted : Antitone l.get :=
     (List.sortedGE_iff_pairwise.mpr rootSeqDesc_pairwise).antitone_get
-  have hconv (a : Fin l.length) : l.get a = r i a.val := by
-    simp [r, l, a.isLt]
+  have hconv (a : Fin l.length) : l.get a = r i a.val := by simp [r, l, a.isLt]
   have hlocation (x : ℝ) (hx : x ∈ (f i).roots) : x ≠ c j := by
-    have hxl : x ∈ l := by
-      simpa only [l, rootSeqDesc, List.mem_reverse, Multiset.mem_sort] using hx
+    have hxl : x ∈ l := by simpa only [l, rootSeqDesc, List.mem_reverse, Multiset.mem_sort] using hx
     obtain ⟨a, ha⟩ := List.get_of_mem hxl
     have haz : r i a.val = x := (hconv a).symm.trans ha
     by_cases haj : a.val ≤ j.val

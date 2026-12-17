@@ -196,8 +196,7 @@ theorem strictInterl_polarTheta_thetaPlusOne {N : ℕ} {p : ℝ[X]}
   have hqdeg2 : 2 ≤ q.natDegree := by lia
   have hqN : q.natDegree < N + 1 := by lia
   have hshift : 2 ≤ (reciprocalShift (N + 1) q).natDegree := by
-    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by
-      simp_all
+    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by simp_all
     exact le_trans (by lia) (le_natDegree_of_ne_zero hcoeff)
   have hpolar_q : StrictInterl (polarTheta (N + 1) q) q :=
     strictInterl_polarTheta_self hqpf (le_of_lt hqN) (by lia)
@@ -242,8 +241,7 @@ theorem strictInterl_thetaPlusOne_X_polarTheta_boundary {N : ℕ} {p : ℝ[X]}
     rw [hzero] at hcoeff
     simp_all
   have hshift : 1 ≤ (reciprocalShift (N + 1) q).natDegree := by
-    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by
-      simp_all
+    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by simp_all
     exact le_trans hN (le_natDegree_of_ne_zero hcoeff)
   have hpolar_q : StrictInterl (polarTheta (N + 1) q) q :=
     strictInterl_polarTheta_self hqpf (by lia) hshift

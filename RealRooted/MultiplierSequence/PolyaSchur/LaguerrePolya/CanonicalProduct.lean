@@ -46,25 +46,21 @@ private lemma one_add_div_pow_eq_exp {n : ℕ} (hn : 0 < n) {w : ℂ} (hw : ‖w
     (1 + w / n) ^ n = Complex.exp (w + lpErr n w) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hsmall : ‖w / n‖ ≤ 1 / 2 := by
-    rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn']; linarith
+  have hsmall : ‖w / n‖ ≤ 1 / 2 := by rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn']; linarith
   have hne : 1 + w / n ≠ 0 := by
     intro h
     have : w / n = -1 := by linear_combination h
     rw [this] at hsmall; norm_num at hsmall
-  have : w + lpErr n w = n * Complex.log (1 + w / n) := by
-    unfold lpErr; field_simp; ring
+  have : w + lpErr n w = n * Complex.log (1 + w / n) := by unfold lpErr; field_simp; ring
   rw [this, Complex.exp_nat_mul, Complex.exp_log hne]
 
 private lemma norm_lpErr_le {n : ℕ} (hn : 0 < n) {w : ℂ} (hw : ‖w‖ ≤ n / 2) :
     ‖lpErr n w‖ ≤ ‖w‖ ^ 2 / n := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hsmall : ‖w / n‖ ≤ 1 / 2 := by
-    rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn']; linarith
+  have hsmall : ‖w / n‖ ≤ 1 / 2 := by rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn']; linarith
   have h := Complex.norm_log_one_add_sub_self_le (z := w / n) (by linarith)
   have h2 : ‖w / n‖ ^ 2 * (1 - ‖w / n‖)⁻¹ / 2 ≤ ‖w / n‖ ^ 2 := by
-    have : (1 - ‖w / n‖)⁻¹ ≤ 2 := by
-      rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
+    have : (1 - ‖w / n‖)⁻¹ ≤ 2 := by rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
     nlinarith [sq_nonneg ‖w / n‖]
   unfold lpErr
   rw [norm_mul, Complex.norm_natCast]
@@ -245,14 +241,12 @@ private lemma im_eq_zero_of_quadratic {r : ℝ} (hr : 0 ≤ r) {z : ℂ}
     (h : 1 + (-(r : ℂ)) * z ^ 2 = 0) : z.im = 0 := by
   have h1 : 1 - r * (z.re * z.re - z.im * z.im) = 0 := by
     simpa [pow_two, sub_eq_add_neg] using congrArg Complex.re h
-  have h2 : r * (z.re * z.im + z.im * z.re) = 0 := by
-    simpa [pow_two] using congrArg Complex.im h
+  have h2 : r * (z.re * z.im + z.im * z.re) = 0 := by simpa [pow_two] using congrArg Complex.im h
   by_contra hz
   have h3 : r * z.re = 0 := by
     have : r * z.re * (2 * z.im) = 0 := by linear_combination h2
     rcases mul_eq_zero.1 this with h | h <;> simp_all
-  have h4 : 1 + r * (z.im * z.im) = 0 := by
-    linear_combination h1 + z.re * h3
+  have h4 : 1 + r * (z.im * z.im) = 0 := by linear_combination h1 + z.re * h3
   linarith [mul_nonneg hr (mul_self_nonneg z.im)]
 
 private lemma realRootedOrZero_approx (c : ℝ) (m : ℕ) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) (y : ℕ → ℝ)

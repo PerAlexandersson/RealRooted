@@ -61,10 +61,8 @@ theorem strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le {f g : ℝ[X]} (r 
     StrictInterl f g ↔ StrictInterl g ((X - C r) * f) := by
   set f' := f.comp (X + C r)
   set g' := g.comp (X + C r)
-  have hf' : f' ≠ 0 ∧ f'.Splits := by
-    simpa [f'] using isRealRooted_comp_X_add_C hf_pos.ne_zero hf r
-  have hg' : g' ≠ 0 ∧ g'.Splits := by
-    simpa [g'] using isRealRooted_comp_X_add_C hg_pos.ne_zero hg r
+  have hf' : f' ≠ 0 ∧ f'.Splits := by simpa [f'] using isRealRooted_comp_X_add_C hf_pos.ne_zero hf r
+  have hg' : g' ≠ 0 ∧ g'.Splits := by simpa [g'] using isRealRooted_comp_X_add_C hg_pos.ne_zero hg r
   have hf'_pos : HasPosLeadingCoeff f' := by simpa [f'] using hf_pos.comp_X_add_C r
   have hg'_pos : HasPosLeadingCoeff g' := by simpa [g'] using hg_pos.comp_X_add_C r
   have hf'_nonpos : ∀ s ∈ f'.roots, s ≤ 0 := by

@@ -169,8 +169,7 @@ theorem im_eq_zero_of_aeval_zero_of_monic_sameDegree
     exists_complex_aroot_near_right_family
       (hfg := hfg) (hz := hz) hf_monic hg_monic hdeg hμ hcoeff_bound
   have hsum_rr := hfg.isRealRooted_add_right hμ
-  have hw_isRoot : ((f + C μ * g).map (algebraMap ℝ ℂ)).IsRoot w := by
-    simp_all
+  have hw_isRoot : ((f + C μ * g).map (algebraMap ℝ ℂ)).IsRoot w := by simp_all
   have hw_im_zero : w.im = 0 := by
     rcases hsum_rr.2.mem_range_of_isRoot hsum_rr.1 hw_isRoot with ⟨r, rfl⟩
     simp

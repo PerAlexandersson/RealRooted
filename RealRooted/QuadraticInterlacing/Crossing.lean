@@ -594,16 +594,12 @@ theorem quadraticParameterEvaluation_positiveRootCount_le
   have hFGcount := rootCountAboveOriented_of_strictInterl hFG r
   have hGHcount := rootCountAboveOriented_of_strictInterl hGH r
   have hnFG : nG = nF ∨ nG = nF + 1 := by
-    have hle : nF ≤ nG := by
-      exact_mod_cast hFGcount.1
-    have hle' : nG ≤ nF + 1 := by
-      exact_mod_cast hFGcount.2
+    have hle : nF ≤ nG := by exact_mod_cast hFGcount.1
+    have hle' : nG ≤ nF + 1 := by exact_mod_cast hFGcount.2
     grind
   have hnGH : nH = nG ∨ nH = nG + 1 := by
-    have hle : nG ≤ nH := by
-      exact_mod_cast hGHcount.1
-    have hle' : nH ≤ nG + 1 := by
-      exact_mod_cast hGHcount.2
+    have hle : nG ≤ nH := by exact_mod_cast hGHcount.1
+    have hle' : nH ≤ nG + 1 := by exact_mod_cast hGHcount.2
     grind
   have hpdeg : p.natDegree = 2 :=
     quadraticParameterEvaluation_natDegree hrF
@@ -671,8 +667,7 @@ theorem quadraticInterlacingPencil_one_positive_crossing_exact_drop
         (quadraticParameterEvaluation F G H r).roots.count a ∧
       (quadraticParameterEvaluation F G H r).roots.count a = 1 := by
   let q := quadraticParameterEvaluation F G H r
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by
-    simp [hrs]
+  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
   obtain ⟨haq, hapos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hamem
   have haroot : q.IsRoot a := Polynomial.isRoot_of_mem_roots haq
   have haQroot : (quadraticInterlacingPencil F G H a).IsRoot r :=
@@ -701,8 +696,7 @@ theorem quadraticInterlacingPencil_one_positive_crossing_exact_drop
     have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1
     have hGHcount := (rootCountAboveOriented_of_strictInterl hGH r).1
     exact_mod_cast hFGcount.trans hGHcount
-  have hQ0 : quadraticInterlacingPencil F G H 0 = H := by
-    simp [quadraticInterlacingPencil]
+  have hQ0 : quadraticInterlacingPencil F G H 0 = H := by simp [quadraticInterlacingPencil]
   have hdrop := Nat.sub_add_cancel hFleH
   rw [hQ0, hR] at hjump ⊢
   change q.roots.count a ≤ _ at hbudget
@@ -736,10 +730,8 @@ private theorem quadraticInterlacingPencil_two_crossing_bounds
   dsimp only
   let q := quadraticParameterEvaluation F G H r
   let m := (a + b) / 2
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by
-    simp [hrs]
-  have hbmem : b ∈ positiveQuadraticParameterRoots F G H r := by
-    simp [hrs]
+  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
+  have hbmem : b ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
   obtain ⟨hamemQ, hapos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hamem
   obtain ⟨hbmemQ, hbpos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hbmem
   have hab : a < b := by
@@ -848,8 +840,7 @@ theorem quadraticInterlacingPencil_two_positive_crossings_exact_drop
     have hGHcount := (rootCountAboveOriented_of_strictInterl hGH r).1
     exact_mod_cast hFGcount.trans hGHcount
   have hdrop := Nat.sub_add_cancel hFleH
-  have hQ0 : quadraticInterlacingPencil F G H 0 = H := by
-    simp [quadraticInterlacingPencil]
+  have hQ0 : quadraticInterlacingPencil F G H 0 = H := by simp [quadraticInterlacingPencil]
   rw [hQ0] at hjumpA ⊢
   rw [hR] at hjumpB ⊢
   change q.roots.count a + q.roots.count b ≤ _ at hbudget

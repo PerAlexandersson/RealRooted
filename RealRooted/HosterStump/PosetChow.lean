@@ -45,8 +45,7 @@ theorem IsSimplicialPoset.rk_eq_zero_iff [OrderBot P] (hP : IsSimplicialPoset P 
     have h2 := ha ⟨⊥, Set.mem_Iic.mpr bot_le⟩
     exact congrArg Subtype.val (h1.trans h2.symm)
   · rintro rfl
-    have hcard : Nat.card (Set.Iic (⊥ : P)) = 1 := by
-      rw [Set.Iic_bot, Nat.card_unique]
+    have hcard : Nat.card (Set.Iic (⊥ : P)) = 1 := by rw [Set.Iic_bot, Nat.card_unique]
     rw [hP.natCard_Iic] at hcard
     exact (Nat.pow_eq_one.mp hcard).resolve_left (by norm_num)
 

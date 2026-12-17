@@ -257,8 +257,7 @@ private theorem phase_algebra {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.p
   have hzw : ‖z / w‖ < 1 := by
     rw [norm_div, haz, haw, div_inv_eq_mul, ← pow_two]
     exact radius_sq_lt_one hd
-  have hzwc : ‖z / conj w‖ < 1 := by
-    simpa only [norm_div, Complex.norm_conj] using hzw
+  have hzwc : ‖z / conj w‖ < 1 := by simpa only [norm_div, Complex.norm_conj] using hzw
   have hur : 0 < u.re := by
     dsimp only [u]
     rw [Complex.sub_re, Complex.one_re, sub_pos]
@@ -375,8 +374,7 @@ theorem nearPhaseUnit_im_sign_between {θ : ℝ} {n j : ℕ}
   have hδ : 0 < δ := sub_pos.mpr hlo
   have hδ' : δ < π := by dsimp [δ]; linarith
   have happ : checkpointPhase n θ = δ + (j : ℝ) * π := by dsimp [δ]; ring
-  have h : sin (checkpointPhase n θ) = (-1 : ℝ) ^ j * sin δ := by
-    rw [happ, sin_add_nat_mul_pi]
+  have h : sin (checkpointPhase n θ) = (-1 : ℝ) ^ j * sin δ := by rw [happ, sin_add_nat_mul_pi]
   have hsign : (-1 : ℝ) ^ j * (-1 : ℝ) ^ j = 1 := by
     rw [← pow_add, ← two_mul, pow_mul]
     norm_num

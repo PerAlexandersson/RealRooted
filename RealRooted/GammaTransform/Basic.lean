@@ -435,10 +435,8 @@ lemma gammaTransform_even_injective :
             Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp hk_gt),
             Polynomial.coeff_monomial]
           simp [hk_ne']
-      have hγ'_deg : γ'.natDegree ≤ m := by
-        simpa [γ', c] using trunc_degree γ hγ
-      have hδ'_deg : δ'.natDegree ≤ m := by
-        simpa [δ', c, hcoeff_top] using trunc_degree δ hδ
+      have hγ'_deg : γ'.natDegree ≤ m := by simpa [γ', c] using trunc_degree γ hγ
+      have hδ'_deg : δ'.natDegree ≤ m := by simpa [δ', c, hcoeff_top] using trunc_degree δ hδ
       have transform_sub (p : ℝ[X]) (a : ℝ) :
           gammaTransform (2 * m) (p - Polynomial.monomial (m + 1) a) =
             gammaTransform (2 * m) p := by

@@ -349,8 +349,7 @@ private lemma small_step (m lam u r d : ℝ) (hm : 1 ≤ m) (hlam : 0 < lam) (hl
     rw [div_le_iff₀ (by positivity)]
     have h1 : (m-1)^2 * u ≤ (m-1)^2 := by nlinarith [sq_nonneg (m-1)]
     have h2 : (m-1)^2 ≤ m * (m + 1 - lam) := by nlinarith
-    have e : u * ((m + 1 - lam) / lam) * (lam * m) = u * (m * (m + 1 - lam)) := by
-      field_simp
+    have e : u * ((m + 1 - lam) / lam) * (lam * m) = u * (m * (m + 1 - lam)) := by field_simp
     rw [e]; nlinarith
   nlinarith [mul_le_mul_of_nonneg_right hc1 (sq_nonneg r),
     mul_le_mul_of_nonneg_right hc2 (sq_nonneg d)]
@@ -514,8 +513,7 @@ private lemma large_step (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1) (hnn : 0
   have h2 : (nn + 1) * u / (((nn + 3) * (1 - u)) * m) * ((1 - u) ^ 2 * r ^ 2 / (4 * u)) =
       ((nn + 1) / (4 * (nn + 3) * m)) * (1 - u) * r ^ 2 := by
     field_simp
-  have h3 : (nn + 1) / (4 * (nn + 3) * m) ≤ 1 := by
-    rw [div_le_one (by positivity)]; nlinarith
+  have h3 : (nn + 1) / (4 * (nn + 3) * m) ≤ 1 := by rw [div_le_one (by positivity)]; nlinarith
   have hE0 : 0 ≤ Ef nn m u r d := (sq_nonneg r).trans hE
   have h4 : ((nn + 1) / (4 * (nn + 3) * m)) * (1 - u) * r ^ 2 ≤ (1 - u) * Ef nn m u r d := by
     have h5 : 0 ≤ (nn + 1) / (4 * (nn + 3) * m) := by positivity
@@ -628,8 +626,7 @@ private lemma star_one (n : ℕ) (h : 1 ≤ n) : (2 * (n : ℝ) - 1) * Emom n 0 
 private lemma S_id (n k : ℕ) (h : k + 1 < n) :
     (2 * (n : ℝ) - ((k : ℝ) + 1)) * Smom n (k + 1) =
       2 * (2 * (n : ℝ) + 1) * Imom n (k + 1) := by
-  have hd : (tt ^ (k+1)).totalDegree < 2 * n := by
-    have := totalDegree_tt_pow (k+1); lia
+  have hd : (tt ^ (k+1)).totalDegree < 2 * n := by have := totalDegree_tt_pow (k+1); lia
   have e := congrArg (Lm n) (poly_S n k)
   rw [map_add, Lm_Dop n 0 _ hd, Lm_Dop n 1 _ hd, map_add, Lm_C_mul, Lm_C_mul] at e
   unfold Imom Smom; linarith
@@ -683,8 +680,7 @@ private lemma Emom_pos (n j : ℕ) (hj : j + 1 ≤ n) : 0 < Emom n j := by
       have hc : (0:ℝ) < 2 * (n:ℝ) - ((j:ℝ) + 2) := by
         have : (j:ℝ) + 2 ≤ n := by exact_mod_cast hj
         linarith
-      have : 0 < (2 * (n:ℝ) - ((j:ℝ) + 2)) * Emom n (j+1) := by
-        rw [hs]; positivity
+      have : 0 < (2 * (n:ℝ) - ((j:ℝ) + 2)) * Emom n (j+1) := by rw [hs]; positivity
       exact pos_of_mul_pos_right this hc.le
 
 /-! ### `η_{n,r}` -/
@@ -724,8 +720,7 @@ private lemma eta_pos (n r : ℕ) (h1 : 1 ≤ r) (hr : r ≤ n) : 0 < eta n r :=
   have hr1 : (1:ℝ) ≤ r := by exact_mod_cast h1
   have : 0 < 4 * ((n:ℝ) + 1) * eta n r := by
     rw [h]
-    have : 0 ≤ 2 * (2 * (n:ℝ) + 2 - r) * Imom n r := by
-      apply mul_nonneg _ hI; linarith
+    have : 0 ≤ 2 * (2 * (n:ℝ) + 2 - r) * Imom n r := by apply mul_nonneg _ hI; linarith
     have : 0 < (r:ℝ) ^ 2 * Emom n (r - 1) := by positivity
     linarith
   have hn : (0:ℝ) < 4 * ((n:ℝ) + 1) := by positivity
@@ -980,10 +975,8 @@ private lemma bmL_eq_Lam (n j : ℕ) (hj : j ≤ n) :
     -- `N = a^2 (n+1)/((j+1)(n-j+1))`
     have hNa : N = a ^ 2 * ((n:ℝ) + 1) / (((j:ℝ) + 1) * ((n:ℝ) - j + 1)) := by
       rw [eq_div_iff (by positivity)]; linarith
-    have hca : c = a * ((n:ℝ) - j) / ((j:ℝ) + 1) := by
-      rw [eq_div_iff hj1.ne']; linarith
-    have hea : e = a * j / ((n:ℝ) - j + 1) := by
-      rw [eq_div_iff hj2.ne']; linarith
+    have hca : c = a * ((n:ℝ) - j) / ((j:ℝ) + 1) := by rw [eq_div_iff hj1.ne']; linarith
+    have hea : e = a * j / ((n:ℝ) - j + 1) := by rw [eq_div_iff hj2.ne']; linarith
     rw [hNa, hca, hea]
     field_simp; ring
 
@@ -1189,8 +1182,7 @@ private lemma bw_two (n : ℕ) (hn : 1 ≤ n) :
 private lemma bw_pos (n j : ℕ) (hj : j < n) : 0 < bw n j := by
   unfold bw
   have := eta_pos n (j+1) (by lia) (by lia)
-  have : 0 < (n.descFactorial j : ℝ) := by
-    exact_mod_cast Nat.descFactorial_pos.2 (by lia)
+  have : 0 < (n.descFactorial j : ℝ) := by exact_mod_cast Nat.descFactorial_pos.2 (by lia)
   positivity
 
 /-- **Weight shape**, part 1: `b_1 ≤ b_2`. -/
@@ -1519,8 +1511,7 @@ private lemma gc_rec (n k s : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
   have e3 : n - (k-1) + 1 = m + 2 := by lia
   unfold gc
   rw [e1, e2, e3]
-  have hmr : ((m:ℕ):ℝ) = (n:ℝ) - k := by
-    rw [← hm]; push_cast [Nat.cast_sub hkn.le]; ring
+  have hmr : ((m:ℕ):ℝ) = (n:ℝ) - k := by rw [← hm]; push_cast [Nat.cast_sub hkn.le]; ring
   set p := ((n+1).choose (s+1) : ℝ)
   set p' := ((n+1).choose s : ℝ)
   set x := (m.choose (s+1) : ℝ)
@@ -1572,8 +1563,7 @@ private lemma gc_rec0 (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
   have e3 : n - (k-1) + 1 = m + 2 := by lia
   unfold gc
   rw [e1, e2, e3]
-  have hmr : ((m:ℕ):ℝ) = (n:ℝ) - k := by
-    rw [← hm]; push_cast [Nat.cast_sub hkn.le]; ring
+  have hmr : ((m:ℕ):ℝ) = (n:ℝ) - k := by rw [← hm]; push_cast [Nat.cast_sub hkn.le]; ring
   have P1 : ((m+1).choose 2 : ℝ) = m + (m.choose 2 : ℝ) := by
     rw [Nat.choose_succ_succ]; push_cast; simp
   have P2 : ((m+2).choose 2 : ℝ) = (m + 1) + ((m+1).choose 2 : ℝ) := by
@@ -1974,8 +1964,7 @@ private theorem gauss_bound (n : ℕ) (hn : 2 ≤ n) (U : Finset ℝ) (hcard : U
   have hJn : (Jpoly n).natDegree = n := by
     rw [← hcardr, hroots]
     simp [hcard]
-  have hlcR : lc = (Rpoly n n).coeff n := by
-    rw [hlc, ← hRJ, leadingCoeff, hRJ, hJn]
+  have hlcR : lc = (Rpoly n n).coeff n := by rw [hlc, ← hRJ, leadingCoeff, hRJ, hJn]
   -- values at the nodes
   have hval : ∀ v ∈ U, (Rpoly n k).eval v ^ 2 / v ^ k =
       (c / lc) * ((Rpoly n k * Qpoly n k).eval v / ∏ w ∈ U.erase v, (v - w)) := by
@@ -2058,8 +2047,7 @@ private lemma gauss_prefactor_lt {a b N K : ℝ} (ha : 0 < a) (hb : 2 ≤ b)
   have hb0 : 0 < b := by linarith only [hb]
   have hD : 0 < a + 2 * b - 1 := by linarith only [ha, hb]
   rw [div_mul_div_comm, div_mul_div_comm, div_lt_div_iff₀ (by positivity) (by norm_num)]
-  have hab : (a + b) * (b - 1) < b * (a + 2 * b - 1) := by
-    nlinarith only [ha, sq_nonneg b]
+  have hab : (a + b) * (b - 1) < b * (a + 2 * b - 1) := by nlinarith only [ha, sq_nonneg b]
   nlinarith only [mul_lt_mul_of_pos_right hab (by positivity : 0 < 8 * a ^ 2 * b),
     mul_le_mul_of_nonneg_right hkey
       (by positivity : 0 ≤ (a + 2 * b - 1) * b ^ 2)]
@@ -2079,8 +2067,7 @@ private lemma gauss_small (n k : ℕ) (hk3 : 3 ≤ k) (hkn : k < n) (hn : 36 ≤
   have ha0 : 0 < a := by linarith
   have hb2 : 2 ≤ b := by linarith
   have hN : (n:ℝ) + 3 = a + b := by rw [ha, hb]; ring
-  have hua : u ≤ a / (a + b) := by
-    rw [le_div_iff₀ (by linarith)]; rw [← hN]; linarith
+  have hua : u ≤ a / (a + b) := by rw [le_div_iff₀ (by linarith)]; rw [← hN]; linarith
   -- `u^k ≤ (a/(a+b))^k ≤ 2 a^2 / (k(k-1) b^2)`
   have hpow : u ^ k ≤ (a / (a + b)) ^ k := pow_le_pow_left₀ hu0.le hua k
   have hbin := one_add_pow_ge (b / a) (by positivity) k
@@ -2229,8 +2216,7 @@ theorem weighted_sum_pos (n : ℕ) (hn : 36 ≤ n) (U : Finset ℝ) (hU : ZeroSe
   have hsh := bw_shape n hn
   have hb2 := bw_pos n 2 (by lia)
   have hn' : (36:ℝ) ≤ n := by exact_mod_cast hn
-  have hc3 : 1 / 3 + 1 / 20 ≤ c := by
-    rw [hc, le_div_iff₀ (by positivity)]; linarith
+  have hc3 : 1 / 3 + 1 / 20 ≤ c := by rw [hc, le_div_iff₀ (by positivity)]; linarith
   nlinarith [mul_le_mul_of_nonneg_left hV2 (show 0 ≤ bw n 2 - bw n 1 by linarith)]
 
 end AllZeros

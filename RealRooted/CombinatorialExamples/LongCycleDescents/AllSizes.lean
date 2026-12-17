@@ -168,8 +168,7 @@ theorem common_isolating_intervals {n : ℕ} (hn : 3 ≤ n) (h5 : n ≠ 5) :
     have hvEq (i : ↥s) : v i.val = w i := by
       dsimp only [v]
       rw [dite_eq_left i.property]
-    have hv : ∀ k ∈ Icc 3 n, 0 ≤ v k := by
-      exact fun k hk => (hvEq ⟨k, hk⟩).symm ▸ hw ⟨k, hk⟩
+    have hv : ∀ k ∈ Icc 3 n, 0 ≤ v k := by exact fun k hk => (hvEq ⟨k, hk⟩).symm ▸ hw ⟨k, hk⟩
     have hvp : ∃ k ∈ Icc 3 n, 0 < v k := by
       obtain ⟨i, hi⟩ := hp
       exact ⟨i.val, i.property, by rwa [hvEq]⟩

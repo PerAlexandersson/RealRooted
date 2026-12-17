@@ -55,8 +55,7 @@ theorem strictInterl_of_slots_rootPolynomial
       List.getD_eq_getElem _ _ hjx]
     exact hbound
   · intro j hj hjx
-    have hjx' : j + 1 < xs.length := by
-      simpa [natDegree_rootPolynomial] using hjx
+    have hjx' : j + 1 < xs.length := by simpa [natDegree_rootPolynomial] using hjx
     have hroot : j < (rootSeqDesc f).length := by simpa [rootSeqDesc_length hf]
     have hbound := CommonInterleaver.RootSlots.rootSlot_upper_bound
       (rs := rootSeqDesc f) (by grind) (by lia) (by simpa [rootSeqDesc_length hf])
@@ -83,8 +82,7 @@ theorem strictInterl_left_of_shifted_slots_rootPolynomial
   · simp [natDegree_rootPolynomial]
     lia
   · intro j hj
-    have hjx : j < xs.length := by
-      simpa [natDegree_rootPolynomial] using hj
+    have hjx : j < xs.length := by simpa [natDegree_rootPolynomial] using hj
     have hjf : j < f.natDegree := lt_of_lt_of_le hjx hdeg_lo
     have hroot : j < (rootSeqDesc f).length := by simpa [rootSeqDesc_length hf]
     have hbound := CommonInterleaver.RootSlots.rootSlot_upper_bound
@@ -94,10 +92,8 @@ theorem strictInterl_left_of_shifted_slots_rootPolynomial
       List.getD_eq_getElem _ _ hroot]
     simpa using hbound
   · intro j hj hjf
-    have hjx : j < xs.length := by
-      simpa [natDegree_rootPolynomial] using hj
-    have hroot : j + 1 < (rootSeqDesc f).length := by
-      simpa [rootSeqDesc_length hf] using hjf
+    have hjx : j < xs.length := by simpa [natDegree_rootPolynomial] using hj
+    have hroot : j + 1 < (rootSeqDesc f).length := by simpa [rootSeqDesc_length hf] using hjf
     have hbound := CommonInterleaver.RootSlots.rootSlot_lower_bound
       (rs := rootSeqDesc f) (by grind) hroot (hslot j hjx)
     rw [rootSeqDesc_rootPolynomial hxs, List.getD_eq_getElem _ _ hroot,

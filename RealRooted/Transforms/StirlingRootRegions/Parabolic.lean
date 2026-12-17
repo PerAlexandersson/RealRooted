@@ -75,8 +75,7 @@ private theorem exists_factor {m : ℝ} {p : ℝ[X]} (hd : p.natDegree ≠ 0)
   obtain ⟨z, hzp⟩ := IsAlgClosed.exists_aeval_eq_zero ℂ p
     (degree_ne_of_natDegree_ne hd)
   by_cases hi : z.im = 0
-  · have hzr : z = (z.re : ℂ) := by
-      apply Complex.ext <;> simp [hi]
+  · have hzr : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hi]
     have hre : p.IsRoot z.re := by
       apply isRoot_of_aeval_algebraMap_eq_zero (S := ℂ)
       simpa only [Complex.coe_algebraMap, ← hzr] using hzp

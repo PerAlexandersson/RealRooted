@@ -54,8 +54,7 @@ theorem RootCountBranches.of_compatible_of_noCommonRoots
   have hg'_split : g'.Splits := by simpa [g'] using hg.applyTDerivList hpos
   have hf'_deg : f'.natDegree ≠ 0 := by simpa [f'] using hf_deg
   have hg'_deg : g'.natDegree ≠ 0 := by simpa [g'] using hg_deg
-  have hsgn' : OppositeLeadingSigns f' g' := by
-    simpa [f', g', OppositeLeadingSigns] using hsgn
+  have hsgn' : OppositeLeadingSigns f' g' := by simpa [f', g', OppositeLeadingSigns] using hsgn
   have hf'_simple : HasSimpleRoots f' := by
     change HasSimpleRoots (applyTDerivList epss f)
     apply hasSimpleRoots_applyTDerivList_of_natDegree_le_length

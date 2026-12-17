@@ -118,8 +118,7 @@ theorem mem_peakSet {n : ℕ} {σ : Equiv.Perm (Fin n)} {j : Fin n} :
   constructor
   · rintro ⟨hi, h, hleft, hright⟩
     have hjlt : j.val < n := j.isLt
-    have hbound : j.val + 1 < n := by
-      simpa only [List.length_ofFn] using h
+    have hbound : j.val + 1 < n := by simpa only [List.length_ofFn] using h
     let i : Fin n := ⟨j.val - 1, by lia⟩
     let k : Fin n := ⟨j.val + 1, by lia⟩
     refine ⟨i, k, ?_, ?_, ?_, ?_⟩

@@ -143,8 +143,7 @@ private theorem eq_exp_mul_of_lower_bound {f P : ℂ → ℂ} (hf : Differentiab
   have hG0 : G 0 = 1 := by
     have := hfG 0
     simpa [h0, hP0] using this.symm
-  have hb : Complex.exp b = 1 := by
-    rw [← hG0, ← hLG 0, hab 0]; simp
+  have hb : Complex.exp b = 1 := by rw [← hG0, ← hLG 0, hab 0]; simp
   refine ⟨a, fun w => ?_⟩
   rw [hfG w, ← hLG w, hab w, Complex.exp_add, hb, mul_one]
 
@@ -162,8 +161,7 @@ private theorem log_norm_weierstrassFactorOne_ge {u : ℂ} (hu : u ≠ 1) :
       rw [norm_mul, Complex.norm_exp, Real.log_mul (norm_ne_zero_iff.2 hne) (Real.exp_pos _).ne',
         Real.log_exp]
     rw [e]
-    have h1 : -‖u‖ ≤ u.re := by
-      linarith [Complex.abs_re_le_norm u, neg_abs_le u.re]
+    have h1 : -‖u‖ ≤ u.re := by linarith [Complex.abs_re_le_norm u, neg_abs_le u.re]
     have hu0 : 0 ≤ ‖u‖ := norm_nonneg u
     have h2 : ‖u‖ ≤ 2 * ‖u‖ ^ (3 / 2 : ℝ) := by
       have e2 : ‖u‖ ^ (3 / 2 : ℝ) = ‖u‖ * ‖u‖ ^ (1 / 2 : ℝ) := by
@@ -189,8 +187,7 @@ private theorem log_norm_weierstrassFactorOne_ge {u : ℂ} (hu : u ≠ 1) :
     have hlog : -(2 * ‖u‖ ^ 2) ≤ Real.log (1 - ‖u‖ ^ 2) := by
       have := Real.one_sub_inv_le_log_of_pos hpos
       have h6 : -(2 * ‖u‖ ^ 2) ≤ 1 - (1 - ‖u‖ ^ 2)⁻¹ := by
-        have h7 : 1 / (1 - ‖u‖ ^ 2) ≤ 1 + 2 * ‖u‖ ^ 2 := by
-          rw [div_le_iff₀ hpos]; nlinarith
+        have h7 : 1 / (1 - ‖u‖ ^ 2) ≤ 1 + 2 * ‖u‖ ^ 2 := by rw [div_le_iff₀ hpos]; nlinarith
         rw [one_div] at h7
         linarith
       linarith
@@ -284,8 +281,7 @@ private theorem log_norm_partial_prod_ge {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 
     apply add_le_add_right
     by_cases hh : 1 / 2 ≤ ‖w / z k‖
     · rw [ite_eq_left hh]
-      have hk2 : ‖z k‖ ≤ 2 * R := by
-        rw [hnorm, le_div_iff₀ hzk] at hh; linarith
+      have hk2 : ‖z k‖ ≤ 2 * R := by rw [hnorm, le_div_iff₀ hzk] at hh; linarith
       rw [ite_eq_left (hT k hk2)]
       apply le_min hc0
       have hlow : ε / (2 * R) ≤ ‖1 - w / z k‖ := by
@@ -370,8 +366,7 @@ private theorem lower_bound_prod {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 0) {A : 
   have hε0 : 0 < ε := by positivity
   have hεle : ε ≤ 1 / (4 * ((M.card : ℝ) + 1)) := by
     apply one_div_le_one_div_of_le (by positivity); linarith
-  have hε14 : ε ≤ 1 / 4 := by
-    apply one_div_le_one_div_of_le (by norm_num); linarith
+  have hε14 : ε ≤ 1 / 4 := by apply one_div_le_one_div_of_le (by norm_num); linarith
   have hR0 : 0 < R := by linarith
   have hgap : ∀ k, ε ≤ |R - ‖z k‖| := by
     intro k

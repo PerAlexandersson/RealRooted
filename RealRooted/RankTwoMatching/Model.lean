@@ -374,8 +374,7 @@ theorem exists_factors_of_isPFPolynomial
   classical
   obtain ⟨s, hs, hscard, hp_factor⟩ :=
     hp.exists_pos_multiset_prod_one_add_C_mul_X hconst
-  have hg : ∀ i : s, 0 < (i : ℝ) := by
-    exact fun i => hs i Multiset.coe_mem
+  have hg : ∀ i : s, 0 < (i : ℝ) := by exact fun i => hs i Multiset.coe_mem
   have hcard : Fintype.card s ≤ M := by simpa [hscard] using hdegree
   have hp_factor' :
       p = ∏ i : s, (1 + Polynomial.C (i : ℝ) * Polynomial.X) := by

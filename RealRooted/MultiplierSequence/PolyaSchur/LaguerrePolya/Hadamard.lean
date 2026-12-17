@@ -96,12 +96,10 @@ theorem isLaguerrePolya_of_orderLE_one {f : ℂ → ℂ} (horder : TauCeti.Order
       exact ((hf.analyticAt _).notMem_divisor_support_of_ne_zero hn) ρ.property
     have hρ : ((ρ : ℂ).re : ℂ) = ρ :=
       conj_eq_iff_re.mp (conj_eq_iff_im.mpr (hzeros ρ hroot))
-    have hinv : (((ρ : ℂ).re)⁻¹ : ℝ) = (ρ : ℂ)⁻¹ := by
-      rw [ofReal_inv, hρ]
+    have hinv : (((ρ : ℂ).re)⁻¹ : ℝ) = (ρ : ℂ)⁻¹ := by rw [ofReal_inv, hρ]
     rw [← hinv]
     exact isLaguerrePolya_pow (isLaguerrePolya_weierstrassFactor _) _
-  have hzero : ((f 0).re : ℂ) = f 0 := by
-    simpa using ofReal_re_iteratedDeriv_zero hconj 0
+  have hzero : ((f 0).re : ℂ) = f 0 := by simpa using ofReal_re_iteratedDeriv_zero hconj 0
   have hderiv : ((deriv f 0).re : ℂ) = deriv f 0 := by
     simpa using ofReal_re_iteratedDeriv_zero hconj 1
   have hlog : (((deriv f 0).re / (f 0).re : ℝ) : ℂ) = logDeriv f 0 := by

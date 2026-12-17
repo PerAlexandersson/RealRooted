@@ -1171,8 +1171,7 @@ theorem c_cancel_L_bound {n N1 : ℕ} {σ S_lo g_lo g_hi smax lo_lb c_can : ℝ}
   have hcos_pos : 0 < Real.cos (fth σ) := cos_fth_pos_of_nonpos hσ
   have hcos_le1 : Real.cos (fth σ) ≤ 1 := Real.cos_le_one _
   set δ : ℝ := 1 - fR σ / fr1 σ
-  have hδ_pos : 0 < δ := by
-    dsimp only [δ]; rw [sub_pos, div_lt_one (fr1_pos σ)]; exact fR_lt_fr1 σ
+  have hδ_pos : 0 < δ := by dsimp only [δ]; rw [sub_pos, div_lt_one (fr1_pos σ)]; exact fR_lt_fr1 σ
   have hid : ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos (fth σ)) / Real.sin
     (fth σ) =
       3 * (1 - δ) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) - δ / Real.sin (fth σ) +

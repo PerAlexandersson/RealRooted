@@ -122,8 +122,7 @@ theorem interlaces_of_wronskian_neg_succ_atRoots {n : ℕ}
     have hσ_id : ∀ k, σ k = k := fun k =>
       le_antisymm (StrictMono.apply_le hσ_mono) (StrictMono.le_apply hσ_mono)
     simp_all
-  have h_gap_s : ∀ k : Fin n, r k.castSucc < s k ∧ s k < r k.succ := by
-    simp_all
+  have h_gap_s : ∀ k : Fin n, r k.castSucc < s k ∧ s k < r k.succ := by simp_all
   refine ⟨⟨hg_ne, hg_splits⟩, ⟨hf_ne, hf_splits⟩, by simp_all, ?_⟩
   refine ⟨List.ofFn r, List.ofFn s, ?_, ?_, ?_, ?_, ?_⟩
   · rw [List.pairwise_ofFn]

@@ -151,8 +151,7 @@ private theorem laguerreRaisingStep_package
   by_cases hdeg : p.natDegree = 0
   · have hpone := eq_one_of_monic_natDegree_zero hpmonic hdeg
     subst p
-    have heq : laguerreRaisingStep a (1 : ℝ[X]) = X + C a := by
-      simp [laguerreRaisingStep]
+    have heq : laguerreRaisingStep a (1 : ℝ[X]) = X + C a := by simp [laguerreRaisingStep]
     rw [heq] at hmonic hcoeff hzero hneg ⊢
     have hsplits : (X + C a : ℝ[X]).Splits :=
       Polynomial.Splits.of_degree_le_one (by simp)

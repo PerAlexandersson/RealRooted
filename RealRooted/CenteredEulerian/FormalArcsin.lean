@@ -49,8 +49,7 @@ lemma ode_unique (u v : ℝ⟦X⟧) (c : ℝ)
     (hu : (1 - X ^ 2) * D u = C c * X * u) (hv : (1 - X ^ 2) * D v = C c * X * v)
     (h0 : constantCoeff u = constantCoeff v) : u = v := by
   set w := u - v with hw
-  have hwode : (1 - X ^ 2) * D w = C c * X * w := by
-    rw [hw, map_sub, mul_sub, hu, hv, mul_sub]
+  have hwode : (1 - X ^ 2) * D w = C c * X * w := by rw [hw, map_sub, mul_sub, hu, hv, mul_sub]
   suffices h : ∀ n, coeff n w = 0 by
     have : w = 0 := by ext n; rw [h n, map_zero]
     exact sub_eq_zero.mp this

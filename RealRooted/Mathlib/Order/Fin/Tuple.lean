@@ -55,8 +55,7 @@ theorem exists_ordered_interior_insert
   let t : Fin (q + 2) := Fin.find (fun i => b < cols i) ⟨Fin.last (q + 1), hright⟩
   have ht : b < cols t :=
     Fin.find_spec (p := fun i => b < cols i) _
-  have ht_ne_zero : t ≠ 0 := by
-    exact fun h => (lt_asymm hleft) (by simpa [h] using ht)
+  have ht_ne_zero : t ≠ 0 := by exact fun h => (lt_asymm hleft) (by simpa [h] using ht)
   obtain ⟨r, hr⟩ := Fin.eq_succ_of_ne_zero ht_ne_zero
   let p : Fin (q + 3) := t.castSucc
   let u : Fin (q + 3) → α := Fin.insertNth p b cols
@@ -114,8 +113,7 @@ theorem consecutive_or_exists_missing_between
         (Fin.le_iff_val_le_val.mp (hcols.monotone (Fin.le_last i.succ)))
     refine ⟨b, hleft, hright, ?_⟩
     rintro ⟨j, hj⟩
-    have hval : (cols j).val = (cols i.castSucc).val + 1 := by
-      simpa [b] using congrArg Fin.val hj
+    have hval : (cols j).val = (cols i.castSucc).val + 1 := by simpa [b] using congrArg Fin.val hj
     by_cases hji : j.val ≤ i.val
     · have hle : j ≤ i.castSucc := Fin.le_iff_val_le_val.mpr hji
       have hcolsle := hcols.monotone hle

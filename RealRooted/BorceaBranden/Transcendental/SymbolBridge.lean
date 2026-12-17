@@ -76,8 +76,7 @@ private theorem coeff_invertVariable_of_degree
       MvPolynomial.C ((-1 : ℂ) ^ e none) by simp]
     rw [mul_comm, MvPolynomial.coeff_C_mul,
       MvPolynomial.optionEquivLeft_coeff_coeff]
-    have hcoeff' : p.coeff (e.some.optionElim (e none)) = 0 := by
-      simpa using hcoeff
+    have hcoeff' : p.coeff (e.some.optionElim (e none)) = 0 := by simpa using hcoeff
     rw [hcoeff', mul_zero]
 
 private theorem degreeOf_invertVariable_none_le
@@ -252,8 +251,7 @@ private theorem coeff_invertVariables_of_nodup
       have hnext := degreeOf_invertVariables_le d [i] p hdegree
       rw [ih hs.2 (invertVariableAt (d i) i p) hnext m
         (fun j hj => hm j (List.mem_cons_of_mem i hj))]
-      have hcomp_i : complementOnList d s m i = m i := by
-        simp [complementOnList, hs.1]
+      have hcomp_i : complementOnList d s m i = m i := by simp [complementOnList, hs.1]
       rw [coeff_invertVariableAt_of_degree i (d i) (hdegree i)]
       rw [hcomp_i, ite_eq_left (hm i (List.mem_cons_self))]
       have hcomp :

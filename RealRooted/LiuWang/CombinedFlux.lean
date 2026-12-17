@@ -74,12 +74,10 @@ private lemma cofactor_sum_factor_and_degrees
     rw [natDegree_mul hd_ne hqf_ne]
     simp [hd, Nat.add_comm]
   refine ⟨hsum_factor, hF_factor, hqF_pos, ?_, ?_⟩
-  · have h : (d * qf).natDegree ≤ (d * qF).natDegree := by
-      rwa [hdf, hF_factor]
+  · have h : (d * qf).natDegree ≤ (d * qF).natDegree := by rwa [hdf, hF_factor]
     rw [hqf_deg, hqF_deg] at h
     lia
-  · have h : (d * qF).natDegree ≤ (d * qf).natDegree + 1 := by
-      rwa [hdf, hF_factor]
+  · have h : (d * qF).natDegree ≤ (d * qf).natDegree + 1 := by rwa [hdf, hF_factor]
     rw [hqF_deg, hqf_deg] at h
     lia
 
@@ -107,8 +105,7 @@ private lemma cofactor_combined_flux
     rw [eval_mul, mul_assoc]
     exact mul_nonpos_of_nonpos_of_nonneg (hrepeated i hi r hrf hmult)
       ((hqg_inter i hi).eval_mul_eval_derivative_nonneg (hqg_pos i hi) hqf_pos ht)
-  · have htf : f.IsRoot t := by
-      rw [← hdf, Polynomial.IsRoot.def, eval_mul, ht.eq_zero, mul_zero]
+  · have htf : f.IsRoot t := by rw [← hdf, Polynomial.IsRoot.def, eval_mul, ht.eq_zero, mul_zero]
     have hder_eval : f.derivative.eval t = d.eval t * qf.derivative.eval t := by
       rw [← hdf, derivative_mul, eval_add, eval_mul, eval_mul, ht.eq_zero]
       ring
@@ -165,10 +162,8 @@ theorem strictInterl_mul_add_sum_mul_of_combined_flux_of_pos
       let qf : ℝ[X] := f /ₘ d
       let qg : ι → ℝ[X] := fun i ↦ g i /ₘ d
       let qF : ℝ[X] := a * qf + ∑ i ∈ s, b i * qg i
-      have hd_ne : d ≠ 0 := by
-        simp [d, X_sub_C_ne_zero]
-      have hdf : d * qf = f := by
-        simpa [d, qf] using (mul_divByMonic_eq_iff_isRoot.mpr hrf)
+      have hd_ne : d ≠ 0 := by simp [d, X_sub_C_ne_zero]
+      have hdf : d * qf = f := by simpa [d, qf] using (mul_divByMonic_eq_iff_isRoot.mpr hrf)
       have hqf_ne : qf ≠ 0 := by
         intro hqf_zero
         rw [hqf_zero, mul_zero] at hdf

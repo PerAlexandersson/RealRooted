@@ -420,10 +420,8 @@ private theorem networkPathSumFrom_succ_target {R : Type*} [CommSemiring R]
     rw [hadd, Nat.add_sub_cancel_left]
   have hsub1 : k + r + 1 - k = r + 1 := by
     simpa only [Nat.add_assoc] using Nat.add_sub_cancel_left k (r + 1)
-  have hsub2 : k + r + 1 - (k + 1) = r := by
-    rwa [Nat.add_assoc]
-  have hlen1 : n + 1 - k = n - k + 1 := by
-    simpa only [Nat.succ_eq_add_one] using Nat.succ_sub hkn
+  have hsub2 : k + r + 1 - (k + 1) = r := by rwa [Nat.add_assoc]
+  have hlen1 : n + 1 - k = n - k + 1 := by simpa only [Nat.succ_eq_add_one] using Nat.succ_sub hkn
   have hlen2' : n.succ - k.succ = n - k := Nat.succ_sub_succ n k
   convert sum_networkPathWeightFrom_succ weights n k r (length := n - k) using 1
   · rw [hsub1]
@@ -446,8 +444,7 @@ private theorem networkPathSumFrom_same_target {R : Type*} [CommSemiring R]
   rw [networkPathsFrom_eq_powersetCard_of_le_left hkn le_rfl]
   simp only [Nat.succ_eq_add_one, tsub_self, Finset.powersetCard_zero,
     Finset.sum_singleton, add_zero]
-  have hlen1 : n + 1 - k = n - k + 1 := by
-    simpa only [Nat.succ_eq_add_one] using Nat.succ_sub hkn
+  have hlen1 : n + 1 - k = n - k + 1 := by simpa only [Nat.succ_eq_add_one] using Nat.succ_sub hkn
   rw [hlen1]
   simpa using networkPathWeightFrom_succ_map weights n k (∅ : Finset (Fin (n - k)))
 

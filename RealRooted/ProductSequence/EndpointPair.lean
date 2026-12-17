@@ -57,8 +57,7 @@ theorem strictInterl_endpoint_sum_then_X_step {a b : ℝ[X]}
     hb_nonneg.pos_leadingCoeff (right_ne_zero_of_strictInterl hab)
   have hsum_strictInterl_raw : StrictInterl (C (1 : ℝ) * a + C (1 : ℝ) * b) b :=
     hab.nonneg_combo_right ha_pos hb_pos zero_le_one zero_le_one (Or.inl zero_lt_one)
-  have hsum_strictInterl : StrictInterl (a + b) b := by
-    simpa using hsum_strictInterl_raw
+  have hsum_strictInterl : StrictInterl (a + b) b := by simpa using hsum_strictInterl_raw
   have hsum_nonneg : HasNonnegCoeffs (a + b) := ha_nonneg.add hb_nonneg
   have hsum_pos : HasPosLeadingCoeff (a + b) :=
     hsum_nonneg.pos_leadingCoeff (left_ne_zero_of_strictInterl hsum_strictInterl)

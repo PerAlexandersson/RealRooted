@@ -94,8 +94,7 @@ lemma weighted_h_col_ge2_le (j N : ℕ) :
     split_ifs <;> lia
   simp only [hc]
   have ha' : 1 / aConst < 1 := (div_lt_one (by linarith)).2 ha
-  have hpos : 0 ≤ columnWeight j + 2 * (1 - 1 / aConst) := by
-    linarith [columnWeight_pos j]
+  have hpos : 0 ≤ columnWeight j + 2 * (1 - 1 / aConst) := by linarith [columnWeight_pos j]
   rcases Nat.lt_or_ge j N with hN | hN
   · obtain ⟨M, rfl⟩ : ∃ M, N = j + (M + 1) := ⟨N - j - 1, by lia⟩
     rw [Finset.sum_range_add, Finset.sum_eq_zero (fun i hi => by
@@ -284,8 +283,7 @@ lemma wb_le : 1 + cW / π ^ 3 ≤ 1.0813 := by
   have h1 := Real.pi_gt_d4
   have h3 : (3.1415 : ℝ) ^ 3 ≤ π ^ 3 := pow_le_pow_left₀ (by norm_num) h1.le 3
   have hp : 0 < π ^ 3 := by positivity
-  have : (63 / 25 : ℝ) / π ^ 3 ≤ 0.0813 := by
-    rw [div_le_iff₀ hp]; norm_num at h3 ⊢; linarith
+  have : (63 / 25 : ℝ) / π ^ 3 ≤ 0.0813 := by rw [div_le_iff₀ hp]; norm_num at h3 ⊢; linarith
   rw [cW]; linarith
 
 lemma ub_bounds : 0 ≤ (π / 6) / (1 - (π / 6) ^ 2 / 6) ∧

@@ -404,8 +404,7 @@ private theorem narayanaInterpolation_eq_schurSzego
       (ascPochhammer_pos k (θ + 1) hα).ne'
     have hnkP : (ascPochhammer ℝ (n - k)).eval (θ + 1) ≠ 0 :=
       (ascPochhammer_pos (n - k) (θ + 1) hα).ne'
-    have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos hk).ne'
+    have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
     unfold narayanaInterpolationCoeff
     field_simp
   · have hnk : n < k := Nat.lt_of_not_ge hk

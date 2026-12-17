@@ -99,8 +99,7 @@ theorem IsStrictlyHurwitzStable.noCommonRoot_parts_of_hasNonnegCoeffs
 /-- A simple product `-X * p` can only have simple roots coming from `p`. -/
 theorem hasSimpleRoots_of_neg_X_mul {p : ℝ[X]}
     (h : HasSimpleRoots (-X * p)) : HasSimpleRoots p := by
-  have hp0 : p ≠ 0 := by
-    exact fun hp => h.ne_zero (by simp [hp])
+  have hp0 : p ≠ 0 := by exact fun hp => h.ne_zero (by simp [hp])
   intro r hroot
   have hmul0 : -X * p ≠ 0 := h.ne_zero
   have hmulRoot : (-X * p).IsRoot r := by
@@ -578,8 +577,7 @@ theorem IsStrictlyHurwitzStable.strictInterl_routhReducedOddPart_of_evenShape
     dsimp only [q, c]
     rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, sub_eq_zero]
     exact routhCoefficient_mul_coeff_zero odd even hodd0.ne'
-  have hqRoot : q.IsRoot 0 := by
-    rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
+  have hqRoot : q.IsRoot 0 := by rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
   have hall : AllComboRealRooted odd q := by
     simpa only [q] using allComboRealRooted_routhNumerator hstrictInterl c
   have hqSplits : q.Splits := hall.right_splits

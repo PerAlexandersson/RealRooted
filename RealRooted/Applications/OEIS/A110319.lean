@@ -89,8 +89,7 @@ private theorem factorialCoeff_recurrence (n j : ℕ) :
   generalize hx : (n : ℤ) + 3 - j = x
   generalize hy : 2 * (j : ℤ) - n + 1 = y
   have hR (z : ℤ) (d : ℕ) := reciprocalFactorial_sub_nat z d
-  have h1 (z : ℤ) : reciprocalFactorial (z - 1) = z * reciprocalFactorial z := by
-    simpa using hR z 1
+  have h1 (z : ℤ) : reciprocalFactorial (z - 1) = z * reciprocalFactorial z := by simpa using hR z 1
   have h2 (z : ℤ) : reciprocalFactorial (z - 2) = z * (z - 1) * reciprocalFactorial z := by
     simpa [descPochhammer_succ_right, mul_assoc] using hR z 2
   have h3 (z : ℤ) :

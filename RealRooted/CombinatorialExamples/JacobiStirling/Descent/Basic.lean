@@ -101,8 +101,7 @@ theorem isGood_descentPoly {k : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 k
   | zero => simpa [descentPoly] using SimpleNegRooted.one
   | succ k ih =>
     have hT : S ∩ Finset.Icc 1 k ⊆ Finset.Icc 1 k := Finset.inter_subset_right
-    have hTcard : (S ∩ Finset.Icc 1 k).card ≤ k := by
-      simpa using Finset.card_le_card hT
+    have hTcard : (S ∩ Finset.Icc 1 k).card ≤ k := by simpa using Finset.card_le_card hT
     have hcard : S.card = (S ∩ Finset.Icc 1 k).card + if k + 1 ∈ S then 1 else 0 := by
       have hsplit : S = (S ∩ Finset.Icc 1 k) ∪ (S ∩ {k + 1}) := by
         ext x

@@ -194,8 +194,7 @@ private theorem shiftedBinaryRunDeformation_base_root_data
   let Q := shiftedBinaryRunDeformation n p t
   have hQ0 : Q ≠ 0 := by
     intro hzero
-    have hzeroDegree : Q.natDegree = 0 := by
-      simp only [hzero, Polynomial.natDegree_zero]
+    have hzeroDegree : Q.natDegree = 0 := by simp only [hzero, Polynomial.natDegree_zero]
     rw [hQdegree] at hzeroDegree
     lia
   have hQsplit : Q.Splits := (hQpf.ne_zero_and_splits hQ0).2
@@ -494,8 +493,7 @@ theorem exists_pos_shiftedBinaryRunDeformation_anchor
   have ha : 0 < a := by dsimp [a]; positivity
   have haρ : a < ρ :=
     (min_le_left (ρ / 2) (1 / 2 : ℝ)).trans_lt (half_lt_self hρ)
-  have ha1 : a ≤ 1 := by
-    dsimp [a]; linarith [min_le_right (ρ / 2) (1 / 2 : ℝ)]
+  have ha1 : a ≤ 1 := by dsimp [a]; linarith [min_le_right (ρ / 2) (1 / 2 : ℝ)]
   have hPa : (P a).Splits ∧ HasSimpleRoots (P a) :=
     hball (by simpa [Real.dist_eq, abs_of_pos ha] using haρ)
   have hPaPF : IsPFPolynomial (P a) :=

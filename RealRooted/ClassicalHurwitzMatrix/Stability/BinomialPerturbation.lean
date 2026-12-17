@@ -99,8 +99,7 @@ private lemma binomialCoefficientPerturbation_eval_ne_zero_of_re_nonneg
       _ = ‖1 + z‖ ^ (n * 2) := by rw [mul_comm]
       _ = (‖1 + z‖ ^ n) ^ 2 := pow_mul ‖1 + z‖ n 2
   rw [eval_binomialCoefficientPerturbation] at hzero
-  have heq : (1 + z) ^ n = -∑ k ∈ Finset.range n, c k * z ^ k := by
-    linear_combination hzero
+  have heq : (1 + z) ^ n = -∑ k ∈ Finset.range n, c k * z ^ k := by linear_combination hzero
   have hnormeq :
       ‖(1 + z) ^ n‖ ^ 2 = ‖∑ k ∈ Finset.range n, c k * z ^ k‖ ^ 2 := by
     rw [heq, norm_neg]
@@ -149,8 +148,7 @@ theorem binomialCoefficientPerturbation_boundary
     dsimp [term]
     positivity
   have hzero_mem : 0 ∈ Finset.range n := Finset.mem_range.mpr (Nat.pos_of_ne_zero hn)
-  have hterm_zero : term 0 = 1 := by
-    simp [term, hc0]
+  have hterm_zero : term 0 = 1 := by simp [term, hc0]
   have herase_nonneg : 0 ≤ ∑ k ∈ (Finset.range n).erase 0, term k := by
     exact Finset.sum_nonneg fun k _ ↦ hterm_nonneg k
   have hdecomp :
@@ -163,13 +161,11 @@ theorem binomialCoefficientPerturbation_boundary
   refine ⟨rfl, fun k hk ↦ ?_⟩
   split_ifs with hk0
   · simpa [hk0] using hc0
-  · have hkmem : k ∈ (Finset.range n).erase 0 := by
-      simp [hk, hk0]
+  · have hkmem : k ∈ (Finset.range n).erase 0 := by simp [hk, hk0]
     have htk : term k = 0 :=
       (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hterm_nonneg i).mp
         herase_zero k hkmem
-    have hchoose : (n.choose k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos (Nat.le_of_lt hk)).ne'
+    have hchoose : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (Nat.le_of_lt hk)).ne'
     dsimp [term] at htk
     field_simp [hchoose] at htk
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp (by simpa using htk))
@@ -387,8 +383,7 @@ private lemma joukowski_term_identity
   rw [hn, pow_add, pow_add, hfour, ← hzw]
   field_simp
   simp only [Nat.add_sub_cancel_left]
-  have hcancel : (2 : ℂ) * z * ((z ^ 2 + 1) / (z * 2)) = z ^ 2 + 1 := by
-    field_simp
+  have hcancel : (2 : ℂ) * z * ((z ^ 2 + 1) / (z * 2)) = z ^ 2 + 1 := by field_simp
   calc
     _ = (a : ℂ) * ((2 : ℂ) * z * ((z ^ 2 + 1) / (z * 2))) ^ (n - 2 * j) := by
       rw [mul_pow, mul_pow]

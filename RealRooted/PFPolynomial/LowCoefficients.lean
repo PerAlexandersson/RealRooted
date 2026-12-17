@@ -114,8 +114,7 @@ theorem mul_coeff_one_le_neg_coeff_zero_of_mem_roots {p : ℝ[X]} (hp : IsPFPoly
   rw [coeff_one_eq_coeff_zero_mul_sum hp h0]
   have := mul_le_mul_of_nonneg_left hmem h0.le
   have hr0 : r ≠ 0 := hrneg.ne
-  have hr' : r * (p.coeff 0 * -r⁻¹) = -p.coeff 0 := by
-    field_simp
+  have hr' : r * (p.coeff 0 * -r⁻¹) = -p.coeff 0 := by field_simp
   nlinarith
 
 section Coefficients
@@ -254,8 +253,7 @@ theorem card_filter_roots_lt_of_sq_mul_le {p : ℝ[X]} (hp : IsPFPolynomial p)
   have hvieta := RootVieta.poly_sum_sq p hs.natDegree_eq_card_roots.symm
     (leadingCoeff_ne_zero.2 hp0) fun r hr =>
       (roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs h0.ne' r hr).ne
-  have hS : (p.roots.map fun ξ => -(1 / ξ)).sum = (p.roots.map fun r => -r⁻¹).sum := by
-    simp
+  have hS : (p.roots.map fun ξ => -(1 / ξ)).sum = (p.roots.map fun r => -r⁻¹).sum := by simp
   have hQ : (p.roots.map fun ξ => (1 / ξ) ^ 2).sum = (p.roots.map fun r => (-r⁻¹) ^ 2).sum := by
     simp
   rw [hS, hQ] at hvieta

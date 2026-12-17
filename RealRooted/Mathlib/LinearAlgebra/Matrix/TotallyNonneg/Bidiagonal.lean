@@ -46,8 +46,7 @@ theorem isTotallyNonneg_lowerBidiagonal (d s : ℕ → R)
       let S := (lowerBidiagonal d s).submatrix rows cols
       rcases lt_or_ge (cols 0) (rows 0) with hlt | hge
       · rcases eq_or_lt_of_le (Nat.succ_le_of_lt hlt) with heq | hlt_succ
-        · have h00 : S 0 0 = s (cols 0) := by
-            simp [S, heq.symm]
+        · have h00 : S 0 0 = s (cols 0) := by simp [S, heq.symm]
           have hne1 (i : Fin n) : rows i.succ ≠ cols 0 := by
             have h := hrows (Fin.succ_pos i)
             lia

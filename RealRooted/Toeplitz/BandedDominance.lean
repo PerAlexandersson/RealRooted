@@ -145,8 +145,7 @@ theorem unique_dominant_subset_prod_iff {ι : Type*} (z : ι → ℂ)
       card_erase_of_mem hi]
     have := card_pos.mpr ⟨i, hi⟩
     lia
-  have hne : insert j (s.erase i) ≠ s := by
-    exact fun he => hjs (he ▸ mem_insert_self j (s.erase i))
+  have hne : insert j (s.erase i) ≠ s := by exact fun he => hjs (he ▸ mem_insert_self j (s.erase i))
   have hp := h _ hsub hcard hne
   rw [prod_insert (fun hj' => hjs (mem_of_mem_erase hj')),
     ← mul_prod_erase s z hi, norm_mul, norm_mul] at hp

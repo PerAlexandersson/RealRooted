@@ -398,8 +398,7 @@ private theorem quasiJacobiTwoPointGram_posDef
       funext a
       fin_cases a <;> assumption
     have hpositive := hpos hp
-    have hXC (a : ℝ) (r : ℝ[X]) : w * (C a * r) = C a * (w * r) := by
-      ring
+    have hXC (a : ℝ) (r : ℝ[X]) : w * (C a * r) = C a * (w * r) := by ring
     have hform :
         dotProduct (star y)
             (Matrix.mulVec (quasiJacobiTwoPointGram α β w x i j) y) =
@@ -609,23 +608,19 @@ theorem quasiJacobiCollocationMatrix_offdiag_pos
   have hv : v ≠ 0 := sq_pos_iff.mp hvj
   have hCii : 0 < x i - τ * u ^ 2 := by
     have := hC.diag_pos (i := (0 : Fin 2))
-    have hraw : 0 < x i - τ * u * u := by
-      simpa [C, Matrix.twoPointRankOneCompression] using this
+    have hraw : 0 < x i - τ * u * u := by simpa [C, Matrix.twoPointRankOneCompression] using this
     linarith
   have hCjj : 0 < x j - τ * v ^ 2 := by
     have := hC.diag_pos (i := (1 : Fin 2))
-    have hraw : 0 < x j - τ * v * v := by
-      simpa [C, Matrix.twoPointRankOneCompression] using this
+    have hraw : 0 < x j - τ * v * v := by simpa [C, Matrix.twoPointRankOneCompression] using this
     linarith
   have hIii : 0 < 1 - x i + τ * u ^ 2 := by
     have := hcomplement.diag_pos (i := (0 : Fin 2))
-    have hraw : x i - τ * u * u < 1 := by
-      simpa [u, Matrix.twoPointRankOneCompression] using this
+    have hraw : x i - τ * u * u < 1 := by simpa [u, Matrix.twoPointRankOneCompression] using this
     linarith
   have hIjj : 0 < 1 - x j + τ * v ^ 2 := by
     have := hcomplement.diag_pos (i := (1 : Fin 2))
-    have hraw : x j - τ * v * v < 1 := by
-      simpa [v, Matrix.twoPointRankOneCompression] using this
+    have hraw : x j - τ * v * v < 1 := by simpa [v, Matrix.twoPointRankOneCompression] using this
     linarith
   have hnotRight : ¬(1 ≤ x i ∧ 1 ≤ x j) := by
     rintro ⟨hi, hj⟩

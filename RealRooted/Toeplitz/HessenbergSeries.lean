@@ -44,10 +44,8 @@ private theorem det_coeff_invOfUnit (p : R[X]) (hp : p.coeff 0 = 1) (n : ℕ) :
         PowerSeries.coeff n (PowerSeries.invOfUnit (p : PowerSeries R) 1) := by
   let v (k : ℕ) := PowerSeries.coeff k (PowerSeries.invOfUnit (p : PowerSeries R) 1)
   let A : Matrix ℕ ℕ R := fun i j => if j ≤ i + 1 then -p.coeff (i + 1 - j) else 0
-  have hzero : v 0 = 1 := by
-    simp [v, PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  have hA (i j : ℕ) (hij : i + 1 < j) : A i j = 0 := by
-    simp [A, not_le.mpr hij]
+  have hzero : v 0 = 1 := by simp [v, PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  have hA (i j : ℕ) (hij : i + 1 < j) : A i j = 0 := by simp [A, not_le.mpr hij]
   have hsuper (i : ℕ) : A i (i + 1) = -1 := by simp [A, hp]
   have hv (i : ℕ) : ∑ j ∈ Finset.range (i + 2), A i j * v j = 0 := by
     have h := congrArg (PowerSeries.coeff (i + 1))
@@ -76,8 +74,7 @@ private theorem det_coeff_invOfUnit (p : R[X]) (hp : p.coeff 0 = 1) (n : ℕ) :
       (Matrix.leading_mulVec_eq_single_of_sum_eq_zero A v hA hv n)
     simp only [Matrix.submatrix_apply, Fin.val_castSucc, Fin.val_succ, hsuper,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin, neg_mul, neg_neg] at hd
-    have hsign : (-1 : R) ^ n * (-1) ^ n = 1 := by
-      rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+    have hsign : (-1 : R) ^ n * (-1) ^ n = 1 := by rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
     simpa only [A, Matrix.submatrix, Matrix.of, v, ← mul_assoc, hsign, one_mul] using hd
 
 /-- The characteristic polynomial of a finite Hessenberg Toeplitz section is the coefficient

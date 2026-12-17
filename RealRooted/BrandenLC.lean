@@ -333,8 +333,7 @@ private lemma good_wH : ∀ (n : ℕ) (H : ℝ[X]), H.natDegree = n → H.Splits
         rw [← C_mul]
         field_simp [hr0.ne]
         simp
-      have hC' : C (1 / r) * (-C r) = (-1 : ℝ[X]) := by
-        simpa using hC
+      have hC' : C (1 / r) * (-C r) = (-1 : ℝ[X]) := by simpa using hC
       rw [map_neg]
       linear_combination (X * H₁) * hC'
     set c := Real.sqrt (-1 / r)

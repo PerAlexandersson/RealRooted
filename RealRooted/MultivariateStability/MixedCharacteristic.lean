@@ -236,8 +236,7 @@ private theorem commonPhaseRestriction_eq_realAffineLineRestriction
 private theorem pencil_ne_zero
     (As : Fin m → Matrix (Fin n) (Fin n) ℝ) : pencil As ≠ 0 := by
   intro hzero
-  have hzeroC : complexifyMv (pencil As) = 0 := by
-    simp [hzero, complexifyMv]
+  have hzeroC : complexifyMv (pencil As) = 0 := by simp [hzero, complexifyMv]
   change complexifyMv (realDetPencil 0 (pencilMatrices As)) = 0 at hzeroC
   rw [complexifyMv_realDetPencil] at hzeroC
   have hEval := congrArg
@@ -455,10 +454,8 @@ theorem mixedCharacteristic_two_rank_one :
     rw [Matrix.det_fin_two M]
     simp [M, pencilMatrices]
     ring
-  have hy : MvPolynomial.pderiv (Sum.inr (0 : Fin 2)) P = x + z := by
-    simp [P, x, y, z]
-  have hz : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) P = x + y := by
-    simp [P, x, y, z]
+  have hy : MvPolynomial.pderiv (Sum.inr (0 : Fin 2)) P = x + z := by simp [P, x, y, z]
+  have hz : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) P = x + y := by simp [P, x, y, z]
   have hsecond : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) (P - (x + z)) =
       x + y - 1 := by
     rw [map_sub, hz]

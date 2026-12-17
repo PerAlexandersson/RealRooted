@@ -412,8 +412,7 @@ theorem ratio_growth_of_poles (v d : ℕ → ℝ) {K : ℝ} (hK : 1 < K)
   have hgrowth := exponential_dominates hn
   have hcube : (n : ℝ) ≤ (n : ℝ) ^ 3 := by
     have h1 : (1 : ℝ) ≤ (n : ℝ) := by linarith only [hnR]
-    have hsq : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by
-      simpa using pow_le_pow_left₀ zero_le_one h1 2
+    have hsq : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by simpa using pow_le_pow_left₀ zero_le_one h1 2
     calc
       _ = (n : ℝ) * 1 := by ring
       _ ≤ (n : ℝ) * (n : ℝ) ^ 2 := mul_le_mul_of_nonneg_left hsq hn0

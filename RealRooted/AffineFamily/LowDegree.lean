@@ -275,8 +275,7 @@ private lemma eval_nonpos_at_root_of_degree_one_of_affine_family
   let B : ℝ := g'.coeff 1
   let c : ℝ := g'.coeff 0
   have hc_eq : c = g.eval r := by simp [c, g', coeff_zero_eq_eval_zero, eval_comp]
-  have hc_pos : 0 < c := by
-    rw [hc_eq]; exact lt_of_not_ge hgr_pos
+  have hc_pos : 0 < c := by rw [hc_eq]; exact lt_of_not_ge hgr_pos
   have hg'_nonzero : g' ≠ 0 := (Polynomial.comp_X_add_C_ne_zero_iff).2 hg0
   have hg'_natDegree : g'.natDegree = g.natDegree := by simp [g', natDegree_comp]
   have hg'_deg_le_two : g'.degree ≤ 2 := by
@@ -310,8 +309,7 @@ private lemma eval_nonpos_at_root_of_degree_one_of_affine_family
   have hs_formula : 4 * (s * a) * c = (a + B) ^ 2 + 4 * c := by
     dsimp [s]; field_simp [ha_pos.ne', hc_pos.ne']
   have hdiscrim_neg : discrim (s * a + A) (a + B) c < 0 := by
-    have hmain : (a + B) ^ 2 < 4 * (s * a + A) * c := by
-      nlinarith [hs_formula, hA_nonneg, hc_pos]
+    have hmain : (a + B) ^ 2 < 4 * (s * a + A) * c := by nlinarith [hs_formula, hA_nonneg, hc_pos]
     rw [discrim]
     nlinarith
   have hq_noRoot : ∀ x : ℝ, ¬ q.IsRoot x := by
