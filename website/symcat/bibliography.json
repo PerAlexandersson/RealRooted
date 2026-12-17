@@ -1,5 +1,30 @@
 {
   "entries": {
+    "Abdelli2026EulerianInterlacing": {
+      "bibtex": "@misc{Abdelli2026EulerianInterlacing,\n  author = {Khaled Abdelli},\n  title = {A Master Triangular Strict Interlacing Theorem for {E}ulerian-Type Polynomials},\n  year = {2026},\n  date = {2026-12-16},\n  howpublished = {Zenodo},\n  doi = {10.5281/zenodo.25305644},\n  url = {https://doi.org/10.5281/zenodo.25305644}\n}\n",
+      "csl": {
+        "DOI": "10.5281/zenodo.25305644",
+        "URL": "https://doi.org/10.5281/zenodo.25305644",
+        "author": [
+          {
+            "family": "Abdelli",
+            "given": "Khaled"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              16
+            ]
+          ]
+        },
+        "title": "A master triangular strict interlacing theorem for Eulerian-type polynomials",
+        "type": ""
+      },
+      "label": "Abd26"
+    },
     "Abdelli2026MonotoneHurwitz": {
       "bibtex": "@misc{Abdelli2026MonotoneHurwitz,\n  author = {Khaled Abdelli},\n  title = {Real-Rootedness and Strict Interlacing of Genus-0 Two-Point Deformed Monotone {H}urwitz Numbers},\n  year = {2026},\n  date = {2026-12-13},\n  howpublished = {Zenodo},\n  doi = {10.5281/zenodo.25156047},\n  url = {https://doi.org/10.5281/zenodo.25156047}\n}\n",
       "csl": {
