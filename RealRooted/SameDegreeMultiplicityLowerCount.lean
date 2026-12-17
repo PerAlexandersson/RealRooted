@@ -489,8 +489,7 @@ private lemma root_count_le_card_filter_near_of_scaled_taylor_coeff_lt
       hp0_split.natDegree_eq_card_roots.symm
   have hcount := hδ (p0.roots.count a) hm R hR_monic hR_splits hR_degree
     hR_bound hR_low
-  rw [hR, card_filter_roots_near_eq_taylor a ρ ptil, hptil_roots] at hcount
-  exact hcount
+  rwa [hR, card_filter_roots_near_eq_taylor a ρ ptil, hptil_roots] at hcount
 
 /-- Nearby leading and Taylor coefficients preserve each base-root multiplicity locally. -/
 private lemma root_count_le_card_filter_near_of_coeff_and_taylor_near

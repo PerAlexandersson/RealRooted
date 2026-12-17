@@ -158,8 +158,7 @@ private theorem tendstoUniformlyOn_rescaledJensenPolynomial_complex_finset
       exact mul_le_mul_of_nonneg_left
         (by simpa only [norm_pow] using pow_le_pow_left₀ (norm_nonneg z) hzR k) (norm_nonneg _)
     _ < ε := by
-      rw [dist_zero_right, Real.norm_of_nonneg (by positivity)] at hn
-      exact hn
+      rwa [dist_zero_right, Real.norm_of_nonneg (by positivity)] at hn
 
 /-- On every complex closed disk with a summable exponential-generating
 majorant, the complexifications of the rescaled Jensen polynomials converge

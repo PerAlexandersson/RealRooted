@@ -458,8 +458,7 @@ private theorem top_product_eq_perronRoot
     rw [hs₀] at h
     have hnonneg : 0 ≤ perronRoot (compound q A) :=
       perronRoot_nonneg hprim.nonneg
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg] at h
-    exact h
+    rwa [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg] at h
   exact absurd hge (not_le.mpr hlt)
 
 /-- If the `q`-th compound of `A` is primitive and `μ` lists the complex eigenvalues of `A` by

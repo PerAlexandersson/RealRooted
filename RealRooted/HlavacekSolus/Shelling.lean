@@ -124,8 +124,7 @@ theorem isRealRooted_of_perm_sum_of_isInterlacingSeq
     subst ordered
     exact hne (by simpa using hperm)
   have hordered_rr := isRealRooted_sum_of_isInterlacingSeq hseq hreal hpos hordered_ne
-  rw [hperm.sum_eq] at hordered_rr
-  exact hordered_rr
+  rwa [hperm.sum_eq] at hordered_rr
 
 
 variable {U α : Type*} [DecidableEq U] [DecidableEq α]
@@ -443,8 +442,7 @@ theorem isRealRooted_hPolynomial_of_perm_isInterlacingSeqNonneg
     apply hpoly_ne
     rw [← hperm.sum_eq, hzero]
   have hrr := isRealRooted_sum_of_isInterlacingSeqNonneg hseq hordered_ne
-  rw [hperm.sum_eq] at hrr
-  exact hrr
+  rwa [hperm.sum_eq] at hrr
 
 /-- A bare interlacing shelling criterion with real-rooted pieces. -/
 theorem isRealRooted_hPolynomial_of_perm_isInterlacingSeq

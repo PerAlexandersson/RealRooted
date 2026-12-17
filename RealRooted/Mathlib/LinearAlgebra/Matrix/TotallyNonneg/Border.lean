@@ -152,7 +152,6 @@ theorem IsTotallyNonneg.of_zero_last_border
   have hBB : Matrix.reindex Fin.revPerm Fin.revPerm B = A := by
     ext i j
     simp [B, Matrix.reindex_apply]
-  rw [hBB] at hrev
-  exact hrev
+  rwa [hBB] at hrev
 
 end Matrix

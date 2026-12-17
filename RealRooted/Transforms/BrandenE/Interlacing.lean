@@ -525,7 +525,6 @@ theorem brandenE_strictInterl_of_rootwiseLE
   obtain ⟨ms, i, j, hchain, hhead, hlast, hij, hj, hi_eq, hj_eq⟩ :=
     exists_bounded_rootMove_chain hn' hxs_length hys_length hxs_box hys_box hfg
   have h := strictInterl_brandenE_of_bounded_rootMove_chain hn' hchain hhead hlast hij hj
-  rw [hi_eq, hj_eq, hf_poly, hg_poly] at h
-  exact h
+  rwa [hi_eq, hj_eq, hf_poly, hg_poly] at h
 
 end RealRooted

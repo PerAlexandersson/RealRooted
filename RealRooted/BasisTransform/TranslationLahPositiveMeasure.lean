@@ -834,8 +834,7 @@ theorem HasTranslationLahEGF.translation_cons
       PowerSeries.subst_X]
     exact PowerSeries.HasSubst.of_constantCoeff_zero'
       (constantCoeff_translationLahSubstitutionSeries β)
-  rw [hzeroSub] at hcomp
-  exact hcomp
+  rwa [hzeroSub] at hcomp
 
 /-- Prepending a Lah generator composes the substitution series and adds its
 parameter to the current Lah time. -/

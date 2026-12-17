@@ -370,8 +370,7 @@ theorem le_abs_mul_of_mem_roots_schurSzegoComp {D : ℕ} {f g : ℝ[X]} {u a : �
       rw [abs_inv]
       exact inv_anti₀ ha (hg s hs))
     ((mem_roots hS').2 hroot)
-  rw [abs_inv, ← mul_inv, inv_le_inv₀ (abs_pos.2 hxne) (by positivity)] at key
-  exact key
+  rwa [abs_inv, ← mul_inv, inv_le_inv₀ (abs_pos.2 hxne) (by positivity)] at key
 
 /-- The composition of two nonzero polynomials of exact degree `D` is nonzero: its coefficient
 in degree `D` is the product of the leading coefficients. -/

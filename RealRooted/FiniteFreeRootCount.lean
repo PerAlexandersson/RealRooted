@@ -649,8 +649,7 @@ theorem rootCountAbove_schurSzegoComp_reflect_le_add
     have hx := hcount x
     have hPsort : (↑ps : Multiset ℝ) = P.roots := Multiset.sort_eq P.roots (· ≤ ·)
     have hQsort : (↑qs : Multiset ℝ) = Q.roots := Multiset.sort_eq Q.roots (· ≤ ·)
-    rw [← hPsort, ← hQsort, Multiset.filter_coe, Multiset.filter_coe] at hx
-    exact hx
+    rwa [← hPsort, ← hQsort, Multiset.filter_coe, Multiset.filter_coe] at hx
   have hcontract := rootCountAbove_map_le_add_of_input_offset
     (T := fun f => schurSzegoComp d f (reflect d p))
     (schurSzegoComp_reflect_preservesFullDegreeRootMoves

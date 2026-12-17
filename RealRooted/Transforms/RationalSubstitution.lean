@@ -275,8 +275,7 @@ private theorem splits_of_rationalSubstitution_splits
     have hmap := map_rationalSubstitution Complex.ofRealHom
       Complex.ofRealHom.injective A B p
     rw [← hmap] at hwHmap
-    rw [Polynomial.IsRoot.def, Polynomial.eval_map] at hwHmap
-    exact hwHmap
+    rwa [Polynomial.IsRoot.def, Polynomial.eval_map] at hwHmap
   have hwim : w.im = 0 :=
     im_eq_zero_of_aeval_eq_zero hH0 hH hwH
   have hcopmap : IsCoprime (A.map Complex.ofRealHom)

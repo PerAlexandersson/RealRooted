@@ -152,8 +152,7 @@ theorem partialProductRow_strictInterl_succ {r q : ℕ → ℝ}
       partialProductRow r q (m + 1) n := by
     rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ hn, map_one, one_mul]
   have hh := h'.C_mul_left (inv_ne_zero hn)
-  rw [heq] at hh
-  exact hh
+  rwa [heq] at hh
 
 /-- Adjacent auxiliary coordinates obey multiplication by their next linear factor. -/
 theorem partialProductVector_aux_succ (r q : ℕ → ℝ) {m i : ℕ} (hi : i + 1 < m)
@@ -206,8 +205,7 @@ theorem partialProductRow_strictInterl_add_two {r q : ℕ → ℝ}
       partialProductRow r q (m + 2) n := by
     rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ hc, map_one, one_mul]
   have hh := h'.C_mul_left (inv_ne_zero hc)
-  rw [heq] at hh
-  exact hh
+  rwa [heq] at hh
 
 /-- A nonnegative sum of common left interlacers cannot vanish at a root of the right
 polynomial if one positively weighted summand is nonzero there. -/

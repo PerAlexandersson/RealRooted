@@ -281,8 +281,7 @@ theorem add_length_mem_comparisonBottomSupport_decodeFrom_imp
         have hadd : x + (r :: code).length = x + 1 + code.length := by
           simp
           lia
-        rw [hadd] at hmem
-        exact hmem
+        rwa [hadd] at hmem
       have hstep := ih (isPositive_step r w) htail (by lia) hmemTail
       exact succ_mem_comparisonBottomSupport_step_imp hpos hcode.1 hx hstep
 

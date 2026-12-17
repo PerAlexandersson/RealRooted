@@ -129,8 +129,7 @@ theorem det_eq_last_apply_mul_det_castSucc_of_above_eq_zero
     rw [show (Fin.last n : ℕ) + (Fin.last n : ℕ) = n + n by simp,
       ← two_mul n, pow_mul]
     simp
-  rw [heven, one_mul] at hdet
-  exact hdet
+  rwa [heven, one_mul] at hdet
 
 section BorderedDeterminants
 

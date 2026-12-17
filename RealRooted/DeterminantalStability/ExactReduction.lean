@@ -94,8 +94,7 @@ theorem exactReduction_isHomogeneous
             · simpa [exactReductionPolynomialMap] using
                 (MvPolynomial.isHomogeneous_X ℝ (some 0)).sub
                   (MvPolynomial.isHomogeneous_X ℝ (some 1))
-  rw [one_mul] at h
-  exact h
+  rwa [one_mul] at h
 
 /-- The normalized coordinate reduction is homogeneous of the total degree. -/
 theorem normalizedExactReduction_isHomogeneous

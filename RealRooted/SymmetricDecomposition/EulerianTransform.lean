@@ -217,18 +217,15 @@ theorem natDegree_binomial_le_and_reflect (N : ℕ) :
         lia
       have e1 : reflect (N + 2) ((1 + X) * g) = (1 + X) * g := by
         have := reflect_mul (1 + X) g (F := 1) (G := N + 1) natDegree_one_add_X_le hGd
-        rw [show 1 + (N + 1) = N + 2 by lia, reflect_one_one_add_X, hGr] at this
-        exact this
+        rwa [show 1 + (N + 1) = N + 2 by lia, reflect_one_one_add_X, hGr] at this
       have e2 : reflect (N + 2) (X * (1 - X) * g.derivative) =
           (X - 1) * (C ((N + 1 : ℕ) : ℝ) * g - X * g.derivative) := by
         have := reflect_mul (X * (1 - X)) g.derivative (F := 2) (G := N)
           natDegree_X_mul_one_sub_X_le hdg'
-        rw [show 2 + N = N + 2 by lia, reflect_two_X_mul_one_sub_X, hg'] at this
-        exact this
+        rwa [show 2 + N = N + 2 by lia, reflect_two_X_mul_one_sub_X, hg'] at this
       have e3a : reflect (N + 2) (X * g) = g := by
         have := reflect_mul X g (F := 1) (G := N + 1) natDegree_X_le hGd
-        rw [show 1 + (N + 1) = N + 2 by lia, reflect_one_X, hGr, one_mul] at this
-        exact this
+        rwa [show 1 + (N + 1) = N + 2 by lia, reflect_one_X, hGr, one_mul] at this
       have e3b : reflect (N + 2) (X * h) = X * h := by
         have := reflect_mul X h (F := 1) (G := N + 1) natDegree_X_le (hHd.trans (by lia))
         rw [show 1 + (N + 1) = N + 2 by lia, reflect_one_X, one_mul,
@@ -293,8 +290,7 @@ private theorem reflect_image_succ (n : ℕ) : (image (n + 1)).reflect (n + 1) =
   rw [image]
   have := reflect_mul X (generalizedEulerian 1 n) (F := 1) (G := n) natDegree_X_le
     (generalizedEulerian_natDegree 1 n).le
-  rw [show 1 + n = n + 1 by lia, reflect_one_X, generalizedEulerian_reflect, one_mul] at this
-  exact this
+  rwa [show 1 + n = n + 1 by lia, reflect_one_X, generalizedEulerian_reflect, one_mul] at this
 
 /-- The Eulerian polynomial is the Chow operator of the row total, with reflection bound
 `n + 1`. -/

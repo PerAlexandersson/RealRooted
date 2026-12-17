@@ -56,8 +56,7 @@ lemma sum_abs_hS_succ_succ_le (M : ℕ) :
 lemma sum_abs_qS_succ_succ_le (M : ℕ) :
     ∑ i ∈ Finset.range M, |coeff (i + 2) qS| ≤ 1 := by
   have h := sum_abs_coeff_qS_le (M + 1)
-  rw [Finset.sum_range_succ', isEvenPS_qS.coeff_odd (by decide), abs_zero, add_zero] at h
-  exact h
+  rwa [Finset.sum_range_succ', isEvenPS_qS.coeff_odd (by decide), abs_zero, add_zero] at h
 
 lemma coeff_qS_three : coeff 3 qS = 0 := isEvenPS_qS.coeff_odd (by decide)
 

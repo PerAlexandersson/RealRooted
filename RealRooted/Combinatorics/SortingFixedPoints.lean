@@ -294,8 +294,7 @@ theorem firstFix_insertNth (u' : Fin n → Fin N) (a : Fin N)
   rw [isFixed_insertNth_iff]
   have := rank_insertNth_le u' a (insPos u' a) _ hxp hxa
   unfold IsFixed at hxf
-  rw [this] at hxf
-  exact hxf
+  rwa [this] at hxf
 
 theorem bad_removeNth (u : Fin (n + 1) → Fin N) (p : Fin (n + 1)) (hp : IsFixed u p) :
     (bad u).erase (u p) ⊆ bad (Fin.removeNth p u) := by

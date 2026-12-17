@@ -237,8 +237,7 @@ theorem row_zero_invariant_mem_Ico {k : ℕ} (hk : 2 ≤ k) {a b : ℂ}
         have h := (eq_div_iff (pow_ne_zero k (neg_ne_zero.mpr hb))).mp heq
         have hc : (-b) ^ k = (-1 : ℂ) ^ k * b ^ k := by
           rw [← mul_pow, neg_one_mul]
-        rw [hc] at h
-        exact h
+        rwa [hc] at h
       push_cast
       field_simp
       linear_combination hrel

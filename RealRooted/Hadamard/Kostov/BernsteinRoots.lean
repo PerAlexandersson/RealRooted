@@ -524,8 +524,7 @@ lemma eigPoly_reflect (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     rw [natDegree_comp, natDegree_one_sub_X, hdeg, mul_one]
   have hlc : (G.comp (1 - X)).coeff m = (-1) ^ m := by
     have := leadingCoeff_comp (p := G) (q := 1 - X) (by rw [natDegree_one_sub_X]; norm_num)
-    rw [leadingCoeff, hdc, hmon.leadingCoeff, leadingCoeff_one_sub_X, hdeg, one_mul] at this
-    exact this
+    rwa [leadingCoeff, hdc, hmon.leadingCoeff, leadingCoeff_one_sub_X, hdeg, one_mul] at this
   have heig' : bernOp n (G.comp (1 - X)) = mu n m • G.comp (1 - X) := by
     rw [bernOp_comp_reflect n hn, heig]
     simp [smul_eq_C_mul, mul_comp]

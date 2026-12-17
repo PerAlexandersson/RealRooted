@@ -253,8 +253,7 @@ theorem succ_mul_card_parkingFunctions_descentSet_eq_card_words
   rw [Finset.card_filter, Finset.card_filter]
   have h := succ_nsmul_parkingDescentSetWeightSum_eq_wordSum n
     (fun T => if T = S then 1 else 0)
-  rw [Nat.nsmul_eq_mul] at h
-  exact h
+  rwa [Nat.nsmul_eq_mul] at h
 
 /-- Exact descent-set cardinality transfer for every finite word length. -/
 theorem succ_mul_card_parkingFunctions_wordDescentSet_eq_card_words
@@ -266,8 +265,7 @@ theorem succ_mul_card_parkingFunctions_wordDescentSet_eq_card_words
   rw [Finset.card_filter, Finset.card_filter]
   have h := (sum_wordDescentSetWeight_words_eq_succ_nsmul_parkingFunctions n
     (fun T => if T = S then 1 else 0)).symm
-  rw [Nat.nsmul_eq_mul] at h
-  exact h
+  rwa [Nat.nsmul_eq_mul] at h
 
 /-- In length zero, both the ordinary parking family and the full word family
 contain only the empty word. -/

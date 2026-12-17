@@ -654,8 +654,7 @@ lemma interlace_of_between {k : ℕ} (z : Fin k → ℝ) (u : Fin (k + 1) → �
     exact congrArg (fun e : Fin k ≃o Fin k => e i) this
   intro i
   have := hσ i
-  rw [hid] at this
-  exact this
+  rwa [hid] at this
 
 lemma moebius_lt {a b : ℝ} (hab : a < b) (hb : b < 1) : a / (1 - a) < b / (1 - b) := by
   exact moebius_lt' hab hb

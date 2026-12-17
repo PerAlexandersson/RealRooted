@@ -321,8 +321,7 @@ theorem strictInterl_right_shear_of_scaled_cancellation {f g : ℝ[X]} (c : ℝ)
       _ = f - X * g := by
         rw [← map_add, sub_add_cancel, map_one, hcinv]
         ring
-  rw [hsum_eq] at hsum
-  exact hsum
+  rwa [hsum_eq] at hsum
 
 /-- If the oriented same-degree relation `U ≪ X * V` is already known, then
 the nonpositive-root Wagner step removes the factor `X` and gives `V ≪ U`. -/

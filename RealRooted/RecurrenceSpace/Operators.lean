@@ -155,8 +155,7 @@ theorem shiftAction_pow_succ_indexMul_eq_zero (p : Polynomial K[X]) (q : ℕ)
     rwa [polynomialShiftEnd_pow_apply]
   have h := pow_succ_apply_eq_zero_of_commutator T N C hcomm hTC hpow
   dsimp only [T] at h
-  rw [polynomialShiftEnd_pow_apply] at h
-  exact h
+  rwa [polynomialShiftEnd_pow_apply] at h
 
 private def polynomialDerivativeEnd : Module.End K (ℕ → K[X]) :=
   sequenceDerivative
@@ -198,8 +197,7 @@ theorem shiftAction_pow_succ_sequenceDerivative_eq_zero (p : Polynomial K[X]) (q
     rwa [polynomialShiftEnd_pow_apply]
   have h := pow_succ_apply_eq_zero_of_commutator T N C hcomm hTC hpow
   dsimp only [T] at h
-  rw [polynomialShiftEnd_pow_apply] at h
-  exact h
+  rwa [polynomialShiftEnd_pow_apply] at h
 
 end
 

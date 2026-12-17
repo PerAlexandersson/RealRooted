@@ -412,8 +412,7 @@ private theorem rename_inl_totalDegree_eq {τ : Type*}
   · exact MvPolynomial.totalDegree_rename_le Sum.inl f
   · have hle := MvPolynomial.totalDegree_rename_le leftInverse
         (MvPolynomial.rename (Sum.inl : Bool → Bool ⊕ τ) f)
-    rw [hrename] at hle
-    exact hle
+    rwa [hrename] at hle
 
 private theorem actionRemainder_totalDegree_le {τ : Type*}
     (f : MvPolynomial Bool ℝ) (P : MvPolynomial (Bool ⊕ τ) ℝ)

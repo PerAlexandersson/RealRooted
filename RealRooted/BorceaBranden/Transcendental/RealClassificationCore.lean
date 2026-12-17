@@ -133,8 +133,7 @@ theorem realGlue_negRight_stableOrZero_of_algebraicSymbolNegRight_realStable
     exact (mul_ne_zero_iff.mp hv).2
   have hj := realGlue_stableOrZero_of_algebraicSymbol_realStable
     Tn β hNegatedSymbol
-  rw [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator] at hj
-  exact hj
+  rwa [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator] at hj
 
 /-- The negative-right transcendental-symbol branch of real Theorem 1.4
 preserves real stability. -/
@@ -152,7 +151,6 @@ theorem preservesRealStability_of_negRight_transcendentalSymbol_stableLimit
   intro p hp
   have hout := hpreserves (sourceNegation p) (MvRealStable.sourceNegation hp)
   change MvRealStableOrZero (T (sourceNegation (sourceNegation p))) at hout
-  rw [sourceNegation_involutive] at hout
-  exact hout
+  rwa [sourceNegation_involutive] at hout
 
 end RealRooted.BorceaBranden

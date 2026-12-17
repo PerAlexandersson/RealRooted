@@ -230,8 +230,7 @@ theorem card_filter_lt_add_card_filter_Ioo_eq_card_filter_lt_of_not_mem
       (s.filter (· < b)).filter (a < ·) =
         s.filter (fun r => a < r ∧ r < b) := by
     simp [Multiset.filter_filter]
-  rw [hle_lt, hgt_eq] at hpart
-  exact hpart
+  rwa [hle_lt, hgt_eq] at hpart
 
 /-- A multiset is exactly partitioned by the strict lower tail at the first
 node, the open gaps between adjacent nodes, and the strict upper tail at the

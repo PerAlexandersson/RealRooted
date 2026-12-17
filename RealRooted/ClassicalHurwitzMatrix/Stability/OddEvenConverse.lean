@@ -133,8 +133,7 @@ theorem strictInterl_of_isHurwitzStable_oddEvenPolynomial {p q : ℝ[X]}
     intro j
     have h := ((F.continuous_coeff_comp_X_add_C j).tendsto 0).comp
       tendsto_one_div_add_atTop_nhds_zero_nat
-    rw [C_0, add_zero, comp_X] at h
-    exact h
+    rwa [C_0, add_zero, comp_X] at h
   have hlimit : Interl p q := by
     refine interl_of_pf_coeff_tendsto_of_natDegree_le (N := F.natDegree) hoddPF hevenPF
       (fun k => Or.inr (Or.inr (hinterl k)))

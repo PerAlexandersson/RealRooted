@@ -239,8 +239,7 @@ theorem posDef_of_continuous_of_det_ne_zero {n : Type*} [Fintype n] [DecidableEq
   intro x
   apply (show (A x).PosSemidef from ?_).posDef_iff_det_ne_zero.mpr (hdet x)
   have hx : x ∈ S := by rw [hSuniv]; exact Set.mem_univ x
-  rw [hS] at hx
-  exact hx
+  rwa [hS] at hx
 
 private theorem exists_real_transpose_mul_mul_eq_one_of_posDef {n : Type*}
     [Fintype n] [DecidableEq n] {H : Matrix n n ℝ} (hH : H.PosDef) :

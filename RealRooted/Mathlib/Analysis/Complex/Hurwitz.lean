@@ -645,8 +645,7 @@ private theorem isLimitOfZeros_pow_sub_perturbed
   apply isLimitOfZeros_of_eventually_zero_imp hδ hzeros
   filter_upwards [eventually_ge_atTop N] with n hn z hz hzero
   simp only [K, Nat.not_lt.mpr hn, ↓reduceIte] at hzero
-  rw [mul_div_cancel₀ _ hh0] at hzero
-  exact hzero
+  rwa [mul_div_cancel₀ _ hh0] at hzero
 
 /-- The two-term analytic zero-limit theorem, in normalized form. It is the two-dominant
 case of Sokal, *Combinatorics, Probability and Computing* 13 (2004), Theorem 1.5. -/
@@ -813,8 +812,7 @@ theorem isLimitOfZeros_finset_two_dominant {κ : Type*}
       (fun k => α k z * β k z ^ n) hj'
     dsimp [t] at hsum2 ⊢
     linear_combination hsum1 + hsum2
-  rw [hfun] at htail
-  exact htail
+  rwa [hfun] at htail
 
 private theorem exists_nearby_unit_complex_ne {ω : ℂ} (hω : ‖ω‖ = 1)
     {ε : ℝ} (hε : 0 < ε) :

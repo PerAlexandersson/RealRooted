@@ -91,8 +91,7 @@ private lemma psdPencil_backward {ι : Type*} [Fintype ι]
         by_contra h
         push Not at h
         have hxT : x ∈ T := ⟨hx, h⟩
-        rw [hT] at hxT
-        exact hxT
+        rwa [hT] at hxT
       nlinarith [hCnn x]
     · obtain ⟨x0, hx0T, hmin⟩ := hTc.exists_isMinOn hT hqC.continuousOn
       have hm : 0 < x0 ⬝ᵥ (C *ᵥ x0) := by

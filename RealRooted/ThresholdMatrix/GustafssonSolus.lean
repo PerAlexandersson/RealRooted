@@ -415,11 +415,9 @@ private lemma finChoices_local_of_fin {m : ℕ}
   have hright : (i.succ : Fin (m + 1)) =
       Fin.cast (length_finChoices m phi delete) ⟨n + 1, hn⟩ := Fin.ext rfl
   have heq' : phi (⟨n, hn_m⟩ : Fin m).castSucc = phi (⟨n, hn_m⟩ : Fin m).succ := by
-    rw [get_finChoices, get_finChoices, ← hleft, ← hright] at heq
-    exact heq
+    rwa [get_finChoices, get_finChoices, ← hleft, ← hright] at heq
   have hdel' : delete (⟨n, hn_m⟩ : Fin m).castSucc = true := by
-    rw [get_finChoices, ← hleft] at hdel
-    exact hdel
+    rwa [get_finChoices, ← hleft] at hdel
   rw [get_finChoices, ← hright]
   exact hlocal ⟨n, hn_m⟩ heq' hdel'
 

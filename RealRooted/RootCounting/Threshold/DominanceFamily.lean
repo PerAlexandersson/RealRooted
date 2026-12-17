@@ -253,8 +253,7 @@ theorem exists_outer_geometric_root_family_of_logConcave
     nlinarith
   · obtain ⟨-, hxi, -⟩ := hx (J - 1) (by lia)
     have hidx : J - 1 + 1 = J := by lia
-    rw [hidx, lowerDominanceRadius] at hxi
-    exact hxi
+    rwa [hidx, lowerDominanceRadius] at hxi
 
 /-- Strong log-concavity on a terminal coefficient range yields positive
 negative-root magnitudes with geometric separation. The first magnitude lies
@@ -365,8 +364,7 @@ theorem exists_top_geometric_root_family_of_logConcave
     nlinarith
   · obtain ⟨hxi, -, -⟩ := hx 0 (by lia)
     have hidx : N - J + 0 = N - J := by lia
-    rw [hidx, upperDominanceRadius] at hxi
-    exact hxi
+    rwa [hidx, upperDominanceRadius] at hxi
 
 end
 

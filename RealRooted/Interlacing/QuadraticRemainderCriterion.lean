@@ -278,8 +278,7 @@ private theorem ordered_roots_of_quadratic_remainder_signs
     quadratic_discrim_pos_of_remainder_value_neg ha hu' hN'
   have hfLalg : 0 < a * L ^ 2 + b * L + c := by simpa [quadratic_eval] using hfL
   have hfL'alg : 2 * a * L + b < 0 := by
-    rw [quadratic_derivative_eval] at hfL'
-    exact hfL'
+    rwa [quadratic_derivative_eval] at hfL'
   obtain ⟨r₁, r₂, hLr₁, hr₁r₂, hfr₁, hfr₂⟩ :=
     quadratic_roots_strictly_right_of_point ha hD hfLalg hfL'alg
   obtain ⟨z, hr₁z, hzr₂, huz⟩ :=

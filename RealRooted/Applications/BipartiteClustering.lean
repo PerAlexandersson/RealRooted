@@ -332,8 +332,7 @@ private lemma det_pencil (n : ℕ) : (pencil n).det = row n := by
     calc
       _ = C (upperSum n).det := (C.map_det (upperSum n)).symm
       _ = 1 := by rw [upperSum_det, map_one]
-  rw [Matrix.det_mul, hu, mul_one] at hdet
-  exact hdet
+  rwa [Matrix.det_mul, hu, mul_one] at hdet
 
 private lemma pencil_eq_banded (n : ℕ) :
     pencil n = Matrix.bandedLowerHessenberg (fun _ => (1 : ℝ[X]) + X)

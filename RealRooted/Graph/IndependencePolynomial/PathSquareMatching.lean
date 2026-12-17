@@ -309,8 +309,7 @@ theorem polynomialFrom_eq_polynomial (u v : ℝ) (a n : ℕ) :
   have hweight : weight u v ∘ shift a = weight u v := by
     funext e
     cases e <;> rfl
-  rw [hweight] at h
-  exact h
+  rwa [hweight] at h
 
 /-- The four-case decomposition at the leftmost vertex of a path square. -/
 theorem polynomialFrom_add_four (u v : ℝ) (a n : ℕ) :
@@ -461,8 +460,7 @@ theorem polynomial_strictInterl_succ {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
   have h := Graph.strictInterl_weightedIndepPolyOn_sdiff_of_simplicialClique
     conflictGraph_clawFree (weight u v) hweight
     (terminalEdges_isSimplicialCliqueOn n)
-  rw [support_sdiff_terminalEdges] at h
-  exact h
+  rwa [support_sdiff_terminalEdges] at h
 
 /-- Nonnegative edge weights give nonnegative coefficients. -/
 theorem polynomial_hasNonnegCoeffs {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (n : ℕ) :

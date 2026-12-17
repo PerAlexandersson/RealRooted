@@ -62,8 +62,7 @@ theorem descentSet_decomposeFin'Symm {n : ℕ} (i : Fin (n + 2)) (σ : Equiv.Per
       · rintro ⟨j, hj, hlt⟩
         have : j = 0 := Fin.ext hj
         subst this
-        rw [e1, e2, Fin.succAbove_lt_iff_castSucc_lt] at hlt
-        exact hlt
+        rwa [e1, e2, Fin.succAbove_lt_iff_castSucc_lt] at hlt
       · intro h
         refine ⟨0, rfl, ?_⟩
         rwa [e1, e2, Fin.succAbove_lt_iff_castSucc_lt]

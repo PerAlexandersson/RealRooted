@@ -58,8 +58,7 @@ theorem derivative_det_one_sub_X_smul (M : Matrix ι ι R) :
     ((A.det).map C).comp (C (X : R[X]) + X) at hdet
   rw [heq, hdet] at h
   change (((A.det).map C).comp (C (X : R[X]) + X)).derivative.eval 0 = _ at h
-  rw [eval_zero_derivative_translate, Matrix.mul_neg, Matrix.trace_neg] at h
-  exact h
+  rwa [eval_zero_derivative_translate, Matrix.mul_neg, Matrix.trace_neg] at h
 private def powerResolvent (M : Matrix ι ι R) : Matrix ι ι (PowerSeries R) :=
   Matrix.of fun i j => PowerSeries.mk (fun r => (M ^ r) i j)
 
@@ -118,15 +117,13 @@ theorem det_mul_powerTraceSeries (M : Matrix ι ι R) :
       PowerSeries R) = A.det := by
     have h := f.map_det (1 - (Polynomial.X : R[X]) • M.map Polynomial.C)
     change _ = ((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).map f).det at h
-    rw [hA] at h
-    exact h
+    rwa [hA] at h
   have hderiv := congrArg f (derivative_det_one_sub_X_smul M)
   have hadjmap : ((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).adjugate).map f =
       A.adjugate := by
     have h := f.map_adjugate (1 - (Polynomial.X : R[X]) • M.map Polynomial.C)
     change _ = ((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).map f).adjugate at h
-    rw [hA] at h
-    exact h
+    rwa [hA] at h
   have hderiv' : PowerSeries.derivative
       (((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).det : R[X]) : PowerSeries R) =
       -(A.adjugate * M.map PowerSeries.C).trace := by

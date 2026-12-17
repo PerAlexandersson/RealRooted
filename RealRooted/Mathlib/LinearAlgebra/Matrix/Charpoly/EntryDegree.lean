@@ -115,8 +115,7 @@ theorem isSymm_toMatrix_of_isSelfAdjoint {R M n : Type*} [CommRing R]
     rw [← isAdjointPair_toLinearMap₂ b b]
     simpa only [LinearMap.BilinForm.toMatrix, Matrix.toLinearMap₂_toMatrix₂,
       Matrix.toLin_toMatrix, LinearMap.IsSelfAdjoint] using hf
-  rw [hB, Matrix.IsAdjointPair, mul_one, one_mul] at hpair
-  exact hpair
+  rwa [hB, Matrix.IsAdjointPair, mul_one, one_mul] at hpair
 
 end LinearMap.BilinForm
 

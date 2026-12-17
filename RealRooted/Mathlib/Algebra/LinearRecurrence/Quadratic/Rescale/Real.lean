@@ -36,7 +36,6 @@ theorem quadraticRescale_sqrt_isSolution {p w : ℝ} {D : ℕ → ℝ} (hw : 0 <
   have hw0 : w ≠ 0 := ne_of_gt hw
   have hq : -w / w = (-1 : ℝ) := by
     rw [neg_div, div_self hw0]
-  rw [hq] at h
-  exact h
+  rwa [hq] at h
 
 end LinearRecurrence

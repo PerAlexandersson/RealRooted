@@ -176,8 +176,7 @@ theorem IsPFPolynomial.secondOrderRayOperator_of_constDerivative_eq_zero
     IsPFPolynomial (secondOrderRayOperator a b 0 d f p) := by
   have hpres := hp.secondOrderPFOperator_of_discrim_nonneg
     (A := f) (B := d) (C₀ := b) (E := a) hf hb hd ha (by nlinarith)
-  rw [secondOrderPFOperator_eq_secondOrderRayOperator] at hpres
-  exact hpres
+  rwa [secondOrderPFOperator_eq_secondOrderRayOperator] at hpres
 
 /-- The sharp root-sum estimate used at a point in a fixed input-root gap.
 
@@ -584,8 +583,7 @@ private theorem weighted_rootDeletionSum_strictInterl {g : ℝ[X]}
       (IsKreinSummand.ne_zero_and_splits
         (Or.inr ⟨r, hfactor.symm⟩) hg0 hgs).2
     have hs := strictInterl_self_X_sub_C_mul hq0 hqs r
-    rw [hfactor] at hs
-    exact hs
+    rwa [hfactor] at hs
   · intro ap hap
     rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
     exact hg_pos.divByMonic_X_sub_C

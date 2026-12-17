@@ -206,8 +206,7 @@ private theorem pathMatchingPolynomial_reflect_add_four (N d : ℕ)
   have hprodBase' : (X ^ 2 * pathMatchingPolynomial N).reflect (d + 2) =
       (X ^ 2 : ℝ[X]).reflect 2 * (pathMatchingPolynomial N).reflect d := by
     simpa only [show d + 2 = 2 + d by lia] using hprodBase
-  rw [hprodNext', hprodBase', reflect_one_add_two_mul_X, reflect_X_sq, one_mul] at hmain
-  exact hmain
+  rwa [hprodNext', hprodBase', reflect_one_add_two_mul_X, reflect_X_sq, one_mul] at hmain
 
 theorem evenPathReverse_add_two (d : ℕ) :
     evenPathReverse (d + 2) =

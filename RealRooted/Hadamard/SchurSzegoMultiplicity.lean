@@ -232,8 +232,7 @@ theorem exists_schurSzegoComp_eq_X_sub_C_pow_mul {n m l : ℕ} {f g : ℝ[X]} {a
   obtain ⟨R, hR, hRx⟩ := exists_schurSzegoComp_X_sub_C_pow_mul ha hb hv
     (by rw [← hgv, hg]) (n - m) (by lia) (by lia) u (by lia)
   refine ⟨R, ?_, hRx hu⟩
-  rw [show n - (n - m) = m by lia, show l - (n - m) = m + l - n by lia, ← hfu, ← hgv] at hR
-  exact hR
+  rwa [show n - (n - m) = m by lia, show l - (n - m) = m + l - n by lia, ← hfu, ← hgv] at hR
 
 private theorem rootMultiplicity_X_sub_C_pow_mul_of_eval_ne_zero {x : ℝ} {R : ℝ[X]}
     (hR : R.eval x ≠ 0) (k : ℕ) : ((X - C x) ^ k * R).rootMultiplicity x = k := by

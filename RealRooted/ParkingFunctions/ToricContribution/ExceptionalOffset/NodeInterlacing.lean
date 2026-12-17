@@ -346,8 +346,7 @@ private theorem exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse
       linarith
   have hstrictInterlComp' : StrictInterl u f := by
     have hscaled := hstrictInterlComp.C_mul_right (inv_ne_zero hγ.ne')
-    rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hγ.ne', C_1, one_mul] at hscaled
-    exact hscaled
+    rwa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hγ.ne', C_1, one_mul] at hscaled
   simpa only [u, f, comp_assoc, show (1 - X : ℝ[X]).comp (1 - X) = X by simp,
     comp_X] using hstrictInterlComp'.comp_one_sub_X_of_natDegree_eq
       (by rw [huDegree, hfDegree])
@@ -414,8 +413,7 @@ private theorem jPolynomialRoot_eq_monicRoot
   have hroots : (jPolynomial m ε).roots =
       (shiftedJacobi (m - 1) ((ε : ℝ) + 1) 1).roots := by
     have h := congrArg Polynomial.roots heq
-    rw [Polynomial.roots_C_mul _ hscale.ne'] at h
-    exact h
+    rwa [Polynomial.roots_C_mul _ hscale.ne'] at h
   rw [jPolynomialRoot, RealRooted.orderedRoot, hroots]
   exact orderedRoot_shiftedJacobi_eq_monicRoot
     (m - 1) (by

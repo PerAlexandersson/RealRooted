@@ -306,8 +306,7 @@ theorem tendsto_coeff_rescaledBasisPower
         (tendsto_coeff_scaledAppellCoefficient _ _ _ tendsto_inv_nat_succ)
     · simp only [hki, ite_false, mul_zero]
       exact tendsto_const_nhds
-  rw [sum_scaledAppellCoefficient_zero_eq_limiting] at hsum
-  exact hsum
+  rwa [sum_scaledAppellCoefficient_zero_eq_limiting] at hsum
 
 /-- The normalized zeroth differential coefficient of a preserving monic
 basis has constant coefficient one. -/

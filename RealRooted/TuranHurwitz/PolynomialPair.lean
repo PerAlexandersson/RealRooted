@@ -44,8 +44,7 @@ theorem binomial_subst_neg_one (g : PowerSeries ℂ)
   have hone : (1 : PowerSeries ℝ).subst g = (1 : PowerSeries ℂ) := by
     simpa using subst_C_algebra (1 : ℝ) g
       (PowerSeries.HasSubst.of_constantCoeff_zero' hg)
-  rw [hone] at h
-  exact h
+  rwa [hone] at h
 
 /-- Negative natural exponents are powers of the inverse formal base. -/
 theorem binomial_subst_neg_nat (k : ℕ) (g : PowerSeries ℂ)

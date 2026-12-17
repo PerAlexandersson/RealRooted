@@ -338,8 +338,7 @@ theorem eval_eq_mul_eval_of_commute (d : ℕ) (q : ℕ → ℝ[X])
     rw [comp_assoc]
     simp
   have hresult := hshift (p.comp (X + C r))
-  rw [heq] at hresult
-  exact hresult
+  rwa [heq] at hresult
 
 /-- Every finite-order polynomial differential operator commuting with `D` has a unique
 scalar part and generalized-diamond kernel. -/

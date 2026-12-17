@@ -325,8 +325,7 @@ theorem eq_egf_of_mul_eq {G : PowerSeries ℝ[X]}
     G = egf := by
   refine mul_left_cancel₀ (fun h => X_sub_one_ne_zero ?_) (hG.trans egf_mul.symm)
   have := congrArg PowerSeries.constantCoeff h
-  rw [map_sub, PowerSeries.constantCoeff_C, constantCoeff_rescale_exp, map_zero] at this
-  exact this
+  rwa [map_sub, PowerSeries.constantCoeff_C, constantCoeff_rescale_exp, map_zero] at this
 
 /-- Every type D Eulerian polynomial has only real roots (ranks `0` and `1` are constant). -/
 theorem polynomial_splits (n : ℕ) : (polynomial n).Splits := by

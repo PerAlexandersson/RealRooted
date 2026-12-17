@@ -420,8 +420,7 @@ theorem IsReflectionInterlacingSeq.chowRowTransform_direct
     have hi : i.val < fs.length + 1 := by simpa using i.isLt
     have hj : j.val < fs.length + 1 := by simpa using j.isLt
     have hp := chowRowTransform_interl_of_lt h hij hj
-    rw [← getElem_chowRowTransform hi, ← getElem_chowRowTransform hj] at hp
-    exact hp
+    rwa [← getElem_chowRowTransform hi, ← getElem_chowRowTransform hj] at hp
   · intro p hp hp_ne
     rcases List.mem_map.mp hp with ⟨k, _, rfl⟩
     exact ⟨hp_ne, (chowRowTerm_isPF h).ne_zero_and_splits hp_ne |>.2⟩

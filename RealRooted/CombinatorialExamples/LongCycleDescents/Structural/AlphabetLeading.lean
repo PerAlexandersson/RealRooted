@@ -219,8 +219,7 @@ theorem one_le_mul_coeff_lossRow_zero {n k : ℕ} (hk : 3 ≤ k) (hkn : k ≤ n)
       (fun i _ => mul_nonneg (by split_ifs <;> norm_num) (lossRow_leading_signs hk i).1)
       (mem_range.mpr (Nat.pos_of_ne_zero hn) : 0 ∈ range n)
     simpa [hkn, hn] using hh
-  rw [← he] at hb
-  exact hb
+  rwa [← he] at hb
 
 /-- The leading alphabet coefficient is strictly positive for an allowed long cutoff. -/
 theorem coeff_lossRow_zero_pos {n k : ℕ} (hk : 3 ≤ k) (hkn : k ≤ n) :

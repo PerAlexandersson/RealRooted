@@ -160,8 +160,7 @@ theorem exists_comparison_root_lt_roots_of_pos
         (q.derivative.eval r0 * (-1 : ℝ) ^ (m - 1)) =
         (generalComparison κ a b v q).eval R * q.derivative.eval r0 *
           ((-1 : ℝ) ^ (m - 1) * (-1 : ℝ) ^ (m - 1)) := by ring
-    rw [this, hsq, mul_one] at h
-    exact h
+    rwa [this, hsq, mul_one] at h
   have hmul : (generalComparison κ a b v q).eval R *
       (generalComparison κ a b v q).eval r0 < 0 := by
     rw [hG0]

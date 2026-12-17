@@ -248,8 +248,7 @@ theorem aswKarlinSectorThreshold_le_abs_arg_of_im_ne_zero {p : ℝ[X]} {z : ℂ}
     exact_mod_cast hfrac.trans hblocks
   have hlarge : (3 : ℝ) < (blocks : ℝ) * gap := by
     have hmulGap := mul_lt_mul_of_pos_right hblocks hgap
-    rw [div_mul_cancel₀ _ hgap.ne'] at hmulGap
-    exact hmulGap
+    rwa [div_mul_cancel₀ _ hgap.ne'] at hmulGap
   have hlower :=
     aswKarlinRepeatedSineVariationLowerBound
       hz hdegree hconst hpf horder hblocks_pos him

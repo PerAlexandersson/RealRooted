@@ -295,8 +295,7 @@ theorem hasNegativeSimplePencilShapes_of_strictInterl
       have hlt : (C α * f).natDegree < (C β * g).natDegree := by
         rwa [hβdeg]
       have h := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
-      rw [hβdeg] at h
-      exact h
+      rwa [hβdeg] at h
     have hdegP₀ : P₀.natDegree = f.natDegree + 1 := by
       dsimp [P₀]
       rw [Polynomial.natDegree_C_mul (inv_ne_zero hβ), hPdeg, hdeg]

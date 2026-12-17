@@ -313,8 +313,7 @@ theorem exists_one_sub_X_mul_signedTriangleFamily_diagonal_eq_C_mul_rPolynomial
   have hcoefficient : 0 < sign * coefficient := by
     have hderivative :=
       negOnePow_mul_iterate_derivative_jPolynomial_eval_zero_pos m ε d hm hd
-    rw [iterate_derivative_jPolynomial_eval_zero m ε d (by lia)] at hderivative
-    exact hderivative
+    rwa [iterate_derivative_jPolynomial_eval_zero m ε d (by lia)] at hderivative
   have hk : 0 < k := by
     dsimp only [k]
     linarith [mul_pos hrising hcoefficient]
@@ -680,8 +679,7 @@ theorem signedTriangleFamily_terminal_strictInterlSameDegree_jPolynomial
       C_1, one_mul] using this
   have hscaled := hstrict_shifted.C_mul_C_mul hk.ne'
     (inv_ne_zero hscale.ne')
-  rw [← hterminal, ← hJ_scaled] at hscaled
-  exact hscaled
+  rwa [← hterminal, ← hJ_scaled] at hscaled
 
 /-- The fractional Jacobi endpoint comparison in the indexed root notation
 of the finite-offset triangle. -/

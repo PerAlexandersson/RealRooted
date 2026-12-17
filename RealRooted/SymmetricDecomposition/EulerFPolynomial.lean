@@ -216,8 +216,7 @@ theorem intervalEulerOperator_roots_mem_Icc {p : ℝ[X]} {n : ℕ}
         hnegdeg hneg0 hnegs hnegsnn
       have heq : fPolynomial n (-s) = -(fPolynomial n s) := by
         simpa using fPolynomial_C_mul n (-1) s
-      rw [heq, Polynomial.roots_neg] at hr
-      exact hr
+      rwa [heq, Polynomial.roots_neg] at hr
 
 /-- For a positive parameter, the interval Euler output has the expected
 degree and leading sign, and the input is in directed weak interlacing

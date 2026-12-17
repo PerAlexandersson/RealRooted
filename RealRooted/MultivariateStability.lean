@@ -504,8 +504,7 @@ theorem MvUpperHalfPlaneStable.of_rename {sigma tau : Type*}
       rw [Function.extend_apply' z (fun _ => Complex.I) j hj]
       norm_num
   have hne := hP w hw
-  rw [MvPolynomial.eval_rename, Function.extend_comp hf] at hne
-  exact hne
+  rwa [MvPolynomial.eval_rename, Function.extend_comp hf] at hne
 
 /-- Injective variable renaming preserves and reflects upper-half-plane
 stability. -/
@@ -641,8 +640,7 @@ theorem MvUpperHalfPlaneStable.of_translate_add_real {sigma : Type*}
   have hsub : (fun i => (a i : ℂ) + (z i - (a i : ℂ))) = z := by
     funext i
     simp
-  rw [hsub] at htranslated
-  exact htranslated
+  rwa [hsub] at htranslated
 
 /-- Real coordinate translation preserves upper-half-plane stability in both
 directions. -/

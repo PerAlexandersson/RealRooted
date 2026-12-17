@@ -147,8 +147,7 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
     have hd1 : 1 ≤ d := by
       have hcard : 0 < Multiset.card f.roots :=
         Multiset.card_pos_iff_exists_mem.mpr ⟨s, Multiset.mem_toFinset.mp hs⟩
-      rw [Polynomial.splits_iff_card_roots.mp hf.2.1, hfd] at hcard
-      exact hcard
+      rwa [Polynomial.splits_iff_card_roots.mp hf.2.1, hfd] at hcard
     obtain ⟨hBint, hBno⟩ := strictInterl_generalStep_mul_X_sub_C κ a b u v s (f /ₘ (X - C s))
       (d - 1) hfs hfsdeg hκ ha hb (fun k hk => hell k (by lia)) hQ
     rw [mul_divByMonic_eq_iff_isRoot.mpr hsroot] at hBint hBno
@@ -159,8 +158,7 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
       exact hBno x (isRoot_of_mem_roots hxs) (isRoot_of_mem_roots hx)
     have hcnt := hBint.roots_countP_eq hTf.2.2.1.roots_nodup hTfs.2.2.1.roots_nodup x hx hxs
     have h := eval_sign hTfs.2.1 hTfs.2.2.2.1 x hxs
-    rw [← hcnt] at h
-    exact h
+    rwa [← hcnt] at h
   have hlin : ∀ (c : ℝ) (p : ℝ[X]),
       generalStep κ a b u v (C c * p) = C c * generalStep κ a b u v p := by
     intro c p

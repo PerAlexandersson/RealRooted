@@ -178,8 +178,7 @@ theorem integral_cos_mul_log_beta {n : ℝ} (hn : 0 < n) (k : ℝ) :
       Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, one_mul, sub_zero,
       mul_zero, zero_add, Real.exp_zero]
   simp only [heval] at hre
-  rw [show (∫ u : ℝ, f u ∂betaMeasure n n) = _ from h, Complex.ofReal_re] at hre
-  exact hre
+  rwa [show (∫ u : ℝ, f u ∂betaMeasure n n) = _ from h, Complex.ofReal_re] at hre
 
 /-- The normalization `ρ_n = E cos(k Y_n)` is strictly positive on every positive beta row. -/
 theorem integral_cos_mul_log_beta_pos {n : ℝ} (hn : 0 < n) (k : ℝ) :

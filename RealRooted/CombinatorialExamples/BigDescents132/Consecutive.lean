@@ -186,8 +186,7 @@ private theorem KD_norm_le {n : ℕ} (hn : 1 ≤ n) (σ : ℝ) {x : ℝ} (hx : 0
     abs_div (3 - (2 * (n : ℝ) - 1) * x), abs_of_pos (mul_pos h2n2 h1x)]
   have htri : |3 - (2 * (n : ℝ) - 1) * x| ≤ 3 + (2 * (n : ℝ) - 1) * x := by
     have h1 := abs_sub (3 : ℝ) ((2 * (n : ℝ) - 1) * x)
-    rw [abs_of_pos (by norm_num : (0 : ℝ) < 3), abs_of_nonneg (mul_nonneg h2n1.le hx)] at h1
-    exact h1
+    rwa [abs_of_pos (by norm_num : (0 : ℝ) < 3), abs_of_nonneg (mul_nonneg h2n1.le hx)] at h1
   have hmul : |Real.cos (fth σ) / Real.sin (fth σ)| * (|3 - (2 * (n : ℝ) - 1) * x| / ((2 * (n : ℝ) +
     2) * (1 + x))) ≤
       |Real.cos (fth σ) / Real.sin (fth σ)| * ((3 + (2 * (n : ℝ) - 1) * x) / ((2 * (n : ℝ) + 2) * (1

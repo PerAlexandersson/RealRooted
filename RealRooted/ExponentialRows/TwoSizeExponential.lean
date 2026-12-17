@@ -62,8 +62,7 @@ theorem hermiteHomogeneous_splits_of_nonneg_pencil {p q : ℝ[X]}
         (q.eval₂ Complex.ofRealHom z) n = 0 := by
       change (Polynomial.eval₂RingHom Complex.ofRealHom z) (hermiteHomogeneous p q n) = 0
         at hz
-      rw [map_hermiteHomogeneous] at hz
-      exact hz
+      rwa [map_hermiteHomogeneous] at hz
     obtain ⟨l, hl, heq⟩ := exists_nonneg_sq_add_eq_zero_of_hermiteHomogeneous_eq_zero hz'
     have hroot : ((p ^ 2 + C l * q).map Complex.ofRealHom).IsRoot z := by
       simpa only [Polynomial.IsRoot.def, Polynomial.eval_map, eval₂_add,

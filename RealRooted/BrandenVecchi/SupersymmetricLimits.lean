@@ -287,8 +287,7 @@ theorem tendsto_supersymmetricDenominatorPrefix
         (∏ i ∈ Finset.range N,
           (1 + PowerSeries.C (-beta i) * PowerSeries.X))) atTop
       (𝓝 (PowerSeries.coeff e (linearFactorProduct fun i => -beta i))) := by
-    rw [PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto] at hprefix
-    exact hprefix
+    rwa [PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto] at hprefix
   have hinv := tendsto_coeff_inv_of_constantCoeff_one
     (fun N => ∏ i ∈ Finset.range N,
       (1 + PowerSeries.C (-beta i) * PowerSeries.X))

@@ -164,8 +164,7 @@ lemma qS_mul_invqS : qS * invqS = 1 :=
 
 lemma constantCoeff_invqS : constantCoeff invqS = 1 := by
   have := congrArg constantCoeff qS_mul_invqS
-  rw [map_mul, constantCoeff_qS, one_mul, map_one] at this
-  exact this
+  rwa [map_mul, constantCoeff_qS, one_mul, map_one] at this
 
 lemma invqS_ode : (1 - X ^ 2) * D invqS = C (1 : ℝ) * X * invqS := by
   rw [invqS, derivative_inv']

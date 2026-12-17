@@ -46,8 +46,7 @@ theorem moment_eq_zero_of_coeff_two_eq_half_square
       M *ᵥ Pi.single 0 1 = 0 := by
     rwa [star_trivial, single_dotProduct, one_mul, Matrix.mulVec_single_one]
   have hz := congrFun (hM.dotProduct_mulVec_zero_iff.mp hq) ⟨k, by lia⟩
-  rw [Matrix.mulVec_single_one] at hz
-  exact hz
+  rwa [Matrix.mulVec_single_one] at hz
 
 /-- At equality, the formal logarithm of the coefficient series is linear. -/
 theorem logOf_eq_C_mul_X_of_coeff_two_eq_half_square

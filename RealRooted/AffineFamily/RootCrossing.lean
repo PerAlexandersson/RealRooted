@@ -544,8 +544,7 @@ theorem eval_right_ne_zero_of_isRoot_add_right_of_no_common
     simpa [Polynomial.IsRoot.def, eval_add, eval_mul, eval_C] using hroot
   have hfx : f.IsRoot x := by
     have hfx_eval : f.eval x = 0 := by
-      rw [hgx, mul_zero, add_zero] at hroot_eval
-      exact hroot_eval
+      rwa [hgx, mul_zero, add_zero] at hroot_eval
     simpa [Polynomial.IsRoot.def] using hfx_eval
   exact hno x hfx (by simpa [Polynomial.IsRoot.def] using hgx)
 

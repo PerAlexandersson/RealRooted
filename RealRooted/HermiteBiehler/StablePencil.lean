@@ -206,12 +206,10 @@ theorem isUpperHalfPlaneStablePencil_of_strictInterl
       lia
     have hf0 : 0 < f.coeff 0 := by
       unfold HasPosLeadingCoeff at hf
-      rw [leadingCoeff, hfdeg0] at hf
-      exact hf
+      rwa [leadingCoeff, hfdeg0] at hf
     have hg0 : 0 < g.coeff 0 := by
       unfold HasPosLeadingCoeff at hg
-      rw [leadingCoeff, hgdeg0] at hg
-      exact hg
+      rwa [leadingCoeff, hgdeg0] at hg
     rw [eq_C_of_natDegree_eq_zero hfdeg0,
       eq_C_of_natDegree_eq_zero hgdeg0]
     intro z w hz hw hzero

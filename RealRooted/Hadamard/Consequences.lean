@@ -117,7 +117,6 @@ theorem IsPolyaFreqSeq.mul_coeff {p q : ℝ[X]}
     (hp : IsPolyaFreqSeq p.coeff) (hq : IsPolyaFreqSeq q.coeff) :
     IsPolyaFreqSeq (fun n => p.coeff n * q.coeff n) := by
   have h := maloToeplitzHadamard_isTotallyNonneg hp hq
-  rw [← toeplitz_pointwise_mul] at h
-  exact h
+  rwa [← toeplitz_pointwise_mul] at h
 
 end RealRooted

@@ -249,8 +249,7 @@ theorem coeff_shiftedPowerImage_sub_one
   have hGmonic : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic hinput
   have hGdeg : G.natDegree = k := by
     have hFdeg := shiftedPowerImage_natDegree hPdeg hPmonic k r
-    rw [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
-    exact hFdeg
+    rwa [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
   have hGtop : G.coeff k = 1 := by
     rw [← hGdeg]
     exact hGmonic.coeff_natDegree
@@ -275,8 +274,7 @@ theorem coeff_shiftedPowerImage_sub_two
   have hGmonic : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic hinput
   have hGdeg : G.natDegree = k := by
     have hFdeg := shiftedPowerImage_natDegree hPdeg hPmonic k r
-    rw [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
-    exact hFdeg
+    rwa [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
   have hGtop : G.coeff k = 1 := by
     rw [← hGdeg]
     exact hGmonic.coeff_natDegree

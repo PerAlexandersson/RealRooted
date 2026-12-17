@@ -476,15 +476,13 @@ theorem polynomialValueEulerNumerator_strictInterl_of_rootwiseLE
     rw [show rootPolynomial f.roots = f by
       simpa [rootPolynomial] using
         (hf_splits.eq_prod_roots_of_monic hf_monic).symm] at h
-    rw [← hf_splits.natDegree_eq_card_roots, hf_degree] at h
-    exact h
+    rwa [← hf_splits.natDegree_eq_card_roots, hf_degree] at h
   have hgE_degree : (brandenE g).natDegree = n := by
     have h := (brandenE_rootPolynomial_degree_pos g.roots).1
     rw [show rootPolynomial g.roots = g by
       simpa [rootPolynomial] using
         (hg_splits.eq_prod_roots_of_monic hg_monic).symm] at h
-    rw [← hg_splits.natDegree_eq_card_roots, hg_degree] at h
-    exact h
+    rwa [← hg_splits.natDegree_eq_card_roots, hg_degree] at h
   simpa only [polynomialValueEulerNumerator_eq_cayleyTransform_brandenE,
     hf_degree, hg_degree] using
     strictInterl_cayleyTransform_of_roots_mem_Icc

@@ -111,8 +111,7 @@ theorem U_two_mul_eq_sub_sum_sq (m : ℕ) :
       exact this
     have hT : 2 * T R ((m + 1 : ℕ)) * T R ((m + 1 : ℕ)) = T R (2 * (m + 1 : ℕ)) + T R 0 := by
       have := T_mul_T R ((m + 1 : ℕ)) ((m + 1 : ℕ))
-      rw [sub_self, ← two_mul] at this
-      exact this
+      rwa [sub_self, ← two_mul] at this
     have hP := T_sq_add_one_sub_X_sq_mul_U_sq R m
     rw [hU, sum_range_succ, ih]
     push_cast at hT hP ⊢

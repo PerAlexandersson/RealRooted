@@ -71,8 +71,7 @@ theorem sinkRequest_eq_some {v : V} {e : G.edgeSet} {d : EdgeDirection G e} :
     split at h
     · rename_i hex
       have hc := Classical.choose_spec hex
-      rw [Option.some.inj h] at hc
-      exact hc
+      rwa [Option.some.inj h] at hc
     · contradiction
   · rintro rfl
     exact sinkRequest_snd G d

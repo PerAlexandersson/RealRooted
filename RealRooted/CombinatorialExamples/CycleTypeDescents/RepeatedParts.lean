@@ -65,8 +65,7 @@ private theorem hasLongCycles_three_six (σ : Equiv.Perm (Fin 6)) :
     · right
       have hc := congrArg (fun l : List ℕ => (l : Multiset ℕ)) he
       have ht : (([3, 3] : List ℕ) : Multiset ℕ) = {3, 3} := by decide +kernel
-      rw [Multiset.coe_toList, ht] at hc
-      exact hc
+      rwa [Multiset.coe_toList, ht] at hc
   · rintro (h | h)
     · exact hasLongCycles_of_cycleType h (by decide) (by simp)
     · exact hasLongCycles_of_cycleType h (by decide) (by simp)

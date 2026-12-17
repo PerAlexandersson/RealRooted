@@ -591,8 +591,7 @@ private theorem mixedEulerStep_strictInterl_of_no_common
     have hcoeff : f.coeff 1 = f.leadingCoeff := by
       rw [Polynomial.leadingCoeff, hfdeg1]
     have hform := eq_X_add_C_of_natDegree_le_one hfdeg1.le
-    rw [hfzero, C_0, add_zero, hcoeff] at hform
-    exact hform
+    rwa [hfzero, C_0, add_zero, hcoeff] at hform
   have hgform : g = C g.leadingCoeff := by
     simpa [Polynomial.leadingCoeff, hgdeg0] using eq_C_of_natDegree_eq_zero hgdeg0
   let h : ℝ[X] := f + C lam * g

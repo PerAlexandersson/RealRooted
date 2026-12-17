@@ -47,8 +47,7 @@ private theorem exists_sq_summable_sequence {ι : Type*} (u : ι → ℝ)
   have hzero : (fun t : ℝ => t ^ 2) ∘ (0 : ℕ → ℝ) = 0 := by ext; simp
   have hsq (k : ℕ) : y k ^ 2 = extend e (fun i => u i ^ 2) 0 k := by
     have h := apply_extend (g := u) (fun t : ℝ => t ^ 2) e (0 : ℕ → ℝ) k
-    rw [hzero] at h
-    exact h
+    rwa [hzero] at h
   refine ⟨y, ((summable_extend_zero he).mpr hu).congr (fun k => (hsq k).symm), ?_⟩
   intro z
   have hext (k : ℕ) : weierstrassFactor 1 ((y k : ℂ) * z) =

@@ -57,8 +57,7 @@ theorem roots_eq_of_distinct_roots (hf : f.IsMonicOfDegree n) (r : ℕ → ℝ)
   refine Multiset.eq_of_le_of_card_le hsub ?_
   simp only [Multiset.coe_card, increasingRoots, List.length_map, List.length_range]
   have := card_roots' f
-  rw [hf.natDegree_eq] at this
-  exact this
+  rwa [hf.natDegree_eq] at this
 
 /-- A monic polynomial of degree `n` with prescribed decreasing roots `r 1 > … > r n` is
 real-rooted with simple roots, and a lower-degree polynomial changing sign between consecutive

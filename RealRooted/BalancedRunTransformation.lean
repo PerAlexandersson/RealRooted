@@ -415,8 +415,7 @@ theorem strictInterl_balancedRunPolynomial_succ
           (by rw [← hrec, hmdeg, hsuccdeg]; lia)
           (by rw [← hrec, hmdeg, hsuccdeg])
           (by rw [← hrec]; exact hsuccpos) hmpos hv
-      rw [← hrec] at hstep
-      exact hstep
+      rwa [← hrec] at hstep
 
 /-- The balanced kernel is invariant under complementing its basis index. -/
 theorem balancedRunPolynomial_reflection (n m : ℕ) (hm : m ≤ n) :

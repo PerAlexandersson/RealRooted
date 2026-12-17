@@ -262,8 +262,7 @@ theorem polarDeriv_natDegree_lowerHalf {n : Nat} {b : ℝ} {ζ : ℂ}
         have h_eq := Polynomial.coeff_eq_esymm_roots_of_card
           (splits_iff_card_roots.mp (IsAlgClosed.splits A))
           (show n - 1 ≤ A.natDegree by lia)
-        rw [hA] at h_eq
-        exact h_eq
+        rwa [hA] at h_eq
       rcases n with (_ | _ | n) <;> simp_all [Multiset.esymm]
       · simp_all [Multiset.powersetCard_one, mul_sub]; ring_nf
         rw [Polynomial.leadingCoeff, hA]

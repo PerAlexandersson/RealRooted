@@ -548,8 +548,7 @@ theorem affineLevel_isRoot_mem_Icc {α lam h r : ℝ} {n : ℕ}
   simp only [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_one,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X] at hlevel
   have hT : (T ℝ n).eval (1 + lam * r) = h := by
-    rw [Polynomial.eval_sub, Polynomial.eval_C, sub_eq_zero] at hlevel
-    exact hlevel
+    rwa [Polynomial.eval_sub, Polynomial.eval_C, sub_eq_zero] at hlevel
   have hxabs : |1 + lam * r| ≤ 1 :=
     (abs_eval_T_real_le_one_iff (n := (n : ℤ)) (by exact_mod_cast hn) _).mpr (by
       rw [hT]

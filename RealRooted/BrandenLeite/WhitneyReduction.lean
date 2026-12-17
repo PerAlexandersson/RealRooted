@@ -230,8 +230,7 @@ theorem whitneyReduce_isTotallyNonneg
   have htrailing :=
     (Matrix.whitneyClearFirst_trailing
       (principalSection R (N + 2)) hsection hdet).1
-  rw [whitneyClearFirst_trailing_eq_principalSection_whitneyReduce] at htrailing
-  exact htrailing
+  rwa [whitneyClearFirst_trailing_eq_principalSection_whitneyReduce] at htrailing
 
 theorem whitneyReduce_isLowerUnitriangular
     {R : LowerTriangularMatrix ℝ}

@@ -139,8 +139,7 @@ theorem algebraicSymbol_complexBidiagonalDegreeBoxOperator
   have hcomp : finOneSumEquivFinTwo.symm ∘ finOneSumToFinTwo = id := by
     funext i
     exact finOneSumEquivFinTwo.symm_apply_apply i
-  rw [MvPolynomial.rename_rename, hcomp, MvPolynomial.rename_id] at h
-  exact h
+  rwa [MvPolynomial.rename_rename, hcomp, MvPolynomial.rename_id] at h
 
 /-- Explicit bidiagonal application of finite degree-box symbol sufficiency.
 

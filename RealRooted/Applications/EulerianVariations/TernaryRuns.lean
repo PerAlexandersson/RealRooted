@@ -78,8 +78,7 @@ theorem ternaryRunPolynomial_strictInterl (n : ℕ) :
           simp only [eval_mul, eval_C, eval_X, eval_sub, eval_one]
           simpa [mul_assoc] using mul_nonpos_of_nonneg_of_nonpos hden
             (mul_nonpos_of_nonpos_of_nonneg hrNonpos hOne)
-      rw [← ternaryRunPolynomial_succ_eq_linear_add_derivative m] at hstep
-      exact hstep
+      rwa [← ternaryRunPolynomial_succ_eq_linear_add_derivative m] at hstep
 
 /-- The ternary increasing-run recurrence polynomial is a Pólya-frequency
 polynomial at every rank. -/

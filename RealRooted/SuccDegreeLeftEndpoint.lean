@@ -335,8 +335,7 @@ theorem splits_of_closedSegment_family_of_succDegree
           = C ((μ + 1) * (1 - β)) * f + C ((μ + 1) * β) * g := by
             simp only [mul_add, ← mul_assoc, ← C_mul]
       _ = f + C μ * g := by rw [h1, h2, C_1, one_mul]
-  rw [hEq] at hscaled
-  exact hscaled
+  rwa [hEq] at hscaled
 
 /-- Succ-degree positive-combination families split at the lower-degree
 endpoint. -/
@@ -437,8 +436,7 @@ theorem splits_right_of_closedSegmentIcc_family_of_succDegree {f g : ℝ[X]}
   have he : C (1 - (1 - β)) * f + C (1 - β) * g = C (1 - β) * g + C β * f := by
     rw [sub_sub_cancel]
     ring
-  rw [he] at h
-  exact h
+  rwa [he] at h
 
 /-!
 ### Succ-degree endpoint root-count packages

@@ -186,8 +186,7 @@ theorem strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos
     rw [← hreconstruct] at hfirst
     rw [Matrix.hurwitzLeadingPrincipal_det_one] at hfirst
     change 0 < (oddEvenPolynomial odd even).coeff (2 * 0) at hfirst
-    rw [coeff_oddEvenPolynomial_even] at hfirst
-    exact hfirst
+    rwa [coeff_oddEvenPolynomial_even] at hfirst
   have hoddZero : 0 < odd.coeff 0 := by
     have hsecond := hdet 2 (by simp) hdegreeTwo
     rw [← hreconstruct] at hsecond

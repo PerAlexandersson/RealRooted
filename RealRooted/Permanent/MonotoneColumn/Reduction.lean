@@ -213,8 +213,7 @@ theorem mvStablePencil_columnDirection_columnBase_of_stable {n : ℕ}
     (h : MvRealStable (columnPermanent (A.updateCol j v))) :
     MvStablePencil (columnDirection A j) (columnBase A j v) := by
   have hrename := h.rename (isolateColumnVariable j)
-  rw [rename_isolateColumnVariable_columnPermanent_updateCol] at hrename
-  exact hrename
+  rwa [rename_isolateColumnVariable_columnPermanent_updateCol] at hrename
 
 /-- Stability with the zero replacement column makes the common column
 direction nonzero and real stable. -/
@@ -295,8 +294,7 @@ theorem columnPermanent_updateCol_stable_of_zeroOne_decreasing {m : ℕ}
       mvStablePencil_columnDirection_columnBase_of_stable A j (q r) hq
     have hscaled := hqPencil.nonneg_C_mul_right_of_left_stable hF
       (d r) (adjacentDifference_nonneg hv r)
-    rw [← columnBase_smul] at hscaled
-    exact hscaled
+    rwa [← columnBase_smul] at hscaled
   have hsum : ∀ s : Finset (Fin m),
       MvStablePencil F (columnBase A j (∑ r ∈ s, d r • q r)) := by
     intro s

@@ -115,8 +115,7 @@ theorem MvCommonRotationStable.of_rename
       rw [hmul]
       norm_num
   have hne := hP w ⟨c, hc, hw⟩
-  rw [MvPolynomial.eval_rename, hwf] at hne
-  exact hne
+  rwa [MvPolynomial.eval_rename, hwf] at hne
 
 /-- Injective variable renaming preserves and reflects common-rotation
 stability. -/

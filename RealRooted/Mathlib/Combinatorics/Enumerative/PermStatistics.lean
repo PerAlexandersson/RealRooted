@@ -93,8 +93,7 @@ theorem mem_descentSet {n : ℕ} {σ : Equiv.Perm (Fin (n + 1))} {m : ℕ} :
       lia
     let i : Fin n := ⟨m, hm⟩
     refine ⟨i, rfl, ?_⟩
-    rw [List.getElem_ofFn, List.getElem_ofFn] at hlt
-    exact hlt
+    rwa [List.getElem_ofFn, List.getElem_ofFn] at hlt
   · rintro ⟨i, rfl, hlt⟩
     have hi : (i : ℕ) + 1 < (List.ofFn σ).length := by
       simp only [List.length_ofFn]

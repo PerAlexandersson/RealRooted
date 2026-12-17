@@ -72,8 +72,7 @@ private theorem strictInterl_monomial_mul_of_natDegree_eq_zero
   have hcpos : 0 < c := by
     have hp_pos := hp.hasNonnegCoeffs.pos_leadingCoeff hp0
     change 0 < p.leadingCoeff at hp_pos
-    rw [leadingCoeff, hpdeg] at hp_pos
-    exact hp_pos
+    rwa [leadingCoeff, hpdeg] at hp_pos
   have hmD : m + 1 ≤ D := by
     rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hp0, natDegree_pow,
       natDegree_X, hpdeg] at hbound

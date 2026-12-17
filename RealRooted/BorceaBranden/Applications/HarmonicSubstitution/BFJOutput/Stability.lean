@@ -51,8 +51,7 @@ theorem MvUpperHalfPlaneStable.bfjOutput_zero_or
       · exact hz
       · norm_num)
     simp only [MvPolynomial.eval_specializeAt] at heval
-    rw [hupdate] at heval
-    exact heval
+    rwa [hupdate] at heval
 
 end
 

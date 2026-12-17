@@ -81,8 +81,7 @@ private theorem isSchurStable_iff_minors_degree (n : ℕ) :
           exact hp (by rw [hC, h0, C_0])
         have hz0 : p.coeff 0 = 0 := by
           change p.eval z = 0 at hz
-          rw [hC, eval_C] at hz
-          exact hz
+          rwa [hC, eval_C] at hz
         exact False.elim (hc hz0)
     | succ n =>
       have hn : p.natDegree ≠ 0 := by lia

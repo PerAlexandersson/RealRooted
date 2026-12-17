@@ -188,8 +188,7 @@ theorem row_zero_signedInvariant_neg {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hℓk : �
   have hscalar : row ℓ k (-1 : ℂ) (-x) n = 0 := by
     have h := row_rescale hℓ hk a b c n
     have hB : b * c ^ ℓ = -x := by simp [x]
-    rw [hA, hB, hrow, mul_zero] at h
-    exact h
+    rwa [hA, hB, hrow, mul_zero] at h
   have huni : (row ℓ k (-1 : ℝ[X]) (-X) n).eval₂ Complex.ofRealHom x = 0 := by
     have hm := map_row (eval₂RingHom Complex.ofRealHom x) hℓ hk (-1 : ℝ[X]) (-X) n
     have hm' : (row ℓ k (-1 : ℝ[X]) (-X) n).eval₂ Complex.ofRealHom x =

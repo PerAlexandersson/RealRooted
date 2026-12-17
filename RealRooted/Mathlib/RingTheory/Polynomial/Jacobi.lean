@@ -328,8 +328,7 @@ theorem shiftedJacobi_beta_add_one (n : ℕ) (α β : ℝ) (hn : 0 < n) :
               (d + 1 : ℝ) * Ring.choose t (d + 1) =
                 b * Ring.choose t d := by
             have h := succ_mul_choose_add b d
-            rw [show b + d = t by simp [t, b]; ring] at h
-            exact h
+            rwa [show b + d = t by simp [t, b]; ring] at h
           norm_num only [Nat.cast_add, Nat.cast_one, Nat.sub_self,
             Ring.choose_zero_right, mul_one, mul_zero, add_zero]
           rw [show (d : ℝ) + 1 + α + β + (d + 1) = t by simp [t]; ring,

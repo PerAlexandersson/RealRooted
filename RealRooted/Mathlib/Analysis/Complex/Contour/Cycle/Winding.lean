@@ -204,8 +204,7 @@ theorem windingNumber_eq_of_mem_connectedComponentIn {C : Cycle} {z₀ z₁ : �
     windingNumber z₁ C = windingNumber z₀ C := by
   have hz₀ : z₀ ∈ (trace C)ᶜ := by
     by_contra hz₀
-    rw [connectedComponentIn_eq_empty hz₀] at hz₁
-    exact hz₁
+    rwa [connectedComponentIn_eq_empty hz₀] at hz₁
   rw [connectedComponentIn_eq_image hz₀] at hz₁
   obtain ⟨z₁, hz₁, rfl⟩ := hz₁
   exact (isLocallyConstant_windingNumber C).apply_eq_of_isPreconnected

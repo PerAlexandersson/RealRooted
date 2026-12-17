@@ -688,8 +688,7 @@ private theorem nodalInsertion_coreSigns_interior
   have hkMiddle : (k : ℕ) < middle.length := by
     simpa only [middle, List.length_ofFn] using k.isLt
   rw [hpred] at hlocal
-  rw [List.eraseIdx_append_middle left middle right (k : ℕ) hkMiddle] at hlocal
-  exact hlocal
+  rwa [List.eraseIdx_append_middle left middle right (k : ℕ) hkMiddle] at hlocal
 
 /-- A deleted nodal zero can be reinserted in the perturbed core sign list. -/
 private theorem nodalInsertion_coreSigns_remove
@@ -844,8 +843,7 @@ theorem nodalInsertions_coreSigns_remove
   have htail := hrec.tail hstep
   change Relation.ReflTransGen List.NodalInsertion
     ((List.ofFn (fun i => SignType.sign (x' i))).filter (· ≠ 0)) _ at htail
-  rw [hsource] at htail
-  exact htail
+  rwa [hsource] at htail
 
 /-- If there is no interior zero, filtering the original signs already gives
 the perturbed core signs. -/

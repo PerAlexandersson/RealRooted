@@ -145,8 +145,7 @@ theorem coeff_reverseHermiteTransform_natDegree {p : ℝ[X]} (hp : p ≠ 0) :
         (reverseHermiteBasis (R := ℝ) p.natDegree).coeff p.natDegree = 1 := by
       have htop :=
         (reverseHermiteBasis_monic_natDegree p.natDegree).1.coeff_natDegree
-      rw [(reverseHermiteBasis_monic_natDegree p.natDegree).2] at htop
-      exact htop
+      rwa [(reverseHermiteBasis_monic_natDegree p.natDegree).2] at htop
     simp [hcoeff]
   · intro n hn hne
     have hnle : n ≤ p.natDegree :=

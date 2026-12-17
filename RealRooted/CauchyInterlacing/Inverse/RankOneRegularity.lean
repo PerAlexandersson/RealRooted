@@ -134,8 +134,7 @@ theorem tildeF_eq_lambda_iff {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono 
     rcases mul_eq_zero.mp hprod with hdot | hpi
     · have hDeig : D *ᵥ y.ofLp = lam i • y.ofLp := by
         have hT' := hy_eig'
-        rw [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hT'
-        exact hT'
+        rwa [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hT'
       have hy_zero : ∀ r : Fin n, r ≠ i → y r = 0 := fun r hri ↦ by
         have hr := congrFun hDeig r
         simp only [D, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul] at hr
@@ -463,8 +462,7 @@ theorem isInvertible_fderiv_tildeF {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
   have hw_eig' : ∀ i : Fin n, T *ᵥ (w i).ofLp = tildeF lam p i • (w i).ofLp := hw_eig
   have hp_pos : ∀ i : Fin n, 0 < p i := by
     have hp' := hp
-    rw [interior_stdOrthant] at hp'
-    exact hp'
+    rwa [interior_stdOrthant] at hp'
   have hinner_ne : ∀ i : Fin n, ⟪w i, p⟫_ℝ ≠ 0 := by
     intro i hi0
     have hw_ne : w i ≠ 0 := by
@@ -478,8 +476,7 @@ theorem isInvertible_fderiv_tildeF {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
         hpw
     have hDeig : D *ᵥ (w i).ofLp = tildeF lam p i • (w i).ofLp := by
       have hTeig := hw_eig' i
-      rw [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hTeig
-      exact hTeig
+      rwa [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hTeig
     obtain ⟨j, hj⟩ := exists_eigenvaluesInc_eq_of_eigenvector (Matrix.isHermitian_diagonal lam)
       hw_ne hDeig
     have hlamj : (Matrix.isHermitian_diagonal lam).eigenvaluesInc

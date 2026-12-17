@@ -366,8 +366,7 @@ theorem GLCN.elev {n : ℕ} {u : ℕ → ℝ} (h : GLCN n u) : GLCN (n + 1) (Eop
       rw [hx₀]; split_ifs with h1
       · rw [zero_mul]; exact sq_nonneg _
       · have := hg.lc (p - 1) (by lia)
-        rw [show p - 1 - 1 = p - 2 by lia, show p - 1 + 1 = p by lia] at this
-        exact this
+        rwa [show p - 1 - 1 = p - 2 by lia, show p - 1 + 1 = p by lia] at this
     have l₂ : u (p - 1) * u (p + 1) ≤ u p ^ 2 := hg.lc p hp
     have l₃ : x₀ * u (p + 1) ≤ u (p - 1) * u p := by
       rw [hx₀]; split_ifs with h1

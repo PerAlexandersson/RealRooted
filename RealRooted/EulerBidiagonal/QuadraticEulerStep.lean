@@ -919,8 +919,7 @@ theorem exists_comparison_data
   have := generalStep_sign_of_input_sign κ a b u v q (A[i]'(by lia)) (m - i - 1)
     (hA_prod _ (List.getElem_mem _)) (hqsign i hi)
   have hmi : m - i - 1 + 1 = m - i := by lia
-  rw [hmi] at this
-  exact this
+  rwa [hmi] at this
 
 /-- Unconditional general step: a negative-simple input of degree `m ≥ 1` is mapped to a
 negative-simple polynomial of degree `m + 1`; the sign-change certificate is built from the

@@ -176,8 +176,7 @@ theorem coeff_basisTransform_natDegree_eq_one_of_monic
   · rw [hp.coeff_natDegree]
     have hcoeff : (B p.natDegree).coeff p.natDegree = 1 := by
       have htop := (hBmonic p.natDegree).coeff_natDegree
-      rw [hBdeg p.natDegree] at htop
-      exact htop
+      rwa [hBdeg p.natDegree] at htop
     simp [hcoeff]
   · intro n hn hne
     have hnle : n ≤ p.natDegree :=

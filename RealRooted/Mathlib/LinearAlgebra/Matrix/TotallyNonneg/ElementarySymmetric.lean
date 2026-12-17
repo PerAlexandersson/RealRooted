@@ -276,8 +276,7 @@ theorem elementarySymmetricTriangle_isTotallyNonneg
             (elementarySymmetricTriangle w).submatrix rows cols := by
         ext i j
         rfl
-      rw [hminor] at hfin
-      exact hfin
+      rwa [hminor] at hfin
 
 end Ordered
 

@@ -135,8 +135,7 @@ theorem MvRealStable.cross_coordinate_ratio_nonpos
       exact (MvPolynomial.pderiv_map).symm
     rw [← hpderiv]
     exact hline (MvPolynomial.pderiv i p)
-  rw [← hG_eval, ← hF_eval] at hlimit
-  exact hlimit
+  rwa [← hG_eval, ← hF_eval] at hlimit
 
 /-- Every root of the cross-coordinate denominator lies strictly below any
 nonnegative evaluation parameter. -/

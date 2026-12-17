@@ -137,8 +137,7 @@ lemma affineEulerianTilde_nonnegCoeffs (n : Nat) :
     HasNonnegCoeffs (affineEulerianTilde n) := by
   intro m
   have h := eulerianTilde_nonnegCoeffs (n + 1) (m + 1)
-  rw [eulerianTilde_succ_eq_X_mul_affineEulerianTilde, coeff_X_mul] at h
-  exact h
+  rwa [eulerianTilde_succ_eq_X_mul_affineEulerianTilde, coeff_X_mul] at h
 
 /-- Once the affine block is known to precede `P_n`, the outer `X` factor in the
 recurrence gives `P_n ≪ P_{n+1}`. -/

@@ -220,8 +220,7 @@ theorem strictInterl_mul_add_sum_mul_of_combined_flux_of_pos
         ih qf.natDegree hqf_lt hqf_pos hqf_splits hqg_inter hqg_pos hqflux
           hqrepeated hqF_pos hqdeg_lo hqdeg_hi rfl
       have hrestore := hq.mul_X_sub_C_both r
-      rw [hdf, hF_factor] at hrestore
-      exact hrestore
+      rwa [hdf, hF_factor] at hrestore
 
 /-- The derivative--lag specialization of the combined-flux criterion.
 
@@ -282,7 +281,6 @@ theorem strictInterl_derivative_lag_of_combined_flux
       (by rw [hsum]; exact hF_pos)
       (by rw [hsum]; exact hdeg_lo)
       (by rw [hsum]; exact hdeg_hi)
-    rw [hsum] at hstep
-    exact hstep
+    rwa [hsum] at hstep
 
 end RealRooted.LiuWang

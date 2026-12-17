@@ -234,8 +234,7 @@ private theorem eval_mul_derivative_pos_of_root_count_eq
     have heq :
         (p.eval r * e) * (q.derivative.eval r * e) =
           p.eval r * q.derivative.eval r * (e * e) := by ring
-    rw [heq, heSq, mul_one] at hprod0
-    exact hprod0
+    rwa [heq, heSq, mul_one] at hprod0
   exact hprod
 
 /-- An exact downward chamber jump forces a nonnegative tangent residue at the

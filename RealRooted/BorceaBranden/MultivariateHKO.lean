@@ -63,8 +63,7 @@ private theorem IsUpperHalfPlaneStable.isUpperHalfPlaneStablePencil_hermiteBiehl
     intro hGzero
     have hFzero : F = 0 := by
       dsimp only [F, G] at hzero hGzero ⊢
-      rw [hGzero, mul_zero, add_zero] at hzero
-      exact hzero
+      rwa [hGzero, mul_zero, add_zero] at hzero
     apply h z hz
     simp [eval_hermiteBiehlerPolynomial, F, G, hFzero, hGzero]
   have hF : F = -w * G := by

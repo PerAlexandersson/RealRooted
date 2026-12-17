@@ -268,8 +268,7 @@ theorem integral_eq_of_windingNumber_eq {f : ℂ → ℂ} {C D : Cycle} {U : Set
     intro z hz
     rw [map_sub, hwind z hz, sub_self]
   have hzero := integral_eq_zero_of_isNullHomologous hU hsub_in hf hsub_null
-  rw [map_sub, sub_eq_zero] at hzero
-  exact hzero
+  rwa [map_sub, sub_eq_zero] at hzero
 
 end Complex.Contour.Cycle
 

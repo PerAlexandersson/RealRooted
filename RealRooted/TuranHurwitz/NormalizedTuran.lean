@@ -89,8 +89,7 @@ theorem normalized_flowRow_pair {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi :
     rw [sub_eq_zero.mp heq] at hu
     exact (not_le_of_gt hu) hnorm
   have hp := weighted_polynomial_formalFlow_pair d h hs u hur
-  rw [(normalized_natDegree_and_leadingCoeff_pos hd h m).1] at hp
-  exact hp
+  rwa [(normalized_natDegree_and_leadingCoeff_pos hd h m).1] at hp
 
 /-- The exact normalized Turán kernel identity, stated with the Cauchy-product sign. -/
 theorem normalized_turan_kernel {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi : h ≤ d)

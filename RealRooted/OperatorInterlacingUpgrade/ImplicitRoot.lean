@@ -139,8 +139,7 @@ private theorem strictInterl_finRootPolynomial_div_factor
     rw [mul_comm, hfactor]
   have hqrr := isRealRooted_of_dvd hpne hpsplits hqne hqdvd
   have hstrict := strictInterl_self_X_sub_C_mul hqrr.1 hqrr.2 (r i)
-  rw [hfactor] at hstrict
-  exact hstrict
+  rwa [hfactor] at hstrict
 
 /- The local branch theorem below is the one-dimensional implicit-function
 calculation.  The quotient is positive in the usual monomial-chain situation;

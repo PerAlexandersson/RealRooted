@@ -184,8 +184,7 @@ theorem natDegree_quadraticInterlacingPencil_eq
   · exact natDegree_quadraticInterlacingPencil_le hFdeg hGdeg le_rfl a
   · have hHlead : 0 < H.coeff H.natDegree := by
       have hlead := hH.pos_leadingCoeff hHne
-      rw [HasPosLeadingCoeff, leadingCoeff] at hlead
-      exact hlead
+      rwa [HasPosLeadingCoeff, leadingCoeff] at hlead
     have hGcoeff : 0 ≤ G.coeff H.natDegree := hG H.natDegree
     have hFcoeff : 0 ≤ F.coeff H.natDegree := hF H.natDegree
     simp only [quadraticInterlacingPencil, coeff_add, coeff_C_mul]

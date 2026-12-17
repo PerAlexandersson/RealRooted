@@ -339,8 +339,7 @@ theorem partialProductVector_eq_insertionSum (c : ℝ) (ρ : ℕ → ℝ) (d n :
           (∏ j ∈ range (d + 1 - i), (X + C (productNodes ρ j))).coeff k) *
             insertionRow (markedBlockWeights (C c * blockProduct ρ d)) (n - k) := by
   have h := productVector_eq_bracket c ρ d n i
-  rw [polynomialBracket_eq_insertionSum] at h
-  exact h
+  rwa [polynomialBracket_eq_insertionSum] at h
 
 /-- The product recurrence also equals the literal factorial-scaled formal exponential. -/
 theorem productRow_eq_marked_exponential (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ) :

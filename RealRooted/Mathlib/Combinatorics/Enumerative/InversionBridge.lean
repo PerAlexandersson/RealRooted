@@ -80,8 +80,7 @@ private theorem inversionSet_cons_head_card {α : Type*} [LinearOrder α] (a : �
     rw [hpzero] at hlt'
     have hget : (a :: l).get p.2 = l.get (p.2.pred hne) := by
       exact (congrArg (a :: l).get (Fin.succ_pred p.2 hne)).symm
-    rw [hget] at hlt'
-    exact hlt'
+    rwa [hget] at hlt'
   · intro i hi
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq] at hi
     apply Finset.mem_filter.2

@@ -276,8 +276,7 @@ theorem one_sub_X_pow_mul_iterate_derivative_jPolynomial_differentialEquation
     rw [hmCast]
     ring
   rw [hbase, mul_zero] at hgauge
-  rw [heigen, haLow] at hgauge
-  exact hgauge
+  rwa [heigen, haLow] at hgauge
 
 /-- Finite Euler transformation for the derivative row of `J`, normalized by
 its constant coefficient. -/

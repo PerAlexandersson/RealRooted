@@ -487,8 +487,7 @@ private theorem orderTwoZeroTransform_interlacing
           [basisTransform (orderTwoBasis a 1 0 s) q,
             basisTransform (fun n => orderTwoBasis a 1 0 s (n + 1)) q]
           (by simp) hqstate.1 hqstate.2
-        rw [orderTwoFactorAction, ← hfactor'] at hout
-        exact hout
+        rwa [orderTwoFactorAction, ← hfactor'] at hout
 
 /-- For nonnegative `a` and `s`, the unshifted order-two basis transform sends
 every PF polynomial to a PF polynomial. -/
@@ -597,8 +596,7 @@ private theorem orderTwoBasis_state_interlacing
         [orderTwoBasis a 1 c s n,
           orderTwoBasis a 1 c s (n + 1) - C h * orderTwoBasis a 1 c s n]
         (by simp) ih.1 ih.2
-      rw [orderTwoBasisState_action hsum hprod] at hout
-      exact hout
+      rwa [orderTwoBasisState_action hsum hprod] at hout
 
 private theorem orderTwoBasis_unitSlope_isPFPolynomial_of_conditions
     {a c s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s)

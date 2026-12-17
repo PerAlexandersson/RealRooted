@@ -114,8 +114,7 @@ lemma ofDartChoice_chosenDart (O : Orientation G) :
       constructor
       · rintro ⟨h', hd⟩
         have := chosenDart_directed O ⟨s(u, v), h'⟩
-        rw [hd] at this
-        exact this
+        rwa [hd] at this
       · intro hd
         exact ⟨h, directed_dart_unique O (chosenDart_edge O _) (chosenDart_directed O _) hd⟩
     simp only [Orientation.Directed] at key

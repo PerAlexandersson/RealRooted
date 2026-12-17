@@ -199,8 +199,7 @@ theorem det_ne_zero_of_rank_eq_card {n : ℕ}
   have hinj' : Function.Injective A.mulVec := by
     rwa [← Matrix.coe_mulVecLin]
   have hunit : IsUnit A := Matrix.mulVec_injective_iff_isUnit.mp hinj'
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] at hunit
-  exact hunit
+  rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] at hunit
 
 /-- Every canonical totally nonnegative approximant is nonsingular. -/
 theorem IsTotallyNonneg.det_nonsingularTNApprox_ne_zero {n k : ℕ}

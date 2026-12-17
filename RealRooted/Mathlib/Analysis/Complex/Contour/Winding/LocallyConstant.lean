@@ -138,8 +138,7 @@ theorem windingNumber_eq_of_mem_connectedComponentIn {γ : ℝ → ℂ} {a b : �
     windingNumber γ a b w₁ = windingNumber γ a b w₀ := by
   have hw₀ : w₀ ∈ (γ '' uIcc a b)ᶜ := by
     by_contra hw₀
-    rw [connectedComponentIn_eq_empty hw₀] at hw₁
-    exact hw₁
+    rwa [connectedComponentIn_eq_empty hw₀] at hw₁
   rw [← setOf_forall_ne_eq_compl_image] at hw₀ hw₁
   rw [connectedComponentIn_eq_image hw₀] at hw₁
   obtain ⟨w₁, hw₁, rfl⟩ := hw₁

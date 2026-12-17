@@ -145,8 +145,7 @@ theorem isFinitePFMultiplierSequence_cubicMultiplier (m : ℕ) {w : ℝ} (hw : 0
     apply isFinitePFMultiplierSequence_iff_jensen_isPF.mpr
     have h := jensenPolynomial_cubicMultiplier_isPFPolynomial (m / 2)
       (p := m % 2) (by lia) hw
-    rw [hm] at h
-    exact h
+    rwa [hm] at h
 
 /-- All cubic multiplier weights are strictly positive at a nonnegative parameter. -/
 theorem cubicMultiplier_pos (m k : ℕ) {w : ℝ} (hw : 0 ≤ w) :

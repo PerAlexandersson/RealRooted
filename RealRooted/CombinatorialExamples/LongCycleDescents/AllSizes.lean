@@ -183,8 +183,7 @@ theorem common_isolating_intervals {n : ℕ} (hn : 3 ≤ n) (h5 : n ≠ 5) :
       apply sum_congr rfl
       intro i _
       rw [hvEq]
-    rw [he] at hh
-    exact hh
+    rwa [he] at hh
   have hfamily : ∀ i : ↥s, HasNonnegCoeffs (realDescentPolynomial n i.val) :=
     fun i => realDescentPolynomial_hasNonnegCoeffs n i.val
   obtain ⟨lower, upper, hu, hdisj, hisolate⟩ :=

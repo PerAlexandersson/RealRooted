@@ -87,8 +87,7 @@ theorem finiteSymbol_preserves_stability
       specializeRight (fun _ : sigma ⊕ sigma => 0) Q = T f := by
     rw [hQeq, specializeRight_zero_rename_paperTargetInputEmbedding,
       specializeRight_zero_paperDifferentialSum]
-  rw [hReconstruct] at hQSpecialized
-  exact hQSpecialized
+  rwa [hReconstruct] at hQSpecialized
 
 end
 

@@ -73,8 +73,7 @@ theorem MvRealStable.positive_C_mul_add_fresh_mul_directionalPDeriv
       _ = MvPolynomial.X none *
             MvPolynomial.rename some (directionalPDeriv c P) := by
         rw [hscale]
-  rw [hrewrite] at hstable
-  exact hstable
+  rwa [hrewrite] at hstable
 
 end
 

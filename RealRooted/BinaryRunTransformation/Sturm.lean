@@ -413,8 +413,7 @@ theorem strictInterl_binaryRunPolynomial_succ (n m : ℕ)
           (by rw [← hrec, hmdeg, hsuccdeg]; lia)
           (by rw [← hrec, hmdeg, hsuccdeg])
           (by rw [← hrec]; exact hsuccpos) hmpos hv
-      rw [← hrec] at hstep
-      exact hstep
+      rwa [← hrec] at hstep
 
 /-- The constant and linear endpoint begins the binary-run Sturm chain. -/
 theorem strictInterl_binaryRunPolynomial_zero_one (n : ℕ) (hn : 0 < n) :

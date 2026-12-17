@@ -295,8 +295,7 @@ theorem iteratedDerivative_jPolynomial_intervalRootData
   have hβ : -1 < (1 : ℝ) + d := by linarith
   have hdata :=
     (shiftedJacobi_intervalRootData (m - 1 - d) hα hβ).C_mul hc
-  rw [← heq] at hdata
-  exact hdata
+  rwa [← heq] at hdata
 
 /-- Every entry in the finite `J` triangle through its diagonal has the exact
 degree and simple roots in the open unit interval. -/

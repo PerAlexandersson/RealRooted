@@ -118,8 +118,7 @@ private theorem matching_exists_small_inverse_root (m : ℕ) :
   obtain ⟨v, hv, hroot, _, _, _, hvlt, _, _, _⟩ :=
     hg.exists_largest_root_lt_two_div_coeff_one h0 (h1 ▸ hm) he he2
   refine ⟨v, hv, ?_, ?_⟩
-  · rw [h1] at hvlt
-    exact hvlt
+  · rwa [h1] at hvlt
   · have hrev : -v ∈ f.reverse.roots := by
       simpa only [g, roots_C_mul _ (inv_ne_zero hlc.ne')] using hroot
     obtain ⟨r, hr, heq⟩ := (DegreeDropReversal.mem_roots_reverse_iff hf.splits

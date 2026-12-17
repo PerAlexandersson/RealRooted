@@ -145,8 +145,7 @@ theorem isSignedRemainderChain_signedRemainderSequence (p q : K[X]) :
         IsSignedRemainderChain (q :: -(p % q) :: t)
       refine ⟨⟨p / q, div_mul_sub_neg_mod p q⟩, ?_⟩
       have hrec := isSignedRemainderChain_signedRemainderSequence q (-(p % q))
-      rw [htail, ht] at hrec
-      exact hrec
+      rwa [htail, ht] at hrec
 termination_by q.degree
 decreasing_by
   simpa only [degree_neg] using degree_mod_lt p hq

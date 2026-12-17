@@ -377,8 +377,7 @@ theorem exists_twoDiagonalSolution_coeff_eq_iff {a b : ℕ → K} {ℓ u : ℕ}
     have h := prod_mul_coeff_eq_prod_mul_coeff hp hℓu.le
     have hz : ∏ k ∈ Finset.Ico ℓ u, b k = 0 :=
       Finset.prod_eq_zero (Finset.mem_Ico.mpr ⟨le_rfl, hℓu⟩) hℓ
-    rw [hz, zero_mul, hpu, mul_comm] at h
-    exact h
+    rwa [hz, zero_mul, hpu, mul_comm] at h
   · intro hcd
     have hlow : twoDiagonalPolynomial a b ℓ ∈ twoDiagonalSolutions a b :=
       twoDiagonalPolynomial_mem
