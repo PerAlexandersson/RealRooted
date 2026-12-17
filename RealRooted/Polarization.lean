@@ -54,8 +54,7 @@ theorem binomialLift_binomialUnlift {n : ℕ} {p : ℂ[X]}
   ext k
   rw [coeff_binomialLift]
   by_cases hk : k ≤ n
-  · rw [ite_eq_left hk]
-    rw [coeff_binomialUnlift_of_le n p hk]
+  · rw [ite_eq_left hk, coeff_binomialUnlift_of_le n p hk]
     rw [mul_div_cancel₀ _ (Nat.cast_choose_ne_zero (R := ℂ) hk)]
   · rw [ite_eq_right hk]
     exact (Polynomial.coeff_eq_zero_of_natDegree_lt
@@ -83,8 +82,7 @@ theorem polarization_X_pow {n r : ℕ} (hr : r ≤ n) :
     polarization n (Polynomial.X ^ r) =
       MvPolynomial.C ((n.choose r : ℂ)⁻¹) *
         MvPolynomial.esymm (Fin n) ℂ r := by
-  rw [polarization_eq_sum]
-  rw [Finset.sum_eq_single r]
+  rw [polarization_eq_sum, Finset.sum_eq_single r]
   · simp
   · intro k hk hkr
     simp [hkr]
@@ -215,8 +213,7 @@ theorem rename_polarization_const {n : ℕ} {p : ℂ[X]}
     ((MvPolynomial.uniqueAlgEquiv ℂ (Fin 1))
       (MvPolynomial.rename (fun _ : Fin n ↦ (0 : Fin 1))
         (polarization n p))) = p.eval w
-  rw [MvPolynomial.eval₂_const_uniqueAlgEquiv]
-  rw [MvPolynomial.eval₂_rename]
+  rw [MvPolynomial.eval₂_const_uniqueAlgEquiv, MvPolynomial.eval₂_rename]
   change MvPolynomial.eval (fun _ : Fin n ↦ w) (polarization n p) = p.eval w
   exact eval_polarization_const hp w
 
@@ -274,8 +271,7 @@ theorem eval_diagonalProjection (n : ℕ) (q : MvPolynomial (Fin n) ℂ) (z : �
   change (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)
     (MvPolynomial.rename (fun _ : Fin n => (0 : Fin 1)) q)).eval₂
       (RingHom.id ℂ) z = q.eval₂ (RingHom.id ℂ) (fun _ => z)
-  rw [MvPolynomial.eval₂_const_uniqueAlgEquiv]
-  rw [MvPolynomial.eval₂_rename]
+  rw [MvPolynomial.eval₂_const_uniqueAlgEquiv, MvPolynomial.eval₂_rename]
   rfl
 
 /-- Diagonal projection of an all-ones degree-box polynomial has degree at

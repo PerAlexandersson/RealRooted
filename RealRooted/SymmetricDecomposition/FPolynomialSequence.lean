@@ -51,8 +51,7 @@ lemma StrictInterl.of_mul_X_sub_C_left_of_roots_gt
     ring
   rcases h with ⟨hxf_rr, hg_rr, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
   have hsslen : ss.length = f.natDegree + 1 := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hxf_rr.2]
-    rw [hxfdeg]
+    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hxf_rr.2, hxfdeg]
   have hrslen : rs.length = g.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
   have hss_eq_sort : (↑(f.roots.sort (· ≤ ·)) : Multiset ℝ) = f.roots :=
@@ -146,8 +145,7 @@ lemma StrictInterl.of_mul_X_sub_C_right_of_roots_ge
     rw [hrs_eq_sort] at hs'
     exact hrootg s hs'
   have hnew_roots : ((↑(r :: sg) : Multiset ℝ)) = ((X - C r) * g).roots := by
-    rw [roots_mul hxf, roots_X_sub_C]
-    rw [← hrs_eq_sort]
+    rw [roots_mul hxf, roots_X_sub_C, ← hrs_eq_sort]
     simp
   refine ⟨hf_rr, ⟨hxf, (Polynomial.Splits.X_sub_C r).mul hg.2⟩,
     sf, r :: sg, hsf, ?_, hss_eq_sort, hnew_roots, ?_⟩

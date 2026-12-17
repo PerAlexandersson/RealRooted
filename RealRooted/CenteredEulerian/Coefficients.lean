@@ -216,8 +216,7 @@ lemma derivative_fS_sq : D (fS ^ 2) = 2 * uS := by
 lemma coeff_AtS (m : ℕ) : coeff m AtS = 2 * uc (m + 1) / (m + 2) := by
   have h := congrArg (coeff (m + 1)) derivative_fS_sq
   rw [coeff_derivative, fS_sq_eq, coeff_X_pow_mul', ite_eq_left (by lia)] at h
-  rw [show m + 1 + 1 - 2 = m by lia] at h
-  rw [show (2 : ℝ⟦X⟧) = C 2 by simp [map_ofNat], coeff_C_mul] at h
+  rw [show m + 1 + 1 - 2 = m by lia, show (2 : ℝ⟦X⟧) = C 2 by simp [map_ofNat], coeff_C_mul] at h
   rw [uc]
   field_simp
   push_cast at h

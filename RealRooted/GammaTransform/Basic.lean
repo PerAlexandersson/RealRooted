@@ -223,8 +223,7 @@ lemma gammaTransform_X_mul_two (d : ℕ) (γ : ℝ[X]) :
     gammaTransform (d + 2) (X * γ) = X * gammaTransform d γ := by
   refine Polynomial.induction_on' γ ?_ ?_
   · intro p q hp hq
-    rw [show X * (p + q) = X * p + X * q by grind]
-    rw [gammaTransform_add, gammaTransform_add, hp, hq]
+    rw [show X * (p + q) = X * p + X * q by grind, gammaTransform_add, gammaTransform_add, hp, hq]
     ring
   · intro n a
     by_cases h : n ≤ d / 2

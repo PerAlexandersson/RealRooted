@@ -829,8 +829,7 @@ private lemma strictInterl_of_interlaces_mul_X_add_one
     exact Multiset.mem_coe.mpr hr
   have hprod₀ : (X + C 1) * g ≠ 0 := mul_ne_zero (X_add_C_ne_zero 1) hg₀
   have hprodRoots : ((X + C 1) * g).roots = (↑(-1 :: sg) : Multiset ℝ) := by
-    rw [roots_mul hprod₀, roots_X_add_C]
-    rw [← hsgRoots]
+    rw [roots_mul hprod₀, roots_X_add_C, ← hsgRoots]
     simp
   have hrsPerm : rs.Perm (-1 :: sg) := by
     apply Multiset.coe_eq_coe.mp

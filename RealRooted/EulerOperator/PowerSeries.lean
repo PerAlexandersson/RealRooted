@@ -35,8 +35,7 @@ theorem mul_derivation_eq_derivationShift_of_mul_eq
   have hDN := congrArg D hN
   rw [D.leibniz, hM] at hDN
   simp only [smul_eq_mul] at hDN
-  rw [derivationShift, ← hDN]
-  rw [← hN]
+  rw [derivationShift, ← hDN, ← hN]
   ring
 
 /-- Repeated differentiation across an eigenvector denominator becomes

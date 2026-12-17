@@ -30,8 +30,7 @@ theorem coeff_one_add_T_neg_pow_mul_T (r m : ℕ) :
       invert (Polynomial.toLaurent ((1 + Polynomial.X : Polynomial R) ^ r)) := by
     simp
   rw [he, T, AddMonoidAlgebra.coeff_mul_single_apply, mul_one, invert_apply]
-  rw [show -(-1 + -(m : ℤ)) = ((m + 1 : ℕ) : ℤ) by push_cast; ring]
-  rw [coeff_toLaurent]
+  rw [show -(-1 + -(m : ℤ)) = ((m + 1 : ℕ) : ℤ) by push_cast; ring, coeff_toLaurent]
   exact (Finsupp.mapDomain_apply_of_injective (Nat.castEmbedding : ℕ ↪ ℤ).injective
     _ (m + 1)).trans (Polynomial.coeff_one_add_X_pow R r (m + 1))
 

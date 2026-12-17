@@ -65,8 +65,7 @@ theorem rootGrid_strictAnti (n : ℕ) :
     ring
   change rootGrid n j < rootGrid n i
   change ChebyshevTransform.grid n j < ChebyshevTransform.grid n i at hg
-  rw [he, he]
-  rw [div_lt_div_iff₀ (hd _) (hd _)]
+  rw [he, he, div_lt_div_iff₀ (hd _) (hd _)]
   nlinarith
 
 /-- All transported grid points lie in `(-4,0]`. -/

@@ -105,8 +105,7 @@ theorem coeff_X_mul_sub_C_mul_right_natDegree_of_right_natDegree_eq_left_add_one
     (X * p - C μ * q).coeff q.natDegree =
       p.leadingCoeff - μ * q.leadingCoeff := by
   have hX : (X * p).coeff q.natDegree = p.leadingCoeff := by
-    rw [hdeg, coeff_X_mul]
-    rw [coeff_natDegree]
+    rw [hdeg, coeff_X_mul, coeff_natDegree]
   have hC : (C μ * q).coeff q.natDegree = μ * q.leadingCoeff := by
     rw [coeff_C_mul, coeff_natDegree]
   rw [coeff_sub, hX, hC]

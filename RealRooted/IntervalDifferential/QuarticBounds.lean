@@ -86,8 +86,7 @@ theorem quartic_constant_abs_le_of_disk (k p : ℝ)
   have hvb := quadratic_root_norm_le_of_quartic_disk k p hroots v hv
   have hpabs : |p| = ‖u‖ * ‖v‖ := by
     rw [← Real.norm_eq_abs, ← Complex.norm_real p, ← hprod, norm_mul]
-  rw [hpabs]
-  rw [pow_two]
+  rw [hpabs, pow_two]
   exact mul_le_mul hub hvb (norm_nonneg _) (by norm_num)
 
 private theorem quadratic_real_root_abs_le_of_quartic_disk (k p r : ℝ)

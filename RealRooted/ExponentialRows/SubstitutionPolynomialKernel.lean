@@ -120,8 +120,7 @@ theorem exponentialSubstitution_applyDifferential {P : ℝ[X]}
     have h' : (exponentialKernelRow B n).derivative =
         factorialCoeff (B.map C * exponentialKernel B) n := by
       simpa only [exponentialKernelRow, factorialCoeff, derivative_C_mul] using h
-    rw [polynomialBracket, hseries, add_mul, factorialCoeff_add, factorialCoeff_C_mul]
-    rw [← h']
+    rw [polynomialBracket, hseries, add_mul, factorialCoeff_add, factorialCoeff_C_mul, ← h']
     change C a * ((exponentialKernelRow B n).derivative +
       C (P.coeff 0) * exponentialKernelRow B n) = _
     ring
@@ -157,8 +156,7 @@ theorem exponentialSubstitution_X_mul_polynomial {P : ℝ[X]} (p : ℝ[X]) :
     rw [← C_mul_X_pow_eq_monomial, mul_left_comm X, Polynomial.linearMap_C_mul,
       applyDifferential_C_mul_right, Polynomial.linearMap_C_mul, mul_left_comm X]
     congr 1
-    rw [← pow_succ', exponentialSubstitution_applyDifferential_X_pow]
-    rw [exponentialSubstitution_X_pow]
+    rw [← pow_succ', exponentialSubstitution_applyDifferential_X_pow, exponentialSubstitution_X_pow]
     change exponentialKernelRow B (n + 1) = _
     rw [exponentialKernelRow, ← factorialCoeff_derivative, hkernel, factorialCoeff_C_mul]
     rfl

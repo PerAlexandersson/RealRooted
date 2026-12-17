@@ -113,8 +113,7 @@ theorem X_mul_touchardEulerQuotientRow (n : ℕ) :
 @[simp] theorem touchardEulerQuotientRow_one :
     touchardEulerQuotientRow 1 = 2 + 3 * X := by
   apply mul_left_cancel₀ X_ne_zero
-  rw [X_mul_touchardEulerQuotientRow]
-  rw [touchard_two]
+  rw [X_mul_touchardEulerQuotientRow, touchard_two]
   norm_num [thetaPlusOne, theta, derivative_add, derivative_pow]
   simp only [map_ofNat]
   ring
@@ -151,8 +150,7 @@ theorem touchardEulerQuotientRow_add_two (n : ℕ) :
 /-- The Euler-quotient Touchard rows split over the reals. -/
 theorem touchardEulerQuotientRow_splits (n : ℕ) :
     (touchardEulerQuotientRow n).Splits := by
-  rw [← DegreeDropReversal.splits_X_mul_iff]
-  rw [X_mul_touchardEulerQuotientRow]
+  rw [← DegreeDropReversal.splits_X_mul_iff, X_mul_touchardEulerQuotientRow]
   have hpf := thetaPlusOne_preserves_pf
     (IsPFPolynomial.of_realRooted_nonneg
       (touchard_nonnegCoeffs (n + 1)) (isRealRooted_touchard (n + 1)).2)

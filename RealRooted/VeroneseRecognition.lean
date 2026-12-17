@@ -86,8 +86,7 @@ theorem veroneseSectionPolynomial_sum_veroneseResidueTerm
     {r i : ℕ} (hr : 0 < r) (hi : i < r) (f : ℕ → ℝ[X]) :
     veroneseSectionPolynomial r i
         (∑ j ∈ Finset.range r, veroneseResidueTerm r j (f j)) = f i := by
-  rw [veroneseSectionPolynomial_finset_sum hr]
-  rw [Finset.sum_eq_single i]
+  rw [veroneseSectionPolynomial_finset_sum hr, Finset.sum_eq_single i]
   · exact veroneseSectionPolynomial_veroneseResidueTerm_self hr (f i)
   · intro j hj hji
     exact veroneseSectionPolynomial_veroneseResidueTerm_of_ne
@@ -387,8 +386,7 @@ private theorem hasNonnegCoeffs_linearFactor {a b : ℝ}
 private theorem splits_linearFactor {a b : ℝ} (hb : b ≠ 0) :
     (C a + C b * X).Splits := by
   have heq : C a + C b * X = C b * (X + C (a / b)) := by
-    rw [mul_add, ← Polynomial.C_mul]
-    rw [show b * (a / b) = a by field_simp]
+    rw [mul_add, ← Polynomial.C_mul, show b * (a / b) = a by field_simp]
     ring
   rw [heq]
   exact (Polynomial.Splits.X_add_C (a / b)).C_mul b

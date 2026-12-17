@@ -687,8 +687,7 @@ theorem noSinkFromPolynomial_succ {m k : ℕ} (a : Data (m + 1))
   classical
   let e := a.acyclicOrientationEquivSigma
   unfold noSinkFromPolynomial
-  rw [← e.symm.sum_comp]
-  rw [Fintype.sum_sigma]
+  rw [← e.symm.sum_comp, Fintype.sum_sigma]
   change (∑ O : Graph.Orientation.AcyclicOrientation a.init.graph,
       ∑ cut : InsertionCut a O.1,
         if a.NoSinkFrom (a.extendOrientation O.1 cut) k then
@@ -992,8 +991,7 @@ theorem acyclicSinkPolynomial_take_comp_X_add_one {q : ℝ} (hq : 0 ≤ q)
             rfl
           have ihK := ih k (Nat.lt_succ_self k) hkLe
           have ihLeft := ih (a.left v) hleftLt hleftN
-          rw [b.acyclicSinkPolynomial_succ q]
-          rw [hleftEq]
+          rw [b.acyclicSinkPolynomial_succ q, hleftEq]
           rw [b.init.noSinkFromPolynomial_eq_suffixFactor_mul hleftK q]
           simp only [Polynomial.add_comp, Polynomial.mul_comp,
             Polynomial.C_comp]

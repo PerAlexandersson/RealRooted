@@ -223,8 +223,7 @@ private theorem scaleRoots_open_unitDisk {Q : ℝ[X]} (hQ : Q ≠ 0)
     scaleRoots_ne_zero (Polynomial.map_ne_zero hQ) _
   have hzmem : z ∈ ((Q.map Complex.ofRealHom).scaleRoots (t : ℂ)).roots := by
     apply (mem_roots hm).mpr
-    rw [← hmap]
-    rw [IsRoot.def, eval_map]
+    rw [← hmap, IsRoot.def, eval_map]
     rw [aeval_def] at hz
     convert hz using 1
   rw [roots_scaleRoots _ (isUnit_iff_ne_zero.mpr (by exact_mod_cast ht.ne')),

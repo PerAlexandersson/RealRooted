@@ -159,8 +159,7 @@ theorem brandenBasisImage_reflect :
           have hkn : k ≤ n := by lia
           rw [brandenBasisImage_succ_succ, brandenEulerStep_comp_reflect,
             ih k hkn, brandenEulerStep_C_mul]
-          rw [show 1 - (0 : R) = 1 by ring]
-          rw [← brandenBasisImage_succ_same n (n - k) (by lia)]
+          rw [show 1 - (0 : R) = 1 by ring, ← brandenBasisImage_succ_same n (n - k) (by lia)]
           rw [show n + 1 - (k + 1) = n - k by lia]
           rw [show (-1 : R) ^ (n + 1) = -((-1 : R) ^ n) by ring, map_neg]
           ring

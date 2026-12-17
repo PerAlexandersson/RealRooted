@@ -51,8 +51,7 @@ theorem adjugate_zero_succ {n : ℕ}
     congr 1
     ext a b
     simp
-  rw [hminor]
-  rw [pow_succ', pow_add]
+  rw [hminor, pow_succ', pow_add]
   ring
 
 /-- For a characteristic matrix the preceding cofactor expansion has positive
@@ -63,8 +62,7 @@ theorem adjugate_charmatrix_zero_succ {n : ℕ}
     adjugate A.charmatrix 0 j.succ =
       ∑ k : Fin (n + 1), C (A 0 k.succ) *
         adjugate (A.submatrix Fin.succ Fin.succ).charmatrix k j := by
-  rw [adjugate_zero_succ]
-  rw [charmatrix_submatrix_self A Fin.succ (Fin.succ_injective (n + 1))]
+  rw [adjugate_zero_succ, charmatrix_submatrix_self A Fin.succ (Fin.succ_injective (n + 1))]
   rw [← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro k _
@@ -99,8 +97,7 @@ theorem adjugate_charmatrix_apply_succAbove {n : ℕ}
     adjugate A.charmatrix i (i.succAbove j) =
       ∑ k : Fin (n + 1), C (A i (i.succAbove k)) *
         adjugate (A.submatrix i.succAbove i.succAbove).charmatrix k j := by
-  rw [adjugate_apply_succAbove]
-  rw [charmatrix_submatrix_self A i.succAbove i.succAbove_right_injective]
+  rw [adjugate_apply_succAbove, charmatrix_submatrix_self A i.succAbove i.succAbove_right_injective]
   rw [← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro k _

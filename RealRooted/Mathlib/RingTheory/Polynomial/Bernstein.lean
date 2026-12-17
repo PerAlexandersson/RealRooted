@@ -308,8 +308,7 @@ private lemma sum_descFactorial_mul_bernstein {R : Type*} [CommRing R]
     ∑ k ∈ range (N + 1), (N.choose k : R) * (k.descFactorial j : R) * z ^ k *
       (1 - z) ^ (N - k) = (N.descFactorial j : R) * z ^ j := by
   have hN : N + 1 = j + (N - j + 1) := by lia
-  rw [hN, sum_range_add]
-  rw [sum_eq_zero (s := range j), zero_add]
+  rw [hN, sum_range_add, sum_eq_zero (s := range j), zero_add]
   · have h1 : ∀ m ∈ range (N - j + 1),
         (N.choose (j + m) : R) * ((j + m).descFactorial j : R) * z ^ (j + m) *
           (1 - z) ^ (N - (j + m)) =

@@ -110,8 +110,7 @@ theorem eulerInsertionStep_degree_pos
     linarith
   have hcoeff :
       0 < (eulerInsertionStep c d p).coeff (p.natDegree + 1) := by
-    rw [coeff_eulerInsertionStep_succ]
-    rw [coeff_eq_zero_of_natDegree_lt (by lia)]
+    rw [coeff_eulerInsertionStep_succ, coeff_eq_zero_of_natDegree_lt (by lia)]
     simp only [mul_zero, zero_add]
     change 0 < ((d : ℝ) + 1 - p.natDegree) * p.leadingCoeff
     exact mul_pos hfactor hp_pos

@@ -269,15 +269,13 @@ lemma tendsto_eval_xSubQuadraticCubic_atBot_atTop_of_one_lt_mu
   have hQ_deg_pos : 0 < Q.degree := by
     have hnat : 0 < Q.natDegree := by
       dsimp [Q, P]
-      rw [Polynomial.natDegree_neg]
-      rw [natDegree_xSubQuadraticCubic_of_mu_ne_one]
+      rw [Polynomial.natDegree_neg, natDegree_xSubQuadraticCubic_of_mu_ne_one]
       · norm_num
       · exact ne_of_gt hμ
     exact natDegree_pos_iff_degree_pos.mp hnat
   have hQ_odd : Odd Q.natDegree := by
     dsimp [Q, P]
-    rw [Polynomial.natDegree_neg]
-    rw [natDegree_xSubQuadraticCubic_of_mu_ne_one]
+    rw [Polynomial.natDegree_neg, natDegree_xSubQuadraticCubic_of_mu_ne_one]
     · norm_num
     · exact ne_of_gt hμ
   have htQ : Tendsto (fun x => Q.eval x) atBot atBot :=
@@ -286,8 +284,7 @@ lemma tendsto_eval_xSubQuadraticCubic_atBot_atTop_of_one_lt_mu
   convert htneg using 1
   ext x
   dsimp [Q]
-  rw [eval_neg]
-  rw [eval_xSubQuadraticCubic]
+  rw [eval_neg, eval_xSubQuadraticCubic]
   ring
 
 /-- The common splitting tail for the normalized quadratic/cubic endpoint:

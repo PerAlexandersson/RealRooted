@@ -503,8 +503,7 @@ theorem interlaces_of_recurrence
     induction m with
     | zero => rw [hone, rowPoly_initial.2]
     | succ m ih =>
-        rw [hrec m, ih]
-        rw [tailUpdate_eq_nextRow, ← rowPoly_nextRow (m + 1)]
+        rw [hrec m, ih, tailUpdate_eq_nextRow, ← rowPoly_nextRow (m + 1)]
   cases n with
   | zero =>
       rw [hzero, hone, ← rowPoly_initial.1, ← rowPoly_initial.2]

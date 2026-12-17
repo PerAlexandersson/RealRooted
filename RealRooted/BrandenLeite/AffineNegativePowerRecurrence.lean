@@ -70,8 +70,7 @@ theorem coeff_affineNegativePowerCoeff_recurrence
       -∑ j ∈ Finset.range (n + 1),
         ((j : Polynomial ℝ) + Polynomial.C κ * (n + 1 - j : ℕ)) *
           coeff (n + 1 - j) H * affineNegativePowerCoeff κ Q B j at hr
-  rw [hreindex] at hr
-  rw [← Polynomial.C_eq_natCast] at hr
+  rw [hreindex, ← Polynomial.C_eq_natCast] at hr
   have hi := congrArg (fun p : Polynomial ℝ => p.coeff i) hr
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_neg, Polynomial.finsetSum_coeff] at hi
   simp only [Polynomial.coeff_mul,

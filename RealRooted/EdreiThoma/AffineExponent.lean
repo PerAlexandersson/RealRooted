@@ -95,8 +95,7 @@ private lemma norm_tprod_le {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) (sα : 
   set t : ℝ := δ / (2 * (N + 1)) with ht
   have htpos : 0 < t := by positivity
   have hNt : (N : ℝ) * t ≤ δ / 2 := by
-    rw [ht, mul_div_assoc']
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    rw [ht, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
   set M : ℝ := ∑ i ∈ Finset.range N, α i / t
   refine ⟨Real.exp M, Real.exp_pos _, fun r hr => ?_⟩

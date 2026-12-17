@@ -60,8 +60,7 @@ theorem peakGeneratingPolynomial_eq_narayanaPolynomial (n : ℕ) :
   ext k
   cases k with
   | zero =>
-      rw [peakGeneratingPolynomial, Finset.coeff_genPoly]
-      rw [← Fintype.card_subtype]
+      rw [peakGeneratingPolynomial, Finset.coeff_genPoly, ← Fintype.card_subtype]
       have hrhs : (X * RealRooted.narayanaPolynomial 1 n).coeff 0 = (0 : ℝ) := by
         exact Polynomial.coeff_X_mul_zero _
       rw [hrhs]
@@ -79,10 +78,8 @@ theorem peakGeneratingPolynomial_eq_narayanaPolynomial (n : ℕ) :
           rw [hnara]
           norm_num
   | succ k =>
-      rw [peakGeneratingPolynomial, Finset.coeff_genPoly]
-      rw [← Fintype.card_subtype]
-      rw [card_semilength_peakCount (n + 1) (k + 1) (by lia)]
-      rw [Polynomial.coeff_X_mul]
+      rw [peakGeneratingPolynomial, Finset.coeff_genPoly, ← Fintype.card_subtype]
+      rw [card_semilength_peakCount (n + 1) (k + 1) (by lia), Polynomial.coeff_X_mul]
       by_cases hkn : k ≤ n
       · rw [RealRooted.coeff_narayanaPolynomial_of_le (m := 1) (n := n) (k := k) hkn]
         exact_mod_cast cast_narayana_succ_eq_transform n k

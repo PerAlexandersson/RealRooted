@@ -126,8 +126,7 @@ theorem rootMultiplicity_lt_or_indicial_eq_zero
     · exact coeff_mul_iterate_derivative_eq_zero _ _ hsm (by lia) hlow
   change (∑ j ∈ Finset.range (d + 1),
     (taylor r (A j) * derivative^[j] q).coeff (m - s)) = 0 at heq
-  rw [Finset.sum_congr rfl hterm] at heq
-  rw [← Finset.sum_filter, ← Finset.sum_mul] at heq
+  rw [Finset.sum_congr rfl hterm, ← Finset.sum_filter, ← Finset.sum_mul] at heq
   exact (mul_eq_zero.mp heq).resolve_right hcoeff
 
 /-- A nonzero polynomial solution has either multiplicity below the indicial

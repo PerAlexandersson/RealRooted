@@ -225,14 +225,12 @@ theorem natDegree_jPolynomial_le (m ε : ℕ) :
 @[simp]
 theorem rPolynomial_eval_zero (m ε d : ℕ) :
     (rPolynomial m ε d).eval 0 = 1 := by
-  rw [← coeff_zero_eq_eval_zero]
-  rw [coeff_rPolynomial, ite_eq_left (Nat.zero_le m), rCoeff_zero]
+  rw [← coeff_zero_eq_eval_zero, coeff_rPolynomial, ite_eq_left (Nat.zero_le m), rCoeff_zero]
 
 @[simp]
 theorem jPolynomial_eval_zero (m ε : ℕ) (hm : 0 < m) :
     (jPolynomial m ε).eval 0 = 1 := by
-  rw [← coeff_zero_eq_eval_zero]
-  rw [coeff_jPolynomial, ite_eq_left hm, jCoeff_zero]
+  rw [← coeff_zero_eq_eval_zero, coeff_jPolynomial, ite_eq_left hm, jCoeff_zero]
 
 /-- The polynomial `z(1-z)` appearing in every Darboux operator. -/
 def intervalWeight : ℝ[X] :=

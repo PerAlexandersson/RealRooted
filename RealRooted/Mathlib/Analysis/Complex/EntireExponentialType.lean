@@ -190,8 +190,7 @@ theorem exists_affine_of_re_le {g : ℂ → ℂ} (hg : Differentiable ℂ g) {C 
             ‖z‖ = ‖(z - c) + c‖ := by ring_nf
             _ ≤ ‖z - c‖ + ‖c‖ := norm_add_le _ _
             _ = ‖c‖ + R := by rw [hz]; ring)
-      rw [iteratedDeriv_succ, iteratedDeriv_one] at hbound
-      rw [le_div_iff₀ (by positivity)] at hbound
+      rw [iteratedDeriv_succ, iteratedDeriv_one, le_div_iff₀ (by positivity)] at hbound
       simp at hbound
       nlinarith [abs_nonneg C]
     exact norm_eq_zero.mp
@@ -220,8 +219,7 @@ theorem exists_affine_of_re_le_rpow {g : ℂ → ℂ} (hg : Differentiable ℂ g
             ‖z‖ = ‖(z - c) + c‖ := by ring_nf
             _ ≤ ‖z - c‖ + ‖c‖ := norm_add_le _ _
             _ = ‖c‖ + R := by rw [hz]; ring)
-      rw [iteratedDeriv_succ, iteratedDeriv_one] at hbound
-      rw [le_div_iff₀ (by positivity)] at hbound
+      rw [iteratedDeriv_succ, iteratedDeriv_one, le_div_iff₀ (by positivity)] at hbound
       have hp : (1 + 2 * (‖c‖ + R)) ^ (3 / 2 : ℝ) ≤
           (3 + 2 * ‖c‖) ^ (3 / 2 : ℝ) * R ^ (3 / 2 : ℝ) := by
         rw [← Real.mul_rpow (by positivity) hR0.le]
@@ -316,8 +314,7 @@ theorem exists_eq_exp_real_affine_of_norm_le_exp {f : ℂ → ℂ} (hf : Differe
   have ha : a = (a.re : ℂ) := Complex.ext (by simp) (by simp [haim])
   have hb : Complex.exp b = Complex.exp (b.re : ℂ) := by
     conv_lhs => rw [← Complex.re_add_im b]
-    rw [Complex.exp_add, Complex.exp_mul_I]
-    rw [← Complex.ofReal_cos, ← Complex.ofReal_sin, hcos1, hb0]
+    rw [Complex.exp_add, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, hcos1, hb0]
     simp
   rw [Complex.exp_add, Complex.exp_add, hb, ← ha]
 

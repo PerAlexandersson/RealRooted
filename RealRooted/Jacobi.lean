@@ -148,8 +148,7 @@ theorem shiftedJacobi_comp_neg_X_hasNonnegCoeffs (n : ℕ) {α β : ℝ}
     (hα : -1 < α) (hβ : -1 < β) :
     HasNonnegCoeffs ((shiftedJacobi n α β).comp (-X)) := by
   intro k
-  rw [show (-X : ℝ[X]) = C (-1) * X by simp]
-  rw [Polynomial.comp_C_mul_X_coeff, coeff_shiftedJacobi]
+  rw [show (-X : ℝ[X]) = C (-1) * X by simp, Polynomial.comp_C_mul_X_coeff, coeff_shiftedJacobi]
   by_cases hk : k ≤ n
   · rw [ite_eq_left hk]
     have hleft : 0 < Ring.choose (n + α) (n - k) := by

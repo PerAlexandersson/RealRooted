@@ -46,8 +46,7 @@ theorem trace_mul_self_eq {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
       expand R 2 (M * M).charpolyRev := by
     rw [charpolyRev, charpolyRev, ← det_mul, ← AlgHom.coe_toRingHom, RingHom.map_det]
     congr 1
-    rw [Matrix.map_mul]
-    rw [sub_mul, mul_add, mul_add, one_mul, mul_one, one_mul, smul_mul_smul_comm]
+    rw [Matrix.map_mul, sub_mul, mul_add, mul_add, one_mul, mul_one, one_mul, smul_mul_smul_comm]
     rw [show ∀ a b c : Matrix n n R[X], a + b - (b + c) = a - c by intros; abel, map_sub,
       map_one]
     congr 1

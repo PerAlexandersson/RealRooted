@@ -59,8 +59,7 @@ private theorem coeff_invertVariable_of_degree
     ((MvPolynomial.optionEquivLeft ℂ υ).symm q)]
   rw [AlgEquiv.apply_symm_apply]
   dsimp only [q]
-  rw [Polynomial.coeff_reflect]
-  rw [Polynomial.coeff_comp_neg_X]
+  rw [Polynomial.coeff_reflect, Polynomial.coeff_comp_neg_X]
   by_cases he : e none ≤ d
   · rw [ite_eq_left he, Polynomial.revAt_le he]
     rw [show (-1 : MvPolynomial υ ℂ) ^ (d - e none) =
@@ -214,8 +213,7 @@ private theorem coeff_invertVariableAt_of_degree
           rw [Finsupp.mapDomain_equiv_apply]
           simp [u, n, a]
       | some j =>
-          rw [Finsupp.mapDomain_equiv_apply]
-          rw [Equiv.symm_symm, Finsupp.optionElim_apply_some]
+          rw [Finsupp.mapDomain_equiv_apply, Equiv.symm_symm, Finsupp.optionElim_apply_some]
           change u (a (some j)) = n.some j
           simp only [a, Equiv.optionSubtypeNe_some]
           dsimp only [n]
@@ -532,8 +530,7 @@ theorem signedRightBoxReciprocal_involutive
     Finsupp.sumFinsuppEquivProdFinsupp
   by_cases hle : (E e).2 ≤ β
   · change (Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β at hle
-    rw [ite_eq_left hle]
-    rw [coeff_signedRightBoxReciprocal]
+    rw [ite_eq_left hle, coeff_signedRightBoxReciprocal]
     have hsub : β - (E e).2 ≤ β := fun i => Nat.sub_le _ _
     have hpair :
         Finsupp.sumFinsuppEquivProdFinsupp
@@ -541,8 +538,7 @@ theorem signedRightBoxReciprocal_involutive
           ((E e).1, β - (E e).2) := by
       change E (E.symm ((E e).1, β - (E e).2)) = _
       rw [E.apply_symm_apply]
-    rw [hpair]
-    rw [ite_eq_left hsub]
+    rw [hpair, ite_eq_left hsub]
     have hsubsub : β - (β - (E e).2) = (E e).2 := tsub_tsub_cancel_of_le hle
     have he : (E e).1.sumElim (E e).2 = e := by
       change E.symm (E e) = e
@@ -552,8 +548,7 @@ theorem signedRightBoxReciprocal_involutive
         (∑ i, (β i - (β - (E e).2) i)) = ∑ i, (E e).2 i := by
       change (∑ i, (β - (β - (E e).2)) i) = _
       rw [hsubsub]
-    rw [hinner]
-    rw [neg_one_pow_box_sub_mul β (E e).2 hle]
+    rw [hinner, neg_one_pow_box_sub_mul β (E e).2 hle]
   · change ¬(Finsupp.sumFinsuppEquivProdFinsupp e).2 ≤ β at hle
     rw [ite_eq_right hle, coeff_eq_zero_of_right_degree hdegree hle, mul_zero]
 
@@ -629,8 +624,7 @@ private theorem coeff_algebraicSymbol_at_complement
   have hsource := congrArg (fun p : MvPolynomial τ ℂ => p.coeff γ)
     (sourceCoefficientGeneral_algebraicSymbol (fun i => β i)
       (degreeBoxRestriction (fun i => β i) T) r)
-  rw [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_C_mul] at hsource
-  rw [hcomp] at hsource
+  rw [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_C_mul, hcomp] at hsource
   simp only [degreeBoxRestriction, LinearMap.comp_apply, Submodule.coe_subtype,
     MvPolynomial.coe_basisDegreeOfLE] at hsource
   have hchoose := boxChoose_boxComplementIndex (fun i => β i) r
@@ -653,8 +647,7 @@ theorem paperRightBoxReciprocal_algebraicSymbol
   split_ifs with hle
   · rw [coeff_algebraicSymbol_at_complement β T _ hle]
     unfold transcendentalSymbolCoeff seriesCoeff
-    rw [coeff_transcendentalSymbolPolynomial]
-    rw [← mul_assoc]
+    rw [coeff_transcendentalSymbolPolynomial, ← mul_assoc]
     rw [← fall_mul_signedInvFactorial_eq_boxChoose]
     ring
   · simp

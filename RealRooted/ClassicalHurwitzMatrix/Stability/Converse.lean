@@ -183,8 +183,7 @@ theorem strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos
     oddEvenPolynomial_contract_divX_contract p
   have hevenZero : 0 < even.coeff 0 := by
     have hfirst := hdet 1 (by simp) (by lia)
-    rw [← hreconstruct] at hfirst
-    rw [Matrix.hurwitzLeadingPrincipal_det_one] at hfirst
+    rw [← hreconstruct, Matrix.hurwitzLeadingPrincipal_det_one] at hfirst
     change 0 < (oddEvenPolynomial odd even).coeff (2 * 0) at hfirst
     rwa [coeff_oddEvenPolynomial_even] at hfirst
   have hoddZero : 0 < odd.coeff 0 := by

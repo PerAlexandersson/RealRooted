@@ -140,8 +140,7 @@ theorem coeff_weightedMatchingPolynomialByEdges
     (weightedMatchingPolynomialByEdges G wt).coeff k =
       weightedMatchingNumber G wt k := by
   classical
-  rw [weightedMatchingPolynomialByEdges, weightedMatchingNumber]
-  rw [finsetSum_coeff]
+  rw [weightedMatchingPolynomialByEdges, weightedMatchingNumber, finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro M hM
   have hprod : (∏ e ∈ M, C (wt e)) = C (∏ e ∈ M, wt e) := by simp only [map_prod]

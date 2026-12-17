@@ -226,8 +226,7 @@ theorem bseq_eq {d : ℕ} {u : ℕ → ℝ} : ∀ r j, j ≤ d + r → bseq d u 
     apply sum_congr rfl; intro k hk
     rw [mem_range] at hk
     have := betaK_elev (d := d) (n := d + r) (k := k) (by lia) (by lia) (j : ℝ)
-    rw [show d + (r + 1) = d + r + 1 by lia]
-    rw [div_eq_iff (by positivity)]
+    rw [show d + (r + 1) = d + r + 1 by lia, div_eq_iff (by positivity)]
     calc (j : ℝ) * (u k * (d.choose k : ℝ) * betaK d (d + r) ((j : ℝ) - 1) k) +
           ((((d + r : ℕ) : ℝ)) + 1 - j) * (u k * (d.choose k : ℝ) * betaK d (d + r) (j : ℝ) k)
         = u k * (d.choose k : ℝ) * ((j : ℝ) * betaK d (d + r) ((j : ℝ) - 1) k +

@@ -60,8 +60,7 @@ theorem lowerReentrantCorner_height_recurrence (h : ℕ) (hh : 4 ≤ h) :
   have hc3 : ((4 + n : ℕ) : ℝ) - 3 = (n : ℝ) + 1 := by
     push_cast
     ring
-  rw [h2, h3, h4]
-  rw [hc1, hc2, hc3]
+  rw [h2, h3, h4, hc1, hc2, hc3]
   exact lowerReentrantCorner_recurrence n
 
 /-- The first nonconstant row. -/

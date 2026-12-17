@@ -27,8 +27,7 @@ def hadamardProduct (p q : ℝ[X]) : ℝ[X] :=
   classical
   rw [hadamardProduct, Polynomial.coeff_sum]
   simp only [Polynomial.coeff_monomial]
-  rw [Polynomial.sum_def]
-  rw [Finset.sum_eq_single n]
+  rw [Polynomial.sum_def, Finset.sum_eq_single n]
   · simp
   · intro b _ hbn
     simp [hbn]

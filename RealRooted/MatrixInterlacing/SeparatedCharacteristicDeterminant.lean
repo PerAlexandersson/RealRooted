@@ -78,8 +78,7 @@ private theorem det_separatedCharacteristicCofactorMatrix
         · simp [A, one, separatedCharacteristicCofactorMatrix]
         · simp [A, one, d', separatedCharacteristicCofactorMatrix,
             separatedCharacteristicCofactorTail]
-      rw [Matrix.det_succ_row_zero]
-      rw [Finset.sum_eq_single one]
+      rw [Matrix.det_succ_row_zero, Finset.sum_eq_single one]
       · rw [hminor, ih d']
         simp [one, separatedCharacteristicCofactorMatrix]
       · intro j _ hj

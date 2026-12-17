@@ -69,8 +69,7 @@ theorem zigzagCenteredQuotient_eval_odd (n k : ℕ)
         (zigzagBinomialWordCount n k : ℝ) := by
   classical
   rw [zigzagCenteredQuotient, eval_mul, eval_finsetSum, mul_sum]
-  rw [zigzagBinomialWordCount, Nat.cast_sum]
-  rw [mul_sum]
+  rw [zigzagBinomialWordCount, Nat.cast_sum, mul_sum]
   apply Finset.sum_congr rfl
   intro π hπ
   have hd := swapCount_le_sub_two hn π

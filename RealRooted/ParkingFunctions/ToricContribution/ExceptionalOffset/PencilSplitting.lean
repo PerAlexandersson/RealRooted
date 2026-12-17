@@ -254,8 +254,7 @@ private theorem integrableOn_exceptionalExteriorIntegrand
       (hexponent j hj) one_pos).const_mul _
   exact hsum.congr_fun (fun x hx => by
     have hxpos : 0 < x := lt_trans one_pos hx
-    rw [Polynomial.eval_eq_sum_range]
-    rw [Finset.sum_mul]
+    rw [Polynomial.eval_eq_sum_range, Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro j hj
     rw [Real.rpow_add hxpos, Real.rpow_natCast]

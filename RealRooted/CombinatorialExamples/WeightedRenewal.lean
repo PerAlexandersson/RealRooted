@@ -123,8 +123,7 @@ private theorem coeff_weightedGapPolynomial_succ {d : ℕ} [NeZero d]
       intro j
       rcases N with _ | N
       · simp [weightedGapPolynomial, periodicRenewalProduct]
-      · rw [weightedGapPolynomial, coeff_add]
-        rw [mul_assoc, coeff_C_mul, coeff_X_mul]
+      · rw [weightedGapPolynomial, coeff_add, mul_assoc, coeff_C_mul, coeff_X_mul]
         rcases j with _ | j
         · rw [ih N (Nat.lt_succ_self N) 0, coeff_zero_weightedGapPolynomial]
           simpa [coeff_zero_periodicRenewalProduct] using

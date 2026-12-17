@@ -156,8 +156,7 @@ theorem refHom_eq_C_mul (k : ℕ) :
   have hk : ((k : ℚ) + 1) * (k + 2) ≠ 0 := by positivity
   have hc : ((k + 1) * (k + 2) : ℚ[X]) = C (((k : ℚ) + 1) * (k + 2)) := by
     rw [map_mul, map_add, map_add, map_natCast, map_one, map_ofNat C]
-  rw [hc] at h
-  rw [show (2 : ℚ[X]) = C 2 from (map_ofNat C 2).symm] at h
+  rw [hc, show (2 : ℚ[X]) = C 2 from (map_ofNat C 2).symm] at h
   apply mul_left_cancel₀ (C_ne_zero.mpr hk)
   rw [h, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ hk]
 

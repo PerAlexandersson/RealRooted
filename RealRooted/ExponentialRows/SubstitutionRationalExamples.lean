@@ -46,8 +46,7 @@ private theorem pole_subst {B : PowerSeries ℝ}
     (PowerSeries.X * (1 - PowerSeries.X)⁻¹ : PowerSeries ℝ).subst B =
       B * (1 - B)⁻¹ := by
   have hs := PowerSeries.HasSubst.of_constantCoeff_zero' hB
-  rw [← PowerSeries.coe_substAlgHom hs]
-  rw [map_mul, PowerSeries.substAlgHom_X hs]
+  rw [← PowerSeries.coe_substAlgHom hs, map_mul, PowerSeries.substAlgHom_X hs]
   congr 1
   have h0 : PowerSeries.constantCoeff (1 - B) ≠ 0 := by
     rw [map_sub, map_one, hB, sub_zero]
@@ -84,16 +83,13 @@ private theorem logarithm_subst {B : PowerSeries ℝ}
   have hs := PowerSeries.HasSubst.of_constantCoeff_zero' hB
   have hz : PowerSeries.constantCoeff ((1 - PowerSeries.X) - 1 : PowerSeries ℝ) = 0 := by
     simp only [map_sub, map_one, PowerSeries.constantCoeff_X, sub_zero, sub_self]
-  rw [← PowerSeries.coe_substAlgHom hs]
-  rw [map_neg]
+  rw [← PowerSeries.coe_substAlgHom hs, map_neg]
   congr 1
-  rw [PowerSeries.logOf_eq, PowerSeries.logOf_eq]
-  rw [PowerSeries.coe_substAlgHom]
+  rw [PowerSeries.logOf_eq, PowerSeries.logOf_eq, PowerSeries.coe_substAlgHom]
   rw [PowerSeries.subst_comp_subst_apply
     (PowerSeries.HasSubst.of_constantCoeff_zero' hz) hs]
   congr 1
-  rw [← PowerSeries.coe_substAlgHom hs]
-  rw [map_sub, map_sub, map_one, PowerSeries.substAlgHom_X hs]
+  rw [← PowerSeries.coe_substAlgHom hs, map_sub, map_sub, map_one, PowerSeries.substAlgHom_X hs]
 
 /-- Pole substitution `B ↦ B / (1 - B)` preserves splitting in every rank. -/
 theorem insertionRow_splits_pole_subst {A B : PowerSeries ℝ}

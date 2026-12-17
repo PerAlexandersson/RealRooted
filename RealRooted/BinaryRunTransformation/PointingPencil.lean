@@ -422,8 +422,7 @@ theorem sourceCoefficientGeneral_pderiv_binaryRunHomogenizedSource_diagonal
   push_cast at hscalar
   have hsource : (binaryRunSourceIndex k k) 0 = k := by
     simp [binaryRunSourceIndex]
-  rw [hsource, MvPolynomial.C_mul_monomial, hscalar]
-  rw [MvPolynomial.C_mul_X_pow_eq_monomial]
+  rw [hsource, MvPolynomial.C_mul_monomial, hscalar, MvPolynomial.C_mul_X_pow_eq_monomial]
   have hout : binaryRunOutputIndex (n + 1 - (k + 1) - k) =
       Finsupp.single 0 (n - 2 * k) := by
     ext i

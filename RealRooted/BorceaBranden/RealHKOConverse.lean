@@ -194,8 +194,7 @@ private theorem ratio_im_sign_eq_orientation_sign
     0 < (a / b).im ↔ 0 < (a * starRingEnd ℂ b).im := by
   rw [Complex.div_im]
   simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im]
-  rw [← sub_div]
-  rw [show a.re * -b.im + a.im * b.re = a.im * b.re - a.re * b.im by ring]
+  rw [← sub_div, show a.re * -b.im + a.im * b.re = a.im * b.re - a.re * b.im by ring]
   exact div_pos_iff_of_pos_right (Complex.normSq_pos.mpr hb)
 
 /-- A positive orientation value selects the `G + iF` HKO orientation. -/

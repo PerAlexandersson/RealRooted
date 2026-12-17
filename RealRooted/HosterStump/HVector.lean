@@ -29,8 +29,7 @@ private lemma coeff_X_pow_mul_one_sub_X_pow (j N k : ℕ) :
 private lemma sum_coeff_X_pow_mul_one_sub_X_pow (n j : ℕ) (hj : j ≤ n) :
     ∑ k ∈ range (n + 1), C ((X ^ j * (1 - X : ℝ[X]) ^ (n - j)).coeff k) * X ^ k *
       (1 + X) ^ (n - k) = X ^ j := by
-  rw [← sum_range_add_sum_Ico _ (by lia : j ≤ n + 1)]
-  rw [sum_eq_zero (s := range j)]
+  rw [← sum_range_add_sum_Ico _ (by lia : j ≤ n + 1), sum_eq_zero (s := range j)]
   · rw [zero_add, sum_Ico_eq_sum_range]
     have hN : n + 1 - j = (n - j) + 1 := by lia
     rw [hN]

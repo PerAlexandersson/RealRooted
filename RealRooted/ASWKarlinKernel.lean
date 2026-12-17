@@ -113,8 +113,7 @@ lemma complex_root_ne_zero_of_coeff_zero_pos {p : ℝ[X]} {z : ℂ}
   intro hz0
   have hzroot : (p.map (algebraMap ℝ ℂ)).IsRoot z :=
     isRoot_of_mem_roots hz
-  rw [Polynomial.IsRoot.def] at hzroot
-  rw [hz0, Polynomial.eval_map_algebraMap] at hzroot
+  rw [Polynomial.IsRoot.def, hz0, Polynomial.eval_map_algebraMap] at hzroot
   have hroot_map : (Polynomial.aeval (algebraMap ℝ ℂ (0 : ℝ)) p) = 0 := by simpa using hzroot
   rw [Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval] at hroot_map
   have heval : p.eval 0 = 0 := Complex.ofReal_eq_zero.mp hroot_map

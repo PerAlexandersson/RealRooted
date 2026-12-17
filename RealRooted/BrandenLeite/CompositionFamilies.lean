@@ -440,8 +440,7 @@ theorem coeff_a207327DenominatorSeries (n : ℕ) :
     PowerSeries.coeff n a207327DenominatorSeries =
       if n = 0 then 1 else if n = 1 then -(1 + X)
       else if n = 2 then -(2 * X) else if n = 3 then -X else 0 := by
-  rw [a207327DenominatorSeries]
-  rw [(PowerSeries.coeff n : PowerSeries ℝ[X] →ₗ[ℝ[X]] ℝ[X]).map_sub]
+  rw [a207327DenominatorSeries, (PowerSeries.coeff n : PowerSeries ℝ[X] →ₗ[ℝ[X]] ℝ[X]).map_sub]
   rw [coeff_polynomialLift, PowerSeries.coeff_C_mul,
     coeff_polynomialLift]
   have hQ :

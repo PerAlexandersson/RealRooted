@@ -386,8 +386,7 @@ private lemma homogeneousComponent_mul_of_le_bounds {a b : MvPolynomial (Fin 2) 
         · rw [hla i hlt, zero_mul]
         · rw [hua i (by lia), zero_mul]
       · rfl
-  · rw [hexpand (R_a + R_b)]
-    rw [Finset.sum_eq_single R_a]
+  · rw [hexpand (R_a + R_b), Finset.sum_eq_single R_a]
     · rw [Finset.sum_eq_single R_b]
       · simp
       · intro j _ hjb

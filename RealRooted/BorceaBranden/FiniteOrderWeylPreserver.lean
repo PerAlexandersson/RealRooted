@@ -220,8 +220,7 @@ private theorem signedWeylSymbol_degreeOf_none_le {σ : Type*} (m : ℕ)
   rw [← MvPolynomial.natDegree_optionEquivLeft]
   apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
   intro k hk
-  rw [optionEquivLeft_signedWeylSymbol]
-  rw [polynomial_coeff_fintype_sum]
+  rw [optionEquivLeft_signedWeylSymbol, polynomial_coeff_fintype_sum]
   simp only [Polynomial.coeff_C_mul_X_pow]
   apply Finset.sum_eq_zero
   intro j _hj

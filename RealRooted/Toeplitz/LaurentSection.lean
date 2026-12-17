@@ -73,8 +73,7 @@ theorem splits_charpoly_laurentSection_of_balance (b : ℤ → ℝ) (n : ℕ)
     intro i j
     simp only [laurentSection, star_trivial]
     have hd : (j : ℤ) - (i : ℤ) = -((i : ℤ) - (j : ℤ)) := by ring
-    rw [hd, hb]
-    rw [← mul_assoc, ← zpow_add₀ hr]
+    rw [hd, hb, ← mul_assoc, ← zpow_add₀ hr]
     congr 2
     ring
   rw [← charpoly_laurentSection_geometric b n r hr]

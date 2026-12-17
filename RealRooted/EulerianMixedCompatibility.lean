@@ -113,8 +113,7 @@ private theorem residue_div_sub_le_eval_ratio
         rw [hqroot s (isRoot_of_mem_roots hsroots)]
         exact div_nonneg (hres_nonneg s hsroots) (hdenom_pos s hsroots).le
       · exact Multiset.mem_toFinset.mpr hr
-    rw [hqroot r (isRoot_of_mem_roots hr)] at hsum_le
-    rw [← hratio] at hsum_le
+    rw [hqroot r (isRoot_of_mem_roots hr), ← hratio] at hsum_le
     have hqeval : q.eval x = g.eval x - c₀ * h.eval x := by
       simp [q]
     rw [hqeval] at hsum_le

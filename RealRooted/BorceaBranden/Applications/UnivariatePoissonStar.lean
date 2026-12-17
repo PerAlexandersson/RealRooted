@@ -436,10 +436,8 @@ theorem coeff_starC_X_pow_next (c : ℝ) (f : ℝ[X]) (N : ℕ)
     (hfdeg : f.natDegree ≠ 0) (hN : f.natDegree ≤ N) :
     (starC c f (X ^ N)).coeff (f.natDegree + N - 1) =
       f.nextCoeff + c * f.natDegree * N * f.leadingCoeff := by
-  rw [starC_X_pow_eq_X_pow_mul c f N hN]
-  rw [show f.natDegree + N - 1 = f.natDegree - 1 + N by lia]
-  rw [coeff_X_pow_mul]
-  rw [finsetSum_coeff]
+  rw [starC_X_pow_eq_X_pow_mul c f N hN, show f.natDegree + N - 1 = f.natDegree - 1 + N by lia]
+  rw [coeff_X_pow_mul, finsetSum_coeff]
   obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero hfdeg
   rw [hd, Finset.sum_range_succ', Finset.sum_range_succ']
   have htail :

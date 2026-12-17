@@ -257,8 +257,7 @@ theorem IsRayleigh.add_X_mul_of_fresh
       exact hcross j x
   · by_cases hjk : j = k
     · subst j
-      rw [rayleighDifference_comm]
-      rw [rayleighDifference_add_X_mul_fresh P Q k i hik hkP hkQ]
+      rw [rayleighDifference_comm, rayleighDifference_add_X_mul_fresh P Q k i hik hkP hkQ]
       exact hcross i x
     · rw [rayleighDifference_add_X_mul_of_ne P Q k i j hik hjk]
       simp only [map_add, map_mul, map_pow, eval_X]

@@ -334,8 +334,7 @@ private lemma normalizedPerturbationCoefficient_bound
         a j ^ 2 / (16 ^ j * (n.choose (2 * j) : ℝ)) := by
     have hj' := Finset.mem_Icc.mp hj
     have htwo : 2 * j ≤ n := by lia
-    rw [normalizedPerturbationCoefficient_apply a hj]
-    rw [Nat.choose_symm htwo]
+    rw [normalizedPerturbationCoefficient_apply a hj, Nat.choose_symm htwo]
     simp only [norm_div, Complex.norm_real, Real.norm_eq_abs, norm_pow,
       Complex.norm_ofNat]
     rw [div_pow, sq_abs]
@@ -550,11 +549,9 @@ private lemma isExceptionalBinomialPerturbation_of_boundary
     lia
   refine ⟨m, hn_eq, ?_, ?_⟩
   · have hcm := hboundary (n - 2 * m) (normalized_exponent_lt hm)
-    rw [normalizedPerturbationCoefficient_apply a hm] at hcm
-    rw [ite_eq_left hmzero] at hcm
+    rw [normalizedPerturbationCoefficient_apply a hm, ite_eq_left hmzero] at hcm
     have hden : (4 : ℂ) ^ m ≠ 0 := pow_ne_zero _ (by norm_num)
-    rw [div_eq_iff hden] at hcm
-    rw [neg_one_mul] at hcm
+    rw [div_eq_iff hden, neg_one_mul] at hcm
     have hfour : (4 : ℂ) ^ m = ((4 : ℝ) ^ m : ℂ) := by norm_num
     rw [hfour] at hcm
     have hreal : a m = -(4 : ℝ) ^ m := by exact_mod_cast hcm

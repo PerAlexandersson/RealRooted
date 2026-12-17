@@ -62,10 +62,8 @@ private lemma interleave_replicate_succ (m : ℕ) (a : α) :
   induction m with
   | zero => simp
   | succ m ih =>
-      rw [List.replicate_succ (n := m)]
-      rw [List.replicate_succ (n := m + 1)]
-      rw [List.cons_interleave, List.cons_interleave]
-      rw [ih]
+      rw [List.replicate_succ (n := m), List.replicate_succ (n := m + 1)]
+      rw [List.cons_interleave, List.cons_interleave, ih]
       rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 2 by lia]
       rfl
 

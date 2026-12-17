@@ -113,8 +113,7 @@ theorem tendsto_coeff_of_tendstoLocallyUniformly_tsum
     intro x hx
     have hxK : x ∈ K := by
       change x ∈ Metric.closedBall 0 1
-      rw [Metric.mem_closedBall, dist_zero_right]
-      rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+      rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (by norm_num)]
       exact fun i => (hx i).le
     have hkx := hk x hxK
     have hsx := hs (s ∪ {m}) (Finset.subset_union_left) x hxK

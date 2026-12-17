@@ -245,8 +245,7 @@ theorem eval_update_pderiv_eq
     (i : σ) (z : σ → S) (t : S) :
     MvPolynomial.eval (Function.update z i t) (MvPolynomial.pderiv i p) =
       MvPolynomial.eval z (MvPolynomial.pderiv i p) := by
-  rw [(hp.pderiv i).eval_update_eq_eval_pderiv_mul_add]
-  rw [hp.pderiv_pderiv_self_eq_zero i]
+  rw [(hp.pderiv i).eval_update_eq_eval_pderiv_mul_add, hp.pderiv_pderiv_self_eq_zero i]
   simp only [map_zero, zero_mul, zero_add]
   have h := (hp.pderiv i).eval_update_eq_eval_pderiv_mul_add i z (z i)
   rw [hp.pderiv_pderiv_self_eq_zero i] at h

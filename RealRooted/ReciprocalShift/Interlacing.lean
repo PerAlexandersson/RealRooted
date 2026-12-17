@@ -71,8 +71,7 @@ theorem reciprocalShift_model_roots
     (((l.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r)
       ++ List.replicate (D - p.natDegree) 0 : List ℝ) : Multiset ℝ) =
         (reciprocalShift D p).roots := by
-  rw [roots_reciprocalShift_eq hp_ne hp_splits hdegree]
-  rw [← Multiset.coe_add, add_comm]
+  rw [roots_reciprocalShift_eq hp_ne hp_splits hdegree, ← Multiset.coe_add, add_comm]
   congr 1
   rw [← Multiset.map_coe, Multiset.coe_reverse, ← Multiset.filter_coe, hl]
   simp only [one_div]

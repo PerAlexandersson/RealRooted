@@ -294,8 +294,7 @@ theorem finiteSymbol_dehomog (alpha beta : ℕ → ℝ) (d : ℕ) :
   · simp only [Polynomial.C_1, one_mul, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro k _hk
-    rw [← mul_assoc, ← Polynomial.C_mul]
-    rw [pow_succ]
+    rw [← mul_assoc, ← Polynomial.C_mul, pow_succ]
     ring_nf
 
 lemma scale_pow_div (x y : ℝ) (n k : ℕ) (hy : y ≠ 0) (hk : k ≤ n) :
@@ -444,8 +443,7 @@ theorem finiteSymbol_quadratic_eq_factor_homogenize_three
       (quadraticBidiagonalResidual_natDegree_le_three aa ab ac ba bb bc d)
       x y hy
     rw [hzvec] at hfin hhom
-    rw [hfin]
-    rw [hquad]
+    rw [hfin, hquad]
     simp only [hhom, Polynomial.eval_mul, Polynomial.eval_pow,
       Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one,
       Fin.isValue, map_mul, map_pow, map_add, MvPolynomial.eval_X]
@@ -454,8 +452,7 @@ theorem finiteSymbol_quadratic_eq_factor_homogenize_three
     have hsplit : y ^ (d + 1) = y ^ 3 * y ^ (d - 2) := by
       have hdadd : d + 1 = 3 + (d - 2) := by lia
       rw [hdadd, pow_add]
-    rw [hsplit]
-    rw [show z 0 + z 1 = x + y by simp [x, y]]
+    rw [hsplit, show z 0 + z 1 = x + y by simp [x, y]]
     rw [mul_assoc (y ^ 3) (y ^ (d - 2))
       (((x + y) / y) ^ (d - 2) *
         Polynomial.eval (x / y)
@@ -485,8 +482,7 @@ theorem finiteSymbol_quadratic_complex_eq_factor_homogenize
   have hreal := finiteSymbol_quadratic_eq_factor_homogenize_three
     aa ab ac ba bb bc hd
   unfold complexifyMv
-  rw [hreal]
-  rw [hdeg]
+  rw [hreal, hdeg]
   simp
 
 /-- Certificate constructor for quadratic coefficient functions once the cubic

@@ -279,8 +279,7 @@ private theorem card_filter_gt_eq_card_sub_card_filter_le (i : ℕ) (A : Finset 
   have hnot : A.filter (fun x => ¬ x ≤ i) = A.filter fun x => i < x := by
     ext x
     simp
-  rw [hnot] at h
-  rw [Nat.add_comm] at h
+  rw [hnot, Nat.add_comm] at h
   exact Nat.eq_sub_of_add_eq h
 
 /-- If the `B` prefix at `i` exceeds the `A` prefix by one, the first exchanged
@@ -326,8 +325,7 @@ theorem tailExchangeAt_fst_filter_le_of_le {j i : ℕ} (hji : j ≤ i) (A B : Fi
   ext x
   constructor
   · intro hx
-    rw [mem_filter] at hx
-    rw [mem_tailExchangeAt_fst] at hx
+    rw [mem_filter, mem_tailExchangeAt_fst] at hx
     rw [mem_filter]
     rcases hx.1 with ⟨hxA, _hxi⟩ | ⟨_hxB, hix⟩
     · exact ⟨hxA, hx.2⟩
@@ -343,8 +341,7 @@ theorem tailExchangeAt_snd_filter_le_of_le {j i : ℕ} (hji : j ≤ i) (A B : Fi
   ext x
   constructor
   · intro hx
-    rw [mem_filter] at hx
-    rw [mem_tailExchangeAt_snd] at hx
+    rw [mem_filter, mem_tailExchangeAt_snd] at hx
     rw [mem_filter]
     rcases hx.1 with ⟨hxB, _hxi⟩ | ⟨_hxA, hix⟩
     · exact ⟨hxB, hx.2⟩

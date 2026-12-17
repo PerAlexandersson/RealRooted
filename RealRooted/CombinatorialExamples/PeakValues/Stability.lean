@@ -43,8 +43,7 @@ theorem complexify_identifyLast_peakValueTranslated_succ
           (pderiv (some j) (liftOld (peakValueTranslated n))) =
         pderiv (some j)
           (rename some (map Complex.ofRealHom (peakValueTranslated n))) := by
-    rw [liftOld]
-    rw [← MvPolynomial.pderiv_map, MvPolynomial.map_rename]
+    rw [liftOld, ← MvPolynomial.pderiv_map, MvPolynomial.map_rename]
   simp only [map_add, map_mul, map_sub, map_sum] at h
   simp_rw [hpderiv] at h
   simpa [liftOld, MvPolynomial.map_rename] using h

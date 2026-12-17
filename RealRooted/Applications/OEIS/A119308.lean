@@ -126,8 +126,7 @@ private lemma A119308Coeff_eq_factorial (n k : ℕ) (hk : k < n) :
   have hfac : ∀ m : ℕ, (Nat.factorial m : ℝ) ≠ 0 :=
     fun m => Nat.cast_ne_zero.mpr (Nat.factorial_pos m).ne'
   field_simp [hfac]
-  rw [Nat.cast_sub (by lia : k ≤ 2 * n + 2)]
-  rw [Nat.cast_sub (by lia : k ≤ n)]
+  rw [Nat.cast_sub (by lia : k ≤ 2 * n + 2), Nat.cast_sub (by lia : k ≤ n)]
   grind
 
 private def A119308CoeffRecRhs (n k : ℕ) : ℝ :=
@@ -215,8 +214,7 @@ private lemma A119308Coeff_horizontal_eq (n k : ℕ) (hk : k + 1 < n) :
       have : 0 < 2 * (n : ℝ) + 2 - (k : ℝ) := by linarith
       positivity
     grind
-  rw [A119308CoeffH]
-  rw [← mul_div_assoc]
+  rw [A119308CoeffH, ← mul_div_assoc]
   apply (eq_div_iff hden).2
   linear_combination A119308Coeff_horizontal n k hk
 
@@ -241,8 +239,7 @@ private lemma A119308Coeff_vertical_eq (n k : ℕ) (hk : k < n) :
       have h₃ : 0 < 2 * (n : ℝ) + 2 - (k : ℝ) := by grind
       positivity
     grind
-  rw [A119308CoeffV]
-  rw [← mul_div_assoc]
+  rw [A119308CoeffV, ← mul_div_assoc]
   apply (eq_div_iff hden).2
   linear_combination A119308Coeff_vertical n k hk
 

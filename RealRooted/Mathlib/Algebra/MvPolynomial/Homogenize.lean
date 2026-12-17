@@ -162,8 +162,7 @@ theorem IsHomogeneous.optionEquivLeft_coeff_eq_C_coeff_zero_dehomogenize
   change (q.coeff d).coeff 0 = (q.eval 1).coeff 0
   rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hqdeg)]
   simp only [one_pow, mul_one]
-  rw [coeff_sum]
-  rw [Finset.sum_eq_single d]
+  rw [coeff_sum, Finset.sum_eq_single d]
   · intro i hi hid
     have hi_le : i ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
     have hihom : (q.coeff i).IsHomogeneous (d - i) := by
@@ -233,8 +232,7 @@ theorem optionEquivLeft_ordinaryHomogenization_coeff
   rw [← Polynomial.lcoeff_apply, map_sum]
   simp only [Polynomial.lcoeff_apply]
   by_cases hi : i ≤ d
-  · rw [ite_eq_left hi]
-    rw [Finset.sum_eq_single (d - i)]
+  · rw [ite_eq_left hi, Finset.sum_eq_single (d - i)]
     · rw [Nat.sub_sub_self hi]
       simp
     · intro k hk hki
@@ -341,8 +339,7 @@ theorem dehomogenize_ordinaryHomogenization_of_totalDegree_le
   rw [ordinaryHomogenization, map_sum]
   simp only [dehomogenize, map_mul, map_pow, aeval_X, Option.elim, one_pow,
     one_mul, aeval_rename]
-  rw [← map_sum]
-  rw [sum_homogeneousComponent_range_of_totalDegree_le p hdeg]
+  rw [← map_sum, sum_homogeneousComponent_range_of_totalDegree_le p hdeg]
   change aeval X p = p
   have h : aeval X = AlgHom.id R (MvPolynomial σ R) := by
     apply algHom_ext

@@ -191,8 +191,7 @@ theorem MvRealStableOrZero.coordinateRestriction_zero_or_splits
           (fun k => (z k : ℂ) + Function.update (0 : Fin m → ℂ) i 1 k * t) := by
       funext k
       by_cases hki : k = i <;> simp [hki]
-    rw [hassign]
-    rw [← hsource]
+    rw [hassign, ← hsource]
     exact hstable u hu
 
 
@@ -242,8 +241,7 @@ theorem eval_derivative_coordinateRestriction {m : ℕ} (z : Fin m → ℝ) (i :
     (p : MvPolynomial (Fin m) ℝ) :
     (coordinateRestriction z i p).derivative.eval 0 =
       MvPolynomial.eval z (MvPolynomial.pderiv i p) := by
-  rw [realAffineLineRestriction_derivative_coordinate]
-  rw [eval_realAffineLineRestriction]
+  rw [realAffineLineRestriction_derivative_coordinate, eval_realAffineLineRestriction]
   apply congrArg (fun f : Fin m → ℝ => MvPolynomial.eval f (MvPolynomial.pderiv i p))
   funext j
   by_cases hji : j = i <;> simp [hji]
@@ -269,8 +267,7 @@ theorem coordinateRestriction_eval_pos_of_aboveRoots {m : ℕ}
   have harg : z + v = Function.update z i (z i + t) := by
     funext j
     by_cases hji : j = i <;> simp [v, hji]
-  rw [eval_coordinateRestriction]
-  rw [← harg]
+  rw [eval_coordinateRestriction, ← harg]
   exact hp v hv
 
 /-- Every root of a coordinate restriction is strictly negative under `AboveRoots`. -/
@@ -409,8 +406,7 @@ theorem MvRealStableOrZero.twoCoordinateRestriction
           MvPolynomial.eval
             (Function.update (Function.update (fun k => (c k : ℂ)) i (w 0)) j (w 1))
             (complexifyMv p) := by
-      rw [complexifyMv_specializeAtList]
-      rw [← hspectators]
+      rw [complexifyMv_specializeAtList, ← hspectators]
       simpa [l, u, Function.update, hij, Ne.symm hij] using heval
     have hslice :
         MvPolynomial.eval w (complexifyMv (RealRooted.twoCoordinateRestriction c i j p)) =

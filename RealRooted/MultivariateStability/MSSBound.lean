@@ -206,8 +206,7 @@ theorem determinant_diagonal_roots_le {n m : ℕ}
     have hadd : (fun _ : Fin m => t) + (fun _ => 0) = fun _ => t := by
       funext i
       simp only [Pi.add_apply, add_zero]
-    rw [hadd] at hpos0
-    rw [hzero] at hpos0
+    rw [hadd, hzero] at hpos0
     simp [MvPolynomial.eval] at hpos0
   have hcomplex : complexifyMv (realDetPencil 0 As) ≠ 0 := by
     intro hzero

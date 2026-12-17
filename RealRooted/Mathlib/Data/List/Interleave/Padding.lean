@@ -77,8 +77,7 @@ lemma Interleaves.append_right_of_length_eq
   rw [interleaves_iff_length_isChain_interleave] at h ⊢
   obtain ⟨_, hchain⟩ := h
   refine ⟨by rw [nat_wcovBy_iff]; exact Or.inr (by simp [hlen]), ?_⟩
-  rw [interleave_append_left (by simp [hlen])]
-  rw [isChain_append]
+  rw [interleave_append_left (by simp [hlen]), isChain_append]
   refine ⟨hchain, ?_, ?_⟩
   · exact IsChain.singleton _
   intro x hx y hy
@@ -98,8 +97,7 @@ lemma Interleaves.append_left_of_length_add_one_eq
   rw [interleaves_iff_length_isChain_interleave] at h ⊢
   obtain ⟨_, hchain⟩ := h
   refine ⟨by rw [nat_wcovBy_iff]; exact Or.inl (by simp [hlen]), ?_⟩
-  rw [interleave_append_right (le_of_eq hlen.symm)]
-  rw [isChain_append]
+  rw [interleave_append_right (le_of_eq hlen.symm), isChain_append]
   refine ⟨hchain, ?_, ?_⟩
   · exact IsChain.singleton _
   intro x hx y hy

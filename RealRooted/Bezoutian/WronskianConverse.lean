@@ -422,8 +422,7 @@ lemma StrictInterlSameDegree.of_wronskian_pos {n : ℕ}
     q.eval t * p.derivative.eval t) :
     StrictInterlSameDegree p q := by
   rcases n with (_ | n)
-  · rw [eq_C_of_natDegree_eq_zero hp_deg] at hW ⊢
-    rw [eq_C_of_natDegree_eq_zero hq_deg] at hW ⊢
+  · rw [eq_C_of_natDegree_eq_zero hp_deg, eq_C_of_natDegree_eq_zero hq_deg] at hW ⊢
     simp_all
   · have h_real_roots := Polynomial.roots_nodup_of_wronskian_pos hW
     obtain ⟨s, hs_mono, hs_roots⟩ :

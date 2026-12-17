@@ -54,9 +54,7 @@ polynomials. -/
 lemma affineLinear_root_le_of_cross {u v U V : ℝ}
     (hu : 0 < u) (hU : 0 < U) (hcross : u * V ≤ U * v) :
     -(u⁻¹ * v) ≤ -(U⁻¹ * V) := by
-  rw [neg_le_neg_iff]
-  rw [← div_eq_inv_mul, ← div_eq_inv_mul]
-  rw [div_le_div_iff₀ hU hu]
+  rw [neg_le_neg_iff, ← div_eq_inv_mul, ← div_eq_inv_mul, div_le_div_iff₀ hU hu]
   grind
 
 /-- Positive-slope affine polynomials strictly interlace when their

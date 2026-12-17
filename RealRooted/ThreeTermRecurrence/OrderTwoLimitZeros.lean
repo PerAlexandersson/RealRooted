@@ -256,8 +256,7 @@ theorem equimodular_quadratic_roots {A B d : ℂ} {t : ℝ}
     dsimp [w]
     field_simp [hd0]
   rw [hplus, hminus, norm_div, norm_div, norm_mul, norm_mul]
-  rw [show ‖w - 1‖ = ‖1 - w‖ by rw [norm_sub_rev]]
-  rw [hnorm]
+  rw [show ‖w - 1‖ = ‖1 - w‖ by rw [norm_sub_rev], hnorm]
 
 private theorem quadratic_q_eq_ratio_expr {A B d : ℂ}
     (hd : d ^ 2 = A ^ 2 + 4 * B)

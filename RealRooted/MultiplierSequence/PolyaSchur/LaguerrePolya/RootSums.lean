@@ -210,7 +210,6 @@ theorem IsLaguerrePolya.summable_divisor_toNat_mul_norm_inv_sq {f : ℂ → ℂ}
   rw [hreal ρ, hf.analyticOnNhd.meromorphicOn.divisor_eq_analyticOrderNatAt
     (hf.differentiable.analyticAt _) (Set.mem_univ _), Int.toNat_natCast]
   congr 1
-  rw [norm_inv, ← hreal ρ, norm_real, Real.norm_eq_abs, ofReal_re]
-  rw [← abs_inv, sq_abs]
+  rw [norm_inv, ← hreal ρ, norm_real, Real.norm_eq_abs, ofReal_re, ← abs_inv, sq_abs]
 
 end RealRooted

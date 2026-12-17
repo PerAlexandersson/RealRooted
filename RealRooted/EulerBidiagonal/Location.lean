@@ -373,8 +373,7 @@ theorem generalComparison_sign_at_generalStep_root_of_natDegree_eq_zero
       rw [hσ]
       exact div_neg_of_neg_of_pos (by linarith) hv
     have hσroot : (generalComparison κ a b v q).IsRoot σ := by
-      rw [IsRoot.def, hGeval]
-      rw [hσ]
+      rw [IsRoot.def, hGeval, hσ]
       field_simp
       ring
     have hprod := generalStep_eval_mul_neg_of_generalComparison_root κ a b u v q σ hκ hq hQ

@@ -55,15 +55,13 @@ private lemma jensen_count {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f
   have hR : 0 < R := by positivity
   have hJ := MeromorphicOn.circleAverage_log_norm (c := 0) (f := f) hR.ne'
     (ha.mono (Set.subset_univ _)).meromorphicOn
-  rw [abs_of_pos hR] at hJ
-  rw [(hf.analyticAt 0).meromorphicTrailingCoeffAt_of_ne_zero h0] at hJ
+  rw [abs_of_pos hR, (hf.analyticAt 0).meromorphicTrailingCoeffAt_of_ne_zero h0] at hJ
   set D := divisor f (closedBall (0 : ℂ) r)
   set E := divisor f (closedBall (0 : ℂ) R)
   have hE0 : E 0 = 0 := by
     have : (0:ℂ) ∈ closedBall (0:ℂ) R := by simp [hR.le]
     simp only [E, divisor_apply (ha.mono (Set.subset_univ _)).meromorphicOn this]
-    rw [(hf.analyticAt 0).meromorphicOrderAt_eq]
-    rw [(analyticOrderAt_eq_zero).2 (Or.inr h0)]
+    rw [(hf.analyticAt 0).meromorphicOrderAt_eq, (analyticOrderAt_eq_zero).2 (Or.inr h0)]
     simp
   have hEfin := E.finiteSupport (isCompact_closedBall 0 R)
   have hEnn : ∀ u, 0 ≤ E u := fun u => (ha.mono (Set.subset_univ _)).divisor_nonneg u

@@ -52,8 +52,7 @@ theorem derivative_hermiteHomogeneous (u v : ℂ[X]) (n : ℕ) :
     rw [hermiteHomogeneous_add_two u v (n + 2)]
     simp only [derivative_add, derivative_mul, derivative_natCast, derivative_ofNat,
       zero_mul, zero_add]
-    rw [ih', ih]
-    rw [hermiteHomogeneous_add_two u v (n + 1), hermiteHomogeneous_add_two u v n]
+    rw [ih', ih, hermiteHomogeneous_add_two u v (n + 1), hermiteHomogeneous_add_two u v n]
     push_cast
     ring
 

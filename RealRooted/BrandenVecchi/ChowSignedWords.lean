@@ -182,8 +182,7 @@ theorem rescale_prod_signedLetterBaseSeries_mul_prod_one_add_run
           signedLetterBaseSeries weight letter) *
         (∏ letter : SignedLetter q p,
           (1 + PowerSeries.C X * signedRunSeries weight letter)) := by
-  rw [map_prod]
-  rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  rw [map_prod, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
   apply Fintype.prod_congr
   exact fun letter => rescale_signedLetterBaseSeries_mul_one_add_run weight letter
 
@@ -445,8 +444,7 @@ theorem finiteSupersymmetricChow_eq_finiteSignedWordEnumerator
     (xs ys : List ℝ) (n : ℕ) :
     finiteSupersymmetricChow xs ys n =
       finiteSignedWordEnumerator xs ys n := by
-  rw [finiteSignedWordEnumerator]
-  rw [signedWordEnumerator_eq_signedSmirnovSubstitutionCoeff]
+  rw [finiteSignedWordEnumerator, signedWordEnumerator_eq_signedSmirnovSubstitutionCoeff]
   rw [← coeff_smirnovSubstitutionSeries_signedRunSeries]
   rw [finiteSignedRunSmirnovSeries_eq_toeplitzChowSeries]
   simp [finiteSupersymmetricChow, finiteSupersymmetricToeplitz]

@@ -116,8 +116,7 @@ theorem orderedRoot_sub_C_mul_of_interlaces
   have hq_sum := hq_splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
     (ne_of_gt hq_pos)
   have hsum : f.roots.sum ≤ q.roots.sum := by
-    rw [hf_sum, hq_sum, hnext, hq_lc]
-    rw [div_le_div_iff₀ hf_pos hf_pos]
+    rw [hf_sum, hq_sum, hnext, hq_lc, div_le_div_iff₀ hf_pos hf_pos]
     have hcg : 0 ≤ c * g.leadingCoeff := mul_nonneg hc (le_of_lt hg_pos)
     have hprod : 0 ≤ c * g.leadingCoeff * f.leadingCoeff :=
       mul_nonneg hcg (le_of_lt hf_pos)

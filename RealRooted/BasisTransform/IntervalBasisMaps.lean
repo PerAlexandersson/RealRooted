@@ -444,8 +444,7 @@ theorem normalizedAffineEndpointSequence_parameter_trichotomy
         (hcert n).1 (hcert n).2 (fun z hz => hall n z hz)
       have hc : ((n : ℝ) + 1)⁻¹ ≠ 0 := by positivity
       dsimp [m]
-      rw [hrec n, rootMultiplicity_C_mul hc]
-      rw [hpack.2.2.2.2.2.2]
+      rw [hrec n, rootMultiplicity_C_mul hc, hpack.2.2.2.2.2.2]
       congr 1
       apply propext
       constructor <;> intro h <;> nlinarith
@@ -469,8 +468,7 @@ theorem normalizedAffineEndpointSequence_parameter_trichotomy
         (hcert n).1 (hcert n).2 (fun z hz => hall n z hz)
       have hc : ((n : ℝ) + 1)⁻¹ ≠ 0 := by positivity
       dsimp [m]
-      rw [hrec n, rootMultiplicity_C_mul hc]
-      rw [hpack.2.2.2.2.2.1]
+      rw [hrec n, rootMultiplicity_C_mul hc, hpack.2.2.2.2.2.1]
       congr 1
       apply propext
       constructor <;> intro h <;> nlinarith

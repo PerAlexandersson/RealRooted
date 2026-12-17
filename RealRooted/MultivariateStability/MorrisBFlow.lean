@@ -249,8 +249,7 @@ theorem morrisBFlowCoordinates_zero (q : ℕ)
 theorem morrisBFlow_zero (q : ℕ)
     (P : symmetricSubalgebra (Fin q) ℝ) : morrisBFlow q 0 P = P := by
   change morrisBFlowCoordinates q 0 ((morrisElementaryEquiv q).symm P) = P
-  rw [morrisBFlowCoordinates_zero]
-  rw [← morrisElementaryEquiv_apply]
+  rw [morrisBFlowCoordinates_zero, ← morrisElementaryEquiv_apply]
   exact (morrisElementaryEquiv q).apply_symm_apply P
 
 private theorem aeval_complex_eq_eval_complexifyMv {q : ℕ}

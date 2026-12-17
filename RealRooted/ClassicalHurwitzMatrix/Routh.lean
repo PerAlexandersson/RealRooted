@@ -131,8 +131,7 @@ theorem hurwitz_oddEvenPolynomial_eq_routhExpand
     simp only [routhExpand_even_apply, hurwitz_oddEvenPolynomial_even_row,
       hurwitz_oddEvenPolynomial_odd_row, routhReducedPolynomial]
     by_cases hkj : k < j
-    · rw [ite_eq_left hkj, ite_eq_left (by lia), ite_eq_left (by lia)]
-      rw [coeff_routhReducedOddPart]
+    · rw [ite_eq_left hkj, ite_eq_left (by lia), ite_eq_left (by lia), coeff_routhReducedOddPart]
       have hindex : j - (k + 1) + 1 = j - k := by lia
       rw [hindex]
       ring
@@ -143,8 +142,7 @@ theorem hurwitz_oddEvenPolynomial_eq_routhExpand
         simp [show ¬k ≤ j by lia, hkj]
   · simp only [routhExpand_odd_apply, hurwitz_oddEvenPolynomial_odd_row,
       routhReducedPolynomial]
-    rw [show 2 * k + 2 = 2 * (k + 1) by ring]
-    rw [hurwitz_oddEvenPolynomial_even_row]
+    rw [show 2 * k + 2 = 2 * (k + 1) by ring, hurwitz_oddEvenPolynomial_even_row]
     split_ifs with h₁ h₂
     · rfl
     · exfalso

@@ -402,8 +402,7 @@ theorem IsSymmetric.morrisBOrdered {q : ℕ} {P : MvPolynomial (Fin q) R}
     refine Finset.sum_congr rfl fun j _ => ?_
     dsimp only [f]
     by_cases hij : i ≠ j <;> simp_all
-  rw [htoF]
-  rw [Equiv.sum_comp e fun i => ∑ j, f i (e j)]
+  rw [htoF, Equiv.sum_comp e fun i => ∑ j, f i (e j)]
   simp_rw [Equiv.sum_comp e]
   dsimp only [f]
   rw [hP e]
@@ -829,8 +828,7 @@ private theorem cast_morrisBWeight_conjugate_eq_sum_cells
         YoungDiagram.toPartition YoungDiagram.rowLens
       rw [Finset.sum_eq_multiset_sum, Finset.range_val,
         Multiset.range, Multiset.map_coe, Multiset.sum_coe]
-      rw [Multiset.map_coe, Multiset.sum_coe]
-      rw [YoungDiagram.colLen_transpose]
+      rw [Multiset.map_coe, Multiset.sum_coe, YoungDiagram.colLen_transpose]
       have hf :
           (fun k => k * (2 * q - k - 1)) ∘
               (YoungDiagram.ofPartition mu).transpose.rowLen =
@@ -1091,8 +1089,7 @@ theorem morrisEigenvalue_lt_of_lt_of_adjacent_drop {N q : ℕ}
     rw [morrisTwiceIndexSum, morrisTwiceIndexSum, ← sum_sub_distrib]
     apply sum_congr rfl
     intro i _
-    rw [sum_twice_indices, sum_twice_indices]
-    rw [partitionRow_eq_rowLen, partitionRow_eq_rowLen]
+    rw [sum_twice_indices, sum_twice_indices, partitionRow_eq_rowLen, partitionRow_eq_rowLen]
     change (mu.part i : ℤ) *
         (2 * (i : ℤ) + (mu.part i : ℤ) - 1) -
       (lambda.part i : ℤ) *

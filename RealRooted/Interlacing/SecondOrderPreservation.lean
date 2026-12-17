@@ -337,8 +337,7 @@ theorem secondOrderRayOperator_eq_formula
   | monomial n z =>
       have hmap := (secondOrderRayOperatorₗ a b c d f).map_smul z (X ^ n)
       simp only [secondOrderRayOperatorₗ_apply, Polynomial.smul_eq_C_mul] at hmap
-      rw [← Polynomial.C_mul_X_pow_eq_monomial]
-      rw [hmap]
+      rw [← Polynomial.C_mul_X_pow_eq_monomial, hmap]
       cases n with
       | zero =>
           rw [pow_zero, secondOrderRayOperator_one]
@@ -413,8 +412,7 @@ theorem secondOrderRayOperator_eval_div_at_gapPoint
       rw [hder] at hlag
       nlinarith
     exact sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left heval)
-  rw [hs, hsquare]
-  rw [secondOrderRayOperator_eq_formula]
+  rw [hs, hsquare, secondOrderRayOperator_eq_formula]
   simp only [eval_add, eval_mul, eval_C, eval_X]
   rw [hder, hsecond]
   field_simp [heval, hx, hv]

@@ -44,8 +44,7 @@ theorem pureLag_eq_of_mul_generatingSeries_eq {R : Type*} [CommRing R]
       rw [Finset.mem_range, not_lt] at hjsmall
       lia
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hDdeg.symm ▸ hj), zero_mul]
-  rw [← hsubset, Finset.sum_range_succ'] at hcoeff
-  rw [hD0, one_mul] at hcoeff
+  rw [← hsubset, Finset.sum_range_succ', hD0, one_mul] at hcoeff
   linear_combination hcoeff
 
 /-- Before the numerator vanishes, coefficient extraction gives its exact
@@ -71,8 +70,7 @@ theorem pureLag_add_sum_eq_coeff_of_mul_generatingSeries_eq
       rw [Finset.mem_range, not_lt] at hjsmall
       lia
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hDdeg.symm ▸ hj), zero_mul]
-  rw [← hsubset, Finset.sum_range_succ'] at hcoeff
-  rw [hD0, one_mul] at hcoeff
+  rw [← hsubset, Finset.sum_range_succ', hD0, one_mul] at hcoeff
   simpa [add_comm] using hcoeff
 
 /-- A numerator of degree below the denominator order gives the homogeneous
@@ -175,8 +173,7 @@ theorem exists_natDegree_lt_and_mul_generatingSeries_eq_of_pureLag
           rw [Finset.mem_range, not_lt] at hjsmall
           lia
         rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hQdeg.trans_lt hj), zero_mul]
-      rw [← hsubset, Finset.sum_range_succ', hQ0, one_mul]
-      rw [add_comm q n]
+      rw [← hsubset, Finset.sum_range_succ', hQ0, one_mul, add_comm q n]
       simp only [Nat.sub_zero]
       rw [hrec n]
       simp

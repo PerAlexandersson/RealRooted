@@ -34,8 +34,7 @@ private lemma ternaryRunPolynomial_succ_eq_linear_add_derivative (n : ℕ) :
           ternaryRunPolynomial n +
         (C (3 / ((n : ℝ) + 1)) * X * (1 - X)) *
           (ternaryRunPolynomial n).derivative := by
-  rw [ternaryRunPolynomial_succ]
-  rw [show -3 / ((n : ℝ) + 1) = -(3 / ((n : ℝ) + 1)) by ring]
+  rw [ternaryRunPolynomial_succ, show -3 / ((n : ℝ) + 1) = -(3 / ((n : ℝ) + 1)) by ring]
   simp only [map_neg]
   ring
 

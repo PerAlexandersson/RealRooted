@@ -136,8 +136,7 @@ theorem sameOrderType_map_of_strictAnti_iff [LinearOrder α] [LinearOrder β]
       simp [mi', i']
     have hmj : (m.map g).get (Fin.cast hmap j) = g (m.get mj') := by
       simp [mj', j']
-    rw [hgi, hgj, hmi, hmj]
-    rw [hf.lt_iff_gt, hg.lt_iff_gt]
+    rw [hgi, hgj, hmi, hmj, hf.lt_iff_gt, hg.lt_iff_gt]
     have hh' := of_decide_eq_true h j' i'
     simpa [mi', mj'] using hh'
   · intro h
@@ -162,8 +161,7 @@ theorem sameOrderType_map_of_strictAnti_iff [LinearOrder α] [LinearOrder β]
     have hmj : (m.map g).get (Fin.cast hmap jF) = g (m.get mj') := by
       simp [mj', jF, j']
     have hh := of_decide_eq_true h jF iF
-    rw [hgj, hgi, hmj, hmi] at hh
-    rw [hf.lt_iff_gt, hg.lt_iff_gt] at hh
+    rw [hgj, hgi, hmj, hmi, hf.lt_iff_gt, hg.lt_iff_gt] at hh
     simpa only [List.get_eq_getElem, i', j', mi', mj'] using hh
 
 /-- Reversing both lists preserves their order type. -/
@@ -326,14 +324,12 @@ private theorem sameOrderType_sublist_transport [LT α] [LT β]
     have htj : t.get j = l.get (e' hj) := by
       change (List.ofFn (fun k => l.get (e' k))).get j = l.get (e' hj)
       rw [List.get_ofFn]
-    rw [hti, htj]
-    rw [hh]
+    rw [hti, htj, hh]
     have hei : Fin.cast hlen (e' hi) = e hi := by
       simp [e', Fin.cast_cast]
     have hej : Fin.cast hlen (e' hj) = e hj := by
       simp [e', Fin.cast_cast]
-    rw [hei, hej]
-    rw [← he hi, ← he hj]
+    rw [hei, hej, ← he hi, ← he hj]
 
 /-- Containment is transitive. -/
 theorem containsPattern_trans [LT α] [LT β] [LT γ]

@@ -189,10 +189,8 @@ theorem signedWordEnumerator_one_zero_negative_eq_smirnov
   apply Fintype.sum_equiv (positiveWordEquiv m n)
   intro w
   by_cases hw : IsSignedWord n w
-  · rw [ite_eq_left hw]
-    rw [ite_eq_left ((isSignedWord_zero_negative_iff_isSmirnovWord w).mp hw)]
-    rw [signedWordWeight_one]
-    rw [signedCollisionNumber_eq_zero_of_isSignedWord_zero_negative hw]
+  · rw [ite_eq_left hw, ite_eq_left ((isSignedWord_zero_negative_iff_isSmirnovWord w).mp hw)]
+    rw [signedWordWeight_one, signedCollisionNumber_eq_zero_of_isSignedWord_zero_negative hw]
     rw [descentCount_positiveWordEquiv]
     simp [wordWeight]
   · rw [ite_eq_right hw]

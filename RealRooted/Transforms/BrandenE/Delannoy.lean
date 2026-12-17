@@ -63,8 +63,7 @@ def brandenDelannoy (n : ℕ) : ℝ[X] :=
 
 @[simp] theorem brandenDelannoy_zero : brandenDelannoy 0 = 1 := by
   apply brandenE_injective (R := ℝ)
-  rw [brandenDelannoy, brandenE_preimage]
-  rw [show (1 : ℝ[X]) = X ^ 0 by simp, brandenE_X_pow]
+  rw [brandenDelannoy, brandenE_preimage, show (1 : ℝ[X]) = X ^ 0 by simp, brandenE_X_pow]
   simp
 
 @[simp] theorem brandenDelannoy_one : brandenDelannoy 1 = 1 + C 2 * X := by

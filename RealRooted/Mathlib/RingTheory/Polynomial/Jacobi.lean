@@ -65,8 +65,7 @@ theorem ring_choose_pos {x : ℝ} {n : ℕ} (h : (n : ℝ) - 1 < x) :
   rw [Ring.choose_eq_smul, smul_eq_mul]
   apply mul_pos
   · positivity
-  · rw [← eval₂_smulOneHom_eq_smeval]
-    rw [← eval_map]
+  · rw [← eval₂_smulOneHom_eq_smeval, ← eval_map]
     simpa using descPochhammer_pos h
 
 /-- A generalized real binomial coefficient depends continuously on its top
@@ -153,8 +152,7 @@ private lemma alternating_choose_sum (n : ℕ) (α β : ℝ) :
     _ = Ring.choose (-(n + α + β + 1) + (n + α)) n :=
       (Ring.add_choose_eq n (Commute.all _ _)).symm
     _ = _ := by
-      rw [show -(n + α + β + 1) + (n + α) = -(β + 1) by ring]
-      rw [choose_neg_real]
+      rw [show -(n + α + β + 1) + (n + α) = -(β + 1) by ring, choose_neg_real]
       congr 2
       ring
 
@@ -447,8 +445,7 @@ private lemma choose_product_alpha_add_one (n k : ℕ) (α β : ℝ) (hk : k < n
   have hcastPred : ((n - k - 1 : ℕ) : ℝ) = n - k - 1 := by
     rw [Nat.cast_sub (by lia : 1 ≤ n - k), Nat.cast_sub hk.le]
     norm_num
-  rw [hcastPred] at hA
-  rw [show α + (k : ℝ) + 2 + (n - k - 1) = n + α + 1 by ring] at hA
+  rw [hcastPred, show α + (k : ℝ) + 2 + (n - k - 1) = n + α + 1 by ring] at hA
   linear_combination
     -((k + 1) * Ring.choose (n + α + β + k + 2) (k + 1)) * hA +
       ((n - k) * Ring.choose (n + α + 1) (n - k)) * hB
@@ -960,8 +957,7 @@ theorem shiftedJacobi_degree_add_one_beta_sub_one (n : ℕ) (α β : ℝ) :
         have hfirst := succ_mul_ringChoose_same (n + α) (n - (k + 1))
         have hsecond := succ_mul_choose_succ_add (n + α + β) k
         have hpascal := Ring.choose_succ_succ (n + α) (n - (k + 1))
-        rw [show n - (k + 1) + 1 = n - k by lia] at hfirst
-        rw [Nat.cast_sub hk] at hfirst
+        rw [show n - (k + 1) + 1 = n - k by lia, Nat.cast_sub hk] at hfirst
         norm_num only [Nat.cast_add, Nat.cast_one, pow_succ] at hfirst hsecond ⊢
         have htop : (n : ℝ) + 1 + α = n + α + 1 := by ring
         have hsecondTop :
@@ -1147,8 +1143,7 @@ theorem shiftedJacobi_recurrence_raw (n : ℕ) (α β : ℝ)
       have hcoeffX :
           (X * shiftedJacobi n α β).coeff k =
             (shiftedJacobi n α β).coeff (k - 1) := by
-        rw [show k = k - 1 + 1 by lia, coeff_X_mul]
-        rw [Nat.add_sub_cancel]
+        rw [show k = k - 1 + 1 by lia, coeff_X_mul, Nat.add_sub_cancel]
       rw [hcoeffX]
       rw [Nat.sub_add_cancel hkpos] at hwithin
       norm_num only [Nat.cast_sub hkpos] at hwithin
@@ -1210,8 +1205,7 @@ theorem shiftedJacobi_recurrence_raw (n : ℕ) (α β : ℝ)
         have hcoeffX :
             (X * shiftedJacobi n α β).coeff k =
               (shiftedJacobi n α β).coeff (k - 1) := by
-          rw [show k = k - 1 + 1 by lia, coeff_X_mul]
-          rw [Nat.add_sub_cancel]
+          rw [show k = k - 1 + 1 by lia, coeff_X_mul, Nat.add_sub_cancel]
         rw [hcoeffX]
         simp [coeff_shiftedJacobi, Nat.not_le.mpr hklarge,
           Nat.not_le.mpr (by lia : n < k), Nat.not_le.mpr (by lia : n < k - 1),

@@ -70,8 +70,7 @@ theorem complexifyMv_realGlue
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro α _hα
-  rw [map_sum]
-  rw [MvPolynomial.support_map_of_injective _ Complex.ofRealHom.injective]
+  rw [map_sum, MvPolynomial.support_map_of_injective _ Complex.ofRealHom.injective]
   apply Finset.sum_congr rfl
   intro γ _hγ
   rw [MvPolynomial.map_monomial]

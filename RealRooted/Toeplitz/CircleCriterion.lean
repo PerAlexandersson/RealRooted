@@ -230,8 +230,7 @@ private lemma coeff_skew_mul_invert (S g : ℝ[T;T⁻¹]) :
   simp only [neg_zero] at hi
   rw [← hi]
   simp only [map_mul, map_sub, LaurentPolynomial.invert_T, neg_neg]
-  rw [LaurentPolynomial.involutive_invert g]
-  rw [AddMonoidAlgebra.coeff_mul_apply_right]
+  rw [LaurentPolynomial.involutive_invert g, AddMonoidAlgebra.coeff_mul_apply_right]
   simp only [mul_sub, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
     LaurentPolynomial.T, AddMonoidAlgebra.coeff_mul_single_apply,
     LaurentPolynomial.invert_apply, mul_one]
@@ -379,8 +378,7 @@ private lemma symbol_mul_coeff_succ (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;
   have hr := congrArg (fun p : ℝ[X] => p.eval x) (row_succ b m)
   simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_X, Finsupp.sum,
     Polynomial.eval_finsetSum, apply_ite, Polynomial.eval_C, Polynomial.eval_zero] at hr
-  rw [show (m : ℤ) + 1 + 1 = (m : ℤ) + 2 by lia]
-  rw [hr]
+  rw [show (m : ℤ) + 1 + 1 = (m : ℤ) + 2 by lia, hr]
   simp only [Finsupp.sum]
   ring
 

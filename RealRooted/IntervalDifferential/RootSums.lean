@@ -58,8 +58,7 @@ private theorem zigzagRootProduct_derivative (roots : List ℝ) :
     change ((X - C r) * zigzagRootProduct roots).derivative =
       zigzagRootProduct roots +
         ((zigzagRootCofactors roots).map (fun p => (X - C r) * p)).sum
-    rw [derivative_mul, derivative_X_sub_C, one_mul]
-    rw [ih, List.sum_map_mul_left]
+    rw [derivative_mul, derivative_X_sub_C, one_mul, ih, List.sum_map_mul_left]
     simp only [List.map_id']
 
 /-- Laguerre's identity for a product of real linear factors. -/

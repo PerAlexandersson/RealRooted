@@ -332,8 +332,7 @@ theorem comparisonBottomInsertionCore_cons_cons
     rw [show (a :: b :: w).length - ((comparisonBottomSupport (b :: w)).card + 1) =
         (b :: w).length - (comparisonBottomSupport (b :: w)).card by
           exact Nat.succ_sub_succ_eq_sub _ _]
-    rw [comparisonBottomMonomial_cons_cons hnodup, ite_eq_right hab]
-    rw [Finset.sum_insert hbnot]
+    rw [comparisonBottomMonomial_cons_cons hnodup, ite_eq_right hab, Finset.sum_insert hbnot]
     simp only [Finset.erase_insert_eq_erase]
     rw [Finset.erase_eq_of_notMem hbnot]
     have hsum :
@@ -349,8 +348,7 @@ theorem comparisonBottomInsertionCore_cons_cons
       apply Finset.sum_congr rfl
       intro x hx
       have hbx : b ≠ x := fun h => hbnot (h ▸ hx)
-      rw [Finset.erase_insert_of_ne hbx]
-      rw [MvPolynomial.finsetMonomial_insert]
+      rw [Finset.erase_insert_of_ne hbx, MvPolynomial.finsetMonomial_insert]
       exact fun hbErase => hbnot (Finset.mem_of_mem_erase hbErase)
     rw [hsum, comparisonBottomMonomial]
     ring

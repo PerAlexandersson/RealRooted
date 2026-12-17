@@ -219,8 +219,7 @@ theorem natDegree_descentPolynomial_lt {n : ℕ} (hn : 0 < n) (k : ℕ) :
   apply natDegree_sum_le_of_forall_le
   intro σ _
   split
-  · rw [natDegree_X_pow]
-    rw [descents_eq_card]
+  · rw [natDegree_X_pow, descents_eq_card]
     exact (card_filter_le _ _).trans_eq (by simp)
   · simp
 

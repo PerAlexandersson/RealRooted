@@ -400,8 +400,7 @@ theorem snakeCoverEdge_takePrefix_succ_shift_iff
 theorem snakeCoverEdge_lt {w : SnakeWord} {a b : ℕ}
     (hcover : snakeCoverEdge w a b = true) :
     a < b := by
-  rw [snakeCoverEdge] at hcover
-  rw [Bool.or_eq_true] at hcover
+  rw [snakeCoverEdge, Bool.or_eq_true] at hcover
   rcases hcover with hchain | hcross
   · rw [Bool.and_eq_true] at hchain
     rcases hchain with ⟨hnext, _hbound⟩

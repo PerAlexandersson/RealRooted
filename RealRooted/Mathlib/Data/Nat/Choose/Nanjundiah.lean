@@ -57,8 +57,7 @@ theorem weighted_vandermonde
         ext j
         simp only [Finset.mem_Icc, Finset.mem_Ico]
         lia
-      rw [hIcc, Finset.sum_Ico_eq_sum_range]
-      rw [show n + 1 - r = n - r + 1 by lia]
+      rw [hIcc, Finset.sum_Ico_eq_sum_range, show n + 1 - r = n - r + 1 by lia]
       apply Finset.sum_congr rfl
       intro s hs
       congr 2

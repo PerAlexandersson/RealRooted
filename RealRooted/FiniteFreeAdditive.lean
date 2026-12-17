@@ -256,8 +256,7 @@ theorem coeff_finiteFreeAdditiveOddLift_two_mul_add_two (p : ℝ[X]) (n : ℕ) :
 /-- The odd lift preserves coefficients in odd degree. -/
 theorem coeff_finiteFreeAdditiveOddLift_two_mul_add_one (p : ℝ[X]) (n : ℕ) :
     (finiteFreeAdditiveOddLift p).coeff (2 * n + 1) = p.coeff n := by
-  rw [finiteFreeAdditiveOddLift]
-  rw [show 2 * n + 1 = 2 * n + 1 by rfl, Polynomial.coeff_X_mul]
+  rw [finiteFreeAdditiveOddLift, show 2 * n + 1 = 2 * n + 1 by rfl, Polynomial.coeff_X_mul]
   exact coeff_finiteFreeAdditiveEvenLift_two_mul p n
 
 /-- An odd raw deficit forces a vanishing finite-free additive-convolution

@@ -97,8 +97,7 @@ theorem cubicDiscr_neg_iff_critical_value
     (hvalue : y = t ^ 3 + p * t ^ 2 + q * t + r) :
     cubicDiscr (C (1 : ℝ) * X ^ 3 + C p * X ^ 2 + C q * X + C r) < 0 ↔
       0 < y * (27 * y + 4 * (3 * t + p) ^ 3) := by
-  rw [cubicDiscr_of_coeffs_of_deriv_eq_zero _ _ _ _ hcrit]
-  rw [← hvalue]
+  rw [cubicDiscr_of_coeffs_of_deriv_eq_zero _ _ _ _ hcrit, ← hvalue]
   rw [show
       -27 * y ^ 2 - 4 * y * (3 * t + p) ^ 3 =
         -(y * (27 * y + 4 * (3 * t + p) ^ 3)) by ring]

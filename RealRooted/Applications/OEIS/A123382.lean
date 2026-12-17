@@ -234,8 +234,7 @@ theorem fallingFactorialTransform_A123382 (n : ℕ) :
   | more n h0 h1 =>
       rw [recurrence, fallingFactorialTransform_C_mul,
         transform_step n (natDegree_A123382_le (n + 1)) (natDegree_A123382_le n), h0, h1]
-      rw [← model_recurrence]
-      rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ (by positivity), C_1, one_mul]
+      rw [← model_recurrence, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (by positivity), C_1, one_mul]
 
 private theorem factorialRow_properties (n : ℕ) :
     (factorialRow n).natDegree = n ∧ IsPFPolynomial (factorialRow n) ∧

@@ -189,8 +189,7 @@ theorem jacobiBetaOneLogFunctional_eq_integral {α : ℝ} (hα : -1 < α)
       apply intervalIntegral.integral_congr_uIoo
       intro x hx
       dsimp only
-      rw [eval_monomial]
-      rw [Real.rpow_add (by simpa using hx.1), Real.rpow_natCast]
+      rw [eval_monomial, Real.rpow_add (by simpa using hx.1), Real.rpow_natCast]
       ring
 
 theorem integral_rpow_mul_one_sub_zero_one {α : ℝ}

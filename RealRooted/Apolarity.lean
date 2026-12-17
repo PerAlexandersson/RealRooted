@@ -79,8 +79,7 @@ private lemma neg_one_pow_sub_eq_mul {R : Type*} [CommRing R]
     (-1 : R) ^ (n - k) = (-1 : R) ^ n * (-1 : R) ^ k := by
   conv_rhs =>
     rw [← Nat.sub_add_cancel hk, pow_add]
-  rw [mul_assoc]
-  rw [neg_one_pow_mul_self, mul_one]
+  rw [mul_assoc, neg_one_pow_mul_self, mul_one]
 
 /-- Swapping the two arguments in the apolar pairing introduces the usual
 degree-`n` sign. -/
@@ -97,9 +96,7 @@ theorem apolarPairing_comm_sign {R : Type*} [CommRing R]
   intro k hk
   have hk_le : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
   have hsub : n - (n - k) = k := Nat.sub_sub_self hk_le
-  rw [Nat.add_sub_cancel, hsub]
-  rw [Nat.choose_symm hk_le]
-  rw [neg_one_pow_sub_eq_mul (R := R) hk_le]
+  rw [Nat.add_sub_cancel, hsub, Nat.choose_symm hk_le, neg_one_pow_sub_eq_mul (R := R) hk_le]
   ring_nf
 
 /-- Two polynomials are apolar in degree `n` if their finite apolar pairing
@@ -551,8 +548,7 @@ theorem exists_binomialLift_eq {n : Nat} (Q : ℂ[X]) (hQ : Q.natDegree ≤ n) :
   ext k
   rw [coeff_binomialLift]
   by_cases hk : k ≤ n
-  · rw [ite_eq_left hk, Polynomial.finsetSum_coeff]
-    rw [Finset.sum_eq_single k]
+  · rw [ite_eq_left hk, Polynomial.finsetSum_coeff, Finset.sum_eq_single k]
     · simp only [coeff_monomial_same]
       rw [mul_div_cancel₀ _ (Nat.cast_choose_ne_zero (R := ℂ) hk)]
     · intro b _ hbk
@@ -824,8 +820,7 @@ theorem polarDeriv_natDegree {n : Nat} {c : ℂ} {r : ℝ} {ζ : ℂ}
         (Polynomial.splits_iff_card_roots.mp (IsAlgClosed.splits A)).trans hA
       have h_avg : A.roots.sum / (A.roots.card : ℂ) ∈ Metric.closedBall c r := by
         apply multiset_avg_mem_closedBall
-        · rw [ ← Multiset.card_pos ]
-          rw [hcard]
+        · rw [ ← Multiset.card_pos , hcard]
           linarith
         · exact fun z hz => hAroots z <| Polynomial.isRoot_of_mem_roots hz
       rw [← h, mul_div_assoc, hcard] at h_avg

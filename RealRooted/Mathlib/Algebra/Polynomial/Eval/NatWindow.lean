@@ -80,8 +80,7 @@ theorem eq_zero_of_sum_choose_eq_zero_on_window
       intro j _
       change (v j / (j.factorial : ℝ)) *
         (descPochhammer ℝ j).eval (N₀ + t : ℝ) = _
-      rw [← Nat.cast_add]
-      rw [descPochhammer_eval_eq_descFactorial]
+      rw [← Nat.cast_add, descPochhammer_eval_eq_descFactorial]
       rw [Nat.descFactorial_eq_factorial_mul_choose]
       field_simp [Nat.factorial_ne_zero]
       rw [Nat.cast_mul]

@@ -306,8 +306,7 @@ theorem exponentialSubstitution_coeff_kernel_X (P : PowerSeries ℝ) :
   intro k
   rw [PowerSeries.coeff_mk, exponentialKernel_X, PowerSeries.coeff_rescale,
     PowerSeries.coeff_exp]
-  rw [rat_factorial_inv]
-  rw [mul_comm, Polynomial.linearMap_C_mul]
+  rw [rat_factorial_inv, mul_comm, Polynomial.linearMap_C_mul]
   change C ((k.factorial : ℝ)⁻¹) *
     basisTransform (exponentialKernelRow P) (X ^ k) = _
   rw [basisTransform_X_pow, exponentialKernelRow, factorialCoeff,

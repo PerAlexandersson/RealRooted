@@ -965,8 +965,7 @@ private lemma bmL_eq_Lam (n j : ℕ) (hj : j ≤ n) :
         ((n.choose (j-1) : ℕ) : ℝ) * ((n:ℝ) - j + 1) := by
       have := congrArg (fun x : ℕ => (x : ℝ)) (Nat.choose_succ_right_eq n (j-1))
       simp only [Nat.cast_mul] at this
-      rw [Nat.cast_sub (by lia), show j - 1 + 1 = j by lia] at this
-      rw [Nat.cast_sub (by lia)] at this
+      rw [Nat.cast_sub (by lia), show j - 1 + 1 = j by lia, Nat.cast_sub (by lia)] at this
       push_cast at this; linarith
     have hj1 : (0:ℝ) < (j:ℝ) + 1 := by positivity
     have hj2 : (0:ℝ) < (n:ℝ) - j + 1 := by
@@ -1550,8 +1549,7 @@ private lemma gc_rec (n k s : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
       push_cast [Nat.cast_sub h] at this
       linarith
     · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by lia)]; simp
-  rw [P3, P1, P2]
-  rw [← hmr]
+  rw [P3, P1, P2, ← hmr]
   have hs2 : (0:ℝ) < (s:ℝ) + 2 := by positivity
   have key : ((s:ℝ) + 2) * ((((m:ℝ) + 1) * (p * z - p' * y)) -
       ((2 * (m:ℝ) + 1) * (p * (y + z)) + (((n:ℝ) + 3 - ((m:ℝ) + 1)) * (p' * (x + y)))
@@ -1611,8 +1609,7 @@ private lemma Ypoly_eval (n k : ℕ) (hk : k ≤ n) (w : ℝ) (hw : w ≠ 0) :
     (Ypoly n k).eval w = w ^ (n - 1) * (Gpoly n k).eval ((w - 1) / w) := by
   unfold Ypoly Qpoly Gpoly
   simp only [eval_mul, eval_pow, eval_X, eval_finsetSum, eval_C, eval_sub, eval_one]
-  rw [Finset.mul_sum, Finset.mul_sum]
-  rw [← Finset.sum_range_add_sum_Ico _ (show n - k ≤ n + 1 by lia)]
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_range_add_sum_Ico _ (show n - k ≤ n + 1 by lia)]
   rw [Finset.sum_eq_zero (s := Finset.Ico (n - k) (n + 1)) (fun s hs => by
     rw [gc_eq_zero n k s (Finset.mem_Ico.1 hs).1]; simp), add_zero]
   refine Finset.sum_congr rfl fun s hs => ?_
@@ -1640,8 +1637,7 @@ private lemma Qpoly_natDegree (n k : ℕ) : (Qpoly n k).natDegree ≤ n - 1 - k 
 private lemma Qpoly_coeff_top (n k : ℕ) (hk : k < n) :
     (Qpoly n k).coeff (n - 1 - k) = (Gpoly n k).eval 1 := by
   unfold Qpoly Gpoly
-  rw [finsetSum_coeff, eval_finsetSum]
-  rw [← Finset.sum_range_add_sum_Ico _ (show n - k ≤ n + 1 by lia)]
+  rw [finsetSum_coeff, eval_finsetSum, ← Finset.sum_range_add_sum_Ico _ (show n - k ≤ n + 1 by lia)]
   rw [Finset.sum_eq_zero (s := Finset.Ico (n - k) (n + 1)) (fun s hs => by
     rw [gc_eq_zero n k s (Finset.mem_Ico.1 hs).1]; simp), add_zero]
   refine Finset.sum_congr rfl fun s hs => ?_
@@ -2153,8 +2149,7 @@ private lemma R_lt (n : ℕ) (hn : 36 ≤ n) (U : Finset ℝ) (hU : ZeroSet n U)
   rcases Nat.eq_or_lt_of_le hkn with rfl | hkn'
   · rw [hRn]; linarith
   rcases Nat.eq_or_lt_of_le hk1 with rfl | hk1'
-  · rw [Rpoly_one_eval n (by lia)]
-    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+  · rw [Rpoly_one_eval n (by lia), div_lt_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
   rcases Nat.eq_or_lt_of_le hk1' with rfl | hk2
   · exact R_two_lt n hn u hu0 hu1

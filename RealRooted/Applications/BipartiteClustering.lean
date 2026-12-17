@@ -180,8 +180,7 @@ private lemma reflectedReciprocal_eq (p : ℝ[X]) :
   have hdeg : (p.comp (-X)).natDegree = p.natDegree := by
     simp [Polynomial.natDegree_comp]
   unfold RealRooted.reflectedReciprocal Polynomial.reverse
-  rw [hdeg, Polynomial.reflect_comp_neg_X_of_natDegree_le le_rfl]
-  rw [← mul_assoc, ← map_mul]
+  rw [hdeg, Polynomial.reflect_comp_neg_X_of_natDegree_le le_rfl, ← mul_assoc, ← map_mul]
   have hsign : (-1 : ℝ) ^ p.natDegree * (-1) ^ p.natDegree = 1 := by
     rw [← mul_pow]
     norm_num

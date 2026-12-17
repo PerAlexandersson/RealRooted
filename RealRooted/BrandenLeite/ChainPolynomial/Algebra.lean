@@ -55,8 +55,7 @@ theorem chainPolynomial_congr_le
           congr 1
           apply Finset.sum_congr rfl
           intro k _
-          rw [hAB (n + 1) (le_refl _) k (Nat.le_of_lt k.isLt)]
-          rw [ih k k.isLt]
+          rw [hAB (n + 1) (le_refl _) k (Nat.le_of_lt k.isLt), ih k k.isLt]
           intro i hi j hji
           exact hAB i
             ((hi.trans (Nat.le_of_lt_succ k.isLt)).trans (Nat.le_succ n)) j hji

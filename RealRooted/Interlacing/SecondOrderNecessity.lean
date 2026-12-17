@@ -68,8 +68,7 @@ theorem secondOrderRayOperator_upper_test_factor
       change secondOrderRayOperator a b c d f (X * h ^ (n + 2)) = _
       rw [secondOrderRayOperator_eq_formula, hp₂, hp₁]
       simp only [secondOrderUpperResidual]
-      rw [show t / (n + 2 : ℝ) = e by rfl]
-      rw [show 1 + C e * X = h by rfl]
+      rw [show t / (n + 2 : ℝ) = e by rfl, show 1 + C e * X = h by rfl]
       simp
       simp only [map_ofNat]
       ring
@@ -95,9 +94,7 @@ theorem secondOrderRayOperator_upper_test_factor
       change secondOrderRayOperator a b c d f (X ^ (k + 2) * h ^ (n + 2)) = _
       rw [secondOrderRayOperator_eq_formula, hp₂, hp₁]
       simp only [secondOrderUpperResidual]
-      rw [show (n + 2 : ℝ) = N by rfl]
-      rw [show t / N = e by rfl]
-      rw [show 1 + C e * X = h by rfl]
+      rw [show (n + 2 : ℝ) = N by rfl, show t / N = e by rfl, show 1 + C e * X = h by rfl]
       rw [show ((k + 1).succ : ℝ) = M by dsimp [M]; norm_cast]
       simp
       simp only [pow_succ]
@@ -618,8 +615,7 @@ private theorem secondOrderLowerPerturbedCubic_degree_and_signVariations
     rw [leadingCoeff, hpdeg]
     rwa [hpcoeff3]
   have hnext : 0 < p.nextCoeff := by
-    rw [nextCoeff_of_natDegree_pos (hpdeg.symm ▸ by norm_num), hpdeg]
-    rw [hpcoeff2]
+    rw [nextCoeff_of_natDegree_pos (hpdeg.symm ▸ by norm_num), hpdeg, hpcoeff2]
     exact mul_pos hb (by linarith)
   refine ⟨hpdeg, ?_⟩
   rw [← signVariations_eraseLead (P := p) (by
@@ -947,8 +943,7 @@ private theorem exists_secondOrder_lower_shift_data
         2 * b * f * (M - 1) * (a - M * k) / (M * k * (d + k)) := by
       dsimp [h, r, u]
       field_simp [hb.ne', hk.ne', ne_of_gt hM]
-    rw [hfirst]
-    rw [hhalf]
+    rw [hfirst, hhalf]
     field_simp [hk.ne', ne_of_gt hM, (show d + k ≠ 0 by positivity)]
     ring
   have hquad : a - b * r + d * M = b * (2 * u - h) := by

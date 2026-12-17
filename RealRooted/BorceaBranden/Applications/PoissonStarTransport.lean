@@ -185,8 +185,7 @@ theorem nextCoeff_starC {c : ℝ} {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
         f.nextCoeff * g.leadingCoeff + f.leadingCoeff * g.nextCoeff := by
     simp only [starCTerm, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
       map_one, Function.iterate_zero_apply, one_mul]
-    rw [← nextCoeff_mul_of_ne_zero hf hg, nextCoeff, natDegree_mul hf hg]
-    rw [hd]
+    rw [← nextCoeff_mul_of_ne_zero hf hg, nextCoeff, natDegree_mul hf hg, hd]
     have hne : d.succ + g.natDegree ≠ 0 := by lia
     simp only [hne, ite_false]
   rw [hprod]

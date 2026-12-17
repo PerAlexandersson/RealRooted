@@ -219,8 +219,7 @@ theorem transformedPolynomial_cubic
   intro n hn
   have hbase : transformedPolynomial Γ 1 = 1 := by
     simp [transformedPolynomial, hone, RealRooted.gammaTransform]
-  rw [transformedPolynomial, hrec hn]
-  rw [gammaTransform_add, gammaTransform_add]
+  rw [transformedPolynomial, hrec hn, gammaTransform_add, gammaTransform_add]
   have hprev : (Γ (n - 1)).natDegree ≤ (n - 2) / 2 := by
     simpa [show n - 1 - 1 = n - 2 by lia] using hdeg (n - 1)
   have hshift := gammaTransform_succ_of_natDegree_le (n - 2) (Γ (n - 1)) hprev
@@ -236,9 +235,7 @@ theorem transformedPolynomial_cubic
       gammaTransform (n - 2) (Γ (n - 1)) := by
     unfold transformedPolynomial
     rw [show n - 1 - 1 = n - 2 by lia]
-  rw [hshift']
-  rw [hquad, hcube]
-  rw [hprevpoly]
+  rw [hshift', hquad, hcube, hprevpoly]
   ring
 
 /-- The descent-polynomial cubic follows once the separate gamma-polynomial cubic is supplied.

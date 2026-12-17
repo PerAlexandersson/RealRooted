@@ -24,8 +24,7 @@ namespace RealRooted
 theorem thresholdBell_derivative_add {j : ℕ} (hj : 2 ≤ j) (m : ℕ) :
     (thresholdBell j (m + j)).derivative = ∑ r ∈ range (m + 1),
       C ((m + j).choose (j + r) : ℝ) * thresholdBell j (m - r) := by
-  rw [thresholdBell_derivative hj]
-  rw [show m + j + 1 = j + (m + 1) by lia, sum_range_add]
+  rw [thresholdBell_derivative hj, show m + j + 1 = j + (m + 1) by lia, sum_range_add]
   have hz : (∑ h ∈ range j,
       C (if j ≤ h then ((m + j).choose h : ℝ) else 0) *
         thresholdBell j (m + j - h)) = 0 := by

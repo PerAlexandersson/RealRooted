@@ -359,8 +359,7 @@ private theorem derivativeTransport_sum_succ {R : Type*} [CommRing R]
               abel
     _ = ∑ j ∈ Finset.range (r + 2),
         derivativeTransportCoeff N A B (r + 1) j * H j := by
-      rw [hnextSum]
-      rw [derivativeTransportCoeff_succ_zero]
+      rw [hnextSum, derivativeTransportCoeff_succ_zero]
       change D 0 * H 0 + _ = D 0 * H 0 + _
       congr 1
       apply Finset.sum_congr rfl

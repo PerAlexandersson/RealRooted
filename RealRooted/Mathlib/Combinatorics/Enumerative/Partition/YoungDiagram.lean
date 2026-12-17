@@ -25,8 +25,7 @@ theorem le_card_parts_of_mem_conjugate_parts {N : ℕ} (mu : N.Partition)
   let Y := YoungDiagram.ofPartition mu
   have hk' : k ∈ (Y.transpose.rowLens : Multiset ℕ) := by
     simpa only [conjugate, YoungDiagram.toPartition, Y] using hk
-  rw [Multiset.mem_coe] at hk'
-  rw [YoungDiagram.rowLens] at hk'
+  rw [Multiset.mem_coe, YoungDiagram.rowLens] at hk'
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp hk'
   rw [YoungDiagram.rowLen_transpose]
   calc

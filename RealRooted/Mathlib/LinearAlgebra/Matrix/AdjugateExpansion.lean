@@ -123,7 +123,6 @@ theorem matPolyEquiv_adjugate_charmatrix_eq_evalQuotient
       rfl
     _ = (rootsProduct roots).map (algebraMap R (Matrix n n R)) := by rw [hchar]
     _ = evalQuotient M roots * (X - C M) := by
-      rw [evalQuotient_mul_X_sub_C]
-      rw [← hchar, Matrix.aeval_self_charpoly, C_0, sub_zero]
+      rw [evalQuotient_mul_X_sub_C, ← hchar, Matrix.aeval_self_charpoly, C_0, sub_zero]
 
 end Matrix

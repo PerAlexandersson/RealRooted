@@ -287,8 +287,7 @@ theorem eq_sum_msymm [Fintype σ] [DecidableEq σ]
         msymmCoeff P (Nat.Partition.ofSym s) by
       classical
       simp]
-    rw [msymmCoeff_eq_coeff hP s]
-    rw [Finsupp.toMultiset_toFinsupp]
+    rw [msymmCoeff_eq_coeff hP s, Finsupp.toMultiset_toFinsupp]
   · have coeff_eq_zero (Q : MvPolynomial σ R) (hQ : Q.IsHomogeneous n) : Q.coeff d = 0 := by
       by_contra hcoeff
       apply hd
@@ -299,7 +298,6 @@ theorem eq_sum_msymm [Fintype σ] [DecidableEq σ]
     symm
     apply Finset.sum_eq_zero
     intro mu _
-    rw [coeff_smul]
-    rw [coeff_eq_zero _ (isHomogeneous_msymm mu), smul_eq_mul, mul_zero]
+    rw [coeff_smul, coeff_eq_zero _ (isHomogeneous_msymm mu), smul_eq_mul, mul_zero]
 
 end MvPolynomial

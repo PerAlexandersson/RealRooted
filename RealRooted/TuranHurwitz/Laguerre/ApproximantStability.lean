@@ -30,8 +30,7 @@ theorem coeff_iterate_derivative_of_factorial_coeff {P : ℕ → ℝ[X]} {f : �
     exact_mod_cast (by simpa only [Nat.add_comm] using h :
       r.factorial * (r + m).descFactorial m = (m + r).factorial)
   apply (eq_div_iff (by exact_mod_cast Nat.factorial_ne_zero r)).mpr
-  rw [coeff_iterate_derivative, nsmul_eq_mul, hP, ← hfac]
-  rw [Nat.add_comm r m]
+  rw [coeff_iterate_derivative, nsmul_eq_mul, hP, ← hfac, Nat.add_comm r m]
   ring
 
 /-- Pairing the derivative with its reflection gives the signed Turán evaluation. -/

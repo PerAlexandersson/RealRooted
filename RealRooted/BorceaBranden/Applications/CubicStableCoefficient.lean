@@ -140,8 +140,7 @@ private theorem coeff_binomial_product (m : ℕ) :
   have hc := congrArg (C : ℝ →+* ℝ[X]) hsign
   simp only [map_mul] at hc
   simp only [C_eq_natCast]
-  rw [pow_mul, pow_two]
-  rw [← hc]
+  rw [pow_mul, pow_two, ← hc]
   ring
 
 private def joukowskiPolynomial (n : ℕ) (B : ℝ[X]) : MvPolynomial (Option Unit) ℝ :=

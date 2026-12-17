@@ -355,8 +355,7 @@ private theorem iLowering_fixed_second_coordinate (m : ℕ) (b c d r z : ℝ)
     (by simp [rightTerm]) (by simp [rightTerm, htop])
   change (∑ i ∈ Finset.range (m + 1), leftTerm i) -
       ∑ i ∈ Finset.range (m + 1), rightTerm i = _
-  rw [hleft, hright, ← Finset.sum_sub_distrib]
-  rw [Finset.mul_sum]
+  rw [hleft, hright, ← Finset.sum_sub_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
   simp only [leftTerm, rightTerm, appellLeftOperatorCoefficient,
@@ -393,8 +392,7 @@ private theorem jLowering_fixed_first_coordinate (m : ℕ) (b c d r z : ℝ)
     (by simp [rightTerm]) (by simp [rightTerm, htop])
   change (∑ j ∈ Finset.range (m + 1), leftTerm j) -
       ∑ j ∈ Finset.range (m + 1), rightTerm j = _
-  rw [hleft, hright, ← Finset.sum_sub_distrib]
-  rw [Finset.mul_sum]
+  rw [hleft, hright, ← Finset.sum_sub_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
   simp only [leftTerm, rightTerm, appellRightOperatorCoefficient,
@@ -455,8 +453,7 @@ private theorem eval_jacobiDifferentialOperator_appellJacobiKernel
               (jacobiBernstein i (j - 1)).eval r -
             (((i + j : ℕ) : ℝ) * ((i + j : ℕ) + c + d - 1)) *
               (jacobiBernstein i j).eval r) := by
-  rw [jacobiDifferentialOperator_appellJacobiKernel]
-  rw [eval_finsetSum]
+  rw [jacobiDifferentialOperator_appellJacobiKernel, eval_finsetSum]
   apply Finset.sum_congr rfl
   intro i _
   rw [eval_finsetSum]

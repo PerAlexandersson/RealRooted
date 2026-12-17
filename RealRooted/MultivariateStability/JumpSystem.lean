@@ -189,8 +189,7 @@ theorem Stable.weightedHomogeneousComponent {p : MvPolynomial (Fin n) ℝ} (hp :
   have hstable (t : ℝ) (ht : 0 < t) : MvUpperHalfPlaneStable (H t) := by
     intro z hz h
     have heq := weighted_sum_rescale p w m hmin t ht z
-    rw [← heval] at heq
-    rw [h, mul_zero] at heq
+    rw [← heval, h, mul_zero] at heq
     refine hp _ (fun j => ?_) heq.symm
     rw [← Complex.ofReal_zpow, Complex.im_ofReal_mul]
     exact mul_pos (zpow_pos ht _) (hz j)
@@ -344,8 +343,7 @@ lemma coeff_invert {p : MvPolynomial (Fin n) ℝ} {j : Fin n} {D : ℕ}
     · rintro ⟨he, rfl⟩
       exact update_update_reflect he
   by_cases he : e j ≤ D
-  · rw [ite_eq_left he]
-    rw [Finset.sum_congr rfl (fun d hd => by rw [if_congr (key d hd) rfl rfl])]
+  · rw [ite_eq_left he, Finset.sum_congr rfl (fun d hd => by rw [if_congr (key d hd) rfl rfl])]
     simp only [he, true_and]
     rw [Finset.sum_ite_eq]
     split_ifs with hmem
@@ -353,8 +351,7 @@ lemma coeff_invert {p : MvPolynomial (Fin n) ℝ} {j : Fin n} {D : ℕ}
     · rw [notMem_support_iff.mp hmem, mul_zero]
   · rw [ite_eq_right he]
     refine Finset.sum_eq_zero fun d hd => ?_
-    rw [ite_eq_right]
-    rw [key d hd]
+    rw [ite_eq_right, key d hd]
     exact fun h => he h.1
 
 lemma mem_support_invert {p : MvPolynomial (Fin n) ℝ} {j : Fin n} {D : ℕ}

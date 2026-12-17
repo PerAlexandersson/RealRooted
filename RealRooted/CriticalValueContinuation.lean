@@ -58,8 +58,7 @@ theorem Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff
     (hcoeff : ∀ i : ℕ, Continuous fun u => (p u).coeff i) :
     ∀ᶠ u in 𝓝 t, (p u).natDegree = D := by
   have htop : (p t).coeff D ≠ 0 := by
-    rw [← hdegree]
-    rw [Polynomial.coeff_natDegree]
+    rw [← hdegree, Polynomial.coeff_natDegree]
     exact Polynomial.leadingCoeff_ne_zero.mpr hp0
   filter_upwards [(hcoeff D).continuousAt.eventually_ne htop] with u hu
   apply le_antisymm (hle u)

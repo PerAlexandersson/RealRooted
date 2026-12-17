@@ -200,8 +200,7 @@ lemma aligned_of_triangle_eq {u : ℂ} {v : ι → ℂ} {s : Finset ι}
   have hu_norm_ne_zero : ‖u‖ ≠ 0 := norm_ne_zero_iff.mpr h_ne
   have hvi_norm_ne_zero : ‖v i‖ ≠ 0 := norm_ne_zero_iff.mpr hvi_ne_zero
   have h_aligned := align_each_with_sum h_eq h_sum h_ne i hi
-  rw [smul_eq_mul, smul_eq_mul] at h_aligned
-  rw [mul_comm] at h_aligned
+  rw [smul_eq_mul, smul_eq_mul, mul_comm] at h_aligned
   field_simp [h_aligned, hu_norm_ne_zero, hvi_norm_ne_zero]
   assumption
 

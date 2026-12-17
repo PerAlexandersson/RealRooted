@@ -645,16 +645,14 @@ theorem rescaledBinaryRunDeformation_zero (n : ℕ) (p : ℝ[X]) :
   · rw [coeff_rescaledBinaryRunDeformation_of_le p 0 hk]
     by_cases hk0 : k = 0
     · subst k
-      rw [coeff_binaryRunAnchor_of_le p (Nat.zero_le n)]
-      rw [Finset.sum_eq_single_of_mem 0 (by simp)]
+      rw [coeff_binaryRunAnchor_of_le p (Nat.zero_le n), Finset.sum_eq_single_of_mem 0 (by simp)]
       · simp
       · intro m hm hm0
         simp [coeff_zero_binaryRunPolynomial_of_pos n m
           (Nat.pos_of_ne_zero hm0)]
     · have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
       have hkn : k ≤ n := by lia
-      rw [coeff_binaryRunAnchor_of_le p hkn]
-      rw [Finset.sum_eq_single_of_mem k (by simpa using hkn)]
+      rw [coeff_binaryRunAnchor_of_le p hkn, Finset.sum_eq_single_of_mem k (by simpa using hkn)]
       · rw [coeff_binaryRunPolynomial_self n k hkpos]
         simp
         ring

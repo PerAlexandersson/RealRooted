@@ -704,8 +704,7 @@ theorem quadraticInterlacingPencil_one_positive_crossing_exact_drop
   have hQ0 : quadraticInterlacingPencil F G H 0 = H := by
     simp [quadraticInterlacingPencil]
   have hdrop := Nat.sub_add_cancel hFleH
-  rw [hQ0] at hjump ⊢
-  rw [hR] at hjump ⊢
+  rw [hQ0, hR] at hjump ⊢
   change q.roots.count a ≤ _ at hbudget
   have hmult_eq_drop : q.roots.count a =
       (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by

@@ -153,8 +153,7 @@ private lemma sortedRoots_eq {p : ℝ[X]} {n : ℕ} {s : ℕ → ℝ}
     (h : p.roots = ((List.range n).map s : Multiset ℝ)) :
     sortedRoots p = (List.range n).map s := by
   unfold sortedRoots
-  rw [h, Multiset.coe_sort, List.mergeSort_eq_self]
-  rw [List.pairwise_map]
+  rw [h, Multiset.coe_sort, List.mergeSort_eq_self, List.pairwise_map]
   refine List.pairwise_lt_range.imp_of_mem ?_
   intro a b _ hb hab
   simp only [List.mem_range] at hb

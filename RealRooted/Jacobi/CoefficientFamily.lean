@@ -249,8 +249,7 @@ private lemma jacobiCoefficient_pred_rank_mul {n k : ℕ} {a b : ℝ}
     have hcast := congrArg (fun m : ℕ ↦ (m : ℝ)) hnat0
     rw [hkpred] at hcast
     norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hcast ⊢
-    rw [Nat.cast_sub (show k - 1 ≤ n by lia)] at hcast
-    rw [Nat.cast_sub hk0] at hcast
+    rw [Nat.cast_sub (show k - 1 ≤ n by lia), Nat.cast_sub hk0] at hcast
     norm_num at hcast
     ring_nf at hcast ⊢
     exact hcast.symm

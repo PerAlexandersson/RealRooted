@@ -321,10 +321,8 @@ private lemma reflect_recurrence
     (F := 2) (G := n + 1) (by compute_degree!) (hdeg (n + 1))
   have h3 := reflect_mul (X : ℝ[X]) (P n)
     (F := 3) (G := n) (by simp) (hdeg n)
-  rw [hrec, reflect_add, reflect_add]
-  rw [show n + 3 = 1 + (n + 2) by lia, h1]
-  rw [show 1 + (n + 2) = 2 + (n + 1) by lia, h2]
-  rw [show 2 + (n + 1) = 3 + n by lia, h3]
+  rw [hrec, reflect_add, reflect_add, show n + 3 = 1 + (n + 2) by lia, h1]
+  rw [show 1 + (n + 2) = 2 + (n + 1) by lia, h2, show 2 + (n + 1) = 3 + n by lia, h3]
   rw [reflect_one_two_add_X, reflect_two_neg_one_add_two_X, reflect_three_X]
   ring
 

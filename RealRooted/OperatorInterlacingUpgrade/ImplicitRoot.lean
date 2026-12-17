@@ -76,8 +76,7 @@ theorem finRootPolynomial_shift_eq_sub_mul_div
   rw [finRootPolynomial_eq_prod]
   rw [← Finset.mul_prod_erase (Finset.univ : Finset (Fin n))
     (fun j => X - C ((Function.update r i (r i + s)) j)) (Finset.mem_univ i)]
-  rw [Function.update_self, hrest, ← hq]
-  rw [map_add]
+  rw [Function.update_self, hrest, ← hq, map_add]
   change _ = finRootPolynomial r - C s * q
   rw [← hfactor]
   ring

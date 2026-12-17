@@ -648,8 +648,7 @@ theorem derivative_sub_leadingCoeffRatio_degree_leadingCoeff {p g : ℝ[X]}
     have hgcoeff : g.coeff (p.natDegree + 1) = g.leadingCoeff := by
       rw [← hdeg]
       rfl
-    rw [hgcoeff]
-    rw [show p.coeff p.natDegree = p.leadingCoeff by rfl]
+    rw [hgcoeff, show p.coeff p.natDegree = p.leadingCoeff by rfl]
     change (g.leadingCoeff * ((p.natDegree : ℝ) + 1) -
       beta * p.leadingCoeff) = (p.natDegree : ℝ) * g.leadingCoeff
     dsimp [beta]

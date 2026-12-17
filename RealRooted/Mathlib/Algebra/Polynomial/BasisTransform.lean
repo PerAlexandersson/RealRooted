@@ -71,8 +71,7 @@ theorem basisTransform_add (B : ℕ → R[X]) (p q : R[X]) :
 
 theorem basisTransform_smul (B : ℕ → R[X]) (a : R) (p : R[X]) :
     basisTransform B (a • p) = C a * basisTransform B p := by
-  rw [basisTransform, basisTransform]
-  rw [Polynomial.sum_smul_index]
+  rw [basisTransform, basisTransform, Polynomial.sum_smul_index]
   · simp [Polynomial.sum_def, Finset.mul_sum, mul_assoc]
   · simp
 

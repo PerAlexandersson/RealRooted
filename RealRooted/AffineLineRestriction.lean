@@ -66,8 +66,7 @@ theorem eval_complexify_realAffineLineRestriction {σ : Type*}
         algebraMap ℝ ℂ := by
     ext r
     simp
-  rw [hC]
-  rw [MvPolynomial.eval_map]
+  rw [hC, MvPolynomial.eval_map]
   apply MvPolynomial.eval₂Hom_congr ?_ ?_ rfl
   · ext r
     simp
@@ -78,8 +77,7 @@ theorem eval_complexify_realAffineLineRestriction {σ : Type*}
     (a b : σ → ℝ) (P : MvPolynomial σ ℝ) (t : ℂ) :
     (realAffineLineRestriction a b P).aeval t =
       MvPolynomial.eval (fun i => a i + b i * t) (complexifyMv P) := by
-  rw [Polynomial.aeval_def]
-  rw [← Polynomial.eval_map]
+  rw [Polynomial.aeval_def, ← Polynomial.eval_map]
   exact eval_complexify_realAffineLineRestriction a b P t
 
 /-- The top coefficient of an affine-line restriction of a homogeneous

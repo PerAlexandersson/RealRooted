@@ -155,8 +155,7 @@ theorem isStrictlySimple_of_shortest
     exists_comp_loop_of_mem_vertices_dropLast p₁ hv_in_p1_dropLast
   let p' : Path a b := q.comp p₂
   have h_shorter : p'.length < p.length := by
-    rw [hp, h_p1_split, length_comp, length_comp]
-    rw [length_comp]
+    rw [hp, h_p1_split, length_comp, length_comp, length_comp]
     lia
   exact (not_le.mpr h_shorter) (h_min p')
 

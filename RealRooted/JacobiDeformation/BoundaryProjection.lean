@@ -291,8 +291,7 @@ theorem normalizedJacobiFunctional_appellJacobiKernel_zero
     field_simp [hdRise k]
   rw [Finset.sum_congr rfl hterm]
   have hweight := diagonal_weight_identity m j hjm (c + d) (by linarith) δ
-  rw [← hweight]
-  rw [Finset.mul_sum]
+  rw [← hweight, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k _
   rw [pow_add]

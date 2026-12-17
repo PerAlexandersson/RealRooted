@@ -158,8 +158,7 @@ theorem finiteFreeAdditiveConvolution_evenLift_eq_generalized (n : ℕ) (p q : �
   ext j
   rcases Nat.even_or_odd j with hj | hj
   · rcases hj with ⟨r, rfl⟩
-    rw [show r + r = 2 * r by ring]
-    rw [coeff_finiteFreeAdditiveEvenLift_two_mul]
+    rw [show r + r = 2 * r by ring, coeff_finiteFreeAdditiveEvenLift_two_mul]
     by_cases hr : r ≤ n
     · rw [coeff_finiteFreeAdditiveConvolution_of_le _ _ _ (by lia)]
       rw [show 2 * n - 2 * r = 2 * (n - r) by lia]
@@ -182,8 +181,7 @@ theorem finiteFreeAdditiveConvolution_oddLift_eq_generalized (n : ℕ) (p q : �
   ext j
   rcases Nat.even_or_odd j with hj | hj
   · rcases hj with ⟨r, rfl⟩
-    rw [show r + r = 2 * r by ring]
-    rw [coeff_finiteFreeAdditiveOddLift_of_even _ (even_two_mul r)]
+    rw [show r + r = 2 * r by ring, coeff_finiteFreeAdditiveOddLift_of_even _ (even_two_mul r)]
     exact coeff_finiteFreeAdditiveConvolution_oddLift_odd n r p q
   · rcases hj with ⟨r, rfl⟩
     rw [coeff_finiteFreeAdditiveOddLift_two_mul_add_one]

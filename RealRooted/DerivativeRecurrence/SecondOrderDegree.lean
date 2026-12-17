@@ -26,8 +26,7 @@ lemma second_order_derivative_coeff_succ_succ
     (P (n + 2)).coeff (k + 1) =
       (a * ((k : ℝ) + 1) + 1) * (P (n + 1)).coeff (k + 1) +
         (b n - a * (k : ℝ)) * (P (n + 1)).coeff k + c * (P n).coeff k := by
-  rw [hrec n]
-  rw [coeff_add, Polynomial.coeff_quadratic_derivative_add_linear_mul_succ]
+  rw [hrec n, coeff_add, Polynomial.coeff_quadratic_derivative_add_linear_mul_succ]
   rw [show (C c * X) * P n = C c * (X * P n) by ring]
   simp only [coeff_C_mul, coeff_X_mul]
   ring

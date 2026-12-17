@@ -128,8 +128,7 @@ private theorem strictLowerPart_finiteToeplitz_mul
       finiteToeplitz_apply, finiteToeplitz_apply, ite_eq_left hji.le]
     rw [coeff_positivePartSeries_of_pos _
       (Nat.sub_pos_of_lt (Fin.mk_lt_mk.mp hji)), ite_eq_left hji.le]
-  · rw [Matrix.strictLowerPart_apply_of_not_lt _ hji]
-    rw [finiteToeplitz_apply]
+  · rw [Matrix.strictLowerPart_apply_of_not_lt _ hji, finiteToeplitz_apply]
     by_cases hle : j ≤ i
     · have hij : i = j := le_antisymm (le_of_not_gt hji) hle
       subst j

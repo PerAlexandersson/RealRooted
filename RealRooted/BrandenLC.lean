@@ -656,8 +656,7 @@ private lemma wcat_eq (k : ℕ) :
       have hsym : (2 * (i + 1)).choose i = (2 * (i + 1)).choose (i + 1 + 1) := by
         rw [← Nat.choose_symm (by lia : i ≤ 2 * (i + 1))]
         congr 1; lia
-      rw [(by ring : i + 1 + (i + 1) = 2 * (i + 1)), hsym]
-      rw [← hc]
+      rw [(by ring : i + 1 + (i + 1) = 2 * (i + 1)), hsym, ← hc]
       push_cast
       ring
   · have h1 : ¬ 2 ∣ 2 * j + 1 := by lia

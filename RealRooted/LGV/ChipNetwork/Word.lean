@@ -157,8 +157,7 @@ theorem intervalProduct_word_eq_wordMatrix_take_drop
           lia),
         wordMatrix_append]
       congr 1
-      rw [wordMatrix_singleton]
-      rw [chipMatrixNat_word word (a + n) (by lia)]
+      rw [wordMatrix_singleton, chipMatrixNat_word word (a + n) (by lia)]
       apply congrArg Chip.matrix
       simp
 

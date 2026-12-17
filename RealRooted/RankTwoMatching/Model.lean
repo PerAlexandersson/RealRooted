@@ -70,8 +70,7 @@ private theorem coeff_prod_one_add_C_mul_X {I : Type*}
         if k = A.card then ∏ i ∈ A, c i else 0 := by
     rw [prod_C_mul_X_eq, Polynomial.coeff_C_mul_X_pow]
   simp_rw [hterm]
-  rw [Finset.powersetCard_eq_filter]
-  rw [Finset.sum_filter]
+  rw [Finset.powersetCard_eq_filter, Finset.sum_filter]
   simp only [eq_comm]
 
 /-- The double disjoint-subset weight is the diagonal bivariate coefficient of
@@ -87,8 +86,7 @@ theorem disjointSubsetWeight_eq_diagonal_coeff
           Polynomial.C (1 + Polynomial.C (a i) * Polynomial.X) := by
     simp [normalizedFactor, embedReal, embedRealHom, leftVariable, rightVariable]
     ring
-  rw [Finset.prod_congr rfl fun i _ => hfactor i]
-  rw [Fintype.prod_add]
+  rw [Finset.prod_congr rfl fun i _ => hfactor i, Fintype.prod_add]
   simp only [Polynomial.finsetSum_coeff]
   have houter (B : Finset I) :
       (((∏ i ∈ B, Polynomial.C (Polynomial.C (b i)) * Polynomial.X) *
@@ -152,8 +150,7 @@ private theorem diagonal_coeff_rawFactor_prod_eq_subset_sum
   have hfactor (i : I) : rawFactor (g i) = embedReal (g i) * B + A := by
     simp [rawFactor, A, B]
     ring
-  rw [Finset.prod_congr rfl fun i _ => hfactor i]
-  rw [Fintype.prod_add]
+  rw [Finset.prod_congr rfl fun i _ => hfactor i, Fintype.prod_add]
   simp only [Finset.sum_mul, Polynomial.finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro S _hS

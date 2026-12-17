@@ -167,8 +167,7 @@ private theorem coeff_basisTransform_add_pow_sub_two
   have hchoose_two : k.choose (k - 2) = k.choose 2 := by
     simpa only [show k - (k - 2) = 2 by lia] using
       (Nat.choose_symm (by lia : k - 2 ≤ k)).symm
-  rw [hchoose]
-  rw [hchoose_two]
+  rw [hchoose, hchoose_two]
   simp only [show k - (k - 2) = 2 by lia, show k - (k - 1) = 1 by lia]
   norm_num [Nat.choose_self]
   ring
@@ -327,8 +326,7 @@ private theorem binomialTranslate_inverse (x : ℝ[X]) (f : ℕ → ℝ[X]) (n :
               binomialTranslate (-x) (fun i => f (i + 1)) j :=
         binomialTranslate_succ (-x) f j
       simp_rw [hshift]
-      rw [binomialTranslate_add, binomialTranslate_mul_left]
-      rw [ih f, ih (fun i => f (i + 1))]
+      rw [binomialTranslate_add, binomialTranslate_mul_left, ih f, ih (fun i => f (i + 1))]
       ring
 
 private theorem factorial_mul_appellCoefficient

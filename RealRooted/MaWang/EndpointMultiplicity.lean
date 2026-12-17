@@ -616,8 +616,7 @@ theorem affineEndpointMultiplicity_eq_card_filter (L r n : ℕ) (hL : 0 < L) :
     by_cases hrn : r < n
     · have hiff : j < affineEndpointMultiplicity L r n ↔ L * j < n - r := by
         rw [affineEndpointMultiplicity, ← not_le, ceilDiv_le_iff_le_mul hL, not_le]
-      rw [hiff]
-      rw [Nat.lt_sub_iff_add_lt']
+      rw [hiff, Nat.lt_sub_iff_add_lt']
       constructor
       · rintro ⟨-, hsum⟩
         simpa [mul_comm] using hsum

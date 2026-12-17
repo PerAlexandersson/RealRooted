@@ -54,8 +54,7 @@ theorem finiteSignedLetterWeight_negative (xs ys : List R)
     (i : Fin ys.length) :
     finiteSignedLetterWeight xs ys
       (SignedLetter.negative (p := xs.length) i) = ys.get i := by
-  rw [finiteSignedLetterWeight, SignedLetter.negative, Fin.addCases_left]
-  rw [Fin.rev_rev]
+  rw [finiteSignedLetterWeight, SignedLetter.negative, Fin.addCases_left, Fin.rev_rev]
 
 omit [CommSemiring R] in
 @[simp]
@@ -300,8 +299,7 @@ theorem signedWordEnumerator_extend {q p q' p' : ℕ}
         funext i
         exact Classical.choose_spec (hall' i)
       have hv : v ∈ sourceWords := by
-        rw [mem_signedWords_iff]
-        rw [← isSignedWord_map_iff e hneg, hmap]
+        rw [mem_signedWords_iff, ← isSignedWord_map_iff e hneg, hmap]
         exact mem_signedWords_iff.mp hw
       exact hnot (Finset.mem_map.mpr ⟨v, hv, hmap⟩)
     obtain ⟨i, hi⟩ := hexists

@@ -131,8 +131,7 @@ theorem reflect_chowPolynomial_succ (A : LowerTriangularMatrix R)
   have hPshift : P.reflect (n + 1) = P.reflect n * X := by
     simpa [Nat.add_comm] using
       (reflect_mul P (1 : R[X]) (F := n) (G := 1) hPdegree (by simp))
-  rw [hH, reflect_add, reflect_chowDerangement A]
-  rw [hPshift, hreflectP, hd]
+  rw [hH, reflect_add, reflect_chowDerangement A, hPshift, hreflectP, hd]
   ring
 
 /-- The reflection relation for the Chow polynomial of a lower unitriangular

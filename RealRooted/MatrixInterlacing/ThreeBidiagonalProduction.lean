@@ -52,8 +52,7 @@ def threeBidiagonalSub (d₀ s₀ d₁ s₁ d₂ s₂ : ℕ → R) : ℕ → R
 private lemma lowerBidiagonalFin_mul_zero {n : ℕ} (d s : ℕ → R)
     (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (j : Fin (n + 1)) :
     (lowerBidiagonalFin (n + 1) d s * M) 0 j = d 0 * M 0 j := by
-  rw [Matrix.mul_apply]
-  rw [Finset.sum_eq_single 0]
+  rw [Matrix.mul_apply, Finset.sum_eq_single 0]
   · simp
   · intro k _ hk
     have hval : k.val ≠ 0 := fun h => hk (Fin.ext h)

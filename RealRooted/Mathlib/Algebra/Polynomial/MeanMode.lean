@@ -101,8 +101,7 @@ private lemma derivative_bernPoly_sub (w : ι → ℝ) (s : Finset ι) :
       (1 - X) * ∑ i ∈ s, C (w i ^ 2) * bernPoly w (s.erase i) := by
   rw [bernPoly, derivative_prod_finset, map_sum, sum_mul, mul_sum, ← sum_sub_distrib]
   refine sum_congr rfl fun i hi => ?_
-  rw [← mul_prod_erase s _ hi]
-  rw [derivative_add, derivative_C, derivative_C_mul_X, zero_add]
+  rw [← mul_prod_erase s _ hi, derivative_add, derivative_C, derivative_C_mul_X, zero_add]
   simp only [bernPoly, map_sub, map_one, map_pow]
   ring
 
@@ -114,8 +113,7 @@ private lemma card_mul_bernPoly_sub (w : ι → ℝ) (s : Finset ι) :
     rw [sum_const, nsmul_eq_mul, map_natCast]
   rw [hc, bernPoly, derivative_prod_finset, mul_sum, ← sum_sub_distrib]
   refine sum_congr rfl fun i hi => ?_
-  rw [← mul_prod_erase s _ hi]
-  rw [derivative_add, derivative_C, derivative_C_mul_X, zero_add]
+  rw [← mul_prod_erase s _ hi, derivative_add, derivative_C, derivative_C_mul_X, zero_add]
   simp only [bernPoly, map_sub, map_one]
   ring
 

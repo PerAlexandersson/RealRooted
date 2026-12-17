@@ -237,8 +237,7 @@ theorem weightedSmirnovEnding_succ {m : ℕ}
   by_cases hji : j = i
   · simp [hji]
   · simp only [ite_eq_right hji]
-    rw [weightedSmirnovEnding]
-    rw [← Finset.mul_sum]
+    rw [weightedSmirnovEnding, ← Finset.mul_sum]
 
 /-- Ordered form of the last-letter recurrence: smaller preceding letters
 create no descent and larger preceding letters create one descent. -/
@@ -263,9 +262,7 @@ theorem weightedSmirnovEnding_succ_split {m : ℕ}
     congr 1
     ext j
     simp
-  rw [weightedSmirnovEnding_succ]
-  rw [mul_add, Finset.mul_sum, ← mul_assoc, Finset.mul_sum]
-  rw [hIio, hIoi]
+  rw [weightedSmirnovEnding_succ, mul_add, Finset.mul_sum, ← mul_assoc, Finset.mul_sum, hIio, hIoi]
   rw [← Finset.sum_add_distrib]
   apply Fintype.sum_congr
   intro j

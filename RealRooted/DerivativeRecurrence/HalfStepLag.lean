@@ -269,8 +269,7 @@ theorem natDegree_eq_div (h : HalfStepRows A k c) (m : ℕ) : (A m).natDegree = 
         exact hasNonnegCoeffs_C_mul (h.pos q).le (hasNonnegCoeffs_X.mul (h.hasNonnegCoeffs q))
       have hTpos := hTnn.pos_leadingCoeff hT0
       have hθnn := (h.hasNonnegCoeffs (q + k - 1)).thetaPlusOne
-      rw [hdiv]
-      rw [h.step q]
+      rw [hdiv, h.step q]
       apply natDegree_eq_of_le_of_coeff_ne_zero
       · refine natDegree_add_le_of_degree_le ?_ hT.le
         refine (natDegree_thetaPlusOne_le _).trans ?_

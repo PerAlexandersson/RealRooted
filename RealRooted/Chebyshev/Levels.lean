@@ -271,8 +271,7 @@ private lemma U_roots_nodup (n : ℕ) : (U ℝ n).roots.Nodup := by
 positive scalar multiple of a second-kind Chebyshev polynomial. -/
 private lemma derivative_T_eq_C_mul_U {n : ℕ} (hn : n ≠ 0) :
     (T ℝ n).derivative = C (n : ℝ) * U ℝ ((n - 1 : ℕ) : ℤ) := by
-  rw [T_derivative_eq_U]
-  rw [Int.ofNat_sub (Nat.one_le_iff_ne_zero.mpr hn)]
+  rw [T_derivative_eq_U, Int.ofNat_sub (Nat.one_le_iff_ne_zero.mpr hn)]
   simp
 
 /-- Critical points of a positive-degree first-kind Chebyshev polynomial lie in `(-1, 1)`. -/

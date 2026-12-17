@@ -101,8 +101,7 @@ theorem descentCount_directSum {m n : ℕ} (σ : Perm (Fin m)) (τ : Perm (Fin n
     simp only [List.length_ofFn, List.length_nil] at hlen
     lia
   obtain ⟨b, t, ht⟩ := List.exists_cons_of_ne_nil hτ
-  rw [descentCount_eq_list, directSum_toList, ht, List.map_cons]
-  rw [List.descentCount_append_cons]
+  rw [descentCount_eq_list, directSum_toList, ht, List.map_cons, List.descentCount_append_cons]
   have hcast : StrictMono (Fin.castAdd n : Fin m → Fin (m + n)) := by
     exact fun x y hxy => hxy
   have hshift : StrictMono (Fin.natAdd m : Fin n → Fin (m + n)) := by
@@ -138,8 +137,7 @@ theorem descentCount_skewSum {m n : ℕ} (σ : Perm (Fin m)) (τ : Perm (Fin n))
   rw [descentCount_eq_list]
   have hvalSum : StrictMono (Fin.val : Fin (m + n) → ℕ) := Fin.val_strictMono
   rw [← List.descentCount_map_strictMono (List.ofFn (skewSum σ τ)) Fin.val hvalSum]
-  rw [skewSum_toNatList, ht, List.map_cons]
-  rw [List.descentCount_append_cons]
+  rw [skewSum_toNatList, ht, List.map_cons, List.descentCount_append_cons]
   have hval : StrictMono (Fin.val : Fin m → ℕ) := Fin.val_strictMono
   have hvalτ : StrictMono (Fin.val : Fin n → ℕ) := Fin.val_strictMono
   have hshift : StrictMono (fun x : ℕ => n + x) := by

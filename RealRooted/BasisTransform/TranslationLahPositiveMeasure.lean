@@ -439,8 +439,7 @@ private theorem polynomialRowEGF_basisTransform_of_comp
   rw [polynomialRowEGF_basisTransform, hP,
     basisTransformSeries_map_mul,
     basisTransformSeries_exp_subst Q B hB, hQ]
-  rw [PowerSeries.subst_mul hBsubst, hmapD]
-  rw [PowerSeries.subst_comp_subst_apply hinnersubst hBsubst]
+  rw [PowerSeries.subst_mul hBsubst, hmapD, PowerSeries.subst_comp_subst_apply hinnersubst hBsubst]
   rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_C,
     hmapE, map_mul]
   rw [show (MvPowerSeries.C X : PowerSeries ℝ[X]) =
@@ -496,8 +495,7 @@ private theorem polynomialRowEGF_derivative_monomials :
         rw [IsScalarTower.algebraMap_apply ℚ ℝ ℝ[X]]
         congr 1
         norm_num
-      rw [hfactorial]
-      rw [hrat]
+      rw [hfactorial, hrat]
       simp only [derivative_X, mul_one, Nat.succ_sub_one]
       rw [show C (((n + 1 : ℝ) * (n.factorial : ℝ))⁻¹) *
           (C (n + 1 : ℝ) * X ^ n) =
@@ -524,8 +522,7 @@ private theorem basisTransformSeries_derivative_exp_subst
     PowerSeries.HasSubst.of_constantCoeff_zero' hBmap
   rw [basisTransformSeries_exp_subst _ B hB,
     polynomialRowEGF_derivative_monomials]
-  rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_X hBsubst]
-  rw [PowerSeries.rescale_eq_subst]
+  rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_X hBsubst, PowerSeries.rescale_eq_subst]
   rw [PowerSeries.smul_eq_C_mul]
   have hlinear : PowerSeries.HasSubst
       (PowerSeries.C X * PowerSeries.X : PowerSeries ℝ[X]) :=
@@ -756,8 +753,7 @@ theorem hasTranslationLahEGF_nil :
   rw [translationLahPrefactorSeries_nil,
     translationLahSubstitutionSeries_zero]
   simp only [map_one, PowerSeries.map_X, one_mul]
-  rw [← PowerSeries.smul_eq_C_mul]
-  rw [← PowerSeries.rescale_eq_subst]
+  rw [← PowerSeries.smul_eq_C_mul, ← PowerSeries.rescale_eq_subst]
   apply PowerSeries.ext
   intro n
   simp [polynomialRowEGF, translationLahWordBasis, PowerSeries.coeff_rescale]

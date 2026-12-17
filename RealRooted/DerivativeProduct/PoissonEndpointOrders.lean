@@ -81,8 +81,7 @@ theorem eval_iterate_derivative_starCPowMap_of_vanishing {κ : ℝ} (hκ : 0 < �
         (by have := mem_range.mp hj; lia) hz, hp, mul_zero]
     rw [hsum] at h
     exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero k hκ.ne')
-  · rw [eval_iterate_derivative_starCPowMap κ]
-    rw [Finset.sum_eq_single m]
+  · rw [eval_iterate_derivative_starCPowMap κ, Finset.sum_eq_single m]
     · rw [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, one_mul, one_mul,
         endpointCharacter_eq_add_of_vanishing κ hm hz]
     · intro j hj hjm
@@ -189,8 +188,7 @@ theorem eval_endpoint_order_starCPowMap {κ : ℝ} (hκ : 0 < κ)
   have hb := character_level_not_mem_of_starC_self_tests hκ hg hm hz hmne ht
   have h := (eval_iterate_derivative_starCPowMap_of_vanishing hκ hm hz hpa).2
   refine ⟨?_, fun hzero ↦ hb (hp.mem_of_isRoot hzero)⟩
-  rw [← h]
-  rw [← mul_assoc, ← mul_pow, inv_mul_cancel₀ hκ.ne', one_pow, one_mul]
+  rw [← h, ← mul_assoc, ← mul_pow, inv_mul_cancel₀ hκ.ne', one_pow, one_mul]
 
 /-- A Poisson endpoint kernel level of order at least two forces a nonempty square-test
 source set to be the singleton endpoint level. -/

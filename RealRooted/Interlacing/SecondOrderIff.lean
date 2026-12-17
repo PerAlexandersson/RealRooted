@@ -537,8 +537,7 @@ private theorem secondOrder_gap_squareSum_bound_multiset
         fun r ↦ (x / (x - r)) ^ 2).sum +
       ((roots.filter fun r ↦ ¬x < r).map
         fun r ↦ (x / (x - r)) ^ 2).sum) = _
-    rw [List.sum_map_filter_add_sum_map_filter_not]
-    rw [Multiset.map_map]
+    rw [List.sum_map_filter_add_sum_map_filter_not, Multiset.map_map]
     have := congrArg
       (fun s : Multiset ℝ ↦
         (s.map fun r ↦ (x / (x - r)) ^ 2).sum) hroots
@@ -798,8 +797,7 @@ private theorem secondOrderRayOperator_exists_ordered_gap_signs
     intro i
     have hpsign := hp.2.1.eval_mul_leadingCoeff_neg_one_pow_pos
       hp.1 (hxroot i)
-    rw [← Multiset.countP_eq_card_filter] at hpsign
-    rw [hcount i] at hpsign
+    rw [← Multiset.countP_eq_card_filter, hcount i] at hpsign
     have hsame : 0 < F.eval (x i) * p.eval (x i) := by
       rcases (div_pos_iff.mp (hquot i)) with hpos | hneg <;> nlinarith
     rcases neg_one_pow_eq_or ℝ (n - i.1) with he | he
@@ -936,8 +934,7 @@ private theorem secondOrderRayOperator_isPFPolynomial_of_isNegativeSimple_le
   have hid (k : ℕ) :
       secondOrderRayOperator a b (cseq k) d f p =
         secondOrderRayOperator a b c d f p + C (cseq k - c) * p.derivative := by
-    rw [secondOrderRayOperator_eq_formula, secondOrderRayOperator_eq_formula]
-    rw [map_sub]
+    rw [secondOrderRayOperator_eq_formula, secondOrderRayOperator_eq_formula, map_sub]
     ring
   simp_rw [hid, coeff_add, coeff_C_mul]
   have hconst : Tendsto

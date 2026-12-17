@@ -613,8 +613,7 @@ theorem MvUpperHalfPlaneStable.translate_add_real {sigma : Type*}
   change MvPolynomial.aeval z
       (MvPolynomial.aeval
         (fun i => MvPolynomial.C (a i : ℂ) + MvPolynomial.X i) P) ≠ 0
-  rw [MvPolynomial.comp_aeval_apply]
-  rw [aeval_real_C_add_X]
+  rw [MvPolynomial.comp_aeval_apply, aeval_real_C_add_X]
   exact hP (fun i => (a i : ℂ) + z i) fun i => by
     simpa using hz i
 
@@ -634,8 +633,7 @@ theorem MvUpperHalfPlaneStable.of_translate_add_real {sigma : Type*}
     hP (fun i => z i - (a i : ℂ)) (by
       intro i
       simpa using hz i)
-  rw [MvPolynomial.comp_aeval_apply] at htranslated
-  rw [aeval_real_C_add_X] at htranslated
+  rw [MvPolynomial.comp_aeval_apply, aeval_real_C_add_X] at htranslated
   have hsub : (fun i => (a i : ℂ) + (z i - (a i : ℂ))) = z := by
     funext i
     simp
@@ -833,8 +831,7 @@ theorem natDegree_uniqueAlgEquiv_specializeLeft_le_degreeOf
     rw [MvPolynomial.eval₂_const_uniqueAlgEquiv]
     change MvPolynomial.eval (fun _ : Fin 1 => y)
         (specializeLeft x P) = _
-    rw [eval_specializeLeft]
-    rw [← MvPolynomial.optionEquivLeft_elim_eval ℂ τ x y Q]
+    rw [eval_specializeLeft, ← MvPolynomial.optionEquivLeft_elim_eval ℂ τ x y Q]
     dsimp [Q]
     rw [MvPolynomial.eval_rename]
     apply congrArg (fun z => MvPolynomial.eval z P)

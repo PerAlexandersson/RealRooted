@@ -99,30 +99,22 @@ private theorem routhTail_det (c : ℝ) (odd even : ℝ[X])
             ((i : ℕ) + 1) ((j : ℕ) + 1)
     rcases Nat.even_or_odd (i : ℕ) with ⟨k, hk⟩ | ⟨k, hk⟩
     · have hi : (i : ℕ) = 2 * k := by lia
-      rw [hi]
-      rw [show 2 * k + 2 = 2 * (k + 1) by ring]
-      rw [routhExpand_even_apply]
-      rw [show 2 * (k + 1) = 2 * k + 2 by ring]
-      rw [show 2 * k + 2 + 1 = (2 * k + 1) + 2 by ring]
+      rw [hi, show 2 * k + 2 = 2 * (k + 1) by ring, routhExpand_even_apply]
+      rw [show 2 * (k + 1) = 2 * k + 2 by ring, show 2 * k + 2 + 1 = (2 * k + 1) + 2 by ring]
       rw [hurwitz_add_two_add_one, hurwitz_add_two_add_one]
       have hprev : routhExpand c
           (hurwitz (routhReducedPolynomial c odd even).coeff)
             (2 * k + 1) ((j : ℕ) + 1) =
           hurwitz (routhReducedPolynomial c odd even).coeff (2 * k) (j : ℕ) := by
-        rw [routhExpand_odd_apply]
-        rw [show 2 * k + 2 = 2 * (k + 1) by ring]
+        rw [routhExpand_odd_apply, show 2 * k + 2 = 2 * (k + 1) by ring]
         exact hurwitz_add_two_add_one _ _ _
       rw [hprev]
       simp
       ring
     · have hi : (i : ℕ) = 2 * k + 1 := by lia
-      rw [hi]
-      rw [show 2 * k + 1 + 2 = 2 * (k + 1) + 1 by ring]
-      rw [routhExpand_odd_apply]
-      rw [show 2 * (k + 1) + 2 = 2 * (k + 2) by ring]
-      rw [show 2 * (k + 2) = (2 * k + 2) + 2 by ring]
-      rw [hurwitz_add_two_add_one]
-      rw [ite_eq_right (by simp)]
+      rw [hi, show 2 * k + 1 + 2 = 2 * (k + 1) + 1 by ring, routhExpand_odd_apply]
+      rw [show 2 * (k + 1) + 2 = 2 * (k + 2) by ring, show 2 * (k + 2) = (2 * k + 2) + 2 by ring]
+      rw [hurwitz_add_two_add_one, ite_eq_right (by simp)]
       simp only [zero_mul, add_zero]
 
 /-- One algebraic Routh step removes the first leading Hurwitz factor. -/

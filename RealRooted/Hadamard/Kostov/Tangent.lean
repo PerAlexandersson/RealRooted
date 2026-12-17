@@ -419,8 +419,7 @@ private theorem exists_normalized_Phi (j : ℕ) (H : ℝ[X]) (hHdeg : H.natDegre
       rw [h3, div_div_div_cancel_right₀ hx0]
       field_simp
       ring
-    rw [key]
-    rw [show 1 + 1 / x = (1 + x) / x by field_simp; ring, div_pow]
+    rw [key, show 1 + 1 / x = (1 + x) / x by field_simp; ring, div_pow]
     field_simp
   have hQrev : Q.reverse = C ((-1 : ℝ) ^ j) * Q := by
     rw [reverse, hQd, hQ, reflect_C_mul, hQ₀refl]

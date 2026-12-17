@@ -144,8 +144,7 @@ private theorem finiteOrderWeylOperator_monomial_eq_action
 
 private theorem bool_degree_eq (d : Bool →₀ ℕ) :
     d.sum (fun _ e => e) = d false + d true := by
-  rw [Finsupp.sum_fintype d (fun _ e => e) (by simp), Fintype.sum_bool]
-  rw [add_comm]
+  rw [Finsupp.sum_fintype d (fun _ e => e) (by simp), Fintype.sum_bool, add_comm]
 
 private theorem finiteOrderWeylOperator_eq_action {τ : Type*}
     (f : MvPolynomial Bool ℂ) (P : MvPolynomial (Bool ⊕ τ) ℂ) :
@@ -204,8 +203,7 @@ private theorem signedWeylSymbol_monomial {τ : Type*}
   simp only [map_mul, map_pow, MvPolynomial.bind₁_C_right,
     MvPolynomial.bind₁_X_right, MvPolynomial.rename_X,
     Function.comp_apply]
-  rw [MvPolynomial.rename_C]
-  rw [signed_binomial_sum _ _ (d false + d true) m hdm]
+  rw [MvPolynomial.rename_C, signed_binomial_sum _ _ (d false + d true) m hdm]
   rw [mul_pow, mul_pow, pow_add]
   ac_rfl
 
@@ -265,8 +263,7 @@ private theorem complexify_actionAlong {σ : Type*} (ι : Bool → σ)
       rw [actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
       rw [complexifyMv, map_mul, MvPolynomial.map_rename,
         MvPolynomial.map_monomial, hs]
-      rw [hm]
-      rw [actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
+      rw [hm, actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
   | add f g hf hg =>
       rw [complexifyMv] at hf hg ⊢
       rw [actionAlong_add_left, map_add, hf, hg]

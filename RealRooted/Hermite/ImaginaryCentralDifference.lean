@@ -62,8 +62,7 @@ private lemma imaginaryCentralDifference_C_mul {h c : ℝ} (hc : c ≠ 0) (p : �
     Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k _
-  rw [show C c * p = c • p by rw [smul_eq_C_mul]]
-  rw [LinearMap.map_smul]
+  rw [show C c * p = c • p by rw [smul_eq_C_mul], LinearMap.map_smul]
   simp only [smul_eq_C_mul]
   ring
 
@@ -306,8 +305,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
       change (C h * imaginaryCentralDifference h p).eval r = 0 at hrG
       simpa [eval_mul, eval_C, hh.ne'] using hrG
     have hzero : (complexify p).eval ((r : ℂ) + Complex.I * h) = 0 := by
-      rw [hshift]
-      rw [eval_complexify_ofReal, hrE, eval_complexify_ofReal, hrD]
+      rw [hshift, eval_complexify_ofReal, hrE, eval_complexify_ofReal, hrD]
       simp
     exact (eval_complexify_ne_zero_of_splits_of_im_pos hps hp0 (by
       simp only [Complex.add_im, Complex.mul_im, Complex.I_im, Complex.I_re,

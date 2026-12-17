@@ -70,8 +70,7 @@ theorem hasNonnegCoeffs_weightedSum (l : List (ℝ × ℝ[X]))
 /-- Finite-function form of `weightedSum_eq_sum_map`. -/
 theorem weightedSum_ofFn {n : ℕ} (w : Fin n → ℝ × ℝ[X]) :
     weightedSum (List.ofFn w) = ∑ i, C (w i).1 * (w i).2 := by
-  rw [weightedSum_eq_sum_map]
-  rw [← List.ofFn_comp', List.sum_ofFn]
+  rw [weightedSum_eq_sum_map, ← List.ofFn_comp', List.sum_ofFn]
 
 @[simp] lemma weightedSum_map_one (l : List ℝ[X]) :
     weightedSum (l.map (fun p => ((1 : ℝ), p))) = l.sum := by

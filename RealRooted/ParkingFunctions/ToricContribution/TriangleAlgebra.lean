@@ -126,8 +126,7 @@ theorem iteratedDerivative_differentialEquation
             eigenvalue - d * (b + d - 1) - (b + 2 * d) := by
         ring
       have hparameter : b + 2 * (d + 1) = b + 2 * d + 2 := by ring
-      rw [hvalue, map_sub, hparameter]
-      rw [sub_mul]
+      rw [hvalue, map_sub, hparameter, sub_mul]
       convert hder using 1
       abel_nf
 

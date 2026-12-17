@@ -225,8 +225,7 @@ private theorem horizontalBefore_zero_insert_succ_map {n : ℕ} (s : Finset (Fin
   have hzero : (0 : Fin (n + 1)) ∉
       (s.map (Fin.succEmb n)).filter fun i => i < t.succ := by
     simp
-  rw [Finset.filter_insert, ite_eq_left (Fin.succ_pos _)]
-  rw [Finset.card_insert_of_notMem hzero]
+  rw [Finset.filter_insert, ite_eq_left (Fin.succ_pos _), Finset.card_insert_of_notMem hzero]
   apply congrArg (fun u : ℕ => u + 1)
   rw [filter_succ_map_lt, Finset.card_map]
 
@@ -336,8 +335,7 @@ private theorem networkPathWeightFrom_zero_insert_succ_map {R : Type*} [CommSemi
     networkPathWeightFrom weights (n + 1) k (insert 0 (s.map (Fin.succEmb length))) =
       networkPathWeightFrom weights (n + 1) (k + 1) s := by
   unfold networkPathWeightFrom
-  rw [Fin.prod_univ_succ]
-  rw [ite_eq_left (by simp), one_mul]
+  rw [Fin.prod_univ_succ, ite_eq_left (by simp), one_mul]
   apply Finset.prod_congr rfl
   intro t _
   have hmem : t.succ ∈ insert 0 (s.map (Fin.succEmb length)) ↔ t ∈ s := by
@@ -573,8 +571,7 @@ theorem networkPathSumFrom_top {R : Type*} [CommSemiring R]
     (weights : ℕ → ℕ → R) {n k : ℕ} (hkn : k ≤ n) :
     networkPathSumFrom weights n k n = 1 := by
   unfold networkPathSumFrom networkPathsFrom
-  rw [ite_eq_left ⟨hkn, le_rfl⟩]
-  rw [← Finset.powersetCard_eq_filter]
+  rw [ite_eq_left ⟨hkn, le_rfl⟩, ← Finset.powersetCard_eq_filter]
   rw [Finset.sum_eq_single (Finset.univ : Finset (Fin (n - k)))]
   · unfold networkPathWeightFrom
     simp

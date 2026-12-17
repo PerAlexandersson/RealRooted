@@ -745,8 +745,7 @@ theorem diagonalDegreeBoxIndexGeneral_apply_eq_card_blockSupport
     (diagonalDegreeBoxIndexGeneral κ b).1 i =
       (exponentBlockSupports κ b i).card := by
   change (b.1.mapDomain Sigma.fst) i = _
-  rw [Finsupp.mapDomain, Finsupp.sum_apply]
-  rw [Finsupp.sum_fintype _ _ (by intro x; simp)]
+  rw [Finsupp.mapDomain, Finsupp.sum_apply, Finsupp.sum_fintype _ _ (by intro x; simp)]
   rw [Fintype.sum_sigma, Finset.sum_eq_single i]
   · simp only [Finsupp.single_eq_same]
     change (∑ j : Fin (κ i), b.1 ⟨i, j⟩) =

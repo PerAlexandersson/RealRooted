@@ -108,8 +108,7 @@ theorem inversePeakTypeB_recurrence (n : ℕ) :
         inversePeakTypeB (n + 1) := rfl
   have hprev : gammaTransform (n + 1) (scaledInversePeakGamma n) =
       inversePeakTypeB n := rfl
-  rw [hcur, hprev]
-  rw [gammaEulerianStep_apply]
+  rw [hcur, hprev, gammaEulerianStep_apply]
   push_cast
   norm_num [map_ofNat, map_add, map_mul, map_natCast]
   ring

@@ -83,8 +83,7 @@ private theorem sum_choose_mul_choose_mul_choose (A B d2 j : ℕ) (hj : j ≤ d2
       A.choose (d2 - (j + x)) =
       B.choose j * ((B - j).choose x * A.choose (d2 - j - x)) := by
     intro x hx
-    rw [Nat.choose_mul (by lia)]
-    rw [show j + x - j = x by lia, show d2 - (j + x) = d2 - j - x by lia]
+    rw [Nat.choose_mul (by lia), show j + x - j = x by lia, show d2 - (j + x) = d2 - j - x by lia]
     ring
   rw [sum_congr rfl this, ← mul_sum, vandermonde_range]
   rcases le_or_gt j B with h | h

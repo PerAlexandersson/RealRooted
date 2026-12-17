@@ -120,8 +120,7 @@ theorem powerDerivativeShift_ne_zero {f : ℝ[X]} (hf : f ≠ 0)
     powerDerivativeShift m c f ≠ 0 := by
   have hfactor : ((f.natDegree + m).descFactorial m : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.descFactorial_pos.mpr (by lia)).ne'
-  rw [← leadingCoeff_ne_zero]
-  rw [leadingCoeff_powerDerivativeShift hf m hc]
+  rw [← leadingCoeff_ne_zero, leadingCoeff_powerDerivativeShift hf m hc]
   exact mul_ne_zero (mul_ne_zero hc hfactor) (leadingCoeff_ne_zero.mpr hf)
 
 /-- For positive shift parameter, the power derivative shift preserves a

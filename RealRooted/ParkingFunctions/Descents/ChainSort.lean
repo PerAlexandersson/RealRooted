@@ -81,10 +81,8 @@ theorem sortAlong_eq_self_of_pairwise {n : ℕ} (l : List (Fin n))
   funext i
   by_cases hi : i ∈ l
   · simp only [sortAlong, ite_eq_left hi]
-    rw [List.mergeSort_eq_self (r := (· ≤ ·)) hmono]
-    rw [List.getD_eq_getElem]
-    · rw [List.getElem_map]
-      rw [List.getElem_idxOf (l.idxOf_lt_length_of_mem hi)]
+    rw [List.mergeSort_eq_self (r := (· ≤ ·)) hmono, List.getD_eq_getElem]
+    · rw [List.getElem_map, List.getElem_idxOf (l.idxOf_lt_length_of_mem hi)]
     · simpa using l.idxOf_lt_length_of_mem hi
   · simp [sortAlong, hi]
 

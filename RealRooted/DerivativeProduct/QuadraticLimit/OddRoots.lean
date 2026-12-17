@@ -57,8 +57,7 @@ private theorem exists_derivative_row_one_factor {c : ℝ}
     dsimp [p]
     rw [natDegree_derivative, (row_natDegree_leadingCoeff _ _).1]
   have hlc : p.leadingCoeff = 24 := by
-    rw [leadingCoeff, hd]
-    rw [coeff_derivative]
+    rw [leadingCoeff, hd, coeff_derivative]
     norm_num only [Nat.cast_ofNat, Nat.reduceAdd]
     rw [← show (row (2 * c - 1) 1).natDegree = 4 from
       (row_natDegree_leadingCoeff _ _).1, coeff_natDegree,

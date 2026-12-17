@@ -108,8 +108,7 @@ private theorem model_step {α : ℝ} (hα : 0 < α) (n : ℕ) :
       C (2 * (2 * n + 2 * α + 1)) * (X * (model α (n + 1)).comp (X - 1)) +
       C (-((n : ℝ) + 1)) *
         ((C (α + ((n : ℝ) + 1)) - X) * ((C (α + (n : ℝ)) - X) * model α n))) := by
-  rw [model_shift]
-  rw [model_succ α (n + 1), model_succ α n]
+  rw [model_shift, model_succ α (n + 1), model_succ α n]
   apply Polynomial.funext
   intro z
   simp only [eval_mul, eval_add, eval_sub, eval_C, eval_X, Nat.cast_add, Nat.cast_one]

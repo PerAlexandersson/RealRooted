@@ -344,8 +344,7 @@ private theorem reciprocal_majorants {b : ℂ} {s q : ℝ} (hs : 0 ≤ s)
   have hvPos : 0 < ‖1 + v‖ := hvNorm ▸ (by positivity : 0 < 1 + s)
   have hvNe : 1 + v ≠ 0 := norm_pos_iff.mp hvPos
   have huInv : ‖(1 + u)⁻¹‖ ≤ 1 / q := by
-    rw [norm_inv, inv_eq_one_div, div_le_iff₀ huPos]
-    rw [one_div_mul_eq_div]
+    rw [norm_inv, inv_eq_one_div, div_le_iff₀ huPos, one_div_mul_eq_div]
     exact (one_le_div hq).mpr huNorm
   have hvInv : ‖(1 + v)⁻¹‖ ≤ 1 := by
     rw [norm_inv, hvNorm, inv_eq_one_div, div_le_one (by positivity)]

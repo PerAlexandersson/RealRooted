@@ -105,10 +105,8 @@ private theorem kostov_ratio_eq_choose_ratio {n : ℕ} (hn : 2 ≤ n)
       (Nat.choose (n - 1) (i.1 + 1) : ℝ) * (i.1 + 1 : ℝ) =
         (Nat.choose (n - 1) i.1 : ℝ) * (n - 1 - i.1 : ℕ) := by
     exact_mod_cast hrec
-  rw [hsub] at hrec'
-  rw [Nat.cast_sub hkn] at hrec'
-  rw [ratio]
-  rw [Nat.cast_sub hkn]
+  rw [hsub, Nat.cast_sub hkn] at hrec'
+  rw [ratio, Nat.cast_sub hkn]
   field_simp [hdi, hki0]
   simpa [mul_comm, mul_left_comm, mul_assoc] using hrec'.symm
 
@@ -150,8 +148,7 @@ private theorem coeffMatrix_eq_scaledVandermonde {n : ℕ}
       (Nat.choose (n - 1) i.1 : ℝ) ^ (n - 2 - j.1)) /
       (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 2) =
     rowScale n i * (ratio n i) ^ j.1
-  rw [rowScale, kostov_ratio_eq_choose_ratio hn]
-  rw [div_pow]
+  rw [rowScale, kostov_ratio_eq_choose_ratio hn, div_pow]
   field_simp [hdi, hci]
   have hde : n - 2 - j.1 + 1 + j.1 = n - 1 := by lia
   have hdexp :
@@ -251,9 +248,7 @@ private theorem kostov_prod_affine (a : Multiset ℝ) (d b : ℝ) :
 private theorem kostov_sum_split (n : ℕ) (f : ℕ → ℝ) :
     (∑ j ∈ Finset.range (n + 1), f j) =
       f 0 + ∑ j : Fin n, f (j.1 + 1) := by
-  rw [Finset.sum_range_succ']
-  rw [← Fin.sum_univ_eq_sum_range]
-  rw [add_comm]
+  rw [Finset.sum_range_succ', ← Fin.sum_univ_eq_sum_range, add_comm]
 
 private theorem coeff_composition_succ (n k : ℕ) (a : List ℝ)
     (hk : k + 1 ≤ n) :

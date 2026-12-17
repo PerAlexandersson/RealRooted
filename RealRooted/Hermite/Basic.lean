@@ -79,8 +79,7 @@ Mathlib's integer-coefficient polynomial. -/
 
 @[simp] theorem hermiteReal_three :
     hermiteReal 3 = X ^ 3 - C 3 * X := by
-  rw [show 3 = 1 + 2 by rfl, hermiteReal_add_two]
-  rw [hermiteReal_two, hermiteReal_one]
+  rw [show 3 = 1 + 2 by rfl, hermiteReal_add_two, hermiteReal_two, hermiteReal_one]
   rw [show ((1 : ℕ) : ℝ) + 1 = 2 by norm_num]
   rw [Polynomial.C_ofNat (R := ℝ) 2, Polynomial.C_ofNat (R := ℝ) 3]
   ring

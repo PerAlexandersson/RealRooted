@@ -126,8 +126,7 @@ theorem eval_signedParityLift {n : ℕ} {p : ℝ[X]}
   have hneg : (-(r ^ 2)⁻¹) ^ k =
       (-1) ^ k * (r ^ (2 * k))⁻¹ := by
     rw [neg_pow, hinv]
-  rw [map_mul, Polynomial.aeval_C, map_pow, Polynomial.aeval_X, hneg]
-  rw [hpow]
+  rw [map_mul, Polynomial.aeval_C, map_pow, Polynomial.aeval_X, hneg, hpow]
   simp only [Algebra.smul_def, map_mul, map_pow, map_neg, map_one]
   field_simp
 

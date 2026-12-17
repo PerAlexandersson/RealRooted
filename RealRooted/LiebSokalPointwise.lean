@@ -372,8 +372,7 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_of_degreeOf_le_one
   have hB0 : B.eval 0 ≠ 0 := by
     simp only [B, eval_affineLineRestriction, mul_zero, add_zero]
     intro hzero
-    rw [Function.update_eq_self] at hPaff
-    rw [hzero, zero_mul, zero_add, ← hQeval, hQz] at hPaff
+    rw [Function.update_eq_self, hzero, zero_mul, zero_add, ← hQeval, hQz] at hPaff
     exact hPz hPaff
   let U : Set ℂ := {t | ∀ j ∈ Q.vars, 0 < (z j + v j * t).im}
   have hUopen : IsOpen U := by

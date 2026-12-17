@@ -51,8 +51,7 @@ theorem monic_laguerrePochhammerSum {K : ℕ} {gamma : ℕ → ℝ} (hgamma : ga
     exact (natDegree_C_mul_le _ _).trans (by
       rw [ascPochhammer_natDegree]
       exact Nat.sub_le K j)
-  · rw [laguerrePochhammerSum]
-    rw [finsetSum_coeff]
+  · rw [laguerrePochhammerSum, finsetSum_coeff]
     simp only [coeff_C_mul]
     rw [Finset.sum_eq_single 0]
     · have htop := (monic_ascPochhammer (S := ℝ) K).coeff_natDegree

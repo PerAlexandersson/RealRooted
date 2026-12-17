@@ -96,9 +96,7 @@ private theorem coordinateRestriction_detPencil
       _ = t • (1 : Matrix (Fin n) (Fin n) ℝ) + s • As i := by rw [hsum]
   apply Polynomial.funext
   intro s
-  rw [eval_coordinateRestriction]
-  rw [realDetPencil_eval]
-  rw [hsum_update]
+  rw [eval_coordinateRestriction, realDetPencil_eval, hsum_update]
   unfold coordinateDeterminant
   change (t • (1 : Matrix (Fin n) (Fin n) ℝ) + s • As i).det =
     (Polynomial.evalRingHom s) (Matrix.det
@@ -181,8 +179,7 @@ private theorem coordinateDeterminant_eval_zero {n : ℕ}
     intro r c
     by_cases hrc : r = c <;>
       simp [Matrix.add_apply, Matrix.smul_apply, hrc]
-  rw [hmatrix, Matrix.det_smul]
-  rw [Matrix.det_one]
+  rw [hmatrix, Matrix.det_smul, Matrix.det_one]
   simp only [Fintype.card_fin, mul_one]
 
 /-- Jacobi's starting-barrier identity for a normalized PSD determinant pencil. -/

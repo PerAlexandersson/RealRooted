@@ -47,8 +47,7 @@ lemma iterate_derivative_rr {p : ℝ[X]} (hp : Multiset.card p.roots = p.natDegr
         Polynomial.card_roots' _
       constructor
       · lia
-      · rw [(derivative^[k] p).natDegree_derivative]
-        rw [ih.2]
+      · rw [(derivative^[k] p).natDegree_derivative, ih.2]
         lia
 
 lemma reverse_rr {p : ℝ[X]} (hp : Multiset.card p.roots = p.natDegree)
@@ -177,8 +176,7 @@ private lemma newton_transform_coeffs
       rw [hq, Polynomial.coeff_iterate_derivative]
       aesop
     have h2 : q₂.coeff (g.natDegree - j - 1) = q₁.coeff 2 := by
-      rw [hq₂, Polynomial.coeff_reverse, hq₁_deg, ← revAtFun_eq, revAtFun]
-      rw [ite_eq_left (by lia)]
+      rw [hq₂, Polynomial.coeff_reverse, hq₁_deg, ← revAtFun_eq, revAtFun, ite_eq_left (by lia)]
       rw [show g.natDegree - (j - 1) - (g.natDegree - j - 1) = 2 by lia]
     have h1 : q₁.coeff 2 =
         ((j + 1).descFactorial (j - 1)) * g.coeff (j + 1) := by
@@ -260,12 +258,10 @@ private lemma false_of_newton_transform_discrim
           j.factorial * (j.choose j : ℝ) * g.coeff j := by
       rw [hq_coeff2]
       simp
-    rw [hq0, hq1, hq2] at hdisc
-    rw [Nat.cast_choose, Nat.cast_choose] at hdisc
+    rw [hq0, hq1, hq2, Nat.cast_choose, Nat.cast_choose] at hdisc
     · norm_num [Nat.succ_sub, Nat.factorial_succ] at hdisc
       field_simp at hdisc
-      rw [Nat.sub_sub] at hdisc
-      rw [Nat.cast_sub (by linarith)] at hdisc
+      rw [Nat.sub_sub, Nat.cast_sub (by linarith)] at hdisc
       push_cast at hneg
       rw [Nat.cast_sub (by linarith)] at hneg
       push_cast at hneg hdisc
@@ -323,8 +319,7 @@ theorem newton_esymm_ineq (t : Multiset ℝ) {n m : ℕ} (hn : Multiset.card t =
     · norm_num [Polynomial.X_add_C_ne_zero]
   have hg_coeff : ∀ k ≤ n, g.coeff k = t.esymm (n - k) := by
     intro k hk
-    rw [← hn]
-    rw [Multiset.prod_X_add_C_coeff]
+    rw [← hn, Multiset.prod_X_add_C_coeff]
     aesop
   convert newton_poly
       (show Multiset.card g.roots = g.natDegree from ?_) (show 0 < n - m from ?_)

@@ -401,8 +401,7 @@ theorem eigenCoefficientCondition_of_action_eq {n : ℕ}
         rw [← Finset.sum_sub_distrib]
         apply Finset.sum_congr rfl
         intro i _
-        rw [Finset.sum_mul]
-        rw [← Finset.sum_sub_distrib]
+        rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
         apply Finset.sum_congr rfl
         intro j _
         ring

@@ -139,8 +139,7 @@ theorem pointingModel_splits (n : ℕ) : (pointingModel n).Splits :=
 
 /-- The model has constant coefficient one. -/
 theorem coeff_zero_pointingModel (n : ℕ) : (pointingModel n).coeff 0 = 1 := by
-  rw [coeff_pointingModel_eq_pointingCoefficient, pointingCoefficient]
-  rw [Finset.sum_eq_single 0]
+  rw [coeff_pointingModel_eq_pointingCoefficient, pointingCoefficient, Finset.sum_eq_single 0]
   · simp [pointingTerm]
   · intro m hm hm0
     simp [pointingTerm, hm0]

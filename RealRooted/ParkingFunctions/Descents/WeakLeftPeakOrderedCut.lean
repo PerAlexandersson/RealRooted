@@ -133,8 +133,7 @@ theorem terminalPairMixReal_orderedCutCompatible_zero (m : ℕ) :
     (hP_pos i).X_mul
   have hXP_deg (i : Fin m) :
       (X * terminalPairMixReal m 0 i).natDegree ≤ 1 := by
-    rw [terminalPairMixReal_zero_closed]
-    rw [natDegree_mul X_ne_zero (C_ne_zero.mpr (hm_pos i).ne')]
+    rw [terminalPairMixReal_zero_closed, natDegree_mul X_ne_zero (C_ne_zero.mpr (hm_pos i).ne')]
     simp
   have hQ_nonneg (i : Fin m) :
       HasNonnegCoeffs (terminalXPairMixReal m 0 i) := by

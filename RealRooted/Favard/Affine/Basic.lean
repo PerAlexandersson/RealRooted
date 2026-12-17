@@ -30,8 +30,7 @@ private lemma C_mul_X_sub_C_eq_C_mul_X_sub_C_div {s t : ℝ} (hs : s ≠ 0) :
 
 private lemma natDegree_C_mul_X_sub_C {s t : ℝ} (hs : s ≠ 0) :
     (C s * X - C t : ℝ[X]).natDegree = 1 := by
-  rw [C_mul_X_sub_C_eq_C_mul_X_sub_C_div hs]
-  rw [Polynomial.natDegree_C_mul hs, natDegree_X_sub_C]
+  rw [C_mul_X_sub_C_eq_C_mul_X_sub_C_div hs, Polynomial.natDegree_C_mul hs, natDegree_X_sub_C]
 
 private lemma hasPosLeadingCoeff_C_mul_X_sub_C {s t : ℝ} (hs : 0 < s) :
     HasPosLeadingCoeff (C s * X - C t : ℝ[X]) := by

@@ -27,8 +27,7 @@ theorem IsTotallyNonneg.isPFPolynomial_det_map_add_X_smul_checkerboard
     IsTotallyNonneg.checkerboard_inverse M M⁻¹ hMB hdet hM
   have hproduct := (hN.mul hL).isPFPolynomial_det_one_add_X_smul
   let S : Matrix (Fin n) (Fin n) ℝ := diagonal (fun i ↦ (-1 : ℝ) ^ i.val)
-  rw [checkerboard_eq_diagonal_mul L]
-  rw [det_map_add_X_smul_of_mul_eq_one M M⁻¹ L S hMB]
+  rw [checkerboard_eq_diagonal_mul L, det_map_add_X_smul_of_mul_eq_one M M⁻¹ L S hMB]
   have hfactor : S * M⁻¹ * S * L = checkerboard M⁻¹ * L := by
     rw [checkerboard_eq_diagonal_mul]
   rw [hfactor]

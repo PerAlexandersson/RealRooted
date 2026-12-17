@@ -57,8 +57,7 @@ theorem coefficientStage_succ_apply_of_le (N k : ℕ)
   · rw [ite_eq_left hik]
   · rw [ite_eq_right hik]
     have hik_eq : i.val = k := by lia
-    rw [hik_eq, resolution.diagonal]
-    rw [Matrix.one_apply, Polynomial.coeff_X_pow]
+    rw [hik_eq, resolution.diagonal, Matrix.one_apply, Polynomial.coeff_X_pow]
     by_cases hval : i.val = j.val
     · have hij : i = j := Fin.ext hval
       have hkj : j.val = k := hval.symm.trans hik_eq
@@ -120,8 +119,7 @@ theorem restoreAux_apply (N k t : ℕ) (hk : k < N) (ht : t ≤ N - k)
         have hrec := resolution.recurrence (k + t) k (by lia)
         have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff j.val) hrec
         simpa only [hsval, hpval, coeff_add, coeff_C_mul] using hcoeff.symm
-      · rw [ite_eq_right his]
-        rw [ih (by lia) i j]
+      · rw [ite_eq_right his, ih (by lia) i j]
         by_cases hiold : i.val ≤ k + t
         · rw [ite_eq_left hiold, ite_eq_left (by lia)]
         · rw [ite_eq_right hiold]
@@ -137,8 +135,7 @@ theorem restoreAux_final (N k : ℕ) (hk : k < N) :
     resolution.restoreAux N k (N - k) =
       resolution.coefficientStage N k := by
   ext i j
-  rw [resolution.restoreAux_apply N k (N - k) hk le_rfl]
-  rw [ite_eq_left (by lia)]
+  rw [resolution.restoreAux_apply N k (N - k) hk le_rfl, ite_eq_left (by lia)]
 
 theorem restoreAux_isTotallyNonneg (N k t : ℕ) (hk : k < N)
     (ht : t ≤ N - k)

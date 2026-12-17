@@ -84,8 +84,7 @@ private theorem finite_roots_sort
     simpa only [R, S, hlinear] using h.symm
   have hperm :
       (R.roots.sort (· ≤ ·)).Perm (S.roots.sort (· ≤ ·) ++ [1]) := by
-    rw [← Multiset.coe_eq_coe]
-    rw [Multiset.sort_eq, hroots]
+    rw [← Multiset.coe_eq_coe, Multiset.sort_eq, hroots]
     calc
       {1} + S.roots = S.roots + {1} := add_comm _ _
       _ = (↑(S.roots.sort (· ≤ ·)) : Multiset ℝ) + {1} := by rw [Multiset.sort_eq]
@@ -294,14 +293,12 @@ private theorem exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse
   have huPos : HasPosLeadingCoeff u := by
     rw [HasPosLeadingCoeff]
     dsimp only [u]
-    rw [Polynomial.leadingCoeff_comp (by rw [honeDegree]; lia), hUdegree]
-    rw [honeLead]
+    rw [Polynomial.leadingCoeff_comp (by rw [honeDegree]; lia), hUdegree, honeLead]
     simpa only [mul_comm] using hUlead
   have hfPos : HasPosLeadingCoeff f := by
     rw [HasPosLeadingCoeff]
     dsimp only [f]
-    rw [Polynomial.leadingCoeff_comp (by rw [honeDegree]; lia), hFdegree]
-    rw [honeLead]
+    rw [Polynomial.leadingCoeff_comp (by rw [honeDegree]; lia), hFdegree, honeLead]
     simpa only [mul_comm] using hFlead
   have hUne : U ≠ 0 := fun hzero => by rw [hzero] at hUdegree; simp_all
   have huSplits : u.Splits :=

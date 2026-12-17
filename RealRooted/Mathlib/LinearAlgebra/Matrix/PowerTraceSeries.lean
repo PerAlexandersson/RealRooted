@@ -129,8 +129,7 @@ theorem det_mul_powerTraceSeries (M : Matrix ι ι R) :
       -(A.adjugate * M.map PowerSeries.C).trace := by
     rw [PowerSeries.derivative_coe]
     change f _ = _
-    rw [hderiv]
-    rw [map_neg]
+    rw [hderiv, map_neg]
     congr 1
     simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, map_sum, map_mul,
       Matrix.map_apply]

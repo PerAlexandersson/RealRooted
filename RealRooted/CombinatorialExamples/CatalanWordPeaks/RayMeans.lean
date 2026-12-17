@@ -121,8 +121,7 @@ private theorem nearMean_norm_sub_one_le {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : 
   have hw : IntegrableOn (fun s => (BetaMoments.rayWeight n s : ℂ)) (Ioi 0) :=
     (rayWeight_integrable hn).ofReal
   have hi := weightedNear_integrable hd hD hn
-  rw [nearMean_eq_weighted]
-  rw [div_sub_one hmass]
+  rw [nearMean_eq_weighted, div_sub_one hmass]
   have hdiff : (∫ s in Ioi (0 : ℝ), weightedNear d n s) - (BetaMoments.mass n : ℂ) =
       ∫ s in Ioi (0 : ℝ), (weightedNear d n s - (BetaMoments.rayWeight n s : ℂ)) := by
     rw [integral_sub hi hw, hcast]
@@ -244,8 +243,7 @@ theorem nearMean_step_centered {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : d < 1)
     exact ofReal_ne_zero.mpr (ne_of_gt (div_pos (by linarith) (by positivity)))
   have hM : (BetaMoments.mass n : ℂ) ≠ 0 :=
     ofReal_ne_zero.mpr (BetaMoments.mass_pos hn).ne'
-  rw [nearMean_eq_weighted, nearMean_eq_weighted]
-  rw [hInt, BetaMoments.mass_succ hn]
+  rw [nearMean_eq_weighted, nearMean_eq_weighted, hInt, BetaMoments.mass_succ hn]
   simp only [ofReal_mul]
   change _ / (η * (BetaMoments.mass n : ℂ)) - _ / (BetaMoments.mass n : ℂ) =
     -_ / ((BetaMoments.mass n : ℂ) * η)

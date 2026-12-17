@@ -46,8 +46,7 @@ theorem hurwitz_tail_of_zero {c : ℕ → R} (h0 : c 0 = 0) :
     lia
   · rw [ite_eq_right hij]
     by_cases hborder : i = 2 * j + 1
-    · rw [hborder, ite_eq_left (by lia)]
-      rw [show 2 * (j + 1) - (2 * j + 1 + 1) = 0 by lia, h0]
+    · rw [hborder, ite_eq_left (by lia), show 2 * (j + 1) - (2 * j + 1 + 1) = 0 by lia, h0]
     · rw [ite_eq_right (by lia)]
 
 end Entries

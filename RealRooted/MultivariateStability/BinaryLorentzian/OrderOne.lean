@@ -65,8 +65,7 @@ private lemma diffOp_X_pow_apply (i : Fin 2) (k : ℕ) (F : MvPolynomial (Fin 2)
   induction k generalizing F with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, map_mul, mul_apply_eq_comp, diffOp_X]
-    rw [ih, Function.iterate_succ_apply]
+    rw [pow_succ, map_mul, mul_apply_eq_comp, diffOp_X, ih, Function.iterate_succ_apply]
     rfl
 
 private lemma partialDeriv_eq_diffOp (α : Fin 2 →₀ ℕ) (F : MvPolynomial (Fin 2) ℝ) :

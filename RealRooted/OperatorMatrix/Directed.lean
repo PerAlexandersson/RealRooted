@@ -82,8 +82,7 @@ private theorem lagrange_remainder_evaluations
   · rw [← hu_lagrange]
     simp only [lagInterp, eval_finsetSum, eval_mul, eval_C]
     apply Finset.sum_congr rfl; intro s hs
-    rw [(hroot_data s hs).2.2]
-    rw [hquot_eval 0 s hs (by linarith [(hroot_data s hs).1])]
+    rw [(hroot_data s hs).2.2, hquot_eval 0 s hs (by linarith [(hroot_data s hs).1])]
 
 /-- The Lagrange remainder gives the differential evaluation as a residue sum. -/
 private theorem eval_sub_X_mul_derivative_eq_residue_sum

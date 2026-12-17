@@ -621,8 +621,7 @@ theorem rayBasisMap_linear_mul (a b kappa h rho : ℝ) (g p : ℝ[X]) :
 /-- Scalar multiplication commutes with a ray basis map. -/
 theorem rayBasisMap_C_mul (a b kappa h c : ℝ) (g p : ℝ[X]) :
     rayBasisMap a b kappa h g (C c * p) = C c * rayBasisMap a b kappa h g p := by
-  rw [rayBasisMap, show C c * p = c • p by rw [smul_eq_C_mul], basisTransform_smul]
-  rw [rayBasisMap]
+  rw [rayBasisMap, show C c * p = c • p by rw [smul_eq_C_mul], basisTransform_smul, rayBasisMap]
 
 /-- The ray basis map sends the constant polynomial `1` to its seed. -/
 @[simp] theorem rayBasisMap_one (a b kappa h : ℝ) (g : ℝ[X]) :

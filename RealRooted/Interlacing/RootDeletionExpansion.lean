@@ -139,8 +139,7 @@ theorem StrictInterl.root_deletion_expansion
         apply Finset.sum_congr rfl
         intro s hs
         have hsroot : s ∈ f.roots := Multiset.mem_toFinset.mp hs
-        rw [hrem_eval s hsroot]
-        rw [neg_div, C_neg, neg_mul]
+        rw [hrem_eval s hsroot, neg_div, C_neg, neg_mul]
       _ = -r := by rw [hsum_eq]
   refine ⟨α, β, hα, ?_, hratio⟩
   rw [hsum_eval, hgr]

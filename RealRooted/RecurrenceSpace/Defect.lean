@@ -68,8 +68,7 @@ private theorem shiftAction_defectCorrection_apply {k : ℕ} (a : Fin k → K[X]
       LinearRecurrence.shiftAction (p - q) =
         LinearRecurrence.shiftAction p - LinearRecurrence.shiftAction q := by
     simp [LinearRecurrence.shiftAction]
-  rw [defectCorrection]
-  rw [shiftAction_sum]
+  rw [defectCorrection, shiftAction_sum]
   simp only [LinearMap.sum_apply, Finset.sum_apply, correctionAction]
   apply Fintype.sum_congr
   intro i

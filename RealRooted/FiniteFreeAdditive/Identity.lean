@@ -30,9 +30,7 @@ private theorem signedMultiaffineReciprocal_polarization_eq_sum
         MvPolynomial.C
           ((-1 : ℂ) ^ (d - i) * p.coeff (d - i) / (d.choose i : ℂ)) *
           MvPolynomial.esymm (Fin d) ℂ i := by
-  rw [polarization_eq_sum]
-  rw [signedMultiaffineReciprocal_sum]
-  rw [← Finset.sum_range_reflect]
+  rw [polarization_eq_sum, signedMultiaffineReciprocal_sum, ← Finset.sum_range_reflect]
   apply Finset.sum_congr rfl
   intro i hi
   have hi' : i ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
@@ -40,9 +38,7 @@ private theorem signedMultiaffineReciprocal_polarization_eq_sum
   rw [signedMultiaffineReciprocal_C_mul
       (MvPolynomial.IsMultiaffine.esymm _),
     signedMultiaffineReciprocal_esymm d (d - i) (by lia)]
-  rw [Nat.sub_sub_self hi']
-  rw [Nat.choose_symm hi']
-  rw [← mul_assoc, ← MvPolynomial.C_mul]
+  rw [Nat.sub_sub_self hi', Nat.choose_symm hi', ← mul_assoc, ← MvPolynomial.C_mul]
   congr 1
   ring_nf
 
@@ -51,8 +47,7 @@ private theorem polarization_reflect_eq_sum (d : ℕ) (p : ℂ[X]) :
       ∑ j ∈ Finset.range (d + 1),
         MvPolynomial.C (p.coeff (d - j) / (d.choose j : ℂ)) *
           MvPolynomial.esymm (Fin d) ℂ (d - j) := by
-  rw [polarization_eq_sum]
-  rw [← Finset.sum_range_reflect]
+  rw [polarization_eq_sum, ← Finset.sum_range_reflect]
   apply Finset.sum_congr rfl
   intro j hj
   have hj' : j ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
@@ -219,13 +214,10 @@ theorem diagonal_applyNegDifferential_signedPolarization
           (polarization d (q.map Complex.ofRealHom))) =
       Polynomial.C ((-1 : ℂ) ^ d) *
         (finiteFreeAdditiveConvolution d p q).map Complex.ofRealHom := by
-  rw [signedMultiaffineReciprocal_polarization_eq_sum]
-  rw [polarization_reflect_eq_sum]
-  rw [applyNegDifferential_doubleSum]
-  rw [map_sum]
+  rw [signedMultiaffineReciprocal_polarization_eq_sum, polarization_reflect_eq_sum]
+  rw [applyNegDifferential_doubleSum, map_sum]
   simp_rw [map_sum]
-  rw [sum_diagonal_applyNegDifferential_polarization_eq_triangle]
-  rw [← Finset.sum_range_diag_flip]
+  rw [sum_diagonal_applyNegDifferential_polarization_eq_triangle, ← Finset.sum_range_diag_flip]
   unfold finiteFreeAdditiveConvolution
   rw [Polynomial.map_sum]
   simp_rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow,

@@ -133,8 +133,7 @@ private theorem exists_quadratic_decomposition {k g : ℝ} (hk : 1 < k) :
               generatingSeries g (coordinate k)) := by ring
           _ = _ := by rw [denominator_mul_generatingSeries]
       _ = _ := by
-        rw [partial_fractions hk]
-        rw [← hD, ← hS]
+        rw [partial_fractions hk, ← hD, ← hS]
         ring
   refine ⟨fun i ↦ coeff i D, fun i ↦ coeff i S, hDrec, hSrec, ?_, hDi.1, hSi.1, ?_⟩
   · intro i

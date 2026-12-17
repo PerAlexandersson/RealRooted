@@ -174,8 +174,7 @@ theorem morrisA_mem_morrisDegreeSubmodule {q N : ℕ}
   induction hP using Submodule.span_induction with
   | mem P hP =>
       obtain ⟨i, rfl⟩ := hP
-      rw [morrisMsymm, morrisA_msymm]
-      rw [← Nat.cast_smul_eq_nsmul ℝ]
+      rw [morrisMsymm, morrisA_msymm, ← Nat.cast_smul_eq_nsmul ℝ]
       exact Submodule.smul_mem _ _ (morrisMsymm_mem q N i)
   | zero => simp
   | add P Q _ _ hP hQ =>
@@ -611,8 +610,7 @@ private theorem morrisBFlow_prod_esymm (q : ℕ) (t : ℝ)
         simpa [ek, hi] using congrArg Subtype.val
           (morrisBFlow_esymm q t i)
       rw [hcons, map_mul, hek, ih hspos' hsq', smul_mul_smul]
-      rw [Multiset.map_cons, Multiset.sum_cons, morrisBScale]
-      rw [← Real.exp_add]
+      rw [Multiset.map_cons, Multiset.sum_cons, morrisBScale, ← Real.exp_add]
       congr 2
       rw [← hi]
       push_cast

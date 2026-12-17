@@ -270,8 +270,7 @@ lemma nextCoeff_derivative_of_two_le_natDegree (p : R[X])
   have hpder_deg : p.derivative.natDegree = p.natDegree - 1 :=
     p.natDegree_derivative
   rw [Polynomial.nextCoeff_of_natDegree_pos, hpder_deg]
-  · rw [Polynomial.nextCoeff_of_natDegree_pos (by lia)]
-    rw [coeff_derivative]
+  · rw [Polynomial.nextCoeff_of_natDegree_pos (by lia), coeff_derivative]
     have hidx : p.natDegree - 1 - 1 + 1 = p.natDegree - 1 := by lia
     have hcast : ((p.natDegree - 1 - 1 : ℕ) : R) + 1 =
         (p.natDegree - 1 : R) := by

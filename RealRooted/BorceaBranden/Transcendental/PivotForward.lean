@@ -40,8 +40,7 @@ private theorem eval_glue [Finite τ]
   simp only [map_sum, MvPolynomial.eval_monomial]
   apply Finset.sum_congr rfl
   intro α hα
-  rw [MvPolynomial.eval_eq', Finset.mul_sum]
-  rw [Finset.sum_mul]
+  rw [MvPolynomial.eval_eq', Finset.mul_sum, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro γ hγ
   rw [Finsupp.prod_fintype _ _ (fun i => pow_zero (x i)), Fintype.prod_sum_type]

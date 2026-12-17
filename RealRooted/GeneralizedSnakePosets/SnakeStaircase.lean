@@ -119,8 +119,7 @@ theorem finalRBoundarySegment_subset_snakeIncomparableBoard_cells
   rw [mem_finalRBoundarySegment] at ha
   have hrow : a.1 ≤ w.length - (last + 1) := Nat.le_of_lt ha.1
   have hcol : a.2 ≤ w.length - (last + 1) := by rw [ha.2]
-  rw [mem_snakeIncomparableBoard_suffix_R_cells_iff hlast hrow hcol hfinal]
-  rw [ha.2]
+  rw [mem_snakeIncomparableBoard_suffix_R_cells_iff hlast hrow hcol hfinal, ha.2]
   exact Nat.le_of_lt ha.1
 
 /-- The final-`L` distinguished segment lies in the concrete snake board. -/
@@ -133,8 +132,7 @@ theorem finalLBoundarySegment_subset_snakeIncomparableBoard_cells
   rw [mem_finalLBoundarySegment] at ha
   have hrow : a.1 ≤ w.length - (last + 1) := by rw [ha.1]
   have hcol : a.2 ≤ w.length - (last + 1) := Nat.le_of_lt ha.2
-  rw [mem_snakeIncomparableBoard_suffix_L_cells_iff hlast hrow hcol hfinal]
-  rw [ha.1]
+  rw [mem_snakeIncomparableBoard_suffix_L_cells_iff hlast hrow hcol hfinal, ha.1]
   exact Nat.le_of_lt ha.2
 
 /-- A final `R` suffix block of a concrete generalized snake board becomes the

@@ -51,8 +51,7 @@ theorem convSum_eq (a b m : ℕ) : convSum a b m = (a + b + m + 1).choose m := b
   rw [hzero, zero_add] at h
   have htail : ∑ i ∈ range (b + m + 1),
       (a + i).choose a * (a + b + m - (a + i)).choose b = convSum a b m := by
-    rw [convSum]
-    rw [← sum_subset (range_subset_range.mpr (by lia : m + 1 ≤ b + m + 1))]
+    rw [convSum, ← sum_subset (range_subset_range.mpr (by lia : m + 1 ≤ b + m + 1))]
     · apply sum_congr rfl
       intro i hi
       have hi' : i ≤ m := by simpa only [mem_range, Nat.lt_succ_iff] using hi

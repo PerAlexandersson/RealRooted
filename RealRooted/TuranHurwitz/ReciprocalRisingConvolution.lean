@@ -30,12 +30,10 @@ theorem rising_reverse_mul (b : ℝ) {k j : ℕ} (hj : j ≤ k) :
       _ = (-1 : ℝ) ^ j * (descPochhammer ℝ j).eval (b + k - 1) :=
         ascPochhammer_eval_neg_eq_descPochhammer ℝ _ _
       _ = _ := by
-        rw [descPochhammer_eval_eq_ascPochhammer]
-        rw [Nat.cast_sub hj]
+        rw [descPochhammer_eval_eq_ascPochhammer, Nat.cast_sub hj]
         congr 2
         ring
-  rw [hr, mul_assoc, mul_comm _ (rising b (k - j)), ← rising_add]
-  rw [Nat.sub_add_cancel hj]
+  rw [hr, mul_assoc, mul_comm _ (rising b (k - j)), ← rising_add, Nat.sub_add_cancel hj]
 
 /-- The exact reciprocal rising-factorial convolution, valid at every even index. -/
 theorem alternating_inverse_rising_convolution {b : ℝ} (hb : 0 < b) (n : ℕ) :

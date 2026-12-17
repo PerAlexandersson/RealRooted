@@ -192,8 +192,7 @@ theorem brandenBasisImage_endpoint_strictInterl (n : ℕ) (hn : 1 ≤ n) :
   have hg0 : g.coeff 0 = 0 := by
     dsimp [g]
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
-    rw [show 1 + m = m + 1 by lia]
-    rw [brandenBasisImage_succ_succ, brandenEulerStep]
+    rw [show 1 + m = m + 1 by lia, brandenBasisImage_succ_succ, brandenEulerStep]
     simp [coeff_mul]
   have hg_ne : g ≠ 0 := (brandenBasisImage_degree_pos n n (by lia)).2.ne_zero
   have hg_split : g.Splits := brandenBasisImage_splits n n (by lia)

@@ -122,12 +122,10 @@ private theorem routhEliminatePrefix_hurwitz_apply {N : ℕ} (c : ℝ)
           intro h
           apply hi
           simpa using congrArg Fin.val h
-        rw [whitneyEliminateAt, updateRow_ne hiSucc]
-        rw [ih htN.le]
+        rw [whitneyEliminateAt, updateRow_ne hiSucc, ih htN.le]
         by_cases hisource : i.val = 2 * t + 1
         · have hiodd : i.val = 2 * t + 1 := hisource
-          rw [ite_eq_right (by lia), ite_eq_left (by lia)]
-          rw [hiodd, routhExpand_odd_apply]
+          rw [ite_eq_right (by lia), ite_eq_left (by lia), hiodd, routhExpand_odd_apply]
         · have hiff :
               (0 < i.val ∧ i.val ≤ 2 * (t + 1)) ↔
                 (0 < i.val ∧ i.val ≤ 2 * t) := by
@@ -158,8 +156,7 @@ private theorem routhEliminatePrefix_hurwitz_isTotallyNonneg {N : ℕ}
       let p : Fin (2 * N + 1) := ⟨t + 1, by lia⟩
       have hpivot : 0 < A s.castSucc p := by
         dsimp only [A]
-        rw [routhEliminatePrefix_hurwitz_apply c a ha0.ne' t htN.le]
-        rw [ite_eq_right (by simp [s])]
+        rw [routhEliminatePrefix_hurwitz_apply c a ha0.ne' t htN.le, ite_eq_right (by simp [s])]
         change 0 < routhExpand c (hurwitz a) (2 * t + 1) (t + 1)
         rw [routhExpand_odd_apply, hurwitz_apply, ite_eq_left (by lia)]
         rwa [show 2 * (t + 1) - (2 * t + 2) = 0 by lia]

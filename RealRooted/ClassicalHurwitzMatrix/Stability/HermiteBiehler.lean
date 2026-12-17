@@ -91,8 +91,7 @@ theorem Polynomial.Splits.of_comp_neg_X_sq {p : ℝ[X]}
       exact False.elim (hstable (-w) (by simp [hwneg]) hnegroot)
     · exact hwzero
     · exact False.elim (hstable w hwpos hwroot)
-  rw [hzw]
-  rw [pow_two, Complex.neg_im, Complex.mul_im, hwim]
+  rw [hzw, pow_two, Complex.neg_im, Complex.mul_im, hwim]
   ring
 
 /-- If `p(-X²)` splits over the reals, every root of `p` is nonpositive. -/
@@ -117,8 +116,7 @@ theorem roots_nonpos_of_splits_comp_neg_X_sq {p : ℝ[X]}
     simp only [complexify, Polynomial.map_comp, Polynomial.map_neg,
       Polynomial.map_pow, Polynomial.map_X, Polynomial.eval_comp,
       Polynomial.eval_neg, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [hwsquare]
-    rw [← complexify, eval_complexify_ofReal]
+    rw [hwsquare, ← complexify, eval_complexify_ofReal]
     exact_mod_cast hrroot
   exact
     (isUpperHalfPlaneStable_complexify_of_splits h

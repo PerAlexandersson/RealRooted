@@ -267,8 +267,7 @@ private lemma bmM_eval_inv_taylor (n : ℕ) (x : ℝ) (hx : x ≠ 0) :
     simp only [Finset.mem_range] at hj
     rw [bmL_eq_eta n j (by lia)]
     have hp : x⁻¹ ^ (n - j) = x⁻¹ ^ n * x ^ j := by
-      rw [show n = (n - j) + j from by lia, pow_add, inv_pow x j]
-      rw [show n - j + j - j = n - j by lia]
+      rw [show n = (n - j) + j from by lia, pow_add, inv_pow x j, show n - j + j - j = n - j by lia]
       field_simp
     rw [hp]
     have hsub : ∑ r ∈ Finset.range (j + 1), (j.choose r : ℝ) * eta n r =

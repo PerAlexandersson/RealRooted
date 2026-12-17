@@ -149,8 +149,7 @@ theorem mem_peakSet {n : ℕ} {σ : Equiv.Perm (Fin n)} {j : Fin n} :
 theorem descentSet_reverse {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (reverse σ).descentSet =
       σ.ascentSet.image (fun i => n - 2 - i) := by
-  rw [descentSet, ofFn_reverse, List.descentSet_reverse]
-  rw [ascentSet_eq_list]
+  rw [descentSet, ofFn_reverse, List.descentSet_reverse, ascentSet_eq_list]
   simp only [List.length_ofFn]
 
 /-- Complement exchanges the descents and ascents of a permutation. -/

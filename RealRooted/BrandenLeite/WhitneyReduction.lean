@@ -130,8 +130,7 @@ theorem whitneyClearFirstAux_apply_succ {N : ℕ}
     rw [whitneyClearFirstAux, dite_eq_left htN]
     by_cases hzero : whitneyClearFirstAux A t s.succ 0 = 0
     · rw [ite_eq_left hzero]
-      rw [hs] at hzero
-      rw [htarget] at hzero
+      rw [hs, htarget] at hzero
       rw [htargetj]
       simp [hzero]
     · rw [ite_eq_right hzero]

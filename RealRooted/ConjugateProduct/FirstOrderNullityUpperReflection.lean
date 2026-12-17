@@ -126,8 +126,7 @@ theorem natDegree_gcd_reciprocalConjugate_le_sum
     have hzg : g.IsRoot z := isRoot_of_mem_roots hz
     exact norm_sq_eq_of_isRoot_reciprocalConjugate hp hR hdisk
       (hzg.dvd hgp) (hzg.dvd hgq)
-  rw [← card_filter_roots_eq_sum_rootMultiplicity]
-  rw [(IsAlgClosed.splits g).natDegree_eq_card_roots]
+  rw [← card_filter_roots_eq_sum_rootMultiplicity, (IsAlgClosed.splits g).natDegree_eq_card_roots]
   exact Multiset.card_le_card hle
 
 end Polynomial

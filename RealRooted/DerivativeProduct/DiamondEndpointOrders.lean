@@ -87,8 +87,7 @@ theorem eval_iterate_derivative_betaProductPowMap_of_vanishing {β e ε : ℝ} (
     rw [hsum] at h
     have hmul := (div_eq_zero_iff.mp h).resolve_right (ascPochhammer_pos k β hβ).ne'
     exact (mul_eq_zero.mp hmul).resolve_left (pow_ne_zero k hε)
-  · rw [eval_iterate_derivative_betaProductPowMap hβ he]
-    rw [Finset.sum_eq_single m]
+  · rw [eval_iterate_derivative_betaProductPowMap hβ he, Finset.sum_eq_single m]
     · rw [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, one_mul, one_mul,
         betaEndpointCharacter_eq_add_of_vanishing β e ε hm hz]
     · intro j hj hjm

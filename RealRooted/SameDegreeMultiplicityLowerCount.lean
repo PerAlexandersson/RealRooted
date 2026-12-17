@@ -188,8 +188,7 @@ private lemma exists_delta_le_card_filter_roots_near_zero
           Multiset.prod (Multiset.map (fun r => Polynomial.X - Polynomial.C r) R.roots) :=
         hR₂.eq_prod_roots_of_monic hR₁
       convert hprod using 1
-      rw [← Multiset.prod_add]
-      rw [← Multiset.map_add, Multiset.filter_add_not]
+      rw [← Multiset.prod_add, ← Multiset.map_add, Multiset.filter_add_not]
     -- Facts about N:
     have hN_monic : N.Monic :=
       Polynomial.monic_multiset_prod_of_monic _ _ fun x hx => Polynomial.monic_X_sub_C _

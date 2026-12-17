@@ -259,8 +259,7 @@ theorem AffineNegativePowerCoeff.factor_hasSimpleRoots_and_no_common_root
     simp [B, Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod]
   have hB1 : B.coeff 1 = c := by
     dsimp only [B]
-    rw [mul_assoc, Polynomial.coeff_C_mul]
-    rw [show 1 = 0 + 1 from rfl, Polynomial.coeff_X_mul]
+    rw [mul_assoc, Polynomial.coeff_C_mul, show 1 = 0 + 1 from rfl, Polynomial.coeff_X_mul]
     simp [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod]
   have hQ1 : 0 < -Q.coeff 1 := by
     have hpos := coeff_one_prod_one_add_C_mul_X_pos s hs α hα

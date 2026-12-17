@@ -186,8 +186,7 @@ theorem reflectedJacobiOperator_mul_one_add_X_pow
           rw [Nat.cast_sub hmn]
           simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub, map_neg, map_one]
           have hC2 : C (2 : ℝ) = (2 : ℝ[X]) := Polynomial.C_ofNat 2
-          rw [hC2]
-          rw [pow_succ (1 + X) (m + 1), pow_succ (1 + X) m]
+          rw [hC2, pow_succ (1 + X) (m + 1), pow_succ (1 + X) m]
           ring
 
 /-- The reflected Jacobi operator commutes with scalar multiplication. -/

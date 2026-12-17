@@ -237,8 +237,7 @@ private theorem risingFactorialTransform_splits_of_nonposRoots
   · have hbasis : risingFactorialPolynomial 0 = fun n => (X : ℝ[X]) ^ n := by
       funext n
       simp [risingFactorialPolynomial]
-    rw [hbasis]
-    rw [basisTransform_X_pow_basis_eq_self]
+    rw [hbasis, basisTransform_X_pow_basis_eq_self]
     exact hp.elim (fun hp0 => by simp [hp0]) fun hp0 => hp0.1
   · rcases eq_or_ne p 0 with rfl | hp0
     · simp

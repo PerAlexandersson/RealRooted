@@ -527,8 +527,7 @@ theorem generalStep_natDegree_and_leadingCoeff
       have hq' : 0 < q.leadingCoeff := hqpos
       nlinarith)
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg]
-  rw [htop]
+  rw [leadingCoeff, hdeg, htop]
   exact mul_pos (hell m le_rfl) hqpos
 
 theorem hasNonnegCoeffs_generalStep

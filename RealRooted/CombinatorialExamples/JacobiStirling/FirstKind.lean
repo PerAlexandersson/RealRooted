@@ -59,8 +59,7 @@ theorem firstKind_eq_zero_of_lt (z : R) {n k : ℕ} (h : n < k) :
       exact firstKind_zero_succ z k
   | succ n ih =>
       obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : k ≠ 0)
-      rw [firstKind_succ_succ]
-      rw [ih (by lia), ih (by lia)]
+      rw [firstKind_succ_succ, ih (by lia), ih (by lia)]
       simp
 
 @[simp]

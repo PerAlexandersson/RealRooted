@@ -235,8 +235,7 @@ theorem Matrix.det_submatrix_mul_eq_sum_powersetCard
         (A.submatrix
           (Set.powersetCard.ofFinEmbEquiv.symm s) cols).det := by
   classical
-  rw [Matrix.det_submatrix_mul_eq_sum_fun_det]
-  rw [sum_function_eq_sum_embedding_of_zero_noninjective]
+  rw [Matrix.det_submatrix_mul_eq_sum_fun_det, sum_function_eq_sum_embedding_of_zero_noninjective]
   · rw [Set.powersetCard.sum_embedding_eq_sum_orderEmb_perm]
     apply Fintype.sum_congr
     intro s

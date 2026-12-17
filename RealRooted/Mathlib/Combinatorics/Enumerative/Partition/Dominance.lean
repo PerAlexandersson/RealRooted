@@ -189,8 +189,7 @@ theorem conjugate_prefixSum_eq_sum_min_parts {n : ℕ}
         exact ⟨⟨(lt_min_iff.mp hb).1, (lt_min_iff.mp hb).2⟩, rfl⟩
     rw [heq]
     simp
-  rw [Finset.card_eq_sum_card_fiberwise hf]
-  rw [Finset.sum_congr rfl hr]
+  rw [Finset.card_eq_sum_card_fiberwise hf, Finset.sum_congr rfl hr]
   calc
     ∑ i ∈ range (Y.colLen 0), min k (Y.rowLen i) =
         (Y.rowLens.map (min k)).sum := by

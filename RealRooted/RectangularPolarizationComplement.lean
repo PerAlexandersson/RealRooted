@@ -119,9 +119,7 @@ theorem reciprocalRectangularPolarization_explicit (m n : ℕ) (p : ℂ[X]) :
   intro i hi
   have hin : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
   have hrefl : n + 1 - 1 - i = n - i := by lia
-  rw [hrefl, show n - (n - i) = i by lia]
-  rw [Nat.choose_symm hin]
-  rw [show m + (n - i) = m + n - i by lia]
+  rw [hrefl, show n - (n - i) = i by lia, Nat.choose_symm hin, show m + (n - i) = m + n - i by lia]
   rw [← Nat.choose_symm (by lia : i ≤ m + n)]
 
 /-- The reciprocal rectangular polarization is multiaffine. -/

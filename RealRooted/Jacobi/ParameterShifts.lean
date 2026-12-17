@@ -234,8 +234,7 @@ theorem iterate_derivative_jacobiCoefficientPolynomial
   induction r generalizing n with
   | zero => simp
   | succ r ih =>
-      rw [show n + (r + 1) = (n + 1) + r by lia]
-      rw [Function.iterate_succ_apply', ih (n + 1)]
+      rw [show n + (r + 1) = (n + 1) + r by lia, Function.iterate_succ_apply', ih (n + 1)]
       rw [Polynomial.derivative_C_mul,
         derivative_jacobiCoefficientPolynomial n (a := a + r) (b := b) (by
           have hr : 0 ≤ (r : ℝ) := by positivity
@@ -271,8 +270,7 @@ theorem jacobiCoefficientPolynomial_eq_C_mul_iterate_derivative
           (risingFactorial ((n : ℝ) + 1) r *
             risingFactorial ((n : ℝ) + b + 1) r)) *
         (derivative^[r]) (jacobiCoefficientPolynomial (n + r) b b) := by
-  rw [iterate_derivative_jacobiCoefficientPolynomial b b r n hb]
-  rw [← mul_assoc, ← C_mul]
+  rw [iterate_derivative_jacobiCoefficientPolynomial b b r n hb, ← mul_assoc, ← C_mul]
   have hb0 : risingFactorial (b + 1) r ≠ 0 :=
     (risingFactorial_pos r (by linarith)).ne'
   have hn0 : risingFactorial ((n : ℝ) + 1) r ≠ 0 :=

@@ -39,8 +39,7 @@ private theorem eval_complexPolynomialInFirstMv
           (MvPolynomial.C : ℂ →+* MvPolynomial (Fin 2) ℂ) = RingHom.id ℂ := by
     ext a
     simp
-  rw [hcomp]
-  rw [MvPolynomial.eval_X]
+  rw [hcomp, MvPolynomial.eval_X]
   exact Polynomial.eval₂_at_apply (p := p) (RingHom.id ℂ) (z 0)
 
 private theorem gammaSymbol_residual_stable
@@ -171,8 +170,7 @@ theorem gammaSymbolQ_odd (m : ℕ) :
     push_cast
     ring
   change 1 + C ((2 : ℝ) * ((2 * m + 1 : ℕ) : ℝ)) * X = _
-  rw [hcoeff]
-  rw [mul_add, ← C_mul]
+  rw [hcoeff, mul_add, ← C_mul]
   simp [hden]
   ring
 

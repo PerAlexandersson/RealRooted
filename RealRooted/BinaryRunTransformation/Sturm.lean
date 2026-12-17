@@ -286,8 +286,7 @@ theorem binaryRunPolynomial_differential_recurrence_normalized (n m : ℕ)
       rw [← C_mul]
       exact congrArg C hlinear
     dsimp only [A, Q]
-    rw [hraw]
-    rw [← hCconst, ← hClinear]
+    rw [hraw, ← hCconst, ← hClinear]
     ring
   simpa [d, b, c, A, Q, mul_assoc] using
     eq_add_C_mul_of_C_mul_eq_C_mul_add_C_mul hd hbc hsplit
@@ -637,8 +636,7 @@ theorem splits_binaryRunPolynomial_adjacent_pencil_all
     have heq := binaryRunPolynomial_eq_succ_of_two_mul_eq n m hm0 hcentral
     have hsuccsplit : (binaryRunPolynomial n (m + 1)).Splits := by
       rwa [← heq]
-    rw [heq]
-    rw [← add_mul, ← C_add]
+    rw [heq, ← add_mul, ← C_add]
     exact hsuccsplit.C_mul (α + β)
   · exact
       (allComboRealRooted_of_strictInterl

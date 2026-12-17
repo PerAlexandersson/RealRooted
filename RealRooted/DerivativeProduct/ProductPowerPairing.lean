@@ -42,8 +42,7 @@ private theorem exists_pair_of_not_nodup_map {α β : Type*} (f : α → β)
       exact ⟨r, s, t, congrArg (r ::ₘ ·) ht, hrs.symm⟩
     · obtain ⟨s, t, u, hu, hst⟩ := ih hm
       refine ⟨s, t, r ::ₘ u, ?_, hst⟩
-      rw [hu]
-      rw [Multiset.cons_swap r s, Multiset.cons_swap r t]
+      rw [hu, Multiset.cons_swap r s, Multiset.cons_swap r t]
 
 /-- A finite partition of the source into `n` classes reduces all input degrees to degrees at
 most `n`, provided each same-class pair image is an admissible preserving factor. -/

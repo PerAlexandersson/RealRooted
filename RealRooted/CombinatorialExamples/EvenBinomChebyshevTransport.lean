@@ -65,8 +65,7 @@ theorem homogenizedSubstitution_chebyshev_T_eq_evenBinomPolyReal (d : ℕ) :
           Int.natAbs_natCast]
       have hrec : Polynomial.Chebyshev.T ℝ ((d + 2 : ℕ) : ℤ) =
           C 2 * (X * T₁) + C (-1) * T₀ := by
-        rw [show ((d + 2 : ℕ) : ℤ) = (d : ℤ) + 2 by norm_num]
-        rw [Polynomial.Chebyshev.T_add_two]
+        rw [show ((d + 2 : ℕ) : ℤ) = (d : ℤ) + 2 by norm_num, Polynomial.Chebyshev.T_add_two]
         dsimp [T₀, T₁]
         simp only [Polynomial.C_ofNat, map_neg, map_one]
         ring_nf

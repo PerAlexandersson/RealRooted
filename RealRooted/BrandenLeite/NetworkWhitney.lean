@@ -65,8 +65,7 @@ theorem whitneyReduce_networkMatrix_eq_networkShift
   by_cases hkn : k ≤ n
   · have hstep := networkPathSumFrom_step weights (n := n) (k := 0)
       (Nat.zero_le n) (k + 1)
-    rw [networkPathSumFrom_zero_eq_all] at hstep
-    rw [networkPathSumFrom_zero_eq_all] at hstep
+    rw [networkPathSumFrom_zero_eq_all, networkPathSumFrom_zero_eq_all] at hstep
     rw [networkPathSumFrom_one_eq_networkShift] at hstep
     exact sub_eq_iff_eq_add.mpr (by simpa [add_comm] using hstep)
   · rw [networkPathSum_eq_zero_of_lt weights (by lia)]
@@ -85,8 +84,7 @@ theorem whitneyIterate_networkMatrix_eq_networkShift_iterate
   induction r with
   | zero => rfl
   | succ r ih =>
-      rw [whitneyIterate_succ, ih]
-      rw [whitneyReduce_networkMatrix_eq_networkShift]
+      rw [whitneyIterate_succ, ih, whitneyReduce_networkMatrix_eq_networkShift]
       · rw [Function.iterate_succ_apply']
       · exact networkShift_iterate_normalized weights hnormalized r
 

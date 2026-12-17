@@ -217,8 +217,7 @@ theorem weightedIndepPolyOn_scaleWeightsOn_clique
   have hscaled := weightedIndepPolyOn_sdiff_clique
     G (scaleWeightsOn K c wt) T L hL hLT
   have hold := weightedIndepPolyOn_sdiff_clique G wt T L hL hLT
-  rw [hbase] at hscaled
-  rw [Finset.sum_congr rfl fun v hv ↦ by rw [hres v hv]] at hscaled
+  rw [hbase, Finset.sum_congr rfl fun v hv ↦ by rw [hres v hv]] at hscaled
   have hcoefficient (v : W) (hv : v ∈ L) :
       C (scaleWeightsOn K c wt v) = C c * C (wt v) := by
     simp [scaleWeightsOn, (Finset.mem_inter.mp hv).1, map_mul]
@@ -1219,8 +1218,7 @@ theorem exists_markedAcyclicSinkShift_eq_weightedIndepPolyOn
           congr 1
           field_simp
         have hI := P.weightedIndepPolyOn_last S wt'
-        rw [hcomp] at hI
-        rw [houtside] at hI
+        rw [hcomp, houtside] at hI
         have hlastWeight : wt' (Fin.last m) = 1 / c := by simp [wt']
         rw [hlastWeight] at hI
         rw [P.markedAcyclicSinkShift_succ S,

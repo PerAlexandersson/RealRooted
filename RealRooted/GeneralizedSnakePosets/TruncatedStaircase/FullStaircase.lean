@@ -421,8 +421,7 @@ theorem orderedSubsetPairFullStaircasePlacement_isNonNestingPlacement
     have hx_eq : x = (rows[i], n - 1 - cols[i]) := by
       rw [← hix, List.getElem_zip]
       simp [cols']
-    rw [hx_eq]
-    rw [mem_truncatedStaircase_full_cells_iff]
+    rw [hx_eq, mem_truncatedStaircase_full_cells_iff]
     have hcol_mem : cols[i] ∈ B := by
       rw [← Finset.mem_sort (s := B) (r := (· ≤ ·))]
       exact List.getElem_mem hi_cols

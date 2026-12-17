@@ -99,8 +99,7 @@ private theorem catalan_succ_mul (q : ℕ) :
   have hzero := succ_mul_catalan_eq_centralBinom q
   have hsucc := succ_mul_catalan_eq_centralBinom (q + 1)
   have hcentral := Nat.succ_mul_centralBinom_succ q
-  rw [← hzero, ← hsucc] at hcentral
-  rw [show q + 1 + 1 = q + 2 by lia] at hcentral
+  rw [← hzero, ← hsucc, show q + 1 + 1 = q + 2 by lia] at hcentral
   have hcentral' :
       (q + 1) * ((q + 2) * catalan (q + 1)) =
         (q + 1) * (2 * (2 * q + 1) * catalan q) := by

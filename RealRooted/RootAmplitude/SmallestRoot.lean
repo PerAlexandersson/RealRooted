@@ -172,8 +172,7 @@ theorem amplitude_at_smallest_root_of_sq_ratio
       = |s * p.derivative.eval s| / p.eval 0 := by
     rw [abs_div, abs_of_pos hzero]
   rw [hdiv] at habs
-  rw [← habs] at hlower
-  rw [le_div_iff₀ hzero] at hlower
+  rw [← habs, le_div_iff₀ hzero] at hlower
   simpa [mul_comm] using hlower
 
 /-- The Newton-type inequality on the three lowest coefficients yields the
