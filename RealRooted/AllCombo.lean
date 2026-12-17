@@ -333,7 +333,8 @@ lemma toPosComboRealRooted_of_pos_combos_ne_zero {f g : ℝ[X]}
     (hall : AllComboRealRooted f g)
     (hne : ∀ {lam μ : ℝ}, 0 < lam → 0 < μ → C lam * f + C μ * g ≠ 0) :
     PosComboRealRooted f g := by
-  exact fun lam μ hlam hμ => ⟨hne hlam hμ, hall lam μ⟩
+  intro lam μ hlam hμ
+  exact ⟨hne hlam hμ, hall lam μ⟩
 
 /-- Negating the left member preserves `AllComboRealRooted`. -/
 lemma neg_left {f g : ℝ[X]} (hall : AllComboRealRooted f g) :

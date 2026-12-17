@@ -37,7 +37,8 @@ theorem toeplitz_isTotallyNonneg_of_orderedCertificates
     (toeplitz a).IsTotallyNonneg := by
   rw [← hN]
   apply N.matrix_isTotallyNonneg_of_orderedCertificates
-  · exact fun n rows cols hrows hcols => certificate ⟨rows, cols, hrows, hcols⟩
+  · intro n rows cols hrows hcols
+    exact certificate ⟨rows, cols, hrows, hcols⟩
   · exact hweight
 
 /-- Ordered cancellation certificates on minor-local networks make the
