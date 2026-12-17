@@ -3232,3 +3232,4 @@ public import RealRooted.PolynomialValueEulerNumerator.Product.Binomial
 public import RealRooted.Tactic.Examples.OEIS.A197208
 public import RealRooted.Applications.OEIS.A066094
 public import RealRooted.CombinatorialExamples.TypeDEulerianFormula
+public import RealRooted.Applications.OEIS.A111636
