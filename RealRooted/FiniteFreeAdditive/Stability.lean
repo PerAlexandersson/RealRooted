@@ -204,70 +204,6 @@ def finiteFreeAdditiveConvolutionDegreeBox {σ : Type*}
     simp only [finiteFreeAdditiveConvolutionAt, Submodule.coe_smul,
       iteratedPDerivAt_smul, Finset.smul_sum, mul_smul_comm, RingHom.id_apply]
 
-private theorem complexification_realDegreeBoxInclusion
-    {σ : Type*} (q : σ) (κ : σ → ℕ) :
-    BorceaBranden.complexificationDegreeBoxLinearMap κ
-        (degreeBoxInclusion (R := ℝ) κ) =
-      BorceaBranden.coordinateDiagonalOperatorDegreeBox (fun _ => 1) q κ := by
-  apply (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).ext
-  intro m
-  rw [BorceaBranden.complexificationDegreeBoxLinearMap_basis,
-    BorceaBranden.coordinateDiagonalOperatorDegreeBox_basis]
-  simp [degreeBoxInclusion, complexifyMv]
-
-private theorem coordinateJensenSymbol_one_real
-    {σ : Type*} (D : ℕ) (q : σ) :
-    BorceaBranden.coordinateJensenSymbol D (fun _ => 1) q =
-      complexifyMv
-        ((MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ D) := by
-  unfold BorceaBranden.coordinateJensenSymbol
-  rw [add_pow]
-  simp only [complexifyMv]
-  let term : ℕ → MvPolynomial (σ ⊕ σ) ℂ := fun i =>
-    MvPolynomial.C (D.choose i : ℂ) *
-      MvPolynomial.X (Sum.inl q) ^ i *
-        MvPolynomial.X (Sum.inr q) ^ (D - i)
-  simpa [term, mul_comm, mul_left_comm, mul_assoc] using
-    Fin.sum_univ_eq_sum_range term (D + 1)
-
-private theorem algebraicSymbol_realDegreeBoxInclusion
-    {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (q : σ) (D : ℕ) (κ : σ → ℕ) (hκ : κ q = D) :
-    MvPolynomial.algebraicSymbol κ (degreeBoxInclusion (R := ℝ) κ) =
-      (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ D *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i := by
-  apply MvPolynomial.map_injective Complex.ofRealHom Complex.ofReal_injective
-  change complexifyMv (MvPolynomial.algebraicSymbol κ (degreeBoxInclusion (R := ℝ) κ)) =
-    complexifyMv
-      ((MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ D *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i)
-  rw [← BorceaBranden.algebraicSymbol_complexificationDegreeBoxLinearMap,
-    complexification_realDegreeBoxInclusion q]
-  rw [BorceaBranden.algebraicSymbol_coordinateDiagonalOperatorDegreeBox
-    D (fun _ => 1) q κ hκ]
-  rw [BorceaBranden.coordinateDiagonalSymbol, coordinateJensenSymbol_one_real]
-  simp only [complexifyMv, map_mul, map_pow, map_add, MvPolynomial.map_X,
-    map_prod]
-  have he : @Finset.erase σ (Classical.decEq σ) Finset.univ q =
-      @Finset.erase σ (inferInstance : DecidableEq σ) Finset.univ q := by
-    ext i
-    simp
-  rw [he]
-
-private theorem algebraicSymbol_iteratedPDerivAtDegreeBoxReal_explicit
-    {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (q : σ) (j D : ℕ) (κ : σ → ℕ) (hκ : κ q = D) :
-    MvPolynomial.algebraicSymbol κ
-        (iteratedPDerivAtDegreeBox (R := ℝ) q j κ) =
-      MvPolynomial.C (D.descFactorial j : ℝ) *
-          (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ (D - j) *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i :=
-  algebraicSymbol_iteratedPDerivAtDegreeBox_eq_of_inclusion q j D κ
-    (algebraicSymbol_realDegreeBoxInclusion q D κ hκ)
-
 private theorem finiteFreeAdditiveConvolutionDegreeBox_eq_sum_linearMap
     {σ : Type*} (D : ℕ) (g : ℝ[X]) (q : σ) (κ : σ → ℕ) :
     finiteFreeAdditiveConvolutionDegreeBox D g q κ =
@@ -303,7 +239,7 @@ private theorem algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox_explicit
     exact Finset.sum_comm
   rw [hsum Finset.univ]
   simp_rw [MvPolynomial.algebraicSymbol_smul,
-    algebraicSymbol_iteratedPDerivAtDegreeBoxReal_explicit q _ D κ hκ,
+    algebraicSymbol_iteratedPDerivAtDegreeBox_eq q _ D κ hκ,
     MvPolynomial.smul_eq_C_mul]
   rw [Finset.sum_mul]
   apply Finset.sum_congr rfl

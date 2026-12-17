@@ -80,65 +80,6 @@ private theorem algebraicSymbol_leftMultiply {σ : Type*} [Fintype σ]
   intro b hb
   ring_nf
 
-private theorem coordinateJensenSymbol_one {σ : Type*} (n : ℕ) (q : σ) :
-    coordinateJensenSymbol n (fun _ => 1) q =
-      (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ n := by
-  unfold coordinateJensenSymbol
-  let g : ℕ → MvPolynomial (σ ⊕ σ) ℂ := fun k =>
-    MvPolynomial.C (n.choose k : ℂ) *
-      MvPolynomial.X (Sum.inl q) ^ k *
-        MvPolynomial.X (Sum.inr q) ^ (n - k)
-  calc
-    (∑ k : Fin (n + 1),
-        MvPolynomial.C (n.choose (k : ℕ) : ℂ) *
-          MvPolynomial.C ((fun _ => 1) (k : ℕ) : ℂ) *
-            MvPolynomial.X (Sum.inl q) ^ (k : ℕ) *
-              MvPolynomial.X (Sum.inr q) ^ (n - (k : ℕ))) =
-        ∑ k ∈ Finset.range (n + 1), g k := by
-          simpa [g, mul_comm, mul_left_comm, mul_assoc] using
-            (Fin.sum_univ_eq_sum_range g (n + 1))
-    _ = (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ n := by
-      rw [add_pow]
-      simp [g, mul_comm, mul_assoc]
-
-private theorem coordinateDiagonalOperatorDegreeBox_one_eq_inclusion
-    {σ : Type*} (q : σ) (κ : σ → ℕ) :
-    coordinateDiagonalOperatorDegreeBox (fun _ => 1) q κ =
-      degreeBoxInclusion (R := ℂ) κ := by
-  classical
-  ext p m
-  by_cases h : p.1.coeff m = 0 <;>
-    simp [coordinateDiagonalOperatorDegreeBox, coordinateDiagonalOperator, degreeBoxInclusion, h]
-
-private theorem algebraicSymbol_inclusion_eq_product
-    {σ : Type*} [Fintype σ] [DecidableEq σ] (q : σ) (n : ℕ) (κ : σ → ℕ)
-    (hκ : κ q = n) :
-    MvPolynomial.algebraicSymbol κ (degreeBoxInclusion (R := ℂ) κ) =
-      (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ n *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i := by
-  rw [← coordinateDiagonalOperatorDegreeBox_one_eq_inclusion q κ,
-    algebraicSymbol_coordinateDiagonalOperatorDegreeBox n (fun _ => 1) q κ hκ,
-    coordinateDiagonalSymbol, coordinateJensenSymbol_one]
-  have he : @Finset.erase σ (Classical.decEq σ) Finset.univ q =
-      @Finset.erase σ (inferInstance : DecidableEq σ) Finset.univ q := by
-    ext i
-    simp
-  rw [he]
-
-private theorem algebraicSymbol_iteratedPDerivAtDegreeBox_explicit
-    {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (q : σ) (j n : ℕ) (κ : σ → ℕ)
-    (hκ : κ q = n) :
-    MvPolynomial.algebraicSymbol κ
-        (iteratedPDerivAtDegreeBox (R := ℂ) q j κ) =
-      MvPolynomial.C (n.descFactorial j : ℂ) *
-          (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ (n - j) *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i :=
-  algebraicSymbol_iteratedPDerivAtDegreeBox_eq_of_inclusion q j n κ
-    (algebraicSymbol_inclusion_eq_product q n κ hκ)
-
 private theorem finiteOrderWeylOperatorDegreeBox_algebraicSymbol_explicit
     {σ : Type*} [Fintype σ] [DecidableEq σ] (q : σ) (m n : ℕ)
     (Q : Fin (m + 1) → MvPolynomial σ ℂ) (κ : σ → ℕ)
@@ -170,7 +111,7 @@ private theorem finiteOrderWeylOperatorDegreeBox_algebraicSymbol_explicit
   apply Finset.sum_congr rfl
   intro j _
   rw [algebraicSymbol_leftMultiply,
-    algebraicSymbol_iteratedPDerivAtDegreeBox_explicit q (j : ℕ) n κ hκ]
+    algebraicSymbol_iteratedPDerivAtDegreeBox_eq q (j : ℕ) n κ hκ]
   ring
 
 /-- The signed Weyl symbol of a finite-order differential operator. -/
