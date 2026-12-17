@@ -360,4 +360,96 @@ theorem IsNegRoots.eq {Q : ℝ[X]} {n : ℕ} {s s' : ℕ → ℝ} (hQ : Q ≠ 0)
     (hs' : IsNegRoots Q n s') {t : ℕ} (ht : t < n + 1) : s t = s' t :=
   eq_of_negative_roots hQ hdeg h0 hs.mono hs.last_neg hs.root hs'.mono hs'.last_neg hs'.root ht
 
+/-! ### Chains of root lists -/
+
+/-- Below and above counts at a point of a sequence `U` interlacing `r`: `U t` has exactly `t`
+of the points `r 0, …, r n` below it. -/
+theorem below_above_of_between {n : ℕ} {r U : ℕ → ℝ}
+    (hUR : ∀ i ≤ n, U i < r i ∧ r i < U (i + 1)) {t : ℕ} (ht : t ≤ n + 1) :
+    (∀ i < t, r i < U t) ∧ ∀ i, t ≤ i → i ≤ n → U t < r i := by
+  have hmono : ∀ ⦃i j⦄, i < j → j < n + 2 → U i < U j :=
+    ordered_of_succ fun i hi => (hUR i (by lia)).1.trans (hUR i (by lia)).2
+  refine ⟨fun i hi => ?_, fun i hi1 hi2 => ?_⟩
+  · rcases eq_or_lt_of_le (show i + 1 ≤ t by lia) with h | h
+    · rw [← h]
+      exact (hUR i (by lia)).2
+    · exact (hUR i (by lia)).2.trans (hmono h (by lia))
+  · rcases eq_or_lt_of_le hi1 with rfl | h
+    · exact (hUR t hi2).1
+    · exact (hmono h (by lia)).trans (hUR i hi2).1
+
+/-- Root lists `R k 0 < ⋯ < R k n` of the columns `k ≤ n + 1` of a weighted-triangle row:
+column `0` has negative roots, the other columns have last root `0`, and the columns increase
+entrywise below the last index. Both interlacing regimes extend this with their own closing
+links. -/
+structure RootChain (n : ℕ) (R : ℕ → ℕ → ℝ) : Prop where
+  /-- Each column lists its roots increasingly. -/
+  mono : ∀ k ≤ n + 1, ∀ ⦃i j⦄, i < j → j < n + 1 → R k i < R k j
+  /-- Column `0` has negative roots. -/
+  last_neg : R 0 n < 0
+  /-- The other columns have the last root `0`. -/
+  last_zero : ∀ k, k ≠ 0 → k ≤ n + 1 → R k n = 0
+  /-- Chain, first link. -/
+  chain_zero : ∀ i < n, R 0 i < R 1 i
+  /-- Chain, middle links. -/
+  chain_succ : ∀ k, k ≠ 0 → k ≤ n → ∀ i < n, R k i < R (k + 1) i
+
+namespace RootChain
+
+variable {n : ℕ} {R : ℕ → ℕ → ℝ}
+
+theorem mono_le (L : RootChain n R) {k i j : ℕ} (hk : k ≤ n + 1) (hij : i ≤ j) (hj : j ≤ n) :
+    R k i ≤ R k j := by
+  rcases eq_or_lt_of_le hij with rfl | h
+  · exact le_rfl
+  · exact (L.mono k hk h (by lia)).le
+
+theorem zero_lt (L : RootChain n R) {k : ℕ} (hk0 : k ≠ 0) (hk : k ≤ n + 1) {i : ℕ}
+    (hi : i ≤ n) : R 0 i < R k i := by
+  rcases lt_or_eq_of_le hi with hi | rfl
+  · induction k with
+    | zero => exact absurd rfl hk0
+    | succ k ih =>
+      rcases Nat.eq_zero_or_pos k with rfl | hk'
+      · exact L.chain_zero i hi
+      · exact (ih hk'.ne' (by lia)).trans (L.chain_succ k hk'.ne' (by lia) i hi)
+  · rw [L.last_zero k hk0 hk]
+    exact L.last_neg
+
+theorem lt_of_lt (L : RootChain n R) {k l : ℕ} (hk0 : k ≠ 0) (hkl : k < l) (hl : l ≤ n + 1)
+    {i : ℕ} (hi : i < n) : R k i < R l i := by
+  induction l with
+  | zero => lia
+  | succ l ih =>
+    rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp hkl) with h | rfl
+    · exact (ih h (by lia)).trans (L.chain_succ l (by lia) (by lia) i hi)
+    · exact L.chain_succ k hk0 (by lia) i hi
+
+theorem lt_of_lt_of_lt (L : RootChain n R) {k l : ℕ} (hkl : k < l) (hl : l ≤ n + 1) {i : ℕ}
+    (hi : i < n) : R k i < R l i := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · exact L.zero_lt (by lia) hl hi.le
+  · exact L.lt_of_lt hk.ne' hkl hl hi
+
+theorem le_of_le (L : RootChain n R) {k l : ℕ} (hkl : k ≤ l) (hl : l ≤ n + 1) {i : ℕ}
+    (hi : i ≤ n) : R k i ≤ R l i := by
+  rcases eq_or_lt_of_le hkl with rfl | hkl
+  · exact le_rfl
+  rcases lt_or_eq_of_le hi with hi | rfl
+  · exact (L.lt_of_lt_of_lt hkl hl hi).le
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · exact (L.zero_lt (by lia) hl le_rfl).le
+  · rw [L.last_zero k hk.ne' (by lia), L.last_zero l (by lia) hl]
+
+/-- A sequence interlacing column `0` with negative last entry is negative. -/
+theorem neg_of_between (L : RootChain n R) {U : ℕ → ℝ}
+    (hUR : ∀ i ≤ n, U i < R 0 i ∧ R 0 i < U (i + 1)) (hUn : U (n + 1) < 0) {t : ℕ}
+    (ht : t ≤ n + 1) : U t < 0 := by
+  rcases lt_or_eq_of_le ht with ht | rfl
+  · exact (hUR t (by lia)).1.trans_le ((L.mono_le (by lia) (by lia : t ≤ n) le_rfl).trans
+      L.last_neg.le)
+  · exact hUn
+
+end RootChain
+
 end RealRooted.WeightedTriangle

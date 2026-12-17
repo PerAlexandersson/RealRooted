@@ -104,62 +104,16 @@ private theorem natDegree_succ (H : PositiveBox a b u c w) {m j : ℕ} (hjm : j 
 
 /-- Ordered roots of row `n + 2`: `R k i` for columns `k ≤ n + 1` and indices `i ≤ n`, with
 `R k n = 0` for `k ≥ 1`, and the within-row chain. -/
-private structure Level (a b u c : ℕ → ℝ) (w : ℕ → ℕ → ℝ) (n : ℕ) (R : ℕ → ℕ → ℝ) : Prop where
-  /-- Each column lists its roots increasingly. -/
-  mono : ∀ k ≤ n + 1, ∀ ⦃i j⦄, i < j → j < n + 1 → R k i < R k j
+private structure Level (a b u c : ℕ → ℝ) (w : ℕ → ℕ → ℝ) (n : ℕ) (R : ℕ → ℕ → ℝ) : Prop
+    extends RootChain n R where
   /-- The listed numbers are roots. -/
   root : ∀ k ≤ n + 1, ∀ i < n + 1, (weightedTriangle a b u c w (n + 2) k).IsRoot (R k i)
-  /-- Column `0` has negative roots. -/
-  last_neg : R 0 n < 0
-  /-- The other columns have the last root `0`. -/
-  last_zero : ∀ k, k ≠ 0 → k ≤ n + 1 → R k n = 0
-  /-- Chain, first link. -/
-  chain_zero : ∀ i < n, R 0 i < R 1 i
-  /-- Chain, middle links. -/
-  chain_succ : ∀ k, k ≠ 0 → k ≤ n → ∀ i < n, R k i < R (k + 1) i
   /-- Chain, closing link. -/
   chain_last : ∀ i < n, R (n + 1) i < R 0 (i + 1)
 
 namespace Level
 
 variable {n : ℕ} {R : ℕ → ℕ → ℝ}
-
-private theorem mono_le (L : Level a b u c w n R) {k i j : ℕ} (hk : k ≤ n + 1) (hij : i ≤ j)
-    (hj : j ≤ n) : R k i ≤ R k j := by
-  rcases eq_or_lt_of_le hij with rfl | h
-  · exact le_rfl
-  · exact (L.mono k hk h (by lia)).le
-
-private theorem zero_lt (L : Level a b u c w n R) {k : ℕ} (hk0 : k ≠ 0) (hk : k ≤ n + 1)
-    {i : ℕ} (hi : i ≤ n) : R 0 i < R k i := by
-  rcases lt_or_eq_of_le hi with hi | rfl
-  · induction k with
-    | zero => exact absurd rfl hk0
-    | succ k ih =>
-      rcases Nat.eq_zero_or_pos k with rfl | hk'
-      · exact L.chain_zero i hi
-      · exact (ih hk'.ne' (by lia)).trans (L.chain_succ k hk'.ne' (by lia) i hi)
-  · rw [L.last_zero k hk0 hk]
-    exact L.last_neg
-
-private theorem lt_of_lt (L : Level a b u c w n R) {k l : ℕ} (hk0 : k ≠ 0) (hkl : k < l)
-    (hl : l ≤ n + 1) {i : ℕ} (hi : i < n) : R k i < R l i := by
-  induction l with
-  | zero => lia
-  | succ l ih =>
-    rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp hkl) with h | rfl
-    · exact (ih h (by lia)).trans (L.chain_succ l (by lia) (by lia) i hi)
-    · exact L.chain_succ k hk0 (by lia) i hi
-
-private theorem le_of_le (L : Level a b u c w n R) {k l : ℕ} (hkl : k ≤ l) (hl : l ≤ n + 1)
-    {i : ℕ} (hi : i ≤ n) : R k i ≤ R l i := by
-  rcases eq_or_lt_of_le hkl with rfl | hkl
-  · exact le_rfl
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · exact (L.zero_lt (by lia) hl hi).le
-  rcases lt_or_eq_of_le hi with hi | rfl
-  · exact (L.lt_of_lt hk.ne' hkl hl hi).le
-  · rw [L.last_zero k hk.ne' (by lia), L.last_zero l (by lia) hl]
 
 private theorem lt_succ (L : Level a b u c w n R) {k l : ℕ} (hk : k ≤ n + 1) (hl : l ≤ n + 1)
     {i : ℕ} (hi : i < n) : R k i < R l (i + 1) :=
@@ -272,39 +226,12 @@ private theorem step_zero (H : PositiveBox a b u c w) (L : Level a b u c w n R) 
   · have h := (hU (n + 1) (by lia)).2.1
     rwa [hxlast] at h
 
-/-- Columns left of `k` at a negative root of column `k`, with `i + 1` roots below. -/
-private theorem lt_of_lt_of_lt (L : Level a b u c w n R) {k l : ℕ} (hkl : k < l)
-    (hl : l ≤ n + 1) {i : ℕ} (hi : i < n) : R k i < R l i := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · exact L.zero_lt (by lia) hl hi.le
-  · exact L.lt_of_lt hk.ne' hkl hl hi
-
 /-- The sign of column `0` of row `n + 2` at the roots of column `0` of row `n + 3`. -/
 private theorem sign_zero_at (H : PositiveBox a b u c w) (L : Level a b u c w n R)
     {U : ℕ → ℝ} (hUR : ∀ i ≤ n, U i < R 0 i ∧ R 0 i < U (i + 1)) {t : ℕ} (ht : t ≤ n + 1) :
     0 < (-1 : ℝ) ^ (n + 1 - t) * (weightedTriangle a b u c w (n + 2) 0).eval (U t) := by
-  have hmono : ∀ ⦃i j⦄, i < j → j < n + 2 → U i < U j :=
-    ordered_of_succ fun i hi => (hUR i (by lia)).1.trans (hUR i (by lia)).2
-  have hbelow : ∀ i < t, R 0 i < U t := by
-    intro i hi
-    rcases eq_or_lt_of_le (show i + 1 ≤ t by lia) with h | h
-    · rw [← h]
-      exact (hUR i (by lia)).2
-    · exact (hUR i (by lia)).2.trans (hmono h (by lia))
-  have habove : ∀ i, t ≤ i → i ≤ n → U t < R 0 i := by
-    intro i hi1 hi2
-    rcases eq_or_lt_of_le hi1 with rfl | h
-    · exact (hUR t hi2).1
-    · exact (hmono h (by lia)).trans (hUR i hi2).1
+  obtain ⟨hbelow, habove⟩ := below_above_of_between hUR ht
   exact L.sign H (k := 0) (κ := t) (by lia) ht hbelow habove
-
-private theorem neg_of_between (L : Level a b u c w n R) {U : ℕ → ℝ}
-    (hUR : ∀ i ≤ n, U i < R 0 i ∧ R 0 i < U (i + 1)) (hUn : U (n + 1) < 0) {t : ℕ}
-    (ht : t ≤ n + 1) : U t < 0 := by
-  rcases lt_or_eq_of_le ht with ht | rfl
-  · exact (hUR t (by lia)).1.trans_le ((L.mono_le (by lia) (by lia : t ≤ n) le_rfl).trans
-      L.last_neg.le)
-  · exact hUn
 
 /-- Step 2, first column: `p (n+3) 1` has a root between consecutive roots of `p (n+3) 0`. -/
 private theorem step_one (H : PositiveBox a b u c w) (L : Level a b u c w n R) {U : ℕ → ℝ}
@@ -581,7 +508,7 @@ private theorem level_succ (H : PositiveBox a b u c w) (L : Level a b u c w n R)
     simp only [R', show n + 2 ≠ 0 by lia, show ¬ n + 2 ≤ n + 1 by lia, ↓reduceIte]
   have hcases : ∀ k, k ≤ n + 2 → k = 0 ∨ (k ≠ 0 ∧ k ≤ n + 1) ∨ k = n + 2 := fun k hk => by
     lia
-  refine ⟨U, hUR, R', ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, hR'0⟩
+  refine ⟨U, hUR, R', ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩, hR'0⟩
   · intro k hk i j hij hj
     rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
     · rw [hR'0]
@@ -590,14 +517,6 @@ private theorem level_succ (H : PositiveBox a b u c w) (L : Level a b u c w n R)
       exact extendZero_ordered (hW k h1 h2).1.mono (hW k h1 h2).1.last_neg hij hj
     · rw [hR'last]
       exact extendZero_ordered hZneg.mono hZneg.last_neg hij hj
-  · intro k hk i hi
-    rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
-    · rw [hR'0]
-      exact hU0 i hi
-    · rw [hR'mid k h1 h2]
-      exact extendZero_isRoot (hW k h1 h2).1.root (coeff_zero_weightedTriangle_of_ne_zero h1) i hi
-    · rw [hR'last]
-      exact extendZero_isRoot hZneg.root (coeff_zero_weightedTriangle_of_ne_zero (by lia)) i hi
   · rw [hR'0]
     exact hUn
   · intro k hk0 hk
@@ -617,6 +536,14 @@ private theorem level_succ (H : PositiveBox a b u c w) (L : Level a b u c w n R)
       exact hWsucc k hk0 (by lia) i hi
     · rw [hR'last, extendZero_of_le _ (by lia)]
       exact hWlast i hi
+  · intro k hk i hi
+    rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
+    · rw [hR'0]
+      exact hU0 i hi
+    · rw [hR'mid k h1 h2]
+      exact extendZero_isRoot (hW k h1 h2).1.root (coeff_zero_weightedTriangle_of_ne_zero h1) i hi
+    · rw [hR'last]
+      exact extendZero_isRoot hZneg.root (coeff_zero_weightedTriangle_of_ne_zero (by lia)) i hi
   · intro i hi
     rw [hR'last, hR'0, extendZero_of_le _ (by lia)]
     exact (hZ i hi).2.1
