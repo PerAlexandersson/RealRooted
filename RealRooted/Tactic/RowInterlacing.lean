@@ -23,6 +23,7 @@ public import RealRooted.Tactic.Row.PowerForm
 public import RealRooted.Tactic.Row.PoweredEulerian
 public import RealRooted.Tactic.Row.Reverse
 public import RealRooted.Tactic.Row.ThresholdOrbit
+public import RealRooted.Tactic.Row.Structural.Route
 public import RealRooted.Tactic.Row.Subseq
 public import RealRooted.Tactic.Row.WeightedGraph
 

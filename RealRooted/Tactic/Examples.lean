@@ -84,6 +84,9 @@ public import RealRooted.Tactic.Examples.RowRegressions2366
 public import RealRooted.Tactic.Examples.RowRegressions2366Certificates
 public import RealRooted.Tactic.Examples.RowRoutes
 public import RealRooted.Tactic.Examples.RowStrictInterl
+public import RealRooted.Tactic.Examples.RowStructural
+public import RealRooted.Tactic.Examples.RowStructuralCoefficients
+public import RealRooted.Tactic.Examples.RowStructuralFamilies
 public import RealRooted.Tactic.Examples.RowSubseqDegree
 public import RealRooted.Tactic.Examples.RowVariableDelay
 public import RealRooted.Tactic.Examples.RowViaRoutes

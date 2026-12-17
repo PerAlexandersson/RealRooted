@@ -156,6 +156,13 @@ theorem splits_of_natDegree_eq_two_of_discrim_nonneg {p : ℝ[X]} (h : p.natDegr
     (Polynomial.degree_le_of_natDegree_le h.le)]
   exact quadraticPoly_splits_of_discrim_nonneg ha hd
 
+/-- A real polynomial of degree at most two with nonnegative discriminant splits; this includes
+the linear and constant cases. -/
+theorem splits_of_natDegree_le_two_of_discrim_nonneg {p : ℝ[X]} (h : p.natDegree ≤ 2)
+    (hd : 0 ≤ discrim (p.coeff 2) (p.coeff 1) (p.coeff 0)) : p.Splits := by
+  rw [Polynomial.eq_quadratic_of_degree_le_two (Polynomial.degree_le_of_natDegree_le h)]
+  exact quadraticPoly_splits_of_discrim_nonneg_or_linear hd
+
 /-- The quadratic `C a + C b * X + C c * X ^ 2` splits when `0 ≤ b ^ 2 - 4 * c * a`. -/
 theorem splits_C_add_C_mul_X_add_C_mul_X_sq {a b c : ℝ} (h : 0 ≤ b ^ 2 - 4 * c * a) :
     (C a + C b * X + C c * X ^ 2 : ℝ[X]).Splits := by
