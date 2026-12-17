@@ -44,7 +44,6 @@ property = "interlacing"
 name = "RealRooted.MonotoneHurwitz.onePointHurwitzReduced_two_strictInterl_succ"
 module = "RealRooted.MonotoneHurwitz.GenusTwo"
 label = "Abdelli: the nonzero zeros of $H^t_{2,1}(d)$ and $H^t_{2,1}(d+1)$ strictly interlace"
-headline = true
 
 [[theorems]]
 objects = ["Genus-three one-point deformed monotone Hurwitz numbers"]
@@ -97,11 +96,6 @@ module = "RealRooted.MonotoneHurwitz.OnePoint"
 label = "Weighted discrete cross-genus Wronskian identity"
 
 [[theorems]]
-name = "RealRooted.MonotoneHurwitz.onePointTransformed_two_eq"
-module = "RealRooted.MonotoneHurwitz.ClosedForms"
-label = "$180J_{2,n}=(5n^2+27n+40)P_{n+3}'''-4P_{n+4}^{(4)}$"
-
-[[theorems]]
 name = "RealRooted.MonotoneHurwitz.onePointTransformed_three_eq"
 module = "RealRooted.MonotoneHurwitz.ClosedForms"
 label = "Closed form of $J_{3,n}$ in derivatives of Legendre polynomials"
@@ -123,14 +117,15 @@ label = "Genus-three master identity with a positive biquadratic multiplier"
 Coulter, Do and Moskovsky introduced deformed monotone Hurwitz numbers $H^t_{g,n}(\mu)$, which
 count monotone transposition factorizations with weight $t^{|\{b_1,\dots,b_r\}|}$. They
 conjectured that these polynomials have only real zeros and that the zeros interlace strictly
-when one part increases [@CoulterDoMoskovsky2023x, Conj. 3.13, 3.14]. In the one-point case
-their Theorem 3.12 gives the recursion, for $d\ge3$,
+when one part increases [@CoulterDoMoskovsky2023x, Conj. 3.13, 3.14].
+
+## Results
+
+In the one-point case, Theorem 3.12 of Coulter, Do and Moskovsky gives the recursion, for $d\ge3$,
 $$
 d^2H_g(d)=(d-1)(2d-3)(t+1)H_g(d-1)-(d-2)(d-3)(t-1)^2H_g(d-2)+[g\ge1]\,d^2(d-1)^2H_{g-1}(d),
 $$
 with $H_0(1)=1$, $H_g(1)=0$ for $g\ge1$ and $H_g(2)=t/2$, where $H_g(d)=H^t_{g,1}(d)$.
-
-## Results
 
 **Theorem (Abdelli).** For $g\in\{2,3\}$ and every $d\ge2$, $H^t_{g,1}(d)=t\,K_{g,d}(t)$ where
 $K_{g,d}$ has degree $d-2$ and only simple negative zeros. The zeros of $K_{g,d}$ and
