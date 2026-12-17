@@ -598,13 +598,13 @@ theorem onePointTransformed_strictInterl_succ_of_cross (g : ℕ)
 /-! ### The weighted cross-genus Wronskian -/
 
 /-- The weighted discrete cross-genus Wronskian
-`D̃_{g+1,n} = (n + 3)(2n + 5) J_{g+1,n+1} J_{g,n+1} - (n + 4)(2n + 3) J_{g+1,n} J_{g,n+2}`. -/
+`W_{g+1,n} = (n + 3)(2n + 5) J_{g+1,n+1} J_{g,n+1} - (n + 4)(2n + 3) J_{g+1,n} J_{g,n+2}`. -/
 def crossGenusWronskian (g n : ℕ) : ℝ[X] :=
   C (((n : ℝ) + 3) * (2 * (n : ℝ) + 5)) * J (g + 1) (n + 1) * J g (n + 1) -
     C (((n : ℝ) + 4) * (2 * (n : ℝ) + 3)) * J (g + 1) n * J g (n + 2)
 
 /-- **Weighted discrete Wronskian identity** (Abdelli), for genus `g + 2 ≥ 2` and all `n`:
-`(n + 3) D̃_{g+2,n+1} = (n + 2) D̃_{g+2,n} + 3 J_{g+2,n} J_{g+1,n+2}
+`(n + 3) W_{g+2,n+1} = (n + 2) W_{g+2,n} + 3 J_{g+2,n} J_{g+1,n+2}
   + (n + 3)(n + 4) ((2n + 7)(n + 3)² J_{g+1,n+2}² - (2n + 5)(n + 5)(n + 4) J_{g+2,n+1} J_{g,n+3})`.
 -/
 theorem crossGenusWronskian_succ (g n : ℕ) :
