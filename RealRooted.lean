@@ -3248,3 +3248,4 @@ public import RealRooted.Interlacing.WeightedTriangle.RootSigns
 public import RealRooted.Challenges.Combinatorial.EulerianMasterInterlacing
 public import RealRooted.Interlacing.WeightedTriangle.EulerianEdge
 public import RealRooted.Interlacing.WeightedTriangle.Families
+public import RealRooted.BorceaBranden.SymbolDerivative
