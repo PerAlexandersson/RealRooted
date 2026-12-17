@@ -481,8 +481,7 @@ private theorem exists_congr_diagDegreeSum_lt {n : Type*} [Fintype n] [Decidable
     apply Polynomial.natDegree_sum_le_of_forall_le
     intro i _
     apply Polynomial.natDegree_sum_le_of_forall_le
-    intro k _
-    exact natDegree_weightedMonomial_mul_le G a d j i k hmax hentry_degree
+    exact fun k _ => natDegree_weightedMonomial_mul_le G a d j i k hmax hentry_degree
   have hterm_coeff (i k : n) :
       (v i * G i k * v k).coeff (2 * d j) = a i * L i k * a k := by
     exact coeff_weightedMonomial_mul G L a d j i k hmax (fun _ _ => rfl)

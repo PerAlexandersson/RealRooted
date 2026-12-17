@@ -212,8 +212,7 @@ private lemma negativeSimple_shape_of_strictInterl
         rw [← hfactor, eval_mul]
         simp [hs_q]
       have hs_ne : s ≠ ρ := by
-        intro hEq
-        exact hq_not_root (by simpa [hEq] using hs_q)
+        exact fun hEq => hq_not_root (by simpa [hEq] using hs_q)
       have hs_mem : s ∈ rs := by
         have hs_mem' : s ∈ p.roots := (mem_roots hp_ne).mpr hs_p
         rw [← hrs_eq] at hs_mem'
@@ -382,8 +381,7 @@ theorem strictInterl_map_of_negative_simple_pencil
       (C α * f + C β * g ≠ 0 ∧ (C α * f + C β * g).Splits) →
         T (C α * f + C β * g) = 0 ∨
           (T (C α * f + C β * g)).Splits := by
-    intro α β hp
-    exact Or.inr (hmapSimple α β hp).2.1
+    exact fun α β hp => Or.inr (hmapSimple α β hp).2.1
   have hallT : AllComboRealRooted (T f) (T g) :=
     allComboRealRooted_map_of_pencil hall hmap
   have hTf := hT₁ hf
@@ -464,8 +462,7 @@ theorem strictInterl_iterate_of_negative_simple
         refine ⟨ih.2.1, ?_, ?_⟩
         · simpa [hrec (n + 1)] using (hT₁ ih.2.1).1
         · simpa [hrec n, hrec (n + 1)] using hstep
-  intro n
-  exact (hmain n).2.2
+  exact fun n => (hmain n).2.2
 
 /-- Multiplication by `X + 1` does not satisfy H1: it creates a double root. -/
 example :

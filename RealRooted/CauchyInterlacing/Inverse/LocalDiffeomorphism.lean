@@ -305,8 +305,7 @@ private lemma exists_homeomorph_of_interior_frontier {D : Set E} {P : Set F}
       ext x
       simp only [mem_preimage, mem_image, Subtype.exists, Set.domRestrict_apply, fD]
       constructor
-      · intro hxK
-        exact ⟨H x.1, hmaps_D x.2, hxK, rfl⟩
+      · exact fun hxK => ⟨H x.1, hmaps_D x.2, hxK, rfl⟩
       · rintro ⟨y, hyP, hyK, hyx⟩
         have hy_sub : (⟨H x.1, hmaps_D x.2⟩ : P) = ⟨y, hyP⟩ := Subtype.ext hyx.symm
         rwa [hy_sub]

@@ -36,8 +36,7 @@ theorem _root_.Polynomial.derivative_eval_div_eval_im_neg
   have hsplits : p.Splits := IsAlgClosed.splits p
   have hroots_ne : p.roots ≠ 0 := hsplits.roots_ne_zero hdegree
   have hroots_im : ∀ r ∈ p.roots, r.im ≤ 0 := by
-    intro r hr
-    exact le_of_not_gt fun hrpos => hp r hrpos ((Polynomial.mem_roots hpne).mp hr)
+    exact fun r hr => le_of_not_gt fun hrpos => hp r hrpos ((Polynomial.mem_roots hpne).mp hr)
   let S : Multiset ℂ := p.roots.map fun r => 1 / (z - r)
   have hS_ne : S ≠ 0 := by simp [S, hroots_ne]
   have hS_im (u : ℂ) (hu : u ∈ S) : u.im < 0 := by
@@ -661,8 +660,7 @@ theorem MvUpperHalfPlaneStable.sub_pderiv_of_stable_mvPencil_of_degreeOf_le_one
     (hFG : MvUpperHalfPlaneStable (mvPencil F G)) :
     MvUpperHalfPlaneStable (F - MvPolynomial.pderiv i G) := by
   apply hF.sub_pderiv_of_stable_pencil_of_degreeOf_le_one hG i hi
-  intro z hz w hw
-  exact hFG.pencil_nonzero z hz w hw
+  exact fun z hz w hw => hFG.pencil_nonzero z hz w hw
 
 /-- Eliminating one variable by replacing it with negative partial
 differentiation in another variable preserves stability, up to zero. -/

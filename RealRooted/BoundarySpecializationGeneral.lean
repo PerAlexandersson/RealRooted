@@ -56,8 +56,7 @@ private lemma tendsto_eval_affineLineRestriction_update_specializeZero
       (fun k j => base k j + direction j * t) Filter.atTop
       (nhds fun j => Function.update z i 0 j + direction j * t) := by
     rw [tendsto_pi_nhds]
-    intro j
-    exact (tendsto_pi_nhds.mp hbase j).add_const _
+    exact fun j => (tendsto_pi_nhds.mp hbase j).add_const _
   have heval := (MvPolynomial.continuous_eval P).continuousAt.tendsto.comp hassign
   have hsource :
       (fun k => (MvPolynomial.affineLineRestriction (base k) direction P).eval t) =

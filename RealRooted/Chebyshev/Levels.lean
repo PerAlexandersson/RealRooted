@@ -648,8 +648,7 @@ theorem forall_pos_T_sub_C_splits_iff_abs_le_one (h : ℝ) :
     norm_num at hdisc
     rw [hdisc_eq] at hdisc
     exact (sq_le_one_iff_abs_le_one h).mp (by nlinarith)
-  · intro hh n hn
-    exact T_sub_C_splits hn (abs_le.mp hh)
+  · exact fun hh n hn => T_sub_C_splits hn (abs_le.mp hh)
 
 /-- For nonzero affine and scalar parameters, all positive-index affine
 Chebyshev levels split exactly for heights of absolute value at most one. -/
@@ -671,8 +670,7 @@ theorem forall_pos_affineLevel_splits_iff_abs_le_one
     have hcomp : ((T ℝ n - C h).comp (1 + C lam * X)).Splits := by
       rwa [← hscale_eq]
     exact (Polynomial.splits_iff_comp_splits_of_natDegree_eq_one hinner_degree).mpr hcomp
-  · intro hh n hn
-    exact affineLevel_splits α lam h hn (abs_le.mp hh)
+  · exact fun hh n hn => affineLevel_splits α lam h hn (abs_le.mp hh)
 
 /-- For positive scalar and affine parameters, all positive-index affine
 Chebyshev levels are PF polynomials exactly at heights of absolute value at most one. -/
@@ -685,8 +683,7 @@ theorem forall_pos_affineLevel_isPFPolynomial_iff_abs_le_one
     intro n hn
     exact (hall n hn).ne_zero_and_splits
       (affineLevel_hasPosLeadingCoeff hn hα hlam).ne_zero |>.2
-  · intro hh n hn
-    exact affineLevel_isPFPolynomial hn hα hlam (abs_le.mp hh)
+  · exact fun hh n hn => affineLevel_isPFPolynomial hn hα hlam (abs_le.mp hh)
 
 /-- A Chebyshev polynomial of degree at least two shifted upward by more than one
 cannot split over the reals. -/

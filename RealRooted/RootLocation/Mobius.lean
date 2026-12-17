@@ -138,8 +138,7 @@ theorem IsRealRootedIn.mobiusTransform_one_zero_one_one {q : ℝ[X]} {D : ℕ}
   · exact ⟨by linarith [hx.1], by linarith [hx.1]⟩
   · refine le_natDegree_of_ne_zero ?_
     rw [coeff_mobiusTransform_one_zero_one_one D hq]
-    intro h0
-    exact absurd (h.mem_of_isRoot h0) (by norm_num)
+    exact fun h0 => absurd (h.mem_of_isRoot h0) (by norm_num)
 
 /-- For `p` of degree exactly `D`: `p` is rooted in `[-1, 0]` iff its Cayley transform
 `(1 - X)^D p (X / (1 - X))` is rooted in `(-∞, 0]`.  The implication from right to left only needs

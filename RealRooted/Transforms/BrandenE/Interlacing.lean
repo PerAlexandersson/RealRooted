@@ -101,8 +101,7 @@ theorem brandenE_rootPolynomial_roots_ge_neg_one :
       intro hs
       let p := brandenE (rootPolynomial s)
       have hs_box : ∀ r ∈ s, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-        intro r hr
-        exact hs r (Multiset.mem_cons_of_mem hr)
+        exact fun r hr => hs r (Multiset.mem_cons_of_mem hr)
       have ha_box : (-1 : ℝ) ≤ a ∧ a ≤ 0 :=
         hs a (Multiset.mem_cons_self a s)
       have hp_pf : IsPFPolynomial p :=
@@ -171,8 +170,7 @@ theorem brandenE_strictInterl_rootPolynomial_cons_move
     have hp_lo : ∀ r ∈ p.roots, (-1 : ℝ) ≤ r :=
       brandenE_rootPolynomial_roots_ge_neg_one s hs
     have hp_hi : ∀ r ∈ p.roots, r ≤ 0 := by
-      intro r hr
-      exact hp_pf.roots_nonpos r hr
+      exact fun r hr => hp_pf.roots_nonpos r hr
     have hpF : StrictInterl p F := by
       exact brandenEulerStep_strictInterl hp_splits hp_pos hp_deg hp_deg_pos hp_lo hp_hi
     have hF_degree_pos := brandenEulerStep_degree_pos (r := -u) hp_pos hp_deg
@@ -252,8 +250,7 @@ private theorem IsRootMove.refl_of_ne_zero {s : Multiset ℝ}
     (hs0 : s ≠ 0) (hs : rootsInUnitBox s) : IsRootMove s s := by
   obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hs0
   refine ⟨a, a, s.erase a, ?_, le_rfl, ?_, ?_⟩
-  · intro r hr
-    exact hs r (Multiset.mem_of_mem_erase hr)
+  · exact fun r hr => hs r (Multiset.mem_of_mem_erase hr)
   · exact (Multiset.cons_erase ha).symm
   · exact (Multiset.cons_erase ha).symm
 
@@ -268,18 +265,15 @@ private theorem exists_rootMove_chain_of_forall₂ :
   intro xs ys hxy
   induction hxy with
   | nil =>
-      intro hxs hys
-      exact ⟨[0], by simp, by simp, by simp, by simp [rootsInUnitBox], by simp⟩
+      exact fun hxs hys => ⟨[0], by simp, by simp, by simp, by simp [rootsInUnitBox], by simp⟩
   | @cons u v xs ys huv htail ih =>
       intro hxs hys
       have hu : (-1 : ℝ) ≤ u ∧ u ≤ 0 := hxs u (by simp)
       have hv : (-1 : ℝ) ≤ v ∧ v ≤ 0 := hys v (by simp)
       have hxs_tail : rootsInUnitBox (xs : Multiset ℝ) := by
-        intro r hr
-        exact hxs r (Multiset.mem_cons_of_mem hr)
+        exact fun r hr => hxs r (Multiset.mem_cons_of_mem hr)
       have hys_tail : rootsInUnitBox (ys : Multiset ℝ) := by
-        intro r hr
-        exact hys r (Multiset.mem_cons_of_mem hr)
+        exact fun r hr => hys r (Multiset.mem_cons_of_mem hr)
       obtain ⟨ms, hms0, hhead, hlast, hbox, hchain⟩ :=
         ih hxs_tail hys_tail
       let lift : Multiset ℝ → Multiset ℝ := fun s ↦ v ::ₘ s

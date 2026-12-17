@@ -256,8 +256,7 @@ theorem partialProductRow_no_common_root {r q : ℕ → ℝ}
         (Fin.last m).castSucc).eval x ≠ 0 := by
       rw [partialProductVector_last_aux, eval_mul, eval_C]
       apply mul_ne_zero (by positivity)
-      intro hz
-      exact ih x ⟨hz, hx.1⟩
+      exact fun hz => ih x ⟨hz, hx.1⟩
     have hsum := sum_eval_ne_zero_of_common_right
       (f := fun j : Fin (m + 1) => partialProductVector r q (m + 1) (n + 1) j.castSucc)
       (h := partialProductRow r q (m + 1) (n + 1)) (q := fun j => q j)

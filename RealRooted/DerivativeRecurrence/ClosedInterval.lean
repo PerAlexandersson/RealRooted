@@ -214,8 +214,7 @@ theorem derivativeStep_roots_mem_Icc_iff {f u v : ℝ[X]} {L U : ℝ}
   have hup := roots_le_derivativeStep_iff hf hF hdeg hinter
     (fun r hr => (hroots r hr).2) hvU
   constructor
-  · intro h
-    exact ⟨hlo.mp (fun r hr => (h r hr).1), hup.mp (fun r hr => (h r hr).2)⟩
+  · exact fun h => ⟨hlo.mp (fun r hr => (h r hr).1), hup.mp (fun r hr => (h r hr).2)⟩
   · rintro ⟨hl, hu⟩ r hr
     exact ⟨hlo.mpr hl r hr, hup.mpr hu r hr⟩
 

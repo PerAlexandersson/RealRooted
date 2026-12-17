@@ -122,8 +122,7 @@ theorem fractionalEulerConstant_pos {s : ℝ} (hs : 1 < s) (hs2 : s < 2) :
       (fractionalEulerKernel_pos s hh).le) (integrableOn_fractionalEulerKernel hs hs2)]
   have heq : Function.support (fractionalEulerKernel s) ∩ Ioi 0 = Ioi 0 := by
     apply inter_eq_right.mpr
-    intro h hh
-    exact (fractionalEulerKernel_pos s hh).ne'
+    exact fun h hh => (fractionalEulerKernel_pos s hh).ne'
   rw [Measure.restrict_apply₀' measurableSet_Ioi.nullMeasurableSet, heq, Real.volume_Ioi]
   exact ENNReal.zero_lt_top
 
@@ -147,8 +146,7 @@ theorem integrableOn_exp_neg_mul_sub_one_add_mul {s : ℝ} (hs : 1 < s) (hs2 : s
     simpa only [mul_zero] using integrableOn_fractionalEulerKernel hs hs2
   apply (hint.const_mul (k ^ (1 + s))).congr
   apply ae_restrict_of_forall_mem measurableSet_Ioi
-  intro h hh
-  exact (exp_neg_mul_sub_one_add_mul_eq s hk hh).symm
+  exact fun h hh => (exp_neg_mul_sub_one_add_mul_eq s hk hh).symm
 
 /-- Equation (5) of Kabluchko–Marynych (2026), arXiv:2611.40129:
 the compensated exponential integral scales by `k^s`. -/
@@ -159,8 +157,7 @@ theorem integral_exp_neg_mul_sub_one_add_mul (s : ℝ) {k : ℝ} (hk : 0 < k) :
       (exp (-(k * h)) - 1 + k * h) * h ^ (-1 - s)) =
       ∫ h in Ioi (0 : ℝ), k ^ (1 + s) * fractionalEulerKernel s (k * h) := by
     apply setIntegral_congr_fun measurableSet_Ioi
-    intro h hh
-    exact exp_neg_mul_sub_one_add_mul_eq s hk hh
+    exact fun h hh => exp_neg_mul_sub_one_add_mul_eq s hk hh
   rw [heq, integral_const_mul, integral_comp_mul_left_Ioi _ 0 hk]
   simp only [mul_zero, smul_eq_mul, ← mul_assoc]
   unfold fractionalEulerConstant

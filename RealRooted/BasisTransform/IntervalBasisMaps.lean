@@ -234,8 +234,7 @@ theorem intervalBasisMap_maps_realRootedIn_iff
             kappa * (U - L) * g.rootMultiplicity L))
           (rho * (alpha * U + beta +
             kappa * (U - L) * g.rootMultiplicity U)) := by
-      intro xi hxi
-      exact hS (hp.2.2 xi hxi)
+      exact fun xi hxi => hS (hp.2.2 xi hxi)
     have hprod := intervalBasisMap_prod_package hLU hrho hkappa htop hgpos hg
       p.roots hroots
     let q := (p.roots.map (X - C ·)).prod

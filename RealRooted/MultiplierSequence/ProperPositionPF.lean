@@ -269,8 +269,7 @@ theorem IsMultiplierSequence.strictInterl_weightedSum_left_of_pos
     exact IsMultiplierSequence.strictInterl_diagonalOperator_of_pos
       hgamma hgamma_pos (hinterl bp hbp)
   · rw [List.forall_mem_map]
-    intro bp hbp
-    exact (hpoly_pos bp hbp).diagonalOperator_of_pos hgamma_pos
+    exact fun bp hbp => (hpoly_pos bp hbp).diagonalOperator_of_pos hgamma_pos
   · rcases hex with ⟨ap, hap, hpos⟩
     exact ⟨_, List.mem_map.mpr ⟨ap, hap, rfl⟩, hpos⟩
 
@@ -294,8 +293,7 @@ theorem IsMultiplierSequence.strictInterl_weightedSum_right_of_pos
     exact IsMultiplierSequence.strictInterl_diagonalOperator_of_pos
       hgamma hgamma_pos (hinterl bp hbp)
   · rw [List.forall_mem_map]
-    intro bp hbp
-    exact (hpoly_pos bp hbp).diagonalOperator_of_pos hgamma_pos
+    exact fun bp hbp => (hpoly_pos bp hbp).diagonalOperator_of_pos hgamma_pos
   · rcases hex with ⟨ap, hap, hpos⟩
     exact ⟨_, List.mem_map.mpr ⟨ap, hap, rfl⟩, hpos⟩
 

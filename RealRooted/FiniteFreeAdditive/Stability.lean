@@ -342,8 +342,7 @@ theorem BorceaBranden.PreservesRealStabilityOnDegreeBox.finiteFreeAdditiveConvol
   rw [algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox q D hgdeg κ hκ]
   apply (finiteFreeAdditiveConvolutionSymbol_realStable hg0 hgs q).mul
   apply MvRealStable.finset_prod
-  intro i hi
-  exact mvRealStable_pow (MvRealStable.X_add_X (Sum.inl i) (Sum.inr i)) (κ i)
+  exact fun i hi => mvRealStable_pow (MvRealStable.X_add_X (Sum.inl i) (Sum.inr i)) (κ i)
 
 /-- Coordinate convolution preserves real stability with arbitrary spectator variables. Only
 the selected coordinate is required to have degree at most `D`; the output may be zero. -/

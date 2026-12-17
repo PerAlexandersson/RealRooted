@@ -587,8 +587,7 @@ theorem _root_.RealRooted.MvUpperHalfPlaneStable.finiteOrderWeylOperator
   let κ : σ → ℕ := fun i => p.degreeOf i
   have hpκ : p ∈ MvPolynomial.degreeOfLE σ ℂ κ := by
     rw [MvPolynomial.mem_degreeOfLE_iff_degreeOf]
-    intro i
-    exact le_rfl
+    exact fun i => le_rfl
   let pκ : MvPolynomial.degreeOfLE σ ℂ κ := ⟨p, hpκ⟩
   exact finiteOrderWeylOperatorDegreeBox_preserves_stability
     q m (κ q) Q κ rfl pκ hp hW

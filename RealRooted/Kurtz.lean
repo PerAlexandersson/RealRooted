@@ -396,8 +396,7 @@ theorem coefficient_criterion_card_roots {p : ℝ[X]}
       change xpt k < r (i + 1)
       linarith [(hxpt_between k hk₁ (hki.trans_lt hin)).2,
         hrmono (k + 1) (i + 1) k.succ_pos (Nat.succ_le_succ hki) hin]
-    · intro hlt
-      exact hineq k hk₁ hlt
+    · exact fun hlt => hineq k hk₁ hlt
     · intro hlt
       unfold xpt
       rw [ite_eq_left hlt]

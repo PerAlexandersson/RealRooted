@@ -36,8 +36,7 @@ theorem mem_rootMags (p : ℝ[X]) {x : ℝ} : x ∈ rootMags p ↔ -x ∈ p.root
   constructor
   · rintro ⟨r, hr, rfl⟩
     simpa using hr
-  · intro h
-    exact ⟨-x, h, by ring⟩
+  · exact fun h => ⟨-x, h, by ring⟩
 
 /-- Every listed magnitude is positive, when the roots are negative. -/
 theorem rootMags_pos (p : ℝ[X]) (hneg : ∀ r ∈ p.roots, r < 0) {x : ℝ}

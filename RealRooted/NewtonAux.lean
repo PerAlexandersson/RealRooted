@@ -107,10 +107,8 @@ lemma reverse_rr {p : ℝ[X]} (hp : Multiset.card p.roots = p.natDegree)
       · rw [Multiset.map_congr rfl]
         intro x hx
         by_cases hx' : x = 0 <;> simp [hx', Polynomial.natDegree_mul']
-      · intro x hx
-        exact h_factor_nonzero x hx
-    · intro x hx
-      exact h_factor_nonzero x hx
+      · exact fun x hx => h_factor_nonzero x hx
+    · exact fun x hx => h_factor_nonzero x hx
   · rintro rfl
     contradiction
   · rintro rfl

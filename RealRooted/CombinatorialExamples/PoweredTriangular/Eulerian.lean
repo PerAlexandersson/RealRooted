@@ -154,8 +154,7 @@ theorem mvRealStable_eulerianCrossStep (ℓ m : ℕ) :
     (totalDegree_balanced_le _ ℓ m)
   · exact isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
       (IsFinitePFMultiplierSequence.pow ((isPFMultiplierSequence_choose m).finite m) ℓ)
-  · intro j hj
-    exact (pow_pos (by exact_mod_cast Nat.choose_pos hj : (0 : ℝ) < m.choose j) ℓ).ne'
+  · exact fun j hj => (pow_pos (by exact_mod_cast Nat.choose_pos hj : (0 : ℝ) < m.choose j) ℓ).ne'
 
 /-- Positive diagonal specializations of `F` split over the reals and are nonzero. -/
 theorem commonPhaseRestriction_eulerianCrossStep_splits (ℓ m : ℕ)

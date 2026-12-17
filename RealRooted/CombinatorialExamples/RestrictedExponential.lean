@@ -80,8 +80,7 @@ private lemma restrictedExp_lc_gen (a : ℕ → ℝ) (n : ℕ) (hpos : ∀ k, 0 
   intro u v huv
   induction v, huv using Nat.le_induction with
   | base =>
-      intro _
-      exact le_of_eq (by ring)
+      exact fun _ => le_of_eq (by ring)
   | succ v hv ih =>
       intro hv2
       have h1 := ih (by lia)

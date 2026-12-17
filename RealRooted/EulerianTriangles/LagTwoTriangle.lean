@@ -92,8 +92,7 @@ theorem lagTwoEulerPolynomial_certificate
     norm_num
   · intro k
     simpa using hm
-  · intro k
-    exact mul_nonneg (by linarith) (hlambda (k + 2))
+  · exact fun k => mul_nonneg (by linarith) (hlambda (k + 2))
   · exact lagTwoEulerPolynomial_succ_succ m lambda
 
 /-- The finite sum of triangle entries is the recursive row polynomial. -/

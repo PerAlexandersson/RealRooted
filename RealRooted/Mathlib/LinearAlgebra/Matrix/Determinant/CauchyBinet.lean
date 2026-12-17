@@ -134,8 +134,7 @@ theorem Set.powersetCard.orderEmb_comp_perm_injective
   subst t
   have hpr : p = r := by
     apply Equiv.ext
-    intro i
-    exact es.injective (congrFun h i)
+    exact fun i => es.injective (congrFun h i)
   exact Prod.ext rfl hpr
 
 /-- Ordered image and a domain permutation parameterize all finite embeddings. -/
@@ -191,8 +190,7 @@ private theorem sum_function_eq_sum_embedding_of_zero_noninjective
     _ = ∑ f : {f : Fin q → I // Function.Injective f}, g f := by
       rw [show (∑ f : {f : Fin q → I // ¬ Function.Injective f}, g f) = 0 by
         apply Finset.sum_eq_zero
-        intro f _
-        exact hzero f f.property, add_zero]
+        exact fun f _ => hzero f f.property, add_zero]
     _ = ∑ f : Fin q ↪ I, g f :=
       Fintype.sum_equiv
         (Equiv.subtypeInjectiveEquivEmbedding (Fin q) I) _ _ fun _ => rfl

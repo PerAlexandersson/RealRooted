@@ -198,8 +198,7 @@ theorem firstPrefixViolation_prefix_succ {A B : Finset ℕ} (h : ¬ prefixDomina
     card_filter_le_le_card_filter_lt_add_one i B
   have hAlt : (A.filter fun x => x < i).card ≤ (A.filter fun x => x ≤ i).card := by
     apply card_le_card
-    intro x hx
-    exact mem_filter.mpr ⟨(mem_filter.mp hx).1, le_of_lt (mem_filter.mp hx).2⟩
+    exact fun x hx => mem_filter.mpr ⟨(mem_filter.mp hx).1, le_of_lt (mem_filter.mp hx).2⟩
   have hupper : (B.filter fun x => x ≤ i).card ≤
       (A.filter fun x => x ≤ i).card + 1 := by
     calc
@@ -212,10 +211,8 @@ private theorem filter_le_range_card_eq_self {n : ℕ} {A : Finset ℕ} (hA : A 
     A.filter (fun x => x ≤ n) = A := by
   ext x
   constructor
-  · intro hx
-    exact (mem_filter.mp hx).1
-  · intro hx
-    exact mem_filter.mpr ⟨hx, le_of_lt (mem_range.mp (hA hx))⟩
+  · exact fun hx => (mem_filter.mp hx).1
+  · exact fun hx => mem_filter.mpr ⟨hx, le_of_lt (mem_range.mp (hA hx))⟩
 
 /-- If two finite sets are contained in `range n` and `A` is smaller than `B`,
 then some prefix has more elements of `B` than of `A`. -/
@@ -262,8 +259,7 @@ theorem tailExchangeAt_snd_subset_range {n i : ℕ} {A B : Finset ℕ}
 private theorem disjoint_filter_le_filter_gt (i : ℕ) (A B : Finset ℕ) :
     Disjoint (A.filter fun x => x ≤ i) (B.filter fun x => i < x) := by
   rw [disjoint_left]
-  intro x hxA hxB
-  exact (not_lt_of_ge (mem_filter.mp hxA).2) (mem_filter.mp hxB).2
+  exact fun x hxA hxB => (not_lt_of_ge (mem_filter.mp hxA).2) (mem_filter.mp hxB).2
 
 theorem card_tailExchangeAt_fst (i : ℕ) (A B : Finset ℕ) :
     (tailExchangeAt i A B).1.card =

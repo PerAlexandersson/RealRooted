@@ -76,8 +76,7 @@ theorem HasCommonInterleaver.card_roots_filter_gt_le_one {f g : ℝ[X]} {v : ℝ
     (hg : IsRealRootedIn (Iic v) g) : (f.roots.filter (v < ·)).card ≤ 1 := by
   have hz : g.roots.filter (v < ·) = 0 := by
     apply Multiset.filter_eq_nil.mpr
-    intro r hr
-    exact not_lt.mpr (hg.mem_of_mem_roots hr)
+    exact fun r hr => not_lt.mpr (hg.mem_of_mem_roots hr)
   simpa only [hz, Multiset.card_zero, zero_add] using (h.card_roots_filter_gt hdeg v).1
 
 /-- A common-interleaver comparison with an equal-degree polynomial rooted to the right of
@@ -97,14 +96,12 @@ theorem HasCommonInterleaver.card_roots_filter_lt_le_one {f g : ℝ[X]} {u : ℝ
         fun hrt ↦ hrt.trans_lt ht⟩
     have hz : g.roots.filter (· ≤ t) = 0 := by
       apply Multiset.filter_eq_nil.mpr
-      intro r hr hrt
-      exact (not_lt.mpr (hg.mem_of_mem_roots hr)) (hrt.trans_lt ht)
+      exact fun r hr hrt => (not_lt.mpr (hg.mem_of_mem_roots hr)) (hrt.trans_lt ht)
     rw [hfilter]
     simpa only [hz, Multiset.card_zero, zero_add] using (h.card_roots_filter_le hdeg t).1
   · have hz : f.roots.filter (· < u) = 0 := by
       apply Multiset.filter_eq_nil.mpr
-      intro r hr hru
-      exact hs ⟨r, by simpa [s] using And.intro hr hru⟩
+      exact fun r hr hru => hs ⟨r, by simpa [s] using And.intro hr hru⟩
     simp only [hz, Multiset.card_zero, zero_le]
 
 end RealRooted

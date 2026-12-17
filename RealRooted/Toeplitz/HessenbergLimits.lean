@@ -340,11 +340,9 @@ theorem isLimitOfZeros_hessenbergSymbol_of_roots {ι : Type*}
   have hn (t : ℂ) (ht : t ∈ ball t₀ r) (k : ι) (hk : k ∈ s) : z k t ≠ 0 :=
     root_ne_zero Q hQ (hroot t ht k hk).1
   have hα : ∀ k ∈ s, AnalyticOnNhd ℂ (α k) (ball t₀ r) := by
-    intro k hk t ht
-    exact analyticAt_residue Q (hz k hk t ht) (hn t ht k hk) (hroot t ht k hk).2
+    exact fun k hk t ht => analyticAt_residue Q (hz k hk t ht) (hn t ht k hk) (hroot t ht k hk).2
   have hβ : ∀ k ∈ s, AnalyticOnNhd ℂ (β k) (ball t₀ r) := by
-    intro k hk t ht
-    exact (hz k hk t ht).inv (hn t ht k hk)
+    exact fun k hk t ht => (hz k hk t ht).inv (hn t ht k hk)
   have hαn (t : ℂ) (ht : t ∈ ball t₀ r) (k : ι) (hk : k ∈ s) : α k t ≠ 0 :=
     neg_ne_zero.mpr (inv_ne_zero (mul_ne_zero (hn t ht k hk) (hroot t ht k hk).2))
   have hnd : Complex.HasNondegenerateDominance s β (ball t₀ r) := by
@@ -402,8 +400,7 @@ theorem eventually_ne_zero_hessenbergSymbol_of_roots {ι : Type*}
     exact (analyticAt_residue Q (hz k hk t₀ (mem_ball_self hr))
       (hn k hk) (hroot k hk).2).continuousAt
   have hβ : ∀ k ∈ s, ContinuousAt (β k) t₀ := by
-    intro k hk
-    exact ((hz k hk t₀ (mem_ball_self hr)).inv (hn k hk)).continuousAt
+    exact fun k hk => ((hz k hk t₀ (mem_ball_self hr)).inv (hn k hk)).continuousAt
   obtain ⟨δ, hδ, he⟩ := Complex.eventually_forall_ne_zero_of_unique_dominant s α β i hi
     hα hβ (inv_ne_zero (hn i hi))
     (fun k hk hki => by
@@ -472,8 +469,7 @@ theorem isLimitOfZeros_hessenbergSymbol_iff {ι : Type*}
     by_contra htie
     have hstrict (k : ι) (hk : k ∈ s) (hki : k ≠ i) : ‖w i‖ < ‖w k‖ := by
       apply lt_of_le_of_ne (hmin k hk)
-      intro he
-      exact htie ⟨i, hi, k, hk, hki.symm, he, hmin⟩
+      exact fun he => htie ⟨i, hi, k, hk, hki.symm, he, hmin⟩
     obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_hessenbergSymbol_of_simple_roots
       Q hQ hdeg s w t₀ a hinj hf hi hstrict
     obtain ⟨n, hn, t, ht, hzero⟩ := (he.and (hlim δ hδ)).exists
@@ -503,8 +499,7 @@ theorem frequently_isRoot_hessenbergSymbol_iff {ι : Type*}
     by_contra htie
     have hstrict (k : ι) (hk : k ∈ s) (hki : k ≠ i) : ‖w i‖ < ‖w k‖ := by
       apply lt_of_le_of_ne (hmin k hk)
-      intro he
-      exact htie ⟨i, hi, k, hk, hki.symm, he, hmin⟩
+      exact fun he => htie ⟨i, hi, k, hk, hki.symm, he, hmin⟩
     obtain ⟨δ, hδ, he⟩ := eventually_ne_zero_hessenbergSymbol_of_simple_roots
       Q hQ hdeg s w t₀ a hinj hf hi hstrict
     obtain ⟨n, ⟨t, ht, hzero⟩, hn⟩ := ((hlim δ hδ).and_eventually he).exists

@@ -70,8 +70,7 @@ theorem integral_rpow_mul_one_sub_rpow_zero_one
           ((x : ℂ) ^ (((a + 1 : ℝ) : ℂ) - 1) *
             (1 - (x : ℂ)) ^ (((b + 1 : ℝ) : ℂ) - 1)).re := by
       apply intervalIntegral.integral_congr_uIoo
-      intro x hx
-      exact betaWeight_eq_re_betaIntegrand hx
+      exact fun x hx => betaWeight_eq_re_betaIntegrand hx
     _ = (Complex.betaIntegral (a + 1) (b + 1)).re := by
       rw [Complex.betaIntegral]
       convert intervalIntegral_re hcomplex using 1

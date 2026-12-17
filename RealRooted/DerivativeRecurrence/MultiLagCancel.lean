@@ -98,8 +98,7 @@ theorem natDegree_eq_and_leadingCoeff_pos_of_topWindow {k e : ℕ} {D : ℕ → 
           have hprev : ∀ j < k,
               (P (q + j)).natDegree ≤ D (q + j) ∧
                 0 < (P (q + j)).coeff (D (q + j)) ∧ S (q + j) (P (q + j)) := by
-            intro j hj
-            exact ih (q + j) (by lia)
+            exact fun j hj => ih (q + j) (by lia)
           obtain ⟨hcancel, hpos, hstate⟩ := hstep q hprev
           rw [hrec q]
           exact ⟨natDegree_le_of_le_add_of_coeff_window_eq_zero

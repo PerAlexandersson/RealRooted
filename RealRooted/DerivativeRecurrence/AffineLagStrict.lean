@@ -66,8 +66,7 @@ theorem strictInterl_and_noCommonRoot_of_affine_lag_degree_step
           eval_mul_eval_nonneg_of_strictInterl_right ihstrictInterl hderivInter.toStrictInterl
             (hpos n) hderivPos hr
         have hprevNe : eval r (P n) ≠ 0 := by
-          intro hzero
-          exact ihno r hr (Polynomial.IsRoot.def.mpr hzero)
+          exact fun hzero => ihno r hr (Polynomial.IsRoot.def.mpr hzero)
         have hderivNe : eval r ((P (n + 1)).derivative) ≠ 0 :=
           hsimple.eval_derivative_ne_zero hr
         have hprevDerivPos :

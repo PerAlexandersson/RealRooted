@@ -193,8 +193,7 @@ lemma arg_eq_pi_of_real_complex_root_of_isPolyaFreqSeq_coeff {p : ℝ[X]} {z : �
   have hzmem : z.re ∈ p.roots := (Polynomial.mem_roots hp0).mpr hzroot_real
   have hnonpos : z.re ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hpnn z.re hzmem
   have hzre_ne : z.re ≠ 0 := by
-    intro hzre
-    exact hz_ne (Complex.ext hzre him)
+    exact fun hzre => hz_ne (Complex.ext hzre him)
   have hzre_neg : z.re < 0 := lt_of_le_of_ne hnonpos hzre_ne
   exact Complex.arg_eq_pi_iff.mpr ⟨hzre_neg, him⟩
 

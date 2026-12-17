@@ -284,8 +284,7 @@ private theorem step_simpleNegRooted_and_strictInterl {a b c : ℝ} {d : ℕ} (q
     have hres : 0 < q.eval s * (comparison c q).derivative.eval s := by
       apply residue_sign_pos hstrict_qu hu_pos hq.pos hu_simple.roots_nodup
         hq.simple.roots_nodup s hs_mem
-      intro hsmem
-      exact hq_ne ((mem_roots hq.pos.ne_zero).mp hsmem).eq_zero
+      exact fun hsmem => hq_ne ((mem_roots hq.pos.ne_zero).mp hsmem).eq_zero
     rcases lt_or_gt_of_ne hq_ne with hq_neg | hq_pos
     · have hF_pos : 0 < (step a b q).eval s := by nlinarith
       have hu_der_neg : (comparison c q).derivative.eval s < 0 := by nlinarith
@@ -489,8 +488,7 @@ private theorem splits_step_X_sub_C_mul_of_simpleNegRooted {a b c : ℝ} {d : �
     have hw := wronskian_pos_of_strictInterl_succ hG_pos hF_pos
       (by rw [hG_data.1, hA.1.natDegree_eq]) hFG
       hFG_simple.2.roots_nodup hFG_simple.1.roots_nodup (by
-        intro r hGr hFr
-        exact hno_FG r ⟨hFr, hGr⟩) t
+        exact fun r hGr hFr => hno_FG r ⟨hFr, hGr⟩) t
     simp only [ObreschkoffConverse.wronskianPoly, eval_sub, eval_mul] at hz
     nlinarith
   have hall := allComboRealRooted_of_strictInterl hFG

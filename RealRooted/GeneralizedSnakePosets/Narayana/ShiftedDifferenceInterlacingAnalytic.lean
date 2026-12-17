@@ -263,8 +263,7 @@ theorem shiftedDifferenceInterlacing_modified_of_combinatorial
       ∀ {m : ℕ} {lam nu : ℝ}, 2 ≤ m → 0 ≤ lam → -1 ≤ nu →
         ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
           FiniteSkewBoard.rookSum m).Splits := by
-    intro m lam nu hm hlam hnu
-    exact auxiliaryGPencil_splits_of_combinatorial hrec2 h34 hm hlam hnu
+    exact fun m lam nu hm hlam hnu => auxiliaryGPencil_splits_of_combinatorial hrec2 h34 hm hlam hnu
   apply shiftedDifferenceInterlacing_of_combinatorial_rootSumSideConditions hrec2 h34
   refine {
     w_pos := ?_
@@ -277,8 +276,7 @@ theorem shiftedDifferenceInterlacing_modified_of_combinatorial
     v_nonpos := ?_
     deg_vu := ?_
     u_v_roots_sum := ?_ }
-  · intro m lam nu hm hlam hnu
-    exact affineModifiedNarayana_right_posLeadingCoeff hlam
+  · exact fun m lam nu hm hlam hnu => affineModifiedNarayana_right_posLeadingCoeff hlam
   · intro m lam nu hm hlam hnu
     calc
       ((C lam * X + C nu) * modifiedNarayanaPolynomial m +
@@ -299,10 +297,8 @@ theorem shiftedDifferenceInterlacing_modified_of_combinatorial
       simpa using modifiedNarayanaPencil_natDegree
         (m := m + 1) (nu := nu) (by lia) hlam
     rw [hUdeg, hWdeg]
-  · intro m lam nu hm hlam hnu
-    exact affineModifiedNarayana_right_roots_nonpos hlam hnu
-  · intro m lam nu hm hlam hnu
-    exact affineModifiedNarayana_left_roots_nonpos (by lia) hlam hnu
+  · exact fun m lam nu hm hlam hnu => affineModifiedNarayana_right_roots_nonpos hlam hnu
+  · exact fun m lam nu hm hlam hnu => affineModifiedNarayana_left_roots_nonpos (by lia) hlam hnu
   · intro m lam nu hm hlam hnu
     exact shiftedDifferenceInterlacing_modified_middle_hasPosLeadingCoeff
       hrec2 hm hlam

@@ -357,11 +357,9 @@ theorem strictInterl_cayleyTransform_of_roots_mem_Icc
     · lia
     · exact hsame.2
   have hss_box : ∀ r ∈ ss, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-    intro r hr
-    exact hp_roots r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)
+    exact fun r hr => hp_roots r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)
   have hrs_box : ∀ r ∈ rs, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-    intro r hr
-    exact hq_roots r (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr)
+    exact fun r hr => hq_roots r (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr)
   have hp_cayley := cayleyTransform_data hp_rr.1 hp_rr.2 hpdeg
   have hq_cayley := cayleyTransform_data hq_rr.1 hq_rr.2 hqdeg
   refine ⟨⟨hp_cayley.1, hp_cayley.2.1⟩, ⟨hq_cayley.1, hq_cayley.2.1⟩,

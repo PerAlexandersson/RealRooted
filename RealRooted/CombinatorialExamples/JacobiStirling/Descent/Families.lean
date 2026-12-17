@@ -43,8 +43,7 @@ theorem descentPoly_succ_insert {k : ℕ} {T : Finset ℕ} (hT : T ⊆ Finset.Ic
     · rintro ⟨rfl | hx, -, h2⟩
       · lia
       · exact hx
-    · intro hx
-      exact ⟨Or.inr hx, Finset.mem_Icc.mp (hT hx)⟩
+    · exact fun hx => ⟨Or.inr hx, Finset.mem_Icc.mp (hT hx)⟩
   rw [descentPoly_succ_of_mem (Finset.mem_insert_self _ _), h]
 
 theorem descentPoly_succ_of_subset {k : ℕ} {T : Finset ℕ} (hT : T ⊆ Finset.Icc 1 k) :

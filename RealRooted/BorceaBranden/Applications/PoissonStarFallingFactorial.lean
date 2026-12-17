@@ -151,8 +151,7 @@ theorem natDegree_stepFallingFactorial (c : ℝ) (n : ℕ) :
     ∑ k ∈ Finset.range n, (X - C (c * k)).natDegree =
         ∑ _k ∈ Finset.range n, 1 := by
           apply Finset.sum_congr rfl
-          intro k hk
-          exact natDegree_X_sub_C _
+          exact fun k hk => natDegree_X_sub_C _
     _ = n := by simp
 
 /-- The step-`c` falling-factorial basis transform. -/
@@ -183,8 +182,7 @@ theorem fallingFactorialTransform_injective (c : ℝ) :
     Function.Injective (fallingFactorialTransform c) := by
   apply Polynomial.basisTransform_injective_of_natDegree_eq
   · exact natDegree_stepFallingFactorial c
-  · intro n
-    exact (stepFallingFactorial_monic c n).ne_zero
+  · exact fun n => (stepFallingFactorial_monic c n).ne_zero
 
 /-- Multiplication by `X` before the falling-factorial transform satisfies
 the triangular step-`c` recurrence. -/

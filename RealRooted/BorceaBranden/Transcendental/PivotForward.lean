@@ -187,8 +187,7 @@ theorem mvUpperHalfPlaneStableOrZero_of_tendstoLocallyUniformly
       hconvTail.tendstoLocallyUniformlyOn
     rcases hhurwitz with hstableq | hzeroq
     · right
-      intro z hz
-      exact hstableq z hz
+      exact fun z hz => hstableq z hz
     · exact Or.inl hzeroq
 
 omit [Fintype τ] in

@@ -266,8 +266,7 @@ theorem generalizedLaguerre_favardPairing_posDef
     {α : ℝ} (hα : -1 < α) :
     (generalizedLaguerre_satisfiesFavardRecurrence α).pairing.toQuadraticMap.PosDef := by
   apply (generalizedLaguerre_satisfiesFavardRecurrence α).pairing_posDef
-  intro n
-  exact generalizedLaguerreSubdiag_pos (n + 1) (by simp) hα
+  exact fun n => generalizedLaguerreSubdiag_pos (n + 1) (by simp) hα
 
 /-- The total mass of the generalized Laguerre moment functional is
 positive. -/

@@ -55,8 +55,7 @@ theorem posSemidef_integral_pow_add
           rw [integral_finsetSum _
             (fun i _ => integrable_finsetSum _ (fun j _ => hij i j))]
           apply sum_congr rfl
-          intro i hi
-          exact (integral_finsetSum _ (fun j _ => hij i j)).symm
+          exact fun i hi => (integral_finsetSum _ (fun j _ => hij i j)).symm
         _ = _ := by
           congr 1
           funext x

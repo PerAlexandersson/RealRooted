@@ -104,15 +104,13 @@ lemma succAbove_mem_peakSet_insertMaximum_iff {n : ℕ}
     refine ⟨⟨i, k, hij.1, hjk.1, ?_, ?_⟩, hij.2, ?_⟩
     · simpa using hI
     · simpa using hK
-    · intro heq
-      exact hjk.2 (by lia)
+    · exact fun heq => hjk.2 (by lia)
   · rintro ⟨⟨i, k, hij, hjk, hi, hk⟩, hbefore, hafter⟩
     refine ⟨slot.succAbove i, slot.succAbove k, ?_, ?_, ?_, ?_⟩
     · exact (succAbove_adjacent_iff slot i j).mpr ⟨hij, hbefore⟩
     · apply (succAbove_adjacent_iff slot j k).mpr
       refine ⟨hjk, ?_⟩
-      intro heq
-      exact hafter (by lia)
+      exact fun heq => hafter (by lia)
     · simpa using hi
     · simpa using hk
 

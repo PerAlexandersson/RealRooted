@@ -86,8 +86,7 @@ lemma positive_mul_vec_pos [Fintype n]
   intro i
   simp only [Matrix.mulVec, dotProduct]
   apply Finset.sum_pos'
-  · intro j _
-    exact mul_nonneg (le_of_lt (hA_pos i j)) (hx_nonneg j)
+  · exact fun j _ => mul_nonneg (le_of_lt (hA_pos i j)) (hx_nonneg j)
   · have : ∃ k, 0 < x k := by
       by_contra h_all_nonpos
       push Not at h_all_nonpos
@@ -158,8 +157,7 @@ lemma mulVec_pos_of_exists_pos_mul_pos [Fintype n] {A : Matrix n n ℝ} {v : n �
     0 < (A *ᵥ v) i := by
   simp only [mulVec, dotProduct]
   apply Finset.sum_pos'
-  · intro k _
-    exact mul_nonneg (hA_nonneg k) (hv_pos k).le
+  · exact fun k _ => mul_nonneg (hA_nonneg k) (hv_pos k).le
   · refine ⟨j, ?_, ?_⟩
     · simp
     · exact mul_pos hij (hv_pos j)

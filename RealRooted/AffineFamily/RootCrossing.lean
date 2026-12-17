@@ -496,8 +496,7 @@ theorem eval_pos_iff_of_not_exists_pos_isRoot_add_right
     (hno : ¬ ∃ μ : ℝ, 0 < μ ∧ (f + C μ * g).IsRoot x) :
     (0 < f.eval x ↔ 0 < g.eval x) := by
   have hnot_mul : ¬ f.eval x * g.eval x < 0 := by
-    intro hmul
-    exact hno ((exists_pos_isRoot_add_right_iff_eval_mul_neg hfx).mpr hmul)
+    exact fun hmul => hno ((exists_pos_isRoot_add_right_iff_eval_mul_neg hfx).mpr hmul)
   constructor
   · intro hfpos
     by_contra hnot

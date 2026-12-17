@@ -36,8 +36,7 @@ theorem map_sortAlong_eq_of_forall_not_mem {n : ℕ} (l l' : List (Fin n))
     (f : Fin n → Fin (n + 1)) (hdisj : ∀ i ∈ l', i ∉ l) :
     l'.map (sortAlong l f) = l'.map f := by
   apply List.map_congr_left
-  intro i hi
-  exact sortAlong_apply_of_not_mem l f (hdisj i hi)
+  exact fun i hi => sortAlong_apply_of_not_mem l f (hdisj i hi)
 
 /-- Sorting a chain places its values in weakly increasing chain order. -/
 theorem map_sortAlong_chain {n : ℕ} (l : List (Fin n)) (hl : l.Nodup)
@@ -137,8 +136,7 @@ def IsStrictChainSorted {n : ℕ} (L : List (List (Fin n)))
 theorem isChainSorted_of_isStrictChainSorted {n : ℕ} (L : List (List (Fin n)))
     (f : Fin n → Fin (n + 1)) (h : IsStrictChainSorted L f) :
     IsChainSorted L f := by
-  intro l hl
-  exact (h l hl).pairwise.imp fun hij => hij.le
+  exact fun l hl => (h l hl).pairwise.imp fun hij => hij.le
 
 /-- Every position belongs to one of the listed chains. -/
 def ChainsCover {n : ℕ} (L : List (List (Fin n))) : Prop :=

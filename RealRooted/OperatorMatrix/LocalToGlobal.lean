@@ -235,8 +235,7 @@ private lemma row_isPFPolynomial_of_blocks {m n : ℕ}
     {f : Fin n → ℝ[X]} (hf : IsOrderedPF f) (i : Fin m) :
     IsPFPolynomial (apply M f i) := by
   apply isPFPolynomial_fin_sum
-  · intro j
-    exact isPFPolynomial_entry_of_blocks M hm hn hblock i j (hf.1 j)
+  · exact fun j => isPFPolynomial_entry_of_blocks M hm hn hblock i j (hf.1 j)
   · intro j l hjl
     exact compatible_row_entries_of_blocks M hm hblock i hjl
       (hf.1 j) (hf.1 l) (hf.2 j l hjl)
@@ -291,8 +290,7 @@ theorem PreservesOrderedPF.iff_forall_blocks_of_two_le {m n : ℕ}
     exact ⟨hi, hk, hik_out⟩
   · intro hblock f hf
     constructor
-    · intro i
-      exact row_isPFPolynomial_of_blocks M hm hn hblock hf i
+    · exact fun i => row_isPFPolynomial_of_blocks M hm hn hblock hf i
     · intro i k hik
       have hi := row_isPFPolynomial_of_blocks M hm hn hblock hf i
       have hk := row_isPFPolynomial_of_blocks M hm hn hblock hf k
@@ -302,8 +300,7 @@ theorem PreservesOrderedPF.iff_forall_blocks_of_two_le {m n : ℕ}
         (C s * X + C t) * M i j (f j) + M k j (f j)
       have hH : IsPFPolynomial (∑ j, H j) := by
         apply isPFPolynomial_fin_sum
-        · intro j
-          exact affine_column_isPFPolynomial_of_blocks M hn hblock hik j (hf.1 j) hs ht
+        · exact fun j => affine_column_isPFPolynomial_of_blocks M hn hblock hik j (hf.1 j) hs ht
         · intro j l hjl
           exact compatible_affine_columns_of_blocks M hblock hik hjl
             (hf.1 j) (hf.1 l) (hf.2 j l hjl) hs ht
@@ -343,8 +340,7 @@ theorem preservesOrderedPF_one_one_iff
       have hi : i = 0 := Subsingleton.elim _ _
       subst i
       simpa [apply] using hentry (f 0) (hf.1 0)
-    · intro i k hik
-      exact False.elim ((ne_of_lt hik) (Subsingleton.elim i k))
+    · exact fun i k hik => False.elim ((ne_of_lt hik) (Subsingleton.elim i k))
 
 /-- For one output row, preservation is equivalent to scalar
 preservation by every entry together with PF preservation of every ordered two-input row sum. -/
@@ -369,8 +365,7 @@ theorem preservesOrderedPF_one_row_iff {n : ℕ}
       have hi : i = 0 := Subsingleton.elim _ _
       subst i
       apply isPFPolynomial_fin_sum
-      · intro j
-        exact hentry j (f j) (hf.1 j)
+      · exact fun j => hentry j (f j) (hf.1 j)
       · intro j l hjl
         apply compatible_of_forall_nonneg_combo_isPF
         intro a b ha hb
@@ -381,8 +376,7 @@ theorem preservesOrderedPF_one_row_iff {n : ℕ}
               C a * M 0 j (f j) + C b * M 0 l (f l) := by
           simp only [map_C_mul]
         rwa [heq] at hrow
-    · intro i k hik
-      exact False.elim ((ne_of_lt hik) (Subsingleton.elim i k))
+    · exact fun i k hik => False.elim ((ne_of_lt hik) (Subsingleton.elim i k))
 
 /-- For one input column, preservation is equivalent to scalar
 preservation by every entry and the same-input comparison for every ordered row pair. -/
@@ -411,8 +405,7 @@ theorem preservesOrderedPF_one_column_iff {m : ℕ}
 /-- The derivative, which kills constants, is accepted by the one-by-one interface. -/
 example : PreservesOrderedPF (fun _ : Fin 1 => fun _ : Fin 1 => Polynomial.derivative) := by
   rw [preservesOrderedPF_one_one_iff]
-  intro p hp
-  exact hp.derivative
+  exact fun p hp => hp.derivative
 
 /-- Repeated roots are allowed in ordered PF inputs. -/
 example : IsOrderedPF (fun _ : Fin 2 => (X + 1) ^ 2) := by

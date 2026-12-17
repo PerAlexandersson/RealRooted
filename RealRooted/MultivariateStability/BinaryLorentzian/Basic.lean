@@ -190,8 +190,7 @@ theorem coeff_ofNormCoeff_bivarDeg (d : ℕ) (c : Fin (d + 1) → ℝ) (j : Fin 
   · simp
   · intro k _ hkj
     rw [ite_eq_right_iff]
-    intro h
-    exact absurd (Fin.ext (bivarDeg_eq_iff.mp h)) hkj
+    exact fun h => absurd (Fin.ext (bivarDeg_eq_iff.mp h)) hkj
   · intro h; exact absurd (Finset.mem_univ j) h
 
 @[simp]

@@ -43,8 +43,7 @@ theorem generalRows_spec (κ a b u v : ℝ) (hκ : 0 < κ) (ha : 0 < a) (hb : 0 
   have hone : IsNegativeSimple (1 : ℝ[X]) := by
     refine ⟨by norm_num, Splits.one, ?_, hasPosLeadingCoeff_one, ?_⟩
     · exact fun r hr => absurd hr (by simp)
-    · intro r hr
-      exact absurd hr (by simp)
+    · exact fun r hr => absurd hr (by simp)
   have hnext : ∀ n : ℕ, IsNegativeSimple (generalRows κ a b u v n) →
       (generalRows κ a b u v n).natDegree = n →
       IsNegativeSimple (generalRows κ a b u v (n + 1)) ∧
@@ -68,8 +67,7 @@ theorem generalRows_spec (κ a b u v : ℝ) (hκ : 0 < κ) (ha : 0 < a) (hb : 0 
       have hstep := strictInterl_generalStep_of_strictInterl κ a b u v _ _ n h1 h5 h2 h6 h3
         (fun s hs hs' => h4 s ⟨hs, hs'⟩) hκ ha hb (fun k _ => hell k) hQ
       refine ⟨h5, h6, hstep.1, ?_⟩
-      intro r hr
-      exact hstep.2 r hr.1 hr.2
+      exact fun r hr => hstep.2 r hr.1 hr.2
 
 /-- Consecutive rows strictly interlace and have no common root. -/
 theorem strictInterl_generalRows (κ a b u v : ℝ) (hκ : 0 < κ) (ha : 0 < a) (hb : 0 < b)

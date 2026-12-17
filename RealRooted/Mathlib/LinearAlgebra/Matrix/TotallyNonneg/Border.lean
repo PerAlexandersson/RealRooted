@@ -109,11 +109,9 @@ theorem IsTotallyNonneg.of_zero_border
           let cols' : Fin (n + 1) → Fin N := fun j =>
             (cols j).pred (hcols_ne_zero j)
           have hrows' : StrictMono rows' := by
-            intro i j hij
-            exact Fin.pred_lt_pred_iff.mpr (hrows hij)
+            exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)
           have hcols' : StrictMono cols' := by
-            intro i j hij
-            exact Fin.pred_lt_pred_iff.mpr (hcols hij)
+            exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hcols hij)
           have heq : A.submatrix rows cols =
               (A.submatrix Fin.succ Fin.succ).submatrix rows' cols' := by
             ext i j

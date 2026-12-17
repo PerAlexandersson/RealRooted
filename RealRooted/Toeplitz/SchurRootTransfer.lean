@@ -173,8 +173,7 @@ theorem splits_of_schurParametrization_antitone {p : ℝ[X]} {n : ℕ}
   have hp' : p.comp (-X) ≠ 0 := comp_neg_X_eq_zero_iff.not.mpr hp
   have hd' : (p.comp (-X)).natDegree ≤ n := by simpa [natDegree_comp] using hdegree
   have hx' : StrictMonoOn (fun t => -x t) (Set.Ioo 0 Real.pi) := by
-    intro u hu v hv huv
-    exact neg_lt_neg (hx hu hv huv)
+    exact fun u hu v hv huv => neg_lt_neg (hx hu hv huv)
   have he' (θ : ℝ) (hθ : θ ∈ Set.Ioo 0 Real.pi) :
       (((p.comp (-X)).eval (-x θ) : ℝ) : ℂ) =
       ((κ * r θ ^ (2 * n) : ℝ) : ℂ) *

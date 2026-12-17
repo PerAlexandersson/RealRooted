@@ -92,8 +92,7 @@ theorem diagonal_step {P : MvPolynomial ℕ ℝ} {h : ℕ}
     MvPolynomial.diagonal (step h a P) = binomialStep h a (MvPolynomial.diagonal P) := by
   obtain ⟨Q, hQ⟩ := MvPolynomial.exists_rename_eq_of_vars_subset_range P
     Fin.val Fin.val_injective (by
-      intro i hi
-      exact ⟨⟨i, Finset.mem_range.mp (hvars hi)⟩, rfl⟩)
+      exact fun i hi => ⟨⟨i, Finset.mem_range.mp (hvars hi)⟩, rfl⟩)
   subst P
   rw [step_rename, MvPolynomial.diagonal_rename, MvPolynomial.diagonal_rename,
     diagonal_fullStep (hma.of_rename Fin.val_injective), Fintype.card_fin]
@@ -226,8 +225,7 @@ theorem polynomial_natDegree_le (columns : List (ℕ × ℝ))
   obtain ⟨hma, _, _, hvars⟩ := markedPolynomial_properties columns hsorted ha
   obtain ⟨Q, hQ⟩ := MvPolynomial.exists_rename_eq_of_vars_subset_range
     (markedPolynomial columns) Fin.val Fin.val_injective (by
-      intro i hi
-      exact ⟨⟨i, Finset.mem_range.mp (hvars h hbound hi)⟩, rfl⟩)
+      exact fun i hi => ⟨⟨i, Finset.mem_range.mp (hvars h hbound hi)⟩, rfl⟩)
   have hmaQ : Q.IsMultiaffine := by
     apply MvPolynomial.IsMultiaffine.of_rename (f := Fin.val) _ Fin.val_injective
     rwa [hQ]

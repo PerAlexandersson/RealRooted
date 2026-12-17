@@ -493,8 +493,7 @@ theorem twoStepProduct_leadingCoeff_pos_of_ne_zero {P : ℕ → ℝ[X]} {q : ℝ
   | one => exact h1 hn
   | more n ih _ =>
     have hp : P n ≠ 0 := by
-      intro hz
-      exact hn (by rw [hrec, hz, mul_zero])
+      exact fun hz => hn (by rw [hrec, hz, mul_zero])
     simpa only [hrec, leadingCoeff_mul] using mul_pos hq (ih hp)
 
 /-- The degrees of a two-step product `P (n + 2) = q * P n`: the row `P n` is

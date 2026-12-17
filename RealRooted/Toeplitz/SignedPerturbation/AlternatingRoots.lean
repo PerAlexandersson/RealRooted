@@ -95,8 +95,7 @@ theorem splits_and_strictInterl_of_alternating (hf : f.IsMonicOfDegree n) (hFn :
       have := hsign (n - (i + 1)) (by lia) (by lia)
       rw [show n - (i + 1) + 1 = n - i by lia] at this
       linarith
-    intro pre a b rest h
-    exact List.isChain_iff_forall_rel_of_append_cons_cons.mp hchain h
+    exact fun pre a b rest h => List.isChain_iff_forall_rel_of_append_cons_cons.mp hchain h
   · intro x hx
     have hx' : x ∈ f.roots := (mem_roots hf.ne_zero).mpr hx
     rw [hroots] at hx'

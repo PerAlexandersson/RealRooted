@@ -129,8 +129,7 @@ theorem tendsto_uniform_rootDistance_betaProductList_iff {β : ℕ → ℝ} {ds 
   · intro hu
     apply tendsto_order.mpr
     constructor
-    · intro a ha
-      exact hn.mono (fun n hn => ha.trans_le (betaDegreeDiameter_nonneg (hβ n) hn))
+    · exact fun a ha => hn.mono (fun n hn => ha.trans_le (betaDegreeDiameter_nonneg (hβ n) hn))
     · intro ε hε
       filter_upwards [hn, hu ε hε] with n hn hu
       have he := hu ((ds n).map fun d => (X + C 1) ^ d)

@@ -99,8 +99,7 @@ theorem signedWordWeight_congr {q p n : ℕ}
     (w : Fin n → SignedLetter q p) :
     signedWordWeight weight w = signedWordWeight weight' w := by
   apply Finset.prod_congr rfl
-  intro i _
-  exact h (w i)
+  exact fun i _ => h (w i)
 
 /-- Pointwise equal weight functions give equal literal enumerators. -/
 theorem signedWordEnumerator_congr {q p : ℕ}
@@ -133,8 +132,7 @@ theorem signedWordEnumerator_one {q p : ℕ}
   classical
   have hwords : signedWords q p 1 = Finset.univ := by
     apply Finset.filter_eq_self.mpr
-    intro w _
-    exact isSignedWord_one w
+    exact fun w _ => isSignedWord_one w
   rw [signedWordEnumerator, hwords]
   simpa [signedWordWeight, signedCollisionNumber, collisionSet, List.descentCount] using
     Fintype.sum_equiv (Equiv.funUnique (Fin 1) (SignedLetter q p))
@@ -207,8 +205,7 @@ theorem isSignedWord_map_iff {q p q' p' n : ℕ}
       · intro hw i
         rcases hw i with hne | hnegative
         · left
-          intro heq
-          exact hne (congrArg e heq)
+          exact fun heq => hne (congrArg e heq)
         · exact Or.inr ((hneg _).mp hnegative)
       · intro hw i
         rcases hw i with hne | hnegative
@@ -226,8 +223,7 @@ theorem signedWordWeight_map {q p q' p' n : ℕ}
     signedWordWeight weight' (mapSignedWord e w) =
       signedWordWeight weight w := by
   apply Finset.prod_congr rfl
-  intro i _
-  exact hweight (w i)
+  exact fun i _ => hweight (w i)
 
 /-- Extend weights along an embedding, assigning weight zero away from its
 image. -/
@@ -321,8 +317,7 @@ theorem signedWordEnumerator_extend {q p q' p' : ℕ}
     _ = ∑ w ∈ mappedWords, targetTerm w := by
       rw [Finset.sum_map]
       apply Finset.sum_congr rfl
-      intro w _
-      exact (hterm w).symm
+      exact fun w _ => (hterm w).symm
     _ = ∑ w ∈ targetWords, targetTerm w :=
       Finset.sum_subset hmapped houtside
     _ = signedWordEnumerator

@@ -121,8 +121,7 @@ theorem barrierLine_antitoneOn_of_aboveRoots {m : ℕ}
   let G := coordinateRestriction z j (MvPolynomial.pderiv i p)
   have hdata := barrierLine_data hstable habove i j
   have hFpos : ∀ t, t ∈ Set.Ici 0 → 0 < F.eval t := by
-    intro t ht
-    exact coordinateRestriction_eval_pos_of_aboveRoots j habove t ht
+    exact fun t ht => coordinateRestriction_eval_pos_of_aboveRoots j habove t ht
   have hcont : ContinuousOn (barrierLine i j p z) (Set.Ici 0) := by
     rw [show barrierLine i j p z = fun t => G.eval t / F.eval t by
       funext t
@@ -130,8 +129,7 @@ theorem barrierLine_antitoneOn_of_aboveRoots {m : ℕ}
     apply ContinuousOn.div
     · exact (G.continuous_aeval.continuousOn)
     · exact (F.continuous_aeval.continuousOn)
-    · intro t ht
-      exact (hFpos t ht).ne'
+    · exact fun t ht => (hFpos t ht).ne'
   have hdiff : DifferentiableOn ℝ (barrierLine i j p z) (Set.Ioi 0) := by
     intro t ht
     rw [show barrierLine i j p z = fun s => G.eval s / F.eval s by
@@ -155,8 +153,7 @@ theorem barrierLine_convexOn_of_aboveRoots {m : ℕ}
   let G := coordinateRestriction z j (MvPolynomial.pderiv i p)
   let R : ℝ → ℝ := fun t => G.eval t / F.eval t
   have hFpos : ∀ t, t ∈ Set.Ici 0 → 0 < F.eval t := by
-    intro t ht
-    exact coordinateRestriction_eval_pos_of_aboveRoots j habove t ht
+    exact fun t ht => coordinateRestriction_eval_pos_of_aboveRoots j habove t ht
   have hline : barrierLine i j p z = R := by
     funext t
     exact barrierLine_eq_ratio i j p z t
@@ -164,8 +161,7 @@ theorem barrierLine_convexOn_of_aboveRoots {m : ℕ}
     apply ContinuousOn.div
     · exact G.continuous_aeval.continuousOn
     · exact F.continuous_aeval.continuousOn
-    · intro t ht
-      exact (hFpos t ht).ne'
+    · exact fun t ht => (hFpos t ht).ne'
   have hdiff : DifferentiableOn ℝ R (Set.Ioi 0) := by
     intro t ht
     have h := PickRatio.polynomialRatio_hasDerivAt F G

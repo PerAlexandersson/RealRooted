@@ -783,7 +783,6 @@ theorem SmallParameterPreserving.parameters {c : ℝ} {J : Set ℝ}
     apply h.subset_boundary_ray
     have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 6)
     rcases hc with rfl | rfl <;> nlinarith
-  · intro hc
-    exact (smallParameterPreserving_iff_singleton_zero hc hJ).mp h
+  · exact fun hc => (smallParameterPreserving_iff_singleton_zero hc hJ).mp h
 
 end RealRooted.QuadraticProduct

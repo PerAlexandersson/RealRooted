@@ -264,10 +264,8 @@ theorem tildeG_mem_interior_polytopeG_of_mem_interior {n : ℕ} {lam : Fin n →
   intro i
   have hpi_ne : pc.1 i ≠ 0 := (hp_pos i).ne'
   refine ⟨lt_of_le_of_ne (hmem i).1 ?_, lt_of_le_of_ne (hmem i).2 ?_⟩
-  · intro heq
-    exact hpi_ne ((tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mp ⟨i.castSucc, heq⟩)
-  · intro heq
-    exact hpi_ne ((tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mp ⟨i.succ, heq.symm⟩)
+  · exact fun heq => hpi_ne ((tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mp ⟨i.castSucc, heq⟩)
+  · exact fun heq => hpi_ne ((tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mp ⟨i.succ, heq.symm⟩)
 
 /-- **Simplicity on the interior (the paper (i), `𝒟_d ⊆ ∂𝒟`)**: for strictly
 increasing `lam`, `tildeG lam pc` has simple (strictly increasing) spectrum at every
@@ -299,8 +297,7 @@ theorem tildeG_notMem_frontier_of_mem_interior {n : ℕ} {lam : Fin n → ℝ}
     tildeG lam pc ∉ frontier (polytopeG lam) := by
   have hint := tildeG_mem_interior_polytopeG_of_mem_interior hlam hpc
   rw [(isClosed_polytopeG lam).frontier_eq]
-  intro hfr
-  exact hfr.2 hint
+  exact fun hfr => hfr.2 hint
 
 end DomainAndInteriorProperties
 

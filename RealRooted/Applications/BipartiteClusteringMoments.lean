@@ -210,8 +210,7 @@ theorem tendsto_centeredFactorialFunctional_of_coeff_tendsto
     conv_lhs => rw [(p m).as_sum_range' (N + 1) (Nat.lt_succ_of_le (hdeg m))]
     rw [map_sum]
     apply Finset.sum_congr rfl
-    intro k _
-    exact centeredFactorialFunctional_monomial _ _ _ _
+    exact fun k _ => centeredFactorialFunctional_monomial _ _ _ _
   simp_rw [he]
   exact tendsto_finsetSum _ fun k hk =>
     (hcoeff k (by have := Finset.mem_range.mp hk; lia)).mul

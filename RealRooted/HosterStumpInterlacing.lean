@@ -318,8 +318,7 @@ theorem weak_xShiftedSplitSums_counterexample :
 /-- A singleton is non-vacuous for the source predicate. -/
 theorem weakQuadratic_not_sourceInterlacingSeq :
     ¬IsInterlacingSeq [weakQuadratic] := by
-  intro h
-  exact weakQuadratic_not_sourceRealRooted (h.realRooted weakQuadratic (by simp))
+  exact fun h => weakQuadratic_not_sourceRealRooted (h.realRooted weakQuadratic (by simp))
 
 end HosterStump
 end RealRooted

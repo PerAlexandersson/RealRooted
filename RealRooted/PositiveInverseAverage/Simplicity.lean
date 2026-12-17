@@ -61,8 +61,7 @@ theorem Nonconcentrated.sum_sq_pos {w s : ι → ℝ} (h : Nonconcentrated w s)
   apply sum_pos' (fun k _ => mul_nonneg (hw k) (sq_nonneg _))
   by_cases hix : r - s i - x = 0
   · refine ⟨j, mem_univ j, mul_pos hj (sq_pos_of_ne_zero ?_)⟩
-    intro hjx
-    exact hij (by linarith)
+    exact fun hjx => hij (by linarith)
   · exact ⟨i, mem_univ i, mul_pos hi (sq_pos_of_ne_zero hix)⟩
 
 /-- The left-endpoint version of the half-open zero-selection lemma. -/
@@ -106,8 +105,7 @@ theorem hasSimpleRoots_of_average_roots {w s : ι → ℝ} {a b : ℝ} {q : ℝ[
   have hx2 : 2 ≤ q.rootMultiplicity x := by lia
   obtain ⟨v, hqv⟩ := (le_rootMultiplicity_iff hq).mp hx2
   have hv : v ≠ 0 := by
-    intro hv0
-    exact hq (by rw [hqv, hv0, mul_zero])
+    exact fun hv0 => hq (by rw [hqv, hv0, mul_zero])
   have hdeg : 2 + v.natDegree = q.natDegree := by
     rw [hqv, natDegree_mul (pow_ne_zero 2 (X_sub_C_ne_zero x)) hv,
       natDegree_pow, natDegree_X_sub_C]

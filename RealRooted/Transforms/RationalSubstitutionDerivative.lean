@@ -398,8 +398,7 @@ theorem homogenizedSubstitution_iterateDerivative {R : Type*} [CommRing R]
               substitutionWronskian A B * derivativeTransportCoeff N A B r j *
                 homogenizedSubstitution N A B (derivative^[j + 1] p)) := by
                   apply Finset.sum_congr rfl
-                  intro j hj
-                  exact derivativeTransport_term hdeg r j
+                  exact fun j hj => derivativeTransport_term hdeg r j
         _ = ∑ j ∈ Finset.range (r + 2),
             derivativeTransportCoeff N A B (r + 1) j *
               homogenizedSubstitution N A B (derivative^[j] p) :=
@@ -491,8 +490,7 @@ theorem dicksonSubstitution_splits_iff {a : ℝ} (ha : a ≠ 0)
   apply forall_congr'
   intro r
   apply forall_congr'
-  intro hr
-  exact dickson_fiber_splits_iff a r
+  exact fun hr => dickson_fiber_splits_iff a r
 
 /-- The Dickson root criterion remains valid at every larger ambient degree;
 the extra factor is a power of `X`. -/

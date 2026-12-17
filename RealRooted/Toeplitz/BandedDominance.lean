@@ -60,8 +60,7 @@ private theorem prod_norm_lt_of_separated {ι : Type*} [DecidableEq ι] (z : ι 
   let e := Fintype.equivOfCardEq hec
   have htne : (t \ s).Nonempty := by
     rw [nonempty_iff_ne_empty, Ne, sdiff_eq_empty_iff_subset]
-    intro hsub
-    exact hne (eq_of_subset_of_card_le hsub hc.ge)
+    exact fun hsub => hne (eq_of_subset_of_card_le hsub hc.ge)
   obtain ⟨i, hi⟩ := htne
   have hlt : (∏ i ∈ t \ s, ‖z i‖) < ∏ i ∈ s \ t, ‖z i‖ := by
     rw [← prod_coe_sort (t \ s), ← prod_coe_sort (s \ t)]
@@ -147,8 +146,7 @@ theorem unique_dominant_subset_prod_iff {ι : Type*} (z : ι → ℂ)
     have := card_pos.mpr ⟨i, hi⟩
     lia
   have hne : insert j (s.erase i) ≠ s := by
-    intro he
-    exact hjs (he ▸ mem_insert_self j (s.erase i))
+    exact fun he => hjs (he ▸ mem_insert_self j (s.erase i))
   have hp := h _ hsub hcard hne
   rw [prod_insert (fun hj' => hjs (mem_of_mem_erase hj')),
     ← mul_prod_erase s z hi, norm_mul, norm_mul] at hp
@@ -166,8 +164,7 @@ theorem mem_largestRootSubset {r s : ℕ} (i : Fin (r + s)) :
   constructor
   · rintro ⟨j, rfl⟩
     exact j.isLt
-  · intro hi
-    exact ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
+  · exact fun hi => ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
 
 /-- The largest-root subset has the prescribed size. -/
 theorem card_largestRootSubset (r s : ℕ) : (largestRootSubset r s).card = r := by
@@ -231,8 +228,7 @@ theorem exists_dominant_subset_tie_iff {r s : ℕ} (hr : 0 < r) (hs : 0 < s)
     have hnot : ¬∀ I : Finset (Fin (r + s)), I.card = r →
         I ≠ largestRootSubset r s →
         ‖∏ i ∈ I, z i‖ < ‖∏ i ∈ largestRootSubset r s, z i‖ := by
-      intro hu
-      exact (ne_of_lt (he.mp hu)) htie.symm
+      exact fun hu => (ne_of_lt (he.mp hu)) htie.symm
     push Not at hnot
     obtain ⟨I, hI, hne, hprod⟩ := hnot
     exact ⟨I, hI, hne, le_antisymm (norm_prod_le_largestRootSubset z hmono hI) hprod⟩

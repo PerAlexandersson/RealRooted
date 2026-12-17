@@ -49,8 +49,7 @@ theorem rootMultiplicity_det_schurPolynomialMatrix
       (mul_ne_zero (C_ne_zero.mpr hc) (monic_conjugateProduct p).ne_zero)
   have hx : (X ^ (p.natDegree * (p.natDegree - 1) / 2) : ℂ[X]).rootMultiplicity r = 0 := by
     apply rootMultiplicity_eq_zero
-    intro h
-    exact (pow_ne_zero _ hr) (by simpa only [IsRoot, eval_pow, eval_X] using h)
+    exact fun h => (pow_ne_zero _ hr) (by simpa only [IsRoot, eval_pow, eval_X] using h)
   rw [hd, rootMultiplicity_mul (hd ▸ hne), hx, zero_add, rootMultiplicity_C_mul hc]
 
 /-- A boundary root of a contained nonzero polynomial attains its root

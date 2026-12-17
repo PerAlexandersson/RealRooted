@@ -108,8 +108,7 @@ theorem weightedLowerShift_pow_apply
         · intro k' _ hk'
           rw [weightedLowerShift_apply]
           have hne : k'.val ≠ j.val + 1 := by
-            intro heq
-            exact hk' (Fin.ext (heq.trans (by rfl)))
+            exact fun heq => hk' (Fin.ext (heq.trans (by rfl)))
           simp [hne]
         · simp
       · have hjmax : j.val = N := by lia
@@ -244,8 +243,7 @@ theorem weightedGreenKernel_apply
     apply Finset.sum_eq_zero
     intro q hq
     rw [ite_eq_right]
-    intro heq
-    exact hji (by lia)
+    exact fun heq => hji (by lia)
 
 /-- The finite Green kernel is lower triangular. -/
 theorem weightedGreenKernel_apply_eq_zero_of_lt

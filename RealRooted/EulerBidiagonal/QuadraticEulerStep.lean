@@ -427,8 +427,7 @@ private lemma listInterlaces_append_endpoint
               rcases hint with ⟨hsr₁, hsr₂, htail⟩
               refine ⟨hsr₁, hsr₂, ?_⟩
               apply ih htail (by simp)
-              intro x hx
-              exact hrs x (by simp [hx])
+              exact fun x hx => hrs x (by simp [hx])
 
 theorem exists_comparison_roots_with_last
     (κ a b v : ℝ) (q : ℝ[X]) (rs : List ℝ) (r : ℝ)
@@ -456,8 +455,7 @@ theorem exists_comparison_roots_with_last
       exact hr_last x (Multiset.mem_coe.mp hx'))
     hr_neg hzero hneg
   have hrsσ : ∀ x ∈ rs, x ≤ σ := by
-    intro x hx
-    exact (hr_last x hx).trans (le_of_lt hrσ)
+    exact fun x hx => (hr_last x hx).trans (le_of_lt hrσ)
   have hrs_ne : rs ≠ [] := by
     intro hrs_nil
     subst rs
@@ -899,8 +897,7 @@ theorem exists_comparison_data
     intro i hi
     have hnot : A[i]'(by lia) ∉ q.roots := by
       rw [← hrs_eq]
-      intro h
-      exact hA_not _ (List.getElem_mem _) (List.mem_append_left _ (Multiset.mem_coe.mp h))
+      exact fun h => hA_not _ (List.getElem_mem _) (List.mem_append_left _ (Multiset.mem_coe.mp h))
     have := eval_sign hqsplits hqlc _ hnot
     rw [hcount i hi] at this
     linarith
@@ -979,8 +976,7 @@ theorem isNegativeSimple_generalStep_of_pos
         (generalStep κ a b u v q).eval (r ⟨k, by lia⟩) *
             (generalStep κ a b u v q).eval (r ⟨k + 1, hk⟩) < 0) := by
     refine ⟨fun i => P[i.1]'(by rw [hP_len]; exact i.2), ?_, ?_, ?_⟩
-    · intro i j hij
-      exact List.pairwise_iff_getElem.mp hP_lt i.1 j.1 _ _ hij
+    · exact fun i j hij => List.pairwise_iff_getElem.mp hP_lt i.1 j.1 _ _ hij
     · have h0 := hTsign 0 (by lia)
       simp only [Nat.sub_zero] at h0
       rw [pow_succ]

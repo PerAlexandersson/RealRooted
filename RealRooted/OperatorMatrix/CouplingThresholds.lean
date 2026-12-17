@@ -263,8 +263,7 @@ theorem couplingRayCriterion_quadratic_iff_of_boundary
     constructor
     · intro h
       constructor
-      · intro t ht
-        exact (h t ht).1
+      · exact fun t ht => (h t ht).1
       · intro t ht
         rcases (h t ht).2 with hle | hsq
         · left

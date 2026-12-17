@@ -144,8 +144,7 @@ private theorem pos_of_window {k : ℕ} {c : ℕ → ℝ} {ρ : ℝ} {R : ℝ �
         induction j with
         | zero => simpa using hpos
         | succ j ihj =>
-          intro hj
-          exact (mul_pos hρ (ihj (by lia))).trans_le (hlower (hext j (by lia)))
+          exact fun hj => (mul_pos hρ (ihj (by lia))).trans_le (hlower (hext j (by lia)))
       refine ⟨by simpa [add_comm] using hall 1 (by lia), fun j hj => ?_⟩
       simpa [add_assoc, add_comm, add_left_comm] using hext (j + 1) hj
   exact (key n).1
@@ -452,8 +451,7 @@ the first side condition `hD` of the degree-law theorems. -/
 theorem degreeLaw_periodic_mono {p D₀ d e k : ℕ} :
     ∀ n j, j < k →
       D₀ + d * ((n + j + e) / p) ≤ D₀ + d * ((n + k + e) / p) := by
-  intro n j hj
-  exact Nat.add_le_add_left (Nat.mul_le_mul_left d (Nat.div_le_div_right (by lia))) D₀
+  exact fun n j hj => Nat.add_le_add_left (Nat.mul_le_mul_left d (Nat.div_le_div_right (by lia))) D₀
 
 /-- Residue decomposition of a periodic degree law: shifting by `p * q` shifts the value
 by `d * q`. -/

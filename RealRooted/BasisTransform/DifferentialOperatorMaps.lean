@@ -220,8 +220,7 @@ private theorem rayDifferentialStep_package_of_pos
     constructor
     · intro hnonneg
       nlinarith
-    · intro hrho
-      exact mul_nonneg (by nlinarith) hqevalpos.le
+    · exact fun hrho => mul_nonneg (by nlinarith) hqevalpos.le
   have hH : H ≠ 0 := hHpack.2.ne_zero
   have hprod : (X - C h) ^ m * H ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero h)) hH
@@ -709,8 +708,7 @@ theorem rayBasisMap_maps_realRootedIn_iff
   · intro hS p hp
     have hroots : ∀ rho ∈ p.roots,
         rho ≤ a + b * h + kappa * g.rootMultiplicity h := by
-      intro rho hrho
-      exact hS (hp.2.2 rho hrho)
+      exact fun rho hrho => hS (hp.2.2 rho hrho)
     have hprod := rayBasisMap_prod_package hb hkappa hg p.roots hroots
     let q := (p.roots.map (X - C ·)).prod
     have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.1

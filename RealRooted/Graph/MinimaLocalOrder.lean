@@ -76,8 +76,7 @@ theorem card_equiv_val_zero_on {α : Type*} [Fintype α] [DecidableEq α] (d : �
     rw [Finset.card_eq_zero.2]
     · simp
     rw [Finset.filter_eq_empty_iff]
-    intro σ _ h
-    exact hxy (σ.injective (Fin.ext ((h x hx).trans (h y hy).symm)))
+    exact fun σ _ h => hxy (σ.injective (Fin.ext ((h x hx).trans (h y hy).symm)))
   rcases Nat.le_one_iff_eq_zero_or_eq_one.1 h1 with h0 | h1'
   · rw [Finset.card_eq_zero.1 h0]
     simp only [Finset.notMem_empty, IsEmpty.forall_iff, implies_true, Finset.filter_true,
@@ -157,8 +156,7 @@ theorem card_neighbor_filter_eq [DecidableRel G.Adj] (S : Finset G.edgeSet) (v :
   · intro x hx
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
     exact ⟨hx, Sym2.mem_mk_left _ _⟩
-  · intro x _ y _ h
-    exact Subtype.ext (Sym2.congr_right.1 (congrArg Subtype.val h))
+  · exact fun x _ y _ h => Subtype.ext (Sym2.congr_right.1 (congrArg Subtype.val h))
   · intro e he
     simp only [Finset.mem_filter] at he
     obtain ⟨heS, hv⟩ := he

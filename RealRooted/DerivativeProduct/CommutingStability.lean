@@ -114,8 +114,7 @@ theorem normalFormAt_stable_iff {c : ℝ} {v : ℝ[X]} (hv : v ≠ 0) :
       MvUpperHalfPlaneStable p → MvUpperHalfPlaneStableOrZero (normalFormAt q c v p)) ↔
       c = 0 ∧ IsRealRootedIn (Icc (-1) 0) v := by
   constructor
-  · intro h
-    exact ((normalForm_tfae hv).out 1 3).mp (mapsRealRootedIn_of_normalFormAt_stable h)
+  · exact fun h => ((normalForm_tfae hv).out 1 3).mp (mapsRealRootedIn_of_normalFormAt_stable h)
   · rintro ⟨rfl, hr⟩ σ _ q p hp
     exact normalFormAt_stable_or_zero q hr hp
 

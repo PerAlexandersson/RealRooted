@@ -66,8 +66,7 @@ def sumFinEquiv (m n : ℕ) : Fin m ⊕ Fin n ≃ Fin (m + n) :=
       intro x
       cases x <;> simp
     right_inv := by
-      intro i
-      exact Fin.addCases (fun j => by simp) (fun j => by simp) i }
+      exact fun i => Fin.addCases (fun j => by simp) (fun j => by simp) i }
 
 /-! Direct and skew sums use the zero-based one-line notation of permutations. -/
 

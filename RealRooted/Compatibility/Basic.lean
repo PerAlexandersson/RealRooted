@@ -37,8 +37,7 @@ def PairwiseCompatible (fs : List ℝ[X]) : Prop :=
 /-- Memberwise compatibility implies indexed pairwise compatibility. -/
 theorem pairwiseCompatible_of_forall_mem {fs : List ℝ[X]}
     (h : ∀ f ∈ fs, ∀ g ∈ fs, Compatible f g) : PairwiseCompatible fs := by
-  intro i j _hij
-  exact h _ (fs.get_mem i) _ (fs.get_mem j)
+  exact fun i j _hij => h _ (fs.get_mem i) _ (fs.get_mem j)
 
 /-- Full Chudnovsky--Seymour compatibility for a finite family:
 every nonnegative weighted sum of members of `fs` is real-rooted (or zero). -/

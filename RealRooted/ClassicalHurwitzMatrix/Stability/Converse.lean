@@ -250,12 +250,10 @@ theorem strictlyHurwitzStable_iff_hurwitzLeadingPrincipal_det_pos
       ∀ n, n ≤ p.natDegree →
         0 < (hurwitzLeadingPrincipal p.coeff n).det := by
   constructor
-  · intro h
-    exact hurwitzLeadingPrincipal_det_pos_of_strictlyStable h hlead
+  · exact fun h => hurwitzLeadingPrincipal_det_pos_of_strictlyStable h hlead
   · intro h
     apply strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos hlead
-    intro n hn hnDegree
-    exact h n hnDegree
+    exact fun n hn hnDegree => h n hnDegree
 
 /-- Strict stability is exactly corrected infinite Hurwitz total
 nonnegativity together with strict positivity of the leading determinants. -/

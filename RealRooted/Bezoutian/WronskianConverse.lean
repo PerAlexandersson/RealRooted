@@ -151,8 +151,7 @@ lemma exists_index_eq_of_mem_roots {n : ℕ} {p : ℝ[X]} (s : Fin n → ℝ) (h
     (x : ℝ) (hx : x ∈ p.roots) : ∃ i, s i = x := by
   have h_subset : Finset.image s Finset.univ ⊆ p.roots.toFinset := by
     rw [Finset.image_subset_iff]
-    intro k _
-    exact Multiset.mem_toFinset.mpr (mem_roots'.mpr ⟨hp_ne, hs_root k⟩)
+    exact fun k _ => Multiset.mem_toFinset.mpr (mem_roots'.mpr ⟨hp_ne, hs_root k⟩)
   have h_card : p.roots.toFinset.card ≤ (Finset.image s Finset.univ).card := by
     rw [Finset.card_image_of_injective _ hs.injective, Finset.card_univ, Fintype.card_fin]
     exact le_trans (Multiset.toFinset_card_le _) (Polynomial.card_roots' p |>.trans hp_deg)

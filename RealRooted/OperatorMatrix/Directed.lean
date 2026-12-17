@@ -176,8 +176,7 @@ private theorem eval_sub_X_mul_derivative_mul_eval_pos
   have hu_lagrange : lagInterp f u = u :=
     lagInterp_eq_g hfg.1.2 hf_nodup (by lia) hu_degree
   have hr_not_root : ¬ f.IsRoot r := by
-    intro hfr
-    exact (hf_simple.eval_derivative_ne_zero hfr) hr
+    exact fun hfr => (hf_simple.eval_derivative_ne_zero hfr) hr
   have hfr_ne : f.eval r ≠ 0 := by
     simpa [Polynomial.IsRoot.def] using hr_not_root
   have hfr_der : f.derivative.eval r = 0 := hr
@@ -239,8 +238,7 @@ theorem interl_iff_interl_X_mul {p q : ℝ[X]}
     (hp : IsPFPolynomial p) (hq : IsPFPolynomial q) :
     Interl p q ↔ Interl q (X * p) := by
   constructor
-  · intro hpq
-    exact interl_mul_X_of_interl hpq hp.hasNonnegCoeffs hq.hasNonnegCoeffs
+  · exact fun hpq => interl_mul_X_of_interl hpq hp.hasNonnegCoeffs hq.hasNonnegCoeffs
   · intro hqXp
     rcases eq_or_ne p 0 with rfl | hp0
     · exact interl_zero_left q

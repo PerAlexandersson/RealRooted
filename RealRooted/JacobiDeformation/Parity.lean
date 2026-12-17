@@ -234,8 +234,7 @@ theorem coeff_polynomial_even_centralTrinomial (m k : ℕ) :
             (((2 * (m - k)).factorial : ℝ) /
               ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2).factorial : ℝ))) := by
         refine sum_congr rfl ?_
-        intro ij hij
-        exact even_summand_factorization hk (mem_antidiagonal.mp hij)
+        exact fun ij hij => even_summand_factorization hk (mem_antidiagonal.mp hij)
       _ = (2 * m - k).choose k *
           ∑ ij ∈ antidiagonal (m - k), ((2 * (m - k)).factorial : ℝ) /
             ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2).factorial : ℝ)) := by
@@ -261,8 +260,7 @@ theorem coeff_polynomial_odd_centralTrinomial (m k : ℕ) :
             (((2 * (m - k) + 1).factorial : ℝ) /
               ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2 + 1).factorial : ℝ))) := by
         refine sum_congr rfl ?_
-        intro ij hij
-        exact odd_summand_factorization hk (mem_antidiagonal.mp hij)
+        exact fun ij hij => odd_summand_factorization hk (mem_antidiagonal.mp hij)
       _ = (2 * m + 1 - k).choose k *
           ∑ ij ∈ antidiagonal (m - k), ((2 * (m - k) + 1).factorial : ℝ) /
             ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2 + 1).factorial : ℝ)) := by

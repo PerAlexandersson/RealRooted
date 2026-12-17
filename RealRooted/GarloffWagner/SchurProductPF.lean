@@ -524,8 +524,7 @@ private theorem isPFPolynomial_and_interl_factorialHadamardProduct :
               IsPFPolynomial f → IsPFPolynomial p →
                 f.natDegree + p.natDegree < n →
                   IsPFPolynomial (factorialHadamardProduct f p) := by
-          intro f p hf hp hlt
-          exact (ih (f.natDegree + p.natDegree) hlt).1 hf hp rfl
+          exact fun f p hf hp hlt => (ih (f.natDegree + p.natDegree) hlt).1 hf hp rfl
         have hB_lt :
             ∀ {f g p : ℝ[X]},
               IsPFPolynomial f → IsPFPolynomial g → IsPFPolynomial p →
@@ -550,10 +549,8 @@ private theorem isPFPolynomial_and_interl_factorialHadamardProduct :
             hf hg hp hfg hmeasure hA hA_lt hB_lt
         exact ⟨hA, hB⟩
   constructor
-  · intro f p hf hp
-    exact (hP (f.natDegree + p.natDegree)).1 hf hp rfl
-  · intro f g p hf hg hp hfg
-    exact (hP (g.natDegree + p.natDegree)).2 hf hg hp hfg.toInterl rfl
+  · exact fun f p hf hp => (hP (f.natDegree + p.natDegree)).1 hf hp rfl
+  · exact fun f g p hf hg hp hfg => (hP (g.natDegree + p.natDegree)).2 hf hg hp hfg.toInterl rfl
 
 /-- Garloff--Wagner, Theorem 12(a): the factorial Schur product preserves the
 zero-aware PF cone. -/

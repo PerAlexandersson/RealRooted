@@ -305,10 +305,8 @@ private theorem difference_mul_upperSection (n : ℕ) :
     · have heq : (i.castSucc ≤ j) = (i.succ ≤ j) := by
         apply propext
         constructor
-        · intro h
-          exact Fin.castSucc_lt_iff_succ_le.mp (lt_of_le_of_ne h hij)
-        · intro h
-          exact Fin.castSucc_lt_succ.le.trans h
+        · exact fun h => Fin.castSucc_lt_iff_succ_le.mp (lt_of_le_of_ne h hij)
+        · exact fun h => Fin.castSucc_lt_succ.le.trans h
       simp [hij, heq]
 
 /-- Entries of `rowDifference`, read off from its action on the identity matrix. -/

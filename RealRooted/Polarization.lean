@@ -88,8 +88,7 @@ theorem polarization_X_pow {n r : ℕ} (hr : r ≤ n) :
   · simp
   · intro k hk hkr
     simp [hkr]
-  · intro hrange
-    exact (hrange (by simpa [Finset.mem_range] using hr)).elim
+  · exact fun hrange => (hrange (by simpa [Finset.mem_range] using hr)).elim
 
 private theorem binomialUnlift_add (n : ℕ) (p q : ℂ[X]) :
     binomialUnlift n (p + q) =
@@ -147,8 +146,7 @@ theorem isMultiaffine_reducedPolarization (n : ℕ) (p : ℂ[X]) :
     MvPolynomial.IsMultiaffine (reducedPolarization n p) := by
   unfold reducedPolarization
   apply MvPolynomial.IsMultiaffine.sum
-  intro k hk
-  exact (MvPolynomial.IsMultiaffine.esymm k).C_mul _
+  exact fun k hk => (MvPolynomial.IsMultiaffine.esymm k).C_mul _
 
 /-- A polarization is multiaffine. -/
 theorem isMultiaffine_polarization (n : ℕ) (p : ℂ[X]) :
@@ -457,8 +455,7 @@ theorem mvUpperHalfPlaneStable_reducedPolarization {n : ℕ} {f : ℂ[X]}
       ← eval_reducedPolarization_eq_apolarPairing_of_binomialLift_eq_rootPolynomial
       f g z hg, hzero]
   have hroots : (binomialLift n f).RootsIn (lowerHalf 0) := by
-    intro w hw
-    exact not_lt.mp (fun hwpos => hstable w hwpos hw)
+    exact fun w hw => not_lt.mp (fun hwpos => hstable w hwpos hw)
   obtain ⟨w, hwroot, hwlower⟩ :=
     grace_apolarity_lowerHalf hdeg hgdeg hap hroots
   obtain ⟨i, hwi⟩ :=

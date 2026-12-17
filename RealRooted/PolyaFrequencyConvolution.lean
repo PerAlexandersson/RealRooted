@@ -44,8 +44,7 @@ protected theorem Matrix.IsTotallyNonneg.addPreviousRow {N : ℕ}
       · subst x
         simp [addPreviousRow, S, prev, hi]
       · have hrow_ne : rows x ≠ k.succ := by
-          intro hx
-          exact hxi (hrows.injective (hx.trans hi.symm))
+          exact fun hx => hxi (hrows.injective (hx.trans hi.symm))
         simp [addPreviousRow, S, prev, hxi, hrow_ne]
     rw [hsub, det_updateRow_add]
     have hfirst : (S.updateRow i (S i)).det = S.det := by rw [updateRow_eq_self]
@@ -205,8 +204,7 @@ lemma prefixRowStage_identity (N : ℕ) :
     have hfilter : {k ∈ Finset.Iic i | k = j} = {j} := by
       ext k
       constructor
-      · intro hk
-        exact Finset.mem_singleton.mpr (Finset.mem_filter.mp hk).2
+      · exact fun hk => Finset.mem_singleton.mpr (Finset.mem_filter.mp hk).2
       · intro hk
         have hkj := Finset.mem_singleton.mp hk
         subst k

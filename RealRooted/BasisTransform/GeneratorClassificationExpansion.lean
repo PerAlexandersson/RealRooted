@@ -178,8 +178,7 @@ theorem filtration_iff_natDegree_differentialCoefficient_le
     (∀ p : ℝ[X], p.natDegree ≤ N → (L p).natDegree ≤ p.natDegree) ↔
       ∀ k ≤ N, (differentialCoefficient L k).natDegree ≤ k := by
   constructor
-  · intro hL k hk
-    exact natDegree_differentialCoefficient_le L N hL hk
+  · exact fun hL k hk => natDegree_differentialCoefficient_le L N hL hk
   · intro hq p hp
     rw [← differentialOperator_differentialCoefficient_apply L N hp]
     exact natDegree_differentialOperator_le _ N hq p

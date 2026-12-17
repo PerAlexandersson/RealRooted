@@ -508,8 +508,7 @@ theorem rPolynomial_exceptional_eval_mul_jPolynomial_derivative_pos
         fun j => hinter.2 j
       have hsMono : StrictMono s := by
         rw [Fin.strictMono_iff_lt_succ]
-        intro j
-        exact (hsLeft j).trans (hsRight j)
+        exact fun j => (hsLeft j).trans (hsRight j)
       have hrMono : StrictMono r := hJData.strictMono_orderedRoot
       have hsCross : ∀ (j k : Fin n), j < k → r j < s k.castSucc :=
         fun j k _ => (hsRight j).trans_le (hsMono.monotone (by

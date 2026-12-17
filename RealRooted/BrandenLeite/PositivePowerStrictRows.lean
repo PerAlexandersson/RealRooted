@@ -205,8 +205,7 @@ theorem AffineNegativePowerCoeff.hasSimpleRoots_and_no_common_root_of_kernels
     rw [hlead] at hsmall
     exact hd.2.trans (hsmall (-x) (hd.1.mp hx))
   constructor
-  · intro x hx
-    exact (hrowFull x).2.trans (hfull (-x) ((hrowFull x).1.mp hx))
+  · exact fun x hx => (hrowFull x).2.trans (hfull (-x) ((hrowFull x).1.mp hx))
   · intro x hx
     apply hdisjoint (-x)
     constructor

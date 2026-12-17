@@ -512,8 +512,7 @@ theorem IsReflectionInterlacingSeq.chowRowTransform_of_chowS_eq_zero
       ((houtdeg p hp).trans (Nat.le_succ n))
       ((houtdeg q hq).trans (Nat.le_succ n)) hpq
   refine ⟨?_, ?_⟩
-  · intro p hp
-    exact (houtdeg p hp).trans (by lia)
+  · exact fun p hp => (houtdeg p hp).trans (by lia)
   · refine ⟨⟨?_, ?_⟩, ?_⟩
     · rw [isInterlacingSeq0_iff_pairwise, reflectionClosure,
         List.pairwise_append]
@@ -554,8 +553,7 @@ private theorem reflectedReverse_pairwise {n : ℕ} {out : List ℝ[X]}
       (hout_pf q hq_mem) (hout_pf p hp_mem)
       (hout_deg q hq_mem) (hout_deg p hp_mem) hpq)
   have hmap := hrev'.map (fun p : ℝ[X] => p.reflect (n + 1)) (by
-    intro p q hpq
-    exact hpq)
+    exact fun p q hpq => hpq)
   simpa [List.map_reverse] using hmap
 
 /-- The first transformed term precedes its reflection, while the last is reflection-fixed. -/

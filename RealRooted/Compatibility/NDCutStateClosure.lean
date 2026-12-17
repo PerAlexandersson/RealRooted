@@ -274,11 +274,9 @@ theorem OrderedCutCompatible.ndCutStateInterlacing {m : ℕ}
   · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_append]
     refine ⟨?_, ?_, ?_⟩
     · rw [List.pairwise_reverse, List.pairwise_ofFn]
-      intro i j hij
-      exact cutPrefix_interl_reverse h hij.le
+      exact fun i j hij => cutPrefix_interl_reverse h hij.le
     · rw [List.pairwise_ofFn]
-      intro i j hij
-      exact cutStrictSuffix_interl_forward h hij.le
+      exact fun i j hij => cutStrictSuffix_interl_forward h hij.le
     · intro p hp q hq
       rw [List.mem_reverse, List.mem_ofFn] at hp
       rw [List.mem_ofFn] at hq

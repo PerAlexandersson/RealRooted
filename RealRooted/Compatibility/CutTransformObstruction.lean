@@ -168,7 +168,6 @@ theorem not_preserved :
     OrderedCutCompatible P Q ∧
       ¬ OrderedCutCompatible (cutTransformP P Q) (cutTransformQ P Q) := by
   refine ⟨orderedCutCompatible, ?_⟩
-  intro hout
-  exact not_compatible_cut_pair (hout.pq 1 0)
+  exact fun hout => not_compatible_cut_pair (hout.pq 1 0)
 
 end RealRooted.CutTransformObstruction

@@ -61,8 +61,7 @@ theorem dist_below_le_dist_above (hconv : ∀ i, gap g i ≤ gap g (i + 1))
     rw [sum_gap]
   rw [← hleft, ← hright]
   refine Finset.sum_le_sum ?_
-  intro t _
-  exact hmono (by lia)
+  exact fun t _ => hmono (by lia)
 
 /-- Each positive-distance factor is at least one. -/
 theorem one_le_one_add_div {D x : K} (hD : 0 ≤ D) (hx : 0 < x) :
@@ -103,8 +102,7 @@ theorem prod_one_add_div_le_of_inj {ι κ : Type*}
         (1 : K) = ∏ _y ∈ B \ A.image φ, (1 : K) := by simp
         _ ≤ ∏ y ∈ B \ A.image φ, (1 + D / b y) := by
             refine Finset.prod_le_prod₀ (fun _ _ => zero_le_one) ?_
-            intro y hy
-            exact one_le_one_add_div hD (hb y (Finset.mem_sdiff.mp hy).1)
+            exact fun y hy => one_le_one_add_div hD (hb y (Finset.mem_sdiff.mp hy).1)
     have hnonnegative : (0 : K) ≤ ∏ y ∈ A.image φ, (1 + D / b y) := by
       refine Finset.prod_nonneg ?_
       intro y hy

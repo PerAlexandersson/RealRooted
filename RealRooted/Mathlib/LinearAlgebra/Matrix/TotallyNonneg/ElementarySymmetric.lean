@@ -229,8 +229,7 @@ theorem elementarySymmetricStep_isTotallyNonneg
     (elementarySymmetricStep w N r).IsTotallyNonneg := by
   apply isTotallyNonneg_lowerBidiagonalFin
   · simp
-  · intro j
-    exact ite_nonneg (hw r) le_rfl
+  · exact fun j => ite_nonneg (hw r) le_rfl
 
 theorem elementarySymmetricStepProduct_isTotallyNonneg
     {w : ℕ → R} (hw : ∀ i, 0 ≤ w i) (N r : ℕ) :

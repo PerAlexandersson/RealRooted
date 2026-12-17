@@ -330,8 +330,7 @@ theorem exists_nonneg_factors_fin
     congr 1
     rw [← Finset.prod_mul_distrib]
     apply Finset.prod_congr rfl
-    intro i _
-    exact scalar_mul_normalizedFactor (g i) (hg i)
+    exact fun i _ => scalar_mul_normalizedFactor (g i) (hg i)
 
 /-- Version whose normalization scalar is read from the original univariate
 polynomial. -/
@@ -379,8 +378,7 @@ theorem exists_factors_of_isPFPolynomial
   obtain ⟨s, hs, hscard, hp_factor⟩ :=
     hp.exists_pos_multiset_prod_one_add_C_mul_X hconst
   have hg : ∀ i : s, 0 < (i : ℝ) := by
-    intro i
-    exact hs i Multiset.coe_mem
+    exact fun i => hs i Multiset.coe_mem
   have hcard : Fintype.card s ≤ M := by simpa [hscard] using hdegree
   have hp_factor' :
       p = ∏ i : s, (1 + Polynomial.C (i : ℝ) * Polynomial.X) := by

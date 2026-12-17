@@ -364,8 +364,7 @@ theorem parkingDescentPolynomial_succ_eq_genPoly_embedded (n : ℕ) :
     intro w hw
     beta_reduce
     rw [descentCount_parkingWordEmbed]
-  · intro w hw v hv hwv
-    exact parkingWordEmbed_injective hwv
+  · exact fun w hw v hv hwv => parkingWordEmbed_injective hwv
 
 end
 

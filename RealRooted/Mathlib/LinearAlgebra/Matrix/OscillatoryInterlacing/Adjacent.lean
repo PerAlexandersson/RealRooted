@@ -512,8 +512,7 @@ theorem exists_whitneyUpperHessenberg_adjacent_pos {N : ℕ}
         obtain ⟨C, hC, hCdet, hCchar, hCtrailing, hCupper,
             hCprefix, hCsuper, hCsub⟩ :=
           exists_whitneyClearColumn_adjacent_pos B hB hBdet c (by
-            intro r k hkt hkr
-            exact hBprefix r k hkt hkr) hBsuper hBsub
+            exact fun r k hkt hkr => hBprefix r k hkt hkr) hBsuper hBsub
         refine ⟨C, hC, hCdet, hCchar.trans hBchar,
           hCtrailing.trans hBtrailing, ?_, ?_, hCsuper, hCsub⟩
         · exact fun hupper ↦ hCupper (hBupper hupper)

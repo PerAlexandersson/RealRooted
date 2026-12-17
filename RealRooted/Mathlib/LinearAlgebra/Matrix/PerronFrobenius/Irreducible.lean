@@ -215,8 +215,7 @@ theorem uniqueness_of_positive_eigenvector_gen
   let c : ℝ := Finset.univ.inf' Finset.univ_nonempty (fun i : n => v i / w i)
   have hc_pos : 0 < c := by
     apply (Finset.lt_inf'_iff Finset.univ_nonempty).mpr
-    intro i _
-    exact div_pos (hv_pos i) (hw_pos i)
+    exact fun i _ => div_pos (hv_pos i) (hw_pos i)
   -- 2.  z := v − c•w  (still an eigenvector)
   let z : n → ℝ := v - c • w
   have hz_eig : A *ᵥ z = r • z := by

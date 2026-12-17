@@ -55,8 +55,7 @@ theorem RootCountCompatible.card_right_roots_filter_Ioo_le_two_of_left_no_isRoot
         apply Multiset.filter_congr
         intro r hr
         constructor
-        · intro hbr
-          exact lt_of_lt_of_le hab hbr
+        · exact fun hbr => lt_of_lt_of_le hab hbr
         · intro har
           by_contra hbr
           exact hp_no r har (lt_of_not_ge hbr)
@@ -67,8 +66,7 @@ theorem RootCountCompatible.card_right_roots_filter_Ioo_le_two_of_left_no_isRoot
         hq_ne hqb
     have hP_Qb_le : ((P : ℤ) - Qb) ≤ 1 := by simpa [hP_at_b, hQ_at_b] using (hcount.bounds b).1
     have hq_not_mem_b : b ∉ q.roots := by
-      intro hb_mem
-      exact hqb ((Polynomial.mem_roots hq_ne).mp hb_mem)
+      exact fun hb_mem => hqb ((Polynomial.mem_roots hq_ne).mp hb_mem)
     have hpart : I + Qb = Qa := by
       simpa [I, Qb, Qa] using
         card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem

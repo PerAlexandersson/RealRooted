@@ -82,8 +82,7 @@ theorem exists_eq_prod_one_add_C_mul_X_of_splits {p : ℝ[X]}
     Fintype.equivFinOfCardEq (by simpa using hps.natDegree_eq_card_roots.symm)
   let a : Fin p.natDegree → ℝ := fun i ↦ -1 / (e.symm i : ℝ)
   have ha : ∀ i, 0 < a i := by
-    intro i
-    exact div_pos_of_neg_of_neg (by norm_num) (hroot_neg _ (by simp))
+    exact fun i => div_pos_of_neg_of_neg (by norm_num) (hroot_neg _ (by simp))
   refine ⟨a, ha, ?_⟩
   have hfactor : ∀ r : p.roots,
       1 + C (-1 / (r : ℝ)) * X =

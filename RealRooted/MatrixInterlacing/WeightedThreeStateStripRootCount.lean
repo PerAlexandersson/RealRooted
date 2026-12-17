@@ -55,8 +55,7 @@ theorem weightedStripOscillation_exists_roots {rho e : ℝ} (hrho : 0 < rho)
       · exact intermediate_value_Ioo hxy.le hcont ⟨hn, hp⟩
     obtain ⟨t, ht, hzero⟩ := hex
     refine ⟨t, ⟨hx0.1.trans_lt ht.1, ht.2.trans_le hy0.2⟩, hzero, hband t ht, ?_⟩
-    intro z hz hzt
-    exact hbefore z hz (hzt.trans_lt ht.2)
+    exact fun z hz hzt => hbefore z hz (hzt.trans_lt ht.2)
   choose r hr using hroot
   refine ⟨r, ?_, fun i => ⟨(hr i).1, (hr i).2.1, (hr i).2.2.1⟩⟩
   intro i j hij

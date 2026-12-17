@@ -172,8 +172,7 @@ lemma bernOp_roots_le (n : ℕ) (hn : 2 ≤ n) (G : ℝ[X]) (h0 : G.eval 0 = 0) 
   have hc1 := card_le_countP_roots p hp0 s₁ hroots
   have hc2 := roots_countP_pos_le_signVariations p
   have hx : StrictMono (fun k : ℕ => (k : ℝ) / n) := by
-    intro a b hab
-    exact div_lt_div_of_pos_right (by exact_mod_cast hab) hn0
+    exact fun a b hab => div_lt_div_of_pos_right (by exact_mod_cast hab) hn0
   obtain ⟨s', hs'1, hs'2⟩ := signVariations_le_roots (fun z => G.eval z)
     (Polynomial.continuous G) _ hx 1 p.support.card p (n - 1) rfl (by
       intro k hk

@@ -220,7 +220,6 @@ theorem forall_isPFMultiplierSequence_exp_iff_quadratic (g : ℕ → ℝ) :
   · rintro ⟨A, B, C₀, hA, hg⟩ t ht d
     have hseq : g = fun k : ℕ => A * (k : ℝ) ^ 2 + B * k + C₀ := funext hg
     rw [hseq]
-    intro p hp hdeg
-    exact isFinitePFMultiplierSequence_exp_mul_quadratic d hA B C₀ ht hp hdeg
+    exact fun p hp hdeg => isFinitePFMultiplierSequence_exp_mul_quadratic d hA B C₀ ht hp hdeg
 
 end RealRooted

@@ -302,8 +302,7 @@ theorem isClopen_forall_isRoot_im_neg
       change z.im < 0 at hzneg
       change 0 < z.im at hzpos
       exact (not_lt_of_ge hzpos.le) hzneg)
-  · intro t z hz
-    exact lt_or_gt_of_ne (havoid t z hz)
+  · exact fun t z hz => lt_or_gt_of_ne (havoid t z hz)
 
 /-- Roots of a continuous monic fixed-degree family cannot move from the open
 lower half-plane to the open upper half-plane along a preconnected parameter

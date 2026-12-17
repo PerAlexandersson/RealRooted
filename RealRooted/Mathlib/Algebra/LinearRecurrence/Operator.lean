@@ -83,8 +83,7 @@ theorem eq_zero_of_monic_of_shiftAction_eq_zero {p : R[X]} (hp : p.Monic)
   have hsol : E.IsSolution u := by
     rwa [isSolution_iff_aeval_charPoly_eq_zero, charPoly_recurrenceOfMonic hp]
   rw [E.eq_iff_eqOn_range_order u 0 hsol E.solSpace.zero_mem]
-  intro n hn
-  exact hinit n (mem_range.mp hn)
+  exact fun n hn => hinit n (mem_range.mp hn)
 
 /-- Multiplication of a sequence by its index. -/
 def indexMul : (ℕ → R) →ₗ[R] ℕ → R where

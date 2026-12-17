@@ -115,8 +115,7 @@ theorem coeff_polynomial_pos {m k : ℕ} {δ c d U V : ℝ} (hk : k ≤ m)
   rw [coeff_polynomial]
   simp only [hk, ↓reduceIte]
   apply Finset.sum_pos
-  · intro ij hij
-    exact summand_pos m δ c d U V ij.1 ij.2 hbase hc hd hU hV
+  · exact fun ij hij => summand_pos m δ c d U V ij.1 ij.2 hbase hc hd hU hV
   · refine ⟨(m - k, 0), Finset.mem_antidiagonal.mpr ?_⟩
     simp
 

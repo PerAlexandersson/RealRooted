@@ -457,8 +457,7 @@ example (p : ℝ[X]) (hp : HasPosLeadingCoeff p) (hd : p.derivative ≠ 0) :
   change 0 < (derivative p : Polynomial ℝ).leadingCoeff
   have hd : (p : ℝ[X]).derivative ≠ 0 := by assumption
   have hp : (p : ℝ[X]) ≠ 0 := by
-    intro h
-    exact hd (by simp [h])
+    exact fun h => hd (by simp [h])
   exact RealRooted.HasPosLeadingCoeff.derivative
     (by rr_row_leadingCoeff_pos) (Polynomial.derivative_ne_zero.mp hd)
 

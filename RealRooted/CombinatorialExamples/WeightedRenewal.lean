@@ -282,8 +282,7 @@ theorem strictInterl_weightedRenewalPolynomial_add {d : ℕ} [NeZero d]
   let Q := weightedGapPolynomial a ℓ
   let w : ℕ → ℝ := fun m ↦ periodicRenewalWeight a (m - 1)
   have hw : ∀ m, 0 ≤ w m := by
-    intro m
-    exact (ha _).le
+    exact fun m => (ha _).le
   have hQ0 : Q 0 = 1 := by
     simp [Q, weightedGapPolynomial]
   have hrec : ∀ N,

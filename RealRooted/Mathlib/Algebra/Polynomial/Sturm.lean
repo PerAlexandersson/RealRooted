@@ -98,8 +98,7 @@ def NoCommonRoot (p q : K[X]) : Prop :=
 
 theorem NoCommonRoot.symm {p q : K[X]} (h : NoCommonRoot p q) :
     NoCommonRoot q p := by
-  intro x hx
-  exact h x hx.symm
+  exact fun x hx => h x hx.symm
 
 theorem noCommonRoot_zero_right_iff {p : K[X]} :
     NoCommonRoot p 0 ↔ ∀ x : K, ¬ p.IsRoot x := by
@@ -265,8 +264,7 @@ theorem eval_getLast_signedRemainderSequence_ne_zero {p q : K[X]}
   by_cases hq : q = 0
   · subst q
     simp only [signedRemainderSequence_zero_right, List.getLast_singleton]
-    intro hp
-    exact h x ⟨by simpa [IsRoot] using hp, by simp⟩
+    exact fun hp => h x ⟨by simpa [IsRoot] using hp, by simp⟩
   · have hnext : NoCommonRoot q (-(p % q)) := h.next
     simpa [signedRemainderSequence_ne_zero_right p hq] using
       eval_getLast_signedRemainderSequence_ne_zero hnext x

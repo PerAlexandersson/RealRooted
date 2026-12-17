@@ -209,8 +209,7 @@ theorem roots_eq_of_nodup_of_natDegree_le {G : ℝ[X]} {M : Multiset ℝ} (hG : 
     G.roots = M ∧ G.Splits := by
   have hle : M ≤ G.roots := by
     rw [Multiset.le_iff_subset hnd]
-    intro x hx
-    exact (mem_roots hG).mpr (hsub x hx)
+    exact fun x hx => (mem_roots hG).mpr (hsub x hx)
   have hcard' : G.roots.card ≤ M.card := (card_roots' G).trans hcard
   have heq : M = G.roots := Multiset.eq_of_le_of_card_le hle hcard'
   refine ⟨heq.symm, ?_⟩

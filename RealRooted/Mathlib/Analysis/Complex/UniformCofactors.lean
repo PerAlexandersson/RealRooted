@@ -58,8 +58,7 @@ theorem TendstoLocallyUniformly.of_mul_eq {ι : Type*} {l : Filter ι}
   have hgr : ∀ z ∈ sphere (0 : ℂ) r, g z ≠ 0 := fun z hz =>
     left_ne_zero_of_mul (hgq z ▸ hfr z hz)
   have hconst : TendstoLocallyUniformly (fun _ : ι => f) f l := by
-    intro u hu z
-    exact ⟨univ, univ_mem, Eventually.of_forall fun _ _ _ => refl_mem_uniformity hu⟩
+    exact fun u hu z => ⟨univ, univ_mem, Eventually.of_forall fun _ _ _ => refl_mem_uniformity hu⟩
   have hdiv := (hconst.tendstoLocallyUniformlyOn.mono (subset_univ (sphere (0 : ℂ) r))).div₀
     (hG.tendstoLocallyUniformlyOn.mono (subset_univ (sphere (0 : ℂ) r)))
       hf.continuous.continuousOn hg.continuousOn hgr

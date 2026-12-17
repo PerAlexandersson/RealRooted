@@ -168,7 +168,6 @@ theorem compatibleSuccDegree_rootCountAbove_diff_le_one_of_nonRoot
           Nat.lt_succ_iff.mp (Nat.lt_of_not_ge hfdeg)
         exact compatibleSuccDegreeRootCountAbove_of_natDegree_le_one
           hcomp hf_pos hg_pos hdeg hf_split hfdeg_le_one x
-  intro x hxf hxg
-  exact hmain f.natDegree rfl hcomp hf_pos hg_pos hdeg hf_split x hxf hxg
+  exact fun x hxf hxg => hmain f.natDegree rfl hcomp hf_pos hg_pos hdeg hf_split x hxf hxg
 
 end RealRooted

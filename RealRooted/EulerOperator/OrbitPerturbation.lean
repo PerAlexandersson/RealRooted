@@ -309,8 +309,7 @@ private theorem signed_alternation {p : ℝ[X]} {n : ℕ} {C : ℕ → ℝ} (hCn
         · have hpos : 0 < p.eval (C k) := by nlinarith
           rw [abs_of_pos hpos] at h3
           linarith
-  intro k hk
-  exact key (n - k) k (by lia)
+  exact fun k hk => key (n - k) k (by lia)
 
 /-- On each monotone branch `(C k, C (k + 1))` of `p` there is a point where the centered Euler
 step has the sign `(-1) ^ (n - k)` and absolute value at least one, provided `α n ≥ 1`. -/

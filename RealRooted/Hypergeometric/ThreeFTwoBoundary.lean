@@ -191,8 +191,7 @@ theorem threeFTwo_interlaces_and_isCoprime_of_weak {a c b d : ℝ}
     hcop.of_mul_left_right.of_mul_right_right
   obtain ⟨hs₁, hs₂⟩ := hout.toStrictInterl.hasSimpleRoots_of_isCoprime hcopout
   refine ⟨hout, hcopout, hs₁, hs₂, ?_⟩
-  intro x hx
-  exact isRoot_threeFTwo_pos ha hc hb hd (n + 1) (isRoot_of_mem_roots hx)
+  exact fun x hx => isRoot_threeFTwo_pos ha hc hb hd (n + 1) (isRoot_of_mem_roots hx)
 
 /-- On the exceptional face the first two nonconstant monic rows share the root one. -/
 theorem isRoot_one_monicThreeFTwo_one_two {a c : ℝ} (ha : 0 < a) (hc : 0 < c) :

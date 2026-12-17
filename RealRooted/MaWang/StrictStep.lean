@@ -126,8 +126,7 @@ theorem strictInterl_and_hasSimpleRoots_of_interlaces_eval_mul_neg_succ {f F u v
   apply strictInterl_and_hasSimpleRoots_of_auxiliary_sign_succ_add_tail
     hf hf_pos hF_pos hdegf hdeg (q := f.derivative) (t := 0)
   · simpa using hrec
-  · intro r hr
-    exact mul_self_pos.mpr (hsimple.eval_derivative_ne_zero hr)
+  · exact fun r hr => mul_self_pos.mpr (hsimple.eval_derivative_ne_zero hr)
   · exact hv_neg
   · simp
 

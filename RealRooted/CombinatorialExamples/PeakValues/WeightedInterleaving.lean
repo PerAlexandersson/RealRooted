@@ -40,8 +40,7 @@ theorem peakValuePolynomial_isMultiaffine (n : ℕ) :
   classical
   unfold peakValuePolynomial
   apply MvPolynomial.IsMultiaffine.sum
-  intro π _
-  exact peakValueMonomial_isMultiaffine π
+  exact fun π _ => peakValueMonomial_isMultiaffine π
 
 theorem peakValuePolynomial_hasNonnegCoeffs (n : ℕ) :
     MvPolynomial.HasNonnegCoeffs (peakValuePolynomial n) := by
@@ -50,8 +49,7 @@ theorem peakValuePolynomial_hasNonnegCoeffs (n : ℕ) :
   apply MvPolynomial.HasNonnegCoeffs.sum
   intro π _
   apply MvPolynomial.HasNonnegCoeffs.prod
-  intro v _
-  exact MvPolynomial.HasNonnegCoeffs.X v
+  exact fun v _ => MvPolynomial.HasNonnegCoeffs.X v
 
 @[simp] theorem eval_one_peakValuePolynomial (n : ℕ) :
     MvPolynomial.eval (fun _ => 1) (peakValuePolynomial n) = n.factorial := by

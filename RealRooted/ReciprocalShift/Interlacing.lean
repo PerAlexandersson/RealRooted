@@ -49,8 +49,7 @@ theorem reciprocalShift_model_sorted (l : List ℝ) (k : ℕ)
   have hinverse : (L.reverse.map fun r ↦ 1 / r).Pairwise (· ≤ ·) := by
     rw [List.pairwise_map, List.pairwise_reverse]
     refine hsortedL.imp_of_mem ?_
-    intro a b ha hb hab
-    exact one_div_antitone_of_nonpos (hnegative b hb) hab
+    exact fun a b ha hb hab => one_div_antitone_of_nonpos (hnegative b hb) hab
   rw [List.pairwise_append]
   refine ⟨hinverse, by simp, ?_⟩
   intro a ha b hb

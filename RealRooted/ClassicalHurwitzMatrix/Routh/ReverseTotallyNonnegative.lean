@@ -117,8 +117,7 @@ private theorem routhEliminatePrefix_hurwitz_apply {N : ℕ} (c : ℝ)
           show 2 * t + 1 + 1 + 1 = 2 * t + 3 by lia] using
           routhExpand_hurwitz_eliminate_pair c a ha0 t j.val
       · have hiFin : i ≠ (⟨2 * t + 2, by lia⟩ : Fin (2 * N + 1)) := by
-          intro h
-          exact hi (Fin.ext_iff.mp h)
+          exact fun h => hi (Fin.ext_iff.mp h)
         have hiSucc : i ≠ (⟨2 * t + 1, by lia⟩ : Fin (2 * N)).succ := by
           intro h
           apply hi
@@ -230,11 +229,9 @@ theorem IsTotallyNonneg.hurwitz_of_routhExpand
           dsimp only [N]
           lia⟩
       have hrows' : StrictMono rows' := by
-        intro i j hij
-        exact Nat.add_lt_add_right (hrows hij) 1
+        exact fun i j hij => Nat.add_lt_add_right (hrows hij) 1
       have hcols' : StrictMono cols' := by
-        intro i j hij
-        exact Nat.add_lt_add_right (hcols hij) 1
+        exact fun i j hij => Nat.add_lt_add_right (hcols hij) 1
       have hfinal :=
         routhEliminatePrefix_hurwitz_isTotallyNonneg c a ha0pos h N le_rfl
       have hminor := hfinal hrows' hcols'

@@ -104,8 +104,7 @@ theorem realDescentPolynomial_prime_pow_splits {p : ℕ} (hp : p.Prime) (e : ℕ
       necklacePolynomial (m + 3) := by
     apply Polynomial.eq_of_infinite_eval_eq
     have hi : Function.Injective (fun q : ℕ => ((q + 1 : ℕ) : ℝ)) := by
-      intro a b h
-      exact Nat.succ.inj (Nat.cast_injective h)
+      exact fun a b h => Nat.succ.inj (Nat.cast_injective h)
     apply (Set.infinite_range_of_injective hi).mono
     rintro _ ⟨q, rfl⟩
     change (LongCycleDescents.Structural.descentAlphabetPolynomial (m + 3) (m + 3)).eval

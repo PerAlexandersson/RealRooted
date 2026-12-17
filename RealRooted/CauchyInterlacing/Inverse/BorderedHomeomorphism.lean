@@ -121,13 +121,11 @@ private lemma tildeGHomeomorph_zero {lam : Fin 0 → ℝ} :
   have hdom_univ : domainG 0 = Set.univ := by
     ext pc
     simp only [mem_domainG_iff, mem_stdOrthant_iff, Set.mem_univ, iff_true]
-    intro i
-    exact Fin.elim0 i
+    exact fun i => Fin.elim0 i
   have hpoly_univ : polytopeG lam = Set.univ := by
     ext μ
     simp only [mem_polytopeG_iff, Set.mem_univ, iff_true]
-    intro i
-    exact Fin.elim0 i
+    exact fun i => Fin.elim0 i
   have htilde_eq : ∀ pc : EuclideanSpace ℝ (Fin 0) × ℝ,
       tildeG lam pc = WithLp.toLp 2 (fun _ : Fin 1 ↦ pc.2) := by
     intro pc
@@ -269,12 +267,10 @@ private lemma injOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam 
   have hq'_eq : insertZero i q' = pc'.1 := insertZero_removeIdx_of_apply_eq_zero i hpi'0
   have hqD : (q, pc.2) ∈ domainG n := by
     rw [mem_domainG_iff]
-    intro r
-    exact hp_orth (i.succAbove r)
+    exact fun r => hp_orth (i.succAbove r)
   have hq'D : (q', pc'.2) ∈ domainG n := by
     rw [mem_domainG_iff]
-    intro r
-    exact hp'_orth (i.succAbove r)
+    exact fun r => hp'_orth (i.succAbove r)
   have hbranch : ∀ (r : EuclideanSpace ℝ (Fin n)) (d : ℝ),
       ∃ k : Fin (n + 2), (k = Fin.castSucc i ∨ k = i.succ) ∧
         (tildeG lam (insertZero i r, d)).ofLp =

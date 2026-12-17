@@ -422,8 +422,7 @@ private lemma K_smul {n : ℕ} {p : E n} {c : ℝ} (hp : p ∈ K n) (hc : 0 ≤ 
       hE, transpose_smul, smul_add, smul_add]
 
 private lemma K_convex (n : ℕ) : Convex ℝ (K n) := by
-  intro p hp q hq a b ha hb _
-  exact K_add (K_smul hp ha) (K_smul hq hb)
+  exact fun p hp q hq a b ha hb _ => K_add (K_smul hp ha) (K_smul hq hb)
 
 private lemma psd_entry_bound {ι : Type*} [Finite ι] (M : Matrix ι ι ℝ)
     (hM : M.PosSemidef) (a b : ι) : 2 * |M a b| ≤ M a a + M b b := by

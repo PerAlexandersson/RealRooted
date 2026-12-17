@@ -169,8 +169,7 @@ lemma hasRootsNonpos_of_dvd {p q : ℝ[X]}
     (hp_nonpos : HasRootsNonpos p) (hp0 : p ≠ 0)
     (hqp : q ∣ p) (hq0 : q ≠ 0) :
     HasRootsNonpos q := by
-  intro r hr
-  exact hp_nonpos r ((mem_roots hp0).mpr ((mem_roots hq0).mp hr |>.dvd hqp))
+  exact fun r hr => hp_nonpos r ((mem_roots hp0).mpr ((mem_roots hq0).mp hr |>.dvd hqp))
 
 lemma HasRootsNonpos.mul {p q : ℝ[X]}
     (hp : HasRootsNonpos p) (hq : HasRootsNonpos q)

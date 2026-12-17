@@ -182,8 +182,7 @@ theorem rationalSubstitution_ne_zero {A B p : ℝ[X]} (hp : p ≠ 0)
         A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom).prod ≠ 0 := by
     apply Multiset.prod_ne_zero
     simp only [Multiset.mem_map, not_exists, not_and]
-    intro z _
-    exact hratio z
+    exact fun z _ => hratio z
   apply mul_ne_zero
       (C_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hpmap))
       hprod

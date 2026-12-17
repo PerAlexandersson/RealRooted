@@ -127,8 +127,7 @@ private def perturbVec {d : ℕ} (μ : EuclideanSpace ℝ (Fin d)) (m : ℕ) :
 
 private lemma strictMono_perturbLam {n : ℕ} {lam : Fin n → ℝ} (hlam : Monotone lam) (m : ℕ) :
     StrictMono (perturbLam lam m) := by
-  intro i j hij
-  exact add_lt_add_of_le_of_lt (hlam hij.le) (strictMono_perturbShift n m hij)
+  exact fun i j hij => add_lt_add_of_le_of_lt (hlam hij.le) (strictMono_perturbShift n m hij)
 
 private lemma perturb_mem_polytopeF {n : ℕ} {lam : Fin n → ℝ}
     {μ : EuclideanSpace ℝ (Fin n)} (hμ : μ ∈ polytopeF lam) (m : ℕ) :

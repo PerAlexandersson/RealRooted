@@ -51,8 +51,7 @@ theorem amplitude_rootSeq_eq_prod_roots {p : ℝ[X]} (hnd : p.roots.Nodup)
   · intro j hj
     rw [Finset.mem_erase, Finset.mem_range] at hj
     refine Finset.mem_erase.mpr ⟨?_, ?_⟩
-    · intro heq
-      exact hj.1 (SortedRoots.rootSeq_injOn p hnd hj.2 hk (neg_inj.mp heq))
+    · exact fun heq => hj.1 (SortedRoots.rootSeq_injOn p hnd hj.2 hk (neg_inj.mp heq))
     · exact Multiset.mem_toFinset.mpr (SortedRoots.rootSeq_mem p hj.2)
   · intro a ha b hb hab
     rw [Finset.mem_erase, Finset.mem_range] at ha hb

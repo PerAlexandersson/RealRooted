@@ -347,8 +347,7 @@ private theorem sorted_card_filter_ge_at_index
     rwa [heq]
   have hfilter : (l.drop i).filter (l[i] ≤ ·) = l.drop i := by
     apply List.filter_eq_self.mpr
-    intro y hy
-    exact decide_eq_true (hsuffix y hy)
+    exact fun y hy => decide_eq_true (hsuffix y hy)
   have hsub := List.drop_sublist i l
   have hfsub := hsub.filter (l[i] ≤ ·)
   have hlen := hfsub.length_le
@@ -371,8 +370,7 @@ private theorem sorted_card_filter_ge_le_of_index_lt
     linarith
   have hfilter_prefix : (l.take (j + 1)).filter (x ≤ ·) = [] := by
     apply List.filter_eq_nil_iff.mpr
-    intro y hy hdec
-    exact hprefix y hy (of_decide_eq_true hdec)
+    exact fun y hy hdec => hprefix y hy (of_decide_eq_true hdec)
   have hsplit := List.take_append_drop (j + 1) l
   rw [← hsplit, List.filter_append, hfilter_prefix, List.nil_append]
   have hlen := List.length_filter_le (x ≤ ·) (l.drop (j + 1))

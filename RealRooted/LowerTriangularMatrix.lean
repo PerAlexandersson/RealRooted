@@ -146,8 +146,7 @@ theorem IsLowerUnitriangular.listProduct [Semiring R]
       apply IsLowerUnitriangular.mul
       · exact hAs A (by simp)
       · apply ih
-        intro B hB
-        exact hAs B (by simp [hB])
+        exact fun B hB => hAs B (by simp [hB])
 
 theorem IsLowerTriangular.pow [Semiring R] {A : LowerTriangularMatrix R}
     (r : ℕ) :
@@ -168,8 +167,7 @@ theorem mul_identity_of_isLowerTriangular [Semiring R]
     · simp
     · intro k hk hkj
       simp [identity, hkj]
-    · intro hj
-      exact (hj (Finset.mem_Icc.mpr ⟨le_rfl, hji⟩)).elim
+    · exact fun hj => (hj (Finset.mem_Icc.mpr ⟨le_rfl, hji⟩)).elim
   · rw [hA hij]
     rw [mul_apply]
     apply Finset.sum_eq_zero
@@ -188,8 +186,7 @@ theorem identity_mul_of_isLowerTriangular [Semiring R]
     · simp
     · intro k hk hki
       simp [identity, Ne.symm hki]
-    · intro hi
-      exact (hi (Finset.mem_Icc.mpr ⟨hji, le_rfl⟩)).elim
+    · exact fun hi => (hi (Finset.mem_Icc.mpr ⟨hji, le_rfl⟩)).elim
   · rw [hA hij]
     rw [mul_apply]
     apply Finset.sum_eq_zero
@@ -284,8 +281,7 @@ theorem coeff_rowPolynomial [Semiring R] {A : LowerTriangularMatrix R}
 theorem natDegree_rowPolynomial_le [Semiring R] (A : LowerTriangularMatrix R) (i : ℕ) :
     (rowPolynomial A i).natDegree ≤ i := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro j hj
-  exact coeff_rowPolynomial_of_gt A hj
+  exact fun j hj => coeff_rowPolynomial_of_gt A hj
 
 theorem coeff_rowPolynomial_mul_of_le
     [Semiring R] (A B : LowerTriangularMatrix R) {i j : ℕ} (hij : j ≤ i) :
@@ -304,8 +300,7 @@ theorem coeff_rowPolynomial_mul_of_le
     · simp
     · intro k _hk hkj
       simp [identity, hkj]
-    · intro hj
-      exact (hj (Finset.mem_Icc.mpr ⟨le_rfl, hji⟩)).elim
+    · exact fun hj => (hj (Finset.mem_Icc.mpr ⟨le_rfl, hji⟩)).elim
   · have hij : i < j := Nat.lt_of_not_ge hji
     rw [coeff_rowPolynomial_of_gt _ hij, coeff_rowPolynomial_of_gt _ hij]
 

@@ -82,8 +82,7 @@ theorem interl_of_interl_add_X_mul_add {p q : ℝ[X]}
   have hp_le : ∀ s ∈ p.roots, s ≤ (1 : ℝ) :=
     fun s hs => (hp.roots_nonpos s hs).trans (by norm_num)
   have hY_le : ∀ s ∈ (p + q).roots, s ≤ (1 : ℝ) := by
-    intro s hs
-    exact (roots_nonpos_of_hasNonnegCoeffs hYnn s hs).trans (by norm_num)
+    exact fun s hs => (roots_nonpos_of_hasNonnegCoeffs hYnn s hs).trans (by norm_num)
   have hdegD : D.natDegree = p.natDegree + 1 := by
     dsimp [D]
     rw [natDegree_mul (X_sub_C_ne_zero 1) hp0, natDegree_X_sub_C]

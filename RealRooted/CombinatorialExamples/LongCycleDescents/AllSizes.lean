@@ -72,8 +72,7 @@ private theorem long_mixture_natDegree {n : ℕ} (h5 : n ≠ 5)
       (hp.imp fun k hk => ⟨hk.1, mul_pos hk.2 (hlc k hk.1)⟩)
   apply le_antisymm
   · apply natDegree_sum_le_of_forall_le
-    intro k hk
-    exact (natDegree_C_mul_le _ _).trans_eq (hdegree k hk)
+    exact fun k hk => (natDegree_C_mul_le _ _).trans_eq (hdegree k hk)
   · exact le_natDegree_of_ne_zero hcoeff.ne'
 
 /-- Every nonzero nonnegative long-cutoff mixture has simple nonpositive roots,
@@ -142,8 +141,7 @@ theorem long_mixture_roots_nodup_iff {n : ℕ} (hn : 3 ≤ n) {w : ℕ → ℝ}
     subst n
     rw [(long_mixture_five_roots hw hp).2] at hroots
     simp [two_nsmul] at hroots
-  · intro h5
-    exact (long_mixture_roots hn h5 hw hp).2.2.1
+  · exact fun h5 => (long_mixture_roots hn h5 hw hp).2.2.1
 
 /-- Common open intervals, with uniqueness and all root conclusions for every
 nonzero nonnegative mixture of the long cutoffs. -/
@@ -171,8 +169,7 @@ theorem common_isolating_intervals {n : ℕ} (hn : 3 ≤ n) (h5 : n ≠ 5) :
       dsimp only [v]
       rw [dite_eq_left i.property]
     have hv : ∀ k ∈ Icc 3 n, 0 ≤ v k := by
-      intro k hk
-      exact (hvEq ⟨k, hk⟩).symm ▸ hw ⟨k, hk⟩
+      exact fun k hk => (hvEq ⟨k, hk⟩).symm ▸ hw ⟨k, hk⟩
     have hvp : ∃ k ∈ Icc 3 n, 0 < v k := by
       obtain ⟨i, hi⟩ := hp
       exact ⟨i.val, i.property, by rwa [hvEq]⟩

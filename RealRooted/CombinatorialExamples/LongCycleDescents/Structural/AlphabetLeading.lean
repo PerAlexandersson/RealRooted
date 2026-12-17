@@ -78,8 +78,7 @@ theorem coeff_lossKernel_zero (k i : ℕ) :
         · simp
         · intro d hd hd1
           apply ite_eq_right
-          intro he
-          exact hd1 (zero_loss hip le_rfl (Nat.dvd_of_mem_divisors hd) he).2
+          exact fun he => hd1 (zero_loss hip le_rfl (Nat.dvd_of_mem_divisors hd) he).2
         · simp [hi]
       · simp [hk]
     · intro j hj hji
@@ -93,8 +92,7 @@ theorem coeff_lossKernel_zero (k i : ℕ) :
           (Nat.dvd_of_mem_divisors hd) he).1
         lia
       · simp [hk]
-    · intro hn
-      exact (hn (mem_range.mpr (by lia))).elim
+    · exact fun hn => (hn (mem_range.mpr (by lia))).elim
 
 private theorem coeff_lossKernel_small_eq_zero {i k h : ℕ} (hi : 5 ≤ i)
     (hk : 3 ≤ k) (hh : h = 1 ∨ h = 2) : (lossKernel k i).coeff h = 0 := by
@@ -345,8 +343,7 @@ theorem one_div_two_mul_le_coeff_lossRow_zero {n k : ℕ} (hk : 3 ≤ k) (hkn : 
         · simp
         · intro i hi hi0
           exact coeff_lossRow_zero_eq_zero (Nat.pos_of_ne_zero hi0) (mem_range.mp hi)
-        · intro ht
-          exact (ht (mem_range.mpr (by lia))).elim
+        · exact fun ht => (ht (mem_range.mpr (by lia))).elim
       have hb : (∑ i ∈ Ico k (n - k + 1), 1 / (2 * (k : ℚ))) ≤
           ∑ i ∈ Ico k (n - k + 1), (lossRow k i).coeff 0 := by
         apply sum_le_sum
@@ -422,8 +419,7 @@ theorem sum_descentAlphabetPolynomial_leading_signs {n : ℕ} {s : Finset ℕ}
   have hl k hk := descentAlphabetPolynomial_leading_signs hn (hs k hk).1 (hs k hk).2
   have hd : (∑ k ∈ s, C (w k) * descentAlphabetPolynomial n k).natDegree ≤ n := by
     apply natDegree_sum_le_of_forall_le
-    intro k _
-    exact (natDegree_C_mul_le _ _).trans (natDegree_descentAlphabetPolynomial_le n k)
+    exact fun k _ => (natDegree_C_mul_le _ _).trans (natDegree_descentAlphabetPolynomial_le n k)
   have hz : 0 < (∑ k ∈ s, C (w k) * descentAlphabetPolynomial n k).coeff n := by
     simp only [finsetSum_coeff, coeff_C_mul]
     exact sum_pos' (fun k hk => mul_nonneg (hw k hk) (hl k hk).1.le)

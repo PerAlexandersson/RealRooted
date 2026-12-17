@@ -408,10 +408,8 @@ private lemma roots_pairwise_gap_of_reciprocal_sum (p q : ℝ[X]) (hp0 : p ≠ 0
         ((mem_roots hp0).mpr (hxroot j)) hlt'.ne
       rw [abs_sub_comm, abs_of_pos (by linarith)] at hr
       linarith
-    · intro i h
-      exact hq0 y hy (h ▸ hxroot i)
-    · intro i h
-      exact hq0 y' hy' (h ▸ hxroot i)
+    · exact fun i h => hq0 y hy (h ▸ hxroot i)
+    · exact fun i h => hq0 y' hy' (h ▸ hxroot i)
   intro r hr s hs hrs
   have hqne : q ≠ 0 := ne_zero_of_mem_roots hr
   have hr' := (mem_roots hqne).mp hr

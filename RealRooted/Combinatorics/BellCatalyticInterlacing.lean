@@ -184,8 +184,7 @@ theorem thresholdBell_derivative_interl_lag {j : ℕ} (hj : 3 ≤ j)
   · intro i hi
     exact (bellPascalState_interl_of_adjacency hj hadj m i
       (by have := mem_range.mp hi; lia)).C_mul_left_of_nonneg (by positivity)
-  · intro i _
-    exact hasNonnegCoeffs_C_mul (by positivity) (bellPascalState_hasNonnegCoeffs j m i)
+  · exact fun i _ => hasNonnegCoeffs_C_mul (by positivity) (bellPascalState_hasNonnegCoeffs j m i)
 
 /-- Ordinary adjacency orders every window of width strictly less than the threshold. -/
 theorem thresholdBell_interl_of_le_of_lt_add {j : ℕ} (hj : 3 ≤ j)

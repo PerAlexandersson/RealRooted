@@ -387,8 +387,7 @@ theorem MvUpperHalfPlaneStable.one {sigma : Type*} :
 /-- Each coordinate variable is upper-half-plane stable. -/
 theorem MvUpperHalfPlaneStable.X {sigma : Type*} (i : sigma) :
     MvUpperHalfPlaneStable (MvPolynomial.X i : MvPolynomial sigma ℂ) := by
-  intro z hz hzero
-  exact (ne_of_gt (hz i)) (by simpa using congrArg Complex.im hzero)
+  exact fun z hz hzero => (ne_of_gt (hz i)) (by simpa using congrArg Complex.im hzero)
 
 /-- Arbitrary scalar multiplication preserves weak stability. -/
 theorem MvUpperHalfPlaneStableOrZero.C_mul {sigma : Type*}

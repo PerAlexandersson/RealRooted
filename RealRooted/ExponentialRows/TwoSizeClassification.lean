@@ -294,8 +294,7 @@ theorem insertionRow_splits_two_size_iff {a b c d : ℝ}
     apply hn
     rw [← insertionRow_two_size_eq_hermite]
     exact h n
-  · intro hdet n
-    exact insertionRow_splits_two_size_of_le ha hb hc hd hdet n
+  · exact fun hdet n => insertionRow_splits_two_size_of_le ha hb hc hd hdet n
 
 /-- The formal series for ordered weighted set partitions. The unit inverse
 is valid over the polynomial coefficient ring because the denominator starts at one. -/

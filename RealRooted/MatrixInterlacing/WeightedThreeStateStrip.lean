@@ -141,8 +141,7 @@ theorem weightedThreeStateCharacteristicRoot_arg_mem {r v : ℝ}
     simpa [z] using hv
   have hnonneg : 0 ≤ Complex.arg z := Complex.arg_nonneg_iff.mpr hzim.le
   have hne : Complex.arg z ≠ 0 := by
-    intro h
-    exact hzim.ne' (Complex.arg_eq_zero_iff.mp h).2
+    exact fun h => hzim.ne' (Complex.arg_eq_zero_iff.mp h).2
   exact ⟨lt_of_le_of_ne hnonneg (Ne.symm hne),
     Complex.arg_lt_pi_div_two_iff.mpr (Or.inl hzre)⟩
 
@@ -210,8 +209,7 @@ theorem weightedThreeStateResidue_complexRoot {e r s v : ℝ}
     norm_num [pow_succ] at him
     nlinarith [mul_pos hr hv]
   have hnorm : Complex.normSq D ≠ 0 := by
-    intro h
-    exact hD (Complex.normSq_eq_zero.mp h)
+    exact fun h => hD (Complex.normSq_eq_zero.mp h)
   have hv0 : v ≠ 0 := hv.ne'
   have hAden : 3 * r ^ 2 + s ≠ 0 := by positivity
   change weightedThreeStateResidue e s lambda = _

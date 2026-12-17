@@ -319,8 +319,7 @@ theorem forall_mem_splits_mul_comp_iff
   constructor
   · intro h
     simpa using h 1 hone
-  · intro hP₀ p hp
-    exact hP₀.mul (hcomp p hp)
+  · exact fun hP₀ p hp => hP₀.mul (hcomp p hp)
 
 /-- A nonzero prefix discrepancy produces a non-split shifted-power image in
 the explicit window from `max k (D + 3)` through `k - 1` degrees later. -/

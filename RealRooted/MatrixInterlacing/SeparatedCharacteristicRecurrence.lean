@@ -66,8 +66,7 @@ theorem eq_separatedCharacteristicRows_coordinate_from {h m : ℕ}
   have heq : (fun n ↦ P (start + n)) =
       (fun n ↦ separatedCharacteristicRows a b seed n i) := by
     apply (E.eq_iff_eqOn_range_order _ _ hP horbit).2
-    intro r hr
-    exact hinitial r (Finset.mem_range.mp hr)
+    exact fun r hr => hinitial r (Finset.mem_range.mp hr)
   exact fun n ↦ congrFun heq n
 
 end RealRooted

@@ -132,8 +132,7 @@ theorem deriv_cotHalf_neg {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (2 * Real.pi)) :
 /-- `cotHalf` is strictly antitone on the open interval `(0, 2π)`. -/
 theorem strictAntiOn_cotHalf : StrictAntiOn cotHalf (Set.Ioo 0 (2 * Real.pi)) := by
   refine strictAntiOn_of_deriv_neg (convex_Ioo 0 (2 * Real.pi)) ?_ ?_
-  · intro x hx
-    exact (hasDerivAt_cotHalf hx).continuousAt.continuousWithinAt
+  · exact fun x hx => (hasDerivAt_cotHalf hx).continuousAt.continuousWithinAt
   · intro x hx
     rw [interior_Ioo] at hx
     rw [(hasDerivAt_cotHalf hx).deriv]

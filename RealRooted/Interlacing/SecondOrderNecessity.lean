@@ -204,8 +204,7 @@ theorem exists_not_splits_secondOrderUpperResidual_of_limit
     ∃ n, ¬(secondOrderUpperResidual a b c d f t m n).Splits := by
   by_contra hall
   have hsplits : ∀ n, (secondOrderUpperResidual a b c d f t m n).Splits := by
-    intro n
-    exact Classical.byContradiction fun hn ↦ hall ⟨n, hn⟩
+    exact fun n => Classical.byContradiction fun hn ↦ hall ⟨n, hn⟩
   have hclosed := Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
     (N := 4) (fun n ↦ secondOrderUpperResidual_natDegree_le a b c d f t m n)
     (fun n ↦ Or.inr (hsplits n))

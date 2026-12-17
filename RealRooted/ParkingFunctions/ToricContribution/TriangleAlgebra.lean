@@ -242,8 +242,7 @@ theorem shiftedJacobi_intervalRootData
     apply ne_of_gt
     apply Polynomial.ring_choose_pos
     linarith
-  · intro r hr
-    exact shiftedJacobi_isRoot_mem_Ioo n hα hβ ((mem_roots hp_ne).mp hr)
+  · exact fun r hr => shiftedJacobi_isRoot_mem_Ioo n hα hβ ((mem_roots hp_ne).mp hr)
   · intro r hr
     apply eval_derivative_ne_zero_of_rootMultiplicity_eq_one hr
     have hcount : (shiftedJacobi n α β).roots.count r = 1 :=

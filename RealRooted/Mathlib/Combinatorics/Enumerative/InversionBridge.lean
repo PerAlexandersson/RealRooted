@@ -101,8 +101,7 @@ private theorem inversionSet_cons_head_card {α : Type*} [LinearOrder α] (a : �
     apply Prod.ext
     · exact hpeq.symm
     · simp only [Fin.succ_pred]
-  · intro i hi
-    exact Fin.pred_succ i
+  · exact fun i hi => Fin.pred_succ i
 
 /-- Inversions of `a :: l` off the head are the shifted inversions of `l`. -/
 private theorem inversionSet_cons_tail_card {α : Type*} [LinearOrder α] (a : α) (l : List α) :

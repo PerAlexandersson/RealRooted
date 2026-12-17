@@ -104,8 +104,7 @@ theorem paired_coeff_positiveEuler_derivative {b : ℝ} (hb : 0 < b) (N : ℕ)
     rw [← coeff_zero_eq_eval_zero, coeff_iterate_derivative, Nat.zero_add, nsmul_eq_mul]
     exact mul_ne_zero (by exact_mod_cast (Nat.descFactorial_pos.mpr le_rfl).ne') h
   apply paired_coeff_ne_zero_of_twoRaySector hx hconst
-  · intro z hz
-    exact (iterate_derivative_roots_mem_convex hS hfroots m z hz).1
+  · exact fun z hz => (iterate_derivative_roots_mem_convex hS hfroots m z hz).1
   · rw [natDegree_iterate_derivative_eq, hfdegree]
     lia
 

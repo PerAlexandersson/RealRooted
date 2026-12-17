@@ -74,8 +74,7 @@ private lemma splits_of_roots_around_strictMono {n : ℕ} {g : ℝ[X]}
     rw [← Fin.insertNth_last' xa xi]
     apply (Fin.strictMono_insertNth_iff (Fin.last n) xa xi).mpr
     refine ⟨hxi_mono, fun i _ ↦ hxi_xa i, ?_⟩
-    intro i hi
-    exact (not_le_of_gt i.castSucc_lt_last hi).elim
+    exact fun i hi => (not_le_of_gt i.castSucc_lt_last hi).elim
   have hgr_mono : StrictMono gr := by
     apply Fin.strictMono_cons.mpr
     refine ⟨?_, hsnoc⟩

@@ -84,7 +84,6 @@ example {A : ℕ → ℝ[X]} {k : ℕ} {c : ℕ → ℝ} (h : HalfStepRows A k c
 
 example {A : ℕ → ℝ[X]} {k : ℕ} {c : ℕ → ℝ} {q : ℕ} (hc : c q < 0) :
     ¬ HalfStepRows A k c := by
-  intro h
-  exact (not_lt_of_ge (h.pos q).le) hc
+  exact fun h => (not_lt_of_ge (h.pos q).le) hc
 
 end RealRooted

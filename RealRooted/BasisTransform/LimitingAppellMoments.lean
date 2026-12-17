@@ -221,12 +221,9 @@ theorem limitingAppellMoment_two_sq_le_one_mul_three
       (s.map (· ^ 1)).sum * (s.map (· ^ 3)).sum
     rw [heq 2, heq 1, heq 3]
     apply sum_sq_le_sum_mul_sum_of_sq_le_mul univ
-    · intro x hx
-      exact pow_nonneg (normalizedSquareRoots_nonneg hs n x Multiset.coe_mem) 1
-    · intro x hx
-      exact pow_nonneg (normalizedSquareRoots_nonneg hs n x Multiset.coe_mem) 3
-    · intro x hx
-      exact le_of_eq (by ring)
+    · exact fun x hx => pow_nonneg (normalizedSquareRoots_nonneg hs n x Multiset.coe_mem) 1
+    · exact fun x hx => pow_nonneg (normalizedSquareRoots_nonneg hs n x Multiset.coe_mem) 3
+    · exact fun x hx => le_of_eq (by ring)
   have h := le_of_tendsto_of_tendsto
     ((tendsto_powerSum_normalizedSquareRoots hd hs (by decide : 0 < 2)).pow 2)
     ((tendsto_powerSum_normalizedSquareRoots hd hs (by decide : 0 < 1)).mul

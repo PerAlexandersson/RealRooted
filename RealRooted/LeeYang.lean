@@ -149,10 +149,8 @@ theorem edge_contraction {A B C D : ℂ} {c : ℝ} (hc : |c| ≤ 1)
   have step₂ : ∀ u₂ v₂ : ℂ, ‖u₂‖ < 1 → ‖v₂‖ < 1 →
       (A + c * B * z₁) + (C + c * D * z₁) * u₂ + (c * A + B * z₁) * v₂ +
         (c * C + D * z₁) * (u₂ * v₂) ≠ 0 := by
-    intro u₂ v₂ hu₂ hv₂ h0
-    exact step₁ u₂ v₂ hu₂ hv₂ (by linear_combination h0)
-  intro h0
-  exact asano_contraction step₂ hz₂ (by linear_combination h0)
+    exact fun u₂ v₂ hu₂ hv₂ h0 => step₁ u₂ v₂ hu₂ hv₂ (by linear_combination h0)
+  exact fun h0 => asano_contraction step₂ hz₂ (by linear_combination h0)
 
 /-! ### Multiaffine polynomials -/
 

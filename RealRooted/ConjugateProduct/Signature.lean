@@ -62,15 +62,13 @@ private theorem sum_conjugate_pairs (s : Finset ℂ) (hc : ∀ z ∈ s, conj z �
     · intro z hz
       obtain ⟨hz, hzneg⟩ := Finset.mem_filter.mp hz
       exact Finset.mem_filter.mpr ⟨hc z hz, by simpa only [Complex.conj_im] using neg_pos.mpr hzneg⟩
-    · intro z hz w hw he
-      exact (starRingEnd ℂ).injective he
+    · exact fun z hz w hw he => (starRingEnd ℂ).injective he
     · intro z hz
       obtain ⟨hz, hzpos⟩ := Finset.mem_filter.mp hz
       refine ⟨conj z, Finset.mem_filter.mpr ⟨hc z hz, ?_⟩, ?_⟩
       · simpa only [Complex.conj_im] using neg_neg_of_pos hzpos
       · exact star_star z
-    · intro z hz
-      exact (hf z (Finset.mem_filter.mp hz).1).symm
+    · exact fun z hz => (hf z (Finset.mem_filter.mp hz).1).symm
   have hpoint (z : ℂ) : f z = (if z.im = 0 then f z else 0) +
       (if 0 < z.im then f z else 0) + (if z.im < 0 then f z else 0) := by
     rcases lt_trichotomy z.im 0 with hz | hz | hz

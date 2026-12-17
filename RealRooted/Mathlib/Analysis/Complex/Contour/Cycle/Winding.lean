@@ -127,8 +127,7 @@ theorem windingNumber_eq_integral_of_not_mem_trace (C : Cycle) {z : ℂ} (hz : z
       (∫ t in γ.a..γ.b, deriv γ t * (γ t - z)⁻¹) =
         ∫ t in γ.a..γ.b, (γ t - z)⁻¹ * deriv γ t := by
     apply intervalIntegral.integral_congr
-    intro t _
-    exact mul_comm _ _
+    exact fun t _ => mul_comm _ _
   rw [hinter]
   ring
 

@@ -348,8 +348,7 @@ theorem endpointStep_roots_mem_Ico_iff {c a b : ℝ} {p : ℝ[X]}
   rw [← endpointStep_roots_ge_neg_iff ha hp hs hroots]
   constructor
   · exact fun h r hr => (h r hr).1
-  · intro hlo r hr
-    exact ⟨hlo r hr, endpointStep_roots_lt_zero ha hb hp hs hroots r hr⟩
+  · exact fun hlo r hr => ⟨hlo r hr, endpointStep_roots_lt_zero ha hb hp hs hroots r hr⟩
 
 /-- One normalized sequence step, including proper position, the interval
 criterion, and the exact endpoint-multiplicity update. -/

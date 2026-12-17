@@ -159,10 +159,8 @@ private theorem exists_strict_root_enumerations_of_strictInterl_succ {p q : ℝ[
   obtain ⟨hle1, hle2⟩ := listInterlaces_getElem_le hinter hlen j hk
   simp only [List.getElem_ofFn] at hle1 hle2
   refine ⟨lt_of_le_of_ne hle1 ?_, lt_of_le_of_ne hle2 ?_⟩
-  · intro he
-    exact hdisj _ (hs_roots _) (he ▸ hr_roots _)
-  · intro he
-    exact hdisj _ (hs_roots _) (he ▸ hr_roots _)
+  · exact fun he => hdisj _ (hs_roots _) (he ▸ hr_roots _)
+  · exact fun he => hdisj _ (hs_roots _) (he ▸ hr_roots _)
 
 /-- Appending an upper root gives a strict enumeration of the padded polynomial. -/
 private theorem exists_upper_padded_root_enumeration {q : ℝ[X]} {n : ℕ}

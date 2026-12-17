@@ -62,8 +62,7 @@ theorem characteristic_neg_iff {t r : ℝ} (hr : characteristic t r = 0)
   constructor
   · intro h
     rcases mul_neg_iff.mp h with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> linarith
-  · intro h
-    exact mul_neg_of_neg_of_pos (sub_neg.mpr h) hp
+  · exact fun h => mul_neg_of_neg_of_pos (sub_neg.mpr h) hp
 
 /-- The cubic is positive exactly to the right of its real root when the pair is nonreal. -/
 theorem characteristic_pos_iff {t r : ℝ} (hr : characteristic t r = 0)
@@ -109,8 +108,7 @@ theorem pairImagSq_realRoot_pos {t : ℝ} (ht : t < rightEdge) :
 /-- The selected root is continuous throughout the pair ray. -/
 theorem continuousOn_realRoot : ContinuousOn realRoot (Iio rightEdge) := by
   apply continuousOn_of_characteristic
-  · intro t ht
-    exact characteristic_realRoot (ht.trans rightEdge_neg)
+  · exact fun t ht => characteristic_realRoot (ht.trans rightEdge_neg)
   · exact fun _ ht ↦ pairImagSq_realRoot_pos ht
 
 /-- The exact pair expansion on `(-∞, t_R)`, with one real remainder mode and no cutoff. -/

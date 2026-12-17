@@ -133,8 +133,7 @@ lemma oneDescentGamma_recurrence
       = ∑ r ∈ Finset.Ioc j m,
           (oneDescentGammaTerm d m j r + oneDescentGammaTerm d m (j + 1) r) := by
             apply Finset.sum_congr rfl
-            intro r hr
-            exact oneDescentGammaTerm_succ d m j r (Finset.mem_Ioc.mp hr).1
+            exact fun r hr => oneDescentGammaTerm_succ d m j r (Finset.mem_Ioc.mp hr).1
     _ = (∑ r ∈ Finset.Ioc j m, oneDescentGammaTerm d m j r) +
           ∑ r ∈ Finset.Ioc j m, oneDescentGammaTerm d m (j + 1) r := by rw [Finset.sum_add_distrib]
 

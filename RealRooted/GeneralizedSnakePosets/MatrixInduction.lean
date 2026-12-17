@@ -102,8 +102,7 @@ theorem snakeInterlacingStepMatrix_cross_has2x2_of_differenceInterlacing
     {m : ℕ} (hm : 2 ≤ m) :
     Has2x2InterlacingProperty (P (m - 1)) (G (m - 1))
       (narayanaDifference P m) (auxiliaryDifference G m) := by
-  intro s t hs ht
-  exact hclaim hm hs.le ht.le
+  exact fun s t hs ht => hclaim hm hs.le ht.le
 
 /-- The difference interlacing claim and the source matrix send the induction pair to a interlacing
 pair.  Repeated column indices use the real-rootedness already contained in the
@@ -334,8 +333,7 @@ theorem snakeInterlacing_of_strictInterl_step
           have hinter : Interlaces (M w.deleteFinal) (M w) :=
             hstrictInterl.toInterlaces (hdeg hw)
           exact ⟨hinter.1, hinter⟩
-  intro w hw
-  exact hmain w.length w rfl hw
+  exact fun w hw => hmain w.length w rfl hw
 
 /-- Constant-word branch from a successor-length model identity.
 

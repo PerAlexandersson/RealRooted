@@ -158,8 +158,7 @@ theorem norm_coeff_cayleyTransform_le_choose
   apply norm_coeff_le_choose_of_leadingCoeff_norm_one_of_roots_norm_le_one
     (cayleyTransform_leadingCoeff_norm_eq_one hp0 hp hdeg hline hconst)
     (cayleyTransform_natDegree hp0 hp hdeg hline)
-  intro z hz
-  exact (cayleyTransform_root_norm_eq_one hp0 hp hdeg hline hz).le
+  exact fun z hz => (cayleyTransform_root_norm_eq_one hp0 hp hdeg hline hz).le
 
 
 end Polynomial

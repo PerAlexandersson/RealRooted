@@ -74,8 +74,7 @@ theorem pathMatchingPolynomial_ne_zero (N : ℕ) :
 theorem natDegree_pathMatchingPolynomial_le (N : ℕ) :
     (pathMatchingPolynomial N).natDegree ≤ N / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  exact coeff_pathMatchingPolynomial_of_lt hk
+  exact fun k hk => coeff_pathMatchingPolynomial_of_lt hk
 
 theorem natDegree_pathMatchingPolynomial (N : ℕ) :
     (pathMatchingPolynomial N).natDegree = N / 2 := by
@@ -521,8 +520,7 @@ theorem natDegree_rescaledBinaryRunDeformation_le
     (n : ℕ) (p : ℝ[X]) (t : ℝ) :
     (rescaledBinaryRunDeformation n p t).natDegree ≤ (n + 1) / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  exact coeff_rescaledBinaryRunDeformation_of_lt p t hk
+  exact fun k hk => coeff_rescaledBinaryRunDeformation_of_lt p t hk
 
 theorem HasNonnegCoeffs.rescaledBinaryRunDeformation
     {n : ℕ} {p : ℝ[X]} (hp : HasNonnegCoeffs p) {t : ℝ}

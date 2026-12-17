@@ -138,8 +138,7 @@ theorem dom_of_single_mode {S : Set ℝ} (C μ : ℝ → ℂ)
   apply h.dom_of_amplitude (Finset.univ : Finset Unit) (fun _ ↦ C) (fun _ ↦ μ)
   · intro n t ht
     simpa using hr n t ht
-  · intro t ht j _
-    exact hgap t ht
+  · exact fun t ht j _ => hgap t ht
   · intro t ht
     simpa using hamp t ht
   · exact hS

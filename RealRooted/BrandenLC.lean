@@ -1112,8 +1112,7 @@ theorem IsPFPolynomial.logConcavityTransform {p : ℝ[X]}
   have hsplits : p.Splits := hp.splits
   have hroot := logConcavityTransform_splits_and_nonpos p hp0 hsplits hp.roots_nonpos
   apply IsPFPolynomial.of_realRooted_nonneg
-  · intro k
-    exact logConcavityTransform_coeff_nonneg p hsplits hp.roots_nonpos k
+  · exact fun k => logConcavityTransform_coeff_nonneg p hsplits hp.roots_nonpos k
   · exact hroot.1
 
 end RealRooted.Branden

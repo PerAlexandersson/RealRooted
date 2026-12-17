@@ -102,8 +102,7 @@ theorem quadraticInterlacingPencil_card_roots_gt_eq_of_no_crossing
   · intro μ hμ
     rw [hdegree μ hμ, hdegree μ₀ ⟨le_rfl, hμ₀μ₁⟩]
   · exact hsplits
-  · intro μ hμ hroot
-    exact hno μ hμ ((quadraticParameterEvaluation_isRoot_iff F G H r μ).2 hroot)
+  · exact fun μ hμ hroot => hno μ hμ ((quadraticParameterEvaluation_isRoot_iff F G H r μ).2 hroot)
   · intro μ hμ ρ hρ
     obtain ⟨ε, hε, hlocal⟩ :=
       exists_eps_forall_quadraticInterlacingPencil_root_count_le_near
@@ -315,8 +314,7 @@ theorem quadraticInterlacingTangent_residue_nonneg_of_exact_crossing
       exact hnoRight b ⟨hab, hbμR.le⟩
         ((quadraticParameterEvaluation_isRoot_iff F G H r b).2 hbr)
     have hbNotMem : r ∉ (Q b).roots := by
-      intro hmem
-      exact hbNotRoot (Polynomial.isRoot_of_mem_roots hmem)
+      exact fun hmem => hbNotRoot (Polynomial.isRoot_of_mem_roots hmem)
     have hprod := eval_mul_derivative_pos_of_root_count_eq
       (hsplits b hbIcc) (hpos b hbIcc) (hsplits a haIcc) (hpos a haIcc)
       (hsimple a haIcc) hroot hbNotMem hbCount

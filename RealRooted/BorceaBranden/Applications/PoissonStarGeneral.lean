@@ -128,8 +128,7 @@ theorem IsPFPolynomial.isAdmissible {c : ℝ} (hc : 0 ≤ c) {f : ℝ[X]}
     (hf : IsPFPolynomial f) (hf0 : f ≠ 0) :
     IsAdmissible c f := by
   refine ⟨hf0, (hf.ne_zero_and_splits hf0).2, ?_⟩
-  intro r hr
-  exact mul_nonpos_of_nonneg_of_nonpos hc (hf.roots_nonpos r hr)
+  exact fun r hr => mul_nonpos_of_nonneg_of_nonpos hc (hf.roots_nonpos r hr)
 
 /-- For a nonnegative parameter, fixed Poisson multiplication by any PF
 polynomial preserves the finite PF cone. -/
@@ -155,8 +154,7 @@ theorem preservesPF_iff_of_nonneg {c : ℝ} (hc : 0 ≤ c) (f : ℝ[X]) :
     PreservesPF c f ↔ IsPFPolynomial f := by
   constructor
   · exact isPFPolynomial_of_preservesPF
-  · intro hf
-    exact IsPFPolynomial.preservesPF hc hf
+  · exact fun hf => IsPFPolynomial.preservesPF hc hf
 
 /-- Complete fixed-left-factor PF classification for every real parameter. -/
 theorem PreservesPF.iff (c : ℝ) (f : ℝ[X]) :

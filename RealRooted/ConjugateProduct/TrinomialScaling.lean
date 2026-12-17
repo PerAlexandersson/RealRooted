@@ -31,8 +31,7 @@ theorem trinomial_scale_powers {d k : ℕ} {c D : ℂ} (hd : d ≠ 0) (hc : c �
     let σ := c ^ u * D ^ v
     σ ≠ 0 ∧ σ ^ d = c ∧ σ ^ k = D := by
   have hD0 : D ≠ 0 := by
-    intro h
-    exact pow_ne_zero k hc (by simpa [h, hd] using hD.symm)
+    exact fun h => pow_ne_zero k hc (by simpa [h, hd] using hD.symm)
   have hd : (c ^ u * D ^ v) ^ d = c := by
     rw [mul_pow, ← zpow_natCast (c ^ u) d, zpow_comm, zpow_natCast,
       ← zpow_natCast (D ^ v) d, zpow_comm, zpow_natCast, hD,

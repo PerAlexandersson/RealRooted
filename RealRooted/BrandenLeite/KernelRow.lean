@@ -67,8 +67,7 @@ theorem coeff_kernelRow_eq_zero_of_row_lt
   next _ =>
     apply Matrix.mul_pow_apply_eq_zero_of_lt_add_of_lower_strictLower
       G (K * G) hG
-    · intro a b hab
-      exact Matrix.mul_apply_eq_zero_of_le_of_strictLower_lower K G hK hG hab
+    · exact fun a b hab => Matrix.mul_apply_eq_zero_of_le_of_strictLower_lower K G hK hG hab
     · simpa using hiq
   next _ => rfl
 
@@ -81,8 +80,7 @@ theorem natDegree_kernelRow_le_row
     (i : Fin (N + 1)) :
     (kernelRow G K i).natDegree ≤ i.val := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro q hiq
-  exact coeff_kernelRow_eq_zero_of_row_lt G K hG hK i hiq
+  exact fun q hiq => coeff_kernelRow_eq_zero_of_row_lt G K hG hK i hiq
 
 /-- With zero kernel, every kernel row is the corresponding constant entry of
 `G`. -/

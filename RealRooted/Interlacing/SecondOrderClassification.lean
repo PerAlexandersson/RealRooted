@@ -494,8 +494,7 @@ private theorem derivative_sub_ratio_root_weight_nonneg {p g : ℝ[X]}
     apply Finset.single_le_sum
       (f := fun s ↦ p.eval s / g.derivative.eval s)
       (s := g.roots.toFinset)
-    · intro s hs
-      exact hres_nonneg s (Multiset.mem_toFinset.mp hs)
+    · exact fun s hs => hres_nonneg s (Multiset.mem_toFinset.mp hs)
     · exact hr
   have hone : beta *
       (∑ s ∈ g.roots.toFinset,

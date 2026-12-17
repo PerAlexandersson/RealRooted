@@ -126,8 +126,7 @@ theorem MvProperPosition.mvStablePencil
   let a : σ → ℝ := fun i => (z i).re
   let b : σ → ℝ := fun i => (z i).im
   have hb : ∀ i, 0 < b i := by
-    intro i
-    exact hu (some i)
+    exact fun i => hu (some i)
   let f := realAffineLineRestriction a b G
   let g := realAffineLineRestriction a b F
   have hline : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial f g) := by

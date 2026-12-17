@@ -131,8 +131,7 @@ theorem forall_interlaces_comp_affine_iff {s u v a b : ℝ} (hs : 0 < s) (ha : a
     intro n
     have hback := interlaces_comp_affine (h n) (inv_ne_zero ha) (-b / a)
     simpa only [comp_assoc, hcomp, comp_X] using hback
-  · intro hv n
-    exact interlaces_comp_affine_of_le hs hv ha n
+  · exact fun hv n => interlaces_comp_affine_of_le hs hv ha n
 
 /-- The genuine strict-interlacing and simple-root criterion is unchanged by either slope sign. -/
 theorem forall_simple_comp_affine_iff {s u v a b : ℝ} (hs : 0 < s) (ha : a ≠ 0) :

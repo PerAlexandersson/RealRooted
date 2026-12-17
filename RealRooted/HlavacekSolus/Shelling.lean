@@ -203,8 +203,7 @@ lemma relativeHPolynomial_eq_sub {R : RelativeComplex U} (d : ℕ) :
   classical
   have hdisj : Disjoint R.faces R.removed := by
     rw [Finset.disjoint_left]
-    intro F hF hFr
-    exact (Finset.mem_sdiff.mp hF).2 hFr
+    exact fun F hF hFr => (Finset.mem_sdiff.mp hF).2 hFr
   have hunion : R.faces ∪ R.removed = R.ambient := by
     ext F
     simp only [Finset.mem_union, RelativeComplex.faces, Finset.mem_sdiff]
@@ -277,8 +276,7 @@ private lemma greedyPieces_disjoint_prior (prior : Finset α) (Ss : List (Finset
       simp only [greedyPieces, List.mem_cons] at hT
       rcases hT with rfl | hT
       · rw [Finset.disjoint_left]
-        intro a haS haP
-        exact (Finset.mem_sdiff.mp haS).2 haP
+        exact fun a haS haP => (Finset.mem_sdiff.mp haS).2 haP
       · have h := ih (prior := prior ∪ S) T hT
         exact h.mono_right (Finset.subset_union_left)
 
@@ -292,8 +290,7 @@ private lemma greedyPieces_pairwise (prior : Finset α) (Ss : List (Finset α)) 
       · intro T hT
         have h := greedyPieces_disjoint_prior (prior := prior ∪ S) Ss T hT
         rw [Finset.disjoint_left]
-        intro a haS haT
-        exact (Finset.disjoint_left.mp h) haT (by simp_all)
+        exact fun a haS haT => (Finset.disjoint_left.mp h) haT (by simp_all)
       · exact ih (prior := prior ∪ S)
 
 private lemma hPolynomial_unionList_of_pairwise_disjoint

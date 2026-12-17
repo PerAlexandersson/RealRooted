@@ -53,8 +53,7 @@ theorem rootDistance_betaProduct_mul_le {β : ℝ} (hβ : 0 < β) {p f h : ℝ[X
       (T := betaProduct β p)
       (b := (β + p.natDegree - 1) * p.roots.sum - p.natDegree * f.natDegree)
       hscale.le ?_ ?_ hf hh rfl hd.symm
-    · intro u v hu hv _ _ huv
-      exact huv.betaProduct hβ hp hu.ne_zero hv.ne_zero hu.splits hv.splits
+    · exact fun u v hu hv _ _ huv => huv.betaProduct hβ hp hu.ne_zero hv.ne_zero hu.splits hv.splits
     · intro u hu hud
       have hs := roots_sum_betaProduct hβ hp hu
       rw [hud] at hs

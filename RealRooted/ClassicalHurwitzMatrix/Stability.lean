@@ -81,8 +81,7 @@ def IsStrictlyHurwitzStable (p : ℝ[X]) : Prop :=
 namespace IsStrictlyHurwitzStable
 
 theorem ne_zero {p : ℝ[X]} (hp : IsStrictlyHurwitzStable p) : p ≠ 0 := by
-  intro hp0
-  exact IsOpenLeftHalfPlaneStable.ne_zero hp (by simp [hp0])
+  exact fun hp0 => IsOpenLeftHalfPlaneStable.ne_zero hp (by simp [hp0])
 
 /-- A strictly Hurwitz-stable polynomial has nonzero constant coefficient. -/
 theorem coeff_zero_ne {p : ℝ[X]} (hp : IsStrictlyHurwitzStable p) :
@@ -126,8 +125,7 @@ theorem C (c : ℝ) : IsStrictlyHurwitzStable (C c) ↔ c ≠ 0 := by
   simp [IsStrictlyHurwitzStable, complexify]
 
 theorem not_X : ¬ IsStrictlyHurwitzStable (X : ℝ[X]) := by
-  intro h
-  exact h.coeff_zero_ne (by simp)
+  exact fun h => h.coeff_zero_ne (by simp)
 
 /-- The monic linear base case fixes the sign direction for strict Hurwitz
 stability. -/

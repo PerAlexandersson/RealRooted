@@ -38,8 +38,7 @@ theorem IsLaguerrePolya.differentiable {f : ℂ → ℂ} (hf : IsLaguerrePolya f
 /-- A zero-aware Laguerre--Pólya limit is analytic on the whole complex plane. -/
 theorem IsLaguerrePolya.analyticOnNhd {f : ℂ → ℂ} (hf : IsLaguerrePolya f) :
     AnalyticOnNhd ℂ f Set.univ := by
-  intro z _
-  exact hf.differentiable.analyticAt z
+  exact fun z _ => hf.differentiable.analyticAt z
 
 /-- The zeros of a nonzero Laguerre--Pólya limit form a closed discrete subset
 of the complex plane.  This does not assert that the zeros are real. -/

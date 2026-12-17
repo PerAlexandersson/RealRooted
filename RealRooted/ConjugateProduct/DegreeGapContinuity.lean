@@ -34,8 +34,7 @@ private theorem exists_pos_norm_gap (s : Finset ℂ) (u : ℂ)
   revert h
   induction s using Finset.induction_on with
   | empty =>
-    intro _
-    exact ⟨1, one_pos, fun z hz => (Finset.notMem_empty z hz).elim⟩
+    exact fun _ => ⟨1, one_pos, fun z hz => (Finset.notMem_empty z hz).elim⟩
   | @insert a s ha ih =>
     intro h
     obtain ⟨δ, hδ, hgap⟩ := ih (fun z hz => h z (Finset.mem_insert_of_mem hz))

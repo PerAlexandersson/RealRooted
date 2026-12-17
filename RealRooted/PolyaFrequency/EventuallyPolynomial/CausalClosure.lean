@@ -37,8 +37,7 @@ theorem IsPolyaFreqSeq.causalFwdDiff_of_eventually_polynomial_of_pos_zero
     · intro m hm rows hrows
       have h := ha.causalFwdDiff_initialMinor_nonneg hp hap
         (rows := fun i => (rows i : ℕ)) (by
-          intro i j hij
-          exact Fin.lt_def.mpr (hrows hij))
+          exact fun i j hij => Fin.lt_def.mpr (hrows hij))
       change 0 ≤ (B.submatrix rows (Fin.castLE hm)).det
       convert h using 1
       rfl

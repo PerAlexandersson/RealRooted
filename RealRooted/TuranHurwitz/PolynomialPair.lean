@@ -97,8 +97,7 @@ theorem polynomial_formalFlow_pair {p : ℝ[X]} (hs : p.Splits) (u : ℂ)
           (1 - PowerSeries.C (pairedParameter u (indexedRoots p j)) * S ^ 2) *
           (1 - PowerSeries.C (u ^ 2) * S ^ 2)⁻¹)) := by
     apply Finset.prod_congr rfl
-    intro j hj
-    exact formalFlow_root_pair u _ (hur j (Finset.mem_range.mp hj))
+    exact fun j hj => formalFlow_root_pair u _ (hur j (Finset.mem_range.mp hj))
   have hpair : (PowerSeries.C (p.leadingCoeff : ℂ) *
       ∏ j ∈ Finset.range p.natDegree, (formalFlow u -
         PowerSeries.C (indexedRoots p j : ℂ))) *

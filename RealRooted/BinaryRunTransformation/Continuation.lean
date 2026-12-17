@@ -85,8 +85,7 @@ theorem hasDerivAt_shiftedBinaryRunDeformation_criticalValue
       (∑ m ∈ Finset.range (n + 1),
         (p.coeff m * ((m : ℝ) * t ^ (m - 1))) * (B m).eval x) t := by
     apply HasDerivAt.fun_sum
-    intro m hm
-    exact ((hasDerivAt_pow m t).const_mul (p.coeff m)).mul_const _
+    exact fun m hm => ((hasDerivAt_pow m t).const_mul (p.coeff m)).mul_const _
   have hfixed_eq :
       (∑ m ∈ Finset.range (n + 1),
         (p.coeff m * ((m : ℝ) * t ^ (m - 1))) * (B m).eval x) =
@@ -282,8 +281,7 @@ private theorem eventually_shiftedBinaryRunDeformation_critical_branches_nondecr
   filter_upwards [hξlocal, hQdegreeEvent, hQlocal, hξneg, hξvalue, hpos]
     with u hRu hQdegreeu hQu hξnegu hξvalueu hupos
   constructor
-  · intro x hx
-    exact (hRu.2.2.2 x).1 hx
+  · exact fun x hx => (hRu.2.2.2 x).1 hx
   · intro i
     have hcritical :
         (shiftedBinaryRunDeformation n p u).derivative.eval (ξ i u) = 0 :=
@@ -325,10 +323,8 @@ private theorem eventually_shiftedBinaryRunDeformation_root_margin_package
   have hQdegreeEvent : ∀ᶠ u in 𝓝 t, (Q u).natDegree = D := by
     apply Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff
       Q hQdegree hQ0
-    · intro u
-      exact natDegree_shiftedBinaryRunDeformation_le hdegree u
-    · intro k
-      exact (contDiff_coeff_shiftedBinaryRunDeformation hdegree k).continuous
+    · exact fun u => natDegree_shiftedBinaryRunDeformation_le hdegree u
+    · exact fun k => (contDiff_coeff_shiftedBinaryRunDeformation hdegree k).continuous
   obtain ⟨_, _, hζlocal⟩ :=
     exists_eventually_polynomial_root_branches Q hDpos.ne'
       hQdegreeEvent hQsplit hQsimple fun x _ =>
@@ -482,10 +478,8 @@ theorem exists_pos_shiftedBinaryRunDeformation_anchor
   have hPdegree : ∀ᶠ t in nhds (0 : ℝ), (P t).natDegree = D := by
     apply Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff
       P hPdegree0 hPsimple.ne_zero
-    · intro t
-      exact natDegree_rescaledBinaryRunDeformation_le n p t
-    · intro k
-      exact (contDiff_coeff_rescaledBinaryRunDeformation n p k).continuous
+    · exact fun t => natDegree_rescaledBinaryRunDeformation_le n p t
+    · exact fun k => (contDiff_coeff_rescaledBinaryRunDeformation n p k).continuous
   obtain ⟨ξ, _hξbase, hlocal⟩ :=
     exists_eventually_polynomial_root_branches P (by dsimp [D]; lia)
       hPdegree hPsplit hPsimple fun x _ ↦ by
@@ -572,8 +566,7 @@ private theorem isPFPolynomial_binaryRunTransform_limit
     IsPFPolynomial (binaryRunTransform n (r 0)) := by
   apply IsPFPolynomial.of_coeff_tendsto
     (p := fun j ↦ binaryRunTransform n (r (1 / (j + 1 : ℝ))))
-  · intro j
-    exact hregular (by positivity)
+  · exact fun j => hregular (by positivity)
   · intro k
     have hout : Continuous fun u ↦ (binaryRunTransform n (r u)).coeff k := by
       simp_rw [coeff_binaryRunTransform_eq_sum_range (hdegree _) k]

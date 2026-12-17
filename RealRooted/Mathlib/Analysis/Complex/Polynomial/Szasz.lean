@@ -58,8 +58,7 @@ private theorem sq_sum_eq_sum_sq_add {R : Type*} [CommRing R] {k : ℕ} (f : Fin
       constructor
       · rintro ⟨hnotlt, hne⟩
         exact lt_of_le_of_ne (le_of_not_gt hnotlt) (Ne.symm hne)
-      · intro hlt
-        exact ⟨not_lt_of_ge hlt.le, Ne.symm hlt.ne⟩
+      · exact fun hlt => ⟨not_lt_of_ge hlt.le, Ne.symm hlt.ne⟩
     rw [e1, e2, e3, Finset.sum_singleton]
     ring
   have hcomm : ∑ i, ∑ j ∈ Finset.Iio i, f i * f j =

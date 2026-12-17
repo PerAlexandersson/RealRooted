@@ -95,8 +95,7 @@ theorem amplitude_le_amplitude_of_sum (hpos : ∀ i, 0 < g i) (hsm : StrictMono 
       ≤ ∏ j ∈ range k, (1 + D / (g k - g j)) := by
     rw [Real.exp_sum]
     refine Finset.prod_le_prod₀ ?_ ?_
-    · intro j _
-      exact le_of_lt (Real.exp_pos _)
+    · exact fun j _ => le_of_lt (Real.exp_pos _)
     · intro j hj
       have hbelow := hb j hj
       have hrewrite : D / (g (k + 1) - g j)

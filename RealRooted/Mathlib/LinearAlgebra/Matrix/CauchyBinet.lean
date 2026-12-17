@@ -137,8 +137,7 @@ theorem det_mul_eq_sum_minors [Fintype n] (A : Matrix m n R) (B : Matrix n m R)
   refine (sum_bij (fun x _ => fun i => (e x.1 (x.2 i) : n)) ?_ ?_ ?_ ?_).symm
   · intro x _
     simp only [mem_filter, mem_univ, true_and]
-    intro i j hij
-    exact x.2.injective ((e x.1).injective (Subtype.ext hij))
+    exact fun i j hij => x.2.injective ((e x.1).injective (Subtype.ext hij))
   · intro x _ y _ hxy
     have hS : x.1 = y.1 := by
       apply Subtype.ext
@@ -158,8 +157,7 @@ theorem det_mul_eq_sum_minors [Fintype n] (A : Matrix m n R) (B : Matrix n m R)
     let S : {S : Finset n // S.card = Fintype.card m} := ⟨univ.image p, hcard⟩
     let g : m → m := fun i => (e S).symm ⟨p i, mem_image_of_mem p (mem_univ i)⟩
     have hg : Function.Injective g := by
-      intro i j hij
-      exact hp (congrArg Subtype.val ((e S).symm.injective hij))
+      exact fun i j hij => hp (congrArg Subtype.val ((e S).symm.injective hij))
     refine ⟨(S, Equiv.ofBijective g (Finite.injective_iff_bijective.mp hg)), mem_univ _, ?_⟩
     funext i
     simp [g]

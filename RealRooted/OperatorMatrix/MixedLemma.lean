@@ -525,11 +525,9 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative {p q : ℝ[X]}
   have hqLeading : 0 < q.leadingCoeff :=
     hq.hasNonnegCoeffs.pos_leadingCoeff hq0
   have hssNonpos : ∀ r ∈ ss, r ≤ 0 := by
-    intro r hr
-    exact hp.roots_nonpos r (by simpa only [hssRoots] using Multiset.mem_coe.mpr hr)
+    exact fun r hr => hp.roots_nonpos r (by simpa only [hssRoots] using Multiset.mem_coe.mpr hr)
   have hrsNonpos : ∀ r ∈ rs, r ≤ 0 := by
-    intro r hr
-    exact hq.roots_nonpos r (by simpa only [hrsRoots] using Multiset.mem_coe.mpr hr)
+    exact fun r hr => hq.roots_nonpos r (by simpa only [hrsRoots] using Multiset.mem_coe.mpr hr)
   let delta : ℕ → ℝ := fun M => ((M : ℝ) + 1)⁻¹
   have hdeltaPos (M : ℕ) : 0 < delta M := by
     simp only [delta]

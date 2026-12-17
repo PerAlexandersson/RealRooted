@@ -455,8 +455,7 @@ theorem exists_bounded_residue_minimizer {r p q : ℕ} {active : Set ℕ}
   obtain ⟨z, hz, hzcost, hzmod⟩ := exists_zeroCost_adjustment hp hp_active hp_cost hq
     hpos hle hvmod
   have hvz_valid : IsLagWord r active (v ++ z) := by
-    intro l hl
-    exact (List.mem_append.mp hl).elim (hv l) (hz l)
+    exact fun l hl => (List.mem_append.mp hl).elim (hv l) (hz l)
   obtain ⟨u, hu, humod, hucost, hulength⟩ :=
     exists_short_lagWord hp (v ++ z) hvz_valid
   let w := eraseLag p u
@@ -522,8 +521,7 @@ def sharpResidueMinimizers_of_setGcd_eq_one
     rw [(bridge_spec a).2.2.1]
     exact residueDefect_eq_of_modEq
       (hres.symm.trans (Nat.mod_modEq (wordLag (bridge a)) q).symm)
-  · intro w hw
-    exact residueDefect_le_wordCost hw (by simp only [Nat.mod_mod])
+  · exact fun w hw => residueDefect_le_wordCost hw (by simp only [Nat.mod_mod])
   · intro a
     have hlength := (bridge_spec a).2.2.2.1
     have hnotmem := (bridge_spec a).2.2.2.2
@@ -647,8 +645,7 @@ theorem fractionalUpperResidueDefect_le_wordCost (w : List ℕ)
   | cons l w ih =>
       have hl := hw l (by simp)
       have htail : IsLagWord 3 fractionalActiveLags w := by
-        intro x hx
-        exact hw x (by simp [hx])
+        exact fun x hx => hw x (by simp [hx])
       have hi := ih htail
       simp only [fractionalActiveLags, Set.mem_insert_iff, Set.mem_singleton_iff] at hl
       rcases hl.1 with rfl | rfl

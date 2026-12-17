@@ -51,8 +51,7 @@ private theorem companionRow_degree_pos_nonneg {c : ℕ → ℝ}
     (row_degree_pos c n).1.le
   rw [he] at hp hn
   have hne : companionRow c n ≠ 0 := by
-    intro hz
-    exact hp.2.ne_zero (by rw [hz, mul_zero])
+    exact fun hz => hp.2.ne_zero (by rw [hz, mul_zero])
   refine ⟨?_, ?_, ?_⟩
   · rw [natDegree_X_mul hne, (row_degree_pos c n).1] at hp
     lia

@@ -157,8 +157,7 @@ theorem exceptionalEulerInverse_roots_pos
         (Multiset.filter_le _ _) hfilterTail.ge)
   have htailProd : 0 < tail.prod := by
     apply Multiset.prod_pos
-    intro x hx
-    exact (htailAll x hx).1
+    exact fun x hx => (htailAll x hx).1
   rw [← hcons, Multiset.prod_cons] at hprod
   nlinarith
 
@@ -676,8 +675,7 @@ private theorem exceptionalEulerInverse_lower_allComboRealRooted
       m ε hm (hγnPos n) hγpos (hγnUpper n).ne
   have hRcoeff : ∀ k, Filter.Tendsto (fun n => (R n).coeff k)
       Filter.atTop (nhds (L.coeff k)) := by
-    intro k
-    exact tendsto_exceptionalEulerInverse_coeff m ε hγnTendsto hA k
+    exact fun k => tendsto_exceptionalEulerInverse_coeff m ε hγnTendsto hA k
   obtain ⟨an, bn, hQnTop, hQnPrev, hQnCoeffTendsto⟩ :=
     exists_cramer_approximants hdetLimit hdetn (by rfl) hRcoeff
   let Qn : ℕ → ℝ[X] := fun n => C (an n) * R n + C (bn n) * U

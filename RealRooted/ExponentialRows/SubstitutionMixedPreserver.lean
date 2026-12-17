@@ -243,9 +243,7 @@ theorem isPFPolynomial_map_and_strictInterl_of_mixed_symbol
         exact H.2.1.2
       exact IsPFPolynomial.of_realRooted_nonneg (hTnn q hqpf.hasNonnegCoeffs) hs
   constructor
-  · intro p hp
-    exact (hbounded p.natDegree).1 hp le_rfl
-  · intro p hp hp0 r hr
-    exact (hbounded (p.natDegree + 1)).2 hp hp0 (Nat.lt_succ_self _) r hr
+  · exact fun p hp => (hbounded p.natDegree).1 hp le_rfl
+  · exact fun p hp hp0 r hr => (hbounded (p.natDegree + 1)).2 hp hp0 (Nat.lt_succ_self _) r hr
 
 end RealRooted.ExponentialRows

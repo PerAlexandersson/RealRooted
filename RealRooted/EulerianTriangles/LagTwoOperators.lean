@@ -388,8 +388,7 @@ private theorem lagTwoEulerBridge_strictInterl_core {d : ℕ} {p : ℝ[X]}
     intro r hr
     have hrneg := hh.isRoot_neg hr
     have hpne : p.eval r ≠ 0 := by
-      intro hpzero
-      exact hno r hr (by simpa [Polynomial.IsRoot] using hpzero)
+      exact fun hpzero => hno r hr (by simpa [Polynomial.IsRoot] using hpzero)
     have hrel : (d : ℝ) * p.eval r + (1 - r) * p.derivative.eval r = 0 := by
       simpa [lagTwoEulerBridge] using hr.eq_zero
     let s : ℝ := -r / (1 - r)
@@ -433,8 +432,7 @@ private theorem lagTwoEulerBridge_strictInterl_core {d : ℕ} {p : ℝ[X]}
       hh.pos hp.pos hno hr
     have hqp := hsignProduct r hr
     rcases lt_or_gt_of_ne (show p.eval r ≠ 0 by
-      intro hpzero
-      exact hno r hr (by simpa [Polynomial.IsRoot] using hpzero)) with hpneg | hppos
+      exact fun hpzero => hno r hr (by simpa [Polynomial.IsRoot] using hpzero)) with hpneg | hppos
     · have hqneg : (lagTwoEulerCore d p).eval r < 0 := by nlinarith
       have hhderpos : 0 < (lagTwoEulerBridge d p).derivative.eval r := by nlinarith
       exact mul_neg_of_neg_of_pos hqneg hhderpos

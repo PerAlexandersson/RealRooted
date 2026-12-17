@@ -70,11 +70,9 @@ theorem lineGraph_incidentEdges_isSimplicialCliqueOn
     have heg : G.lineGraph.Adj e g :=
       (Finset.mem_filter.mp hg'.1).2
     have hfv : v ∉ (f : Sym2 V) := by
-      intro hvf
-      exact hf'.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ f, hvf⟩)
+      exact fun hvf => hf'.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ f, hvf⟩)
     have hgv : v ∉ (g : Sym2 V) := by
-      intro hvg
-      exact hg'.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ g, hvg⟩)
+      exact fun hvg => hg'.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ g, hvg⟩)
     obtain ⟨_hef, x, hxe, hxf⟩ :=
       _root_.SimpleGraph.lineGraph_adj_iff_exists.mp hef
     obtain ⟨_heg, y, hye, hyg⟩ :=

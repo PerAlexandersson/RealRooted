@@ -225,8 +225,7 @@ theorem basisTransform_X_mul_of_succ_derivative
       A * basisTransform B p + D * (basisTransform B p).derivative := by
   apply basisTransform_X_mul_of_succ B
     (LinearMap.mul R R[X] A + (LinearMap.mul R R[X] D).comp derivative) ?_ p
-  intro n
-  exact hsucc n
+  exact fun n => hsucc n
 
 /-- A basis transform transports multiplication by `X` when the successor
 recurrence also contains the basis index. The indexed term is represented on

@@ -336,8 +336,7 @@ private theorem repr_eq_zero_of_mem_lowerSpan {E ι : Type*}
     b.repr x j = 0 := by
   classical
   apply Finsupp.notMem_support_iff.mp
-  intro hj
-  exact not_lt_of_ge hij ((b.mem_span_image.mp hx) hj)
+  exact fun hj => not_lt_of_ge hij ((b.mem_span_image.mp hx) hj)
 
 private theorem toMatrix_isUpperTriangular_of_isTriangularOn
     {ι E : Type*} [Fintype ι] [DecidableEq ι] [LinearOrder ι]

@@ -106,7 +106,6 @@ theorem derivativeLag_strictInterl_of_affine_lag_of_base_nonneg
       intro n x hx
       simp only [eval_mul, eval_C, eval_X]
       exact mul_nonpos_of_nonneg_of_nonpos (hc n) hx) hQbase
-  intro n
-  exact (StrictInterl.comp_X_add_C_iff (f := P n) (g := P (n + 1)) r).1 (hQstrict n)
+  exact fun n => (StrictInterl.comp_X_add_C_iff (f := P n) (g := P (n + 1)) r).1 (hQstrict n)
 
 end RealRooted

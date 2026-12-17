@@ -116,8 +116,7 @@ theorem realDescentPolynomial_roots_nonpos (n k : ℕ) :
 theorem mixture_hasNonnegCoeffs {n : ℕ} {w : ℕ → ℝ}
     (hw : ∀ k ∈ Icc 1 n, 0 ≤ w k) : HasNonnegCoeffs (mixture n w) := by
   apply hasNonnegCoeffs_finsetSum
-  intro k hk
-  exact (hasNonnegCoeffs_C (hw k hk)).mul (realDescentPolynomial_hasNonnegCoeffs n k)
+  exact fun k hk => (hasNonnegCoeffs_C (hw k hk)).mul (realDescentPolynomial_hasNonnegCoeffs n k)
 
 /-- A nonzero nonnegative choice of weights gives a nonzero original mixture. -/
 theorem mixture_ne_zero {n : ℕ} {w : ℕ → ℝ}

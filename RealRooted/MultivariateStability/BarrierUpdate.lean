@@ -139,8 +139,7 @@ theorem aboveRoots_sub_pderiv_of_barrier_le {m : ℕ}
       _ < 1 := by nlinarith [one_div_pos.mpr hδ]
   let q := coordinateRestriction w j p
   have hqpos : ∀ t, 0 ≤ t → 0 < q.eval t := by
-    intro t ht
-    exact coordinateRestriction_eval_pos_of_aboveRoots j hw t ht
+    exact fun t ht => coordinateRestriction_eval_pos_of_aboveRoots j hw t ht
   have hqroots : ∀ r ∈ q.roots, r < 0 := coordinateRestriction_roots_lt_zero_of_aboveRoots j hw
   have hqsplit : q.Splits := by
     rcases hstable.orZero.coordinateRestriction_zero_or_splits w j with hzero | hsplits
@@ -237,8 +236,7 @@ theorem barrier_sub_pderiv_le_of_barrier_le {m : ℕ}
   have hderiv_nonpos : deriv (barrierLine i j p z) δ ≤ 0 := by
     have hanti := barrierLine_antitoneOn_of_aboveRoots hstable habove i j
     have hanti' : AntitoneOn (barrierLine i j p z) (Set.Ioi 0) := by
-      intro a ha b hb hab
-      exact hanti (Set.mem_Ici.mpr ha.le) (Set.mem_Ici.mpr hb.le) hab
+      exact fun a ha b hb hab => hanti (Set.mem_Ici.mpr ha.le) (Set.mem_Ici.mpr hb.le) hab
     have hratio' : HasDerivWithinAt (barrierLine i j p z)
         (deriv (barrierLine i j p z) δ) (Set.Ioi 0) δ := by
       rw [hratio.deriv]

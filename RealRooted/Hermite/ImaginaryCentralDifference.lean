@@ -54,8 +54,7 @@ theorem imaginaryCentralDifference_eq_sum_iterate_derivative (h : ℝ) (p : ℝ[
           (derivative^[2 * k + 1]) p := by
   rw [imaginaryCentralDifference]
   apply Finset.sum_congr rfl
-  intro k _
-  exact C_mul_hasseDeriv_eq_C_mul_iterate_derivative _ _ _
+  exact fun k _ => C_mul_hasseDeriv_eq_C_mul_iterate_derivative _ _ _
 
 private lemma imaginaryCentralDifference_C_mul {h c : ℝ} (hc : c ≠ 0) (p : ℝ[X]) :
     imaginaryCentralDifference h (C c * p) = C c * imaginaryCentralDifference h p := by

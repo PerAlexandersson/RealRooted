@@ -230,8 +230,7 @@ theorem parkingSmirnovDescentSum_eq_tielessParkingDescentPolynomial
           · intro k hk
             have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
             simp [hk0]
-        · intro w _
-          exact Subsingleton.elim _ _
+        · exact fun w _ => Subsingleton.elim _ _
       rw [hzero]
       simp [List.descentCount]
   | succ n =>
@@ -244,8 +243,7 @@ theorem parkingSmirnovDescentSum_eq_tielessParkingDescentPolynomial
         have hembed := parkingWordEmbed_conditions_of_mem hw
         exact ⟨BrandenVecchi.mem_smirnovWords_iff.mp hembed.2,
           hembed.1⟩
-      · intro w₁ hw₁ w₂ hw₂ h
-        exact parkingWordEmbed_injective h
+      · exact fun w₁ hw₁ w₂ hw₂ h => parkingWordEmbed_injective h
       · intro w hw
         have hw' := mem_parkingSmirnovWords_iff.mp hw
         have hembedded : w ∈ embeddedParkingFunctions n :=
@@ -255,8 +253,7 @@ theorem parkingSmirnovDescentSum_eq_tielessParkingDescentPolynomial
         refine ⟨v, ?_, hvw⟩
         rw [mem_tielessParkingFunctions_iff_embed, hvw]
         exact ⟨hw'.2, BrandenVecchi.mem_smirnovWords_iff.mpr hw'.1⟩
-      · intro w hw
-        exact (descentMonomial_parkingWordEmbed (R := ℤ) w).symm
+      · exact fun w hw => (descentMonomial_parkingWordEmbed (R := ℤ) w).symm
 
 /-- The all-one weighted polynomial is the literal integral Smirnov descent
 sum. -/

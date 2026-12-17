@@ -336,8 +336,7 @@ theorem columnPermanent_mvRealStable_of_decreasingColumns_from_zeroOne
     | empty =>
         intro B hBcols hBzeroOne
         apply hzeroOne B
-        · intro i j
-          exact hBzeroOne j (by simp) i
+        · exact fun i j => hBzeroOne j (by simp) i
         · exact hBcols
     | @insert j s hjs ih =>
         intro B hBcols hBzeroOne

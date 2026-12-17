@@ -142,8 +142,7 @@ theorem IsPolyaFreqSeq.det_normalizedToeplitzMinorLimit_nonneg
     0 ≤ (normalizedToeplitzMinorLimit a rows).det := by
   apply Matrix.det_nonneg_of_tendsto
   · exact ha.eventually_det_normalizedToeplitzMinor_tail_nonneg hp hap hrows hrows_lt
-  · intro i j
-    exact tendsto_normalizedToeplitzMinor_tail hp hap rows i j
+  · exact fun i j => tendsto_normalizedToeplitzMinor_tail hp hap rows i j
 
 /-- Ordered initial-column minors of the causal forward-difference Toeplitz
 matrix are nonnegative under a nonzero eventual polynomial tail. -/

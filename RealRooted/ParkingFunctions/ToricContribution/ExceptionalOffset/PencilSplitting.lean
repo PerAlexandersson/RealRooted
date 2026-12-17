@@ -300,8 +300,7 @@ private theorem setIntegral_pos_of_pos_Ioi
     hfNonneg hfInt).mpr
   have hsubset : Ioo (1 : ℝ) 2 ⊆
       Function.support f ∩ Ioi 1 := by
-    intro x hx
-    exact ⟨Function.mem_support.mpr (hfPos x hx.1).ne', hx.1⟩
+    exact fun x hx => ⟨Function.mem_support.mpr (hfPos x hx.1).ne', hx.1⟩
   exact ((MeasureTheory.Measure.measure_Ioo_pos _).mpr
     (show (1 : ℝ) < 2 by norm_num)).trans_le
       (MeasureTheory.measure_mono hsubset)

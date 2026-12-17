@@ -788,10 +788,8 @@ lemma eval_affineDeriv_neg_iff {f : ℝ[X]} {r : ℝ} (hr : f.IsRoot r) (c : ℝ
   rw [eval_affineDeriv_at_root hr c]
   have h1 : (0 : ℝ) < 1 - r := by linarith
   constructor
-  · intro h
-    exact lt_of_not_ge fun hx => absurd h (not_lt.mpr (mul_nonneg h1.le hx))
-  · intro h
-    exact mul_neg_of_pos_of_neg h1 h
+  · exact fun h => lt_of_not_ge fun hx => absurd h (not_lt.mpr (mul_nonneg h1.le hx))
+  · exact fun h => mul_neg_of_pos_of_neg h1 h
 
 /-- **Applied form** of `strictInterl_affine_derivative'` for polynomials with
 nonnegative coefficients. Such polynomials automatically have nonpositive roots

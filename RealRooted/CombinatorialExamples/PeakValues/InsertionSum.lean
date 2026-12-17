@@ -350,8 +350,7 @@ theorem sum_identifyLast_peakValueMonomial_insertMaximum_normal
           ∑ _slot ∈ peakSafeSlots π,
             X none * liftOld (peakValueMonomial π) := by
         apply Finset.sum_congr rfl
-        intro slot hslot
-        exact identifyLast_peakValueMonomial_of_mem_safeSlots slot π hslot
+        exact fun slot hslot => identifyLast_peakValueMonomial_of_mem_safeSlots slot π hslot
       _ = (peakSafeSlots π).card •
           (X none * liftOld (peakValueMonomial π)) := by simp
       _ = C (((n - 1 - 2 * (peakValues π).card : ℕ) : ℝ)) * X none *

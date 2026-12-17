@@ -50,8 +50,7 @@ theorem roots_sum_diamondPow {g : ℝ[X]} (hg : IsRealRootedIn (Icc (-1 : ℝ) 0
     (derivProductPow (X * (X + 1)) (betaCoeff 1) g n).roots.sum =
       g.roots.sum - g.natDegree * ((n : ℝ) - 1) / 2 := by
   have hf : ∀ f ∈ List.replicate n g, IsRealRootedIn (Icc (-1 : ℝ) 0) f := by
-    intro f hf
-    exact (List.eq_of_mem_replicate hf) ▸ hg
+    exact fun f hf => (List.eq_of_mem_replicate hf) ▸ hg
   have h := roots_sum_diamondProductList hf
   rw [degreePairSum_replicate] at h
   simp only [List.map_replicate, List.sum_replicate, nsmul_eq_mul, Nat.cast_mul, Nat.cast_id] at h

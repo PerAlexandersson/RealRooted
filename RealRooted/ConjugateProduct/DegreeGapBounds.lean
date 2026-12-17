@@ -55,8 +55,7 @@ theorem coefficientMagnitudeBound_nonneg (p : K[X]) {r : ℝ} (hr : 0 ≤ r) :
 theorem norm_eval_le_coefficientMagnitudeBound (p : K[X]) {r : ℝ} {z : K}
     (hz : ‖z‖ ≤ r) : ‖p.eval z‖ ≤ coefficientMagnitudeBound p r := by
   have hs : p.support ⊆ Finset.range (p.natDegree + 1) := by
-    intro j hj
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (le_natDegree_of_mem_supp j hj))
+    exact fun j hj => Finset.mem_range.mpr (Nat.lt_succ_of_le (le_natDegree_of_mem_supp j hj))
   have he := norm_eval_hasseDeriv_le_sum_of_support_subset (k := 0) hs z
   simp only [hasseDeriv_zero, Nat.choose_zero_right, Nat.sub_zero, Nat.cast_one, one_mul] at he
   refine he.trans (Finset.sum_le_sum fun j _ => ?_)

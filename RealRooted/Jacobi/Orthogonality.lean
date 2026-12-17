@@ -367,8 +367,7 @@ theorem shiftedJacobiMonic_favardPairing_posDef
     {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) :
     (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).pairing.toQuadraticMap.PosDef := by
   apply (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).pairing_posDef
-  intro n
-  exact shiftedJacobiSubdiag_pos (n + 1) (by lia) hα hβ
+  exact fun n => shiftedJacobiSubdiag_pos (n + 1) (by lia) hα hβ
 
 /-- The total mass of the shifted Jacobi moment functional is positive. -/
 theorem shiftedJacobiMoment_zero_pos

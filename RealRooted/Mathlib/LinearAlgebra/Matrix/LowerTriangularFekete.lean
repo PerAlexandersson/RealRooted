@@ -358,8 +358,7 @@ theorem IsLowerTriangular.admissible_minor_pos_nat_of_contiguous_pos {r : ℕ}
         ∀ ⦃n₀ k₀ : ℕ⦄ (hn : n₀ + u ≤ N) (hk : k₀ ≤ n₀),
         0 < (MN.submatrix (fun a : Fin u ↦ ⟨n₀ + a.1, by lia⟩)
           (fun b : Fin u ↦ ⟨k₀ + b.1, by lia⟩)).det := by
-      intro u hu1 hur n₀ k₀ hn hk
-      exact hcontig hu1 hur hk
+      exact fun u hu1 hur n₀ k₀ hn hk => hcontig hu1 hur hk
     let rows' : Fin (t + 1) → Fin N := fun a ↦
       ⟨rows a, Nat.lt_succ_of_le (hrows.monotone (Fin.le_last a))⟩
     let cols' : Fin (t + 1) → Fin N := fun a ↦

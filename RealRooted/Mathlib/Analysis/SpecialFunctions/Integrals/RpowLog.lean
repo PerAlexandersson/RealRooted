@@ -150,8 +150,7 @@ theorem integral_rpow_mul_log_zero_one {r : ℝ} (hr : -1 < r) :
       (hint := hint)]
     · ring
     · norm_num
-    · intro x hx
-      exact hasDerivAt_rpowLogPrimitive hr hx.1
+    · exact fun x hx => hasDerivAt_rpowLogPrimitive hr hx.1
     · exact tendsto_rpowLogPrimitive_zero hr
     · exact tendsto_rpowLogPrimitive_one hr
   have hneg' : -(∫ x : ℝ in 0..1, x ^ r * Real.log x) =

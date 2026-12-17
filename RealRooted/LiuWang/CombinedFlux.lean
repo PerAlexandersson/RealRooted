@@ -30,8 +30,7 @@ namespace RealRooted.LiuWang
 private lemma exists_root_of_one_lt_rootMultiplicity {f : ℝ[X]} (hf0 : f ≠ 0)
     (hnodup : ¬ f.roots.Nodup) : ∃ r, f.IsRoot r ∧ 1 < f.rootMultiplicity r := by
   have hnot_count : ¬ ∀ r, f.roots.count r ≤ 1 := by
-    intro hcount
-    exact hnodup (Multiset.nodup_iff_count_le_one.mpr hcount)
+    exact fun hcount => hnodup (Multiset.nodup_iff_count_le_one.mpr hcount)
   obtain ⟨r, hcount⟩ := not_forall.mp hnot_count
   have hmult : 1 < f.rootMultiplicity r := by
     rw [← count_roots]

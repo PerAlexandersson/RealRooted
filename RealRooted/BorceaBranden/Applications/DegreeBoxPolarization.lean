@@ -393,8 +393,7 @@ theorem sourceBlockPolarization_rename_mul_X_pow
   · intro k hk hkr
     rw [sourceCoefficient_rename_mul_X_pow, ite_eq_right hkr]
     simp
-  · intro hrange
-    exact (hrange (by simpa [Finset.mem_range] using hr)).elim
+  · exact fun hrange => (hrange (by simpa [Finset.mem_range] using hr)).elim
 
 /-- Extract the source coefficient when the output coefficient has an
 additional scalar factor. -/

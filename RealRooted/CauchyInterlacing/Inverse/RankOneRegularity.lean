@@ -196,8 +196,7 @@ theorem tildeF_mem_interior_polytopeF_of_mem_interior {n : ℕ} {lam : Fin n →
   rw [interior_polytopeF hlam]
   intro i
   refine ⟨lt_of_le_of_ne (hmem i).1 ?_, fun hi ↦ lt_of_le_of_ne ((hmem i).2 hi) ?_⟩
-  · intro heq
-    exact (hp i).ne' ((tildeF_eq_lambda_iff hlam p i).mp ⟨i, heq.symm⟩)
+  · exact fun heq => (hp i).ne' ((tildeF_eq_lambda_iff hlam p i).mp ⟨i, heq.symm⟩)
   · intro heq
     exact (hp ⟨i.1 + 1, hi⟩).ne' ((tildeF_eq_lambda_iff hlam p ⟨i.1 + 1, hi⟩).mp ⟨i, heq⟩)
 

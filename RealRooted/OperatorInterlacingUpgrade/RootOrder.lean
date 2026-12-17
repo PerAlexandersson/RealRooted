@@ -163,8 +163,7 @@ theorem hasNonnegCoeffs_rootPolynomial_of_nonpos
       rw [rootPolynomial, Multiset.map_cons, Multiset.prod_cons]
       apply (hasNonnegCoeffs_X_sub_C (hs a (Multiset.mem_cons_self a s))).mul
       apply ih
-      intro r hr
-      exact hs r (Multiset.mem_cons_of_mem hr)
+      exact fun r hr => hs r (Multiset.mem_cons_of_mem hr)
 
 private theorem rootwiseLE_monomial_forall₂
     {T : ℝ[X] → ℝ[X]} {D : ℕ}
@@ -182,18 +181,15 @@ private theorem rootwiseLE_monomial_forall₂
   revert fixed hfixed htotal hxs hys
   induction hxy with
   | nil =>
-      intro fixed hfixed htotal hxs hys
-      exact RootwiseLE.refl _
+      exact fun fixed hfixed htotal hxs hys => RootwiseLE.refl _
   | cons hxy htail ih =>
       rename_i u v as bs
       intro fixed hfixed htotal hxs hys
       let s : Multiset ℝ := (as : Multiset ℝ) + fixed
       have has : ∀ z ∈ as, z ≤ 0 := by
-        intro z hz
-        exact hxs z (List.mem_cons_of_mem u hz)
+        exact fun z hz => hxs z (List.mem_cons_of_mem u hz)
       have hbs : ∀ z ∈ bs, z ≤ 0 := by
-        intro z hz
-        exact hys z (List.mem_cons_of_mem v hz)
+        exact fun z hz => hys z (List.mem_cons_of_mem v hz)
       have hs : ∀ z ∈ s, z ≤ 0 := by
         intro z hz
         rcases Multiset.mem_add.mp hz with hz | hz

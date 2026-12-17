@@ -88,7 +88,6 @@ theorem eval_diskCoefficient_ne_zero {d : ℝ} (hd : 0 < d) (eta : ℕ → ℂ)
     (heta : ∀ j, ‖eta j‖ ≤ 1) (n ell : ℕ) {z : ℂ} (hz : 1 < ‖z‖) :
     (diskCoefficient d eta n ell).eval z ≠ 0 := by
   obtain ⟨hne, _, hroots⟩ := diskCoefficient_degree_and_roots hd eta heta n ell
-  intro heval
-  exact (not_le_of_gt hz) (hroots z ((mem_roots hne).mpr heval))
+  exact fun heval => (not_le_of_gt hz) (hroots z ((mem_roots hne).mpr heval))
 
 end RealRooted.TuranHurwitz

@@ -154,8 +154,7 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
     obtain ⟨hTfs, _⟩ := isNegativeSimple_generalStep_of_natDegree κ a b u v (f /ₘ (X - C s))
       (d - 1) hfs hfsdeg hκ ha hb (fun k hk => hell k (by lia)) hQ
     have hxs : x ∉ (generalStep κ a b u v (f /ₘ (X - C s))).roots := by
-      intro hxs
-      exact hBno x (isRoot_of_mem_roots hxs) (isRoot_of_mem_roots hx)
+      exact fun hxs => hBno x (isRoot_of_mem_roots hxs) (isRoot_of_mem_roots hx)
     have hcnt := hBint.roots_countP_eq hTf.2.2.1.roots_nodup hTfs.2.2.1.roots_nodup x hx hxs
     have h := eval_sign hTfs.2.1 hTfs.2.2.2.1 x hxs
     rwa [← hcnt] at h
@@ -185,8 +184,7 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
   have hsum : 0 ≤ ∑ s ∈ f.roots.toFinset, (-g.eval s / f.derivative.eval s) *
       ((generalStep κ a b u v (f /ₘ (X - C s))).eval x * σ) := by
     apply Finset.sum_nonneg
-    intro s hs
-    exact mul_nonneg (hpos s (Multiset.mem_toFinset.mp hs)).le (hdel s hs).le
+    exact fun s hs => mul_nonneg (hpos s (Multiset.mem_toFinset.mp hs)).le (hdel s hs).le
   have hFx : (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).eval x =
       (generalStep κ a b u v g).eval x := by
     simp only [eval_add, eval_mul, eval_C, eval_X, hxroot, mul_zero, add_zero]

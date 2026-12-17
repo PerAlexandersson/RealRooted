@@ -41,8 +41,7 @@ private theorem exists_exterior_roots_of_reciprocal_endpoint_signs
     rwa [hp] at he
   have hcountP : g.roots.countP (rmax < ·) = 0 := by
     rw [Multiset.countP_eq_zero]
-    intro r hr
-    exact not_lt_of_ge (hmax r (isRoot_of_mem_roots hr))
+    exact fun r hr => not_lt_of_ge (hmax r (isRoot_of_mem_roots hr))
   have hdpos : 0 < g.derivative.eval rmax := by
     have he := deriv_at_root_sign hs hg rmax ((mem_roots hg.ne_zero).mpr hrmax)
       (Multiset.count_eq_one_of_mem hgs.roots_nodup ((mem_roots hg.ne_zero).mpr hrmax))
@@ -72,8 +71,7 @@ private theorem splits_nodup_neg_of_complete_root_list {P : ℝ[X]} {L : List �
     P.Splits ∧ P.roots.Nodup ∧ ∀ r ∈ P.roots, r < 0 := by
   have hsub : (L : Multiset ℝ) ≤ P.roots := by
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hLnodup)]
-    intro r hr
-    exact (mem_roots hP).mpr (hLroots r (Multiset.mem_coe.mp hr)).1
+    exact fun r hr => (mem_roots hP).mpr (hLroots r (Multiset.mem_coe.mp hr)).1
   have heq : (L : Multiset ℝ) = P.roots :=
     Multiset.eq_of_le_of_card_le hsub (by rw [Multiset.coe_card, hLlen]; exact card_roots' P)
   refine ⟨splits_iff_card_roots.mpr (by rw [← heq, Multiset.coe_card, hLlen]), ?_, ?_⟩

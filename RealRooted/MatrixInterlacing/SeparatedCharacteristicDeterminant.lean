@@ -84,8 +84,7 @@ private theorem det_separatedCharacteristicCofactorMatrix
         simp [one, separatedCharacteristicCofactorMatrix]
       · intro j _ hj
         have hjval : (j : ℕ) ≠ 1 := by
-          intro heq
-          exact hj (Fin.ext heq)
+          exact fun heq => hj (Fin.ext heq)
         by_cases hj0 : j = 0
         · simp [hj0, separatedCharacteristicCofactorMatrix]
         · have h0j : (0 : Fin (m + (q + 1) + 1)) ≠ j := Ne.symm hj0

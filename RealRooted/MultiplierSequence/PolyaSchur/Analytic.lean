@@ -32,8 +32,7 @@ private theorem tsum_coeff_mul_pow_eq_eval_complex (p : ℝ[X]) (z : ℂ) :
   rw [tsum_eq_sum (s := p.support) (fun k hk => by
     have hzero : p.coeff k = 0 := by
       apply Classical.by_contradiction
-      intro hne
-      exact hk (Finsupp.mem_support_iff.mpr hne)
+      exact fun hne => hk (Finsupp.mem_support_iff.mpr hne)
     simp [hzero]), Polynomial.eval_map, Polynomial.eval₂_eq_sum]
   rfl
 
@@ -365,7 +364,6 @@ theorem tendsto_rescaledJensenPolynomial_coeffwise (gamma : ℕ → ℝ) :
     Tendsto (fun n k => (rescaledJensenPolynomial n gamma).coeff k) atTop
       (𝓝 fun k => gamma k / k.factorial) := by
   rw [tendsto_pi_nhds]
-  intro k
-  exact tendsto_coeff_rescaledJensenPolynomial gamma k
+  exact fun k => tendsto_coeff_rescaledJensenPolynomial gamma k
 
 end RealRooted

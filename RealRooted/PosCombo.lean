@@ -521,8 +521,7 @@ lemma family_no_common_left {f g : ℝ[X]}
     {lam₁ lam₂ : ℝ} (hlam : lam₁ ≠ lam₂) :
     ∀ r, (C lam₁ * f + g).IsRoot r → ¬ (C lam₂ * f + g).IsRoot r := by
   have hno' : ∀ r, g.IsRoot r → ¬ f.IsRoot r := by
-    intro r hgr hfr
-    exact hno r hfr hgr
+    exact fun r hgr hfr => hno r hfr hgr
   simpa [add_comm] using
     family_no_common_right (f := g) (g := f) hno' hlam
 
@@ -549,8 +548,7 @@ lemma family_isCoprime_left {f g : ℝ[X]}
     IsCoprime (C lam₁ * f + g) (C lam₂ * f + g) :=
   by
     have hno' : ∀ r, g.IsRoot r → ¬ f.IsRoot r := by
-      intro r hgr hfr
-      exact hno r hfr hgr
+      exact fun r hgr hfr => hno r hfr hgr
     simpa [add_comm] using
       family_isCoprime_right (f := g) (g := f) hfg.comm hno' hlam₁ hlam
 

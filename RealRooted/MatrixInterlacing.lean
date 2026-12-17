@@ -664,8 +664,7 @@ private theorem not_interl_of_bad_natDegrees
     {p q : ℝ[X]} (hp : p ≠ 0) (hq : q ≠ 0)
     (hbad : ¬(p.natDegree ≤ q.natDegree ∧ q.natDegree ≤ p.natDegree + 1)) :
     ¬ Interl p q := by
-  intro h
-  exact hbad (h.toStrictInterl_of_ne hp hq).natDegree_bounds
+  exact fun h => hbad (h.toStrictInterl_of_ne hp hq).natDegree_bounds
 
 private theorem not_interl_of_natDegree_gap
     {p q : ℝ[X]} (hp : p ≠ 0) (hq : q ≠ 0)

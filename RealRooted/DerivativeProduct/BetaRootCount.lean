@@ -347,8 +347,7 @@ theorem abs_rootCountAbove_betaProductPow_sub_le {β : ℝ} (hβ : 0 < β) (hβ1
     subst p
     exact ⟨hh, hhpos⟩
   · simp only [List.map_replicate, hdeg]
-  · intro p hp
-    exact (List.eq_of_mem_replicate hp) ▸ le_rfl
+  · exact fun p hp => (List.eq_of_mem_replicate hp) ▸ le_rfl
 
 /-- For positive-degree kernels the empirical distribution functions of their `n`th diamond
 powers differ by at most `1 / n` at every threshold (issue #2368, formula (8)). -/

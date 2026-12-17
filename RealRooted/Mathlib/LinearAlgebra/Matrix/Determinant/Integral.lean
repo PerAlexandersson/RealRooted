@@ -60,8 +60,7 @@ theorem integrable_det_rows
     rfl
   rw [hfun]
   apply MeasureTheory.integrable_finsetSum Finset.univ
-  intro σ _
-  exact (MeasureTheory.Integrable.fintype_prod fun i => hf i (σ i)).const_mul _
+  exact fun σ _ => (MeasureTheory.Integrable.fintype_prod fun i => hf i (σ i)).const_mul _
 
 /-- The determinant of rowwise integrals is the integral of the pointwise determinant. -/
 theorem det_integral_rows_eq_integral_det
@@ -105,8 +104,7 @@ theorem det_integral_rows_eq_integral_det
             ∏ i, f i (x i) (σ i) ∂MeasureTheory.Measure.pi μ := by
       symm
       apply MeasureTheory.integral_finsetSum
-      intro σ _
-      exact (hprod σ).const_mul _
+      exact fun σ _ => (hprod σ).const_mul _
     _ = ∫ x : n → E,
           (Matrix.of fun i j => f i (x i) j).det ∂MeasureTheory.Measure.pi μ := by
       apply congrArg fun g : (n → E) → ℝ => ∫ x, g x ∂MeasureTheory.Measure.pi μ

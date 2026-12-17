@@ -274,8 +274,7 @@ theorem subdivisionRow_interlacing {R : LowerTriangularMatrix ℝ}
         ((List.range (n + 1)).map h).map (fPolynomial n) := by
     rw [List.map_map]
     apply List.map_congr_left
-    intro j hj
-    exact heq j (by simpa using hj)
+    exact fun j hj => heq j (by simpa using hj)
   rwa [subdivisionRow, hlist]
 
 /-- Every root in a transformed resolving row lies in the closed interval

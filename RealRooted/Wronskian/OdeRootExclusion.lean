@@ -203,8 +203,7 @@ theorem roots_lt_of_second_order_ode {p a b : ℝ[X]} {lam L U : ℝ}
   obtain ⟨s, hsroot, hsmax_mem⟩ :=
     exists_rightmost_root_of_isRealRooted hp_ne hp hdeg
   have hsmax : ∀ t, p.IsRoot t → t ≤ s := by
-    intro t ht
-    exact hsmax_mem t ((mem_roots hp_ne).mpr ht)
+    exact fun t ht => hsmax_mem t ((mem_roots hp_ne).mpr ht)
   have hrs : r ≤ s := hsmax r hr
   have hsU : s ≤ U := hroots_le s hsroot
   by_contra hrL

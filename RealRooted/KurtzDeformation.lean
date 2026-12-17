@@ -154,8 +154,7 @@ theorem choose_pred_mul_choose_succ_lt_sq (m k : ℕ)
 theorem deformedRow_choose_splits (q : ℝ) (d : ℕ) (hq : 2 ≤ q) :
     (deformedRow q (fun k => (Nat.choose d k : ℝ)) d).Splits := by
   apply splits_deformedRow q _ d hq
-  · intro k hk
-    exact Nat.cast_pos.mpr (Nat.choose_pos hk)
+  · exact fun k hk => Nat.cast_pos.mpr (Nat.choose_pos hk)
   · exact choose_pred_mul_choose_succ_lt_sq d
 
 end RealRooted.KurtzDeformation

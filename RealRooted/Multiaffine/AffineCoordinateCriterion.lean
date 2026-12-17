@@ -33,16 +33,14 @@ private theorem notMem_vars_mul_of_notMem_vars
     {k : σ} (hkP : k ∉ P.vars) (hkQ : k ∉ Q.vars) :
     k ∉ (P * Q).vars := by
   classical
-  intro h
-  exact (Finset.mem_union.mp (vars_mul P Q h)).elim hkP hkQ
+  exact fun h => (Finset.mem_union.mp (vars_mul P Q h)).elim hkP hkQ
 
 private theorem notMem_vars_add_of_notMem_vars
     {R σ : Type*} [CommSemiring R] {P Q : MvPolynomial σ R}
     {k : σ} (hkP : k ∉ P.vars) (hkQ : k ∉ Q.vars) :
     k ∉ (P + Q).vars := by
   classical
-  intro h
-  exact (Finset.mem_union.mp (vars_add_subset P Q h)).elim hkP hkQ
+  exact fun h => (Finset.mem_union.mp (vars_add_subset P Q h)).elim hkP hkQ
 
 private theorem notMem_vars_sub_of_notMem_vars
     {R σ : Type*} [CommRing R] {P Q : MvPolynomial σ R}

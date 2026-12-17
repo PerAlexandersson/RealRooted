@@ -52,8 +52,7 @@ private theorem countP_lt_getElem_of_listAlternates_strict :
       obtain ⟨hsr, hint⟩ := halt
       have htail_len : ss.length + 1 = (r :: rs).length := by simpa using hlen
       have htail_disj : ∀ x ∈ ss, x ∉ r :: rs := by
-        intro x hx hmem
-        exact hdisj x (by simp [hx]) (by simp [hmem])
+        exact fun x hx hmem => hdisj x (by simp [hx]) (by simp [hmem])
       have htail_count := countP_lt_getElem_of_listInterlaces_strict
         hint hrs htail_disj htail_len i (by simpa using hi)
       simp only [List.getElem_cons_succ]

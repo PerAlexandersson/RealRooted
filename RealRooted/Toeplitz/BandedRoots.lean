@@ -90,14 +90,10 @@ theorem exists_ball_banded_roots {N r : ℕ} (Q : ℂ[X]) (hN : Q.natDegree = N)
     rwa [← mul_assoc, ← map_mul, mul_inv_cancel₀ ha, map_one, one_mul] at he
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (han.and hfac)
   refine ⟨δ, hδ, z, ?_, ?_, ?_, ?_⟩
-  · intro i
-    exact congrFun hΨ₀ i
-  · intro i t ht
-    exact (hball ht).1 i
-  · intro t ht
-    exact (hball ht).2.2
-  · intro t ht
-    exact (hball ht).2.1
+  · exact fun i => congrFun hΨ₀ i
+  · exact fun i t ht => (hball ht).1 i
+  · exact fun t ht => (hball ht).2.2
+  · exact fun t ht => (hball ht).2.1
 
 /-- Rewriting a complete inverse-root factorization using negative reciprocal roots.
 This normalization is algebraic and does not require distinct roots. -/

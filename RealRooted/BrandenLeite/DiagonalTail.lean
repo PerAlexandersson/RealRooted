@@ -26,8 +26,7 @@ theorem diagonalTail_isLowerTriangular
     {A : Matrix (Fin N) (Fin N) R}
     (hA : ∀ i j, i < j → A i j = 0) :
     LowerTriangularMatrix.IsLowerTriangular (Matrix.diagonalTail δ A) := by
-  intro i j hij
-  exact Matrix.diagonalTail_apply_eq_zero_of_lt (δ := δ) hA i j hij
+  exact fun i j hij => Matrix.diagonalTail_apply_eq_zero_of_lt (δ := δ) hA i j hij
 
 /-- Inside the finite block, adjoining a diagonal tail does not change chain
 polynomials. -/

@@ -46,8 +46,7 @@ theorem card_roots_filter_gt_add_le_of_splits {p : ℝ[X]} (hp : p.Splits)
   have hcompl :
       p.roots.filter (· ≤ x) = p.roots.filter (fun r => ¬ x < r) := by
     apply Multiset.filter_congr
-    intro r _
-    exact ⟨fun h => not_lt.mpr h, fun h => not_lt.mp h⟩
+    exact fun r _ => ⟨fun h => not_lt.mpr h, fun h => not_lt.mp h⟩
   rw [hcompl, ← Multiset.card_add, Multiset.filter_add_not,
     Polynomial.splits_iff_card_roots.mp hp]
 

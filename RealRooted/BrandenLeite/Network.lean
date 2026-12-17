@@ -132,8 +132,7 @@ theorem networkPathSum_eq_zero_of_lt {R : Type*} [CommSemiring R]
   classical
   unfold networkPathSum
   apply Finset.sum_eq_zero
-  intro horizontalSteps hpath
-  exact (not_le_of_gt h (networkPath_card_le hpath)).elim
+  exact fun horizontalSteps hpath => (not_le_of_gt h (networkPath_card_le hpath)).elim
 
 /-- A path count is zero when its target diagonal vertex lies left of its
 starting column. -/
@@ -263,8 +262,7 @@ theorem networkPathSum_congr_of_le_lt {R : Type*} [CommSemiring R]
   classical
   unfold networkPathSum
   apply Finset.sum_congr rfl
-  intro s _
-  exact networkPathWeight_congr_of_le_lt weights weights' s h
+  exact fun s _ => networkPathWeight_congr_of_le_lt weights weights' s h
 
 /-- The principal rows below `N` of two network matrices agree when their
 weights agree on the corresponding finite triangular region. -/
@@ -321,8 +319,7 @@ private theorem networkPathWeightFrom_succ_map {R : Type*} [CommSemiring R]
     constructor
     · rintro ⟨u, hu, h⟩
       exact (Fin.succEmb length).injective (by simpa using h) ▸ hu
-    · intro ht
-      exact ⟨t, ht, rfl⟩
+    · exact fun ht => ⟨t, ht, rfl⟩
   by_cases ht : t ∈ s
   · have hsucc : t.succ ∈ s.map (Fin.succEmb length) := hmem.mpr ht
     simp [ht, hsucc]
@@ -349,8 +346,7 @@ private theorem networkPathWeightFrom_zero_insert_succ_map {R : Type*} [CommSemi
     · rintro (hzero | ⟨u, hu, h⟩)
       · exact (Fin.succ_ne_zero t hzero).elim
       · exact (Fin.succEmb length).injective (by simpa using h) ▸ hu
-    · intro ht
-      exact Or.inr ⟨t, ht, rfl⟩
+    · exact fun ht => Or.inr ⟨t, ht, rfl⟩
   by_cases ht : t ∈ s
   · have hsucc : t.succ ∈ insert 0 (s.map (Fin.succEmb length)) := hmem.mpr ht
     simp [ht, hsucc]
@@ -521,8 +517,7 @@ theorem networkResolvingPolynomial_step {R : Type*} [CommSemiring R]
 theorem isLowerTriangular_networkMatrix {R : Type*} [CommSemiring R]
     (weights : ℕ → ℕ → R) :
     LowerTriangularMatrix.IsLowerTriangular (networkMatrix weights) := by
-  intro n k hnk
-  exact networkPathSum_eq_zero_of_lt weights hnk
+  exact fun n k hnk => networkPathSum_eq_zero_of_lt weights hnk
 
 /-- The unique path from `(n, 0)` to `(n, n)` uses only horizontal edges. -/
 theorem networkPathSum_self {R : Type*} [CommSemiring R]
@@ -555,8 +550,7 @@ theorem networkPathSum_zero_implies_weight_zero_of_normalized
   induction n with
   | zero =>
       rw [networkPathSum_self weights 0]
-      intro hzero
-      exact (one_ne_zero hzero).elim
+      exact fun hzero => (one_ne_zero hzero).elim
   | succ n ih =>
       rw [networkPathSum_succ_zero]
       intro hzero

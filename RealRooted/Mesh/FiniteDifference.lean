@@ -933,8 +933,7 @@ theorem meshDifference_meshGE_one {p : ℝ[X]} {α β : ℝ}
   · rw [hT0]
     exact Polynomial.MeshGE.of_natDegree_le_one (by simp) (by simp) (by linarith)
   have hp0 : p ≠ 0 := by
-    intro hz
-    exact hT0 (by simp [meshDifference, hz])
+    exact fun hz => hT0 (by simp [meshDifference, hz])
   let lam : ℕ → ℝ := fun k => 1 + 1 / (k + 1 : ℝ)
   have hlam_gt (k : ℕ) : 1 < lam k := by
     norm_num [lam]

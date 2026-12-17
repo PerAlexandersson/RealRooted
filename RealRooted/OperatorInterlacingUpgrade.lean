@@ -246,8 +246,7 @@ theorem preservesPFShiftInterlacingOnDegree_of_monomials
             hmono hp hp0 (hpdeg.trans hn0) hbound
         · exact strictInterl_monomial_mul_factor_step hTnn hTrr ih hp hp0 hpdeg
             (by rw [hpdeg]; exact Nat.pos_of_ne_zero hn0) hbound
-  intro p m hp hp0 hbound
-  exact hP p.natDegree hp hp0 rfl hbound
+  exact fun p m hp hp0 hbound => hP p.natDegree hp hp0 rfl hbound
 
 /-- Krein-expansion reduction for an oriented interlacing preserver.
 

@@ -96,8 +96,7 @@ theorem hasNonnegCoeffs_narayanaPolynomial (m n : ℕ) :
 theorem natDegree_narayanaPolynomial_le (m n : ℕ) :
     (narayanaPolynomial m n).natDegree ≤ n := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  exact coeff_narayanaPolynomial_of_lt hk
+  exact fun k hk => coeff_narayanaPolynomial_of_lt hk
 
 /-- A symmetric form of Vandermonde's identity. -/
 theorem sum_range_choose_mul_choose_same (m k : ℕ) (hk : k ≤ m) :
@@ -149,8 +148,7 @@ theorem sum_range_choose_gamma (m k : ℕ) (hk : k ≤ m) :
         ∑ r ∈ Finset.range (k + 1),
           Nat.choose m k * Nat.choose k r * Nat.choose (m - k) r := by
             apply Finset.sum_congr rfl
-            intro r hr
-            exact choose_gamma_term m k r hk (by simpa using hr)
+            exact fun r hr => choose_gamma_term m k r hk (by simpa using hr)
     _ = Nat.choose m k *
         (∑ r ∈ Finset.range (k + 1),
           Nat.choose k r * Nat.choose (m - k) r) := by
@@ -189,8 +187,7 @@ theorem coeff_narayanaZeroGammaPolynomial_of_lt {n r : ℕ}
 theorem natDegree_narayanaZeroGammaPolynomial_le (n : ℕ) :
     (narayanaZeroGammaPolynomial n).natDegree ≤ n / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro r hr
-  exact coeff_narayanaZeroGammaPolynomial_of_lt hr
+  exact fun r hr => coeff_narayanaZeroGammaPolynomial_of_lt hr
 
 theorem coeff_gammaBasisTerm (d i k : ℕ) :
     (gammaBasisTerm d i).coeff k =
@@ -358,8 +355,7 @@ theorem narayanaTransform_coeff_sum_reflect
         have hkgt : p.natDegree < k := by
           have hnot : ¬ k < p.natDegree + 1 := by simpa [Finset.mem_range] using hk_small
           exact Nat.lt_of_not_ge (by
-            intro hk_le
-            exact hnot (Nat.lt_succ_iff.mpr hk_le))
+            exact fun hk_le => hnot (Nat.lt_succ_iff.mpr hk_le))
         simp [Polynomial.coeff_eq_zero_of_natDegree_lt hkgt])
     · intro k
       simp

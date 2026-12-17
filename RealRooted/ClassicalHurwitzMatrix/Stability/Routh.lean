@@ -100,8 +100,7 @@ theorem IsStrictlyHurwitzStable.noCommonRoot_parts_of_hasNonnegCoeffs
 theorem hasSimpleRoots_of_neg_X_mul {p : ℝ[X]}
     (h : HasSimpleRoots (-X * p)) : HasSimpleRoots p := by
   have hp0 : p ≠ 0 := by
-    intro hp
-    exact h.ne_zero (by simp [hp])
+    exact fun hp => h.ne_zero (by simp [hp])
   intro r hroot
   have hmul0 : -X * p ≠ 0 := h.ne_zero
   have hmulRoot : (-X * p).IsRoot r := by

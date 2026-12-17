@@ -69,8 +69,7 @@ theorem IsLaguerrePolyaTypeI.exists_eq_exp_of_forall_ne_zero {f : ℂ → ℂ}
     ∃ c σ : ℝ, 0 < c ∧ 0 ≤ σ ∧
       ∀ z : ℂ, f z = (c : ℂ) * exp ((σ : ℂ) * z) := by
   have hcne : (f 0).re ≠ 0 := by
-    intro h
-    exact hne 0 (Complex.ext h (hf.toLaguerrePolya.im_ofReal 0))
+    exact fun h => hne 0 (Complex.ext h (hf.toLaguerrePolya.im_ofReal 0))
   have hcpos : 0 < (f 0).re :=
     lt_of_le_of_ne (hf.re_nonneg (x := 0) le_rfl) hcne.symm
   obtain ⟨C, _, hC⟩ := hf.exists_norm_le_exp

@@ -82,8 +82,7 @@ private theorem continuousOn_amplitude : ContinuousOn amplitude (Ioo (-1 : ℝ) 
   have hs : ContinuousOn scale (Ioo (-1 : ℝ) 1) := by
     apply ContinuousOn.inv₀
       ((continuous_const.mul (Real.continuous_sin.comp Real.continuous_arccos)).continuousOn)
-    intro t ht
-    exact ne_of_gt (mul_pos (by norm_num) (sin_pos ht))
+    exact fun t ht => ne_of_gt (mul_pos (by norm_num) (sin_pos ht))
   unfold amplitude
   exact (Complex.continuous_ofReal.comp_continuousOn hs).mul
     (by fun_prop)

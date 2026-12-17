@@ -78,8 +78,7 @@ theorem strictInterl {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A)
   have hw : (C A * X ^ 2 + C B * X + C D : ℝ[X]).natDegree ≤ 2 := by compute_degree
   have hc : (C A * X ^ 2 + C B * X + C D : ℝ[X]).coeff 2 = A := by simp
   have hpos : ∀ q : ℝ[X], HasPosLeadingCoeff q → HasPosLeadingCoeff (T q) := by
-    intro q hq
-    exact hasPosLeadingCoeff_map hθ hA hq
+    exact fun q hq => hasPosLeadingCoeff_map hθ hA hq
   have hsum : ∀ q : ℝ[X], IsKreinSummand g q → StrictInterl (T q) (T g) := by
     intro q hq
     rcases hq with rfl | ⟨u, hq⟩
@@ -151,7 +150,6 @@ theorem forall_strictInterl_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A) (
       derivative_sub, derivative_X, derivative_C, sub_zero, eval_one, mul_one,
       zero_add, eval_pow] at hs
     exact nonpos_of_mul_nonpos_right hs (inv_pos.mpr hθ)
-  · intro h f g _ hg hfpos hgpos hfg
-    exact strictInterl hθ hA hfg hfpos hgpos (hg.mono h)
+  · exact fun h f g _ hg hfpos hgpos hfg => strictInterl hθ hA hfg hfpos hgpos (hg.mono h)
 
 end RealRooted.CanonicalDerivative

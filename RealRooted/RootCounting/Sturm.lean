@@ -54,8 +54,7 @@ theorem length_sturmValues (p : ℝ[X]) (x : ℝ) :
 theorem HasSimpleRoots.noCommonRoot_derivative {p : ℝ[X]}
     (hp : HasSimpleRoots p) :
     Polynomial.NoCommonRoot p p.derivative := by
-  intro x hx
-  exact hp.eval_derivative_ne_zero hx.1 (by simpa [Polynomial.IsRoot] using hx.2)
+  exact fun x hx => hp.eval_derivative_ne_zero hx.1 (by simpa [Polynomial.IsRoot] using hx.2)
 
 private theorem eventually_variations_pair_eq
     {p q : ℝ[X]} (hcop : Polynomial.NoCommonRoot p q)
@@ -98,8 +97,7 @@ private theorem eventually_variations_pair_eq
     let f : ℝ → Fin l.length → ℝ := fun y i ↦ l[i].eval y
     have hf : Tendsto f (nhds x) (nhds (f x)) := by
       rw [tendsto_pi_nhds]
-      intro i
-      exact l[i].continuousAt
+      exact fun i => l[i].continuousAt
     filter_upwards [Fin.eventually_sign_eq_of_tendsto hf] with y hy
     exact List.signVariations_eq_of_sign_eq_on_nonzero_of_interior_nodal
       (x := vx) (y := vy y) (by simp [vx, vy]) htwo hfirst hlast
@@ -375,8 +373,7 @@ theorem splits_sturmSquarefreePart_iff {p : ℝ[X]} (hp : p ≠ 0) :
   · intro hq
     obtain ⟨n, hdiv⟩ := exists_dvd_radical_self_pow hp
     exact (hq.pow n).of_dvd (pow_ne_zero n (sturmSquarefreePart_ne_zero p)) hdiv
-  · intro h
-    exact h.of_dvd hp (by simpa [sturmSquarefreePart] using radical_dvd_self (a := p))
+  · exact fun h => h.of_dvd hp (by simpa [sturmSquarefreePart] using radical_dvd_self (a := p))
 
 /-- A bounded squarefree Sturm test for real-rootedness.  If `(a,b)` contains
 every root, the polynomial is real-rooted exactly when the Sturm count equals

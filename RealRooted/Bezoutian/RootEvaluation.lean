@@ -61,8 +61,7 @@ lemma bezoutMatrix.mulVec_vandermonde_eq_zero_of_common_root
         · exfalso
           exact hj (Fin.ext heq.symm)
         · exact mul_zero _
-      · intro hi_univ
-        exact (hi_univ (Finset.mem_univ i)).elim
+      · exact fun hi_univ => (hi_univ (Finset.mem_univ i)).elim
     rw [← this, h_P_zero, coeff_zero]
   funext i
   simp only [mulVec, dotProduct]

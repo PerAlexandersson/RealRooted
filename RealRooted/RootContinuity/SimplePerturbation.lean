@@ -144,7 +144,6 @@ theorem eventually_forall_splits_of_isCompact {T : Type*} [TopologicalSpace T]
   obtain ⟨U, V, hU, _, h0, hKV, hUV⟩ :=
     generalized_tube_lemma isCompact_singleton hK isOpen_interior hsub
   filter_upwards [hU.mem_nhds (h0 (mem_singleton 0))] with β hβ
-  intro k hk
-  exact (interior_subset (s := S)) (hUV ⟨hβ, hKV hk⟩)
+  exact fun k hk => (interior_subset (s := S)) (hUV ⟨hβ, hKV hk⟩)
 
 end RealRooted

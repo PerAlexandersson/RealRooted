@@ -134,8 +134,7 @@ theorem firstKind_eq_aeval_esymm_of_le (z : R) {n k : ℕ} (hk : k ≤ n) :
     constructor
     · rintro ⟨a, rfl⟩
       exact a.isLt
-    · intro hi
-      exact ⟨⟨i, hi⟩, rfl⟩
+    · exact fun hi => ⟨⟨i, hi⟩, rfl⟩
   have hval := congrArg Finset.val hfin
   rw [Finset.map_val] at hval
   calc

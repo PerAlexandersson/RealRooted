@@ -128,8 +128,7 @@ private theorem coeff_logarithmKernel (N k : ℕ) (hk : k ≤ N) :
   · rw [Nat.sub_sub_self hk, ite_eq_left rfl]
   · intro m hm hmk
     rw [ite_eq_right (by have := Finset.mem_range.mp hm; lia)]
-  · intro hmem
-    exact False.elim (hmem (Finset.mem_range.mpr (by lia)))
+  · exact fun hmem => False.elim (hmem (Finset.mem_range.mpr (by lia)))
 
 /-- Time and parameter coefficients of the Catalan branch, in binomial form. -/
 theorem coeff_coeff_generatingFunction_binomial (n k : ℕ) (hk : k ≤ n + 1) :

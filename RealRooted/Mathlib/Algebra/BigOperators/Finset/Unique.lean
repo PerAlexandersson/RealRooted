@@ -41,18 +41,15 @@ theorem sum_eq_card_nsmul_of_existsUnique_mem_and_filter_sum
     · simp [hi.2]
     · intro j hj hji
       have hn : ¬success j a := by
-        intro hsuccess
-        exact hji (hunique j ⟨hj, hsuccess⟩)
+        exact fun hsuccess => hji (hunique j ⟨hj, hsuccess⟩)
       simp [hn]
-    · intro hi'
-      exact (hi' hi.1).elim
+    · exact fun hi' => (hi' hi.1).elim
   calc
     (∑ a ∈ objects, weight a) =
         ∑ a ∈ objects, ∑ i ∈ indices,
           if success i a then weight a else 0 := by
       apply Finset.sum_congr rfl
-      intro a ha
-      exact (hone a ha).symm
+      exact fun a ha => (hone a ha).symm
     _ = ∑ i ∈ indices, ∑ a ∈ objects,
         if success i a then weight a else 0 := by
       rw [Finset.sum_comm]

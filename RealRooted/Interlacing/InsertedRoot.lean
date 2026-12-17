@@ -73,8 +73,7 @@ theorem strictInterl_and_no_common_of_eval_mul_derivative_neg {f g : ℝ[X]}
     (hs : ∀ r, f.IsRoot r → g.eval r * f.derivative.eval r < 0) :
     StrictInterl f g ∧ ∀ r, f.IsRoot r → ¬g.IsRoot r := by
   refine ⟨strictInterl_of_eval_mul_derivative_neg hf hfpos hgpos hdeg hlo hhi hs, ?_⟩
-  intro r hr hgr
-  exact left_ne_zero_of_mul (hs r hr).ne hgr.eq_zero
+  exact fun r hr hgr => left_ne_zero_of_mul (hs r hr).ne hgr.eq_zero
 
 /-- One step of the fixed-root insertion argument.  The adjacent outer
 values have opposite signs at the current roots. -/
@@ -208,7 +207,6 @@ theorem strictInterl_insertedRoot_sequence_roots {F : ℕ → ℝ[X]} {a : ℝ}
     · exact roots_neg_of_interlaces_of_right_roots_neg (h.1.1.toInterlaces hsucc.symm) h.2.2
   refine ⟨(splits_mul (X_sub_C_ne_zero a) (hpos n).ne_zero).mp h.1.1.1.2 |>.2,
     HasSimpleRoots.of_roots_nodup (hpos n).ne_zero hn, ?_⟩
-  intro r hr
-  exact hleft r (by simp [Polynomial.IsRoot.def, hr.eq_zero])
+  exact fun r hr => hleft r (by simp [Polynomial.IsRoot.def, hr.eq_zero])
 
 end RealRooted

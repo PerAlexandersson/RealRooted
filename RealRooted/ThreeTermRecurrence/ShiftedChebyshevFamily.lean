@@ -166,10 +166,8 @@ theorem reflectedShiftedChebyshevFamily_eq_reflect (c : ℝ) (n : ℕ) :
       simp
     · intro m
       simp
-    · intro m
-      exact reflect_one_one_add_two_mul_X.symm
-    · intro m
-      exact reflect_two_neg_X_sq.symm
+    · exact fun m => reflect_one_one_add_two_mul_X.symm
+    · exact fun m => reflect_two_neg_X_sq.symm
     · intro m
       simpa [shiftedChebyshevFamily] using
         (constantLagFamily_isMonicOfDegree 1 2 c m).natDegree_eq.le

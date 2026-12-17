@@ -126,8 +126,7 @@ lemma Interl.X_add_C_iff {a b : ℝ} :
   · intro h
     exact (StrictInterl.X_add_C_iff.mp
       (h.toStrictInterl_of_ne (X_add_C_ne_zero b) (X_add_C_ne_zero a)))
-  · intro hab
-    exact (StrictInterl.X_add_C_iff.mpr hab).toInterl
+  · exact fun hab => (StrictInterl.X_add_C_iff.mpr hab).toInterl
 
 lemma isRealRooted_of_deg_zero {p : ℝ[X]}
     (hp : p ≠ 0) (hdeg : p.natDegree = 0) :

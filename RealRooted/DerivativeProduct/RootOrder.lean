@@ -32,10 +32,8 @@ theorem RootwiseLE.starC {c : ℝ} {p f h : ℝ[X]} (hfh : RootwiseLE f h)
     (n := p.natDegree + f.natDegree)
   · intro q hq hqd
     rw [Poisson.natDegree_starC hp.1 hq, hqd]
-  · intro q r _ _ hqr
-    exact hp.strictInterl_starC hqr
-  · intro a q
-    exact Poisson.starC_C_mul_right c a p q
+  · exact fun q r _ _ hqr => hp.strictInterl_starC hqr
+  · exact fun a q => Poisson.starC_C_mul_right c a p q
 
 /-- A fixed interval-rooted diamond factor preserves coordinatewise root order.
 No positivity or simplicity assumption on the source roots is required. -/
@@ -47,9 +45,7 @@ theorem RootwiseLE.betaProduct_one {p f h : ℝ[X]} (hfh : RootwiseLE f h)
     (n := p.natDegree + f.natDegree)
   · intro q hq hqd
     rw [natDegree_betaProduct_one hp.ne_zero hq, hqd]
-  · intro q r _ _ hqr
-    exact hqr.betaProduct_one hp
-  · intro a q
-    exact betaProduct_C_mul_right 1 a p q
+  · exact fun q r _ _ hqr => hqr.betaProduct_one hp
+  · exact fun a q => betaProduct_C_mul_right 1 a p q
 
 end RealRooted

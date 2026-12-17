@@ -87,8 +87,7 @@ theorem IsRealStableLimit.isComplexStableLimit
     IsComplexStableLimit (complexifyFamily P) := by
   obtain ⟨F, hF, hsum, hconv⟩ := hP
   refine ⟨fun k => complexifyMv (F k), fun k => Or.inr (hF k), ?_, ?_⟩
-  · intro x
-    exact (hsum x).congr fun e => by rw [seriesCoeff_complexifyFamily]
+  · exact fun x => (hsum x).congr fun e => by rw [seriesCoeff_complexifyFamily]
   · change TendstoLocallyUniformly
       (fun k (x : τ ⊕ σ → ℂ) =>
         MvPolynomial.eval x (MvPolynomial.map Complex.ofRealHom (F k)))

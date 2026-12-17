@@ -107,8 +107,7 @@ theorem IntervalRootData.hasPosLeadingCoeff_negOnePow_mul
     HasPosLeadingCoeff (C ((-1 : ℝ) ^ n) * p) := by
   have hprod : 0 < p.roots.prod := by
     apply Multiset.prod_pos
-    intro r hr
-    exact (hp.roots_mem_Ioo r hr).1
+    exact fun r hr => (hp.roots_mem_Ioo r hr).1
   have hcoeff := hp.splits.coeff_zero_eq_leadingCoeff_mul_prod_roots
   rw [coeff_zero_eq_eval_zero, hp.natDegree_eq] at hcoeff
   have hfactor : 0 < (-1 : ℝ) ^ n * p.leadingCoeff := by

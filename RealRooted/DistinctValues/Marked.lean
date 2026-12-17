@@ -150,8 +150,7 @@ private theorem exists_fin_rename {P : MvPolynomial ℕ ℝ} {h : ℕ}
     (hvars : P.vars ⊆ Finset.range h) :
     ∃ Q : MvPolynomial (Fin h) ℝ, MvPolynomial.rename Fin.val Q = P := by
   apply MvPolynomial.exists_rename_eq_of_vars_subset_range P Fin.val Fin.val_injective
-  intro i hi
-  exact ⟨⟨i, Finset.mem_range.mp (hvars hi)⟩, rfl⟩
+  exact fun i hi => ⟨⟨i, Finset.mem_range.mp (hvars hi)⟩, rfl⟩
 
 /-- A step introduces only values below its height when its input uses those values. -/
 theorem vars_step_subset {P : MvPolynomial ℕ ℝ} {h : ℕ}

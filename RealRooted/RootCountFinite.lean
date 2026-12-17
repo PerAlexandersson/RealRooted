@@ -143,8 +143,7 @@ theorem card_filter_interval_eq_one_of_count_eq_one_of_forall_mem_eq
     apply Multiset.filter_congr
     intro z hz
     constructor
-    · intro hzI
-      exact hmem z hz hzI.1 hzI.2
+    · exact fun hzI => hmem z hz hzI.1 hzI.2
     · rintro rfl
       exact ⟨hac, hcb⟩
   rw [hfilter]

@@ -122,8 +122,7 @@ private theorem resolvedChowRow_endpoint_reflection_relations
       simpa [current, last, d, resolvedChowRow] using
         hdirect.rel_get_of_lt (a := current) (b := last) hjlt
   refine ⟨?_, ?_, ?_⟩
-  · intro i hi j hj
-    exact hcross (d i) (hmem i hi) ((d j).reflect n) (hrefmem j hj)
+  · exact fun i hi j hj => hcross (d i) (hmem i hi) ((d j).reflect n) (hrefmem j hj)
   · intro j hj
     exact reciprocalShift_reverses_interl (hdpf 0 (Nat.zero_le n))
       (hdpf j hj) (hddeg 0 (Nat.zero_le n)) (hddeg j hj) (hleft j hj)
@@ -174,8 +173,7 @@ private theorem weightedSum_reflection_relations
     · exact fun j hj => hscaled j (hle hj)
   · rw [hreflectF]
     apply Interl.finsetSum_right_of_nonneg
-    · intro j hj
-      exact Interl.C_mul_left_of_nonneg (hreflectLeft j (hle hj)) (ha j (hle hj))
+    · exact fun j hj => Interl.C_mul_left_of_nonneg (hreflectLeft j (hle hj)) (ha j (hle hj))
     · exact fun j hj => hscaledReflect j (hle hj)
   · rw [hF]
     apply Interl.finsetSum_right_of_nonneg
@@ -191,8 +189,7 @@ private theorem weightedSum_reflection_relations
     · exact fun j hj => hscaledReflect j (hle hj)
   · rw [hreflectF]
     apply Interl.finsetSum_left_of_nonneg
-    · intro j hj
-      exact Interl.C_mul_right_of_nonneg (hreflectRight j (hle hj)) (ha j (hle hj))
+    · exact fun j hj => Interl.C_mul_right_of_nonneg (hreflectRight j (hle hj)) (ha j (hle hj))
     · exact fun j hj => hscaledReflect j (hle hj)
   · rw [hreflectF, hF]
     apply Interl.finsetSum_pairwise_of_nonneg
@@ -237,8 +234,7 @@ private theorem resolvedChowWeightSum_endpoint_pairs
   have hFdeg : F.natDegree ≤ n := by
     dsimp only [F, resolvedChowWeightSum]
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ ?_
-    intro j hj
-    exact (natDegree_C_mul_le (a j) (d j)).trans (hddeg j (by simpa using hj))
+    exact fun j hj => (natDegree_C_mul_le (a j) (d j)).trans (hddeg j (by simpa using hj))
   have hreflectF : F.reflect n =
       ∑ j ∈ Finset.range (n + 1), C (a j) * (d j).reflect n := by
     simpa [F, a, d, resolvedChowWeightSum] using

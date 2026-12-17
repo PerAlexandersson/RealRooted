@@ -146,8 +146,7 @@ private theorem coeff_sumVariables_pow (a b m : ℕ) :
     · simp
     · intro j _ hj
       simp only [Ne.symm hj, false_and, ite_false, zero_mul]
-    · intro h
-      exact (h (mem_range.mpr (by lia))).elim
+    · exact fun h => (h (mem_range.mpr (by lia))).elim
   · rw [ite_eq_right hm]
     apply sum_eq_zero
     intro j hj
@@ -253,8 +252,7 @@ private theorem coeff_diagonalPolynomial (n k : ℕ) (hk : k ≤ n) :
   · rw [coeff_C_mul_X_pow, ite_eq_left rfl]
   · intro j _ hj
     simp only [coeff_C_mul_X_pow, Ne.symm hj, ite_false]
-  · intro hh
-    exact (hh (mem_range.mpr (by lia))).elim
+  · exact fun hh => (hh (mem_range.mpr (by lia))).elim
 
 /-- The balanced diagonal exponential rows are exactly the existing algebraic
 clustering candidates. This discharges their exponential-formula identification. -/

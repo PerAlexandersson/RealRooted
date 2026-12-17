@@ -88,8 +88,7 @@ theorem splits_of_finset_roots_of_natDegree_le_card
   · simp [hp]
   refine splits_of_le_roots_of_natDegree_le_card (s := s.val) ?_ ?_
   · rw [Multiset.le_iff_subset s.nodup]
-    intro x hx
-    exact (mem_roots hp).mpr (hroot x (by simpa using hx))
+    exact fun x hx => (mem_roots hp).mpr (hroot x (by simpa using hx))
   · simpa using hdeg
 
 /-- A polynomial splits as soon as its root count is within one of its degree.

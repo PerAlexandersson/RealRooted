@@ -43,8 +43,7 @@ theorem card_eq_card_mul_card_subtype_of_existsUnique_equiv
       exact Finset.sum_comm
     _ = ∑ _c : C, Fintype.card {x : X // P x} := by
       apply Finset.sum_congr rfl
-      intro c _
-      exact Fintype.card_congr (act c).subtypeEquivOfSubtype
+      exact fun c _ => Fintype.card_congr (act c).subtypeEquivOfSubtype
     _ = Fintype.card C * Fintype.card {x : X // P x} := by simp
 
 end Fintype

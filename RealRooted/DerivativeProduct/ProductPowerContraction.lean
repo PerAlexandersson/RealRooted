@@ -68,8 +68,7 @@ theorem rootDistance_betaProduct_mul_le_of_splits {β : ℝ} (hβ : 0 < β) {p f
       (b := (β + p.natDegree - 1) * p.roots.sum - p.natDegree * f.natDegree)
       hscale ?_ ?_ (IsRealRootedIn.univ_iff.mpr ⟨hf, hfs⟩)
       (IsRealRootedIn.univ_iff.mpr ⟨hh, hhs⟩) rfl hd.symm
-    · intro u v hu hv _ _ huv
-      exact huv.betaProduct hβ hp hu.ne_zero hv.ne_zero hu.splits hv.splits
+    · exact fun u v hu hv _ _ huv => huv.betaProduct hβ hp hu.ne_zero hv.ne_zero hu.splits hv.splits
     · intro u hu hud
       have hs := roots_sum_betaProduct_of_splits hβ hp hu.ne_zero hu.splits
       rw [hud] at hs

@@ -52,8 +52,7 @@ theorem mvRealStable_finsetMonomial {σ : Type*} (A : Finset σ) :
       (MvPolynomial.finsetMonomial A : MvPolynomial σ ℝ) := by
   unfold MvPolynomial.finsetMonomial
   apply MvRealStable.finset_prod
-  intro i hi
-  exact MvRealStable.X i
+  exact fun i hi => MvRealStable.X i
 
 /-- Every Boolean variable-choice sum is multivariate real stable. -/
 theorem booleanVariableChoiceSum_mvRealStable {σ ι : Type*}
@@ -64,8 +63,7 @@ theorem booleanVariableChoiceSum_mvRealStable {σ ι : Type*}
   rw [booleanVariableChoiceSum_eq]
   apply (mvRealStable_finsetMonomial fixed).mul
   apply MvRealStable.finset_prod
-  intro i hi
-  exact MvRealStable.X_add_X (left i) (right i)
+  exact fun i hi => MvRealStable.X_add_X (left i) (right i)
 
 /-- Every real Boolean variable-choice sum has nonnegative coefficients. -/
 theorem booleanVariableChoiceSum_hasNonnegCoeffs {σ ι : Type*}
@@ -77,8 +75,7 @@ theorem booleanVariableChoiceSum_hasNonnegCoeffs {σ ι : Type*}
   apply MvPolynomial.HasNonnegCoeffs.mul
   · unfold MvPolynomial.finsetMonomial
     apply MvPolynomial.HasNonnegCoeffs.prod
-    intro i hi
-    exact MvPolynomial.HasNonnegCoeffs.X i
+    exact fun i hi => MvPolynomial.HasNonnegCoeffs.X i
   · apply MvPolynomial.HasNonnegCoeffs.prod
     intro i hi
     exact (MvPolynomial.HasNonnegCoeffs.X (left i)).add
@@ -136,8 +133,7 @@ theorem weightedBooleanVariableChoiceSum_hasNonnegCoeffs
   apply MvPolynomial.HasNonnegCoeffs.mul
   · unfold MvPolynomial.finsetMonomial
     apply MvPolynomial.HasNonnegCoeffs.prod
-    intro i hi
-    exact MvPolynomial.HasNonnegCoeffs.X i
+    exact fun i hi => MvPolynomial.HasNonnegCoeffs.X i
   · apply MvPolynomial.HasNonnegCoeffs.prod
     intro i hi
     exact ((MvPolynomial.HasNonnegCoeffs.C (hleft i hi)).mul
@@ -264,13 +260,10 @@ theorem weightedBooleanSwapOrbitNormalForm_hasNonnegCoeffs
   apply MvPolynomial.HasNonnegCoeffs.mul
   · apply MvPolynomial.HasNonnegCoeffs.C
     apply Finset.prod_nonneg
-    intro i hi
-    exact add_nonneg (hleft i (by simp [hi])) (hright i (by simp [hi]))
+    exact fun i hi => add_nonneg (hleft i (by simp [hi])) (hright i (by simp [hi]))
   · apply weightedBooleanVariableChoiceSum_hasNonnegCoeffs
-    · intro i hi
-      exact hleft i (by simp [hi])
-    · intro i hi
-      exact hright i (by simp [hi])
+    · exact fun i hi => hleft i (by simp [hi])
+    · exact fun i hi => hright i (by simp [hi])
 
 /-- The weighted Boolean orbit is stable when every inactive scalar factor is
 nonzero and every active linear factor has nonnegative, nontrivial weights. -/
@@ -308,12 +301,9 @@ theorem weightedBooleanSwapOrbitNormalForm_mvRealStable_of_nonneg
     rcases hpos i hiunion with hli | hri
     · exact ne_of_gt (add_pos_of_pos_of_nonneg hli (hright i hiunion))
     · exact ne_of_gt (add_pos_of_nonneg_of_pos (hleft i hiunion) hri)
-  · intro i hi
-    exact hleft i (by simp [hi])
-  · intro i hi
-    exact hright i (by simp [hi])
-  · intro i hi
-    exact hpos i (by simp [hi])
+  · exact fun i hi => hleft i (by simp [hi])
+  · exact fun i hi => hright i (by simp [hi])
+  · exact fun i hi => hpos i (by simp [hi])
 
 /-- With nonnegative pair weights, a weighted Boolean orbit is either zero or
 multivariate real stable.  The zero case occurs when some pair has both

@@ -441,8 +441,7 @@ theorem coefficientNorm_lt_of_shortTailCertificate {k H n : ℕ} (hk : k ≤ 66)
     simpa only [e, differenceRow, Pi.neg_apply, coefficientNorm_neg, shortKernelNorm_eq] using hh
   have htail := sum_euler_tail_bound (shortKernelNorm k) e (shortTailBound k) he hrec
     (by lia : 0 < H + 1) (by lia : H + 1 ≤ n + 1) (by
-      intro l _ hl B
-      exact sum_shortKernelNorm_le (by lia : l ≤ 65) k B)
+      exact fun l _ hl B => sum_shortKernelNorm_le (by lia : l ≤ 65) k B)
   have hpos : (0 : ℚ) < ((H + 1 : ℕ) : ℚ) - shortTailBound k 1 :=
     sub_pos.mpr hchecked.1
   have hb : (∑ i ∈ Ico (H + 1) (n + 1), e i) < (lossRow k H).coeff 0 -

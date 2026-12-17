@@ -304,8 +304,7 @@ private theorem degenerate_identity {g F P Q : ℂ → ℂ} (hg : Differentiable
     intro w hw
     apply IsOpen.is_const_of_deriv_eq_zero Metric.isOpen_ball (convex_ball _ _).isPreconnected
       _ _ hw (Metric.mem_ball_self hδ)
-    · intro v hv
-      exact ((hΦd v).div (hΨd v) (hball v hv)).differentiableAt.differentiableWithinAt
+    · exact fun v hv => ((hΦd v).div (hΨd v) (hball v hv)).differentiableAt.differentiableWithinAt
     · intro v hv
       change deriv (Φ / Ψ) v = 0
       rw [((hΦd v).div (hΨd v) (hball v hv)).deriv]

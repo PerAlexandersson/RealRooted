@@ -598,8 +598,7 @@ theorem forall_realStableOrZero_or_symbol_or_negRight_of_preserves
     · right
       left
       apply algebraicSymbol_realStable_of_orientation_pos hT
-      intro W hW
-      exact (shiftedBoxOrientationValue_pos_iff_of_ne_zero T hne hW₀ hW).1 hpos₀
+      exact fun W hW => (shiftedBoxOrientationValue_pos_iff_of_ne_zero T hne hW₀ hW).1 hpos₀
 
 end BorceaBranden
 end RealRooted

@@ -53,8 +53,7 @@ theorem brandenEvenBinomialImage_ne_zero_and_splits (n : ℕ) :
     brandenEvenBinomialImage n ≠ 0 ∧ (brandenEvenBinomialImage n).Splits := by
   rw [brandenEvenBinomialImage]
   apply brandenBasisWeightedSum_ne_zero_and_splits_of_nonneg_of_exists_pos
-  · intro k hk
-    exact mem_evenBinomialIndices_le hk
+  · exact fun k hk => mem_evenBinomialIndices_le hk
   · intro k _
     positivity
   · refine ⟨0, zero_mem_evenBinomialIndices n, ?_⟩

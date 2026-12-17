@@ -148,8 +148,7 @@ private lemma row_monic_lower_degree (D : Matrix ι ι ℝ) (v : ι → ℝ) (n 
     have htail : (∑ i, C (v i) *
         chebMatrix (D.map C) (fun j => C (v j)) X (n + 1) (some i) none).natDegree ≤ n := by
       apply Polynomial.natDegree_sum_le_of_forall_le
-      intro i _
-      exact (Polynomial.natDegree_C_mul_le _ _).trans (by simpa using ih'.2 i)
+      exact fun i _ => (Polynomial.natDegree_C_mul_le _ _).trans (by simpa using ih'.2 i)
     constructor
     · change (chebMatrix (D.map C) (fun j => C (v j)) X (n + 2) none none).IsMonicOfDegree _
       rw [matrix_column_step]

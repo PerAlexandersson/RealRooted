@@ -181,8 +181,7 @@ theorem coeff_degreeSignFlip_of_lt {n j : ℕ} (p : ℝ[X]) (hj : n < j) :
 theorem natDegree_degreeSignFlip_le (n : ℕ) (p : ℝ[X]) :
     (degreeSignFlip n p).natDegree ≤ n := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro j hj
-  exact coeff_degreeSignFlip_of_lt p hj
+  exact fun j hj => coeff_degreeSignFlip_of_lt p hj
 
 theorem degreeSignFlip_eq_C_mul_comp_neg_X
     (n : ℕ) {p : ℝ[X]} (hpdeg : p.natDegree ≤ n) :

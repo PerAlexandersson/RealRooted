@@ -544,14 +544,12 @@ theorem totalPathWeight_neLattice_eq {R : Type*} [CommRing R] {m N k l : ℕ}
     · intro p _
       rw [Finset.mem_powersetCard]
       exact ⟨Finset.subset_univ _, by rw [eastSetOfWalk_card]; simp; lia⟩
-    · intro p₁ _ p₂ _ hset
-      exact eq_of_heq (eastSetOfWalk_inj_aux p₁ p₂ rfl hset).2
+    · exact fun p₁ _ p₂ _ hset => eq_of_heq (eastSetOfWalk_inj_aux p₁ p₂ rfl hset).2
     · intro S hS
       have hcard : S.card = k - l := (Finset.mem_powersetCard.mp hS).2
       exact ⟨walkOfFinset hk hl hrange.1 S hcard, TauCeti.mem_arrowWalkFinset _ _,
         eastSetOfWalk_walkOfFinset hk hl hrange.1 S hcard⟩
-    · intro p _
-      exact pathWeight_neWeight_eq x y hk hl p
+    · exact fun p _ => pathWeight_neWeight_eq x y hk hl p
   · rw [ite_eq_right hrange]
     refine TauCeti.totalPathWeight_eq_zero_of_isEmpty _ _ ⟨fun p ↦ ?_⟩
     have ⟨hx, hy⟩ := neWalk_coords_le p

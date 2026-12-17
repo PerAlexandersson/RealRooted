@@ -409,8 +409,7 @@ private lemma eventually_eigenvaluesInc_near {m : ℕ}
       ∀ᶠ B : {A : Matrix (Fin m) (Fin m) ℝ // A.IsHermitian} in 𝓝 ⟨M₀, hM₀⟩,
         ∀ j : Fin m, |f B j - f ⟨M₀, hM₀⟩ j| < ε := by
     rw [eventually_all]
-    intro j
-    exact Metric.tendsto_nhds.mp ((continuous_apply j).comp hf_cont).continuousAt ε hε
+    exact fun j => Metric.tendsto_nhds.mp ((continuous_apply j).comp hf_cont).continuousAt ε hε
   rw [Filter.Eventually, nhds_induced] at hsub_nhds
   obtain ⟨U, hU_nhds, hU_sub⟩ := hsub_nhds
   refine Filter.eventually_of_mem hU_nhds fun M hM_mem hM j ↦ ?_

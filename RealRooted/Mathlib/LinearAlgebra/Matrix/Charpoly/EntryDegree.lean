@@ -74,8 +74,7 @@ theorem natDegree_charpoly_coeff_le_of_entry {R : Type*} [CommRing R] {d k : ℕ
     have hcard : Fintype.card s = d - j := by
       simpa using (Finset.mem_powersetCard.mp hs).2
     refine (natDegree_det_le_of_entry_le _ k ?_).trans_eq ?_
-    · intro i l
-      exact hM i l
+    · exact fun i l => hM i l
     · rw [hcard, mul_comm]
   calc
     natDegree ((-1) ^ (d - j) * ∑ s ∈ Finset.univ.powersetCard (d - j),

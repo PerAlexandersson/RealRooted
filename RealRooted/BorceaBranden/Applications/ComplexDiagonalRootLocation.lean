@@ -276,8 +276,7 @@ theorem IsPFMultiplierSequence.roots_im_pos_complexDiagonal
       (natDegree_realDiagonalOperator_le gamma f)
   have hgclose : ∀ j ≤ f.natDegree,
       ‖g.coeff j - f.coeff j‖ < δ := by
-    intro j hj
-    exact hn j (Finset.mem_range.mpr (Nat.lt_succ_iff.mpr hj))
+    exact fun j hj => hn j (Finset.mem_range.mpr (Nat.lt_succ_iff.mpr hj))
   have hgroots : ∀ w ∈ g.roots, 0 < w.im :=
     hopenδ g hgdeg hgclose
   have hshift0 : Tf.comp (X + C ((r : ℂ) * Complex.I)) ≠ 0 :=

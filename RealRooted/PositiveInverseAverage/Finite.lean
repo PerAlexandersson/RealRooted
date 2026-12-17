@@ -212,8 +212,7 @@ theorem exists_isRoot_of_average_eq_zero {w s : ι → ℝ} {a b x : ℝ} {q : �
     ∃ z ∈ Set.Icc (x - b) (x - a), q.IsRoot z := by
   apply exists_zero_of_sum_eq_zero hw hsum
     (t := fun i => x - s i) (f := fun z => q.eval z)
-  · intro i
-    exact ⟨sub_le_sub_left (hs i).2 x, sub_le_sub_left (hs i).1 x⟩
+  · exact fun i => ⟨sub_le_sub_left (hs i).2 x, sub_le_sub_left (hs i).1 x⟩
   · exact q.continuous.continuousOn
   · rwa [← eval_average]
 
@@ -268,8 +267,7 @@ theorem inverse_roots_of_separated {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {
     fun i => exists_isRoot_inverse hw hsum hs (hr i)
   choose z hz using hz
   have hzmono : StrictMono z := by
-    intro i j hij
-    exact ((hz i).1.2.trans_lt (hgap i j hij)).trans_le (hz j).1.1
+    exact fun i j hij => ((hz i).1.2.trans_lt (hgap i j hij)).trans_le (hz j).1.1
   obtain ⟨hqsplit, hqnodup, hqroots⟩ :=
     roots_eq_of_injective hq hqdeg z hzmono.injective (fun i => (hz i).2)
   refine ⟨hqsplit, hqnodup, z, hzmono, hz, ?_⟩
@@ -309,8 +307,7 @@ theorem exists_isRoot_inverse_Ico {w s : ι → ℝ} {a b x : ℝ} {p : ℝ[X]}
     ∃ z ∈ Set.Ico (x - b) (x - a), (inverse w s hsum p).IsRoot z := by
   apply exists_zero_of_sum_eq_zero_Ico hw
     (t := fun i => x - s i) (f := fun z => (inverse w s hsum p).eval z)
-  · intro i
-    exact ⟨sub_le_sub_left (hs i).2 x, sub_le_sub_left (hs i).1 x⟩
+  · exact fun i => ⟨sub_le_sub_left (hs i).2 x, sub_le_sub_left (hs i).1 x⟩
   · exact (inverse w s hsum p).continuous.continuousOn
   · rwa [← eval_average, average_inverse]
   · obtain ⟨k, hkw, hks⟩ := hk
@@ -336,8 +333,7 @@ theorem inverse_roots_Ico {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {n : ℕ}
     fun i => exists_isRoot_inverse_Ico hw hsum hs (hr i) hk
   choose z hz using hz
   have hzmono : StrictMono z := by
-    intro i j hij
-    exact ((hz i).1.2.trans_le (hgap i j hij)).trans_le (hz j).1.1
+    exact fun i j hij => ((hz i).1.2.trans_le (hgap i j hij)).trans_le (hz j).1.1
   obtain ⟨hqsplit, hqnodup, hqroots⟩ :=
     roots_eq_of_injective hq hqdeg z hzmono.injective (fun i => (hz i).2)
   exact ⟨hqsplit, hqnodup, z, hzmono, hqroots, fun i => (hz i).1⟩
@@ -374,8 +370,7 @@ theorem inverse_roots {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {n : ℕ}
       simp only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin, hdegree]
     rw [inverse_eq_taylor hsum hsactive]
     refine ⟨hsplit.comp_X_add_C a, fun i => r i - a, ?_, ?_, ?_⟩
-    · intro i j hij
-      exact sub_le_sub_right (hmono hij) a
+    · exact fun i j hij => sub_le_sub_right (hmono hij) a
     · rw [taylor_apply]
       simpa [← hr, Function.comp_def] using (roots_comp_C_mul_X_add_C p 1 a isUnit_one).symm
     · have hpos : ∃ i, 0 < w i := by
@@ -384,8 +379,7 @@ theorem inverse_roots {w s : ι → ℝ} {a b : ℝ} {p : ℝ[X]} {n : ℕ}
         linarith
       obtain ⟨i, hi⟩ := hpos
       have hab : a ≤ b := (hsactive i hi.ne').symm ▸ (hs i).2
-      intro j
-      exact ⟨sub_le_sub_left hab (r j), le_rfl⟩
+      exact fun j => ⟨sub_le_sub_left hab (r j), le_rfl⟩
 
 /-- Vanishing averages at separated sites select distinct ordered roots, including the
 point-mass boundary case. No degree assumption is needed for this selection lemma. -/
@@ -403,8 +397,7 @@ theorem exists_ordered_roots_of_average {w s : ι → ℝ} {a b : ℝ} {q : ℝ[
       simpa only [inverse_average] using exists_isRoot_inverse_Ico hw hsum hs (hr i) hk
     choose z hz using hz
     refine ⟨z, ?_, fun i => ⟨⟨(hz i).1.1, (hz i).1.2.le⟩, (hz i).2⟩⟩
-    intro i j hij
-    exact ((hz i).1.2.trans_le (hgap i j hij)).trans_le (hz j).1.1
+    exact fun i j hij => ((hz i).1.2.trans_le (hgap i j hij)).trans_le (hz j).1.1
   · have hsactive : ∀ i, w i ≠ 0 → s i = a := by
       intro i hi
       have hwi : 0 < w i := lt_of_le_of_ne (hw i) (Ne.symm hi)

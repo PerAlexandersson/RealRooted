@@ -436,11 +436,9 @@ private lemma terminalEdges_isSimplicialCliqueOn (n : ℕ) :
     have hef : conflictGraph.Adj e f := (mem_filter.mp hf'.1).2
     have heg : conflictGraph.Adj e g := (mem_filter.mp hg'.1).2
     have hfn : n ∉ f.endpoints := by
-      intro h
-      exact hf'.2 (mem_filter.mpr ⟨(mem_filter.mp hf'.1).1, h⟩)
+      exact fun h => hf'.2 (mem_filter.mpr ⟨(mem_filter.mp hf'.1).1, h⟩)
     have hgn : n ∉ g.endpoints := by
-      intro h
-      exact hg'.2 (mem_filter.mpr ⟨(mem_filter.mp hg'.1).1, h⟩)
+      exact fun h => hg'.2 (mem_filter.mpr ⟨(mem_filter.mp hg'.1).1, h⟩)
     cases e <;> cases f <;> cases g <;>
       simp only [short_mem_terminalEdges, long_mem_terminalEdges] at he <;>
       simp only [conflictGraph_adj_short_short, conflictGraph_adj_short_long,

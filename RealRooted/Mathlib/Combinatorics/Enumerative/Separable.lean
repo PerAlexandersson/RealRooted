@@ -748,10 +748,8 @@ private theorem card_skew_fibre_eq {n k : ℕ} (hk : k ≤ n - 1) :
     have := descentCount_le σ
     rw [descentCount_complement, hdes]
     lia
-  · intro σ _
-    exact complement_complement σ
-  · intro σ _
-    exact complement_complement σ
+  · exact fun σ _ => complement_complement σ
+  · exact fun σ _ => complement_complement σ
 
 /-- The skew-indecomposable enumerator is the coefficient reversal, by complementation, of the
 sum-indecomposable enumerator, of degree `n - 1`. -/

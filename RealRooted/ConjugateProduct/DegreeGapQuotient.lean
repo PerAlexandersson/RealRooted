@@ -97,8 +97,7 @@ theorem norm_leading_quotient_sub_one_lt {A B : ℂ[X]} (hA : A ≠ 0) (hB : B �
     simp only [he, zero_div, zero_sub, norm_neg, norm_one] at ha
     linarith
   have hBz : B.eval z ≠ 0 := by
-    intro he
-    exact hAz (by rw [hroot, he, mul_zero])
+    exact fun he => hAz (by rw [hroot, he, mul_zero])
   have hpow : z ^ A.natDegree = z ^ B.natDegree * z ^ (A.natDegree - B.natDegree) := by
     rw [← pow_add, Nat.add_sub_of_le hdeg]
   have he : ((A.leadingCoeff / B.leadingCoeff) *

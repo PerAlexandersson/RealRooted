@@ -216,8 +216,7 @@ finite coefficient-system theorem, including the no-zero and one-zero cases. -/
       · simp
       · intro j _ hj
         have hjk : (k : ℕ) ≠ (j : ℕ) := by
-          intro heq
-          exact hj (Subtype.ext heq.symm)
+          exact fun heq => hj (Subtype.ext heq.symm)
         simp [hjk]
       · simp
     map_add' p q := by ext n; simp
@@ -239,8 +238,7 @@ noncomputable def twoDiagonalBasis (a b : ℕ → K) (E : Finset ℕ)
 theorem twoDiagonalDegree_iff_of_one_zero {a b : ℕ → K} {u n : ℕ}
     (hb : ∀ k, b k = 0 ↔ k = u) : TwoDiagonalDegree a b n ↔ n = u := by
   constructor
-  · intro hn
-    exact (hb n).mp hn.1
+  · exact fun hn => (hb n).mp hn.1
   · intro hn
     subst n
     refine ⟨(hb u).mpr rfl, ?_⟩
@@ -328,8 +326,7 @@ theorem twoDiagonalDegree_iff_of_previous_zero {a b : ℕ → K} {ℓ n : ℕ}
     (hprev : ∀ k < n, b k = 0 → k ≤ ℓ) :
     TwoDiagonalDegree a b n ↔ ∏ k ∈ Finset.Ico ℓ n, a k = 0 := by
   constructor
-  · intro h
-    exact h.2 ℓ hℓn hℓ
+  · exact fun h => h.2 ℓ hℓn hℓ
   · intro hprod
     refine ⟨hn, ?_⟩
     intro k hkn hk

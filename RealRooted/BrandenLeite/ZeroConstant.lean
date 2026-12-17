@@ -124,8 +124,7 @@ theorem exists_pf_pos_zero_approximation_of_pf
       simpa [ε] using
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
     refine ⟨a, ?_, ?_, ?_⟩
-    · intro k
-      exact (IsPFPolynomial.of_C_nonneg (hεpos k).le).to_sequence
+    · exact fun k => (IsPFPolynomial.of_C_nonneg (hεpos k).le).to_sequence
     · intro k
       simpa [a] using hεpos k
     · intro n

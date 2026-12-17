@@ -77,8 +77,7 @@ theorem nonreal_pair_of_root {s u v : ℝ} (hs : 0 < s) (hv : v ≠ s) (n : ℕ)
         simpa only [p, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using he
   have hsub : T.val ≤ p.roots := by
     rw [Multiset.le_iff_subset T.nodup]
-    intro w hw
-    exact (mem_roots hp0).2 (hTroot w hw)
+    exact fun w hw => (mem_roots hp0).2 (hTroot w hw)
   have hreal := le_card_real_roots hs hv u n
   have hdegree := card_roots' p
   have heq : T.val = p.roots := by

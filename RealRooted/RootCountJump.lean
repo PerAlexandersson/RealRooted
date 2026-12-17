@@ -222,10 +222,8 @@ theorem card_filter_lt_add_card_filter_Ioo_eq_card_filter_lt_of_not_mem
     apply Multiset.filter_congr
     intro r hr
     constructor
-    · intro h
-      exact lt_of_le_of_ne h.1 fun h_eq => ha (by simpa [h_eq] using hr)
-    · intro h
-      exact ⟨le_of_lt h, lt_of_lt_of_le h hab⟩
+    · exact fun h => lt_of_le_of_ne h.1 fun h_eq => ha (by simpa [h_eq] using hr)
+    · exact fun h => ⟨le_of_lt h, lt_of_lt_of_le h hab⟩
   have hgt_eq :
       (s.filter (· < b)).filter (a < ·) =
         s.filter (fun r => a < r ∧ r < b) := by
@@ -382,10 +380,8 @@ theorem card_roots_filter_gt_sub_eq_one_add_of_left_unique_simple_root_Ioc
         (g.roots.filter (b < ·)).card) := by
   refine card_roots_filter_gt_sub_eq_one_add_of_left_simple_root_Ioc
     hf hac hcb hcount ?_ ?_
-  · intro z haz hzb hzc hfz
-    exact hzc (hunique z haz hzb (Or.inl hfz))
-  · intro z haz hzb hgz
-    exact hg_not ((hunique z haz hzb (Or.inr hgz)) ▸ hgz)
+  · exact fun z haz hzb hzc hfz => hzc (hunique z haz hzb (Or.inl hfz))
+  · exact fun z haz hzb hgz => hg_not ((hunique z haz hzb (Or.inr hgz)) ▸ hgz)
 
 /-- If the unique combined root in `(a, b]` is a simple root of the right
 polynomial, then the strict-upper count difference decreases by one across the
@@ -402,10 +398,8 @@ theorem card_roots_filter_gt_sub_eq_neg_one_add_of_right_unique_simple_root_Ioc
         (g.roots.filter (b < ·)).card) := by
   refine card_roots_filter_gt_sub_eq_neg_one_add_of_right_simple_root_Ioc
     hg hac hcb hcount ?_ ?_
-  · intro z haz hzb hfz
-    exact hf_not ((hunique z haz hzb (Or.inl hfz)) ▸ hfz)
-  · intro z haz hzb hzc hgz
-    exact hzc (hunique z haz hzb (Or.inr hgz))
+  · exact fun z haz hzb hfz => hf_not ((hunique z haz hzb (Or.inl hfz)) ▸ hfz)
+  · exact fun z haz hzb hzc hgz => hzc (hunique z haz hzb (Or.inr hgz))
 
 /-- A least combined root above `a`, together with a root-free half-open gap
 `(c, b]`, is the unique combined root in `(a, b]`. -/
@@ -713,11 +707,9 @@ theorem eval_mul_eval_neg_of_odd_card_roots_filter_Ioo
     (ha : ¬ p.IsRoot a) (hb : ¬ p.IsRoot b) :
     p.eval a * p.eval b < 0 := by
   have hpa : p.eval a ≠ 0 := by
-    intro h
-    exact ha (by simpa [Polynomial.IsRoot.def] using h)
+    exact fun h => ha (by simpa [Polynomial.IsRoot.def] using h)
   have hpb : p.eval b ≠ 0 := by
-    intro h
-    exact hb (by simpa [Polynomial.IsRoot.def] using h)
+    exact fun h => hb (by simpa [Polynomial.IsRoot.def] using h)
   have hprod_ne : p.eval a * p.eval b ≠ 0 := mul_ne_zero hpa hpb
   have hnot_pos : ¬ 0 < p.eval a * p.eval b := by
     intro hpos

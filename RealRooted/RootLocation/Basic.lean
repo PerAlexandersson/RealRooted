@@ -53,8 +53,7 @@ protected theorem mem_of_isRoot (h : IsRealRootedIn S p) {r : ℝ} (hr : p.IsRoo
 /-- Rooted-in-`S` unfolded: nonzero, splitting, and every root lies in `S`. -/
 theorem iff_isRoot : IsRealRootedIn S p ↔ p ≠ 0 ∧ p.Splits ∧ ∀ r, p.IsRoot r → r ∈ S := by
   refine ⟨fun h => ⟨h.1, h.2.1, fun r hr => h.mem_of_isRoot hr⟩, fun h => ⟨h.1, h.2.1, ?_⟩⟩
-  intro r hr
-  exact h.2.2 r ((mem_roots h.1).1 hr)
+  exact fun r hr => h.2.2 r ((mem_roots h.1).1 hr)
 
 /-- Rooted-in-`S` unfolded with the root set: nonzero, splitting, and `p.rootSet ℝ ⊆ S`. -/
 theorem iff_rootSet_subset : IsRealRootedIn S p ↔ p ≠ 0 ∧ p.Splits ∧ p.rootSet ℝ ⊆ S := by

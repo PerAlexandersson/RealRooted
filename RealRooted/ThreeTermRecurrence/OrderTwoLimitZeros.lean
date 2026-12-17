@@ -46,8 +46,7 @@ theorem exists_ball_analytic_square_root {D : ℂ → ℂ} {z₀ : ℂ}
   have hd₀ : d₀ ≠ 0 := fun heq => hD0 (by simpa [heq] using hd₀sq.symm)
   let d : ℂ → ℂ := fun z => d₀ * exp (log (D z / D z₀) / 2)
   refine ⟨ρ, hρ, d, ?_, ?_, ?_⟩
-  · intro z hz
-    exact analyticAt_const.mul (((han z hz).div_const).cexp')
+  · exact fun z hz => analyticAt_const.mul (((han z hz).div_const).cexp')
   · intro z hz
     have hlog : (2 : ℂ) * (log (D z / D z₀) / 2) =
         log (D z / D z₀) := by ring
@@ -373,8 +372,7 @@ theorem isLimitOfZeros_chebyshev_two_step {A B : ℂ → ℂ} {W : ℕ → ℂ �
   have hBz : B z ≠ 0 := hBball hzρ
   obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (-B z) (by norm_num : 0 < 2)
   have hu0 : u ≠ 0 := by
-    intro heq
-    exact hBz (by simpa [heq] using hu.symm)
+    exact fun heq => hBz (by simpa [heq] using hu.symm)
   let c : ℂ :=
     (Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) : ℂ)
   have hqparam : A z ^ 2 = -4 * B z * c ^ 2 := by

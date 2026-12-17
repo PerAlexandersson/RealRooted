@@ -81,8 +81,7 @@ theorem LeftRootCountBranch.translated_rightFamily_splits_of_natDegree_eq
     have hGnn : HasNonnegCoeffs ((-g).comp (X + C r)) := by
       refine hasNonnegCoeffs_comp_X_add_C_of_roots_le
         hpair.right_pos hpair.right_splits ?_
-      intro t ht
-      exact hroots.2 t (by simpa [Polynomial.roots_neg] using ht)
+      exact fun t ht => hroots.2 t (by simpa [Polynomial.roots_neg] using ht)
     have hdeg_pos :
         (-g).natDegree = (deleteRootFactor f r).natDegree + 1 := by
       simpa [Polynomial.natDegree_neg] using hdelete_deg.symm
@@ -94,8 +93,7 @@ theorem LeftRootCountBranch.translated_rightFamily_splits_of_natDegree_eq
         HasNonnegCoeffs ((-(deleteRootFactor f r)).comp (X + C r)) := by
       refine hasNonnegCoeffs_comp_X_add_C_of_roots_le
         hpair.left_pos hpair.left_splits ?_
-      intro t ht
-      exact hroots.1 t (by simpa [Polynomial.roots_neg] using ht)
+      exact fun t ht => hroots.1 t (by simpa [Polynomial.roots_neg] using ht)
     have hgnn : HasNonnegCoeffs (g.comp (X + C r)) :=
       hasNonnegCoeffs_comp_X_add_C_of_roots_le
         hpair.right_pos hpair.right_splits hroots.2
@@ -133,8 +131,7 @@ theorem LeftRootCountBranch.translated_rightFamily_splits_of_natDegree_eq_succ
     have hGnn : HasNonnegCoeffs ((-g).comp (X + C r)) := by
       refine hasNonnegCoeffs_comp_X_add_C_of_roots_le
         hpair.right_pos hpair.right_splits ?_
-      intro t ht
-      exact hroots.2 t (by simpa [Polynomial.roots_neg] using ht)
+      exact fun t ht => hroots.2 t (by simpa [Polynomial.roots_neg] using ht)
     have hdeg_pos :
         (deleteRootFactor f r).natDegree = (-g).natDegree := by
       simpa [Polynomial.natDegree_neg] using hdelete_deg
@@ -146,8 +143,7 @@ theorem LeftRootCountBranch.translated_rightFamily_splits_of_natDegree_eq_succ
         HasNonnegCoeffs ((-(deleteRootFactor f r)).comp (X + C r)) := by
       refine hasNonnegCoeffs_comp_X_add_C_of_roots_le
         hpair.left_pos hpair.left_splits ?_
-      intro t ht
-      exact hroots.1 t (by simpa [Polynomial.roots_neg] using ht)
+      exact fun t ht => hroots.1 t (by simpa [Polynomial.roots_neg] using ht)
     have hgnn : HasNonnegCoeffs (g.comp (X + C r)) :=
       hasNonnegCoeffs_comp_X_add_C_of_roots_le
         hpair.right_pos hpair.right_splits hroots.2

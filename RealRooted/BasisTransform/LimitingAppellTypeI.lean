@@ -71,8 +71,7 @@ theorem isPFPolynomial_productPolynomial {d : ℕ → ℝ}
   rw [← Multiset.map_univ_comp_coe, Finset.prod_map_val]
   apply IsPFPolynomial.of_realRooted_nonneg
   · apply Polynomial.coeff_prod_one_add_C_mul_X_nonneg
-    intro x hx
-    exact mul_nonneg (sq_nonneg _) (hnonneg x Multiset.coe_mem)
+    exact fun x hx => mul_nonneg (sq_nonneg _) (hnonneg x Multiset.coe_mem)
   · exact Polynomial.splits_prod_one_add_C_mul_X _ _
 
 /-- The coefficient of the reversed rescaled row is the corresponding

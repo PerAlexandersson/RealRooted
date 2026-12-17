@@ -100,8 +100,7 @@ theorem isPFPolynomial_and_interl_of_forall_differential_images
             (jensenDifferentialTest (cap n) h) := by
     apply (PreservesOrderedPFUpTo.iff_jensenDifferentialTests
       (cap n) h k).mp
-    intro p hp _
-    exact hpres p hp
+    exact fun p hp _ => hpres p hp
   have hscale_pos (n : ℕ) : 0 < (cap n : ℝ)⁻¹ :=
     inv_pos.mpr (by exact_mod_cast hcap_pos n)
   have hhpf (n : ℕ) :

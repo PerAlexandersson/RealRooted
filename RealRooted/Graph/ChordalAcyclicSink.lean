@@ -88,8 +88,7 @@ theorem relabel_isSink_iff
     (O : Orientation G) (e : G ≃g H) (x : V) :
     (O.relabel e).IsSink (e x) ↔ O.IsSink x := by
   constructor
-  · intro hsink y hxy
-    exact hsink (e y) ((relabel_directed_iff O e x y).2 hxy)
+  · exact fun hsink y hxy => hsink (e y) ((relabel_directed_iff O e x y).2 hxy)
   · intro hsink y hxy
     obtain ⟨y, rfl⟩ := e.toEquiv.surjective y
     exact hsink y ((relabel_directed_iff O e x y).1 hxy)
@@ -450,8 +449,7 @@ def extendOrientation {m : ℕ}
     refine Fin.lastCases ?_ (fun x ↦ ?_) u
     · intro v
       refine Fin.lastCases ?_ (fun y ↦ ?_) v
-      · intro huv
-        exact False.elim ((P.graph.ne_of_adj huv) rfl)
+      · exact fun huv => False.elim ((P.graph.ne_of_adj huv) rfl)
       · intro huv
         have hyK : y ∈ P.lastEarlierNeighbors :=
           (P.mem_lastEarlierNeighbors_iff y).mpr huv.symm
@@ -891,10 +889,8 @@ theorem extendOrientation_isSink_prefix {m : ℕ}
         ((P.extendOrientation_directed_to_last O cut x).2 hx)
   · rintro ⟨hsink, hxLower⟩ v
     refine Fin.lastCases ?_ (fun y ↦ ?_) v
-    · intro hxlast
-      exact hxLower ((P.extendOrientation_directed_to_last O cut x).1 hxlast)
-    · intro hxy
-      exact hsink y ((P.extendOrientation_directed_prefix O cut x y).1 hxy)
+    · exact fun hxlast => hxLower ((P.extendOrientation_directed_to_last O cut x).1 hxlast)
+    · exact fun hxy => hsink y ((P.extendOrientation_directed_prefix O cut x y).1 hxy)
 
 /-- The inserted final vertex is a sink exactly for the full cut. -/
 theorem extendOrientation_isSink_last {m : ℕ}
@@ -924,11 +920,9 @@ theorem not_isSink_of_mem_properCut {m : ℕ}
     (hproper : cut.lower ≠ P.lastEarlierNeighbors)
     {x : Fin m} (hx : x ∈ cut.lower) : ¬O.IsSink x := by
   have hnsubset : ¬P.lastEarlierNeighbors ⊆ cut.lower := by
-    intro hsubset
-    exact hproper (Finset.Subset.antisymm cut.lower_subset hsubset)
+    exact fun hsubset => hproper (Finset.Subset.antisymm cut.lower_subset hsubset)
   obtain ⟨y, hyK, hyLower⟩ := Finset.not_subset.mp hnsubset
-  intro hsink
-  exact hsink y (cut.directed_across hx hyK hyLower)
+  exact fun hsink => hsink y (cut.directed_across hx hyK hyLower)
 
 /-- A proper cut preserves the prefix sink set. -/
 theorem extendOrientation_sinks_of_properCut {m : ℕ}

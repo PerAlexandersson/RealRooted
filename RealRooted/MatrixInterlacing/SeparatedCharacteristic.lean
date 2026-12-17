@@ -408,10 +408,8 @@ theorem PreservesInterlacingSeq0.separatedCharacteristicMatrix_shift
     PreservesInterlacingSeq0 (h + m)
       (RealRooted.separatedCharacteristicMatrix (fun i ↦ a i - ρ) (fun j ↦ b j - ρ)) := by
   apply PreservesInterlacingSeq0.separatedCharacteristicMatrix
-  · intro i
-    exact sub_nonneg.mpr (ha i)
-  · intro j
-    exact sub_nonpos.mpr (hb j)
+  · exact fun i => sub_nonneg.mpr (ha i)
+  · exact fun j => sub_nonpos.mpr (hb j)
 
 /-- The row-major action of the separated-characteristic matrix agrees with
 ordinary matrix-vector multiplication. -/

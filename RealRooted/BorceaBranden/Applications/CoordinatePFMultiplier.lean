@@ -201,8 +201,7 @@ theorem algebraicSymbol_coordinateDiagonalOperatorDegreeBox
     sum_coordinateSymbolFactor_eq_coordinateJensenSymbol d gamma q κ hκ, mul_comm]
   congr 1
   apply Finset.prod_congr rfl
-  intro i hi
-  exact sum_coordinateSymbolFactor_eq_add_pow gamma q κ i (Finset.ne_of_mem_erase hi)
+  exact fun i hi => sum_coordinateSymbolFactor_eq_add_pow gamma q κ i (Finset.ne_of_mem_erase hi)
 
 /-- The padded Jensen symbol is a renamed complexified homogenization. -/
 theorem coordinateJensenSymbol_eq_rename_complexifyMv_homogenize

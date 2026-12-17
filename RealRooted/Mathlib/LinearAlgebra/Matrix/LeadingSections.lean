@@ -66,8 +66,7 @@ theorem IsLowerTriangular.leading_submatrix_mul [NonUnitalNonAssocSemiring R]
       A.submatrix Fin.castSucc Fin.castSucc *
         B.submatrix Fin.castSucc Fin.castSucc := by
   apply leading_submatrix_mul_of_upperRight_eq_zero
-  intro i
-  exact hA i.castSucc_lt_last
+  exact fun i => hA i.castSucc_lt_last
 
 /-- Leading sections of the inverse of an invertible lower triangular matrix
 are inverses of its leading sections. -/
@@ -77,8 +76,7 @@ theorem IsLowerTriangular.leading_submatrix_inv [CommRing R]
     (A.submatrix Fin.castSucc Fin.castSucc)⁻¹ =
       A⁻¹.submatrix Fin.castSucc Fin.castSucc := by
   apply leading_submatrix_inv_of_upperRight_eq_zero A hdet
-  intro i
-  exact hA i.castSucc_lt_last
+  exact fun i => hA i.castSucc_lt_last
 
 /-- Left multiplication by the inverse of a lower triangular matrix commutes
 with taking leading sections. -/

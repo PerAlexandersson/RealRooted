@@ -150,8 +150,7 @@ theorem shiftedRationalRodRows_pf_and_interl
   · intro n
     simpa [shiftedRationalRodRow] using
       (hpf n).comp_C_mul_X_add_C (a := 1) (d := γ) zero_lt_one hγ
-  · intro n
-    exact (Interl.comp_X_add_C_iff γ).2 (hstrictInterl n)
+  · exact fun n => (Interl.comp_X_add_C_iff γ).2 (hstrictInterl n)
 
 /-- The translated one-monomer specialization. -/
 def shiftedMonomerRodRow (b c : ℝ) (r : ℕ) (xs : List ℝ)

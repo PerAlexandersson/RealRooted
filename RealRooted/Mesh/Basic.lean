@@ -295,8 +295,7 @@ theorem C_mul_iff (p : ℝ[X]) (α : ℝ) {c : ℝ} (hc : c ≠ 0) :
     by_cases hp0 : p = 0
     · simp [hp0]
     · exact h.1.of_dvd (mul_ne_zero (C_ne_zero.mpr hc) hp0) (dvd_mul_left p (C c))
-  · intro h
-    exact ⟨h.1.C_mul c, h.2⟩
+  · exact fun h => ⟨h.1.C_mul c, h.2⟩
 
 /-- Positive scaling of the variable divides the mesh parameter by the scale. -/
 theorem comp_C_mul_X {p : ℝ[X]} {α a : ℝ} (h : p.MeshGE α) (ha : 0 < a) :

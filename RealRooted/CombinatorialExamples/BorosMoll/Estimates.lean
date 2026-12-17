@@ -1941,8 +1941,7 @@ private theorem gauss_bound (n : ℕ) (hn : 2 ≤ n) (U : Finset ℝ) (hcard : U
     simpa [h] using Jpoly_eval_one n
   have hle : U.val ≤ (Jpoly n).roots := by
     rw [Multiset.le_iff_subset U.nodup]
-    intro v hv
-    exact (mem_roots hJ0).2 (hU v hv).2.2.1
+    exact fun v hv => (mem_roots hJ0).2 (hU v hv).2.2.1
   have hcardr : (Jpoly n).roots.card = (Jpoly n).natDegree := by
     refine le_antisymm (card_roots' _) ?_
     have h := Multiset.card_le_card hle

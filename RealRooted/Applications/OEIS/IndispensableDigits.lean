@@ -69,8 +69,7 @@ private lemma rows_data : RealRooted.HaglundZhang.RowData rows := by
     rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> exact Or.inr rfl
   · intro i j hij
     rwa [rows_threshold, rows_threshold]
-  · intro i j _ _ _
-    exact rows_marker j
+  · exact fun i j _ _ _ => rows_marker j
 
 private lemma matrix_action (v : State) :
     RealRooted.matPolyAction

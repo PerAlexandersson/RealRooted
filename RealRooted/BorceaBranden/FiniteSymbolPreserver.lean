@@ -64,8 +64,7 @@ theorem finiteSymbol_preserves_stability
   have hQStableOrZero : Q = 0 ∨ MvUpperHalfPlaneStable Q := by
     unfold Q
     apply hThreeBlock.contractMappedVariablePairs_zero_or_of_degreeOf_le_one
-    intro i _hi
-    exact hPairedDegree i
+    exact fun i _hi => hPairedDegree i
   have hQDegree (k : sigma ⊕ sigma) :
       Q.degreeOf (Sum.inr k) ≤ 1 := by
     unfold Q

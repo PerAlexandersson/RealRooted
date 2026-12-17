@@ -214,8 +214,7 @@ theorem natDegree_polynomial {n m : ℕ} (hm : m ≠ 0) (hn : m ≤ n + 1) :
     (polynomial n m).natDegree = n + 1 - m := by
   apply natDegree_eq_of_le_of_coeff_ne_zero
   · rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
-    exact coeff_polynomial_eq_zero hm (by lia)
+    exact fun k hk => coeff_polynomial_eq_zero hm (by lia)
   · exact (coeff_polynomial_pos hm (by lia : n + 1 - m + m ≤ n + 1)).ne'
 
 /-- The first Hoggatt family consists of powers of `X + 1`. -/

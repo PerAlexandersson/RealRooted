@@ -124,8 +124,7 @@ one. -/
 /-- A subword of a constant snake word is constant. -/
 theorem IsConstant.of_subset {u w : SnakeWord} (h : w.IsConstant) (hsub : u ⊆ w) :
     u.IsConstant := by
-  intro a ha b hb
-  exact h a (hsub ha) b (hsub hb)
+  exact fun a ha b hb => h a (hsub ha) b (hsub hb)
 
 /-- Taking a prefix preserves constant snake words. -/
 theorem IsConstant.takePrefix {w : SnakeWord} (h : w.IsConstant) (k : ℕ) :
@@ -221,8 +220,7 @@ theorem changeIndices_eq_nil_of_isConstant {w : SnakeWord}
     (h : w.IsConstant) :
     w.changeIndices = [] := by
   rw [List.eq_nil_iff_forall_not_mem]
-  intro k hk
-  exact not_isConstant_of_mem_changeIndices hk h
+  exact fun k hk => not_isConstant_of_mem_changeIndices hk h
 
 /-- If there are no final-letter change indices, the word is constant. -/
 theorem isConstant_of_changeIndices_eq_nil {w : SnakeWord}
@@ -350,8 +348,7 @@ theorem exists_eq_replicate_of_isConstant
   rcases List.exists_mem_of_length_pos (by linarith : 0 < w.length) with ⟨a, ha⟩
   refine ⟨a, ?_⟩
   rw [List.eq_replicate_length]
-  intro b hb
-  exact h b hb a ha
+  exact fun b hb => h b hb a ha
 
 /-- The last-change index is one of the change indices. -/
 theorem IsLastChangeIndex.mem_changeIndices {w : SnakeWord} {k : ℕ}

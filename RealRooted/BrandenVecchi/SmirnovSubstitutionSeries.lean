@@ -622,8 +622,7 @@ theorem coeff_smirnovSubstitutionSeries_signedRunSeries
   rw [coeff_smirnovSubstitutionSeries,
     signedSmirnovSubstitutionCoeff]
   apply Finset.sum_congr rfl
-  intro k hk
-  exact coeff_smirnovSubstitutionFixed_signedRunSeries weight n k
+  exact fun k hk => coeff_smirnovSubstitutionFixed_signedRunSeries weight n k
 
 /-- Product identity after substituting the signed positive/negative run
 factors. -/

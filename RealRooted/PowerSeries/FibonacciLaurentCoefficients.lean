@@ -253,8 +253,7 @@ theorem coeff_coeff_generatingFunction (h : ℝ) {N : ℕ} (hN : N ≠ 0) (k : �
         (1 / (m : ℝ)) * (m.choose (N - m) : ℝ) * h ^ (m - (N - m)) *
           ((N - m).choose k : ℝ) * (m.choose (k + 1) : ℝ) := by
     apply Finset.sum_congr rfl
-    intro m _
-    exact coeff_logarithmTerm h N m k
+    exact fun m _ => coeff_logarithmTerm h N m k
   rw [he, ← Finset.sum_range_reflect]
   simp only [Nat.add_sub_cancel]
   have ht (j : ℕ) (hj : j ∈ Finset.range (N + 1)) :

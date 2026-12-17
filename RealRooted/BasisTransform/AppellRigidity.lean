@@ -111,8 +111,7 @@ private theorem coeff_basisTransform_add_pow
         (k.choose j : ℝ) * r ^ (k - j) * (P j).coeff (k - m) := by
   rw [basisTransform_add_pow, finsetSum_coeff]
   have hsubset : Icc (k - m) k ⊆ range (k + 1) := by
-    intro j hj
-    exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hj).2)
+    exact fun j hj => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hj).2)
   rw [← Finset.sum_subset hsubset]
   · apply Finset.sum_congr rfl
     intro j hj
@@ -180,8 +179,7 @@ private theorem coeff_taylor_sub_one {G : ℝ[X]} {k : ℕ} (hk : 1 ≤ k)
       G.coeff (k - 1) - k * r * G.coeff k := by
   rw [coeff_taylor_eq_sum_range_of_natDegree_le G (-r) (k - 1) k hG]
   have hsubset : Icc (k - 1) k ⊆ range (k + 1) := by
-    intro i hi
-    exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
+    exact fun i hi => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
   rw [← Finset.sum_subset hsubset]
   · have hks : k - 1 + 1 = k := Nat.sub_add_cancel hk
     rw [← hks, Finset.sum_Icc_succ_top (by lia)]
@@ -207,8 +205,7 @@ private theorem coeff_taylor_sub_two {G : ℝ[X]} {k : ℕ} (hk : 2 ≤ k)
         (k.choose 2 : ℝ) * r ^ 2 * G.coeff k := by
   rw [coeff_taylor_eq_sum_range_of_natDegree_le G (-r) (k - 2) k hG]
   have hsubset : Icc (k - 2) k ⊆ range (k + 1) := by
-    intro i hi
-    exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
+    exact fun i hi => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
   rw [← Finset.sum_subset hsubset]
   · have hks : k - 1 + 1 = k := Nat.sub_add_cancel (by lia)
     have hks' : k - 2 + 1 = k - 1 := by lia
@@ -382,8 +379,7 @@ theorem coeff_eq_sum_descFactorial_of_isAppellExpansion
         (n.descFactorial k : ℝ) * (Q k).coeff (k - j) := by
   rw [hPQ n, finsetSum_coeff]
   have hsubset : Icc j n ⊆ range (n + 1) := by
-    intro k hk
-    exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hk).2)
+    exact fun k hk => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hk).2)
   rw [← Finset.sum_subset hsubset]
   · apply Finset.sum_congr rfl
     intro k hk
@@ -490,8 +486,7 @@ theorem exists_diagonalPolynomial_of_isAppellExpansion
   refine ⟨appellDiagonalPolynomial Q j,
     appellDiagonalPolynomial_natDegree_le Q j,
     descPochhammer_dvd_appellDiagonalPolynomial Q j, ?_⟩
-  intro n hn
-  exact coeff_eq_eval_appellDiagonalPolynomial hPQ hQ hn
+  exact fun n hn => coeff_eq_eval_appellDiagonalPolynomial hPQ hQ hn
 
 /-- Explicit coefficient formula after the half-degree bound truncates the
 locally finite differential expansion. -/

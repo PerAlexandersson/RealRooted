@@ -142,8 +142,7 @@ theorem exists_shiftedLegendreReal_sign_grid (k : ℕ) :
     rw [← Fin.insertNth_last' 1 s]
     apply (Fin.strictMono_insertNth_iff (Fin.last (k + 1)) 1 s).mpr
     refine ⟨hsmono, fun i _ => (hsbound i).2, ?_⟩
-    intro i hi
-    exact (not_le_of_gt i.castSucc_lt_last hi).elim
+    exact fun i hi => (not_le_of_gt i.castSucc_lt_last hi).elim
   have hrmono : StrictMono r := by
     apply Fin.strictMono_cons.mpr
     refine ⟨?_, hsnoc⟩

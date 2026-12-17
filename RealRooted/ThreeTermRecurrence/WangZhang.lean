@@ -464,8 +464,7 @@ private theorem exists_nonreal_positive_ratio {q : ℂ → ℂ} {x : ℂ} {ρ : 
     rwa [abs_of_pos ht0]
   obtain ⟨z, hz, hqz⟩ := hηimage htball
   refine ⟨z, hz, t, ht0, ht1, hqz, ?_⟩
-  intro hzim
-  exact hreal z hz hzim t ht0 hqz
+  exact fun hzim => hreal z hz hzim t ht0 hqz
 
 private theorem affine_initial_not_locally_zero {A B : ℂ → ℂ} {z₀ : ℂ}
     (hA : ∀ z, AnalyticAt ℂ A z) (hB : ∀ z, AnalyticAt ℂ B z)

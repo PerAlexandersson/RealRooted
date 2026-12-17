@@ -589,11 +589,9 @@ private theorem morrisBFlow_prod_esymm (q : ℕ) (t : ℝ)
       have hkpos : 0 < k := hspos k (by simp)
       have hkq : k ≤ q := hsq k (by simp)
       have hspos' : ∀ l ∈ s, 0 < l := by
-        intro l hl
-        exact hspos l (by simp [hl])
+        exact fun l hl => hspos l (by simp [hl])
       have hsq' : ∀ l ∈ s, l ≤ q := by
-        intro l hl
-        exact hsq l (by simp [hl])
+        exact fun l hl => hsq l (by simp [hl])
       let i : Fin q :=
         ⟨k - 1, (Nat.sub_lt hkpos Nat.zero_lt_one).trans_le hkq⟩
       have hi : (i : ℕ) + 1 = k := Nat.sub_add_cancel hkpos

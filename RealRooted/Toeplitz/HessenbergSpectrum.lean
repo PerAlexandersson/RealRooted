@@ -71,8 +71,7 @@ theorem frequently_isRoot_iff_hessenbergModulusTie (Q : ℂ[X])
         simpa only [eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero] using hz) hzw)
     obtain ⟨n, ⟨t, ht, hzero⟩, hn⟩ := ((hlim δ hδ).and_eventually he).exists
     exact hn t ht hzero
-  · intro htie δ hδ
-    exact (HessenbergModulusTie.isLimitOfZeros Q hQ hdeg htie δ hδ).frequently
+  · exact fun htie δ hδ => (HessenbergModulusTie.isLimitOfZeros Q hQ hdeg htie δ hδ).frequently
 
 /-- Liminf and limsup zero limits agree globally for normalized Hessenberg symbols. -/
 theorem isLimitOfZeros_iff_frequently_hessenbergSymbol (Q : ℂ[X])

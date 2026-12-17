@@ -31,8 +31,7 @@ def KernelSignVariationLowerBound {R : Type*} [Semiring R] [LinearOrder R]
 protected lemma KernelSignVariationLowerBound.zero {R : Type*}
     [Semiring R] [LinearOrder R] {m n : ℕ} (M : Matrix (Fin m) (Fin n) R) :
     M.KernelSignVariationLowerBound 0 := by
-  intro v hker hvec_ne
-  exact Nat.zero_le _
+  exact fun v hker hvec_ne => Nat.zero_le _
 
 lemma KernelSignVariationLowerBound.apply {R : Type*} [Semiring R] [LinearOrder R]
     {m n r : ℕ} {M : Matrix (Fin m) (Fin n) R}
@@ -45,7 +44,6 @@ lemma KernelSignVariationLowerBound.mono {R : Type*} [Semiring R] [LinearOrder R
     {m n r s : ℕ} {M : Matrix (Fin m) (Fin n) R}
     (hM : M.KernelSignVariationLowerBound r) (hsr : s ≤ r) :
     M.KernelSignVariationLowerBound s := by
-  intro v hker hvec_ne
-  exact hsr.trans (hM.apply hker hvec_ne)
+  exact fun v hker hvec_ne => hsr.trans (hM.apply hker hvec_ne)
 
 end Matrix

@@ -367,8 +367,7 @@ private theorem neg_interval_data {f : ℝ[X]}
       (∀ r, (-f).IsRoot r → r ∈ Set.Ioo (0 : ℝ) 1) ∧
       (∀ r, (-f).IsRoot r → (-f).derivative.eval r ≠ 0) := by
   refine ⟨by simpa, hasPosLeadingCoeff_neg hlc, ?_, ?_⟩
-  · intro r hr
-    exact hroots r (by simpa [IsRoot.def] using hr)
+  · exact fun r hr => hroots r (by simpa [IsRoot.def] using hr)
   · intro r hr
     simpa using neg_ne_zero.mpr (hsimple r (by simpa [IsRoot.def] using hr))
 

@@ -164,8 +164,7 @@ protected theorem AffineFamily.natDegree_right_le_succ_of_posComboRealRooted_non
     g.natDegree ≤ f.natDegree + 1 := by
   by_contra hdeg
   apply not_degree_gap_ge_two_of_add_left_family_nonneg hf0 hg0 hfnn hgnn _ (by lia)
-  intro μ hμ
-  exact PosComboRealRooted.isRealRooted_add_left hfg hμ
+  exact fun μ hμ => PosComboRealRooted.isRealRooted_add_left hfg hμ
 
 protected lemma AffineFamily.natDegree_cases_of_affine_family
     {f g : ℝ[X]}

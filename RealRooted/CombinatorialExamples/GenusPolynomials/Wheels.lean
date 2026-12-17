@@ -75,7 +75,6 @@ theorem wheel_roots {n : ℕ} (hn : 1 ≤ n) :
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by lia⟩
     have h := wheel_inserted_root k
     refine ⟨h.1.1.2.1.2, h.2.1, ?_⟩
-    intro r hr
-    exact h.2.2 r ((mem_roots (wheel_pos_natDegree _).1.ne_zero).mp hr)
+    exact fun r hr => h.2.2 r ((mem_roots (wheel_pos_natDegree _).1.ne_zero).mp hr)
 
 end RealRooted.GenusPolynomials

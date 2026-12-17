@@ -210,8 +210,7 @@ lemma one_le_coeff_peakValueTranslated {n : ℕ}
           (∏ v ∈ peakValues τ,
               (1 + MvPolynomial.X v : MvPolynomial (Fin n) ℝ)).coeff m)
         (s := Finset.univ) (a := π) ?_ (Finset.mem_univ π)
-      intro τ hτ
-      exact coeff_prod_one_add_X_nonneg (peakValues τ) m
+      exact fun τ hτ => coeff_prod_one_add_X_nonneg (peakValues τ) m
 
 lemma sum_sum_single_one {σ : Type*} (s : Finset σ) :
     (∑ v ∈ s, Finsupp.single v 1).sum (fun _ e => e) = s.card := by

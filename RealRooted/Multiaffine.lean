@@ -81,8 +81,7 @@ theorem X [Nontrivial R] (i : σ) :
 
 theorem add {p q : MvPolynomial σ R} (hp : IsMultiaffine p)
     (hq : IsMultiaffine q) : IsMultiaffine (p + q) := by
-  intro i
-  exact (MvPolynomial.degreeOf_add_le i p q).trans (max_le (hp i) (hq i))
+  exact fun i => (MvPolynomial.degreeOf_add_le i p q).trans (max_le (hp i) (hq i))
 
 theorem neg {S : Type*} [CommRing S] {p : MvPolynomial σ S}
     (hp : IsMultiaffine p) : IsMultiaffine (-p) := by
@@ -104,14 +103,12 @@ theorem sum {I : Type*} {s : Finset I} {p : I → MvPolynomial σ R}
 
 theorem C_mul {p : MvPolynomial σ R} (hp : IsMultiaffine p) (r : R) :
     IsMultiaffine (MvPolynomial.C r * p) := by
-  intro i
-  exact (MvPolynomial.degreeOf_C_mul_le p i r).trans (hp i)
+  exact fun i => (MvPolynomial.degreeOf_C_mul_le p i r).trans (hp i)
 
 /-- Partial differentiation preserves multiaffineness. -/
 theorem pderiv {p : MvPolynomial σ R} (hp : IsMultiaffine p) (i : σ) :
     IsMultiaffine (MvPolynomial.pderiv i p) := by
-  intro j
-  exact (MvPolynomial.degreeOf_pderiv_le p i j).trans (hp j)
+  exact fun j => (MvPolynomial.degreeOf_pderiv_le p i j).trans (hp j)
 
 /-- Differentiating a multiaffine polynomial twice in the same variable gives
 zero. -/
@@ -468,8 +465,7 @@ multiaffineness. -/
 theorem specializeZero_preserves {S : Type*} [CommRing S]
     {p : MvPolynomial σ S} (hp : IsMultiaffine p) (i : σ) :
     IsMultiaffine (MvPolynomial.specializeZero i p) := by
-  intro j
-  exact (MvPolynomial.degreeOf_specializeZero_le p i j).trans (hp j)
+  exact fun j => (MvPolynomial.degreeOf_specializeZero_le p i j).trans (hp j)
 
 theorem rename {p : MvPolynomial σ R} (hp : IsMultiaffine p)
     {f : σ → τ} (hf : Function.Injective f) :

@@ -356,8 +356,7 @@ private theorem linear_eval_mul_neg_at_left {F : ℝ[X]} {n : ℕ}
       F.roots.countP (fun z => r 0 < z) + 1 :=
     root_count_jump hnd hleft hr0 hnomid
   have hnegmem : (-1 : ℝ) ∉ F.roots := by
-    intro hz
-    exact (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
+    exact fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
   have heval := eval_signed_away_from_roots hF hF0 hnegmem
   have hder := derivative_signed_at_simple_root hF hnd hF0 hr0
   rw [hcount] at heval
@@ -398,11 +397,9 @@ private theorem linear_eval_mul_neg_at_right {F : ℝ[X]} {n : ℕ}
     exact (not_lt_of_ge (r.monotone (Fin.le_last k))) hlt
   have hcountone : F.roots.countP (fun z => (1 : ℝ) < z) = 0 := by
     apply Multiset.countP_eq_zero.mpr
-    intro z hz hlt
-    exact (not_lt_of_ge (hinside z hz).2.le) hlt
+    exact fun z hz hlt => (not_lt_of_ge (hinside z hz).2.le) hlt
   have honemem : (1 : ℝ) ∉ F.roots := by
-    intro hz
-    exact (lt_irrefl (1 : ℝ)) (hinside _ hz).2
+    exact fun hz => (lt_irrefl (1 : ℝ)) (hinside _ hz).2
   have hder := derivative_signed_at_simple_root hF hnd hF0 hrlast
   have heval := eval_signed_away_from_roots hF hF0 honemem
   rw [hcountlast] at hder
@@ -479,10 +476,8 @@ private theorem strictMono_root_endpoint_grid {F : ℝ[X]}
     rw [← Fin.insertNth_last' 1 r]
     apply (Fin.strictMono_insertNth_iff (Fin.last (n + 1)) 1 r).mpr
     refine ⟨r.strictMono, ?_, ?_⟩
-    · intro i _
-      exact (hinside _ (hrmem i)).2
-    · intro i hi
-      exact (not_le_of_gt i.castSucc_lt_last hi).elim
+    · exact fun i _ => (hinside _ (hrmem i)).2
+    · exact fun i hi => (not_le_of_gt i.castSucc_lt_last hi).elim
   apply Fin.strictMono_cons.mpr
   constructor
   · intro j
@@ -633,20 +628,16 @@ theorem zigzagLinearFactor_roots (F : ℝ[X]) (a : ℝ)
     rw [zigzagLinearFactor_eval_root a z F ((mem_roots hFne0).mp hz)]
     nlinarith [sq_pos_of_ne_zero hder]
   · have hnotroot : (-1 : ℝ) ∉ F.roots := by
-      intro hz
-      exact (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
+      exact fun hz => (lt_irrefl (-1 : ℝ)) (hinside _ hz).1
     have hFval : F.eval (-1) ≠ 0 := by
-      intro hz
-      exact hnotroot ((mem_roots hFne0).mpr hz)
+      exact fun hz => hnotroot ((mem_roots hFne0).mpr hz)
     rw [zigzagLinearFactor_eval_neg_one]
     have hcoef : 0 < 3 + a := by linarith
     nlinarith [sq_pos_of_ne_zero hFval]
   · have hnotroot : (1 : ℝ) ∉ F.roots := by
-      intro hz
-      exact (lt_irrefl (1 : ℝ)) (hinside _ hz).2
+      exact fun hz => (lt_irrefl (1 : ℝ)) (hinside _ hz).2
     have hFval : F.eval 1 ≠ 0 := by
-      intro hz
-      exact hnotroot ((mem_roots hFne0).mpr hz)
+      exact fun hz => hnotroot ((mem_roots hFne0).mpr hz)
     rw [zigzagLinearFactor_eval_one]
     have hcoef : 0 < 3 - a := by linarith
     nlinarith [sq_pos_of_ne_zero hFval]

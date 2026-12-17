@@ -384,8 +384,7 @@ theorem spectralInitialRoots_append_tail {N : ℕ}
 theorem spectralTailNodes_strictMono {N : ℕ} {μ : Fin (N + 1) → ℝ}
     (hμ : StrictMono μ) (k : Fin (N + 1)) :
     StrictMono (spectralTailNodes μ k) := by
-  intro i j hij
-  exact hμ (by simpa [spectralTailNodes] using Nat.add_lt_add_left hij k)
+  exact fun i j hij => hμ (by simpa [spectralTailNodes] using Nat.add_lt_add_left hij k)
 
 /-- The characteristic polynomial factored using increasing eigenvalue order. -/
 theorem charpoly_eq_rootsProduct_increasingEigenvalues {N : ℕ}

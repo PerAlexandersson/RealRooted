@@ -112,8 +112,7 @@ theorem mapDerivation_subst {R A : Type*} [CommRing R] [CommRing A] [Algebra R A
   have hleft : PowerSeries.coeff n (f.subst g) =
       PowerSeries.coeff n ((p : PowerSeries R).subst g) := by
     apply coeff_subst_congr_of_le hg
-    intro k hk
-    exact (PowerSeries.coeff_coe_trunc_of_lt (by lia)).symm
+    exact fun k hk => (PowerSeries.coeff_coe_trunc_of_lt (by lia)).symm
   have hright : PowerSeries.coeff n
       ((PowerSeries.derivative f).subst g * PowerSeries.mapDerivation D g) =
       PowerSeries.coeff n

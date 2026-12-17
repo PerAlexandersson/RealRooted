@@ -163,8 +163,7 @@ theorem gammaEulerianStep_gammaTransform (m : ℕ) (γ : ℝ[X])
               gammaBasisTerm (m + 1) (k + 1)) =
           ∑ k ∈ range s, (A (k + 1) + B k) := by
       apply Finset.sum_congr rfl
-      intro k hk
-      exact hsucc k (Finset.mem_range.mp hk)
+      exact fun k hk => hsucc k (Finset.mem_range.mp hk)
     have hcombine :
         (∑ k ∈ range s, (A (k + 1) + B k)) + A 0 =
           ∑ i ∈ range (s + 1), (A i + B i) := by
@@ -199,8 +198,7 @@ theorem gammaEulerianStep_gammaTransform (m : ℕ) (γ : ℝ[X])
               gammaBasisTerm (m + 1) (k + 1)) =
           ∑ k ∈ range (s + 1), (A (k + 1) + B k) := by
       apply Finset.sum_congr rfl
-      intro k hk
-      exact hsucc k (Finset.mem_range.mp hk)
+      exact fun k hk => hsucc k (Finset.mem_range.mp hk)
     have hcombine :
         (∑ k ∈ range (s + 1), (A (k + 1) + B k)) + A 0 =
           ∑ i ∈ range (s + 1), (A i + B i) := by

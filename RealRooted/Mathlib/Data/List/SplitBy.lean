@@ -145,7 +145,6 @@ theorem splitBy_eq_map_singleton_of_forall_eq_false {α : Type*}
         List.splitBy_append (l := [a]) (m := l)]
       · rw [List.splitBy_of_isChain (by simp) (by simp), ih]
         rfl
-      · intro x _ y _
-        exact hfalse x y
+      · exact fun x _ y _ => hfalse x y
 
 end List

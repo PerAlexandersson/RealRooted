@@ -105,8 +105,7 @@ theorem morrisVandermonde_ne_zero (K : Type*) [Field K] (m : ℕ) :
   apply Finset.prod_ne_zero_iff.mpr
   intro i _
   apply Finset.prod_ne_zero_iff.mpr
-  intro j hj
-  exact IteratedLaurentSeries.X_sub_X_ne_zero (ne_of_lt (Finset.mem_filter.mp hj).2)
+  exact fun j hj => IteratedLaurentSeries.X_sub_X_ne_zero (ne_of_lt (Finset.mem_filter.mp hj).2)
 
 /-- The Laurent-valued alphabet polynomial is invariant under every alphabet permutation. -/
 theorem isSymmetric_morrisLaurentPolynomial (m q : ℕ) :

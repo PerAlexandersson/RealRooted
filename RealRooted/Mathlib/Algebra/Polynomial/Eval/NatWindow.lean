@@ -48,8 +48,7 @@ theorem eq_zero_of_natDegree_lt_of_eval_nat_add_eq_zero
     apply Fin.ext
     norm_num at hij ⊢
     exact hij
-  · intro i
-    exact h i i.2
+  · exact fun i => h i i.2
   · simpa using hdeg
 
 /-- Consecutive values determine a linear combination of the first `k`

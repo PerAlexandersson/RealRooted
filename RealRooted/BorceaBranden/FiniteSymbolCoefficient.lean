@@ -112,8 +112,7 @@ private theorem foldl_pderiv_indicator_monomial
       · rw [Finsupp.indicator_of_notMem hxt, Nat.cast_zero, mul_zero,
           MvPolynomial.monomial_zero, foldl_zero]
         rw [ite_eq_right]
-        intro h
-        exact hxt (h (by simp))
+        exact fun h => hxt (h (by simp))
 
 /-- On squarefree basis monomials, `partial^s z^t` is `z^(t \ s)` when
 `s` is contained in `t`, and is zero otherwise. This is the coefficient

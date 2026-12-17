@@ -996,8 +996,7 @@ private lemma cdfP_mono {p : ℝ[X]} (hnn : ∀ k, 0 ≤ p.coeff k) (hp : p ≠ 
   intro x x' hxx'
   apply Finset.sum_le_sum_of_subset_of_nonneg
   · grind
-  · intro k _ _
-    exact div_nonneg (hnn k) (eval_pos_of_coeff_nonneg hnn hp one_pos).le
+  · exact fun k _ _ => div_nonneg (hnn k) (eval_pos_of_coeff_nonneg hnn hp one_pos).le
 
 private lemma cdfP_xs {p : ℝ[X]} {μ σ : ℝ} (hσ : 0 < σ) (q : ℤ) :
     cdfP p μ σ (xs μ σ q) = ∑ k ∈ Finset.range (p.natDegree + 1),

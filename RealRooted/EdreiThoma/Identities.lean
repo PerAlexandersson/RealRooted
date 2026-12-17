@@ -300,11 +300,9 @@ theorem A_eq_swap_of_inverse {a b : ℕ → ℝ} (h0 : a 0 = 1)
   set t : Finset (Fin N) := Finset.univ.image (fun i : Fin m => (⟨i, by lia⟩ : Fin N))
     with htdef
   have inj_s : Function.Injective (fun i : Fin m => (⟨n + i, by lia⟩ : Fin N)) := by
-    intro i j h
-    exact Fin.ext <| by simpa using congrArg Fin.val h
+    exact fun i j h => Fin.ext <| by simpa using congrArg Fin.val h
   have inj_t : Function.Injective (fun i : Fin m => (⟨i, by lia⟩ : Fin N)) := by
-    intro i j h
-    exact Fin.ext (congrArg (fun x : Fin N => x.val) h)
+    exact fun i j h => Fin.ext (congrArg (fun x : Fin N => x.val) h)
   have hs : s.card = m := by rw [hsdef, Finset.card_image_of_injective _ inj_s]; simp
   have ht : t.card = m := by rw [htdef, Finset.card_image_of_injective _ inj_t]; simp
   have es : ⇑(s.orderEmbOfFin hs) = fun i : Fin m => (⟨n + i, by lia⟩ : Fin N) :=

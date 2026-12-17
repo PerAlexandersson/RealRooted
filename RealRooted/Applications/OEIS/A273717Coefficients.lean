@@ -171,13 +171,11 @@ private lemma a273717Coeff_eq_sum_range (m : ℕ) (k : ℤ) {B : ℕ} (hB : m + 
 private lemma a273717Coeff_zero_of_two_lt (m : ℕ) {k : ℤ} (h : (m : ℤ) < 2 * k) :
     a273717Coeff m k = 0 := by
   refine Finset.sum_eq_zero ?_
-  intro x _
-  exact a273717Term_zero_of_two_lt (by positivity) h
+  exact fun x _ => a273717Term_zero_of_two_lt (by positivity) h
 
 private lemma a273717Coeff_zero_of_neg (m : ℕ) {k : ℤ} (h : k < 0) : a273717Coeff m k = 0 := by
   refine Finset.sum_eq_zero ?_
-  intro x _
-  exact a273717Term_zero_of_lt (Or.inl (lt_of_lt_of_le h (by positivity)))
+  exact fun x _ => a273717Term_zero_of_lt (Or.inl (lt_of_lt_of_le h (by positivity)))
 
 private def A273717Pg (m k j : ℤ) : ℝ :=
   -24 * ((m : ℝ) + 1 - (k : ℝ)) * a273717Factorial (m - k) * (2 : ℝ) ^ (m - 2 * k - j) *

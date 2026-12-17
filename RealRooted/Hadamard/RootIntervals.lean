@@ -658,7 +658,6 @@ theorem IsRealRootedIn.maps_schurSzegoComp_Icc_zero {D : ℕ} {G : ℝ[X]} {b v 
     (hGdeg : G.natDegree = D) :
     MapsRealRootedIn (schurSzegoCompRightLinearMap D G) D
       (Icc (-v) 0) (Icc (-(b * v)) 0) := by
-  intro f hfdeg hf
-  exact hf.schurSzegoComp_Icc_zero_of_natDegree_le hb hv hG hfdeg hGdeg
+  exact fun f hfdeg hf => hf.schurSzegoComp_Icc_zero_of_natDegree_le hb hv hG hfdeg hGdeg
 
 end RealRooted

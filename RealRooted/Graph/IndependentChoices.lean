@@ -93,8 +93,7 @@ private theorem jointWeight_of_disjoint (w : ∀ i, A i → ℝ)
     have hlocal (b : A i) :
         (∀ u ∈ S, ∀ c, request u i = some c → b = c) ↔ b = a := by
       constructor
-      · intro h
-        exact h v hv a ha
+      · exact fun h => h v hv a ha
       · intro hb u hu c hc
         by_cases huv : u = v
         · subst u
@@ -136,8 +135,7 @@ theorem indicatorJointWeight_requestEvents (G : SimpleGraph V) [DecidableRel G.A
   classical
   split_ifs with hS
   · apply jointWeight_of_disjoint w hw request S
-    intro u hu v hv huv
-    exact hsep u v huv (hS hu hv huv)
+    exact fun u hu v hv huv => hsep u v huv (hS hu hv huv)
   · have hbad : ∃ u ∈ S, ∃ v ∈ S, G.Adj u v := by
       by_contra h
       push Not at h
@@ -219,7 +217,6 @@ theorem thinnedIndicatorPolynomial_choiceMarginal
   · simp
   · intro f _ hne
     rw [ite_eq_right (Ne.symm hne), C_0, zero_mul]
-  · intro hnot
-    exact (hnot (mem_univ _)).elim
+  · exact fun hnot => (hnot (mem_univ _)).elim
 
 end RealRooted.Graph

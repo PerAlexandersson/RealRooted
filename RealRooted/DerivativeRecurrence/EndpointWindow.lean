@@ -84,8 +84,7 @@ theorem roots_le_iff_eval_nonneg_of_interlaces (hinter : Interlaces f F)
         simpa [Polynomial.IsRoot.def, Polynomial.eval_comp] using htF
       have := hFnonpos' (t - U) ht'
       linarith
-    · intro t ht
-      exact ((roots_lt_iff_eval_pos_of_interlaces hinter hFpos hfU).mpr hFU) t ht |>.le
+    · exact fun t ht => ((roots_lt_iff_eval_pos_of_interlaces hinter hFpos hfU).mpr hFU) t ht |>.le
 
 /-- For an interlacing successor, the lower endpoint sign is equivalent to a strict
 root bound when the roots of the preceding polynomial are strictly above that endpoint. -/
@@ -282,8 +281,7 @@ theorem derivativeRecurrence_interlaces_of_endpoint_evaluations
     ∀ n, Interlaces (P n) (P (n + 1)) := by
   let W := fun n x => L n < x ∧ x < U n
   apply derivativeRecurrence_interlaces_of_endpoint_windows W hrec hdeg hpos
-  · intro n x hx
-    exact hA n x hx.1 hx.2
+  · exact fun n x hx => hA n x hx.1 hx.2
   · intro n hs hw hi t ht
     have holdL : ∀ s ∈ (P n).roots, L n < s := fun s hsroot => (hw s hsroot).1
     have holdU : ∀ s ∈ (P n).roots, s < U n := fun s hsroot => (hw s hsroot).2

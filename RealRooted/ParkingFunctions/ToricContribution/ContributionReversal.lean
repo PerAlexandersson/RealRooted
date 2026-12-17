@@ -426,8 +426,7 @@ theorem toricContributionRow_isInterlacingSeq
     (m ε : ℕ) (hε : ε ≤ 1) :
     IsInterlacingSeq (toricContributionRow m ε) := by
   apply isInterlacingSeq_reverseOffsetRow
-  intro d e hde he
-  exact toricContribution_strictInterl_of_lt m ε d e (by lia) hε hde he
+  exact fun d e hde he => toricContribution_strictInterl_of_lt m ε d e (by lia) hε hde he
 
 /-- The normalized reversed contributions with a scalar weight at each
 offset. -/
@@ -467,8 +466,7 @@ theorem weightedNormalizedReversedContributionFamily_sum_splits
     (weightedNormalizedReversedContributionFamily m ε w).sum.Splits := by
   rw [weightedNormalizedReversedContributionFamily_eq m ε hε w]
   apply normalizedRPolynomialFamily_weighted_sum_splits m ε hm
-  intro d hd
-  exact mul_pos (hw d hd) (reversedContribution_scale_pos m ε d)
+  exact fun d hd => mul_pos (hw d hd) (reversedContribution_scale_pos m ε d)
 
 end ToricContribution
 end ParkingFunctions

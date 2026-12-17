@@ -258,11 +258,9 @@ theorem intervalEulerOperator_degree_pos_strictInterl
     rw [hpq]
     simpa [s] using (fPolynomial_theta_add_C_mul hqdeg a).symm
   have hroot_lo : ∀ r, p.IsRoot r → -1 ≤ r := by
-    intro r hr
-    exact (hroots r ((Polynomial.mem_roots hpos.ne_zero).mpr hr)).1
+    exact fun r hr => (hroots r ((Polynomial.mem_roots hpos.ne_zero).mpr hr)).1
   have hroot_hi : ∀ r, p.IsRoot r → r ≤ 0 := by
-    intro r hr
-    exact (hroots r ((Polynomial.mem_roots hpos.ne_zero).mpr hr)).2
+    exact fun r hr => (hroots r ((Polynomial.mem_roots hpos.ne_zero).mpr hr)).2
   have hinter :=
     MaWang.strictInterl_derivative_X_mul_one_add_X_of_roots_in_Icc_of_splits
       (f := p) (u := C a - C (n : ℝ) * X) hp

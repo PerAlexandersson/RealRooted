@@ -29,8 +29,7 @@ theorem card_add_le {K : Type*} [Field K] [LinearOrder K] {p : K[X]} (hp : p ≠
     by_cases hx : -s < x
     · rw [ite_eq_left hx]
       have hxS : x ∉ S.val := by
-        intro hmem
-        exact hdisj x (by simpa using hmem) hx
+        exact fun hmem => hdisj x (by simpa using hmem) hx
       rw [Multiset.count_eq_zero_of_notMem hxS]
       lia
     · rw [ite_eq_right hx]

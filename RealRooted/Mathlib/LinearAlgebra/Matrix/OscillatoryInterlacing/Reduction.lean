@@ -470,8 +470,7 @@ theorem exists_whitneyUpperHessenberg {N : ℕ}
         let c : Fin (N + 1) := ⟨t, by lia⟩
         obtain ⟨C, hC, hCdet, hCchar, hCtrailing, hCupper, hCprefix⟩ :=
           exists_whitneyClearColumn B hB hBdet c (by
-            intro r k hkt hkr
-            exact hBprefix r k hkt hkr)
+            exact fun r k hkt hkr => hBprefix r k hkt hkr)
         refine ⟨C, hC, hCdet, hCchar.trans hBchar,
           hCtrailing.trans hBtrailing, ?_, ?_⟩
         · exact fun hupper ↦ hCupper (hBupper hupper)

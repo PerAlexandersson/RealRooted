@@ -33,8 +33,7 @@ namespace RealRooted
 /-- Capacity can be restricted to a smaller interval. -/
 theorem LevelCapacity.mono {a b a' b' : ℝ} {p : ℝ[X]} (h : LevelCapacity a b p)
     (ha : a ≤ a') (hb : b' ≤ b) : LevelCapacity a' b' p := by
-  intro s hs ht
-  exact h s (ha.trans hs) (ht.trans hb)
+  exact fun s hs ht => h s (ha.trans hs) (ht.trans hb)
 
 /-- The division-free affine identity transporting a level through an anchored Euler step. -/
 theorem eulerInsertionStep_add_const_sub_const (c lambda s : ℝ) (d : ℕ) (p : ℝ[X]) :

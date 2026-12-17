@@ -254,8 +254,7 @@ theorem exists_mem_largestRoot_le_weightedSum :
               (fun ap hap => by
                 have hap_nonneg := hnonneg_tail ap hap
                 have hap_not_pos : ¬ 0 < ap.1 := by
-                  intro hap_pos
-                  exact htail ⟨ap, hap, hap_pos⟩
+                  exact fun hap_pos => htail ⟨ap, hap, hap_pos⟩
                 linarith)
           obtain ⟨rp, hrp⟩ :=
             LiuOppositeSigns.exists_isLargestRoot

@@ -49,8 +49,7 @@ theorem two_le_sum_mul_iff {ι : Type*} (s : Finset ι) (n m : ι → ℕ)
   · rintro (h | ⟨i, hi, hni, hmi⟩)
     · apply h.trans
       apply Finset.sum_le_sum
-      intro i hi
-      exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (hn i hi))
+      exact fun i hi => Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (hn i hi))
     · have hterm : 2 ≤ n i * m i := by
         simpa only [mul_one] using Nat.mul_le_mul hni (Nat.succ_le_of_lt hmi)
       exact hterm.trans (Finset.single_le_sum (f := fun j => n j * m j)

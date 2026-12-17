@@ -160,8 +160,7 @@ theorem windingNumber_of {a b : ℝ} (γ : ℝ → ℂ) (hγ : IsPiecewiseC1On �
     Complex.Contour.windingNumber (of γ hγ hclosed) a b z₀ =
       Complex.Contour.windingNumber γ a b z₀ := by
   apply Complex.Contour.windingNumber_congr_curve
-  intro t ht
-  exact of_apply γ hγ hclosed (uIoo_subset_uIcc_self ht)
+  exact fun t ht => of_apply γ hγ hclosed (uIoo_subset_uIcc_self ht)
 
 /-- Bundling a raw curve preserves null-homology. -/
 @[simp]
@@ -203,8 +202,7 @@ theorem mem_trace_iff {C : Cycle} {z : ℂ} :
 theorem avoids_of_mem_support {C : Cycle} {z : ℂ} (hz : z ∉ trace C)
     {γ : PiecewiseC1ClosedCurve} (hγ : γ ∈ FreeAbelianGroup.support C) :
     ∀ t ∈ uIcc γ.a γ.b, γ t ≠ z := by
-  intro t ht htz
-  exact hz (mem_trace_iff.mpr ⟨γ, hγ, t, ht, htz⟩)
+  exact fun t ht htz => hz (mem_trace_iff.mpr ⟨γ, hγ, t, ht, htz⟩)
 
 /-- The trace of a contour cycle is compact. -/
 theorem isCompact_trace (C : Cycle) : IsCompact (trace C) := by

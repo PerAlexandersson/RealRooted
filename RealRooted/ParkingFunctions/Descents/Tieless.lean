@@ -48,8 +48,7 @@ theorem isSmirnovWord_parkingWordEmbed_iff {n : ℕ} (w : Fin n → Fin n) :
       · intro h i hi
         apply h i
         simpa only [parkingWordEmbed_apply] using congrArg Fin.castSucc hi
-      · intro h i hi
-        exact h i (Fin.castSucc_inj.mp hi)
+      · exact fun h i hi => h i (Fin.castSucc_inj.mp hi)
 
 /-- The literal finite family of tieless parking functions of length `n`. -/
 def tielessParkingFunctions (n : ℕ) : Finset (Fin n → Fin n) := by
@@ -117,8 +116,7 @@ theorem tielessParkingDescentPolynomial_one :
     · intro hw
       subst w
       exact ⟨zeroParkingWord_isParkingFunction 1, by
-        intro i
-        exact Fin.elim0 i⟩
+        exact fun i => Fin.elim0 i⟩
   rw [tielessParkingDescentPolynomial, hfamily]
   simp [Finset.genPoly, List.descentCount]
 

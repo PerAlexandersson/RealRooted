@@ -1480,8 +1480,7 @@ theorem Fin.signBlockIndex_last
 theorem Fin.monotone_signBlockIndex
     {n : ℕ} (c : Fin n → ℝ) :
     Monotone (Fin.signBlockIndex c) := by
-  intro i j hij
-  exact Fin.monotone_prefixSignVariations c hij
+  exact fun i j hij => Fin.monotone_prefixSignVariations c hij
 
 /-- Adjacent prefix sign-variation values differ by at most one. -/
 theorem Fin.prefixSignVariations_succ_le

@@ -338,8 +338,7 @@ theorem continuous_coeff_heatDiagonal (p : ℝ[X]) (i : ℕ) :
   intro a _
   apply Continuous.mul _ continuous_const
   apply continuous_finsetSum
-  intro b _
-  exact continuous_const.mul (hm k b.2)
+  exact fun b _ => continuous_const.mul (hm k b.2)
 
 /-- A derivative-linked pair of simple split seeds stays disjoint under frozen backward heat. -/
 theorem gaussianHeat_no_common_root_of_derivative {p q : ℝ[X]} {a s : ℝ}
@@ -361,8 +360,7 @@ theorem heatDiagonal_no_common_root_of_derivative {p q : ℝ[X]} {a c : ℝ}
   have hc₀ : (heatDiagonal c p).coeff 0 ≠ 0 := by
     rwa [heatDiagonal_coeff_zero]
   have hpne : heatDiagonal c p ≠ 0 := by
-    intro he
-    exact hc₀ (by rw [he, coeff_zero])
+    exact fun he => hc₀ (by rw [he, coeff_zero])
   have ht := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hp.heatDiagonal hc)
     hc₀ t ((mem_roots hpne).mpr hpt)
   apply gaussianHeat_no_common_root_of_derivative hq hder

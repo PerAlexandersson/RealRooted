@@ -80,8 +80,7 @@ theorem sum_powerset_neg_one_smul_upperZeta {α A : Type*}
           · intro x hxD
             have hxTS := Finset.mem_sdiff.mp (hDTS hxD)
             exact Finset.mem_sdiff.mpr ⟨hTU hxTS.1, hxTS.2⟩
-          · intro x hxD
-            exact (Finset.mem_sdiff.mp (hDTS hxD)).1
+          · exact fun x hxD => (Finset.mem_sdiff.mp (hDTS hxD)).1
       rw [ite_eq_left hST, ← Finset.sum_filter, hfilter,
         sum_zsmul_neg_one_pow_card_powerset]
       simp only [Finset.sdiff_eq_empty_iff_subset]
@@ -100,15 +99,13 @@ theorem sum_powerset_neg_one_smul_upperZeta {α A : Type*}
         ∑ T ∈ U.powerset,
           if S ⊆ T then (if T = S then F T else 0) else 0 := by
       apply Finset.sum_congr rfl
-      intro T hTU
-      exact hinner T (Finset.mem_powerset.mp hTU)
+      exact fun T hTU => hinner T (Finset.mem_powerset.mp hTU)
     _ = (if S ⊆ S then (if S = S then F S else 0) else 0) := by
       apply Finset.sum_eq_single S
       · intro T _ hTS
         rw [ite_eq_right hTS]
         split <;> rfl
-      · intro hS
-        exact False.elim (hS (Finset.mem_powerset.mpr hSU))
+      · exact fun hS => False.elim (hS (Finset.mem_powerset.mpr hSU))
     _ = F S := by simp
 
 /-- A function is recovered from any function equal to its upper zeta

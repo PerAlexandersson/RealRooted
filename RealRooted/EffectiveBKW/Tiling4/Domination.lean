@@ -257,9 +257,7 @@ theorem amplitude_im_neg {t : ℝ} (ht : t < rightEdge) :
 /-- The exact pair dominates the single real remainder at every positive index. -/
 theorem expansion_dom : expansion.Dom (Iio rightEdge) 1 := by
   apply pairExpansion_dom
-  · intro t ht
-    exact gapCondition_realRoot_neg (ht.trans rightEdge_neg)
-  · intro t ht
-    exact dominationCondition_realRoot_pos (ht.trans rightEdge_neg)
+  · exact fun t ht => gapCondition_realRoot_neg (ht.trans rightEdge_neg)
+  · exact fun t ht => dominationCondition_realRoot_pos (ht.trans rightEdge_neg)
 
 end RealRooted.EffectiveBKW.Tiling4

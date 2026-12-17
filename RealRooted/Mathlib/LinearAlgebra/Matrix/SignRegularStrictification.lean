@@ -93,8 +93,7 @@ theorem IsSignConsistentOrder.isStrictlySignConsistentOrder_gaussianMatrix_mul
     {a : ℝ} (ha : 0 < a) :
     (gaussianMatrix n a * A).IsStrictlySignConsistentOrder q := by
   apply hA.isStrictlySignConsistentOrder_mul_of_posMinors hAinj
-  intro rows cols hrows hcols
-  exact det_gaussianMatrix_submatrix_pos a rows cols ha hrows hcols
+  exact fun rows cols hrows hcols => det_gaussianMatrix_submatrix_pos a rows cols ha hrows hcols
 
 /-- Gaussian left multiplication makes the ordered minors on a fixed column
 selector strictly positive when all of their source-row minors are

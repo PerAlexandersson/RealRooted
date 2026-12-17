@@ -93,8 +93,7 @@ theorem coeff_pow_mul_zero_and_pos
     · intro n hn
       rw [hrec, coeff_mul]
       apply Finset.sum_pos'
-      · intro p _
-        exact mul_nonneg (hB p.1) (ihnonneg p.2)
+      · exact fun p _ => mul_nonneg (hB p.1) (ihnonneg p.2)
       · refine ⟨(r, n - r), ?_, ?_⟩
         · rw [Finset.mem_antidiagonal]
           rw [Nat.mul_succ] at hn

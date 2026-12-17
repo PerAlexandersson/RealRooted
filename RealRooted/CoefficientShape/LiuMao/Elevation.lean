@@ -262,8 +262,7 @@ theorem LCNIZ.rev {d : ℕ} {a : ℕ → ℝ} (h : LCNIZ d a) : LCNIZ d (fun k =
     have := h1 (d - k) (by lia) (by lia)
     rw [show d - k - 1 = d - (k + 1) by lia, show d - k + 1 = d - (k - 1) by lia] at this
     linarith
-  · intro i j k hij hjk hkd hi hk
-    exact h2 (d - k) (d - j) (d - i) (by lia) (by lia) (by lia) hk hi
+  · exact fun i j k hij hjk hkd hi hk => h2 (d - k) (d - j) (d - i) (by lia) (by lia) (by lia) hk hi
 
 /-- The window `j ↦ b (s - j)` (zero for `j > s`) of a `GLC` sequence is `GLC`. -/
 theorem GLC.window {b : ℕ → ℝ} (h : GLC b) (s : ℕ) : GLC (fun j => toep b s j) := by

@@ -189,8 +189,7 @@ lemma hasNonnegCoeffs_gammaTransform {d : ℕ} {γ : ℝ[X]} (hγ : HasNonnegCoe
     HasNonnegCoeffs (gammaTransform d γ) := by
   unfold gammaTransform
   apply hasNonnegCoeffs_finsetSum
-  intro i _
-  exact hasNonnegCoeffs_C_mul (hγ i) (hasNonnegCoeffs_gammaBasisTerm d i)
+  exact fun i _ => hasNonnegCoeffs_C_mul (hγ i) (hasNonnegCoeffs_gammaBasisTerm d i)
 
 /-- A positive constant gamma coefficient makes every coefficient in the
 ambient degree box strictly positive. -/
@@ -511,8 +510,7 @@ theorem gammaTransform_eq_zero_iff_of_natDegree_le {d : ℕ} {γ : ℝ[X]}
     (hγ : γ.natDegree ≤ d / 2) :
     gammaTransform d γ = 0 ↔ γ = 0 := by
   constructor
-  · intro hzero
-    exact gammaTransform_injective_of_natDegree_le hγ (by simp) (by simpa using hzero)
+  · exact fun hzero => gammaTransform_injective_of_natDegree_le hγ (by simp) (by simpa using hzero)
   · rintro rfl
     simp
 

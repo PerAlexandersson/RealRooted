@@ -68,8 +68,7 @@ theorem tendsto_polynomialRowEGF_iff
     have ht := (h n k).const_mul (n.factorial : ℝ)
     simpa only [← mul_assoc, mul_inv_cancel₀ (show (n.factorial : ℝ) ≠ 0 from
       Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)), one_mul] using ht
-  · intro h n k
-    exact (h n k).const_mul _
+  · exact fun h n k => (h n k).const_mul _
 
 /-- Coefficient limits of prefactor logarithms give limits of their
 exponentials, viewed as series with constant polynomial coefficients. -/

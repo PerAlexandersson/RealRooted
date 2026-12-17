@@ -126,21 +126,17 @@ theorem exists_root_lower_bound (p : ℝ[X]) :
   let S := p.roots.toFinset
   by_cases hS : S.Nonempty
   · refine ⟨S.min' hS, ?_⟩
-    intro r hr
-    exact Finset.min'_le S r (Multiset.mem_toFinset.mpr hr)
+    exact fun r hr => Finset.min'_le S r (Multiset.mem_toFinset.mpr hr)
   · refine ⟨0, ?_⟩
-    intro r hr
-    exact False.elim (hS ⟨r, Multiset.mem_toFinset.mpr hr⟩)
+    exact fun r hr => False.elim (hS ⟨r, Multiset.mem_toFinset.mpr hr⟩)
 
 theorem exists_common_root_lower_bound (p q : ℝ[X]) :
     ∃ c, (∀ r ∈ p.roots, c ≤ r) ∧ ∀ s ∈ q.roots, c ≤ s := by
   obtain ⟨cp, hp⟩ := exists_root_lower_bound p
   obtain ⟨cq, hq⟩ := exists_root_lower_bound q
   refine ⟨min cp cq, ?_, ?_⟩
-  · intro r hr
-    exact (min_le_left cp cq).trans (hp r hr)
-  · intro s hs
-    exact (min_le_right cp cq).trans (hq s hs)
+  · exact fun r hr => (min_le_left cp cq).trans (hp r hr)
+  · exact fun s hs => (min_le_right cp cq).trans (hq s hs)
 
 theorem RootCountCompatible.natDegree_abs_sub_le_one {p q : ℝ[X]}
     (h : RootCountCompatible p q) (hp_splits : p.Splits) (hq_splits : q.Splits) :
@@ -458,8 +454,7 @@ theorem RootCountCompatible.card_right_roots_gt_eq_left_roots_gt_add_one_of_left
       apply Multiset.filter_congr
       intro r hr
       constructor
-      · intro hbr
-        exact lt_of_lt_of_le hab hbr
+      · exact fun hbr => lt_of_lt_of_le hab hbr
       · intro har
         by_contra hbr
         exact hp_no r har (lt_of_not_ge hbr)
@@ -475,8 +470,7 @@ theorem RootCountCompatible.card_right_roots_gt_eq_left_roots_gt_add_one_of_left
         h.rootCountAbove_bounds_of_nonRoot hp_ne hq_ne hpx hqx) a
   have hQa_P_le : ((Qa : ℤ) - P) ≤ 1 := by simpa [P, Qa] using habove.2
   have hq_not_mem_b : b ∉ q.roots := by
-    intro hb_mem
-    exact hqb ((Polynomial.mem_roots hq_ne).mp hb_mem)
+    exact fun hb_mem => hqb ((Polynomial.mem_roots hq_ne).mp hb_mem)
   have hpart : I + Qb = Qa := by
     simpa [I, Qb, Qa] using
       card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem

@@ -95,8 +95,7 @@ private theorem exists_bound_source_degree {β : ℝ} (hβ : 0 < β) {g : ℝ[X]
         (by rw [(source_product_data r).2.1]; exact Nat.lt_succ_self _)]
     simp_rw [he]
     apply continuous_finsetSum
-    intro k _
-    exact (continuous_coeff_source_product Finset.univ k).mul continuous_const
+    exact fun k _ => (continuous_coeff_source_product Finset.univ k).mul continuous_const
   let Q := fun r => C L⁻¹ * T (P r)
   have hQ (r : Fin n → ℝ) : (Q r).Monic ∧ (Q r).natDegree = n * g.natDegree := by
     constructor
