@@ -517,7 +517,8 @@ theorem networkResolvingPolynomial_step {R : Type*} [CommSemiring R]
 theorem isLowerTriangular_networkMatrix {R : Type*} [CommSemiring R]
     (weights : ℕ → ℕ → R) :
     LowerTriangularMatrix.IsLowerTriangular (networkMatrix weights) := by
-  exact fun n k hnk => networkPathSum_eq_zero_of_lt weights hnk
+  intro n k hnk
+  exact networkPathSum_eq_zero_of_lt weights hnk
 
 /-- The unique path from `(n, 0)` to `(n, n)` uses only horizontal edges. -/
 theorem networkPathSum_self {R : Type*} [CommSemiring R]

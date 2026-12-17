@@ -576,8 +576,10 @@ theorem StrictInterl.fPolynomial_natDegree_of_roots_lt_one {f g : ℝ[X]}
     (not_isRoot_one_of_forall_roots_lt_one h.1.1 hf)
     (not_isRoot_one_of_forall_roots_lt_one h.2.1.1 hg) hf hg
     pairwise_map_transformedRoot_of_lt_one
-  · exact fun ss rs hint _ hrs => listInterlaces_map_transformedRoot_of_lt_one hint hrs
-  · exact fun ss rs halt _ hrs => listAlternates_map_transformedRoot_of_lt_one halt hrs
+  · intro ss rs hint _ hrs
+    exact listInterlaces_map_transformedRoot_of_lt_one hint hrs
+  · intro ss rs halt _ hrs
+    exact listAlternates_map_transformedRoot_of_lt_one halt hrs
 
 /-- Strict interlacing is preserved when all roots lie above one. -/
 theorem StrictInterl.fPolynomial_natDegree_of_one_lt_roots {f g : ℝ[X]}
