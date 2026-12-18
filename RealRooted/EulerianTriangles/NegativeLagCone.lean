@@ -5,6 +5,7 @@ public import RealRooted.Basic.Coefficients
 import RealRooted.BernsteinCone.Preserver
 import RealRooted.Mathlib.Algebra.Order.BigOperators.Alternating
 import RealRooted.Mathlib.Algebra.Polynomial.Coeff
+import RealRooted.Mathlib.Algebra.Polynomial.CayleyTransform.Algebra
 import RealRooted.Mathlib.Algebra.Polynomial.CayleyTransform.BernsteinBasisTransform
 import RealRooted.Mathlib.Algebra.Polynomial.Degree.Operations
 import RealRooted.Recurrence.Uniqueness
