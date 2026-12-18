@@ -3260,3 +3260,9 @@ public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.Shor
 public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K7
 public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K8
 public import RealRooted.CombinatorialExamples.LongCycleDescents.Structural.ShortCertificates.K9
+public import RealRooted.Challenges.Combinatorial.AugmentedChow
+public import RealRooted.Challenges.Combinatorial.BigDescents132
+public import RealRooted.Challenges.Combinatorial.BigDescents231321
+public import RealRooted.Challenges.Combinatorial.ParkingFunctionDescents
+public import RealRooted.Challenges.Preservers.EulerianTransform
+public import RealRooted.Challenges.Preservers.HadamardLogConcavity
