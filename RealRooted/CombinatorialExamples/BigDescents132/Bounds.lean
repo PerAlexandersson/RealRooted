@@ -1742,135 +1742,74 @@ theorem eB_lt_55_100_on_phase {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
     (hlo : Real.pi ≤ fPhi n σ) (hhi : fPhi n σ ≤ ((deg132 n : ℝ) - 3 / 10) * Real.pi) :
     eB n σ < 55 / 100 := by
   have hpi_lo : (31415 / 10000 : ℝ) < Real.pi := by linarith [Real.pi_gt_d4]
+  have hnR : (60 : ℝ) ≤ n := by exact_mod_cast hn
+  have hth := fth_mem_Ioo σ
   rcases jbeta_ge60_caps hn with ⟨hJ12, hJ22, hJ24, hJ34, hJ44⟩
   rcases exp_caps_ge60 with ⟨hexp52, hexp1, _⟩
   by_cases hL : σ ≤ -3
   · rcases regimeL_bounds hL with ⟨hA, hQ, hKA, hKB, hgl, _, _, hsle⟩
-    have hth_lo : (3 / 2 : ℝ) * Real.pi < (n : ℝ) * fth σ := by
-      unfold fPhi at hlo; linarith [(fpsi_mem_Ioo σ).2]
-    have hth_lt95 : fth σ ≤ 95 / 1000 := by
+    have hth95 : fth σ ≤ 95 / 1000 := by
       by_contra hgt; push Not at hgt
-      have hsin95 : (94 / 1000 : ℝ) ≤ Real.sin (95 / 1000) := by
-        linarith [sin_ge_998 (by norm_num : (0 : ℝ) ≤ 95 / 1000) le_rfl]
-      have hth_lt_pi2 : fth σ ≤ Real.pi / 2 := by
-        have hc0 : 0 < Real.cos (fth (-3)) := by
-          have := boxM1_bounds (σ := -(3 / 2 : ℝ)) le_rfl (by norm_num)
-          have hma := fth_mem_Ioo (-3); have hmb := fth_mem_Ioo (-(3 / 2 : ℝ))
-          have hanti := Real.strictAntiOn_cos.antitoneOn
-            ⟨hma.1.le, by linarith [hma.2, Real.pi_pos]⟩ ⟨hmb.1.le, by linarith [hmb.2,
-              Real.pi_pos]⟩
-            (fth_strictMono.monotone (by norm_num : (-3 : ℝ) ≤ -(3 / 2 : ℝ)))
-          linarith [this.2.2.2.2.2.2.2.2.1]
-        have hma := fth_mem_Ioo σ; have hmb := fth_mem_Ioo (-3)
-        have hanti := Real.strictAntiOn_cos.antitoneOn
-          ⟨hma.1.le, by linarith [hma.2, Real.pi_pos]⟩ ⟨hmb.1.le, by linarith [hmb.2, Real.pi_pos]⟩
-          (fth_strictMono.monotone hL)
-        by_contra hpi2; push Not at hpi2
-        linarith [Real.cos_neg_of_pi_div_two_lt_of_lt hpi2 (by linarith [hma.2, Real.pi_pos])]
-      have hmono := Real.strictMonoOn_sin.monotoneOn
-        ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-        ⟨by linarith [(fth_mem_Ioo σ).1, Real.pi_pos], hth_lt_pi2⟩ hgt.le
-      linarith
-    have hS : (47 / 10 : ℝ) ≤ (n : ℝ) * Real.sin (fth σ) := by
-      have h1 := mul_le_mul_of_nonneg_left (sin_ge_998 (fth_mem_Ioo σ).1.le hth_lt95)
-        (by positivity : (0 : ℝ) ≤ (n : ℝ))
-      nlinarith only [h1, hth_lo, hpi_lo]
-    have heb := eB_le_antitone_L (N1 := 60) (by lia) hn (by linarith) (by norm_num : (0 : ℝ) < 47 /
-      10)
-      hS hA hQ hKA hKB hgl (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      have hpi2 : fth σ ≤ Real.pi / 2 := by
+        by_contra h; push Not at h
+        have := Real.cos_neg_of_pi_div_two_lt_of_lt h (by linarith [hth.2, Real.pi_pos])
+        rw [cos_fth] at this
+        nlinarith [mul_pos (fsu_pos σ) (fR_pos σ), fR_pos σ]
+      linarith [sin_ge_998 (by norm_num : (0 : ℝ) ≤ 95 / 1000) le_rfl,
+        Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos]) hpi2 hgt.le]
+    have heb := eB_le_antitone_L (N1 := 60) (by lia) hn (by linarith)
+      (by norm_num : (0 : ℝ) < 47 / 10) (by
+        unfold fPhi at hlo
+        linarith only [hlo, (fpsi_mem_Ioo σ).2, hpi_lo, mul_le_mul_of_nonneg_left
+          (sin_ge_998 hth.1.le hth95) (by positivity : (0 : ℝ) ≤ n)])
+      hA hQ hKA hKB hgl (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       hJ12 hJ24 (pow_mul_Jbeta_le_C2 (by lia) le_rfl)
       (pow_mul_Jbeta_le_C3 (by lia) (by lia)) (pow_mul_Jbeta_le_C4 (by lia) le_rfl) (by norm_num)
-    have hexp_le : Real.exp (-(535 / 1000 : ℝ) * (47 / 10 : ℝ)) ≤ 1 / 12 :=
-      le_trans (Real.exp_le_exp.mpr (by norm_num)) hexp52
-    have := mul_le_mul_of_nonneg_right hexp_le (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) * (47 /
-      10 : ℝ) + 31 / 100)
+    have := (Real.exp_le_exp.mpr (by norm_num : -(535 / 1000 : ℝ) * (47 / 10) ≤ -(5 / 2))).trans
+      hexp52
     norm_num at heb this ⊢; linarith
   · by_cases hML : σ ≤ -(3 / 2 : ℝ)
     · rcases regimeML_bounds (le_of_not_ge hL) hML with ⟨hA, hQ, hKA, hKB, hgl, _, hslo, _⟩
-      have hS : (519 / 100 : ℝ) ≤ (n : ℝ) * Real.sin (fth σ) := by
-        have hnR : (60 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-        nlinarith only [hnR, hslo]
-      have heb := eB_le_antitone_L (N1 := 60) (by lia) hn (by linarith) (by norm_num : (0 : ℝ) < 519
-        / 100)
-        hS hA hQ hKA hKB hgl (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      have heb := eB_le_antitone_L (N1 := 60) (by lia) hn (by linarith)
+        (by norm_num : (0 : ℝ) < 519 / 100) (by nlinarith only [hnR, hslo])
+        hA hQ hKA hKB hgl (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
         hJ12 hJ24 (pow_mul_Jbeta_le_C2 (by lia) le_rfl)
         (pow_mul_Jbeta_le_C3 (by lia) (by lia)) (pow_mul_Jbeta_le_C4 (by lia) le_rfl) (by norm_num)
-      have hexp_le : Real.exp (-(500 / 1000 : ℝ) * (519 / 100 : ℝ)) ≤ 1 / 12 :=
-        le_trans (Real.exp_le_exp.mpr (by norm_num)) hexp52
-      have := mul_le_mul_of_nonneg_right hexp_le (by norm_num : (0 : ℝ) ≤ 2 * (35 / 100 : ℝ) * (519
-        / 100 : ℝ) + 31 / 100)
+      have := (Real.exp_le_exp.mpr
+        (by norm_num : -(500 / 1000 : ℝ) * (519 / 100) ≤ -(5 / 2))).trans hexp52
       norm_num at heb this ⊢; linarith
     · by_cases hM : σ ≤ 2
       · exact eB_lt_55_cboxes hn (le_of_not_ge hML) hM
       · have hσ2 : 2 ≤ σ := le_of_not_ge hM
-        rcases regimeR_bounds hσ2 with ⟨hA, hQ, hM0, hgap, _, _, _⟩
-        have hd : 3 * (deg132 n : ℝ) ≤ 2 * (n : ℝ) - 2 := by
-          have hnat : 3 * deg132 n ≤ 2 * n - 2 := by unfold deg132; lia
-          have hcast : ((3 * deg132 n : ℕ) : ℝ) ≤ ((2 * n - 2 : ℕ) : ℝ) := by exact_mod_cast hnat
-          have hsub : ((2 * n - 2 : ℕ) : ℝ) = 2 * (n : ℝ) - 2 := by
-            rw [Nat.cast_sub (by lia)]; push_cast; rfl
-          push_cast at hcast; linarith
-        have hdel_lo : (3 / 10 : ℝ) * Real.pi < (n : ℝ) * (2 * Real.pi / 3 - fth σ) := by
-          have hpsi := fpsi_gt_neg_two_pi_div_three hσ2
-          unfold fPhi at hhi; nlinarith only [hhi, hpsi, hd, Real.pi_pos]
-        have hSd : (9 / 10 : ℝ) ≤ (n : ℝ) * Real.sin (2 * Real.pi / 3 - fth σ) := by
-          have hdel_pos : 0 < 2 * Real.pi / 3 - fth σ := by linarith [(fth_mem_Ioo σ).2]
+        rcases regimeR_bounds hσ2 with ⟨hA, hQ, hM0, hgap, hsin, _, _⟩
+        have hd : 3 * deg132 n + 2 ≤ 2 * n := by unfold deg132; lia
+        have hdR : 3 * (deg132 n : ℝ) + 2 ≤ 2 * n := by exact_mod_cast hd
+        have hπ6 : Real.pi / 6 ≤ fth σ := by
+          by_contra h; push Not at h
+          have := Real.sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [Real.pi_pos])
+            (by linarith [Real.pi_pos]) h
+          rw [Real.sin_pi_div_six] at this; linarith
+        have hdel_lo : (3 / 10 : ℝ) * Real.pi < n * (2 * Real.pi / 3 - fth σ) := by
+          unfold fPhi at hhi
+          nlinarith only [hhi, fpsi_gt_neg_two_pi_div_three hσ2, hdR, Real.pi_pos]
+        have hSd : (9 / 10 : ℝ) ≤ n * Real.sin (2 * Real.pi / 3 - fth σ) := by
           by_cases hsmall : 2 * Real.pi / 3 - fth σ ≤ 32 / 100
-          · have h1 := mul_le_mul_of_nonneg_left (sin_ge_98 hdel_pos.le hsmall) (by positivity : (0
-            : ℝ) ≤ (n : ℝ))
-            nlinarith only [h1, hdel_lo, hpi_lo]
-          · have hdel_lt_pi2 : 2 * Real.pi / 3 - fth σ ≤ Real.pi / 2 := by
-              have hcos_neg : Real.cos (fth σ) < 0 := by
-                have h2 := boxM4_bounds (σ := 2) (by norm_num) le_rfl
-                have hma := fth_mem_Ioo 2; have hmb := fth_mem_Ioo σ
-                have hanti := Real.strictAntiOn_cos.antitoneOn
-                  ⟨hma.1.le, by linarith [hma.2, Real.pi_pos]⟩ ⟨hmb.1.le, by linarith [hmb.2,
-                    Real.pi_pos]⟩
-                  (fth_strictMono.monotone hσ2)
-                linarith [h2.2.2.2.2.2.2.2.2]
-              have hth_gt : Real.pi / 2 < fth σ := by
-                by_contra hle; push Not at hle
-                linarith [Real.cos_nonneg_of_mem_Icc ⟨by linarith [(fth_mem_Ioo σ).1, Real.pi_pos],
-                  hle⟩]
-              linarith
-            have hsin32 : (3 / 10 : ℝ) ≤ Real.sin (2 * Real.pi / 3 - fth σ) := by
-              have h1 := sin_ge_98 (by norm_num : (0 : ℝ) ≤ 32 / 100) le_rfl
-              have hmono := Real.strictMonoOn_sin.monotoneOn
-                ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-                ⟨by linarith [hdel_pos, Real.pi_pos], hdel_lt_pi2⟩ (le_of_not_ge hsmall)
-              linarith
-            have hnR : (60 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-            nlinarith only [hnR, hsin32]
-        have hrr_pow : (fR σ / fr1 σ) ^ n ≤ 2 / 5 := by
-          have hrr_pos : 0 < fR σ / fr1 σ := div_pos (fR_pos σ) (fr1_pos σ)
-          have hrr : fR σ / fr1 σ ≤ 1 - (132 / 100 : ℝ) * Real.sin (2 * Real.pi / 3 - fth σ) := by
-            linarith
-          have h1 := pow_le_pow_left₀ hrr_pos.le hrr n
-          have h2 := one_sub_pow_le_exp (by linarith : (132 / 100 : ℝ) * Real.sin (2 * Real.pi / 3 -
-            fth σ) ≤ 1) n
-          have h3 : -(n : ℝ) * ((132 / 100 : ℝ) * Real.sin (2 * Real.pi / 3 - fth σ)) ≤ -1 := by
-            nlinarith only [hSd]
-          exact le_trans (le_trans h1 h2) (le_trans (Real.exp_le_exp.mpr h3) hexp1)
-        have heb : eB n σ ≤
-            (1 / 2 : ℝ) * ((315 / 100 : ℝ) * (24 / 1000) + (920 / 100 : ℝ) * (1 / 1000) +
-              (315 / 100 : ℝ) ^ 2 * (1 / 1000) + 2 * (315 / 100 : ℝ) * (920 / 100 : ℝ) * (6 /
-                100000) +
-              (920 / 100 : ℝ) ^ 2 * (4 / 1000000)) + (2 / 5 : ℝ) * (58 / 100 : ℝ) := by
-          unfold eB; simp only [show ¬(σ < 0) by linarith, ↓reduceIte]
-          have h1 := mul_le_mul hA hJ12 (jbeta_pos _ _ _).le (by norm_num : (0 : ℝ) ≤ 315 / 100)
-          have h2 := mul_le_mul hQ hJ22 (jbeta_pos _ _ _).le (by norm_num : (0 : ℝ) ≤ 920 / 100)
-          have h3 := mul_le_mul (by nlinarith only [hA, fA_nonneg σ] : (fA σ) ^ 2 ≤ (315 / 100 : ℝ)
-            ^ 2)
-            hJ24 (jbeta_pos _ _ _).le (by norm_num)
-          have h4 := mul_le_mul (mul_le_mul (by linarith : 2 * fA σ ≤ 2 * (315 / 100 : ℝ)) hQ
-            (fQ_nonneg σ) (by norm_num))
-            hJ34 (jbeta_pos _ _ _).le (by norm_num)
-          have h5 := mul_le_mul (by nlinarith only [hQ, fQ_nonneg σ] : (fQ σ) ^ 2 ≤ (920 / 100 : ℝ)
-            ^ 2)
-            hJ44 (jbeta_pos _ _ _).le (by norm_num)
-          have h6 := mul_le_mul hrr_pow hM0 (div_nonneg (fM0_nonneg σ) (by norm_num)) (by norm_num)
-          linarith
-        norm_num at heb ⊢; linarith
+          · linarith only [hdel_lo, hpi_lo, mul_le_mul_of_nonneg_left
+              (sin_ge_98 (by linarith [hth.2]) hsmall) (by positivity : (0 : ℝ) ≤ n)]
+          · have : (3 / 10 : ℝ) ≤ Real.sin (2 * Real.pi / 3 - fth σ) := by
+              linarith [sin_ge_98 (by norm_num : (0 : ℝ) ≤ 32 / 100) le_rfl,
+                Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos])
+                  (by linarith [Real.pi_pos]) (le_of_not_ge hsmall)]
+            nlinarith only [hnR, this]
+        have hrr := div_pos (fR_pos σ) (fr1_pos σ)
+        have h6 := mul_le_mul_of_nonneg_right ((((pow_le_pow_left₀ hrr.le (by linarith :
+          fR σ / fr1 σ ≤ 1 - 132 / 100 * Real.sin (2 * Real.pi / 3 - fth σ)) n).trans
+          (one_sub_pow_le_exp (by linarith) n)).trans (Real.exp_le_exp.mpr (by linarith))).trans
+          hexp1) (by norm_num : (0 : ℝ) ≤ 58 / 100)
+        have heb := eB_le_cbox (by lia : 1 ≤ n) hA hQ le_rfl (by norm_num) (by norm_num) hJ12
+          hJ22 hJ24 hJ34 hJ44 (Rb := 58 / 100)
+          (by simp only [show ¬σ < 0 by linarith, ↓reduceIte]; exact hM0)
+        norm_num at heb h6 ⊢; linarith
 
 /-- Sign of `b132 n (-fu σ)` at any fence with `fPhi n σ = j * π` (`1 ≤ j ≤ deg132 n - 1`). -/
 theorem b132_fence_sign_int {n j : ℕ} (hn : 60 ≤ n) (hj1 : 1 ≤ j) (hj2 : j ≤ deg132 n - 1)
