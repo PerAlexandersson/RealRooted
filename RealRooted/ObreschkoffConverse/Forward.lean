@@ -112,49 +112,20 @@ private theorem allComboRealRooted_of_strictInterl_succDegree_pos
               simpa only [eval_C] using hαneg.le)
         simpa [add_comm, add_left_comm, add_assoc] using hstrictInterl_mix.2.1.2
 
-private theorem allComboRealRooted_of_strictInterl_succDegree
-    {f g : ℝ[X]}
-    (hfg : StrictInterl f g)
-    (hdeg : f.natDegree + 1 = g.natDegree) :
+/-- Scale both polynomials to positive leading coefficients before comparing degrees. -/
+private theorem allComboRealRooted_of_pos_leadingCoeff {f g : ℝ[X]} (hfg : StrictInterl f g)
+    (hstep : ∀ a b : ℝ, a ≠ 0 → b ≠ 0 → StrictInterl (C a * f) (C b * g) →
+      HasPosLeadingCoeff (C a * f) → HasPosLeadingCoeff (C b * g) →
+      AllComboRealRooted (C a * f) (C b * g)) :
     AllComboRealRooted f g := by
-  have hf : (f ≠ 0 ∧ f.Splits) := hfg.1
-  have hg : (g ≠ 0 ∧ g.Splits) := hfg.2.1
-  have hf_lc_ne : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf.1
-  have hg_lc_ne : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hg.1
-  let sf : ℝ := if 0 < f.leadingCoeff then 1 else -1
-  let sg : ℝ := if 0 < g.leadingCoeff then 1 else -1
-  have hsf_ne : sf ≠ 0 := by grind
-  have hsg_ne : sg ≠ 0 := by grind
-  have hsf_sq : sf * sf = 1 := by grind
-  have hsg_sq : sg * sg = 1 := by grind
-  have hsf_pos : 0 < sf * f.leadingCoeff := by
-    dsimp [sf]
-    split_ifs with hpos
-    · lia
-    · grind
-  have hsg_pos : 0 < sg * g.leadingCoeff := by
-    dsimp [sg]
-    split_ifs with hpos
-    · lia
-    · grind
-  let f₀ : ℝ[X] := C sf * f
-  let g₀ : ℝ[X] := C sg * g
-  have hfg₀ : StrictInterl f₀ g₀ :=
-    (hfg.C_mul_left hsf_ne).C_mul_right hsg_ne
-  have hdeg₀ : f₀.natDegree + 1 = g₀.natDegree := by
-    simpa [f₀, g₀, natDegree_C_mul hsf_ne, natDegree_C_mul hsg_ne] using hdeg
-  have hf₀_pos : HasPosLeadingCoeff f₀ := by
-    unfold HasPosLeadingCoeff f₀
-    simp_all
-  have hg₀_pos : HasPosLeadingCoeff g₀ := by
-    unfold HasPosLeadingCoeff g₀
-    simp_all
-  have hall₀ : AllComboRealRooted f₀ g₀ :=
-    allComboRealRooted_of_strictInterl_succDegree_pos hfg₀ hdeg₀ hf₀_pos hg₀_pos
+  have hf := leadingCoeff_ne_zero.mpr hfg.1.1
+  have hg := leadingCoeff_ne_zero.mpr hfg.2.1.1
+  have h := hstep _ _ hf hg ((hfg.C_mul_left hf).C_mul_right hg)
+    (by simpa [HasPosLeadingCoeff] using mul_self_pos.mpr hf)
+    (by simpa [HasPosLeadingCoeff] using mul_self_pos.mpr hg)
   intro α β
-  have hEq_f : C α * C sf * (C sf * f) = C α * f := by grind
-  have hEq_g : C β * C sg * (C sg * g) = C β * g := by grind
-  simpa [f₀, g₀, mul_assoc, hEq_f, hEq_g] using hall₀ (α * sf) (β * sg)
+  simpa only [← mul_assoc, ← map_mul, div_mul_cancel₀ _ hf, div_mul_cancel₀ _ hg] using
+    h (α / f.leadingCoeff) (β / g.leadingCoeff)
 
 /-- To prove the same-degree forward direction of Obreschkoff, it is enough to
 handle the no-common-roots case. Shared roots can be factored out recursively,
@@ -378,71 +349,25 @@ private theorem allComboRealRooted_of_strictInterl_sameDegree_pos_of_no_common
             (f := f) (q := qg) (uR := uR) (α := α) (β := β)
             hqg_inter hqg_pos hqg_no hroot_lt hβpos hcomb_pos hdeg_pos).2
 
-/-- Opposite-sign right-factor combinations are real-rooted even when the top
-coefficient does not have the sign needed to orient a `StrictInterl` witness directly.
-The proof splits into the genuine degree-drop case, where the combination
-becomes a left interlacer of `f`, and the same-degree case, where strict sign
-changes plus one outer root are enough to force real-rootedness. -/
-private theorem allComboRealRooted_of_strictInterl_sameDegree
-    {f g : ℝ[X]}
-    (hfg : StrictInterl f g)
-    (hdeg : f.natDegree = g.natDegree) :
-    AllComboRealRooted f g := by
-  refine allComboRealRooted_of_strictInterl_sameDegree_of_no_common ?_ hfg hdeg
-  intro f g hfg hdeg hno
-  have hf : (f ≠ 0 ∧ f.Splits) := hfg.1
-  have hg : (g ≠ 0 ∧ g.Splits) := hfg.2.1
-  have hf_lc_ne : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf.1
-  have hg_lc_ne : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hg.1
-  let sf : ℝ := if 0 < f.leadingCoeff then 1 else -1
-  let sg : ℝ := if 0 < g.leadingCoeff then 1 else -1
-  have hsf_ne : sf ≠ 0 := by grind
-  have hsg_ne : sg ≠ 0 := by grind
-  have hsf_sq : sf * sf = 1 := by grind
-  have hsg_sq : sg * sg = 1 := by grind
-  have hsf_pos : 0 < sf * f.leadingCoeff := by
-    dsimp [sf]
-    split_ifs with hpos
-    · lia
-    · grind
-  have hsg_pos : 0 < sg * g.leadingCoeff := by
-    dsimp [sg]
-    split_ifs with hpos
-    · lia
-    · grind
-  let f₀ : ℝ[X] := C sf * f
-  let g₀ : ℝ[X] := C sg * g
-  have hfg₀ : StrictInterl f₀ g₀ :=
-    (hfg.C_mul_left hsf_ne).C_mul_right hsg_ne
-  have hdeg₀ : f₀.natDegree = g₀.natDegree := by
-    simpa [f₀, g₀, natDegree_C_mul hsf_ne, natDegree_C_mul hsg_ne] using hdeg
-  have hf₀_pos : HasPosLeadingCoeff f₀ := by
-    unfold HasPosLeadingCoeff f₀
-    simp_all
-  have hg₀_pos : HasPosLeadingCoeff g₀ := by
-    unfold HasPosLeadingCoeff g₀
-    simp_all
-  have hno₀ : ∀ r, f₀.IsRoot r → ¬ g₀.IsRoot r := by
-    intro r hrf₀ hrg₀
-    apply hno r
-    · simpa [f₀, Polynomial.IsRoot.def, hsf_ne] using hrf₀
-    · simpa [g₀, Polynomial.IsRoot.def, hsg_ne] using hrg₀
-  have hall₀ : AllComboRealRooted f₀ g₀ :=
-    allComboRealRooted_of_strictInterl_sameDegree_pos_of_no_common
-      hfg₀ hdeg₀ hf₀_pos hg₀_pos hno₀
-  intro α β
-  have hEq_f : C α * C sf * (C sf * f) = C α * f := by grind
-  have hEq_g : C β * C sg * (C sg * g) = C β * g := by grind
-  simpa [f₀, g₀, mul_assoc, hEq_f, hEq_g] using hall₀ (α * sf) (β * sg)
-
 /-- Forward direction of Obreschkoff: if `f ≪ g` then all real combinations
 `αf + βg` are real-rooted (or zero). Follows from Wagner addition. -/
 theorem allComboRealRooted_of_strictInterl {f g : ℝ[X]}
     (hfg : StrictInterl f g) :
     AllComboRealRooted f g := by
   rcases hfg.natDegree_eq_or_eq_succ with hsame | hsucc
-  · exact allComboRealRooted_of_strictInterl_sameDegree hfg hsame.symm
-  · exact allComboRealRooted_of_strictInterl_succDegree hfg hsucc.symm
+  · refine allComboRealRooted_of_strictInterl_sameDegree_of_no_common ?_ hfg hsame.symm
+    intro f g hfg hdeg hno
+    refine allComboRealRooted_of_pos_leadingCoeff hfg ?_
+    intro a b ha hb hfg₀ hf hg
+    apply allComboRealRooted_of_strictInterl_sameDegree_pos_of_no_common hfg₀ _ hf hg
+    · intro r hr hs
+      exact hno r (by simpa [Polynomial.IsRoot.def, ha] using hr)
+        (by simpa [Polynomial.IsRoot.def, hb] using hs)
+    · simpa [natDegree_C_mul ha, natDegree_C_mul hb] using hdeg
+  · refine allComboRealRooted_of_pos_leadingCoeff hfg ?_
+    intro a b ha hb hfg₀ hf hg
+    exact allComboRealRooted_of_strictInterl_succDegree_pos hfg₀
+      (by simpa [natDegree_C_mul ha, natDegree_C_mul hb] using hsucc.symm) hf hg
 
 end
 end RealRooted

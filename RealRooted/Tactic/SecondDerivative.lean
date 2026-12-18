@@ -50,28 +50,13 @@ theorem splits_derivative_of_nonneg_neg_inner {f u v : ℝ[X]}
     (hv_nonneg : ∀ r, f.IsRoot r → 0 ≤ v.eval r) :
     (u * f + v * f.derivative).Splits := by
   have hneg_eq : (-u) * f + (-v) * f.derivative = -(u * f + v * f.derivative) := by ring
-  have hdeg_lo_neg : f.natDegree ≤ ((-u) * f + (-v) * f.derivative).natDegree := by
-    rwa [hneg_eq, natDegree_neg]
-  have hdeg_hi_neg : ((-u) * f + (-v) * f.derivative).natDegree ≤ f.natDegree + 1 := by
-    rwa [hneg_eq, natDegree_neg]
-  have hF_neg_pos' : HasPosLeadingCoeff ((-u) * f + (-v) * f.derivative) := by rwa [hneg_eq]
-  have hneg_splits :
-      ((-u) * f + (-v) * f.derivative).Splits := by
-    refine
-      splits_derivative_of_nonpos
-        hf ?_ ?_ ?_ hf_pos ?_
-    · exact hdeg_lo_neg
-    · exact hdeg_hi_neg
-    · exact hF_neg_pos'
-    · intro r hr
-      simpa using neg_nonpos.mpr (hv_nonneg r hr)
-  have hscaled : (C (-1 : ℝ) * ((-u) * f + (-v) * f.derivative)).Splits :=
-    (Polynomial.Splits.C (R := ℝ) (-1)).mul hneg_splits
-  have hscale_eq : C (-1 : ℝ) * ((-u) * f + (-v) * f.derivative) =
-      u * f + v * f.derivative := by
-    rw [hneg_eq]
-    simp
-  simpa [hscale_eq, add_comm, add_left_comm, add_assoc] using hscaled
+  rw [← splits_neg_iff, ← hneg_eq]
+  refine splits_derivative_of_nonpos hf ?_ ?_ ?_ hf_pos ?_
+  · rwa [hneg_eq, natDegree_neg]
+  · rwa [hneg_eq, natDegree_neg]
+  · rwa [hneg_eq]
+  · intro r hr
+    simpa using hv_nonneg r hr
 
 theorem isRealRooted_of_tail_splits_step {P : Nat → ℝ[X]}
     (hbase_zero : P 0 ≠ 0 ∧ (P 0).Splits)
@@ -88,6 +73,14 @@ theorem isRealRooted_of_tail_splits_step {P : Nat → ℝ[X]}
       exact hbase_zero
   | succ n =>
       exact htail n
+
+/-- Apply the outer operator to a split inner row of either sign. -/
+private theorem splits_of_factored_step {P : Nat → ℝ[X]} {a : Nat → ℝ} {G : Nat → ℝ[X]}
+    (ha : ∀ n, a n ≠ 0) (hrec : ∀ n, P (n + 2) = C (a n) * G n + (G n).derivative)
+    (hG : ∀ n, (P (n + 1)).Splits → (G n).Splits) (n : Nat) (hp : (P (n + 1)).Splits) :
+    (P (n + 2)).Splits := by
+  rw [hrec]
+  exact splits_C_mul_add_derivative (hG n hp) (ha n)
 
 /-- Sequence-level LS4 shell: first prove the inner Ma--Wang transform
 `U_n P_{n+1}+V_n P'_{n+1}` is in proper position with `P_{n+1}`, then apply
@@ -112,19 +105,11 @@ theorem isRealRooted_of_derivative_then_const_add_derivative_sequence
     (hinner_deg_hi : ∀ n : Nat,
       (U n * P (n + 1) + V n * (P (n + 1)).derivative).natDegree ≤
         (P (n + 1)).natDegree + 1) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits := by
-  refine isRealRooted_of_tail_splits_step hbase_zero hbase_one hpos ?_
-  intro n hP_splits
-  let G : ℝ[X] := U n * P (n + 1) + V n * (P (n + 1)).derivative
-  have hinner_splits : G.Splits :=
-    splits_derivative_of_nonpos
-      hP_splits (by simpa [G] using hinner_deg_lo n)
-      (by simpa [G] using hinner_deg_hi n)
-      (by simpa [G] using hinner_pos n)
-      (hpos (n + 1)) (by simpa [G] using hV_nonpos n)
-  have houter : (C (a n) * G + G.derivative).Splits :=
-    splits_C_mul_add_derivative hinner_splits (ha n)
-  simpa [G, hrec n] using houter
+    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
+  isRealRooted_of_tail_splits_step hbase_zero hbase_one hpos <|
+    splits_of_factored_step ha hrec fun n hp ↦
+      splits_derivative_of_nonpos hp (hinner_deg_lo n) (hinner_deg_hi n)
+        (hinner_pos n) (hpos _) (hV_nonpos n)
 
 /-- Compatibility wrapper for the positive-outer branch. -/
 theorem isRealRooted_of_derivative_then_pos_const_add_derivative_sequence
@@ -173,19 +158,11 @@ theorem isRealRooted_of_neg_derivative_then_const_add_derivative_sequence
     (hinner_deg_hi : ∀ n : Nat,
       (U n * P (n + 1) + V n * (P (n + 1)).derivative).natDegree ≤
         (P (n + 1)).natDegree + 1) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits := by
-  refine isRealRooted_of_tail_splits_step hbase_zero hbase_one hpos ?_
-  intro n hP_splits
-  let G : ℝ[X] := U n * P (n + 1) + V n * (P (n + 1)).derivative
-  have hinner_splits : G.Splits :=
-    splits_derivative_of_nonneg_neg_inner
-      hP_splits (by simpa [G] using hinner_deg_lo n)
-      (by simpa [G] using hinner_deg_hi n)
-      (by simpa [G] using hinner_neg_pos n)
-      (hpos (n + 1)) (by simpa [G] using hV_nonneg n)
-  have houter : (C (a n) * G + G.derivative).Splits :=
-    splits_C_mul_add_derivative hinner_splits (ha n)
-  simpa [G, hrec n] using houter
+    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
+  isRealRooted_of_tail_splits_step hbase_zero hbase_one hpos <|
+    splits_of_factored_step ha hrec fun n hp ↦
+      splits_derivative_of_nonneg_neg_inner hp (hinner_deg_lo n) (hinner_deg_hi n)
+        (hinner_neg_pos n) (hpos _) (hV_nonneg n)
 
 /-- Sequence-level wrapper for an LS4 output plus a nonnegative multiple of
 the current row.

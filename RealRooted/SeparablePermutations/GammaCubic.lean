@@ -1,5 +1,6 @@
 module
 
+import RealRooted.CombinatorialExamples.CatalanWordPeaks.GeneratingFunction
 import RealRooted.Mathlib.RingTheory.PowerSeries.LagrangeInversion
 public import RealRooted.SeparablePermutations.Gamma
 import Mathlib.RingTheory.PowerSeries.WellKnown
@@ -135,121 +136,6 @@ private theorem exists_series_cubic :
       rw [map_add, coeff_one, ite_eq_right (by lia), zero_add]
     rw [hcJ, this]
 
-/-! ### The specialization `s ↦ x w` -/
-
-private lemma sum_antidiagonal_shift {R : Type*} [AddCommMonoid R] (F : ℕ → ℕ → R)
-    (n k1 k2 : ℕ) :
-    ∑ p ∈ antidiagonal n, (if k1 ≤ p.1 ∧ k2 ≤ p.2 then F (p.1 - k1) (p.2 - k2) else 0) =
-      if k1 + k2 ≤ n then ∑ q ∈ antidiagonal (n - (k1 + k2)), F q.1 q.2 else 0 := by
-  rw [Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  split_ifs with h
-  · rw [Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    obtain ⟨m, rfl⟩ : ∃ m, n = k1 + m + k2 := ⟨n - k1 - k2, by lia⟩
-    rw [show k1 + m + k2 - (k1 + k2) = m by lia, Nat.succ_eq_add_one, Nat.succ_eq_add_one,
-      show k1 + m + k2 + 1 = k1 + ((m + 1) + k2) by lia, sum_range_add, sum_range_add]
-    rw [sum_eq_zero (fun a ha => by rw [mem_range] at ha; rw [ite_eq_right (by lia)]), zero_add]
-    rw [sum_eq_zero (s := range k2)
-      (fun a ha => by rw [mem_range] at ha; rw [ite_eq_right (by lia)]), add_zero]
-    apply sum_congr rfl
-    intro x hx
-    rw [mem_range] at hx
-    rw [ite_eq_left (by lia)]
-    congr 1 <;> lia
-  · exact sum_eq_zero (fun a ha => by rw [mem_range] at ha; rw [ite_eq_right (by lia)])
-
-/-- The specialization `s ↦ x w` from `ℝ⟦s⟧⟦w⟧` to `ℝ[x]⟦w⟧`. -/
-private def ev (f : Q⟦X⟧) : (Polynomial ℝ)⟦X⟧ :=
-  mk fun n ↦ ∑ p ∈ antidiagonal n, Polynomial.monomial p.2 (coeff p.2 (coeff p.1 f))
-
-private lemma coeff_ev (f : Q⟦X⟧) (n k : ℕ) :
-    (coeff n (ev f)).coeff k = if k ≤ n then coeff k (coeff (n - k) f) else 0 := by
-  rw [ev, coeff_mk, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial, Finsupp.single_apply]
-  split_ifs with h
-  · rw [sum_eq_single (n - k, k)]
-    · simp
-    · rintro ⟨a, b⟩ hab hne
-      rw [HasAntidiagonal.mem_antidiagonal] at hab
-      rw [ite_eq_right]
-      exact fun hb => hne (Prod.ext (by lia) hb)
-    · exact fun hn => (hn (HasAntidiagonal.mem_antidiagonal.mpr (by lia))).elim
-  · apply sum_eq_zero
-    rintro ⟨a, b⟩ hab
-    rw [HasAntidiagonal.mem_antidiagonal] at hab
-    rw [ite_eq_right (by lia)]
-
-private lemma ev_add (f g : Q⟦X⟧) : ev (f + g) = ev f + ev g := by
-  ext n k
-  simp only [map_add, Polynomial.coeff_add, coeff_ev]
-  split_ifs <;> simp
-
-private lemma ev_mul (f g : Q⟦X⟧) : ev (f * g) = ev f * ev g := by
-  ext n k
-  rw [coeff_ev]
-  conv_rhs => rw [coeff_mul, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_mul, coeff_ev]
-  rw [sum_comm (s := antidiagonal n)]
-  have : ∀ x ∈ antidiagonal k, (∑ p ∈ antidiagonal n,
-      (if x.1 ≤ p.1 then coeff x.1 (coeff (p.1 - x.1) f) else 0) *
-      (if x.2 ≤ p.2 then coeff x.2 (coeff (p.2 - x.2) g) else 0)) =
-      if k ≤ n then ∑ q ∈ antidiagonal (n - k),
-        coeff x.1 (coeff q.1 f) * coeff x.2 (coeff q.2 g) else 0 := by
-    intro x hx
-    rw [HasAntidiagonal.mem_antidiagonal] at hx
-    rw [← hx, ← sum_antidiagonal_shift (fun i j ↦ coeff x.1 (coeff i f) * coeff x.2 (coeff j g))]
-    apply sum_congr rfl
-    intro p hp
-    split_ifs <;> simp_all
-  rw [sum_congr rfl this]
-  split_ifs with h
-  · rw [coeff_mul, map_sum]
-    simp only [coeff_mul]
-    rw [sum_comm]
-  · simp
-
-private lemma ev_one : ev 1 = 1 := by
-  ext n k
-  rw [coeff_ev]
-  by_cases hn : n = 0
-  · subst hn
-    rcases k with _ | k <;> simp [Polynomial.coeff_one]
-  · conv_rhs => rw [coeff_one, ite_eq_right hn, Polynomial.coeff_zero]
-    split_ifs with hk
-    · rw [coeff_one]
-      split_ifs with h0
-      · rw [coeff_one, ite_eq_right (by lia)]
-      · rw [map_zero]
-    · rfl
-
-private lemma ev_X : ev X = X := by
-  ext n k
-  rw [coeff_ev]
-  by_cases hn : n = 1
-  · subst hn
-    rcases k with _ | _ | k <;> simp [Polynomial.coeff_one]
-  · conv_rhs => rw [coeff_X, ite_eq_right hn, Polynomial.coeff_zero]
-    split_ifs with hk
-    · rw [coeff_X]
-      split_ifs with h0
-      · rw [coeff_one, ite_eq_right (by lia)]
-      · rw [map_zero]
-    · rfl
-
-private lemma ev_C_sA : ev (C sA) = C Polynomial.X * X := by
-  ext n k
-  rw [coeff_ev, coeff_C_mul, coeff_X]
-  by_cases hn : n = 1
-  · subst hn
-    rcases k with _ | _ | k <;> simp [coeff_C, sA, Polynomial.coeff_X]
-  · rw [ite_eq_right hn, mul_zero, Polynomial.coeff_zero]
-    split_ifs with hk
-    · rw [coeff_C]
-      by_cases h0 : n - k = 0
-      · rw [ite_eq_left h0, sA, coeff_X, ite_eq_right (by lia)]
-      · rw [ite_eq_right h0, map_zero]
-    · rfl
-
-/-! ### Closed form for the coefficients of Zhang's auxiliary polynomials -/
 
 /-- The geometric series `1 / (1 - X)` over `ℝ`. -/
 private def g0 : ℝ⟦X⟧ := mk 1
@@ -392,6 +278,7 @@ private lemma coeff_coeff_geom_sq_mul_phiS_pow (m k : ℕ) :
   · rw [mem_range] at h
     rw [Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero, zero_mul]
 
+open CatalanWordPeaks.GeneratingFunction in
 private theorem exists_series_gammaPolynomial : ∃ G : (Polynomial ℝ)⟦X⟧,
     G = X + X * G + C Polynomial.X * X * G ^ 2 + C Polynomial.X * G ^ 3 ∧
     coeff 0 G = 0 ∧ coeff 1 G = 1 ∧
@@ -408,22 +295,24 @@ private theorem exists_series_gammaPolynomial : ∃ G : (Polynomial ℝ)⟦X⟧,
     rw [div_mul_eq_mul_div, eq_div_iff (by positivity), ← this]
     push_cast
     ring
-  refine ⟨X * ev J, ?_, ?_, ?_, ?_⟩
+  refine ⟨X * seriesDiagonal J, ?_, ?_, ?_, ?_⟩
   · have e : J = 1 + X * J + C sA * X * J ^ 2 + C sA * X * J ^ 3 := by linear_combination hJ
-    have := congrArg ev e
-    simp only [ev_add, ev_mul, pow_succ, pow_zero, ev_one, ev_X, ev_C_sA] at this
+    have := congrArg seriesDiagonalHom e
+    simp only [map_add, map_mul, map_pow, map_one, seriesDiagonalHom_X, sA,
+      seriesDiagonalHom_C_X] at this
+    rw [show seriesDiagonalHom J = seriesDiagonal J from rfl] at this
     conv_lhs => rw [this]
     ring
   · simp
   · rw [coeff_succ_X_mul]
     ext k
-    rw [coeff_ev, Polynomial.coeff_one]
+    rw [coeff_seriesDiagonal, Polynomial.coeff_one]
     rcases k with _ | k
     · rw [ite_eq_left le_rfl, Nat.sub_self, coeff_zero_eq_constantCoeff_apply (R := Q) J, hJ0]
       simp
     · simp
   · intro N k
-    rw [coeff_succ_X_mul, coeff_ev]
+    rw [coeff_succ_X_mul, coeff_seriesDiagonal]
     by_cases hk : k ≤ N + 1
     · rw [ite_eq_left hk]
       by_cases h2 : 2 * k ≤ N + 1

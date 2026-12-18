@@ -7,7 +7,6 @@ public import RealRooted.DerivativeProduct.AssociativeSourceQuadratics
 import RealRooted.DerivativeProduct.IntervalClosure
 import RealRooted.DerivativeProduct.KernelSufficiency
 import RealRooted.RootLocation.Pairing
-import RealRooted.RootPolynomial
 import RealRooted.DerivativeProduct.ProductPower
 import RealRooted.Mathlib.Algebra.Polynomial.BasisTransform
 import RealRooted.QuadraticRoot
@@ -59,68 +58,15 @@ private theorem exists_pairing {β : ℝ} (hβ : 0 < β) {p : ℝ[X]}
       IsRealRootedIn (Icc (-1) 0) (normalizedBetaTransform β F) ∧
       (Rp = 1 ∨ ∃ r ∈ p.roots, 0 < r ∧ Rp = X - C r) ∧
       (Rn = 1 ∨ ∃ r ∈ p.roots, r < -1 ∧ Rn = X - C r) := by
-  classical
-  have hE1 := normalizedBetaTransform_one β
-  set K : Set ℝ[X] := {q | IsRealRootedIn (Icc (-1) 0) (normalizedBetaTransform β q)} with hK
-  have h1 : (1 : ℝ[X]) ∈ K := by simpa [hK, hE1] using IsRealRootedIn.one
-  have hmul : ∀ f ∈ K, ∀ g ∈ K, f * g ∈ K :=
-    fun f hf g hg ↦ isRealRootedIn_normalizedBetaTransform_mul hβ hf hg
-  have hroot : ∀ r ∈ p.roots, 4 * r ^ 2 + 4 * r ≤ β⁻¹ := fun r hr ↦
-    (mem_Icc_normalizedBeta_iff hβ).1 (hp.mem_of_mem_roots hr)
-  -- the roots in `[-1, 0]`
-  have hmid : ∀ s : Multiset ℝ, (∀ r ∈ s, r ∈ Icc (-1 : ℝ) 0) → rootPolynomial s ∈ K :=
-    fun s hs ↦ rootPolynomial_mem_of_forall_X_sub_C_mem h1 hmul fun r hr ↦ by
-      simp only [hK, mem_ofPred_eq, normalizedBetaTransform_X_sub_C]
-      exact IsRealRootedIn.X_sub_C (hs r hr)
-  -- split the roots into `< -1`, `> 0` and the rest
-  set mn := p.roots.filter (fun r ↦ r < -1) with hmn
-  set mr := p.roots.filter (fun r ↦ ¬ r < -1) with hmr
-  set mp := mr.filter (fun r ↦ 0 < r) with hmp
-  set mm := mr.filter (fun r ↦ ¬ 0 < r) with hmm
-  have hmp_mem : ∀ r ∈ mp, 0 < r ∧ 4 * r ^ 2 + 4 * r ≤ β⁻¹ := fun r hr ↦ by
-    rw [hmp, hmr, Multiset.mem_filter, Multiset.mem_filter] at hr
-    exact ⟨hr.2, hroot r hr.1.1⟩
-  have hmm_mem : ∀ r ∈ mm, r ∈ Icc (-1 : ℝ) 0 := fun r hr ↦ by
-    rw [hmm, hmr, Multiset.mem_filter, Multiset.mem_filter] at hr
-    exact ⟨not_lt.mp hr.1.2, not_lt.mp hr.2⟩
-  obtain ⟨Fp, Rp, hFRp, hFp, hRp⟩ := exists_rootPolynomial_eq_mul_of_pairs (K := K)
-    (S := {r | 0 < r ∧ 4 * r ^ 2 + 4 * r ≤ β⁻¹}) h1 hmul
-    (fun r hr s hs ↦ isRealRootedIn_normalizedBetaTransform_pair hβ hr.2 hs.2 (Or.inl ⟨hr.1, hs.1⟩))
-    mp hmp_mem
-  obtain ⟨Fn, Rn, hFRn, hFn, hRn⟩ := exists_rootPolynomial_eq_mul_of_pairs (K := K)
-    (S := {r | r < -1 ∧ 4 * r ^ 2 + 4 * r ≤ β⁻¹}) h1 hmul
-    (fun r hr s hs ↦
-      isRealRootedIn_normalizedBetaTransform_pair hβ hr.2 hs.2 (Or.inr ⟨hr.1, hs.1⟩))
-    mn (fun r hr ↦ by
-      rw [hmn, Multiset.mem_filter] at hr
-      exact ⟨hr.2, hroot r hr.1⟩)
-  have hFp0 : Fp ≠ 0 := left_ne_zero_of_mul (hFRp ▸ rootPolynomial_ne_zero _)
-  have hFn0 : Fn ≠ 0 := left_ne_zero_of_mul (hFRn ▸ rootPolynomial_ne_zero _)
-  have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.ne_zero
-  have hsplit : rootPolynomial p.roots =
-      rootPolynomial mm * (rootPolynomial mp * rootPolynomial mn) := by
-    have e1 : p.roots = mn + mr := (Multiset.filter_add_not _ _).symm
-    have e2 : mr = mp + mm := (Multiset.filter_add_not _ _).symm
-    rw [e1, rootPolynomial_add, e2, rootPolynomial_add]
-    ring
-  refine ⟨p.leadingCoeff, rootPolynomial mm * (Fp * Fn), Rp, Rn, hlc, ?_,
-    mul_ne_zero (rootPolynomial_ne_zero _) (mul_ne_zero hFp0 hFn0),
-    hmul _ (hmid mm hmm_mem) _ (hmul _ hFp _ hFn), ?_, ?_⟩
-  · conv_lhs => rw [hp.eq_C_mul_rootPolynomial, hsplit, hFRp, hFRn]
-    ring
-  · rcases hRp with h | ⟨r, hr, h⟩
-    · exact Or.inl h
-    · refine Or.inr ⟨r, ?_, (hmp_mem r hr).1, h⟩
-      rw [hmp, hmr, Multiset.mem_filter, Multiset.mem_filter] at hr
-      exact hr.1.1
-  · rcases hRn with h | ⟨r, hr, h⟩
-    · exact Or.inl h
-    · refine Or.inr ⟨r, ?_, ?_, h⟩
-      · rw [hmn, Multiset.mem_filter] at hr
-        exact hr.1
-      · rw [hmn, Multiset.mem_filter] at hr
-        exact hr.2
-
+  refine hp.exists_factorization_of_pairs (a := -1) (b := 0)
+    (K := {q | IsRealRootedIn (Icc (-1) 0) (normalizedBetaTransform β q)}) ?_
+    (fun _ hf _ hg ↦ isRealRootedIn_normalizedBetaTransform_mul hβ hf hg) ?_ ?_
+  · simpa [normalizedBetaTransform_one] using IsRealRootedIn.one (S := Icc (-1) 0)
+  · intro r hr
+    simpa [normalizedBetaTransform_X_sub_C] using IsRealRootedIn.X_sub_C hr
+  · intro r hr s hs
+    exact isRealRootedIn_normalizedBetaTransform_pair hβ
+      ((mem_Icc_normalizedBeta_iff hβ).mp hr) ((mem_Icc_normalizedBeta_iff hβ).mp hs)
 
 /-- The residual cross-pair has its image roots between the two source roots. -/
 theorem isRealRootedIn_normalizedBetaTransform_cross {β r s : ℝ} (hβ : 0 < β)
