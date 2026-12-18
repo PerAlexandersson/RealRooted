@@ -38,12 +38,10 @@ theorem isSimpleRealRooted_of_prefix_bound {ε : ℝ} (hε : 0 < ε) {m : ℕ}
   have hθ : StrictMono θ := by
     refine Fin.strictMono_iff_lt_succ.2 fun ⟨i, hi⟩ => ?_
     rcases i with _ | _ | k
-    · simp [θ]
-      positivity
-    · simp [θ]
-      exact div_lt_div_of_pos_left Real.pi_pos hmpos (by linarith)
-    · simp [θ]
-      exact div_lt_div_of_pos_right (by nlinarith [Real.pi_pos]) hmpos
+    · simpa [θ] using (by positivity : (0 : ℝ) < Real.pi / (2 * m))
+    · simpa [θ] using div_lt_div_of_pos_left Real.pi_pos hmpos (by linarith : (m : ℝ) < 2 * m)
+    · simpa [θ] using div_lt_div_of_pos_right
+        (by nlinarith [Real.pi_pos] : ((k : ℝ) + 1) * Real.pi < ((k : ℝ) + 1 + 1) * Real.pi) hmpos
   have hθl : θ (Fin.last m) < Real.pi := by
     simp only [θ, Fin.val_last, show m ≠ 0 by lia, show m ≠ 1 by lia, ite_false]
     rw [div_lt_iff₀ hmpos, Nat.cast_sub (by lia), Nat.cast_one]

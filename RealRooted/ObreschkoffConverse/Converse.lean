@@ -363,8 +363,7 @@ theorem strictInterl_of_allComboRealRooted {f g : ℝ[X]}
   have hp0 : C (g.eval x) * f + C (-f.eval x) * g ≠ 0 := by
     intro hp
     by_cases hfx : f.eval x = 0
-    · simp [hfx, hf.1] at hp
-      exact hno x hfx hp
+    · exact hno x hfx (by simpa [hfx, hf.1] using hp)
     by_cases hgx : g.eval x = 0
     · simp [hfx, hgx, hg.1] at hp
     rcases lt_max_iff.1 (Nat.pos_of_ne_zero hmax0) with h | h
