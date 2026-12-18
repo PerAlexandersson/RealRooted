@@ -52,90 +52,26 @@ theorem imageProduct_critical_boundary_condition
           (shiftedJacobiMonic (n + 1) α β).eval r =
         (shiftedJacobiMonic n α β).eval z /
           (shiftedJacobiMonic (n + 1) α β).eval z := by
-  let p : ℝ[X] := shiftedJacobiMonic (n + 1) α β
-  let prev : ℝ[X] := shiftedJacobiMonic n α β
-  let q : ℝ[X] := Finset.univ.prod
-    (fun i : Fin (n + 1) => (X : ℝ[X]) - C (t i))
-  let N : ℝ := (n : ℝ) + 1
-  let A : ℝ := ((2 * N + (α + β + 2)) *
-    shiftedJacobiDiag (n + 1) α β - (α + 1)) / 2
-  let B : ℝ := (2 * N + (α + β + 2) - 1) *
-    shiftedJacobiSubdiag (n + 1) α β
-  change p = q at hnodes
-  have hqevalr : q.eval r = Finset.univ.prod (fun i : Fin (n + 1) => r - t i) := by
-    simp [q, Polynomial.eval_prod]
-  have hqevalz : q.eval z = Finset.univ.prod (fun i : Fin (n + 1) => z - t i) := by
-    simp [q, Polynomial.eval_prod]
-  have hcoordinate_nonzero :
-      xi ^ (n + 1) * Finset.univ.prod (fun i : Fin (n + 1) => r - t i) *
-        Finset.univ.prod (fun i : Fin (n + 1) => z - t i) ≠ 0 := by
-    rw [imageProduct_coordinate_identity t ht hprod hcomp]
-    exact mul_ne_zero
-      (mul_ne_zero (pow_ne_zero _ (by norm_num))
-        (prod_node_mul_one_sub_pos t ht).ne') himage
-  have hqr : q.eval r ≠ 0 := by
-    intro hzero
-    apply hcoordinate_nonzero
-    rw [← hqevalr, hzero]
-    simp
-  have hqz : q.eval z ≠ 0 := by
-    intro hzero
-    apply hcoordinate_nonzero
-    rw [← hqevalz, hzero]
-    simp
-  have hpr : p.eval r ≠ 0 := by rwa [hnodes]
-  have hpz : p.eval z ≠ 0 := by rwa [hnodes]
-  have hboundary := imageProduct_derivative_identity_of_derivative_eval_zero
-    t ht hprod hcomp hqr hqz himage hderivative
-  change ((n + 1 : ℕ) : ℝ) * (r - z) +
-      r * (1 - r) * q.derivative.eval r / q.eval r -
-        z * (1 - z) * q.derivative.eval z / q.eval z = 0 at hboundary
-  rw [← hnodes] at hboundary
-  have hboundaryN : N * (r - z) +
-      r * (1 - r) * p.derivative.eval r / p.eval r -
-        z * (1 - z) * p.derivative.eval z / p.eval z = 0 := by
-    simpa only [N, Nat.cast_add, Nat.cast_one] using hboundary
-  have hlowering :
-      X * (1 - X) * p.derivative =
-        (-C N * X + C A) * p + C B * prev := by
-    simpa only [p, prev, N, A, B, Nat.cast_add, Nat.cast_one] using
-      shiftedJacobiMonic_lowering_succ n hα hβ
-  have hBpos : 0 < B := by
-    simpa only [B, N, Nat.cast_add, Nat.cast_one] using
-      shiftedJacobiMonic_lowering_succ_subdiag_pos n hα hβ
-  have hlr := congrArg (fun f : ℝ[X] => f.eval r) hlowering
-  have hlz := congrArg (fun f : ℝ[X] => f.eval z) hlowering
-  have hlr' :
-      r * (1 - r) * p.derivative.eval r =
-        (-N * r + A) * p.eval r + B * prev.eval r := by
-    simpa only [eval_add, eval_mul, eval_sub, eval_neg, eval_C, eval_X,
-      eval_one] using hlr
-  have hlz' :
-      z * (1 - z) * p.derivative.eval z =
-        (-N * z + A) * p.eval z + B * prev.eval z := by
-    simpa only [eval_add, eval_mul, eval_sub, eval_neg, eval_C, eval_X,
-      eval_one] using hlz
-  have hlrdiv :
-      r * (1 - r) * p.derivative.eval r / p.eval r =
-        -N * r + A + B * (prev.eval r / p.eval r) := by
-    calc
-      _ = ((-N * r + A) * p.eval r + B * prev.eval r) / p.eval r := by
-        rw [hlr']
-      _ = _ := by
-        field_simp [hpr]
-  have hlzdiv :
-      z * (1 - z) * p.derivative.eval z / p.eval z =
-        -N * z + A + B * (prev.eval z / p.eval z) := by
-    calc
-      _ = ((-N * z + A) * p.eval z + B * prev.eval z) / p.eval z := by
-        rw [hlz']
-      _ = _ := by
-        field_simp [hpz]
+  have hev (x : ℝ) := congrArg (eval x) hnodes
+  simp only [eval_prod, eval_sub, eval_X, eval_C] at hev
+  have hne := mul_ne_zero (mul_ne_zero (pow_ne_zero (n + 1) (by norm_num : (-1 : ℝ) ≠ 0))
+    (prod_node_mul_one_sub_pos t ht).ne') himage
+  rw [← imageProduct_coordinate_identity t ht hprod hcomp, ← hev, ← hev] at hne
+  simp only [mul_ne_zero_iff] at hne
+  obtain ⟨⟨-, hpr⟩, hpz⟩ := hne
+  have hb := imageProduct_derivative_identity_of_derivative_eval_zero t ht hprod hcomp
+    (hnodes ▸ hpr) (hnodes ▸ hpz) himage hderivative
+  rw [← hnodes] at hb
+  have hl := shiftedJacobiMonic_lowering_succ n hα hβ
+  have hlr := congrArg (eval r) hl
+  have hlz := congrArg (eval z) hl
+  simp only [eval_add, eval_mul, eval_sub, eval_neg, eval_C, eval_X, eval_one] at hlr hlz
   refine ⟨hpr, hpz, ?_⟩
-  have hratio :
-      B * (prev.eval r / p.eval r - prev.eval z / p.eval z) = 0 := by
-    linear_combination hboundaryN - hlrdiv + hlzdiv
-  exact sub_eq_zero.mp ((mul_eq_zero.mp hratio).resolve_left hBpos.ne')
+  rw [div_eq_div_iff hpr hpz]
+  apply mul_left_cancel₀ (shiftedJacobiMonic_lowering_succ_subdiag_pos n hα hβ).ne'
+  field_simp at hb
+  linear_combination hb - eval z (shiftedJacobiMonic (n + 1) α β) * hlr +
+    eval r (shiftedJacobiMonic (n + 1) α β) * hlz
 
 /-! ## Critical signs for the Jacobi deformation -/
 
@@ -321,93 +257,31 @@ theorem polynomial_eval_mul_imageProduct_secondDerivative_neg_of_doubleRoot
     (hderivative : (imageProduct U V t).derivative.IsRoot xi) :
     (polynomial m δ c d U V).eval xi *
         (imageProduct U V t).derivative.derivative.eval xi < 0 := by
-  let α := c - 1
-  let β := d - 1
-  let K := rawJacobiKernel m δ α β
-  have hα : -1 < α := by dsimp only [α]; linarith
-  have hβ : -1 < β := by dsimp only [β]; linarith
+  have hα : -1 < c - 1 := by linarith
+  have hβ : -1 < d - 1 := by linarith
   obtain ⟨a, b, hab, hxi, hprod, hcomp⟩ :=
     exists_imageProduct_double_nodes hU hV t htinj ht hroot hderivative
-  have hnodeRoot (i : Fin m) : (shiftedJacobiMonic m α β).IsRoot (t i) := by
-    rw [Polynomial.IsRoot.def]
-    change (shiftedJacobiMonic m (c - 1) (d - 1)).eval (t i) = 0
-    rw [hnodes, Polynomial.eval_prod]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
-  have hkernel := rootJacobi_kernelWeight_sum_div_eval_prev_pos hm hα hβ hδ hδ1
-    (hnodeRoot a) (hnodeRoot b)
-  have hKprev : 0 < K (t a) (t b) *
-      ((shiftedJacobiMonic (m - 1) α β).eval (t a) *
-        (shiftedJacobiMonic (m - 1) α β).eval (t b)) := by
-    apply mul_pos_of_div_pos
-    simpa only [K, rawJacobiKernel] using hkernel
-  have hlowering := shiftedJacobiMonic_lowering m (by lia) hα hβ
-  have hBpos := shiftedJacobiMonic_lowering_subdiag_pos m (by lia) hα hβ
-  have hsame (i : Fin m) : 0 <
-      (shiftedJacobiMonic m α β).derivative.eval (t i) *
-        (shiftedJacobiMonic (m - 1) α β).eval (t i) := by
-    have heval := congrArg (fun p : ℝ[X] => p.eval (t i)) hlowering
-    have hqzero : (shiftedJacobiMonic m α β).eval (t i) = 0 :=
-      hnodeRoot i
-    simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_one,
-      Polynomial.eval_X, Polynomial.eval_add, Polynomial.eval_neg,
-      Polynomial.eval_C, hqzero, mul_zero] at heval
-    have heval' : t i * (1 - t i) *
-        (shiftedJacobiMonic m α β).derivative.eval (t i) =
-      ((2 * (m : ℝ) + (α + β + 2) - 1) * shiftedJacobiSubdiag m α β) *
-        (shiftedJacobiMonic (m - 1) α β).eval (t i) := by
-      simpa only [zero_add] using heval
-    have hderne := (shiftedJacobiMonic_hasSimpleRoots m hα hβ).eval_derivative_ne_zero
-      (hnodeRoot i)
-    have hleft : 0 < t i * (1 - t i) *
-        (shiftedJacobiMonic m α β).derivative.eval (t i) ^ 2 :=
-      mul_pos (mul_pos (ht i).1 (sub_pos.mpr (ht i).2))
-        (sq_pos_of_ne_zero hderne)
-    have hright : 0 <
-        ((2 * (m : ℝ) + (α + β + 2) - 1) * shiftedJacobiSubdiag m α β) *
-          ((shiftedJacobiMonic m α β).derivative.eval (t i) *
-            (shiftedJacobiMonic (m - 1) α β).eval (t i)) := by
-      rw [show
-        ((2 * (m : ℝ) + (α + β + 2) - 1) * shiftedJacobiSubdiag m α β) *
-            ((shiftedJacobiMonic m α β).derivative.eval (t i) *
-              (shiftedJacobiMonic (m - 1) α β).eval (t i)) =
-          (t i * (1 - t i) *
-              (shiftedJacobiMonic m α β).derivative.eval (t i)) *
-            (shiftedJacobiMonic m α β).derivative.eval (t i) by
-        rw [heval']
-        ring]
-      simpa [pow_two, mul_assoc] using hleft
-    exact pos_of_mul_pos_right hright hBpos.le
-  have hprevDer : 0 <
-      ((shiftedJacobiMonic (m - 1) α β).eval (t a) *
-          (shiftedJacobiMonic (m - 1) α β).eval (t b)) *
-        ((shiftedJacobiMonic m α β).derivative.eval (t a) *
-          (shiftedJacobiMonic m α β).derivative.eval (t b)) := by
-    have := mul_pos (hsame a) (hsame b)
-    nlinarith
+  have hnode (i : Fin m) : (shiftedJacobiMonic m (c - 1) (d - 1)).IsRoot (t i) := by
+    rw [IsRoot.def, hnodes, eval_prod]
+    exact prod_eq_zero (mem_univ i) (by simp)
+  have hl := shiftedJacobiMonic_lowering m (by lia) hα hβ
+  have hsame (i : Fin m) : 0 < (shiftedJacobiMonic m (c - 1) (d - 1)).derivative.eval (t i) *
+      (shiftedJacobiMonic (m - 1) (c - 1) (d - 1)).eval (t i) := by
+    have h := congrArg (eval (t i)) hl
+    simp only [eval_mul, eval_sub, eval_one, eval_X, eval_add, eval_neg, eval_C,
+      (hnode i).eq_zero, mul_zero, zero_add] at h
+    have hd := (shiftedJacobiMonic_hasSimpleRoots m hα hβ).eval_derivative_ne_zero (hnode i)
+    refine pos_of_mul_pos_right ?_ (shiftedJacobiMonic_lowering_subdiag_pos m (by lia) hα hβ).le
+    rw [mul_left_comm, ← h]
+    nlinarith [mul_pos (mul_pos (ht i).1 (sub_pos.2 (ht i).2)) (sq_pos_of_ne_zero hd)]
   have hdouble := imageProduct_double_root_sign t U V xi htinj
     (fun i => (ht i).1) (fun i => (ht i).2) a b hab hxi hprod hcomp
-  change shiftedJacobiMonic m α β = _ at hnodes
-  rw [← hnodes] at hdouble
-  have hKDer : 0 < K (t a) (t b) *
-      ((shiftedJacobiMonic m α β).derivative.eval (t a) *
-        (shiftedJacobiMonic m α β).derivative.eval (t b)) :=
-    mul_pos_of_two_reference_products hKprev hprevDer
-  have hKSecond : K (t a) (t b) *
-      (imageProduct U V t).derivative.derivative.eval xi < 0 := by
-    apply mul_neg_of_reference_products hKDer
-    simpa only [mul_assoc, mul_left_comm, mul_comm] using hdouble
-  have heval := polynomial_eval_eq_coordinateFactor_mul_rawJacobiKernel
-    (δ := δ) m hc hd hprod hcomp
-  rw [heval]
-  calc
-    (((-1 : ℝ) ^ m * xi ^ m *
-        shiftedJacobiMoment (c - 1) (d - 1) 0) * K (t a) (t b)) *
-          (imageProduct U V t).derivative.derivative.eval xi =
-      ((-1 : ℝ) ^ m * xi ^ m *
-        shiftedJacobiMoment (c - 1) (d - 1) 0) *
-          (K (t a) (t b) *
-            (imageProduct U V t).derivative.derivative.eval xi) := by ring
-    _ < 0 := mul_neg_of_pos_of_neg (coordinateFactor_pos m hc hd hxi) hKSecond
+  rw [← hnodes, mul_assoc] at hdouble
+  rw [polynomial_eval_eq_coordinateFactor_mul_rawJacobiKernel m hc hd hprod hcomp, mul_assoc]
+  exact mul_neg_of_pos_of_neg (coordinateFactor_pos m hc hd hxi)
+    (mul_neg_of_reference_products (mul_pos_of_two_reference_products (mul_pos_of_div_pos
+      (rootJacobi_kernelWeight_sum_div_eval_prev_pos hm hα hβ hδ hδ1 (hnode a) (hnode b)))
+      (by nlinarith [mul_pos (hsame a) (hsame b)])) hdouble)
 
 /-- The complete critical sign, with the nonroot and inherited-double
 branches discharged internally. -/
