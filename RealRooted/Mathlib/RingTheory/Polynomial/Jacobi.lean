@@ -1051,7 +1051,7 @@ theorem shiftedJacobi_recurrence_raw (n : ℕ) (α β : ℝ)
     show ¬j + 1 ≤ n by lia]
 
 /-- The raw upper and current recurrence coefficients have the monic normalization ratios. -/
-private lemma shiftedJacobi_recurrence_up_normalization
+private theorem shiftedJacobi_recurrence_up_normalization
     (n : ℕ) (α β : ℝ) (hn : 2 ≤ n) (hα : -1 < α) (hβ : -1 < β) :
     let d : ℝ := 2 * (n + 1) * (n + α + β + 1) * (2 * n + α + β)
     let u : ℝ := -2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) *
@@ -1066,65 +1066,32 @@ private lemma shiftedJacobi_recurrence_up_normalization
     let t : ℝ := lUp⁻¹ / d
     d ≠ 0 ∧ lUp ≠ 0 ∧ l ≠ 0 ∧ u ≠ 0 ∧ d * lUp = u * l ∧
       t * d = lUp⁻¹ ∧ t * u = l⁻¹ ∧ t * v = -(a * l⁻¹) := by
-  let d : ℝ := 2 * (n + 1) * (n + α + β + 1) * (2 * n + α + β)
-  let u : ℝ := -2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) *
-    (2 * n + α + β)
-  let v : ℝ := (2 * n + α + β + 1) *
-    ((2 * n + α + β) * (2 * n + α + β + 2) - β ^ 2 + α ^ 2)
-  let lUp : ℝ := (-1 : ℝ) ^ (n + 1) *
-    Ring.choose (((n + 1 : ℕ) : ℝ) + α + β + ((n + 1 : ℕ) : ℝ)) (n + 1)
-  let l : ℝ := (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n
-  let a : ℝ := (1 - (β ^ 2 - α ^ 2) /
-    ((2 * n + α + β) * (2 * n + α + β + 2))) / 2
-  let t : ℝ := lUp⁻¹ / d
-  change d ≠ 0 ∧ lUp ≠ 0 ∧ l ≠ 0 ∧ u ≠ 0 ∧ d * lUp = u * l ∧
-    t * d = lUp⁻¹ ∧ t * u = l⁻¹ ∧ t * v = -(a * l⁻¹)
+  intro d u v lUp l a t
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hE : 0 < (2 * n + α + β : ℝ) := by linarith
   have hd : d ≠ 0 := by
-    have hsum1 : 0 < (n + α + β + 1 : ℝ) := by linarith
-    have hsum2 : 0 < (2 * n + α + β : ℝ) := by linarith
-    dsimp [d]
+    have : 0 < (n + α + β + 1 : ℝ) := by linarith
+    unfold d
     positivity
-  have hlUp : lUp ≠ 0 := by
-    dsimp [lUp]
-    exact mul_ne_zero (pow_ne_zero _ (by norm_num))
-      (by simpa only [Nat.cast_add, Nat.cast_one] using
-        (leading_choose_pos (n + 1) hα hβ).ne')
-  have hl : l ≠ 0 := by
-    dsimp [l]
-    exact mul_ne_zero (pow_ne_zero _ (by norm_num))
-      (leading_choose_pos n hα hβ).ne'
-  have hleadUp :
-      (n + 1) * (n + α + β + 1) * lUp =
-        -(2 * n + α + β + 2) * (2 * n + α + β + 1) * l := by
-    simpa [lUp, l] using leading_scale_succ_degree n α β
+  have hlUp : lUp ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ (by norm_num)) (leading_choose_pos (n + 1) hα hβ).ne'
+  have hl : l ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ (by norm_num)) (leading_choose_pos n hα hβ).ne'
   have hdu : d * lUp = u * l := by
-    dsimp [d, u]
-    linear_combination 2 * (2 * n + α + β) * hleadUp
-  have hu : u ≠ 0 := by
-    dsimp [u]
-    have hE : (2 * n + α + β : ℝ) ≠ 0 := by linarith
-    have hE1 : (2 * n + α + β + 1 : ℝ) ≠ 0 := by linarith
-    have hE2 : (2 * n + α + β + 2 : ℝ) ≠ 0 := by linarith
-    positivity
-  have htD : t * d = lUp⁻¹ := by
-    dsimp [t]
-    field_simp [hd]
+    simp only [d, lUp, u, l, Nat.cast_add, Nat.cast_one]
+    linear_combination 2 * (2 * n + α + β) * leading_scale_succ_degree n α β
+  have hu : u ≠ 0 := left_ne_zero_of_mul (hdu ▸ mul_ne_zero hd hlUp : u * l ≠ 0)
   have htU : t * u = l⁻¹ := by
     change lUp⁻¹ / d * u = l⁻¹
-    calc
-      _ = u / (d * lUp) := by field_simp [hlUp, hd]
-      _ = u / (u * l) := by rw [hdu]
-      _ = 1 / l := (div_eq_div_iff (mul_ne_zero hu hl) hl).2 (by ring)
-      _ = l⁻¹ := by simp only [one_div]
+    field_simp
+    linear_combination -hdu
+  refine ⟨hd, hlUp, hl, hu, hdu, div_mul_cancel₀ _ hd, htU, ?_⟩
   have hvu : v = -a * u := by
     dsimp [v, a, u]
-    have hE : (2 * n + α + β : ℝ) ≠ 0 := by linarith
-    have hE2 : (2 * n + α + β + 2 : ℝ) ≠ 0 := by linarith
-    field_simp [hE, hE2]
+    field_simp
     ring
-  have htV : t * v = -(a * l⁻¹) := by rw [hvu, ← htU]; ring
-  exact ⟨hd, hlUp, hl, hu, hdu, htD, htU, htV⟩
+  rw [hvu, ← htU]
+  ring
 
 /-- The raw lower recurrence coefficient has the monic normalization ratio. -/
 private lemma shiftedJacobi_recurrence_down_normalization

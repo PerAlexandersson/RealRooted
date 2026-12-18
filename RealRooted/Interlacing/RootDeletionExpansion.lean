@@ -79,66 +79,37 @@ theorem StrictInterl.root_deletion_expansion
         ∑ s ∈ f.roots.toFinset,
           C (-g.eval s / f.derivative.eval s) * (f /ₘ (X - C s)) ∧
       ∀ s ∈ f.roots, 0 < -g.eval s / f.derivative.eval s := by
-  have hf : f ≠ 0 := hinterl.1.1
-  have hg : g ≠ 0 := hinterl.2.1.1
-  have hfpos : HasPosLeadingCoeff f := hflc
-  have hgpos : HasPosLeadingCoeff g := hglc
   obtain ⟨α, β, r, hα, hα_eq, hrdeg, hgr⟩ :=
-    exists_affine_root_deletion_remainder hf hg hfd hgd hflc hglc
+    exists_affine_root_deletion_remainder hinterl.1.1 hinterl.2.1.1 hfd hgd hflc hglc
   have hratio : ∀ s ∈ f.roots, 0 < -g.eval s / f.derivative.eval s := by
     intro s hs
-    have hroot : f.IsRoot s := isRoot_of_mem_roots hs
-    have hprod : g.eval s * f.derivative.eval s < 0 :=
-      hinterl.eval_mul_derivative_neg_of_left_root_of_no_common
-        hfpos hgpos hno hroot
-    have hder : f.derivative.eval s ≠ 0 := by
-      have hmult : f.rootMultiplicity s = 1 := by
-        simpa [count_roots] using Multiset.count_eq_one_of_mem hfnd hs
-      exact eval_derivative_ne_zero_of_rootMultiplicity_eq_one hroot hmult
-    have hquot : g.eval s / f.derivative.eval s < 0 := by
-      rcases lt_or_gt_of_ne hder with hder_neg | hder_pos
-      · have hgeval : 0 < g.eval s := by nlinarith
-        exact div_neg_of_pos_of_neg hgeval hder_neg
-      · have hgeval : g.eval s < 0 := by nlinarith
-        exact div_neg_of_neg_of_pos hgeval hder_pos
-    simpa only [neg_div] using neg_pos.mpr hquot
-  have hrem_eval : ∀ s ∈ f.roots, r.eval s = g.eval s := by
-    intro s hs
-    have hroot : f.IsRoot s := isRoot_of_mem_roots hs
-    rw [hgr]
-    simp only [eval_add, eval_mul, eval_C, hroot.eq_zero, mul_zero, zero_add,
-      add_zero]
+    have hprod := hinterl.eval_mul_derivative_neg_of_left_root_of_no_common hflc hglc hno
+      (isRoot_of_mem_roots hs)
+    rw [neg_div, neg_pos]
+    rcases mul_neg_iff.1 hprod with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    exacts [div_neg_of_pos_of_neg h1 h2, div_neg_of_neg_of_pos h1 h2]
   have hsum_eq :
       (∑ s ∈ f.roots.toFinset,
           C (r.eval s / f.derivative.eval s) * (f /ₘ (X - C s))) = r := by
-    by_cases hdpos : 1 ≤ d
-    · have hfdpos : 1 ≤ f.natDegree := by simpa [hfd] using hdpos
-      have hrdeg' : r.degree < (f.natDegree : WithBot ℕ) := by simpa [hfd] using hrdeg
-      have hlag := lagInterp_eq_g hinterl.1.2 hfnd hfdpos hrdeg'
-      simpa [lagInterp] using hlag
-    · have hdzero : d = 0 := by lia
-      have hrzero : r = 0 := by
-        by_contra hrzero
-        have hdegree := degree_eq_natDegree hrzero
-        have hlt : r.degree < (0 : WithBot ℕ) := by simpa [hdzero] using hrdeg
-        rw [hdegree] at hlt
-        exact (not_lt_of_ge (by simp)) hlt
-      simp [hrzero]
+    rcases Nat.eq_zero_or_pos d with hd | hd
+    · have hr : r = 0 := by
+        subst hd
+        simpa [hfd] using hrdeg
+      simp [hr]
+    · have hrdeg' : r.degree < (f.natDegree : WithBot ℕ) := by simpa [hfd] using hrdeg
+      simpa [lagInterp] using lagInterp_eq_g hinterl.1.2 hfnd (by lia) hrdeg'
+  refine ⟨α, β, hα, ?_, hratio⟩
   have hsum_eval :
       (∑ s ∈ f.roots.toFinset,
           C (-g.eval s / f.derivative.eval s) * (f /ₘ (X - C s))) = -r := by
-    calc
-      (∑ s ∈ f.roots.toFinset,
-          C (-g.eval s / f.derivative.eval s) * (f /ₘ (X - C s))) =
-          -∑ s ∈ f.roots.toFinset,
-            C (r.eval s / f.derivative.eval s) * (f /ₘ (X - C s)) := by
-        rw [← Finset.sum_neg_distrib]
-        apply Finset.sum_congr rfl
-        intro s hs
-        have hsroot : s ∈ f.roots := Multiset.mem_toFinset.mp hs
-        rw [hrem_eval s hsroot, neg_div, C_neg, neg_mul]
-      _ = -r := by rw [hsum_eq]
-  refine ⟨α, β, hα, ?_, hratio⟩
+    refine Eq.trans ?_ (congrArg Neg.neg hsum_eq)
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun s hs => ?_
+    have hroot := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)
+    have hev : r.eval s = g.eval s := by
+      rw [hgr]
+      simp [hroot.eq_zero]
+    rw [hev, neg_div, C_neg, neg_mul]
   rw [hsum_eval, hgr]
   ring
 

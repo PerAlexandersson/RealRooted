@@ -200,18 +200,11 @@ theorem exists_mem_largestRoot_le_weightedSum :
           IsLargestRoot (weightedSum l) rsum ∧ rp ≤ rsum
   | [], _, _, _, _, _, _, _, hex => by simp_all
   | (a, p) :: l, h, d, hh_deg, hnonneg, hstrictInterl, hdeg, hpos, hex => by
-      have ha_nonneg : 0 ≤ a := hnonneg (a, p) (by simp)
-      have hp_strictInterl : StrictInterl h p := hstrictInterl (a, p) (by simp)
-      have hp_deg : p.natDegree = d := hdeg (a, p) (by simp)
-      have hp_pos : HasPosLeadingCoeff p := hpos (a, p) (by simp)
-      have hnonneg_tail : ∀ ap ∈ l, 0 ≤ ap.1 :=
-        List.forall_mem_of_forall_mem_cons hnonneg
-      have hstrictInterl_tail : ∀ ap ∈ l, StrictInterl h ap.2 :=
-        List.forall_mem_of_forall_mem_cons hstrictInterl
-      have hdeg_tail : ∀ ap ∈ l, ap.2.natDegree = d :=
-        List.forall_mem_of_forall_mem_cons hdeg
-      have hpos_tail : ∀ ap ∈ l, HasPosLeadingCoeff ap.2 :=
-        List.forall_mem_of_forall_mem_cons hpos
+      simp only [List.forall_mem_cons] at hnonneg hstrictInterl hdeg hpos
+      obtain ⟨ha_nonneg, hnonneg_tail⟩ := hnonneg
+      obtain ⟨hp_strictInterl, hstrictInterl_tail⟩ := hstrictInterl
+      obtain ⟨hp_deg, hdeg_tail⟩ := hdeg
+      obtain ⟨hp_pos, hpos_tail⟩ := hpos
       rcases eq_or_lt_of_le ha_nonneg with rfl | ha_pos
       · obtain ⟨ap, hap, hap_pos, rp, rsum, hrp, hrsum, hle⟩ :=
           exists_mem_largestRoot_le_weightedSum hh_deg hnonneg_tail
@@ -221,42 +214,24 @@ theorem exists_mem_largestRoot_le_weightedSum :
         · obtain ⟨ap, hap, hap_pos, rp, rtail, hrp, hrtail, hrp_le⟩ :=
             exists_mem_largestRoot_le_weightedSum hh_deg hnonneg_tail
               hstrictInterl_tail hdeg_tail hpos_tail htail
-          have htail_strictInterl : StrictInterl h (weightedSum l) :=
-            StrictInterl.weightedSum_left_of_common_left_signed
-              l h hnonneg_tail hstrictInterl_tail hpos_tail htail
-          have htail_deg : (weightedSum l).natDegree = d :=
-            natDegree_weightedSum_eq_of_nonneg_of_sameDegree
-              hnonneg_tail hdeg_tail hpos_tail htail
-          have htail_pos : HasPosLeadingCoeff (weightedSum l) :=
-            hasPosLeadingCoeff_weightedSum l hnonneg_tail hpos_tail htail
-          have hscaled_strictInterl : StrictInterl h (C a * p) :=
-            StrictInterl.C_mul_right hp_strictInterl ha_pos.ne'
-          have hscaled_deg : (C a * p).natDegree = d := by
-            rw [Polynomial.natDegree_C_mul ha_pos.ne', hp_deg]
-          have hscaled_pos : HasPosLeadingCoeff (C a * p) :=
-            hasPosLeadingCoeff_C_mul ha_pos hp_pos
-          obtain ⟨rsum, hrsum, hhead | htail_sel⟩ :=
+          have htail_pos := hasPosLeadingCoeff_weightedSum l hnonneg_tail hpos_tail htail
+          obtain ⟨rsum, hrsum, ⟨rhead, hrhead, hle⟩ | ⟨rtail', hrtail', htail_le⟩⟩ :=
             exists_largestRoot_le_of_common_left_pair
-              hscaled_strictInterl htail_strictInterl hh_deg hscaled_deg htail_deg
-                hscaled_pos htail_pos
-          · obtain ⟨rhead, hrhead, hle⟩ := hhead
-            exact ⟨(a, p), by simp, ha_pos, rhead, rsum,
+              (StrictInterl.C_mul_right hp_strictInterl ha_pos.ne')
+              (StrictInterl.weightedSum_left_of_common_left_signed
+                l h hnonneg_tail hstrictInterl_tail hpos_tail htail)
+              hh_deg ((Polynomial.natDegree_C_mul ha_pos.ne').trans hp_deg)
+              (natDegree_weightedSum_eq_of_nonneg_of_sameDegree
+                hnonneg_tail hdeg_tail hpos_tail htail)
+              (hasPosLeadingCoeff_C_mul ha_pos hp_pos) htail_pos
+          · exact ⟨(a, p), by simp, ha_pos, rhead, rsum,
               hrhead.of_C_mul ha_pos.ne', by simpa [weightedSum_cons] using hrsum, hle⟩
-          · obtain ⟨rtail', hrtail', htail_le⟩ := htail_sel
-            have htail_ne : weightedSum l ≠ 0 := htail_pos.ne_zero
-            have hrtail_eq : rtail = rtail' :=
-              hrtail.unique htail_ne hrtail'
-            exact ⟨ap, by simp [hap], hap_pos, rp, rsum, hrp,
+          · exact ⟨ap, by simp [hap], hap_pos, rp, rsum, hrp,
               by simpa [weightedSum_cons] using hrsum,
-              hrp_le.trans (hrtail_eq.le.trans htail_le)⟩
+              hrp_le.trans ((hrtail.unique htail_pos.ne_zero hrtail').le.trans htail_le)⟩
         · have hzero_tail : weightedSum l = 0 :=
-            weightedSum_eq_zero_of_forall_coeff_zero l
-              (fun ap hap => by
-                have hap_nonneg := hnonneg_tail ap hap
-                have hap_not_pos : ¬ 0 < ap.1 := by
-                  intro hap_pos
-                  exact htail ⟨ap, hap, hap_pos⟩
-                linarith)
+            weightedSum_eq_zero_of_forall_coeff_zero l fun ap hap =>
+              le_antisymm (not_lt.1 fun hpos => htail ⟨ap, hap, hpos⟩) (hnonneg_tail ap hap)
           obtain ⟨rp, hrp⟩ :=
             LiuOppositeSigns.exists_isLargestRoot
               hp_strictInterl.2.1.1 hp_strictInterl.2.1.2 (by lia)

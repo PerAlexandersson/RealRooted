@@ -360,34 +360,21 @@ theorem derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
         0 < A.coeff m * d + B.coeff (m - 1))) :
     (A * derivative f + B * f).natDegree = d' ∧ 0 < (A * derivative f + B * f).leadingCoeff := by
   have hlc : f.coeff d = f.leadingCoeff := by rw [leadingCoeff, hd]
-  rcases Nat.eq_zero_or_pos d with hD0 | hDpos
-  · -- a constant row: the derivative vanishes
-    subst hD0
-    have hPC : f = C f.leadingCoeff := by rw [← hlc]; exact eq_C_of_natDegree_eq_zero hd
+  rcases Nat.eq_zero_or_pos d with rfl | hDpos
+  · have hPC : f = C f.leadingCoeff := by rw [← hlc]; exact eq_C_of_natDegree_eq_zero hd
     rw [hPC, derivative_C, mul_zero, zero_add]
-    have hle : (B * C f.leadingCoeff).natDegree ≤ B.natDegree :=
-      natDegree_mul_le.trans (by simp)
-    rcases hstep with ⟨ht, hDn⟩ | ⟨ht, hDn, -, hsec⟩
-    · simp only [Nat.cast_zero, mul_zero, zero_add] at ht
-      rw [hDn, zero_add]
-      refine natDegree_eq_and_leadingCoeff_pos_of_coeff_pos (hle.trans hB) ?_
-      rw [coeff_mul_C]; exact mul_pos ht hl
-    · simp only [Nat.cast_zero, mul_zero, zero_add] at ht hsec
-      rw [hDn, zero_add]
-      obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
+    simp only [Nat.cast_zero, mul_zero, zero_add] at hstep
+    rcases hstep with ⟨ht, rfl⟩ | ⟨ht, rfl, -, hsec⟩
+    · exact natDegree_eq_and_leadingCoeff_pos_of_coeff_pos ((natDegree_mul_C_le _ _).trans hB)
+        (by rw [coeff_mul_C]; exact mul_pos ht hl)
+    · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
       simp only [Nat.add_sub_cancel] at hsec ⊢
-      refine natDegree_eq_and_leadingCoeff_pos_of_coeff_pos ?_ ?_
-      · rw [natDegree_le_iff_coeff_eq_zero]
-        intro j hj
-        rw [coeff_mul_C]
-        rcases (show j = k + 1 ∨ k + 1 < j by lia) with rfl | hj'
-        · rw [ht, zero_mul]
-        · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hB hj'), zero_mul]
-      · rw [coeff_mul_C]; exact mul_pos hsec hl
+      exact natDegree_eq_and_leadingCoeff_pos_of_coeff_pos
+        (natDegree_le_pred ((natDegree_mul_C_le _ _).trans hB) (by rw [coeff_mul_C, ht, zero_mul]))
+        (by rw [coeff_mul_C]; exact mul_pos hsec hl)
   · obtain ⟨e, he⟩ : ∃ e, d = e + 1 := ⟨d - 1, by lia⟩
-    have hPd : f.natDegree ≤ e + 1 := (le_of_eq (hd.trans he))
-    have hP' : (derivative f).natDegree ≤ e :=
-      (natDegree_derivative_le _).trans (by lia)
+    have hPd : f.natDegree ≤ e + 1 := (hd.trans he).le
+    have hP' : (derivative f).natDegree ≤ e := (natDegree_derivative_le _).trans (by lia)
     have hleQ : (A * derivative f + B * f).natDegree ≤ m + 1 + e := by
       refine natDegree_add_le_of_degree_le ?_ ?_ <;> exact natDegree_mul_le.trans (by lia)
     have htop : (A * derivative f + B * f).coeff (m + 1 + e) =
@@ -398,17 +385,13 @@ theorem derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
       push_cast; ring
     rcases hstep with ⟨ht, hDn⟩ | ⟨ht, hDn, hAle, hsec⟩
     · rw [hDn, show d + m = m + 1 + e by lia]
-      refine natDegree_eq_and_leadingCoeff_pos_of_coeff_pos hleQ ?_
-      rw [htop]; exact mul_pos ht hl
+      exact natDegree_eq_and_leadingCoeff_pos_of_coeff_pos hleQ
+        (by rw [htop]; exact mul_pos ht hl)
     · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
       simp only [Nat.add_sub_cancel] at hsec hDn ht htop hleQ ⊢
       rw [hDn, he, show e + 1 + (k + 1) - 1 = k + 1 + e by lia]
-      refine natDegree_eq_and_leadingCoeff_pos_of_coeff_pos ?_ ?_
-      · rw [natDegree_le_iff_coeff_eq_zero]
-        intro j hj
-        rcases (show j = k + 1 + 1 + e ∨ k + 1 + 1 + e < j by lia) with rfl | hj'
-        · rw [htop, ht, zero_mul]
-        · exact coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hleQ hj')
+      refine natDegree_eq_and_leadingCoeff_pos_of_coeff_pos
+        ((natDegree_le_pred hleQ (by rw [htop, ht, zero_mul])).trans (by lia)) ?_
       · have hc := hnn e
         rw [he] at hlc ht hsec
         push_cast at ht hsec

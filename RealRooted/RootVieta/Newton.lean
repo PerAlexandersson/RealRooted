@@ -424,78 +424,45 @@ private lemma lagrange_im_coeff_eval_sq {s : Finset ℂ} {z r : ℂ}
 reals if and only if its Hermite matrix is positive semidefinite. -/
 theorem splits_iff_hermiteMatrix_posSemidef {p : ℝ[X]} (hp : p.Monic) :
     p.Splits ↔ (hermiteMatrix p).PosSemidef := by
-  constructor
-  · exact hermiteMatrix_posSemidef_of_splits
-  · intro hpos
-    apply splits_of_all_roots_real
-    intro z hz
-    by_contra hzreal
-    have hzmem : z ∈ complexRoots p := by rwa [complexRoots, mem_roots (hp.map _).ne_zero]
-    have hzfin : z ∈ (complexRoots p).toFinset := Multiset.mem_toFinset.mpr hzmem
-    have hzstar : star z ≠ z := by exact fun h => hzreal (Complex.conj_eq_iff_im.mp h)
-    have hstar (w : ℂ) (hw : w ∈ (complexRoots p).toFinset) :
-        star w ∈ (complexRoots p).toFinset := by
-      rw [Multiset.mem_toFinset] at hw ⊢
-      simpa only [map_star_complexRoots] using
-        (Multiset.mem_map.mpr ⟨w, hw, rfl⟩ : star w ∈
-          (complexRoots p).map (starRingEnd ℂ))
-    have hcard : (complexRoots p).toFinset.card ≤ p.natDegree := by
-      convert Multiset.toFinset_card_le (complexRoots p) using 1
-      rw [complexRoots, ← (IsAlgClosed.splits
-        (p.map Complex.ofRealHom)).natDegree_eq_card_roots, hp.natDegree_map]
-    let f : ℂ[X] := Lagrange.basis (complexRoots p).toFinset id z
-    let b : Fin p.natDegree → ℝ := fun i => (f.coeff i).im
-    have hb_sq (r : ℂ) (hr : r ∈ (complexRoots p).toFinset) :
-        (∑ i : Fin p.natDegree, (b i : ℂ) * r ^ i.val) ^ 2 =
-          if r = z ∨ r = star z then -1 / 4 else 0 := by
-      dsimp [b, f]
-      exact lagrange_im_coeff_eval_sq hzfin hr hstar hzstar hcard
-    have hformC' : ((b ⬝ᵥ hermiteMatrix p *ᵥ b : ℝ) : ℂ) =
-        ∑ r ∈ (complexRoots p).toFinset,
-          ((complexRoots p).count r : ℂ) *
-            (if r = z ∨ r = star z then (-1 / 4 : ℂ) else 0) := by
-      rw [ofReal_dotProduct_hermiteMatrix_mulVec]
-      apply Finset.sum_congr rfl
-      intro r hr
-      rw [hb_sq r hr]
-    have hform : b ⬝ᵥ hermiteMatrix p *ᵥ b =
-        ∑ r ∈ (complexRoots p).toFinset,
-          if r = z ∨ r = star z then
-            -((complexRoots p).count r : ℝ) / 4 else 0 := by
-      have h := congrArg Complex.re hformC'
-      simp only [Complex.ofReal_re] at h
-      rw [h]
-      change Complex.reAddGroupHom
-        (∑ r ∈ (complexRoots p).toFinset,
-          ((complexRoots p).count r : ℂ) *
-            (if r = z ∨ r = star z then (-1 / 4 : ℂ) else 0)) = _
-      rw [map_sum]
-      apply Finset.sum_congr rfl
-      intro r _
-      split_ifs
-      · simp [Complex.mul_re]
-        ring
-      · simp
-    have hzcount : 0 < (complexRoots p).count z := Multiset.count_pos.mpr hzmem
-    have hrest :
-        ∑ r ∈ (complexRoots p).toFinset.erase z,
-          (if r = z ∨ r = star z then
-            -((complexRoots p).count r : ℝ) / 4 else 0) ≤ 0 := by
-      apply Finset.sum_nonpos
-      intro r _
-      split_ifs
-      · exact div_nonpos_of_nonpos_of_nonneg
-          (neg_nonpos.mpr (Nat.cast_nonneg _)) (by norm_num)
-      · exact le_rfl
-    have hform_neg : b ⬝ᵥ hermiteMatrix p *ᵥ b < 0 := by
-      rw [hform, ← Finset.add_sum_erase _ _ hzfin]
-      simp only [true_or, ite_true]
-      have hzterm : -((complexRoots p).count z : ℝ) / 4 < 0 := by
-        have hzcountR : (0 : ℝ) < (complexRoots p).count z := by exact_mod_cast hzcount
-        linarith
-      exact add_neg_of_neg_of_nonpos hzterm hrest
-    have hform_nonneg : 0 ≤ b ⬝ᵥ hermiteMatrix p *ᵥ b := by
-      simpa using hpos.dotProduct_mulVec_nonneg b
-    linarith
+  refine ⟨hermiteMatrix_posSemidef_of_splits, fun hpos => splits_of_all_roots_real ?_⟩
+  intro z hz
+  by_contra hzreal
+  have hzmem : z ∈ complexRoots p := by rwa [complexRoots, mem_roots (hp.map _).ne_zero]
+  have hzfin : z ∈ (complexRoots p).toFinset := Multiset.mem_toFinset.mpr hzmem
+  have hzstar : star z ≠ z := fun h => hzreal (Complex.conj_eq_iff_im.mp h)
+  have hstar (w : ℂ) (hw : w ∈ (complexRoots p).toFinset) :
+      star w ∈ (complexRoots p).toFinset := by
+    rw [Multiset.mem_toFinset] at hw ⊢
+    simpa only [map_star_complexRoots] using
+      (Multiset.mem_map.mpr ⟨w, hw, rfl⟩ : star w ∈
+        (complexRoots p).map (starRingEnd ℂ))
+  have hcard : (complexRoots p).toFinset.card ≤ p.natDegree := by
+    convert Multiset.toFinset_card_le (complexRoots p) using 1
+    rw [complexRoots, ← (IsAlgClosed.splits
+      (p.map Complex.ofRealHom)).natDegree_eq_card_roots, hp.natDegree_map]
+  let f : ℂ[X] := Lagrange.basis (complexRoots p).toFinset id z
+  let b : Fin p.natDegree → ℝ := fun i => (f.coeff i).im
+  have hform : b ⬝ᵥ hermiteMatrix p *ᵥ b =
+      ∑ r ∈ (complexRoots p).toFinset,
+        if r = z ∨ r = star z then
+          -((complexRoots p).count r : ℝ) / 4 else 0 := by
+    apply Complex.ofReal_injective
+    rw [ofReal_dotProduct_hermiteMatrix_mulVec, Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun r hr => ?_
+    dsimp [b, f]
+    rw [lagrange_im_coeff_eval_sq hzfin hr hstar hzstar hcard]
+    simp only [Complex.star_def]
+    split_ifs <;> simp [mul_div_assoc']
+  have hnonneg : 0 ≤ b ⬝ᵥ hermiteMatrix p *ᵥ b := by
+    simpa using hpos.dotProduct_mulVec_nonneg b
+  rw [hform] at hnonneg
+  apply hnonneg.not_gt
+  refine Finset.sum_neg' (fun r _ => ?_) ⟨z, hzfin, ?_⟩
+  · split_ifs
+    · exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Nat.cast_nonneg _)) (by norm_num)
+    · exact le_rfl
+  · simp only [true_or, ite_true]
+    have hzcount := Multiset.count_pos.mpr hzmem
+    exact div_neg_of_neg_of_pos (neg_neg_of_pos (by exact_mod_cast hzcount)) (by norm_num)
 
 end Polynomial

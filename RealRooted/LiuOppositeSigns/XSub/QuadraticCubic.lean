@@ -302,68 +302,24 @@ lemma xSubQuadraticCubic_splits_of_two_ordered_roots_and_eval_neg
     (hr₂ :
       (xSubQuadraticCubic a b c d e μ).IsRoot r₂) :
     (xSubQuadraticCubic a b c d e μ).Splits := by
-  let P : ℝ[X] := xSubQuadraticCubic a b c d e μ
-  have hP_left_neg : P.eval l < 0 := by simpa [P] using hleft_neg
-  have hP_zero_neg : P.eval 0 < 0 := by simpa [P] using hzero_neg
-  have hP_r₁ : P.IsRoot r₁ := by simpa [P] using hr₁
-  have hP_r₂ : P.IsRoot r₂ := by simpa [P] using hr₂
-  rcases lt_trichotomy μ 1 with hμ_lt | hμ_eq | hμ_gt
-  · have ht_top : Tendsto (fun x => P.eval x) atTop atTop := by
-      dsimp [P]
-      exact
-        tendsto_eval_xSubQuadraticCubic_atTop_atTop_of_mu_lt_one
-          a b c d e μ hμ_lt
-    obtain ⟨rR, hrR_ge, hrR_root⟩ :=
-      exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop
-        (le_of_lt hP_zero_neg) ht_top
-    have h2R : r₂ < rR := lt_of_lt_of_le hr2_0 hrR_ge
-    have hP_ne : P ≠ 0 := by
-      dsimp [P]
-      exact xSubQuadraticCubic_ne_zero_of_mu_ne_one
-        a b c d e μ (ne_of_lt hμ_lt)
-    have hdeg_le : P.natDegree ≤ 3 := by
-      dsimp [P]
-      exact natDegree_xSubQuadraticCubic_le a b c d e μ
-    have hsplits := splits_of_three_ordered_roots_of_natDegree_le
-      hP_ne hdeg_le h12 h2R hP_r₁ hP_r₂ hrR_root
-    simpa [P] using hsplits
-  · have hP_ne : P ≠ 0 := by
-      intro hzero
-      have hroot : P.eval l = 0 := by simp [hzero]
-      linarith
-    have hdeg_le : P.natDegree ≤ 2 := by
-      dsimp [P]
-      rw [hμ_eq]
+  have hne : xSubQuadraticCubic a b c d e μ ≠ 0 := fun h => by simp [h] at hleft_neg
+  have hdeg := natDegree_xSubQuadraticCubic_le a b c d e μ
+  rcases lt_trichotomy μ 1 with hμ | hμ | hμ
+  · obtain ⟨rR, hrR, hroot⟩ := exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop
+      hzero_neg.le (tendsto_eval_xSubQuadraticCubic_atTop_atTop_of_mu_lt_one a b c d e μ hμ)
+    exact splits_of_three_ordered_roots_of_natDegree_le hne hdeg h12 (hr2_0.trans_le hrR)
+      hr₁ hr₂ hroot
+  · have hdeg2 : (xSubQuadraticCubic a b c d e μ).natDegree ≤ 2 := by
+      rw [hμ]
       exact natDegree_xSubQuadraticCubic_of_mu_one_le_two a b c d e
-    have hsplits := splits_of_roots_list_of_natDegree_le (rs := [r₁, r₂])
-      hP_ne (by simpa using hdeg_le)
-      (by simp [ne_of_lt h12])
-      (by
-        intro r hr
-        simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
-        rcases hr with rfl | rfl
-        · exact hP_r₁
-        · exact hP_r₂)
-    simpa [P] using hsplits
-  · have ht_bot : Tendsto (fun x => P.eval x) atBot atTop := by
-      dsimp [P]
-      exact
-        tendsto_eval_xSubQuadraticCubic_atBot_atTop_of_one_lt_mu
-          a b c d e μ hμ_gt
-    obtain ⟨rL, hrL_le, hrL_root⟩ :=
-      exists_isRoot_le_of_eval_nonpos_of_tendsto_atBot_atTop
-        (le_of_lt hP_left_neg) ht_bot
-    have hL1 : rL < r₁ := lt_of_le_of_lt hrL_le hl1
-    have hP_ne : P ≠ 0 := by
-      dsimp [P]
-      exact xSubQuadraticCubic_ne_zero_of_mu_ne_one
-        a b c d e μ (ne_of_gt hμ_gt)
-    have hdeg_le : P.natDegree ≤ 3 := by
-      dsimp [P]
-      exact natDegree_xSubQuadraticCubic_le a b c d e μ
-    have hsplits := splits_of_three_ordered_roots_of_natDegree_le
-      hP_ne hdeg_le hL1 h12 hrL_root hP_r₁ hP_r₂
-    simpa [P] using hsplits
+    refine splits_of_roots_list_of_natDegree_le (rs := [r₁, r₂]) hne (by simpa using hdeg2)
+      (by simp [ne_of_lt h12]) ?_
+    intro r hr
+    rcases List.mem_pair.1 hr with rfl | rfl <;> assumption
+  · obtain ⟨rL, hrL, hroot⟩ := exists_isRoot_le_of_eval_nonpos_of_tendsto_atBot_atTop
+      hleft_neg.le (tendsto_eval_xSubQuadraticCubic_atBot_atTop_of_one_lt_mu a b c d e μ hμ)
+    exact splits_of_three_ordered_roots_of_natDegree_le hne hdeg (hrL.trans_lt hl1) h12
+      hroot hr₁ hr₂
 
 /-- Strict ordinary interleaving case `c < a < d < b < e < 0` for the
 normalized quadratic/cubic pencil, as a specialization of the general endpoint. -/

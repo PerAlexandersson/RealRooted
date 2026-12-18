@@ -187,68 +187,31 @@ theorem eq_zero_of_add_scaled_linear_pow_splits
   let F := q * (C d * (X - C z)) ^ N + c
   let m := D + 1
   have hmN : m ≤ N := by dsimp [m]; lia
-  have hcder : (derivative^[m]) c = 0 := by
-    apply iterate_derivative_eq_zero
-    dsimp [m]
+  have hcder : (derivative^[m]) c = 0 := iterate_derivative_eq_zero (by unfold m; lia)
+  have hpow := pow_ne_zero N (mul_ne_zero (C_ne_zero.mpr hd) (X_sub_C_ne_zero z))
+  have hFder : (derivative^[m]) F = (derivative^[m]) (q * (C d * (X - C z)) ^ N) := by
+    unfold F
+    rw [iterate_map_add, hcder, add_zero]
+  have hFder0 : (derivative^[m]) F ≠ 0 := by
+    rw [hFder]
+    apply iterate_derivative_ne_zero_of_le_natDegree (mul_ne_zero hq hpow)
+    rw [natDegree_mul hq hpow, natDegree_pow, natDegree_C_mul hd, natDegree_X_sub_C]
     lia
-  have hlin : X - C z ≠ 0 := by
-    intro hzero
-    have := congrArg (fun p : ℝ[X] ↦ p.coeff 1) hzero
-    simp at this
-  have hmain0 : q * (C d * (X - C z)) ^ N ≠ 0 :=
-    mul_ne_zero hq (pow_ne_zero N (mul_ne_zero (C_ne_zero.mpr hd) hlin))
-  have hmaindeg : (q * (C d * (X - C z)) ^ N).natDegree = q.natDegree + N := by
-    rw [natDegree_mul hq
-      (pow_ne_zero N (mul_ne_zero (C_ne_zero.mpr hd) hlin))]
-    rw [natDegree_pow, natDegree_mul (C_ne_zero.mpr hd) hlin]
-    simp
-  have hmain_der0 :
-      (derivative^[m]) (q * (C d * (X - C z)) ^ N) ≠ 0 := by
-    apply iterate_derivative_ne_zero_of_le_natDegree hmain0
-    rw [hmaindeg]
-    exact hmN.trans (Nat.le_add_left N q.natDegree)
-  have hFder :
-      (derivative^[m]) F = (derivative^[m]) (q * (C d * (X - C z)) ^ N) := by
-    dsimp [F]
-    have hadd : ∀ n : ℕ, ∀ p r : ℝ[X],
-        (derivative^[n]) (p + r) = (derivative^[n]) p + (derivative^[n]) r := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih =>
-          intro p r
-          rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-            Function.iterate_succ_apply', ih, map_add]
-    rw [hadd, hcder, add_zero]
-  have hFder0 : (derivative^[m]) F ≠ 0 := hFder.symm ▸ hmain_der0
-  have hfactor :
-      (X - C z) ^ N ∣ q * (C d * (X - C z)) ^ N := by
-    refine ⟨q * C d ^ N, ?_⟩
+  have hfactor : (X - C z) ^ N ∣ q * (C d * (X - C z)) ^ N := by
     rw [mul_pow]
-    ring
-  have hfactor_der : (X - C z) ^ (N - m) ∣ (derivative^[m]) F := by
+    exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _
+  have hmult : N - m ≤ ((derivative^[m]) F).rootMultiplicity z := by
+    apply (le_rootMultiplicity_iff hFder0).mpr
     rw [hFder]
     exact pow_sub_dvd_iterate_derivative_of_pow_dvd m hfactor
-  have hmult_der : N - m ≤ ((derivative^[m]) F).rootMultiplicity z :=
-    (le_rootMultiplicity_iff hFder0).mpr hfactor_der
-  have htwo : 2 ≤ ((derivative^[m]) F).rootMultiplicity z := by
-    have : 2 ≤ N - m := by dsimp [m]; lia
-    exact this.trans hmult_der
-  have hmult :=
-    rootMultiplicity_eq_add_of_iterate_derivative_ge_two hsplit m htwo
+  have htwo : 2 ≤ ((derivative^[m]) F).rootMultiplicity z :=
+    (show 2 ≤ N - m by unfold m; lia).trans hmult
   have hNF : N ≤ F.rootMultiplicity z := by
-    rw [hmult]
+    rw [rootMultiplicity_eq_add_of_iterate_derivative_ge_two hsplit m htwo]
     lia
-  have hF0 : F ≠ 0 := by
-    intro hzero
-    rw [hzero] at hFder0
-    simp at hFder0
-  have hfactorF : (X - C z) ^ N ∣ F :=
-    (le_rootMultiplicity_iff hF0).mp hNF
-  have hfactorc : (X - C z) ^ N ∣ c := by
-    dsimp [F] at hfactorF
-    convert dvd_add (dvd_neg.mpr hfactor) hfactorF using 1
-    ring
+  have hF0 : F ≠ 0 := fun hzero => hFder0 (by simp [hzero])
+  have hfactorc : (X - C z) ^ N ∣ c :=
+    (dvd_add_right hfactor).mp ((le_rootMultiplicity_iff hF0).mp hNF)
   by_contra hc0
   have hdegfactor : ((X - C z) ^ N).natDegree ≤ c.natDegree :=
     natDegree_le_of_dvd hfactorc hc0

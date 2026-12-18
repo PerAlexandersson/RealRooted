@@ -513,29 +513,18 @@ theorem IsRealRootedIn.schurSzegoComp_Icc_zero_of_natDegree_le {D : ℕ} {f G : 
     set δ : ℝ := (c - b * v) / (v + 1) with hδdef
     have hδ : 0 < δ := div_pos (by linarith) (by linarith)
     have hδc : δ * (v + 1) = c - b * v := by rw [hδdef]; field_simp
-    set e : ℕ → ℝ := fun k => δ * (1 / ((k : ℝ) + 1)) with hedef
-    have he : Tendsto e atTop (𝓝 0) := by
-      simpa only [hedef, mul_zero] using
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul δ
-    have hepos : ∀ k, 0 < e k := fun k => by positivity
-    have heδ : ∀ k, e k ≤ δ := fun k => by
-      have : 1 / ((k : ℝ) + 1) ≤ 1 := by
-        rw [div_le_one (by positivity)]
-        linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-      simpa [hedef] using mul_le_mul_of_nonneg_left this hδ.le
+    obtain ⟨e, -, hemem, he⟩ := exists_seq_strictAnti_tendsto' hδ
+    have hepos : ∀ k, 0 < e k := fun k => (hemem k).1
+    have heδ : ∀ k, e k ≤ δ := fun k => (hemem k).2.le
     have hrooted : ∀ k, IsRealRootedIn (Icc (-((b + e k) * v)) (-(e k * 0)))
         (schurSzegoComp D f (taylor (e k) G)) := fun k => by
       have hT : IsRealRootedIn (Icc (-(b + e k)) (-(e k))) (taylor (e k) G) := by
         have h := hG.comp_C_mul_X_add_C_Icc_of_pos (e k) one_pos
         rw [taylor_apply, show (X + C (e k) : ℝ[X]) = C 1 * X + C (e k) by simp]
-        refine h.mono fun x hx => ?_
-        simp only [mem_Icc, div_one] at hx ⊢
-        constructor <;> linarith [hx.1, hx.2]
+        exact h.mono fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩
       refine IsRealRootedIn.schurSzegoComp_Icc_of_natDegree_le (hepos k)
-        (by linarith [hepos k]) le_rfl (by linarith) (hf.mono fun x hx => ?_) hT hfdeg
-        (by rw [natDegree_taylor, hGdeg])
-      simp only [mem_Icc, neg_zero] at hx ⊢
-      exact hx
+        (by linarith [hepos k]) le_rfl (by linarith)
+        (hf.mono fun x hx => by simpa using hx) hT hfdeg (by rw [natDegree_taylor, hGdeg])
     have hmem := Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
       (S := {w : ℂ | w.im = 0} ∩ {w : ℂ | -c ≤ w.re} ∩ {w : ℂ | w.re ≤ 0})
       (((isClosed_eq Complex.continuous_im continuous_const).inter
@@ -547,16 +536,9 @@ theorem IsRealRootedIn.schurSzegoComp_Icc_zero_of_natDegree_le {D : ℕ} {f G : 
       (fun k r hr => by
         rw [(hrooted k).splits.roots_map Complex.ofRealHom, Multiset.mem_map] at hr
         obtain ⟨s, hs, rfl⟩ := hr
-        have hs' := (hrooted k).mem_of_mem_roots hs
-        simp only [mem_Icc] at hs'
+        obtain ⟨hs1, hs2⟩ := (hrooted k).mem_of_mem_roots hs
         have h1 : (b + e k) * v ≤ c := by nlinarith [heδ k, mul_le_mul_of_nonneg_right (heδ k) hv]
-        refine ⟨⟨Complex.ofReal_im s, ?_⟩, ?_⟩
-        · change -c ≤ (s : ℂ).re
-          rw [Complex.ofReal_re]
-          linarith [hs'.1]
-        · change (s : ℂ).re ≤ 0
-          rw [Complex.ofReal_re]
-          simpa using hs'.2)
+        exact ⟨⟨Complex.ofReal_im s, by change -c ≤ s; linarith⟩, by change s ≤ 0; linarith⟩)
       (fun μ => tendsto_eval_map_schurSzegoComp_taylor D f G μ he)
       z ((mem_roots (Polynomial.map_ne_zero hS0)).2 hz)
     exact ⟨hmem.1.1, hmem.1.2, hmem.2⟩
@@ -565,13 +547,10 @@ theorem IsRealRootedIn.schurSzegoComp_Icc_zero_of_natDegree_le {D : ℕ} {f G : 
   refine ⟨hS0, hsplits, fun x hx => ?_⟩
   have hxroot : ((schurSzegoComp D f G).map Complex.ofRealHom).IsRoot (x : ℂ) :=
     Polynomial.IsRoot.map (f := Complex.ofRealHom) ((mem_roots hS0).1 hx)
-  constructor
-  · by_contra hlt
-    push Not at hlt
-    have := (key ((b * v - x) / 2) (by linarith) (x : ℂ) hxroot).2.1
-    simp only [Complex.ofReal_re] at this
-    linarith
-  · simpa using (key (b * v + 1) (lt_add_one _) (x : ℂ) hxroot).2.2
+  refine ⟨le_of_not_gt fun hlt => ?_, by simpa using (key (b * v + 1) (lt_add_one _) x hxroot).2.2⟩
+  have := (key ((b * v - x) / 2) (by linarith) (x : ℂ) hxroot).2.1
+  simp only [Complex.ofReal_re] at this
+  linarith
 
 /-- **Root intervals of Schur--Szegő compositions, ray version.**  Let `G` have exact degree `D`
 and roots in `[-b, 0]`, and let `f` have exact degree `D` and roots in `[-v, 0]`, with

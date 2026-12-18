@@ -63,7 +63,7 @@ private lemma perturbation_radius_eq_half {n : ℕ} (hn : n ≠ 0)
     _ = eps / 2 := by rw [hu]; field_simp [hR.ne']
 
 /-- Positive real-rooted subtractions force every root of the normalization to be real. -/
-private lemma map_normalization_roots_mem_range_of_sub_C_mul
+private theorem map_normalization_roots_mem_range_of_sub_C_mul
     {f g F : ℝ[X]}
     (hgf : Interlaces g f) (hlc_ne : F.leadingCoeff ≠ 0)
     (hdeg_lo : f.natDegree ≤ F.natDegree)
@@ -75,11 +75,8 @@ private lemma map_normalization_roots_mem_range_of_sub_C_mul
   let q : ℝ[X] := C F.leadingCoeff⁻¹ * F
   intro z hz
   by_contra hz_not_real
-  have hzim_ne : z.im ≠ 0 := by
-    intro hzim
-    apply hz_not_real
-    refine ⟨z.re, ?_⟩
-    apply Complex.ext <;> simp [hzim]
+  have hzim_ne : z.im ≠ 0 := fun h =>
+    hz_not_real ⟨z.re, by apply Complex.ext <;> simp [h]⟩
   have hz_aroot : z ∈ q.aroots ℂ := by lia
   have hz_aeval : Polynomial.aeval z q = 0 := by simp_all
   let eps0 : ℝ := |z.im|
@@ -90,33 +87,23 @@ private lemma map_normalization_roots_mem_range_of_sub_C_mul
   let M : ℝ := max 1 (coeffSumRange g)
   let A : ℝ := max 1 (‖F.leadingCoeff⁻¹‖ * M)
   let δ : ℝ := η / (2 * A)
-  have hη_pos : 0 < η := by
-    unfold η u R eps0
-    positivity
-  have hδ_pos : 0 < δ := by
-    unfold δ A
-    positivity
+  have hη_pos : 0 < η := by unfold η u R; positivity
+  have hδ_pos : 0 < δ := by unfold δ A; positivity
   let qδ : ℝ[X] := C F.leadingCoeff⁻¹ * (F - C δ * g)
   have hFδ_natdeg : (F - C δ * g).natDegree = F.natDegree :=
     natDegree_sub_C_mul_eq_of_interlaces_degree_lower_bound hgf hdeg_lo δ
-  have hFδ_lc : (F - C δ * g).leadingCoeff = F.leadingCoeff := by
-    have hlt : degree (C δ * g) < degree F :=
-      degree_lt_degree <|
-        (natDegree_C_mul_le δ g).trans_lt
-          (natDegree_lt_of_interlaces_degree_lower_bound hgf hdeg_lo)
-    rw [leadingCoeff_sub_of_degree_lt hlt]
+  have hFδ_lc : (F - C δ * g).leadingCoeff = F.leadingCoeff :=
+    leadingCoeff_sub_of_degree_lt (degree_lt_degree <| (natDegree_C_mul_le δ g).trans_lt
+      (natDegree_lt_of_interlaces_degree_lower_bound hgf hdeg_lo))
   have hqδ_monic : qδ.Monic := by
     apply monic_C_mul_of_mul_leadingCoeff_eq_one
     simp_all
   have hqδ_deg : qδ.natDegree = q.natDegree := by
     simp only [qδ, q, natDegree_C_mul (inv_ne_zero hlc_ne), hFδ_natdeg]
   have hqδ_coeff : ∀ i : ℕ, ‖qδ.coeff i - q.coeff i‖ < η := by
-    have hM : M = max 1 (coeffSumRange g) := rfl
-    have hA : A = max 1 (‖F.leadingCoeff⁻¹‖ * M) := rfl
-    simpa only [qδ, q] using
-      norm_coeff_normalized_sub_lt (M := M) (A := A) hδ_pos hη_pos hM hA (by
-        dsimp [δ]
-        field_simp [show A ≠ 0 by unfold A; positivity])
+    exact norm_coeff_normalized_sub_lt (M := M) (A := A) hδ_pos hη_pos rfl rfl (by
+      dsimp [δ]
+      field_simp [show A ≠ 0 by unfold A; positivity])
   obtain ⟨w, hw_mem, hw_close⟩ :=
     Polynomial.exists_aroots_norm_sub_lt_of_norm_coeff_sub_lt
       (f := q) (g := qδ) hη_pos hz_aeval hq_monic hqδ_monic hqδ_deg hqδ_coeff
@@ -125,19 +112,11 @@ private lemma map_normalization_roots_mem_range_of_sub_C_mul
   have hqδ_rr : qδ ≠ 0 ∧ qδ.Splits := by simp_all [qδ]
   have hw_root : (qδ.map (algebraMap ℝ ℂ)).IsRoot w := by simp_all
   rcases hqδ_rr.2.mem_range_of_isRoot hqδ_rr.1 hw_root with ⟨x, rfl⟩
-  have him_le : eps0 ≤ ‖z - x‖ := by
-    unfold eps0
-    simpa using (Complex.abs_im_le_norm (z - x))
-  have hR_pos : 0 < R := by grind
-  have hbound_eq :
-      (((q.natDegree : ℝ) + 1) * η) ^ ((q.natDegree : ℝ)⁻¹) * R = eps0 / 2 :=
-    perturbation_radius_eq_half (by lia) heps0_pos hR_pos rfl rfl
-  have hclose_eps : ‖z - x‖ < eps0 := by
-    calc
-      ‖z - x‖ < (((q.natDegree : ℝ) + 1) * η) ^ ((q.natDegree : ℝ)⁻¹) * R := hw_close
-      _ = eps0 / 2 := hbound_eq
-      _ < eps0 := by linarith
-  linarith
+  have him_le : eps0 ≤ ‖z - x‖ := by simpa [eps0] using Complex.abs_im_le_norm (z - x)
+  have hR_pos : 0 < R := by unfold R; positivity
+  have hbound := perturbation_radius_eq_half (n := q.natDegree) (u := u) (η := η)
+    hq_deg_pos.ne' heps0_pos hR_pos rfl rfl
+  exact him_le.not_gt (hw_close.trans_le (hbound.le.trans (half_le_self heps0_pos.le)))
 
 /-- If every positive perturbation `F - C δ * g` is real-rooted, then `F` is
 real-rooted as well. The interlacing hypothesis is only used to keep the degree

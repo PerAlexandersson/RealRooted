@@ -73,7 +73,7 @@ private lemma offset_le_countP_le_of_first
   grind
 
 /-- Consecutive left roots force the next strict lower bound on the right-root count. -/
-private lemma add_offset_lt_countP_le_of_consecutive
+private theorem add_offset_lt_countP_le_of_consecutive
     {F : ℝ[X]} {rs ts : List ℝ} {off : ℕ}
     (hF_ne : F ≠ 0) (hts_eq : (↑ts : Multiset ℝ) = F.roots)
     (hoff : ts.length = rs.length + off)
@@ -92,62 +92,28 @@ private lemma add_offset_lt_countP_le_of_consecutive
       rs = pre ++ r₁ :: r₂ :: rest →
       pre.length + off < ts.countP (· ≤ r₂) := by
   intro pre r₁ r₂ rest hEq
+  have step (l : List ℝ) {a b : ℝ} {tail : List ℝ} (he : rs = l ++ a :: b :: tail)
+      (ha : l.length + off ≤ ts.countP (· ≤ a)) :
+      l.length + off < ts.countP (· ≤ b) := by
+    have hab := hstrict l he
+    have hmono : ts.countP (· ≤ a) ≤ ts.countP (· ≤ b) :=
+      List.countP_mono_left <| by grind
+    by_contra! hbad
+    have hr : F.IsRoot b := by
+      apply hroot_of_count_gt (l ++ [a]) (rest := tail) (by simpa using he)
+      have hsplit := countP_le_add_countP_gt_eq_length ts b
+      rw [he, List.length_append, List.length_cons, List.length_cons] at hoff
+      lia
+    have hb : b ∈ ts := Multiset.mem_coe.mp (hts_eq.symm ▸ (mem_roots hF_ne).mpr hr)
+    exact (not_lt_of_ge hbad) (ha.trans_lt
+      (countP_lt_countP_of_exists (by grind) hb (by simp [hab.not_ge]) (by simp)))
   induction pre using List.reverseRecOn generalizing r₁ r₂ rest with
-  | nil =>
-      have hEq_head : rs = r₁ :: r₂ :: rest := by simp_all
-      have hfirst_r₁ : off ≤ ts.countP (· ≤ r₁) := hfirst hEq_head
-      by_contra hnot
-      have hbad : ts.countP (· ≤ r₂) ≤ off := by simp_all
-      have hr₁_lt_r₂ : r₁ < r₂ := hstrict [] hEq
-      have hmono : ts.countP (· ≤ r₁) ≤ ts.countP (· ≤ r₂) :=
-        List.countP_mono_left <| by grind
-      have hcount_r₁ : ts.countP (· ≤ r₁) = off := by lia
-      have hcount_r₂ : ts.countP (· ≤ r₂) = off := by lia
-      have hEq_next : rs = ([r₁] : List ℝ) ++ r₂ :: rest := by simp_all
-      have hrs_len' : rs.length = rest.length + 2 := by simp_all
-      have hcount_gt : ts.countP (r₂ < ·) = rest.length + 2 := by
-        have hsplit := countP_le_add_countP_gt_eq_length ts r₂
-        lia
-      have hr₂_Froot : F.IsRoot r₂ := hroot_of_count_gt [r₁] hEq_next hcount_gt
-      have hr₂_mem : r₂ ∈ ts := by
-        apply Multiset.mem_coe.mp
-        simp_all
-      have hcount_strict : ts.countP (· ≤ r₁) < ts.countP (· ≤ r₂) := by
-        apply countP_lt_countP_of_exists
-        · grind
-        · exact hr₂_mem
-        · simp [not_le_of_gt hr₁_lt_r₂]
-        · simp
-      lia
+  | nil => exact step [] hEq (by simpa using hfirst (by simpa using hEq : rs = r₁ :: r₂ :: rest))
   | append_singleton pre x ih =>
-      have hEq_prev : rs = pre ++ x :: r₁ :: r₂ :: rest := by simp_all
-      have hprev : pre.length + off < ts.countP (· ≤ r₁) := ih hEq_prev
-      by_cases hgood : (pre ++ [x]).length + off < ts.countP (· ≤ r₂)
-      · exact hgood
-      have hlen_pre : (pre ++ [x]).length = pre.length + 1 := by simp
-      have hr₁_lt_r₂ : r₁ < r₂ := hstrict (pre ++ [x]) hEq
-      have hmono : ts.countP (· ≤ r₁) ≤ ts.countP (· ≤ r₂) :=
-        List.countP_mono_left <| by grind
-      have hbad : ts.countP (· ≤ r₂) ≤ pre.length + off + 1 := by lia
-      have hcount_r₁ : ts.countP (· ≤ r₁) = pre.length + off + 1 := by lia
-      have hcount_r₂ : ts.countP (· ≤ r₂) = pre.length + off + 1 := by lia
-      have hEq_next : rs = ((pre ++ [x]) ++ [r₁]) ++ r₂ :: rest := by simp_all
-      have hrs_len' : rs.length = pre.length + rest.length + 3 := by grind
-      have hcount_gt : ts.countP (r₂ < ·) = rest.length + 2 := by
-        have hsplit := countP_le_add_countP_gt_eq_length ts r₂
-        lia
-      have hr₂_Froot : F.IsRoot r₂ :=
-        hroot_of_count_gt ((pre ++ [x]) ++ [r₁]) hEq_next hcount_gt
-      have hr₂_mem : r₂ ∈ ts := by
-        apply Multiset.mem_coe.mp
-        simp_all
-      have hcount_strict : ts.countP (· ≤ r₁) < ts.countP (· ≤ r₂) := by
-        apply countP_lt_countP_of_exists
-        · grind
-        · exact hr₂_mem
-        · simp [not_le_of_gt hr₁_lt_r₂]
-        · simp
-      lia
+    apply step _ hEq
+    have hprev := ih (by simpa using hEq : rs = pre ++ x :: r₁ :: r₂ :: rest)
+    simp only [List.length_append, List.length_singleton]
+    lia
 
 private theorem strictInterl_of_interlaces_eval_mul_nonpos_of_no_common_aux
     {f g F : ℝ[X]} (hgf : Interlaces g f) (hg_pos : HasPosLeadingCoeff g)

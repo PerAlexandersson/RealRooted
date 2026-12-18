@@ -240,75 +240,40 @@ private theorem splits_of_rationalSubstitution_splits
     (hcop : IsCoprime A B) (hratio : HasNonconstantRatio A B)
     (hH : (rationalSubstitution A B p).Splits) :
     p.Splits := by
-  have hH0 := rationalSubstitution_ne_zero hp hratio
   apply splits_of_forall_aeval_im_eq_zero
-  intro z hzroot
+  intro z hz
   by_contra hzim
-  let F : ℂ[X] :=
-    A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom
-  have hFdegree : F.natDegree ≠ 0 :=
+  let F := A.map Complex.ofRealHom - C z * B.map Complex.ofRealHom
+  have hdeg : F.natDegree ≠ 0 :=
     complex_fiber_natDegree_ne_zero_of_im_ne_zero hB hratio hzim
   obtain ⟨w, hw⟩ := Complex.exists_root
-    (Polynomial.natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hFdegree))
-  have hpmap : p.map Complex.ofRealHom ≠ 0 :=
-    (Polynomial.map_ne_zero_iff Complex.ofRealHom.injective).mpr hp
-  have hzrootmap : (p.map Complex.ofRealHom).IsRoot z := by
-    rwa [Polynomial.IsRoot.def, Polynomial.eval_map]
-  have hzmem : z ∈ (p.map Complex.ofRealHom).roots :=
-    (Polynomial.mem_roots hpmap).mpr hzrootmap
-  have hFmem : F ∈
-      ((p.map Complex.ofRealHom).roots.map fun r =>
-        A.map Complex.ofRealHom - C r * B.map Complex.ofRealHom) := by
-    exact Multiset.mem_map.mpr ⟨z, hzmem, rfl⟩
-  have hFdvd : F ∣ rationalSubstitution
-      (A.map Complex.ofRealHom) (B.map Complex.ofRealHom)
-        (p.map Complex.ofRealHom) := by
-    rw [rationalSubstitution_complex_eq_prod]
-    exact dvd_mul_of_dvd_right (Multiset.dvd_prod hFmem) _
-  have hwHmap : (rationalSubstitution
-      (A.map Complex.ofRealHom) (B.map Complex.ofRealHom)
-        (p.map Complex.ofRealHom)).IsRoot w := hw.dvd hFdvd
-  have hwH : (rationalSubstitution A B p).aeval w = 0 := by
-    have hmap := map_rationalSubstitution Complex.ofRealHom
-      Complex.ofRealHom.injective A B p
-    rw [← hmap] at hwHmap
-    rwa [Polynomial.IsRoot.def, Polynomial.eval_map] at hwHmap
-  have hwim : w.im = 0 :=
-    im_eq_zero_of_aeval_eq_zero hH0 hH hwH
-  have hcopmap : IsCoprime (A.map Complex.ofRealHom)
-      (B.map Complex.ofRealHom) :=
-    (Polynomial.isCoprime_map Complex.ofRealHom).mpr hcop
-  have hFeval :
-      (A.map Complex.ofRealHom).eval w -
-        z * (B.map Complex.ofRealHom).eval w = 0 := by
-    simpa [F, Polynomial.IsRoot.def] using hw
-  have hBeval : (B.map Complex.ofRealHom).eval w ≠ 0 := by
-    intro hBzero
-    have hAzero : (A.map Complex.ofRealHom).eval w = 0 := by simpa [hBzero] using hFeval
-    rcases Polynomial.aeval_ne_zero_of_isCoprime hcopmap w with hA | hB'
-    · exact hA (by simpa [Polynomial.aeval_def] using hAzero)
-    · exact hB' (by simpa [Polynomial.aeval_def] using hBzero)
-  have hzquot : z = (A.map Complex.ofRealHom).eval w /
-      (B.map Complex.ofRealHom).eval w := by
-    apply (eq_div_iff hBeval).mpr
-    exact (sub_eq_zero.mp hFeval).symm
-  have hwreal : w = (w.re : ℂ) := by
-    apply Complex.ext
-    · simp
-    · simp [hwim]
-  have hAeval :
-      (A.map Complex.ofRealHom).eval (w.re : ℂ) =
-        ((A.eval w.re : ℝ) : ℂ) := by
-    exact Polynomial.eval_map_apply Complex.ofRealHom w.re
-  have hBeval' :
-      (B.map Complex.ofRealHom).eval (w.re : ℂ) =
-        ((B.eval w.re : ℝ) : ℂ) := by
-    exact Polynomial.eval_map_apply Complex.ofRealHom w.re
-  rw [hwreal, hAeval, hBeval'] at hzquot
-  have : z.im = 0 := by
-    rw [hzquot]
-    simp
-  exact hzim this
+    (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hdeg))
+  have hzmem : z ∈ (p.map Complex.ofRealHom).roots := by
+    rw [mem_roots ((Polynomial.map_ne_zero_iff Complex.ofRealHom.injective).mpr hp),
+      IsRoot.def, eval_map]
+    exact hz
+  have hdiv : F ∣ (rationalSubstitution A B p).map Complex.ofRealHom := by
+    rw [map_rationalSubstitution _ Complex.ofRealHom.injective,
+      rationalSubstitution_complex_eq_prod]
+    exact dvd_mul_of_dvd_right (Multiset.dvd_prod (Multiset.mem_map.mpr ⟨z, hzmem, rfl⟩)) _
+  have hwH := hw.dvd hdiv
+  rw [IsRoot.def, eval_map] at hwH
+  have him := im_eq_zero_of_aeval_eq_zero (rationalSubstitution_ne_zero hp hratio) hH hwH
+  have hwreal : w = (w.re : ℂ) := Complex.ext (by simp) (by simp [him])
+  have he : (A.map Complex.ofRealHom).eval w = z * (B.map Complex.ofRealHom).eval w := by
+    simpa [F, IsRoot.def, sub_eq_zero] using hw
+  have hne : (B.map Complex.ofRealHom).eval w ≠ 0 := by
+    intro hb
+    rw [hb, mul_zero] at he
+    rcases aeval_ne_zero_of_isCoprime ((isCoprime_map Complex.ofRealHom).mpr hcop) w with h | h
+    · exact h (by simpa [aeval_def] using he)
+    · exact h (by simpa [aeval_def] using hb)
+  have hq := (eq_div_iff hne).mpr he.symm
+  rw [hwreal, show (A.map Complex.ofRealHom).eval (w.re : ℂ) = ((A.eval w.re : ℝ) : ℂ) from
+    eval_map_apply Complex.ofRealHom w.re,
+    show (B.map Complex.ofRealHom).eval (w.re : ℂ) = ((B.eval w.re : ℝ) : ℂ) from
+      eval_map_apply Complex.ofRealHom w.re] at hq
+  exact hzim (by rw [hq]; simp)
 
 /-- **Rational-substitution root descent.** For coprime real `A` and `B`, a
 nonzero denominator, and nonconstant quotient, the cleared substitution

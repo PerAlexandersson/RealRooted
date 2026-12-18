@@ -88,25 +88,15 @@ private theorem eq_exp_mul_of_lower_bound {f P : ℂ → ℂ} (hf : Differentiab
     obtain ⟨R, hxR, hRD, hw⟩ := hBD x hx
     refine ⟨R, hxR, hRD, fun w hwR => ?_⟩
     have hR0 : 0 ≤ R := hx.trans hxR
-    have hPw := hw w hwR
     have hfw := h w
     rw [hfG w, norm_mul, hwR] at hfw
-    have h1 : ‖G w‖ * Real.exp (-(B * (1 + R) ^ (3 / 2 : ℝ))) ≤ Real.exp (C * (1 + R)) :=
-      (mul_le_mul_of_nonneg_left hPw (norm_nonneg _)).trans hfw
-    have h2 : ‖G w‖ ≤ Real.exp (C * (1 + R) + B * (1 + R) ^ (3 / 2 : ℝ)) := by
-      rw [Real.exp_add]
-      have := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (B * (1 + R) ^ (3 / 2 : ℝ))).le
-      rwa [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one] at this
-    refine h2.trans (Real.exp_le_exp.2 ?_)
-    have hp1 : (1 + R) ≤ (1 + R) ^ (3 / 2 : ℝ) :=
-      Real.self_le_rpow_of_one_le (by linarith) (by norm_num)
-    have hpos : 0 ≤ (1 + R) ^ (3 / 2 : ℝ) := by positivity
-    have e1 : C * (1 + R) ≤ |C| * (1 + R) ^ (3 / 2 : ℝ) :=
-      (mul_le_mul_of_nonneg_right (le_abs_self C) (by linarith)).trans
-        (mul_le_mul_of_nonneg_left hp1 (abs_nonneg C))
-    have e2 : B * (1 + R) ^ (3 / 2 : ℝ) ≤ |B| * (1 + R) ^ (3 / 2 : ℝ) :=
-      mul_le_mul_of_nonneg_right (le_abs_self B) hpos
-    rw [hK]; linarith
+    refine le_trans (b := Real.exp (C * (1 + R) + B * (1 + R) ^ (3 / 2 : ℝ))) ?_ ?_
+    · rw [Real.exp_add, ← div_inv_eq_mul, ← Real.exp_neg, le_div_iff₀ (Real.exp_pos _)]
+      exact (mul_le_mul_of_nonneg_left (hw w hwR) (norm_nonneg _)).trans hfw
+    · rw [Real.exp_le_exp, hK, add_mul]
+      exact add_le_add (mul_le_mul (le_abs_self C)
+        (Real.self_le_rpow_of_one_le (by linarith) (by norm_num)) (by positivity) (abs_nonneg _))
+        (mul_le_mul_of_nonneg_right (le_abs_self B) (by positivity))
   set K' := K * (1 + |D|) ^ (3 / 2 : ℝ) with hK'
   have hglob : ∀ w : ℂ, ‖G w‖ ≤ Real.exp (K' * (1 + ‖w‖) ^ (3 / 2 : ℝ)) := by
     intro w
@@ -115,34 +105,23 @@ private theorem eq_exp_mul_of_lower_bound {f P : ℂ → ℂ} (hf : Differentiab
     have hGR : ‖G w‖ ≤ Real.exp (K * (1 + R) ^ (3 / 2 : ℝ)) := by
       rcases eq_or_lt_of_le hxR with hEq | hlt
       · exact hw w hEq
-      · have hRpos : 0 < R := lt_of_le_of_lt (norm_nonneg w) hlt
+      · have hRpos := (norm_nonneg w).trans_lt hlt
         apply Complex.norm_le_of_forall_mem_frontier_norm_le (U := Metric.ball (0 : ℂ) R)
           Metric.isBounded_ball hG.diffContOnCl
         · intro y hy
-          rw [frontier_ball (0 : ℂ) hRpos.ne'] at hy
-          exact hw y (by simpa using hy)
-        · rw [closure_ball (0 : ℂ) hRpos.ne']
-          simpa using hxR
+          exact hw y (by simpa [frontier_ball _ hRpos.ne'] using hy)
+        · exact subset_closure (by simpa using hlt)
     refine hGR.trans (Real.exp_le_exp.2 ?_)
-    have hK0 : 0 ≤ K := by positivity
-    have hD : R ≤ ‖w‖ + |D| := hRD.trans (by linarith [le_abs_self D])
-    have : (1 + R) ^ (3 / 2 : ℝ) ≤
-        (1 + |D|) ^ (3 / 2 : ℝ) * (1 + ‖w‖) ^ (3 / 2 : ℝ) := by
-      rw [← Real.mul_rpow (by positivity) (by positivity)]
-      apply Real.rpow_le_rpow (by positivity) _ (by norm_num)
-      nlinarith [abs_nonneg D, norm_nonneg w]
-    rw [hK', mul_assoc]
-    exact mul_le_mul_of_nonneg_left this hK0
+    rw [hK', mul_assoc, ← Real.mul_rpow (by positivity) (by positivity)]
+    apply mul_le_mul_of_nonneg_left _ (show 0 ≤ K by positivity)
+    apply Real.rpow_le_rpow (by positivity) _ (by norm_num)
+    nlinarith [le_abs_self D, abs_nonneg D, norm_nonneg w]
   obtain ⟨L, hL, hLG⟩ := hG.exists_log_of_ne_zero hGne
   have hre : ∀ z, (L z).re ≤ K' * (1 + ‖z‖) ^ (3 / 2 : ℝ) := by
     intro z
-    have hz := hglob z
-    rw [← hLG z, Complex.norm_exp] at hz
-    exact Real.exp_le_exp.mp hz
+    simpa only [← hLG z, Complex.norm_exp, Real.exp_le_exp] using hglob z
   obtain ⟨a, b, hab⟩ := exists_affine_of_re_le_rpow hL hre
-  have hG0 : G 0 = 1 := by
-    have := hfG 0
-    simpa [h0, hP0] using this.symm
+  have hG0 : G 0 = 1 := by simpa [h0, hP0] using (hfG 0).symm
   have hb : Complex.exp b = 1 := by rw [← hG0, ← hLG 0, hab 0]; simp
   refine ⟨a, fun w => ?_⟩
   rw [hfG w, ← hLG w, hab w, Complex.exp_add, hb, mul_one]

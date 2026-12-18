@@ -402,73 +402,43 @@ private theorem brandenE_negativeLagInput_certificate (r s : ℕ → ℝ)
         IsRealRootedIn (Set.Icc (-1) 0) (brandenE (negativeLagInput r s n)) := by
   let q := Polynomial.cayleyTransform n (negativeLagInput r s n)
   let ws := negativeLagWeights r s n
-  have hqnonneg : HasNonnegCoeffs q :=
+  have hq : HasNonnegCoeffs q :=
     hasNonnegCoeffs_cayleyTransform_negativeLagInput r s hr hs hrs n
-  have hinput : (negativeLagInput r s n).natDegree ≤ n :=
-    (negativeLagInput_degree_pos r s n).1.le
+  obtain ⟨hdeg, hpos⟩ := negativeLagInput_degree_pos r s n
   have hqdeg : q.natDegree ≤ n := by
-    simp only [q]
+    unfold q
     rw [Polynomial.cayleyTransform_eq_mobiusTransform]
-    exact Polynomial.natDegree_mobiusTransform_le (n := n) (a := 1) (b := 0)
-      (c := -1) (d := 1) hinput
-  have hqne : q ≠ 0 := by
-    simp only [q]
-    rw [Polynomial.cayleyTransform_eq_mobiusTransform]
-    exact Polynomial.mobiusTransform_ne_zero
-      (n := n) (a := 1) (b := 0) (c := -1) (d := 1)
-      (negativeLagInput_degree_pos r s n).2.ne_zero hinput (by norm_num)
-  have hweights : ∀ ap ∈ ws, 0 ≤ ap.1 := by
-    intro ap hap
-    simp only [ws] at hap
-    rw [negativeLagWeights, List.mem_ofFn] at hap
-    rcases hap with ⟨k, rfl⟩
-    exact hqnonneg k
-  have hdeg : ∀ ap ∈ ws, ap.2.natDegree = n := by
-    intro ap hap
-    simp only [ws] at hap
-    rw [negativeLagWeights, List.mem_ofFn] at hap
-    rcases hap with ⟨k, rfl⟩
-    exact (brandenBasisImage_degree_pos n k (by lia)).1
-  have hpos : ∀ ap ∈ ws, HasPosLeadingCoeff ap.2 := by
-    intro ap hap
-    simp only [ws] at hap
-    rw [negativeLagWeights, List.mem_ofFn] at hap
-    rcases hap with ⟨k, rfl⟩
-    exact (brandenBasisImage_degree_pos n k (by lia)).2
-  have hroot : ∀ ap ∈ ws, IsRealRootedIn (Set.Icc (-1) 0) ap.2 := by
-    intro ap hap
-    simp only [ws] at hap
-    rw [negativeLagWeights, List.mem_ofFn] at hap
-    rcases hap with ⟨k, rfl⟩
-    have hk : k.val ≤ n := by lia
-    exact ⟨(brandenBasisImage_degree_pos n k hk).2.ne_zero,
-      brandenBasisImage_splits n k hk, fun x hx ↦
-        ⟨brandenBasisImage_roots_ge_neg_one n k hk x hx,
-          brandenBasisImage_roots_nonpos n k x hx⟩⟩
+    exact Polynomial.natDegree_mobiusTransform_le (n := n) (a := 1) (b := 0) (c := -1)
+      (d := 1) hdeg.le
   have hex : ∃ ap ∈ ws, 0 < ap.1 := by
     let k : Fin (n + 1) := ⟨q.natDegree, by lia⟩
-    refine ⟨(q.coeff k, brandenBasisImage n k), ?_, ?_⟩
-    · simp only [ws]
-      rw [negativeLagWeights, List.mem_ofFn]
-      exact ⟨k, rfl⟩
-    · change 0 < q.leadingCoeff
-      exact hqnonneg.pos_leadingCoeff hqne
-  have hsum := weightedSum_negativeLagWeights r s n
-  have hpf : IsPFPolynomial (brandenE (negativeLagInput r s n)) := by
-    rw [negativeLagInput_eq_bernsteinExpansion r s n]
-    change IsPFPolynomial (Polynomial.basisTransform (orderedBellPolynomial (R := ℝ))
-      (Polynomial.bernsteinExpansion n q))
-    have hrow : IsInterlacingSeqNonneg
-        (bernsteinBasisImageRow (orderedBellPolynomial (R := ℝ)) n) := by
-      rw [← brandenBasisImageRow_eq_bernsteinBasisImageRow]
-      exact brandenBasisImageRow_isInterlacingSeqNonneg n
-    exact hrow.basisTransform_bernsteinExpansion_isPF hqnonneg
-  have hsumdeg := natDegree_weightedSum_eq_of_nonneg_of_sameDegree hweights hdeg hpos hex
-  have hsumpos := hasPosLeadingCoeff_weightedSum ws hweights hpos hex
-  have hsumroot := isRealRootedIn_weightedSum_of_splits Set.ordConnected_Icc
-    hroot hdeg hpos hweights hex (hsum.symm ▸ hpf.splits)
-  rw [hsum] at hsumdeg hsumpos hsumroot
-  exact ⟨hsumdeg, hsumpos, hsumroot⟩
+    refine ⟨(q.coeff k, brandenBasisImage n k), ?_,
+      hq.pos_leadingCoeff (Polynomial.cayleyTransform_ne_zero hpos.ne_zero hdeg.le)⟩
+    unfold ws negativeLagWeights
+    exact List.mem_ofFn.mpr ⟨k, rfl⟩
+  have data : ∀ ap ∈ ws, 0 ≤ ap.1 ∧ ap.2.natDegree = n ∧ HasPosLeadingCoeff ap.2 ∧
+      IsRealRootedIn (Set.Icc (-1) 0) ap.2 := by
+    intro ap hap
+    unfold ws negativeLagWeights at hap
+    obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hap
+    have hk : k.val ≤ n := by lia
+    obtain ⟨hd, hp⟩ := brandenBasisImage_degree_pos n k hk
+    exact ⟨hq k, hd, hp, hp.ne_zero, brandenBasisImage_splits n k hk, fun x hx ↦
+      ⟨brandenBasisImage_roots_ge_neg_one n k hk x hx, brandenBasisImage_roots_nonpos n k x hx⟩⟩
+  have hw := fun ap hap => (data ap hap).1
+  have hd := fun ap hap => (data ap hap).2.1
+  have hp := fun ap hap => (data ap hap).2.2.1
+  rw [← weightedSum_negativeLagWeights]
+  refine ⟨natDegree_weightedSum_eq_of_nonneg_of_sameDegree hw hd hp hex,
+    hasPosLeadingCoeff_weightedSum ws hw hp hex,
+    isRealRootedIn_weightedSum_of_splits Set.ordConnected_Icc
+      (fun ap hap => (data ap hap).2.2.2) hd hp hw hex ?_⟩
+  rw [weightedSum_negativeLagWeights, negativeLagInput_eq_bernsteinExpansion r s n]
+  have hrow : IsInterlacingSeqNonneg
+      (bernsteinBasisImageRow (orderedBellPolynomial (R := ℝ)) n) := by
+    rw [← brandenBasisImageRow_eq_bernsteinBasisImageRow]
+    exact brandenBasisImageRow_isInterlacingSeqNonneg n
+  exact (hrow.basisTransform_bernsteinExpansion_isPF hq).splits
 
 /-- Theorem A: under the sharp ratio bound, every negative-lag Euler row has
 its index as degree, positive leading coefficient, and all roots in

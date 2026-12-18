@@ -316,7 +316,7 @@ private theorem det_collocationMatrix_hasSum_strictAnti {j : ℕ} (g : Fin j →
           ‖(∏ m : Fin j, ((η.1 m).factorial : ℝ)⁻¹) *
             (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (η.1 m)).det *
             (Matrix.of fun t m : Fin j ↦ iteratedDeriv (η.1 t) (g m) a).det‖) := by
-  obtain ⟨hsum1, habs1⟩ := det_collocationMatrix_hasSum_multiIndex g y a hsum habs
+  obtain ⟨hsum1, _⟩ := det_collocationMatrix_hasSum_multiIndex g y a hsum habs
   let term1 := taylorDetTerm g y a
   have hsupp1 : ∀ k ∉ Set.range (Subtype.val :
       {k : Fin j → ℕ // Function.Injective k} → Fin j → ℕ), term1 k = 0 := by
@@ -329,41 +329,21 @@ private theorem det_collocationMatrix_hasSum_strictAnti {j : ℕ} (g : Fin j →
     have hdet0 : (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (k m)).det = 0 :=
       Matrix.det_zero_of_column_eq hne (fun r ↦ by simp [hkm])
     exact hne0 (by simp [term1, taylorDetTerm, hdet0])
-  have hsum2 :
-      HasSum (fun k : {k : Fin j → ℕ // Function.Injective k} ↦ term1 k.1)
-        (collocationMatrix g y).det :=
-    (Subtype.val_injective.hasSum_iff hsupp1).mpr hsum1
-  have habs2 :
-      Summable (fun k : {k : Fin j → ℕ // Function.Injective k} ↦ ‖term1 k.1‖) :=
-    habs1.subtype _
+  have hsum2 := (Subtype.val_injective.hasSum_iff hsupp1).mpr hsum1
   have hsum3 := (strictAntiPermEquivInj j).hasSum_iff.mpr hsum2
-  have habs3 := (strictAntiPermEquivInj j).summable_iff.mpr habs2
-  have hfiber_eq := taylorDetTerm_perm g y a
   have hsum4 :
       HasSum
         (fun η : {η : Fin j → ℕ // StrictAnti η} ↦
           ∑ σ : Equiv.Perm (Fin j), term1 (strictAntiPermEquivInj j (η, σ)).1)
         (collocationMatrix g y).det :=
     hsum3.prod_fiberwise fun _ ↦ hasSum_fintype _
-  have habs4 :
-      Summable
-        (fun η : {η : Fin j → ℕ // StrictAnti η} ↦
-          ‖∑ σ : Equiv.Perm (Fin j), term1 (strictAntiPermEquivInj j (η, σ)).1‖) := by
-    have hsig :
-        Summable (fun p : Σ _ : {η : Fin j → ℕ // StrictAnti η}, Equiv.Perm (Fin j) ↦
-          ‖term1 (strictAntiPermEquivInj j ⟨p.1, p.2⟩).1‖) :=
-      (Equiv.sigmaEquivProd _ _).summable_iff.mpr habs3
-    refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun η ↦ ?_) hsig.sigma
-    have hle := norm_sum_le (Finset.univ : Finset (Equiv.Perm (Fin j)))
-      fun σ ↦ term1 (strictAntiPermEquivInj j (η, σ)).1
-    simpa [tsum_fintype] using hle
   have hsum_strict (η : {η : Fin j → ℕ // StrictAnti η}) :
       (∑ σ : Equiv.Perm (Fin j), term1 (strictAntiPermEquivInj j (η, σ)).1) =
         (∏ m : Fin j, ((η.1 m).factorial : ℝ)⁻¹) *
           (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (η.1 m)).det *
           (Matrix.of fun s m : Fin j ↦ iteratedDeriv (η.1 s) (g m) a).det := by
     dsimp only [term1]
-    simp_rw [hfiber_eq, ← Finset.mul_sum]
+    simp_rw [taylorDetTerm_perm, ← Finset.mul_sum]
     have hdet :
         (∑ σ : Equiv.Perm (Fin j),
             (Equiv.Perm.sign σ : ℝ) * ∏ m : Fin j, iteratedDeriv (η.1 (σ m)) (g m) a) =
@@ -372,8 +352,8 @@ private theorem det_collocationMatrix_hasSum_strictAnti {j : ℕ} (g : Fin j →
       simp
     rw [hdet]
     ring
-  simp_rw [hsum_strict] at hsum4 habs4
-  exact ⟨hsum4, habs4⟩
+  simp_rw [hsum_strict] at hsum4
+  exact ⟨hsum4, hsum4.summable.norm⟩
 
 /-- Step 2–5 of the expansion: group injective multi-indices by strictly decreasing sequences
 `η = μ.betaNumber j` and permutations `σ : Equiv.Perm (Fin j)`, identify the Wronskian and Schur

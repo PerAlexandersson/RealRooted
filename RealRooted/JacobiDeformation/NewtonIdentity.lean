@@ -108,7 +108,6 @@ private theorem sum_newton_pochhammer_eq (m j : ℕ) (hjm : j ≤ m) (s delta : 
               (k.factorial : ℝ))
       = (fallingFactorial (m : ℝ) j * risingFactorial ((m : ℝ) + s - 1 + delta) j) /
           (fallingFactorial ((m : ℝ) + delta - 1) j * risingFactorial ((m : ℝ) + s) j) := by
-  -- positivity of the denominators
   have hposR : ∀ k : ℕ, 0 < risingFactorial ((m : ℝ) + s) k :=
     fun k => risingFactorial_pos k (by positivity)
   have hposF : ∀ k : ℕ, k ≤ m → 0 < fallingFactorial ((m : ℝ) + delta - 1) k := by
@@ -119,11 +118,9 @@ private theorem sum_newton_pochhammer_eq (m j : ℕ) (hjm : j ≤ m) (s delta : 
     have h1 : (l : ℝ) + 1 ≤ (k : ℝ) := by exact_mod_cast hl
     have h2 : (k : ℝ) ≤ (m : ℝ) := by exact_mod_cast hk
     linarith
-  -- the Pfaff–Saalschütz parameters
   set a : ℝ := (j : ℝ) + s - 1 with ha
   set b : ℝ := 1 - delta with hb
   set c : ℝ := 1 - (m : ℝ) - delta with hc
-  -- the two "reflection" identities for the `j`-th risingFactorial factorials
   have hCj : risingFactorial c j = (-1) ^ j * fallingFactorial ((m : ℝ) + delta - 1) j := by
     have : c = -((m : ℝ) + delta - 1) := by rw [hc]; ring
     rw [this, risingFactorial_neg]
@@ -136,30 +133,10 @@ private theorem sum_newton_pochhammer_eq (m j : ℕ) (hjm : j ≤ m) (s delta : 
   have hDjne : risingFactorial (c - a - b) j ≠ 0 := by
     rw [hDj]
     exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (ne_of_gt (hposR j))
-  -- rewrite every summand as a Pfaff–Saalschütz summand divided by a constant
-  have hterm : ∀ k ∈ Finset.range (j + 1),
-      (risingFactorial b k * fallingFactorial (j : ℝ) k * risingFactorial a k) /
-          (fallingFactorial ((m : ℝ) + delta - 1) k * risingFactorial ((m : ℝ) + s) k *
-              (k.factorial : ℝ))
-        = ((j.choose k : ℝ) * (risingFactorial a k * risingFactorial b k * risingFactorial (c +
-            (k : ℝ)) (j - k) *
-            risingFactorial (c - a - b) (j - k))) / (risingFactorial c j * risingFactorial (c -
-                a - b) j) := by
-    intro k hk
-    exact newton_summand_eq_pfaffSaalschutz m j k hjm (Nat.lt_succ_iff.mp <|
-      Finset.mem_range.mp hk) s delta
-      a b c ha hb hc hposR hposF hCjne hDjne
-  have hsum : (∑ k ∈ Finset.range (j + 1), (risingFactorial b k * fallingFactorial (j : ℝ) k *
-      risingFactorial a k) /
-        (fallingFactorial ((m : ℝ) + delta - 1) k * risingFactorial ((m : ℝ) + s) k *
-            (k.factorial : ℝ)))
-      = ∑ k ∈ Finset.range (j + 1),
-          ((j.choose k : ℝ) * (risingFactorial a k * risingFactorial b k * risingFactorial (c +
-              (k : ℝ)) (j - k) *
-            risingFactorial (c - a - b) (j - k))) / (risingFactorial c j * risingFactorial (c -
-                a - b) j) :=
-    Finset.sum_congr rfl hterm
-  rw [hsum, ← Finset.sum_div, risingFactorial_pfaffSaalschutz j a b c]
+  refine (Finset.sum_congr rfl fun k hk =>
+    newton_summand_eq_pfaffSaalschutz m j k hjm (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
+      s delta a b c ha hb hc hposR hposF hCjne hDjne).trans ?_
+  rw [← Finset.sum_div, risingFactorial_pfaffSaalschutz j a b c]
   -- finally, identify the closed form
   have hA : risingFactorial (c - a) j =
       (-1) ^ j * risingFactorial ((m : ℝ) + s - 1 + delta) j := by

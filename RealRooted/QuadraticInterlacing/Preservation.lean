@@ -194,6 +194,13 @@ private theorem regularized_quadraticInterlacingPencil_reciprocal_data
       (hasNonnegCoeffs_quadraticInterlacingPencil hHεnn hGεnn hFεnn hb)
       (hQεcoeff0Recip b hb)⟩
 
+/-- The tangent `G + C a * F` is nonzero when `F`, `G` have nonnegative coefficients. -/
+private theorem quadraticInterlacingTangent_ne_zero_of_nonneg {F G : ℝ[X]}
+    (hF : HasNonnegCoeffs F) (hG : HasNonnegCoeffs G) (hGne : G ≠ 0) {a : ℝ} (ha : 0 < a) :
+    quadraticInterlacingTangent F G a ≠ 0 := by
+  simpa [quadraticInterlacingTangent, add_comm] using
+    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero (hasNonnegCoeffs_C_mul ha.le hF) hG hGne
+
 /-- Quadratic tangent closure in positive degree.  A common negative
 derivative shift makes the whole pencil simple with strictly negative roots;
 the simple-path theorem applies there, and coefficientwise closure descends
@@ -209,33 +216,20 @@ theorem strictInterl_quadraticInterlacingTangent_pencil_of_pos_natDegree
     StrictInterl (quadraticInterlacingTangent F G a)
       (quadraticInterlacingPencil F G H a) := by
   let D := H.natDegree
-  have hD : D ≠ 0 := hHdeg
   have hFdeg : F.natDegree ≤ D := hFG.natDegree_le.trans hGH.natDegree_le
   have hGdeg : G.natDegree ≤ D := hGH.natDegree_le
-  have hFne : F ≠ 0 := hFG.1.1
   have hGne : G ≠ 0 := hFG.2.1.1
   have hHne : H ≠ 0 := hGH.2.1.1
-  have hQnn : ∀ b : ℝ, 0 ≤ b →
-      HasNonnegCoeffs (quadraticInterlacingPencil F G H b) :=
-    fun _ hb => hasNonnegCoeffs_quadraticInterlacingPencil hF hG hH hb
-  have hQdegree : ∀ b : ℝ, 0 ≤ b →
-      (quadraticInterlacingPencil F G H b).natDegree = D :=
-    fun _ hb => natDegree_quadraticInterlacingPencil_eq hF hG hH hHne hFdeg hGdeg hb
-  have hQne : ∀ b : ℝ, 0 ≤ b →
-      quadraticInterlacingPencil F G H b ≠ 0 := fun b hb hzero => by
-    have := hQdegree b hb
-    simp_all
-  have hAnn : HasNonnegCoeffs (quadraticInterlacingTangent F G a) :=
-    hG.add (hasNonnegCoeffs_C_mul ha.le hF)
-  have hAne : quadraticInterlacingTangent F G a ≠ 0 := by
-    simpa [quadraticInterlacingTangent, add_comm] using
-      add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-        (hasNonnegCoeffs_C_mul ha.le hF) hG hGne
-  apply strictInterl_of_iterateTDeriv_neg hAnn (hQnn a ha.le)
-    hAne (hQne a ha.le) D
+  have hQne : quadraticInterlacingPencil F G H a ≠ 0 := fun hzero => hHdeg (by
+    rw [← natDegree_quadraticInterlacingPencil_eq hF hG hH hHne hFdeg hGdeg ha.le, hzero,
+      natDegree_zero])
+  apply strictInterl_of_iterateTDeriv_neg
+    (show HasNonnegCoeffs (quadraticInterlacingTangent F G a) from
+      hG.add (hasNonnegCoeffs_C_mul ha.le hF))
+    (hasNonnegCoeffs_quadraticInterlacingPencil hF hG hH ha.le)
+    (quadraticInterlacingTangent_ne_zero_of_nonneg hF hG hGne ha) hQne D
   intro eps heps
-  rw [iterateTDeriv_quadraticInterlacingTangent,
-    iterateTDeriv_quadraticInterlacingPencil]
+  rw [iterateTDeriv_quadraticInterlacingTangent, iterateTDeriv_quadraticInterlacingPencil]
   let Fε := iterateTDeriv (-eps) D F
   let Gε := iterateTDeriv (-eps) D G
   let Hε := iterateTDeriv (-eps) D H
@@ -244,32 +238,23 @@ theorem strictInterl_quadraticInterlacingTangent_pencil_of_pos_natDegree
   have hFεnn : HasNonnegCoeffs Fε := hF.iterateTDeriv_neg heps.le D
   have hGεnn : HasNonnegCoeffs Gε := hG.iterateTDeriv_neg heps.le D
   have hHεnn : HasNonnegCoeffs Hε := hH.iterateTDeriv_neg heps.le D
-  have hFGε : StrictInterl Fε Gε := hFG.iterateTDeriv_common (-eps) D
-  have hGHε : StrictInterl Gε Hε := hGH.iterateTDeriv_common (-eps) D
   have hFεdeg : Fε.natDegree ≤ D := by simpa [Fε, D] using hFdeg
   have hGεdeg : Gε.natDegree ≤ D := by simpa [Gε, D] using hGdeg
-  have hHεdeg : Hε.natDegree ≤ D := by simp [Hε, D]
-  obtain ⟨hQεdegree, hQεdegreeLocal, hQεpos, hQεsplits,
-      hQεsimple, hQεneg⟩ :=
+  obtain ⟨hQεdegree, hQεdegreeLocal, hQεpos, hQεsplits, hQεsimple, hQεneg⟩ :=
     regularized_quadraticInterlacingPencil_forward_data
       hF hG hH hFG hGH hsplits hHdeg heps
   obtain ⟨hQεsplitsRecip, hQεcoeff0Recip, hQεnegRecip⟩ :=
     regularized_quadraticInterlacingPencil_reciprocal_data
       hF hG hH hFG hGH hsplits heps
-  have hAεnn : HasNonnegCoeffs (quadraticInterlacingTangent Fε Gε a) :=
-    hGεnn.add (hasNonnegCoeffs_C_mul ha.le hFεnn)
-  have hAεne : quadraticInterlacingTangent Fε Gε a ≠ 0 := by
-    simpa [quadraticInterlacingTangent, add_comm] using
-      add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-        (hasNonnegCoeffs_C_mul ha.le hFεnn) hGεnn
-        (iterateTDeriv_ne_zero hGne)
   exact strictInterl_quadraticInterlacingTangent_pencil_of_simple_path
-    (hFεnn.pos_leadingCoeff (iterateTDeriv_ne_zero hFne))
+    (hFεnn.pos_leadingCoeff (iterateTDeriv_ne_zero hFG.1.1))
     (hGεnn.pos_leadingCoeff (iterateTDeriv_ne_zero hGne))
-    (hHεnn.pos_leadingCoeff (iterateTDeriv_ne_zero hHne)) hFGε hGHε hD
-    hFεdeg hGεdeg hHεdeg hQεdegree hQεdegreeLocal hQεpos
-    hQεsplits hQεsimple hQεneg hQεsplitsRecip hQεcoeff0Recip
-    hQεnegRecip ha (hAεnn.pos_leadingCoeff hAεne)
+    (hHεnn.pos_leadingCoeff (iterateTDeriv_ne_zero hHne)) (hFG.iterateTDeriv_common (-eps) D)
+    (hGH.iterateTDeriv_common (-eps) D) hHdeg hFεdeg hGεdeg (by simp [Hε, D]) hQεdegree
+    hQεdegreeLocal hQεpos hQεsplits hQεsimple hQεneg hQεsplitsRecip hQεcoeff0Recip
+    hQεnegRecip ha
+    ((hGεnn.add (hasNonnegCoeffs_C_mul ha.le hFεnn)).pos_leadingCoeff
+      (quadraticInterlacingTangent_ne_zero_of_nonneg hFεnn hGεnn (iterateTDeriv_ne_zero hGne) ha))
     ((natDegree_add_le _ _).trans
       (max_le hGεdeg ((natDegree_C_mul_le _ _).trans hFεdeg)))
 
