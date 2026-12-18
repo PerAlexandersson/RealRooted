@@ -324,6 +324,11 @@ theorem dcpx_rem_bound {n : ℕ} (hn : 2 ≤ n) (σ : ℝ) :
            (fQ σ) ^ 2 * jd n σ 4 4)) := by
   rw [dcpx_sub_Dmain_eq (by lia : 1 ≤ n) σ, abs_mul, abs_mul, abs_neg,
     abs_of_pos (div_pos (by norm_num) Real.pi_pos), abs_of_pos (pow_pos (inv_pos.mpr (fR_pos σ)) n)]
+  have hR := fR_pos σ; have hA := fA_nonneg σ; have hQ := fQ_nonneg σ
+  have hpa : Real.pi * alphaCoeff n ≠ 0 := by have := alphaCoeff_pos n; positivity
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have h2n1 : (2 * (n : ℝ) - 1) ≠ 0 := (by linarith : (0 : ℝ) < 2 * n - 1).ne'
+  have ha := (div_eq_iff (alphaCoeff_pos (n + 1)).ne').1 (alphaCoeff_inv_ratio (by lia : 1 ≤ n))
   set c0 : ℝ := 1 + 3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) + 2)
   set c1 : ℝ := ((2 * (n : ℝ) - 1) / (2 * (n : ℝ) + 2)) * |Real.cos (fth σ) / Real.sin (fth σ)|
   set f : ℝ → ℝ := fun x => (Real.sqrt x / (1 + x) ^ (n + 1)) *
@@ -335,150 +340,60 @@ theorem dcpx_rem_bound {n : ℕ} (hn : 2 ≤ n) (σ : ℝ) :
   set g : ℝ → ℝ := fun x => ‖fg σ (fzc σ)‖ * ((1 / 2 : ℝ) *
     (fA σ * bterm 1 2 x + fQ σ * bterm 2 2 x + (fA σ) ^ 2 * bterm 2 4 x +
      2 * fA σ * fQ σ * bterm 3 4 x + (fQ σ) ^ 2 * bterm 4 4 x))
-  have hint_bt : ∀ k p : ℕ, k + 1 ≤ n + p → IntegrableOn (bterm k p) (Ioi (0 : ℝ)) := fun k p hkp =>
-    ((integrableOn_beta_Ioi (n := n) (k := k) (p := p + 1) (by lia)).const_mul c0).add
-      ((integrableOn_beta_Ioi (n := n) (k := k + 1) (p := p + 1) (by lia)).const_mul c1)
-  have hint_g : IntegrableOn g (Ioi (0 : ℝ)) :=
-    ((((((hint_bt 1 2 (by lia)).const_mul _).add ((hint_bt 2 2 (by lia)).const_mul _)).add
-      ((hint_bt 2 4 (by lia)).const_mul _)).add ((hint_bt 3 4 (by lia)).const_mul _)).add
-      ((hint_bt 4 4 (by lia)).const_mul _)).const_mul _ |>.const_mul _
-  have hint_f : IntegrableOn f (Ioi (0 : ℝ)) := by
-    set c : ℝ := (2 * (n : ℝ) - 1) / (2 * (n : ℝ) + 2) * Real.cos (fth σ)
-    have hcomb : IntegrableOn (fun x : ℝ => (Real.sin (fth σ))⁻¹ *
-        ((Real.sqrt x / (1 + x) ^ (n + 1 + 1)) *
-          ((fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-            Complex.exp (-(((n + 1 : ℕ) : ℂ) * (fth σ : ℂ) * Complex.I))).re -
-        c * ((Real.sqrt x / (1 + x) ^ (n + 1)) *
-          ((fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-            Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re))) (Ioi (0 : ℝ)) :=
-      ((integrableOn_Icpx_sub_Mmain (by lia : 1 ≤ n + 1) σ).sub
-        ((integrableOn_Icpx_sub_Mmain (by lia : 1 ≤ n) σ).const_mul c)).const_mul (Real.sin (fth
-          σ))⁻¹
-    refine MeasureTheory.IntegrableOn.congr_fun hcomb (fun x hx => ?_) measurableSet_Ioi
-    have h1x : 0 < 1 + x := by linarith [Set.mem_Ioi.mp hx]
-    set W : ℂ := (fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-      Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))
-    have hexp_succ : Complex.exp (-(((n + 1 : ℕ) : ℂ) * (fth σ : ℂ) * Complex.I)) =
-        Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I)) * Complex.exp (-((fth σ : ℂ) *
-          Complex.I)) := by
-      rw [← Complex.exp_add]; congr 1; push_cast; ring
-    have hW1 : (fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-        Complex.exp (-(((n + 1 : ℕ) : ℂ) * (fth σ : ℂ) * Complex.I)) =
-        W * Complex.exp (-((fth σ : ℂ) * Complex.I)) := by rw [hexp_succ]; dsimp only [W]; ring
-    dsimp only [f]
-    have hW0 : ((fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-        Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))).re = W.re := rfl
-    rw [hW1, hW0, mul_KD_re, pow_succ]
-    set aW : ℝ := (W * Complex.exp (-((fth σ : ℂ) * Complex.I))).re
-    set bW : ℝ := W.re
-    dsimp only [c]
-    change (Real.sin (fth σ))⁻¹ * (Real.sqrt x / ((1 + x) ^ (n + 1) * (1 + x)) * aW -
-      (2 * (n : ℝ) - 1) / (2 * (n : ℝ) + 2) * Real.cos (fth σ) * (Real.sqrt x / (1 + x) ^ (n + 1) *
-        bW)) =
-      Real.sqrt x / (1 + x) ^ (n + 1) *
-        ((aW / (1 + x) - (2 * (n : ℝ) - 1) / (2 * (n : ℝ) + 2) * Real.cos (fth σ) * bW) / Real.sin
-          (fth σ))
-    field_simp [h1x.ne', (sin_fth_pos σ).ne']
-  have hle_pt : ∀ x ∈ Ioi (0 : ℝ), ‖f x‖ ≤ g x := by
-    intro x hx
-    have hx0 : 0 < x := Set.mem_Ioi.mp hx
-    have h1x : 0 < 1 + x := by linarith
-    dsimp only [f]
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (div_nonneg (Real.sqrt_nonneg x) (pow_nonneg h1x.le
-      _))]
-    have hre_le : |((fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-        Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I)) * kD n σ x).re| ≤
-        ‖fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)‖ * ‖kD n σ x‖ := by
-      calc _ ≤ ‖(fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)) *
-              Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I)) * kD n σ x‖ :=
-                Complex.abs_re_le_norm _
-        _ = ‖fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)‖ *
-              ‖Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))‖ * ‖kD n σ x‖ := by
-                rw [norm_mul, norm_mul]
-        _ = ‖fg σ (fzc σ * (1 + (x : ℂ))) - fg σ (fzc σ)‖ * ‖kD n σ x‖ := by
-            have he : ‖Complex.exp (-((n : ℂ) * (fth σ : ℂ) * Complex.I))‖ = 1 := by
-              rw [Complex.norm_exp]; simp [Complex.mul_re]
-            rw [he, mul_one]
-    have hprod := mul_le_mul (fg_ray_sub_bound σ hx0.le) (KD_norm_le (n := n) (by lia) σ hx0.le)
-      (norm_nonneg _) (by
-        have hA := fA_nonneg σ; have hQ := fQ_nonneg σ; positivity)
-    have hmul := mul_le_mul_of_nonneg_left (le_trans hre_le hprod)
-      (div_nonneg (Real.sqrt_nonneg x) (pow_nonneg h1x.le (n + 1)))
-    refine le_trans hmul (le_of_eq ?_)
-    dsimp only [g, bterm, c0, c1]
-    have hp3 : (1 + x) ^ (n + 3 + 1) = (1 + x) ^ (n + 1) * (1 + x) ^ 2 * (1 + x) := by
-      rw [← pow_add, ← pow_succ]
-    have hp5 : (1 + x) ^ (n + 5 + 1) = (1 + x) ^ (n + 1) * (1 + x) ^ 4 * (1 + x) := by
-      rw [← pow_add, ← pow_succ]
-    change Real.sqrt x / (1 + x) ^ (n + 1) * _ = _
-    rw [show (2 + 1 : ℕ) = 3 by rfl, show (4 + 1 : ℕ) = 5 by rfl, hp3, hp5]
-    have h2n2 : (2 * (n : ℝ) + 2) ≠ 0 := by positivity
-    field_simp [h1x.ne', h2n2]; ring
-  have hint_le : |∫ x in Ioi (0 : ℝ), f x| ≤ ∫ x in Ioi (0 : ℝ), g x := by
-    calc |∫ x in Ioi (0 : ℝ), f x| = ‖∫ x in Ioi (0 : ℝ), f x‖ := (Real.norm_eq_abs _).symm
-      _ ≤ ∫ x in Ioi (0 : ℝ), ‖f x‖ := norm_integral_le_integral_norm _
-      _ ≤ ∫ x in Ioi (0 : ℝ), g x := MeasureTheory.setIntegral_mono_on hint_f.norm hint_g
-        measurableSet_Ioi hle_pt
-  have hbt_eval : ∀ k p : ℕ, k + 1 ≤ n + p →
-      (∫ x in Ioi (0 : ℝ), bterm k p x) =
-        Real.pi * alphaCoeff (n + 1) * jd n σ k p := by
-    intro k p hkp
+  have hbt : ∀ k p : ℕ, k + 1 ≤ n + p → IntegrableOn (bterm k p) (Ioi (0 : ℝ)) ∧
+      ∫ x in Ioi (0 : ℝ), bterm k p x = Real.pi * alphaCoeff (n + 1) * jd n σ k p :=
+    fun k p hkp => by
     have h1 := (integrableOn_beta_Ioi (n := n) (k := k) (p := p + 1) (by lia)).const_mul c0
     have h2 := (integrableOn_beta_Ioi (n := n) (k := k + 1) (p := p + 1) (by lia)).const_mul c1
+    refine ⟨h1.add h2, ?_⟩
     dsimp only [bterm]
     rw [MeasureTheory.integral_add h1 h2, MeasureTheory.integral_const_mul,
-      MeasureTheory.integral_const_mul]
-    have hb : ∀ {k' p' : ℕ}, k' + 1 ≤ n + p' →
-        (∫ x in Ioi (0 : ℝ), x ^ k' * Real.sqrt x / (1 + x) ^ (n + p' + 1)) =
-          Real.pi * alphaCoeff n * jbeta n k' p' := fun {k' p'} hk' => by
-      have h := integral_Ioi_beta_div_alpha (n := n) (k := k') (p := p') hk'
-      have hpa : Real.pi * alphaCoeff n ≠ 0 := mul_ne_zero Real.pi_pos.ne' (alphaCoeff_pos n).ne'
-      rw [div_eq_iff hpa] at h; linarith
-    rw [hb (by lia), hb (by lia)]
-    have ha := alphaCoeff_succ (by lia : 1 ≤ n)
-    have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have h2n1 : (2 * (n : ℝ) - 1) ≠ 0 := by linarith
-    have h2n2 : (2 * (n : ℝ) + 2) ≠ 0 := by linarith
-    have ha_eq : alphaCoeff n = ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1)) * alphaCoeff (n + 1) := by
-      rw [div_mul_eq_mul_div, eq_div_iff h2n1]; linarith
-    rw [ha_eq]; unfold jd; dsimp only [c0, c1]
-    field_simp [h2n1, h2n2]
-  have hg_eval : ∫ x in Ioi (0 : ℝ), g x =
-      ‖fg σ (fzc σ)‖ * ((1 / 2 : ℝ) *
-        (fA σ * (Real.pi * alphaCoeff (n + 1) * jd n σ 1 2) +
-         fQ σ * (Real.pi * alphaCoeff (n + 1) * jd n σ 2 2) +
-         (fA σ) ^ 2 * (Real.pi * alphaCoeff (n + 1) * jd n σ 2 4) +
-         2 * fA σ * fQ σ * (Real.pi * alphaCoeff (n + 1) * jd n σ 3 4) +
-         (fQ σ) ^ 2 * (Real.pi * alphaCoeff (n + 1) * jd n σ 4 4))) := by
-    let t1 : ℝ → ℝ := fun x => fA σ * bterm 1 2 x
-    let t2 : ℝ → ℝ := fun x => fQ σ * bterm 2 2 x
-    let t3 : ℝ → ℝ := fun x => (fA σ) ^ 2 * bterm 2 4 x
-    let t4 : ℝ → ℝ := fun x => 2 * fA σ * fQ σ * bterm 3 4 x
-    let t5 : ℝ → ℝ := fun x => (fQ σ) ^ 2 * bterm 4 4 x
-    have ht1 : IntegrableOn t1 (Ioi (0 : ℝ)) := (hint_bt 1 2 (by lia)).const_mul _
-    have ht2 : IntegrableOn t2 (Ioi (0 : ℝ)) := (hint_bt 2 2 (by lia)).const_mul _
-    have ht3 : IntegrableOn t3 (Ioi (0 : ℝ)) := (hint_bt 2 4 (by lia)).const_mul _
-    have ht4 : IntegrableOn t4 (Ioi (0 : ℝ)) := (hint_bt 3 4 (by lia)).const_mul _
-    have ht5 : IntegrableOn t5 (Ioi (0 : ℝ)) := (hint_bt 4 4 (by lia)).const_mul _
-    have h12 : IntegrableOn (fun x => t1 x + t2 x) (Ioi (0 : ℝ)) := ht1.add ht2
-    have h123 : IntegrableOn (fun x => t1 x + t2 x + t3 x) (Ioi (0 : ℝ)) := h12.add ht3
-    have h1234 : IntegrableOn (fun x => t1 x + t2 x + t3 x + t4 x) (Ioi (0 : ℝ)) := h123.add ht4
-    change ∫ x in Ioi (0 : ℝ), ‖fg σ (fzc σ)‖ * ((1 / 2 : ℝ) * (t1 x + t2 x + t3 x + t4 x + t5 x)) =
-      _
-    rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
-      MeasureTheory.integral_add h1234 ht5, MeasureTheory.integral_add h123 ht4,
-      MeasureTheory.integral_add h12 ht3, MeasureTheory.integral_add ht1 ht2]
-    dsimp only [t1, t2, t3, t4, t5]
-    rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
-      MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
       MeasureTheory.integral_const_mul,
-      hbt_eval 1 2 (by lia), hbt_eval 2 2 (by lia), hbt_eval 2 4 (by lia),
-      hbt_eval 3 4 (by lia), hbt_eval 4 4 (by lia)]
-  have hmul := mul_le_mul_of_nonneg_left (le_trans hint_le (le_of_eq hg_eval))
-    (mul_nonneg (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) Real.pi_pos.le)
-      (pow_nonneg (inv_nonneg.mpr (fR_pos σ).le) n))
-  refine le_trans hmul (le_of_eq ?_)
-  field_simp [Real.pi_pos.ne']
+      (div_eq_iff hpa).1 (integral_Ioi_beta_div_alpha (by lia : k + 1 ≤ n + (p + 1))),
+      (div_eq_iff hpa).1 (integral_Ioi_beta_div_alpha (by lia : k + 1 + 1 ≤ n + (p + 1))), ha]
+    unfold jd; dsimp only [c0, c1]
+    field_simp
+  obtain ⟨b1, e1⟩ := hbt 1 2 (by lia)
+  obtain ⟨b2, e2⟩ := hbt 2 2 (by lia)
+  obtain ⟨b3, e3⟩ := hbt 2 4 (by lia)
+  obtain ⟨b4, e4⟩ := hbt 3 4 (by lia)
+  obtain ⟨b5, e5⟩ := hbt 4 4 (by lia)
+  have hadd : ∀ {u v : ℝ → ℝ}, IntegrableOn u (Ioi 0) → IntegrableOn v (Ioi 0) →
+      IntegrableOn (fun x => u x + v x) (Ioi 0) ∧
+      ∫ x in Ioi (0 : ℝ), (u x + v x) = (∫ x in Ioi (0 : ℝ), u x) + ∫ x in Ioi (0 : ℝ), v x :=
+    fun hu hv => ⟨hu.add hv, MeasureTheory.integral_add hu hv⟩
+  obtain ⟨j2, k2⟩ := hadd (b1.const_mul (fA σ)) (b2.const_mul (fQ σ))
+  obtain ⟨j3, k3⟩ := hadd j2 (b3.const_mul (fA σ ^ 2))
+  obtain ⟨j4, k4⟩ := hadd j3 (b4.const_mul (2 * fA σ * fQ σ))
+  obtain ⟨j5, k5⟩ := hadd j4 (b5.const_mul (fQ σ ^ 2))
+  have hint_g : IntegrableOn g (Ioi (0 : ℝ)) := (j5.const_mul _).const_mul _
+  have hle_pt : ∀ x ∈ Ioi (0 : ℝ), ‖f x‖ ≤ g x := fun x hx => by
+    have hx0 : 0 < x := hx
+    dsimp only [f]
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity)]
+    refine (mul_le_mul_of_nonneg_left (((Complex.abs_re_le_norm _).trans_eq
+      (by rw [norm_mul, norm_mul, Complex.norm_exp]; simp [Complex.mul_re])).trans
+      (mul_le_mul (fg_ray_sub_bound σ hx0.le) (KD_norm_le (n := n) (by lia) σ hx0.le)
+        (norm_nonneg _) (by positivity))) (by positivity)).trans_eq ?_
+    dsimp only [g, bterm, c0, c1]
+    rw [show (1 + x) ^ (n + (2 + 1) + 1) = (1 + x) ^ (n + 1) * (1 + x) ^ 2 * (1 + x) by ring,
+      show (1 + x) ^ (n + (4 + 1) + 1) = (1 + x) ^ (n + 1) * (1 + x) ^ 4 * (1 + x) by ring]
+    field_simp
+    ring
+  have hI : ∫ x in Ioi (0 : ℝ), g x = ‖fg σ (fzc σ)‖ * ((1 / 2 : ℝ) *
+      (fA σ * (Real.pi * alphaCoeff (n + 1) * jd n σ 1 2) +
+       fQ σ * (Real.pi * alphaCoeff (n + 1) * jd n σ 2 2) +
+       (fA σ) ^ 2 * (Real.pi * alphaCoeff (n + 1) * jd n σ 2 4) +
+       2 * fA σ * fQ σ * (Real.pi * alphaCoeff (n + 1) * jd n σ 3 4) +
+       (fQ σ) ^ 2 * (Real.pi * alphaCoeff (n + 1) * jd n σ 4 4))) := by
+    dsimp only [g]
+    rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul, k5, k4, k3, k2]
+    simp only [MeasureTheory.integral_const_mul, e1, e2, e3, e4, e5]
+  refine (mul_le_mul_of_nonneg_left ((Real.norm_eq_abs _).symm.trans_le
+    ((MeasureTheory.norm_integral_le_of_norm_le hint_g
+      ((ae_restrict_iff' measurableSet_Ioi).2 (ae_of_all _ hle_pt))).trans_eq hI))
+    (by positivity)).trans_eq ?_
+  field_simp
 
 /-! ### 2. Leak-Free Cancellation-Preserving `dreal` Bounds (`σ < 0` & `σ ≥ 0`) -/
 
@@ -712,81 +627,37 @@ theorem dreal_bound_pos {n : ℕ} (hn : 2 ≤ n) {σ : ℝ} (hσ : 0 ≤ σ) :
         ((max ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - min 0 (Real.cos (fth σ)))
             |Real.cos (fth σ)| / Real.sin (fth σ)) *
           ((fR σ / fr1 σ) ^ n * (fM0 σ / 2))) := by
+  have h1 := ireal_bound_pos hn hσ
+  rw [abs_of_nonneg (ireal_nonneg n σ), ireal_eq_tan_sub] at h1
   rw [dreal_eq_tan_integral]
-  set φm : ℝ := Real.arctan (Real.sqrt (fym σ))
-  have hφm_pos : 0 < φm := Real.arctan_pos.mpr (Real.sqrt_pos.mpr (fym_pos σ))
-  set anr : ℝ := (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1)
-  set Cpos : ℝ := max (anr * (fR σ / fr1 σ) - min 0 (Real.cos (fth σ))) |Real.cos (fth σ)|
-  set pre : ℝ := (fs σ / (2 * Real.pi * fu σ * Real.sin (fth σ))) * (fr1 σ)⁻¹ ^ n
-  have hpre_pos : 0 < pre := mul_pos (div_pos (fs_pos σ) (mul_pos (mul_pos (mul_pos (by norm_num)
-    Real.pi_pos) (fu_pos σ)) (sin_fth_pos σ)))
-    (pow_pos (inv_pos.mpr (fr1_pos σ)) n)
-  have hCpos_nn : 0 ≤ Cpos := le_trans (abs_nonneg _) (le_max_right _ _)
-  rw [abs_mul, abs_of_pos hpre_pos]
-  let hInt : ℝ → ℝ := fun φ =>
-    ((fR σ / fr1 σ) * Real.cos φ ^ 2 - (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos (fth σ)) *
-      freal n σ φ
-  have hInt_cont : ContinuousOn hInt (uIcc 0 φm) :=
-    ((continuousOn_const.mul (Real.continuous_cos.pow 2).continuousOn).sub continuousOn_const).mul
-      (Freal_continuousOn n σ)
-  have hF_int : IntervalIntegrable (freal n σ) volume 0 φm := (Freal_continuousOn n
-    σ).intervalIntegrable
-  have hpt : ∀ φ ∈ Set.Icc (0 : ℝ) φm,
-      |hInt φ| ≤ ((alphaCoeff (n + 1) / alphaCoeff n) * Cpos) * freal n σ φ := by
-    intro φ _
-    dsimp only [hInt]
-    rw [abs_mul, abs_of_nonneg (Freal_nonneg n σ)]
-    refine mul_le_mul_of_nonneg_right ?_ (Freal_nonneg n σ)
-    have ha_pos : 0 < alphaCoeff (n + 1) / alphaCoeff n := div_pos (alphaCoeff_pos _)
-      (alphaCoeff_pos _)
-    have hfac : (fR σ / fr1 σ) * Real.cos φ ^ 2 - (alphaCoeff (n + 1) / alphaCoeff n) * Real.cos
-      (fth σ) =
-        (alphaCoeff (n + 1) / alphaCoeff n) * (anr * (fR σ / fr1 σ) * Real.cos φ ^ 2 - Real.cos (fth
-          σ)) := by
-      have hinv : (alphaCoeff (n + 1) / alphaCoeff n) * anr = 1 := by
-        dsimp only [anr]; rw [← alphaCoeff_inv_ratio (by lia : 1 ≤ n)]
-        field_simp [(alphaCoeff_pos n).ne', (alphaCoeff_pos (n + 1)).ne']
-      linear_combination (fR σ / fr1 σ) * Real.cos φ ^ 2 * hinv.symm
-    rw [hfac, abs_mul, abs_of_pos ha_pos]
-    refine mul_le_mul_of_nonneg_left ?_ ha_pos.le
-    have hanr_pos : 0 < anr := by
-      dsimp only [anr]; have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-      exact div_pos (by linarith) (by linarith)
-    have hterm_nn : 0 ≤ anr * (fR σ / fr1 σ) * Real.cos φ ^ 2 :=
-      mul_nonneg (mul_nonneg hanr_pos.le (div_nonneg (fR_pos σ).le (fr1_pos σ).le)) (sq_nonneg _)
-    have hterm_le : anr * (fR σ / fr1 σ) * Real.cos φ ^ 2 ≤ anr * (fR σ / fr1 σ) := by
-      have hcs : Real.cos φ ^ 2 ≤ 1 := by
-        linarith [Real.sin_sq_add_cos_sq φ, sq_nonneg (Real.sin φ)]
-      nlinarith only [hcs, mul_nonneg hanr_pos.le (div_nonneg (fR_pos σ).le (fr1_pos σ).le)]
-    rw [abs_le]; constructor
-    · have h1 : -|Real.cos (fth σ)| ≤ -Real.cos (fth σ) := neg_le_neg (le_abs_self _)
-      have h2 : |Real.cos (fth σ)| ≤ Cpos := le_max_right _ _
-      linarith
-    · have h1 : min 0 (Real.cos (fth σ)) ≤ Real.cos (fth σ) := min_le_right _ _
-      have h2 : anr * (fR σ / fr1 σ) - min 0 (Real.cos (fth σ)) ≤ Cpos := le_max_left _ _
-      linarith
-  have hint_le : |∫ φ in (0 : ℝ)..φm, hInt φ| ≤
-      ((alphaCoeff (n + 1) / alphaCoeff n) * Cpos) * (∫ φ in (0 : ℝ)..φm, freal n σ φ) := by
-    calc |∫ φ in (0 : ℝ)..φm, hInt φ|
-        ≤ ∫ φ in (0 : ℝ)..φm, |hInt φ| := intervalIntegral.abs_integral_le_integral_abs hφm_pos.le
-      _ ≤ ∫ φ in (0 : ℝ)..φm, ((alphaCoeff (n + 1) / alphaCoeff n) * Cpos) * freal n σ φ :=
-            intervalIntegral.integral_mono_on hφm_pos.le (hInt_cont.abs.intervalIntegrable)
-              (hF_int.const_mul _) hpt
-      _ = _ := intervalIntegral.integral_const_mul _ _
-  have hI : pre * (((alphaCoeff (n + 1) / alphaCoeff n) * Cpos) * (∫ φ in (0 : ℝ)..φm, freal n σ φ))
-    =
-      ((alphaCoeff (n + 1) / alphaCoeff n) * (Cpos / Real.sin (fth σ))) * |ireal n σ| := by
-    rw [abs_of_nonneg (ireal_nonneg n σ), ireal_eq_tan_sub]
-    dsimp only [pre, φm]; change _ = _ * (_ * ∫ φ in (0 : ℝ)..φm, freal n σ φ)
-    ring
-  have hmul := mul_le_mul_of_nonneg_left hint_le hpre_pos.le
-  rw [hI] at hmul
-  have hbd := mul_le_mul_of_nonneg_left (ireal_bound_pos hn hσ)
-    (mul_nonneg (div_nonneg (alphaCoeff_pos (n + 1)).le (alphaCoeff_pos n).le)
-      (div_nonneg hCpos_nn (sin_fth_pos σ).le))
-  refine le_trans hmul (le_trans hbd (le_of_eq ?_))
-  have ha0 := (alphaCoeff_pos n).ne'
-  field_simp [ha0]
+  have hs := fs_pos σ; have hr1 := fr1_pos σ; have hu := fu_pos σ; have hR := fR_pos σ
+  have hsin := sin_fth_pos σ; have ha0 := alphaCoeff_pos n; have ha1 := alphaCoeff_pos (n + 1)
+  have ha : 0 ≤ alphaCoeff (n + 1) / alphaCoeff n := by positivity
+  have hρ : 0 ≤ fR σ / fr1 σ := by positivity
+  set C := max ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) -
+    min 0 (Real.cos (fth σ))) |Real.cos (fth σ)|
+  have hC0 : 0 ≤ C := (abs_nonneg _).trans (le_max_right _ _)
+  have hk : alphaCoeff (n + 1) / alphaCoeff n *
+      ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ)) = fR σ / fr1 σ := by
+    rw [← alphaCoeff_inv_ratio (by lia)]; field_simp
+  rw [abs_mul, abs_of_pos (by positivity), ← Real.norm_eq_abs]
+  refine (mul_le_mul_of_nonneg_left ((intervalIntegral.norm_integral_le_of_norm_le
+    (Real.arctan_pos.mpr (Real.sqrt_pos.mpr (fym_pos σ))).le (ae_of_all _ fun φ _ => ?_)
+    ((Freal_continuousOn n σ).intervalIntegrable.const_mul
+      (alphaCoeff (n + 1) / alphaCoeff n * C))).trans_eq
+    (intervalIntegral.integral_const_mul _ _)) (by positivity)).trans ?_
+  · rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (Freal_nonneg n σ)]
+    refine mul_le_mul_of_nonneg_right (abs_le.mpr ⟨?_, ?_⟩) (Freal_nonneg n σ)
+    · linarith [mul_nonneg hρ (sq_nonneg (Real.cos φ)),
+        mul_le_mul_of_nonneg_left (le_abs_self (Real.cos (fth σ))) ha,
+        mul_le_mul_of_nonneg_left (le_max_right _ _ : _ ≤ C) ha]
+    · linarith [mul_le_mul_of_nonneg_left (le_max_left _ _ : _ ≤ C) ha,
+        mul_le_mul_of_nonneg_left (min_le_right 0 (Real.cos (fth σ))) ha,
+        mul_le_mul_of_nonneg_left (Real.cos_sq_le_one φ) hρ]
+  · unfold freal
+    convert mul_le_mul_of_nonneg_left h1
+      (by positivity : 0 ≤ alphaCoeff (n + 1) / alphaCoeff n * C / Real.sin (fth σ))
+      using 1 <;> field_simp
 
 /-- Combined two-cut normalized error bound for `dop n σ` around `dmain n σ` (`n ≥ 2`). -/
 theorem dop_sub_Dmain_le_eD {n : ℕ} (hn : 2 ≤ n) (σ : ℝ) :
@@ -1025,6 +896,16 @@ theorem eD_nonneg {n : ℕ} (hn : 2 ≤ n) (σ : ℝ) : 0 ≤ eD n σ := by
           σ) (by norm_num)))
   linarith
 
+/-- The `(2 - 1/N1)` denominator bound shared by the cancellation estimates. -/
+private theorem c_cancel_L_bound_den {n N1 : ℕ} {S x : ℝ} (hN1 : 1 ≤ N1) (hn : N1 ≤ n)
+    (hx : 0 ≤ x) (hS : S ≤ n * x) :
+    1 ≤ 2 - 1 / (N1 : ℝ) ∧ (2 - 1 / (N1 : ℝ)) * S ≤ (2 * n - 1) * x := by
+  have hN : (1 : ℝ) ≤ N1 := by exact_mod_cast hN1
+  have hnR : (N1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hu : 1 / (N1 : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hN
+  have hnu : 1 ≤ 1 / (N1 : ℝ) * n := by rw [one_div_mul_eq_div, one_le_div (by linarith)]; exact hnR
+  exact ⟨by linarith, by nlinarith [mul_le_mul_of_nonneg_right hnu hx]⟩
+
 /-- Leak-free cancellation bound on `|((2n+2)/(2n-1) (R/r1) - cos θ) / sin θ|` for Regimes L & ML.
 -/
 theorem c_cancel_L_bound {n N1 : ℕ} {σ S_lo g_lo g_hi smax lo_lb c_can : ℝ}
@@ -1038,63 +919,30 @@ theorem c_cancel_L_bound {n N1 : ℕ} {σ S_lo g_lo g_hi smax lo_lb c_can : ℝ}
     (hlo_c : g_hi - lo_lb ≤ c_can) :
     |((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos (fth σ)) /
       Real.sin (fth σ)| ≤ c_can := by
-  have hnR : (N1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hN1_pos : (0 : ℝ) < (N1 : ℝ) := by positivity
-  have hn_pos : (0 : ℝ) < (n : ℝ) := lt_of_lt_of_le hN1_pos hnR
-  have h2n1 : (0 : ℝ) < 2 * (n : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ (N1 : ℝ) := by exact_mod_cast hN1
-    linarith
-  have hsin : 0 < Real.sin (fth σ) := sin_fth_pos σ
-  have hcos_pos : 0 < Real.cos (fth σ) := cos_fth_pos_of_nonpos hσ
-  have hcos_le1 : Real.cos (fth σ) ≤ 1 := Real.cos_le_one _
-  set δ : ℝ := 1 - fR σ / fr1 σ
-  have hδ_pos : 0 < δ := by dsimp only [δ]; rw [sub_pos, div_lt_one (fr1_pos σ)]; exact fR_lt_fr1 σ
-  have hid : ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos (fth σ)) / Real.sin
-    (fth σ) =
-      3 * (1 - δ) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) - δ / Real.sin (fth σ) +
-        (1 - Real.cos (fth σ)) / Real.sin (fth σ) := by
-    dsimp only [δ]; field_simp [h2n1.ne', hsin.ne']; ring
-  rw [hid, abs_le]
-  have h1mcos : (1 - Real.cos (fth σ)) / Real.sin (fth σ) ≤ Real.sin (fth σ) := by
-    rw [div_le_iff₀ hsin]
-    have hsc := Real.sin_sq_add_cos_sq (fth σ)
-    nlinarith only [hsc, hcos_pos, hcos_le1]
-  have h1mcos_nn : 0 ≤ (1 - Real.cos (fth σ)) / Real.sin (fth σ) := div_nonneg (by linarith) hsin.le
-  have hdel_lo : g_lo ≤ δ / Real.sin (fth σ) := (le_div_iff₀ hsin).mpr hgl
-  have hdel_hi : δ / Real.sin (fth σ) ≤ g_hi := (div_le_iff₀ hsin).mpr hgh
-  constructor
-  · have h1mδ : 1 - g_hi * smax ≤ 1 - δ := by
-      have : g_hi * Real.sin (fth σ) ≤ g_hi * smax := by
-        have hg_nn : 0 ≤ g_hi := by
-          by_contra hneg; push Not at hneg; nlinarith only [hδ_pos, hgh, hsin, hneg]
-        exact mul_le_mul_of_nonneg_left hsm hg_nn
-      linarith
-    have hterm_ge : 3 * (1 - g_hi * smax) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) ≤
-        3 * (1 - δ) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) :=
-      div_le_div_of_nonneg_right (by linarith) (mul_pos h2n1 hsin).le
-    linarith
-  · have hden_ge : (2 - 1 / (N1 : ℝ)) * S_lo ≤ (2 * (n : ℝ) - 1) * Real.sin (fth σ) := by
-      have hfac : 2 - 1 / (N1 : ℝ) ≤ 2 - 1 / (n : ℝ) := by
-        have := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1) hN1_pos hnR
-        linarith
-      have h2m_nn : 0 ≤ 2 - 1 / (N1 : ℝ) := by
-        have : 1 / (N1 : ℝ) ≤ 1 := by rw [div_le_one hN1_pos]; exact_mod_cast (by lia : 1 ≤ N1)
-        linarith
-      have hmul := mul_le_mul hfac hS hS0.le (by linarith)
-      have heq : (2 - 1 / (n : ℝ)) * ((n : ℝ) * Real.sin (fth σ)) = (2 * (n : ℝ) - 1) * Real.sin
-        (fth σ) := by
-        field_simp [hn_pos.ne']
-      linarith
-    have hden_pos : 0 < (2 - 1 / (N1 : ℝ)) * S_lo := by
-      have : 1 / (N1 : ℝ) < 2 := by rw [div_lt_iff₀ hN1_pos]; exact_mod_cast (by lia : 1 < 2 * N1)
-      exact mul_pos (by linarith) hS0
-    have hterm_le : 3 * (1 - δ) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) ≤
-        3 / ((2 - 1 / (N1 : ℝ)) * S_lo) := by
-      have h1 : 3 * (1 - δ) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) ≤
-          3 / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) :=
-        div_le_div_of_nonneg_right (by linarith) (mul_pos h2n1 hsin).le
-      exact le_trans h1 (div_le_div_of_nonneg_left (by norm_num) hden_pos hden_ge)
-    linarith
+  have hs := sin_fth_pos σ
+  have hc := cos_fth_pos_of_nonpos hσ
+  have hc1 := Real.cos_le_one (fth σ)
+  have hρ : fR σ / fr1 σ < 1 := (div_lt_one (fr1_pos σ)).mpr (fR_lt_fr1 σ)
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hN1.trans hn
+  have h2n : (0 : ℝ) < 2 * n - 1 := by linarith
+  obtain ⟨hu, hden⟩ := c_cancel_L_bound_den (by lia) hn hs.le hS
+  have hg : 0 ≤ g_hi := by nlinarith
+  have h1 : (1 - Real.cos (fth σ)) / Real.sin (fth σ) ≤ Real.sin (fth σ) := by
+    rw [div_le_iff₀ hs]; nlinarith [Real.sin_sq_add_cos_sq (fth σ)]
+  have h4 : 3 * (fR σ / fr1 σ) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) ≤
+      3 / ((2 - 1 / (N1 : ℝ)) * S_lo) :=
+    div_le_div₀ (by norm_num) (by linarith) (by nlinarith) hden
+  have h5 : 3 * (1 - g_hi * smax) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) ≤
+      3 * (fR σ / fr1 σ) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) :=
+    div_le_div_of_nonneg_right (by nlinarith) (mul_pos h2n hs).le
+  rw [show ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - Real.cos (fth σ)) /
+      Real.sin (fth σ) = 3 * (fR σ / fr1 σ) / ((2 * (n : ℝ) - 1) * Real.sin (fth σ)) -
+        (1 - fR σ / fr1 σ) / Real.sin (fth σ) + (1 - Real.cos (fth σ)) / Real.sin (fth σ) by
+      field_simp [h2n.ne', hs.ne']; ring, abs_le]
+  have := (le_div_iff₀ hs).mpr hgl
+  have := (div_le_iff₀ hs).mpr hgh
+  have := div_nonneg (by linarith : 0 ≤ 1 - Real.cos (fth σ)) hs.le
+  constructor <;> linarith
 
 /-- Reusable antitone `eD` envelope on Regimes L & ML (`σ < 0`, `S = n sin θ ≥ S_lo`). -/
 theorem eD_le_antitone_L {n N1 : ℕ}
@@ -1140,16 +988,12 @@ theorem eD_le_antitone_L {n N1 : ℕ}
       3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) - 1) ≤ c0 := by
     have ha : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) ≤ 2 * ((N1 : ℝ) + 1) / (2 * (N1 : ℝ) - 1) := by
       rw [div_le_div_iff₀ h2n (by linarith)]; nlinarith only [hnR]
-    have hu : 1 / (N1 : ℝ) * N1 = 1 := by field_simp
-    have hnu : 1 ≤ 1 / (N1 : ℝ) * n := by
-      linarith [mul_le_mul_of_nonneg_left hnR (by positivity : (0 : ℝ) ≤ 1 / (N1 : ℝ))]
-    have h2u : 0 < 2 - 1 / (N1 : ℝ) := by
-      have : 1 / (N1 : ℝ) ≤ 1 / 2 := by gcongr
-      linarith
+    obtain ⟨h2u, hden⟩ := c_cancel_L_bound_den (x := 1) (by lia) hn zero_le_one
+      ((mul_one (n : ℝ)).symm ▸ hcot)
     have hb : 3 * |Real.cos (fth σ) / Real.sin (fth σ)| / (2 * (n : ℝ) - 1) ≤
         3 / ((2 - 1 / (N1 : ℝ)) * S_lo) := by
-      rw [div_le_div_iff₀ h2n (by positivity)]
-      linarith [mul_le_mul_of_nonneg_right hcot h2u.le]
+      rw [div_le_div_iff₀ h2n (mul_pos (by linarith) hS0)]
+      linarith
     exact add_le_add ha hb
   have hc0_nn : 0 ≤ c0 := le_trans (by positivity) hc0
   have hgen : ∀ (j k p : ℕ) {X Y : ℝ}, (n : ℝ) ^ j * jbeta n k (p + 1) ≤ X →
