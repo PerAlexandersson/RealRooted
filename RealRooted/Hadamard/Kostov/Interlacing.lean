@@ -178,81 +178,46 @@ lemma Alt.of_bernOp {n : ℕ} (hn : 2 ≤ n) {F : ℝ[X]} (h0 : F.eval 0 = 0) (h
     {k : ℕ} (h : Alt (bernOp n F) k) : Alt F k := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · exact ⟨fun _ => 1 / 2, by norm_num, by norm_num, fun i hi => absurd hi (Nat.not_lt_zero _),
-      fun i hi => absurd hi (Nat.not_lt_zero _)⟩
+  · exact ⟨fun _ => 1 / 2, by norm_num, by norm_num, by simp, by simp⟩
   obtain ⟨a, ha0, ha1, hinc, halt⟩ := h
-  set p := coeffPoly n F with hp
-  have hlt1 : ∀ i ≤ k, a i < 1 := fun i hi => lt_of_le_of_lt (chain_le hinc i k hi le_rfl) ha1
-  have hpos : ∀ i ≤ k, 0 < a i := fun i hi =>
-    lt_of_lt_of_le ha0 (chain_le hinc 0 i (Nat.zero_le _) hi)
-  set t : ℕ → ℝ := fun i => a i / (1 - a i) with ht
-  have hBt : ∀ i ≤ k, (bernOp n F).eval (a i) = (1 - a i) ^ n * p.eval (t i) := fun i hi =>
-    bernOp_eval_eq n F (a i) (hlt1 i hi).ne
-  have htinc : ∀ i < k, t i < t (i + 1) := fun i hi =>
-    moebius_lt (hinc i hi) (hlt1 (i + 1) hi)
-  have hpalt : ∀ i < k, p.eval (t i) * p.eval (t (i + 1)) < 0 := by
-    intro i hi
-    have := halt i hi
-    rw [hBt i hi.le, hBt (i + 1) hi] at this
-    have h1 := hlt1 i hi.le
-    have h2 := hlt1 (i + 1) hi
-    have hc : 0 < (1 - a i) ^ n * (1 - a (i + 1)) ^ n := by
-      have : 0 < 1 - a i := by linarith
-      have : 0 < 1 - a (i + 1) := by linarith
-      positivity
-    have e : (1 - a i) ^ n * p.eval (t i) * ((1 - a (i + 1)) ^ n * p.eval (t (i + 1))) =
-        ((1 - a i) ^ n * (1 - a (i + 1)) ^ n) * (p.eval (t i) * p.eval (t (i + 1))) := by ring
-    rw [e] at this
-    exact neg_of_mul_neg_right this hc.le
-  have hp0 : p ≠ 0 := by
-    intro h
-    have := hpalt 0 hk
-    rw [h] at this
-    simp at this
+  let p := coeffPoly n F
+  let t (i : ℕ) := a i / (1 - a i)
+  have hlt (i) (hi : i ≤ k) := (chain_le hinc i k hi le_rfl).trans_lt ha1
+  have htinc : ∀ i < k, t i < t (i + 1) :=
+    fun i hi => moebius_lt (hinc i hi) (hlt _ hi)
+  have hpalt (i) (hi : i < k) : p.eval (t i) * p.eval (t (i + 1)) < 0 := by
+    have H := halt i hi
+    rw [bernOp_eval_eq _ _ _ (hlt i hi.le).ne, bernOp_eval_eq _ _ _ (hlt _ hi).ne,
+      mul_mul_mul_comm] at H
+    exact neg_of_mul_neg_right H (mul_nonneg (pow_nonneg (sub_nonneg.mpr (hlt i hi.le).le) _)
+      (pow_nonneg (sub_nonneg.mpr (hlt _ hi).le) _))
+  have hp : p ≠ 0 := by
+    intro heq
+    simpa [heq] using hpalt 0 hk
   obtain ⟨s, hs, hs'⟩ := exists_roots_of_alt p t k htinc hpalt
-  have hcount := card_le_countP_roots p hp0 s fun r hr => by
-    obtain ⟨e1, e2, -⟩ := hs' r hr
-    exact ⟨e1, lt_trans (div_pos (hpos 0 (Nat.zero_le _)) (by linarith [hlt1 0 (Nat.zero_le _)]))
-      e2⟩
-  have hsv : k ≤ p.signVariations := by
-    have := roots_countP_pos_le_signVariations p
-    lia
-  obtain ⟨idx, hiinc, -, hnz, halt'⟩ := signVariations_alt_idx _ p rfl hp0
-  have hrange : ∀ i ≤ k, 1 ≤ idx i ∧ idx i ≤ n - 1 := by
-    intro i hi
+  have hcount := card_le_countP_roots p hp s fun r hr => by
+    obtain ⟨hroot, hlt', -⟩ := hs' r hr
+    exact ⟨hroot, (div_pos ha0 (sub_pos.mpr (hlt 0 (Nat.zero_le _)))).trans hlt'⟩
+  have hsv : k ≤ p.signVariations := hs ▸ hcount.trans (roots_countP_pos_le_signVariations p)
+  obtain ⟨idx, hiinc, -, hnz, halt'⟩ := signVariations_alt_idx _ p rfl hp
+  have hrange (i) (hi : i ≤ k) : 0 < idx i ∧ idx i < n := by
     have hne := hnz i (hi.trans hsv)
-    rw [hp, coeffPoly_coeff] at hne
-    by_cases hin : idx i ≤ n
-    · rw [ite_eq_left hin] at hne
-      have hk0 : idx i ≠ 0 := by intro h; rw [h] at hne; simp [h0] at hne
-      have hkn : idx i ≠ n := by intro h; rw [h] at hne; simp [div_self hn0.ne', h1] at hne
+    simp only [p, coeffPoly_coeff] at hne
+    split at hne
+    · have hzero : idx i ≠ 0 := by intro h; simp [h, h0] at hne
+      have htop : idx i ≠ n := by intro h; simp [h, div_self hn0.ne', h1] at hne
       lia
-    · rw [ite_eq_right hin] at hne; exact absurd rfl hne
-  have hcoeff : ∀ i ≤ k, p.coeff (idx i) = F.eval ((idx i : ℝ) / n) * n.choose (idx i) := by
-    intro i hi
-    rw [hp, coeffPoly_coeff, ite_eq_left (by have := hrange i hi; lia)]
+    · contradiction
   refine ⟨fun i => (idx i : ℝ) / n, ?_, ?_, ?_, ?_⟩
-  · have := (hrange 0 (Nat.zero_le _)).1
-    exact div_pos (by exact_mod_cast (show 0 < idx 0 by lia)) hn0
-  · have := (hrange k le_rfl).2
-    rw [div_lt_one hn0]
-    exact_mod_cast (show idx k < n by lia)
-  · exact fun i hi => div_lt_div_of_pos_right (by exact_mod_cast hiinc i (by lia)) hn0
+  · exact div_pos (by exact_mod_cast (hrange 0 (Nat.zero_le _)).1) hn0
+  · exact (div_lt_one hn0).mpr (by exact_mod_cast (hrange k le_rfl).2)
+  · exact fun i hi => div_lt_div_of_pos_right (by exact_mod_cast hiinc i (hi.trans_le hsv)) hn0
   · intro i hi
-    have := halt' i (by lia)
-    rw [hcoeff i hi.le, hcoeff (i + 1) hi] at this
-    have hc : (0 : ℝ) < (n.choose (idx i) : ℝ) * n.choose (idx (i + 1)) := by
-      have := hrange i hi.le
-      have := hrange (i + 1) hi
-      have a1 : 0 < n.choose (idx i) := Nat.choose_pos (by lia)
-      have a2 : 0 < n.choose (idx (i + 1)) := Nat.choose_pos (by lia)
-      positivity
-    have e : F.eval ((idx i : ℝ) / n) * n.choose (idx i) *
-        (F.eval ((idx (i + 1) : ℝ) / n) * n.choose (idx (i + 1))) =
-        ((n.choose (idx i) : ℝ) * n.choose (idx (i + 1))) *
-          (F.eval ((idx i : ℝ) / n) * F.eval ((idx (i + 1) : ℝ) / n)) := by ring
-    rw [e] at this
-    exact neg_of_mul_neg_right this hc.le
+    have H := halt' i (hi.trans_le hsv)
+    simp only [p, coeffPoly_coeff, ite_eq_left (hrange i hi.le).2.le,
+      ite_eq_left (hrange (i + 1) hi).2.le] at H
+    rw [mul_mul_mul_comm] at H
+    exact neg_of_mul_neg_left H (by positivity)
 
 lemma Alt.of_bernOp_pow {n : ℕ} (hn : 2 ≤ n) : ∀ (r : ℕ) (F : ℝ[X]), F.eval 0 = 0 →
     F.eval 1 = 0 → ∀ k, Alt (((bernOp n) ^ r) F) k → Alt F k := by

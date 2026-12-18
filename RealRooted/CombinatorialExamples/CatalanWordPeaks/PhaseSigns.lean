@@ -235,16 +235,11 @@ private theorem phase_algebra {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.p
   let k : ℂ := 1 - z ^ 2
   let u : ℂ := 1 - z / w
   let v : ℂ := 1 - z / conj w
-  let q : ℂ := 1 - z / conj z
   have ⟨hd, hD⟩ : 0 < d ∧ d < 1 := cosine_in_unit hθ
-  have hs : 0 < s := Real.sin_pos_of_pos_of_lt_pi hθ.1 (hθ.2.trans (by linarith [Real.pi_pos]))
   have ha : 0 < a := radius_pos hd.le
-  have haz : ‖z‖ = a := nearPoint_norm hd hD
-  have haw : ‖w‖ = a⁻¹ := farPoint_norm hd hD
   have hzr : z.re = a * d := rfl
   have hzi : z.im = a * s := by
-    rw [show z.im = a * Real.sqrt (1 - d ^ 2) from nearPoint_im_eq hd]
-    rw [show Real.sqrt (1 - d ^ 2) = s from sin_eq_sqrt_cos ⟨hθ.1.le, hθ.2.le⟩]
+    simpa only [sin_eq_sqrt_cos ⟨hθ.1.le, hθ.2.le⟩] using nearPoint_im_eq hd
   have htrig : s ^ 2 + d ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
   have har : a ^ 2 * (1 + 2 * d) = 1 := radius_relation hd.le
   obtain ⟨hq0, hq_arg⟩ := near_conjugate_argument hθ
@@ -254,25 +249,18 @@ private theorem phase_algebra {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.p
     congr 1
     apply (div_eq_div_iff (by positivity) (by positivity)).2
     linear_combination (4 * a ^ 2 * d * s) * har
-  have hzw : ‖z / w‖ < 1 := by
-    rw [norm_div, haz, haw, div_inv_eq_mul, ← pow_two]
-    exact radius_sq_lt_one hd
-  have hzwc : ‖z / conj w‖ < 1 := by simpa only [norm_div, Complex.norm_conj] using hzw
-  have hur : 0 < u.re := by
-    dsimp only [u]
+  have hpos (x : ℂ) (hx : ‖x‖ = ‖w‖) : 0 < (1 - z / x).re := by
     rw [Complex.sub_re, Complex.one_re, sub_pos]
-    exact (Complex.re_le_norm _).trans_lt hzw
-  have hvr : 0 < v.re := by
-    dsimp only [v]
-    rw [Complex.sub_re, Complex.one_re, sub_pos]
-    exact (Complex.re_le_norm _).trans_lt hzwc
+    apply (Complex.re_le_norm _).trans_lt
+    rw [norm_div, hx, div_lt_one (lt_of_le_of_lt (norm_nonneg _) (norm_order hd hD))]
+    exact norm_order hd hD
+  have hx_phase := unitOf_principalRoot_mul (hpos w rfl) (hpos _ (Complex.norm_conj w))
+  rw [hcross_arg] at hx_phase
   have hkr : k.re = 2 * a ^ 2 * (1 + d - d ^ 2) := by
-    dsimp only [k]
-    simp only [Complex.sub_re, Complex.one_re, pow_two, Complex.mul_re, hzr, hzi]
+    simp only [k, Complex.sub_re, Complex.one_re, pow_two, Complex.mul_re, hzr, hzi]
     linear_combination -har + a ^ 2 * htrig
   have hki : k.im = -(2 * a ^ 2 * d * s) := by
-    dsimp only [k]
-    simp only [Complex.sub_im, Complex.one_im, pow_two, Complex.mul_im, hzr, hzi]
+    simp only [k, Complex.sub_im, Complex.one_im, pow_two, Complex.mul_im, hzr, hzi]
     ring
   have hD0 : 0 < 1 + d - d ^ 2 := by nlinarith [mul_nonneg hd.le (sub_nonneg.mpr hD.le)]
   have hkr0 : 0 < k.re := by rw [hkr]; positivity
@@ -281,28 +269,24 @@ private theorem phase_algebra {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.p
     rw [arg_eq_arctan hkr0, hkr, hki, ← Real.arctan_neg]
     congr 1
     field_simp [ha.ne', hD0.ne']
-  have hquartic : quartic (scale d) z = 0 :=
-    (quartic_zero_iff hd hD z).2 (.inl rfl)
   have hden : 2 * z * ((scale d : ℂ) - z) = k ^ 2 / 2 := by
-    dsimp only [k]
-    unfold quartic at hquartic
-    linear_combination -(1 / 2 : ℂ) * hquartic
+    have h := (quartic_zero_iff hd hD z).2 (.inl rfl)
+    unfold quartic at h
+    unfold k
+    linear_combination -(1 / 2 : ℂ) * h
   have hB : -rayPrefactor d 0 z =
-      2 * (principalRoot q * (principalRoot u * principalRoot v)) / k ^ 2 := by
+      2 * (principalRoot (1 - z / conj z) * (principalRoot u * principalRoot v)) / k ^ 2 := by
     rw [rayPrefactor_near_form, neg_div, neg_neg, hden, div_div_eq_mul_div]
-    dsimp only [cutFactor, q, u, v]
+    dsimp only [cutFactor, u, v]
     ring
-  have hx_phase := unitOf_principalRoot_mul hur hvr
-  rw [hcross_arg] at hx_phase
   change unitOf (-rayPrefactor d 0 z) = _
   rw [hB, unitOf_div, unitOf_mul, unitOf_mul, unitOf_mul, unitOf_pow,
     show unitOf (2 : ℂ) = 1 from unitOf_positive (by norm_num : (0 : ℝ) < 2), one_mul,
     unitOf_principalRoot hq0, hx_phase, unitOf_arg hk, ← Complex.exp_nat_mul,
     ← Complex.exp_add, ← Complex.exp_sub, hq_arg, hk_arg]
   congr 1
-  simp only [phaseCorrection, d, s, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_sub,
-    Complex.ofReal_div, Complex.ofReal_neg, Complex.ofReal_ofNat, Complex.ofReal_one,
-    Nat.cast_ofNat]
+  unfold phaseCorrection d s
+  push_cast
   ring
 
 /-- The actual upper near-ray factor is the exponential of the paper's

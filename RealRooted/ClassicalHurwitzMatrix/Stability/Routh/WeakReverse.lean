@@ -8,6 +8,7 @@ public import RealRooted.ClassicalHurwitzMatrix.Routh
 import RealRooted.ClassicalHurwitzMatrix.Stability.Extraction
 import RealRooted.WagnerX.NonnegativeRoots
 import RealRooted.Linear
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
 
 /-!
 # Weak reverse stability across a nonterminal Routh step
@@ -247,77 +248,33 @@ theorem IsHurwitzStable.oddEvenPolynomial_of_routhReducedPolynomial_of_natDegree
     (hqdegree : (routhReducedPolynomial c odd even).natDegree ≠ 0) :
     IsHurwitzStable (oddEvenPolynomial odd even) := by
   let q := routhReducedPolynomial c odd even
-  have hqne : q ≠ 0 := by
-    intro hqzero
-    have hne := hq.rightHalfPlaneStable (1 : ℂ) (by norm_num)
-    simp [q, hqzero] at hne
-  have hqlead : HasPosLeadingCoeff q :=
-    hq.hasNonnegCoeffs.pos_leadingCoeff hqne
-  have hqdegree' : q.natDegree ≠ 0 := by simpa only [q] using hqdegree
-  let ε : ℕ → ℝ := fun k => 1 / (k + 1)
-  let qe : ℕ → ℝ[X] := fun k => q.comp (X + C (ε k))
-  let oe : ℕ → ℝ[X] := fun k => Polynomial.contract 2 (qe k)
-  let re : ℕ → ℝ[X] := fun k => Polynomial.contract 2 (qe k).divX
-  let ee : ℕ → ℝ[X] := fun k => C c * oe k + X * re k
-  let pe : ℕ → ℝ[X] := fun k => oddEvenPolynomial (oe k) (ee k)
-  obtain ⟨hpestable, hpedata⟩ :=
-    routhApprox_stability_degree_leadingCoeff (q := q) hq hqlead hqdegree' hc
-  have hsource :
-      oddEvenPolynomial (Polynomial.contract 2 q)
-          (C c * Polynomial.contract 2 q +
-            X * Polynomial.contract 2 q.divX) =
-      oddEvenPolynomial odd even := by
-    simpa only [q] using routhApproxSource_routhReducedPolynomial c odd even h0
-  let L := q.leadingCoeff
-  have hLpos : 0 < L := hqlead
-  let normalized : ℕ → ℝ[X] := fun k => C L⁻¹ * pe k
-  let P : ℕ → ℂ[X] := fun k => complexify (normalized k)
-  let p₀ : ℂ[X] := complexify (C L⁻¹ * oddEvenPolynomial odd even)
-  have hp₀ne : p₀ ≠ 0 := by
-    have hsource0 : oddEvenPolynomial odd even ≠ 0 := by
-      intro hzero
-      have hoddzero := (oddEvenPolynomial_eq_zero_iff.mp hzero).1
-      exact hodd0.ne' (by simp [hoddzero])
-    dsimp only [p₀, complexify]
-    exact Polynomial.map_ne_zero
-      (mul_ne_zero (by simp [hLpos.ne']) hsource0)
-  have hPmonic (k : ℕ) : (P k).Monic := by
-    have hreal : (normalized k).Monic := by
-      dsimp only [normalized]
-      apply Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one
-      rw [(hpedata k).2]
-      simp [L, hLpos.ne']
-    exact hreal.map _
-  have hPdegree (k : ℕ) : (P k).natDegree = q.natDegree + 1 := by
-    dsimp only [P, normalized, complexify]
-    rw [Polynomial.natDegree_map_eq_of_injective Complex.ofRealHom.injective,
-      Polynomial.natDegree_C_mul (inv_ne_zero hLpos.ne'), (hpedata k).1]
-  have hPstable (k : ℕ) : IsRightHalfPlaneStable (P k) := by
-    intro z hz
-    have hne := (hpestable k).rightHalfPlaneStable z hz
-    dsimp only [P, normalized, complexify]
-    simp only [Polynomial.map_mul, Polynomial.map_C, Polynomial.eval_mul,
-      Polynomial.eval_C]
-    exact mul_ne_zero (by simp [hLpos.ne']) hne
-  have hPeval (z : ℂ) :
-      Tendsto (fun k => (P k).eval z) atTop (𝓝 (p₀.eval z)) := by
-    simpa only [P, p₀, normalized, ε, qe, oe, re, ee, pe] using
-      tendsto_eval_routhApproxSource q odd even c L hsource z
-  refine ⟨?_, ?_⟩
-  · have hqnn : HasNonnegCoeffs q := by simpa only [q] using hq.hasNonnegCoeffs
-    have hoddnn := hasNonnegCoeffs_right_of_oddEvenPolynomial hqnn
-    have hrednn := hasNonnegCoeffs_left_of_oddEvenPolynomial hqnn
-    exact hasNonnegCoeffs_oddEvenPolynomial hoddnn
-      (by
-        rw [even_eq_C_mul_odd_add_X_mul_routhReducedOddPart c odd even h0]
-        exact (hasNonnegCoeffs_C_mul hc.le hoddnn).add hrednn.X_mul)
-  · have hlimit := isRightHalfPlaneStable_of_monic_tendsto_eval
-      hp₀ne hPmonic hPdegree hPstable hPeval
-    intro z hz hroot
-    apply hlimit z hz
-    dsimp only [p₀, complexify]
-    simp only [Polynomial.map_mul, Polynomial.map_C, Polynomial.eval_mul,
-      Polynomial.eval_C]
-    exact mul_eq_zero.mpr (Or.inr hroot)
+  have hqne : q ≠ 0 := fun h => hqdegree (by change q.natDegree = 0; rw [h, natDegree_zero])
+  have hoddnn := hasNonnegCoeffs_right_of_oddEvenPolynomial hq.hasNonnegCoeffs
+  refine ⟨hasNonnegCoeffs_oddEvenPolynomial hoddnn ?_, ?_⟩
+  · rw [even_eq_C_mul_odd_add_X_mul_routhReducedOddPart c odd even h0]
+    exact (hasNonnegCoeffs_C_mul hc.le hoddnn).add
+      (hasNonnegCoeffs_left_of_oddEvenPolynomial hq.hasNonnegCoeffs).X_mul
+  let qe := fun k : ℕ => q.comp (X + C (1 / ((k : ℝ) + 1)))
+  let oe := fun k => Polynomial.contract 2 (qe k)
+  let pe := fun k => oddEvenPolynomial (oe k) (C c * oe k + X * Polynomial.contract 2 (qe k).divX)
+  obtain ⟨hs, hd⟩ := routhApprox_stability_degree_leadingCoeff hq
+    (hq.hasNonnegCoeffs.pos_leadingCoeff hqne) hqdegree hc
+  have hdeg (k : ℕ) : (complexify (pe k)).natDegree ≤ q.natDegree + 1 :=
+    Polynomial.natDegree_map_le.trans (hd k).1.le
+  have heval (z : ℂ) : Tendsto (fun k => (complexify (pe k)).eval z) atTop
+      (𝓝 ((complexify (oddEvenPolynomial odd even)).eval z)) := by
+    simpa only [inv_one, Polynomial.C_1, one_mul, pe, oe, qe] using
+      tendsto_eval_routhApproxSource q odd even c 1
+        (routhApproxSource_routhReducedPolynomial c odd even h0) z
+  have hne : oddEvenPolynomial odd even ≠ 0 := by
+    intro he
+    exact hodd0.ne' (by simp [(oddEvenPolynomial_eq_zero_iff.mp he).1])
+  intro z hz hroot
+  apply hz.not_ge
+  refine Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
+    (isClosed_le Complex.continuous_re continuous_const) hdeg ?_ heval z
+    (Polynomial.mem_roots'.mpr ⟨Polynomial.map_ne_zero hne, hroot⟩)
+  exact fun k w hw => le_of_not_gt fun hw' =>
+    (hs k).rightHalfPlaneStable w hw' (Polynomial.mem_roots'.mp hw).2
 
 end RealRooted

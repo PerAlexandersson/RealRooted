@@ -337,7 +337,7 @@ private lemma envConst_le_even_step
     nlinarith [hδ (2 * j)]
 
 /-- The even chord envelope follows from the earlier even and odd induction bounds. -/
-private lemma even_envelope_step
+private theorem even_envelope_step
     (h0 : ∀ x, d x 0 = 1) (h1 : ∀ x, d x 1 = x)
     (hrec : ∀ x n, d x (n + 2) = x * d x (n + 1) - η (n + 1) * d x n)
     (m : ℕ) (hδ : ∀ e, 0 ≤ 1 / 4 - η (e + 1))
@@ -348,73 +348,32 @@ private lemma even_envelope_step
         |d x (2 * j)| ≤ envConst η j * (1 - x ^ 2) + d 1 (2 * j) * x ^ 2)
     {x : K} (hx : |x| ≤ 1) :
     |d x (2 * m)| ≤ envConst η m * (1 - x ^ 2) + d 1 (2 * m) * x ^ 2 := by
-  have hy0 : 0 ≤ x ^ 2 := sq_nonneg x
-  have hy1 : x ^ 2 ≤ 1 := by nlinarith [abs_nonneg x, sq_abs x]
   rw [eq_chebHat_add_sum (h0 x) (h1 x) (hrec x),
     eq_chebHat_add_sum (h0 1) (h1 1) (hrec 1), even_sum_decomposition,
     even_sum_decomposition, envConst_eq_sum]
-  calc |chebHat (2 * m) x + ∑ j ∈ range m,
-          ((1 / 4 - η (2 * j + 1)) * chebShift (2 * (m - 1 - j) + 1) x * d x (2 * j) +
-            (1 / 4 - η (2 * j + 1 + 1)) * chebShift (2 * (m - 1 - j)) x *
-              d x (2 * j + 1))|
-      ≤ |chebHat (2 * m) x| + ∑ j ∈ range m,
-          (|(1 / 4 - η (2 * j + 1)) * chebShift (2 * (m - 1 - j) + 1) x * d x (2 * j)| +
-            |(1 / 4 - η (2 * j + 1 + 1)) * chebShift (2 * (m - 1 - j)) x *
-              d x (2 * j + 1)|) :=
-        (abs_add_le _ _).trans (add_le_add_right ((abs_sum_le_sum_abs _ _).trans
-          (sum_le_sum fun j _ ↦ abs_add_le _ _)) _)
-    _ ≤ ((1 / 4) ^ m * (1 - x ^ 2) + chebHat (2 * m) 1 * x ^ 2) + ∑ j ∈ range m,
-          ((1 / 4 - η (2 * j + 1)) *
-              ((1 / 4) ^ (m - 1 - j) * envConst η j * (1 - x ^ 2) +
-                chebShift (2 * (m - 1 - j) + 1) 1 * d 1 (2 * j) * x ^ 2) +
-            (1 / 4 - η (2 * j + 1 + 1)) * chebShift (2 * (m - 1 - j)) 1 *
-              d 1 (2 * j + 1) * x ^ 2) := by
-        gcongr with j hj
-        · exact abs_chebHat_even_le m hx
-        · have hj' := mem_range.mp hj
-          rw [mul_assoc, abs_mul, abs_of_nonneg (hδ _)]
-          obtain ⟨hB, hb⟩ := heven j (by lia)
-          exact mul_le_mul_of_nonneg_left
-            (abs_mul_le_chord (by positivity) (by
-                rw [chebShift_succ]
-                exact quarter_pow_le_chebHat_even _) hB hy0 hy1
-              (abs_chebShift_odd_le _ hx) (hb x hx)) (hδ _)
-        · have hj' := mem_range.mp hj
-          rw [abs_mul, abs_mul, abs_of_nonneg (hδ _)]
-          have hw := abs_chebShift_even_le (m - 1 - j) hx
-          have hd := hodd j (by lia) x hx
-          have hmul := mul_le_mul hw hd (abs_nonneg _)
-            (mul_nonneg (chebShift_one_nonneg _) (abs_nonneg x))
-          have hxx : |x| * |x| = x ^ 2 := by rw [← abs_mul, abs_mul_self, sq]
-          calc (1 / 4 - η (2 * j + 1 + 1)) * |chebShift (2 * (m - 1 - j)) x| *
-                |d x (2 * j + 1)|
-              = (1 / 4 - η (2 * j + 1 + 1)) *
-                  (|chebShift (2 * (m - 1 - j)) x| * |d x (2 * j + 1)|) := by ring
-            _ ≤ (1 / 4 - η (2 * j + 1 + 1)) *
-                  (chebShift (2 * (m - 1 - j)) 1 * |x| * (d 1 (2 * j + 1) * |x|)) :=
-                mul_le_mul_of_nonneg_left hmul (hδ _)
-            _ = _ := by rw [← hxx]; ring
-    _ = ((1 / 4) ^ m + ∑ j ∈ range m,
-          (1 / 4 - η (2 * j + 1)) * (1 / 4) ^ (m - 1 - j) * envConst η j) *
-          (1 - x ^ 2) +
-        (chebHat (2 * m) 1 + ∑ j ∈ range m,
-          ((1 / 4 - η (2 * j + 1)) * chebShift (2 * (m - 1 - j) + 1) 1 * d 1 (2 * j) +
-            (1 / 4 - η (2 * j + 1 + 1)) * chebShift (2 * (m - 1 - j)) 1 *
-              d 1 (2 * j + 1))) * x ^ 2 := by
-        rw [add_mul, add_mul, sum_mul, sum_mul]
-        rw [sum_congr rfl fun j _ ↦ (show
-          (1 / 4 - η (2 * j + 1)) *
-                ((1 / 4) ^ (m - 1 - j) * envConst η j * (1 - x ^ 2) +
-                  chebShift (2 * (m - 1 - j) + 1) 1 * d 1 (2 * j) * x ^ 2) +
-              (1 / 4 - η (2 * j + 1 + 1)) * chebShift (2 * (m - 1 - j)) 1 *
-                d 1 (2 * j + 1) * x ^ 2 =
-            (1 / 4 - η (2 * j + 1)) * (1 / 4) ^ (m - 1 - j) * envConst η j *
-                (1 - x ^ 2) +
-              ((1 / 4 - η (2 * j + 1)) * chebShift (2 * (m - 1 - j) + 1) 1 *
-                  d 1 (2 * j) +
-                (1 / 4 - η (2 * j + 1 + 1)) * chebShift (2 * (m - 1 - j)) 1 *
-                  d 1 (2 * j + 1)) * x ^ 2 by ring), sum_add_distrib]
-        ring
+  conv_rhs => rw [add_mul, add_mul, sum_mul, sum_mul, add_add_add_comm, ← sum_add_distrib]
+  refine (abs_add_le _ _).trans (add_le_add (abs_chebHat_even_le m hx)
+    ((abs_sum_le_sum_abs _ _).trans (sum_le_sum fun j hj => ?_)))
+  have hj' := mem_range.mp hj
+  obtain ⟨hB, hb⟩ := heven j (by lia)
+  have hy : x ^ 2 ≤ 1 := by nlinarith [abs_nonneg x, sq_abs x]
+  refine (abs_add_le _ _).trans ?_
+  rw [add_mul, ← add_assoc, mul_assoc, abs_mul, abs_of_nonneg (hδ _)]
+  apply add_le_add
+  · simp only [mul_assoc]
+    rw [← mul_add]
+    apply mul_le_mul_of_nonneg_left _ (hδ _)
+    simpa only [mul_assoc] using
+      abs_mul_le_chord (by positivity) (by
+        rw [chebShift_succ]
+        exact quarter_pow_le_chebHat_even _) hB (sq_nonneg x) hy
+        (abs_chebShift_odd_le (m - 1 - j) hx) (hb x hx)
+  · rw [mul_assoc, abs_mul, abs_of_nonneg (hδ _), abs_mul]
+    have h := mul_le_mul (abs_chebShift_even_le (m - 1 - j) hx) (hodd j (by lia) x hx)
+      (abs_nonneg _) (mul_nonneg (chebShift_one_nonneg _) (abs_nonneg x))
+    refine (mul_le_mul_of_nonneg_left h (hδ _)).trans_eq ?_
+    rw [← sq_abs x]
+    ring
 
 /-- The joint induction behind the envelope bounds. -/
 private theorem envelope_aux (hη1 : ∀ e, η (e + 1) ≤ 1 / 4)

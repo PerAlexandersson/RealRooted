@@ -126,74 +126,44 @@ theorem chowS_eq_zero_or_hasPosLeadingCoeff_of_coeff_zero_ne
     DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le
       hdegree hcoeff0
   have hgnn : HasNonnegCoeffs g := hfnn.reflect n
-  have hfne : f ≠ 0 := hstrictInterl.1.1
-  have hgne : g ≠ 0 := hstrictInterl.2.1.1
-  have hf_lc_pos : 0 < f.leadingCoeff := hfnn.pos_leadingCoeff hfne
-  have hf_zero_pos : 0 < f.coeff 0 := lt_of_le_of_ne (hfnn 0) (Ne.symm hcoeff0)
-  rcases hstrictInterl.natDegree_eq_or_eq_succ with heq | hsucc
-  · have hfdegree : f.natDegree = n := by simpa [g, hgdegree] using heq.symm
-    have hsame : f.natDegree = g.natDegree := by simp [hfdegree, hgdegree]
-    have hcross_le := eval_cross_le_of_strictInterl_sameDegree_of_nonneg
-      hstrictInterl hsame hfnn hgnn
-    have hge : f.leadingCoeff ≤ f.coeff 0 := by
-      have hgeval0 : g.eval 0 = f.leadingCoeff := by
-        change (f.reflect n).eval 0 = f.leadingCoeff
-        rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_reflect,
-          Polynomial.revAt_zero, ← hfdegree, Polynomial.coeff_natDegree]
-      change g.eval 0 * f.leadingCoeff ≤ f.eval 0 * g.leadingCoeff at hcross_le
-      rw [hgeval0, ← Polynomial.coeff_zero_eq_eval_zero, hglc] at hcross_le
-      nlinarith
-    rcases eq_or_lt_of_le hge with hlc_eq | hlc_lt
+  change StrictInterl f g at hstrictInterl
+  have hf := hstrictInterl.1.1
+  have hg := hstrictInterl.2.1.1
+  have hfpos := hfnn.pos_leadingCoeff hf
+  have hgpos : 0 < g.leadingCoeff := hgnn.pos_leadingCoeff hg
+  have hfg : f.natDegree ≤ g.natDegree := hgdegree.symm ▸ hdegree
+  rcases hfg.eq_or_lt with he | hlt
+  · have hg0 : g.eval 0 = f.leadingCoeff := by
+      unfold g
+      rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_reflect,
+        Polynomial.revAt_zero, ← he.trans hgdegree, Polynomial.coeff_natDegree]
+    have hf0 : f.eval 0 = g.leadingCoeff := by rw [← Polynomial.coeff_zero_eq_eval_zero, hglc]
+    have hc := eval_cross_le_of_strictInterl_sameDegree_of_nonneg hstrictInterl he hfnn hgnn
+    rw [hg0, hf0] at hc
+    have hle : f.leadingCoeff ≤ g.leadingCoeff := by nlinarith
+    rcases hle.eq_or_lt with hl | hl
     · left
-      have hcross_eq : g.eval 0 * f.leadingCoeff =
-          f.eval 0 * g.leadingCoeff := by
-        have hgeval0 : g.eval 0 = f.leadingCoeff := by
-          change (f.reflect n).eval 0 = f.leadingCoeff
-          rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_reflect,
-            Polynomial.revAt_zero, ← hfdegree, Polynomial.coeff_natDegree]
-        rw [hgeval0, ← Polynomial.coeff_zero_eq_eval_zero, hglc, hlc_eq]
-      have hnormalized :=
+      have hn :=
         leadingCoeff_cross_mul_eq_of_strictInterl_sameDegree_of_nonneg_of_eval_cross_eq
-          hstrictInterl hsame hfnn hgnn
-          (by simpa [Polynomial.coeff_zero_eq_eval_zero] using hcoeff0)
-          (by
-            have hgeval0 : g.eval 0 = f.leadingCoeff := by
-              change (f.reflect n).eval 0 = f.leadingCoeff
-              rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_reflect,
-                Polynomial.revAt_zero, ← hfdegree, Polynomial.coeff_natDegree]
-            rw [hgeval0]
-            exact ne_of_gt hf_lc_pos)
-          hcross_eq
-      have hfg : f = g := by
-        have hnormalized' : C (f.coeff 0) * f = C (f.coeff 0) * g := by
-          calc
-            C (f.coeff 0) * f = C g.leadingCoeff * f := by rw [hglc]
-            _ = C f.leadingCoeff * g := hnormalized
-            _ = C (f.coeff 0) * g := by rw [hlc_eq]
-        ext k
-        have hk := congrArg (fun p : ℝ[X] => p.coeff k) hnormalized'
-        simp only [Polynomial.coeff_C_mul] at hk
-        exact mul_left_cancel₀ hcoeff0 hk
+          hstrictInterl he hfnn hgnn (hf0.trans_ne hgpos.ne') (hg0.trans_ne hfpos.ne')
+          (by rw [hg0, hf0, hl])
+      rw [hl] at hn
+      have heq : f = g := mul_left_cancel₀ (Polynomial.C_ne_zero.mpr hgpos.ne') hn
       have hmul := Polynomial.X_sub_one_mul_chowS n f hdegree
-      rw [show f.reflect n = f from hfg.symm, sub_self] at hmul
+      rw [show f.reflect n = f from heq.symm, sub_self] at hmul
       apply (Polynomial.monic_X_sub_C (1 : ℝ)).isRegular.left
       simpa using hmul
-    · right
-      apply hasPosLeadingCoeff_chowS_of_hasPosLeadingCoeff_reflect_sub hdegree
-      have hdeg_eq : g.degree = f.degree := by
-        rw [Polynomial.degree_eq_natDegree hgne, Polynomial.degree_eq_natDegree hfne,
-          ← hsame]
-      change 0 < (g - f).leadingCoeff
-      rw [Polynomial.leadingCoeff_sub_of_degree_eq hdeg_eq
-        (by simpa [hglc] using ne_of_gt hlc_lt)]
-      exact sub_pos.mpr (by simpa [hglc] using hlc_lt)
-  · right
+    right
     apply hasPosLeadingCoeff_chowS_of_hasPosLeadingCoeff_reflect_sub hdegree
-    have hnat_lt : f.natDegree < g.natDegree := by
-      rw [hsucc]
-      exact Nat.lt_succ_self _
+    have hd : g.degree = f.degree := by
+      rw [Polynomial.degree_eq_natDegree hg, Polynomial.degree_eq_natDegree hf, he]
     change 0 < (g - f).leadingCoeff
-    rwa [Polynomial.leadingCoeff_sub_of_degree_lt (Polynomial.degree_lt_degree hnat_lt), hglc]
+    rw [Polynomial.leadingCoeff_sub_of_degree_eq hd hl.ne']
+    exact sub_pos.mpr hl
+  right
+  apply hasPosLeadingCoeff_chowS_of_hasPosLeadingCoeff_reflect_sub hdegree
+  change 0 < (g - f).leadingCoeff
+  rwa [Polynomial.leadingCoeff_sub_of_degree_lt (Polynomial.degree_lt_degree hlt)]
 
 /-- If a nonzero polynomial has zero constant coefficient and degree strictly
 below the reflection bound, its reflection has the same common factor `X`;

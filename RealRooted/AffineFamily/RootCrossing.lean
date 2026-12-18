@@ -39,7 +39,7 @@ If `p` has an exact double root at `x`, `q(x) ≠ 0`, and every sufficiently
 small positive perturbation `p + β q` in a fixed right-family window remains
 real-rooted, then the standard non-root second-derivative inequality rules out
 the positive-sign case `p''(x) * q(x) > 0`. -/
-private lemma false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
+private theorem false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
     {p q : ℝ[X]} {x βmax : ℝ}
     (hfamily :
       ∀ {β : ℝ}, 0 < β → β ≤ βmax → ((p + C β * q) ≠ 0 ∧ (p + C β * q).Splits))
@@ -48,77 +48,32 @@ private lemma false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
     (hq_eval_ne : q.eval x ≠ 0)
     (hprod_pos : 0 < p.derivative.derivative.eval x * q.eval x) :
     False := by
-  have hp0 : p ≠ 0 := by
-    intro hp0
-    simp [hp0] at hp_mult
-  have hp_root : p.IsRoot x :=
-    (rootMultiplicity_pos hp0).mp (by lia)
-  have hp_der_root : p.derivative.IsRoot x :=
-    isRoot_derivative_of_rootMultiplicity_ge_two (by lia)
-  have hp_eval0 : p.eval x = 0 := by simp_all
-  have hp_der_eval0 : p.derivative.eval x = 0 := by simp_all
-  let pp : ℝ := p.derivative.derivative.eval x
-  let qx : ℝ := q.eval x
-  let qp : ℝ := q.derivative.eval x
-  let qq : ℝ := q.derivative.derivative.eval x
-  have hpp_ne : pp ≠ 0 := by grind
-  have hqx_ne : qx ≠ 0 := by lia
-  let A : ℝ := pp * qx
-  let B : ℝ := qp ^ 2 - qq * qx
-  let δ₁ : ℝ := A / (2 * (|B| + 1))
-  let δ₂ : ℝ := |pp| / (2 * (|qq| + 1))
-  let β₀ : ℝ := min δ₁ δ₂
-  let β : ℝ := min β₀ βmax
-  have hA_pos : 0 < A := by lia
-  have hβ_pos : 0 < β := by
-    dsimp [β, β₀, δ₁, δ₂, A, B]
-    positivity
-  have hβ_ne : β ≠ 0 := hβ_pos.ne'
-  have hβ_le_β₀ : β ≤ β₀ := min_le_left _ _
-  have hβ_le_δ₁ : β ≤ δ₁ := by grind
-  have hβ_le_δ₂ : β ≤ δ₂ := by grind
-  have hβ_le_max : β ≤ βmax := min_le_right _ _
-  have hsecond_small : |β * qq| ≤ |pp| / 2 := by
-    calc
-      |β * qq| = β * |qq| := by rw [abs_mul, abs_of_nonneg (le_of_lt hβ_pos)]
-      _ ≤ β * (|qq| + 1) := by simp_all
-      _ ≤ δ₂ * (|qq| + 1) := by gcongr
-      _ = |pp| / 2 := by grind
-  have hcombo_der2_ne :
-      (p.derivative.derivative.eval x + β * q.derivative.derivative.eval x) ≠ 0 := by
-    grind
-  have hcombo_rr : ((p + C β * q) ≠ 0 ∧ (p + C β * q).Splits) := hfamily hβ_pos hβ_le_max
-  have hcombo_eval_ne :
-      (p + C β * q).eval x ≠ 0 := by
-    simp_all
-  have hcombo_deg_ge2 : 2 ≤ (p + C β * q).natDegree := by
-    by_contra hlt
-    have hdeg_lt2 : (p + C β * q).natDegree < 2 := by lia
-    have hder2_zero : (derivative^[2]) (p + C β * q) = 0 :=
-      iterate_derivative_eq_zero hdeg_lt2
-    have hder2_eval_zero :
-        (p + C β * q).derivative.derivative.eval x = 0 := by
-      simp_all
-    have : p.derivative.derivative.eval x + β * q.derivative.derivative.eval x = 0 := by
-      simpa [derivative_add, derivative_C_mul] using hder2_eval_zero
-    lia
-  have hineq_raw :=
-    deriv2_mul_lt_deriv_sq_at_non_root hcombo_rr.2 (by lia) hcombo_eval_ne
-  have hineq : A < β * B := by
-    dsimp [A, B, pp, qx, qp, qq]
-    have hineq' := hineq_raw
-    simp [hp_eval0, hp_der_eval0, derivative_add] at hineq'
-    nlinarith [hβ_pos]
-  have hβB_lt : β * |B| < A := by
-    calc
-      β * |B| ≤ β * (|B| + 1) := by simp_all
-      _ ≤ δ₁ * (|B| + 1) := by gcongr
-      _ = A / 2 := by grind
-      _ < A := by grind
-  have hineq_le : β * B ≤ β * |B| := by
-    have hB_le : B ≤ |B| := le_abs_self B
-    simp_all
-  grind
+  have hp0 : p ≠ 0 := by rintro rfl; simp at hp_mult
+  have hp : p.eval x = 0 := (rootMultiplicity_pos hp0).mp (by lia)
+  have hp' : p.derivative.eval x = 0 := isRoot_derivative_of_rootMultiplicity_ge_two (by lia)
+  let A := p.derivative.derivative.eval x * q.eval x
+  let B := q.derivative.eval x ^ 2 - q.derivative.derivative.eval x * q.eval x
+  let β := min βmax (A / (|B| + 1))
+  have hβ : 0 < β := lt_min hβmax (div_pos hprod_pos (by positivity))
+  have hsmall : β * (|B| + 1) ≤ A :=
+    (le_div_iff₀ (by positivity : 0 < |B| + 1)).mp (min_le_right _ _)
+  have hlt : β * B < A :=
+    (mul_lt_mul_of_pos_left ((le_abs_self B).trans_lt (lt_add_one _)) hβ).trans_le hsmall
+  let f := p + C β * q
+  have hf : f.Splits := (hfamily hβ (min_le_left _ _)).2
+  have hx : f.eval x ≠ 0 := by simp [f, hp, hβ.ne', hq_eval_ne]
+  have hle : f.derivative.derivative.eval x * f.eval x ≤ f.derivative.eval x ^ 2 := by
+    by_cases hd : 1 ≤ f.natDegree
+    · exact (deriv2_mul_lt_deriv_sq_at_non_root hf hd hx).le
+    have hz : f.derivative.derivative = 0 := iterate_derivative_eq_zero
+      (p := f) (x := 2) (by lia)
+    rw [hz, eval_zero, zero_mul]
+    exact sq_nonneg _
+  have hcontra := mul_lt_mul_of_pos_left hlt hβ
+  unfold A B at hcontra
+  simp only [f, derivative_add, derivative_C_mul, eval_add, eval_mul, eval_C,
+    hp, hp', zero_add] at hle
+  linarith only [hle, hcontra]
 
 /-- Half the minimum of two positive radii lies in both corresponding norm balls. -/
 private lemma norm_min_div_two_lt {δ₁ δ₂ : ℝ} (hδ₁ : 0 < δ₁) (hδ₂ : 0 < δ₂) :

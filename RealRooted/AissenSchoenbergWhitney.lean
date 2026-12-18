@@ -442,86 +442,64 @@ def hybrid {n : ℕ} (rows cols : Fin n → ℕ) (M : Matrix ℕ ℕ ℝ) (a : �
 def extendChoices (k : ℕ) (choices : Fin k → Bool) (val : Bool) (i : Fin (k + 1)) : Bool :=
   if h : (i : ℕ) < k then choices ⟨i, h⟩ else val
 
-private lemma det_hybrid_nonneg {n : ℕ} (rows cols : Fin n → ℕ) (hrows : StrictMono rows)
+private theorem det_hybrid_nonneg {n : ℕ} (rows cols : Fin n → ℕ) (hrows : StrictMono rows)
     (hcols : StrictMono cols) (M : Matrix ℕ ℕ ℝ) (hM : M.IsTotallyNonneg) (a : ℝ)
     (ha : 0 ≤ a) (d : ℕ) (k : ℕ) (hk : k ≤ n) (hd : n - k = d)
     (choices : Fin k → Bool) :
     0 ≤ (hybrid rows cols M a k choices).det := by
   induction d generalizing n k choices with
   | zero =>
-      have hkn : k = n := by lia
-      subst k
-      by_cases h_zero : ∃ i : Fin n, choices i = false ∧ rows i = 0
-      · rcases h_zero with ⟨i, hc, hr⟩
-        have hrow (j : Fin n) : hybrid rows cols M a n choices i j = 0 := by
-          simp only [hybrid, Matrix.of_apply, Fin.is_lt, ↓reduceDIte]
-          have : choices ⟨(i : ℕ), Fin.is_lt i⟩ = choices i := rfl
-          rw [this, hc]
-          simp [hr, mShift]
-        exact det_eq_zero_of_row_eq_zero i hrow |>.ge
-      · have h_zero' (i : Fin n) (hc : choices i = false) : rows i ≠ 0 := fun hr ↦
-          h_zero ⟨i, hc, hr⟩
-        let rows' : Fin n → ℕ := fun i ↦ if choices i then rows i else rows i - 1
-        have h_eq : hybrid rows cols M a n choices = M.submatrix rows' cols := by
-          ext i j
-          simp only [hybrid, Fin.is_lt, ↓reduceDIte, submatrix_apply, Matrix.of_apply,
-            Fin.eta]
-          dsimp [rows']
-          split_ifs with hc
-          · simp
-          · have hc_false : choices i = false := Bool.eq_false_of_not_eq_true hc
-            have hrne : rows i ≠ 0 := h_zero' i hc_false
-            simp [mShift, hrne]
-        rw [h_eq]
-        have hmono : Monotone rows' := by
-          intro i j hij
-          by_cases heq : i = j
-          · simp_all
-          · have hlt : i < j := lt_of_le_of_ne hij heq
-            have hrows_lt := hrows hlt
-            grind
-        by_cases h_inj : Function.Injective rows'
-        · exact hM (hmono.strictMono_of_injective h_inj) hcols
-        · unfold Function.Injective at h_inj
-          push Not at h_inj
-          rcases h_inj with ⟨i, j, heq, hne⟩
-          have hrow_eq : (M.submatrix rows' cols) i = (M.submatrix rows' cols) j := by
-            ext k_fin
-            simp [heq]
-          exact det_zero_of_row_eq hne hrow_eq |>.ge
+    have : k = n := by lia
+    subst k
+    by_cases hz : ∃ i : Fin n, choices i = false ∧ rows i = 0
+    · obtain ⟨i, hc, hr⟩ := hz
+      exact (det_eq_zero_of_row_eq_zero i fun j => by
+        simp [hybrid, hc, hr, mShift]).ge
+    let r (i : Fin n) := if choices i then rows i else rows i - 1
+    have he : hybrid rows cols M a n choices = M.submatrix r cols := by
+      ext i j
+      have h (hc : choices i = false) : rows i ≠ 0 := fun hi => hz ⟨i, hc, hi⟩
+      cases hc : choices i with
+      | false => simp [hybrid, r, hc, mShift, h hc]
+      | true => simp [hybrid, r, hc]
+    rw [he]
+    have hm : Monotone r := by
+      intro i j hij
+      rcases hij.eq_or_lt with rfl | h
+      · exact le_rfl
+      have := hrows h
+      unfold r
+      grind
+    by_cases hi : Function.Injective r
+    · exact hM (hm.strictMono_of_injective hi) hcols
+    unfold Function.Injective at hi
+    push Not at hi
+    obtain ⟨i, j, heq, hne⟩ := hi
+    exact (det_zero_of_row_eq hne (by ext l; simp [heq])).ge
   | succ d ih =>
-      have hk_lt : k < n := by lia
-      let choices1 := extendChoices k choices true
-      let choices2 := extendChoices k choices false
-      let B := hybrid rows cols M a (k + 1) choices1
-      let C := hybrid rows cols M a (k + 1) choices2
-      have hdk : n - (k + 1) = d := by lia
-      have hB_nonneg : 0 ≤ B.det :=
-        ih rows cols hrows hcols (k + 1) (by lia) hdk choices1
-      have hC_nonneg : 0 ≤ C.det :=
-        ih rows cols hrows hcols (k + 1) (by lia) hdk choices2
-      have h_update : hybrid rows cols M a k choices =
-          updateRow C ⟨k, hk_lt⟩ (a • B ⟨k, hk_lt⟩ + C ⟨k, hk_lt⟩) := by
-        ext i j
-        by_cases heq : i = ⟨k, hk_lt⟩
-        · subst heq
-          simp [hybrid, B, C, choices1, choices2, extendChoices, mShift, Matrix.of_apply]
-        · have : (i : ℕ) ≠ k := fun h ↦ heq (Fin.ext h)
-          simp only [hybrid, updateRow_ne heq, B, C, choices1, choices2, extendChoices,
-            Matrix.of_apply]
-          grind
-      rw [h_update, det_updateRow_add, det_updateRow_smul]
-      have hB_eq : updateRow C ⟨k, hk_lt⟩ (B ⟨k, hk_lt⟩) = B := by
-        ext i j
-        by_cases heq : i = ⟨k, hk_lt⟩
-        · simp_all
-        · rw [updateRow_ne heq]
-          have : (i : ℕ) ≠ k := fun h ↦ heq (Fin.ext h)
-          simp only [B, C, hybrid, choices1, choices2, extendChoices, Matrix.of_apply]
-          grind
-      have hC_eq : updateRow C ⟨k, hk_lt⟩ (C ⟨k, hk_lt⟩) = C :=
-        updateRow_eq_self C ⟨k, hk_lt⟩
-      simpa [hB_eq, hC_eq] using add_nonneg (mul_nonneg ha hB_nonneg) hC_nonneg
+    let t : Fin n := ⟨k, by lia⟩
+    let N (b : Bool) := hybrid rows cols M a (k + 1) (extendChoices k choices b)
+    have hn (b) : 0 ≤ (N b).det := ih rows cols hrows hcols _ (by lia) (by lia) _
+    have hoff (i : Fin n) (hi : i ≠ t) (b) :
+        N b i = hybrid rows cols M a k choices i := by
+      have : (i : ℕ) ≠ k := fun h => hi (Fin.ext h)
+      ext j
+      simp only [N, hybrid, extendChoices, Matrix.of_apply]
+      grind
+    have he : hybrid rows cols M a k choices =
+        updateRow (N false) t (a • N true t + N false t) := by
+      ext i j
+      by_cases h : i = t
+      · subst i
+        simp [N, t, hybrid, extendChoices]
+      rw [updateRow_ne h, hoff i h]
+    have hu : updateRow (N false) t (N true t) = N true := by
+      ext i j
+      by_cases h : i = t
+      · simp [h]
+      rw [updateRow_ne h, hoff i h, hoff i h]
+    rw [he, det_updateRow_add, det_updateRow_smul, hu, updateRow_eq_self]
+    exact add_nonneg (mul_nonneg ha (hn true)) (hn false)
 
 lemma toeplitz_linear_mul (r : ℝ) (q : ℝ[X]) :
     toeplitz (fun n ↦ ((X - C r) * q).coeff n) =

@@ -74,81 +74,46 @@ theorem IsDiscreteMultiplierSequence.diagonalOperator_eq_zero_or_splits {a : ℕ
     (ha : IsDiscreteMultiplierSequence a) {p : ℝ[X]} (hp : HasOnlyNonnegRoots p) :
     diagonalOperator a p = 0 ∨ (diagonalOperator a p).Splits := by
   obtain ⟨T, hT⟩ := exists_linearMap_descPochhammer a
-  set N := p.natDegree with hN
-  set c : ℕ → ℝ := fun i => a i * p.coeff i with hc
-  have hsum : diagonalOperator a p = ∑ i ∈ Finset.range (N + 1), C (c i) * X ^ i := by
-    ext k
-    rw [coeff_diagonalOperator, finsetSum_coeff]
-    simp only [coeff_C_mul, coeff_X_pow, hc]
-    by_cases hk : k ≤ N
-    · rw [Finset.sum_eq_single_of_mem k (Finset.mem_range.2 (by lia))]
-      · simp
-      · intro b _ hbk
-        simp [Ne.symm hbk]
-    · rw [Finset.sum_eq_zero, coeff_eq_zero_of_natDegree_lt (by lia), mul_zero]
-      intro b hb
-      have : b ≠ k := by
-        have := Finset.mem_range.1 hb
-        lia
-      simp [Ne.symm this]
-  -- the stretched polynomials split
-  have hsplit : ∀ ρ : ℝ, 0 < ρ → (stretched c N ρ).Splits := by
-    intro ρ hρ
-    have hρ0 : ρ ≠ 0 := hρ.ne'
-    have hg : (C ρ * X : ℝ[X]).natDegree ≤ 1 :=
-      (natDegree_C_mul_le _ _).trans natDegree_X_le
-    have hinv : Invertible (C ρ * X : ℝ[X]).leadingCoeff := by
-      rw [leadingCoeff_C_mul_X]
-      exact invertibleOfNonzero hρ0
-    -- the dilated polynomial has nonnegative roots
+  let N := p.natDegree
+  let c := fun i => a i * p.coeff i
+  have hsplit (ρ : ℝ) (hρ : 0 < ρ) : (stretched c N ρ).Splits := by
+    have hg : (C ρ * X : ℝ[X]).natDegree = 1 := natDegree_C_mul_X _ hρ.ne'
     have hpρ : HasOnlyNonnegRoots (p.comp (C ρ * X)) := by
       by_cases hp0 : p = 0
       · simp [hp0, HasOnlyNonnegRoots]
       obtain ⟨hs, hr⟩ := hp.resolve_left hp0
-      refine Or.inr ⟨hs.comp_of_natDegree_le_one_of_invertible hg hinv, fun r hr' => ?_⟩
-      have := roots_comp_C_mul_X_add_C p ρ 0 (isUnit_iff_ne_zero.2 hρ0)
-      rw [show C ρ * X + C (0 : ℝ) = C ρ * X by simp] at this
-      rw [this, Multiset.mem_map] at hr'
-      obtain ⟨x, hx, rfl⟩ := hr'
-      have := hr x hx
-      simp only [Ring.inverse_eq_inv', sub_zero]
-      positivity
+      refine Or.inr ⟨hs.comp_of_natDegree_le_one hg.le, fun r h => ?_⟩
+      have he : (p.comp (C ρ * X)).eval r = 0 := isRoot_of_mem_roots h
+      rw [eval_comp, eval_mul, eval_C, eval_X] at he
+      exact nonneg_of_mul_nonneg_right (hr _ ((mem_roots hp0).mpr he)) hρ
     obtain ⟨h1, h2⟩ := fallingFactorialMap_meshGE_one hpρ
-    obtain ⟨hU1, -⟩ := ha _ hT _ h1 h2
     have hdeg : (p.comp (C ρ * X)).natDegree < N + 1 := by
-      have := natDegree_comp_le (p := p) (q := C ρ * X)
-      have h2 : p.natDegree * (C ρ * X : ℝ[X]).natDegree ≤ p.natDegree * 1 :=
-        Nat.mul_le_mul_left _ hg
-      lia
-    have hU : (T ∘ₗ fallingFactorialMap) (p.comp (C ρ * X)) =
+      rw [natDegree_comp, hg, mul_one]
+      exact Nat.lt_succ_self _
+    have hU : T (fallingFactorialMap (p.comp (C ρ * X))) =
         ∑ i ∈ Finset.range (N + 1), C (c i * ρ ^ i) * descPochhammer ℝ i := by
-      rw [LinearMap.comp_apply, as_sum_range' _ (N + 1) hdeg]
+      rw [as_sum_range' _ (N + 1) hdeg]
       simp only [map_sum, fallingFactorialMap_monomial, map_smul, hT, comp_C_mul_X_coeff]
       refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [smul_eq_C_mul, hc, map_mul, map_pow]
+      simp only [smul_eq_C_mul, c, map_mul, map_pow]
       ring
     rw [stretched_eq_comp hρ, ← hU]
-    exact (hU1.1).comp_of_natDegree_le_one_of_invertible
-      (by exact (natDegree_C_mul_le _ _).trans natDegree_X_le)
-      (by rw [leadingCoeff_C_mul_X]; exact invertibleOfNonzero (inv_ne_zero hρ0))
-  -- convergence as `ρ = 1 / (k + 1) → 0`
+    exact (ha _ hT _ h1 h2).1.1.comp_of_natDegree_le_one
+      ((natDegree_C_mul_le _ _).trans natDegree_X_le)
   refine Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
     (p := fun k : ℕ => stretched c N (1 / ((k : ℝ) + 1))) (N := N)
     (fun k => natDegree_stretched_le _ _ _) (fun k => Or.inr (hsplit _ (by positivity)))
     fun z => ?_
-  have hev : ∀ ρ : ℝ, ((stretched c N ρ).map Complex.ofRealHom).eval z =
-      ∑ i ∈ Finset.range (N + 1), (c i : ℂ) * ∏ j ∈ Finset.range i, (z - (j : ℂ) * ρ) := by
-    intro ρ
-    simp [stretched, Polynomial.map_sum, Polynomial.map_prod, eval_finsetSum, eval_prod]
-  simp only [hev]
-  have hlim : ((diagonalOperator a p).map Complex.ofRealHom).eval z =
-      ∑ i ∈ Finset.range (N + 1), (c i : ℂ) * ∏ j ∈ Finset.range i, (z - (j : ℂ) * (0 : ℝ)) := by
-    rw [hsum]
-    simp [Polynomial.map_sum, eval_finsetSum]
-  rw [hlim]
-  have hcont : Continuous fun ρ : ℝ =>
-      ∑ i ∈ Finset.range (N + 1), (c i : ℂ) * ∏ j ∈ Finset.range i, (z - (j : ℂ) * (ρ : ℂ)) := by
+  have hzero : stretched c N 0 = diagonalOperator a p := by
+    simpa [stretched, c, N, coeff_diagonalOperator] using
+      (as_sum_range_C_mul_X_pow' (diagonalOperator a p)
+        (Nat.lt_succ_of_le (natDegree_diagonalOperator_le a p))).symm
+  have hcont : Continuous fun ρ => ((stretched c N ρ).map Complex.ofRealHom).eval z := by
+    simp only [stretched, Polynomial.map_sum, Polynomial.map_prod, eval_finsetSum, eval_prod,
+      Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_C, Polynomial.map_X, eval_mul,
+      eval_sub, eval_C, eval_X, Complex.ofRealHom_eq_coe]
     fun_prop
+  rw [← hzero]
   exact (hcont.tendsto 0).comp tendsto_one_div_add_atTop_nhds_zero_nat
 
 /-- The negative of a discrete multiplier sequence is a discrete multiplier sequence. -/

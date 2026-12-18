@@ -233,80 +233,34 @@ protected theorem IsTotallyNonneg.sourceStep
     {N : ℕ} {H : Matrix (Fin (N + 1)) (Fin (N + 1)) R}
     (hH : H.IsTotallyNonneg) {δ : R} (hδ : 0 ≤ δ) :
     (sourceStep δ H).IsTotallyNonneg := by
+  have lower {m : ℕ} (f g : Fin m → Fin (N + 2)) (hf : StrictMono f)
+      (hg : StrictMono g) (hne : ∀ i, f i ≠ 0) :
+      0 ≤ ((sourceStep δ H).submatrix f g).det := by
+    let u := fun i => (f i).pred (hne i)
+    have hu : StrictMono u := fun _ _ h => Fin.pred_lt_pred_iff.mpr (hf h)
+    have he : f = Fin.succ ∘ u := funext fun i => (Fin.succ_pred _ _).symm
+    rw [he]
+    exact hH.prependFirstBasisColumn hu hg
   intro q rows cols hrows hcols
-  cases q with
-  | zero => simp
-  | succ q =>
-      have hrow : ∀ j : Fin (N + 1), sourceStep δ H 0 j.succ = 0 := by
-        intro j
-        rfl
-      have htrail : (sourceStep δ H).submatrix Fin.succ Fin.succ = H := by
-        ext i j
-        rfl
-      by_cases hc0 : cols 0 = 0
-      · by_cases hr0 : rows 0 = 0
-        · have hrows_tail_ne : ∀ i : Fin q, rows i.succ ≠ 0 := by
-            intro i hi
-            simpa [hr0, hi] using hrows (by simp : (0 : Fin (q + 1)) < i.succ)
-          have hcols_tail_ne : ∀ j : Fin q, cols j.succ ≠ 0 := by
-            intro j hj
-            simpa [hc0, hj] using hcols (by simp : (0 : Fin (q + 1)) < j.succ)
-          let rows' : Fin q → Fin (N + 1) := fun i =>
-            (rows i.succ).pred (hrows_tail_ne i)
-          let cols' : Fin q → Fin (N + 1) := fun j =>
-            (cols j.succ).pred (hcols_tail_ne j)
-          have hrows' : StrictMono rows' := by
-            intro i j hij
-            exact Fin.pred_lt_pred_iff.mpr
-              (hrows (Fin.succ_lt_succ_iff.mpr hij))
-          have hcols' : StrictMono cols' := by
-            intro i j hij
-            exact Fin.pred_lt_pred_iff.mpr
-              (hcols (Fin.succ_lt_succ_iff.mpr hij))
-          have hrows_eq :
-              (Fin.cases 0 fun i => (rows' i).succ) = rows := by
-            funext i
-            refine Fin.cases ?_ (fun j => ?_) i
-            · exact hr0.symm
-            · simp [rows']
-          have hcols_eq :
-              (Fin.cases 0 fun j => (cols' j).succ) = cols := by
-            funext j
-            refine Fin.cases ?_ (fun k => ?_) j
-            · exact hc0.symm
-            · simp [cols']
-          rw [← hrows_eq, ← hcols_eq]
-          exact nonneg_of_isTotallyNonneg_trailing_zero_zero
-            (sourceStep δ H) rows' cols' hrow hδ (htrail ▸ hH) hrows' hcols'
-        · have hrows_ne_zero : ∀ i : Fin (q + 1), rows i ≠ 0 := by
-            intro i hi
-            exact hr0 (Fin.le_zero_iff.mp (by simpa [hi] using hrows.monotone (Fin.zero_le i)))
-          let rows' : Fin (q + 1) → Fin (N + 1) := fun i =>
-            (rows i).pred (hrows_ne_zero i)
-          have hrows' : StrictMono rows' := by
-            exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)
-          have heq : (sourceStep δ H).submatrix rows cols =
-              (prependFirstBasisColumn H).submatrix rows' cols := by
-            ext i j
-            change sourceStep δ H (rows i) (cols j) =
-              prependFirstBasisColumn H (rows' i) (cols j)
-            have hi : (rows' i).succ = rows i := by simp [rows']
-            rw [← hi]
-            rfl
-          rw [heq]
-          exact hH.prependFirstBasisColumn hrows' hcols
-      · have hcols_ne_zero : ∀ j : Fin (q + 1), cols j ≠ 0 := by
-          intro j hj
-          exact hc0 (Fin.le_zero_iff.mp (by simpa [hj] using hcols.monotone (Fin.zero_le j)))
-        let cols' : Fin (q + 1) → Fin (N + 1) := fun j =>
-          (cols j).pred (hcols_ne_zero j)
-        have hcols' : StrictMono cols' := by
-          exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hcols hij)
-        have hcols_eq : (fun j => (cols' j).succ) = cols := by
-          funext j
-          simp [cols']
-        rw [← hcols_eq]
-        exact nonneg_of_isTotallyNonneg_trailing
-          (sourceStep δ H) hrow (htrail ▸ hH) rows cols' hrows hcols'
+  obtain _ | q := q
+  · simp
+  by_cases hr : rows 0 = 0
+  · have hzero (j : Fin q) : (sourceStep δ H).submatrix rows cols 0 j.succ = 0 := by
+      have hj : cols j.succ ≠ 0 := (lt_of_le_of_lt (Fin.zero_le _) (hcols j.succ_pos)).ne'
+      rw [submatrix_apply, hr, ← Fin.succ_pred _ hj]
+      rfl
+    rw [det_eq_firstEntry_mul_det_trailing _ hzero]
+    apply mul_nonneg
+    · rw [submatrix_apply, hr]
+      rcases Fin.eq_zero_or_eq_succ (cols 0) with h | ⟨j, h⟩
+      · rw [h]
+        exact hδ
+      · rw [h]
+        exact le_rfl
+    · exact lower (rows ∘ Fin.succ) (cols ∘ Fin.succ)
+        (hrows.comp Fin.strictMono_succ) (hcols.comp Fin.strictMono_succ)
+        fun i => (lt_of_le_of_lt (Fin.zero_le _) (hrows i.succ_pos)).ne'
+  · exact lower rows cols hrows hcols fun i hi =>
+      hr (Fin.le_zero_iff.mp (by simpa [hi] using hrows.monotone (Fin.zero_le i)))
 
 end Matrix

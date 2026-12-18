@@ -96,77 +96,41 @@ theorem inversePeakEulerian_coeff_support :
   intro n
   induction n using Nat.twoStepInduction with
   | zero =>
-      constructor
-      · intro k hk
-        have : k = 0 := by simpa using hk
-        subst k
-        simp
-      · intro k hk
-        simp [coeff_one, show k ≠ 0 by lia]
+    constructor
+    · intro k hk
+      simp [show k = 0 by lia]
+    · intro k hk
+      simp [coeff_one, show k ≠ 0 by lia]
   | one =>
-      constructor
-      · intro k hk
-        interval_cases k <;> norm_num [inversePeakEulerian, coeff_add, coeff_one, coeff_X]
-      · intro k hk
-        rw [inversePeakEulerian_one]
-        simp [coeff_one, coeff_X,
-          show k ≠ 0 by lia, show 1 ≠ k by lia]
+    constructor
+    · intro k hk
+      interval_cases k <;> norm_num [inversePeakEulerian, coeff_add, coeff_one, coeff_X]
+    · intro k hk
+      rw [inversePeakEulerian_one]
+      simp [coeff_one, coeff_X, show k ≠ 0 by lia, show 1 ≠ k by lia]
   | more n ih0 ih1 =>
-      constructor
-      · intro k hk
-        rcases k with _ | k
-        · simp
-        · rw [inversePeakEulerian_coeff_succ_succ]
-          have hmul : (k + 1) * 2 ≤ n + 3 :=
-            (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mp hk
-          have hkprev : k ≤ (n + 2) / 2 :=
-            (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr (by lia)
-          have hfactor : 0 < (n : ℝ) + 2 - 2 * k := by
-            have hmulReal : (((k + 1) * 2 : ℕ) : ℝ) ≤ (n + 3 : ℕ) := by exact_mod_cast hmul
-            push_cast at hmulReal
-            linarith
-          have hfirst :
-              0 ≤ ((2 : ℝ) * (k + 1) + 1) *
-                (inversePeakEulerian (n + 1)).coeff (k + 1) := by
-            refine mul_nonneg (by positivity) ?_
-            by_cases hsupp : k + 1 ≤ (n + 2) / 2
-            · exact (ih1.1 (k + 1) hsupp).le
-            · rw [ih1.2 (k + 1) (by lia)]
-          have hmiddle :
-              0 < ((n : ℝ) + 2 - 2 * k) *
-                (inversePeakEulerian (n + 1)).coeff k :=
-            mul_pos hfactor (ih1.1 k hkprev)
-          have hlast : 0 ≤ (inversePeakEulerian n).coeff k := by
-            by_cases hsupp : k ≤ (n + 1) / 2
-            · exact (ih0.1 k hsupp).le
-            · rw [ih0.2 k (by lia)]
-          linarith
-      · intro m hm
-        rcases m with _ | k
-        · simp at hm
-        · rw [inversePeakEulerian_coeff_succ_succ]
-          have hmul : n + 3 < (k + 1) * 2 :=
-            (Nat.div_lt_iff_lt_mul (by decide : 0 < 2)).mp hm
-          have hprevDegree : (n + 2) / 2 ≤ (n + 3) / 2 :=
-            Nat.div_le_div_right (by lia)
-          have hk1 : (n + 2) / 2 < k + 1 := by lia
-          rw [ih1.2 (k + 1) hk1]
-          have hlag : (n + 1) / 2 < k := by
-            apply (Nat.div_lt_iff_lt_mul (by decide : 0 < 2)).mpr
-            lia
-          rw [ih0.2 k hlag]
-          by_cases hk : k ≤ (n + 2) / 2
-          · have hkmul : k * 2 ≤ n + 2 :=
-              (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mp hk
-            have heq : (n : ℝ) + 2 - 2 * k = 0 := by
-              have heqNat : k * 2 = n + 2 := by lia
-              have heqReal : ((k * 2 : ℕ) : ℝ) = (n + 2 : ℕ) := by exact_mod_cast heqNat
-              push_cast at heqReal
-              linarith
-            rw [heq]
-            ring
-          · rw [ih1.2 k (by lia)]
-            ring
+    constructor
+    · rintro (_ | k) hk
+      · simp
+      rw [inversePeakEulerian_coeff_succ_succ]
+      have hfactor : 0 < (n : ℝ) + 2 - 2 * k := by
+        apply sub_pos.mpr
+        exact_mod_cast (show 2 * k < n + 2 by lia)
+      refine add_pos_of_pos_of_nonneg (add_pos_of_nonneg_of_pos
+        (mul_nonneg (by positivity) ?_) (mul_pos hfactor (ih1.1 k (by lia)))) ?_
+      · rcases le_or_gt (k + 1) ((n + 2) / 2) with h | h
+        · exact (ih1.1 _ h).le
+        · exact (ih1.2 _ h).ge
+      · rcases le_or_gt k ((n + 1) / 2) with h | h
+        · exact (ih0.1 _ h).le
+        · exact (ih0.2 _ h).ge
+    · rintro (_ | k) hk
+      · lia
+      rw [inversePeakEulerian_coeff_succ_succ, ih1.2 (k + 1) (by lia), ih0.2 k (by lia)]
+      by_cases h : k ≤ (n + 2) / 2
+      · have heq : (n : ℝ) + 2 = 2 * k := by exact_mod_cast (show n + 2 = 2 * k by lia)
+        simp [heq]
+      · simp [ih1.2 k (by lia)]
 
 /-- The inverse-peak row `n` has degree `(n+1)/2`. -/
 @[simp]

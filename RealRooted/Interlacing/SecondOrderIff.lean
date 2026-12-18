@@ -284,78 +284,36 @@ private theorem secondOrderGapThreshold_datum
       (delta * j) (a ^ 2 / j)
       (2 * b * secondOrderGapThreshold a b d f delta j - a * d) := by
   have hjr : (0 : ℝ) < j := by positivity
-  have habsid : |delta * j - a ^ 2 / j| * j =
-      |(j : ℝ) ^ 2 * delta - a ^ 2| := by
-    calc
-      |delta * j - a ^ 2 / j| * j =
-          |delta * j - a ^ 2 / j| * |(j : ℝ)| := by rw [abs_of_pos hjr]
-      _ = |(delta * j - a ^ 2 / j) * j| := by rw [abs_mul]
-      _ = |(j : ℝ) ^ 2 * delta - a ^ 2| := by
-        congr 1
-        field_simp
-  by_cases hlower : a ^ 2 > (j : ℝ) ^ 2 * delta + 4 * b * f * j
-  · right
-    have hdiff : 4 * b * f < |delta * j - a ^ 2 / j| := by
-      have horig : 4 * b * f * j < |(j : ℝ) ^ 2 * delta - a ^ 2| := by
-        rw [abs_of_neg (by nlinarith [mul_pos hb hf])]
-        nlinarith
-      nlinarith
-    refine ⟨hdiff, ?_, ?_⟩
-    · rw [secondOrderGapThreshold_eq_lower hlower]
-      have hapos : 0 < a := by nlinarith [sq_nonneg a, mul_pos hb hf]
-      rw [show 2 * b * (a * (d + Real.sqrt
-        (delta + 4 * b * f / j)) / (2 * b)) - a * d =
-          a * Real.sqrt (delta + 4 * b * f / j) by field_simp; ring]
-      positivity
-    · rw [secondOrderGapThreshold_eq_lower hlower]
-      have hrad : 0 ≤ delta + 4 * b * f / (j : ℝ) := by positivity
-      have hmax : max (delta * j) (a ^ 2 / j) = a ^ 2 / j := by
-        apply max_eq_right
-        apply (le_div_iff₀ hjr).2
-        nlinarith [mul_pos hb hf]
-      rw [hmax]
-      rw [show 2 * b * (a * (d + Real.sqrt
-        (delta + 4 * b * f / j)) / (2 * b)) - a * d =
-          a * Real.sqrt (delta + 4 * b * f / j) by field_simp; ring]
-      rw [mul_pow, Real.sq_sqrt hrad]
-      field_simp
-  · by_cases hmiddle :
-        |(j : ℝ) ^ 2 * delta - a ^ 2| ≤ 4 * b * f * j
-    · left
-      refine ⟨?_, ?_⟩
-      · nlinarith
-      · rw [secondOrderGapThreshold_eq_middle hlower hmiddle]
-        field_simp
-        ring
-    · right
-      have hdiff : 4 * b * f < |delta * j - a ^ 2 / j| := by
-        have horig : 4 * b * f * j <
-            |(j : ℝ) ^ 2 * delta - a ^ 2| := lt_of_not_ge hmiddle
-        nlinarith
-      have hdir : a ^ 2 / j < delta * j := by
-        have hle := le_of_not_gt hlower
-        have horig : 4 * b * f * j <
-            |(j : ℝ) ^ 2 * delta - a ^ 2| := lt_of_not_ge hmiddle
-        have hsigned : a ^ 2 < (j : ℝ) ^ 2 * delta := by
-          by_contra h
-          rw [abs_of_nonpos (by linarith)] at horig
-          nlinarith
-        apply (div_lt_iff₀ hjr).2
-        nlinarith
-      refine ⟨hdiff, ?_, ?_⟩
-      · rw [secondOrderGapThreshold_eq_upper hlower hmiddle]
-        rw [show 2 * b * ((a * d + Real.sqrt
-          (delta * (a ^ 2 + 4 * b * f * j))) / (2 * b)) - a * d =
-            Real.sqrt (delta * (a ^ 2 + 4 * b * f * j)) by field_simp; ring]
-        exact Real.sqrt_nonneg _
-      · rw [secondOrderGapThreshold_eq_upper hlower hmiddle]
-        have hrad : 0 ≤ delta * (a ^ 2 + 4 * b * f * j) := by positivity
-        rw [max_eq_left hdir.le]
-        rw [show 2 * b * ((a * d + Real.sqrt
-          (delta * (a ^ 2 + 4 * b * f * j))) / (2 * b)) - a * d =
-            Real.sqrt (delta * (a ^ 2 + 4 * b * f * j)) by field_simp; ring]
-        rw [Real.sq_sqrt hrad]
-        ring
+  have habs : |delta * j - a ^ 2 / j| * j = |(j : ℝ) ^ 2 * delta - a ^ 2| := by
+    conv_lhs => rhs; rw [← abs_of_pos hjr]
+    rw [← abs_mul]
+    congr 1
+    field_simp
+  have hK : 0 < 4 * b * f * j := by positivity
+  by_cases hm : |(j : ℝ) ^ 2 * delta - a ^ 2| ≤ 4 * b * f * j
+  · have hl : ¬a ^ 2 > (j : ℝ) ^ 2 * delta + 4 * b * f * j := by
+      linarith [(abs_le.mp hm).1]
+    left
+    rw [secondOrderGapThreshold_eq_middle hl hm]
+    refine ⟨(mul_le_mul_iff_left₀ hjr).mp (habs.trans_le hm), ?_⟩
+    field_simp
+    ring
+  right
+  refine ⟨(mul_lt_mul_iff_left₀ hjr).mp ((lt_of_not_ge hm).trans_eq habs.symm), ?_⟩
+  by_cases hl : a ^ 2 > (j : ℝ) ^ 2 * delta + 4 * b * f * j
+  · have hdir : delta * j ≤ a ^ 2 / j := (le_div_iff₀ hjr).2 (by linarith)
+    rw [secondOrderGapThreshold_eq_lower hl, mul_div_cancel₀ _ (by positivity),
+      mul_add, add_sub_cancel_left, max_eq_right hdir]
+    refine ⟨by positivity, ?_⟩
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    field_simp
+  have hdir : a ^ 2 / j ≤ delta * j := by
+    apply (div_le_iff₀ hjr).2
+    by_contra! h
+    exact hm (abs_le.mpr ⟨by linarith, by linarith⟩)
+  rw [secondOrderGapThreshold_eq_upper hl hm, mul_div_cancel₀ _ (by positivity),
+    add_sub_cancel_left, max_eq_left hdir, Real.sq_sqrt (by positivity)]
+  exact ⟨Real.sqrt_nonneg _, by ring⟩
 
 /-- If `delta * m * (m - 1) ≤ a ^ 2 ≤ delta * m * (m + 1)`, then the threshold at `m` is no
 larger than the threshold at any positive integer `j`. -/

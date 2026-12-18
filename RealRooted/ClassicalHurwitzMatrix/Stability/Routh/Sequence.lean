@@ -71,73 +71,32 @@ theorem hurwitzLeadingPrincipal_oddEvenPolynomial_det_pos_of_strictlyStable
   induction n generalizing odd even with
   | zero => simp
   | succ n ih =>
-      rcases hshape with hevenShape | hoddShape
-      · obtain ⟨hodd0, heven0⟩ :=
-          h.coeff_zero_pos_parts_of_evenShape hodd heven hevenShape
-        obtain ⟨hredStrictInterl, hrednn⟩ :=
-          h.strictInterl_routhReducedOddPart_of_evenShape hodd heven hevenShape
-        have hredPos : HasPosLeadingCoeff
-            (routhReducedOddPart (routhCoefficient odd even) odd even) :=
-          HasNonnegCoeffs.pos_leadingCoeff
-            hrednn hredStrictInterl.1.1
-        have hredStable :=
-          h.routhReducedPolynomial_of_evenShape hodd heven hevenShape
-        have hredShape : odd.natDegree =
-            (routhReducedOddPart
-              (routhCoefficient odd even) odd even).natDegree := by
-          rw [natDegree_routhReducedOddPart_of_evenShape _ hevenShape]
-        have hdegreeDrop :=
-          natDegree_routhReducedPolynomial_add_one_of_evenShape
-            (routhCoefficient odd even) hodd heven hevenShape
-        rw [hurwitzLeadingPrincipal_oddEvenPolynomial_det_succ_ratio
-          odd even hodd0.ne' n]
-        apply mul_pos heven0
-        refine ih (odd := routhReducedOddPart
-            (routhCoefficient odd even) odd even) (even := odd)
-          hredStable hredPos hodd (Or.inr hredShape) ?_
-        change n ≤
-          (routhReducedPolynomial
-            (routhCoefficient odd even) odd even).natDegree
-        lia
-      · obtain ⟨hodd0, heven0⟩ :=
-          h.coeff_zero_pos_parts_of_oddShape hodd heven hoddShape
-        by_cases hdegreeZero : odd.natDegree = 0
-        · have hnZero : n = 0 := by
-            rw [natDegree_oddEvenPolynomial hodd.ne_zero,
-              hoddShape, hdegreeZero] at hn
-            simp at hn
-            lia
-          subst n
-          rw [hurwitzLeadingPrincipal_oddEvenPolynomial_det_succ_ratio
-            odd even hodd0.ne' 0]
-          simpa using heven0
-        · have hdegreePos : 0 < odd.natDegree :=
-            Nat.pos_of_ne_zero hdegreeZero
-          obtain ⟨hredStrictInterl, hrednn⟩ :=
-            h.strictInterl_routhReducedOddPart_of_oddShape
-              hodd heven hoddShape hdegreePos
-          have hredPos : HasPosLeadingCoeff
-              (routhReducedOddPart (routhCoefficient odd even) odd even) :=
-            HasNonnegCoeffs.pos_leadingCoeff
-              hrednn hredStrictInterl.1.1
-          have hredStable :=
-            h.routhReducedPolynomial_of_oddShape hodd heven hoddShape
-          have hredShape :=
-            h.natDegree_routhReducedOddPart_add_one_of_oddShape
-              hodd heven hoddShape hdegreePos
-          have hdegreeDrop :=
-            h.natDegree_routhReducedPolynomial_add_one_of_oddShape
-              hodd heven hoddShape hdegreePos
-          rw [hurwitzLeadingPrincipal_oddEvenPolynomial_det_succ_ratio
-            odd even hodd0.ne' n]
-          apply mul_pos heven0
-          refine ih (odd := routhReducedOddPart
-              (routhCoefficient odd even) odd even) (even := odd)
-            hredStable hredPos hodd (Or.inl hredShape.symm) ?_
-          change n ≤
-            (routhReducedPolynomial
-              (routhCoefficient odd even) odd even).natDegree
-          lia
+    obtain ⟨ho, he⟩ := hshape.elim
+      (h.coeff_zero_pos_parts_of_evenShape hodd heven)
+      (h.coeff_zero_pos_parts_of_oddShape hodd heven)
+    rw [hurwitzLeadingPrincipal_oddEvenPolynomial_det_succ_ratio odd even ho.ne' n]
+    apply mul_pos he
+    let c := routhCoefficient odd even
+    let p := routhReducedOddPart c odd even
+    have step (hs : IsStrictlyHurwitzStable (routhReducedPolynomial c odd even))
+        (hi : StrictInterl p odd ∧ HasNonnegCoeffs p)
+        (hd : (routhReducedPolynomial c odd even).natDegree + 1 =
+          (oddEvenPolynomial odd even).natDegree) :
+        0 < (hurwitzLeadingPrincipal (oddEvenPolynomial p odd).coeff n).det := by
+      exact ih (odd := p) (even := odd) hs (hi.2.pos_leadingCoeff hi.1.1.1) hodd
+        hi.1.natDegree_eq_or_eq_succ.symm (Nat.le_of_succ_le_succ (hn.trans_eq hd.symm))
+    rcases hshape with hE | hO
+    · exact step (h.routhReducedPolynomial_of_evenShape hodd heven hE)
+        (h.strictInterl_routhReducedOddPart_of_evenShape hodd heven hE)
+        (natDegree_routhReducedPolynomial_add_one_of_evenShape c hodd heven hE)
+    rcases Nat.eq_zero_or_pos odd.natDegree with hz | hp
+    · rw [natDegree_oddEvenPolynomial hodd.ne_zero, hO, hz] at hn
+      have : n = 0 := by lia
+      subst n
+      simp
+    exact step (h.routhReducedPolynomial_of_oddShape hodd heven hO)
+      (h.strictInterl_routhReducedOddPart_of_oddShape hodd heven hO hp)
+      (h.natDegree_routhReducedPolynomial_add_one_of_oddShape hodd heven hO hp)
 
 /-- Strict Hurwitz stability and the natural positive-leading parity shape
 force total nonnegativity of the infinite classical Hurwitz matrix. -/
