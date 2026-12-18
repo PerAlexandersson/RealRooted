@@ -203,87 +203,24 @@ theorem gammaTransform_narayanaZeroGammaPolynomial (n : ℕ) :
     gammaTransform n (narayanaZeroGammaPolynomial n) = narayanaPolynomial 0 n := by
   ext k
   by_cases hk : k ≤ n
-  · rw [coeff_narayanaPolynomial_of_le hk]
-    have hcoeff :
-        (gammaTransform n (narayanaZeroGammaPolynomial n)).coeff k =
-          ∑ i ∈ Finset.range (n / 2 + 1),
-            if i ≤ k then
-              ((Nat.choose n i * Nat.choose (n - i) i *
-                Nat.choose (n - 2 * i) (k - i) : ℕ) : ℝ)
-            else 0 := by
-      rw [gammaTransform, Polynomial.finsetSum_coeff]
-      apply Finset.sum_congr rfl
-      intro i hi
-      have hi_le : i ≤ n / 2 := by simpa using hi
-      rw [Polynomial.coeff_C_mul, coeff_gammaBasisTerm,
-        coeff_narayanaZeroGammaPolynomial_of_le hi_le]
-      split_ifs
-      · norm_num [Nat.cast_mul]
-      · simp
-    rw [hcoeff]
-    by_cases hkh : k ≤ n / 2
-    · have hsub : Finset.range (k + 1) ⊆ Finset.range (n / 2 + 1) :=
-        Finset.range_mono (by lia)
-      calc
-        ∑ i ∈ Finset.range (n / 2 + 1),
-            (if i ≤ k then
-              ((Nat.choose n i * Nat.choose (n - i) i *
-                Nat.choose (n - 2 * i) (k - i) : ℕ) : ℝ)
-            else 0) =
-            ∑ i ∈ Finset.range (k + 1),
-              if i ≤ k then
-                ((Nat.choose n i * Nat.choose (n - i) i *
-                  Nat.choose (n - 2 * i) (k - i) : ℕ) : ℝ)
-              else 0 := by
-                symm
-                apply Finset.sum_subset hsub
-                intro i hi hni
-                have hki : k < i := by simpa using hni
-                simp [hki.not_ge]
-        _ = ∑ i ∈ Finset.range (k + 1),
-              ((Nat.choose n i * Nat.choose (n - i) i *
-                Nat.choose (n - 2 * i) (k - i) : ℕ) : ℝ) := by
-              apply Finset.sum_congr rfl
-              intro i hi
-              have hik : i ≤ k := by simpa using hi
-              simp [hik]
-        _ = ((Nat.choose n k) ^ 2 : ℕ) := by exact_mod_cast sum_range_choose_gamma n k hk
-        _ = narayanaTransformCoeff 0 n k := by simp [narayanaTransformCoeff, pow_two]
-    · have hhalf : n / 2 < k := Nat.lt_of_not_ge hkh
-      have hsub : Finset.range (n / 2 + 1) ⊆ Finset.range (k + 1) :=
-        Finset.range_mono (by lia)
-      calc
-        ∑ i ∈ Finset.range (n / 2 + 1),
-            (if i ≤ k then
-              ((Nat.choose n i * Nat.choose (n - i) i *
-                Nat.choose (n - 2 * i) (k - i) : ℕ) : ℝ)
-            else 0) =
-            ∑ i ∈ Finset.range (n / 2 + 1),
-              ((Nat.choose n i * Nat.choose (n - i) i *
-                Nat.choose (n - 2 * i) (k - i) : ℕ) : ℝ) := by
-              apply Finset.sum_congr rfl
-              intro i hi
-              have hik : i ≤ k := by
-                have hi_le : i ≤ n / 2 := by simpa using hi
-                lia
-              simp [hik]
-        _ = ∑ i ∈ Finset.range (k + 1),
-              ((Nat.choose n i * Nat.choose (n - i) i *
-                Nat.choose (n - 2 * i) (k - i) : ℕ) : ℝ) := by
-              apply Finset.sum_subset hsub
-              intro i hi hni
-              have hhalf_i : n / 2 < i := by simpa using hni
-              have hchoose : Nat.choose (n - i) i = 0 := by
-                apply Nat.choose_eq_zero_of_lt
-                lia
-              simp [hchoose]
-        _ = ((Nat.choose n k) ^ 2 : ℕ) := by exact_mod_cast sum_range_choose_gamma n k hk
-        _ = narayanaTransformCoeff 0 n k := by simp [narayanaTransformCoeff, pow_two]
-  · have hnk : n < k := Nat.lt_of_not_ge hk
+  · rw [coeff_narayanaPolynomial_of_le hk, gammaTransform, Polynomial.finsetSum_coeff]
+    have hsum : narayanaTransformCoeff 0 n k = ((Nat.choose n k ^ 2 : ℕ) : ℝ) := by
+      simp [narayanaTransformCoeff, pow_two]
+    rw [hsum, ← sum_range_choose_gamma n k hk, Nat.cast_sum]
+    apply Finset.sum_congr_of_eq_on_inter
+    · intro i _ hi
+      have hki : k < i := by simpa using hi
+      simp [coeff_gammaBasisTerm, hki.not_ge]
+    · intro i _ hi
+      have hhalf : n / 2 < i := by simpa using hi
+      simp [Nat.choose_eq_zero_of_lt (by lia : n - i < i)]
+    · intro i hi hik
+      rw [Polynomial.coeff_C_mul, coeff_gammaBasisTerm, ite_eq_left (by simpa using hik : i ≤ k),
+        coeff_narayanaZeroGammaPolynomial_of_le (by simpa using hi)]
+      simp only [Nat.cast_mul]
+  · have hnk := Nat.lt_of_not_ge hk
     rw [coeff_narayanaPolynomial_of_lt hnk]
-    apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    exact lt_of_le_of_lt
-      (natDegree_gammaTransform_le n (narayanaZeroGammaPolynomial n)) hnk
+    exact Polynomial.coeff_eq_zero_of_natDegree_lt ((natDegree_gammaTransform_le n _).trans_lt hnk)
 
 /-- The Narayana basis transform `X ^ k ↦ N_{k,m}`. -/
 def narayanaTransform (m : ℕ) : ℝ[X] → ℝ[X] :=

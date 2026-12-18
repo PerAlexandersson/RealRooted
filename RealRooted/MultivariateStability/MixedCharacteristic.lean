@@ -285,87 +285,45 @@ private theorem mixedCharacteristic_natDegree_eq
     (As : Fin m → Matrix (Fin n) (Fin n) ℝ) :
     (mixedCharacteristic As).natDegree = n ∧
       (mixedCharacteristic As).coeff n = 1 := by
-  let H : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ := pencil As
-  let Q : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ := mixedCharacteristicMv As
+  let H := pencil As
+  let Q := mixedCharacteristicMv As
+  let R := commonPhaseRestriction (outputWeights m)
   have hH : H.IsHomogeneous n := pencil_homogeneous As
-  have hQ : (Q - H).totalDegree ≤ n - 1 := by
+  have hD : (R (Q - H)).natDegree ≤ n - 1 := by
+    unfold R
+    rw [commonPhaseRestriction_eq_realAffineLineRestriction]
+    apply (MvPolynomial.natDegree_affineLineRestriction_le _ _ _).trans
     apply oneSubPderivList_sub_le hH
     simp [H]
-  have hcommon (P : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ) :
-      commonPhaseRestriction (outputWeights m) P =
-        realAffineLineRestriction (fun _ => 0) (outputWeights m) P :=
-    commonPhaseRestriction_eq_realAffineLineRestriction _ _
-  have hzero : MvPolynomial.eval (fun i : Sum (Fin 1) (Fin m) =>
-      outputWeights m i) H = 1 := by
-    change MvPolynomial.eval (fun i : Sum (Fin 1) (Fin m) =>
-      match i with
-      | Sum.inl _ => (1 : ℝ)
-      | Sum.inr _ => 0) (pencil As) = 1
-    rw [show pencil As = realDetPencil 0 (pencilMatrices As) by rfl, RealRooted.eval_realDetPencil]
-    simp [pencilMatrices]
-  by_cases hn : n = 0
-  · have hQeq : Q = H := by
-      have hH0 : H.IsHomogeneous 0 := hn ▸ hH
-      change oneSubPderivList (operatorList m) (pencil As) = pencil As
-      induction operatorList m with
-      | nil => simp
-      | cons i l ih =>
-        rw [oneSubPderivList_cons, oneSubPderiv_isHomogeneous_zero hH0 i]
-        exact ih
-    have hcoeff :
-      (commonPhaseRestriction (outputWeights m) Q).coeff n = 1 := by
-      rw [hQeq, hcommon, RealRooted.MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction hH]
-      simpa using hzero
-    have hnat : (commonPhaseRestriction (outputWeights m) Q).natDegree = n := by
-      apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-      · rw [hQeq, hcommon]
-        exact RealRooted.MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le
-          hH _ _
-      · rw [hcoeff]
-        norm_num
-    exact ⟨hnat, hcoeff⟩
-  · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
-    have hDdeg :
-        (commonPhaseRestriction (outputWeights m) (Q - H)).natDegree ≤ n - 1 := by
-      rw [hcommon]
-      exact (MvPolynomial.natDegree_affineLineRestriction_le _ _ _).trans hQ
-    have hHdeg :
-        (commonPhaseRestriction (outputWeights m) H).natDegree ≤ n := by
-      rw [hcommon]
-      exact RealRooted.MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le
-        hH _ _
-    have hQdeg :
-        (commonPhaseRestriction (outputWeights m) Q).natDegree ≤ n := by
-      have heq : commonPhaseRestriction (outputWeights m) Q =
-          commonPhaseRestriction (outputWeights m) H +
-            commonPhaseRestriction (outputWeights m) (Q - H) := by
-        unfold commonPhaseRestriction
-        rw [← map_add]
-        congr 1
-        ring
-      rw [heq]
-      exact (Polynomial.natDegree_add_le _ _).trans
-        (max_le hHdeg (hDdeg.trans (Nat.sub_le _ _)))
-    have hcoeffD :
-        (commonPhaseRestriction (outputWeights m) (Q - H)).coeff n = 0 := by
-      exact Polynomial.coeff_eq_zero_of_natDegree_lt
-        (lt_of_le_of_lt hDdeg (Nat.sub_lt hnpos (by decide)))
-    have hcoeff :
-        (commonPhaseRestriction (outputWeights m) Q).coeff n = 1 := by
-      rw [show commonPhaseRestriction (outputWeights m) Q =
-          commonPhaseRestriction (outputWeights m) H +
-            commonPhaseRestriction (outputWeights m) (Q - H) by
-        unfold commonPhaseRestriction
-        rw [← map_add]
-        congr 1
-        ring, Polynomial.coeff_add, hcoeffD]
-      rw [hcommon, RealRooted.MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction hH]
-      simpa using hzero
-    have hnat : (commonPhaseRestriction (outputWeights m) Q).natDegree = n :=
-      Polynomial.natDegree_eq_of_le_of_coeff_ne_zero hQdeg (by
-        rw [hcoeff]
-        norm_num)
-    exact ⟨hnat, hcoeff⟩
+  have hzero : (R (Q - H)).coeff n = 0 := by
+    by_cases hn : n = 0
+    · have hH0 : H.IsHomogeneous 0 := hn ▸ hH
+      have heq : Q = H := by
+        change oneSubPderivList (operatorList m) H = H
+        induction operatorList m with
+        | nil => simp
+        | cons i l ih => rwa [oneSubPderivList_cons, oneSubPderiv_isHomogeneous_zero hH0 i]
+      simp [heq, R]
+    exact Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
+  have hdeg : (R H).natDegree ≤ n := by
+    unfold R
+    rw [commonPhaseRestriction_eq_realAffineLineRestriction]
+    exact RealRooted.MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le hH _ _
+  have hcoeff : (R H).coeff n = 1 := by
+    unfold R
+    rw [commonPhaseRestriction_eq_realAffineLineRestriction,
+      RealRooted.MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction hH]
+    unfold H pencil
+    rw [RealRooted.eval_realDetPencil]
+    simp [pencilMatrices, outputWeights]
+  have heq : mixedCharacteristic As = R H + R (Q - H) := by
+    change R Q = _
+    unfold R commonPhaseRestriction
+    rw [← map_add, add_sub_cancel]
+  rw [heq, Polynomial.coeff_add, hzero, add_zero, hcoeff]
+  exact ⟨Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
+    ((Polynomial.natDegree_add_le _ _).trans (max_le hdeg (hD.trans (Nat.sub_le _ _))))
+    (by rw [Polynomial.coeff_add, hzero, add_zero, hcoeff]; norm_num), rfl⟩
 
 /-- The determinant construction is monic of degree `n`, without positivity
 assumptions on the matrix parameters. -/

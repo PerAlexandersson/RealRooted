@@ -185,62 +185,39 @@ theorem eigenvaluesInc_insert_of_zero_rowCol {m : ℕ}
     (finCongr (Fintype.card_fin m).symm).trans Fin.revPerm
   let u : Fin m → EuclideanSpace ℝ (Fin m) := fun j ↦ bhat (e_m j)
   have hu_on : Orthonormal ℝ u := bhat.orthonormal.comp e_m e_m.injective
-  have hu_eig : ∀ j : Fin m, Mhat.toEuclideanLin (u j) = μ' j • u j := fun j ↦ by
-    have hb := hThat.apply_eigenvectorBasis finrank_euclideanSpace (e_m j)
-    have heig : hThat.eigenvalues finrank_euclideanSpace (e_m j) = μ' j := by
-      simp only [μ', IsHermitian.eigenvaluesInc_def, IsHermitian.eigenvalues₀, e_m,
-        Equiv.trans_apply, finCongr_apply, Fin.revPerm_apply]
-    simpa only [u, heig, RCLike.ofReal_real_eq_id, id_eq] using hb
-  let ei : EuclideanSpace ℝ (Fin (m + 1)) := EuclideanSpace.single i (1 : ℝ)
-  let v : Fin (m + 1) → EuclideanSpace ℝ (Fin (m + 1)) :=
-    k.insertNth (α := fun _ ↦ EuclideanSpace ℝ (Fin (m + 1))) ei (fun j ↦ insertZero i (u j))
-  have hv_on : Orthonormal ℝ v := by
-    rw [orthonormal_iff_ite]
-    intro a b
-    refine Fin.succAboveCases k ?_ ?_ a
-    · refine Fin.succAboveCases k ?_ ?_ b
-      · simp [v, ei]
-      · intro j₂
-        have hne : k ≠ k.succAbove j₂ := (Fin.succAbove_ne k j₂).symm
-        simp [v, ei, hne, inner_single_insertZero]
-    · intro j₁
-      refine Fin.succAboveCases k ?_ ?_ b
-      · have hne : k.succAbove j₁ ≠ k := Fin.succAbove_ne k j₁
-        simp [v, ei, hne, inner_insertZero_single]
-      · intro j₂
-        simp only [v, Fin.insertNth_apply_succAbove, inner_insertZero]
-        have hinj : (k.succAbove j₁ = k.succAbove j₂) ↔ j₁ = j₂ :=
-          (Fin.strictMono_succAbove k).injective.eq_iff
-        simp only [hinj]
-        exact orthonormal_iff_ite.mp hu_on j₁ j₂
-  have hv_eig : ∀ s : Fin (m + 1), M.toEuclideanLin (v s) = d s • v s := fun s ↦ by
-    by_cases hs : s = k
-    · subst hs
-      simp only [v, d, Fin.insertNth_apply_same]
+  have hu_eig (j : Fin m) : Mhat.toEuclideanLin (u j) = μ' j • u j := by
+    simpa only [u, μ', IsHermitian.eigenvaluesInc_def, IsHermitian.eigenvalues₀, e_m,
+      Equiv.trans_apply, finCongr_apply, Fin.revPerm_apply, RCLike.ofReal_real_eq_id, id_eq]
+      using hThat.apply_eigenvectorBasis finrank_euclideanSpace (e_m j)
+  let ei := EuclideanSpace.single i (1 : ℝ)
+  let v := k.insertNth (α := fun _ ↦ EuclideanSpace ℝ (Fin (m + 1))) ei
+    (fun j ↦ insertZero i (u j))
+  have hv (a b) : ⟪v a, v b⟫_ℝ = if a = b then 1 else 0 := by
+    induction a using Fin.succAboveCases k <;> induction b using Fin.succAboveCases k <;>
+      simp [v, ei, Fin.succAbove_ne, Fin.ne_succAbove, inner_single_insertZero,
+        inner_insertZero_single, inner_insertZero, orthonormal_iff_ite.mp hu_on]
+  have hv_eig (s) : M.toEuclideanLin (v s) = d s • v s := by
+    induction s using Fin.succAboveCases k
+    · simp only [v, d, Fin.insertNth_apply_same]
       exact toEuclideanLin_single_of_zero_col hcol
-    · obtain ⟨j, rfl⟩ := Fin.exists_succAbove_eq_iff.mpr hs
+    · rename_i j
       simp only [v, d, Fin.insertNth_apply_succAbove]
       rw [toEuclideanLin_insertZero_of_zero_row hrow (u j), hu_eig j, insertZero_smul]
-  have hspan : Submodule.span ℝ (Set.range v) = ⊤ := by
-    apply Submodule.eq_top_of_finrank_eq
-    rw [finrank_span_eq_card hv_on.linearIndependent, Fintype.card_fin,
-      finrank_euclideanSpace_fin]
-  let b := OrthonormalBasis.mk hv_on hspan.ge
-  let w := b.reindex ((finCongr (Fintype.card_fin (m + 1))).symm.trans Fin.revPerm)
-  let μ : Fin (Fintype.card (Fin (m + 1))) → ℝ :=
-    fun s ↦ d (Fin.cast (Fintype.card_fin (m + 1)) s.rev)
-  have hw : ∀ s, M.toEuclideanLin (w s) = μ s • w s := fun s ↦ by
-    simpa only [w, b, OrthonormalBasis.reindex_apply, OrthonormalBasis.coe_mk,
-      Equiv.symm_trans, Equiv.trans_apply, Fin.revPerm_symm, Fin.revPerm_apply,
-      finCongr_symm, finCongr_apply, μ] using
-        hv_eig (Fin.cast (Fintype.card_fin (m + 1)) s.rev)
-  have heq := (isSymmetric_toEuclideanLin_iff.mpr hM).eigenvalues_eq_of_eigenbasis
-    finrank_euclideanSpace w (μ := μ)
-    (fun _ _ hrs ↦ hd_mono (by
-      simpa only [Fin.le_def, Fin.val_cast] using Fin.rev_le_rev.mpr hrs)) hw
-  simpa only [IsHermitian.eigenvaluesInc_def, IsHermitian.eigenvalues₀, μ, d, μ', hMhat, Mhat,
-    Fin.rev_rev, Fin.cast_cast, Fin.cast_eq_self] using
-      congrFun heq (Fin.cast (Fintype.card_fin (m + 1)).symm r).rev
+  let Q : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ := Matrix.of fun a b ↦ v b a
+  have hQ : Qᴴ * Q = 1 := by
+    ext a b
+    rw [Matrix.one_apply, ← hv a b, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
+    rfl
+  have hMQ : M * Q = Q * Matrix.diagonal d := by
+    ext a b
+    rw [Matrix.mul_diagonal, mul_comm]
+    exact congrArg (fun z : EuclideanSpace ℝ (Fin (m + 1)) ↦ z a) (hv_eig b)
+  have heig : IsEigenbasisMatrix M Q d := by
+    refine ⟨Matrix.mem_unitaryGroup_iff'.mpr ?_, ?_⟩
+    · rwa [star_eq_conjTranspose]
+    · rw [Matrix.mul_assoc, hMQ, ← Matrix.mul_assoc, hQ, Matrix.one_mul]
+      simp
+  exact eigenvaluesInc_of_eigenbasis hd_mono heig r
 
 end EigenvalueInsertion
 

@@ -322,77 +322,29 @@ theorem sum_identifyLast_peakValueMonomial_insertMaximum_normal
             ∏ w ∈ (peakValues π).erase v, X (some w) := by
   classical
   let f : Fin (n + 1) → MvPolynomial (Option (Fin n)) ℝ :=
-    fun slot => identifyLast n
-      (peakValueMonomial (insertMaximum slot π))
-  have hendpoint :
-      ∑ slot ∈ peakEndpointSlots n, f slot =
-        C 2 * liftOld (peakValueMonomial π) := by
-    calc
-      ∑ slot ∈ peakEndpointSlots n, f slot =
-          ∑ _slot ∈ peakEndpointSlots n,
-            liftOld (peakValueMonomial π) := by
-        apply Finset.sum_congr rfl
-        intro slot hslot
-        exact identifyLast_peakValueMonomial_of_mem_endpointSlots
-          slot π hslot
-      _ = (peakEndpointSlots n).card •
-          liftOld (peakValueMonomial π) := by simp
-      _ = C 2 * liftOld (peakValueMonomial π) := by
-        rw [card_peakEndpointSlots n (by lia), two_nsmul, map_ofNat]
-        ring
-  have hsafe :
-      ∑ slot ∈ peakSafeSlots π, f slot =
-        C (((n - 1 - 2 * (peakValues π).card : ℕ) : ℝ)) * X none *
-          liftOld (peakValueMonomial π) := by
-    calc
-      ∑ slot ∈ peakSafeSlots π, f slot =
-          ∑ _slot ∈ peakSafeSlots π,
-            X none * liftOld (peakValueMonomial π) := by
-        apply Finset.sum_congr rfl
-        exact fun slot hslot => identifyLast_peakValueMonomial_of_mem_safeSlots slot π hslot
-      _ = (peakSafeSlots π).card •
-          (X none * liftOld (peakValueMonomial π)) := by simp
-      _ = C (((n - 1 - 2 * (peakValues π).card : ℕ) : ℝ)) * X none *
-          liftOld (peakValueMonomial π) := by
-        rw [card_peakSafeSlots hn π, ← Nat.cast_smul_eq_nsmul ℝ, MvPolynomial.smul_eq_C_mul]
-        ring
+    fun slot => identifyLast n (peakValueMonomial (insertMaximum slot π))
   have hdestroy :
       ∑ slot ∈ peakDestroySlots π, f slot =
-        C 2 * X none *
-          ∑ v ∈ peakValues π,
-            ∏ w ∈ (peakValues π).erase v, X (some w) := by
-    rw [peakDestroySlots, Finset.sum_image
-      (peakDestroySlot_injective π).injOn]
-    simp only [f]
-    simp_rw [identifyLast_peakValueMonomial_peakDestroySlot]
-    rw [Fintype.sum_prod_type]
-    simp only [Fintype.sum_bool]
-    have huniv :
-        (Finset.univ : Finset {v // v ∈ peakValues π}) =
-          (peakValues π).attach := by
-      ext v
-      simp
-    rw [huniv]
-    simp only [Finset.sum_add_distrib]
-    have hattach :
-        ∑ x ∈ (peakValues π).attach,
-            (X none : MvPolynomial (Option (Fin n)) ℝ) *
-              ∏ v ∈ (peakValues π).erase x.1, X (some v) =
-          ∑ v ∈ peakValues π,
-            (X none : MvPolynomial (Option (Fin n)) ℝ) *
-              ∏ w ∈ (peakValues π).erase v, X (some w) :=
-      Finset.sum_attach (peakValues π)
-        (fun v => (X none : MvPolynomial (Option (Fin n)) ℝ) *
-          ∏ w ∈ (peakValues π).erase v, X (some w))
-    rw [hattach, ← Finset.mul_sum, map_ofNat]
+        C 2 * X none * ∑ v ∈ peakValues π, ∏ w ∈ (peakValues π).erase v, X (some w) := by
+    rw [peakDestroySlots, Finset.sum_image (peakDestroySlot_injective π).injOn]
+    simp only [f, identifyLast_peakValueMonomial_peakDestroySlot, Fintype.sum_prod_type,
+      Fintype.sum_bool, Finset.sum_add_distrib]
+    rw [show (Finset.univ : Finset {v // v ∈ peakValues π}) = (peakValues π).attach by
+          ext; simp,
+      Finset.sum_attach (peakValues π) (fun v =>
+        (X none : MvPolynomial (Option (Fin n)) ℝ) * ∏ w ∈ (peakValues π).erase v, X (some w)),
+      ← Finset.mul_sum, map_ofNat]
     ring
   change ∑ slot, f slot = _
   rw [univ_eq_peakEndpointSlots_union_peakDestroySlots_union_peakSafeSlots π,
-    Finset.sum_union
-      (peakEndpointSlots_union_peakDestroySlots_disjoint_peakSafeSlots π),
-    Finset.sum_union
-      (peakDestroySlots_disjoint_endpointSlots π).symm,
-    hendpoint, hdestroy, hsafe]
+    Finset.sum_union (peakEndpointSlots_union_peakDestroySlots_disjoint_peakSafeSlots π),
+    Finset.sum_union (peakDestroySlots_disjoint_endpointSlots π).symm, hdestroy,
+    Finset.sum_eq_card_nsmul (f := f)
+      (fun slot => identifyLast_peakValueMonomial_of_mem_endpointSlots slot π),
+    Finset.sum_eq_card_nsmul (f := f)
+      (fun slot => identifyLast_peakValueMonomial_of_mem_safeSlots slot π),
+    card_peakEndpointSlots n (by lia), two_nsmul, card_peakSafeSlots hn π,
+    ← Nat.cast_smul_eq_nsmul ℝ, MvPolynomial.smul_eq_C_mul, map_ofNat]
   ring
 
 lemma pderiv_finsetProd_X_some {R σ : Type*} [CommSemiring R]

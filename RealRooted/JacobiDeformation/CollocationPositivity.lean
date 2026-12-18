@@ -545,80 +545,51 @@ theorem quasiJacobiCollocationMatrix_offdiag_pos
     0 < quasiJacobiCollocationMatrix q α β τ x i j := by
   let u := quasiJacobiCompressionCoordinate q α β τ x i
   let v := quasiJacobiCompressionCoordinate q α β τ x j
-  let C := Matrix.twoPointRankOneCompression (x i) (x j) τ u v
-  obtain ⟨hC, hcomplement, _⟩ :=
-    quasiJacobiTwoPointCompression_certificate hq hα hβ x hx hroot hij
-  have hui : 0 < u ^ 2 := by
+  obtain ⟨hC, hD, _⟩ := quasiJacobiTwoPointCompression_certificate hq hα hβ x hx hroot hij
+  have hu : u ≠ 0 := by
+    apply sq_pos_iff.mp
     rw [quasiJacobiCompressionCoordinate_sq hq hα hβ x hx hroot i]
     exact inv_pos.mpr (quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i)
-  have hvj : 0 < v ^ 2 := by
-    rw [quasiJacobiCompressionCoordinate_sq hq hα hβ x hx hroot j]
-    exact inv_pos.mpr (quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot j)
-  have hu : u ≠ 0 := sq_pos_iff.mp hui
-  have hv : v ≠ 0 := sq_pos_iff.mp hvj
-  have hCii : 0 < x i - τ * u ^ 2 := by
-    have := hC.diag_pos (i := (0 : Fin 2))
-    have hraw : 0 < x i - τ * u * u := by simpa [C, Matrix.twoPointRankOneCompression] using this
-    linarith
-  have hCjj : 0 < x j - τ * v ^ 2 := by
-    have := hC.diag_pos (i := (1 : Fin 2))
-    have hraw : 0 < x j - τ * v * v := by simpa [C, Matrix.twoPointRankOneCompression] using this
-    linarith
-  have hIii : 0 < 1 - x i + τ * u ^ 2 := by
-    have := hcomplement.diag_pos (i := (0 : Fin 2))
-    have hraw : x i - τ * u * u < 1 := by simpa [u, Matrix.twoPointRankOneCompression] using this
-    linarith
-  have hIjj : 0 < 1 - x j + τ * v ^ 2 := by
-    have := hcomplement.diag_pos (i := (1 : Fin 2))
-    have hraw : x j - τ * v * v < 1 := by simpa [v, Matrix.twoPointRankOneCompression] using this
-    linarith
-  have hnotRight : ¬(1 ≤ x i ∧ 1 ≤ x j) := by
-    rintro ⟨hi, hj⟩
-    exact Matrix.one_sub_twoPointRankOneCompression_not_posDef_of_one_le
-      hi hj (Or.inl hu) hcomplement
-  have hnotLeft : ¬(x i ≤ 0 ∧ x j ≤ 0) := by
-    rintro ⟨hi, hj⟩
-    exact Matrix.twoPointRankOneCompression_not_posDef_of_nonpos
-      hi hj (Or.inl hu) hC
-  have hsymm := (quasiJacobiCollocationMatrix_isSymm
-    hq hα hβ x hx hroot).apply i j
-  rcases lt_trichotomy τ 0 with hτ | hτ | hτ
-  · have hi1 : x i < 1 := by nlinarith
-    have hj1 : x j < 1 := by nlinarith
-    by_cases hi0 : 0 < x i
-    · by_cases hj0 : 0 < x j
-      · exact quasiJacobiCollocationMatrix_offdiag_pos_of_mem_Ioo
-          hq hα hβ x hx hroot hij ⟨hi0, hi1⟩ ⟨hj0, hj1⟩
-      · have hjle : x j ≤ 0 := le_of_not_gt hj0
-        rw [← hsymm]
-        exact quasiJacobiCollocationMatrix_offdiag_pos_of_left_exterior
-          hq hα hβ x hx hroot hij.symm hjle ⟨hi0, hi1⟩ hτ
-    · have hile : x i ≤ 0 := le_of_not_gt hi0
-      have hj0 : 0 < x j := by
-        by_contra h
-        exact hnotLeft ⟨hile, le_of_not_gt h⟩
-      exact quasiJacobiCollocationMatrix_offdiag_pos_of_left_exterior
-        hq hα hβ x hx hroot hij hile ⟨hj0, hj1⟩ hτ
-  · subst τ
-    apply quasiJacobiCollocationMatrix_offdiag_pos_of_mem_Ioo
-      hq hα hβ x hx hroot hij
-    · constructor <;> linarith
-    · constructor <;> linarith
-  · have hi0 : 0 < x i := by nlinarith
-    have hj0 : 0 < x j := by nlinarith
-    by_cases hi1 : x i < 1
-    · by_cases hj1 : x j < 1
-      · exact quasiJacobiCollocationMatrix_offdiag_pos_of_mem_Ioo
-          hq hα hβ x hx hroot hij ⟨hi0, hi1⟩ ⟨hj0, hj1⟩
-      · exact quasiJacobiCollocationMatrix_offdiag_pos_of_right_exterior
-          hq hα hβ x hx hroot hij ⟨hi0, hi1⟩ (le_of_not_gt hj1) hτ
-    · have hiRight : 1 ≤ x i := le_of_not_gt hi1
-      have hj1 : x j < 1 := by
-        by_contra h
-        exact hnotRight ⟨hiRight, le_of_not_gt h⟩
-      rw [← hsymm]
-      exact quasiJacobiCollocationMatrix_offdiag_pos_of_right_exterior
-        hq hα hβ x hx hroot hij.symm ⟨hj0, hj1⟩ hiRight hτ
+  have hi : 0 < x i - τ * u * u := by
+    simpa [u, Matrix.twoPointRankOneCompression] using hC.diag_pos (i := (0 : Fin 2))
+  have hj : 0 < x j - τ * v * v := by
+    simpa [v, Matrix.twoPointRankOneCompression] using hC.diag_pos (i := (1 : Fin 2))
+  have hi' : x i - τ * u * u < 1 := by
+    simpa [u, Matrix.twoPointRankOneCompression] using hD.diag_pos (i := (0 : Fin 2))
+  have hj' : x j - τ * v * v < 1 := by
+    simpa [v, Matrix.twoPointRankOneCompression] using hD.diag_pos (i := (1 : Fin 2))
+  have lower (ht : 0 ≤ τ) : 0 < x i ∧ 0 < x j := by
+    constructor
+    · nlinarith [mul_nonneg ht (sq_nonneg u)]
+    · nlinarith [mul_nonneg ht (sq_nonneg v)]
+  have upper (ht : τ ≤ 0) : x i < 1 ∧ x j < 1 := by
+    constructor
+    · nlinarith [mul_nonpos_of_nonpos_of_nonneg ht (sq_nonneg u)]
+    · nlinarith [mul_nonpos_of_nonpos_of_nonneg ht (sq_nonneg v)]
+  have hl (a : x i ≤ 0) (b : x j ≤ 0) :=
+    Matrix.twoPointRankOneCompression_not_posDef_of_nonpos a b (Or.inl hu) hC
+  have hr (a : 1 ≤ x i) (b : 1 ≤ x j) :=
+    Matrix.one_sub_twoPointRankOneCompression_not_posDef_of_one_le a b (Or.inl hu) hD
+  have hsymm := (quasiJacobiCollocationMatrix_isSymm hq hα hβ x hx hroot).apply i j
+  rcases le_or_gt (x i) 0 with hi0 | hi0
+  · have ht : τ < 0 := lt_of_not_ge fun h => hi0.not_gt (lower h).1
+    exact quasiJacobiCollocationMatrix_offdiag_pos_of_left_exterior hq hα hβ x hx hroot
+      hij hi0 ⟨lt_of_not_ge (hl hi0), (upper ht.le).2⟩ ht
+  rcases le_or_gt (x j) 0 with hj0 | hj0
+  · have ht : τ < 0 := lt_of_not_ge fun h => hj0.not_gt (lower h).2
+    rw [← hsymm]
+    exact quasiJacobiCollocationMatrix_offdiag_pos_of_left_exterior hq hα hβ x hx hroot
+      hij.symm hj0 ⟨hi0, (upper ht.le).1⟩ ht
+  rcases lt_or_ge (x i) 1 with hi1 | hi1
+  · rcases lt_or_ge (x j) 1 with hj1 | hj1
+    · exact quasiJacobiCollocationMatrix_offdiag_pos_of_mem_Ioo hq hα hβ x hx hroot
+        hij ⟨hi0, hi1⟩ ⟨hj0, hj1⟩
+    · exact quasiJacobiCollocationMatrix_offdiag_pos_of_right_exterior hq hα hβ x hx hroot
+        hij ⟨hi0, hi1⟩ hj1 (lt_of_not_ge fun h => hj1.not_gt (upper h).2)
+  · rw [← hsymm]
+    exact quasiJacobiCollocationMatrix_offdiag_pos_of_right_exterior hq hα hβ x hx hroot
+      hij.symm ⟨hj0, lt_of_not_ge (hr hi1)⟩ hi1
+      (lt_of_not_ge fun h => hi1.not_gt (upper h).1)
 
 /-- Every diagonal entry of positive-Jacobi collocation at distinct
 quasi-Jacobi roots is strictly positive. -/

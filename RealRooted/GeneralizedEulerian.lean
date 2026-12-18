@@ -121,83 +121,38 @@ lemma generalizedEulerian_invariants (hc : 0 < c) :
   intro n
   induction n with
   | zero =>
-      constructor
-      · simp [generalizedEulerian]
-      · constructor
-        · exact hasNonnegCoeffs_one
-        · change (1 : ℝ[X]).Splits
-          simp
+    exact ⟨generalizedEulerian_natDegree c 0, hasNonnegCoeffs_one, by simp [generalizedEulerian]⟩
   | succ n ih =>
-      rcases ih with ⟨hdeg, hnn, hsplits⟩
-      have htop : 0 < (generalizedEulerian c n).coeff n := by
-        rw [show (generalizedEulerian c n).coeff n =
-          (generalizedEulerian c n).leadingCoeff by rw [leadingCoeff, hdeg]]
-        exact hnn.pos_leadingCoeff (by
-          intro hz
-          have hz0 := coeff_zero_generalizedEulerian c n
-          simp_all)
-      have hdeg_next : (generalizedEulerian c (n + 1)).natDegree = n + 1 :=
-        generalizedEulerian_natDegree c (n + 1)
-      have hnn_next : HasNonnegCoeffs (generalizedEulerian c (n + 1)) := by
-        intro k
-        cases k with
-        | zero =>
-            simp
-        | succ k =>
-            rw [coeff_generalizedEulerian_succ]
-            have hk := hnn (k + 1)
-            have hk' := hnn k
-            by_cases hkn : k ≤ n
-            · have hfactor : 0 ≤ 1 + c * ((n : ℝ) - (k : ℝ)) := by
-                have hle : (k : ℝ) ≤ (n : ℝ) := by simp_all
-                have hdiff : 0 ≤ (n : ℝ) - (k : ℝ) := sub_nonneg.mpr hle
-                linarith [mul_nonneg hc.le hdiff]
-              exact add_nonneg (mul_nonneg (by positivity) hk) (mul_nonneg hfactor hk')
-            · have hkzero : (generalizedEulerian c n).coeff (k + 1) = 0 :=
-                coeff_eq_zero_of_natDegree_lt (by lia)
-              have hkzero' : (generalizedEulerian c n).coeff k = 0 :=
-                coeff_eq_zero_of_natDegree_lt (by lia)
-              simp_all
-      have hsplits_next : (generalizedEulerian c (n + 1)).Splits := by
-        cases n with
-        | zero =>
-            have heq : generalizedEulerian c 1 = (1 + X : ℝ[X]) := by simp [generalizedEulerian]
-            rw [heq]
-            exact Polynomial.Splits.of_natDegree_le_one (by simp_all)
-        | succ n =>
-            let f := generalizedEulerian c (n + 1)
-            let a : ℝ := (n + 1 : ℝ) + 1 / c
-            let g := C a * f + (1 - X) * f.derivative
-            have hfdeg : f.natDegree = n + 1 := hdeg
-            have hf0 : f ≠ 0 := by
-              intro hf
-              simp_all
-            have ha : (f.natDegree : ℝ) < a := by
-              dsimp only [a]
-              simp_all
-            have hgf : StrictInterl g f :=
-              strictInterl_affine_derivative_of_nonnegCoeffs hsplits
-                (by lia) hnn ha
-            have hgroots : ∀ r ∈ g.roots, r ≤ 0 :=
-              hgf.roots_le_of_right
-                (roots_nonpos_of_hasNonnegCoeffs hnn)
-            have hgpos : HasPosLeadingCoeff g := by
-              unfold HasPosLeadingCoeff
-              dsimp only [g]
-              rw [leadingCoeff_affineDeriv hf0 (by lia) (ne_of_gt ha)]
-              exact mul_pos (sub_pos.mpr ha) (hnn.pos_leadingCoeff hf0)
-            have hgnn : HasNonnegCoeffs g :=
-              ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos
-                (left_splits_of_strictInterl hgf)).mpr ⟨hgpos, hgroots⟩).1
-            have hshift : StrictInterl f (X * g) :=
-              strictInterl_mul_X_of_strictInterl_of_nonneg hgf hgnn hnn
-            have hcombo := allComboRealRooted_of_strictInterl hshift (1 : ℝ) c
-            have hrewrite :
-                generalizedEulerian c (n + 2) = C 1 * f + C c * (X * g) := by
-              rw [generalizedEulerian_succ]
-              grind
-            simp_all
-      simp_all
+    obtain ⟨hdeg, hnn, hsplits⟩ := ih
+    refine ⟨generalizedEulerian_natDegree c _, ?_, ?_⟩
+    · rintro (_ | k)
+      · simp
+      rw [coeff_generalizedEulerian_succ]
+      refine add_nonneg (mul_nonneg (by positivity) (hnn _)) ?_
+      by_cases hk : k ≤ n
+      · have hdiff : 0 ≤ (n : ℝ) - k := sub_nonneg.mpr (by exact_mod_cast hk)
+        exact mul_nonneg (by positivity) (hnn k)
+      · rw [coeff_eq_zero_of_natDegree_lt (by lia : (generalizedEulerian c n).natDegree < k)]
+        simp
+    · by_cases hn : n = 0
+      · exact Polynomial.Splits.of_natDegree_le_one (by rw [generalizedEulerian_natDegree, hn])
+      let f := generalizedEulerian c n
+      let a := (n : ℝ) + 1 / c
+      let g := C a * f + (1 - X) * f.derivative
+      have ha : (f.natDegree : ℝ) < a := by
+        unfold f a
+        rw [hdeg]
+        exact lt_add_of_pos_right _ (by positivity)
+      have hgf : StrictInterl g f :=
+        strictInterl_affine_derivative_of_nonnegCoeffs hsplits (by lia) hnn ha
+      have hroots := roots_nonpos_of_hasNonnegCoeffs hnn
+      have hshift := (strictInterl_iff_mul_X_of_roots_nonpos
+        (hgf.roots_le_of_right hroots) hroots).mp hgf
+      have heq : generalizedEulerian c (n + 1) = C 1 * f + C c * (X * g) := by
+        rw [generalizedEulerian_succ]
+        grind
+      rw [heq]
+      exact allComboRealRooted_of_strictInterl hshift 1 c
 
 theorem generalizedEulerian_splits (hc : 0 < c) (n : ℕ) :
     (generalizedEulerian c n).Splits :=

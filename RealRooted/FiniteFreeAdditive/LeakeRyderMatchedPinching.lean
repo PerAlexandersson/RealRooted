@@ -198,38 +198,29 @@ theorem largestRoot_pinching_difference_eq_of_isGreatest
   let P := finiteFreeAdditiveConvolution n p r
   have hRprops := convolution_pinching_difference_properties hh hhs hr hrs hrn hhn
     (show a + b < 2 * μ by linarith)
-  have hp : p ≠ 0 := mul_ne_zero (mul_ne_zero (X_sub_C_ne_zero a) (X_sub_C_ne_zero b)) hh.ne_zero
-  have hpdeg : p.natDegree = h.natDegree + 2 := by
-    dsimp [p]
-    rw [natDegree_mul (mul_ne_zero (X_sub_C_ne_zero a) (X_sub_C_ne_zero b)) hh.ne_zero,
-      natDegree_mul (X_sub_C_ne_zero a) (X_sub_C_ne_zero b), natDegree_X_sub_C,
-      natDegree_X_sub_C]
+  have root (x y : ℝ) :
+      let F := finiteFreeAdditiveConvolution n ((X - C x) * (X - C y) * h) r
+      F.eval (largestRoot F) = 0 := by
+    have hn := mul_ne_zero (X_sub_C_ne_zero x) (X_sub_C_ne_zero y)
+    have hd : ((X - C x) * (X - C y) * h).natDegree = h.natDegree + 2 := by
+      rw [natDegree_mul hn hh.ne_zero, natDegree_mul (X_sub_C_ne_zero x) (X_sub_C_ne_zero y),
+        natDegree_X_sub_C, natDegree_X_sub_C]
+      lia
+    have hs := splits_finiteFreeAdditiveConvolution n
+      (((Splits.X_sub_C x).mul (Splits.X_sub_C y)).mul hhs) hrs (hd.le.trans hhn) hrn.le
+    refine (isRoot_of_mem_roots (largestRoot_mem_roots hs ?_)).eq_zero
+    rw [natDegree_finiteFreeAdditiveConvolution_right_eq (hd.le.trans hhn)
+      (mul_ne_zero hn hh.ne_zero) hr hrn, hd]
     lia
-  have hPs : P.Splits := splits_finiteFreeAdditiveConvolution n
-    (((Splits.X_sub_C a).mul (Splits.X_sub_C b)).mul hhs) hrs (by rw [hpdeg]; lia) hrn.le
-  have hPdeg : 0 < P.natDegree := by
-    rw [natDegree_finiteFreeAdditiveConvolution_right_eq (by rw [hpdeg]; lia) hp hr hrn, hpdeg]
-    lia
-  have hqdeg : ((X - C μ) ^ 2 * h).natDegree = h.natDegree + 2 := by
-    rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero _)) hh.ne_zero,
-      natDegree_pow, natDegree_X_sub_C]
-    lia
-  have hQdeg : 0 < (Q μ).natDegree := by
-    rw [natDegree_finiteFreeAdditiveConvolution_right_eq (by rw [hqdeg]; exact hhn)
-      (mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) hh.ne_zero) hr hrn, hqdeg]
-    lia
-  have hQs : (Q μ).Splits := splits_finiteFreeAdditiveConvolution n
-    (((Splits.X_sub_C μ).pow 2).mul hhs) hrs (by rw [hqdeg]; exact hhn) hrn.le
   have htroot : largestRoot P ∈ (R μ).roots := by
     apply (mem_roots hRprops.1.ne_zero).mpr
+    have hP : P.eval (largestRoot P) = 0 := root a b
+    have hQ : (Q μ).eval (largestRoot P) = 0 := by
+      rw [← hmax.1.2]
+      simpa only [Q, sq] using root μ μ
     change (R μ).eval (largestRoot P) = 0
     dsimp only [R]
-    rw [finiteFreeAdditiveConvolution_sub_left, eval_sub,
-      (isRoot_of_mem_roots (largestRoot_mem_roots hPs hPdeg)).eq_zero]
-    have htQ : (Q μ).eval (largestRoot P) = 0 := by
-      rw [← hmax.1.2]
-      exact (isRoot_of_mem_roots (largestRoot_mem_roots hQs hQdeg)).eq_zero
-    rw [htQ, sub_self]
+    rw [finiteFreeAdditiveConvolution_sub_left, eval_sub, hP, hQ, sub_self]
   apply le_antisymm _ (le_largestRoot htroot)
   rcases hmax.1.1.2.eq_or_lt with heq | hlt
   · subst μ
@@ -238,26 +229,18 @@ theorem largestRoot_pinching_difference_eq_of_isGreatest
   · have htail : ∀ᶠ ν in 𝓝[>] μ, largestRoot (R ν) ≤ largestRoot (Q ν) := by
       filter_upwards [self_mem_nhdsWithin,
         nhdsWithin_le_nhds (eventually_lt_nhds hlt)] with ν hν hνb
-      have hle : largestRoot P ≤ largestRoot (Q ν) := by
-        calc
-          largestRoot P = largestRoot (Q μ) := hmax.1.2.symm
-          _ ≤ largestRoot (Q ν) := largestRoot_convolution_pinching_mono hh hhs hr hrs hrn hhn hν.le
-      have hstrict : largestRoot P < largestRoot (Q ν) := by
-        by_contra h
-        have hequal : largestRoot (Q ν) = largestRoot P := le_antisymm (le_of_not_gt h) hle
-        have hbad := hmax.2 ⟨⟨hμ.le.trans hν.le, hνb.le⟩, hequal⟩
-        exact (not_le_of_gt hν) hbad
+      have hmid := hμ.trans (show μ < ν from hν)
+      have hle : largestRoot P ≤ largestRoot (Q ν) :=
+        hmax.1.2.symm.trans_le (largestRoot_convolution_pinching_mono hh hhs hr hrs hrn hhn hν.le)
       exact (largestRoot_convolution_pinching_difference_lt hh hhs hr hrs hrn hhn
-        (by linarith [show μ < ν from hν]) hνb.le
-        (by linarith [show μ < ν from hν]) hstrict).le
-    have hRcont := continuousAt_largestRoot_convolution_pinching_difference hh hhs hr hrs hrn hhn
+        (by linarith) hνb.le (by linarith)
+        (hle.lt_of_ne fun e => (not_le_of_gt hν) (hmax.2 ⟨⟨hmid.le, hνb.le⟩, e.symm⟩))).le
+    have hR := continuousAt_largestRoot_convolution_pinching_difference hh hhs hr hrs hrn hhn
       (show a + b < 2 * μ by linarith)
-    have hQcont : ContinuousAt (fun ν => largestRoot (Q ν)) μ :=
+    have hQ : ContinuousAt (fun ν => largestRoot (Q ν)) μ :=
       (continuous_largestRoot_convolution_pinching hh.ne_zero hhs hr hrs hrn hhn).continuousAt
-    have hle := le_of_tendsto_of_tendsto
-      (hRcont.tendsto.mono_left (nhdsWithin_le_nhds : 𝓝[>] μ ≤ 𝓝 μ))
-      (hQcont.tendsto.mono_left (nhdsWithin_le_nhds : 𝓝[>] μ ≤ 𝓝 μ)) htail
-    exact hle.trans_eq hmax.1.2
+    exact (le_of_tendsto_of_tendsto (hR.tendsto.mono_left nhdsWithin_le_nhds)
+      (hQ.tendsto.mono_left nhdsWithin_le_nhds) htail).trans_eq hmax.1.2
 
 
 /-- **Matched pinching decomposition** (Leake--Ryder, Proposition 4.4).

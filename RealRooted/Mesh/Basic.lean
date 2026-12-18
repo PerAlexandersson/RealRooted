@@ -183,87 +183,43 @@ zero-aware root orientation.  See `iff_eq_zero_or_stablePencil` below for the
 paper's coefficient-sensitive proper-position orientation. -/
 theorem iff_interl_comp_sub {p : ℝ[X]} {α : ℝ} (hα : 0 < α) :
     p.MeshGE α ↔ RealRooted.Interl p (p.comp (X - C α)) := by
+  by_cases hp : p = 0
+  · simp [hp, MeshGE, hα.le, RealRooted.interl_zero_left]
+  have hq := (comp_shift_ne_zero_iff p α).2 hp
+  let rs := p.roots.sort (· ≤ ·)
+  have hrs : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort _ _
+  have hmap : (rs.map (· + α)).Pairwise (· ≤ ·) := by
+    rw [List.pairwise_map]
+    exact hrs.imp fun h => add_le_add h le_rfl
+  have hr : (↑rs : Multiset ℝ) = p.roots := Multiset.sort_eq _ _
+  have hm : (↑(rs.map (· + α)) : Multiset ℝ) = (p.comp (X - C α)).roots := by
+    change (↑rs : Multiset ℝ).map (· + α) = _
+    rw [hr, roots_shift_eq_map]
+  have shift (i) (hi : i < rs.length) :
+      (rs.map (· + α)).getD i 0 = rs.getD i 0 + α := by
+    simp [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hi]
   constructor
-  · intro hmesh
-    by_cases hp0 : p = 0
-    · simp [hp0, RealRooted.interl_zero_left]
-    have hp : p ≠ 0 ∧ p.Splits := ⟨hp0, hmesh.1⟩
-    let rs := p.roots.sort (· ≤ ·)
-    have hrs : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort p.roots (· ≤ ·)
-    have hmap : (rs.map (· + α)).Pairwise (· ≤ ·) := by
-      rw [List.pairwise_map]
-      exact hrs.imp_of_mem fun _ _ hab => by linarith
-    have hroots : (↑rs : Multiset ℝ) = p.roots := Multiset.sort_eq _ _
-    have hshift_roots : (↑(rs.map (· + α)) : Multiset ℝ) =
-        (p.comp (X - C α)).roots := by
-      change (↑rs : Multiset ℝ).map (· + α) = _
-      rw [hroots, roots_shift_eq_map]
-    have halt : RealRooted.ListAlternates rs (rs.map (· + α)) := by
-      apply RealRooted.listAlternates_of_getD_bounds
-      · simp
-      · intro i hi
-        have hi0 : i < rs.length := by lia
-        simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
-        rw [List.getElem?_eq_getElem hi0]
-        simp only [Option.map_some, Option.getD_some]
-        linarith
-      · intro i hi
-        have hgap := hmesh.2.2 i (by simpa [rs] using hi)
-        have hi0 : i < rs.length := by lia
-        simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
-        rw [List.getElem?_eq_getElem hi0, List.getElem?_eq_getElem hi]
-        simp only [Option.map_some, Option.getD_some]
-        simp only [List.getD_eq_getElem?_getD] at hgap
-        rw [List.getElem?_eq_getElem (by simpa [rs] using hi0),
-          List.getElem?_eq_getElem (by simpa [rs] using hi)] at hgap
-        simp only [Option.getD_some] at hgap
-        simpa [rs] using hgap
-    exact (show RealRooted.StrictInterl p (p.comp (X - C α)) from
-      ⟨hp, ⟨(comp_shift_ne_zero_iff p α).2 hp0, splits_comp_shift p hp.2 α⟩,
-        rs, rs.map (· + α), hrs, hmap, hroots, hshift_roots,
-        Or.inr ⟨by simp, halt⟩⟩).toInterl
-  · intro hinterl
-    refine ⟨?_, hα.le, ?_⟩
-    · by_cases hp0 : p = 0
-      · simp [hp0]
-      exact (hinterl.toStrictInterl_of_ne hp0
-        ((comp_shift_ne_zero_iff p α).2 hp0)).1.2
+  · intro h
+    refine Or.inr (Or.inr ⟨⟨hp, h.1⟩, ⟨hq, splits_comp_shift p h.1 α⟩, rs, rs.map (· + α),
+      hrs, hmap, hr, hm, Or.inr ⟨by simp, ?_⟩⟩)
+    apply RealRooted.listAlternates_of_getD_bounds _ _ (by simp)
     · intro i hi
-      by_cases hp0 : p = 0
-      · simp [hp0] at hi
-      have hstrict := hinterl.toStrictInterl_of_ne hp0
-        ((comp_shift_ne_zero_iff p α).2 hp0)
-      rcases hstrict with ⟨hp, hq, ss, rs, hss, hrs, hssroots, hrsroots, hshape⟩
-      have hss_len : ss.length = p.natDegree :=
-        hp.2.length_eq_natDegree_of_coe_eq_roots hssroots
-      have hrs_len : rs.length = (p.comp (X - C α)).natDegree :=
-        hq.2.length_eq_natDegree_of_coe_eq_roots hrsroots
-      have hdeg : (p.comp (X - C α)).natDegree = p.natDegree := by
-        rw [natDegree_comp_eq_of_mul_ne_zero (by simp [hp0])]
-        simp
-      obtain ⟨_, halt⟩ := hshape.resolve_left (by lia)
-      have hss_sort := sorted_root_list_eq hss hssroots
-      have hrs_eq_map : rs = ss.map (· + α) := by
-        have hmap_ss : (ss.map (· + α)).Pairwise (· ≤ ·) := by
-          rw [List.pairwise_map]
-          exact hss.imp_of_mem fun _ _ hab => by linarith
-        apply List.Perm.eq_of_pairwise' hrs hmap_ss
-        apply Multiset.coe_eq_coe.mp
-        change (↑rs : Multiset ℝ) = (↑ss : Multiset ℝ).map (· + α)
-        rw [hrsroots, roots_shift_eq_map, ← hssroots]
-      have hbounds := RealRooted.listAlternates_getD_bounds ss rs halt (by lia)
-      have hgap := hbounds.2 i (by simpa [hss_sort] using hi)
-      rw [hss_sort]
-      have hi0 : i < ss.length := by simpa [hss_sort] using (show i < _ by lia)
-      have hi1 : i + 1 < ss.length := by simpa [hss_sort] using hi
-      simp only [List.getD_eq_getElem?_getD]
-      rw [List.getElem?_eq_getElem hi0, List.getElem?_eq_getElem hi1]
-      simp only [Option.getD_some]
-      rw [hrs_eq_map] at hgap
-      simp only [List.getD_eq_getElem?_getD, List.getElem?_map] at hgap
-      rw [List.getElem?_eq_getElem hi0, List.getElem?_eq_getElem hi1] at hgap
-      simp only [Option.map_some, Option.getD_some] at hgap
-      exact hgap
+      rw [shift i hi]
+      exact le_add_of_nonneg_right hα.le
+    · intro i hi
+      rw [shift i (by lia)]
+      exact h.2.2 i hi
+  · intro h
+    obtain ⟨hp', _, ss, ts, hs, ht, hss, htt, shape⟩ := h.toStrictInterl_of_ne hp hq
+    have es : ss = rs := (sorted_root_list_eq hs hss).symm
+    have et := (sorted_root_list_eq ht htt).symm.trans (sorted_root_list_eq hmap hm)
+    subst ss ts
+    obtain ⟨hlen, halt⟩ := shape.resolve_left (by simp)
+    refine ⟨hp'.2, hα.le, ?_⟩
+    intro i hi
+    have hi' : i + 1 < rs.length := hi
+    have hg := (RealRooted.listAlternates_getD_bounds _ _ halt hlen).2 i hi'
+    rwa [shift i (by lia)] at hg
 
 /-- Translation of the variable does not change a mesh bound. -/
 theorem comp_X_add_C_iff (p : ℝ[X]) (α r : ℝ) :

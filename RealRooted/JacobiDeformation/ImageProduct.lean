@@ -468,80 +468,39 @@ theorem imageProduct_double_root_sign {m : ℕ} (t : Fin m → ℝ) (U V xi : �
         (derivative (∏ i : Fin m, (X - C (t i)))).eval (t a) *
         (derivative (∏ i : Fin m, (X - C (t i)))).eval (t b) < 0 := by
   classical
-  set c : Fin m → ℝ := fun i => U / t i + V / (1 - t i) with hc
-  set I : Finset (Fin m) := ((univ : Finset (Fin m)).erase a).erase b with hI
-  have hne0 : ∀ i : Fin m, t i ≠ 0 := fun i => ne_of_gt (ht0 i)
-  have hne1 : ∀ i : Fin m, (1 : ℝ) - t i ≠ 0 := fun i =>
-    (sub_pos.mpr (ht1 i)).ne'
-  have hca : c a = -xi := by
-    have h := image_coordinate_identity (r := t a) (z := t b) (s := t a)
-      (hne0 a) (hne1 a) hU hV
-    simp only [sub_self, zero_mul, mul_zero] at h
-    simp only [hc]
-    linarith
-  have hcb : c b = -xi := by
-    have h := image_coordinate_identity (r := t a) (z := t b) (s := t b)
-      (hne0 b) (hne1 b) hU hV
-    simp only [sub_self, mul_zero] at h
-    simp only [hc]
-    linarith
-  have hbmem : b ∈ (univ : Finset (Fin m)).erase a :=
-    Finset.mem_erase.mpr ⟨hab.symm, mem_univ b⟩
-  have hamem : a ∈ (univ : Finset (Fin m)).erase b :=
-    Finset.mem_erase.mpr ⟨hab, mem_univ a⟩
-  have himage : imageProduct U V t = ∏ i : Fin m, (X + C (c i)) := by
-    simpa [c, imageValue] using imageProduct_eq_prod_imageValue U V t
-  have hf : (∏ i : Fin m, (X + C (c i))) =
-      (X - C xi) ^ 2 * ∏ i ∈ I, (X + C (c i)) := by
-    rw [← Finset.mul_prod_erase (univ : Finset (Fin m)) (fun i => X + C (c i))
-      (mem_univ a), ← Finset.mul_prod_erase ((univ : Finset (Fin m)).erase a)
-      (fun i => X + C (c i)) hbmem, hca, hcb, hI]
-    rw [map_neg, ← sub_eq_add_neg]
-    ring
-  have hf2 : (derivative (derivative (∏ i : Fin m, (X + C (c i))))).eval xi =
-      2 * ∏ i ∈ I, (xi + c i) := by
-    rw [hf, eval_derivative_derivative_sq_mul, eval_prod]
-    simp
-  have hqa : (derivative (∏ i : Fin m, (X - C (t i)))).eval (t a) =
-      (t a - t b) * ∏ i ∈ I, (t a - t i) := by
-    rw [eval_derivative_prod_X_sub_C, hI,
-      ← Finset.mul_prod_erase ((univ : Finset (Fin m)).erase a) (fun i => t a - t i) hbmem]
-  have hqb : (derivative (∏ i : Fin m, (X - C (t i)))).eval (t b) =
-      (t b - t a) * ∏ i ∈ I, (t b - t i) := by
-    rw [eval_derivative_prod_X_sub_C, hI, Finset.erase_right_comm,
-      ← Finset.mul_prod_erase ((univ : Finset (Fin m)).erase b) (fun i => t b - t i) hamem]
+  let c := fun i => imageValue U V (t i)
+  let I := ((univ : Finset (Fin m)).erase a).erase b
+  let w := fun i => -xi / (t i * (1 - t i))
+  have hc (i) : xi + c i = w i * ((t a - t i) * (t b - t i)) :=
+    image_coordinate_identity (ht0 i).ne' (sub_pos.mpr (ht1 i)).ne' hU hV
+  have ha : c a = -xi := by simpa [eq_neg_iff_add_eq_zero, add_comm] using hc a
+  have hb : c b = -xi := by simpa [eq_neg_iff_add_eq_zero, add_comm] using hc b
+  have hba : b ∈ (univ : Finset (Fin m)).erase a := mem_erase.mpr ⟨hab.symm, mem_univ b⟩
+  have hab' : a ∈ (univ : Finset (Fin m)).erase b := mem_erase.mpr ⟨hab, mem_univ a⟩
+  have hf : imageProduct U V t = (X - C xi) ^ 2 * ∏ i ∈ I, (X + C (c i)) := by
+    rw [imageProduct_eq_prod_imageValue]
+    change (∏ i : Fin m, (X + C (c i))) = _
+    rw [← mul_prod_erase _ (fun i => X + C (c i)) (mem_univ a),
+      ← mul_prod_erase _ (fun i => X + C (c i)) hba, ha, hb, map_neg, ← sub_eq_add_neg,
+      ← mul_assoc, sq]
+  have hw : 0 < ∏ i ∈ I, w i :=
+    prod_pos fun i _ => div_pos (neg_pos.mpr hxi) (mul_pos (ht0 i) (sub_pos.mpr (ht1 i)))
+  have hp (j) (hj : j ∉ I) : (∏ i ∈ I, (t j - t i)) ≠ 0 :=
+    prod_ne_zero_iff.mpr fun i hi => sub_ne_zero_of_ne fun e => hj (hinj e ▸ hi)
+  have hpa := hp a (by simp [I, hab])
+  have hpb := hp b (by simp [I])
+  have ht := sub_ne_zero_of_ne (hinj.ne hab)
+  have hpos : 0 < 2 * (∏ i ∈ I, w i) * (t a - t b) ^ 2 *
+      (∏ i ∈ I, (t a - t i)) ^ 2 * (∏ i ∈ I, (t b - t i)) ^ 2 := by positivity
   have hprod : (∏ i ∈ I, (xi + c i)) =
-      (∏ i ∈ I, (-xi / (t i * (1 - t i)))) *
-        ((∏ i ∈ I, (t a - t i)) * ∏ i ∈ I, (t b - t i)) := by
-    have hcongr : ∀ i ∈ I, xi + c i =
-        (-xi / (t i * (1 - t i))) * ((t a - t i) * (t b - t i)) :=
-      fun i _ => image_coordinate_identity (hne0 i) (hne1 i) hU hV
-    rw [Finset.prod_congr rfl hcongr, Finset.prod_mul_distrib, Finset.prod_mul_distrib]
-  have hW : 0 < ∏ i ∈ I, (-xi / (t i * (1 - t i))) := by
-    refine Finset.prod_pos ?_
-    intro i _
-    have hden : 0 < t i * (1 - t i) :=
-      mul_pos (ht0 i) (sub_pos.mpr (ht1 i))
-    exact div_pos (by linarith) hden
-  have hPa : (∏ i ∈ I, (t a - t i)) ≠ 0 := by
-    refine Finset.prod_ne_zero_iff.mpr ?_
-    intro i hi
-    have hia : i ≠ a := (Finset.mem_erase.mp (Finset.mem_erase.mp (hI ▸ hi)).2).1
-    exact sub_ne_zero_of_ne fun h => hia (hinj h.symm)
-  have hPb : (∏ i ∈ I, (t b - t i)) ≠ 0 := by
-    refine Finset.prod_ne_zero_iff.mpr ?_
-    intro i hi
-    have hib : i ≠ b := (Finset.mem_erase.mp (hI ▸ hi)).1
-    exact sub_ne_zero_of_ne fun h => hib (hinj h.symm)
-  have htab : t a - t b ≠ 0 := sub_ne_zero_of_ne fun h => hab (hinj h)
-  rw [himage, hqa, hqb, hf2, hprod]
-  have hsq1 : 0 < (t a - t b) ^ 2 := by positivity
-  have hsq2 : 0 < (∏ i ∈ I, (t a - t i)) ^ 2 := by positivity
-  have hsq3 : 0 < (∏ i ∈ I, (t b - t i)) ^ 2 := by positivity
-  have hkey : 0 < 2 * (∏ i ∈ I, (-xi / (t i * (1 - t i)))) * (t a - t b) ^ 2 *
-      (∏ i ∈ I, (t a - t i)) ^ 2 * (∏ i ∈ I, (t b - t i)) ^ 2 := by
-    positivity
-  linarith [hkey]
+      (∏ i ∈ I, w i) * ((∏ i ∈ I, (t a - t i)) * ∏ i ∈ I, (t b - t i)) := by
+    rw [prod_congr rfl (fun i _ => hc i), prod_mul_distrib, prod_mul_distrib]
+  rw [hf, eval_derivative_derivative_sq_mul, eval_prod, eval_derivative_prod_X_sub_C,
+    eval_derivative_prod_X_sub_C, ← mul_prod_erase _ (fun i => t a - t i) hba,
+    ← mul_prod_erase _ (fun i => t b - t i) hab', erase_right_comm (a := b) (b := a)]
+  simp only [eval_add, eval_X, eval_C]
+  rw [hprod]
+  linarith
 
 /-- The two-node double-root sign, retaining the empty remaining product. -/
 theorem imageProduct_double_root_sign_two_nodes (t : Fin 2 → ℝ) (U V xi : ℝ)

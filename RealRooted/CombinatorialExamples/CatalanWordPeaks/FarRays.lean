@@ -109,77 +109,52 @@ private theorem farRay_prefactor_norm_le {d s : ℝ} {n : ℕ} (hd : 0 < d) (hD 
   have hzr : 0 < z.re := nearPoint_re_pos hd
   have hwr : w.re < 0 := farPoint_re_neg hd
   have hwi : 0 < w.im := farPoint_im_pos hd hD
-  have hz : z ≠ 0 := by
-    intro h
-    simp [h] at hzr
-  have hw : w ≠ 0 := by
-    intro h
-    simp [h] at hwr
-  have hzc : conj z ≠ 0 := fun h => hz (by simpa using congrArg (fun u : ℂ => conj u) h)
-  have hwc : conj w ≠ 0 := fun h => hw (by simpa using congrArg (fun u : ℂ => conj u) h)
+  have hz : z ≠ 0 := Complex.ne_zero_of_re_pos hzr
+  have hw : w ≠ 0 := fun h => by simp [h] at hwr
   have hwz : w ≠ z := fun h => by rw [h] at hwr; linarith
   have hwzc : w ≠ conj z := fun h => by rw [h, Complex.conj_re] at hwr; linarith
-  have hwwc : w ≠ conj w := fun h =>
-    by have he := congrArg Complex.im h; rw [Complex.conj_im] at he; linarith
+  have hwwc : w ≠ conj w := fun h => by
+    have he := congrArg Complex.im h
+    rw [Complex.conj_im] at he
+    linarith
   have hc : 0 < scale d := scale_pos hd
   have hcw : c - w ≠ 0 := by
     intro h
-    have he := congrArg Complex.re (sub_eq_zero.mp h)
-    change scale d = w.re at he
+    have he : scale d = w.re := congrArg Complex.re (sub_eq_zero.mp h)
     linarith
-  have hL : 0 ≤ L := by dsimp [L]; positivity
+  have hL : 0 ≤ L := by unfold L; positivity
   have hdirect : ‖w / (w - z)‖ ≤ L := by
-    refine (far_to_near_bound hd hD).trans ?_
-    change 1 + 1 / (2 * d) ≤ 1 + (n : ℝ) / 4
-    apply add_le_add le_rfl
+    refine (far_to_near_bound hd hD).trans (add_le_add le_rfl ?_)
     apply (div_le_iff₀ (by positivity : 0 < 2 * d)).2
     nlinarith
-  have hA : ‖cutFactor z x‖ ≤ ‖cutFactor z w‖ * (1 + L * s / 2) :=
-    (norm_cutFactor_radial hz hwz hs hL hdirect).trans
-      (mul_le_mul_of_nonneg_left (sqrt_affine_le hs hL) (norm_nonneg _))
-  have hB : ‖cutFactor (conj z) x‖ ≤ ‖cutFactor (conj z) w‖ * Real.sqrt (1 + s) := by
-    simpa only [one_mul] using
-      norm_cutFactor_radial hzc hwzc hs zero_le_one (opposite_cross_bounds hd hD).2
-  have hC : ‖cutFactor (conj w) x‖ ≤ ‖cutFactor (conj w) w‖ * Real.sqrt (1 + s) := by
-    simpa only [one_mul] using norm_cutFactor_radial hwc hwwc hs zero_le_one
-      (far_conjugate_bound hd hD)
-  have hprod :
-      ‖cutFactor z x‖ * ‖cutFactor (conj z) x‖ * ‖cutFactor (conj w) x‖ ≤
-        (‖cutFactor z w‖ * ‖cutFactor (conj z) w‖ * ‖cutFactor (conj w) w‖) *
-          (1 + L * s / 2) * (1 + s) := calc
-    _ ≤ (‖cutFactor z w‖ * (1 + L * s / 2)) *
-          (‖cutFactor (conj z) w‖ * Real.sqrt (1 + s)) *
-          (‖cutFactor (conj w) w‖ * Real.sqrt (1 + s)) := by gcongr
-    _ = (‖cutFactor z w‖ * ‖cutFactor (conj z) w‖ * ‖cutFactor (conj w) w‖) *
-        (1 + L * s / 2) * Real.sqrt (1 + s) ^ 2 := by ring
-    _ = _ := by rw [Real.sq_sqrt (by positivity)]
+  have hA := (norm_cutFactor_radial hz hwz hs hL hdirect).trans
+    (mul_le_mul_of_nonneg_left (sqrt_affine_le hs hL) (norm_nonneg _))
+  have hzc : conj z ≠ 0 := fun h => hz (by simpa using congrArg (fun u : ℂ => conj u) h)
+  have hwc : conj w ≠ 0 := fun h => hw (by simpa using congrArg (fun u : ℂ => conj u) h)
+  have hB := norm_cutFactor_radial hzc hwzc hs zero_le_one (opposite_cross_bounds hd hD).2
+  have hC := norm_cutFactor_radial hwc hwwc hs zero_le_one (far_conjugate_bound hd hD)
   have hx : ‖x‖ = ‖w‖ * (1 + s) := by
     rw [show x = w * ((1 + s : ℝ) : ℂ) by dsimp [x]; push_cast; rfl, norm_mul,
       Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   have hdist : ‖c - w‖ ≤ ‖c - x‖ := real_sub_norm_radial_le hc.le hwr.le hs
-  have hden : 0 < 2 * ‖w‖ * ‖c - w‖ :=
-    mul_pos (mul_pos (by norm_num) (norm_pos_iff.mpr hw)) (norm_pos_iff.mpr hcw)
-  have hden' : 0 < 2 * ‖x‖ * ‖c - x‖ := by
-    rw [hx]
-    exact mul_pos (mul_pos (by norm_num)
-      (mul_pos (norm_pos_iff.mpr hw) (by positivity))) ((norm_pos_iff.mpr hcw).trans_le hdist)
+  have hw' := norm_pos_iff.mpr hw
+  have hc' := norm_pos_iff.mpr hcw
   change ‖rayPrefactor d 1 x‖ ≤ ‖rayPrefactor d 1 w‖ * (1 + L * s / 2)
-  simp only [rayPrefactor_far_form, norm_div, norm_neg, norm_mul, Complex.norm_two]
+  simp only [rayPrefactor_far_form, norm_div, norm_neg, norm_mul, Complex.norm_two, hx]
   calc
-    _ ≤ (‖cutFactor z w‖ * ‖cutFactor (conj z) w‖ * ‖cutFactor (conj w) w‖) *
-        (1 + L * s / 2) * (1 + s) / (2 * ‖x‖ * ‖c - x‖) :=
-      div_le_div_of_nonneg_right hprod hden'.le
-    _ ≤ (‖cutFactor z w‖ * ‖cutFactor (conj z) w‖ * ‖cutFactor (conj w) w‖) *
-        (1 + L * s / 2) * (1 + s) / (2 * ‖x‖ * ‖c - w‖) := by
-      apply div_le_div_of_nonneg_left (by positivity) _ (by gcongr)
-      rw [hx]
-      positivity
+    _ ≤ (‖cutFactor z w‖ * (1 + L * s / 2)) *
+        (‖cutFactor (conj z) w‖ * Real.sqrt (1 + 1 * s)) *
+        (‖cutFactor (conj w) w‖ * Real.sqrt (1 + 1 * s)) /
+        (2 * (‖w‖ * (1 + s)) * ‖c - w‖) :=
+      div_le_div₀ (by positivity) (by gcongr) (by positivity) (by gcongr)
+    _ = (‖cutFactor z w‖ * ‖cutFactor (conj z) w‖ * ‖cutFactor (conj w) w‖) *
+        (1 + L * s / 2) * Real.sqrt (1 + s) ^ 2 /
+        (2 * (‖w‖ * (1 + s)) * ‖c - w‖) := by rw [one_mul]; ring
     _ = _ := by
+      rw [Real.sq_sqrt (by positivity)]
       change _ = (‖cutFactor z w‖ * ‖cutFactor (conj z) w‖ * ‖cutFactor (conj w) w‖) /
         (2 * ‖w‖ * ‖c - w‖) * (1 + L * s / 2)
-      rw [hx]
-      field_simp [(norm_pos_iff.mpr hw).ne', (norm_pos_iff.mpr hcw).ne',
-        (show 1 + s ≠ 0 by positivity)]
+      field_simp
 
 private theorem rayPrefactor_conjFar_form (d : ℝ) (x : ℂ) :
     rayPrefactor d 2 x =

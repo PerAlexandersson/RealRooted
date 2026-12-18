@@ -866,84 +866,42 @@ theorem shiftedJacobi_degree_add_one_beta_sub_one (n : ℕ) (α β : ℝ) :
           shiftedJacobi n α β =
       C ((n + 1 : ℕ) : ℝ) * shiftedJacobi (n + 1) α (β - 1) := by
   let f := shiftedJacobi n α β
-  let g := shiftedJacobi (n + 1) α (β - 1)
   have hform :
-      X * (1 - X) * f.derivative +
-          (C (n + α + 1) - C (n + α + β + 1) * X) * f =
+      X * (1 - X) * f.derivative + (C (n + α + 1) - C (n + α + β + 1) * X) * f =
         X * f.derivative - X * (X * f.derivative) +
-          C (n + α + 1) * f - C (n + α + β + 1) * (X * f) := by
-    ring
-  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-  intro k
+          C (n + α + 1) * f - C (n + α + β + 1) * (X * f) := by ring
+  ext k
   rw [hform]
   cases k with
   | zero =>
-      simp only [coeff_add, coeff_sub, coeff_X_mul_zero, coeff_C_mul]
-      dsimp only [f, g]
-      rw [coeff_shiftedJacobi, ite_eq_left (Nat.zero_le n),
-        coeff_shiftedJacobi, ite_eq_left (Nat.zero_le (n + 1))]
-      norm_num only [Nat.cast_zero, pow_zero, Ring.choose_zero_right, mul_one,
-        Nat.sub_zero, Nat.zero_add, Nat.cast_add, Nat.cast_one]
-      have hchoose := succ_mul_choose_succ (n + α) n
-      convert hchoose.symm using 1 <;> ring_nf
+    simp only [coeff_add, coeff_sub, coeff_X_mul_zero, coeff_C_mul, f, coeff_shiftedJacobi,
+      Nat.zero_le, ite_true, Nat.cast_zero, pow_zero, Ring.choose_zero_right, mul_one,
+      Nat.sub_zero, Nat.cast_add, Nat.cast_one]
+    convert (succ_mul_choose_succ (n + α) n).symm using 1 <;> ring_nf
   | succ k =>
-      simp only [coeff_sub, coeff_add, coeff_X_mul, coeff_C_mul,
-        coeff_derivative, coeff_X_mul_derivative]
-      push_cast
-      dsimp only [f, g]
-      by_cases hk : k + 1 ≤ n
-      · rw [coeff_shiftedJacobi, ite_eq_left hk, coeff_shiftedJacobi,
-          ite_eq_left (by lia : k ≤ n), coeff_shiftedJacobi,
-          ite_eq_left (by lia : k + 1 ≤ n + 1)]
-        have hfirst := succ_mul_ringChoose_same (n + α) (n - (k + 1))
-        have hsecond := succ_mul_choose_succ_add (n + α + β) k
-        have hpascal := Ring.choose_succ_succ (n + α) (n - (k + 1))
-        rw [show n - (k + 1) + 1 = n - k by lia, Nat.cast_sub hk] at hfirst
-        norm_num only [Nat.cast_add, Nat.cast_one, pow_succ] at hfirst hsecond ⊢
-        have htop : (n : ℝ) + 1 + α = n + α + 1 := by ring
-        have hsecondTop :
-            (n : ℝ) + α + 1 + (β - 1) + (k + 1) =
-              n + α + β + (k + 1) := by ring
-        rw [htop, hsecondTop]
-        rw [show n + 1 - (k + 1) = n - (k + 1) + 1 by lia,
-          hpascal]
-        rw [show n - (k + 1) + 1 = n - k by lia]
-        have hfirst' :
-            ((n : ℝ) - k) * Ring.choose (n + α) (n - k) =
-              (α + k + 1) * Ring.choose (n + α) (n - (k + 1)) := by
-          convert hfirst using 1 <;> ring
-        have hsecond' :
-            (k + 1 : ℝ) * Ring.choose (n + α + β + (k + 1)) (k + 1) =
-              (n + α + β + k + 1) *
-                Ring.choose (n + α + β + k) k := by
-          convert hsecond using 1
-          · ring_nf
-        have hfirstScaled := congrArg
-          (((-1 : ℝ) ^ k *
-            Ring.choose (n + α + β + (k + 1)) (k + 1)) * ·) hfirst'
-        have hsecondScaled := congrArg
-          (((-1 : ℝ) ^ k * Ring.choose (n + α) (n - k)) * ·) hsecond'
-        ring_nf at hfirstScaled hsecondScaled ⊢
-        linarith
-      · by_cases hboundary : k + 1 = n + 1
-        · have hkEq : k = n := by lia
-          subst k
-          rw [coeff_shiftedJacobi, ite_eq_right (by lia : ¬n + 1 ≤ n),
-            coeff_shiftedJacobi, ite_eq_left le_rfl, coeff_shiftedJacobi,
-            ite_eq_left le_rfl]
-          have hchoose := succ_mul_choose_succ_add (n + α + β) n
-          norm_num only [Nat.cast_add, Nat.cast_one, Nat.sub_self,
-            Ring.choose_zero_right, pow_succ, zero_mul, add_zero]
-          have htop :
-              (n : ℝ) + 1 + α + (β - 1) + (n + 1) =
-                n + α + β + n + 1 := by ring
-          rw [htop]
-          linear_combination ((-1 : ℝ) ^ n) * hchoose
-        · have hlarge : n + 1 < k + 1 := by lia
-          rw [coeff_shiftedJacobi, ite_eq_right (by lia : ¬k + 1 ≤ n),
-            coeff_shiftedJacobi, ite_eq_right (by lia : ¬k ≤ n),
-            coeff_shiftedJacobi, ite_eq_right (by lia : ¬k + 1 ≤ n + 1)]
-          ring
+    simp only [coeff_sub, coeff_add, coeff_X_mul, coeff_C_mul, coeff_derivative,
+      coeff_X_mul_derivative, f, coeff_shiftedJacobi]
+    push_cast
+    obtain hk | rfl | hk := lt_trichotomy k n
+    · have hfirst := succ_mul_ringChoose_same (n + α) (n - (k + 1))
+      have hsecond := succ_mul_choose_succ_add (n + α + β) k
+      have hpascal := Ring.choose_succ_succ (n + α) (n - (k + 1))
+      rw [show n - (k + 1) + 1 = n - k by lia, Nat.cast_sub hk] at hfirst
+      push_cast at hfirst
+      rw [show n - (k + 1) + 1 = n - k by lia] at hpascal
+      rw [ite_eq_left (show k + 1 ≤ n from hk), ite_eq_left hk.le,
+        ite_eq_left hk.le, pow_succ,
+        show (n : ℝ) + 1 + α = n + α + 1 by ring,
+        show (n : ℝ) + α + 1 + (β - 1) + (k + 1) = n + α + β + (k + 1) by ring,
+        hpascal, ← add_assoc (↑n + α + β) (↑k) 1]
+      linear_combination
+        (-1 : ℝ) ^ k * Ring.choose (n + α + β + k + 1) (k + 1) * hfirst +
+        (-1 : ℝ) ^ k * Ring.choose (n + α) (n - k) * hsecond
+    · rw [ite_eq_right (by lia : ¬k + 1 ≤ k), ite_eq_left le_rfl, ite_eq_left le_rfl,
+        show (k : ℝ) + 1 + α + (β - 1) + (k + 1) = k + α + β + k + 1 by ring]
+      simp only [Nat.sub_self, Ring.choose_zero_right, pow_succ]
+      linear_combination ((-1 : ℝ) ^ k) * succ_mul_choose_succ_add (k + α + β) k
+    · simp [ite_eq_right hk.not_ge, show ¬k + 1 ≤ n by lia]
 
 private lemma coeff_shiftedJacobi_succ_degree
     (n k : ℕ) (α β : ℝ) (hk : k ≤ n) :

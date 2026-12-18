@@ -177,77 +177,33 @@ private theorem rootwiseLE_monomial_forall₂
     RootwiseLE
       (T (rootPolynomial ((xs : Multiset ℝ) + fixed)))
       (T (rootPolynomial ((ys : Multiset ℝ) + fixed))) := by
-  revert fixed hfixed htotal hxs hys
-  induction hxy with
-  | nil =>
-      intro fixed hfixed htotal hxs hys
-      exact RootwiseLE.refl _
+  induction hxy generalizing fixed with
+  | nil => exact RootwiseLE.refl _
   | cons hxy htail ih =>
-      rename_i u v as bs
-      intro fixed hfixed htotal hxs hys
-      let s : Multiset ℝ := (as : Multiset ℝ) + fixed
-      have has : ∀ z ∈ as, z ≤ 0 := by
-        intro z hz
-        exact hxs z (List.mem_cons_of_mem u hz)
-      have hbs : ∀ z ∈ bs, z ≤ 0 := by
-        intro z hz
-        exact hys z (List.mem_cons_of_mem v hz)
-      have hs : ∀ z ∈ s, z ≤ 0 := by
-        intro z hz
-        rcases Multiset.mem_add.mp hz with hz | hz
-        · exact has z (Multiset.mem_coe.mp hz)
-        · exact hfixed z hz
-      have hu : ∀ z ∈ u ::ₘ s, z ≤ 0 := by
-        intro z hz
-        simp only [Multiset.mem_cons] at hz
-        rcases hz with rfl | hz
-        · exact hxs z (by simp)
-        · exact hs z hz
-      have hv : ∀ z ∈ v ::ₘ s, z ≤ 0 := by
-        intro z hz
-        simp only [Multiset.mem_cons] at hz
-        rcases hz with rfl | hz
-        · exact hys z (by simp)
-        · exact hs z hz
-      have hdeg_u : (rootPolynomial (u ::ₘ s)).natDegree = D := by
-        rw [natDegree_rootPolynomial]
-        simpa [s, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
-      have hdeg_v : (rootPolynomial (v ::ₘ s)).natDegree = D := by
-        rw [natDegree_rootPolynomial]
-        simpa [s, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
-      have hstep := hTpres hdeg_u hdeg_v
-        (hasNonnegCoeffs_rootPolynomial_of_nonpos _ hu)
-        (hasNonnegCoeffs_rootPolynomial_of_nonpos _ hv)
-        (strictInterl_rootPolynomial_cons_move s hxy)
-      have hstep' : RootwiseLE
-          (T (rootPolynomial (u ::ₘ s)))
-          (T (rootPolynomial (v ::ₘ s))) :=
-        RootwiseLE.of_strictInterl_sameDegree hstep
-          ((hTdegree hdeg_u).trans (hTdegree hdeg_v).symm)
-      have hfixed' : ∀ z ∈ v ::ₘ fixed, z ≤ 0 := by
-        intro z hz
-        simp only [Multiset.mem_cons] at hz
-        rcases hz with rfl | hz
-        · exact hys z (by simp)
-        · exact hfixed z hz
-      have htotal' : as.length + (v ::ₘ fixed).card = D := by
-        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
-      have htail' := ih (v ::ₘ fixed) hfixed' htotal' has hbs
-      have hu_eq : (↑(u :: as) : Multiset ℝ) + fixed = u ::ₘ s := by
-        change (u ::ₘ (↑as : Multiset ℝ)) + fixed =
-          u ::ₘ ((↑as : Multiset ℝ) + fixed)
-        exact Multiset.cons_add u (↑as : Multiset ℝ) fixed
-      have hv_eq : (↑(v :: bs) : Multiset ℝ) + fixed =
-          (↑bs : Multiset ℝ) + (v ::ₘ fixed) := by
-        change (v ::ₘ (↑bs : Multiset ℝ)) + fixed =
-          (↑bs : Multiset ℝ) + (v ::ₘ fixed)
-        ext z
-        by_cases hz : z = v
-        · simp [Multiset.count_add, hz, add_comm, add_left_comm, add_assoc]
-        · simp [Multiset.count_add, hz, Ne.symm hz, add_comm]
-      rw [hu_eq, hv_eq]
-      apply hstep'.trans
-      simpa [s, add_comm, add_left_comm, add_assoc] using htail'
+    rename_i u v as bs
+    obtain ⟨hu, has⟩ := List.forall_mem_cons.mp hxs
+    obtain ⟨hv, hbs⟩ := List.forall_mem_cons.mp hys
+    let s : Multiset ℝ := (as : Multiset ℝ) + fixed
+    have hs : ∀ z ∈ s, z ≤ 0 := by
+      intro z hz
+      exact (Multiset.mem_add.mp hz).elim (fun h => has z (Multiset.mem_coe.mp h)) (hfixed z)
+    have hdeg (x : ℝ) : (rootPolynomial (x ::ₘ s)).natDegree = D := by
+      rw [natDegree_rootPolynomial]
+      simpa [s, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
+    have hnn (x : ℝ) (hx : x ≤ 0) : HasNonnegCoeffs (rootPolynomial (x ::ₘ s)) :=
+      hasNonnegCoeffs_rootPolynomial_of_nonpos _ (Multiset.forall_mem_cons.mpr ⟨hx, hs⟩)
+    have hstep := hTpres (hdeg u) (hdeg v) (hnn u hu) (hnn v hv)
+      (strictInterl_rootPolynomial_cons_move s hxy)
+    have hle := RootwiseLE.of_strictInterl_sameDegree hstep
+      ((hTdegree (hdeg u)).trans (hTdegree (hdeg v)).symm)
+    have htotal' : as.length + (v ::ₘ fixed).card = D := by
+      simp only [List.length_cons] at htotal
+      rw [Multiset.card_cons]
+      lia
+    have htail' := ih (v ::ₘ fixed) (Multiset.forall_mem_cons.mpr ⟨hv, hfixed⟩) htotal' has hbs
+    rw [← Multiset.cons_coe, ← Multiset.cons_coe, Multiset.cons_add, Multiset.cons_add]
+    apply hle.trans
+    simpa only [s, Multiset.add_cons] using htail'
 
 /-- A monomial-chain operator preserves ordered output roots for an indexed
 one-root move; nonnegative coefficients are derived from nonpositive roots. -/
