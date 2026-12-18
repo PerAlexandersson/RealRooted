@@ -148,89 +148,35 @@ theorem hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable
     (hshape : even.natDegree = odd.natDegree + 1 ∨
       even.natDegree = odd.natDegree) :
     (hurwitz (oddEvenPolynomial odd even).coeff).IsTotallyNonneg := by
+  have h0 : 0 < odd.coeff 0 ∧ 0 < even.coeff 0 := hshape.elim
+    (h.coeff_zero_pos_parts_of_evenShape hodd heven) (h.coeff_zero_pos_parts_of_oddShape hodd heven)
+  refine IsTotallyNonneg.hurwitz_oddEvenPolynomial_of_routhReduced_of_pos ?_ h0.1 h0.2
   rcases hshape with hevenShape | hoddShape
-  · obtain ⟨hodd0, heven0⟩ :=
-      h.coeff_zero_pos_parts_of_evenShape hodd heven hevenShape
-    obtain ⟨hredStrictInterl, hrednn⟩ :=
+  · obtain ⟨hredSI, hrednn⟩ :=
       h.strictInterl_routhReducedOddPart_of_evenShape hodd heven hevenShape
-    have hredPos : HasPosLeadingCoeff
-        (routhReducedOddPart (routhCoefficient odd even) odd even) :=
-      HasNonnegCoeffs.pos_leadingCoeff hrednn hredStrictInterl.1.1
-    have hredStable :=
-      h.routhReducedPolynomial_of_evenShape hodd heven hevenShape
-    have hredShape : odd.natDegree =
-        (routhReducedOddPart
-          (routhCoefficient odd even) odd even).natDegree := by
-      rw [natDegree_routhReducedOddPart_of_evenShape _ hevenShape]
-    have htail :=
-      hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable
-        hredStable hredPos hodd (Or.inr hredShape)
-    exact htail.hurwitz_oddEvenPolynomial_of_routhReduced_of_pos hodd0 heven0
-  · obtain ⟨hodd0, heven0⟩ :=
-      h.coeff_zero_pos_parts_of_oddShape hodd heven hoddShape
-    by_cases hdegreeZero : odd.natDegree = 0
-    · have hevenDegreeZero : even.natDegree = 0 :=
-        hoddShape.trans hdegreeZero
-      have hredZero :
-          routhReducedOddPart (routhCoefficient odd even) odd even = 0 := by
-        ext n
-        rw [coeff_routhReducedOddPart]
-        have hoddCoeff : odd.coeff (n + 1) = 0 :=
-          Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
-        have hevenCoeff : even.coeff (n + 1) = 0 :=
-          Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
-        rw [hoddCoeff, hevenCoeff]
-        simp
-      have hoddC := Polynomial.eq_C_of_natDegree_eq_zero hdegreeZero
-      have hredPolynomial :
-          routhReducedPolynomial (routhCoefficient odd even) odd even =
-            Polynomial.C (odd.coeff 0) := by
-        rw [routhReducedPolynomial, hredZero, oddEvenPolynomial, hoddC]
-        simp
-      have htail :
-          (hurwitz
-            (routhReducedPolynomial
-              (routhCoefficient odd even) odd even).coeff).IsTotallyNonneg := by
-        rw [hredPolynomial]
-        exact hurwitz_C_isTotallyNonneg _ hodd0.le
-      exact htail.hurwitz_oddEvenPolynomial_of_routhReduced_of_pos
-        hodd0 heven0
-    · have hdegreePos : 0 < odd.natDegree :=
-        Nat.pos_of_ne_zero hdegreeZero
-      obtain ⟨hredStrictInterl, hrednn⟩ :=
-        h.strictInterl_routhReducedOddPart_of_oddShape
-          hodd heven hoddShape hdegreePos
-      have hredPos : HasPosLeadingCoeff
-          (routhReducedOddPart (routhCoefficient odd even) odd even) :=
-        HasNonnegCoeffs.pos_leadingCoeff
-          hrednn hredStrictInterl.1.1
-      have hredStable :=
-        h.routhReducedPolynomial_of_oddShape hodd heven hoddShape
-      have hredShape :=
-        h.natDegree_routhReducedOddPart_add_one_of_oddShape
-          hodd heven hoddShape hdegreePos
-      have htail :=
-        hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable
-          hredStable hredPos hodd (Or.inl hredShape.symm)
-      exact htail.hurwitz_oddEvenPolynomial_of_routhReduced_of_pos
-        hodd0 heven0
+    exact hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable
+      (h.routhReducedPolynomial_of_evenShape hodd heven hevenShape)
+      (hrednn.pos_leadingCoeff hredSI.1.1) hodd
+      (Or.inr (natDegree_routhReducedOddPart_of_evenShape _ hevenShape).symm)
+  by_cases hdegreeZero : odd.natDegree = 0
+  · have hred : routhReducedOddPart (routhCoefficient odd even) odd even = 0 := by
+      ext n
+      simp [coeff_eq_zero_of_natDegree_lt, hoddShape, hdegreeZero]
+    rw [routhReducedPolynomial, hred, oddEvenPolynomial, eq_C_of_natDegree_eq_zero hdegreeZero]
+    simpa using hurwitz_C_isTotallyNonneg _ h0.1.le
+  have hdegreePos : 0 < odd.natDegree := Nat.pos_of_ne_zero hdegreeZero
+  obtain ⟨hredSI, hrednn⟩ :=
+    h.strictInterl_routhReducedOddPart_of_oddShape hodd heven hoddShape hdegreePos
+  exact hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable
+    (h.routhReducedPolynomial_of_oddShape hodd heven hoddShape)
+    (hrednn.pos_leadingCoeff hredSI.1.1) hodd
+    (Or.inl (h.natDegree_routhReducedOddPart_add_one_of_oddShape hodd heven hoddShape
+      hdegreePos).symm)
 termination_by (oddEvenPolynomial odd even).natDegree
 decreasing_by
-  · have hdegreeDrop :=
-      natDegree_routhReducedPolynomial_add_one_of_evenShape
-        (routhCoefficient odd even) hodd heven hevenShape
-    change
-      (routhReducedPolynomial
-        (routhCoefficient odd even) odd even).natDegree <
-        (oddEvenPolynomial odd even).natDegree
-    lia
-  · have hdegreeDrop :=
-      h.natDegree_routhReducedPolynomial_add_one_of_oddShape
-        hodd heven hoddShape hdegreePos
-    change
-      (routhReducedPolynomial
-        (routhCoefficient odd even) odd even).natDegree <
-        (oddEvenPolynomial odd even).natDegree
-    lia
+  · exact (Nat.lt_succ_self _).trans_eq (natDegree_routhReducedPolynomial_add_one_of_evenShape
+      (routhCoefficient odd even) hodd heven hevenShape)
+  · exact (Nat.lt_succ_self _).trans_eq
+      (h.natDegree_routhReducedPolynomial_add_one_of_oddShape hodd heven hoddShape hdegreePos)
 
 end Matrix

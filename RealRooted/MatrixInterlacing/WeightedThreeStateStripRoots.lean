@@ -43,78 +43,42 @@ private theorem weightedThreeState_coeff_support {rho e : ℝ}
   induction n with
   | zero =>
       simp only [weightedThreeState]
-      refine ⟨hasNonnegCoeffs_C (by linarith), hasNonnegCoeffs_one,
-        hasNonnegCoeffs_zero, ?_, ?_, by simp, ?_, ?_, ?_, ?_⟩
-      · intro k hk
-        have hk0 : k = 0 := by lia
-        subst k
-        simp
+      refine ⟨hasNonnegCoeffs_C (by linarith), hasNonnegCoeffs_one, hasNonnegCoeffs_zero, ?_, ?_,
+        by simp, fun k _ _ => by lia, ?_, ?_, by simp⟩ <;> intro k hk
+      · simp [show k = 0 by lia]
         linarith
-      · intro k hk
-        have hk0 : k = 0 := by lia
-        subst k
-        simp
-      · intro k hk hbound
-        lia
-      · intro k hk
-        simp [coeff_C, coeff_one, show k ≠ 0 by lia]
-      · intro k hk
-        simp [coeff_one, show k ≠ 0 by lia]
-      · intro k hk
-        simp
+      · simp [show k = 0 by lia]
+      · simp [coeff_C, coeff_one, show k ≠ 0 by lia]
+      · simp [coeff_one, show k ≠ 0 by lia]
   | succ n ih =>
       rcases ih with
-        ⟨hRnn, hPnn, hDnn, hRpos, hPpos, hDzero, hDpos,
-          hRzero, hPzero, hDhigh⟩
+        ⟨hRnn, hPnn, hDnn, hRpos, hPpos, hDzero, hDpos, hRzero, hPzero, hDhigh⟩
+      have hRD (k : ℕ) (hk : k ≤ (n + 1) / 2) :
+          0 < (weightedThreeState rho 0 1 e n).R.coeff k +
+              (weightedThreeState rho 0 1 e n).D.coeff k ∧
+            0 < (weightedThreeState rho 0 1 e n).P.coeff k +
+              (weightedThreeState rho 0 1 e n).D.coeff k := by
+        rcases le_or_gt k (n / 2) with hkn | hkn
+        · exact ⟨by linarith [hRpos k hkn, hDnn k], by linarith [hPpos k hkn, hDnn k]⟩
+        · have := hDpos k (by lia) hk
+          exact ⟨by linarith [hRnn k], by linarith [hPnn k]⟩
       simp only [weightedThreeState, weightedThreeStateStep, C_0, C_1,
         zero_mul, one_mul, add_zero]
       refine ⟨(hRnn.add ((hasNonnegCoeffs_C hrho).mul hPnn)).add hDnn,
         hPnn.add hDnn, (hasNonnegCoeffs_X.mul hRnn).add hDnn,
-        ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · intro k hk
-        simp only [coeff_add, coeff_C_mul]
-        by_cases hkn : k ≤ n / 2
-        · have hbase := hRpos k hkn
-          have hmiddle := hPnn k
-          have hdiff := hDnn k
-          nlinarith [mul_nonneg hrho hmiddle]
-        · have hkpos : 0 < k := by lia
-          have hktop : k ≤ (n + 1) / 2 := by lia
-          have hdiff := hDpos k hkpos hktop
-          have hbase := hRnn k
-          have hmiddle := hPnn k
-          nlinarith [mul_nonneg hrho hmiddle]
-      · intro k hk
-        simp only [coeff_add]
-        by_cases hkn : k ≤ n / 2
-        · nlinarith [hPpos k hkn, hDnn k]
-        · have hkpos : 0 < k := by lia
-          have hktop : k ≤ (n + 1) / 2 := by lia
-          nlinarith [hPnn k, hDpos k hkpos hktop]
-      · simp [hDzero]
-      · intro k hkpos hk
-        rcases k with _ | k
-        · simp at hkpos
+        fun k hk => ?_, fun k hk => ?_, by simp [hDzero], ?_, fun k hk => ?_, fun k hk => ?_, ?_⟩
+      · simp only [coeff_add, coeff_C_mul]
+        linarith [hRD k hk, mul_nonneg hrho (hPnn k)]
+      · simpa only [coeff_add] using (hRD k hk).2
+      · rintro (_ | k) hk0 hk
+        · lia
         · simp only [coeff_add, coeff_X_mul]
-          have hkR : k ≤ n / 2 := by lia
-          have hmain := hRpos k hkR
-          have hdiff := hDnn (k + 1)
-          simp
-          nlinarith
-      · intro k hk
-        simp only [coeff_add, coeff_C_mul]
-        rw [hRzero k (by lia), hPzero k (by lia), hDhigh k (by lia)]
-        ring
-      · intro k hk
-        simp only [coeff_add]
-        rw [hPzero k (by lia), hDhigh k (by lia)]
-        ring
-      · intro k hk
-        rcases k with _ | k
-        · simp at hk
-        · simp only [coeff_add, coeff_X_mul]
-          rw [hRzero k (by lia), hDhigh (k + 1) (by lia)]
-          simp
+          linarith [hRpos k (by lia), hDnn (k + 1)]
+      · simp [hRzero k (by lia), hPzero k (by lia), hDhigh k (by lia)]
+      · simp [hPzero k (by lia), hDhigh k (by lia)]
+      · rintro (_ | k) hk
+        · lia
+        · simp [coeff_X_mul, hRzero k (by lia), hDhigh (k + 1) (by lia)]
 
 /-- Every normalized row in the half-height strip has nonnegative
 coefficients. -/

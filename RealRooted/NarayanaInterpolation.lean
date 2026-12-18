@@ -237,91 +237,33 @@ private theorem gammaTransform_narayanaInterpolationGammaPolynomial
       narayanaInterpolation θ n := by
   ext k
   by_cases hk : k ≤ n
-  · rw [coeff_narayanaInterpolation_of_le hk]
-    have hcoeff :
-        (gammaTransform n (narayanaInterpolationGammaPolynomial θ n)).coeff k =
-          ∑ j ∈ range (n / 2 + 1),
-            if j ≤ k then
-              narayanaInterpolationGammaCoeff θ n j *
-                (Nat.choose (n - 2 * j) (k - j) : ℝ)
-            else 0 := by
-      rw [gammaTransform, Polynomial.finsetSum_coeff]
-      apply Finset.sum_congr rfl
-      intro j hj
-      have hjhalf : j ≤ n / 2 := by simpa using hj
-      rw [coeff_C_mul, coeff_gammaBasisTerm,
-        coeff_narayanaInterpolationGammaPolynomial, ite_eq_left hjhalf]
-      split_ifs <;> ring
-    rw [hcoeff]
-    let t (j : ℕ) := narayanaInterpolationGammaCoeff θ n j *
-      (Nat.choose (n - 2 * j) (k - j) : ℝ)
-    have hrange :
-        ∑ j ∈ range (n / 2 + 1), (if j ≤ k then t j else 0) =
-          ∑ j ∈ range (k + 1), t j := by
-      by_cases hkn : k ≤ n / 2
-      · symm
-        calc
-          ∑ j ∈ range (k + 1), t j =
-              ∑ j ∈ range (k + 1), if j ≤ k then t j else 0 := by
-            apply Finset.sum_congr rfl
-            intro j hj
-            rw [ite_eq_left (by simpa using hj)]
-          _ = ∑ j ∈ range (n / 2 + 1), if j ≤ k then t j else 0 := by
-            apply Finset.sum_subset (Finset.range_mono (by lia))
-            intro j _ hnot
-            have hkj : k < j := by simpa using hnot
-            simp [hkj.not_ge]
-      · have hhalfk : n / 2 < k := Nat.lt_of_not_ge hkn
-        calc
-          ∑ j ∈ range (n / 2 + 1), (if j ≤ k then t j else 0) =
-              ∑ j ∈ range (n / 2 + 1), t j := by
-            apply Finset.sum_congr rfl
-            intro j hj
-            rw [ite_eq_left (by have := Finset.mem_range.mp hj; lia)]
-          _ = ∑ j ∈ range (k + 1), t j := by
-            apply Finset.sum_subset (Finset.range_mono (by lia))
-            intro j _ hnot
-            have hchoose : Nat.choose (n - j) j = 0 := by
-              apply Nat.choose_eq_zero_of_lt
-              have hjhalf : n / 2 < j := by simpa using hnot
-              lia
-            simp [t, narayanaInterpolationGammaCoeff, hchoose]
-    rw [hrange]
-    dsimp only [t]
-    calc
-      ∑ j ∈ range (k + 1),
-          narayanaInterpolationGammaCoeff θ n j *
-            (Nat.choose (n - 2 * j) (k - j) : ℝ) =
-          (Nat.choose n k : ℝ) *
-            ∑ j ∈ range (k + 1),
-              (Nat.choose k j : ℝ) * Nat.choose (n - k) j /
-                Ring.choose (θ + j) j := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro j hj
-            have hjk : j ≤ k := by simpa using hj
-            have hterm := choose_gamma_term n k j hk hjk
-            unfold narayanaInterpolationGammaCoeff
-            have htermR :
-                (Nat.choose n j : ℝ) * Nat.choose (n - j) j *
-                    Nat.choose (n - 2 * j) (k - j) =
-                  (Nat.choose n k : ℝ) * Nat.choose k j *
-                    Nat.choose (n - k) j := by
-              exact_mod_cast hterm
-            norm_num only [Nat.cast_mul]
-            rw [div_eq_mul_inv]
-            linear_combination (Ring.choose (θ + j) j)⁻¹ * htermR
-      _ = (Nat.choose n k : ℝ) *
-          (Ring.choose (n + θ) k / Ring.choose (θ + k) k) := by
-            rw [continuous_vandermonde hθ hk]
-      _ = narayanaInterpolationCoeff θ n k := by
-        rw [narayanaInterpolationCoeff_eq_choose_ratio hθ hk]
-        ring
-  · have hnk : n < k := Nat.lt_of_not_ge hk
-    rw [coeff_narayanaInterpolation_of_lt hnk]
-    apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    exact lt_of_le_of_lt
-      (natDegree_gammaTransform_le n (narayanaInterpolationGammaPolynomial θ n)) hnk
+  · let t (j : ℕ) := narayanaInterpolationGammaCoeff θ n j * (Nat.choose (n - 2 * j) (k - j) : ℝ)
+    have ht (j : ℕ) (hj : n / 2 < j) : t j = 0 := by
+      simp [t, narayanaInterpolationGammaCoeff, Nat.choose_eq_zero_of_lt (show n - j < j by lia)]
+    have hF (j : ℕ) : (C ((narayanaInterpolationGammaPolynomial θ n).coeff j) *
+        gammaBasisTerm n j).coeff k = if j ≤ k then t j else 0 := by
+      rw [coeff_C_mul, coeff_gammaBasisTerm, coeff_narayanaInterpolationGammaPolynomial]
+      by_cases hj : j ≤ n / 2
+      · rw [ite_eq_left hj, mul_ite, mul_zero]
+      · rw [ite_eq_right hj, zero_mul, ht j (by lia), ite_self]
+    rw [coeff_narayanaInterpolation_of_le hk, gammaTransform, Polynomial.finsetSum_coeff,
+      Finset.sum_congr rfl fun j _ => hF j, ← Finset.sum_filter,
+      Finset.sum_subset
+        (fun j hj => Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.mem_filter.1 hj).2))
+        fun j hj hjn => ht j (by simp at hj hjn; lia),
+      narayanaInterpolationCoeff_eq_choose_ratio hθ hk, mul_div_assoc,
+      ← continuous_vandermonde hθ hk, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    have htermR : (Nat.choose n j : ℝ) * Nat.choose (n - j) j * Nat.choose (n - 2 * j) (k - j) =
+        (Nat.choose n k : ℝ) * Nat.choose k j * Nat.choose (n - k) j := by
+      exact_mod_cast choose_gamma_term n k j hk (by simpa using hj)
+    simp only [t, narayanaInterpolationGammaCoeff, Nat.cast_mul]
+    rw [div_mul_eq_mul_div, htermR]
+    ring
+  · rw [coeff_narayanaInterpolation_of_lt (Nat.lt_of_not_ge hk)]
+    exact Polynomial.coeff_eq_zero_of_natDegree_lt
+      ((natDegree_gammaTransform_le n (narayanaInterpolationGammaPolynomial θ n)).trans_lt
+        (Nat.lt_of_not_ge hk))
 
 private theorem narayanaInterpolationGammaCoeff_eq_factorial
     {θ : ℝ} (hθ : -1 < θ) {n j : ℕ} (hj : 2 * j ≤ n) :

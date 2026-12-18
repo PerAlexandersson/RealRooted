@@ -60,76 +60,43 @@ theorem interl_map_applyDifferential_of_mixed_symbol
   let H := T (applyAsDifferentialOperator (X * Φ.derivative) p)
   have hHnn : HasNonnegCoeffs H := hTnn _
     (hasNonnegCoeffs_applyAsDifferentialOperator hΦ.derivative.X_mul hp.hasNonnegCoeffs)
-  have htheta : T (X * p.derivative) = X * H := by rw [hstep, applyDifferential_derivative]
-  have hthetadeg : (X * p.derivative).natDegree ≤ D :=
-    (natDegree_theta_le p).trans hpdeg
-  have hHpf : IsPFPolynomial H := by
-    have hh := hmap hp.derivative.X_mul hthetadeg
-    rw [htheta] at hh
-    exact hh.of_X_sub_C_mul_factor (u := 0) (by simp only [map_zero, sub_zero])
-  have hHF : Interl H (T p) := by
-    apply (interl_iff_interl_X_mul hHpf (hmap hp hpdeg)).mpr
-    rw [← htheta]
-    exact hinterl hp hp.derivative.X_mul hpdeg hthetadeg hp.interl_theta
+  let H := T (applyAsDifferentialOperator (X * Φ.derivative) p)
+  let R := T (applyAsDifferentialOperator (X * Φ.derivative - Φ) p)
   have hFnn := hTnn p hp.hasNonnegCoeffs
-  have hRnn : HasNonnegCoeffs (X * Φ.derivative - Φ) := by
-    intro j
+  have hRnn : HasNonnegCoeffs R := hTnn _ (hasNonnegCoeffs_applyAsDifferentialOperator (fun j => by
     rw [coeff_sub, coeff_X_mul_derivative]
-    cases j with
-    | zero => simp only [hΦ0, mul_zero, sub_zero, le_refl]
-    | succ j =>
-      have := hΦ (j + 1)
-      push_cast
-      nlinarith
-  have hHge (j : ℕ) : (T p).derivative.coeff j ≤ H.coeff j := by
-    have hh : H = (T p).derivative +
-        T (applyAsDifferentialOperator (X * Φ.derivative - Φ) p) := by
-      dsimp only [H]
-      have heq : X * Φ.derivative = Φ + (X * Φ.derivative - Φ) := by ring
-      conv_lhs => rw [heq]
-      rw [applyAsDifferentialOperator_add, map_add, hkernel]
-    rw [hh, coeff_add]
-    exact le_add_of_nonneg_right
-      (hTnn _ (hasNonnegCoeffs_applyAsDifferentialOperator hRnn hp.hasNonnegCoeffs) j)
+    rcases j with _ | j <;> simp [hΦ0]
+    nlinarith [hΦ (j + 1), j.cast_nonneg (α := ℝ)]) hp.hasNonnegCoeffs)
+  have hHR : H = (T p).derivative + R := by
+    rw [← hkernel, ← map_add, ← applyAsDifferentialOperator_add, add_sub_cancel]
+  have hHnn : HasNonnegCoeffs H := by rw [hHR]; exact hFnn.derivative.add hRnn
+  have htheta : T (X * p.derivative) = X * H := by rw [hstep, applyDifferential_derivative]
+  have hthetadeg : (X * p.derivative).natDegree ≤ D := (natDegree_theta_le p).trans hpdeg
+  have hHpf : IsPFPolynomial H := (hmap hp.derivative.X_mul hthetadeg).of_X_sub_C_mul_factor
+    (u := 0) (by rw [htheta, map_zero, sub_zero])
+  have hHF : Interl H (T p) := (interl_iff_interl_X_mul hHpf (hmap hp hpdeg)).mpr
+    (htheta ▸ hinterl hp hp.derivative.X_mul hpdeg hthetadeg hp.interl_theta)
   have hendpoint : T (applyAsDifferentialOperator P p) =
       C K * T p + C α * (T p).derivative + C β * H := by
-    rw [hPeq, applyAsDifferentialOperator_add, applyAsDifferentialOperator_add,
-      applyAsDifferentialOperator_C, applyAsDifferentialOperator_C_mul,
-      applyAsDifferentialOperator_C_mul, map_add, map_add,
-      Polynomial.linearMap_C_mul, Polynomial.linearMap_C_mul,
-      Polynomial.linearMap_C_mul, hkernel]
-  have hend : Interl (T (applyAsDifferentialOperator P p)) (T p) := by
-    rw [hendpoint]
-    apply interl_add_left_of_common_right_of_nonneg
-    · exact interl_add_left_of_common_right_of_nonneg
-        ((hmap hp hpdeg).interl_self.C_mul_left_of_nonneg hK)
-        ((hmap hp hpdeg).derivative_interl_self.C_mul_left_of_nonneg hα)
-        (hasNonnegCoeffs_C_mul hK hFnn) (hasNonnegCoeffs_C_mul hα hFnn.derivative)
-    · exact hHF.C_mul_left_of_nonneg hβ
-    · exact (hasNonnegCoeffs_C_mul hK hFnn).add
-        (hasNonnegCoeffs_C_mul hα hFnn.derivative)
-    · exact hasNonnegCoeffs_C_mul hβ hHnn
+    simp only [H, hPeq, applyAsDifferentialOperator_add, applyAsDifferentialOperator_C,
+      applyAsDifferentialOperator_C_mul, map_add, Polynomial.linearMap_C_mul, hkernel]
+  have hK' := hasNonnegCoeffs_C_mul hK hFnn
+  have hα' := hasNonnegCoeffs_C_mul hα hFnn.derivative
+  have hend : Interl (T (applyAsDifferentialOperator P p)) (T p) := hendpoint ▸
+    interl_add_left_of_common_right_of_nonneg (interl_add_left_of_common_right_of_nonneg
+      ((hmap hp hpdeg).interl_self.C_mul_left_of_nonneg hK)
+      ((hmap hp hpdeg).derivative_interl_self.C_mul_left_of_nonneg hα) hK' hα')
+      (hHF.C_mul_left_of_nonneg hβ) (hK'.add hα') (hasNonnegCoeffs_C_mul hβ hHnn)
   have hdeg (hz : T (applyAsDifferentialOperator P p) = 0) : (T p).natDegree = 0 := by
     apply derivative_eq_zero.mp
     ext j
     have hh := congrArg (fun q : ℝ[X] => q.coeff j) hz
-    rw [hendpoint, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul, coeff_C_mul,
-      coeff_zero] at hh
-    have hd := hFnn.derivative j
-    have hk := mul_nonneg hK (hFnn j)
-    have hb := mul_le_mul_of_nonneg_left (hHge j) hβ
-    have hle : (α + β) * (T p).derivative.coeff j ≤ 0 := by nlinarith
-    exact le_antisymm (nonpos_of_mul_nonpos_right hle hαβ) hd
-  have hder : P.derivative = C (α + β) * Φ.derivative +
-      C β * (X * Φ.derivative.derivative) := by
-    rw [hPeq]
-    simp only [map_add, derivative_C, derivative_mul, derivative_X,
-      one_mul, zero_add]
+    simp only [hendpoint, hHR, coeff_add, coeff_C_mul, coeff_zero] at hh ⊢
+    nlinarith [hFnn j, hFnn.derivative j, hRnn j]
+  have hder : P.derivative = C (α + β) * Φ.derivative + C β * (X * Φ.derivative.derivative) := by
+    simp only [hPeq, map_add, derivative_C, derivative_mul, derivative_X, one_mul, zero_add]
     ring
-  have hinv : inverseEuler (α + β) β P.derivative = Φ.derivative := by
-    rw [hder]
-    exact inverseEuler_C_mul_add_X_mul_derivative hαβ hβ _
-  rw [← hinv]
+  rw [← inverseEuler_C_mul_add_X_mul_derivative hαβ hβ Φ.derivative, ← hder]
   exact interl_map_applyDifferential_inverseEuler_derivative T hP hPne hαβ hβ
     hTnn hTc hinterl hp hp0 hpdeg hend hdeg
 

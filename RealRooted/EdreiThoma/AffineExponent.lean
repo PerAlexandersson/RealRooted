@@ -215,7 +215,7 @@ private lemma affine_of_re_le {h : ℂ → ℂ} (hh : Differentiable ℂ h) {A B
   linear_combination this
 
 /-- Linear upper bound on `Re h` (Steps 1-3). -/
-private lemma re_le_of_series {h : ℂ → ℂ} {c : ℂ}
+private theorem re_le_of_series {h : ℂ → ℂ} {c : ℂ}
     (hodd : ∀ z, h z - h (-z) = 2 * c * z) {α β : ℕ → ℝ}
     (hα : ∀ i, 0 ≤ α i) (hβ : ∀ i, 0 ≤ β i) (sα : Summable α) (sβ : Summable β)
     {p q : ℕ → ℝ} (hp : ∀ n, 0 ≤ p n) (hq : ∀ n, 0 ≤ q n)
@@ -227,83 +227,50 @@ private lemma re_le_of_series {h : ℂ → ℂ} {c : ℂ}
   obtain ⟨K1, hK1, hK1b⟩ := norm_tprod_le hα sα one_pos
   obtain ⟨K2, hK2, hK2b⟩ := norm_tprod_le hβ sβ one_pos
   set F1 : ℂ → ℂ := fun z => Complex.exp (h z + (1:ℝ) * z) * ∏' i, (1 + (α i : ℂ) * z)
-  set F2 : ℂ → ℂ := fun z =>
-    Complex.exp ((1:ℝ) * z - h (-z)) * ∏' i, (1 + (β i : ℂ) * z)
-  have hF20 : F2 0 = Complex.exp (- h 0) := by simp [F2]
+  set F2 : ℂ → ℂ := fun z => Complex.exp ((1:ℝ) * z - h (-z)) * ∏' i, (1 + (β i : ℂ) * z)
   have hq0 : q 0 = Real.exp (-(h 0).re) := by
-    have := congrArg norm ((nonneg_series_zero hu2).symm.trans hF20)
+    have := congrArg norm ((nonneg_series_zero hu2).symm.trans
+      (show F2 0 = Complex.exp (-h 0) by simp [F2]))
     rw [Complex.norm_real, Real.norm_of_nonneg (hq 0), Complex.norm_exp] at this
     simpa using this
-  -- bound on the positive axis
-  have hpos : ∀ r : ℝ, 0 ≤ r →
-      ‖F1 r‖ ≤ K1 * K2 * Real.exp ((h 0).re) * Real.exp ((2 * ‖c‖ + 4) * r) := by
-    intro r hr
-    have hlow : Real.exp (-(h 0).re) ≤ ‖F2 r‖ := hq0 ▸ nonneg_series_ge hq hu2 hr
-    have hprod : ‖F1 r‖ * ‖F2 r‖ ≤
-        Real.exp ((2 * ‖c‖ + 2) * r) * (K1 * Real.exp (1 * r)) *
-          (K2 * Real.exp (1 * r)) := by
-      rw [← norm_mul]
-      have : F1 r * F2 r = Complex.exp (2 * c * r + 2 * r) *
-          ((∏' i, (1 + (α i : ℂ) * r)) * ∏' i, (1 + (β i : ℂ) * r)) := by
-        have e : Complex.exp (2 * c * r + 2 * r) =
-            Complex.exp (h r + (1:ℝ) * r) * Complex.exp ((1:ℝ) * r - h (-r)) := by
-          rw [← Complex.exp_add]; congr 1; push_cast; linear_combination -(hodd r)
-        simp only [F1, F2]
-        rw [e]; ring
-      rw [this, norm_mul, norm_mul, Complex.norm_exp]
-      refine le_trans (mul_le_mul ?_ (mul_le_mul (hK1b r hr) (hK2b r hr) (norm_nonneg _)
-        (by positivity)) (by positivity) (by positivity)) (le_of_eq (mul_assoc _ _ _).symm)
-      refine Real.exp_le_exp.2 ?_
-      have := Complex.re_le_norm c
-      simp
-      nlinarith [mul_le_mul_of_nonneg_right this hr]
-    have hE : 0 < Real.exp (-(h 0).re) := Real.exp_pos _
-    have : ‖F1 r‖ * Real.exp (-(h 0).re) ≤ ‖F1 r‖ * ‖F2 r‖ :=
-      mul_le_mul_of_nonneg_left hlow (norm_nonneg _)
-    have key : ‖F1 r‖ * Real.exp (-(h 0).re) ≤
-        K1 * K2 * Real.exp ((h 0).re) * Real.exp ((2 * ‖c‖ + 4) * r) *
-          Real.exp (-(h 0).re) := by
-      refine this.trans (hprod.trans (le_of_eq ?_))
-      have e1 :
-          Real.exp ((2 * ‖c‖ + 2) * r) * (K1 * Real.exp (1 * r)) *
-              (K2 * Real.exp (1 * r)) =
-            K1 * K2 * Real.exp ((2 * ‖c‖ + 4) * r) := by
-        rw [show (2 * ‖c‖ + 4) * r = (2 * ‖c‖ + 2) * r + 1 * r + 1 * r by ring,
-          Real.exp_add, Real.exp_add]
-        ring
-      have hh0 : Real.exp ((h 0).re) * Real.exp (-(h 0).re) = 1 := by rw [← Real.exp_add]; simp
-      rw [e1]
-      linear_combination -(K1 * K2 * Real.exp ((2 * ‖c‖ + 4) * r)) * hh0
-    exact le_of_mul_le_mul_right key hE
-  set L := Real.log (K1 * K2 * Real.exp ((h 0).re))
-  have hKpos : 0 < K1 * K2 * Real.exp ((h 0).re) := by positivity
-  have hright : ∀ z : ℂ, 0 ≤ z.re → (h z).re ≤ L + (2 * ‖c‖ + 5) * ‖z‖ := by
-    intro z hz
-    have h1 := nonneg_series_norm_le hp hu1 z
-    have h2 := hpos ‖z‖ (norm_nonneg _)
+  have hpos (r : ℝ) (hr : 0 ≤ r) :
+      ‖F1 r‖ * Real.exp (-(h 0).re) ≤ K1 * K2 * Real.exp ((2 * ‖c‖ + 4) * r) := by
+    have e : F1 r * F2 r = Complex.exp (2 * c * r + 2 * r) *
+        ((∏' i, (1 + (α i : ℂ) * r)) * ∏' i, (1 + (β i : ℂ) * r)) := by
+      rw [mul_mul_mul_comm, ← Complex.exp_add]
+      congr 2
+      push_cast
+      linear_combination hodd r
+    calc ‖F1 r‖ * Real.exp (-(h 0).re) ≤ ‖F1 r‖ * ‖F2 r‖ :=
+          mul_le_mul_of_nonneg_left (hq0 ▸ nonneg_series_ge hq hu2 hr) (norm_nonneg _)
+      _ ≤ Real.exp ((2 * ‖c‖ + 2) * r) * ((K1 * Real.exp (1 * r)) * (K2 * Real.exp (1 * r))) := by
+          rw [← norm_mul, e, norm_mul, norm_mul, Complex.norm_exp]
+          gcongr
+          · simp
+            nlinarith [mul_le_mul_of_nonneg_right (Complex.re_le_norm c) hr]
+          exacts [hK1b r hr, hK2b r hr]
+      _ = _ := by
+          rw [show (2 * ‖c‖ + 4) * r = (2 * ‖c‖ + 2) * r + 1 * r + 1 * r by ring,
+            Real.exp_add, Real.exp_add]
+          ring
+  have hright (z : ℂ) (hz : 0 ≤ z.re) :
+      (h z).re ≤ Real.log (K1 * K2) + (h 0).re + (2 * ‖c‖ + 4) * ‖z‖ := by
     have h3 : Real.exp ((h z).re + z.re) ≤ ‖F1 z‖ := by
-      simp only [F1, norm_mul, Complex.norm_exp]
-      have := one_le_norm_tprod hα hz
-      simp only [add_re, Complex.ofReal_one, one_mul]
-      nlinarith [Real.exp_pos ((h z).re + z.re)]
-    have h4 : Real.exp ((h z).re + z.re) ≤ Real.exp (L + (2 * ‖c‖ + 4) * ‖z‖) := by
-      calc Real.exp ((h z).re + z.re) ≤ ‖F1 z‖ := h3
-        _ ≤ _ := h1.trans h2
-        _ = _ := by rw [Real.exp_add, Real.exp_log hKpos]
-    have h5 := Real.exp_le_exp.1 h4
-    linarith [Complex.abs_re_le_norm z, neg_abs_le z.re, neg_le_abs z.re]
-  refine ⟨L, 4 * ‖c‖ + 5, fun z => ?_⟩
+      simp only [F1, norm_mul, Complex.norm_exp, add_re, Complex.ofReal_one, one_mul]
+      exact le_mul_of_one_le_right (Real.exp_pos _).le (one_le_norm_tprod hα hz)
+    have h4 := (mul_le_mul_of_nonneg_right (h3.trans (nonneg_series_norm_le hp hu1 z))
+      (Real.exp_pos (-(h 0).re)).le).trans (hpos ‖z‖ (norm_nonneg _))
+    rw [← Real.exp_add, ← Real.exp_log (mul_pos hK1 hK2), ← Real.exp_add,
+      Real.exp_le_exp] at h4
+    linarith
+  refine ⟨Real.log (K1 * K2) + (h 0).re, 4 * ‖c‖ + 4, fun z => ?_⟩
   rcases le_or_gt 0 z.re with hz | hz
-  · have := hright z hz
-    nlinarith [norm_nonneg z, norm_nonneg c]
+  · linarith [hright z hz, mul_nonneg (norm_nonneg c) (norm_nonneg z)]
   · have h1 := hright (-z) (by simp; linarith)
-    have h2 : h z = h (-z) + 2 * c * z := by linear_combination hodd z
-    have h3 : (2 * c * z).re ≤ 2 * ‖c‖ * ‖z‖ := by
-      refine (Complex.re_le_norm _).trans (le_of_eq ?_)
-      simp
-    rw [h2, add_re]
+    have h3 : (2 * c * z).re ≤ 2 * ‖c‖ * ‖z‖ := (Complex.re_le_norm _).trans (by simp)
     rw [norm_neg] at h1
-    nlinarith [norm_nonneg z, norm_nonneg c]
+    rw [show h z = h (-z) + 2 * c * z by linear_combination hodd z, add_re]
+    linarith
 
 
 /-- Step 2: the linear coefficient is real. -/
