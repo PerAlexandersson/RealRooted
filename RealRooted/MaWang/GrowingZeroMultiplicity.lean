@@ -351,75 +351,34 @@ theorem _root_.RealRooted.GrowingZeroFamily.isPFPolynomial_degree_multiplicity_i
         (growingZeroFamily A R b c (n + 1)) ∧
       (growingZeroFamily A R b c n).leadingCoeff =
         (Finset.range n).prod fun j => (b - R) * j + c := by
+  have hr : 0 ≤ (R : ℝ) := by positivity
+  have raise (n : ℕ) {f : ℝ[X]} (hd : f.natDegree = n) :
+      R * (f.natDegree : ℝ) < b * n + c := by
+    rw [hd]
+    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hb (by positivity)) (lt_add_of_pos_right _ hc)
   intro n
   induction n with
   | zero =>
-      refine ⟨IsPFPolynomial.one, by simp, ?_, ?_, by simp⟩
-      · simp [MaWang.affineEndpointMultiplicity]
-      · have hraise : (R : ℝ) * ((1 : ℝ[X]).natDegree : ℝ) < b * 0 + c := by simpa using hc
-        simpa using growingZeroStep_strictInterl IsPFPolynomial.one one_ne_zero
-          (by positivity : 0 ≤ (R : ℝ)) (by positivity : 0 ≤ (R : ℝ)) hraise
+    refine ⟨IsPFPolynomial.one, by simp, by simp [MaWang.affineEndpointMultiplicity], ?_, by simp⟩
+    rw [growingZeroFamily_succ, growingZeroFamily_zero]
+    exact growingZeroStep_strictInterl IsPFPolynomial.one one_ne_zero hr hr (raise 0 (by simp))
   | succ n ih =>
-      have hrow0 : growingZeroFamily A R b c n ≠ 0 :=
-        ih.2.2.2.1.1.1
-      have hraise : (R : ℝ) *
-          ((growingZeroFamily A R b c n).natDegree : ℝ) < b * n + c := by
-        rw [ih.2.1]
-        have hn : 0 ≤ (n : ℝ) := by positivity
-        nlinarith
-      have heffective : 0 ≤ (A : ℝ) - n +
-          R * ((growingZeroFamily A R b c n).rootMultiplicity 0 : ℝ) := by
-        rw [ih.2.2.1]
-        exact effectiveConstant_nonneg A R n hR
-      have hpf : IsPFPolynomial (growingZeroFamily A R b c (n + 1)) := by
-        rw [growingZeroFamily_succ]
-        exact (growingZeroStep_isPFPolynomial_iff ih.1 hrow0
-          (by positivity) (by positivity) hraise).2 heffective
-      have hdegree : (growingZeroFamily A R b c (n + 1)).natDegree = n + 1 := by
-        rw [growingZeroFamily_succ,
-          (growingZeroStep_natDegree_and_leadingCoeff hrow0 hraise).1, ih.2.1]
-      have hmult : (growingZeroFamily A R b c (n + 1)).rootMultiplicity 0 =
-          MaWang.affineEndpointMultiplicity R A (n + 1) := by
-        rw [growingZeroFamily_succ,
-          growingZeroStep_rootMultiplicity hrow0 ih.1.hasNonnegCoeffs
-            (by positivity) (by positivity) hraise,
-          ih.2.2.1]
-        exact (affineEndpointMultiplicity_succ' A R n hR).symm
-      have hnext0 : growingZeroFamily A R b c (n + 1) ≠ 0 := by
-        intro hzero
-        rw [hzero, natDegree_zero] at hdegree
-        lia
-      have hraise_next : (R : ℝ) *
-          ((growingZeroFamily A R b c (n + 1)).natDegree : ℝ) <
-            b * ((n + 1 : ℕ) : ℝ) + c := by
-        rw [hdegree]
-        have hn : 0 ≤ ((n + 1 : ℕ) : ℝ) := by positivity
-        have hterm : 0 ≤ (b - R) * ((n + 1 : ℕ) : ℝ) :=
-          mul_nonneg (sub_nonneg.mpr hb) hn
-        nlinarith
-      have hinter : StrictInterl (growingZeroFamily A R b c (n + 1))
-          (growingZeroFamily A R b c (n + 2)) := by
-        change StrictInterl (growingZeroFamily A R b c (n + 1))
-          (growingZeroStep (A - (n + 1 : ℕ)) (b * (n + 1 : ℕ) + c) R R
-            (growingZeroFamily A R b c (n + 1)))
-        exact growingZeroStep_strictInterl hpf hnext0
-          (by positivity) (by positivity) hraise_next
-      have hleading : (growingZeroFamily A R b c (n + 1)).leadingCoeff =
-          (Finset.range (n + 1)).prod fun j => (b - R) * j + c := by
-        calc
-          (growingZeroFamily A R b c (n + 1)).leadingCoeff =
-              (b * n + c - R * (n : ℝ)) *
-                (growingZeroFamily A R b c n).leadingCoeff := by
-            rw [growingZeroFamily_succ,
-              (growingZeroStep_natDegree_and_leadingCoeff hrow0 hraise).2, ih.2.1]
-          _ = ((b - R) * (n : ℝ) + c) *
-                (Finset.range n).prod (fun j => (b - R) * j + c) := by
-            rw [ih.2.2.2.2]
-            ring
-          _ = (Finset.range (n + 1)).prod fun j => (b - R) * j + c := by
-            rw [Finset.prod_range_succ]
-            ring
-      exact ⟨hpf, hdegree, hmult, hinter, hleading⟩
+    obtain ⟨hf, hd, hm, hi, hl⟩ := ih
+    have hne := hi.1.1
+    have h := raise n hd
+    have hpf : IsPFPolynomial (growingZeroFamily A R b c (n + 1)) := by
+      rw [growingZeroFamily_succ, growingZeroStep_isPFPolynomial_iff hf hne hr hr h, hm]
+      exact effectiveConstant_nonneg A R n hR
+    have hd' : (growingZeroFamily A R b c (n + 1)).natDegree = n + 1 := by
+      rw [growingZeroFamily_succ, (growingZeroStep_natDegree_and_leadingCoeff hne h).1, hd]
+    refine ⟨hpf, hd', ?_, ?_, ?_⟩
+    · rw [growingZeroFamily_succ, growingZeroStep_rootMultiplicity hne hf.hasNonnegCoeffs hr hr h,
+        hm, affineEndpointMultiplicity_succ' A R n hR]
+    · rw [growingZeroFamily_succ A R b c (n + 1)]
+      exact growingZeroStep_strictInterl hpf hi.2.1.1 hr hr (raise _ hd')
+    · rw [growingZeroFamily_succ, (growingZeroStep_natDegree_and_leadingCoeff hne h).2,
+        hd, hl, Finset.prod_range_succ]
+      ring
 
 /-- Constant coefficients in the affine family satisfy the falling-factorial
 recurrence. -/

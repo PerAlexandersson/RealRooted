@@ -247,7 +247,7 @@ private lemma affine_family_comp_eq_quadratic
       simp only [map_add, map_mul, C_1]
       ring
 
-private lemma eval_nonpos_at_root_of_degree_one_of_affine_family
+private theorem eval_nonpos_at_root_of_degree_one_of_affine_family
     {f g : ℝ[X]}
     (hf0 : f ≠ 0) (hg0 : g ≠ 0)
     (hfnn : HasNonnegCoeffs f)
@@ -258,74 +258,43 @@ private lemma eval_nonpos_at_root_of_degree_one_of_affine_family
     (hf_deg1 : f.natDegree = 1) :
     ∀ r, f.IsRoot r → g.eval r ≤ 0 := by
   intro r hfr
-  have hf_rr := isRealRooted_of_degree_one hf_deg1
-  have hf_pos : HasPosLeadingCoeff f := hfnn.pos_leadingCoeff hf0
-  have hg_pos : HasPosLeadingCoeff g := hgnn.pos_leadingCoeff hg0
-  have hr_nonpos : r ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs hfnn r ((mem_roots hf_rr.1).mpr hfr)
-  by_contra hgr_pos
-  have hdeg_cases : g.natDegree = 1 ∨ g.natDegree = 2 := by
-    rcases AffineFamily.natDegree_cases_of_affine_family hf0 hg0 hfnn hgnn haff with
-      hgdeg | hgdeg <;> lia
-  let a : ℝ := f.coeff 1
-  have ha_pos : 0 < a := by
-    unfold HasPosLeadingCoeff at hf_pos; rw [leadingCoeff, hf_deg1] at hf_pos; lia
-  let g' : ℝ[X] := g.comp (X + C r)
-  let A : ℝ := g'.coeff 2
-  let B : ℝ := g'.coeff 1
-  let c : ℝ := g'.coeff 0
-  have hc_eq : c = g.eval r := by simp [c, g', coeff_zero_eq_eval_zero, eval_comp]
-  have hc_pos : 0 < c := by rw [hc_eq]; exact lt_of_not_ge hgr_pos
-  have hg'_nonzero : g' ≠ 0 := (Polynomial.comp_X_add_C_ne_zero_iff).2 hg0
-  have hg'_natDegree : g'.natDegree = g.natDegree := by simp [g', natDegree_comp]
-  have hg'_deg_le_two : g'.degree ≤ 2 := by
-    rcases hdeg_cases with hgdeg | hgdeg <;>
-      simp [degree_eq_natDegree hg'_nonzero, hg'_natDegree, hgdeg]
-  have hg'_eq : g' = C A * X ^ 2 + C B * X + C c := by
-    simpa [A, B, c] using eq_quadratic_of_degree_le_two (p := g') hg'_deg_le_two
-  have hA_nonneg : 0 ≤ A := by
-    simpa only [A, g'] using
-      coeff_two_comp_X_add_C_nonneg_of_natDegree_one_or_two hg_pos hdeg_cases r
-  let s : ℝ := ((a + B) ^ 2 + 4 * c) / (4 * a * c)
-  have hs_pos : 0 < s := by dsimp [s]; positivity
-  let t : ℝ := 1 - s * r
-  have ht_pos : 0 < t := by dsimp [t]; nlinarith
-  let p : ℝ[X] := (((C s * X + C t) * f) + g)
-  have hp_rr : (p ≠ 0 ∧ p.Splits) := haff hs_pos ht_pos
-  let q : ℝ[X] := p.comp (X + C r)
-  have hq_rr : (q ≠ 0 ∧ q.Splits) := by
-    dsimp [q, p]; exact isRealRooted_comp_X_add_C hp_rr.1 hp_rr.2 r
-  have hf_comp : f.comp (X + C r) = C a * X := by
-    simpa only [a] using
-      comp_X_add_C_eq_C_mul_X_of_natDegree_one_of_isRoot hf0 hf_deg1 hfr
-  have hsrt : s * r + t = 1 := by dsimp [t]; ring
-  have hq_eq :
-      q = C (s * a + A) * X ^ 2 + C (a + B) * X + C c := by
-    dsimp [q, p]
-    apply affine_family_comp_eq_quadratic hf_comp
-    · simpa only [g'] using hg'_eq
-    · exact hsrt
-  have hquad_pos : 0 < s * a + A := by nlinarith [mul_pos hs_pos ha_pos]
-  have hs_formula : 4 * (s * a) * c = (a + B) ^ 2 + 4 * c := by
-    dsimp [s]; field_simp [ha_pos.ne', hc_pos.ne']
-  have hdiscrim_neg : discrim (s * a + A) (a + B) c < 0 := by
-    have hmain : (a + B) ^ 2 < 4 * (s * a + A) * c := by nlinarith [hs_formula, hA_nonneg, hc_pos]
-    rw [discrim]
-    nlinarith
-  have hq_noRoot : ∀ x : ℝ, ¬ q.IsRoot x := by
-    intro x hx
-    have hq_eval_zero : q.eval x = 0 := by simpa [Polynomial.IsRoot.def] using hx
-    have hquad_eval : (s * a + A) * (x * x) + (a + B) * x + c = 0 := by
-      rw [hq_eq] at hq_eval_zero
-      simpa [eval_add, eval_mul, eval_C, eval_X, eval_pow, pow_two] using hq_eval_zero
-    have hdisc_sq := discrim_eq_sq_of_quadratic_eq_zero hquad_eval
-    rw [hdisc_sq] at hdiscrim_neg
-    nlinarith [sq_nonneg (2 * (s * a + A) * x + (a + B))]
-  have hq_deg2 : q.natDegree = 2 := by rw [hq_eq]; exact natDegree_quadratic hquad_pos.ne'
-  obtain ⟨x, hx_mem⟩ := Multiset.card_pos_iff_exists_mem.mp (show 0 < q.roots.card by
-    rw [Polynomial.splits_iff_card_roots.mp hq_rr.2, hq_deg2]
-    lia)
-  exact hq_noRoot x ((mem_roots hq_rr.1).mp hx_mem)
+  by_contra! hgr
+  have hr := roots_nonpos_of_hasNonnegCoeffs hfnn r ((mem_roots hf0).mpr hfr)
+  have hdeg := AffineFamily.natDegree_cases_of_affine_family hf0 hg0 hfnn hgnn haff
+  rw [hf_deg1] at hdeg
+  let a := f.coeff 1
+  have ha : 0 < a := by
+    simpa only [HasPosLeadingCoeff, leadingCoeff, hf_deg1] using hfnn.pos_leadingCoeff hf0
+  let G := g.comp (X + C r)
+  let A := G.coeff 2
+  let B := G.coeff 1
+  let c := G.coeff 0
+  have hc : 0 < c := by simpa [c, G, coeff_zero_eq_eval_zero, eval_comp] using hgr
+  have hA : 0 ≤ A :=
+    coeff_two_comp_X_add_C_nonneg_of_natDegree_one_or_two (hgnn.pos_leadingCoeff hg0) hdeg r
+  have hG : G.degree ≤ 2 := by
+    rw [degree_eq_natDegree (comp_X_add_C_ne_zero_iff.mpr hg0)]
+    rcases hdeg with h | h <;> simp [natDegree_comp, h]
+  let s := ((a + B) ^ 2 + 4 * c) / (4 * a * c)
+  have hs : 0 < s := by unfold s; positivity
+  have hp := haff hs (show 0 < 1 - s * r by nlinarith)
+  have hq := (isRealRooted_comp_X_add_C hp.1 hp.2 r).2
+  have hf := comp_X_add_C_eq_C_mul_X_of_natDegree_one_of_isRoot hf0 hf_deg1 hfr
+  rw [affine_family_comp_eq_quadratic hf (eq_quadratic_of_degree_le_two hG) (by ring)] at hq
+  have hlead : 0 < s * a + A := by positivity
+  change (C (s * a + A) * X ^ 2 + C (a + B) * X + C c).Splits at hq
+  obtain ⟨x, hx⟩ := hq.exists_eval_eq_zero <|
+    degree_ne_of_natDegree_ne (by rw [natDegree_quadratic hlead.ne']; norm_num)
+  have heval : (s * a + A) * (x * x) + (a + B) * x + c = 0 := by
+    simpa [pow_two] using hx
+  have hd : 0 ≤ discrim (s * a + A) (a + B) c := by
+    rw [discrim_eq_sq_of_quadratic_eq_zero heval]
+    exact sq_nonneg _
+  have hs' : 4 * (s * a) * c = (a + B) ^ 2 + 4 * c := by
+    unfold s
+    field_simp
+  rw [discrim] at hd
+  nlinarith [mul_nonneg hA hc.le]
 
 /-- Linear left-hand branch of the affine converse. This extracts the
 `f.natDegree = 1` case from `strictInterl_of_affine_family_nonneg` so it can later be

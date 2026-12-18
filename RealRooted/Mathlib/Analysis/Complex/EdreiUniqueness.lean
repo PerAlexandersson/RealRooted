@@ -154,7 +154,7 @@ private lemma tendsto_moment_remainder_zero (D : ℝ → ℝ) (t₀ : ℝ) (e : 
   simpa using hlim.const_mul (D s)
 
 /-- Moment uniqueness. -/
-private lemma moment_unique {u₁ u₂ v₁ v₂ : ℕ → ℝ}
+private theorem moment_unique {u₁ u₂ v₁ v₂ : ℕ → ℝ}
     (hu₁ : ∀ i, 0 ≤ u₁ i) (hu₂ : ∀ i, 0 ≤ u₂ i)
     (hv₁ : ∀ i, 0 ≤ v₁ i) (hv₂ : ∀ i, 0 ≤ v₂ i)
     (su₁ : Summable u₁) (su₂ : Summable u₂) (sv₁ : Summable v₁) (sv₂ : Summable v₂)
@@ -163,75 +163,59 @@ private lemma moment_unique {u₁ u₂ v₁ v₂ : ℕ → ℝ}
     ∀ t, 0 < t → cnt u₁ t + cnt u₂ t = cnt v₁ t + cnt v₂ t := by
   intro t ht
   by_contra hne
-  set D : ℝ → ℝ := fun s =>
-    ((cnt u₁ s + cnt u₂ s : ℕ) : ℝ) - ((cnt v₁ s + cnt v₂ s : ℕ) : ℝ) with hDdef
-  have hD : ∀ s, D s ≠ 0 ↔ cnt u₁ s + cnt u₂ s ≠ cnt v₁ s + cnt v₂ s := by
-    intro s; rw [hDdef, Ne, sub_eq_zero, Nat.cast_inj]
-  have hsumD : ∀ j, HasSum (fun s => D s * s ^ (e j)) 0 := fun j => by
-    simpa only [hDdef] using
-      hasSum_cnt_diff hu₁ hu₂ hv₁ hv₂ su₁ su₂ sv₁ sv₂ e he1 h j
-  have hsupp : ∀ s, D s ≠ 0 →
-      (cnt u₁ s ≠ 0 ∨ cnt u₂ s ≠ 0 ∨ cnt v₁ s ≠ 0 ∨ cnt v₂ s ≠ 0) := by
-    intro s hs; rw [hD] at hs; lia
-  have hpos : ∀ s, D s ≠ 0 → 0 ≤ s := by
-    intro s hs
-    rcases hsupp s hs with h1 | h1 | h1 | h1 <;>
-      obtain ⟨i, rfl⟩ := cnt_ne_zero h1 <;> grind
-  have hfin : {s | t ≤ s ∧ D s ≠ 0}.Finite :=
-    finite_cnt_diff_support_above su₁ su₂ sv₁ sv₂ D hD ht
-  obtain ⟨t₀, ⟨htt₀, hDt₀⟩, hmax⟩ :=
-    Set.exists_max_image _ id hfin ⟨t, le_rfl, (hD t).mpr hne⟩
-  have hbig : ∀ s, t₀ < s → D s = 0 := by
-    intro s hs; by_contra hc
-    have := hmax s ⟨by simp only [id] at *; linarith, hc⟩
-    simpa only [id] using (not_lt_of_ge this hs)
-  have ht₀ : 0 < t₀ := lt_of_lt_of_le ht htt₀
-  set R : ℕ → ℝ → ℝ := fun j s =>
-    if s = t₀ then 0 else D s * (s / t₀) ^ (e j) with hRdef
-  have hR : ∀ j, ∑' s, R j s = - D t₀ := by
-    intro j; have h1 := (hsumD j).div_const (t₀ ^ (e j))
-    have h2 := h1.sub (hasSum_ite_eq t₀ (D t₀))
+  let D (s : ℝ) := ((cnt u₁ s + cnt u₂ s : ℕ) : ℝ) - ((cnt v₁ s + cnt v₂ s : ℕ) : ℝ)
+  have hD (s) : D s ≠ 0 ↔ cnt u₁ s + cnt u₂ s ≠ cnt v₁ s + cnt v₂ s := by
+    simp only [D, ne_eq, sub_eq_zero, Nat.cast_inj]
+  have hpos (s) (hs : D s ≠ 0) : 0 ≤ s := by
+    rw [hD] at hs
+    have : cnt u₁ s ≠ 0 ∨ cnt u₂ s ≠ 0 ∨ cnt v₁ s ≠ 0 ∨ cnt v₂ s ≠ 0 := by lia
+    rcases this with h1 | h1 | h1 | h1 <;> obtain ⟨i, rfl⟩ := cnt_ne_zero h1 <;> grind
+  have hfin := finite_cnt_diff_support_above su₁ su₂ sv₁ sv₂ D hD ht
+  obtain ⟨a, ⟨hta, ha⟩, hmax⟩ := Set.exists_max_image _ id hfin ⟨t, le_rfl, (hD t).mpr hne⟩
+  have ha0 := ht.trans_le hta
+  have hbig (s) (hs : a < s) : D s = 0 := by
+    by_contra hne
+    exact hs.not_ge (hmax s ⟨hta.trans hs.le, hne⟩)
+  let R (j : ℕ) (s : ℝ) := if s = a then 0 else D s * (s / a) ^ e j
+  have hR (j) : ∑' s, R j s = -D a := by
+    have H := hasSum_cnt_diff hu₁ hu₂ hv₁ hv₂ su₁ su₂ sv₁ sv₂ e he1 h j
     refine HasSum.tsum_eq ?_
-    convert h2 using 1
+    convert (H.div_const (a ^ e j)).sub (hasSum_ite_eq a (D a)) using 1
     · funext s
-      simp only [hRdef]
+      simp only [R, D]
       split_ifs with hs
-      · subst hs; field_simp; ring
+      · subst s; field_simp; ring
       · rw [div_pow]; ring
     · simp
-  set bound : ℝ → ℝ := fun s =>
-    ((cnt u₁ s : ℝ) * |s| + (cnt u₂ s : ℝ) * |s| +
-      (cnt v₁ s : ℝ) * |s| + (cnt v₂ s : ℝ) * |s|) / t₀ with hbdef
-  have hbsum : Summable bound :=
+  let B (s : ℝ) := ((cnt u₁ s : ℝ) * |s| + cnt u₂ s * |s| +
+    cnt v₁ s * |s| + cnt v₂ s * |s|) / a
+  have hB : Summable B :=
     ((((summable_cnt_mul_abs hu₁ su₁).add (summable_cnt_mul_abs hu₂ su₂)).add
-      (summable_cnt_mul_abs hv₁ sv₁)).add (summable_cnt_mul_abs hv₂ sv₂)).div_const t₀
-  have hbnn : ∀ s, 0 ≤ bound s := fun s => by simp only [hbdef]; positivity
-  have hlim := tendsto_moment_remainder_zero D t₀ e he hpos hbig ht₀ R hRdef
-  have hdom : ∀ᶠ j in atTop, ∀ s, ‖R j s‖ ≤ bound s := by
-    refine Eventually.of_forall (fun j s => ?_); simp only [hRdef]
-    by_cases hs : s = t₀
-    · simp [hs, hbnn]
-    by_cases hDs : D s = 0
-    · simp [hs, hDs, hbnn]
-    simp only [hs, ite_false, Real.norm_eq_abs]
-    have h0 := hpos s hDs
-    have hle : s ≤ t₀ := le_of_not_gt fun hst => hDs (hbig s hst)
-    have hq0 : 0 ≤ s / t₀ := div_nonneg h0 ht₀.le
-    have hq1 : s / t₀ ≤ 1 := (div_le_one ht₀).mpr hle
-    have hpow : (s / t₀) ^ (e j) ≤ s / t₀ := pow_le_of_le_one hq0 hq1 (by have := he1 j; lia)
-    have habsD : |D s| ≤ (cnt u₁ s : ℝ) + cnt u₂ s + cnt v₁ s + cnt v₂ s := by
-      simp only [hDdef]; push_cast
-      rw [abs_le]; constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) (cnt u₁ s),
-        Nat.cast_nonneg (α := ℝ) (cnt u₂ s), Nat.cast_nonneg (α := ℝ) (cnt v₁ s),
-        Nat.cast_nonneg (α := ℝ) (cnt v₂ s)]
-    rw [abs_mul, abs_of_nonneg (pow_nonneg hq0 _)]
-    calc |D s| * (s / t₀) ^ (e j) ≤
-          ((cnt u₁ s : ℝ) + cnt u₂ s + cnt v₁ s + cnt v₂ s) * (s / t₀) :=
-          mul_le_mul habsD hpow (pow_nonneg hq0 _) (by positivity)
-      _ = bound s := by simp only [hbdef, abs_of_nonneg h0]; ring
-  have hT := tendsto_tsum_of_dominated_convergence hbsum hlim hdom
+      (summable_cnt_mul_abs hv₁ sv₁)).add (summable_cnt_mul_abs hv₂ sv₂)).div_const a
+  have hlim := tendsto_moment_remainder_zero D a e he hpos hbig ha0 R rfl
+  have hdom : ∀ᶠ j in atTop, ∀ s, ‖R j s‖ ≤ B s := by
+    refine Eventually.of_forall (fun j s => ?_)
+    have hnn : 0 ≤ B s := by unfold B; positivity
+    by_cases hs : s = a ∨ D s = 0
+    · rcases hs with rfl | hs
+      · simpa [R] using hnn
+      · simpa [R, hs] using hnn
+    obtain ⟨hne, hd⟩ := not_or.mp hs
+    have h0 := hpos s hd
+    have hq := div_nonneg h0 ha0.le
+    have hle : s / a ≤ 1 := (div_le_one ha0).mpr (le_of_not_gt fun h => hd (hbig s h))
+    unfold R
+    rw [ite_eq_right hne, Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hq _)]
+    have hp := pow_le_of_le_one hq hle (Nat.ne_of_gt (he1 j))
+    refine (mul_le_mul_of_nonneg_left hp (abs_nonneg _)).trans ?_
+    simp only [D, sub_eq_add_neg]
+    refine (mul_le_mul_of_nonneg_right (abs_add_le _ _) hq).trans_eq ?_
+    simp only [B, abs_neg, Nat.abs_cast, abs_of_nonneg h0]
+    push_cast
+    ring
+  have hT := tendsto_tsum_of_dominated_convergence hB hlim hdom
   simp only [hR, tsum_zero] at hT
-  exact hDt₀ (by linarith [tendsto_nhds_unique tendsto_const_nhds hT])
+  exact ha (neg_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds hT))
 
 /-- Sum of logarithms. -/
 private def logSum (α : ℕ → ℝ) (x : ℝ) : ℝ := ∑' i, Real.log (1 + α i * x)

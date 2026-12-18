@@ -229,76 +229,40 @@ private theorem regularized_strictInterl_no_common
     let fε := iterateTDeriv (-eps) k f
     let gε := iterateTDeriv (-eps) k g
     StrictInterl gε fε ∧ (∀ r, fε.IsRoot r → ¬gε.IsRoot r) := by
-  dsimp
   let k := f.natDegree
-  let fε : ℝ[X] := iterateTDeriv (-eps) k f
-  let gε : ℝ[X] := iterateTDeriv (-eps) k g
-  have hall : AllComboRealRooted g f := allComboRealRooted_of_strictInterl hgf
-  have hallε : AllComboRealRooted gε fε := by
-    dsimp [fε, gε, k]
-    exact allComboRealRooted_iterateTDeriv_all hall (-eps) f.natDegree
-  have hdegε : gε.natDegree + 1 = fε.natDegree := by simpa [fε, gε] using hdeg
-  have hStrictInterlε : StrictInterl gε fε := by
-    rcases strictInterl_of_allComboRealRooted
-        (iterateTDeriv_ne_zero hg_pos.ne_zero)
-        (by simpa [gε, k] using splits_iterateTDeriv_all hgf.1.2 f.natDegree)
-        (iterateTDeriv_ne_zero hf_pos.ne_zero)
-        (by simpa [fε, k] using splits_iterateTDeriv_all hgf.2.1.2 f.natDegree)
-        hallε (Or.inl hdegε) with hforward | hreverse
-    · exact hforward
-    · exact False.elim <| hreverse.not_of_right_natDegree_lt_left (by lia)
-  refine ⟨hStrictInterlε, ?_⟩
-  intro r hrfε hrgε
-  have hfder_ne : fε.derivative.eval r ≠ 0 :=
-    eval_derivative_ne_zero_of_rootMultiplicity_eq_one hrfε <| by
-      simpa [count_roots, fε, k] using
-        hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le
-          heps hf_pos.ne_zero hgf.2.1.2 le_rfl r hrfε
-  have hgder_ne : gε.derivative.eval r ≠ 0 :=
-    eval_derivative_ne_zero_of_rootMultiplicity_eq_one hrgε <| by
-      simpa [count_roots, gε, k] using
-        hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le
-          heps hg_pos.ne_zero hgf.1.2 (by lia) r hrgε
-  let a : ℝ := gε.derivative.eval r
-  let b : ℝ := -fε.derivative.eval r
-  let q : ℝ[X] := C a * fε + C b * gε
-  have ha_ne : a ≠ 0 := hgder_ne
-  have hqroot : q.IsRoot r := by
-    have hrf_eval : fε.eval r = 0 := Polynomial.IsRoot.def.mp hrfε
-    have hrg_eval : gε.eval r = 0 := Polynomial.IsRoot.def.mp hrgε
-    simp [q, Polynomial.IsRoot.def, hrf_eval, hrg_eval]
-  have hqderroot : q.derivative.IsRoot r := by
-    simp [q, a, b, Polynomial.IsRoot.def]
-    ring
-  have hq_ne : q ≠ 0 := by
-    intro hzero
-    have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff f.natDegree) hzero
-    have hfdegε : fε.natDegree = f.natDegree := by simp [fε]
-    have hgdegε : gε.natDegree = g.natDegree := by simp [gε]
-    dsimp [q] at hcoeff
-    simp only [coeff_C_mul] at hcoeff
-    rw [show fε.coeff f.natDegree = f.leadingCoeff by
-      rw [← hfdegε, coeff_natDegree]
-      simp [fε],
-      coeff_eq_zero_of_natDegree_lt (by rw [hgdegε]; lia), mul_zero,
-      add_zero] at hcoeff
-    exact ha_ne ((mul_eq_zero.mp hcoeff).resolve_right hf_pos.ne')
-  have hq_simple : HasSimpleRoots q := by
-    have hbase_ne : C a * f + C b * g ≠ 0 := by
-      intro hzero
-      apply hq_ne
-      dsimp [q, fε, gε, k]
-      rw [← iterateTDeriv_linear_combo, hzero]
-      simp
-    have hbase_splits : (C a * f + C b * g).Splits := by simpa [add_comm] using hall b a
-    have hbase_deg : (C a * f + C b * g).natDegree ≤ f.natDegree := by
-      exact (natDegree_add_le _ _).trans <|
-        max_le (natDegree_C_mul_le _ _) ((natDegree_C_mul_le _ _).trans (by lia))
-    have hsimple := hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le
-      heps hbase_ne hbase_splits hbase_deg
-    simpa [q, fε, gε, k, iterateTDeriv_linear_combo] using hsimple
-  exact (eval_derivative_ne_zero_of_rootMultiplicity_eq_one hqroot <| by
-    simpa [count_roots] using hq_simple r hqroot) (Polynomial.IsRoot.def.mp hqderroot)
+  let fε := iterateTDeriv (-eps) k f
+  let gε := iterateTDeriv (-eps) k g
+  have hall := allComboRealRooted_of_strictInterl hgf
+  have hd : gε.natDegree + 1 = fε.natDegree := by simpa [fε, gε] using hdeg
+  constructor
+  · exact (strictInterl_of_allComboRealRooted
+      (iterateTDeriv_ne_zero hg_pos.ne_zero) (splits_iterateTDeriv_all hgf.1.2 k)
+      (iterateTDeriv_ne_zero hf_pos.ne_zero) (splits_iterateTDeriv_all hgf.2.1.2 k)
+      (allComboRealRooted_iterateTDeriv_all hall (-eps) k) (Or.inl hd)).resolve_right
+        fun h => h.not_of_right_natDegree_lt_left (by lia)
+  intro r hf hg
+  let a := gε.derivative.eval r
+  let b := -fε.derivative.eval r
+  have ha : a ≠ 0 :=
+    (hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le heps hg_pos.ne_zero hgf.1.2
+      (show g.natDegree ≤ k by unfold k; lia)).eval_derivative_ne_zero hg
+  have hdegq : (C b * g + C a * f).natDegree = k := by
+    have hlt : (C b * g).natDegree < (C a * f).natDegree := by
+      rw [natDegree_C_mul ha]
+      exact lt_of_le_of_lt (natDegree_C_mul_le _ _) (by lia)
+    rw [natDegree_add_eq_right_of_natDegree_lt hlt, natDegree_C_mul ha]
+  have hne : C b * g + C a * f ≠ 0 := by
+    intro he
+    rw [he, natDegree_zero] at hdegq
+    unfold k at hdegq
+    lia
+  have hs : HasSimpleRoots (C b * gε + C a * fε) := by
+    rw [← iterateTDeriv_linear_combo]
+    exact hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le heps hne (hall b a) hdegq.le
+  have hr : (C b * gε + C a * fε).IsRoot r := by
+    simp [Polynomial.IsRoot.def, show fε.eval r = 0 from hf, show gε.eval r = 0 from hg]
+  apply hs.eval_derivative_ne_zero hr
+  simp [a, b, mul_comm]
 
 /-! ## The strict mixed adjacent step -/
 

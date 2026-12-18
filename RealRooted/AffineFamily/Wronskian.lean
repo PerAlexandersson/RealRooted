@@ -263,69 +263,34 @@ private lemma exists_f_root_between_consecutive_g_roots_of_affine_family_succDeg
     (hr₁r₂ : r₁ < r₂)
     (hno_between_g : ∀ r ∈ g.roots, ¬ (r₁ < r ∧ r < r₂)) :
     ∃ u, r₁ < u ∧ u < r₂ ∧ f.IsRoot u := by
-  have hg_rr : (g ≠ 0 ∧ g.Splits) :=
-    AffineFamily.isRealRooted_right_of_affine_family_succDegree hf0 hg0 hfnn hgnn haff hsucc.symm
-  have hposcombo : PosComboRealRooted g (X * f) :=
-    AffineFamily.posComboRealRooted_right_of_affine_family hf0 hg0 hfnn hgnn haff
-  have hno_right :
-      ∀ r, g.IsRoot r → ¬ (X * f).IsRoot r :=
-    no_common_right_pair_of_no_common_of_not_isRoot_zero hno hg_root0
-  have hr₂_mem : r₂ ∈ g.roots := (mem_roots hg0).mpr hr₂
-  have hr₂_neg : r₂ < 0 :=
-    roots_strictly_neg_of_nonneg_of_no_common_right_pair
-      hg_rr.1 hgnn hno_right r₂ hr₂_mem
-  let m : ℝ := (r₁ + r₂) / 2
-  have hm_mem : m ∈ Set.Ioo r₁ r₂ := by
-    dsimp [m]
-    exact ⟨by linarith, by linarith⟩
   by_contra hexists
   push Not at hexists
-  have hden_nonzero_f : ∀ x ∈ Set.Icc r₁ r₂, f.eval x ≠ 0 :=
-    eval_ne_zero_on_Icc_of_not_isRoot (hno r₁ hr₁) (hno r₂ hr₂) hexists
-  have hg_mid_ne : g.eval m ≠ 0 := by
-    intro hgm
-    have hroot : g.IsRoot m := by simpa [Polynomial.IsRoot.def] using hgm
-    exact hno_between_g m ((mem_roots hg0).mpr hroot) hm_mem
-  have hf_mid_ne : f.eval m ≠ 0 := by
-    intro hfm
-    have hroot : f.IsRoot m := by simpa [Polynomial.IsRoot.def] using hfm
-    exact hexists m hm_mem.1 hm_mem.2 hroot
-  have hg_nonzero_between : ∀ x, r₁ < x → x < r₂ → g.eval x ≠ 0 := by
-    intro x hx₁ hx₂ hgx
-    exact hno_between_g x ((mem_roots hg0).mpr (by simpa [Polynomial.IsRoot.def]))
-      ⟨hx₁, hx₂⟩
-  by_cases hmid_opp : g.eval m * f.eval m < 0
-  · have hfamily_f :
-        ∀ {t : ℝ}, 0 < t → ((C t * f + g) ≠ 0 ∧ (C t * f + g).Splits) := by
-      intro t ht
-      simpa [add_comm] using
-        AffineFamily.isRealRooted_add_left_of_affine_family_of_natDegree_succ_le
-          hf0 hg0 hfnn hgnn haff (by lia) ht
-    exact false_of_boundary_ratio_on_root_free_interval hr₁r₂ hr₁ hr₂ hm_mem hmid_opp
-      hden_nonzero_f hg_nonzero_between hfamily_f hno
-  · have hmid_pos : 0 < g.eval m * f.eval m :=
-      lt_of_le_of_ne (le_of_not_gt hmid_opp) (mul_ne_zero hg_mid_ne hf_mid_ne).symm
-    have hm_neg : m < 0 :=
-      lt_trans hm_mem.2 hr₂_neg
-    have hmid_right :
-        g.eval m * (X * f).eval m < 0 := by
-      rw [eval_mul]
-      simp only [eval_X]
-      nlinarith
-    have hden_nonzero_Xf : ∀ x ∈ Set.Icc r₁ r₂, (X * f).eval x ≠ 0 := by
-      intro x hx hxf
-      rw [eval_mul, eval_X] at hxf
-      have hx_neg : x < 0 := lt_of_le_of_lt hx.2 hr₂_neg
-      have hx_ne : x ≠ 0 := ne_of_lt hx_neg
-      have hfx_ne : f.eval x ≠ 0 := hden_nonzero_f x (Set.mem_Icc.mpr hx)
-      exact mul_ne_zero hx_ne hfx_ne hxf
-    exact false_of_boundary_ratio_on_root_free_interval hr₁r₂ hr₁ hr₂ hm_mem hmid_right
-      hden_nonzero_Xf hg_nonzero_between
-      (fun ht ↦ by
-        have h_add := PosComboRealRooted.isRealRooted_add_right hposcombo ht
-        rw [add_comm] at h_add
-        exact h_add)
-      hno_right
+  have hf := eval_ne_zero_on_Icc_of_not_isRoot (hno r₁ hr₁) (hno r₂ hr₂) hexists
+  have hg (x) (hx : r₁ < x) (hx' : x < r₂) : g.eval x ≠ 0 :=
+    fun h => hno_between_g x ((mem_roots hg0).mpr h) ⟨hx, hx'⟩
+  obtain ⟨m, hm₁, hm₂⟩ := exists_between hr₁r₂
+  have hm : m ∈ Set.Ioo r₁ r₂ := ⟨hm₁, hm₂⟩
+  have hne := mul_ne_zero (hg m hm₁ hm₂) (hf m ⟨hm₁.le, hm₂.le⟩)
+  rcases lt_or_gt_of_ne hne with hneg | hpos
+  · refine false_of_boundary_ratio_on_root_free_interval hr₁r₂ hr₁ hr₂ hm hneg hf hg ?_ hno
+    exact fun ht =>
+      AffineFamily.isRealRooted_add_left_of_affine_family_of_natDegree_succ_le
+        hf0 hg0 hfnn hgnn haff hsucc.ge ht
+  have hno' := no_common_right_pair_of_no_common_of_not_isRoot_zero hno hg_root0
+  have hr := roots_strictly_neg_of_nonneg_of_no_common_right_pair
+    hg0 hgnn hno' r₂ ((mem_roots hg0).mpr hr₂)
+  have hmid : g.eval m * (X * f).eval m < 0 := by
+    rw [eval_mul, eval_X, mul_left_comm]
+    exact mul_neg_of_neg_of_pos (hm₂.trans hr) hpos
+  refine false_of_boundary_ratio_on_root_free_interval hr₁r₂ hr₁ hr₂ hm hmid ?_ hg ?_ hno'
+  · intro x hx
+    rw [eval_mul, eval_X]
+    exact mul_ne_zero (hx.2.trans_lt hr).ne (hf x hx)
+  · intro t ht
+    have hc : PosComboRealRooted g (X * f) :=
+      AffineFamily.posComboRealRooted_right_of_affine_family hf0 hg0 hfnn hgnn haff
+    rw [add_comm]
+    exact hc.isRealRooted_add_right ht
 
 /-- The affine family `(C s * X + C t) * f + g` being real-rooted for all `s, t > 0`
 implies `AllComboRealRooted g f` (all linear combinations `α g + β f` are

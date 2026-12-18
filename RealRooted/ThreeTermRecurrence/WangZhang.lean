@@ -585,78 +585,45 @@ theorem exists_not_splits_of_affine_two_step {a b c d : ℝ} (ha : 0 < a) (hb : 
     ∃ n, ¬(W n).Splits := by
   let A : ℂ → ℂ := fun z => (a : ℂ) * z + b
   let B : ℂ → ℂ := fun z => (c : ℂ) * z + d
-  let q : ℂ → ℂ := fun z => A z ^ 2 / (-4 * B z)
-  let xA : ℝ := -b / a
-  let x : ℂ := (xA : ℂ)
   obtain ⟨hA, hB, hAx, hA0, hBx, z₀, t, ht0, ht1, hqz₀, hzim, hBz⟩ :=
     exists_affine_nonreal_positive_ratio ha hb habcd
-  have hqnonconst : ¬∀ᶠ z in 𝓝 z₀, q z = q z₀ :=
-    affine_ratio_not_locally_constant hA hB hAx hA0 hBx hBz
-  obtain ⟨η, droot, hη, hdan, hd0, hdsq, hrootdata0, huv0, hv0', heq'⟩ :=
+  obtain ⟨η, D, hη, hD, -, hsq, hroots, huv, hv, heq⟩ :=
     exists_local_equimodular_branches hA hB ht0 ht1 hBz hqz₀
-  let u : ℂ → ℂ := fun z => (A z + droot z) / 2
-  let v : ℂ → ℂ := fun z => (A z - droot z) / 2
-  have hrootdata : ∀ z ∈ ball z₀ η,
-      u z + v z = A z ∧ u z * v z = -B z ∧ u z ≠ v z := by
-    simpa only [u, v] using hrootdata0
-  have huv : u z₀ ≠ v z₀ := by simpa only [u, v] using huv0
-  have hv0 : v z₀ ≠ 0 := by simpa only [v] using hv0'
-  have heq : ‖u z₀‖ = ‖v z₀‖ := by simpa only [u, v] using heq'
-  have hE0 : (0 : ℂ) ^ 2 - A 0 * 0 - B 0 ≠ 0 := by
-    have hdC : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
-    simpa [A, B] using neg_ne_zero.mpr hdC
-  obtain ⟨hcugerm, hcvgerm⟩ := quadratic_branch_initial_germs hη hA hB hE0 hrootdata
-  have hBnear : ∀ᶠ z in 𝓝 z₀, B z ≠ 0 :=
-    (hB z₀).continuousAt.eventually_ne hBz
-  obtain ⟨ρB, hρB, hBball⟩ := Metric.mem_nhds_iff.mp hBnear
-  let ξ := min η ρB
-  have hξ : 0 < ξ := lt_min hη hρB
-  have hξη : ball z₀ ξ ⊆ ball z₀ η :=
-    ball_subset_ball (min_le_left _ _)
-  have hξB : ball z₀ ξ ⊆ ball z₀ ρB :=
-    ball_subset_ball (min_le_right _ _)
-  have hdsqξ (z : ℂ) (hz : z ∈ ball z₀ ξ) :
-      droot z ^ 2 = A z ^ 2 + 4 * B z := by
-    exact hdsq z (hξη hz)
-  have hBξ (z : ℂ) (hz : z ∈ ball z₀ ξ) : B z ≠ 0 :=
-    hBball (hξB hz)
-  have hplus (z : ℂ) (hz : z ∈ ball z₀ ξ) : A z + droot z ≠ 0 := by
-    intro hzero
-    have hu0 : u z = 0 := by simp [u, hzero]
-    have hp := (hrootdata z (hξη hz)).2.1
-    exact hBξ z hz (by simpa [hu0] using hp.symm)
-  have hminus (z : ℂ) (hz : z ∈ ball z₀ ξ) : A z - droot z ≠ 0 := by
-    intro hzero
-    have hvzero : v z = 0 := by simp [v, hzero]
-    have hp := (hrootdata z (hξη hz)).2.1
-    exact hBξ z hz (by simpa [hvzero] using hp.symm)
+  let u := fun z => (A z + D z) / 2
+  let v := fun z => (A z - D z) / 2
+  have hE : (0 : ℂ) ^ 2 - A 0 * 0 - B 0 ≠ 0 := by simp [B, hd.ne']
+  obtain ⟨hgu, hgv⟩ := quadratic_branch_initial_germs (u := u) (v := v) hη hA hB hE hroots
   have hratio : ¬∀ᶠ z in 𝓝 z₀, u z / v z = u z₀ / v z₀ := by
-    simpa [u, v] using quadratic_ratio_not_locally_constant hξ hdsqξ
-      hBξ hplus hminus hqnonconst
+    have hnear : ∀ᶠ z in 𝓝 z₀, z ∈ ball z₀ η ∧ B z ≠ 0 :=
+      (show ∀ᶠ z in 𝓝 z₀, z ∈ ball z₀ η from ball_mem_nhds z₀ hη).and
+        ((hB z₀).continuousAt.eventually_ne hBz)
+    obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.mp hnear
+    have hne (z) (hz : z ∈ ball z₀ ρ) : A z + D z ≠ 0 ∧ A z - D z ≠ 0 := by
+      have hp := (hroots z (hball hz).1).2.1
+      have hn := hp.trans_ne (neg_ne_zero.mpr (hball hz).2)
+      simpa [A] using hn
+    exact quadratic_ratio_not_locally_constant hρ (fun z hz => hsq z (hball hz).1)
+      (fun _ hz => (hball hz).2) (fun z hz => (hne z hz).1) (fun z hz => (hne z hz).2)
+      (affine_ratio_not_locally_constant hA hB hAx hA0 hBx hBz)
   let F : ℕ → ℂ → ℂ := fun n z => ((W n).map Complex.ofRealHom).eval z
-  have hF0 : F 0 = fun _ => 1 := by funext z; simp [F, h0]
-  have hF1 : F 1 = fun z => z := by funext z; simp [F, h1]
   have hFrec (n : ℕ) (z : ℂ) :
-      F (n + 2) z = A z * F (n + 1) z + B z * F n z := by
-    simp [F, hrec, A, B]
+      F (n + 2) z = A z * F (n + 1) z + B z * F n z := by simp [F, hrec, A, B]
   have hlim : Complex.IsLimitOfZeros F z₀ :=
-    isLimitOfZeros_two_step_of_roots_closure hη hF0 hF1 hFrec
-      hrootdata analyticAt_const analyticAt_id
-      ((hA z₀).add hdan).div_const ((hA z₀).sub hdan).div_const
-      huv hv0 (by simpa using hcugerm) (by simpa using hcvgerm) heq hratio
-  have hpos : ∀ n, 0 < (W n).eval 1 := by
-    intro n
+    isLimitOfZeros_two_step_of_roots_closure (u := u) (v := v) hη
+      (U := fun _ => 1) (V := fun z => z)
+      (by funext z; simp [F, h0]) (by funext z; simp [F, h1]) hFrec hroots
+      analyticAt_const analyticAt_id ((hA z₀).add hD).div_const ((hA z₀).sub hD).div_const
+      huv hv (by simpa using hgu) (by simpa using hgv) heq hratio
+  have hpos (n : ℕ) : 0 < (W n).eval 1 := by
     induction n using Nat.twoStepInduction with
     | zero => simp [h0]
     | one => simp [h1]
     | more n ih0 ih1 =>
-        rw [hrec]
-        simp only [eval_add, eval_mul, eval_C, eval_X]
-        nlinarith [mul_pos (add_pos ha hb) ih1, mul_pos (add_pos hc hd) ih0]
-  have hnonzero : ∀ᶠ n in atTop, W n ≠ 0 :=
-    Eventually.of_forall fun n hzero => by simpa [hzero] using hpos n
-  have hlate := eventually_not_splits_of_nonreal_limit hzim hnonzero hlim
-  exact hlate.exists
+      rw [hrec]
+      simp only [eval_add, eval_mul, eval_C, eval_X]
+      positivity
+  exact (eventually_not_splits_of_nonreal_limit hzim
+    (Eventually.of_forall fun n h => by simpa [h] using hpos n) hlim).exists
 
 end Necessity
 

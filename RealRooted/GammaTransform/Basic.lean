@@ -401,79 +401,20 @@ lemma gammaTransform_even_injective :
       δ.natDegree ≤ m →
       gammaTransform (2 * m) γ = gammaTransform (2 * m) δ →
       γ = δ
-  | 0, γ, δ, hγ, hδ, hEq => by
-      have hγC : γ = C (γ.coeff 0) := by simpa using (Polynomial.eq_C_of_natDegree_le_zero hγ)
-      have hδC : δ = C (δ.coeff 0) := by simpa using (Polynomial.eq_C_of_natDegree_le_zero hδ)
-      have hcoeff : γ.coeff 0 = δ.coeff 0 := by
-        have h0 := congrArg (fun p : ℝ[X] => p.coeff 0) hEq
-        simpa [gammaTransform, gammaBasisTerm] using h0
-      lia
-  | m + 1, γ, δ, hγ, hδ, hEq => by
-      have hcoeff_top : γ.coeff (m + 1) = δ.coeff (m + 1) := by
-        have heval : (gammaTransform (2 * (m + 1)) γ).eval (-1) =
-              (gammaTransform (2 * (m + 1)) δ).eval (-1) := by
-          lia
-        have hγeval : (gammaTransform (2 * (m + 1)) γ).eval (-1) =
-              γ.coeff (m + 1) * (-1) ^ (m + 1) := by
-          simpa using gammaTransform_even_eval_neg_one (m + 1) γ
-        have hδeval : (gammaTransform (2 * (m + 1)) δ).eval (-1) =
-              δ.coeff (m + 1) * (-1) ^ (m + 1) := by
-          simpa using gammaTransform_even_eval_neg_one (m + 1) δ
-        simp_all
-      let c : ℝ := γ.coeff (m + 1)
-      let γ' : ℝ[X] := γ - Polynomial.monomial (m + 1) c
-      let δ' : ℝ[X] := δ - Polynomial.monomial (m + 1) c
-      have trunc_degree (p : ℝ[X]) (hp : p.natDegree ≤ m + 1) :
-          (p - Polynomial.monomial (m + 1) (p.coeff (m + 1))).natDegree ≤ m := by
-        refine natDegree_le_iff_coeff_eq_zero.mpr ?_
-        intro k hk
-        by_cases hk_top : k = m + 1
-        · simp_all
-        · have hk_gt : m + 1 < k := by lia
-          have hk_ne' : m + 1 ≠ k := by lia
-          rw [coeff_sub,
-            Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp hk_gt),
-            Polynomial.coeff_monomial]
-          simp [hk_ne']
-      have hγ'_deg : γ'.natDegree ≤ m := by simpa [γ', c] using trunc_degree γ hγ
-      have hδ'_deg : δ'.natDegree ≤ m := by simpa [δ', c, hcoeff_top] using trunc_degree δ hδ
-      have transform_sub (p : ℝ[X]) (a : ℝ) :
-          gammaTransform (2 * m) (p - Polynomial.monomial (m + 1) a) =
-            gammaTransform (2 * m) p := by
-        rw [sub_eq_add_neg, gammaTransform_add]
-        rw [show -(Polynomial.monomial (m + 1) a) =
-          C (-1) * Polynomial.monomial (m + 1) a by simp]
-        rw [gammaTransform_C_mul]
-        simp [gammaTransform_monomial]
-      have hγsmall :
-          gammaTransform (2 * m) γ' = gammaTransform (2 * m) γ := by
-        simpa [γ', c] using transform_sub γ c
-      have hδsmall :
-          gammaTransform (2 * m) δ' = gammaTransform (2 * m) δ := by
-        simpa [δ', c] using transform_sub δ c
-      have hX1 : (X + 1 : ℝ[X]) ≠ 0 := by
-        simpa [sub_eq_add_neg, add_comm] using (X_sub_C_ne_zero (-1 : ℝ))
-      have hodd :
-          gammaTransform (2 * m + 1) γ = gammaTransform (2 * m + 1) δ := by
-        have hEq' :
-            (X + 1) * gammaTransform (2 * m + 1) γ +
-                C c * X ^ (m + 1) =
-              (X + 1) * gammaTransform (2 * m + 1) δ +
-                C c * X ^ (m + 1) := by
-          simpa [gammaTransform_even_succ, hcoeff_top, c] using hEq
-        simp_all
-      have hsmall :
-          gammaTransform (2 * m) γ' = gammaTransform (2 * m) δ' := by
-        calc
-          gammaTransform (2 * m) γ'
-              = gammaTransform (2 * m) γ := hγsmall
-          _ = gammaTransform (2 * m) δ := by
-                apply mul_left_cancel₀ hX1
-                simpa [gammaTransform_odd] using hodd
-          _ = gammaTransform (2 * m) δ' := hδsmall.symm
-      have htrunc : γ' = δ' :=
-        gammaTransform_even_injective m hγ'_deg hδ'_deg hsmall
-      grind
+  | m, γ, δ, hγ, hδ, hEq => by
+    have hdeg : (γ - δ).natDegree ≤ 2 * m / 2 := by
+      simpa using (natDegree_sub_le γ δ).trans (max_le hγ hδ)
+    have hz : gammaTransform (2 * m) (γ - δ) = 0 := by
+      suffices gammaTransform (2 * m) (γ - δ) + gammaTransform (2 * m) δ =
+          0 + gammaTransform (2 * m) δ from add_right_cancel this
+      rw [← gammaTransform_add, sub_add_cancel, zero_add, hEq]
+    rw [gammaTransform_eq_X_add_one_pow_mul_minimal hdeg] at hz
+    have hX : (X + 1 : ℝ[X]) ≠ 0 := by
+      simpa using (X_sub_C_ne_zero (-1 : ℝ))
+    have hmin := (mul_eq_zero.mp hz).resolve_left (pow_ne_zero _ hX)
+    by_contra hne
+    exact gammaTransform_minimal_eval_neg_one_ne_zero (sub_ne_zero.mpr hne)
+      (by rw [hmin, eval_zero])
 
 lemma gammaTransform_odd_injective (m : ℕ) {γ δ : ℝ[X]}
     (hγ : γ.natDegree ≤ m) (hδ : δ.natDegree ≤ m)

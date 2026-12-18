@@ -527,74 +527,38 @@ theorem quadraticParameterEvaluation_positiveRootCount_le
   let nF := (F.roots.filter (r < ·)).card
   let nG := (G.roots.filter (r < ·)).card
   let nH := (H.roots.filter (r < ·)).card
-  let e : ℝ := (-1 : ℝ) ^ nF
   let p := quadraticParameterEvaluation F G H r
   change p.positiveRootCount ≤ nH - nF
-  have hrF' : r ∉ F.roots := fun hr =>
-    hrF (Polynomial.isRoot_of_mem_roots hr)
-  have hrG' : r ∉ G.roots := fun hr =>
-    hrG (Polynomial.isRoot_of_mem_roots hr)
-  have hrH' : r ∉ H.roots := fun hr =>
-    hrH (Polynomial.isRoot_of_mem_roots hr)
-  have hFe : 0 < F.eval r * e := by
-    simpa [e, nF, Multiset.countP_eq_card_filter] using
-      eval_sign hFG.1.2 hFpos r hrF'
-  have hGeRaw : 0 < G.eval r * (-1 : ℝ) ^ nG := by
-    simpa [nG, Multiset.countP_eq_card_filter] using
-      eval_sign hFG.2.1.2 hGpos r hrG'
-  have hHeRaw : 0 < H.eval r * (-1 : ℝ) ^ nH := by
-    simpa [nH, Multiset.countP_eq_card_filter] using
-      eval_sign hGH.2.1.2 hHpos r hrH'
-  have hFGcount := rootCountAboveOriented_of_strictInterl hFG r
-  have hGHcount := rootCountAboveOriented_of_strictInterl hGH r
-  have hnFG : nG = nF ∨ nG = nF + 1 := by
-    have hle : nF ≤ nG := by exact_mod_cast hFGcount.1
-    have hle' : nG ≤ nF + 1 := by exact_mod_cast hFGcount.2
-    grind
-  have hnGH : nH = nG ∨ nH = nG + 1 := by
-    have hle : nG ≤ nH := by exact_mod_cast hGHcount.1
-    have hle' : nH ≤ nG + 1 := by exact_mod_cast hGHcount.2
-    grind
-  have hpdeg : p.natDegree = 2 :=
-    quadraticParameterEvaluation_natDegree hrF
-  have hpositiveRootsLeOne (hHe : H.eval r * e < 0) :
-      p.positiveRootCount ≤ 1 := by
-    have hFHneg : F.eval r * H.eval r < 0 := by
-      have heSq : e * e = 1 := by
-        dsimp only [e]
-        rw [← pow_add]
-        simp
-      have hprod := mul_neg_of_pos_of_neg hFe hHe
-      nlinarith
-    exact quadraticParameterEvaluation_positiveRootCount_le_one_of_mul_neg hFHneg
-  have hdropOne (hn : nH = nF + 1) : p.positiveRootCount ≤ nH - nF := by
-    have hHe : H.eval r * e < 0 := by
-      rw [hn, pow_succ] at hHeRaw
-      dsimp only [e]
-      nlinarith
-    simpa [hn] using hpositiveRootsLeOne hHe
-  rcases hnFG with hGF | hGF <;> rcases hnGH with hHG | hHG
-  · have hGe : 0 < G.eval r * e := by simpa [hGF, e] using hGeRaw
-    have hHe : 0 < H.eval r * e := by simpa [hHG, hGF, e] using hHeRaw
-    have hno : p.positiveRootCount = 0 := by
-      rw [positiveRootCount, Multiset.countP_eq_zero]
-      intro a ha hapos
-      have hroot : p.IsRoot a := Polynomial.isRoot_of_mem_roots ha
-      have hpval : 0 < p.eval a * e := by
-        rw [show p.eval a =
-            H.eval r + 2 * a * G.eval r + a ^ 2 * F.eval r by
-          simp [p, quadraticParameterEvaluation]
-          ring]
-        nlinarith [mul_pos hapos hGe, mul_pos (sq_pos_of_pos hapos) hFe]
-      rw [Polynomial.IsRoot.def.mp hroot, zero_mul] at hpval
-      exact lt_irrefl 0 hpval
-    simp [hGF, hHG, hno]
-  · exact hdropOne (by lia)
-  · exact hdropOne (by lia)
-  · have hroots : p.positiveRootCount ≤ 2 := by
-      exact le_trans (Multiset.countP_le_card _ _)
-        ((Polynomial.card_roots' p).trans_eq hpdeg)
-    simpa [hGF, hHG, Nat.add_assoc] using hroots
+  have sign {P : ℝ[X]} (hs : P.Splits) (hp : HasPosLeadingCoeff P) (hr : ¬P.IsRoot r) :
+      0 < P.eval r * (-1 : ℝ) ^ (P.roots.filter (r < ·)).card := by
+    simpa only [Multiset.countP_eq_card_filter] using
+      eval_sign hs hp r (fun h => hr (Polynomial.isRoot_of_mem_roots h))
+  have hF := sign hFG.1.2 hFpos hrF
+  have hH : 0 < H.eval r * (-1 : ℝ) ^ nH := sign hGH.2.1.2 hHpos hrH
+  have hFG' : nF ≤ nG := by exact_mod_cast (rootCountAboveOriented_of_strictInterl hFG r).1
+  have hGH' : nG ≤ nH := by exact_mod_cast (rootCountAboveOriented_of_strictInterl hGH r).1
+  rcases lt_trichotomy nH (nF + 1) with h | h | h
+  · have hG : 0 < G.eval r * (-1 : ℝ) ^ nG := sign hFG.2.1.2 hGpos hrG
+    rw [show nG = nF by lia] at hG
+    rw [show nH = nF by lia] at hH
+    change 0 < F.eval r * (-1 : ℝ) ^ nF at hF
+    suffices p.positiveRootCount = 0 by lia
+    rw [positiveRootCount, Multiset.countP_eq_zero]
+    intro a ha hapos
+    have hzero : p.eval a = 0 := Polynomial.isRoot_of_mem_roots ha
+    have hpos : 0 < p.eval a * (-1 : ℝ) ^ nF := by
+      simp only [p, quadraticParameterEvaluation, eval_add, eval_C, eval_mul, eval_X, eval_pow]
+      nlinarith [mul_pos hapos hG, mul_pos (sq_pos_of_pos hapos) hF]
+    exact hpos.ne' (by rw [hzero, zero_mul])
+  · rw [h, pow_succ, ← mul_assoc, mul_neg_one, neg_pos] at hH
+    have hneg := mul_neg_of_pos_of_neg hF hH
+    change F.eval r * (-1 : ℝ) ^ nF * (H.eval r * (-1 : ℝ) ^ nF) < 0 at hneg
+    have hsq : (-1 : ℝ) ^ nF * (-1) ^ nF = 1 := by rw [← pow_add]; simp
+    rw [mul_mul_mul_comm, hsq, mul_one] at hneg
+    simpa [h] using quadraticParameterEvaluation_positiveRootCount_le_one_of_mul_neg
+      (G := G) hneg
+  · have hd : p.natDegree = 2 := quadraticParameterEvaluation_natDegree hrF
+    exact (Multiset.countP_le_card _ _).trans ((Polynomial.card_roots' p).trans (by lia))
 
 /-- If there is exactly one positive crossing parameter, its chamber-count
 jump is downward and equals its full parameter-root multiplicity. -/

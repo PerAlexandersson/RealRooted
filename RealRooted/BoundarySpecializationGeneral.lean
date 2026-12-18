@@ -91,75 +91,46 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_general
   right
   intro z hz hQz
   obtain ⟨u, _, hQu⟩ := exists_upperHalfPlane_eval_ne_zero hQ
-  let z₁ : alpha → ℂ := fun j => if j ∈ Q.vars then u j else z j
-  have hQz₁ : MvPolynomial.eval z₁ Q ≠ 0 := by
-    have heval : MvPolynomial.eval z₁ Q = MvPolynomial.eval u Q :=
-      MvPolynomial.eval_eq_of_eq_on_vars Q z₁ u (by
-        intro j hj
-        simp [z₁, hj])
-    rwa [heval]
-  let v : alpha → ℂ := fun j => z₁ j - z j
-  let A : Polynomial ℂ := MvPolynomial.affineLineRestriction z v Q
-  have hA0 : A.eval 0 = 0 := by
-    simp only [A, MvPolynomial.eval_affineLineRestriction, mul_zero, add_zero]
-    exact hQz
-  have hA1 : A.eval 1 ≠ 0 := by simpa [A, v] using hQz₁
+  let v := fun j => if j ∈ Q.vars then u j - z j else 0
+  let A := MvPolynomial.affineLineRestriction z v Q
   have hA : A ≠ 0 := by
-    intro hzero
-    rw [hzero, Polynomial.eval_zero] at hA1
-    exact hA1 rfl
+    intro he
+    apply hQu
+    rw [MvPolynomial.eval_eq_of_eq_on_vars Q u (fun j => z j + v j * 1)
+      (by intro j hj; simp [v, hj]), ← MvPolynomial.eval_affineLineRestriction]
+    rw [show MvPolynomial.affineLineRestriction z v Q = 0 from he, Polynomial.eval_zero]
   let U : Set ℂ := {t | ∀ j ∈ Q.vars, 0 < (z j + v j * t).im}
-  have hUopen : IsOpen U := by
-    rw [show U = ⋂ j ∈ Q.vars, {t : ℂ | 0 < (z j + v j * t).im} by
-      ext t
-      simp [U]]
-    exact isOpen_biInter_finset fun _ _ =>
-      isOpen_lt continuous_const (by fun_prop)
-  have hzeroU : (0 : ℂ) ∈ U := by
-    intro j _
-    simpa using hz j
-  let delta : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
-  let base : ℕ → alpha → ℂ := fun k =>
-    Function.update z i ((delta k : ℂ) * I)
-  let direction : alpha → ℂ := Function.update v i 0
-  let p : ℕ → Polynomial ℂ := fun k =>
-    MvPolynomial.affineLineRestriction (base k) direction P
-  have hpdeg (k : ℕ) : (p k).natDegree ≤ P.totalDegree :=
-    MvPolynomial.natDegree_affineLineRestriction_le (base k) direction P
-  have hproots (k : ℕ) (r : ℂ) (hr : r ∈ (p k).roots) : r ∈ Uᶜ := by
+  have hU : IsOpen U := by
+    rw [show U = ⋂ j ∈ Q.vars, {t : ℂ | 0 < (z j + v j * t).im} by ext; simp [U]]
+    exact isOpen_biInter_finset fun _ _ => isOpen_lt continuous_const (by fun_prop)
+  let δ : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
+  let base := fun k => Function.update z i ((δ k : ℂ) * I)
+  let d := Function.update v i 0
+  let p := fun k => MvPolynomial.affineLineRestriction (base k) d P
+  have hroots (k : ℕ) (r : ℂ) (hr : r ∈ (p k).roots) : r ∈ Uᶜ := by
     intro hrU
-    have hevalzero : (p k).eval r = 0 := (Polynomial.mem_roots'.mp hr).2
-    have hassign : ∀ j, 0 < (base k j + direction j * r).im := by
-      intro j
+    refine hP (fun j => base k j + d j * r) ?_ ?_
+    · intro j
       by_cases hji : j = i
       · subst j
-        have hdeltaPos : 0 < delta k := by
-          dsimp [delta]
-          positivity
-        simpa [base, direction] using hdeltaPos
-      · simp only [base, direction, Function.update_of_ne hji]
-        by_cases hjQ : j ∈ Q.vars
-        · exact hrU j hjQ
-        · simpa [v, z₁, hjQ] using hz j
-    have hnonzero := hP (fun j => base k j + direction j * r) hassign
-    apply hnonzero
-    rwa [← MvPolynomial.eval_affineLineRestriction]
-  have hdelta : Filter.Tendsto delta Filter.atTop (nhds 0) := by
-    simpa [delta] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hdeltaI : Filter.Tendsto (fun k => (delta k : ℂ) * I)
-      Filter.atTop (nhds 0) := by
-    simpa using ((Complex.continuous_ofReal.tendsto 0).comp hdelta).mul_const I
-  have hpeval (t : ℂ) : Filter.Tendsto (fun k => (p k).eval t)
-      Filter.atTop (nhds (A.eval t)) := by
-    simpa only [p, base, direction, A] using
-      tendsto_eval_affineLineRestriction_update_specializeZero
-        P i z v hdeltaI t
-  have hroot : (0 : ℂ) ∈ A.roots :=
-    Polynomial.mem_roots'.mpr ⟨hA, hA0⟩
-  have hclosed := Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
-    hUopen.isClosed_compl hpdeg hproots hpeval 0 hroot
-  exact hclosed hzeroU
+        simpa [base, d] using (show 0 < δ k by unfold δ; positivity)
+      simp only [base, d, Function.update_of_ne hji]
+      by_cases hj : j ∈ Q.vars
+      · exact hrU j hj
+      · simpa [v, hj] using hz j
+    · rw [← MvPolynomial.eval_affineLineRestriction]
+      exact (Polynomial.mem_roots'.mp hr).2
+  have hδ : Filter.Tendsto δ Filter.atTop (nhds 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hI : Filter.Tendsto (fun k => (δ k : ℂ) * I) Filter.atTop (nhds 0) := by
+    simpa using ((Complex.continuous_ofReal.tendsto 0).comp hδ).mul_const I
+  have hroot : (0 : ℂ) ∈ A.roots := by
+    refine Polynomial.mem_roots'.mpr ⟨hA, ?_⟩
+    change A.eval 0 = 0
+    simpa only [A, MvPolynomial.eval_affineLineRestriction, mul_zero, add_zero] using hQz
+  exact Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le hU.isClosed_compl
+    (fun k => MvPolynomial.natDegree_affineLineRestriction_le (base k) d P) hroots
+    (tendsto_eval_affineLineRestriction_update_specializeZero P i z v hI) 0 hroot
+    (fun j _ => by simpa using hz j)
 
 /-- Repeatedly specializing an ordered finite list of coordinates to zero
 preserves upper-half-plane stability up to the zero polynomial, with no degree

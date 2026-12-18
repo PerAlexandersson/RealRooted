@@ -142,63 +142,38 @@ private theorem quadraticInterlacingTangent_residue_nonneg_of_two_crossings
     (haroot : (quadraticInterlacingPencil F G H a).IsRoot r) :
     0 ≤ (quadraticInterlacingTangent F G a).eval r /
       (quadraticInterlacingPencil F G H a).derivative.eval r := by
-  have hpair := positiveQuadraticParameterRoots_pairwise F G H r
   have hcd : c < d := by
-    rw [hrs] at hpair
-    simpa using hpair
-  have hcmem : c ∈ positiveQuadraticParameterRoots F G H r := by
-    rw [hrs]
-    simp
-  have hcpos : 0 < c :=
-    (mem_positiveQuadraticParameterRoots_iff.mp hcmem).2
+    simpa [hrs] using positiveQuadraticParameterRoots_pairwise F G H r
+  have hc : 0 < c := (mem_positiveQuadraticParameterRoots_iff.mp
+    (show c ∈ positiveQuadraticParameterRoots F G H r by simp [hrs])).2
   let m := (c + d) / 2
-  have hcm : c < m := by dsimp [m]; linarith
-  have hmd : m < d := by dsimp [m]; linarith
-  have hm0 : 0 ≤ m := hcpos.le.trans hcm.le
-  have hexact := quadraticInterlacingPencil_two_positive_crossings_exact_drop
+  have hcm : c < m := by unfold m; linarith
+  have hmd : m < d := by unfold m; linarith
+  have hm := (hc.trans hcm).le
+  obtain ⟨hl, hr, hc1, hd1⟩ := quadraticInterlacingPencil_two_positive_crossings_exact_drop
     hFpos hGpos hHpos hFG hGH hrF hrG hrH hrs hdR hD
-    (fun μ hμ => hdegree μ hμ.1)
-    (fun μ hμ => hdegree_local μ hμ.1)
-    (fun μ hμ => hsplits μ hμ.1)
-    (fun μ hμ => hsimple μ hμ.1) hRcount
-  have hzip : (c, d) ∈
-      (positiveQuadraticParameterRoots F G H r).zip
-        (positiveQuadraticParameterRoots F G H r).tail := by
-    rw [hrs]
-    simp
+    (fun μ h => hdegree μ h.1) (fun μ h => hdegree_local μ h.1)
+    (fun μ h => hsplits μ h.1) (fun μ h => hsimple μ h.1) hRcount
+  rw [hc1] at hl
+  rw [hd1] at hr
+  have hbetween {μ : ℝ} (h : c < μ) (h' : μ < d) :
+      ¬(quadraticParameterEvaluation F G H r).IsRoot μ :=
+    quadraticParameterEvaluation_not_isRoot_between_adjacent_positive
+      hrF (by simp [hrs]) h h'
   rcases haCases with rfl | rfl
-  · have hdrop :
-        ((quadraticInterlacingPencil F G H 0).roots.filter (r < ·)).card =
-          ((quadraticInterlacingPencil F G H m).roots.filter (r < ·)).card + 1 := by
-      simpa only [m, hexact.2.2.1] using hexact.1
-    exact quadraticInterlacingTangent_residue_nonneg_of_exact_crossing
-      ha hcm hD
-      (fun μ hμ => hdegree μ hμ.1)
-      (fun μ hμ => hdegree_local μ hμ.1)
-      (fun μ hμ => hpos μ hμ.1)
-      (fun μ hμ => hsplits μ hμ.1)
-      (fun μ hμ => hsimple μ hμ.1) haroot
-      (fun μ hμ => quadraticParameterEvaluation_not_isRoot_before_first_positive
-        hrF hrH hrs hμ.1 hμ.2)
-      (fun μ hμ => quadraticParameterEvaluation_not_isRoot_between_adjacent_positive
-        hrF hzip hμ.1 (hμ.2.trans_lt hmd))
-      hdrop
-  · have hdrop :
-        ((quadraticInterlacingPencil F G H m).roots.filter (r < ·)).card =
-          ((quadraticInterlacingPencil F G H R).roots.filter (r < ·)).card + 1 := by
-      simpa only [m, hexact.2.2.2] using hexact.2.1
-    exact quadraticInterlacingTangent_residue_nonneg_of_exact_crossing
-      hmd hdR hD
-      (fun μ hμ => hdegree μ (hm0.trans hμ.1))
-      (fun μ hμ => hdegree_local μ (hm0.trans hμ.1))
-      (fun μ hμ => hpos μ (hm0.trans hμ.1))
-      (fun μ hμ => hsplits μ (hm0.trans hμ.1))
-      (fun μ hμ => hsimple μ (hm0.trans hμ.1)) haroot
-      (fun μ hμ => quadraticParameterEvaluation_not_isRoot_between_adjacent_positive
-        hrF hzip (hcm.trans_le hμ.1) hμ.2)
-      (fun μ hμ => quadraticParameterEvaluation_not_isRoot_after_last_positive
-        hrF (xs := [c]) (by simpa using hrs) hμ.1)
-      hdrop
+  · exact quadraticInterlacingTangent_residue_nonneg_of_exact_crossing ha hcm hD
+      (fun μ h => hdegree μ h.1) (fun μ h => hdegree_local μ h.1)
+      (fun μ h => hpos μ h.1) (fun μ h => hsplits μ h.1) (fun μ h => hsimple μ h.1)
+      haroot (fun μ h => quadraticParameterEvaluation_not_isRoot_before_first_positive
+        hrF hrH hrs h.1 h.2)
+      (fun _ h => hbetween h.1 (h.2.trans_lt hmd)) hl
+  exact quadraticInterlacingTangent_residue_nonneg_of_exact_crossing hmd hdR hD
+    (fun μ h => hdegree μ (hm.trans h.1)) (fun μ h => hdegree_local μ (hm.trans h.1))
+    (fun μ h => hpos μ (hm.trans h.1)) (fun μ h => hsplits μ (hm.trans h.1))
+    (fun μ h => hsimple μ (hm.trans h.1)) haroot
+    (fun _ h => hbetween (hcm.trans_le h.1) h.2)
+    (fun μ h => quadraticParameterEvaluation_not_isRoot_after_last_positive
+      hrF (xs := [c]) (by simpa using hrs) h.1) hr
 
 /-- At a spatial level avoiding the three coefficient polynomials, the
 ordered-crossing exhaustion gives a nonnegative tangent residue at every
@@ -232,56 +207,37 @@ theorem quadraticInterlacingTangent_residue_nonneg_of_nonexceptional
     (haroot : (quadraticInterlacingPencil F G H a).IsRoot r) :
     0 ≤ (quadraticInterlacingTangent F G a).eval r /
       (quadraticInterlacingPencil F G H a).derivative.eval r := by
-  let q := quadraticParameterEvaluation F G H r
-  have hqdeg : q.natDegree = 2 := quadraticParameterEvaluation_natDegree hrF
-  have hqne : q ≠ 0 := by grind
-  have haqroot : q.IsRoot a :=
-    (quadraticParameterEvaluation_isRoot_iff F G H r a).2 haroot
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by
-    rw [mem_positiveQuadraticParameterRoots_iff]
-    exact ⟨(Polynomial.mem_roots hqne).2 haqroot, ha⟩
-  have hlen := positiveQuadraticParameterRoots_length_le_two
-    (F := F) (G := G) (H := H) (r := r) hrF
-  generalize hrs : positiveQuadraticParameterRoots F G H r = xs at hamem hlen
+  have hdeg : (quadraticParameterEvaluation F G H r).natDegree = 2 :=
+    quadraticParameterEvaluation_natDegree hrF
+  have hm : a ∈ positiveQuadraticParameterRoots F G H r :=
+    mem_positiveQuadraticParameterRoots_iff.mpr ⟨(Polynomial.mem_roots (by grind)).mpr
+      ((quadraticParameterEvaluation_isRoot_iff F G H r a).mpr haroot), ha⟩
+  have hlen := positiveQuadraticParameterRoots_length_le_two (G := G) (H := H) hrF
   have hend := eventually_quadraticInterlacingPencil_card_roots_gt_eq_atTop
     hFdeg hGdeg hHdeg hsplits_recip hcoeff0_recip hneg_recip hr hrF
-  rcases xs with _ | ⟨c, xs⟩
-  · simp at hamem
-  · rcases xs with _ | ⟨d, xs⟩
-    · have hac : a = c := by simpa using hamem
-      subst a
-      obtain ⟨R, hRcount, hcR⟩ :=
-        (hend.and (Filter.eventually_gt_atTop c)).exists
-      have hexact := quadraticInterlacingPencil_one_positive_crossing_exact_drop
-        hFpos hGpos hHpos hFG hGH hrF hrG hrH hrs hcR hD
-        (fun μ hμ => hdegree μ hμ.1)
-        (fun μ hμ => hdegree_local μ hμ.1)
-        (fun μ hμ => hsplits μ hμ.1)
-        (fun μ hμ => hsimple μ hμ.1) hRcount
-      have hdrop :
-          ((quadraticInterlacingPencil F G H 0).roots.filter (r < ·)).card =
-            ((quadraticInterlacingPencil F G H R).roots.filter (r < ·)).card + 1 := by
-        rw [hexact.1, hexact.2]
-      exact quadraticInterlacingTangent_residue_nonneg_of_exact_crossing
-        ha hcR hD
-        (fun μ hμ => hdegree μ hμ.1)
-        (fun μ hμ => hdegree_local μ hμ.1)
-        (fun μ hμ => hpos μ hμ.1)
-        (fun μ hμ => hsplits μ hμ.1)
-        (fun μ hμ => hsimple μ hμ.1) haroot
-        (fun μ hμ => quadraticParameterEvaluation_not_isRoot_before_first_positive
-          hrF hrH hrs hμ.1 hμ.2)
-        (fun μ hμ => quadraticParameterEvaluation_not_isRoot_after_last_positive
-          hrF (xs := []) (by simpa using hrs) hμ.1)
-        hdrop
-    · have hxsNil : xs = [] := by simpa using hlen
-      subst xs
-      have haCases : a = c ∨ a = d := by simpa using hamem
-      obtain ⟨R, hRcount, hdR⟩ :=
-        (hend.and (Filter.eventually_gt_atTop d)).exists
-      exact quadraticInterlacingTangent_residue_nonneg_of_two_crossings
-        hFpos hGpos hHpos hFG hGH hD hrF hrG hrH hdegree hdegree_local
-        hpos hsplits hsimple hrs hdR hRcount ha haCases haroot
+  generalize hrs : positiveQuadraticParameterRoots F G H r = xs at hm hlen
+  rcases xs with _ | ⟨c, _ | ⟨d, xs⟩⟩
+  · simp at hm
+  · obtain rfl : a = c := by simpa using hm
+    obtain ⟨R, hR, haR⟩ := (hend.and (Filter.eventually_gt_atTop a)).exists
+    have hd := fun μ (h : μ ∈ Set.Icc 0 R) => hdegree μ h.1
+    have hl := fun μ (h : μ ∈ Set.Icc 0 R) => hdegree_local μ h.1
+    have hs := fun μ (h : μ ∈ Set.Icc 0 R) => hsplits μ h.1
+    have ht := fun μ (h : μ ∈ Set.Icc 0 R) => hsimple μ h.1
+    obtain ⟨hdrop, hone⟩ := quadraticInterlacingPencil_one_positive_crossing_exact_drop
+      hFpos hGpos hHpos hFG hGH hrF hrG hrH hrs haR hD hd hl hs ht hR
+    rw [hone] at hdrop
+    exact quadraticInterlacingTangent_residue_nonneg_of_exact_crossing ha haR hD hd hl
+      (fun μ h => hpos μ h.1) hs ht haroot
+      (fun μ h => quadraticParameterEvaluation_not_isRoot_before_first_positive
+        hrF hrH hrs h.1 h.2)
+      (fun μ h => quadraticParameterEvaluation_not_isRoot_after_last_positive
+        hrF (xs := []) hrs h.1) hdrop
+  · obtain rfl : xs = [] := by simpa using hlen
+    obtain ⟨R, hR, hdR⟩ := (hend.and (Filter.eventually_gt_atTop d)).exists
+    exact quadraticInterlacingTangent_residue_nonneg_of_two_crossings
+      hFpos hGpos hHpos hFG hGH hD hrF hrG hrH hdegree hdegree_local hpos hsplits hsimple
+      hrs hdR hR ha (by simpa using hm) haroot
 
 /-- Tangent-residue nonnegativity is closed under a continuous branch of
 parameter crossings.  This is the topological endpoint used to pass from
