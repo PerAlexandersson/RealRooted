@@ -341,102 +341,45 @@ theorem strictInterl_of_allComboRealRooted {f g : ℝ[X]}
     (hall : AllComboRealRooted f g)
     (hdeg : f.natDegree + 1 = g.natDegree ∨ f.natDegree = g.natDegree) :
     StrictInterl f g ∨ StrictInterl g f := by
-  refine
-    strictInterl_of_allComboRealRooted_of_no_common
-      ?_ hf_ne hf_splits hg_ne hg_splits hall hdeg
+  refine strictInterl_of_allComboRealRooted_of_no_common ?_ hf_ne hf_splits hg_ne hg_splits
+    hall hdeg
   intro f g hf hg hall hdeg hno
-  have hcombo_original :
-      ∀ α β : ℝ,
-        C α * f + C β * g = 0 ∨
-          (((C α * f + C β * g) ≠ 0 ∧ (C α * f + C β * g).Splits) ∧
-            HasSimpleRoots (C α * f + C β * g)) := by
-    by_cases hmax0 : max f.natDegree g.natDegree = 0
-    · have hfdeg0 : f.natDegree = 0 := by simp_all
-      have hgdeg0 : g.natDegree = 0 := by simp_all
-      have hfC : f = C (f.coeff 0) := eq_C_of_natDegree_eq_zero hfdeg0
-      have hgC : g = C (g.coeff 0) := eq_C_of_natDegree_eq_zero hgdeg0
-      intro α β
-      by_cases hcomb : C α * f + C β * g = 0
-      · exact Or.inl hcomb
-      · rw [hfC, hgC] at hcomb ⊢
-        let c : ℝ := α * f.coeff 0 + β * g.coeff 0
-        have hsum_eq :
-            C α * C (f.coeff 0) + C β * C (g.coeff 0) =
-              C c := by
-          grind
-        right
-        rw [hsum_eq] at hcomb ⊢
-        exact ⟨isRealRooted_of_deg_zero hcomb (by simp),
-          hasSimpleRoots_of_natDegree_le_one hcomb (by simp)⟩
-    · have hmax_pos : 0 < max f.natDegree g.natDegree := Nat.pos_of_ne_zero hmax0
-      have hW_ne : ∀ x : ℝ, (ObreschkoffConverse.wronskianPoly f g).eval x ≠ 0 := by
-        intro x hw
-        obtain ⟨p, q, hp_def, hq_case, hpq_all, hpq_no, hp_root, hp_der_root, hq_eval_ne⟩ :=
-          ObreschkoffConverse.exists_special_pair_of_wronskian_zero hall hno hw
-        have hq0 : q ≠ 0 := by lia
-        have hq_rr : (q ≠ 0 ∧ q.Splits) := by lia
-        have hp0 : p ≠ 0 := by
-          rcases hq_case with ⟨hgx0, hqf⟩ | ⟨hgx_ne, hqg⟩
-          · simp_all
-          · intro hp0
-            have hlin : C (g.eval x) * f + C (-f.eval x) * g = 0 := by lia
-            by_cases hfx0 : f.eval x = 0
-            · simp_all
-            · by_cases hf_deg_pos : 0 < f.natDegree
-              · exact
-                  ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
-                    hf.1 hf.2 hno hf_deg_pos hgx_ne (neg_ne_zero.mpr hfx0) hlin
-              · have hfdeg0 : f.natDegree = 0 := Nat.eq_zero_of_not_pos hf_deg_pos
-                rcases hdeg with hsucc | hsame
-                · have hEq : C (g.eval x) * f = C (f.eval x) * g := by grind
-                  have hscalar : f = C (f.eval x / g.eval x) * g := by
-                    ext n
-                    have hcoeff := congrArg (fun q : ℝ[X] => q.coeff n) hEq
-                    grind
-                  have hdeg_eq : f.natDegree = g.natDegree := by
-                    rw [hscalar, natDegree_C_mul (div_ne_zero hfx0 hgx_ne)]
-                  lia
-                · simp_all
-        have hp_rr : (p ≠ 0 ∧ p.Splits) :=
-          ⟨hp0, by simpa using hpq_all 1 0⟩
-        have hq_not_root : ¬ q.IsRoot x := by simp_all
-        have hp_mult_gt : 1 < p.rootMultiplicity x :=
-          (one_lt_rootMultiplicity_iff_isRoot hp0).2 ⟨hp_root, hp_der_root⟩
-        let m : ℕ := p.rootMultiplicity x
-        let k : ℕ := m - 2
-        obtain ⟨δ, hδ, hqk_not_root⟩ :=
-          exists_delta_not_isRoot_iterateTDeriv_at_point k hq_not_root
-        let η : ℝ := δ / 2
-        have hη_pos : 0 < η := by grind
-        have hη_small : ‖η‖ < δ := by
-          have hη_norm : ‖η‖ = δ / 2 := by
-            rw [Real.norm_eq_abs, show η = δ / 2 by lia, abs_of_pos hη_pos]
-          simp_all
-        have hqk_not_root_x : ¬ (iterateTDeriv η k q).IsRoot x := hqk_not_root hη_small
-        have hqk_eval_ne : (iterateTDeriv η k q).eval x ≠ 0 := by simp_all
-        have hk_le : k ≤ p.rootMultiplicity x := by lia
-        have hpk_mult :
-            (iterateTDeriv η k p).rootMultiplicity x = 2 := by
-          calc
-            (iterateTDeriv η k p).rootMultiplicity x = p.rootMultiplicity x - k :=
-              rootMultiplicity_iterateTDeriv_eq_tsub hη_pos hp_rr.1 hp_rr.2 hk_le
-            _ = 2 := by lia
-        have hpq_all_k :
-            AllComboRealRooted (iterateTDeriv η k p) (iterateTDeriv η k q) :=
-          hpq_all.iterateTDeriv hη_pos k
-        exact
-          ObreschkoffConverse.false_of_allComboRealRooted_of_double_root_and_eval_ne
-            hpq_all_k hpk_mult hqk_eval_ne
-      exact
-        ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
-          hall hW_ne
-  rcases hdeg with hsucc | hsame
-  · exact Or.inl <| StrictInterl.forward_of_orientation_of_succDegree hsucc.symm <|
-      ObreschkoffConverse.strictInterl_of_eq_zero_or_simple_combo_of_no_common
-        hf.1 hf.2 hg.1 hg.2 hcombo_original (Or.inl hsucc) hno
-  · exact
-      ObreschkoffConverse.strictInterl_of_eq_zero_or_simple_combo_of_no_common
-        hf.1 hf.2 hg.1 hg.2 hcombo_original (Or.inr hsame) hno
+  refine ObreschkoffConverse.strictInterl_of_eq_zero_or_simple_combo_of_no_common
+    hf.1 hf.2 hg.1 hg.2 ?_ hdeg hno
+  by_cases hmax0 : max f.natDegree g.natDegree = 0
+  · intro α β
+    have hd : (C α * f + C β * g).natDegree = 0 := by
+      have := natDegree_add_le (C α * f) (C β * g)
+      have := natDegree_C_mul_le α f
+      have := natDegree_C_mul_le β g
+      lia
+    rcases eq_or_ne (C α * f + C β * g) 0 with h | h
+    · exact .inl h
+    · exact .inr ⟨isRealRooted_of_deg_zero h hd, hasSimpleRoots_of_natDegree_le_one h (by lia)⟩
+  refine ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
+    hall fun x hw => ?_
+  obtain ⟨p, q, rfl, -, hpq, -, hp_root, hp_der_root, hq⟩ :=
+    ObreschkoffConverse.exists_special_pair_of_wronskian_zero hall hno hw
+  have hp0 : C (g.eval x) * f + C (-f.eval x) * g ≠ 0 := by
+    intro hp
+    by_cases hfx : f.eval x = 0
+    · simp [hfx, hf.1] at hp
+      exact hno x hfx hp
+    by_cases hgx : g.eval x = 0
+    · simp [hfx, hgx, hg.1] at hp
+    rcases lt_max_iff.1 (Nat.pos_of_ne_zero hmax0) with h | h
+    · exact ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
+        hf.1 hf.2 hno h hgx (neg_ne_zero.2 hfx) hp
+    · exact ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
+        hg.1 hg.2 (fun r h1 h2 => hno r h2 h1) h (neg_ne_zero.2 hfx) hgx (by rwa [add_comm])
+  have hm := (one_lt_rootMultiplicity_iff_isRoot hp0).2 ⟨hp_root, hp_der_root⟩
+  obtain ⟨δ, hδ, hk⟩ := exists_delta_not_isRoot_iterateTDeriv_at_point
+    ((C (g.eval x) * f + C (-f.eval x) * g).rootMultiplicity x - 2) hq
+  have hη : 0 < δ / 2 := half_pos hδ
+  exact ObreschkoffConverse.false_of_allComboRealRooted_of_double_root_and_eval_ne
+    (hpq.iterateTDeriv hη _)
+    (by rw [rootMultiplicity_iterateTDeriv_eq_tsub hη hp0 (by simpa using hpq 1 0) (by lia)]; lia)
+    (hk (by rw [Real.norm_eq_abs, abs_of_pos hη]; linarith))
 
 end
 end RealRooted

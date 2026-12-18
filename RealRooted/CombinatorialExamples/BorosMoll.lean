@@ -329,106 +329,51 @@ private theorem sign_at_roots_large (n : ℕ) (hn : 36 ≤ n) (r : ℝ) (hr : (n
     0 < (bmM n).eval r * (derivative (narayanaN n)).eval r := by
   obtain ⟨ρs, hmono, hneg, hroots⟩ := narayanaN_roots n
   have hN0 := narayanaN_ne_zero n
-  have mem_iff : ∀ t, (narayanaN n).IsRoot t ↔ t ∈ (narayanaN n).roots := fun t =>
-    (mem_roots hN0).symm
-  have root_neg : ∀ t, (narayanaN n).IsRoot t → t < 0 := by
-    intro t ht
-    rw [mem_iff, hroots] at ht
-    simp only [Multiset.mem_coe, List.mem_map, List.mem_range] at ht
-    obtain ⟨j, hj, rfl⟩ := ht
-    exact hneg j hj
-  have deriv_ne : ∀ t, (narayanaN n).IsRoot t → (derivative (narayanaN n)).eval t ≠ 0 := by
-    intro t ht
-    rw [mem_iff, hroots] at ht
-    simp only [Multiset.mem_coe, List.mem_map, List.mem_range] at ht
-    obtain ⟨j, hj, rfl⟩ := ht
-    have := sign_deriv_at_sorted_root hmono (narayanaN_natDegree n) hroots hN0
+  have key : ∀ t ∈ (narayanaN n).roots, t < 0 ∧ (derivative (narayanaN n)).eval t ≠ 0 := by
+    simp only [hroots, Multiset.mem_coe, List.forall_mem_map, List.mem_range]
+    refine fun j hj => ⟨hneg j hj, fun h0 => ?_⟩
+    simpa [h0] using sign_deriv_at_sorted_root hmono (narayanaN_natDegree n) hroots hN0
       (by rw [narayanaN_leadingCoeff]; norm_num) hj
-    intro h0; rw [h0, mul_zero] at this; exact lt_irrefl _ this
-  -- the transformed zeros
-  set g : ℝ → ℝ := fun t => t / (t - 1) with hg
-  set U : Finset ℝ := (narayanaN n).roots.toFinset.image g with hU
-  have hRn : ∀ t, (narayanaN n).IsRoot t → (Rpoly n n).eval (g t) = 0 := by
-    intro t ht
-    have htn := root_neg t ht
-    have hA := A_at_root n (by lia) t htn ht n le_rfl
-    have hz : Dk n (n+1) = 0 := by
-      unfold Dk
-      apply iterate_derivative_eq_zero
-      rw [narayanaN_natDegree]; lia
-    rw [hz, eval_zero, mul_zero] at hA
-    have hD1 : Dk n 1 = derivative (narayanaN n) := by simp [Dk]
-    rw [hD1] at hA
-    have hF : (n.descFactorial n : ℝ) ≠ 0 := by exact_mod_cast (Nat.descFactorial_pos.2 le_rfl).ne'
-    have hAn : (Apoly n n).eval (g t) = 0 := by
-      rcases mul_eq_zero.1 hA.symm with h | h
-      · rcases mul_eq_zero.1 h with h' | h'
-        · exact absurd h' hF
-        · exact absurd h' (deriv_ne t ht)
-      · exact h
-    rw [Rpoly_self, eval_mul, hAn, mul_zero]
-  have hZ : ZeroSet n U := by
-    refine ⟨?_, ?_⟩
-    · rw [hU, Finset.card_image_of_injOn]
-      · rw [Multiset.toFinset_card_of_nodup]
-        · rw [hroots]; simp
-        · rw [hroots]; exact nodup_map_range hmono
+  have hZ : ZeroSet n ((narayanaN n).roots.toFinset.image fun t => t / (t - 1)) := by
+    refine ⟨?_, fun u hu => ?_⟩
+    · rw [Finset.card_image_of_injOn, Multiset.toFinset_card_of_nodup, hroots]
+      · simp
+      · rw [hroots]; exact nodup_map_range hmono
       · intro a ha b hb hab
-        simp only [Multiset.mem_toFinset,
-          Finset.mem_coe] at ha hb
-        have ha' := root_neg a ((mem_iff a).2 ha)
-        have hb' := root_neg b ((mem_iff b).2 hb)
-        simp only [hg] at hab
-        have h1 : a - 1 ≠ 0 := by intro h; linarith
-        have h2 : b - 1 ≠ 0 := by intro h; linarith
-        field_simp at hab
+        have := (key a (by simpa using ha)).1
+        have := (key b (by simpa using hb)).1
+        rw [div_eq_div_iff (by linarith : a - 1 < 0).ne (by linarith : b - 1 < 0).ne] at hab
         linarith
-    · intro u hu
-      rw [hU, Finset.mem_image] at hu
-      obtain ⟨t, ht, rfl⟩ := hu
-      rw [Multiset.mem_toFinset] at ht
-      have htr := (mem_iff t).2 ht
-      have htn := root_neg t htr
-      refine ⟨div_pos_of_neg_of_neg htn (by linarith), ?_, ?_, hRn t htr⟩
-      · rw [div_lt_one_of_neg (by linarith)]; linarith
-      · have := Jpoly_eval_trans n t (by intro h; linarith)
-        rw [htr.eq_zero] at this
-        rcases mul_eq_zero.1 this with h | h
-        · exact h
-        · exact absurd (pow_eq_zero_iff (by lia) |>.1 h) (by intro h'; linarith)
-  -- the root `r` and its reciprocal
-  have hrn := root_neg r hr
-  have hr0 : r ≠ 0 := hrn.ne
-  set x := r⁻¹ with hx
-  have hxn : x < 0 := inv_lt_zero.2 hrn
-  have hNx : (narayanaN n).eval x = 0 := by
-    have := narayanaN_recip n r hr0
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hu
+    rw [Multiset.mem_toFinset] at ht
+    obtain ⟨htn, hd⟩ := key t ht
+    rw [mem_roots hN0] at ht
+    refine ⟨div_pos_of_neg_of_neg htn (by linarith),
+      (div_lt_one_of_neg (by linarith)).2 (by linarith), ?_, ?_⟩
+    · have := Jpoly_eval_trans n t (by linarith : t < 1).ne
+      rw [ht.eq_zero] at this
+      exact (mul_eq_zero.1 this).resolve_right (pow_ne_zero _ (by linarith : t - 1 < 0).ne)
+    have hA := A_at_root n (by lia) t htn ht n le_rfl
+    rw [show Dk n (n + 1) = 0 from iterate_derivative_eq_zero (by rw [narayanaN_natDegree]; lia),
+      show Dk n 1 = derivative (narayanaN n) by simp [Dk]] at hA
+    simp [hd] at hA
+    simp [Rpoly_self, hA]
+  obtain ⟨hrn, -⟩ := key r ((mem_roots hN0).2 hr)
+  have hNx : (narayanaN n).eval r⁻¹ = 0 := by
+    have := narayanaN_recip n r hrn.ne
     rw [hr.eq_zero] at this
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd (pow_eq_zero_iff (by lia) |>.1 h) hr0
-    · exact h
-  have hxroot : (narayanaN n).IsRoot x := hNx
-  have hMr : (bmM n).eval r = x⁻¹ ^ n * bmCoeff n n ^ 2 *
-      (x * (derivative (narayanaN n)).eval x *
-        ∑ k ∈ Finset.range n, bw n k * (Apoly n k).eval (x / (x - 1))) := by
-    rw [← bmM_eval_inv n (by lia) x hxn hNx, hx, inv_inv]
-  have hDr := narayanaN_deriv_recip n r hr0 hNx
-  have hS := weighted_sum_pos n hn U hZ (g x) (by
-    rw [hU, Finset.mem_image]
-    exact ⟨x, Multiset.mem_toFinset.2 ((mem_iff x).1 hxroot), rfl⟩)
-  simp only [hg] at hS
-  rw [hMr, hDr, hx, inv_inv]
-  set S := ∑ k ∈ Finset.range n, bw n k * (Apoly n k).eval (r⁻¹ / (r⁻¹ - 1))
-  set d := (derivative (narayanaN n)).eval r⁻¹
-  have hd : d ≠ 0 := deriv_ne x hxroot
-  have hdd : 0 < d ^ 2 := by positivity
+    exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hrn.ne)
+  have hxr : r⁻¹ ∈ (narayanaN n).roots := (mem_roots hN0).2 hNx
+  have hS := weighted_sum_pos n hn _ hZ _ (Finset.mem_image_of_mem _ (Multiset.mem_toFinset.2 hxr))
+  have hM := bmM_eval_inv n (by lia) r⁻¹ (inv_lt_zero.2 hrn) hNx
+  rw [inv_inv] at hM
+  rw [hM, narayanaN_deriv_recip n r hrn.ne hNx]
+  obtain ⟨hx, hd⟩ := key _ hxr
   have hb := bmCoeff_self_pos n
-  have hrr : 0 < (r ^ n) ^ 2 * (r ^ 2)⁻¹ := by positivity
-  have hx' : 0 < -r⁻¹ := by linarith
-  have : r ^ n * bmCoeff n n ^ 2 * (r⁻¹ * d * S) * (-(r ^ n * (r ^ 2)⁻¹) * d) =
-      ((r ^ n) ^ 2 * (r ^ 2)⁻¹) * bmCoeff n n ^ 2 * (-r⁻¹) * d ^ 2 * S := by ring
-  rw [this]
-  positivity
+  have hr0 := hrn.ne
+  have h : 0 < (r ^ n) ^ 2 * (r ^ 2)⁻¹ * bmCoeff n n ^ 2 *
+      (derivative (narayanaN n)).eval r⁻¹ ^ 2 := by positivity
+  nlinarith [mul_pos (mul_pos h (neg_pos.2 hx)) hS]
 
 end Reduction
 
