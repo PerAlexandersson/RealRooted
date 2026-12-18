@@ -214,6 +214,25 @@ theorem cubeRelativeHRow_realRooted_nonneg (d : ℕ) :
   exact ⟨cubeRelativeHPolynomial_ne_zero_and_splits hl,
     cubeRelativeHPolynomial_nonneg d l⟩
 
+private theorem strictInterl_eulerNumerator_cube_succ_move {s : Multiset ℝ}
+    (hs : ∀ r ∈ s, (-1 : ℝ) ≤ r ∧ r ≤ 0) {u v : ℝ} (hu : -1 ≤ u) (huv : u ≤ v)
+    (hv : v ≤ 0) :
+    StrictInterl (polynomialValueEulerNumerator (rootPolynomial (u ::ₘ s)))
+      (polynomialValueEulerNumerator (rootPolynomial (v ::ₘ s))) := by
+  have hE (w : ℝ) (hw : -1 ≤ w ∧ w ≤ 0) :=
+    brandenE_roots_mem_Icc_of_monic (rootPolynomial_monic (w ::ₘ s))
+      (rootPolynomial_splits _) fun r hr => by
+        rw [roots_rootPolynomial, Multiset.mem_cons] at hr
+        rcases hr with rfl | hr
+        exacts [hw, hs r hr]
+  have hd (w : ℝ) : (brandenE (rootPolynomial (w ::ₘ s))).natDegree = s.card + 1 := by
+    rw [(brandenE_rootPolynomial_degree_pos _).1, Multiset.card_cons]
+  simpa only [polynomialValueEulerNumerator_eq_cayleyTransform_brandenE,
+    natDegree_rootPolynomial, Multiset.card_cons] using
+    strictInterl_cayleyTransform_of_roots_mem_Icc (hd u) (hd v)
+      (brandenE_strictInterl_rootPolynomial_cons_move s hs huv)
+      (hE u ⟨hu, huv.trans hv⟩) (hE v ⟨hu.trans huv, hv⟩)
+
 private theorem strictInterl_eulerNumerator_cube_succ
     {d l : ℕ} (hl : l + 1 ≤ d) :
     StrictInterl
@@ -221,124 +240,29 @@ private theorem strictInterl_eulerNumerator_cube_succ
         ((C 2 * X) ^ l * (C 2 * X + 1) ^ (d - l)))
       (polynomialValueEulerNumerator
         ((C 2 * X) ^ (l + 1) * (C 2 * X + 1) ^ (d - (l + 1)))) := by
-  let s : Multiset ℝ :=
-    Multiset.replicate l 0 + Multiset.replicate (d - (l + 1)) (-1 / 2)
-  have hs_card : s.card + 1 = d := by
-    simp [s]
-    lia
-  have hs_roots : ∀ r ∈ s, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hl
+  rw [show l + 1 + k - l = k + 1 by lia, show l + 1 + k - (l + 1) = k by lia]
+  have hs : ∀ r ∈ Multiset.replicate l (0 : ℝ) + Multiset.replicate k (-1 / 2),
+      -1 ≤ r ∧ r ≤ 0 := by
     intro r hr
-    simp only [s, Multiset.mem_add] at hr
-    rcases hr with hr | hr
-    · rcases Multiset.mem_replicate.mp hr with ⟨_, rfl⟩
-      norm_num
-    · rcases Multiset.mem_replicate.mp hr with ⟨_, rfl⟩
-      norm_num
-  have hleft_roots :
-      ∀ r ∈ (rootPolynomial ((-1 / 2 : ℝ) ::ₘ s)).roots,
-        (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-    intro r hr
-    rw [roots_rootPolynomial, Multiset.mem_cons] at hr
-    rcases hr with rfl | hr
-    · norm_num
-    · exact hs_roots r hr
-  have hright_roots :
-      ∀ r ∈ (rootPolynomial ((0 : ℝ) ::ₘ s)).roots,
-        (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-    intro r hr
-    rw [roots_rootPolynomial, Multiset.mem_cons] at hr
-    rcases hr with rfl | hr
-    · norm_num
-    · exact hs_roots r hr
-  have hE := brandenE_strictInterl_rootPolynomial_cons_move s hs_roots
-    (show (-1 / 2 : ℝ) ≤ 0 by norm_num)
-  have hleftE_roots := brandenE_roots_mem_Icc_of_monic
-    (rootPolynomial_monic ((-1 / 2 : ℝ) ::ₘ s))
-    (rootPolynomial_splits ((-1 / 2 : ℝ) ::ₘ s)) hleft_roots
-  have hrightE_roots := brandenE_roots_mem_Icc_of_monic
-    (rootPolynomial_monic ((0 : ℝ) ::ₘ s))
-    (rootPolynomial_splits ((0 : ℝ) ::ₘ s)) hright_roots
-  have hleftE_degree :
-      (brandenE (rootPolynomial ((-1 / 2 : ℝ) ::ₘ s))).natDegree = d := by
-    rw [(brandenE_rootPolynomial_degree_pos ((-1 / 2 : ℝ) ::ₘ s)).1]
-    simpa using hs_card
-  have hrightE_degree :
-      (brandenE (rootPolynomial ((0 : ℝ) ::ₘ s))).natDegree = d := by
-    rw [(brandenE_rootPolynomial_degree_pos ((0 : ℝ) ::ₘ s)).1]
-    simpa using hs_card
-  have hW := strictInterl_cayleyTransform_of_roots_mem_Icc
-    hleftE_degree hrightE_degree hE hleftE_roots hrightE_roots
-  have hleft_degree :
-      (rootPolynomial ((-1 / 2 : ℝ) ::ₘ s)).natDegree = d := by
-    simp only [natDegree_rootPolynomial, Multiset.card_cons, hs_card]
-  have hright_degree :
-      (rootPolynomial ((0 : ℝ) ::ₘ s)).natDegree = d := by
-    simp only [natDegree_rootPolynomial, Multiset.card_cons, hs_card]
-  have hW' :
-      StrictInterl
-        (polynomialValueEulerNumerator
-          (rootPolynomial ((-1 / 2 : ℝ) ::ₘ s)))
-        (polynomialValueEulerNumerator (rootPolynomial ((0 : ℝ) ::ₘ s))) := by
-    simpa only [polynomialValueEulerNumerator_eq_cayleyTransform_brandenE,
-      hleft_degree, hright_degree] using hW
-  have hs_poly : rootPolynomial s =
-      X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - (l + 1)) := by
-    simp [s, rootPolynomial, Multiset.map_add, Multiset.prod_add,
-      sub_eq_add_neg]
+    rcases Multiset.mem_add.mp hr with hr | hr <;>
+      rw [Multiset.eq_of_mem_replicate hr] <;> norm_num
+  have hp (u : ℝ) : rootPolynomial (u ::ₘ (Multiset.replicate l 0 +
+      Multiset.replicate k (-1 / 2))) = (X - C u) * (X ^ l * (X - C (-1 / 2)) ^ k) := by
+    simp only [rootPolynomial, Multiset.map_cons, Multiset.map_add, Multiset.map_replicate,
+      Multiset.prod_cons, Multiset.prod_add, Multiset.prod_replicate, map_zero, sub_zero]
+  have h2 : C 2 * X + 1 = C 2 * (X - C (-1 / 2 : ℝ)) := by
+    rw [mul_sub, ← C_mul]
     norm_num
-  have hleft_monic : rootPolynomial ((-1 / 2 : ℝ) ::ₘ s) =
-      X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l) := by
-    rw [show rootPolynomial ((-1 / 2 : ℝ) ::ₘ s) =
-      (X - C (-1 / 2 : ℝ)) * rootPolynomial s by
-        simp [rootPolynomial]]
-    rw [hs_poly, show d - l = (d - (l + 1)) + 1 by lia, pow_succ]
-    norm_num
+  have hc : (2 : ℝ) ^ (l + 1 + k) ≠ 0 := by positivity
+  have h := ((strictInterl_eulerNumerator_cube_succ_move hs (u := -1 / 2) (v := 0)
+    (by norm_num) (by norm_num) le_rfl).C_mul_left hc).C_mul_right hc
+  rw [← polynomialValueEulerNumerator_C_mul hc, ← polynomialValueEulerNumerator_C_mul hc] at h
+  convert h using 2
+  · rw [hp, h2, C_pow, mul_pow, mul_pow]
     ring
-  have hright_monic : rootPolynomial ((0 : ℝ) ::ₘ s) =
-      X ^ (l + 1) * (X + C (1 / 2 : ℝ)) ^ (d - (l + 1)) := by
-    rw [show rootPolynomial ((0 : ℝ) ::ₘ s) =
-      (X - C (0 : ℝ)) * rootPolynomial s by simp [rootPolynomial], hs_poly]
-    simp [pow_succ]
+  · rw [hp, h2, C_pow, map_zero, sub_zero, mul_pow, mul_pow]
     ring
-  rw [hleft_monic, hright_monic] at hW'
-  let a : ℝ := 2 ^ l * 2 ^ (d - l)
-  let b : ℝ := 2 ^ (l + 1) * 2 ^ (d - (l + 1))
-  have ha : a ≠ 0 := by positivity
-  have hb : b ≠ 0 := by positivity
-  have hfactor : C 2 * X + 1 = C 2 * (X + C (1 / 2 : ℝ)) := by
-    rw [mul_add, ← C_mul]
-    norm_num
-  have hleft_scale :
-      (C 2 * X) ^ l * (C 2 * X + 1) ^ (d - l) =
-        C a * (X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l)) := by
-    rw [hfactor, mul_pow, mul_pow, ← C_pow, ← C_pow]
-    calc
-      (C (2 ^ l) * X ^ l) *
-          (C (2 ^ (d - l)) * (X + C (1 / 2 : ℝ)) ^ (d - l)) =
-          (C (2 ^ l) * C (2 ^ (d - l))) *
-            (X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l)) := by ring
-      _ = C a * (X ^ l * (X + C (1 / 2 : ℝ)) ^ (d - l)) := by
-        rw [← C_mul]
-  have hright_scale :
-      (C 2 * X) ^ (l + 1) * (C 2 * X + 1) ^ (d - (l + 1)) =
-        C b * (X ^ (l + 1) *
-          (X + C (1 / 2 : ℝ)) ^ (d - (l + 1))) := by
-    rw [hfactor, mul_pow, mul_pow, ← C_pow, ← C_pow]
-    calc
-      (C (2 ^ (l + 1)) * X ^ (l + 1)) *
-          (C (2 ^ (d - (l + 1))) *
-            (X + C (1 / 2 : ℝ)) ^ (d - (l + 1))) =
-          (C (2 ^ (l + 1)) * C (2 ^ (d - (l + 1)))) *
-            (X ^ (l + 1) *
-              (X + C (1 / 2 : ℝ)) ^ (d - (l + 1))) := by ring
-      _ = C b * (X ^ (l + 1) *
-          (X + C (1 / 2 : ℝ)) ^ (d - (l + 1))) := by
-        rw [← C_mul]
-  have hscaled := (hW'.C_mul_left ha).C_mul_right hb
-  rw [← polynomialValueEulerNumerator_C_mul ha,
-    ← polynomialValueEulerNumerator_C_mul hb,
-    ← hleft_scale, ← hright_scale] at hscaled
-  exact hscaled
 
 /-- Consecutive refined type-B Eulerian polynomials interlace:
 `A_{d,l}^{(2)} ≪ A_{d,l+1}^{(2)}` (Hlavacek--Solus, Lemma 4.1, via Brändén's Theorem 4.6). -/
