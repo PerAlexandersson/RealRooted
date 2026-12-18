@@ -165,18 +165,6 @@ theorem twoKernelRow_eq_kernelRow_fin {R : Type*} [CommSemiring R]
   · rw [ite_eq_right hk]
     exact coeff_twoKernelTerm_eq_zero_of_lt hzero (by lia)
 
-/-- A literal two-kernel row is the last row of its smallest finite Toeplitz
-kernel construction. -/
-theorem twoKernelRow_eq_kernelRow {R : Type*} [CommSemiring R]
-    {g h : PowerSeries R} (hzero : PowerSeries.constantCoeff h = 0)
-    (n : ℕ) :
-    twoKernelRow g h n =
-      kernelRow
-        (finiteToeplitz (fun m => PowerSeries.coeff m g) n)
-        (finiteToeplitz (fun m => PowerSeries.coeff m h) n)
-        (Fin.last n) :=
-  twoKernelRow_eq_kernelRow_fin hzero (Fin.last n)
-
 /-- For each polynomial column, the generating series of literal row
 coefficients is exactly the corresponding geometric-series term.  This is a
 coefficientwise, locally finite formulation: column `k` starts in series

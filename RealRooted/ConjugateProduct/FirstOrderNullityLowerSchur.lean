@@ -9,6 +9,7 @@ public import RealRooted.ConjugateProduct.SchurDeterminantNormalization
 public import RealRooted.ConjugateProduct.Resultant
 public import Mathlib.LinearAlgebra.Matrix.Rank
 import RealRooted.ConjugateProduct.FirstOrderNullityUpperSchur
+import RealRooted.ConjugateProduct.SchurDeterminantIdentity
 import RealRooted.ConjugateProduct.FirstOrderNullityUpperCoefficients
 import RealRooted.ConjugateProduct.FirstOrderNullityUpperReflection
 import RealRooted.ConjugateProduct.FirstOrderNullityLowerSylvester
@@ -49,7 +50,7 @@ private theorem natDegree_gcd_le_finrank_ker_schur_of_degree
     have hec := congrArg
       (fun M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ =>
         Module.finrank ℂ (LinearMap.ker M.mulVecLin))
-      (eval_radialSchurMatrix_eq_coefficient_products hn r)
+      (eval_radialSchurMatrix hn r)
     have hes := finrank_ker_coefficient_products_eq_sylvester
       (q := p.reciprocalConjugate r) hp hn
     have hl := natDegree_le_finrank_ker_sylvester_of_dvd hp hn

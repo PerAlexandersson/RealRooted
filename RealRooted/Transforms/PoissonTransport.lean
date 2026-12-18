@@ -142,36 +142,6 @@ theorem isPFPolynomial_of_finite_differential_recurrence
   intro m
   rw [hrec m, sum_mul_iterate_derivative_eq_starC (hcoeff m) (hdegree m)]
 
-/-- Finite differential recurrence transport gives zero-aware splitting
-without an extra nonvanishing hypothesis. -/
-theorem eq_zero_or_splits_of_finite_differential_recurrence
-    {P F : ℕ → ℝ[X]} {c : ℕ → ℝ} {A : ℕ → ℕ → ℝ[X]} {r : ℕ}
-    (start : ℕ) (hc : ∀ n, 0 ≤ c n) (hF : ∀ n, IsPFPolynomial (F n))
-    (hcoeff : ∀ n j, j ≤ r →
-      C (j.factorial : ℝ) * A n j = C ((c n) ^ j) * X ^ j * (derivative^[j]) (F n))
-    (hdegree : ∀ n, (F n).natDegree ≤ r)
-    (hinit : ∀ i ≤ start, IsPFPolynomial (P i))
-    (hrec : ∀ n, P (start + n + 1) =
-      ∑ j ∈ Finset.range (r + 1), A n j * (derivative^[j]) (P (start + n)))
-    (n : ℕ) : P n = 0 ∨ (P n).Splits :=
-  (isPFPolynomial_of_finite_differential_recurrence
-    start hc hF hcoeff hdegree hinit hrec n).eq_zero_or_splits
-
-/-- Splitting endpoint for row tactics consuming checked finite differential
-recurrences. The zero polynomial is included. -/
-theorem splits_of_finite_differential_recurrence
-    {P F : ℕ → ℝ[X]} {c : ℕ → ℝ} {A : ℕ → ℕ → ℝ[X]} {r : ℕ}
-    (start : ℕ) (hc : ∀ n, 0 ≤ c n) (hF : ∀ n, IsPFPolynomial (F n))
-    (hcoeff : ∀ n j, j ≤ r →
-      C (j.factorial : ℝ) * A n j = C ((c n) ^ j) * X ^ j * (derivative^[j]) (F n))
-    (hdegree : ∀ n, (F n).natDegree ≤ r)
-    (hinit : ∀ i ≤ start, IsPFPolynomial (P i))
-    (hrec : ∀ n, P (start + n + 1) =
-      ∑ j ∈ Finset.range (r + 1), A n j * (derivative^[j]) (P (start + n)))
-    (n : ℕ) : (P n).Splits :=
-  (isPFPolynomial_of_finite_differential_recurrence
-    start hc hF hcoeff hdegree hinit hrec n).splits
-
 /-- Explicit Poisson update data for an independently defined row family.
 The certificate carries factor and seed PF proofs and an update identity;
 its fields do not assume PF or splitting of the entire row family. -/

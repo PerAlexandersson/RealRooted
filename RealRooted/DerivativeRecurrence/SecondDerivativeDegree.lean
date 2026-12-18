@@ -258,18 +258,6 @@ theorem hasPosLeadingCoeff_of_second_derivative_family
 
 namespace IsSecondDerivativeFamilyRecurrence
 
-/-- Coefficient recurrence at a positive index. -/
-lemma coeff_succ_succ (h : IsSecondDerivativeFamilyRecurrence P b) (n k : ℕ) :
-    (P (n + 2)).coeff (k + 2) =
-      -b * ((k : ℝ) + 1) * (k : ℝ) * (P n).coeff (k + 1) +
-        b * ((k : ℝ) + 2) * (P (n + 1)).coeff (k + 2) -
-          b * ((k : ℝ) + 1) * (P (n + 1)).coeff (k + 1) +
-            (-b + b * (n : ℝ)) * ((k : ℝ) + 1) * (P n).coeff (k + 1) +
-              (P (n + 1)).coeff (k + 2) +
-                (b + 1 + b * (n : ℝ)) * (P (n + 1)).coeff (k + 1) +
-                  (b + b * (n : ℝ)) * (P n).coeff (k + 1) :=
-  second_derivative_family_coeff_succ_succ P b h n k
-
 /-- Three-part coefficient recurrence. -/
 lemma coeff_three_part (h : IsSecondDerivativeFamilyRecurrence P b) (n k : ℕ) :
     (P (n + 2)).coeff (k + 2) =

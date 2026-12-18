@@ -588,20 +588,6 @@ theorem mkAffineInterleaving_sub_multiset (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f
         lia
     · rwa [← Multiset.cons_coe, Multiset.count_cons_of_ne has]
 
-/-- Inner roots are a submultiset of `g.roots`. -/
-lemma mkAffineInterleaving_sub_roots (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f.natDegree)
-    (hc : (f.natDegree : ℝ) < c)
-    (hroots_nonpos : ∀ r ∈ f.roots, r ≤ 0) :
-    ∀ (rs : List ℝ) (hrs : ∀ r ∈ rs, f.IsRoot r)
-      (hsorted : rs.Pairwise (· ≤ ·))
-      (hsub : (↑rs : Multiset ℝ) ≤ f.roots)
-      (hgap : ConsecNoRoots f rs),
-    let g := C c * f + (1 - X) * f.derivative
-    (↑(mkAffineInterleaving f c hdeg hc hroots_nonpos rs hrs hsorted hsub hgap) :
-      Multiset ℝ) ≤ g.roots :=
-  fun rs hrs hsorted hsub hgap =>
-    (mkAffineInterleaving_sub_multiset f c hdeg hc hroots_nonpos rs hrs hsorted hsub hgap).1
-
 /-- A polynomial of degree `d` with at least `d - 1` real roots
     actually has `d` real roots: the quotient by the known root product
     has degree 1, which must have a root over ℝ. -/
@@ -639,11 +625,14 @@ lemma roots_card_of_sub_pred {p : ℝ[X]} (hp : p ≠ 0)
 
 /-! ## Main theorem -/
 
-/-- Reflecting the roots changes the affine derivative into a nonpositive
+/-- Combined version for degree ≥ 1.
+
+Reflecting the roots changes the affine derivative into a nonpositive
 Ma--Wang derivative step, so the same argument covers every positive degree. -/
-private lemma strictInterl_affine_derivative_reflected {f : ℝ[X]} (hf : f.Splits)
-    (hdeg : 1 ≤ f.natDegree) (hf_pos : HasPosLeadingCoeff f)
-    (hroots : ∀ r ∈ f.roots, r ≤ 0) {c : ℝ} (hc : (f.natDegree : ℝ) < c) :
+theorem strictInterl_affine_derivative' {f : ℝ[X]} (hf : f.Splits) (hdeg : 1 ≤ f.natDegree)
+    (hf_pos : HasPosLeadingCoeff f)
+    (hroots_nonpos : ∀ r ∈ f.roots, r ≤ 0)
+    {c : ℝ} (hc : (f.natDegree : ℝ) < c) :
     StrictInterl (C c * f + (1 - X) * f.derivative) f := by
   let F := f.comp (-X)
   have hF0 : F ≠ 0 := comp_neg_X_eq_zero_iff.not.mpr hf_pos.ne_zero
@@ -673,7 +662,7 @@ private lemma strictInterl_affine_derivative_reflected {f : ℝ[X]} (hf : f.Spli
     have hrmem : r ∈ p.roots := (mem_roots hpmonic.ne_zero).mpr hr
     rw [show p.roots = F.roots by exact roots_C_mul F ha, roots_comp_neg_X] at hrmem
     obtain ⟨t, ht, rfl⟩ := Multiset.mem_map.mp hrmem
-    exact neg_nonneg.mpr (hroots t ht)
+    exact neg_nonneg.mpr (hroots_nonpos t ht)
   have hder : Interlaces p.derivative p :=
     interlaces_derivative_of_pos_natDegree hpmonic.ne_zero hps hppos (hpdeg ▸ hdeg)
   have hint : StrictInterl p q :=
@@ -704,7 +693,7 @@ theorem strictInterl_affine_derivative {f : ℝ[X]} (hf : f.Splits)
     (hroots_nonpos : ∀ r ∈ f.roots, r ≤ 0)
     {c : ℝ} (hc : (f.natDegree : ℝ) < c) :
     StrictInterl (C c * f + (1 - X) * f.derivative) f := by
-  exact strictInterl_affine_derivative_reflected hf (by lia) hf₀ hroots_nonpos hc
+  exact strictInterl_affine_derivative' hf (by lia) hf₀ hroots_nonpos hc
 
 /-- Degree 1 version: both `g` and `f` have degree 1, and `g`'s root is left of `f`'s. -/
 theorem strictInterl_affine_derivative_deg_one {f : ℝ[X]} (hf : f.Splits)
@@ -713,15 +702,7 @@ theorem strictInterl_affine_derivative_deg_one {f : ℝ[X]} (hf : f.Splits)
     (hroots_nonpos : ∀ r ∈ f.roots, r ≤ 0)
     {c : ℝ} (hc : (f.natDegree : ℝ) < c) :
     StrictInterl (C c * f + (1 - X) * f.derivative) f := by
-  exact strictInterl_affine_derivative_reflected hf (by lia) hf₀ hroots_nonpos hc
-
-/-- Combined version for degree ≥ 1. -/
-theorem strictInterl_affine_derivative' {f : ℝ[X]} (hf : f.Splits) (hdeg : 1 ≤ f.natDegree)
-    (hf_pos : HasPosLeadingCoeff f)
-    (hroots_nonpos : ∀ r ∈ f.roots, r ≤ 0)
-    {c : ℝ} (hc : (f.natDegree : ℝ) < c) :
-    StrictInterl (C c * f + (1 - X) * f.derivative) f := by
-  exact strictInterl_affine_derivative_reflected hf hdeg hf_pos hroots_nonpos hc
+  exact strictInterl_affine_derivative' hf (by lia) hf₀ hroots_nonpos hc
 
 /-! ## Sign wrappers at nonpositive roots
 

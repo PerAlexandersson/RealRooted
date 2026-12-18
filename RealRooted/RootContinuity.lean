@@ -657,38 +657,6 @@ theorem card_roots_filter_gt_bound_of_no_isRoot_Icc
     (fun x hax hxb => hf x (le_of_lt hax) hxb)
     (fun x hax hxb => hg x (le_of_lt hax) hxb) h
 
-/-- Bundled lower+upper bound transport across a root-free `(a, b]` window. -/
-theorem card_roots_filter_le_and_gt_bound_of_no_isRoot_Ioc
-    {f g : ℝ[X]} {a b : ℝ} (hab : a ≤ b)
-    (hf : ∀ x, a < x → x ≤ b → ¬ f.IsRoot x)
-    (hg : ∀ x, a < x → x ≤ b → ¬ g.IsRoot x)
-    (hle : ((f.roots.filter (· ≤ a)).card : ℤ) - (g.roots.filter (· ≤ a)).card ≤ 1 ∧
-      ((g.roots.filter (· ≤ a)).card : ℤ) - (f.roots.filter (· ≤ a)).card ≤ 1)
-    (hgt : ((f.roots.filter (a < ·)).card : ℤ) - (g.roots.filter (a < ·)).card ≤ 1 ∧
-      ((g.roots.filter (a < ·)).card : ℤ) - (f.roots.filter (a < ·)).card ≤ 1) :
-    (((f.roots.filter (· ≤ b)).card : ℤ) - (g.roots.filter (· ≤ b)).card ≤ 1 ∧
-      ((g.roots.filter (· ≤ b)).card : ℤ) - (f.roots.filter (· ≤ b)).card ≤ 1) ∧
-      (((f.roots.filter (b < ·)).card : ℤ) - (g.roots.filter (b < ·)).card ≤ 1 ∧
-        ((g.roots.filter (b < ·)).card : ℤ) - (f.roots.filter (b < ·)).card ≤ 1) :=
-  ⟨card_roots_filter_le_bound_of_no_isRoot_Ioc hab hf hg hle,
-    card_roots_filter_gt_bound_of_no_isRoot_Ioc hab hf hg hgt⟩
-
-/-- Bundled lower+upper bound transport across a root-free `[a, b]` segment. -/
-theorem card_roots_filter_le_and_gt_bound_of_no_isRoot_Icc
-    {f g : ℝ[X]} {a b : ℝ} (hab : a ≤ b)
-    (hf : ∀ x, a ≤ x → x ≤ b → ¬ f.IsRoot x)
-    (hg : ∀ x, a ≤ x → x ≤ b → ¬ g.IsRoot x)
-    (hle : ((f.roots.filter (· ≤ a)).card : ℤ) - (g.roots.filter (· ≤ a)).card ≤ 1 ∧
-      ((g.roots.filter (· ≤ a)).card : ℤ) - (f.roots.filter (· ≤ a)).card ≤ 1)
-    (hgt : ((f.roots.filter (a < ·)).card : ℤ) - (g.roots.filter (a < ·)).card ≤ 1 ∧
-      ((g.roots.filter (a < ·)).card : ℤ) - (f.roots.filter (a < ·)).card ≤ 1) :
-    (((f.roots.filter (· ≤ b)).card : ℤ) - (g.roots.filter (· ≤ b)).card ≤ 1 ∧
-      ((g.roots.filter (· ≤ b)).card : ℤ) - (f.roots.filter (· ≤ b)).card ≤ 1) ∧
-      (((f.roots.filter (b < ·)).card : ℤ) - (g.roots.filter (b < ·)).card ≤ 1 ∧
-        ((g.roots.filter (b < ·)).card : ℤ) - (f.roots.filter (b < ·)).card ≤ 1) :=
-  ⟨card_roots_filter_le_bound_of_no_isRoot_Icc hab hf hg hle,
-    card_roots_filter_gt_bound_of_no_isRoot_Icc hab hf hg hgt⟩
-
 /-!
 ### Open-interval sample invariance
 

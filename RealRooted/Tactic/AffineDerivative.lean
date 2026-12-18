@@ -34,21 +34,6 @@ theorem strictInterl_affine_derivative_sequence {P : Nat → ℝ[X]} {c : Nat �
   strictInterl_affine_derivative' (hsplits n) (hdeg n) (hpos n)
     (hroots_nonpos n) (hc n)
 
-/-- Under the hypotheses of `strictInterl_affine_derivative_sequence`, every
-affine derivative is nonzero and split. -/
-theorem isRealRooted_of_strictInterl_affine_derivative_sequence
-    {P : Nat → ℝ[X]} {c : Nat → ℝ}
-    (hsplits : ∀ n : Nat, (P n).Splits)
-    (hdeg : ∀ n : Nat, 1 ≤ (P n).natDegree)
-    (hpos : ∀ n : Nat, HasPosLeadingCoeff (P n))
-    (hroots_nonpos : ∀ n : Nat, ∀ r ∈ (P n).roots, r ≤ 0)
-    (hc : ∀ n : Nat, ((P n).natDegree : ℝ) < c n) :
-    ∀ n : Nat,
-      C (c n) * P n + (1 - X) * (P n).derivative ≠ 0 ∧
-        (C (c n) * P n + (1 - X) * (P n).derivative).Splits :=
-  left_isRealRooted_of_strictInterl_sequence <|
-    strictInterl_affine_derivative_sequence hsplits hdeg hpos hroots_nonpos hc
-
 /-- A pointwise split family with nonnegative coefficients is strictly
 interlaced by its affine derivatives when each scalar exceeds the corresponding
 positive degree. -/
@@ -62,21 +47,6 @@ theorem strictInterl_affine_derivative_nonneg_sequence {P : Nat → ℝ[X]} {c :
       (P n) := fun n =>
   strictInterl_affine_derivative_of_nonnegCoeffs (hsplits n) (hdeg n) (hnn n) (hc n)
 
-/-- Under the hypotheses of
-`strictInterl_affine_derivative_nonneg_sequence`, every affine derivative is
-nonzero and split. -/
-theorem isRealRooted_of_strictInterl_affine_derivative_nonneg_sequence
-    {P : Nat → ℝ[X]} {c : Nat → ℝ}
-    (hsplits : ∀ n : Nat, (P n).Splits)
-    (hdeg : ∀ n : Nat, 1 ≤ (P n).natDegree)
-    (hnn : ∀ n : Nat, HasNonnegCoeffs (P n))
-    (hc : ∀ n : Nat, ((P n).natDegree : ℝ) < c n) :
-    ∀ n : Nat,
-      C (c n) * P n + (1 - X) * (P n).derivative ≠ 0 ∧
-        (C (c n) * P n + (1 - X) * (P n).derivative).Splits :=
-  left_isRealRooted_of_strictInterl_sequence <|
-    strictInterl_affine_derivative_nonneg_sequence hsplits hdeg hnn hc
-
 /-- For a pointwise positive-degree family, the top-degree coefficient of each
 affine derivative is the scalar-minus-degree factor times the original leading
 coefficient. -/
@@ -87,30 +57,6 @@ theorem coeff_affineDeriv_sequence
       (C (c n) * P n + (1 - X) * (P n).derivative).coeff (P n).natDegree =
         (c n - (P n).natDegree) * (P n).leadingCoeff := fun n =>
   coeff_affineDeriv (hdeg n) (c n)
-
-/-- Affine derivatives preserve degree pointwise when the input is nonzero, has
-positive degree, and the scalar differs from that degree. -/
-theorem natDegree_affineDeriv_sequence
-    {P : Nat → ℝ[X]} {c : Nat → ℝ}
-    (hne : ∀ n : Nat, P n ≠ 0)
-    (hdeg : ∀ n : Nat, 1 ≤ (P n).natDegree)
-    (hc : ∀ n : Nat, c n ≠ ((P n).natDegree : ℝ)) :
-    ∀ n : Nat,
-      (C (c n) * P n + (1 - X) * (P n).derivative).natDegree =
-        (P n).natDegree := fun n =>
-  natDegree_affineDeriv (hne n) (hdeg n) (hc n)
-
-/-- Under the pointwise nonzero, positive-degree, and scalar-not-degree
-hypotheses, the affine derivative has the expected leading coefficient. -/
-theorem leadingCoeff_affineDeriv_sequence
-    {P : Nat → ℝ[X]} {c : Nat → ℝ}
-    (hne : ∀ n : Nat, P n ≠ 0)
-    (hdeg : ∀ n : Nat, 1 ≤ (P n).natDegree)
-    (hc : ∀ n : Nat, c n ≠ ((P n).natDegree : ℝ)) :
-    ∀ n : Nat,
-      (C (c n) * P n + (1 - X) * (P n).derivative).leadingCoeff =
-        (c n - (P n).natDegree) * (P n).leadingCoeff := fun n =>
-  leadingCoeff_affineDeriv (hne n) (hdeg n) (hc n)
 
 /-- Affine derivatives are pointwise nonzero when the input is nonzero, has
 positive degree, and the scalar differs from that degree. -/

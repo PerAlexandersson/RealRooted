@@ -186,14 +186,6 @@ def fixedContentWordDescentPolynomial {n m : ℕ}
   ∑ w ∈ fixedContentWords (n := n) μ,
     X ^ (List.ofFn w).descentCount
 
-/-- The universal monomial word weight is the monomial of its content
-exponent. -/
-theorem wordWeight_X_eq_monomial {n m : ℕ} (w : Fin n → Fin m) :
-    BrandenVecchi.wordWeight
-        (R := MvPolynomial (Fin m) ℤ) MvPolynomial.X w =
-      MvPolynomial.monomial (wordExponent w) 1 :=
-  smirnovWordWeight_X_eq_monomial w
-
 /-- A labeled-content descent coefficient is the corresponding multivariate
 coefficient of the universal weighted ordinary-word polynomial. -/
 theorem coeff_fixedContentWordDescentPolynomial {n m k : ℕ}
@@ -205,7 +197,7 @@ theorem coeff_fixedContentWordDescentPolynomial {n m k : ℕ}
   unfold fixedContentWordDescentPolynomial fixedContentWords
     contentFiber BrandenVecchi.weightedWordPolynomial
   simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow,
-    Polynomial.coeff_C_mul, wordWeight_X_eq_monomial,
+    Polynomial.coeff_C_mul, smirnovWordWeight_X_eq_monomial,
     MvPolynomial.coeff_sum]
   rw [Finset.sum_filter]
   apply Finset.sum_congr rfl
