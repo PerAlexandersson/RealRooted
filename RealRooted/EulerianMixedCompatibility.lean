@@ -79,69 +79,27 @@ private theorem residue_div_sub_le_eval_ratio
     {r x : ℝ} (hr : r ∈ h.roots) (hx : 0 ≤ x) (hheval : 0 < h.eval x) :
     (g.eval r / h.derivative.eval r) / (x - r) ≤ g.eval x / h.eval x := by
   have hxroot : ¬h.IsRoot x := by simpa [Polynomial.IsRoot.def] using hheval.ne'
-  have hroots_nonpos : ∀ s ∈ h.roots, s ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs hh
-  have hdenom_pos : ∀ s ∈ h.roots, 0 < x - s := by
-    intro s hs
-    have hs_nonpos := hroots_nonpos s hs
-    have hne : x ≠ s := fun hxs => hxroot (hxs ▸ isRoot_of_mem_roots hs)
-    exact lt_of_le_of_ne (sub_nonneg.mpr (hs_nonpos.trans hx))
-      (Ne.symm (sub_ne_zero.mpr hne))
-  have hres_nonneg : ∀ s ∈ h.roots,
-      0 ≤ g.eval s / h.derivative.eval s := by
-    exact fun s hs => residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup s hs (hno s hs)
-  by_cases hdeg : g.natDegree = h.natDegree
-  · let c₀ : ℝ := g.leadingCoeff / h.leadingCoeff
-    let q : ℝ[X] := g - C c₀ * h
-    have hc₀_nonneg : 0 ≤ c₀ := (div_pos hg_pos hh_pos).le
-    have hqdeg : q.degree < h.natDegree :=
-      degree_sub_c₀_mul_lt hh_pos.ne_zero hg_pos.ne_zero hdeg hh_pos
-    have hqroot : ∀ s, h.IsRoot s → q.eval s = g.eval s := by
-      intro s hs
-      simp [q, Polynomial.IsRoot.def.mp hs]
-    have hratio :=
-      eval_ratio_eq_sum_residues hgh.2.1.2 hh_nodup hhdeg hqdeg hxroot
-    have hsum_le :
-        (q.eval r / h.derivative.eval r) / (x - r) ≤
-          ∑ s ∈ h.roots.toFinset,
-            (q.eval s / h.derivative.eval s) / (x - s) := by
-      refine Finset.single_le_sum
-        (s := h.roots.toFinset)
-        (f := fun s => (q.eval s / h.derivative.eval s) / (x - s)) ?_ ?_
-      · intro s hs
-        have hsroots : s ∈ h.roots := Multiset.mem_toFinset.mp hs
-        rw [hqroot s (isRoot_of_mem_roots hsroots)]
-        exact div_nonneg (hres_nonneg s hsroots) (hdenom_pos s hsroots).le
-      · exact Multiset.mem_toFinset.mpr hr
-    rw [hqroot r (isRoot_of_mem_roots hr), ← hratio] at hsum_le
-    have hqeval : q.eval x = g.eval x - c₀ * h.eval x := by simp [q]
-    rw [hqeval] at hsum_le
-    have hheval_ne : h.eval x ≠ 0 := hheval.ne'
-    have hrewrite :
-        (g.eval x - c₀ * h.eval x) / h.eval x =
-          g.eval x / h.eval x - c₀ := by
-      field_simp
-    rw [hrewrite] at hsum_le
-    linarith
-  · have hdeg_lt : g.natDegree < h.natDegree :=
-      lt_of_le_of_ne hgh.natDegree_le hdeg
-    have hgdeg : g.degree < h.natDegree := by
+  have hterm : ∀ s ∈ h.roots, 0 ≤ (g.eval s / h.derivative.eval s) / (x - s) := fun s hs =>
+    div_nonneg (residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup s hs (hno s hs))
+      (sub_pos.2 (lt_of_le_of_ne ((roots_nonpos_of_hasNonnegCoeffs hh s hs).trans hx)
+        fun hxs => hxroot (hxs ▸ isRoot_of_mem_roots hs))).le
+  obtain ⟨c₀, q, hc₀, hqdeg, hqroot, hqx⟩ : ∃ (c : ℝ) (q : ℝ[X]), 0 ≤ c ∧
+      q.degree < h.natDegree ∧ (∀ s, h.IsRoot s → q.eval s = g.eval s) ∧
+      q.eval x = g.eval x - c * h.eval x := by
+    by_cases hdeg : g.natDegree = h.natDegree
+    · exact ⟨_, g - C (g.leadingCoeff / h.leadingCoeff) * h, (div_pos hg_pos hh_pos).le,
+        degree_sub_c₀_mul_lt hh_pos.ne_zero hg_pos.ne_zero hdeg hh_pos,
+        fun s hs => by simp [Polynomial.IsRoot.def.mp hs], by simp⟩
+    · refine ⟨0, g, le_rfl, ?_, fun _ _ => rfl, by simp⟩
       rw [degree_eq_natDegree hg_pos.ne_zero]
-      exact_mod_cast hdeg_lt
-    have hratio :=
-      eval_ratio_eq_sum_residues hgh.2.1.2 hh_nodup hhdeg hgdeg hxroot
-    have hsum_le :
-        (g.eval r / h.derivative.eval r) / (x - r) ≤
-          ∑ s ∈ h.roots.toFinset,
-            (g.eval s / h.derivative.eval s) / (x - s) := by
-      refine Finset.single_le_sum
-        (s := h.roots.toFinset)
-        (f := fun s => (g.eval s / h.derivative.eval s) / (x - s)) ?_ ?_
-      · intro s hs
-        have hsroots : s ∈ h.roots := Multiset.mem_toFinset.mp hs
-        exact div_nonneg (hres_nonneg s hsroots) (hdenom_pos s hsroots).le
-      · exact Multiset.mem_toFinset.mpr hr
-    simpa [hratio] using hsum_le
+      exact_mod_cast lt_of_le_of_ne hgh.natDegree_le hdeg
+  have hle := Finset.single_le_sum (f := fun s => (q.eval s / h.derivative.eval s) / (x - s))
+    (fun s hs => by
+      rw [hqroot s (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs))]
+      exact hterm s (Multiset.mem_toFinset.mp hs)) (Multiset.mem_toFinset.mpr hr)
+  rw [← eval_ratio_eq_sum_residues hgh.2.1.2 hh_nodup hhdeg hqdeg hxroot,
+    hqroot r (isRoot_of_mem_roots hr), hqx, sub_div, mul_div_cancel_right₀ _ hheval.ne'] at hle
+  linarith
 
 /-- If the right polynomial has at least two roots, every individual residue
 term is strictly smaller than the full ratio at zero. -/

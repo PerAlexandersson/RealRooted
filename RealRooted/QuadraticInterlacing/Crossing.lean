@@ -646,58 +646,38 @@ private theorem quadraticInterlacingPencil_two_crossing_bounds
       1 ≤ (quadraticParameterEvaluation F G H r).roots.count a ∧
       1 ≤ (quadraticParameterEvaluation F G H r).roots.count b := by
   dsimp only
-  let q := quadraticParameterEvaluation F G H r
-  let m := (a + b) / 2
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
-  have hbmem : b ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
-  obtain ⟨hamemQ, hapos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hamem
-  obtain ⟨hbmemQ, hbpos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hbmem
-  have hab : a < b := by
-    have hpair := positiveQuadraticParameterRoots_pairwise F G H r
-    rw [hrs] at hpair
-    simpa using hpair
-  have ham : a < m := by dsimp [m]; linarith
-  have hmb : m < b := by dsimp [m]; linarith
-  have hmR : m < R := hmb.trans hbR
-  have hm0 : (0 : ℝ) ≤ m := hapos.le.trans ham.le
-  have haRoot : q.IsRoot a := Polynomial.isRoot_of_mem_roots hamemQ
-  have hbRoot : q.IsRoot b := Polynomial.isRoot_of_mem_roots hbmemQ
-  have haQroot : (quadraticInterlacingPencil F G H a).IsRoot r :=
-    (quadraticParameterEvaluation_isRoot_iff F G H r a).1 haRoot
-  have hbQroot : (quadraticInterlacingPencil F G H b).IsRoot r :=
-    (quadraticParameterEvaluation_isRoot_iff F G H r b).1 hbRoot
-  have habZip : (a, b) ∈
-      (positiveQuadraticParameterRoots F G H r).zip
-        (positiveQuadraticParameterRoots F G H r).tail := by
-    rw [hrs]
-    simp
-  have hjumpA :=
-    quadraticInterlacingPencil_card_roots_gt_left_le_right_add_one
-      hapos ham hD
-      (fun μ hμ => hdegree μ ⟨hμ.1, hμ.2.trans hmR.le⟩)
-      (fun μ hμ => hdegree_local μ ⟨hμ.1, hμ.2.trans hmR.le⟩)
-      (fun μ hμ => hsplits μ ⟨hμ.1, hμ.2.trans hmR.le⟩)
-      (fun μ hμ => hsimple μ ⟨hμ.1, hμ.2.trans hmR.le⟩)
-      haQroot
+  generalize hm : (a + b) / 2 = m
+  obtain ⟨hamemQ, hapos⟩ := mem_positiveQuadraticParameterRoots_iff.mp
+    (show a ∈ positiveQuadraticParameterRoots F G H r by simp [hrs])
+  obtain ⟨hbmemQ, hbpos⟩ := mem_positiveQuadraticParameterRoots_iff.mp
+    (show b ∈ positiveQuadraticParameterRoots F G H r by simp [hrs])
+  have hab : a < b := by simpa [hrs] using positiveQuadraticParameterRoots_pairwise F G H r
+  have ham : a < m := by linarith
+  have hmb : m < b := by linarith
+  have hsubA : Set.Icc 0 m ⊆ Set.Icc (0 : ℝ) R := Set.Icc_subset_Icc_right (hmb.trans hbR).le
+  have hsubB : Set.Icc m R ⊆ Set.Icc (0 : ℝ) R :=
+    Set.Icc_subset_Icc_left (hapos.le.trans ham.le)
+  have habZip : (a, b) ∈ (positiveQuadraticParameterRoots F G H r).zip
+      (positiveQuadraticParameterRoots F G H r).tail := by simp [hrs]
+  exact ⟨quadraticInterlacingPencil_card_roots_gt_left_le_right_add_one hapos ham hD
+      (fun μ hμ => hdegree μ (hsubA hμ)) (fun μ hμ => hdegree_local μ (hsubA hμ))
+      (fun μ hμ => hsplits μ (hsubA hμ)) (fun μ hμ => hsimple μ (hsubA hμ))
+      ((quadraticParameterEvaluation_isRoot_iff F G H r a).1
+        (Polynomial.isRoot_of_mem_roots hamemQ))
       (fun μ hμ => quadraticParameterEvaluation_not_isRoot_before_first_positive
         hrF hrH hrs hμ.1 hμ.2)
       (fun μ hμ => quadraticParameterEvaluation_not_isRoot_between_adjacent_positive
-        hrF habZip hμ.1 (hμ.2.trans_lt hmb))
-  have hjumpB :=
-    quadraticInterlacingPencil_card_roots_gt_left_le_right_add_one
-      hmb hbR hD
-      (fun μ hμ => hdegree μ ⟨hm0.trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hdegree_local μ ⟨hm0.trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hsplits μ ⟨hm0.trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hsimple μ ⟨hm0.trans hμ.1, hμ.2⟩)
-      hbQroot
+        hrF habZip hμ.1 (hμ.2.trans_lt hmb)),
+    quadraticInterlacingPencil_card_roots_gt_left_le_right_add_one hmb hbR hD
+      (fun μ hμ => hdegree μ (hsubB hμ)) (fun μ hμ => hdegree_local μ (hsubB hμ))
+      (fun μ hμ => hsplits μ (hsubB hμ)) (fun μ hμ => hsimple μ (hsubB hμ))
+      ((quadraticParameterEvaluation_isRoot_iff F G H r b).1
+        (Polynomial.isRoot_of_mem_roots hbmemQ))
       (fun μ hμ => quadraticParameterEvaluation_not_isRoot_between_adjacent_positive
         hrF habZip (ham.trans_le hμ.1) hμ.2)
       (fun μ hμ => quadraticParameterEvaluation_not_isRoot_after_last_positive
-        hrF (xs := [a]) (by simpa using hrs) hμ.1)
-  have hmultA : 1 ≤ q.roots.count a := Multiset.one_le_count_iff_mem.mpr hamemQ
-  have hmultB : 1 ≤ q.roots.count b := Multiset.one_le_count_iff_mem.mpr hbmemQ
-  exact ⟨hjumpA, hjumpB, hmultA, hmultB⟩
+        hrF (xs := [a]) (by simpa using hrs) hμ.1),
+    Multiset.one_le_count_iff_mem.mpr hamemQ, Multiset.one_le_count_iff_mem.mpr hbmemQ⟩
 
 /-- With two positive crossing parameters, both successive chamber-count
 jumps are downward and equal their full parameter-root multiplicities. -/

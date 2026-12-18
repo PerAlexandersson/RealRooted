@@ -40,6 +40,14 @@ end Finset
 
 namespace Real
 
+/-- A sum over an injective natural-indexed image is bounded by the full `tsum`. -/
+private theorem sum_le_tsum_of_injOn {ρ : ℕ → ℝ} (hρ : ∀ k, 0 ≤ ρ k) (hsum : Summable ρ)
+    {G : ℤ → ℝ} {s : Finset ℤ} {f : ℤ → ℕ} (hf : Set.InjOn f s)
+    (h : ∀ n ∈ s, G n ≤ ρ (f n)) : ∑ n ∈ s, G n ≤ ∑' k : ℕ, ρ k :=
+  calc ∑ n ∈ s, G n ≤ ∑ n ∈ s, ρ (f n) := sum_le_sum h
+    _ = ∑ k ∈ s.image f, ρ k := (sum_image hf).symm
+    _ ≤ ∑' k : ℕ, ρ k := hsum.sum_le_tsum _ fun k _ => hρ k
+
 /-- A nonnegative integer-indexed series vanishing at `0` and `-1` is bounded
 by two copies of a nonnegative natural-indexed majorant for its positive and
 negative tails. -/
@@ -51,70 +59,21 @@ theorem tsum_int_le_two_mul_tsum_nat {ρ : ℕ → ℝ} (hρ : ∀ k, 0 ≤ ρ k
     ∑' n : ℤ, G n ≤ 2 * ∑' k : ℕ, ρ k := by
   classical
   refine hGsum.tsum_le_of_sum_le (fun s => ?_)
-  set s1 : Finset ℤ := s.filter (fun n => 1 ≤ n) with hs1
-  set s2 : Finset ℤ := s.filter (fun n => n ≤ -2) with hs2
-  have hmem1 : ∀ n, n ∈ s1 ↔ n ∈ s ∧ 1 ≤ n := by
-    intro n
-    rw [hs1, mem_filter]
-  have hmem2 : ∀ n, n ∈ s2 ↔ n ∈ s ∧ n ≤ -2 := by
-    intro n
-    rw [hs2, mem_filter]
-  have hdisj : Disjoint s1 s2 := by
-    refine disjoint_left.mpr fun n hn1 hn2 => ?_
-    rw [hmem1] at hn1
-    rw [hmem2] at hn2
-    lia
-  have hsub : s1 ∪ s2 ⊆ s := by
-    intro n hn
-    rcases mem_union.mp hn with h | h
-    · exact ((hmem1 n).mp h).1
-    · exact ((hmem2 n).mp h).1
-  have hzero : ∀ n ∈ s, n ∉ s1 ∪ s2 → G n = 0 := by
-    intro n hn hnot
-    have h1 : ¬ (1 ≤ n) := fun h =>
-      hnot (mem_union.mpr (Or.inl ((hmem1 n).mpr ⟨hn, h⟩)))
-    have h2 : ¬ (n ≤ -2) := fun h =>
-      hnot (mem_union.mpr (Or.inr ((hmem2 n).mpr ⟨hn, h⟩)))
-    have hle : n ≤ 0 := by lia
-    have hge : -1 ≤ n := by lia
-    rcases eq_or_lt_of_le hle with rfl | hlt
-    · exact hGz
-    · have hn : n = -1 := by lia
-      rwa [hn]
-  have heq : ∑ n ∈ s1 ∪ s2, G n = ∑ n ∈ s, G n := sum_subset hsub hzero
-  have hb1 : ∑ n ∈ s1, G n ≤ ∑' k : ℕ, ρ k := by
-    have hinj : Set.InjOn (fun n : ℤ => (n - 1).toNat) s1 := by
-      intro a ha b hb hab
-      have ha1 : 1 ≤ a := (hmem1 a).mp ha |>.2
-      have hb1 : 1 ≤ b := (hmem1 b).mp hb |>.2
-      have ha0 : 0 ≤ a - 1 := by lia
-      have hb0 : 0 ≤ b - 1 := by lia
-      have hab' : ((a - 1).toNat : ℤ) = ((b - 1).toNat : ℤ) := by exact_mod_cast hab
-      rw [Int.toNat_of_nonneg ha0, Int.toNat_of_nonneg hb0] at hab'
-      lia
-    calc
-      ∑ n ∈ s1, G n ≤ ∑ n ∈ s1, ρ ((n - 1).toNat) :=
-        sum_le_sum fun n hn => hGpos n ((hmem1 n).mp hn).2
-      _ = ∑ k ∈ s1.image (fun n : ℤ => (n - 1).toNat), ρ k :=
-        (sum_image fun a ha b hb h => hinj ha hb h).symm
-      _ ≤ ∑' k : ℕ, ρ k := hsum.sum_le_tsum _ fun k _ => hρ k
-  have hb2 : ∑ n ∈ s2, G n ≤ ∑' k : ℕ, ρ k := by
-    have hinj : Set.InjOn (fun n : ℤ => (-n - 2).toNat) s2 := by
-      intro a ha b hb hab
-      have ha2 : a ≤ -2 := (hmem2 a).mp ha |>.2
-      have hb2 : b ≤ -2 := (hmem2 b).mp hb |>.2
-      have ha0 : 0 ≤ -a - 2 := by lia
-      have hb0 : 0 ≤ -b - 2 := by lia
-      have hab' : ((-a - 2).toNat : ℤ) = ((-b - 2).toNat : ℤ) := by exact_mod_cast hab
-      rw [Int.toNat_of_nonneg ha0, Int.toNat_of_nonneg hb0] at hab'
-      lia
-    calc
-      ∑ n ∈ s2, G n ≤ ∑ n ∈ s2, ρ (-n - 2).toNat :=
-        sum_le_sum fun n hn => hGneg n ((hmem2 n).mp hn).2
-      _ = ∑ k ∈ s2.image (fun n : ℤ => (-n - 2).toNat), ρ k :=
-        (sum_image fun a ha b hb h => hinj ha hb h).symm
-      _ ≤ ∑' k : ℕ, ρ k := hsum.sum_le_tsum _ fun k _ => hρ k
-  rw [← heq, sum_union hdisj]
+  have h2 : ∑ n ∈ (s.filter (¬ 1 ≤ ·)).filter (· ≤ -2), G n ≤ ∑' k : ℕ, ρ k :=
+    sum_le_tsum_of_injOn hρ hsum (f := fun n => (-n - 2).toNat)
+      (fun a ha b hb hab => by simp only [mem_coe, mem_filter] at ha hb; lia)
+      fun n hn => hGneg n (by simp only [mem_filter] at hn; lia)
+  have h1 : ∑ n ∈ s.filter (1 ≤ ·), G n ≤ ∑' k : ℕ, ρ k :=
+    sum_le_tsum_of_injOn hρ hsum (f := fun n => (n - 1).toNat)
+      (fun a ha b hb hab => by simp only [mem_coe, mem_filter] at ha hb; lia)
+      fun n hn => hGpos n (mem_filter.1 hn).2
+  have h0 : ∑ n ∈ (s.filter (¬ 1 ≤ ·)).filter (¬ · ≤ -2), G n = 0 :=
+    sum_eq_zero fun n hn => by
+      simp only [mem_filter] at hn
+      have : n = 0 ∨ n = -1 := by lia
+      rcases this with rfl | rfl <;> assumption
+  rw [← sum_filter_add_sum_filter_not s (1 ≤ ·),
+    ← sum_filter_add_sum_filter_not (s.filter (¬ 1 ≤ ·)) (· ≤ -2)]
   linarith
 
 /-- The finite-range version of `tsum_int_le_two_mul_tsum_nat`, which avoids
