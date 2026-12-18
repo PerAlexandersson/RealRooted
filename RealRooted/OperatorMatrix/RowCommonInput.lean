@@ -215,7 +215,7 @@ private lemma pairwise_mapped_with_right {N : ℕ} (A : ℝ[X] →ₗ[ℝ] ℝ[X
 
 /-- For a simple right input the residue expansion and compatibility suffice, including the
 polynomial part in the equal-degree case. -/
-private lemma row_of_right_nodup {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
+private theorem row_of_right_nodup {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
     (hA : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → IsPFPolynomial (A p))
     (hB : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → IsPFPolynomial (B p))
     (hP : ∀ p, IsPFPolynomial p → p.natDegree ≤ N → Compatible (A p) (B p))
@@ -228,59 +228,38 @@ private lemma row_of_right_nodup {N : ℕ} (A B : ℝ[X] →ₗ[ℝ] ℝ[X])
   let hs : List ℝ := q.roots.toFinset.toList
   let H (r : ℝ) := q /ₘ (X - C r)
   have hroot {r : ℝ} (hr : r ∈ hs) : r ∈ q.roots := by simpa [hs] using hr
-  have hfactor {r : ℝ} (hr : r ∈ hs) : (X - C r) * H r = q :=
-    mul_divByMonic_eq_iff_isRoot.mpr (isRoot_of_mem_roots (hroot hr))
-  have hHpf {r : ℝ} (hr : r ∈ hs) : IsPFPolynomial (H r) :=
-    hq.of_X_sub_C_mul_factor (hfactor hr).symm
-  have hHdeg {r : ℝ} (hr : r ∈ hs) : (H r).natDegree < N := by
-    dsimp [H]
-    rw [natDegree_divByMonic_X_sub_C]
-    have := degree_pos_of_root hpq.2.1.1 (isRoot_of_mem_roots (hroot hr))
-    lia
-  have hHinter {r : ℝ} (hr : r ∈ hs) : StrictInterl (H r) q :=
-    cofactor_strictInterl hq hpq.2.1.1 (hroot hr)
-  have hinput (f : ℝ[X]) (hf : f ∈ q :: hs.map H) :
+  have hinput : ∀ f ∈ q :: hs.map H,
       IsPFPolynomial f ∧ f.natDegree ≤ N ∧ StrictInterl f q := by
-    rcases List.mem_cons.mp hf with rfl | hf
-    · exact ⟨hq, hqN, StrictInterl.refl hpq.2.1.1 hpq.2.1.2⟩
-    · rcases List.mem_map.mp hf with ⟨r, hr, rfl⟩
-      exact ⟨hHpf hr, (hHdeg hr).le, hHinter hr⟩
-  have hAB (f : ℝ[X]) (hf : f ∈ q :: hs.map H) : Compatible (A f) (B q) := by
-    rcases List.mem_cons.mp hf with rfl | hf
-    · exact hP _ hq hqN
-    · rcases List.mem_map.mp hf with ⟨r, hr, rfl⟩
-      exact cofactor_image_compatible A B hA hB hP hX hq hpq.2.1.1 hqN (hroot hr)
+    rw [List.forall_mem_cons, List.forall_mem_map]
+    refine ⟨⟨hq, hqN, StrictInterl.refl hpq.2.1.1 hpq.2.1.2⟩, fun r hr => ?_⟩
+    have hfactor := mul_divByMonic_eq_iff_isRoot.mpr (isRoot_of_mem_roots (hroot hr))
+    have hi := cofactor_strictInterl hq hpq.2.1.1 (hroot hr)
+    exact ⟨hq.of_X_sub_C_mul_factor hfactor.symm, hi.natDegree_le.trans hqN, hi⟩
+  have hAB : ∀ f ∈ q :: hs.map H, Compatible (A f) (B q) := by
+    rw [List.forall_mem_cons, List.forall_mem_map]
+    exact ⟨hP _ hq hqN, fun r hr =>
+      cofactor_image_compatible A B hA hB hP hX hq hpq.2.1.1 hqN (hroot hr)⟩
   let fs := B q :: (q :: hs.map H).map A
   have hpf : ∀ f ∈ fs, IsPFPolynomial f := by
-    intro f hf
-    rcases List.mem_cons.mp hf with rfl | hf
-    · exact hB q hq hqN
-    · rcases List.mem_map.mp hf with ⟨g, hg, rfl⟩
-      exact hA g (hinput g hg).1 (hinput g hg).2.1
+    unfold fs
+    rw [List.forall_mem_cons, List.forall_mem_map]
+    exact ⟨hB _ hq hqN, fun g hg => hA g (hinput g hg).1 (hinput g hg).2.1⟩
   have hpair : PairwiseCompatible fs :=
     pairwise_mapped_with_right A hA (hB q hq hqN) hinput hAB
   obtain ⟨a, ha, hexpand⟩ := exists_cofactor_expansion hp hq hpq hqnd hqdeg
   let ws := (1, B q) :: (a, A q) :: hs.map fun r =>
     (p.eval r / q.derivative.eval r, A (H r))
   have hmem : ∀ ap ∈ ws, ap.2 ∈ fs := by
-    intro ap hap
-    simp only [ws, List.mem_cons] at hap
-    rcases hap with rfl | rfl | hap
-    · exact List.mem_cons_self
-    · simp [fs]
-    · rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
-      simp only [fs, List.mem_cons, List.mem_map]
-      exact Or.inr ⟨H r, Or.inr ⟨r, hr, rfl⟩, rfl⟩
+    have heq : ws.map Prod.snd = fs := by simp [ws, fs, Function.comp_def]
+    rw [← heq]
+    exact fun ap hap => List.mem_map_of_mem (f := Prod.snd) hap
   have hweights : ∀ ap ∈ ws, 0 ≤ ap.1 := by
-    intro ap hap
-    simp only [ws, List.mem_cons] at hap
-    rcases hap with rfl | rfl | hap
-    · exact zero_le_one
-    · exact ha
-    · rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
-      exact residue_nonneg_of_right_nodup hpq
-        (hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1)
-        (hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1) hqnd r (hroot hr)
+    unfold ws
+    rw [List.forall_mem_cons, List.forall_mem_cons, List.forall_mem_map]
+    refine ⟨zero_le_one, ha, fun r hr => ?_⟩
+    exact residue_nonneg_of_right_nodup hpq
+      (hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1)
+      (hp.hasNonnegCoeffs.pos_leadingCoeff hpq.1.1) hqnd r (hroot hr)
   have hout := hpair.isPFPolynomial_weightedSum hpf hmem hweights
   have heq : weightedSum ws = A p + B q := by
     rw [hexpand, map_add, map_C_mul, map_sum]

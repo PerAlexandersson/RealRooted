@@ -83,83 +83,48 @@ private lemma one_le_norm_tprod {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) {z 
   · rw [tprod_eq_one_of_not_multipliable hm]; simp
 
 /-- Subexponential growth of the product on the positive real axis. -/
-private lemma norm_tprod_le {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) (sα : Summable α)
+private theorem norm_tprod_le {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i) (sα : Summable α)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ K : ℝ, 0 < K ∧ ∀ r : ℝ, 0 ≤ r →
       ‖∏' i, (1 + (α i : ℂ) * (r : ℂ))‖ ≤ K * Real.exp (δ * r) := by
-  obtain ⟨N, hN⟩ : ∃ N, ∑' i, α i - ∑ i ∈ Finset.range N, α i < δ / 2 := by
-    have := (sα.hasSum.tendsto_sum_nat.eventually (lt_mem_nhds
-      (show ∑' i, α i - δ / 2 < ∑' i, α i by linarith))).exists
-    obtain ⟨N, hN⟩ := this
-    exact ⟨N, by linarith⟩
-  set t : ℝ := δ / (2 * (N + 1)) with ht
-  have htpos : 0 < t := by positivity
+  obtain ⟨N, hN⟩ := (sα.hasSum.tendsto_sum_nat.eventually (lt_mem_nhds
+    (show ∑' i, α i - δ / 2 < ∑' i, α i by linarith))).exists
+  let t : ℝ := δ / (2 * (N + 1))
+  have ht : 0 < t := by unfold t; positivity
   have hNt : (N : ℝ) * t ≤ δ / 2 := by
-    rw [ht, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
+    unfold t
+    rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
-  set M : ℝ := ∑ i ∈ Finset.range N, α i / t
-  refine ⟨Real.exp M, Real.exp_pos _, fun r hr => ?_⟩
-  -- finite products
-  have hfin : ∀ s : Finset ℕ,
-      ∏ i ∈ s, (1 + α i * r) ≤ Real.exp M * Real.exp (δ * r) := by
-    intro s
-    set e : ℕ → ℝ := fun i => if i < N then α i / t + t * r else α i * r
-    have h1 : ∏ i ∈ s, (1 + α i * r) ≤ ∏ i ∈ s, Real.exp (e i) := by
-      refine Finset.prod_le_prod₀ (fun i _ => by nlinarith [hα i]) (fun i _ => ?_)
-      simp only [e]
-      split_ifs
-      · rw [Real.exp_add]
-        have ha := Real.add_one_le_exp (α i / t)
-        have hb := Real.add_one_le_exp (t * r)
-        have hai : 0 ≤ α i / t := div_nonneg (hα i) htpos.le
-        calc 1 + α i * r ≤ (α i / t + 1) * (t * r + 1) := by
-              have : α i / t * (t * r) = α i * r := by field_simp
-              nlinarith [mul_nonneg hai (mul_nonneg htpos.le hr), mul_nonneg htpos.le hr]
-          _ ≤ _ := mul_le_mul ha hb (by positivity) (Real.exp_pos _).le
-      · linarith [Real.add_one_le_exp (α i * r)]
-    have h2 : ∑ i ∈ s, e i ≤ M + δ * r := by
-      simp only [e]
-      rw [Finset.sum_ite]
-      have hA : ∑ i ∈ s.filter (fun i => i < N), (α i / t + t * r) ≤
-          ∑ i ∈ Finset.range N, (α i / t + t * r) := by
-        refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => ?_)
-        · intro i hi
-          simp only [Finset.mem_filter, Finset.mem_range] at hi ⊢
-          exact hi.2
-        · have := div_nonneg (hα i) htpos.le; positivity
-      have hB : ∑ i ∈ s.filter (fun i => ¬ i < N), α i ≤
-          ∑' i, α i - ∑ i ∈ Finset.range N, α i := by
-        have hd : Disjoint (s.filter (fun i => ¬ i < N)) (Finset.range N) := by
-          rw [Finset.disjoint_left]
-          intro i hi
-          simp only [Finset.mem_filter, Finset.mem_range, not_lt] at hi ⊢
-          exact hi.2
-        have := sα.sum_le_tsum (s.filter (fun i => ¬ i < N) ∪ Finset.range N)
-          (fun i _ => hα i)
-        rw [Finset.sum_union hd] at this
-        linarith
-      have hR : ∑ i ∈ Finset.range N, (α i / t + t * r) = M + N * (t * r) := by
-        rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      rw [← Finset.sum_mul]
-      have := mul_le_mul_of_nonneg_right hNt hr
-      have : (∑ i ∈ s.filter (fun i => ¬ i < N), α i) * r ≤ δ / 2 * r :=
-        mul_le_mul_of_nonneg_right (by linarith) hr
-      nlinarith
-    calc ∏ i ∈ s, (1 + α i * r) ≤ ∏ i ∈ s, Real.exp (e i) := h1
-      _ = Real.exp (∑ i ∈ s, e i) := (Real.exp_sum _ _).symm
-      _ ≤ Real.exp (M + δ * r) := Real.exp_le_exp.2 h2
-      _ = _ := Real.exp_add _ _
-  by_cases hm : Multipliable (fun i => (1 + (α i : ℂ) * (r : ℂ)))
-  · refine le_of_tendsto' hm.hasProd.norm (fun s => ?_)
-    refine le_trans (le_of_eq ?_) (hfin s)
-    change (∏ i ∈ s, ‖1 + (α i : ℂ) * (r : ℂ)‖) = ∏ i ∈ s, (1 + α i * r)
-    refine Finset.prod_congr rfl (fun i _ => ?_)
-    rw [show (1:ℂ) + ↑(α i) * ↑r = ↑(1 + α i * r) by push_cast; ring, Complex.norm_real,
+  refine ⟨Real.exp (∑ i ∈ Finset.range N, α i / t), Real.exp_pos _, fun r hr => ?_⟩
+  have hm : Multipliable (fun i => 1 + (α i : ℂ) * (r : ℂ)) :=
+    multipliable_one_add_of_summable (by simpa [norm_mul] using sα.norm.mul_right ‖r‖)
+  have he (i : ℕ) : ‖1 + (α i : ℂ) * (r : ℂ)‖ = 1 + α i * r := by
+    rw [← Complex.ofReal_mul, ← Complex.ofReal_one, ← Complex.ofReal_add, Complex.norm_real,
       Real.norm_of_nonneg (by nlinarith [hα i])]
-  · rw [tprod_eq_one_of_not_multipliable hm, norm_one]
-    exact one_le_mul_of_one_le_of_one_le
-      (Real.one_le_exp (Finset.sum_nonneg (fun i _ => div_nonneg (hα i) htpos.le)))
-      (Real.one_le_exp (by nlinarith))
+  apply le_of_tendsto hm.hasProd.norm
+  filter_upwards [eventually_ge_atTop (Finset.range N)] with s hs
+  have htail : ∑ i ∈ s \ Finset.range N, α i ≤ δ / 2 := by
+    have h := sα.sum_le_tsum s (fun i _ => hα i)
+    rw [← Finset.sum_sdiff hs] at h
+    linarith
+  simp only [he]
+  rw [← Finset.prod_sdiff hs]
+  refine le_trans (mul_le_mul
+    (Finset.prod_le_prod₀ (fun i _ => by nlinarith [hα i])
+      (fun i _ => show 1 + α i * r ≤ Real.exp (α i * r) by
+        linarith [Real.add_one_le_exp (α i * r)]))
+    (Finset.prod_le_prod₀ (fun i _ => by nlinarith [hα i])
+      (fun i _ => show 1 + α i * r ≤ Real.exp (α i / t + t * r) from ?_))
+    (Finset.prod_nonneg fun i _ => by nlinarith [hα i])
+    (Finset.prod_nonneg fun i _ => (Real.exp_pos _).le)) ?_
+  · rw [Real.exp_add]
+    refine le_trans ?_ (mul_le_mul (Real.add_one_le_exp _) (Real.add_one_le_exp _)
+      (by positivity) (Real.exp_pos _).le)
+    have h : α i / t * (t * r) = α i * r := by field_simp
+    linarith [div_nonneg (hα i) ht.le, mul_nonneg ht.le hr]
+  · rw [← Real.exp_sum, ← Real.exp_sum, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp,
+      ← Finset.sum_mul, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    linarith [mul_le_mul_of_nonneg_right htail hr, mul_le_mul_of_nonneg_right hNt hr]
 
 /-- The product at real points is real. -/
 private lemma tprod_ofReal_eq {α : ℕ → ℝ} (sα : Summable α) (r : ℝ) :

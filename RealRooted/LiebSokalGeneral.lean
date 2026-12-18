@@ -154,62 +154,19 @@ private theorem applyNegDifferential_blockProducts
   induction s using Finset.induction_on generalizing K with
   | empty => simpa using applyNegDifferential_C (1 : ℂ) K
   | @insert i s hi ih =>
-      rw [Finset.prod_insert hi, Finset.prod_insert hi,
-        Finset.prod_insert hi, applyNegDifferential_mul]
-      have hrest (j : sigma) (hj : j ∈ s) (x : Fin (kappa j)) :
-          (⟨j, x⟩ : BorceaBranden.PolarizedSource kappa) ∉
-            (MvPolynomial.rename
-              (fun y : Fin (kappa i) ↦
-                (⟨i, y⟩ : BorceaBranden.PolarizedSource kappa)) (G i) * K).vars :=
-        notMem_vars_mul
-          (blockEmbedding_notMem_vars_rename kappa (by
-            intro hji
-            subst j
-            exact hi hj) x (G i))
-          (hK j (Finset.mem_insert_of_mem hj) x)
-      rw [show
-          MvPolynomial.rename
-                (fun x : Fin (kappa i) ↦
-                  (⟨i, x⟩ : BorceaBranden.PolarizedSource kappa)) (G i) *
-              (∏ j ∈ s, MvPolynomial.rename
-                (fun x : Fin (kappa j) ↦
-                  (⟨j, x⟩ : BorceaBranden.PolarizedSource kappa)) (G j)) * K =
-            (∏ j ∈ s, MvPolynomial.rename
-                (fun x : Fin (kappa j) ↦
-                  (⟨j, x⟩ : BorceaBranden.PolarizedSource kappa)) (G j)) *
-              (MvPolynomial.rename
-                (fun x : Fin (kappa i) ↦
-                  (⟨i, x⟩ : BorceaBranden.PolarizedSource kappa)) (G i) * K) by
-            ring,
-        ih _ hrest]
-      have hiK (x : Fin (kappa i)) :
-          (⟨i, x⟩ : BorceaBranden.PolarizedSource kappa) ∉
-            ((∏ j ∈ s, MvPolynomial.rename
-              (fun y : Fin (kappa j) ↦
-                (⟨j, y⟩ : BorceaBranden.PolarizedSource kappa))
-                  (applyNegDifferential (F j) (G j))) * K).vars :=
-        notMem_vars_mul
-          (blockEmbedding_notMem_vars_prod kappa s
-            (fun j ↦ applyNegDifferential (F j) (G j)) hi x)
-          (hK i (Finset.mem_insert_self i s) x)
-      rw [show
-          (∏ j ∈ s, MvPolynomial.rename
-              (fun x : Fin (kappa j) ↦
-                (⟨j, x⟩ : BorceaBranden.PolarizedSource kappa))
-                  (applyNegDifferential (F j) (G j))) *
-              (MvPolynomial.rename
-                (fun x : Fin (kappa i) ↦
-                  (⟨i, x⟩ : BorceaBranden.PolarizedSource kappa)) (G i) * K) =
-            MvPolynomial.rename
-                (fun x : Fin (kappa i) ↦
-                  (⟨i, x⟩ : BorceaBranden.PolarizedSource kappa)) (G i) *
-              ((∏ j ∈ s, MvPolynomial.rename
-                (fun x : Fin (kappa j) ↦
-                  (⟨j, x⟩ : BorceaBranden.PolarizedSource kappa))
-                    (applyNegDifferential (F j) (G j))) * K) by ring,
-        applyNegDifferential_rename_mul _
-          (blockEmbedding_injective kappa i) (F i) (G i) _ hiK]
-      ring
+    rw [Finset.prod_insert hi, Finset.prod_insert hi, Finset.prod_insert hi,
+      applyNegDifferential_mul, mul_assoc, mul_left_comm, ih _ ?_, mul_left_comm,
+      applyNegDifferential_rename_mul _ (blockEmbedding_injective kappa i) (F i) (G i) _ ?_,
+      mul_assoc]
+    · intro x
+      exact notMem_vars_mul
+        (blockEmbedding_notMem_vars_prod kappa s
+          (fun j ↦ applyNegDifferential (F j) (G j)) hi x)
+        (hK i (Finset.mem_insert_self i s) x)
+    · intro j hj x
+      have hji : j ≠ i := fun h => hi (h ▸ hj)
+      exact notMem_vars_mul (blockEmbedding_notMem_vars_rename kappa hji x (G i))
+        (hK j (Finset.mem_insert_of_mem hj) x)
 
 private def descFactorialScale
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ)

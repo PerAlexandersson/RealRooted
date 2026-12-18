@@ -196,41 +196,22 @@ private theorem phaseCorrection_hasDerivAt_le {θ : ℝ} (hθ : θ ∈ Icc (0 : 
     ring
   have hf' : f' ≤ 3 := by
     apply (div_le_iff₀ (pow_pos hApos 2)).2
-    have hA2 : 1 ≤ A ^ 2 := by simpa only [one_pow] using pow_le_pow_left₀ zero_le_one hA 2
-    linarith
+    linarith [one_le_pow₀ (n := 2) hA]
   have hg' : g' ≤ 3 / 2 := by
     apply (div_le_iff₀ (pow_pos hBpos 2)).2
     have h₁ : (c ^ 2 - s ^ 2) * B ≤ 1 * B :=
       mul_le_mul_of_nonneg_right (by linarith [sq_nonneg s]) hBpos.le
-    have hslope : s * (1 - 2 * c) ≤ 1 := by
-      have h := mul_le_mul_of_nonneg_left (show 1 - 2 * c ≤ 1 by linarith) hs
-      rw [mul_one] at h
-      exact h.trans hs1
+    have hslope : s * (1 - 2 * c) ≤ 1 := by nlinarith
     have hprod : c * s ≤ 1 / 2 := by nlinarith [sq_nonneg (s - c)]
-    have h₂ : (c * s) * (s * (1 - 2 * c)) ≤ 1 / 2 := by
-      have h := mul_le_mul_of_nonneg_left hslope (mul_nonneg hc hs)
-      rw [mul_one] at h
-      exact h.trans hprod
-    have hB2 : 1 ≤ B ^ 2 := by simpa only [one_pow] using pow_le_pow_left₀ zero_le_one hB 2
-    have hB3 : B ≤ B ^ 2 := by
-      rw [pow_two]
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hB hBpos.le
-    calc
-      _ ≤ 1 * B + 1 / 2 := add_le_add h₁ h₂
-      _ ≤ B ^ 2 + (1 / 2 : ℝ) * B ^ 2 := by
-        simpa only [one_mul, mul_one] using
-          add_le_add hB3 (mul_le_mul_of_nonneg_left hB2 (by norm_num : 0 ≤ (1 / 2 : ℝ)))
-      _ = _ := by ring
-  have hAatan : (1 / (1 + f ^ 2)) * f' ≤ 3 := by
-    have hu : 1 / (1 + f ^ 2) ≤ 1 :=
-      (div_le_one (by positivity)).2 (le_add_of_nonneg_right (sq_nonneg _))
-    exact (mul_le_mul_of_nonneg_left hf' (by positivity)).trans (by linarith)
-  have hBatan : (1 / (1 + g ^ 2)) * g' ≤ 3 / 2 := by
-    have hu : 1 / (1 + g ^ 2) ≤ 1 :=
-      (div_le_one (by positivity)).2 (le_add_of_nonneg_right (sq_nonneg _))
-    exact (mul_le_mul_of_nonneg_left hg' (by positivity)).trans (by linarith)
+    linarith [mul_le_mul_of_nonneg_left hslope (mul_nonneg hc hs),
+      le_self_pow₀ (n := 2) hB (by decide)]
+  have bound (x : ℝ) {y b : ℝ} (hb : 0 ≤ b) (hy : y ≤ b) :
+      1 / (1 + x ^ 2) * y ≤ b := by
+    rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)]
+    nlinarith [mul_nonneg hb (sq_nonneg x)]
   refine ⟨1 / 2 + (1 / 2) * ((1 / (1 + f ^ 2)) * f') +
-    2 * ((1 / (1 + g ^ 2)) * g'), by linarith, ?_⟩
+    2 * ((1 / (1 + g ^ 2)) * g'), ?_, ?_⟩
+  · linarith [bound f (by norm_num) hf', bound g (by norm_num) hg']
   unfold phaseCorrection
   simpa only [div_eq_mul_inv, one_mul, id_eq, f, g, A, B, c, s] using
     ((((hasDerivAt_id θ).div_const 2).sub_const (π / 4)).fun_add

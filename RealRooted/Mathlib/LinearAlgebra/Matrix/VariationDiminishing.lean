@@ -88,70 +88,27 @@ private theorem not_exists_strictlyAlternating_rows_of_strictMaximalMinors
         Fin.StrictlyAlternates (fun i => A.mulVec x (rows i)) := by
   rintro ⟨rows, hrows, hz⟩
   let B : Matrix (Fin (q + 1)) (Fin q) ℝ := A.submatrix rows id
-  let z : Fin (q + 1) → ℝ := fun i => A.mulVec x (rows i)
-  change Fin.StrictlyAlternates z at hz
   let c : Fin (q + 1) → ℝ := fun i =>
     (-1 : ℝ) ^ (i : ℕ) * (B.submatrix i.succAbove id).det
-  have hBmul : B.mulVec x = z := by
-    ext i
-    simp [B, z, Matrix.mulVec, dotProduct]
-  have hdet (i j : Fin (q + 1)) :
-      0 < (B.submatrix i.succAbove id).det *
-        (B.submatrix j.succAbove id).det := by
-    simpa [B, Function.comp_def] using
-      hminor (hrows.comp (Fin.strictMono_succAbove i))
-        (hrows.comp (Fin.strictMono_succAbove j))
+  change Fin.StrictlyAlternates (B.mulVec x) at hz
   have hc : Fin.StrictlyAlternates c := by
-    apply Fin.strictlyAlternates_iff.mpr
     intro i
-    have hd := hdet i.castSucc i.succ
-    have hp : ((-1 : ℝ) ^ (i : ℕ)) ^ 2 = 1 := by
-      rw [← pow_mul]
+    simp only [c, Fin.val_castSucc, Fin.val_succ, pow_succ]
+    rw [mul_mul_mul_comm]
+    refine mul_neg_of_neg_of_pos ?_ ?_
+    · rw [← mul_assoc, ← sq, ← pow_mul]
       simp
-    calc
-      c i.castSucc * c i.succ =
-          -(((B.submatrix i.castSucc.succAbove id).det *
-            (B.submatrix i.succ.succAbove id).det) *
-              ((-1 : ℝ) ^ (i : ℕ)) ^ 2) := by
-        simp only [c, Fin.val_castSucc, Fin.val_succ, pow_succ]
-        ring
-      _ = -((B.submatrix i.castSucc.succAbove id).det *
-            (B.submatrix i.succ.succAbove id).det) := by rw [hp, mul_one]
-      _ < 0 := neg_lt_zero.mpr hd
-  have hc0 : c 0 ≠ 0 := by
-    have hd := hdet 0 0
-    intro hc0
-    have hc0' : (B.submatrix (0 : Fin (q + 1)).succAbove id).det = 0 := by simpa [c] using hc0
-    rw [hc0', zero_mul] at hd
-    exact (lt_irrefl 0) hd
-  let i0 : Fin q := ⟨0, hq⟩
-  have hz0 : z 0 ≠ 0 := by
-    intro hz0
-    have hzpair := Fin.strictlyAlternates_iff.mp hz i0
-    have hi0 : i0.castSucc = (0 : Fin (q + 1)) := by
-      ext
-      rfl
-    rw [hi0, hz0, zero_mul] at hzpair
-    exact (lt_irrefl 0) hzpair
-  have hkernel : B.transpose.mulVec c = 0 :=
-    transpose_mulVec_alternating_det_submatrix_succAbove B
-  have hdot : c ⬝ᵥ z = 0 := by
-    rw [← hBmul, Matrix.dotProduct_mulVec,
-      ← Matrix.mulVec_transpose B c, hkernel]
+    · exact hminor (hrows.comp (Fin.strictMono_succAbove i.castSucc))
+        (hrows.comp (Fin.strictMono_succAbove i.succ))
+  have ne {v : Fin (q + 1) → ℝ} (hv : Fin.StrictlyAlternates v) : v 0 ≠ 0 :=
+    left_ne_zero_of_mul (hv ⟨0, hq⟩).ne
+  have hdot : c ⬝ᵥ B.mulVec x = 0 := by
+    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose B c,
+      show B.transpose.mulVec c = 0 from transpose_mulVec_alternating_det_submatrix_succAbove B]
     simp
-  rcases hc.pointwise_mul_pos_or_neg hz hc0 hz0 with hpos | hneg
-  · have hsum : 0 < c ⬝ᵥ z := by
-      rw [dotProduct]
-      exact Finset.sum_pos (fun i _ => hpos i) Finset.univ_nonempty
-    linarith
-  · have hsum : c ⬝ᵥ z < 0 := by
-      rw [dotProduct]
-      have hpos : 0 < ∑ i, -(c i * z i) :=
-        Finset.sum_pos (fun i _ => neg_pos.mpr (hneg i))
-          Finset.univ_nonempty
-      rw [Finset.sum_neg_distrib] at hpos
-      linarith
-    linarith
+  rcases hc.pointwise_mul_pos_or_neg hz (ne hc) (ne hz) with h | h
+  · exact (Finset.sum_pos (fun i _ => h i) Finset.univ_nonempty).ne' hdot
+  · exact (Finset.sum_neg (fun i _ => h i) Finset.univ_nonempty).ne hdot
 
 /-- Karlin's strict maximal-minor variation bound, in the local `S^-`
 convention. Karlin proves the stronger `S^+` bound in Chapter 5, Section 1,

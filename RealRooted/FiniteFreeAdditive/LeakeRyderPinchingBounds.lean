@@ -99,76 +99,52 @@ theorem largestRoot_convolution_pinching_midpoint_le
     (hhn : h.natDegree + 2 ≤ n) (a b : ℝ) :
     largestRoot (finiteFreeAdditiveConvolution n ((X - C ((a + b) / 2)) ^ 2 * h) r) ≤
       largestRoot (finiteFreeAdditiveConvolution n ((X - C a) * (X - C b) * h) r) := by
-  let p := (X - C a) * (X - C b) * h
-  let q := (X - C ((a + b) / 2)) ^ 2 * h
-  let P := finiteFreeAdditiveConvolution n p r
-  let Q := finiteFreeAdditiveConvolution n q r
-  let H := finiteFreeAdditiveConvolution n h r
-  have hp : HasPosLeadingCoeff p := by
+  let p (x y : ℝ) := (X - C x) * (X - C y) * h
+  let m := (a + b) / 2
+  have hp (x y : ℝ) : HasPosLeadingCoeff (p x y) := by
     simpa only [p, HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul] using hh
-  have hq : HasPosLeadingCoeff q := by
-    simpa only [q, HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_pow,
-      leadingCoeff_X_sub_C, one_pow, one_mul] using hh
-  have hpdeg : p.natDegree = h.natDegree + 2 := by
-    dsimp [p]
-    rw [natDegree_mul (mul_ne_zero (X_sub_C_ne_zero a) (X_sub_C_ne_zero b)) hh.ne_zero,
-      natDegree_mul (X_sub_C_ne_zero a) (X_sub_C_ne_zero b), natDegree_X_sub_C,
-      natDegree_X_sub_C]
-    lia
-  have hqdeg : q.natDegree = h.natDegree + 2 := by
-    dsimp [q]
-    rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero _)) hh.ne_zero,
-      natDegree_pow, natDegree_X_sub_C]
-    lia
-  have hPs : P.Splits := splits_finiteFreeAdditiveConvolution n
-    (((Splits.X_sub_C a).mul (Splits.X_sub_C b)).mul hhs) hrs (by rw [hpdeg]; lia) hrn.le
-  have hQs : Q.Splits := splits_finiteFreeAdditiveConvolution n
-    (((Splits.X_sub_C _).pow _).mul hhs) hrs (by rw [hqdeg]; lia) hrn.le
-  have hPpos : HasPosLeadingCoeff P := by
-    change 0 < P.leadingCoeff
-    rw [leadingCoeff_finiteFreeAdditiveConvolution_right (by rw [hpdeg]; lia)
-      hp.ne_zero hr hrn]
-    exact hp
-  have hHpos : HasPosLeadingCoeff H := by
-    change 0 < H.leadingCoeff
-    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right (by lia) hh.ne_zero hr hrn]
-  have hHs : H.Splits := splits_finiteFreeAdditiveConvolution n hhs hrs (by lia) hrn.le
+  have hdeg (x y : ℝ) : (p x y).natDegree = h.natDegree + 2 := by
+    unfold p
+    rw [natDegree_mul (mul_ne_zero (X_sub_C_ne_zero x) (X_sub_C_ne_zero y)) hh.ne_zero,
+      natDegree_mul (X_sub_C_ne_zero x) (X_sub_C_ne_zero y), natDegree_X_sub_C,
+      natDegree_X_sub_C, add_comm]
+  have hle (x y : ℝ) : (p x y).natDegree ≤ n := (hdeg x y).trans_le hhn
+  have hpos {f : ℝ[X]} (hf : HasPosLeadingCoeff f) (hn : f.natDegree ≤ n) :
+      HasPosLeadingCoeff (finiteFreeAdditiveConvolution n f r) := by
+    unfold HasPosLeadingCoeff
+    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hn hf.ne_zero hr hrn]
   have h₁ := interlaces_finiteFreeAdditiveConvolution_mul_X_sub_C hh.ne_zero hhs
-    hr.ne_zero hrs (by lia) hrn.le (by rw [hrn]; lia) b
-  have hlin : (X - C b) * h ≠ 0 := mul_ne_zero (X_sub_C_ne_zero b) hh.ne_zero
-  have hlindeg : ((X - C b) * h).natDegree = h.natDegree + 1 := by
-    rw [natDegree_mul (X_sub_C_ne_zero b) hh.ne_zero, natDegree_X_sub_C, add_comm]
-  have h₂ := interlaces_finiteFreeAdditiveConvolution_mul_X_sub_C hlin
-    ((Splits.X_sub_C b).mul hhs) hr.ne_zero hrs (by rw [hlindeg]; lia)
-    hrn.le (by rw [hrn]; lia) a
-  have hHbound : ∀ t ∈ H.roots, t ≤ largestRoot P := by
-    apply h₁.toStrictInterl.roots_le_of_right
-    apply h₂.toStrictInterl.roots_le_of_right
-    simpa only [P, p, mul_assoc] using fun t ht => le_largestRoot (p := P) ht
-  have hidentity : Q = P + C ((b - a) ^ 2 / 4) * H := by
-    have heq : q = p + C ((b - a) ^ 2 / 4) * h := by
-      have := pinching_difference_midpoint h a b
-      dsimp [p, q]
-      rw [map_neg] at this
-      linear_combination -this
-    dsimp only [Q]
-    rw [heq, finiteFreeAdditiveConvolution_add_left,
-      finiteFreeAdditiveConvolution_C_mul_left]
-  apply largestRoot_le hQs (by
-    rw [natDegree_finiteFreeAdditiveConvolution_right_eq (by rw [hqdeg]; lia)
-      hq.ne_zero hr hrn, hqdeg]
-    lia)
+    hr.ne_zero hrs (by lia) hrn.le (by lia) b
+  have h₂ := interlaces_finiteFreeAdditiveConvolution_mul_X_sub_C
+    (mul_ne_zero (X_sub_C_ne_zero b) hh.ne_zero) ((Splits.X_sub_C b).mul hhs) hr.ne_zero hrs
+    (by rw [natDegree_mul (X_sub_C_ne_zero b) hh.ne_zero, natDegree_X_sub_C]; lia)
+    hrn.le (by lia) a
+  rw [← mul_assoc] at h₂
+  have heq : p m m = p a b + C ((b - a) ^ 2 / 4) * h := by
+    have hd := pinching_difference_midpoint h a b
+    rw [map_neg, pow_two (X - C _)] at hd
+    unfold p m
+    linear_combination -hd
+  rw [pow_two]
+  change largestRoot (finiteFreeAdditiveConvolution n (p m m) r) ≤ _
+  have hQ : (finiteFreeAdditiveConvolution n (p m m) r).Splits :=
+    splits_finiteFreeAdditiveConvolution n
+      (((Splits.X_sub_C m).mul (Splits.X_sub_C m)).mul hhs) hrs (hle m m) hrn.le
+  refine largestRoot_le hQ ?_ ?_
+  · rw [natDegree_finiteFreeAdditiveConvolution_right_eq (hle m m) (hp m m).ne_zero hr hrn,
+      hdeg]
+    lia
   intro t ht
-  by_contra hgt
-  have hlt : largestRoot P < t := lt_of_not_ge hgt
-  have hevalP := eval_pos_of_largestRoot_lt hPs hPpos hlt
-  have hevalH := eval_pos_of_all_roots_lt hHpos.ne_zero hHs hHpos
-    (fun s hs => (hHbound s hs).trans_lt hlt)
-  have hQne : Q ≠ 0 := finiteFreeAdditiveConvolution_ne_zero_right
-    (by rw [hqdeg]; lia) hq.ne_zero hr.ne_zero hrn
-  have hzero := ((mem_roots hQne).mp ht).eq_zero
-  rw [hidentity, eval_add, eval_mul, eval_C] at hzero
+  by_contra! hlt
+  have hP := eval_pos_of_largestRoot_lt h₂.1.2 (hpos (hp a b) (hle a b)) hlt
+  have hbound := h₁.toStrictInterl.roots_le_of_right
+    (h₂.toStrictInterl.roots_le_of_right (fun _ hs => le_largestRoot hs))
+  have hH := eval_pos_of_all_roots_lt h₁.2.1.1 h₁.2.1.2 (hpos hh (by lia))
+    (fun s hs => (hbound s hs).trans_lt hlt)
+  have hz := (isRoot_of_mem_roots ht).eq_zero
+  rw [heq, finiteFreeAdditiveConvolution_add_left, finiteFreeAdditiveConvolution_C_mul_left,
+    eval_add, eval_mul, eval_C] at hz
   have hc : 0 ≤ (b - a) ^ 2 / 4 := by positivity
-  nlinarith [mul_nonneg hc hevalH.le]
+  exact (add_pos_of_pos_of_nonneg hP (mul_nonneg hc hH.le)).ne' hz
 
 end RealRooted.LeakeRyder

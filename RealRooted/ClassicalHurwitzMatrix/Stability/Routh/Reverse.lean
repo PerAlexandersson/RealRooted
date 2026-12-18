@@ -41,33 +41,18 @@ theorem IsStrictlyHurwitzStable.oddEvenPolynomial_of_routhReducedPolynomial
     IsStrictlyHurwitzStable (oddEvenPolynomial odd even) := by
   let red := routhReducedOddPart c odd even
   change IsStrictlyHurwitzStable (oddEvenPolynomial red odd) at hred
-  change HasPosLeadingCoeff red at hredPos
-  change odd.natDegree = red.natDegree + 1 ∨
-    odd.natDegree = red.natDegree at hshape
-  have hdata :
-      StrictInterl red odd ∧ HasNonnegCoeffs red ∧ HasNonnegCoeffs odd ∧
-        0 < red.coeff 0 ∧ 0 < odd.coeff 0 := by
-    rcases hshape with hevenShape | hoddShape
-    · have hstrictInterl :=
-        hred.strictInterl_parts_of_evenShape hredPos hodd hevenShape
-      obtain ⟨hrednn, hoddnn⟩ :=
-        hred.hasNonnegCoeffs_parts_of_evenShape
-          hredPos hodd hevenShape
-      obtain ⟨hred0, hodd0⟩ :=
-        hred.coeff_zero_pos_parts_of_evenShape hredPos hodd hevenShape
-      exact ⟨hstrictInterl, hrednn, hoddnn, hred0, hodd0⟩
-    · have hstrictInterl :=
-        hred.strictInterl_parts_of_oddShape hredPos hodd hoddShape
-      obtain ⟨hrednn, hoddnn⟩ :=
-        hred.hasNonnegCoeffs_parts_of_oddShape
-          hredPos hodd hoddShape
-      obtain ⟨hred0, hodd0⟩ :=
-        hred.coeff_zero_pos_parts_of_oddShape hredPos hodd hoddShape
-      exact ⟨hstrictInterl, hrednn, hoddnn, hred0, hodd0⟩
-  obtain ⟨hstrictInterl, hrednn, hoddnn, _, hodd0⟩ := hdata
-  have heq : even = Polynomial.C c * odd + X * red := by
-    simpa only [red] using
-      even_eq_C_mul_odd_add_X_mul_routhReducedOddPart c odd even h0
+  obtain ⟨hinter, ⟨hrednn, hoddnn⟩, hodd0⟩ :
+      StrictInterl red odd ∧ (HasNonnegCoeffs red ∧ HasNonnegCoeffs odd) ∧
+        0 < odd.coeff 0 := by
+    rcases hshape with h | h
+    · exact ⟨hred.strictInterl_parts_of_evenShape hredPos hodd h,
+        hred.hasNonnegCoeffs_parts_of_evenShape hredPos hodd h,
+        (hred.coeff_zero_pos_parts_of_evenShape hredPos hodd h).2⟩
+    · exact ⟨hred.strictInterl_parts_of_oddShape hredPos hodd h,
+        hred.hasNonnegCoeffs_parts_of_oddShape hredPos hodd h,
+        (hred.coeff_zero_pos_parts_of_oddShape hredPos hodd h).2⟩
+  have heq : even = Polynomial.C c * odd + X * red :=
+    even_eq_C_mul_odd_add_X_mul_routhReducedOddPart c odd even h0
   have hevennn : HasNonnegCoeffs even := by
     rw [heq]
     exact (hasNonnegCoeffs_C_mul hc.le hoddnn).add hrednn.X_mul
@@ -77,19 +62,12 @@ theorem IsStrictlyHurwitzStable.oddEvenPolynomial_of_routhReducedPolynomial
   have hevenPos : HasPosLeadingCoeff even :=
     HasNonnegCoeffs.pos_leadingCoeff hevennn fun hevenZero =>
       heven0 (by simp [hevenZero])
-  have hoddXred : StrictInterl odd (X * red) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hstrictInterl hrednn hoddnn
-  have hscaled : StrictInterl (Polynomial.C c * odd) (X * red) :=
-    hoddXred.C_mul_left hc.ne'
-  have hsum : StrictInterl (Polynomial.C c * odd)
-      (Polynomial.C c * odd + X * red) :=
-    strictInterl_add_X_mul_of_strictInterl hscaled
-      (hasPosLeadingCoeff_C_mul hc hodd) hredPos
-  have hunscaled := hsum.C_mul_left (inv_ne_zero hc.ne')
   have hsourceInterl : StrictInterl odd even := by
-    simpa only [← mul_assoc, ← Polynomial.C_mul,
-      inv_mul_cancel₀ hc.ne', Polynomial.C_1,
-      one_mul, ← heq] using hunscaled
+    have hX := strictInterl_mul_X_of_strictInterl_of_nonneg hinter hrednn hoddnn
+    have hsum := strictInterl_add_X_mul_of_strictInterl (hX.C_mul_left hc.ne')
+      (hasPosLeadingCoeff_C_mul hc hodd) hredPos
+    simpa only [← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ hc.ne', Polynomial.C_1,
+      one_mul, ← heq] using hsum.C_mul_left (inv_ne_zero hc.ne')
   have hHB := hermiteBiehlerForwardPos hevenPos hodd hsourceInterl
   have hright :=
     hermiteBiehlerStableToHurwitzOddEven hoddnn hevennn hHB

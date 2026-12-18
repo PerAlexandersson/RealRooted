@@ -322,77 +322,41 @@ theorem one_le_abs_eval_critical_of_alternation {q : ℝ[X]} {N : ℕ} (hN : 0 <
     (hξinc : ∀ i < N, ξ i < ξ (i + 1)) (halt : ∀ i ≤ N, 1 ≤ |q.eval (ξ i)|)
     (hprod : ∀ i < N, q.eval (ξ i) * q.eval (ξ (i + 1)) < 0) :
     ∀ c ∈ Ioo (-1 : ℝ) 1, q.derivative.eval c = 0 → 1 ≤ |q.eval c| := by
-  have hN_endpoints : 0 < N := by
-    by_contra h
-    have hN0 : N = 0 := Nat.eq_zero_of_not_pos h
-    have heq : ξ 0 = ξ N := by rw [hN0]
-    rw [hξ0, hξN] at heq
-    norm_num at heq
-  have hξmono : ∀ a b, a ≤ b → b ≤ N → ξ a ≤ ξ b := fun a b hab hb =>
-    (strictMonoOn_Iic_of_lt_succ hξinc).monotoneOn (hab.trans hb) hb hab
-  have hex : ∀ i < N, ∃ y ∈ Ioo (ξ i) (ξ (i + 1)), q.eval y = 0 :=
-    fun i hi ↦ exists_Ioo_eq_zero_of_mul_neg q.continuous (hξinc i hi) (hprod i hi)
+  have hex (i : ℕ) (hi : i < N) : ∃ y ∈ Ioo (ξ i) (ξ (i + 1)), q.eval y = 0 :=
+    exists_Ioo_eq_zero_of_mul_neg q.continuous (hξinc i hi) (hprod i hi)
   choose! z hz hz0 using hex
-  let zF : Fin N → ℝ := fun i ↦ z i
-  have hzF_gap (i : Fin N) : zF i ∈ Ioo (ξ i) (ξ (i + 1)) := by simpa only [zF] using hz i i.isLt
-  have hzF_zero (i : Fin N) : q.eval (zF i) = 0 := by simpa only [zF] using hz0 i i.isLt
-  have hzF_mono : StrictMono zF := by
-    intro i j hij
-    have hmid : ξ (i.val + 1) ≤ ξ j.val :=
-      hξmono _ _ (Nat.succ_le_of_lt hij) j.isLt.le
-    exact (hzF_gap i).2.trans_le hmid |>.trans (hzF_gap j).1
-  let lo : Fin (N - 1) → Fin N := fun j ↦
-    ⟨j.val, j.isLt.trans_le (Nat.sub_le N 1)⟩
-  let hi : Fin (N - 1) → Fin N := fun j ↦ ⟨j.val + 1, by lia⟩
+  have hsep {i j : ℕ} (h : i < j) (hj : j < N) : z i < z j :=
+    ((hz i (by lia)).2.trans_le
+      ((strictMonoOn_Iic_of_lt_succ hξinc).monotoneOn
+        (show i + 1 ≤ N by lia) hj.le h)).trans (hz j hj).1
   have hgap (j : Fin (N - 1)) :
-      ∃ c ∈ Ioo (zF (lo j)) (zF (hi j)), q.derivative.eval c = 0 := by
-    have hlohi : lo j < hi j := by simp [lo, hi]
-    have hlt : zF (lo j) < zF (hi j) := hzF_mono hlohi
-    exact exists_hasDerivAt_eq_zero hlt q.continuousOn
-      ((hzF_zero (lo j)).trans (hzF_zero (hi j)).symm)
-      (fun x _ ↦ q.hasDerivAt x)
-  let d : Fin (N - 1) → ℝ := fun j ↦ (hgap j).choose
-  have hd_gap (j : Fin (N - 1)) : d j ∈ Ioo (zF (lo j)) (zF (hi j)) :=
-    (hgap j).choose_spec.1
-  have hd_zero (j : Fin (N - 1)) : q.derivative.eval (d j) = 0 :=
-    (hgap j).choose_spec.2
-  have hd_mono : StrictMono d := by
-    intro i j hij
-    have hle : hi i ≤ lo j := by
-      change i.val + 1 ≤ j.val
-      exact Nat.succ_le_of_lt hij
-    exact (hd_gap i).2.trans_le (hzF_mono.monotone hle) |>.trans (hd_gap j).1
-  have hd_unique (j : Fin (N - 1)) :
-      ∀ y ∈ Ioo (zF (lo j)) (zF (hi j)), q.derivative.eval y = 0 → y = d j := by
-    intro y hy hy0
-    obtain ⟨k, rfl⟩ := eq_of_derivative_eval_eq_zero hN hdeg hd_mono hd_zero hy0
-    have hkj : k = j := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with h | h
-      · have hle : hi k ≤ lo j := by
-          change k.val + 1 ≤ j.val
-          exact Nat.succ_le_of_lt h
-        exact ((hd_gap k).2.trans_le (hzF_mono.monotone hle)).asymm hy.1
-      · have hle : hi j ≤ lo k := by
-          change j.val + 1 ≤ k.val
-          exact Nat.succ_le_of_lt h
-        exact ((hzF_mono.monotone hle).trans_lt (hd_gap k).1).asymm hy.2
-    exact congrArg d hkj
-  obtain ⟨_, e, _, he_gap, he_zero⟩ :=
-    exists_roots_critical_points hN_endpoints hdeg hroots hsimple
-  intro c _ hc0
-  obtain ⟨k, hk, hce⟩ := he_zero c hc0
-  obtain ⟨j, hej⟩ := eq_of_derivative_eval_eq_zero hN hdeg hd_mono hd_zero
-    (he_gap k hk).2.2
-  rw [hce, hej]
-  have hξ_gap : ξ (j.val + 1) ∈ Ioo (zF (lo j)) (zF (hi j)) := by
-    constructor
-    · simpa only [lo, zF] using (hzF_gap (lo j)).2
-    · simpa only [hi, zF] using (hzF_gap (hi j)).1
-  have hbound : |q.eval (ξ (j.val + 1))| ≤ |q.eval (d j)| :=
-    abs_eval_le_abs_eval_critical_of_unique (hzF_zero (lo j)) (hzF_zero (hi j))
-      (hd_gap j) ⟨hξ_gap.1.le, hξ_gap.2.le⟩ (hd_unique j)
-  exact (halt (j.val + 1) (by have := j.isLt; lia)).trans hbound
+      ∃ c ∈ Ioo (z j) (z (j.val + 1)), q.derivative.eval c = 0 :=
+    exists_hasDerivAt_eq_zero (hsep (Nat.lt_succ_self _) (by lia)) q.continuousOn
+      ((hz0 j (by lia)).trans (hz0 (j.val + 1) (by lia)).symm) (fun x _ ↦ q.hasDerivAt x)
+  choose d hd hd0 using hgap
+  have hle {i j : Fin (N - 1)} (h : i < j) : z (i.val + 1) ≤ z j := by
+    rcases (show i.val + 1 ≤ j.val from h).eq_or_lt with he | hl
+    · exact le_of_eq (congrArg z he)
+    · exact (hsep hl (by lia)).le
+  have hm : StrictMono d := fun i j h =>
+    ((hd i).2.trans_le (hle h)).trans (hd j).1
+  have hends : 0 < N := Nat.pos_of_ne_zero fun he => by
+    rw [he, hξ0] at hξN
+    norm_num at hξN
+  obtain ⟨_, e, _, he, he0⟩ := exists_roots_critical_points hends hdeg hroots hsimple
+  intro c _ hc
+  obtain ⟨k, hk, rfl⟩ := he0 c hc
+  obtain ⟨j, hj⟩ := eq_of_derivative_eval_eq_zero hN hdeg hm hd0 (he k hk).2.2
+  rw [hj]
+  refine (halt (j.val + 1) (by lia)).trans
+    (abs_eval_le_abs_eval_critical_of_unique (hz0 j (by lia)) (hz0 (j.val + 1) (by lia))
+      (hd j) ⟨(hz j (by lia)).2.le, (hz (j.val + 1) (by lia)).1.le⟩ ?_)
+  intro y hy hy0
+  obtain ⟨k, rfl⟩ := eq_of_derivative_eval_eq_zero hN hdeg hm hd0 hy0
+  rcases lt_trichotomy k j with h | rfl | h
+  · exact (((hd k).2.trans_le (hle h)).asymm hy.1).elim
+  · rfl
+  · exact (((hle h).trans_lt (hd k).1).asymm hy.2).elim
 
 /-- Sign changes across `N` consecutive intervals give `N` zeros; if one interval carries three
 zeros, the function has `N + 2` distinct zeros between the first and the last point. -/
@@ -615,8 +579,8 @@ private theorem false_of_comparison {p : ℝ[X]} {n : ℕ} (hn : 0 < n) (hdeg : 
   obtain ⟨σ, hσ, hσk, hσk1⟩ : ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ σ * r (τ k) < 0 ∧
       0 < σ * r (τ (k + 1)) := by
     rcases mul_neg_iff.mp (hτprod k hk) with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact ⟨-1, Or.inr rfl, by simp only [hr]; linarith, by simp only [hr]; linarith⟩
-    · exact ⟨1, Or.inl rfl, by simp only [hr]; linarith, by simp only [hr]; linarith⟩
+    · exact ⟨-1, Or.inr rfl, by simpa [hr], by simpa [hr]⟩
+    · exact ⟨1, Or.inl rfl, by simpa [hr], by simpa [hr]⟩
   obtain ⟨a, c, s, S', ha1, hSabs, hSt₀, hS, hσS⟩ :=
     exists_comparison_harmonic (t₀ := t₀) hn hσ hlt
   set D : ℝ → ℝ := fun t ↦ p.eval (Real.cos t) - (c * Real.cos (n * t) + s * Real.sin (n * t))
@@ -632,50 +596,29 @@ private theorem false_of_comparison {p : ℝ[X]} {n : ℕ} (hn : 0 < n) (hdeg : 
     mul_sub_pos_of_one_le_abs (hτcrit i hi) (hSabs _) ha1
   have hprodD : ∀ i < 2 * n, D (τ i) * D (τ (i + 1)) < 0 := by
     intro i hi
-    have h1 := hsignD i hi.le
-    have h2 := hsignD (i + 1) hi
-    have h3 := hτprod i hi
-    by_contra h
-    push Not at h
-    have h4 := mul_nonpos_of_nonneg_of_nonpos h h3.le
-    have h5 : D (τ i) * D (τ (i + 1)) * (r (τ i) * r (τ (i + 1))) =
-        D (τ i) * r (τ i) * (D (τ (i + 1)) * r (τ (i + 1))) := by ring
-    simp only [hr] at h5 h1 h2
-    nlinarith [mul_pos h1 h2]
-  have hσ2 : σ * σ = 1 := by rcases hσ with rfl | rfl <;> norm_num
-  have hσDk : σ * D (τ k) < 0 := by
-    have h1 := hsignD k hk.le
-    have : (σ * D (τ k)) * (σ * r (τ k)) = D (τ k) * r (τ k) := by
-      rw [show (σ * D (τ k)) * (σ * r (τ k)) = (σ * σ) * (D (τ k) * r (τ k)) by ring, hσ2,
-        one_mul]
-    nlinarith
-  have hσDk1 : 0 < σ * D (τ (k + 1)) := by
-    have h1 := hsignD (k + 1) hk
-    have : (σ * D (τ (k + 1))) * (σ * r (τ (k + 1))) = D (τ (k + 1)) * r (τ (k + 1)) := by
-      rw [show (σ * D (τ (k + 1))) * (σ * r (τ (k + 1))) =
-        (σ * σ) * (D (τ (k + 1)) * r (τ (k + 1))) by ring, hσ2, one_mul]
-    nlinarith
+    have hp := mul_pos (hsignD i hi.le) (hsignD (i + 1) hi)
+    rw [mul_mul_mul_comm] at hp
+    exact neg_of_mul_pos_left hp (hτprod i hi).le
+  have cancel (u v : ℝ) : σ * u * (σ * v) = u * v := by
+    rcases hσ with rfl | rfl <;> simp
+  have hsigned (i : ℕ) (hi : i ≤ 2 * n) : 0 < σ * D (τ i) * (σ * r (τ i)) := by
+    rw [cancel]
+    exact hsignD i hi
   obtain ⟨y₁, hy₁, hfy₁⟩ := hf.exists_Ioo_lt_of_neg hσS ht₀k
   obtain ⟨y₂, hy₂, hfy₂⟩ := hf.exists_Ioo_gt_of_neg hσS ht₀k1
   simp only [hDt₀, mul_zero] at hfy₁ hfy₂
   have hp1 : D (τ k) * D y₁ < 0 := by
-    have : D (τ k) * D y₁ = (σ * D (τ k)) * (σ * D y₁) := by
-      rw [show (σ * D (τ k)) * (σ * D y₁) = (σ * σ) * (D (τ k) * D y₁) by ring, hσ2, one_mul]
-    rw [this]; exact mul_neg_of_neg_of_pos hσDk hfy₁
+    rw [← cancel]
+    exact mul_neg_of_neg_of_pos (neg_of_mul_pos_left (hsigned k hk.le) hσk.le) hfy₁
   have hp2 : D y₂ * D (τ (k + 1)) < 0 := by
-    have : D y₂ * D (τ (k + 1)) = (σ * D y₂) * (σ * D (τ (k + 1))) := by
-      rw [show (σ * D y₂) * (σ * D (τ (k + 1))) = (σ * σ) * (D y₂ * D (τ (k + 1))) by ring, hσ2,
-        one_mul]
-    rw [this]; exact mul_neg_of_neg_of_pos hfy₂ hσDk1
+    rw [← cancel]
+    exact mul_neg_of_neg_of_pos hfy₂ (pos_of_mul_pos_left (hsigned (k + 1) hk) hσk1.le)
   obtain ⟨w₁, hw₁, hDw₁⟩ := exists_Ioo_eq_zero_of_mul_neg hDcont hy₁.1 hp1
   obtain ⟨w₂, hw₂, hDw₂⟩ := exists_Ioo_eq_zero_of_mul_neg hDcont hy₂.2 hp2
   obtain ⟨Z, hZcard, hZ⟩ := exists_finset_zeros_of_sign_changes hDcont hτinc hprodD hk
     hw₁.1 (hw₁.2.trans hy₁.2) (hy₂.1.trans hw₂.1) hw₂.2 hDw₁ hDt₀ hDw₂
   have hD0 : D 0 ≠ 0 := by
-    simp only [hD, Real.cos_zero, hone]
-    have := (abs_le.mp (hSabs 0)).2
-    simp only [mul_zero, Real.cos_zero, Real.sin_zero] at this ⊢
-    linarith
+    simpa [hτ0, hr, hone] using (hsignD 0 (Nat.zero_le _)).ne'
   have hcount := card_zeros_eval_cos_sub_trig_le (p := p) (n := n) (c := c) (s := s) (z := Z)
     hdeg (fun t ht ↦ ⟨(hτ0 ▸ (hZ t ht).1).le, hτN ▸ (hZ t ht).2.1⟩)
     (fun t ht ↦ (hZ t ht).2.2) ⟨0, hD0⟩
