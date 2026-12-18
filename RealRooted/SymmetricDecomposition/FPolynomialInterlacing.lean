@@ -154,84 +154,44 @@ theorem strictInterl_of_strictInterl_fPolynomial_of_succDegree_of_isRealRooted_o
     (h : StrictInterl (fPolynomial d u) (fPolynomial d v))
     (hu_nonneg : HasNonnegCoeffs u) (hv_nonneg : HasNonnegCoeffs v) :
     StrictInterl u v := by
-  let φ := fun r : ℝ => r / (1 - r)
-  rcases h with ⟨hfu_rr, hfv_rr, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq, hshape⟩
-  have hud_le : u.natDegree ≤ d := by lia
-  have hvd_le : v.natDegree ≤ d := by lia
-  have hud_pad : d - u.natDegree = 1 := by lia
-  have hvd_pad : d - v.natDegree = 0 := by lia
-  have hd_pos : 0 < d := by lia
-  have hfu_deg : (fPolynomial d u).natDegree = d :=
-    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hud_le hu_nonneg hu_rr_ne
-  have hfv_deg : (fPolynomial d v).natDegree = d :=
-    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hvd_le hv_nonneg hv_rr_ne
-  have hss_len : ss.length = d :=
-    (hfu_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq).trans hfu_deg
-  have hrs_len : rs.length = d :=
-    (hfv_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq).trans hfv_deg
-  have hfu_roots :
-      (fPolynomial d u).roots = ({-1} : Multiset ℝ) + u.roots.map φ := by
-    simpa [φ, hud_pad] using
-      roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
-        hud_le hu_rr_ne hu_rr_splits hu_nonneg
-  have hfv_roots :
-      (fPolynomial d v).roots = v.roots.map φ :=
-    roots_fPolynomial_eq_map_of_natDegree_eq hvd hv_rr_ne hv_rr_splits hv_nonneg
-  have hss_eq_full : (↑ss : Multiset ℝ) = ({-1} : Multiset ℝ) + u.roots.map φ := by lia
-  have hrs_eq_map : (↑rs : Multiset ℝ) = v.roots.map φ := by lia
-  cases ss with
-  | nil =>
-      simp_all
-  | cons s ss' =>
-      have hs_ge_neg_one : -1 ≤ s := by
-        have hs_mem : s ∈ (↑(s :: ss') : Multiset ℝ) := by simp
-        rw [hss_eq_full] at hs_mem
-        rcases Multiset.mem_add.mp hs_mem with hs | hs
-        · simp_all
-        · rcases Multiset.mem_map.mp hs with ⟨r, hr, rfl⟩
-          exact le_of_lt <|
-            neg_one_lt_transformedRoot (roots_nonpos_of_hasNonnegCoeffs hu_nonneg r hr)
-      have hs_eq : s = -1 := by
-        have hminus_mem : (-1 : ℝ) ∈ s :: ss' := by
-          have hminus_mem' : (-1 : ℝ) ∈ (↑(s :: ss') : Multiset ℝ) := by simp_all
-          simpa using hminus_mem'
-        rcases List.mem_cons.mp hminus_mem with hs | hs_tail
-        · lia
-        · have hs_le_neg_one : s ≤ -1 := List.rel_of_pairwise_cons hss_sorted hs_tail
-          linarith
-      have hss_tail_eq : (↑ss' : Multiset ℝ) = u.roots.map φ := by
-        have hcons :
-            ({-1} : Multiset ℝ) + (↑ss' : Multiset ℝ) =
-              ({-1} : Multiset ℝ) + u.roots.map φ := by
-          simp_all
-        exact add_left_cancel hcons
-      have hss_tail_sorted : ss'.Pairwise (· ≤ ·) := hss_sorted.tail
-      have hss_tail_gt_neg_one :=
-        all_neg_one_lt_of_coe_eq_roots_map hu_nonneg hss_tail_eq
-      have hrs_gt_neg_one := all_neg_one_lt_of_coe_eq_roots_map hv_nonneg hrs_eq_map
-      have hss'_sorted : (ss'.map untransformRoot).Pairwise (· ≤ ·) :=
-        pairwise_map_untransformRoot_of_neg_one_lt hss_tail_sorted hss_tail_gt_neg_one
-      have hrs'_sorted : (rs.map untransformRoot).Pairwise (· ≤ ·) :=
-        pairwise_map_untransformRoot_of_neg_one_lt hrs_sorted hrs_gt_neg_one
-      have hss'_eq := coe_map_untransformRoot_eq_roots hu_nonneg hss_tail_eq
-      have hrs'_eq := coe_map_untransformRoot_eq_roots hv_nonneg hrs_eq_map
-      rcases hshape with ⟨hlen, _⟩ | ⟨hlen, halt⟩
-      · lia
-      · cases rs with
-        | nil =>
-            simp_all
-        | cons r rs' =>
-            have hint : ListInterlaces ss' (r :: rs') := by
-              have hhalt : -1 ≤ r ∧ ListInterlaces ss' (r :: rs') := by
-                simpa [hs_eq, ListAlternates] using halt
-              lia
-            refine ⟨⟨hu_rr_ne, hu_rr_splits⟩, ⟨hv_rr_ne, hv_rr_splits⟩,
-              ss'.map untransformRoot, (r :: rs').map untransformRoot,
-              hss'_sorted, hrs'_sorted, hss'_eq, hrs'_eq, Or.inl ?_⟩
-            refine ⟨?_, ?_⟩
-            · simp_all
-            · exact listInterlaces_map_untransformRoot_of_neg_one_lt
-                hint hss_tail_gt_neg_one hrs_gt_neg_one
+  obtain ⟨_, _, ss, rs, hs, hr, hss, hrs, hshape⟩ := h
+  have hpad : (↑ss : Multiset ℝ) = -1 ::ₘ u.roots.map (fun r => r / (1 - r)) := by
+    rw [hss, roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
+      (by lia) hu_rr_ne hu_rr_splits hu_nonneg, show d - u.natDegree = 1 by lia]
+    simp [Multiset.singleton_add]
+  rw [roots_fPolynomial_eq_map_of_natDegree_eq hvd hv_rr_ne hv_rr_splits hv_nonneg] at hrs
+  have hlen := congrArg Multiset.card hpad
+  have hrlen := congrArg Multiset.card hrs
+  simp only [Multiset.coe_card, Multiset.card_cons, Multiset.card_map,
+    splits_iff_card_roots.mp hu_rr_splits] at hlen
+  simp only [Multiset.coe_card, Multiset.card_map, splits_iff_card_roots.mp hv_rr_splits] at hrlen
+  rcases hshape with ⟨hlen', _⟩ | ⟨_, halt⟩
+  · lia
+  obtain ⟨s, ss, rfl⟩ := List.exists_cons_of_ne_nil (show ss ≠ [] by grind)
+  have heq : s = -1 := by
+    apply le_antisymm
+    · have hmem : (-1 : ℝ) ∈ (↑(s :: ss) : Multiset ℝ) := by rw [hpad]; simp
+      exact hs.head!_le (Multiset.mem_coe.mp hmem)
+    · have hmem : s ∈ (↑(s :: ss) : Multiset ℝ) := by simp
+      rw [hpad, Multiset.mem_cons] at hmem
+      rcases hmem with h | h
+      · exact h.ge
+      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp h
+      exact (neg_one_lt_transformedRoot (roots_nonpos_of_hasNonnegCoeffs hu_nonneg r hr)).le
+  change s ::ₘ (↑ss : Multiset ℝ) = _ at hpad
+  rw [heq, Multiset.cons_inj_right] at hpad
+  have hsu := all_neg_one_lt_of_coe_eq_roots_map hu_nonneg hpad
+  have hrv := all_neg_one_lt_of_coe_eq_roots_map hv_nonneg hrs
+  refine ⟨⟨hu_rr_ne, hu_rr_splits⟩, ⟨hv_rr_ne, hv_rr_splits⟩,
+    ss.map untransformRoot, rs.map untransformRoot,
+    pairwise_map_untransformRoot_of_neg_one_lt hs.tail hsu,
+    pairwise_map_untransformRoot_of_neg_one_lt hr hrv,
+    coe_map_untransformRoot_eq_roots hu_nonneg hpad,
+    coe_map_untransformRoot_eq_roots hv_nonneg hrs, Or.inl ⟨by grind, ?_⟩⟩
+  refine listInterlaces_map_untransformRoot_of_neg_one_lt ?_ hsu hrv
+  cases rs with
+  | nil => simp [ListAlternates] at halt
+  | cons r rs => exact halt.2
 
 private theorem not_strictInterl_fPolynomial_of_right_degree_lt_of_sameDegree_left
     {d : ℕ} {u v : ℝ[X]}

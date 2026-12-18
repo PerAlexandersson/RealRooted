@@ -85,82 +85,42 @@ theorem IsFiniteMultiplierSequence.strictInterl_diagonalOperator
     (hsign : f.natDegree = g.natDegree → 0 < f.natDegree →
       0 ≤ gamma (f.natDegree - 1) * gamma f.natDegree) :
     StrictInterl (diagonalOperator gamma f) (diagonalOperator gamma g) := by
-  have hf0 : f ≠ 0 := hfg.1.1
-  have hg0 : g ≠ 0 := hfg.2.1.1
-  have hfs : f.Splits := hfg.1.2
-  have hgs : g.Splits := hfg.2.1.2
-  have hfd : (diagonalOperator gamma f).natDegree = f.natDegree :=
-    natDegree_diagonalOperator_eq_of_natDegree_eq rfl hf0 hgamma_f
-  have hgd : (diagonalOperator gamma g).natDegree = g.natDegree :=
-    natDegree_diagonalOperator_eq_of_natDegree_eq rfl hg0 hgamma_g
-  have hTf0 : diagonalOperator gamma f ≠ 0 := by
-    apply Polynomial.leadingCoeff_ne_zero.mp
-    rw [Polynomial.leadingCoeff, hfd, coeff_diagonalOperator, coeff_natDegree]
-    exact mul_ne_zero hgamma_f (Polynomial.leadingCoeff_ne_zero.mpr hf0)
-  have hTg0 : diagonalOperator gamma g ≠ 0 := by
-    apply Polynomial.leadingCoeff_ne_zero.mp
-    rw [Polynomial.leadingCoeff, hgd, coeff_diagonalOperator, coeff_natDegree]
-    exact mul_ne_zero hgamma_g (Polynomial.leadingCoeff_ne_zero.mpr hg0)
-  have hTf_splits : (diagonalOperator gamma f).Splits :=
-    (hgamma hfdeg hfs).resolve_left hTf0
-  have hTg_splits : (diagonalOperator gamma g).Splits :=
-    (hgamma hgdeg hgs).resolve_left hTg0
-  have hall : AllComboRealRooted (diagonalOperator gamma f)
-      (diagonalOperator gamma g) := by
+  have preserve {p : ℝ[X]} (hp : p ≠ 0) (htop : gamma p.natDegree ≠ 0) :
+      diagonalOperator gamma p ≠ 0 ∧ (diagonalOperator gamma p).natDegree = p.natDegree := by
+    have hd := natDegree_diagonalOperator_eq_of_natDegree_eq rfl hp htop
+    refine ⟨leadingCoeff_ne_zero.mp ?_, hd⟩
+    rw [leadingCoeff, hd, coeff_diagonalOperator, coeff_natDegree]
+    exact mul_ne_zero htop (leadingCoeff_ne_zero.mpr hp)
+  obtain ⟨hf, hfd⟩ := preserve hfg.1.1 hgamma_f
+  obtain ⟨hg, hgd⟩ := preserve hfg.2.1.1 hgamma_g
+  have hall : AllComboRealRooted (diagonalOperator gamma f) (diagonalOperator gamma g) := by
     intro a b
-    have hdegree : (C a * f + C b * g).natDegree ≤ N :=
-      (Polynomial.natDegree_add_le _ _).trans <|
-        max_le ((Polynomial.natDegree_C_mul_le a f).trans hfdeg)
-        ((Polynomial.natDegree_C_mul_le b g).trans hgdeg)
-    have hcomb := allComboRealRooted_of_strictInterl hfg a b
-    have hmap : diagonalOperator gamma (C a * f + C b * g) =
-        C a * diagonalOperator gamma f + C b * diagonalOperator gamma g := by
-      rw [diagonalOperator_add, diagonalOperator_C_mul,
-        diagonalOperator_C_mul]
-    rcases hgamma hdegree hcomb with hzero | hsplit_out
-    · simp [← hmap, hzero]
-    · simpa only [← hmap] using hsplit_out
-  rcases hfg.natDegree_eq_or_eq_succ with hsame | hsucc
-  · have hdeg_out : (diagonalOperator gamma f).natDegree =
-        (diagonalOperator gamma g).natDegree := by rw [hfd, hgd, hsame]
-    have hor := strictInterl_of_allComboRealRooted hTf0 hTf_splits hTg0
-      hTg_splits hall (Or.inr hdeg_out)
-    rcases hor with hforward | hreverse
-    · exact hforward
-    · by_cases hd : f.natDegree = 0
-      · have hroots_f : (diagonalOperator gamma f).roots = 0 := by
-          apply Multiset.card_eq_zero.mp
-          rw [Polynomial.splits_iff_card_roots.mp hTf_splits, hfd, hd]
-        have hroots_g : (diagonalOperator gamma g).roots = 0 := by
-          apply Multiset.card_eq_zero.mp
-          rw [Polynomial.splits_iff_card_roots.mp hTg_splits, hgd, hsame, hd]
-        apply hreverse.of_reverse_of_roots_sum_le hdeg_out
-        rw [hroots_f, hroots_g]
-      · have hpos : 0 < f.natDegree := Nat.pos_of_ne_zero hd
-        have hsign' := hsign hsame.symm hpos
-        have hratio : 0 ≤ gamma (f.natDegree - 1) / gamma f.natDegree := by
-          rcases lt_or_gt_of_ne hgamma_f with hneg | hpos_gamma
-          · rw [div_nonneg_iff]
-            exact Or.inr ⟨by nlinarith [hsign'], le_of_lt hneg⟩
-          · exact div_nonneg (by nlinarith [hsign']) (le_of_lt hpos_gamma)
-        have hsum_input : f.roots.sum ≤ g.roots.sum :=
-          hfg.roots_sum_le_of_sameDegree hsame.symm
-        have hsum_f := diagonalOperator_roots_sum_scale hpos rfl hf0 hfs
-          hgamma_f hTf_splits
-        have hsum_g := diagonalOperator_roots_sum_scale (d := g.natDegree)
-          (by simpa [hsame] using hpos) rfl hg0 hgs
-          hgamma_g hTg_splits
-        have hsum_g' : (diagonalOperator gamma g).roots.sum =
-            (gamma (f.natDegree - 1) / gamma f.natDegree) * g.roots.sum := by
-          simpa [hsame] using hsum_g
-        apply hreverse.of_reverse_of_roots_sum_le hdeg_out
-        rw [hsum_f, hsum_g']
-        exact mul_le_mul_of_nonneg_left hsum_input hratio
-  · have hdeg_out : (diagonalOperator gamma f).natDegree + 1 =
-        (diagonalOperator gamma g).natDegree := by rw [hfd, hgd, hsucc]
-    have hor := strictInterl_of_allComboRealRooted hTf0 hTf_splits hTg0
-      hTg_splits hall (Or.inl hdeg_out)
-    exact StrictInterl.forward_of_orientation_of_succDegree hdeg_out.symm hor
+    have hd : (C a * f + C b * g).natDegree ≤ N :=
+      (natDegree_add_le _ _).trans (max_le ((natDegree_C_mul_le a f).trans hfdeg)
+        ((natDegree_C_mul_le b g).trans hgdeg))
+    rw [← diagonalOperator_C_mul, ← diagonalOperator_C_mul, ← diagonalOperator_add]
+    rcases hgamma hd (allComboRealRooted_of_strictInterl hfg a b) with hz | hs
+    · simp [hz]
+    · exact hs
+  have hdeg := hfg.natDegree_eq_or_eq_succ
+  rcases strictInterl_of_allComboRealRooted hf hall.left_splits hg hall.right_splits hall
+      (by lia) with h | h
+  · exact h
+  have hle := h.natDegree_le
+  have heq : g.natDegree = f.natDegree := by lia
+  apply h.of_reverse_of_roots_sum_le (by lia)
+  by_cases hd : f.natDegree = 0
+  · have hfz := splits_iff_card_roots.mp hall.left_splits
+    have hgz := splits_iff_card_roots.mp hall.right_splits
+    rw [hfd, hd] at hfz
+    rw [hgd, heq, hd] at hgz
+    rw [Multiset.card_eq_zero.mp hfz, Multiset.card_eq_zero.mp hgz]
+  · have hpos := Nat.pos_of_ne_zero hd
+    rw [diagonalOperator_roots_sum_scale hpos rfl hfg.1.1 hfg.1.2 hgamma_f hall.left_splits,
+      diagonalOperator_roots_sum_scale hpos heq hfg.2.1.1 hfg.2.1.2 hgamma_f hall.right_splits]
+    apply mul_le_mul_of_nonneg_left (hfg.roots_sum_le_of_sameDegree heq.symm)
+    rw [div_nonneg_iff]
+    exact mul_nonneg_iff.mp (hsign heq.symm hpos)
 
 /-- A strictly positive infinite multiplier sequence preserves directed proper
 position without a degree bound in the statement. -/

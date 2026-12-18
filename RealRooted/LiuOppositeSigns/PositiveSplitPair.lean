@@ -78,14 +78,10 @@ lemma roots_order_of_positiveSplitRootCountPair_three_two
   · by_contra hau
     have hua : u < a := lt_of_not_ge hau
     let x : ℝ := (a + u) / 2
-    have hxa : x ≤ a := by
-      dsimp [x]
-      linarith
+    have hxa : x ≤ a := by dsimp [x]; linarith
     have hxb : x ≤ b := hxa.trans hab
     have hxc : x ≤ c := hxb.trans hbc
-    have hux : u < x := by
-      dsimp [x]
-      linarith
+    have hux : u < x := by dsimp [x]; linarith
     have hf_count : rootCountAtOrAbove f x = 3 := by
       rw [rootCountAtOrAbove, hfroots]
       simp only [Multiset.insert_eq_cons, Multiset.filter_cons,
@@ -93,25 +89,19 @@ lemma roots_order_of_positiveSplitRootCountPair_three_two
       simp [hxa, hxb, hxc]
     have hq_count_le : rootCountAtOrAbove g x ≤ 1 := by
       rw [rootCountAtOrAbove, hgroots]
-      simp only [Multiset.insert_eq_cons, Multiset.filter_cons,
-        Multiset.filter_singleton]
+      simp only [Multiset.insert_eq_cons, Multiset.filter_cons, Multiset.filter_singleton]
       have hnot_xu : ¬ x ≤ u := not_le.mpr hux
       by_cases hxv : x ≤ v <;> simp [hnot_xu, hxv]
     have hcount := h.count.left_sub_le_one x
-    rw [hf_count] at hcount
-    norm_num at hcount
+    norm_num [hf_count] at hcount
     have hq_count_int : ((rootCountAtOrAbove g x : ℤ) ≤ 1) := by exact_mod_cast hq_count_le
     linarith
   · by_contra hbv
     have hvb : v < b := lt_of_not_ge hbv
     let x : ℝ := (b + v) / 2
-    have hxb : x ≤ b := by
-      dsimp [x]
-      linarith
+    have hxb : x ≤ b := by dsimp [x]; linarith
     have hxc : x ≤ c := hxb.trans hbc
-    have hvx : v < x := by
-      dsimp [x]
-      linarith
+    have hvx : v < x := by dsimp [x]; linarith
     have hux : u < x := lt_of_le_of_lt huv hvx
     have hf_count_ge : 2 ≤ rootCountAtOrAbove f x := by
       rw [rootCountAtOrAbove, hfroots]
@@ -120,35 +110,28 @@ lemma roots_order_of_positiveSplitRootCountPair_three_two
       by_cases hxa : x ≤ a <;> simp [hxa, hxb, hxc]
     have hq_count : rootCountAtOrAbove g x = 0 := by
       rw [rootCountAtOrAbove, hgroots]
-      simp only [Multiset.insert_eq_cons, Multiset.filter_cons,
-        Multiset.filter_singleton]
+      simp only [Multiset.insert_eq_cons, Multiset.filter_cons, Multiset.filter_singleton]
       have hnot_xu : ¬ x ≤ u := not_le.mpr hux
       have hnot_xv : ¬ x ≤ v := not_le.mpr hvx
       simp [hnot_xu, hnot_xv]
     have hcount := h.count.left_sub_le_one x
-    rw [hq_count] at hcount
-    norm_num at hcount
+    norm_num [hq_count] at hcount
     have hf_count_int : (2 : ℤ) ≤ rootCountAtOrAbove f x := by exact_mod_cast hf_count_ge
     linarith
   · by_contra huc
     have hcu : c < u := lt_of_not_ge huc
     let x : ℝ := (c + u) / 2
-    have hcx : c < x := by
-      dsimp [x]
-      linarith
-    have hxu : x ≤ u := by
-      dsimp [x]
-      linarith
+    have hcx : c < x := by dsimp [x]; linarith
+    have hxu : x ≤ u := by dsimp [x]; linarith
     have hax : a < x := lt_of_le_of_lt (hab.trans hbc) hcx
     have hbx : b < x := lt_of_le_of_lt hbc hcx
     have hxv : x ≤ v := hxu.trans huv
     have hf_count : rootCountAtOrAbove f x = 0 := by
       rw [rootCountAtOrAbove, hfroots]
-      simp only [Multiset.insert_eq_cons, Multiset.filter_cons,
-        Multiset.filter_singleton]
       have hnot_xa : ¬ x ≤ a := not_le.mpr hax
       have hnot_xb : ¬ x ≤ b := not_le.mpr hbx
       have hnot_xc : ¬ x ≤ c := not_le.mpr hcx
+      simp only [Multiset.insert_eq_cons, Multiset.filter_cons, Multiset.filter_singleton]
       simp [hnot_xa, hnot_xb, hnot_xc]
     have hq_count : rootCountAtOrAbove g x = 2 := by
       rw [rootCountAtOrAbove, hgroots]
@@ -156,8 +139,7 @@ lemma roots_order_of_positiveSplitRootCountPair_three_two
         Multiset.filter_singleton]
       simp [hxu, hxv]
     have hcount := h.count.right_sub_le_one x
-    rw [hf_count, hq_count] at hcount
-    norm_num at hcount
+    norm_num [hf_count, hq_count] at hcount
 
 namespace PositiveSplitRootCountPair
 

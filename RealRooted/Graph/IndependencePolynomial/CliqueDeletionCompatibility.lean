@@ -325,42 +325,26 @@ theorem compatible_weightedIndepPolyOn_sdiff_pair_of_pairDeletion_pairwiseCompat
       (weightedIndepPolyOn G (S \ L) wt) := by
   classical
   let fs := weightedCliquePairDeletionFamily G wt S K L
-  have hXgood : ∀ T : Finset V, (∀ w ∈ T, 0 ≤ wt w) →
-      (weightedIndepPolyOn G T wt).Splits →
-      (X * weightedIndepPolyOn G T wt ≠ 0 ∧ (X * weightedIndepPolyOn G T wt).Splits) ∧
-        HasPosLeadingCoeff (X * weightedIndepPolyOn G T wt) ∧
-        HasNonnegCoeffs (X * weightedIndepPolyOn G T wt) := fun T hT hsplit =>
-    ⟨isRealRooted_X_mul (weightedIndepPolyOn_ne_zero G T wt) hsplit,
-      (weightedIndepPolyOn_hasPosLeadingCoeff G hT).X_mul,
-      (weightedIndepPolyOn_hasNonnegCoeffs G hT).X_mul⟩
-  have hgood : ∀ f ∈ fs,
-      (f ≠ 0 ∧ f.Splits) ∧ HasPosLeadingCoeff f ∧ HasNonnegCoeffs f := by
+  have hgood : ∀ f ∈ fs, (f ≠ 0 ∧ f.Splits) ∧ HasPosLeadingCoeff f := by
     intro f hf
+    have hdel (M : Finset V) (v : V) :
+        HasPosLeadingCoeff (X * weightedIndepPolyOn G
+          (deleteClosedNeighborSupport G (S \ M) v) wt) :=
+      (weightedIndepPolyOn_hasPosLeadingCoeff G fun w hw =>
+        hwt w (Finset.sdiff_subset (deleteClosedNeighborSupport_subset G (S \ M) v hw))).X_mul
     simp only [fs, weightedCliquePairDeletionFamily, List.mem_cons, List.mem_append,
       List.mem_map, Finset.mem_toList] at hf
-    have hwt_sdiff : ∀ (M : Finset V), ∀ w ∈ S \ M, 0 ≤ wt w :=
-      fun _ w hw => hwt w (Finset.mem_sdiff.mp hw).1
     rcases hf with rfl | ⟨v, hv, rfl⟩ | ⟨v, hv, rfl⟩
-    · exact ⟨⟨weightedIndepPolyOn_ne_zero G (S \ (K ∪ L)) wt, hbase⟩,
-        weightedIndepPolyOn_hasPosLeadingCoeff G (hwt_sdiff (K ∪ L)),
-        weightedIndepPolyOn_hasNonnegCoeffs G (hwt_sdiff (K ∪ L))⟩
-    · exact hXgood _ (fun w hw =>
-        hwt_sdiff L w (deleteClosedNeighborSupport_subset G (S \ L) v hw)) (hKdel v hv)
-    · exact hXgood _ (fun w hw =>
-        hwt_sdiff K w (deleteClosedNeighborSupport_subset G (S \ K) v hw)) (hLdel v hv)
+    · exact ⟨⟨weightedIndepPolyOn_ne_zero G _ wt, hbase⟩,
+        weightedIndepPolyOn_hasPosLeadingCoeff G fun w hw => hwt w (Finset.sdiff_subset hw)⟩
+    · exact ⟨isRealRooted_X_mul (weightedIndepPolyOn_ne_zero G _ wt) (hKdel v hv), hdel L v⟩
+    · exact ⟨isRealRooted_X_mul (weightedIndepPolyOn_ne_zero G _ wt) (hLdel v hv), hdel K v⟩
   have hfam : FamilyCompatible fs :=
     (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible (fs := fs)
-      (fun f hf => (hgood f hf).1) (fun f hf => (hgood f hf).2.1)).1 hpair
-  have hK_support : (S \ L) \ (K \ L) = S \ (K ∪ L) := by simp [sdiff_sdiff, union_comm]
-  have hL_support : (S \ K) \ (L \ K) = S \ (K ∪ L) := by simp [sdiff_sdiff]
-  have hK' : G.IsClique ((K \ L : Finset V) : Set V) :=
-    hK.subset fun _ hx => (Finset.mem_sdiff.mp hx).1
-  have hL' : G.IsClique ((L \ K : Finset V) : Set V) :=
-    hL.subset fun _ hx => (Finset.mem_sdiff.mp hx).1
-  have hKS' : K \ L ⊆ S \ L := fun x hx =>
-    Finset.mem_sdiff.mpr ⟨hKS (Finset.mem_sdiff.mp hx).1, (Finset.mem_sdiff.mp hx).2⟩
-  have hLS' : L \ K ⊆ S \ K := fun x hx =>
-    Finset.mem_sdiff.mpr ⟨hLS (Finset.mem_sdiff.mp hx).1, (Finset.mem_sdiff.mp hx).2⟩
+      (fun f hf => (hgood f hf).1) (fun f hf => (hgood f hf).2)).1 hpair
+  have expand (M N : Finset V) (hM : G.IsClique (M : Set V)) (hMS : M ⊆ S) :=
+    weightedCliqueDeletionExpansion_weightedSum G wt (S \ N) (M \ N)
+      (hM.subset fun _ hx => Finset.sdiff_subset hx) (Finset.sdiff_subset_sdiff_left N hMS)
   intro α β hα hβ
   let ws : List (ℝ × ℝ[X]) :=
     ((weightedCliqueDeletionExpansion G wt (S \ K) (L \ K)).map fun ap => (α * ap.1, ap.2)) ++
@@ -369,29 +353,15 @@ theorem compatible_weightedIndepPolyOn_sdiff_pair_of_pairDeletion_pairwiseCompat
     intro ap hap
     simp only [ws, weightedCliqueDeletionExpansion, List.mem_append, List.mem_cons,
       List.mem_map, Finset.mem_toList] at hap
-    rcases hap with ⟨bp, hbp, rfl⟩ | ⟨bp, hbp, rfl⟩
-    · rcases hbp with rfl | ⟨v, hv, rfl⟩
-      · refine ⟨?_, by simpa using hα⟩
-        simp only [fs, weightedCliquePairDeletionFamily, List.mem_cons]
-        exact Or.inl (by rw [hL_support])
-      · refine ⟨?_, mul_nonneg hα (hwt v (hLS (Finset.mem_sdiff.mp hv).1))⟩
-        simp only [fs, weightedCliquePairDeletionFamily, List.mem_cons, List.mem_append,
-          List.mem_map, Finset.mem_toList]
-        exact Or.inr (Or.inr ⟨v, hv, rfl⟩)
-    · rcases hbp with rfl | ⟨v, hv, rfl⟩
-      · refine ⟨?_, by simpa using hβ⟩
-        simp only [fs, weightedCliquePairDeletionFamily, List.mem_cons]
-        exact Or.inl (by rw [hK_support])
-      · refine ⟨?_, mul_nonneg hβ (hwt v (hKS (Finset.mem_sdiff.mp hv).1))⟩
-        simp only [fs, weightedCliquePairDeletionFamily, List.mem_cons, List.mem_append,
-          List.mem_map, Finset.mem_toList]
-        exact Or.inr (Or.inl ⟨v, hv, rfl⟩)
-  have hsum : weightedSum ws = C α * weightedIndepPolyOn G (S \ K) wt +
-      C β * weightedIndepPolyOn G (S \ L) wt := by
-    simp only [ws, weightedSum_append, weightedSum_map_mul_left,
-      weightedCliqueDeletionExpansion_weightedSum G wt (S \ K) (L \ K) hL' hLS',
-      weightedCliqueDeletionExpansion_weightedSum G wt (S \ L) (K \ L) hK' hKS']
-  simpa [hsum] using hfam ws (fun ap h => (hws ap h).1) (fun ap h => (hws ap h).2)
+    simp only [fs, weightedCliquePairDeletionFamily, List.mem_cons, List.mem_append,
+      List.mem_map, Finset.mem_toList]
+    rcases hap with ⟨_, rfl | ⟨v, hv, rfl⟩, rfl⟩ | ⟨_, rfl | ⟨v, hv, rfl⟩, rfl⟩
+    · exact ⟨Or.inl (by simp [sdiff_sdiff]), by simpa using hα⟩
+    · exact ⟨Or.inr (Or.inr ⟨v, hv, rfl⟩), mul_nonneg hα (hwt v (hLS (Finset.sdiff_subset hv)))⟩
+    · exact ⟨Or.inl (by simp [sdiff_sdiff, union_comm]), by simpa using hβ⟩
+    · exact ⟨Or.inr (Or.inl ⟨v, hv, rfl⟩), mul_nonneg hβ (hwt v (hKS (Finset.sdiff_subset hv)))⟩
+  simpa only [ws, weightedSum_append, weightedSum_map_mul_left, expand L K hL hLS,
+    expand K L hK hKS] using hfam ws (fun ap h => (hws ap h).1) (fun ap h => (hws ap h).2)
 
 
 /-- Pairwise compatibility of the extended unweighted clique-deletion family

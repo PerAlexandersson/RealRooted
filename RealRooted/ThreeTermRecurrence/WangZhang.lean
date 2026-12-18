@@ -234,93 +234,52 @@ private lemma splits_of_card_roots_ge {p : ℝ[X]} {m : ℕ} (hdeg : p.natDegree
     exact Splits.of_natDegree_le_one (by compute_degree!)
   · exact Splits.of_natDegree_le_one (by lia)
 
-private lemma Wseq_card_roots {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+private theorem Wseq_card_roots {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hK : a * d < b * c) (n : ℕ) (hn : 2 ≤ n) : n - 1 ≤ (Wseq a b c d n).roots.card := by
-  have hn0 : (Wseq a b c d n) ≠ 0 := by
-    intro h
-    exact (pow_ne_zero _ ha.ne') (by
-      simpa [h] using (Wseq_leadingCoeff ha.ne' b c d n).symm)
-  have hz0 : 0 < (Wseq a b c d n).eval 0 := by
-    obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by lia⟩
-    exact (Wseq_eval_zero_pos hb hd k).1
-  set p := Wseq a b c d n with hp
-  set y : ℕ → ℝ := fun j => if j = 0 then 0 else xp a b c d n j with hy
-  have hxneg : ∀ j, xp a b c d n j < 0 := fun j => by
-    unfold xp
-    apply div_neg_of_neg_of_pos _ hc
-    nlinarith [sq_nonneg (rp a b c d n j)]
-  have hstep : ∀ j, 1 ≤ j → j < n →
-      y j < y (j - 1) ∧ p.eval (y j) * p.eval (y (j - 1)) < 0 := by
-    intro j hj hjn
-    have hyj : y j = xp a b c d n j := by simp [hy]; lia
-    rw [hyj, Wseq_eval_xp ha hc hK n j hj hjn]
-    have hr := rp_pos ha hK n j
-    rcases Nat.lt_or_ge j 2 with hj2 | hj2
-    · obtain rfl : j = 1 := by lia
-      have hy0 : y (1 - 1) = 0 := by simp [hy]
-      rw [hy0]
-      refine ⟨hxneg 1, ?_⟩
-      have := pow_pos hr n
-      nlinarith
-    · have hyj' : y (j - 1) = xp a b c d n (j - 1) := by simp [hy]; lia
-      rw [hyj', Wseq_eval_xp ha hc hK n (j - 1) (by lia) (by lia)]
-      have hr' := rp_pos ha hK n (j - 1)
-      have hlt := rp_strictMono ha hc hK n (j - 1) j (by lia) (by lia) hjn
-      refine ⟨?_, ?_⟩
-      · unfold xp
-        apply div_lt_div_of_pos_right _ hc
-        nlinarith
-      · obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia⟩
-        simp only [show k + 1 - 1 = k by lia] at *
-        rw [pow_succ]
-        have h1 := pow_pos hr n
-        have h2 := pow_pos hr' n
-        have h3 : ((-1 : ℝ) ^ k) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
-        have e : (-1 : ℝ) ^ k * -1 * rp a b c d n (k + 1) ^ n * ((-1) ^ k * rp a b c d n k ^ n)
-            = -(rp a b c d n (k + 1) ^ n * rp a b c d n k ^ n) * ((-1 : ℝ) ^ k) ^ 2 := by ring
-        rw [e, h3]
-        nlinarith [mul_pos h1 h2]
-  have hroot : ∀ j, ∃ ρ, 1 ≤ j → j < n →
-      y j < ρ ∧ ρ < y (j - 1) ∧ p.eval ρ = 0 := by
-    intro j
-    by_cases h : 1 ≤ j ∧ j < n
-    · obtain ⟨ρ, ⟨h1, h2⟩, h3⟩ :=
-        exists_isRoot_Ioo_of_eval_mul_neg (hstep j h.1 h.2).1 (hstep j h.1 h.2).2
-      exact ⟨ρ, fun _ _ => ⟨h1, h2, h3⟩⟩
-    · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
-  choose ρ hρ using hroot
-  have hanti : ∀ i j, i ≤ j → j < n → y j ≤ y i := by
-    intro i j hij hjn
-    induction j, hij using Nat.le_induction with
-    | base => exact le_refl _
-    | succ k hik ih =>
-      have := (hstep (k + 1) (by lia) hjn).1
-      rw [show k + 1 - 1 = k by lia] at this
-      exact this.le.trans (ih (by lia))
-  have hinj : Set.InjOn ρ (Finset.Icc 1 (n - 1) : Set ℕ) := by
-    intro i hi j hj hij
-    simp only [Finset.coe_Icc, Set.mem_Icc] at hi hj
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · have e1 := (hρ j (by lia) (by lia)).2.1
-      have e2 := hanti i (j - 1) (by lia) (by lia)
-      have e3 := (hρ i (by lia) (by lia)).1
-      linarith
-    · have e1 := (hρ i (by lia) (by lia)).2.1
-      have e2 := hanti j (i - 1) (by lia) (by lia)
-      have e3 := (hρ j (by lia) (by lia)).1
-      linarith
-  have hcard : ((Finset.Icc 1 (n - 1)).image ρ).card = n - 1 := by
-    rw [Finset.card_image_of_injOn hinj]; simp
-  rw [← hcard]
-  apply Multiset.card_le_card
-  rw [Multiset.le_iff_subset (Finset.nodup _)]
-  intro x hx
-  have hx' : x ∈ (Finset.Icc 1 (n - 1)).image ρ := hx
-  obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx'
-  rw [Finset.mem_Icc] at hj
-  rw [mem_roots hn0]
-  exact (hρ j hj.1 (by lia)).2.2
+  set p := Wseq a b c d n
+  have hp : p ≠ 0 := leadingCoeff_ne_zero.mp (by
+    rw [Wseq_leadingCoeff ha.ne']
+    exact pow_ne_zero _ ha.ne')
+  let y (j : ℕ) := if j = 0 then 0 else xp a b c d n j
+  have step (j : ℕ) (hj : j + 1 < n) :
+      y (j + 1) < y j ∧ p.eval (y (j + 1)) * p.eval (y j) < 0 := by
+    have hr := rp_pos ha hK n (j + 1)
+    rw [show y (j + 1) = xp a b c d n (j + 1) by simp [y],
+      Wseq_eval_xp ha hc hK n _ (by lia) hj]
+    by_cases hj0 : j = 0
+    · subst j
+      have hz : 0 < p.eval 0 := by
+        unfold p
+        obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by lia⟩
+        exact (Wseq_eval_zero_pos hb hd k).1
+      simp only [y, ↓reduceIte, Nat.zero_add, pow_one, one_mul, neg_mul, neg_lt_zero]
+      exact ⟨div_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) hc,
+        mul_pos (pow_pos hr _) hz⟩
+    · rw [show y j = xp a b c d n j by simp [y, hj0],
+        Wseq_eval_xp ha hc hK n j (by lia) (by lia)]
+      have hr' := rp_pos ha hK n j
+      constructor
+      · have := rp_strictMono ha hc hK n j (j + 1) (by lia) (by lia) hj
+        unfold xp
+        exact div_lt_div_of_pos_right (by nlinarith) hc
+      · rw [pow_succ, mul_neg_one, neg_mul, neg_mul, mul_mul_mul_comm, ← mul_pow]
+        simpa using mul_pos (pow_pos hr n) (pow_pos hr' n)
+  obtain ⟨k, hk⟩ : ∃ k, n - 1 = k + 1 := ⟨n - 2, by lia⟩
+  rw [hk]
+  have gaps (j : Fin (k + 1)) : ∃ x ∈ Set.Ioo (y (j.val + 1)) (y j.val), p.IsRoot x := by
+    have h := step j.val (by lia)
+    exact exists_isRoot_Ioo_of_eval_mul_neg h.1 h.2
+  choose ρ hρ hroot using gaps
+  have hanti : StrictAnti ρ :=
+    Fin.strictAnti_iff_succ_lt.mpr fun i => (hρ i.succ).2.trans (hρ i.castSucc).1
+  have hsub : (Finset.univ.image ρ).val ≤ p.roots := by
+    rw [Multiset.le_iff_subset (Finset.nodup _)]
+    intro x hx
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (show x ∈ Finset.univ.image ρ from hx)
+    exact (mem_roots hp).mpr (hroot i)
+  have hcard : (Finset.univ.image ρ).card ≤ p.roots.card := Multiset.card_le_card hsub
+  rwa [Finset.card_image_of_injective _ hanti.injective, Finset.card_univ, Fintype.card_fin]
+    at hcard
 
 private lemma Wseq_splits_of_lt {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hK : a * d < b * c) (n : ℕ) : (Wseq a b c d n).Splits := by

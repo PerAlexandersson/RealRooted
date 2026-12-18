@@ -32,6 +32,15 @@ open Polynomial
 
 noncomputable section
 
+/-- Two successive root matchings within half the radius give a matching within the radius. -/
+private theorem roots_rel_of_half {s t u : Multiset ℝ} {ρ : ℝ}
+    (hst : Multiset.Rel (fun r q ↦ |q - r| < ρ / 2) s t)
+    (htu : Multiset.Rel (fun r q ↦ |q - r| < ρ / 2) t u) :
+    Multiset.Rel (fun r q ↦ |q - r| < ρ) s u := by
+  refine (Multiset.Rel.comp hst htu).mono ?_
+  rintro a _ c _ ⟨b, hab, hbc⟩
+  exact (abs_sub_le c b a).trans_lt ((add_lt_add hbc hab).trans_eq (add_halves ρ))
+
 /-- Choose bounded common shifts whose final roots stay uniformly close to the originals. -/
 theorem NoCommonRoots.exists_applyTDerivList_roots_rel
     {f g : ℝ[X]} (hcomp : Compatible f g) (hno : NoCommonRoots f g)
@@ -48,79 +57,25 @@ theorem NoCommonRoots.exists_applyTDerivList_roots_rel
         g.roots (applyTDerivList epss g).roots := by
   induction n generalizing f g ρ with
   | zero =>
-      refine ⟨[], rfl, by simp, by simpa using hcomp, by simpa using hno, ?_, ?_⟩
-      · apply Multiset.rel_refl_of_refl_on
-        intro r hr
-        simpa using hρ
-      · apply Multiset.rel_refl_of_refl_on
-        intro r hr
-        simpa using hρ
+    have hrefl (s : Multiset ℝ) : Multiset.Rel (fun r q ↦ |q - r| < ρ) s s :=
+      Multiset.rel_refl_of_refl_on fun _ _ => by simpa using hρ
+    exact ⟨[], rfl, by simp, hcomp, hno, hrefl _, hrefl _⟩
   | succ n ih =>
-      have hhalf : 0 < ρ / 2 := by linarith
-      obtain ⟨δno, hδno, hpreserve⟩ :=
-        hno.exists_delta_tDeriv hf_ne hg_ne hf hg
-      obtain ⟨δf, hδf, hfclose⟩ :=
-        exists_delta_roots_rel_tDeriv hf hhalf
-      obtain ⟨δg, hδg, hgclose⟩ :=
-        exists_delta_roots_rel_tDeriv hg hhalf
-      let δ := min δno (min δf (min δg κ))
-      have hδ : 0 < δ := lt_min hδno (lt_min hδf (lt_min hδg hκ))
-      have hδ_no : δ ≤ δno := min_le_left _ _
-      have hδ_tail : δ ≤ min δf (min δg κ) := min_le_right _ _
-      have hδ_f : δ ≤ δf := hδ_tail.trans (min_le_left _ _)
-      have hδ_g : δ ≤ δg :=
-        hδ_tail.trans ((min_le_right _ _).trans (min_le_left _ _))
-      have hδ_kappa : δ ≤ κ :=
-        hδ_tail.trans ((min_le_right _ _).trans (min_le_right _ _))
-      let eps := δ / 2
-      have heps : 0 < eps := by
-        dsimp [eps]
-        linarith
-      have heps_no : eps < δno := by
-        dsimp [eps]
-        linarith
-      have heps_f : eps < δf := by
-        dsimp [eps]
-        linarith
-      have heps_g : eps < δg := by
-        dsimp [eps]
-        linarith
-      have heps_kappa : eps < κ := by
-        dsimp [eps]
-        linarith
-      have hcomp_shift : Compatible (tDeriv eps f) (tDeriv eps g) := by
-        simpa using hcomp.iterateTDeriv heps 1
-      have hno_shift : NoCommonRoots (tDeriv eps f) (tDeriv eps g) :=
-        hpreserve heps heps_no
-      have hf_step := hfclose heps heps_f
-      have hg_step := hgclose heps heps_g
-      obtain ⟨epss, hlength, hbounds, hcomp_final, hno_final,
-          hf_tail, hg_tail⟩ :=
-        ih hcomp_shift hno_shift (tDeriv_ne_zero hf_ne) (tDeriv_ne_zero hg_ne)
-          (splits_tDeriv heps hf) (splits_tDeriv heps hg) hhalf
-      have hf_final := (Multiset.Rel.comp hf_step hf_tail).mono
-        (p := fun a c => |c - a| < ρ) fun a _ c _ ⟨b, hab, hbc⟩ => by
-          calc
-            |c - a| = |(c - b) + (b - a)| := by ring_nf
-            _ ≤ |c - b| + |b - a| := abs_add_le _ _
-            _ < ρ / 2 + ρ / 2 := add_lt_add hbc hab
-            _ = ρ := by ring
-      have hg_final := (Multiset.Rel.comp hg_step hg_tail).mono
-        (p := fun a c => |c - a| < ρ) fun a _ c _ ⟨b, hab, hbc⟩ => by
-          calc
-            |c - a| = |(c - b) + (b - a)| := by ring_nf
-            _ ≤ |c - b| + |b - a| := abs_add_le _ _
-            _ < ρ / 2 + ρ / 2 := add_lt_add hbc hab
-            _ = ρ := by ring
-      refine ⟨eps :: epss, by simp [hlength], ?_, ?_, ?_, ?_, ?_⟩
-      · intro eta heta
-        rcases List.mem_cons.mp heta with rfl | heta
-        · exact ⟨heps, heps_kappa⟩
-        · exact hbounds eta heta
-      · simpa using hcomp_final
-      · simpa using hno_final
-      · simpa using hf_final
-      · simpa using hg_final
+    have hhalf := half_pos hρ
+    obtain ⟨δ, hδ, hpreserve⟩ := hno.exists_delta_tDeriv hf_ne hg_ne hf hg
+    obtain ⟨δf, hδf, hfclose⟩ := exists_delta_roots_rel_tDeriv hf hhalf
+    obtain ⟨δg, hδg, hgclose⟩ := exists_delta_roots_rel_tDeriv hg hhalf
+    obtain ⟨ε, hε, hlt⟩ := exists_between (lt_min hδ (lt_min hδf (lt_min hδg hκ)))
+    simp only [lt_min_iff] at hlt
+    obtain ⟨hεno, hεf, hεg, hεκ⟩ := hlt
+    have hc : Compatible (tDeriv ε f) (tDeriv ε g) := by
+      simpa using hcomp.iterateTDeriv hε 1
+    obtain ⟨es, hlen, hb, hc', hn', hfr, hgr⟩ :=
+      ih hc (hpreserve hε hεno) (tDeriv_ne_zero hf_ne) (tDeriv_ne_zero hg_ne)
+        (splits_tDeriv hε hf) (splits_tDeriv hε hg) hhalf
+    refine ⟨ε :: es, by simp [hlen], ?_, hc', hn', roots_rel_of_half (hfclose hε hεf) hfr,
+      roots_rel_of_half (hgclose hε hεg) hgr⟩
+    exact List.forall_mem_cons.mpr ⟨⟨hε, hεκ⟩, hb⟩
 
 end
 

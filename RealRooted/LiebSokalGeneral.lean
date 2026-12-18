@@ -559,84 +559,37 @@ private theorem diagonal_polarized_apply_basis
         (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m).1
         (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa n).1 := by
   classical
-  let one : sigma → ℕ := fun _ => 1
-  let A : (i : sigma) → MvPolynomial (Fin (one i)) ℂ :=
-    fun i => MvPolynomial.X 0 ^ m.1 i
-  let B : (i : sigma) → MvPolynomial (Fin (one i)) ℂ :=
-    fun i => MvPolynomial.X 0 ^ n.1 i
-  have hone := applyNegDifferential_blockProducts one Finset.univ A B 1
-    (by simp)
-  simp only [mul_one] at hone
-  have hmonomial (a : sigma →₀ ℕ) :
-      ∏ i, (MvPolynomial.X i ^ a i : MvPolynomial sigma ℂ) =
+  let A (a : sigma →₀ ℕ) (i : sigma) : MvPolynomial (Fin 1) ℂ := MvPolynomial.X 0 ^ a i
+  have hmono (a : sigma →₀ ℕ) :
+      MvPolynomial.rename (Sigma.fst : (Σ _ : sigma, Fin 1) → sigma)
+          (∏ i, MvPolynomial.rename (fun x => ⟨i, x⟩) (A a i)) =
         MvPolynomial.monomial a 1 := by
-    rw [← MvPolynomial.prod_X_pow_eq_monomial]
+    simp only [map_prod, A, map_pow, MvPolynomial.rename_X, ← MvPolynomial.prod_X_pow_eq_monomial]
     symm
-    apply Finset.prod_subset (Finset.subset_univ a.support)
-    intro i _hi hi
-    rw [Finsupp.notMem_support_iff.mp hi, pow_zero]
-  have hcoordinates :
-      applyNegDifferential
-          (MvPolynomial.monomial m.1 1)
-          (MvPolynomial.monomial n.1 1) =
-        ∏ i, MvPolynomial.C
-            ((-1 : ℂ) ^ m.1 i * ((n.1 i).descFactorial (m.1 i) : ℂ)) *
-          MvPolynomial.X i ^ (n.1 i - m.1 i) := by
-    calc
-      _ = applyNegDifferential
-          (MvPolynomial.rename Sigma.fst
-            (∏ i, MvPolynomial.rename (fun x => ⟨i, x⟩) (A i)))
-          (MvPolynomial.rename Sigma.fst
-            (∏ i, MvPolynomial.rename (fun x => ⟨i, x⟩) (B i))) := by
-        simp only [map_prod, A, B, map_pow, MvPolynomial.rename_X]
-        congr 1
-        · exact (hmonomial m.1).symm
-        · exact (hmonomial n.1).symm
-      _ = MvPolynomial.rename Sigma.fst
-          (applyNegDifferential
-            (∏ i, MvPolynomial.rename (fun x => ⟨i, x⟩) (A i))
-            (∏ i, MvPolynomial.rename (fun x => ⟨i, x⟩) (B i))) :=
-        applyNegDifferential_rename Sigma.fst sigmaFst_finOne_injective _ _
-      _ = MvPolynomial.rename Sigma.fst
-          (∏ i, MvPolynomial.rename (fun x => ⟨i, x⟩)
-            (applyNegDifferential (A i) (B i))) := congrArg _ hone
-      _ = _ := by
-        simp only [map_prod, A, B, applyNegDifferential_X_pow,
-          map_mul, MvPolynomial.rename_C, map_pow, MvPolynomial.rename_X]
-  rw [MvPolynomial.coe_basisDegreeOfLE,
-    MvPolynomial.coe_basisDegreeOfLE]
-  unfold factorialPolarizationFactors normalizedPolarizationFactors
+    exact Finset.prod_subset (Finset.subset_univ a.support) fun i _ hi => by
+      rw [Finsupp.notMem_support_iff.mp hi, pow_zero]
+  have hone := applyNegDifferential_blockProducts (fun _ : sigma => 1) Finset.univ
+    (A m.1) (A n.1) 1 (by simp)
   have hblocks := applyNegDifferential_blockProducts kappa Finset.univ
     (fun i => MvPolynomial.C ((m.1 i).factorial : ℂ) *
       MvPolynomial.esymm (Fin (kappa i)) ℂ (m.1 i))
     (fun i => MvPolynomial.C ((kappa i).choose (n.1 i) : ℂ)⁻¹ *
       MvPolynomial.esymm (Fin (kappa i)) ℂ (n.1 i)) 1 (by simp)
-  simp only [mul_one] at hblocks
-  calc
-    _ = MvPolynomial.rename Sigma.fst
-        (∏ i, MvPolynomial.rename (fun x => ⟨i, x⟩)
-          (applyNegDifferential
-            (MvPolynomial.C ((m.1 i).factorial : ℂ) *
-              MvPolynomial.esymm (Fin (kappa i)) ℂ (m.1 i))
-            (MvPolynomial.C ((kappa i).choose (n.1 i) : ℂ)⁻¹ *
-              MvPolynomial.esymm (Fin (kappa i)) ℂ (n.1 i)))) :=
-      congrArg (MvPolynomial.rename Sigma.fst) hblocks
-    _ = ∏ i, MvPolynomial.C
-          ((-1 : ℂ) ^ m.1 i * ((n.1 i).descFactorial (m.1 i) : ℂ)) *
-        MvPolynomial.X i ^ (n.1 i - m.1 i) := by
-      rw [map_prod]
-      apply Finset.prod_congr rfl
-      intro i _hi
-      rw [MvPolynomial.rename_rename]
-      change MvPolynomial.rename (fun _ : Fin (kappa i) => i) _ = _
-      rw [diagonal_applyNegDifferential_factor i (kappa i) (n.1 i) (m.1 i)
-        (n.2 i)]
-      by_cases hmn : m.1 i ≤ n.1 i
-      · rw [ite_eq_left hmn]
-      · rw [ite_eq_right hmn,
-          Nat.descFactorial_eq_zero_iff_lt.mpr (Nat.lt_of_not_ge hmn),
-          Nat.cast_zero, mul_zero, MvPolynomial.C_0, zero_mul]
-    _ = _ := hcoordinates.symm
+  simp only [mul_one] at hone hblocks
+  unfold factorialPolarizationFactors normalizedPolarizationFactors
+  rw [hblocks, MvPolynomial.coe_basisDegreeOfLE, MvPolynomial.coe_basisDegreeOfLE,
+    ← hmono m.1, ← hmono n.1, applyNegDifferential_rename Sigma.fst sigmaFst_finOne_injective,
+    hone, map_prod, map_prod]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [MvPolynomial.rename_rename, MvPolynomial.rename_rename]
+  change MvPolynomial.rename (fun _ : Fin (kappa i) => i) _ =
+    MvPolynomial.rename (fun _ : Fin 1 => i) (applyNegDifferential (A m.1 i) (A n.1 i))
+  rw [diagonal_applyNegDifferential_factor i _ _ _ (n.2 i)]
+  simp only [A, applyNegDifferential_X_pow, map_mul, MvPolynomial.rename_C, map_pow,
+    MvPolynomial.rename_X]
+  by_cases h : m.1 i ≤ n.1 i
+  · rw [ite_eq_left h]
+  · simp [h, Nat.descFactorial_eq_zero_iff_lt.mpr (lt_of_not_ge h)]
 
 private noncomputable def descFactorialScaleDegreeBox
     {sigma : Type*} [Fintype sigma] (kappa : sigma → ℕ) :

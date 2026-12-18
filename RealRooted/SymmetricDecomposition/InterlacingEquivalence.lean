@@ -518,79 +518,48 @@ private theorem strictInterl_b_component_of_strictInterl_Id_top_of_right_top
     (hb_top : b.natDegree = d - 1)
     (hIdp : StrictInterl (idTransform d p) p) :
     StrictInterl b p := by
-  let h : ℝ[X] := idTransform d p
-  let t : ℝ[X] := (X - C (1 : ℝ)) * b
-  have hp_eq : p = a + X * b := hid.1
-  have hId_eq : h = a + b := by simpa [h] using idTransform_eq_add_of_isIdDecomposition hd hid
-  have hp_nonneg : HasNonnegCoeffs p := by simpa [hp_eq] using ha_nonneg.add hb_nonneg.X_mul
-  have hh_nonneg : HasNonnegCoeffs h := by simpa [hId_eq] using ha_nonneg.add hb_nonneg
-  have ha_pos : HasPosLeadingCoeff a := ha_nonneg.pos_leadingCoeff ha0
-  have hb_pos : HasPosLeadingCoeff b := hb_nonneg.pos_leadingCoeff hb0
-  have hdeg_lo : b.natDegree + 1 ≤ p.natDegree := by
-    simpa [hp_eq] using
-      natDegree_add_X_mul_ge_of_hasNonnegCoeffs ha_nonneg hb_nonneg hb0
-  have hb_succ : b.natDegree + 1 = d := by lia
-  have hh_deg : h.natDegree = d := by
-    rw [hId_eq]
-    have hdeg_lt : b.natDegree < a.natDegree := by lia
-    calc
-      (a + b).natDegree = a.natDegree :=
-        Polynomial.natDegree_add_eq_left_of_natDegree_lt hdeg_lt
-      _ = d := ha_top
-  have hdeg_lt : b.natDegree < a.natDegree := by lia
-  have hh_pos : HasPosLeadingCoeff h := by
-    rw [hId_eq]
-    exact hasPosLeadingCoeff_add_of_natDegree_lt_left hdeg_lt ha_pos
-  have hp_split : p = h + t := by grind
-  have hall_ht : AllComboRealRooted h t :=
-    allComboRealRooted_addend_of_strictInterl_left hp_split hIdp
-  have ht_ne : t ≠ 0 :=
-    mul_ne_zero (X_sub_C_ne_zero (1 : ℝ)) hb0
-  have ht_rr : (t ≠ 0 ∧ t.Splits) :=
-    ⟨ht_ne, hall_ht.right_splits⟩
-  have ht_pos : HasPosLeadingCoeff t := by
-    dsimp [t]
-    exact hasPosLeadingCoeff_X_sub_C_mul (r := (1 : ℝ)) hb_pos
-  have hb_rr : (b ≠ 0 ∧ b.Splits) := by
-    apply isRealRooted_of_dvd ht_rr.1 ht_rr.2 hb0
-    refine ⟨X - C (1 : ℝ), ?_⟩
-    grind
-  have hh_nonpos : ∀ r ∈ h.roots, r ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs hh_nonneg
+  let h := idTransform d p
+  let t := (X - C (1 : ℝ)) * b
+  have hh : h = a + b := idTransform_eq_add_of_isIdDecomposition hd hid
+  have hp : p = h + t := by
+    rw [hh, hid.1]
+    unfold t
+    rw [map_one]
+    ring
+  have hlo : b.natDegree + 1 ≤ p.natDegree := by
+    rw [hid.1]
+    exact natDegree_add_X_mul_ge_of_hasNonnegCoeffs ha_nonneg hb_nonneg hb0
+  have hlt : b.natDegree < a.natDegree := by lia
+  have hhpos : HasPosLeadingCoeff h := by
+    rw [hh]
+    exact hasPosLeadingCoeff_add_of_natDegree_lt_left hlt (ha_nonneg.pos_leadingCoeff ha0)
+  have hbpos := hb_nonneg.pos_leadingCoeff hb0
   have hsame : h.natDegree = t.natDegree := by
-    dsimp [t]
-    rw [hh_deg, natDegree_mul (X_sub_C_ne_zero (1 : ℝ)) hb0, natDegree_X_sub_C]
+    unfold t
+    rw [hh, natDegree_add_eq_left_of_natDegree_lt hlt, natDegree_mul (X_sub_C_ne_zero _) hb0,
+      natDegree_X_sub_C]
     lia
-  have hstrictInterl_or : StrictInterl h t ∨ StrictInterl t h :=
-    strictInterl_of_allComboRealRooted hIdp.1.1 hIdp.1.2 ht_rr.1 ht_rr.2 hall_ht
-      (Or.inr hsame)
-  have ht_root1 : t.IsRoot 1 := by simp [t]
+  have hall := allComboRealRooted_addend_of_strictInterl_left hp hIdp
+  have ht : t ≠ 0 := mul_ne_zero (X_sub_C_ne_zero _) hb0
+  have hor := strictInterl_of_allComboRealRooted hIdp.1.1 hIdp.1.2 ht hall.right_splits
+    hall (Or.inr hsame)
+  have hnn : HasNonnegCoeffs h := hh.symm ▸ ha_nonneg.add hb_nonneg
   have hht : StrictInterl h t :=
     PosComboRealRooted.strictInterl_of_strictInterl_or_reverse_of_root_asymmetry
-      (f := t) (g := h) (c := 0) (r := 1)
-      (by lia)
-      hh_nonpos ht_root1 (by simp)
-  have ht_le_one : ∀ r ∈ t.roots, r ≤ 1 := by
+      hor.symm (roots_nonpos_of_hasNonnegCoeffs hnn) (r := 1) (by simp [t]) zero_lt_one
+  have hbound : ∀ r ∈ b.roots, r ≤ (1 : ℝ) :=
+    fun r hr => (roots_nonpos_of_hasNonnegCoeffs hb_nonneg r hr).trans zero_le_one
+  have hright : ∀ r ∈ t.roots, r ≤ 1 := by
     intro r hr
-    dsimp [t] at hr
-    rw [roots_mul (mul_ne_zero (X_sub_C_ne_zero (1 : ℝ)) hb0), roots_X_sub_C] at hr
-    rcases Multiset.mem_add.mp hr with hr | hr
-    · simp_all
-    · have hr0 : r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hb_nonneg r hr
-      linarith
+    rw [roots_mul ht, roots_X_sub_C, Multiset.mem_add, Multiset.mem_singleton] at hr
+    exact hr.elim (fun he => he.le) (hbound r)
   have hbh : StrictInterl b h :=
-    (interlaces_of_strictInterl_sameDegree_rightmost_factor
-      (f := h) (g := t) (q := b) (uR := 1)
-      hht hsame ht_le_one (by lia)).toStrictInterl
-  have hb_le_one : ∀ r ∈ b.roots, r ≤ (1 : ℝ) := fun r hr ↦
-    (roots_nonpos_of_hasNonnegCoeffs hb_nonneg r hr).trans (by norm_num)
-  have hbt : StrictInterl b t := by
-    dsimp [t]
-    exact (StrictInterl.refl hb_rr.1 hb_rr.2).mul_X_sub_C_of_sameDegree_of_roots_le
-      (1 : ℝ) rfl hb_pos hb_pos hb_le_one hb_le_one
-  have hbp_sum : StrictInterl b [h, t].sum := by
-    refine StrictInterl.sum_left_of_common_left [h, t] b ?_ hb_pos ?_ ?_ <;> simp_all
-  simp_all
+    (interlaces_of_strictInterl_sameDegree_rightmost_factor hht hsame hright rfl).toStrictInterl
+  have hbt : StrictInterl b t :=
+    (StrictInterl.refl hb0 hbh.1.2).mul_X_sub_C_of_sameDegree_of_roots_le
+      1 rfl hbpos hbpos hbound hbound
+  rw [hp]
+  exact hbh.add_of_left hbt hhpos (hasPosLeadingCoeff_X_sub_C_mul hbpos)
 
 theorem BrandenSolus.third_converse_of_top_degree_of_right_top
     {d : ℕ} {p a b : ℝ[X]}

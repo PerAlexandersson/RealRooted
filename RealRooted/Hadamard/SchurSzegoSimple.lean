@@ -517,85 +517,59 @@ private theorem p2_lemma {n k k' : ℕ} {a b : ℝ} (hab : a ≠ b)
     (X - C a) ^ (n - k + 1) ∣ W ∨ (X - C b) ^ (n - k' + 1) ∣ W := by
   set a' : ℝ := 1 / (a - b) with ha'
   set Z := taylor a' (reflect n (taylor b W)) with hZ
-  have hZs : Z.Splits :=
-    (Polynomial.Splits.reflect (hWs.taylor b)
-      (by rw [natDegree_taylor]; exact hWn)).taylor a'
-  have hZ0 : Z ≠ 0 := by
-    rw [hZ]; intro h0
-    rw [taylor_eq_zero, reflect_eq_zero_iff, taylor_eq_zero] at h0; exact hW0 h0
-  have hZn : Z.natDegree ≤ n := by
-    rw [hZ, natDegree_taylor]; exact natDegree_reflect_le' (by rw [natDegree_taylor]; exact hWn)
-  have hgap : ∀ j, k' ≤ j → j ≤ n - k → Z.coeff j = 0 := by
-    intro j hj1 hj2
-    set i := n - k - j with hi
-    set s := n - k - k' with hs
-    set U := taylor (-b) (reflect s (taylor (-a') (X ^ i))) with hU
-    have hUdeg : U.natDegree ≤ s := by
-      rw [hU, natDegree_taylor]
-      exact natDegree_reflect_le' (by rw [natDegree_taylor, natDegree_X_pow]; lia)
-    have h1 := h U hUdeg
-    have hYdeg : ((X - C a) ^ k * U).natDegree ≤ n - k' :=
-      natDegree_mul_le.trans (by have := natDegree_X_sub_C_pow_le a k; lia)
-    have hRdeg : ((X - C a) ^ k * ((X - C b) ^ k' * U)).natDegree ≤ n := by
-      rw [mul_left_comm]
-      exact natDegree_mul_le.trans (by have := natDegree_X_sub_C_pow_le b k'; lia)
-    rw [apo_frame' b hRdeg hWn a', mul_left_comm,
-      reflect_taylor_X_sub_C_pow_mul (by lia) b hYdeg,
+  have frame {d : ℕ} (x y : ℝ) {P : ℝ[X]} (hp : P.natDegree ≤ d) :
+      (taylor x (reflect d (taylor y P))).natDegree ≤ d := by
+    rw [natDegree_taylor]
+    exact natDegree_reflect_le' (by rwa [natDegree_taylor])
+  have factor {d l : ℕ} (x : ℝ) {P : ℝ[X]} (hp : l + P.natDegree ≤ d) :
+      ((X - C x) ^ l * P).natDegree ≤ d :=
+    natDegree_mul_le.trans ((Nat.add_le_add_right (natDegree_X_sub_C_pow_le x l) _).trans hp)
+  have hgap (j : ℕ) (hj : k' ≤ j) (hj' : j ≤ n - k) : Z.coeff j = 0 := by
+    let i := n - k - j
+    let s := n - k - k'
+    let U := taylor (-b) (reflect s (taylor (-a') (X ^ i)))
+    have hU : U.natDegree ≤ s := frame _ _ (by rw [natDegree_X_pow]; lia)
+    have hY : ((X - C a) ^ k * U).natDegree ≤ n - k' := factor a (by lia)
+    have h1 := h U hU
+    rw [mul_left_comm, apo_frame' b (factor b (by lia)) hWn a',
+      reflect_taylor_X_sub_C_pow_mul (by lia) b hY,
       reflect_taylor_X_sub_C_pow_mul' (by lia) hab (by lia)] at h1
     have hTU : reflect (n - k' - k) (taylor b U) = taylor (-a') (X ^ i) := by
-      rw [hU, taylor_taylor, add_neg_cancel, taylor_zero, show n - k' - k = s by lia,
-        reflect_reflect]
+      dsimp only [U]
+      rw [taylor_taylor, add_neg_cancel, taylor_zero, show n - k' - k = s by lia, reflect_reflect]
     rw [hTU, taylor_mul, taylor_mul, taylor_C, taylor_pow, taylor_X_sub_C', ← ha', sub_self,
       C_0, sub_zero, taylor_taylor, add_neg_cancel, taylor_zero, apo_C_mul_left, ← pow_add,
       apo_X_pow_left (by lia), show n - (k + i) = j by lia] at h1
-    have hne : (a - b) ≠ 0 := sub_ne_zero.mpr hab
-    simp only [mul_eq_zero, pow_eq_zero_iff', neg_eq_zero, one_ne_zero, false_and, false_or,
-      Nat.cast_eq_zero, Nat.factorial_ne_zero, sub_eq_zero, ne_eq] at h1
-    rcases h1 with h1 | h1
-    · exact absurd h1.1 (by intro h2; exact hab h2.symm)
-    · exact h1
+    simpa only [mul_eq_zero, pow_eq_zero_iff', neg_eq_zero, one_ne_zero, false_and, false_or,
+      Nat.cast_eq_zero, Nat.factorial_ne_zero, sub_eq_zero, ne_eq, hab.symm] using h1
   rcases Nat.lt_or_ge (k' + 1) Z.natDegree with hdeg | hdeg
-  · left
-    have hlow := gap_lemma hZs k' hdeg (hgap k' le_rfl (by lia)) (hgap (k' + 1) (by lia)
-      (by lia))
-    have hall : ∀ j, j ≤ n - k → Z.coeff j = 0 := by
-      intro j hj
-      rcases Nat.lt_or_ge (k' + 1) j with h2 | h2
-      · exact hgap j (by lia) hj
-      · exact hlow j h2
+  · have hZs : Z.Splits :=
+      (Polynomial.Splits.reflect (hWs.taylor b) (by rwa [natDegree_taylor])).taylor a'
+    have hlow := gap_lemma hZs k' hdeg (hgap k' le_rfl (by lia))
+      (hgap (k' + 1) (by lia) (by lia))
     have hXdvd : (X - C 0) ^ (n - k + 1) ∣ Z := by
-      rw [C_0, sub_zero, X_pow_dvd_iff]; intro d hd; exact hall d (by lia)
+      rw [C_0, sub_zero, X_pow_dvd_iff]
+      intro j hj
+      exact (le_or_gt j (k' + 1)).elim (hlow j) fun _ => hgap j (by lia) (by lia)
+    left
     refine dvd_of_apo_eq_zero (by lia) hWn fun U hU => ?_
-    have hRdeg : ((X - C a) ^ k * U).natDegree ≤ n :=
-      natDegree_mul_le.trans (by have := natDegree_X_sub_C_pow_le a k; lia)
-    rw [apo_frame' b hRdeg hWn a', reflect_taylor_X_sub_C_pow_mul' (by lia) hab hU,
+    have hR : ((X - C a) ^ k * U).natDegree ≤ n := factor a (by lia)
+    rw [apo_frame' b hR hWn a', reflect_taylor_X_sub_C_pow_mul' (by lia) hab hU,
       taylor_mul, taylor_mul, taylor_C, taylor_pow, taylor_X_sub_C', ← ha', sub_self, C_0,
-      apo_C_mul_left, ← hZ]
-    have hdeg1 : (X ^ k * taylor a' (reflect (n - k) (taylor b U))).natDegree ≤ n := by
-      refine natDegree_mul_le.trans ?_
-      rw [natDegree_X_pow, natDegree_taylor]
-      have := natDegree_reflect_le' (N := n - k) (p := taylor b U)
-        (by rw [natDegree_taylor]; exact hU)
-      lia
-    rw [sub_zero, apo_eq_zero_of_dvd (z := 0) (m := k) (l := n - k + 1) hdeg1 hZn
-      (by rw [C_0, sub_zero]; exact dvd_mul_right _ _) hXdvd (by lia)]
-    ring
+      sub_zero, apo_C_mul_left, ← hZ]
+    have hdeg1 : (X ^ k * taylor a' (reflect (n - k) (taylor b U))).natDegree ≤ n :=
+      natDegree_mul_le.trans (by rw [natDegree_X_pow]; have := frame a' b hU; lia)
+    rw [apo_eq_zero_of_dvd (z := 0) (m := k) hdeg1 (frame a' b hWn)
+      (by rw [C_0, sub_zero]; exact dvd_mul_right _ _) hXdvd (by lia), mul_zero, mul_zero]
   · right
-    have hsmall : Z.natDegree < k' := by
-      by_contra hcon
-      push Not at hcon
-      have hc : Z.coeff Z.natDegree = 0 := by
-        rcases Nat.lt_or_ge (k' + 1) Z.natDegree with h2 | h2
-        · lia
-        · exact hgap _ hcon (by lia)
-      exact hZ0 (leadingCoeff_eq_zero.mp hc)
+    have hZ0 : Z ≠ 0 := by simpa only [hZ, ne_eq, taylor_eq_zero, reflect_eq_zero_iff] using hW0
+    have hsmall : Z.natDegree < k' :=
+      lt_of_not_ge fun hge => hZ0 (leadingCoeff_eq_zero.mp (hgap _ hge (by lia)))
     refine dvd_of_apo_eq_zero (by lia) hWn fun U hU => ?_
-    have hRdeg : ((X - C b) ^ k' * U).natDegree ≤ n :=
-      natDegree_mul_le.trans (by have := natDegree_X_sub_C_pow_le b k'; lia)
-    rw [apo_frame' b hRdeg hWn a', reflect_taylor_X_sub_C_pow_mul (by lia) b hU, ← hZ]
-    have h1 : (taylor a' (reflect (n - k') (taylor b U))).natDegree ≤ n - k' := by
-      rw [natDegree_taylor]; exact natDegree_reflect_le' (by rw [natDegree_taylor]; exact hU)
-    rw [apo_eq_zero_of_natDegree (by lia)]; ring
+    have hR : ((X - C b) ^ k' * U).natDegree ≤ n := factor b (by lia)
+    rw [apo_frame' b hR hWn a', reflect_taylor_X_sub_C_pow_mul (by lia) b hU, ← hZ]
+    have := frame a' b hU
+    rw [apo_eq_zero_of_natDegree (by lia), mul_zero]
 
 end SchurSzegoAristotle
 
