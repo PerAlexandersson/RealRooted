@@ -108,69 +108,36 @@ theorem PreservesOrderedPF.one_theta_iff_upperRightRectangle
   constructor
   · intro hblocks
     by_cases hone : ∃ i j, L i j = .one
-    · obtain ⟨i₀, j₀, hi₀j₀⟩ := hone
-      let rows : Finset (Fin m) :=
-        Finset.univ.filter fun i ↦ ∃ j, L i j = .one
-      have hrows : rows.Nonempty := by
-        refine ⟨i₀, ?_⟩
-        simp only [rows, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨j₀, hi₀j₀⟩
-      let a : Fin m := rows.max' hrows
-      have ha_rows : a ∈ rows := Finset.max'_mem rows hrows
-      obtain ⟨jₐ, hajₐ⟩ : ∃ j, L a j = .one := by
-        simpa only [rows, Finset.mem_filter, Finset.mem_univ, true_and] using ha_rows
-      let cols : Finset (Fin n) :=
-        Finset.univ.filter fun j ↦ L a j = .one
-      have hcols : cols.Nonempty := by
-        refine ⟨jₐ, ?_⟩
-        simpa only [cols, Finset.mem_filter, Finset.mem_univ, true_and]
-      let c : Fin n := cols.min' hcols
-      have hc_cols : c ∈ cols := Finset.min'_mem cols hcols
-      have hac : L a c = .one := by
-        simpa only [cols, Finset.mem_filter, Finset.mem_univ, true_and] using hc_cols
-      refine ⟨a.1 + 1, by lia, c.1, c.2.le, ?_⟩
-      intro i j
+    · obtain ⟨a, ⟨j₀, hj₀⟩, hmax⟩ := Set.exists_max_image {i | ∃ j, L i j = .one}
+        id (Set.toFinite _) hone
+      obtain ⟨c, hac, hmin⟩ := Set.exists_min_image {j | L a j = .one}
+        id (Set.toFinite _) ⟨j₀, hj₀⟩
+      change L a c = .one at hac
+      refine ⟨a.1 + 1, by lia, c.1, c.2.le, fun i j => ?_⟩
       constructor
       · intro hij
-        have hi_rows : i ∈ rows := by
-          simp only [rows, Finset.mem_filter, Finset.mem_univ, true_and]
-          exact ⟨j, hij⟩
-        have hia : i ≤ a := Finset.le_max' rows i hi_rows
-        have hcj : c ≤ j := by
-          by_contra hnot
-          have hjc : j < c := lt_of_not_ge hnot
-          have hia_ne : i ≠ a := by
-            intro hieq
-            subst i
-            exact (not_le_of_gt hjc) (Finset.min'_le cols j (by
-              simp only [cols, Finset.mem_filter, Finset.mem_univ, true_and]
-              exact hij))
-          have hia_lt : i < a := lt_of_le_of_ne hia hia_ne
-          have haj : L a j = .one :=
-            bottom_left_one_of_allowed_blocks L halpha hblocks hia_lt hjc hij hac
-          exact (not_le_of_gt hjc) (Finset.min'_le cols j (by
-            simp only [cols, Finset.mem_filter, Finset.mem_univ, true_and]
-            exact haj))
-        exact ⟨by simpa using hia, by simpa using hcj⟩
+        have hia : i ≤ a := hmax i ⟨j, hij⟩
+        refine ⟨by simpa using hia, show c ≤ j from ?_⟩
+        by_contra! hjc
+        apply hjc.not_ge
+        apply hmin j
+        rcases hia.eq_or_lt with rfl | h
+        · exact hij
+        · exact bottom_left_one_of_allowed_blocks L halpha hblocks h hjc hij hac
       · rintro ⟨hia, hcj⟩
-        have hia' : i ≤ a := by simpa using (Nat.le_of_lt_succ hia)
         have hic : L i c = .one := by
-          rcases hia'.eq_or_lt with rfl | hia_lt
+          rcases (show i ≤ a from Nat.le_of_lt_succ hia).eq_or_lt with rfl | h
           · exact hac
-          · obtain ⟨l, hcl⟩ := exists_fin_ne hn c
-            rcases lt_or_gt_of_ne hcl with hlc | hcl
-            · exact allowed_one_theta_top_right_of_bottom_right
-                (halpha i c) (hblocks i a l c hia_lt hlc) hac
-            · exact one_above_of_allowed_blocks L halpha hblocks hia_lt c hac l hcl
-        rcases hcj.eq_or_lt with hcj_eq | hcj_lt
-        · have hc_eq_j : c = j := Fin.ext hcj_eq
-          simpa only [hc_eq_j] using hic
-        · have hc_lt_j : c < j := by simpa using hcj_lt
-          exact one_right_of_allowed_blocks L hm halpha hblocks i hc_lt_j hic
-    · refine ⟨0, Nat.zero_le m, 0, Nat.zero_le n, ?_⟩
-      grind
-  · rintro ⟨r, hr, c, hc, hrect⟩
-    intro i k j l hik hjl
+          obtain ⟨l, hl⟩ := exists_fin_ne hn c
+          rcases lt_or_gt_of_ne hl with hl | hl
+          · exact allowed_one_theta_top_right_of_bottom_right
+              (halpha i c) (hblocks i a l c h hl) hac
+          · exact one_above_of_allowed_blocks L halpha hblocks h c hac l hl
+        rcases (show c ≤ j from hcj).eq_or_lt with rfl | h
+        · exact hic
+        · exact one_right_of_allowed_blocks L hm halpha hblocks i h hic
+    · exact ⟨0, Nat.zero_le _, 0, Nat.zero_le _, by grind⟩
+  · rintro ⟨r, _, c, _, hrect⟩ i k j l hik hjl
     have hij := hrect i j
     have hil := hrect i l
     have hkj := hrect k j

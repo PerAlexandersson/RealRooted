@@ -549,83 +549,56 @@ private theorem gvec_eq_kernel (d : ℕ) (u : ℕ → ℝ) {m i : ℕ} (hi : i �
 theorem pathKernel_LCNIZ (m d : ℕ) {w : ℕ → ℝ} (hw : LCNIZ d w) :
     LCNIZ m (fun i => ∑ k ∈ range (d + 1),
       ((i + k).choose i * (m - i + (d - k)).choose (m - i) : ℝ) * w k) := by
-  set u := trunc d w with hu
+  let u := trunc d w
   have hglcn : GLCN d u :=
-    ⟨hw.glc_trunc, fun k hk => by rw [hu]; unfold trunc; rw [ite_eq_right (by lia)]⟩
-  set f : ℕ → ℝ := fun i => ∑ k ∈ range (d + 1),
-      ((i + k).choose i * (m - i + (d - k)).choose (m - i) : ℝ) * w k with hf
-  have hfu : ∀ i, f i = ∑ k ∈ range (d + 1),
-      ((i + k).choose i * (m - i + (d - k)).choose (m - i) : ℝ) * u k := by
-    intro i; rw [hf]
-    apply sum_congr rfl; intro k hk
-    rw [mem_range] at hk; rw [hu, trunc_eq_of_le w (by lia)]
-  set C0 : ℝ := (d.factorial : ℝ) / rise ((m : ℝ) + 2) d with hC0
-  have hC0pos : 0 < C0 :=
+    ⟨hw.glc_trunc, fun k hk => by simp [u, trunc, not_le.mpr hk]⟩
+  let C₀ := (d.factorial : ℝ) / rise ((m : ℝ) + 2) d
+  have hC : 0 < C₀ :=
     div_pos (by exact_mod_cast Nat.factorial_pos d) (rise_pos (by positivity) d)
-  have hg : ∀ i, i ≤ m → gvec d u m i = C0 * f i := by
-    intro i hi; rw [hfu i]; exact gvec_eq_kernel d u hi
-  obtain ⟨h0, -, hniz⟩ := hw
-  refine ⟨?_, ?_, ?_⟩
-  · intro i _
-    exact sum_nonneg (fun k hk => mul_nonneg (by positivity) (h0 k (by rw [mem_range] at hk; lia)))
+  set f : ℕ → ℝ := fun i => ∑ k ∈ range (d + 1),
+      ((i + k).choose i * (m - i + (d - k)).choose (m - i) : ℝ) * w k
+  have hg (i) (hi : i ≤ m) : gvec d u m i = C₀ * f i := by
+    rw [gvec_eq_kernel d u hi]
+    apply congrArg (C₀ * ·)
+    apply sum_congr rfl
+    intro k hk
+    rw [mem_range] at hk
+    rw [show u k = w k from trunc_eq_of_le w (by lia)]
+  have hw0 (k) (hk : k ∈ range (d + 1)) := hw.1 k (Nat.le_of_lt_succ (mem_range.mp hk))
+  refine ⟨fun i _ => sum_nonneg fun k hk => mul_nonneg (by positivity) (hw0 k hk), ?_, ?_⟩
   · intro i hi0 him
-    -- the approximating LC-NIZ sequences
-    set cseq : ℕ → ℕ → ℝ := fun r => descend m (d + r) (bseq d u (m + r)) with hcseq
-    have hlc : ∀ r, cseq r (i - 1) * cseq r (i + 1) ≤ cseq r i ^ 2 := by
-      intro r
+    let c (r : ℕ) := descend m (d + r) (bseq d u (m + r))
+    have hlc (r) : c r (i - 1) * c r (i + 1) ≤ c r i ^ 2 := by
       have hb := bseq_glcn hglcn (m + r)
-      rw [show d + (m + r) = m + (d + r) by lia] at hb
+      rw [Nat.add_left_comm d m] at hb
       exact (descend_glcn m (d + r) _ hb).1.lc i hi0
-    set S : ℝ := ∑ k ∈ range (d + 1), |u k| * (d.choose k : ℝ) with hS
-    set K : ℝ := S * (d * 3 ^ d * (20 * (2 * (d : ℝ) + 2))) with hK
-    have hconv : ∀ i', i' ≤ m → Tendsto (fun r => cseq r i') atTop (𝓝 (gvec d u m i')) := by
-      intro i' hi'
-      have hbound : ∀ r, 2 * (2 * (d : ℝ) + 2) ≤ ((r + (m + d) : ℕ) : ℝ) →
-          |cseq r i' - gvec d u m i'| ≤ K / ((r + (m + d) : ℕ) : ℝ) := by
-        intro r hr
-        rw [hcseq]; simp only; rw [← descend_gvec d u m (d + r)]
-        apply descend_contract m (d + r) _ _ _ _ i' hi'
-        intro j hj
-        rw [bseq_eq (m + r) j (by lia), show d + (m + r) = m + (d + r) by lia]
-        have hn : 2 * (2 * (d : ℝ) + 2) ≤ ((m + (d + r) : ℕ) : ℝ) := by
-          rw [show m + (d + r) = r + (m + d) by lia]; exact hr
-        have := bvec_sub_gvec d u hn hj
-        rw [show m + (d + r) = r + (m + d) by lia] at this ⊢
-        rw [hK]
-        calc _ ≤ _ := this
-          _ = _ := by ring
-      have hlim : Tendsto (fun r : ℕ => K / ((r + (m + d) : ℕ) : ℝ)) atTop (𝓝 0) :=
-        (tendsto_const_div_atTop_nhds_zero_nat K).comp (tendsto_add_atTop_nat (m + d))
-      rw [tendsto_iff_norm_sub_tendsto_zero]
+    let S := ∑ k ∈ range (d + 1), |u k| * (d.choose k : ℝ)
+    let K := S * (d * 3 ^ d * (20 * (2 * (d : ℝ) + 2)))
+    have ht : Tendsto (fun r : ℕ => m + (d + r)) atTop atTop :=
+      tendsto_atTop_mono (fun r => show r ≤ m + (d + r) by lia) tendsto_id
+    have hconv (l) (hl : l ≤ m) : Tendsto (fun r => c r l) atTop (𝓝 (C₀ * f l)) := by
+      rw [← hg l hl, tendsto_iff_norm_sub_tendsto_zero]
+      have hlim := (tendsto_const_div_atTop_nhds_zero_nat K).comp ht
       apply squeeze_zero' (Eventually.of_forall (fun r => norm_nonneg _)) _ hlim
-      have hev : ∀ᶠ r : ℕ in atTop, (4 * d + 4 : ℕ) ≤ r := eventually_ge_atTop _
-      filter_upwards [hev] with r hr
-      rw [Real.norm_eq_abs]; apply hbound
-      have : ((4 * d + 4 : ℕ) : ℝ) ≤ ((r + (m + d) : ℕ) : ℝ) := by
-        exact_mod_cast (show 4 * d + 4 ≤ r + (m + d) by lia)
-      push_cast at this ⊢
-      linarith
-    have hlimit : gvec d u m (i - 1) * gvec d u m (i + 1) ≤ gvec d u m i ^ 2 :=
-      le_of_tendsto_of_tendsto' (((hconv (i - 1) (by lia)).mul (hconv (i + 1) (by lia))))
-        ((hconv i (by lia)).pow 2) hlc
-    rw [hg (i - 1) (by lia), hg (i + 1) (by lia), hg i (by lia)] at hlimit
-    have : C0 ^ 2 * (f (i - 1) * f (i + 1)) ≤ C0 ^ 2 * f i ^ 2 := by nlinarith [hlimit]
-    exact le_of_mul_le_mul_left this (by positivity)
+      filter_upwards [(tendsto_natCast_atTop_atTop.comp ht).eventually
+        (eventually_ge_atTop (2 * (2 * (d : ℝ) + 2)))] with r hr
+      rw [Real.norm_eq_abs, ← descend_gvec d u m (d + r)]
+      apply descend_contract m (d + r) _ _ _ _ l hl
+      intro j hj
+      rw [bseq_eq (m + r) j (by lia), Nat.add_left_comm d m]
+      refine (bvec_sub_gvec d u (n := m + (d + r)) hr hj).trans_eq ?_
+      simp only [Function.comp_apply, K, S, mul_div_assoc]
+    have h := le_of_tendsto_of_tendsto'
+      ((hconv (i - 1) (by lia)).mul (hconv (i + 1) (by lia))) ((hconv i (by lia)).pow 2) hlc
+    apply le_of_mul_le_mul_left _ (pow_pos hC 2)
+    nlinarith
   · intro i j k _ _ _ hi _
     obtain ⟨l, hl, hne⟩ := exists_ne_zero_of_sum_ne_zero hi
-    rw [mem_range] at hl
-    have hwl : w l ≠ 0 := right_ne_zero_of_mul hne
-    have hpos : 0 < w l := lt_of_le_of_ne (h0 l (by lia)) (Ne.symm hwl)
     apply ne_of_gt
-    have hterm : 0 <
-        ((j + l).choose j * (m - j + (d - l)).choose (m - j) : ℝ) * w l :=
-      mul_pos
-        (by exact_mod_cast Nat.mul_pos (Nat.choose_pos (by lia)) (Nat.choose_pos (by lia))) hpos
-    refine lt_of_lt_of_le hterm ?_
-    apply single_le_sum
-        (f := fun k => ((j + k).choose j * (m - j + (d - k)).choose (m - j) : ℝ) * w k)
-        (fun k hk => mul_nonneg (by positivity) (h0 k (by rw [mem_range] at hk; lia)))
-        (mem_range.mpr hl)
+    refine sum_pos' (fun t ht => mul_nonneg (by positivity) (hw0 t ht)) ⟨l, hl, ?_⟩
+    exact mul_pos
+      (by exact_mod_cast Nat.mul_pos (Nat.choose_pos (by lia)) (Nat.choose_pos (by lia)))
+      ((hw0 l hl).lt_of_ne (right_ne_zero_of_mul hne).symm)
 
 end RealRooted.LiuMao
 

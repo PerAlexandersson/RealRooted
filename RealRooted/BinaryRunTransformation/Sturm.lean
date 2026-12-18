@@ -81,75 +81,33 @@ theorem binaryRunPolynomial_differential_recurrence (n m : ℕ)
         C ((n - 2 * m : ℕ) : ℝ) *
           (X * (1 - X) * (binaryRunPolynomial n m).derivative) := by
   ext k
-  have hmle : m ≤ n := by lia
-  have hmsucc : m + 1 ≤ n := by lia
-  by_cases hk0 : k = 0
-  · subst k
-    simp [coeff_zero_binaryRunPolynomial_of_pos n m hm0,
+  rcases k with _ | k
+  · simp [coeff_zero_binaryRunPolynomial_of_pos n m hm0,
       coeff_zero_binaryRunPolynomial_of_pos n (m + 1) (by lia)]
-  have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
-  by_cases hk1 : k = 1
+  rw [coeff_C_mul, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul, coeff_C_mul,
+    coeff_X_mul, coeff_X_mul_one_sub_X_mul_derivative, Nat.add_sub_cancel,
+    coeff_binaryRunPolynomial_of_pos n (m + 1) (k + 1) (by lia) (by lia),
+    coeff_binaryRunPolynomial_of_pos n m (k + 1) hm0 (by lia)]
+  by_cases hk : k = 0
   · subst k
-    rw [coeff_C_mul, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul,
-      coeff_C_mul, coeff_X_mul,
-      coeff_binaryRunPolynomial_of_pos n (m + 1) 1 (by lia) (by lia),
-      coeff_binaryRunPolynomial_of_pos n m 1 hm0 (by lia),
-      coeff_X_mul_one_sub_X_mul_derivative]
-    rw [coeff_zero_binaryRunPolynomial_of_pos n m hm0,
-      coeff_binaryRunPolynomial_of_pos n m 1 hm0 (by lia)]
-    simp only [binaryRunCoeff, Nat.choose_zero_right, Nat.choose_one_right,
-      mul_zero, add_zero, Nat.cast_one, one_mul, tsub_self,
-      CharP.cast_eq_zero, sub_zero]
-    have hnchoose : (Nat.choose n m : ℝ) ≠ 0 := Nat.cast_choose_ne_zero hmle
-    have hnchoose_succ : (Nat.choose n (m + 1) : ℝ) ≠ 0 :=
-      Nat.cast_choose_ne_zero hmsucc
+    rw [coeff_zero_binaryRunPolynomial_of_pos n m hm0]
+    simp only [Nat.zero_add, binaryRunCoeff, Nat.choose_zero_right, Nat.choose_one_right,
+      mul_zero, add_zero, Nat.cast_one, one_mul, tsub_self, CharP.cast_eq_zero, sub_zero]
+    have hn : (Nat.choose n m : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (by lia)
+    have hn' : (Nat.choose n (m + 1) : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (by lia)
     have hden := Nat.cast_choose_succ_right_eq (R := ℝ) n m
-    rw [Nat.cast_sub (by lia : m ≤ n),
-      Nat.cast_sub (by lia : m + 1 ≤ n + 1),
-      Nat.cast_sub (by lia : m ≤ n + 1),
-      Nat.cast_sub (by lia : 2 * m ≤ n)]
-    rw [Nat.cast_sub hmle] at hden
-    norm_num only [Nat.cast_add, Nat.cast_one, Nat.cast_mul] at hden ⊢
-    field_simp [hnchoose, hnchoose_succ]
-    linear_combination
-      -((n : ℝ) + 1 - (m : ℝ)) * ((n : ℝ) - (m : ℝ)) * hden
-  by_cases hkm : k ≤ m + 1
-  · have hk2 : 2 ≤ k := by lia
-    have hX :
-        (X * binaryRunPolynomial n m).coeff k =
-          (binaryRunPolynomial n m).coeff (k - 1) := by
-      simpa [Nat.sub_add_cancel (by lia : 1 ≤ k)] using
-        Polynomial.coeff_X_mul (binaryRunPolynomial n m) (k - 1)
-    rw [coeff_C_mul, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul,
-      coeff_C_mul, hX,
-      coeff_binaryRunPolynomial_of_pos n (m + 1) k (by lia) hkpos,
-      coeff_binaryRunPolynomial_of_pos n m k hm0 hkpos,
-      coeff_X_mul_one_sub_X_mul_derivative]
-    rw [coeff_binaryRunPolynomial_of_pos n m (k - 1) hm0 (by lia),
-      coeff_binaryRunPolynomial_of_pos n m k hm0 hkpos]
-    have hrec := binaryRunCoeff_recurrence n m k hm0 hmid hk2 hkm
-    simp only [Nat.cast_sub hmle, Nat.cast_sub (by lia : m ≤ n + 1),
-      Nat.cast_sub (by lia : 2 * m ≤ n), Nat.cast_sub (by lia : 1 ≤ k),
-      Nat.cast_sub (by lia : k ≤ n + 2 - m),
-      Nat.cast_sub (by lia : m ≤ n + 2), Nat.cast_add, Nat.cast_one,
-      Nat.cast_mul] at hrec ⊢
+    push_cast (disch := lia) at hden ⊢
+    field_simp
+    linear_combination -((n : ℝ) + 1 - m) * ((n : ℝ) - m) * hden
+  rw [coeff_binaryRunPolynomial_of_pos n m k hm0 (by lia)]
+  by_cases hkm : k + 1 ≤ m + 1
+  · have hrec := binaryRunCoeff_recurrence n m (k + 1) hm0 hmid (by lia) hkm
+    rw [Nat.add_sub_cancel] at hrec
+    push_cast (disch := lia) at hrec ⊢
     linear_combination hrec
-  · have hkm' : m + 1 < k := Nat.lt_of_not_ge hkm
-    have hX :
-        (X * binaryRunPolynomial n m).coeff k =
-          (binaryRunPolynomial n m).coeff (k - 1) := by
-      simpa [Nat.sub_add_cancel (by lia : 1 ≤ k)] using
-        Polynomial.coeff_X_mul (binaryRunPolynomial n m) (k - 1)
-    rw [coeff_C_mul, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul,
-      coeff_C_mul, hX,
-      coeff_binaryRunPolynomial_of_pos n (m + 1) k (by lia) hkpos,
-      coeff_binaryRunPolynomial_of_pos n m k hm0 hkpos,
-      coeff_X_mul_one_sub_X_mul_derivative]
-    rw [coeff_binaryRunPolynomial_of_pos n m (k - 1) hm0 (by lia),
-      coeff_binaryRunPolynomial_of_pos n m k hm0 hkpos]
-    simp [binaryRunCoeff, Nat.choose_eq_zero_of_lt (by lia : m < k - 1),
-      Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 1),
-      Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 2), Nat.sub_sub]
+  · simp [binaryRunCoeff, Nat.choose_eq_zero_of_lt (by lia : m < k),
+      Nat.choose_eq_zero_of_lt (by lia : m - 1 < k),
+      Nat.choose_eq_zero_of_lt (by lia : m - 1 < k - 1)]
 
 /-- Normalized differential recurrence for consecutive binary-run basis
 images before the midpoint. -/

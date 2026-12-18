@@ -160,76 +160,20 @@ theorem zigzagBasis_transform (a b : ℕ) :
   induction a generalizing b with
   | zero =>
     induction b with
-    | zero =>
-      simp [zigzagBasis_zero_zero, zigzagTransform_one]
+    | zero => simp
     | succ b ih =>
-      have hplus :
-          zigzagTransform ((X + C (2 * (b : ℝ) + 3)) * zigzagBasis 0 b) =
-            zigzagOperator (zigzagTransform (zigzagBasis 0 b)) +
-              C (2 * (b : ℝ) + 3) * zigzagTransform (zigzagBasis 0 b) := by
-        simpa only [map_neg, sub_neg_eq_add, neg_mul, sub_neg_eq_add] using
-          zigzagTransform_linear_mul (-(2 * (b : ℝ) + 3)) (zigzagBasis 0 b)
-      rw [zigzagBasis_succ_right, hplus]
-      have hstep := zigzagOperator_add_right 0 b
-      simp only [pow_zero, one_mul, zero_add] at hstep
-      have hfac :
-          (((0 + (b + 1) + 2).factorial : ℕ) : ℝ) =
-            (((0 + b + 2).factorial : ℕ) : ℝ) * (b + 3 : ℝ) := by
-        simp only [Nat.zero_add]
-        rw [show b + 1 + 2 = (b + 2) + 1 by lia, Nat.factorial_succ, Nat.cast_mul]
-        push_cast
-        ring
-      calc
-        C 2 * (zigzagOperator (zigzagTransform (zigzagBasis 0 b)) +
-            C (2 * (b : ℝ) + 3) * zigzagTransform (zigzagBasis 0 b)) =
-          zigzagOperator (C 2 * zigzagTransform (zigzagBasis 0 b)) +
-            C (2 * (b : ℝ) + 3) *
-              (C 2 * zigzagTransform (zigzagBasis 0 b)) := by
-                rw [zigzagOperator_C_mul]
-                ring
-        _ = zigzagOperator
-              (C (((0 + b + 2).factorial : ℕ) : ℝ) * (X + 1) ^ b) +
-              C (2 * (b : ℝ) + 3) *
-                (C (((0 + b + 2).factorial : ℕ) : ℝ) * (X + 1) ^ b) := by
-                  simpa only [pow_zero, one_mul] using congrArg
-                    (fun F : ℝ[X] => zigzagOperator F + C (2 * (b : ℝ) + 3) * F) ih
-        _ = C (((0 + b + 2).factorial : ℕ) : ℝ) *
-              (zigzagOperator ((X + 1) ^ b) +
-                C (2 * (b : ℝ) + 3) * (X + 1) ^ b) := by
-                  rw [zigzagOperator_C_mul]
-                  ring
-        _ = _ := by rw [hstep, hfac, map_mul]; push_cast; ring
+      have h := zigzagTransform_linear_mul (-(2 * (b : ℝ) + 3)) (zigzagBasis 0 b)
+      simp only [map_neg, neg_mul, sub_neg_eq_add] at h
+      rw [zigzagBasis_succ_right, h, mul_add, ← zigzagOperator_C_mul,
+        mul_left_comm (C 2), ih, zigzagOperator_C_mul, mul_left_comm (C (2 * _ + 3)),
+        ← mul_add, zigzagOperator_add_right,
+        show 0 + (b + 1) + 2 = (0 + b + 2) + 1 by lia, Nat.factorial_succ (0 + b + 2),
+        Nat.cast_mul, map_mul, mul_left_comm, mul_assoc]
   | succ a ih =>
-    rw [zigzagBasis_succ_left, zigzagTransform_linear_mul]
-    have hfac :
-        (((a + 1 + b + 2).factorial : ℕ) : ℝ) =
-          (((a + b + 2).factorial : ℕ) : ℝ) * (a + b + 3 : ℝ) := by
-      rw [show a + 1 + b + 2 = (a + b + 2) + 1 by lia,
-        Nat.factorial_succ, Nat.cast_mul]
-      push_cast
-      ring
-    calc
-      C 2 * (zigzagOperator (zigzagTransform (zigzagBasis a b)) -
-          C (2 * (a : ℝ) + 3) * zigzagTransform (zigzagBasis a b)) =
-        zigzagOperator (C 2 * zigzagTransform (zigzagBasis a b)) -
-          C (2 * (a : ℝ) + 3) *
-            (C 2 * zigzagTransform (zigzagBasis a b)) := by
-              rw [zigzagOperator_C_mul]
-              ring
-      _ = zigzagOperator
-            (C (((a + b + 2).factorial : ℕ) : ℝ) *
-              ((X - 1) ^ a * (X + 1) ^ b)) -
-            C (2 * (a : ℝ) + 3) *
-              (C (((a + b + 2).factorial : ℕ) : ℝ) *
-                ((X - 1) ^ a * (X + 1) ^ b)) := by
-                exact congrArg
-                  (fun F : ℝ[X] => zigzagOperator F - C (2 * (a : ℝ) + 3) * F)
-                  (ih b)
-      _ = C (((a + b + 2).factorial : ℕ) : ℝ) *
-            (zigzagOperator ((X - 1) ^ a * (X + 1) ^ b) -
-              C (2 * (a : ℝ) + 3) * ((X - 1) ^ a * (X + 1) ^ b)) := by
-                rw [zigzagOperator_C_mul]
-                ring
-      _ = _ := by rw [zigzagOperator_sub_left, hfac, map_mul]; push_cast; ring
+    rw [zigzagBasis_succ_left, zigzagTransform_linear_mul, mul_sub,
+      ← zigzagOperator_C_mul, mul_left_comm (C 2), ih, zigzagOperator_C_mul,
+      mul_left_comm (C (2 * _ + 3)), ← mul_sub, zigzagOperator_sub_left,
+      show a + 1 + b + 2 = (a + b + 2) + 1 by lia,
+      Nat.factorial_succ (a + b + 2), Nat.cast_mul, map_mul, mul_left_comm, mul_assoc]
 
 end RealRooted.IntervalDifferential

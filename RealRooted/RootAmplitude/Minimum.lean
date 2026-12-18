@@ -61,81 +61,29 @@ theorem amplitude_le_amplitude_of_sum (hpos : ∀ i, 0 < g i) (hsm : StrictMono 
     (hsum : ∑ j ∈ Ico (k + 2) n, 1 / (g j - g (k + 1))
       ≤ 1 / g (k + 1) + ∑ j ∈ range k, 1 / (g (k + 1) - g j)) :
     amplitude g n k ≤ amplitude g n (k + 1) := by
-  classical
   refine amplitude_le_amplitude_of_core g hpos hsm n k hk1 ?_
-  have hgk : 0 < g k := hpos k
-  have hgk1 : 0 < g (k + 1) := hpos (k + 1)
-  set D : ℝ := g (k + 1) - g k with hD
-  have hDpos : (0 : ℝ) ≤ D := le_of_lt (sub_pos.mpr (hsm (Nat.lt_succ_self k)))
-  have hcurrent : g (k + 1) = g k + D := by
-    rw [hD]
-    ring
-  have hb : ∀ j ∈ range k, 0 < g k - g j := fun y hy =>
-    sub_pos.mpr (hsm (Finset.mem_range.mp hy))
-  have ha : ∀ j ∈ Ico (k + 2) n, 0 < g j - g (k + 1) := by
-    intro x hx
-    rw [Finset.mem_Ico] at hx
-    exact sub_pos.mpr (hsm (by lia : k + 1 < x))
-  have hupper : ∏ j ∈ Ico (k + 2) n, (1 + D / (g j - g (k + 1)))
-      ≤ Real.exp (∑ j ∈ Ico (k + 2) n, D / (g j - g (k + 1))) := by
-    rw [Real.exp_sum]
-    refine Finset.prod_le_prod₀ ?_ ?_
+  set D := g (k + 1) - g k
+  have hD : 0 ≤ D := (sub_pos.mpr (hsm (Nat.lt_succ_self k))).le
+  have bound (x y : ℝ) (hx : 0 < x) (hy : y = x + D) :
+      Real.exp (D / y) ≤ 1 + D / x := by
+    rw [hy, show D / (x + D) = (D / x) / (1 + D / x) by field_simp]
+    exact exp_div_le_one_add (div_nonneg hD hx.le)
+  have hmiddle := mul_le_mul_of_nonneg_left hsum hD
+  simp only [mul_add, Finset.mul_sum, mul_one_div] at hmiddle
+  have hexp := Real.exp_le_exp.mpr hmiddle
+  rw [Real.exp_add, Real.exp_sum, Real.exp_sum] at hexp
+  refine le_trans ?_ (hexp.trans ?_)
+  · refine Finset.prod_le_prod₀ ?_ fun j _ => ?_
     · intro j hj
-      have hdivision := div_nonneg hDpos (le_of_lt (ha j hj))
-      linarith
-    · intro j _
-      linarith [Real.add_one_le_exp (D / (g j - g (k + 1)))]
-  have horigin : Real.exp (D / g (k + 1)) ≤ 1 + D / g k := by
-    have hrewrite : D / g (k + 1) = (D / g k) / (1 + D / g k) := by
-      rw [hcurrent]
-      field_simp
-    rw [hrewrite]
-    exact exp_div_le_one_add (div_nonneg hDpos (le_of_lt hgk))
-  have hlower : Real.exp (∑ j ∈ range k, D / (g (k + 1) - g j))
-      ≤ ∏ j ∈ range k, (1 + D / (g k - g j)) := by
-    rw [Real.exp_sum]
-    refine Finset.prod_le_prod₀ ?_ ?_
-    · exact fun j _ => le_of_lt (Real.exp_pos _)
-    · intro j hj
-      have hbelow := hb j hj
-      have hrewrite : D / (g (k + 1) - g j)
-          = (D / (g k - g j)) / (1 + D / (g k - g j)) := by
-        rw [show g (k + 1) - g j = (g k - g j) + D by rw [hcurrent]; ring]
-        field_simp
-      rw [hrewrite]
-      exact exp_div_le_one_add (div_nonneg hDpos (le_of_lt hbelow))
-  have hmiddle : (∑ j ∈ Ico (k + 2) n, D / (g j - g (k + 1)))
-      ≤ D / g (k + 1) + ∑ j ∈ range k, D / (g (k + 1) - g j) := by
-    have hleft : (∑ j ∈ Ico (k + 2) n, D / (g j - g (k + 1)))
-        = D * ∑ j ∈ Ico (k + 2) n, 1 / (g j - g (k + 1)) := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl (fun j _ => by rw [mul_one_div])
-    have hright : (∑ j ∈ range k, D / (g (k + 1) - g j))
-        = D * ∑ j ∈ range k, 1 / (g (k + 1) - g j) := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl (fun j _ => by rw [mul_one_div])
-    rw [hleft, hright, show D / g (k + 1) = D * (1 / g (k + 1)) by rw [mul_one_div]]
-    nlinarith [hsum, hDpos]
-  have hexp : Real.exp (∑ j ∈ Ico (k + 2) n, D / (g j - g (k + 1)))
-      ≤ Real.exp (D / g (k + 1)) * Real.exp (∑ j ∈ range k, D / (g (k + 1) - g j)) := by
-    rw [← Real.exp_add]
-    exact Real.exp_le_exp.mpr hmiddle
-  have horigin_positive : (0 : ℝ) < Real.exp (D / g (k + 1)) := Real.exp_pos _
-  have hproduct_nonnegative : (0 : ℝ) ≤ ∏ j ∈ range k, (1 + D / (g k - g j)) := by
-    refine Finset.prod_nonneg ?_
-    intro j hj
-    have hdivision := div_nonneg hDpos (le_of_lt (hb j hj))
-    linarith
-  calc
-    ∏ j ∈ Ico (k + 2) n, (1 + D / (g j - g (k + 1)))
-      ≤ Real.exp (∑ j ∈ Ico (k + 2) n, D / (g j - g (k + 1))) := hupper
-    _ ≤ Real.exp (D / g (k + 1)) * Real.exp (∑ j ∈ range k, D / (g (k + 1) - g j)) :=
-      hexp
-    _ ≤ (1 + D / g k) * ∏ j ∈ range k, (1 + D / (g k - g j)) :=
-        mul_le_mul horigin hlower (le_of_lt (Real.exp_pos _))
-          (by
-            have hbound := exp_div_le_one_add (div_nonneg hDpos (le_of_lt hgk))
-            linarith [horigin, horigin_positive])
+      have hj' : k + 1 < j := (Finset.mem_Ico.mp hj).1
+      exact add_nonneg zero_le_one (div_nonneg hD (sub_nonneg.mpr (hsm hj').le))
+    · rw [add_comm]
+      exact Real.add_one_le_exp _
+  · have hbase := bound (g k) (g (k + 1)) (hpos k) (by unfold D; ring)
+    refine mul_le_mul hbase ?_ (Finset.prod_nonneg fun _ _ => (Real.exp_pos _).le)
+      ((Real.exp_pos _).le.trans hbase)
+    refine Finset.prod_le_prod₀ (fun _ _ => (Real.exp_pos _).le) fun j hj => ?_
+    exact bound _ _ (sub_pos.mpr (hsm (Finset.mem_range.mp hj))) (by unfold D; ring)
 
 /-- A reciprocal-distance-sum criterion at every index makes the smallest
 amplitude a lower bound for all finite-sequence amplitudes. -/

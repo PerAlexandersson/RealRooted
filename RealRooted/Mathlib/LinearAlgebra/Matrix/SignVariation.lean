@@ -706,68 +706,36 @@ private theorem nodalInsertion_coreSigns_remove
         List.ofFn (fun i : Fin (n + 1) => SignType.sign (y i.succ.castSucc)) ++
         (if x (Fin.last (n + 2)) = 0 then []
           else [SignType.sign (y (Fin.last (n + 2)))])) := by
-  let left := if x 0 = 0 then [] else [SignType.sign (y 0)]
-  let middle := List.ofFn
-    (fun i : Fin (n + 1) => SignType.sign (y i.succ.castSucc))
-  let right := if x (Fin.last (n + 2)) = 0 then []
-    else [SignType.sign (y (Fin.last (n + 2)))]
-  change List.NodalInsertion (left ++ middle.eraseIdx k ++ right)
-    (left ++ middle ++ right)
   have hmul := hnodal k hk
-  have hxleft := left_ne_zero_of_mul (ne_of_lt hmul)
-  have hxright := right_ne_zero_of_mul (ne_of_lt hmul)
-  have hopposite :
-      SignType.sign (y k.castSucc.castSucc) ≠ 0 ∧
-      SignType.sign (y k.succ.succ) ≠ 0 ∧
-      SignType.sign (y k.castSucc.castSucc) ≠ SignType.sign (y k.succ.succ) := by
-    simpa only [hsign k.castSucc.castSucc hxleft, hsign k.succ.succ hxright] using
-      SignType.sign_ne_zero_and_ne_of_mul_neg hmul
-  by_cases hn : n = 0
-  · subst n
-    have hkzero : k = 0 := Fin.eq_zero k
+  have hl := left_ne_zero_of_mul (ne_of_lt hmul)
+  have hr := right_ne_zero_of_mul (ne_of_lt hmul)
+  have h := SignType.sign_ne_zero_and_ne_of_mul_neg hmul
+  rw [← hsign _ hl, ← hsign _ hr] at h
+  rcases n with _ | n
+  · obtain rfl := Fin.eq_zero k
+    change x 0 ≠ 0 at hl
+    change x (Fin.last 2) ≠ 0 at hr
+    simp only [ite_eq_right hl, ite_eq_right hr, List.ofFn_succ, List.ofFn_zero, Fin.val_zero,
+      List.eraseIdx_zero, List.tail_cons]
+    exact List.NodalInsertion.insert [] [] _ _ _ h.1 h.2.1 h.2.2
+  by_cases hkzero : k = 0
+  · subst k
+    change x 0 ≠ 0 at hl
+    rw [ite_eq_right hl]
+    apply List.NodalInsertion.eraseIdx_first_middle _ _ _ (by simp)
+    · exact h.1
+    · rw [List.getElem_ofFn]; exact h.2.1
+    · rw [List.getElem_ofFn]; exact h.2.2
+  by_cases hlast : k.val = n + 1
+  · have : k = Fin.last (n + 1) := Fin.ext hlast
     subst k
-    have hxzero' : x (0 : Fin 3) ≠ 0 := by simpa using hxleft
-    have hxtwo : x (2 : Fin 3) ≠ 0 := by simpa using hxright
-    simpa [left, middle, right, hxzero', hxtwo] using
-      List.NodalInsertion.insert [] [] (SignType.sign (y 0))
-        (SignType.sign (y 2)) (SignType.sign (y 1))
-        hopposite.1 hopposite.2.1 hopposite.2.2
-  · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
-    by_cases hkzero : (k : ℕ) = 0
-    · have hkeq : k = 0 := Fin.ext hkzero
-      subst k
-      have hxzero' : x 0 ≠ 0 := by simpa using hxleft
-      have hmiddleLength : 1 < middle.length := by simp [middle]; lia
-      simpa [left, hxzero'] using
-        List.NodalInsertion.eraseIdx_first_middle
-          (SignType.sign (y 0)) middle right hmiddleLength
-          (by simpa using hopposite.1)
-          (by simpa [middle] using hopposite.2.1)
-          (by simpa [middle] using hopposite.2.2)
-    · by_cases hklast : (k : ℕ) = n
-      · have hkeq : k = Fin.last n := Fin.ext hklast
-        subst k
-        have hxlast' : x (Fin.last (n + 2)) ≠ 0 := by simpa using hxright
-        have hpred : n - 1 + 1 = n := by lia
-        have hlen : middle.length = n - 1 + 2 := by simp only [middle, List.length_ofFn]; lia
-        have hleftBound : n - 1 < middle.length := by rw [hlen]; lia
-        have hleftMiddle : middle[n - 1]'hleftBound =
-            SignType.sign (y (Fin.last n).castSucc.castSucc) := by
-          rw [List.getElem_ofFn hleftBound]
-          congr 2
-          apply Fin.ext
-          simp only [Fin.val_castSucc, Fin.val_succ, Fin.val_last]
-          lia
-        have hrightEndpoint : SignType.sign (y (Fin.last (n + 2))) =
-            SignType.sign (y (Fin.last n).succ.succ) := by congr 2
-        simpa [right, hxlast', hpred] using
-          List.NodalInsertion.eraseIdx_last_append_singleton left middle
-            (SignType.sign (y (Fin.last (n + 2)))) (n - 1) hlen
-            (by simpa only [hleftMiddle] using hopposite.1)
-            (by simpa only [hrightEndpoint] using hopposite.2.1)
-            (by simpa only [hleftMiddle, hrightEndpoint] using hopposite.2.2)
-      · apply nodalInsertion_coreSigns_interior x y k
-          (Nat.pos_of_ne_zero hkzero) (by lia) hopposite
+    change x (Fin.last (n + 3)) ≠ 0 at hr
+    rw [ite_eq_right hr]
+    apply List.NodalInsertion.eraseIdx_last_append_singleton _ _ _ n (by simp)
+    · rw [List.getElem_ofFn]; exact h.1
+    · exact h.2.1
+    · rw [List.getElem_ofFn]; exact h.2.2
+  exact nodalInsertion_coreSigns_interior x y k (by lia) (by lia) h
 
 /-- Remove one interior zero, apply the shorter nodal-insertion chain, and reinsert it.
 

@@ -193,76 +193,37 @@ theorem peakValueWeightedDiagonal_consecutive_strictInterl_of_stable
       (peakValueWeightedDiagonal wt) := by
   let Q := identifyLast n (peakValuePolynomial (n + 1))
   let w := peakValueOptionWeights n wt
-  let A := commonPhaseRestriction (Function.update w none 0) Q
-  let D := Polynomial.C (w none) *
-    commonPhaseRestriction w (MvPolynomial.pderiv none Q)
-  have hwpos : ∀ j, 0 < w j := by
-    intro j
-    cases j with
-    | none => exact hwt (Fin.last n)
-    | some j => exact hwt j.castSucc
-  have hQnn : MvPolynomial.HasNonnegCoeffs Q :=
-    identifyLast_peakValuePolynomial_hasNonnegCoeffs n
-  have hQ0 : Q ≠ 0 := identifyLast_peakValuePolynomial_ne_zero n
-  have hDQnn : MvPolynomial.HasNonnegCoeffs (MvPolynomial.pderiv none Q) :=
-    MvPolynomial.HasNonnegCoeffs.pderiv hQnn none
-  have hDQ0 : MvPolynomial.pderiv none Q ≠ 0 :=
-    pderiv_none_identifyLast_peakValuePolynomial_ne_zero n hn
-  have hAnn : HasNonnegCoeffs A :=
-    commonPhaseRestriction_hasNonnegCoeffs hQnn _ fun j => by
-      by_cases hj : j = none
-      · subst j
-        simp
-      · rw [Function.update_of_ne hj]
-        exact (hwpos j).le
-  have hAeq : A = Polynomial.C 2 *
-      peakValueWeightedDiagonal (fun j : Fin n => wt j.castSucc) :=
-    commonPhaseRestriction_update_none_identifyLast_peakValue n hn wt
-  have hlowerNN : HasNonnegCoeffs
-      (peakValueWeightedDiagonal (fun j : Fin n => wt j.castSucc)) :=
-    commonPhaseRestriction_hasNonnegCoeffs
-      (peakValuePolynomial_hasNonnegCoeffs n) _
-      (fun j => (hwt j.castSucc).le)
-  have hlower0 :
-      peakValueWeightedDiagonal (fun j : Fin n => wt j.castSucc) ≠ 0 :=
-    commonPhaseRestriction_ne_zero
-      (peakValuePolynomial_hasNonnegCoeffs n)
-      (peakValuePolynomial_ne_zero n) _ (fun j => hwt j.castSucc)
-  have hA0 : A ≠ 0 := by rw [hAeq]; exact mul_ne_zero (by norm_num) hlower0
-  have hApos : HasPosLeadingCoeff A := hAnn.pos_leadingCoeff hA0
-  have hDnn : HasNonnegCoeffs D :=
-    hasNonnegCoeffs_C_mul (hwpos none).le
-      (commonPhaseRestriction_hasNonnegCoeffs hDQnn w
-        fun j => (hwpos j).le)
-  have hD0 : D ≠ 0 := by
-    apply mul_ne_zero
-    · exact Polynomial.C_ne_zero.mpr (hwpos none).ne'
-    · exact commonPhaseRestriction_ne_zero hDQnn hDQ0 w hwpos
-  have hDpos : HasPosLeadingCoeff D := hDnn.pos_leadingCoeff hD0
-  have hQstable : MvRealStable Q :=
-    hstable.rename
-      (finSuccEquiv' (Fin.last n))
-  have hDA : StrictInterl D A :=
-    hQstable.strictInterl_commonPhaseRestriction_pderiv
-      (identifyLast_peakValuePolynomial_isMultiaffine n)
-      none w hwpos hApos hDpos
-  have hAXD : StrictInterl A (Polynomial.X * D) :=
-    strictInterl_mul_X_of_strictInterl_of_nonneg hDA hDnn hAnn
-  have hAfull : StrictInterl A (A + Polynomial.X * D) :=
-    strictInterl_add_X_mul_of_strictInterl hAXD hApos hDpos
-  have hdecomp :
-      commonPhaseRestriction w Q = A + Polynomial.X * D :=
-    commonPhaseRestriction_eq_constant_add_X_mul_pderiv
-      (identifyLast_peakValuePolynomial_isMultiaffine n) none w
-  have hfull : commonPhaseRestriction w Q =
-      peakValueWeightedDiagonal wt :=
-    commonPhaseRestriction_identifyLast n wt
-      (peakValuePolynomial (n + 1))
-  rw [← hdecomp, hfull, hAeq] at hAfull
-  have hscaled := StrictInterl.C_mul_left hAfull (by norm_num : (2 : ℝ)⁻¹ ≠ 0)
-  simpa only [← mul_assoc, ← Polynomial.C_mul,
-    inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), Polynomial.C_1,
-    one_mul] using hscaled
+  have hw : ∀ j, 0 < w j
+    | none => hwt (Fin.last n)
+    | some j => hwt j.castSucc
+  have hma := identifyLast_peakValuePolynomial_isMultiaffine n
+  have hQ : MvRealStable Q := hstable.rename (finSuccEquiv' (Fin.last n))
+  have hlow := peakValuePolynomial_hasNonnegCoeffs n
+  have hA := commonPhaseRestriction_update_none_identifyLast_peakValue n hn wt
+  have hAnn : HasNonnegCoeffs (commonPhaseRestriction (Function.update w none 0) Q) := by
+    rw [hA]
+    exact hasNonnegCoeffs_C_mul (by norm_num)
+      (commonPhaseRestriction_hasNonnegCoeffs hlow _ fun j => (hwt j.castSucc).le)
+  have hApos := hAnn.pos_leadingCoeff (by
+    rw [hA]
+    exact mul_ne_zero (by norm_num)
+      (commonPhaseRestriction_ne_zero hlow (peakValuePolynomial_ne_zero n) _
+        fun j => hwt j.castSucc))
+  have hder := MvPolynomial.HasNonnegCoeffs.pderiv
+    (identifyLast_peakValuePolynomial_hasNonnegCoeffs n) none
+  have hDnn := hasNonnegCoeffs_C_mul (hw none).le
+    (commonPhaseRestriction_hasNonnegCoeffs hder w fun j => (hw j).le)
+  have hDpos := hDnn.pos_leadingCoeff (mul_ne_zero (Polynomial.C_ne_zero.mpr (hw none).ne')
+    (commonPhaseRestriction_ne_zero hder
+      (pderiv_none_identifyLast_peakValuePolynomial_ne_zero n hn) w hw))
+  have hDA := hQ.strictInterl_commonPhaseRestriction_pderiv hma none w hw hApos hDpos
+  have hfull := strictInterl_add_X_mul_of_strictInterl
+    (strictInterl_mul_X_of_strictInterl_of_nonneg hDA hDnn hAnn) hApos hDpos
+  rw [← commonPhaseRestriction_eq_constant_add_X_mul_pderiv hma none w,
+    commonPhaseRestriction_identifyLast, hA] at hfull
+  simpa only [← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0),
+    Polynomial.C_1, one_mul, peakValueWeightedDiagonal] using
+      hfull.C_mul_left (by norm_num : (2 : ℝ)⁻¹ ≠ 0)
 
 theorem peakValues_eq_empty_of_le_two {n : ℕ} (hn : n ≤ 2)
     (π : Equiv.Perm (Fin n)) : peakValues π = ∅ := by

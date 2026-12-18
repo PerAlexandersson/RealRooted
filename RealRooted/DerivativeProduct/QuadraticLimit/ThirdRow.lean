@@ -82,80 +82,51 @@ theorem row_two_hasSimpleRoots {c : ℝ} (hc : (2 * c - 1) ^ 2 < 3 / 2)
   let p := (row (2 * c - 1) 1).derivative
   let R : ℝ[X] := 2 * (X + C c) * p + X * (X + 1) * p.derivative
   have hp := derivative_row_one_isRealRootedIn hc h0 h1
-  have hs := (row_one_hasSimpleRoots hc (by intro h; apply h0; linarith)
-    (by intro h; apply h1; linarith)).derivative_of_splits
-      (row_one_isRealRootedIn hc.le).splits (by
-        rw [(row_natDegree_leadingCoeff _ _).1]; norm_num)
-  have hpd : p.natDegree = 3 := by
-    dsimp [p]
-    rw [natDegree_derivative, (row_natDegree_leadingCoeff _ _).1]
-  have hpp : HasPosLeadingCoeff p := by
-    apply HasPosLeadingCoeff.derivative
-    · change 0 < (row (2 * c - 1) 1).leadingCoeff
-      rw [(row_natDegree_leadingCoeff _ _).2]
-      norm_num
-    · rw [(row_natDegree_leadingCoeff _ _).1]
-      norm_num
+  obtain ⟨hd, hl⟩ := row_natDegree_leadingCoeff (2 * c - 1) 1
+  have hs : HasSimpleRoots p :=
+    (row_one_hasSimpleRoots hc (by intro h; apply h0; linarith)
+      (by intro h; apply h1; linarith)).derivative_of_splits
+      (row_one_isRealRootedIn hc.le).splits (by rw [hd]; norm_num)
+  have hpd : p.natDegree = 3 := by unfold p; rw [natDegree_derivative, hd]
+  have hpp : 0 < p.leadingCoeff := by
+    unfold p
+    rw [leadingCoeff_derivative, hl, hd]
+    norm_num
   have heR : (C 1 * X + C 1 * X ^ 2) * p.derivative +
       (C (2 * c) + C 2 * X) * p + 0 = R := by
     simp only [C_1, one_mul, add_zero, map_mul, C_ofNat, R]
     ring
   have hdeg := natDegree_and_leadingCoeff_quadratic_derivative_add_linear_mul_add
-    p 0 1 1 (2 * c) 2 (by simp) (by
-      rw [hpd]
-      norm_num
-      exact hp.ne_zero)
+    p 0 1 1 (2 * c) 2 (by simp) (by positivity)
   rw [heR, hpd] at hdeg
-  have hRd : R.natDegree = 4 := hdeg.1
-  have hRp : HasPosLeadingCoeff R := by
-    change 0 < R.leadingCoeff
-    rw [hdeg.2]
-    norm_num
-    exact hpp
+  have hRp : 0 < R.leadingCoeff := by rw [hdeg.2]; positivity
   have hsign (x : ℝ) (hx : p.IsRoot x) : R.eval x * p.derivative.eval x < 0 := by
-    have hi := hp.mem_of_isRoot hx
-    have hn := hs.eval_derivative_ne_zero hx
+    obtain ⟨hl, hr⟩ := hp.mem_of_isRoot hx
+    have hw : x * (x + 1) < 0 := mul_neg_of_neg_of_pos hr (by linarith)
     have he : p.eval x = 0 := hx
-    simp only [R, eval_add, eval_mul, eval_ofNat, eval_X, eval_C, eval_one, he,
-      mul_zero, zero_add]
-    have hw : x * (x + 1) < 0 := mul_neg_of_neg_of_pos hi.2 (by linarith [hi.1])
-    nlinarith [mul_neg_of_neg_of_pos hw (sq_pos_of_ne_zero hn)]
-  have hR := strictInterl_package_of_eval_mul_derivative_neg_succ
-    hp.splits hpp hRp hpd hRd hsign
-  have hR0 : R.eval 0 ≠ 0 := by
-    have he : R.eval 0 = 8 * c ^ 3 := by
-      norm_num [R, p, row_one, derivative_mul, derivative_pow]
-      ring
-    rw [he]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero _ h0)
-  have hRm : R.eval (-1) ≠ 0 := by
-    have he : R.eval (-1) = -8 * (c - 1) ^ 3 := by
-      norm_num [R, p, row_one, derivative_mul, derivative_pow]
-      ring
-    rw [he]
-    exact mul_ne_zero (by norm_num) (pow_ne_zero _ (sub_ne_zero.mpr h1))
+    simpa [R, he, mul_assoc, sq] using
+      mul_neg_of_neg_of_pos hw (sq_pos_of_ne_zero (hs.eval_derivative_ne_zero hx))
+  obtain ⟨-, -, -, -, hR, -⟩ := strictInterl_package_of_eval_mul_derivative_neg_succ
+    hp.splits hpp hRp hpd hdeg.1 hsign
   have heq : row (2 * c - 1) 2 = X * (X + 1) * R := by
     change differential (2 * c - 1) (row (2 * c - 1) 1) = _
     simp only [differential, R, p, map_add, map_sub, map_mul, C_1, map_ofNat]
     ring
+  have hX : (X * (X + 1) : ℝ[X]) ≠ 0 :=
+    mul_ne_zero X_ne_zero (by simpa using X_add_C_ne_zero (1 : ℝ))
+  have hn := mul_ne_zero hX hR.ne_zero
   rw [heq]
-  apply HasSimpleRoots.of_roots_nodup (mul_ne_zero
-    (mul_ne_zero X_ne_zero (by simpa using (monic_X_add_C (1 : ℝ)).ne_zero)) hR.2.2.2.2.1.ne_zero)
-  rw [roots_mul (mul_ne_zero
-    (mul_ne_zero X_ne_zero (by simpa using (monic_X_add_C (1 : ℝ)).ne_zero)) hR.2.2.2.2.1.ne_zero)]
-  have hw : (X * (X + 1) : ℝ[X]).roots = (0 ::ₘ -1 ::ₘ 0) := by
-    rw [roots_mul (mul_ne_zero X_ne_zero (by simpa using (monic_X_add_C (1 : ℝ)).ne_zero)),
-      roots_X]
-    have he : (X + 1 : ℝ[X]) = X - C (-1 : ℝ) := by simp
-    rw [he, roots_X_sub_C]
-    rfl
-  rw [hw]
-  apply Multiset.nodup_add.mpr
-  refine ⟨by norm_num, hR.2.2.2.2.1.roots_nodup, ?_⟩
-  simp only [Multiset.disjoint_left, Multiset.mem_cons, Multiset.notMem_zero, or_false]
+  apply HasSimpleRoots.of_roots_nodup hn
+  rw [roots_mul hn, roots_mul hX, roots_X, ← C_1, roots_X_add_C]
+  refine Multiset.nodup_add.mpr ⟨by norm_num, hR.roots_nodup, ?_⟩
+  rw [Multiset.disjoint_left]
   intro x hx hr
+  have he : R.eval x = 0 := isRoot_of_mem_roots hr
+  simp only [Multiset.mem_add, Multiset.mem_singleton] at hx
   rcases hx with rfl | rfl
-  · exact hR0 (isRoot_of_mem_roots hr)
-  · exact hRm (isRoot_of_mem_roots hr)
+  · have hn : p.eval 0 ≠ 0 := fun h => (lt_irrefl _) (hp.mem_of_isRoot h).2
+    simp [R, h0, hn] at he
+  · have hn : p.eval (-1) ≠ 0 := fun h => (lt_irrefl _) (hp.mem_of_isRoot h).1
+    simp [R, hn, show -1 + c ≠ 0 by intro h; apply h1; linarith] at he
 
 end RealRooted.QuadraticProduct

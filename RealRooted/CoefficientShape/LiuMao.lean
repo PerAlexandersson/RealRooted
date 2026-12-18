@@ -349,62 +349,39 @@ private theorem coeff_polynomialValueEulerNumerator_mul_eq_Cmat {p q : ℝ[X]} (
     coeff_polynomialValueEulerNumerator_eq_zero_of_natDegree_lt q hj
   generalize p.natDegree = d1 at ha0 ⊢
   generalize q.natDegree = d2 at hb0 ⊢
-  have hkern0 : ∀ i j, (k < i ∨ k < j) → kern d1 d2 i j k = 0 := by
-    intro i j h; unfold kern; rw [ite_eq_right (by lia)]
-  -- restrict the left-hand side to `[0, k]²`
-  have hL :
-      ∑ i ∈ range (d1 + 1), ∑ j ∈ range (d2 + 1),
-        a i * b j * (kern d1 d2 i j k : ℝ) =
-      ∑ i ∈ range (k + 1), ∑ j ∈ range (k + 1), a i * b j * (kern d1 d2 i j k : ℝ) := by
-    have hin : ∀ i, ∑ j ∈ range (d2 + 1), a i * b j * (kern d1 d2 i j k : ℝ) =
-        ∑ j ∈ range (k + 1), a i * b j * (kern d1 d2 i j k : ℝ) := by
-      intro i
-      apply sum_range_eq_sum_range_of_support
-      intro j hj
-      constructor
-      · by_contra h; exact hj (by rw [hb0 j (by lia)]; simp)
-      · by_contra h; exact hj (by rw [hkern0 i j (by lia)]; simp)
-    simp only [hin]; apply sum_range_eq_sum_range_of_support
+  have restrict (m n : ℕ) (g : ℕ → ℕ → ℝ)
+      (hs : ∀ i j, g i j ≠ 0 → (i ≤ m ∧ i ≤ k) ∧ (j ≤ n ∧ j ≤ k)) :
+      ∑ i ∈ range (m + 1), ∑ j ∈ range (n + 1), g i j =
+        ∑ i ∈ range (k + 1), ∑ j ∈ range (k + 1), g i j := by
+    have inner (i) := sum_range_eq_sum_range_of_support (g := g i)
+      (fun j h => (hs i j h).2)
+    simp only [inner]
+    apply sum_range_eq_sum_range_of_support
     intro i hi
-    constructor
-    · by_contra h; exact hi (sum_eq_zero fun j _ => by rw [ha0 i (by lia)]; simp)
-    · by_contra h; exact hi (sum_eq_zero fun j _ => by rw [hkern0 i j (by lia)]; simp)
-  -- restrict the right-hand side to `[0, k]²`
-  have hR : Cmat a b d1 d2 k k =
-      ∑ i ∈ range (k + 1), ∑ j ∈ range (k + 1), toep a k i * Hk d1 d2 i j * toep b k j := by
-    unfold Cmat
-    have hin : ∀ i, ∑ j ∈ range (d1 + 1), toep a k i * Hk d1 d2 i j * toep b k j =
-        ∑ j ∈ range (k + 1), toep a k i * Hk d1 d2 i j * toep b k j := by
-      intro i
-      apply sum_range_eq_sum_range_of_support
-      intro j hj
-      constructor
-      · by_contra h; exact hj (by unfold Hk; rw [ite_eq_right (by lia)]; simp)
-      · by_contra h; exact hj (by unfold toep; rw [ite_eq_right (show ¬ j ≤ k by lia)]; simp)
-    simp only [hin]; apply sum_range_eq_sum_range_of_support
-    intro i hi
-    constructor
-    · by_contra h; exact hi (sum_eq_zero fun j _ => by unfold Hk; rw [ite_eq_right (by lia)]; simp)
-    · by_contra h
-      exact hi (sum_eq_zero fun j _ => by
-        unfold toep
-        rw [ite_eq_right (show ¬ i ≤ k by lia)]
-        simp)
-  rw [hL, hR, ← sum_range_reflect]; apply sum_congr rfl
-  intro i hi
-  rw [mem_range] at hi
-  rw [← sum_range_reflect]; apply sum_congr rfl
-  intro j hj
-  rw [mem_range] at hj
-  rw [show k + 1 - 1 - i = k - i by lia, show k + 1 - 1 - j = k - j by lia]
-  unfold toep
-  rw [ite_eq_left (by lia), ite_eq_left (by lia)]
-  by_cases hid : k - i ≤ d1
-  swap
-  · rw [ha0 (k - i) (by lia)]; simp
-  by_cases hjd : k - j ≤ d2
-  swap
-  · rw [hb0 (k - j) (by lia)]; simp
+    obtain ⟨j, -, hj⟩ := exists_ne_zero_of_sum_ne_zero hi
+    exact (hs i j hj).1
+  have hL := restrict d1 d2 (fun i j => a i * b j * kern d1 d2 i j k) (by
+    intro i j h
+    simp only [kern, ne_eq, mul_eq_zero, Nat.cast_eq_zero, not_or] at h
+    have hi : i ≤ d1 := le_of_not_gt fun hi => h.1.1 (ha0 _ hi)
+    have hj : j ≤ d2 := le_of_not_gt fun hj => h.1.2 (hb0 _ hj)
+    split at h <;> grind)
+  have hR := restrict d2 d1 (fun i j => toep a k i * Hk d1 d2 i j * toep b k j) (by
+    intro i j h
+    simp only [toep, Hk, ne_eq, mul_eq_zero, not_or] at h
+    grind)
+  unfold Cmat
+  rw [hL, hR, ← sum_range_reflect]
+  refine sum_congr rfl fun i hi => ?_
+  rw [← sum_range_reflect]
+  refine sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hi hj
+  simp only [Nat.add_sub_cancel, toep, ite_eq_left (show i ≤ k by lia),
+    ite_eq_left (show j ≤ k by lia)]
+  by_cases hid : d1 < k - i
+  · simp [ha0 _ hid]
+  by_cases hjd : d2 < k - j
+  · simp [hb0 _ hjd]
   unfold kern Hk
   rw [ite_eq_left ⟨by lia, by lia⟩, show k - (k - i) = i by lia, show k - (k - j) = j by lia]
   by_cases hbox : i ≤ d2 ∧ j ≤ d1
