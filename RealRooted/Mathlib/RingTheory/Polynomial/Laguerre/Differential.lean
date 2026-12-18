@@ -199,80 +199,40 @@ theorem generalizedLaguerre_succ (n : ℕ) (α : R) :
   rw [coeff_laguerreRaisingStep]
   cases j with
   | zero =>
-      rw [coeff_generalizedLaguerre, ite_eq_left (Nat.zero_le _),
-        coeff_generalizedLaguerre, ite_eq_left (Nat.zero_le _)]
-      simp only [Nat.choose_zero_right, Nat.cast_one, Nat.sub_zero,
-        one_mul, Nat.cast_zero, add_zero]
-      rw [ascPochhammer_succ_eval]
-      push_cast
-      simp only [Nat.choose_zero_right, Nat.cast_one, Nat.sub_zero,
-        one_mul]
-      ring_nf
+    simp only [coeff_generalizedLaguerre, ite_eq_left (Nat.zero_le _), Nat.choose_zero_right,
+      Nat.cast_one, Nat.sub_zero, one_mul, Nat.cast_zero, add_zero,
+      ite_true, zero_add, ascPochhammer_succ_eval]
+    ring_nf
   | succ k =>
-      simp only [Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
-      rcases lt_trichotomy k n with hk | rfl | hk
-      · have hpred :
+    simp only [Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
+    rcases lt_trichotomy k n with hk | rfl | hk
+    · have hpred :
           (ascPochhammer R (n - k)).eval (α + k + 1) =
-            (α + k + 1) *
-              (ascPochhammer R (n - (k + 1))).eval
-                (α + (k + 1) + 1) := by
-          rw [show n - k = (n - (k + 1)) + 1 by lia,
-            ascPochhammer_succ_left]
-          simp [eval_mul, eval_comp]
-          ring_nf
-        have htarget :
-          (ascPochhammer R (n - k)).eval (α + (k + 1) + 1) =
-            (ascPochhammer R (n - (k + 1))).eval
-                (α + (k + 1) + 1) * ((n : R) + α + 1) := by
-          rw [show n - k = (n - (k + 1)) + 1 by lia,
-            ascPochhammer_succ_eval]
-          have hsub := congrArg (Nat.castRingHom R)
-            (Nat.sub_add_cancel (Nat.succ_le_iff.mpr hk))
-          push_cast at hsub
-          have hsum :
-              α + ((k : R) + 1) + 1 + (n - (k + 1) : ℕ) =
-                (n : R) + α + 1 := by
-            rw [← hsub]
-            ring
-          rw [hsum]
-        have hchoose := congrArg (Nat.castRingHom R)
-          (Nat.choose_succ_right_eq n k)
-        change (((n.choose (k + 1)) * (k + 1) : ℕ) : R) =
-          ((n.choose k * (n - k) : ℕ) : R) at hchoose
-        push_cast at hchoose
-        rw [coeff_generalizedLaguerre, ite_eq_left (by lia : k + 1 ≤ n + 1),
-          coeff_generalizedLaguerre, ite_eq_left hk.le,
-          coeff_generalizedLaguerre, ite_eq_left (Nat.succ_le_iff.mpr hk)]
-        rw [Nat.add_sub_add_right, Nat.choose_succ_succ, Nat.cast_add]
-        norm_num only [Nat.cast_add, Nat.cast_one] at hchoose htarget hpred ⊢
-        rw [htarget, hpred]
-        have hsub := congrArg (Nat.castRingHom R)
-          (Nat.sub_add_cancel hk.le)
-        push_cast at hsub
-        have hsplit :
-            (n : R) + α + 1 = (n - k : ℕ) + (α + k + 1) := by
-          rw [← hsub]
-          ring
-        let a : R := n.choose k
-        let b : R := n.choose (k + 1)
-        let e := (ascPochhammer R (n - (k + 1))).eval
-          (α + ((k : R) + 1) + 1)
-        change b * ((k : R) + 1) = a * (n - k : ℕ) at hchoose
-        change (a + b) * (e * ((n : R) + α + 1)) =
-          a * ((α + k + 1) * e) +
-            ((n : R) + α + 1 + ((k : R) + 1)) * (b * e)
-        rw [hsplit]
-        calc
-          _ = e * (a * (n - k : ℕ) + a * (α + k + 1) +
-              b * ((n - k : ℕ) + (α + k + 1))) := by ring
-          _ = _ := by rw [← hchoose]; ring
-      · simp [coeff_generalizedLaguerre]
-      · rw [coeff_generalizedLaguerre,
-          ite_eq_right (Nat.not_le.mpr (Nat.succ_lt_succ hk)),
-          coeff_generalizedLaguerre, ite_eq_right (Nat.not_le.mpr hk),
-          coeff_generalizedLaguerre,
-          ite_eq_right (Nat.not_le.mpr (hk.trans k.lt_succ_self))]
-        simp
+            (α + k + 1) * (ascPochhammer R (n - (k + 1))).eval (α + (k + 1) + 1) := by
+        rw [show n - k = (n - (k + 1)) + 1 by lia, ascPochhammer_succ_left]
+        simp only [eval_mul, eval_X, eval_comp, eval_add, eval_one]
+        ring_nf
+      have hsum : α + ((k : R) + 1) + 1 + (n - (k + 1) : ℕ) = (n : R) + α + 1 := by
+        have h := congrArg (Nat.castRingHom R) (Nat.sub_add_cancel (Nat.succ_le_iff.mpr hk))
+        push_cast at h ⊢
+        rw [← h]
+        ring
+      have hchoose := congrArg (Nat.castRingHom R) (Nat.choose_succ_right_eq n k)
+      have hsub := congrArg (Nat.castRingHom R) (Nat.sub_add_cancel hk.le)
+      push_cast at hchoose hsub
+      rw [coeff_generalizedLaguerre, ite_eq_left (Nat.succ_le_succ hk.le),
+        coeff_generalizedLaguerre, ite_eq_left hk.le, coeff_generalizedLaguerre,
+        ite_eq_left (Nat.succ_le_iff.mpr hk),
+        Nat.add_sub_add_right, Nat.choose_succ_succ, hpred]
+      push_cast
+      rw [show n - k = (n - (k + 1)) + 1 by lia, ascPochhammer_succ_eval, hsum]
+      let e := (ascPochhammer R (n - (k + 1))).eval (α + ((k : R) + 1) + 1)
+      calc
+        _ = e * ((n.choose k : R) * (n - k : ℕ) + n.choose k * (α + k + 1) +
+            n.choose (k + 1) * ((n : R) + α + 1)) := by rw [← hsub]; unfold e; ring
+        _ = _ := by rw [← hchoose]; unfold e; ring
+    · simp [coeff_generalizedLaguerre]
+    · simp [coeff_generalizedLaguerre, Nat.not_le.mpr hk, show ¬k + 1 ≤ n by lia]
 
 /-- The second-derivative recurrence used by the generalized Laguerre
 interlacing criterion. -/

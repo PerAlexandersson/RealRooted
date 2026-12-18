@@ -279,71 +279,40 @@ theorem IsDiscreteMultiplierSequence.le_succ {a : ℕ → ℝ} (ha : IsDiscreteM
         map_ofNat, map_one, Nat.cast_add, Nat.cast_one, Q]
       ring
     rw [hTp] at hmesh
-    have hA : a (m + 2) ≠ 0 := hpos.ne'
-    have hQdeg : Q.natDegree = 2 := natDegree_quadFactor hA (a (m + 1)) (a m) m t
-    have hQne : Q ≠ 0 := by
-      intro h
-      simp [h] at hQdeg
-    have hPne := (monic_descPochhammer ℝ m).ne_zero
-    have hne := mul_ne_zero hPne hQne
-    have hQsplit := hmesh.1.of_dvd hne (dvd_mul_left _ _)
-    have hcard : Q.roots.card = 2 := by rw [splits_iff_card_roots.mp hQsplit, hQdeg]
-    obtain ⟨x, y, hxy⟩ := Multiset.card_eq_two.mp hcard
-    have hle : Q.roots ≤ (descPochhammer ℝ m * Q).roots := by
-      rw [roots_mul hne]
-      exact Multiset.le_add_left _ _
-    have hnodup := (hmesh.roots_nodup one_pos)
-    have hxy_nodup : ({x, y} : Multiset ℝ).Nodup := by
-      rw [← hxy]
-      exact Multiset.nodup_of_le hle hnodup
-    have hxy_ne : x ≠ y := by simpa using hxy_nodup
-    have hxmem : x ∈ (descPochhammer ℝ m * Q).roots :=
-      Multiset.subset_of_le hle (by rw [hxy]; simp)
-    have hymem : y ∈ (descPochhammer ℝ m * Q).roots :=
-      Multiset.subset_of_le hle (by rw [hxy]; simp)
-    have hgap := ((Polynomial.MeshGE.iff_roots_nodup_pairwise_gap one_pos).1 hmesh).2.2 x hxmem
-      y hymem hxy_ne
-    have hxroot : Q.eval x = 0 := by
-      have : x ∈ Q.roots := by rw [hxy]; simp
-      exact (mem_roots hQne).1 this
-    have hyroot : Q.eval y = 0 := by
-      have : y ∈ Q.roots := by rw [hxy]; simp
-      exact (mem_roots hQne).1 this
-    simp only [Q, eval_quadFactor] at hxroot hyroot
+    have hdeg : Q.natDegree = 2 := natDegree_quadFactor hpos.ne' _ _ _ _
+    have hQ : Q ≠ 0 := by intro h; simp [h] at hdeg
+    have hne := mul_ne_zero (monic_descPochhammer ℝ m).ne_zero hQ
+    have hs := hmesh.1.of_dvd hne (dvd_mul_left _ _)
+    obtain ⟨x, y, hxy⟩ := Multiset.card_eq_two.mp ((splits_iff_card_roots.mp hs).trans hdeg)
+    have hle := roots.le_of_dvd hne (dvd_mul_left Q _)
+    obtain ⟨_, hnd, hgap⟩ := (Polynomial.MeshGE.iff_roots_nodup_pairwise_gap one_pos).mp hmesh
+    have hdiff : x ≠ y := by simpa [hxy] using Multiset.nodup_of_le hle hnd
+    have hx : x ∈ Q.roots := by simp [hxy]
+    have hy : y ∈ Q.roots := by simp [hxy]
+    have hsub := Multiset.subset_of_le hle
     have hsq : 1 ≤ (x - y) ^ 2 := by
-      have h1 : 1 ≤ |x - y| := by simpa using hgap
-      nlinarith [sq_abs (x - y)]
-    generalize a (m + 2) = A at *
-    generalize a (m + 1) = B at *
-    generalize a m = Cc at *
+      simpa using pow_le_pow_left₀ zero_le_one (hgap x (hsub hx) y (hsub hy) hdiff) 2
+    have hxroot : Q.eval x = 0 := (mem_roots hQ).mp hx
+    have hyroot : Q.eval y = 0 := (mem_roots hQ).mp hy
+    simp only [Q, eval_quadFactor] at hxroot hyroot
+    generalize a (m + 2) = A, a (m + 1) = B, a m = Cc at *
     have hsum : A * (x + y) = A * (2 * m + 1) + 2 * t * B := by
-      have h0 : (x - y) * (A * (x + y) + (-(A * (2 * m + 1)) - 2 * t * B)) = 0 := by
-        linear_combination hxroot - hyroot
-      rcases mul_eq_zero.mp h0 with h | h
-      · exact absurd (sub_eq_zero.mp h) hxy_ne
-      · linarith
+      apply mul_left_cancel₀ (sub_ne_zero.mpr hdiff)
+      linear_combination hxroot - hyroot
     have hprod : A * (x * y) = A * m * (m + 1) + 2 * t * B * m + t * (t + 1) * Cc := by
       linear_combination (-1 : ℝ) * hxroot + x * hsum
     have hmain : A ^ 2 * 1 ≤ A ^ 2 * (x - y) ^ 2 :=
       mul_le_mul_of_nonneg_left hsq (sq_nonneg A)
     have hid : A ^ 2 * (x - y) ^ 2 = (A * (x + y)) ^ 2 - 4 * A * (A * (x * y)) := by ring
     rw [hid, hsum, hprod] at hmain
-    have h4 : 0 ≤ 4 * t * (A * (B - Cc) + t * (B ^ 2 - A * Cc)) := by nlinarith
-    have := (mul_nonneg_iff_of_pos_left (by positivity : (0 : ℝ) < 4 * t)).1 h4
-    exact this
-  by_contra hlt
-  push Not at hlt
-  have hδ : 0 < a (m + 2) * (a m - a (m + 1)) := mul_pos hpos (sub_pos.2 hlt)
-  by_cases hK : a (m + 1) ^ 2 - a (m + 2) * a m ≤ 0
-  · have := key 1 one_pos
-    nlinarith
-  · push Not at hK
-    have := key (a (m + 2) * (a m - a (m + 1)) / (2 * (a (m + 1) ^ 2 - a (m + 2) * a m)))
-      (by positivity)
-    have e : a (m + 2) * (a m - a (m + 1)) / (2 * (a (m + 1) ^ 2 - a (m + 2) * a m)) *
-        (a (m + 1) ^ 2 - a (m + 2) * a m) = a (m + 2) * (a m - a (m + 1)) / 2 := by
-      field_simp
-    nlinarith
+    apply (mul_nonneg_iff_of_pos_left (by positivity : (0 : ℝ) < 4 * t)).mp
+    linarith only [hmain]
+  -- Pass to the right limit at zero in the affine inequality.
+  let f := fun t : ℝ => a (m + 2) * (a (m + 1) - a m) + t * (a (m + 1) ^ 2 - a (m + 2) * a m)
+  have hc : Continuous f := continuous_const.add (continuous_id.mul continuous_const)
+  have h : 0 ≤ f 0 := ge_of_tendsto (hc.continuousWithinAt (s := Set.Ioi 0))
+    (Filter.eventually_mem_set.mpr self_mem_nhdsWithin |>.mono key)
+  simpa [f, mul_nonneg_iff_of_pos_left hpos] using h
 
 /-! ### Falling-factorial coordinates and Corollary 3 -/
 

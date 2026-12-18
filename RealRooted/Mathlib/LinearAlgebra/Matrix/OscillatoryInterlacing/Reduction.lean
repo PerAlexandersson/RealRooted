@@ -80,75 +80,50 @@ private theorem whitneyClearColumnAux_spec {N : ℕ}
       ∀ i, N - t < i.val → whitneyClearColumnAux A c t i c = 0 := by
   intro t ht
   induction t with
-  | zero =>
-      exact ⟨hA, rfl, hprefix,
-        fun i hi ↦ (Nat.not_lt_of_ge (Nat.le_of_lt_succ i.isLt) hi).elim⟩
+  | zero => exact ⟨hA, rfl, hprefix, fun i hi ↦ by lia⟩
   | succ t ih =>
-      have htActive : t < N - (c.val + 1) := by lia
-      obtain ⟨hB, hBdet, hBprefix, hBtail⟩ := ih htActive.le
+      have ht' : t < N - (c.val + 1) := by lia
+      obtain ⟨hB, hdetB, hpre, htail⟩ := ih ht'.le
       let s : Fin N := ⟨N - (t + 1), by lia⟩
       let B := whitneyClearColumnAux A c t
-      have hsval : s.succ.val = N - t := by simp [s]; lia
-      have hsc : c.val + 1 < s.succ.val := by rw [hsval]; lia
-      have hBdetne : B.det ≠ 0 := by rw [hBdet]; exact hdet
-      rw [whitneyClearColumnAux, dite_eq_left htActive]
+      have hs : s.succ.val = N - t := by dsimp [s]; lia
+      have hsc : c.val + 1 < s.succ.val := by lia
+      have hbelow (i : Fin (N + 1)) (hi : s.succ < i) : B i c = 0 :=
+        htail i (by rwa [← hs])
+      have hstep (i : Fin (N + 1)) (hi : N - (t + 1) < i.val) : i = s.succ ∨ s.succ < i :=
+        (eq_or_lt_of_le (show s.succ ≤ i by rw [Fin.le_def]; lia)).imp_left Eq.symm
+      rw [whitneyClearColumnAux, dite_eq_left ht']
       dsimp only
-      by_cases hzero : B s.succ c = 0
-      · rw [ite_eq_left hzero]
-        refine ⟨hB, hBdet, hBprefix, ?_⟩
-        intro i hi
-        by_cases his : i = s.succ
-        · simpa [his] using hzero
-        · apply hBtail i
-          have hle : s.succ.val ≤ i.val := by rw [hsval]; lia
-          rw [← hsval]
-          exact lt_of_le_of_ne hle (fun h ↦ his (Fin.ext h.symm))
-      · rw [ite_eq_right hzero]
-        have htarget : 0 < B s.succ c :=
-          lt_of_le_of_ne (hB.nonneg s.succ c) (Ne.symm hzero)
-        have hpivot : 0 < B s.castSucc c := by
-          have hpred := hB.column_pred_pos_of_det_ne_zero hBdetne c s.succ
-            (by simpa using hsc) hBprefix htarget
-          simpa using hpred
-        have htail : ∀ i, s.succ < i → B i c = 0 := by
-          intro i hi
-          apply hBtail i
-          rwa [← hsval]
-        have hleft : ∀ i, s.castSucc ≤ i → ∀ j, j < c → B i j = 0 := by
-          intro i hsi j hjc
-          apply hBprefix i j (Fin.lt_def.mp hjc)
-          have hsi' := Fin.le_def.mp hsi
-          rw [Fin.val_castSucc] at hsi'
-          rw [Fin.val_succ] at hsc
-          lia
-        have hTN := hB.toRect.whitneyEliminateAt_nonneg s c hpivot htail hleft
-        have hdetEq : (whitneyEliminateAt B s c).det = A.det := by
-          rw [det_whitneyEliminateAt, hBdet]
-        refine ⟨hTN.toSquare, hdetEq, ?_, ?_⟩
-        · intro r k hkc hkr
-          by_cases hrs : r = s.succ
-          · subst r
-            have htargetZero : B s.succ k = 0 := hBprefix _ _ hkc hkr
-            have hpivotZero : B s.castSucc k = 0 := by
-              apply hBprefix _ _ hkc
-              dsimp [s] at hkr ⊢; lia
-            change whitneyEliminateAt B s c s.succ k = 0
-            simp [whitneyEliminateAt, htargetZero, hpivotZero]
-          · change whitneyEliminateAt B s c r k = 0
-            simpa [whitneyEliminateAt, hrs] using hBprefix r k hkc hkr
-        · intro i hi
-          by_cases his : i = s.succ
-          · subst i
-            change whitneyEliminateAt B s c s.succ c = 0
-            simp only [whitneyEliminateAt, Matrix.updateRow_self]
-            field_simp [hpivot.ne']; ring
-          · have hit : s.succ < i := by
-              apply Fin.lt_def.2
-              rw [hsval]
-              have hv : i.val ≠ s.succ.val := fun h ↦ his (Fin.ext h)
-              lia
-            change whitneyEliminateAt B s c i c = 0
-            simpa [whitneyEliminateAt, his] using htail i hit
+      by_cases hz : B s.succ c = 0
+      · rw [ite_eq_left hz]
+        refine ⟨hB, hdetB, hpre, fun i hi ↦ ?_⟩
+        rcases hstep i hi with rfl | h
+        · exact hz
+        · exact hbelow i h
+      rw [ite_eq_right hz]
+      have hp : 0 < B s.castSucc c := by
+        simpa using hB.column_pred_pos_of_det_ne_zero (hdetB ▸ hdet) c s.succ hsc hpre
+          (lt_of_le_of_ne (hB.nonneg _ _) (Ne.symm hz))
+      have hleft : ∀ i, s.castSucc ≤ i → ∀ j, j < c → B i j = 0 := by
+        intro i hi j hj
+        apply hpre i j hj
+        rw [Fin.le_def, Fin.val_castSucc] at hi
+        rw [Fin.val_succ] at hsc
+        lia
+      have htn := hB.toRect.whitneyEliminateAt_nonneg s c hp hbelow hleft
+      refine ⟨htn.toSquare, (det_whitneyEliminateAt _ _ _).trans hdetB, ?_, ?_⟩
+      · intro r k hk hr
+        change whitneyEliminateAt B s c r k = 0
+        by_cases he : r = s.succ
+        · subst r
+          simpa [whitneyEliminateAt, hleft _ le_rfl k hk] using hpre _ _ hk hr
+        · simpa [whitneyEliminateAt, he] using hpre r k hk hr
+      · intro i hi
+        change whitneyEliminateAt B s c i c = 0
+        rcases hstep i hi with rfl | h
+        · simp only [whitneyEliminateAt, Matrix.updateRow_self]
+          field_simp [hp.ne']; ring
+        · simpa [whitneyEliminateAt, h.ne'] using hbelow i h
 
 private theorem whitneyClearColumnLowerAux_spec {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)

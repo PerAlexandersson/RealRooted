@@ -185,51 +185,33 @@ theorem exists_hasDerivAt_finRootPolynomial_shift
       · apply ContinuousLinearMap.ext
         intro x
         simp
-  have hparam : HasDerivAt (fun s => F (s, ρ)) (-(T q).eval ρ) 0 := by
-    convert ((hasDerivAt_const 0 ((T p).eval ρ)).sub
-      ((hasDerivAt_id 0).const_mul ((T q).eval ρ))) using 1
-    · funext s
-      dsimp [F]
-      ring
-    · ring
   have hB : B = ContinuousLinearMap.toSpanSingleton ℝ (-(T q).eval ρ) := by
-    apply HasFDerivAt.unique
-    · exact hfull.comp 0 (hasFDerivAt_prodMk_left 0 ρ)
-    · exact hparam.hasFDerivAt
-  have hregular' : (T p).derivative.eval ρ ≠ 0 := by simpa only [p] using hregular
+    refine (hfull.comp 0 (hasFDerivAt_prodMk_left 0 ρ)).unique ?_
+    have hp : HasDerivAt (fun s => F (s, ρ)) (-(T q).eval ρ) 0 := by
+      convert ((hasDerivAt_const 0 ((T p).eval ρ)).sub
+        ((hasDerivAt_id 0).const_mul ((T q).eval ρ))) using 1
+      · funext s; dsimp [F]; ring
+      · ring
+    exact hp.hasFDerivAt
   have hAinv : A.IsInvertible := by
     rw [hA]
-    exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular'
-  let branch : ℝ → ℝ := hcont.implicitFunction (by simp) hAinv
-  have hbase : branch 0 = ρ :=
-    hcont.implicitFunction_apply_self (by simp) hAinv
-  have hFzero : F (0, ρ) = 0 := by
-    simpa only [F, zero_mul, sub_zero, p, Polynomial.IsRoot.def] using hroot
-  have hbranch : ∀ᶠ s in 𝓝 0, F (s, branch s) = 0 := by
-    have heq := hcont.eventually_apply_implicitFunction (by simp) hAinv
-    filter_upwards [heq] with s hs
-    exact hs.trans hFzero
-  have hrootEvent : ∀ᶠ s in 𝓝 0,
-      (T (finRootPolynomial (Function.update r i (r i + s)))).IsRoot (branch s) := by
-    have hpoly : ∀ s : ℝ,
-        finRootPolynomial (Function.update r i (r i + s)) = p - s • q := by
-      intro s
-      simpa only [p, q, smul_eq_C_mul] using
-        finRootPolynomial_shift_eq_sub_mul_div r i s
-    filter_upwards [hbranch] with s hs
-    rw [Polynomial.IsRoot.def, hpoly, map_sub, map_smul, eval_sub, eval_smul]
-    simpa only [F, smul_eq_mul] using hs
-  have hstrict := hcont.hasStrictFDerivAt_implicitFunction (by simp) hAinv
-  have hbranchDeriv : HasDerivAt branch ((-(A.inverse ∘L B)) 1) 0 := by
-    simpa only [branch, A, B] using hstrict.hasFDerivAt.hasDerivAt
-  have hquotient : (-(A.inverse ∘L B)) 1 =
-      (T q).eval ρ / (T p).derivative.eval ρ := by
+    exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular
+  let branch := hcont.implicitFunction (by simp) hAinv
+  refine ⟨branch, ?_, hcont.implicitFunction_apply_self (by simp) hAinv, ?_⟩
+  · have hs := hcont.hasStrictFDerivAt_implicitFunction (by simp) hAinv
+    have hd : HasDerivAt branch ((-(A.inverse ∘L B)) 1) 0 :=
+      hs.hasFDerivAt.hasDerivAt
+    have hreg : (T p).derivative.eval ρ ≠ 0 := hregular
     rw [neg_apply, ContinuousLinearMap.comp_apply, hB,
-      ContinuousLinearMap.toSpanSingleton_apply, one_smul, hA]
-    rw [ContinuousLinearMap.inverse_toSpanSingleton_apply hregular']
-    ring
-  refine ⟨branch, ?_, hbase, hrootEvent⟩
-  simpa only [hquotient, p, q] using hbranchDeriv
+      ContinuousLinearMap.toSpanSingleton_apply, one_smul, hA,
+      ContinuousLinearMap.inverse_toSpanSingleton_apply hreg] at hd
+    simpa [div_eq_mul_inv, mul_comm, p, q] using hd
+  · have hzero : F (0, ρ) = 0 := by simp [F, p, hroot.eq_zero]
+    filter_upwards [hcont.eventually_apply_implicitFunction (by simp) hAinv] with s hs
+    have he : finRootPolynomial (Function.update r i (r i + s)) = p - s • q := by
+      simpa only [p, q, smul_eq_C_mul] using finRootPolynomial_shift_eq_sub_mul_div r i s
+    rw [Polynomial.IsRoot.def, he, map_sub, map_smul, eval_sub, eval_smul]
+    exact hs.trans hzero
 
 /--
 For a monomial-chain operator, the existing oriented-interlacing theorem

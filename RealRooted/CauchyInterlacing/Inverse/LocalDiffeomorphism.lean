@@ -386,72 +386,34 @@ theorem homeomorph_of_proper_localDiffeo {D : Set E} {P : Set F}
       (∀ y (hy : y ∈ interior P), g y = (eInt.symm ⟨y, hy⟩ : E)) ∧
       ContDiffOn ℝ n g (interior P) := by
   classical
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
-  have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
-  have : ProperSpace E := FiniteDimensional.proper_rclike ℝ E
-  have : ProperSpace F := FiniteDimensional.proper_rclike ℝ F
-  have : LocallyCompactSpace (interior P) := isOpen_interior.locallyCompactSpace
-  have : LocallyCompactSpace P := hP_closed.locallyCompactSpace
-  obtain ⟨v₀, hv₀, hHv₀⟩ := h3
+  obtain ⟨v, hv, hHv⟩ := h3
   obtain ⟨eB, heB⟩ := h4
-  have h2_cont : ContinuousOn H (interior D) := h2_diff.continuousOn
-  have hfr_sub_P : frontier P ⊆ P := hP_closed.frontier_eq ▸ Set.sdiff_subset
-  have hD_split : D = interior D ∪ frontier D := by
-    rw [hD_closed.frontier_eq]
-    ext x
-    simp only [mem_union, Set.mem_sdiff]
-    by_cases h : x ∈ interior D
-    · simp [h, interior_subset h]
-    · simp [h]
-  -- Step 1: `H` maps `interior D` into `interior P`, and `D` into `P`.
-  have hmaps_int : MapsTo H (interior D) (interior P) :=
-    mapsTo_interior_of_frontier_avoidance hD_conv hP_closed h2_cont hv₀ hHv₀ h5
-  have hmaps_D : MapsTo H D P := by
+  have hi := mapsTo_interior_of_frontier_avoidance hD_conv hP_closed
+    h2_diff.continuousOn hv hHv h5
+  have hmaps : MapsTo H D P := by
     intro x hx
-    rw [hD_split] at hx
-    rcases hx with hx | hx
-    · exact interior_subset (hmaps_int hx)
-    · rw [← heB ⟨x, hx⟩]
-      exact hfr_sub_P (eB ⟨x, hx⟩).2
-  -- Step 2: `hInt : interior D → interior P` is a proper local homeomorphism.
-  let hInt : interior D → interior P := fun x ↦ ⟨H x.1, hmaps_int x.2⟩
-  have hInt_cont : Continuous hInt := h2_cont.domRestrict.subtype_mk fun x ↦ hmaps_int x.2
-  have hInt_loc : IsLocalHomeomorph hInt :=
-    isLocalHomeomorph_interior hn h2_diff h2_inv hmaps_int
-  have hInt_proper : IsProperMap hInt :=
-    isProperMap_interior hD_closed h1_cont h1_prop eB heB hmaps_int
-  -- Step 3: Covering map + clopen range on convex/contractible interiors -> `hInt` is bijective.
-  have hInt_cov : IsCoveringMap hInt :=
-    isCoveringMap_iff_isCoveringMapOn_univ.mpr <|
-      IsCoveringMapOn.of_isLocalHomeomorph_of_isCompact_preimage isOpen_univ
-        hInt_loc.isLocalHomeomorphOn fun K _ hK ↦ hInt_proper.isCompact_preimage hK
-  have : Nonempty (interior D) := ⟨⟨v₀, hv₀⟩⟩
-  have : Nonempty (interior P) := ⟨⟨H v₀, hHv₀⟩⟩
-  have hP_path : IsPathConnected (interior P) := hP_conv.interior.isPathConnected ⟨H v₀, hHv₀⟩
-  have : PreconnectedSpace (interior P) :=
-    isPreconnected_iff_preconnectedSpace.mp hP_path.isConnected.isPreconnected
+    by_cases h : x ∈ interior D
+    · exact interior_subset (hi h)
+    · have hx' : x ∈ frontier D := ⟨subset_closure hx, h⟩
+      rw [← heB ⟨x, hx'⟩]
+      exact hP_closed.frontier_subset (eB ⟨x, hx'⟩).2
+  let f : interior D → interior P := fun x ↦ ⟨H x.1, hi x.2⟩
+  have hl : IsLocalHomeomorph f := isLocalHomeomorph_interior hn h2_diff h2_inv hi
+  have hp : IsProperMap f := isProperMap_interior hD_closed h1_cont h1_prop eB heB hi
   have : PathConnectedSpace (interior D) :=
-    isPathConnected_iff_pathConnectedSpace.mp (hD_conv.interior.isPathConnected ⟨v₀, hv₀⟩)
-  have : ContractibleSpace (interior P) :=
-    hP_conv.interior.contractibleSpace ⟨H v₀, hHv₀⟩
-  have hInt_inj : Function.Injective hInt := hInt_cov.injective
-  have hInt_closed : IsClosedMap hInt := hInt_proper.isClosedMap
-  have hInt_surj : Function.Surjective hInt := by
-    rw [← Set.range_eq_univ]
-    refine IsClopen.eq_univ ⟨hInt_closed.isClosed_range, hInt_loc.isOpenMap.isOpen_range⟩
-      ⟨⟨H v₀, hHv₀⟩, ⟨⟨v₀, hv₀⟩, rfl⟩⟩
-  let eInt : interior D ≃ₜ interior P :=
-    (Equiv.ofBijective hInt ⟨hInt_inj, hInt_surj⟩).toHomeomorphOfContinuousClosed
-      hInt_cont hInt_closed
-  -- Step 4: Assemble `e : D ≃ₜ P` from `eInt` on the interior and `eB` on the frontier.
+    isPathConnected_iff_pathConnectedSpace.mp (hD_conv.interior.isPathConnected ⟨v, hv⟩)
+  have : ContractibleSpace (interior P) := hP_conv.interior.contractibleSpace ⟨H v, hHv⟩
+  have hinj := (hl.isCoveringMap_of_isProperMap hp).injective
+  have hsurj : Function.Surjective f :=
+    Set.range_eq_univ.mp (IsClopen.eq_univ
+      ⟨hp.isClosedMap.isClosed_range, hl.isOpenMap.isOpen_range⟩ (Set.range_nonempty f))
+  let eInt := (Equiv.ofBijective f ⟨hinj, hsurj⟩).toHomeomorphOfContinuousClosed
+    hl.continuous hp.isClosedMap
   obtain ⟨e, he⟩ := exists_homeomorph_of_interior_frontier hD_closed hP_closed
-    h1_cont h1_prop hmaps_int hmaps_D eInt (fun _ ↦ rfl) eB heB
-  -- Step 5: `C^n` regularity of `eInt.symm` on `interior P`.
-  let g : F → E := fun y ↦ if hy : y ∈ interior P then (eInt.symm ⟨y, hy⟩ : E) else 0
-  refine ⟨e, eInt, g, he, fun x ↦ ?_, fun y hy ↦ ?_, ?_⟩
-  · change (hInt x : F) = H x.1; rfl
-  · simp [g, hy]
-  · exact contDiffOn_inverse_of_homeomorph hn h2_diff h2_inv hmaps_int eInt (fun _ ↦ rfl)
+    h1_cont h1_prop hi hmaps eInt (fun _ ↦ rfl) eB heB
+  refine ⟨e, eInt, _, he, fun _ ↦ rfl, ?_,
+    contDiffOn_inverse_of_homeomorph hn h2_diff h2_inv hi eInt (fun _ ↦ rfl)⟩
+  exact fun y hy ↦ dite_eq_left hy
 
 end GlobalHomeomorphism
 

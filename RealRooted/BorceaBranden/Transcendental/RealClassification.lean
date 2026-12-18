@@ -54,75 +54,27 @@ theorem rankTwo_or_signedTranscendentalSymbol_stableLimit_of_preservesRealStabil
   · exact Or.inl
       (hasStableRankTwoRangeRepresentation_of_forall_realStableOrZero T hrange)
   · obtain ⟨p, hp⟩ := not_forall.mp hrange
-    let N := p.totalDegree
-    let Pos : ℕ → Prop := fun m =>
-      MvRealStable
-        (MvPolynomial.algebraicSymbol (fun i => constExp σ (m + 1) i)
-          (T.comp (MvPolynomial.degreeOfLE σ ℝ
-            (fun i => constExp σ (m + 1) i)).subtype))
-    let Neg : ℕ → Prop := fun m =>
-      MvRealStable
-        (MvPolynomial.algebraicSymbolNegRight
-          (fun i => constExp σ (m + 1) i)
-          (T.comp (MvPolynomial.degreeOfLE σ ℝ
-            (fun i => constExp σ (m + 1) i)).subtype))
-    have hsign : ∀ m, N ≤ m → Pos m ∨ Neg m := by
-      intro m hm
-      let β := constExp σ (m + 1)
-      have hpreserves :=
-        preservesRealStabilityOnDegreeBox_of_preservesRealStability
-          T hT (fun i => β i)
-      have hpβ : ∀ i, p.degreeOf i ≤ β i := by
-        intro i
-        change p.degreeOf i ≤ m + 1
-        exact (MvPolynomial.degreeOf_le_totalDegree p i).trans
-          (hm.trans (Nat.le_succ m))
-      have hnrank : ¬HasStableRankTwoRepresentation (fun i => β i)
-          (T.comp (MvPolynomial.degreeOfLE σ ℝ (fun i => β i)).subtype) :=
-        not_hasStableRankTwoRepresentation_of_bad_polynomial T p hp _ hpβ
-      have hfinite :=
-        (realStabilityOnDegreeBox_iff_rankTwo_or_stable_symbol
-          (fun i => β i)
-          (T.comp (MvPolynomial.degreeOfLE σ ℝ (fun i => β i)).subtype)).1
-          hpreserves
-      rcases hfinite with hRank | hPositive | hNegative
-      · exact (hnrank hRank).elim
-      · exact Or.inl hPositive
-      · exact Or.inr hNegative
-    by_cases hpos : ∀ M, ∃ m, M ≤ m ∧ Pos m
-    · right
-      left
-      let b : ℕ → ℕ := fun k => Nat.find (hpos (max N k))
-      have hbSpec : ∀ k, max N k ≤ b k ∧ Pos (b k) := fun k =>
-        Nat.find_spec (hpos (max N k))
-      have hb : Tendsto b atTop atTop := by
-        rw [tendsto_atTop]
-        intro a
-        filter_upwards [eventually_ge_atTop a] with k hk
-        exact hk.trans ((le_max_right N k).trans (hbSpec k).1)
-      apply isRealStableLimit_of_cofinal_constExp_realGlue_stableOrZero
-        (realTranscendentalSymbolPolynomial T) b hb
-      intro k
-      apply realGlue_stableOrZero_of_algebraicSymbol_realStable
-      exact (hbSpec k).2
-    · right
-      right
-      obtain ⟨M, hM⟩ := not_forall.mp hpos
-      have hEventuallyNeg : ∀ m, max N M ≤ m → Neg m := by
-        intro m hm
-        have hmN : N ≤ m := (le_max_left N M).trans hm
-        have hmM : M ≤ m := (le_max_right N M).trans hm
-        rcases hsign m hmN with hPositive | hNegative
-        · exact (hM ⟨m, hmM, hPositive⟩).elim
-        · exact hNegative
-      let b : ℕ → ℕ := fun k => k + max N M
-      have hb : Tendsto b atTop atTop := tendsto_add_atTop_nat (max N M)
-      apply isRealStableLimit_of_cofinal_constExp_realGlue_stableOrZero
-        (negRightFamily (realTranscendentalSymbolPolynomial T)) b hb
-      intro k
-      apply
-        realGlue_negRight_stableOrZero_of_algebraicSymbolNegRight_realStable
-      exact hEventuallyNeg (b k) (Nat.le_add_left _ _)
+    let β (m : ℕ) := constExp σ (m + 1)
+    let good (P : (σ →₀ ℕ) → MvPolynomial σ ℝ) (m : ℕ) :=
+      MvRealStableOrZero (realGlue P (fun α => fall α (β m)) (β m))
+    have limit (P : (σ →₀ ℕ) → MvPolynomial σ ℝ) (h : ∃ᶠ m in atTop, good P m) :
+        IsRealStableLimit P := by
+      obtain ⟨b, hb, hgood⟩ := frequently_iff_seq_forall.mp h
+      exact isRealStableLimit_of_cofinal_constExp_realGlue_stableOrZero P b hb hgood
+    let P := realTranscendentalSymbolPolynomial T
+    have hsign : ∀ᶠ m in atTop, good P m ∨ good (negRightFamily P) m := by
+      filter_upwards [eventually_ge_atTop p.totalDegree] with m hm
+      have hbox (i : σ) : p.degreeOf i ≤ β m i :=
+        (MvPolynomial.degreeOf_le_totalDegree p i).trans (hm.trans (Nat.le_succ m))
+      have hpres := preservesRealStabilityOnDegreeBox_of_preservesRealStability
+        T hT (fun i => β m i)
+      have hfinite := (realStabilityOnDegreeBox_iff_rankTwo_or_stable_symbol _ _).mp hpres
+      exact (hfinite.resolve_left
+        (not_hasStableRankTwoRepresentation_of_bad_polynomial T p hp _ hbox)).imp
+          (realGlue_stableOrZero_of_algebraicSymbol_realStable T (β m))
+          (realGlue_negRight_stableOrZero_of_algebraicSymbolNegRight_realStable T (β m))
+    exact Or.inr ((frequently_or_distrib.mp hsign.frequently).imp (limit P)
+      (limit (negRightFamily P)))
 
 /-- **Real Borcea--Brändén Theorem 1.4** (arXiv:0809.0401).
 A real linear operator preserves multivariate real stability exactly when it

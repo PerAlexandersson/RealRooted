@@ -419,7 +419,7 @@ private lemma coefficientFactor_mul_apply {N N' : ℕ} (d : ℕ) (a : ℝ)
   · have hpos : 1 ≤ k.val := by lia
     simp [hk, hpos]
 
-private lemma paddedFactorWord_apply (p r ell : ℕ) (hl : ell < p) :
+private theorem paddedFactorWord_apply (p r ell : ℕ) (hl : ell < p) :
     ∀ s, s < r → ∀ k : Fin (p + r),
       paddedFactorWord p r (s + 1) k ⟨ell, by lia⟩ = colVal p r ell s k.val := by
   intro s
@@ -432,74 +432,35 @@ private lemma paddedFactorWord_apply (p r ell : ℕ) (hl : ell < p) :
     obtain ⟨k, hk⟩ := k
     simp only [factorParameter, ite_true, Matrix.one_apply, Fin.mk.injEq]
     rcases lt_or_ge k ell with h | h
-    · have h1 : ¬ ell ≤ k := by lia
-      simp only [colVal, h1, ite_false, show k ≠ ell by lia, show k - 1 ≠ ell by lia]
-      simp
-    · obtain ⟨j, rfl⟩ : ∃ j, k = ell + j := ⟨k - ell, by lia⟩
-      rw [colVal_add]
-      rcases j with _ | _ | j
-      · simp only [Nat.add_zero, ite_true]
-        simp only [factorDiagonal, show ell ≤ p - 1 by lia, ↓reduceIte, div_one, mul_one,
-          mul_ite, mul_zero, dite_eq_ite, gTerm, Nat.choose_self, Nat.cast_one, tsub_self,
-          Nat.descFactorial_zero, add_zero, add_eq_left, ite_eq_right_iff]
-        intro h1 h2
-        lia
-      · simp only [show ell + (0 + 1) ≠ ell by lia, show ell + (0 + 1) - 1 = ell by lia,
-          ite_true, ite_false]
-        simp only [add_zero, zero_add, mul_zero, le_add_iff_nonneg_left, zero_le, ↓reduceDIte,
-          factorSubdiagonal, show ell ≤ p - 1 by lia, ↓reduceIte, div_one, mul_one, gTerm,
-          Nat.choose_succ_self, CharP.cast_eq_zero, zero_tsub, Nat.descFactorial_zero,
-          Nat.cast_one, Nat.descFactorial_succ, tsub_zero, Nat.cast_add, zero_mul, one_ne_zero,
-          tsub_self, Nat.choose_self]
-        rw [Nat.cast_sub (by lia), Nat.cast_sub (by lia)]
+    · simp [colVal, show ¬ell ≤ k by lia, show k ≠ ell by lia, show k - 1 ≠ ell by lia]
+    obtain ⟨j, rfl⟩ : ∃ j, k = ell + j := ⟨k - ell, by lia⟩
+    rw [colVal_add]
+    rcases j with _ | _ | j
+    · have hpred (h : 1 ≤ ell) : ell - 1 ≠ ell := by lia
+      simp +contextual [factorDiagonal, show ell ≤ p - 1 by lia, gTerm, hpred]
+    · have heq : ((p - 1 : ℕ) : ℝ) + 1 - ell = ((p - ell : ℕ) : ℝ) := by
+        rw [Nat.cast_sub (by lia), Nat.cast_sub hl.le]
         push_cast
         ring
-      · simp only [show ell + (j + 1 + 1) ≠ ell by lia,
-          show ell + (j + 1 + 1) - 1 ≠ ell by lia, ite_false]
-        simp [gTerm]
+      simpa [factorSubdiagonal, show ell ≤ p - 1 by lia, gTerm, Nat.descFactorial_succ] using heq
+    · simp [gTerm]
   | succ s ih =>
     intro hs k
-    change (coefficientFactor (p + r) (p + (s + 1) - 1) (factorParameter r (s + 1)) *
-      paddedFactorWord p r (s + 1)) k _ = _
-    rw [coefficientFactor_mul_apply, ih (by lia) k]
     have ha : factorParameter r (s + 1) = ((r - s : ℕ) : ℝ) := by
       simp only [factorParameter, Nat.add_one_ne_zero, ite_false]
       congr 1
       lia
-    have hd : p + (s + 1) - 1 = p + s := by lia
-    rw [ha, hd]
     have ha0 : ((r - s : ℕ) : ℝ) ≠ 0 := by
-      have : 0 < r - s := by lia
-      exact_mod_cast this.ne'
-    have hdiag : factorDiagonal (p + s) ((r - s : ℕ) : ℝ) k.val * colVal p r ell s k.val =
-        ((k.val : ℝ) + ((r - s : ℕ) : ℝ)) / ((r - s : ℕ) : ℝ) *
-          colVal p r ell s k.val := by
-      unfold factorDiagonal
-      split_ifs with h
+      exact_mod_cast (show r - s ≠ 0 by lia)
+    have hcut (j : ℕ) (a b : ℝ) :
+        (if j ≤ p + s then a else b) * colVal p r ell s j = a * colVal p r ell s j := by
+      split
       · rfl
-      · rw [colVal_eq_zero_of_lt _ _ _ _ _ (by lia)]; simp
-    have hsub :
-        (if h : 1 ≤ k.val then
-          factorSubdiagonal (p + s) ((r - s : ℕ) : ℝ) (k.val - 1) *
-          paddedFactorWord p r (s + 1) ⟨k.val - 1, by lia⟩ ⟨ell, by lia⟩ else 0) =
-        (if 1 ≤ k.val then
-          (((p + s : ℕ) : ℝ) + ((r - s : ℕ) : ℝ) - ((k.val - 1 : ℕ) : ℝ)) /
-            ((r - s : ℕ) : ℝ) *
-            colVal p r ell s (k.val - 1) else 0) := by
-      split_ifs with h
-      · rw [ih (by lia)]
-        unfold factorSubdiagonal
-        split_ifs with h'
-        · rfl
-        · rw [colVal_eq_zero_of_lt _ _ _ _ _ (by simp only at *; lia)]; simp
-      · rfl
-    rw [hdiag, hsub]
+      · rw [colVal_eq_zero_of_lt _ _ _ _ _ (by lia), mul_zero, mul_zero]
+    rw [paddedFactorWord, coefficientFactor_mul_apply, ha, show p + (s + 1) - 1 = p + s by lia]
+    simp only [ih (by lia), factorDiagonal, factorSubdiagonal, hcut, dite_eq_ite]
     have key := colVal_step p r ell s k.val (by lia) hl.le
-    split_ifs at key ⊢ with h
-    · field_simp
-      linear_combination -key
-    · field_simp
-      linear_combination -key
+    split_ifs at key ⊢ <;> field_simp <;> linear_combination -key
 
 private lemma gTerm_eq_choose (A B s m : ℕ) (h : m ≤ s) :
     gTerm A B s m = (s.factorial : ℝ) * (A.choose (s - m) : ℝ) * (B.choose m : ℝ) := by

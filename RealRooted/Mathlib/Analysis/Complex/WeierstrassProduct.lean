@@ -124,77 +124,60 @@ private theorem main_aux (g : ℂ → ℂ) (hg : Differentiable ℂ g) (hg0 : g 
     ∃ F : ℂ → ℂ, Differentiable ℂ F ∧
       HasProdLocallyUniformlyOn (fun k w => g (w / z k)) F Set.univ ∧ F 0 = 1 ∧
       ∀ w : ℂ, analyticOrderAt F w = Set.encard {k | z k = w} := by
-  have hfd : ∀ k, Differentiable ℂ (fun w => g (w / z k)) :=
-    fun k => hg.comp (differentiable_id.div_const _)
-  have hP := hasProd_aux (fun k w => g (w / z k)) hfd hbd
-  have hFd := differentiable_aux _ _ hfd hP
+  have hf k : Differentiable ℂ (fun w => g (w / z k)) := hg.comp (differentiable_id.div_const _)
+  have hP := hasProd_aux _ hf hbd
+  have hFd := differentiable_aux _ _ hf hP
   refine ⟨_, hFd, hP, by simp [hg0], ?_⟩
   intro w
   rw [(hfin w).encard_eq_coe_toFinset_card]
   by_cases hw : w = 0
-  · subst hw
-    have : (hfin 0).toFinset = ∅ := by ext k; simp [hz k]
-    rw [this, Finset.card_empty, Nat.cast_zero]
-    exact (hFd.analyticAt 0).analyticOrderAt_eq_zero.mpr (by simp [hg0])
+  · subst w
+    simp [show (hfin 0).toFinset = ∅ by ext k; simp [hz k],
+      (hFd.analyticAt 0).analyticOrderAt_eq_zero.mpr (by simp [hg0])]
   set S := (hfin w).toFinset with hS
   have hmem : ∀ k, k ∈ S ↔ z k = w := fun k => by simp [hS]
   let h : ℕ → ℂ → ℂ := fun k x => if k ∈ S then 1 else g (x / z k)
   have hhd : ∀ k, Differentiable ℂ (h k) := by
-    intro k
-    by_cases hk : k ∈ S
-    · simpa only [h, hk, ite_true] using (differentiable_const (c := (1 : ℂ)))
-    · simpa only [h, hk, ite_false] using hfd k
+    intro k; by_cases hk : k ∈ S
+    · simp [h, hk, differentiable_const]
+    · simpa only [h, hk, ite_false] using hf k
   have hhb : ∀ R : ℝ, ∃ u : ℕ → ℝ, Summable u ∧
       ∀ᶠ k in atTop, ∀ x ∈ Metric.ball (0:ℂ) R, ‖h k x - 1‖ ≤ u k := by
     intro R
     obtain ⟨u, hu, hev⟩ := hbd R
     refine ⟨u, hu, ?_⟩
-    have hS' : ∀ᶠ k in atTop, k ∉ S := by
-      rw [← Nat.cofinite_eq_atTop]
-      exact S.finite_toSet.eventually_cofinite_notMem
-    filter_upwards [hev, hS'] with k hk hk' x hx
-    simpa [h, hk'] using hk x hx
+    rw [← Nat.cofinite_eq_atTop] at hev ⊢
+    filter_upwards [hev, S.finite_toSet.eventually_cofinite_notMem] with k hk hk' x hx
+    simpa [h, show k ∉ S from hk'] using hk x hx
   have hh := hasProd_aux h hhd hhb
-  have hGd := differentiable_aux _ _ hhd hh
+  have hG := (differentiable_aux _ _ hhd hh).analyticAt w
   have hsplit : (fun x => ∏' k, g (x / z k)) =
       (fun x => g (x / w)) ^ S.card * (fun x => ∏' k, h k x) := by
     ext x
-    have h1 : HasProd (fun k => if k ∈ S then g (x / z k) else 1) (g (x / w) ^ S.card) := by
-      have := hasProd_prod_of_ne_finset_one (f := fun k => if k ∈ S then g (x / z k) else 1)
-        (s := S) (L := SummationFilter.unconditional ℕ) (fun k hk => by simp [hk])
-      convert this using 1
-      rw [Finset.prod_congr rfl (g := fun _ => g (x / w))
-        (fun k hk => by simp [hk, (hmem k).1 hk]), Finset.prod_const]
-    have h2 := hh.hasProd (Set.mem_univ x)
-    have h3 := h1.mul h2
-    have e : (fun k => (if k ∈ S then g (x / z k) else 1) * h k x) = fun k => g (x / z k) := by
-      ext k; by_cases hk : k ∈ S <;> simp [h, hk]
-    rw [e] at h3
-    simpa using h3.tprod_eq
+    have hp := hasProd_prod_of_ne_finset_one (f := fun k => if k ∈ S then g (x / w) else 1)
+      (s := S) (L := SummationFilter.unconditional ℕ) (fun k hk => by simp [hk])
+    simp only [Finset.prod_ite_of_true fun i hi => hi, Finset.prod_const] at hp
+    have he := (hp.mul (hh.hasProd (Set.mem_univ x))).tprod_eq
+    have e : (fun k => (if k ∈ S then g (x / w) else 1) * h k x) = fun k => g (x / z k) := by
+      ext k; by_cases hk : k ∈ S <;> simp [h, hk, (hmem k).mp]
+    simpa only [e, Pi.mul_apply, Pi.pow_apply] using he
   have hGw : ∏' k, h k w ≠ 0 := by
-    obtain ⟨u, hu, hev⟩ := hbd (‖w‖ + 1)
+    obtain ⟨u, hu, hev⟩ := hhb (‖w‖ + 1)
     have hsum : Summable fun k => ‖h k w - 1‖ := by
       refine Summable.of_norm_bounded_eventually hu ?_
-      have hS' : ∀ᶠ k in cofinite, k ∉ S := S.finite_toSet.eventually_cofinite_notMem
-      rw [Nat.cofinite_eq_atTop] at hS' ⊢
-      filter_upwards [hev, hS'] with k hk hk'
-      simpa [h, hk'] using hk w (by simp)
+      rw [Nat.cofinite_eq_atTop]
+      filter_upwards [hev] with k hk using by simpa using hk w (by simp)
     have := tprod_one_add_ne_zero_of_summable (f := fun k => h k w - 1) ?_ hsum
     · simpa using this
-    · intro k
-      simp only [add_sub_cancel]
-      by_cases hk : k ∈ S
-      · simp [h, hk]
-      · simp only [h, hk, ite_false]
-        intro h0
-        have := hgne _ h0
-        rw [div_eq_one_iff_eq (hz k)] at this
-        exact hk ((hmem k).2 this.symm)
-  have hga : AnalyticAt ℂ (fun x => g (x / w)) w :=
+    intro k; simp only [add_sub_cancel, h]
+    split
+    · exact one_ne_zero
+    next hk => exact fun he => hk ((hmem k).mpr ((div_eq_one_iff_eq (hz k)).mp (hgne _ he)).symm)
+  have ha : AnalyticAt ℂ (fun x => g (x / w)) w :=
     (hg.comp (differentiable_id.div_const w)).analyticAt w
   change analyticOrderAt (fun x => ∏' k, g (x / z k)) w = _
-  rw [hsplit, analyticOrderAt_mul (hga.pow _) (hGd.analyticAt w), analyticOrderAt_pow hga,
-    hgord w hw, (hGd.analyticAt w).analyticOrderAt_eq_zero.mpr hGw]
+  rw [hsplit, analyticOrderAt_mul (ha.pow _) hG, analyticOrderAt_pow ha, hgord w hw,
+    hG.analyticOrderAt_eq_zero.mpr hGw]
   simp
 
 

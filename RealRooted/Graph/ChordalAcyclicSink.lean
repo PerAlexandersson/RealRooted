@@ -1177,62 +1177,37 @@ theorem exists_markedAcyclicSinkShift_eq_weightedIndepPolyOn
       let wt' : Fin (m + 1) → ℝ := Fin.lastCases (1 / c) a
       have hd : 0 ≤ d := by positivity
       have hcpos : 0 < c := by positivity
-      have hc : c ≠ 0 := ne_of_gt hcpos
       refine ⟨c * D, wt', mul_pos hcpos hD, ?_, ?_⟩
       · intro v
         refine Fin.lastCases ?_ (fun i ↦ ?_) v
         · simp only [wt', Fin.lastCases_last]
           positivity
-        · dsimp [wt', a]
-          by_cases hiK : i ∈ K
-          · simp [scaleWeightsOn, hiK,
-              mul_nonneg (div_nonneg hd hcpos.le) (hwt i)]
-          · simp [scaleWeightsOn, hiK, hwt i]
+        · simp only [wt', Fin.lastCases_castSucc, a, scaleWeightsOn]
+          split
+          · exact mul_nonneg (div_nonneg hd hcpos.le) (hwt i)
+          · exact hwt i
       · intro S
         let T := P.prefixSupport S
         let A := weightedIndepPolyOn P.init.graph T wt
         let B := weightedIndepPolyOn P.init.graph (T \ K) wt
-        let E := weightedIndepPolyOn P.init.graph T a
         have hcomp : wt' ∘ Fin.castSucc = a := by funext i; simp [wt']
-        have houtside :
-            weightedIndepPolyOn P.init.graph (T \ K) a = B := by
-          dsimp [B]
-          exact weightedIndepPolyOn_congr P.init.graph fun i hi ↦ by
+        have hout : weightedIndepPolyOn P.init.graph (T \ K) a = B :=
+          weightedIndepPolyOn_congr P.init.graph fun i hi ↦ by
             simp [a, scaleWeightsOn, (Finset.mem_sdiff.mp hi).2]
-        have hcd : c * (d / c) = d := by field_simp
-        have hcsub : c * (1 - d / c) = 1 := by
-          field_simp
-          ring
-        have hCd : C c * C (d / c) = (C d : ℝ[X]) := by rw [← map_mul, hcd]
-        have hCsub : C c * C (1 - d / c) = (1 : ℝ[X]) := by rw [← map_mul, hcsub, map_one]
         have hscale := weightedIndepPolyOn_scaleWeightsOn_clique
           P.init.graph wt T K P.lastEarlierNeighbors_isClique (d / c)
-        change E = C (d / c) * A + C (1 - d / c) * B at hscale
-        have hE : C c * E = C d * A + B := by
-          rw [hscale, mul_add, ← mul_assoc, ← mul_assoc, hCd, hCsub, one_mul]
-        have hcoef : C c * C D * C (1 / c) = C D := by
-          rw [← map_mul, ← map_mul]
-          congr 1
-          field_simp
-        have hI := P.weightedIndepPolyOn_last S wt'
-        rw [hcomp, houtside] at hI
-        have hlastWeight : wt' (Fin.last m) = 1 / c := by simp [wt']
-        rw [hlastWeight] at hI
-        rw [P.markedAcyclicSinkShift_succ S,
-          hmodel (P.prefixSupport S),
-          hmodel (P.prefixSupport S \ P.lastEarlierNeighbors)]
-        change
-          C d * (C D * A) +
-              (if Fin.last m ∈ S then X + C 1 else 1) * (C D * B) =
-            C (c * D) * weightedIndepPolyOn P.graph S wt'
-        rw [hI]
-        change _ = C (c * D) *
-          (E + (if Fin.last m ∈ S then C (1 / c) * X else 0) * B)
-        by_cases hlast : Fin.last m ∈ S
-        · simp only [hlast, ite_true, map_mul, map_one]
-          linear_combination -C D * hE - X * B * hcoef
-        · simp only [hlast, ite_false, zero_mul, add_zero, map_mul]
-          linear_combination -C D * hE
+        have hd' : C c * C (d / c) = (C d : ℝ[X]) := by
+          rw [← map_mul, mul_div_cancel₀ _ hcpos.ne']
+        have hc' : C c * C (1 / c) = (1 : ℝ[X]) := by
+          rw [← map_mul, mul_div_cancel₀ _ hcpos.ne', map_one]
+        rw [show 1 - d / c = 1 / c by field_simp; dsimp [c]; ring] at hscale
+        rw [P.markedAcyclicSinkShift_succ, hmodel, hmodel, P.weightedIndepPolyOn_last,
+          hcomp, hout, hscale, show wt' (Fin.last m) = 1 / c by simp [wt']]
+        by_cases h : Fin.last m ∈ S
+        · simp only [h, ite_true, map_mul, map_one]
+          linear_combination -C D * A * hd' - C D * B * (1 + X) * hc'
+        · simp only [h, ite_false, map_mul, zero_mul, add_zero]
+          linear_combination -C D * A * hd' - C D * B * hc'
 
 /-- The shifted ordinary acyclic sink polynomial of an ordered chordal graph
 is a positive scalar multiple of a nonnegatively weighted independence

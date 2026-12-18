@@ -190,87 +190,23 @@ theorem snakeCrossCoverEdge_suffix_L_of_isLastChangeIndex
 /-! ### Transporting prefix cross covers -/
 
 /-- A shifted cross cover of the full word restricts to its last-change prefix. -/
-private lemma snakeCrossCoverEdge_takePrefix_succ_shift_forward
+private theorem snakeCrossCoverEdge_takePrefix_succ_shift_forward
     {w : SnakeWord} {last a b : ℕ} (hlast : w.IsLastChangeIndex last) :
     snakeCrossCoverEdge w
         (a + 2 * (w.length - (last + 1)))
         (b + 2 * (w.length - (last + 1))) = true →
       snakeCrossCoverEdge (w.takePrefix (last + 1)) a b = true := by
-  let m := w.length - (last + 1)
-  have hprefix_len : (w.takePrefix (last + 1)).length = last + 1 :=
-    hlast.takePrefix_succ_length
-  have hlast_lt : last < w.length := hlast.index_lt_length
-  change snakeCrossCoverEdge w (a + 2 * m) (b + 2 * m) = true →
-    snakeCrossCoverEdge (w.takePrefix (last + 1)) a b = true
-  intro hcover
-  rw [snakeCrossCoverEdge] at hcover
-  simp only [List.any_eq_true, List.mem_range] at hcover
-  rcases hcover with ⟨idx, hidx, hbool⟩
-  cases hletter : w.getD idx SnakeLetter.L with
-  | L =>
-      simp only [hletter, Bool.and_eq_true, beq_iff_eq] at hbool
-      rcases hbool with ⟨ha, hb⟩
-      have hidx_prefix : idx < last + 1 := by
-        dsimp [m] at ha
-        simp [snakeRowCode] at ha
-        lia
-      have hletter_prefixD :
-          (w.takePrefix (last + 1)).getD idx SnakeLetter.L = SnakeLetter.L := by
-        rwa [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
-      have hletter_prefix? :
-          (w.takePrefix (last + 1))[idx]?.getD SnakeLetter.L = SnakeLetter.L := by
-        simpa [List.getD_eq_getElem?_getD] using hletter_prefixD
-      have ha' :
-          a = snakeRowCode ((w.takePrefix (last + 1)).length - (idx + 1)) := by
-        change a = 2 * ((w.takePrefix (last + 1)).length - (idx + 1))
-        rw [hprefix_len]
-        dsimp [m] at ha
-        simp [snakeRowCode] at ha
-        lia
-      have hb' :
-          b = snakeColCode ((w.takePrefix (last + 1)).length - (idx + 1) + 1) := by
-        change b = 2 * (((w.takePrefix (last + 1)).length - (idx + 1)) + 1) + 1
-        rw [hprefix_len]
-        dsimp [m] at hb
-        simp [snakeColCode] at hb
-        lia
-      rw [snakeCrossCoverEdge]
-      simp only [List.any_eq_true, List.mem_range]
-      refine ⟨idx, ?_, ?_⟩
-      · simpa [hprefix_len] using hidx_prefix
-      · simp [List.getD_eq_getElem?_getD, hletter_prefix?, ha', hb']
-  | R =>
-      simp only [hletter, Bool.and_eq_true, beq_iff_eq] at hbool
-      rcases hbool with ⟨ha, hb⟩
-      have hidx_prefix : idx < last + 1 := by
-        dsimp [m] at ha
-        simp [snakeColCode] at ha
-        lia
-      have hletter_prefixD :
-          (w.takePrefix (last + 1)).getD idx SnakeLetter.L = SnakeLetter.R := by
-        rwa [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
-      have hletter_prefix? :
-          (w.takePrefix (last + 1))[idx]?.getD SnakeLetter.L = SnakeLetter.R := by
-        simpa [List.getD_eq_getElem?_getD] using hletter_prefixD
-      have ha' :
-          a = snakeColCode ((w.takePrefix (last + 1)).length - (idx + 1)) := by
-        change a = 2 * ((w.takePrefix (last + 1)).length - (idx + 1)) + 1
-        rw [hprefix_len]
-        dsimp [m] at ha
-        simp [snakeColCode] at ha
-        lia
-      have hb' :
-          b = snakeRowCode ((w.takePrefix (last + 1)).length - (idx + 1) + 1) := by
-        change b = 2 * (((w.takePrefix (last + 1)).length - (idx + 1)) + 1)
-        rw [hprefix_len]
-        dsimp [m] at hb
-        simp [snakeRowCode] at hb
-        lia
-      rw [snakeCrossCoverEdge]
-      simp only [List.any_eq_true, List.mem_range]
-      refine ⟨idx, ?_, ?_⟩
-      · simpa [hprefix_len] using hidx_prefix
-      · simp [List.getD_eq_getElem?_getD, hletter_prefix?, ha', hb']
+  have hlen := hlast.takePrefix_succ_length
+  have hlt := hlast.index_lt_length
+  simp only [snakeCrossCoverEdge, List.any_eq_true, List.mem_range]
+  rintro ⟨i, hi, h⟩
+  have hip : i < last + 1 := by
+    cases he : w.getD i SnakeLetter.L <;>
+      simp only [he, Bool.and_eq_true, beq_iff_eq, snakeRowCode, snakeColCode] at h <;> lia
+  refine ⟨i, by rwa [hlen], ?_⟩
+  rw [SnakeWord.getD_takePrefix_of_lt hip, hlen]
+  cases he : w.getD i SnakeLetter.L <;>
+    simp only [he, Bool.and_eq_true, beq_iff_eq, snakeRowCode, snakeColCode] at h ⊢ <;> lia
 
 /-- A cross cover of the last-change prefix extends to the shifted full word. -/
 private lemma snakeCrossCoverEdge_takePrefix_succ_shift_reverse

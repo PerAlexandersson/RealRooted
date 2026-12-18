@@ -561,81 +561,41 @@ theorem shiftedJacobiMonic_eval_mul_alpha_add_two_degree_pred_pos (m : ℕ)
     (hx : (shiftedJacobiMonic (m + 1) α β).IsRoot x) :
     0 < (shiftedJacobiMonic m α β).eval x *
       (shiftedJacobiMonic m (α + 2) β).eval x := by
-  let l₀ : ℝ := (-1 : ℝ) ^ m * Ring.choose (m + α + β + m) m
-  let l₂ : ℝ := (-1 : ℝ) ^ m *
-    Ring.choose (m + (α + 2) + β + m) m
+  have hm : 0 ≤ (m : ℝ) := by positivity
   have hp₀ : 0 < Ring.choose (m + α + β + m) m := by
     cases m with
     | zero => simp
     | succ m =>
-        apply Polynomial.ring_choose_pos
-        push_cast
-        linarith
+      apply Polynomial.ring_choose_pos
+      push_cast
+      linarith
   have hp₂ : 0 < Ring.choose (m + (α + 2) + β + m) m :=
     Polynomial.ring_choose_pos (by linarith)
   have hsign : (-1 : ℝ) ^ m ≠ 0 := pow_ne_zero m (by norm_num)
-  have hlprod : 0 < l₀ * l₂ := by
-    calc
-      l₀ * l₂ = (((-1 : ℝ) ^ m) ^ 2) *
-          Ring.choose (m + α + β + m) m *
-          Ring.choose (m + (α + 2) + β + m) m := by
-            simp only [l₀, l₂]
-            ring
-      _ > 0 := by positivity
-  have hrawLow : (shiftedJacobi (m + 1) α β).IsRoot x := by
-    rw [Polynomial.IsRoot.def] at hx ⊢
-    rw [shiftedJacobi_eq_leading_mul_monic (m + 1) hα hβ]
-    simp [hx]
-  have hx_pos :=
-    (shiftedJacobi_isRoot_mem_Ioo (m + 1) hα hβ hrawLow).1
-  have hprev_ne : (shiftedJacobiMonic m α β).eval x ≠ 0 := by
-    intro hzero
-    exact shiftedJacobiMonic_noCommonRoot_succ m hα hβ x
-      (by simpa only [Polynomial.IsRoot.def] using hzero) hx
-  have hraw₀ : shiftedJacobi m α β =
-      C l₀ * shiftedJacobiMonic m α β := by
-    simpa only [l₀] using shiftedJacobi_eq_leading_mul_monic m hα hβ
-  have hraw₂ : shiftedJacobi m (α + 2) β =
-      C l₂ * shiftedJacobiMonic m (α + 2) β := by
-    simpa only [l₂] using
-      shiftedJacobi_eq_leading_mul_monic m (by linarith : -1 < α + 2) hβ
-  have hl₀_ne : l₀ ≠ 0 := mul_ne_zero hsign hp₀.ne'
-  have hraw₀_ne : (shiftedJacobi m α β).eval x ≠ 0 := by
-    rw [hraw₀]
-    simp only [eval_mul, eval_C]
-    exact mul_ne_zero hl₀_ne hprev_ne
+  have hroot : (shiftedJacobi (m + 1) α β).IsRoot x := by
+    rw [shiftedJacobi_eq_leading_mul_monic (m + 1) hα hβ, Polynomial.IsRoot.def]
+    simp [hx.eq_zero]
+  have hxpos := (shiftedJacobi_isRoot_mem_Ioo (m + 1) hα hβ hroot).1
+  have hne : (shiftedJacobi m α β).eval x ≠ 0 := by
+    rw [shiftedJacobi_eq_leading_mul_monic m hα hβ, eval_mul, eval_C]
+    exact mul_ne_zero (mul_ne_zero hsign hp₀.ne')
+      (fun he => shiftedJacobiMonic_noCommonRoot_succ m hα hβ x he hx)
   have hid := congrArg (Polynomial.eval x)
     (Polynomial.shiftedJacobi_alpha_add_two_degree_pred m α β hα)
-  rw [Polynomial.IsRoot.def] at hrawLow
   simp only [eval_add, eval_mul, eval_neg, eval_C, eval_pow, eval_X,
-    hrawLow, mul_zero, zero_add] at hid
-  have hm_nonneg : 0 ≤ (m : ℝ) := by positivity
-  have hA : 0 < ((m : ℝ) + α + β + 2) *
-      (α + β + 2 * (m : ℝ) + 2) := by
-    have hA₁ : 0 < (m : ℝ) + α + β + 2 := by linarith
-    have hA₂ : 0 < α + β + 2 * (m : ℝ) + 2 := by linarith
-    exact mul_pos hA₁ hA₂
-  have hc : 0 < (α + 1) * ((m : ℝ) + α + 1) := by
-    have hα1 : 0 < α + 1 := by linarith
-    have hmα1 : 0 < (m : ℝ) + α + 1 := by linarith
-    exact mul_pos hα1 hmα1
-  have heq : ((m : ℝ) + α + β + 2) *
-      (α + β + 2 * (m : ℝ) + 2) * x ^ 2 *
-        (shiftedJacobi m (α + 2) β).eval x =
-      (α + 1) * ((m : ℝ) + α + 1) *
-        (shiftedJacobi m α β).eval x := by
-    linarith
-  have hrawprod : 0 < (shiftedJacobi m α β).eval x *
-      (shiftedJacobi m (α + 2) β).eval x := by
-    have hxSq : 0 < x ^ 2 := sq_pos_of_pos hx_pos
-    exact mul_pos_of_pos_mul_eq_pos_mul (mul_pos hA hxSq) hc hraw₀_ne heq
-  rw [hraw₀, hraw₂] at hrawprod
-  simp only [eval_mul, eval_C] at hrawprod
-  rw [show l₀ * (shiftedJacobiMonic m α β).eval x *
-      (l₂ * (shiftedJacobiMonic m (α + 2) β).eval x) =
-      (l₀ * l₂) * ((shiftedJacobiMonic m α β).eval x *
-        (shiftedJacobiMonic m (α + 2) β).eval x) by ring] at hrawprod
-  exact pos_of_mul_pos_right hrawprod (le_of_lt hlprod)
+    hroot.eq_zero, mul_zero, zero_add] at hid
+  have hA : 0 < ((m : ℝ) + α + β + 2) * (α + β + 2 * (m : ℝ) + 2) * x ^ 2 :=
+    mul_pos (mul_pos (by linarith) (by linarith)) (sq_pos_of_pos hxpos)
+  have hc : 0 < (α + 1) * ((m : ℝ) + α + 1) := mul_pos (by linarith) (by linarith)
+  have hprod : 0 < (shiftedJacobi m α β).eval x *
+      (shiftedJacobi m (α + 2) β).eval x :=
+    mul_pos_of_pos_mul_eq_pos_mul hA hc hne (by linarith)
+  rw [shiftedJacobi_eq_leading_mul_monic m hα hβ,
+    shiftedJacobi_eq_leading_mul_monic m (by linarith : -1 < α + 2) hβ,
+    eval_mul, eval_C, eval_mul, eval_C, mul_mul_mul_comm] at hprod
+  apply pos_of_mul_pos_right hprod
+  rw [mul_mul_mul_comm, ← sq]
+  positivity
 
 /-- Increasing the first Jacobi parameter by two in the degree-one interlacer
 preserves strict interlacing with the higher-degree polynomial. -/

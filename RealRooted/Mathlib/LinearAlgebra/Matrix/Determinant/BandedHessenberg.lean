@@ -188,77 +188,26 @@ theorem det_bandedLowerHessenberg_add_three {R : Type*} [CommRing R]
   rw [Fin.sum_univ_succAbove _ (Fin.last (n + 2))] at hdet
   simp only [Fin.succAbove_last] at hdet
   rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc] at hdet
-  have hzero :
-      (∑ i : Fin n,
-        (-1 : R) ^ ((Fin.last (n + 2) : ℕ) +
-            (i.castSucc.castSucc.castSucc : ℕ)) *
-          bandedLowerHessenberg d a b x (n + 3) (Fin.last (n + 2))
-            i.castSucc.castSucc.castSucc *
-          ((bandedLowerHessenberg d a b x (n + 3)).submatrix Fin.castSucc
-            i.castSucc.castSucc.castSucc.succAbove).det) = 0 := by
-    apply Finset.sum_eq_zero
-    intro i hi
-    have hil := i.isLt
-    rw [show bandedLowerHessenberg d a b x (n + 3) (Fin.last (n + 2))
-        i.castSucc.castSucc.castSucc = 0 by
-      simp [bandedLowerHessenberg]
-      lia]
-    ring
-  rw [hzero, zero_add] at hdet
-  have hsignLast :
-      (-1 : R) ^ ((Fin.last (n + 2) : ℕ) +
-        (Fin.last (n + 2) : ℕ)) = 1 := by
-    rw [show (Fin.last (n + 2) : ℕ) + (Fin.last (n + 2) : ℕ) =
-        2 * (n + 2) by simp [two_mul], pow_mul]
-    simp
-  have hsignAnte :
-      (-1 : R) ^ ((Fin.last (n + 2) : ℕ) +
-        ((Fin.last n).castSucc.castSucc : ℕ)) = 1 := by
-    rw [show (Fin.last (n + 2) : ℕ) +
-        ((Fin.last n).castSucc.castSucc : ℕ) =
-          2 * (n + 1) by simp [two_mul]; lia, pow_mul]
-    simp
-  have hsignPen :
-      (-1 : R) ^ ((Fin.last (n + 2) : ℕ) +
-        ((Fin.last (n + 1)).castSucc : ℕ)) = -1 := by
-    rw [show (Fin.last (n + 2) : ℕ) +
-        ((Fin.last (n + 1)).castSucc : ℕ) =
-          2 * (n + 1) + 1 by simp [two_mul]; lia, pow_succ, pow_mul]
-    simp
-  have hentryLast :
-      bandedLowerHessenberg d a b x (n + 3) (Fin.last (n + 2))
-        (Fin.last (n + 2)) = d (n + 2) := by
-    simp [bandedLowerHessenberg]
-  have hentryAnte :
-      bandedLowerHessenberg d a b x (n + 3) (Fin.last (n + 2))
-        (Fin.last n).castSucc.castSucc = b (n + 2) := by
-    simp [bandedLowerHessenberg]
-    lia
-  have hentryPen :
-      bandedLowerHessenberg d a b x (n + 3) (Fin.last (n + 2))
-        (Fin.last (n + 1)).castSucc = a (n + 2) := by
-    simp [bandedLowerHessenberg]
-  have hcofactorLast :
-      ((bandedLowerHessenberg d a b x (n + 3)).submatrix
-        Fin.castSucc Fin.castSucc).det =
-          (bandedLowerHessenberg d a b x (n + 2)).det := by
+  have hzero (i : Fin n) : bandedLowerHessenberg d a b x (n + 3) (Fin.last (n + 2))
+      i.castSucc.castSucc.castSucc = 0 := by
+    simp only [bandedLowerHessenberg_apply, Fin.val_last, Fin.val_castSucc]
+    split_ifs <;> first | rfl | lia
+  have hlast : ((bandedLowerHessenberg d a b x (n + 3)).submatrix
+      Fin.castSucc Fin.castSucc).det = (bandedLowerHessenberg d a b x (n + 2)).det := by
     congr 1
-  have hcofactorAnte :
-      ((bandedLowerHessenberg d a b x (n + 3)).submatrix Fin.castSucc
-        (Fin.last n).castSucc.castSucc.succAbove).det =
-          x ^ 2 * (bandedLowerHessenberg d a b x n).det := by
-    change (bandedLowerHessenbergAntepenultimateCofactor d a b x n).det = _
-    exact bandedLowerHessenbergAntepenultimateCofactor_det d a b x n
-  have hcofactorPen :
-      ((bandedLowerHessenberg d a b x (n + 3)).submatrix Fin.castSucc
-        (Fin.last (n + 1)).castSucc.succAbove).det =
-          x * (bandedLowerHessenberg d a b x (n + 1)).det := by
-    change (bandedLowerHessenbergPenultimateCofactor d a b x n).det = _
-    exact bandedLowerHessenbergPenultimateCofactor_det d a b x n
-  rw [hsignLast, hentryLast, hcofactorLast, hsignAnte, hentryAnte,
-    hcofactorAnte, hsignPen, hentryPen, hcofactorPen] at hdet
-  ring_nf at hdet ⊢
-  exact hdet
+  have hante := bandedLowerHessenbergAntepenultimateCofactor_det d a b x n
+  have hpen := bandedLowerHessenbergPenultimateCofactor_det d a b x n
+  unfold bandedLowerHessenbergAntepenultimateCofactor at hante
+  unfold bandedLowerHessenbergPenultimateCofactor at hpen
+  simp only [hzero, mul_zero, zero_mul, Finset.sum_const_zero, zero_add,
+    hlast, hante, hpen, bandedLowerHessenberg_apply, Fin.val_last, Fin.val_castSucc] at hdet
+  have heven (k : ℕ) : (-1 : R) ^ (k + k) = 1 := by rw [← two_mul, pow_mul]; simp
+  rw [show n + 2 + n = n + 1 + (n + 1) by lia,
+    show n + 2 + (n + 1) = n + 1 + (n + 1) + 1 by lia,
+    pow_succ (-1 : R) (n + 1 + (n + 1)), heven, heven] at hdet
+  simp (disch := lia) only [ite_eq_left, ite_eq_right] at hdet
+  rw [hdet]
+  ring
 
 end
 

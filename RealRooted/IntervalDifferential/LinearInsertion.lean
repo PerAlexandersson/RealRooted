@@ -245,16 +245,6 @@ private theorem no_root_between_adjacent {F : ℝ[X]} {n : ℕ}
   have hki' : k.val < i.val + 1 := hki
   lia
 
-private theorem sign_change_of_two_opposite_signs
-    {a b c d : ℝ} (hac : a * c < 0) (hbd : b * d < 0)
-    (hcd : c * d < 0) : a * b < 0 := by
-  have hprod := mul_pos_of_neg_of_neg hac hbd
-  have hfactor : (a * c) * (b * d) = (a * b) * (c * d) := by ring
-  rw [hfactor] at hprod
-  by_contra hnot
-  have hab : 0 ≤ a * b := le_of_not_gt hnot
-  exact (not_le_of_gt hprod) (mul_nonpos_of_nonneg_of_nonpos hab hcd.le)
-
 private theorem sign_change_of_left_opposite_right_same
     {a b c d : ℝ} (hac : a * c < 0) (hbd : 0 < b * d)
     (hcd : 0 < c * d) : a * b < 0 := by
@@ -492,78 +482,48 @@ private theorem splits_nodup_interval_of_root_derivative_signs_natDegree_succ
     (hright : 0 < H.eval 1 * F.eval 1) :
     H.Splits ∧ H.roots.Nodup ∧ ∀ z ∈ H.roots, -1 < z ∧ z < 1 := by
   classical
-  let s : Finset ℝ := F.roots.toFinset
-  have hs : s = F.roots.toFinset := rfl
-  have hcard : s.card = n + 1 := by
-    calc
-      s.card = F.roots.card := Multiset.toFinset_card_of_nodup hnd
-      _ = F.natDegree := splits_iff_card_roots.mp hF
-      _ = n + 1 := hFdegree
+  let s := F.roots.toFinset
+  have hcard : s.card = n + 1 :=
+    (Multiset.toFinset_card_of_nodup hnd).trans ((splits_iff_card_roots.mp hF).trans hFdegree)
   let r := s.orderEmbOfFin hcard
-  have hrmem (i : Fin (n + 1)) : r i ∈ F.roots := by
-    apply Multiset.mem_toFinset.mp
-    rw [← hs]
-    exact Finset.orderEmbOfFin_mem s hcard i
   let grid : Fin (n + 3) → ℝ := Fin.cons (-1) (Fin.snoc r 1)
-  have hgrid : StrictMono grid :=
-    strictMono_root_endpoint_grid hinside s hs hcard
+  have hgrid : StrictMono grid := strictMono_root_endpoint_grid hinside s rfl hcard
   let B := zigzagLinearFactor 0 F
-  have hanchorRoot (i : Fin (n + 1)) :
-      0 < H.eval (r i) * B.eval (r i) := by
-    have hfi := hroot _ (hrmem i)
-    have hq := sq_sub_one_neg_of_mem_Ioo (hinside _ (hrmem i))
-    have hp := mul_pos_of_neg_of_neg hfi hq
-    change 0 < H.eval (r i) * (zigzagLinearFactor 0 F).eval (r i)
-    rw [zigzagLinearFactor_eval_root 0 _ F ((mem_roots hF0).mp (hrmem i))]
-    nlinarith
-  have hanchorLeft : 0 < H.eval (-1) * B.eval (-1) := by
-    change 0 < H.eval (-1) * (zigzagLinearFactor 0 F).eval (-1)
-    rw [zigzagLinearFactor_eval_neg_one]
-    nlinarith [hleft]
-  have hanchorRight : 0 < H.eval 1 * B.eval 1 := by
-    change 0 < H.eval 1 * (zigzagLinearFactor 0 F).eval 1
-    rw [zigzagLinearFactor_eval_one]
-    nlinarith [hright]
   have hanchor (j : Fin (n + 3)) : 0 < H.eval (grid j) * B.eval (grid j) := by
     cases j using Fin.cases with
-    | zero => simpa [grid] using hanchorLeft
+    | zero =>
+      simp only [grid, Fin.cons_zero, B, zigzagLinearFactor_eval_neg_one]
+      nlinarith
     | succ j =>
       cases j using Fin.lastCases with
-      | last => simpa [grid] using hanchorRight
-      | cast i => simpa [grid] using hanchorRoot i
-  have hBsign (i : Fin (n + 2)) :
-      B.eval (grid i.castSucc) * B.eval (grid i.succ) < 0 := by
+      | last =>
+        simp only [grid, Fin.cons_succ, Fin.snoc_last, B, zigzagLinearFactor_eval_one]
+        nlinarith
+      | cast i =>
+        have hi : r i ∈ F.roots := Multiset.mem_toFinset.mp (Finset.orderEmbOfFin_mem s hcard i)
+        simp only [grid, Fin.cons_succ, Fin.snoc_castSucc, B,
+          zigzagLinearFactor_eval_root 0 _ F ((mem_roots hF0).mp hi), mul_left_comm (H.eval _)]
+        exact mul_pos_of_neg_of_neg (sq_sub_one_neg_of_mem_Ioo (hinside _ hi)) (hroot _ hi)
+  have hsign (i : Fin (n + 2)) : H.eval (grid i.castSucc) * H.eval (grid i.succ) < 0 := by
+    apply sign_change_of_two_same_signs (hanchor i.castSucc) (hanchor i.succ)
     cases i using Fin.lastCases with
     | last =>
-      have hidx : (Fin.last (n + 1)).castSucc =
-          (Fin.last n).castSucc.succ := by ext; rfl
+      have hidx : (Fin.last (n + 1)).castSucc = (Fin.last n).castSucc.succ := rfl
       simpa [B, grid, hidx] using
-        linear_eval_mul_neg_at_right hF hF0 hnd hinside s hs hcard 0 (by norm_num)
+        linear_eval_mul_neg_at_right hF hF0 hnd hinside s rfl hcard 0 (by norm_num)
     | cast j =>
       cases j using Fin.cases with
       | zero =>
         simpa [B, grid] using
-          linear_eval_mul_neg_at_left hF hF0 hnd hinside s hs hcard 0
-            (by norm_num)
+          linear_eval_mul_neg_at_left hF hF0 hnd hinside s rfl hcard 0 (by norm_num)
       | succ k =>
-        have hidx1 : k.succ.castSucc.castSucc =
-            k.castSucc.castSucc.succ := by ext; rfl
-        rw [hidx1]
+        rw [show k.succ.castSucc.castSucc = k.castSucc.castSucc.succ from rfl]
         simp only [grid, Fin.cons_succ, Fin.snoc_castSucc]
-        exact linear_eval_mul_neg_at_adjacent hF hF0 hnd hinside s hs hcard 0 k
-  have hsign (i : Fin (n + 2)) :
-      H.eval (grid i.castSucc) * H.eval (grid i.succ) < 0 :=
-    sign_change_of_two_same_signs (hanchor i.castSucc) (hanchor i.succ) (hBsign i)
-  have hHdegree : H.natDegree ≤ n + 2 := by rw [hdegree, hFdegree]
-  have hH0 : H ≠ 0 := by
-    intro hz
-    rw [hz, natDegree_zero, hFdegree] at hdegree
-    lia
+        exact linear_eval_mul_neg_at_adjacent hF hF0 hnd hinside s rfl hcard 0 k
+  have hH0 : H ≠ 0 := ne_zero_of_natDegree_gt (by lia : 0 < H.natDegree)
   obtain ⟨_, hsplit, hnodup, hbounds⟩ :=
-    splits_nodup_roots_of_strict_sign_changes hH0 hHdegree grid hgrid hsign
-  refine ⟨hsplit, hnodup, ?_⟩
-  intro z hz
-  simpa [grid] using hbounds z hz
+    splits_nodup_roots_of_strict_sign_changes hH0 (by lia : H.natDegree ≤ n + 2) grid hgrid hsign
+  exact ⟨hsplit, hnodup, fun z hz => by simpa [grid] using hbounds z hz⟩
 
 /-- The finite-grid form of Appendix C.1's linear insertion criterion. The
 output polynomial can be arbitrary: its signs at the old simple roots and

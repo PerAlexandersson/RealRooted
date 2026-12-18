@@ -63,79 +63,36 @@ theorem MvRealStable.cross_coordinate_ratio_nonpos
     ((F.map (algebraMap ℝ ℂ)).eval w ≠ 0 ∧
       ((G.map (algebraMap ℝ ℂ)).eval w /
         (F.map (algebraMap ℝ ℂ)).eval w).im ≤ 0) := by
-  let F := coordinateRestriction z j p
-  let G := coordinateRestriction z j (MvPolynomial.pderiv i p)
-  have hFpos : 0 < F.eval 0 := by
-    dsimp [F]
-    exact coordinateRestriction_eval_pos_of_aboveRoots j habove 0 (by positivity)
-  have hFne : F ≠ 0 := by
-    intro hzero
-    rw [hzero] at hFpos
-    simp at hFpos
-  have hFsplit : F.Splits := by
-    rcases hstable.orZero.coordinateRestriction_zero_or_splits z j with hzero | hsplits
-    · exact False.elim (hFne hzero)
-    · exact hsplits
-  have hFw : (F.map (algebraMap ℝ ℂ)).eval w ≠ 0 := by
-    change (F.map Complex.ofRealHom).eval w ≠ 0
-    exact eval_complexify_ne_zero_of_splits_of_im_pos hFsplit hFne hw
-  refine ⟨hFw, ?_⟩
-  let η : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
-  let U : ℕ → Fin m → ℂ := fun n k =>
-    if k = j then (z k : ℂ) + w else (z k : ℂ) + (η n : ℂ) * Complex.I
-  let U₀ : Fin m → ℂ := fun k =>
-    if k = j then (z k : ℂ) + w else (z k : ℂ)
-  have hη : Filter.Tendsto (fun n => (η n : ℂ) * Complex.I)
-      Filter.atTop (nhds 0) := by
-    have hη' : Filter.Tendsto η Filter.atTop (nhds 0) := by
-      simpa [η] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    simpa using ((Complex.continuous_ofReal.tendsto 0).comp hη').mul_const Complex.I
-  have hU : Filter.Tendsto U Filter.atTop (nhds U₀) := by
-    rw [tendsto_pi_nhds]
-    intro k
-    by_cases hkj : k = j
-    · simp [U, U₀, hkj]
-    · simpa [U, U₀, hkj] using hη.const_add (z k : ℂ)
-  have hline (Q : MvPolynomial (Fin m) ℝ) :
-      ((coordinateRestriction z j Q).map (algebraMap ℝ ℂ)).eval w =
-        MvPolynomial.eval U₀ (complexifyMv Q) := by
-    simpa only [U₀] using eval_complexify_coordinateRestriction z j Q w
-  have hden : (MvPolynomial.eval U₀ (complexifyMv p)) ≠ 0 := by
-    have hF_eval : (F.map (algebraMap ℝ ℂ)).eval w =
-        MvPolynomial.eval U₀ (complexifyMv p) := by
-      exact hline p
-    rwa [← hF_eval]
-  let R : ℕ → ℝ := fun n =>
-    (MvPolynomial.eval (U n) (MvPolynomial.pderiv i (complexifyMv p)) /
-      MvPolynomial.eval (U n) (complexifyMv p)).im
-  have hR : ∀ n, R n ≤ 0 := by
-    intro n
-    apply hstable.eval_pderiv_div_eval_im_nonpos i (U n)
-    intro k
-    by_cases hkj : k = j
-    · subst k
-      simp [U, hw]
-    · have hηpos : 0 < η n := by
-        dsimp [η]
-        positivity
-      simp only [U, hkj]
-      simpa [Complex.mul_im] using hηpos
-  have hRlim : Filter.Tendsto R Filter.atTop
-      (nhds ((MvPolynomial.eval U₀ (MvPolynomial.pderiv i (complexifyMv p)) /
-        MvPolynomial.eval U₀ (complexifyMv p)).im)) := by
-    simpa only [R] using tendsto_im_eval_div_eval
-      (MvPolynomial.pderiv i (complexifyMv p)) (complexifyMv p) hU hden
-  have hlimit := le_of_tendsto hRlim (Filter.Eventually.of_forall hR)
-  have hF_eval : (F.map (algebraMap ℝ ℂ)).eval w =
-      MvPolynomial.eval U₀ (complexifyMv p) := hline p
-  have hG_eval : (G.map (algebraMap ℝ ℂ)).eval w =
-      MvPolynomial.eval U₀ (MvPolynomial.pderiv i (complexifyMv p)) := by
-    have hpderiv : complexifyMv (MvPolynomial.pderiv i p) =
-        MvPolynomial.pderiv i (complexifyMv p) := by
-      exact (MvPolynomial.pderiv_map).symm
-    rw [← hpderiv]
-    exact hline (MvPolynomial.pderiv i p)
-  rwa [← hG_eval, ← hF_eval] at hlimit
+  dsimp only
+  have hne : coordinateRestriction z j p ≠ 0 := by
+    intro h
+    have := coordinateRestriction_eval_pos_of_aboveRoots j habove 0 le_rfl
+    simp [h] at this
+  have hs := (hstable.orZero.coordinateRestriction_zero_or_splits z j).resolve_left hne
+  have hw' := eval_complexify_ne_zero_of_splits_of_im_pos hs hne hw
+  refine ⟨hw', ?_⟩
+  let u : Fin m → ℂ := fun k => if k = j then (z k : ℂ) + w else (z k : ℂ)
+  have hu : MvPolynomial.eval u (complexifyMv p) ≠ 0 := by
+    rw [← eval_complexify_coordinateRestriction]
+    exact hw'
+  let ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
+  let U : ℕ → Fin m → ℂ := fun n k => u k + (ε n : ℂ) * Complex.I
+  have hε : Filter.Tendsto ε Filter.atTop (nhds 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  have hU : Filter.Tendsto U Filter.atTop (nhds u) := by
+    refine tendsto_pi_nhds.mpr fun k => ?_
+    simpa [U] using
+      (((Complex.continuous_ofReal.tendsto 0).comp hε).mul_const Complex.I).const_add (u k)
+  rw [eval_complexify_coordinateRestriction, eval_complexify_coordinateRestriction,
+    show complexifyMv (MvPolynomial.pderiv i p) = MvPolynomial.pderiv i (complexifyMv p)
+      from MvPolynomial.pderiv_map.symm]
+  refine le_of_tendsto (tendsto_im_eval_div_eval _ _ hU hu) (Filter.Eventually.of_forall ?_)
+  intro n
+  apply hstable.eval_pderiv_div_eval_im_nonpos i (U n)
+  intro k
+  have hk : 0 ≤ (u k).im := by by_cases h : k = j <;> simp [u, h, hw.le]
+  have hpos : 0 < ε n := by unfold ε; positivity
+  simpa [U] using add_pos_of_nonneg_of_pos hk hpos
 
 /-- Every root of the cross-coordinate denominator lies strictly below any
 nonnegative evaluation parameter. -/

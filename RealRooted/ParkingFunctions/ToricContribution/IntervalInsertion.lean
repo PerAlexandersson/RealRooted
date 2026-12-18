@@ -458,79 +458,43 @@ theorem insertionOperator_X_sub_C_data
         r ∈ Set.Ioo (0 : ℝ) 1) ∧
       (∀ r, (insertionOperator a b (X - C u)).IsRoot r →
         (insertionOperator a b (X - C u)).derivative.eval r ≠ 0) := by
-  let f : ℝ[X] := X - C u
-  let F : ℝ[X] := -insertionOperator a b f
-  have hb : 0 < b := by linarith
-  have hfdeg : f.natDegree = 1 := by simp [f]
-  have hFdeg : F.natDegree = 2 := by
-    simpa [F, hfdeg] using
-      natDegree_neg_insertionOperator a b (X_sub_C_ne_zero u) (by simp) hb
-  have hF_ne : F ≠ 0 := by
-    intro hzero
-    simp [hzero] at hFdeg
-  have hF0 : F.eval 0 = a * u := by simp [F, f, insertionOperator, darbouxOperator]
-  have hFu : F.eval u = -u * (1 - u) := by simp [F, f, insertionOperator, darbouxOperator]
-  have hF1 : F.eval 1 = (b - a) * (1 - u) := by
-    simp [F, f, insertionOperator, darbouxOperator]
-    ring
-  have hsign_left : F.eval 0 * F.eval u < 0 := by
-    rw [hF0, hFu]
-    have h0 : 0 < a * u := mul_pos ha hu.1
-    have h1 : 0 < u * (1 - u) := mul_pos hu.1 (sub_pos.mpr hu.2)
-    nlinarith
-  have hsign_right : F.eval u * F.eval 1 < 0 := by
-    rw [hFu, hF1]
-    have h0 : 0 < u * (1 - u) := mul_pos hu.1 (sub_pos.mpr hu.2)
-    have h1 : 0 < (b - a) * (1 - u) := mul_pos hba (sub_pos.mpr hu.2)
-    nlinarith
-  obtain ⟨sL, hsL0, hsLu, hsLroot⟩ :=
-    exists_isRoot_between_of_eval_mul_neg hu.1 hsign_left
-  obtain ⟨sR, hsuR, hsR1, hsRroot⟩ :=
-    exists_isRoot_between_of_eval_mul_neg hu.2 hsign_right
-  have hsLR : sL < sR := lt_trans hsLu hsuR
-  have hsub : (↑[sL, sR] : Multiset ℝ) ≤ F.roots := by
-    rw [Multiset.le_iff_subset (by simp [ne_of_lt hsLR])]
+  let F := insertionOperator a b (X - C u)
+  have hd : F.natDegree = 2 := by
+    simpa [F] using natDegree_neg_insertionOperator a b (X_sub_C_ne_zero u) (by simp)
+      (by linarith)
+  have hne : F ≠ 0 := ne_zero_of_natDegree_gt (by lia : 0 < F.natDegree)
+  have h0 : F.eval 0 < 0 := by
+    simpa [F, insertionOperator, darbouxOperator] using
+      mul_neg_of_pos_of_neg ha (neg_neg_of_pos hu.1)
+  have hu' : 0 < F.eval u := by
+    simpa [F, insertionOperator, darbouxOperator] using mul_pos hu.1 (sub_pos.mpr hu.2)
+  have h1 : F.eval 1 < 0 := by
+    simpa [F, insertionOperator_eval_one] using
+      mul_neg_of_neg_of_pos (sub_neg.mpr (sub_pos.mp hba)) (sub_pos.mpr hu.2)
+  obtain ⟨x, hx, hxu, hxr⟩ :=
+    exists_isRoot_between_of_eval_mul_neg hu.1 (mul_neg_of_neg_of_pos h0 hu')
+  obtain ⟨y, huy, hy, hyr⟩ :=
+    exists_isRoot_between_of_eval_mul_neg hu.2 (mul_neg_of_pos_of_neg hu' h1)
+  have hnd : (↑[x, y] : Multiset ℝ).Nodup := by simp [(hxu.trans huy).ne]
+  have heq : F.roots = (↑[x, y] : Multiset ℝ) := by
+    symm
+    apply Multiset.eq_of_le_of_card_le _ (by simpa [hd] using card_roots' F)
+    rw [Multiset.le_iff_subset hnd]
     intro r hr
-    have : r = sL ∨ r = sR := by simpa using Multiset.mem_coe.mp hr
-    rcases this with rfl | rfl
-    · exact (mem_roots hF_ne).mpr hsLroot
-    · exact (mem_roots hF_ne).mpr hsRroot
-  have hcard : F.roots.card = 2 := by
-    apply le_antisymm
-    · simpa [hFdeg] using card_roots' F
-    · simpa using Multiset.card_le_card hsub
-  have hF_splits : F.Splits := by
-    apply Polynomial.splits_iff_card_roots.mpr
-    simpa [hFdeg] using hcard
-  have heq : (↑[sL, sR] : Multiset ℝ) = F.roots :=
-    Multiset.eq_of_le_of_card_le hsub (by simp [hcard])
-  have hMdeg : (insertionOperator a b f).natDegree = 2 := by simpa [F] using hFdeg
-  have hMsplits : (insertionOperator a b f).Splits := by simpa [F] using hF_splits
-  have hMroots :
-      ∀ r ∈ (insertionOperator a b f).roots, r ∈ Set.Ioo (0 : ℝ) 1 := by
-    intro r hr
-    have hrF : r ∈ F.roots := by simpa [F] using hr
-    rw [← heq] at hrF
-    have hr_eq : r = sL ∨ r = sR := by simpa using hrF
-    rcases hr_eq with rfl | rfl
-    · exact ⟨hsL0, lt_trans hsLu hu.2⟩
-    · exact ⟨lt_trans hu.1 hsuR, hsR1⟩
-  have hMsimple :
-      ∀ r, (insertionOperator a b f).IsRoot r →
-        (insertionOperator a b f).derivative.eval r ≠ 0 := by
-    intro r hr
-    have hrF : F.IsRoot r := by simpa [F, IsRoot.def] using hr
-    have hmultF : F.rootMultiplicity r = 1 := by
-      rw [← count_roots, ← heq]
-      have hrmem : r = sL ∨ r = sR := by
-        have : r ∈ F.roots := (mem_roots hF_ne).mpr hrF
-        rw [← heq] at this
-        simpa using this
-      rcases hrmem with rfl | rfl <;> simp [ne_of_lt hsLR]
-    have hderF := eval_derivative_ne_zero_of_rootMultiplicity_eq_one hrF hmultF
-    simpa [F] using neg_ne_zero.mpr hderF
-  dsimp [f] at hMdeg hMsplits hMroots hMsimple
-  exact ⟨hMdeg, hMsplits, hMroots, hMsimple⟩
+    apply (mem_roots hne).mpr
+    rcases (show r = x ∨ r = y by simpa using hr) with rfl | rfl
+    · exact hxr
+    · exact hyr
+  refine ⟨hd, splits_iff_card_roots.mpr (by rw [heq, hd]; simp), ?_, ?_⟩
+  · intro r hr
+    rw [heq] at hr
+    rcases (show r = x ∨ r = y by simpa using hr) with rfl | rfl
+    · exact ⟨hx, hxu.trans hu.2⟩
+    · exact ⟨hu.1.trans huy, hy⟩
+  · intro r hr
+    apply eval_derivative_ne_zero_of_rootMultiplicity_eq_one hr
+    rw [← count_roots]
+    exact Multiset.count_eq_one_of_mem (heq.symm ▸ hnd) ((mem_roots hne).mpr hr)
 
 theorem insertionOperator_C_mul_X_sub_C_data
     (a b k u : ℝ) (hk : k ≠ 0) (hu : u ∈ Set.Ioo (0 : ℝ) 1)
