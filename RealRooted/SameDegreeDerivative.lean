@@ -20,6 +20,21 @@ open Polynomial
 
 namespace RealRooted
 
+/-- Every derivative root lies between two roots of the split polynomial. -/
+private theorem derivative_root_bounds {p : ℝ[X]} (hp : p.Splits) (hdeg : 2 ≤ p.natDegree)
+    {s : ℝ} (hs : s ∈ p.derivative.roots) :
+    (∃ a ∈ p.roots, a ≤ s) ∧ (∃ b ∈ p.roots, s ≤ b) := by
+  obtain ⟨_, _, _, rs, ss, hrs_sorted, _, hrs_eq, hss_eq, hint⟩ :=
+    derivative_interlaces_of_natDegree_ne_zero hp (by lia)
+  have hlen : rs.length = p.natDegree := by
+    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hp]
+  have hs' : s ∈ ss := Multiset.mem_coe.mp (by rwa [hss_eq])
+  obtain ⟨a, rs, rfl⟩ := List.exists_cons_of_ne_nil (show rs ≠ [] by grind)
+  rw [← hrs_eq]
+  exact ⟨⟨a, by simp, listInterlaces_all_ge ss rs a hint s hs'⟩,
+    ⟨_, Multiset.mem_coe.mpr (List.getLast_mem (by simp)),
+      listInterlaces_all_le_getLast (by simp) hrs_sorted hint s hs'⟩⟩
+
 /-- If all roots of a split polynomial of degree at least two are bounded below
 by `c`, then all roots of its derivative are bounded below by `c`.
 
@@ -30,27 +45,9 @@ theorem le_roots_derivative_of_le_roots {p : ℝ[X]} {c : ℝ}
     (hp : p.Splits) (hdeg : 2 ≤ p.natDegree)
     (h : ∀ r ∈ p.roots, c ≤ r) :
     ∀ r ∈ p.derivative.roots, c ≤ r := by
-  obtain ⟨_, _, _, rs, ss, _, _, hrs_eq, hss_eq, hint⟩ :=
-    derivative_interlaces_of_natDegree_ne_zero hp (by lia)
   intro s hs
-  have hs_ss : s ∈ ss := Multiset.mem_coe.mp (by simp_all)
-  have hrs_ne : rs ≠ [] := by
-    rintro rfl
-    have hcard : p.roots.card = p.natDegree := Polynomial.splits_iff_card_roots.mp hp
-    have : (0 : ℕ) = p.roots.card := by
-      rw [← hrs_eq]
-      simp
-    simp_all
-  obtain ⟨r0, rs', rfl⟩ : ∃ r0 rs', rs = r0 :: rs' := by
-    cases rs with
-    | nil => simp_all
-    | cons r0 rs' => simp
-  have hr0_mem : r0 ∈ p.roots := by
-    rw [← hrs_eq]
-    simp
-  have hc_r0 : c ≤ r0 := h r0 hr0_mem
-  have hr0_le : r0 ≤ s := listInterlaces_all_ge ss rs' r0 hint s hs_ss
-  linarith
+  obtain ⟨a, ha, has⟩ := (derivative_root_bounds hp hdeg hs).1
+  exact (h a ha).trans has
 
 /-- If all roots of a split polynomial of degree at least two are bounded above
 by `c`, then all roots of its derivative are bounded above by `c`.
@@ -83,27 +80,9 @@ theorem lt_roots_derivative_of_lt_roots {p : ℝ[X]} {u : ℝ}
     (hp : p.Splits) (hdeg : 2 ≤ p.natDegree)
     (h : ∀ r ∈ p.roots, u < r) :
     ∀ r ∈ p.derivative.roots, u < r := by
-  obtain ⟨_, _, _, rs, ss, _, _, hrs_eq, hss_eq, hint⟩ :=
-    derivative_interlaces_of_natDegree_ne_zero hp (by lia)
   intro s hs
-  have hs_ss : s ∈ ss := Multiset.mem_coe.mp (by simp_all)
-  have hrs_ne : rs ≠ [] := by
-    rintro rfl
-    have hcard : p.roots.card = p.natDegree := Polynomial.splits_iff_card_roots.mp hp
-    have : (0 : ℕ) = p.roots.card := by
-      rw [← hrs_eq]
-      simp
-    simp_all
-  obtain ⟨r0, rs', rfl⟩ : ∃ r0 rs', rs = r0 :: rs' := by
-    cases rs with
-    | nil => simp_all
-    | cons r0 rs' => simp
-  have hr0_mem : r0 ∈ p.roots := by
-    rw [← hrs_eq]
-    simp
-  have hu_r0 : u < r0 := h r0 hr0_mem
-  have hr0_le : r0 ≤ s := listInterlaces_all_ge ss rs' r0 hint s hs_ss
-  linarith
+  obtain ⟨a, ha, has⟩ := (derivative_root_bounds hp hdeg hs).1
+  exact (h a ha).trans_le has
 
 /-- Strict upper bound: if every root of a split polynomial of degree at least
 two is less than `v`, then every root of its derivative is less than `v`. -/
@@ -111,25 +90,9 @@ theorem roots_derivative_lt_of_roots_lt {p : ℝ[X]} {v : ℝ}
     (hp : p.Splits) (hdeg : 2 ≤ p.natDegree)
     (h : ∀ r ∈ p.roots, r < v) :
     ∀ r ∈ p.derivative.roots, r < v := by
-  obtain ⟨_, _, _, rs, ss, hrs_sorted, _, hrs_eq, hss_eq, hint⟩ :=
-    derivative_interlaces_of_natDegree_ne_zero hp (by lia)
   intro s hs
-  have hs_ss : s ∈ ss := Multiset.mem_coe.mp (by simp_all)
-  have hrs_ne : rs ≠ [] := by
-    rintro rfl
-    have hcard : p.roots.card = p.natDegree := Polynomial.splits_iff_card_roots.mp hp
-    have : (0 : ℕ) = p.roots.card := by
-      rw [← hrs_eq]
-      simp
-    simp_all
-  have hlast_mem : rs.getLast hrs_ne ∈ rs := List.getLast_mem hrs_ne
-  have hlast_root : rs.getLast hrs_ne ∈ p.roots := by
-    rw [← hrs_eq]
-    simp
-  have hlt : rs.getLast hrs_ne < v := h _ hlast_root
-  have hle : s ≤ rs.getLast hrs_ne :=
-    listInterlaces_all_le_getLast hrs_ne hrs_sorted hint s hs_ss
-  linarith
+  obtain ⟨b, hb, hsb⟩ := (derivative_root_bounds hp hdeg hs).2
+  exact hsb.trans_lt (h b hb)
 
 /-- Derivative root open-interval preservation. -/
 theorem roots_derivative_mem_Ioo_of_roots_mem_Ioo {p : ℝ[X]} {u v : ℝ}

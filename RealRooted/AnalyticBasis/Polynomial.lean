@@ -125,129 +125,25 @@ private theorem infiniteWronskian_polyBasis_transpose_apply {n : ℕ}
       if h : r < n then (r.factorial : ℝ) * A m ⟨r, h⟩ else 0 := by
   simp [infiniteWronskian_apply, iteratedDeriv_polyBasis_zero]
 
-/-- Polynomial-basis initial minor expansion (finite-sum form): for
-`p_m(x) = ∑_{k < n} A_{m, k} x^k`, the initial minor expands over `boundedYoungDiagrams j (n - j)`
-with coefficients `A[j, μ]`. -/
-theorem initialMinor_polyBasis_eq_sum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ)
-    (j i : ℕ) (hji : j ≤ i) (hin : i ≤ n) :
+/-- Expand a consecutive block of basis polynomials at arbitrary nodes. -/
+private theorem det_polyBasis_eq_sum {n j i : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (y : Fin j → ℝ) (hji : j ≤ i) (hin : i ≤ n) :
     let p : Fin n → ℝ → ℝ := fun m z ↦ ∑ k : Fin n, A m k * z ^ k.1
-    initialMinor (collocationMatrix p x) j i hji hin =
-      vandermondeDet (initialNodes x j i hji hin) *
-        ∑ μ ∈ (boundedYoungDiagrams j (n - j)).attach,
-          finitePartitionMinor A j j le_rfl (hji.trans hin) μ.1
-            (rowLen_add_le_of_mem_boundedYoungDiagrams (hji.trans hin) μ.2) *
-            schurEval μ.1 (initialNodes x j i hji hin) := by
-  intro p
-  have hjn : j ≤ n := hji.trans hin
-  have hExp := (det_collocationMatrix_hasSum_of_hasSum (leadingNodes p j hjn)
-    (initialNodes x j i hji hin) 0
-    (fun m r ↦ by
-      simpa only [sub_zero, leadingNodes_apply] using (hasSum_polyBasis A _ _).1)
-    (fun m r ↦ by
-      simpa only [sub_zero, leadingNodes_apply] using (hasSum_polyBasis A _ _).2)).1
-  simp only [sub_zero, ← initialMinor_collocationMatrix] at hExp
-  have hW_eq : ∀ μ : YoungDiagram,
-      infinitePartitionMinor (infiniteWronskianAt (leadingNodes p j hjn) 0)ᵀ
-        j j le_rfl le_rfl μ =
-      infinitePartitionMinor (infiniteWronskian p)ᵀ j j le_rfl hjn μ := by
-    intro μ
-    rw [infinitePartitionMinor_def, infinitePartitionMinor_def]
-    congr 1
-  simp_rw [hW_eq] at hExp
-  have hvanish : ∀ μ ∉ boundedYoungDiagrams j (n - j),
-      vandermondeDet (initialNodes x j i hji hin) *
-        ((partitionFactorialProd j μ : ℝ)⁻¹ *
-          infinitePartitionMinor (infiniteWronskian p)ᵀ j j le_rfl hjn μ *
-          schurEval μ (initialNodes x j i hji hin)) = 0 := by
-    intro μ hμ
-    rw [mem_boundedYoungDiagrams_iff, not_and_or, not_le, not_le] at hμ
-    rcases hμ with hcol | hrow
-    · simp [schurEval_eq_zero_of_lt_colLen hcol]
-    · by_cases hj0 : j = 0
-      · subst hj0
-        have hcol0 : 0 < μ.colLen 0 := by
-          have hn0 : 0 < μ.rowLen 0 := by lia
-          exact YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr hn0)
-        simp [schurEval_eq_zero_of_lt_colLen hcol0]
-      · have hpos : 0 < j := Nat.pos_of_ne_zero hj0
-        have hcols0 : ∀ r : Fin n, ∀ k : ℕ, n ≤ k → (infiniteWronskian p)ᵀ r k = 0 := by
-          intro r k hk
-          rw [infiniteWronskian_polyBasis_transpose_apply, dite_eq_right (not_lt.mpr hk)]
-        rw [infinitePartitionMinor_eq_zero_of_cols_zero hcols0 hpos le_rfl hjn (by lia)]
-        simp
-  have hsum_fin := hExp.tsum_eq.symm
-  rw [tsum_eq_sum hvanish, ← Finset.mul_sum] at hsum_fin
-  rw [hsum_fin]
-  congr 1
-  rw [← Finset.sum_attach (boundedYoungDiagrams j (n - j))]
-  refine Finset.sum_congr rfl fun μ _ ↦ ?_
-  have hμb := rowLen_add_le_of_mem_boundedYoungDiagrams hjn μ.2
-  have hBA : ∀ r c : Fin n, (infiniteWronskian p)ᵀ r c.1 =
-      (A * Matrix.diagonal fun d : Fin n ↦ (d.1.factorial : ℝ)) r c := by
-    intro r c
-    rw [infiniteWronskian_polyBasis_transpose_apply, dite_eq_left c.isLt, Matrix.mul_diagonal]
-    simp [mul_comm]
-  rw [infinitePartitionMinor_eq_finitePartitionMinor hBA j j le_rfl hjn μ.1 hμb,
-    finitePartitionMinor_mul_diagonal_factorial, ← mul_assoc,
-    inv_mul_cancel₀ (partitionFactorialProd_cast_ne_zero j μ.1), one_mul]
-
-/-- Polynomial-basis initial minor expansion (`tsum` form over `partitionsBounded (n - j)`). -/
-theorem initialMinor_polyBasis_eq_tsum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ)
-    (j i : ℕ) (hji : j ≤ i) (hin : i ≤ n) :
-    let p : Fin n → ℝ → ℝ := fun m z ↦ ∑ k : Fin n, A m k * z ^ k.1
-    initialMinor (collocationMatrix p x) j i hji hin =
-      vandermondeDet (initialNodes x j i hji hin) *
-        ∑' μ : partitionsBounded (n - j),
-          finitePartitionMinor A j j le_rfl (hji.trans hin) μ.1
-            (by have h : μ.1.rowLen 0 ≤ n - j := μ.2; lia) *
-            schurEval μ.1 (initialNodes x j i hji hin) := by
-  classical
-  intro p
-  have hjn : j ≤ n := hji.trans hin
-  rw [initialMinor_polyBasis_eq_sum A x j i hji hin]
-  congr 1
-  let s : Finset (partitionsBounded (n - j)) :=
-    (boundedYoungDiagrams j (n - j)).attach.map
-      { toFun := fun μ ↦ ⟨μ.1, ((mem_boundedYoungDiagrams_iff j (n - j) μ.1).mp μ.2).2⟩
-        inj' := fun _ _ h ↦ Subtype.ext (congrArg (fun z : partitionsBounded (n - j) ↦ z.1) h) }
-  symm
-  rw [tsum_eq_sum (s := s)]
-  · rw [Finset.sum_map]
-    rfl
-  · intro μ hμ
-    have hnot : ¬ (μ.1.colLen 0 ≤ j ∧ μ.1.rowLen 0 ≤ n - j) := by
-      intro ⟨hc, hr⟩
-      apply hμ
-      simp only [s, Finset.mem_map, Finset.mem_attach, true_and]
-      exact ⟨⟨μ.1, (mem_boundedYoungDiagrams_iff j (n - j) μ.1).mpr ⟨hc, hr⟩⟩, rfl⟩
-    rw [not_and_or, not_le, not_le] at hnot
-    rcases hnot with hcol | hrow
-    · simp [schurEval_eq_zero_of_lt_colLen hcol]
-    · have hmem : μ.1.rowLen 0 ≤ n - j := μ.2
-      lia
-
-/-- Polynomial-basis transpose initial minor expansion (finite-sum form): for
-`p_m(x) = ∑_{k < n} A_{m, k} x^k`, the transpose initial minor expands over
-`boundedYoungDiagrams j (n - j)` with coefficients `A[i, μ]` and Schur polynomials at the leading
-nodes `(x_1, …, x_j)`. -/
-theorem initialTransposeMinor_polyBasis_eq_sum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (x : Fin n → ℝ) (j i : ℕ) (hji : j ≤ i) (hin : i ≤ n) :
-    let p : Fin n → ℝ → ℝ := fun m z ↦ ∑ k : Fin n, A m k * z ^ k.1
-    initialTransposeMinor (collocationMatrix p x) j i hji hin =
-      vandermondeDet (leadingNodes x j (hji.trans hin)) *
+    (collocationMatrix (initialNodes p j i hji hin) y).det =
+      vandermondeDet y *
         ∑ μ ∈ (boundedYoungDiagrams j (n - j)).attach,
           finitePartitionMinor A j i hji hin μ.1
             (rowLen_add_le_of_mem_boundedYoungDiagrams (hji.trans hin) μ.2) *
-            schurEval μ.1 (leadingNodes x j (hji.trans hin)) := by
+            schurEval μ.1 y := by
   intro p
   have hjn : j ≤ n := hji.trans hin
   have hExp := (det_collocationMatrix_hasSum_of_hasSum (initialNodes p j i hji hin)
-    (leadingNodes x j hjn) 0
+    y 0
     (fun m r ↦ by
       simpa only [sub_zero, initialNodes_apply] using (hasSum_polyBasis A _ _).1)
     (fun m r ↦ by
       simpa only [sub_zero, initialNodes_apply] using (hasSum_polyBasis A _ _).2)).1
-  simp only [sub_zero, ← initialTransposeMinor_collocationMatrix] at hExp
+  simp only [sub_zero] at hExp
   have hW_eq : ∀ μ : YoungDiagram,
       infinitePartitionMinor (infiniteWronskianAt (initialNodes p j i hji hin) 0)ᵀ
         j j le_rfl le_rfl μ =
@@ -259,10 +155,10 @@ theorem initialTransposeMinor_polyBasis_eq_sum {n : ℕ} (A : Matrix (Fin n) (Fi
     simp [p, initialNodes_apply, initialRowEmb_apply]
   simp_rw [hW_eq] at hExp
   have hvanish : ∀ μ ∉ boundedYoungDiagrams j (n - j),
-      vandermondeDet (leadingNodes x j hjn) *
+      vandermondeDet y *
         ((partitionFactorialProd j μ : ℝ)⁻¹ *
           infinitePartitionMinor (infiniteWronskian p)ᵀ j i hji hin μ *
-          schurEval μ (leadingNodes x j hjn)) = 0 := by
+          schurEval μ y) = 0 := by
     intro μ hμ
     rw [mem_boundedYoungDiagrams_iff, not_and_or, not_le, not_le] at hμ
     rcases hμ with hcol | hrow
@@ -295,6 +191,76 @@ theorem initialTransposeMinor_polyBasis_eq_sum {n : ℕ} (A : Matrix (Fin n) (Fi
     finitePartitionMinor_mul_diagonal_factorial, ← mul_assoc,
     inv_mul_cancel₀ (partitionFactorialProd_cast_ne_zero j μ.1), one_mul]
 
+/-- Schur evaluations vanish outside the height bound in the width-bounded sum. -/
+private theorem sum_schurEval_eq_tsum {j c : ℕ} (y : Fin j → ℝ)
+    (f : partitionsBounded c → ℝ) :
+    (∑ μ ∈ (boundedYoungDiagrams j c).attach,
+      f ⟨μ.1, ((mem_boundedYoungDiagrams_iff j c μ.1).mp μ.2).2⟩ * schurEval μ.1 y) =
+      ∑' μ : partitionsBounded c, f μ * schurEval μ.1 y := by
+  classical
+  let s : Finset (partitionsBounded c) :=
+    (boundedYoungDiagrams j c).attach.map
+      { toFun := fun μ : ↥(boundedYoungDiagrams j c) ↦
+          ⟨μ.1, ((mem_boundedYoungDiagrams_iff j c μ.1).mp μ.2).2⟩
+        inj' := fun _ _ h ↦ Subtype.ext (congrArg (fun z : partitionsBounded c ↦ z.1) h) }
+  symm
+  rw [tsum_eq_sum (s := s)]
+  · rw [Finset.sum_map]
+    rfl
+  · intro μ hμ
+    have hcol : j < μ.1.colLen 0 := by
+      by_contra! hc
+      apply hμ
+      simp only [s, Finset.mem_map, Finset.mem_attach, true_and]
+      exact ⟨⟨μ.1, (mem_boundedYoungDiagrams_iff j c μ.1).mpr ⟨hc, μ.2⟩⟩, rfl⟩
+    simp [schurEval_eq_zero_of_lt_colLen hcol]
+
+/-- Polynomial-basis initial minor expansion (finite-sum form): for
+`p_m(x) = ∑_{k < n} A_{m, k} x^k`, the initial minor expands over `boundedYoungDiagrams j (n - j)`
+with coefficients `A[j, μ]`. -/
+theorem initialMinor_polyBasis_eq_sum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ)
+    (j i : ℕ) (hji : j ≤ i) (hin : i ≤ n) :
+    let p : Fin n → ℝ → ℝ := fun m z ↦ ∑ k : Fin n, A m k * z ^ k.1
+    initialMinor (collocationMatrix p x) j i hji hin =
+      vandermondeDet (initialNodes x j i hji hin) *
+        ∑ μ ∈ (boundedYoungDiagrams j (n - j)).attach,
+          finitePartitionMinor A j j le_rfl (hji.trans hin) μ.1
+            (rowLen_add_le_of_mem_boundedYoungDiagrams (hji.trans hin) μ.2) *
+            schurEval μ.1 (initialNodes x j i hji hin) := by
+  intro p
+  rw [initialMinor_collocationMatrix, ← initialNodes_self p]
+  exact det_polyBasis_eq_sum A _ le_rfl (hji.trans hin)
+
+/-- Polynomial-basis initial minor expansion (`tsum` form over `partitionsBounded (n - j)`). -/
+theorem initialMinor_polyBasis_eq_tsum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ)
+    (j i : ℕ) (hji : j ≤ i) (hin : i ≤ n) :
+    let p : Fin n → ℝ → ℝ := fun m z ↦ ∑ k : Fin n, A m k * z ^ k.1
+    initialMinor (collocationMatrix p x) j i hji hin =
+      vandermondeDet (initialNodes x j i hji hin) *
+        ∑' μ : partitionsBounded (n - j),
+          finitePartitionMinor A j j le_rfl (hji.trans hin) μ.1
+            (by have h : μ.1.rowLen 0 ≤ n - j := μ.2; lia) *
+            schurEval μ.1 (initialNodes x j i hji hin) := by
+  intro p
+  rw [initialMinor_polyBasis_eq_sum A x j i hji hin, ← sum_schurEval_eq_tsum]
+
+/-- Polynomial-basis transpose initial minor expansion (finite-sum form): for
+`p_m(x) = ∑_{k < n} A_{m, k} x^k`, the transpose initial minor expands over
+`boundedYoungDiagrams j (n - j)` with coefficients `A[i, μ]` and Schur polynomials at the leading
+nodes `(x_1, …, x_j)`. -/
+theorem initialTransposeMinor_polyBasis_eq_sum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (x : Fin n → ℝ) (j i : ℕ) (hji : j ≤ i) (hin : i ≤ n) :
+    let p : Fin n → ℝ → ℝ := fun m z ↦ ∑ k : Fin n, A m k * z ^ k.1
+    initialTransposeMinor (collocationMatrix p x) j i hji hin =
+      vandermondeDet (leadingNodes x j (hji.trans hin)) *
+        ∑ μ ∈ (boundedYoungDiagrams j (n - j)).attach,
+          finitePartitionMinor A j i hji hin μ.1
+            (rowLen_add_le_of_mem_boundedYoungDiagrams (hji.trans hin) μ.2) *
+            schurEval μ.1 (leadingNodes x j (hji.trans hin)) := by
+  intro p
+  rw [initialTransposeMinor_collocationMatrix]
+  exact det_polyBasis_eq_sum A _ hji hin
+
 /-- Polynomial-basis transpose initial minor expansion (`tsum` form over
 `partitionsBounded (n - j)`). -/
 theorem initialTransposeMinor_polyBasis_eq_tsum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
@@ -306,29 +272,7 @@ theorem initialTransposeMinor_polyBasis_eq_tsum {n : ℕ} (A : Matrix (Fin n) (F
           finitePartitionMinor A j i hji hin μ.1
             (by have h : μ.1.rowLen 0 ≤ n - j := μ.2; lia) *
             schurEval μ.1 (leadingNodes x j (hji.trans hin)) := by
-  classical
   intro p
-  have hjn : j ≤ n := hji.trans hin
-  rw [initialTransposeMinor_polyBasis_eq_sum A x j i hji hin]
-  congr 1
-  let s : Finset (partitionsBounded (n - j)) :=
-    (boundedYoungDiagrams j (n - j)).attach.map
-      { toFun := fun μ ↦ ⟨μ.1, ((mem_boundedYoungDiagrams_iff j (n - j) μ.1).mp μ.2).2⟩
-        inj' := fun _ _ h ↦ Subtype.ext (congrArg (fun z : partitionsBounded (n - j) ↦ z.1) h) }
-  symm
-  rw [tsum_eq_sum (s := s)]
-  · rw [Finset.sum_map]
-    rfl
-  · intro μ hμ
-    have hnot : ¬ (μ.1.colLen 0 ≤ j ∧ μ.1.rowLen 0 ≤ n - j) := by
-      intro ⟨hc, hr⟩
-      apply hμ
-      simp only [s, Finset.mem_map, Finset.mem_attach, true_and]
-      exact ⟨⟨μ.1, (mem_boundedYoungDiagrams_iff j (n - j) μ.1).mpr ⟨hc, hr⟩⟩, rfl⟩
-    rw [not_and_or, not_le, not_le] at hnot
-    rcases hnot with hcol | hrow
-    · simp [schurEval_eq_zero_of_lt_colLen hcol]
-    · have hmem : μ.1.rowLen 0 ≤ n - j := μ.2
-      lia
+  rw [initialTransposeMinor_polyBasis_eq_sum A x j i hji hin, ← sum_schurEval_eq_tsum]
 
 end RealRooted.AnalyticBasis

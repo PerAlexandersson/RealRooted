@@ -206,17 +206,18 @@ theorem sum_antidiagonal_shift {A : Type*} [AddCommMonoid A] (F : ℕ → ℕ �
     congr 1 <;> lia
   · exact sum_eq_zero (fun a ha ↦ by rw [mem_range] at ha; rw [ite_eq_right (by lia)])
 
-variable {A : Type*} [CommRing A]
+section
 
-/-- The specialization `s ↦ sz` of a power series with coefficients in `A[s]`. -/
-def diagonal (f : PowerSeries (Polynomial A)) : PowerSeries (Polynomial A) :=
-  mk fun n ↦ ∑ p ∈ antidiagonal n, Polynomial.monomial p.2 ((coeff p.1 f).coeff p.2)
+variable {A : Type*} [CommSemiring A]
 
-/-- The coefficient of the diagonal specialization shifts the length by the parameter degree. -/
-theorem coeff_diagonal (f : PowerSeries (Polynomial A)) (n k : ℕ) :
-    (coeff n (diagonal f)).coeff k = if k ≤ n then (coeff (n - k) f).coeff k else 0 := by
-  classical
-  rw [diagonal, coeff_mk, Polynomial.finsetSum_coeff]
+/-- Substitute `s ↦ sz` in a series in `z` with coefficients in `A⟦s⟧`. -/
+def seriesDiagonal (f : PowerSeries (PowerSeries A)) : PowerSeries (Polynomial A) :=
+  mk fun n ↦ ∑ p ∈ antidiagonal n, Polynomial.monomial p.2 (coeff p.2 (coeff p.1 f))
+
+/-- The degree in the inner variable shifts the outer coefficient index. -/
+theorem coeff_seriesDiagonal (f : PowerSeries (PowerSeries A)) (n k : ℕ) :
+    (coeff n (seriesDiagonal f)).coeff k = if k ≤ n then coeff k (coeff (n - k) f) else 0 := by
+  rw [seriesDiagonal, coeff_mk, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_monomial, Finsupp.single_apply]
   split_ifs with h
   · rw [sum_eq_single (n - k, k)]
@@ -231,92 +232,123 @@ theorem coeff_diagonal (f : PowerSeries (Polynomial A)) (n k : ℕ) :
     rw [HasAntidiagonal.mem_antidiagonal] at hab
     rw [ite_eq_right (by lia)]
 
-private lemma diagonal_add (f g : PowerSeries (Polynomial A)) :
-    diagonal (f + g) = diagonal f + diagonal g := by
+/-- The substitution preserves sums. -/
+private lemma seriesDiagonal_add (f g : PowerSeries (PowerSeries A)) :
+    seriesDiagonal (f + g) = seriesDiagonal f + seriesDiagonal g := by
   ext n k
-  simp only [map_add, Polynomial.coeff_add, coeff_diagonal]
+  simp only [map_add, Polynomial.coeff_add, coeff_seriesDiagonal]
   split_ifs <;> simp
 
-private lemma diagonal_mul (f g : PowerSeries (Polynomial A)) :
-    diagonal (f * g) = diagonal f * diagonal g := by
-  classical
+/-- The antidiagonal shift identifies the two convolution products. -/
+private lemma seriesDiagonal_mul (f g : PowerSeries (PowerSeries A)) :
+    seriesDiagonal (f * g) = seriesDiagonal f * seriesDiagonal g := by
   ext n k
-  rw [coeff_diagonal]
+  rw [coeff_seriesDiagonal]
   conv_rhs => rw [coeff_mul, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_mul, coeff_diagonal]
+  simp only [Polynomial.coeff_mul, coeff_seriesDiagonal]
   rw [sum_comm (s := antidiagonal n)]
   have h : ∀ x ∈ antidiagonal k, (∑ p ∈ antidiagonal n,
-      (if x.1 ≤ p.1 then (coeff (p.1 - x.1) f).coeff x.1 else 0) *
-      (if x.2 ≤ p.2 then (coeff (p.2 - x.2) g).coeff x.2 else 0)) =
+      (if x.1 ≤ p.1 then coeff x.1 (coeff (p.1 - x.1) f) else 0) *
+      (if x.2 ≤ p.2 then coeff x.2 (coeff (p.2 - x.2) g) else 0)) =
       if k ≤ n then ∑ q ∈ antidiagonal (n - k),
-        (coeff q.1 f).coeff x.1 * (coeff q.2 g).coeff x.2 else 0 := by
+        coeff x.1 (coeff q.1 f) * coeff x.2 (coeff q.2 g) else 0 := by
     intro x hx
     rw [HasAntidiagonal.mem_antidiagonal] at hx
-    rw [← hx, ← sum_antidiagonal_shift
-      (fun i j ↦ (coeff i f).coeff x.1 * (coeff j g).coeff x.2)]
+    rw [← hx, ← sum_antidiagonal_shift (fun i j ↦ coeff x.1 (coeff i f) * coeff x.2 (coeff j g))]
     apply sum_congr rfl
     intro p _
     split_ifs <;> simp_all
   rw [sum_congr rfl h]
-  split_ifs with hkn
-  · rw [coeff_mul, Polynomial.finsetSum_coeff]
-    simp only [Polynomial.coeff_mul]
+  split_ifs with h
+  · rw [coeff_mul, map_sum]
+    simp only [coeff_mul]
     rw [sum_comm]
   · simp
 
-private lemma diagonal_one : diagonal (1 : PowerSeries (Polynomial A)) = 1 := by
+/-- The substitution preserves the unit series. -/
+private lemma seriesDiagonal_one :
+    seriesDiagonal (1 : PowerSeries (PowerSeries A)) = 1 := by
   ext n k
-  rw [coeff_diagonal]
+  rw [coeff_seriesDiagonal]
   by_cases hn : n = 0
-  · subst n
+  · subst hn
     rcases k with _ | k <;> simp [Polynomial.coeff_one]
   · conv_rhs => rw [coeff_one, ite_eq_right hn, Polynomial.coeff_zero]
     split_ifs with hk
     · rw [coeff_one]
       split_ifs with h0
-      · rw [Polynomial.coeff_one, ite_eq_right (by lia)]
-      · rw [Polynomial.coeff_zero]
+      · rw [coeff_one, ite_eq_right (by lia)]
+      · rw [map_zero]
     · rfl
 
-/-- Diagonal specialization respects every polynomial equation in the series. -/
-def diagonalHom : PowerSeries (Polynomial A) →+* PowerSeries (Polynomial A) where
-  toFun := diagonal
-  map_zero' := by ext n k; simp [coeff_diagonal]
-  map_one' := by exact diagonal_one
-  map_add' := by exact diagonal_add
-  map_mul' := by exact diagonal_mul
+/-- Diagonal substitution as a ring homomorphism on iterated power series. -/
+def seriesDiagonalHom : PowerSeries (PowerSeries A) →+* PowerSeries (Polynomial A) where
+  toFun := seriesDiagonal
+  map_zero' := by ext n k; simp [coeff_seriesDiagonal]
+  map_one' := seriesDiagonal_one
+  map_add' := seriesDiagonal_add
+  map_mul' := seriesDiagonal_mul
 
-/-- Diagonal specialization fixes the length variable. -/
-theorem diagonalHom_X : diagonalHom (X : PowerSeries (Polynomial A)) = X := by
+/-- Diagonal substitution fixes the outer variable. -/
+theorem seriesDiagonalHom_X : seriesDiagonalHom (X : PowerSeries (PowerSeries A)) = X := by
+  change seriesDiagonal X = _
   ext n k
-  rw [show diagonalHom X = diagonal X from rfl, coeff_diagonal]
+  rw [coeff_seriesDiagonal]
   by_cases hn : n = 1
-  · subst n
+  · subst hn
     rcases k with _ | _ | k <;> simp [Polynomial.coeff_one]
   · conv_rhs => rw [coeff_X, ite_eq_right hn, Polynomial.coeff_zero]
     split_ifs with hk
     · rw [coeff_X]
       split_ifs with h0
-      · rw [Polynomial.coeff_one, ite_eq_right (by lia)]
-      · rw [Polynomial.coeff_zero]
+      · rw [coeff_one, ite_eq_right (by lia)]
+      · rw [map_zero]
     · rfl
 
-/-- The parameter acquires one power of the length variable. -/
-theorem diagonalHom_C_X : diagonalHom (C Polynomial.X : PowerSeries (Polynomial A)) =
-    C Polynomial.X * X := by
+/-- Diagonal substitution sends the inner variable to the product of the variables. -/
+theorem seriesDiagonalHom_C_X :
+    seriesDiagonalHom (C X : PowerSeries (PowerSeries A)) = C Polynomial.X * X := by
+  change seriesDiagonal (C X) = _
   ext n k
-  rw [show diagonalHom (C Polynomial.X) = diagonal (C Polynomial.X) from rfl,
-    coeff_diagonal, coeff_C_mul, coeff_X]
+  rw [coeff_seriesDiagonal, coeff_C_mul, coeff_X]
   by_cases hn : n = 1
-  · subst n
+  · subst hn
     rcases k with _ | _ | k <;> simp [coeff_C, Polynomial.coeff_X]
   · rw [ite_eq_right hn, mul_zero, Polynomial.coeff_zero]
     split_ifs with hk
     · rw [coeff_C]
       by_cases h0 : n - k = 0
-      · rw [ite_eq_left h0, Polynomial.coeff_X, ite_eq_right (by lia)]
-      · rw [ite_eq_right h0, Polynomial.coeff_zero]
+      · rw [ite_eq_left h0, coeff_X, ite_eq_right (by lia)]
+      · rw [ite_eq_right h0, map_zero]
     · rfl
+
+end
+
+variable {A : Type*} [CommRing A]
+
+/-- The specialization `s ↦ sz` of a power series with coefficients in `A[s]`. -/
+def diagonal (f : PowerSeries (Polynomial A)) : PowerSeries (Polynomial A) :=
+  seriesDiagonal (map Polynomial.coeToPowerSeries.ringHom f)
+
+/-- The coefficient of the diagonal specialization shifts the length by the parameter degree. -/
+theorem coeff_diagonal (f : PowerSeries (Polynomial A)) (n k : ℕ) :
+    (coeff n (diagonal f)).coeff k = if k ≤ n then (coeff (n - k) f).coeff k else 0 := by
+  rw [diagonal, coeff_seriesDiagonal, coeff_map, Polynomial.coeToPowerSeries.ringHom_apply,
+    Polynomial.coeff_coe]
+
+/-- Diagonal specialization respects every polynomial equation in the series. -/
+def diagonalHom : PowerSeries (Polynomial A) →+* PowerSeries (Polynomial A) :=
+  seriesDiagonalHom.comp (map Polynomial.coeToPowerSeries.ringHom)
+
+/-- Diagonal specialization fixes the length variable. -/
+theorem diagonalHom_X : diagonalHom (X : PowerSeries (Polynomial A)) = X := by
+  rw [diagonalHom, RingHom.comp_apply, map_X, seriesDiagonalHom_X]
+
+/-- The parameter acquires one power of the length variable. -/
+theorem diagonalHom_C_X : diagonalHom (C Polynomial.X : PowerSeries (Polynomial A)) =
+    C Polynomial.X * X := by
+  rw [diagonalHom, RingHom.comp_apply, map_C, Polynomial.coeToPowerSeries.ringHom_apply,
+    Polynomial.coe_X, seriesDiagonalHom_C_X]
 
 end RealRooted.CatalanWordPeaks.GeneratingFunction
 

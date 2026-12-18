@@ -42,149 +42,59 @@ private theorem filtered_inverse_data (l : List ℝ)
     rw [List.mem_reverse] at hy
     exact (one_div_neg.mpr (by grind)).le
 
-/-- Padded inversion transports the list-interlacing branch of a root model. -/
-private theorem padded_inverse_shape_of_interlaces
-    {D dp dq : ℕ} {ss rs : List ℝ}
-    (hqd : dq ≤ D)
-    (hss_length : ss.length = dp) (hrs_length : rs.length = dq)
+/-- Inverting interleaved lists allows equal padding or one extra zero on the first list. -/
+private theorem padded_inverse_shapes {ss rs : List ℝ} (k : ℕ)
     (hss_sorted : ss.Pairwise (· ≤ ·)) (hrs_sorted : rs.Pairwise (· ≤ ·))
     (hss_nonpos : ∀ x ∈ ss, x ≤ 0) (hrs_nonpos : ∀ x ∈ rs, x ≤ 0)
-    (hlensucc : ss.length + 1 = rs.length) (hinterlace : ListInterlaces ss rs) :
-    let SSout := (rs.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r) ++
-      List.replicate (D - dq) 0
-    let RSout := (ss.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r) ++
-      List.replicate (D - dp) 0
-    (SSout.length + 1 = RSout.length ∧ ListInterlaces SSout RSout) ∨
-      (SSout.length = RSout.length ∧ ListAlternates SSout RSout) := by
+    (h : List.Interleaves (· ≤ ·) ss rs) :
+    let S := (ss.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r)
+    let R := (rs.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r)
+    let shape := fun a b : List ℝ ↦ (a.length + 1 = b.length ∧ ListInterlaces a b) ∨
+      (a.length = b.length ∧ ListAlternates a b)
+    shape (S ++ List.replicate k 0) (R ++ List.replicate k 0) ∧
+      shape (R ++ List.replicate k 0) (S ++ List.replicate (k + 1) 0) := by
   dsimp only
   set ssneg := ss.filter (fun r ↦ decide (r ≠ 0))
   set rsneg := rs.filter (fun r ↦ decide (r ≠ 0))
-  set zp := ss.count (0 : ℝ)
-  set zq := rs.count (0 : ℝ)
   set Mss := ssneg.reverse.map (fun r ↦ 1 / r)
   set Mrs := rsneg.reverse.map (fun r ↦ 1 / r)
-  obtain ⟨hss_decomp, hssneg_neg, hna, hMss_neg⟩ :=
+  obtain ⟨hss_decomp, hssneg_neg, _, hMss_neg⟩ :=
     filtered_inverse_data ss hss_sorted hss_nonpos
-  obtain ⟨hrs_decomp, hrsneg_neg, hnb, hMrs_neg⟩ :=
+  obtain ⟨hrs_decomp, hrsneg_neg, _, hMrs_neg⟩ :=
     filtered_inverse_data rs hrs_sorted hrs_nonpos
-  set pa := D - dp
-  set pb := D - dq
-  set SSout := Mrs ++ List.replicate pb 0
-  set RSout := Mss ++ List.replicate pa 0
-  have hSSout_length : SSout.length = rsneg.length + pb := by simp [SSout, Mrs]
-  have hRSout_length : RSout.length = ssneg.length + pa := by simp [RSout, Mss]
-  have hpaval : ssneg.length + pa = D - zp := by grind
-  have hpbval : rsneg.length + pb = D - zq := by grind
-  have hinterleaves : List.Interleaves (· ≤ ·) ss rs :=
-    (listInterlaces_iff_interleaves_of_length hlensucc).mp hinterlace
-  rw [hss_decomp, hrs_decomp] at hinterleaves
+  rw [hss_decomp, hrs_decomp] at h
   have hcore : List.Interleaves (· ≤ ·) ssneg rsneg :=
-    hinterleaves.drop_replicate_of_lt hssneg_neg hrsneg_neg
+    h.drop_replicate_of_lt hssneg_neg hrsneg_neg
   have hcore_length := (List.interleaves_iff_length_isChain_interleave.mp hcore).1
   simp only [wcovBy_iff_eq_or_covBy, Nat.covBy_iff_add_one_eq] at hcore_length
   rcases hcore_length with hsame | hsucc
-  · have hzq_eq : zq = zp + 1 := by grind
-    have hpa_eq : pa = pb + 1 := by grind
-    have hmap : List.Interleaves (· ≤ ·) Mrs Mss :=
+  · have hmap : List.Interleaves (· ≤ ·) Mrs Mss :=
       interleaves_reverse_map_one_div_of_length_eq ssneg rsneg
         hssneg_neg hrsneg_neg hsame hcore
-    have hmodel := List.Interleaves.append_replicate_right_of_length_eq
-      (show Mrs.length = Mss.length by grind) hmap (le_refl 0) (by
-        intro x hx
-        rcases hx with hx | hx
-        · exact hMrs_neg x hx
-        · exact hMss_neg x hx) pb
-    have hmodel_out : List.Interleaves (· ≤ ·) SSout RSout := by
-      simpa only [SSout, RSout, hpa_eq] using hmodel.2
-    left
-    exact ⟨by grind, listInterlaces_of_interleaves_of_length (by grind) hmodel_out⟩
-  · have hz_eq : zp = zq := by grind
-    have hpa_eq : pa = pb + 1 := by grind
-    have hmap : List.Interleaves (· ≤ ·) Mss Mrs :=
+    have hlen : Mrs.length = Mss.length := by simp [Mrs, Mss, hsame]
+    obtain ⟨heq, hplus⟩ := hmap.append_replicate_right_of_length_eq hlen (le_refl 0)
+      (fun x hx ↦ hx.elim (hMrs_neg x) (hMss_neg x)) k
+    have he : (Mss ++ List.replicate k 0).length = (Mrs ++ List.replicate k 0).length := by
+      simp [hlen]
+    have hp : (Mrs ++ List.replicate k 0).length + 1 =
+        (Mss ++ List.replicate (k + 1) 0).length := by simp [hlen, Nat.add_assoc]
+    exact ⟨.inr ⟨he, listAlternates_of_interleaves_of_length he heq⟩,
+      .inl ⟨hp, listInterlaces_of_interleaves_of_length hp hplus⟩⟩
+  · have hmap : List.Interleaves (· ≤ ·) Mss Mrs :=
       interleaves_reverse_map_one_div_of_length_add_one_eq ssneg rsneg
         hssneg_neg hrsneg_neg hsucc hcore
-    have hmodel := List.Interleaves.append_replicate_left_of_length_add_one_eq
-      (show Mss.length + 1 = Mrs.length by grind) hmap (le_refl 0) (by
-        intro x hx
-        rcases hx with hx | hx
-        · exact hMss_neg x hx
-        · exact hMrs_neg x hx) pb
-    have hmodel_out : List.Interleaves (· ≤ ·) RSout SSout := by
-      simpa only [SSout, RSout, hpa_eq] using hmodel.2
-    right
-    exact ⟨by grind, listAlternates_of_interleaves_of_length (by grind) hmodel_out⟩
-
-/-- Padded inversion transports the list-alternating branch of a root model. -/
-private theorem padded_inverse_shape_of_alternates
-    {D dp dq : ℕ} {ss rs : List ℝ}
-    (hpd : dp ≤ D) (hqd : dq ≤ D)
-    (hss_length : ss.length = dp) (hrs_length : rs.length = dq)
-    (hss_sorted : ss.Pairwise (· ≤ ·)) (hrs_sorted : rs.Pairwise (· ≤ ·))
-    (hss_nonpos : ∀ x ∈ ss, x ≤ 0) (hrs_nonpos : ∀ x ∈ rs, x ≤ 0)
-    (hlensame : ss.length = rs.length) (halternates : ListAlternates ss rs) :
-    let SSout := (rs.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r) ++
-      List.replicate (D - dq) 0
-    let RSout := (ss.filter fun r ↦ decide (r ≠ 0)).reverse.map (fun r ↦ 1 / r) ++
-      List.replicate (D - dp) 0
-    (SSout.length + 1 = RSout.length ∧ ListInterlaces SSout RSout) ∨
-      (SSout.length = RSout.length ∧ ListAlternates SSout RSout) := by
-  dsimp only
-  set ssneg := ss.filter (fun r ↦ decide (r ≠ 0))
-  set rsneg := rs.filter (fun r ↦ decide (r ≠ 0))
-  set zp := ss.count (0 : ℝ)
-  set zq := rs.count (0 : ℝ)
-  set Mss := ssneg.reverse.map (fun r ↦ 1 / r)
-  set Mrs := rsneg.reverse.map (fun r ↦ 1 / r)
-  obtain ⟨hss_decomp, hssneg_neg, hna, hMss_neg⟩ :=
-    filtered_inverse_data ss hss_sorted hss_nonpos
-  obtain ⟨hrs_decomp, hrsneg_neg, hnb, hMrs_neg⟩ :=
-    filtered_inverse_data rs hrs_sorted hrs_nonpos
-  set pa := D - dp
-  set pb := D - dq
-  set SSout := Mrs ++ List.replicate pb 0
-  set RSout := Mss ++ List.replicate pa 0
-  have hSSout_length : SSout.length = rsneg.length + pb := by simp [SSout, Mrs]
-  have hRSout_length : RSout.length = ssneg.length + pa := by simp [RSout, Mss]
-  have hpaval : ssneg.length + pa = D - zp := by grind
-  have hpbval : rsneg.length + pb = D - zq := by grind
-  have hinterleaves : List.Interleaves (· ≤ ·) rs ss :=
-    (listAlternates_iff_interleaves_of_length hlensame).mp halternates
-  rw [hss_decomp, hrs_decomp] at hinterleaves
-  have hcore : List.Interleaves (· ≤ ·) rsneg ssneg :=
-    hinterleaves.drop_replicate_of_lt hrsneg_neg hssneg_neg
-  have hcore_length := (List.interleaves_iff_length_isChain_interleave.mp hcore).1
-  simp only [wcovBy_iff_eq_or_covBy, Nat.covBy_iff_add_one_eq] at hcore_length
-  rcases hcore_length with hsame | hsucc
-  · have hz_eq : zp = zq := by lia
-    have hpa_eq : pa = pb := by grind
-    have hmap : List.Interleaves (· ≤ ·) Mss Mrs :=
-      interleaves_reverse_map_one_div_of_length_eq rsneg ssneg
-        hrsneg_neg hssneg_neg hsame hcore
-    have hmodel := List.Interleaves.append_replicate_right_of_length_eq
-      (show Mss.length = Mrs.length by grind) hmap (le_refl 0) (by
-        intro x hx
-        rcases hx with hx | hx
-        · exact hMss_neg x hx
-        · exact hMrs_neg x hx) pa
-    have hmodel_out : List.Interleaves (· ≤ ·) RSout SSout := by
-      simpa only [SSout, RSout, hpa_eq] using hmodel.1
-    right
-    exact ⟨by grind, listAlternates_of_interleaves_of_length (by grind) hmodel_out⟩
-  · have hzq_eq : zq = zp + 1 := by lia
-    have hpa_eq : pa = pb := by grind
-    have hmap : List.Interleaves (· ≤ ·) Mrs Mss :=
-      interleaves_reverse_map_one_div_of_length_add_one_eq rsneg ssneg
-        hrsneg_neg hssneg_neg hsucc hcore
-    have hmodel := List.Interleaves.append_replicate_left_of_length_add_one_eq
-      (show Mrs.length + 1 = Mss.length by grind) hmap (le_refl 0) (by
-        intro x hx
-        rcases hx with hx | hx
-        · exact hMrs_neg x hx
-        · exact hMss_neg x hx) pa
-    have hmodel_out : List.Interleaves (· ≤ ·) SSout RSout := by
-      simpa only [SSout, RSout, hpa_eq] using hmodel.1
-    left
-    exact ⟨by grind, listInterlaces_of_interleaves_of_length (by grind) hmodel_out⟩
+    have hlen : Mss.length + 1 = Mrs.length := by simp [Mrs, Mss, hsucc]
+    obtain ⟨heq, hplus⟩ := hmap.append_replicate_left_of_length_add_one_eq hlen (le_refl 0)
+      (fun x hx ↦ hx.elim (hMss_neg x) (hMrs_neg x)) k
+    have he : (Mss ++ List.replicate k 0).length + 1 = (Mrs ++ List.replicate k 0).length := by
+      simp only [List.length_append, List.length_replicate]
+      lia
+    have hp : (Mrs ++ List.replicate k 0).length =
+        (Mss ++ List.replicate (k + 1) 0).length := by
+      simp only [List.length_append, List.length_replicate]
+      lia
+    exact ⟨.inl ⟨he, listInterlaces_of_interleaves_of_length he heq⟩,
+      .inr ⟨hp, listAlternates_of_interleaves_of_length hp hplus⟩⟩
 
 /-- A bounded PF reciprocal shift is nonzero and split when its input is nonzero. -/
 private theorem reciprocalShift_ne_zero_and_splits {D : ℕ} {p : ℝ[X]}
@@ -228,12 +138,14 @@ theorem reciprocalShift_reverses_strictInterl
   have hrs_length : rs.length = q.natDegree := by
     rw [← Multiset.coe_card, hrs_roots, Polynomial.splits_iff_card_roots.mp hq_splits]
   rcases hshape with ⟨hlensucc, hinterlace⟩ | ⟨hlensame, halternates⟩
-  · simpa only [hSSout, hRSout] using padded_inverse_shape_of_interlaces
-      hqd hss_length hrs_length hss_sorted hrs_sorted hss_nonpos hrs_nonpos
-      hlensucc hinterlace
-  · simpa only [hSSout, hRSout] using padded_inverse_shape_of_alternates
-      hpd hqd hss_length hrs_length hss_sorted hrs_sorted hss_nonpos hrs_nonpos
-      hlensame halternates
+  · have he : D - p.natDegree = D - q.natDegree + 1 := by lia
+    rw [hSSout, hRSout, he]
+    exact (padded_inverse_shapes _ hss_sorted hrs_sorted hss_nonpos hrs_nonpos
+      ((listInterlaces_iff_interleaves_of_length hlensucc).mp hinterlace)).2
+  · have he : D - p.natDegree = D - q.natDegree := by lia
+    rw [hSSout, hRSout, he]
+    exact (padded_inverse_shapes _ hrs_sorted hss_sorted hrs_nonpos hss_nonpos
+      ((listAlternates_iff_interleaves_of_length hlensame).mp halternates)).1
 
 /-- At a common degree bound, reflection reverses an interlacing pair of PF polynomials. -/
 theorem reciprocalShift_reverses_interl

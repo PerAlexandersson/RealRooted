@@ -18,91 +18,12 @@ noncomputable section
 
 namespace RealRooted.MaWang
 
-/-- Liu--Wang differ-by-1 form: if `g ⊳ f`, `F` has degree `deg(f)+1`, positive
-leading coefficient, and at every root `r` of `f` the value `F(r)` has the
-opposite sign from `g(r)`, then `f ⊳ F`. -/
-theorem strictInterl_of_interlaces_eval_mul_neg_succ {f g F : ℝ[X]}
+/-- The two degree cases share the sign changes and the negative right endpoint. -/
+private theorem strictInterl_of_interlaces_eval_mul_neg {f g F : ℝ[X]}
     (hgf : Interlaces g f)
     (hg_pos : HasPosLeadingCoeff g)
     (hF_pos : HasPosLeadingCoeff F)
-    (hdeg : F.natDegree = f.natDegree + 1)
-    (hroot_sign : ∀ r, f.IsRoot r → F.eval r * g.eval r < 0) :
-    StrictInterl f F := by
-  obtain ⟨hf, hg, hgdeg, rs, ss, hrs_sorted, hss_sorted, hrs_eq, hss_eq, hint⟩ := hgf
-  have hrs_len : rs.length = f.natDegree := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hf.2]
-  have hn : 1 ≤ rs.length := by lia
-  have hrs_ne : rs ≠ [] := by grind
-  obtain ⟨r₀, rs', rfl⟩ := List.exists_cons_of_ne_nil hrs_ne
-  have hr₀_root : f.IsRoot r₀ :=
-    (mem_roots hf.1).mp (by rw [← hrs_eq]; simp)
-  have hlast_root : f.IsRoot ((r₀ :: rs').getLast (by lia)) :=
-    (mem_roots hf.1).mp (by rw [← hrs_eq]; simp)
-  have hno_g_at_f : ∀ r, f.IsRoot r → ¬ g.IsRoot r := fun r hr hgr ↦ by
-    simpa [hgr.eq_zero] using hroot_sign r hr
-  have hhead_lt_roots_g : ∀ t ∈ g.roots, r₀ < t := by
-    intro t ht
-    have ht_ss : t ∈ ss := Multiset.mem_coe.mp (by simpa [hss_eq] using ht)
-    have hr₀_le_t : r₀ ≤ t := listInterlaces_all_ge ss rs' r₀ hint t ht_ss
-    have ht_root : g.IsRoot t := (mem_roots hg.1).mp ht
-    grind
-  have hroots_g_lt_last : ∀ t ∈ g.roots, t < (r₀ :: rs').getLast (by lia) := by
-    intro t ht
-    have ht_ss : t ∈ ss := Multiset.mem_coe.mp (by simpa [hss_eq] using ht)
-    have ht_le_last : t ≤ (r₀ :: rs').getLast (by lia) :=
-      listInterlaces_all_le_getLast (rs := r₀ :: rs') (by lia) hrs_sorted hint t ht_ss
-    have ht_root : g.IsRoot t := (mem_roots hg.1).mp ht
-    grind
-  have hsign :
-      ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
-        (r₀ :: rs') = pre ++ r₁ :: r₂ :: rest →
-        F.eval r₁ * F.eval r₂ < 0 := by
-    intro pre r₁ r₂ rest hEq
-    have hr₁_root : f.IsRoot r₁ := isRoot_of_mem_sorted_roots_eq hrs_eq hEq
-    have hEq_next : r₀ :: rs' = (pre ++ [r₁]) ++ r₂ :: rest := by simp_all
-    have hr₂_root : f.IsRoot r₂ := isRoot_of_mem_sorted_roots_eq hrs_eq hEq_next
-    have hFg₁ : F.eval r₁ * g.eval r₁ < 0 := hroot_sign r₁ hr₁_root
-    have hFg₂ : F.eval r₂ * g.eval r₂ < 0 := hroot_sign r₂ hr₂_root
-    have hgg_nonpos : g.eval r₁ * g.eval r₂ ≤ 0 :=
-      eval_mul_eval_nonpos_of_interlacing_consecutive hg.2 hrs_sorted hss_eq hint hEq
-    have hg₁_ne : g.eval r₁ ≠ 0 := by simp_all
-    have hg₂_ne : g.eval r₂ ≠ 0 := by simp_all
-    have hgg_neg := lt_of_le_of_ne hgg_nonpos (mul_ne_zero hg₁_ne hg₂_ne)
-    exact mul_neg_of_mul_neg_of_mul_neg hFg₁ hFg₂ hgg_neg
-  rcases Nat.even_or_odd f.natDegree with hf_even | hf_odd
-  · have hg_odd : Odd g.natDegree := by grind
-    have hg_left_neg : g.eval r₀ < 0 :=
-      eval_neg_of_all_roots_gt_of_odd hg.1 hg_pos hg_odd hhead_lt_roots_g
-    have hF_left_pos : 0 < F.eval r₀ := by nlinarith [hroot_sign r₀ hr₀_root]
-    have hg_right_pos : 0 < g.eval ((r₀ :: rs').getLast (by lia)) :=
-      eval_pos_of_all_roots_lt hg.1 hg.2 hg_pos hroots_g_lt_last
-    have hF_right_neg : F.eval ((r₀ :: rs').getLast (by lia)) < 0 := by
-      nlinarith [hroot_sign ((r₀ :: rs').getLast (by lia)) hlast_root]
-    exact
-      strictInterl_of_strict_signs_of_endSigns_even
-        hf.1 hf.2 hF_pos hrs_sorted hrs_eq hdeg hn hf_even
-      hsign hF_left_pos hF_right_neg
-  · have hg_even : Even g.natDegree := by grind
-    have hg_left_pos : 0 < g.eval r₀ :=
-      eval_pos_of_all_roots_gt_of_even hg.1 hg_pos hg_even hhead_lt_roots_g
-    have hF_left_neg : F.eval r₀ < 0 := by nlinarith [hroot_sign r₀ hr₀_root]
-    have hg_right_pos : 0 < g.eval ((r₀ :: rs').getLast (by lia)) :=
-      eval_pos_of_all_roots_lt hg.1 hg.2 hg_pos hroots_g_lt_last
-    have hF_right_neg : F.eval ((r₀ :: rs').getLast (by lia)) < 0 := by
-      nlinarith [hroot_sign ((r₀ :: rs').getLast (by lia)) hlast_root]
-    exact
-      strictInterl_of_strict_signs_of_endSigns_odd
-        hf.1 hf.2 hF_pos hrs_sorted hrs_eq hdeg hn hf_odd
-      hsign hF_left_neg hF_right_neg
-
-/-- Liu--Wang same-degree form: if `g ⊳ f`, `F` has the same degree as `f`,
-positive leading coefficient, and at every root `r` of `f` the value `F(r)`
-has the opposite sign from `g(r)`, then `f ≺ F` in the same-degree sense. -/
-theorem strictInterl_of_interlaces_eval_mul_neg_same {f g F : ℝ[X]}
-    (hgf : Interlaces g f)
-    (hg_pos : HasPosLeadingCoeff g)
-    (hF_pos : HasPosLeadingCoeff F)
-    (hdeg : F.natDegree = f.natDegree)
+    (hdeg : F.natDegree = f.natDegree ∨ F.natDegree = f.natDegree + 1)
     (hroot_sign : ∀ r, f.IsRoot r → F.eval r * g.eval r < 0) :
     StrictInterl f F := by
   obtain ⟨hf, hg, hgdeg, rs, ss, hrs_sorted, hss_sorted, hrs_eq, hss_eq, hint⟩ := hgf
@@ -142,22 +63,68 @@ theorem strictInterl_of_interlaces_eval_mul_neg_same {f g F : ℝ[X]}
     eval_pos_of_all_roots_lt hg.1 hg.2 hg_pos hroots_g_lt_last
   have hF_right_neg : F.eval ((r₀ :: rs').getLast (by lia)) < 0 := by
     nlinarith [hroot_sign ((r₀ :: rs').getLast (by lia)) hlast_root]
-  have hF_ne : F ≠ 0 := hF_pos.ne_zero
-  have hF_deg_pos : 0 < F.degree := natDegree_pos_iff_degree_pos.mp (by lia)
-  have hright :
-      ∃ uR, F.IsRoot uR ∧ ∀ r ∈ (r₀ :: rs'), r < uR := by
-    have ht : Tendsto (fun x => F.eval x) atTop atTop :=
-      F.tendsto_atTop_of_leadingCoeff_nonneg hF_deg_pos hF_pos.le
-    obtain ⟨uR, huR_ge, huR_root⟩ :=
-      exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop (le_of_lt hF_right_neg) ht
-    have hlast_lt_uR : (r₀ :: rs').getLast hrs_ne < uR := by
-      refine lt_of_le_of_ne huR_ge ?_
-      intro hEq
-      simp_all
-    refine ⟨uR, huR_root, ?_⟩
-    exact fun r hr => lt_of_le_of_lt (hrs_sorted.rel_getLast hr) hlast_lt_uR
-  exact strictInterl_same_of_strict_signs_of_right_root hf.1 hf.2 hF_ne hrs_sorted hrs_eq
-    hdeg hn hsign hright
+  rcases hdeg with hdeg | hdeg
+  · have hF_ne : F ≠ 0 := hF_pos.ne_zero
+    have hF_deg_pos : 0 < F.degree := natDegree_pos_iff_degree_pos.mp (by lia)
+    have hright :
+        ∃ uR, F.IsRoot uR ∧ ∀ r ∈ (r₀ :: rs'), r < uR := by
+      have ht : Tendsto (fun x => F.eval x) atTop atTop :=
+        F.tendsto_atTop_of_leadingCoeff_nonneg hF_deg_pos hF_pos.le
+      obtain ⟨uR, huR_ge, huR_root⟩ :=
+        exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop (le_of_lt hF_right_neg) ht
+      have hlast_lt_uR : (r₀ :: rs').getLast hrs_ne < uR := by
+        refine lt_of_le_of_ne huR_ge ?_
+        intro hEq
+        simp_all
+      refine ⟨uR, huR_root, ?_⟩
+      exact fun r hr => lt_of_le_of_lt (hrs_sorted.rel_getLast hr) hlast_lt_uR
+    exact strictInterl_same_of_strict_signs_of_right_root hf.1 hf.2 hF_ne hrs_sorted hrs_eq
+      hdeg hn hsign hright
+  have hr₀_root : f.IsRoot r₀ :=
+    (mem_roots hf.1).mp (by rw [← hrs_eq]; simp)
+  have hhead_lt_roots_g : ∀ t ∈ g.roots, r₀ < t := by
+    intro t ht
+    have ht_ss : t ∈ ss := Multiset.mem_coe.mp (by simpa [hss_eq] using ht)
+    have hr₀_le_t : r₀ ≤ t := listInterlaces_all_ge ss rs' r₀ hint t ht_ss
+    have ht_root : g.IsRoot t := (mem_roots hg.1).mp ht
+    grind
+  rcases Nat.even_or_odd f.natDegree with hf_even | hf_odd
+  · have hg_odd : Odd g.natDegree := by grind
+    have hg_left_neg : g.eval r₀ < 0 :=
+      eval_neg_of_all_roots_gt_of_odd hg.1 hg_pos hg_odd hhead_lt_roots_g
+    have hF_left_pos : 0 < F.eval r₀ := by nlinarith [hroot_sign r₀ hr₀_root]
+    exact strictInterl_of_strict_signs_of_endSigns_even hf.1 hf.2 hF_pos hrs_sorted hrs_eq
+      hdeg hn hf_even hsign hF_left_pos hF_right_neg
+  · have hg_even : Even g.natDegree := by grind
+    have hg_left_pos : 0 < g.eval r₀ :=
+      eval_pos_of_all_roots_gt_of_even hg.1 hg_pos hg_even hhead_lt_roots_g
+    have hF_left_neg : F.eval r₀ < 0 := by nlinarith [hroot_sign r₀ hr₀_root]
+    exact strictInterl_of_strict_signs_of_endSigns_odd hf.1 hf.2 hF_pos hrs_sorted hrs_eq
+      hdeg hn hf_odd hsign hF_left_neg hF_right_neg
+
+/-- Liu--Wang differ-by-1 form: if `g ⊳ f`, `F` has degree `deg(f)+1`, positive
+leading coefficient, and at every root `r` of `f` the value `F(r)` has the
+opposite sign from `g(r)`, then `f ⊳ F`. -/
+theorem strictInterl_of_interlaces_eval_mul_neg_succ {f g F : ℝ[X]}
+    (hgf : Interlaces g f)
+    (hg_pos : HasPosLeadingCoeff g)
+    (hF_pos : HasPosLeadingCoeff F)
+    (hdeg : F.natDegree = f.natDegree + 1)
+    (hroot_sign : ∀ r, f.IsRoot r → F.eval r * g.eval r < 0) :
+    StrictInterl f F :=
+  strictInterl_of_interlaces_eval_mul_neg hgf hg_pos hF_pos (.inr hdeg) hroot_sign
+
+/-- Liu--Wang same-degree form: if `g ⊳ f`, `F` has the same degree as `f`,
+positive leading coefficient, and at every root `r` of `f` the value `F(r)`
+has the opposite sign from `g(r)`, then `f ≺ F` in the same-degree sense. -/
+theorem strictInterl_of_interlaces_eval_mul_neg_same {f g F : ℝ[X]}
+    (hgf : Interlaces g f)
+    (hg_pos : HasPosLeadingCoeff g)
+    (hF_pos : HasPosLeadingCoeff F)
+    (hdeg : F.natDegree = f.natDegree)
+    (hroot_sign : ∀ r, f.IsRoot r → F.eval r * g.eval r < 0) :
+    StrictInterl f F :=
+  strictInterl_of_interlaces_eval_mul_neg hgf hg_pos hF_pos (.inl hdeg) hroot_sign
 
 /-- Transport a same-degree Liu--Wang root-sign certificate backward through a
 continuous polynomial family that never vanishes at a root of the fixed

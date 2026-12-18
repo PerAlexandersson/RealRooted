@@ -70,4 +70,47 @@ theorem exists_rootPolynomial_eq_mul_of_pairs {K : Set ℝ[X]} {S : Set ℝ}
     · refine ⟨F * ((X - C a) * (X - C r)), 1, by rw [rootPolynomial_cons, hFR]; ring,
         hmul _ hF _ (hpair a ha r (hm r (Multiset.mem_cons_of_mem hr))), Or.inl rfl⟩
 
+/-- Pair the roots on each side of an interval, leaving at most one linear factor per side. -/
+theorem IsRealRootedIn.exists_factorization_of_pairs {S : Set ℝ} {K : Set ℝ[X]} {p : ℝ[X]}
+    (hp : IsRealRootedIn S p) {a b : ℝ} (h1 : (1 : ℝ[X]) ∈ K)
+    (hmul : ∀ f ∈ K, ∀ g ∈ K, f * g ∈ K)
+    (hmid : ∀ r ∈ Set.Icc a b, X - C r ∈ K)
+    (hpair : ∀ r ∈ S, ∀ s ∈ S, (b < r ∧ b < s) ∨ (r < a ∧ s < a) →
+      (X - C r) * (X - C s) ∈ K) :
+    ∃ (c : ℝ) (F Rp Rn : ℝ[X]), c ≠ 0 ∧ p = C c * (F * (Rp * Rn)) ∧ F ≠ 0 ∧ F ∈ K ∧
+      (Rp = 1 ∨ ∃ r ∈ p.roots, b < r ∧ Rp = X - C r) ∧
+      (Rn = 1 ∨ ∃ r ∈ p.roots, r < a ∧ Rn = X - C r) := by
+  let mn := p.roots.filter (fun r ↦ r < a)
+  let mr := p.roots.filter (fun r ↦ ¬ r < a)
+  let mp := mr.filter (fun r ↦ b < r)
+  let mm := mr.filter (fun r ↦ ¬ b < r)
+  have hmp : ∀ r ∈ mp, r ∈ p.roots ∧ b < r := fun r hr ↦ by
+    simp only [mp, mr, Multiset.mem_filter] at hr
+    exact ⟨hr.1.1, hr.2⟩
+  have hmm : rootPolynomial mm ∈ K := by
+    apply rootPolynomial_mem_of_forall_X_sub_C_mem h1 hmul
+    intro r hr
+    simp only [mm, mr, Multiset.mem_filter, not_lt] at hr
+    exact hmid r ⟨hr.1.2, hr.2⟩
+  obtain ⟨Fp, Rp, hFRp, hFp, hRp⟩ := exists_rootPolynomial_eq_mul_of_pairs
+    (S := {r | r ∈ p.roots ∧ b < r}) h1 hmul
+    (fun r hr s hs ↦ hpair r (hp.mem_of_mem_roots hr.1) s (hp.mem_of_mem_roots hs.1)
+      (.inl ⟨hr.2, hs.2⟩)) mp hmp
+  obtain ⟨Fn, Rn, hFRn, hFn, hRn⟩ := exists_rootPolynomial_eq_mul_of_pairs
+    (S := {r | r ∈ p.roots ∧ r < a}) h1 hmul
+    (fun r hr s hs ↦ hpair r (hp.mem_of_mem_roots hr.1) s (hp.mem_of_mem_roots hs.1)
+      (.inr ⟨hr.2, hs.2⟩)) mn (fun _ hr ↦ Multiset.mem_filter.mp hr)
+  have hsplit : p = C p.leadingCoeff * (rootPolynomial mm * (Fp * Fn) * (Rp * Rn)) := by
+    have e1 : p.roots = mn + mr := (Multiset.filter_add_not _ _).symm
+    have e2 : mr = mp + mm := (Multiset.filter_add_not _ _).symm
+    conv_lhs => rw [hp.eq_C_mul_rootPolynomial, e1, e2, rootPolynomial_add,
+      rootPolynomial_add, hFRp, hFRn]
+    ring
+  refine ⟨_, _, _, _, leadingCoeff_ne_zero.mpr hp.ne_zero, hsplit,
+    left_ne_zero_of_mul (right_ne_zero_of_mul (hsplit.symm.trans_ne hp.ne_zero)),
+    hmul _ hmm _ (hmul _ hFp _ hFn), ?_, ?_⟩
+  · exact hRp.imp_right fun ⟨r, hr, he⟩ ↦ ⟨r, (hmp r hr).1, (hmp r hr).2, he⟩
+  · exact hRn.imp_right fun ⟨r, hr, he⟩ ↦
+      ⟨r, (Multiset.mem_filter.mp hr).1, (Multiset.mem_filter.mp hr).2, he⟩
+
 end RealRooted

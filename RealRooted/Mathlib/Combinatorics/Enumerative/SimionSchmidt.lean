@@ -840,53 +840,29 @@ private lemma P132_ge (L : List ℕ) (t x : ℕ) (hL : L.Nodup) (l' : List ℕ)
       lia
     · exact fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc
 
-private lemma card_max_filter (L : List ℕ) (t : ℕ) :
-    (L.toFinset.filter (fun x => t ≤ x ∧ ∀ y ∈ L, t ≤ y → y ≤ x)).card =
+/-- An injective ranking selects exactly one eligible entry whenever there is one. -/
+private lemma card_extreme_filter {α : Type*} [LinearOrder α] (f : ℕ → α)
+    (hf : Function.Injective f) (L : List ℕ) (t : ℕ) :
+    (L.toFinset.filter (fun x ↦ t ≤ x ∧ ∀ y ∈ L, t ≤ y → f y ≤ f x)).card =
       if cnt L t = 0 then 0 else 1 := by
   unfold cnt
   split_ifs with h
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h ⊢
     exact fun x hx hx' => h hx hx'.1
   · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by rw [← Finset.card_pos]; lia
-    set m := (L.toFinset.filter (fun y => t ≤ y)).max' hne
-    have hm := Finset.max'_mem _ hne
-    rw [Finset.mem_filter] at hm
+    obtain ⟨m, hm, hmax⟩ := Finset.exists_max_image _ f hne
     rw [Finset.card_eq_one]
     refine ⟨m, ?_⟩
     ext x
-    simp only [Finset.mem_filter, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hx, htx, hE⟩
-      have h1 := hE m (List.mem_toFinset.mp hm.1) hm.2
-      have h2 : x ≤ m := Finset.le_max' _ _ (Finset.mem_filter.mpr ⟨hx, htx⟩)
-      lia
-    · rintro rfl
-      exact ⟨hm.1, hm.2, fun y hy hty =>
-        Finset.le_max' _ _ (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hy, hty⟩)⟩
-
-private lemma card_min_filter (L : List ℕ) (t : ℕ) :
-    (L.toFinset.filter (fun x => t ≤ x ∧ ∀ y ∈ L, t ≤ y → x ≤ y)).card =
-      if cnt L t = 0 then 0 else 1 := by
-  unfold cnt
-  split_ifs with h
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h ⊢
-    exact fun x hx hx' => h hx hx'.1
-  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by rw [← Finset.card_pos]; lia
-    set m := (L.toFinset.filter (fun y => t ≤ y)).min' hne
-    have hm := Finset.min'_mem _ hne
+    rw [Finset.mem_filter, Finset.mem_singleton]
     rw [Finset.mem_filter] at hm
-    rw [Finset.card_eq_one]
-    refine ⟨m, ?_⟩
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_singleton]
     constructor
-    · rintro ⟨hx, htx, hE⟩
-      have h1 := hE m (List.mem_toFinset.mp hm.1) hm.2
-      have h2 : m ≤ x := Finset.min'_le _ _ (Finset.mem_filter.mpr ⟨hx, htx⟩)
-      lia
+    · rintro ⟨hx, htx, he⟩
+      exact hf (le_antisymm (hmax _ (Finset.mem_filter.mpr ⟨hx, htx⟩))
+        (he m (List.mem_toFinset.mp hm.1) hm.2))
     · rintro rfl
-      exact ⟨hm.1, hm.2, fun y hy hty =>
-        Finset.min'_le _ _ (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hy, hty⟩)⟩
+      exact ⟨hm.1, hm.2, fun y hy hty ↦
+        hmax _ (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hy, hty⟩)⟩
 
 open Classical in
 private theorem count123_G (n : ℕ) (L : List ℕ) (t : ℕ) (hL : L.Nodup) (hlen : L.length = n) :
@@ -895,7 +871,10 @@ private theorem count123_G (n : ℕ) (L : List ℕ) (t : ℕ) (hL : L.Nodup) (hl
     (fun t => ⟨LAvoids_nil _, fun b c h => by simp at h⟩)
     (fun L t x _ _ l' _ hxt => P123_lt t x l' hxt)
     (fun L t x hL _ l' hl hxt => P123_ge L t x hL l' hl hxt)
-    (fun L t _ => by convert card_max_filter L t) n L t hL hlen
+    (fun L t _ ↦ by
+      convert card_extreme_filter id Function.injective_id L t using 3
+      rfl)
+    n L t hL hlen
 
 open Classical in
 private theorem count132_G (n : ℕ) (L : List ℕ) (t : ℕ) (hL : L.Nodup) (hlen : L.length = n) :
@@ -904,7 +883,10 @@ private theorem count132_G (n : ℕ) (L : List ℕ) (t : ℕ) (hL : L.Nodup) (hl
     (fun t => ⟨LAvoids_nil _, fun b c h => by simp at h⟩)
     (fun L t x _ _ l' _ hxt => P132_lt t x l' hxt)
     (fun L t x hL _ l' hl hxt => P132_ge L t x hL l' hl hxt)
-    (fun L t _ => by convert card_min_filter L t) n L t hL hlen
+    (fun L t _ ↦ by
+      convert card_extreme_filter OrderDual.toDual OrderDual.toDual.injective L t using 3
+      rfl)
+    n L t hL hlen
 
 private lemma cnt_range (n : ℕ) : cnt (List.range n) n = 0 := by
   rw [cnt, Finset.card_eq_zero, Finset.filter_eq_empty_iff]

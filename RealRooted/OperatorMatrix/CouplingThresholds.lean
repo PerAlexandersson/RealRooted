@@ -138,6 +138,23 @@ private theorem quadraticRaySide_of_middle
     nlinarith [mul_nonneg hw (mul_nonneg ht₀ hj₀),
       mul_nonneg hw (mul_nonneg (mul_nonneg ht₀ (sq_nonneg t)) hj₂)]
 
+/-- Inverting the positive parameter exchanges the constant and quadratic terms. -/
+private theorem QuadraticRaySide.reverse {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
+    (h : QuadraticRaySide j₀ j₁ j₂ p₀ p₁ p₂ w) :
+    QuadraticRaySide j₂ j₁ j₀ p₂ p₁ p₀ w := by
+  intro t ht
+  have rev (a b c : ℝ) : c + b * t + a * t ^ 2 =
+      t ^ 2 * (a + b * t⁻¹ + c * (t⁻¹) ^ 2) := by
+    field_simp
+    ring
+  rw [rev p₀ p₁ p₂, rev j₀ j₁ j₂]
+  rcases h t⁻¹ (inv_pos.mpr ht) with hp | hp
+  · exact .inl (mul_nonneg (sq_nonneg t) hp)
+  · right
+    rw [mul_pow]
+    refine (mul_le_mul_of_nonneg_left hp (sq_nonneg _)).trans_eq ?_
+    field_simp
+
 private theorem quadraticRaySide_middle_of_const_zero
     {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
     (hj₀ : j₀ = 0) (hp₀ : p₀ = 0)
@@ -179,50 +196,6 @@ private theorem quadraticRaySide_middle_of_const_zero
       exact (hleft.pow 2).sub hright
     exact sub_nonpos.mp (le_of_tendsto hlim (hineq.mono fun _ h ↦ sub_nonpos.mpr h))
 
-private theorem quadraticRaySide_middle_of_quad_zero
-    {j₀ j₁ j₂ p₀ p₁ p₂ w : ℝ}
-    (hj₂ : j₂ = 0) (hp₂ : p₂ = 0)
-    (hside : QuadraticRaySide j₀ j₁ j₂ p₀ p₁ p₂ w) :
-    0 ≤ p₁ ∨ p₁ ^ 2 ≤ 4 * w * j₁ := by
-  by_cases hp₁ : 0 ≤ p₁
-  · exact Or.inl hp₁
-  · right
-    let r : ℕ → ℝ := fun n ↦ 1 / (n + 1 : ℝ)
-    have hr : Filter.Tendsto r Filter.atTop (nhds 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    have hneg : ∀ᶠ n in Filter.atTop, p₁ + p₀ * r n < 0 := by
-      have hlim : Filter.Tendsto (fun n ↦ p₁ + p₀ * r n) Filter.atTop (nhds p₁) := by
-        simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hr)
-      exact hlim.eventually (Iio_mem_nhds (lt_of_not_ge hp₁))
-    have hineq : ∀ᶠ n in Filter.atTop,
-        (p₁ + p₀ * r n) ^ 2 ≤ 4 * w * (j₁ + j₀ * r n) := by
-      filter_upwards [hneg] with n hn
-      have hrpos : 0 < r n := by positivity
-      have hinvpos : 0 < (r n)⁻¹ := inv_pos.mpr hrpos
-      have hs := hside (r n)⁻¹ hinvpos
-      rcases hs with hs | hs
-      · rw [hp₂] at hs
-        have hprod : (r n)⁻¹ * (p₁ + p₀ * r n) < 0 :=
-          mul_neg_of_pos_of_neg hinvpos hn
-        have hrinv : (r n)⁻¹ * r n = 1 := inv_mul_cancel₀ (ne_of_gt hrpos)
-        nlinarith
-      · rw [hj₂, hp₂] at hs
-        have hs' : ((r n)⁻¹) ^ 2 * (p₁ + p₀ * r n) ^ 2 ≤
-            ((r n)⁻¹) ^ 2 * (4 * w * (j₁ + j₀ * r n)) := by
-          convert hs using 1 <;> field_simp [ne_of_gt hrpos] <;> ring
-        exact le_of_mul_le_mul_left hs' (sq_pos_of_pos hinvpos)
-    have hlim : Filter.Tendsto
-        (fun n ↦ (p₁ + p₀ * r n) ^ 2 - 4 * w * (j₁ + j₀ * r n))
-        Filter.atTop (nhds (p₁ ^ 2 - 4 * w * j₁)) := by
-      have hleft : Filter.Tendsto (fun n ↦ p₁ + p₀ * r n) Filter.atTop (nhds p₁) := by
-        simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hr)
-      have hright : Filter.Tendsto (fun n ↦ 4 * w * (j₁ + j₀ * r n))
-          Filter.atTop (nhds (4 * w * j₁)) := by
-        simpa using tendsto_const_nhds.mul
-          (tendsto_const_nhds.add (tendsto_const_nhds.mul hr))
-      exact (hleft.pow 2).sub hright
-    exact sub_nonpos.mp (le_of_tendsto hlim (hineq.mono fun _ h ↦ sub_nonpos.mpr h))
-
 /-- On a boundary face of `J`, a quadratic violates the interval only through
 its middle coefficient.  This is the one-sided form of Theorem 8 in the note. -/
 theorem quadraticRaySide_iff_middle_of_boundary
@@ -238,7 +211,7 @@ theorem quadraticRaySide_iff_middle_of_boundary
     · have hp₀z : p₀ = 0 := le_antisymm (by simpa [hj₀z] using hp₀j) hp₀
       exact quadraticRaySide_middle_of_const_zero hj₀z hp₀z hside
     · have hp₂z : p₂ = 0 := le_antisymm (by simpa [hj₂z] using hp₂j) hp₂
-      exact quadraticRaySide_middle_of_quad_zero hj₂z hp₂z hside
+      exact quadraticRaySide_middle_of_const_zero hj₂z hp₂z hside.reverse
   · exact quadraticRaySide_of_middle hw hj₀ hj₂ hp₀ hp₂
 
 /-- Complete polynomial boundary criterion; the issue's nonconstant boundary
