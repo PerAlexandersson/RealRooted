@@ -327,46 +327,6 @@ private lemma abs_coeff_le_sum_add_one_of_natDegree_le
   · rw [coeff_eq_zero_of_natDegree_lt (by lia), abs_zero]
     exact Finset.sum_nonneg fun k _ => by positivity
 
-/-- An affine polynomial has a uniform coefficient bound when its parameter is bounded. -/
-private lemma abs_coeff_add_C_mul_le_sum_of_abs_le
-    {f g : ℝ[X]} {ν K : ℝ} {N : ℕ} (hf : f.natDegree ≤ N)
-    (hg : g.natDegree ≤ N) (hν : |ν| ≤ K) (hK : 0 ≤ K) :
-    ∀ i, |(f + C ν * g).coeff i| ≤
-      ∑ k ∈ Finset.range (N + 1), (|f.coeff k| + K * |g.coeff k|) := by
-  intro i
-  have hcoeff : (f + C ν * g).coeff i = f.coeff i + ν * g.coeff i := by simp
-  by_cases hi : i ≤ N
-  · have hterm : |f.coeff i| + K * |g.coeff i| ≤
-        ∑ k ∈ Finset.range (N + 1), (|f.coeff k| + K * |g.coeff k|) :=
-      Finset.single_le_sum (f := fun k => |f.coeff k| + K * |g.coeff k|)
-        (fun k _ => by positivity) (Finset.mem_range.mpr (by lia))
-    rw [hcoeff]
-    calc
-      |f.coeff i + ν * g.coeff i| ≤ |f.coeff i| + |ν * g.coeff i| :=
-        abs_add_le _ _
-      _ = |f.coeff i| + |ν| * |g.coeff i| := by rw [abs_mul]
-      _ ≤ |f.coeff i| + K * |g.coeff i| := by gcongr
-      _ ≤ _ := hterm
-  · rw [hcoeff, coeff_eq_zero_of_natDegree_lt (by lia),
-      coeff_eq_zero_of_natDegree_lt (by lia)]
-    simp only [zero_add, mul_zero, abs_zero]
-    exact Finset.sum_nonneg fun k _ => by positivity
-
-/-- A bound by `D / (G + 1)` leaves strict room after multiplication by at most `G`. -/
-private lemma mul_lt_of_lt_div_add_one {x y D G : ℝ}
-    (hD : 0 < D) (hG : 0 ≤ G) (hx : x < D / (G + 1))
-    (hx0 : 0 ≤ x) (hy : y ≤ G) : x * y < D := by
-  have hfrac : D / (G + 1) * G < D := by
-    have hlt : G / (G + 1) < 1 := by rw [div_lt_one (by positivity)]; linarith
-    calc
-      D / (G + 1) * G = D * (G / (G + 1)) := by ring
-      _ < D * 1 := mul_lt_mul_of_pos_left hlt hD
-      _ = D := mul_one D
-  calc
-    x * y ≤ x * G := mul_le_mul_of_nonneg_left hy hx0
-    _ ≤ D / (G + 1) * G := mul_le_mul_of_nonneg_right hx.le hG
-    _ < D := hfrac
-
 /-- Separate root bounds for two polynomials bound the distance between their roots. -/
 private lemma abs_sub_lt_add_root_bounds
     {p p0 : ℝ[X]} {C M C0 M0 : ℝ} (hC : 0 < C) (hC0 : 0 < C0)
@@ -585,37 +545,6 @@ theorem eventually_forall_root_count_le_card_filter_near_of_continuous_coeff
     simpa [hpnudef] using hutaylor a ha j (Finset.mem_range.mpr hjn)
   · rw [hBdef, hAdef, hlc0def]
 
-/-- A small affine parameter change uniformly controls the relevant Taylor coefficients. -/
-private lemma abs_coeff_taylor_add_C_mul_sub_lt_of_parameter_near
-    {f g : ℝ[X]} {μ0 ν D G : ℝ} {n : ℕ} {a : ℝ}
-    (hp0_split : (f + C μ0 * g).Splits)
-    (hp0_degree : (f + C μ0 * g).natDegree = n)
-    (hD : 0 < D) (hG0 : 0 ≤ G) (hν : |ν - μ0| < D / (G + 1))
-    (hG : G = ∑ a ∈ (f + C μ0 * g).roots.toFinset,
-      ∑ j ∈ Finset.range n, |(taylor a g).coeff j|)
-    (ha : a ∈ (f + C μ0 * g).roots.toFinset) :
-    ∀ j, j < (f + C μ0 * g).roots.count a →
-      |(taylor a (f + C ν * g)).coeff j -
-        (taylor a (f + C μ0 * g)).coeff j| < D := by
-  intro j hj
-  have hdiff : (taylor a (f + C ν * g)).coeff j -
-      (taylor a (f + C μ0 * g)).coeff j =
-        (ν - μ0) * (taylor a g).coeff j := by
-    rw [coeff_taylor_add_C_mul, coeff_taylor_add_C_mul]
-    ring
-  have hjn : j < n := lt_of_lt_of_le hj (by
-    rw [← hp0_degree]
-    exact (Multiset.count_le_card a _).trans_eq hp0_split.natDegree_eq_card_roots.symm)
-  have hTbound : |(taylor a g).coeff j| ≤ G := by
-    rw [hG]
-    refine (Finset.single_le_sum (f := fun j => |(taylor a g).coeff j|)
-      (fun j _ => abs_nonneg _) (Finset.mem_range.mpr hjn)).trans ?_
-    exact Finset.single_le_sum
-      (f := fun a => ∑ j ∈ Finset.range n, |(taylor a g).coeff j|)
-      (fun a _ => Finset.sum_nonneg fun j _ => abs_nonneg _) ha
-  rw [hdiff, abs_mul]
-  exact mul_lt_of_lt_div_add_one hD hG0 hν (abs_nonneg _) hTbound
-
 /-- **Per-root multiplicity lower counts for a same-degree family.**
 
 Let `p0 = f + C μ0 * g` with `p0` splitting.  For every `ρ > 0` there
@@ -638,82 +567,18 @@ theorem exists_eps_forall_root_count_le_card_filter_near
       ∀ a ∈ (f + C μ0 * g).roots.toFinset,
         (f + C μ0 * g).roots.count a ≤
           ((f + C ν * g).roots.filter (fun q => |q - a| < ρ)).card := by
-  classical
-  by_cases hp0 : f + C μ0 * g = 0
-  · exact ⟨1, one_pos, fun ν _ _ _ a ha => by rw [hp0] at ha; simp at ha⟩
-  set p0 := f + C μ0 * g with hp0def
-  set n := p0.natDegree with hndef
-  have hlc0ne : p0.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-  set lc0 := p0.leadingCoeff with hlc0def
-  have hlc0pos : 0 < |lc0| := abs_pos.mpr hlc0ne
-  set c0 : ℝ := |lc0| / 2 with hc0def
-  have hc0 : 0 < c0 := by positivity
-  set N := max f.natDegree g.natDegree with hNdef
-  set Cfg : ℝ :=
-    ∑ k ∈ Finset.range (N + 1), (|f.coeff k| + (|μ0| + 1) * |g.coeff k|)
-    with hCfgdef
-  have hCfg0 : 0 ≤ Cfg := Finset.sum_nonneg (fun k _ => by positivity)
-  set M0 : ℝ := ∑ k ∈ Finset.range (n+1), |p0.coeff k| with hM0def
-  have hM00 : 0 ≤ M0 := Finset.sum_nonneg (fun k _ => abs_nonneg _)
-  set A : ℝ := M0 / |lc0| + 1 with hAdef
-  set B : ℝ := (Cfg / c0 + 1) + A with hBdef
-  have hB : 0 < B := by
-    have h1 : 0 ≤ Cfg / c0 := by positivity
-    have h2 : 0 ≤ M0 / |lc0| := by positivity
-    rw [hBdef, hAdef]; linarith
-  set G : ℝ :=
-    ∑ a ∈ p0.roots.toFinset, ∑ j ∈ Finset.range n, |(taylor a g).coeff j|
-    with hGdef
-  have hG0 : 0 ≤ G :=
-    Finset.sum_nonneg (fun a _ => Finset.sum_nonneg (fun j _ => abs_nonneg _))
-  obtain ⟨δ, hδ0, hδ⟩ := exists_delta_le_card_filter_roots_near_zero n ρ B hρ hB
-  set ε : ℝ := min (min 1 (|lc0| / (2*(|g.coeff n|+1)))) (δ * c0 / (G+1)) with hεdef
-  have hε0 : 0 < ε := lt_min (lt_min one_pos (by positivity)) (by positivity)
-  have hp0_coeff : ∀ i, |p0.coeff i| ≤ M0 := by
-    intro i
-    by_cases hi : i ≤ n
-    · exact Finset.single_le_sum (f := fun k => |p0.coeff k|) (fun k _ => abs_nonneg _)
-        (Finset.mem_range.mpr (by lia))
-    · rw [coeff_eq_zero_of_natDegree_lt (by lia), abs_zero]; exact hM00
-  refine ⟨ε, hε0, ?_⟩
-  intro ν hν hνsplit hνdeg a ha
-  have hνabs : |ν| ≤ |μ0| + 1 := by
-    have h1 : |ν - μ0| < 1 := lt_of_lt_of_le hν (le_trans (min_le_left _ _) (min_le_left _ _))
-    have h2 : |ν| ≤ |ν - μ0| + |μ0| := by
-      have : |ν| = |(ν - μ0) + μ0| := by congr 1; ring
-      rw [this]; exact abs_add_le _ _
-    linarith
-  set pnu := f + C ν * g with hpnudef
-  have hpnu_deg : pnu.natDegree = n := hνdeg
-  have hpnu_coeff : ∀ i, |pnu.coeff i| ≤ Cfg := by
-    apply abs_coeff_add_C_mul_le_sum_of_abs_le
-      (show f.natDegree ≤ N by rw [hNdef]; exact le_max_left _ _)
-      (show g.natDegree ≤ N by rw [hNdef]; exact le_max_right _ _) hνabs (by positivity)
-  have hp0_cn : p0.coeff n = lc0 := by rw [hlc0def, leadingCoeff, hndef]
-  have hpnu_cn : pnu.coeff n = lc0 + (ν - μ0) * g.coeff n := by
-    have e1 : pnu.coeff n = f.coeff n + ν * g.coeff n := by simp [hpnudef]
-    have e2 : p0.coeff n = f.coeff n + μ0 * g.coeff n := by simp [hp0def]
-    have hlc0e : lc0 = f.coeff n + μ0 * g.coeff n := by rw [← hp0_cn, e2]
-    rw [e1, hlc0e]; ring
-  have hνlead : |ν - μ0| < c0 / (|g.coeff n| + 1) := by
-    have hεle : ε ≤ |lc0| / (2*(|g.coeff n|+1)) := le_trans (min_le_left _ _) (min_le_right _ _)
-    have hlt := hν.trans_le hεle
-    rw [hc0def]
-    convert hlt using 1
-    field_simp
-  have hlead : |pnu.coeff n - p0.coeff n| < c0 := by
-    rw [hpnu_cn, hp0_cn, add_sub_cancel_left, abs_mul]
-    exact mul_lt_of_lt_div_add_one hc0 (abs_nonneg _) hνlead
-      (abs_nonneg _) le_rfl
-  have htaylor : ∀ j, j < p0.roots.count a →
-      |(taylor a pnu).coeff j - (taylor a p0).coeff j| < δ * c0 := by
-    simpa [hp0def, hpnudef] using
-      abs_coeff_taylor_add_C_mul_sub_lt_of_parameter_near hp0_split hndef.symm
-        (mul_pos hδ0 hc0) hG0 (hν.trans_le (min_le_right _ _)) hGdef ha
-  apply root_count_le_card_filter_near_of_coeff_and_taylor_near hpnu_deg.le hνsplit
-    hndef.symm hp0_split hc0 (by rw [hc0def, hlc0def]) hpnu_coeff hp0_coeff
-    hlead htaylor (by simpa using ha) _ hδ
-  rw [hBdef, hAdef, hlc0def]
+  let S := {ν : ℝ // (f + C ν * g).natDegree = (f + C μ0 * g).natDegree}
+  let p : S → ℝ[X] := fun ν => f + C (ν : ℝ) * g
+  have hc (i : ℕ) : Continuous fun ν => (p ν).coeff i := by
+    simp only [p, coeff_add, coeff_C_mul]
+    exact continuous_const.add (continuous_subtype_val.mul continuous_const)
+  have he := eventually_forall_root_count_le_card_filter_near_of_continuous_coeff
+    p (t := ⟨μ0, rfl⟩) (fun ν => ν.property.le) rfl hc hp0_split ρ hρ
+  obtain ⟨ε, hε, hnear⟩ := Metric.eventually_nhds_iff.mp he
+  refine ⟨ε, hε, fun ν hν hsplit hdeg => ?_⟩
+  refine hnear (y := ⟨ν, hdeg⟩) ?_ hsplit
+  change dist ν μ0 < ε
+  rwa [Real.dist_eq]
 
 end
 

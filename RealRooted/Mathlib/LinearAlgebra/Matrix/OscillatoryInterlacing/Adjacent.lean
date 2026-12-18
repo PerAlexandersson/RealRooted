@@ -372,77 +372,40 @@ private theorem whitneyClearColumnCycle_adjacent_pos {N : ℕ}
   intro t ht
   induction t with
   | zero =>
-      simpa [whitneyClearColumnAux, whitneyClearColumnLowerAux] using
-        And.intro hsuper hsub
+    simpa [whitneyClearColumnAux, whitneyClearColumnLowerAux] using And.intro hsuper hsub
   | succ t ih =>
-      have htActive : t < N - (c.val + 1) := by lia
-      obtain ⟨hB, hBdet, hBprefix, _⟩ :=
-        whitneyClearColumnAux_spec A hA hdet c hprefix t htActive.le
-      obtain ⟨hL, hfactor⟩ :=
-        whitneyClearColumnLowerAux_spec A hA hdet c hprefix t htActive.le
-      let s : Fin N := ⟨N - (t + 1), by lia⟩
-      let B := whitneyClearColumnAux A c t
-      let L := whitneyClearColumnLowerAux A c t
-      rw [whitneyClearColumnAux, whitneyClearColumnLowerAux,
-        dite_eq_left htActive, dite_eq_left htActive]
-      dsimp only
-      by_cases hzero : B s.succ c = 0
-      · rw [ite_eq_left hzero, ite_eq_left hzero]
-        exact ih htActive.le
-      · rw [ite_eq_right hzero, ite_eq_right hzero]
-        let B' := whitneyEliminateAt B s c
-        let ratio := B s.succ c / B s.castSucc c
-        let E := Matrix.transvection s.succ s.castSucc ratio
-        let D := B' * L
-        have hBdetne : B.det ≠ 0 := by rwa [hBdet]
-        have htarget : 0 < B s.succ c :=
-          lt_of_le_of_ne (hB.nonneg s.succ c) (Ne.symm hzero)
-        have hsc : c.val + 1 < s.succ.val := by dsimp [s]; lia
-        have hpivot : 0 < B s.castSucc c := by
-          have hpred := hB.column_pred_pos_of_det_ne_zero hBdetne c s.succ
-            hsc hBprefix htarget
-          simpa using hpred
-        have hratio : 0 ≤ ratio := div_nonneg htarget.le hpivot.le
-        obtain ⟨hB', hB'det, _, _⟩ :=
-          whitneyClearColumnAux_spec A hA hdet c hprefix (t + 1) ht
-        have hclear : whitneyClearColumnAux A c (t + 1) = B' := by
-          rw [whitneyClearColumnAux, dite_eq_left htActive]
-          dsimp only
-          rw [ite_eq_right hzero]
-        have hB'TN : B'.IsTotallyNonneg := by simpa [hclear] using hB'
-        have hB'detEq : B'.det = A.det := by simpa [hclear] using hB'det
-        have hB'detne : B'.det ≠ 0 := by rwa [hB'detEq]
-        have hLdet : L.det ≠ 0 := by
-          intro hzeroL
-          apply hdet
-          rw [hfactor, Matrix.det_mul, hzeroL, zero_mul]
-        have hD : D.IsTotallyNonneg :=
-          (hB'TN.toRect.mul hL.toRect).toSquare
-        have hDdet : D.det ≠ 0 := by
-          dsimp only [D]
-          rw [Matrix.det_mul]
-          exact mul_ne_zero hB'detne hLdet
-        have hBfactor : B = E * B' := by
-          dsimp [E, B', ratio]
-          rw [← whitneyRestoreFirst_eq_transvection_mul,
-            whitneyRestoreFirst_eliminateAt]
-        have hrotate : E * D = B * L := by
-          calc
-            E * D = (E * B') * L := by
-              dsimp only [D]
-              rw [Matrix.mul_assoc]
-            _ = B * L := by rw [← hBfactor]
-        have hold := ih htActive.le
-        have hleftSuper : ∀ i : Fin N, 0 < (E * D) i.castSucc i.succ := by
-          simpa [hrotate] using hold.1
-        have hleftSub : ∀ i : Fin N, 0 < (E * D) i.succ i.castSucc := by
-          simpa [hrotate] using hold.2
-        have hrotated := adjacent_pos_rotate_transvection D hD hDdet s ratio
-          hratio hleftSuper hleftSub
-        change
-          (∀ i : Fin N, 0 < (B' * (L * E)) i.castSucc i.succ) ∧
-          ∀ i : Fin N, 0 < (B' * (L * E)) i.succ i.castSucc
-        simpa only [D, Matrix.mul_assoc] using hrotated
+    have hact : t < N - (c.val + 1) := ht
+    let s : Fin N := ⟨N - (t + 1), by lia⟩
+    let B := whitneyClearColumnAux A c t
+    let L := whitneyClearColumnLowerAux A c t
+    rw [whitneyClearColumnAux, whitneyClearColumnLowerAux, dite_eq_left hact, dite_eq_left hact]
+    dsimp only
+    by_cases hz : B s.succ c = 0
+    · rw [ite_eq_left hz, ite_eq_left hz]
+      exact ih hact.le
+    rw [ite_eq_right hz, ite_eq_right hz]
+    have hB := (whitneyClearColumnAux_spec A hA hdet c hprefix t hact.le).1
+    obtain ⟨hL, hfac⟩ := whitneyClearColumnLowerAux_spec A hA hdet c hprefix t hact.le
+    have hnew := (whitneyClearColumnAux_spec A hA hdet c hprefix (t + 1) ht).1
+    rw [whitneyClearColumnAux, dite_eq_left hact] at hnew
+    dsimp only at hnew
+    rw [ite_eq_right hz] at hnew
+    let D := whitneyEliminateAt B s c * L
+    let a := B s.succ c / B s.castSucc c
+    have ha : 0 ≤ a := div_nonneg (hB.nonneg _ _) (hB.nonneg _ _)
+    have hD : D.IsTotallyNonneg := (hnew.toRect.mul hL.toRect).toSquare
+    have hd : D.det ≠ 0 := by
+      unfold D
+      rw [Matrix.det_mul, det_whitneyEliminateAt, mul_comm, ← Matrix.det_mul, ← hfac]
+      exact hdet
+    have hrot : Matrix.transvection s.succ s.castSucc a * D = B * L := by
+      unfold D a
+      rw [← Matrix.mul_assoc, ← whitneyRestoreFirst_eq_transvection_mul,
+        whitneyRestoreFirst_eliminateAt]
+    have hold := ih hact.le
+    rw [← hrot] at hold
+    simpa only [D, Matrix.mul_assoc] using
+      adjacent_pos_rotate_transvection D hD hd s a ha hold.1 hold.2
 
 /-- The Whitney column cycle preserves the oscillatory adjacent-entry
 criterion in addition to its spectral and Hessenberg invariants. -/

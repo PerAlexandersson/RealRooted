@@ -28,6 +28,13 @@ private structure VariableDelayInvariant
   splits : (Q n).Splits
   interl : ∀ i, p n ≤ i → i ≤ n → StrictInterl (Q i) (Q n)
 
+/-- Every row satisfying the invariant has nonzero constant term and hence is nonzero. -/
+private theorem VariableDelayInvariant.ne_zero {Q : ℕ → ℝ[X]} {p : ℕ → ℕ} {n : ℕ}
+    (h : VariableDelayInvariant Q p n) : Q n ≠ 0 := by
+  intro hz
+  have hc := h.coeff_zero
+  simp [hz] at hc
+
 private theorem variableDelay_recurrence_invariant
     (Q : ℕ → ℝ[X]) (p : ℕ → ℕ) (w : ℕ → ℝ)
     (hpmono : ∀ {i j}, 1 ≤ i → i ≤ j → p i ≤ p j)
@@ -39,82 +46,41 @@ private theorem variableDelay_recurrence_invariant
   intro n
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      rcases n with _ | n
-      · refine ⟨?_, ?_, ?_, ?_⟩
-        · simpa [hQ0] using hasNonnegCoeffs_one
-        · simp [hQ0]
-        · simp [hQ0]
-        intro i _ hi
-        have hi0 : i = 0 := by lia
-        subst i
-        simpa [hQ0] using StrictInterl.refl one_ne_zero Polynomial.Splits.one
-      · have hn := ih n (by lia)
-        have hp_lt : p (n + 1) < n + 1 := hplt (n + 1) (by lia)
-        have hp_inv := ih (p (n + 1)) hp_lt
-        have hnonneg : HasNonnegCoeffs (Q (n + 1)) := by
-          rw [hrec n]
-          exact hn.nonneg.add
-            ((hasNonnegCoeffs_C_mul (hw (n + 1)) hasNonnegCoeffs_X).mul hp_inv.nonneg)
-        have hcoeff : (Q (n + 1)).coeff 0 = 1 := by
-          rw [hrec n, coeff_add, coeff_mul]
-          simp [hn.coeff_zero]
-        have hne : Q (n + 1) ≠ 0 := by
-          intro hzero
-          rw [hzero, coeff_zero] at hcoeff
-          norm_num at hcoeff
-        have hinterl_lt : ∀ i, p (n + 1) ≤ i → i < n + 1 →
-            StrictInterl (Q i) (Q (n + 1)) := by
-          intro i hpi hi
-          have hi_le : i ≤ n := by lia
-          have htop : StrictInterl (Q i) (Q n) := by
-            by_cases hn0 : n = 0
-            · subst n
-              have hi0 : i = 0 := by lia
-              subst i
-              rw [hQ0]
-              exact StrictInterl.refl one_ne_zero Polynomial.Splits.one
-            · exact hn.interl i
-                (le_trans (hpmono (by lia) (by lia)) hpi) hi_le
-          have hbottom : StrictInterl (Q (p (n + 1))) (Q i) := by
-            by_cases hip : i = p (n + 1)
-            · subst i
-              exact StrictInterl.refl
-                (hp_inv.nonneg.pos_leadingCoeff (by
-                  intro hzero
-                  have hcoeff := hp_inv.coeff_zero
-                  rw [hzero, coeff_zero] at hcoeff
-                  norm_num at hcoeff)).ne_zero
-                hp_inv.splits
-            · have hi_pos : 1 ≤ i := by lia
-              have hi_inv := ih i hi
-              exact hi_inv.interl (p (n + 1))
-                (hpmono hi_pos (by lia)) hpi
-          have hlag : StrictInterl (Q i) (X * Q (p (n + 1))) :=
-            strictInterl_mul_X_of_strictInterl_of_nonneg
-              hbottom hp_inv.nonneg (ih i hi).nonneg
-          by_cases hw0 : w (n + 1) = 0
-          · rw [hrec n, hw0]
-            simpa using htop
-          · have hwpos : 0 < w (n + 1) := lt_of_le_of_ne (hw (n + 1)) (Ne.symm hw0)
-            rw [hrec n]
-            exact StrictInterl.add_mul_X_of_common_left hwpos htop hlag
-              (hn.nonneg.pos_leadingCoeff (by
-                intro hzero
-                have hcoeff := hn.coeff_zero
-                rw [hzero, coeff_zero] at hcoeff
-                norm_num at hcoeff))
-              ((hasPosLeadingCoeff_of_monic monic_X).mul
-                (hp_inv.nonneg.pos_leadingCoeff (by
-                  intro hzero
-                  have hcoeff := hp_inv.coeff_zero
-                  rw [hzero, coeff_zero] at hcoeff
-                  norm_num at hcoeff)))
-        have hanchor := hinterl_lt (p (n + 1)) le_rfl hp_lt
-        refine ⟨hnonneg, hcoeff, hanchor.2.1.2, ?_⟩
-        intro i hpi hi
-        rcases eq_or_lt_of_le hi with rfl | hi
-        · exact StrictInterl.refl hne hanchor.2.1.2
-        · exact hinterl_lt i hpi hi
+    rcases n with _ | n
+    · refine ⟨by simpa [hQ0] using hasNonnegCoeffs_one, by simp [hQ0], by simp [hQ0], ?_⟩
+      intro i _ hi
+      simpa [Nat.eq_zero_of_le_zero hi, hQ0] using StrictInterl.refl one_ne_zero Splits.one
+    have hp := hplt (n + 1) (by lia)
+    have hn := ih n (by lia)
+    have hlag := ih _ hp
+    have window {i j : ℕ} (hpi : p (n + 1) ≤ i) (hij : i ≤ j) (hj : j < n + 1) :
+        StrictInterl (Q i) (Q j) := by
+      have h := ih j hj
+      rcases eq_or_lt_of_le hij with rfl | hij
+      · exact StrictInterl.refl h.ne_zero h.splits
+      exact h.interl i ((hpmono (by lia) hj.le).trans hpi) hij.le
+    have step (i : ℕ) (hpi : p (n + 1) ≤ i) (hi : i < n + 1) :
+        StrictInterl (Q i) (Q (n + 1)) := by
+      have htop := window hpi (Nat.le_of_lt_succ hi) (Nat.lt_succ_self n)
+      rw [hrec n]
+      rcases (hw (n + 1)).eq_or_lt with hz | hwpos
+      · simpa [← hz] using htop
+      have hbot := window le_rfl hpi hi
+      exact StrictInterl.add_mul_X_of_common_left hwpos htop
+        (strictInterl_mul_X_of_strictInterl_of_nonneg hbot hlag.nonneg (ih i hi).nonneg)
+        (hn.nonneg.pos_leadingCoeff hn.ne_zero)
+        ((hasPosLeadingCoeff_of_monic monic_X).mul (hlag.nonneg.pos_leadingCoeff hlag.ne_zero))
+    have hrow := (step _ le_rfl hp).2.1
+    refine ⟨?_, ?_, hrow.2, ?_⟩
+    · rw [hrec n]
+      exact hn.nonneg.add
+        ((hasNonnegCoeffs_C_mul (hw (n + 1)) hasNonnegCoeffs_X).mul hlag.nonneg)
+    · rw [hrec n, coeff_add, coeff_mul]
+      simp [hn.coeff_zero]
+    · intro i hpi hi
+      rcases eq_or_lt_of_le hi with rfl | hi
+      · exact StrictInterl.refl hrow.1 hrow.2
+      exact step i hpi hi
 
 /-- Every row of a nonnegative variable-delay recurrence has nonnegative coefficients.
 

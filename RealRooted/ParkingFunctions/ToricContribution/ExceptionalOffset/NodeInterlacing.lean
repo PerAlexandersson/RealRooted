@@ -361,87 +361,49 @@ theorem rPolynomial_exceptional_eval_mul_jPolynomial_derivative_pos
   cases m with
   | zero => simp at hm
   | succ n =>
-      let R := rPolynomial (n + 1) ε (n + 1)
-      let J := jPolynomial (n + 1) ε
-      let s : Fin (n + 1) → ℝ := orderedRoot R (n + 1)
-      let r : Fin n → ℝ := jPolynomialRoot (n + 1) ε
-      have hRStrictInterl := rPolynomial_exceptional_strictInterl (n + 1) ε (by lia)
-      have hRNe : R ≠ 0 := by simpa only [R] using hRStrictInterl.1.1
-      have hRSplits : R.Splits := by simpa only [R] using hRStrictInterl.1.2
-      have hRDegree : R.natDegree = n + 1 := by
-        simpa only [R] using rPolynomial_exceptional_natDegree (n + 1) ε
-      have hJData : IntervalRootData J n := by
-        simpa only [J, Nat.add_sub_cancel] using
-          jPolynomial_intervalRootData (n + 1) ε (by lia)
-      have hJNe : J ≠ 0 := hJData.ne_zero
-      have hinter := exceptionalRoot_interlacing_jPolynomialRoot
-        (n + 1) ε (by lia)
-      have hsLeft : ∀ j : Fin n, s j.castSucc < r j :=
-        fun j => hinter.1 j
-      have hsRight : ∀ j : Fin n, r j < s j.succ :=
-        fun j => hinter.2 j
-      have hsMono : StrictMono s := by
-        rw [Fin.strictMono_iff_lt_succ]
-        exact fun j => (hsLeft j).trans (hsRight j)
-      have hrMono : StrictMono r := hJData.strictMono_orderedRoot
-      have hsCross : ∀ (j k : Fin n), j < k → r j < s k.castSucc :=
-        fun j k _ => (hsRight j).trans_le (hsMono.monotone (by
-          change j.val + 1 ≤ k.val
-          lia))
-      have hprodFirst := StrictMono.prod_sub_mul_prod_sub_pos_of_interlacing
-        (fun j : Fin n => s j.castSucc) r hrMono hsLeft hsCross i
-      have hlast : r i < s (Fin.last n) :=
-        (hsRight i).trans_le (hsMono.monotone (Fin.le_last i.succ))
-      have hprodFull :
-          (∏ j : Fin (n + 1), (r i - s j)) *
-              (∏ j ∈ Finset.univ.erase i, (r i - r j)) < 0 := by
-        rw [Fin.prod_univ_castSucc]
-        calc
-          _ = ((∏ j : Fin n, (r i - s j.castSucc)) *
-                (∏ j ∈ Finset.univ.erase i, (r i - r j))) *
-              (r i - s (Fin.last n)) := by ring
-          _ < 0 := mul_neg_of_pos_of_neg hprodFirst (sub_neg.mpr hlast)
-      have hReq : R = C R.leadingCoeff *
-          ∏ j : Fin (n + 1), (X - C (s j)) := by
-        exact Polynomial.splits_eq_C_mul_prod hRNe hRDegree s
-          (RealRooted.orderedRoot_isRoot_of_splits hRSplits hRDegree) hsMono.injective
-      have hJeq : J = C J.leadingCoeff *
-          ∏ j : Fin n, (X - C (r j)) := by
-        exact Polynomial.splits_eq_C_mul_prod hJNe hJData.natDegree_eq r
-          hJData.orderedRoot_isRoot hrMono.injective
-      have hRLead : 0 < (-1 : ℝ) ^ (n + 1) * R.leadingCoeff := by
-        dsimp only [R]
+    let R := rPolynomial (n + 1) ε (n + 1)
+    let J := jPolynomial (n + 1) ε
+    let s := orderedRoot R (n + 1)
+    let r : Fin n → ℝ := jPolynomialRoot (n + 1) ε
+    have hR := (rPolynomial_exceptional_strictInterl (n + 1) ε hm).1
+    have hdeg := rPolynomial_exceptional_natDegree (n + 1) ε
+    have hJ : IntervalRootData J n := jPolynomial_intervalRootData (n + 1) ε hm
+    have hr : StrictMono r := hJ.strictMono_orderedRoot
+    have hint := exceptionalRoot_interlacing_jPolynomialRoot (n + 1) ε hm
+    have hs : StrictMono s := Fin.strictMono_iff_lt_succ.mpr fun k =>
+      (hint.1 k).trans (hint.2 k)
+    have hprod := StrictMono.prod_sub_mul_prod_sub_pos_of_interlacing
+      (fun j : Fin n => s j.castSucc) r hr (fun j => hint.1 j)
+      (fun j k hjk => (hint.2 j).trans_le (hs.monotone (show j.succ ≤ k.castSucc from hjk))) i
+    have hlast : r i < s (Fin.last n) :=
+      (hint.2 i).trans_le (hs.monotone (Fin.le_last i.succ))
+    have hsign : R.leadingCoeff * J.leadingCoeff < 0 := by
+      have hRsign : 0 < (-1 : ℝ) ^ (n + 1) * R.leadingCoeff := by
+        unfold R
         rw [← exceptionalEulerInverse_upper_eq_rPolynomial]
-        exact negOnePow_mul_exceptionalEulerInverse_leadingCoeff_pos
-          (n + 1) ε (by positivity)
-      have hJZero : 0 < J.eval 0 := by
-        dsimp only [J]
-        rw [jPolynomial_eval_zero (n + 1) ε (by lia)]
-        norm_num
-      have hJLeadScaled := hJData.hasPosLeadingCoeff_negOnePow_mul hJZero
-      have hJLead : 0 < (-1 : ℝ) ^ n * J.leadingCoeff := by
-        rw [HasPosLeadingCoeff,
-          Polynomial.leadingCoeff_C_mul_of_isUnit
-            (isUnit_iff_ne_zero.mpr (pow_ne_zero n (by norm_num)))] at hJLeadScaled
-        exact hJLeadScaled
-      have hleadProduct : R.leadingCoeff * J.leadingCoeff < 0 := by
-        have hsignSq : ((-1 : ℝ) ^ n) * ((-1 : ℝ) ^ n) = 1 := by
-          rw [← pow_two, ← pow_mul]
-          simp
-        rw [pow_succ] at hRLead
-        nlinarith [mul_pos hRLead hJLead]
-      have hevalR : R.eval (r i) = R.leadingCoeff *
-          ∏ j : Fin (n + 1), (r i - s j) := by
-        conv_lhs => rw [hReq]
-        simp only [eval_mul, eval_C, eval_prod, eval_sub, eval_X]
-      have hevalJ : J.derivative.eval (r i) = J.leadingCoeff *
-          ∏ j ∈ Finset.univ.erase i, (r i - r j) := by
-        conv_lhs => rw [hJeq]
-        exact Polynomial.eval_derivative_C_mul_prod_X_sub_C_univ_at_root
-          J.leadingCoeff r i
-      change 0 < R.eval (r i) * J.derivative.eval (r i)
-      rw [hevalR, hevalJ]
-      nlinarith
+        exact negOnePow_mul_exceptionalEulerInverse_leadingCoeff_pos _ _ (by positivity)
+      have hJsign := hJ.hasPosLeadingCoeff_negOnePow_mul (by
+        unfold J
+        rw [jPolynomial_eval_zero _ _ hm]
+        exact one_pos)
+      rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C] at hJsign
+      have h := mul_pos hRsign hJsign
+      rw [mul_mul_mul_comm, ← pow_add, show n + 1 + n = 2 * n + 1 by lia,
+        pow_succ, pow_mul] at h
+      simpa using h
+    have hReq : R = C R.leadingCoeff * ∏ j, (X - C (s j)) :=
+      Polynomial.splits_eq_C_mul_prod hR.1 hdeg s
+        (RealRooted.orderedRoot_isRoot_of_splits hR.2 hdeg) hs.injective
+    have hJeq := Polynomial.splits_eq_C_mul_prod hJ.ne_zero hJ.natDegree_eq r
+      hJ.orderedRoot_isRoot hr.injective
+    change 0 < R.eval (r i) * J.derivative.eval (r i)
+    rw [hReq, hJeq,
+      Polynomial.eval_derivative_C_mul_prod_X_sub_C_univ_at_root J.leadingCoeff r i]
+    simp only [eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+    rw [mul_mul_mul_comm]
+    apply mul_pos_of_neg_of_neg hsign
+    rw [Fin.prod_univ_castSucc, mul_right_comm]
+    exact mul_neg_of_pos_of_neg hprod (sub_neg.mpr hlast)
 
 /-- The exceptional toric-contribution polynomial has the positive
 derivative-oriented sign at every root of the Jacobi interlacer. -/

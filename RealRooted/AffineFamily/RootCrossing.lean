@@ -239,82 +239,39 @@ protected lemma AffineFamily.hasSimpleRoots_right_of_affine_family_succDegree_no
     (hno : ∀ r, g.IsRoot r → ¬ f.IsRoot r)
     (hg_root0 : ¬ g.IsRoot 0) :
     HasSimpleRoots g := by
-  have hg_rr : (g ≠ 0 ∧ g.Splits) :=
+  have hg :=
     AffineFamily.isRealRooted_right_of_affine_family_succDegree hf0 hg0 hfnn hgnn haff hsucc.symm
-  have hno_right :
-      ∀ r, g.IsRoot r → ¬ (X * f).IsRoot r :=
-    no_common_right_pair_of_no_common_of_not_isRoot_zero hno hg_root0
   intro r hgr
-  by_contra hmult_ne
-  have hmult_pos : 0 < g.rootMultiplicity r := by simp_all
-  have hmult_ge2 : 2 ≤ g.rootMultiplicity r := by lia
-  have hr_mem : r ∈ g.roots := (mem_roots hg_rr.1).mpr hgr
-  have hr_neg : r < 0 :=
-    roots_strictly_neg_of_nonneg_of_no_common_right_pair
-      hg_rr.1 hgnn hno_right r hr_mem
-  have hf_eval_ne : f.eval r ≠ 0 := by simp_all
-  let m : ℕ := g.rootMultiplicity r
-  let k : ℕ := m - 2
-  let qPos : ℝ[X] := (X - C r + C (1 : ℝ)) * f
-  let qNeg : ℝ[X] := (X - C r + C (r / 2)) * f
-  have hqPos_eval : qPos.eval r = f.eval r := by simp [qPos]
-  have hqNeg_eval : qNeg.eval r = (r / 2) * f.eval r := by simp [qNeg]
-  have hqPos_eval_ne : qPos.eval r ≠ 0 := by lia
-  have hqNeg_eval_ne : qNeg.eval r ≠ 0 := by simp_all
-  obtain ⟨δPos, hδPos, hqPos_keep⟩ :=
-    exists_delta_eval_mul_pos_iterateTDeriv_at_zero k
-      (p := qPos) (x := r) hqPos_eval_ne
-  obtain ⟨δNeg, hδNeg, hqNeg_keep⟩ :=
-    exists_delta_eval_mul_pos_iterateTDeriv_at_zero k
-      (p := qNeg) (x := r) hqNeg_eval_ne
-  let η : ℝ := min δPos δNeg / 2
-  obtain ⟨hη_pos, hη_smallPos, hη_smallNeg⟩ :=
-    show 0 < η ∧ ‖η‖ < δPos ∧ ‖η‖ < δNeg by
-      simpa only [η] using norm_min_div_two_lt hδPos hδNeg
-  let pη : ℝ[X] := iterateTDeriv η k g
-  let qPosη : ℝ[X] := iterateTDeriv η k qPos
-  let qNegη : ℝ[X] := iterateTDeriv η k qNeg
-  have hpη_mult : pη.rootMultiplicity r = 2 := by
-    simpa only [pη, k, m] using
-      rootMultiplicity_iterateTDeriv_sub_two_eq_two hη_pos hg_rr.1 hg_rr.2 hmult_ge2
-  have hpη_ne : pη ≠ 0 := iterateTDeriv_ne_zero hg_rr.1
-  have hpp_ne : pη.derivative.derivative.eval r ≠ 0 :=
-    eval_derivative_derivative_ne_zero_of_rootMultiplicity_eq_two
-      hpη_ne hpη_mult
-  have hqPosη_keep : 0 < qPosη.eval r * qPos.eval r := hqPos_keep hη_smallPos
-  have hqNegη_keep : 0 < qNegη.eval r * qNeg.eval r := hqNeg_keep hη_smallNeg
-  have hqOpp : qPosη.eval r * qNegη.eval r < 0 := by
-    rw [hqPos_eval] at hqPosη_keep
-    rw [hqNeg_eval] at hqNegη_keep
-    exact mul_neg_of_companion_signs hr_neg hf_eval_ne hqPosη_keep hqNegη_keep
-  have hfamilyPos :
-      ∀ {β : ℝ}, 0 < β → β ≤ 1 →
-        ((g + C β * qPos) ≠ 0 ∧ (g + C β * qPos).Splits) := by
-    intro β hβ hβ_le
-    simpa only [qPos] using
-      affine_companion_bounded_right_family (r := r) (d := 1) haff (by linarith)
-        hβ hβ_le
-  have hfamilyNeg :
-      ∀ {β : ℝ}, 0 < β → β ≤ 1 →
-        ((g + C β * qNeg) ≠ 0 ∧ (g + C β * qNeg).Splits) := by
-    intro β hβ hβ_le
-    simpa only [qNeg] using
-      affine_companion_bounded_right_family (r := r) (d := r / 2) haff (by linarith)
-        hβ hβ_le
-  have hfamilyPosη :
-      ∀ {β : ℝ}, 0 < β → β ≤ 1 →
-        ((pη + C β * qPosη) ≠ 0 ∧ (pη + C β * qPosη).Splits) := by
-    intro β hβ hβ_le
-    simpa only [pη, qPosη] using
-      iterateTDeriv_bounded_right_family hη_pos hfamilyPos hβ hβ_le
-  have hfamilyNegη :
-      ∀ {β : ℝ}, 0 < β → β ≤ 1 →
-        ((pη + C β * qNegη) ≠ 0 ∧ (pη + C β * qNegη).Splits) := by
-    intro β hβ hβ_le
-    simpa only [pη, qNegη] using
-      iterateTDeriv_bounded_right_family hη_pos hfamilyNeg hβ hβ_le
-  exact false_of_opposite_bounded_right_families hfamilyPosη hfamilyNegη
-    hpη_mult hpp_ne hqOpp
+  by_contra hm
+  have hmpos := (rootMultiplicity_pos hg0).mpr hgr
+  have hm2 : 2 ≤ g.rootMultiplicity r := by lia
+  have hr : r < 0 := (isRoot_nonpos_of_hasNonnegCoeffs hgnn hg0 hgr).lt_of_ne
+    (fun e => hg_root0 (e ▸ hgr))
+  have hf : f.eval r ≠ 0 := hno r hgr
+  let k := g.rootMultiplicity r - 2
+  let q (d : ℝ) := (X - C r + C d) * f
+  have he (d : ℝ) : (q d).eval r = d * f.eval r := by simp [q]
+  obtain ⟨δ₁, h₁, keep₁⟩ := exists_delta_eval_mul_pos_iterateTDeriv_at_zero k
+    (p := q 1) (x := r) (by rwa [he, one_mul])
+  obtain ⟨δ₂, h₂, keep₂⟩ := exists_delta_eval_mul_pos_iterateTDeriv_at_zero k
+    (p := q (r / 2)) (x := r) (by rw [he]; exact mul_ne_zero (by linarith) hf)
+  let η := min δ₁ δ₂ / 2
+  obtain ⟨hη, hη₁, hη₂⟩ := norm_min_div_two_lt h₁ h₂
+  let P := iterateTDeriv η k g
+  let Q (d : ℝ) := iterateTDeriv η k (q d)
+  have family (d : ℝ) (hd : r < d) {β : ℝ} (hβ : 0 < β) (hb : β ≤ 1) :
+      P + C β * Q d ≠ 0 ∧ (P + C β * Q d).Splits :=
+    iterateTDeriv_bounded_right_family hη
+      (affine_companion_bounded_right_family haff (sub_pos.mpr hd)) hβ hb
+  have hmult : P.rootMultiplicity r = 2 :=
+    rootMultiplicity_iterateTDeriv_sub_two_eq_two hη hg0 hg.2 hm2
+  refine false_of_opposite_bounded_right_families
+    (family 1 (by linarith)) (family (r / 2) (by linarith)) hmult
+    (eval_derivative_derivative_ne_zero_of_rootMultiplicity_eq_two
+      (iterateTDeriv_ne_zero hg0) hmult) ?_
+  apply mul_neg_of_companion_signs hr hf
+  · simpa only [he, one_mul] using keep₁ hη₁
+  · simpa only [he] using keep₂ hη₂
 
 /-- Every interior positive combination of a no-common positive-combination
 family has simple roots.
