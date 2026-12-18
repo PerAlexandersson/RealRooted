@@ -348,6 +348,27 @@ theorem glueBlock312_bdes {n : ℕ} (v : Fin n) (σ : Equiv.Perm (Fin v.val)) :
   · rw [Finset.disjoint_filter]
     intro k _ ⟨hk, _⟩ ⟨heq, _⟩; lia
 
+private theorem decomp_312_321_count {N : ℕ} (π : Equiv.Perm (Fin N)) (a b c d : ℕ)
+    (h : ∀ j : Fin N, a ≤ j.val → j.val < b → c ≤ (π j).val ∧ (π j).val < d) (hb : b ≤ N) :
+    b - a ≤ d - c := by
+  have := Finset.card_le_card_of_injOn (s := Finset.Ico a b) (t := Finset.Ico c d)
+    (fun i => if hi : i < N then (π ⟨i, hi⟩).val else 0)
+    (fun i hi => by
+      simp only [Finset.coe_Ico, Set.mem_Ico] at hi ⊢
+      simp only [show i < N by lia, ↓reduceDIte]; exact h ⟨i, by lia⟩ hi.1 hi.2)
+    (fun i hi j hj hij => by
+      simp only [Finset.coe_Ico, Set.mem_Ico] at hi hj
+      simp only [show i < N by lia, show j < N by lia, ↓reduceDIte] at hij
+      simpa using π.injective (Fin.ext hij))
+  simpa using this
+
+private theorem decomp_312_321_restrict {n m : ℕ} (π : Equiv.Perm (Fin (n + 1)))
+    (hm : m ≤ n + 1) (h : ∀ i : Fin (n + 1), i.val < m → (π i).val < m) :
+    ∃ σ : Equiv.Perm (Fin m), ∀ i : Fin m, (σ i).val = (π ⟨i, by lia⟩).val :=
+  ⟨Equiv.ofBijective (fun i => ⟨_, h ⟨i, by lia⟩ i.isLt⟩) (Finite.injective_iff_bijective.mp
+    fun a b hab => Fin.ext (by simpa using π.injective (Fin.ext (Fin.mk.inj_iff.mp hab)))),
+    fun _ => rfl⟩
+
 /-- Structural decomposition of any `π ∈ 𝔖_{n+1}(312, 321)` (`n ≥ 1`):
     either `π = glueLast312 n σ` or `π = glueBlock312 n v σ` uniquely! -/
 theorem decomp_312_321 {n : ℕ} (π : Equiv.Perm (Fin (n + 1))) (hπ : AvoidsSet {pat312, pat321} π) :
@@ -355,189 +376,58 @@ theorem decomp_312_321 {n : ℕ} (π : Equiv.Perm (Fin (n + 1))) (hπ : AvoidsSe
     (∃ (v : Fin n) (σ : Equiv.Perm (Fin v.val)), AvoidsSet {pat312, pat321} σ ∧ π = glueBlock312 n v
       σ) := by
   have hav := (avoids_312_321_iff π).mp hπ
+  have hne : ∀ i : Fin (n + 1), i.val < n → (π i).val ≠ (π (Fin.last n)).val := fun i hi h => by
+    have := π.injective (Fin.ext h); simp [Fin.ext_iff] at this; lia
   by_cases hlast : π (Fin.last n) = Fin.last n
-  · left
-    let σ : Equiv.Perm (Fin n) := {
-      toFun := fun i => ⟨(π ⟨i.val, by lia⟩).val, by
-        have hlt := (π ⟨i.val, by lia⟩).isLt
-        have hne : π ⟨i.val, by lia⟩ ≠ Fin.last n := by
-          rw [← hlast]; intro heq; have := π.injective heq; simp [Fin.ext_iff] at this; lia
-        simp [Fin.ext_iff] at hne; lia⟩
-      invFun := fun y => ⟨(π.symm ⟨y.val, by lia⟩).val, by
-        have hlt := (π.symm ⟨y.val, by lia⟩).isLt
-        have hne : π.symm ⟨y.val, by lia⟩ ≠ Fin.last n := by
-          intro heq; have := congrArg π heq; rw [Equiv.apply_symm_apply, hlast] at this
-          simp [Fin.ext_iff] at this; lia
-        simp [Fin.ext_iff] at hne; lia⟩
-      left_inv := fun i => by ext; simp
-      right_inv := fun y => by ext; simp }
+  · obtain ⟨σ, hσ⟩ := decomp_312_321_restrict π (m := n) (by lia) fun i hi => by
+      have h1 := hne i hi; rw [hlast, Fin.val_last] at h1; have := (π i).isLt; lia
     have heq : π = glueLast312 n σ := by
-      ext i; dsimp only [glueLast312, Equiv.coe_fn_mk]
-      by_cases hi : i.val < n
-      · simp only [hi, ↓reduceDIte, σ, Equiv.coe_fn_mk]
-      · have : i = Fin.last n := by ext; simp; lia
-        rw [this, hlast]; simp
-    exact ⟨σ, glueLast312_avoids.mp (heq ▸ hπ), heq⟩
-  · right
-    have hv_lt : (π (Fin.last n)).val < n := by
-      have := (π (Fin.last n)).isLt
-      have hne : (π (Fin.last n)).val ≠ n := fun h => hlast (Fin.ext h)
-      lia
-    set v : Fin n := ⟨(π (Fin.last n)).val, hv_lt⟩
-    -- Position of `Fin.last n` MUST be `n - 1` (so `n ≥ 1`), and elements `> v` are in increasing
-    -- order on `[v, n-1]`
-    have hgt_mono : ∀ i j : Fin (n + 1), i < j → j < Fin.last n → v.val < (π i).val → π i < π j :=
-      by
-      intro i j hij hjn hvi
-      by_contra hle; push Not at hle
-      have hlt : π j < π i := lt_of_le_of_ne hle (fun h => (ne_of_lt hij) (π.injective h.symm))
-      exact hav i j (Fin.last n) hij hjn ⟨hlt, hvi⟩
-    have hlt_left : ∀ i : Fin (n + 1), i.val < v.val → (π i).val < v.val := by
-      -- If some `j < v` had `π j > v`, then at least `n - v + 1` elements `≥ v` would lie at
-      -- indices `≥ j`, wait:
-      -- Easier: all `i` with `π i > v` have strictly increasing values `π i ∈ {v+1, …, n}`, so
-      -- there are `n - v` such indices,
-      -- and EVERY index to the right of any such index `i` (before `Fin.last n`) ALSO has value `>
-      -- π i > v`!
-      -- Thus `{i < n | π i > v}` is an upper interval `[v, n - 1]` of size `n - v`!
-      intro i hi
-      by_contra hge; push Not at hge
-      have hvi : v.val < (π i).val := by
-        have hne : (π i).val ≠ v.val := by
-          intro heq
-          have : π i = π (Fin.last n) := Fin.ext heq
-          have := π.injective this; simp [Fin.ext_iff] at this; lia
-        lia
-      -- Every `j` with `i ≤ j < n` has `v.val < (π j).val`
-      have hall : ∀ j : Fin (n + 1), i.val ≤ j.val → j.val < n → v.val < (π j).val := by
-        intro j hij hjn
-        rcases eq_or_lt_of_le hij with heq | hlt
-        · have : j = i := Fin.ext heq.symm; rwa [this]
-        · exact lt_trans hvi (hgt_mono i j hlt hjn hvi)
-      -- Count: `{j < n | i ≤ j}` has size `n - i.val > n - v.val`, injecting into `{y < n+1 | v <
-      -- y}` of size `n - v.val`!
-      let A : Finset (Fin (n + 1)) := Finset.univ.filter fun j => i.val ≤ j.val ∧ j.val < n
-      let B : Finset (Fin (n + 1)) := Finset.univ.filter fun y => v.val < y.val
-      have hcardA : A.card = n - i.val := by
-        refine (Finset.card_bij (fun (j : Fin (n + 1)) _ => j.val - i.val) ?_ ?_ ?_).trans
-          (Finset.card_range (n - i.val))
-        · intro j hj; simp only [A, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-          exact Finset.mem_range.mpr (by lia)
-        · intro a ha b hb hab
-          simp only [A, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-          exact Fin.ext (by lia)
-        · intro k hk; rw [Finset.mem_range] at hk
-          refine ⟨⟨i.val + k, by lia⟩, ?_, by simp⟩
-          simp only [A, Finset.mem_filter, Finset.mem_univ, true_and]; lia
-      have hcardB : B.card = n - v.val := by
-        refine (Finset.card_bij (fun (y : Fin (n + 1)) _ => y.val - (v.val + 1)) ?_ ?_ ?_).trans
-          (Finset.card_range (n - v.val))
-        · intro y hy; simp only [B, Finset.mem_filter, Finset.mem_univ, true_and] at hy
-          exact Finset.mem_range.mpr (by lia)
-        · intro a ha b hb hab
-          simp only [B, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-          exact Fin.ext (by lia)
-        · intro k hk; rw [Finset.mem_range] at hk
-          refine ⟨⟨v.val + 1 + k, by lia⟩, ?_, by simp⟩
-          simp only [B, Finset.mem_filter, Finset.mem_univ, true_and]; lia
-      have hsub : A.image π ⊆ B := by
-        intro y hy; rcases Finset.mem_image.mp hy with ⟨j, hj, rfl⟩
-        simp only [A, B, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-        exact hall j hj.1 hj.2
-      have hle := Finset.card_le_card hsub
-      rw [Finset.card_image_of_injective _ π.injective, hcardA, hcardB] at hle
-      lia
-    have hgt_right : ∀ i : Fin (n + 1), v.val ≤ i.val → i.val < n → v.val < (π i).val := by
-      intro i hi1 hi2
-      by_contra hle; push Not at hle
-      have hlt : (π i).val < v.val := by
-        have hne : (π i).val ≠ v.val := by
-          intro heq
-          have he := π.injective (Fin.ext heq : π i = π (Fin.last n))
-          have hv := congrArg Fin.val he
-          simp only [Fin.val_last] at hv
-          lia
-        lia
-      -- `{j | j < v} ∪ {i}` has `v + 1` elements all mapping into `{y | y < v}` of size `v`!
-      let A : Finset (Fin (n + 1)) := insert i (Finset.univ.filter fun j => j.val < v.val)
-      let B : Finset (Fin (n + 1)) := Finset.univ.filter fun y => y.val < v.val
-      have hni : i ∉ Finset.univ.filter (fun j : Fin (n + 1) => j.val < v.val) := by simp; lia
-      have hcardB : B.card = v.val := by
-        refine (Finset.card_bij (fun (y : Fin (n + 1)) _ => y.val) ?_ ?_ ?_).trans
-          (Finset.card_range v.val)
-        · intro y hy; simp only [B, Finset.mem_filter, Finset.mem_univ, true_and] at hy
-          exact Finset.mem_range.mpr hy
-        · intro a _ b _ hab; exact Fin.ext hab
-        · intro k hk; rw [Finset.mem_range] at hk
-          refine ⟨⟨k, by lia⟩, ?_, rfl⟩; simp [B, hk]
-      have hsub : A.image π ⊆ B := by
-        intro y hy; rcases Finset.mem_image.mp hy with ⟨j, hj, rfl⟩
-        simp only [A, B, Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-        rcases hj with rfl | hjlt
-        · exact hlt
-        · exact hlt_left j hjlt
-      have hle' := Finset.card_le_card hsub
-      rw [Finset.card_image_of_injective _ π.injective, Finset.card_insert_of_notMem hni] at hle'
-      change (B.card + 1) ≤ B.card at hle'; lia
-    have hblock : ∀ i : Fin (n + 1), v.val ≤ i.val → i.val < n → (π i).val = i.val + 1 := by
-      have hge : ∀ k : ℕ, (hk : v.val + k < n) → v.val + 1 + k ≤ (π ⟨v.val + k, by lia⟩).val := by
-        intro k; induction k with
-        | zero =>
-          intro hk
-          have h0 := hgt_right ⟨v.val, by lia⟩ le_rfl (by lia)
-          simpa using h0
-        | succ m ih =>
-          intro hk
-          have h1 := ih (by lia)
-          have hr := hgt_right ⟨v.val + m, by lia⟩ (by dsimp; lia) (by dsimp; lia)
-          have h2 : (π ⟨v.val + m, by lia⟩).val < (π ⟨v.val + (m + 1), by lia⟩).val :=
-            hgt_mono ⟨v.val + m, by lia⟩ ⟨v.val + (m + 1), by lia⟩
-              (Fin.mk_lt_mk.mpr (by lia)) (by change v.val + (m + 1) < n; lia) hr
-          lia
-      have hle : ∀ k : ℕ, (hk : k < n - v.val) → (π ⟨n - 1 - k, by lia⟩).val ≤ n - k := by
-        intro k; induction k with
-        | zero => intro _; have := (π ⟨n - 1, by lia⟩).isLt; lia
-        | succ m ih =>
-          intro hk
-          have h1 := ih (by lia)
-          have hr := hgt_right ⟨n - 1 - (m + 1), by lia⟩ (by dsimp; lia) (by dsimp; lia)
-          have h2 : (π ⟨n - 1 - (m + 1), by lia⟩).val < (π ⟨n - 1 - m, by lia⟩).val :=
-            hgt_mono ⟨n - 1 - (m + 1), by lia⟩ ⟨n - 1 - m, by lia⟩
-              (Fin.mk_lt_mk.mpr (by lia)) (by change n - 1 - m < n; lia) hr
-          lia
-      intro i hi1 hi2
-      have ha := hge (i.val - v.val) (by lia)
-      have hb := hle (n - 1 - i.val) (by lia)
-      have hidx1 : (⟨v.val + (i.val - v.val), by lia⟩ : Fin (n + 1)) = i := Fin.ext (by simp; lia)
-      have hidx2 : (⟨n - 1 - (n - 1 - i.val), by lia⟩ : Fin (n + 1)) = i := Fin.ext (by simp; lia)
-      rw [hidx1] at ha; rw [hidx2] at hb; lia
-    let σ : Equiv.Perm (Fin v.val) := {
-      toFun := fun i => ⟨(π ⟨i.val, by lia⟩).val, hlt_left ⟨i.val, by lia⟩ i.isLt⟩
-      invFun := fun y => ⟨(π.symm ⟨y.val, by lia⟩).val, by
-        by_contra hge; push Not at hge
-        have hy_lt : y.val < v.val := y.isLt
-        have hlt_n : (π.symm ⟨y.val, by lia⟩).val < n := by
-          by_contra hn; push Not at hn
-          have heq : π.symm ⟨y.val, by lia⟩ = Fin.last n :=
-            Fin.ext (by simp; have := (π.symm ⟨y.val, by lia⟩).isLt; lia)
-          have h1 := congrArg (fun x => (π x).val) heq
-          rw [Equiv.apply_symm_apply] at h1
-          have hv_eq : (π (Fin.last n)).val = v.val := rfl
-          dsimp at h1; lia
-        have h2 := hgt_right (π.symm ⟨y.val, by lia⟩) hge hlt_n
-        rw [Equiv.apply_symm_apply] at h2; dsimp at h2; lia⟩
-      left_inv := fun i => by ext; simp
-      right_inv := fun y => by ext; simp }
-    have heq : π = glueBlock312 n v σ := by
-      ext i; dsimp only [glueBlock312, Equiv.coe_fn_mk]
-      by_cases h1 : i.val < v.val
-      · simp only [h1, ↓reduceDIte, σ, Equiv.coe_fn_mk]
-      · simp only [h1, ↓reduceDIte]
-        by_cases h2 : i.val < n
-        · simp only [h2, ↓reduceDIte]; exact hblock i (by lia) h2
-        · have : i = Fin.last n := Fin.ext (by simp; lia)
-          rw [this]; simp [v]
-    exact ⟨v, σ, glueBlock312_avoids.mp (heq ▸ hπ), heq⟩
+      ext i; simp only [glueLast312, Equiv.coe_fn_mk]; split_ifs with hi
+      · simp [hσ]
+      · rw [show i = Fin.last n from Fin.ext (by simp; lia), hlast]
+    exact Or.inl ⟨σ, glueLast312_avoids.mp (heq ▸ hπ), heq⟩
+  right
+  obtain ⟨v, hv⟩ : ∃ v, (π (Fin.last n)).val = v := ⟨_, rfl⟩
+  have hvn : v < n := by
+    have : v ≠ n := fun h => hlast (Fin.ext (by simp [hv, h]))
+    have := (π (Fin.last n)).isLt; lia
+  rw [hv] at hne
+  have hM : ∀ i j : Fin (n + 1), i.val < j.val → j.val < n → v < (π i).val →
+      (π i).val < (π j).val := by
+    intro i j hij hj hvi
+    have h1 := hav i j (Fin.last n) hij (Fin.lt_def.mpr hj)
+    have h2 := π.injective.ne (ne_of_lt (show i < j from hij))
+    rw [Fin.lt_def, Fin.lt_def, hv] at h1; rw [Ne, Fin.ext_iff] at h2; lia
+  have hL : ∀ i : Fin (n + 1), i.val < v → (π i).val < v := by
+    intro i hi; by_contra hge
+    have h1 := hne i (by lia)
+    have := decomp_312_321_count π i n (v + 1) (n + 1) (fun j hij hjn => ⟨by
+      rcases (show i.val = j.val ∨ i.val < j.val by lia) with h | h
+      · rw [show j = i from Fin.ext h.symm]; lia
+      · have := hM i j h hjn (by lia); lia, (π j).isLt⟩) (by lia)
+    lia
+  obtain ⟨σ, hσ⟩ := decomp_312_321_restrict π (m := v) (by lia) hL
+  have hR : ∀ i : Fin (n + 1), v ≤ i.val → i.val < n → v < (π i).val := by
+    intro i hi hin; by_contra hle
+    have hlt : (π i).val < v := by have := hne i hin; lia
+    have h1 := hσ (σ.symm ⟨_, hlt⟩)
+    rw [Equiv.apply_symm_apply] at h1
+    have h2 := congrArg Fin.val (π.injective (Fin.ext h1))
+    have := (σ.symm ⟨_, hlt⟩).isLt; simp at h2; lia
+  have hB : ∀ i : Fin (n + 1), v ≤ i.val → i.val < n → (π i).val = i.val + 1 := by
+    intro i hi hin
+    have hRi := hR i hi hin
+    have h1 := decomp_312_321_count π (i + 1) n ((π i).val + 1) (n + 1)
+      (fun j h1 h2 => ⟨hM i j (by lia) h2 hRi, (π j).isLt⟩) (by lia)
+    have h2 := decomp_312_321_count π v i (v + 1) (π i).val
+      (fun j h1 h2 => ⟨hR j h1 (by lia), hM j i h2 hin (hR j h1 (by lia))⟩) (by lia)
+    lia
+  have heq : π = glueBlock312 n ⟨v, hvn⟩ σ := by
+    ext i; simp only [glueBlock312, Equiv.coe_fn_mk]; split_ifs with h1 h2
+    · simp [hσ]
+    · exact hB i (by simpa using h1) h2
+    · rw [show i = Fin.last n from Fin.ext (by simp; lia), hv]
+  exact ⟨⟨v, hvn⟩, σ, glueBlock312_avoids.mp (heq ▸ hπ), heq⟩
 
 /-- Exact combinatorial sum recurrence for `reverseComplementEnumerator` (`n ≥ 1`):
     `reverseComplementEnumerator (n + 1) = reverseComplementEnumerator n +
@@ -1034,164 +924,83 @@ theorem complexResidue_props {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi
       ≠ 0)]
   exact ⟨hden_ne, hre_pos, him_pos, harg1, harg2, hnorm_sq⟩
 
+private theorem enumerator_eval_t231_base {u v r : ℂ} (hu : u ≠ 0) (hv : v ≠ 0)
+    (hu3 : 3 - 4 * u ≠ 0) (hv3 : 3 - 4 * v ≠ 0) (hr : r ≠ 0) (hr3 : 3 + 4 * r ≠ 0)
+    (h1 : u + v = r) (h2 : u * v * (2 * r + 1) = r ^ 2) :
+    (1 - u) / (3 - 4 * u) + (1 - v) / (3 - 4 * v) + (1 + r) / (3 + 4 * r) = 1 ∧
+    (1 - u) / (3 - 4 * u) * u⁻¹ + (1 - v) / (3 - 4 * v) * v⁻¹ + (1 + r) / (3 + 4 * r) * (-r)⁻¹
+      = 1 ∧
+    (1 - u) / (3 - 4 * u) * u⁻¹ ^ 2 + (1 - v) / (3 - 4 * v) * v⁻¹ ^ 2 +
+      (1 + r) / (3 + 4 * r) * (-r)⁻¹ ^ 2 = 2 := by
+  obtain rfl : v = r - u := by rw [← h1]; ring
+  have hu3' : 3 - u * 4 ≠ 0 := by rwa [mul_comm]
+  refine ⟨?_, ?_, ?_⟩ <;> field_simp
+  · linear_combination -8 * h2
+  · linear_combination (16 * u ^ 2 - 9 + 16 * r ^ 2 * (1 - 2 * u) + 16 * r * u * (2 * u - 1)) * h2
+  · linear_combination (-64 * r ^ 4 * u ^ 2 + 16 * r ^ 4 * u + 16 * r ^ 4 + 128 * r ^ 3 * u ^ 3
+      - 32 * r ^ 3 * u ^ 2 - 32 * r ^ 3 * u - 64 * r ^ 2 * u ^ 4 + 32 * r ^ 2 * u ^ 3
+      + 48 * r ^ 2 * u ^ 2 - 21 * r ^ 2 * u - 9 * r ^ 2 - 16 * r * u ^ 4 - 32 * r * u ^ 3
+      + 21 * r * u ^ 2 + 9 * r * u + 16 * u ^ 4 - 9 * u ^ 2) * h2
+
 /-- Exact partial-fraction closed form for `enumerator n` at `parameter θ` (`∀ n : ℕ, θ ∈ (0,
 π/3)`). -/
 theorem enumerator_eval_t231 (n : ℕ) {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3)) :
     (enumerator n).eval (parameter θ) =
       2 * (complexResidue θ * (complexPole θ)⁻¹ ^ n).re + realResidue θ * (-(realScale θ))⁻¹ ^ n :=
         by
-  have hr0 := (r0_231_mem_Ioo hθ).1; have hr1 := (r0_231_mem_Ioo hθ).2
-  have h2r : (0 : ℝ) < 2 * realScale θ + 1 := by linarith
-  have hre := (complexPole_re_im θ).1; have him := (complexPole_re_im θ).2
-  have hRcos : 2 * complexModulus θ * Real.cos θ = realScale θ := complexModulus_mul_cos θ (hθ :=
-    hθ)
-  have hR2 : (complexModulus θ) ^ 2 = (realScale θ) ^ 2 / (2 * realScale θ + 1) := complexModulus_sq
-    hθ
-  have hnsq_z : Complex.normSq (complexPole θ) = (complexModulus θ) ^ 2 := by
-    rw [Complex.normSq_apply, hre, him]; have := Real.sin_sq_add_cos_sq θ; nlinarith only [this]
-  have hnsq_den : Complex.normSq (3 - 4 * complexPole θ) =
-      (3 - 2 * realScale θ) * (3 + 4 * realScale θ) / (2 * realScale θ + 1) := by
-    rw [Complex.normSq_apply]
-    simp only [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,
-      Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero, zero_sub, add_zero]
-    have h1 : (3 - 4 * (complexPole θ).re) ^ 2 + (-(4 * (complexPole θ).im)) ^ 2 =
-        9 - 24 * (complexPole θ).re + 16 * ((complexPole θ).re ^ 2 + (complexPole θ).im ^ 2) := by
-          ring
-    rw [← sq, ← sq, h1, show (complexPole θ).re ^ 2 + (complexPole θ).im ^ 2 = (complexModulus θ) ^
-      2 by
-      rw [sq, sq, ← Complex.normSq_apply, hnsq_z], hre, hR2]
-    have : 24 * (complexModulus θ * Real.cos θ) = 12 * realScale θ := by linarith
-    rw [this]; field_simp [h2r.ne']; ring
-  have hre_c : (complexResidue θ).re = (3 * realScale θ + 2) / (2 * (3 + 4 * realScale θ)) := by
-    unfold complexResidue; rw [Complex.div_re, ← add_div, hnsq_den]
-    simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, Complex.mul_re,
-      Complex.mul_im,
-      Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero, zero_sub, add_zero]
-    have h1 : (1 - (complexPole θ).re) * (3 - 4 * (complexPole θ).re) + -(complexPole θ).im * -(4 *
-      (complexPole θ).im) =
-        3 - 7 * (complexPole θ).re + 4 * ((complexPole θ).re ^ 2 + (complexPole θ).im ^ 2) := by
-          ring
-    rw [h1, show (complexPole θ).re ^ 2 + (complexPole θ).im ^ 2 = (complexModulus θ) ^ 2 by
-      rw [sq, sq, ← Complex.normSq_apply, hnsq_z], hre, hR2]
-    have : 7 * (complexModulus θ * Real.cos θ) = (7 / 2 : ℝ) * realScale θ := by linarith
-    rw [this]; field_simp [h2r.ne', (by linarith : 3 - 2 * realScale θ ≠ 0), (by linarith : 3 + 4 *
-      realScale θ ≠ 0)]; ring
-  have him_c : (complexResidue θ).im = (complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / ((3
-    - 2 * realScale θ) * (3
-    + 4 * realScale θ)) := by
-    unfold complexResidue; rw [Complex.div_im, ← sub_div, hnsq_den]
-    simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, Complex.mul_re,
-      Complex.mul_im,
-      Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero, zero_sub, add_zero]
-    rw [him]; field_simp [h2r.ne', (by linarith : 3 - 2 * realScale θ ≠ 0), (by linarith : 3 + 4 *
-      realScale
-      θ ≠ 0)]; ring
-  have hinv_re : ((complexPole θ)⁻¹).re = (2 * realScale θ + 1) / (2 * realScale θ) := by
-    rw [Complex.inv_re, hnsq_z, hre, hR2]
-    have : complexModulus θ * Real.cos θ = realScale θ / 2 := by linarith
-    rw [this]; field_simp [hr0.ne', h2r.ne']
-  have hinv_im : ((complexPole θ)⁻¹).im = -(complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) /
-    (realScale θ) ^ 2 := by
-    rw [Complex.inv_im, hnsq_z, him, hR2]; field_simp [hr0.ne', h2r.ne']
-  have hRsin2 : (complexModulus θ * Real.sin θ) ^ 2 = (realScale θ) ^ 2 * (3 - 2 * realScale θ) / (4
-    * (2 * realScale θ +
-    1)) := by
-    rw [mul_pow, hR2]
-    have hsin2 : Real.sin θ ^ 2 = (3 - 2 * realScale θ) / 4 := by
-      unfold realScale; have := Real.sin_sq_add_cos_sq θ; linarith
-    rw [hsin2]; field_simp [h2r.ne']
-  have h32_pos : 0 < 3 - 2 * realScale θ := by linarith
-  have h34_pos : 0 < 3 + 4 * realScale θ := by linarith
-  have h32_ne : 3 - 2 * realScale θ ≠ 0 := h32_pos.ne'
-  have h34_ne : 3 + 4 * realScale θ ≠ 0 := h34_pos.ne'
-  have hr0_ne : realScale θ ≠ 0 := hr0.ne'
-  have h2r_ne : 2 * realScale θ + 1 ≠ 0 := h2r.ne'
-  have hbase0 : 2 * (complexResidue θ).re + realResidue θ = 1 := by
-    rw [hre_c]; unfold realResidue; field_simp; ring
-  have hbase1 : 2 * (complexResidue θ * (complexPole θ)⁻¹).re + realResidue θ * (-(realScale θ))⁻¹ =
-    1 := by
-    rw [Complex.mul_re, hre_c, him_c, hinv_re, hinv_im]; unfold realResidue
-    have hprod : ((complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / ((3 - 2 * realScale θ) *
-      (3 + 4 * realScale
-      θ))) *
-        (-(complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / (realScale θ) ^ 2) =
-        -(2 * realScale θ + 1) / (4 * (3 + 4 * realScale θ)) := by
-      have hrew : ((complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / ((3 - 2 * realScale θ)
-        * (3 + 4 * realScale
-        θ))) *
-          (-(complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / (realScale θ) ^ 2) =
-          -((complexModulus θ * Real.sin θ) ^ 2) * (2 * realScale θ + 1) ^ 2 /
-            ((3 - 2 * realScale θ) * (3 + 4 * realScale θ) * (realScale θ) ^ 2) := by
-        rw [div_mul_div_comm]; congr 1; ring
-      rw [hrew, hRsin2, ← neg_div, div_mul_eq_mul_div, div_div, div_eq_div_iff (by positivity) (by
-        positivity)]
-      ring
-    rw [hprod]; field_simp; ring
-  have hbase2 : 2 * (complexResidue θ * (complexPole θ)⁻¹ ^ 2).re + realResidue θ * (-(realScale
-    θ))⁻¹ ^ 2 = 2 := by
-    have hsq_inv : ((complexPole θ)⁻¹ ^ 2).re = (2 * realScale θ + 1) * (2 * realScale θ - 1) / (2 *
-      (realScale θ) ^
-      2) ∧
-        ((complexPole θ)⁻¹ ^ 2).im = -(complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) ^ 2 /
-          (realScale θ) ^ 3 := by
-      rw [sq, Complex.mul_re, Complex.mul_im, hinv_re, hinv_im]
-      constructor
-      · have hrew : (-(complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / (realScale θ) ^ 2) *
-            (-(complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / (realScale θ) ^ 2) =
-            (complexModulus θ * Real.sin θ) ^ 2 * (2 * realScale θ + 1) ^ 2 / (realScale θ) ^ 4 :=
-              by
-          rw [div_mul_div_comm]; congr 1 <;> ring
-        rw [hrew, hRsin2]; field_simp; ring
-      · field_simp; ring
-    rw [Complex.mul_re, hre_c, him_c, hsq_inv.1, hsq_inv.2]; unfold realResidue
-    have hprod : ((complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / ((3 - 2 * realScale θ) *
-      (3 + 4 * realScale
-      θ))) *
-        (-(complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) ^ 2 / (realScale θ) ^ 3) =
-        -(2 * realScale θ + 1) ^ 2 / (4 * realScale θ * (3 + 4 * realScale θ)) := by
-      have hrew : ((complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) / ((3 - 2 * realScale θ)
-        * (3 + 4 * realScale
-        θ))) *
-          (-(complexModulus θ * Real.sin θ) * (2 * realScale θ + 1) ^ 2 / (realScale θ) ^ 3) =
-          -((complexModulus θ * Real.sin θ) ^ 2) * (2 * realScale θ + 1) ^ 3 /
-            ((3 - 2 * realScale θ) * (3 + 4 * realScale θ) * (realScale θ) ^ 3) := by
-        rw [div_mul_div_comm]; congr 1; ring
-      rw [hrew, hRsin2, ← neg_div, div_mul_eq_mul_div, div_div, div_eq_div_iff (by positivity) (by
-        positivity)]
-      ring
-    rw [hprod]; field_simp; ring
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => rw [enumerator_zero]; simpa using hbase0.symm
-    | 1 => rw [enumerator_one]; simpa using hbase1.symm
-    | 2 => rw [enumerator_two]; simpa using hbase2.symm
-    | k + 3 =>
-      rw [enumerator_add_three k, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_mul,
-        Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_X, Polynomial.eval_ofNat,
-        ih (k + 2) (by lia), ih k (by lia)]
-      have h1t : 1 - parameter θ = complement θ := by unfold parameter; ring
-      rw [h1t]
-      rcases complexPole_inv_cubic hθ with ⟨hcC, hcR⟩
-      have hC_step : complexResidue θ * (complexPole θ)⁻¹ ^ (k + 3) =
-          2 * (complexResidue θ * (complexPole θ)⁻¹ ^ (k + 2)) - (complement θ : ℂ) *
-            (complexResidue θ * (complexPole θ)⁻¹ ^ k) :=
-            by
-        rw [pow_add, pow_add, hcC]; ring
-      have hR_step : realResidue θ * (-(realScale θ))⁻¹ ^ (k + 3) =
-          2 * (realResidue θ * (-(realScale θ))⁻¹ ^ (k + 2)) - complement θ * (realResidue θ *
-            (-(realScale θ))⁻¹ ^ k)
-            := by
-        rw [pow_add, pow_add, hcR]; ring
-      have hre_step : (complexResidue θ * (complexPole θ)⁻¹ ^ (k + 3)).re =
-          2 * (complexResidue θ * (complexPole θ)⁻¹ ^ (k + 2)).re - complement θ * (complexResidue θ
-            * (complexPole θ)⁻¹ ^ k).re :=
-            by
-        rw [hC_step, Complex.sub_re, Complex.re_ofReal_mul]
-        have h2 : (2 * (complexResidue θ * (complexPole θ)⁻¹ ^ (k + 2))).re =
-            2 * (complexResidue θ * (complexPole θ)⁻¹ ^ (k + 2)).re := by simp
-        rw [h2]
-      linarith [hre_step, hR_step]
+  obtain ⟨hr0, hr1⟩ := r0_231_mem_Ioo hθ
+  obtain ⟨hre, him⟩ := complexPole_re_im θ
+  obtain ⟨hcC, hcR⟩ := complexPole_inv_cubic hθ
+  have hRcos := complexModulus_mul_cos θ (hθ := hθ)
+  have hz := complexPole_ne_zero hθ
+  have hsq : complexModulus θ * Real.cos θ * (complexModulus θ * Real.cos θ) +
+      complexModulus θ * Real.sin θ * (complexModulus θ * Real.sin θ) = complexModulus θ ^ 2 := by
+    linear_combination complexModulus θ ^ 2 * Real.cos_sq_add_sin_sq θ
+  have hR2 : complexModulus θ ^ 2 * (2 * realScale θ + 1) = realScale θ ^ 2 := by
+    rw [complexModulus_sq hθ]; field_simp [(by linarith : 2 * realScale θ + 1 ≠ 0)]
+  obtain ⟨b0, b1, b2⟩ := enumerator_eval_t231_base hz ((_root_.map_ne_zero _).mpr hz)
+    (complexResidue_props hθ).1
+    (by simpa [map_ofNat] using
+      (_root_.map_ne_zero (starRingEnd ℂ)).mpr (complexResidue_props hθ).1)
+    (ofReal_ne_zero.mpr hr0.ne') (by exact_mod_cast (by linarith : (0 : ℝ) < 3 + 4 *
+      realScale θ).ne') (by rw [Complex.add_conj, hre, ← hRcos]; push_cast; ring)
+    (by rw [Complex.mul_conj, Complex.normSq_apply, hre, him, hsq]; exact_mod_cast hR2)
+  have hcC' : (starRingEnd ℂ (complexPole θ))⁻¹ ^ 3 =
+      2 * (starRingEnd ℂ (complexPole θ))⁻¹ ^ 2 - (complement θ : ℂ) := by
+    simpa [map_ofNat] using congrArg (starRingEnd ℂ) hcC
+  have hcR' : (-(realScale θ : ℂ))⁻¹ ^ 3 = 2 * (-(realScale θ : ℂ))⁻¹ ^ 2 - (complement θ : ℂ) := by
+    exact_mod_cast hcR
+  have key : ∀ n, (((enumerator n).eval (parameter θ) : ℝ) : ℂ) =
+      (1 - complexPole θ) / (3 - 4 * complexPole θ) * (complexPole θ)⁻¹ ^ n +
+      (1 - starRingEnd ℂ (complexPole θ)) / (3 - 4 * starRingEnd ℂ (complexPole θ)) *
+        (starRingEnd ℂ (complexPole θ))⁻¹ ^ n +
+      (1 + (realScale θ : ℂ)) / (3 + 4 * (realScale θ : ℂ)) * (-(realScale θ : ℂ))⁻¹ ^ n := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      match n with
+      | 0 => simpa [enumerator_zero] using b0.symm
+      | 1 => simpa [enumerator_one] using b1.symm
+      | 2 => simpa [enumerator_two] using b2.symm
+      | k + 3 =>
+        simp only [enumerator_add_three, Polynomial.eval_sub, Polynomial.eval_mul,
+          Polynomial.eval_one, Polynomial.eval_X, Polynomial.eval_ofNat]
+        push_cast
+        rw [ih (k + 2) (by lia), ih k (by lia), parameter]
+        push_cast
+        linear_combination -
+          (1 - complexPole θ) / (3 - 4 * complexPole θ) * (complexPole θ)⁻¹ ^ k * hcC -
+          (1 - starRingEnd ℂ (complexPole θ)) / (3 - 4 * starRingEnd ℂ (complexPole θ)) *
+            (starRingEnd ℂ (complexPole θ))⁻¹ ^ k * hcC' -
+          (1 + (realScale θ : ℂ)) / (3 + 4 * (realScale θ : ℂ)) *
+            (-(realScale θ : ℂ))⁻¹ ^ k * hcR'
+  apply Complex.ofReal_injective
+  rw [key n]
+  simp only [complexResidue, realResidue]
+  push_cast
+  rw [Complex.re_eq_add_conj]
+  simp only [map_mul, map_pow, map_inv₀, map_div₀, map_sub, map_one, map_ofNat]
+  ring
 
 /-- Trigonometric polar form of `enumerator n (parameter θ)` and its 90° interlacing operator. -/
 theorem enumerator_polar_and_op (n : ℕ) {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3)) :
@@ -1342,168 +1151,84 @@ theorem phase_continuousOn (n : ℕ) : ContinuousOn (phase n) (Set.Ioo (0 : ℝ)
     Complex.mem_slitPlane_iff.mpr (Or.inl (complexResidue_props hθ).2.1)
   exact (Complex.continuousAt_arg hsp).comp_continuousWithinAt (complexResidue_continuousOn θ hθ)
 
+private theorem arg_cCpx231_limits_ratio {R c s r : ℝ} (hcs : c ^ 2 + s ^ 2 = 1)
+    (hr : 2 * r = 4 * c ^ 2 - 1) (hRc : 2 * R * c = r) (hs : 0 < s) :
+    R * s / (3 - 7 * (R * c) + 4 * ((R * c) ^ 2 + (R * s) ^ 2)) =
+      R * (2 * r + 1) / (2 * (3 * r + 2)) / s := by
+  have hR2 : R ^ 2 * (2 * r + 1) = r ^ 2 := by
+    linear_combination R ^ 2 * hr + (2 * R * c + r) * hRc
+  have hD : (3 - 7 * (R * c) + 4 * ((R * c) ^ 2 + (R * s) ^ 2)) * (2 * r + 1) =
+      2 * s ^ 2 * (3 * r + 2) := by
+    linear_combination (4 * R ^ 2 * (2 * r + 1) - 2 * (3 * r + 2)) * hcs - (3 * r + 2) / 2 * hr -
+      7 / 2 * (2 * r + 1) * hRc + 4 * hR2
+  have h3 : 0 < 3 * r + 2 := by linarith [sq_nonneg c]
+  rw [div_div, div_eq_div_iff (fun h => by rw [h, zero_mul] at hD; nlinarith [mul_pos hs hs])
+    (mul_pos (by linarith) hs).ne']
+  linear_combination (-R) * hD
+
+private theorem arg_cCpx231_limits_right {P : ℝ → Prop} (h : ∀ᶠ θ in 𝓝[>] (0 : ℝ), P θ) :
+    ∃ δ : ℝ, 0 < δ ∧ δ < Real.pi / 3 ∧ ∀ θ ∈ Set.Ioo (0 : ℝ) δ, P θ := by
+  obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp h
+  exact ⟨min u (Real.pi / 6), lt_min hu (by positivity),
+    by linarith [min_le_right u (Real.pi / 6), Real.pi_pos],
+    fun θ hθ => hsub ⟨hθ.1, hθ.2.trans_le (min_le_left _ _)⟩⟩
+
+private theorem arg_cCpx231_limits_left {P : ℝ → Prop}
+    (h : ∀ᶠ θ in 𝓝[<] (Real.pi / 3), P θ) : ∃ δ : ℝ, 0 < δ ∧ δ < Real.pi / 3 ∧
+      ∀ θ ∈ Set.Ioo (Real.pi / 3 - δ) (Real.pi / 3), P θ := by
+  obtain ⟨l, hl, hsub⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp h
+  have hl' : l < Real.pi / 3 := hl
+  exact ⟨min (Real.pi / 3 - l) (Real.pi / 6), lt_min (by linarith) (by positivity),
+    by linarith [min_le_right (Real.pi / 3 - l) (Real.pi / 6), Real.pi_pos],
+    fun θ hθ => hsub ⟨by linarith [hθ.1, min_le_left (Real.pi / 3 - l) (Real.pi / 6)], hθ.2⟩⟩
+
 theorem arg_cCpx231_limits :
     (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ δ < Real.pi / 3 ∧
       ∀ θ ∈ Set.Ioo (0 : ℝ) δ, Real.pi / 2 - ε < Complex.arg (complexResidue θ)) ∧
     (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ δ < Real.pi / 3 ∧
       ∀ θ ∈ Set.Ioo (Real.pi / 3 - δ) (Real.pi / 3), Complex.arg (complexResidue θ) < ε) := by
-  have htan : ∀ {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3)),
-      Complex.arg (complexResidue θ) = Real.arctan ((complexResidue θ).im / (complexResidue θ).re)
-        := by
+  have hrc : Continuous realScale := ((continuous_const.mul (Real.continuous_cos.pow 2)).sub
+    continuous_const).div_const 2
+  set f : ℝ → ℝ := fun θ => complexModulus θ * (2 * realScale θ + 1) / (2 * (3 * realScale θ + 2))
+    with hf
+  have hfc : ∀ x, Real.cos x ≠ 0 → 3 * realScale x + 2 ≠ 0 → ContinuousAt f x := by
+    intro x h1 h2; rw [hf]; unfold complexModulus; fun_prop (disch := simp [*])
+  have hkey : ∀ θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3),
+      Complex.arg (complexResidue θ) = Real.arctan (f θ / Real.sin θ) := by
     intro θ hθ
-    have hre := (complexResidue_props hθ).2.1
-    have hmem := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hre))
+    have hmem := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr
+      (Or.inl (complexResidue_props hθ).2.1))
     rw [← Real.arctan_tan hmem.1 hmem.2, Complex.tan_arg]
-  have hratio : ∀ {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3)),
-      (complexResidue θ).im / (complexResidue θ).re =
-        (2 * complexModulus θ * Real.sin θ * (2 * realScale θ + 1)) / ((3 - 2 * realScale θ) * (3 *
-          realScale θ + 2)) :=
-          by
-    intro θ hθ
-    rcases r0_231_mem_Ioo hθ with ⟨hr0, hr1⟩
-    have h2r : 0 < 2 * realScale θ + 1 := by linarith
-    have hre := (complexPole_re_im θ).1; have him := (complexPole_re_im θ).2
-    have hRcos : 2 * complexModulus θ * Real.cos θ = realScale θ := complexModulus_mul_cos θ (hθ :=
-      hθ)
-    have hR2 : (complexModulus θ) ^ 2 = (realScale θ) ^ 2 / (2 * realScale θ + 1) :=
-      complexModulus_sq hθ
-    have hnsq_z : (complexPole θ).re ^ 2 + (complexPole θ).im ^ 2 = (complexModulus θ) ^ 2 := by
-      rw [hre, him]; have := Real.sin_sq_add_cos_sq θ; nlinarith only [this]
-    have hden_ne : Complex.normSq (3 - 4 * complexPole θ) ≠ 0 :=
-      (Complex.normSq_pos.mpr (complexResidue_props hθ).1).ne'
-    unfold complexResidue; rw [Complex.div_im, Complex.div_re, ← sub_div, ← add_div,
-      div_div_div_cancel_right₀ hden_ne]
+    congr 1
+    obtain ⟨hre, him⟩ := complexPole_re_im θ
+    rw [complexResidue, Complex.div_im, Complex.div_re, ← sub_div, ← add_div,
+      div_div_div_cancel_right₀ (Complex.normSq_pos.mpr (complexResidue_props hθ).1).ne']
     simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im, Complex.mul_re,
-      Complex.mul_im,
-      Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero, zero_sub, add_zero]
-    have hnum : -(complexPole θ).im * (3 - 4 * (complexPole θ).re) - (1 - (complexPole θ).re) * -(4
-      * (complexPole θ).im) =
-        complexModulus θ * Real.sin θ := by rw [him]; ring
-    have hden : (1 - (complexPole θ).re) * (3 - 4 * (complexPole θ).re) + -(complexPole θ).im * -(4
-      * (complexPole θ).im) =
-        (3 - 2 * realScale θ) * (3 * realScale θ + 2) / (2 * (2 * realScale θ + 1)) := by
-      have h1 : (1 - (complexPole θ).re) * (3 - 4 * (complexPole θ).re) + -(complexPole θ).im * -(4
-        * (complexPole θ).im) =
-          3 - 7 * (complexPole θ).re + 4 * ((complexPole θ).re ^ 2 + (complexPole θ).im ^ 2) := by
-            ring
-      rw [h1, hnsq_z, hre, hR2]
-      have : 7 * (complexModulus θ * Real.cos θ) = (7 / 2 : ℝ) * realScale θ := by linarith
-      rw [this]; field_simp [h2r.ne']; ring
-    rw [hnum, hden]
-    field_simp [h2r.ne', (by linarith : 3 - 2 * realScale θ ≠ 0), (by linarith : 3 * realScale θ + 2
-      ≠ 0)]
-  constructor
-  · intro ε hε
-    have hlim : Tendsto (fun θ : ℝ => Real.arctan ((complexResidue θ).im / (complexResidue θ).re))
-        (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi / 2)) := by
-      have htop : Tendsto (fun θ : ℝ => (complexResidue θ).im / (complexResidue θ).re)
-          (nhdsWithin 0 (Set.Ioi 0)) atTop := by
-        -- On `θ ∈ (0, π/6)`: `r0 ≥ 1`, `R ≥ 1/2`, `3 - 2 r0 = 4 sin²θ`, so ratio `≥ 1 / (26 sin θ)
-        -- → +∞`!
-        have hsin_lim : Tendsto Real.sin (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) := by
-          refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-            (by simpa using (Real.continuous_sin.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds) ?_
-          filter_upwards [Ioo_mem_nhdsGT (by linarith [Real.pi_pos] : (0 : ℝ) < Real.pi / 3)] with θ
-            hθ
-          exact sin_pos_231 hθ
-        have hinv : Tendsto (fun θ : ℝ => (1 / 26 : ℝ) * (Real.sin θ)⁻¹) (nhdsWithin 0 (Set.Ioi 0))
-          atTop :=
-          (tendsto_inv_nhdsGT_zero.comp hsin_lim).const_mul_atTop (by norm_num)
-        refine tendsto_atTop_mono' _ ?_ hinv
-        filter_upwards [Ioo_mem_nhdsGT (by linarith [Real.pi_pos] : (0 : ℝ) < Real.pi / 6)] with θ
-          hθ
-        have hθ3 : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨hθ.1, by linarith [hθ.2, Real.pi_pos]⟩
-        rw [hratio hθ3]
-        have hc_lo : Real.sqrt 3 / 2 < Real.cos θ := by
-          rw [← Real.cos_pi_div_six]
-          exact Real.strictAntiOn_cos ⟨hθ.1.le, by linarith [hθ.2, Real.pi_pos]⟩
-            ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩ hθ.2
-        have hr0_lo : 1 ≤ realScale θ := by
-          unfold realScale
-          have hsq : (3 / 4 : ℝ) < Real.cos θ ^ 2 := by
-            have h1 : (Real.sqrt 3 / 2) ^ 2 < Real.cos θ ^ 2 :=
-              sq_lt_sq' (by linarith [Real.sqrt_nonneg 3, (cos_mem_Ioo_231 hθ3).1]) hc_lo
-            rw [div_pow, Real.sq_sqrt (by norm_num)] at h1; linarith
-          linarith
-        have hR_lo : 1 / 2 ≤ complexModulus θ := by
-          unfold complexModulus; rw [le_div_iff₀ (by linarith [(cos_mem_Ioo_231 hθ3).1])]
-          linarith [(cos_mem_Ioo_231 hθ3).2]
-        have h32 : 3 - 2 * realScale θ = 4 * Real.sin θ ^ 2 := by
-          unfold realScale; have := Real.sin_sq_add_cos_sq θ; linarith
-        have hsinp := sin_pos_231 hθ3
-        have hr1 := (r0_231_mem_Ioo hθ3).2
-        rw [h32, one_div, ← mul_inv, ← one_div, div_le_div_iff₀ (by positivity) (by positivity)]
-        have h1 : 3 ≤ 2 * complexModulus θ * (2 * realScale θ + 1) := by
-          nlinarith only [hR_lo, hr0_lo]
-        have h2 : 3 * realScale θ + 2 ≤ 13 / 2 := by linarith
-        nlinarith only [h1, h2, hsinp, sq_pos_of_pos hsinp]
-      exact (Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds).comp htop
-    have hev := hlim.eventually (lt_mem_nhds (by linarith : Real.pi / 2 - ε < Real.pi / 2))
-    rcases Metric.mem_nhdsWithin_iff.mp hev with ⟨δ0, hδ0, hball⟩
-    refine ⟨min δ0 (Real.pi / 6), lt_min hδ0 (by linarith [Real.pi_pos]),
-      lt_of_le_of_lt (min_le_right _ _) (by linarith [Real.pi_pos]), fun θ hθ => ?_⟩
-    have hθ3 : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) :=
-      ⟨hθ.1, lt_trans hθ.2 (lt_of_le_of_lt (min_le_right _ _) (by linarith [Real.pi_pos]))⟩
-    rw [htan hθ3]
-    exact hball ⟨by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hθ.1]; exact
-      lt_of_lt_of_le hθ.2 (min_le_left _ _), hθ.1⟩
-  · intro ε hε
-    have hlim : Tendsto (fun θ : ℝ => Real.arctan ((complexResidue θ).im / (complexResidue θ).re))
-        (nhdsWithin (Real.pi / 3) (Set.Iio (Real.pi / 3))) (nhds 0) := by
-      have h0 : Tendsto (fun θ : ℝ => (complexResidue θ).im / (complexResidue θ).re)
-          (nhdsWithin (Real.pi / 3) (Set.Iio (Real.pi / 3))) (nhds 0) := by
-        have hr0_lim : Tendsto realScale (nhdsWithin (Real.pi / 3) (Set.Iio (Real.pi / 3))) (nhds 0)
-          :=
-          by
-          have hc : Continuous realScale := ((continuous_const.mul (Real.continuous_cos.pow 2)).sub
-            continuous_const).div_const 2
-          have hval : realScale (Real.pi / 3) = 0 := by
-            unfold realScale; rw [Real.cos_pi_div_three]; norm_num
-          simpa [hval] using (hc.tendsto (Real.pi / 3)).mono_left nhdsWithin_le_nhds
-        refine squeeze_zero_norm' (a := fun θ => 4 * realScale θ) ?_ (by
-          simpa using hr0_lim.const_mul 4)
-        filter_upwards [Ioo_mem_nhdsLT (by linarith [Real.pi_pos] : Real.pi / 6 < Real.pi / 3)] with
-          θ hθ
-        have hθ3 : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨by linarith [hθ.1, Real.pi_pos], hθ.2⟩
-        rw [Real.norm_eq_abs, abs_of_pos (div_pos (complexResidue_props hθ3).2.2.1
-          (complexResidue_props
-          hθ3).2.1), hratio hθ3]
-        rcases r0_231_mem_Ioo hθ3 with ⟨hr0, hr1⟩
-        have hc_lo := (cos_mem_Ioo_231 hθ3).1
-        have hR_le : complexModulus θ ≤ realScale θ := by
-          unfold complexModulus; rw [div_le_iff₀ (by linarith)]; nlinarith only [hc_lo, hr0]
-        have hr0_hi : realScale θ ≤ 1 := by
-          have hc_hi : Real.cos θ < Real.sqrt 3 / 2 := by
-            rw [← Real.cos_pi_div_six]
-            exact Real.strictAntiOn_cos ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-              ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2, Real.pi_pos]⟩ hθ.1
-          unfold realScale
-          have hsq : Real.cos θ ^ 2 < 3 / 4 := by
-            have h1 : Real.cos θ ^ 2 < (Real.sqrt 3 / 2) ^ 2 :=
-              sq_lt_sq' (by linarith [Real.sqrt_nonneg 3, hc_lo]) hc_hi
-            rw [div_pow, Real.sq_sqrt (by norm_num)] at h1; linarith
-          linarith
-        rw [div_le_iff₀ (mul_pos (by linarith) (by linarith))]
-        have hsin_le : Real.sin θ ≤ 1 := Real.sin_le_one θ
-        have hden_ge : 2 ≤ (3 - 2 * realScale θ) * (3 * realScale θ + 2) := by
-          nlinarith only [hr0, hr0_hi]
-        have hnum_le : 2 * complexModulus θ * Real.sin θ * (2 * realScale θ + 1) ≤ 6 * realScale θ
-          := by
-          have h1 : complexModulus θ * Real.sin θ ≤ realScale θ := by
-            nlinarith only [hR_le, hsin_le, sin_pos_231 hθ3, hr0]
-          nlinarith only [h1, hr0, hr0_hi]
-        nlinarith only [hden_ge, hnum_le, hr0]
-      simpa [Real.arctan_zero, Function.comp_def] using ((Real.continuous_arctan.tendsto (0 :
-        ℝ)).comp h0)
-    have hev := hlim.eventually (gt_mem_nhds hε)
-    rcases Metric.mem_nhdsWithin_iff.mp hev with ⟨δ0, hδ0, hball⟩
-    refine ⟨min δ0 (Real.pi / 6), lt_min hδ0 (by linarith [Real.pi_pos]),
-      lt_of_le_of_lt (min_le_right _ _) (by linarith [Real.pi_pos]), fun θ hθ => ?_⟩
-    have hθ3 : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨by linarith [hθ.1, min_le_right δ0 (Real.pi /
-      6), Real.pi_pos], hθ.2⟩
-    rw [htan hθ3]
-    exact hball ⟨by rw [Metric.mem_ball, Real.dist_eq, abs_of_neg (by linarith [hθ.2])]; linarith
-      [hθ.1, min_le_left δ0 (Real.pi / 6)], hθ.2⟩
+      Complex.mul_im, Complex.re_ofNat, Complex.im_ofNat, hre, him]
+    convert arg_cCpx231_limits_ratio (Real.cos_sq_add_sin_sq θ) (by unfold realScale; ring)
+      (complexModulus_mul_cos θ (hθ := hθ)) (sin_pos_231 hθ) using 2 <;> ring
+  have hsin : Tendsto (fun θ => (Real.sin θ)⁻¹) (𝓝[>] 0) atTop :=
+    tendsto_atTop_mono' _ (by
+      filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with θ hθ
+      exact inv_anti₀ (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2) (Real.sin_le hθ.1.le))
+      tendsto_inv_nhdsGT_zero
+  have htop : Tendsto (fun θ => f θ / Real.sin θ) (𝓝[>] 0) atTop :=
+    (Tendsto.pos_mul_atTop (by norm_num [f, complexModulus, realScale])
+      ((hfc 0 (by simp) (by norm_num [realScale])).tendsto.mono_left nhdsWithin_le_nhds)
+      hsin).congr fun θ => by ring
+  have hF3 : ContinuousAt (fun θ => f θ / Real.sin θ) (Real.pi / 3) :=
+    (hfc _ (by norm_num) (by norm_num [realScale])).div Real.continuous_sin.continuousAt
+      (by norm_num)
+  refine ⟨fun ε hε => arg_cCpx231_limits_right ?_, fun ε hε => arg_cCpx231_limits_left ?_⟩
+  · filter_upwards [((Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds).comp
+      htop).eventually (lt_mem_nhds (by linarith : Real.pi / 2 - ε < Real.pi / 2)),
+      Ioo_mem_nhdsGT (by positivity : (0 : ℝ) < Real.pi / 3)] with θ h1 h2
+    rw [hkey θ h2]; exact h1
+  · filter_upwards [((Real.continuous_arctan.continuousAt.comp hF3).tendsto.mono_left
+      nhdsWithin_le_nhds).eventually (gt_mem_nhds (show Real.arctan (f (Real.pi / 3) /
+        Real.sin (Real.pi / 3)) < ε by norm_num [f, complexModulus, realScale, hε])),
+      Ioo_mem_nhdsLT (by positivity : (0 : ℝ) < Real.pi / 3)] with θ h1 h2
+    rw [hkey θ h2]; exact h1
 
 private theorem enumerator_fence_sign {n : ℕ} (hn : 2 ≤ n) (j : ℕ) {θ : ℝ}
     (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3)) (hPsi : phase n θ = (j : ℝ) * Real.pi) :
@@ -1573,149 +1298,84 @@ private theorem upperPhaseInverse_fLo231_specs {n : ℕ} (hn : 3 ≤ n) :
       0 ≤ y2 → y2 < (n : ℝ) * (Real.pi / 3) → y1 + Real.pi / 2 ≤ y2 → upperPhaseInverse n y1 <
         lowerPhaseInverse n y2) :=
         by
-  have hPsi_neg : ∃ δ0 : ℝ, 0 < δ0 ∧ δ0 < Real.pi / 3 ∧ ∀ θ ∈ Set.Ioo (0 : ℝ) δ0, phase n θ <
-    -(Real.pi / 8) := by
-    rcases arg_cCpx231_limits.1 (Real.pi / 4) (by linarith [Real.pi_pos]) with ⟨δ1, hδ1, hδ1',
-      harg1⟩
-    set δ0 : ℝ := min δ1 (Real.pi / (8 * (n : ℝ)))
-    have hδ0 : 0 < δ0 := lt_min hδ1 (div_pos Real.pi_pos (by positivity))
-    refine ⟨δ0, hδ0, lt_of_le_of_lt (min_le_left _ _) hδ1', fun θ hθ => ?_⟩
-    have h1 := harg1 θ ⟨hθ.1, lt_of_lt_of_le hθ.2 (min_le_left _ _)⟩
-    have h2 : (n : ℝ) * θ < Real.pi / 8 := by
-      have hlt : θ < Real.pi / (8 * (n : ℝ)) := lt_of_lt_of_le hθ.2 (min_le_right _ _)
-      have hmul := mul_lt_mul_of_pos_left hlt (by positivity : (0 : ℝ) < (n : ℝ))
-      have hrew : (n : ℝ) * (Real.pi / (8 * (n : ℝ))) = Real.pi / 8 := by
-        field_simp [(by positivity : (n : ℝ) ≠ 0)]
-      linarith
+  have hc := phase_continuousOn n
+  have hn0 : (0 : ℝ) < n := by positivity
+  obtain ⟨δ1, hδ1, hδ1', harg1⟩ := arg_cCpx231_limits.1 (Real.pi / 4) (by positivity)
+  set δ0 := min δ1 (Real.pi / (8 * n))
+  have hδ0 : 0 < δ0 := lt_min hδ1 (by positivity)
+  have hneg : ∀ θ ∈ Set.Ioo 0 δ0, phase n θ < -(Real.pi / 8) := by
+    intro θ hθ
+    have h1 := harg1 θ ⟨hθ.1, hθ.2.trans_le (min_le_left _ _)⟩
+    have h2 := hθ.2.trans_le (min_le_right _ _)
+    rw [lt_div_iff₀ (by positivity)] at h2
     unfold phase; linarith
-  have hPsi_pos : ∀ {y : ℝ}, y < (n : ℝ) * (Real.pi / 3) →
-      ∃ δ1 : ℝ, 0 < δ1 ∧ δ1 < Real.pi / 3 ∧ ∀ θ ∈ Set.Ioo (Real.pi / 3 - δ1) (Real.pi / 3), y <
-        phase n θ := by
+  have hpos : ∀ {y : ℝ}, y < (n : ℝ) * (Real.pi / 3) → ∃ δ : ℝ, 0 < δ ∧ δ < Real.pi / 3 ∧
+      ∀ θ ∈ Set.Ioo (Real.pi / 3 - δ) (Real.pi / 3), y < phase n θ := by
     intro y hy
-    set gap : ℝ := (n : ℝ) * (Real.pi / 3) - y
-    have hgap : 0 < gap := by dsimp only [gap]; linarith
-    rcases arg_cCpx231_limits.2 (gap / 2) (by linarith) with ⟨δ2, hδ2, hδ2', harg2⟩
-    set δ1 : ℝ := min δ2 (gap / (2 * (n : ℝ)))
-    have hδ1 : 0 < δ1 := lt_min hδ2 (div_pos hgap (by positivity))
-    refine ⟨δ1, hδ1, lt_of_le_of_lt (min_le_left _ _) hδ2', fun θ hθ => ?_⟩
-    have h1 := harg2 θ ⟨by linarith [hθ.1, min_le_left δ2 (gap / (2 * (n : ℝ)))], hθ.2⟩
-    have h2 : (n : ℝ) * (Real.pi / 3 - θ) < gap / 2 := by
-      have hlt : Real.pi / 3 - θ < gap / (2 * (n : ℝ)) := by
-        linarith [hθ.1, min_le_right δ2 (gap / (2 * (n : ℝ)))]
-      have hmul := mul_lt_mul_of_pos_left hlt (by positivity : (0 : ℝ) < (n : ℝ))
-      have hrew : (n : ℝ) * (gap / (2 * (n : ℝ))) = gap / 2 := by
-        field_simp [(by positivity : (n : ℝ) ≠ 0)]
-      linarith
-    unfold phase; dsimp only [gap] at h1 h2; linarith
-  have hfHi_spec : ∀ {y : ℝ}, 0 ≤ y → y < (n : ℝ) * (Real.pi / 3) →
+    obtain ⟨δ2, hδ2, hδ2', h2⟩ := arg_cCpx231_limits.2 ((n * (Real.pi / 3) - y) / 2) (by linarith)
+    refine ⟨min δ2 ((n * (Real.pi / 3) - y) / (2 * n)), lt_min hδ2 (div_pos (by linarith)
+      (by positivity)), (min_le_left _ _).trans_lt hδ2', fun θ hθ => ?_⟩
+    have h1 := h2 θ ⟨by linarith [hθ.1, min_le_left δ2 ((n * (Real.pi / 3) - y) / (2 * n))], hθ.2⟩
+    have h3 : Real.pi / 3 - θ < (n * (Real.pi / 3) - y) / (2 * n) := by
+      linarith [hθ.1, min_le_right δ2 ((n * (Real.pi / 3) - y) / (2 * n))]
+    rw [lt_div_iff₀ (by positivity)] at h3
+    unfold phase; linarith
+  have hHi : ∀ {y : ℝ}, 0 ≤ y → y < (n : ℝ) * (Real.pi / 3) →
       upperPhaseInverse n y ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) ∧ phase n (upperPhaseInverse n y) = y ∧
       ∀ {θ : ℝ}, θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) → upperPhaseInverse n y < θ → y < phase n θ := by
     intro y hy0 hy1
-    rcases hPsi_neg with ⟨δ0, hδ0, hδ0', hneg⟩
-    rcases hPsi_pos hy1 with ⟨δ1, hδ1, hδ1', hpos⟩
-    set S : Set ℝ := {θ : ℝ | θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) ∧ phase n θ ≤ y}
-    have hmem0 : δ0 / 2 ∈ S := ⟨⟨by linarith, by linarith⟩, by linarith [hneg (δ0 / 2) ⟨by linarith,
-      by linarith⟩, Real.pi_pos]⟩
-    have hne : S.Nonempty := ⟨δ0 / 2, hmem0⟩
-    have hbdd : BddAbove S := ⟨Real.pi / 3 - δ1, fun θ hθ => by
-      by_contra hgt; push Not at hgt; linarith [hpos θ ⟨hgt, hθ.1.2⟩, hθ.2]⟩
-    have hmem_gt0 : 0 < upperPhaseInverse n y := lt_of_lt_of_le (by linarith : (0 : ℝ) < δ0 / 2)
-      (le_csSup hbdd
-      hmem0)
-    have hmem_lt : upperPhaseInverse n y < Real.pi / 3 := lt_of_le_of_lt (csSup_le hne (fun θ hθ =>
-      by
-      by_contra hgt; push Not at hgt; linarith [hpos θ ⟨hgt, hθ.1.2⟩, hθ.2])) (by linarith)
-    have hIoo : upperPhaseInverse n y ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨hmem_gt0, hmem_lt⟩
-    have hgt : ∀ {θ : ℝ}, θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) → upperPhaseInverse n y < θ → y < phase
-      n θ := by
-      intro θ hθ hlt; by_contra hle; push Not at hle
-      exact not_le_of_gt hlt (le_csSup hbdd ⟨hθ, hle⟩)
-    have hcont := (phase_continuousOn n).continuousAt (isOpen_Ioo.mem_nhds hIoo)
-    have hle : phase n (upperPhaseInverse n y) ≤ y := by
-      by_contra hlt; push Not at hlt
-      rcases Metric.eventually_nhds_iff.mp (hcont.eventually (lt_mem_nhds hlt)) with ⟨ε, hε, hball⟩
-      rcases exists_lt_of_lt_csSup hne (by linarith : upperPhaseInverse n y - ε < upperPhaseInverse
-        n y) with ⟨θ, hθS,
-        hθgt⟩
-      have hθle : θ ≤ upperPhaseInverse n y := le_csSup hbdd hθS
-      have := hball (y := θ) (by rw [Real.dist_eq, abs_of_nonpos (by linarith)]; linarith)
-      linarith [hθS.2]
-    have hge : y ≤ phase n (upperPhaseInverse n y) := by
-      by_contra hlt; push Not at hlt
-      rcases Metric.eventually_nhds_iff.mp (hcont.eventually (gt_mem_nhds hlt)) with ⟨ε, hε, hball⟩
-      set η := min (ε / 2) ((Real.pi / 3 - upperPhaseInverse n y) / 2)
-      have hη : 0 < η := lt_min (by linarith) (by linarith)
-      have hθI : upperPhaseInverse n y + η ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) :=
-        ⟨by linarith, by linarith [min_le_right (ε / 2) ((Real.pi / 3 - upperPhaseInverse n y) /
-          2)]⟩
-      have h1 := hball (y := upperPhaseInverse n y + η) (by
-        rw [Real.dist_eq, show upperPhaseInverse n y + η - upperPhaseInverse n y = η by ring,
-          abs_of_pos hη]
-        linarith [min_le_left (ε / 2) ((Real.pi / 3 - upperPhaseInverse n y) / 2)])
-      linarith [hgt hθI (by linarith)]
-    exact ⟨hIoo, le_antisymm hle hge, hgt⟩
-  have hfLo_spec : ∀ {y : ℝ}, 0 ≤ y → y < (n : ℝ) * (Real.pi / 3) →
+    obtain ⟨δ, hδ, hδ', hδy⟩ := hpos hy1
+    unfold upperPhaseInverse
+    set S := {θ : ℝ | θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) ∧ phase n θ ≤ y}
+    have hmem : δ0 / 2 ∈ S := ⟨⟨by positivity, by linarith [min_le_left δ1 (Real.pi / (8 * n))]⟩,
+      by linarith [hneg (δ0 / 2) ⟨by positivity, by linarith⟩, Real.pi_pos]⟩
+    have hub : ∀ θ ∈ S, θ ≤ Real.pi / 3 - δ :=
+      fun θ hθ => not_lt.mp fun h => (hδy θ ⟨h, hθ.1.2⟩).not_ge hθ.2
+    have hgt : ∀ {θ : ℝ}, θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) → sSup S < θ → y < phase n θ :=
+      fun hθ hlt => not_le.mp fun hle => hlt.not_ge (le_csSup ⟨_, hub⟩ ⟨hθ, hle⟩)
+    have hI : sSup S ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨(half_pos hδ0).trans_le
+      (le_csSup ⟨_, hub⟩ hmem), (csSup_le ⟨_, hmem⟩ hub).trans_lt (by linarith)⟩
+    have hcs := hc.continuousAt (isOpen_Ioo.mem_nhds hI)
+    refine ⟨hI, le_antisymm (hcs.continuousWithinAt.closure_le
+      (csSup_mem_closure ⟨_, hmem⟩ ⟨_, hub⟩) continuousWithinAt_const fun θ hθ => hθ.2) ?_, hgt⟩
+    exact continuousWithinAt_const.closure_le (s := Set.Ioo (sSup S) (Real.pi / 3))
+      (by rw [closure_Ioo hI.2.ne]; exact left_mem_Icc.2 hI.2.le) hcs.continuousWithinAt
+      fun θ hθ => (hgt ⟨hI.1.trans hθ.1, hθ.2⟩ hθ.1).le
+  have hLo : ∀ {y : ℝ}, 0 ≤ y → y < (n : ℝ) * (Real.pi / 3) →
       lowerPhaseInverse n y ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) ∧ phase n (lowerPhaseInverse n y) = y ∧
       ∀ {θ : ℝ}, θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) → θ < lowerPhaseInverse n y → phase n θ < y := by
     intro y hy0 hy1
-    rcases hPsi_neg with ⟨δ0, hδ0, hδ0', hneg⟩
-    rcases hPsi_pos hy1 with ⟨δ1, hδ1, hδ1', hpos⟩
-    set S : Set ℝ := {θ : ℝ | θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) ∧ y ≤ phase n θ}
-    have hmem1 : Real.pi / 3 - δ1 / 2 ∈ S := ⟨⟨by linarith, by linarith⟩, (hpos _ ⟨by linarith, by
-      linarith⟩).le⟩
-    have hne : S.Nonempty := ⟨Real.pi / 3 - δ1 / 2, hmem1⟩
-    have hbdd : BddBelow S := ⟨δ0, fun θ hθ => by
-      by_contra hlt; push Not at hlt; linarith [hneg θ ⟨hθ.1.1, hlt⟩, hθ.2, Real.pi_pos]⟩
-    have hmem_gt0 : 0 < lowerPhaseInverse n y := lt_of_lt_of_le hδ0 (le_csInf hne (fun θ hθ => by
-      by_contra hlt; push Not at hlt; linarith [hneg θ ⟨hθ.1.1, hlt⟩, hθ.2, Real.pi_pos]))
-    have hmem_lt : lowerPhaseInverse n y < Real.pi / 3 := lt_of_le_of_lt (csInf_le hbdd hmem1)
-      (by linarith : Real.pi / 3 - δ1 / 2 < Real.pi / 3)
-    have hIoo : lowerPhaseInverse n y ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨hmem_gt0, hmem_lt⟩
-    have hlt_f : ∀ {θ : ℝ}, θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) → θ < lowerPhaseInverse n y → phase n
-      θ < y :=
-      by
-      intro θ hθ hlt; by_contra hge; push Not at hge
-      exact not_le_of_gt hlt (csInf_le hbdd ⟨hθ, hge⟩)
-    have hcont := (phase_continuousOn n).continuousAt (isOpen_Ioo.mem_nhds hIoo)
-    have hge : y ≤ phase n (lowerPhaseInverse n y) := by
-      by_contra hlt; push Not at hlt
-      rcases Metric.eventually_nhds_iff.mp (hcont.eventually (gt_mem_nhds hlt)) with ⟨ε, hε, hball⟩
-      rcases exists_lt_of_csInf_lt hne (by linarith : lowerPhaseInverse n y < lowerPhaseInverse n y
-        + ε) with ⟨θ, hθS,
-        hθlt⟩
-      have hθge : lowerPhaseInverse n y ≤ θ := csInf_le hbdd hθS
-      have := hball (y := θ) (by rw [Real.dist_eq, abs_of_nonneg (by linarith)]; linarith)
-      linarith [hθS.2]
-    have hle : phase n (lowerPhaseInverse n y) ≤ y := by
-      by_contra hgt; push Not at hgt
-      rcases Metric.eventually_nhds_iff.mp (hcont.eventually (lt_mem_nhds hgt)) with ⟨ε, hε, hball⟩
-      set η := min (ε / 2) (lowerPhaseInverse n y / 2)
-      have hη : 0 < η := lt_min (by linarith) (by linarith)
-      have hθI : lowerPhaseInverse n y - η ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) :=
-        ⟨by linarith [min_le_right (ε / 2) (lowerPhaseInverse n y / 2)], by linarith⟩
-      have h1 := hball (y := lowerPhaseInverse n y - η) (by
-        rw [Real.dist_eq, show lowerPhaseInverse n y - η - lowerPhaseInverse n y = -η by ring,
-          abs_neg, abs_of_pos hη]
-        linarith [min_le_left (ε / 2) (lowerPhaseInverse n y / 2)])
-      linarith [hlt_f hθI (by linarith)]
-    exact ⟨hIoo, le_antisymm hle hge, hlt_f⟩
-  have hfLo_le_fHi : ∀ {y : ℝ}, 0 ≤ y → y < (n : ℝ) * (Real.pi / 3) → lowerPhaseInverse n y ≤
-    upperPhaseInverse n y := by
-    intro y hy0 hy1; by_contra hlt; push Not at hlt
-    have h1 := hfHi_spec hy0 hy1; have h2 := hfLo_spec hy0 hy1
-    linarith [h1.2.2 h2.1 hlt]
-  have hfHi_lt_fLo : ∀ {y1 y2 : ℝ}, 0 ≤ y1 → y1 < (n : ℝ) * (Real.pi / 3) →
-      0 ≤ y2 → y2 < (n : ℝ) * (Real.pi / 3) → y1 + Real.pi / 2 ≤ y2 → upperPhaseInverse n y1 <
-        lowerPhaseInverse n y2 :=
-        by
-    intro y1 y2 hy1a hy1b hy2a hy2b hgap
-    by_contra hle; push Not at hle
-    have h1 := hfHi_spec hy1a hy1b; have h2 := hfLo_spec hy2a hy2b
-    have ha1 := complexResidue_props h1.1; have ha2 := complexResidue_props h2.1
-    unfold phase at h1 h2
-    nlinarith only [h1.2.1, h2.2.1, hle, ha1.2.2.2.2.1, ha2.2.2.2.1, hgap, show (0 : ℝ) ≤ (n : ℝ) by
-      positivity]
-  exact ⟨hfHi_spec, hfLo_spec, hfLo_le_fHi, hfHi_lt_fLo⟩
+    obtain ⟨δ, hδ, hδ', hδy⟩ := hpos hy1
+    unfold lowerPhaseInverse
+    set S := {θ : ℝ | θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) ∧ y ≤ phase n θ}
+    have hmem : Real.pi / 3 - δ / 2 ∈ S :=
+      ⟨⟨by linarith, by linarith⟩, (hδy _ ⟨by linarith, by linarith⟩).le⟩
+    have hlb : ∀ θ ∈ S, δ0 ≤ θ := fun θ hθ => not_lt.mp fun h =>
+      (hneg θ ⟨hθ.1.1, h⟩).not_ge (by linarith [hθ.2, Real.pi_pos])
+    have hlt : ∀ {θ : ℝ}, θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) → θ < sInf S → phase n θ < y :=
+      fun hθ hlt => not_le.mp fun hle => hlt.not_ge (csInf_le ⟨_, hlb⟩ ⟨hθ, hle⟩)
+    have hI : sInf S ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨hδ0.trans_le (le_csInf ⟨_, hmem⟩ hlb),
+      (csInf_le ⟨_, hlb⟩ hmem).trans_lt (by linarith)⟩
+    have hcs := hc.continuousAt (isOpen_Ioo.mem_nhds hI)
+    refine ⟨hI, le_antisymm ?_ (continuousWithinAt_const.closure_le
+      (csInf_mem_closure ⟨_, hmem⟩ ⟨_, hlb⟩) hcs.continuousWithinAt fun θ hθ => hθ.2), hlt⟩
+    exact hcs.continuousWithinAt.closure_le (s := Set.Ioo 0 (sInf S))
+      (by rw [closure_Ioo hI.1.ne]; exact right_mem_Icc.2 hI.1.le) continuousWithinAt_const
+      fun θ hθ => (hlt ⟨hθ.1, hθ.2.trans hI.2⟩ hθ.2).le
+  refine ⟨hHi, hLo, fun hy0 hy1 => not_lt.mp fun h =>
+    ((hHi hy0 hy1).2.2 (hLo hy0 hy1).1 h).ne' (hLo hy0 hy1).2.1, ?_⟩
+  intro y1 y2 hy1a hy1b hy2a hy2b hgap
+  by_contra hle; push Not at hle
+  have h1 := hHi hy1a hy1b; have h2 := hLo hy2a hy2b
+  have ha1 := complexResidue_props h1.1; have ha2 := complexResidue_props h2.1
+  unfold phase at h1 h2
+  nlinarith only [h1.2.1, h2.2.1, hle, ha1.2.2.2.2.1, ha2.2.2.2.1, hgap, hn0.le]
+
+private theorem enumerator_exists_trapped_root_sign {a b : ℝ} {j : ℕ} (hj : 1 ≤ j)
+    (ha : 0 < (-1 : ℝ) ^ (j - 1) * a) (hb : 0 < (-1 : ℝ) ^ j * b) : b * a < 0 := by
+  obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia⟩
+  rw [Nat.add_sub_cancel] at ha; rw [pow_succ] at hb
+  rcases neg_one_pow_eq_or ℝ k with h | h <;> rw [h] at ha hb <;> nlinarith
 
 private theorem enumerator_exists_trapped_root {n : ℕ} (hn : 3 ≤ n) (j : ℕ) (hj1 : 1 ≤ j) (hjd : j ≤
   n /
@@ -1725,127 +1385,64 @@ private theorem enumerator_exists_trapped_root {n : ℕ} (hn : 3 ≤ n) (j : ℕ
       ((j : ℝ) * Real.pi < (n : ℝ) * (Real.pi / 3) → θ < lowerPhaseInverse n ((j : ℝ) * Real.pi)) ∧
       ((j - 1 : ℕ) : ℝ) * Real.pi < phase n θ ∧ phase n θ < (j : ℝ) * Real.pi ∧
       (enumerator n).eval (parameter θ) = 0 := by
-  have hdeg_n := enumerator_deg_lc_eval0 n
-  rcases upperPhaseInverse_fLo231_specs hn with ⟨hfHi_spec, hfLo_spec, _, hfHi_lt_fLo⟩
-  set y1 : ℝ := ((j - 1 : ℕ) : ℝ) * Real.pi
-  have hy1_lt : y1 < (n : ℝ) * (Real.pi / 3) := by
-    dsimp only [y1]
-    have : 3 * (j - 1) < n := by lia
-    have hcast : ((3 * (j - 1) : ℕ) : ℝ) < (n : ℝ) := by exact_mod_cast this
-    push_cast at hcast; nlinarith only [hcast, Real.pi_pos]
-  have hsp1 := hfHi_spec (by positivity) hy1_lt
+  obtain ⟨hHi, hLo, -, hHiLo⟩ := upperPhaseInverse_fLo231_specs hn
+  have hj' : ((j - 1 : ℕ) : ℝ) = j - 1 := by rw [Nat.cast_sub hj1, Nat.cast_one]
+  have hy1 : ((j - 1 : ℕ) : ℝ) * Real.pi < n * (Real.pi / 3) := by
+    have : ((3 * j : ℕ) : ℝ) ≤ n := by exact_mod_cast (by lia : 3 * j ≤ n)
+    push_cast at this; rw [hj']; nlinarith [Real.pi_pos]
+  set u := upperPhaseInverse n (((j - 1 : ℕ) : ℝ) * Real.pi)
+  have hsp1 := hHi (by positivity) hy1
   have hs1 := enumerator_fence_sign (by lia) (j - 1) hsp1.1 hsp1.2.1
-  by_cases hlt_n : (j : ℝ) * Real.pi < (n : ℝ) * (Real.pi / 3)
-  · set y2 : ℝ := (j : ℝ) * Real.pi
-    have hsp2 := hfLo_spec (by positivity) hlt_n
-    have hs2 := enumerator_fence_sign (by lia) j hsp2.1 hsp2.2.1
-    have hgap : y1 + Real.pi / 2 ≤ y2 := by
-      dsimp only [y1, y2]
-      have hsub : ((j - 1 : ℕ) : ℝ) = (j : ℝ) - 1 := by rw [Nat.cast_sub hj1]; push_cast; rfl
-      rw [hsub]; linarith [Real.pi_pos]
-    have hlt_ab : upperPhaseInverse n y1 < lowerPhaseInverse n y2 := hfHi_lt_fLo (by positivity)
-      hy1_lt (by positivity)
-      hlt_n hgap
-    have ht_lt : parameter (lowerPhaseInverse n y2) < parameter (upperPhaseInverse n y1) :=
-      parameter_strictAntiOn hsp1.1 hsp2.1 hlt_ab
-    have hprod : (enumerator n).eval (parameter (lowerPhaseInverse n y2)) * (enumerator n).eval
-      (parameter (upperPhaseInverse n y1)) < 0 := by
-      have hexp : j = (j - 1) + 1 := by lia
-      rw [hexp, pow_succ] at hs2
-      have hsq : ((-1 : ℝ) ^ (j - 1)) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-      nlinarith only [mul_pos hs1 hs2, hsq]
-    rcases exists_root_Ioo_of_sign_change ht_lt hprod with ⟨r, hr, hBr⟩
-    have ht_cont : ContinuousOn parameter (Set.Icc (upperPhaseInverse n y1) (lowerPhaseInverse n
-      y2)) := by
-      have hr0c : Continuous realScale := ((continuous_const.mul (Real.continuous_cos.pow 2)).sub
-        continuous_const).div_const 2
-      refine continuousOn_const.sub ((continuousOn_const.mul hr0c.continuousOn |>.add
-        continuousOn_const).div
-        (hr0c.continuousOn.pow 3) fun θ hθ => ?_)
-      exact (pow_pos (r0_231_mem_Ioo ⟨lt_of_lt_of_le hsp1.1.1 hθ.1, lt_of_le_of_lt hθ.2 hsp2.1.2⟩).1
-        3).ne'
-    rcases intermediate_value_Ioo' hlt_ab.le ht_cont ⟨hr.1, hr.2⟩ with ⟨θ, hθ_ab, hθ_eq⟩
-    have hθI : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨lt_trans hsp1.1.1 hθ_ab.1, lt_trans hθ_ab.2
-      hsp2.1.2⟩
-    exact ⟨θ, hθI, hθ_ab.1, fun _ => hθ_ab.2, hsp1.2.2 hθI hθ_ab.1, hsp2.2.2 hθI hθ_ab.2, by rwa
-      [hθ_eq]⟩
-  · have hjd_eq : j = n / 3 ∧ 3 * (n / 3) = n := by
-      have hge : (n : ℝ) ≤ 3 * (j : ℝ) := by nlinarith only [hlt_n, Real.pi_pos]
-      have hnat : n ≤ 3 * j := by exact_mod_cast hge
-      lia
-    rcases exists_neg_eval_sign_of_leadingCoeff hdeg_n.2.1 (parameter (upperPhaseInverse n y1)) with
-      ⟨M, hM_lt,
-      hM_sign⟩
-    rw [hdeg_n.1] at hM_sign
-    have hlim_t : Tendsto parameter (nhdsWithin (Real.pi / 3) (Set.Iio (Real.pi / 3))) atBot := by
-      have hr0_lim : Tendsto realScale (nhdsWithin (Real.pi / 3) (Set.Iio (Real.pi / 3)))
-        (nhdsWithin 0
-        (Set.Ioi 0)) := by
-        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-        · have hc : Continuous realScale := ((continuous_const.mul (Real.continuous_cos.pow 2)).sub
-          continuous_const).div_const 2
-          have hval : realScale (Real.pi / 3) = 0 := by
-            unfold realScale; rw [Real.cos_pi_div_three]; norm_num
-          simpa [hval] using (hc.tendsto (Real.pi / 3)).mono_left nhdsWithin_le_nhds
-        · filter_upwards [Ioo_mem_nhdsLT (by linarith [Real.pi_pos] : (0 : ℝ) < Real.pi / 3)]
-            with θ hθ
-          exact (r0_231_mem_Ioo hθ).1
-      have hpow3 : Tendsto (fun θ => (realScale θ) ^ 3)
-          (nhdsWithin (Real.pi / 3) (Set.Iio (Real.pi / 3))) (nhdsWithin 0 (Set.Ioi 0)) := by
-        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-          (by simpa [Function.comp_def] using (((continuous_pow 3).tendsto (0 : ℝ)).comp
-            (hr0_lim.mono_right nhdsWithin_le_nhds))) ?_
-        filter_upwards [Ioo_mem_nhdsLT (by linarith [Real.pi_pos] : (0 : ℝ) < Real.pi / 3)] with θ
-          hθ
-        exact pow_pos (r0_231_mem_Ioo hθ).1 3
-      have hs_top : Tendsto complement (nhdsWithin (Real.pi / 3) (Set.Iio (Real.pi / 3))) atTop :=
-        by
-        refine tendsto_atTop_mono' _ ?_ (tendsto_inv_nhdsGT_zero.comp hpow3)
-        filter_upwards [Ioo_mem_nhdsLT (by linarith [Real.pi_pos] : (0 : ℝ) < Real.pi / 3)] with θ
-          hθ
-        dsimp only [Function.comp_apply]; unfold complement; rw [← one_div]
-        exact div_le_div_of_nonneg_right (by linarith [(r0_231_mem_Ioo hθ).1]) (pow_pos
-          (r0_231_mem_Ioo hθ).1 3).le
-      exact tendsto_atBot_add_const_left _ 1 (tendsto_neg_atTop_atBot.comp hs_top)
-    have hev_t := hlim_t.eventually (eventually_lt_atBot M)
-    rcases Metric.mem_nhdsWithin_iff.mp hev_t with ⟨δ, hδ, hball⟩
-    set θ2 := Real.pi / 3 - min (δ / 2) ((Real.pi / 3 - upperPhaseInverse n y1) / 2)
-    have hθ2_gt : upperPhaseInverse n y1 < θ2 := by
-      dsimp only [θ2]; linarith [min_le_right (δ / 2) ((Real.pi / 3 - upperPhaseInverse n y1) / 2),
-        hsp1.1.2]
-    have hθ2_lt : θ2 < Real.pi / 3 := by
-      dsimp only [θ2]; linarith [lt_min (by linarith : 0 < δ / 2) (by linarith [hsp1.1.2] : 0 <
-        (Real.pi / 3 - upperPhaseInverse n y1) / 2)]
-    have ht2_lt : parameter θ2 < M := hball ⟨by
-      rw [Metric.mem_ball, Real.dist_eq, abs_of_neg (by linarith)]
-      dsimp only [θ2]; linarith [min_le_left (δ / 2) ((Real.pi / 3 - upperPhaseInverse n y1) / 2)],
-        hθ2_lt⟩
-    have hprod : (enumerator n).eval M * (enumerator n).eval (parameter (upperPhaseInverse n y1)) <
-      0 := by
-      have hexp : n / 3 = (j - 1) + 1 := by lia
-      rw [hexp, pow_succ] at hM_sign
-      have hsq : ((-1 : ℝ) ^ (j - 1)) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-      nlinarith only [mul_pos hs1 hM_sign, hsq]
-    rcases exists_root_Ioo_of_sign_change hM_lt hprod with ⟨r, hr, hBr⟩
-    have ht_cont : ContinuousOn parameter (Set.Icc (upperPhaseInverse n y1) θ2) := by
-      have hr0c : Continuous realScale := ((continuous_const.mul (Real.continuous_cos.pow 2)).sub
-        continuous_const).div_const 2
-      refine continuousOn_const.sub ((continuousOn_const.mul hr0c.continuousOn |>.add
-        continuousOn_const).div
-        (hr0c.continuousOn.pow 3) fun θ hθ => ?_)
-      exact (pow_pos (r0_231_mem_Ioo ⟨lt_of_lt_of_le hsp1.1.1 hθ.1, lt_of_le_of_lt hθ.2 hθ2_lt⟩).1
-        3).ne'
-    rcases intermediate_value_Ioo' hθ2_gt.le ht_cont ⟨lt_trans ht2_lt hr.1, hr.2⟩ with ⟨θ, hθ_ab,
-      hθ_eq⟩
-    have hθI : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨lt_trans hsp1.1.1 hθ_ab.1, lt_trans hθ_ab.2
-      hθ2_lt⟩
-    have hPsi_lt : phase n θ < (j : ℝ) * Real.pi := by
-      unfold phase
-      have harg_pos := (complexResidue_props hθI).2.2.2.1
-      have hnj : (n : ℝ) = 3 * (j : ℝ) := by exact_mod_cast hjd_eq.2.symm.trans (by rw [hjd_eq.1])
-      rw [hnj]; nlinarith only [hθI.2, harg_pos, show (0 : ℝ) < (j : ℝ) by positivity]
-    exact ⟨θ, hθI, hθ_ab.1, fun hlt => (hlt_n hlt).elim, hsp1.2.2 hθI hθ_ab.1, hPsi_lt, by rwa
-      [hθ_eq]⟩
+  have hrc : Continuous realScale := ((continuous_const.mul (Real.continuous_cos.pow 2)).sub
+    continuous_const).div_const 2
+  have hpc : ContinuousOn parameter (Set.Ioo 0 (Real.pi / 3)) :=
+    continuousOn_const.sub (((continuousOn_const.mul hrc.continuousOn).add continuousOn_const).div
+      (hrc.continuousOn.pow 3) fun θ hθ => (pow_pos (r0_231_mem_Ioo hθ).1 3).ne')
+  have hivt : ∀ b, u < b → b < Real.pi / 3 → ∀ t, parameter b < t → t < parameter u →
+      (enumerator n).eval t = 0 → ∃ θ ∈ Set.Ioo u b, (enumerator n).eval (parameter θ) = 0 := by
+    intro b hb1 hb2 t h1 h2 h3
+    obtain ⟨θ, hθ, hθt⟩ := intermediate_value_Ioo' hb1.le
+      (hpc.mono (Set.Icc_subset_Ioo hsp1.1.1 hb2)) ⟨h1, h2⟩
+    exact ⟨θ, hθ, hθt ▸ h3⟩
+  by_cases hlt : (j : ℝ) * Real.pi < (n : ℝ) * (Real.pi / 3)
+  · have hsp2 := hLo (by positivity) hlt
+    have hab := hHiLo (by positivity) hy1 (by positivity) hlt (by rw [hj']; linarith [Real.pi_pos])
+    obtain ⟨t, ht, ht0⟩ := exists_root_Ioo_of_sign_change (parameter_strictAntiOn hsp1.1 hsp2.1 hab)
+      (enumerator_exists_trapped_root_sign hj1 hs1
+        (enumerator_fence_sign (by lia) j hsp2.1 hsp2.2.1))
+    obtain ⟨θ, hθ, h0⟩ := hivt _ hab hsp2.1.2 t ht.1 ht.2 ht0
+    have hθI : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨hsp1.1.1.trans hθ.1, hθ.2.trans hsp2.1.2⟩
+    exact ⟨θ, hθI, hθ.1, fun _ => hθ.2, hsp1.2.2 hθI hθ.1, hsp2.2.2 hθI hθ.2, h0⟩
+  have hn3 : n = 3 * j := by
+    have : (n : ℝ) ≤ 3 * j := by nlinarith [Real.pi_pos]
+    have : n ≤ 3 * j := by exact_mod_cast this
+    lia
+  obtain ⟨hdeg, hlc, -⟩ := enumerator_deg_lc_eval0 n
+  obtain ⟨M, hM, hMs⟩ := exists_neg_eval_sign_of_leadingCoeff hlc (parameter u)
+  rw [hdeg, show n / 3 = j by lia] at hMs
+  obtain ⟨t, ht, ht0⟩ := exists_root_Ioo_of_sign_change hM
+    (enumerator_exists_trapped_root_sign hj1 hs1 hMs)
+  have hM0 : M < 0 := hM.trans (by linarith [parameter_lt hsp1.1])
+  have hval : realScale (Real.pi / 3) = 0 := by norm_num [realScale, Real.cos_pi_div_three]
+  have h0 : Tendsto realScale (𝓝[<] (Real.pi / 3)) (𝓝 0) := by
+    simpa only [hval] using (hrc.tendsto (Real.pi / 3)).mono_left nhdsWithin_le_nhds
+  have hev : ∀ᶠ θ in 𝓝[<] (Real.pi / 3), parameter θ < M ∧ θ ∈ Set.Ioo u (Real.pi / 3) := by
+    filter_upwards [h0.eventually (gt_mem_nhds (one_div_pos.2 (by linarith : (0 : ℝ) < 1 - M))),
+      Ioo_mem_nhdsLT hsp1.1.2] with θ h1 h2
+    obtain ⟨hr, hr1⟩ := r0_231_mem_Ioo ⟨hsp1.1.1.trans h2.1, h2.2⟩
+    rw [lt_div_iff₀ (by linarith)] at h1
+    refine ⟨?_, h2⟩
+    unfold parameter complement
+    rw [sub_lt_comm, lt_div_iff₀ (by positivity)]
+    nlinarith [mul_lt_mul_of_pos_right h1 (pow_pos hr 2), mul_pos hr (sub_pos.2 hr1)]
+  obtain ⟨θ2, hθ2M, hθ2⟩ := hev.exists
+  obtain ⟨θ, hθ, h0⟩ := hivt θ2 hθ2.1 hθ2.2 t (hθ2M.trans ht.1) ht.2 ht0
+  have hθI : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 3) := ⟨hsp1.1.1.trans hθ.1, hθ.2.trans hθ2.2⟩
+  refine ⟨θ, hθI, hθ.1, fun h => (hlt h).elim, hsp1.2.2 hθI hθ.1, ?_, h0⟩
+  have hj0 : (0 : ℝ) < j := by exact_mod_cast hj1
+  unfold phase
+  rw [show (n : ℝ) = 3 * j by exact_mod_cast hn3]
+  nlinarith [mul_pos hj0 (sub_pos.2 hθI.2), (complexResidue_props hθI).2.2.2.1]
 
 private theorem enumerator_strictMono_roots_eq {P : Polynomial ℝ} (hP : P ≠ 0)
     {r1 r2 : Fin P.natDegree → ℝ} (hm1 : StrictMono r1) (hm2 : StrictMono r2)
