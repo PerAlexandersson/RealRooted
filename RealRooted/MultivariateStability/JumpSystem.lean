@@ -466,12 +466,10 @@ theorem exists_localize_aux {p : MvPolynomial (Fin n) ℝ} (hp : Stable p) (l h 
   classical
   induction S using Finset.induction_on with
   | empty =>
-    refine ⟨p, hp, fun e => ?_⟩
-    simp only [Finset.notMem_empty, IsEmpty.forall_iff, implies_true, ite_false, true_and]
-    rw [Finsupp.equivFunOnFinite_symm_coe]
+    exact ⟨p, hp, fun e => by simp⟩
   | insert a S haS ih =>
     obtain ⟨q, hq, hqs⟩ := ih
-    -- the image of `α`
+    have hne : ∀ j ∈ S, j ≠ a := fun j hj h => haS (h ▸ hj)
     set αS : Fin n →₀ ℕ := Finsupp.equivFunOnFinite.symm (fun j => if j ∈ S then
       (if σ j then α j - l j else h j - α j) else α j) with hαS
     have hαSmem : αS ∈ q.support := by
@@ -486,65 +484,35 @@ theorem exists_localize_aux {p : MvPolynomial (Fin n) ℝ} (hp : Stable p) (l h 
         simp only [hαS, Finsupp.equivFunOnFinite_symm_apply_apply]
         split_ifs <;> lia
     have hαSa : αS a = α a := by simp [hαS, haS]
-    have hla := hl a
-    have hha := hh a
+    obtain ⟨hla, hha⟩ := And.intro (hl a) (hh a)
     obtain ⟨q1, hq1, hq1s⟩ := exists_trunc hq a (h a) ⟨αS, hαSmem, by lia⟩
-    obtain ⟨q2, hq2, hq2s⟩ := exists_shift hq1 a (l a)
-      ⟨αS, (hq1s αS).2 ⟨by lia, hαSmem⟩, by lia⟩
-    have hq2s' : ∀ e, e ∈ q2.support ↔
-        e a + l a ≤ h a ∧ e + Finsupp.single a (l a) ∈ q.support :=
-      fun e => by rw [hq2s, hq1s]; simp
+    obtain ⟨q2, hq2, hq2s⟩ := exists_shift hq1 a (l a) ⟨αS, (hq1s αS).2 ⟨by lia, hαSmem⟩, by lia⟩
+    have hq2s' (e) : e ∈ q2.support ↔ e a + l a ≤ h a ∧ e + Finsupp.single a (l a) ∈ q.support :=
+      by rw [hq2s, hq1s]; simp
     cases hσa : σ a with
     | true =>
       refine ⟨q2, hq2, fun e => ?_⟩
-      rw [hq2s', hqs]
-      have hpt : (Finsupp.equivFunOnFinite.symm (fun j => if j ∈ S then
-          (if σ j then (e + Finsupp.single a (l a)) j + l j else
-            h j - (e + Finsupp.single a (l a)) j) else (e + Finsupp.single a (l a)) j)) =
-          Finsupp.equivFunOnFinite.symm (fun j => if j ∈ insert a S then
-          (if σ j then e j + l j else h j - e j) else e j) := by
-        ext j; by_cases hja : j = a <;> simp [hja, haS, hσa]
-      rw [hpt]
-      constructor
-      · rintro ⟨h1, h2, h3⟩
-        refine ⟨fun j hj => ?_, h3⟩
-        rcases Finset.mem_insert.mp hj with rfl | hj
-        · lia
-        · have := h2 j hj
-          have hja : j ≠ a := fun h => haS (h ▸ hj)
-          simpa [Finsupp.single_eq_of_ne hja] using this
-      · rintro ⟨h1, h3⟩
-        refine ⟨by have := h1 a (Finset.mem_insert_self a S); lia, fun j hj => ?_, h3⟩
-        have hja : j ≠ a := fun h => haS (h ▸ hj)
-        simpa [Finsupp.single_eq_of_ne hja] using h1 j (Finset.mem_insert_of_mem hj)
+      rw [hq2s', hqs, Finset.forall_mem_insert, and_assoc,
+        ← Nat.le_sub_iff_add_le (hla.trans hha)]
+      refine and_congr_right fun _ => and_congr (forall₂_congr fun j hj => ?_)
+        (iff_of_eq (congrArg (· ∈ p.support) ?_))
+      · simp [hne j hj]
+      · ext j
+        by_cases hja : j = a <;> simp [hja, haS, hσa]
     | false =>
-      have hD : ∀ d ∈ q2.support, d a ≤ h a - l a := fun d hd => by
-        have := ((hq2s' d).1 hd).1; lia
+      have hD : ∀ d ∈ q2.support, d a ≤ h a - l a :=
+        fun d hd => Nat.le_sub_of_add_le ((hq2s' d).1 hd).1
       obtain ⟨q3, hq3, hq3s⟩ := exists_reflect hq2 a (h a - l a) hD
       refine ⟨q3, hq3, fun e => ?_⟩
-      rw [hq3s, hq2s', hqs]
-      constructor
-      · rintro ⟨h0, h1, h2, h3⟩
-        refine ⟨fun j hj => ?_, ?_⟩
-        · rcases Finset.mem_insert.mp hj with rfl | hj
-          · exact h0
-          · have := h2 j hj
-            have hja : j ≠ a := fun h => haS (h ▸ hj)
-            simpa [Finsupp.single_eq_of_ne hja, Finsupp.update_apply, hja] using this
-        · convert h3 using 1
-          ext j; by_cases hja : j = a
-          · simp [hja, haS, hσa]; lia
-          · simp [hja]
-      · rintro ⟨h1, h3⟩
-        have h0 := h1 a (Finset.mem_insert_self a S)
-        refine ⟨h0, by simp; lia, fun j hj => ?_, ?_⟩
-        · have hja : j ≠ a := fun h => haS (h ▸ hj)
-          simpa [Finsupp.single_eq_of_ne hja, Finsupp.update_apply, hja] using
-            h1 j (Finset.mem_insert_of_mem hj)
-        · convert h3 using 1
-          ext j; by_cases hja : j = a
-          · simp [hja, haS, hσa]; lia
-          · simp [hja]
+      rw [hq3s, hq2s', hqs, Finset.forall_mem_insert, and_assoc]
+      refine and_congr_right fun h0 => (and_iff_right (by simp; lia)).trans
+        (and_congr (forall₂_congr fun j hj => ?_) (iff_of_eq (congrArg (· ∈ p.support) ?_)))
+      · simp [hne j hj]
+      · ext j
+        by_cases hja : j = a
+        · simp [hja, haS, hσa]
+          lia
+        · simp [hja]
 
 theorem exists_localize {p : MvPolynomial (Fin n) ℝ} (hp : Stable p) (l h : Fin n → ℕ)
     (σ : Fin n → Bool) (α : Fin n →₀ ℕ) (hα : α ∈ p.support)

@@ -229,6 +229,17 @@ theorem generalComparison_sign_of_comparison_roots
     rw [pow_succ] at h
     nlinarith
 
+/-- A degree-`m + 1` polynomial vanishing on `m` distinct points and one more point splits. -/
+private theorem roots_eq_add_singleton_of_root {G : ℝ[X]} {A : List ℝ} {e : ℝ} {m : ℕ}
+    (hG : G.leadingCoeff ≠ 0) (hGdeg : G.natDegree = m + 1) (hAlen : A.length = m)
+    (hAnd : (↑A : Multiset ℝ).Nodup) (hA : ∀ x ∈ A, G.IsRoot x) (heA : e ∉ A)
+    (he : G.IsRoot e) : G.roots = ↑A + {e} ∧ G.Splits := by
+  obtain ⟨hroots, hsp⟩ := roots_eq_of_nodup_of_natDegree_le (leadingCoeff_ne_zero.mp hG)
+    (M := ↑(e :: A)) (Multiset.coe_nodup.mpr (List.nodup_cons.mpr ⟨heA, hAnd⟩))
+    (fun x hx => (List.mem_cons.mp (Multiset.mem_coe.mp hx)).elim (· ▸ he) (hA x))
+    (by simp [hGdeg, hAlen])
+  exact ⟨by rw [hroots, ← Multiset.cons_coe, ← Multiset.singleton_add, add_comm], hsp⟩
+
 /-- (A1) for `m ≥ 1`: at every root of `T q`, the comparison polynomial has the sign
 `(-1)^(number of roots of T q to the right)`. -/
 theorem generalComparison_sign_at_generalStep_root_of_one_le
@@ -243,84 +254,41 @@ theorem generalComparison_sign_at_generalStep_root_of_one_le
     exists_comparison_data κ a b u v q m hm hq hqdeg hκ ha hb hQ
   have hqlc : 0 < q.leadingCoeff := hq.2.2.2.1
   have hT := generalStep_natDegree_and_leadingCoeff κ a b u v q m hqdeg hqlc hell
-  have hAnd : (↑A : Multiset ℝ).Nodup :=
-    Multiset.coe_nodup.mpr (hApair.imp (fun h => ne_of_lt h))
-  have hAne : A ≠ [] := by
-    rintro rfl
-    simp at hAlen
-    lia
-  -- a left sample point for the case `v ≤ 0`
-  have hleft : ∃ L, (∀ x ∈ A, L < x) ∧
+  have hAnd : A.Nodup := hApair.imp (fun h => ne_of_lt h)
+  obtain ⟨L, hLA, hLT⟩ : ∃ L, (∀ x ∈ A, L < x) ∧
       0 < (-1 : ℝ) ^ (m + 1) * (generalStep κ a b u v q).eval L := by
     obtain ⟨R, hR, hRs⟩ := exists_left_endpoint_sign hT.1 hT.2 A.head!
     exact ⟨R, fun x hx => hR.trans_le ((hApair.imp le_of_lt).head!_le hx), hRs⟩
-  rcases lt_trichotomy v 0 with hv | hv | hv
+  have hsign := generalComparison_sign_of_comparison_roots κ a b u v q m hq hqdeg hm hκ ha hb
+    hell A hAlen hApair hAneg
+  rcases lt_trichotomy v 0 with hv | rfl | hv
+  · obtain ⟨e, heroot, he⟩ := exists_comparison_root_pos_of_neg κ a b v q m hv hκ ha hb hq hqdeg
+    obtain ⟨hGdeg, hGlc⟩ := generalComparison_natDegree_of_v_ne_zero κ a b v q m hv.ne hqdeg hqlc
+    have hlc : (generalComparison κ a b v q).leadingCoeff < 0 :=
+      hGlc ▸ mul_neg_of_neg_of_pos hv hqlc
+    obtain ⟨hroots, hsp⟩ := roots_eq_add_singleton_of_root hlc.ne hGdeg hAlen hAnd hAroot
+      (fun h => (lt_asymm he (hAneg e h)).elim) heroot
+    exact hsign L hLA hLT hAsign {e} hroots hsp (Or.inr (Or.inr ⟨e, rfl, he, hlc⟩))
+  · obtain ⟨hGdeg, hGlc⟩ := generalComparison_natDegree_of_v_eq_zero κ a b q m hκ ha hb hqdeg hqlc
+    obtain ⟨hroots, hsp⟩ := roots_eq_of_nodup_of_natDegree_le (leadingCoeff_ne_zero.mp hGlc.ne')
+      (M := ↑A) hAnd (fun x hx => hAroot x (Multiset.mem_coe.mp hx)) (by simp [hGdeg, hAlen])
+    exact hsign L hLA hLT hAsign 0 (by rw [hroots, add_zero]) hsp (Or.inl ⟨rfl, hGlc⟩)
   · obtain ⟨e, heroot, he⟩ :=
-      exists_comparison_root_pos_of_neg κ a b v q m hv hκ ha hb hq hqdeg
-    obtain ⟨hGdeg, hGlc⟩ :=
-      generalComparison_natDegree_of_v_ne_zero κ a b v q m hv.ne hqdeg hqlc
-    have hlc : (generalComparison κ a b v q).leadingCoeff < 0 := by
-      rw [hGlc]
-      exact mul_neg_of_neg_of_pos hv hqlc
-    have hGne : generalComparison κ a b v q ≠ 0 := leadingCoeff_ne_zero.mp hlc.ne
-    have heA : e ∉ A := fun h => (lt_asymm he (hAneg e h)).elim
-    obtain ⟨hroots, hsp⟩ := roots_eq_of_nodup_of_natDegree_le hGne
-      (M := ↑(e :: A)) (Multiset.coe_nodup.mpr (List.nodup_cons.mpr ⟨heA, hAnd⟩)) (by
-        rintro x hx
-        rcases List.mem_cons.mp (Multiset.mem_coe.mp hx) with rfl | hx <;> simp_all) (by
-        simp [hGdeg, hAlen])
-    obtain ⟨L, hLA, hLT⟩ := hleft
-    refine generalComparison_sign_of_comparison_roots κ a b u v q m hq hqdeg hm hκ ha hb hell
-      A hAlen hApair hAneg L hLA hLT hAsign {e} ?_ hsp (Or.inr (Or.inr ⟨e, rfl, he, hlc⟩))
-    rw [hroots, ← Multiset.cons_coe, ← Multiset.singleton_add, add_comm]
-  · subst hv
-    obtain ⟨hGdeg, hGlc⟩ :=
-      generalComparison_natDegree_of_v_eq_zero κ a b q m hκ ha hb hqdeg hqlc
-    have hGne : generalComparison κ a b 0 q ≠ 0 := leadingCoeff_ne_zero.mp hGlc.ne'
-    obtain ⟨hroots, hsp⟩ := roots_eq_of_nodup_of_natDegree_le hGne (M := ↑A) hAnd
-      (fun x hx => hAroot x (Multiset.mem_coe.mp hx)) (by simp [hGdeg, hAlen])
-    obtain ⟨L, hLA, hLT⟩ := hleft
-    refine generalComparison_sign_of_comparison_roots κ a b u 0 q m hq hqdeg hm hκ ha hb hell
-      A hAlen hApair hAneg L hLA hLT hAsign 0 ?_ hsp (Or.inl ⟨rfl, hGlc⟩)
-    rw [hroots, add_zero]
-  · obtain ⟨e, heroot, he⟩ :=
-      exists_comparison_root_lt_roots_of_pos κ a b v q m hv hκ hq hqdeg
-        rs hrs hrs_eq hrs_len hm
-    obtain ⟨hGdeg, hGlc⟩ :=
-      generalComparison_natDegree_of_v_ne_zero κ a b v q m hv.ne' hqdeg hqlc
-    have hlc : 0 < (generalComparison κ a b v q).leadingCoeff := by
-      rw [hGlc]
-      exact mul_pos hv hqlc
-    have hGne : generalComparison κ a b v q ≠ 0 := leadingCoeff_ne_zero.mp hlc.ne'
-    have heA' : ∀ x ∈ A, e < x := by
-      intro x hx
+      exists_comparison_root_lt_roots_of_pos κ a b v q m hv hκ hq hqdeg rs hrs hrs_eq hrs_len hm
+    obtain ⟨hGdeg, hGlc⟩ := generalComparison_natDegree_of_v_ne_zero κ a b v q m hv.ne' hqdeg hqlc
+    have hlc : 0 < (generalComparison κ a b v q).leadingCoeff := hGlc ▸ mul_pos hv hqlc
+    have heA' : ∀ x ∈ A, e < x := fun x hx => by
       obtain ⟨r, hr, hrx⟩ := hlow x hx
-      have : r ∈ q.roots := hrs_eq ▸ Multiset.mem_coe.mpr hr
-      exact (he r this).trans_le hrx
-    have heA : e ∉ A := fun h => lt_irrefl _ (heA' e h)
-    have heneg : e < 0 := by
-      have hy : A[0]'(by lia) ∈ A := List.getElem_mem _
-      exact (heA' _ hy).trans (hAneg _ hy)
-    obtain ⟨hroots, hsp⟩ := roots_eq_of_nodup_of_natDegree_le hGne
-      (M := ↑(e :: A)) (Multiset.coe_nodup.mpr (List.nodup_cons.mpr ⟨heA, hAnd⟩)) (by
-        rintro x hx
-        rcases List.mem_cons.mp (Multiset.mem_coe.mp hx) with rfl | hx <;> simp_all) (by
-        simp [hGdeg, hAlen])
+      exact (he r (hrs_eq ▸ Multiset.mem_coe.mpr hr)).trans_le hrx
+    obtain ⟨hroots, hsp⟩ := roots_eq_add_singleton_of_root hlc.ne' hGdeg hAlen hAnd hAroot
+      (fun h => lt_irrefl _ (heA' e h)) heroot
+    have hy : A[0]'(by lia) ∈ A := List.getElem_mem _
     have hprod := generalStep_eval_mul_neg_of_generalComparison_root κ a b u v q e hκ hq hQ
-      heroot heneg
-    have hqe : 0 < (-1 : ℝ) ^ m * q.eval e := by
-      have hnot : e ∉ q.roots := fun h => lt_irrefl _ (he e h)
-      have h := eval_sign hq.2.1 hqlc e hnot
-      have hcnt : q.roots.countP (fun r => e < r) = m := by
-        have : q.roots.countP (fun r => e < r) = Multiset.card q.roots :=
-          Multiset.countP_eq_card.mpr (fun r hr => he r hr)
-        rw [this, Polynomial.splits_iff_card_roots.mp hq.2.1, hqdeg]
-      rw [hcnt] at h
-      linarith
-    have hLT := generalStep_sign_of_input_sign κ a b u v q e m hprod hqe
-    refine generalComparison_sign_of_comparison_roots κ a b u v q m hq hqdeg hm hκ ha hb hell
-      A hAlen hApair hAneg e heA' hLT hAsign {e} ?_ hsp (Or.inr (Or.inl ⟨rfl, hlc⟩))
-    rw [hroots, ← Multiset.cons_coe, ← Multiset.singleton_add, add_comm]
+      heroot ((heA' _ hy).trans (hAneg _ hy))
+    have h := eval_sign hq.2.1 hqlc e fun h => lt_irrefl _ (he e h)
+    rw [Multiset.countP_eq_card.mpr he, Polynomial.splits_iff_card_roots.mp hq.2.1, hqdeg] at h
+    exact hsign e heA' (generalStep_sign_of_input_sign κ a b u v q e m hprod (by linarith))
+      hAsign {e} hroots hsp (Or.inr (Or.inl ⟨rfl, hlc⟩))
 
 /-- (A1) for constant `q`. -/
 theorem generalComparison_sign_at_generalStep_root_of_natDegree_eq_zero

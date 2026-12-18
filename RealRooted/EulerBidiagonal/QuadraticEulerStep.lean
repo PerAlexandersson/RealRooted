@@ -573,88 +573,42 @@ theorem hasSimpleRoots_of_sign_changes_with_left_endpoint
     (hsign : ∀ (k : ℕ) (hk : k + 1 < d),
       p.eval (r ⟨k, by lia⟩) * p.eval (r ⟨k + 1, hk⟩) < 0) :
     HasSimpleRoots p := by
-  obtain ⟨R, hRlt, hRsign⟩ :=
-    exists_left_endpoint_sign hdegree hlc (r ⟨0, hd⟩)
+  obtain ⟨R, hRlt, hRsign⟩ := exists_left_endpoint_sign hdegree hlc (r ⟨0, hd⟩)
   let z : Fin (d + 1) → ℝ := Fin.cases R r
-  have hz0 (i : Fin (d + 1)) (hi : i.1 = 0) : z i = R := by
-    have : i = 0 := Fin.ext hi
-    subst i
-    simp [z]
-  have hzpos (i : Fin (d + 1)) (hi : 0 < i.1) :
-      z i = r ⟨i.1 - 1, by lia⟩ := by
-    cases i using Fin.cases with
-    | zero => simp at hi
-    | succ k => simp [z]
-  have hzorder : ∀ i j, i < j → z i < z j := by
-    intro i j hij
-    by_cases hi : i.1 = 0
-    · rw [hz0 i hi, hzpos j (by lia)]
-      by_cases hj : j.1 = 1
-      · convert hRlt using 1
-        exact congrArg r (Fin.ext (by simp [hj]))
-      · exact hRlt.trans (hr ⟨0, hd⟩ ⟨j.1 - 1, by lia⟩ (by simp; lia))
-    · rw [hzpos i (Nat.pos_of_ne_zero hi), hzpos j (by lia)]
-      exact hr _ _ (by simp; lia)
-  have hzsign : ∀ i : Fin d,
-      p.eval (z i.castSucc) * p.eval (z i.succ) < 0 := by
-    intro i
-    by_cases hi : i.1 = 0
-    · have hi0 : i = ⟨0, hd⟩ := Fin.ext hi
-      subst i
-      rw [hz0 (⟨0, hd⟩ : Fin d).castSucc rfl]
-      simp only [z, Fin.cases_succ]
-      have hpow : (-1 : ℝ) ^ d * (-1 : ℝ) ^ d = 1 := by
-        rw [← pow_add]
-        simp
-      have hprod := mul_pos hRsign (neg_pos.mpr hfirst)
-      rw [show ((-1 : ℝ) ^ d * p.eval R) *
-          (-((-1 : ℝ) ^ d * p.eval (r ⟨0, hd⟩))) =
-          -(p.eval R * p.eval (r ⟨0, hd⟩)) by
-            calc
-              _ = -(((-1 : ℝ) ^ d * (-1 : ℝ) ^ d) *
-                  (p.eval R * p.eval (r ⟨0, hd⟩))) := by ring
-              _ = _ := by rw [hpow]; ring] at hprod
-      linarith
-    · rw [hzpos i.castSucc (Nat.pos_of_ne_zero hi)]
-      simp only [z, Fin.cases_succ]
-      simpa only [Fin.val_castSucc, Nat.sub_add_cancel (Nat.pos_of_ne_zero hi)] using
-        hsign (i.1 - 1) (by lia)
-  have hsplits := splits_of_sign_changes_with_left_endpoint
-    hd hp hdegree hlc r hr hfirst hsign
+  have hzorder (i j : Fin (d + 1)) (hij : i < j) : z i < z j := by
+    cases j using Fin.cases with
+    | zero => exact absurd hij (Fin.not_lt_zero i)
+    | succ j =>
+      cases i using Fin.cases with
+      | zero => exact hRlt.trans_le ((show StrictMono r from fun i j h => hr i j h).monotone
+          (Nat.zero_le _))
+      | succ i => exact hr i j (Fin.succ_lt_succ_iff.mp hij)
+  have hzsign (i : Fin d) : p.eval (z i.castSucc) * p.eval (z i.succ) < 0 := by
+    obtain ⟨_ | k, hk⟩ := i
+    · have := mul_neg_of_pos_of_neg hRsign hfirst
+      rwa [mul_mul_mul_comm, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_mul] at this
+    · exact hsign k hk
   obtain ⟨us, hus_len, _, hus_roots, hus_strict⟩ :=
-    MaWang.exists_roots_strictly_interlacing_of_consecutive_signs
-      (F := p) (List.pairwise_ofFn.2 (fun i j hij =>
-        le_of_lt (hzorder i j hij))) (by
-          intro pre r₁ r₂ rest hdecomp
-          have hlength := congrArg List.length hdecomp
-          simp only [List.length_ofFn, List.length_append, List.length_cons] at hlength
-          have hi : pre.length < d + 1 := by lia
-          let i : Fin d := ⟨pre.length, by lia⟩
-          have hi₁ : pre.length < d + 1 := by lia
-          have hi₂ : pre.length + 1 < d + 1 := by lia
-          have hget₁ := congrArg (fun l : List ℝ => l[pre.length]?) hdecomp
-          have hget₂ := congrArg (fun l : List ℝ => l[pre.length + 1]?) hdecomp
-          simp only [List.getElem?_ofFn, hi₁] at hget₁
-          simp only [List.getElem?_ofFn, hi₂] at hget₂
-          simp at hget₁ hget₂
-          have hs := hzsign i
-          grind)
-  have hus_nodup : us.Nodup := by
-    rw [List.nodup_iff_pairwise_ne]
-    exact hus_strict.imp fun h => ne_of_lt h
-  have hus_sub : (↑us : Multiset ℝ) ≤ p.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hus_nodup)]
-    intro x hx
-    simp only [Multiset.mem_coe] at hx
-    exact (mem_roots hp).mpr (hus_roots x hx)
-  have hroots_eq : (↑us : Multiset ℝ) = p.roots :=
-    Multiset.eq_of_le_of_card_le hus_sub (by
-      simp only [List.length_ofFn] at hus_len
-      rw [Polynomial.splits_iff_card_roots.mp hsplits, hdegree, Multiset.coe_card, hus_len]
-      lia)
-  apply HasSimpleRoots.of_roots_nodup hp
-  rw [← hroots_eq]
-  exact Multiset.coe_nodup.mpr hus_nodup
+    MaWang.exists_roots_strictly_interlacing_of_consecutive_signs (F := p)
+      (List.pairwise_ofFn.2 fun i j hij => (hzorder i j hij).le) fun pre r₁ r₂ rest hdecomp => by
+        have hlength := congrArg List.length hdecomp
+        simp only [List.length_ofFn, List.length_append, List.length_cons] at hlength
+        have hget₁ := congrArg (·[pre.length]?) hdecomp
+        have hget₂ := congrArg (·[pre.length + 1]?) hdecomp
+        have hs : p.eval (z ⟨pre.length, by lia⟩) * p.eval (z ⟨pre.length + 1, by lia⟩) < 0 :=
+          hzsign ⟨pre.length, by lia⟩
+        simp only [List.getElem?_ofFn, show pre.length < d + 1 by lia] at hget₁
+        simp only [List.getElem?_ofFn, show pre.length + 1 < d + 1 by lia] at hget₂
+        simp at hget₁ hget₂
+        grind
+  have hnd : us.Nodup := hus_strict.imp ne_of_lt
+  have hle : (↑us : Multiset ℝ) ≤ p.roots :=
+    (Multiset.le_iff_subset (Multiset.coe_nodup.mpr hnd)).mpr fun x hx =>
+      (mem_roots hp).mpr (hus_roots x hx)
+  refine HasSimpleRoots.of_roots_nodup hp ?_
+  rw [← Multiset.eq_of_le_of_card_le hle
+    ((card_roots' p).trans (by simp [hdegree, hus_len]))]
+  exact Multiset.coe_nodup.mpr hnd
 
 theorem isNegativeSimple_of_sign_changes_nonneg
     {p : ℝ[X]} {d : ℕ} (hd : 0 < d) (hp : p ≠ 0)

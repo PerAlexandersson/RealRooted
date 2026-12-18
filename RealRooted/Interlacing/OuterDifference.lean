@@ -282,89 +282,31 @@ private theorem natDegree_sub_lower_bound_of_triple
     g.natDegree ≤ (h - f).natDegree := by
   have hfg_bounds := hfg.natDegree_bounds
   have hgh_bounds := hgh.natDegree_bounds
-  have hfh_bounds := hfh.natDegree_bounds
-  rcases hfh.natDegree_eq_or_eq_succ with hsame | hsucc
-  · have hdeg : f.natDegree = h.natDegree := hsame.symm
-    have hlc_gt : f.leadingCoeff < h.leadingCoeff := by
-      by_contra hnot
-      have hlc_le : h.leadingCoeff ≤ f.leadingCoeff := le_of_not_gt hnot
-      rcases eq_or_lt_of_le hlc_le with hlc_eq | hlc_lt
-      · have hroots_le := hfh.roots_sum_le_of_sameDegree hdeg
-        rcases eq_or_lt_of_le hroots_le with hroots_eq | hroots_lt
-        · have hEq :=
-            hfh.eq_of_sameDegree_of_leadingCoeff_eq_of_roots_sum_eq
-              hdeg hlc_eq.symm hroots_eq
-          rw [hEq, sub_self] at hsub_pos
-          simp [HasPosLeadingCoeff] at hsub_pos
-        · have hf_vieta :=
-            hfh.1.2.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-          have hh_vieta :=
-            hfh.2.1.2.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-          have hnext_lt : h.nextCoeff < f.nextCoeff := by
-            have hflc_pos : 0 < f.leadingCoeff := hf_pos
-            rw [hf_vieta, hh_vieta, hlc_eq]
-            nlinarith
-          have hdeg_pos : 0 < f.natDegree := by
-            by_contra hzero
-            have hfdeg0 : f.natDegree = 0 := by lia
-            have hhdeg0 : h.natDegree = 0 := by lia
-            rw [eq_C_of_natDegree_eq_zero hfdeg0,
-              eq_C_of_natDegree_eq_zero hhdeg0] at hroots_lt
-            simp at hroots_lt
-          have hcoeff_neg : (h - f).coeff (f.natDegree - 1) < 0 := by
-            have hhdeg_pos : 0 < h.natDegree := by lia
-            simpa [Polynomial.nextCoeff, ne_of_gt hdeg_pos,
-              ne_of_gt hhdeg_pos, hdeg] using hnext_lt
-          have htop_zero : (h - f).coeff f.natDegree = 0 := by
-            rw [coeff_sub]
-            change h.coeff f.natDegree - f.leadingCoeff = 0
-            rw [show h.coeff f.natDegree = h.leadingCoeff by rw [hdeg]; rfl,
-              hlc_eq]
-            simp
-          have hsub_deg_lt : (h - f).natDegree < f.natDegree := by
-            apply (natDegree_lt_iff_degree_lt hsub_pos.ne_zero).mpr
-            rw [Polynomial.degree_lt_iff_coeff_zero]
-            intro m hm
-            rcases eq_or_lt_of_le hm with rfl | hm
-            · exact htop_zero
-            · have hfzero : f.coeff m = 0 := coeff_eq_zero_of_natDegree_lt hm
-              have hhzero : h.coeff m = 0 :=
-                coeff_eq_zero_of_natDegree_lt (by lia)
-              simp [hfzero, hhzero]
-          have hsub_deg : (h - f).natDegree = f.natDegree - 1 := by
-            apply le_antisymm
-            · lia
-            · exact le_natDegree_of_ne_zero (ne_of_lt hcoeff_neg)
-          have : (h - f).leadingCoeff < 0 := by rwa [leadingCoeff, hsub_deg]
-          change 0 < (h - f).leadingCoeff at hsub_pos
-          linarith
-      · have hdegree : h.degree = f.degree := by
-          rw [degree_eq_natDegree hh_pos.ne_zero, degree_eq_natDegree hf_pos.ne_zero,
-            hdeg.symm]
-        have hlc_sub : (h - f).leadingCoeff = h.leadingCoeff - f.leadingCoeff :=
-          leadingCoeff_sub_of_degree_eq hdegree (by linarith)
-        change 0 < (h - f).leadingCoeff at hsub_pos
-        linarith
-    have hdegree : h.degree = f.degree := by
-      rw [degree_eq_natDegree hh_pos.ne_zero, degree_eq_natDegree hf_pos.ne_zero,
-        hdeg.symm]
-    have hsub_lc : (h - f).leadingCoeff = h.leadingCoeff - f.leadingCoeff :=
-      leadingCoeff_sub_of_degree_eq hdegree (by linarith)
-    have hsub_deg : (h - f).natDegree = h.natDegree := by
-      apply le_antisymm
-      · exact (natDegree_sub_le h f).trans (by simp [hdeg])
-      · apply le_natDegree_of_ne_zero
-        rw [show (h - f).coeff h.natDegree = h.leadingCoeff - f.leadingCoeff by
-          rw [coeff_sub, coeff_natDegree]
-          change h.leadingCoeff - f.coeff h.natDegree = _
-          rw [← hdeg]
-          rfl]
-        exact ne_of_gt (sub_pos.mpr hlc_gt)
+  rcases hfh.natDegree_eq_or_eq_succ with hdeg | hdeg
+  swap
+  · rw [natDegree_sub_eq_left_of_natDegree_lt (by lia)]
     lia
-  · have hdeg : h.natDegree = f.natDegree + 1 := hsucc
-    have hsub_deg : (h - f).natDegree = h.natDegree := by
-      rw [natDegree_sub_eq_left_of_natDegree_lt (by lia)]
-    lia
+  by_contra hlt
+  have hnext : 0 ≤ (h - f).coeff (f.natDegree - 1) := by
+    rcases (show (h - f).natDegree < f.natDegree - 1 ∨ (h - f).natDegree = f.natDegree - 1 by
+      lia) with hk | hk
+    · rw [coeff_eq_zero_of_natDegree_lt hk]
+    · rw [← hk]
+      exact hsub_pos.le
+  have hlc : f.leadingCoeff = h.leadingCoeff := by
+    have := coeff_eq_zero_of_natDegree_lt (show (h - f).natDegree < f.natDegree by lia)
+    rw [coeff_sub, sub_eq_zero] at this
+    rw [leadingCoeff, leadingCoeff, hdeg, this]
+  have hf_v := hfh.1.2.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
+  have hh_v := hfh.2.1.2.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
+  rw [nextCoeff_of_natDegree_pos (show 0 < f.natDegree by lia)] at hf_v
+  rw [nextCoeff_of_natDegree_pos (show 0 < h.natDegree by lia), hdeg, ← hlc] at hh_v
+  rw [coeff_sub] at hnext
+  obtain ⟨hf', hh'⟩ : 0 < f.leadingCoeff ∧ 0 < h.leadingCoeff := ⟨hf_pos, hh_pos⟩
+  have heq := hfh.eq_of_sameDegree_of_leadingCoeff_eq_of_roots_sum_eq hdeg.symm hlc
+    (le_antisymm (hfh.roots_sum_le_of_sameDegree hdeg.symm) (by nlinarith))
+  rw [heq, sub_self] at hsub_pos
+  exact not_hasPosLeadingCoeff_zero hsub_pos
 
 private theorem natDegree_sub_upper_bound_of_triple
     {f g h : ℝ[X]} (hfg : StrictInterl f g) (hgh : StrictInterl g h) :
