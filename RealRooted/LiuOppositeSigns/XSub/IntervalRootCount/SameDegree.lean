@@ -107,19 +107,7 @@ private lemma splits_of_extremal_left_root_same_degree {p q : ℝ[X]}
   let P := X * p - C μ * q
   let lowerTail := (P.roots.filter (fun x => x ≤ a)).card
   let upperTail := (P.roots.filter (fun x => a ≤ x)).card
-  have hPnot : ¬ P.IsRoot a := hno.not_isRoot_xSub_of_left_root hhead.1 hμ.ne'
-  have hfilter : P.roots.filter (a ≤ ·) = P.roots.filter (a < ·) := by
-    apply Multiset.filter_congr
-    intro x hx
-    have hxa : x ≠ a := by
-      rintro rfl
-      exact hPnot (Polynomial.isRoot_of_mem_roots hx)
-    exact ⟨fun h => lt_of_le_of_ne h hxa.symm, le_of_lt⟩
-  have hpack : lowerTail + upperTail = P.roots.card := by
-    dsimp [lowerTail, upperTail]
-    rw [hfilter]
-    simpa only [Multiset.card_add, not_le] using
-      congrArg Multiset.card (Multiset.filter_add_not (fun x => x ≤ a) P.roots)
+  refine hno.xSub_splits_of_natDegree_le_card_tails hhead.1 hμ ?_
   have hupper_nonpos : ∀ y ∈ q.roots, a < y → y ≤ 0 :=
     fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy
   have hdata := hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
@@ -133,8 +121,9 @@ private lemma splits_of_extremal_left_root_same_degree {p q : ℝ[X]}
     hno hhead.1 hhead.2 hdeg hμ
   have hup : U + 1 ≤ upperTail := hpair.upper_nonpos_tail_add_one_le_card_xSub_ge
     hno ha_largest hμ (by rw [hdeg]) hupper_nonpos htop
-  exact Polynomial.splits_of_le_roots_of_natDegree_le_card (s := P.roots)
-    le_rfl (by rw [hdegree]; lia)
+  change P.natDegree ≤ lowerTail + upperTail
+  rw [hdegree]
+  lia
 
 /-- No-common-root branch of the same-degree x-subtraction family, in the
 unshifted `p, q` form.  If `p` has at least two distinct roots, the sorted-root
@@ -148,16 +137,8 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_same_degree_nonneg_of_noCommon
     (X * p - C μ * q).Splits := by
   cases hrs : p.roots.toFinset.sort (· ≤ ·) with
   | nil =>
-      have hroots_zero : p.roots = 0 := by
-        apply Multiset.eq_zero_of_forall_notMem
-        intro x hx
-        have hx_sort : x ∈ p.roots.toFinset.sort (· ≤ ·) := by
-          rwa [Finset.mem_sort, Multiset.mem_toFinset]
-        rw [hrs] at hx_sort
-        simp at hx_sort
-      have hpdeg_zero : p.natDegree = 0 := by
-        rw [← Polynomial.splits_iff_card_roots.mp hpair.left_splits, hroots_zero]
-        simp
+      have hpdeg_zero : p.natDegree = 0 :=
+        natDegree_eq_zero_of_roots_toFinset_sort_eq_nil hpair.left_splits hrs
       have hqdeg_zero : q.natDegree = 0 := by lia
       simpa using
         positiveSplitSameDegreeTranslatedXSubRightFamily_of_right_natDegree_zero
@@ -170,14 +151,8 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_same_degree_nonneg_of_noCommon
           have hhead :=
             isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
               hpair.left_pos.ne_zero hrs_single
-          have ha_largest : IsLargestRoot p a := by
-            refine ⟨hhead.1, ?_⟩
-            intro s hs
-            have hs_sort : s ∈ p.roots.toFinset.sort (· ≤ ·) := by
-              rwa [Finset.mem_sort, Multiset.mem_toFinset]
-            rw [hrs_single] at hs_sort
-            have hs_eq : s = a := by simpa using hs_sort
-            exact le_of_eq hs_eq
+          have ha_largest : IsLargestRoot p a :=
+            isLargestRoot_of_roots_toFinset_sort_eq_singleton hpair.left_pos.ne_zero hrs_single
           let L := (q.roots.filter (fun x => x < a)).card
           let U := (q.roots.filter (a < ·)).card
           have hq_bound : q.natDegree ≤ L + U := by

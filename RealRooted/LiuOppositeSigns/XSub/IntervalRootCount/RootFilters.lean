@@ -93,22 +93,24 @@ lemma two_le_card_roots_filter_Ioo_of_two_isRoot_ordered
       ⟨(Polynomial.mem_roots hP_ne).mpr hc₂, ⟨hac₂, hc₂b⟩⟩
   exact Multiset.two_le_card_of_mem_of_ne hc₁_mem hc₂_mem (ne_of_lt hc₁c₂)
 
+/-- Two distinct roots of `P` satisfying `S` give two roots in the root filter for `S`. -/
+private theorem two_le_card_roots_filter_of_two_isRoot
+    {P : ℝ[X]} (hP_ne : P ≠ 0) {S : ℝ → Prop} [DecidablePred S] {c₁ c₂ : ℝ}
+    (hc₁c₂ : c₁ < c₂) (hS₁ : S c₁) (hS₂ : S c₂)
+    (hc₁ : P.IsRoot c₁) (hc₂ : P.IsRoot c₂) :
+    2 ≤ (P.roots.filter S).card :=
+  Multiset.two_le_card_of_mem_of_ne
+    (Multiset.mem_filter.mpr ⟨(Polynomial.mem_roots hP_ne).mpr hc₁, hS₁⟩)
+    (Multiset.mem_filter.mpr ⟨(Polynomial.mem_roots hP_ne).mpr hc₂, hS₂⟩) (ne_of_lt hc₁c₂)
+
 /-- If `c₁ < c₂` are roots of `P` above `a`, then the closed upper-tail root
 filter has cardinality at least two. -/
 lemma two_le_card_roots_filter_ge_of_two_isRoot_ordered
     {P : ℝ[X]} (hP_ne : P ≠ 0) {a c₁ c₂ : ℝ}
     (hac₁ : a < c₁) (hc₁c₂ : c₁ < c₂)
     (hc₁ : P.IsRoot c₁) (hc₂ : P.IsRoot c₂) :
-    2 ≤ (P.roots.filter (fun r => a ≤ r)).card := by
-  let s := P.roots.filter (fun r => a ≤ r)
-  have hac₂ : a < c₂ := lt_trans hac₁ hc₁c₂
-  have hc₁_mem : c₁ ∈ s :=
-    Multiset.mem_filter.mpr
-      ⟨(Polynomial.mem_roots hP_ne).mpr hc₁, le_of_lt hac₁⟩
-  have hc₂_mem : c₂ ∈ s :=
-    Multiset.mem_filter.mpr
-      ⟨(Polynomial.mem_roots hP_ne).mpr hc₂, le_of_lt hac₂⟩
-  exact Multiset.two_le_card_of_mem_of_ne hc₁_mem hc₂_mem (ne_of_lt hc₁c₂)
+    2 ≤ (P.roots.filter (fun r => a ≤ r)).card :=
+  two_le_card_roots_filter_of_two_isRoot hP_ne hc₁c₂ hac₁.le (hac₁.trans hc₁c₂).le hc₁ hc₂
 
 /-- If `c₁ < c₂` are roots of `P` below `a`, then the closed lower-tail root
 filter has cardinality at least two. -/
@@ -116,16 +118,8 @@ lemma two_le_card_roots_filter_le_of_two_isRoot_ordered
     {P : ℝ[X]} (hP_ne : P ≠ 0) {a c₁ c₂ : ℝ}
     (hc₁c₂ : c₁ < c₂) (hc₂a : c₂ < a)
     (hc₁ : P.IsRoot c₁) (hc₂ : P.IsRoot c₂) :
-    2 ≤ (P.roots.filter (fun r => r ≤ a)).card := by
-  let s := P.roots.filter (fun r => r ≤ a)
-  have hc₁a : c₁ < a := lt_trans hc₁c₂ hc₂a
-  have hc₁_mem : c₁ ∈ s :=
-    Multiset.mem_filter.mpr
-      ⟨(Polynomial.mem_roots hP_ne).mpr hc₁, le_of_lt hc₁a⟩
-  have hc₂_mem : c₂ ∈ s :=
-    Multiset.mem_filter.mpr
-      ⟨(Polynomial.mem_roots hP_ne).mpr hc₂, le_of_lt hc₂a⟩
-  exact Multiset.two_le_card_of_mem_of_ne hc₁_mem hc₂_mem (ne_of_lt hc₁c₂)
+    2 ≤ (P.roots.filter (fun r => r ≤ a)).card :=
+  two_le_card_roots_filter_of_two_isRoot hP_ne hc₁c₂ (hc₁c₂.trans hc₂a).le hc₂a.le hc₁ hc₂
 
 /-- If `R` has a root in the closed upper tail above `a` and `a ≤ 0`, then
 `X * R` has at least two roots in that upper tail, counted with multiplicity:

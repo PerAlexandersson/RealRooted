@@ -18,19 +18,22 @@ open Polynomial Filter
 
 namespace RealRooted
 namespace LiuOppositeSigns
-/-- Positive-top-coefficient branch of the right-successor sorted-root count
-endpoint.  The upper exterior tail supplies its strict right-root count plus
-one additional root.  If the lower exterior tail has size two, the finite
-lower-tail sign-change lemma supplies the one extra lower credit needed in that
-case. -/
-theorem
-    PositiveSplitRootCountPair.xSub_splits_of_roots_sort_of_right_successor_nonneg_of_top_coeff_pos
+/-- Shared count for the positive and cancelling top-coefficient branches of the
+right-successor sorted-root endpoint: an upper exterior-tail credit of the strict
+upper right-root count plus `k`, together with `deg (X * p - C μ * q) + 1 ≤ deg q + k`,
+closes the count. -/
+private theorem
+    PositiveSplitRootCountPair.xSub_splits_of_roots_sort_of_right_successor_of_upper_credit
     {p q : ℝ[X]} (hpair : PositiveSplitRootCountPair p q)
     (hp_nonneg : HasNonnegCoeffs p) (hq_nonneg : HasNonnegCoeffs q)
     (hno : NoCommonRoots p q) {a b μ : ℝ} {xs : List ℝ}
     (hrs : p.roots.toFinset.sort (· ≤ ·) = a :: b :: xs)
-    (hdeg : q.natDegree = p.natDegree + 1)
-    (hcoeff : 0 < p.leadingCoeff - μ * q.leadingCoeff) (hμ : 0 < μ) :
+    (hdeg : q.natDegree = p.natDegree + 1) (hμ : 0 < μ) {k : ℕ}
+    (hupper : IsLargestRoot p ((b :: xs).getLast (List.cons_ne_nil b xs)) →
+      (q.roots.filter ((b :: xs).getLast (List.cons_ne_nil b xs) < ·)).card + k ≤
+        ((X * p - C μ * q).roots.filter
+          (fun x => (b :: xs).getLast (List.cons_ne_nil b xs) ≤ x)).card)
+    (hP : (X * p - C μ * q).natDegree + 1 ≤ q.natDegree + k) :
     (X * p - C μ * q).Splits := by
   let P := X * p - C μ * q
   let last := (b :: xs).getLast (List.cons_ne_nil b xs)
@@ -48,50 +51,57 @@ theorem
   have hlast : IsLargestRoot p last := by
     simpa [last] using isLargestRoot_getLast_of_roots_toFinset_sort_eq_cons_cons
       hpair.left_pos.ne_zero hrs
-  have hP_natDegree : P.natDegree = q.natDegree := by
-    simpa [P] using
-      hpair.natDegree_X_mul_sub_C_mul_eq_right_natDegree_of_right_natDegree_eq_left_add_one
-        hdeg (ne_of_gt hcoeff)
+  have hP' : P.natDegree + 1 ≤ q.natDegree + k := hP
   have hL_le : L ≤ 2 := by
     simpa [L] using
       hpair.card_right_roots_filter_lt_le_two_of_roots_ge_of_right_successor
         hhead.2 hdeg
-  have hupper_nonpos : ∀ y ∈ q.roots, last < y → y ≤ 0 :=
-    fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy
-  have hupper_count : U + 1 ≤ upperTail := by
-    simpa [U, upperTail, last, P] using
-      hpair.upper_nonpos_tail_add_one_le_card_xSub_ge_of_top_coeff_pos
-        hno hlast hμ hdeg hcoeff hupper_nonpos
+  have hupper_count : U + k ≤ upperTail := hupper hlast
   have hq_bound : q.natDegree ≤ L + G + U := by
     simpa [L, G, U, last] using
       hpair.right_natDegree_le_lower_sum_min_two_upper_of_roots_sort
         hno (a := a) (xs := b :: xs) (by simpa using hrs)
-  have hcases : L = 0 ∨ L = 1 ∨ L = 2 := by lia
-  rcases hcases with hL | hL | hL
-  · have hlower_credit : 0 ≤ lowerTail := Nat.zero_le _
-    exact hpair.xSub_splits_of_roots_sort_of_tail_credits_of_natDegree_le
-      hp_nonneg hno hrs hμ
-      (lowerCredit := 0) (upperCredit := U + 1)
-      (by simp)
-      (by simpa [upperTail] using hupper_count)
-      (by rw [hP_natDegree]; lia)
-  · have hlower_credit : 0 ≤ lowerTail := Nat.zero_le _
-    exact hpair.xSub_splits_of_roots_sort_of_tail_credits_of_natDegree_le
-      hp_nonneg hno hrs hμ
-      (lowerCredit := 0) (upperCredit := U + 1)
-      (by simp)
-      (by simpa [upperTail] using hupper_count)
-      (by rw [hP_natDegree]; lia)
+  by_cases hL : L = 2
   · have hlower_credit : 1 ≤ lowerTail := by
       simpa [L, lowerTail, P, hL] using
         hpair.one_le_card_xSub_le_of_card_right_roots_lt_head_eq_two
           hq_nonneg hno hhead.1 hhead.2 hdeg (by simpa [L] using hL) hμ
     exact hpair.xSub_splits_of_roots_sort_of_tail_credits_of_natDegree_le
       hp_nonneg hno hrs hμ
-      (lowerCredit := 1) (upperCredit := U + 1)
+      (lowerCredit := 1) (upperCredit := U + k)
       (by simpa [lowerTail] using hlower_credit)
       (by simpa [upperTail] using hupper_count)
-      (by rw [hP_natDegree]; lia)
+      (by simpa [P, G] using (by lia : P.natDegree ≤ 1 + G + (U + k)))
+  · exact hpair.xSub_splits_of_roots_sort_of_tail_credits_of_natDegree_le
+      hp_nonneg hno hrs hμ
+      (lowerCredit := 0) (upperCredit := U + k)
+      (by simp)
+      (by simpa [upperTail] using hupper_count)
+      (by simpa [P, G] using (by lia : P.natDegree ≤ 0 + G + (U + k)))
+/-- Positive-top-coefficient branch of the right-successor sorted-root count
+endpoint.  The upper exterior tail supplies its strict right-root count plus
+one additional root.  If the lower exterior tail has size two, the finite
+lower-tail sign-change lemma supplies the one extra lower credit needed in that
+case. -/
+theorem
+    PositiveSplitRootCountPair.xSub_splits_of_roots_sort_of_right_successor_nonneg_of_top_coeff_pos
+    {p q : ℝ[X]} (hpair : PositiveSplitRootCountPair p q)
+    (hp_nonneg : HasNonnegCoeffs p) (hq_nonneg : HasNonnegCoeffs q)
+    (hno : NoCommonRoots p q) {a b μ : ℝ} {xs : List ℝ}
+    (hrs : p.roots.toFinset.sort (· ≤ ·) = a :: b :: xs)
+    (hdeg : q.natDegree = p.natDegree + 1)
+    (hcoeff : 0 < p.leadingCoeff - μ * q.leadingCoeff) (hμ : 0 < μ) :
+    (X * p - C μ * q).Splits :=
+  hpair.xSub_splits_of_roots_sort_of_right_successor_of_upper_credit
+    hp_nonneg hq_nonneg hno hrs hdeg hμ (k := 1)
+    (fun hlast =>
+      hpair.upper_nonpos_tail_add_one_le_card_xSub_ge_of_top_coeff_pos
+        hno hlast hμ hdeg hcoeff fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy)
+    (by
+      have heq :=
+        hpair.natDegree_X_mul_sub_C_mul_eq_right_natDegree_of_right_natDegree_eq_left_add_one
+          hdeg (ne_of_gt hcoeff)
+      lia)
 
 /-- Negative-top-coefficient branch of the right-successor sorted-root count
 endpoint.  The lower exterior tail transfers completely, while the upper
@@ -158,71 +168,17 @@ theorem
     (hrs : p.roots.toFinset.sort (· ≤ ·) = a :: b :: xs)
     (hdeg : q.natDegree = p.natDegree + 1)
     (hcoeff : p.leadingCoeff - μ * q.leadingCoeff = 0) (hμ : 0 < μ) :
-    (X * p - C μ * q).Splits := by
-  let P := X * p - C μ * q
-  let last := (b :: xs).getLast (List.cons_ne_nil b xs)
-  let L := (q.roots.filter (fun x => x < a)).card
-  let G :=
-    (((a :: b :: xs).zip (b :: xs)).map
-      (fun ab => min 2
-        (q.roots.filter (fun x => ab.1 < x ∧ x < ab.2)).card)).sum
-  let U := (q.roots.filter (last < ·)).card
-  let lowerTail := (P.roots.filter (fun x => x ≤ a)).card
-  let upperTail := (P.roots.filter (fun x => last ≤ x)).card
-  have hhead :=
-    isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
-      hpair.left_pos.ne_zero hrs
-  have hlast : IsLargestRoot p last := by
-    simpa [last] using isLargestRoot_getLast_of_roots_toFinset_sort_eq_cons_cons
-      hpair.left_pos.ne_zero hrs
-  have hP_natDegree_lt : P.natDegree < q.natDegree := by
-    simpa [P] using
-      hpair.natDegree_X_mul_sub_C_mul_lt_right_natDegree_of_right_natDegree_eq_left_add_one
-        hdeg hcoeff
-  have hL_le : L ≤ 2 := by
-    simpa [L] using
-      hpair.card_right_roots_filter_lt_le_two_of_roots_ge_of_right_successor
-        hhead.2 hdeg
-  have hupper_nonpos : ∀ y ∈ q.roots, last < y → y ≤ 0 :=
-    fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy
-  have hupper_count : U ≤ upperTail := by
-    simpa [U, upperTail, last, P] using
+    (X * p - C μ * q).Splits :=
+  hpair.xSub_splits_of_roots_sort_of_right_successor_of_upper_credit
+    hp_nonneg hq_nonneg hno hrs hdeg hμ (k := 0)
+    (fun hlast =>
       hpair.card_right_roots_gt_le_card_xSub_ge_of_left_largest_root_nonpos
-        hno hlast hμ hupper_nonpos
-  have hq_bound : q.natDegree ≤ L + G + U := by
-    simpa [L, G, U, last] using
-      hpair.right_natDegree_le_lower_sum_min_two_upper_of_roots_sort
-        hno (a := a) (xs := b :: xs) (by simpa using hrs)
-  have hcases : L = 0 ∨ L = 1 ∨ L = 2 := by lia
-  rcases hcases with hL | hL | hL
-  · exact hpair.xSub_splits_of_roots_sort_of_tail_credits_of_natDegree_le
-      hp_nonneg hno hrs hμ
-      (lowerCredit := 0) (upperCredit := U)
-      (by simp)
-      (by simpa [upperTail] using hupper_count)
-      (by
-        have hP_le : P.natDegree < L + G + U := hP_natDegree_lt.trans_le hq_bound
-        exact (by simpa [P, G] using (by lia : P.natDegree ≤ 0 + G + U)))
-  · exact hpair.xSub_splits_of_roots_sort_of_tail_credits_of_natDegree_le
-      hp_nonneg hno hrs hμ
-      (lowerCredit := 0) (upperCredit := U)
-      (by simp)
-      (by simpa [upperTail] using hupper_count)
-      (by
-        have hP_le : P.natDegree < L + G + U := hP_natDegree_lt.trans_le hq_bound
-        exact (by simpa [P, G] using (by lia : P.natDegree ≤ 0 + G + U)))
-  · have hlower_credit : 1 ≤ lowerTail := by
-      simpa [L, lowerTail, P, hL] using
-        hpair.one_le_card_xSub_le_of_card_right_roots_lt_head_eq_two
-          hq_nonneg hno hhead.1 hhead.2 hdeg (by simpa [L] using hL) hμ
-    exact hpair.xSub_splits_of_roots_sort_of_tail_credits_of_natDegree_le
-      hp_nonneg hno hrs hμ
-      (lowerCredit := 1) (upperCredit := U)
-      (by simpa [lowerTail] using hlower_credit)
-      (by simpa [upperTail] using hupper_count)
-      (by
-        have hP_le : P.natDegree < L + G + U := hP_natDegree_lt.trans_le hq_bound
-        exact (by simpa [P, G] using (by lia : P.natDegree ≤ 1 + G + U)))
+        hno hlast hμ fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy)
+    (by
+      have hlt :=
+        hpair.natDegree_X_mul_sub_C_mul_lt_right_natDegree_of_right_natDegree_eq_left_add_one
+          hdeg hcoeff
+      lia)
 
 /-- Right-successor sorted-root count endpoint with nonnegative coefficients.
 The sign of the top coefficient decides which exterior-tail transfer supplies
@@ -263,19 +219,8 @@ private lemma splits_of_extremal_left_root_right_successor {p q : ℝ[X]}
   let P := X * p - C μ * q
   let lowerTail := (P.roots.filter (fun x => x ≤ a)).card
   let upperTail := (P.roots.filter (fun x => a ≤ x)).card
-  have hPnot : ¬ P.IsRoot a := hno.not_isRoot_xSub_of_left_root hhead.1 hμ.ne'
-  have hfilter : P.roots.filter (a ≤ ·) = P.roots.filter (a < ·) := by
-    apply Multiset.filter_congr
-    intro x hx
-    have hxa : x ≠ a := by
-      rintro rfl
-      exact hPnot (Polynomial.isRoot_of_mem_roots hx)
-    exact ⟨fun h => lt_of_le_of_ne h hxa.symm, le_of_lt⟩
-  have hpack : lowerTail + upperTail = P.roots.card := by
-    dsimp [lowerTail, upperTail]
-    rw [hfilter]
-    simpa only [Multiset.card_add, not_le] using
-      congrArg Multiset.card (Multiset.filter_add_not (fun x => x ≤ a) P.roots)
+  refine hno.xSub_splits_of_natDegree_le_card_tails hhead.1 hμ ?_
+  change P.natDegree ≤ lowerTail + upperTail
   have hupper_nonpos : ∀ y ∈ q.roots, a < y → y ≤ 0 :=
     fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy
   have hlo : L - 1 ≤ lowerTail := by
@@ -296,21 +241,20 @@ private lemma splits_of_extremal_left_root_right_successor {p q : ℝ[X]}
     have hlo' : L ≤ lowerTail :=
       hpair.card_right_roots_lt_head_le_card_xSub_le_of_top_coeff_neg
         hp_nonneg hno hhead.1 hhead.2 hdeg hneg hμ
-    exact Polynomial.splits_of_le_roots_of_natDegree_le_card (s := P.roots)
-      le_rfl (by rw [hdegree]; lia)
+    rw [hdegree]
+    lia
   · have hdegree : P.natDegree < q.natDegree :=
       hpair.natDegree_X_mul_sub_C_mul_lt_right_natDegree_of_right_natDegree_eq_left_add_one
         hdeg hzero
-    exact Polynomial.splits_of_le_roots_of_natDegree_le_card (s := P.roots)
-      le_rfl (by lia)
+    lia
   · have hdegree : P.natDegree = q.natDegree :=
       hpair.natDegree_X_mul_sub_C_mul_eq_right_natDegree_of_right_natDegree_eq_left_add_one
         hdeg hpos.ne'
     have hup' : U + 1 ≤ upperTail :=
       hpair.upper_nonpos_tail_add_one_le_card_xSub_ge_of_top_coeff_pos
         hno ha_largest hμ hdeg hpos hupper_nonpos
-    exact Polynomial.splits_of_le_roots_of_natDegree_le_card (s := P.roots)
-      le_rfl (by rw [hdegree]; lia)
+    rw [hdegree]
+    lia
 
 /-- No-common-root branch of the right-successor x-subtraction family, in the
 unshifted `p, q` form.  If `p` has at least two distinct roots, the sorted-root
@@ -324,16 +268,8 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_right_successor_nonneg_of_noCo
     (X * p - C μ * q).Splits := by
   cases hrs : p.roots.toFinset.sort (· ≤ ·) with
   | nil =>
-      have hroots_zero : p.roots = 0 := by
-        apply Multiset.eq_zero_of_forall_notMem
-        intro x hx
-        have hx_sort : x ∈ p.roots.toFinset.sort (· ≤ ·) := by
-          rwa [Finset.mem_sort, Multiset.mem_toFinset]
-        rw [hrs] at hx_sort
-        simp at hx_sort
-      have hpdeg_zero : p.natDegree = 0 := by
-        rw [← Polynomial.splits_iff_card_roots.mp hpair.left_splits, hroots_zero]
-        simp
+      have hpdeg_zero : p.natDegree = 0 :=
+        natDegree_eq_zero_of_roots_toFinset_sort_eq_nil hpair.left_splits hrs
       have hqdeg_one : q.natDegree = 1 := by lia
       simpa using
         positiveSplitRightSuccDegreeTranslatedXSubRightFamily_of_right_natDegree_one
@@ -346,14 +282,8 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_right_successor_nonneg_of_noCo
           have hhead :=
             isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
               hpair.left_pos.ne_zero hrs_single
-          have ha_largest : IsLargestRoot p a := by
-            refine ⟨hhead.1, ?_⟩
-            intro s hs
-            have hs_sort : s ∈ p.roots.toFinset.sort (· ≤ ·) := by
-              rwa [Finset.mem_sort, Multiset.mem_toFinset]
-            rw [hrs_single] at hs_sort
-            have hs_eq : s = a := by simpa using hs_sort
-            exact le_of_eq hs_eq
+          have ha_largest : IsLargestRoot p a :=
+            isLargestRoot_of_roots_toFinset_sort_eq_singleton hpair.left_pos.ne_zero hrs_single
           let L := (q.roots.filter (fun x => x < a)).card
           let U := (q.roots.filter (a < ·)).card
           have hq_bound : q.natDegree ≤ L + U := by

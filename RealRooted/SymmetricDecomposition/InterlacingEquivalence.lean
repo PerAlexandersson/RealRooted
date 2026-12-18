@@ -326,6 +326,25 @@ private lemma exists_root_upper_bound_lt_zero_of_hasNonnegCoeffs_of_not_isRoot_z
           (mem_roots hp_rr_ne).mpr hc_root
       grind
 
+/-- With `a` at the top degree `d` of an identity decomposition, either orientation of the
+strict interlacing of `a` and `X * b` gives `a ≪ X * b`. -/
+private theorem strictInterl_X_mul_component_of_strictInterl_or
+    {d : ℕ} {p a b : ℝ[X]}
+    (hid : IsIdDecomposition d p a b)
+    (ha_nonneg : HasNonnegCoeffs a)
+    (ha0 : a ≠ 0)
+    (ha_top : a.natDegree = d)
+    (hor : StrictInterl (X * b) a ∨ StrictInterl a (X * b)) :
+    StrictInterl a (X * b) := by
+  have ha_not_root0 : ¬ a.IsRoot 0 :=
+    not_isRoot_zero_of_idTransform_fixed_top_of_hasNonnegCoeffs
+      hid.2.2.2.1 ha_top ha_nonneg ha0
+  obtain ⟨c, hac_le, hc_lt0⟩ :=
+    exists_root_upper_bound_lt_zero_of_hasNonnegCoeffs_of_not_isRoot_zero
+      ha0 ha_nonneg ha_not_root0
+  exact PosComboRealRooted.strictInterl_of_strictInterl_or_reverse_of_root_asymmetry
+    (f := X * b) (g := a) (c := c) (r := 0) hor hac_le (by simp) hc_lt0
+
 private theorem strictInterl_b_component_of_strictInterl_left_top_of_sameDegree
     {d : ℕ} {p a b : ℝ[X]}
     (hid : IsIdDecomposition d p a b)
@@ -346,19 +365,9 @@ private theorem strictInterl_b_component_of_strictInterl_left_top_of_sameDegree
   have hstrictInterl_or : StrictInterl a (X * b) ∨ StrictInterl (X * b) a :=
     strictInterl_of_allComboRealRooted hap.1.1 hap.1.2 hXb_rr.1 hXb_rr.2 hall_aXb
       (Or.inr hsame)
-  have ha_not_root0 : ¬ a.IsRoot 0 :=
-    not_isRoot_zero_of_idTransform_fixed_top_of_hasNonnegCoeffs
-      hid.2.2.2.1 ha_top ha_nonneg ha0
-  obtain ⟨c, hac_le, hc_lt0⟩ :=
-    exists_root_upper_bound_lt_zero_of_hasNonnegCoeffs_of_not_isRoot_zero
-      hap.1.1 ha_nonneg ha_not_root0
-  have hXb_root0 : (X * b).IsRoot 0 := by simp
-  have hstrictInterl_aXb : StrictInterl a (X * b) :=
-    PosComboRealRooted.strictInterl_of_strictInterl_or_reverse_of_root_asymmetry
-      (f := X * b) (g := a) (c := c) (r := 0)
-      (by lia)
-      hac_le hXb_root0 hc_lt0
-  exact strictInterl_of_strictInterl_X_mul_of_nonneg hstrictInterl_aXb hb_nonneg ha_nonneg
+  exact strictInterl_of_strictInterl_X_mul_of_nonneg
+    (strictInterl_X_mul_component_of_strictInterl_or hid ha_nonneg ha0 ha_top
+      hstrictInterl_or.symm) hb_nonneg ha_nonneg
 
 private theorem strictInterl_b_component_of_strictInterl_left_top
     {d : ℕ} {p a b : ℝ[X]}
@@ -393,17 +402,8 @@ private theorem strictInterl_b_component_of_strictInterl_left_top
       exact
         strictInterl_of_allComboRealRooted
           hXb_rr.1 hXb_rr.2 hap.1.1 hap.1.2 hall_Xba (Or.inl hdeg)
-    have ha_not_root0 : ¬ a.IsRoot 0 :=
-      not_isRoot_zero_of_idTransform_fixed_top_of_hasNonnegCoeffs
-        hid.2.2.2.1 ha_top ha_nonneg ha0
-    obtain ⟨c, hac_le, hc_lt0⟩ :=
-      exists_root_upper_bound_lt_zero_of_hasNonnegCoeffs_of_not_isRoot_zero
-        hap.1.1 ha_nonneg ha_not_root0
-    have hXb_root0 : (X * b).IsRoot 0 := by simp
     have hbad : StrictInterl a (X * b) :=
-      PosComboRealRooted.strictInterl_of_strictInterl_or_reverse_of_root_asymmetry
-        (f := X * b) (g := a) (c := c) (r := 0)
-        hstrictInterl_or hac_le hXb_root0 hc_lt0
+      strictInterl_X_mul_component_of_strictInterl_or hid ha_nonneg ha0 ha_top hstrictInterl_or
     have hbound : a.natDegree ≤ (X * b).natDegree := hbad.natDegree_le
     lia
 
@@ -440,22 +440,12 @@ private theorem strictInterl_b_component_of_strictInterl_right_top
   have hbp_deg : b.natDegree + 1 = p.natDegree :=
     natDegree_right_of_strictInterl_to_sum hp_eq ha_nonneg hb_nonneg hb0 hbp
   have hsame : a.natDegree = (X * b).natDegree := by simp_all
-  have ha_not_root0 : ¬ a.IsRoot 0 :=
-    not_isRoot_zero_of_idTransform_fixed_top_of_hasNonnegCoeffs
-      hid.2.2.2.1 ha_top ha_nonneg ha0
-  obtain ⟨c, hac_le, hc_lt0⟩ :=
-    exists_root_upper_bound_lt_zero_of_hasNonnegCoeffs_of_not_isRoot_zero
-      ha_rr.1 ha_nonneg ha_not_root0
-  have hXb_root0 : (X * b).IsRoot 0 := by simp
   have hstrictInterl_or : StrictInterl a (X * b) ∨ StrictInterl (X * b) a :=
     strictInterl_of_allComboRealRooted ha_rr.1 ha_rr.2 hpxb.2.1.1 hpxb.2.1.2 hall_aXb
       (Or.inr hsame)
-  have hstrictInterl_aXb : StrictInterl a (X * b) :=
-    PosComboRealRooted.strictInterl_of_strictInterl_or_reverse_of_root_asymmetry
-      (f := X * b) (g := a) (c := c) (r := 0)
-      (by lia)
-      hac_le hXb_root0 hc_lt0
-  exact strictInterl_of_strictInterl_X_mul_of_nonneg hstrictInterl_aXb hb_nonneg ha_nonneg
+  exact strictInterl_of_strictInterl_X_mul_of_nonneg
+    (strictInterl_X_mul_component_of_strictInterl_or hid ha_nonneg ha0 ha_top
+      hstrictInterl_or.symm) hb_nonneg ha_nonneg
 
 theorem BrandenSolus.first_equiv_of_top_degree
     {d : ℕ} {p a b : ℝ[X]}
