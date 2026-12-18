@@ -88,6 +88,13 @@ theorem auxiliaryGPencil_leadingCoeff_of_narayanaRecurrence
     auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 m (by lia)]
   ring
 
+/-- Vieta's root sum for a split real polynomial of degree `d + 1`. -/
+private theorem sum_roots_eq_neg_coeff_div_of_natDegree_eq {p : ℝ[X]} (hp : p.Splits) {d : ℕ}
+    (hd : p.natDegree = d + 1) : p.roots.sum = -p.coeff d / p.coeff (d + 1) := by
+  rw [hp.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (leadingCoeff_ne_zero.2 (by
+    rintro rfl; simp at hd)), nextCoeff_of_natDegree_pos (by lia), leadingCoeff, hd,
+    Nat.add_sub_cancel]
+
 /-- For `m ≥ 3`, the auxiliary recurrence, the expected window degrees, and splitting
 identify the two root sums with the Vieta expressions compared by
 `shiftedDifferenceInterlacing_modified_rootSum_ratio_le`. -/
@@ -112,106 +119,26 @@ theorem shiftedDifferenceInterlacing_modified_roots_sum_le_of_recurrence_of_thre
         modifiedNarayanaPolynomial m).roots.sum ≤
       ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
         FiniteSkewBoard.rookSum m).roots.sum := by
-  let U :=
-    (C lam * X + C nu) * modifiedNarayanaPolynomial (m - 1) +
-      modifiedNarayanaPolynomial m
-  let V :=
-    (C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
-      FiniteSkewBoard.rookSum m
-  change U.Splits at hU_split
-  change V.Splits at hV_split
-  change U.natDegree = m at hUdeg
-  change V.natDegree = m - 1 at hVdeg
-  change U.roots.sum ≤ V.roots.sum
-  have hm1 : 1 ≤ m - 1 := by lia
-  have hm1two : 2 ≤ m - 1 := by lia
-  have hcast1 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
-    rw [Nat.cast_sub (by lia)]
-    norm_num
-  have hPprevLead :
-      (modifiedNarayanaPolynomial (m - 1)).coeff (m - 1) = 1 := by
-    calc
-      _ = (modifiedNarayanaPolynomial (m - 1)).coeff
-          (modifiedNarayanaPolynomial (m - 1)).natDegree := by
-            rw [modifiedNarayanaPolynomial_natDegree]
-      _ = (modifiedNarayanaPolynomial (m - 1)).leadingCoeff := coeff_natDegree
-      _ = 1 := modifiedNarayanaPolynomial_leadingCoeff (m - 1)
-  have hPprevNext :=
-    modifiedNarayanaPolynomial_coeff_sub_one (m - 1) hm1
-  have hPmNext := modifiedNarayanaPolynomial_coeff_sub_one m (by lia)
-  have hGmNext :=
-    auxiliaryG_coeff_sub_two_of_narayanaRecurrence hrec2 m (by lia)
-  have hGprevLead :=
-    auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (m - 1) hm1
-  have hGprevNext :=
-    auxiliaryG_coeff_sub_two_of_narayanaRecurrence hrec2 (m - 1) hm1two
-  rw [show m - 1 - 1 = m - 2 by lia] at hPprevNext hGprevLead
-  rw [show m - 1 - 2 = m - 3 by lia] at hGprevNext
-  have hXPprevNext :
-      (X * modifiedNarayanaPolynomial (m - 1)).coeff (m - 1) =
-        (modifiedNarayanaPolynomial (m - 1)).coeff (m - 2) := by
-    calc
-      _ = (X * modifiedNarayanaPolynomial (m - 1)).coeff ((m - 2) + 1) :=
-        congr_arg
-          (fun k => (X * modifiedNarayanaPolynomial (m - 1)).coeff k) (by lia)
-      _ = _ := coeff_X_mul (modifiedNarayanaPolynomial (m - 1)) (m - 2)
-  have hXGprevNext :
-      (X * FiniteSkewBoard.rookSum (m - 1)).coeff (m - 2) =
-        (FiniteSkewBoard.rookSum (m - 1)).coeff (m - 3) := by
-    calc
-      _ = (X * FiniteSkewBoard.rookSum (m - 1)).coeff ((m - 3) + 1) :=
-        congr_arg
-          (fun k => (X * FiniteSkewBoard.rookSum (m - 1)).coeff k) (by lia)
-      _ = _ := coeff_X_mul (FiniteSkewBoard.rookSum (m - 1)) (m - 3)
-  have hUlc : U.leadingCoeff = lam + 1 := by
-    change ((C lam * X + C nu) * modifiedNarayanaPolynomial (m - 1) +
-      modifiedNarayanaPolynomial m).leadingCoeff = lam + 1
-    exact modifiedNarayanaPencil_leadingCoeff (by lia) hlam
-  have hUnext :
-      U.nextCoeff =
-        (m : ℝ) * (m + 1) / 2 + lam * (m - 1) * m / 2 + nu := by
-    rw [nextCoeff_of_natDegree_pos (by rw [hUdeg]; lia), hUdeg]
-    dsimp [U]
-    rw [show
-        (C lam * X + C nu) * modifiedNarayanaPolynomial (m - 1) =
-          C lam * (X * modifiedNarayanaPolynomial (m - 1)) +
-            C nu * modifiedNarayanaPolynomial (m - 1) by ring]
-    simp only [coeff_add, coeff_C_mul]
-    rw [hXPprevNext, hPprevNext, hPprevLead, hPmNext, hcast1]
-    ring
-  have hVlc : V.leadingCoeff = (m : ℝ) + lam * (m - 1) := by
-    change ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
-      FiniteSkewBoard.rookSum m).leadingCoeff = (m : ℝ) + lam * (m - 1)
-    rw [auxiliaryGPencil_leadingCoeff_of_narayanaRecurrence hrec2 (by lia) hlam,
-      hcast1]
-    ring
-  have hVnext :
-      V.nextCoeff =
-        (m + 1 : ℝ) * m * (m - 1) / 3 +
-          lam * m * (m - 1) * (m - 2) / 3 + nu * (m - 1) := by
-    rw [nextCoeff_of_natDegree_pos (by rw [hVdeg]; lia), hVdeg, show m - 1 - 1 = m - 2 by lia]
-    dsimp [V]
-    rw [show
-        (C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) =
-          C lam * (X * FiniteSkewBoard.rookSum (m - 1)) +
-            C nu * FiniteSkewBoard.rookSum (m - 1) by ring]
-    simp only [coeff_add, coeff_C_mul]
-    rw [hXGprevNext, hGprevNext, hGprevLead, hGmNext, hcast1]
-    ring
-  have hUlc_ne : U.leadingCoeff ≠ 0 := by
-    rw [hUlc]
-    linarith
-  have hVlc_ne : V.leadingCoeff ≠ 0 := by
-    rw [hVlc]
-    have hm_real : (2 : ℝ) ≤ m := by exact_mod_cast (show 2 ≤ m by lia)
-    have hterm : 0 ≤ lam * ((m : ℝ) - 1) :=
-      mul_nonneg hlam (by linarith)
-    linarith
-  rw [hU_split.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hUlc_ne,
-    hV_split.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hVlc_ne,
-    hUnext, hUlc, hVnext, hVlc]
-  exact shiftedDifferenceInterlacing_modified_rootSum_ratio_le m lam nu
-    (by exact_mod_cast (show 2 ≤ m by lia)) hlam hnu
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 3 := ⟨m - 3, by lia⟩
+  rw [sum_roots_eq_neg_coeff_div_of_natDegree_eq hU_split (d := n + 2) (by lia),
+    sum_roots_eq_neg_coeff_div_of_natDegree_eq hV_split (d := n + 1) (by lia)]
+  have hlead (k : ℕ) : (modifiedNarayanaPolynomial k).coeff k = 1 := by
+    simpa [leadingCoeff, modifiedNarayanaPolynomial_natDegree] using
+      modifiedNarayanaPolynomial_leadingCoeff k
+  have habove : (modifiedNarayanaPolynomial (n + 2)).coeff (n + 3) = 0 :=
+    coeff_eq_zero_of_natDegree_lt (by rw [modifiedNarayanaPolynomial_natDegree]; lia)
+  have h1 := modifiedNarayanaPolynomial_coeff_sub_one (n + 2) (by lia)
+  have h2 := modifiedNarayanaPolynomial_coeff_sub_one (n + 3) (by lia)
+  have h3 := auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (n + 2) (by lia)
+  have h4 := auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 (n + 3) (by lia)
+  have h5 := auxiliaryG_coeff_sub_two_of_narayanaRecurrence hrec2 (n + 2) (by lia)
+  have h6 := auxiliaryG_coeff_sub_two_of_narayanaRecurrence hrec2 (n + 3) (by lia)
+  simp only [Nat.add_sub_cancel, show n + 3 - 1 = n + 2 from rfl,
+    show n + 2 - 1 = n + 1 from rfl, show n + 3 - 2 = n + 1 from rfl] at h1 h2 h3 h4 h5 h6 ⊢
+  convert shiftedDifferenceInterlacing_modified_rootSum_ratio_le (n + 3) lam nu (by linarith)
+    hlam hnu using 2 <;>
+  simp only [coeff_add, add_mul, mul_assoc, coeff_C_mul, coeff_X_mul, hlead, habove, h1, h2,
+    h3, h4, h5, h6, auxiliaryG_coeff_self_of_narayanaRecurrence hrec2] <;> push_cast <;> ring
 
 /-- The endpoint `m = 2` case of the modified-Narayana root-sum comparison. -/
 theorem shiftedDifferenceInterlacing_modified_roots_sum_le_two

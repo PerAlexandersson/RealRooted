@@ -80,92 +80,24 @@ theorem rescale_signedLetterBaseSeries_mul_one_add_run
       signedLetterBaseSeries weight letter *
         (1 + PowerSeries.C X * signedRunSeries weight letter) := by
   rcases letter.isNegative_or_isPositive with hnegative | hpositive
-  · rw [signedLetterBaseSeries_negative weight hnegative]
-    rw [show signedRunSeries weight letter =
-        negativeRunSeries (weight letter) by
-      simp [signedRunSeries, hnegative]]
-    let a : R[X] := C (weight letter)
-    let common : PowerSeries R[X] :=
-      PowerSeries.rescale (a * (1 + X)) (PowerSeries.mk 1)
-    have hcommon :
-        common *
-            (1 - PowerSeries.C (a * (1 + X)) * PowerSeries.X) = 1 :=
-      geometricSeries_mul_one_sub (a * (1 + X))
-    have hcommon' :
-        (1 - PowerSeries.C (a * (1 + X)) * PowerSeries.X) *
-            common = 1 := by
-      simpa [mul_comm] using hcommon
-    have hone :
-        1 + negativeRunSeries (weight letter) =
-          (1 - PowerSeries.C (a * X) * PowerSeries.X) * common := by
-      rw [negativeRunSeries]
-      change 1 + PowerSeries.C a * PowerSeries.X * common = _
-      calc
-        1 + PowerSeries.C a * PowerSeries.X * common =
-            (1 - PowerSeries.C (a * (1 + X)) * PowerSeries.X) * common +
-              PowerSeries.C a * PowerSeries.X * common := by
-          rw [hcommon']
-        _ = (1 - PowerSeries.C (a * X) * PowerSeries.X) * common := by
-          simp only [map_mul, map_add, map_one]
-          ring
-    have hmarked :
-        1 + PowerSeries.C X * negativeRunSeries (weight letter) =
-          (1 - PowerSeries.C a * PowerSeries.X) * common := by
-      rw [negativeRunSeries]
-      change 1 + PowerSeries.C X *
-          (PowerSeries.C a * PowerSeries.X * common) = _
-      calc
-        1 + PowerSeries.C X *
-              (PowerSeries.C a * PowerSeries.X * common) =
-            (1 - PowerSeries.C (a * (1 + X)) * PowerSeries.X) * common +
-              PowerSeries.C X *
-                (PowerSeries.C a * PowerSeries.X * common) := by
-          rw [hcommon']
-        _ = (1 - PowerSeries.C a * PowerSeries.X) * common := by
-          simp only [map_mul, map_add, map_one]
-          ring
-    rw [hone, hmarked]
-    have hrescale :
-        PowerSeries.rescale X
-            (PowerSeries.rescale a (PowerSeries.mk 1)) =
-          PowerSeries.rescale (a * X) (PowerSeries.mk 1) := by
-      apply PowerSeries.ext
-      intro n
-      simp [mul_pow, mul_comm]
-    rw [hrescale]
-    change PowerSeries.rescale (a * X) (PowerSeries.mk 1) *
-          ((1 - PowerSeries.C (a * X) * PowerSeries.X) * common) =
-        PowerSeries.rescale a (PowerSeries.mk 1) *
-          ((1 - PowerSeries.C a * PowerSeries.X) * common)
-    calc
-      PowerSeries.rescale (a * X) (PowerSeries.mk 1) *
-            ((1 - PowerSeries.C (a * X) * PowerSeries.X) * common) =
-          (PowerSeries.rescale (a * X) (PowerSeries.mk 1) *
-              (1 - PowerSeries.C (a * X) * PowerSeries.X)) * common := by
-        ring
-      _ = common := by rw [geometricSeries_mul_one_sub]; simp
-      _ = (PowerSeries.rescale a (PowerSeries.mk 1) *
-              (1 - PowerSeries.C a * PowerSeries.X)) * common := by
-        rw [geometricSeries_mul_one_sub]
-        simp
-      _ = PowerSeries.rescale a (PowerSeries.mk 1) *
-            ((1 - PowerSeries.C a * PowerSeries.X) * common) := by
-        ring
-  · rw [signedLetterBaseSeries_positive weight hpositive]
-    rw [show signedRunSeries weight letter =
-        positiveRunSeries (weight letter) by
-      have hnotnegative : ¬letter.IsNegative := by
-        exact fun hnegative => letter.not_isNegative_and_isPositive ⟨hnegative, hpositive⟩
-      simp [signedRunSeries, hnotnegative]]
-    have hrescaleC :
-        PowerSeries.rescale X
-            (PowerSeries.C (C (weight letter))) =
-          PowerSeries.C (C (weight letter)) := by
-      apply PowerSeries.ext
-      intro n
+  · have hu := geometricSeries_mul_one_sub (C (weight letter) * X)
+    have hv := geometricSeries_mul_one_sub (C (weight letter))
+    have hw := geometricSeries_mul_one_sub (C (weight letter) * (1 + X))
+    simp only [signedLetterBaseSeries_negative weight hnegative, signedRunSeries, hnegative,
+      ite_true, negativeRunSeries, PowerSeries.rescale_rescale]
+    generalize PowerSeries.rescale (C (weight letter) * X) (PowerSeries.mk 1) = u at *
+    generalize PowerSeries.rescale (C (weight letter)) (PowerSeries.mk 1) = v at *
+    generalize PowerSeries.rescale (C (weight letter) * (1 + X)) (PowerSeries.mk 1) = w at *
+    simp only [map_mul, map_add, map_one] at hu hw
+    linear_combination w * hu - u * hw - w * hv + v * hw
+  · have hnotnegative : ¬letter.IsNegative :=
+      fun hnegative => letter.not_isNegative_and_isPositive ⟨hnegative, hpositive⟩
+    have hC : PowerSeries.rescale X (PowerSeries.C (C (weight letter))) =
+        PowerSeries.C (C (weight letter)) := by
+      ext n
       cases n <;> simp
-    simp [positiveRunSeries, map_add, PowerSeries.rescale_X,
-      hrescaleC]
+    simp [signedLetterBaseSeries_positive weight hpositive, signedRunSeries, hnotnegative,
+      positiveRunSeries, PowerSeries.rescale_X, hC]
     ring
 
 /-- Multiplying the one-letter cross identities gives the finite-alphabet
