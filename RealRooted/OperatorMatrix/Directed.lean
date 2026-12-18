@@ -316,14 +316,10 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime
   have hq_pos : HasPosLeadingCoeff q := hq.hasNonnegCoeffs.pos_leadingCoeff hpq.2.1.1
   have hhq : StrictInterl h q := by simpa [h] using hpq.convex_right hp_pos hq_pos one_pos one_pos
   have hh_pf : IsPFPolynomial h := by simpa [h] using hp.add_of_interl hq hpq.toInterl
-  have hh_pos : HasPosLeadingCoeff h :=
-    hh_pf.hasNonnegCoeffs.pos_leadingCoeff hhq.1.1
+  have hh_pos : HasPosLeadingCoeff h := hh_pf.hasNonnegCoeffs.pos_leadingCoeff hhq.1.1
   have hh_zero : 0 < h.eval 0 := by simp only [h, eval_add]; linarith
-  have hno : ∀ x, h.IsRoot x → ¬ q.IsRoot x := by
-    intro x hhx hqx
-    apply hcop.not_isRoot_right
-    · simpa [h, Polynomial.IsRoot.def, Polynomial.IsRoot.def.mp hqx] using hhx
-    · exact hqx
+  have hno : ∀ x, h.IsRoot x → ¬ q.IsRoot x := fun x hhx hqx ↦ hcop.not_isRoot_right
+    (by simpa [h, Polynomial.IsRoot.def, Polynomial.IsRoot.def.mp hqx] using hhx) hqx
   have hh_simple : HasSimpleRoots h :=
     (hhq.hasSimpleRoots_of_no_common_root fun x hx ↦ hno x hx.1 hx.2).1
   have hh_deg : h.natDegree = q.natDegree := by
@@ -332,85 +328,49 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative_of_isCoprime
         hsame.symm hp_pos hq_pos).trans hsame.symm
     · exact Polynomial.natDegree_add_eq_right_of_natDegree_lt (by lia)
   have hF_pf : IsPFPolynomial F := by
-    simpa [F] using isPFPolynomial_add_X_mul_derivative_of_interl
-      hp hq hpq.toInterl
+    simpa [F] using isPFPolynomial_add_X_mul_derivative_of_interl hp hq hpq.toInterl
   have hF_coeff : 0 < F.coeff q.natDegree := by
     dsimp [F]
-    exact add_pos_of_pos_of_nonneg hq_pos
-      (hp.hasNonnegCoeffs.derivative.X_mul q.natDegree)
+    exact add_pos_of_pos_of_nonneg hq_pos (hp.hasNonnegCoeffs.derivative.X_mul q.natDegree)
   have hF_deg : F.natDegree = q.natDegree := by
-    apply natDegree_eq_of_le_of_coeff_ne_zero
-    · dsimp [F]
-      refine (natDegree_add_le _ _).trans (max_le le_rfl ?_)
-      simpa [theta] using (natDegree_theta_le p).trans hpq.natDegree_le
-    · exact hF_coeff.ne'
+    refine natDegree_eq_of_le_of_coeff_ne_zero ?_ hF_coeff.ne'
+    refine (natDegree_add_le _ _).trans (max_le le_rfl ?_)
+    simpa [theta] using (natDegree_theta_le p).trans hpq.natDegree_le
   have hF_pos : HasPosLeadingCoeff F :=
-    hF_pf.hasNonnegCoeffs.pos_leadingCoeff (by
-      intro hzero
-      rw [hzero] at hF_coeff
-      simp at hF_coeff)
+    hF_pf.hasNonnegCoeffs.pos_leadingCoeff fun h0 ↦ by simp [h0] at hF_coeff
   rcases Nat.eq_zero_or_pos h.natDegree with hdeg0 | hdegpos
-  · have hqdeg0 : q.natDegree = 0 := by rw [hh_deg] at hdeg0; exact hdeg0
-    have hpdeg0 : p.natDegree = 0 := by
-      have := hpq.natDegree_le
-      lia
-    rw [derivative_eq_zero.mpr hpdeg0, derivative_eq_zero.mpr hqdeg0]
-    simp only [zero_add]
+  · rw [derivative_eq_zero.mpr (show p.natDegree = 0 by have := hpq.natDegree_le; lia),
+      derivative_eq_zero.mpr (show q.natDegree = 0 by lia), zero_add]
     exact interl_zero_left _
+  suffices hstrict : StrictInterl h.derivative F by
+    simpa [h, F, derivative_add] using hstrict.toInterl
+  have hG_h : StrictInterl h.derivative h :=
+    (derivative_interlaces_of_natDegree_ne_zero hhq.1.2 (by lia)).toStrictInterl
+  have hG_pos : HasPosLeadingCoeff h.derivative := hh_pos.derivative (by lia)
   rcases eq_or_lt_of_le (show 1 ≤ h.natDegree by lia) with hdeg1 | hdeg2
-  · have hhdeg1 : h.natDegree = 1 := by lia
-    have hGdeg0 : h.derivative.natDegree = 0 := by rw [h.natDegree_derivative, hhdeg1]
-    have hGne : h.derivative ≠ 0 := derivative_ne_zero.mpr (by lia)
-    have hGsplits : h.derivative.Splits := Splits.of_natDegree_eq_zero hGdeg0
-    have hFdeg1 : F.natDegree = 1 := by rw [hF_deg, ← hh_deg, hhdeg1]
-    have hstrict : StrictInterl h.derivative F :=
-      StrictInterl.of_degree_zero_right_of_degree_one hGne hGsplits hF_pos.ne_zero
-        (hF_pf.ne_zero_and_splits hF_pos.ne_zero).2 hGdeg0 hFdeg1
-    simpa [h, F, derivative_add] using hstrict.toInterl
-  · have hh_splits : h.Splits := hhq.1.2
-    have hh_roots_neg : ∀ x, h.IsRoot x → x < 0 := by
-      intro x hx
-      have hx_nonpos := hh_pf.roots_nonpos x ((mem_roots hhq.1.1).mpr hx)
-      have hx_ne : x ≠ 0 := by
-        intro hx0
-        subst x
-        exact hh_zero.ne' hx
-      exact lt_of_le_of_ne hx_nonpos hx_ne
-    have hG_ne : h.derivative ≠ 0 := derivative_ne_zero.mpr (by lia)
-    have hG_splits : h.derivative.Splits :=
-      ((derivative_eq_zero_or_ne_zero_and_splits hh_splits).resolve_left hG_ne).2
-    have hG_pos : HasPosLeadingCoeff h.derivative := hh_pos.derivative (by lia)
-    have hGdeg : h.derivative.natDegree = h.natDegree - 1 := h.natDegree_derivative
-    have hGG : Interlaces h.derivative.derivative h.derivative :=
-      interlaces_derivative_of_pos_natDegree hG_ne hG_splits hG_pos (by lia)
-    have hGG_pos : HasPosLeadingCoeff h.derivative.derivative :=
-      hG_pos.derivative (by lia)
-    have hG_h : StrictInterl h.derivative h :=
-      (derivative_interlaces_of_natDegree_ne_zero hh_splits (by lia)).toStrictInterl
-    have hG_h_no : ∀ x, h.derivative.IsRoot x → ¬ h.IsRoot x :=
-      fun _ hGx hx ↦ (hh_simple.eval_derivative_ne_zero hx) hGx
-    have hroot_sign : ∀ x, h.derivative.IsRoot x →
-        F.eval x * h.derivative.derivative.eval x < 0 := by
-      intro x hx
-      have hratio := eval_sub_X_mul_derivative_mul_eval_pos
-        hhq hh_pos hq_pos hh_deg hdeg2 hh_simple hno hh_roots_neg hh_zero hq_zero hx
-      have hF_eval : F.eval x = (q - X * q.derivative).eval x := by
-        have hx0 : h.derivative.eval x = 0 := hx
-        have hx0' : p.derivative.eval x + q.derivative.eval x = 0 := by
-          simpa only [h, derivative_add, eval_add] using hx0
-        have hpq_eval : p.derivative.eval x = -q.derivative.eval x := by linarith
-        dsimp only [F]
-        simp only [eval_add, eval_mul, eval_X, eval_sub]
-        rw [hpq_eval]
-        ring
-      have hratioF : 0 < F.eval x * h.eval x := by rw [hF_eval]; exact hratio
-      have hopposite := hG_h.eval_mul_derivative_neg_of_left_root_of_no_common
-        hG_pos hh_pos hG_h_no hx
-      have hh_eval_ne : h.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hG_h_no x hx
-      nlinarith [mul_neg_of_pos_of_neg hratioF hopposite, sq_pos_of_ne_zero hh_eval_ne]
-    have hstrict : StrictInterl h.derivative F :=
-      strictInterl_of_interlaces_eval_mul_neg_succ hGG hGG_pos hF_pos
-        (by rw [hF_deg, ← hh_deg, hGdeg]; lia) hroot_sign
-    simpa [h, F, derivative_add] using hstrict.toInterl
+  · have hGdeg0 : h.derivative.natDegree = 0 := by rw [h.natDegree_derivative]; lia
+    exact StrictInterl.of_degree_zero_right_of_degree_one hG_h.1.1
+      (Splits.of_natDegree_eq_zero hGdeg0) hF_pos.ne_zero
+      (hF_pf.ne_zero_and_splits hF_pos.ne_zero).2 hGdeg0 (by lia)
+  have hGdeg := h.natDegree_derivative
+  have hh_roots_neg : ∀ x, h.IsRoot x → x < 0 := fun x hx ↦
+    (hh_pf.roots_nonpos x ((mem_roots hhq.1.1).mpr hx)).lt_of_ne
+      (by rintro rfl; exact hh_zero.ne' hx)
+  refine strictInterl_of_interlaces_eval_mul_neg_succ
+    (interlaces_derivative_of_pos_natDegree hG_h.1.1 hG_h.1.2 hG_pos (by lia))
+    (hG_pos.derivative (by lia)) hF_pos
+    (by lia) fun x hx ↦ ?_
+  have hratio := eval_sub_X_mul_derivative_mul_eval_pos
+    hhq hh_pos hq_pos hh_deg hdeg2 hh_simple hno hh_roots_neg hh_zero hq_zero hx
+  have hx0 : p.derivative.eval x + q.derivative.eval x = 0 := by
+    simpa only [h, derivative_add, eval_add, Polynomial.IsRoot.def] using hx
+  have hF_eval : F.eval x = (q - X * q.derivative).eval x := by
+    simp only [F, eval_add, eval_mul, eval_X, eval_sub]
+    linear_combination x * hx0
+  have hopposite := hG_h.eval_mul_derivative_neg_of_left_root_of_no_common hG_pos hh_pos
+    (fun _ hGx hx ↦ (hh_simple.eval_derivative_ne_zero hx) hGx) hx
+  have hh_eval_ne : h.eval x ≠ 0 := fun h0 ↦ hh_simple.eval_derivative_ne_zero h0 hx
+  rw [← hF_eval] at hratio
+  nlinarith [mul_neg_of_pos_of_neg hratio hopposite, sq_pos_of_ne_zero hh_eval_ne]
 
 end RealRooted

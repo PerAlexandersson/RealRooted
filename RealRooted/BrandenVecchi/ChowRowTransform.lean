@@ -288,107 +288,49 @@ theorem chowRowTransform_interl_of_lt
     {k l : ℕ} (hkl : k < l) (hl : l < fs.length + 1) :
     Interl (X * chowS n fs.sum + (fs.drop k).sum)
       (X * chowS n fs.sum + (fs.drop l).sum) := by
+  have hl_len : l ≤ fs.length := by lia
   let h₀ := (fs.take k).sum
   let h₁ := ((fs.drop k).take (l - k)).sum
   let h₂ := (fs.drop l).sum
-  have hl_len : l ≤ fs.length := by lia
-  have hthree : IsReflectionInterlacingSeq n [h₀, h₁, h₂] := by
-    simpa [h₀, h₁, h₂] using h.threeBlockSums hkl.le
-  have h₀₁ : IsReflectionInterlacingSeq n [h₀, h₁] :=
-    hthree.sublist (by simp)
-  have h₁₁ : IsReflectionInterlacingSeq n [h₁] :=
-    hthree.sublist (by simp)
-  have h₁₂ : IsReflectionInterlacingSeq n [h₁, h₂] :=
-    hthree.sublist (by simp)
+  have hthree : IsReflectionInterlacingSeq n [h₀, h₁, h₂] := h.threeBlockSums hkl.le
+  have h₀₁ : IsReflectionInterlacingSeq n [h₀, h₁] := hthree.sublist (by simp)
+  have h₁₂ : IsReflectionInterlacingSeq n [h₁, h₂] := hthree.sublist (by simp)
   have h₁nn := hthree.member_nonnegCoeffs (p := h₁) (by simp)
   have h₂nn := hthree.member_nonnegCoeffs (p := h₂) (by simp)
-  have hS₀nn : HasNonnegCoeffs (chowS n h₀) := h₀₁.chowS_nonnegCoeffs
-  have hS₁nn : HasNonnegCoeffs (chowS n h₁) :=
-    (h₁₁.chowS_nonnegCoeffs_and_interl_self_reflect).1
-  have hS₂nn : HasNonnegCoeffs (chowS n h₂) :=
-    (h₁₂.sublist (by simp) |>
-      IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect).1
-  have hh₁XS₀ : Interl h₁ (X * chowS n h₀) :=
-    interl_mul_X_of_interl h₀₁.chowS_interl hS₀nn h₁nn
-  have hh₁XS₁ : Interl h₁ (X * chowS n h₁) :=
-    interl_mul_X_of_interl
-      (h₁₁.chowS_nonnegCoeffs_and_interl_self_reflect).2.1 hS₁nn h₁nn
-  have hext := h₁₂.chowSExtension
-  have hh₁q₂ : Interl h₁ (X * chowS n h₂ + h₂) := by
-    simpa [reflectionClosure] using
-      hext.closedSequence.interlacingSeq0.interl
-        (i := (⟨1, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n
-            [chowS n h₁, h₁, h₂, X * chowS n h₂ + h₂]).length))
-        (j := (⟨3, by simp [reflectionClosure]⟩ :
-          Fin (reflectionClosure n
-            [chowS n h₁, h₁, h₂, X * chowS n h₂ + h₂]).length))
-        (by simp)
-  have hh₁right :
-      Interl h₁
-        (X * chowS n h₀ + X * chowS n h₁ +
-          (X * chowS n h₂ + h₂)) := by
-    have hsum : Interl h₁
-        [X * chowS n h₀, X * chowS n h₁, X * chowS n h₂ + h₂].sum := by
-      apply Interl.sum_left_of_common_left_of_nonneg
-      · intro p hp
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-        rcases hp with rfl | rfl | rfl
-        · exact hh₁XS₀
-        · exact hh₁XS₁
-        · exact hh₁q₂
-      · intro p hp
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-        rcases hp with rfl | rfl | rfl
-        · exact hS₀nn.X_mul
-        · exact hS₁nn.X_mul
-        · exact hS₂nn.X_mul.add h₂nn
-    simpa [add_assoc] using hsum
-  have hrightnn : HasNonnegCoeffs
-      (X * chowS n h₀ + X * chowS n h₁ +
-        (X * chowS n h₂ + h₂)) :=
-    (hS₀nn.X_mul.add hS₁nn.X_mul).add (hS₂nn.X_mul.add h₂nn)
-  have hrightself : Interl
-      (X * chowS n h₀ + X * chowS n h₁ +
-        (X * chowS n h₂ + h₂))
-      (X * chowS n h₀ + X * chowS n h₁ +
-        (X * chowS n h₂ + h₂)) := by
-    let pre := h₀ + h₁
-    have hpre₂ : IsReflectionInterlacingSeq n [pre, h₂] := by
-      simpa [pre] using hthree.replaceAdjacentAdd
-        (left := []) (f := h₀) (g := h₁) (right := [h₂])
-    have hright_eq :
-        X * chowS n h₀ + X * chowS n h₁ +
-            (X * chowS n h₂ + h₂) =
-              (X * chowS n h₂ + h₂) + X * chowS n pre := by
-      rw [show chowS n pre = chowS n h₀ + chowS n h₁ by
-        exact chowS_add_of_degree_le
-          (hthree.natDegree_le (f := h₀) (by simp))
-          (hthree.natDegree_le (f := h₁) (by simp))]
-      ring
-    rw [hright_eq]
-    exact (chowEndpointSum_isPF hpre₂).interl_self
-  have hpair := interl_add_left_of_common_right_of_nonneg
-    hh₁right hrightself h₁nn hrightnn
-  have htotal : fs.sum = h₀ + h₁ + h₂ := by
-    have hsplit : fs.take k ++ (fs.drop k).take (l - k) ++ fs.drop l = fs := by
-      have hmiddle : (fs.drop k).take (l - k) ++ fs.drop l = fs.drop k := by
-        simpa [List.drop_drop, Nat.add_sub_of_le hkl.le] using
-          List.take_append_drop (l - k) (fs.drop k)
-      rw [List.append_assoc, hmiddle, List.take_append_drop]
-    rw [← hsplit, List.sum_append, List.sum_append]
-  have hdropk : (fs.drop k).sum = h₁ + h₂ := by
-    have hsplit : (fs.drop k).take (l - k) ++ fs.drop l = fs.drop k := by
-      simpa [List.drop_drop, Nat.add_sub_of_le hkl.le] using
-        List.take_append_drop (l - k) (fs.drop k)
-    rw [← hsplit, List.sum_append]
   have h₀deg := hthree.natDegree_le (f := h₀) (by simp)
   have h₁deg := hthree.natDegree_le (f := h₁) (by simp)
   have h₂deg := hthree.natDegree_le (f := h₂) (by simp)
-  rw [htotal, chowS_add_of_degree_le
-    ((natDegree_add_le h₀ h₁).trans (max_le h₀deg h₁deg)) h₂deg,
-    chowS_add_of_degree_le h₀deg h₁deg, hdropk]
-  simpa [mul_add, add_assoc, add_left_comm, add_comm] using hpair
+  have hS₀nn : HasNonnegCoeffs (chowS n h₀) := h₀₁.chowS_nonnegCoeffs
+  obtain ⟨hS₁nn, hS₁, -⟩ :=
+    (h₁₂.sublist (gs := [h₁]) (by simp)).chowS_nonnegCoeffs_and_interl_self_reflect
+  have hS₂nn :=
+    ((h₁₂.sublist (gs := [h₂]) (by simp)).chowS_nonnegCoeffs_and_interl_self_reflect).1
+  have hh₁q₂ : Interl h₁ (X * chowS n h₂ + h₂) := by
+    have := (h₁₂.chowSExtension.sublist (gs := [h₁, X * chowS n h₂ + h₂])
+      (.cons _ (.cons_cons _ (.cons _ (.refl _))))).closedSequence.interlacingSeq0
+    rw [isInterlacingSeq0_iff_pairwise, reflectionClosure, List.pairwise_append,
+      List.pairwise_pair] at this
+    exact this.1
+  have hR := interl_add_left_of_common_right_of_nonneg
+    (interl_add_right_of_common_left_of_nonneg hh₁q₂ (by
+      rw [mul_add]
+      exact interl_add_right_of_common_left_of_nonneg
+        (interl_mul_X_of_interl h₀₁.chowS_interl hS₀nn h₁nn)
+        (interl_mul_X_of_interl hS₁ hS₁nn h₁nn) hS₀nn.X_mul hS₁nn.X_mul)
+      (hS₂nn.X_mul.add h₂nn) (hS₀nn.add hS₁nn).X_mul)
+    (by
+      have := (chowEndpointSum_isPF (a := h₀ + h₁) (b := h₂) (by
+        simpa using hthree.replaceAdjacentAdd (left := []) (right := [h₂]))).interl_self
+      rwa [chowS_add_of_degree_le h₀deg h₁deg] at this)
+    h₁nn ((hS₂nn.X_mul.add h₂nn).add (hS₀nn.add hS₁nn).X_mul)
+  have hdropk : (fs.drop k).sum = h₁ + h₂ := by
+    rw [← List.sum_take_add_sum_drop (fs.drop k) (l - k), List.drop_drop,
+      Nat.add_sub_of_le hkl.le]
+  have htotal : fs.sum = h₀ + (h₁ + h₂) := by
+    rw [← hdropk]; exact (List.sum_take_add_sum_drop fs k).symm
+  rw [htotal, chowS_add_of_degree_le h₀deg ((natDegree_add_le _ _).trans (max_le h₁deg h₂deg)),
+    chowS_add_of_degree_le h₁deg h₂deg, hdropk]
+  simpa [mul_add, add_assoc, add_left_comm, add_comm] using hR
 
 private theorem chowRowTerm_isPF
     {n : ℕ} {fs : List ℝ[X]} (h : IsReflectionInterlacingSeq n fs)
