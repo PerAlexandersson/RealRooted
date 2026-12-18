@@ -1150,316 +1150,134 @@ theorem regimeR_AQ_bounds {σ : ℝ} (hσ : 1 ≤ σ) :
   refine ⟨hK, hT, by linarith, ?_⟩
   nlinarith [norm_nonneg (fkap σ), norm_nonneg (fT0 σ)]
 
-private theorem fsu_ge_1999_of_ge_four {σ : ℝ} (hσ : 4 ≤ σ) :
-    (1999 / 1000 : ℝ) * ftau σ * Real.sqrt (ftau σ) ≤ fsu σ := by
-  have ht : 17 ≤ ftau σ := by unfold ftau; nlinarith
-  have htp : 0 < ftau σ := by linarith
-  have hst : 0 < Real.sqrt (ftau σ) := Real.sqrt_pos.mpr htp
-  have ht3 : 0 < ftau σ * Real.sqrt (ftau σ) := mul_pos htp hst
-  have h1 := fsu_ge_two_tau_sqrt_sub (by linarith : 0 ≤ σ)
-  have hinv : (ftau σ * Real.sqrt (ftau σ))⁻¹ ≤ (1 / 1000 : ℝ) * (ftau σ * Real.sqrt (ftau σ)) := by
-    rw [inv_le_iff_one_le_mul₀ ht3]
-    have hsq : (ftau σ * Real.sqrt (ftau σ)) ^ 2 = (ftau σ) ^ 3 := by
-      rw [mul_pow, Real.sq_sqrt htp.le]; ring
-    have ht3_ge : 4000 ≤ (ftau σ) ^ 3 := by
-      have : (17 : ℝ) ^ 3 ≤ (ftau σ) ^ 3 := pow_le_pow_left₀ (by norm_num) ht 3
-      linarith
-    have hmul_sq : (1 / 1000 : ℝ) * (ftau σ * Real.sqrt (ftau σ)) * (ftau σ * Real.sqrt (ftau σ)) =
-        (1 / 1000 : ℝ) * (ftau σ * Real.sqrt (ftau σ)) ^ 2 := by ring
-    rw [hmul_sq, hsq]; linarith
-  linarith
+private theorem regimeR_tail_M0_real {σ t r w d c e R s Q Y Z D K M : ℝ} (hσ : 4 ≤ σ)
+    (ht : t = 1 + σ ^ 2) (hr0 : 0 ≤ r) (hr : r ^ 2 = t) (hw : t * r ≤ w)
+    (hsum : w + w⁻¹ = 2 * t * r) (hs : s / w = 2 * t * r) (hc1 : t + 1 / 2 < c)
+    (hc2 : c < t + 1) (hea : |σ| < e) (her : e < r) (hd : d ^ 2 = 2 * c + t + 2) (hR0 : 0 < R)
+    (hR : R⁻¹ ^ 2 = (1 - w * σ) ^ 2 + (w * d) ^ 2) (hQ : 62 / 250 < Q)
+    (hY : Y = (w + σ) ^ 2 + d ^ 2) (hZ : Z = (2 * σ + e) ^ 2 + d ^ 2) (hD : D = w - σ - e)
+    (hK : K ^ 2 = R * Y / (16 * d ^ 2 * Q)) (hM : M ^ 2 = K ^ 2 * (s * R) ^ 2 * Z / D ^ 2) :
+    M ≤ 58 / 100 := by
+  subst hr
+  rw [abs_of_pos (by linarith only [hσ])] at hea
+  have ht1 : 17 ≤ r ^ 2 := by nlinarith only [ht, hσ]
+  have hσr : σ < r := by nlinarith only [ht, hr0, hσ]
+  have h17 := mul_le_mul_of_nonneg_right ht1 hr0
+  replace hw : 1999 / 1000 * r ^ 2 * r ≤ w := by
+    linarith only [hsum, h17, hσr, hσ, inv_anti₀ (by norm_num)
+      (by linarith only [hw, h17, hσr, hσ] : 68 ≤ w)]
+  have hw1 : 3398 / 100 * r ≤ w := by linarith only [hw, hr0, h17]
+  have hw0 : 0 < w := by linarith only [hw1, hσr, hσ]
+  have hD0 : 0 < D := by linarith only [hD, hw1, hσr, her, hσ]
+  have hρ : 2 * r * w ≤ R⁻¹ := by
+    refine (pow_le_pow_iff_left₀ (by positivity) (inv_pos.2 hR0).le two_ne_zero).1 ?_
+    rw [hR]
+    linarith only [mul_le_mul_of_nonneg_left (by linarith only [ht, hd, hc1] :
+      4 * r ^ 2 + 2 ≤ σ ^ 2 + d ^ 2) (sq_nonneg w),
+      mul_le_mul_of_nonneg_left (by linarith only [hw1, hσr, hσ] : σ ≤ w) hw0.le]
+  have hρR : 2 * r * w * R ≤ 1 := by
+    have := mul_le_mul_of_nonneg_right hρ hR0.le
+    rwa [inv_mul_cancel₀ hR0.ne'] at this
+  have f1 : s ^ 2 * R ^ 3 ≤ 251 / 1000 := by
+    rw [div_eq_iff hw0.ne'] at hs
+    rw [hs]
+    linarith only [hρR, mul_le_mul_of_nonneg_right hw (by positivity : 0 ≤ 2 * r * R),
+      mul_le_mul_of_nonneg_left (pow_le_one₀ (n := 2) (by positivity) hρR)
+        (by positivity : 0 ≤ r ^ 4 * R)]
+  have f2 : Y ≤ 125 / 100 * D ^ 2 := by
+    rw [hY, hD]
+    linarith only [hd, hc2, ht1,
+      pow_le_pow_left₀ (by linarith only [hw0, hσ] : 0 ≤ w + σ)
+        (by linarith only [hσr] : w + σ ≤ w + r) 2,
+      pow_le_pow_left₀ (by linarith only [hw1, hσr, hσ] : 0 ≤ w - 2 * r)
+        (by linarith only [hσr, her] : w - 2 * r ≤ w - σ - e) 2,
+      mul_nonneg hw0.le (by linarith only [hw1, hσr, hσ] : 0 ≤ w - 28 * r)]
+  have f3 : Z ≤ 102 / 100 * (16 * d ^ 2 * Q) := by
+    rw [hZ]
+    linarith only [hd, hc1, ht1, mul_le_mul_of_nonneg_left hQ.le (sq_nonneg d),
+      pow_le_pow_left₀ (by linarith only [hσ, hea] : 0 ≤ 2 * σ + e)
+        (by linarith only [hσr, her] : 2 * σ + e ≤ 3 * r) 2]
+  have hpos : 0 < 16 * d ^ 2 * Q * D ^ 2 :=
+    mul_pos (mul_pos (by linarith only [hd, hc1, ht1]) (by linarith only [hQ])) (pow_pos hD0 2)
+  refine (abs_le_of_sq_le_sq' ?_ (by norm_num)).2
+  rw [hM, hK, div_mul_eq_mul_div, div_mul_eq_mul_div, div_div, div_le_iff₀ hpos]
+  linarith only [hpos, mul_le_mul (mul_le_mul f1 f2 (by rw [hY]; positivity) (by norm_num)) f3
+    (by rw [hZ]; positivity) (by positivity)]
 
 /-- Analytic Regime R tail bound `fM0 σ / 2 ≤ 0.58` for ALL `σ ≥ 4`. -/
-theorem regimeR_tail_M0 {σ : ℝ} (hσ : 4 ≤ σ) : fM0 σ / 2 ≤ 58 / 100 := by
-  have ht : 17 ≤ ftau σ := by unfold ftau; nlinarith
-  have htp : 0 < ftau σ := by linarith
-  have hst : 0 < Real.sqrt (ftau σ) := Real.sqrt_pos.mpr htp
-  have hsu_pos := fsu_pos σ
-  have hsu_ub : fsu σ < 2 * ftau σ * Real.sqrt (ftau σ) := fsu_lt_two_tau_sqrt σ
-  have hsu_lb : (1999 / 1000 : ℝ) * ftau σ * Real.sqrt (ftau σ) ≤ fsu σ := fsu_ge_1999_of_ge_four hσ
-  have hsig_lt_st : σ < Real.sqrt (ftau σ) := by
-    have : σ ^ 2 < (Real.sqrt (ftau σ)) ^ 2 := by rw [Real.sq_sqrt htp.le]; unfold ftau; linarith
-    nlinarith
-  have hdr_lt_st : fdr σ < Real.sqrt (ftau σ) := fdr_lt_sqrt_tau σ
-  have hdc2_lb : 3 * ftau σ + 3 < (fdc σ) ^ 2 := by rw [fdc_sq]; linarith [fc_gt_tau_add_half σ]
-  have hdc2_ub : (fdc σ) ^ 2 ≤ 3 * ftau σ + 4 := by rw [fdc_sq]; linarith [fc_lt_tau_add_one σ]
-  have hr2_lb : (62 / 250 : ℝ) < 1 + fsu σ * (σ - fdr σ) := fr2_inv_gt_of_ge_four hσ
-  set Rs := (fR σ)⁻¹ / fsu σ
-  have hRs_pos : 0 < Rs := div_pos (inv_pos.mpr (fR_pos σ)) hsu_pos
-  have hRs_sq : Rs ^ 2 = ((fsu σ)⁻¹ - σ) ^ 2 + (fdc σ) ^ 2 := by
-    dsimp only [Rs]; rw [div_pow, fR_inv_sq]; field_simp [hsu_pos.ne']
-  have hRs_gt : 2 * Real.sqrt (ftau σ) < Rs := by
-    have hsq : (2 * Real.sqrt (ftau σ)) ^ 2 < Rs ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt htp.le, hRs_sq]
-      have hsig2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
-      have h2s : 2 * σ * (fsu σ)⁻¹ < 1 := by
-        have h1 : σ / fsu σ < 1 / 2 := by
-          rw [div_lt_iff₀ hsu_pos]
-          have hst1 : 1 ≤ Real.sqrt (ftau σ) := by
-            have : 1 ^ 2 ≤ (Real.sqrt (ftau σ)) ^ 2 := by rw [Real.sq_sqrt htp.le]; linarith
-            nlinarith
-          have : ftau σ ≤ fsu σ := by nlinarith [fsu_ge_tau_sqrt (by linarith : 0 ≤ σ)]
-          have : σ ≤ ftau σ := by unfold ftau; nlinarith
-          nlinarith
-        rw [← div_eq_mul_inv, mul_div_assoc]; linarith
-      nlinarith only [hsig2, hdc2_lb, h2s, sq_nonneg ((fsu σ)⁻¹)]
-    nlinarith only [hsq, hRs_pos, hst]
-  have hsub_pos : 0 < fsu σ - σ - fdr σ := by
-    have : ftau σ * Real.sqrt (ftau σ) ≤ fsu σ := fsu_ge_tau_sqrt (by linarith)
-    nlinarith only [this, hsig_lt_st, hdr_lt_st, ht, hst]
-  have hM0_nn : 0 ≤ fM0 σ / 2 := by
-    unfold fM0
-    have h1 : 0 < fs σ * fr1 σ - 1 := by
-      have h2 := mul_lt_mul_of_pos_left (inv_fs_lt_fr1 σ) (fs_pos σ)
-      rw [mul_inv_cancel₀ (fs_pos σ).ne'] at h2; linarith
-    have := fu_pos σ; have := fg_zc_norm_pos σ; have := fs_pos σ
-    positivity
-  have hsq_eq : (fM0 σ / 2) ^ 2 =
-      ((fs σ / fsu σ) ^ 2 / ((fsu σ) * Rs ^ 3)) *
-      (((fsu σ + σ) ^ 2 + (fdc σ) ^ 2) / (fsu σ - σ - fdr σ) ^ 2) *
-      (((2 * σ + fdr σ) ^ 2 + (fdc σ) ^ 2) / (16 * (fdc σ) ^ 2 * (1 + fsu σ * (σ - fdr σ)))) := by
-    rw [fM0_half_sq_eq, fKB_sq_eq]
-    have hR_eq : fR σ = (fsu σ * Rs)⁻¹ := by
-      dsimp only [Rs]; field_simp [hsu_pos.ne', (fR_pos σ).ne']
-    rw [hR_eq]
-    field_simp [hsu_pos.ne', hRs_pos.ne', hsub_pos.ne', (fdc_pos σ).ne', (fr2_inv_pos σ).ne']
-  have hf1 : (fs σ / fsu σ) ^ 2 / (fsu σ * Rs ^ 3) ≤ 251 / 1000 := by
-    rw [fs_div_fsu, div_le_iff₀ (mul_pos hsu_pos (pow_pos hRs_pos 3))]
-    have hnum : (2 * ftau σ * Real.sqrt (ftau σ)) ^ 2 = 4 * (ftau σ) ^ 3 := by
-      rw [mul_pow, mul_pow, Real.sq_sqrt htp.le]; ring
-    have hRs3 : 8 * ftau σ * Real.sqrt (ftau σ) ≤ Rs ^ 3 := by
-      have hcube := pow_le_pow_left₀ (by positivity) hRs_gt.le 3
-      have h2 : (2 * Real.sqrt (ftau σ)) ^ 3 = 8 * ftau σ * Real.sqrt (ftau σ) := by
-        rw [mul_pow, show Real.sqrt (ftau σ) ^ 3 = Real.sqrt (ftau σ) ^ 2 * Real.sqrt (ftau σ) by
-          ring,
-          Real.sq_sqrt htp.le]; ring
-      linarith
-    have hprod : (1999 / 1000 : ℝ) * 8 * (ftau σ) ^ 3 ≤ fsu σ * Rs ^ 3 := by
-      have hmul := mul_le_mul hsu_lb hRs3 (by positivity) hsu_pos.le
-      have hst2 : (1999 / 1000 : ℝ) * ftau σ * Real.sqrt (ftau σ) * (8 * ftau σ * Real.sqrt (ftau
-        σ)) =
-          (1999 / 1000 : ℝ) * 8 * (ftau σ) ^ 3 := by
-        have := Real.mul_self_sqrt htp.le
-        linear_combination (1999 / 1000 : ℝ) * 8 * (ftau σ) ^ 2 * this
-      linarith
-    rw [hnum]; nlinarith only [hprod, pow_pos htp 3]
-  have hf2 : ((fsu σ + σ) ^ 2 + (fdc σ) ^ 2) / (fsu σ - σ - fdr σ) ^ 2 ≤ 125 / 100 := by
-    rw [div_le_iff₀ (sq_pos_of_pos hsub_pos)]
-    have hnum : (fsu σ + σ) ^ 2 + (fdc σ) ^ 2 ≤ (2 * ftau σ + 1) ^ 2 * ftau σ + (3 * ftau σ + 4) :=
-      by
-      have h1 : fsu σ + σ ≤ (2 * ftau σ + 1) * Real.sqrt (ftau σ) := by linarith
-      have h2 : (fsu σ + σ) ^ 2 ≤ (2 * ftau σ + 1) ^ 2 * ftau σ := by
-        have hsq := mul_self_le_mul_self (by linarith) h1
-        have hsq2 : ((2 * ftau σ + 1) * Real.sqrt (ftau σ)) * ((2 * ftau σ + 1) * Real.sqrt (ftau
-          σ)) =
-            (2 * ftau σ + 1) ^ 2 * ftau σ := by
-          have := Real.mul_self_sqrt htp.le; nlinarith only [this]
-        nlinarith only [hsq, hsq2]
-      linarith
-    have hden : (1999 / 1000 * ftau σ - 2) ^ 2 * ftau σ ≤ (fsu σ - σ - fdr σ) ^ 2 := by
-      have h1 : (1999 / 1000 * ftau σ - 2) * Real.sqrt (ftau σ) ≤ fsu σ - σ - fdr σ := by linarith
-      have hpos1 : 0 ≤ (1999 / 1000 * ftau σ - 2) * Real.sqrt (ftau σ) := mul_nonneg (by linarith)
-        hst.le
-      have hsq := mul_self_le_mul_self hpos1 h1
-      have hsq2 : ((1999 / 1000 * ftau σ - 2) * Real.sqrt (ftau σ)) *
-          ((1999 / 1000 * ftau σ - 2) * Real.sqrt (ftau σ)) =
-          (1999 / 1000 * ftau σ - 2) ^ 2 * ftau σ := by
-        have := Real.mul_self_sqrt htp.le; nlinarith only [this]
-      nlinarith only [hsq, hsq2]
-    have hpoly : (2 * ftau σ + 1) ^ 2 * ftau σ + (3 * ftau σ + 4) ≤
-        (125 / 100 : ℝ) * ((1999 / 1000 * ftau σ - 2) ^ 2 * ftau σ) := by
-      have hq : (2 * ftau σ + 1) ^ 2 + 4 ≤ (125 / 100 : ℝ) * (1999 / 1000 * ftau σ - 2) ^ 2 := by
-        nlinarith only [ht, sq_nonneg (ftau σ - 17)]
-      have hmul := mul_le_mul_of_nonneg_right hq htp.le
-      nlinarith only [hmul, ht]
-    linarith
-  have hf3 : ((2 * σ + fdr σ) ^ 2 + (fdc σ) ^ 2) / (16 * (fdc σ) ^ 2 * (1 + fsu σ * (σ - fdr σ))) ≤
-      102 / 100 := by
-    rw [div_le_iff₀ (mul_pos (mul_pos (by norm_num) (sq_pos_of_pos (fdc_pos σ))) (fr2_inv_pos σ))]
-    have h2sd : (2 * σ + fdr σ) ^ 2 ≤ 9 * ftau σ := by
-      have h1 : 2 * σ + fdr σ ≤ 3 * Real.sqrt (ftau σ) := by linarith
-      have hsq := mul_self_le_mul_self (by linarith [fdr_pos σ]) h1
-      have hsq2 : (3 * Real.sqrt (ftau σ)) * (3 * Real.sqrt (ftau σ)) = 9 * ftau σ := by
-        have := Real.mul_self_sqrt htp.le; nlinarith only [this]
-      nlinarith only [hsq, hsq2]
-    have hnum : (2 * σ + fdr σ) ^ 2 + (fdc σ) ^ 2 ≤ 4 * (fdc σ) ^ 2 := by linarith
-    nlinarith only [hnum, hr2_lb, sq_pos_of_pos (fdc_pos σ)]
-  have hprod_le : (fM0 σ / 2) ^ 2 ≤ (58 / 100 : ℝ) ^ 2 := by
-    rw [hsq_eq]
-    have h12 : ((fs σ / fsu σ) ^ 2 / (fsu σ * Rs ^ 3)) *
-        (((fsu σ + σ) ^ 2 + (fdc σ) ^ 2) / (fsu σ - σ - fdr σ) ^ 2) ≤
-        (251 / 1000 : ℝ) * (125 / 100 : ℝ) :=
-      mul_le_mul hf1 hf2 (by positivity) (by norm_num)
-    have h123 : ((fs σ / fsu σ) ^ 2 / (fsu σ * Rs ^ 3)) *
-        (((fsu σ + σ) ^ 2 + (fdc σ) ^ 2) / (fsu σ - σ - fdr σ) ^ 2) *
-        (((2 * σ + fdr σ) ^ 2 + (fdc σ) ^ 2) / (16 * (fdc σ) ^ 2 * (1 + fsu σ * (σ - fdr σ)))) ≤
-        (251 / 1000 : ℝ) * (125 / 100 : ℝ) * (102 / 100 : ℝ) :=
-      mul_le_mul h12 hf3 (by positivity) (by norm_num)
-    linarith [show (251 / 1000 : ℝ) * (125 / 100 : ℝ) * (102 / 100 : ℝ) ≤ (58 / 100 : ℝ) ^ 2 by
-      norm_num]
-  nlinarith only [hprod_le, hM0_nn]
+theorem regimeR_tail_M0 {σ : ℝ} (hσ : 4 ≤ σ) : fM0 σ / 2 ≤ 58 / 100 :=
+  regimeR_tail_M0_real hσ rfl (Real.sqrt_nonneg _) (Real.sq_sqrt (ftau_pos σ).le)
+    (fsu_ge_tau_sqrt (by linarith)) (fsu_add_inv σ) (fs_div_fsu σ) (fc_gt_tau_add_half σ)
+    (fc_lt_tau_add_one σ) (fdr_gt_abs σ) (fdr_lt_sqrt_tau σ) (fdc_sq σ) (fR_pos σ)
+    (fR_inv_sq σ) (fr2_inv_gt_of_ge_four hσ) rfl rfl rfl (fKB_sq_eq σ) (fM0_half_sq_eq σ)
+
+private theorem regimeR_tail_gap_real {σ t r q w d c e R : ℝ} (hσ : 4 ≤ σ)
+    (ht : t = 1 + σ ^ 2) (hr0 : 0 ≤ r) (hr : r ^ 2 = t) (hq0 : 0 ≤ q) (hq : q ^ 2 = 3)
+    (hw : t * r ≤ w) (hc1 : t + 1 / 2 < c) (hc2 : c < t + 1 / 2 + 3 / (8 * t))
+    (he : e ^ 2 = 2 * c - t - 2) (hea : |σ| < e) (her : e < r) (hd0 : 0 < d)
+    (hd : d ^ 2 = 2 * c + t + 2) (hR0 : 0 < R) (hR : R⁻¹ ^ 2 = (1 - w * σ) ^ 2 + (w * d) ^ 2) :
+    132 / 100 * ((q + w * (d - q * σ)) * R / 2) ≤ 1 - R / (1 + w * (σ + e))⁻¹ := by
+  subst hr
+  rw [abs_of_pos (by linarith only [hσ])] at hea
+  have ht1 : 17 ≤ r ^ 2 := by nlinarith only [ht, hσ]
+  have hσr : σ < r := by nlinarith only [ht, hr0, hσ]
+  have hw1 : 17 * r ≤ w := by linarith only [hw, hr0, mul_le_mul_of_nonneg_right ht1 hr0]
+  have hw0 : 0 < w := by linarith only [hw1, hσr, hσ]
+  have hws := mul_le_mul (by linarith only [hw1, hσr, hσ] : 68 ≤ w) hσ (by norm_num) hw0.le
+  have hδ := (lt_div_iff₀ (by linarith only [ht1] : (0 : ℝ) < 8 * r ^ 2)).1
+    (by linarith only [hc2] : c - r ^ 2 - 1 / 2 < 3 / (8 * r ^ 2))
+  have hc3 : c ≤ r ^ 2 + 53 / 100 := by
+    linarith only [hδ, mul_le_mul_of_nonneg_left ht1 (by linarith only [hc1] :
+      0 ≤ c - r ^ 2 - 1 / 2)]
+  have hN : 55 / 10 * w ≤ 2 * (-2 * σ - e) + w * (-2 * σ * e + 2 * r ^ 2 + 4) := by
+    have h1 : 594 / 100 ≤ -2 * σ * e + 2 * r ^ 2 + 4 := by
+      linarith only [sq_nonneg (e - σ), he, ht, hc3]
+    linarith only [mul_le_mul_of_nonneg_left h1 hw0.le, hw1, hσr, her, hr0]
+  have hz : R⁻¹ ≤ 205 / 100 * w * r := by
+    refine (pow_le_pow_iff_left₀ (inv_pos.2 hR0).le (by positivity) two_ne_zero).1 ?_
+    rw [hR]
+    linarith only [hws, mul_le_mul_of_nonneg_left (by linarith only [ht, hd, hc3, ht1] :
+      σ ^ 2 + d ^ 2 ≤ 42025 / 10000 * r ^ 2) (sq_nonneg w)]
+  have hY : R⁻¹ + (1 + w * (σ + e)) ≤ 41 / 10 * w * r := by
+    linarith only [hz, hws, mul_le_mul_of_nonneg_left hσr.le hw0.le,
+      mul_le_mul_of_nonneg_left (by linarith only [hσr, her] : σ + e ≤ 2 * r) hw0.le]
+  have hY0 : 0 < R⁻¹ + (1 + w * (σ + e)) := by
+    linarith only [inv_pos.2 hR0, hws, mul_pos hw0 (by linarith only [hσ, hea] : 0 < e)]
+  have hXY : (R⁻¹ - (1 + w * (σ + e))) * (R⁻¹ + (1 + w * (σ + e))) =
+      w * (2 * (-2 * σ - e) + w * (-2 * σ * e + 2 * r ^ 2 + 4)) := by
+    linear_combination hR + w ^ 2 * hd - w ^ 2 * he
+  have hX0 : 0 < R⁻¹ - (1 + w * (σ + e)) :=
+    pos_of_mul_pos_left (by rw [hXY]; exact mul_pos hw0 (by linarith only [hN, hw0])) hY0.le
+  have hq1 : 173 / 100 ≤ q := by nlinarith only [hq, hq0]
+  have hqσ : q * σ ≤ d := (pow_le_pow_iff_left₀ (mul_nonneg hq0 (by linarith only [hσ]))
+    hd0.le two_ne_zero).1 (by rw [mul_pow, hq]; linarith only [hd, ht, hc1])
+  have hdq : (d - q * σ) * r ≤ 179 / 100 := by
+    have hdr : 173 / 100 * r ≤ d := by nlinarith only [hd, hc1, hd0, hr0]
+    have h1 := mul_le_mul hq1 (by nlinarith only [ht, hr0, hσ, ht1] : 97 / 100 * r ≤ σ)
+      (by positivity) hq0
+    have h2 := mul_le_mul_of_nonneg_left (by linarith only [h1, hdr, hr0] :
+      34 / 10 * r ≤ d + q * σ) (sub_nonneg.2 hqσ)
+    linarith only [h2, hc3, show (d - q * σ) * (d + q * σ) = 2 * c - 2 * r ^ 2 + 5 by
+      linear_combination hd - σ ^ 2 * hq + 3 * ht]
+  have hqr : q * r ≤ 12 / 100 * w := by
+    linarith only [hw1, hw0, mul_le_mul_of_nonneg_right (by nlinarith only [hq, hq0] : q ≤ 2) hr0]
+  have key : 66 / 100 * (q + w * (d - q * σ)) * (w * r) ≤
+      (R⁻¹ - (1 + w * (σ + e))) * (w * r) := by
+    linarith only [mul_le_mul_of_nonneg_left hY hX0.le, hXY, mul_pos hw0 hw0,
+      mul_le_mul_of_nonneg_left hN hw0.le, mul_le_mul_of_nonneg_left hqr hw0.le,
+      mul_le_mul_of_nonneg_left hdq (mul_nonneg hw0.le hw0.le)]
+  rw [div_inv_eq_mul]
+  linarith only [mul_le_mul_of_nonneg_left (le_of_mul_le_mul_right key
+    (mul_pos hw0 (by linarith only [hσr, hσ]))) hR0.le, mul_inv_cancel₀ hR0.ne']
 
 /-- Analytic Regime R tail bound `1.32 sin(2π/3 - θ) ≤ 1 - R/r1` for ALL `σ ≥ 4`. -/
 theorem regimeR_tail_gap {σ : ℝ} (hσ : 4 ≤ σ) :
     (132 / 100 : ℝ) * Real.sin (2 * Real.pi / 3 - fth σ) ≤ 1 - fR σ / fr1 σ := by
-  have ht : 17 ≤ ftau σ := by unfold ftau; nlinarith
-  have htp : 0 < ftau σ := by linarith
-  have hst : 0 < Real.sqrt (ftau σ) := Real.sqrt_pos.mpr htp
-  have hsu_pos := fsu_pos σ
-  have hsu_lb : (1999 / 1000 : ℝ) * ftau σ * Real.sqrt (ftau σ) ≤ fsu σ := fsu_ge_1999_of_ge_four hσ
-  have hsig_lt_st : σ < Real.sqrt (ftau σ) := by
-    have : σ ^ 2 < (Real.sqrt (ftau σ)) ^ 2 := by rw [Real.sq_sqrt htp.le]; unfold ftau; linarith
-    nlinarith
-  have hdr_lt_st : fdr σ < Real.sqrt (ftau σ) := fdr_lt_sqrt_tau σ
-  have hdc2_lb : 3 * ftau σ + 3 < (fdc σ) ^ 2 := by rw [fdc_sq]; linarith [fc_gt_tau_add_half σ]
-  have hdc2_ub : (fdc σ) ^ 2 ≤ 3 * ftau σ + 4 := by rw [fdc_sq]; linarith [fc_lt_tau_add_one σ]
-  have hsu_inv_le : (fsu σ)⁻¹ ≤ 1 / 139 := by
-    rw [inv_le_iff_one_le_mul₀ hsu_pos]
-    have hst4 : 4 ≤ Real.sqrt (ftau σ) := by
-      have : 4 ^ 2 ≤ (Real.sqrt (ftau σ)) ^ 2 := by rw [Real.sq_sqrt htp.le]; linarith
-      nlinarith
-    have h1 : (1999 / 1000 : ℝ) * 17 * 4 ≤ (1999 / 1000 : ℝ) * ftau σ * Real.sqrt (ftau σ) := by
-      have := mul_le_mul ht hst4 (by norm_num) htp.le
-      nlinarith only [this]
-    have h2 : (139 : ℝ) ≤ fsu σ := by
-      have hsq : 139 ^ 2 ≤ ((1999 / 1000 : ℝ) * ftau σ * Real.sqrt (ftau σ)) ^ 2 := by
-        rw [mul_pow, mul_pow, Real.sq_sqrt htp.le]
-        have : (17 : ℝ) ^ 3 ≤ (ftau σ) ^ 3 := pow_le_pow_left₀ (by norm_num) ht 3
-        linarith
-      nlinarith only [hsq, hsu_lb, hsu_pos, h1]
-    linarith
   rw [sin_two_pi_div_three_sub_fth]
-  have hgap_eq : 1 - fR σ / fr1 σ = ((fR σ)⁻¹ - (fr1 σ)⁻¹) * fR σ := by
-    rw [sub_mul, inv_mul_cancel₀ (fR_pos σ).ne', div_eq_mul_inv, mul_comm]
-  rw [hgap_eq]
-  have hrew : (132 / 100 : ℝ) * ((Real.sqrt 3 + fsu σ * (fdc σ - Real.sqrt 3 * σ)) * fR σ / 2) =
-      ((66 / 100 : ℝ) * (Real.sqrt 3 + fsu σ * (fdc σ - Real.sqrt 3 * σ))) * fR σ := by ring
-  rw [hrew]
-  refine mul_le_mul_of_nonneg_right ?_ (fR_pos σ).le
-  set Rs := (fR σ)⁻¹ / fsu σ
-  set r1s := (fr1 σ)⁻¹ / fsu σ
-  have hRs_pos : 0 < Rs := div_pos (inv_pos.mpr (fR_pos σ)) hsu_pos
-  have hr1s_pos : 0 < r1s := div_pos (inv_pos.mpr (fr1_pos σ)) hsu_pos
-  have hRs_sq : Rs ^ 2 = ((fsu σ)⁻¹ - σ) ^ 2 + (fdc σ) ^ 2 := by
-    dsimp only [Rs]; rw [div_pow, fR_inv_sq]; field_simp [hsu_pos.ne']
-  have hr1s_eq : r1s = (fsu σ)⁻¹ + σ + fdr σ := by
-    dsimp only [r1s]; unfold fr1; rw [inv_inv]; field_simp [hsu_pos.ne']; ring
-  have hdiff_sq : (Rs - r1s) * (Rs + r1s) =
-      6 - 2 * σ * (fdr σ - σ) - (4 * σ + 2 * fdr σ) * (fsu σ)⁻¹ := by
-    have h1 : (Rs - r1s) * (Rs + r1s) = Rs ^ 2 - r1s ^ 2 := by ring
-    rw [h1, hRs_sq, hr1s_eq]
-    have hdr2 := fdr_sq σ; have hdc2 := fdc_sq σ; have htau : ftau σ = 1 + σ ^ 2 := rfl
-    linear_combination hdc2 - hdr2 + 2 * htau
-  have hdr_sub_ub : 2 * σ * (fdr σ - σ) ≤ 1 / 10 := by
-    have h1 := fdr_lt_S2 (by linarith : σ ≠ 0)
-    rw [abs_of_pos (by linarith)] at h1
-    have h2 : 2 * σ * (3 / (8 * ftau σ * σ)) = 3 / (4 * ftau σ) := by
-      field_simp [(by linarith : σ ≠ 0)]; ring
-    have h3 : 3 / (4 * ftau σ) ≤ 1 / 10 := by rw [div_le_iff₀ (by linarith)]; linarith
-    nlinarith only [h1, h2, h3, hσ]
-  have hinv_term : (4 * σ + 2 * fdr σ) * (fsu σ)⁻¹ ≤ 3 / 10 := by
-    have h1 : 4 * σ + 2 * fdr σ ≤ 6 * Real.sqrt (ftau σ) := by linarith
-    have h2 : 6 * Real.sqrt (ftau σ) / fsu σ ≤ 3 / 10 := by
-      rw [div_le_iff₀ hsu_pos]
-      nlinarith only [hsu_lb, ht, hst]
-    have : (4 * σ + 2 * fdr σ) * (fsu σ)⁻¹ ≤ 6 * Real.sqrt (ftau σ) / fsu σ := by
-      rw [div_eq_mul_inv]; exact mul_le_mul_of_nonneg_right h1 (inv_nonneg.mpr hsu_pos.le)
-    linarith
-  have hRs_ub : Rs ≤ (205 / 100 : ℝ) * Real.sqrt (ftau σ) := by
-    have hsq : Rs ^ 2 ≤ ((205 / 100 : ℝ) * Real.sqrt (ftau σ)) ^ 2 := by
-      rw [hRs_sq, mul_pow, Real.sq_sqrt htp.le]
-      have hsig2 : σ ^ 2 = ftau σ - 1 := by unfold ftau; ring
-      have hinv2 : ((fsu σ)⁻¹) ^ 2 ≤ 1 := by nlinarith only [hsu_inv_le, inv_pos.mpr hsu_pos]
-      have hinv_pos : 0 < (fsu σ)⁻¹ := inv_pos.mpr hsu_pos
-      nlinarith only [hsig2, hdc2_ub, hinv2, hinv_pos, hσ, ht]
-    nlinarith only [hsq, hRs_pos, hst]
-  have hr1s_ub : r1s ≤ (205 / 100 : ℝ) * Real.sqrt (ftau σ) := by
-    rw [hr1s_eq]
-    have hst1 : 1 ≤ Real.sqrt (ftau σ) := by
-      have : 1 ^ 2 ≤ (Real.sqrt (ftau σ)) ^ 2 := by rw [Real.sq_sqrt htp.le]; linarith
-      nlinarith only [this, hst]
-    linarith
-  have hRs_sub_lb : (56 / 10 : ℝ) / ((41 / 10 : ℝ) * Real.sqrt (ftau σ)) ≤ Rs - r1s := by
-    have hnum : (56 / 10 : ℝ) ≤ (Rs - r1s) * (Rs + r1s) := by linarith
-    have hden : Rs + r1s ≤ (41 / 10 : ℝ) * Real.sqrt (ftau σ) := by linarith
-    rw [div_le_iff₀ (by positivity)]
-    have hpos_diff : 0 < Rs - r1s := pos_of_mul_pos_left (a := Rs - r1s) (b := Rs + r1s) (by
-      linarith) (by linarith)
-    nlinarith only [hnum, hden, hpos_diff]
-  have hdc_sub_ub : fdc σ - Real.sqrt 3 * σ ≤ (61 / 10 : ℝ) / ((335 / 100 : ℝ) * Real.sqrt (ftau σ))
-    := by
-    have hsq3 : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-    have hprod : (fdc σ - Real.sqrt 3 * σ) * (fdc σ + Real.sqrt 3 * σ) = 2 * fc σ - 2 * ftau σ + 5
-      := by
-      have h1 : (fdc σ - Real.sqrt 3 * σ) * (fdc σ + Real.sqrt 3 * σ) = (fdc σ) ^ 2 - 3 * σ ^ 2 :=
-        by
-        linear_combination -σ ^ 2 * hsq3
-      have hdc2 := fdc_sq σ; have htau : ftau σ = 1 + σ ^ 2 := rfl
-      linarith
-    have hnum : 2 * fc σ - 2 * ftau σ + 5 ≤ 61 / 10 := by
-      have hc := fc_lt_S1 σ
-      have h38 : 3 / (8 * ftau σ) ≤ 5 / 100 := by rw [div_le_iff₀ (by linarith)]; linarith
-      linarith
-    have hsig_lb : (97 / 100 : ℝ) * Real.sqrt (ftau σ) ≤ σ := by
-      have hsq : ((97 / 100 : ℝ) * Real.sqrt (ftau σ)) ^ 2 ≤ σ ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt htp.le]; unfold ftau; nlinarith only [ht, hσ]
-      nlinarith only [hsq, hst, hσ]
-    have hsqrt3_lb : (173 / 100 : ℝ) ≤ Real.sqrt 3 := by
-      have : (173 / 100 : ℝ) ^ 2 ≤ (Real.sqrt 3) ^ 2 := by
-        rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
-      nlinarith only [this, Real.sqrt_nonneg 3]
-    have hdc_lb : (173 / 100 : ℝ) * Real.sqrt (ftau σ) ≤ fdc σ := by
-      have hsq : ((173 / 100 : ℝ) * Real.sqrt (ftau σ)) ^ 2 ≤ (fdc σ) ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt htp.le]; nlinarith only [hdc2_lb, ht]
-      nlinarith only [hsq, fdc_pos σ, hst]
-    have hden_lb : (335 / 100 : ℝ) * Real.sqrt (ftau σ) ≤ fdc σ + Real.sqrt 3 * σ := by
-      have := mul_le_mul hsqrt3_lb hsig_lb (by positivity) (Real.sqrt_nonneg 3)
-      linarith
-    rw [le_div_iff₀ (by positivity)]
-    have hpos_sub : 0 ≤ fdc σ - Real.sqrt 3 * σ := by
-      have h0 : 0 ≤ 2 * fc σ - 2 * ftau σ + 5 := by linarith [fc_gt_tau_add_half σ]
-      have hdenp : 0 < fdc σ + Real.sqrt 3 * σ := by have := fdc_pos σ; positivity
-      nlinarith only [hprod, h0, hdenp]
-    nlinarith only [hprod, hnum, hden_lb, hpos_sub]
-  have hsqrt3_div : Real.sqrt 3 / fsu σ ≤ (1 / 10 : ℝ) / Real.sqrt (ftau σ) := by
-    rw [div_le_div_iff₀ hsu_pos hst]
-    have hsq3 : Real.sqrt 3 ≤ 2 := by
-      have : (Real.sqrt 3) ^ 2 ≤ 2 ^ 2 := by rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]; norm_num
-      nlinarith only [this, Real.sqrt_nonneg 3]
-    have h1 : Real.sqrt 3 * Real.sqrt (ftau σ) ≤ 2 * Real.sqrt (ftau σ) := by
-      nlinarith only [hsq3, hst]
-    have h2 : (33 / 10 : ℝ) * Real.sqrt (ftau σ) ≤ (1 / 10 : ℝ) * fsu σ := by
-      have : (1999 / 1000 : ℝ) * 17 * Real.sqrt (ftau σ) ≤ (1999 / 1000 : ℝ) * ftau σ * Real.sqrt
-        (ftau σ) := by
-        nlinarith only [ht, hst]
-      linarith
-    linarith
-  have hgoal_div : (66 / 100 : ℝ) * (Real.sqrt 3 / fsu σ + (fdc σ - Real.sqrt 3 * σ)) ≤ Rs - r1s :=
-    by
-    have hnum : (66 / 100 : ℝ) * ((1 / 10 : ℝ) + (61 / 10 : ℝ) / (335 / 100 : ℝ)) ≤
-        (56 / 10 : ℝ) / (41 / 10 : ℝ) := by norm_num
-    have hL : (66 / 100 : ℝ) * (Real.sqrt 3 / fsu σ + (fdc σ - Real.sqrt 3 * σ)) ≤
-        ((66 / 100 : ℝ) * ((1 / 10 : ℝ) + (61 / 10 : ℝ) / (335 / 100 : ℝ))) / Real.sqrt (ftau σ) :=
-          by
-      have hsum := add_le_add hsqrt3_div hdc_sub_ub
-      have hrew2 : (1 / 10 : ℝ) / Real.sqrt (ftau σ) + (61 / 10 : ℝ) / ((335 / 100 : ℝ) * Real.sqrt
-        (ftau σ)) =
-          ((1 / 10 : ℝ) + (61 / 10 : ℝ) / (335 / 100 : ℝ)) / Real.sqrt (ftau σ) := by
-            field_simp [hst.ne']
-      rw [hrew2] at hsum; rw [mul_div_assoc]; exact mul_le_mul_of_nonneg_left hsum (by norm_num)
-    have hR : ((56 / 10 : ℝ) / (41 / 10 : ℝ)) / Real.sqrt (ftau σ) ≤ Rs - r1s := by
-      have : ((56 / 10 : ℝ) / (41 / 10 : ℝ)) / Real.sqrt (ftau σ) =
-          (56 / 10 : ℝ) / ((41 / 10 : ℝ) * Real.sqrt (ftau σ)) := by field_simp [hst.ne']
-      linarith
-    have hmid := div_le_div_of_nonneg_right hnum hst.le
-    linarith
-  have hmul_su := mul_le_mul_of_nonneg_left hgoal_div hsu_pos.le
-  have hLHS_su : fsu σ * ((66 / 100 : ℝ) * (Real.sqrt 3 / fsu σ + (fdc σ - Real.sqrt 3 * σ))) =
-      (66 / 100 : ℝ) * (Real.sqrt 3 + fsu σ * (fdc σ - Real.sqrt 3 * σ)) := by
-        field_simp [hsu_pos.ne']
-  have hRHS_su : fsu σ * (Rs - r1s) = (fR σ)⁻¹ - (fr1 σ)⁻¹ := by
-    dsimp only [Rs, r1s]; field_simp [hsu_pos.ne']
-  linarith
+  exact regimeR_tail_gap_real hσ rfl (Real.sqrt_nonneg _) (Real.sq_sqrt (ftau_pos σ).le)
+    (Real.sqrt_nonneg _) (Real.sq_sqrt (by norm_num)) (fsu_ge_tau_sqrt (by linarith))
+    (fc_gt_tau_add_half σ) (fc_lt_S1 σ) (fdr_sq σ) (fdr_gt_abs σ) (fdr_lt_sqrt_tau σ)
+    (fdc_pos σ) (fdc_sq σ) (fR_pos σ) (fR_inv_sq σ)
 
 theorem regimeR_tail_bounds {σ : ℝ} (hσ : 4 ≤ σ) :
     fM0 σ / 2 ≤ 58 / 100 ∧

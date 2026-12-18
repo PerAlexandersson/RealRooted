@@ -1340,176 +1340,104 @@ private theorem sq_add_sq_lt_one_of_le {a b A B : ℝ}
   have h2 : b ^ 2 ≤ B ^ 2 := by nlinarith only [hb0, hb]
   linarith
 
+private theorem eB_sq_add_eD_sq_lt_one_cboxes_pow {n : ℕ} (hn : 60 ≤ n) {ρ r c d K : ℝ}
+    (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ r) (hr : r ≤ 878 / 1000) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (hK0 : 0 ≤ K) (hK : K ≤ 2 * c * n + d) :
+    ρ ^ n ≤ 1 / 100 ∧ ρ ^ n * K ≤ (2 * c * 60 + d) / 100 := by
+  have hnR : (60 : ℝ) ≤ n := by exact_mod_cast hn
+  have h1 := one_sub_pow_le_exp (x := 1 - r) (by linarith) n
+  rw [sub_sub_cancel, show -(n : ℝ) * (1 - r) = -(1 - r) * n by ring] at h1
+  have hpow := (pow_le_pow_left₀ hρ0 hρ n).trans h1
+  have h7 := exp_interlacing_caps.2.2.2.2.2
+  refine ⟨hpow.trans ((Real.exp_le_exp.mpr ?_).trans h7), ?_⟩
+  · linarith only [mul_le_mul_of_nonneg_left hnR (by linarith : (0 : ℝ) ≤ 1 - r), hr]
+  have h3 := exp_mul_lin_anti (g := 1 - r) (a := 2 * c) (b := d) (S0 := 60) (by positivity) hnR
+    (by linarith only [mul_le_mul_of_nonneg_right hr (by positivity : (0 : ℝ) ≤ 2 * c * 60 + d),
+      hc, hd])
+  have h4 := (Real.exp_le_exp.mpr (by linarith : -(1 - r) * 60 ≤ -7)).trans h7
+  linarith [mul_le_mul hpow hK hK0 (Real.exp_pos _).le,
+    mul_le_mul_of_nonneg_right h4 (by positivity : (0 : ℝ) ≤ 2 * c * 60 + d)]
+
+private theorem eB_sq_add_eD_sq_lt_one_cboxes_ccan {n : ℕ} (hn : 60 ≤ n) {σ R C : ℝ}
+    (hrh : fR σ / fr1 σ ≤ R) (hcl : -C ≤ Real.cos (fth σ)) (hch : Real.cos (fth σ) ≤ C) :
+    max ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - min 0 (Real.cos (fth σ)))
+      |Real.cos (fth σ)| ≤ 122 / 119 * R + C := by
+  have hnR : (60 : ℝ) ≤ n := by exact_mod_cast hn
+  have hρ := div_pos (fR_pos σ) (fr1_pos σ)
+  have hanr : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) ≤ 122 / 119 := by
+    rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
+  refine max_le ?_ ((abs_le.mpr ⟨hcl, hch⟩).trans (by linarith))
+  linarith [mul_le_mul hanr hrh hρ.le (by norm_num), le_min (by linarith : -C ≤ 0) hcl]
+
 /-- Constant-box closure `(eB n σ)² + (eD n σ)² < 1` on `[-3/2, 2]` for ALL `n ≥ 60`. -/
 private theorem eB_sq_add_eD_sq_lt_one_cboxes {n : ℕ} (hn : 60 ≤ n) {σ : ℝ}
     (h1 : -(3 / 2 : ℝ) ≤ σ) (h2 : σ ≤ 2) :
     (eB n σ) ^ 2 + (eD n σ) ^ 2 < 1 := by
   rcases jbeta_ge60_all_caps hn with ⟨hJ12, hJ22, hJ23, hJ24, hJ33, hJ34, hJ44, hJ55⟩
-  have hexp7 := exp_interlacing_caps.2.2.2.2.2
-  have hnR : (60 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hpow_cap : ∀ (r : ℝ), r ≤ 878 / 1000 → 0 ≤ r → r ^ n ≤ Real.exp (-(1 - r) * (n : ℝ)) := fun r
-    hr _ => by
-    have h := one_sub_pow_le_exp (x := 1 - r) (by linarith) n
-    have heq1 : (1 - (1 - r)) = r := by ring
-    have heq2 : -(n : ℝ) * (1 - r) = -(1 - r) * (n : ℝ) := by ring
-    rwa [heq1, heq2] at h
   have hrr_nn : 0 ≤ fR σ / fr1 σ := div_nonneg (fR_pos σ).le (fr1_pos σ).le
+  have hnR : (60 : ℝ) ≤ n := by exact_mod_cast hn
   have h2n_nn : 0 ≤ 2 * (n : ℝ) - 1 := by linarith
+  have hK0 := add_nonneg (mul_nonneg h2n_nn (fKA_nonneg σ)) (fKB_nonneg σ)
+  have hsq {A B : ℝ} := sq_add_sq_lt_one_of_le (A := A) (B := B)
+    (eB_nonneg (n := n) (by lia) σ) (eD_nonneg (n := n) (by lia) σ)
   by_cases hM1 : σ ≤ -(1 / 2 : ℝ)
   · rcases boxM1_bounds h1 hM1 with ⟨hA, hQ, hKA, hKB, hrl, hrh, hsl, hcot, hcl, hch⟩
     have hσ0 : σ < 0 := by linarith
-    have hrpow : (fR σ / fr1 σ) ^ n ≤ 1 / 100 := by
-      have hp := le_trans (pow_le_pow_left₀ hrr_nn hrh n) (hpow_cap (868 / 1000) (by norm_num) (by
-        norm_num))
-      exact le_trans hp (le_trans (Real.exp_le_exp.mpr (by linarith)) hexp7)
-    have hrb_lin : (fR σ / fr1 σ) ^ n * ((2 * (n : ℝ) - 1) * fKA σ + fKB σ) ≤ 26 / 100 := by
-      have hp := le_trans (pow_le_pow_left₀ hrr_nn hrh n) (hpow_cap (868 / 1000) (by norm_num) (by
-        norm_num))
-      have hlin : (2 * (n : ℝ) - 1) * fKA σ + fKB σ ≤ (42 / 100 : ℝ) * (n : ℝ) + 31 / 100 := by
-        nlinarith only [hKA, hKB, h2n_nn, fKA_nonneg σ]
-      have h3 := mul_le_mul hp hlin (add_nonneg (mul_nonneg h2n_nn (fKA_nonneg σ)) (fKB_nonneg σ))
-        (Real.exp_pos _).le
-      have h4 := exp_mul_lin_anti (g := 1 - 868 / 1000) (a := 42 / 100) (b := 31 / 100) (S0 := 60)
-        (by norm_num) hnR (by norm_num)
-      have h5 : Real.exp (-(1 - 868 / 1000 : ℝ) * 60) ≤ 1 / 100 := le_trans (Real.exp_le_exp.mpr (by
-        norm_num)) hexp7
-      have h6 := mul_le_mul_of_nonneg_right h5 (by norm_num : (0 : ℝ) ≤ (42 / 100 : ℝ) * 60 + 31 /
-        100)
-      linarith
-    have heb : eB n σ ≤ 32 / 100 := by
-      have h := eB_le_cbox (by lia : 1 ≤ n) hA hQ hrh (by norm_num) (by norm_num) hJ12 hJ22 hJ24
-        hJ34 hJ44
-        (Rb := (2 * (n : ℝ) - 1) * (21 / 100 : ℝ) + 31 / 100)
-        (by simp only [hσ0, ↓reduceIte]; nlinarith only [hKA, hKB, hnR])
-      have hrb2 : (868 / 1000 : ℝ) ^ n * ((2 * (n : ℝ) - 1) * (21 / 100 : ℝ) + 31 / 100) ≤ 26 / 100
-        := by
-        have hp := hpow_cap (868 / 1000) (by norm_num) (by norm_num)
-        have h3 := mul_le_mul hp (by linarith : (2 * (n : ℝ) - 1) * (21 / 100 : ℝ) + 31 / 100 ≤ (42
-          / 100 : ℝ) * (n : ℝ) + 31 / 100)
-          (by linarith) (Real.exp_pos _).le
-        have h4 := exp_mul_lin_anti (g := 1 - 868 / 1000) (a := 42 / 100) (b := 31 / 100) (S0 := 60)
-          (by norm_num) hnR (by norm_num)
-        have h5 : Real.exp (-(1 - 868 / 1000 : ℝ) * 60) ≤ 1 / 100 := le_trans (Real.exp_le_exp.mpr
-          (by norm_num)) hexp7
-        have h6 := mul_le_mul_of_nonneg_right h5 (by norm_num : (0 : ℝ) ≤ (42 / 100 : ℝ) * 60 + 31 /
-          100)
-        linarith
-      norm_num at h hrb2 ⊢; linarith
-    have hed : eD n σ ≤ 45 / 100 := by
-      have h := eD_le_cbox_neg (N1 := 60) (by lia) hn hσ0 hA hQ hKA hKB hrl hrh hsl (by norm_num)
-        hcot hcl hch
-        (by norm_num) (by norm_num) (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55 hrb_lin hrpow
-      norm_num at h ⊢; linarith
-    exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb hed (by norm_num)
-  · by_cases hM2 : σ < 0
-    · rcases boxM2_bounds (le_of_not_ge hM1) hM2.le with ⟨hA, hQ, hKA, hKB, hrl, hrh, hsl, hcot,
-      hcl, hch⟩
-      have hrpow : (fR σ / fr1 σ) ^ n ≤ 1 / 100 := by
-        have hp := le_trans (pow_le_pow_left₀ hrr_nn hrh n) (hpow_cap (702 / 1000) (by norm_num) (by
-          norm_num))
-        exact le_trans hp (le_trans (Real.exp_le_exp.mpr (by linarith)) hexp7)
-      have hrb_lin : (fR σ / fr1 σ) ^ n * ((2 * (n : ℝ) - 1) * fKA σ + fKB σ) ≤ 37 / 100 := by
-        have hp := le_trans (pow_le_pow_left₀ hrr_nn hrh n) (hpow_cap (702 / 1000) (by norm_num) (by
-          norm_num))
-        have hlin : (2 * (n : ℝ) - 1) * fKA σ + fKB σ ≤ (60 / 100 : ℝ) * (n : ℝ) + 31 / 100 := by
-          nlinarith only [hKA, hKB, h2n_nn, fKA_nonneg σ]
-        have h3 := mul_le_mul hp hlin (add_nonneg (mul_nonneg h2n_nn (fKA_nonneg σ)) (fKB_nonneg σ))
-          (Real.exp_pos _).le
-        have h4 := exp_mul_lin_anti (g := 1 - 702 / 1000) (a := 60 / 100) (b := 31 / 100) (S0 := 60)
-          (by norm_num) hnR (by norm_num)
-        have h5 : Real.exp (-(1 - 702 / 1000 : ℝ) * 60) ≤ 1 / 100 := le_trans (Real.exp_le_exp.mpr
-          (by norm_num)) hexp7
-        have h6 := mul_le_mul_of_nonneg_right h5 (by norm_num : (0 : ℝ) ≤ (60 / 100 : ℝ) * 60 + 31 /
-          100)
-        linarith
-      have heb : eB n σ ≤ 45 / 100 := by
-        have h := eB_le_cbox (by lia : 1 ≤ n) hA hQ hrh (by norm_num) (by norm_num) hJ12 hJ22 hJ24
-          hJ34 hJ44
-          (Rb := (2 * (n : ℝ) - 1) * (30 / 100 : ℝ) + 31 / 100)
-          (by simp only [hM2, ↓reduceIte]; nlinarith only [hKA, hKB, hnR])
-        have hrb2 : (702 / 1000 : ℝ) ^ n * ((2 * (n : ℝ) - 1) * (30 / 100 : ℝ) + 31 / 100) ≤ 37 /
-          100 := by
-          have hp := hpow_cap (702 / 1000) (by norm_num) (by norm_num)
-          have h3 := mul_le_mul hp (by linarith : (2 * (n : ℝ) - 1) * (30 / 100 : ℝ) + 31 / 100 ≤
-            (60 / 100 : ℝ) * (n : ℝ) + 31 / 100)
-            (by linarith) (Real.exp_pos _).le
-          have h4 := exp_mul_lin_anti (g := 1 - 702 / 1000) (a := 60 / 100) (b := 31 / 100) (S0 :=
-            60) (by norm_num) hnR (by norm_num)
-          have h5 : Real.exp (-(1 - 702 / 1000 : ℝ) * 60) ≤ 1 / 100 := le_trans (Real.exp_le_exp.mpr
-            (by norm_num)) hexp7
-          have h6 := mul_le_mul_of_nonneg_right h5 (by norm_num : (0 : ℝ) ≤ (60 / 100 : ℝ) * 60 + 31
-            / 100)
-          linarith
-        norm_num at h hrb2 ⊢; linarith
-      have hed : eD n σ ≤ 35 / 100 := by
-        have h := eD_le_cbox_neg (N1 := 60) (by lia) hn hM2 hA hQ hKA hKB hrl hrh hsl (by norm_num)
-          hcot hcl hch
-          (by norm_num) (by norm_num) (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55 hrb_lin hrpow
-        norm_num at h ⊢; linarith
-      exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb hed (by
-        norm_num)
-    · have hσ0 : 0 ≤ σ := le_of_not_gt hM2
-      have hanr : (2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) ≤ 122 / 119 := by
-        rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
-      by_cases hM3 : σ ≤ 1
-      · rcases boxM3_bounds hσ0 hM3 with ⟨hA, hQ, hM0, _, hrh, hsl, hcot, hcl, hch⟩
-        have hrb : (fR σ / fr1 σ) ^ n * (fM0 σ / 2) ≤ 2 / 100 := by
-          have hp := le_trans (pow_le_pow_left₀ hrr_nn hrh n)
-            (le_trans (hpow_cap (750 / 1000) (by norm_num) (by norm_num)) (le_trans
-              (Real.exp_le_exp.mpr (by linarith)) hexp7))
-          have hm := mul_le_mul hp hM0 (div_nonneg (fM0_nonneg σ) (by norm_num)) (by norm_num)
-          norm_num at hm ⊢; linarith
-        have heb : eB n σ ≤ 10 / 100 := by
-          have h := eB_le_cbox (by lia : 1 ≤ n) hA hQ hrh (by norm_num) (by norm_num) hJ12 hJ22 hJ24
-            hJ34 hJ44
-            (Rb := 185 / 100) (by simp only [hM2, ↓reduceIte]; exact hM0)
-          have hp := le_trans (hpow_cap (750 / 1000) (by norm_num) (by norm_num)) (le_trans
-            (Real.exp_le_exp.mpr (by linarith)) hexp7)
-          norm_num at h hp ⊢; linarith
-        have hccan : max ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - min 0 (Real.cos
-          (fth σ)))
-            |Real.cos (fth σ)| ≤ 122 / 119 * (750 / 1000) + 40 / 100 := by
-          apply max_le
-          · have hm := mul_le_mul hanr hrh hrr_nn (by norm_num)
-            have hmin : -(40 / 100 : ℝ) ≤ min 0 (Real.cos (fth σ)) := le_min (by norm_num) hcl
-            linarith
-          · have : |Real.cos (fth σ)| ≤ 40 / 100 := abs_le.mpr ⟨by linarith, by linarith⟩
-            norm_num at this ⊢; linarith
-        have hed : eD n σ ≤ 15 / 100 := by
-          have h := eD_le_cbox_pos (N1 := 60) (by lia) hn hσ0 hA hQ hsl (by norm_num) hcot hccan
-            (by norm_num) (by norm_num) (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55 hrb
-          norm_num at h ⊢; linarith
-        exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb hed (by
-          norm_num)
-      · rcases boxM4_bounds (le_of_not_ge hM3) h2 with ⟨hA, hQ, hM0, _, hrh, hsl, hcot, hcl, hch⟩
-        have hrb : (fR σ / fr1 σ) ^ n * (fM0 σ / 2) ≤ 1 / 100 := by
-          have hp := le_trans (pow_le_pow_left₀ hrr_nn hrh n)
-            (le_trans (hpow_cap (878 / 1000) le_rfl (by norm_num)) (le_trans (Real.exp_le_exp.mpr
-              (by linarith)) hexp7))
-          have hm := mul_le_mul hp hM0 (div_nonneg (fM0_nonneg σ) (by norm_num)) (by norm_num)
-          norm_num at hm ⊢; linarith
-        have heb : eB n σ ≤ 10 / 100 := by
-          have h := eB_le_cbox (by lia : 1 ≤ n) hA hQ hrh (by norm_num) (by norm_num) hJ12 hJ22 hJ24
-            hJ34 hJ44
-            (Rb := 70 / 100) (by simp only [hM2, ↓reduceIte]; exact hM0)
-          have hp := le_trans (hpow_cap (878 / 1000) le_rfl (by norm_num)) (le_trans
-            (Real.exp_le_exp.mpr (by linarith)) hexp7)
-          norm_num at h hp ⊢; linarith
-        have hccan : max ((2 * (n : ℝ) + 2) / (2 * (n : ℝ) - 1) * (fR σ / fr1 σ) - min 0 (Real.cos
-          (fth σ)))
-            |Real.cos (fth σ)| ≤ 122 / 119 * (878 / 1000) + 44 / 100 := by
-          apply max_le
-          · have hm := mul_le_mul hanr hrh hrr_nn (by norm_num)
-            have hmin : -(44 / 100 : ℝ) ≤ min 0 (Real.cos (fth σ)) := le_min (by norm_num) hcl
-            linarith
-          · have : |Real.cos (fth σ)| ≤ 44 / 100 := abs_le.mpr ⟨by linarith, by linarith⟩
-            norm_num at this ⊢; linarith
-        have hed : eD n σ ≤ 15 / 100 := by
-          have h := eD_le_cbox_pos (N1 := 60) (by lia) hn hσ0 hA hQ hsl (by norm_num) hcot hccan
-            (by norm_num) (by norm_num) (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55 hrb
-          norm_num at h ⊢; linarith
-        exact sq_add_sq_lt_one_of_le (eB_nonneg (by lia) σ) (eD_nonneg (by lia) σ) heb hed (by
-          norm_num)
+    obtain ⟨hrpow, hrb⟩ := eB_sq_add_eD_sq_lt_one_cboxes_pow hn hrr_nn hrh (by norm_num)
+      (c := 21 / 100) (d := 31 / 100) (by norm_num) (by norm_num) hK0
+      (by linarith [mul_le_mul_of_nonneg_left hKA h2n_nn])
+    have heb := eB_le_cbox (by lia : 1 ≤ n) hA hQ le_rfl (by norm_num) (by norm_num) hJ12 hJ22
+      hJ24 hJ34 hJ44 le_rfl
+    have hed := eD_le_cbox_neg (N1 := 60) (by lia) hn hσ0 hA hQ hKA hKB hrl hrh hsl (by norm_num)
+      hcot hcl hch (by norm_num) (by norm_num) (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55
+      hrb hrpow
+    simp only [hσ0, ↓reduceIte] at heb
+    norm_num at heb hed hrb
+    exact hsq (by linarith : eB n σ ≤ 32 / 100) (by linarith : eD n σ ≤ 45 / 100)
+      (by norm_num)
+  by_cases hM2 : σ < 0
+  · rcases boxM2_bounds (le_of_not_ge hM1) hM2.le with
+      ⟨hA, hQ, hKA, hKB, hrl, hrh, hsl, hcot, hcl, hch⟩
+    obtain ⟨hrpow, hrb⟩ := eB_sq_add_eD_sq_lt_one_cboxes_pow hn hrr_nn hrh (by norm_num)
+      (c := 30 / 100) (d := 31 / 100) (by norm_num) (by norm_num) hK0
+      (by linarith [mul_le_mul_of_nonneg_left hKA h2n_nn])
+    have heb := eB_le_cbox (by lia : 1 ≤ n) hA hQ le_rfl (by norm_num) (by norm_num) hJ12 hJ22
+      hJ24 hJ34 hJ44 le_rfl
+    have hed := eD_le_cbox_neg (N1 := 60) (by lia) hn hM2 hA hQ hKA hKB hrl hrh hsl (by norm_num)
+      hcot hcl hch (by norm_num) (by norm_num) (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55
+      hrb hrpow
+    simp only [hM2, ↓reduceIte] at heb
+    norm_num at heb hed hrb
+    exact hsq (by linarith : eB n σ ≤ 45 / 100) (by linarith : eD n σ ≤ 35 / 100)
+      (by norm_num)
+  have hσ0 : 0 ≤ σ := le_of_not_gt hM2
+  by_cases hM3 : σ ≤ 1
+  · rcases boxM3_bounds hσ0 hM3 with ⟨hA, hQ, hM0, _, hrh, hsl, hcot, hcl, hch⟩
+    obtain ⟨-, hrb⟩ := eB_sq_add_eD_sq_lt_one_cboxes_pow hn hrr_nn hrh (by norm_num)
+      (c := 0) le_rfl (by norm_num) (div_nonneg (fM0_nonneg σ) (by norm_num))
+      (by linarith : fM0 σ / 2 ≤ 2 * 0 * n + 185 / 100)
+    have heb := eB_le_cbox (by lia : 1 ≤ n) hA hQ le_rfl (by norm_num) (by norm_num) hJ12 hJ22
+      hJ24 hJ34 hJ44 le_rfl
+    have hed := eD_le_cbox_pos (N1 := 60) (by lia) hn hσ0 hA hQ hsl (by norm_num) hcot
+      (eB_sq_add_eD_sq_lt_one_cboxes_ccan hn hrh hcl (by linarith)) (by norm_num) (by norm_num)
+      (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55 hrb
+    simp only [hM2, ↓reduceIte] at heb
+    norm_num at heb hed hrb
+    exact hsq (by linarith : eB n σ ≤ 10 / 100) (by linarith : eD n σ ≤ 15 / 100)
+      (by norm_num)
+  rcases boxM4_bounds (le_of_not_ge hM3) h2 with ⟨hA, hQ, hM0, _, hrh, hsl, hcot, hcl, hch⟩
+  obtain ⟨-, hrb⟩ := eB_sq_add_eD_sq_lt_one_cboxes_pow hn hrr_nn hrh le_rfl
+    (c := 0) le_rfl (by norm_num) (div_nonneg (fM0_nonneg σ) (by norm_num))
+    (by linarith : fM0 σ / 2 ≤ 2 * 0 * n + 70 / 100)
+  have heb := eB_le_cbox (by lia : 1 ≤ n) hA hQ le_rfl (by norm_num) (by norm_num) hJ12 hJ22
+    hJ24 hJ34 hJ44 le_rfl
+  have hed := eD_le_cbox_pos (N1 := 60) (by lia) hn hσ0 hA hQ hsl (by norm_num) hcot
+    (eB_sq_add_eD_sq_lt_one_cboxes_ccan hn hrh hcl (by linarith)) (by norm_num) (by norm_num)
+    (by norm_num) hJ12 hJ23 hJ24 hJ33 hJ34 hJ44 hJ55 hrb
+  simp only [hM2, ↓reduceIte] at heb
+  norm_num at heb hed hrb
+  exact hsq (by linarith : eB n σ ≤ 10 / 100) (by linarith : eD n σ ≤ 15 / 100)
+    (by norm_num)
 
 /-- Regime R closure `(eB n σ)² + (eD n σ)² < 1` on `σ ≥ 2` with `fPhi n σ ≤ (deg132 n - 3/10) π`
 (`n ≥ 60`). -/
