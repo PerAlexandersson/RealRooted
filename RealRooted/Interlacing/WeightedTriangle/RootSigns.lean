@@ -27,6 +27,7 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.List.OfFn
 public import RealRooted.SimpleRoots
+public import RealRooted.Interlacing.WeightedTriangle.Basic
 import RealRooted.SimpleRoots.NegativeRootSigns
 import Mathlib.Algebra.Polynomial.Splits
 import Mathlib.Topology.Algebra.Polynomial
@@ -48,6 +49,11 @@ root sequences give `StrictInterl` (`strictInterl_of_ordered_roots_succ`,
 This sign calculus replaces the explicit factorizations, sign lemmas and root-uniqueness lemmas
 of Khaled Abdelli's formalization (MIT license), 1khvled/symcat-open-problems @ 4c14afa, in the
 port of his weighted-triangle interlacing theorem.
+
+The last section states, for an arbitrary row index `m`, the parts of steps (1), (3) and (4)
+of Abdelli's four-step induction on the rows of `weightedTriangle a b u c w` that only use
+`a m, u m, w m k > 0` and `c m ≥ 0`; they are shared by the positive-box and Eulerian-edge
+regimes.
 -/
 
 public section
@@ -447,5 +453,201 @@ theorem neg_of_between (L : RootChain n R) {U : ℕ → ℝ}
   · exact hUn
 
 end RootChain
+
+/-! ### Shared steps of the weighted-triangle induction -/
+
+variable {a b u c : ℕ → ℝ} {w : ℕ → ℕ → ℝ}
+
+/-- Step 1: the roots of column `0` of row `m + 1` strictly interlace the listed roots of
+column `0` of a root chain, given the signs of `p (m+1) 0` at those roots. -/
+theorem exists_roots_column_zero_interlacing_of_rootChain (ha : ∀ m, 0 < a m) {n m : ℕ}
+    {R : ℕ → ℕ → ℝ} (L : RootChain n R)
+    (hdeg : (weightedTriangle a b u c w (m + 1) 0).natDegree = n + 2)
+    (hlc : 0 < (weightedTriangle a b u c w (m + 1) 0).leadingCoeff)
+    (hroot_sign : ∀ i ≤ n,
+      0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w (m + 1) 0).eval (R 0 i)) :
+    ∃ U : ℕ → ℝ, (∀ t < n + 2, (weightedTriangle a b u c w (m + 1) 0).IsRoot (U t)) ∧
+      (∀ i ≤ n, U i < R 0 i ∧ R 0 i < U (i + 1)) ∧ U (n + 1) < 0 := by
+  set P := weightedTriangle a b u c w (m + 1) 0 with hP
+  obtain ⟨L0, hL0, hL0sign⟩ := exists_neg_eval_sign_of_leadingCoeff hlc (R 0 0)
+  rw [hdeg] at hL0sign
+  let x : ℕ → ℝ := fun t => if t = 0 then L0 else if t ≤ n + 1 then R 0 (t - 1) else 0
+  have hx0 : x 0 = L0 := by simp [x]
+  have hxmid : ∀ t, t ≠ 0 → t ≤ n + 1 → x t = R 0 (t - 1) := fun t h0 h1 => by
+    simp only [x, h0, h1, ↓reduceIte]
+  have hxlast : x (n + 2) = 0 := by simp [x]
+  obtain ⟨U, hU⟩ := exists_isRoot_between_of_alternating (f := P) (N := n + 2) (e := n + 2)
+    (x := x) le_rfl
+    (by
+      intro t ht
+      rcases Nat.eq_zero_or_pos t with rfl | ht0
+      · rwa [hx0, hxmid 1 one_ne_zero (by lia)]
+      rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | rfl
+      · rw [hxmid t ht0.ne' (by lia), hxmid (t + 1) (by lia) (by lia)]
+        exact L.mono 0 (by lia) (by lia) (by lia)
+      · rw [hxmid (n + 1) (by lia) le_rfl, hxlast]
+        simpa using L.last_neg)
+    (by
+      intro t ht
+      rcases Nat.eq_zero_or_pos t with rfl | ht0
+      · rwa [hx0]
+      rcases lt_or_eq_of_le ht with ht' | rfl
+      · rw [hxmid t ht0.ne' (by lia), show n + 2 - t = n + 1 - (t - 1) by lia]
+        exact hroot_sign (t - 1) (by lia)
+      · rw [hxlast, Nat.sub_self, pow_zero, one_mul, ← coeff_zero_eq_eval_zero]
+        exact coeff_zero_weightedTriangle_zero_pos ha (by lia))
+  refine ⟨U, fun t ht => (hU t ht).2.2, fun i hi => ⟨?_, ?_⟩, ?_⟩
+  · have h := (hU i (by lia)).2.1
+    rwa [hxmid (i + 1) (by lia) (by lia), Nat.add_sub_cancel] at h
+  · have h := (hU (i + 1) (by lia)).1
+    rwa [hxmid (i + 1) (by lia) (by lia), Nat.add_sub_cancel] at h
+  · have h := (hU (n + 1) (by lia)).2.1
+    rwa [hxlast] at h
+
+/-- Step 3, signs: the sign of column `k ≠ 0` of row `m + 1` at a negative root `x` of
+column `k` of row `m`, given the signs of the other columns of row `m` at `x`. -/
+theorem zero_lt_neg_one_pow_mul_eval_succ_of_isRoot (hu : ∀ m, 0 < u m)
+    (hc : ∀ m, 0 ≤ c m) (hw : ∀ m k, 0 < w m k) {m n i k : ℕ} (hk0 : k ≠ 0) (hkm : k < m)
+    (hi : i < n) {x : ℝ} (hx : x < 0) (hroot : (weightedTriangle a b u c w m k).IsRoot x)
+    (hleft : ∀ k', k' < k →
+      0 < (-1 : ℝ) ^ (n - i) * (weightedTriangle a b u c w m k').eval x)
+    (hright : ∀ k', k < k' → k' < m →
+      0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w m k').eval x) :
+    0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w (m + 1) k).eval x := by
+  have h1 : 0 < u m * ((-1 : ℝ) ^ (n - i) * (weightedTriangle a b u c w m 0).eval x) :=
+    mul_pos (hu _) (hleft 0 (by lia))
+  have h2 : 0 ≤ c m * ((-1 : ℝ) ^ (n - i) * ∑ k' ∈ Ico 1 k,
+      w m k' * (weightedTriangle a b u c w m k').eval x) := by
+    refine mul_nonneg (hc _) ?_
+    rw [mul_sum]
+    refine sum_nonneg fun k' hk' => ?_
+    rw [mul_left_comm]
+    exact mul_nonneg (hw _ _).le (hleft k' (mem_Ico.mp hk').2).le
+  have h3 : 0 ≤ (-1 : ℝ) ^ (n - i) * -1 * ∑ k' ∈ Ico k m,
+      w m k' * (weightedTriangle a b u c w m k').eval x := by
+    rw [← pow_succ, show n - i + 1 = n + 1 - i by lia, mul_sum]
+    refine sum_nonneg fun k' hk' => ?_
+    rcases eq_or_lt_of_le (mem_Ico.mp hk').1 with rfl | hlt
+    · rw [hroot.eq_zero, mul_zero, mul_zero]
+    · rw [mul_left_comm]
+      exact mul_nonneg (hw _ _).le (hright k' hlt (mem_Ico.mp hk').2).le
+  have h4 := mul_pos (neg_pos.mpr hx) (add_pos_of_pos_of_nonneg h1 h2)
+  rw [weightedTriangle_succ_of_le hk0 hkm.le]
+  simp only [eval_add, eval_mul, eval_X, eval_C, eval_finsetSum]
+  rw [show n + 1 - i = n - i + 1 by lia, pow_succ]
+  linarith
+
+/-- Step 3: the negative roots of column `k ≠ 0` of row `m + 1` strictly interlace the listed
+roots of column `k` of a root chain, given the signs of `p (m+1) k` at those roots. -/
+theorem exists_isNegRoots_interlacing_of_rootChain (ha : ∀ m, 0 < a m) (hu : ∀ m, 0 < u m)
+    (hw : ∀ m k, 0 < w m k) {n m k : ℕ} {R : ℕ → ℕ → ℝ} (L : RootChain n R) (hk0 : k ≠ 0)
+    (hk : k ≤ n + 1) (hkm : k < m + 1)
+    (hdeg : (weightedTriangle a b u c w (m + 1) k).natDegree = n + 2)
+    (hlc : 0 < (weightedTriangle a b u c w (m + 1) k).leadingCoeff)
+    (hlast : 0 < n → R k (n - 1) < R 0 n)
+    (hsign : ∀ i < n,
+      0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w (m + 1) k).eval (R k i)) :
+    ∃ W : ℕ → ℝ, IsNegRoots (weightedTriangle a b u c w (m + 1) k) n W ∧
+      ∀ i < n, W i < R k i ∧ R k i < W (i + 1) := by
+  set P := weightedTriangle a b u c w (m + 1) k with hP
+  obtain ⟨ε, hεB, hε0, hεP⟩ := exists_eval_neg_of_coeff_zero_of_coeff_one_pos
+    (coeff_zero_weightedTriangle_of_ne_zero hk0)
+    (coeff_one_weightedTriangle_pos ha hu (fun m k => (hw m k).le) hk0 hkm) L.last_neg
+  obtain ⟨L0, hL0, hL0sign⟩ := exists_neg_eval_sign_of_leadingCoeff hlc (R 0 0)
+  rw [hdeg] at hL0sign
+  let x : ℕ → ℝ := fun t => if t = 0 then L0 else if t ≤ n then R k (t - 1) else ε
+  have hx0 : x 0 = L0 := by simp [x]
+  have hxmid : ∀ t, t ≠ 0 → t ≤ n → x t = R k (t - 1) := fun t h0 h1 => by
+    simp only [x, h0, h1, ↓reduceIte]
+  have hxlast : x (n + 1) = ε := by simp [x]
+  have hL0ε : L0 < ε :=
+    hL0.trans_le ((L.mono_le (k := 0) (by lia) (Nat.zero_le n) le_rfl).trans hεB.le)
+  obtain ⟨W, hW⟩ := exists_isRoot_between_of_alternating (f := P) (N := n + 1) (e := n + 2)
+    (x := x) (by lia)
+    (by
+      intro t ht
+      rcases Nat.eq_zero_or_pos t with rfl | ht0
+      · rcases Nat.eq_zero_or_pos n with hn | hn
+        · rwa [hx0, show (0 : ℕ) + 1 = n + 1 by lia, hxlast]
+        · rw [hx0, hxmid 1 one_ne_zero (by lia)]
+          exact hL0.trans_le (L.le_of_le (Nat.zero_le k) hk (Nat.zero_le n))
+      rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | hteq
+      · rw [hxmid t ht0.ne' (by lia), hxmid (t + 1) (by lia) (by lia)]
+        exact L.mono k hk (by lia) (by lia)
+      · rw [hteq, hxmid n (by lia) le_rfl, hxlast]
+        exact (hlast (by lia)).trans hεB)
+    (by
+      intro t ht
+      rcases Nat.eq_zero_or_pos t with rfl | ht0
+      · rwa [hx0]
+      rcases lt_or_eq_of_le ht with ht' | rfl
+      · rw [hxmid t ht0.ne' (by lia), show n + 2 - t = n + 1 - (t - 1) by lia]
+        exact hsign (t - 1) (by lia)
+      · rw [hxlast, show n + 2 - (n + 1) = 1 by lia, pow_one]
+        linarith)
+  refine ⟨W, isNegRoots_of_between hW (by rw [hxlast]; exact hε0.le), fun i hi => ⟨?_, ?_⟩⟩
+  · have h := (hW i (by lia)).2.1
+    rwa [hxmid (i + 1) (by lia) (by lia), Nat.add_sub_cancel] at h
+  · have h := (hW (i + 1) (by lia)).1
+    rwa [hxmid (i + 1) (by lia) (by lia), Nat.add_sub_cancel] at h
+
+/-- Step 4: the negative roots of column `k + 1` of row `m + 1` lie right of those of
+column `k`, given the signs of column `k` of row `m` at the latter. -/
+theorem exists_isNegRoots_succ_column (ha : ∀ m, 0 < a m) (hu : ∀ m, 0 < u m)
+    (hc : ∀ m, 0 ≤ c m) (hw : ∀ m k, 0 < w m k) {n m k : ℕ} (hk0 : k ≠ 0) (hkm : k < m)
+    {W : ℕ → ℝ} (hW : IsNegRoots (weightedTriangle a b u c w (m + 1) k) n W)
+    (hsk : ∀ i ≤ n,
+      0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w m k).eval (W i)) :
+    ∃ Y : ℕ → ℝ, IsNegRoots (weightedTriangle a b u c w (m + 1) (k + 1)) n Y ∧
+      ∀ i < n + 1, W i < Y i := by
+  set Q := weightedTriangle a b u c w (m + 1) (k + 1) with hQ
+  have hWle : ∀ ⦃i j⦄, i ≤ j → j ≤ n → W i ≤ W j := fun i j hij hj => by
+    rcases eq_or_lt_of_le hij with rfl | h
+    · exact le_rfl
+    · exact (hW.mono h (by lia)).le
+  have hQsign : ∀ i ≤ n, 0 < (-1 : ℝ) ^ (n + 2 - i) * Q.eval (W i) := by
+    intro i hi
+    have hsub := congrArg (eval (W i)) (weightedTriangle_sub_succ (a := a) (b := b) (u := u)
+      (c := c) (w := w) (m := m) (j := k) hk0 hkm)
+    simp only [eval_sub, eval_mul, eval_C, eval_X, eval_one] at hsub
+    rw [(hW.root i (by lia)).eq_zero] at hsub
+    have hWneg : W i < 0 := (hWle hi le_rfl).trans_lt hW.last_neg
+    have hcw : c m * W i ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (hc _) hWneg.le
+    have hfac : 0 < (1 - c m * W i) * w m k :=
+      mul_pos (by linarith) (hw _ _)
+    rw [show n + 2 - i = n + 1 - i + 1 by lia, pow_succ]
+    have hev : Q.eval (W i) = -((1 - c m * W i) * w m k *
+        (weightedTriangle a b u c w m k).eval (W i)) := by linarith
+    rw [hev]
+    calc 0 < (1 - c m * W i) * w m k *
+          ((-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w m k).eval (W i)) :=
+          mul_pos hfac (hsk i hi)
+      _ = _ := by ring
+  obtain ⟨ε, hεB, hε0, hεQ⟩ := exists_eval_neg_of_coeff_zero_of_coeff_one_pos
+    (coeff_zero_weightedTriangle_of_ne_zero (j := k + 1) (by lia))
+    (coeff_one_weightedTriangle_pos ha hu (fun m k => (hw m k).le)
+      (j := k + 1) (m := m + 1) (by lia) (by lia)) hW.last_neg
+  let x : ℕ → ℝ := fun t => if t ≤ n then W t else ε
+  have hxmid : ∀ t ≤ n, x t = W t := fun t ht => by simp only [x, ht, ↓reduceIte]
+  have hxlast : x (n + 1) = ε := by simp [x]
+  obtain ⟨Y, hY⟩ := exists_isRoot_between_of_alternating (f := Q) (N := n + 1) (e := n + 2)
+    (x := x) (by lia)
+    (by
+      intro t ht
+      rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | hteq
+      · rw [hxmid t (by lia), hxmid (t + 1) (by lia)]
+        exact hW.mono (Nat.lt_succ_self t) (by lia)
+      · rw [hteq, hxmid n le_rfl, hxlast]
+        exact hεB)
+    (by
+      intro t ht
+      rcases lt_or_eq_of_le ht with ht' | rfl
+      · rw [hxmid t (by lia)]
+        exact hQsign t (by lia)
+      · rw [hxlast, show n + 2 - (n + 1) = 1 by lia, pow_one]
+        linarith)
+  refine ⟨Y, isNegRoots_of_between hY (by rw [hxlast]; exact hε0.le), fun i hi => ?_⟩
+  have h := (hY i hi).1
+  rwa [hxmid i (by lia)] at h
 
 end RealRooted.WeightedTriangle

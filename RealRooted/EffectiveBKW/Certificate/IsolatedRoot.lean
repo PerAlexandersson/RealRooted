@@ -8,6 +8,7 @@ import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 
 /-!
 # Rational isolating intervals
@@ -98,12 +99,9 @@ theorem IsolatedRoot.check_sound {c : IsolatedRoot} (h : c.check = true) :
     rcases mul_neg_iff.mp hsreal with ⟨ha, hb⟩ | ⟨ha, hb⟩
     · exact hb
     · exact (not_lt_of_gt hf ha).elim
-  have hab := (QNum.lt_sound hlo hhi hlt).le
-  have hex : ∃ y ∈ Ioo c.lo.val c.hi.val, c.p.eval y = 0 := by
-    rcases mul_neg_iff.mp hs' with ⟨ha, hb⟩ | ⟨ha, hb⟩
-    · exact intermediate_value_Ioo' hab c.p.polynomial.continuous.continuousOn ⟨hb, ha⟩
-    · exact intermediate_value_Ioo hab c.p.polynomial.continuous.continuousOn ⟨ha, hb⟩
-  obtain ⟨y, hy, he⟩ := hex
+  obtain ⟨y, hy, (he : c.p.eval y = 0)⟩ :=
+    Polynomial.exists_isRoot_Ioo_of_eval_mul_neg (p := c.p.polynomial)
+      (QNum.lt_sound hlo hhi hlt) hs'
   refine ⟨y, ⟨hy, he⟩, ?_⟩
   intro z hz
   apply (IntPoly.strictMonoOn_of_posOn_derivative hd).injOn
