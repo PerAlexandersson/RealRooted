@@ -416,153 +416,27 @@ theorem avoidsPat132_glue132_iff {n : ℕ} (k : Fin (n + 1)) (σ : Equiv.Perm (F
             have hτc := (τ ⟨c.val - (k.val + 1), by lia⟩).isLt
             lia
 
+private theorem bdes_glue132_card {m : ℕ} (σ : Equiv.Perm (Fin m)) :
+    bdes σ = ((Finset.range m).filter fun j =>
+      if h : j + 1 < m then (σ ⟨j + 1, h⟩).val + 1 < (σ ⟨j, by lia⟩).val else False).card := by
+  rw [bdes_eq_card_range]
+  rcases m with _ | m
+  · simp
+  · rw [Finset.range_add_one, Finset.filter_insert]; simp
+
 theorem bdes_glue132 {n : ℕ} (k : Fin (n + 1)) (σ : Equiv.Perm (Fin k.val))
     (τ : Equiv.Perm (Fin (n - k.val))) :
     bdes (glue132 n k σ τ) = bdes σ + bdes τ +
       if hk : k.val < n then
         if (τ ⟨0, by lia⟩).val + 1 < n then 1 else 0
       else 0 := by
-  let π := glue132 n k σ τ
-  rw [bdes_eq_card_range π, bdes_eq_card_range σ, bdes_eq_card_range τ]
-  simp only [Nat.add_sub_cancel]
-  let S := (Finset.range n).filter fun j =>
-    if h : j + 1 < n + 1 then (π ⟨j + 1, h⟩).val + 1 < (π ⟨j, by lia⟩).val else False
-  let SL := S.filter (fun j => j + 1 < k.val)
-  let SM := S.filter (fun j => j = k.val)
-  let SR := S.filter (fun j => k.val < j)
-  have hpart : S = SL ∪ (SM ∪ SR) := by
-    ext j
-    simp only [SL, SM, SR, Finset.mem_union, Finset.mem_filter]
-    constructor
-    · intro hj
-      by_cases h1 : j + 1 < k.val
-      · exact Or.inl ⟨hj, h1⟩
-      · by_cases h2 : j = k.val
-        · exact Or.inr (Or.inl ⟨hj, h2⟩)
-        · by_cases h3 : k.val < j
-          · exact Or.inr (Or.inr ⟨hj, h3⟩)
-          · exfalso
-            have hj1 : j + 1 = k.val := by lia
-            simp only [S, Finset.mem_filter, Finset.mem_range] at hj
-            rcases hj with ⟨hjn, hbd⟩
-            have hlt1 : j + 1 < n + 1 := by lia
-            simp only [hlt1, ↓reduceDIte] at hbd
-            have heq : (⟨j + 1, hlt1⟩ : Fin (n + 1)) = k := Fin.ext hj1
-            have hltj : j < k.val := by lia
-            rw [heq, glue132_apply_eq, glue132_apply_lt _ _ _ ⟨j, by lia⟩ hltj] at hbd
-            have := (σ ⟨j, hltj⟩).isLt
-            simp at hbd; lia
-    · rintro (⟨hj, _⟩ | ⟨hj, _⟩ | ⟨hj, _⟩) <;> exact hj
-  have hd1 : Disjoint SL (SM ∪ SR) := by
-    rw [Finset.disjoint_left]; intro j hjL hjMR
-    simp only [SL, SM, SR, Finset.mem_union, Finset.mem_filter] at hjL hjMR
-    rcases hjMR with ⟨_, h⟩ | ⟨_, h⟩ <;> lia
-  have hd2 : Disjoint SM SR := by
-    rw [Finset.disjoint_left]; intro j hjM hjR
-    simp only [SM, SR, Finset.mem_filter] at hjM hjR; lia
-  change S.card = _
-  rw [hpart, Finset.card_union_of_disjoint hd1, Finset.card_union_of_disjoint hd2]
-  have hSL : SL.card = ((Finset.range (k.val - 1)).filter fun j =>
-      if h : j + 1 < k.val then (σ ⟨j + 1, h⟩).val + 1 < (σ ⟨j, by lia⟩).val else False).card := by
-    refine Finset.card_bij (fun j _ => j) ?_ (fun _ _ _ _ h => h) ?_
-    · intro j hj
-      simp only [SL, S, Finset.mem_filter, Finset.mem_range] at hj ⊢
-      rcases hj with ⟨⟨hjn, hbd⟩, hjk⟩
-      refine ⟨by lia, ?_⟩
-      have h1 : j + 1 < n + 1 := by lia
-      simp only [h1, ↓reduceDIte] at hbd
-      simp only [hjk, ↓reduceDIte]
-      rw [glue132_apply_lt k σ τ ⟨j + 1, h1⟩ hjk,
-          glue132_apply_lt k σ τ ⟨j, by lia⟩ (by dsimp; lia)] at hbd
-      dsimp only at hbd; lia
-    · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_range] at hj
-      have hjk : j + 1 < k.val := by lia
-      refine ⟨j, ?_, rfl⟩
-      simp only [SL, S, Finset.mem_filter, Finset.mem_range]
-      have h1 : j + 1 < n + 1 := by lia
-      have hbd := hj.2
-      simp only [hjk, ↓reduceDIte] at hbd
-      simp only [h1, ↓reduceDIte]
-      refine ⟨⟨by lia, ?_⟩, hjk⟩
-      rw [glue132_apply_lt k σ τ ⟨j + 1, h1⟩ hjk,
-          glue132_apply_lt k σ τ ⟨j, by lia⟩ (by dsimp; lia)]
-      dsimp only; lia
-  have hSR : SR.card = ((Finset.range (n - k.val - 1)).filter fun j =>
-      if h : j + 1 < n - k.val then (τ ⟨j + 1, h⟩).val + 1 < (τ ⟨j, by lia⟩).val else False).card :=
-        by
-    refine Finset.card_bij (fun j _ => j - (k.val + 1)) ?_ ?_ ?_
-    · intro j hj
-      simp only [SR, S, Finset.mem_filter, Finset.mem_range] at hj ⊢
-      rcases hj with ⟨⟨hjn, hbd⟩, hkj⟩
-      have h1 : j + 1 < n + 1 := by lia
-      have h2 : j - (k.val + 1) + 1 < n - k.val := by lia
-      simp only [h1, ↓reduceDIte] at hbd
-      simp only [h2, ↓reduceDIte]
-      refine ⟨by lia, ?_⟩
-      rw [glue132_apply_gt k σ τ ⟨j + 1, h1⟩ (by dsimp; lia),
-          glue132_apply_gt k σ τ ⟨j, by lia⟩ hkj] at hbd
-      have e1 : (⟨j + 1 - (k.val + 1), by lia⟩ : Fin (n - k.val)) =
-          ⟨j - (k.val + 1) + 1, h2⟩ := by ext; dsimp; lia
-      rwa [e1] at hbd
-    · intro a ha b hb hab
-      simp only [SR, Finset.mem_filter] at ha hb; lia
-    · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_range] at hj
-      refine ⟨k.val + 1 + j, ?_, by lia⟩
-      simp only [SR, S, Finset.mem_filter, Finset.mem_range]
-      have h1 : k.val + 1 + j + 1 < n + 1 := by lia
-      have h2 : j + 1 < n - k.val := by lia
-      have hbd := hj.2
-      simp only [h2, ↓reduceDIte] at hbd
-      simp only [h1, ↓reduceDIte]
-      refine ⟨⟨by lia, ?_⟩, by lia⟩
-      rw [glue132_apply_gt k σ τ ⟨k.val + 1 + j + 1, h1⟩ (by dsimp; lia),
-          glue132_apply_gt k σ τ ⟨k.val + 1 + j, by lia⟩ (by dsimp; lia)]
-      have e1 : (⟨k.val + 1 + j + 1 - (k.val + 1), by lia⟩ : Fin (n - k.val)) =
-          ⟨j + 1, h2⟩ := by ext; dsimp; lia
-      have e2 : (⟨k.val + 1 + j - (k.val + 1), by lia⟩ : Fin (n - k.val)) =
-          ⟨j, by lia⟩ := by ext; dsimp; lia
-      rwa [e1, e2]
-  have hSM : SM.card = if hk : k.val < n then
-      if (τ ⟨0, by lia⟩).val + 1 < n then 1 else 0 else 0 := by
-    split_ifs with hk hbd
-    · have hSM_eq : SM = {k.val} := by
-        ext j
-        simp only [SM, S, Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
-        constructor
-        · rintro ⟨_, rfl⟩; rfl
-        · rintro rfl
-          refine ⟨⟨hk, ?_⟩, rfl⟩
-          have h1 : k.val + 1 < n + 1 := by lia
-          simp only [h1, ↓reduceDIte]
-          have heq : (⟨k.val, by lia⟩ : Fin (n + 1)) = k := Fin.ext rfl
-          rw [heq, glue132_apply_eq, glue132_apply_gt k σ τ ⟨k.val + 1, h1⟩ (by dsimp; lia),
-            Fin.val_last]
-          have e0 : (⟨k.val + 1 - (k.val + 1), by lia⟩ : Fin (n - k.val)) =
-              ⟨0, by lia⟩ := by ext; simp
-          rwa [e0]
-      rw [hSM_eq, Finset.card_singleton]
-    · have hSM_eq : SM = ∅ := by
-        ext j
-        simp only [SM, S, Finset.mem_filter, Finset.mem_range, Finset.notMem_empty, iff_false]
-        rintro ⟨⟨_, hjbd⟩, rfl⟩
-        have h1 : k.val + 1 < n + 1 := by lia
-        simp only [h1, ↓reduceDIte] at hjbd
-        have heq : (⟨k.val, by lia⟩ : Fin (n + 1)) = k := Fin.ext rfl
-        rw [heq, glue132_apply_eq, glue132_apply_gt k σ τ ⟨k.val + 1, h1⟩ (by dsimp; lia),
-          Fin.val_last] at hjbd
-        have e0 : (⟨k.val + 1 - (k.val + 1), by lia⟩ : Fin (n - k.val)) =
-            ⟨0, by lia⟩ := by ext; simp
-        rw [e0] at hjbd
-        exact hbd hjbd
-      rw [hSM_eq, Finset.card_empty]
-    · have hSM_eq : SM = ∅ := by
-        ext j; simp only [SM, S, Finset.mem_filter, Finset.mem_range, Finset.notMem_empty,
-          iff_false]
-        rintro ⟨⟨hjn, _⟩, rfl⟩; exact hk hjn
-      rw [hSM_eq, Finset.card_empty]
-  rw [hSL, hSR, hSM]; ring
+  simp only [bdes_glue132_card, Finset.card_filter]
+  rw [show Finset.range (n + 1) = Finset.range (k.val + (n - k.val + 1)) by congr 1; lia,
+    Finset.sum_range_add, Finset.sum_range_succ', add_assoc (Finset.sum _ _)]
+  refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun j hj => ?_)
+    (congrArg₂ (· + ·) (Finset.sum_congr rfl fun j hj => ?_) ?_) <;>
+  simp only [Finset.mem_range, glue132, Equiv.coe_fn_mk] at * <;> split_ifs <;>
+  simp_all [Nat.add_sub_add_left] <;> lia
 
 theorem glue132_pos_max {n : ℕ} (k : Fin (n + 1)) (σ : Equiv.Perm (Fin k.val))
     (τ : Equiv.Perm (Fin (n - k.val))) :
