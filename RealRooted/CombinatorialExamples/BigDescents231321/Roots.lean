@@ -26,6 +26,7 @@ module
 import RealRooted.Bezoutian.RootEvaluation
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import RealRooted.CombinatorialExamples.BigDescents132.Enumeration
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Roots for big-descents polynomials
