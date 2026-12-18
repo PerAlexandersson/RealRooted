@@ -207,80 +207,22 @@ theorem specializeRight_zero_applyMonomialDifferential_indicator_monomial
           (Finsupp.indicator a (fun _ _ => 1)) c
       else 0 := by
   classical
-  let eLeft : sigma ↪ Sum sigma tau := ⟨Sum.inl, Sum.inl_injective⟩
-  let eRight : tau ↪ Sum sigma tau := ⟨Sum.inr, Sum.inr_injective⟩
-  change specializeRight (fun _ : tau => 0)
-      (applyMonomialDifferential
-        (Finsupp.indicator
-          ((Finset.univ \ a).map eLeft ∪ m.map eRight) (fun _ _ => 1))
-        (MvPolynomial.monomial
-          (Finsupp.indicator
-            (Finset.univ.map eLeft ∪ n.map eRight) (fun _ _ => 1)) c)) = _
-  have hsubset :
-      (Finset.univ \ a).map eLeft ∪ m.map eRight ⊆
-          Finset.univ.map eLeft ∪ n.map eRight ↔
-        m ⊆ n := by
-    constructor
-    · intro h j hj
-      have hj' : eRight j ∈ Finset.univ.map eLeft ∪ n.map eRight :=
-        h (by simp [eLeft, eRight, hj])
-      simpa [eLeft, eRight] using hj'
-    · intro h x hx
-      cases x with
-      | inl i => simp [eLeft, eRight]
-      | inr j =>
-          have hj : j ∈ m := by simpa [eLeft, eRight] using hx
-          simpa [eLeft, eRight] using h hj
-  have hsdiff :
-      (Finset.univ.map eLeft ∪ n.map eRight) \
-          ((Finset.univ \ a).map eLeft ∪ m.map eRight) =
-        a.map eLeft ∪ (n \ m).map eRight := by
-    ext x
-    cases x <;> simp [eLeft, eRight]
-  have hindicator :
-      Finsupp.indicator (a.map eLeft ∪ (n \ m).map eRight)
-          (fun _ _ => 1) =
-        (Finsupp.indicator a (fun _ _ => 1)).mapDomain Sum.inl +
-          (Finsupp.indicator (n \ m) (fun _ _ => 1)).mapDomain Sum.inr := by
-    ext x
-    cases x with
-    | inl i =>
-        simp only [Finsupp.add_apply]
-        rw [Finsupp.mapDomain_apply_of_injective Sum.inl_injective]
-        rw [Finsupp.mapDomain_of_notMem_range _ _ (by simp)]
-        simp [eLeft, eRight]
-    | inr j =>
-        simp only [Finsupp.add_apply]
-        rw [Finsupp.mapDomain_of_notMem_range _ _ (by simp)]
-        rw [Finsupp.mapDomain_apply_of_injective Sum.inr_injective]
-        simp [eLeft, eRight]
-  rw [applyMonomialDifferential_indicator_monomial]
-  by_cases hmn : m = n
-  · subst n
-    rw [ite_eq_left (hsubset.mpr (by simp)), hsdiff, hindicator,
-      specializeRight_zero_monomial]
-    have hzero :
-        Finsupp.indicator (m \ m) (fun _ _ => 1) = 0 := by
-      ext j
-      simp
-    rw [ite_eq_left hzero, ite_eq_left rfl]
-  · rw [ite_eq_right hmn]
-    by_cases hsub : m ⊆ n
-    · rw [ite_eq_left (hsubset.mpr hsub), hsdiff, hindicator,
-        specializeRight_zero_monomial]
-      have hdiff : n \ m ≠ ∅ := by
-        intro hdiff
-        have hnsub : n ⊆ m := Finset.sdiff_eq_empty_iff_subset.mp hdiff
-        exact hmn (Finset.Subset.antisymm hsub hnsub)
-      obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hdiff
-      have hindicator_ne :
-          Finsupp.indicator (n \ m) (fun _ _ => 1) ≠ 0 := by
-        intro hzero
-        have hvalue := congrArg (fun d : tau →₀ ℕ => d j) hzero
-        simp [Finsupp.indicator_of_mem hj] at hvalue
-      rw [ite_eq_right hindicator_ne]
-    · rw [ite_eq_right (fun h => hsub (hsubset.mp h))]
-      simp [specializeRight]
+  intro eLeft eRight
+  have hsub : (Finset.univ \ a).map eLeft ∪ m.map eRight ⊆
+      Finset.univ.map eLeft ∪ n.map eRight ↔ m ⊆ n := by
+    simp [Finset.subset_iff, eLeft, eRight]
+  have hind : Finsupp.indicator ((Finset.univ.map eLeft ∪ n.map eRight) \
+      ((Finset.univ \ a).map eLeft ∪ m.map eRight)) (fun _ _ => 1) =
+      (Finsupp.indicator a (fun _ _ => 1)).mapDomain Sum.inl +
+        (Finsupp.indicator (n \ m) (fun _ _ => 1)).mapDomain Sum.inr := by
+    ext (i | j) <;> simp [eLeft, eRight, Finsupp.mapDomain_apply_of_injective Sum.inl_injective,
+      Finsupp.mapDomain_apply_of_injective Sum.inr_injective, Finsupp.mapDomain_of_notMem_range]
+  have hz : Finsupp.indicator (n \ m) (fun _ _ => 1) = 0 ↔ n ⊆ m := by
+    simp [Finsupp.ext_iff, Finsupp.indicator_apply, Finset.subset_iff]
+  rw [applyMonomialDifferential_indicator_monomial, hind, apply_ite (specializeRight _),
+    specializeRight_zero_monomial]
+  simp only [hsub, hz]
+  split_ifs <;> simp_all [specializeRight, Finset.Subset.antisymm_iff]
 
 end
 

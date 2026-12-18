@@ -320,92 +320,55 @@ theorem splits_schurSzegoComp_of_isPF (n : Nat) :
   | _ n ih =>
     intro f p hf hf0 hfdeg hp0 hp hsplit
     by_cases htriv : (schurSzegoComp n f p).natDegree ≤ 1
-    · by_cases hz : schurSzegoComp n f p = 0
-      · simp [*]
-      · exact (isRealRooted_of_natDegree_le_one hz htriv).2
-    have hn1 : 1 ≤ n := by
-      by_contra h
-      push Not at h
-      interval_cases n
-      · exact htriv ((natDegree_schurSzegoComp_le 0 f p).trans (by simp [*]))
+    · obtain hz | hz := eq_or_ne (schurSzegoComp n f p) 0
+      exacts [by simp [hz], (isRealRooted_of_natDegree_le_one hz htriv).2]
+    obtain rfl | hn1 := Nat.eq_zero_or_pos n
+    · exact absurd ((natDegree_schurSzegoComp_le 0 f p).trans (by simp [*])) htriv
+    have hd {g : ℝ[X]} (hg : g.natDegree ≤ n) :
+        (C (n : ℝ)⁻¹ * derivative g).natDegree ≤ n - 1 :=
+      (natDegree_C_mul_le _ _).trans (by rw [natDegree_derivative]; lia)
+    have hX (g q : ℝ[X]) (hg : IsPFPolynomial g) (hg0 : g ≠ 0) (hgd : g.natDegree ≤ n)
+        (hqs : q.Splits) (hqd : q.natDegree ≤ n) (hg00 : g.coeff 0 = 0) :
+        (schurSzegoComp n g q).Splits := by
+      have hgX := DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg00
+      rw [hgX]
+      refine splits_schurSzegoComp_X_mul_left hn1 ?_
+      by_cases hq0 : C (n : ℝ)⁻¹ * derivative q = 0
+      · simp [hq0]
+      exact ih (n - 1) (by lia) _ _ (isPFPolynomial_of_X_mul (hgX ▸ hg))
+        (fun h => hg0 (by rw [hgX, h]; simp))
+        (by rw [natDegree_divX_eq_natDegree_tsub_one]; lia) hq0 (hd hqd)
+        ((Splits.C _).mul hqs.derivative)
     by_cases hf00 : f.coeff 0 = 0
-    · have hfX : f = X * f.divX := DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hf00
-      have hf1pf : IsPFPolynomial f.divX := isPFPolynomial_of_X_mul (hfX ▸ hf)
-      have hderiv_split : (C (n : ℝ)⁻¹ * derivative p).Splits :=
-        (Polynomial.Splits.C (R := ℝ) _).mul (Polynomial.Splits.derivative hsplit)
-      have hinner : (schurSzegoComp (n - 1) f.divX (C (n : ℝ)⁻¹ * derivative p)).Splits := by
-        by_cases hq0 : C (n : ℝ)⁻¹ * derivative p = 0
-        · simp [hq0]
-        refine ih (n - 1) (by lia) f.divX (C (n : ℝ)⁻¹ * derivative p) hf1pf
-          (fun h => hf0 (by rw [hfX, h]; simp)) ?_ hq0 ?_ hderiv_split
-        · rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one]; lia
-        · exact (Polynomial.natDegree_C_mul_le _ _).trans
-            (by rw [p.natDegree_derivative]; simp [*])
-      rw [hfX]
-      exact splits_schurSzegoComp_X_mul_left hn1 hinner
+    · exact hX f p hf hf0 hfdeg hsplit hp hf00
     by_cases hp00 : p.coeff 0 = 0
-    · have hpX : p = X * p.divX := DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hp00
-      have hp1split : p.divX.Splits := (DegreeDropReversal.splits_X_mul_iff).mp (hpX ▸ hsplit)
-      have hderiv_pf : IsPFPolynomial (C (n : ℝ)⁻¹ * derivative f) :=
-        (hf.derivative).const_mul (by positivity)
-      have hderiv_split : (C (n : ℝ)⁻¹ * derivative f).Splits :=
-        (Polynomial.Splits.C (R := ℝ) _).mul (Polynomial.Splits.derivative hf.splits)
-      have hinner : (schurSzegoComp (n - 1) (C (n : ℝ)⁻¹ * derivative f) p.divX).Splits := by
-        by_cases hq0 : C (n : ℝ)⁻¹ * derivative f = 0
-        · simp [hq0]
-        refine ih (n - 1) (by lia) (C (n : ℝ)⁻¹ * derivative f) p.divX hderiv_pf
-          hq0 ?_ (fun h => hp0 (by rw [hpX, h]; simp)) ?_ hp1split
-        · exact (Polynomial.natDegree_C_mul_le _ _).trans
-            (by rw [f.natDegree_derivative]; simp [*])
-        · rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one]; lia
+    · have hpX := DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hp00
       rw [hpX]
-      exact splits_schurSzegoComp_X_mul_right hn1 hinner
+      refine splits_schurSzegoComp_X_mul_right hn1 ?_
+      by_cases hq0 : C (n : ℝ)⁻¹ * derivative f = 0
+      · simp [hq0]
+      exact ih (n - 1) (by lia) _ _ (hf.derivative.const_mul (by positivity)) hq0 (hd hfdeg)
+        (fun h => hp0 (by rw [hpX, h]; simp)) (by rw [natDegree_divX_eq_natDegree_tsub_one]; lia)
+        (DegreeDropReversal.splits_X_mul_iff.mp (hpX ▸ hsplit))
     by_cases hlt : f.natDegree < n ∧ p.natDegree < n
-    · have hpn : p.coeff n = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt hlt.2
-      rw [schurSzegoComp_eq_diagonalOperator_pred n hn1 f p hpn]
-      refine splits_diagonalOperator_pred n hn1 ?_ ?_
-      · exact (natDegree_schurSzegoComp_le (n - 1) f p).trans (by simp [*])
-      · grind
+    · rw [schurSzegoComp_eq_diagonalOperator_pred n hn1 f p (coeff_eq_zero_of_natDegree_lt hlt.2)]
+      refine splits_diagonalOperator_pred n hn1 ?_ (by grind)
+      exact (natDegree_schurSzegoComp_le (n - 1) f p).trans (by simp [*])
     push Not at hlt
-    have hRf_pf : IsPFPolynomial (reflect n f) := isPFPolynomial_reflect hf hfdeg
-    have hRf_deg : (reflect n f).natDegree = n :=
-      DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hfdeg hf00
+    have hRf_pf := isPFPolynomial_reflect hf hfdeg
+    have hRf_deg := DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hfdeg hf00
     have hRf_ne : reflect n f ≠ 0 := by simp [*]
-    have hRp_deg : (reflect n p).natDegree = n :=
-      DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hp hp00
-    have hRp_ne : reflect n p ≠ 0 := by simp [*]
-    have hRp_split : (reflect n p).Splits :=
-      Polynomial.Splits.reflect hsplit hp
+    have hRp_deg := DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hp hp00
     suffices hcore : (schurSzegoComp n (reflect n f) (reflect n p)).Splits by
       rw [← reflect_schurSzegoComp] at hcore
-      exact (Polynomial.splits_reflect_iff (natDegree_schurSzegoComp_le n f p)).mp hcore
+      exact (splits_reflect_iff (natDegree_schurSzegoComp_le n f p)).mp hcore
     by_cases hfn : f.natDegree = n
-    · have hRf_coeff0 : (reflect n f).coeff 0 ≠ 0 := by
-        rw [coeff_reflect, revAt_zero, ← hfn]
-        exact Polynomial.leadingCoeff_ne_zero.mpr hf0
-      exact core_squeeze hRf_pf hRf_ne hRf_deg hRf_coeff0 hRp_ne hRp_deg hRp_split
-    · have hRf_coeff0 : (reflect n f).coeff 0 = 0 := by
-        rw [coeff_reflect, revAt_zero]
-        exact Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
-      have hRfX : reflect n f = X * (reflect n f).divX :=
-        DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hRf_coeff0
-      have hRf1_pf : IsPFPolynomial (reflect n f).divX :=
-        isPFPolynomial_of_X_mul (hRfX ▸ hRf_pf)
-      have hderiv_split : (C (n : ℝ)⁻¹ * derivative (reflect n p)).Splits :=
-        (Polynomial.Splits.C (R := ℝ) _).mul (Polynomial.Splits.derivative hRp_split)
-      have hinner :
-          (schurSzegoComp (n - 1) (reflect n f).divX
-            (C (n : ℝ)⁻¹ * derivative (reflect n p))).Splits := by
-        by_cases hq0 : C (n : ℝ)⁻¹ * derivative (reflect n p) = 0
-        · simp [hq0]
-        refine ih (n - 1) (by lia) (reflect n f).divX
-          (C (n : ℝ)⁻¹ * derivative (reflect n p)) hRf1_pf
-          (fun h => hRf_ne (by rw [hRfX, h]; simp)) ?_ hq0 ?_ hderiv_split
-        · rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one, hRf_deg]
-        · exact (Polynomial.natDegree_C_mul_le _ _).trans
-            (by rw [(reflect n p).natDegree_derivative]; simp [*])
-      rw [hRfX]
-      exact splits_schurSzegoComp_X_mul_left hn1 hinner
+    · refine core_squeeze hRf_pf hRf_ne hRf_deg ?_ (by simp [*]) hRp_deg (hsplit.reflect hp)
+      rw [coeff_reflect, revAt_zero, ← hfn]
+      exact leadingCoeff_ne_zero.mpr hf0
+    · refine hX _ _ hRf_pf hRf_ne hRf_deg.le (hsplit.reflect hp) hRp_deg.le ?_
+      rw [coeff_reflect, revAt_zero]
+      exact coeff_eq_zero_of_natDegree_lt (by lia)
 
 /-- Nonzero finite Schur--Szegő composition theorem: `f` is a nonzero PF
 polynomial, `p` is a nonzero real-rooted polynomial, both have degree at most

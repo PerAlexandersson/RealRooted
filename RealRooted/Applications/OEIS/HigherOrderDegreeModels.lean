@@ -51,92 +51,30 @@ private theorem polynomial_closed_pair (k : ℕ) :
           C (((k : ℝ) + 1) ^ 2) * X ^ k := by
   induction k using Nat.strong_induction_on with
   | ind k ih =>
-      match k with
-      | 0 =>
-          constructor
-          · norm_num [polynomial, map_ofNat]
-          · norm_num [polynomial, map_ofNat]
-            ring
-      | 1 =>
-          constructor
-          · norm_num [polynomial, map_ofNat]
-          · apply Polynomial.funext
-            intro x
-            simp only [polynomial, nextRow, derivative_add, derivative_mul,
-              derivative_X, eval_add, eval_sub, eval_mul, eval_C,
-              eval_X, eval_pow, eval_ofNat]
-            norm_num
-            ring
-      | j + 2 =>
-          have hprev := ih (j + 1) (by lia)
-          have hprevprev := ih j (by lia)
-          have heven :
-              polynomial (2 * (j + 2)) =
-                C (2 * ((j + 2 : ℕ) : ℝ) ^ 2 + ((j + 2 : ℕ) : ℝ) + 1) *
-                  X ^ (j + 2) := by
-            have hidx : 2 * (j + 2) = (2 * j + 1) + 3 := by lia
-            rw [hidx, polynomial]
-            have h₁ : 2 * j + 1 + 2 = 2 * (j + 1) + 1 := by lia
-            have h₂ : 2 * j + 1 + 1 = 2 * (j + 1) := by lia
-            rw [h₁, h₂, hprev.2, hprev.1, hprevprev.2]
-            rcases j with _ | j
-            · apply Polynomial.funext
-              intro x
-              simp only [nextRow, derivative_add, derivative_mul, derivative_C,
-                derivative_X, derivative_pow, eval_add, eval_sub, eval_mul,
-                eval_C, eval_X, eval_pow, zero_mul, zero_add, mul_one]
-              norm_num
-              ring
-            · apply Polynomial.funext
-              intro x
-              simp only [nextRow, derivative_add, derivative_mul, derivative_C,
-                derivative_X, derivative_pow, eval_add, eval_sub, eval_mul,
-                eval_C, eval_X, eval_pow, zero_mul, zero_add, mul_one,
-                pow_succ, Nat.cast_succ]
-              push_cast
-              by_cases hj : j = 0
-              · subst j
-                norm_num
-                ring
-              have hpow : x ^ j = x ^ (j - 1) * x := by
-                rw [← pow_succ]
-                congr 1
-                lia
-              rw [hpow]
-              ring
-          constructor
-          · exact heven
-          · have hidx : 2 * (j + 2) + 1 = (2 * j + 2) + 3 := by lia
-            rw [hidx, polynomial]
-            have h₁ : 2 * j + 2 + 2 = 2 * (j + 2) := by lia
-            have h₂ : 2 * j + 2 + 1 = 2 * (j + 1) + 1 := by lia
-            have h₀ : 2 * j + 2 = 2 * (j + 1) := by lia
-            rw [h₁, h₂, h₀, heven, hprev.2, hprev.1]
-            rcases j with _ | j
-            · apply Polynomial.funext
-              intro x
-              simp only [nextRow, derivative_add, derivative_mul, derivative_C,
-                derivative_X, derivative_pow, eval_add, eval_sub, eval_mul,
-                eval_C, eval_X, eval_pow, zero_mul, zero_add, mul_one]
-              norm_num
-              ring
-            · apply Polynomial.funext
-              intro x
-              simp only [nextRow, derivative_add, derivative_mul, derivative_C,
-                derivative_X, derivative_pow, eval_add, eval_sub, eval_mul,
-                eval_C, eval_X, eval_pow, zero_mul, zero_add, mul_one,
-                pow_succ, Nat.cast_succ]
-              push_cast
-              by_cases hj : j = 0
-              · subst j
-                norm_num
-                ring
-              have hpow : x ^ j = x ^ (j - 1) * x := by
-                rw [← pow_succ]
-                congr 1
-                lia
-              rw [hpow]
-              ring
+    match k with
+    | 0 => exact ⟨by norm_num [polynomial, map_ofNat], by norm_num [polynomial, map_ofNat]; ring⟩
+    | 1 =>
+      refine ⟨by norm_num [polynomial, map_ofNat], Polynomial.funext fun x => ?_⟩
+      simp [polynomial, nextRow]
+      ring
+    | j + 2 =>
+      have hprev := ih (j + 1) (by lia)
+      have heven : polynomial (2 * (j + 2)) =
+          C (2 * ((j + 2 : ℕ) : ℝ) ^ 2 + ((j + 2 : ℕ) : ℝ) + 1) * X ^ (j + 2) := by
+        rw [show 2 * (j + 2) = 2 * j + 1 + 3 by lia, polynomial,
+          show 2 * j + 1 + 2 = 2 * (j + 1) + 1 by lia, show 2 * j + 1 + 1 = 2 * (j + 1) by lia,
+          hprev.2, hprev.1, (ih j (by lia)).2]
+        refine Polynomial.funext fun x => ?_
+        simp only [nextRow, derivative_add, derivative_mul, derivative_C, zero_mul, zero_add]
+        rcases j with _ | j <;> simp <;> ring
+      refine ⟨heven, ?_⟩
+      rw [show 2 * (j + 2) + 1 = 2 * j + 2 + 3 by lia, polynomial,
+        show 2 * j + 2 + 2 = 2 * (j + 2) by lia, show 2 * j + 2 + 1 = 2 * (j + 1) + 1 by lia,
+        show 2 * j + 2 = 2 * (j + 1) by lia, heven, hprev.2, hprev.1]
+      refine Polynomial.funext fun x => ?_
+      simp only [nextRow, derivative_add, derivative_mul, derivative_C, zero_mul, zero_add]
+      simp
+      ring
 
 private theorem even_coefficient_pos (k : ℕ) :
     0 < 2 * (k : ℝ) ^ 2 + (k : ℝ) + 1 := by

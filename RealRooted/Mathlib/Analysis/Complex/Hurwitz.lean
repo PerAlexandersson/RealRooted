@@ -661,87 +661,40 @@ theorem isLimitOfZeros_two_dominant_with_tail {κ : Type*}
     IsLimitOfZeros (fun n z => α i z * β i z ^ n + α j z * β j z ^ n +
       ∑ k ∈ s, α k z * β k z ^ n) z₀ := by
   classical
-  let r : ℂ → ℂ := fun z => β i z / β j z
-  let h : ℂ → ℂ := fun z => -α j z / α i z
-  let T : ℕ → ℂ → ℂ := fun n z =>
-    ∑ k ∈ s, (α k z / α i z) * (β k z / β j z) ^ n
-  have hr : AnalyticAt ℂ r z₀ := hβi.div hβj hβj0
-  have hrunit : ‖r z₀‖ = 1 := by simp [r, heq, hβj0]
-  have hh0 : h z₀ ≠ 0 := div_ne_zero (neg_ne_zero.mpr hαj0) hαi0
-  obtain ⟨ρT, hρT, hTconv⟩ :=
-    exists_ball_tendstoUniformlyOn_normalized_tail s α β i j
-      hα hβ hαi hβj hαi0 hβj0 hsmall
-  have hαiev : ∀ᶠ z in 𝓝 z₀, α i z ≠ 0 :=
-    hαi.continuousAt.eventually_ne hαi0
-  have hβjev : ∀ᶠ z in 𝓝 z₀, β j z ≠ 0 :=
-    hβj.continuousAt.eventually_ne hβj0
-  have hαev : ∀ᶠ z in 𝓝 z₀, ∀ k ∈ s, AnalyticAt ℂ (α k) z := by
-    exact (eventually_all_finset s).2 fun k hk => (hα k hk).eventually_analyticAt
-  have hβev : ∀ᶠ z in 𝓝 z₀, ∀ k ∈ s, AnalyticAt ℂ (β k) z := by
-    exact (eventually_all_finset s).2 fun k hk => (hβ k hk).eventually_analyticAt
-  have hnear : ∀ᶠ z in 𝓝 z₀, (α i z ≠ 0 ∧ β j z ≠ 0) ∧
-      (AnalyticAt ℂ (α i) z ∧ AnalyticAt ℂ (α j) z ∧
-        AnalyticAt ℂ (β i) z ∧ AnalyticAt ℂ (β j) z) ∧
-      (∀ k ∈ s, AnalyticAt ℂ (α k) z) ∧
-      (∀ k ∈ s, AnalyticAt ℂ (β k) z) := by
-    filter_upwards [hαiev, hβjev, hαi.eventually_analyticAt,
-      hαj.eventually_analyticAt, hβi.eventually_analyticAt,
-      hβj.eventually_analyticAt, hαev, hβev] with
-      z hαiz hβjz hαiz' hαjz hβiz hβjz' hαz hβz
-    exact ⟨⟨hαiz, hβjz⟩, ⟨hαiz', hαjz, hβiz, hβjz'⟩, hαz, hβz⟩
+  obtain ⟨ρT, hρT, hTconv⟩ := exists_ball_tendstoUniformlyOn_normalized_tail s α β i j
+    hα hβ hαi hβj hαi0 hβj0 hsmall
+  have hnear : ∀ᶠ z in 𝓝 z₀, (α i z ≠ 0 ∧ β j z ≠ 0) ∧ AnalyticAt ℂ (α i) z ∧
+      AnalyticAt ℂ (α j) z ∧ AnalyticAt ℂ (β j) z ∧
+      ∀ k ∈ s, AnalyticAt ℂ (α k) z ∧ AnalyticAt ℂ (β k) z := by
+    filter_upwards [hαi.continuousAt.eventually_ne hαi0, hβj.continuousAt.eventually_ne hβj0,
+      hαi.eventually_analyticAt, hαj.eventually_analyticAt, hβj.eventually_analyticAt,
+      (eventually_all_finset s).2 fun k hk =>
+        (hα k hk).eventually_analyticAt.and (hβ k hk).eventually_analyticAt]
+      with z h1 h2 h3 h4 h5 h6
+    exact ⟨⟨h1, h2⟩, h3, h4, h5, h6⟩
   obtain ⟨ρA, hρA, hball⟩ := Metric.mem_nhds_iff.mp hnear
-  let ρ := min ρT ρA
-  have hρ : 0 < ρ := lt_min hρT hρA
-  have hρT' : ball z₀ ρ ⊆ ball z₀ ρT := ball_subset_ball (min_le_left _ _)
-  have hρA' : ball z₀ ρ ⊆ ball z₀ ρA := ball_subset_ball (min_le_right _ _)
-  have hhanalytic : ∀ z ∈ ball z₀ ρ, AnalyticAt ℂ h z := by
-    intro z hz
-    have h := hball (hρA' hz)
-    change (α i z ≠ 0 ∧ β j z ≠ 0) ∧
-      (AnalyticAt ℂ (α i) z ∧ AnalyticAt ℂ (α j) z ∧
-        AnalyticAt ℂ (β i) z ∧ AnalyticAt ℂ (β j) z) ∧
-      (∀ k ∈ s, AnalyticAt ℂ (α k) z) ∧
-      (∀ k ∈ s, AnalyticAt ℂ (β k) z) at h
-    exact h.2.1.2.1.neg.div h.2.1.1 h.1.1
-  have hTanalytic : ∀ n, ∀ z ∈ ball z₀ ρ, AnalyticAt ℂ (T n) z := by
-    intro n z hz
-    have hdata := hball (hρA' hz)
-    change (α i z ≠ 0 ∧ β j z ≠ 0) ∧
-      (AnalyticAt ℂ (α i) z ∧ AnalyticAt ℂ (α j) z ∧
-        AnalyticAt ℂ (β i) z ∧ AnalyticAt ℂ (β j) z) ∧
-      (∀ k ∈ s, AnalyticAt ℂ (α k) z) ∧
-      (∀ k ∈ s, AnalyticAt ℂ (β k) z) at hdata
-    apply Finset.analyticAt_fun_sum s
-    intro k hk
-    exact ((hdata.2.2.1 k hk).div hdata.2.1.1 hdata.1.1).mul
-      (((hdata.2.2.2 k hk).div hdata.2.1.2.2.2 hdata.1.2).pow n)
-  have hzeros : IsLimitOfZeros
-      (fun n z => r z ^ n - (h z - T n z)) z₀ :=
-    isLimitOfZeros_pow_sub_perturbed hρ hr hrunit hnconst
-      hhanalytic hh0 hTanalytic (hTconv.mono hρT')
-  have himp : ∀ᶠ n in atTop, ∀ z ∈ ball z₀ ρ,
-      r z ^ n - (h z - T n z) = 0 →
-      α i z * β i z ^ n + α j z * β j z ^ n +
-        ∑ k ∈ s, α k z * β k z ^ n = 0 := by
-    exact Eventually.of_forall fun n z hz hzero => by
-      have hdata := hball (hρA' hz)
-      change (α i z ≠ 0 ∧ β j z ≠ 0) ∧
-        (AnalyticAt ℂ (α i) z ∧ AnalyticAt ℂ (α j) z ∧
-          AnalyticAt ℂ (β i) z ∧ AnalyticAt ℂ (β j) z) ∧
-        (∀ k ∈ s, AnalyticAt ℂ (α k) z) ∧
-        (∀ k ∈ s, AnalyticAt ℂ (β k) z) at hdata
-      have hαiz : α i z ≠ 0 := hdata.1.1
-      have hβjz : β j z ≠ 0 := hdata.1.2
-      simp only [r, h, T] at hzero
-      simp only [div_pow] at hzero
-      field_simp [hαiz, hβjz] at hzero
-      have hsum : β j z ^ n * α i z *
-          (∑ k ∈ s, α k z * β k z ^ n / (β j z ^ n * α i z)) =
-          ∑ k ∈ s, α k z * β k z ^ n := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun k _ => by field_simp [hαiz, hβjz]
-      linear_combination hzero - hsum
-  exact isLimitOfZeros_of_eventually_zero_imp hρ hzeros himp
+  have hρ : 0 < min ρT ρA := lt_min hρT hρA
+  have hA {z} (hz : z ∈ ball z₀ (min ρT ρA)) := hball (ball_subset_ball (min_le_right _ _) hz)
+  refine isLimitOfZeros_of_eventually_zero_imp hρ (isLimitOfZeros_pow_sub_perturbed
+    (r := fun z => β i z / β j z) (h := fun z => -α j z / α i z)
+    (T := fun n z => ∑ k ∈ s, (α k z / α i z) * (β k z / β j z) ^ n) hρ (hβi.div hβj hβj0)
+    (by simp [heq, hβj0]) hnconst (fun z hz => (hA hz).2.2.1.neg.div (hA hz).2.1 (hA hz).1.1)
+    (div_ne_zero (neg_ne_zero.mpr hαj0) hαi0)
+    (fun n z hz => Finset.analyticAt_fun_sum s fun k hk =>
+      (((hA hz).2.2.2.2 k hk).1.div (hA hz).2.1 (hA hz).1.1).mul
+        ((((hA hz).2.2.2.2 k hk).2.div (hA hz).2.2.2.1 (hA hz).1.2).pow n))
+    (hTconv.mono (ball_subset_ball (min_le_left _ _))))
+    (Eventually.of_forall fun n z hz hzero => ?_)
+  have hαiz : α i z ≠ 0 := (hA hz).1.1
+  have hβjz : β j z ≠ 0 := (hA hz).1.2
+  simp only [div_pow] at hzero
+  field_simp [hαiz, hβjz] at hzero
+  have hsum : β j z ^ n * α i z *
+      (∑ k ∈ s, α k z * β k z ^ n / (β j z ^ n * α i z)) =
+      ∑ k ∈ s, α k z * β k z ^ n := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun k _ => by field_simp [hαiz, hβjz]
+  linear_combination hzero - hsum
 
 /-- Two nonzero, equimodular analytic bases with a nonconstant ratio produce nearby zeros of
 their two-term exponential sum. This is the two-term case of Sokal, *Combinatorics, Probability
