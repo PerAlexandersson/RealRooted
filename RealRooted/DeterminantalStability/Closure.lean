@@ -106,9 +106,6 @@ private lemma isSymm_of_tendsto {d : ℕ}
 
 /-- For every matrix size, the finite-dimensional image of symmetric pairs under
 `(U,V) ↦ det(T I - X U - V)` is closed. -/
-
-/-- For every matrix size, the finite-dimensional image of symmetric pairs under
-`(U,V) ↦ det(T I - X U - V)` is closed. -/
 theorem isClosed_symmetricPencilEvaluationRange (d : ℕ) :
     IsClosed (symmetricPencilEvaluationRange d) := by
   rcases d with _ | d

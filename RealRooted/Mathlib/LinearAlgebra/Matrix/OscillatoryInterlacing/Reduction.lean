@@ -320,9 +320,6 @@ private theorem whitneyClearColumnLowerAux_lowerTriangular {N : ℕ}
 
 /-- The explicit Whitney cycle `whitneyClearColumnAux * whitneyClearColumnLowerAux` with
 `N - (c + 1)` stages has the properties stated in `exists_whitneyClearColumn`. -/
-
-/-- The explicit Whitney cycle `whitneyClearColumnAux * whitneyClearColumnLowerAux` with
-`N - (c + 1)` stages has the properties stated in `exists_whitneyClearColumn`. -/
 private theorem whitneyClearColumn_spec {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
     (hA : A.IsTotallyNonneg) (hdet : A.det ≠ 0) (c : Fin (N + 1))

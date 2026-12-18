@@ -369,8 +369,6 @@ private lemma narayanaN_rec (n : ℕ) : C ((n : ℝ) + 3) * narayanaN (n + 1) =
       linarith
 
 /-- `N_n` has `n` simple negative roots `ρ 0 < ⋯ < ρ (n-1)`. -/
-
-/-- `N_n` has `n` simple negative roots `ρ 0 < ⋯ < ρ (n-1)`. -/
 lemma narayanaN_roots (n : ℕ) : ∃ ρ : ℕ → ℝ, (∀ i j, i < j → j < n → ρ i < ρ j) ∧
     (∀ j < n, ρ j < 0) ∧ (narayanaN n).roots = ((List.range n).map ρ : Multiset ℝ) := by
   induction n with
