@@ -109,100 +109,32 @@ private lemma isSymm_of_tendsto {d : ℕ}
 theorem isClosed_symmetricPencilEvaluationRange (d : ℕ) :
     IsClosed (symmetricPencilEvaluationRange d) := by
   rcases d with _ | d
-  · have hzero : ∀ U V : Matrix (Fin 0) (Fin 0) ℝ,
-        symmetricPencilEvaluation 0 U V = fun _ _ ↦ 1 := by
-      intro U V
-      funext x j
-      change ((((x : ℕ) : ℝ) • U + V).charpoly.coeff j) = 1
-      rw [Matrix.charpoly_isEmpty]
-      simp
-    have hrange : symmetricPencilEvaluationRange 0 = {fun _ _ ↦ 1} := by
-      ext a
-      constructor
-      · rintro ⟨U, V, -, -, rfl⟩
-        exact hzero U V
-      · intro ha
-        rw [Set.mem_singleton_iff] at ha
-        exact ⟨0, 0, Matrix.isSymm_zero, Matrix.isSymm_zero, ha.trans (hzero 0 0).symm⟩
-    rw [hrange]
-    exact isClosed_singleton
-  · refine isClosed_of_closure_subset fun a ha ↦ ?_
-    obtain ⟨q, hqrange, hq⟩ := mem_closure_iff_seq_limit.mp ha
-    choose U V hUsymm hVsymm hqeval using hqrange
-    obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp
-      (Metric.isBounded_range_of_tendsto q hq)
-    have hC0 : 0 ≤ C := le_trans (norm_nonneg (q 0)) (hC (q 0) ⟨0, rfl⟩)
-    let B : ℝ := C ^ 2 + 2 * C + 1
-    have hB0 : 0 ≤ B := by dsimp [B]; positivity
-    have hcoord : ∀ n x j, |q n x j| ≤ C := by
-      intro n x j
-      rw [← Real.norm_eq_abs]
-      exact (norm_le_pi_norm (q n x) j).trans
-        ((norm_le_pi_norm (q n) x).trans (hC (q n) ⟨n, rfl⟩))
-    have hVbound : ∀ n i j, |V n i j| ≤ B := by
-      intro n i j
-      apply abs_entry_le_of_charpoly_coeff_le (V n) (hVsymm n) hC0
-      intro k
-      simpa [hqeval n, symmetricPencilEvaluation] using hcoord n ⟨0, by simp⟩ k
-    have hUVbound : ∀ n i j, |(U n + V n) i j| ≤ B := by
-      intro n i j
-      apply abs_entry_le_of_charpoly_coeff_le (U n + V n) ((hUsymm n).add (hVsymm n)) hC0
-      intro k
-      simpa [hqeval n, symmetricPencilEvaluation] using hcoord n ⟨1, by simp⟩ k
-    let P : ℕ → Fin 2 → Fin (d + 1) → Fin (d + 1) → ℝ :=
-      fun n s ↦ if s = 0 then U n else V n
-    have hPbound : ∀ n, P n ∈ Metric.closedBall 0 (2 * B) := by
-      intro n
-      rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
-      intro s
-      rw [pi_norm_le_iff_of_nonneg (by positivity)]
-      intro i
-      rw [pi_norm_le_iff_of_nonneg (by positivity)]
-      intro j
-      rw [Real.norm_eq_abs]
-      by_cases hs : s = 0
-      · simp only [P, hs]
-        calc
-          |U n i j| = |(U n + V n) i j - V n i j| := by
-            simp only [Matrix.add_apply, add_sub_cancel_right]
-          _ ≤ |(U n + V n) i j| + |V n i j| := abs_sub _ _
-          _ ≤ B + B := add_le_add (hUVbound n i j) (hVbound n i j)
-          _ = 2 * B := by ring
-      · have hs1 : s = 1 := Fin.eq_one_of_ne_zero s hs
-        subst s
-        change |V n i j| ≤ 2 * B
-        refine (hVbound n i j).trans ?_
-        calc
-          B ≤ B + B := le_add_of_nonneg_right hB0
-          _ = 2 * B := by ring
-    obtain ⟨P₀, -, φ, hφ, hP⟩ := tendsto_subseq_of_bounded
-      (Metric.isBounded_closedBall (x :=
-        (0 : Fin 2 → Fin (d + 1) → Fin (d + 1) → ℝ)) (r := 2 * B)) hPbound
-    let U₀ : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := fun i j ↦ P₀ 0 i j
-    let V₀ : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := fun i j ↦ P₀ 1 i j
-    have hU : Tendsto (fun n ↦ U (φ n)) atTop (nhds U₀) := by
-      change Tendsto (fun n i j ↦ U (φ n) i j) atTop (nhds fun i j ↦ U₀ i j)
-      rw [tendsto_pi_nhds]
-      intro i
-      rw [tendsto_pi_nhds]
-      intro j
-      simpa [Function.comp_apply, P, U₀] using tendsto_pi_nhds.mp
-        (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hP 0) i) j
-    have hV : Tendsto (fun n ↦ V (φ n)) atTop (nhds V₀) := by
-      change Tendsto (fun n i j ↦ V (φ n) i j) atTop (nhds fun i j ↦ V₀ i j)
-      rw [tendsto_pi_nhds]
-      intro i
-      rw [tendsto_pi_nhds]
-      intro j
-      simpa [Function.comp_apply, P, V₀] using tendsto_pi_nhds.mp
-        (tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hP 1) i) j
-    refine ⟨U₀, V₀, isSymm_of_tendsto (fun n ↦ hUsymm (φ n)) hU,
-      isSymm_of_tendsto (fun n ↦ hVsymm (φ n)) hV, ?_⟩
-    apply tendsto_nhds_unique (hq.comp hφ.tendsto_atTop)
-    have heq : q ∘ φ = fun n ↦ symmetricPencilEvaluation (d + 1) (U (φ n)) (V (φ n)) := by
-      funext n
-      exact hqeval (φ n)
-    rw [heq]
-    exact tendsto_symmetricPencilEvaluation hU hV
+  · refine Set.Subsingleton.isClosed ?_
+    rintro _ ⟨U, V, -, -, rfl⟩ _ ⟨U', V', -, -, rfl⟩
+    rw [Subsingleton.elim U U', Subsingleton.elim V V']
+  refine isClosed_of_closure_subset fun a ha ↦ ?_
+  obtain ⟨q, hqrange, hq⟩ := mem_closure_iff_seq_limit.mp ha
+  choose U V hUsymm hVsymm hqeval using hqrange
+  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp (Metric.isBounded_range_of_tendsto q hq)
+  have hC0 : 0 ≤ C := (norm_nonneg (q 0)).trans (hC (q 0) ⟨0, rfl⟩)
+  have hcoeff (n : ℕ) (x : Fin (d + 2)) (k : Fin (d + 2)) :
+      |(((x : ℕ) : ℝ) • U n + V n).charpoly.coeff k| ≤ C := by
+    rw [← Real.norm_eq_abs]
+    simpa [hqeval n, symmetricPencilEvaluation] using
+      (norm_le_pi_norm (q n x) k).trans ((norm_le_pi_norm (q n) x).trans (hC (q n) ⟨n, rfl⟩))
+  let P : ℕ → Fin 2 → Fin (d + 1) → Fin (d + 1) → ℝ := fun n ↦ ![U n + V n, V n]
+  have hPbound (n : ℕ) : P n ∈ Metric.closedBall 0 (C ^ 2 + 2 * C + 1) := by
+    simp only [mem_closedBall_zero_iff, Real.norm_eq_abs,
+      pi_norm_le_iff_of_nonneg (by positivity : 0 ≤ C ^ 2 + 2 * C + 1), Fin.forall_fin_two, P]
+    exact ⟨abs_entry_le_of_charpoly_coeff_le _ ((hUsymm n).add (hVsymm n)) hC0
+      (by simpa using hcoeff n 1), abs_entry_le_of_charpoly_coeff_le _ (hVsymm n) hC0
+      (by simpa using hcoeff n 0)⟩
+  obtain ⟨P₀, -, φ, hφ, hP⟩ := tendsto_subseq_of_bounded Metric.isBounded_closedBall hPbound
+  have hV : Tendsto (fun n ↦ V (φ n)) atTop (nhds (P₀ 1)) := tendsto_pi_nhds.mp hP 1
+  have hU : Tendsto (fun n ↦ U (φ n)) atTop (nhds (P₀ 0 - P₀ 1)) :=
+    ((tendsto_pi_nhds.mp hP 0).sub hV).congr fun n ↦ add_sub_cancel_right (U (φ n)) (V (φ n))
+  refine ⟨_, _, isSymm_of_tendsto (fun n ↦ hUsymm (φ n)) hU,
+    isSymm_of_tendsto (fun n ↦ hVsymm (φ n)) hV, tendsto_nhds_unique (hq.comp hφ.tendsto_atTop)
+      ((tendsto_symmetricPencilEvaluation hU hV).congr fun n ↦ (hqeval (φ n)).symm)⟩
 
 end RealRooted

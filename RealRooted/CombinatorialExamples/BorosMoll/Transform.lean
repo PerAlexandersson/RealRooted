@@ -372,101 +372,56 @@ private lemma narayanaN_rec (n : ℕ) : C ((n : ℝ) + 3) * narayanaN (n + 1) =
 lemma narayanaN_roots (n : ℕ) : ∃ ρ : ℕ → ℝ, (∀ i j, i < j → j < n → ρ i < ρ j) ∧
     (∀ j < n, ρ j < 0) ∧ (narayanaN n).roots = ((List.range n).map ρ : Multiset ℝ) := by
   induction n with
-  | zero =>
-    refine ⟨fun _ => 0, fun i j h hj => absurd hj (by lia), fun j hj => absurd hj (by lia), ?_⟩
-    have : narayanaN 0 = C 1 := by
-      ext i; rw [coeff_narayanaN, coeff_C]; rcases i with _ | i <;> simp [narC]
-    simp [this]
+  | zero => exact ⟨fun _ ↦ 0, by simp, by simp, by simp [narayanaN]⟩
   | succ m ih =>
     obtain ⟨ρ, hmono, hneg, hroots⟩ := ih
-    -- sign of `N_{m+1}` at the roots of `N_m`
-    have hsignρ : ∀ j < m, 0 < (-1:ℝ)^(m - j) * (narayanaN (m+1)).eval (ρ j) := by
-      intro j hj
+    have hsignρ (j : ℕ) (hj : j < m) :
+        0 < (-1 : ℝ) ^ (m - j) * (narayanaN (m + 1)).eval (ρ j) := by
       have hd := sign_deriv_at_sorted_root hmono (narayanaN_natDegree m) hroots
         (narayanaN_ne_zero m) (by rw [narayanaN_leadingCoeff]; norm_num) hj
-      have hr : (narayanaN m).eval (ρ j) = 0 := by
-        have : ρ j ∈ (narayanaN m).roots := by rw [hroots]; simp only
-            [Multiset.mem_coe, List.mem_map, List.mem_range]; exact ⟨j, hj, rfl⟩
-        exact ((mem_roots (narayanaN_ne_zero m)).1 this)
+      have hr : (narayanaN m).eval (ρ j) = 0 := (mem_roots (narayanaN_ne_zero m)).1 <| by
+        rw [hroots]; exact Multiset.mem_coe.2 (List.mem_map_of_mem (List.mem_range.2 hj))
       have hrec := congrArg (eval (ρ j)) (narayanaN_rec m)
       simp only [eval_mul, eval_add, eval_C, eval_X, eval_sub, eval_one, hr, mul_zero,
         zero_add] at hrec
-      have hm3 : (0:ℝ) < (m:ℝ) + 3 := by positivity
-      have hρ := hneg j hj
-      have hval : (narayanaN (m+1)).eval (ρ j) =
-          2 * ρ j * (1 - ρ j) / ((m:ℝ)+3) * (derivative (narayanaN m)).eval (ρ j) := by
-        field_simp; linarith
-      rw [hval, show m - j = (m - 1 - j) + 1 by lia, pow_succ]
-      have hc : 2 * ρ j * (1 - ρ j) / ((m:ℝ)+3) < 0 := by
-        apply div_neg_of_neg_of_pos _ hm3; nlinarith
-      nlinarith
-    have hlc1 : 0 < (narayanaN (m+1)).leadingCoeff := by rw [narayanaN_leadingCoeff]; norm_num
-    obtain ⟨T, hTB, hT⟩ := exists_far_left (narayanaN (m+1))
-      (by rw [narayanaN_natDegree]; lia) hlc1 (if m = 0 then 0 else ρ 0)
+      have hc : 2 * ρ j * (1 - ρ j) < 0 := by nlinarith [hneg j hj]
+      rw [show m - j = (m - 1 - j) + 1 by lia, pow_succ]
+      nlinarith [mul_neg_of_neg_of_pos hc hd, congrArg (· * (-1 : ℝ) ^ (m - 1 - j)) hrec,
+        (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+    let u : ℕ → ℝ := fun j ↦ if j < m then ρ j else 0
+    have hu_le (j : ℕ) : u j ≤ 0 := by
+      unfold u
+      split_ifs with h
+      exacts [(hneg j h).le, le_rfl]
+    have hu_sign (j : ℕ) (hj : j ≤ m) :
+        0 < (-1 : ℝ) ^ (m - j) * (narayanaN (m + 1)).eval (u j) := by
+      rcases hj.lt_or_eq with hj | rfl
+      · simpa [u, hj] using hsignρ j hj
+      · simp [u, narayanaN_eval_zero]
+    obtain ⟨T, hTB, hT⟩ := exists_far_left (narayanaN (m + 1))
+      (by rw [narayanaN_natDegree]; lia) (by rw [narayanaN_leadingCoeff]; norm_num) (u 0)
     rw [narayanaN_natDegree] at hT
-    set t : ℕ → ℝ := fun j => if j = 0 then T else if j ≤ m then ρ (j-1) else 0 with ht_def
-    have htt : ∀ j < m + 1, t j < t (j+1) := by
-      intro j hj
-      simp only [ht_def]
-      rcases Nat.eq_zero_or_pos j with rfl | hj0
-      · simp only [ite_true, show (0+1 ≠ 0) from by lia, ite_false]
-        by_cases hm : m = 0
-        · simp only [hm, ite_true] at hTB
-          rw [ite_eq_right (by lia)]; exact hTB
-        · simp only [hm, ite_false] at hTB
-          rw [ite_eq_left (by lia)]; simpa using hTB
-      · simp only [show j ≠ 0 by lia, show j+1 ≠ 0 by lia, ite_false]
-        by_cases h2 : j + 1 ≤ m
-        · rw [ite_eq_left (by lia), ite_eq_left h2]
-          exact hmono (j-1) (j+1-1) (by lia) (by lia)
-        · rw [ite_eq_left (by lia), ite_eq_right h2]
-          exact hneg (j-1) (by lia)
-    have hsg : ∀ j < m + 1,
-        (narayanaN (m+1)).eval (t j) * (narayanaN (m+1)).eval (t (j+1)) < 0 := by
-      intro j hj
-      simp only [ht_def]
-      rcases Nat.eq_zero_or_pos j with rfl | hj0
-      · simp only [ite_true, show (0 + 1 ≠ 0) from by lia, ite_false]
-        split_ifs with h1
-        · -- `m ≥ 1`: compare with the first root of `N_m`
-          have := hsignρ 0 (by lia)
-          rw [show m + 1 = (m - 0) + 1 by lia] at hT
-          simp only [Nat.sub_self, zero_add] at this ⊢
-          have hT' : 0 < (-1:ℝ)^((m - 0) + 1) * (narayanaN (m+1)).eval T := hT
-          nlinarith [sign_mul_neg this hT']
-        · have hm : m = 0 := by lia
-          subst hm
-          have h0 := narayanaN_eval_zero 1
-          simp only [zero_add, pow_one, neg_mul, one_mul, Left.neg_pos_iff, gt_iff_lt] at hT ⊢
-          rw [h0]; linarith
-      · simp only [show j ≠ 0 by lia, ite_false, show j + 1 ≠ 0 by lia]
-        split_ifs with h1 h2
-        · -- two consecutive roots of `N_m`
-          have a1 := hsignρ (j-1) (by lia)
-          have a2 := hsignρ j (by lia)
-          rw [show m - (j-1) = (m - j) + 1 by lia] at a1
-          rw [show j + 1 - 1 = j by lia]
-          nlinarith [sign_mul_neg a2 a1]
-        · -- last root of `N_m` and `0`
-          have hj' : j = m := by lia
-          subst hj'
-          have a1 := hsignρ (j-1) (by lia)
-          rw [show j - (j-1) = 0 + 1 by lia] at a1
-          rw [narayanaN_eval_zero]
-          have : 0 < (-1:ℝ)^0 * (1:ℝ) := by norm_num
-          linarith [sign_mul_neg this a1]
-        · lia
-        · lia
-    obtain ⟨s, hs, _, hsroots⟩ := roots_of_alternation (narayanaN (m+1)) (m+1) (by lia)
-      (narayanaN_natDegree _) t htt hsg
-    refine ⟨s, mono_of_interleave hs, fun j hj => ?_, hsroots⟩
-    have h1 := (hs j hj).2
-    have : t (j+1) ≤ 0 := by
-      simp only [ht_def, show j + 1 ≠ 0 by lia, ite_false, Nat.add_sub_cancel]
-      split_ifs with h3
-      · exact (hneg j (by lia)).le
-      · exact le_rfl
-    linarith
+    let t : ℕ → ℝ := fun j ↦ if j = 0 then T else u (j - 1)
+    have hσ (j : ℕ) (hj : j ≤ m + 1) :
+        0 < (-1 : ℝ) ^ (m + 1 - j) * (narayanaN (m + 1)).eval (t j) := by
+      rcases j with _ | j
+      · simpa [t] using hT
+      · simpa [t, show m + 1 - (j + 1) = m - j by lia] using hu_sign j (by lia)
+    have htt (j : ℕ) (hj : j < m + 1) : t j < t (j + 1) := by
+      rcases j with _ | j
+      · simpa [t] using hTB
+      · simp only [t, u, add_tsub_cancel_right, Nat.add_eq_zero_iff, one_ne_zero, and_false,
+          ite_false, show j < m by lia, ite_true]
+        split_ifs with h
+        exacts [hmono j (j + 1) (by lia) h, hneg j (by lia)]
+    obtain ⟨s, hs, _, hsroots⟩ := roots_of_alternation (narayanaN (m + 1)) (m + 1) (by lia)
+      (narayanaN_natDegree _) t htt fun j hj ↦ by
+        rw [mul_comm]
+        exact sign_mul_neg (a := m - j)
+          (by rw [show m - j = m + 1 - (j + 1) by lia]; exact hσ (j + 1) hj)
+          (by rw [show m - j + 1 = m + 1 - j by lia]; exact hσ j hj.le)
+    exact ⟨s, mono_of_interleave hs,
+      fun j hj ↦ (hs j hj).2.trans_le (by simpa [t] using hu_le j), hsroots⟩
 
 /-! ## The polynomials `M_n` -/
 

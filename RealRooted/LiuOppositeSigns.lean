@@ -305,84 +305,37 @@ theorem owner_diff_bounds_of_crossOwned_consecutive_roots
                 (g.roots.filter (x < ·)).card ∧
               ((f.roots.filter (x < ·)).card : ℤ) -
                 (g.roots.filter (x < ·)).card ≤ 1)) := by
-  let μ : ℝ → ℕ := fun x => ((f.roots + g.roots).filter (x < ·)).card
-  let D : ℝ → ℤ := fun x =>
-    (f.roots.filter (x < ·)).card - (g.roots.filter (x < ·)).card
-  let P : ℝ → Prop := fun x =>
-    x < r → ¬ f.IsRoot x → ¬ g.IsRoot x →
-      ∃ c : ℝ, x < c ∧ (f.IsRoot c ∨ g.IsRoot c) ∧
-        (∀ z : ℝ, x < z → f.IsRoot z ∨ g.IsRoot z → c ≤ z) ∧
-          ((f.IsRoot c ∧ 1 ≤ D x ∧ D x ≤ 2) ∨
-            (g.IsRoot c ∧ 0 ≤ D x ∧ D x ≤ 1))
-  change ∀ x : ℝ, P x
-  refine WellFounded.fix (measure μ).wf ?_
+  refine WellFounded.fix (measure fun x ↦ ((f.roots + g.roots).filter (x < ·)).card).wf ?_
   intro x ih hx hfx hgx
   obtain ⟨c, hcroot, hxc, hleast⟩ :=
     exists_least_isRoot_or_isRoot_gt hf_ne hg_ne (Or.inl hr.isRoot) hx
-  have hc_mem : c ∈ f.roots + g.roots :=
-    (mem_roots_add_iff_isRoot_or_isRoot hf_ne hg_ne).mpr hcroot
   obtain ⟨b, hcb, hfb, hgb, hgap_f, hgap_g⟩ :=
     exists_common_nonRoot_threshold_no_mem_Ioc hf_ne hg_ne c
-  have hxb : x < b := hxc.trans hcb
-  have hmeasure : μ b < μ x := by
-    dsimp [μ]
-    exact card_filter_gt_lt_of_mem_Ioc (f.roots + g.roots)
-      (le_of_lt hxb) hc_mem hxc (le_of_lt hcb)
-  obtain ⟨hstep_f, hstep_g⟩ :=
-    rootCountAbove_sub_steps_of_least_root_no_mem_Ioc
-      hf_ne hg_ne hxc hcb hsimple_f hsimple_g hdisj hleast hgap_f hgap_g
+  obtain ⟨hstep_f, hstep_g⟩ := rootCountAbove_sub_steps_of_least_root_no_mem_Ioc
+    hf_ne hg_ne hxc hcb hsimple_f hsimple_g hdisj hleast hgap_f hgap_g
   refine ⟨c, hxc, hcroot, hleast, ?_⟩
   by_cases hnext : ∃ d : ℝ, b < d ∧ (f.IsRoot d ∨ g.IsRoot d)
-  · have hbr : b < r :=
-      lt_left_largest_of_exists_combined_root_gt
-        hf_ne hg_ne hr hs hlargest hnext
-    obtain ⟨d, hbd, hdroot, hdleast, howner_d⟩ := ih b hmeasure hbr hfb hgb
-    have hbetween :
-        ∀ z : ℝ, c < z → z < d → ¬ f.IsRoot z ∧ ¬ g.IsRoot z :=
-      no_roots_between_of_no_mem_Ioc_of_least_root
-        hf_ne hg_ne hgap_f hgap_g hdleast
-    rcases howner_d with ⟨hdf, hdiff_b_low, hdiff_b_high⟩ |
-        ⟨hdg, hdiff_b_low, hdiff_b_high⟩
-    · rcases hcroot with hfc | hgc
-      · have hdiff_b_ne_two : D b ≠ 2 := by
-          intro heq
-          have hodd := odd_rootCountAbove_sub_of_sameOwned_consecutive_roots
-            hdisj hcross hcb hbd (Or.inl hfc) hdroot hbetween (Or.inl ⟨hfc, hdf⟩)
-          have hnot : ¬ Odd (D b) := by simp [heq]
-          apply hnot
-          simpa [D] using hodd
-        have hdiff_b_lt_two : D b < 2 :=
-          lt_of_le_of_ne hdiff_b_high hdiff_b_ne_two
-        have hdiff := hstep_f hfc
-        exact Or.inl ⟨hfc, by linarith, by linarith⟩
-      · have hdiff := hstep_g hgc
-        exact Or.inr ⟨hgc, by linarith, by linarith⟩
-    · rcases hcroot with hfc | hgc
-      · have hdiff := hstep_f hfc
-        exact Or.inl ⟨hfc, by linarith, by linarith⟩
-      · have hdiff_b_ne_zero : D b ≠ 0 := by
-          intro heq
-          have hodd := odd_rootCountAbove_sub_of_sameOwned_consecutive_roots
-            hdisj hcross hcb hbd (Or.inr hgc) hdroot hbetween (Or.inr ⟨hgc, hdg⟩)
-          have hnot : ¬ Odd (D b) := by simp [heq]
-          apply hnot
-          simpa [D] using hodd
-        have hdiff_b_pos : 0 < D b :=
-          lt_of_le_of_ne hdiff_b_low (Ne.symm hdiff_b_ne_zero)
-        have hdiff := hstep_g hgc
-        exact Or.inr ⟨hgc, by linarith, by linarith⟩
-  · have hno_above : ∀ z : ℝ, b < z → ¬ f.IsRoot z ∧ ¬ g.IsRoot z :=
-      fun z hbz => ⟨fun hfz => hnext ⟨z, hbz, Or.inl hfz⟩,
-        fun hgz => hnext ⟨z, hbz, Or.inr hgz⟩⟩
-    have hdiff_b : D b = 0 := by
-      simpa [D] using card_roots_filter_gt_sub_eq_zero_of_no_isRoot_or_isRoot_gt
-        hf_ne hg_ne hno_above
-    have hcr_eq : c = r :=
-      least_root_eq_largest_of_no_root_above_threshold
-        hf_ne hr hx hleast hgap_f hnext
-    have hfc : f.IsRoot c := by simpa [hcr_eq] using hr.isRoot
-    have hdiff := hstep_f hfc
-    exact Or.inl ⟨hfc, by linarith, by linarith⟩
+  · obtain ⟨d, hbd, hdroot, hdleast, howner_d⟩ := ih b
+      (card_filter_gt_lt_of_mem_Ioc (f.roots + g.roots) (hxc.trans hcb).le
+        ((mem_roots_add_iff_isRoot_or_isRoot hf_ne hg_ne).mpr hcroot) hxc hcb.le)
+      (lt_left_largest_of_exists_combined_root_gt hf_ne hg_ne hr hs hlargest hnext) hfb hgb
+    have hodd := fun hsame ↦ Int.odd_iff.mp
+      (odd_rootCountAbove_sub_of_sameOwned_consecutive_roots hdisj hcross hcb hbd hcroot hdroot
+        (no_roots_between_of_no_mem_Ioc_of_least_root hf_ne hg_ne hgap_f hgap_g hdleast) hsame)
+    rcases hcroot with hfc | hgc <;> rcases howner_d with ⟨hdf, h1, h2⟩ | ⟨hdg, h1, h2⟩
+    · have := hodd (Or.inl ⟨hfc, hdf⟩)
+      exact Or.inl ⟨hfc, by lia [hstep_f hfc], by lia [hstep_f hfc]⟩
+    · exact Or.inl ⟨hfc, by lia [hstep_f hfc], by lia [hstep_f hfc]⟩
+    · exact Or.inr ⟨hgc, by lia [hstep_g hgc], by lia [hstep_g hgc]⟩
+    · have := hodd (Or.inr ⟨hgc, hdg⟩)
+      exact Or.inr ⟨hgc, by lia [hstep_g hgc], by lia [hstep_g hgc]⟩
+  · have hdiff_b := card_roots_filter_gt_sub_eq_zero_of_no_isRoot_or_isRoot_gt hf_ne hg_ne
+      fun z hbz ↦ ⟨fun hfz ↦ hnext ⟨z, hbz, Or.inl hfz⟩,
+        fun hgz ↦ hnext ⟨z, hbz, Or.inr hgz⟩⟩
+    have hfc : f.IsRoot c := by
+      simpa [least_root_eq_largest_of_no_root_above_threshold hf_ne hr hx hleast hgap_f hnext]
+        using hr.isRoot
+    exact Or.inl ⟨hfc, by lia [hstep_f hfc], by lia [hstep_f hfc]⟩
 
 theorem rootCountAbove_bounds_of_crossOwned_consecutive_roots
     {f g : ℝ[X]} {r s : ℝ} (hf_ne : f ≠ 0) (hg_ne : g ≠ 0)

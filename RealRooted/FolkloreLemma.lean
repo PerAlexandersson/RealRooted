@@ -49,95 +49,37 @@ private theorem strictInterl_sub_X_mul_core {f g : ℝ[X]}
     Interl g (f - X * g) ∧ Interl (f - X * g) f := by
   set q : ℝ[X] := f - X * g
   by_cases hq0 : q = 0
-  · constructor
-    · simpa [q, hq0] using interl_zero_right g
-    · simpa [q, hq0] using interl_zero_left f
-  · have hg : (g ≠ 0 ∧ g.Splits) := hgf.1
-    have hf : (f ≠ 0 ∧ f.Splits) := hgf.2.1
-    have hg_pos : HasPosLeadingCoeff g := hasPosLeadingCoeff_of_monic hg_monic
-    have hf_pos : HasPosLeadingCoeff f := hasPosLeadingCoeff_of_monic hf_monic
-    have hstrictInterl_fXg : StrictInterl f (X * g) :=
-      (strictInterl_iff_strictInterl_mul_X_of_roots_nonpos
-        (f := g) (g := f) hg.2 hf.2 hg_pos hf_pos hg_nonpos hf_nonpos hdeg).mp hgf
-    have hall_fXg : AllComboRealRooted f (X * g) :=
-      allComboRealRooted_of_strictInterl hstrictInterl_fXg
-    have hall_qf : AllComboRealRooted q f := by
-      intro α β
-      have hrew :
-          C α * q + C β * f =
-            C (α + β) * f + C (-α) * (X * g) := by
-        grind
-      simpa [hrew] using hall_fXg (α + β) (-α)
-    have hq : (q ≠ 0 ∧ q.Splits) :=
-      ⟨hq0, by simpa using hall_qf 1 0⟩
-    have hf0 : f ≠ 0 := hf.1
-    have hclose := natDegree_close_of_allComboRealRooted hall_qf hq0 hf0
-    have hq_lt : q.natDegree < f.natDegree := by
-      have hq_le : q.natDegree ≤ f.natDegree := by
-        have hXg_le : (X * g).natDegree ≤ f.natDegree := by simp_all
-        have hsub : (f - X * g).natDegree ≤ f.natDegree :=
-          (natDegree_sub_le_iff_left hXg_le).mpr le_rfl
-        lia
-      by_contra hnot
-      have hf_le_q : f.natDegree ≤ q.natDegree := le_of_not_gt hnot
-      have hq_eq : q.natDegree = f.natDegree := le_antisymm hq_le hf_le_q
-      have hq_top_ne : q.coeff f.natDegree ≠ 0 := by
-        rw [← hq_eq, coeff_natDegree]
-        simp_all
-      have hq_top_zero : q.coeff f.natDegree = 0 := by
-        calc
-          q.coeff f.natDegree
-              = f.coeff f.natDegree - (X * g).coeff f.natDegree := by simp [q]
-          _ = 1 - (X * g).coeff f.natDegree := by simp_all
-          _ = 1 - g.coeff g.natDegree := by rw [← hdeg, coeff_X_mul]
-          _ = 1 - g.leadingCoeff := by simp
-          _ = 0 := by simp [hg_monic.leadingCoeff]
-      lia
-    have hdeg_qf : q.natDegree + 1 = f.natDegree := by lia
-    have hstrictInterl_or : StrictInterl q f ∨ StrictInterl f q :=
-      strictInterl_of_allComboRealRooted hq.1 hq.2 hf.1 hf.2 hall_qf (Or.inl hdeg_qf)
-    have hnot_strictInterl_fq : ¬ StrictInterl f q := by
-      intro hfq
-      rcases hfq with ⟨_, _, ss, rs, _, _, hss_eq, hrs_eq, hshape⟩
-      have hss_len : ss.length = f.natDegree := by
-        rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hf.2]
-      have hrs_len : rs.length = q.natDegree := by
-        rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hq.2]
-      lia
-    have hqf : StrictInterl q f := by
-      rcases hstrictInterl_or with hqf | hfq
-      · exact hqf
-      · exact False.elim (hnot_strictInterl_fq hfq)
-    have hall_qXg : AllComboRealRooted q (X * g) := by
-      intro α β
-      have hrew :
-          C α * q + C β * (X * g) =
-            C (α - β) * q + C β * f := by
-        grind
-      simpa [hrew] using hall_qf (α - β) β
-    have hXg : ((X * g) ≠ 0 ∧ (X * g).Splits) :=
-      isRealRooted_X_mul hg.1 hg.2
-    have hdeg_qXg : q.natDegree + 1 = (X * g).natDegree := by simp_all
-    have hstrictInterl_qXg_or : StrictInterl q (X * g) ∨ StrictInterl (X * g) q :=
-      strictInterl_of_allComboRealRooted hq.1 hq.2 hXg.1 hXg.2 hall_qXg
-        (Or.inl hdeg_qXg)
-    have hnot_strictInterl_Xgq : ¬ StrictInterl (X * g) q := by
-      intro hXgq
-      rcases hXgq with ⟨_, _, ss, rs, _, _, hss_eq, hrs_eq, hshape⟩
-      have hss_len : ss.length = (X * g).natDegree := by
-        rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hXg.2]
-      have hrs_len : rs.length = q.natDegree := by
-        rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hq.2]
-      lia
-    have hstrictInterl_qXg : StrictInterl q (X * g) := by
-      rcases hstrictInterl_qXg_or with hqXg | hXgq
-      · exact hqXg
-      · exact False.elim (hnot_strictInterl_Xgq hXgq)
-    have hdeg_gq : g.natDegree = q.natDegree := by lia
-    refine ⟨?_, hqf.toInterl⟩
-    exact
-      (strictInterl_of_strictInterl_mul_X_of_sameDegree_of_roots_nonpos
-        (f := g) (g := q) hstrictInterl_qXg hdeg_gq hg_nonpos).toInterl
+  · exact ⟨by simpa [q, hq0] using interl_zero_right g,
+      by simpa [q, hq0] using interl_zero_left f⟩
+  have hg := hgf.1
+  have hf := hgf.2.1
+  have hall_fXg : AllComboRealRooted f (X * g) := allComboRealRooted_of_strictInterl
+    ((strictInterl_iff_strictInterl_mul_X_of_roots_nonpos (f := g) (g := f) hg.2 hf.2
+      (hasPosLeadingCoeff_of_monic hg_monic) (hasPosLeadingCoeff_of_monic hf_monic)
+      hg_nonpos hf_nonpos hdeg).mp hgf)
+  have hall_qf : AllComboRealRooted q f := fun α β => by
+    simpa [show C α * q + C β * f = C (α + β) * f + C (-α) * (X * g) by grind]
+      using hall_fXg (α + β) (-α)
+  have hq : q ≠ 0 ∧ q.Splits := ⟨hq0, by simpa using hall_qf 1 0⟩
+  have hXg_m : (X * g).Monic := monic_X.mul hg_monic
+  have hdXg : (X * g).natDegree = f.natDegree := by
+    rw [natDegree_X_mul hg_monic.ne_zero, hdeg]
+  have hq_lt : q.natDegree < f.natDegree := natDegree_lt_natDegree hq0 <|
+    degree_sub_lt_left (by rw [degree_eq_natDegree hf.1, degree_eq_natDegree hXg_m.ne_zero, hdXg])
+      hf.1 (by rw [hf_monic.leadingCoeff, hXg_m.leadingCoeff])
+  have hdeg_qf : q.natDegree + 1 = f.natDegree := by
+    have := natDegree_close_of_allComboRealRooted hall_qf hq0 hf.1
+    lia
+  have hall_qXg : AllComboRealRooted q (X * g) := fun α β => by
+    simpa [show C α * q + C β * (X * g) = C (α - β) * q + C β * f by grind]
+      using hall_qf (α - β) β
+  have hXg := isRealRooted_X_mul hg.1 hg.2
+  refine ⟨(strictInterl_of_strictInterl_mul_X_of_sameDegree_of_roots_nonpos (f := g) (g := q)
+    (StrictInterl.forward_of_orientation_of_succDegree (by lia)
+      (strictInterl_of_allComboRealRooted hq.1 hq.2 hXg.1 hXg.2 hall_qXg (Or.inl (by lia))))
+    (by lia) hg_nonpos).toInterl, ?_⟩
+  exact (StrictInterl.forward_of_orientation_of_succDegree hdeg_qf.symm
+    (strictInterl_of_allComboRealRooted hq.1 hq.2 hf.1 hf.2 hall_qf (Or.inl hdeg_qf))).toInterl
 
 /-- If `g ⊳ f` (differ-by-1), monic, all roots ≤ 0, then `(f - X*g) ≪₀ f`.
 Again this is stated in the zero-aware convention to allow complete
