@@ -176,6 +176,24 @@ theorem tendsto_coeff_realAffineLineRestriction_homogeneousTopApproximation
     simp only [Polynomial.coeff_C_mul]
   · rw [hlimit]
 
+/-- Splitting passes to limits of degree-`≤ d` polynomials with a fixed nonzero `d`-th coeff. -/
+private theorem splits_of_coeff_tendsto_of_coeff_eq {f : ℝ[X]} {q : ℕ → ℝ[X]} {d : ℕ}
+    {L : ℝ} (hL : L ≠ 0) (hf : f.natDegree ≤ d) (hfd : f.coeff d = L)
+    (hq : ∀ M, (q M).natDegree ≤ d) (hqd : ∀ M, (q M).coeff d = L)
+    (hs : ∀ M, (q M).Splits)
+    (hc : ∀ i, Filter.Tendsto (fun M => (q M).coeff i) Filter.atTop (nhds (f.coeff i))) :
+    f.Splits := by
+  have hn (p : ℝ[X]) (hp : p.natDegree ≤ d) (hpd : p.coeff d = L) :
+      (C L⁻¹ * p).natDegree = d ∧ (C L⁻¹ * p).Monic := by
+    have h := natDegree_eq_of_le_of_coeff_ne_zero hp (hpd.trans_ne hL)
+    refine ⟨by rw [natDegree_C_mul (inv_ne_zero hL), h], ?_⟩
+    exact monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [leadingCoeff, h, hpd, inv_mul_cancel₀ hL])
+  have := (splits_of_monic_of_coeff_tendsto (g := fun M => C L⁻¹ * q M) (hn f hf hfd).2
+    (fun M => (hn _ (hq M) (hqd M)).2) (fun M => (hn _ (hq M) (hqd M)).1.trans (hn f hf hfd).1.symm)
+    (fun M => (hs M).C_mul L⁻¹)
+    (fun i => by simpa only [coeff_C_mul] using tendsto_const_nhds.mul (hc i))).C_mul L
+  rwa [← mul_assoc, ← C_mul, mul_inv_cancel₀ hL, C_1, one_mul] at this
+
 /-- The top homogeneous component of a nonzero real stable polynomial with
 nonnegative coefficients is real stable. -/
 theorem MvRealStable.homogeneousComponent_totalDegree_of_hasNonnegCoeffs
@@ -183,97 +201,22 @@ theorem MvRealStable.homogeneousComponent_totalDegree_of_hasNonnegCoeffs
     (hnn : MvPolynomial.HasNonnegCoeffs P) (hP : P ≠ 0) :
     MvRealStable
       (MvPolynomial.homogeneousComponent P.totalDegree P) := by
-  apply mvRealStable_of_forall_realAffineLineRestriction
-  intro a b hb
-  let H := MvPolynomial.homogeneousComponent P.totalDegree P
-  let L := MvPolynomial.eval b H
-  let qLimit := realAffineLineRestriction a b H
-  have hHhom : H.IsHomogeneous P.totalDegree :=
-    MvPolynomial.homogeneousComponent_isHomogeneous P.totalDegree P
-  have hHne : H ≠ 0 :=
-    MvPolynomial.homogeneousComponent_totalDegree_ne_zero _ hP
-  have hHnn : MvPolynomial.HasNonnegCoeffs H :=
-    hnn.homogeneousComponent P.totalDegree
-  have hLpos : 0 < L := hHnn.eval_pos hHne hb
-  have hqlCoeff : qLimit.coeff P.totalDegree = L :=
-    MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction
-      hHhom a b
-  have hqlDeg : qLimit.natDegree = P.totalDegree := by
-    apply le_antisymm
-    · exact MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le
-        hHhom a b
-    · exact Polynomial.le_natDegree_of_ne_zero
-        (hqlCoeff.trans_ne hLpos.ne')
-  have hqlLead : qLimit.leadingCoeff = L := by rw [← Polynomial.coeff_natDegree, hqlDeg, hqlCoeff]
-  let δseq : ℕ → ℝ := fun M => 1 / ((M : ℝ) + 1)
-  have hδ : Filter.Tendsto δseq Filter.atTop (nhds 0) := by
-    simpa [δseq] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hδpos (M : ℕ) : 0 < δseq M := by
-    dsimp [δseq]
-    positivity
-  let qM : ℕ → ℝ[X] := fun M =>
-    realAffineLineRestriction a b
-      (RealRooted.homogeneousTopApproximation P (δseq M))
-  have hqDegLe (M : ℕ) : (qM M).natDegree ≤ P.totalDegree := by
-    simpa [qM] using
-      natDegree_realAffineLineRestriction_homogeneousTopApproximation_le
-        P (δseq M) a b
-  have hqCoeffTop (M : ℕ) : (qM M).coeff P.totalDegree = L := by
-    simpa [qM, L, H] using
-      coeff_realAffineLineRestriction_homogeneousTopApproximation
-        P (δseq M) a b
-  have hqDeg (M : ℕ) : (qM M).natDegree = P.totalDegree :=
-    le_antisymm (hqDegLe M)
-      (Polynomial.le_natDegree_of_ne_zero
-        ((hqCoeffTop M).trans_ne hLpos.ne'))
-  have hqLead (M : ℕ) : (qM M).leadingCoeff = L := by
-    rw [← Polynomial.coeff_natDegree, hqDeg M, hqCoeffTop M]
-  have hqSplits (M : ℕ) : (qM M).Splits := by
-    simpa [qM] using
-      (MvRealStable.realAffineLineRestriction_splits_ne_zero
-        (MvRealStable.homogeneousTopApproximation hst (hδpos M)) a b hb).1
-  have hqCoeff (i : ℕ) :
-      Filter.Tendsto (fun M => (qM M).coeff i) Filter.atTop
-        (nhds (qLimit.coeff i)) := by
-    simpa [qM, qLimit, H] using
-      tendsto_coeff_realAffineLineRestriction_homogeneousTopApproximation
-        P δseq hδ a b i
-  let f : ℝ[X] := Polynomial.C L⁻¹ * qLimit
-  let g : ℕ → ℝ[X] := fun M => Polynomial.C L⁻¹ * qM M
-  have hLne : L ≠ 0 := hLpos.ne'
-  have hfMonic : f.Monic := by
-    dsimp [f]
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [hqlLead]
-    simp [hLne]
-  have hgMonic (M : ℕ) : (g M).Monic := by
-    dsimp [g]
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [hqLead M]
-    simp [hLne]
-  have hgDegree (M : ℕ) : (g M).natDegree = f.natDegree := by
-    dsimp [g, f]
-    rw [Polynomial.natDegree_C_mul (inv_ne_zero hLne),
-      Polynomial.natDegree_C_mul (inv_ne_zero hLne), hqDeg M, hqlDeg]
-  have hgSplits (M : ℕ) : (g M).Splits :=
-    (hqSplits M).C_mul L⁻¹
-  have hgCoeff (i : ℕ) :
-      Filter.Tendsto (fun M => (g M).coeff i) Filter.atTop
-        (nhds (f.coeff i)) := by
-    dsimp [g, f]
-    simp only [Polynomial.coeff_C_mul]
-    exact tendsto_const_nhds.mul (hqCoeff i)
-  have hfSplits : f.Splits :=
-    splits_of_monic_of_coeff_tendsto
-      hfMonic hgMonic hgDegree hgSplits hgCoeff
-  have hscaled := hfSplits.C_mul L
-  rw [show Polynomial.C L * f = qLimit by
-    dsimp [f]
-    rw [← mul_assoc, ← Polynomial.C_mul, mul_inv_cancel₀ hLne,
-      Polynomial.C_1, one_mul]] at hscaled
-  exact ⟨hscaled, Polynomial.leadingCoeff_ne_zero.mp
-    (hqlLead.trans_ne hLne)⟩
+  refine mvRealStable_of_forall_realAffineLineRestriction fun a b hb => ?_
+  have hH := MvPolynomial.homogeneousComponent_isHomogeneous P.totalDegree P
+  have hL := (hnn.homogeneousComponent P.totalDegree).eval_pos
+    (MvPolynomial.homogeneousComponent_totalDegree_ne_zero _ hP) hb
+  have hfd := MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction hH a b
+  have hδ (M : ℕ) : (0 : ℝ) < 1 / ((M : ℝ) + 1) := by positivity
+  refine ⟨splits_of_coeff_tendsto_of_coeff_eq hL.ne'
+    (MvPolynomial.IsHomogeneous.natDegree_realAffineLineRestriction_le hH a b) hfd
+    (fun M => natDegree_realAffineLineRestriction_homogeneousTopApproximation_le P _ a b)
+    (fun M => coeff_realAffineLineRestriction_homogeneousTopApproximation P _ a b)
+    (fun M => (MvRealStable.realAffineLineRestriction_splits_ne_zero
+      (MvRealStable.homogeneousTopApproximation hst (hδ M)) a b hb).1)
+    (tendsto_coeff_realAffineLineRestriction_homogeneousTopApproximation P _
+      tendsto_one_div_add_atTop_nhds_zero_nat a b), fun h0 => ?_⟩
+  rw [h0, coeff_zero] at hfd
+  exact hL.ne hfd
 
 end
 

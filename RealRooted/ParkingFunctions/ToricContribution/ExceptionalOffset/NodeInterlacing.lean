@@ -194,101 +194,60 @@ private theorem shiftedJacobiMonicRoot_base_interlacing_jacobi
       (by linarith) i).trans (((shiftedJacobiMonicRoot_bounds_of_strictInterlSameDegree n
         (by linarith) (by norm_num) (by linarith) hβ hKQ).1 i).trans_le h)
 
+/-- Degree and leading coefficient of `p.comp (1 - X)`. -/
+private theorem natDegree_leadingCoeff_comp_one_sub_X (p : ℝ[X]) :
+    (p.comp (1 - X)).natDegree = p.natDegree ∧
+      (p.comp (1 - X)).leadingCoeff = (-1) ^ p.natDegree * p.leadingCoeff := by
+  have h1 : (1 - X : ℝ[X]).natDegree = 1 := by compute_degree!
+  have h2 : (1 - X : ℝ[X]).leadingCoeff = -1 := by
+    rw [leadingCoeff, h1, coeff_sub, coeff_one, coeff_X]
+    norm_num
+  rw [natDegree_comp, h1, mul_one, leadingCoeff_comp (by lia), h2, mul_comm]
+  exact ⟨rfl, rfl⟩
+
 private theorem exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse
     (m ε : ℕ) {γ : ℝ} (hm : 0 < m) (hγ : 0 < γ)
     (hγlower : (ε : ℝ) + 1 / 2 + m - 1 < γ)
     (hUsplits : (exceptionalEulerInverse m ε γ).Splits) :
     StrictInterl (exceptionalBasePolynomial m ε)
       (exceptionalEulerInverse m ε γ) := by
-  let U := exceptionalEulerInverse m ε γ
-  let F := exceptionalBasePolynomial m ε
-  let u := U.comp (1 - X)
-  let f := F.comp (1 - X)
-  have hUdegree : U.natDegree = m :=
-    natDegree_exceptionalEulerInverse m ε hγ
+  set U := exceptionalEulerInverse m ε γ
+  set F := exceptionalBasePolynomial m ε
+  have hUdegree : U.natDegree = m := natDegree_exceptionalEulerInverse m ε hγ
   have hFdegree : F.natDegree = m := exceptionalBasePolynomial_natDegree m ε
-  have hUlead : 0 < (-1 : ℝ) ^ m * U.leadingCoeff :=
-    negOnePow_mul_exceptionalEulerInverse_leadingCoeff_pos m ε hγ
-  have hFlead : 0 < (-1 : ℝ) ^ m * F.leadingCoeff := by
-    have hratio : 0 < γ / (γ + m) := by positivity
-    have hcoeff : U.leadingCoeff = F.leadingCoeff * (γ / (γ + m)) := by
-      rw [Polynomial.leadingCoeff, hUdegree, Polynomial.leadingCoeff, hFdegree,
-        coeff_exceptionalEulerInverse, coeff_exceptionalBasePolynomial,
-        ite_eq_left le_rfl]
-      simp only [ite_eq_left le_rfl]
-      ring
-    rw [hcoeff, ← mul_assoc] at hUlead
-    exact pos_of_mul_pos_right (by simpa only [mul_comm] using hUlead) hratio.le
-  have honeDegree : (1 - X : ℝ[X]).natDegree = 1 := by
-    rw [show (1 - X : ℝ[X]) = -(X - C 1) by rw [C_1]; ring,
-      Polynomial.natDegree_neg]
-    simpa using (Polynomial.natDegree_X_sub_C (R := ℝ) 1)
-  have huDegree : u.natDegree = m := by
-    dsimp only [u]
-    rw [Polynomial.natDegree_comp, hUdegree, honeDegree, mul_one]
-  have hfDegree : f.natDegree = m := by
-    dsimp only [f]
-    rw [Polynomial.natDegree_comp, hFdegree, honeDegree, mul_one]
-  have honeLead : (1 - X : ℝ[X]).leadingCoeff = -1 := by
-    rw [Polynomial.leadingCoeff, honeDegree, coeff_sub, coeff_one, coeff_X]
-    norm_num
-  have huPos : HasPosLeadingCoeff u := by
-    rw [HasPosLeadingCoeff]
-    dsimp only [u]
-    rw [Polynomial.leadingCoeff_comp (by rw [honeDegree]; lia), hUdegree, honeLead]
-    simpa only [mul_comm] using hUlead
-  have hfPos : HasPosLeadingCoeff f := by
-    rw [HasPosLeadingCoeff]
-    dsimp only [f]
-    rw [Polynomial.leadingCoeff_comp (by rw [honeDegree]; lia), hFdegree, honeLead]
-    simpa only [mul_comm] using hFlead
-  have hUne : U ≠ 0 := fun hzero => by rw [hzero] at hUdegree; simp_all
-  have huSplits : u.Splits :=
-    hUsplits.comp_of_natDegree_le_one
-      ((natDegree_sub_le (1 : ℝ[X]) X).trans (by simp))
-  have hrec : C γ * f = C γ * u + -(1 - X) * u.derivative := by
-    have heuler := eulerShiftOperator_exceptionalEulerInverse m ε hγ
-    have hcomp := congrArg (fun p : ℝ[X] => p.comp (1 - X)) heuler
-    dsimp only [eulerShiftOperator, eulerShift] at hcomp
-    simp only [add_comp, mul_comp, X_comp, C_comp] at hcomp
-    have hderivative : u.derivative = -U.derivative.comp (1 - X) := by
-      dsimp only [u]
-      exact Polynomial.derivative_comp_one_sub_X U
-    rw [hderivative]
-    dsimp only [u, f]
-    calc
-      C γ * F.comp (1 - X) =
-          (1 - X) * U.derivative.comp (1 - X) +
-            C γ * U.comp (1 - X) := hcomp.symm
-      _ = C γ * U.comp (1 - X) +
-          -(1 - X) * (-U.derivative.comp (1 - X)) := by ring
-  have htargetPos : HasPosLeadingCoeff (C γ * f) :=
-    hasPosLeadingCoeff_C_mul hγ hfPos
-  have hstrictInterlComp : StrictInterl u (C γ * f) := by
-    rw [hrec]
-    apply MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree
-    · exact huSplits
-    · rwa [huDegree]
-    · rw [← hrec, Polynomial.natDegree_C_mul hγ.ne', hfDegree, huDegree]
-    · rw [← hrec, Polynomial.natDegree_C_mul hγ.ne', hfDegree, huDegree]
-      lia
-    · rwa [← hrec]
-    · exact huPos
-    · intro x hx
-      have hxU : U.IsRoot (1 - x) := by
-        rw [Polynomial.IsRoot.def] at hx ⊢
-        simpa only [u, eval_comp, eval_sub, eval_one, eval_X] using hx
-      have hxPos := exceptionalEulerInverse_roots_pos
-        m ε hm hγlower (1 - x) (by
-          exact (mem_roots hUne).mpr hxU)
+  have hUlead := negOnePow_mul_exceptionalEulerInverse_leadingCoeff_pos m ε hγ
+  have hcoeff : U.leadingCoeff = F.leadingCoeff * (γ / (γ + m)) := by
+    rw [leadingCoeff, hUdegree, leadingCoeff, hFdegree, coeff_exceptionalEulerInverse,
+      coeff_exceptionalBasePolynomial]
+    simp only [le_refl, ite_true]
+    ring
+  have hFlead : 0 < (-1) ^ m * F.leadingCoeff :=
+    pos_of_mul_pos_left (by rwa [hcoeff, ← mul_assoc] at hUlead) (by positivity)
+  obtain ⟨hu1, hu2⟩ := natDegree_leadingCoeff_comp_one_sub_X U
+  obtain ⟨hf1, hf2⟩ := natDegree_leadingCoeff_comp_one_sub_X F
+  have hrec : C γ * F.comp (1 - X) =
+      C γ * U.comp (1 - X) + -(1 - X) * (U.comp (1 - X)).derivative := by
+    have := congrArg (fun p : ℝ[X] => p.comp (1 - X))
+      (eulerShiftOperator_exceptionalEulerInverse m ε hγ)
+    simp only [eulerShiftOperator, eulerShift, add_comp, mul_comp, X_comp, C_comp] at this
+    rw [Polynomial.derivative_comp_one_sub_X U, ← this]
+    ring
+  have h := MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree (u := C γ)
+    (v := -(1 - X)) (hUsplits.comp_of_natDegree_le_one
+      ((natDegree_sub_le (1 : ℝ[X]) X).trans (by simp))) (by lia)
+    (by rw [← hrec, natDegree_C_mul hγ.ne']; lia) (by rw [← hrec, natDegree_C_mul hγ.ne']; lia)
+    (by rw [← hrec]; exact hasPosLeadingCoeff_C_mul hγ (by
+      rwa [HasPosLeadingCoeff, hf2, hFdegree]))
+    (by rwa [HasPosLeadingCoeff, hu2, hUdegree]) fun x hx => by
+      have := exceptionalEulerInverse_roots_pos m ε hm hγlower (1 - x)
+        ((mem_roots (ne_zero_of_natDegree_gt (n := 0) (by lia))).2 (by simpa using hx))
       simp only [eval_neg, eval_sub, eval_one, eval_X]
       linarith
-  have hstrictInterlComp' : StrictInterl u f := by
-    have hscaled := hstrictInterlComp.C_mul_right (inv_ne_zero hγ.ne')
-    rwa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hγ.ne', C_1, one_mul] at hscaled
-  simpa only [u, f, comp_assoc, show (1 - X : ℝ[X]).comp (1 - X) = X by simp,
-    comp_X] using hstrictInterlComp'.comp_one_sub_X_of_natDegree_eq
-      (by rw [huDegree, hfDegree])
+  rw [← hrec] at h
+  have := h.C_mul_right (inv_ne_zero hγ.ne')
+  rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hγ.ne', C_1, one_mul] at this
+  simpa only [comp_assoc, show (1 - X : ℝ[X]).comp (1 - X) = X by simp, comp_X] using
+    this.comp_one_sub_X_of_natDegree_eq (by rw [hu1, hf1, hUdegree, hFdegree])
 
 private theorem orderedRoot_finite_eq_signedDiagonalRoot
     (m ε d : ℕ) (hm : 0 < m) (hd : d ≤ m - 1)

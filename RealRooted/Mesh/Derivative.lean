@@ -180,7 +180,16 @@ private lemma gap_root (p : ℝ[X]) (c : ℝ) (s t : ℝ) (hst : s < t)
   have hcsq : 0 < c ^ 2 := by positivity
   nlinarith
 
-private lemma end_root (p : ℝ[X]) (S : Finset ℝ)
+/-- A sign change of `f` between distinct points `a` and `b` gives a root between them. -/
+private theorem exists_root_of_eval_mul_neg_of_ne (f : ℝ[X]) {a b : ℝ} (hab : a ≠ b)
+    (h : eval a f * eval b f < 0) : ∃ y, 0 < (y - a) * (b - a) ∧ f.IsRoot y := by
+  rcases hab.lt_or_gt with hab | hab
+  · obtain ⟨y, h1, h2, hy⟩ := exists_root_between_of_eval_mul_neg f a b hab h
+    exact ⟨y, by nlinarith, hy⟩
+  · obtain ⟨y, h1, h2, hy⟩ := exists_root_between_of_eval_mul_neg f b a hab (by linarith)
+    exact ⟨y, by nlinarith, hy⟩
+
+private theorem end_root (p : ℝ[X]) (S : Finset ℝ)
     (hS : ∀ u, p.IsRoot u → u ∈ S)
     (hF : ∀ t, ¬p.IsRoot t →
       eval t (derivative p) = eval t p * ∑ s' ∈ S, 1 / (t - s'))
@@ -188,94 +197,33 @@ private lemma end_root (p : ℝ[X]) (S : Finset ℝ)
     (hds : eval s (derivative p) ≠ 0)
     (hext : ∀ s' ∈ S, 0 ≤ (s - s') * c) :
     ∃ y, 0 < (y - s) * c ∧ (p - C c * derivative p).IsRoot y := by
-  set N : ℕ := S.card with hN
-  set T := s + c * (N + 1) with hTdef
   have hc2 : 0 < c ^ 2 := by positivity
-  have hN1 : (0 : ℝ) < N + 1 := by positivity
-  have hT : ∀ s' ∈ S, c ^ 2 * (N + 1) ≤ (T - s') * c := by
-    intro s' hs'
-    have hext' := hext s' hs'
-    rw [hTdef]
-    nlinarith
-  have hTroot : ¬p.IsRoot T := by
-    intro hT'
-    have hbound := hT T (hS T hT')
-    simp at hbound
-    nlinarith
-  have hbound : c * ∑ s' ∈ S, 1 / (T - s') ≤ N / (N + 1) := by
-    rw [Finset.mul_sum]
-    have hterm : ∀ s' ∈ S, c * (1 / (T - s')) ≤ 1 / (N + 1) := by
-      intro s' hs'
-      have h1 := hT s' hs'
-      have hd : T - s' ≠ 0 := by
-        intro h0
-        rw [h0] at h1
-        simp at h1
-        nlinarith
-      have hpos : 0 < (T - s') * c := by nlinarith
-      have heq : c * (1 / (T - s')) = (c * c) / ((T - s') * c) := by field_simp
-      rw [heq, div_le_div_iff₀ hpos hN1]
-      nlinarith
-    calc
-      ∑ s' ∈ S, c * (1 / (T - s')) ≤ ∑ _s' ∈ S, 1 / ((N : ℝ) + 1) :=
-        Finset.sum_le_sum hterm
-      _ = N / (N + 1) := by
-        rw [Finset.sum_const, nsmul_eq_mul, ← hN]
-        ring
+  set N : ℝ := (S.card : ℝ)
+  have hN1 : 0 < N + 1 := by positivity
+  set T := s + c * (N + 1) with hTdef
+  have hT (s') (hs' : s' ∈ S) : c ^ 2 * (N + 1) ≤ (T - s') * c := by nlinarith [hext s' hs']
+  have hTs : T ≠ s := fun h => by nlinarith [mul_pos hc2 hN1]
+  have hTroot : ¬p.IsRoot T := fun h => by nlinarith [hT T (hS T h), mul_pos hc2 hN1]
   have hlt1 : c * ∑ s' ∈ S, 1 / (T - s') < 1 := by
-    refine lt_of_le_of_lt hbound ?_
-    rw [div_lt_one hN1]
-    linarith
-  have hTs : T - s = c * (N + 1) := by
-    rw [hTdef]
-    ring
-  have hsign := sign_near_simple_root p s T hs hds (by
-      intro h0
-      have hzero : c * (N + 1) = 0 := by rw [← hTs, h0, sub_self]
-      rcases mul_eq_zero.mp hzero with h | h
-      · exact hc h
-      · linarith) (by
-    intro u hu hus hu'
-    have h1 := hext u (hS u hu')
-    rcases lt_or_gt_of_ne hc with hc' | hc'
-    · have hTs' : T ≤ s := by nlinarith
-      rw [Set.uIcc_of_ge hTs'] at hu
-      have hlt : u < s := lt_of_le_of_ne hu.2 hus
+    rw [Finset.mul_sum]
+    refine (Finset.sum_le_sum (g := fun _ => 1 / (N + 1)) fun s' hs' => ?_).trans_lt ?_
+    · have h := hT s' hs'
+      have hd : T - s' ≠ 0 := fun h0 => by rw [h0] at h; nlinarith [mul_pos hc2 hN1]
+      rw [show c * (1 / (T - s')) = c ^ 2 / ((T - s') * c) by field_simp,
+        div_le_div_iff₀ (by nlinarith [mul_pos hc2 hN1]) hN1]
       nlinarith
-    · have hTs' : s ≤ T := by nlinarith
-      rw [Set.uIcc_of_le hTs'] at hu
-      have hlt : s < u := lt_of_le_of_ne hu.1 (Ne.symm hus)
+    · rw [Finset.sum_const, nsmul_eq_mul, mul_one_div, div_lt_one hN1]
+      linarith
+  have hsign := sign_near_simple_root p s T hs hds hTs fun u hu hus hu' => by
+    have h1 := hext u (hS u hu')
+    have h2 := sq_pos_of_ne_zero (sub_ne_zero.2 hus)
+    rcases Set.mem_uIcc.1 hu with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> rcases hc.lt_or_gt with hc' | hc' <;>
+      nlinarith
+  obtain ⟨y, hy, hroot⟩ := exists_root_of_eval_mul_neg_of_ne (p - C c * derivative p)
+    hTs.symm (by
+      simp only [eval_sub, eval_mul, eval_C, hF T hTroot, show eval s p = 0 from hs]
       nlinarith)
-  rw [hTs] at hsign
-  have hkey : 0 < c * (eval T p * eval s (derivative p)) := by
-    by_contra h
-    push Not at h
-    nlinarith
-  have hs0 : eval s p = 0 := hs
-  have hqT : eval T (p - C c * derivative p) =
-      eval T p * (1 - c * ∑ s' ∈ S, 1 / (T - s')) := by
-    simp only [eval_sub, eval_mul, eval_C]
-    rw [hF T hTroot]
-    ring
-  have hqs : eval s (p - C c * derivative p) =
-      -c * eval s (derivative p) := by
-    simp only [eval_sub, eval_mul, eval_C, hs0]
-    ring
-  have hprod :
-      eval s (p - C c * derivative p) * eval T (p - C c * derivative p) < 0 := by
-    rw [hqT, hqs]
-    have hpos : 0 < 1 - c * ∑ s' ∈ S, 1 / (T - s') := by linarith
-    nlinarith
-  rcases lt_or_gt_of_ne hc with hc' | hc'
-  · have hTs' : T < s := by nlinarith
-    rw [mul_comm] at hprod
-    obtain ⟨y, hy1, hy2, hy⟩ :=
-      exists_root_between_of_eval_mul_neg _ T s hTs' hprod
-    exact ⟨y, by nlinarith, hy⟩
-  · have hTs' : s < T := by nlinarith
-    obtain ⟨y, hy1, hy2, hy⟩ :=
-      exists_root_between_of_eval_mul_neg _ s T hTs' hprod
-    exact ⟨y, by nlinarith, hy⟩
+  exact ⟨y, by nlinarith, hroot⟩
 
 private lemma sum_orderEmbOfFin (S : Finset ℝ) {k : ℕ} (h : S.card = k)
     (f : ℝ → ℝ) :

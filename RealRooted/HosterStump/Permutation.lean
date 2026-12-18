@@ -194,69 +194,33 @@ theorem refinedPerm_eq_refined {n k : ℕ} (hk : k ≤ n) (S T : Finset ℕ) :
     refinedPerm n k S T = refined n k S T := by
   induction n generalizing k S T with
   | zero =>
-    have hk0 : k = 0 := by lia
-    subst hk0
+    obtain rfl : k = 0 := by lia
     rw [refined_zero]
     unfold refinedPerm
     rw [Finset.sum_filter, Fintype.sum_subsingleton _ (1 : Equiv.Perm (Fin 1))]
     have hiso : IsIsolated ∅ := fun i hi => by simp at hi
     simp [Finset.subset_empty, hiso]
   | succ n ih =>
-    have hk' : k < n + 2 := by lia
-    have hA : ∀ S' T' : Finset ℕ, ∑ j ∈ Finset.range k, refined n j S' T' =
-        ∑ σ : Equiv.Perm (Fin (n + 1)), if (σ 0 : ℕ) < k ∧ IsIsolated σ.descentSet ∧
-          S' ⊆ σ.descentSet ∧ σ.descentSet ⊆ T' then (X : ℝ[X]) ^ σ.descentSet.card else 0 := by
-      intro S' T'
-      rw [Finset.sum_congr rfl fun j hj =>
-        (ih (by have := Finset.mem_range.mp hj; lia) S' T').symm]
+    have hs (s : Finset ℕ) (hs : ∀ j ∈ s, j ≤ n) (S' T' : Finset ℕ) :
+        ∑ j ∈ s, refined n j S' T' = ∑ σ : Equiv.Perm (Fin (n + 1)),
+          if (σ 0 : ℕ) ∈ s ∧ IsIsolated σ.descentSet ∧ S' ⊆ σ.descentSet ∧
+            σ.descentSet ⊆ T' then (X : ℝ[X]) ^ σ.descentSet.card else 0 := by
+      rw [Finset.sum_congr rfl fun j hj => (ih (hs j hj) S' T').symm]
       unfold refinedPerm
       simp only [Finset.sum_filter]
       rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rw [sum_ite_and_eq]
-      simp only [Finset.mem_range]
-    have hB : ∀ S' T' : Finset ℕ, ∑ j ∈ Finset.Ico k (n + 1), refined n j S' T' =
-        ∑ σ : Equiv.Perm (Fin (n + 1)), if k ≤ (σ 0 : ℕ) ∧ IsIsolated σ.descentSet ∧
-          S' ⊆ σ.descentSet ∧ σ.descentSet ⊆ T' then (X : ℝ[X]) ^ σ.descentSet.card else 0 := by
-      intro S' T'
-      rw [Finset.sum_congr rfl fun j hj =>
-        (ih (by have := Finset.mem_Ico.mp hj; lia) S' T').symm]
-      unfold refinedPerm
-      simp only [Finset.sum_filter]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rw [sum_ite_and_eq]
-      have := (σ 0).2
-      simp only [Finset.mem_Ico, this, and_true]
-    rw [refined_succ, hA, hB]
-    have hRA : (if 0 ∈ T then X * ∑ σ : Equiv.Perm (Fin (n + 1)),
-        (if (σ 0 : ℕ) < k ∧ IsIsolated σ.descentSet ∧ shiftDown S ⊆ σ.descentSet ∧
-          σ.descentSet ⊆ (shiftDown T).erase 0 then (X : ℝ[X]) ^ σ.descentSet.card else 0)
-        else 0) = ∑ σ : Equiv.Perm (Fin (n + 1)), (if 0 ∈ T then
-      X * (if (σ 0 : ℕ) < k ∧ IsIsolated σ.descentSet ∧ shiftDown S ⊆ σ.descentSet ∧
-          σ.descentSet ⊆ (shiftDown T).erase 0 then (X : ℝ[X]) ^ σ.descentSet.card else 0)
-      else 0) := by
-      by_cases h0T : 0 ∈ T
-      · simp only [h0T, ↓reduceIte, Finset.mul_sum]
-      · simp [h0T]
-    have hRB : (if 0 ∈ S then 0 else ∑ σ : Equiv.Perm (Fin (n + 1)),
-        (if k ≤ (σ 0 : ℕ) ∧ IsIsolated σ.descentSet ∧ shiftDown S ⊆ σ.descentSet ∧
-          σ.descentSet ⊆ shiftDown T then (X : ℝ[X]) ^ σ.descentSet.card else 0)) =
-        ∑ σ : Equiv.Perm (Fin (n + 1)), (if 0 ∈ S then 0 else
-      if k ≤ (σ 0 : ℕ) ∧ IsIsolated σ.descentSet ∧ shiftDown S ⊆ σ.descentSet ∧
-          σ.descentSet ⊆ shiftDown T then (X : ℝ[X]) ^ σ.descentSet.card else 0) := by
-      by_cases h0S : 0 ∈ S
-      · simp [h0S]
-      · simp only [h0S, ↓reduceIte]
-    rw [hRA, hRB, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun σ _ => sum_ite_and_eq _ _ _ _
+    rw [refined_succ, hs _ (fun j hj => by simp at hj; lia),
+      hs _ (fun j hj => by simp at hj; lia)]
     unfold refinedPerm
     rw [Finset.sum_filter, ← Equiv.sum_comp Equiv.Perm.decomposeFin'.symm, Fintype.sum_prod_type]
     simp only [Equiv.Perm.decomposeFin'_symm]
-    rw [Finset.sum_eq_single (⟨k, hk'⟩ : Fin (n + 2))]
-    · exact Finset.sum_congr rfl fun σ _ => term_eq ⟨k, hk'⟩ k rfl S T σ
+    rw [Finset.sum_eq_single (⟨k, by lia⟩ : Fin (n + 2))]
+    · rw [Finset.sum_congr rfl fun σ _ => term_eq ⟨k, by lia⟩ k rfl S T σ, Finset.sum_add_distrib]
+      simp only [Finset.mem_range, Finset.mem_Ico, Fin.is_lt, and_true]
+      split_ifs <;> simp [Finset.mul_sum]
     · intro i _ hne
-      refine Finset.sum_eq_zero fun σ _ => ?_
-      refine ite_eq_right_iff.mpr ?_
+      refine Finset.sum_eq_zero fun σ _ => ite_eq_right_iff.mpr ?_
       rw [Equiv.Perm.decomposeFin'Symm_zero]
       rintro ⟨h, -⟩
       exact absurd (Fin.ext h) hne

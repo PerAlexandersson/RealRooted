@@ -122,95 +122,41 @@ theorem source_lowerPartialSums_counterexample :
             lowDegreeCounterexampleRight]) := by
   have hlr := lowDegreeCounterexample_left_strictInterl_right
   have hmr := lowDegreeCounterexample_middle_strictInterl_right
-  have hlrr : IsSourceRealRooted lowDegreeCounterexampleLeft := Or.inr hlr.1
-  have hmrr : IsSourceRealRooted lowDegreeCounterexampleMiddle := Or.inr hmr.1
-  have hrrr : IsSourceRealRooted lowDegreeCounterexampleRight := Or.inr hlr.2.1
-  have hlm : SourceInterl lowDegreeCounterexampleLeft lowDegreeCounterexampleMiddle :=
-    SourceInterl.of_lowDegree hlrr hmrr
-      (by simp [lowDegreeCounterexampleLeft])
-      (by
-        rw [lowDegreeCounterexampleMiddle,
-          natDegree_mul (by norm_num)
-            (isRealRooted_of_degree_one
-              (Polynomial.natDegree_X_add_C (3 : ℝ))).1]
-        simp)
-  have hlr' : SourceInterl lowDegreeCounterexampleLeft lowDegreeCounterexampleRight :=
-    SourceInterl.of_strictInterl hlr
-  have hmr' : SourceInterl lowDegreeCounterexampleMiddle lowDegreeCounterexampleRight :=
-    SourceInterl.of_strictInterl hmr
-  constructor
-  · refine ⟨?_, ?_, ?_⟩
-    · intro f hf
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact hasNonnegCoeffs_X_add_C (by norm_num)
-      · exact (hasNonnegCoeffs_C (by norm_num)).mul
-          (hasNonnegCoeffs_X_add_C (by norm_num))
-      · exact (hasNonnegCoeffs_X_add_C (by norm_num)).mul
-          (hasNonnegCoeffs_X_add_C (by norm_num))
-    · intro f hf
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl | rfl
-      · exact hlrr
-      · exact hmrr
-      · exact hrrr
-    · simpa using (show
-        (SourceInterl lowDegreeCounterexampleLeft lowDegreeCounterexampleMiddle ∧
-          SourceInterl lowDegreeCounterexampleLeft lowDegreeCounterexampleRight) ∧
-          SourceInterl lowDegreeCounterexampleMiddle lowDegreeCounterexampleRight from
-        ⟨⟨hlm, hlr'⟩, hmr'⟩)
-  · intro hout
-    have hsum :
-        lowerPartialSums
-            [lowDegreeCounterexampleLeft, lowDegreeCounterexampleMiddle,
-              lowDegreeCounterexampleRight] =
-          [lowDegreeCounterexampleLeft,
-            lowDegreeCounterexampleLeft + lowDegreeCounterexampleMiddle,
-            lowDegreeCounterexampleLeft +
-              (lowDegreeCounterexampleMiddle + lowDegreeCounterexampleRight)] := by
-      simp [lowerPartialSums]
-    have hfactor :
-        lowDegreeCounterexampleLeft +
-            (lowDegreeCounterexampleMiddle + lowDegreeCounterexampleRight) =
-          (X + C 2) * (X + C 5) := by
-      simp only [lowDegreeCounterexampleLeft, lowDegreeCounterexampleMiddle,
-        lowDegreeCounterexampleRight]
-      rw [show C (1 : ℝ) = (1 : ℝ[X]) by exact map_one C,
-        show C (2 : ℝ) = (2 : ℝ[X]) by exact map_ofNat C 2,
-        show C (3 : ℝ) = (3 : ℝ[X]) by exact map_ofNat C 3,
-        show C (5 : ℝ) = (5 : ℝ[X]) by exact map_ofNat C 5]
-      ring
-    have hpairs := hout.pairwise
-    rw [hsum] at hpairs
-    have hfirstLast :
-        SourceInterl lowDegreeCounterexampleLeft
-          (lowDegreeCounterexampleLeft +
-            (lowDegreeCounterexampleMiddle + lowDegreeCounterexampleRight)) :=
-      (List.pairwise_cons.mp hpairs).1 _ (by simp)
-    rw [hfactor] at hfirstLast
-    have htwo := isRealRooted_of_degree_one
-      (Polynomial.natDegree_X_add_C (2 : ℝ))
-    have hfive := isRealRooted_of_degree_one
-      (Polynomial.natDegree_X_add_C (5 : ℝ))
-    rcases hfirstLast.2.2 with hzero | hzero | hlow | hstrictInterl
-    · exact hlr.1.1 hzero
-    · exact (mul_ne_zero htwo.1 hfive.1) hzero
-    · have hdeg : ((X + C 2) * (X + C 5) : ℝ[X]).natDegree = 2 := by
-        rw [natDegree_mul htwo.1 hfive.1]
-        simp
-      lia
-    · have hbound : ∀ r ∈ ((X + C 2) * (X + C 5) : ℝ[X]).roots, r ≤ -2 := by
-        intro r hr
-        rw [roots_mul (mul_ne_zero htwo.1 hfive.1), roots_X_add_C,
-          roots_X_add_C] at hr
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hr
-        rcases hr with rfl | rfl <;> norm_num
-      have hleftRoot : (-1 : ℝ) ∈ lowDegreeCounterexampleLeft.roots := by
-        change (-1 : ℝ) ∈ (X + C 1 : ℝ[X]).roots
-        rw [roots_X_add_C]
-        simp
-      have := hstrictInterl.roots_le_of_right hbound (-1) hleftRoot
-      norm_num at this
+  have hne := mul_ne_zero (X_add_C_ne_zero (2 : ℝ)) (X_add_C_ne_zero (5 : ℝ))
+  refine ⟨⟨?_, ?_, ?_⟩, fun hout => ?_⟩
+  · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
+    exact ⟨hasNonnegCoeffs_X_add_C (by norm_num), (hasNonnegCoeffs_C (by norm_num)).mul
+      (hasNonnegCoeffs_X_add_C (by norm_num)), (hasNonnegCoeffs_X_add_C (by norm_num)).mul
+      (hasNonnegCoeffs_X_add_C (by norm_num))⟩
+  · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
+    exact ⟨Or.inr hlr.1, Or.inr hmr.1, Or.inr hlr.2.1⟩
+  · simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
+      forall_eq_or_imp, forall_eq, List.Pairwise.nil, and_true, false_implies,
+      implies_true]
+    refine ⟨⟨SourceInterl.of_lowDegree (Or.inr hlr.1) (Or.inr hmr.1) ?_ ?_,
+      .of_strictInterl hlr⟩, .of_strictInterl hmr⟩
+    · unfold lowDegreeCounterexampleLeft; compute_degree
+    · unfold lowDegreeCounterexampleMiddle; compute_degree
+  have hfactor : lowDegreeCounterexampleLeft +
+      (lowDegreeCounterexampleMiddle + lowDegreeCounterexampleRight) =
+        (X + C 2) * (X + C 5) := by
+    simp only [lowDegreeCounterexampleLeft, lowDegreeCounterexampleMiddle,
+      lowDegreeCounterexampleRight, map_one, map_ofNat]
+    ring
+  have h := hout.pairwise
+  simp only [lowerPartialSums, List.map, List.pairwise_cons, List.mem_cons] at h
+  have h13 := h.1 _ (Or.inr (Or.inl rfl))
+  rw [hfactor] at h13
+  rcases h13.2.2 with h0 | h0 | hlow | hint
+  · exact hlr.1.1 h0
+  · exact hne h0
+  · have : ((X + C 2) * (X + C 5) : ℝ[X]).natDegree = 2 := by compute_degree!
+    lia
+  · have := hint.roots_le_of_right (c := -2) (fun r hr => by
+      rw [roots_mul hne, roots_X_add_C, roots_X_add_C] at hr
+      rcases Multiset.mem_add.1 hr with hr | hr <;> simp at hr <;> linarith) (-1)
+      (by rw [lowDegreeCounterexampleLeft, roots_X_add_C]; simp)
+    norm_num at this
 
 /-- The non-real-rooted polynomial used to check that the old weak sequence
 predicate is insufficient when a zero masks a neighboring entry. -/

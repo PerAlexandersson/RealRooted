@@ -45,94 +45,39 @@ private theorem intervalSimple_of_monic_remainder (S R : ℝ[X])
     (hRdisk : ∀ c : ℂ, (R.map (algebraMap ℝ ℂ)).eval c = 0 →
       Complex.normSq c ≤ 13 / 3) :
     intervalSimple (zigzagTransform (R * S)) := by
-  have main : ∀ n (T : ℝ[X]), T.natDegree = n → T.Monic →
-      (∀ c : ℂ, (T.map (algebraMap ℝ ℂ)).eval c = 0 →
-        Complex.normSq c ≤ 13 / 3) →
-      intervalSimple (zigzagTransform (T * S)) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      intro T hTdeg hTmonic hTdisk
-      by_cases hn : n = 0
-      · have hT1 : T = 1 := eq_one_of_monic_natDegree_zero hTmonic (hTdeg.trans hn)
-        simpa only [hT1, one_mul] using hSgood
-      · have hn0 : 0 < n := by lia
-        have hmonicDegree : IsMonicOfDegree T (n - 1 + 1) := by
-          refine ⟨?_, hTmonic⟩
-          rw [hTdeg]
-          lia
-        obtain ⟨A, U, hA, hfactor⟩ :=
-          hmonicDegree.eq_isMonicOfDegree_one_or_two_mul
-        have hAmonic : A.Monic := hA.elim (·.monic) (·.monic)
-        have hAUmonic : (A * U).Monic := hfactor ▸ hTmonic
-        have hUmonic : U.Monic := hAmonic.of_mul_monic_left hAUmonic
-        have hUdeg : U.natDegree < n := by
-          have hsum := hAmonic.natDegree_mul hUmonic
-          rw [← hfactor, hTdeg] at hsum
-          rcases hA with hA | hA <;> rw [hA.natDegree_eq] at hsum <;> lia
-        have hAdisk : ∀ c : ℂ, (A.map (algebraMap ℝ ℂ)).eval c = 0 →
-            Complex.normSq c ≤ 13 / 3 :=
-          root_normSq_le_of_dvd ⟨U, hfactor⟩ hTdisk
-        have hUdisk : ∀ c : ℂ, (U.map (algebraMap ℝ ℂ)).eval c = 0 →
-            Complex.normSq c ≤ 13 / 3 :=
-          root_normSq_le_of_dvd
-            ⟨A, by rw [hfactor]; ring⟩ hTdisk
-        have hFgood : intervalSimple (zigzagTransform (U * S)) :=
-          ih U.natDegree hUdeg U rfl hUmonic hUdisk
-        let F := zigzagTransform (U * S)
-        have hF0 : F ≠ 0 :=
-          zigzagTransform_ne_zero (U * S) (mul_ne_zero hUmonic.ne_zero hS0)
-        have hFdeg : 4 ≤ F.natDegree := by
-          rw [show F = zigzagTransform (U * S) by rfl, zigzagTransform_natDegree]
-          rw [hUmonic.natDegree_mul' hS0]
-          lia
-        rcases hA with hA | hA
-        · let a := -A.coeff 0
-          have hAsh : A = X - C a := by
-            rw [hA.monic.eq_X_add_C hA.natDegree_eq]
-            simp [a]
-          have haDisk : a ^ 2 ≤ 13 / 3 := by
-            apply real_linear_sq_le_of_disk a
-            simpa only [hAsh] using hAdisk
-          have haL : -3 < a := by nlinarith
-          have haR : a < 3 := by nlinarith
-          have hnext := zigzagLinearFactor_roots F a
-            hFgood.1 hF0 hFgood.2.1 hFgood.2.2 haL haR
-          simpa only [intervalSimple, hfactor, hAsh, mul_assoc,
-            zigzagTransform_linear_mul, zigzagLinearFactor, F] using hnext
-        · rcases hA.monic.eq_mul_X_sub_C_or_sq_add_C_sq hA.natDegree_eq with
-            ⟨a, t, hAsh⟩ | ⟨a, b, _, hAsh⟩
-          · have haDisk : a ^ 2 ≤ 13 / 3 := by
-              apply real_linear_sq_le_of_disk a
-              exact root_normSq_le_of_dvd
-                (P := (X - C a : ℝ[X])) (Q := A) ⟨X - C t, hAsh⟩ hAdisk
-            have htDisk : t ^ 2 ≤ 13 / 3 := by
-              apply real_linear_sq_le_of_disk t
-              exact root_normSq_le_of_dvd
-                (P := (X - C t : ℝ[X])) (Q := A)
-                ⟨X - C a, by rw [hAsh]; ring⟩ hAdisk
-            have haL : -3 < a := by nlinarith
-            have haR : a < 3 := by nlinarith
-            have htL : -3 < t := by nlinarith
-            have htR : t < 3 := by nlinarith
-            let G := zigzagLinearFactor t F
-            have hGgood : intervalSimple G :=
-              zigzagLinearFactor_roots F t
-                hFgood.1 hF0 hFgood.2.1 hFgood.2.2 htL htR
-            have hG0 : G ≠ 0 := zigzagLinearFactor_ne_zero t F hF0
-            have hnext := zigzagLinearFactor_roots G a
-              hGgood.1 hG0 hGgood.2.1 hGgood.2.2 haL haR
-            simpa only [intervalSimple, hfactor, hAsh, mul_assoc,
-              zigzagTransform_linear_mul, zigzagLinearFactor, F, G] using hnext
-          · have hpair : a ^ 2 + b ^ 2 ≤ 13 / 3 := by
-              apply real_pair_sq_le_of_disk a b
-              simpa only [hAsh] using hAdisk
-            have hnext := zigzagQuadraticFactor_roots F a b
-              hFgood.1 hFgood.2.1 hFdeg hFgood.2.2 hpair
-            simpa only [intervalSimple, hfactor, hAsh, mul_assoc,
-              zigzagTransform_quadratic_mul, F]
-              using hnext
-  exact main R.natDegree R rfl hRmonic hRdisk
+  have hF (U : ℝ[X]) (hU : U.Monic) : zigzagTransform (U * S) ≠ 0 ∧
+      4 ≤ (zigzagTransform (U * S)).natDegree :=
+    ⟨zigzagTransform_ne_zero _ (mul_ne_zero hU.ne_zero hS0),
+      by rw [zigzagTransform_natDegree, hU.natDegree_mul' hS0]; lia⟩
+  have lin (a : ℝ) (V : ℝ[X]) (hV : V.Monic) (h : intervalSimple (zigzagTransform (V * S)))
+      (ha : a ^ 2 ≤ 13 / 3) : intervalSimple (zigzagTransform ((X - C a) * V * S)) := by
+    rw [mul_assoc, zigzagTransform_linear_mul]
+    exact zigzagLinearFactor_roots _ a h.1 (hF V hV).1 h.2.1 h.2.2 (by nlinarith) (by nlinarith)
+  induction hn : R.natDegree using Nat.strong_induction_on generalizing R with
+  | _ n ih =>
+  rcases eq_or_ne n 0 with rfl | hn0
+  · simpa [eq_one_of_monic_natDegree_zero hRmonic hn] using hSgood
+  obtain ⟨A, U, hA, rfl⟩ :=
+    (show IsMonicOfDegree R (n - 1 + 1) from ⟨by lia, hRmonic⟩).eq_isMonicOfDegree_one_or_two_mul
+  have hU := hA.elim (·.monic) (·.monic) |>.of_mul_monic_left hRmonic
+  have hUdeg : U.natDegree < n := by
+    have := (hA.elim (·.monic) (·.monic)).natDegree_mul hU
+    rcases hA with hA | hA <;> rw [hA.natDegree_eq] at this <;> lia
+  have hAdisk := root_normSq_le_of_dvd (dvd_mul_right A U) hRdisk
+  have hUgood := ih _ hUdeg U hU (root_normSq_le_of_dvd (dvd_mul_left U A) hRdisk) rfl
+  rcases hA with hA | hA
+  · obtain ⟨a, rfl⟩ : ∃ a, A = X - C a :=
+      ⟨-A.coeff 0, by rw [hA.monic.eq_X_add_C hA.natDegree_eq]; simp⟩
+    exact lin a U hU hUgood (real_linear_sq_le_of_disk a hAdisk)
+  rcases hA.monic.eq_mul_X_sub_C_or_sq_add_C_sq hA.natDegree_eq with
+    ⟨a, t, rfl⟩ | ⟨a, b, _, rfl⟩
+  · rw [mul_assoc (X - C a)]
+    exact lin a _ ((monic_X_sub_C t).mul hU) (lin t U hU hUgood (real_linear_sq_le_of_disk t
+      (root_normSq_le_of_dvd (dvd_mul_left _ _) hAdisk)))
+      (real_linear_sq_le_of_disk a (root_normSq_le_of_dvd (dvd_mul_right _ _) hAdisk))
+  · rw [mul_assoc, zigzagTransform_quadratic_mul]
+    exact zigzagQuadraticFactor_roots _ a b hUgood.1 hUgood.2.1 (hF U hU).2 hUgood.2.2
+      (real_pair_sq_le_of_disk a b hAdisk)
 
 private theorem quartic_seed_monic_natDegree (k p : ℝ) :
     (X ^ 4 + C k * X ^ 2 + C p : ℝ[X]).Monic ∧

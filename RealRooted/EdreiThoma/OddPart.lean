@@ -763,6 +763,19 @@ private theorem entire_identity {φ φs : ℂ → ℂ} (hφ : Differentiable ℂ
   exact fun z => congrFun (AnalyticOnNhd.eq_of_eventuallyEq
     (fun z _ => hL.analyticAt z) (fun z _ => hR.analyticAt z) hev) z
 
+/-- A product of three exponentially bounded factors is bounded by `exp (C * T)`. -/
+private theorem norm_mul_mul_le_exp {a b c : ℂ} {s₁ s₂ s₃ t₁ t₂ t₃ C T : ℝ}
+    (ha : ‖a‖ ≤ Real.exp (s₁ * t₁)) (hb : ‖b‖ ≤ Real.exp (s₂ * t₂))
+    (hc : ‖c‖ ≤ Real.exp (s₃ * t₃)) (h₁ : 0 ≤ s₁) (h₂ : 0 ≤ s₂) (h₃ : 0 ≤ s₃)
+    (ht₁ : t₁ ≤ T) (ht₂ : t₂ ≤ T) (ht₃ : t₃ ≤ T) (hT : 0 ≤ T) (hC : s₁ + s₂ + s₃ ≤ C) :
+    ‖a * b * c‖ ≤ Real.exp (C * T) := by
+  rw [norm_mul, norm_mul]
+  calc _ ≤ Real.exp (s₁ * t₁) * Real.exp (s₂ * t₂) * Real.exp (s₃ * t₃) := by gcongr
+    _ ≤ Real.exp (C * T) := by
+      rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+      nlinarith [mul_le_mul_of_nonneg_left ht₁ h₁, mul_le_mul_of_nonneg_left ht₂ h₂,
+        mul_le_mul_of_nonneg_left ht₃ h₃, mul_le_mul_of_nonneg_right hC hT]
+
 /-- Under the hypotheses of `odd_part_linear`, the odd part `g(z) = φ(z) - φ(-z)` satisfies
 `T(r, e^g) = posMean g r ≤ A (1 + r)^2`. -/
 private theorem odd_part_growth {φ φs : ℂ → ℂ} (hφ : Differentiable ℂ φ)
@@ -784,84 +797,32 @@ private theorem odd_part_growth {φ φs : ℂ → ℂ} (hφ : Differentiable ℂ
   have dαs := gprod_differentiable hαs sαs
   have dβs := gprod_differentiable hβs sβs
   have hE := entire_identity hφ hφs hα hβ hαs hβs sα sβ sαs sβs hrel
-  set g : ℂ → ℂ := fun z => φ z - φ (-z) with hg_def
-  set F : ℂ → ℂ := fun z => φs (z ^ 2) - (φ z + φ (-z)) / 2 with hF_def
-  set P : ℂ → ℂ := fun z => gprod α z * gprod β z * gprod βs (-z ^ 2) with hP_def
-  set Q : ℂ → ℂ := fun z => gprod αs (z ^ 2) * gprod β (-z) * gprod β z with hQ_def
-  have hg : Differentiable ℂ g := by simp only [hg_def]; fun_prop
-  have hF : Differentiable ℂ F := by simp only [hF_def]; fun_prop
-  have hP : Differentiable ℂ P := by simp only [hP_def]; fun_prop
-  have hQ : Differentiable ℂ Q := by simp only [hQ_def]; fun_prop
-  have hP0 : P 0 = 1 := by simp [hP_def, gprod_zero]
-  have hQ0 : Q 0 = 1 := by simp [hQ_def, gprod_zero]
-  set C := (∑' i, α i) + 2 * (∑' i, β i) + (∑' i, βs i) + (∑' i, αs i) with hC_def
   have hSα : 0 ≤ ∑' i, α i := tsum_nonneg hα
   have hSβ : 0 ≤ ∑' i, β i := tsum_nonneg hβ
   have hSαs : 0 ≤ ∑' i, αs i := tsum_nonneg hαs
   have hSβs : 0 ≤ ∑' i, βs i := tsum_nonneg hβs
-  have hC : 0 ≤ C := by positivity
-  have hz1 : ∀ z : ℂ, ‖z‖ ≤ (1 + ‖z‖) ^ 2 := fun z => by nlinarith [norm_nonneg z]
-  have hz2 : ∀ z : ℂ, ‖z‖ ^ 2 ≤ (1 + ‖z‖) ^ 2 := fun z => by nlinarith [norm_nonneg z]
-  have hPb : ∀ z, ‖P z‖ ≤ Real.exp (C * (1 + ‖z‖) ^ 2) := by
-    intro z; simp only [hP_def, norm_mul]
-    have b1 := norm_gprod_le hα sα z
-    have b2 := norm_gprod_le hβ sβ z
-    have b3 := norm_gprod_le hβs sβs (-z ^ 2)
-    rw [norm_neg, norm_pow] at b3
-    calc ‖gprod α z‖ * ‖gprod β z‖ * ‖gprod βs (-z ^ 2)‖
-        ≤ Real.exp ((∑' i, α i) * ‖z‖) * Real.exp ((∑' i, β i) * ‖z‖) *
-          Real.exp ((∑' i, βs i) * ‖z‖ ^ 2) := by gcongr
-      _ = Real.exp
-          ((∑' i, α i) * ‖z‖ + (∑' i, β i) * ‖z‖ +
-            (∑' i, βs i) * ‖z‖ ^ 2) := by
-          rw [Real.exp_add, Real.exp_add]
-      _ ≤ Real.exp (C * (1 + ‖z‖) ^ 2) := by
-          apply Real.exp_le_exp.mpr
-          have a1 := mul_le_mul_of_nonneg_left (hz1 z) hSα
-          have a2 := mul_le_mul_of_nonneg_left (hz1 z) hSβ
-          have a3 := mul_le_mul_of_nonneg_left (hz2 z) hSβs
-          have a4 := mul_le_mul_of_nonneg_left (hz2 z) (add_nonneg hSβ hSαs)
-          simp only [hC_def]
-          nlinarith
-  have hQb : ∀ z, ‖Q z‖ ≤ Real.exp (C * (1 + ‖z‖) ^ 2) := by
-    intro z; simp only [hQ_def, norm_mul]
-    have b1 := norm_gprod_le hαs sαs (z ^ 2)
-    have b2 := norm_gprod_le hβ sβ (-z)
-    have b3 := norm_gprod_le hβ sβ z
-    rw [norm_pow] at b1
-    rw [norm_neg] at b2
-    calc ‖gprod αs (z ^ 2)‖ * ‖gprod β (-z)‖ * ‖gprod β z‖
-        ≤ Real.exp ((∑' i, αs i) * ‖z‖ ^ 2) * Real.exp ((∑' i, β i) * ‖z‖) *
-          Real.exp ((∑' i, β i) * ‖z‖) := by gcongr
-      _ = Real.exp
-          ((∑' i, αs i) * ‖z‖ ^ 2 + (∑' i, β i) * ‖z‖ +
-            (∑' i, β i) * ‖z‖) := by
-          rw [Real.exp_add, Real.exp_add]
-      _ ≤ Real.exp (C * (1 + ‖z‖) ^ 2) := by
-          apply Real.exp_le_exp.mpr
-          have a1 := mul_le_mul_of_nonneg_left (hz2 z) hSαs
-          have a2 := mul_le_mul_of_nonneg_left (hz1 z) hSβ
-          have a3 := mul_le_mul_of_nonneg_left (hz2 z) (add_nonneg hSα hSβs)
-          have a4 := mul_le_mul_of_nonneg_left (hz1 z) hSβ
-          simp only [hC_def]
-          nlinarith
-  have heq : ∀ z, Complex.exp (g z / 2) * P z + Complex.exp (-(g z) / 2) * P (-z) =
-      2 * Complex.exp (F z) * Q z := by
-    intro z
+  have h1 (z : ℂ) : ‖z‖ ≤ (1 + ‖z‖) ^ 2 := by nlinarith [norm_nonneg z]
+  have h2 (z : ℂ) : ‖z ^ 2‖ ≤ (1 + ‖z‖) ^ 2 := by rw [norm_pow]; nlinarith [norm_nonneg z]
+  refine key_growth (g := fun z => φ z - φ (-z)) (F := fun z => φs (z ^ 2) - (φ z + φ (-z)) / 2)
+    (P := fun z => gprod α z * gprod β z * gprod βs (-z ^ 2))
+    (Q := fun z => gprod αs (z ^ 2) * gprod β (-z) * gprod β z)
+    (C := (∑' i, α i) + 2 * (∑' i, β i) + (∑' i, βs i) + (∑' i, αs i)) (by fun_prop)
+    (by fun_prop) (by fun_prop) (by fun_prop) (by simp [gprod_zero]) (by simp [gprod_zero])
+    (by linarith) (fun z => ?_) (fun z => ?_) (fun z => ?_)
+  · exact norm_mul_mul_le_exp (norm_gprod_le hα sα z) (norm_gprod_le hβ sβ z)
+      (norm_gprod_le hβs sβs _) hSα hSβ hSβs (h1 z) (h1 z)
+      ((norm_neg _).trans_le (h2 z)) (by positivity) (by linarith)
+  · exact norm_mul_mul_le_exp (norm_gprod_le hαs sαs _) (norm_gprod_le hβ sβ _)
+      (norm_gprod_le hβ sβ z) hSαs hSβ hSβ (h2 z) ((norm_neg z).trans_le (h1 z))
+      (h1 z) (by positivity) (by linarith)
+  · have hm := Complex.exp_ne_zero ((φ z + φ (-z)) / 2)
+    rw [show (φ z - φ (-z)) / 2 = φ z - (φ z + φ (-z)) / 2 by ring,
+      show -(φ z - φ (-z)) / 2 = φ (-z) - (φ z + φ (-z)) / 2 by ring, Complex.exp_sub,
+      Complex.exp_sub, Complex.exp_sub]
     have h := hE z
-    set m := Complex.exp ((φ z + φ (-z)) / 2)
-    have e1 : Complex.exp (φ z) = m * Complex.exp (g z / 2) := by
-      simp only [m, hg_def]; rw [← Complex.exp_add]; congr 1; ring
-    have e2 : Complex.exp (φ (-z)) = m * Complex.exp (-(g z) / 2) := by
-      simp only [m, hg_def]; rw [← Complex.exp_add]; congr 1; ring
-    have e3 : Complex.exp (φs (z ^ 2)) = m * Complex.exp (F z) := by
-      simp only [m, hF_def]; rw [← Complex.exp_add]; congr 1; ring
-    rw [e1, e2, e3] at h
-    have hm : m ≠ 0 := Complex.exp_ne_zero _
-    apply mul_left_cancel₀ hm
-    simp only [hP_def, hQ_def]
+    rw [neg_sq] at h
+    field_simp
     linear_combination h
-  exact key_growth hg hF hP hQ hP0 hQ0 hC hPb hQb heq
 
 end RealRooted.EdreiThoma
 end

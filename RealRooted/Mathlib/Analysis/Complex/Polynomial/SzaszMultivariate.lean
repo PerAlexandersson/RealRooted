@@ -432,92 +432,57 @@ theorem norm_coeff_le_of_forall_jensenOp_stable (f : MvPolynomial σ ℂ)
       (∏ i, ((β i : ℝ) ^ (β i) / ((β i).factorial : ℝ))) * szaszA f ^ (∑ i, β i) := by
   classical
   set k := ∑ i, β i with hk
-  set P := ∏ i, ((β i : ℝ) ^ (β i) / ((β i).factorial : ℝ)) with hP
-  have hPpos : 0 ≤ P := Finset.prod_nonneg fun i _ => by positivity
   by_cases ha : f.coeff β = 0
   · rw [ha, norm_zero]; have := szaszA_nonneg f; positivity
-  set p := jensenOp β f with hp
-  set g := diag p with hg
-  have hcoeff : ∀ d, g.coeff d =
+  set g := diag (jensenOp β f) with hg
+  have hcoeff (d : ℕ) : g.coeff d =
       ∑ α ∈ f.support with ∑ i, α i = d, (jensen α β : ℂ) * f.coeff α := by
-    intro d; rw [hg, coeff_diag p f.support (support_jensenOp β f) d]
+    rw [hg, coeff_diag _ f.support (support_jensenOp β f) d]
     exact Finset.sum_congr rfl fun α _ => coeff_jensenOp β α f
-  have hterm : ∀ α, (jensen α β : ℂ) * f.coeff α ≠ 0 → α ≤ β := by
-    intro α h; apply le_of_jensen_ne_zero; intro h'; apply h; simp [h']
-  have hsum_le : ∀ α : σ →₀ ℕ, α ≤ β → ∑ i, α i ≤ k := fun α h =>
-    Finset.sum_le_sum fun i _ => h i
-  have hJpos : 0 < jensen β β := by
-    have h1 := jensen_self_mul β
-    exact (jensen_nonneg β β).lt_of_ne fun h => by
-      rw [← h, zero_mul] at h1
-      exact zero_ne_one h1
+  have hterm (α : σ →₀ ℕ) (h : (jensen α β : ℂ) * f.coeff α ≠ 0) : α ≤ β :=
+    le_of_jensen_ne_zero fun h' => h (by simp [h'])
+  have hJpos : 0 < jensen β β := (jensen_nonneg β β).lt_of_ne fun h => by
+    simpa [← h] using jensen_self_mul β
   have hgk : g.coeff k = (jensen β β : ℂ) * f.coeff β := by
-    rw [hcoeff, Finset.sum_eq_single β]
-    · intro α hα hne
-      by_contra h; exact hne (eq_of_le_of_sum_eq (hterm α h) (Finset.mem_filter.1 hα).2)
-    · intro hβ
-      exfalso; apply hβ
-      simp only [Finset.mem_filter, MvPolynomial.mem_support_iff]
-      exact ⟨ha, rfl⟩
-  have hdeg : g.natDegree = k := by
-    apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-    · rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-      intro d hd
+    rw [hcoeff, Finset.sum_eq_single_of_mem β (by simp [ha, hk])]
+    exact fun α hα hne => by_contra fun h =>
+      hne (eq_of_le_of_sum_eq (hterm α h) (Finset.mem_filter.1 hα).2)
+  have hdeg : g.natDegree = k := Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
+    (Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun d hd => by
       rw [hcoeff]
-      apply Finset.sum_eq_zero
-      intro α hα
-      by_contra h
-      have hle := hsum_le α (hterm α h)
-      have heq := (Finset.mem_filter.1 hα).2
-      exact (not_lt_of_ge hle) (by rw [heq]; exact_mod_cast hd)
-    · rw [hgk]; exact mul_ne_zero (by exact_mod_cast hJpos.ne') ha
+      refine Finset.sum_eq_zero fun α hα => by_contra fun h => ?_
+      have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hterm α h i
+      have := (Finset.mem_filter.1 hα).2
+      lia)
+    (by rw [hgk]; exact mul_ne_zero (by exact_mod_cast hJpos.ne') ha)
   have h0g : g.coeff 0 = 1 := by
-    rw [hcoeff, Finset.sum_eq_single 0]
+    rw [hcoeff, Finset.sum_eq_single_of_mem 0 (by simp [h0])]
     · simp [jensen, h0]
-    · intro α hα hne
-      exfalso; apply hne
-      have h2 := (Finset.mem_filter.1 hα).2
-      ext i
-      simpa only [Finsupp.coe_zero, Pi.zero_apply] using
-        (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.zero_le _).mp h2 i (Finset.mem_univ i)
-    · intro h
-      exfalso; apply h
-      simp [h0]
-  have hs : ∀ z : ℂ, 0 < z.im → g.eval z ≠ 0 := fun z hz => by
-    simpa only [hg, eval_diag] using hJ β (fun _ => z) (fun _ => hz)
-  have hnorm : ∀ d,
-      ‖g.coeff d‖ ≤ ∑ α ∈ f.support with ∑ i, α i = d, ‖f.coeff α‖ := by
-    intro d; rw [hcoeff]
+    · exact fun α hα hne => (hne (Finsupp.ext fun i =>
+        Finset.sum_eq_zero_iff.1 (Finset.mem_filter.1 hα).2 i (Finset.mem_univ i))).elim
+  have hnorm (d : ℕ) : ‖g.coeff d‖ ≤ ∑ α ∈ f.support with ∑ i, α i = d, ‖f.coeff α‖ := by
+    rw [hcoeff]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun α _ => ?_)
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (jensen_nonneg α β)]
     exact mul_le_of_le_one_left (norm_nonneg _) (jensen_le_one α β)
-  have hc1 : ‖g.coeff 1‖ ≤ ∑ i, ‖f.coeff (Finsupp.single i 1)‖ := by
-    refine (hnorm 1).trans ?_
-    refine (sum_le_sum_of_forall_exists _ (fun i => Finsupp.single i 1) Finset.univ ?_
-      (fun α => ‖f.coeff α‖) (fun _ => norm_nonneg _))
-    intro α hα
-    obtain ⟨i, hi⟩ := exists_single_of_sum_eq_one (Finset.mem_filter.1 hα).2
-    exact ⟨i, Finset.mem_univ _, hi.symm⟩
-  have hc2 : ‖g.coeff 2‖ ≤
-      ∑ i, ∑ j, ‖f.coeff (Finsupp.single i 1 + Finsupp.single j 1)‖ := by
-    refine (hnorm 2).trans ?_
-    rw [← Fintype.sum_prod_type']
-    refine (sum_le_sum_of_forall_exists _
-      (fun x : σ × σ => Finsupp.single x.1 1 + Finsupp.single x.2 1) Finset.univ ?_
-      (fun α => ‖f.coeff α‖) (fun _ => norm_nonneg _))
-    intro α hα
-    obtain ⟨i, j, hij⟩ := exists_pair_of_sum_eq_two (Finset.mem_filter.1 hα).2
-    exact ⟨(i, j), Finset.mem_univ _, hij.symm⟩
   have hc : 3 * ‖g.coeff 1‖ ^ 2 + 2 * ‖g.coeff 2‖ ≤ szaszA f ^ 2 := by
-    rw [szaszA, Real.sq_sqrt (by positivity)]
+    rw [szaszA, Real.sq_sqrt (by positivity), ← Fintype.sum_prod_type']
     gcongr
-  have key := univ_coeff_bound g h0g hs (szaszA_nonneg f) hc
+    · refine (hnorm 1).trans (sum_le_sum_of_forall_exists _ _ _ (fun α hα => ?_)
+        (fun α => ‖f.coeff α‖) fun _ => norm_nonneg _)
+      obtain ⟨i, hi⟩ := exists_single_of_sum_eq_one (Finset.mem_filter.1 hα).2
+      exact ⟨i, Finset.mem_univ _, hi.symm⟩
+    · refine (hnorm 2).trans (sum_le_sum_of_forall_exists _
+        (fun x : σ × σ => Finsupp.single x.1 1 + Finsupp.single x.2 1) _ (fun α hα => ?_)
+        (fun α => ‖f.coeff α‖) fun _ => norm_nonneg _)
+      obtain ⟨i, j, hij⟩ := exists_pair_of_sum_eq_two (Finset.mem_filter.1 hα).2
+      exact ⟨(i, j), Finset.mem_univ _, hij.symm⟩
+  have key := univ_coeff_bound g h0g (fun z hz => by
+    simpa only [hg, eval_diag] using hJ β (fun _ => z) (fun _ => hz)) (szaszA_nonneg f) hc
   rw [hdeg, hgk, norm_mul, Complex.norm_real, Real.norm_of_nonneg hJpos.le] at key
-  have hPJ : P * jensen β β = 1 := by rw [mul_comm]; exact jensen_self_mul β
-  calc ‖f.coeff β‖ = P * (jensen β β * ‖f.coeff β‖) := by
-        rw [← mul_assoc, hPJ, one_mul]
-    _ ≤ P * ((Real.sqrt (k : ℝ))⁻¹ ^ k * szaszA f ^ k) := mul_le_mul_of_nonneg_left key hPpos
-    _ = _ := by ring
+  have hP : 0 ≤ ∏ i, ((β i : ℝ) ^ (β i) / ((β i).factorial : ℝ)) :=
+    Finset.prod_nonneg fun i _ => by positivity
+  linarith [mul_le_mul_of_nonneg_left key hP, congrArg (· * ‖f.coeff β‖) (jensen_self_mul β)]
 
 /-- **Multivariate Szász growth bound (Borcea–Brändén, arXiv:0809.0401, Theorem 5.5).**
 Under the same hypotheses,
