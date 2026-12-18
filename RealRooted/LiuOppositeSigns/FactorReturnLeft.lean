@@ -1,6 +1,6 @@
 module
 
-public import RealRooted.LiuOppositeSigns.DeletionBranches
+import RealRooted.LiuOppositeSigns.DeletionBranches
 public import RealRooted.LiuOppositeSigns.XSub.QuadraticCubic
 import RealRooted.LiuOppositeSigns.XSub.IntervalRootCount.RightSuccessor
 import RealRooted.LiuOppositeSigns.XSub.IntervalRootCount.SameDegree
