@@ -294,68 +294,29 @@ theorem exists_not_splits_binomialShiftImage_of_eventually_geometric
     let N₀ := max k (D + 3)
     ∃ N, N₀ ≤ N ∧ N ≤ N₀ + k - 1 ∧
       ¬(binomialShiftImage P r N).Splits := by
-  let y : ℝ[X] := C a + C d * X
-  let D := geometricDiscrepancyDegree P y k
-  let N₀ := max k (D + 3)
-  change ∃ N, N₀ ≤ N ∧ N ≤ N₀ + k - 1 ∧
-    ¬(binomialShiftImage P r N).Splits
-  by_contra hw
-  have hall : ∀ N, N₀ ≤ N → N ≤ N₀ + k - 1 →
-      (binomialShiftImage P r N).Splits := by
-    intro N hlow hhigh
-    by_contra hsplit
-    exact hw ⟨N, hlow, hhigh, hsplit⟩
-  have hN₀k : k ≤ N₀ := le_max_left _ _
-  have hwindow : ∀ t < k,
-      ∑ j ∈ Finset.range k,
-        C (((N₀ + t).choose j : ℝ) * r ^ (N₀ + t - j)) *
-          geometricDiscrepancy P y k j = 0 := by
-    intro t ht
-    let N := N₀ + t
-    let c : ℝ[X] := ∑ j ∈ Finset.range k,
-      C ((N.choose j : ℝ) * r ^ (N - j)) *
-        geometricDiscrepancy P y k j
-    have hNlow : N₀ ≤ N := by dsimp [N]; lia
-    have hNhigh : N ≤ N₀ + k - 1 := by dsimp [N]; lia
-    have hNge : k ≤ N := hN₀k.trans hNlow
-    have himage := hall N hNlow hNhigh
-    have hyrepr : y = C d * (X - C (-a / d)) := by
-      dsimp [y]
-      ext n
-      simp [div_eq_mul_inv]
-      field_simp
-      ring
-    have hysplit : y.Splits := by
-      rw [hyrepr]
-      exact (Polynomial.Splits.C d).mul (Polynomial.Splits.X_sub_C _)
-    have hleft : (y ^ k * binomialShiftImage P r N).Splits :=
-      (hysplit.pow k).mul himage
-    have hidentity := pow_mul_binomialShiftImage_eq_add_discrepancies
-      (P := P) (y := y) (r := r) hNge (by
-        intro n hn
-        simpa [y] using htail n hn)
-    have hsum : (P k * (y + C r) ^ N + c).Splits := by rwa [← hidentity]
-    have haffine : y + C r = C d * (X - C (-(a + r) / d)) := by
-      dsimp [y]
-      ext n
-      simp [div_eq_mul_inv]
-      field_simp
-      ring
-    rw [haffine] at hsum
-    have hcdeg : c.natDegree ≤ D := by
-      apply natDegree_sum_le_of_forall_le
-      intro j hj
-      refine (natDegree_C_mul_le _ _).trans ?_
-      simpa [D, geometricDiscrepancyDegree] using
-        (Finset.le_sup
-          (f := fun i ↦ (geometricDiscrepancy P y k i).natDegree) hj)
-    have hc0 : c = 0 := eq_zero_of_add_scaled_linear_pow_splits
-      hPk hd hcdeg (by dsimp [N, N₀]; lia) hsum
-    simpa [c, N] using hc0
-  have hallzero := eq_zero_of_sum_choose_mul_pow_eq_zero_on_window
-    (fun j ↦ geometricDiscrepancy P y k j) hr hN₀k hwindow
+  intro D N₀
+  by_contra! hall
   obtain ⟨j, hj, hj0⟩ := hexists
-  exact hj0 (by simpa [y] using hallzero j hj)
+  let y := C a + C d * X
+  have hk : k ≤ N₀ := le_max_left _ _
+  apply hj0
+  refine eq_zero_of_sum_choose_mul_pow_eq_zero_on_window
+    (fun i ↦ geometricDiscrepancy P y k i) hr hk ?_ j hj
+  intro t ht
+  have affine (b : ℝ) : C b + C d * X = C d * (X - C (-b / d)) := by
+    rw [mul_sub, ← map_mul, mul_div_cancel₀ _ hd, map_neg, sub_neg_eq_add, add_comm]
+  have hy : y.Splits := by
+    rw [show y = _ from affine a]
+    exact (Polynomial.Splits.C d).mul (Polynomial.Splits.X_sub_C _)
+  have hsum := (hy.pow k).mul (hall (N₀ + t) (by lia) (by lia))
+  have hshift : y + C r = C d * (X - C (-(a + r) / d)) := by
+    rw [← affine, map_add, add_right_comm]
+  rw [pow_mul_binomialShiftImage_eq_add_discrepancies (hk.trans (Nat.le_add_right _ _))
+    htail, hshift] at hsum
+  refine eq_zero_of_add_scaled_linear_pow_splits (D := D) hPk hd ?_
+    ((le_max_right k (D + 3)).trans (Nat.le_add_right N₀ t)) hsum
+  refine natDegree_sum_le_of_forall_le _ _ fun i hi ↦ (natDegree_C_mul_le _ _).trans ?_
+  exact Finset.le_sup (f := fun i ↦ (geometricDiscrepancy P y k i).natDegree) ‹_›
 
 /-- The shifted-power image is the value of the linear map determined by the
 row family on the corresponding shifted monomial. -/

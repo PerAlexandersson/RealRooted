@@ -753,72 +753,51 @@ theorem roots_of_sign_changes {h : ℝ[X]} {n : ℕ} (hn : 0 < n) (hdeg : h.natD
       (∀ r, h.IsRoot r → ∃ k < n, r ∈ Ioo (C k) (C (k + 1))) ∧
       (∀ k < n, ∀ r ∈ Ioo (C k) (C (k + 1)), h.IsRoot r →
         0 < h.derivative.eval r * h.eval (C (k + 1))) := by
-  have hmono : ∀ a b, a ≤ b → b ≤ n → C a ≤ C b := fun a b hab hb =>
-    (strictMonoOn_Iic_of_lt_succ hC).monotoneOn (hab.trans hb) hb hab
-  have hne : h ≠ 0 := by
-    rintro rfl
-    simp at hdeg
-    lia
-  have hex : ∀ k < n, ∃ y ∈ Ioo (C k) (C (k + 1)), h.eval y = 0 := fun k hk ↦
+  have hne : h ≠ 0 := ne_zero_of_natDegree_gt (by lia : 0 < h.natDegree)
+  have hex (k : ℕ) (hk : k < n) :=
     exists_Ioo_eq_zero_of_mul_neg (f := fun x ↦ h.eval x) h.continuous (hC k hk) (hsign k hk)
   choose! z hz hz0 using hex
-  have hdisj : ∀ i < n, ∀ j < n, ∀ y, y ∈ Ioo (C i) (C (i + 1)) →
-      y ∈ Ioo (C j) (C (j + 1)) → i = j := by
-    intro i hi j hj y hyi hyj
-    by_contra hij
-    rcases Nat.lt_or_gt_of_ne hij with hlt | hlt
-    · linarith [hyi.2, hyj.1, hmono (i + 1) j hlt hj.le]
-    · linarith [hyj.2, hyi.1, hmono (j + 1) i hlt hi.le]
-  have hinj : Set.InjOn z (Finset.range n) := by
-    intro i hi j hj hij
-    have hi' : i < n := by simpa using hi
-    have hj' : j < n := by simpa using hj
-    exact hdisj i hi' j hj' (z i) (hz i hi') (hij ▸ hz j hj')
+  have disj {i j : ℕ} (hi : i < n) (hj : j < n) {y : ℝ}
+      (hy : y ∈ Ioo (C i) (C (i + 1))) (hy' : y ∈ Ioo (C j) (C (j + 1))) : i = j := by
+    have hm := (strictMonoOn_Iic_of_lt_succ hC).monotoneOn
+    exact le_antisymm
+      (le_of_not_gt fun hji ↦ (hy.1.trans hy'.2).not_ge (hm (hji.trans_le hi.le) hi.le hji))
+      (le_of_not_gt fun hij ↦ (hy'.1.trans hy.2).not_ge (hm (hij.trans_le hj.le) hj.le hij))
   let Z := (Finset.range n).image z
-  have hZcard : Z.card = n := by rw [Finset.card_image_of_injOn hinj, Finset.card_range]
-  have hroots : h.roots = Z.val :=
-    h.roots_eq_of_natDegree_le_card_of_ne_zero (fun y hy => by
+  have hcard : Z.card = n := by
+    rw [Finset.card_image_of_injOn, Finset.card_range]
+    intro i hi j hj he
+    simp only [Finset.mem_coe, Finset.mem_range] at hi hj
+    exact disj hi hj (hz i hi) (he ▸ hz j hj)
+  have heq : h.roots = Z.val :=
+    h.roots_eq_of_natDegree_le_card_of_ne_zero (fun y hy ↦ by
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-      exact hz0 i (Finset.mem_range.mp hi))
-      (by rw [hZcard, hdeg]) hne
-  have hroot_mem : ∀ r, h.IsRoot r → ∃ k < n, r = z k := by
-    intro r hr
-    have hr' : r ∈ Z := by
-      rw [← Finset.mem_val, ← hroots]
-      exact (mem_roots hne).mpr hr
-    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hr'
-    exact ⟨k, Finset.mem_range.mp hk, rfl⟩
-  have hnodup : h.roots.Nodup := hroots ▸ Z.nodup
-  refine ⟨hnodup, by rw [hroots, Finset.card_val, hZcard], fun r hr ↦ ?_, ?_⟩
-  · obtain ⟨k, hk, rfl⟩ := hroot_mem r hr
-    exact ⟨k, hk, hz k hk⟩
+      exact hz0 i (Finset.mem_range.mp hi)) (by rw [hcard, hdeg]) hne
+  have mem (r) (hr : h.IsRoot r) : ∃ k < n, z k = r := by
+    simpa [heq, Z] using (mem_roots hne).mpr hr
+  have hnd : h.roots.Nodup := heq ▸ Z.nodup
+  refine ⟨hnd, by rw [heq, Finset.card_val, hcard], fun r hr ↦ ?_, ?_⟩
+  · obtain ⟨i, hi, rfl⟩ := mem r hr
+    exact ⟨i, hi, hz i hi⟩
   intro k hk r hr hroot
-  have huniq : ∀ y ∈ Ioo (C k) (C (k + 1)), h.IsRoot y → y = z k := by
-    intro y hy hyr
-    obtain ⟨j, hj, rfl⟩ := hroot_mem y hyr
-    rw [hdisj j hj k hk (z j) (hz j hj) hy]
-  have hd : h.derivative.eval r ≠ 0 := by
-    intro hd0
-    have h1 : 1 < h.rootMultiplicity r :=
-      (one_lt_rootMultiplicity_iff_isRoot hne).mpr ⟨hroot, hd0⟩
-    have h2 := Multiset.nodup_iff_count_le_one.mp hnodup r
-    rw [count_roots] at h2
-    lia
-  have hc : h.eval (C (k + 1)) ≠ 0 := right_ne_zero_of_mul (hsign k hk).ne
-  by_contra hpos
-  have hneg : h.eval (C (k + 1)) * h.derivative.eval r < 0 := by
-    rw [mul_comm]
-    exact lt_of_le_of_ne (not_lt.mp hpos) (mul_ne_zero hd hc)
-  have hder : HasDerivAt (fun x ↦ h.eval (C (k + 1)) * h.eval x)
-      (h.eval (C (k + 1)) * h.derivative.eval r) r := (h.hasDerivAt r).const_mul _
-  obtain ⟨y, hy, hgy⟩ := hder.exists_Ioo_gt_of_neg hneg hr.2
-  replace hgy : h.eval (C (k + 1)) * h.eval y < 0 := by simpa [hroot.eq_zero] using hgy
+  have uniq (y) (hy : y ∈ Ioo (C k) (C (k + 1))) (hyr : h.IsRoot y) : y = z k := by
+    obtain ⟨i, hi, rfl⟩ := mem y hyr
+    rw [disj hi hk (hz i hi) hy]
+  have hd : h.derivative.eval r ≠ 0 := fun h0 ↦
+    (Multiset.nodup_iff_count_le_one.mp hnd r).not_gt (by
+      rw [count_roots]
+      exact (one_lt_rootMultiplicity_iff_isRoot hne).mpr ⟨hroot, h0⟩)
+  have hc := right_ne_zero_of_mul (hsign k hk).ne
+  rw [mul_comm]
+  by_contra! hle
+  obtain ⟨y, hy, hgy⟩ := ((h.hasDerivAt r).const_mul (h.eval (C (k + 1)))).exists_Ioo_gt_of_neg
+    (hle.lt_of_ne (mul_ne_zero hc hd)) hr.2
+  rw [hroot.eq_zero, mul_zero] at hgy
   obtain ⟨w, hw, hw0⟩ := exists_Ioo_eq_zero_of_mul_neg
     (f := fun x ↦ h.eval (C (k + 1)) * h.eval x) (continuous_const.mul h.continuous) hy.2
     (mul_neg_of_neg_of_pos hgy (mul_self_pos.mpr hc))
-  have hw' : h.IsRoot w := (mul_eq_zero.mp hw0).resolve_left hc
-  have := (huniq w ⟨hr.1.trans (hy.1.trans hw.1), hw.2⟩ hw').trans
-    (huniq r hr hroot).symm
-  linarith [hy.1, hw.1]
+  have hrw := hy.1.trans hw.1
+  exact hrw.ne ((uniq r hr hroot).trans
+    (uniq w ⟨hr.1.trans hrw, hw.2⟩ ((mul_eq_zero.mp hw0).resolve_left hc)).symm)
 
 end Polynomial

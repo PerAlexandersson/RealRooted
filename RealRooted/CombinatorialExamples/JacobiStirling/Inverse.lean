@@ -68,75 +68,24 @@ theorem secondKind_mul_signedFirstKind_sum (z : R) (n j : ℕ) :
         secondKind z n k * signedFirstKind z k j =
       if n = j then 1 else 0 := by
   induction n generalizing j with
-  | zero =>
-      cases j with
-      | zero => simp
-      | succ j => simp
+  | zero => cases j <;> simp
   | succ n ih =>
-      cases j with
-      | zero =>
-          rw [ite_eq_right (by lia)]
-          apply Finset.sum_eq_zero
-          intro k hk
-          cases k with
-          | zero => simp
-          | succ k => simp
-      | succ j =>
-          let g : ℕ → R := fun k =>
-            (k : R) * ((k : R) + z) * secondKind z n k *
-              signedFirstKind z k (j + 1)
-          have hg0 : g 0 = 0 := by simp [g]
-          have hglast : g (n + 1) = 0 := by
-            have hzero : secondKind z n (n + 1) = 0 :=
-              secondKind_eq_zero_of_lt z (Nat.lt_succ_self n)
-            unfold g
-            rw [hzero]
-            simp
-          have hshift :
-              ∑ k ∈ Finset.range (n + 1), g (k + 1) =
-                ∑ k ∈ Finset.range (n + 1), g k := by
-            calc
-              (∑ k ∈ Finset.range (n + 1), g (k + 1)) =
-                  (∑ k ∈ Finset.range (n + 1), g (k + 1)) + g 0 := by
-                rw [hg0, add_zero]
-              _ = ∑ k ∈ Finset.range (n + 2), g k :=
-                (Finset.sum_range_succ' g (n + 1)).symm
-              _ = (∑ k ∈ Finset.range (n + 1), g k) + g (n + 1) :=
-                Finset.sum_range_succ g (n + 1)
-              _ = ∑ k ∈ Finset.range (n + 1), g k := by
-                rw [hglast, add_zero]
-          rw [Finset.sum_range_succ']
-          simp only [secondKind_succ_succ, secondKind_succ_zero, zero_mul,
-            add_zero, Finset.sum_add_distrib, add_mul]
-          have hrec :
-              ∑ k ∈ Finset.range (n + 1),
-                  secondKind z n k * signedFirstKind z (k + 1) (j + 1) =
-                (∑ k ∈ Finset.range (n + 1),
-                  secondKind z n k * signedFirstKind z k j) -
-                  ∑ k ∈ Finset.range (n + 1), g k := by
-            calc
-              (∑ k ∈ Finset.range (n + 1),
-                  secondKind z n k * signedFirstKind z (k + 1) (j + 1)) =
-                  ∑ k ∈ Finset.range (n + 1),
-                    (secondKind z n k * signedFirstKind z k j - g k) := by
-                apply Finset.sum_congr rfl
-                intro k hk
-                rw [signedFirstKind_succ_succ]
-                simp [g, mul_sub, mul_assoc]
-                ring
-              _ = _ := Finset.sum_sub_distrib
-                (fun k => secondKind z n k * signedFirstKind z k j) g
-          rw [hrec]
-          have hweighted :
-              ∑ k ∈ Finset.range (n + 1),
-                  weight z k * secondKind z n (k + 1) *
-                    signedFirstKind z (k + 1) (j + 1) =
-                ∑ k ∈ Finset.range (n + 1), g (k + 1) := by
-            apply Finset.sum_congr rfl
-            intro k hk
-            simp [g, weight, mul_assoc]
-          rw [hweighted, hshift, sub_add_cancel]
-          simpa using ih j
+    cases j with
+    | zero =>
+      rw [ite_eq_right (by lia)]
+      exact Finset.sum_eq_zero fun k _ => by cases k <;> simp
+    | succ j =>
+      let g (k : ℕ) := (k : R) * (k + z) * secondKind z n k * signedFirstKind z k (j + 1)
+      have step (k : ℕ) :
+          secondKind z (n + 1) (k + 1) * signedFirstKind z (k + 1) (j + 1) =
+            secondKind z n k * signedFirstKind z k j + (g (k + 1) - g k) := by
+        simp only [g, secondKind_succ_succ, weight]
+        rw [signedFirstKind_succ_succ, Nat.cast_add, Nat.cast_one]
+        ring
+      rw [Finset.sum_range_succ', secondKind_succ_zero, zero_mul, add_zero]
+      simp_rw [step]
+      rw [Finset.sum_add_distrib, Finset.sum_range_sub, ih]
+      simp [g]
 
 private def secondKindTruncation (z : R) (N : ℕ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) R :=

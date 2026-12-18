@@ -225,69 +225,37 @@ theorem dividedDifference_prod_X_sub_C_nonneg :
   | zero =>
       intro b ν v hν _ hdom
       simp only [dividedDifference_zero, eval_prod, eval_sub, eval_X, eval_C]
-      apply Finset.prod_nonneg
-      intro i hi
-      apply sub_nonneg.mpr
-      exact (hν (Nat.le_of_lt_succ (Finset.mem_range.mp hi))).trans (by simpa using hdom 0)
+      exact Finset.prod_nonneg fun i hi => sub_nonneg.2
+        ((hν (Nat.le_of_lt_succ (Finset.mem_range.mp hi))).trans (by simpa using hdom 0))
   | succ n ihn =>
       intro b
       induction b with
       | zero =>
           intro ν v hν hv hdom
           simp only [Nat.zero_add] at hdom ⊢
-          rw [Finset.prod_range_succ, dividedDifference_mul_X_sub_C n v hv.injective]
-          have htop :
-              dividedDifference (n + 1) v
-                  (∏ i ∈ Finset.range (n + 1), (X - C (ν i))) = 1 := by
+          have htop : dividedDifference (n + 1) v
+              (∏ i ∈ Finset.range (n + 1), (X - C (ν i))) = 1 := by
             rw [Finset.prod_range]
             exact dividedDifference_prod_X_sub_C_eq_one
               (fun i : Fin (n + 1) => ν i) v hv.injective
-          have hfactor : 0 ≤ v (Fin.last (n + 1)) - ν (n + 1) :=
-            sub_nonneg.mpr (by simpa using hdom (Fin.last (n + 1)))
-          have hlower :
-              0 ≤ dividedDifference n (fun i : Fin (n + 1) => v i.castSucc)
-                (∏ i ∈ Finset.range (n + 1), (X - C (ν i))) := by
-            have H := ihn 0 ν (fun i : Fin (n + 1) => v i.castSucc)
-              hν (hv.comp Fin.strictMono_castSucc) (by
-                intro i
-                simpa using hdom i.castSucc)
-            simpa only [Nat.zero_add] using H
-          rw [htop, one_mul]
-          exact add_nonneg hfactor hlower
+          rw [Finset.prod_range_succ, dividedDifference_mul_X_sub_C n v hv.injective, htop,
+            one_mul]
+          refine add_nonneg (sub_nonneg.2 (by simpa using hdom (Fin.last (n + 1)))) ?_
+          simpa only [Nat.zero_add] using ihn 0 ν (fun i : Fin (n + 1) => v i.castSucc) hν
+            (hv.comp Fin.strictMono_castSucc) fun i => by simpa using hdom i.castSucc
       | succ b ihb =>
           intro ν v hν hv hdom
           simp only [Nat.succ_add] at hdom ⊢
           rw [Finset.prod_range_succ, dividedDifference_mul_X_sub_C n v hv.injective]
-          have hupper :
-              0 ≤ dividedDifference (n + 1) v
-                (∏ i ∈ Finset.range ((b + 1) + (n + 1)), (X - C (ν i))) := by
-            have H := ihb ν v hν hv (by
-              intro i
-              apply (hν ?_).trans (hdom i)
-              change b + (i : ℕ) ≤ (b + (i : ℕ)) + 1
-              simp)
-            have hcount : b + (n + 1) + 1 = (b + 1) + (n + 1) := by lia
-            simpa only [hcount] using H
-          have hfactor :
-              0 ≤ v (Fin.last (n + 1)) - ν ((b + 1) + (n + 1)) := by
-            apply sub_nonneg.mpr
-            have hidx : (b + (Fin.last (n + 1) : ℕ)).succ =
-                (b + 1) + (n + 1) := by
-              change (b + (n + 1)).succ = (b + 1) + (n + 1)
-              lia
-            simpa only [hidx] using hdom (Fin.last (n + 1))
-          have hlower :
-              0 ≤ dividedDifference n (fun i : Fin (n + 1) => v i.castSucc)
-                (∏ i ∈ Finset.range ((b + 1) + (n + 1)), (X - C (ν i))) := by
-            have H := ihn (b + 1) ν (fun i : Fin (n + 1) => v i.castSucc)
-              hν (hv.comp Fin.strictMono_castSucc) (by
-                intro i
-                have hidx : (b + (i : ℕ)).succ = (b + 1) + (i : ℕ) := by lia
-                simpa only [Fin.val_castSucc, hidx] using hdom i.castSucc)
-            have hcount : (b + 1) + n + 1 = (b + 1) + (n + 1) := by lia
-            simpa only [hcount] using H
           have hcount : (b + 1) + (n + 1) = b + (n + 1) + 1 := by lia
-          simpa only [hcount] using add_nonneg (mul_nonneg hupper hfactor) hlower
+          refine add_nonneg (mul_nonneg ?_ (sub_nonneg.2 ?_)) ?_
+          · simpa only [hcount] using ihb ν v hν hv fun i =>
+              (hν (by change b + (i : ℕ) ≤ (b + (i : ℕ)) + 1; simp)).trans (hdom i)
+          · exact hdom (Fin.last (n + 1))
+          · simpa only [show b + 1 + n + 1 = b + (n + 1) + 1 by lia] using
+              ihn (b + 1) ν (fun i : Fin (n + 1) => v i.castSucc) hν
+              (hv.comp Fin.strictMono_castSucc) fun i => by
+                simpa only [Fin.val_castSucc, Nat.succ_add] using hdom i.castSucc
 
 /-- Finite-vector form of `dividedDifference_prod_X_sub_C_nonneg`.  The
 polynomial has exactly `b + n + 1` ordered roots, and node `i` lies weakly to
