@@ -149,11 +149,6 @@ theorem card_roots_reflect_Ioi {p : K[X]} (hp : p.Splits) (h0 : p.coeff 0 ≠ 0)
     Polynomial.roots_X, card_roots_reverse_Ioi hp h0 ha, hpad,
     Multiset.card_zero, zero_add]
 
-/-- On the negative half-line, inversion reverses a strict-upper comparison. -/
-private theorem mem_Ioi_inv_iff_of_neg {a r : K} (ha : a < 0) (hr : r < 0) :
-    a < r⁻¹ ↔ r < a⁻¹ := by
-  simpa using inv_lt_inv_of_neg (inv_lt_zero'.2 ha) hr
-
 /-- Strict-upper root-count transport under reversal at a negative threshold,
 assuming all original roots are strictly negative. -/
 private theorem card_roots_reverse_Ioi_of_neg {p : K[X]} (hp : p.Splits)
@@ -163,7 +158,7 @@ private theorem card_roots_reverse_Ioi_of_neg {p : K[X]} (hp : p.Splits)
       (p.roots.filter (fun r => r < a⁻¹)).card := by
   rw [card_filter_reverse_roots hp h0]
   exact congrArg Multiset.card <|
-    Multiset.filter_congr fun r hr => mem_Ioi_inv_iff_of_neg ha (hneg r hr)
+    Multiset.filter_congr fun r hr => lt_inv_of_neg ha (hneg r hr)
 
 /-- At a negative threshold, the reflected strict-upper count consists of all
 degree-padding zeros together with the original roots lying below the inverse

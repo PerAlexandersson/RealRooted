@@ -66,62 +66,6 @@ private lemma mulVec_borderedMatrix_last {n : ℕ} (S : Matrix (Fin n) (Fin n) �
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_castSucc,
     borderedMatrix_apply_last_castSucc, borderedMatrix_apply_last_last]
 
-private lemma strictMono_fin_of_lt_succ {m : ℕ} {f : Fin (m + 1) → ℝ}
-    (h : ∀ i : Fin m, f i.castSucc < f i.succ) : StrictMono f := by
-  have hstep : ∀ (k d : ℕ) (hk : k + d + 1 < m + 1), f ⟨k, by lia⟩ < f ⟨k + d + 1, hk⟩ := by
-    intro k d
-    induction d with
-    | zero => intro hk; exact h ⟨k, by lia⟩
-    | succ d ih =>
-      intro hk
-      have h1 := ih (by lia)
-      have h2 : f (⟨k + d + 1, by lia⟩ : Fin m).castSucc <
-          f (⟨k + d + 1, by lia⟩ : Fin m).succ := h ⟨k + d + 1, by lia⟩
-      exact h1.trans h2
-  intro a b hab
-  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt (Fin.lt_def.mp hab)
-  have hb : b = ⟨a.1 + d + 1, by lia⟩ := Fin.ext (by lia)
-  rw [hb]
-  exact hstep a.1 d (by lia)
-
-private lemma exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
-    {M : Matrix (Fin m) (Fin m) ℝ} (hM : M.IsHermitian)
-    {w : EuclideanSpace ℝ (Fin m)} (hw : w ≠ 0) {r : ℝ}
-    (heig : M *ᵥ w.ofLp = r • w.ofLp) :
-    ∃ k : Fin m, hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm k) = r := by
-  let b := hM.eigenvectorBasis
-  have hex : ∃ a : Fin m, ⟪b a, w⟫_ℝ ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    apply hw
-    have hrepr := (b.sum_repr w).symm
-    simp only [OrthonormalBasis.repr_apply_apply] at hrepr
-    rw [hrepr]
-    exact Finset.sum_eq_zero fun a _ ↦ by rw [hall a, zero_smul]
-  obtain ⟨a, ha⟩ := hex
-  have hsym : M.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM
-  have hba : M.toEuclideanLin (b a) = hM.eigenvalues a • b a := by
-    ext i
-    exact congrFun (hM.mulVec_eigenvectorBasis a) i
-  have hw_lin : M.toEuclideanLin w = r • w := by
-    ext i
-    exact congrFun heig i
-  have hrel : hM.eigenvalues a * ⟪b a, w⟫_ℝ = r * ⟪b a, w⟫_ℝ := by
-    calc hM.eigenvalues a * ⟪b a, w⟫_ℝ
-        = ⟪hM.eigenvalues a • b a, w⟫_ℝ := by rw [inner_smul_left, conj_trivial]
-      _ = ⟪M.toEuclideanLin (b a), w⟫_ℝ := by rw [hba]
-      _ = ⟪b a, M.toEuclideanLin w⟫_ℝ := hsym (b a) w
-      _ = ⟪b a, r • w⟫_ℝ := by rw [hw_lin]
-      _ = r * ⟪b a, w⟫_ℝ := by rw [inner_smul_right]
-  have hev : hM.eigenvalues a = r := mul_right_cancel₀ ha hrel
-  let e : Fin (Fintype.card (Fin m)) ≃ Fin m :=
-    Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin m)))
-  let k : Fin m := Fin.cast (Fintype.card_fin m) (e.symm a).rev
-  refine ⟨k, ?_⟩
-  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by ext; simp [k]
-  rw [hcast, hM.eigenvaluesInc_rev_eq_eigenvalues₀, ← hM.eigenvalues_apply_equivOfCardEq,
-    e.apply_symm_apply, hev]
-
 end BorderedEntriesAndHelpers
 
 section EigenvalueCoincidence
@@ -273,7 +217,7 @@ theorem strictMono_tildeG_of_mem_interior {n : ℕ} {lam : Fin n → ℝ}
     StrictMono (tildeG lam pc) := by
   have hint := tildeG_mem_interior_polytopeG_of_mem_interior hlam hpc
   rw [interior_polytopeG] at hint
-  exact strictMono_fin_of_lt_succ fun i ↦ (hint i).1.trans (hint i).2
+  exact Fin.strictMono_iff_lt_succ.mpr fun i ↦ (hint i).1.trans (hint i).2
 
 /-- **Hypothesis (H3) for `tildeG`**: for strictly increasing `lam`, there
 exists `pc ∈ interior (domainG n)` such that `tildeG lam pc ∈ interior (polytopeG lam)`. -/
@@ -525,25 +469,6 @@ private def snocTwoLin (n : ℕ) :
       simp only [Fin.snoc_castSucc, Pi.mul_apply, Pi.ofNat_apply, Prod.smul_fst, PiLp.smul_apply,
         smul_eq_mul, RingHom.id_apply]
       ring
-
-private def diagScaleLin {m : ℕ} (α : Fin m → ℝ) (hα : ∀ j, α j ≠ 0) :
-    EuclideanSpace ℝ (Fin m) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin m) where
-  toFun y := WithLp.toLp 2 (fun j ↦ α j * y j)
-  invFun z := WithLp.toLp 2 (fun j ↦ (α j)⁻¹ * z j)
-  left_inv y := by
-    ext j
-    exact inv_mul_cancel_left₀ (hα j) (y j)
-  right_inv z := by
-    ext j
-    exact mul_inv_cancel_left₀ (hα j) (z j)
-  map_add' y₁ y₂ := by
-    ext j
-    simp only [PiLp.add_apply]
-    ring
-  map_smul' r y := by
-    ext j
-    simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]
-    ring
 
 /-- **Jacobian invertibility on the interior (the paper (ii), `𝒞 = ∅`)**: for
 strictly increasing `lam`, the Fréchet derivative `fderiv ℝ (tildeG lam) pc` is invertible at

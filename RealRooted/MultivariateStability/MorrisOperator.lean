@@ -178,15 +178,8 @@ exponent vector records the multiplicities in that multiset. -/
 theorem prod_map_X_eq_monomial_toFinsupp {σ : Type*} [DecidableEq σ]
     (s : Multiset σ) :
     (s.map (X : σ → MvPolynomial σ R)).prod =
-      monomial s.toFinsupp 1 := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-      rw [Multiset.map_cons, Multiset.prod_cons, ih]
-      rw [show Multiset.toFinsupp (a ::ₘ s) =
-          Finsupp.single a 1 + Multiset.toFinsupp s by
-        rw [← Multiset.toFinsupp_singleton, ← Multiset.toFinsupp_add]; rfl]
-      rw [X, monomial_mul_monomial]; simp only [one_mul]
+      monomial s.toFinsupp 1 :=
+  MvPolynomial.prod_map_X_eq_monomial_toFinsupp s
 
 /-- The diagonal eigenvalue `∑ i, mu_i * (mu_i - 1)` of `A_q` on the
 monomial-symmetric polynomial indexed by `mu`. -/

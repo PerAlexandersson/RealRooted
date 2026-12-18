@@ -100,31 +100,6 @@ private theorem finite_roots_sort
   exact hperm.eq_of_pairwise
     (fun a b _ _ hab hba => le_antisymm hab hba) (by simp) hright
 
-private theorem Interlaces.orderedRoot_bounds {g f : ℝ[X]} {n : ℕ}
-    (h : Interlaces g f) (hgdeg : g.natDegree = n)
-    (hfdeg : f.natDegree = n + 1) (i : Fin n) :
-    orderedRoot f (n + 1) i.castSucc ≤ orderedRoot g n i ∧
-      orderedRoot g n i ≤ orderedRoot f (n + 1) i.succ := by
-  obtain ⟨hf, hg, _, rs, ss, hrs, hss, hrs_eq, hss_eq, hint⟩ := h
-  have hrs_len : rs.length = n + 1 := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hf.2, hfdeg]
-  have hss_len : ss.length = n := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hg.2, hgdeg]
-  have hrs_canonical : f.roots.sort (· ≤ ·) = rs := by
-    rw [← hrs_eq, Multiset.coe_sort]
-    exact List.mergeSort_eq_self (· ≤ ·) hrs
-  have hss_canonical : g.roots.sort (· ≤ ·) = ss := by
-    rw [← hss_eq, Multiset.coe_sort]
-    exact List.mergeSort_eq_self (· ≤ ·) hss
-  have hbounds := listInterlaces_getD_bounds ss rs hint (by lia)
-  constructor
-  · change (f.roots.sort (· ≤ ·)).getD i.val 0 ≤
-      (g.roots.sort (· ≤ ·)).getD i.val 0
-    simpa only [hrs_canonical, hss_canonical] using hbounds.1 i.val (by lia)
-  · change (g.roots.sort (· ≤ ·)).getD i.val 0 ≤
-      (f.roots.sort (· ≤ ·)).getD (i.val + 1) 0
-    simpa only [hrs_canonical, hss_canonical] using hbounds.2 i.val (by lia)
-
 private theorem orderedRoot_shiftedJacobi_eq_monicRoot
     (n : ℕ) {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (i : Fin n) :
     orderedRoot (shiftedJacobi n α β) n i =
@@ -172,7 +147,8 @@ private theorem shiftedJacobiMonicRoot_base_interlacing_jacobi
         shiftedJacobiMonicRoot (n + 1) i.succ α 0 := by
   have hβ : -1 < (0 : ℝ) := by norm_num
   refine ⟨fun i => ?_, fun i => ?_⟩
-  · have h := (Interlaces.orderedRoot_bounds (shiftedJacobi_interlaces_shift_both n hα hβ)
+  · have h := (Interlaces.orderedRoot_bounds_of_natDegree
+      (shiftedJacobi_interlaces_shift_both n hα hβ)
       (natDegree_shiftedJacobi n (by linarith) (by norm_num))
       (natDegree_shiftedJacobi (n + 1) hα hβ) i).1
     rw [zero_add, orderedRoot_shiftedJacobi_eq_monicRoot (n + 1) hα hβ,
@@ -180,7 +156,7 @@ private theorem shiftedJacobiMonicRoot_base_interlacing_jacobi
     exact h.trans_lt
       (shiftedJacobiMonicRoot_base_interlacing_jacobi_lt n (by linarith) (by linarith)
         (by linarith) i)
-  · have h := (Interlaces.orderedRoot_bounds
+  · have h := (Interlaces.orderedRoot_bounds_of_natDegree
       (shiftedJacobiMonic_interlaces_alpha_add_two_degree_pred n hα hβ)
       (natDegree_shiftedJacobiMonic n (by linarith) hβ)
       (natDegree_shiftedJacobiMonic (n + 1) hα hβ) i).2

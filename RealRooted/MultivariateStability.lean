@@ -73,6 +73,26 @@ def complexifyMv {sigma : Type*} (P : MvPolynomial sigma ℝ) :
     MvPolynomial sigma ℂ :=
   P.map Complex.ofRealHom
 
+/-- Evaluation of a complexified real multivariate polynomial commutes with
+complex conjugation. -/
+theorem eval_complexifyMv_conj {sigma : Type*}
+    (P : MvPolynomial sigma Real) (z : sigma → Complex) :
+    MvPolynomial.eval z (complexifyMv P) =
+      starRingEnd Complex
+        (MvPolynomial.eval (fun i => starRingEnd Complex (z i))
+          (complexifyMv P)) := by
+  induction P using MvPolynomial.induction_on with
+  | C a => simp [complexifyMv]
+  | add P Q hP hQ =>
+      unfold complexifyMv at hP hQ ⊢
+      rw [map_add, MvPolynomial.eval_add, MvPolynomial.eval_add,
+        map_add, hP, hQ]
+  | mul_X P i hP =>
+      unfold complexifyMv at hP ⊢
+      rw [map_mul, MvPolynomial.eval_mul, MvPolynomial.eval_mul,
+        map_mul, hP]
+      simp
+
 /-- Stability in a coordinate-wise family of subsets of the complex plane. -/
 def MvStableIn {sigma : Type*} (Omega : sigma → Set ℂ)
     (P : MvPolynomial sigma ℂ) : Prop :=

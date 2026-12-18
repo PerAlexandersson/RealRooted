@@ -1,6 +1,7 @@
 module
 
 import RealRooted.Hadamard.Kostov.RootReal
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 public import RealRooted.Hadamard.Kostov.Bernstein
 
 @[expose] public section
@@ -41,14 +42,8 @@ lemma Alt.mono {F : ℝ[X]} {k k' : ℕ} (h : Alt F k) (hk : k' ≤ k) : Alt F k
     fun i hi => halt i (by lia)⟩
 
 lemma exists_root_of_mul_neg (R : ℝ[X]) {a b : ℝ} (hab : a < b)
-    (h : R.eval a * R.eval b < 0) : ∃ r, a < r ∧ r < b ∧ R.eval r = 0 := by
-  rcases mul_neg_iff.mp h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · obtain ⟨z, ⟨hz1, hz2⟩, hz3⟩ :=
-      intermediate_value_Ioo' hab.le (Polynomial.continuous R).continuousOn ⟨h2, h1⟩
-    exact ⟨z, hz1, hz2, hz3⟩
-  · obtain ⟨z, ⟨hz1, hz2⟩, hz3⟩ :=
-      intermediate_value_Ioo hab.le (Polynomial.continuous R).continuousOn ⟨h1, h2⟩
-    exact ⟨z, hz1, hz2, hz3⟩
+    (h : R.eval a * R.eval b < 0) : ∃ r, a < r ∧ r < b ∧ R.eval r = 0 :=
+  (exists_isRoot_Ioo_of_eval_mul_neg hab h).imp fun _ hr => ⟨hr.1.1, hr.1.2, hr.2⟩
 
 private lemma root_witnesses_of_alt (R : ℝ[X]) (p : ℕ → ℝ) (k : ℕ)
     (hinc : ∀ i < k, p i < p (i + 1))

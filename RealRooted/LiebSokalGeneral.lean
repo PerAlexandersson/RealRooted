@@ -511,25 +511,6 @@ private theorem diagonal_applyNegDifferential_factor
   · rw [ite_eq_right hk, mul_zero, mul_zero, map_zero,
       ite_eq_right hk]
 
-private theorem iteratedPDerivAt_monomial'
-    {R sigma : Type*} [CommSemiring R] (i : sigma) (k : ℕ)
-    (m : sigma →₀ ℕ) (a : R) :
-    iteratedPDerivAt i k (MvPolynomial.monomial m a) =
-      MvPolynomial.monomial (m - Finsupp.single i k)
-        ((m i).descFactorial k * a) := by
-  induction k with
-  | zero => simp [iteratedPDerivAt]
-  | succ k ih =>
-      rw [iteratedPDerivAt, ih, MvPolynomial.pderiv_monomial]
-      have hsub : m - Finsupp.single i k - Finsupp.single i 1 =
-          m - Finsupp.single i (k + 1) := by
-        ext j
-        simp [Nat.sub_sub]
-      rw [hsub]
-      have hi : (m - Finsupp.single i k) i = m i - k := by simp
-      rw [hi, Nat.descFactorial_succ, Nat.cast_mul]
-      ring_nf
-
 private theorem applyNegDifferential_X_pow
     {sigma : Type*} [Fintype sigma] (i : sigma) (j k : ℕ) :
     applyNegDifferential (MvPolynomial.X i ^ k) (MvPolynomial.X i ^ j) =
@@ -539,7 +520,7 @@ private theorem applyNegDifferential_X_pow
     MvPolynomial.X_pow_eq_monomial,
     applyNegDifferential_monomial,
     applyMonomialDifferential_single_nat,
-    iteratedPDerivAt_monomial']
+    iteratedPDerivAt_monomial]
   have hsub : Finsupp.single i j - Finsupp.single i k =
       Finsupp.single i (j - k) := by
     ext x

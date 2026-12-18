@@ -19,26 +19,6 @@ namespace RealRooted
 
 noncomputable section
 
-/-- Evaluation of a complexified real multivariate polynomial commutes with
-complex conjugation. -/
-theorem eval_complexifyMv_conj {sigma : Type*}
-    (P : MvPolynomial sigma Real) (z : sigma → Complex) :
-    MvPolynomial.eval z (complexifyMv P) =
-      starRingEnd Complex
-        (MvPolynomial.eval (fun i => starRingEnd Complex (z i))
-          (complexifyMv P)) := by
-  induction P using MvPolynomial.induction_on with
-  | C a => simp [complexifyMv]
-  | add P Q hP hQ =>
-      unfold complexifyMv at hP hQ ⊢
-      rw [map_add, MvPolynomial.eval_add, MvPolynomial.eval_add,
-        map_add, hP, hQ]
-  | mul_X P i hP =>
-      unfold complexifyMv at hP ⊢
-      rw [map_mul, MvPolynomial.eval_mul, MvPolynomial.eval_mul,
-        map_mul, hP]
-      simp
-
 /-- A real stable polynomial is nonzero when every coordinate lies in the
 open lower half-plane. -/
 theorem MvRealStable.eval_ne_zero_of_im_neg

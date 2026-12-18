@@ -64,44 +64,6 @@ private lemma strictMono_fin_of_lt_add_one {m : ℕ} {f : Fin m → ℝ}
   rw [hb]
   exact hstep a.1 d (by lia)
 
-private lemma exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
-    {M : Matrix (Fin m) (Fin m) ℝ} (hM : M.IsHermitian)
-    {w : EuclideanSpace ℝ (Fin m)} (hw : w ≠ 0) {r : ℝ}
-    (heig : M *ᵥ w.ofLp = r • w.ofLp) :
-    ∃ k : Fin m, hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm k) = r := by
-  let b := hM.eigenvectorBasis
-  have hex : ∃ a : Fin m, ⟪b a, w⟫_ℝ ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    apply hw
-    have hrepr := (b.sum_repr w).symm
-    simp only [OrthonormalBasis.repr_apply_apply] at hrepr
-    rw [hrepr]
-    exact Finset.sum_eq_zero fun a _ ↦ by rw [hall a, zero_smul]
-  obtain ⟨a, ha⟩ := hex
-  have hsym : M.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM
-  have hba : M.toEuclideanLin (b a) = hM.eigenvalues a • b a := by
-    ext i
-    exact congrFun (hM.mulVec_eigenvectorBasis a) i
-  have hw_lin : M.toEuclideanLin w = r • w := by
-    ext i
-    exact congrFun heig i
-  have hrel : hM.eigenvalues a * ⟪b a, w⟫_ℝ = r * ⟪b a, w⟫_ℝ := by
-    calc hM.eigenvalues a * ⟪b a, w⟫_ℝ
-        = ⟪hM.eigenvalues a • b a, w⟫_ℝ := by rw [inner_smul_left, conj_trivial]
-      _ = ⟪M.toEuclideanLin (b a), w⟫_ℝ := by rw [hba]
-      _ = ⟪b a, M.toEuclideanLin w⟫_ℝ := hsym (b a) w
-      _ = ⟪b a, r • w⟫_ℝ := by rw [hw_lin]
-      _ = r * ⟪b a, w⟫_ℝ := by rw [inner_smul_right]
-  have hev : hM.eigenvalues a = r := mul_right_cancel₀ ha hrel
-  let e : Fin (Fintype.card (Fin m)) ≃ Fin m :=
-    Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin m)))
-  let k : Fin m := Fin.cast (Fintype.card_fin m) (e.symm a).rev
-  refine ⟨k, ?_⟩
-  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by ext; simp [k]
-  rw [hcast, hM.eigenvaluesInc_rev_eq_eigenvalues₀, ← hM.eigenvalues_apply_equivOfCardEq,
-    e.apply_symm_apply, hev]
-
 end RankOneHelpers
 
 section EigenvalueCoincidence
@@ -424,25 +386,6 @@ theorem fderiv_tildeF_apply {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono l
     refine Finset.sum_congr rfl fun r _ ↦ mul_comm _ _
   rw [hwp, hwdp, dotProduct_comm dp.ofLp (w i).ofLp, dotProduct_comm p.ofLp (w i).ofLp]
   ring
-
-private def diagScaleLin {m : ℕ} (α : Fin m → ℝ) (hα : ∀ i, α i ≠ 0) :
-    EuclideanSpace ℝ (Fin m) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin m) where
-  toFun y := WithLp.toLp 2 (fun i ↦ α i * y i)
-  invFun z := WithLp.toLp 2 (fun i ↦ (α i)⁻¹ * z i)
-  left_inv y := by
-    ext i
-    exact inv_mul_cancel_left₀ (hα i) (y i)
-  right_inv z := by
-    ext i
-    exact mul_inv_cancel_left₀ (hα i) (z i)
-  map_add' y₁ y₂ := by
-    ext i
-    simp only [PiLp.add_apply]
-    ring
-  map_smul' r y := by
-    ext i
-    simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]
-    ring
 
 /-- **Jacobian invertibility on the interior (the paper (ii), `𝒞 = ∅`)**: for
 strictly increasing `lam`, the Fréchet derivative `fderiv ℝ (tildeF lam) p` is invertible at every

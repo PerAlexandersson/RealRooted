@@ -210,15 +210,8 @@ theorem HasSimpleNegativeRoots.of_natDegree_eq_zero {P : Polynomial ℝ}
 /-- Opposite nonzero endpoint signs bracket a real root in the open interval. -/
 theorem exists_root_Ioo_of_sign_change {P : Polynomial ℝ} {a b : ℝ} (hab : a < b)
     (hsign : P.eval a * P.eval b < 0) :
-    ∃ c ∈ Set.Ioo a b, P.eval c = 0 := by
-  have hcont : ContinuousOn (fun x => P.eval x) (Set.Icc a b) := P.continuous.continuousOn
-  by_cases ha : P.eval a < 0
-  · exact intermediate_value_Ioo hab.le hcont ⟨ha, by nlinarith⟩
-  · have ha' : 0 < P.eval a := by
-      rcases lt_or_eq_of_le (not_lt.mp ha) with h | h
-      · exact h
-      · exfalso; rw [← h, zero_mul] at hsign; exact lt_irrefl 0 hsign
-    exact intermediate_value_Ioo' hab.le hcont ⟨by nlinarith, ha'⟩
+    ∃ c ∈ Set.Ioo a b, P.eval c = 0 :=
+  exists_isRoot_Ioo_of_eval_mul_neg hab hsign
 
 theorem exists_neg_eval_sign_of_leadingCoeff {P : Polynomial ℝ} (hlc : 0 < P.leadingCoeff)
     (B : ℝ) : ∃ M < B, 0 < (-1 : ℝ) ^ P.natDegree * P.eval M := by

@@ -269,24 +269,6 @@ with affine coefficients in the row index. -/
         (growingZeroFamily a r b c n) := by
   rfl
 
-/-- Ceiling division after a successor either stays fixed or increases by one. -/
-private lemma ceilDiv_succ' (R k : ℕ) (hR : 0 < R) :
-    (k + 1) ⌈/⌉ R =
-      if k = R * (k ⌈/⌉ R) then k ⌈/⌉ R + 1 else k ⌈/⌉ R := by
-  let m := k ⌈/⌉ R
-  have hkm : k ≤ R * m := le_smul_ceilDiv hR
-  split_ifs with heq
-  · apply le_antisymm
-    · rw [ceilDiv_le_iff_le_mul hR]
-      nlinarith
-    · rw [Nat.succ_le_iff, ← not_le, ceilDiv_le_iff_le_mul hR]
-      nlinarith
-  · have hlt : k < R * m := lt_of_le_of_ne hkm heq
-    apply le_antisymm
-    · rw [ceilDiv_le_iff_le_mul hR]
-      lia
-    · exact (gc_mul_ceilDiv hR).monotone_l (Nat.le_add_right k 1)
-
 /-- The effective constant coefficient is nonnegative at the closed-form
 multiplicity. -/
 private lemma effectiveConstant_nonneg (A R n : ℕ) (hR : 0 < R) :
@@ -343,7 +325,7 @@ private lemma affineEndpointMultiplicity_succ' (A R n : ℕ) (hR : 0 < R) :
       simpa [MaWang.affineEndpointMultiplicity, hAn] using
         effectiveConstant_eq_zero_iff A R n hR
     rw [MaWang.affineEndpointMultiplicity, MaWang.affineEndpointMultiplicity, hsub,
-      ceilDiv_succ' R (n - A) hR]
+      MaWang.ceilDiv_succ R (n - A) hR]
     simp only [hiff]
   · have hle : n + 1 ≤ A := by lia
     have hsub : n - A = 0 := Nat.sub_eq_zero_of_le (Nat.le_of_lt (Nat.lt_of_not_ge hAn))

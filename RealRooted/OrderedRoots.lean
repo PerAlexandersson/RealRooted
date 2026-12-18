@@ -106,4 +106,31 @@ theorem StrictInterl.orderedRoot_le {p q : ℝ[X]} {n : ℕ}
   (strictInterl_iff_orderedRoot_bounds h.1.1 h.1.2 h.2.1.1 h.2.1.2
     hpDegree hqDegree).mp h |>.1 i
 
+/-- The two coordinate bounds for successor-degree interlacing, in the
+library's increasing root order. -/
+theorem Interlaces.orderedRoot_bounds_of_natDegree {g f : ℝ[X]} {n : ℕ}
+    (h : Interlaces g f) (hgdeg : g.natDegree = n)
+    (hfdeg : f.natDegree = n + 1) (i : Fin n) :
+    orderedRoot f (n + 1) i.castSucc ≤ orderedRoot g n i ∧
+      orderedRoot g n i ≤ orderedRoot f (n + 1) i.succ := by
+  obtain ⟨hf, hg, _, rs, ss, hrs, hss, hrs_eq, hss_eq, hint⟩ := h
+  have hrs_len : rs.length = n + 1 := by
+    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hf.2, hfdeg]
+  have hss_len : ss.length = n := by
+    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hg.2, hgdeg]
+  have hrs_canonical : f.roots.sort (· ≤ ·) = rs := by
+    rw [← hrs_eq, Multiset.coe_sort]
+    exact List.mergeSort_eq_self (· ≤ ·) hrs
+  have hss_canonical : g.roots.sort (· ≤ ·) = ss := by
+    rw [← hss_eq, Multiset.coe_sort]
+    exact List.mergeSort_eq_self (· ≤ ·) hss
+  have hbounds := listInterlaces_getD_bounds ss rs hint (by lia)
+  constructor
+  · change (f.roots.sort (· ≤ ·)).getD i.val 0 ≤
+      (g.roots.sort (· ≤ ·)).getD i.val 0
+    simpa only [hrs_canonical, hss_canonical] using hbounds.1 i.val (by lia)
+  · change (g.roots.sort (· ≤ ·)).getD i.val 0 ≤
+      (f.roots.sort (· ≤ ·)).getD (i.val + 1) 0
+    simpa only [hrs_canonical, hss_canonical] using hbounds.2 i.val (by lia)
+
 end RealRooted

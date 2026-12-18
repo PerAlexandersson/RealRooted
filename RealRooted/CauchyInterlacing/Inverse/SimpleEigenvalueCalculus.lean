@@ -358,10 +358,12 @@ private lemma hasFDerivAt_eigAugMap {m : ℕ}
   · simp [eigAugDerivEquiv, eigPairDerivEquiv, eigPairDerivLin, eigMatDerivCLM,
       fderivInnerCLM_apply, real_inner_comm, two_mul, p₀]
 
-private lemma exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
+/-- A nonzero eigenvector of a Hermitian matrix with eigenvalue `r` makes `r` one of the
+ascending eigenvalues. -/
+theorem exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
     {M : Matrix (Fin m) (Fin m) ℝ} (hM : M.IsHermitian)
     {w : EuclideanSpace ℝ (Fin m)} (hw : w ≠ 0) {r : ℝ}
-    (heig : M.toEuclideanLin w = r • w) :
+    (heig : M *ᵥ w.ofLp = r • w.ofLp) :
     ∃ k : Fin m, hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm k) = r := by
   let b := hM.eigenvectorBasis
   have hex : ∃ a : Fin m, ⟪b a, w⟫_ℝ ≠ 0 := by
@@ -381,7 +383,7 @@ private lemma exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
         = ⟪hM.eigenvalues a • b a, w⟫_ℝ := by rw [inner_smul_left, conj_trivial]
       _ = ⟪M.toEuclideanLin (b a), w⟫_ℝ := by rw [hba]
       _ = ⟪b a, M.toEuclideanLin w⟫_ℝ := hsym (b a) w
-      _ = ⟪b a, r • w⟫_ℝ := by rw [heig]
+      _ = ⟪b a, r • w⟫_ℝ := by rw [(toEuclideanLin_eq_smul_iff M w r).mpr heig]
       _ = r * ⟪b a, w⟫_ℝ := by rw [inner_smul_right]
   have hev : hM.eigenvalues a = r := mul_right_cancel₀ ha hrel
   let e : Fin (Fintype.card (Fin m)) ≃ Fin m :=
@@ -455,7 +457,8 @@ private lemma eventually_eigenvaluesInc_eq_of_eigenpair {m : ℕ}
     intro hw0
     rw [hw0, inner_zero_left] at hnormM
     exact zero_ne_one hnormM
-  obtain ⟨k, hk⟩ := exists_eigenvaluesInc_eq_of_eigenvector hM hw_ne heigM
+  obtain ⟨k, hk⟩ := exists_eigenvaluesInc_eq_of_eigenvector hM hw_ne
+    ((toEuclideanLin_eq_smul_iff M _ _).mp heigM)
   have hki : k = i := by
     by_contra hne
     have hε_le : ε ≤ |μ k - μ i| / 2 := by

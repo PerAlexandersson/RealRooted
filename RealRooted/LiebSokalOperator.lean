@@ -38,6 +38,27 @@ theorem iteratedPDerivAt_eq_pow
     change MvPolynomial.pderiv i (((MvPolynomial.pderiv i).toLinearMap ^ n) P) = _
     simp only [ih, iteratedPDerivAt]
 
+/-- Iterated partial derivatives of a monomial: `∂ᵢᵏ (a xᵐ) = (mᵢ)ₖ a x^(m - k eᵢ)`, with the
+descending factorial `(mᵢ)ₖ`. -/
+theorem iteratedPDerivAt_monomial
+    {R sigma : Type*} [CommSemiring R] (i : sigma) (k : ℕ)
+    (m : sigma →₀ ℕ) (a : R) :
+    iteratedPDerivAt i k (MvPolynomial.monomial m a) =
+      MvPolynomial.monomial (m - Finsupp.single i k)
+        ((m i).descFactorial k * a) := by
+  induction k with
+  | zero => simp [iteratedPDerivAt]
+  | succ k ih =>
+      rw [iteratedPDerivAt, ih, MvPolynomial.pderiv_monomial]
+      have hsub : m - Finsupp.single i k - Finsupp.single i 1 =
+          m - Finsupp.single i (k + 1) := by
+        ext j
+        simp [Nat.sub_sub]
+      rw [hsub]
+      have hi : (m - Finsupp.single i k) i = m i - k := by simp
+      rw [hi, Nat.descFactorial_succ, Nat.cast_mul]
+      ring_nf
+
 /-- Iterated partial derivatives in `i` commute with multiplication by a factor that is constant
 in `i`. -/
 theorem iteratedPDerivAt_mul_of_pderiv_zero {R sigma : Type*} [CommSemiring R]
