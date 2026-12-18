@@ -27,91 +27,26 @@ lemma has_gap_root_of_wronskian_pos_succ_atRoots {n : ℕ}
     (hW : ∀ k : Fin (n + 1), 0 < q.derivative.eval (r k) * p.eval (r k) -
       q.eval (r k) * p.derivative.eval (r k)) :
     ∀ k : Fin n, ∃ x, p.IsRoot x ∧ r k.castSucc < x ∧ x < r k.succ := by
-  have h_sign_change_prod : ∀ k : Fin (n + 1),
-      0 < p.eval (r k) * ∏ j ∈ Finset.erase Finset.univ k, (r k - r j) := by
-    intro k
-    have h_eval_deriv :
-        q.derivative.eval (r k) =
-          q.leadingCoeff * ∏ j ∈ Finset.erase Finset.univ k, (r k - r j) := by
-      have h_eval_deriv : q = Polynomial.C q.leadingCoeff * ∏ j : Fin (n + 1),
-        (Polynomial.X - Polynomial.C (r j)) := by
-        convert Polynomial.splits_eq_C_mul_prod _ _ _ _ _
-        · exact leadingCoeff_ne_zero.mp hq_pos.ne'
-        · simp_all
-        · simp_all
-        · exact hr_mono.injective
-      conv_lhs => rw [h_eval_deriv]
-      exact Polynomial.eval_derivative_C_mul_prod_X_sub_C_univ_at_root
-        q.leadingCoeff r k
-    have hWk := hW k
-    have hq_eval : q.eval (r k) = 0 := hr_roots k
-    rw [hq_eval, zero_mul, sub_zero, h_eval_deriv, mul_assoc] at hWk
-    have h_prod := pos_of_mul_pos_right hWk hq_pos.le
-    grind
-  have h_sign_change_pow : ∀ k : Fin (n + 1),
-      0 < p.eval (r k) * (-1) ^ (n - k.val) := by
-    intro k
-    have h_prod_sign : ∏ j ∈ Finset.erase (Finset.univ : Finset (Fin (n + 1))) k,
-      (r k - r j) = (-1) ^ (n - k.val) *
-        (∏ j ∈ Finset.erase (Finset.univ : Finset (Fin (n + 1))) k,
-          |r k - r j|) := by
-      have h_prod_sign_abs : ∏ j ∈ Finset.erase (Finset.univ : Finset (Fin (n + 1))) k,
-        (r k - r j) = ∏ j ∈ Finset.erase (Finset.univ : Finset (Fin (n + 1))) k,
-          (-1) ^ (if k < j then 1 else 0) * |r k - r j| := by
-        refine Finset.prod_congr rfl fun j hj ↦ ?_
-        split_ifs with hjk
-        · simp_all only [pow_one, neg_mul, one_mul]
-          rw [abs_of_neg] <;> linarith [hr_mono hjk]
-        · simp_all only [pow_zero, one_mul]
-          rw [abs_of_nonneg (sub_nonneg.mpr (hr_mono.monotone (not_lt.mp hjk)))]
-      rw [h_prod_sign_abs, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
-      simp only [Finset.sum_boole, Nat.cast_id, mul_eq_mul_right_iff]
-      have hfilter : (Finset.univ.erase k).filter (fun x ↦ k < x) = Finset.Ioi k := by grind
-      simp_all
-    specialize h_sign_change_prod k
-    rw [h_prod_sign] at h_sign_change_prod
-    nlinarith [show 0 < ∏ j ∈ Finset.univ.erase k, |r k - r j| from
-      Finset.prod_pos fun j hj ↦ abs_pos.mpr <| sub_ne_zero.mpr <|
-        hr_mono.injective.ne (Finset.ne_of_mem_erase hj).symm]
-  have h_sign_change_mul : ∀ k : Fin n,
-      p.eval (r (Fin.castSucc k)) * p.eval (r (Fin.succ k)) < 0 := by
-    intro k
-    have h_sign_change_k :
-        0 < p.eval (r (Fin.castSucc k)) * (-1) ^ (n - k.val) := by
-      grind
-    have h_sign_change_k_succ :
-        0 < p.eval (r (Fin.succ k)) * (-1) ^ (n - (k.val + 1)) := by
-      grind
-    rw [show n - k = n - (k + 1) + 1 by lia] at h_sign_change_k
-    let m := n - (k.val + 1)
-    change 0 < p.eval (r (Fin.castSucc k)) * (-1) ^ (m + 1) at h_sign_change_k
-    change 0 < p.eval (r (Fin.succ k)) * (-1) ^ m at h_sign_change_k_succ
-    rcases Nat.even_or_odd m with hm | hm
-    · have hm_pow : (-1 : ℝ) ^ m = 1 := hm.neg_one_pow
-      have hm_succ_pow : (-1 : ℝ) ^ (m + 1) = -1 := by simp_all
-      rw [hm_pow] at h_sign_change_k_succ
-      rw [hm_succ_pow] at h_sign_change_k
-      nlinarith
-    · have hm_pow : (-1 : ℝ) ^ m = -1 := hm.neg_one_pow
-      have hm_succ_pow : (-1 : ℝ) ^ (m + 1) = 1 := by simp_all
-      rw [hm_pow] at h_sign_change_k_succ
-      rw [hm_succ_pow] at h_sign_change_k
-      nlinarith
+  have hpos : ∀ t : ℝ, q.IsRoot t → 0 < q.derivative.eval t * p.eval t := by
+    intro t ht
+    have hq := leadingCoeff_ne_zero.mp hq_pos.ne'
+    obtain ⟨i, rfl⟩ := exists_index_eq_of_mem_roots r hr_mono hr_roots hq hq_deg.le t
+      ((mem_roots hq).mpr ht)
+    simpa [ht.eq_zero] using hW i
+  have hsign := sign_p_at_root_of_derivative_mul_pos hq_pos hq_deg hpos r hr_mono hr_roots
   intro k
-  have h_ivt : ∃ x ∈ Set.Ioo (r (Fin.castSucc k)) (r (Fin.succ k)), p.eval x = 0 := by
-    have h_cont :
-        ContinuousOn (fun x ↦ p.eval x)
-          (Set.Icc (r (Fin.castSucc k)) (r (Fin.succ k))) :=
-      p.continuous.continuousOn
-    have hsign := h_sign_change_mul k
-    rw [mul_neg_iff] at hsign
-    have hle : r (Fin.castSucc k) ≤ r (Fin.succ k) :=
-      hr_mono.monotone (Nat.le_succ _)
-    rcases hsign with h | h
-    · exact intermediate_value_Ioo' (by simp_all) h_cont (by simp_all)
-    · exact intermediate_value_Ioo (by simp_all) h_cont (by simp_all)
-  rcases h_ivt with ⟨c, hc_in, hc_root⟩
-  exact ⟨c, hc_root, hc_in⟩
+  have hleft := hsign k.castSucc
+  rw [show n - k.castSucc.val = n - k.succ.val + 1 by
+    simp only [Fin.val_castSucc, Fin.val_succ]
+    lia] at hleft
+  have hle := (hr_mono k.castSucc_lt_succ).le
+  rcases mul_neg_iff.mp (mul_neg_of_pos_mul_neg_one_pow_succ (hsign k.succ) hleft) with h | h
+  · obtain ⟨x, hx, hx0⟩ := intermediate_value_Ioo' hle p.continuous.continuousOn
+      (Set.mem_Ioo.mpr ⟨h.2, h.1⟩)
+    exact ⟨x, hx0, hx⟩
+  · obtain ⟨x, hx, hx0⟩ := intermediate_value_Ioo hle p.continuous.continuousOn
+      (Set.mem_Ioo.mpr ⟨h.1, h.2⟩)
+    exact ⟨x, hx0, hx⟩
 
 /-- The global reversed-Wronskian condition implies the root-local gap
 condition. -/

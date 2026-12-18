@@ -53,84 +53,45 @@ theorem splits_of_splits_derivative_of_forms_nonneg {f : ℝ[X]} (hf : f ≠ 0)
       fun h => hf (EuclideanDomain.gcd_eq_zero_iff.mp h).1⟩
   obtain ⟨F, hF⟩ := hdf
   obtain ⟨G, hG⟩ := hdf'
-  have hF0 : F ≠ 0 := by
-    rintro rfl
-    exact hf (by simpa using hF)
-  have hG0 : G ≠ 0 := by
-    rintro rfl
-    exact hf' (by simpa using hG)
+  have hF0 : F ≠ 0 := (mul_ne_zero_iff.mp (hF ▸ hf : d * F ≠ 0)).2
+  have hG0 : G ≠ 0 := (mul_ne_zero_iff.mp (hG ▸ hf' : d * G ≠ 0)).2
   have hbez : F * a + G * b = 1 := by
     apply mul_left_cancel₀ hd0
-    calc d * (F * a + G * b) = (d * F) * a + (d * G) * b := by ring
-      _ = f * a + derivative f * b := by rw [← hF, ← hG]
-      _ = d * 1 := by rw [← hab, mul_one]
-  -- the roots of `G` are not roots of `F` or of `d`
-  have hFG : ∀ ρ, G.eval ρ = 0 → F.eval ρ ≠ 0 := fun ρ hGρ hFρ => by
-    have := congrArg (eval ρ) hbez
-    simp [hFρ, hGρ] at this
-  have hdG : ∀ ρ, G.eval ρ = 0 → d.eval ρ ≠ 0 := fun ρ hGρ hdρ => by
-    have hmF : rootMultiplicity ρ F = 0 := rootMultiplicity_eq_zero (hFG ρ hGρ)
-    have hmf : rootMultiplicity ρ f = rootMultiplicity ρ d := by
-      conv_lhs => rw [hF]
-      rw [rootMultiplicity_mul (mul_ne_zero hd0 hF0), hmF, add_zero]
-    have hfroot : f.IsRoot ρ := by
-      rw [hF]
-      simp [IsRoot, hdρ]
-    have hder := derivative_rootMultiplicity_of_root hfroot
-    have hm' : rootMultiplicity ρ (derivative f) =
-        rootMultiplicity ρ d + rootMultiplicity ρ G := by
-      conv_lhs => rw [hG]
-      rw [rootMultiplicity_mul (mul_ne_zero hd0 hG0)]
-    have hgpos : 0 < rootMultiplicity ρ G := (rootMultiplicity_pos hG0).mpr hGρ
-    have hdpos : 0 < rootMultiplicity ρ d := (rootMultiplicity_pos hd0).mpr hdρ
-    lia
+    rw [mul_add, ← mul_assoc, ← mul_assoc, ← hF, ← hG, ← hab, mul_one]
   have hGs : G.Splits := hd.of_dvd hf' (Dvd.intro_left d hG.symm)
   have hds : d.Splits := hd.of_dvd hf' (Dvd.intro G hG.symm)
-  -- degrees and leading coefficients
-  have hdeg : F.natDegree = G.natDegree + 1 := by
-    have h1 := natDegree_mul hd0 hF0
-    have h2 := natDegree_mul hd0 hG0
-    rw [← hF] at h1
-    rw [← hG] at h2
-    have h3 := natDegree_derivative f
-    lia
-  have hlc : 0 < F.leadingCoeff * G.leadingCoeff := by
-    have e1 : f.leadingCoeff = d.leadingCoeff * F.leadingCoeff := by rw [← leadingCoeff_mul, ← hF]
-    have e2 : (derivative f).leadingCoeff = d.leadingCoeff * G.leadingCoeff := by
-      rw [← leadingCoeff_mul, ← hG]
-    have hld : d.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hd0
-    have hlF : F.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hF0
-    have hGF : G.leadingCoeff = F.leadingCoeff * f.natDegree := by
-      apply mul_left_cancel₀ hld
-      rw [← e2, leadingCoeff_derivative, e1]
-      ring
-    rw [hGF]
-    have hnpos : (0 : ℝ) < f.natDegree := by exact_mod_cast (by lia : 0 < f.natDegree)
-    have := sq_pos_of_ne_zero hlF
-    nlinarith
-  -- the sign condition at the roots of `G`
-  have hsign : ∀ ρ, G.IsRoot ρ → F.eval ρ * (derivative G).eval ρ < 0 := by
-    intro ρ hρ
-    have hGρ : G.eval ρ = 0 := hρ
-    have hdρ := hdG ρ hGρ
-    have hFρ := hFG ρ hGρ
-    have hfρ' : (derivative f).eval ρ = 0 := by
-      rw [hG]
-      simp [hGρ]
-    have hfe : f.eval ρ = d.eval ρ * F.eval ρ := by
-      conv_lhs => rw [hF]
-      simp
-    have hff : (derivative (derivative f)).eval ρ = d.eval ρ * (derivative G).eval ρ := by
-      rw [hG]
-      simp [derivative_mul, hGρ]
-    have key := eval_mul_eval_derivative_derivative_neg_of_forms_nonneg hf' h₁ h₂ hfρ'
-      (by rw [hfe]; exact mul_ne_zero hdρ hFρ)
-    rw [hff, hfe] at key
-    by_contra hc
-    push Not at hc
-    nlinarith [mul_nonneg (sq_nonneg (d.eval ρ)) hc]
   rw [hF]
-  exact hds.mul (splits_of_eval_mul_derivative_neg hGs hdeg hlc hsign)
+  refine hds.mul (splits_of_eval_mul_derivative_neg hGs ?_ ?_ ?_)
+  · have hdeg := natDegree_derivative f
+    rw [hG, natDegree_mul hd0 hG0, hF, natDegree_mul hd0 hF0] at hdeg
+    rw [hF, natDegree_mul hd0 hF0] at hn
+    lia
+  · have hlead : G.leadingCoeff = F.leadingCoeff * f.natDegree := by
+      apply mul_left_cancel₀ (leadingCoeff_ne_zero.mpr hd0)
+      rw [← mul_assoc, ← leadingCoeff_mul, ← leadingCoeff_mul, ← hG, ← hF,
+        leadingCoeff_derivative]
+    rw [hlead, ← mul_assoc, ← sq]
+    exact mul_pos (sq_pos_of_ne_zero (leadingCoeff_ne_zero.mpr hF0))
+      (by exact_mod_cast (show 0 < f.natDegree by lia))
+  · intro ρ hρ
+    have hGρ : G.eval ρ = 0 := hρ
+    have hFρ : F.eval ρ ≠ 0 := by
+      intro h
+      have := congrArg (eval ρ) hbez
+      simp [h, hGρ] at this
+    have hfρ : f.eval ρ ≠ 0 := by
+      intro h
+      have hm := derivative_rootMultiplicity_of_root (show f.IsRoot ρ from h)
+      rw [hG, rootMultiplicity_mul (mul_ne_zero hd0 hG0), hF,
+        rootMultiplicity_mul (mul_ne_zero hd0 hF0), rootMultiplicity_eq_zero hFρ] at hm
+      have := (rootMultiplicity_pos hG0).mpr hρ
+      lia
+    have key := eval_mul_eval_derivative_derivative_neg_of_forms_nonneg hf' h₁ h₂
+      (ρ := ρ) (by rw [hG]; simp [hGρ]) hfρ
+    rw [hG, hF, derivative_mul] at key
+    simp only [eval_add, eval_mul, hGρ, mul_zero, zero_add] at key
+    by_contra! h
+    nlinarith [mul_nonneg (sq_nonneg (d.eval ρ)) h]
 
 /-- **Two Laguerre inequalities and derivative descent.**  A real polynomial `f` splits over
 `ℝ` if and only if `f'` splits and both Laguerre forms `L₁ f = f' ^ 2 - f * f''` and

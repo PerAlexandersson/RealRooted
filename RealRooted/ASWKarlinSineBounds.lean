@@ -125,93 +125,49 @@ lemma signVariations_sin_mul_lt_of_last_le_nat_mul_pi
     (hlast : (N : ℝ) * θ ≤ (order : ℝ) * Real.pi) :
     Fin.signVariations (fun j : Fin (N + 1) => Real.sin ((j : ℕ) * θ)) <
       order := by
-  induction order generalizing N θ with
-  | zero => exact (Nat.not_lt_zero _ horder).elim
-  | succ order ih =>
-      cases order with
-      | zero =>
-          have hlast_pi : (N : ℝ) * θ ≤ Real.pi := by simpa using hlast
-          have hzero := signVariations_sin_mul_eq_zero_of_last_le_pi
-            (N := N) hθ0 hlast_pi
-          rw [hzero]
-          norm_num
-      | succ prev =>
-          by_cases hθ : θ = 0
-          · have hzero := signVariations_sin_mul_eq_zero_of_last_le_pi
-              (N := N) hθ0 (by simp [hθ, Real.pi_pos.le])
-            rw [hzero]
-            simp
-          have hθpos : 0 < θ := lt_of_le_of_ne hθ0 (Ne.symm hθ)
-          let k : ℕ := prev + 1
-          let q : ℕ := ⌊((k : ℝ) * Real.pi) / θ⌋₊
-          have hk_pos : 0 < k := by positivity
-          by_cases hcut : q + 1 ≤ N + 1
-          · have hinit_last : (q : ℝ) * θ ≤ (k : ℝ) * Real.pi := by
-              have hq_le : (q : ℝ) ≤ ((k : ℝ) * Real.pi) / θ :=
-                Nat.floor_le (show 0 ≤ ((k : ℝ) * Real.pi) / θ by positivity)
-              nlinarith [mul_div_cancel₀ ((k : ℝ) * Real.pi) hθpos.ne']
-            have hinit_lt := ih (N := q) (θ := θ) hk_pos hθ0 hinit_last
-            have happend :
-                Fin.signVariations
-                    (fun j : Fin (q + 1 + (N + 1 - (q + 1))) =>
-                      Real.sin ((j : ℕ) * θ)) ≤
-                  Fin.signVariations
-                    (fun j : Fin (q + 1) => Real.sin ((j : ℕ) * θ)) + 1 := by
-              have hq_lt :
-                  ((k : ℝ) * Real.pi) / θ < ((q + 1 : ℕ) : ℝ) := by
-                simpa [q, Nat.cast_add, Nat.cast_one] using
-                  Nat.lt_floor_add_one (((k : ℝ) * Real.pi) / θ)
-              have hbase : (k : ℝ) * Real.pi < ((q + 1 : ℕ) : ℝ) * θ := by
-                nlinarith [mul_div_cancel₀ ((k : ℝ) * Real.pi) hθpos.ne']
-              have hlow (i : Fin (N + 1 - (q + 1))) :
-                  (k : ℝ) * Real.pi ≤
-                    ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ := by
-                have hbase_le :
-                    ((q + 1 : ℕ) : ℝ) ≤ ((q + 1 + (i : ℕ) : ℕ) : ℝ) := by
-                  exact_mod_cast Nat.le_add_right (q + 1) (i : ℕ)
-                simpa [Fin.natAdd] using
-                  hbase.le.trans (mul_le_mul_of_nonneg_right hbase_le hθ0)
-              have hhigh (i : Fin (N + 1 - (q + 1))) :
-                  ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ ≤
-                    ((k + 1 : ℕ) : ℝ) * Real.pi := by
-                have hindex : (Fin.natAdd (q + 1) i : ℕ) ≤ N := by
-                  have hi := i.isLt
-                  dsimp [Fin.natAdd]
-                  lia
-                have hindex_cast : ((Fin.natAdd (q + 1) i : ℕ) : ℝ) ≤ N := by exact_mod_cast hindex
-                exact (mul_le_mul_of_nonneg_right hindex_cast hθ0).trans hlast
-              rcases Nat.even_or_odd k with hk_even | hk_odd
-              · apply Fin.signVariations_le_succ_of_natAdd_nonneg
-                intro i
-                apply Real.sin_nonneg_of_even_nat_mul_pi_le_of_le_succ_nat_mul_pi
-                  hk_even (hlow i) (hhigh i)
-              · apply Fin.signVariations_le_succ_of_natAdd_nonpos
-                intro i
-                apply Real.sin_nonpos_of_odd_nat_mul_pi_le_of_le_succ_nat_mul_pi
-                  hk_odd (hlow i) (hhigh i)
-            have hsum : q + 1 + (N + 1 - (q + 1)) = N + 1 :=
-              Nat.add_sub_of_le hcut
-            rw [hsum] at happend
-            have hinit_le :
-                Fin.signVariations
-                    (fun j : Fin (q + 1) => Real.sin ((j : ℕ) * θ)) + 1 ≤ k :=
-              Nat.succ_le_of_lt hinit_lt
-            have hle :
-                Fin.signVariations
-                    (fun j : Fin (N + 1) => Real.sin ((j : ℕ) * θ)) ≤ k :=
-              happend.trans hinit_le
-            have hk_lt : k < Nat.succ (Nat.succ prev) := by simp [k]
-            exact lt_of_le_of_lt hle hk_lt
-          · have hNq : N ≤ q := by lia
-            have hlast_prev : (N : ℝ) * θ ≤ (k : ℝ) * Real.pi := by
-              have hN_le_q : (N : ℝ) ≤ q := by exact_mod_cast hNq
-              have hq_le : (q : ℝ) ≤ ((k : ℝ) * Real.pi) / θ :=
-                Nat.floor_le (show 0 ≤ ((k : ℝ) * Real.pi) / θ by positivity)
-              have hN_le : (N : ℝ) ≤ ((k : ℝ) * Real.pi) / θ := hN_le_q.trans hq_le
-              nlinarith [mul_div_cancel₀ ((k : ℝ) * Real.pi) hθpos.ne']
-            have hlt := ih (N := N) (θ := θ) hk_pos hθ0 hlast_prev
-            have hk_lt : k < Nat.succ (Nat.succ prev) := by simp [k]
-            exact lt_trans hlt hk_lt
+  rcases hθ0.eq_or_lt with hθ | hθ
+  · rw [signVariations_sin_mul_eq_zero_of_last_le_pi hθ0 (by simp [← hθ, Real.pi_pos.le])]
+    exact horder
+  induction order generalizing N with
+  | zero => lia
+  | succ k ih =>
+    by_cases hk : k = 0
+    · have hπ : (N : ℝ) * θ ≤ Real.pi := by simpa [hk] using hlast
+      rw [signVariations_sin_mul_eq_zero_of_last_le_pi hθ0 hπ]
+      exact horder
+    let q := ⌊(k : ℝ) * Real.pi / θ⌋₊
+    have hq : (q : ℝ) * θ ≤ k * Real.pi :=
+      (le_div_iff₀ hθ).mp (Nat.floor_le (by positivity))
+    by_cases hcut : q + 1 ≤ N + 1
+    · have hbase : (k : ℝ) * Real.pi < ((q + 1 : ℕ) : ℝ) * θ := by
+        rw [← div_lt_iff₀ hθ, Nat.cast_add, Nat.cast_one]
+        exact Nat.lt_floor_add_one _
+      have hbounds (i : Fin (N + 1 - (q + 1))) :
+          ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ ∈
+            Set.Icc ((k : ℝ) * Real.pi) ((k.succ : ℝ) * Real.pi) := by
+        have hi : (Fin.natAdd (q + 1) i : ℕ) ≤ N := by
+          dsimp [Fin.natAdd]
+          lia
+        refine ⟨hbase.le.trans (mul_le_mul_of_nonneg_right ?_ hθ0),
+          (mul_le_mul_of_nonneg_right ?_ hθ0).trans hlast⟩
+        · exact_mod_cast Nat.le_add_right (q + 1) i.val
+        · exact_mod_cast hi
+      have htail :
+          Fin.signVariations (fun j : Fin (q + 1 + (N + 1 - (q + 1))) =>
+            Real.sin ((j : ℕ) * θ)) ≤
+          Fin.signVariations (fun j : Fin (q + 1) => Real.sin ((j : ℕ) * θ)) + 1 := by
+        rcases Nat.even_or_odd k with he | ho
+        · apply Fin.signVariations_le_succ_of_natAdd_nonneg
+          exact fun i => Real.sin_nonneg_of_even_nat_mul_pi_le_of_le_succ_nat_mul_pi
+            he (hbounds i).1 (hbounds i).2
+        · apply Fin.signVariations_le_succ_of_natAdd_nonpos
+          exact fun i => Real.sin_nonpos_of_odd_nat_mul_pi_le_of_le_succ_nat_mul_pi
+            ho (hbounds i).1 (hbounds i).2
+      rw [Nat.add_sub_of_le hcut] at htail
+      exact htail.trans_lt (Nat.succ_lt_succ (ih (by lia) hq))
+    · have hNq : (N : ℝ) ≤ q := by exact_mod_cast (show N ≤ q by lia)
+      exact (ih (by lia) ((mul_le_mul_of_nonneg_right hNq hθ0).trans hq)).trans
+        (Nat.lt_succ_self k)
 
 /-- The sampled sine vector has at most the number of completed half-turns in
 its final angle. -/
