@@ -150,8 +150,7 @@ theorem strictCompositionBlockEnumerator_eq_prod_esymm {N : ℕ}
     _ = ∏ i : Fin c.length,
         MvPolynomial.esymm (Fin m) ℤ (c.blocksFun i) := by
       apply Finset.prod_congr rfl
-      intro i _
-      exact strictDecreasingWordEnumerator_eq_esymm (c.blocksFun i) m
+      exact fun i _ => strictDecreasingWordEnumerator_eq_esymm (c.blocksFun i) m
 
 @[simp]
 theorem strictCompositionBlockEnumerator_single (N m : ℕ) (hN : 0 < N) :

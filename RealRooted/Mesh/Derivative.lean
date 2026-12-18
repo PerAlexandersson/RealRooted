@@ -27,8 +27,7 @@ private lemma one_div_lt_of_mul_pos {a b : ℝ} (hab : 0 < a * b) (h : b < a) :
   have hb : b ≠ 0 := by
     rintro rfl
     simp at hab
-  have heq : 1 / b - 1 / a = (a - b) / (a * b) := by
-    field_simp
+  have heq : 1 / b - 1 / a = (a - b) / (a * b) := by field_simp
   have hpos : 0 < (a - b) / (a * b) := div_pos (by linarith) hab
   linarith
 
@@ -99,8 +98,7 @@ private lemma sign_near_simple_root (p : ℝ[X]) (s t : ℝ) (hs : p.IsRoot s)
     intro u hu
     by_cases hus : u = s
     · subst hus
-      rw [hrs]
-      exact hd
+      rwa [hrs]
     · intro h0
       apply hno u hu hus
       rw [IsRoot, hpt, h0, mul_zero]
@@ -215,8 +213,7 @@ private lemma end_root (p : ℝ[X]) (S : Finset ℝ)
         simp at h1
         nlinarith
       have hpos : 0 < (T - s') * c := by nlinarith
-      have heq : c * (1 / (T - s')) = (c * c) / ((T - s') * c) := by
-        field_simp
+      have heq : c * (1 / (T - s')) = (c * c) / ((T - s') * c) := by field_simp
       rw [heq, div_le_div_iff₀ hpos hN1]
       nlinarith
     calc
@@ -362,8 +359,7 @@ private lemma card_roots_toFinset_sub_C_mul_derivative_ge (p q : ℝ[X])
     intro y hy
     rw [Multiset.mem_toFinset, mem_roots hq0]
     rcases Finset.mem_insert.mp hy with rfl | hy
-    · rw [hq]
-      exact heq
+    · rwa [hq]
     · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hy
       exact hg3 i
   have hcard := Finset.card_le_card hsub
@@ -410,10 +406,8 @@ private lemma roots_pairwise_gap_of_reciprocal_sum (p q : ℝ[X]) (hp0 : p ≠ 0
         ((mem_roots hp0).mpr (hxroot j)) hlt'.ne
       rw [abs_sub_comm, abs_of_pos (by linarith)] at hr
       linarith
-    · intro i h
-      exact hq0 y hy (h ▸ hxroot i)
-    · intro i h
-      exact hq0 y' hy' (h ▸ hxroot i)
+    · exact fun i h => hq0 y hy (h ▸ hxroot i)
+    · exact fun i h => hq0 y' hy' (h ▸ hxroot i)
   intro r hr s hs hrs
   have hqne : q ≠ 0 := ne_zero_of_mem_roots hr
   have hr' := (mem_roots hqne).mp hr
@@ -470,8 +464,7 @@ private theorem sub_C_mul_derivative_of_pos (p : ℝ[X]) (hp : p.Splits)
     have hpy := hq0 y hy
     have h1 : eval y q = 0 := hy
     rw [hqeval, hF y hpy] at h1
-    have h2 : eval y p * (1 - c * ∑ s ∈ S, 1 / (y - s)) = 0 := by
-      linarith
+    have h2 : eval y p * (1 - c * ∑ s ∈ S, 1 / (y - s)) = 0 := by linarith
     have := (mul_eq_zero.mp h2).resolve_left hpy
     linarith
   have hdeg : q.natDegree ≤ S.card := by

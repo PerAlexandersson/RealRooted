@@ -98,8 +98,7 @@ private lemma exists_eigenvaluesInc_eq_of_eigenvector {m : ℕ}
     Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin m)))
   let k : Fin m := Fin.cast (Fintype.card_fin m) (e.symm a).rev
   refine ⟨k, ?_⟩
-  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by
-    ext; simp [k]
+  have hcast : Fin.cast (Fintype.card_fin m).symm k = (e.symm a).rev := by ext; simp [k]
   rw [hcast, hM.eigenvaluesInc_rev_eq_eigenvalues₀, ← hM.eigenvalues_apply_equivOfCardEq,
     e.apply_symm_apply, hev]
 
@@ -124,8 +123,7 @@ theorem tildeF_eq_lambda_iff {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono 
       rw [hy0, norm_zero] at hy_norm
       exact zero_ne_one hy_norm
     rw [tildeF_def, mapF_apply] at hj
-    have hy_eig' : T *ᵥ y.ofLp = lam i • y.ofLp := by
-      rwa [hj] at hy_eig
+    have hy_eig' : T *ᵥ y.ofLp = lam i • y.ofLp := by rwa [hj] at hy_eig
     have hcoord_i := congrFun hy_eig' i
     change (T *ᵥ y.ofLp) i = lam i * y i at hcoord_i
     rw [mulVec_rankOnePerturb_real] at hcoord_i
@@ -134,8 +132,7 @@ theorem tildeF_eq_lambda_iff {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono 
     rcases mul_eq_zero.mp hprod with hdot | hpi
     · have hDeig : D *ᵥ y.ofLp = lam i • y.ofLp := by
         have hT' := hy_eig'
-        rw [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hT'
-        exact hT'
+        rwa [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hT'
       have hy_zero : ∀ r : Fin n, r ≠ i → y r = 0 := fun r hri ↦ by
         have hr := congrFun hDeig r
         simp only [D, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul] at hr
@@ -197,8 +194,7 @@ theorem tildeF_mem_interior_polytopeF_of_mem_interior {n : ℕ} {lam : Fin n →
   rw [interior_polytopeF hlam]
   intro i
   refine ⟨lt_of_le_of_ne (hmem i).1 ?_, fun hi ↦ lt_of_le_of_ne ((hmem i).2 hi) ?_⟩
-  · intro heq
-    exact (hp i).ne' ((tildeF_eq_lambda_iff hlam p i).mp ⟨i, heq.symm⟩)
+  · exact fun heq => (hp i).ne' ((tildeF_eq_lambda_iff hlam p i).mp ⟨i, heq.symm⟩)
   · intro heq
     exact (hp ⟨i.1 + 1, hi⟩).ne' ((tildeF_eq_lambda_iff hlam p ⟨i.1 + 1, hi⟩).mp ⟨i, heq⟩)
 
@@ -463,8 +459,7 @@ theorem isInvertible_fderiv_tildeF {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
   have hw_eig' : ∀ i : Fin n, T *ᵥ (w i).ofLp = tildeF lam p i • (w i).ofLp := hw_eig
   have hp_pos : ∀ i : Fin n, 0 < p i := by
     have hp' := hp
-    rw [interior_stdOrthant] at hp'
-    exact hp'
+    rwa [interior_stdOrthant] at hp'
   have hinner_ne : ∀ i : Fin n, ⟪w i, p⟫_ℝ ≠ 0 := by
     intro i hi0
     have hw_ne : w i ≠ 0 := by
@@ -478,8 +473,7 @@ theorem isInvertible_fderiv_tildeF {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
         hpw
     have hDeig : D *ᵥ (w i).ofLp = tildeF lam p i • (w i).ofLp := by
       have hTeig := hw_eig' i
-      rw [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hTeig
-      exact hTeig
+      rwa [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hTeig
     obtain ⟨j, hj⟩ := exists_eigenvaluesInc_eq_of_eigenvector (Matrix.isHermitian_diagonal lam)
       hw_ne hDeig
     have hlamj : (Matrix.isHermitian_diagonal lam).eigenvaluesInc

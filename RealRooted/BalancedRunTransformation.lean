@@ -84,8 +84,7 @@ theorem balancedRunPolynomial_ne_zero (n m : ℕ) (hm : m ≤ n) :
     balancedRunPolynomial n m ≠ 0 := by
   have hcoeff : 0 < (balancedRunPolynomial n m).coeff 0 := by
     rw [coeff_balancedRunPolynomial n m 0 hm]
-    have hchoose : 0 < (Nat.choose n m : ℝ) := by
-      exact_mod_cast Nat.choose_pos hm
+    have hchoose : 0 < (Nat.choose n m : ℝ) := by exact_mod_cast Nat.choose_pos hm
     simp only [Nat.choose_zero_right, Nat.cast_one, one_mul]
     positivity
   intro hzero
@@ -119,10 +118,8 @@ theorem hasPosLeadingCoeff_balancedRunPolynomial
     natDegree_balancedRunPolynomial_eq n m hmid,
     coeff_balancedRunPolynomial n m m (by lia)]
   have hmnm : m ≤ n - m := by lia
-  have hnum : 0 < (Nat.choose (n - m) m : ℝ) := by
-    exact_mod_cast Nat.choose_pos hmnm
-  have hden : 0 < (Nat.choose n m : ℝ) := by
-    exact_mod_cast Nat.choose_pos (by lia : m ≤ n)
+  have hnum : 0 < (Nat.choose (n - m) m : ℝ) := by exact_mod_cast Nat.choose_pos hmnm
+  have hden : 0 < (Nat.choose n m : ℝ) := by exact_mod_cast Nat.choose_pos (by lia : m ≤ n)
   simp only [Nat.choose_self, Nat.cast_one, one_mul]
   exact div_pos hnum hden
 
@@ -136,103 +133,25 @@ private theorem balancedRunCoeff_recurrence
       (((n - 2 * m - 1 : ℕ) : ℝ) *
           ((n + 1 - m - k : ℕ) : ℝ)) *
         balancedRunCoeff n m (k - 1) := by
-  have hm : m ≤ n := by lia
-  have hmsucc : m + 1 ≤ n := by lia
-  have hnchoose : (Nat.choose n m : ℝ) ≠ 0 := Nat.cast_choose_ne_zero hm
-  have hnchoose_succ : (Nat.choose n (m + 1) : ℝ) ≠ 0 :=
-    Nat.cast_choose_ne_zero hmsucc
-  have hdenNat := Nat.choose_succ_right_eq n m
-  have hAupNat :
-      Nat.choose (m + 1) k * (m + 1 - k) =
-        Nat.choose m k * (m + 1) := by
-    simpa only [mul_comm] using (Nat.choose_mul_succ_eq m k).symm
-  have hBdownNat :
-      (n - m) * Nat.choose (n - m - 1) k =
-        Nat.choose (n - m) k * (n - m - k) := by
-    simpa only [show n - m - 1 + 1 = n - m by lia, mul_comm] using
-      Nat.choose_mul_succ_eq (n - m - 1) k
-  have hBprevNat :
-      Nat.choose (n - m) k * k =
-        Nat.choose (n - m) (k - 1) * (n + 1 - m - k) := by
-    simpa only [show k - 1 + 1 = k by lia,
-      show n - m - (k - 1) = n + 1 - m - k by lia] using
-        Nat.choose_succ_right_eq (n - m) (k - 1)
-  have hPascalNat :
-      Nat.choose (m + 1) k =
-        Nat.choose m (k - 1) + Nat.choose m k := by
-    simpa only [show k - 1 + 1 = k by lia] using
-      Nat.choose_succ_succ' m (k - 1)
-  have hden :
-      (Nat.choose n (m + 1) : ℝ) * (m + 1 : ℝ) =
-        (Nat.choose n m : ℝ) * ((n - m : ℕ) : ℝ) := by
-    exact_mod_cast hdenNat
-  have hAup :
-      (Nat.choose (m + 1) k : ℝ) * ((m + 1 - k : ℕ) : ℝ) =
-        (Nat.choose m k : ℝ) * (m + 1 : ℝ) := by
-    exact_mod_cast hAupNat
-  have hBdown :
-      ((n - m : ℕ) : ℝ) * (Nat.choose (n - m - 1) k : ℝ) =
-        (Nat.choose (n - m) k : ℝ) *
-          ((n - m - k : ℕ) : ℝ) := by
-    exact_mod_cast hBdownNat
-  have hBprev :
-      (Nat.choose (n - m) k : ℝ) * (k : ℝ) =
-        (Nat.choose (n - m) (k - 1) : ℝ) *
-          ((n + 1 - m - k : ℕ) : ℝ) := by
-    exact_mod_cast hBprevNat
-  have hPascal :
-      (Nat.choose (m + 1) k : ℝ) =
-        (Nat.choose m (k - 1) : ℝ) + (Nat.choose m k : ℝ) := by
-    exact_mod_cast hPascalNat
-  have hdenRatio :
-      ((n - m : ℕ) : ℝ) / (Nat.choose n (m + 1) : ℝ) =
-        (m + 1 : ℝ) / (Nat.choose n m : ℝ) := by
-    field_simp [hnchoose, hnchoose_succ]
-    nlinarith [hden]
-  have hnum :
-      ((n - m : ℕ) : ℝ) * (m + 1 : ℝ) *
-          (Nat.choose (m + 1) k : ℝ) *
-            (Nat.choose (n - m - 1) k : ℝ) =
-        (((n - m : ℕ) : ℝ) * (m + 1 : ℝ) +
-            ((n - 2 * m - 1 : ℕ) : ℝ) * (k : ℝ)) *
-              (Nat.choose m k : ℝ) * (Nat.choose (n - m) k : ℝ) +
-          ((n - 2 * m - 1 : ℕ) : ℝ) *
-            ((n + 1 - m - k : ℕ) : ℝ) *
-              (Nat.choose m (k - 1) : ℝ) *
-                (Nat.choose (n - m) (k - 1) : ℝ) := by
-    norm_num only [Nat.cast_sub hm, Nat.cast_sub hkm,
-      Nat.cast_sub (by lia : k ≤ n - m),
-      Nat.cast_sub (by lia : 2 * m ≤ n),
-      Nat.cast_sub (by lia : 1 ≤ n - 2 * m),
-      Nat.cast_sub (by lia : m ≤ n + 1),
-      Nat.cast_sub (by lia : k ≤ n + 1 - m), Nat.cast_add,
-      Nat.cast_one, Nat.cast_mul] at hAup hBdown hBprev ⊢
-    linear_combination
-      (m + 1 : ℝ) * (Nat.choose (m + 1) k : ℝ) * hBdown +
-      ((n : ℝ) - (m : ℝ)) * (Nat.choose (n - m) k : ℝ) * hAup +
-      ((n : ℝ) - 2 * (m : ℝ) - 1) * (k : ℝ) *
-        (Nat.choose (n - m) k : ℝ) * hPascal +
-      ((n : ℝ) - 2 * (m : ℝ) - 1) *
-        (Nat.choose m (k - 1) : ℝ) * hBprev
-  simp only [balancedRunCoeff]
-  rw [show n - (m + 1) = n - m - 1 by lia]
-  calc
-    ((n - m : ℕ) : ℝ) ^ 2 *
-        ((Nat.choose (m + 1) k : ℝ) *
-          (Nat.choose (n - m - 1) k : ℝ) /
-            (Nat.choose n (m + 1) : ℝ)) =
-      ((n - m : ℕ) : ℝ) *
-        (((n - m : ℕ) : ℝ) /
-          (Nat.choose n (m + 1) : ℝ)) *
-        (Nat.choose (m + 1) k : ℝ) *
-          (Nat.choose (n - m - 1) k : ℝ) := by ring
-    _ = ((n - m : ℕ) : ℝ) *
-        ((m + 1 : ℝ) / (Nat.choose n m : ℝ)) *
-        (Nat.choose (m + 1) k : ℝ) *
-          (Nat.choose (n - m - 1) k : ℝ) := by rw [hdenRatio]
-    _ = _ := by
-      field_simp [hnchoose]
-      linear_combination hnum
+  have hden := Nat.choose_succ_right_eq n m
+  have hup := Nat.choose_mul_succ_eq m k
+  have hdown := Nat.choose_mul_succ_eq (n - m - 1) k
+  have hprev := Nat.choose_succ_right_eq (n - m) (k - 1)
+  have hpascal := Nat.choose_succ_succ' m (k - 1)
+  rw [show n - m - 1 + 1 = n - m by lia] at hdown
+  rw [show k - 1 + 1 = k by lia] at hprev hpascal
+  apply_fun ((↑) : ℕ → ℝ) at hden hup hdown hprev hpascal
+  simp only [balancedRunCoeff, show n - (m + 1) = n - m - 1 by lia]
+  have hQ : (n.choose m : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (by lia)
+  have hP : (n.choose (m + 1) : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (by lia)
+  field_simp
+  push_cast (disch := lia) at hden hup hdown hprev hpascal ⊢
+  linear_combination
+    ((m : ℝ) - n) * ((m + 1).choose k : ℝ) * ((n - m - 1).choose k : ℝ) * hden
+    + (n.choose (m + 1) : ℝ) * (((m : ℝ) + 1) * ((m + 1).choose k : ℝ) * hdown
+      + ((n : ℝ) - 2 * m - 1) * ((m.choose (k - 1) : ℝ) * hprev
+        + k * ((n - m).choose k : ℝ) * hpascal)
+      - ((n : ℝ) - m) * ((n - m).choose k : ℝ) * hup)
 
 /-- Denominator-cleared differential recurrence for consecutive balanced run
 kernels strictly before the midpoint. -/
@@ -314,8 +233,7 @@ theorem balancedRunPolynomial_differential_recurrence_normalized
             (((n - m : ℕ) : ℝ) ^ 2)) * X * (1 - X)) *
           (balancedRunPolynomial n m).derivative := by
   have hnm_nat : 0 < n - m := by lia
-  have hnm : (0 : ℝ) < ((n - m : ℕ) : ℝ) := by
-    exact_mod_cast hnm_nat
+  have hnm : (0 : ℝ) < ((n - m : ℕ) : ℝ) := by exact_mod_cast hnm_nat
   have hraw := balancedRunPolynomial_differential_recurrence n m hmid
   let d : ℝ := ((n - m : ℕ) : ℝ) ^ 2
   let b : ℝ := ((n - 2 * m - 1 : ℕ) : ℝ)
@@ -415,8 +333,7 @@ theorem strictInterl_balancedRunPolynomial_succ
           (by rw [← hrec, hmdeg, hsuccdeg]; lia)
           (by rw [← hrec, hmdeg, hsuccdeg])
           (by rw [← hrec]; exact hsuccpos) hmpos hv
-      rw [← hrec] at hstep
-      exact hstep
+      rwa [← hrec] at hstep
 
 /-- The balanced kernel is invariant under complementing its basis index. -/
 theorem balancedRunPolynomial_reflection (n m : ℕ) (hm : m ≤ n) :

@@ -70,8 +70,7 @@ theorem dividedDifference_add (n : ℕ) (v : Fin (n + 1) → K) (p q : K[X]) :
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [dividedDifference_succ, dividedDifference_succ, dividedDifference_succ]
-      rw [ih, ih]
+      rw [dividedDifference_succ, dividedDifference_succ, dividedDifference_succ, ih, ih]
       ring
 
 theorem dividedDifference_smul (n : ℕ) (v : Fin (n + 1) → K) (a : K) (p : K[X]) :
@@ -79,8 +78,7 @@ theorem dividedDifference_smul (n : ℕ) (v : Fin (n + 1) → K) (a : K) (p : K[
   induction n with
   | zero => exact Polynomial.eval_smul a p (v 0)
   | succ n ih =>
-      rw [dividedDifference_succ, dividedDifference_succ]
-      rw [ih, ih]
+      rw [dividedDifference_succ, dividedDifference_succ, ih, ih]
       ring
 
 theorem dividedDifference_finset_sum {ι : Type*} (s : Finset ι)
@@ -100,8 +98,7 @@ theorem dividedDifference_eq_zero_of_eval_eq_zero (n : ℕ)
   induction n with
   | zero => simpa using hp 0
   | succ n ih =>
-      rw [dividedDifference_succ]
-      rw [ih _ (fun i => hp i.succ), ih _ (fun i => hp i.castSucc)]
+      rw [dividedDifference_succ, ih _ (fun i => hp i.succ), ih _ (fun i => hp i.castSucc)]
       simp
 
 theorem dividedDifference_zero_mul_X_sub_C (v : Fin 1 → K) (p : K[X]) (r : K) :
@@ -168,8 +165,7 @@ theorem dividedDifference_one_succ (n : ℕ) (v : Fin (n + 2) → K) :
   induction n with
   | zero => simp [dividedDifference_succ]
   | succ n ih =>
-      rw [dividedDifference_succ]
-      rw [ih, ih]
+      rw [dividedDifference_succ, ih, ih]
       simp
 
 /-- A divided difference whose order is larger than the number of monic linear
@@ -192,8 +188,7 @@ theorem dividedDifference_prod_X_sub_C_eq_zero_of_lt :
       | succ n =>
           have hk_lower : k < n := Nat.lt_of_succ_lt_succ hkn
           have hk_same : k < n + 1 := hk_lower.trans (Nat.lt_succ_self n)
-          rw [Fin.prod_univ_castSucc]
-          rw [dividedDifference_mul_X_sub_C n v hv]
+          rw [Fin.prod_univ_castSucc, dividedDifference_mul_X_sub_C n v hv]
           rw [ih _ _ hv hk_same,
             ih _ (fun i : Fin (n + 1) => v i.castSucc)
               (hv.comp (Fin.castSucc_injective (n + 1))) hk_lower]
@@ -210,8 +205,7 @@ theorem dividedDifference_prod_X_sub_C_eq_one :
   | zero => simp
   | succ n ih =>
       intro ν v hv
-      rw [Fin.prod_univ_castSucc]
-      rw [dividedDifference_mul_X_sub_C n v hv]
+      rw [Fin.prod_univ_castSucc, dividedDifference_mul_X_sub_C n v hv]
       rw [dividedDifference_prod_X_sub_C_eq_zero_of_lt _ _ hv (Nat.lt_succ_self n)]
       rw [ih _ (fun i : Fin (n + 1) => v i.castSucc)
         (hv.comp (Fin.castSucc_injective (n + 1)))]
@@ -241,8 +235,7 @@ theorem dividedDifference_prod_X_sub_C_nonneg :
       | zero =>
           intro ν v hν hv hdom
           simp only [Nat.zero_add] at hdom ⊢
-          rw [Finset.prod_range_succ]
-          rw [dividedDifference_mul_X_sub_C n v hv.injective]
+          rw [Finset.prod_range_succ, dividedDifference_mul_X_sub_C n v hv.injective]
           have htop :
               dividedDifference (n + 1) v
                   (∏ i ∈ Finset.range (n + 1), (X - C (ν i))) = 1 := by
@@ -264,8 +257,7 @@ theorem dividedDifference_prod_X_sub_C_nonneg :
       | succ b ihb =>
           intro ν v hν hv hdom
           simp only [Nat.succ_add] at hdom ⊢
-          rw [Finset.prod_range_succ]
-          rw [dividedDifference_mul_X_sub_C n v hv.injective]
+          rw [Finset.prod_range_succ, dividedDifference_mul_X_sub_C n v hv.injective]
           have hupper :
               0 ≤ dividedDifference (n + 1) v
                 (∏ i ∈ Finset.range ((b + 1) + (n + 1)), (X - C (ν i))) := by

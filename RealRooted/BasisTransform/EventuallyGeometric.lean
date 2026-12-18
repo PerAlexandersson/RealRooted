@@ -117,8 +117,7 @@ theorem pow_mul_binomialShiftImage_eq_add_discrepancies
     intro j hj hjk
     have hkj : k ≤ j := by simpa using hjk
     rw [geometricDiscrepancy, htail j hkj]
-    have hp : y ^ k * y ^ (j - k) = y ^ j := by
-      rw [← pow_add, Nat.add_sub_of_le hkj]
+    have hp : y ^ k * y ^ (j - k) = y ^ j := by rw [← pow_add, Nat.add_sub_of_le hkj]
     have : y ^ k * (P k * y ^ (j - k)) = P k * y ^ j := by
       calc
         y ^ k * (P k * y ^ (j - k)) = P k * (y ^ k * y ^ (j - k)) := by ring
@@ -128,8 +127,7 @@ theorem pow_mul_binomialShiftImage_eq_add_discrepancies
     Finset.mul_sum, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j hj
-  rw [geometricDiscrepancy, map_mul, map_pow]
-  rw [show (N.choose j : ℝ[X]) = C (N.choose j : ℝ) by simp]
+  rw [geometricDiscrepancy, map_mul, map_pow, show (N.choose j : ℝ[X]) = C (N.choose j : ℝ) by simp]
   ring
 
 /-- If `k` consecutive polynomial-valued binomial combinations with a
@@ -151,8 +149,7 @@ theorem eq_zero_of_sum_choose_mul_pow_eq_zero_on_window
       simpa only [map_sum, map_zero, Polynomial.lcoeff_apply, coeff_C_mul] using hcoeff
     have hrpow : r ^ (N₀ + t) ≠ 0 := pow_ne_zero _ hr
     apply (mul_left_cancel₀ hrpow)
-    rw [mul_zero, Finset.mul_sum]
-    rw [← hcoeff']
+    rw [mul_zero, Finset.mul_sum, ← hcoeff']
     apply Finset.sum_congr rfl
     intro j hj
     have hjN : j ≤ N₀ + t := by
@@ -272,8 +269,7 @@ theorem eq_mul_pow_of_eventually_geometric_of_discrepancy_eq_zero
     simpa [mul_comm] using h.symm
   intro n
   by_cases hn : k ≤ n
-  · rw [htail n hn, hkrow]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_of_le hn]
+  · rw [htail n hn, hkrow, mul_assoc, ← pow_add, Nat.add_sub_of_le hn]
   · have hnk : n < k := by lia
     have h := hdiscrepancy n hnk
     rw [geometricDiscrepancy, hkrow, sub_eq_zero] at h
@@ -319,8 +315,7 @@ theorem forall_mem_splits_mul_comp_iff
   constructor
   · intro h
     simpa using h 1 hone
-  · intro hP₀ p hp
-    exact hP₀.mul (hcomp p hp)
+  · exact fun hP₀ p hp => hP₀.mul (hcomp p hp)
 
 /-- A nonzero prefix discrepancy produces a non-split shifted-power image in
 the explicit window from `max k (D + 3)` through `k - 1` degrees later. -/
@@ -376,9 +371,7 @@ theorem exists_not_splits_binomialShiftImage_of_eventually_geometric
       (P := P) (y := y) (r := r) hNge (by
         intro n hn
         simpa [y] using htail n hn)
-    have hsum : (P k * (y + C r) ^ N + c).Splits := by
-      rw [← hidentity]
-      exact hleft
+    have hsum : (P k * (y + C r) ^ N + c).Splits := by rwa [← hidentity]
     have haffine : y + C r = C d * (X - C (-(a + r) / d)) := by
       dsimp [y]
       ext n
@@ -412,8 +405,7 @@ theorem linearMap_add_C_pow_eq_binomialShiftImage
   intro j hj
   have hterm : X ^ j * C r ^ (N - j) * (N.choose j : ℝ[X]) =
       ((N.choose j : ℝ) * r ^ (N - j)) • X ^ j := by
-    rw [show (N.choose j : ℝ[X]) = C (N.choose j : ℝ) by simp]
-    rw [smul_eq_C_mul, map_mul, map_pow]
+    rw [show (N.choose j : ℝ[X]) = C (N.choose j : ℝ) by simp, smul_eq_C_mul, map_mul, map_pow]
     ring
   rw [hterm, map_smul, hT, smul_eq_C_mul]
 

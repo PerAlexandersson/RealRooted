@@ -33,8 +33,7 @@ namespace RealRooted
 /-- Capacity can be restricted to a smaller interval. -/
 theorem LevelCapacity.mono {a b a' b' : ℝ} {p : ℝ[X]} (h : LevelCapacity a b p)
     (ha : a ≤ a') (hb : b' ≤ b) : LevelCapacity a' b' p := by
-  intro s hs ht
-  exact h s (ha.trans hs) (ht.trans hb)
+  exact fun s hs ht => h s (ha.trans hs) (ht.trans hb)
 
 /-- The division-free affine identity transporting a level through an anchored Euler step. -/
 theorem eulerInsertionStep_add_const_sub_const (c lambda s : ℝ) (d : ℕ) (p : ℝ[X]) :
@@ -95,8 +94,7 @@ theorem levelCapacity_eulerInsertionStep_zero_add_const
 private lemma posLeading_sub_const {p : ℝ[X]} (hp : HasPosLeadingCoeff p)
     (hd : p.natDegree ≠ 0) (s : ℝ) : HasPosLeadingCoeff (p - C s) := by
   change 0 < (p - C s).leadingCoeff
-  rw [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right hd, sub_zero]
-  exact hp
+  rwa [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right hd, sub_zero]
 
 /-- Constant shifts interpolate exactly between two distinct levels. -/
 theorem sub_const_eq_endpoint_combo {a b : ℝ} (hab : a < b) (s : ℝ) (p : ℝ[X]) :

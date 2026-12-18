@@ -206,8 +206,7 @@ theorem IsQuadraticDifferentialOrbit.newtonSum_obstruction_eq
       n ^ 2 * (n - 1) / 12 *
         ((5 * ρ ^ 2 - 8) * n + 16 - 7 * ρ ^ 2 + 12 * ρ * γ) := by
   have hfirst := hP.neg_newtonSum_one_eq n
-  have hfirst' : newtonSum (P n) 1 = -quadraticOrbitFirstMoment ρ γ n := by
-    linarith
+  have hfirst' : newtonSum (P n) 1 = -quadraticOrbitFirstMoment ρ γ n := by linarith
   rw [hP.newtonSum_two_eq n, hfirst']
   simp only [quadraticOrbitFirstMoment, quadraticOrbitSecondMoment]
   ring
@@ -256,8 +255,7 @@ theorem IsQuadraticDifferentialOrbit.exists_nonreal_root_of_obstructionRank_lt
   have hnot := hP.not_splits_of_obstructionRank_lt hρ hγ hsmall hn
   have hnotall :
       ¬∀ z : ℂ, ((P n).map Complex.ofRealHom).eval z = 0 → z.im = 0 := by
-    intro hall
-    exact hnot (Polynomial.splits_of_all_roots_real hall)
+    exact fun hall => hnot (Polynomial.splits_of_all_roots_real hall)
   push Not at hnotall
   exact hnotall
 

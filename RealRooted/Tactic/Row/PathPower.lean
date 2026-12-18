@@ -117,8 +117,7 @@ theorem prependedRecurrence_isSolution {E : LinearRecurrence ℝ[X]}
 
 theorem reflect_X_pow_mul_natCast (D n m : ℕ) :
     reflect D (X ^ n * (m : ℝ[X])) = C (m : ℝ) * X ^ Polynomial.revAt D n := by
-  rw [mul_comm]
-  rw [show (m : ℝ[X]) = C (m : ℝ) by norm_num, reflect_C_mul_X_pow]
+  rw [mul_comm, show (m : ℝ[X]) = C (m : ℝ) by norm_num, reflect_C_mul_X_pow]
 
 theorem reflect_X_mul_natCast (D m : ℕ) :
     reflect D (X * (m : ℝ[X])) = C (m : ℝ) * X ^ Polynomial.revAt D 1 := by
@@ -674,8 +673,7 @@ private def assertComputedPathPowerLink (P : Name) (fit : PathPowerFit) : Tactic
     have $link:ident : ∀ n : ℕ, $Pi n = $model n := by
       intro n
       have hp := ($E).eq_mk_of_is_sol_of_eq_init $hP (by
-        intro i
-        exact hinit_pathPower i) n
+        exact fun i => hinit_pathPower i) n
       have hm := ($E).eq_mk_of_is_sol_of_eq_init $hmodel (by
         intro i
         rfl) n

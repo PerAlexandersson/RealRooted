@@ -118,8 +118,7 @@ lemma coeff_even_mul_odd_pow_eq_zero {e f : ℝ⟦X⟧} (he : IsEvenPS e) (hf : 
     {n k : ℕ} (h : ¬ (Even n ↔ Even k)) : coeff n (e * f ^ k) = 0 := by
   rcases Nat.even_or_odd k with hk | hk
   · have := he.mul ((pow_parity_odd hf k).1 hk)
-    have hn : Odd n := by
-      rw [← Nat.not_even_iff_odd]; intro hn; exact h ⟨fun _ => hk, fun _ => hn⟩
+    have hn : Odd n := by rw [← Nat.not_even_iff_odd]; intro hn; exact h ⟨fun _ => hk, fun _ => hn⟩
     exact this.coeff_odd hn
   · have := he.mul_odd ((pow_parity_odd hf k).2 hk)
     have hn : Even n := by

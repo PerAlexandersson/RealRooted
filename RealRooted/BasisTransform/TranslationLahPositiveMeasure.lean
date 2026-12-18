@@ -129,8 +129,7 @@ theorem IsTranslationLahWordClosure.isPFPolynomial_basisTransform
   obtain ⟨words, hvalid, hlimit⟩ := hT
   apply IsPFPolynomial.of_coeff_tendsto
     (p := fun M => translationLahWordTransform (words M) p)
-  · intro M
-    exact translationLahWordTransform_isPFPolynomial (hvalid M) hp
+  · exact fun M => translationLahWordTransform_isPFPolynomial (hvalid M) hp
   · intro i
     rw [show (fun M => (translationLahWordTransform (words M) p).coeff i) =
         fun M => ∑ n ∈ p.support,
@@ -440,8 +439,7 @@ private theorem polynomialRowEGF_basisTransform_of_comp
   rw [polynomialRowEGF_basisTransform, hP,
     basisTransformSeries_map_mul,
     basisTransformSeries_exp_subst Q B hB, hQ]
-  rw [PowerSeries.subst_mul hBsubst, hmapD]
-  rw [PowerSeries.subst_comp_subst_apply hinnersubst hBsubst]
+  rw [PowerSeries.subst_mul hBsubst, hmapD, PowerSeries.subst_comp_subst_apply hinnersubst hBsubst]
   rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_C,
     hmapE, map_mul]
   rw [show (MvPowerSeries.C X : PowerSeries ℝ[X]) =
@@ -497,8 +495,7 @@ private theorem polynomialRowEGF_derivative_monomials :
         rw [IsScalarTower.algebraMap_apply ℚ ℝ ℝ[X]]
         congr 1
         norm_num
-      rw [hfactorial]
-      rw [hrat]
+      rw [hfactorial, hrat]
       simp only [derivative_X, mul_one, Nat.succ_sub_one]
       rw [show C (((n + 1 : ℝ) * (n.factorial : ℝ))⁻¹) *
           (C (n + 1 : ℝ) * X ^ n) =
@@ -525,8 +522,7 @@ private theorem basisTransformSeries_derivative_exp_subst
     PowerSeries.HasSubst.of_constantCoeff_zero' hBmap
   rw [basisTransformSeries_exp_subst _ B hB,
     polynomialRowEGF_derivative_monomials]
-  rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_X hBsubst]
-  rw [PowerSeries.rescale_eq_subst]
+  rw [PowerSeries.subst_mul hBsubst, PowerSeries.subst_X hBsubst, PowerSeries.rescale_eq_subst]
   rw [PowerSeries.smul_eq_C_mul]
   have hlinear : PowerSeries.HasSubst
       (PowerSeries.C X * PowerSeries.X : PowerSeries ℝ[X]) :=
@@ -757,8 +753,7 @@ theorem hasTranslationLahEGF_nil :
   rw [translationLahPrefactorSeries_nil,
     translationLahSubstitutionSeries_zero]
   simp only [map_one, PowerSeries.map_X, one_mul]
-  rw [← PowerSeries.smul_eq_C_mul]
-  rw [← PowerSeries.rescale_eq_subst]
+  rw [← PowerSeries.smul_eq_C_mul, ← PowerSeries.rescale_eq_subst]
   apply PowerSeries.ext
   intro n
   simp [polynomialRowEGF, translationLahWordBasis, PowerSeries.coeff_rescale]
@@ -834,8 +829,7 @@ theorem HasTranslationLahEGF.translation_cons
       PowerSeries.subst_X]
     exact PowerSeries.HasSubst.of_constantCoeff_zero'
       (constantCoeff_translationLahSubstitutionSeries β)
-  rw [hzeroSub] at hcomp
-  exact hcomp
+  rwa [hzeroSub] at hcomp
 
 /-- Prepending a Lah generator composes the substitution series and adds its
 parameter to the current Lah time. -/
@@ -985,11 +979,9 @@ theorem translationLahParameters_of_pairwise
       have hua0 : 0 ≤ ua.1 := (hnonneg ua (by simp)).1
       have huaweight : 0 ≤ ua.2 := (hnonneg ua (by simp)).2
       have htailnonneg : ∀ va ∈ atoms, 0 ≤ va.1 ∧ 0 ≤ va.2 := by
-        intro va hva
-        exact hnonneg va (by simp [hva])
+        exact fun va hva => hnonneg va (by simp [hva])
       have htailupper : ∀ va ∈ atoms, va.1 ≤ ua.1 := by
-        intro va hva
-        exact (List.pairwise_cons.mp hordered).1 va hva
+        exact fun va hva => (List.pairwise_cons.mp hordered).1 va hva
       have htailordered : atoms.Pairwise fun va wa => wa.1 ≤ va.1 :=
         (List.pairwise_cons.mp hordered).2
       have htail : TranslationLahParameters ua.1 atoms :=
@@ -1176,8 +1168,7 @@ theorem sum_alternating_choose_mul_integral_pow
         (fun u : ℝ =>
           ((-1 : ℝ) ^ i * (Nat.choose k i : ℝ) * β ^ (k - i)) *
             u ^ (j + i)) ν := by
-    intro i hi
-    exact (integrable_pow_of_ae_mem_Icc hsupport (j + i)).const_mul _
+    exact fun i hi => (integrable_pow_of_ae_mem_Icc hsupport (j + i)).const_mul _
   simp_rw [← integral_const_mul]
   rw [← integral_finsetSum _ hint]
   apply integral_congr_ae

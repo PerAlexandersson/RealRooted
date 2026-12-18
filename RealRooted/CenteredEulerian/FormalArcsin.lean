@@ -49,8 +49,7 @@ lemma ode_unique (u v : ℝ⟦X⟧) (c : ℝ)
     (hu : (1 - X ^ 2) * D u = C c * X * u) (hv : (1 - X ^ 2) * D v = C c * X * v)
     (h0 : constantCoeff u = constantCoeff v) : u = v := by
   set w := u - v with hw
-  have hwode : (1 - X ^ 2) * D w = C c * X * w := by
-    rw [hw, map_sub, mul_sub, hu, hv, mul_sub]
+  have hwode : (1 - X ^ 2) * D w = C c * X * w := by rw [hw, map_sub, mul_sub, hu, hv, mul_sub]
   suffices h : ∀ n, coeff n w = 0 by
     have : w = 0 := by ext n; rw [h n, map_zero]
     exact sub_eq_zero.mp this
@@ -164,8 +163,7 @@ lemma qS_mul_invqS : qS * invqS = 1 :=
 
 lemma constantCoeff_invqS : constantCoeff invqS = 1 := by
   have := congrArg constantCoeff qS_mul_invqS
-  rw [map_mul, constantCoeff_qS, one_mul, map_one] at this
-  exact this
+  rwa [map_mul, constantCoeff_qS, one_mul, map_one] at this
 
 lemma invqS_ode : (1 - X ^ 2) * D invqS = C (1 : ℝ) * X * invqS := by
   rw [invqS, derivative_inv']

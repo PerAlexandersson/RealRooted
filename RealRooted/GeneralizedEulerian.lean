@@ -50,8 +50,7 @@ theorem generalizedEulerian_degree_and_monic (c : ℝ) (n : ℕ) :
     rw [generalizedEulerian_succ]
     simp only [map_neg, map_one]
     ring
-  have hseed : generalizedEulerian c 0 ≠ 0 := by
-    simp [generalizedEulerian]
+  have hseed : generalizedEulerian c 0 ≠ 0 := by simp [generalizedEulerian]
   have hrem : ∀ k, (0 : ℝ[X]).natDegree ≤
       (generalizedEulerian c 0).natDegree + k := by
     intro k
@@ -106,12 +105,10 @@ lemma coeff_generalizedEulerian_succ (c : ℝ) (n k : ℕ) :
   · subst k
     norm_num [coeff_derivative]
     ring
-  · rw [ite_eq_left (by lia : 2 ≤ k + 1), coeff_derivative]
-    rw [coeff_derivative]
+  · rw [ite_eq_left (by lia : 2 ≤ k + 1), coeff_derivative, coeff_derivative]
     have hidx : k + 1 - 2 + 1 = k := by lia
     rw [hidx]
-    have hcast : ((k + 1 - 2 : ℕ) : ℝ) + 1 = (k : ℝ) := by
-      exact_mod_cast hidx
+    have hcast : ((k + 1 - 2 : ℕ) : ℝ) + 1 = (k : ℝ) := by exact_mod_cast hidx
     grind
 
 /-- Positive-parameter generalized Eulerian polynomials have the expected
@@ -164,8 +161,7 @@ lemma generalizedEulerian_invariants (hc : 0 < c) :
       have hsplits_next : (generalizedEulerian c (n + 1)).Splits := by
         cases n with
         | zero =>
-            have heq : generalizedEulerian c 1 = (1 + X : ℝ[X]) := by
-              simp [generalizedEulerian]
+            have heq : generalizedEulerian c 1 = (1 + X : ℝ[X]) := by simp [generalizedEulerian]
             rw [heq]
             exact Polynomial.Splits.of_natDegree_le_one (by simp_all)
         | succ n =>
@@ -260,8 +256,7 @@ theorem coeff_symm_generalizedEulerian (c : ℝ) : ∀ n i j : ℕ, i + j = n �
             ih i' (j' + 1) (by lia)
           rw [hleft, hright, hcross_left, hcross_right]
           have hcast : (i' : ℝ) + (j' : ℝ) = (n : ℝ) - 1 := by
-            have hcast' : ((i' + j' : ℕ) : ℝ) = ((n - 1 : ℕ) : ℝ) := by
-              exact_mod_cast hsum
+            have hcast' : ((i' + j' : ℕ) : ℝ) = ((n - 1 : ℕ) : ℝ) := by exact_mod_cast hsum
             push_cast [Nat.cast_sub hn] at hcast'
             linarith
           have hfactor_left :

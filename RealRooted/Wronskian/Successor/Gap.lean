@@ -66,8 +66,7 @@ lemma has_gap_root_of_wronskian_pos_succ_atRoots {n : ℕ}
           rw [abs_of_nonneg (sub_nonneg.mpr (hr_mono.monotone (not_lt.mp hjk)))]
       rw [h_prod_sign_abs, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
       simp only [Finset.sum_boole, Nat.cast_id, mul_eq_mul_right_iff]
-      have hfilter : (Finset.univ.erase k).filter (fun x ↦ k < x) = Finset.Ioi k := by
-        grind
+      have hfilter : (Finset.univ.erase k).filter (fun x ↦ k < x) = Finset.Ioi k := by grind
       simp_all
     specialize h_sign_change_prod k
     rw [h_prod_sign] at h_sign_change_prod

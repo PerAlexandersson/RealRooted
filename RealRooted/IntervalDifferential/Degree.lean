@@ -139,8 +139,7 @@ private theorem zigzagTransform_degree_and_ne_zero (Q : ℝ[X]) :
           by_contra h
           have hdegzero : p.natDegree = 0 := by lia
           have hpc := eq_C_of_natDegree_eq_zero hdegzero
-          have hpzero : p = 0 := by
-            rw [hpc, hp0, map_zero]
+          have hpzero : p = 0 := by rw [hpc, hp0, map_zero]
           exact hp hpzero
         intro hzero
         have hdeg : (zigzagTransform (p + C a)).natDegree = p.natDegree := by

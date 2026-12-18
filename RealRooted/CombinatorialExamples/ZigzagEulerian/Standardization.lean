@@ -231,12 +231,10 @@ private theorem strictMono_of_adjacent {n : ℕ} {α : Type*} [Preorder α]
     (h : ∀ i j : Fin n, i.val + 1 = j.val → f i < f j) : StrictMono f := by
   cases n with
   | zero =>
-      intro i
-      exact Fin.elim0 i
+      exact fun i => Fin.elim0 i
   | succ m =>
       apply Fin.strictMono_iff_lt_succ.mpr
-      intro i
-      exact h i.castSucc i.succ rfl
+      exact fun i => h i.castSucc i.succ rfl
 
 /-- The forced gaps recover the prescribed permutation after sorting the
 letters with the reversed-domino tie labels. -/
@@ -268,8 +266,7 @@ theorem standardizeZigzagWord_of_forcedGaps {n k : ℕ}
             mem_filter.mpr ⟨mem_univ _, ⟨j, hij, hdesc⟩⟩
           exact (ne_of_lt (hgap i hi j hij)) heq
         have hlabelne : zigzagTieKey (π.symm i) ≠ zigzagTieKey (π.symm j) := by
-          intro hlabel
-          exact hne (tieKey_injective hlabel)
+          exact fun hlabel => hne (tieKey_injective hlabel)
         have hlabel : zigzagTieKey (π.symm i) < zigzagTieKey (π.symm j) :=
           lt_of_le_of_ne (le_of_not_gt hnotdesc) hlabelne
         apply Prod.Lex.toLex_lt_toLex.2
@@ -353,8 +350,7 @@ theorem weakUpDownWordCount_eq_zigzagBinomialWordCount (n k : ℕ) :
       ∑ π : {π : Equiv.Perm (Fin n) // IsUpDown π},
         (ForcedGapWords.forcedGapWords n k (swapSet π.1)).card := by
           apply Finset.sum_congr rfl
-          intro π _
-          exact Fintype.card_coe _
+          exact fun π _ => Fintype.card_coe _
     _ = ∑ π : {π : Equiv.Perm (Fin n) // IsUpDown π},
           Nat.choose (k + n - 1 - swapCount π.1) n := by
           apply Finset.sum_congr rfl

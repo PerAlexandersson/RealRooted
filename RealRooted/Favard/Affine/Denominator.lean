@@ -194,8 +194,7 @@ theorem interlaces_of_favard_affine_param_coeff_den_raw
     ∀ n : Nat, Interlaces (P n) (P (n + 1)) :=
   interlaces_of_favard_affine_param_coeff hs hβ hP0 hP1 <| by
     intro n
-    rw [← hs_coeff n, ← hα_coeff n, ← hβ_coeff n]
-    rw [eq_C_inv_mul_of_C_mul_eq (hden n) (hraw n)]
+    rw [← hs_coeff n, ← hα_coeff n, ← hβ_coeff n, eq_C_inv_mul_of_C_mul_eq (hden n) (hraw n)]
     simp [C_mul, C_neg, sub_eq_add_neg]
     ring
 

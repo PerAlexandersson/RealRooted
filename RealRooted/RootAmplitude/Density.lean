@@ -108,17 +108,12 @@ theorem abs_inv_sub_inv_le {d d' e : ℝ} (hd : 0 < d) (he : 0 ≤ e) (hlt : e <
   have hb := abs_le.mp h
   have hd' : d / 2 < d' := by linarith [hb.1]
   have hd'pos : 0 < d' := by linarith
-  have hrw : 1 / d' - 1 / d = (d - d') / (d' * d) := by
-    field_simp
+  have hrw : 1 / d' - 1 / d = (d - d') / (d' * d) := by field_simp
   rw [hrw, abs_div, abs_of_pos (by positivity : (0 : ℝ) < d' * d)]
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
-  have habs : |d - d'| ≤ e := by
-    rw [abs_sub_comm]
-    exact h
-  have hk1 : |d - d'| * d ^ 2 ≤ e * d ^ 2 := by
-    nlinarith [habs, sq_nonneg d]
-  have hk2 : e * d ^ 2 ≤ 2 * e * (d' * d) := by
-    nlinarith [mul_nonneg he (le_of_lt hd), hd', hd, he]
+  have habs : |d - d'| ≤ e := by rwa [abs_sub_comm]
+  have hk1 : |d - d'| * d ^ 2 ≤ e * d ^ 2 := by nlinarith [habs, sq_nonneg d]
+  have hk2 : e * d ^ 2 ≤ 2 * e * (d' * d) := by nlinarith [mul_nonneg he (le_of_lt hd), hd', hd, he]
   linarith
 
 /-- A model reciprocal-gap estimate transfers through a uniform additive
@@ -147,8 +142,7 @@ theorem inv_gap_diff_transfer {D D' d d' e C dmin : ℝ}
       ≤ (1 / D' - 1 / D) + (2 * e / D' ^ 2 + 2 * e / D ^ 2) := by
     linarith [hb1.1, hb2.2]
   have hfin2 : (2 * e / D' ^ 2 + 2 * e / D ^ 2) ≤ 4 * e / dmin ^ 2 := by
-    have hsplit : (4 : ℝ) * e / dmin ^ 2 = 2 * e / dmin ^ 2 + 2 * e / dmin ^ 2 := by
-      ring
+    have hsplit : (4 : ℝ) * e / dmin ^ 2 = 2 * e / dmin ^ 2 + 2 * e / dmin ^ 2 := by ring
     rw [hsplit]
     linarith [hs1, hs2]
   linarith [hfin, hfin2, hmodel]

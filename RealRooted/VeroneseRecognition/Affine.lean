@@ -53,8 +53,7 @@ theorem comp_affineNormalize_comp_affine {p : ℝ[X]} {α β : ℝ}
   rw [comp_assoc]
   convert p.comp_X using 2
   simp only [mul_comp, sub_comp, X_comp, C_comp]
-  rw [show C α + C β * X - C α = C β * X by ring]
-  rw [← mul_assoc, ← Polynomial.C_mul]
+  rw [show C α + C β * X - C α = C β * X by ring, ← mul_assoc, ← Polynomial.C_mul]
   simp [hβ]
 
 /-- The original affine substitution followed by inverse normalization
@@ -122,8 +121,7 @@ private theorem affine_cycle_iff_normalized_cycle {r : ℕ}
     have hrecover :
         (affineNormalizeSequence α β P n).comp (C α + C β * X) = P n := by
       exact comp_affineNormalize_comp_affine hβ
-    rw [hrecover] at hn'
-    exact hn'
+    rwa [hrecover] at hn'
 
 private theorem existsUnique_affineProductRow_iff_normalized
     {r : ℕ} {a b : ℕ → ℝ} {P : ℕ → ℝ[X]} {α β : ℝ}

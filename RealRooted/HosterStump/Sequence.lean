@@ -368,8 +368,7 @@ theorem xShiftedSplitSums {fs : List ℝ[X]} (h : IsInterlacingSeq0NonnegRealRoo
     rw [hget k (by lia)]
     exact ((nn _ _).X_mul).add (nn _ _)
   · intro k hk hne
-    rw [hget k (by lia)] at hne ⊢
-    rw [add_comm] at hne ⊢
+    rw [hget k (by lia), add_comm] at hne ⊢
     exact HosterStump.splits_add_X_mul_of_interl (interl_sum_Ico h (le_refl k))
       (nn _ _) (nn _ _) (sp _ _) (sp _ _) hne
   · intro i j hij hj

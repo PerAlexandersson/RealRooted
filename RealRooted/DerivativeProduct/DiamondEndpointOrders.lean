@@ -87,15 +87,13 @@ theorem eval_iterate_derivative_betaProductPowMap_of_vanishing {β e ε : ℝ} (
     rw [hsum] at h
     have hmul := (div_eq_zero_iff.mp h).resolve_right (ascPochhammer_pos k β hβ).ne'
     exact (mul_eq_zero.mp hmul).resolve_left (pow_ne_zero k hε)
-  · rw [eval_iterate_derivative_betaProductPowMap hβ he]
-    rw [Finset.sum_eq_single m]
+  · rw [eval_iterate_derivative_betaProductPowMap hβ he, Finset.sum_eq_single m]
     · rw [Nat.sub_self, pow_zero, Nat.choose_self, Nat.cast_one, one_mul, one_mul,
         betaEndpointCharacter_eq_add_of_vanishing β e ε hm hz]
     · intro j hj hjm
       rw [betaEndpointCharacter_eq_eval_of_vanishing β e ε
         (by have := mem_range.mp hj; lia) hz, hp, mul_zero]
-    · intro hnot
-      exact False.elim (hnot (mem_range.mpr (by lia)))
+    · exact fun hnot => False.elim (hnot (mem_range.mpr (by lia)))
 
 private theorem betaProduct_self_oriented_derivative_nonneg {β e ε : ℝ} (hβ : 0 < β)
     (he : e = 0 ∧ ε = 1 ∨ e = -1 ∧ ε = -1) {u : ℝ[X]} (hu : u ≠ 0)
@@ -187,8 +185,7 @@ theorem rootMultiplicity_betaProductPowMap_eq_endpoint_order {β e ε : ℝ} (h�
     (derivProductPowMap (X * (X + 1)) (betaCoeff β) g p).rootMultiplicity e =
       if p.eval (g.eval e) = 0 then (g - C (g.eval e)).rootMultiplicity e else 0 := by
   obtain ⟨hm, _, hz, hmne⟩ := rootMultiplicity_sub_C_eval_data hg e
-  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by
-    rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
+  have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> norm_num
   by_cases hpa : p.eval (g.eval e) = 0
   · rw [ite_eq_left hpa]
     have hb := character_level_not_mem_of_betaProduct_self_tests hβ he hg hm hz hmne ht

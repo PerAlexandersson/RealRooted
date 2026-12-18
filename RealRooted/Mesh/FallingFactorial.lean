@@ -467,8 +467,7 @@ private theorem meshGE_one_of_strictInterl_of_comp {W p : ℝ[X]} (h1 : StrictIn
     · exact h
     · exfalso
       lia
-  have hss_eq' : ss' = ss := by
-    rw [list_eq_sort hss' hss'_eq, list_eq_sort hss hss_eq]
+  have hss_eq' : ss' = ss := by rw [list_eq_sort hss' hss'_eq, list_eq_sort hss hss_eq]
   have hmapsorted : (rs.map (· + 1)).Pairwise (· ≤ ·) := by
     rw [List.pairwise_map]
     exact hrs.imp (by intro a b hab; linarith)
@@ -519,8 +518,7 @@ private theorem forwardDifference_of_posLeadingCoeff {p : ℝ[X]} {m : ℕ}
   refine ⟨?_, ?_, hmesh', Or.inr ⟨hmesh'.1, fun r hr => ?_⟩⟩
   · rw [hform, natDegree_comp, hdeg1, mul_one, hWdeg]
   · unfold HasPosLeadingCoeff at hWpos ⊢
-    rw [hform, leadingCoeff_comp hne, leadingCoeff_X_add_C, one_pow, mul_one]
-    exact hWpos
+    rwa [hform, leadingCoeff_comp hne, leadingCoeff_X_add_C, one_pow, mul_one]
   · rw [hform, roots_comp_X_add_C, Multiset.mem_map] at hr
     obtain ⟨w, hw, rfl⟩ := hr
     obtain ⟨q, hq, hqw⟩ := hWroots w hw
@@ -589,8 +587,7 @@ private theorem forwardDifference_of_meshGE {q : ℝ[X]} (hmesh : q.MeshGE 1) (h
       unfold HasPosLeadingCoeff
       rw [leadingCoeff_mul, leadingCoeff_C]
       linarith
-    have hm' : (C (-1) * q).natDegree = m + 1 := by
-      rw [natDegree_C_mul (by norm_num), hm]
+    have hm' : (C (-1) * q).natDegree = m + 1 := by rw [natDegree_C_mul (by norm_num), hm]
     obtain ⟨h1, h2, h3, h4⟩ := forwardDifference_of_posLeadingCoeff hq' hm'
       ((Polynomial.MeshGE.C_mul_iff _ 1 (by norm_num)).2 hmesh)
       ((HasOnlyNonnegRoots.C_mul_iff (by norm_num) _).2 hnn)

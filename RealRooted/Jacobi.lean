@@ -27,8 +27,7 @@ theorem shiftedJacobiMonic_strictInterl_succ (n : ℕ) {α β : ℝ}
     (hα : -1 < α) (hβ : -1 < β) :
     StrictInterl (shiftedJacobiMonic n α β) (shiftedJacobiMonic (n + 1) α β) := by
   apply favardInterlacing (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ)
-  · intro k
-    exact shiftedJacobiSubdiag_pos (k + 1) (by lia) hα hβ
+  · exact fun k => shiftedJacobiSubdiag_pos (k + 1) (by lia) hα hβ
 
 /-- A monic shifted Jacobi polynomial is nonzero when both parameters exceed
 `-1`. -/
@@ -51,8 +50,7 @@ theorem shiftedJacobiMonic_roots_nodup (n : ℕ) {α β : ℝ}
     (shiftedJacobiMonic n α β).roots.Nodup := by
   apply roots_nodup_of_favard
     (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ)
-  intro k
-  exact shiftedJacobiSubdiag_pos (k + 1) (by lia) hα hβ
+  exact fun k => shiftedJacobiSubdiag_pos (k + 1) (by lia) hα hβ
 
 /-- A monic shifted Jacobi polynomial has only simple real roots when both
 parameters exceed `-1`. -/
@@ -150,8 +148,7 @@ theorem shiftedJacobi_comp_neg_X_hasNonnegCoeffs (n : ℕ) {α β : ℝ}
     (hα : -1 < α) (hβ : -1 < β) :
     HasNonnegCoeffs ((shiftedJacobi n α β).comp (-X)) := by
   intro k
-  rw [show (-X : ℝ[X]) = C (-1) * X by simp]
-  rw [Polynomial.comp_C_mul_X_coeff, coeff_shiftedJacobi]
+  rw [show (-X : ℝ[X]) = C (-1) * X by simp, Polynomial.comp_C_mul_X_coeff, coeff_shiftedJacobi]
   by_cases hk : k ≤ n
   · rw [ite_eq_left hk]
     have hleft : 0 < Ring.choose (n + α) (n - k) := by
@@ -237,7 +234,6 @@ theorem shiftedJacobiMonic_isGeneralizedSturmSeq (n : ℕ) {α β : ℝ}
       ((List.range (n + 1)).reverse.map (fun k => shiftedJacobiMonic k α β)) := by
   apply isGeneralizedSturmSeq_reverse_range_map_of_favard
     (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ)
-  · intro k
-    exact shiftedJacobiSubdiag_pos (k + 1) (by lia) hα hβ
+  · exact fun k => shiftedJacobiSubdiag_pos (k + 1) (by lia) hα hβ
 
 end RealRooted

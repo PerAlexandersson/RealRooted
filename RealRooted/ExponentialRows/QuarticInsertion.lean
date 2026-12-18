@@ -64,8 +64,6 @@ theorem insertionRow_quartic_eq_exponential (a b c : ℝ) (n : ℕ) :
     insertionRow (markedBlockWeights (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) n =
       C (n.factorial : ℝ) * PowerSeries.coeff n ((PowerSeries.exp ℝ[X]).subst
         (markedExponent (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4))) := by
-  apply insertionRow_eq_marked_exponential
-  · simp
-  · simp
+  apply insertionRow_eq_marked_exponential <;> simp
 
 end RealRooted.ExponentialRows

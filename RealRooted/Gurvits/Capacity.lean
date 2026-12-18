@@ -140,8 +140,7 @@ theorem coeff_allOnes_prodLin [Fintype σ] [DecidableEq σ] (A : Matrix σ σ R)
   symm
   refine Fintype.sum_of_injective (fun τ : Equiv.Perm σ => (τ : σ → σ))
     DFunLike.coe_injective _ _ ?_ ?_
-  · intro g hg
-    exact ite_eq_right_iff.2 fun hb => absurd ⟨Equiv.ofBijective g hb, rfl⟩ hg
+  · exact fun g hg => ite_eq_right_iff.2 fun hb => absurd ⟨Equiv.ofBijective g hb, rfl⟩ hg
   · intro τ
     simp
 

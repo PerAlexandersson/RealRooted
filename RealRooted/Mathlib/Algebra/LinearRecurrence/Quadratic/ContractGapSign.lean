@@ -42,8 +42,7 @@ theorem abs_lt_of_gap_recurrence_of_contract {S : ℕ → ℝ} {s : ℕ} {u v A 
     exact hseed _ (by have := Nat.mod_lt N hs0; lia)
   have hdiv : 2 ≤ N / s := (Nat.le_div_iff_mul_le hs0).mpr hN
   have hbound := abs_lt_of_quadratic_of_abs_add_lt_one hE huv hA h0 h1 hdiv
-  have hmod : N % s + N / s * s = N := by
-    simpa only [Nat.mul_comm] using Nat.mod_add_div N s
+  have hmod : N % s + N / s * s = N := by simpa only [Nat.mul_comm] using Nat.mod_add_div N s
   change |S (N % s + N / s * s)| < A at hbound
   rwa [hmod] at hbound
 

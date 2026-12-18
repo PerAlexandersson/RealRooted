@@ -46,8 +46,7 @@ theorem imageProduct_ne_zero {m : ℕ} (U V : ℝ) (x : Fin m → ℝ) :
   unfold imageProduct
   apply Multiset.prod_ne_zero
   simp only [Multiset.mem_map, not_exists, not_and]
-  intro i _
-  exact X_sub_C_ne_zero _
+  exact fun i _ => X_sub_C_ne_zero _
 
 theorem roots_imageProduct {m : ℕ} (U V : ℝ) (x : Fin m → ℝ) :
     (imageProduct U V x).roots =
@@ -411,13 +410,11 @@ theorem exists_imageProduct_double_nodes {m : ℕ} {U V : ℝ}
     apply (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr hnodes)
     rw [← imageQuadratic_sub, hquadratic_a, hquadratic_b]
     ring
-  have hfactor : xi * (1 - t a - t b) + V - U = 0 := by
-    linarith
+  have hfactor : xi * (1 - t a - t b) + V - U = 0 := by linarith
   have hcleared : xi * t a * (1 - t a) + U * (1 - t a) + V * t a = 0 := by
     unfold imageQuadratic at hquadratic_a
     linarith
-  have hproduct : xi * t a * t b + U = 0 := by
-    linear_combination hcleared - t a * hfactor
+  have hproduct : xi * t a * t b + U = 0 := by linear_combination hcleared - t a * hfactor
   have hcomplement : xi * (1 - t a) * (1 - t b) + V = 0 := by
     linear_combination hcleared + (1 - t a) * hfactor
   refine ⟨a, b, hab, hxi, ?_, ?_⟩ <;> linarith
@@ -445,8 +442,7 @@ private theorem eval_derivative_prod_X_sub_C {m : ℕ} (t : Fin m → ℝ) (a : 
     refine Finset.prod_eq_zero (i := a) ?_ ?_
     · exact Finset.mem_erase.mpr ⟨fun h => hia (h ▸ rfl), Finset.mem_univ a⟩
     · ring
-  · intro h
-    exact absurd (Finset.mem_univ a) h
+  · exact fun h => absurd (Finset.mem_univ a) h
 
 /-- The cleared scalar identity for an image coordinate at an interior node. -/
 private theorem image_coordinate_identity {r z s U V xi : ℝ}

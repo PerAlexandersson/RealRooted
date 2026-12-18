@@ -43,8 +43,7 @@ theorem complexify_identifyLast_peakValueTranslated_succ
           (pderiv (some j) (liftOld (peakValueTranslated n))) =
         pderiv (some j)
           (rename some (map Complex.ofRealHom (peakValueTranslated n))) := by
-    rw [liftOld]
-    rw [← MvPolynomial.pderiv_map, MvPolynomial.map_rename]
+    rw [liftOld, ← MvPolynomial.pderiv_map, MvPolynomial.map_rename]
   simp only [map_add, map_mul, map_sub, map_sum] at h
   simp_rw [hpderiv] at h
   simpa [liftOld, MvPolynomial.map_rename] using h
@@ -195,13 +194,11 @@ theorem peakHomogeneousStable (n : ℕ) : PeakHomogeneousStable n := by
             C (((n.factorial : ℝ) : ℂ)) := by
         rw [hhom.optionEquivLeft_coeff_eq_C_coeff_zero_dehomogenize,
           hdehom, coeff_zero_complexify_peakValueTranslated]
-      have hc : ((n.factorial : ℝ) : ℂ) ≠ 0 := by
-        exact_mod_cast Nat.factorial_ne_zero n
+      have hc : ((n.factorial : ℝ) : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
       obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' n
       · subst n
         have hkpos : 0 < k := by lia
-        have hhom' : Q.IsHomogeneous (k - 1) := by
-          simpa [even_degree] using hhom
+        have hhom' : Q.IsHomogeneous (k - 1) := by simpa [even_degree] using hhom
         have htop' :
             (optionEquivLeft ℂ (Fin (2 * k)) Q).coeff (k - 1) =
               C (((2 * k).factorial : ℝ) : ℂ) := by
@@ -220,8 +217,7 @@ theorem peakHomogeneousStable (n : ℕ) : PeakHomogeneousStable n := by
           · exact hhom'
           · exact hdehom
       · subst n
-        have hhom' : Q.IsHomogeneous k := by
-          simpa using hhom
+        have hhom' : Q.IsHomogeneous k := by simpa using hhom
         have htop' :
             (optionEquivLeft ℂ (Fin (2 * k + 1)) Q).coeff k =
               C ((((2 * k + 1).factorial : ℝ) : ℂ)) := by

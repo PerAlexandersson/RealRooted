@@ -65,8 +65,7 @@ def matrixOperator (M : Matrix (Fin r) (Fin r) K[X]) :
 /-- A polynomial matrix is determined by its linear action over the coefficient field. -/
 theorem matrixOperator_injective :
     Function.Injective (matrixOperator (K := K) (r := r)) := by
-  intro M N h
-  exact Matrix.toLin'.injective (LinearMap.restrictScalars_injective K h)
+  exact fun M N h => Matrix.toLin'.injective (LinearMap.restrictScalars_injective K h)
 
 /-- The coefficient-field action of polynomial matrices preserves products. -/
 theorem matrixOperator_mul (M N : Matrix (Fin r) (Fin r) K[X]) :

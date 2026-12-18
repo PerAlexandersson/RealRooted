@@ -34,8 +34,7 @@ private theorem HasGlobalStableRankOneRepresentation.onDegreeBox
     HasStableRankOneRepresentation κ (degreeBoxRestriction κ T) := by
   obtain ⟨α, P, hP, hrepr⟩ := hT
   refine ⟨α.comp (MvPolynomial.degreeOfLE σ ℂ κ).subtype, P, hP, ?_⟩
-  intro p
-  exact hrepr p.1
+  exact fun p => hrepr p.1
 
 omit [Fintype σ] in
 /-- A global stable rank-at-most-one representation preserves complex stability. -/
@@ -68,8 +67,7 @@ private theorem hasGlobalStableRankOneRepresentation_of_range_stableOrZero
       push Not at h
       apply hzero
       apply LinearMap.ext
-      intro p
-      exact h p
+      exact fun p => h p
     let P := T p₀
     have hP : MvUpperHalfPlaneStable P := (hT p₀).resolve_left hp₀
     let z : σ → ℂ := fun _ => Complex.I
@@ -113,8 +111,7 @@ private theorem preservesComplexStabilityOnDegreeBox_of_preservesComplexStabilit
     (hT : PreservesComplexStability T) (β : σ →₀ ℕ) :
     PreservesComplexStabilityOnDegreeBox (fun i => β i)
       (degreeBoxRestriction (fun i => β i) T) := by
-  intro p hp
-  exact hT p.1 hp
+  exact fun p hp => hT p.1 hp
 
 private theorem fall_ne_zero_of_le {α β : σ →₀ ℕ} (hαβ : α ≤ β) :
     (fall α β : ℂ) ≠ 0 := by

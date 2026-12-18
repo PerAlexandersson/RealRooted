@@ -181,8 +181,7 @@ theorem monicRow_add_isSimpleRealRooted (n : ℕ) (t : ℝ) :
       simp only [F, derivative_add, derivative_C_mul, eval_add, eval_mul,
         eval_C, wronskian, eval_sub]
       linear_combination (monicRow n).derivative.eval r * he
-    rw [hid]
-    exact hw
+    rwa [hid]
   have hi := (MaWang.interlaces_of_eval_mul_derivative_pos hs
     (hasPosLeadingCoeff_of_monic hm.monic) (by
       rw [hm.natDegree_eq, (monicRow_isMonicOfDegree n).natDegree_eq]; lia) hsign).toStrictInterl

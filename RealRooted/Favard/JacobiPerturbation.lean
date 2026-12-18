@@ -112,9 +112,7 @@ theorem row_strictInterl_perturbation {a b l : ℝ} (hb : 0 < b) (hl : 0 < l)
       · simp only [hm.natDegree_eq, (row_isMonicOfDegree a b l _).natDegree_eq]
       · intro r hr
         have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-        have hprev : (row a b l n).eval r ≠ 0 := by
-          intro he
-          exact row_noCommonRoot hb hl n r he hr
+        have hprev : (row a b l n).eval r ≠ 0 := by exact fun he => row_noCommonRoot hb hl n r he hr
         have hβ : 0 < b * (n + 1) * (n + 2 * l) := by positivity
         simp only [perturbation, row, eval_add, eval_sub, eval_mul, eval_X, eval_C,
           hr.eq_zero, mul_zero, zero_sub, add_zero]
@@ -260,8 +258,7 @@ theorem perturbation_strictInterl_of_pos {a b l c : ℝ} (hb : 0 < b) (hl : 0 < 
     rw [perturbation_eval_succ hc.ne' n hr]
     have hgap := lowerBound_lt_root hb hl hc ha hal (by lia) hr
     have hprev : (row a b l n).eval r ≠ 0 := by
-      intro he
-      exact perturbation_noCommonRoot_row hb hl c n r he hr
+      exact fun he => perturbation_noCommonRoot_row hb hl c n r he hr
     have hn : (0 : ℝ) < n + 1 := by positivity
     have hp := mul_pos (mul_pos hc hn) (sub_pos.mpr hgap)
     nlinarith [mul_pos hp (sq_pos_of_ne_zero hprev)]

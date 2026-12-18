@@ -377,8 +377,7 @@ lemma tendsto_eval_atBot_atTop_of_posLeadingCoeff_even {p : ℝ[X]}
     (hp_pos : HasPosLeadingCoeff p) (hdeg : 0 < p.degree) (hpar : Even p.natDegree) :
     Tendsto (fun x => p.eval x) atBot atTop := by
   have hcomp_pos : 0 ≤ (p.comp (-X)).leadingCoeff := by
-    rw [comp_neg_X_leadingCoeff_eq]
-    rw [show (-1 : ℝ) ^ p.natDegree = 1 by simp_all]
+    rw [comp_neg_X_leadingCoeff_eq, show (-1 : ℝ) ^ p.natDegree = 1 by simp_all]
     simpa using hp_pos.le
   convert ((p.comp (-X)).tendsto_atTop_of_leadingCoeff_nonneg (by simp_all) hcomp_pos).comp
     tendsto_neg_atBot_atTop using 1
@@ -389,8 +388,7 @@ lemma tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd {p : ℝ[X]}
     (hp_pos : HasPosLeadingCoeff p) (hdeg : 0 < p.degree) (hpar : Odd p.natDegree) :
     Tendsto (fun x => p.eval x) atBot atBot := by
   have hcomp_nonpos : (p.comp (-X)).leadingCoeff ≤ 0 := by
-    rw [comp_neg_X_leadingCoeff_eq]
-    rw [show (-1 : ℝ) ^ p.natDegree = -1 by simp_all]
+    rw [comp_neg_X_leadingCoeff_eq, show (-1 : ℝ) ^ p.natDegree = -1 by simp_all]
     simpa using hp_pos.le
   convert ((p.comp (-X)).tendsto_atBot_of_leadingCoeff_nonpos (by simp_all) hcomp_nonpos).comp
     tendsto_neg_atBot_atTop using 1

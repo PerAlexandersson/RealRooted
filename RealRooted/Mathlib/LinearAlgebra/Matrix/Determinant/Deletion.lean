@@ -114,8 +114,7 @@ private lemma det_three_term_rows {R : Type*} [CommRing R] {s : ℕ}
     simpa using det_appendSingleLastCol (B.submatrix Fin.castSucc Fin.succ) q.succ
   rw [hcore, hdetM, hTL, hBL, hBR, hTR] at hDJ
   set σ : R := (-1 : R) ^ (q.1 + (s + 1))
-  have hσ_sq : σ * σ = 1 := by
-    dsimp [σ]; rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
+  have hσ_sq : σ * σ = 1 := by dsimp [σ]; rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
   have h1 : (-1 : R) ^ (q.1 + 1 + (s + 2)) = σ := by
     dsimp [σ]
     rw [show q.1 + 1 + (s + 2) = q.1 + (s + 1) + 2 by lia, pow_add, neg_one_sq, mul_one]

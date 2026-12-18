@@ -288,8 +288,7 @@ theorem eval_div_pow_polynomial (x : ℝ) (hx : x ≠ 0) (n : ℕ) :
 private lemma isCoprime_X_add_C_of_eval {p : ℝ[X]} (a : ℝ)
     (h : p.eval (-a) ≠ 0) : IsCoprime (X + C a) p := by
   have : X + C a = X - C (-a) := by simp
-  rw [this, (irreducible_X_sub_C (-a)).coprime_iff_not_dvd, dvd_iff_isRoot]
-  exact h
+  rwa [this, (irreducible_X_sub_C (-a)).coprime_iff_not_dvd, dvd_iff_isRoot]
 
 private lemma isCoprime_polynomial_succ (n : ℕ) :
     IsCoprime (polynomial n) (polynomial (n + 1)) := by

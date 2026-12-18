@@ -173,8 +173,7 @@ theorem imageValue_three_solution_collision {a U V r z w : ℝ}
   have ha : 0 < a := by
     rw [← hrvalue]
     exact add_pos (div_pos hU hr) (div_pos hV (sub_pos.mpr hr'))
-  have hmul : a * (w - z) = 0 := by
-    linarith [hfacrz, hfacrw]
+  have hmul : a * (w - z) = 0 := by linarith [hfacrz, hfacrw]
   exact hzw (sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left ha.ne')).symm
 
 /-- The sharp threshold level has at most one solution in the open unit
@@ -207,8 +206,7 @@ theorem exists_interior_coordinates_of_lt_neg_sqrt_threshold
   have hYthreshold : (Real.sqrt U + Real.sqrt V) ^ 2 < Y := by
     dsimp [Y]
     linarith
-  have hY : 0 < Y := by
-    linarith [sq_nonneg (Real.sqrt U + Real.sqrt V)]
+  have hY : 0 < Y := by linarith [sq_nonneg (Real.sqrt U + Real.sqrt V)]
   have hdiff_le : (Real.sqrt U - Real.sqrt V) ^ 2 ≤
       (Real.sqrt U + Real.sqrt V) ^ 2 := by
     linarith [mul_nonneg (Real.sqrt_nonneg U) (Real.sqrt_nonneg V)]
@@ -237,10 +235,8 @@ theorem exists_interior_coordinates_of_lt_neg_sqrt_threshold
     rw [hsDsq]
     dsimp [D, A, B]
     ring
-  have hsD_lt_A : Real.sqrt D < A := by
-    nlinarith [mul_pos hY hU, Real.sqrt_nonneg D]
-  have hsD_lt_B : Real.sqrt D < B := by
-    nlinarith [mul_pos hY hV, Real.sqrt_nonneg D]
+  have hsD_lt_A : Real.sqrt D < A := by nlinarith [mul_pos hY hU, Real.sqrt_nonneg D]
+  have hsD_lt_B : Real.sqrt D < B := by nlinarith [mul_pos hY hV, Real.sqrt_nonneg D]
   have hA_add_B : A + B = 2 * Y := by
     dsimp [A, B]
     ring
@@ -273,10 +269,8 @@ theorem exists_interior_coordinates_of_lt_neg_sqrt_threshold
     rw [hXY]
     dsimp [r, z]
     field_simp [hY.ne']
-    have hleft : Y * 2 - (A - Real.sqrt D) = B + Real.sqrt D := by
-      linarith [hA_add_B]
-    have hright : Y * 2 - (A + Real.sqrt D) = B - Real.sqrt D := by
-      linarith [hA_add_B]
+    have hleft : Y * 2 - (A - Real.sqrt D) = B + Real.sqrt D := by linarith [hA_add_B]
+    have hright : Y * 2 - (A + Real.sqrt D) = B - Real.sqrt D := by linarith [hA_add_B]
     rw [hleft, hright]
     linarith [hB_sq]
   exact ⟨r, z, hr, hrz, hz, hprod, hcomp⟩

@@ -145,8 +145,7 @@ theorem intervalLinearFactor_eval_derivative_mul_pos (c a s : ℝ) (F : ℝ[X])
   have he := congrArg (fun p : ℝ[X] => p.eval s) heq
   simp only [eval_mul, eval_add, eval_C, eval_pow, hG, zero_mul, add_zero] at he
   by_cases hd : F.natDegree = 0
-  · have hj : zigzagJ F.natDegree F = 0 := by
-      simp [zigzagJ, hd, derivative_of_natDegree_zero hd]
+  · have hj : zigzagJ F.natDegree F = 0 := by simp [zigzagJ, hd, derivative_of_natDegree_zero hd]
     rw [hj, eval_zero, hd, Nat.cast_zero, zero_add, zero_add] at he
     rw [he]
     exact mul_pos hc (sq_pos_of_ne_zero hFs)
@@ -196,8 +195,7 @@ theorem intervalQuadraticFactor_eval_mul_neg (c a b s : ℝ) (F : ℝ[X])
     (hpair : a ^ 2 + c * b ^ 2 < c ^ 2)
     (hG : (intervalLinearFactor c a F).eval s = 0) :
     F.eval s * (intervalQuadraticFactor c a b F).eval s < 0 := by
-  have hg : 0 < c + c * s ^ 2 - 2 * a * s - b ^ 2 := by
-    nlinarith [sq_nonneg (c * s - a)]
+  have hg : 0 < c + c * s ^ 2 - 2 * a * s - b ^ 2 := by nlinarith [sq_nonneg (c * s - a)]
   rw [intervalQuadraticFactor_eval_identity c a b a s F hG, sub_self, zero_pow (by decide),
     zero_add]
   have hl := mul_nonneg (sq_nonneg (1 - s ^ 2)) (laguerre_form_nonneg hF s)
@@ -253,13 +251,11 @@ theorem intervalQuadraticFactor_roots (c a b : ℝ) (F : ℝ[X]) (hc : 0 < c)
     (intervalQuadraticFactor c a b F).Splits ∧
       (intervalQuadraticFactor c a b F).roots.Nodup ∧
       ∀ r ∈ (intervalQuadraticFactor c a b F).roots, -1 < r ∧ r < 1 := by
-  have ha : -c < a ∧ a < c := by
-    constructor <;> nlinarith [mul_nonneg hc.le (sq_nonneg b)]
+  have ha : -c < a ∧ a < c := by constructor <;> nlinarith [mul_nonneg hc.le (sq_nonneg b)]
   apply intervalQuadraticFactor_roots_of_eval_mul_neg c a b a F hc hF hF0 hnd hi ha
   · constructor <;> nlinarith [sq_pos_of_pos (show 0 < c + a by linarith [ha.1]),
       sq_pos_of_pos (show 0 < c - a by linarith [ha.2]), sq_nonneg b]
-  · intro s _ hs hg
-    exact intervalQuadraticFactor_eval_mul_neg c a b s F hc hF hs hpair hg
+  · exact fun s _ hs hg => intervalQuadraticFactor_eval_mul_neg c a b s F hc hF hs hpair hg
 
 end RealRooted.IntervalDifferential
 

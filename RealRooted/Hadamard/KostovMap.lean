@@ -105,10 +105,8 @@ private theorem kostov_ratio_eq_choose_ratio {n : ℕ} (hn : 2 ≤ n)
       (Nat.choose (n - 1) (i.1 + 1) : ℝ) * (i.1 + 1 : ℝ) =
         (Nat.choose (n - 1) i.1 : ℝ) * (n - 1 - i.1 : ℕ) := by
     exact_mod_cast hrec
-  rw [hsub] at hrec'
-  rw [Nat.cast_sub hkn] at hrec'
-  rw [ratio]
-  rw [Nat.cast_sub hkn]
+  rw [hsub, Nat.cast_sub hkn] at hrec'
+  rw [ratio, Nat.cast_sub hkn]
   field_simp [hdi, hki0]
   simpa [mul_comm, mul_left_comm, mul_assoc] using hrec'.symm
 
@@ -150,8 +148,7 @@ private theorem coeffMatrix_eq_scaledVandermonde {n : ℕ}
       (Nat.choose (n - 1) i.1 : ℝ) ^ (n - 2 - j.1)) /
       (Nat.choose n (i.1 + 1) : ℝ) ^ (n - 2) =
     rowScale n i * (ratio n i) ^ j.1
-  rw [rowScale, kostov_ratio_eq_choose_ratio hn]
-  rw [div_pow]
+  rw [rowScale, kostov_ratio_eq_choose_ratio hn, div_pow]
   field_simp [hdi, hci]
   have hde : n - 2 - j.1 + 1 + j.1 = n - 1 := by lia
   have hdexp :
@@ -251,9 +248,7 @@ private theorem kostov_prod_affine (a : Multiset ℝ) (d b : ℝ) :
 private theorem kostov_sum_split (n : ℕ) (f : ℕ → ℝ) :
     (∑ j ∈ Finset.range (n + 1), f j) =
       f 0 + ∑ j : Fin n, f (j.1 + 1) := by
-  rw [Finset.sum_range_succ']
-  rw [← Fin.sum_univ_eq_sum_range]
-  rw [add_comm]
+  rw [Finset.sum_range_succ', ← Fin.sum_univ_eq_sum_range, add_comm]
 
 private theorem coeff_composition_succ (n k : ℕ) (a : List ℝ)
     (hk : k + 1 ≤ n) :
@@ -271,8 +266,7 @@ private theorem coeff_composition_succ (n k : ℕ) (a : List ℝ)
         coeff_schurSzegoComp_factor_succ hk, ih]
       rw [← Multiset.cons_coe]
       simp only [List.length_cons, Multiset.map_cons, Multiset.prod_cons]
-      have hc : (Nat.choose n (k + 1) : ℝ) ≠ 0 := by
-        exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
+      have hc : (Nat.choose n (k + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
       field_simp [hc]
       ring
 
@@ -290,14 +284,12 @@ theorem interiorCoeff_composition (n : ℕ) (a : List ℝ)
     Multiset.coe_card, ha, kostov_sum_split]
   dsimp [coeffMatrix, sigma, coeffConstant, Matrix.mulVec,
     dotProduct]
-  have hc : (Nat.choose n (i.1 + 1) : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hki)
+  have hc : (Nat.choose n (i.1 + 1) : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hki)
   have hc' : (Nat.choose n (1 + i.1) : ℝ) ≠ 0 := by
     exact_mod_cast Nat.ne_of_gt (Nat.choose_pos (by lia))
   have hd : (Nat.choose (n - 1) i.1 : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.ne_of_gt (kostov_choose_prev_pos i))
-  have he0 : (a : Multiset ℝ).esymm 0 = 1 := by
-    simp [Multiset.esymm]
+  have he0 : (a : Multiset ℝ).esymm 0 = 1 := by simp [Multiset.esymm]
   have hpow : ∀ j : Fin (n - 1), n - 1 - (j.1 + 1) = n - 2 - j.1 := by
     intro j
     lia
@@ -348,8 +340,7 @@ theorem coeffMap_eq_sigma (n : ℕ) (c : Fin (n - 1) → ℝ) (a : List ℝ)
   have hpolynomial :
       (coeffMatrix n).mulVec (sigma n a) =
         interiorCoeff n (monicPolynomial n c) - coeffConstant n := by
-    rw [← hfactor]
-    exact hcomposition
+    rwa [← hfactor]
   apply Matrix.mulVec_injective_of_det_ne_zero (det_coeffMatrix_ne_zero n)
   rw [coeffMatrix_mulVec_coeffMap, hpolynomial]
 

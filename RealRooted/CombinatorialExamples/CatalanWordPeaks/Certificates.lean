@@ -176,8 +176,7 @@ theorem roots_of_checkRow {n : ℕ} {centers : Array GridPoint}
     (fun i hi ↦ hstep ⟨i, Nat.lt_sub_of_add_lt hi⟩)
   refine roots_of_intervals (polynomial_ne_zero_of_checkRow h) (natDegree_polynomial_le n)
     (fun i ↦ (lower centers i).value) (fun i ↦ (upper centers i).value) hw ?_ ?_
-  · intro i j hij
-    exact hsep i j hij j.isLt
+  · exact fun i j hij => hsep i j hij j.isLt
   · intro i
     have hb := of_decide_eq_true (Bool.and_eq_true_iff.mp
       (List.all_eq_true.mp hv i (List.mem_range.mpr i.isLt))).2
@@ -237,8 +236,7 @@ theorem strictInterl_of_checkPair {n : ℕ} {old new : Array GridPoint}
       (hij : j.val + 1 = i.val + (rowDegree (n + 1) - rowDegree n)) : s j < r i := by
     have h := (Bool.and_eq_true_iff.mp
       (List.all_eq_true.mp hp i (List.mem_range.mpr i.isLt))).2
-    rw [← hij] at h
-    rw [ite_eq_left (Nat.succ_pos _), Nat.add_sub_cancel] at h
+    rw [← hij, ite_eq_left (Nat.succ_pos _), Nat.add_sub_cancel] at h
     have hreal := ((LongCycleDescents.Necklace.Dyadic.less_iff _ _).mp h).le
     exact (hbs j).2.trans (hreal.trans_lt (hb i).1)
   have hpo := polynomial_ne_zero_of_checkRow ho

@@ -46,10 +46,8 @@ theorem eq_fallingFactorialTransform_of_starC_recurrence
       simpa [source, Nat.add_assoc] using hsource m
     · intro m
       simpa [target, Nat.add_assoc] using htarget m
-    · intro i hi
-      exact hinit (start + i) (by lia)
-    · intro m w
-      exact fallingFactorialTransform_starC c (F m) (w 0)
+    · exact fun i hi => hinit (start + i) (by lia)
+    · exact fun m w => fallingFactorialTransform_starC c (F m) (w 0)
   exact hcert.eq_transform_of_prefix (fun i hi => hinit i (by lia)) n
 
 /-- The transformed tail of a fixed-parameter Poisson recurrence is the

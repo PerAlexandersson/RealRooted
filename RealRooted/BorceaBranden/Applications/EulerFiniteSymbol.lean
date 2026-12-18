@@ -22,6 +22,18 @@ def eulerBeta (d k : ℕ) : ℝ := d + 1 - k
 `eulerAlpha`. -/
 def eulerAlphaWithConstant (c : ℝ) (k : ℕ) : ℝ := c + k
 
+private theorem eulerAffineBidiagonalSymbolWithConstant_eq_sum {R : Type*} [CommRing R]
+    (x y : R) (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 2), ((n + 1).choose k : R) * k * x ^ k * y ^ (n + 1 - k) =
+      (n + 1) * x * (x + y) ^ n := by
+  rw [Finset.sum_range_succ', add_pow, Finset.mul_sum]
+  simp only [Nat.cast_zero, mul_zero, zero_mul, add_zero]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have h : ((n + 1).choose (j + 1) : R) * ((j + 1 : ℕ) : R) = (n + 1) * n.choose j := by
+    exact_mod_cast congrArg (Nat.cast : ℕ → R) (Nat.add_one_mul_choose_eq n j).symm
+  rw [Nat.add_sub_add_right]
+  linear_combination (x ^ (j + 1) * y ^ (n - j)) * h
+
 theorem eulerAffineBidiagonalSymbolWithConstant_eq
     (c : ℝ) (d : ℕ) (hd : 1 ≤ d) :
     affineBidiagonalSymbol (eulerAlphaWithConstant c) (eulerBeta d) d =
@@ -30,106 +42,23 @@ theorem eulerAffineBidiagonalSymbolWithConstant_eq
           MvPolynomial.C ((d + 1 : ℕ) : ℝ) * MvPolynomial.X 0 * MvPolynomial.X 1 +
           MvPolynomial.C ((d : ℝ) + c) * MvPolynomial.X 0 +
           MvPolynomial.C c * MvPolynomial.X 1) := by
-  let x : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0
-  let y : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 1
-  let S : MvPolynomial (Fin 2) ℝ := (x + y) ^ d
-  have hdx : MvPolynomial.pderiv 0 x = 1 := by simp [x]
-  have hdy : MvPolynomial.pderiv 0 y = 0 := by simp [y]
-  have htermder (k : ℕ) :
-      x * MvPolynomial.pderiv 0
-          (MvPolynomial.C (d.choose k : ℝ) * x ^ k * y ^ (d - k)) =
-        MvPolynomial.C (k : ℝ) *
-          (MvPolynomial.C (d.choose k : ℝ) * x ^ k * y ^ (d - k)) := by
-    rw [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_mul,
-      MvPolynomial.pderiv_C, MvPolynomial.pderiv_pow,
-      MvPolynomial.pderiv_pow, hdx, hdy]
-    cases k with
-    | zero => simp
-    | succ k =>
-        rw [show k + 1 - 1 = k by lia, pow_succ]
+  obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by lia⟩
+  let P := MvPolynomial (Fin 2) ℝ
+  calc _ = (MvPolynomial.C c + ((n : P) + 2) * MvPolynomial.X 0) *
+        ∑ k ∈ Finset.range (n + 2),
+          MvPolynomial.X 0 ^ k * MvPolynomial.X 1 ^ (n + 1 - k) * ((n + 1).choose k : P) +
+      (1 - MvPolynomial.X 0) * ∑ k ∈ Finset.range (n + 2), ((n + 1).choose k : P) * (k : P) *
+        MvPolynomial.X 0 ^ k * MvPolynomial.X 1 ^ (n + 1 - k) := by
+        simp only [affineBidiagonalSymbol, Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        simp only [eulerAlphaWithConstant, eulerBeta, map_add, map_sub, map_natCast, map_one]
         push_cast
-        rw [show MvPolynomial.C ((k : ℝ) + 1) =
-          MvPolynomial.C (k : ℝ) + (1 : MvPolynomial (Fin 2) ℝ) by
-            rw [map_add, map_one]]
-        rw [map_natCast]
-        rw [show MvPolynomial.C (k : ℝ) =
-          (k : MvPolynomial (Fin 2) ℝ) by exact map_natCast _ k]
         ring
-  have hS : S = ∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) * x ^ k * y ^ (d - k) := by
-    dsimp [S]
-    rw [add_pow]
-    apply Finset.sum_congr rfl
-    intro k hk
-    simp
-    ring
-  have hder : MvPolynomial.pderiv 0 S =
-      MvPolynomial.C (d : ℝ) * (x + y) ^ (d - 1) := by
-    dsimp [S]
-    rw [MvPolynomial.pderiv_pow]
-    simp [x, y]
-  have hA : ∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) *
-        (MvPolynomial.C (eulerAlphaWithConstant c k) * x ^ k) * y ^ (d - k) =
-      x * MvPolynomial.pderiv 0 S + MvPolynomial.C c * S := by
-    rw [hS]
-    simp only [map_sum, Finset.mul_sum]
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [htermder]
-    simp [eulerAlphaWithConstant]
-    ring
-  have hB : ∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) *
-        (MvPolynomial.C (eulerBeta d k) * x ^ (k + 1)) * y ^ (d - k) =
-      x * (MvPolynomial.C ((d + 1 : ℕ) : ℝ) * S -
-        x * MvPolynomial.pderiv 0 S) := by
-    rw [hS]
-    simp only [map_sum, Finset.mul_sum, mul_sub]
-    rw [← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hk' : k ≤ d := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-    unfold eulerBeta
-    rw [htermder]
-    simp [pow_succ]
-    ring
-  rw [affineBidiagonalSymbol]
-  change (∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) *
-        (MvPolynomial.C (eulerAlphaWithConstant c k) * x ^ k +
-          MvPolynomial.C (eulerBeta d k) * x ^ (k + 1)) * y ^ (d - k)) = _
-  rw [show (∑ k ∈ Finset.range (d + 1),
-      MvPolynomial.C (d.choose k : ℝ) *
-        (MvPolynomial.C (eulerAlphaWithConstant c k) * x ^ k +
-          MvPolynomial.C (eulerBeta d k) * x ^ (k + 1)) * y ^ (d - k)) =
-      (∑ k ∈ Finset.range (d + 1),
-        MvPolynomial.C (d.choose k : ℝ) *
-          (MvPolynomial.C (eulerAlphaWithConstant c k) * x ^ k) * y ^ (d - k)) +
-      (∑ k ∈ Finset.range (d + 1),
-        MvPolynomial.C (d.choose k : ℝ) *
-          (MvPolynomial.C (eulerBeta d k) * x ^ (k + 1)) * y ^ (d - k)) by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    ring, hA, hB]
-  rw [hder]
-  dsimp [S]
-  dsimp [x, y]
-  push_cast
-  have hpow :
-      (MvPolynomial.X 0 + MvPolynomial.X 1 : MvPolynomial (Fin 2) ℝ) ^ d =
-        (MvPolynomial.X 0 + MvPolynomial.X 1) ^ (d - 1) *
-          (MvPolynomial.X 0 + MvPolynomial.X 1) := by
-    conv_lhs => rw [show d = (d - 1) + 1 by lia, pow_succ]
-  rw [hpow]
-  rw [show MvPolynomial.C ((d : ℝ) + 1) =
-    MvPolynomial.C (d : ℝ) + (1 : MvPolynomial (Fin 2) ℝ) by
-      rw [map_add, map_one]]
-  rw [show MvPolynomial.C ((d : ℝ) + c) =
-    MvPolynomial.C (d : ℝ) + MvPolynomial.C c by rw [map_add]]
-  ring
+    _ = _ := by
+        rw [← add_pow, eulerAffineBidiagonalSymbolWithConstant_eq_sum]
+        simp only [map_add, map_natCast, Nat.add_sub_cancel]
+        push_cast
+        ring
 
 theorem eulerAffineBidiagonalSymbol_eq (d : ℕ) (hd : 1 ≤ d) :
     affineBidiagonalSymbol eulerAlpha (eulerBeta d) d =
@@ -307,8 +236,7 @@ theorem eulerBidiagonalStepWithConstant_degree_pos
       (eulerBidiagonalStepWithConstant c d p).natDegree = m + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hupper hcoeff_pos.ne'
   refine ⟨hdegree, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdegree]
-  exact hcoeff_pos
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]
 
 theorem eulerBidiagonalStep_eq_stepWithConstant_one (d : ℕ) (p : ℝ[X]) :
     eulerBidiagonalStep d p = eulerBidiagonalStepWithConstant 1 d p := by

@@ -203,8 +203,7 @@ theorem a358623Shifted_strictInterl :
 /-- Real-rootedness of the shifted recurrence-defined `A358623` active family. -/
 theorem a358623Shifted_realRooted :
     ∀ n : Nat, a358623Shifted n ≠ 0 ∧ (a358623Shifted n).Splits := by
-  intro n
-  exact ⟨by rr_row_ne_zero, by rr_row_splits⟩
+  exact fun n => ⟨by rr_row_ne_zero, by rr_row_splits⟩
 
 /-!
 ### `X^2 * P'` cross-row derivative-lag obstruction

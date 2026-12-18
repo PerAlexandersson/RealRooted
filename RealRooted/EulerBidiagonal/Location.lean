@@ -44,8 +44,7 @@ theorem eval_mul_neg_of_alternating {F : ℝ[X]} {Pts : List ℝ}
     lia
   rw [hl1, pow_succ] at h1
   rw [hl2] at h2
-  have hsq : (-1 : ℝ) ^ rest.length * (-1 : ℝ) ^ rest.length = 1 := by
-    simp [← pow_add]
+  have hsq : (-1 : ℝ) ^ rest.length * (-1 : ℝ) ^ rest.length = 1 := by simp [← pow_add]
   have hprod := mul_pos h1 h2
   have : (-1 : ℝ) ^ rest.length * -1 * F.eval r₁ * ((-1 : ℝ) ^ rest.length * F.eval r₂) =
       -(F.eval r₁ * F.eval r₂) *
@@ -87,8 +86,7 @@ theorem generalStep_alternating_signs (κ a b u v : ℝ) (q : ℝ[X]) (m : ℕ) 
         rw [List.getElem_append_left hjA]
         have h := hAsign j hjA
         have : (L :: (A ++ [0])).length - 1 - (j + 1) = m - j := by lia
-        rw [this]
-        exact h
+        rwa [this]
       · have hjm' : j = m := by
           have : j < A.length + 1 := by simpa using hj
           lia
@@ -374,8 +372,7 @@ theorem generalComparison_sign_at_generalStep_root_of_natDegree_eq_zero
       rw [hσ]
       exact div_neg_of_neg_of_pos (by linarith) hv
     have hσroot : (generalComparison κ a b v q).IsRoot σ := by
-      rw [IsRoot.def, hGeval]
-      rw [hσ]
+      rw [IsRoot.def, hGeval, hσ]
       field_simp
       ring
     have hprod := generalStep_eval_mul_neg_of_generalComparison_root κ a b u v q σ hκ hq hQ
@@ -395,8 +392,7 @@ theorem generalComparison_sign_at_generalStep_root_of_natDegree_eq_zero
       rw [hσ]
       field_simp
       ring
-    rw [this]
-    exact hvx
+    rwa [this]
 
 /-- **(A1)**: for a negative-simple `q` of degree `m`, at every root `x` of `T q` the comparison
 polynomial has the sign `(-1)^(number of roots of T q to the right of x)`. -/

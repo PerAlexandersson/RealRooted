@@ -84,8 +84,7 @@ private theorem exists_ordered_roots_of_mesh {p : ℝ[X]} {h : ℝ}
     simpa only [l, Multiset.length_sort] using splits_iff_card_roots.mp hp.1
   let r : Fin p.natDegree → ℝ := fun i => l.get (Fin.cast hl.symm i)
   have hmono : Monotone r := by
-    intro i j hij
-    exact (Multiset.pairwise_sort p.roots (· ≤ ·)).rel_get_of_le hij
+    exact fun i j hij => (Multiset.pairwise_sort p.roots (· ≤ ·)).rel_get_of_le hij
   have hlinj : Function.Injective l.get := by
     apply List.Nodup.injective_get
     simpa only [l, ← Multiset.coe_nodup, Multiset.sort_eq] using hp.roots_nodup hh

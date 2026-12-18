@@ -68,8 +68,7 @@ private theorem shiftAction_defectCorrection_apply {k : ℕ} (a : Fin k → K[X]
       LinearRecurrence.shiftAction (p - q) =
         LinearRecurrence.shiftAction p - LinearRecurrence.shiftAction q := by
     simp [LinearRecurrence.shiftAction]
-  rw [defectCorrection]
-  rw [shiftAction_sum]
+  rw [defectCorrection, shiftAction_sum]
   simp only [LinearMap.sum_apply, Finset.sum_apply, correctionAction]
   apply Fintype.sum_congr
   intro i
@@ -86,8 +85,7 @@ private theorem derivative_lagDefect {k : ℕ} (a : Fin k → K[X])
   rw [lagDefect, map_sub, map_sum]
   apply congrArg₂ (fun x y ↦ x - y) rfl
   apply sum_congr rfl
-  intro i _
-  exact derivative_mul
+  exact fun i _ => derivative_mul
 
 private theorem affineIndex_sub {k : ℕ} (c₁ c₀ : K[X]) (n : ℕ)
     (i : Fin k) :
@@ -186,8 +184,7 @@ theorem liftDefect_eq_zero_of_lagDefect_eq_zero {k : ℕ} (a : Fin k → K[X])
     rw [hc] at hid
     simpa [E] using sub_eq_zero.mp hid
   rw [E.eq_iff_eqOn_range_order _ 0 hsol E.solSpace.zero_mem]
-  intro n hn
-  exact hseed n (mem_range.mp hn)
+  exact fun n hn => hseed n (mem_range.mp hn)
 
 /-- A source recurrence valid from `n₀` and `k` consecutive lift-defect seeds imply
 the differential lift from `n₀` onward. -/

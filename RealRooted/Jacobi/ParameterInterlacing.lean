@@ -107,6 +107,19 @@ theorem shiftedJacobi_interlaces_shift_both (n : ℕ) {α β : ℝ}
       rw [natDegree_shiftedJacobi (n + 1) (by linarith) (by linarith),
         natDegree_shiftedJacobi (n + 1 + 1) hα hβ]
 
+private theorem exists_shiftedJacobiMonic_beta_add_one_linearCombination_scalars
+    (k : ℕ) {A B D p₀ p₁ p₂ : ℝ} {x y z : ℝ[X]} (hA : 0 < A) (hB : 0 < B) (hD : 0 < D)
+    (h₀ : 0 < p₀) (h₁ : 0 < p₁) (h₂ : 0 < p₂) (h : C A * x = C B * y + C D * z) :
+    ∃ a b : ℝ, 0 < a ∧ b < 0 ∧ C ((-1) ^ (k + 1) * p₀)⁻¹ * x =
+      C a * (C ((-1) ^ (k + 1) * p₁)⁻¹ * y) + C b * (C ((-1) ^ k * p₂)⁻¹ * z) := by
+  refine ⟨B * p₁ / (A * p₀), -(D * p₂ / (A * p₀)), by positivity,
+    neg_neg_of_pos (by positivity), ?_⟩
+  rw [show x = C A⁻¹ * (C B * y + C D * z) by
+    rw [← h, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hA.ne', C_1, one_mul]]
+  simp only [mul_add, ← mul_assoc, ← C_mul]
+  congr 3 <;> field_simp
+  ring
+
 /-- A unit increase in the second parameter expresses the old monic Jacobi
 polynomial as a positive multiple of the new one plus a strictly negative
 multiple of the preceding new polynomial. -/
@@ -117,98 +130,13 @@ theorem exists_shiftedJacobiMonic_beta_add_one_linearCombination
       shiftedJacobiMonic (m + 1) α β =
         C a * shiftedJacobiMonic (m + 1) α (β + 1) +
           C b * shiftedJacobiMonic m α (β + 1) := by
-  let n : ℕ := m + 1
-  let p₀ : ℝ := Ring.choose (n + α + β + n) n
-  let p₁ : ℝ := Ring.choose (n + α + (β + 1) + n) n
-  let pₘ : ℝ := Ring.choose (m + α + (β + 1) + m) m
-  let l₀ : ℝ := (-1 : ℝ) ^ n * p₀
-  let l₁ : ℝ := (-1 : ℝ) ^ n * p₁
-  let lₘ : ℝ := (-1 : ℝ) ^ m * pₘ
-  let A : ℝ := 2 * n + α + β + 1
-  let B : ℝ := n + α + β + 1
-  let D : ℝ := n + α
-  let a : ℝ := B * l₁ / (A * l₀)
-  let b : ℝ := D * lₘ / (A * l₀)
-  have hp₀ : 0 < p₀ := by
-    apply Polynomial.ring_choose_pos
-    simp only [n]
-    push_cast
-    linarith
-  have hp₁ : 0 < p₁ := by
-    apply Polynomial.ring_choose_pos
-    simp only [n]
-    push_cast
-    linarith
-  have hpₘ : 0 < pₘ := by
-    apply Polynomial.ring_choose_pos
-    linarith
-  have hA : 0 < A := by
-    simp only [A, n]
-    push_cast
-    linarith
-  have hB : 0 < B := by
-    simp only [B, n]
-    push_cast
-    linarith
-  have hD : 0 < D := by
-    simp only [D, n]
-    push_cast
-    linarith
-  have hsign : (-1 : ℝ) ^ m ≠ 0 := pow_ne_zero m (by norm_num)
-  have ha_eq : a = B * p₁ / (A * p₀) := by
-    simp only [a, l₀, l₁, n, pow_succ]
-    field_simp [hsign, hp₀.ne', hp₁.ne', hA.ne']
-  have hb_eq : b = -(D * pₘ / (A * p₀)) := by
-    simp only [b, l₀, lₘ, n, pow_succ]
-    field_simp [hsign, hp₀.ne', hpₘ.ne', hA.ne']
-  have hl₀ : l₀ ≠ 0 :=
-    mul_ne_zero (pow_ne_zero n (by norm_num)) hp₀.ne'
-  have hl₁ : l₁ ≠ 0 :=
-    mul_ne_zero (pow_ne_zero n (by norm_num)) hp₁.ne'
-  have hlₘ : lₘ ≠ 0 :=
-    mul_ne_zero hsign hpₘ.ne'
-  have ha_scalar : (A * l₀)⁻¹ * B = a * l₁⁻¹ := by
-    simp only [a]
-    field_simp [hA.ne', hl₀, hl₁]
-  have hb_scalar : (A * l₀)⁻¹ * D = b * lₘ⁻¹ := by
-    simp only [b]
-    field_simp [hA.ne', hl₀, hlₘ]
-  refine ⟨a, b, ?_, ?_, ?_⟩
-  · rw [ha_eq]
-    exact div_pos (mul_pos hB hp₁) (mul_pos hA hp₀)
-  · rw [hb_eq]
-    exact neg_neg_of_pos (div_pos (mul_pos hD hpₘ) (mul_pos hA hp₀))
-  · have hraw :
-        C A * shiftedJacobi n α β =
-          C B * shiftedJacobi n α (β + 1) +
-            C D * shiftedJacobi (n - 1) α (β + 1) := by
-      simpa only [A, B, D] using
-        shiftedJacobi_beta_add_one n α β (by simp [n])
-    change shiftedJacobiMonic n α β =
-      C a * shiftedJacobiMonic n α (β + 1) +
-        C b * shiftedJacobiMonic (n - 1) α (β + 1)
-    calc
-      shiftedJacobiMonic n α β =
-          C ((A * l₀)⁻¹) * (C A * shiftedJacobi n α β) := by
-        rw [shiftedJacobiMonic]
-        change C l₀⁻¹ * shiftedJacobi n α β =
-          C ((A * l₀)⁻¹) * (C A * shiftedJacobi n α β)
-        rw [← mul_assoc, ← C_mul]
-        congr 1
-        field_simp [hA.ne', hl₀]
-      _ = C ((A * l₀)⁻¹) *
-          (C B * shiftedJacobi n α (β + 1) +
-            C D * shiftedJacobi (n - 1) α (β + 1)) := by rw [hraw]
-      _ = C ((A * l₀)⁻¹ * B) * shiftedJacobi n α (β + 1) +
-          C ((A * l₀)⁻¹ * D) * shiftedJacobi (n - 1) α (β + 1) := by
-        rw [mul_add]
-        congr 1 <;> rw [← mul_assoc, ← C_mul]
-      _ = C a * shiftedJacobiMonic n α (β + 1) +
-          C b * shiftedJacobiMonic (n - 1) α (β + 1) := by
-        rw [ha_scalar, hb_scalar, C_mul, C_mul, mul_assoc, mul_assoc]
-        change C a * (C l₁⁻¹ * shiftedJacobi n α (β + 1)) +
-          C b * (C lₘ⁻¹ * shiftedJacobi (n - 1) α (β + 1)) = _
-        rfl
+  have hm : (0 : ℝ) ≤ m := m.cast_nonneg
+  have h := shiftedJacobi_beta_add_one (m + 1) α β (by lia)
+  rw [Nat.add_sub_cancel] at h
+  exact exists_shiftedJacobiMonic_beta_add_one_linearCombination_scalars m
+    (by push_cast; linarith) (by push_cast; linarith) (by push_cast; linarith)
+    (ring_choose_pos (by push_cast; linarith)) (ring_choose_pos (by push_cast; linarith))
+    (ring_choose_pos (by linarith)) h
 
 /-- Increasing the second Jacobi parameter by one moves the roots to the left
 in the shifted variable, with the new polynomial in an interlacing relation before the
@@ -465,8 +393,7 @@ theorem shiftedJacobiMonic_strictInterlSameDegree_alpha_add_degree_one
   rw [shiftedJacobiMonic_one α β hden₀.ne',
     shiftedJacobiMonic_one (α + t) β hdenₜ.ne']
   simp only [sub_eq_add_neg, ← map_neg]
-  rw [StrictInterlSameDegree.X_add_C_iff]
-  rw [neg_lt_neg_iff, div_lt_div_iff₀ hden₀ hdenₜ]
+  rw [StrictInterlSameDegree.X_add_C_iff, neg_lt_neg_iff, div_lt_div_iff₀ hden₀ hdenₜ]
   linarith [mul_pos ht (by linarith : 0 < β + 1)]
 
 /-- Interlacing form of arbitrary positive first-parameter movement in
@@ -513,8 +440,7 @@ theorem shiftedJacobiMonic_noCommonRoot_alpha_add
       rcases eq_or_lt_of_le hs_two with rfl | hs_lt
       · exact le_rfl
       · have hαtwo : -1 < α + 2 := by linarith
-        have hshift_lt : α + s < α + 2 := by
-          simpa [add_comm] using add_lt_add_left hs_lt α
+        have hshift_lt : α + s < α + 2 := by simpa [add_comm] using add_lt_add_left hs_lt α
         exact (strictMonoOn_shiftedJacobiMonicRoot_alpha n j
           (a := α + s) (b := α + 2) hαs hαtwo hshift_lt).le
     rw [hi] at hj_endpoint

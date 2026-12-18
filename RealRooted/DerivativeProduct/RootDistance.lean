@@ -144,8 +144,7 @@ theorem rootDistance_poissonProductList_le {fs hs : List ℝ[X]}
       rw [natDegree_poissonProductList (fun g hg => (hft g hg).ne_zero),
         natDegree_poissonProductList (fun g hg => (hht g hg).ne_zero)]
       apply congrArg List.sum
-      rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-      exact hdeg
+      rwa [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
     have htwo := rootDistance_starC_add_le (hf f (by simp)) (hh h (by simp))
       (isRealRootedIn_poissonProductList hft) (isRealRootedIn_poissonProductList hht) hfh hd
     simp only [poissonProductList, List.zipWith_cons_cons, List.sum_cons]

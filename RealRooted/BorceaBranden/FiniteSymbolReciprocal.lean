@@ -171,8 +171,7 @@ private theorem normalized_reciprocal_rightComplementMonomial_one
         simp only [mul_assoc]
       _ = ∏ i : sigma, (-z (Sum.inr i)) ^ m.1 i := by
         apply Finset.prod_congr rfl
-        intro i hi
-        exact hpoint i
+        exact fun i hi => hpoint i
 
 /-- The paper-normalized signed reciprocal of the finite algebraic symbol in
 the source block.  The factor `(-1) ^ card sigma` is the global sign needed to

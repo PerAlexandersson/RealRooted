@@ -44,8 +44,7 @@ theorem HasNonnegCoeffs.rhoGammaOperator {p : ℝ[X]} (hp : HasNonnegCoeffs p)
 /-- A nonzero nonnegative-coefficient input has nonzero image under the normalized operator. -/
 theorem rhoGammaOperator_ne_zero {p : ℝ[X]} (hp : HasNonnegCoeffs p) (hp0 : p ≠ 0)
     {ρ γ : ℝ} (hρ : 0 ≤ ρ) (hγ : 0 ≤ γ) : rhoGammaOperator ρ γ p ≠ 0 := by
-  rw [rhoGammaOperator_eq, mul_assoc]
-  rw [add_comm]
+  rw [rhoGammaOperator_eq, mul_assoc, add_comm]
   apply add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
   · exact hasNonnegCoeffs_C_mul hγ hp
   · exact (hp.derivative.derivative.X_mul.add

@@ -75,8 +75,7 @@ theorem eq_sqrt_of_sq_eq {f t : A⟦X⟧} (hf : constantCoeff f = 1)
   have hu : IsUnit (t + sqrt f) := by
     rw [isUnit_iff_constantCoeff, map_add, ht, constantCoeff_sqrt hf, one_add_one_eq_two]
     exact isUnit_two
-  have h0 : (t - sqrt f) * (t + sqrt f) = 0 := by
-    linear_combination h - sqrt_sq hf
+  have h0 : (t - sqrt f) * (t + sqrt f) = 0 := by linear_combination h - sqrt_sq hf
   exact sub_eq_zero.mp (hu.mul_left_eq_zero.mp h0)
 
 @[simp]

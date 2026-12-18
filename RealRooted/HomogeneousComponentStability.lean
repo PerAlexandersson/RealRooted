@@ -204,8 +204,7 @@ theorem MvRealStable.homogeneousComponent_totalDegree_of_hasNonnegCoeffs
         hHhom a b
     · exact Polynomial.le_natDegree_of_ne_zero
         (hqlCoeff.trans_ne hLpos.ne')
-  have hqlLead : qLimit.leadingCoeff = L := by
-    rw [← Polynomial.coeff_natDegree, hqlDeg, hqlCoeff]
+  have hqlLead : qLimit.leadingCoeff = L := by rw [← Polynomial.coeff_natDegree, hqlDeg, hqlCoeff]
   let δseq : ℕ → ℝ := fun M => 1 / ((M : ℝ) + 1)
   have hδ : Filter.Tendsto δseq Filter.atTop (nhds 0) := by
     simpa [δseq] using

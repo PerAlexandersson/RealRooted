@@ -93,8 +93,7 @@ private theorem MvRealStable.negVariablesHom {σ : Type*}
     funext i
     simp [w]
   rw [hpoint] at heval
-  rw [heval]
-  exact hconj
+  rwa [heval]
 
 /-- Simultaneously negate all variables of a real multivariate polynomial. -/
 def sourceNegation {σ : Type*} :
@@ -107,15 +106,13 @@ theorem sourceNegation_monomial_one {σ : Type*} [Fintype σ]
     sourceNegation (MvPolynomial.monomial m 1) =
       (∏ i, (-1 : ℝ) ^ m i) • MvPolynomial.monomial m 1 := by
   change negVariablesHom (MvPolynomial.monomial m 1) = _
-  rw [MvPolynomial.monomial_eq, Finsupp.prod_pow]
-  rw [map_mul, map_one, one_mul, map_prod]
+  rw [MvPolynomial.monomial_eq, Finsupp.prod_pow, map_mul, map_one, one_mul, map_prod]
   simp only [map_pow, negVariablesHom_X]
   have hpow (i : σ) :
       (-MvPolynomial.X i : MvPolynomial σ ℝ) ^ m i =
         ((-1 : ℝ) ^ m i) • MvPolynomial.X i ^ m i := by
     rw [neg_pow, MvPolynomial.smul_eq_C_mul]
-    have hone : (-1 : MvPolynomial σ ℝ) = MvPolynomial.C (-1 : ℝ) := by
-      simp
+    have hone : (-1 : MvPolynomial σ ℝ) = MvPolynomial.C (-1 : ℝ) := by simp
     rw [hone, map_pow]
   simp_rw [hpow]
   rw [show (∏ i, ((-1 : ℝ) ^ m i • MvPolynomial.X i ^ m i)) =
@@ -373,8 +370,7 @@ theorem preservesRealStabilityOnDegreeBox_of_algebraicSymbolNegRight_realStable
     PreservesRealStabilityOnDegreeBox κ T := by
   have hReflectedSymbol : MvRealStable
       (MvPolynomial.algebraicSymbol κ (sourceReflectedOperator κ T)) := by
-    rw [algebraicSymbol_sourceReflectedOperator]
-    exact hSymbol
+    rwa [algebraicSymbol_sourceReflectedOperator]
   have hReflected :=
     preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable
       hReflectedSymbol

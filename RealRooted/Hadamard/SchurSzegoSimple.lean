@@ -56,8 +56,7 @@ private theorem compC_ne_zero : ∀ (n : ℕ) (Q : ℝ[X]),
   have hQ00 : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by
     simp only [coeff_map, Complex.ofRealHom_eq_coe, Complex.ofReal_ne_zero]
     rw [coeff_zero_eq_eval_zero]
-    intro hzero
-    exact (lt_irrefl 0) (hneg 0 ((mem_roots hQ0).mpr hzero))
+    exact fun hzero => (lt_irrefl 0) (hneg 0 ((mem_roots hQ0).mpr hzero))
   have htw := RealRooted.natDegree_binomialLift_apolarTwist n x hG hQ00
   intro hzero
   have hsum : ∑ k ∈ range (n + 1),
@@ -81,8 +80,7 @@ private theorem compC_ne_zero : ∀ (n : ℕ) (Q : ℝ[X]),
     field_simp [Nat.cast_choose_ne_zero (R := ℂ) hk']
   have hroots : (RealRooted.binomialLift n F).RootsIn (RealRooted.lowerHalf 0) := by
     rw [hF]
-    intro z hz
-    exact le_of_not_gt (fun h => hPH z h hz)
+    exact fun z hz => le_of_not_gt (fun h => hPH z h hz)
   obtain ⟨w, hwroot, hwmem⟩ := RealRooted.grace_apolarity_lowerHalf (hF ▸ hP) htw
     ((RealRooted.areApolar_apolarTwist_iff n F G x).mpr hsum) hroots
   have hGtop : G.coeff n = (Q.map Complex.ofRealHom).coeff n := by
@@ -140,8 +138,7 @@ private theorem hb_prod (s : Multiset ℂ) (hs : ∀ τ ∈ s, τ.im ≤ 0) (x :
 /-- Hermite–Biehler type inequality on the real line. -/
 private theorem hb_ineq {F : ℂ[X]} (hF : ∀ z : ℂ, 0 < z.im → F.eval z ≠ 0) (x : ℝ) :
     (F.derivative.eval (x : ℂ) * conj (F.eval (x : ℂ))).im ≤ 0 := by
-  have hF0 : F ≠ 0 := by
-    rintro rfl; exact hF Complex.I (by simp) (by simp)
+  have hF0 : F ≠ 0 := by rintro rfl; exact hF Complex.I (by simp) (by simp)
   have hs : F.Splits := IsAlgClosed.splits F
   have hroots : ∀ τ ∈ F.roots, τ.im ≤ 0 := by
     intro τ hτ; by_contra h; push Not at h; exact hF τ h ((mem_roots hF0).mp hτ)
@@ -283,8 +280,7 @@ private theorem apo_reflect (n : ℕ) (R W : ℝ[X]) :
   rw [h1, coeff_reflect, coeff_reflect, revAt_le (by lia), revAt_le (by lia),
     show n - (n - k) = k by lia]
   have hpow : (-1 : ℝ) ^ (n - k) = (-1) ^ n * (-1) ^ k := by
-    have : (-1 : ℝ) ^ n = (-1) ^ (n - k) * (-1) ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk']
+    have : (-1 : ℝ) ^ n = (-1) ^ (n - k) * (-1) ^ k := by rw [← pow_add, Nat.sub_add_cancel hk']
     rw [this, mul_assoc, ← pow_add, ← two_mul, pow_mul]; simp
   rw [hpow]; ring
 
@@ -423,8 +419,7 @@ private theorem dvd_of_apo_eq_zero {n k : ℕ} {W : ℝ[X]} {a : ℝ} (hk : k �
     have e : n - (k + (n - k - j)) = j := by lia
     rw [e] at h1
     exact (mul_eq_zero.mp h1).resolve_left (by simp [Nat.factorial_ne_zero])
-  have hdvd : X ^ (n - k + 1) ∣ V := by
-    rw [X_pow_dvd_iff]; intro d hd; exact hcoeff d (by lia)
+  have hdvd : X ^ (n - k + 1) ∣ V := by rw [X_pow_dvd_iff]; intro d hd; exact hcoeff d (by lia)
   obtain ⟨V1, hV1⟩ := hdvd
   refine ⟨taylor (-a) V1, ?_⟩
   have : W = taylor (-a) V := by rw [hV, taylor_taylor, neg_add_cancel, taylor_zero]
@@ -486,8 +481,7 @@ private theorem reflect_taylor_X_sub_C_pow_mul' {N k : ℕ} (hk : k ≤ N)
     {Y : ℝ[X]} (hY : Y.natDegree ≤ N - k) :
     reflect N (taylor a ((X - C c) ^ k * Y)) =
       C ((a - c) ^ k) * ((X - C (1 / (c - a))) ^ k * reflect (N - k) (taylor a Y)) := by
-  have ht : taylor a ((X - C c) ^ k) = (X - C (c - a)) ^ k := by
-    rw [taylor_pow, taylor_X_sub_C']
+  have ht : taylor a ((X - C c) ^ k) = (X - C (c - a)) ^ k := by rw [taylor_pow, taylor_X_sub_C']
   rw [taylor_mul, ht]
   conv_lhs => rw [show N = k + (N - k) by lia]
   rw [reflect_mul _ _ (natDegree_X_sub_C_pow_le _ k) (by rw [natDegree_taylor]; exact hY),
@@ -659,99 +653,63 @@ private theorem lstar_aux : ∀ (N : ℕ) (l : List (ℝ × ℕ)),
   induction N with
   | zero =>
     intro l hl n W _ _ hW0 _ hWn h
-    have hl0 : l = [] := List.length_eq_zero_iff.mp (by lia)
-    subst hl0
+    obtain rfl : l = [] := List.length_eq_zero_iff.mp (by lia)
     exact (not_apo_all_zero hW0 hWn fun U hU => by simpa using h U (by simpa using hU)).elim
   | succ N ih =>
-    intro l0 hl0 n W hnd hsum hW0 hWs hWn h
-    cases l0 with
-    | nil =>
-      exact (not_apo_all_zero hW0 hWn fun U hU => by simpa using h U (by simpa using hU)).elim
-    | cons p l =>
-    simp only [List.length_cons] at hl0
-    obtain ⟨a1, k1⟩ := p
-    simp only [List.map_cons, List.sum_cons, List.prod_cons] at hnd hsum h
-    have hnotin : ∀ q ∈ l, q.1 ≠ a1 := by
-      intro q hq heq
-      exact (List.nodup_cons.mp hnd).1 (heq ▸ List.mem_map_of_mem hq)
-    have hsl : (l.map Prod.snd).sum ≤ (l.map fun p => p.2 + 1).sum := by
-      apply List.sum_le_sum; intro q _; lia
-    have hk1n : k1 + 1 ≤ n := by lia
+    rintro (_ | ⟨⟨a1, k1⟩, l⟩) hl0 n W hnd hsum hW0 hWs hWn h
+    · exact ih [] (Nat.zero_le _) n W hnd hsum hW0 hWs hWn h
+    simp only [List.length_cons, List.map_cons, List.sum_cons, List.prod_cons] at hl0 hnd hsum h
+    have hnotin : ∀ q ∈ l, q.1 ≠ a1 :=
+      fun q hq heq => (List.nodup_cons.mp hnd).1 (heq ▸ List.mem_map_of_mem hq)
+    have hsl : (l.map Prod.snd).sum ≤ (l.map fun p => p.2 + 1).sum :=
+      List.sum_le_sum fun q _ => by lia
     set V := reflect n (taylor a1 W) with hV
     set W1 := derivative^[k1] V with hW1
-    set n1 := n - k1 with hn1
-    have hVs : V.Splits := Polynomial.Splits.reflect (hWs.taylor a1)
-      (by rw [natDegree_taylor]; exact hWn)
     have hVn : V.natDegree ≤ n := natDegree_reflect_le' (by rw [natDegree_taylor]; exact hWn)
     by_cases hW10 : W1 = 0
     · refine ⟨(a1, k1), List.mem_cons_self, dvd_of_apo_eq_zero (by lia) hWn fun U hU => ?_⟩
       rw [apo_kill (by lia) a1 hU hWn, ← hV, ← hW1, hW10]
       simp [apo]
-    set L := l.map fun q : ℝ × ℕ => (1 / (q.1 - a1), q.2) with hL
-    have hLfst : L.map Prod.fst = (l.map Prod.fst).map fun x => 1 / (x - a1) := by
-      simp [hL, List.map_map, Function.comp_def]
-    have hLsnd : L.map Prod.snd = l.map Prod.snd := by simp [hL, List.map_map, Function.comp_def]
-    have hLsum : (L.map fun p => p.2 + 1).sum = (l.map fun p => p.2 + 1).sum := by
-      simp [hL, List.map_map, Function.comp_def]
-    have hLprod : (L.map fun p => (X - C p.1) ^ p.2).prod =
-        (l.map fun p => (X - C (1 / (p.1 - a1))) ^ p.2).prod := by
-      simp [hL, List.map_map, Function.comp_def]
-    have hW1n : W1.natDegree ≤ n1 :=
-      (natDegree_iterate_derivative V k1).trans (by lia)
-    obtain ⟨p'', hp''L, hdvd⟩ := ih L (by simp [hL]; lia) n1 W1
-      (by
-        rw [hLfst]
-        refine (List.nodup_cons.mp hnd).2.map_on ?_
-        intro x hx y hy hxy
-        obtain ⟨qx, hqx, rfl⟩ := List.mem_map.mp hx
-        obtain ⟨qy, hqy, rfl⟩ := List.mem_map.mp hy
-        have h1 := sub_ne_zero.mpr (hnotin qx hqx)
-        have h2 := sub_ne_zero.mpr (hnotin qy hqy)
-        field_simp at hxy
-        linarith)
-      (by rw [hLsum]; lia) hW10 (hVs.iterate_derivative k1) hW1n
+    have hW1n : W1.natDegree ≤ n - k1 := (natDegree_iterate_derivative V k1).trans (by lia)
+    obtain ⟨p'', hp''L, hdvd⟩ := ih (l.map fun q => (1 / (q.1 - a1), q.2)) (by simpa using hl0)
+      (n - k1) W1
+      (by simpa [List.map_map, Function.comp_def] using
+        (List.nodup_cons.mp hnd).2.map (f := fun x => 1 / (x - a1)) fun x y h => by simpa using h)
+      (by simp only [List.map_map, Function.comp_def]; lia) hW10
+      ((Polynomial.Splits.reflect (hWs.taylor a1) (by rw [natDegree_taylor]; exact hWn)
+        ).iterate_derivative k1) hW1n
       (by
         intro U'' hU''
-        rw [hLsnd] at hU''
-        set s := n - (k1 + (l.map Prod.snd).sum) with hs
+        simp only [List.map_map, Function.comp_def] at hU'' ⊢
+        set s := n - (k1 + (l.map Prod.snd).sum)
         set U := taylor (-a1) (reflect s U'') with hU
         have hUdeg : U.natDegree ≤ s := by
           rw [hU, natDegree_taylor]; exact natDegree_reflect_le' (by lia)
         have h0 := h U hUdeg
         have hG1 := natDegree_listProd_le l Prod.fst
-        have hYdeg : ((l.map fun p => (X - C p.1) ^ p.2).prod * U).natDegree ≤ n - k1 :=
-          natDegree_mul_le.trans (by lia)
-        rw [mul_assoc, apo_kill (by lia) a1 hYdeg hWn, ← hV, ← hW1, taylor_mul,
-          show n - k1 = (l.map Prod.snd).sum + s by lia,
+        rw [mul_assoc, apo_kill (by lia) a1 (natDegree_mul_le.trans (by lia)) hWn, ← hV, ← hW1,
+          taylor_mul, show n - k1 = (l.map Prod.snd).sum + s by lia,
           reflect_mul _ _ (by rw [natDegree_taylor]; exact hG1)
             (by rw [natDegree_taylor]; exact hUdeg),
           reflect_taylor_listProd a1 l hnotin, hU, taylor_taylor, add_neg_cancel, taylor_zero,
-          reflect_reflect, mul_assoc, apo_C_mul_left, show (l.map Prod.snd).sum + s = n1 by lia]
+          reflect_reflect, mul_assoc, apo_C_mul_left, show (l.map Prod.snd).sum + s = n - k1 by lia]
           at h0
-        rw [hLprod]
         rcases mul_eq_zero.mp h0 with h2 | h2
         · exact absurd h2 (pow_ne_zero _ (by norm_num))
         · exact (mul_eq_zero.mp h2).resolve_left (prod_pow_ne_zero a1 l hnotin))
     obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp''L
     have hqle : q.2 + 1 ≤ (l.map fun p => p.2 + 1).sum :=
       List.le_sum_of_mem (List.mem_map_of_mem hq)
-    have hp2 := p2_lemma (a := a1) (b := q.1) (k := k1) (k' := q.2) (hnotin q hq).symm
-      (by lia) hW0 hWs hWn (by
-        intro U hU
-        have hYdeg : ((X - C q.1) ^ q.2 * U).natDegree ≤ n - k1 :=
-          natDegree_mul_le.trans (by have := natDegree_X_sub_C_pow_le q.1 q.2; lia)
-        rw [apo_kill (by lia) a1 hYdeg hWn, ← hV, ← hW1,
+    rcases p2_lemma (a := a1) (b := q.1) (k := k1) (k' := q.2) (hnotin q hq).symm
+      (by lia) hW0 hWs hWn (fun U hU => by
+        rw [apo_kill (by lia) a1 (natDegree_mul_le.trans
+            (by have := natDegree_X_sub_C_pow_le q.1 q.2; lia)) hWn, ← hV, ← hW1,
           reflect_taylor_X_sub_C_pow_mul' (by lia) (hnotin q hq) (by lia), apo_C_mul_left]
-        have hdeg1 : ((X - C (1 / (q.1 - a1))) ^ q.2 *
-            reflect (n - k1 - q.2) (taylor a1 U)).natDegree ≤ n - k1 := by
-          refine natDegree_mul_le.trans ?_
-          have := natDegree_X_sub_C_pow_le (1 / (q.1 - a1)) q.2
-          have := natDegree_reflect_le' (N := n - k1 - q.2) (p := taylor a1 U)
-            (by rw [natDegree_taylor]; lia)
-          lia
-        rw [apo_eq_zero_of_dvd hdeg1 hW1n (dvd_mul_right _ _) hdvd (by lia)]
-        ring)
-    rcases hp2 with h2 | h2
+        have := natDegree_X_sub_C_pow_le (1 / (q.1 - a1)) q.2
+        have := natDegree_reflect_le' (N := n - k1 - q.2) (p := taylor a1 U)
+          (by rw [natDegree_taylor]; lia)
+        rw [apo_eq_zero_of_dvd (natDegree_mul_le.trans (by lia)) hW1n (dvd_mul_right _ _) hdvd
+          (by lia), mul_zero, mul_zero]) with h2 | h2
     · exact ⟨(a1, k1), List.mem_cons_self, h2⟩
     · exact ⟨q, List.mem_cons_of_mem _ hq, h2⟩
 
@@ -801,8 +759,7 @@ private theorem derivative_ssc (N : ℕ) (f g : ℝ[X]) :
   rcases Nat.lt_or_ge N j with h | h
   · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by lia)]; simp
   · have h1 : (N.choose j : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos h).ne'
-    have h2 : ((N + 1).choose (j + 1) : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos (by lia)).ne'
+    have h2 : ((N + 1).choose (j + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by lia)).ne'
     have key' : ((N : ℝ) + 1) * N.choose j =
         ((N + 1).choose (j + 1) : ℝ) * ((j : ℝ) + 1) := by
       exact_mod_cast key
@@ -1165,17 +1122,12 @@ private theorem double_root_forced {n : ℕ} {P Q : ℝ[X]} (hP : P.natDegree = 
     ∃ a b : ℝ, a ≠ 0 ∧ b ≠ 0 ∧ P.IsRoot a ∧ Q.IsRoot b ∧
       n + 2 ≤ P.rootMultiplicity a + Q.rootMultiplicity b ∧ r = -(a * b) := by
   classical
-  have hfac : (1 / (n.factorial : ℝ)) ≠ 0 := by positivity
-  set W := C (1 / (n.factorial : ℝ)) * Tr n r Q with hW
-  have hWn : W.natDegree ≤ n := (natDegree_C_mul_le _ _).trans (natDegree_Tr_le r hQ.le)
-  have hW0 : W ≠ 0 := mul_ne_zero (C_ne_zero.mpr hfac) (Tr_ne_zero hr hQ.le hQ0)
-  have hWs : W.Splits := (splits_Tr r hQ.le hQs).C_mul _
-  have hell : ∀ T : ℝ[X], T.natDegree ≤ n → (∀ z : ℂ, 0 < z.im →
-      (P.map Complex.ofRealHom + C Complex.I * T.map Complex.ofRealHom).eval z ≠ 0) →
-      apo n T W = 0 := fun T hT hst => by
-    rw [← eval_ssc_eq_apo n T Q hQ.le r]
-    exact eval_ssc_eq_zero_of_stable hQ0 hQ hQs hneg hP.le hT hst h0 h1 h2
-  set s := P.roots.toFinset with hs
+  have hz : ∀ R : ℝ[X], (ssc n (C P.leadingCoeff * R) Q).eval r = 0 →
+      apo n R (Tr n r Q) = 0 := fun R h => by
+    rw [eval_ssc_eq_apo n _ Q hQ.le r, apo_C_mul_left, apo_C_mul_right] at h
+    exact (mul_eq_zero.mp ((mul_eq_zero.mp h).resolve_left
+      (leadingCoeff_ne_zero.mpr hP0))).resolve_left (by positivity)
+  set s := P.roots.toFinset
   set G := ∏ a ∈ s, (X - C a) ^ (P.rootMultiplicity a - 1) with hG
   have hm1 : ∀ a ∈ s, 1 ≤ P.rootMultiplicity a := fun a ha =>
     (rootMultiplicity_pos hP0).mpr (isRoot_of_mem_roots (Multiset.mem_toFinset.mp ha))
@@ -1185,70 +1137,44 @@ private theorem double_root_forced {n : ℕ} {P Q : ℝ[X]} (hP : P.natDegree = 
     congr 1
     refine prod_congr rfl fun a ha => ?_
     rw [count_roots, ← pow_succ, Nat.sub_add_cancel (hm1 a ha)]
-  have hlc : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hP0
-  have hN : apo n (G * ∏ a ∈ s, (X - C a)) W = 0 := by
-    have : apo n P W = 0 := by rw [← eval_ssc_eq_apo n P Q hQ.le r]; exact h0
-    rw [hPfac, apo_C_mul_left] at this
-    exact (mul_eq_zero.mp this).resolve_left hlc
-  have hE : ∀ i ∈ s, apo n (G * ∏ j ∈ s.erase i, (X - C j)) W = 0 := by
+  have hE : ∀ i ∈ s, apo n (G * ∏ j ∈ s.erase i, (X - C j)) (Tr n r Q) = 0 := by
     intro i hi
-    set T := C P.leadingCoeff * (G * ∏ j ∈ s.erase i, (X - C j)) with hT
-    have hPT : P = (X - C i) * T := by
-      rw [hPfac, ← mul_prod_erase s (fun a => X - C a) hi, hT]; ring
-    have hT0 : T ≠ 0 := by intro h; rw [h, mul_zero] at hPT; exact hP0 hPT
+    set T := C P.leadingCoeff * (G * ∏ j ∈ s.erase i, (X - C j))
+    have hPT : P = (X - C i) * T :=
+      hPfac.trans (by rw [← mul_prod_erase s (fun a => X - C a) hi]; ring)
     have hdvd : T ∣ P := Dvd.intro_left _ hPT.symm
-    have hTs : T.Splits := hPs.of_dvd hP0 hdvd
-    have hTn : T.natDegree ≤ n := hP ▸ natDegree_le_of_dvd hdvd hP0
-    have := hell T hTn (stable_of_factor hPT hT0 hTs)
-    rw [hT, apo_C_mul_left] at this
-    exact (mul_eq_zero.mp this).resolve_left hlc
-  have hsum_m : ∑ a ∈ s, P.rootMultiplicity a = n := by
-    rw [← hP, hPs.natDegree_eq_card_roots, ← Multiset.toFinset_sum_count_eq]
-    exact sum_congr rfl fun a _ => (count_roots P).symm
+    exact hz _ (eval_ssc_eq_zero_of_stable hQ0 hQ hQs hneg hP.le
+      (hP ▸ natDegree_le_of_dvd hdvd hP0) (stable_of_factor hPT
+        (right_ne_zero_of_mul (a := X - C i) (by rwa [← hPT])) (hPs.of_dvd hP0 hdvd)) h0 h1 h2)
   have hsum_m1 : ∑ a ∈ s, (P.rootMultiplicity a - 1) + s.card = n := by
-    rw [← hsum_m, card_eq_sum_ones, ← sum_add_distrib]
-    exact sum_congr rfl fun a ha => Nat.sub_add_cancel (hm1 a ha)
-  set l := s.toList.map fun a => (a, P.rootMultiplicity a - 1) with hl
-  have hnd : (l.map Prod.fst).Nodup := by
-    rw [hl, List.map_map]
-    have : (Prod.fst ∘ fun a => (a, P.rootMultiplicity a - 1)) = id := rfl
-    rw [this, List.map_id]; exact s.nodup_toList
-  have hsum : (l.map fun p => p.2 + 1).sum ≤ n := by
-    rw [hl, List.map_map, Finset.sum_map_toList]
-    simp only [Function.comp]
-    rw [← hsum_m]
-    exact (sum_congr rfl fun a ha => Nat.sub_add_cancel (hm1 a ha)).le
-  have hsnd : (l.map Prod.snd).sum = ∑ a ∈ s, (P.rootMultiplicity a - 1) := by
-    rw [hl, List.map_map, Finset.sum_map_toList]; rfl
-  have hprod : (l.map fun p => (X - C p.1) ^ p.2).prod = G := by
-    rw [hl, List.map_map, Finset.prod_map_toList]; rfl
-  obtain ⟨p, hp, hdvd⟩ := lstar_lemma l n W hnd hsum hW0 hWs hWn (by
-    intro U hU
-    rw [hprod]
-    rw [hsnd] at hU
-    exact apo_G_mul_eq_zero s G hN hE U (by lia))
+    rw [card_eq_sum_ones, ← sum_add_distrib, ← hP, hPs.natDegree_eq_card_roots,
+      ← Multiset.toFinset_sum_count_eq]
+    exact sum_congr rfl fun a ha => by rw [count_roots, Nat.sub_add_cancel (hm1 a ha)]
+  obtain ⟨p, hp, hdvd⟩ := lstar_lemma (s.toList.map fun a => (a, P.rootMultiplicity a - 1)) n
+    (Tr n r Q) (by simpa [List.map_map, Function.comp_def] using s.nodup_toList)
+    (by
+      simp only [List.map_map, Function.comp_def, Finset.sum_map_toList, sum_add_distrib,
+        sum_const, smul_eq_mul, mul_one]
+      lia)
+    (Tr_ne_zero hr hQ.le hQ0) (splits_Tr r hQ.le hQs) (natDegree_Tr_le r hQ.le) fun U hU => by
+      simp only [List.map_map, Function.comp_def, Finset.sum_map_toList,
+        Finset.prod_map_toList] at hU ⊢
+      exact apo_G_mul_eq_zero s G (hz _ (by rwa [hPfac] at h0)) hE U (by lia)
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hp
   rw [Finset.mem_toList] at ha
   simp only at hdvd
-  have hdvd' : (X - C a) ^ (n - (P.rootMultiplicity a - 1) + 1) ∣ Tr n r Q :=
-    ((isUnit_C.mpr (IsUnit.mk0 _ hfac)).dvd_mul_left).mp hdvd
-  have hmle : P.rootMultiplicity a ≤ n :=
-    hP ▸ Polynomial.rootMultiplicity_le_natDegree P a
+  have hmle : P.rootMultiplicity a ≤ n := hP ▸ rootMultiplicity_le_natDegree P a
   have ha0 : a ≠ 0 := by
     rintro rfl
-    have h3 : X - C 0 ∣ Tr n r Q := (dvd_pow_self _ (by lia)).trans hdvd'
-    rw [dvd_iff_isRoot, IsRoot, ← coeff_zero_eq_eval_zero, coeff_Tr r hQ.le, ite_eq_left (by lia),
-      Nat.sub_zero] at h3
-    rcases mul_eq_zero.mp h3 with h | h
-    · exact pow_ne_zero n (neg_ne_zero.mpr hr) h
-    · rw [← hQ] at h; exact hQ0 (leadingCoeff_eq_zero.mp h)
-  have hQb := dvd_of_dvd_Tr hr ha0 hQ.le hdvd'
-  have hle := (le_rootMultiplicity_iff hQ0).mpr hQb
+    have h3 : X - C 0 ∣ Tr n r Q := (dvd_pow_self _ (by lia)).trans hdvd
+    rw [dvd_iff_isRoot, IsRoot, ← coeff_zero_eq_eval_zero, coeff_Tr r hQ.le,
+      ite_eq_left (by lia), Nat.sub_zero] at h3
+    exact mul_ne_zero (pow_ne_zero n (neg_ne_zero.mpr hr)) (hQ ▸ leadingCoeff_ne_zero.mpr hQ0) h3
+  have hle := (le_rootMultiplicity_iff hQ0).mpr (dvd_of_dvd_Tr hr ha0 hQ.le hdvd)
   have hma := hm1 a ha
-  have htot : n + 2 ≤ P.rootMultiplicity a + Q.rootMultiplicity (-r / a) := by lia
-  refine ⟨a, -r / a, ha0, div_ne_zero (neg_ne_zero.mpr hr) ha0,
-    isRoot_of_mem_roots (Multiset.mem_toFinset.mp ha),
-    (rootMultiplicity_pos hQ0).mp (by lia), htot, by field_simp⟩
+  exact ⟨a, -r / a, ha0, div_ne_zero (neg_ne_zero.mpr hr) ha0,
+    isRoot_of_mem_roots (Multiset.mem_toFinset.mp ha), (rootMultiplicity_pos hQ0).mp (by lia),
+    by lia, by field_simp⟩
 
 end SchurSzegoAristotle
 
@@ -1295,12 +1221,9 @@ private theorem main_ssc : ∀ (n : ℕ) (P Q : ℝ[X]),
     lia
   | succ N ih =>
     intro P Q hP hPs hQ hQs hneg r hr hK
-    have hS0 : ssc (N + 1) P Q ≠ 0 := by
-      intro h; rw [h, rootMultiplicity_zero] at hK; lia
-    have hP0 : P ≠ 0 := by
-      rintro rfl; apply hS0; ext k; simp
-    have hQ0 : Q ≠ 0 := by
-      rintro rfl; apply hS0; ext k; simp
+    have hS0 : ssc (N + 1) P Q ≠ 0 := by intro h; rw [h, rootMultiplicity_zero] at hK; lia
+    have hP0 : P ≠ 0 := by rintro rfl; apply hS0; ext k; simp
+    have hQ0 : Q ≠ 0 := by rintro rfl; apply hS0; ext k; simp
     have hroot : (ssc (N + 1) P Q).IsRoot r := (rootMultiplicity_pos hS0).mp (by lia)
     have hrm1 := rootMultiplicity_ssc_derivative N P Q hroot
     by_cases hK3 : 2 < (ssc (N + 1) P Q).rootMultiplicity r

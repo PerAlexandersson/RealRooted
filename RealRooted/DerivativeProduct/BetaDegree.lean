@@ -60,7 +60,6 @@ theorem RootwiseLE.betaProduct {β : ℝ} (hβ : 0 < β) {p f h : ℝ[X]} (hfh :
     rw [natDegree_betaProduct hβ hp.ne_zero hq, hqd]
   · intro q r _ _ hqr
     exact hqr.betaProduct hβ hp
-  · intro a q
-    exact betaProduct_C_mul_right β a p q
+  · exact fun a q => betaProduct_C_mul_right β a p q
 
 end RealRooted

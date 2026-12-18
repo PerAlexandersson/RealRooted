@@ -62,8 +62,7 @@ theorem eval_eq_of_differential_recurrence
     apply mul_left_cancel₀ (hR m)
     have heval := congrArg (Polynomial.eval xi) (hrec m)
     rw [eval_mul, eval_C, LinRec.eval_rhs_eq_sum_zero_order (hzero m)] at heval
-    rw [heval]
-    rw [← mul_assoc, mul_inv_cancel₀ (hR m), one_mul]
+    rw [heval, ← mul_assoc, mul_inv_cancel₀ (hR m), one_mul]
     apply congrArg List.sum
     apply List.map_congr_left
     intro t ht
@@ -71,8 +70,7 @@ theorem eval_eq_of_differential_recurrence
   · intro m
     dsimp only [op]
     apply mul_left_cancel₀ (hR m)
-    rw [hscalar m]
-    rw [← mul_assoc, mul_inv_cancel₀ (hR m), one_mul]
+    rw [hscalar m, ← mul_assoc, mul_inv_cancel₀ (hR m), one_mul]
     apply congrArg List.sum
     apply List.map_congr_left
     intro t ht

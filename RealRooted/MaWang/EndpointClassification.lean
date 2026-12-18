@@ -34,8 +34,7 @@ theorem exists_affine_hit {lambda mu : ℝ} {m : ℕ → ℕ}
   have hkN : (k : ℝ) < lambda * (N : ℝ) - mu := by
     rw [div_lt_iff₀ hlambda] at hN
     nlinarith
-  have hmN : k < m N := by
-    exact_mod_cast hkN.trans_le (hbound N)
+  have hmN : k < m N := by exact_mod_cast hkN.trans_le (hbound N)
   clear hN hkN
   induction N with
   | zero =>
@@ -72,8 +71,7 @@ theorem affineEndpointParameters_of_roots_mem_Ico
     have hn : 0 ≤ lambda * (n : ℝ) := mul_nonneg hlambda.le (by positivity)
     linarith
   have h0roots' : ∀ z ∈ (P 0).roots, -c ≤ z ∧ z < 0 := by
-    intro z hz
-    exact ⟨(h0roots z hz).1.le, (h0roots z hz).2⟩
+    exact fun z hz => ⟨(h0roots z hz).1.le, (h0roots z hz).2⟩
   have hthreshold := (endpointSequence_roots_mem_Ico_iff
     (P := P) (c := c) (a := fun _ => a)
     (b := fun n => c * (a + lambda * (n : ℝ) - mu)) (ρ := rho)
@@ -111,8 +109,7 @@ theorem affineEndpointParameters_of_roots_mem_Ico
   norm_num at hr hs
   have hrsReal : (r : ℝ) < s := by
     apply lt_of_mul_lt_mul_left (a := lambda) (by linarith [hr, hs]) hlambda.le
-  have hrs : r < s := by
-    exact_mod_cast hrsReal
+  have hrs : r < s := by exact_mod_cast hrsReal
   let L := s - r
   have hL : 0 < L := Nat.sub_pos_of_lt hrs
   have hLcast : (L : ℝ) = (s : ℝ) - r := by
@@ -124,8 +121,7 @@ theorem affineEndpointParameters_of_roots_mem_Ico
       lambda * ((s : ℝ) - r) =
           (lambda * (s : ℝ) - mu) - (lambda * (r : ℝ) - mu) := by ring
       _ = 1 := by rw [hs, hr]; norm_num
-  have hlambdaL : lambda = 1 / (L : ℝ) := by
-    exact (eq_div_iff (by positivity : (L : ℝ) ≠ 0)).2 hprod
+  have hlambdaL : lambda = 1 / (L : ℝ) := (eq_div_iff (by positivity : (L : ℝ) ≠ 0)).2 hprod
   refine ⟨L, r, hL, hlambdaL, ?_⟩
   calc
     mu = lambda * (r : ℝ) := (sub_eq_zero.mp hr).symm
@@ -152,13 +148,10 @@ theorem affineEndpointSequence_roots_mem_Ico_iff
         endpointStep c a (c * (a + (n : ℝ) / L - (r : ℝ) / L)) (P n) := by
       intro n
       simpa [hlambdaL, hmuR, div_eq_mul_inv, mul_comm] using hrec n
-    have haR : (r : ℝ) / L < a := by
-      rw [← hmuR]
-      exact ha
+    have haR : (r : ℝ) / L < a := by rwa [← hmuR]
     have hseq := affineEndpointSequence L r hc hL haR
       hrec' hrho h0pos h0s h0roots
-    intro n z hz
-    exact (hseq n).2.2.1 z hz
+    exact fun n z hz => (hseq n).2.2.1 z hz
 
 /-- The half-slope, half-intercept instance of the affine classification in issue #2087.
 Its endpoint multiplicity is `(n - 1) ⌈/⌉ 2`, and adjacent rows strictly interlace. -/

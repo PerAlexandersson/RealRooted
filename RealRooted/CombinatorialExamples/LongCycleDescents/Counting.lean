@@ -117,8 +117,7 @@ private theorem profilesToContent_surjective (positive : ∀ i, 0 < w i) :
       apply Fin.ext
       change totals i = 0
       apply sum_eq_zero
-      intro b _
-      exact Nat.eq_zero_of_not_pos fun h ↦ (not_le_of_gt below) (a.property.2 ⟨i,b⟩ h)⟩
+      exact fun b _ => Nat.eq_zero_of_not_pos fun h ↦ (not_le_of_gt below) (a.property.2 ⟨i,b⟩ h)⟩
   let fiber (i : ι) : Sym (β i) (profile.val i).val :=
     (fiberCounts (β i) _).symm ⟨fun b ↦ a.val ⟨i, b⟩, rfl⟩
   refine ⟨⟨profile, fiber⟩, Subtype.ext ?_⟩
@@ -195,8 +194,7 @@ private theorem content_zero_of_large {n q k : ℕ} (a : NecklaceContent n q k)
   rw [a.property.1] at hterm
   apply Nat.eq_zero_of_not_pos
   intro h
-  have below : N.1.val ≤ N.1.val * a.val N := by
-    simpa using Nat.mul_le_mul_left N.1.val h
+  have below : N.1.val ≤ N.1.val * a.val N := by simpa using Nat.mul_le_mul_left N.1.val h
   exact (not_le_of_gt large) (below.trans hterm)
 
 private theorem sum_short_types {n q : ℕ} (f : Types n q → ℕ)
@@ -300,8 +298,7 @@ theorem letters_eq_positive_choose {n : ℕ} (hn : 0 < n) (q k : ℕ) :
 theorem card_necklaceContent_zero (q k : ℕ) : Nat.card (NecklaceContent 0 q k) = 1 := by
   have h := card_allowedCompatible_eq_letters_add_empty 0 q k
   rw [Nat.card_congr (originalNecklaceEquiv 0 q k)] at h
-  have cast : (Nat.card (NecklaceContent 0 q k) : ℤ) = 1 := by
-    simpa [letters] using h
+  have cast : (Nat.card (NecklaceContent 0 q k) : ℤ) = 1 := by simpa [letters] using h
   exact_mod_cast cast
 
 end RealRooted.LongCycleDescents.Necklace
@@ -464,8 +461,7 @@ theorem countTable_correct (bound : ℕ) (factors : List (ℕ × ℕ))
       (lengthFactor bound pair.1 pair.2 * previous).coeff d
     rw [mul_comm]
     have old : ∀ i ≤ bound, (countTable bound tail).getD i 0 = previous.coeff i := by
-      intro i hi
-      exact ih ht (d := i) hi
+      exact fun i hi => ih ht (d := i) hi
     exact convolveTable_correct hw pair.2 (countTable bound tail) previous old fits
 
 /-- For each positive length, store the number of available types.

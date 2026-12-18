@@ -29,8 +29,7 @@ def NoCommonRoots (f g : ℝ[X]) : Prop :=
 
 theorem NoCommonRoots.symm {f g : ℝ[X]} (h : NoCommonRoots f g) :
     NoCommonRoots g f := by
-  intro r hgr hfr
-  exact (h r hfr) hgr
+  exact fun r hgr hfr => (h r hfr) hgr
 
 /-- A right-family member has no root at a right endpoint root when the
 endpoint polynomials have no common root. -/
@@ -65,8 +64,7 @@ theorem exists_common_root_of_not_noCommonRoots {f g : ℝ[X]}
     ∃ r : ℝ, f.IsRoot r ∧ g.IsRoot r := by
   by_contra hmissing
   exact hno (by
-    intro r hfr hgr
-    exact hmissing ⟨r, hfr, hgr⟩)
+    exact fun r hfr hgr => hmissing ⟨r, hfr, hgr⟩)
 
 end LiuOppositeSigns
 end RealRooted

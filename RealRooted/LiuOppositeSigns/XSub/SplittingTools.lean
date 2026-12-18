@@ -70,8 +70,7 @@ lemma splits_of_roots_list_of_natDegree_le {p : ℝ[X]} {rs : List ℝ}
     p.Splits := by
   have hsub : (↑rs : Multiset ℝ) ≤ p.roots := by
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hnd)]
-    intro r hr
-    exact (mem_roots hp_ne).mpr (hroot r (Multiset.mem_coe.mp hr))
+    exact fun r hr => (mem_roots hp_ne).mpr (hroot r (Multiset.mem_coe.mp hr))
   exact Polynomial.splits_of_le_roots_of_natDegree_le_card hsub
     (by simpa using hdeg)
 

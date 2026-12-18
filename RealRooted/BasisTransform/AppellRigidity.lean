@@ -111,8 +111,7 @@ private theorem coeff_basisTransform_add_pow
         (k.choose j : ℝ) * r ^ (k - j) * (P j).coeff (k - m) := by
   rw [basisTransform_add_pow, finsetSum_coeff]
   have hsubset : Icc (k - m) k ⊆ range (k + 1) := by
-    intro j hj
-    exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hj).2)
+    exact fun j hj => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hj).2)
   rw [← Finset.sum_subset hsubset]
   · apply Finset.sum_congr rfl
     intro j hj
@@ -138,8 +137,7 @@ private theorem coeff_basisTransform_add_pow_sub_one
   have hlead : (P (k - 1)).coeff (k - 1) = 1 := by
     simpa only [hPdeg] using (hPmonic (k - 1)).coeff_natDegree
   rw [hlead]
-  have hchoose : k.choose (k - 1) = k := by
-    rw [Nat.choose_symm (by lia), Nat.choose_one_right]
+  have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
   rw [hchoose]
   simp only [show k - (k - 1) = 1 by lia]
   simp
@@ -163,13 +161,11 @@ private theorem coeff_basisTransform_add_pow_sub_two
   have hlead : (P (k - 2)).coeff (k - 2) = 1 := by
     simpa only [hPdeg] using (hPmonic (k - 2)).coeff_natDegree
   rw [hlead]
-  have hchoose : k.choose (k - 1) = k := by
-    rw [Nat.choose_symm (by lia), Nat.choose_one_right]
+  have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
   have hchoose_two : k.choose (k - 2) = k.choose 2 := by
     simpa only [show k - (k - 2) = 2 by lia] using
       (Nat.choose_symm (by lia : k - 2 ≤ k)).symm
-  rw [hchoose]
-  rw [hchoose_two]
+  rw [hchoose, hchoose_two]
   simp only [show k - (k - 2) = 2 by lia, show k - (k - 1) = 1 by lia]
   norm_num [Nat.choose_self]
   ring
@@ -180,15 +176,13 @@ private theorem coeff_taylor_sub_one {G : ℝ[X]} {k : ℕ} (hk : 1 ≤ k)
       G.coeff (k - 1) - k * r * G.coeff k := by
   rw [coeff_taylor_eq_sum_range_of_natDegree_le G (-r) (k - 1) k hG]
   have hsubset : Icc (k - 1) k ⊆ range (k + 1) := by
-    intro i hi
-    exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
+    exact fun i hi => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
   rw [← Finset.sum_subset hsubset]
   · have hks : k - 1 + 1 = k := Nat.sub_add_cancel hk
     rw [← hks, Finset.sum_Icc_succ_top (by lia)]
     simp only [hks]
     rw [Finset.Icc_self, Finset.sum_singleton]
-    have hchoose : k.choose (k - 1) = k := by
-      rw [Nat.choose_symm (by lia), Nat.choose_one_right]
+    have hchoose : k.choose (k - 1) = k := by rw [Nat.choose_symm (by lia), Nat.choose_one_right]
     rw [hchoose]
     simp only [show k - (k - 1) = 1 by lia]
     norm_num
@@ -207,8 +201,7 @@ private theorem coeff_taylor_sub_two {G : ℝ[X]} {k : ℕ} (hk : 2 ≤ k)
         (k.choose 2 : ℝ) * r ^ 2 * G.coeff k := by
   rw [coeff_taylor_eq_sum_range_of_natDegree_le G (-r) (k - 2) k hG]
   have hsubset : Icc (k - 2) k ⊆ range (k + 1) := by
-    intro i hi
-    exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
+    exact fun i hi => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hi).2)
   rw [← Finset.sum_subset hsubset]
   · have hks : k - 1 + 1 = k := Nat.sub_add_cancel (by lia)
     have hks' : k - 2 + 1 = k - 1 := by lia
@@ -249,8 +242,7 @@ theorem coeff_shiftedPowerImage_sub_one
   have hGmonic : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic hinput
   have hGdeg : G.natDegree = k := by
     have hFdeg := shiftedPowerImage_natDegree hPdeg hPmonic k r
-    rw [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
-    exact hFdeg
+    rwa [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
   have hGtop : G.coeff k = 1 := by
     rw [← hGdeg]
     exact hGmonic.coeff_natDegree
@@ -275,8 +267,7 @@ theorem coeff_shiftedPowerImage_sub_two
   have hGmonic : G.Monic := basisTransform_monic_of_monic hPdeg hPmonic hinput
   have hGdeg : G.natDegree = k := by
     have hFdeg := shiftedPowerImage_natDegree hPdeg hPmonic k r
-    rw [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
-    exact hFdeg
+    rwa [shiftedPowerImage, natDegree_comp, natDegree_X_sub_C, mul_one] at hFdeg
   have hGtop : G.coeff k = 1 := by
     rw [← hGdeg]
     exact hGmonic.coeff_natDegree
@@ -332,8 +323,7 @@ private theorem binomialTranslate_inverse (x : ℝ[X]) (f : ℕ → ℝ[X]) (n :
               binomialTranslate (-x) (fun i => f (i + 1)) j :=
         binomialTranslate_succ (-x) f j
       simp_rw [hshift]
-      rw [binomialTranslate_add, binomialTranslate_mul_left]
-      rw [ih f, ih (fun i => f (i + 1))]
+      rw [binomialTranslate_add, binomialTranslate_mul_left, ih f, ih (fun i => f (i + 1))]
       ring
 
 private theorem factorial_mul_appellCoefficient
@@ -384,8 +374,7 @@ theorem coeff_eq_sum_descFactorial_of_isAppellExpansion
         (n.descFactorial k : ℝ) * (Q k).coeff (k - j) := by
   rw [hPQ n, finsetSum_coeff]
   have hsubset : Icc j n ⊆ range (n + 1) := by
-    intro k hk
-    exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hk).2)
+    exact fun k hk => Finset.mem_range.mpr (Nat.lt_succ_iff.mpr (Finset.mem_Icc.mp hk).2)
   rw [← Finset.sum_subset hsubset]
   · apply Finset.sum_congr rfl
     intro k hk
@@ -492,8 +481,7 @@ theorem exists_diagonalPolynomial_of_isAppellExpansion
   refine ⟨appellDiagonalPolynomial Q j,
     appellDiagonalPolynomial_natDegree_le Q j,
     descPochhammer_dvd_appellDiagonalPolynomial Q j, ?_⟩
-  intro n hn
-  exact coeff_eq_eval_appellDiagonalPolynomial hPQ hQ hn
+  exact fun n hn => coeff_eq_eval_appellDiagonalPolynomial hPQ hQ hn
 
 /-- Explicit coefficient formula after the half-degree bound truncates the
 locally finite differential expansion. -/
@@ -527,8 +515,7 @@ theorem coeff_sub_one_eq_linear_add_choose
       _ = 2 * n.choose 2 := by
         rw [Nat.descFactorial_eq_factorial_mul_choose]
         norm_num
-  have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by
-    exact_mod_cast hchoose
+  have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by exact_mod_cast hchoose
   rw [mul_comm (↑(n - 1) : ℝ) (↑n : ℝ), hchooseR]
   ring
 
@@ -583,10 +570,8 @@ theorem natDegree_le_half_of_sq_eval_neg_le_affine_pow
     q.natDegree ≤ k / 2 := by
   let g := q.comp (-(X ^ 2))
   let h := (C A + C B * X ^ 2) ^ k + 1
-  have hg_eval (x : ℝ) : g.eval x = q.eval (-(x ^ 2)) := by
-    simp [g]
-  have hh_eval (x : ℝ) : h.eval x = (A + B * x ^ 2) ^ k + 1 := by
-    simp [h]
+  have hg_eval (x : ℝ) : g.eval x = q.eval (-(x ^ 2)) := by simp [g]
+  have hh_eval (x : ℝ) : h.eval x = (A + B * x ^ 2) ^ k + 1 := by simp [h]
   have hh_pos (x : ℝ) : 0 < h.eval x := by
     rw [hh_eval]
     nlinarith [hbound (x ^ 2) (sq_nonneg x)]

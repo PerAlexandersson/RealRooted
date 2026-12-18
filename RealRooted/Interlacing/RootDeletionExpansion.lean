@@ -25,10 +25,8 @@ private theorem exists_affine_root_deletion_remainder
   let α : ℝ := g.leadingCoeff / f.leadingCoeff
   let u : ℝ[X] := g - C α * (X * f)
   have hxf : X * f ≠ 0 := mul_ne_zero X_ne_zero hf
-  have hxfdeg : (X * f).natDegree = d + 1 := by
-    rw [natDegree_X_mul hf, hfd]
-  have hxfpos : 0 < (X * f).leadingCoeff := by
-    simpa [leadingCoeff_mul] using hflc
+  have hxfdeg : (X * f).natDegree = d + 1 := by rw [natDegree_X_mul hf, hfd]
+  have hxfpos : 0 < (X * f).leadingCoeff := by simpa [leadingCoeff_mul] using hflc
   have hu_deg : u.degree < ((d + 1 : ℕ) : WithBot ℕ) := by
     have h := degree_sub_c₀_mul_lt hxf hg (hgd.trans hxfdeg.symm) hxfpos
     simpa [u, α, hxfdeg, leadingCoeff_mul] using h
@@ -115,8 +113,7 @@ theorem StrictInterl.root_deletion_expansion
           C (r.eval s / f.derivative.eval s) * (f /ₘ (X - C s))) = r := by
     by_cases hdpos : 1 ≤ d
     · have hfdpos : 1 ≤ f.natDegree := by simpa [hfd] using hdpos
-      have hrdeg' : r.degree < (f.natDegree : WithBot ℕ) := by
-        simpa [hfd] using hrdeg
+      have hrdeg' : r.degree < (f.natDegree : WithBot ℕ) := by simpa [hfd] using hrdeg
       have hlag := lagInterp_eq_g hinterl.1.2 hfnd hfdpos hrdeg'
       simpa [lagInterp] using hlag
     · have hdzero : d = 0 := by lia
@@ -139,8 +136,7 @@ theorem StrictInterl.root_deletion_expansion
         apply Finset.sum_congr rfl
         intro s hs
         have hsroot : s ∈ f.roots := Multiset.mem_toFinset.mp hs
-        rw [hrem_eval s hsroot]
-        rw [neg_div, C_neg, neg_mul]
+        rw [hrem_eval s hsroot, neg_div, C_neg, neg_mul]
       _ = -r := by rw [hsum_eq]
   refine ⟨α, β, hα, ?_, hratio⟩
   rw [hsum_eval, hgr]

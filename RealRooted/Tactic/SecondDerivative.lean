@@ -51,14 +51,10 @@ theorem splits_derivative_of_nonneg_neg_inner {f u v : ℝ[X]}
     (u * f + v * f.derivative).Splits := by
   have hneg_eq : (-u) * f + (-v) * f.derivative = -(u * f + v * f.derivative) := by ring
   have hdeg_lo_neg : f.natDegree ≤ ((-u) * f + (-v) * f.derivative).natDegree := by
-    rw [hneg_eq, natDegree_neg]
-    exact hdeg_lo
+    rwa [hneg_eq, natDegree_neg]
   have hdeg_hi_neg : ((-u) * f + (-v) * f.derivative).natDegree ≤ f.natDegree + 1 := by
-    rw [hneg_eq, natDegree_neg]
-    exact hdeg_hi
-  have hF_neg_pos' : HasPosLeadingCoeff ((-u) * f + (-v) * f.derivative) := by
-    rw [hneg_eq]
-    exact hF_neg_pos
+    rwa [hneg_eq, natDegree_neg]
+  have hF_neg_pos' : HasPosLeadingCoeff ((-u) * f + (-v) * f.derivative) := by rwa [hneg_eq]
   have hneg_splits :
       ((-u) * f + (-v) * f.derivative).Splits := by
     refine
@@ -276,18 +272,15 @@ theorem ls4_C_mul_ofNat_mul (a : ℝ) (m : Nat) [m.AtLeastTwo] (p : ℝ[X]) :
     C a * ((OfNat.ofNat m : ℝ[X]) * p) =
       C (a * (OfNat.ofNat m : ℝ)) * p := by
   change C a * ((m : ℝ[X]) * p) = C (a * (m : ℝ)) * p
-  rw [ls4_natCast_eq_C_real m]
-  rw [← mul_assoc, ← C_mul]
+  rw [ls4_natCast_eq_C_real m, ← mul_assoc, ← C_mul]
 
 theorem ls4_C_mul_neg_ofNat_mul (a : ℝ) (m : Nat) [m.AtLeastTwo] (p : ℝ[X]) :
     C a * (-((OfNat.ofNat m : ℝ[X]) * p)) =
       C (-(a * (OfNat.ofNat m : ℝ))) * p := by
   change C a * (-((m : ℝ[X]) * p)) = C (-(a * (m : ℝ))) * p
-  rw [show -((m : ℝ[X]) * p) = (-(m : ℝ[X])) * p by ring]
-  rw [← mul_assoc]
+  rw [show -((m : ℝ[X]) * p) = (-(m : ℝ[X])) * p by ring, ← mul_assoc]
   rw [show C a * -(m : ℝ[X]) = C (-(a * (m : ℝ))) by
-    rw [ls4_natCast_eq_C_real m]
-    rw [← C_neg, ← C_mul]
+    rw [ls4_natCast_eq_C_real m, ← C_neg, ← C_mul]
     congr
     ring]
 
@@ -295,8 +288,7 @@ theorem ls4_mul_C_ofNat_right (a : ℝ) (m : Nat) [m.AtLeastTwo] (p : ℝ[X]) :
     p * C a * (OfNat.ofNat m : ℝ[X]) =
       p * C (a * (OfNat.ofNat m : ℝ)) := by
   change p * C a * (m : ℝ[X]) = p * C (a * (m : ℝ))
-  rw [ls4_natCast_eq_C_real m]
-  rw [mul_assoc, ← C_mul]
+  rw [ls4_natCast_eq_C_real m, mul_assoc, ← C_mul]
 
 end RealRooted
 

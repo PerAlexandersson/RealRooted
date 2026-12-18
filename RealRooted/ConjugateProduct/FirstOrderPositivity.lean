@@ -66,8 +66,7 @@ private theorem exists_pos_posDef_add_smul {G L : Matrix ι ι 𝕜}
       have hp : 0 < RCLike.re (star x ⬝ᵥ L *ᵥ x) := by
         by_contra! hn
         have hxT : x ∈ T := ⟨hx, hn⟩
-        rw [hT] at hxT
-        exact hxT
+        rwa [hT] at hxT
       linarith [hG.re_dotProduct_nonneg x]
     · obtain ⟨x₀, hx₀, hmin⟩ := hTc.exists_isMinOn hT hqG.continuousOn
       have hm : 0 < RCLike.re (star x₀ ⬝ᵥ G *ᵥ x₀) := by
@@ -110,8 +109,7 @@ private theorem exists_pos_posDef_add_smul {G L : Matrix ι ι 𝕜}
     change ‖‖x‖⁻¹ • x‖ = 1
     rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hxnorm.ne']
   have hp := hkey _ hs
-  rw [← re_quadratic_add_smul] at hp
-  rw [re_quadratic_smul] at hp
+  rw [← re_quadratic_add_smul, re_quadratic_smul] at hp
   exact pos_of_mul_pos_right hp (sq_nonneg _)
 
 /-- The constant term and its kernel completely determine whether an affine

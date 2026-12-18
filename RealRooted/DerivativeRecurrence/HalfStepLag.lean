@@ -78,8 +78,7 @@ theorem HalfStepWindow.succ {H : ℕ → ℝ[X]} {k : ℕ} {c : ℕ → ℝ} (hk
       refine ⟨?_, ?_⟩
       · rw [hE, hodd]
         exact strictInterl_self_thetaPlusOne_of_nonneg hself.1.1 hself.1.2 (hnn _)
-      · rw [hE', hodd, hodd]
-        exact hend
+      · rwa [hE', hodd, hodd]
     · have heq := heven (t + 1)
       rw [show 2 * (t + 1 + k) - 1 = 2 * t + 1 + 2 * k by lia,
         show 2 * (t + 1 + k) = 2 * t + 1 + 2 * k + 1 by lia,
@@ -153,6 +152,13 @@ image `thetaPlusOne (A m)` at odd positions `2 m + 1`. -/
 theorem thetaPlusOne_one : thetaPlusOne (1 : ℝ[X]) = 1 := by
   simp [thetaPlusOne, theta]
 
+/-- The half-step family of rows with nonnegative coefficients has nonnegative coefficients. -/
+theorem hasNonnegCoeffs_halfStepSeq_of_forall {A : ℕ → ℝ[X]} (hA : ∀ m, HasNonnegCoeffs (A m))
+    (n : ℕ) : HasNonnegCoeffs (halfStepSeq A n) := by
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+  · simpa using hA m
+  · simpa using (hA m).thetaPlusOne
+
 namespace HalfStepRows
 
 variable {A : ℕ → ℝ[X]} {k : ℕ} {c : ℕ → ℝ}
@@ -172,12 +178,8 @@ theorem hasNonnegCoeffs (h : HalfStepRows A k c) (m : ℕ) : HasNonnegCoeffs (A 
 
 /-- Every row of the half-step family has nonnegative coefficients. -/
 theorem hasNonnegCoeffs_halfStepSeq (h : HalfStepRows A k c) (n : ℕ) :
-    HasNonnegCoeffs (halfStepSeq A n) := by
-  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · rw [halfStepSeq_two_mul]
-    exact h.hasNonnegCoeffs m
-  · rw [halfStepSeq_two_mul_add_one]
-    exact (h.hasNonnegCoeffs m).thetaPlusOne
+    HasNonnegCoeffs (halfStepSeq A n) :=
+  hasNonnegCoeffs_halfStepSeq_of_forall h.hasNonnegCoeffs n
 
 /-- The first `2 k` half-step rows are the constant `1`. -/
 theorem halfStepSeq_eq_one_of_lt (h : HalfStepRows A k c) {i : ℕ} (hi : i < 2 * k) :
@@ -206,13 +208,11 @@ theorem halfStepWindow_zero (h : HalfStepRows A k c) : HalfStepWindow (halfStepS
     StrictInterl.add_mul_X_of_common_left (h.pos 0) hone hX hpos1 hpos1.X_mul
   intro i j _ hij hj
   by_cases hjk : j < 2 * k
-  · rw [h.halfStepSeq_eq_one_of_lt (by lia), h.halfStepSeq_eq_one_of_lt hjk]
-    exact hone
+  · rwa [h.halfStepSeq_eq_one_of_lt (by lia), h.halfStepSeq_eq_one_of_lt hjk]
   · obtain rfl : j = 2 * k := by lia
     rw [h.halfStepSeq_two_mul_k]
     by_cases hik : i < 2 * k
-    · rw [h.halfStepSeq_eq_one_of_lt hik]
-      exact hedge
+    · rwa [h.halfStepSeq_eq_one_of_lt hik]
     · obtain rfl : i = 2 * k := by lia
       rw [h.halfStepSeq_two_mul_k]
       exact StrictInterl.refl hedge.2.1.1 hedge.2.1.2
@@ -269,17 +269,13 @@ theorem natDegree_eq_div (h : HalfStepRows A k c) (m : ℕ) : (A m).natDegree = 
         exact hasNonnegCoeffs_C_mul (h.pos q).le (hasNonnegCoeffs_X.mul (h.hasNonnegCoeffs q))
       have hTpos := hTnn.pos_leadingCoeff hT0
       have hθnn := (h.hasNonnegCoeffs (q + k - 1)).thetaPlusOne
-      rw [hdiv]
-      rw [h.step q]
+      rw [hdiv, h.step q]
       apply natDegree_eq_of_le_of_coeff_ne_zero
       · refine natDegree_add_le_of_degree_le ?_ hT.le
         refine (natDegree_thetaPlusOne_le _).trans ?_
-        rw [ih _ (by lia)]
-        exact hle
+        rwa [ih _ (by lia)]
       · rw [coeff_add]
-        have hcoeff : (C (c q) * X * A q).coeff (q / k + 1) > 0 := by
-          rw [← hT]
-          exact hTpos
+        have hcoeff : (C (c q) * X * A q).coeff (q / k + 1) > 0 := by rwa [← hT]
         exact (add_pos_of_nonneg_of_pos (hθnn _) hcoeff).ne'
 
 end HalfStepRows

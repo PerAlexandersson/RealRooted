@@ -136,10 +136,8 @@ theorem borderedMatrix_submatrix_castSucc (S : Matrix (Fin n) (Fin n) 𝕜)
     (borderedMatrix S v c).submatrix Fin.castSucc Fin.castSucc = S := by
   ext i j
   rw [borderedMatrix_def, Matrix.submatrix_apply, Matrix.reindex_apply]
-  have hcast : finSumFinEquiv.symm (Fin.castSucc i) = Sum.inl i := by
-    rw [Equiv.symm_apply_eq]; rfl
-  have hcast' : finSumFinEquiv.symm (Fin.castSucc j) = Sum.inl j := by
-    rw [Equiv.symm_apply_eq]; rfl
+  have hcast : finSumFinEquiv.symm (Fin.castSucc i) = Sum.inl i := by rw [Equiv.symm_apply_eq]; rfl
+  have hcast' : finSumFinEquiv.symm (Fin.castSucc j) = Sum.inl j := by rw [Equiv.symm_apply_eq]; rfl
   simp [hcast, hcast']
 
 /-- Trace of `borderedMatrix S v c`. -/
@@ -574,16 +572,14 @@ theorem sum_mapF {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHermitian)
     (v : EuclideanSpace 𝕜 (Fin n)) :
     ∑ i : Fin n, mapF S hS v i = RCLike.re S.trace + ‖v‖ ^ 2 := by
   have h1 := sum_eigenvaluesInc_eq_trace (isHermitian_rankOnePerturb hS v)
-  rw [trace_rankOnePerturb, map_add, RCLike.ofReal_re] at h1
-  exact h1
+  rwa [trace_rankOnePerturb, map_add, RCLike.ofReal_re] at h1
 
 /-- Sum of eigenvalues of `mapG S hS (v, c)` equals `re(tr S) + c`. -/
 theorem sum_mapG {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHermitian)
     (v : EuclideanSpace 𝕜 (Fin n)) (c : ℝ) :
     ∑ i : Fin (n + 1), mapG S hS (v, c) i = RCLike.re S.trace + c := by
   have h1 := sum_eigenvaluesInc_eq_trace (isHermitian_borderedMatrix hS v c)
-  rw [trace_borderedMatrix, map_add, RCLike.ofReal_re] at h1
-  exact h1
+  rwa [trace_borderedMatrix, map_add, RCLike.ofReal_re] at h1
 
 /-- Norm squared of `mapG S hS (v, c)` equals `re(tr(S^2)) + 2 * ‖v‖^2 + c^2`. -/
 theorem norm_sq_mapG {S : Matrix (Fin n) (Fin n) 𝕜} (hS : S.IsHermitian)

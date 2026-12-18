@@ -91,9 +91,7 @@ theorem rootMultiplicity_det_eq_card_iff_of_vanishing_rows
       (G.det.rootMultiplicity r = Fintype.card κ ↔
         ((G.map (fun p => p.derivative.eval r)).submatrix Sum.inr Sum.inr).det ≠ 0) := by
   obtain ⟨Q, hQ, he⟩ := exists_det_eq_pow_mul_of_vanishing_rows G r hrow hcol
-  have hQne : Q ≠ 0 := by
-    intro h
-    exact hG (by rw [hQ, h, mul_zero])
+  have hQne : Q ≠ 0 := by exact fun h => hG (by rw [hQ, h, mul_zero])
   have hmult : G.det.rootMultiplicity r = Fintype.card κ + Q.rootMultiplicity r := by
     rw [hQ, rootMultiplicity_mul (hQ ▸ hG), rootMultiplicity_X_sub_C_pow]
   refine ⟨by rw [hmult]; lia, ?_⟩

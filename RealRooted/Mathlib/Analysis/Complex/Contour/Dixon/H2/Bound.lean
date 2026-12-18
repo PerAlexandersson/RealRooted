@@ -94,8 +94,7 @@ private theorem tendsto_zero_cocompact_of_norm_le_div {F : ℂ → ℂ} {R C : �
   calc ‖F w‖ ≤ C / (‖w‖ - R) := hbound w hRw
     _ < ε := by
         rw [div_lt_iff₀ hpos]
-        have h2 : C / ε < ‖w‖ - R := by
-          linarith [lt_of_le_of_lt (le_max_right _ _) hw]
+        have h2 : C / ε < ‖w‖ - R := by linarith [lt_of_le_of_lt (le_max_right _ _) hw]
         rw [div_lt_iff₀ hε] at h2
         linarith [mul_comm ε (‖w‖ - R)]
 

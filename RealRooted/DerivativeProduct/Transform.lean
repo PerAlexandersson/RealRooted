@@ -65,8 +65,7 @@ theorem betaTransform_C_mul (β a : ℝ) (p : ℝ[X]) :
 
 @[simp] theorem betaTransform_one (β : ℝ) : betaTransform β 1 = 1 := by
   have h := betaTransform_X_pow β 0
-  rw [pow_zero] at h
-  exact h
+  rwa [pow_zero] at h
 
 theorem betaTransform_C (β a : ℝ) : betaTransform β (C a) = C a := by
   simpa using betaTransform_C_mul β a 1
@@ -113,8 +112,7 @@ afterwards. -/
 theorem betaTransform_X_mul_eq {β : ℝ} (hβ : β ≠ 0) (p : ℝ[X]) :
     betaTransform β (X * p) = C β * betaProduct β X (betaTransform β p) := by
   rw [betaTransform_X_mul, betaProduct_X_left]
-  have h : C β * C β⁻¹ = 1 := by
-    rw [← C_mul, mul_inv_cancel₀ hβ, C_1]
+  have h : C β * C β⁻¹ = 1 := by rw [← C_mul, mul_inv_cancel₀ hβ, C_1]
   linear_combination (-(X * (X + 1) * derivative (betaTransform β p))) * h
 
 private theorem betaTransform_X_mul_mul {β : ℝ} (hβ : 0 < β) {u : ℝ[X]}

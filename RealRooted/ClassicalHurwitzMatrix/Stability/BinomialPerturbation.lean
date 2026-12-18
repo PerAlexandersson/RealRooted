@@ -99,8 +99,7 @@ private lemma binomialCoefficientPerturbation_eval_ne_zero_of_re_nonneg
       _ = ‖1 + z‖ ^ (n * 2) := by rw [mul_comm]
       _ = (‖1 + z‖ ^ n) ^ 2 := pow_mul ‖1 + z‖ n 2
   rw [eval_binomialCoefficientPerturbation] at hzero
-  have heq : (1 + z) ^ n = -∑ k ∈ Finset.range n, c k * z ^ k := by
-    linear_combination hzero
+  have heq : (1 + z) ^ n = -∑ k ∈ Finset.range n, c k * z ^ k := by linear_combination hzero
   have hnormeq :
       ‖(1 + z) ^ n‖ ^ 2 = ‖∑ k ∈ Finset.range n, c k * z ^ k‖ ^ 2 := by
     rw [heq, norm_neg]
@@ -149,8 +148,7 @@ theorem binomialCoefficientPerturbation_boundary
     dsimp [term]
     positivity
   have hzero_mem : 0 ∈ Finset.range n := Finset.mem_range.mpr (Nat.pos_of_ne_zero hn)
-  have hterm_zero : term 0 = 1 := by
-    simp [term, hc0]
+  have hterm_zero : term 0 = 1 := by simp [term, hc0]
   have herase_nonneg : 0 ≤ ∑ k ∈ (Finset.range n).erase 0, term k := by
     exact Finset.sum_nonneg fun k _ ↦ hterm_nonneg k
   have hdecomp :
@@ -163,13 +161,11 @@ theorem binomialCoefficientPerturbation_boundary
   refine ⟨rfl, fun k hk ↦ ?_⟩
   split_ifs with hk0
   · simpa [hk0] using hc0
-  · have hkmem : k ∈ (Finset.range n).erase 0 := by
-      simp [hk, hk0]
+  · have hkmem : k ∈ (Finset.range n).erase 0 := by simp [hk, hk0]
     have htk : term k = 0 :=
       (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hterm_nonneg i).mp
         herase_zero k hkmem
-    have hchoose : (n.choose k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos (Nat.le_of_lt hk)).ne'
+    have hchoose : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (Nat.le_of_lt hk)).ne'
     dsimp [term] at htk
     field_simp [hchoose] at htk
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp (by simpa using htk))
@@ -261,8 +257,7 @@ private lemma normalizedPerturbationCoefficient_eq_zero
   apply Finset.sum_eq_zero
   intro j hj
   simp only [ite_eq_right_iff]
-  intro heq
-  exact (hk (Finset.mem_image.mpr ⟨j, hj, heq⟩)).elim
+  exact fun heq => (hk (Finset.mem_image.mpr ⟨j, hj, heq⟩)).elim
 
 private lemma normalized_exponent_injective (n : ℕ) :
     Set.InjOn (fun j ↦ n - 2 * j) (Finset.Icc 1 (n / 2)) := by
@@ -335,8 +330,7 @@ private lemma normalizedPerturbationCoefficient_bound
         a j ^ 2 / (16 ^ j * (n.choose (2 * j) : ℝ)) := by
     have hj' := Finset.mem_Icc.mp hj
     have htwo : 2 * j ≤ n := by lia
-    rw [normalizedPerturbationCoefficient_apply a hj]
-    rw [Nat.choose_symm htwo]
+    rw [normalizedPerturbationCoefficient_apply a hj, Nat.choose_symm htwo]
     simp only [norm_div, Complex.norm_real, Real.norm_eq_abs, norm_pow,
       Complex.norm_ofNat]
     rw [div_pow, sq_abs]
@@ -348,8 +342,7 @@ private lemma normalizedPerturbationCoefficient_bound
         _ = _ := by norm_num
     rw [hpow]
     ring
-  rw [Finset.sum_congr rfl hterm]
-  exact ha
+  rwa [Finset.sum_congr rfl hterm]
 
 private lemma joukowski_re_pos {z : ℂ} (hz : 0 < z.re) :
     0 < ((z + z⁻¹) / 2).re := by
@@ -390,8 +383,7 @@ private lemma joukowski_term_identity
   rw [hn, pow_add, pow_add, hfour, ← hzw]
   field_simp
   simp only [Nat.add_sub_cancel_left]
-  have hcancel : (2 : ℂ) * z * ((z ^ 2 + 1) / (z * 2)) = z ^ 2 + 1 := by
-    field_simp
+  have hcancel : (2 : ℂ) * z * ((z ^ 2 + 1) / (z * 2)) = z ^ 2 + 1 := by field_simp
   calc
     _ = (a : ℂ) * ((2 : ℂ) * z * ((z ^ 2 + 1) / (z * 2))) ^ (n - 2 * j) := by
       rw [mul_pow, mul_pow]
@@ -424,8 +416,7 @@ private lemma eval_joukowski_binomialPerturbationFamily
   congr 1
   · exact (joukowski_base_identity n hz).symm
   · apply Finset.sum_congr rfl
-    intro j hj
-    exact (joukowski_term_identity hj (a j) hz).symm
+    exact fun j hj => (joukowski_term_identity hj (a j) hz).symm
 
 private lemma oddEvenPolynomial_binomialPerturbationFamily_rhp
     {n : ℕ} {a : ℕ → ℝ} (ha : BinomialPerturbationBound n a) :
@@ -467,8 +458,7 @@ private lemma binomialPerturbationFamily_coeff_top (n : ℕ) (a : ℕ → ℝ) :
     BigDescents.coeff_evenBinomPolyReal]
   norm_num
   apply Finset.sum_eq_zero
-  intro j hj
-  exact coeff_eq_zero_of_natDegree_lt (binomialPerturbationTerm_natDegree_lt a hj)
+  exact fun j hj => coeff_eq_zero_of_natDegree_lt (binomialPerturbationTerm_natDegree_lt a hj)
 
 private lemma isHurwitzStable_of_rhp_of_coeff_zero_pos {p : ℝ[X]}
     (hzero : 0 < p.coeff 0) (hrhp : IsRightHalfPlaneStable (complexify p)) :
@@ -554,11 +544,9 @@ private lemma isExceptionalBinomialPerturbation_of_boundary
     lia
   refine ⟨m, hn_eq, ?_, ?_⟩
   · have hcm := hboundary (n - 2 * m) (normalized_exponent_lt hm)
-    rw [normalizedPerturbationCoefficient_apply a hm] at hcm
-    rw [ite_eq_left hmzero] at hcm
+    rw [normalizedPerturbationCoefficient_apply a hm, ite_eq_left hmzero] at hcm
     have hden : (4 : ℂ) ^ m ≠ 0 := pow_ne_zero _ (by norm_num)
-    rw [div_eq_iff hden] at hcm
-    rw [neg_one_mul] at hcm
+    rw [div_eq_iff hden, neg_one_mul] at hcm
     have hfour : (4 : ℂ) ^ m = ((4 : ℝ) ^ m : ℂ) := by norm_num
     rw [hfour] at hcm
     have hreal : a m = -(4 : ℝ) ^ m := by exact_mod_cast hcm
@@ -623,8 +611,7 @@ theorem oddEvenPolynomial_binomialPerturbationFamily_strictlyStable
     have hmul : (2 : ℂ) ^ n * z ^ n *
         (binomialCoefficientPerturbation n
           (normalizedPerturbationCoefficient n a)).eval w = 0 := by
-      rw [← hid]
-      exact hroot
+      rwa [← hid]
     exact (mul_eq_zero.mp hmul).resolve_left
       (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hz0))
   have hboundary := binomialCoefficientPerturbation_boundary

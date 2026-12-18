@@ -91,15 +91,13 @@ private theorem eval_derivative_coordinateRestriction_at {m : ℕ}
       | mul_X p j hp =>
           by_cases hji : j = i
           · subst j
-            have hphiX : phi (MvPolynomial.X i) = Polynomial.C (z i) + Polynomial.X := by
-              simp [phi]
+            have hphiX : phi (MvPolynomial.X i) = Polynomial.C (z i) + Polynomial.X := by simp [phi]
             rw [MvPolynomial.pderiv_mul]
             simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
             rw [hphiX, MvPolynomial.pderiv_X_self, map_one, Polynomial.derivative_add,
               Polynomial.derivative_C, Polynomial.derivative_X]
             ring
-          · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by
-              simp [phi, hji]
+          · have hphiX : phi (MvPolynomial.X j) = Polynomial.C (z j) := by simp [phi, hji]
             rw [MvPolynomial.pderiv_mul]
             simp only [map_mul, map_add, Polynomial.derivative_mul, hp]
             rw [hphiX, MvPolynomial.pderiv_X_of_ne hji, map_zero,
@@ -139,18 +137,14 @@ theorem aboveRoots_sub_pderiv_of_barrier_le {m : ℕ}
       _ < 1 := by nlinarith [one_div_pos.mpr hδ]
   let q := coordinateRestriction w j p
   have hqpos : ∀ t, 0 ≤ t → 0 < q.eval t := by
-    intro t ht
-    exact coordinateRestriction_eval_pos_of_aboveRoots j hw t ht
-  have hqroots : ∀ r ∈ q.roots, r < 0 := by
-    exact coordinateRestriction_roots_lt_zero_of_aboveRoots j hw
+    exact fun t ht => coordinateRestriction_eval_pos_of_aboveRoots j hw t ht
+  have hqroots : ∀ r ∈ q.roots, r < 0 := coordinateRestriction_roots_lt_zero_of_aboveRoots j hw
   have hqsplit : q.Splits := by
     rcases hstable.orZero.coordinateRestriction_zero_or_splits w j with hzero | hsplits
     · have := hqpos 0 (by positivity)
       simp_all [q]
     · exact hsplits
-  have hqbarrier : univariateBarrier q 0 < 1 := by
-    rw [← barrier_eq_coordinateRestriction w j p]
-    exact hbarrier_w
+  have hqbarrier : univariateBarrier q 0 < 1 := by rwa [← barrier_eq_coordinateRestriction w j p]
   have hpositive := sub_derivative_eval_pos_of_univariateBarrier_lt_one
     hqsplit hqpos hqroots hqbarrier (δ) hδ.le
   have hpoly : coordinateRestriction w j (p - MvPolynomial.pderiv j p) = q - q.derivative := by
@@ -173,8 +167,7 @@ theorem aboveRoots_sub_pderiv_of_barrier_le {m : ℕ}
     simp only [Pi.add_apply, Pi.smul_apply]
     dsimp [w]
     ring
-  rw [hpoint, ← heval]
-  exact hpositive
+  rwa [hpoint, ← heval]
 
 /-- The MSS barrier does not increase under one derivative update. -/
 theorem barrier_sub_pderiv_le_of_barrier_le {m : ℕ}
@@ -189,11 +182,9 @@ theorem barrier_sub_pderiv_le_of_barrier_le {m : ℕ}
   have hpoint : Function.update z j (z j + δ) = y := by
     funext k
     by_cases hkj : k = j <;> simp_all [y]
-  have hFpos : 0 < F.eval δ := by
-    exact coordinateRestriction_eval_pos_of_aboveRoots j habove δ hδ.le
+  have hFpos : 0 < F.eval δ := coordinateRestriction_eval_pos_of_aboveRoots j habove δ hδ.le
   have hFne : F.eval δ ≠ 0 := hFpos.ne'
-  have hline : barrierLine i j p z = fun t => G.eval t / F.eval t := by
-    exact barrierLine_ratio i j p z
+  have hline : barrierLine i j p z = fun t => G.eval t / F.eval t := barrierLine_ratio i j p z
   have hratio : HasDerivAt (barrierLine i j p z)
       (PickRatio.polynomialRatioDerivative F G δ) δ := by
     rw [hline]
@@ -242,8 +233,7 @@ theorem barrier_sub_pderiv_le_of_barrier_le {m : ℕ}
   have hderiv_nonpos : deriv (barrierLine i j p z) δ ≤ 0 := by
     have hanti := barrierLine_antitoneOn_of_aboveRoots hstable habove i j
     have hanti' : AntitoneOn (barrierLine i j p z) (Set.Ioi 0) := by
-      intro a ha b hb hab
-      exact hanti (Set.mem_Ici.mpr ha.le) (Set.mem_Ici.mpr hb.le) hab
+      exact fun a ha b hb hab => hanti (Set.mem_Ici.mpr ha.le) (Set.mem_Ici.mpr hb.le) hab
     have hratio' : HasDerivWithinAt (barrierLine i j p z)
         (deriv (barrierLine i j p z) δ) (Set.Ioi 0) δ := by
       rw [hratio.deriv]
@@ -263,10 +253,8 @@ theorem barrier_sub_pderiv_le_of_barrier_le {m : ℕ}
     have hshift := barrierLine_le_of_nonneg hstable habove j j hδ.le
     change barrier j p y ≤ 1 - 1 / δ
     simpa [y] using hshift.trans hbarrier
-  have hden : 0 < 1 - barrier j p y := by
-    nlinarith [one_div_pos.mpr hδ]
-  have hden_lower : 1 / δ ≤ 1 - barrier j p y := by
-    linarith
+  have hden : 0 < 1 - barrier j p y := by nlinarith [one_div_pos.mpr hδ]
+  have hden_lower : 1 / δ ≤ 1 - barrier j p y := by linarith
   have hquot : -deriv (barrierLine i j p z) δ / (1 - barrier j p y) ≤
       δ * (-deriv (barrierLine i j p z) δ) := by
     apply (div_le_iff₀ hden).2

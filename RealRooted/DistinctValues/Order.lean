@@ -83,8 +83,7 @@ theorem markedPolynomial_eq_of_perm {l k : List (ℕ × ℝ)} (h : l.Perm k) :
       l.foldl (fun Q c => step c.1 c.2 Q) P =
         k.foldl (fun Q c => step c.1 c.2 Q) P := by
     apply h.foldl_eq'
-    intro c hc d hd Q
-    exact step_commute _ _ _ _ _
+    exact fun c hc d hd Q => step_commute _ _ _ _ _
   exact hfold 1
 
 /-- Sort columns by height while keeping each null weight with its column. -/
@@ -110,8 +109,7 @@ theorem markedPolynomial_mvRealStableOrZero_of_nonneg (columns : List (ℕ × �
     (ha : ∀ c ∈ columns, 0 ≤ c.2) : MvRealStableOrZero (markedPolynomial columns) := by
   rw [← markedPolynomial_sortColumns columns]
   apply markedPolynomial_mvRealStableOrZero _ (sortColumns_pairwise columns)
-  intro c hc
-  exact ha c ((List.mergeSort_perm _ _).mem_iff.mp hc)
+  exact fun c hc => ha c ((List.mergeSort_perm _ _).mem_iff.mp hc)
 
 end
 

@@ -91,8 +91,7 @@ theorem summand_pos (m : ℕ) (δ c d U V : ℝ) (i j : ℕ)
     (hbase : 0 < (m : ℝ) + c + d - 1 + δ)
     (hc : 0 < c) (hd : 0 < d) (hU : 0 < U) (hV : 0 < V) :
     0 < summand m δ c d U V i j := by
-  have hfac (n : ℕ) : 0 < (n.factorial : ℝ) := by
-    exact_mod_cast Nat.factorial_pos n
+  have hfac (n : ℕ) : 0 < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
   have hden :
       0 < ((m - i - j).factorial : ℝ) * i.factorial * j.factorial :=
     mul_pos (mul_pos (hfac _) (hfac _)) (hfac _)
@@ -115,8 +114,7 @@ theorem coeff_polynomial_pos {m k : ℕ} {δ c d U V : ℝ} (hk : k ≤ m)
   rw [coeff_polynomial]
   simp only [hk, ↓reduceIte]
   apply Finset.sum_pos
-  · intro ij hij
-    exact summand_pos m δ c d U V ij.1 ij.2 hbase hc hd hU hV
+  · exact fun ij hij => summand_pos m δ c d U V ij.1 ij.2 hbase hc hd hU hV
   · refine ⟨(m - k, 0), Finset.mem_antidiagonal.mpr ?_⟩
     simp
 

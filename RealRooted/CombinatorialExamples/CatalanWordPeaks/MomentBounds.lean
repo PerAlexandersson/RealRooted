@@ -165,8 +165,7 @@ theorem affine_moment {n : ℕ} (hn : (3 / 2 : ℝ) < (n : ℝ)) (A B : ℝ) :
   have h₁ : (((1 : ℕ) : ℝ)) + 1 / 2 < (n : ℝ) := by norm_num; linarith
   have hnR : (0 : ℝ) < (n : ℝ) := by linarith
   have hnNat : 0 < n := by exact_mod_cast hnR
-  have hw₀ : IntegrableOn (rayWeight n) (Ioi 0) := by
-    simpa using integrableOn_moment h₀
+  have hw₀ : IntegrableOn (rayWeight n) (Ioi 0) := by simpa using integrableOn_moment h₀
   have hw₁ : IntegrableOn (fun s => s * rayWeight n s) (Ioi 0) := by
     simpa using integrableOn_moment h₁
   have hA : IntegrableOn (fun s => A * rayWeight n s) (Ioi 0) := hw₀.const_mul A
@@ -202,8 +201,7 @@ theorem affine_tail_le {n N : ℕ} {r A B : ℝ} (hN : (3 / 2 : ℝ) < (N : ℝ)
     have hbase : (1 + s)⁻¹ ≤ (1 + r)⁻¹ :=
       (inv_le_inv₀ hsum (by positivity)).mpr (by linarith)
     have hpow := pow_le_pow_left₀ (by positivity : 0 ≤ (1 + s)⁻¹) hbase (n - N)
-    rw [rayWeight_shift hNn s, ← mul_assoc]
-    rw [mul_comm Q]
+    rw [rayWeight_shift hNn s, ← mul_assoc, mul_comm Q]
     exact mul_le_mul_of_nonneg_left hpow (mul_nonneg (by positivity)
       (rayWeight_nonneg N hs0)))
   have hfull : (∫ s in Ioi r, (A + B * s) * rayWeight N s) ≤

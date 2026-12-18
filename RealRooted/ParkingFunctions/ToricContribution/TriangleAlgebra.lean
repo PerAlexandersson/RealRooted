@@ -126,8 +126,7 @@ theorem iteratedDerivative_differentialEquation
             eigenvalue - d * (b + d - 1) - (b + 2 * d) := by
         ring
       have hparameter : b + 2 * (d + 1) = b + 2 * d + 2 := by ring
-      rw [hvalue, map_sub, hparameter]
-      rw [sub_mul]
+      rw [hvalue, map_sub, hparameter, sub_mul]
       convert hder using 1
       abel_nf
 
@@ -242,8 +241,7 @@ theorem shiftedJacobi_intervalRootData
     apply ne_of_gt
     apply Polynomial.ring_choose_pos
     linarith
-  · intro r hr
-    exact shiftedJacobi_isRoot_mem_Ioo n hα hβ ((mem_roots hp_ne).mp hr)
+  · exact fun r hr => shiftedJacobi_isRoot_mem_Ioo n hα hβ ((mem_roots hp_ne).mp hr)
   · intro r hr
     apply eval_derivative_ne_zero_of_rootMultiplicity_eq_one hr
     have hcount : (shiftedJacobi n α β).roots.count r = 1 :=
@@ -295,8 +293,7 @@ theorem iteratedDerivative_jPolynomial_intervalRootData
   have hβ : -1 < (1 : ℝ) + d := by linarith
   have hdata :=
     (shiftedJacobi_intervalRootData (m - 1 - d) hα hβ).C_mul hc
-  rw [← heq] at hdata
-  exact hdata
+  rwa [← heq] at hdata
 
 /-- Every entry in the finite `J` triangle through its diagonal has the exact
 degree and simple roots in the open unit interval. -/
@@ -473,8 +470,7 @@ theorem iteratedDerivative_jPolynomial_differentialEquation (m ε d : ℕ) :
     ring
   have ha : (ε : ℝ) + d + 2 = (ε : ℝ) + 2 + d := by ring
   have hb : (ε : ℝ) + 2 * d + 4 = (ε : ℝ) + 4 + 2 * d := by ring
-  rw [hvalue, ha, hb]
-  exact h
+  rwa [hvalue, ha, hb]
 
 /-- The vertical differential identity propagated across every Darboux square
 of the finite-offset triangle. -/
@@ -488,8 +484,7 @@ theorem triangleFamily_vertical_differentialEquation (m ε d : ℕ) :
           (triangleFamily ((ε : ℝ) + 1 / 2) (jPolynomial m ε) (d + 1) t) = 0
   | 0 => by
       have ha : (ε : ℝ) + 1 / 2 + d + 3 / 2 = (ε : ℝ) + d + 2 := by ring
-      have hb : (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 = (ε : ℝ) + 2 * d + 4 := by
-        ring
+      have hb : (ε : ℝ) + 1 / 2 + 2 * d + 7 / 2 = (ε : ℝ) + 2 * d + 4 := by ring
       simp only [triangleFamily_zero, Nat.cast_zero, sub_zero]
       rw [ha, hb]
       exact iteratedDerivative_jPolynomial_differentialEquation m ε d
@@ -510,8 +505,7 @@ theorem triangleFamily_vertical_differentialEquation (m ε d : ℕ) :
             (ε : ℝ) + 1 / 2 + d + 1 + 1 := by
         ring
       push_cast
-      rw [ht, hd]
-      exact hmap
+      rwa [ht, hd]
 
 /-- The last Darboux square in a row expresses the next diagonal entry using
 the vertical eigenvalue and the `(1-X)` correction. -/

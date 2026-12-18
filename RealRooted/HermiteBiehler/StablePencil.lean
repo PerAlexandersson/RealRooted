@@ -122,8 +122,7 @@ theorem IsUpperHalfPlaneStablePencil.swap_neg {f g : ℝ[X]}
     rw [Complex.neg_im, Complex.inv_im]
     have hnorm : 0 < Complex.normSq w := Complex.normSq_pos.mpr hw0
     have hquot : 0 < w.im / Complex.normSq w := div_pos hw hnorm
-    rw [neg_div, neg_neg]
-    exact hquot
+    rwa [neg_div, neg_neg]
   have hzero' : (complexify g).eval z +
       w * -(complexify f).eval z = 0 := by
     simpa [complexify] using hzero
@@ -181,16 +180,13 @@ theorem isUpperHalfPlaneStablePencil_of_strictInterl_of_natDegree_pos
     rw [Complex.inv_im]
     exact div_nonneg (neg_nonneg.mpr hratio)
       (Complex.normSq_nonneg (G / F))
-  have hinv_eq : (G / F)⁻¹ = F / G := by
-    field_simp
+  have hinv_eq : (G / F)⁻¹ = F / G := by field_simp
   rw [hinv_eq] at hinv_nonneg
   have hw_eq' : w = -F / G := by
     apply (eq_div_iff hG).2
     dsimp [F, G] at hzero ⊢
     linear_combination hzero
-  have hw_eq : w = -(F / G) := by
-    rw [← neg_div]
-    exact hw_eq'
+  have hw_eq : w = -(F / G) := by rwa [← neg_div]
   rw [hw_eq, Complex.neg_im] at hw
   linarith
 
@@ -208,12 +204,10 @@ theorem isUpperHalfPlaneStablePencil_of_strictInterl
       lia
     have hf0 : 0 < f.coeff 0 := by
       unfold HasPosLeadingCoeff at hf
-      rw [leadingCoeff, hfdeg0] at hf
-      exact hf
+      rwa [leadingCoeff, hfdeg0] at hf
     have hg0 : 0 < g.coeff 0 := by
       unfold HasPosLeadingCoeff at hg
-      rw [leadingCoeff, hgdeg0] at hg
-      exact hg
+      rwa [leadingCoeff, hgdeg0] at hg
     rw [eq_C_of_natDegree_eq_zero hfdeg0,
       eq_C_of_natDegree_eq_zero hgdeg0]
     intro z w hz hw hzero

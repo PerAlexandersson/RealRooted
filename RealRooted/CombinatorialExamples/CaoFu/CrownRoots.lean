@@ -47,8 +47,7 @@ private theorem exists_centered_quotient (n : ℕ) :
     rw [hU, hV]
     norm_num
     ring
-  have hEdeg : E.natDegree = 2 * (n + 2) := by
-    exact centeredTracePolynomial_natDegree (n + 1)
+  have hEdeg : E.natDegree = 2 * (n + 2) := centeredTracePolynomial_natDegree (n + 1)
   have hE0 : E ≠ 0 := by intro h; rw [h, natDegree_zero] at hEdeg; lia
   have hV0 : V ≠ 0 := by intro h; rw [h, mul_zero] at hE; exact hE0 hE
   have hF0 : (X ^ 2 - 1 : Polynomial ℝ) ≠ 0 := by

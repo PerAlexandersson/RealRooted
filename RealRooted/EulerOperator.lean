@@ -254,10 +254,7 @@ theorem polarTheta_eq_reciprocalShift_derivative_reciprocalShift
     have hsum : N - 1 - k + 1 = N - k := by grind
     have hcast : ((N - 1 - k : ℕ) : ℝ) + 1 = ((N - k : ℕ) : ℝ) := by
       simpa [Nat.cast_add, Nat.cast_one] using congrArg (fun m : ℕ => (m : ℝ)) hsum
-    rw [hcast]
-    rw [hsum]
-    rw [Polynomial.revAt_le (Nat.sub_le N k)]
-    rw [Nat.sub_sub_self hk_le]
+    rw [hcast, hsum, Polynomial.revAt_le (Nat.sub_le N k), Nat.sub_sub_self hk_le]
     rw [Nat.cast_sub hk_le]
     ring
   · have hNk : N ≤ k := le_of_not_gt hk
@@ -267,8 +264,7 @@ theorem polarTheta_eq_reciprocalShift_derivative_reciprocalShift
           simp
       | succ N =>
           have hNk' : N < k := by grind
-          rw [show N + 1 - 1 = N by simp]
-          rw [Polynomial.revAt_eq_self_of_lt hNk']
+          rw [show N + 1 - 1 = N by simp, Polynomial.revAt_eq_self_of_lt hNk']
           simp_all
     have hrhs_coeff :
         p.coeff (Polynomial.revAt N (Polynomial.revAt (N - 1) k + 1)) = 0 := by

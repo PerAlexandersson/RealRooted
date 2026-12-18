@@ -93,15 +93,13 @@ theorem mem_descentSet {n : ℕ} {σ : Equiv.Perm (Fin (n + 1))} {m : ℕ} :
       lia
     let i : Fin n := ⟨m, hm⟩
     refine ⟨i, rfl, ?_⟩
-    rw [List.getElem_ofFn, List.getElem_ofFn] at hlt
-    exact hlt
+    rwa [List.getElem_ofFn, List.getElem_ofFn] at hlt
   · rintro ⟨i, rfl, hlt⟩
     have hi : (i : ℕ) + 1 < (List.ofFn σ).length := by
       simp only [List.length_ofFn]
       lia
     refine ⟨hi, ?_⟩
-    rw [List.getElem_ofFn, List.getElem_ofFn]
-    exact hlt
+    rwa [List.getElem_ofFn, List.getElem_ofFn]
 
 /-- Every descent position of a permutation of `n + 1` letters is below `n`. -/
 theorem descentSet_subset_range {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :
@@ -120,8 +118,7 @@ theorem mem_peakSet {n : ℕ} {σ : Equiv.Perm (Fin n)} {j : Fin n} :
   constructor
   · rintro ⟨hi, h, hleft, hright⟩
     have hjlt : j.val < n := j.isLt
-    have hbound : j.val + 1 < n := by
-      simpa only [List.length_ofFn] using h
+    have hbound : j.val + 1 < n := by simpa only [List.length_ofFn] using h
     let i : Fin n := ⟨j.val - 1, by lia⟩
     let k : Fin n := ⟨j.val + 1, by lia⟩
     refine ⟨i, k, ?_, ?_, ?_, ?_⟩
@@ -151,8 +148,7 @@ theorem mem_peakSet {n : ℕ} {σ : Equiv.Perm (Fin n)} {j : Fin n} :
 theorem descentSet_reverse {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (reverse σ).descentSet =
       σ.ascentSet.image (fun i => n - 2 - i) := by
-  rw [descentSet, ofFn_reverse, List.descentSet_reverse]
-  rw [ascentSet_eq_list]
+  rw [descentSet, ofFn_reverse, List.descentSet_reverse, ascentSet_eq_list]
   simp only [List.length_ofFn]
 
 /-- Complement exchanges the descents and ascents of a permutation. -/

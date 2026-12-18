@@ -104,6 +104,14 @@ theorem isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le
     · exact le_of_not_gt fun hwim => hkstable w hwim (mem_roots'.mp hw).2
   exact (not_le_of_gt hz) hzclosed
 
+private theorem interl_of_pf_coeff_tendsto_of_natDegree_le_stable {f : ℝ[X]}
+    (hf : IsPFPolynomial f) {c : ℂ} (hc : c ≠ 0) :
+    C c * complexify f = 0 ∨ IsUpperHalfPlaneStable (C c * complexify f) := by
+  by_cases h : f = 0
+  · simp [h]
+  · exact .inr
+      ((isUpperHalfPlaneStable_complexify_of_splits (hf.ne_zero_and_splits h).2 h).C_mul hc)
+
 /-- Uniformly bounded-degree coefficientwise limits preserve zero-aware
 interlacing for Pólya-frequency polynomial pairs. -/
 theorem interl_of_pf_coeff_tendsto_of_natDegree_le
@@ -118,101 +126,35 @@ theorem interl_of_pf_coeff_tendsto_of_natDegree_le
     (hqcoeff : ∀ i, Tendsto (fun k => (q k).coeff i) atTop
       (𝓝 (q₀.coeff i))) :
     Interl p₀ q₀ := by
-  have hp₀pf : IsPFPolynomial p₀ :=
-    IsPFPolynomial.of_coeff_tendsto hp hpcoeff
-  have hq₀pf : IsPFPolynomial q₀ :=
-    IsPFPolynomial.of_coeff_tendsto hq hqcoeff
   by_cases hp₀zero : p₀ = 0
   · exact Or.inl hp₀zero
   by_cases hq₀zero : q₀ = 0
   · exact Or.inr (Or.inl hq₀zero)
-  right
-  right
-  have hp₀pos : HasPosLeadingCoeff p₀ :=
-    HasNonnegCoeffs.pos_leadingCoeff hp₀pf.hasNonnegCoeffs hp₀zero
-  have hq₀pos : HasPosLeadingCoeff q₀ :=
-    HasNonnegCoeffs.pos_leadingCoeff hq₀pf.hasNonnegCoeffs hq₀zero
-  let H : ℕ → ℂ[X] := fun k => hermiteBiehlerPolynomial (q k) (p k)
-  let H₀ : ℂ[X] := hermiteBiehlerPolynomial q₀ p₀
-  have hHdeg : ∀ k, (H k).natDegree ≤ N := by
-    intro k
-    dsimp only [H, hermiteBiehlerPolynomial, complexify]
-    refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-    · simpa only [natDegree_map_eq_of_injective Complex.ofRealHom.injective]
-        using hqdeg k
-    · exact (natDegree_C_mul_le _ _).trans <| by
-        simpa only [natDegree_map_eq_of_injective Complex.ofRealHom.injective]
-          using hpdeg k
-  have hH₀deg : H₀.natDegree ≤ N := by
-    dsimp only [H₀, hermiteBiehlerPolynomial, complexify]
-    refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-    · simpa only [natDegree_map_eq_of_injective Complex.ofRealHom.injective]
-        using natDegree_le_iff_coeff_eq_zero.mpr fun i hi => by
-          have hzero : ∀ k, (q k).coeff i = 0 := fun k =>
-            coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hqdeg k) hi)
-          exact tendsto_nhds_unique (hqcoeff i)
-            (by simp [hzero])
-    · apply (natDegree_C_mul_le _ _).trans
-      simpa only [natDegree_map_eq_of_injective Complex.ofRealHom.injective]
-        using natDegree_le_iff_coeff_eq_zero.mpr fun i hi => by
-          have hzero : ∀ k, (p k).coeff i = 0 := fun k =>
-            coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hpdeg k) hi)
-          exact tendsto_nhds_unique (hpcoeff i)
-            (by simp [hzero])
-  have hHcoeff : ∀ i, Tendsto (fun k => (H k).coeff i) atTop
-      (𝓝 (H₀.coeff i)) := by
-    intro i
-    simp only [H, H₀, hermiteBiehler_coeff]
+  refine .inr (.inr (strictInterl_of_upperHalfPlaneStable_hermiteBiehler
+    ((IsPFPolynomial.of_coeff_tendsto hq hqcoeff).hasNonnegCoeffs.pos_leadingCoeff hq₀zero)
+    ((IsPFPolynomial.of_coeff_tendsto hp hpcoeff).hasNonnegCoeffs.pos_leadingCoeff hp₀zero) ?_))
+  have hHdeg : ∀ k, (hermiteBiehlerPolynomial (q k) (p k)).natDegree ≤ N := fun k =>
+    (natDegree_add_le _ _).trans (max_le (by simpa [complexify] using hqdeg k)
+      ((natDegree_C_mul_le _ _).trans (by simpa [complexify] using hpdeg k)))
+  have hHcoeff : ∀ i, Tendsto (fun k => (hermiteBiehlerPolynomial (q k) (p k)).coeff i) atTop
+      (𝓝 ((hermiteBiehlerPolynomial q₀ p₀).coeff i)) := fun i => by
+    simp only [hermiteBiehler_coeff]
     exact ((Complex.continuous_ofReal.tendsto _).comp (hqcoeff i)).add
-      (tendsto_const_nhds.mul
-        ((Complex.continuous_ofReal.tendsto _).comp (hpcoeff i)))
-  have hHstable : ∀ k, H k = 0 ∨ IsUpperHalfPlaneStable (H k) := by
-    intro k
-    rcases hinterl k with hpzero | hqzero | hpq
-    · dsimp only [H]
-      rw [hpzero]
-      by_cases hqzero' : q k = 0
-      · left
-        simp [hermiteBiehlerPolynomial, hqzero']
-      · right
-        simpa [hermiteBiehlerPolynomial] using
-          isUpperHalfPlaneStable_complexify_of_splits
-            ((hq k).ne_zero_and_splits hqzero').2 hqzero'
-    · dsimp only [H]
-      rw [hqzero]
-      by_cases hpzero' : p k = 0
-      · left
-        simp [hermiteBiehlerPolynomial, hpzero']
-      · right
-        intro z hz
-        simp only [hermiteBiehlerPolynomial, complexify_zero, zero_add,
-          eval_mul, eval_C]
-        exact mul_ne_zero (by simp)
-          (eval_complexify_ne_zero_of_splits_of_im_pos
-            ((hp k).ne_zero_and_splits hpzero').2 hpzero' hz)
-    · right
-      dsimp only [H]
-      exact hermiteBiehlerForwardPos
-        (HasNonnegCoeffs.pos_leadingCoeff
-          (hq k).hasNonnegCoeffs hpq.2.1.1)
-        (HasNonnegCoeffs.pos_leadingCoeff
-          (hp k).hasNonnegCoeffs hpq.1.1)
-        hpq
-  have hH₀zero : H₀ ≠ 0 := by
-    intro hzero
-    have hcoeff := congrArg (fun r : ℂ[X] => r.coeff p₀.natDegree) hzero
-    rw [hermiteBiehler_coeff] at hcoeff
-    have him := congrArg Complex.im hcoeff
-    simp only [coeff_zero, Complex.add_im, Complex.ofReal_im, zero_add,
-      Complex.mul_im, Complex.I_re, zero_mul, Complex.I_im, one_mul,
-      Complex.ofReal_re] at him
-    exact (leadingCoeff_ne_zero.mpr hp₀zero) (by simpa using him)
-  have hH₀stable : IsUpperHalfPlaneStable H₀ :=
-    isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le hH₀zero hHdeg
-      hHstable fun z =>
-        Polynomial.tendsto_eval_of_coeff_tendsto_of_natDegree_le
-          hHdeg hH₀deg hHcoeff z
-  exact strictInterl_of_upperHalfPlaneStable_hermiteBiehler
-    hq₀pos hp₀pos hH₀stable
+      (tendsto_const_nhds.mul ((Complex.continuous_ofReal.tendsto _).comp (hpcoeff i)))
+  have hH₀deg : (hermiteBiehlerPolynomial q₀ p₀).natDegree ≤ N :=
+    natDegree_le_iff_coeff_eq_zero.mpr fun i hi => tendsto_nhds_unique (hHcoeff i)
+      (tendsto_const_nhds.congr fun k =>
+        (coeff_eq_zero_of_natDegree_lt ((hHdeg k).trans_lt hi)).symm)
+  refine isUpperHalfPlaneStable_of_tendsto_eval_of_natDegree_le (fun h => hp₀zero ?_) hHdeg
+    (fun k => ?_) (Polynomial.tendsto_eval_of_coeff_tendsto_of_natDegree_le hHdeg hH₀deg hHcoeff)
+  · ext n
+    simpa [hermiteBiehler_coeff] using congrArg (fun r => (r.coeff n).im) h
+  rcases hinterl k with h | h | h
+  · simpa [hermiteBiehlerPolynomial, h] using
+      interl_of_pf_coeff_tendsto_of_natDegree_le_stable (hq k) one_ne_zero
+  · simpa [hermiteBiehlerPolynomial, h] using
+      interl_of_pf_coeff_tendsto_of_natDegree_le_stable (hp k) Complex.I_ne_zero
+  · exact .inr (hermiteBiehlerForwardPos ((hq k).hasNonnegCoeffs.pos_leadingCoeff h.2.1.1)
+      ((hp k).hasNonnegCoeffs.pos_leadingCoeff h.1.1) h)
 
 end RealRooted

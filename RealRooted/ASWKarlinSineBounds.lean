@@ -105,8 +105,7 @@ lemma signVariations_sin_mul_le_one_of_last_le_two_pi
         have hindex_cast : ((q + 1 + (i : ℕ) : ℕ) : ℝ) ≤ N := by exact_mod_cast hindex
         exact (mul_le_mul_of_nonneg_right hindex_cast hθ0).trans hlast)
     have hsum : q + 1 + (N + 1 - (q + 1)) = N + 1 := Nat.add_sub_of_le hcut
-    rw [hsum] at hle
-    exact hle
+    rwa [hsum] at hle
   · have hNq : N ≤ q := by lia
     have hlast_pi : (N : ℝ) * θ ≤ Real.pi := by
       have hN_le_q : (N : ℝ) ≤ q := by exact_mod_cast hNq
@@ -179,8 +178,7 @@ lemma signVariations_sin_mul_lt_of_last_le_nat_mul_pi
                   have hi := i.isLt
                   dsimp [Fin.natAdd]
                   lia
-                have hindex_cast : ((Fin.natAdd (q + 1) i : ℕ) : ℝ) ≤ N := by
-                  exact_mod_cast hindex
+                have hindex_cast : ((Fin.natAdd (q + 1) i : ℕ) : ℝ) ≤ N := by exact_mod_cast hindex
                 exact (mul_le_mul_of_nonneg_right hindex_cast hθ0).trans hlast
               rcases Nat.even_or_odd k with hk_even | hk_odd
               · apply Fin.signVariations_le_succ_of_natAdd_nonneg
@@ -318,8 +316,7 @@ private lemma signVariations_sin_add_mul_le_succ_of_tail_between_nat_mul_pi
       have hi := i.isLt
       dsimp [Fin.natAdd]
       lia
-    have hindex_cast : ((Fin.natAdd (q + 1) i : ℕ) : ℝ) ≤ N := by
-      exact_mod_cast hindex
+    have hindex_cast : ((Fin.natAdd (q + 1) i : ℕ) : ℝ) ≤ N := by exact_mod_cast hindex
     have hangle_le_last :
         phase + ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ ≤
           phase + (N : ℝ) * θ := by

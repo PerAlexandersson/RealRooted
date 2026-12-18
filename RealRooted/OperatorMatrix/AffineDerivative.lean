@@ -144,8 +144,7 @@ theorem affineDRow_isPFPolynomial_upTo_iff {a b A B : ℝ} {N : ℕ} (hN : 2 ≤
   · intro hall
     exact row_cross_of_cap_two h (fun p q hp hq hi hd he ↦
       hall p q hp hq hi (hd.trans hN) (he.trans hN))
-  · intro hc p q hp hq hi _ _
-    exact (affineDRow_pf_anchor h hc hp hq hi).1
+  · exact fun hc p q hp hq hi _ _ => (affineDRow_pf_anchor h hc hp hq hi).1
 
 /-- The unrestricted affine-derivative row criterion. -/
 theorem affineDRow_isPFPolynomial_iff {a b A B : ℝ}
@@ -153,10 +152,8 @@ theorem affineDRow_isPFPolynomial_iff {a b A B : ℝ}
     (∀ p q : ℝ[X], IsPFPolynomial p → IsPFPolynomial q → Interl p q →
       IsPFPolynomial (affineDRow a b A B p q)) ↔ a * B ≤ A * b := by
   constructor
-  · intro hall
-    exact row_cross_of_cap_two h (fun p q hp hq hi _ _ ↦ hall p q hp hq hi)
-  · intro hc p q hp hq hi
-    exact (affineDRow_pf_anchor h hc hp hq hi).1
+  · exact fun hall => row_cross_of_cap_two h (fun p q hp hq hi _ _ ↦ hall p q hp hq hi)
+  · exact fun hc p q hp hq hi => (affineDRow_pf_anchor h hc hp hq hi).1
 
 private theorem column_cross_of_linear {a c A C₀ : ℝ}
     (hcol : IsPFPolynomial (affineD a A (X + 1)) ∧
@@ -191,8 +188,7 @@ theorem affineD_column_through_iff {a c A C₀ : ℝ} {N : ℕ} (hN : 1 ≤ N)
   constructor
   · intro hall
     exact column_cross_of_linear (hall (X + 1) isPFPolynomial_X_add_one (by simpa using hN))
-  · intro hc p hp _
-    exact affineD_column h hc hp
+  · exact fun hc p hp _ => affineD_column h hc hp
 
 /-- The unrestricted same-input affine-derivative column criterion, including PF images. -/
 theorem affineD_column_iff {a c A C₀ : ℝ}
@@ -201,10 +197,8 @@ theorem affineD_column_iff {a c A C₀ : ℝ}
       IsPFPolynomial (affineD a A p) ∧ IsPFPolynomial (affineD c C₀ p) ∧
         Interl (affineD a A p) (affineD c C₀ p)) ↔ A * c ≤ a * C₀ := by
   constructor
-  · intro hall
-    exact column_cross_of_linear (hall (X + 1) isPFPolynomial_X_add_one)
-  · intro hc p hp
-    exact affineD_column h hc hp
+  · exact fun hall => column_cross_of_linear (hall (X + 1) isPFPolynomial_X_add_one)
+  · exact fun hc p hp => affineD_column h hc hp
 
 example : ∀ p q : ℝ[X], IsPFPolynomial p → IsPFPolynomial q → Interl p q →
     IsPFPolynomial (affineDRow 0 1 1 0 p q) := by

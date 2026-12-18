@@ -86,10 +86,8 @@ theorem isMatchingEdgeFinset_iff_lineGraph_isIndepSet {V : Type u}
     (G : _root_.SimpleGraph V) (M : Finset G.edgeSet) :
     IsMatchingEdgeFinset G M ↔ G.lineGraph.IsIndepSet (M : Set G.edgeSet) := by
   constructor
-  · intro h e₁ he₁ e₂ he₂ hne hadj
-    exact h he₁ he₂ hne hadj.2
-  · intro h e₁ he₁ e₂ he₂ hne hnonempty
-    exact h he₁ he₂ hne ⟨hne, hnonempty⟩
+  · exact fun h e₁ he₁ e₂ he₂ hne hadj => h he₁ he₂ hne hadj.2
+  · exact fun h e₁ he₁ e₂ he₂ hne hnonempty => h he₁ he₂ hne ⟨hne, hnonempty⟩
 
 /-- Matching-generating polynomial, represented as the independence polynomial
 of the line graph. -/
@@ -142,8 +140,7 @@ theorem coeff_weightedMatchingPolynomialByEdges
     (weightedMatchingPolynomialByEdges G wt).coeff k =
       weightedMatchingNumber G wt k := by
   classical
-  rw [weightedMatchingPolynomialByEdges, weightedMatchingNumber]
-  rw [finsetSum_coeff]
+  rw [weightedMatchingPolynomialByEdges, weightedMatchingNumber, finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro M hM
   have hprod : (∏ e ∈ M, C (wt e)) = C (∏ e ∈ M, wt e) := by simp only [map_prod]

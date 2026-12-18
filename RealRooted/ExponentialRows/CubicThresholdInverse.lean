@@ -176,8 +176,7 @@ private theorem inverse_recurrence_not_nonnegative {u : ℕ → ℝ} {d ρ : ℝ
     dsimp [b, c]
     field_simp
     nlinarith
-  have hb : b < 2 * Real.sqrt c := by
-    nlinarith [Real.sq_sqrt cpos.le, Real.sqrt_nonneg c]
+  have hb : b < 2 * Real.sqrt c := by nlinarith [Real.sq_sqrt cpos.le, Real.sqrt_nonneg c]
   have hqc : ρ * c < 1 := by
     dsimp [c]
     field_simp

@@ -152,7 +152,6 @@ theorem rootMultiplicity_det_eq_finrank_ker_iff (G : Matrix ι ι ℂ[X]) (R : �
     rw [map_derivative_conjTranspose_mul_mul, map_eval_conjTranspose_mul_mul]
     rfl
   rw [horder, hderiv] at hblock
-  rw [hdim]
-  exact hblock
+  rwa [hdim]
 
 end Matrix

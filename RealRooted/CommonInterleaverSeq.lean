@@ -52,10 +52,8 @@ private lemma pairwise_ge_of_rootSlot_points
   have hj_slot : j.1 < (rootSeqDesc f).length + 1 := by
     have : j.1 < f.natDegree + 1 := by simpa [hn] using j.2
     simpa [rootSeqDesc_length hf] using this
-  have hxi : x i ∈ rootSlotInterval (rootSeqDesc f) ⟨i.1, hi_slot⟩ := by
-    simpa using hslot i.1 i.2
-  have hxj : x j ∈ rootSlotInterval (rootSeqDesc f) ⟨j.1, hj_slot⟩ := by
-    simpa using hslot j.1 j.2
+  have hxi : x i ∈ rootSlotInterval (rootSeqDesc f) ⟨i.1, hi_slot⟩ := by simpa using hslot i.1 i.2
+  have hxj : x j ∈ rootSlotInterval (rootSeqDesc f) ⟨j.1, hj_slot⟩ := by simpa using hslot j.1 j.2
   exact
     CommonInterleaver.RootSlots.le_of_mem_rootSlots_of_lt
       (rs := rootSeqDesc f)

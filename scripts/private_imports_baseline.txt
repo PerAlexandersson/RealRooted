@@ -1,4 +1,4 @@
-RealRooted/CombinatorialExamples/LongCycleDescents/Structural/RankBounds.lean: RealRooted.Mathlib.Data.Array.GetD
+RealRooted/CombinatorialExamples/LongCycleDescents/Structural/ShortCertificate.lean: RealRooted.Mathlib.Data.Array.GetD
 RealRooted/DegreeDropReversal.lean: RealRooted.Mathlib.Algebra.Polynomial.Reverse
 RealRooted/HosterStump/Sequence.lean: RealRooted.WagnerX.NonnegativeRoots
 RealRooted/Interlacing/Reversal.lean: RealRooted.Mathlib.Algebra.Polynomial.Reverse

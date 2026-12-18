@@ -136,8 +136,7 @@ theorem exists_coeff_radius_forall_root_near
         simpa [hqdegree] using hzw
       _ < ρ * max ‖z‖ 1 := mul_lt_mul_of_pos_right hfactor hmax
   have hwbound : ‖w‖ < B := by
-    have hwbound' : ‖w‖ < (p.cauchyBound : ℝ) := by
-      exact_mod_cast hw.norm_lt_cauchyBound hp0
+    have hwbound' : ‖w‖ < (p.cauchyBound : ℝ) := by exact_mod_cast hw.norm_lt_cauchyBound hp0
     exact hwbound'.trans_le (le_max_left _ _)
   have hρhalf : ρ ≤ 1 / 2 := min_le_left _ _
   have hmaxbound : max ‖z‖ 1 < 2 * B := by
@@ -302,8 +301,7 @@ theorem isClopen_forall_isRoot_im_neg
       change z.im < 0 at hzneg
       change 0 < z.im at hzpos
       exact (not_lt_of_ge hzpos.le) hzneg)
-  · intro t z hz
-    exact lt_or_gt_of_ne (havoid t z hz)
+  · exact fun t z hz => lt_or_gt_of_ne (havoid t z hz)
 
 /-- Roots of a continuous monic fixed-degree family cannot move from the open
 lower half-plane to the open upper half-plane along a preconnected parameter

@@ -49,8 +49,7 @@ private lemma ins_der_iff {n : ℕ} (q : Fin (n + 1)) (τ : Equiv.Perm (Fin (n +
       exact (Fin.succ_ne_zero x).symm
     · rw [Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero _)
         (fun e => hx (Fin.succ_injective _ e))]
-      intro e
-      exact hx (h x (Fin.succ_injective _ e) ▸ Fin.succ_injective _ e)
+      exact fun e => hx (h x (Fin.succ_injective _ e) ▸ Fin.succ_injective _ e)
 
 private lemma ins_exc {n : ℕ} (q : Fin (n + 1)) (τ : Equiv.Perm (Fin (n + 1))) :
     (Equiv.Perm.decomposeFin.symm (q.succ, τ)).excedanceCount = excQ q τ + 1 := by
@@ -141,8 +140,7 @@ private lemma card_fix {n : ℕ} (k : ℕ) (q : Fin (n + 1)) :
     obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hxq
     rw [hA] at hx
     exact hσ.1 i (Fin.succAbove_right_injective hx)
-  · intro σ₁ _ σ₂ _ h
-    exact Equiv.Perm.extendDomainHom_injective (finSuccAboveEquiv q) h
+  · exact fun σ₁ _ σ₂ _ h => Equiv.Perm.extendDomainHom_injective (finSuccAboveEquiv q) h
   · intro τ hτ
     simp only [mem_filter, mem_univ, true_and] at hτ
     obtain ⟨hq, hfix, hk⟩ := hτ
@@ -211,10 +209,8 @@ private lemma step2 {n : ℕ} (k : ℕ) (q : Fin (n + 1)) :
     simp [hE, hnd, hq]
   · have hd : (∀ x, τ x = x → x = q) ↔ ∀ i, τ i ≠ i := by
       constructor
-      · intro h i hi
-        exact hq (h i hi ▸ hi)
-      · intro h x hx
-        exact absurd hx (h x)
+      · exact fun h i hi => hq (h i hi ▸ hi)
+      · exact fun h x hx => absurd hx (h x)
     simp [hd, hq]
 
 private lemma step4 (n k : ℕ) : ∑ q : Fin (n + 1),
@@ -268,8 +264,7 @@ private lemma coeff_derangementExcGenPoly (n k : ℕ) :
     · intro σ hσ
       simp only [mem_filter, mem_univ, true_and] at hσ ⊢
       exact hσ.2
-    · intro σ₁ _ σ₂ _ hσ
-      exact congrArg Subtype.val hσ
+    · exact fun σ₁ _ σ₂ _ hσ => congrArg Subtype.val hσ
     · intro σ hσ
       refine ⟨σ.1, ?_, rfl⟩
       simp only [mem_filter, mem_univ, true_and] at hσ ⊢
@@ -424,8 +419,7 @@ theorem derangementExcGenPoly_eq_polynomial :
       · rw [derangementExcGenPoly_recurrence,
           DerangementTransform.polynomial_recurrence]
         rw [ih (n + 1) (by lia), ih (n + 2) (by lia)]
-        have hc : C (n + 2 : ℝ) = (n + 2 : ℝ[X]) := by
-          simp [ofNat_def]
+        have hc : C (n + 2 : ℝ) = (n + 2 : ℝ[X]) := by simp [ofNat_def]
         rw [hc]
 
 /-- The derangement excedance generating polynomial is real-rooted for `n ≥ 2`. -/

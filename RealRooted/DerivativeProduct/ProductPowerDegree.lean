@@ -42,8 +42,7 @@ theorem leadingCoeff_derivProductPowMap_eq_mul (hw : w.natDegree ≤ 2)
     rw [coeff_eq_zero_of_natDegree_lt (p := derivProductPow w c g k) (by
       rw [natDegree_derivProductPow hw hA hc0 hc hg0]
       exact Nat.mul_lt_mul_of_pos_right hklt (Nat.pos_of_ne_zero hg)), mul_zero]
-  · intro hnot
-    exact False.elim (hnot (mem_support_iff.mpr (leadingCoeff_ne_zero.mpr hp.ne_zero)))
+  · exact fun hnot => False.elim (hnot (mem_support_iff.mpr (leadingCoeff_ne_zero.mpr hp.ne_zero)))
 
 /-- Even product powers have positive leading coefficient, including for negative-leading
 kernels. Associativity pairs the two halves into a self-product. -/

@@ -102,9 +102,7 @@ theorem rectangularConvolutionCoeff_narayanaPolynomial_eq_sum_transport
   apply Finset.sum_congr rfl
   intro i hi
   have hik : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hsum : i + (k - i) ≤ n := by
-    rw [Nat.add_sub_of_le hik]
-    exact hk
+  have hsum : i + (k - i) ≤ n := by rwa [Nat.add_sub_of_le hik]
   rw [← rectangularConvolutionGamma_mul_narayanaTransformCoeff m n i (k - i) hsum]
   ring
 
@@ -217,8 +215,7 @@ theorem coeff_rectangularConvolution_narayana (m n k : ℕ) (hk : k ≤ n) :
   rw [Finset.sum_congr rfl
     fun i hi => narayana_product_term_eq m n k i hk
       (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))]
-  rw [← Finset.mul_sum _ _ _, sum_factorial_recip_eq]
-  rw [narayanaTransformCoeff_eq_factorial m n k hk]
+  rw [← Finset.mul_sum _ _ _, sum_factorial_recip_eq, narayanaTransformCoeff_eq_factorial m n k hk]
   ring
 
 /-- Coefficients of the rectangular additive convolution of two generalized
@@ -271,8 +268,7 @@ theorem coeff_rectangularAdditiveConvolution_degreeSignFlip_narayanaPolynomial_o
       (by lia : n - (n - j - i) ≤ n)]
   rw [show n - (n - i) = i by lia,
     show n - (n - (n - j - i)) = n - j - i by lia]
-  rw [coeff_narayanaPolynomial_sub m n (n - j - i) hki_n]
-  rw [← hsign, ← hgamma]
+  rw [coeff_narayanaPolynomial_sub m n (n - j - i) hki_n, ← hsign, ← hgamma]
   ring
 
 /-- Mao--Wang's coefficient comparison: rectangular convolution of the

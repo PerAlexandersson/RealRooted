@@ -82,8 +82,7 @@ theorem exists_charpoly_compound_eq_prod [IsAlgClosed K] {n : ℕ}
     have h2 : (compound q T).charpoly = (compound q A).charpoly := by
       have h3 := charpoly_compound_conj (q := q) P⁻¹ A
       rw [inv_inv] at h3
-      rw [hTdef]
-      exact h3
+      rwa [hTdef]
     rw [h1, h2]
   refine ⟨fun i => T' i i, ?_, ?_⟩
   · have hA_T : T.charpoly = A.charpoly := by

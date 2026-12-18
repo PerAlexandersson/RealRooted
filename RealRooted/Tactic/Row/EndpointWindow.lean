@@ -204,8 +204,7 @@ def rationalEndpointWindowGoal : TacticM Unit := do
         push_cast at $hL $hU ⊢
         rr_row_field))
     factorTactics := factorTactics.push (← `(tactic|
-      have $hfactor : 0 ≤ $factor := by
-        $proof:tactic))
+      have $hfactor : 0 ≤ $factor := by $proof:tactic))
     product? ← match product? with
       | none => pure (some factor)
       | some product => some <$> `($product * $factor)

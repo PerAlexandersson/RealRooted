@@ -114,8 +114,7 @@ theorem a273717Coeff_eq_path_mul (m k : ℕ) (hk : 2 * k ≤ m) :
       apply Finset.sum_subset (Finset.range_mono (by lia : k + 1 ≤ m + 2))
       intro j _ hj
       have hi : a273717ReciprocalFactorial ((k : ℤ) - j) = 0 := by
-        have hjk : k < j := by
-          simpa only [Finset.mem_range, not_lt, Nat.add_one_le_iff] using hj
+        have hjk : k < j := by simpa only [Finset.mem_range, not_lt, Nat.add_one_le_iff] using hj
         simp [a273717ReciprocalFactorial,
           reciprocalFactorial_of_neg (by lia : (k : ℤ) - j < 0)]
       rw [a273717Term, hi]

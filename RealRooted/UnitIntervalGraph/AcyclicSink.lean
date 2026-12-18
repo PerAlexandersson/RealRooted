@@ -77,8 +77,7 @@ def graph : _root_.SimpleGraph (Fin n) where
   Adj i j :=
     i.val ≠ j.val ∧ a.left i ≤ j.val ∧ a.left j ≤ i.val
   symm.symm := by
-    intro i j h
-    exact ⟨h.1.symm, h.2.2, h.2.1⟩
+    exact fun i j h => ⟨h.1.symm, h.2.2, h.2.1⟩
   loopless.irrefl := by simp
 
 @[simp]
@@ -97,8 +96,7 @@ theorem graph_adj_of_lt {i j : Fin n} (hij : i < j) :
     a.graph.Adj i j ↔ a.left j ≤ i.val := by
   constructor
   · exact fun h ↦ h.2.2
-  · intro hleft
-    exact ⟨ne_of_lt hij, le_trans (a.left_le i) (Nat.le_of_lt hij), hleft⟩
+  · exact fun hleft => ⟨ne_of_lt hij, le_trans (a.left_le i) (Nat.le_of_lt hij), hleft⟩
 
 /-- A natural unit interval graph in its natural order is a reverse perfect elimination
 order: the earlier neighbours of each vertex form a clique. -/
@@ -131,8 +129,7 @@ def take (k : ℕ) (hk : k ≤ n) : Data k where
   left i := a.left (a.prefixEmbedding hk i)
   left_le i := a.left_le (a.prefixEmbedding hk i)
   monotone_left := by
-    intro i j hij
-    exact a.monotone_left ((a.prefixEmbedding hk).monotone hij)
+    exact fun i j hij => a.monotone_left ((a.prefixEmbedding hk).monotone hij)
 
 @[simp]
 theorem take_self : a.take n le_rfl = a := Data.ext rfl
@@ -236,8 +233,7 @@ theorem card_lastEarlierNeighbors {m : ℕ} (a : Data (m + 1)) :
     · intro i hi
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
       exact Finset.mem_Ico.mpr ⟨hi, i.isLt⟩
-    · intro i₁ hi₁ i₂ hi₂ heq
-      exact Fin.ext heq
+    · exact fun i₁ hi₁ i₂ hi₂ heq => Fin.ext heq
     · intro k hk
       rw [Finset.mem_Ico] at hk
       refine ⟨⟨k, hk.2⟩, ?_, rfl⟩
@@ -333,8 +329,7 @@ theorem sum_properInsertionCuts {m : ℕ} (a : Data (m + 1))
   simp only [not_true_eq_false, ite_false, add_zero]
   apply Finset.sum_congr rfl
   intro k hk
-  have hklt : k < a.width (Fin.last m) := by
-    simpa using Finset.mem_range.mp hk
+  have hklt : k < a.width (Fin.last m) := by simpa using Finset.mem_range.mp hk
   simp [hklt, Nat.ne_of_lt hklt]
 
 /-- Inserting the final, largest-labelled vertex adds one ascent for each
@@ -352,8 +347,7 @@ theorem extendOrientation_ascentCount {m : ℕ} (a : Data (m + 1))
     · intro u hu
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
       exact ⟨hu.1, (a.extendOrientation_directed_prefix O cut u v).2 hu.2⟩
-    · intro u₁ hu₁ u₂ hu₂ heq
-      exact Fin.castSucc_inj.mp heq
+    · exact fun u₁ hu₁ u₂ hu₂ heq => Fin.castSucc_inj.mp heq
     · intro w hw
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
       let u : Fin m := ⟨w.val, lt_trans hw.1 v.isLt⟩
@@ -373,8 +367,7 @@ theorem extendOrientation_ascentCount {m : ℕ} (a : Data (m + 1))
         exact u.isLt
       · rw [← a.prefixEmbedding_succ_apply u]
         exact (a.extendOrientation_directed_to_last O cut u).2 hu
-    · intro u₁ hu₁ u₂ hu₂ heq
-      exact Fin.castSucc_inj.mp heq
+    · exact fun u₁ hu₁ u₂ hu₂ heq => Fin.castSucc_inj.mp heq
     · intro w hw
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
       have hwne : w ≠ Fin.last m := ne_of_lt hw.1
@@ -487,8 +480,7 @@ theorem extendOrientation_sinkCount_of_fullCut_of_hasSink {m : ℕ}
   obtain ⟨x, hxK, hxSink⟩ := hhasSink
   rw [a.extendOrientation_sinkCount_of_fullCut O cut hfull,
     Graph.Orientation.sinkCount]
-  have hxmem : x ∈ O.sinks := by
-    simpa only [Graph.Orientation.mem_sinks] using hxSink
+  have hxmem : x ∈ O.sinks := by simpa only [Graph.Orientation.mem_sinks] using hxSink
   rw [show O.sinks.filter (fun y ↦ y ∉ a.lastEarlierNeighbors) =
       O.sinks.erase x by
     ext y
@@ -522,101 +514,30 @@ theorem sum_extensionMonomials {m : ℕ} (a : Data (m + 1))
           Graph.orientationMonomial q O.1 +
         a.insertionCorrection O q := by
   classical
-  unfold insertionCorrection
   let e := a.insertionCutEquivFin O
-  have hcard (k : Fin (a.lastEarlierNeighbors.card + 1)) :
-      (e.symm k).lower.card = k.val :=
-    congrArg Fin.val (e.apply_symm_apply k)
-  have hfull (k : Fin (a.lastEarlierNeighbors.card + 1)) :
-      (e.symm k).lower = a.lastEarlierNeighbors ↔
-        k.val = a.lastEarlierNeighbors.card := by
-    constructor
-    · intro h
-      calc
-        k.val = (e.symm k).lower.card := (hcard k).symm
-        _ = a.lastEarlierNeighbors.card := congrArg Finset.card h
-    · intro h
-      apply Finset.eq_of_subset_of_card_le (e.symm k).lower_subset
-      rw [hcard, h]
-  have hqsum :
-      (∑ i : Fin a.lastEarlierNeighbors.card, q ^ i.val) =
-        qNat q a.lastEarlierNeighbors.card := by
-    rw [qNat, Finset.sum_fin_eq_sum_range]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hklt : k < a.width (Fin.last m) := by
-      simpa using Finset.mem_range.mp hk
-    simp [hklt]
+  have hcard (k) : (e.symm k).lower.card = k.val := congrArg Fin.val (e.apply_symm_apply k)
+  have hmon (cut : InsertionCut a O.1) :
+      Graph.orientationMonomial q (a.extendOrientation O.1 cut) =
+        C (q ^ cut.lower.card) * (C (q ^ Rel.ascentCount O.1.Directed) *
+          X ^ (a.extendOrientation O.1 cut).sinkCount) := by
+    rw [Graph.orientationMonomial, a.extendOrientation_ascentCount, pow_add, map_mul]; ring
+  have hsink (i : Fin a.lastEarlierNeighbors.card) :
+      (a.extendOrientation O.1 (e.symm i.castSucc)).sinkCount = O.1.sinkCount :=
+    a.extendOrientation_sinkCount_of_properCut _ _
+      fun h => i.isLt.ne ((hcard _).symm.trans (congrArg Finset.card h))
+  have hfull : (e.symm (Fin.last _)).lower = a.lastEarlierNeighbors :=
+    Finset.eq_of_subset_of_card_le (e.symm _).lower_subset (by rw [hcard, Fin.val_last])
   rw [← e.symm.sum_comp, Fin.sum_univ_castSucc]
-  have hproperSum :
-      (∑ i : Fin a.lastEarlierNeighbors.card,
-        Graph.orientationMonomial q
-          (a.extendOrientation O.1 (e.symm i.castSucc))) =
-        C (qNat q a.lastEarlierNeighbors.card) *
-          Graph.orientationMonomial q O.1 := by
-    calc
-      (∑ i : Fin a.lastEarlierNeighbors.card,
-          Graph.orientationMonomial q
-            (a.extendOrientation O.1 (e.symm i.castSucc))) =
-          ∑ i : Fin a.lastEarlierNeighbors.card,
-            C (q ^ i.val) * Graph.orientationMonomial q O.1 := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        have hproper :
-            (e.symm i.castSucc).lower ≠ a.lastEarlierNeighbors := by
-          intro h
-          have hcardEq := (hfull i.castSucc).1 h
-          exact (Nat.ne_of_lt i.isLt) hcardEq
-        rw [Graph.orientationMonomial, Graph.orientationMonomial,
-          a.extendOrientation_ascentCount,
-          a.extendOrientation_sinkCount_of_properCut O.1 _ hproper,
-          hcard, pow_add, map_mul]
-        simp only [Fin.val_castSucc]
-        ring
-      _ = C (∑ i : Fin a.lastEarlierNeighbors.card, q ^ i.val) *
-          Graph.orientationMonomial q O.1 := by
-        rw [map_sum, Finset.sum_mul]
-      _ = C (qNat q a.lastEarlierNeighbors.card) *
-          Graph.orientationMonomial q O.1 := by rw [hqsum]
-  rw [hproperSum]
-  let fullCut := e.symm (Fin.last a.lastEarlierNeighbors.card)
-  have hfullCut : fullCut.lower = a.lastEarlierNeighbors := by
-    apply (hfull (Fin.last a.lastEarlierNeighbors.card)).2
-    rfl
-  have hfullCard : fullCut.lower.card = a.lastEarlierNeighbors.card := by
-    rw [hcard]
-    rfl
-  rw [show e.symm (Fin.last a.lastEarlierNeighbors.card) = fullCut from rfl]
-  by_cases hnoSink : ∀ x ∈ a.lastEarlierNeighbors, ¬O.1.IsSink x
-  · have hfullTerm :
-        Graph.orientationMonomial q (a.extendOrientation O.1 fullCut) =
-          C (q ^ (Rel.ascentCount O.1.Directed +
-            a.lastEarlierNeighbors.card)) *
-            X ^ (O.1.sinkCount + 1) := by
-        rw [Graph.orientationMonomial,
-          a.extendOrientation_ascentCount,
-          a.extendOrientation_sinkCount_of_fullCut_of_noSink O.1 fullCut
-            hfullCut hnoSink,
-          hfullCard]
-    rw [ite_eq_left hnoSink, hfullTerm, Graph.orientationMonomial,
-      a.card_lastEarlierNeighbors, qNat_succ, pow_add, map_mul, map_add,
-      pow_succ]
+  simp only [hmon, hcard, hsink, Fin.val_castSucc, Fin.val_last, ← Finset.sum_mul, ← map_sum]
+  rw [Fin.sum_univ_eq_sum_range (q ^ ·), ← qNat, insertionCorrection,
+    ← a.card_lastEarlierNeighbors, qNat_succ]
+  split_ifs with h
+  · rw [a.extendOrientation_sinkCount_of_fullCut_of_noSink _ _ hfull h, Graph.orientationMonomial]
+    simp only [map_add]
     ring
-  · have hhasSink : ∃ x ∈ a.lastEarlierNeighbors, O.1.IsSink x := by
-      push Not at hnoSink
-      exact hnoSink
-    have hfullTerm :
-        Graph.orientationMonomial q (a.extendOrientation O.1 fullCut) =
-          C (q ^ (Rel.ascentCount O.1.Directed +
-            a.lastEarlierNeighbors.card)) *
-            X ^ O.1.sinkCount := by
-        rw [Graph.orientationMonomial,
-          a.extendOrientation_ascentCount,
-          a.extendOrientation_sinkCount_of_fullCut_of_hasSink O.1 fullCut
-            hfullCut hhasSink,
-          hfullCard]
-    rw [ite_eq_right hnoSink, add_zero, hfullTerm, Graph.orientationMonomial,
-      a.card_lastEarlierNeighbors, qNat_succ, pow_add, map_mul, map_add]
+  · rw [a.extendOrientation_sinkCount_of_fullCut_of_hasSink _ _ hfull (by simpa using h),
+      Graph.orientationMonomial]
+    simp only [map_add]
     ring
 
 /-- No vertex at or after `k` is a sink. -/
@@ -646,17 +567,14 @@ theorem extendOrientation_noSinkFrom_iff {m k : ℕ} (a : Data (m + 1))
     refine ⟨hproper, ?_⟩
     intro x hxk hxSink
     have hxLower : x ∉ cut.lower := by
-      intro hx
-      exact a.not_isSink_of_mem_properCut O cut hproper hx hxSink
+      exact fun hx => a.not_isSink_of_mem_properCut O cut hproper hx hxSink
     exact hno x.castSucc hxk
       ((a.extendOrientation_isSink_prefix O cut x).2 ⟨hxSink, hxLower⟩)
   · rintro ⟨hproper, hno⟩ v hvk
     revert hvk
     refine Fin.lastCases ?_ (fun x ↦ ?_) v
-    · intro hkLast hlastSink
-      exact hproper ((a.extendOrientation_isSink_last O cut).1 hlastSink)
-    · intro hxk hxSink
-      exact hno x hxk ((a.extendOrientation_isSink_prefix O cut x).1 hxSink).1
+    · exact fun hkLast hlastSink => hproper ((a.extendOrientation_isSink_last O cut).1 hlastSink)
+    · exact fun hxk hxSink => hno x hxk ((a.extendOrientation_isSink_prefix O cut x).1 hxSink).1
 
 /-- The ascent-refined sink polynomial restricted to orientations having no
 sink at or after `k`. -/
@@ -696,8 +614,7 @@ theorem noSinkFromPolynomial_succ {m k : ℕ} (a : Data (m + 1))
   classical
   let e := a.acyclicOrientationEquivSigma
   unfold noSinkFromPolynomial
-  rw [← e.symm.sum_comp]
-  rw [Fintype.sum_sigma]
+  rw [← e.symm.sum_comp, Fintype.sum_sigma]
   change (∑ O : Graph.Orientation.AcyclicOrientation a.init.graph,
       ∑ cut : InsertionCut a O.1,
         if a.NoSinkFrom (a.extendOrientation O.1 cut) k then
@@ -1001,8 +918,7 @@ theorem acyclicSinkPolynomial_take_comp_X_add_one {q : ℝ} (hq : 0 ≤ q)
             rfl
           have ihK := ih k (Nat.lt_succ_self k) hkLe
           have ihLeft := ih (a.left v) hleftLt hleftN
-          rw [b.acyclicSinkPolynomial_succ q]
-          rw [hleftEq]
+          rw [b.acyclicSinkPolynomial_succ q, hleftEq]
           rw [b.init.noSinkFromPolynomial_eq_suffixFactor_mul hleftK q]
           simp only [Polynomial.add_comp, Polynomial.mul_comp,
             Polynomial.C_comp]
@@ -1019,8 +935,7 @@ theorem acyclicSinkPolynomial_take_comp_X_add_one {q : ℝ} (hq : 0 ≤ q)
                 q ^ a.width ⟨k, hkN⟩ *
                   a.insertionNumerator q ⟨k, hkN⟩ *
                     a.prefixNormalization q (a.left ⟨k, hkN⟩) := by
-            rw [← hnorm]
-            exact hbalance
+            rwa [← hnorm]
           have hnormC := congrArg Polynomial.C hnorm
           have hcoeffC := congrArg Polynomial.C hcoeffScalar
           simp only [map_mul] at hnormC hcoeffC

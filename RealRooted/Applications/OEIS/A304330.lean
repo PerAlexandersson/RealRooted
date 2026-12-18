@@ -193,8 +193,7 @@ private theorem mOperator_degree_pos {p : ℝ[X]}
     natDegree_eq_of_le_of_coeff_ne_zero
       (natDegree_bidiagonalOperator_le alpha beta p) hcoeff_pos.ne'
   refine ⟨hdegree, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdegree]
-  exact hcoeff_pos
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]
 
 private theorem mOperator_nonneg {p : ℝ[X]} (hp : HasNonnegCoeffs p) :
     HasNonnegCoeffs (mOperator p) := by
@@ -225,8 +224,7 @@ private theorem qPolynomial_invariants : ∀ n : ℕ,
       refine ⟨hdeg, (mOperator_nonneg ih.2.1).thetaPlusOne, ?_⟩
       rw [HasPosLeadingCoeff, leadingCoeff, hdeg, qPolynomial,
         coeff_thetaPlusOne]
-      have hindex : n + 1 = (mOperator (qPolynomial n)).natDegree := by
-        rw [hm.1, ih.1]
+      have hindex : n + 1 = (mOperator (qPolynomial n)).natDegree := by rw [hm.1, ih.1]
       rw [hindex, coeff_natDegree]
       exact mul_pos (by positivity) hm.2
 

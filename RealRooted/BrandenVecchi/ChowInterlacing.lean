@@ -251,8 +251,7 @@ theorem IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect
   have hdegree : f.natDegree ≤ n := h.natDegree_le (by simp)
   have hfnn : HasNonnegCoeffs f :=
     h.closedSequence.nonnegCoeffs f (by simp [reflectionClosure])
-  have hfrnn : HasNonnegCoeffs fr := by
-    simpa [fr] using hfnn.reflect n
+  have hfrnn : HasNonnegCoeffs fr := by simpa [fr] using hfnn.reflect n
   have hfref0 : Interl f fr := by
     simpa [fr, reflectionClosure] using
       h.closedSequence.interlacingSeq0.interl
@@ -344,8 +343,7 @@ private theorem IsReflectionInterlacingSeq.chowSExtension_filter_ne_zero
     exact interl_add_left_of_common_right_of_nonneg hTgr0
       (Interl.refl fun hgr ↦ h.closedSequence.splits
         (by simp [gr, reflectionClosure]) hgr) hTnn hgrnn
-  have hfrXS0 : Interl fr XS := by
-    simpa [XS] using interl_mul_X_of_interl hSfr0 hSnn hfrnn
+  have hfrXS0 : Interl fr XS := by simpa [XS] using interl_mul_X_of_interl hSfr0 hSnn hfrnn
   have hSreal : S ≠ 0 → S.Splits := fun hS ↦
     (hSf0.toStrictInterl_of_ne hS fun hf ↦ hS (by simp [S, hf, chowS])).1.2
   have hSXS0 : Interl S XS := by
@@ -429,8 +427,7 @@ private theorem IsReflectionInterlacingSeq.chowSExtension_closedSequence
   have hnonneg : ∀ p ∈ closed, HasNonnegCoeffs p := by
     simpa [closed] using h.chowSExtension_nonnegCoeffs
   have hreal : ∀ p ∈ closed, p ≠ 0 → p.Splits := by
-    intro p hp hp_ne
-    exact hstrict.splits (by simp [closed, hp, hp_ne])
+    exact fun p hp hp_ne => hstrict.splits (by simp [closed, hp, hp_ne])
   have hclosed := isInterlacingSeq0NonnegRealRooted_of_filter_ne_zero
     hstrict hnonneg hreal
   have hfdegree : f.natDegree ≤ n := h.natDegree_le (by simp)

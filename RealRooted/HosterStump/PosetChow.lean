@@ -45,8 +45,7 @@ theorem IsSimplicialPoset.rk_eq_zero_iff [OrderBot P] (hP : IsSimplicialPoset P 
     have h2 := ha ⟨⊥, Set.mem_Iic.mpr bot_le⟩
     exact congrArg Subtype.val (h1.trans h2.symm)
   · rintro rfl
-    have hcard : Nat.card (Set.Iic (⊥ : P)) = 1 := by
-      rw [Set.Iic_bot, Nat.card_unique]
+    have hcard : Nat.card (Set.Iic (⊥ : P)) = 1 := by rw [Set.Iic_bot, Nat.card_unique]
     rw [hP.natCard_Iic] at hcard
     exact (Nat.pow_eq_one.mp hcard).resolve_left (by norm_num)
 
@@ -67,8 +66,7 @@ theorem hVec_zero [OrderBot P] (hP : IsSimplicialPoset P n rk) : hVec n rk 0 = 1
   · intro k hk hk0
     rw [Nat.choose_eq_zero_of_lt (by have := Finset.mem_range.mp hk; lia), Nat.cast_zero,
       mul_zero]
-  · intro h0
-    exact absurd (Finset.mem_range.mpr (Nat.succ_pos n)) h0
+  · exact fun h0 => absurd (Finset.mem_range.mpr (Nat.succ_pos n)) h0
 
 /-- The flag `f`-vector of a simplicial poset in terms of its `h`-vector and the permutations
 with descents in the reflected positions. -/
@@ -82,8 +80,7 @@ theorem flagF_eq_sum_hVec_mul_desLeCount [OrderBot P] (hP : IsSimplicialPoset P 
     · simp [desLeCount_empty, hVec_zero hP]
     · intro k _ hk
       simp [desLeCount_empty, hk]
-    · intro h0
-      exact absurd (Finset.mem_range.mpr (Nat.succ_pos n)) h0
+    · exact fun h0 => absurd (Finset.mem_range.mpr (Nat.succ_pos n)) h0
   · have hm : T.max' hne < n := Finset.mem_range.mp (hT (T.max'_mem hne))
     rw [flagF_eq_fVec_mul hP T hne, Nat.cast_mul, fVec_eq_sum_hVec n rk _ (by lia),
       Finset.sum_mul]

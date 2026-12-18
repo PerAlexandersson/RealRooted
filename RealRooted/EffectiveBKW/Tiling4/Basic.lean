@@ -486,8 +486,7 @@ noncomputable def pairExpansion (J : Set ℝ) (r : ℝ → ℝ)
   im_pos := fun t ht ↦ pairImag_pos (hy t ht)
   amplitude_ne_zero := fun t ht' ↦ amplitude_ne_zero (hr t ht') (hy t ht') (ht t ht')
   expand := by
-    intro n _ t ht
-    exact eval_polynomial_eq_pair (hr t ht) (hy t ht) n
+    exact fun n _ t ht => eval_polynomial_eq_pair (hr t ht) (hy t ht) n
 
 /-- The polynomial condition for the strict spectral gap. -/
 def gapCondition (t r : ℝ) : ℝ := (1 + t) * r + t * (2 + t)
@@ -556,8 +555,7 @@ theorem pairExpansion_dom {J : Set ℝ} {r : ℝ → ℝ}
     (fun t ↦ (thirdAmplitude t (r t) : ℂ)) (fun t ↦ (r t : ℂ))
   · intro n t ht
     simp [pairExpansion, ← Complex.ofReal_pow]
-  · intro t ht
-    exact norm_real_lt_norm_eigenvalue (hy t ht).le (hg t ht)
+  · exact fun t ht => norm_real_lt_norm_eigenvalue (hy t ht).le (hg t ht)
   · intro t ht
     change ‖(thirdAmplitude t (r t) : ℂ)‖ ≤ 2 * ‖amplitude t (r t)‖
     rw [Complex.norm_real, Real.norm_eq_abs]

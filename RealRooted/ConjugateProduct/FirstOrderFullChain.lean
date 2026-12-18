@@ -102,8 +102,7 @@ theorem forall_rightPositive_firstOrderFullRow_iff {n : ℕ}
           rfl
         rw [heq]
         exact h ⟨j, hi⟩
-      · intro h k
-        exact (h.submatrix (Fin.castLE_injective _)).det_pos
+      · exact fun h k => (h.submatrix (Fin.castLE_injective _)).det_pos
   rw [he]
   exact mem_nhdsGT_iff_exists_Ioo_subset
 

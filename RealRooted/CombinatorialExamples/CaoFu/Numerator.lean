@@ -117,8 +117,7 @@ private theorem trace_values_of_centered_coordinates (n : ℕ) (Q : Polynomial �
       ((4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ)) * g i *
         (Nat.choose (q + (2 * (n + 1) - i.val) + 2) (2 * (n + 2)) : ℝ) := by
     have hb := zigzagBasis_mul_eval_odd i.val (2 * (n + 1) - i.val) (q + 1)
-    have hidx : i.val + (2 * (n + 1) - i.val) + 2 = 2 * (n + 2) := by
-      have := i.isLt; lia
+    have hidx : i.val + (2 * (n + 1) - i.val) + 2 = 2 * (n + 2) := by have := i.isLt; lia
     rw [hidx] at hb
     have hc : ((2 * (q + 1) + 1 : ℕ) : ℝ) = 2 * (q : ℝ) + 3 := by push_cast; ring
     rw [hc] at hb

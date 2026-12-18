@@ -84,8 +84,7 @@ theorem preservesPF_iff_of_commutes_raising {c : ℝ} (hc : 0 ≤ c)
       X * (T p + C c * (T p).derivative)) :
     (∀ p, IsPFPolynomial p → IsPFPolynomial (T p)) ↔ IsPFPolynomial (T 1) := by
   constructor
-  · intro h
-    exact h 1 IsPFPolynomial.one
+  · exact fun h => h 1 IsPFPolynomial.one
   · intro h p hp
     rw [eq_starC_of_commutes_raising T hT]
     exact IsPFPolynomial.preservesPF hc h p hp

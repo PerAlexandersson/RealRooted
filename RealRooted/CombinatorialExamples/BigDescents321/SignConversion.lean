@@ -59,8 +59,7 @@ theorem nodeOf_lt_one {ρ : ℝ} (hρ : ρ < 0) : nodeOf ρ < 1 := by
   have h1 : 1 < Real.sqrt (1 - ρ) := by
     rw [Real.lt_sqrt (by norm_num)]
     linarith
-  rw [div_lt_one (by linarith)]
-  exact h1
+  rwa [div_lt_one (by linarith)]
 
 theorem one_sub_inv_sq_nodeOf {ρ : ℝ} (hρ : ρ < 0) : 1 - (nodeOf ρ ^ 2)⁻¹ = ρ := by
   unfold nodeOf
@@ -159,8 +158,7 @@ theorem eval_mul_derivative_neg {k : ℕ} (hk : 23 ≤ k) {r : ℝ}
   have key : A * M' * ((a / 2) ^ (k + 2) * ((a / 2) ^ k * (2 * a / (a ^ 2) ^ 2))) =
       -a * (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) * zetaF k a *
         (aeval a (gegen (k - 1)) * aeval a (derivative (gegen k))) := by
-    have e1 : (a / 2) ^ (k + 2) * A = -a * aeval a (gegen (k - 1)) * zetaF k a := by
-      rw [← hQ, hQ2]
+    have e1 : (a / 2) ^ (k + 2) * A = -a * aeval a (gegen (k - 1)) * zetaF k a := by rw [← hQ, hQ2]
     have e2 : (a / 2) ^ k * M' * (2 * a / (a ^ 2) ^ 2) =
         (((2 : ℚ) / ((k + 1) * (k + 2)) : ℚ) : ℝ) * aeval a (derivative (gegen k)) := hD.symm
     calc A * M' * ((a / 2) ^ (k + 2) * ((a / 2) ^ k * (2 * a / (a ^ 2) ^ 2)))

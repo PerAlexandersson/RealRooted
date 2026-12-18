@@ -100,8 +100,7 @@ private lemma gpdf_strictAnti {s t : ℝ} (hs : 0 ≤ s) (hst : s < t) : φ t < 
 private lemma abs_mul_exp_neg_sq_le (t : ℝ) : |t| * Real.exp (-t ^ 2 / 2) ≤ 1 := by
   have h := Real.add_one_le_exp (t ^ 2 / 2)
   have hpos := Real.exp_pos (t ^ 2 / 2)
-  have e : Real.exp (-t ^ 2 / 2) = (Real.exp (t ^ 2 / 2))⁻¹ := by
-    rw [← Real.exp_neg]; ring_nf
+  have e : Real.exp (-t ^ 2 / 2) = (Real.exp (t ^ 2 / 2))⁻¹ := by rw [← Real.exp_neg]; ring_nf
   rw [e, ← div_eq_mul_inv, div_le_one hpos]
   have : |t| ≤ t ^ 2 / 2 + 1 := by
     have := sq_abs t
@@ -347,8 +346,7 @@ private lemma pow_interp (hnn : ∀ j, 0 ≤ b j) (hlc : ∀ j, b (j - 1) * b (j
     {σ c : ℝ} (hσ : 0 < σ) (hc : 0 < c) {K M : ℕ} (hK : 1 ≤ K) (hM : 1 ≤ M) {k : ℤ}
     (hA : c ≤ σ * b k) (hB : c ≤ σ * b (k + (K * M : ℕ))) (i : ℕ) (hi : i ≤ M) :
     (σ * b k) ^ (K - 1) * c ≤ (σ * b (k + i)) ^ K := by
-  have hk : 0 < b k := by
-    by_contra h; push Not at h; nlinarith [hnn k]
+  have hk : 0 < b k := by by_contra h; push Not at h; nlinarith [hnn k]
   have hq : 0 < b (k + (K * M : ℕ)) := by
     by_contra h; push Not at h; nlinarith [hnn (k + (K * M : ℕ))]
   have hiN : i ≤ K * M := hi.trans (by nlinarith)
@@ -367,8 +365,7 @@ private lemma pow_interp (hnn : ∀ j, 0 ≤ b j) (hlc : ∀ j, b (j - 1) * b (j
   have hiM : (i : ℝ) ≤ M := by exact_mod_cast hi
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
   have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast hK
-  have h1 : ((K : ℝ) * M - i) * la + i * lb ≤ (K : ℝ) * M * lj := by
-    rw [hla, hlb, hlj]; nlinarith
+  have h1 : ((K : ℝ) * M - i) * la + i * lb ≤ (K : ℝ) * M * lj := by rw [hla, hlb, hlj]; nlinarith
   have h2 : (M : ℝ) * (((K : ℝ) - 1) * la + Real.log c) ≤ M * (K * lj) := by
     have : (0 : ℝ) ≤ (M - i) * (la - Real.log c) := mul_nonneg (by linarith) (by linarith)
     have : (i : ℝ) * Real.log c ≤ i * lb := mul_le_mul_of_nonneg_left hcb (by positivity)
@@ -444,10 +441,8 @@ private lemma lower_det {b : ℤ → ℝ} {μ σ η : ℝ}
     have := gpdf_le_half (xs μ σ k); have : (0 : ℝ) ≤ L / σ := by positivity
     linarith
   -- integral lower bounds
-  have hxl : xs μ σ (k - L) = xs μ σ k - L / σ := by
-    rw [xs_sub _ _ hσ]; norm_cast
-  have hxr : xs μ σ (k + L) = xs μ σ k + L / σ := by
-    rw [xs_add _ _ hσ]; norm_cast
+  have hxl : xs μ σ (k - L) = xs μ σ k - L / σ := by rw [xs_sub _ _ hσ]; norm_cast
+  have hxr : xs μ σ (k + L) = xs μ σ k + L / σ := by rw [xs_add _ _ hσ]; norm_cast
   have hLσ : (0 : ℝ) ≤ L / σ := by positivity
   have Il : L / σ * X ≤ ∫ t in xs μ σ (k - L)..xs μ σ k, φ t := by
     have := int_gpdf_lower (u := xs μ σ (k - L)) (v := xs μ σ k) (s := xs μ σ k) (w := L / σ)
@@ -481,8 +476,7 @@ private lemma lower_det {b : ℤ → ℝ} {μ σ η : ℝ}
   -- arithmetic
   have key : (L / (L + 1)) * X - η * σ / (L + 1) ≤ σ * b k := by
     have := mul_le_mul_of_nonneg_left hbound (le_of_lt (div_pos hσ hL1))
-    have e1 : σ / (L + 1) * (L / σ * X - η) = (L / (L + 1)) * X - η * σ / (L + 1) := by
-      field_simp
+    have e1 : σ / (L + 1) * (L / σ * X - η) = (L / (L + 1)) * X - η * σ / (L + 1) := by field_simp
     have e2 : σ / (L + 1) * ((L + 1) * b k) = σ * b k := by field_simp
     linarith
   have hX2 : X - 1 / (L + 1) ≤ (L / (L + 1)) * X := by
@@ -524,8 +518,7 @@ private lemma upper_det {b : ℤ → ℝ} {μ σ η c ε : ℝ} (hnn : ∀ j, 0 
   have hpow := pow_interp hnn hlc hnz hσ hc hK hM hA hB
   -- the window sum
   have hS := hH.le (p := k) (q := k + M) (by lia)
-  have hxr : xs μ σ (k + M) = xs μ σ k + M / σ := by
-    rw [xs_add _ _ hσ]; norm_cast
+  have hxr : xs μ σ (k + M) = xs μ σ k + M / σ := by rw [xs_add _ _ hσ]; norm_cast
   have hMσ : (0 : ℝ) ≤ M / σ := by positivity
   have hI : ∫ t in xs μ σ k..xs μ σ (k + M), φ t ≤
       M / σ * (φ (xs μ σ k) + M / σ) := by
@@ -594,13 +587,10 @@ private lemma desc_det {b : ℤ → ℝ} {μ σ η y : ℝ}
   set k1 : ℤ := ⌊μ + σ * y⌋
   have hk1a : (k1 : ℝ) ≤ μ + σ * y := Int.floor_le _
   have hk1b : μ + σ * y < k1 + 1 := Int.lt_floor_add_one _
-  have hxk1a : xs μ σ k1 ≤ y := by
-    unfold xs; rw [div_le_iff₀ hσ0]; linarith
-  have hxk1b : y - 1 / σ < xs μ σ k1 := by
-    unfold xs; rw [lt_div_iff₀ hσ0]; field_simp; linarith
+  have hxk1a : xs μ σ k1 ≤ y := by unfold xs; rw [div_le_iff₀ hσ0]; linarith
+  have hxk1b : y - 1 / σ < xs μ σ k1 := by unfold xs; rw [lt_div_iff₀ hσ0]; field_simp; linarith
   have hk1j : k1 ≤ j := by
-    have : μ + σ * y ≤ j := by
-      unfold xs at hj; rw [le_div_iff₀ hσ0] at hj; linarith
+    have : μ + σ * y ≤ j := by unfold xs at hj; rw [le_div_iff₀ hσ0] at hj; linarith
     have : (k1 : ℝ) ≤ j := hk1a.trans this
     exact_mod_cast this
   set L : ℕ := ⌊σ⌋₊
@@ -619,30 +609,23 @@ private lemma desc_det {b : ℤ → ℝ} {μ σ η y : ℝ}
             show k1 - 2 * (L : ℤ) + 2 * L = k1 by ring]
   have hS1 := hH.ge (p := k1 - 3 * L) (q := k1 - 2 * L) (by lia)
   have hS2 := hH.le (p := k1 - L) (q := k1) (by lia)
-  have e3 : xs μ σ (k1 - 3 * L) = xs μ σ k1 - 3 * L / σ := by
-    rw [xs_sub _ _ hσ0]; push_cast; ring
-  have e2 : xs μ σ (k1 - 2 * L) = xs μ σ k1 - 2 * L / σ := by
-    rw [xs_sub _ _ hσ0]; push_cast; ring
-  have e1 : xs μ σ (k1 - L) = xs μ σ k1 - L / σ := by
-    rw [xs_sub _ _ hσ0]; norm_cast
+  have e3 : xs μ σ (k1 - 3 * L) = xs μ σ k1 - 3 * L / σ := by rw [xs_sub _ _ hσ0]; push_cast; ring
+  have e2 : xs μ σ (k1 - 2 * L) = xs μ σ k1 - 2 * L / σ := by rw [xs_sub _ _ hσ0]; push_cast; ring
+  have e1 : xs μ σ (k1 - L) = xs μ σ k1 - L / σ := by rw [xs_sub _ _ hσ0]; norm_cast
   have hLσ : (L : ℝ) / σ ≤ 1 := by rw [div_le_one hσ0]; exact hLa
-  have hLσ' : 3 / 4 ≤ (L : ℝ) / σ := by
-    rw [le_div_iff₀ hσ0]; linarith
-  have h1σ : 1 / σ ≤ 1 / 4 := by
-    rw [div_le_div_iff₀ hσ0 (by norm_num)]; linarith
+  have hLσ' : 3 / 4 ≤ (L : ℝ) / σ := by rw [le_div_iff₀ hσ0]; linarith
+  have h1σ : 1 / σ ≤ 1 / 4 := by rw [div_le_div_iff₀ hσ0 (by norm_num)]; linarith
   have hx3 : 0 ≤ xs μ σ (k1 - 3 * L) := by
     rw [e3]; have : 3 * (L : ℝ) / σ ≤ 3 := by rw [mul_div_assoc]; linarith
     linarith
   have hI1 : L / σ * φ (y - 3 / 2) ≤
       ∫ t in xs μ σ (k1 - 3 * L)..xs μ σ (k1 - 2 * L), φ t := by
     have h := int_gpdf_lower_anti hx3 (xs_mono μ σ hσ0 (by lia : k1 - 3 * L ≤ k1 - 2 * L))
-    have hlen : xs μ σ (k1 - 2 * L) - xs μ σ (k1 - 3 * L) = L / σ := by
-      rw [e2, e3]; ring
+    have hlen : xs μ σ (k1 - 2 * L) - xs μ σ (k1 - 3 * L) = L / σ := by rw [e2, e3]; ring
     rw [hlen] at h
     have hx2 : xs μ σ (k1 - 2 * L) ≤ y - 3 / 2 := by
       rw [e2]
-      have : 2 - 2 / σ ≤ 2 * (L : ℝ) / σ := by
-        rw [le_div_iff₀ hσ0]; field_simp; linarith
+      have : 2 - 2 / σ ≤ 2 * (L : ℝ) / σ := by rw [le_div_iff₀ hσ0]; field_simp; linarith
       have : 2 / σ ≤ 1 / 2 := by rw [div_le_iff₀ hσ0]; linarith
       linarith
     have hx20 : 0 ≤ xs μ σ (k1 - 2 * L) := hx3.trans (xs_mono μ σ hσ0 (by lia))
@@ -742,8 +725,7 @@ private lemma LLTData.lower (h : LLTData b μ σ) {ε : ℝ} (hε : 0 < ε) :
   have key := lower_det (h.quasi n) hσ0 L hW j
   have t1 : 1 / ((L : ℝ) + 1) ≤ 1 / (δ * σ n) :=
     one_div_le_one_div_of_le (by positivity) (by linarith)
-  have t2 : (L : ℝ) / σ n ≤ δ + 1 / σ n := by
-    rw [div_le_iff₀ hσ0]; field_simp; linarith
+  have t2 : (L : ℝ) / σ n ≤ δ + 1 / σ n := by rw [div_le_iff₀ hσ0]; field_simp; linarith
   have t3 : η * σ n / ((L : ℝ) + 1) ≤ ε / 4 := by
     rw [div_le_iff₀ (by positivity)]
     have : η * σ n = ε / 4 * (δ * σ n) := by ring
@@ -889,8 +871,7 @@ private theorem LLTData.llt {b : ℕ → ℤ → ℝ} {μ σ : ℕ → ℝ}
   by_cases hj1 : T1 ≤ xs (μ n) (σ n) j
   · exact lt_of_lt_of_le (hr j hj1) hε'e
   by_cases hj2 : xs (μ n) (σ n) j ≤ -T2
-  · have hx : xs (-μ n) (σ n) (-j) = -xs (μ n) (σ n) j := by
-      unfold xs; push_cast; ring
+  · have hx : xs (-μ n) (σ n) (-j) = -xs (μ n) (σ n) j := by unfold xs; push_cast; ring
     have := hl (-j) (by rw [hx]; linarith)
     simp only [neg_neg, hx, gpdf_neg] at this
     exact lt_of_lt_of_le this hε'e
@@ -952,10 +933,8 @@ private lemma polya {F : ℕ → ℝ → ℝ} (hmono : ∀ n, Monotone (F n))
   set i : ℕ := ⌊(x - a) / (η / 2)⌋₊
   have hi1 : (i : ℝ) ≤ (x - a) / (η / 2) := Nat.floor_le (div_nonneg (by linarith) hη2.le)
   have hi2 : (x - a) / (η / 2) < i + 1 := Nat.lt_floor_add_one _
-  have hgi : g i ≤ x := by
-    rw [le_div_iff₀ hη2] at hi1; simp only [g]; linarith
-  have hgi1 : x < g (i + 1) := by
-    rw [div_lt_iff₀ hη2] at hi2; simp only [g]; push_cast; linarith
+  have hgi : g i ≤ x := by rw [le_div_iff₀ hη2] at hi1; simp only [g]; linarith
+  have hgi1 : x < g (i + 1) := by rw [div_lt_iff₀ hη2] at hi2; simp only [g]; push_cast; linarith
   have him : i < m := by
     by_contra hc; push Not at hc
     have : g m ≤ g i := by
@@ -996,8 +975,7 @@ private lemma cdfP_mono {p : ℝ[X]} (hnn : ∀ k, 0 ≤ p.coeff k) (hp : p ≠ 
   intro x x' hxx'
   apply Finset.sum_le_sum_of_subset_of_nonneg
   · grind
-  · intro k _ _
-    exact div_nonneg (hnn k) (eval_pos_of_coeff_nonneg hnn hp one_pos).le
+  · exact fun k _ _ => div_nonneg (hnn k) (eval_pos_of_coeff_nonneg hnn hp one_pos).le
 
 private lemma cdfP_xs {p : ℝ[X]} {μ σ : ℝ} (hσ : 0 < σ) (q : ℤ) :
     cdfP p μ σ (xs μ σ q) = ∑ k ∈ Finset.range (p.natDegree + 1),
@@ -1159,8 +1137,7 @@ private theorem tendsto_cdf_of_tendsto_standardized {P : ℕ → ℝ[X]}
   simp only [Function.comp_apply]
   rw [ProbabilityMeasure.coeFn_def]
   change ((standardizedCoeffDistribution (P n) : Measure ℝ) (Set.Iic x)).toReal = _
-  have hmeas : Measurable fun t : ℝ => (t - coeffMean (P n)) / coeffStdDev (P n) := by
-    fun_prop
+  have hmeas : Measurable fun t : ℝ => (t - coeffMean (P n)) / coeffStdDev (P n) := by fun_prop
   rw [standardizedCoeffDistribution, ProbabilityMeasure.toMeasure_map,
     Measure.map_apply hmeas measurableSet_Iic]
   rw [coeffDistribution_toMeasure (hnn n) (hne n), coeffMeasure]

@@ -93,8 +93,7 @@ theorem family_aeval_series_normalization (c : Parameters) (ha : c.a₁ ≠ 0)
   | succ j ih =>
       have hdiff := congrArg PowerSeries.derivative ih
       rw [derivative_aeval_series, hg, mul_one] at hdiff
-      rw [scaled_normalized_succ _ _ F U A L Q hnonzero hA hL hU]
-      rw [family]
+      rw [scaled_normalized_succ _ _ F U A L Q hnonzero hA hL hU, family]
       have hc (r : ℝ) : algebraMap ℝ ℂ r = (r : ℂ) := rfl
       simp only [map_add, map_mul, map_sub, Polynomial.aeval_C,
         shiftedVariable, Polynomial.aeval_X, PowerSeries.algebraMap_apply, hc]

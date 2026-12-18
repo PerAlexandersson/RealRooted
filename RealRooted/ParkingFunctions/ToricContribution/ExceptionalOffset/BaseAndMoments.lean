@@ -641,8 +641,7 @@ private theorem exceptionalEndpointNumerator_eval_neg_nat
             ring,
         prod_range_erase_natCast_sub m r hr]
     · intro k hk hkr
-      have hrmem : r ∈ (Finset.range (m + 1)).erase k := by
-        simp [hr, hkr.symm]
+      have hrmem : r ∈ (Finset.range (m + 1)).erase k := by simp [hr, hkr.symm]
       rw [Finset.prod_eq_zero hrmem (by ring), mul_zero]
     · simp_all
   have hclosed :
@@ -684,10 +683,8 @@ private theorem exceptionalEndpointNumerator_eval_neg_nat
   simp only [Nat.sub_self, Nat.factorial_zero, Nat.cast_one, div_one]
   field_simp [hcr.ne', hcm.ne', hfactorialR.ne', hfactorialSub.ne']
   ring_nf at hshift hratio ⊢
-  have hsignR : (-1 : ℝ) ^ (r * 2) = 1 := by
-    rw [pow_mul, Parity.neg_one_pow_sq]
-  have hsignM : (-1 : ℝ) ^ (m * 2) = 1 := by
-    rw [pow_mul, Parity.neg_one_pow_sq]
+  have hsignR : (-1 : ℝ) ^ (r * 2) = 1 := by rw [pow_mul, Parity.neg_one_pow_sq]
+  have hsignM : (-1 : ℝ) ^ (m * 2) = 1 := by rw [pow_mul, Parity.neg_one_pow_sq]
   rw [hsignR, hsignM, mul_one] at ⊢
   nlinarith [hratio]
 
@@ -820,8 +817,7 @@ theorem negOnePow_mul_exceptionalEulerInverse_eval_one_pos
         (γ - ((ε : ℝ) + 1 / 2 + j)) := by
     apply Finset.prod_pos
     intro j hj
-    have hjCast : (j : ℝ) + 1 ≤ m := by
-      exact_mod_cast (show j + 1 ≤ m by simpa using hj)
+    have hjCast : (j : ℝ) + 1 ≤ m := by exact_mod_cast (show j + 1 ≤ m by simpa using hj)
     linarith
   have hsignSq : ((-1 : ℝ) ^ m) ^ 2 = 1 :=
     Parity.neg_one_pow_sq m
@@ -912,10 +908,8 @@ theorem exceptionalEulerInverse_topCoeff_det_ne_zero
           (exceptionalEulerInverse m ε γ₁).coeff (m - 1) := by
   let R₁ := exceptionalEulerInverse m ε γ₁
   let R₂ := exceptionalEulerInverse m ε γ₂
-  have hb₁ : R₁.coeff (m - 1) ≠ 0 := by
-    exact coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₁
-  have hb₂ : R₂.coeff (m - 1) ≠ 0 := by
-    exact coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₂
+  have hb₁ : R₁.coeff (m - 1) ≠ 0 := coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₁
+  have hb₂ : R₂.coeff (m - 1) ≠ 0 := coeff_exceptionalEulerInverse_ne_zero_of_le m ε _ (by lia) hγ₂
   intro hdet
   have hratio : R₁.coeff m / R₁.coeff (m - 1) =
       R₂.coeff m / R₂.coeff (m - 1) :=

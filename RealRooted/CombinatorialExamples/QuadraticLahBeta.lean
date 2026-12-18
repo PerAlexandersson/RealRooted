@@ -97,8 +97,7 @@ private theorem beta_kernel_mul_complex_exp (n u : ℝ) (s : ℂ)
         Complex.exp (s * (Real.log (u / (1 - u)) : ℂ)) =
       (u : ℂ) ^ ((n : ℂ) + s - 1) * (1 - (u : ℂ)) ^ ((n : ℂ) - s - 1) := by
   have hu0 : (u : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hu.1.ne'
-  have hv0 : (1 - (u : ℂ)) ≠ 0 := by
-    exact_mod_cast (sub_pos.mpr hu.2).ne'
+  have hv0 : (1 - (u : ℂ)) ≠ 0 := by exact_mod_cast (sub_pos.mpr hu.2).ne'
   rw [complex_exp_mul_log_div s u hu, Complex.real_smul]
   simp only [Complex.ofReal_mul, Complex.ofReal_cpow hu.1.le,
     Complex.ofReal_cpow (sub_pos.mpr hu.2).le, Complex.ofReal_sub, Complex.ofReal_one]
@@ -178,8 +177,7 @@ theorem integral_cos_mul_log_beta {n : ℝ} (hn : 0 < n) (k : ℝ) :
       Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, one_mul, sub_zero,
       mul_zero, zero_add, Real.exp_zero]
   simp only [heval] at hre
-  rw [show (∫ u : ℝ, f u ∂betaMeasure n n) = _ from h, Complex.ofReal_re] at hre
-  exact hre
+  rwa [show (∫ u : ℝ, f u ∂betaMeasure n n) = _ from h, Complex.ofReal_re] at hre
 
 /-- The normalization `ρ_n = E cos(k Y_n)` is strictly positive on every positive beta row. -/
 theorem integral_cos_mul_log_beta_pos {n : ℝ} (hn : 0 < n) (k : ℝ) :

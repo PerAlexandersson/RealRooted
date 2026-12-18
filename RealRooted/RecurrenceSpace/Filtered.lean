@@ -137,8 +137,7 @@ theorem FilteredOperator.apply_eq_zero_iff (L : FilteredOperator (K := K))
   · intro hinit
     apply LinearRecurrence.eq_zero_of_monic_of_shiftAction_eq_zero (hp.pow h)
       (L.shiftAction_pow_apply_eq_zero p h f hf hweight)
-    rw [hp.natDegree_pow, hdegree]
-    exact hinit
+    rwa [hp.natDegree_pow, hdegree]
 
 end
 

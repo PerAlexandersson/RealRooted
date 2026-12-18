@@ -338,8 +338,7 @@ theorem sum_identifyLast_peakValueMonomial_insertMaximum_normal
       _ = (peakEndpointSlots n).card •
           liftOld (peakValueMonomial π) := by simp
       _ = C 2 * liftOld (peakValueMonomial π) := by
-        rw [card_peakEndpointSlots n (by lia)]
-        rw [two_nsmul, map_ofNat]
+        rw [card_peakEndpointSlots n (by lia), two_nsmul, map_ofNat]
         ring
   have hsafe :
       ∑ slot ∈ peakSafeSlots π, f slot =
@@ -350,14 +349,12 @@ theorem sum_identifyLast_peakValueMonomial_insertMaximum_normal
           ∑ _slot ∈ peakSafeSlots π,
             X none * liftOld (peakValueMonomial π) := by
         apply Finset.sum_congr rfl
-        intro slot hslot
-        exact identifyLast_peakValueMonomial_of_mem_safeSlots slot π hslot
+        exact fun slot hslot => identifyLast_peakValueMonomial_of_mem_safeSlots slot π hslot
       _ = (peakSafeSlots π).card •
           (X none * liftOld (peakValueMonomial π)) := by simp
       _ = C (((n - 1 - 2 * (peakValues π).card : ℕ) : ℝ)) * X none *
           liftOld (peakValueMonomial π) := by
-        rw [card_peakSafeSlots hn π]
-        rw [← Nat.cast_smul_eq_nsmul ℝ, MvPolynomial.smul_eq_C_mul]
+        rw [card_peakSafeSlots hn π, ← Nat.cast_smul_eq_nsmul ℝ, MvPolynomial.smul_eq_C_mul]
         ring
   have hdestroy :
       ∑ slot ∈ peakDestroySlots π, f slot =
@@ -387,9 +384,7 @@ theorem sum_identifyLast_peakValueMonomial_insertMaximum_normal
       Finset.sum_attach (peakValues π)
         (fun v => (X none : MvPolynomial (Option (Fin n)) ℝ) *
           ∏ w ∈ (peakValues π).erase v, X (some w))
-    rw [hattach]
-    rw [← Finset.mul_sum]
-    rw [map_ofNat]
+    rw [hattach, ← Finset.mul_sum, map_ofNat]
     ring
   change ∑ slot, f slot = _
   rw [univ_eq_peakEndpointSlots_union_peakDestroySlots_union_peakSafeSlots π,
@@ -406,8 +401,7 @@ lemma pderiv_finsetProd_X_some {R σ : Type*} [CommSemiring R]
         (∏ v ∈ s, X (some v) : MvPolynomial (Option σ) R) =
       if j ∈ s then ∏ v ∈ s.erase j, X (some v) else 0 := by
   classical
-  rw [← Finset.prod_image (Option.some_injective σ).injOn]
-  rw [MvPolynomial.pderiv_finsetProd_X]
+  rw [← Finset.prod_image (Option.some_injective σ).injOn, MvPolynomial.pderiv_finsetProd_X]
   simp only [Finset.mem_image, Option.some.injEq, exists_eq_right,
     ← Finset.image_erase (Option.some_injective σ)]
   split_ifs
@@ -467,8 +461,7 @@ theorem differential_peakValueMonomial_eq_insertion_normal
       ((n - 1 - 2 * (peakValues π).card : ℕ) : ℝ) =
         (n : ℝ) - 1 - 2 * ((peakValues π).card : ℝ) := by
     rw [Nat.cast_sub hcard, Nat.cast_mul, Nat.cast_ofNat, hcastn]
-  rw [hcast]
-  rw [← Nat.cast_smul_eq_nsmul ℝ, MvPolynomial.smul_eq_C_mul]
+  rw [hcast, ← Nat.cast_smul_eq_nsmul ℝ, MvPolynomial.smul_eq_C_mul]
   have hC :
       (C ((n : ℝ) - 1 - 2 * ((peakValues π).card : ℝ)) :
         MvPolynomial (Option (Fin n)) ℝ) =

@@ -241,8 +241,7 @@ private lemma uniform_contiguous_two_pos_interior {n k : ℕ} (hk1 : 1 ≤ k) (h
             (α n + β * ((m + 1 : ℕ) : ℝ)) * ((k : ℝ) * (m : ℝ)) =
           α n * ((k : ℝ) + (m : ℝ) + 1) + β * (m : ℝ) * ((m : ℝ) + 1) := by
       push_cast; ring
-    have hpos : 0 < α n * ((k : ℝ) + (m : ℝ) + 1) + β * (m : ℝ) * ((m : ℝ) + 1) := by
-      positivity
+    have hpos : 0 < α n * ((k : ℝ) + (m : ℝ) + 1) + β * (m : ℝ) * ((m : ℝ) + 1) := by positivity
     linarith
   have hstep1 := mul_lt_mul_of_pos_right hratio_lt (mul_pos hB_prev hB_next)
   have hstep2 :

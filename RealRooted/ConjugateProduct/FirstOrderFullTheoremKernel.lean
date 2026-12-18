@@ -146,8 +146,7 @@ theorem eventually_posDef_of_firstOrderFullSchurRow
     apply hasDerivAt_pi.mpr
     intro i
     apply hasDerivAt_pi.mpr
-    intro j
-    exact ((G i j).hasDerivAt (R : ℂ)).comp_ofReal
+    exact fun j => ((G i j).hasDerivAt (R : ℂ)).comp_ofReal
   have hker' : ∀ x, x ≠ 0 → A R *ᵥ x = 0 → 0 < RCLike.re (star x ⬝ᵥ V *ᵥ x) := by
     simpa only [RCLike.re_eq_complex_re] using hker
   obtain ⟨δ, hδ, htangent⟩ :=

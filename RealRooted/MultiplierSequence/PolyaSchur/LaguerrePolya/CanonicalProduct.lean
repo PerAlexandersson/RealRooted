@@ -46,25 +46,21 @@ private lemma one_add_div_pow_eq_exp {n : ℕ} (hn : 0 < n) {w : ℂ} (hw : ‖w
     (1 + w / n) ^ n = Complex.exp (w + lpErr n w) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hsmall : ‖w / n‖ ≤ 1 / 2 := by
-    rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn']; linarith
+  have hsmall : ‖w / n‖ ≤ 1 / 2 := by rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn']; linarith
   have hne : 1 + w / n ≠ 0 := by
     intro h
     have : w / n = -1 := by linear_combination h
     rw [this] at hsmall; norm_num at hsmall
-  have : w + lpErr n w = n * Complex.log (1 + w / n) := by
-    unfold lpErr; field_simp; ring
+  have : w + lpErr n w = n * Complex.log (1 + w / n) := by unfold lpErr; field_simp; ring
   rw [this, Complex.exp_nat_mul, Complex.exp_log hne]
 
 private lemma norm_lpErr_le {n : ℕ} (hn : 0 < n) {w : ℂ} (hw : ‖w‖ ≤ n / 2) :
     ‖lpErr n w‖ ≤ ‖w‖ ^ 2 / n := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hsmall : ‖w / n‖ ≤ 1 / 2 := by
-    rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn']; linarith
+  have hsmall : ‖w / n‖ ≤ 1 / 2 := by rw [norm_div, Complex.norm_natCast, div_le_iff₀ hn']; linarith
   have h := Complex.norm_log_one_add_sub_self_le (z := w / n) (by linarith)
   have h2 : ‖w / n‖ ^ 2 * (1 - ‖w / n‖)⁻¹ / 2 ≤ ‖w / n‖ ^ 2 := by
-    have : (1 - ‖w / n‖)⁻¹ ≤ 2 := by
-      rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
+    have : (1 - ‖w / n‖)⁻¹ ≤ 2 := by rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
     nlinarith [sq_nonneg ‖w / n‖]
   unfold lpErr
   rw [norm_mul, Complex.norm_natCast]
@@ -109,110 +105,73 @@ private lemma tendstoUniformlyOn_canonicalProduct (y : ℕ → ℝ) (hy : Summab
     ((hy.mul_right (R ^ 2)).mul_left 3) hev hcts).tendstoUniformlyOn_finsetRange
   simpa using H
 
+private theorem tendstoUniformlyOn_correction_err {n : ℕ} (hn : 0 < n) {w : ℂ} {c : ℝ}
+    (hc : ‖w‖ ^ 2 ≤ c) (hcn : 4 * c ≤ n) :
+    (1 + w / n) ^ n = cexp (w + lpErr n w) ∧ ‖lpErr n w‖ ≤ c / n := by
+  have h1 : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr hn
+  have hw : ‖w‖ ≤ n / 2 := by nlinarith [norm_nonneg w]
+  exact ⟨one_add_div_pow_eq_exp hn hw, (norm_lpErr_le hn hw).trans (by gcongr)⟩
+
+private theorem tendstoUniformlyOn_correction_exp {X e₁ e₂ e₃ : ℂ} {d₁ d₂ d₃ ε m : ℝ}
+    (hm : 0 < m) (hX : X = e₁ + e₂ + e₃) (h₁ : ‖e₁‖ ≤ d₁ / m) (h₂ : ‖e₂‖ ≤ d₂ / m)
+    (h₃ : ‖e₃‖ ≤ d₃ / m) (h1 : d₁ + d₂ + d₃ ≤ m) (h2 : 2 * (d₁ + d₂ + d₃) < ε * m) :
+    ‖cexp X - 1‖ < ε := by
+  subst hX
+  have h3 := norm_add₃_le (a := e₁) (b := e₂) (c := e₃)
+  have h4 : (d₁ + d₂ + d₃) / m ≤ 1 := (div_le_one hm).2 h1
+  have h5 : 2 * ((d₁ + d₂ + d₃) / m) < ε := by rw [← mul_div_assoc, div_lt_iff₀ hm]; exact h2
+  rw [add_div, add_div] at h4 h5
+  exact (Complex.norm_exp_sub_one_le (by linarith)).trans_lt (by linarith)
+
 /-- The correction factor `H_n` tends to `1` uniformly on closed balls. -/
-private lemma tendstoUniformlyOn_correction (a b : ℝ) (y : ℕ → ℝ) (hy : Summable fun k => y k ^ 2)
+private theorem tendstoUniformlyOn_correction (a b : ℝ) (y : ℕ → ℝ) (hy : Summable fun k => y k ^ 2)
     (R : ℝ) :
     TendstoUniformlyOn (fun (n : ℕ) (z : ℂ) =>
       ((1 + (-(a : ℂ) * z ^ 2) / n) ^ n * (1 + (b : ℂ) * z / n) ^ n *
         ∏ k ∈ Finset.range n, (1 + (y k : ℂ) * z / n) ^ n) /
       (cexp (-(a : ℂ) * z ^ 2 + b * z) * ∏ k ∈ Finset.range n, cexp (y k * z)))
       (fun _ => 1) atTop (Metric.closedBall 0 R) := by
-  set R' := max R 0 with hR'
-  have hR'0 : 0 ≤ R' := le_max_right _ _
-  set S := ∑' k, y k ^ 2 with hS
-  have hS0 : 0 ≤ S := tsum_nonneg fun k => sq_nonneg _
-  have hyS : ∀ k, y k ^ 2 ≤ S := fun k =>
-    hy.le_tsum k (fun j _ => sq_nonneg (y j))
-  set C := a ^ 2 * R' ^ 4 + b ^ 2 * R' ^ 2 + S * R' ^ 2 with hC
+  set R' := max R 0
+  have hR : 0 ≤ R' := le_max_right _ _
+  set S := ∑' k, y k ^ 2
+  have hS : ∀ k, y k ^ 2 ≤ S := fun k => hy.le_tsum k fun j _ => sq_nonneg (y j)
+  have hS0 : 0 ≤ S := (sq_nonneg _).trans (hS 0)
+  set C := a ^ 2 * (R' ^ 2) ^ 2 + b ^ 2 * R' ^ 2 + S * R' ^ 2 with hC
   have hC0 : 0 ≤ C := by positivity
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
-  set N0 : ℝ := 2 + 2 * |a| * R' ^ 2 + 2 * |b| * R' + 2 * S * R' ^ 2 + C + 2 * C / ε
-  have hN0 : 0 ≤ 2 * C / ε := by positivity
-  filter_upwards [eventually_ge_atTop ⌈N0⌉₊] with n hn z hz
-  have hnN : N0 ≤ n := (Nat.le_ceil N0).trans (by exact_mod_cast hn)
-  have hab : 0 ≤ 2 * |a| * R' ^ 2 := by positivity
-  have hbb : 0 ≤ 2 * |b| * R' := by positivity
-  have hSS : 0 ≤ 2 * S * R' ^ 2 := by positivity
-  have hn2 : (2 : ℝ) ≤ n := by linarith
-  have hn0 : 0 < n := by exact_mod_cast (show (0 : ℝ) < n by linarith)
+  filter_upwards [eventually_ge_atTop ⌈1 + 4 * C + 2 * C / ε⌉₊] with n hn z hz
+  have hnN : 1 + 4 * C + 2 * C / ε ≤ n := (Nat.le_ceil _).trans (by exact_mod_cast hn)
+  have h2 : 0 ≤ 2 * C / ε := by positivity
   have hnpos : (0 : ℝ) < n := by linarith
-  have hz' : ‖z‖ ≤ R' := by
-    have : ‖z‖ ≤ R := by simpa using hz
-    exact this.trans (le_max_left _ _)
-  -- norms of the three kinds of arguments
-  have hwa : ‖-(a : ℂ) * z ^ 2‖ ≤ |a| * R' ^ 2 := by
-    rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs, norm_pow]
-    gcongr
-  have hwb : ‖(b : ℂ) * z‖ ≤ |b| * R' := by
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    gcongr
-  have hwy : ∀ k, ‖(y k : ℂ) * z‖ ^ 2 ≤ y k ^ 2 * R' ^ 2 := by
-    intro k
-    rw [norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-    gcongr
-  have ha2 : ‖-(a : ℂ) * z ^ 2‖ ≤ n / 2 := by linarith
-  have hb2 : ‖(b : ℂ) * z‖ ≤ n / 2 := by linarith
-  have hy2 : ∀ k, ‖(y k : ℂ) * z‖ ≤ n / 2 := by
-    intro k
-    by_contra h
-    push Not at h
-    have h1 : (n / 2 : ℝ) ^ 2 < ‖(y k : ℂ) * z‖ ^ 2 := by
-      have : (0 : ℝ) ≤ n / 2 := by linarith
-      nlinarith
-    have h2 : y k ^ 2 * R' ^ 2 ≤ S * R' ^ 2 := by gcongr; exact hyS k
-    have h3 : S * R' ^ 2 ≤ n / 2 := by linarith
-    nlinarith [hwy k]
-  -- rewrite everything as an exponential
-  set E : ℂ := lpErr n (-(a : ℂ) * z ^ 2) + lpErr n ((b : ℂ) * z) +
-    ∑ k ∈ Finset.range n, lpErr n ((y k : ℂ) * z) with hE
-  have hH : ((1 + (-(a : ℂ) * z ^ 2) / n) ^ n * (1 + (b : ℂ) * z / n) ^ n *
-        ∏ k ∈ Finset.range n, (1 + (y k : ℂ) * z / n) ^ n) /
-      (cexp (-(a : ℂ) * z ^ 2 + b * z) * ∏ k ∈ Finset.range n, cexp (y k * z)) = cexp E := by
-    rw [one_add_div_pow_eq_exp hn0 ha2, one_add_div_pow_eq_exp hn0 hb2,
-      Finset.prod_congr rfl (fun k _ => one_add_div_pow_eq_exp hn0 (hy2 k)),
-      ← Complex.exp_sum, ← Complex.exp_sum, ← Complex.exp_add, ← Complex.exp_add,
-      ← Complex.exp_add, ← Complex.exp_sub, hE, Finset.sum_add_distrib]
-    congr 1
-    ring
-  have hEb : ‖E‖ ≤ C / n := by
-    have e1 := norm_lpErr_le hn0 ha2
-    have e2 := norm_lpErr_le hn0 hb2
-    have e3 : ‖∑ k ∈ Finset.range n, lpErr n ((y k : ℂ) * z)‖ ≤ S * R' ^ 2 / n := by
-      refine (norm_sum_le _ _).trans ?_
-      calc ∑ k ∈ Finset.range n, ‖lpErr n ((y k : ℂ) * z)‖
-          ≤ ∑ k ∈ Finset.range n, y k ^ 2 * R' ^ 2 / n := by
-            refine Finset.sum_le_sum fun k _ => (norm_lpErr_le hn0 (hy2 k)).trans ?_
-            gcongr
-            exact hwy k
-        _ = (∑ k ∈ Finset.range n, y k ^ 2) * R' ^ 2 / n := by
-            rw [Finset.sum_mul, Finset.sum_div]
-        _ ≤ S * R' ^ 2 / n := by
-            gcongr
-            exact hy.sum_le_tsum _ (fun j _ => sq_nonneg (y j))
-    have e1' : ‖-(a : ℂ) * z ^ 2‖ ^ 2 / n ≤ a ^ 2 * R' ^ 4 / n := by
+  have hn0 : 0 < n := by exact_mod_cast hnpos
+  have hz : ‖z‖ ≤ R' := (by simpa using hz : ‖z‖ ≤ R).trans (le_max_left _ _)
+  have ha0 : 0 ≤ a ^ 2 * (R' ^ 2) ^ 2 := by positivity
+  have hb0 : 0 ≤ b ^ 2 * R' ^ 2 := by positivity
+  have hy0 : 0 ≤ S * R' ^ 2 := by positivity
+  have ea := tendstoUniformlyOn_correction_err hn0 (w := -(a : ℂ) * z ^ 2)
+    (c := a ^ 2 * (R' ^ 2) ^ 2)
+    (by rw [norm_mul, norm_neg, norm_pow, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+        gcongr) (by linarith)
+  have eb := tendstoUniformlyOn_correction_err hn0 (w := (b : ℂ) * z) (c := b ^ 2 * R' ^ 2)
+    (by rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]; gcongr)
+    (by linarith)
+  have ey (k : ℕ) := tendstoUniformlyOn_correction_err hn0 (w := (y k : ℂ) * z)
+    (c := y k ^ 2 * R' ^ 2)
+    (by rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]; gcongr)
+    (by linarith [mul_le_mul_of_nonneg_right (hS k) (sq_nonneg R')])
+  have e3 : ‖∑ k ∈ Finset.range n, lpErr n ((y k : ℂ) * z)‖ ≤ S * R' ^ 2 / n :=
+    (norm_sum_le _ _).trans <| (Finset.sum_le_sum fun k _ => (ey k).2).trans <| by
+      rw [← Finset.sum_div, ← Finset.sum_mul]
       gcongr
-      calc ‖-(a : ℂ) * z ^ 2‖ ^ 2 ≤ (|a| * R' ^ 2) ^ 2 := by gcongr
-        _ = a ^ 2 * R' ^ 4 := by rw [mul_pow, sq_abs]; ring
-    have e2' : ‖(b : ℂ) * z‖ ^ 2 / n ≤ b ^ 2 * R' ^ 2 / n := by
-      gcongr
-      calc ‖(b : ℂ) * z‖ ^ 2 ≤ (|b| * R') ^ 2 := by gcongr
-        _ = b ^ 2 * R' ^ 2 := by rw [mul_pow, sq_abs]
-    calc ‖E‖ ≤ ‖lpErr n (-(a : ℂ) * z ^ 2)‖ + ‖lpErr n ((b : ℂ) * z)‖ +
-          ‖∑ k ∈ Finset.range n, lpErr n ((y k : ℂ) * z)‖ := by
-          rw [hE]; exact (norm_add_le _ _).trans (by gcongr; exact norm_add_le _ _)
-      _ ≤ a ^ 2 * R' ^ 4 / n + b ^ 2 * R' ^ 2 / n + S * R' ^ 2 / n := by linarith
-      _ = C / n := by rw [hC]; ring
-  have hCn : C / n ≤ 1 := by rw [div_le_one hnpos]; linarith
-  have hCe : 2 * (C / n) < ε := by
-    have : 2 * C / ε < n := by linarith
-    rw [div_lt_iff₀ hε] at this
-    rw [← mul_div_assoc, div_lt_iff₀ hnpos]
-    linarith
-  rw [hH, dist_comm, dist_eq_norm]
-  calc ‖cexp E - 1‖ ≤ 2 * ‖E‖ := Complex.norm_exp_sub_one_le (hEb.trans hCn)
-    _ ≤ 2 * (C / n) := by gcongr
-    _ < ε := hCe
+      exact hy.sum_le_tsum _ fun j _ => sq_nonneg (y j)
+  rw [dist_comm, dist_eq_norm, ea.1, eb.1, Finset.prod_congr rfl fun k _ => (ey k).1,
+    ← Complex.exp_sum, ← Complex.exp_sum, ← Complex.exp_add, ← Complex.exp_add,
+    ← Complex.exp_add, ← Complex.exp_sub, Finset.sum_add_distrib]
+  have : 2 * C / ε < n := by linarith
+  rw [div_lt_iff₀ hε] at this
+  exact tendstoUniformlyOn_correction_exp hnpos (by ring) ea.2 eb.2 e3 (by linarith)
+    (by linarith)
 
 /-- The approximating polynomials. -/
 private noncomputable def approx (c : ℝ) (m : ℕ) (a b : ℝ) (y : ℕ → ℝ) (n : ℕ) : ℝ[X] :=
@@ -245,14 +204,12 @@ private lemma im_eq_zero_of_quadratic {r : ℝ} (hr : 0 ≤ r) {z : ℂ}
     (h : 1 + (-(r : ℂ)) * z ^ 2 = 0) : z.im = 0 := by
   have h1 : 1 - r * (z.re * z.re - z.im * z.im) = 0 := by
     simpa [pow_two, sub_eq_add_neg] using congrArg Complex.re h
-  have h2 : r * (z.re * z.im + z.im * z.re) = 0 := by
-    simpa [pow_two] using congrArg Complex.im h
+  have h2 : r * (z.re * z.im + z.im * z.re) = 0 := by simpa [pow_two] using congrArg Complex.im h
   by_contra hz
   have h3 : r * z.re = 0 := by
     have : r * z.re * (2 * z.im) = 0 := by linear_combination h2
     rcases mul_eq_zero.1 this with h | h <;> simp_all
-  have h4 : 1 + r * (z.im * z.im) = 0 := by
-    linear_combination h1 + z.re * h3
+  have h4 : 1 + r * (z.im * z.im) = 0 := by linear_combination h1 + z.re * h3
   linarith [mul_nonneg hr (mul_self_nonneg z.im)]
 
 private lemma realRootedOrZero_approx (c : ℝ) (m : ℕ) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) (y : ℕ → ℝ)

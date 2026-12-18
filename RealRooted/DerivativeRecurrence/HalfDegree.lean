@@ -67,8 +67,7 @@ theorem derivativeRecurrence_strictInterl_of_floor_half_degree
         exact roots_nonpos_of_hasNonnegCoeffs (hnn n) r
           ((Polynomial.mem_roots
             (Polynomial.leadingCoeff_ne_zero.mp (hpos n).ne')).mpr hr))
-    rw [add_comm, ← hrec n] at hstrict
-    exact hstrict
+    rwa [add_comm, ← hrec n] at hstrict
   intro n
   induction n with
   | zero =>

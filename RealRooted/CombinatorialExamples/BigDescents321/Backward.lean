@@ -92,8 +92,7 @@ theorem backH_rec {k j : ℕ} (h : j + 3 ≤ k) (x : ℝ) :
   simp only [dBack, etaBack, show j + 1 < j + 3 + p by lia, ↓reduceIte, gammaR,
     show j + 3 + p - (j + 1) = p + 2 by lia]
   push_cast
-  have h1 : ((j : ℝ) + 3 + p) - j ≠ 0 := by
-    have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
+  have h1 : ((j : ℝ) + 3 + p) - j ≠ 0 := by have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
   have h2 : ((j : ℝ) + 3 + p) - (j + 1) + 1 ≠ 0 := by
     have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
   have h3 : 2 * ((p : ℝ) + 2) + 1 ≠ 0 := by positivity
@@ -134,8 +133,7 @@ theorem aeval_gegen_eq_backH {k : ℕ} {a : ℝ} (ha : aeval a (gegen k) = 0) :
     rw [show j + 3 + p - 1 - (j + 1) = p + 1 by lia] at ih1
     rw [show j + 3 + p - 1 - (j + 2) = p by lia, ih0, ih1] at *
     push_cast
-    have : ((j : ℝ) + 3 + p) - j ≠ 0 := by
-      have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
+    have : ((j : ℝ) + 3 + p) - j ≠ 0 := by have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
     have : ((p : ℝ) + 3) ≠ 0 := by positivity
     field_simp
     linear_combination hr
@@ -157,8 +155,7 @@ theorem backH_eval_one {k : ℕ} : ∀ j, j + 1 ≤ k →
     rw [backH_rec (by lia), backH_eval_one (j + 1) (by lia), backH_eval_one j (by lia)]
     obtain ⟨p, rfl⟩ : ∃ p, k = j + 3 + p := ⟨k - j - 3, by lia⟩
     push_cast
-    have : ((j : ℝ) + 3 + p) - j ≠ 0 := by
-      have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
+    have : ((j : ℝ) + 3 + p) - j ≠ 0 := by have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
     have : 2 * ((j : ℝ) + 3 + p) + 2 ≠ 0 := by positivity
     field_simp
     ring
@@ -177,14 +174,12 @@ theorem backH_two {k : ℕ} (hk : 2 ≤ k) (x : ℝ) :
     show 1 < p + 2 by lia, ↓reduceIte, gammaR, show p + 2 - 1 = p + 1 by lia]
   push_cast
   simp only [mul_zero, sub_zero]
-  have : ((p : ℝ) + 2) - 1 + 1 ≠ 0 := by
-    have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
+  have : ((p : ℝ) + 2) - 1 + 1 ≠ 0 := by have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
   have : 2 * ((p : ℝ) + 1) + 1 ≠ 0 := by positivity
   have : 2 * ((p : ℝ) + 1) + 3 ≠ 0 := by positivity
   have : ((p : ℝ) + 2) ≠ 0 := by positivity
   have : ((p : ℝ) + 2) + 1 ≠ 0 := by positivity
-  have : 2 * ((p : ℝ) + 2) - 1 ≠ 0 := by
-    have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
+  have : 2 * ((p : ℝ) + 2) - 1 ≠ 0 := by have := (p.cast_nonneg : (0 : ℝ) ≤ p); intro h; linarith
   field_simp
   ring
 
@@ -241,8 +236,7 @@ theorem abs_backH_le {k l : ℕ} (h : 2 * l + 1 ≤ k) {x : ℝ} (hx : |x| ≤ 1
   obtain ⟨-, hS⟩ := muBack_mul_envConst_mem l h
   have hd := abs_dBack_le k l hx
   have hx2 : 0 ≤ 1 - x ^ 2 := by
-    have : x ^ 2 ≤ 1 := by
-      rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg x) hx
+    have : x ^ 2 ≤ 1 := by rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg x) hx
     linarith
   rw [backH, abs_mul, abs_of_pos hμ, backH]
   calc muBack k (2 * l) * |dBack k x (2 * l)|

@@ -58,8 +58,7 @@ theorem card_strictMono (n M : ℕ) :
     simp [mem_powersetCard, card_image_of_injective _ hg.injective]
   · intro g1 h1 g2 h2 heq
     simp only [mem_filter, mem_univ, true_and] at h1 h2
-    have hc : (univ.image g1).card = n := by
-      simp [card_image_of_injective _ h1.injective]
+    have hc : (univ.image g1).card = n := by simp [card_image_of_injective _ h1.injective]
     have e1 := Finset.orderEmbOfFin_unique hc (f := g1) (by simp) h1
     have e2 := Finset.orderEmbOfFin_unique hc (f := g2) (by intro x; rw [heq]; simp) h2
     rw [e1, e2]

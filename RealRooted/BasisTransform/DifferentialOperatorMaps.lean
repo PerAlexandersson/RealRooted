@@ -91,8 +91,7 @@ private lemma natDegree_eq_and_hasPosLeadingCoeff_mul_add_mul_derivative {A B p 
   have hdeg := natDegree_eq_of_le_of_coeff_ne_zero
     (natDegree_mul_add_mul_derivative_le hA hB p) hcoeff.ne'
   refine ⟨hdeg, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdeg]
-  exact hcoeff
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
 
 /-- A polynomial of the form `(X - e) ^ m * q`, with `B = B' * (X - e)`, is mapped by the
 first-order step `A * p + B * p'` to `(X - e) ^ m` times a step of `q` with shifted
@@ -121,8 +120,7 @@ private lemma exists_pow_X_sub_C_mul_eval_ne_zero {p : ℝ[X]} (hp : HasPosLeadi
   refine ⟨_, hfactor, hqeval, ?_,
     (isRealRooted_of_dvd hp.ne_zero hs hq ⟨_, by rw [mul_comm, hfactor]⟩).2⟩
   refine hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := e) (m := p.rootMultiplicity e) ?_
-  rw [hfactor]
-  exact hp
+  rwa [hfactor]
 
 /-- The roots of the cofactor `q` in `(X - e) ^ m * q = p` stay in a set containing the roots
 of `p` and avoid `e`. -/
@@ -222,8 +220,7 @@ private theorem rayDifferentialStep_package_of_pos
     constructor
     · intro hnonneg
       nlinarith
-    · intro hrho
-      exact mul_nonneg (by nlinarith) hqevalpos.le
+    · exact fun hrho => mul_nonneg (by nlinarith) hqevalpos.le
   have hH : H ≠ 0 := hHpack.2.ne_zero
   have hprod : (X - C h) ^ m * H ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero h)) hH
@@ -522,8 +519,7 @@ theorem intervalDifferentialStep_strictInterl
       HasPosLeadingCoeff
         (intervalDifferentialStep alpha beta rho kappa L U xi p) ∧
       StrictInterl p (intervalDifferentialStep alpha beta rho kappa L U xi p) := by
-  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by
-    nlinarith [mul_pos hrho htop]
+  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by nlinarith [mul_pos hrho htop]
   have hpack := intervalRawStep_degree_eq_and_leadingCoeff_pos
     (b := rho * beta - xi) (L := L) (U := U) htop' hp
   exact ⟨hpack.1, hpack.2,
@@ -543,8 +539,7 @@ theorem intervalDifferentialStep_rootMultiplicity
       (intervalDifferentialStep alpha beta rho kappa L U xi p).rootMultiplicity U =
         if xi = rho * (alpha * U + beta + kappa * (U - L) * p.rootMultiplicity U)
           then p.rootMultiplicity U + 1 else p.rootMultiplicity U := by
-  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by
-    nlinarith [mul_pos hrho htop]
+  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by nlinarith [mul_pos hrho htop]
   have hk := mul_pos hrho hkappa
   constructor
   · refine (intervalRawStep_rootMultiplicity_eq (b := rho * beta - xi) (e := L) (o := U) hk
@@ -582,8 +577,7 @@ theorem intervalDifferentialStep_closed
     htop hp hs hroots
   have hmult := intervalDifferentialStep_rootMultiplicity (beta := beta) (xi := xi) hrho hkappa
     htop hp hs hroots
-  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by
-    nlinarith [mul_pos hrho htop]
+  have htop' : 0 < rho * alpha + rho * kappa * p.natDegree := by nlinarith [mul_pos hrho htop]
   have hk := mul_pos hrho hkappa
   have hlower := intervalRawStep_roots_ge_iff (b := rho * beta - xi) hk htop' hp hs hroots
   have hupper := intervalRawStep_roots_le_iff (b := rho * beta - xi) hk htop' hp hs hroots
@@ -624,8 +618,7 @@ theorem rayBasisMap_linear_mul (a b kappa h rho : ℝ) (g p : ℝ[X]) :
 /-- Scalar multiplication commutes with a ray basis map. -/
 theorem rayBasisMap_C_mul (a b kappa h c : ℝ) (g p : ℝ[X]) :
     rayBasisMap a b kappa h g (C c * p) = C c * rayBasisMap a b kappa h g p := by
-  rw [rayBasisMap, show C c * p = c • p by rw [smul_eq_C_mul], basisTransform_smul]
-  rw [rayBasisMap]
+  rw [rayBasisMap, show C c * p = c • p by rw [smul_eq_C_mul], basisTransform_smul, rayBasisMap]
 
 /-- The ray basis map sends the constant polynomial `1` to its seed. -/
 @[simp] theorem rayBasisMap_one (a b kappa h : ℝ) (g : ℝ[X]) :
@@ -651,8 +644,7 @@ private theorem rayBasisMap_prod_package
       have ih' := ih (fun r hr => hs r (Multiset.mem_cons_of_mem hr))
       let q := rayBasisMap a b kappa h g (s.map (X - C ·)).prod
       have hq : IsRealRootedIn (Set.Iic h) q := ih'.1
-      have hmult : g.rootMultiplicity h ≤ q.rootMultiplicity h := by
-        simpa only [q] using ih'.2
+      have hmult : g.rootMultiplicity h ≤ q.rootMultiplicity h := by simpa only [q] using ih'.2
       have hrho : rho ≤ a + b * h + kappa * q.rootMultiplicity h := by
         have hmult_real : (g.rootMultiplicity h : ℝ) ≤ q.rootMultiplicity h := by
           exact_mod_cast hmult
@@ -702,8 +694,7 @@ theorem rayBasisMap_maps_realRootedIn_iff
       (fun r hr => hg.2.2 r hr)
     have hroot : ∀ r ∈ (rayDifferentialStep a b kappa h rho g).roots, r ≤ h := by
       intro r hr
-      have hr' : r ∈ (rayBasisMap a b kappa h g p).roots := by
-        simpa only [hlinear] using hr
+      have hr' : r ∈ (rayBasisMap a b kappa h g p).roots := by simpa only [hlinear] using hr
       have hh := himage.2.2 r hr'
       change r ≤ h at hh
       exact hh
@@ -711,8 +702,7 @@ theorem rayBasisMap_maps_realRootedIn_iff
   · intro hS p hp
     have hroots : ∀ rho ∈ p.roots,
         rho ≤ a + b * h + kappa * g.rootMultiplicity h := by
-      intro rho hrho
-      exact hS (hp.2.2 rho hrho)
+      exact fun rho hrho => hS (hp.2.2 rho hrho)
     have hprod := rayBasisMap_prod_package hb hkappa hg p.roots hroots
     let q := (p.roots.map (X - C ·)).prod
     have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.1

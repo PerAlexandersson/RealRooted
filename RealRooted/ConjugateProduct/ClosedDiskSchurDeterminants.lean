@@ -82,8 +82,7 @@ theorem det_schurKernelMatrix_transform (a b : ℕ → ℂ) (k : ℕ)
         (fun j => conj (a 0) * a j - b 0 * conj (b j))
         (fun j => conj (a 0) * b (j + 1) - b 0 * conj (a (j + 1))) i.val j.val =
       δ * (schurKernelEntry a b (i.val + 1) (j.val + 1) - (C * ⅟A * B) i j)
-    rw [schurKernelEntry_transform, hAinv]
-    rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.mul_diagonal]
+    rw [schurKernelEntry_transform, hAinv, Matrix.mul_apply, Fin.sum_univ_one, Matrix.mul_diagonal]
     change δ * _ - _ = δ * (_ - _ * δ⁻¹ * _)
     dsimp only [C, B]
     rw [mul_sub]

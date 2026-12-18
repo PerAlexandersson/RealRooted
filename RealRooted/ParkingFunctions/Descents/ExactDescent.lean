@@ -94,8 +94,7 @@ theorem exactDescentContentEnumerator_eq_mobius_sum {n : ℕ}
       (fun T => exactDescentContentEnumerator T m)
       (fun T => hasDescentsAtContentEnumerator T m)
   · simp
-  · intro T _
-    exact hasDescentsAtContentEnumerator_eq_upperZeta_exactDescent T m
+  · exact fun T _ => hasDescentsAtContentEnumerator_eq_upperZeta_exactDescent T m
 
 /-- Requiring every position to be a descent leaves the single strict block
 enumerator. -/

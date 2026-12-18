@@ -235,8 +235,7 @@ theorem powerKernel_eval_endpoints (a : ℝ) (n : ℕ) :
   have heval (v : ℝ[X]) (r : ℝ) (hr : r = 0 ∨ r = -1) :
       (betaProduct 2 (2 * X + C (1 + a)) (X * (X + 1) * v).derivative).eval r =
         (2 * r + 1 + a) * (2 * r + 1) * v.eval r := by
-    have hw : (X * (X + 1) : ℝ[X]).eval r = 0 := by
-      rcases hr with rfl | rfl <;> norm_num
+    have hw : (X * (X + 1) : ℝ[X]).eval r = 0 := by rcases hr with rfl | rfl <;> norm_num
     rw [betaProduct, eval_derivProduct_of_eval_eq_zero hw, betaCoeff_zero]
     simp only [one_mul, eval_add, eval_mul, eval_ofNat, eval_X, eval_C,
       derivative_mul, derivative_add, derivative_X, derivative_one, add_zero, one_mul,
@@ -290,8 +289,7 @@ theorem forall_mapsRealRootedIn_secondOrder_odd_pow_iff (a : ℝ) {k : ℕ} (hk 
     exact nonneg_of_mul_nonneg_right hr hpos
   have hl0 : 0 ≤ (1 - a) ^ (n + 1) := by
     rw [(powerKernel_eval_endpoints a n).2] at hl
-    have hmul : 0 ≤ (powerKernel a n).leadingCoeff * (1 - a) ^ (n + 1) := by
-      nlinarith only [hl]
+    have hmul : 0 ≤ (powerKernel a n).leadingCoeff * (1 - a) ^ (n + 1) := by nlinarith only [hl]
     exact nonneg_of_mul_nonneg_right hmul hpos
   have ha1 := hk.pow_nonneg_iff.mp hr0
   have ha2 := hk.pow_nonneg_iff.mp hl0

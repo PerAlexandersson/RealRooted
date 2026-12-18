@@ -55,16 +55,14 @@ theorem dropPrefix_C_mul_X_pow_mul [Semiring R]
     (c : R) (N : ℕ) (f : R⟦X⟧) :
     dropPrefix N (C c * X ^ N * f) = C c * f := by
   ext d
-  rw [coeff_dropPrefix, coeff_C_mul]
-  rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul']
+  rw [coeff_dropPrefix, coeff_C_mul, mul_assoc, coeff_C_mul, coeff_X_pow_mul']
   simp
 
 theorem C_inv_mul_dropPrefix_C_mul_X_pow_mul
     {K : Type*} [Field K] {c : K} (hc : c ≠ 0)
     (N : ℕ) (f : K⟦X⟧) :
     C c⁻¹ * dropPrefix N (C c * X ^ N * f) = f := by
-  rw [dropPrefix_C_mul_X_pow_mul]
-  rw [← mul_assoc, ← map_mul]
+  rw [dropPrefix_C_mul_X_pow_mul, ← mul_assoc, ← map_mul]
   simp [hc]
 
 end

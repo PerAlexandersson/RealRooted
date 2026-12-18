@@ -97,8 +97,7 @@ private theorem pow_succ_apply_eq_zero_of_commutator
       subst x
       simp
   | succ q ih =>
-      have hTx : (T ^ q) (T x) = 0 := by
-        simpa only [pow_succ, mul_apply_eq_comp] using hx
+      have hTx : (T ^ q) (T x) = 0 := by simpa only [pow_succ, mul_apply_eq_comp] using hx
       have hN : (T ^ (q + 1)) (N (T x)) = 0 := ih hTx
       have hC : (T ^ (q + 1)) (C x) = 0 := by
         have hc := LinearMap.congr_fun (hTC.pow_left (q + 1)).eq x
@@ -152,12 +151,10 @@ theorem shiftAction_pow_succ_indexMul_eq_zero (p : Polynomial K[X]) (q : ℕ)
     exact shiftAction_commute p (X * p.derivative) f
   have hpow : (T ^ q) f = 0 := by
     dsimp only [T]
-    rw [polynomialShiftEnd_pow_apply]
-    exact hf
+    rwa [polynomialShiftEnd_pow_apply]
   have h := pow_succ_apply_eq_zero_of_commutator T N C hcomm hTC hpow
   dsimp only [T] at h
-  rw [polynomialShiftEnd_pow_apply] at h
-  exact h
+  rwa [polynomialShiftEnd_pow_apply] at h
 
 private def polynomialDerivativeEnd : Module.End K (ℕ → K[X]) :=
   sequenceDerivative
@@ -196,12 +193,10 @@ theorem shiftAction_pow_succ_sequenceDerivative_eq_zero (p : Polynomial K[X]) (q
     exact shiftAction_commute p (coefficientDerivative p) f
   have hpow : (T ^ q) f = 0 := by
     dsimp only [T]
-    rw [polynomialShiftEnd_pow_apply]
-    exact hf
+    rwa [polynomialShiftEnd_pow_apply]
   have h := pow_succ_apply_eq_zero_of_commutator T N C hcomm hTC hpow
   dsimp only [T] at h
-  rw [polynomialShiftEnd_pow_apply] at h
-  exact h
+  rwa [polynomialShiftEnd_pow_apply] at h
 
 end
 

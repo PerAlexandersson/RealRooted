@@ -58,8 +58,7 @@ theorem cubicMultiplier_zero (m k : ℕ) : cubicMultiplier m 0 k = 1 := by
 
 private lemma coeff_one_add_C_mul_X_pow (w : ℝ) (r j : ℕ) :
     ((1 + C w * X) ^ r).coeff j = (r.choose j : ℝ) * w ^ j := by
-  have h : (1 + C w * X) ^ r = ((1 + X) ^ r).comp (C w * X) := by
-    simp
+  have h : (1 + C w * X) ^ r = ((1 + X) ^ r).comp (C w * X) := by simp
   rw [h, comp_C_mul_X_coeff, coeff_one_add_X_pow]
 
 private lemma choose_succ_div (k j : ℕ) (hj : j ≤ k) :
@@ -139,14 +138,12 @@ theorem isFinitePFMultiplierSequence_cubicMultiplier (m : ℕ) {w : ℝ} (hw : 0
   rcases hw.eq_or_lt with rfl | hw
   · have h : cubicMultiplier m 0 = fun _ => 1 := funext (cubicMultiplier_zero m)
     rw [h]
-    intro q hq hdeg
-    exact isFinitePFMultiplierSequence_one_sequence (m / 2) hq hdeg
+    exact fun q hq hdeg => isFinitePFMultiplierSequence_one_sequence (m / 2) hq hdeg
   · have hm : 2 * (m / 2) + m % 2 = m := by lia
     apply isFinitePFMultiplierSequence_iff_jensen_isPF.mpr
     have h := jensenPolynomial_cubicMultiplier_isPFPolynomial (m / 2)
       (p := m % 2) (by lia) hw
-    rw [hm] at h
-    exact h
+    rwa [hm] at h
 
 /-- All cubic multiplier weights are strictly positive at a nonnegative parameter. -/
 theorem cubicMultiplier_pos (m k : ℕ) {w : ℝ} (hw : 0 ≤ w) :

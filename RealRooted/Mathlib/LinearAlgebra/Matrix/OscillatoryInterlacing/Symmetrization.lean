@@ -266,8 +266,7 @@ theorem geometricSymmetrization_charpoly_eq_and_trailing {N : ℕ}
           hupper i j hij, zero_mul, Real.sqrt_zero]
       have hadj : geometricSymmetrization T 0 1 *
           geometricSymmetrization T 1 0 = T 0 1 * T 1 0 := by
-        have hprod0 : 0 ≤ T 0 1 * T 1 0 := by
-          simpa using hprod 0
+        have hprod0 : 0 ≤ T 0 1 * T 1 0 := by simpa using hprod 0
         rw [geometricSymmetrization_apply_of_ne T zero_ne_one,
           geometricSymmetrization_apply_of_ne T one_ne_zero]
         rw [mul_comm (T 1 0) (T 0 1)]

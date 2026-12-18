@@ -67,8 +67,7 @@ lemma eq_re_of_norm_eq (h : ‖z‖ = z.re) : z = z.re := by
 
 lemma eq_coe_re_of_mul_eq_norm_mul {z w : ℂ} (h : re (z * star w) = ‖z‖ * ‖w‖) :
     (z * star w) = ↑(re (z * star w)) := by
-  have h_re_eq : (z * star w).re = ‖z * star w‖ := by
-    rw [norm_mul, norm_star, h]
+  have h_re_eq : (z * star w).re = ‖z * star w‖ := by rw [norm_mul, norm_star, h]
   exact eq_re_of_norm_eq (id (Eq.symm h_re_eq))
 
 /-- The square of the norm of a sum is the sum of the real parts of the products of each term
@@ -200,8 +199,7 @@ lemma aligned_of_triangle_eq {u : ℂ} {v : ι → ℂ} {s : Finset ι}
   have hu_norm_ne_zero : ‖u‖ ≠ 0 := norm_ne_zero_iff.mpr h_ne
   have hvi_norm_ne_zero : ‖v i‖ ≠ 0 := norm_ne_zero_iff.mpr hvi_ne_zero
   have h_aligned := align_each_with_sum h_eq h_sum h_ne i hi
-  rw [smul_eq_mul, smul_eq_mul] at h_aligned
-  rw [mul_comm] at h_aligned
+  rw [smul_eq_mul, smul_eq_mul, mul_comm] at h_aligned
   field_simp [h_aligned, hu_norm_ne_zero, hvi_norm_ne_zero]
   assumption
 
@@ -218,8 +216,7 @@ lemma aligned_of_mul_of_real_pos
   have hz_ne_zero : z ≠ 0 := by
     rw [h, mul_ne_zero_iff]
     exact ⟨ofReal_ne_zero.mpr hc_pos.ne', hw_ne_zero⟩
-  have hz_norm : ‖z‖ = c * ‖w‖ := by
-    simp [h, abs_of_pos hc_pos]
+  have hz_norm : ‖z‖ = c * ‖w‖ := by simp [h, abs_of_pos hc_pos]
   have hz_normC : (↑‖z‖ : ℂ) = (c : ℂ) * (↑‖w‖ : ℂ) := by
     simpa [ofReal_mul] using congrArg (fun t : ℝ => (t : ℂ)) hz_norm
   have hnormw_neC : (↑‖w‖ : ℂ) ≠ 0 := ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hw_ne_zero)

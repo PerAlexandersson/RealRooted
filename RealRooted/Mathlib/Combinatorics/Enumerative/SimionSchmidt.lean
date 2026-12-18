@@ -274,8 +274,7 @@ theorem avoids_p132_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
   unfold Equiv.Perm.Avoids Avoids132
   rw [contains_p132_iff]
   constructor
-  · intro h i j k hij hjk hrel
-    exact h ⟨i, j, k, hij, hjk, hrel.1, hrel.2⟩
+  · exact fun h i j k hij hjk hrel => h ⟨i, j, k, hij, hjk, hrel.1, hrel.2⟩
   · intro h hex
     rcases hex with ⟨i, j, k, hij, hjk, hik, hkj⟩
     exact h i j k hij hjk ⟨hik, hkj⟩
@@ -286,8 +285,7 @@ theorem avoids_p123_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
   unfold Equiv.Perm.Avoids Avoids123
   rw [contains_p123_iff]
   constructor
-  · intro h i j k hij hjk hrel
-    exact h ⟨i, j, k, hij, hjk, hrel.1, hrel.2⟩
+  · exact fun h i j k hij hjk hrel => h ⟨i, j, k, hij, hjk, hrel.1, hrel.2⟩
   · intro h hex
     rcases hex with ⟨i, j, k, hij, hjk, hik, hkj⟩
     exact h i j k hij hjk ⟨hik, hkj⟩
@@ -396,12 +394,7 @@ private lemma card_perm_filter {n : ℕ} (P : List ℕ → Prop)
 
 private lemma second_mem_of_sublist_cons {b c m : ℕ} {B : List ℕ}
     (h : [b, c] <+ m :: B) : c ∈ B := by
-  rw [List.sublist_cons_iff] at h
-  rcases h with h | ⟨r, hr, h⟩
-  · exact h.subset (by simp)
-  · simp only [List.cons.injEq] at hr
-    obtain ⟨-, rfl⟩ := hr
-    exact h.subset (by simp)
+  grind
 
 private lemma av132_append (A B : List ℕ) (m : ℕ) (hA : LAvoids R132 A) (hB : LAvoids R132 B)
     (hAm : ∀ a ∈ A, a < m) (hBm : ∀ b ∈ B, b < m) (hBA : ∀ a ∈ A, ∀ b ∈ B, b < a) :
@@ -523,8 +516,7 @@ private theorem count132 : ∀ n (L : List ℕ), L.Nodup → L.length = n →
       · rintro rfl
         exact ⟨List.Perm.refl _, fun a b c h => by simp at h⟩
     rw [this]; simp
-  · have hne : L.toFinset.Nonempty := by
-      rw [List.toFinset_nonempty_iff]; rintro rfl; simp at hlen
+  · have hne : L.toFinset.Nonempty := by rw [List.toFinset_nonempty_iff]; rintro rfl; simp at hlen
     set m := L.toFinset.max' hne
     set s := (L.toFinset.erase m).sort (· ≤ ·)
     have hmL : m ∈ L := List.mem_toFinset.mp (Finset.max'_mem _ _)
@@ -766,8 +758,7 @@ private lemma pairs_cons (Q : ℕ → ℕ → Prop) (x : ℕ) (l : List ℕ) :
 private lemma LAvoids_cons (R : ℕ → ℕ → ℕ → Prop) (x : ℕ) (l : List ℕ) :
     LAvoids R (x :: l) ↔ LAvoids R l ∧ ∀ b c, [b, c] <+ l → ¬ R x b c := by
   constructor
-  · intro H
-    exact ⟨H.mono (List.sublist_cons_self x l), fun b c h => H x b c (h.cons_cons x)⟩
+  · exact fun H => ⟨H.mono (List.sublist_cons_self x l), fun b c h => H x b c (h.cons_cons x)⟩
   · rintro ⟨H1, H2⟩ a b c h
     rw [List.sublist_cons_iff] at h
     rcases h with h | ⟨r, hr, h⟩
@@ -820,8 +811,7 @@ private lemma P123_ge (L : List ℕ) (t x : ℕ) (hL : L.Nodup) (l' : List ℕ)
       dsimp [R123] at hbad
       have horder : c ≤ b := ht b c hbc (by lia) (by lia)
       lia
-    · intro c hc _ htc
-      exact hb c (mem_L_of_perm_erase hl hc) htc
+    · exact fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc
 
 private lemma P132_lt (t x : ℕ) (l' : List ℕ) (hxt : x < t) :
     P132 t (x :: l') ↔ P132 (x + 1) l' := by
@@ -848,8 +838,7 @@ private lemma P132_ge (L : List ℕ) (t x : ℕ) (hL : L.Nodup) (l' : List ℕ)
       dsimp [R132] at hbad
       have horder : b ≤ c := ht b c hbc (by lia) (by lia)
       lia
-    · intro c hc _ htc
-      exact hb c (mem_L_of_perm_erase hl hc) htc
+    · exact fun c hc _ htc => hb c (mem_L_of_perm_erase hl hc) htc
 
 private lemma card_max_filter (L : List ℕ) (t : ℕ) :
     (L.toFinset.filter (fun x => t ≤ x ∧ ∀ y ∈ L, t ≤ y → y ≤ x)).card =
@@ -858,8 +847,7 @@ private lemma card_max_filter (L : List ℕ) (t : ℕ) :
   split_ifs with h
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h ⊢
     exact fun x hx hx' => h hx hx'.1
-  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by
-      rw [← Finset.card_pos]; lia
+  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by rw [← Finset.card_pos]; lia
     set m := (L.toFinset.filter (fun y => t ≤ y)).max' hne
     have hm := Finset.max'_mem _ hne
     rw [Finset.mem_filter] at hm
@@ -883,8 +871,7 @@ private lemma card_min_filter (L : List ℕ) (t : ℕ) :
   split_ifs with h
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h ⊢
     exact fun x hx hx' => h hx hx'.1
-  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by
-      rw [← Finset.card_pos]; lia
+  · have hne : (L.toFinset.filter (fun y => t ≤ y)).Nonempty := by rw [← Finset.card_pos]; lia
     set m := (L.toFinset.filter (fun y => t ≤ y)).min' hne
     have hm := Finset.min'_mem _ hne
     rw [Finset.mem_filter] at hm

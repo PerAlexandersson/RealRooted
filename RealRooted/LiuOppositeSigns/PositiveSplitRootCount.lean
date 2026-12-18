@@ -104,11 +104,8 @@ theorem coeff_X_mul_sub_C_mul_right_natDegree_of_right_natDegree_eq_left_add_one
     {p q : ℝ[X]} (hdeg : q.natDegree = p.natDegree + 1) (μ : ℝ) :
     (X * p - C μ * q).coeff q.natDegree =
       p.leadingCoeff - μ * q.leadingCoeff := by
-  have hX : (X * p).coeff q.natDegree = p.leadingCoeff := by
-    rw [hdeg, coeff_X_mul]
-    rw [coeff_natDegree]
-  have hC : (C μ * q).coeff q.natDegree = μ * q.leadingCoeff := by
-    rw [coeff_C_mul, coeff_natDegree]
+  have hX : (X * p).coeff q.natDegree = p.leadingCoeff := by rw [hdeg, coeff_X_mul, coeff_natDegree]
+  have hC : (C μ * q).coeff q.natDegree = μ * q.leadingCoeff := by rw [coeff_C_mul, coeff_natDegree]
   rw [coeff_sub, hX, hC]
 
 /-- In the right-successor case, non-cancellation of the top coefficient keeps
@@ -122,8 +119,7 @@ theorem natDegree_X_mul_sub_C_mul_eq_right_natDegree_of_right_natDegree_eq_left_
     (h.natDegree_X_mul_sub_C_mul_le_right_natDegree_of_right_natDegree_eq_left_add_one
       hdeg μ) ?_
   apply le_natDegree_of_ne_zero
-  rw [coeff_X_mul_sub_C_mul_right_natDegree_of_right_natDegree_eq_left_add_one hdeg μ]
-  exact hcoeff
+  rwa [coeff_X_mul_sub_C_mul_right_natDegree_of_right_natDegree_eq_left_add_one hdeg μ]
 
 /-- Leading coefficient of the x-subtraction pencil in the non-cancelling
 right-successor case. -/
@@ -178,8 +174,7 @@ theorem natDegree_X_mul_sub_C_mul_lt_right_natDegree_of_right_natDegree_eq_left_
   intro hnat
   have htop_zero :
       (X * p - C μ * q).coeff q.natDegree = 0 := by
-    rw [coeff_X_mul_sub_C_mul_right_natDegree_of_right_natDegree_eq_left_add_one hdeg μ]
-    exact hcoeff
+    rwa [coeff_X_mul_sub_C_mul_right_natDegree_of_right_natDegree_eq_left_add_one hdeg μ]
   have hP_ne : X * p - C μ * q ≠ 0 := by
     intro hzero
     have hqdeg_zero : q.natDegree = 0 := by

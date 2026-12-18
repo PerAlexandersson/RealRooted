@@ -194,8 +194,7 @@ theorem shiftedJacobi_eq_zero_iff (n : ℕ) (α β : ℝ) :
         α = -(p : ℝ) ∧ β = -(q : ℝ) ∧ n < p + q := by
   constructor
   · intro hz
-    have h0 : Ring.choose ((n : ℝ) + α) n = 0 := by
-      simpa using congrArg (eval (0 : ℝ)) hz
+    have h0 : Ring.choose ((n : ℝ) + α) n = 0 := by simpa using congrArg (eval (0 : ℝ)) hz
     have h1 : Ring.choose ((n : ℝ) + β) n = 0 := by
       have h := congrArg (eval (1 : ℝ)) hz
       simpa only [shiftedJacobi_eval_one, eval_zero, mul_eq_zero,

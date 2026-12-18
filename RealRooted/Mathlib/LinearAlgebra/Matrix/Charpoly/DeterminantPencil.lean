@@ -75,8 +75,7 @@ theorem det_map_add_X_smul_eq_det_mul_of_mul_eq_one
       A.map C * ((X : R[X]) • (1 : Matrix n n R[X]) + (B * M).map C) =
         M.map C + (X : R[X]) • A.map C := by
     rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, ← Matrix.map_mul]
-    have hcancel : A * (B * M) = M := by
-      rw [← Matrix.mul_assoc, hAB, Matrix.one_mul]
+    have hcancel : A * (B * M) = M := by rw [← Matrix.mul_assoc, hAB, Matrix.one_mul]
     rw [hcancel, add_comm]
   rw [← hmul, Matrix.det_mul]
   congr 1

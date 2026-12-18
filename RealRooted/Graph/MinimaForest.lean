@@ -69,8 +69,7 @@ lemma lineGraph_adj_iff {e f : F.edgeSet} :
     rintro hab
     apply hne
     apply Subtype.ext
-    rw [ha, hb]
-    rw [show a = b from congrArg Subtype.val hab]
+    rw [ha, hb, show a = b from congrArg Subtype.val hab]
   · rintro ⟨v, a, b, rfl, rfl, hab⟩
     exact ⟨fun h ↦ hab (edgeAt_inj.1 h), v, by simp, by simp⟩
 
@@ -103,8 +102,7 @@ lemma rel_edgeAt (L : LocalOrder F) (v : V) (a b : F.neighborSet v) :
       have : c = d := Subtype.ext (hc.trans hd.symm)
       subst this
       exact absurd hlt (lt_irrefl _)
-  · intro h
-    exact ⟨v, a, b, rfl, rfl, h⟩
+  · exact fun h => ⟨v, a, b, rfl, rfl, h⟩
 
 /-- The orientation of the line graph induced by a local order: the line-graph edge
 between two edges at a vertex `v` points from the larger to the smaller rank at `v`. -/
@@ -393,8 +391,7 @@ theorem minimaPolynomial_eq_ordinaryAcyclicSinkPolynomial_lineGraph
   refine Fintype.sum_bijective (κ := Orientation.AcyclicOrientation F.lineGraph)
     (fun L ↦ (⟨L.lineOrientation, L.lineOrientation_isAcyclic hF⟩ :
       Orientation.AcyclicOrientation F.lineGraph)) ⟨?_, ?_⟩ _ _ ?_
-  · intro L L' h
-    exact LocalOrder.lineOrientation_injective (congrArg Subtype.val h)
+  · exact fun L L' h => LocalOrder.lineOrientation_injective (congrArg Subtype.val h)
   · intro O
     exact ⟨LocalOrder.ofAcyclicOrientation O,
       Subtype.ext (LocalOrder.lineOrientation_ofAcyclicOrientation O)⟩

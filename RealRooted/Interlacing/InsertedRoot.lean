@@ -73,8 +73,7 @@ theorem strictInterl_and_no_common_of_eval_mul_derivative_neg {f g : ℝ[X]}
     (hs : ∀ r, f.IsRoot r → g.eval r * f.derivative.eval r < 0) :
     StrictInterl f g ∧ ∀ r, f.IsRoot r → ¬g.IsRoot r := by
   refine ⟨strictInterl_of_eval_mul_derivative_neg hf hfpos hgpos hdeg hlo hhi hs, ?_⟩
-  intro r hr hgr
-  exact left_ne_zero_of_mul (hs r hr).ne hgr.eq_zero
+  exact fun r hr hgr => left_ne_zero_of_mul (hs r hr).ne hgr.eq_zero
 
 /-- One step of the fixed-root insertion argument.  The adjacent outer
 values have opposite signs at the current roots. -/
@@ -96,8 +95,7 @@ theorem strictInterl_insertedRoot_step {p f g : ℝ[X]} {a : ℝ}
     ((Splits.X_sub_C a).mul hprev.2.1.2) (hlin.mul hf) hg (by lia)
     (by lia) (by lia) ?_
   intro r hr
-  have hrprod : (r - a) * f.eval r = 0 := by
-    simpa [Polynomial.IsRoot.def] using hr
+  have hrprod : (r - a) * f.eval r = 0 := by simpa [Polynomial.IsRoot.def] using hr
   rcases mul_eq_zero.mp hrprod with hr | hr
   · have hra : r = a := sub_eq_zero.mp hr
     subst r
@@ -171,8 +169,7 @@ theorem strictInterl_insertedRoot_iff_eval_mul_eval_neg {F : ℕ → ℝ[X]} {a 
   · intro h n
     have hlin : HasPosLeadingCoeff (X - C a) :=
       hasPosLeadingCoeff_of_monic (monic_X_sub_C a)
-    have hroot : ((X - C a) * F n).IsRoot a := by
-      simp [Polynomial.IsRoot.def]
+    have hroot : ((X - C a) * F n).IsRoot a := by simp [Polynomial.IsRoot.def]
     have hs := (h n).1.eval_mul_derivative_neg_of_left_root_of_no_common
       (hlin.mul (hpos n)) (hpos (n + 1)) (h n).2 hroot
     simpa [derivative_mul, mul_comm] using hs
@@ -208,7 +205,6 @@ theorem strictInterl_insertedRoot_sequence_roots {F : ℕ → ℝ[X]} {a : ℝ}
     · exact roots_neg_of_interlaces_of_right_roots_neg (h.1.1.toInterlaces hsucc.symm) h.2.2
   refine ⟨(splits_mul (X_sub_C_ne_zero a) (hpos n).ne_zero).mp h.1.1.1.2 |>.2,
     HasSimpleRoots.of_roots_nodup (hpos n).ne_zero hn, ?_⟩
-  intro r hr
-  exact hleft r (by simp [Polynomial.IsRoot.def, hr.eq_zero])
+  exact fun r hr => hleft r (by simp [Polynomial.IsRoot.def, hr.eq_zero])
 
 end RealRooted

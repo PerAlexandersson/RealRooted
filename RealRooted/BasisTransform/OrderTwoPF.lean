@@ -171,8 +171,7 @@ private theorem orderTwoConstants_lower_root_le_initial
   have hdeltasq : delta ^ 2 = a ^ 2 + 4 * c := by
     dsimp [delta]
     nlinarith [Real.sq_sqrt hdisc]
-  have hdelta_le : delta ≤ a := by
-    nlinarith [sq_nonneg (a - delta), sq_nonneg (a + delta)]
+  have hdelta_le : delta ≤ a := by nlinarith [sq_nonneg (a - delta), sq_nonneg (a + delta)]
   have hh : 0 ≤ h := by dsimp [h]; linarith
   have hk : 0 < k := by
     dsimp [k]
@@ -272,8 +271,7 @@ theorem orderTwoConstants_nonneg_iff {a c s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s)
       have hdeltasq : delta ^ 2 = a ^ 2 + 4 * c := by
         dsimp [delta]
         nlinarith [Real.sq_sqrt hdisc]
-      have hdelta_le : delta ≤ a := by
-        nlinarith [sq_nonneg (a - delta), sq_nonneg (a + delta)]
+      have hdelta_le : delta ≤ a := by nlinarith [sq_nonneg (a - delta), sq_nonneg (a + delta)]
       have hh : 0 ≤ h := by dsimp [h]; linarith
       have hk : 0 ≤ k := by dsimp [k]; linarith
       have hsum : h + k = a := by dsimp [h, k]; ring
@@ -478,8 +476,7 @@ private theorem orderTwoZeroTransform_interlacing
         obtain ⟨u, q, hu, hfactor, hq, hqdegree⟩ :=
           hp.exists_X_sub_C_factor_of_pos_natDegree hpos
         have hqstate := ih q.natDegree (by lia) hq rfl
-        have hfactor' : p = (X + C (-u)) * q := by
-          simpa [sub_eq_add_neg] using hfactor
+        have hfactor' : p = (X + C (-u)) * q := by simpa [sub_eq_add_neg] using hfactor
         have hout := matrix_preserves_interlacing_seq0_of_2x2_weak
           (orderTwoFactorMatrix (-u) a) (orderTwoFactorMatrix_rect (-u) a)
           (orderTwoFactorMatrix_nonneg (neg_nonneg.mpr hu) ha)
@@ -487,8 +484,7 @@ private theorem orderTwoZeroTransform_interlacing
           [basisTransform (orderTwoBasis a 1 0 s) q,
             basisTransform (fun n => orderTwoBasis a 1 0 s (n + 1)) q]
           (by simp) hqstate.1 hqstate.2
-        rw [orderTwoFactorAction, ← hfactor'] at hout
-        exact hout
+        rwa [orderTwoFactorAction, ← hfactor'] at hout
 
 /-- For nonnegative `a` and `s`, the unshifted order-two basis transform sends
 every PF polynomial to a PF polynomial. -/
@@ -597,8 +593,7 @@ private theorem orderTwoBasis_state_interlacing
         [orderTwoBasis a 1 c s n,
           orderTwoBasis a 1 c s (n + 1) - C h * orderTwoBasis a 1 c s n]
         (by simp) ih.1 ih.2
-      rw [orderTwoBasisState_action hsum hprod] at hout
-      exact hout
+      rwa [orderTwoBasisState_action hsum hprod] at hout
 
 private theorem orderTwoBasis_unitSlope_isPFPolynomial_of_conditions
     {a c s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s)
@@ -616,8 +611,7 @@ private theorem orderTwoBasis_unitSlope_isPFPolynomial_of_conditions
     have hdeltasq : delta ^ 2 = a ^ 2 + 4 * c := by
       dsimp [delta]
       nlinarith [Real.sq_sqrt hdisc]
-    have hdelta_le : delta ≤ a := by
-      nlinarith [sq_nonneg (a - delta), sq_nonneg (a + delta)]
+    have hdelta_le : delta ≤ a := by nlinarith [sq_nonneg (a - delta), sq_nonneg (a + delta)]
     have hh : 0 ≤ h := by dsimp [h]; linarith
     have hhk : h ≤ k := by dsimp [h, k]; linarith
     have hsum : h + k = a := by dsimp [h, k]; ring
@@ -626,8 +620,7 @@ private theorem orderTwoBasis_unitSlope_isPFPolynomial_of_conditions
       nlinarith
     have hall : ∀ m, 0 ≤ orderTwoConstants a c s m :=
       (orderTwoConstants_nonneg_iff ha hs).2 ⟨hdisc, hinitial⟩
-    have hhs : h ≤ s := by
-      exact orderTwoConstants_lower_root_le_initial ha hcneg hdisc hall
+    have hhs : h ≤ s := orderTwoConstants_lower_root_le_initial ha hcneg hdisc hall
     have hstate := orderTwoBasis_state_interlacing hh hhk hhs hsum hprod n
     apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
     · exact hstate.nonnegCoeffs _ (by simp)
@@ -815,8 +808,7 @@ theorem exists_orderTwoBasis_finite_cap_counterexample (N : ℕ) :
   obtain ⟨c, hcrows, hcinterval⟩ :=
     (hnearLeft.and (Ioo_mem_nhdsLT (show (-(1 / 2 : ℝ)) < c₀ by
       norm_num [c₀]))).exists
-  have hc : c < -(1 / 4 : ℝ) := by
-    simpa [c₀] using hcinterval.2
+  have hc : c < -(1 / 4 : ℝ) := by simpa [c₀] using hcinterval.2
   have hrows {n : ℕ} (hn : n ≤ N) : HasNonnegCoeffs (orderTwoBasis 1 1 c 1 n) := by
     intro k
     by_cases hk : k ≤ n / 2

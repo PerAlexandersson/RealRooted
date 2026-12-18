@@ -399,8 +399,7 @@ theorem algebraicSymbol_stable_of_preserves_of_shiftedBox_ne_zero
   have heval := houtStable z hz
   rw [← specializeRight_algebraicSymbol κ W T,
     eval_specializeRight] at heval
-  have hu_eq : Sum.elim z W = u := by
-    funext i; cases i <;> rfl
+  have hu_eq : Sum.elim z W = u := by funext i; cases i <;> rfl
   simpa only [hu_eq] using heval
 
 /-- The exceptional branch in Borcea--Brändén Theorem 1.1: the operator has a
@@ -434,8 +433,7 @@ theorem hasStableRankOneRepresentation_of_range_stableOrZero
       push Not at h
       apply hzero
       apply LinearMap.ext
-      intro f
-      exact h f
+      exact fun f => h f
     obtain ⟨f₀, hf₀⟩ := hex
     let P := T f₀
     have hP : MvUpperHalfPlaneStable P := (hT f₀).resolve_left hf₀

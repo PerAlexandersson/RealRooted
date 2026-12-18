@@ -118,8 +118,7 @@ theorem brandenBasisImage_splits :
   intro n
   induction n with
   | zero =>
-      intro k hk
-      exact brandenBasisImage_small_splits 0 k (by norm_num) hk
+      exact fun k hk => brandenBasisImage_small_splits 0 k (by norm_num) hk
   | succ n ih =>
       intro k hk
       by_cases hn : n < 2
@@ -193,8 +192,7 @@ theorem brandenBasisImage_endpoint_strictInterl (n : ℕ) (hn : 1 ≤ n) :
   have hg0 : g.coeff 0 = 0 := by
     dsimp [g]
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
-    rw [show 1 + m = m + 1 by lia]
-    rw [brandenBasisImage_succ_succ, brandenEulerStep]
+    rw [show 1 + m = m + 1 by lia, brandenBasisImage_succ_succ, brandenEulerStep]
     simp [coeff_mul]
   have hg_ne : g ≠ 0 := (brandenBasisImage_degree_pos n n (by lia)).2.ne_zero
   have hg_split : g.Splits := brandenBasisImage_splits n n (by lia)
@@ -202,8 +200,7 @@ theorem brandenBasisImage_endpoint_strictInterl (n : ℕ) (hn : 1 ≤ n) :
     divX_realRooted_of_coeff_zero hg_ne hg0 hg_split
   have hg_factor : g = X * h :=
     DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hg0
-  have hg_factor' : brandenBasisImage (R := ℝ) n n = X * h := by
-    simpa [g] using hg_factor
+  have hg_factor' : brandenBasisImage (R := ℝ) n n = X * h := by simpa [g] using hg_factor
   have hf_factor : brandenBasisImage (R := ℝ) n 0 = (X + 1) * h := by
     have hid := brandenBasisImage_endpoint_identity n hn
     rw [hg_factor'] at hid

@@ -607,8 +607,7 @@ def cfiProof (cp : CFIPlan) : TacticM Unit := do
             have rr_hs : $(rowNumLit s) ≤ rr_t := by lia
             have rr_hnat : rr_t - $(rowNumLit s) + $(rowNumLit s) = rr_t :=
               Nat.sub_add_cancel rr_hs
-            have rr_hnat_next : rr_t - $(rowNumLit s) + 1 + $(rowNumLit s) = rr_t + 1 := by
-              lia
+            have rr_hnat_next : rr_t - $(rowNumLit s) + 1 + $(rowNumLit s) = rr_t + 1 := by lia
             simpa only [rr_hnat, rr_hnat_next] using rr_hi
         simpa using (rr_all $t)))
     else
@@ -624,8 +623,7 @@ def cfiProof (cp : CFIPlan) : TacticM Unit := do
             have rr_hs : $(rowNumLit s) ≤ rr_t := by lia
             have rr_hnat : rr_t - $(rowNumLit s) + $(rowNumLit s) = rr_t :=
               Nat.sub_add_cancel rr_hs
-            have rr_hnat_next : rr_t - $(rowNumLit s) + 1 + $(rowNumLit s) = rr_t + 1 := by
-              lia
+            have rr_hnat_next : rr_t - $(rowNumLit s) + 1 + $(rowNumLit s) = rr_t + 1 := by lia
             simpa only [rr_hnat, rr_hnat_next] using rr_hi
         have rr_tpos : 1 ≤ $t := by lia
         simpa using (rr_all $t rr_tpos)))

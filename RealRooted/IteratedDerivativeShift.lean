@@ -237,8 +237,7 @@ private lemma strictInterl_tDeriv_of_posLeadingCoeff {eps : ℝ} {p : ℝ[X]}
     StrictInterl p (tDeriv eps p) := by
   by_cases hdeg : p.natDegree = 0
   · simpa only [tDeriv_of_natDegree_eq_zero hdeg] using StrictInterl.refl hp_pos.ne_zero hp
-  have hrec : tDeriv eps p = C 1 * p + C (-eps) * p.derivative := by
-    simp [tDeriv, sub_eq_add_neg]
+  have hrec : tDeriv eps p = C 1 * p + C (-eps) * p.derivative := by simp [tDeriv, sub_eq_add_neg]
   have hder := derivative_interlaces_of_natDegree_ne_zero hp hdeg
   have hder_pos := hp_pos.derivative hdeg
   have hpos : HasPosLeadingCoeff (C 1 * p + C (-eps) * p.derivative) := by
@@ -318,8 +317,7 @@ theorem strictInterl_tDeriv {eps : ℝ} {p : ℝ[X]}
   rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp₀) with hneg | hpos
   · have hstrict := strictInterl_tDeriv_of_posLeadingCoeff heps
       (by simpa using hp.neg) (hasPosLeadingCoeff_neg hneg)
-    have hlin : tDeriv eps (-p) = -tDeriv eps p := by
-      simp [tDeriv, sub_eq_add_neg, add_comm]
+    have hlin : tDeriv eps (-p) = -tDeriv eps p := by simp [tDeriv, sub_eq_add_neg, add_comm]
     simpa [hlin] using
       (hstrict.C_mul_left (by norm_num : (-1 : ℝ) ≠ 0)).C_mul_right
         (by norm_num : (-1 : ℝ) ≠ 0)
@@ -497,9 +495,7 @@ lemma hasSimpleRootsExcept_of_X_sub_C_mul
     HasSimpleRootsExcept q a := by
   intro x hx_ne hx_root
   have hp0 : p ≠ 0 := hp_simple.ne_zero
-  have hq0 : q ≠ 0 := by
-    intro hq0
-    exact hp0 (by rw [hp_factor, hq0, mul_zero])
+  have hq0 : q ≠ 0 := by exact fun hq0 => hp0 (by rw [hp_factor, hq0, mul_zero])
   have hmul_ne : (X - C u : ℝ[X]) * q ≠ 0 :=
     mul_ne_zero (X_sub_C_ne_zero u) hq0
   have hp_root : p.IsRoot x := by
@@ -750,8 +746,7 @@ lemma exists_delta_for_eval_iterateTDeriv_joint_at_zero
 lemma pos_of_norm_sub_lt_half_of_pos {a b : ℝ}
     (ha : 0 < a) (hab : ‖b - a‖ < a / 2) :
     0 < b := by
-  have hab' : -(a / 2) < b - a ∧ b - a < a / 2 := by
-    simpa [Real.norm_eq_abs] using (abs_lt.mp hab)
+  have hab' : -(a / 2) < b - a ∧ b - a < a / 2 := by simpa [Real.norm_eq_abs] using (abs_lt.mp hab)
   linarith
 
 /-- A real number within half of `‖b‖` of `b ≠ 0` has the sign of `b`. -/

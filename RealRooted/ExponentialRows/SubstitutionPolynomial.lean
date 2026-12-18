@@ -177,8 +177,7 @@ theorem insertionRow_splits_pow {A B : PowerSeries ℝ}
     (n : ℕ) (hrow : (insertionRow (affineBlockWeights A B) n).Splits)
     {k : ℕ} (hk : k ≠ 0) :
     (insertionRow (affineBlockWeights A (B ^ k)) n).Splits := by
-  have hc : (X ^ k : ℝ[X]).coeff 0 = 0 := by
-    simp only [coeff_X_pow, ite_eq_right (Ne.symm hk)]
+  have hc : (X ^ k : ℝ[X]).coeff 0 = 0 := by simp only [coeff_X_pow, ite_eq_right (Ne.symm hk)]
   simpa only [map_pow, aeval_X, hc, map_zero, sub_zero] using
     insertionRow_splits_polynomial_subst hA hB (isPFPolynomial_X_pow k) hAnn hBnn n hrow
 
@@ -193,8 +192,7 @@ theorem insertionRow_interl_pow {A B : PowerSeries ℝ}
       (insertionRow (affineBlockWeights A B) n)) {k : ℕ} (hk : k ≠ 0) :
     Interl (insertionRow (affineBlockWeights A (B ^ k)) m)
       (insertionRow (affineBlockWeights A (B ^ k)) n) := by
-  have hc : (X ^ k : ℝ[X]).coeff 0 = 0 := by
-    simp only [coeff_X_pow, ite_eq_right (Ne.symm hk)]
+  have hc : (X ^ k : ℝ[X]).coeff 0 = 0 := by simp only [coeff_X_pow, ite_eq_right (Ne.symm hk)]
   simpa only [map_pow, aeval_X, hc, map_zero, sub_zero] using
     insertionRow_interl_polynomial_subst hA hB (isPFPolynomial_X_pow k)
       hAnn hBnn hm hn hinterl

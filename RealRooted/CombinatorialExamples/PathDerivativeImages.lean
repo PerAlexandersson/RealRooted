@@ -176,8 +176,7 @@ theorem pathDerivativeImage_isPFPolynomial_and_strictInterl
   · exact hc
   · rw [weightedPathPolynomial_natDegree v n hv]
     have ha : 0 ≤ a := by nlinarith
-    have hhalfNat : 2 * (n / 2) ≤ n := by
-      simpa [mul_comm] using Nat.div_mul_le_self n 2
+    have hhalfNat : 2 * (n / 2) ≤ n := by simpa [mul_comm] using Nat.div_mul_le_self n 2
     have hhalf : (2 : ℝ) * (n / 2 : ℕ) ≤ n := by exact_mod_cast hhalfNat
     nlinarith [mul_nonneg ha (Nat.cast_nonneg n)]
 
@@ -210,8 +209,7 @@ theorem coeff_pathDerivativeImage_even_top (a b c v : ℝ) (m : ℕ) :
     coeff_weightedPathPolynomial, coeff_weightedPathPolynomial]
   have hz : (2 * m - (m + 1)).choose (m + 1) = 0 :=
     Nat.choose_eq_zero_of_lt (by lia)
-  have ho : (2 * m - m).choose m = 1 := by
-    rw [show 2 * m - m = m by lia, Nat.choose_self]
+  have ho : (2 * m - m).choose m = 1 := by rw [show 2 * m - m = m by lia, Nat.choose_self]
   rw [hz, ho]
   norm_num only [Nat.cast_zero, Nat.cast_one, zero_mul, zero_add, one_mul]
   push_cast
@@ -260,8 +258,7 @@ theorem forall_pathDerivativeImage_zero_weight_isPF_iff (a b c : ℝ) :
     (∀ n, IsPFPolynomial (pathDerivativeImage a b c 0 n)) ↔ 0 ≤ a ∧ 0 ≤ b := by
   constructor
   · intro h
-    have hb : 0 ≤ b := by
-      simpa [Polynomial.coeff_one] using (h 0).hasNonnegCoeffs 1
+    have hb : 0 ≤ b := by simpa [Polynomial.coeff_one] using (h 0).hasNonnegCoeffs 1
     refine ⟨?_, hb⟩
     by_contra ha
     have hapos : 0 < -a := by linarith

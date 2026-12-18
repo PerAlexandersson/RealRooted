@@ -297,8 +297,7 @@ lemma abs_Tsum_sub_le {s : ℕ} (hs : 2 ≤ s) :
       congr 1
       rw [div_pow, div_pow, ← pow_mul, show (t + 1) * 2 = 2 * (t + 1) by ring, pow_mul]
       norm_num
-    have e2 : sSeq (s + 2) t = sSeq s t * (1 / (2 * (t : ℝ) + 3)) ^ 2 := by
-      rw [sSeq, sSeq, pow_add]
+    have e2 : sSeq (s + 2) t = sSeq s t * (1 / (2 * (t : ℝ) + 3)) ^ 2 := by rw [sSeq, sSeq, pow_add]
     rw [e1, e2, show tSeq s t - tSeq s t * (1 / (2 * (t : ℝ) + 3)) ^ 2 =
       tSeq s t * (1 - (1 / (2 * (t : ℝ) + 3)) ^ 2) by ring, abs_mul, abs_tSeq]
     have : (1 / (2 * (t : ℝ) + 3)) ^ 2 ≤ 1 := by
@@ -434,8 +433,7 @@ theorem abs_eulerRatio_sub_le {k : ℕ} (hk : 2 ≤ k) :
   have h3 := abs_Tsum_le (s := k + 3) (by lia)
   have hS1 := Ssum_le_of_three_le (s := k + 1) (by lia)
   have hS3 := Ssum_nonneg (k + 3)
-  have hlow : 1 - Ssum (k + 3) ≤ 1 + Tsum (k + 3) := by
-    have := neg_abs_le (Tsum (k + 3)); linarith
+  have hlow : 1 - Ssum (k + 3) ≤ 1 + Tsum (k + 3) := by have := neg_abs_le (Tsum (k + 3)); linarith
   rw [div_le_iff₀ hT3]
   have e1 := mul_le_mul_of_nonneg_left hlow (Ssum_nonneg (k + 1))
   have e2 : Ssum (k + 1) * Ssum (k + 3) ≤ Ssum (k + 3) :=

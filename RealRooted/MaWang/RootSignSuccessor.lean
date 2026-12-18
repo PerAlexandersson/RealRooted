@@ -51,8 +51,7 @@ private lemma roots_eq_of_strict_root_list
     p.Splits ∧ p.roots.Nodup ∧ (↑rs : Multiset ℝ) = p.roots := by
   have hsub : (↑rs : Multiset ℝ) ≤ p.roots := by
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hsorted.imp ne_of_lt))]
-    intro r hr
-    exact (mem_roots hp).mpr (hroot r (Multiset.mem_coe.mp hr))
+    exact fun r hr => (mem_roots hp).mpr (hroot r (Multiset.mem_coe.mp hr))
   have heq : (↑rs : Multiset ℝ) = p.roots := by
     apply Multiset.eq_of_le_of_card_le hsub
     simpa [Multiset.coe_card, hlen] using card_roots' p
@@ -116,8 +115,7 @@ private lemma exists_negative_root_list_of_endpoint_sign
     lia
   have hcountP : f.roots.countP (rmax < ·) = 0 := by
     rw [Multiset.countP_eq_zero]
-    intro r hr
-    exact not_lt_of_ge (hrmax_right r ((mem_roots hf_pos.ne_zero).mp hr))
+    exact fun r hr => not_lt_of_ge (hrmax_right r ((mem_roots hf_pos.ne_zero).mp hr))
   have hder_pos : 0 < f.derivative.eval rmax := by
     have h := deriv_at_root_sign hf_splits hf_pos rmax
       ((mem_roots hf_pos.ne_zero).mpr hrmax_root) hrmax_count
@@ -221,8 +219,7 @@ theorem rootSignSameDegree_of_coeff_eq_zero
       hf_neg hF_zero hsign
   have hrs_sub : (↑rs : Multiset ℝ) ≤ F.roots := by
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hrs_sorted.imp ne_of_lt))]
-    intro r hr
-    exact (mem_roots hF_ne).mpr (hrs_root r (Multiset.mem_coe.mp hr))
+    exact fun r hr => (mem_roots hF_ne).mpr (hrs_root r (Multiset.mem_coe.mp hr))
   have hm_le : m ≤ F.natDegree := by
     have hcard := Multiset.card_le_card hrs_sub
     have hroot_card := card_roots' F
@@ -266,8 +263,7 @@ theorem rootSignSuccessor_of_coeff_neg
         F.roots = (↑(rs ++ [u]) : Multiset ℝ) := by
   have hF_deg : F.natDegree = m + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hF_degree htop.ne
-  have hF_lead : F.leadingCoeff < 0 := by
-    simpa [leadingCoeff, hF_deg] using htop
+  have hF_lead : F.leadingCoeff < 0 := by simpa [leadingCoeff, hF_deg] using htop
   have hF_ne : F ≠ 0 := leadingCoeff_ne_zero.mp hF_lead.ne
   obtain ⟨rs, hrs_len, hrs_sorted, hrs_root, hrs_neg⟩ :=
     exists_negative_root_list_of_endpoint_sign hf_splits hf_pos hf_degree hf_nodup

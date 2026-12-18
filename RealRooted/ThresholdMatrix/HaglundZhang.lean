@@ -219,8 +219,7 @@ private lemma hzMiddleQuadratic_splits {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
 private lemma hzMiddleQuadratic_posLeadingCoeff {s t : ℝ} (hs : 0 < s) :
     HasPosLeadingCoeff ((C s * X + C t) * (1 + X) + X : ℝ[X]) := by
   unfold HasPosLeadingCoeff
-  rw [hzMiddleQuadratic_eq, leadingCoeff_quadratic hs.ne']
-  exact hs
+  rwa [hzMiddleQuadratic_eq, leadingCoeff_quadratic hs.ne']
 
 private lemma interl_hz_affine_add_one_middleQuadratic
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
@@ -617,8 +616,7 @@ private lemma map_range_indicator_zero (n : ℕ) :
   | zero =>
       simp
   | succ n ih =>
-      rw [show n + 1 + 1 = (n + 1).succ by lia]
-      rw [List.range_succ, List.map_append, ih]
+      rw [show n + 1 + 1 = (n + 1).succ by lia, List.range_succ, List.map_append, ih]
       simp [replicate_append_singleton_zero]
 
 private lemma realListAction_hzConstMatrix_delta (n : ℕ) :
@@ -805,8 +803,7 @@ theorem binomialEulerianPolynomial_strictInterl_succ (n : ℕ) :
       (binomialEulerianPolynomial (n + 1)) := by
   let fs := binomialRefined (n + 1)
   let f : ℝ[X] := fs.get ⟨0, by simp [fs]⟩
-  have hf_eq : f = binomialEulerianPolynomial n := by
-    exact getElem_zero_binomialRefined_succ n
+  have hf_eq : f = binomialEulerianPolynomial n := getElem_zero_binomialRefined_succ n
   have hdata := binomialRefined_interlacing_and_realRooted (n + 1)
   have hf_mem : f ∈ fs := List.get_mem fs _
   have hf_ne : f ≠ 0 := by

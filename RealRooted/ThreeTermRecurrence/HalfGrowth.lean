@@ -66,8 +66,7 @@ private theorem half_sub_interlaces (hrec : ∀ n, P (n + 2) = a n * P (n + 1) +
   · intro m
     simp only [hdeg]
     lia
-  · intro m
-    exact hpos _
+  · exact fun m => hpos _
   · intro m r
     have hr := hb (2 * m + s) r
     have h2 := hα (2 * m + s + 2)

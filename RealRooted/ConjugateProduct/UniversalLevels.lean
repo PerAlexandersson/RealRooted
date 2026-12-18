@@ -45,15 +45,13 @@ def realRootedLevels (φ : ℝ[X]) : Set ℝ := {r | (φ - C r).Splits}
 theorem ordConnected_realRootedLevels {φ : ℝ[X]} (hd : φ.natDegree ≠ 0) :
     (realRootedLevels φ).OrdConnected := by
   constructor
-  intro a ha b hb r hr
-  exact RealRooted.splits_sub_C_of_mem_Icc hd hr ha hb
+  exact fun a ha b hb r hr => RealRooted.splits_sub_C_of_mem_Icc hd hr ha hb
 
 /-- A non-real-rooted derivative rules out every real-rooted level. -/
 theorem realRootedLevels_eq_empty_of_not_splits_derivative {φ : ℝ[X]}
     (hφ : ¬φ.derivative.Splits) : realRootedLevels φ = ∅ := by
   apply Set.eq_empty_iff_forall_notMem.mpr
-  intro r hr
-  exact hφ (by simpa only [derivative_sub, derivative_C, sub_zero] using hr.derivative)
+  exact fun r hr => hφ (by simpa only [derivative_sub, derivative_C, sub_zero] using hr.derivative)
 
 /-- The level interval is closed, including at repeated roots and critical levels. -/
 theorem isClosed_realRootedLevels {φ : ℝ[X]} (hd : φ.natDegree ≠ 0) :
@@ -85,8 +83,7 @@ private theorem realRootedLevels_bounded_of_pos {φ : ℝ[X]}
       lia
     have hlevelpos : RealRooted.HasPosLeadingCoeff (φ - C a) := by
       change 0 < (φ - C a).leadingCoeff
-      rw [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right (by lia), sub_zero]
-      exact hpos
+      rwa [leadingCoeff, natDegree_sub_C, coeff_sub, coeff_C, ite_eq_right (by lia), sub_zero]
     obtain ⟨t, ht, hbad⟩ :=
       RealRooted.exists_pos_shift_not_isRealRooted_of_isRealRooted_of_natDegree_ge_two
         ha hlevelpos (by rw [natDegree_sub_C]; lia)
@@ -95,12 +92,8 @@ private theorem realRootedLevels_bounded_of_pos {φ : ℝ[X]}
         ha hlevelpos (by rwa [natDegree_sub_C])
     have hl : C t + (φ - C a) = φ - C (a - t) := by rw [map_sub]; ring
     have hu : (φ - C a) - C s = φ - C (a + s) := by rw [map_add]; ring
-    have hlow : a - t ∉ realRootedLevels φ := by
-      intro h
-      exact hbad ⟨hl.symm ▸ hne _, hl.symm ▸ h⟩
-    have hupp : a + s ∉ realRootedLevels φ := by
-      intro h
-      exact hbad' ⟨hu.symm ▸ hne _, hu.symm ▸ h⟩
+    have hlow : a - t ∉ realRootedLevels φ := by exact fun h => hbad ⟨hl.symm ▸ hne _, hl.symm ▸ h⟩
+    have hupp : a + s ∉ realRootedLevels φ := by exact fun h => hbad' ⟨hu.symm ▸ hne _, hu.symm ▸ h⟩
     have hi := ordConnected_realRootedLevels (by lia : φ.natDegree ≠ 0)
     constructor
     · refine ⟨a + s, fun r hr => ?_⟩
@@ -161,8 +154,7 @@ theorem realRootedLevels_eq_singleton_or_empty {φ : ℝ[X]} {c : ℝ}
   split_ifs with hs
   · ext r
     constructor
-    · intro hr
-      exact eq_eval_of_mem_realRootedLevels_of_repeated_critical hd hr hc hc'
+    · exact fun hr => eq_eval_of_mem_realRootedLevels_of_repeated_critical hd hr hc hc'
     · intro hr
       have he : r = φ.eval c := hr
       simpa only [he, realRootedLevels, Set.mem_ofPred_eq] using hs
@@ -177,8 +169,7 @@ theorem exists_nonreal_preimage_iff {φ : ℝ[X]} (hd : φ.natDegree ≠ 0) (y :
     (∃ z : ℂ, z.im ≠ 0 ∧ (φ.map Complex.ofRealHom).eval z = y) ↔
       y.im ≠ 0 ∨ (y.im = 0 ∧ y.re ∉ realRootedLevels φ) := by
   have hne (r : ℝ) : φ - C r ≠ 0 := by
-    intro h
-    exact hd (by simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree h)
+    exact fun h => hd (by simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree h)
   have he (z : ℂ) (hy : y.im = 0) :
       ((φ - C y.re).map Complex.ofRealHom).eval z = 0 ↔
         (φ.map Complex.ofRealHom).eval z = y := by

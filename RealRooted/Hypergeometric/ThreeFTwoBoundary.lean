@@ -41,8 +41,7 @@ theorem branchedWeight_pos_of_nine_le {a c b d : ℝ}
     (h₁ : a ≤ b) (h₂ : c - 1 ≤ b) (h₃ : a ≤ d) (h₄ : c ≤ d)
     {j : ℕ} (hj : 9 ≤ j) : 0 < branchedWeight a c b d j := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hj
-  have hm : (0 : ℝ) < ((k + 6) / 6 : ℕ) := by
-    exact_mod_cast (show 0 < (k + 6) / 6 by lia)
+  have hm : (0 : ℝ) < ((k + 6) / 6 : ℕ) := by exact_mod_cast (show 0 < (k + 6) / 6 by lia)
   have hba : 0 < b - a + ((k + 6) / 6 : ℕ) := by linarith
   have hdc : 0 < d - c + ((k + 6) / 6 : ℕ) := by linarith
   have hda : 0 < d - a + ((k + 6) / 6 : ℕ) := by linarith
@@ -191,8 +190,7 @@ theorem threeFTwo_interlaces_and_isCoprime_of_weak {a c b d : ℝ}
     hcop.of_mul_left_right.of_mul_right_right
   obtain ⟨hs₁, hs₂⟩ := hout.toStrictInterl.hasSimpleRoots_of_isCoprime hcopout
   refine ⟨hout, hcopout, hs₁, hs₂, ?_⟩
-  intro x hx
-  exact isRoot_threeFTwo_pos ha hc hb hd (n + 1) (isRoot_of_mem_roots hx)
+  exact fun x hx => isRoot_threeFTwo_pos ha hc hb hd (n + 1) (isRoot_of_mem_roots hx)
 
 /-- On the exceptional face the first two nonconstant monic rows share the root one. -/
 theorem isRoot_one_monicThreeFTwo_one_two {a c : ℝ} (ha : 0 < a) (hc : 0 < c) :

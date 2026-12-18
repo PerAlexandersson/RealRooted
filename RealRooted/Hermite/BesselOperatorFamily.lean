@@ -60,8 +60,7 @@ theorem coeff_besselOperator_natDegree_sub (lambda : ℝ) (r : ℕ) (f : ℝ[X])
     (hr : r ≤ f.natDegree) :
     (besselOperator lambda r f).coeff (f.natDegree - r) =
       (f.natDegree.choose r : ℝ) * f.leadingCoeff := by
-  rw [coeff_besselOperator]
-  rw [sum_eq_single 0]
+  rw [coeff_besselOperator, sum_eq_single 0]
   · norm_num [Nat.sub_add_cancel hr, Nat.descFactorial_eq_factorial_mul_choose,
       coeff_natDegree]
     have hfac : (r.factorial : ℝ) ≠ 0 := by positivity
@@ -230,8 +229,7 @@ private theorem coeff_auxiliary_monomial (N m r : ℕ) (lambda : ℝ)
         C (C (-lambda : ℂ)) + X * (X + C X) := by
     simp only [map_neg]
     ring
-  rw [hinner, add_pow, Finset.mul_sum]
-  rw [finsetSum_coeff]
+  rw [hinner, add_pow, Finset.mul_sum, finsetSum_coeff]
   apply sum_congr rfl
   intro k hk
   have hkm : k ≤ m := by simp at hk; lia
@@ -252,12 +250,10 @@ private theorem coeff_auxiliary_monomial (N m r : ℕ) (lambda : ℝ)
       _ = _ := by rw [← pow_add, hexp]; ring
   rw [hterm, coeff_X_pow_mul']
   simp only [show N - k ≤ N + r by lia, ite_true]
-  rw [show N + r - (N - k) = k + r by lia]
-  rw [coeff_mul_natCast, coeff_C_mul, coeff_X_add_C_pow]
+  rw [show N + r - (N - k) = k + r by lia, coeff_mul_natCast, coeff_C_mul, coeff_X_add_C_pow]
   rw [← C_pow]
   have hpow : (-lambda : ℂ) ^ k = ((-lambda) ^ k : ℝ) := by norm_cast
-  rw [hpow]
-  rw [map_mul]
+  rw [hpow, map_mul]
   simp only [C_eq_natCast]
   ring
 
@@ -307,8 +303,7 @@ private theorem coeff_auxiliary_monomial_eq_bound (N m r : ℕ) (lambda : ℝ)
   rw [hsum]
   apply sum_congr rfl
   intro k hk
-  rw [iterate_derivative_X_pow_eq_C_mul]
-  rw [show m - k - (k + r) = m - (2 * k + r) by lia]
+  rw [iterate_derivative_X_pow_eq_C_mul, show m - k - (k + r) = m - (2 * k + r) by lia]
   calc
     _ = C ((-lambda : ℂ) ^ k *
           ((m.choose k : ℂ) * ((m - k).choose (k + r) : ℂ))) *
@@ -377,8 +372,7 @@ private theorem complexBesselOperatorBound_eq_complexify (N r : ℕ)
     apply sum_congr rfl
     intro k hk
     simp only [Polynomial.map_mul, Polynomial.map_C]
-    rw [show complexify f = f.map Complex.ofRealHom by rfl]
-    rw [iterate_derivative_map]
+    rw [show complexify f = f.map Complex.ofRealHom by rfl, iterate_derivative_map]
     congr 2
     norm_cast
   rw [hmap]
@@ -452,16 +446,12 @@ theorem besselOperator_splits {lambda : ℝ} (hlambda : 0 ≤ lambda)
 private theorem coeff_zero_besselOperator_X_pow_add_two_pos {lambda : ℝ}
     (hlambda : lambda < 0) (r : ℕ) :
     0 < (besselOperator lambda r (X ^ (r + 2))).coeff 0 := by
-  rw [coeff_besselOperator]
-  rw [sum_eq_single 1]
+  rw [coeff_besselOperator, sum_eq_single 1]
   · simp only [zero_add]
-    rw [coeff_X_pow]
-    rw [ite_eq_left (by lia)]
+    rw [coeff_X_pow, ite_eq_left (by lia)]
     norm_num only [pow_one, Nat.factorial_one, Nat.cast_one, one_mul]
-    have hdescNat : 0 < (2 + r).descFactorial (2 + r) := by
-      simp [Nat.add_comm]
-    have hdescReal : 0 < ((2 + r).descFactorial (2 + r) : ℝ) := by
-      exact_mod_cast hdescNat
+    have hdescNat : 0 < (2 + r).descFactorial (2 + r) := by simp [Nat.add_comm]
+    have hdescReal : 0 < ((2 + r).descFactorial (2 + r) : ℝ) := by exact_mod_cast hdescNat
     have hfactorial : 0 < ((1 + r).factorial : ℝ) := by positivity
     have hneg : 0 < -lambda := neg_pos.mpr hlambda
     positivity
@@ -500,8 +490,7 @@ theorem nonneg_iff_forall_besselOperator_splits (lambda : ℝ) (r : ℕ) :
     0 ≤ lambda ↔
       ∀ f : ℝ[X], f.Splits → (besselOperator lambda r f).Splits := by
   constructor
-  · intro hlambda f hf
-    exact besselOperator_splits hlambda r hf
+  · exact fun hlambda f hf => besselOperator_splits hlambda r hf
   · intro hpreserves
     by_contra hlambda
     have hnegative : lambda < 0 := lt_of_not_ge hlambda

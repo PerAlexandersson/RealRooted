@@ -305,10 +305,8 @@ private theorem difference_mul_upperSection (n : ℕ) :
     · have heq : (i.castSucc ≤ j) = (i.succ ≤ j) := by
         apply propext
         constructor
-        · intro h
-          exact Fin.castSucc_lt_iff_succ_le.mp (lt_of_le_of_ne h hij)
-        · intro h
-          exact Fin.castSucc_lt_succ.le.trans h
+        · exact fun h => Fin.castSucc_lt_iff_succ_le.mp (lt_of_le_of_ne h hij)
+        · exact fun h => Fin.castSucc_lt_succ.le.trans h
       simp [hij, heq]
 
 /-- Entries of `rowDifference`, read off from its action on the identity matrix. -/
@@ -386,10 +384,8 @@ private theorem spectralMatrix_adjacent {K : ℝ[X]} (hK : HasNonnegCoeffs K)
     exact hzero.trans_le h
   · intro i
     have h := hbound i.succ i.castSucc i.castSucc
-    have h1 : lowerSection K (n + 1) i.succ i.castSucc = K.coeff 1 := by
-      simp [lowerSection_apply]
-    have h2 : upperSection (n + 1) i.castSucc i.castSucc = 1 := by
-      simp [upperSection_apply]
+    have h1 : lowerSection K (n + 1) i.succ i.castSucc = K.coeff 1 := by simp [lowerSection_apply]
+    have h2 : upperSection (n + 1) i.castSucc i.castSucc = 1 := by simp [upperSection_apply]
     rw [h1, h2, mul_one] at h
     exact hone.trans_le h
 
@@ -977,8 +973,7 @@ private theorem quarticMajorant_nonneg (n : ℕ) : 0 ≤ quarticMajorant n := by
 theorem hasSum_quarticMajorant : HasSum quarticMajorant 81 := by
   have h := hasSum_choose_mul_geometric_of_norm_lt_one 3 (r := (2 / 3 : ℝ)) (by norm_num)
   have h81 : (1 : ℝ) / (1 - 2 / 3) ^ (3 + 1) = 81 := by norm_num
-  rw [h81] at h
-  exact h
+  rwa [h81] at h
 
 private theorem quarticMajorant_succ_le {n : ℕ} (hn : 100 ≤ n) :
     quarticMajorant (n + 1) ≤ 3 / 4 * quarticMajorant n := by

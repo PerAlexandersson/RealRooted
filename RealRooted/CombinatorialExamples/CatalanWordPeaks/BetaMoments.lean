@@ -57,8 +57,7 @@ private theorem toRay_image : toRay '' Ioo (0 : ℝ) 1 = Ioi 0 := by
     simp [toRay]
 
 private theorem toRay_inj : InjOn toRay (Ioo (0 : ℝ) 1) := by
-  intro x _ y _ h
-  exact inv_injective (sub_left_inj.mp h)
+  exact fun x _ y _ h => inv_injective (sub_left_inj.mp h)
 
 private theorem toRay_deriv (x : ℝ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivWithinAt toRay (-(x ^ 2)⁻¹) (Ioo 0 1) x :=

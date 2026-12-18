@@ -180,8 +180,7 @@ private theorem hasNonnegCoeffs_mul_add_mul_derivative_aux {U V Q : ℝ[X]} {N :
     (hmult : ∀ i (j : ℕ), j ≤ N → 0 ≤ V.coeff (i + 1) * j + U.coeff i)
     (hQ : HasNonnegCoeffs Q) : HasNonnegCoeffs (U * Q + V * Q.derivative) := by
   intro k
-  have hX : X * (U * Q + V * Q.derivative) = V * (X * Q.derivative) + (X * U) * Q := by
-    ring
+  have hX : X * (U * Q + V * Q.derivative) = V * (X * Q.derivative) + (X * U) * Q := by ring
   rw [show (U * Q + V * Q.derivative).coeff k =
       (X * (U * Q + V * Q.derivative)).coeff (k + 1) by rw [coeff_X_mul],
     hX, coeff_add, coeff_mul, coeff_mul, ← Finset.sum_add_distrib]
@@ -370,8 +369,7 @@ theorem derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
   rcases Nat.eq_zero_or_pos d with hD0 | hDpos
   · -- a constant row: the derivative vanishes
     subst hD0
-    have hPC : f = C f.leadingCoeff := by
-      rw [← hlc]; exact eq_C_of_natDegree_eq_zero hd
+    have hPC : f = C f.leadingCoeff := by rw [← hlc]; exact eq_C_of_natDegree_eq_zero hd
     rw [hPC, derivative_C, mul_zero, zero_add]
     have hle : (B * C f.leadingCoeff).natDegree ≤ B.natDegree :=
       natDegree_mul_le.trans (by simp)
@@ -397,9 +395,7 @@ theorem derivativeRecurrence_natDegree_eq_and_leadingCoeff_pos_step_of_cancel
     have hP' : (derivative f).natDegree ≤ e :=
       (natDegree_derivative_le _).trans (by lia)
     have hleQ : (A * derivative f + B * f).natDegree ≤ m + 1 + e := by
-      refine natDegree_add_le_of_degree_le ?_ ?_
-      · exact natDegree_mul_le.trans (by lia)
-      · exact natDegree_mul_le.trans (by lia)
+      refine natDegree_add_le_of_degree_le ?_ ?_ <;> exact natDegree_mul_le.trans (by lia)
     have htop : (A * derivative f + B * f).coeff (m + 1 + e) =
         (A.coeff (m + 1) * d + B.coeff m) * f.leadingCoeff := by
       rw [coeff_add, coeff_mul_add_eq_of_natDegree_le hA hP',

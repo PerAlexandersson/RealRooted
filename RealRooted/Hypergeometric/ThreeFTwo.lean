@@ -301,8 +301,7 @@ theorem splits_threeFTwo_of_pos_shift (a₁ a₂ b₁ b₂ : ℝ) (n : ℕ)
     (threeFTwo a₁ a₂ b₁ b₂ n).Splits := by
   apply splits_threeFTwo_of_tendsto_shift a₁ a₂ b₁ b₂ n (fun j => 1 / ((j : ℝ) + 1))
   · exact tendsto_one_div_add_atTop_nhds_zero_nat
-  · intro j
-    exact hs _ (by positivity)
+  · exact fun j => hs _ (by positivity)
 
 /-- The two-branched weights from Lima (5.13), with `a₃ = 1`. The six residue
 classes combine the periods three and two in the shifted parameters of (5.9).
@@ -342,8 +341,7 @@ theorem branchedWeight_nonneg {a₁ a₂ b₁ b₂ : ℝ}
   | 1 => simp [branchedWeight]
   | 2 => dsimp [branchedWeight]; positivity
   | j + 3 =>
-      have hd₅ : 0 ≤ b₁ - a₂ + (j / 6 : ℕ) + 1 := by
-        linarith [Nat.cast_nonneg (α := ℝ) (j / 6)]
+      have hd₅ : 0 ≤ b₁ - a₂ + (j / 6 : ℕ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) (j / 6)]
       dsimp only [branchedWeight]
       split <;> positivity
 
@@ -361,8 +359,7 @@ theorem branchedWeight_pos {a₁ a₂ b₁ b₂ : ℝ}
   | 1 => lia
   | 2 => dsimp [branchedWeight]; positivity
   | j + 3 =>
-      have hd₅ : 0 < b₁ - a₂ + (j / 6 : ℕ) + 1 := by
-        linarith [Nat.cast_nonneg (α := ℝ) (j / 6)]
+      have hd₅ : 0 < b₁ - a₂ + (j / 6 : ℕ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) (j / 6)]
       dsimp only [branchedWeight]
       split <;> positivity
 
@@ -899,8 +896,7 @@ theorem threeFTwo_interlaces_and_isCoprime {a c b d : ℝ}
   have hi : Interlaces (threeFTwo a c b d n) (threeFTwo a c b d (n + 1)) := by
     simpa only [hs] using h.1.C_mul_both (hnz n) (hnz (n + 1))
   refine ⟨hi, hi.toStrictInterl.isCoprime_iff_no_common_root.mpr ?_, ?_⟩
-  · intro x hx
-    exact h.2.1.not_isRoot_right ((hr n x).1 hx.1) ((hr (n + 1) x).1 hx.2)
+  · exact fun x hx => h.2.1.not_isRoot_right ((hr n x).1 hx.1) ((hr (n + 1) x).1 hx.2)
   · intro x hx
     exact isRoot_threeFTwo_pos ha hc hb hd (n + 1)
       ((Polynomial.mem_roots (threeFTwo_ne_zero a c b d (n + 1))).1 hx)

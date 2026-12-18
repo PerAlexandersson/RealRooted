@@ -45,10 +45,8 @@ theorem eq_basisTransform_touchard_of_mul_recurrence
       simpa [source, Nat.add_assoc] using hsource m
     · intro m
       simpa [target, Nat.add_assoc] using htarget m
-    · intro i hi
-      exact hinit (start + i) (by lia)
-    · intro m w
-      exact basisTransform_touchard_mul (g m) (w 0)
+    · exact fun i hi => hinit (start + i) (by lia)
+    · exact fun m w => basisTransform_touchard_mul (g m) (w 0)
   exact hcert.eq_transform_of_prefix (fun i hi => hinit i (by lia)) n
 
 /-- Touchard recurrence replay with separately supplied target factors.

@@ -169,10 +169,8 @@ lemma derivative_sign_at_consecutive_roots {f : ℝ[X]}
   have hmr₂ : m - r₂ < 0 := by linarith
   have hq₁m_ne : q₁.eval m ≠ 0 := hq₁_nr m hm1 hm2
   have heq : (m - r₁) * q₁.eval m = (m - r₂) * q₂.eval m := by
-    have h1 : f.eval m = (m - r₁) * q₁.eval m := by
-      rw [hfq₁, eval_mul, eval_sub, eval_X, eval_C]
-    have h2 : f.eval m = (m - r₂) * q₂.eval m := by
-      rw [hfq₂, eval_mul, eval_sub, eval_X, eval_C]
+    have h1 : f.eval m = (m - r₁) * q₁.eval m := by rw [hfq₁, eval_mul, eval_sub, eval_X, eval_C]
+    have h2 : f.eval m = (m - r₂) * q₂.eval m := by rw [hfq₂, eval_mul, eval_sub, eval_X, eval_C]
     lia
   have hprod_neg : q₁.eval m * q₂.eval m < 0 := by
     rcases lt_or_gt_of_ne hq₁m_ne with h | h
@@ -723,8 +721,7 @@ private lemma strictInterl_affine_derivative_reflected {f : ℝ[X]} (hf : f.Spli
         simp only [eval_add, eval_C, eval_mul, eval_X]
         linarith)
   have hrev := hint.comp_neg_X_of_natDegree_eq hqdeg.symm
-  have hp_reflect : p.comp (-X) = C a * f := by
-    simp [p, F, comp_assoc]
+  have hp_reflect : p.comp (-X) = C a * f := by simp [p, F, comp_assoc]
   have hq_reflect : q.comp (-X) = C a * (C c * f + (1 - X) * f.derivative) := by
     dsimp [q, p, F]
     simp only [derivative_mul, derivative_C, zero_mul, zero_add, derivative_comp,
@@ -788,10 +785,8 @@ lemma eval_affineDeriv_neg_iff {f : ℝ[X]} {r : ℝ} (hr : f.IsRoot r) (c : ℝ
   rw [eval_affineDeriv_at_root hr c]
   have h1 : (0 : ℝ) < 1 - r := by linarith
   constructor
-  · intro h
-    exact lt_of_not_ge fun hx => absurd h (not_lt.mpr (mul_nonneg h1.le hx))
-  · intro h
-    exact mul_neg_of_pos_of_neg h1 h
+  · exact fun h => lt_of_not_ge fun hx => absurd h (not_lt.mpr (mul_nonneg h1.le hx))
+  · exact fun h => mul_neg_of_pos_of_neg h1 h
 
 /-- **Applied form** of `strictInterl_affine_derivative'` for polynomials with
 nonnegative coefficients. Such polynomials automatically have nonpositive roots

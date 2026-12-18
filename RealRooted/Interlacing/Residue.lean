@@ -277,8 +277,7 @@ theorem lagInterp_eq_g {f g : ℝ[X]} (hfs : f.Splits) (hnd : f.roots.Nodup)
     lagInterp_degree_lt hfs hnd h_deg₁
   apply eq_of_degrees_lt_of_eval_finset_eq f.roots.toFinset h_deg_lt
   · simp [*]
-  · intro x hx
-    exact eval_lagInterp_at_root hnd (Multiset.mem_toFinset.mp hx)
+  · exact fun x hx => eval_lagInterp_at_root hnd (Multiset.mem_toFinset.mp hx)
 
 /-! ## Leading-term cancellation -/
 

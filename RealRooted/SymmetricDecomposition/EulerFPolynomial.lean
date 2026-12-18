@@ -106,8 +106,7 @@ theorem fPolynomial_theta_add_C_mul {p : ℝ[X]} {n : ℕ}
         (X + 1) * fPolynomial n p.derivative :=
       fPolynomial_succ_of_natDegree_le hpder
     have hbase := fPolynomial_derivative hdeg
-    have hX : (X + 1 : ℝ[X]) ≠ 0 := by
-      simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
+    have hX : (X + 1 : ℝ[X]) ≠ 0 := by simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
     have hder : (X + 1) * (fPolynomial (n + 1) p).derivative =
         C ((n + 1 : ℕ) : ℝ) * fPolynomial (n + 1) p +
           fPolynomial n p.derivative := by
@@ -216,8 +215,7 @@ theorem intervalEulerOperator_roots_mem_Icc {p : ℝ[X]} {n : ℕ}
         hnegdeg hneg0 hnegs hnegsnn
       have heq : fPolynomial n (-s) = -(fPolynomial n s) := by
         simpa using fPolynomial_C_mul n (-1) s
-      rw [heq, Polynomial.roots_neg] at hr
-      exact hr
+      rwa [heq, Polynomial.roots_neg] at hr
 
 /-- For a positive parameter, the interval Euler output has the expected
 degree and leading sign, and the input is in directed weak interlacing
@@ -259,11 +257,9 @@ theorem intervalEulerOperator_degree_pos_strictInterl
     rw [hpq]
     simpa [s] using (fPolynomial_theta_add_C_mul hqdeg a).symm
   have hroot_lo : ∀ r, p.IsRoot r → -1 ≤ r := by
-    intro r hr
-    exact (hroots r ((Polynomial.mem_roots hpos.ne_zero).mpr hr)).1
+    exact fun r hr => (hroots r ((Polynomial.mem_roots hpos.ne_zero).mpr hr)).1
   have hroot_hi : ∀ r, p.IsRoot r → r ≤ 0 := by
-    intro r hr
-    exact (hroots r ((Polynomial.mem_roots hpos.ne_zero).mpr hr)).2
+    exact fun r hr => (hroots r ((Polynomial.mem_roots hpos.ne_zero).mpr hr)).2
   have hinter :=
     MaWang.strictInterl_derivative_X_mul_one_add_X_of_roots_in_Icc_of_splits
       (f := p) (u := C a - C (n : ℝ) * X) hp
@@ -331,8 +327,7 @@ theorem intervalEulerOperator_rootMultiplicity_neg_one {p : ℝ[X]} {n : ℕ}
     have heq : X * (1 + X) * p.derivative = (X - C (-1 : ℝ)) * X * p.derivative := by
       simp only [map_neg, map_one, sub_neg_eq_add]
       ring
-    rw [heq]
-    exact h
+    rwa [heq]
 
 
 /-- The positive-parameter interval Euler package gives the top-coefficient
@@ -367,8 +362,7 @@ theorem exists_intervalEulerOperator_root_one
     dsimp [c]
     exact div_pos_of_neg_of_neg (neg_neg_of_pos hna) (by nlinarith)
   let q : ℝ[X] := (X + C c) ^ n
-  have hqpf : IsPFPolynomial q := by
-    exact (isPFPolynomial_X_add_C hc.le).pow n
+  have hqpf : IsPFPolynomial q := (isPFPolynomial_X_add_C hc.le).pow n
   have hq0 : q ≠ 0 := pow_ne_zero n (Polynomial.X_add_C_ne_zero c)
   have hqdeg : q.natDegree = n := by
     dsimp [q]

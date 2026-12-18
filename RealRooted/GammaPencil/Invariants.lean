@@ -58,8 +58,7 @@ theorem gammaOperator_hasNonnegCoeffs_of_natDegree_le
       rw [gammaOperator_coeff]
       by_cases hk : k ≤ n / 2
       · have hkn : 2 * k ≤ n := by lia
-        have hkn' : (2 : ℝ) * (k : ℝ) ≤ (n : ℝ) := by
-          exact_mod_cast hkn
+        have hkn' : (2 : ℝ) * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hkn
         exact add_nonneg
           (mul_nonneg (by positivity) (hp (k + 1)))
           (mul_nonneg (by linarith) (hp k))

@@ -160,8 +160,7 @@ theorem nonemptySeries_quadratic :
   have hU : U * (1 - z) = 1 := PowerSeries.mk_one_mul_one_sub_eq_one R[X]
   have hts : PowerSeries.C X + s = 1 := by
     dsimp only [s]
-    rw [← map_add]
-    rw [show X + (1 - X) = (1 : R[X]) by ring, map_one]
+    rw [← map_add, show X + (1 - X) = (1 : R[X]) by ring, map_one]
   have hL : (1 - z) * L = 1 - s * z := by
     dsimp only [L, positiveLinearSeries, t, s]
     linear_combination (PowerSeries.C X * z) * hU + z * hts

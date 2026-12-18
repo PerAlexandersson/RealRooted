@@ -111,8 +111,7 @@ private theorem canonicalSecondFactor_properties_of_split
         have hcanonpos : 0 < canonicalSecondFactor ell m n :=
           lt_of_le_of_ne hcanon (Ne.symm hzero)
         by_cases hbzero : b n = 0
-        · have hmzero : m (n + 1) = 0 := by
-            rw [← hprod n, hbzero, mul_zero]
+        · have hmzero : m (n + 1) = 0 := by rw [← hprod n, hbzero, mul_zero]
           rw [hmzero, zero_div, sub_zero]
           refine ⟨?_, ?_, ?_⟩
           · rw [← hsum (n + 1)]
@@ -141,8 +140,7 @@ private theorem canonicalSecondFactor_properties_of_split
             linarith
           refine ⟨le_trans (hb (n + 1)) hnextmax, hnextmax, ?_⟩
           intro hnextzero
-          have hbnext : b (n + 1) = 0 := by
-            nlinarith [hb (n + 1)]
+          have hbnext : b (n + 1) = 0 := by nlinarith [hb (n + 1)]
           rw [← hprod (n + 1), hbnext, mul_zero]
 
 /-- Whenever any nonnegative lower split exists, the canonical second factor
@@ -271,10 +269,8 @@ theorem positivePivotReconstruction_unique {d s t ell m u ell' m' u' : ℕ → �
         refine ⟨heu, ?_, hem⟩
         rw [hell 0, hell' 0, heu, hem]
     | succ n ih =>
-        have hem : m (n + 1) = m' (n + 1) := by
-          rw [hm n, hm' n, ih.1]
-        have heu : u (n + 1) = u' (n + 1) := by
-          rw [hu n, hu' n, ih.2.1]
+        have hem : m (n + 1) = m' (n + 1) := by rw [hm n, hm' n, ih.1]
+        have heu : u (n + 1) = u' (n + 1) := by rw [hu n, hu' n, ih.2.1]
         refine ⟨heu, ?_, hem⟩
         rw [hell (n + 1), hell' (n + 1), heu, hem]
   refine ⟨funext fun n => (hall n).1, ?_, funext fun n => (hall n).2.2⟩

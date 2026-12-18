@@ -54,8 +54,7 @@ def reuseOtherRows : ℕ → ℝ[X]
 
 example : True := by
   fail_if_success
-    have : ∀ n, (reuseOtherRows n).Splits := by
-      rr_row_splits (via := reuse)
+    have : ∀ n, (reuseOtherRows n).Splits := by rr_row_splits (via := reuse)
   trivial
 
 /-- A fixed split factor times `(X * P n)'` (A094262). -/
@@ -172,6 +171,28 @@ example (n : ℕ) : Interlaces (parityProductRows n) (parityProductRows (n + 1))
 
 example (n : ℕ) : (parityProductRows n).Splits := by
   rr_row_splits (via := parityProduct)
+
+/-- The same recurrence with squares as rows, `μ = 1` (A156308). -/
+def paritySquareRows : ℕ → ℝ[X]
+  | 0 => 1
+  | 1 => 4 + X
+  | 2 => 9 + 6 * X + X ^ 2
+  | n + 3 => (3 + X) * paritySquareRows (n + 2) - (3 + X) * paritySquareRows (n + 1) +
+      paritySquareRows n
+
+example (n : ℕ) : (paritySquareRows n).Splits := by
+  rr_row_splits
+
+/-- Squares as rows with `μ = X` (A082649). -/
+def paritySquareRowsX : ℕ → ℝ[X]
+  | 0 => 1
+  | 1 => 4 + 4 * X
+  | 2 => 16 + 24 * X + 9 * X ^ 2
+  | n + 3 => (4 + 3 * X) * paritySquareRowsX (n + 2) -
+      (4 * X + 3 * X ^ 2) * paritySquareRowsX (n + 1) + X ^ 3 * paritySquareRowsX n
+
+example (n : ℕ) : (paritySquareRowsX n).Splits := by
+  rr_row_splits (via := paritySquare)
 
 /-- Roots in the window `[-1, 0]`: `X * (X + 1)` is nonpositive only there (A019538). -/
 def endpointWindowRows : ℕ → ℝ[X]

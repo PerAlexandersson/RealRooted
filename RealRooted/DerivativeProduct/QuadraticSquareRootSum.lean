@@ -154,8 +154,7 @@ theorem quadratic_derivative_roots_mem_Icc_of_endpoint_tests
   rw [hsum0] at hmul0
   rw [hsum1] at hmul1
   have hB : 0 ≤ g.coeff 1 := by nlinarith [mul_nonneg hg.le (sub_nonneg.mpr hβ)]
-  have hBA : g.coeff 1 ≤ 2 * g.coeff 2 := by
-    nlinarith [mul_nonneg hg.le (sub_nonneg.mpr hβ)]
+  have hBA : g.coeff 1 ≤ 2 * g.coeff 2 := by nlinarith [mul_nonneg hg.le (sub_nonneg.mpr hβ)]
   intro x hx
   have heq := eq_quadratic_of_degree_le_two (degree_le_of_natDegree_le hd.le)
   have hder : g.derivative = C (2 * g.coeff 2) * X + C (g.coeff 1) := by

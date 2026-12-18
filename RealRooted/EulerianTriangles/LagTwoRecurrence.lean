@@ -90,113 +90,59 @@ theorem lagTwoEuler_recurrence_certificate
   | succ n ih =>
       let A := lagTwoEulerStep (n + 1) (a (n + 2)) (b (n + 2)) (P (n + 1))
       let H := lagTwoEulerCore n (P n)
-      let L := C (c (n + 2)) * X * H
-      have hAdeg : A.natDegree = n + 2 := by
-        dsimp [A]
-        simpa using natDegree_lagTwoEulerStep ih.next.natDegree_eq ih.next.pos (ha n)
-      have hHdeg : H.natDegree = n := by
-        dsimp [H]
-        exact natDegree_lagTwoEulerCore ih.current.natDegree_eq ih.current.pos.ne_zero
-      have hLdeg : L.natDegree ≤ n + 1 := by
-        dsimp [L]
-        calc
-          (C (c (n + 2)) * X * H).natDegree
-              ≤ (C (c (n + 2)) * X).natDegree + H.natDegree := natDegree_mul_le
-          _ ≤ X.natDegree + n := Nat.add_le_add
-            (natDegree_C_mul_le (c (n + 2)) X) hHdeg.le
-          _ = n + 1 := by simp [natDegree_X]; lia
-      have hLA : L.natDegree < A.natDegree := by lia
+      have hAdeg : A.natDegree = n + 2 :=
+        natDegree_lagTwoEulerStep ih.next.natDegree_eq ih.next.pos (ha n)
+      have hHdeg : H.natDegree = n :=
+        natDegree_lagTwoEulerCore ih.current.natDegree_eq ih.current.pos.ne_zero
+      have hLA : (C (c (n + 2)) * X * H).natDegree < A.natDegree := by
+        have := (natDegree_C_mul_le (c (n + 2)) X).trans natDegree_X_le
+        have := natDegree_mul_le (p := C (c (n + 2)) * X) (q := H)
+        lia
       have houtdeg : (P (n + 2)).natDegree = n + 2 := by
         rw [hrec n]
         exact (natDegree_add_eq_left_of_natDegree_lt hLA).trans hAdeg
-      have hAnn : HasNonnegCoeffs A := by
-        dsimp [A]
-        exact ih.next.nonneg.lagTwoEulerStep ih.next.natDegree_eq
-          (ha n).le (hab n)
-      have hHnn : HasNonnegCoeffs H := by
-        dsimp [H]
-        exact ih.current.nonneg.lagTwoEulerCore_nonneg ih.current.natDegree_eq.le
-      have hLnn : HasNonnegCoeffs L := by
-        dsimp [L]
-        simpa [mul_assoc] using hasNonnegCoeffs_C_mul (hc n)
-          (hasNonnegCoeffs_X.mul hHnn)
-      have houtnn : HasNonnegCoeffs (P (n + 2)) := by
-        rw [hrec n]
-        exact hAnn.add hLnn
       have hApos : HasPosLeadingCoeff A := by
-        rw [HasPosLeadingCoeff, leadingCoeff, hAdeg]
-        dsimp [A]
-        rw [coeff_lagTwoEulerStep_succ,
-          coeff_eq_zero_of_natDegree_lt (by rw [ih.next.natDegree_eq]; lia)]
         have htop : 0 < (P (n + 1)).coeff (n + 1) := by
           simpa [HasPosLeadingCoeff, leadingCoeff, ih.next.natDegree_eq] using ih.next.pos
+        rw [HasPosLeadingCoeff, leadingCoeff, hAdeg, coeff_lagTwoEulerStep_succ,
+          coeff_eq_zero_of_natDegree_lt (by rw [ih.next.natDegree_eq]; lia)]
         nlinarith [mul_pos (ha n) htop]
       have houtpos : HasPosLeadingCoeff (P (n + 2)) := by
         rw [hrec n]
         exact hasPosLeadingCoeff_add_of_natDegree_lt_left hLA hApos
-      have houtzero : 0 < (P (n + 2)).coeff 0 := by
-        rw [hrec n, coeff_add, coeff_lagTwoEulerStep_zero]
-        have hlagzero : L.coeff 0 = 0 := by
-          dsimp [L]
-          simp
-        rw [← show L = C (c (n + 2)) * X * H from rfl, hlagzero]
-        simpa using mul_pos (ha n) ih.next.coeff_zero_pos
       have hrootSign : ∀ r, (P (n + 1)).IsRoot r →
           (P (n + 2)).eval r * (P (n + 1)).derivative.eval r < 0 := by
         intro r hr
         have hrneg := ih.next.isRoot_neg hr
-        have hderne := ih.next.simple.eval_derivative_ne_zero hr
-        have hauxSign := ih.auxiliary.eval_mul_eval_derivative_nonneg
-          ih.current.lagTwoEulerCore.pos ih.next.pos hr
-        have heval : (P (n + 2)).eval r =
-            b (n + 2) * r * (1 - r) * (P (n + 1)).derivative.eval r +
-              c (n + 2) * r * H.eval r := by
-          rw [hrec n]
-          simp only [eval_add, eval_mul, eval_C, eval_X]
-          rw [lagTwoEulerStep_eval_isRoot hr]
-        rw [heval]
-        have hbpos : 0 < b (n + 2) := lt_of_lt_of_le (ha n) (hab n)
-        have hfirst : b (n + 2) * r * (1 - r) *
-            (P (n + 1)).derivative.eval r ^ 2 < 0 := by
-          exact mul_neg_of_neg_of_pos
-            (mul_neg_of_neg_of_pos
-              (mul_neg_of_pos_of_neg hbpos hrneg) (by linarith))
-            (sq_pos_of_ne_zero hderne)
-        have hsecond : c (n + 2) * r *
-            (H.eval r * (P (n + 1)).derivative.eval r) ≤ 0 :=
-          mul_nonpos_of_nonpos_of_nonneg
-            (mul_nonpos_of_nonneg_of_nonpos (hc n) hrneg.le) hauxSign
-        nlinarith
+        have h1 := mul_pos (mul_pos (lt_of_lt_of_le (ha n) (hab n)) (by linarith : 0 < 1 - r))
+          (sq_pos_of_ne_zero (ih.next.simple.eval_derivative_ne_zero hr))
+        rw [hrec n]
+        simp only [eval_add, eval_mul, eval_C, eval_X]
+        rw [lagTwoEulerStep_eval_isRoot hr]
+        nlinarith [mul_neg_of_neg_of_pos hrneg h1, mul_nonpos_of_nonpos_of_nonneg
+          (mul_nonpos_of_nonneg_of_nonpos (hc n) hrneg.le)
+          (ih.auxiliary.eval_mul_eval_derivative_nonneg ih.current.lagTwoEulerCore.pos
+            ih.next.pos hr)]
       have hpackage := strictInterl_package_of_eval_mul_derivative_neg_succ
         ih.next.splits ih.next.pos houtpos ih.next.natDegree_eq houtdeg hrootSign
-      have hout : SimpleNegRooted (P (n + 2)) (n + 2) :=
-        ⟨houtdeg, houtpos, houtnn, houtzero, hpackage.2.2.1, hpackage.2.2.2.2.1⟩
-      have hqA := ih.next.lagTwoEulerCore_strictInterl_step (ha n) (hab n)
-      have hHq := ih.adjacent.lagTwoEulerCore_adjacent ih.current ih.next
-      have hqXH : StrictInterl (lagTwoEulerCore (n + 1) (P (n + 1))) (X * H) := by
-        exact strictInterl_mul_X_of_strictInterl_of_nonneg hHq
-          ih.current.lagTwoEulerCore.nonneg
-          ih.next.lagTwoEulerCore.nonneg
-      have haux : StrictInterl (lagTwoEulerCore (n + 1) (P (n + 1)))
-          (P (n + 2)) := by
-        have hsum : StrictInterl (lagTwoEulerCore (n + 1) (P (n + 1)))
-            (weightedSum [(1, A), (c (n + 2), X * H)]) := by
-          apply StrictInterl.weightedSum_left_of_common_left
-          · simp [hc n]
-          · intro cq hcq
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-            rcases hcq with rfl | rfl
-            exacts [hqA, hqXH]
-          · exact ih.next.lagTwoEulerCore.pos
-          · intro cq hcq
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hcq
-            rcases hcq with rfl | rfl
-            · exact hApos
-            · exact ih.current.lagTwoEulerCore.pos.X_mul
-          · exact ⟨(1, A), by simp⟩
-        rw [hrec n]
-        simpa [A, H, L, weightedSum, weightedSum_cons, mul_assoc] using hsum
-      exact ⟨ih.next, hout, hpackage.1, haux⟩
+      have hHnn : HasNonnegCoeffs H :=
+        ih.current.nonneg.lagTwoEulerCore_nonneg ih.current.natDegree_eq.le
+      have hqXH : StrictInterl (lagTwoEulerCore (n + 1) (P (n + 1))) (X * H) :=
+        strictInterl_mul_X_of_strictInterl_of_nonneg
+          (ih.adjacent.lagTwoEulerCore_adjacent ih.current ih.next)
+          ih.current.lagTwoEulerCore.nonneg ih.next.lagTwoEulerCore.nonneg
+      have hsum := StrictInterl.weightedSum_left_of_common_left
+        [(1, A), (c (n + 2), X * H)] _ (by simp [hc n])
+        (by simpa [hqXH] using ih.next.lagTwoEulerCore_strictInterl_step (ha n) (hab n))
+        ih.next.lagTwoEulerCore.pos
+        (by simpa [hApos] using ih.current.lagTwoEulerCore.pos.X_mul) ⟨(1, A), by simp⟩
+      refine ⟨ih.next, ⟨houtdeg, houtpos, ?_, ?_, hpackage.2.2.1, hpackage.2.2.2.2.1⟩,
+        hpackage.1, ?_⟩ <;> rw [hrec n]
+      · exact (ih.next.nonneg.lagTwoEulerStep ih.next.natDegree_eq (ha n).le (hab n)).add
+          ((hasNonnegCoeffs_C_mul (hc n) hasNonnegCoeffs_X).mul hHnn)
+      · rw [coeff_add, coeff_lagTwoEulerStep_zero]
+        simpa using mul_pos (ha n) ih.next.coeff_zero_pos
+      · simpa [A, H, weightedSum, weightedSum_cons, mul_assoc] using hsum
 
 /-- Every row in the general recurrence has its full set of simple negative
 roots. -/

@@ -56,8 +56,7 @@ theorem powers_of_isRoot_derivative {ℓ k : ℕ} (hℓk : ℓ < k) {a b r : K}
     a * r ^ k = (ℓ : K) / ((k : K) - ℓ) ∧
       b * r ^ ℓ = -(k : K) / ((k : K) - ℓ) := by
   have hdiff : (k : K) - ℓ ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hℓk.ne')
-  have hzero : 1 + b * r ^ ℓ + a * r ^ k = 0 := by
-    simpa [IsRoot.def, trinomial_def] using hr
+  have hzero : 1 + b * r ^ ℓ + a * r ^ k = 0 := by simpa [IsRoot.def, trinomial_def] using hr
   have hder : (ℓ : K) * b * r ^ ℓ + (k : K) * a * r ^ k = 0 := by
     rw [← mul_eval_derivative_trinomial]
     exact mul_eq_zero.mpr (Or.inr hd)
@@ -103,10 +102,8 @@ private theorem pow_eq_of_isRoot_of_pow_eq {ℓ k : ℕ} {b u v : ℂ} (hb : b �
     (hu : (trinomial 0 ℓ k 1 b 1).IsRoot u)
     (hv : (trinomial 0 ℓ k 1 b 1).IsRoot v) (hpow : u ^ k = v ^ k) :
     u ^ ℓ = v ^ ℓ := by
-  have hu' : 1 + b * u ^ ℓ + u ^ k = 0 := by
-    simpa [IsRoot.def, trinomial_def] using hu
-  have hv' : 1 + b * v ^ ℓ + v ^ k = 0 := by
-    simpa [IsRoot.def, trinomial_def] using hv
+  have hu' : 1 + b * u ^ ℓ + u ^ k = 0 := by simpa [IsRoot.def, trinomial_def] using hu
+  have hv' : 1 + b * v ^ ℓ + v ^ k = 0 := by simpa [IsRoot.def, trinomial_def] using hv
   apply mul_left_cancel₀ hb
   rw [hpow] at hu'
   linear_combination hu' - hv'
@@ -121,8 +118,7 @@ theorem eq_or_conj_of_isRoot_of_norm_eq {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hk : k
     u = v ∨ u = star v := by
   have heq (z : ℂ) (hz : (trinomial 0 ℓ k 1 (b : ℂ) 1).IsRoot z) :
       (b : ℂ) * z ^ ℓ = -(1 + z ^ k) := by
-    have h : 1 + (b : ℂ) * z ^ ℓ + z ^ k = 0 := by
-      simpa [IsRoot.def, trinomial_def] using hz
+    have h : 1 + (b : ℂ) * z ^ ℓ + z ^ k = 0 := by simpa [IsRoot.def, trinomial_def] using hz
     linear_combination h
   have hnorm' : ‖1 + u ^ k‖ = ‖1 + v ^ k‖ := by
     have h : ‖(b : ℂ) * u ^ ℓ‖ = ‖(b : ℂ) * v ^ ℓ‖ := by
@@ -167,8 +163,7 @@ theorem sq_mul_eval_second_derivative_of_isRoot {ℓ k : ℕ} {a b r : K}
     (hr : (trinomial 0 ℓ k 1 b a).IsRoot r)
     (hd : (trinomial 0 ℓ k 1 b a).derivative.IsRoot r) :
     r ^ 2 * (trinomial 0 ℓ k 1 b a).derivative.derivative.eval r = (k : K) * ℓ := by
-  have hzero : 1 + b * r ^ ℓ + a * r ^ k = 0 := by
-    simpa [IsRoot.def, trinomial_def] using hr
+  have hzero : 1 + b * r ^ ℓ + a * r ^ k = 0 := by simpa [IsRoot.def, trinomial_def] using hr
   have hder : (ℓ : K) * b * r ^ ℓ + (k : K) * a * r ^ k = 0 := by
     rw [← mul_eval_derivative_trinomial]
     exact mul_eq_zero.mpr (Or.inr hd)

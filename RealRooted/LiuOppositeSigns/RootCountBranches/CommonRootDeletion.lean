@@ -48,8 +48,7 @@ theorem compatible_deleteRootFactor_of_common_root {f g : ℝ[X]} {r : ℝ}
     · exact False.elim (X_sub_C_ne_zero r hlinear_zero)
     · exact Or.inl hcombo_zero
   · refine Or.inr ⟨?_, ?_⟩
-    · intro hcombo_zero
-      exact hrr.1 (by rw [hcombo_zero, mul_zero])
+    · exact fun hcombo_zero => hrr.1 (by rw [hcombo_zero, mul_zero])
     · exact
         (splits_mul_iff_right (X_sub_C_ne_zero r)
           (Polynomial.Splits.X_sub_C r)).mp hrr.2

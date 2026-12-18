@@ -98,10 +98,8 @@ theorem MvUpperHalfPlaneStableOrZero.of_tendsto_eval_of_totalDegree_le
   have hzeroU : (0 : ℂ) ∈ U := by
     intro i
     simpa using ha i
-  have hA0 : A.eval 0 = 0 := by
-    simpa [A] using hP₀a
-  have hA1 : A.eval 1 ≠ 0 := by
-    simpa [A, v] using hP₀b
+  have hA0 : A.eval 0 = 0 := by simpa [A] using hP₀a
+  have hA1 : A.eval 1 ≠ 0 := by simpa [A, v] using hP₀b
   have hA : A ≠ 0 := by
     intro hzero
     rw [hzero, Polynomial.eval_zero] at hA1

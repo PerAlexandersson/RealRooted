@@ -111,8 +111,7 @@ private theorem reflect_derivative_eq
     {p : ℝ[X]} {n : ℕ} (hp : p.natDegree ≤ n) :
     reflect (n - 1) p.derivative =
       C (n : ℝ) * reflect n p - X * (reflect n p).derivative := by
-  have hreflect : (reflect n p).natDegree ≤ n := by
-    exact natDegree_reflect_le.trans (max_le le_rfl hp)
+  have hreflect : (reflect n p).natDegree ≤ n := natDegree_reflect_le.trans (max_le le_rfl hp)
   simpa using
     (C_mul_sub_X_mul_derivative_eq_reflect (g := reflect n p) hreflect).symm
 
@@ -130,13 +129,11 @@ theorem reflectedNarayanaGamma_derivative_recurrence
   have hG : G.natDegree ≤ n + 1 := by
     rw [natDegree_continuousNarayanaGamma htheta]
     exact Nat.div_le_self (n + 1) 2
-  have hG' : G.derivative.natDegree ≤ n := by
-    exact (natDegree_derivative_le G).trans (by lia)
+  have hG' : G.derivative.natDegree ≤ n := (natDegree_derivative_le G).trans (by lia)
   have hlin :
       (C ((n : ℝ) + 1 + 2 * theta + 1) + C (4 * ((n : ℝ) + 1)) * X).natDegree ≤ 1 := by
     compute_degree!
-  have hquad : (C 2 * X * (1 - C 4 * X) : ℝ[X]).natDegree ≤ 2 := by
-    compute_degree!
+  have hquad : (C 2 * X * (1 - C 4 * X) : ℝ[X]).natDegree ≤ 2 := by compute_degree!
   have hrec := congrArg (reflect (n + 2))
     (continuousNarayanaGamma_deriv_rec htheta (n + 1))
   dsimp only [G] at hG hG'
@@ -327,8 +324,7 @@ theorem rootMultiplicity_zero_reflectedNarayanaGamma
     apply rootMultiplicity_eq_zero
     intro hroot
     have hzero : G.leadingCoeff = 0 := by
-      rw [← Polynomial.coeff_zero_reverse, coeff_zero_eq_eval_zero]
-      exact hroot
+      rwa [← Polynomial.coeff_zero_reverse, coeff_zero_eq_eval_zero]
     exact hGpos.ne' hzero
   rw [hpow, hreverse, add_zero]
   rcases Nat.mod_two_eq_zero_or_one n with heven | hodd <;> lia
@@ -375,8 +371,7 @@ theorem reflectedNarayanaGamma_hasSimpleRootsExcept_zero
   have hfactor := reflectedNarayanaGamma_eq_X_pow_mul_reverse htheta n
   have hprod : X ^ (n - n / 2) * G.reverse ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ X_ne_zero) hrev
-  have hpow : ¬ (X ^ (n - n / 2) : ℝ[X]).IsRoot r := by
-    simp [Polynomial.IsRoot.def, hr0]
+  have hpow : ¬ (X ^ (n - n / 2) : ℝ[X]).IsRoot r := by simp [Polynomial.IsRoot.def, hr0]
   have hrevroot : G.reverse.IsRoot r := by
     rw [hfactor, Polynomial.IsRoot.def, eval_mul] at hr
     exact (mul_eq_zero.mp hr).resolve_left (by simpa [Polynomial.IsRoot.def] using hpow)

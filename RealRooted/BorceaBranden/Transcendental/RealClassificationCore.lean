@@ -88,8 +88,7 @@ private theorem reflectedDegreeBox_eq_smul_sourceNegated
   intro m
   simp only [sourceReflectedOperator, LinearMap.comp_apply, Submodule.coe_subtype,
     sourceNegatedRealOperator, LinearMap.smul_apply]
-  rw [sourceReflectionDegreeBox_basis_explicit]
-  rw [Submodule.coe_smul, map_smul]
+  rw [sourceReflectionDegreeBox_basis_explicit, Submodule.coe_smul, map_smul]
   rw [MvPolynomial.coe_basisDegreeOfLE]
   change ((∏ i, (-1 : ℝ) ^ κ i) * ∏ i, (-1 : ℝ) ^ m.1 i) •
       T (MvPolynomial.monomial m.1 1) =
@@ -118,8 +117,7 @@ theorem realGlue_negRight_stableOrZero_of_algebraicSymbolNegRight_realStable
   have hReflected : MvRealStable
       (MvPolynomial.algebraicSymbol (fun i => β i)
         (sourceReflectedOperator (fun i => β i) R)) := by
-    rw [algebraicSymbol_sourceReflectedOperator]
-    exact hSymbol
+    rwa [algebraicSymbol_sourceReflectedOperator]
   have hOperator : sourceReflectedOperator (fun i => β i) R =
       c • (Tn.comp (MvPolynomial.degreeOfLE σ ℝ (fun i => β i)).subtype) := by
     exact reflectedDegreeBox_eq_smul_sourceNegated T (fun i => β i)
@@ -134,8 +132,7 @@ theorem realGlue_negRight_stableOrZero_of_algebraicSymbolNegRight_realStable
     exact (mul_ne_zero_iff.mp hv).2
   have hj := realGlue_stableOrZero_of_algebraicSymbol_realStable
     Tn β hNegatedSymbol
-  rw [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator] at hj
-  exact hj
+  rwa [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator] at hj
 
 /-- The negative-right transcendental-symbol branch of real Theorem 1.4
 preserves real stability. -/
@@ -146,15 +143,13 @@ theorem preservesRealStability_of_negRight_transcendentalSymbol_stableLimit
     PreservesRealStability T := by
   have hreflected : IsRealStableLimit
       (realTranscendentalSymbolPolynomial (sourceNegatedRealOperator T)) := by
-    rw [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator]
-    exact hT
+    rwa [realTranscendentalSymbolPolynomial_sourceNegatedRealOperator]
   have hpreserves :=
     preservesRealStability_of_realTranscendentalSymbol_stableLimit
       (sourceNegatedRealOperator T) hreflected
   intro p hp
   have hout := hpreserves (sourceNegation p) (MvRealStable.sourceNegation hp)
   change MvRealStableOrZero (T (sourceNegation (sourceNegation p))) at hout
-  rw [sourceNegation_involutive] at hout
-  exact hout
+  rwa [sourceNegation_involutive] at hout
 
 end RealRooted.BorceaBranden

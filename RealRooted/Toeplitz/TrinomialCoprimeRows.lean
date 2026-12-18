@@ -157,8 +157,7 @@ private theorem pow_normalized_coefficient {ℓ k : ℕ} (hℓk : ℓ ≤ k)
     (-b * c ^ ℓ) ^ k = (-1 : ℂ) ^ (k - ℓ) * b ^ k / a ^ ℓ := by
   have hcpow : (c ^ ℓ) ^ k = (c ^ k) ^ ℓ := by rw [← pow_mul, ← pow_mul, Nat.mul_comm]
   have hnb : (-b) ^ k = (-1 : ℂ) ^ k * b ^ k := by rw [← mul_pow, neg_one_mul]
-  have hna : (-a⁻¹) ^ ℓ = (-1 : ℂ) ^ ℓ * (a ^ ℓ)⁻¹ := by
-    rw [← inv_pow, ← mul_pow, neg_one_mul]
+  have hna : (-a⁻¹) ^ ℓ = (-1 : ℂ) ^ ℓ * (a ^ ℓ)⁻¹ := by rw [← inv_pow, ← mul_pow, neg_one_mul]
   have hsign : (-1 : ℂ) ^ k * (-1 : ℂ) ^ ℓ = (-1 : ℂ) ^ (k - ℓ) := by
     rw [← pow_add]
     have he : k + ℓ = (k - ℓ) + 2 * ℓ := by lia
@@ -188,8 +187,7 @@ theorem row_zero_signedInvariant_neg {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hℓk : �
   have hscalar : row ℓ k (-1 : ℂ) (-x) n = 0 := by
     have h := row_rescale hℓ hk a b c n
     have hB : b * c ^ ℓ = -x := by simp [x]
-    rw [hA, hB, hrow, mul_zero] at h
-    exact h
+    rwa [hA, hB, hrow, mul_zero] at h
   have huni : (row ℓ k (-1 : ℝ[X]) (-X) n).eval₂ Complex.ofRealHom x = 0 := by
     have hm := map_row (eval₂RingHom Complex.ofRealHom x) hℓ hk (-1 : ℝ[X]) (-X) n
     have hm' : (row ℓ k (-1 : ℝ[X]) (-X) n).eval₂ Complex.ofRealHom x =
@@ -238,8 +236,7 @@ theorem coprime_row_isRealRooted {ℓ k : ℕ} (hℓ : ℓ ≠ 0) (hℓk : ℓ <
     row ℓ k A B n ≠ 0 ∧ (row ℓ k A B n).Splits := by
   refine ⟨hne, Polynomial.splits_of_all_roots_real ?_⟩
   intro z hz
-  have hzeval : (row ℓ k A B n).eval₂ Complex.ofRealHom z = 0 := by
-    simpa [eval_map] using hz
+  have hzeval : (row ℓ k A B n).eval₂ Complex.ofRealHom z = 0 := by simpa [eval_map] using hz
   by_cases ha : A.eval₂ Complex.ofRealHom z = 0
   · exact hexception z (Or.inl ha) hzeval
   · by_cases hb : B.eval₂ Complex.ofRealHom z = 0

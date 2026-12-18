@@ -282,8 +282,7 @@ lemma cdes_eq_succ {m : ℕ} (w : Fin (m + 1) → Bool) :
     have : succMod i.castSucc = i.succ := by
       ext; simp [succMod, Nat.mod_eq_of_lt (Nat.succ_lt_succ i.isLt)]
     rw [this]
-  · have : succMod (Fin.last m) = 0 := by
-      ext; simp [succMod]
+  · have : succMod (Fin.last m) = 0 := by ext; simp [succMod]
     rw [this]
     have h1 : (List.ofFn w).head? = some (w 0) := by simp [List.head?_eq_getElem?]
     have h2 : (List.ofFn w).getLast? = some (w (Fin.last m)) := by
@@ -319,8 +318,7 @@ lemma balancedWordSum_eq_lists (n : ℕ) :
     refine ⟨by rw [count_true_ofFn, hw], by lia⟩
   · intro l hl
     simp only [mem_words] at hl
-    have hlen : l.length = 2 * (n + 1) := by
-      have := List.count_true_add_count_false l; lia
+    have hlen : l.length = 2 * (n + 1) := by have := List.count_true_add_count_false l; lia
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ _, ?_⟩
     change (Finset.univ.filter (fun i : Fin (2 * (n + 1)) => l.getD i false = true)).card =
@@ -332,8 +330,7 @@ lemma balancedWordSum_eq_lists (n : ℕ) :
     rw [List.getD_eq_getElem?_getD, List.getElem?_ofFn]; simp
   · intro l hl
     simp only [mem_words] at hl
-    have hlen : l.length = 2 * (n + 1) := by
-      have := List.count_true_add_count_false l; lia
+    have hlen : l.length = 2 * (n + 1) := by have := List.count_true_add_count_false l; lia
     exact ofFn_getD l hlen
   · intro w _
     rw [cdes_eq (by lia)]

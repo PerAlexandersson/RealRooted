@@ -74,10 +74,8 @@ theorem hasWeaklyDecreasingColumns_add_columnConstants_iff {n : ℕ}
     HasWeaklyDecreasingColumns (fun i j => A i j + c j) ↔
       HasWeaklyDecreasingColumns A := by
   constructor
-  · intro h j i k hik
-    exact (add_le_add_iff_right (c j)).mp (h j i k hik)
-  · intro h j i k hik
-    exact (add_le_add_iff_right (c j)).mpr (h j i k hik)
+  · exact fun h j i k hik => (add_le_add_iff_right (c j)).mp (h j i k hik)
+  · exact fun h j i k hik => (add_le_add_iff_right (c j)).mpr (h j i k hik)
 
 end Matrix
 

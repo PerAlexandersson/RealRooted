@@ -59,10 +59,8 @@ theorem eq_starC_of_raising_recurrence
       simpa [update, Nat.add_assoc] using hsource m
     · intro m
       simpa [update, Nat.add_assoc] using htarget m
-    · intro i hi
-      exact hinit (start + i) (by lia)
-    · intro m w
-      exact starC_affine_raising c (a m) (b m) F (w 0)
+    · exact fun i hi => hinit (start + i) (by lia)
+    · exact fun m w => starC_affine_raising c (a m) (b m) F (w 0)
   exact hcert.eq_transform_of_prefix (fun i hi => hinit i (by lia)) n
 
 /-- Cancel the nonzero factorial in a differential coefficient identity. -/

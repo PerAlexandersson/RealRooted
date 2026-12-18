@@ -226,8 +226,7 @@ theorem bseq_eq {d : ℕ} {u : ℕ → ℝ} : ∀ r j, j ≤ d + r → bseq d u 
     apply sum_congr rfl; intro k hk
     rw [mem_range] at hk
     have := betaK_elev (d := d) (n := d + r) (k := k) (by lia) (by lia) (j : ℝ)
-    rw [show d + (r + 1) = d + r + 1 by lia]
-    rw [div_eq_iff (by positivity)]
+    rw [show d + (r + 1) = d + r + 1 by lia, div_eq_iff (by positivity)]
     calc (j : ℝ) * (u k * (d.choose k : ℝ) * betaK d (d + r) ((j : ℝ) - 1) k) +
           ((((d + r : ℕ) : ℝ)) + 1 - j) * (u k * (d.choose k : ℝ) * betaK d (d + r) (j : ℝ) k)
         = u k * (d.choose k : ℝ) * ((j : ℝ) * betaK d (d + r) ((j : ℝ) - 1) k +
@@ -464,8 +463,7 @@ private theorem betaK_sub_gammaK {d n k : ℕ} (hk : k ≤ d) (hn : 2 * (2 * (d 
     push_cast at this; linarith
   have hnx0 : 0 ≤ (n : ℝ) - x := by linarith
   have hnxn : (n : ℝ) - x ≤ n := by linarith
-  have abs_le_of {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ c) : |y| ≤ c := by
-    rw [abs_of_nonneg h0]; exact h1
+  have abs_le_of {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ c) : |y| ≤ c := by rw [abs_of_nonneg h0]; exact h1
   have abs_neg_le_of {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ c) : |-y| ≤ c := by
     rw [abs_neg, abs_of_nonneg h0]; exact h1
   have hA : |A - A'| ≤ k * 3 ^ k * (20 * c / n) := by
@@ -664,8 +662,7 @@ private theorem binom_glc (N : ℕ) : GLC (fun k => (N.choose k : ℝ)) := by
       linarith
     have hNk' : (k : ℝ) < N := by exact_mod_cast hNk
     have hk' : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    have hpos : (0 : ℝ) < ((N : ℝ) - k + 1) * (k + 1) := by
-      apply mul_pos <;> linarith
+    have hpos : (0 : ℝ) < ((N : ℝ) - k + 1) * (k + 1) := by apply mul_pos <;> linarith
     have key : (N.choose (k - 1) : ℝ) * N.choose (k + 1) * (((N : ℝ) - k + 1) * (k + 1)) ≤
         (N.choose k : ℝ) ^ 2 * (((N : ℝ) - k + 1) * (k + 1)) := by
       calc (N.choose (k - 1) : ℝ) * N.choose (k + 1) * (((N : ℝ) - k + 1) * (k + 1))
@@ -675,8 +672,7 @@ private theorem binom_glc (N : ℕ) : GLC (fun k => (N.choose k : ℝ)) := by
           apply mul_le_mul_of_nonneg_left _ (sq_nonneg _); nlinarith
     exact le_of_mul_le_mul_right key hpos
   · intro i j k hij hjk _ hk
-    have : k ≤ N := by
-      by_contra h; exact hk (by rw [Nat.choose_eq_zero_of_lt (by lia)]; simp)
+    have : k ≤ N := by by_contra h; exact hk (by rw [Nat.choose_eq_zero_of_lt (by lia)]; simp)
     exact_mod_cast (Nat.choose_pos (by lia)).ne'
 
 /-! ### The kernel `H` -/

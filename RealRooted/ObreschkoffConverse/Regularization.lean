@@ -531,9 +531,7 @@ private theorem strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
   by_cases hWneg0 : (wronskianPoly f g).eval 0 < 0
   · have hWneg : ∀ x : ℝ, (wronskianPoly f g).eval x < 0 := by
       intro x
-      rcases le_total x 0 with hx | hx
-      · nlinarith [hW_prod hx]
-      · nlinarith [hW_prod hx]
+      rcases le_total x 0 with hx | hx <;> nlinarith [hW_prod hx]
     have hder : Interlaces f.derivative f :=
       derivative_interlaces_of_natDegree_ne_zero hf_splits (by lia)
     have hroot_sign :
@@ -546,9 +544,7 @@ private theorem strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
   · have hWpos0 : 0 < (wronskianPoly f g).eval 0 := by grind
     have hWpos : ∀ x : ℝ, 0 < (wronskianPoly f g).eval x := by
       intro x
-      rcases le_total x 0 with hx | hx
-      · nlinarith [hW_prod hx]
-      · nlinarith [hW_prod hx]
+      rcases le_total x 0 with hx | hx <;> nlinarith [hW_prod hx]
     have hder : Interlaces g.derivative g :=
       derivative_interlaces_of_natDegree_ne_zero hg_splits (by lia)
     have hroot_sign :
@@ -568,10 +564,8 @@ private lemma wronskian_coeff_top_succ
     (wronskianPoly f g).coeff (2 * f.natDegree) = -(f.leadingCoeff * g.leadingCoeff) := by
   have hf'_deg : f.derivative.natDegree = f.natDegree - 1 := f.natDegree_derivative
   have hg'_deg : g.derivative.natDegree = g.natDegree - 1 := g.natDegree_derivative
-  have hf'_lc : f.derivative.leadingCoeff = (f.natDegree : ℝ) * f.leadingCoeff := by
-    simp [mul_comm]
-  have hg'_lc : g.derivative.leadingCoeff = (g.natDegree : ℝ) * g.leadingCoeff := by
-    simp [mul_comm]
+  have hf'_lc : f.derivative.leadingCoeff = (f.natDegree : ℝ) * f.leadingCoeff := by simp [mul_comm]
+  have hg'_lc : g.derivative.leadingCoeff = (g.natDegree : ℝ) * g.leadingCoeff := by simp [mul_comm]
   have hcoeff_gf' :
       (g * f.derivative).coeff (2 * f.natDegree) = g.leadingCoeff * f.derivative.leadingCoeff := by
     have htop : g.natDegree + f.derivative.natDegree = 2 * f.natDegree := by grind
@@ -749,12 +743,10 @@ theorem ObreschkoffConverse.strictInterl_of_eq_zero_or_simple_combo_of_no_common
   have hno₀ : ∀ r, f₀.IsRoot r → ¬ g₀.IsRoot r := by
     intro r hrf₀ hrg₀
     have hrf : f.IsRoot r := by
-      have hrf₀_eval : (C sf * f).eval r = 0 := by
-        simpa [f₀, Polynomial.IsRoot.def] using hrf₀
+      have hrf₀_eval : (C sf * f).eval r = 0 := by simpa [f₀, Polynomial.IsRoot.def] using hrf₀
       simp_all
     have hrg : g.IsRoot r := by
-      have hrg₀_eval : (C sg * g).eval r = 0 := by
-        simpa [g₀, Polynomial.IsRoot.def] using hrg₀
+      have hrg₀_eval : (C sg * g).eval r = 0 := by simpa [g₀, Polynomial.IsRoot.def] using hrg₀
       simp_all
     simp_all
   have hstrictInterl₀ : StrictInterl f₀ g₀ ∨ StrictInterl g₀ f₀ := by

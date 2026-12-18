@@ -90,8 +90,7 @@ private theorem choose_offset_succ_mul
   rw [hnsub, hnsub'] at hcombine
   dsimp only [n, r] at hcombine ⊢
   have htop : m + ε + (k + 1) = m + ε + k + 1 := by lia
-  rw [htop, show m - (k + 1) = m - k - 1 by lia]
-  exact hcombine
+  rwa [htop, show m - (k + 1) = m - k - 1 by lia]
 
 /-- The Catalan quotient in successive reversed packet coefficients. -/
 private theorem catalan_succ_mul (q : ℕ) :
@@ -100,8 +99,7 @@ private theorem catalan_succ_mul (q : ℕ) :
   have hzero := succ_mul_catalan_eq_centralBinom q
   have hsucc := succ_mul_catalan_eq_centralBinom (q + 1)
   have hcentral := Nat.succ_mul_centralBinom_succ q
-  rw [← hzero, ← hsucc] at hcentral
-  rw [show q + 1 + 1 = q + 2 by lia] at hcentral
+  rw [← hzero, ← hsucc, show q + 1 + 1 = q + 2 by lia] at hcentral
   have hcentral' :
       (q + 1) * ((q + 2) * catalan (q + 1)) =
         (q + 1) * (2 * (2 * q + 1) * catalan q) := by
@@ -136,8 +134,7 @@ theorem reversedContributionCoeff_succ_mul
   dsimp only [reversedContributionCoeff]
   push_cast at hchooseR hcatalanR ⊢
   have hproduct := congrArg₂ (· * ·) hchooseR hcatalanR
-  have hsub : ((m - k : ℕ) : ℝ) = (m : ℝ) - k := by
-    rw [Nat.cast_sub (Nat.le_of_lt hk)]
+  have hsub : ((m - k : ℕ) : ℝ) = (m : ℝ) - k := by rw [Nat.cast_sub (Nat.le_of_lt hk)]
   rw [hsub] at hproduct
   rcases Nat.eq_zero_or_pos ε with rfl | hεpos
   · simp only [Nat.cast_zero, zero_add] at hchooseR hcatalanR ⊢
@@ -427,8 +424,7 @@ theorem toricContributionRow_isInterlacingSeq
     (m ε : ℕ) (hε : ε ≤ 1) :
     IsInterlacingSeq (toricContributionRow m ε) := by
   apply isInterlacingSeq_reverseOffsetRow
-  intro d e hde he
-  exact toricContribution_strictInterl_of_lt m ε d e (by lia) hε hde he
+  exact fun d e hde he => toricContribution_strictInterl_of_lt m ε d e (by lia) hε hde he
 
 /-- The normalized reversed contributions with a scalar weight at each
 offset. -/
@@ -468,8 +464,7 @@ theorem weightedNormalizedReversedContributionFamily_sum_splits
     (weightedNormalizedReversedContributionFamily m ε w).sum.Splits := by
   rw [weightedNormalizedReversedContributionFamily_eq m ε hε w]
   apply normalizedRPolynomialFamily_weighted_sum_splits m ε hm
-  intro d hd
-  exact mul_pos (hw d hd) (reversedContribution_scale_pos m ε d)
+  exact fun d hd => mul_pos (hw d hd) (reversedContribution_scale_pos m ε d)
 
 end ToricContribution
 end ParkingFunctions

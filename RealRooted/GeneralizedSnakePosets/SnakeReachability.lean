@@ -98,8 +98,7 @@ theorem snakeReachableFuel_rowCode_colCode_eq_false_of_le
         exact snakeRowCode_ne_colCode r c heq
       · simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true] at hstep
         rcases hstep with ⟨x, _hx, hcover, htail⟩
-        rw [snakeCoverEdge] at hcover
-        rw [Bool.or_eq_true] at hcover
+        rw [snakeCoverEdge, Bool.or_eq_true] at hcover
         rcases hcover with hchain | hcross
         · rw [Bool.and_eq_true] at hchain
           rcases hchain with ⟨hnext, _hbound⟩
@@ -680,8 +679,7 @@ theorem snakeElementReachable_replicate_R_colCode_rowCode_eq_true_iff
     have hle := snakeReachableFuel_le hreach
     simp [snakeRowCode, snakeColCode] at hle
     lia
-  · intro hcr
-    exact snakeElementReachable_replicate_R_colCode_rowCode_of_lt hcr hr
+  · exact fun hcr => snakeElementReachable_replicate_R_colCode_rowCode_of_lt hcr hr
 
 /-- All-`L` row-to-column reachability is exactly the strict index inequality. -/
 theorem snakeElementReachable_replicate_L_rowCode_colCode_eq_true_iff
@@ -694,8 +692,7 @@ theorem snakeElementReachable_replicate_L_rowCode_colCode_eq_true_iff
     rw [snakeElementReachable_rowCode_colCode_eq_false_of_le
       (w := List.replicate n SnakeLetter.L) (Nat.le_of_not_gt hnot)] at hreach
     cases hreach
-  · intro hrc
-    exact snakeElementReachable_replicate_L_rowCode_colCode_of_lt hrc hc
+  · exact fun hrc => snakeElementReachable_replicate_L_rowCode_colCode_of_lt hrc hc
 
 /-- In an all-`R` word, a column fails to reach a row exactly when the row is
 weakly below the column. -/
@@ -703,8 +700,7 @@ theorem snakeElementReachable_replicate_R_colCode_rowCode_eq_false_iff
     {n c r : ℕ} (hr : r ≤ n) :
     snakeElementReachable (List.replicate n SnakeLetter.R)
       (snakeColCode c) (snakeRowCode r) = false ↔ r ≤ c := by
-  rw [← Bool.not_eq_true]
-  rw [snakeElementReachable_replicate_R_colCode_rowCode_eq_true_iff hr]
+  rw [← Bool.not_eq_true, snakeElementReachable_replicate_R_colCode_rowCode_eq_true_iff hr]
   exact not_lt
 
 /-- In an all-`L` word, a row fails to reach a column exactly when the column is
@@ -713,8 +709,7 @@ theorem snakeElementReachable_replicate_L_rowCode_colCode_eq_false_iff
     {n r c : ℕ} (hc : c ≤ n) :
     snakeElementReachable (List.replicate n SnakeLetter.L)
       (snakeRowCode r) (snakeColCode c) = false ↔ c ≤ r := by
-  rw [← Bool.not_eq_true]
-  rw [snakeElementReachable_replicate_L_rowCode_colCode_eq_true_iff hc]
+  rw [← Bool.not_eq_true, snakeElementReachable_replicate_L_rowCode_colCode_eq_true_iff hc]
   exact not_lt
 
 end GeneralizedSnakePosets

@@ -66,8 +66,7 @@ private lemma norm_exp_sub_one_sub_le (X : 𝔸) :
   rw [norm_smul, norm_inv, Real.norm_natCast]
   have h1 : ‖X ^ (n + 2)‖ ≤ ‖X‖ ^ 2 * ‖X‖ ^ n := by
     rw [← pow_add, add_comm]; exact norm_pow_le' X (by lia)
-  have h2 : (n.factorial : ℝ) ≤ (n + 2).factorial := by
-    exact_mod_cast Nat.factorial_le (by lia)
+  have h2 : (n.factorial : ℝ) ≤ (n + 2).factorial := by exact_mod_cast Nat.factorial_le (by lia)
   have h3 : (0:ℝ) < n.factorial := by positivity
   calc ((n + 2).factorial : ℝ)⁻¹ * ‖X ^ (n + 2)‖
         ≤ ((n + 2).factorial : ℝ)⁻¹ * (‖X‖ ^ 2 * ‖X‖ ^ n) :=
@@ -200,8 +199,7 @@ theorem ContinuousLinearMap.tendsto_exp_add_trotter
   set N : ℕ := n + 1 with hN
   have hNpos : (0 : ℝ) < N := by positivity
   set s : ℝ := t / N with hs
-  have hsN : (N : ℝ) * |s| = T := by
-    rw [hs, abs_div, Nat.abs_cast]; field_simp; rfl
+  have hsN : (N : ℝ) * |s| = T := by rw [hs, abs_div, Nat.abs_cast]; field_simp; rfl
   have hsT : |s| ≤ T := by
     rw [← hsN]; exact le_mul_of_one_le_left (abs_nonneg _) (by
       exact_mod_cast Nat.one_le_iff_ne_zero.2 (by lia))
@@ -220,8 +218,7 @@ theorem ContinuousLinearMap.tendsto_exp_add_trotter
     · rw [norm_smul, Real.norm_eq_abs]
     · rw [norm_smul, Real.norm_eq_abs]
   have hM : 1 ≤ M := Real.one_le_exp (by positivity)
-  have hMN : M ^ N = L := by
-    rw [← Real.exp_nat_mul, ← mul_assoc, hsN]
+  have hMN : M ^ N = L := by rw [← Real.exp_nat_mul, ← mul_assoc, hsN]
   have hQk : ∀ k < N, ‖Q ^ k‖ ≤ K := by
     intro k hk
     refine (norm_pow_le_of_one h1 _ _).trans ?_

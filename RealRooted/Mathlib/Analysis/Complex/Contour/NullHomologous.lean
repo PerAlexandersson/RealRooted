@@ -66,8 +66,7 @@ theorem isNullHomologous_univ (γ : ℝ → ℂ) (a b : ℝ) :
 theorem isNullHomologous_const (x : ℂ) (a b : ℝ) (Ω : Set ℂ) :
     IsNullHomologous (fun _ : ℝ => x) a b Ω := by
   rw [isNullHomologous_iff]
-  intro w _hw
-  exact windingNumber_const x a b w
+  exact fun w _hw => windingNumber_const x a b w
 
 /-- Null-homology in the empty set is exactly vanishing of the winding number about every point. -/
 @[simp]
@@ -80,8 +79,7 @@ theorem isNullHomologous_empty_iff :
 theorem IsNullHomologous.refl (γ : ℝ → ℂ) (a : ℝ) (Ω : Set ℂ) :
     IsNullHomologous γ a a Ω := by
   rw [isNullHomologous_iff]
-  intro z _hz
-  exact windingNumber_same γ a z
+  exact fun z _hz => windingNumber_same γ a z
 
 /-- If the two endpoints are equal, the parameter interval is null-homologous in every ambient
 set. -/
@@ -100,8 +98,7 @@ theorem isNullHomologous_empty_of_forall_windingNumber_eq_zero
 theorem IsNullHomologous.mono (h : IsNullHomologous γ a b Ω) (hΩ : Ω ⊆ Ω') :
     IsNullHomologous γ a b Ω' := by
   rw [isNullHomologous_iff] at h ⊢
-  intro w hw
-  exact h w (fun hwΩ => hw (hΩ hwΩ))
+  exact fun w hw => h w (fun hwΩ => hw (hΩ hwΩ))
 
 /-- A curve null-homologous in the empty set is null-homologous in every set. -/
 theorem IsNullHomologous.of_empty (h : IsNullHomologous γ a b (∅ : Set ℂ)) :
@@ -118,8 +115,7 @@ theorem isNullHomologous_of_compl_subset {E : Set ℂ} (hE : Ωᶜ ⊆ E)
     (h : ∀ w ∈ E, windingNumber γ a b w = 0) :
     IsNullHomologous γ a b Ω := by
   rw [isNullHomologous_iff]
-  intro w hw
-  exact h w (hE hw)
+  exact fun w hw => h w (hE hw)
 
 /-- If two curves have the same winding numbers outside `Ω`, null-homology transfers from one to
 the other. This is the replacement principle used by homotopy or decomposition arguments before the

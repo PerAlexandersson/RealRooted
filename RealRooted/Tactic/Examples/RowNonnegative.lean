@@ -65,8 +65,7 @@ def negativeCoefficientRows : ℕ → ℝ[X]
 
 example : True := by
   fail_if_success
-    have : ∀ n, HasNonnegCoeffs (negativeCoefficientRows n) := by
-      rr_row_nonneg_coeffs?
+    have : ∀ n, HasNonnegCoeffs (negativeCoefficientRows n) := by rr_row_nonneg_coeffs?
   trivial
 
 end RealRooted.Tactic.Examples

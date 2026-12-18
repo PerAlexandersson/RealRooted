@@ -129,9 +129,7 @@ theorem kreinDeletedSummand_dvd_fullRootMultiplicity_of_ne
     intro hq0
     rw [hq0, mul_zero] at hfactor
     exact hg0 hfactor
-  have hmul0 : (X - C u) * q ≠ 0 := by
-    rw [← hfactor]
-    exact hg0
+  have hmul0 : (X - C u) * q ≠ 0 := by rwa [← hfactor]
   have hmul := rootMultiplicity_mul (x := v) hmul0
   have hlin : (X - C u : ℝ[X]).rootMultiplicity v = 0 := by
     rw [rootMultiplicity_X_sub_C]
@@ -207,9 +205,7 @@ theorem fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted
               ∃ y : ℝ, g = (X - C y) * ap.2 ∧ x ≠ y := by
           intro ap hap
           rcases List.mem_map.mp hap with ⟨y, hy, rfl⟩
-          have hxy : x ≠ y := by
-            intro hxy
-            exact hx_not_mem (by simpa [hxy] using hy)
+          have hxy : x ≠ y := by exact fun hxy => hx_not_mem (by simpa [hxy] using hy)
           exact ⟨y, hfactor y (by simp [hy]), hxy⟩
         have htail_dvd :
             (X - C x) ^ (g.rootMultiplicity x) ∣
@@ -228,9 +224,7 @@ theorem fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted
           have hdvd_v :
               (X - C v) ^ (g.rootMultiplicity v) ∣ h - C (a v) * q v :=
             hgain v (by simp [hv])
-          have hvx : v ≠ x := by
-            intro hvx
-            exact hx_not_mem (by simpa [hvx] using hv)
+          have hvx : v ≠ x := by exact fun hvx => hx_not_mem (by simpa [hvx] using hv)
           have hpres :
               (X - C v) ^ (g.rootMultiplicity v) ∣
                 (h - C (a v) * q v) - C (a x) * q x :=
@@ -445,8 +439,7 @@ theorem natDegree_weightedSum_le_of_forall {l : List (ℝ × ℝ[X])} {n : ℕ}
         (natDegree_C_mul_le a p).trans (h (a, p) (by simp))
       have htail : (weightedSum l).natDegree ≤ n := by
         apply ih
-        intro bp hbp
-        exact h bp (by simp [hbp])
+        exact fun bp hbp => h bp (by simp [hbp])
       simpa [weightedSum_cons] using natDegree_add_le_of_le hp htail
 
 /-- Strict version of `natDegree_weightedSum_le_of_forall`, for positive
@@ -456,8 +449,7 @@ theorem natDegree_weightedSum_lt_of_forall {l : List (ℝ × ℝ[X])} {n : ℕ}
     (weightedSum l).natDegree < n := by
   have hle : (weightedSum l).natDegree ≤ n - 1 :=
     natDegree_weightedSum_le_of_forall (l := l) (n := n - 1) (by
-      intro ap hap
-      exact Nat.le_pred_of_lt (h ap hap))
+      exact fun ap hap => Nat.le_pred_of_lt (h ap hap))
   lia
 
 /-- Deleting one linear factor from a nonzero polynomial strictly lowers

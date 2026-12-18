@@ -117,18 +117,15 @@ private theorem routhEliminatePrefix_hurwitz_apply {N : ℕ} (c : ℝ)
           show 2 * t + 1 + 1 + 1 = 2 * t + 3 by lia] using
           routhExpand_hurwitz_eliminate_pair c a ha0 t j.val
       · have hiFin : i ≠ (⟨2 * t + 2, by lia⟩ : Fin (2 * N + 1)) := by
-          intro h
-          exact hi (Fin.ext_iff.mp h)
+          exact fun h => hi (Fin.ext_iff.mp h)
         have hiSucc : i ≠ (⟨2 * t + 1, by lia⟩ : Fin (2 * N)).succ := by
           intro h
           apply hi
           simpa using congrArg Fin.val h
-        rw [whitneyEliminateAt, updateRow_ne hiSucc]
-        rw [ih htN.le]
+        rw [whitneyEliminateAt, updateRow_ne hiSucc, ih htN.le]
         by_cases hisource : i.val = 2 * t + 1
         · have hiodd : i.val = 2 * t + 1 := hisource
-          rw [ite_eq_right (by lia), ite_eq_left (by lia)]
-          rw [hiodd, routhExpand_odd_apply]
+          rw [ite_eq_right (by lia), ite_eq_left (by lia), hiodd, routhExpand_odd_apply]
         · have hiff :
               (0 < i.val ∧ i.val ≤ 2 * (t + 1)) ↔
                 (0 < i.val ∧ i.val ≤ 2 * t) := by
@@ -159,12 +156,10 @@ private theorem routhEliminatePrefix_hurwitz_isTotallyNonneg {N : ℕ}
       let p : Fin (2 * N + 1) := ⟨t + 1, by lia⟩
       have hpivot : 0 < A s.castSucc p := by
         dsimp only [A]
-        rw [routhEliminatePrefix_hurwitz_apply c a ha0.ne' t htN.le]
-        rw [ite_eq_right (by simp [s])]
+        rw [routhEliminatePrefix_hurwitz_apply c a ha0.ne' t htN.le, ite_eq_right (by simp [s])]
         change 0 < routhExpand c (hurwitz a) (2 * t + 1) (t + 1)
         rw [routhExpand_odd_apply, hurwitz_apply, ite_eq_left (by lia)]
-        rw [show 2 * (t + 1) - (2 * t + 2) = 0 by lia]
-        exact ha0
+        rwa [show 2 * (t + 1) - (2 * t + 2) = 0 by lia]
       have htail : ∀ i, s.succ < i → A i p = 0 := by
         intro i hi
         have hiVal : 2 * t + 2 < i.val := by
@@ -230,12 +225,8 @@ theorem IsTotallyNonneg.hurwitz_of_routhExpand
             Nat.le_max_right _ _
           dsimp only [N]
           lia⟩
-      have hrows' : StrictMono rows' := by
-        intro i j hij
-        exact Nat.add_lt_add_right (hrows hij) 1
-      have hcols' : StrictMono cols' := by
-        intro i j hij
-        exact Nat.add_lt_add_right (hcols hij) 1
+      have hrows' : StrictMono rows' := by exact fun i j hij => Nat.add_lt_add_right (hrows hij) 1
+      have hcols' : StrictMono cols' := by exact fun i j hij => Nat.add_lt_add_right (hcols hij) 1
       have hfinal :=
         routhEliminatePrefix_hurwitz_isTotallyNonneg c a ha0pos h N le_rfl
       have hminor := hfinal hrows' hcols'
@@ -259,8 +250,7 @@ theorem IsTotallyNonneg.hurwitz_of_routhExpand
           · lia)]
         simpa only [rows', cols', Fin.val_mk, Nat.add_assoc,
           Nat.reduceAdd] using hurwitz_add_two_add_one a (rows i) (cols j)
-      rw [← hmatrix]
-      exact hminor
+      rwa [← hmatrix]
 
 open Polynomial
 open RealRooted

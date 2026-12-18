@@ -86,14 +86,12 @@ theorem veroneseSectionPolynomial_sum_veroneseResidueTerm
     {r i : ℕ} (hr : 0 < r) (hi : i < r) (f : ℕ → ℝ[X]) :
     veroneseSectionPolynomial r i
         (∑ j ∈ Finset.range r, veroneseResidueTerm r j (f j)) = f i := by
-  rw [veroneseSectionPolynomial_finset_sum hr]
-  rw [Finset.sum_eq_single i]
+  rw [veroneseSectionPolynomial_finset_sum hr, Finset.sum_eq_single i]
   · exact veroneseSectionPolynomial_veroneseResidueTerm_self hr (f i)
   · intro j hj hji
     exact veroneseSectionPolynomial_veroneseResidueTerm_of_ne
       (i := i) (j := j) hr hi (Finset.mem_range.mp hj) hji.symm (f j)
-  · intro hnot
-    exact (hnot (Finset.mem_range.mpr hi)).elim
+  · exact fun hnot => (hnot (Finset.mem_range.mpr hi)).elim
 
 /-- Polynomials are equal when all their valid Veronese sections are equal. -/
 theorem eq_of_veroneseSectionPolynomial_eq {r : ℕ} (hr : 0 < r)
@@ -132,8 +130,7 @@ theorem veroneseSectionPolynomial_X_pow_mul {r k : ℕ} (hr : 0 < r)
       rw [coeff_veroneseSectionPolynomial hr]
       simp only [Polynomial.coeff_X_mul]
       rw [Polynomial.coeff_X_pow_mul']
-      have heq : k + r * (n + 1) = k + r * n + r := by
-        simp [Nat.mul_succ, Nat.add_assoc]
+      have heq : k + r * (n + 1) = k + r * n + r := by simp [Nat.mul_succ, Nat.add_assoc]
       rw [ite_eq_left (by rw [heq]; lia), heq, Nat.add_sub_cancel,
         coeff_veroneseSectionPolynomial hr]
 
@@ -359,8 +356,7 @@ theorem iterate_sequenceDelta_eq_X_mul_of_productRow_eq
     ∀ n, ((sequenceDelta a b)^[r] P) n = X * P n := by
   have hfun : veroneseProductRow r (r - 1) a b H = P := funext hrow
   subst P
-  intro n
-  exact congrFun (iterate_sequenceDelta_veroneseProductRow_last_eq hr hb H) n
+  exact fun n => congrFun (iterate_sequenceDelta_veroneseProductRow_last_eq hr hb H) n
 
 /-- **Product-parent recognition criterion.**  The equation `Δ^r P = X P`
 is equivalent to existence of a unique scalar seed.  The forward witness is
@@ -374,10 +370,8 @@ theorem iterate_sequenceDelta_eq_X_mul_iff_existsUnique_seed
   constructor
   · intro hcycle
     refine ⟨reconstructedVeroneseParent r a b P 0, ?_, ?_⟩
-    · intro n
-      exact veroneseSectionPolynomial_seed_mul_prod_eq hr hb hcycle n
-    · intro H hH
-      exact eq_reconstructedVeroneseParent_zero_of_productRow_eq hr hb hH
+    · exact fun n => veroneseSectionPolynomial_seed_mul_prod_eq hr hb hcycle n
+    · exact fun H hH => eq_reconstructedVeroneseParent_zero_of_productRow_eq hr hb hH
   · rintro ⟨H, hH, _⟩
     exact iterate_sequenceDelta_eq_X_mul_of_productRow_eq hr hb hH
 
@@ -391,8 +385,7 @@ private theorem hasNonnegCoeffs_linearFactor {a b : ℝ}
 private theorem splits_linearFactor {a b : ℝ} (hb : b ≠ 0) :
     (C a + C b * X).Splits := by
   have heq : C a + C b * X = C b * (X + C (a / b)) := by
-    rw [mul_add, ← Polynomial.C_mul]
-    rw [show b * (a / b) = a by field_simp]
+    rw [mul_add, ← Polynomial.C_mul, show b * (a / b) = a by field_simp]
     ring
   rw [heq]
   exact (Polynomial.Splits.X_add_C (a / b)).C_mul b

@@ -25,7 +25,7 @@ module
 
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Roots
-public import RealRooted.CombinatorialExamples.BigDescents132.RootProperties
+public import RealRooted.SimpleRoots.NegativeRootSigns
 public import RealRooted.CombinatorialExamples.OrderedBigBlocks.Recurrence
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Algebra.Polynomial.Degree.Operations
@@ -352,8 +352,7 @@ private lemma realRooted_X_mul {f : Polynomial ℝ} {d : ℕ} {α : Fin d → �
   conv_lhs => rw [hf.factor]
   have hprod : ∏ i : Fin (d + 1), (X - C (α' i)) = X * ∏ i : Fin d, (X - C (α i)) := by
     rw [Fin.prod_univ_castSucc]
-    have hlast : X - C (α' (Fin.last d)) = X := by
-      dsimp only [α']; simp
+    have hlast : X - C (α' (Fin.last d)) = X := by dsimp only [α']; simp
     rw [hlast, mul_comm]
     congr 1
     apply Finset.prod_congr rfl; intro i _
@@ -1018,8 +1017,7 @@ private theorem alexandersson_j2_full :
     fun n hn r1 r2 hr1 hr2 => ?_⟩
   have hP := P_ind_all (n + 1) (by lia)
   have hq1 : refined (n + 1) 1 = polynomial n := refined_succ_one n (by lia)
-  have hr1' : RootList (refined (n + 1) 1) ((n + 1 - 1) / 2) r1 := by
-    simpa [hq1] using hr1
+  have hr1' : RootList (refined (n + 1) 1) ((n + 1 - 1) / 2) r1 := by simpa [hq1] using hr1
   exact hP.qO_interlace (by lia) 1 le_rfl (by lia) r1 r2 hr1' hr2
 
 /-- Exact degree and simple strictly negative roots in every rank, including rank zero. -/

@@ -77,8 +77,7 @@ theorem exists_lasso_of_periodic_path {L : Type*} [Finite L]
         have := Nat.div_add_mod (n - N) ℓ
         have h' : (n - N) / ℓ * c * m = ℓ * ((n - N) / ℓ) := by rw [hc]; ring
         lia
-      rw [hn, iter _ _ (by lia)]
-      rw [← hn]
+      rw [hn, iter _ _ (by lia), ← hn]
       have hr1 : (n + 1 - N) % ℓ = (r + 1) % ℓ := by
         rw [show n + 1 - N = (n - N) + 1 by lia, Nat.add_mod (n - N) 1 ℓ, ← hr,
           Nat.add_mod_mod]

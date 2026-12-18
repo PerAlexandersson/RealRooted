@@ -102,8 +102,7 @@ theorem lambdaBar_stableOrZero (β : σ →₀ ℕ) {p : MvPolynomial (τ ⊕ σ
       rw [hcoeff, coeff_lambdaBar]
       simp only [fall]
       congr 2
-    rw [← heq]
-    exact hg
+    rwa [← heq]
 
 /-- Restrict a global linear operator to the coordinate degree box `β`. -/
 def degreeBoxRestriction (β : σ → ℕ)

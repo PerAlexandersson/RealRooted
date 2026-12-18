@@ -146,8 +146,7 @@ theorem ternaryWordAscents_snoc {n : ℕ} (w : Fin n → Fin 3) (a : Fin 3) :
         · rintro ⟨hi, hlt⟩
           refine ⟨hi, ?_⟩
           rw [ternaryWordLetterAt_snoc_prefix w a (by lia)]
-          rw [ternaryWordLetterAt_snoc_prefix w a (by lia)]
-          exact hlt
+          rwa [ternaryWordLetterAt_snoc_prefix w a (by lia)]
       have hfinal :
           (ternaryWordLetterAt (ternaryWordSnoc w a) n <
             ternaryWordLetterAt (ternaryWordSnoc w a) (n + 1)) ↔

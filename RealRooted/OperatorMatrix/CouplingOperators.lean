@@ -232,8 +232,7 @@ theorem preservesOrderedPFUpTo_couplingMatrix_iff {N : ℕ} {p₁ p₂ : Couplin
         Interl (p₂.linearMap N g + C v * f) (C u * X * g + p₁.linearMap N f) := by
   rw [PreservesOrderedPFUpTo.two_two_iff]
   constructor
-  · intro h g f hg hf hgf hgN hfN
-    exact (h g f hg hf hgf hgN hfN).2.2
+  · exact fun h g f hg hf hgf hgN hfN => (h g f hg hf hgf hgN hfN).2.2
   · intro h g f hg hf hgf hgN hfN
     exact ⟨(coupling_outputs_isPFPolynomial hp₁ hp₂ hu hv hg hf hgf hgN hfN).1,
       (coupling_outputs_isPFPolynomial hp₁ hp₂ hu hv hg hf hgf hgN hfN).2,

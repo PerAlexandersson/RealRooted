@@ -440,8 +440,7 @@ theorem coeff_a207327DenominatorSeries (n : ℕ) :
     PowerSeries.coeff n a207327DenominatorSeries =
       if n = 0 then 1 else if n = 1 then -(1 + X)
       else if n = 2 then -(2 * X) else if n = 3 then -X else 0 := by
-  rw [a207327DenominatorSeries]
-  rw [(PowerSeries.coeff n : PowerSeries ℝ[X] →ₗ[ℝ[X]] ℝ[X]).map_sub]
+  rw [a207327DenominatorSeries, (PowerSeries.coeff n : PowerSeries ℝ[X] →ₗ[ℝ[X]] ℝ[X]).map_sub]
   rw [coeff_polynomialLift, PowerSeries.coeff_C_mul,
     coeff_polynomialLift]
   have hQ :
@@ -548,8 +547,7 @@ theorem a207327Row_recurrence (n : ℕ) :
             a207327Row (n + 3 - j) := by
     apply Finset.sum_subset (Finset.range_mono (by lia))
     intro j hj hnot
-    have hj4 : 4 ≤ j := by
-      simpa using hnot
+    have hj4 : 4 ≤ j := by simpa using hnot
     rw [coeff_a207327DenominatorSeries]
     simp [show j ≠ 0 by lia, show j ≠ 1 by lia,
       show j ≠ 2 by lia, show j ≠ 3 by lia]

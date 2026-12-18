@@ -105,8 +105,7 @@ private theorem coeff_bound {h : ℂ → ℂ} (hh : Differentiable ℂ h) {ρ : 
     have hz0 : z ≠ 0 := by rintro rfl; simp_all
     have hzc : starRingEnd ℂ z = (ρ : ℂ) ^ 2 / z := by
       rw [eq_div_iff hz0, mul_comm, mul_conj, normSq_eq_norm_sq, hz]; push_cast; ring
-    have hre : ((h z).re : ℂ) = (h z + starRingEnd ℂ (h z)) / 2 := by
-      rw [add_conj]; push_cast; ring
+    have hre : ((h z).re : ℂ) = (h z + starRingEnd ℂ (h z)) / 2 := by rw [add_conj]; push_cast; ring
     simp only [F, smul_eq_mul]
     rw [map_mul (starRingEnd ℂ) (h z), map_pow, hzc, hre, div_pow, ← pow_mul]
     have : z ^ n ≠ 0 := pow_ne_zero _ hz0
@@ -255,8 +254,7 @@ private theorem coeff_eq_zero_of_growth {g : ℂ → ℂ} (hg : Differentiable �
       _ = 2 ^ k * ρ ^ k := mul_pow _ _ _
       _ ≤ 2 ^ k * ρ ^ (n - 1) := mul_le_mul_of_nonneg_left
         (pow_le_pow_right₀ hρ1 (by lia)) (by positivity)
-  have hpn : ρ ^ n = ρ * ρ ^ (n - 1) := by
-    rw [← pow_succ']; congr 1; lia
+  have hpn : ρ ^ n = ρ * ρ ^ (n - 1) := by rw [← pow_succ']; congr 1; lia
   have hpos : 0 < ρ ^ (n - 1) := pow_pos hρ0 _
   have h2 : ‖a‖ * ρ * ρ ^ (n - 1) ≤ B * ρ ^ (n - 1) := by
     have hA : A * (1 + ρ) ^ k ≤ |A| * (2 ^ k * ρ ^ (n - 1)) := by
@@ -472,8 +470,7 @@ theorem growth_of_GI {T : ℝ → ℝ} (hT0 : ∀ r, 0 ≤ T r)
     have hdiff : ρ - s = 1 / x := by simp only [ρ]; ring
     have hfac : 2 * ρ / (ρ - s) ^ 2 = 2 * ρ * x ^ 2 := by rw [hdiff]; field_simp
     rw [hfac] at hGIs
-    have hUρ : U ρ ≤ 2 * x - 1 := by
-      simp only [V] at hsV; linarith
+    have hUρ : U ρ ≤ 2 * x - 1 := by simp only [V] at hsV; linarith
     have hx_eq : U s = x - 1 := by simp only [x, V]; ring
     have harg1 : 0 < 2 + 2 * ρ * x ^ 2 * (4 * U ρ + C * (1 + ρ) ^ 2) := by
       have := hU0 ρ

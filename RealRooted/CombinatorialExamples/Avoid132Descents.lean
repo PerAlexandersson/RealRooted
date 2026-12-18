@@ -311,8 +311,7 @@ private lemma combineBlocks_mem_Xs {m k : ℕ} {a}
     have := h2 y hy
     lia
   · rw [ldes_append_cons hs, ldes_map_add, ldes_cons_top ht]
-    have : (L2 = []) ↔ l = 0 := by
-      rw [← List.length_eq_zero_iff, length_of_mem_S hL2]
+    have : (L2 = []) ↔ l = 0 := by rw [← List.length_eq_zero_iff, length_of_mem_S hL2]
     simp only [this]
     lia
 
@@ -341,8 +340,7 @@ private lemma combineBlocks_injective {m k : ℕ} {a b}
     lia
   obtain ⟨e1, e2⟩ := append_cons_cancel hm1 hm2 h
   subst e2
-  have hll : l = l' := by
-    rw [← length_of_mem_S hL2, ← length_of_mem_S hL2']
+  have hll : l = l' := by rw [← length_of_mem_S hL2, ← length_of_mem_S hL2']
   subst hll
   have hjj : j = j' := by lia
   subst hjj
@@ -446,8 +444,7 @@ private lemma exists_decompPiece {m k : ℕ} {L : List ℕ} (hL : L ∈ Xs (m + 
       rw [← hdes, ldes_append_cons hs, hds, ldes_cons_top ht]
       have : (t = []) ↔ t.length = 0 := List.length_eq_zero_iff.symm
       simp only [this]
-    · rw [← lavoid_map_add t.length, hss]
-      exact havs
+    · rwa [← lavoid_map_add t.length, hss]
   · simp only [combineBlocks]
     rw [hss]
 
@@ -692,8 +689,7 @@ private lemma descents_eq_descentCount {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     obtain ⟨-, h, hlt⟩ := hi
     rw [List.mem_descentSet]
     exact ⟨by simpa using h, by simpa using hlt⟩
-  · intro a _ b _ h
-    exact Fin.ext h
+  · exact fun a _ b _ h => Fin.ext h
   · intro i hi
     rw [List.mem_descentSet] at hi
     obtain ⟨h, hlt⟩ := hi

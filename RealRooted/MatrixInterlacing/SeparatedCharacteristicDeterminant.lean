@@ -78,14 +78,11 @@ private theorem det_separatedCharacteristicCofactorMatrix
         · simp [A, one, separatedCharacteristicCofactorMatrix]
         · simp [A, one, d', separatedCharacteristicCofactorMatrix,
             separatedCharacteristicCofactorTail]
-      rw [Matrix.det_succ_row_zero]
-      rw [Finset.sum_eq_single one]
+      rw [Matrix.det_succ_row_zero, Finset.sum_eq_single one]
       · rw [hminor, ih d']
         simp [one, separatedCharacteristicCofactorMatrix]
       · intro j _ hj
-        have hjval : (j : ℕ) ≠ 1 := by
-          intro heq
-          exact hj (Fin.ext heq)
+        have hjval : (j : ℕ) ≠ 1 := by exact fun heq => hj (Fin.ext heq)
         by_cases hj0 : j = 0
         · simp [hj0, separatedCharacteristicCofactorMatrix]
         · have h0j : (0 : Fin (m + (q + 1) + 1)) ≠ j := Ne.symm hj0

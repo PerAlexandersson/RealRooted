@@ -208,8 +208,7 @@ theorem mul_pow_card_eq_zero_of_strictLower_lower
     (hG : ∀ i j, i < j → G i j = 0) :
     (K * G) ^ N = 0 := by
   apply pow_card_eq_zero_of_strictLower
-  intro i j hij
-  exact mul_apply_eq_zero_of_le_of_strictLower_lower K G hK hG hij
+  exact fun i j hij => mul_apply_eq_zero_of_le_of_strictLower_lower K G hK hG hij
 
 /-- A lower triangular matrix followed by a power of a strictly lower
 triangular matrix has the same sharp support shift as that power. -/

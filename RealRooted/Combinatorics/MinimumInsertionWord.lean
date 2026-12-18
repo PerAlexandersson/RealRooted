@@ -148,8 +148,7 @@ theorem ValidFrom.drop {n : Nat} {code : List Nat}
           have hkTail : k ≤ code.length := by simpa using hk
           have htail := ih hcode.2 hkTail
           have hadd : n + Nat.succ k = n + 1 + k := by lia
-          rw [hadd]
-          exact htail
+          rwa [hadd]
 
 @[simp] theorem step_zero (w : List Nat) :
     step 0 w = 1 :: raise w := by
@@ -227,8 +226,7 @@ theorem step_map_swap (r a b : Nat) (w : List Nat)
   rw [swap_succ_fix_one a b ha hb]
   congr 1
   apply List.map_congr_left
-  intro n hn
-  exact (swap_succ a b n).symm
+  exact fun n hn => (swap_succ a b n).symm
 
 /-- Decode a suffix of chronological insertion positions from an existing
 word. -/
@@ -405,12 +403,8 @@ theorem comparisonWord_step_congr {w v : List Nat}
           | nil => simp at hlen
           | cons b v =>
               rw [step_succ, step_succ]
-              have hwTail : IsPositive w := by
-                intro x hx
-                exact hw x (by simp [hx])
-              have hvTail : IsPositive v := by
-                intro x hx
-                exact hv x (by simp [hx])
+              have hwTail : IsPositive w := by exact fun x hx => hw x (by simp [hx])
+              have hvTail : IsPositive v := by exact fun x hx => hv x (by simp [hx])
               have hlenTail : w.length = v.length := by simpa using hlen
               have hrTail : r ≤ w.length := by simpa using hr
               have hcompTail : comparisonWord w = comparisonWord v := by
@@ -445,8 +439,7 @@ theorem comparisonWord_step_congr {w v : List Nat}
                             List.insertIdx_zero, comparisonWord]
                           have hraise : comparisonWord (raise (c :: w)) =
                               comparisonWord (raise (d :: v)) := by
-                            rw [comparisonWord_raise, comparisonWord_raise]
-                            exact hcompTail
+                            rwa [comparisonWord_raise, comparisonWord_raise]
                           simpa [raise, hc, hd] using
                             congrArg (fun z => false :: true :: z) hraise
               | succ r =>

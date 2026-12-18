@@ -47,8 +47,7 @@ omit [IsStrictOrderedRing K] in
 theorem coefficientNorm_nonneg {r : K} (hr : 0 ≤ r) (p : K[X]) :
     0 ≤ coefficientNorm r p := by
   apply Finset.sum_nonneg
-  intro i _
-  exact mul_nonneg (abs_nonneg _) (pow_nonneg hr _)
+  exact fun i _ => mul_nonneg (abs_nonneg _) (pow_nonneg hr _)
 
 /-- Triangle inequality for the coefficient norm. -/
 theorem coefficientNorm_add_le {r : K} (hr : 0 ≤ r) (p q : K[X]) :
@@ -143,11 +142,9 @@ theorem coefficientNorm_eq_abs_constant_add (r : K) (p : K[X]) :
     · simp [hi0]
     · apply mem_insert_of_mem
       simp only [mem_support_iff] at hi ⊢
-      intro hz
-      exact hi (by simp [coeff_C, hi0, hz])
+      exact fun hz => hi (by simp [coeff_C, hi0, hz])
   rw [coefficientNorm_eq_sum (subset_insert 0 p.support), coefficientNorm_eq_sum hs]
-  have hc : (∑ i ∈ insert 0 p.support, if i = 0 then |p.coeff 0| else 0) = |p.coeff 0| := by
-    simp
+  have hc : (∑ i ∈ insert 0 p.support, if i = 0 then |p.coeff 0| else 0) = |p.coeff 0| := by simp
   rw [← hc, ← sum_add_distrib]
   apply sum_congr rfl
   intro i _

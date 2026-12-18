@@ -261,8 +261,7 @@ theorem truncation_mul {A B : LowerTriangularMatrix ℝ}
     ∑ k : Fin N, (fun m : ℕ => A i.val m * B m j.val) k.val
   rw [Fin.sum_univ_eq_sum_range (fun m : ℕ => A i.val m * B m j.val) N]
   have hsubset : Finset.Icc j.val i.val ⊆ Finset.range N := by
-    intro k hk
-    exact Finset.mem_range.mpr ((Finset.mem_Icc.mp hk).2.trans_lt i.isLt)
+    exact fun k hk => Finset.mem_range.mpr ((Finset.mem_Icc.mp hk).2.trans_lt i.isLt)
   rw [← Finset.sum_subset hsubset]
   intro k hkRange hkIcc
   by_cases hkj : k < j.val
@@ -394,8 +393,7 @@ private theorem product_apply_of_isLeftProductionArray
         exact product_apply_from_start ha n n s (len + 1) j le_rfl hij hjlen
       · have hsi' : s + 1 ≤ i := by lia
         by_cases hjrow : j ≤ n + i
-        · rw [product_succ, LowerTriangularMatrix.mul_apply]
-          rw [Finset.sum_eq_single (n + i)]
+        · rw [product_succ, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single (n + i)]
           · rw [factor_apply_tail q n s (n + i) (n + i) (by lia)]
             simp only [ite_true, one_mul]
             exact ih (s + 1) i j hsi' hij (by lia)
@@ -404,8 +402,7 @@ private theorem product_apply_of_isLeftProductionArray
               rw [factor_apply_tail q n s (n + i) k (by lia)]
               exact ite_eq_right (Ne.symm hki)
             rw [hfactor, zero_mul]
-          · intro hnot
-            exact False.elim (hnot (Finset.mem_Icc.mpr ⟨hjrow, le_rfl⟩))
+          · exact fun hnot => False.elim (hnot (Finset.mem_Icc.mpr ⟨hjrow, le_rfl⟩))
         · rw [product_succ, LowerTriangularMatrix.mul_apply]
           have hempty : Finset.Icc j (n + i) = ∅ := Finset.Icc_eq_empty (by lia)
           rw [hempty, Finset.sum_empty]
@@ -424,8 +421,7 @@ private theorem product_apply_eq_zero_of_lt
         simpa [show n + s ≠ j by lia] using
           product_apply_prefix q n s (len + 1) (n + s) j hji
       · have hsi' : s + 1 ≤ i := by lia
-        rw [product_succ, LowerTriangularMatrix.mul_apply]
-        rw [Finset.sum_eq_single (n + i)]
+        rw [product_succ, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single (n + i)]
         · rw [factor_apply_tail q n s (n + i) (n + i) (by lia)]
           simp only [ite_true, one_mul]
           exact ih (s + 1) i j hsi' hji (by lia)
@@ -434,8 +430,7 @@ private theorem product_apply_eq_zero_of_lt
             rw [factor_apply_tail q n s (n + i) k (by lia)]
             exact ite_eq_right (Ne.symm hki)
           rw [hfactor, zero_mul]
-        · intro hnot
-          exact False.elim (hnot (Finset.mem_Icc.mpr ⟨by lia, le_rfl⟩))
+        · exact fun hnot => False.elim (hnot (Finset.mem_Icc.mpr ⟨by lia, le_rfl⟩))
 
 /-- The finite product in Theorem 1.4, of order `n + r + 1`. -/
 def finiteProduct (q : ℕ → ℕ → ℝ) (n r : ℕ) :

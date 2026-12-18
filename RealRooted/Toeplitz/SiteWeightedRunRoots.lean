@@ -190,8 +190,7 @@ theorem strictInterl_siteWeightedRunPolynomial (hA : A.IsTP2)
       X * siteWeightedRunPolynomial u a N := by
     rw [reciprocalShift, reflect_succ _ (affineVector_monic_natDegree _ N 0).2.le,
       siteWeightedRunPolynomial_eq_reflect hu, mul_comm]
-  rw [h1, reciprocalShift, ← siteWeightedRunPolynomial_eq_reflect hu] at hrev
-  exact hrev
+  rwa [h1, reciprocalShift, ← siteWeightedRunPolynomial_eq_reflect hu] at hrev
 
 /-- **Site-weighted run polynomials of a `TP2` kernel** (weak, any nonnegative site weights).
 Let `A` be a finite nonempty matrix with nonnegative entries and nonnegative ordered `2 × 2`

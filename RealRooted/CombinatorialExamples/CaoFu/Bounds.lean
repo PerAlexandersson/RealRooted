@@ -90,8 +90,7 @@ theorem power_bound_gt {r : ℕ} (hr : 3 ≤ r) {w X : ℝ} (hw : 13 / 3 ≤ w)
     linarith
   have hlarge : ((1633 / 5000 : ℝ) * w) ^ r ≤ X ^ r :=
     pow_le_pow_left₀ (by positivity) hX r
-  have hconst : (17 / 500 : ℝ) ≤ (1633 / 5000) ^ 3 * (1 - (23 / 40) / 25) := by
-    norm_num
+  have hconst : (17 / 500 : ℝ) ≤ (1633 / 5000) ^ 3 * (1 - (23 / 40) / 25) := by norm_num
   have hcubic := cubic_bound_gt hw
   have hcoeff := mul_le_mul_of_nonneg_right hconst (pow_nonneg hw0 3)
   rw [mul_pow] at hpow

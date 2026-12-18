@@ -36,11 +36,9 @@ theorem splits_finiteFreeAdditiveConvolution
   · subst q
     simp [finiteFreeAdditiveConvolution, finiteFreeAdditiveConvolutionCoeff]
   have hpdegC : (complexify p).natDegree ≤ d := by
-    rw [complexify, Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective]
-    exact hpdeg
+    rwa [complexify, Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective]
   have hqdegC : (complexify q).natDegree ≤ d := by
-    rw [complexify, Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective]
-    exact hqdeg
+    rwa [complexify, Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective]
   have hpstable : IsUpperHalfPlaneStable (complexify p) :=
     isUpperHalfPlaneStable_complexify_of_splits hp hp0
   have hqstable : IsUpperHalfPlaneStable (complexify q) :=

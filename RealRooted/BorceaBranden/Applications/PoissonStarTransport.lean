@@ -40,8 +40,7 @@ private theorem natDegree_starCTerm_le_sub {c : ℝ} {f g : ℝ[X]} {j : ℕ}
     have hg := natDegree_iterate_derivative g j
     have hCX : (C (c ^ j / (j.factorial : ℝ)) * X ^ j).natDegree ≤ j := by
       refine natDegree_mul_le.trans ?_
-      have hC : (C (c ^ j / (j.factorial : ℝ)) : ℝ[X]).natDegree ≤ 0 := by
-        simp
+      have hC : (C (c ^ j / (j.factorial : ℝ)) : ℝ[X]).natDegree ≤ 0 := by simp
       lia
     have hCXf :
         (C (c ^ j / (j.factorial : ℝ)) * X ^ j *
@@ -72,8 +71,7 @@ theorem coeff_starC_natDegree_add (c : ℝ) (f g : ℝ[X]) :
     apply Finset.sum_eq_zero
     intro j hj
     apply coeff_eq_zero_of_natDegree_lt
-    have hjf : j + 1 ≤ f.natDegree := by
-      exact Nat.succ_le_iff.mpr (Finset.mem_range.mp hj)
+    have hjf : j + 1 ≤ f.natDegree := Nat.succ_le_iff.mpr (Finset.mem_range.mp hj)
     exact (natDegree_starCTerm_le_sub hjf).trans_lt (by lia)
   rw [htail, zero_add]
   simp only [starCTerm, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
@@ -186,8 +184,7 @@ theorem nextCoeff_starC {c : ℝ} {f g : ℝ[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
         f.nextCoeff * g.leadingCoeff + f.leadingCoeff * g.nextCoeff := by
     simp only [starCTerm, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
       map_one, Function.iterate_zero_apply, one_mul]
-    rw [← nextCoeff_mul_of_ne_zero hf hg, nextCoeff, natDegree_mul hf hg]
-    rw [hd]
+    rw [← nextCoeff_mul_of_ne_zero hf hg, nextCoeff, natDegree_mul hf hg, hd]
     have hne : d.succ + g.natDegree ≠ 0 := by lia
     simp only [hne, ite_false]
   rw [hprod]
@@ -275,10 +272,8 @@ theorem strictInterl_package_starC_affine_of_pos {c a b : ℝ}
   have hL_eq : L = C b * X + C a := by
     dsimp [L]
     ring
-  have hLdeg : L.natDegree = 1 := by
-    rw [hL_eq, natDegree_linear hb.ne']
-  have hLlc : L.leadingCoeff = b := by
-    rw [hL_eq, leadingCoeff_linear hb.ne']
+  have hLdeg : L.natDegree = 1 := by rw [hL_eq, natDegree_linear hb.ne']
+  have hLlc : L.leadingCoeff = b := by rw [hL_eq, leadingCoeff_linear hb.ne']
   have hL0 : L ≠ 0 := by
     intro hzero
     have := congrArg natDegree hzero

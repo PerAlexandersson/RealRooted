@@ -73,8 +73,7 @@ private theorem isStronglyConnected_fin_of_adjacent {n : ℕ}
     (hforward : ∀ i : Fin n, Nonempty (i.castSucc ⟶ i.succ))
     (hbackward : ∀ i : Fin n, Nonempty (i.succ ⟶ i.castSucc)) :
     IsStronglyConnected (Fin (n + 1)) := by
-  intro i j
-  exact ⟨(pathToZeroFin hbackward i).comp (pathFromZeroFin hforward j)⟩
+  exact fun i j => ⟨(pathToZeroFin hbackward i).comp (pathFromZeroFin hforward j)⟩
 
 private theorem isSStronglyConnected_fin_of_adjacent {n : ℕ}
     [Quiver (Fin (n + 2))]
@@ -165,8 +164,7 @@ theorem IsTotallyNonneg.isIrreducible_of_det_ne_zero_of_adjacent_pos
       refine ⟨hA.nonneg, ?_⟩
       intro i j
       rw [Fin.eq_zero i, Fin.eq_zero j]
-      have hne : A 0 0 ≠ 0 := by
-        simpa [Matrix.det_fin_one] using hdet
+      have hne : A 0 0 ≠ 0 := by simpa [Matrix.det_fin_one] using hdet
       have hpos : 0 < A 0 0 :=
         lt_of_le_of_ne (hA.nonneg 0 0) hne.symm
       let : Quiver (Fin 1) := toQuiver A

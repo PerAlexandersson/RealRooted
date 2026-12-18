@@ -106,8 +106,7 @@ theorem maloToeplitzHadamard_isTotallyNonneg {p q : ℝ[X]}
       fun n => (hadamardProduct p q).coeff n := by
     funext n
     simp only [Pi.mul_apply, coeff_hadamardProduct]
-  rw [← toeplitz_pointwise_mul]
-  rw [hcoeff]
+  rw [← toeplitz_pointwise_mul, hcoeff]
   exact polyaFrequencyHadamardCoeff hp hq
 
 /-- Maló's theorem for finite-support Pólya-frequency sequences: the
@@ -117,7 +116,6 @@ theorem IsPolyaFreqSeq.mul_coeff {p q : ℝ[X]}
     (hp : IsPolyaFreqSeq p.coeff) (hq : IsPolyaFreqSeq q.coeff) :
     IsPolyaFreqSeq (fun n => p.coeff n * q.coeff n) := by
   have h := maloToeplitzHadamard_isTotallyNonneg hp hq
-  rw [← toeplitz_pointwise_mul] at h
-  exact h
+  rwa [← toeplitz_pointwise_mul] at h
 
 end RealRooted

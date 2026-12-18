@@ -56,8 +56,7 @@ theorem finRootPolynomial_shift_eq_sub_mul_div
     rw [Polynomial.IsRoot.def, finRootPolynomial_eq_prod, eval_prod]
     apply Finset.prod_eq_zero (Finset.mem_univ i)
     simp
-  have hfactor : (X - C (r i)) * q = finRootPolynomial r := by
-    exact IsRoot.mul_div_eq hroot
+  have hfactor : (X - C (r i)) * q = finRootPolynomial r := IsRoot.mul_div_eq hroot
   have hprod : (X - C (r i)) *
       ∏ j ∈ (Finset.univ : Finset (Fin n)).erase i, (X - C (r j)) =
       finRootPolynomial r := by
@@ -77,8 +76,7 @@ theorem finRootPolynomial_shift_eq_sub_mul_div
   rw [finRootPolynomial_eq_prod]
   rw [← Finset.mul_prod_erase (Finset.univ : Finset (Fin n))
     (fun j => X - C ((Function.update r i (r i + s)) j)) (Finset.mem_univ i)]
-  rw [Function.update_self, hrest, ← hq]
-  rw [map_add]
+  rw [Function.update_self, hrest, ← hq, map_add]
   change _ = finRootPolynomial r - C s * q
   rw [← hfactor]
   ring
@@ -140,8 +138,7 @@ private theorem strictInterl_finRootPolynomial_div_factor
     rw [mul_comm, hfactor]
   have hqrr := isRealRooted_of_dvd hpne hpsplits hqne hqdvd
   have hstrict := strictInterl_self_X_sub_C_mul hqrr.1 hqrr.2 (r i)
-  rw [hfactor] at hstrict
-  exact hstrict
+  rwa [hfactor] at hstrict
 
 /- The local branch theorem below is the one-dimensional implicit-function
 calculation.  The quotient is positive in the usual monomial-chain situation;
@@ -199,8 +196,7 @@ theorem exists_hasDerivAt_finRootPolynomial_shift
     apply HasFDerivAt.unique
     · exact hfull.comp 0 (hasFDerivAt_prodMk_left 0 ρ)
     · exact hparam.hasFDerivAt
-  have hregular' : (T p).derivative.eval ρ ≠ 0 := by
-    simpa only [p] using hregular
+  have hregular' : (T p).derivative.eval ρ ≠ 0 := by simpa only [p] using hregular
   have hAinv : A.IsInvertible := by
     rw [hA]
     exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular'

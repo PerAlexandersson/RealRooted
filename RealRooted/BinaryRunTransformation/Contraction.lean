@@ -344,8 +344,7 @@ theorem normalizedDiagonalContraction_eq_diagonal_sum
       · have hfin :
             (⟨a.1 0, Nat.lt_succ_of_le (a.2 0)⟩ : Fin (n + 1)) ≠
               ⟨a.1 1, Nat.lt_succ_of_le (a.2 1)⟩ := by
-          intro h
-          exact hdiag (Fin.ext_iff.mp h)
+          exact fun h => hdiag (Fin.ext_iff.mp h)
         simp [binaryRunDegreeBoxEquiv, hdiag, hfin]
     _ = _ := by
       rw [Fintype.sum_prod_type]

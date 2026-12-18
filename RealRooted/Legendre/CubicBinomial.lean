@@ -72,8 +72,7 @@ theorem binomialSection_eq_zero {n j : ℕ} (hj : j ≤ n) (hnj : n < 2 * j) :
 theorem natDegree_polynomial_le (n : ℕ) (a : ℕ → ℝ) :
     (polynomial n a).natDegree ≤ n := by
   apply natDegree_sum_le_of_forall_le
-  intro j _
-  exact (natDegree_C_mul_le _ _).trans (natDegree_binomialSection_le n j)
+  exact fun j _ => (natDegree_C_mul_le _ _).trans (natDegree_binomialSection_le n j)
 
 /-- Only the zeroth section contributes to the constant coefficient. -/
 theorem coeff_polynomial_zero (n : ℕ) (a : ℕ → ℝ) :

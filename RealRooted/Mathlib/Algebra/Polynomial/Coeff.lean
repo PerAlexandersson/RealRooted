@@ -77,9 +77,7 @@ theorem coeff_one_sub_X_pow {R : Type*} [CommRing R] (n k : ℕ) :
   rw [show (1 - X : R[X]) = -(X + C (-1 : R)) by
     ext m
     simp [sub_eq_add_neg]]
-  rw [neg_pow]
-  rw [show ((-1 : R[X]) ^ n) = C ((-1 : R) ^ n) by simp]
-  rw [coeff_C_mul]
+  rw [neg_pow, show ((-1 : R[X]) ^ n) = C ((-1 : R) ^ n) by simp, coeff_C_mul]
   rw [Polynomial.coeff_X_add_C_pow]
   by_cases hk : k ≤ n
   · have hsign : (-1 : R) ^ n * (-1 : R) ^ (n - k) = (-1 : R) ^ k := by

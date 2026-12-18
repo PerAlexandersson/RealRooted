@@ -297,8 +297,7 @@ theorem
   dsimp only at hpencils
   intro i x
   let y : Option σ → Real := fun o => o.elim 1 x
-  have hy : Function.update y none 1 = y := by
-    funext o; cases o <;> simp [y]
+  have hy : Function.update y none 1 = y := by funext o; cases o <;> simp [y]
   have h := hpencils i y
   have hspecialized :
       MvPolynomial.specializeAt none 1
@@ -379,8 +378,7 @@ theorem MvRealStable.eval_coordinateWronskian_directionalPDeriv_plucker
     simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
       MvPolynomial.eval_X, MvPolynomial.eval_pow,
       MvPolynomial.eval_rename] at ht
-    have hy : y ∘ some = x := by
-      funext j; simp [y]
+    have hy : y ∘ some = x := by funext j; simp [y]
     have hynone : y none = t := by simp [y]
     rw [hy, hynone] at ht
     simpa [pow_two, mul_comm, add_comm, add_left_comm, add_assoc] using ht

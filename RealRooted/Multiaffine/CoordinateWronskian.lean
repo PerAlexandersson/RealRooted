@@ -98,12 +98,10 @@ theorem IsMultiaffine.notMem_vars_coordinateWronskian
     hQ.notMem_vars_pderiv_self i
   have hiLeft :
       i ∉ (specializeZero i P * MvPolynomial.pderiv i Q).vars := by
-    intro hi
-    exact (Finset.mem_union.mp (vars_mul _ _ hi)).elim hiP0 hiQi
+    exact fun hi => (Finset.mem_union.mp (vars_mul _ _ hi)).elim hiP0 hiQi
   have hiRight :
       i ∉ (MvPolynomial.pderiv i P * specializeZero i Q).vars := by
-    intro hi
-    exact (Finset.mem_union.mp (vars_mul _ _ hi)).elim hiPi hiQ0
+    exact fun hi => (Finset.mem_union.mp (vars_mul _ _ hi)).elim hiPi hiQ0
   rw [hP.coordinateWronskian_eq_specializeZero hQ i]
   intro hi
   exact (Finset.mem_union.mp
@@ -179,8 +177,7 @@ theorem eval_coordinateWronskian_nonneg_iff_finset
       ∀ i ∈ s, ∀ x, 0 ≤ eval x (coordinateWronskian P Q i) := by
   classical
   constructor
-  · intro h i hi x
-    exact h i x
+  · exact fun h i hi x => h i x
   · intro h i x
     by_cases hi : i ∈ s
     · exact h i hi x

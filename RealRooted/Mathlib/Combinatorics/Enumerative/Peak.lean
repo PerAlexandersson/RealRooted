@@ -240,8 +240,7 @@ theorem peakSet_reverse (l : List α) :
   constructor
   · intro hi
     obtain ⟨hi0, hi1, hlt⟩ := mem_peakSet.mp hi
-    have hi1' : i + 1 < l.length := by
-      simpa only [List.length_reverse] using hi1
+    have hi1' : i + 1 < l.length := by simpa only [List.length_reverse] using hi1
     let a := l.length - 1 - i
     have ha0 : 0 < a := by
       dsimp [a]
@@ -265,12 +264,9 @@ theorem peakSet_reverse (l : List α) :
     obtain ⟨ha0, ha1, hlt⟩ := mem_peakSet.mp ha
     have hi0 : 0 < l.length - 1 - a := by lia
     have hi1 : l.length - 1 - a + 1 < l.length := by lia
-    have hleft : l.length - 1 - (l.length - 1 - a - 1) = a + 1 := by
-      lia
-    have hright : l.length - 1 - (l.length - 1 - a + 1) = a - 1 := by
-      lia
-    have hcenter : l.length - 1 - (l.length - 1 - a) = a := by
-      lia
+    have hleft : l.length - 1 - (l.length - 1 - a - 1) = a + 1 := by lia
+    have hright : l.length - 1 - (l.length - 1 - a + 1) = a - 1 := by lia
+    have hcenter : l.length - 1 - (l.length - 1 - a) = a := by lia
     have hi1' : l.length - 1 - a + 1 < l.reverse.length := by
       simpa only [List.length_reverse] using hi1
     refine mem_peakSet.mpr ⟨hi0, hi1', ?_⟩
@@ -288,9 +284,7 @@ theorem peakSet_reverse (l : List α) :
 /-- Position zero belongs to `leftPeakSet` exactly when it is a left peak. -/
 theorem mem_leftPeakSet_zero {l : List α} :
     0 ∈ l.leftPeakSet ↔ 0 ∈ l.peakSet ∨ ∃ h : 1 < l.length, l[1]'h < l[0]'(by lia) := by
-  by_cases h : ∃ h : 1 < l.length, l[1]'h < l[0]'(by lia)
-  · simp [leftPeakSet, h, isLeftPeak]
-  · simp [leftPeakSet, h, isLeftPeak]
+  by_cases h : ∃ h : 1 < l.length, l[1]'h < l[0]'(by lia) <;> simp [leftPeakSet, h, isLeftPeak]
 
 example : [3, 1, 4, 1, 5, 9, 2, 6].peakSet = {2, 5} := by decide
 

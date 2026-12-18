@@ -89,8 +89,7 @@ private theorem residue_div_sub_le_eval_ratio
       (Ne.symm (sub_ne_zero.mpr hne))
   have hres_nonneg : ∀ s ∈ h.roots,
       0 ≤ g.eval s / h.derivative.eval s := by
-    intro s hs
-    exact residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup s hs (hno s hs)
+    exact fun s hs => residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup s hs (hno s hs)
   by_cases hdeg : g.natDegree = h.natDegree
   · let c₀ : ℝ := g.leadingCoeff / h.leadingCoeff
     let q : ℝ[X] := g - C c₀ * h
@@ -114,10 +113,8 @@ private theorem residue_div_sub_le_eval_ratio
         rw [hqroot s (isRoot_of_mem_roots hsroots)]
         exact div_nonneg (hres_nonneg s hsroots) (hdenom_pos s hsroots).le
       · exact Multiset.mem_toFinset.mpr hr
-    rw [hqroot r (isRoot_of_mem_roots hr)] at hsum_le
-    rw [← hratio] at hsum_le
-    have hqeval : q.eval x = g.eval x - c₀ * h.eval x := by
-      simp [q]
+    rw [hqroot r (isRoot_of_mem_roots hr), ← hratio] at hsum_le
+    have hqeval : q.eval x = g.eval x - c₀ * h.eval x := by simp [q]
     rw [hqeval] at hsum_le
     have hheval_ne : h.eval x ≠ 0 := hheval.ne'
     have hrewrite :
@@ -172,9 +169,7 @@ private theorem residue_div_neg_lt_eval_ratio_of_natDegree_ge_two
   have hroots_nonpos := roots_nonpos_of_hasNonnegCoeffs hh
   have hs_neg : s < 0 := by
     have hs_nonpos := hroots_nonpos s hsroots
-    have hs_ne : s ≠ 0 := by
-      intro hs0
-      exact hxroot (hs0 ▸ isRoot_of_mem_roots hsroots)
+    have hs_ne : s ≠ 0 := by exact fun hs0 => hxroot (hs0 ▸ isRoot_of_mem_roots hsroots)
     exact lt_of_le_of_ne hs_nonpos hs_ne
   have hterm_pos :
       0 < (g.eval s / h.derivative.eval s) / (-s) := by
@@ -188,9 +183,7 @@ private theorem residue_div_neg_lt_eval_ratio_of_natDegree_ge_two
     intro t ht _
     have htroots : t ∈ h.roots := Multiset.mem_toFinset.mp ht
     have ht_nonpos := hroots_nonpos t htroots
-    have ht_ne : t ≠ 0 := by
-      intro ht0
-      exact hxroot (ht0 ▸ isRoot_of_mem_roots htroots)
+    have ht_ne : t ≠ 0 := by exact fun ht0 => hxroot (ht0 ▸ isRoot_of_mem_roots htroots)
     exact div_nonneg
       (residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup
         t htroots (hno t htroots)) (by linarith)
@@ -244,8 +237,7 @@ private theorem regularized_strictInterl_no_common
   have hallε : AllComboRealRooted gε fε := by
     dsimp [fε, gε, k]
     exact allComboRealRooted_iterateTDeriv_all hall (-eps) f.natDegree
-  have hdegε : gε.natDegree + 1 = fε.natDegree := by
-    simpa [fε, gε] using hdeg
+  have hdegε : gε.natDegree + 1 = fε.natDegree := by simpa [fε, gε] using hdeg
   have hStrictInterlε : StrictInterl gε fε := by
     rcases strictInterl_of_allComboRealRooted
         (iterateTDeriv_ne_zero hg_pos.ne_zero)
@@ -298,8 +290,7 @@ private theorem regularized_strictInterl_no_common
       dsimp [q, fε, gε, k]
       rw [← iterateTDeriv_linear_combo, hzero]
       simp
-    have hbase_splits : (C a * f + C b * g).Splits := by
-      simpa [add_comm] using hall b a
+    have hbase_splits : (C a * f + C b * g).Splits := by simpa [add_comm] using hall b a
     have hbase_deg : (C a * f + C b * g).natDegree ≤ f.natDegree := by
       exact (natDegree_add_le _ _).trans <|
         max_le (natDegree_C_mul_le _ _) ((natDegree_C_mul_le _ _).trans (by lia))
@@ -411,10 +402,8 @@ private theorem mixedEulerStep_root_residue_bound
   have hrmem : r ∈ h.roots := (mem_roots hh_simple.ne_zero).mpr hroot
   have hr_nonpos := roots_nonpos_of_hasNonnegCoeffs hh r hrmem
   have hhzero : 0 < h.eval 0 := by
-    have hfeval : 0 ≤ f.eval 0 := by
-      simpa [coeff_zero_eq_eval_zero] using hf 0
-    have hgeval : 0 ≤ g.eval 0 := by
-      simpa [coeff_zero_eq_eval_zero] using hg 0
+    have hfeval : 0 ≤ f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hf 0
+    have hgeval : 0 ≤ g.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hg 0
     have hsum_ne : f.eval 0 + lam * g.eval 0 ≠ 0 := by
       intro hsum
       have hf0 : f.eval 0 = 0 := by nlinarith
@@ -437,10 +426,8 @@ private theorem mixedEulerStep_root_residue_bound
         hno_hg r hroot (isRoot_of_mem_roots hrg))
   have hno_roots : ∀ s ∈ h.roots, s ∉ g.roots := fun s hs hsg =>
     hno_hg s (isRoot_of_mem_roots hs) (isRoot_of_mem_roots hsg)
-  have hf_eval_zero : 0 ≤ f.eval 0 := by
-    simpa [coeff_zero_eq_eval_zero] using hf 0
-  have hg_eval_zero : 0 ≤ g.eval 0 := by
-    simpa [coeff_zero_eq_eval_zero] using hg 0
+  have hf_eval_zero : 0 ≤ f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hf 0
+  have hg_eval_zero : 0 ≤ g.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hg 0
   have hh_eval_zero : h.eval 0 = f.eval 0 + lam * g.eval 0 := by
     rw [hdef]
     simp
@@ -456,8 +443,7 @@ private theorem mixedEulerStep_root_residue_bound
       have hnegpos : 0 < -r := by linarith
       exact (div_le_div_iff₀ hnegpos hhzero).mp
         (by simpa [residue] using hratio)
-    have hf_eval_pos : 0 < f.eval 0 := by
-      simpa [coeff_zero_eq_eval_zero] using hfzero
+    have hf_eval_pos : 0 < f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hfzero
     nlinarith
   · have hratio := residue_div_neg_lt_eval_ratio_of_natDegree_ge_two
       hgh hh hh_pos hg_pos hh_simple.roots_nodup hg_simple.roots_nodup
@@ -528,8 +514,7 @@ private theorem mixedEulerStep_strictInterl_of_no_common_of_nontrivial_boundary
     exact Nat.succ_le_succ (Nat.zero_le _)
   obtain ⟨_hP, hP_deg_f, _hP_lead, hP_pos⟩ :=
     mixedEulerStep_nonneg_degree_leading hlam hf hg hf_pos hg_pos hdeg hfdeg
-  have hP_deg : P.natDegree = h.natDegree + 1 := by
-    rw [hP_deg_f, hh_deg]
+  have hP_deg : P.natDegree = h.natDegree + 1 := by rw [hP_deg_f, hh_deg]
   have hder : Interlaces h.derivative h :=
     interlaces_derivative_of_pos_natDegree
       hh_ne hh_splits hh_pos hhdeg_pos
@@ -588,11 +573,9 @@ private theorem mixedEulerStep_strictInterl_of_no_common
   have hfdeg1 : f.natDegree = 1 := by lia
   have hgdeg0 : g.natDegree = 0 := by lia
   have hfform : f = C f.leadingCoeff * X := by
-    have hcoeff : f.coeff 1 = f.leadingCoeff := by
-      rw [Polynomial.leadingCoeff, hfdeg1]
+    have hcoeff : f.coeff 1 = f.leadingCoeff := by rw [Polynomial.leadingCoeff, hfdeg1]
     have hform := eq_X_add_C_of_natDegree_le_one hfdeg1.le
-    rw [hfzero, C_0, add_zero, hcoeff] at hform
-    exact hform
+    rwa [hfzero, C_0, add_zero, hcoeff] at hform
   have hgform : g = C g.leadingCoeff := by
     simpa [Polynomial.leadingCoeff, hgdeg0] using eq_C_of_natDegree_eq_zero hgdeg0
   let h : ℝ[X] := f + C lam * g
@@ -629,6 +612,23 @@ private theorem mixedEulerStep_strictInterl_of_no_common
 
 /-! ## The common-root-safe mixed step -/
 
+private theorem mixedEulerStep_splits_of_tendsto {P : ℝ[X]} {Q : ℕ → ℝ[X]}
+    (hP : HasPosLeadingCoeff P)
+    (hQ : ∀ M, (Q M).Splits ∧ (Q M).natDegree = P.natDegree ∧
+      (Q M).leadingCoeff = P.leadingCoeff)
+    (hc : ∀ i, Filter.Tendsto (fun M ↦ (Q M).coeff i) Filter.atTop (nhds (P.coeff i))) :
+    P.Splits := by
+  have hl := inv_ne_zero hP.ne'
+  have hmon {R : ℝ[X]} (hR : R.leadingCoeff = P.leadingCoeff) :
+      (C P.leadingCoeff⁻¹ * R).Monic :=
+    monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [hR, inv_mul_cancel₀ hP.ne'])
+  have := (splits_of_monic_of_coeff_tendsto (hmon rfl)
+    (g := fun M ↦ C P.leadingCoeff⁻¹ * Q M) (fun M ↦ hmon (hQ M).2.2)
+    (fun M ↦ by rw [natDegree_C_mul hl, natDegree_C_mul hl, (hQ M).2.1])
+    (fun M ↦ (hQ M).1.C_mul _)
+    fun i ↦ by simpa only [coeff_C_mul] using tendsto_const_nhds.mul (hc i)).C_mul P.leadingCoeff
+  rwa [← mul_assoc, ← C_mul, mul_inv_cancel₀ hP.ne', C_1, one_mul] at this
+
 /-- The mixed adjacent Euler output is real-rooted for every positive mixing
 parameter.  Multiple and common roots are handled by the coefficientwise
 closure of the nonnegative simple regularizations `p + eps * p'`; no
@@ -643,102 +643,27 @@ theorem mixedEulerStep_splits
     (hfdeg : f.natDegree ≤ n + 1) :
     (eulerInsertionStep 0 (n + 1) f +
       C lam * eulerInsertionStep 1 n g).Splits := by
-  let P : ℝ[X] := eulerInsertionStep 0 (n + 1) f +
-    C lam * eulerInsertionStep 1 n g
-  obtain ⟨_hP_nonneg, hP_deg, hP_lead, hP_pos⟩ :=
+  obtain ⟨-, hP_deg, hP_lead, hP_pos⟩ :=
     mixedEulerStep_nonneg_degree_leading hlam hf hg hf_pos hg_pos hdeg hfdeg
-  let delta : ℕ → ℝ := fun M ↦ ((M : ℝ) + 1)⁻¹
-  have hdelta_pos (M : ℕ) : 0 < delta M := by positivity
-  have hdelta : Filter.Tendsto delta Filter.atTop (nhds 0) := by
-    simpa [delta, one_div] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hneg_delta :
-      Filter.Tendsto (fun M ↦ -(delta M)) Filter.atTop (nhds 0) := by
-    simpa using hdelta.neg
-  let fM : ℕ → ℝ[X] := fun M ↦
-    iterateTDeriv (-(delta M)) f.natDegree f
-  let gM : ℕ → ℝ[X] := fun M ↦
-    iterateTDeriv (-(delta M)) f.natDegree g
-  let PM : ℕ → ℝ[X] := fun M ↦
-    eulerInsertionStep 0 (n + 1) (fM M) +
-      C lam * eulerInsertionStep 1 n (gM M)
-  have hfM_nonneg (M : ℕ) : HasNonnegCoeffs (fM M) := by
-    exact hf.iterateTDeriv_neg (hdelta_pos M).le f.natDegree
-  have hgM_nonneg (M : ℕ) : HasNonnegCoeffs (gM M) := by
-    exact hg.iterateTDeriv_neg (hdelta_pos M).le f.natDegree
-  have hfM_pos (M : ℕ) : HasPosLeadingCoeff (fM M) := by
-    simpa [fM] using hf_pos
-  have hgM_pos (M : ℕ) : HasPosLeadingCoeff (gM M) := by
-    simpa [gM] using hg_pos
-  have hdegM (M : ℕ) : (gM M).natDegree + 1 = (fM M).natDegree := by
-    simpa [fM, gM] using hdeg
-  have hfdegM (M : ℕ) : (fM M).natDegree ≤ n + 1 := by
-    simpa [fM] using hfdeg
-  have hPM_data (M : ℕ) :
-      HasNonnegCoeffs (PM M) ∧
-        (PM M).natDegree = (fM M).natDegree + 1 ∧
-        (PM M).leadingCoeff =
-          ((n : ℝ) + 2 - (fM M).natDegree) * (fM M).leadingCoeff ∧
-        HasPosLeadingCoeff (PM M) := by
-    dsimp [PM]
-    exact mixedEulerStep_nonneg_degree_leading hlam
-      (hfM_nonneg M) (hgM_nonneg M) (hfM_pos M) (hgM_pos M)
-      (hdegM M) (hfdegM M)
-  have hPM_splits (M : ℕ) : (PM M).Splits := by
-    obtain ⟨hStrictInterlM, hnoM⟩ :=
-      regularized_strictInterl_no_common hgf hf_pos hg_pos hdeg (hdelta_pos M)
-    have hmixed := mixedEulerStep_strictInterl_of_no_common hlam hStrictInterlM
-      (hfM_nonneg M) (hgM_nonneg M) (hfM_pos M) (hgM_pos M)
-      (hdegM M) (hfdegM M) hnoM
-    exact hmixed.2.1.2
-  have hPM_deg (M : ℕ) : (PM M).natDegree = P.natDegree := by
-    rw [(hPM_data M).2.1, hP_deg]
-    simp [fM]
-  have hPM_lead (M : ℕ) : (PM M).leadingCoeff = P.leadingCoeff := by
-    rw [(hPM_data M).2.2.1, hP_lead]
-    simp [fM]
-  have hPM_coeff (i : ℕ) :
-      Filter.Tendsto (fun M ↦ (PM M).coeff i) Filter.atTop
-        (nhds (P.coeff i)) := by
-    have hf_tendsto := tendsto_coeff_eulerInsertionStep_iterateTDeriv
-      0 (n + 1) f.natDegree i f hneg_delta
-    have hg_tendsto := tendsto_coeff_eulerInsertionStep_iterateTDeriv
-      1 n f.natDegree i g hneg_delta
-    dsimp [PM, P, fM, gM]
-    simpa only [coeff_add, coeff_C_mul] using
-      hf_tendsto.add (tendsto_const_nhds.mul hg_tendsto)
-  let pMonic : ℝ[X] := C P.leadingCoeff⁻¹ * P
-  let pMonicM : ℕ → ℝ[X] := fun M ↦ C P.leadingCoeff⁻¹ * PM M
-  have hPlead_ne : P.leadingCoeff ≠ 0 := hP_pos.ne'
-  have hpMonic : pMonic.Monic := by
-    dsimp [pMonic]
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp [hPlead_ne]
-  have hpMonicM (M : ℕ) : (pMonicM M).Monic := by
-    dsimp [pMonicM]
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [hPM_lead]
-    simp [hPlead_ne]
-  have hpMonicM_deg (M : ℕ) : (pMonicM M).natDegree = pMonic.natDegree := by
-    dsimp [pMonicM, pMonic]
-    rw [natDegree_C_mul (inv_ne_zero hPlead_ne),
-      natDegree_C_mul (inv_ne_zero hPlead_ne), hPM_deg]
-  have hpMonicM_splits (M : ℕ) : (pMonicM M).Splits :=
-    (hPM_splits M).C_mul P.leadingCoeff⁻¹
-  have hpMonicM_coeff (i : ℕ) :
-      Filter.Tendsto (fun M ↦ (pMonicM M).coeff i) Filter.atTop
-        (nhds (pMonic.coeff i)) := by
-    dsimp [pMonicM, pMonic]
-    simp only [coeff_C_mul]
-    exact tendsto_const_nhds.mul (hPM_coeff i)
-  have hpMonic_splits : pMonic.Splits :=
-    splits_of_monic_of_coeff_tendsto hpMonic hpMonicM hpMonicM_deg
-      hpMonicM_splits hpMonicM_coeff
-  have hscaled := hpMonic_splits.C_mul P.leadingCoeff
-  rw [show C P.leadingCoeff * pMonic = P by
-    dsimp [pMonic]
-    rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hPlead_ne, C_1, one_mul]] at hscaled
-  exact hscaled
+  have hδ (M : ℕ) : 0 < ((M : ℝ) + 1)⁻¹ := by positivity
+  have hlim : Filter.Tendsto (fun M : ℕ ↦ -((M : ℝ) + 1)⁻¹) Filter.atTop (nhds 0) := by
+    simpa [one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg
+  refine mixedEulerStep_splits_of_tendsto (Q := fun M ↦
+    eulerInsertionStep 0 (n + 1) (iterateTDeriv (-((M : ℝ) + 1)⁻¹) f.natDegree f) +
+      C lam * eulerInsertionStep 1 n (iterateTDeriv (-((M : ℝ) + 1)⁻¹) f.natDegree g))
+    hP_pos (fun M ↦ ?_) fun i ↦ ?_
+  · obtain ⟨hI, hno⟩ := regularized_strictInterl_no_common hgf hf_pos hg_pos hdeg (hδ M)
+    have h1 := hf.iterateTDeriv_neg (hδ M).le f.natDegree
+    have h2 := hg.iterateTDeriv_neg (hδ M).le f.natDegree
+    obtain ⟨-, hd, hl, -⟩ := mixedEulerStep_nonneg_degree_leading (n := n) hlam h1 h2
+      (by simpa using hf_pos) (by simpa using hg_pos) (by simpa using hdeg) (by simpa using hfdeg)
+    exact ⟨(mixedEulerStep_strictInterl_of_no_common (n := n) hlam hI h1 h2
+      (by simpa using hf_pos) (by simpa using hg_pos) (by simpa using hdeg)
+      (by simpa using hfdeg) hno).2.1.2, by simp [hd, hP_deg], by simp [hl, hP_lead]⟩
+  · simpa only [coeff_add, coeff_C_mul] using
+      (tendsto_coeff_eulerInsertionStep_iterateTDeriv 0 (n + 1) f.natDegree i f hlim).add
+        (tendsto_const_nhds.mul
+          (tendsto_coeff_eulerInsertionStep_iterateTDeriv 1 n f.natDegree i g hlim))
 
 /-- Mixed adjacent Euler compatibility.  This is the common-root-safe form of
 the paper's mixed `T/U` lemma in the exact succ-degree regime used by the

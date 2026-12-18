@@ -106,8 +106,7 @@ theorem not_splits_assocProduct_level_self_of_empty
     apply Multiset.eq_zero_of_forall_notMem
     intro x hx
     have := hloc.mem_of_mem_roots hx
-    rw [hW] at this
-    exact this
+    rwa [hW] at this
   have hd := natDegree_derivProduct hw hA (assocCoeff_zero _ _)
     (assocCoeff_nonneg ha.le hA) (level_ne_zero hg r) (level_ne_zero hg r)
   have hc := hs.natDegree_eq_card_roots

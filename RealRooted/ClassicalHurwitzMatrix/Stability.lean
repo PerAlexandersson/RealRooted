@@ -81,8 +81,7 @@ def IsStrictlyHurwitzStable (p : ℝ[X]) : Prop :=
 namespace IsStrictlyHurwitzStable
 
 theorem ne_zero {p : ℝ[X]} (hp : IsStrictlyHurwitzStable p) : p ≠ 0 := by
-  intro hp0
-  exact IsOpenLeftHalfPlaneStable.ne_zero hp (by simp [hp0])
+  exact fun hp0 => IsOpenLeftHalfPlaneStable.ne_zero hp (by simp [hp0])
 
 /-- A strictly Hurwitz-stable polynomial has nonzero constant coefficient. -/
 theorem coeff_zero_ne {p : ℝ[X]} (hp : IsStrictlyHurwitzStable p) :
@@ -126,8 +125,7 @@ theorem C (c : ℝ) : IsStrictlyHurwitzStable (C c) ↔ c ≠ 0 := by
   simp [IsStrictlyHurwitzStable, complexify]
 
 theorem not_X : ¬ IsStrictlyHurwitzStable (X : ℝ[X]) := by
-  intro h
-  exact h.coeff_zero_ne (by simp)
+  exact fun h => h.coeff_zero_ne (by simp)
 
 /-- The monic linear base case fixes the sign direction for strict Hurwitz
 stability. -/
@@ -135,12 +133,10 @@ theorem X_add_C (a : ℝ) :
     IsStrictlyHurwitzStable (X + Polynomial.C a) ↔ 0 < a := by
   constructor
   · intro h
-    have hroot : (complexify (X + Polynomial.C a)).eval (-(a : ℂ)) = 0 := by
-      simp [complexify]
+    have hroot : (complexify (X + Polynomial.C a)).eval (-(a : ℂ)) = 0 := by simp [complexify]
     simpa using h (-(a : ℂ)) hroot
   · intro ha z hroot
-    have hz : z + (a : ℂ) = 0 := by
-      simpa [complexify] using hroot
+    have hz : z + (a : ℂ) = 0 := by simpa [complexify] using hroot
     rw [eq_neg_of_add_eq_zero_left hz]
     simpa using ha
 

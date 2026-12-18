@@ -154,8 +154,7 @@ theorem farPoint_norm {d : ℝ} (h₀ : 0 < d) (h₁ : d < 1) :
     ‖farPoint d‖ = (radius d)⁻¹ := by
   have h := farPoint_normSq h₀ h₁
   rw [Complex.normSq_eq_norm_sq] at h
-  have hval : (radius d)⁻¹ ^ 2 = 1 + 2 * d := by
-    rw [radius, inv_inv, Real.sq_sqrt (by linarith)]
+  have hval : (radius d)⁻¹ ^ 2 = 1 + 2 * d := by rw [radius, inv_inv, Real.sq_sqrt (by linarith)]
   rw [← hval] at h
   have hr := inv_pos.mpr (radius_pos h₀.le)
   have hn : 0 ≤ ‖farPoint d‖ := norm_nonneg _
@@ -179,8 +178,7 @@ theorem quartic_factor {d : ℝ} (h₀ : 0 < d) (h₁ : d < 1) (x : ℂ) :
     quartic (scale d) x =
       (x - nearPoint d) * (x - conj (nearPoint d)) *
         ((x - farPoint d) * (x - conj (farPoint d))) := by
-  have h : ((radius d : ℂ) ^ 2) * (1 + 2 * (d : ℂ)) = 1 := by
-    exact_mod_cast radius_relation h₀.le
+  have h : ((radius d : ℂ) ^ 2) * (1 + 2 * (d : ℂ)) = 1 := by exact_mod_cast radius_relation h₀.le
   rw [conjugate_quadratic, conjugate_quadratic, nearPoint_normSq h₀ h₁, farPoint_normSq h₀ h₁]
   change quartic (scale d) x =
     (x ^ 2 - 2 * ((radius d * d : ℝ) : ℂ) * x + ((radius d ^ 2 : ℝ) : ℂ)) *
@@ -295,13 +293,11 @@ theorem far_conjugate_bound {d : ℝ} (h₀ : 0 < d) (h₁ : d < 1) :
   apply (div_le_one (by positivity)).mpr
   have him : (farPoint d).im ^ 2 = 1 + 2 * d - (radius d * d) ^ 2 :=
     Real.sq_sqrt (far_radicand_pos h₀ h₁).le
-  have hn : ‖farPoint d‖ ^ 2 = 1 + 2 * d := by
-    rw [Complex.sq_norm, farPoint_normSq h₀ h₁]
+  have hn : ‖farPoint d‖ ^ 2 = 1 + 2 * d := by rw [Complex.sq_norm, farPoint_normSq h₀ h₁]
   have ha : radius d ^ 2 * d ^ 2 ≤ d ^ 2 :=
     mul_le_of_le_one_left (sq_nonneg d) (radius_sq_lt_one h₀).le
   have hd : d ^ 2 ≤ d := by nlinarith [mul_nonneg h₀.le (sub_nonneg.mpr h₁.le)]
-  have hsq : ‖farPoint d‖ ^ 2 ≤ (2 * (farPoint d).im) ^ 2 := by
-    nlinarith
+  have hsq : ‖farPoint d‖ ^ 2 ≤ (2 * (farPoint d).im) ^ 2 := by nlinarith
   exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
 
 private theorem norm_one_sub_near_sq {d : ℝ} (h₀ : 0 < d) (h₁ : d < 1) :

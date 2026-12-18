@@ -42,8 +42,7 @@ theorem coeff_coordinateDiagonalOperator {σ : Type*} (gamma : ℕ → ℝ) (q :
     _root_.MvPolynomial.coeff_sum]
   by_cases hm : m ∈ p.support
   · simp [hm, _root_.MvPolynomial.coeff_monomial]
-  · have hcoeff : p.coeff m = 0 := by
-      exact Finsupp.notMem_support_iff.mp hm
+  · have hcoeff : p.coeff m = 0 := by exact Finsupp.notMem_support_iff.mp hm
     simp [hm, hcoeff, _root_.MvPolynomial.coeff_monomial]
 
 /-- The coordinate diagonal action on a monomial. -/
@@ -201,8 +200,7 @@ theorem algebraicSymbol_coordinateDiagonalOperatorDegreeBox
     sum_coordinateSymbolFactor_eq_coordinateJensenSymbol d gamma q κ hκ, mul_comm]
   congr 1
   apply Finset.prod_congr rfl
-  intro i hi
-  exact sum_coordinateSymbolFactor_eq_add_pow gamma q κ i (Finset.ne_of_mem_erase hi)
+  exact fun i hi => sum_coordinateSymbolFactor_eq_add_pow gamma q κ i (Finset.ne_of_mem_erase hi)
 
 /-- The padded Jensen symbol is a renamed complexified homogenization. -/
 theorem coordinateJensenSymbol_eq_rename_complexifyMv_homogenize

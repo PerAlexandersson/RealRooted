@@ -49,8 +49,7 @@ private theorem wordDescentRows_data (m : ℕ) : HaglundZhang.RowData (wordDesce
     obtain ⟨j, _, rfl⟩ := hp
     exact Or.inl rfl
   · intro i j hij
-    rw [get_wordDescentRows_fst, get_wordDescentRows_fst]
-    exact hij
+    rwa [get_wordDescentRows_fst, get_wordDescentRows_fst]
   · intro i j _ _ h
     have hi : ((wordDescentRows m).get i).2 = 1 := by
       change ((List.map (fun j => (j, 1)) (List.range m)).get
@@ -61,8 +60,7 @@ private theorem wordDescentRows_data (m : ℕ) : HaglundZhang.RowData (wordDesce
         ⟨j.1, by simpa [wordDescentRows] using j.2⟩).2 = 1
       simp
     rw [hi] at h
-    rw [hj]
-    exact h
+    rwa [hj]
 
 /-- Last-letter-refined descent enumerators for nonempty words on an alphabet
 of size `m`, with terminal letters in reverse order. -/

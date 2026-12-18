@@ -67,13 +67,11 @@ private theorem strictInterl_monomial_mul_of_natDegree_eq_zero
     (hbound : (X ^ (m + 1) * p).natDegree ≤ D) :
     StrictInterl (T (X ^ m * p)) (T (X ^ (m + 1) * p)) := by
   let c : ℝ := p.coeff 0
-  have hpC : p = C c := by
-    simpa [c] using Polynomial.eq_C_of_natDegree_eq_zero hpdeg
+  have hpC : p = C c := by simpa [c] using Polynomial.eq_C_of_natDegree_eq_zero hpdeg
   have hcpos : 0 < c := by
     have hp_pos := hp.hasNonnegCoeffs.pos_leadingCoeff hp0
     change 0 < p.leadingCoeff at hp_pos
-    rw [leadingCoeff, hpdeg] at hp_pos
-    exact hp_pos
+    rwa [leadingCoeff, hpdeg] at hp_pos
   have hmD : m + 1 ≤ D := by
     rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hp0, natDegree_pow,
       natDegree_X, hpdeg] at hbound
@@ -317,10 +315,8 @@ theorem preservesPFKreinInterlacingOnDegree_of_linearFactor
     have hu_nonpos : u ≤ 0 :=
       hg.roots_nonpos u ((mem_roots hg0).mpr hu_root)
     have hfactor_deg : ((X + C (-u)) * q).natDegree ≤ D := by
-      have hlin : (X + C (-u) : ℝ[X]) = X - C u := by
-        simp [sub_eq_add_neg]
-      rw [hlin, ← hfactor]
-      exact hgdeg
+      have hlin : (X + C (-u) : ℝ[X]) = X - C u := by simp [sub_eq_add_neg]
+      rwa [hlin, ← hfactor]
     rw [hfactor]
     simpa [sub_eq_add_neg] using
       hTfactor hqpf hq0 (neg_nonneg.mpr hu_nonpos) hfactor_deg

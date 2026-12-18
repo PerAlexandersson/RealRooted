@@ -92,8 +92,7 @@ theorem abs_le_coefficientMagnitudeBound_of_mem_realRootedLevels
   have hb := norm_eval_le_coefficientMagnitudeBound (φ.map Complex.ofRealHom)
     (z := (t : ℂ)) (by simpa only [Complex.norm_real, Real.norm_eq_abs] using hts)
   change ‖(φ.map Complex.ofRealHom).eval (Complex.ofRealHom t)‖ ≤ _ at hb
-  rw [eval_map_apply, Complex.ofRealHom_eq_coe, hvalue, Complex.norm_real, Real.norm_eq_abs] at hb
-  exact hb
+  rwa [eval_map_apply, Complex.ofRealHom_eq_coe, hvalue, Complex.norm_real, Real.norm_eq_abs] at hb
 
 /-- Every level beyond the code's critical-value bound has a nonreal preimage,
 including real levels outside the bounded interval of real-rooted levels. -/

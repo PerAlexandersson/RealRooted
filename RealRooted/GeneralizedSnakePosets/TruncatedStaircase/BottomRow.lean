@@ -235,8 +235,7 @@ theorem nonNestingPlacementsWithoutBottomRow_eq_nonNestingPlacements
   ext P
   rw [mem_nonNestingPlacementsWithoutBottomRow, mem_nonNestingPlacements]
   constructor
-  · intro h
-    exact truncatedStaircase_isNonNestingPlacement_of_succ_of_no_bottom h.1 h.2
+  · exact fun h => truncatedStaircase_isNonNestingPlacement_of_succ_of_no_bottom h.1 h.2
   · intro hP
     refine ⟨truncatedStaircase_isNonNestingPlacement_succ hP, ?_⟩
     intro c hc

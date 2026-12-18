@@ -210,8 +210,7 @@ private lemma bord_dodgson_5 (a : ℕ → ℝ) (m n : ℕ) :
     tc_eq
   rw [f1, f2, f3, f4, f5, det_mul_column, det_mapC, det_mapC, det_mapC, det_rot, det_rot,
     det_rot] at h
-  have hp : (∏ i : Fin (n + 1), if i = Fin.last n then (X : ℝ[X]) else 1) = X := by
-    simp
+  have hp : (∏ i : Fin (n + 1), if i = Fin.last n then (X : ℝ[X]) else 1) = X := by simp
   rw [hp, ← A_eq, ← A_eq, ← A_eq] at h
   have hs : ((-1 : ℝ[X]) ^ n) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
   linear_combination (-(-1 : ℝ[X]) ^ n) * h - ((bord a m (n + 1)).det * C (A a n (m + 1)) -
@@ -300,11 +299,9 @@ theorem A_eq_swap_of_inverse {a b : ℕ → ℝ} (h0 : a 0 = 1)
   set t : Finset (Fin N) := Finset.univ.image (fun i : Fin m => (⟨i, by lia⟩ : Fin N))
     with htdef
   have inj_s : Function.Injective (fun i : Fin m => (⟨n + i, by lia⟩ : Fin N)) := by
-    intro i j h
-    exact Fin.ext <| by simpa using congrArg Fin.val h
+    exact fun i j h => Fin.ext <| by simpa using congrArg Fin.val h
   have inj_t : Function.Injective (fun i : Fin m => (⟨i, by lia⟩ : Fin N)) := by
-    intro i j h
-    exact Fin.ext (congrArg (fun x : Fin N => x.val) h)
+    exact fun i j h => Fin.ext (congrArg (fun x : Fin N => x.val) h)
   have hs : s.card = m := by rw [hsdef, Finset.card_image_of_injective _ inj_s]; simp
   have ht : t.card = m := by rw [htdef, Finset.card_image_of_injective _ inj_t]; simp
   have es : ⇑(s.orderEmbOfFin hs) = fun i : Fin m => (⟨n + i, by lia⟩ : Fin N) :=
@@ -482,8 +479,7 @@ private lemma coeff1_S_zero_shift {a : ℕ → ℝ} (h0 : a 0 = 1)
     have h5 := congrArg (fun p => p.coeff 1) (S_succ_eq hA 0 (n + 1))
     have h6 := congrArg (fun p => p.coeff 1) (S_succ_shift_sub_eq hA 0 n)
     simp only [coeff_add, coeff_sub, coeff_neg, coeff_CXmul_succ, coeff_S_zero hA] at h5 h6
-    have hrg : rr a 0 (n + 1) = gam a 0 n := by
-      simp only [rr, gam, A_shift_zero h0]
+    have hrg : rr a 0 (n + 1) = gam a 0 n := by simp only [rr, gam, A_shift_zero h0]
     rw [h5, hrg]
     linarith
 

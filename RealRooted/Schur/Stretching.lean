@@ -22,8 +22,7 @@ def repeatColumns {n : ℕ} (h : Fin n → ℕ) (m : ℕ) : Fin (n * m) → ℕ 
 /-- Repetition respects the ordering of columns. -/
 theorem unstretchColumn_monotone {n : ℕ} (m : ℕ) :
     Monotone (unstretchColumn (n := n) m) := by
-  intro i j hij
-  exact Nat.div_le_div_right hij
+  exact fun i j hij => Nat.div_le_div_right hij
 
 /-- A horizontally stretched partition still has weakly decreasing column heights. -/
 theorem repeatColumns_antitone {n : ℕ} {h : Fin n → ℕ} (hh : Antitone h) (m : ℕ) :

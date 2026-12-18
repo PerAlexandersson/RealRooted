@@ -98,8 +98,7 @@ def NoCommonRoot (p q : K[X]) : Prop :=
 
 theorem NoCommonRoot.symm {p q : K[X]} (h : NoCommonRoot p q) :
     NoCommonRoot q p := by
-  intro x hx
-  exact h x hx.symm
+  exact fun x hx => h x hx.symm
 
 theorem noCommonRoot_zero_right_iff {p : K[X]} :
     NoCommonRoot p 0 ↔ ∀ x : K, ¬ p.IsRoot x := by
@@ -113,8 +112,7 @@ theorem NoCommonRoot.next {p q : K[X]} (h : NoCommonRoot p q) :
   refine ⟨?_, hx.1⟩
   rw [IsRoot, ← EuclideanDomain.div_add_mod p q, eval_add, eval_mul]
   have hqeval : q.eval x = 0 := by simpa [IsRoot] using hx.1
-  have hmodeval : (p % q).eval x = 0 := by
-    simpa [IsRoot] using hx.2
+  have hmodeval : (p % q).eval x = 0 := by simpa [IsRoot] using hx.2
   simp [hqeval, hmodeval]
 
 /-- Structural signed-remainder identities for every three consecutive
@@ -145,8 +143,7 @@ theorem isSignedRemainderChain_signedRemainderSequence (p q : K[X]) :
         IsSignedRemainderChain (q :: -(p % q) :: t)
       refine ⟨⟨p / q, div_mul_sub_neg_mod p q⟩, ?_⟩
       have hrec := isSignedRemainderChain_signedRemainderSequence q (-(p % q))
-      rw [htail, ht] at hrec
-      exact hrec
+      rwa [htail, ht] at hrec
 termination_by q.degree
 decreasing_by
   simpa only [degree_neg] using degree_mod_lt p hq
@@ -266,8 +263,7 @@ theorem eval_getLast_signedRemainderSequence_ne_zero {p q : K[X]}
   by_cases hq : q = 0
   · subst q
     simp only [signedRemainderSequence_zero_right, List.getLast_singleton]
-    intro hp
-    exact h x ⟨by simpa [IsRoot] using hp, by simp⟩
+    exact fun hp => h x ⟨by simpa [IsRoot] using hp, by simp⟩
   · have hnext : NoCommonRoot q (-(p % q)) := h.next
     simpa [signedRemainderSequence_ne_zero_right p hq] using
       eval_getLast_signedRemainderSequence_ne_zero hnext x

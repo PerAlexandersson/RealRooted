@@ -54,10 +54,8 @@ theorem descents_eq_card {m : ℕ} (σ : Equiv.Perm (Fin (m + 1))) :
   unfold Equiv.Perm.descentCount
   symm
   apply Finset.card_bij (fun (i : Fin m) _ ↦ i.val)
-  · intro i hi
-    exact Equiv.Perm.mem_descentSet.mpr ⟨i, rfl, (Finset.mem_filter.mp hi).2⟩
-  · intro i hi j hj hij
-    exact Fin.ext hij
+  · exact fun i hi => Equiv.Perm.mem_descentSet.mpr ⟨i, rfl, (Finset.mem_filter.mp hi).2⟩
+  · exact fun i hi j hj hij => Fin.ext hij
   · intro i hi
     obtain ⟨j, rfl, hj⟩ := Equiv.Perm.mem_descentSet.mp hi
     exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩, rfl⟩
@@ -201,9 +199,7 @@ theorem standardize_stable (w : Fin n → Fin q) : Stable (standardize w) (color
 theorem stable_unique (w : Fin n → Fin q) (σ : Equiv.Perm (Fin n))
     (h : Stable σ (w ∘ σ)) : σ = standardize w := by
   let e := σ.trans (seat w)
-  have he : StrictMono e := by
-    intro a b ab
-    exact h ab
+  have he : StrictMono e := by exact fun a b ab => h ab
   let o := he.orderIsoOfRightInverse e e.symm e.apply_symm_apply
   have same : o = sorted w := Subsingleton.elim _ _
   apply Equiv.ext
@@ -583,8 +579,7 @@ private def periodFiberEquiv {n : ℕ} (hn : 0 < n) (q : ℕ) (d : n.divisors) :
   let assemble (u : PrimitiveWord d.val q) : {w : Word n q // periodDivisor hn w = d} :=
     ⟨repeatWord n hd u.val, Subtype.ext ((period_repeatWord hn hd dvd u.val).trans u.property.2)⟩
   refine (Equiv.ofBijective assemble ⟨?_, ?_⟩).symm
-  · intro u v h
-    exact Subtype.ext (repeatWord_injective hd hle (congrArg Subtype.val h))
+  · exact fun u v h => Subtype.ext (repeatWord_injective hd hle (congrArg Subtype.val h))
   · intro w
     have exact_period : period w.val = d.val := congrArg Subtype.val w.property
     let u : Word d.val q := fun i ↦ w.val (i.castLE hle)

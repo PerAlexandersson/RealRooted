@@ -1,5 +1,104 @@
 {
   "entries": {
+    "Abdelli2026EulerianInterlacing": {
+      "bibtex": "@misc{Abdelli2026EulerianInterlacing,\n  author = {Khaled Abdelli},\n  title = {A Master Triangular Strict Interlacing Theorem for {E}ulerian-Type Polynomials},\n  year = {2026},\n  date = {2026-12-16},\n  howpublished = {Zenodo},\n  doi = {10.5281/zenodo.25305644},\n  url = {https://doi.org/10.5281/zenodo.25305644}\n}\n",
+      "csl": {
+        "DOI": "10.5281/zenodo.25305644",
+        "URL": "https://doi.org/10.5281/zenodo.25305644",
+        "author": [
+          {
+            "family": "Abdelli",
+            "given": "Khaled"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              16
+            ]
+          ]
+        },
+        "title": "A master triangular strict interlacing theorem for Eulerian-type polynomials",
+        "type": ""
+      },
+      "label": "Abd26"
+    },
+    "Abdelli2026MonotoneHurwitz": {
+      "bibtex": "@misc{Abdelli2026MonotoneHurwitz,\n  author = {Khaled Abdelli},\n  title = {Real-Rootedness and Strict Interlacing of Genus-0 Two-Point Deformed Monotone {H}urwitz Numbers},\n  year = {2026},\n  date = {2026-12-13},\n  howpublished = {Zenodo},\n  doi = {10.5281/zenodo.25156047},\n  url = {https://doi.org/10.5281/zenodo.25156047}\n}\n",
+      "csl": {
+        "DOI": "10.5281/zenodo.25156047",
+        "URL": "https://doi.org/10.5281/zenodo.25156047",
+        "author": [
+          {
+            "family": "Abdelli",
+            "given": "Khaled"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              13
+            ]
+          ]
+        },
+        "title": "Real-rootedness and strict interlacing of genus-0 two-point deformed monotone Hurwitz numbers",
+        "type": ""
+      },
+      "label": "Abd26"
+    },
+    "Abdelli2026MonotoneHurwitzGeneralGenus": {
+      "bibtex": "@misc{Abdelli2026MonotoneHurwitzGeneralGenus,\n  author = {Khaled Abdelli},\n  title = {General-Genus One-Point Monotone {H}urwitz Polynomials: Structural Theorems, Obstructions, and an Unconditional Proof for Genus $3$},\n  year = {2026},\n  date = {2026-12-16},\n  howpublished = {Zenodo},\n  doi = {10.5281/zenodo.25305652},\n  url = {https://doi.org/10.5281/zenodo.25305652}\n}\n",
+      "csl": {
+        "DOI": "10.5281/zenodo.25305652",
+        "URL": "https://doi.org/10.5281/zenodo.25305652",
+        "author": [
+          {
+            "family": "Abdelli",
+            "given": "Khaled"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12,
+              16
+            ]
+          ]
+        },
+        "title": "General-genus one-point monotone Hurwitz polynomials: structural theorems, obstructions, and an unconditional proof for genus 3",
+        "type": ""
+      },
+      "label": "Abd26"
+    },
+    "Abdelli2026MonotoneHurwitzGenusTwo": {
+      "bibtex": "@misc{Abdelli2026MonotoneHurwitzGenusTwo,\n  author = {Khaled Abdelli},\n  title = {Real-Rootedness and Strict Interlacing for Genus $2$ One-Point Deformed Monotone {H}urwitz Numbers},\n  year = {2026},\n  howpublished = {Zenodo},\n  doi = {10.5281/zenodo.25165037},\n  url = {https://doi.org/10.5281/zenodo.25165037}\n}\n",
+      "csl": {
+        "DOI": "10.5281/zenodo.25165037",
+        "URL": "https://doi.org/10.5281/zenodo.25165037",
+        "author": [
+          {
+            "family": "Abdelli",
+            "given": "Khaled"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              12
+            ]
+          ]
+        },
+        "title": "Real-rootedness and strict interlacing for genus 2 one-point deformed monotone Hurwitz numbers",
+        "type": ""
+      },
+      "label": "Abd26"
+    },
     "AissenSchoenbergWhitney1952": {
       "bibtex": "@article{AissenSchoenbergWhitney1952,\n  author = {Aissen, Michael and Schoenberg, I. J. and Whitney, A. M.},\n  title = {On the generating functions of totally positive sequences {I}},\n  year = {1952},\n  journal = {Journal d'Analyse Mathématique},\n  volume = {2},\n  number = {1},\n  pages = {93--103},\n  doi = {10.1007/BF02786970},\n  url = {https://doi.org/10.1007/BF02786970}\n}\n",
       "csl": {
@@ -426,7 +525,7 @@
       "label": "BDLP96"
     },
     "BarilHarrisHarryMcClintonRamirez2025": {
-      "bibtex": "@article{BarilHarrisHarryMcClintonRamirez2025,\n  author = {Baril, Jean-Luc and Harris, Pamela E. and Harry, Kimberly J. and McClinton, Matt and Ram{\\'i}rez, Jos{\\'e} L.},\n  title = {Enumerating runs, valleys, and peaks in {C}atalan words},\n  year = {2025},\n  journal = {The Art of Discrete and Applied Mathematics},\n  volume = {8},\n  number = {2},\n  pages = {P2.07},\n  publisher = {University of Primorska Press},\n  doi = {10.26493/2590-9770.1794.fc5},\n  eprint = {2404.05672},\n  issn = {2590-9770}\n}\n",
+      "bibtex": "@article{BarilHarrisHarryMcClintonRamirez2025,\n  author = {Baril, Jean-Luc and Harris, Pamela E. and Harry, Kimberly J. and McClinton, Matt and Ramírez, José L.},\n  title = {Enumerating runs, valleys, and peaks in {C}atalan words},\n  year = {2025},\n  journal = {The Art of Discrete and Applied Mathematics},\n  volume = {8},\n  number = {2},\n  pages = {P2.07},\n  publisher = {University of Primorska Press},\n  doi = {10.26493/2590-9770.1794.fc5},\n  eprint = {2404.05672},\n  issn = {2590-9770}\n}\n",
       "csl": {
         "DOI": "10.26493/2590-9770.1794.fc5",
         "URL": "https://arxiv.org/abs/2404.05672",
@@ -555,7 +654,7 @@
       "label": "BH17"
     },
     "Bona2009": {
-      "bibtex": "@article{Bona2009,\n  doi = {10.1137/070702254},\n  url = {https://doi.org/10.1137/070702254},\n  year = {2009},\n  month = jan,\n  publisher = {Society for Industrial \\& Applied Mathematics ({SIAM})},\n  volume = {23},\n  number = {1},\n  pages = {401--406},\n  author = {Mikl{\\'{o}}s B{\\'{o}}na},\n  title = {Real Zeros and Normal Distribution for Statistics on {S}tirling Permutations Defined by {G}essel and {S}tanley},\n  journal = {{SIAM} Journal on Discrete Mathematics}\n}\n",
+      "bibtex": "@article{Bona2009,\n  doi = {10.1137/070702254},\n  url = {https://doi.org/10.1137/070702254},\n  year = {2009},\n  month = jan,\n  publisher = {Society for Industrial \\& Applied Mathematics ({SIAM})},\n  volume = {23},\n  number = {1},\n  pages = {401--406},\n  author = {Miklós Bóna},\n  title = {Real Zeros and Normal Distribution for Statistics on {S}tirling Permutations Defined by {G}essel and {S}tanley},\n  journal = {{SIAM} Journal on Discrete Mathematics}\n}\n",
       "csl": {
         "DOI": "10.1137/070702254",
         "URL": "https://doi.org/10.1137/070702254",
@@ -583,7 +682,7 @@
       "label": "Bon09"
     },
     "BonaHezo2016": {
-      "bibtex": "@article{BonaHezo2016,\n  doi = {10.1016/j.ejc.2015.07.021},\n  url = {https://doi.org/10.1016/j.ejc.2015.07.021},\n  year = {2016},\n  month = jan,\n  publisher = {Elsevier {BV}},\n  volume = {51},\n  pages = {500--510},\n  author = {Mikl{\\'{o}}s B{\\'{o}}na and Istv{\\'{a}}n Mez{\\H{o}}},\n  title = {Real zeros and partitions without singleton blocks},\n  journal = {European Journal of Combinatorics}\n}\n",
+      "bibtex": "@article{BonaHezo2016,\n  doi = {10.1016/j.ejc.2015.07.021},\n  url = {https://doi.org/10.1016/j.ejc.2015.07.021},\n  year = {2016},\n  month = jan,\n  publisher = {Elsevier {BV}},\n  volume = {51},\n  pages = {500--510},\n  author = {Miklós Bóna and István Mező},\n  title = {Real zeros and partitions without singleton blocks},\n  journal = {European Journal of Combinatorics}\n}\n",
       "csl": {
         "DOI": "10.1016/j.ejc.2015.07.021",
         "URL": "https://doi.org/10.1016/j.ejc.2015.07.021",
@@ -614,7 +713,7 @@
       "label": "BM16"
     },
     "BorceaBranden2008MixedDeterminants": {
-      "bibtex": "@article{BorceaBranden2008MixedDeterminants,\n  doi = {10.1215/00127094-2008-018},\n  url2 = {https://doi.org/10.1215/00127094-2008-018},\n  year = {2008},\n  month = jun,\n  publisher = {Duke University Press},\n  volume = {143},\n  number = {2},\n  pages = {205--223},\n  author = {Julius Borcea and Petter Br{\\\"{a}}nd{\\'{e}}n},\n  title = {Applications of stable polynomials to mixed determinants: {J}ohnson's conjectures, unimodality, and symmetrized {F}ischer products},\n  journal = {Duke Mathematical Journal}\n}\n",
+      "bibtex": "@article{BorceaBranden2008MixedDeterminants,\n  doi = {10.1215/00127094-2008-018},\n  url2 = {https://doi.org/10.1215/00127094-2008-018},\n  year = {2008},\n  month = jun,\n  publisher = {Duke University Press},\n  volume = {143},\n  number = {2},\n  pages = {205--223},\n  author = {Julius Borcea and Petter Brändén},\n  title = {Applications of stable polynomials to mixed determinants: {J}ohnson's conjectures, unimodality, and symmetrized {F}ischer products},\n  journal = {Duke Mathematical Journal}\n}\n",
       "csl": {
         "DOI": "10.1215/00127094-2008-018",
         "author": [
@@ -645,7 +744,7 @@
       "label": "BB08"
     },
     "BorceaBranden2009I": {
-      "bibtex": "@article{BorceaBranden2009I,\n  doi = {10.1007/s00222-009-0189-3},\n  url2 = {https://doi.org/10.1007/s00222-009-0189-3},\n  year = {2009},\n  month = mar,\n  publisher = {Springer Science and Business Media {LLC}},\n  volume = {177},\n  number = {3},\n  pages = {541--569},\n  author = {Julius Borcea and Petter Br{\\\"{a}}nd{\\'{e}}n},\n  title = {The {L}ee--{Y}ang and {P}{\\'{o}}lya--{S}chur programs. {I}. {L}inear operators preserving stability},\n  journal = {Inventiones mathematicae}\n}\n",
+      "bibtex": "@article{BorceaBranden2009I,\n  doi = {10.1007/s00222-009-0189-3},\n  url2 = {https://doi.org/10.1007/s00222-009-0189-3},\n  year = {2009},\n  month = mar,\n  publisher = {Springer Science and Business Media {LLC}},\n  volume = {177},\n  number = {3},\n  pages = {541--569},\n  author = {Julius Borcea and Petter Brändén},\n  title = {The {L}ee--{Y}ang and {P}ólya--{S}chur programs. {I}. {L}inear operators preserving stability},\n  journal = {Inventiones mathematicae}\n}\n",
       "csl": {
         "DOI": "10.1007/s00222-009-0189-3",
         "author": [
@@ -676,7 +775,7 @@
       "label": "BB09"
     },
     "BorceaBranden2009II": {
-      "bibtex": "@article{BorceaBranden2009II,\n\tdoi = {10.1002/cpa.20295},\n\turl2 = {https://doi.org/10.1002%2Fcpa.20295},\n\tyear = 2009,\n\tmonth = {dec},\n\tpublisher = {Wiley},\n\tvolume = {62},\n\tnumber = {12},\n\tpages = {1595--1631},\n\tauthor = {Julius Borcea and Petter Br{\\\"{a}}nd{\\'{e}}n},\n\ttitle = {The {L}ee--{Y}ang and {P}{\\'{o}}lya--{S}chur programs. {II}. Theory of stable polynomials and applications},\n\tjournal = {Communications on Pure and Applied Mathematics}\n}\n",
+      "bibtex": "@article{BorceaBranden2009II,\n\tdoi = {10.1002/cpa.20295},\n\turl2 = {https://doi.org/10.1002%2Fcpa.20295},\n\tyear = 2009,\n\tmonth = {dec},\n\tpublisher = {Wiley},\n\tvolume = {62},\n\tnumber = {12},\n\tpages = {1595--1631},\n\tauthor = {Julius Borcea and Petter Brändén},\n\ttitle = {The {L}ee--{Y}ang and {P}ólya--{S}chur programs. {II}. Theory of stable polynomials and applications},\n\tjournal = {Communications on Pure and Applied Mathematics}\n}\n",
       "csl": {
         "DOI": "10.1002/cpa.20295",
         "author": [
@@ -707,7 +806,7 @@
       "label": "BB09"
     },
     "BorceaBranden2010": {
-      "bibtex": "@article{BorceaBranden2010,\n  eprint = {math/0606360},\n  doi = {10.1112/plms/pdp049},\n  url = {https://doi.org/10.1112/plms/pdp049},\n  year = {2010},\n  month = jul,\n  publisher = {Wiley},\n  volume = {101},\n  number = {1},\n  pages = {73--104},\n  author = {J. Borcea and P. Br{\\\"{a}}nd{\\'{e}}n},\n  title = {Multivariate {P}{\\'{o}}lya--{S}chur classification problems in the {W}eyl algebra},\n  journal = {Proceedings of the London Mathematical Society}\n}\n",
+      "bibtex": "@article{BorceaBranden2010,\n  eprint = {math/0606360},\n  doi = {10.1112/plms/pdp049},\n  url = {https://doi.org/10.1112/plms/pdp049},\n  year = {2010},\n  month = jul,\n  publisher = {Wiley},\n  volume = {101},\n  number = {1},\n  pages = {73--104},\n  author = {J. Borcea and P. Brändén},\n  title = {Multivariate {P}ólya--{S}chur classification problems in the {W}eyl algebra},\n  journal = {Proceedings of the London Mathematical Society}\n}\n",
       "csl": {
         "DOI": "10.1112/plms/pdp049",
         "URL": "https://doi.org/10.1112/plms/pdp049",
@@ -739,7 +838,7 @@
       "label": "BB10"
     },
     "BorceaBrandenLiggett2008": {
-      "bibtex": "@article{BorceaBrandenLiggett2008,\n  title = {Negative dependence and the geometry of polynomials},\n  volume = {22},\n  ISSN = {1088-6834},\n  url = {http://dx.doi.org/10.1090/S0894-0347-08-00618-8},\n  DOI = {10.1090/s0894-0347-08-00618-8},\n  number = {2},\n  journal = {Journal of the American Mathematical Society},\n  publisher = {American Mathematical Society (AMS)},\n  author = {Borcea,  Julius and Br{\\\"{a}}nd{\\'{e}}n,  Petter and Liggett,  Thomas},\n  year = {2008},\n  month = sep,\n  pages = {521–567}\n}\n",
+      "bibtex": "@article{BorceaBrandenLiggett2008,\n  title = {Negative dependence and the geometry of polynomials},\n  volume = {22},\n  ISSN = {1088-6834},\n  url = {http://dx.doi.org/10.1090/S0894-0347-08-00618-8},\n  DOI = {10.1090/s0894-0347-08-00618-8},\n  number = {2},\n  journal = {Journal of the American Mathematical Society},\n  publisher = {American Mathematical Society (AMS)},\n  author = {Borcea,  Julius and Brändén,  Petter and Liggett,  Thomas},\n  year = {2008},\n  month = sep,\n  pages = {521–567}\n}\n",
       "csl": {
         "DOI": "10.1090/s0894-0347-08-00618-8",
         "URL": "http://dx.doi.org/10.1090/S0894-0347-08-00618-8",
@@ -806,7 +905,7 @@
       "label": "BM99"
     },
     "Branden2004operators": {
-      "bibtex": "@article{Branden2004operators,\n  title = {On Operators on Polynomials Preserving Real-Rootedness and the {N}eggers-{S}tanley Conjecture},\n  volume = {20},\n  ISSN = {0925-9899},\n  url2 = {http://dx.doi.org/10.1023/B:JACO.0000047295.93525.df},\n  DOI = {10.1023/b:jaco.0000047295.93525.df},\n  number = {2},\n  journal = {Journal of Algebraic Combinatorics},\n  publisher = {Springer Science and Business Media LLC},\n  author = {Petter Br{\\\"{a}}nd{\\'{e}}n},\n  year = {2004},\n  month = sep,\n  pages = {119–130}\n}\n",
+      "bibtex": "@article{Branden2004operators,\n  title = {On Operators on Polynomials Preserving Real-Rootedness and the {N}eggers-{S}tanley Conjecture},\n  volume = {20},\n  ISSN = {0925-9899},\n  url2 = {http://dx.doi.org/10.1023/B:JACO.0000047295.93525.df},\n  DOI = {10.1023/b:jaco.0000047295.93525.df},\n  number = {2},\n  journal = {Journal of Algebraic Combinatorics},\n  publisher = {Springer Science and Business Media LLC},\n  author = {Petter Brändén},\n  year = {2004},\n  month = sep,\n  pages = {119–130}\n}\n",
       "csl": {
         "DOI": "10.1023/b:jaco.0000047295.93525.df",
         "author": [
@@ -833,7 +932,7 @@
       "label": "Bra04"
     },
     "Branden2006": {
-      "bibtex": "@article{Branden2006,\n  title = {On linear transformations preserving the {P}{\\'{o}}lya frequency property},\n  volume = {358},\n  ISSN = {1088-6850},\n  url = {http://dx.doi.org/10.1090/S0002-9947-06-03856-6},\n  DOI = {10.1090/s0002-9947-06-03856-6},\n  number = {8},\n  journal = {Transactions of the American Mathematical Society},\n  publisher = {American Mathematical Society (AMS)},\n  author = {Br{\\\"a}nd{\\'e}n, Petter},\n  year = {2006},\n  month = feb,\n  pages = {3697--3716}\n}\n",
+      "bibtex": "@article{Branden2006,\n  title = {On linear transformations preserving the {P}ólya frequency property},\n  volume = {358},\n  ISSN = {1088-6850},\n  url = {http://dx.doi.org/10.1090/S0002-9947-06-03856-6},\n  DOI = {10.1090/s0002-9947-06-03856-6},\n  number = {8},\n  journal = {Transactions of the American Mathematical Society},\n  publisher = {American Mathematical Society (AMS)},\n  author = {Brändén, Petter},\n  year = {2006},\n  month = feb,\n  pages = {3697--3716}\n}\n",
       "csl": {
         "DOI": "10.1090/s0002-9947-06-03856-6",
         "URL": "http://dx.doi.org/10.1090/S0002-9947-06-03856-6",
@@ -861,7 +960,7 @@
       "label": "Bra06"
     },
     "Branden2007": {
-      "bibtex": "@article{Branden2007,\n  title={Polynomials with the half-plane property and matroid theory},\n  author={Br{\\\"{a}}nd{\\'{e}}n, Petter},\n  journal={Advances in Mathematics},\n  volume={216},\n  number={1},\n  pages={302--320},\n  year={2007},\n  doi={10.1016/j.aim.2007.05.011},\n  publisher={Elsevier}\n}\n",
+      "bibtex": "@article{Branden2007,\n  title={Polynomials with the half-plane property and matroid theory},\n  author={Brändén, Petter},\n  journal={Advances in Mathematics},\n  volume={216},\n  number={1},\n  pages={302--320},\n  year={2007},\n  doi={10.1016/j.aim.2007.05.011},\n  publisher={Elsevier}\n}\n",
       "csl": {
         "DOI": "10.1016/j.aim.2007.05.011",
         "author": [
@@ -913,7 +1012,7 @@
       "label": "Bra11"
     },
     "Branden2015": {
-      "bibtex": "@incollection{Branden2015,\n  doi = {10.1201/b18255-10},\n  year = {2015},\n  month = mar,\n  publisher = {Chapman and Hall/{CRC}},\n  pages = {437--483},\n  author = {Petter Br{\\\"{a}}nd{\\'{e}}n},\n  title = {Unimodality, Log-Concavity, Real-Rootedness and Beyond},\n  booktitle = {Handbook of Enumerative Combinatorics}\n}\n",
+      "bibtex": "@incollection{Branden2015,\n  doi = {10.1201/b18255-10},\n  year = {2015},\n  month = mar,\n  publisher = {Chapman and Hall/{CRC}},\n  pages = {437--483},\n  author = {Petter Brändén},\n  title = {Unimodality, Log-Concavity, Real-Rootedness and Beyond},\n  booktitle = {Handbook of Enumerative Combinatorics}\n}\n",
       "csl": {
         "DOI": "10.1201/b18255-10",
         "author": [
@@ -938,7 +1037,7 @@
       "label": "Bra15"
     },
     "BrandenFerroniJochemko2024x": {
-      "bibtex": "@article{BrandenFerroniJochemko2024x,\n  author = {Petter Br{\\\"{a}}nd{\\'{e}}n and Luis Ferroni and Katharina Jochemko},\n  title = {Preservation of inequalities under {H}adamard products},\n  year = {2024},\n  eprint = {2408.12386v2},\n  url = {https://arxiv.org/abs/2408.12386v2},\n  journal = {Transactions of the American Mathematical Society},\n  note = {To appear}\n}\n",
+      "bibtex": "@article{BrandenFerroniJochemko2024x,\n  author = {Petter Brändén and Luis Ferroni and Katharina Jochemko},\n  title = {Preservation of inequalities under {H}adamard products},\n  year = {2024},\n  eprint = {2408.12386v2},\n  url = {https://arxiv.org/abs/2408.12386v2},\n  journal = {Transactions of the American Mathematical Society},\n  note = {To appear}\n}\n",
       "csl": {
         "URL": "https://arxiv.org/abs/2408.12386v2",
         "author": [
@@ -969,7 +1068,7 @@
       "label": "BFJ24"
     },
     "BrandenHaglundVisontaiWagner2011": {
-      "bibtex": "@incollection{BrandenHaglundVisontaiWagner2011,\n  doi = {10.1007/978-3-0348-0142-3_5},\n  url2 = {https://doi.org/10.1007/978-3-0348-0142-3_5},\n  year = {2011},\n  publisher = {Springer Basel},\n  pages = {63--78},\n  author = {Petter Br{\\\"{a}}nd{\\'{e}}n and James Haglund and Mirk{\\'{o}} Visontai and David G. Wagner},\n  title = {Proof of the Monotone Column Permanent Conjecture},\n  booktitle = {Notions of Positivity and the Geometry of Polynomials}\n}\n",
+      "bibtex": "@incollection{BrandenHaglundVisontaiWagner2011,\n  doi = {10.1007/978-3-0348-0142-3_5},\n  url2 = {https://doi.org/10.1007/978-3-0348-0142-3_5},\n  year = {2011},\n  publisher = {Springer Basel},\n  pages = {63--78},\n  author = {Petter Brändén and James Haglund and Mirkó Visontai and David G. Wagner},\n  title = {Proof of the Monotone Column Permanent Conjecture},\n  booktitle = {Notions of Positivity and the Geometry of Polynomials}\n}\n",
       "csl": {
         "DOI": "10.1007/978-3-0348-0142-3_5",
         "author": [
@@ -1005,7 +1104,7 @@
       "label": "BHVW11"
     },
     "BrandenHuh2020": {
-      "bibtex": "@article{BrandenHuh2020,\n  title = {Lorentzian polynomials},\n  volume = {192},\n  ISSN = {0003-486X},\n  url = {http://dx.doi.org/10.4007/annals.2020.192.3.4},\n  DOI = {10.4007/annals.2020.192.3.4},\n  number = {3},\n  journal = {Annals of Mathematics},\n  publisher = {Annals of Mathematics},\n  author = {Br{\\\"{a}}nd{\\'{e}}n,  Petter and Huh,  June},\n  year = {2020},\n  month = nov\n}\n",
+      "bibtex": "@article{BrandenHuh2020,\n  title = {Lorentzian polynomials},\n  volume = {192},\n  ISSN = {0003-486X},\n  url = {http://dx.doi.org/10.4007/annals.2020.192.3.4},\n  DOI = {10.4007/annals.2020.192.3.4},\n  number = {3},\n  journal = {Annals of Mathematics},\n  publisher = {Annals of Mathematics},\n  author = {Brändén,  Petter and Huh,  June},\n  year = {2020},\n  month = nov\n}\n",
       "csl": {
         "DOI": "10.4007/annals.2020.192.3.4",
         "URL": "http://dx.doi.org/10.4007/annals.2020.192.3.4",
@@ -1036,7 +1135,7 @@
       "label": "BH20"
     },
     "BrandenJochemko2022": {
-      "bibtex": "@article{BrandenJochemko2022,\n  author = {Petter Br{\\\"a}nd{\\'e}n and Katharina Jochemko},\n  title = {The {E}ulerian transformation},\n  journal = {Transactions of the American Mathematical Society},\n  volume = {375},\n  number = {3},\n  pages = {1917--1931},\n  year = {2022},\n  doi = {10.1090/tran/8539},\n  eprint = {2103.00890},\n  url = {https://arxiv.org/abs/2103.00890}\n}\n",
+      "bibtex": "@article{BrandenJochemko2022,\n  author = {Petter Brändén and Katharina Jochemko},\n  title = {The {E}ulerian transformation},\n  journal = {Transactions of the American Mathematical Society},\n  volume = {375},\n  number = {3},\n  pages = {1917--1931},\n  year = {2022},\n  doi = {10.1090/tran/8539},\n  eprint = {2103.00890},\n  url = {https://arxiv.org/abs/2103.00890}\n}\n",
       "csl": {
         "DOI": "10.1090/tran/8539",
         "URL": "https://arxiv.org/abs/2103.00890",
@@ -1094,7 +1193,7 @@
       "label": "BL24"
     },
     "BrandenSolus2019": {
-      "bibtex": "@article{BrandenSolus2019,\n  title = {Symmetric Decompositions and Real-Rootedness},\n  volume = {2021},\n  ISSN = {1687-0247},\n  url = {http://dx.doi.org/10.1093/imrn/rnz059},\n  DOI = {10.1093/imrn/rnz059},\n  number = {10},\n  journal = {International Mathematics Research Notices},\n  publisher = {Oxford University Press (OUP)},\n  author = {Br\\\"{a}ndén, Petter and Solus, Liam},\n  year = {2019},\n  month = apr,\n  pages = {7764--7798}\n}\n",
+      "bibtex": "@article{BrandenSolus2019,\n  title = {Symmetric Decompositions and Real-Rootedness},\n  volume = {2021},\n  ISSN = {1687-0247},\n  url = {http://dx.doi.org/10.1093/imrn/rnz059},\n  DOI = {10.1093/imrn/rnz059},\n  number = {10},\n  journal = {International Mathematics Research Notices},\n  publisher = {Oxford University Press (OUP)},\n  author = {Brändén, Petter and Solus, Liam},\n  year = {2019},\n  month = apr,\n  pages = {7764--7798}\n}\n",
       "csl": {
         "DOI": "10.1093/imrn/rnz059",
         "URL": "http://dx.doi.org/10.1093/imrn/rnz059",
@@ -1180,7 +1279,7 @@
       "label": "BJ26"
     },
     "Brenti1989": {
-      "bibtex": "@article{Brenti1989,\n    AUTHOR = {Brenti, Francesco},\n     TITLE = {Unimodal, log-concave and {P}{\\'{o}}lya frequency sequences in\n              combinatorics},\n   JOURNAL = {Mem. Amer. Math. Soc.},\n  FJOURNAL = {Memoirs of the American Mathematical Society},\n    VOLUME = {81},\n      YEAR = {1989},\n    NUMBER = {413},\n     PAGES = {viii+106},\n      ISSN = {0065-9266,1947-6221},\n   MRCLASS = {05A15 (05A10 05A20)},\n  MRNUMBER = {963833},\nMRREVIEWER = {Ira\\ Gessel},\n       DOI = {10.1090/memo/0413},\n       URL = {https://doi.org/10.1090/memo/0413},\n}\n",
+      "bibtex": "@article{Brenti1989,\n    AUTHOR = {Brenti, Francesco},\n     TITLE = {Unimodal, log-concave and {P}ólya frequency sequences in\n              combinatorics},\n   JOURNAL = {Mem. Amer. Math. Soc.},\n  FJOURNAL = {Memoirs of the American Mathematical Society},\n    VOLUME = {81},\n      YEAR = {1989},\n    NUMBER = {413},\n     PAGES = {viii+106},\n      ISSN = {0065-9266,1947-6221},\n   MRCLASS = {05A15 (05A10 05A20)},\n  MRNUMBER = {963833},\nMRREVIEWER = {Ira\\ Gessel},\n       DOI = {10.1090/memo/0413},\n       URL = {https://doi.org/10.1090/memo/0413},\n}\n",
       "csl": {
         "DOI": "10.1090/memo/0413",
         "URL": "https://doi.org/10.1090/memo/0413",
@@ -1366,7 +1465,7 @@
       "label": "CS07"
     },
     "Cohn1922": {
-      "bibtex": "@article{Cohn1922,\n  author = {Cohn, A.},\n  title = {{\\\"U}ber die {A}nzahl der {W}urzeln einer algebraischen {G}leichung in einem {K}reise},\n  year = {1922},\n  journal = {Mathematische Zeitschrift},\n  volume = {14},\n  number = {1},\n  pages = {110--148},\n  doi = {10.1007/BF01215894},\n  url = {https://doi.org/10.1007/BF01215894}\n}\n",
+      "bibtex": "@article{Cohn1922,\n  author = {Cohn, A.},\n  title = {Über die {A}nzahl der {W}urzeln einer algebraischen {G}leichung in einem {K}reise},\n  year = {1922},\n  journal = {Mathematische Zeitschrift},\n  volume = {14},\n  number = {1},\n  pages = {110--148},\n  doi = {10.1007/BF01215894},\n  url = {https://doi.org/10.1007/BF01215894}\n}\n",
       "csl": {
         "DOI": "10.1007/BF01215894",
         "URL": "https://doi.org/10.1007/BF01215894",
@@ -1422,8 +1521,41 @@
       },
       "label": "CS23"
     },
+    "CoulterDoMoskovsky2023x": {
+      "bibtex": "@article{CoulterDoMoskovsky2023x,\n  author = {Xavier Coulter and Norman Do and Ellena Moskovsky},\n  title = {Integration on complex {G}rassmannians, deformed monotone {H}urwitz\n    numbers, and interlacing phenomena},\n  year = {2025},\n  journal = {Canadian Journal of Mathematics},\n  pages = {1--40},\n  doi = {10.4153/S0008414X25101168},\n  eprint = {2308.04015v1}\n}\n",
+      "csl": {
+        "DOI": "10.4153/S0008414X25101168",
+        "URL": "https://arxiv.org/abs/2308.04015v1",
+        "author": [
+          {
+            "family": "Coulter",
+            "given": "Xavier"
+          },
+          {
+            "family": "Do",
+            "given": "Norman"
+          },
+          {
+            "family": "Moskovsky",
+            "given": "Ellena"
+          }
+        ],
+        "container-title": "Canadian Journal of Mathematics",
+        "issued": {
+          "date-parts": [
+            [
+              2025
+            ]
+          ]
+        },
+        "page": "1-40",
+        "title": "Integration on complex Grassmannians, deformed monotone Hurwitz numbers, and interlacing phenomena",
+        "type": "article-journal"
+      },
+      "label": "CDM25"
+    },
     "Courant1920": {
-      "bibtex": "@article{Courant1920,\n  author = {Courant, R.},\n  title = {{\\\"U}ber die {E}igenwerte bei den {D}ifferentialgleichungen der mathematischen {P}hysik},\n  year = {1920},\n  journal = {Mathematische Zeitschrift},\n  volume = {7},\n  number = {1-4},\n  pages = {1--57},\n  doi = {10.1007/BF01199396},\n  url = {https://doi.org/10.1007/BF01199396}\n}\n",
+      "bibtex": "@article{Courant1920,\n  author = {Courant, R.},\n  title = {Über die {E}igenwerte bei den {D}ifferentialgleichungen der mathematischen {P}hysik},\n  year = {1920},\n  journal = {Mathematische Zeitschrift},\n  volume = {7},\n  number = {1-4},\n  pages = {1--57},\n  doi = {10.1007/BF01199396},\n  url = {https://doi.org/10.1007/BF01199396}\n}\n",
       "csl": {
         "DOI": "10.1007/BF01199396",
         "URL": "https://doi.org/10.1007/BF01199396",
@@ -1804,7 +1936,7 @@
       "label": "FZZ25"
     },
     "Favard1935": {
-      "bibtex": "@article{Favard1935,\n  author = {Jean Favard},\n  title = {Sur les polyn{\\^o}mes de Tchebicheff},\n  journal = {C. R. Acad. Sci. Paris},\n  volume = {200},\n  year = {1935},\n  pages = {2052--2053}\n}\n",
+      "bibtex": "@article{Favard1935,\n  author = {Jean Favard},\n  title = {Sur les polynômes de Tchebicheff},\n  journal = {C. R. Acad. Sci. Paris},\n  volume = {200},\n  year = {1935},\n  pages = {2052--2053}\n}\n",
       "csl": {
         "author": [
           {
@@ -1901,7 +2033,7 @@
       "label": "Fis06"
     },
     "Frobenius1910": {
-      "bibtex": "@article{Frobenius1910,\n  title={{\\\"{U}}ber die {B}ernoullischen und die {E}ulerschen {P}olynome},\n  author={Frobenius, G},\n  journal={Sitzungsberichte der Preussische Akademie der Wissenschaften},\n  pages={809--847},\n  year={1910}\n}\n",
+      "bibtex": "@article{Frobenius1910,\n  title={Über die {B}ernoullischen und die {E}ulerschen {P}olynome},\n  author={Frobenius, G},\n  journal={Sitzungsberichte der Preussische Akademie der Wissenschaften},\n  pages={809--847},\n  year={1910}\n}\n",
       "csl": {
         "author": [
           {
@@ -1986,7 +2118,7 @@
       "label": "Gar59"
     },
     "GarloffWagner1996": {
-      "bibtex": "@article{GarloffWagner1996,\n  doi = {10.1006/jmaa.1996.0348},\n  url2 = {https://doi.org/10.1006/jmaa.1996.0348},\n  year = {1996},\n  publisher = {Elsevier {BV}},\n  volume = {202},\n  number = {3},\n  pages = {797--809},\n  author = {J{\\\"u}rgen Garloff and David G. Wagner},\n  title = {Hadamard Products of Stable Polynomials Are Stable},\n  journal = {Journal of Mathematical Analysis and Applications}\n}\n",
+      "bibtex": "@article{GarloffWagner1996,\n  doi = {10.1006/jmaa.1996.0348},\n  url2 = {https://doi.org/10.1006/jmaa.1996.0348},\n  year = {1996},\n  publisher = {Elsevier {BV}},\n  volume = {202},\n  number = {3},\n  pages = {797--809},\n  author = {Jürgen Garloff and David G. Wagner},\n  title = {Hadamard Products of Stable Polynomials Are Stable},\n  journal = {Journal of Mathematical Analysis and Applications}\n}\n",
       "csl": {
         "DOI": "10.1006/jmaa.1996.0348",
         "author": [
@@ -2112,7 +2244,7 @@
       "label": "GS78"
     },
     "GesselViennot1985": {
-      "bibtex": "@article{GesselViennot1985,\n  doi = {10.1016/0001-8708(85)90121-5},\n  url2 = {https://doi.org/10.1016/0001-8708(85)90121-5},\n  year = {1985},\n  month = dec,\n  publisher = {Elsevier {BV}},\n  volume = {58},\n  number = {3},\n  pages = {300--321},\n  author = {Ira Gessel and G{\\'{e}}rard Viennot},\n  title = {Binomial determinants,  paths, and hook length formulae},\n  journal = {Advances in Mathematics}\n}\n",
+      "bibtex": "@article{GesselViennot1985,\n  doi = {10.1016/0001-8708(85)90121-5},\n  url2 = {https://doi.org/10.1016/0001-8708(85)90121-5},\n  year = {1985},\n  month = dec,\n  publisher = {Elsevier {BV}},\n  volume = {58},\n  number = {3},\n  pages = {300--321},\n  author = {Ira Gessel and Gérard Viennot},\n  title = {Binomial determinants,  paths, and hook length formulae},\n  journal = {Advances in Mathematics}\n}\n",
       "csl": {
         "DOI": "10.1016/0001-8708(85)90121-5",
         "author": [
@@ -2663,7 +2795,7 @@
       "label": "KV17"
     },
     "Kostov2010": {
-      "bibtex": "@article{Kostov2010,\n  author = {Kostov, Vladimir P.},\n  title = {Interlacing properties and the {S}chur--{S}zeg{\\H{o}} composition},\n  year = {2010},\n  journal = {Functional Analysis and Other Mathematics},\n  volume = {3},\n  number = {1},\n  pages = {65--74},\n  doi = {10.1007/s11853-010-0039-2},\n  url = {https://doi.org/10.1007/s11853-010-0039-2}\n}\n",
+      "bibtex": "@article{Kostov2010,\n  author = {Kostov, Vladimir P.},\n  title = {Interlacing properties and the {S}chur--{S}zegő composition},\n  year = {2010},\n  journal = {Functional Analysis and Other Mathematics},\n  volume = {3},\n  number = {1},\n  pages = {65--74},\n  doi = {10.1007/s11853-010-0039-2},\n  url = {https://doi.org/10.1007/s11853-010-0039-2}\n}\n",
       "csl": {
         "DOI": "10.1007/s11853-010-0039-2",
         "URL": "https://doi.org/10.1007/s11853-010-0039-2",
@@ -2690,7 +2822,7 @@
       "label": "Kos10"
     },
     "KostovShapiro2006": {
-      "bibtex": "@article{KostovShapiro2006,\n  author = {Kostov, Vladimir and Shapiro, Boris},\n  title = {On the {S}chur--{S}zeg{\\\"o} composition of polynomials},\n  year = {2006},\n  journal = {Comptes Rendus. Mathématique},\n  volume = {343},\n  number = {2},\n  pages = {81--86},\n  doi = {10.1016/j.crma.2006.06.007},\n  url = {https://doi.org/10.1016/j.crma.2006.06.007}\n}\n",
+      "bibtex": "@article{KostovShapiro2006,\n  author = {Kostov, Vladimir and Shapiro, Boris},\n  title = {On the {S}chur--{S}zegö composition of polynomials},\n  year = {2006},\n  journal = {Comptes Rendus. Mathématique},\n  volume = {343},\n  number = {2},\n  pages = {81--86},\n  doi = {10.1016/j.crma.2006.06.007},\n  url = {https://doi.org/10.1016/j.crma.2006.06.007}\n}\n",
       "csl": {
         "DOI": "10.1016/j.crma.2006.06.007",
         "URL": "https://doi.org/10.1016/j.crma.2006.06.007",
@@ -2979,7 +3111,7 @@
       "label": "LMMZ21"
     },
     "Lindstrom1973": {
-      "bibtex": "@article{Lindstrom1973,\n  title = {On the Vector Representations of Induced Matroids},\n  volume = {5},\n  ISSN = {0024-6093},\n  url = {http://dx.doi.org/10.1112/blms/5.1.85},\n  DOI = {10.1112/blms/5.1.85},\n  number = {1},\n  journal = {Bulletin of the London Mathematical Society},\n  publisher = {Wiley},\n  author = {Lindstr\\\"{o}m,  Bernt},\n  year = {1973},\n  month = mar,\n  pages = {85–90}\n}\n",
+      "bibtex": "@article{Lindstrom1973,\n  title = {On the Vector Representations of Induced Matroids},\n  volume = {5},\n  ISSN = {0024-6093},\n  url = {http://dx.doi.org/10.1112/blms/5.1.85},\n  DOI = {10.1112/blms/5.1.85},\n  number = {1},\n  journal = {Bulletin of the London Mathematical Society},\n  publisher = {Wiley},\n  author = {Lindström,  Bernt},\n  year = {1973},\n  month = mar,\n  pages = {85–90}\n}\n",
       "csl": {
         "DOI": "10.1112/blms/5.1.85",
         "URL": "http://dx.doi.org/10.1112/blms/5.1.85",
@@ -3513,7 +3645,7 @@
       "label": "NHKU26"
     },
     "Obreschkoff1963": {
-      "bibtex": "@book{Obreschkoff1963,\n  author = {Obreschkoff, Nikola},\n  title = {Verteilung und Berechnung der Nullstellen reeller Polynome},\n  series = {Hochschulb{\\\"u}cher f{\\\"u}r Mathematik},\n  volume = {55},\n  publisher = {VEB Deutscher Verlag der Wissenschaften},\n  address = {Berlin},\n  year = {1963}\n}\n",
+      "bibtex": "@book{Obreschkoff1963,\n  author = {Obreschkoff, Nikola},\n  title = {Verteilung und Berechnung der Nullstellen reeller Polynome},\n  series = {Hochschulbücher für Mathematik},\n  volume = {55},\n  publisher = {VEB Deutscher Verlag der Wissenschaften},\n  address = {Berlin},\n  year = {1963}\n}\n",
       "csl": {
         "author": [
           {
@@ -3688,7 +3820,7 @@
       "label": "Rue10"
     },
     "Schur1914": {
-      "bibtex": "@article{Schur1914,\n  title = {Zwei S{\\\"a}tze {\\\"u}ber algebraische {G}leichungen mit\n           lauter reellen {W}urzeln},\n  author = {Schur, Issai},\n  year = {1914},\n  journal = {Journal f{\\\"u}r die reine und angewandte Mathematik},\n  volume = {144},\n  number = {2},\n  pages = {75--88},\n  doi = {10.1515/crll.1914.144.75},\n  url2 = {https://doi.org/10.1515/crll.1914.144.75},\n  publisher = {Walter de Gruyter}\n}\n",
+      "bibtex": "@article{Schur1914,\n  title = {Zwei Sätze über algebraische {G}leichungen mit\n           lauter reellen {W}urzeln},\n  author = {Schur, Issai},\n  year = {1914},\n  journal = {Journal für die reine und angewandte Mathematik},\n  volume = {144},\n  number = {2},\n  pages = {75--88},\n  doi = {10.1515/crll.1914.144.75},\n  url2 = {https://doi.org/10.1515/crll.1914.144.75},\n  publisher = {Walter de Gruyter}\n}\n",
       "csl": {
         "DOI": "10.1515/crll.1914.144.75",
         "author": [
@@ -3741,7 +3873,7 @@
       "label": "Sch17"
     },
     "SchurPolya1914": {
-      "bibtex": "@article{SchurPolya1914,\n  title={{\\\"U}ber zwei {A}rten von {F}aktorenfolgen in der {T}heorie der algebraischen {G}leichungen},\n  author={Schur, J and Polya, G},\n  year={1914},\n  journal={J. Reine Angew. Math.},\n  publisher={Walter de Gruyter, Berlin/New York Berlin, New York}\n}\n",
+      "bibtex": "@article{SchurPolya1914,\n  title={Über zwei {A}rten von {F}aktorenfolgen in der {T}heorie der algebraischen {G}leichungen},\n  author={Schur, J and Polya, G},\n  year={1914},\n  journal={J. Reine Angew. Math.},\n  publisher={Walter de Gruyter, Berlin/New York Berlin, New York}\n}\n",
       "csl": {
         "author": [
           {
@@ -3843,7 +3975,7 @@
       "label": "Syl53"
     },
     "Szego1922": {
-      "bibtex": "@article{Szego1922,\n  doi     = {10.1007/BF01485280},\n  url2    = {https://doi.org/10.1007/BF01485280},\n  author  = {G. Szeg{\\\"{o}}},\n  title   = {Bemerkungen zu einem {S}atz von {J}. {H}. {G}race {\\\"{u}}ber die {W}urzeln algebraischer {G}leichungen},\n  journal = {Mathematische Zeitschrift},\n  volume  = {13},\n  pages   = {28--55},\n  year    = {1922}\n}\n",
+      "bibtex": "@article{Szego1922,\n  doi     = {10.1007/BF01485280},\n  url2    = {https://doi.org/10.1007/BF01485280},\n  author  = {G. Szegö},\n  title   = {Bemerkungen zu einem {S}atz von {J}. {H}. {G}race über die {W}urzeln algebraischer {G}leichungen},\n  journal = {Mathematische Zeitschrift},\n  volume  = {13},\n  pages   = {28--55},\n  year    = {1922}\n}\n",
       "csl": {
         "DOI": "10.1007/BF01485280",
         "author": [
@@ -3994,7 +4126,7 @@
       "label": "Wan14"
     },
     "WangYeh2005": {
-      "bibtex": "@article{WangYeh2005,\n  author = {Yi Wang and Yeong-Nan Yeh},\n  title = {Polynomials with real zeros and {P}{\\'o}lya frequency sequences},\n  year = {2005},\n  journal = {Journal of Combinatorial Theory, Series A},\n  volume = {109},\n  number = {1},\n  pages = {63--74},\n  doi = {10.1016/j.jcta.2004.07.008},\n  url = {https://doi.org/10.1016/j.jcta.2004.07.008},\n  eprint = {math/0611825}\n}\n",
+      "bibtex": "@article{WangYeh2005,\n  author = {Yi Wang and Yeong-Nan Yeh},\n  title = {Polynomials with real zeros and {P}ólya frequency sequences},\n  year = {2005},\n  journal = {Journal of Combinatorial Theory, Series A},\n  volume = {109},\n  number = {1},\n  pages = {63--74},\n  doi = {10.1016/j.jcta.2004.07.008},\n  url = {https://doi.org/10.1016/j.jcta.2004.07.008},\n  eprint = {math/0611825}\n}\n",
       "csl": {
         "DOI": "10.1016/j.jcta.2004.07.008",
         "URL": "https://arxiv.org/abs/math/0611825",

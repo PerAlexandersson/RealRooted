@@ -71,8 +71,7 @@ theorem preservesPF_affine_of_nonneg {c a b : ℝ} (hc : 0 ≤ c)
   let D : ℝ[X] := C c * f.derivative
   have hD : IsPFPolynomial D :=
     (IsPFPolynomial.of_C_nonneg hc).mul hf.derivative
-  have hDf : Interl D f := by
-    exact hf.derivative_interl_self.C_mul_left_of_nonneg hc
+  have hDf : Interl D f := hf.derivative_interl_self.C_mul_left_of_nonneg hc
   have hstep : IsPFPolynomial (affinePFStep (a / b) D f) :=
     affinePFStep_isPF (div_nonneg ha hb) hDf hD hf
   have hscale : IsPFPolynomial (C b * affinePFStep (a / b) D f) :=
@@ -94,8 +93,7 @@ theorem preservesPF_affine_of_nonneg {c a b : ℝ} (hc : 0 ≤ c)
               ring
       _ = C b * ((X + C (a / b)) * f + X * (C c * f.derivative)) := by
         ring
-  rw [heq]
-  exact hscale
+  rwa [heq]
 
 /-- A PF polynomial precedes its image under a nonnegative affine Poisson
 factor. -/
@@ -153,8 +151,7 @@ theorem natDegree_stepFallingFactorial (c : ℝ) (n : ℕ) :
     ∑ k ∈ Finset.range n, (X - C (c * k)).natDegree =
         ∑ _k ∈ Finset.range n, 1 := by
           apply Finset.sum_congr rfl
-          intro k hk
-          exact natDegree_X_sub_C _
+          exact fun k hk => natDegree_X_sub_C _
     _ = n := by simp
 
 /-- The step-`c` falling-factorial basis transform. -/
@@ -185,8 +182,7 @@ theorem fallingFactorialTransform_injective (c : ℝ) :
     Function.Injective (fallingFactorialTransform c) := by
   apply Polynomial.basisTransform_injective_of_natDegree_eq
   · exact natDegree_stepFallingFactorial c
-  · intro n
-    exact (stepFallingFactorial_monic c n).ne_zero
+  · exact fun n => (stepFallingFactorial_monic c n).ne_zero
 
 /-- Multiplication by `X` before the falling-factorial transform satisfies
 the triangular step-`c` recurrence. -/

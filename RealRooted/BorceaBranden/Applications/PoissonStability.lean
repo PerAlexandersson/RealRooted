@@ -144,8 +144,7 @@ private theorem finiteOrderWeylOperator_monomial_eq_action
 
 private theorem bool_degree_eq (d : Bool →₀ ℕ) :
     d.sum (fun _ e => e) = d false + d true := by
-  rw [Finsupp.sum_fintype d (fun _ e => e) (by simp), Fintype.sum_bool]
-  rw [add_comm]
+  rw [Finsupp.sum_fintype d (fun _ e => e) (by simp), Fintype.sum_bool, add_comm]
 
 private theorem finiteOrderWeylOperator_eq_action {τ : Type*}
     (f : MvPolynomial Bool ℂ) (P : MvPolynomial (Bool ⊕ τ) ℂ) :
@@ -185,8 +184,7 @@ private theorem signed_binomial_sum {σ : Type*} (R W : MvPolynomial σ ℂ)
   rw [one_pow, mul_one, neg_pow]
   have hchoose : (MvPolynomial.C (n.choose j : ℂ) : MvPolynomial σ ℂ) =
       (n.choose j : MvPolynomial σ ℂ) := by rw [map_natCast]
-  have hminus : (MvPolynomial.C (-1 : ℂ) : MvPolynomial σ ℂ) = -1 := by
-    rw [map_neg, map_one]
+  have hminus : (MvPolynomial.C (-1 : ℂ) : MvPolynomial σ ℂ) = -1 := by rw [map_neg, map_one]
   rw [hchoose, hminus]
   ac_rfl
 
@@ -204,8 +202,7 @@ private theorem signedWeylSymbol_monomial {τ : Type*}
   simp only [map_mul, map_pow, MvPolynomial.bind₁_C_right,
     MvPolynomial.bind₁_X_right, MvPolynomial.rename_X,
     Function.comp_apply]
-  rw [MvPolynomial.rename_C]
-  rw [signed_binomial_sum _ _ (d false + d true) m hdm]
+  rw [MvPolynomial.rename_C, signed_binomial_sum _ _ (d false + d true) m hdm]
   rw [mul_pow, mul_pow, pow_add]
   ac_rfl
 
@@ -265,8 +262,7 @@ private theorem complexify_actionAlong {σ : Type*} (ι : Bool → σ)
       rw [actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
       rw [complexifyMv, map_mul, MvPolynomial.map_rename,
         MvPolynomial.map_monomial, hs]
-      rw [hm]
-      rw [actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
+      rw [hm, actionAlong, MvPolynomial.sum_monomial_eq (by simp)]
   | add f g hf hg =>
       rw [complexifyMv] at hf hg ⊢
       rw [actionAlong_add_left, map_add, hf, hg]
@@ -412,8 +408,7 @@ private theorem rename_inl_totalDegree_eq {τ : Type*}
   · exact MvPolynomial.totalDegree_rename_le Sum.inl f
   · have hle := MvPolynomial.totalDegree_rename_le leftInverse
         (MvPolynomial.rename (Sum.inl : Bool → Bool ⊕ τ) f)
-    rw [hrename] at hle
-    exact hle
+    rwa [hrename] at hle
 
 private theorem actionRemainder_totalDegree_le {τ : Type*}
     (f : MvPolynomial Bool ℝ) (P : MvPolynomial (Bool ⊕ τ) ℝ)
@@ -483,12 +478,10 @@ private theorem spectatorAction_ne_zero {τ : Type*}
   by_cases hPdeg : P.totalDegree = 0
   · have hc := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hPdeg
     rw [hc] at hprod ⊢
-    rw [actionRemainder_C, add_zero]
-    exact hprod
+    rwa [actionRemainder_C, add_zero]
   · have hPdegpos : 0 < P.totalDegree := Nat.pos_of_ne_zero hPdeg
     by_cases hrem : actionRemainder Sum.inl f P = 0
-    · rw [hrem, add_zero]
-      exact hprod
+    · rwa [hrem, add_zero]
     · have hremdeg := actionRemainder_totalDegree_le f P hPdegpos
       have hlt : (actionRemainder Sum.inl f P).totalDegree <
           (MvPolynomial.rename Sum.inl f * P).totalDegree := by

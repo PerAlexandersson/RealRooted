@@ -82,8 +82,7 @@ private theorem finiteFreeAdditiveConvolution_pow_X_sub_C_right
     (d : ℕ) {p : ℝ[X]} (hpd : p.natDegree ≤ d) (c : ℝ) :
     finiteFreeAdditiveConvolution d p ((X - C c) ^ d) =
       p.comp (X - C c) := by
-  have hpow : (X - C c) ^ d = (X ^ d).comp (X + C (-c)) := by
-    simp [sub_eq_add_neg]
+  have hpow : (X - C c) ^ d = (X ^ d).comp (X + C (-c)) := by simp [sub_eq_add_neg]
   rw [hpow, finiteFreeAdditiveConvolution_comp_X_add_C_right d p
       (by simp) (-c), finiteFreeAdditiveConvolution_X_pow_right d hpd]
   simp [sub_eq_add_neg]
@@ -125,10 +124,8 @@ private theorem RootwiseLE.orderedRoot_le
     {p q : ℝ[X]} (h : RootwiseLE p q) {n : ℕ}
     (hp : p.roots.card = n) (hq : q.roots.card = n) (i : Fin n) :
     orderedRoot p n i ≤ orderedRoot q n i := by
-  have hip : i.val < (p.roots.sort (· ≤ ·)).length := by
-    simpa using i.2.trans_eq hp.symm
-  have hiq : i.val < (q.roots.sort (· ≤ ·)).length := by
-    simpa using i.2.trans_eq hq.symm
+  have hip : i.val < (p.roots.sort (· ≤ ·)).length := by simpa using i.2.trans_eq hp.symm
+  have hiq : i.val < (q.roots.sort (· ≤ ·)).length := by simpa using i.2.trans_eq hq.symm
   unfold orderedRoot
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
     List.getElem?_eq_getElem hip, List.getElem?_eq_getElem hiq]
@@ -180,8 +177,7 @@ theorem orderedRoot_finiteFreeAdditiveConvolution_bounds
     d hpd hqd hp.1 hq.ne_zero
   have hconv_splits := splits_finiteFreeAdditiveConvolution
     d hp.2 hq.splits hpd.le hqd.le
-  have hp_card : p.roots.card = d := by
-    rw [Polynomial.splits_iff_card_roots.mp hp.2, hpd]
+  have hp_card : p.roots.card = d := by rw [Polynomial.splits_iff_card_roots.mp hp.2, hpd]
   have hconv_card : (finiteFreeAdditiveConvolution d p q).roots.card = d := by
     rw [Polynomial.splits_iff_card_roots.mp hconv_splits, hconv_deg]
   have hscale_roots :

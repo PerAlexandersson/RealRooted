@@ -172,12 +172,9 @@ theorem comparisonDefect_neg_of_two_mul_u_ge
     (hu : 2 * u ≥ (a + b + 1) * v) :
     ∀ σ ≤ 0, comparisonDefect κ a b u v σ < 0 := by
   intro σ hσ
-  have hconst : a * b - (a + b + 1) ^ 2 / 4 < 0 := by
-    nlinarith [sq_nonneg (a - b)]
-  have hlin : 0 ≤ u - (a + b + 1) * v / 2 := by
-    linarith
-  have hquad : 0 ≤ v ^ 2 / (4 * κ) * σ ^ 2 := by
-    positivity
+  have hconst : a * b - (a + b + 1) ^ 2 / 4 < 0 := by nlinarith [sq_nonneg (a - b)]
+  have hlin : 0 ≤ u - (a + b + 1) * v / 2 := by linarith
+  have hquad : 0 ≤ v ^ 2 / (4 * κ) * σ ^ 2 := by positivity
   have hconst' : κ * (a * b - (a + b + 1) ^ 2 / 4) < 0 :=
     mul_neg_of_pos_of_neg hκ hconst
   dsimp [comparisonDefect]
@@ -296,13 +293,11 @@ theorem generalComparison_eval_neg_at_last_root
     intro x hx hxr
     have hxrs : x ∈ rs := by
       apply Multiset.mem_coe.mp
-      rw [hrs_eq]
-      exact hx
+      rwa [hrs_eq]
     linarith [hr_last x hxrs]
   have hder := deriv_at_root_sign hq.2.1 hq.2.2.2.1 r
     ((mem_roots hqne).mpr hroot) (hq.2.2.1.roots_count_eq_one hroot)
-  have hder_pos : 0 < q.derivative.eval r := by
-    simpa [hcount] using hder
+  have hder_pos : 0 < q.derivative.eval r := by simpa [hcount] using hder
   have heval : (generalComparison κ a b v q).eval r = 2 * κ * r * q.derivative.eval r := by
     rw [generalComparison]
     simp only [eval_add, eval_mul, eval_C, eval_X, theta, hroot.eq_zero]
@@ -349,15 +344,13 @@ theorem generalStep_eval_mul_neg_of_generalComparison_root
   have hqne : q ≠ 0 := hq.1
   have hqeval : q.eval σ ≠ 0 := by
     intro hzero
-    have hqroot : q.IsRoot σ := by
-      simpa [Polynomial.IsRoot.def] using hzero
+    have hqroot : q.IsRoot σ := by simpa [Polynomial.IsRoot.def] using hzero
     have hderne : q.derivative.eval σ ≠ 0 :=
       hq.2.2.1.eval_derivative_ne_zero hqroot
     have hgeval := hσroot.eq_zero
     rw [generalComparison] at hgeval
     simp only [eval_add, eval_mul, eval_C, eval_X, theta, hzero] at hgeval
-    have hmul : κ * σ * q.derivative.eval σ = 0 := by
-      nlinarith [hgeval]
+    have hmul : κ * σ * q.derivative.eval σ = 0 := by nlinarith [hgeval]
     exact hderne ((mul_eq_zero.mp hmul).resolve_left
       (mul_ne_zero (ne_of_gt hκ) (ne_of_lt hσneg)))
   have hlag := laguerre_form_nonneg hq.2.1 σ
@@ -428,8 +421,7 @@ private lemma listInterlaces_append_endpoint
               rcases hint with ⟨hsr₁, hsr₂, htail⟩
               refine ⟨hsr₁, hsr₂, ?_⟩
               apply ih htail (by simp)
-              intro x hx
-              exact hrs x (by simp [hx])
+              exact fun x hx => hrs x (by simp [hx])
 
 theorem exists_comparison_roots_with_last
     (κ a b v : ℝ) (q : ℝ[X]) (rs : List ℝ) (r : ℝ)
@@ -452,14 +444,10 @@ theorem exists_comparison_roots_with_last
   obtain ⟨σ, hrσ, hσ0, hσroot⟩ := exists_last_comparison_root κ a b v q r
     hκ hq hr_mem_roots (by
       intro x hx
-      have hx' : x ∈ (↑rs : Multiset ℝ) := by
-        rw [hrs_eq]
-        exact hx
+      have hx' : x ∈ (↑rs : Multiset ℝ) := by rwa [hrs_eq]
       exact hr_last x (Multiset.mem_coe.mp hx'))
     hr_neg hzero hneg
-  have hrsσ : ∀ x ∈ rs, x ≤ σ := by
-    intro x hx
-    exact (hr_last x hx).trans (le_of_lt hrσ)
+  have hrsσ : ∀ x ∈ rs, x ≤ σ := by exact fun x hx => (hr_last x hx).trans (le_of_lt hrσ)
   have hrs_ne : rs ≠ [] := by
     intro hrs_nil
     subst rs
@@ -525,14 +513,12 @@ theorem generalStep_natDegree_and_leadingCoeff
   have hdeg : T.natDegree = m + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by
       intro hz
-      have hz' : (u + v * m) * q.leadingCoeff = 0 := by
-        rw [← htop, hz]
+      have hz' : (u + v * m) * q.leadingCoeff = 0 := by rw [← htop, hz]
       have hℓ : 0 < u + v * m := hell m le_rfl
       have hq' : 0 < q.leadingCoeff := hqpos
       nlinarith)
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg]
-  rw [htop]
+  rw [leadingCoeff, hdeg, htop]
   exact mul_pos (hell m le_rfl) hqpos
 
 theorem hasNonnegCoeffs_generalStep
@@ -557,8 +543,7 @@ theorem hasNonnegCoeffs_generalStep
       · have hkm : m < k := lt_of_not_ge hk
         have hqk : q.coeff k = 0 := by
           apply coeff_eq_zero_of_natDegree_lt
-          rw [hqdeg]
-          exact hkm
+          rwa [hqdeg]
         have hqk1 : q.coeff (k + 1) = 0 := by
           apply coeff_eq_zero_of_natDegree_lt
           rw [hqdeg]
@@ -716,8 +701,7 @@ private theorem isNegativeSimple_generalStep_of_certificate
     hqdeg hqpos hell
   have hTcoeff := hasNonnegCoeffs_generalStep κ a b u v q m hqdeg
     hκ.le ha.le hb.le (fun k hk => (hell k hk).le) hqcoeff
-  have hq0c : 0 < q.coeff 0 := by
-    simpa [coeff_zero_eq_eval_zero] using hq0
+  have hq0c : 0 < q.coeff 0 := by simpa [coeff_zero_eq_eval_zero] using hq0
   have hT0 : 0 < (generalStep κ a b u v q).eval 0 := by
     calc
       0 < κ * a * b * q.coeff 0 :=
@@ -752,10 +736,8 @@ private theorem isNegativeSimple_C_mul_X_add_C
   have hfne : X + C β ≠ 0 := X_add_C_ne_zero β
   have hfs : (X + C β).Splits := by
     have h := (isRealRooted_X_sub_C (-β : ℝ)).2
-    have heq : X + C β = X - C (-β) := by
-      simp [sub_eq_add_neg]
-    rw [heq]
-    exact h
+    have heq : X + C β = X - C (-β) := by simp [sub_eq_add_neg]
+    rwa [heq]
   have hrr := isRealRooted_C_mul hfne hfs (ne_of_gt hc)
   have hsimple : HasSimpleRoots (C c * (X + C β)) := by
     apply HasSimpleRoots.of_roots_nodup hrr.1
@@ -778,8 +760,7 @@ theorem isNegativeSimple_generalStep_zero
       (generalStep κ a b u v q).natDegree = 1 := by
   have hqC : q = C (q.coeff 0) := eq_C_of_natDegree_eq_zero hqd
   have hq0 := eval_zero_pos_of_isNegativeSimple hq
-  have hq0c : 0 < q.coeff 0 := by
-    simpa [coeff_zero_eq_eval_zero] using hq0
+  have hq0c : 0 < q.coeff 0 := by simpa [coeff_zero_eq_eval_zero] using hq0
   have hform : generalStep κ a b u v q =
       C (q.coeff 0) * (C (κ * a * b) + C u * X) := by
     rw [hqC]
@@ -822,109 +803,52 @@ theorem exists_comparison_data
       ListInterlaces A (rs ++ [0]) ∧ (∀ x ∈ A, ∃ r ∈ rs, r ≤ x) ∧
       ∀ (i : ℕ) (hi : i < A.length),
         0 < (-1 : ℝ) ^ (m - i) * (generalStep κ a b u v q).eval A[i] := by
-  have hqsplits : q.Splits := hq.2.1
-  have hqlc : 0 < q.leadingCoeff := hq.2.2.2.1
-  set rs : List ℝ := q.roots.sort (· ≤ ·) with hrs_def
-  have hrs_le : rs.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
+  set rs : List ℝ := q.roots.sort (· ≤ ·)
   have hrs_eq : (↑rs : Multiset ℝ) = q.roots := Multiset.sort_eq ..
-  have hrs_nodup : rs.Nodup := Multiset.coe_nodup.mp (by rw [hrs_eq]; exact hq.2.2.1.roots_nodup)
-  have hrs_lt : rs.Pairwise (· < ·) :=
-    (hrs_le.and hrs_nodup).imp (fun h => lt_of_le_of_ne h.1 h.2)
+  have hrs_lt : rs.Pairwise (· < ·) := ((Multiset.pairwise_sort ..).and
+    (Multiset.coe_nodup.1 (by rw [hrs_eq]; exact hq.2.2.1.roots_nodup))).imp
+      fun h => h.1.lt_of_ne h.2
   have hrs_len : rs.length = m := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hqsplits, hqdeg]
-  have hrs_ne : rs ≠ [] := by
-    intro h
-    rw [h] at hrs_len
-    simp only [List.length_nil] at hrs_len
-    lia
-  have hrs_mem : ∀ x, x ∈ rs ↔ x ∈ q.roots := fun x => by
-    rw [← hrs_eq]
-    exact Multiset.mem_coe.symm
-  have hrs_neg : ∀ x ∈ rs, x < 0 := fun x hx => hq.2.2.2.2 x ((hrs_mem x).mp hx)
+    rw [Multiset.length_sort, splits_iff_card_roots.mp hq.2.1, hqdeg]
+  have hrs_ne : rs ≠ [] := List.ne_nil_of_length_pos (by lia)
+  have hrs_neg : ∀ x ∈ rs, x < 0 := fun x hx => hq.2.2.2.2 x ((Multiset.mem_sort _).1 hx)
   obtain ⟨ss, σ, hss_len, hint, hroots, hpair⟩ :=
     exists_comparison_roots_with_last κ a b v q rs (rs.getLast hrs_ne) hκ ha hb hq
-      hrs_lt hrs_eq (List.getLast_mem hrs_ne)
-      (fun x hx => List.Pairwise.rel_getLast hrs_le hx)
+      hrs_lt hrs_eq (List.getLast_mem hrs_ne) (fun x hx => (hrs_lt.imp le_of_lt).rel_getLast hx)
       (hrs_neg _ (List.getLast_mem hrs_ne))
-  set A : List ℝ := ss ++ [σ] with hA
-  have hA_len : A.length = m := by
-    simp only [hA, List.length_append, List.length_singleton]
-    lia
-  have hA_le : ∀ x ∈ A, x ≤ 0 := by
-    have := listInterlaces_left_le_of_right_le hint (c := 0) (by
-      intro x hx
-      rcases List.mem_append.mp hx with hx | hx
-      · exact (hrs_neg x hx).le
-      · simp only [List.mem_singleton] at hx
-        exact hx.le)
-    exact this
-  have hA_root : ∀ x ∈ A, (generalComparison κ a b v q).IsRoot x := hroots
-  have hA_neg : ∀ x ∈ A, x < 0 := by
-    intro x hx
-    refine lt_of_le_of_ne (hA_le x hx) ?_
-    intro h
-    have hz := (hA_root x hx).eq_zero
-    have hzero := generalComparison_eval_zero_pos κ a b v q hκ ha hb hq
-    rw [h] at hz
-    linarith
-  have hA_prod : ∀ x ∈ A, q.eval x * (generalStep κ a b u v q).eval x < 0 :=
+  have hrs0_lt : (rs ++ [0]).Pairwise (· < ·) :=
+    List.pairwise_append.2 ⟨hrs_lt, by simp, by simpa using hrs_neg⟩
+  have hA_len : (ss ++ [σ]).length = m := by
+    simp only [List.length_append, List.length_singleton, hss_len, hrs_len]; lia
+  have hA_neg : ∀ x ∈ ss ++ [σ], x < 0 := fun x hx =>
+    (listInterlaces_left_le_of_right_le hint (c := 0)
+      (by simpa [or_imp, forall_and] using fun r hr => (hrs_neg r hr).le) x hx).lt_of_ne fun h =>
+        (generalComparison_eval_zero_pos κ a b v q hκ ha hb hq).ne' (h ▸ (hroots x hx).eq_zero)
+  have hA_prod : ∀ x ∈ ss ++ [σ], q.eval x * (generalStep κ a b u v q).eval x < 0 :=
     fun x hx => generalStep_eval_mul_neg_of_generalComparison_root κ a b u v q x hκ hq hQ
-        (hA_root x hx) (hA_neg x hx)
-  have hA_not : ∀ x ∈ A, x ∉ rs ++ [0] := by
-    intro x hx hmem
-    rcases List.mem_append.mp hmem with h | h
-    · have hroot : q.eval x = 0 := isRoot_of_mem_roots ((hrs_mem x).mp h)
-      have := hA_prod x hx
-      rw [hroot] at this
-      simp at this
-    · simp only [List.mem_singleton] at h
-      exact lt_irrefl _ (h ▸ hA_neg x hx)
-  have hrs0_lt : (rs ++ [0]).Pairwise (· < ·) := by
-    apply List.pairwise_append.mpr
-    refine ⟨hrs_lt, by simp, ?_⟩
-    intro x hx y hy
-    simp only [List.mem_singleton] at hy
-    rw [hy]
-    exact hrs_neg x hx
-  have hcount : ∀ (i : ℕ) (hi : i < m),
-      q.roots.countP (fun r => A[i]'(by lia) < r) = m - i - 1 := by
-    intro i hi
-    have hc := countP_lt_getElem_of_listInterlaces_strict hint hrs0_lt hA_not (by
-      simp only [List.length_append, List.length_singleton, hA_len, hrs_len])
-      i (by lia)
-    rw [List.countP_append] at hc
-    have h0 : [(0 : ℝ)].countP (fun r => decide (A[i]'(by lia) < r)) = 1 := by
-      simp [hA_neg _ (List.getElem_mem _)]
-    rw [h0, hA_len] at hc
-    rw [← hrs_eq, Multiset.coe_countP]
-    lia
-  have hqsign : ∀ (i : ℕ) (hi : i < m),
-      0 < (-1 : ℝ) ^ (m - i - 1) * q.eval (A[i]'(by lia)) := by
-    intro i hi
-    have hnot : A[i]'(by lia) ∉ q.roots := by
-      rw [← hrs_eq]
-      intro h
-      exact hA_not _ (List.getElem_mem _) (List.mem_append_left _ (Multiset.mem_coe.mp h))
-    have := eval_sign hqsplits hqlc _ hnot
-    rw [hcount i hi] at this
-    linarith
-  have hlow : ∀ x ∈ A, ∃ r ∈ rs, r ≤ x := by
-    obtain ⟨r0, tl, hrsc⟩ : ∃ r0 tl, rs = r0 :: tl := by
-      cases hh : rs with
-      | nil => exact absurd hh hrs_ne
-      | cons r0 tl => exact ⟨r0, tl, rfl⟩
-    intro x hx
-    refine ⟨r0, by rw [hrsc]; simp, ?_⟩
+      (hroots x hx) (hA_neg x hx)
+  have hA_not : ∀ x ∈ ss ++ [σ], x ∉ rs ++ [0] := fun x hx hmem => by
+    rcases List.mem_append.1 hmem with h | h
+    · have := hA_prod x hx
+      rw [(isRoot_of_mem_roots ((Multiset.mem_sort _).1 h)).eq_zero, zero_mul] at this
+      exact this.false
+    · exact (hA_neg x hx).ne (List.mem_singleton.1 h)
+  refine ⟨rs, ss ++ [σ], hrs_lt, hrs_eq, hrs_len, hA_len, hpair, hA_neg, hroots, hint, ?_,
+    fun i hi => ?_⟩
+  · obtain ⟨r0, tl, hrsc⟩ := List.exists_cons_of_ne_nil hrs_ne
     rw [hrsc] at hint hrs0_lt
-    exact listInterlaces_ge_head hint (hrs0_lt.imp le_of_lt) x hx
-  refine ⟨rs, A, hrs_lt, hrs_eq, hrs_len, hA_len, hpair, hA_neg, hA_root, hint, hlow, ?_⟩
-  intro i hi'
-  have hi : i < m := by lia
-  have := generalStep_sign_of_input_sign κ a b u v q (A[i]'(by lia)) (m - i - 1)
-    (hA_prod _ (List.getElem_mem _)) (hqsign i hi)
-  have hmi : m - i - 1 + 1 = m - i := by lia
-  rw [hmi] at this
-  exact this
+    exact fun x hx => ⟨r0, by simp [hrsc], listInterlaces_ge_head hint (hrs0_lt.imp le_of_lt) x hx⟩
+  have hx := List.getElem_mem hi
+  have hc := countP_lt_getElem_of_listInterlaces_strict hint hrs0_lt hA_not
+    (by rw [hA_len, List.length_append, hrs_len, List.length_singleton]) i hi
+  have hs := eval_sign hq.2.1 hq.2.2.2.1 _
+    fun h => hA_not _ hx (List.mem_append_left _ ((Multiset.mem_sort _).2 h))
+  rw [← hrs_eq, Multiset.coe_countP] at hs
+  simp only [List.countP_append, List.countP_singleton, hA_neg _ hx, decide_true, ↓reduceIte,
+    hA_len] at hc
+  have := generalStep_sign_of_input_sign κ a b u v q _ (m - i - 1) (hA_prod _ hx)
+    (by rw [mul_comm]; convert hs using 3; lia)
+  rwa [show m - i - 1 + 1 = m - i by lia] at this
 
 /-- Unconditional general step: a negative-simple input of degree `m ≥ 1` is mapped to a
 negative-simple polynomial of degree `m + 1`; the sign-change certificate is built from the
@@ -984,8 +908,7 @@ theorem isNegativeSimple_generalStep_of_pos
         (generalStep κ a b u v q).eval (r ⟨k, by lia⟩) *
             (generalStep κ a b u v q).eval (r ⟨k + 1, hk⟩) < 0) := by
     refine ⟨fun i => P[i.1]'(by rw [hP_len]; exact i.2), ?_, ?_, ?_⟩
-    · intro i j hij
-      exact List.pairwise_iff_getElem.mp hP_lt i.1 j.1 _ _ hij
+    · exact fun i j hij => List.pairwise_iff_getElem.mp hP_lt i.1 j.1 _ _ hij
     · have h0 := hTsign 0 (by lia)
       simp only [Nat.sub_zero] at h0
       rw [pow_succ]

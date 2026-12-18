@@ -41,8 +41,7 @@ theorem leadingCoeff_nonneg_of_forall_eval_nonneg {p : ℝ[X]}
   · have hdeg' : p.degree ≤ 0 := le_of_not_gt hdeg
     have hnat : p.natDegree = 0 :=
       Nat.le_zero.mp ((natDegree_le_iff_degree_le).2 hdeg')
-    rw [leadingCoeff, hnat]
-    rw [coeff_zero_eq_eval_zero]
+    rw [leadingCoeff, hnat, coeff_zero_eq_eval_zero]
     exact hp 0
 
 /-- Every coefficient at or above the natural degree of a globally
@@ -86,16 +85,14 @@ theorem eval_causalFwdDiffPolynomial_iter_add (p : ℝ[X]) (k : ℕ) (x : ℝ) :
   induction k generalizing x with
   | zero => simp
   | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    rw [causalFwdDiffPolynomial, eval_sub, eval_comp]
+    rw [Function.iterate_succ_apply', causalFwdDiffPolynomial, eval_sub, eval_comp]
     have hsucc : x + ((k + 1 : ℕ) : ℝ) = (x + 1) + (k : ℝ) := by
       push_cast
       ring
     have hsub : (X - C 1 : ℝ[X]).eval ((x + 1) + (k : ℝ)) = x + (k : ℝ) := by
       simp only [eval_sub, eval_X, eval_C]
       ring
-    rw [hsucc, hsub]
-    rw [ih (x + 1), ih x]
+    rw [hsucc, hsub, ih (x + 1), ih x]
     simp only [Function.iterate_succ_apply', fwdDiff]
 
 /-- Before exceeding the natural degree of a nonzero polynomial, iterating

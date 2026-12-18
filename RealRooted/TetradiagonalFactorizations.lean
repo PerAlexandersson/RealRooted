@@ -117,12 +117,9 @@ theorem IsPositivePivotReconstruction.matrix_eq_iff_split
   constructor
   · intro he
     refine ⟨ha, hb, ?_, ?_⟩
-    · intro i
-      exact (((h.matrix_eq_iff_splitOn ha hb (i + 2)).mp (he (i + 2))).1 i (by lia)).2.2
-    · intro i
-      exact ((h.matrix_eq_iff_splitOn ha hb (i + 3)).mp (he (i + 3))).2 i (by lia)
-  · intro hab N
-    exact h.matrix_eq_threeBidiagonalProduction hab N
+    · exact fun i => (((h.matrix_eq_iff_splitOn ha hb (i + 2)).mp (he (i + 2))).1 i (by lia)).2.2
+    · exact fun i => ((h.matrix_eq_iff_splitOn ha hb (i + 3)).mp (he (i + 3))).2 i (by lia)
+  · exact fun hab N => h.matrix_eq_threeBidiagonalProduction hab N
 
 /-- Once positive-pivot elimination exists, the canonical algorithm is an exact
 criterion for a compatible nonnegative lower-lower-upper factorization. -/

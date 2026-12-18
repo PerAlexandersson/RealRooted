@@ -88,12 +88,10 @@ private lemma mem_descentSet_iff_isDes (l : List ℕ) (i : ℕ) :
   constructor
   · rintro ⟨h, hlt⟩
     refine ⟨h, ?_⟩
-    rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)]
-    exact hlt
+    rwa [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)]
   · rintro ⟨h, hlt⟩
     refine ⟨h, ?_⟩
-    rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)] at hlt
-    exact hlt
+    rwa [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)] at hlt
 
 private lemma mem_peakSet_iff_isPk (l : List ℕ) (i : ℕ) :
     i ∈ l.peakSet ↔ IsPk l i := by
@@ -107,10 +105,8 @@ private lemma mem_peakSet_iff_isPk (l : List ℕ) (i : ℕ) :
       exact hlt.2
   · rintro ⟨h0, h, h1, h2⟩
     refine ⟨h0, h, ?_, ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by lia), List.getD_eq_getElem _ _ (by lia)] at h1
-      exact h1
-    · rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)] at h2
-      exact h2
+    · rwa [List.getD_eq_getElem _ _ (by lia), List.getD_eq_getElem _ _ (by lia)] at h1
+    · rwa [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ (by lia)] at h2
 
 private lemma natWord_descentSet {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     σ.descentSet = (natWord σ).descentSet := by
@@ -462,8 +458,7 @@ private lemma peak_insertion_card_eq_or_eq_succ (N : ℕ) (l : List ℕ)
       lia
     · simp only [h1, ite_false]
       split_ifs <;> lia
-  have e4 : (if 0 < j ∧ j < L then 1 else 0) ≤ 1 := by
-    split_ifs <;> lia
+  have e4 : (if 0 < j ∧ j < L then 1 else 0) ≤ 1 := by split_ifs <;> lia
   lia
 
 private lemma count_pk (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N)

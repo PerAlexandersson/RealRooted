@@ -80,8 +80,7 @@ private lemma restrictedExp_lc_gen (a : ℕ → ℝ) (n : ℕ) (hpos : ∀ k, 0 
   intro u v huv
   induction v, huv using Nat.le_induction with
   | base =>
-      intro _
-      exact le_of_eq (by ring)
+      exact fun _ => le_of_eq (by ring)
   | succ v hv ih =>
       intro hv2
       have h1 := ih (by lia)
@@ -273,8 +272,7 @@ theorem restrictedExp_pos_logConcave (d : ℕ) (hd : d ≠ 0) (a : ℕ → ℝ)
     split_ifs with h1 h2
     · rw [Nat.factorial_succ]
       push_cast
-      have hf : (0 : ℝ) < (l.factorial : ℝ) := by
-        exact_mod_cast Nat.factorial_pos l
+      have hf : (0 : ℝ) < (l.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos l
       rw [div_le_div_iff₀ (by positivity) hf]
       nlinarith
     · lia
@@ -286,10 +284,8 @@ theorem restrictedExp_pos_logConcave (d : ℕ) (hd : d ≠ 0) (a : ℕ → ℝ)
         ite_eq_left (by lia)]
       rw [Nat.factorial_succ, Nat.factorial_succ]
       push_cast
-      have hfi : (0 : ℝ) < (i.factorial : ℝ) := by
-        exact_mod_cast Nat.factorial_pos i
-      have hfj : (0 : ℝ) < (j.factorial : ℝ) := by
-        exact_mod_cast Nat.factorial_pos j
+      have hfi : (0 : ℝ) < (i.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos i
+      have hfj : (0 : ℝ) < (j.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos j
       rw [div_mul_div_comm, div_mul_div_comm,
         div_le_div_iff₀ (by positivity) (by positivity)]
       have : (i : ℝ) ≤ j := by exact_mod_cast hij

@@ -113,8 +113,7 @@ private theorem tendsto_spectral_rightEdge :
   have ht : Tendsto (fun t : ℝ ↦ t) (𝓝[<] rightEdge) (𝓝 rightEdge) :=
     continuousWithinAt_id
   have hp := ht.prodMk_nhds tendsto_realRoot_rightEdge
-  have hx : Continuous (fun p : ℝ × ℝ ↦ pairReal p.1 p.2) := by
-    dsimp [pairReal]; fun_prop
+  have hx : Continuous (fun p : ℝ × ℝ ↦ pairReal p.1 p.2) := by dsimp [pairReal]; fun_prop
   have hy : Continuous (fun p : ℝ × ℝ ↦ pairImag p.1 p.2) := by
     dsimp [pairImag, pairImagSq, pairNormSq, pairReal]; fun_prop
   have hl := (hx.continuousAt.tendsto.comp hp).ofReal.add
@@ -133,8 +132,7 @@ private theorem tendsto_scaledAmplitude_rightEdge :
   have hC : Tendsto (fun t ↦ thirdAmplitude t (realRoot t)) (𝓝[<] rightEdge)
       (𝓝 (thirdAmplitude rightEdge (realRoot rightEdge))) :=
     (hnum.continuousAt.div hd.continuousAt characteristicDeriv_rightEdge_pos.ne').tendsto.comp hp
-  have hx : Continuous (fun p : ℝ × ℝ ↦ pairReal p.1 p.2) := by
-    dsimp [pairReal]; fun_prop
+  have hx : Continuous (fun p : ℝ × ℝ ↦ pairReal p.1 p.2) := by dsimp [pairReal]; fun_prop
   have hy : Continuous (fun p : ℝ × ℝ ↦ pairImag p.1 p.2) := by
     dsimp [pairImag, pairImagSq, pairNormSq, pairReal]; fun_prop
   have hOne : Tendsto (fun _ : ℝ ↦ (1 : ℝ)) (𝓝[<] rightEdge) (𝓝 1) := tendsto_const_nhds
@@ -166,8 +164,7 @@ theorem tendsto_phase_rightEdge (n : ℕ) :
     have hb := rightEdge_mem
     dsimp [pairReal]
     linarith [hm.2, hb.1]
-  have hy0 : pairImag rightEdge (realRoot rightEdge) = 0 := by
-    simp [pairImag, pairImagSq_rightEdge]
+  have hy0 : pairImag rightEdge (realRoot rightEdge) = 0 := by simp [pairImag, pairImagSq_rightEdge]
   have hArgEigen := (Complex.continuousAt_arg
     (x := eigenvalue rightEdge (realRoot rightEdge)) (Or.inl hx0)).tendsto.comp
       tendsto_spectral_rightEdge

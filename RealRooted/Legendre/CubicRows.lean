@@ -110,8 +110,7 @@ theorem abs_transformedPolynomial_tail_le {a : ℕ → ℝ} (n : ℕ) {u : ℝ}
     |∑ j ∈ Ico 3 (n / 2 + 1), a j * (transformedSection n j).eval u| ≤
       Real.sqrt (2 * Real.pi) * |(shiftedLegendreReal n).eval u| / 4 := by
   apply abs_sum_mul_le_quarter (by positivity) _ a _
-  · intro j hj
-    exact ha j (mem_Ico.mp hj).1
+  · exact fun j hj => ha j (mem_Ico.mp hj).1
   · intro j hj
     have hji := mem_Ico.mp hj
     have hj0 : j ≠ 0 := by lia

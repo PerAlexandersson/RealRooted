@@ -70,8 +70,7 @@ theorem bernsteinExpansion_cayleyTransform_of_roots_mem_Icc
     rw [Polynomial.cayleyTransform_eq_rootFactorProduct hp hdeg]
     refine (natDegree_C_mul_le _ _).trans ?_
     refine (Polynomial.natDegree_multiset_prod_le _).trans ?_
-    have hcard : p.roots.card = n := by
-      rw [← hp.natDegree_eq_card_roots, hdeg]
+    have hcard : p.roots.card = n := by rw [← hp.natDegree_eq_card_roots, hdeg]
     rw [Multiset.map_map]
     calc
       (p.roots.map (fun r => ((1 + C r) * X - C r).natDegree)).sum ≤

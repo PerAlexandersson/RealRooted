@@ -572,8 +572,7 @@ private theorem ferrersLastOneContribution_eq_expansion {n : ℕ}
       simp [h]
     ring
   · intro x hx
-    have hxq : σ x ≠ σ q := by
-      intro h; simp [σ.injective h] at hx
+    have hxq : σ x ≠ σ q := by intro h; simp [σ.injective h] at hx
     rw [he_cs, Equiv.swap_apply_of_ne_of_ne (by simp)
       (by simpa using hxq), finSuccEquivLast_symm_some]
 
@@ -761,10 +760,8 @@ theorem exists_columnPermutation_isFerrers {n : ℕ}
     (hcols : Matrix.HasWeaklyDecreasingColumns A) :
     ∃ τ : Equiv.Perm (Fin n), Matrix.IsFerrers (A.submatrix id τ) := by
   refine ⟨Tuple.sort (columnHeight A), ?_, ?_, ?_⟩
-  · intro i j
-    exact hzeroOne _ _
-  · intro j i k hik
-    exact hcols _ _ _ hik
+  · exact fun i j => hzeroOne _ _
+  · exact fun j i k hik => hcols _ _ _ hik
   · intro i j k hjk
     have hmono := Tuple.monotone_sort (columnHeight A) hjk
     simp only [Function.comp_apply] at hmono

@@ -37,8 +37,7 @@ private def imaginaryShiftRealPart (h : ℝ) (p : ℝ[X]) : ℝ[X] :=
 private lemma C_mul_hasseDeriv_eq_C_mul_iterate_derivative
     (a : ℝ) (n : ℕ) (p : ℝ[X]) :
     C a * hasseDeriv n p = C (a / (n.factorial : ℝ)) * (derivative^[n]) p := by
-  have hfactorial : (n.factorial : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
+  have hfactorial : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
   have hderiv := congrFun (factorial_smul_hasseDeriv (R := ℝ) n) p
   have hderiv' : C (n.factorial : ℝ) * hasseDeriv n p = (derivative^[n]) p := by
     simpa [nsmul_eq_mul] using hderiv
@@ -54,8 +53,7 @@ theorem imaginaryCentralDifference_eq_sum_iterate_derivative (h : ℝ) (p : ℝ[
           (derivative^[2 * k + 1]) p := by
   rw [imaginaryCentralDifference]
   apply Finset.sum_congr rfl
-  intro k _
-  exact C_mul_hasseDeriv_eq_C_mul_iterate_derivative _ _ _
+  exact fun k _ => C_mul_hasseDeriv_eq_C_mul_iterate_derivative _ _ _
 
 private lemma imaginaryCentralDifference_C_mul {h c : ℝ} (hc : c ≠ 0) (p : ℝ[X]) :
     imaginaryCentralDifference h (C c * p) = C c * imaginaryCentralDifference h p := by
@@ -63,8 +61,7 @@ private lemma imaginaryCentralDifference_C_mul {h c : ℝ} (hc : c ≠ 0) (p : �
     Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k _
-  rw [show C c * p = c • p by rw [smul_eq_C_mul]]
-  rw [LinearMap.map_smul]
+  rw [show C c * p = c • p by rw [smul_eq_C_mul], LinearMap.map_smul]
   simp only [smul_eq_C_mul]
   ring
 
@@ -152,8 +149,7 @@ private lemma sum_even_odd_split {M : Type*} [AddCommMonoid M]
 
 private lemma pow_I_mul_even (h : ℝ) (k : ℕ) :
     (Complex.I * (h : ℂ)) ^ (2 * k) = ((-1) ^ k * h ^ (2 * k) : ℝ) := by
-  have hI : Complex.I ^ (2 * k) = (-1 : ℂ) ^ k := by
-    rw [pow_mul, Complex.I_sq]
+  have hI : Complex.I ^ (2 * k) = (-1 : ℂ) ^ k := by rw [pow_mul, Complex.I_sq]
   rw [mul_pow, hI]
   norm_cast
 
@@ -269,8 +265,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
   let G := C h * D
   have hEpos : HasPosLeadingCoeff E := by
     change 0 < (imaginaryShiftRealPart h p).leadingCoeff
-    rw [leadingCoeff_imaginaryShiftRealPart hp0 h]
-    exact hppos
+    rwa [leadingCoeff_imaginaryShiftRealPart hp0 h]
   have hD0 : D ≠ 0 := by
     change imaginaryCentralDifference h p ≠ 0
     apply leadingCoeff_ne_zero.mp
@@ -303,14 +298,12 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
     intro r hr
     have hshift := eval_complexify_imaginary_shift h p (r : ℂ)
     have hrG : G.eval r = 0 := hr.1
-    have hrE : (imaginaryShiftRealPart h p).eval r = 0 := by
-      exact hr.2
+    have hrE : (imaginaryShiftRealPart h p).eval r = 0 := hr.2
     have hrD : (imaginaryCentralDifference h p).eval r = 0 := by
       change (C h * imaginaryCentralDifference h p).eval r = 0 at hrG
       simpa [eval_mul, eval_C, hh.ne'] using hrG
     have hzero : (complexify p).eval ((r : ℂ) + Complex.I * h) = 0 := by
-      rw [hshift]
-      rw [eval_complexify_ofReal, hrE, eval_complexify_ofReal, hrD]
+      rw [hshift, eval_complexify_ofReal, hrE, eval_complexify_ofReal, hrD]
       simp
     exact (eval_complexify_ne_zero_of_splits_of_im_pos hps hp0 (by
       simp only [Complex.add_im, Complex.mul_im, Complex.I_im, Complex.I_re,
@@ -318,8 +311,7 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
       linarith)) hzero
   have hEdeg : 1 ≤ E.natDegree := by
     change 1 ≤ (imaginaryShiftRealPart h p).natDegree
-    rw [natDegree_imaginaryShiftRealPart hp0 h]
-    exact hpdeg
+    rwa [natDegree_imaginaryShiftRealPart hp0 h]
   have hinterl : StrictInterl G E :=
     strictInterl_of_stable_general hEpos hGpos hstab hEdeg
   have hsimpleG : HasSimpleRoots G :=
@@ -350,8 +342,7 @@ theorem isSimpleRealRooted_imaginaryCentralDifference
   have hqs : q.Splits := hps.C_mul p.leadingCoeff⁻¹
   have hqdeg : 1 ≤ q.natDegree := by
     change 1 ≤ (C p.leadingCoeff⁻¹ * p).natDegree
-    rw [natDegree_C_mul (inv_ne_zero hlc)]
-    exact hpdeg
+    rwa [natDegree_C_mul (inv_ne_zero hlc)]
   have hqpos : HasPosLeadingCoeff q := by
     apply hasPosLeadingCoeff_of_monic
     apply monic_C_mul_of_mul_leadingCoeff_eq_one

@@ -121,8 +121,7 @@ private theorem midpoint_lt_of_isGreatest_pinching
   have htop : (R m).coeff (h.natDegree + 1) = 0 :=
     coeff_eq_zero_of_natDegree_lt (by rw [hmiddeg]; lia)
   have hpred : (R m).coeff (h.natDegree + 1 - 1) < 0 := by
-    rw [Nat.add_sub_cancel, ← hmiddeg, coeff_natDegree]
-    exact hmidneg
+    rwa [Nat.add_sub_cancel, ← hmiddeg, coeff_natDegree]
   have hnear : ∀ᶠ ν in 𝓝[>] m, ν ∈ Ioc m b := by
     filter_upwards [self_mem_nhdsWithin,
       nhdsWithin_le_nhds (eventually_lt_nhds (show m < b by dsimp [m]; linarith))]

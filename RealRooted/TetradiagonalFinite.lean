@@ -55,8 +55,7 @@ theorem IsPositivePivotReconstructionOn.recurrences {d s t ell m u : ℕ → ℝ
       (∀ i, i + 1 < N → ell i = (s (i + 1) - m i) / u i) ∧
         ∀ i, i + 1 < N → u (i + 1) = d (i + 1) - ell i := by
   refine ⟨?_, ?_, ?_⟩
-  · intro i hi
-    exact (eq_div_iff (h.1 i (by lia)).ne').mpr (h.2.2.2.2.2 i hi).symm
+  · exact fun i hi => (eq_div_iff (h.1 i (by lia)).ne').mpr (h.2.2.2.2.2 i hi).symm
   · intro i hi
     apply (eq_div_iff (h.1 i (by lia)).ne').mpr
     linarith [h.2.2.2.2.1 i hi]
@@ -69,17 +68,13 @@ theorem isPositivePivotReconstruction_iff_on (d s t ell m u : ℕ → ℝ) :
     IsPositivePivotReconstruction d s t ell m u ↔
       ∀ N, IsPositivePivotReconstructionOn d s t ell m u N := by
   constructor
-  · intro h N
-    exact h.on N
+  · exact fun h N => h.on N
   · intro h
     refine ⟨fun i => (h (i + 1)).1 i (by lia), ?_, (h 0).2.1, ?_, ?_, ?_⟩
     · exact ((h 1).2.2.1 (by lia)).symm
-    · intro i
-      exact ((h (i + 3)).recurrences).1 i (by lia)
-    · intro i
-      exact ((h (i + 2)).recurrences).2.1 i (by lia)
-    · intro i
-      exact ((h (i + 2)).recurrences).2.2 i (by lia)
+    · exact fun i => ((h (i + 3)).recurrences).1 i (by lia)
+    · exact fun i => ((h (i + 2)).recurrences).2.1 i (by lia)
+    · exact fun i => ((h (i + 2)).recurrences).2.2 i (by lia)
 
 /-- Finite elimination gives the exact product on that section. -/
 theorem IsPositivePivotReconstructionOn.matrix_eq {d s t ell m u : ℕ → ℝ} {N : ℕ}

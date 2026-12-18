@@ -67,8 +67,7 @@ theorem roots_positiveEuler {b : ℝ} (hb : 0 < b) (N : ℕ) {x : ℂ} {p : ℂ[
   | zero => exact hp
   | succ N ih =>
       have hN := add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg N)
-      have heval : (positiveEuler b N p).eval 0 ≠ 0 := by
-        rwa [eval_zero_positiveEuler hb]
+      have heval : (positiveEuler b N p).eval 0 ≠ 0 := by rwa [eval_zero_positiveEuler hb]
       intro z hz
       rw [positiveEuler, roots_C_mul _
         (Complex.ofReal_ne_zero.mpr (inv_ne_zero hN.ne'))] at hz
@@ -104,8 +103,7 @@ theorem paired_coeff_positiveEuler_derivative {b : ℝ} (hb : 0 < b) (N : ℕ)
     rw [← coeff_zero_eq_eval_zero, coeff_iterate_derivative, Nat.zero_add, nsmul_eq_mul]
     exact mul_ne_zero (by exact_mod_cast (Nat.descFactorial_pos.mpr le_rfl).ne') h
   apply paired_coeff_ne_zero_of_twoRaySector hx hconst
-  · intro z hz
-    exact (iterate_derivative_roots_mem_convex hS hfroots m z hz).1
+  · exact fun z hz => (iterate_derivative_roots_mem_convex hS hfroots m z hz).1
   · rw [natDegree_iterate_derivative_eq, hfdegree]
     lia
 

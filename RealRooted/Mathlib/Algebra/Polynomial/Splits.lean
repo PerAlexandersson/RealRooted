@@ -88,8 +88,7 @@ theorem splits_of_finset_roots_of_natDegree_le_card
   · simp [hp]
   refine splits_of_le_roots_of_natDegree_le_card (s := s.val) ?_ ?_
   · rw [Multiset.le_iff_subset s.nodup]
-    intro x hx
-    exact (mem_roots hp).mpr (hroot x (by simpa using hx))
+    exact fun x hx => (mem_roots hp).mpr (hroot x (by simpa using hx))
   · simpa using hdeg
 
 /-- A polynomial splits as soon as its root count is within one of its degree.
@@ -100,8 +99,7 @@ theorem splits_of_natDegree_le_card_roots_add_one
     f.Splits := by
   obtain ⟨q, _, hdeg, hroots⟩ := exists_prod_multiset_X_sub_C_mul f
   have hq : q.Splits := Splits.of_natDegree_le_one (by lia)
-  have hz : q.natDegree = 0 := by
-    rw [hq.natDegree_eq_card_roots, hroots, Multiset.card_zero]
+  have hz : q.natDegree = 0 := by rw [hq.natDegree_eq_card_roots, hroots, Multiset.card_zero]
   exact splits_iff_card_roots.mpr (by lia)
 
 /-- A nonsplitting polynomial misses at least two roots, counted with multiplicity. -/

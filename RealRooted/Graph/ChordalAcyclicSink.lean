@@ -88,8 +88,7 @@ theorem relabel_isSink_iff
     (O : Orientation G) (e : G ≃g H) (x : V) :
     (O.relabel e).IsSink (e x) ↔ O.IsSink x := by
   constructor
-  · intro hsink y hxy
-    exact hsink (e y) ((relabel_directed_iff O e x y).2 hxy)
+  · exact fun hsink y hxy => hsink (e y) ((relabel_directed_iff O e x y).2 hxy)
   · intro hsink y hxy
     obtain ⟨y, rfl⟩ := e.toEquiv.surjective y
     exact hsink y ((relabel_directed_iff O e x y).1 hxy)
@@ -218,8 +217,7 @@ theorem weightedIndepPolyOn_scaleWeightsOn_clique
   have hscaled := weightedIndepPolyOn_sdiff_clique
     G (scaleWeightsOn K c wt) T L hL hLT
   have hold := weightedIndepPolyOn_sdiff_clique G wt T L hL hLT
-  rw [hbase] at hscaled
-  rw [Finset.sum_congr rfl fun v hv ↦ by rw [hres v hv]] at hscaled
+  rw [hbase, Finset.sum_congr rfl fun v hv ↦ by rw [hres v hv]] at hscaled
   have hcoefficient (v : W) (hv : v ∈ L) :
       C (scaleWeightsOn K c wt v) = C c * C (wt v) := by
     simp [scaleWeightsOn, (Finset.mem_inter.mp hv).1, map_mul]
@@ -450,8 +448,7 @@ def extendOrientation {m : ℕ}
     refine Fin.lastCases ?_ (fun x ↦ ?_) u
     · intro v
       refine Fin.lastCases ?_ (fun y ↦ ?_) v
-      · intro huv
-        exact False.elim ((P.graph.ne_of_adj huv) rfl)
+      · exact fun huv => False.elim ((P.graph.ne_of_adj huv) rfl)
       · intro huv
         have hyK : y ∈ P.lastEarlierNeighbors :=
           (P.mem_lastEarlierNeighbors_iff y).mpr huv.symm
@@ -783,8 +780,7 @@ theorem exists_insertionCut_card {m k : ℕ}
     lower := lower
     lower_subset := hlowerSubset
     directed_across := hdirected }, ?_⟩
-  have hcardIndices : indices.card = k := by
-    simp [indices]
+  have hcardIndices : indices.card = k := by simp [indices]
   rw [show lower.card = indices.card by
     exact Finset.card_image_iff.mpr fun i _ j _ hij ↦ by
       apply e.injective
@@ -891,10 +887,8 @@ theorem extendOrientation_isSink_prefix {m : ℕ}
         ((P.extendOrientation_directed_to_last O cut x).2 hx)
   · rintro ⟨hsink, hxLower⟩ v
     refine Fin.lastCases ?_ (fun y ↦ ?_) v
-    · intro hxlast
-      exact hxLower ((P.extendOrientation_directed_to_last O cut x).1 hxlast)
-    · intro hxy
-      exact hsink y ((P.extendOrientation_directed_prefix O cut x y).1 hxy)
+    · exact fun hxlast => hxLower ((P.extendOrientation_directed_to_last O cut x).1 hxlast)
+    · exact fun hxy => hsink y ((P.extendOrientation_directed_prefix O cut x y).1 hxy)
 
 /-- The inserted final vertex is a sink exactly for the full cut. -/
 theorem extendOrientation_isSink_last {m : ℕ}
@@ -924,11 +918,9 @@ theorem not_isSink_of_mem_properCut {m : ℕ}
     (hproper : cut.lower ≠ P.lastEarlierNeighbors)
     {x : Fin m} (hx : x ∈ cut.lower) : ¬O.IsSink x := by
   have hnsubset : ¬P.lastEarlierNeighbors ⊆ cut.lower := by
-    intro hsubset
-    exact hproper (Finset.Subset.antisymm cut.lower_subset hsubset)
+    exact fun hsubset => hproper (Finset.Subset.antisymm cut.lower_subset hsubset)
   obtain ⟨y, hyK, hyLower⟩ := Finset.not_subset.mp hnsubset
-  intro hsink
-  exact hsink y (cut.directed_across hx hyK hyLower)
+  exact fun hsink => hsink y (cut.directed_across hx hyK hyLower)
 
 /-- A proper cut preserves the prefix sink set. -/
 theorem extendOrientation_sinks_of_properCut {m : ℕ}
@@ -1211,10 +1203,8 @@ theorem exists_markedAcyclicSinkShift_eq_weightedIndepPolyOn
         have hcsub : c * (1 - d / c) = 1 := by
           field_simp
           ring
-        have hCd : C c * C (d / c) = (C d : ℝ[X]) := by
-          rw [← map_mul, hcd]
-        have hCsub : C c * C (1 - d / c) = (1 : ℝ[X]) := by
-          rw [← map_mul, hcsub, map_one]
+        have hCd : C c * C (d / c) = (C d : ℝ[X]) := by rw [← map_mul, hcd]
+        have hCsub : C c * C (1 - d / c) = (1 : ℝ[X]) := by rw [← map_mul, hcsub, map_one]
         have hscale := weightedIndepPolyOn_scaleWeightsOn_clique
           P.init.graph wt T K P.lastEarlierNeighbors_isClique (d / c)
         change E = C (d / c) * A + C (1 - d / c) * B at hscale
@@ -1225,8 +1215,7 @@ theorem exists_markedAcyclicSinkShift_eq_weightedIndepPolyOn
           congr 1
           field_simp
         have hI := P.weightedIndepPolyOn_last S wt'
-        rw [hcomp] at hI
-        rw [houtside] at hI
+        rw [hcomp, houtside] at hI
         have hlastWeight : wt' (Fin.last m) = 1 / c := by simp [wt']
         rw [hlastWeight] at hI
         rw [P.markedAcyclicSinkShift_succ S,

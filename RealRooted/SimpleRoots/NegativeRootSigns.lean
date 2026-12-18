@@ -42,6 +42,14 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Simple negative roots and strict root interlacing
 
+`HasSimpleNegativeRoots P` says that a polynomial with positive leading
+coefficient has `P.natDegree` distinct negative roots, and `StrictInterlaces f g`
+records strict interlacing of such root lists. The main criterion,
+`strictInterlaces_and_simpleNeg_of_root_signs`, proves `HasSimpleNegativeRoots g`
+and `StrictInterlaces f g` from alternating signs of `g` at the roots of `f`.
+The module began in the big-descent examples and is used by several families,
+including the weighted triangles in `RealRooted.Interlacing.WeightedTriangle`.
+
 Adapted from Yoon-Jong Lee, big-descents-real-rooted (MIT License,
 Copyright (c) 2026 Yoon-Jong Lee), https://github.com/kpcpark/big-descents-real-rooted.
 -/

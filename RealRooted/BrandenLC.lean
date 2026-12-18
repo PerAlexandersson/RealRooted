@@ -333,8 +333,7 @@ private lemma good_wH : ∀ (n : ℕ) (H : ℝ[X]), H.natDegree = n → H.Splits
         rw [← C_mul]
         field_simp [hr0.ne]
         simp
-      have hC' : C (1 / r) * (-C r) = (-1 : ℝ[X]) := by
-        simpa using hC
+      have hC' : C (1 / r) * (-C r) = (-1 : ℝ[X]) := by simpa using hC
       rw [map_neg]
       linear_combination (X * H₁) * hC'
     set c := Real.sqrt (-1 / r)
@@ -656,8 +655,7 @@ private lemma wcat_eq (k : ℕ) :
       have hsym : (2 * (i + 1)).choose i = (2 * (i + 1)).choose (i + 1 + 1) := by
         rw [← Nat.choose_symm (by lia : i ≤ 2 * (i + 1))]
         congr 1; lia
-      rw [(by ring : i + 1 + (i + 1) = 2 * (i + 1)), hsym]
-      rw [← hc]
+      rw [(by ring : i + 1 + (i + 1) = 2 * (i + 1)), hsym, ← hc]
       push_cast
       ring
   · have h1 : ¬ 2 ∣ 2 * j + 1 := by lia
@@ -1061,8 +1059,7 @@ private lemma roots_map_logConcavityTransform (p : ℝ[X]) (hp0 : p ≠ 0)
   by_contra hcon
   obtain ⟨s, hsim, rfl⟩ := exists_upper_sqrt z hcon
   apply key_sum_ne_zero p hp0 hs hr hsim
-  rw [← logConcavityTransform_eval_map]
-  exact hz
+  rwa [← logConcavityTransform_eval_map]
 
 theorem coeff_prod_X_sub_C_nonneg (s : Multiset ℝ) (h : ∀ r ∈ s, r ≤ 0) (k : ℕ) :
     0 ≤ ((s.map fun a => X - C a).prod).coeff k :=
@@ -1113,8 +1110,7 @@ theorem IsPFPolynomial.logConcavityTransform {p : ℝ[X]}
   have hsplits : p.Splits := hp.splits
   have hroot := logConcavityTransform_splits_and_nonpos p hp0 hsplits hp.roots_nonpos
   apply IsPFPolynomial.of_realRooted_nonneg
-  · intro k
-    exact logConcavityTransform_coeff_nonneg p hsplits hp.roots_nonpos k
+  · exact fun k => logConcavityTransform_coeff_nonneg p hsplits hp.roots_nonpos k
   · exact hroot.1
 
 end RealRooted.Branden

@@ -176,10 +176,8 @@ private lemma Wseq_eval_xp {a b c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hK : a * d
   set θ := (j:ℝ) * Real.pi / n with hθ
   set r := rp a b c d n j
   have hn : (0:ℝ) < n := by exact_mod_cast (show 0 < n by lia)
-  have hB : c * xp a b c d n j + d = -r ^ 2 := by
-    unfold xp; field_simp; ring
-  have hA : a * xp a b c d n j + b = 2 * r * Real.cos θ := by
-    unfold xp; field_simp; linarith
+  have hB : c * xp a b c d n j + d = -r ^ 2 := by unfold xp; field_simp; ring
+  have hA : a * xp a b c d n j + b = 2 * r * Real.cos θ := by unfold xp; field_simp; linarith
   have key := Wseq_trig a b c d _ r θ hB hA n
   have hsin0 : Real.sin (n * θ) = 0 := by
     rw [hθ, show (n:ℝ) * (j * Real.pi / n) = (j:ℕ) * Real.pi by field_simp]
@@ -219,8 +217,7 @@ private lemma rp_strictMono {a b c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hK : a * 
   set tj := Real.cos (j * Real.pi / n)
   set ri := rp a b c d n i
   set rj := rp a b c d n j
-  have hpos : 0 < a * ri + 2 * c * ti := by
-    by_contra hcon; push Not at hcon; nlinarith
+  have hpos : 0 < a * ri + 2 * c * ti := by by_contra hcon; push Not at hcon; nlinarith
   have hpos' : 0 < a * (ri + rj) + 2 * c * ti := by nlinarith
   by_contra hcon; push Not at hcon
   nlinarith [mul_nonneg (sub_nonneg.2 hcon) hpos'.le, mul_pos (mul_pos hc p2) (sub_pos.2 ht)]
@@ -461,12 +458,10 @@ private theorem exists_nonreal_positive_ratio {q : ℂ → ℂ} {x : ℂ} {ρ : 
     linarith [min_le_left η 1]
   have htball : (t : ℂ) ∈ ball (q x) η := by
     rw [hq0, mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]
-    rw [abs_of_pos ht0]
-    exact htη
+    rwa [abs_of_pos ht0]
   obtain ⟨z, hz, hqz⟩ := hηimage htball
   refine ⟨z, hz, t, ht0, ht1, hqz, ?_⟩
-  intro hzim
-  exact hreal z hz hzim t ht0 hqz
+  exact fun hzim => hreal z hz hzim t ht0 hqz
 
 private theorem affine_initial_not_locally_zero {A B : ℂ → ℂ} {z₀ : ℂ}
     (hA : ∀ z, AnalyticAt ℂ A z) (hB : ∀ z, AnalyticAt ℂ B z)

@@ -36,8 +36,7 @@ theorem roots_lt_iff_eval_pos_of_interlaces (hinter : Interlaces f F)
     have hinter' := interlaces_comp_X_add_C hinter U
     have hFpos' : 0 < (F.comp (X + C U)).leadingCoeff :=
       (HasPosLeadingCoeff.comp_X_add_C hFpos U)
-    have hFU' : 0 < (F.comp (X + C U)).eval 0 := by
-      simpa [Polynomial.eval_comp] using hFU
+    have hFU' : 0 < (F.comp (X + C U)).eval 0 := by simpa [Polynomial.eval_comp] using hFU
     have hfneg' : ∀ r, (f.comp (X + C U)).IsRoot r → r < 0 := by
       intro r hr
       have hr' : f.IsRoot (r + U) := by
@@ -84,8 +83,7 @@ theorem roots_le_iff_eval_nonneg_of_interlaces (hinter : Interlaces f F)
         simpa [Polynomial.IsRoot.def, Polynomial.eval_comp] using htF
       have := hFnonpos' (t - U) ht'
       linarith
-    · intro t ht
-      exact ((roots_lt_iff_eval_pos_of_interlaces hinter hFpos hfU).mpr hFU) t ht |>.le
+    · exact fun t ht => ((roots_lt_iff_eval_pos_of_interlaces hinter hFpos hfU).mpr hFU) t ht |>.le
 
 /-- For an interlacing successor, the lower endpoint sign is equivalent to a strict
 root bound when the roots of the preceding polynomial are strictly above that endpoint. -/
@@ -122,8 +120,7 @@ theorem roots_gt_iff_neg_one_pow_mul_eval_pos_of_interlaces (hinter : Interlaces
         calc
           _ = F.leadingCoeff * ((-1 : ℝ) ^ F.natDegree * (-1 : ℝ) ^ F.natDegree) := by ring
           _ = F.leadingCoeff := by rw [hpow, mul_one]
-      rw [hcalc]
-      exact hFpos
+      rwa [hcalc]
     have hscaled : Interlaces (C ((-1 : ℝ) ^ f.natDegree) * qf)
         (C ((-1 : ℝ) ^ F.natDegree) * qF) := by
       exact (hinter'.toStrictInterl.C_mul_left
@@ -283,8 +280,7 @@ theorem derivativeRecurrence_interlaces_of_endpoint_evaluations
     ∀ n, Interlaces (P n) (P (n + 1)) := by
   let W := fun n x => L n < x ∧ x < U n
   apply derivativeRecurrence_interlaces_of_endpoint_windows W hrec hdeg hpos
-  · intro n x hx
-    exact hA n x hx.1 hx.2
+  · exact fun n x hx => hA n x hx.1 hx.2
   · intro n hs hw hi t ht
     have holdL : ∀ s ∈ (P n).roots, L n < s := fun s hsroot => (hw s hsroot).1
     have holdU : ∀ s ∈ (P n).roots, s < U n := fun s hsroot => (hw s hsroot).2
@@ -292,8 +288,7 @@ theorem derivativeRecurrence_interlaces_of_endpoint_evaluations
       neg_one_pow_mul_eval_pos_at_lower_of_roots_gt hs (hpos n) holdL
     have hsignU : 0 < (P n).eval (U n) :=
       eval_pos_of_all_roots_lt (leadingCoeff_ne_zero.mp (hpos n).ne') hs (hpos n) holdU
-    have hsignL' : 0 < (-1 : ℝ) ^ (D₀ + n) * (P n).eval (L n) := by
-      simpa only [hdeg n] using hsignL
+    have hsignL' : 0 < (-1 : ℝ) ^ (D₀ + n) * (P n).eval (L n) := by simpa only [hdeg n] using hsignL
     have hnextL : 0 < (-1 : ℝ) ^ (P (n + 1)).natDegree *
         (P (n + 1)).eval (L n) := by
       have heval : (P (n + 1)).eval (L n) =

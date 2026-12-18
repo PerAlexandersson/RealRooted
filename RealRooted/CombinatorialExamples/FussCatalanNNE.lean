@@ -66,10 +66,8 @@ theorem coeff_binomialCore_succ {n k : ℕ} (h : n ≠ k) (j : ℕ) :
   by_cases hj : j + 1 ≤ k
   · rw [sum_eq_single (j + 1)]
     · rw [coeff_monomial_same, Nat.add_sub_cancel]
-    · intro b _ hb
-      exact coeff_monomial_of_ne _ (Ne.symm hb)
-    · intro hb
-      exact (hb (mem_Icc.mpr ⟨by lia, hj⟩)).elim
+    · exact fun b _ hb => coeff_monomial_of_ne _ (Ne.symm hb)
+    · exact fun hb => (hb (mem_Icc.mpr ⟨by lia, hj⟩)).elim
   · rw [Nat.choose_eq_zero_of_lt (by lia : k < j + 1), Nat.cast_zero, zero_mul]
     apply sum_eq_zero
     intro b hb
@@ -110,8 +108,7 @@ theorem binomialCore_ne_zero {n k : ℕ} (hk : 0 < k) : binomialCore n k ≠ 0 :
 /-- The Fuss scalar is positive throughout the path-polynomial parameter range. -/
 theorem weight_pos {m n k : ℕ} (hm : 0 < m) (hk : 0 < k) (hkn : k ≤ n) :
     0 < weight m n k := by
-  have hnm : n ≤ m * n := by
-    simpa only [one_mul] using Nat.mul_le_mul_right n (show 1 ≤ m by lia)
+  have hnm : n ≤ m * n := by simpa only [one_mul] using Nat.mul_le_mul_right n (show 1 ≤ m by lia)
   exact div_pos (by exact_mod_cast Nat.choose_pos (by lia : k - 1 ≤ m * n))
     (by exact_mod_cast hk)
 

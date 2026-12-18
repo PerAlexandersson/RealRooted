@@ -55,8 +55,7 @@ theorem chainPolynomial_congr_le
           congr 1
           apply Finset.sum_congr rfl
           intro k _
-          rw [hAB (n + 1) (le_refl _) k (Nat.le_of_lt k.isLt)]
-          rw [ih k k.isLt]
+          rw [hAB (n + 1) (le_refl _) k (Nat.le_of_lt k.isLt), ih k k.isLt]
           intro i hi j hji
           exact hAB i
             ((hi.trans (Nat.le_of_lt_succ k.isLt)).trans (Nat.le_succ n)) j hji
@@ -109,7 +108,6 @@ theorem subdivisionOperator_X_pow_succ_eq
   rw [map_sum]
   congr 1
   apply Finset.sum_congr rfl
-  intro k hk
-  exact (subdivisionOperator_C_mul_X_pow A (A (n + 1) k) k).symm
+  exact fun k hk => (subdivisionOperator_C_mul_X_pow A (A (n + 1) k) k).symm
 
 end RealRooted.BrandenLeite

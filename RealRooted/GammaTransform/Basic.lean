@@ -189,8 +189,7 @@ lemma hasNonnegCoeffs_gammaTransform {d : ℕ} {γ : ℝ[X]} (hγ : HasNonnegCoe
     HasNonnegCoeffs (gammaTransform d γ) := by
   unfold gammaTransform
   apply hasNonnegCoeffs_finsetSum
-  intro i _
-  exact hasNonnegCoeffs_C_mul (hγ i) (hasNonnegCoeffs_gammaBasisTerm d i)
+  exact fun i _ => hasNonnegCoeffs_C_mul (hγ i) (hasNonnegCoeffs_gammaBasisTerm d i)
 
 /-- A positive constant gamma coefficient makes every coefficient in the
 ambient degree box strictly positive. -/
@@ -224,8 +223,7 @@ lemma gammaTransform_X_mul_two (d : ℕ) (γ : ℝ[X]) :
     gammaTransform (d + 2) (X * γ) = X * gammaTransform d γ := by
   refine Polynomial.induction_on' γ ?_ ?_
   · intro p q hp hq
-    rw [show X * (p + q) = X * p + X * q by grind]
-    rw [gammaTransform_add, gammaTransform_add, hp, hq]
+    rw [show X * (p + q) = X * p + X * q by grind, gammaTransform_add, gammaTransform_add, hp, hq]
     ring
   · intro n a
     by_cases h : n ≤ d / 2
@@ -337,8 +335,7 @@ lemma gammaTransform_pad_one {d : ℕ} {γ : ℝ[X]}
     rw [hcoeff] at hs
     simp only [map_zero, zero_mul, add_zero] at hs
     have heq : 2 * (d / 2 + 1) = 2 * (d / 2) + 1 + 1 := by lia
-    rw [← heq]
-    exact hs
+    rwa [← heq]
 
 @[simp] lemma gammaTransform_odd_eval_neg_one (m : ℕ) (γ : ℝ[X]) :
     (gammaTransform (2 * m + 1) γ).eval (-1) = 0 := by
@@ -375,8 +372,7 @@ theorem rootMultiplicity_neg_one_gammaTransform
     simp [hzero] at hcore_eval
   have hcore_not_root :
       ¬(gammaTransform (2 * γ.natDegree) γ).IsRoot (-1) := by
-    rw [Polynomial.IsRoot.def]
-    exact hcore_eval
+    rwa [Polynomial.IsRoot.def]
   have hlinear : (X + 1 : ℝ[X]) = X - C (-1) := by norm_num
   rw [gammaTransform_eq_X_add_one_pow_mul_minimal hγdeg, mul_comm, hlinear,
     rootMultiplicity_mul_X_sub_C_pow hcore_ne,
@@ -439,10 +435,8 @@ lemma gammaTransform_even_injective :
             Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hp hk_gt),
             Polynomial.coeff_monomial]
           simp [hk_ne']
-      have hγ'_deg : γ'.natDegree ≤ m := by
-        simpa [γ', c] using trunc_degree γ hγ
-      have hδ'_deg : δ'.natDegree ≤ m := by
-        simpa [δ', c, hcoeff_top] using trunc_degree δ hδ
+      have hγ'_deg : γ'.natDegree ≤ m := by simpa [γ', c] using trunc_degree γ hγ
+      have hδ'_deg : δ'.natDegree ≤ m := by simpa [δ', c, hcoeff_top] using trunc_degree δ hδ
       have transform_sub (p : ℝ[X]) (a : ℝ) :
           gammaTransform (2 * m) (p - Polynomial.monomial (m + 1) a) =
             gammaTransform (2 * m) p := by
@@ -513,8 +507,7 @@ theorem gammaTransform_eq_zero_iff_of_natDegree_le {d : ℕ} {γ : ℝ[X]}
     (hγ : γ.natDegree ≤ d / 2) :
     gammaTransform d γ = 0 ↔ γ = 0 := by
   constructor
-  · intro hzero
-    exact gammaTransform_injective_of_natDegree_le hγ (by simp) (by simpa using hzero)
+  · exact fun hzero => gammaTransform_injective_of_natDegree_le hγ (by simp) (by simpa using hzero)
   · rintro rfl
     simp
 

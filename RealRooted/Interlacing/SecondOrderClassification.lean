@@ -142,12 +142,10 @@ theorem exists_secondOrderMonomialDiscrim_neg_of_discrim_neg
   have hmain : |linear| + a ^ 2 < (-delta) * m :=
     by simpa [mul_comm] using (div_lt_iff₀ hdenom).mp hratio
   have hm_real : (1 : ℝ) ≤ m := hm_one.le
-  have hmul : (|linear| + a ^ 2) * m ≤ (-delta) * m ^ 2 := by
-    nlinarith
+  have hmul : (|linear| + a ^ 2) * m ≤ (-delta) * m ^ 2 := by nlinarith
   have ha_sq : 0 ≤ a ^ 2 := sq_nonneg a
   have habs : linear ≤ |linear| := le_abs_self linear
-  have hstrict : delta * (m : ℝ) ^ 2 + linear * m + a ^ 2 < 0 := by
-    nlinarith
+  have hstrict : delta * (m : ℝ) ^ 2 + linear * m + a ^ 2 < 0 := by nlinarith
   refine ⟨m, hm_pos, ?_⟩
   rw [secondOrderMonomialDiscrim]
   change (a + d * (m : ℝ)) ^ 2 -
@@ -176,8 +174,7 @@ theorem IsPFPolynomial.secondOrderRayOperator_of_constDerivative_eq_zero
     IsPFPolynomial (secondOrderRayOperator a b 0 d f p) := by
   have hpres := hp.secondOrderPFOperator_of_discrim_nonneg
     (A := f) (B := d) (C₀ := b) (E := a) hf hb hd ha (by nlinarith)
-  rw [secondOrderPFOperator_eq_secondOrderRayOperator] at hpres
-  exact hpres
+  rwa [secondOrderPFOperator_eq_secondOrderRayOperator] at hpres
 
 /-- The sharp root-sum estimate used at a point in a fixed input-root gap.
 
@@ -212,8 +209,7 @@ theorem sum_sq_ge_card_and_sum_sq
     (Multiset.ofList positive)
   have htotal_le : positive.sum + negative.sum ≤ positive.sum := by linarith
   have hpos_sum : 0 < positive.sum := lt_of_lt_of_le hsum htotal_le
-  have hsquares : (positive.sum + negative.sum) ^ 2 ≤ positive.sum ^ 2 := by
-    nlinarith
+  have hsquares : (positive.sum + negative.sum) ^ 2 ≤ positive.sum ^ 2 := by nlinarith
   constructor
   · linarith
   · simpa using
@@ -495,8 +491,7 @@ private theorem derivative_sub_ratio_root_weight_nonneg {p g : ℝ[X]}
     apply Finset.single_le_sum
       (f := fun s ↦ p.eval s / g.derivative.eval s)
       (s := g.roots.toFinset)
-    · intro s hs
-      exact hres_nonneg s (Multiset.mem_toFinset.mp hs)
+    · exact fun s hs => hres_nonneg s (Multiset.mem_toFinset.mp hs)
     · exact hr
   have hone : beta *
       (∑ s ∈ g.roots.toFinset,
@@ -584,8 +579,7 @@ private theorem weighted_rootDeletionSum_strictInterl {g : ℝ[X]}
       (IsKreinSummand.ne_zero_and_splits
         (Or.inr ⟨r, hfactor.symm⟩) hg0 hgs).2
     have hs := strictInterl_self_X_sub_C_mul hq0 hqs r
-    rw [hfactor] at hs
-    exact hs
+    rwa [hfactor] at hs
   · intro ap hap
     rcases List.mem_map.mp hap with ⟨r, hr, rfl⟩
     exact hg_pos.divByMonic_X_sub_C
@@ -651,8 +645,7 @@ theorem derivative_sub_leadingCoeffRatio_degree_leadingCoeff {p g : ℝ[X]}
     have hgcoeff : g.coeff (p.natDegree + 1) = g.leadingCoeff := by
       rw [← hdeg]
       rfl
-    rw [hgcoeff]
-    rw [show p.coeff p.natDegree = p.leadingCoeff by rfl]
+    rw [hgcoeff, show p.coeff p.natDegree = p.leadingCoeff by rfl]
     change (g.leadingCoeff * ((p.natDegree : ℝ) + 1) -
       beta * p.leadingCoeff) = (p.natDegree : ℝ) * g.leadingCoeff
     dsimp [beta]
@@ -672,8 +665,7 @@ theorem derivative_sub_leadingCoeffRatio_degree_leadingCoeff {p g : ℝ[X]}
     simpa [h] using natDegree_sub_le_of_le hderdeg hscaleddeg
   have hnat : h.natDegree = p.natDegree := le_antisymm hupper hlower
   refine ⟨hnat, ?_⟩
-  rw [leadingCoeff, hnat]
-  exact hcoeff
+  rwa [leadingCoeff, hnat]
 
 /-! ## Repeated-root closure -/
 
@@ -732,10 +724,8 @@ private theorem iterateTDeriv_derivative_sub_ratio_interlaces {p g : ℝ[X]}
   have hGdeg : G.natDegree = g.natDegree := by simp [G]
   have hPlc : P.leadingCoeff = p.leadingCoeff := by simp [P]
   have hGlc : G.leadingCoeff = g.leadingCoeff := by simp [G]
-  have hPpos : HasPosLeadingCoeff P := by
-    simpa [HasPosLeadingCoeff, hPlc] using hp_pos
-  have hGpos : HasPosLeadingCoeff G := by
-    simpa [HasPosLeadingCoeff, hGlc] using hg_pos
+  have hPpos : HasPosLeadingCoeff P := by simpa [HasPosLeadingCoeff, hPlc] using hp_pos
+  have hGpos : HasPosLeadingCoeff G := by simpa [HasPosLeadingCoeff, hGlc] using hg_pos
   have hPGdeg : G.natDegree = P.natDegree + 1 := by rw [hPdeg, hGdeg, hdeg]
   have hpair : StrictInterl P G :=
     hpg.iterateTDeriv_common (-epsilon) g.natDegree
@@ -798,17 +788,14 @@ private theorem derivative_sub_leadingCoeffRatio_interl_of_natDegree_ne_zero
   let G : ℕ → ℝ[X] := fun M ↦ iterateTDeriv (-(delta M)) g.natDegree g
   let H : ℕ → ℝ[X] := fun M ↦ (G M).derivative - C beta * P M
   let H₀ : ℝ[X] := g.derivative - C beta * p
-  have hlead_pos : 0 < lead := by
-    exact mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
+  have hlead_pos : 0 < lead := mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
   have hdelta_pos (M : ℕ) : 0 < delta M := by positivity
   have hdelta : Tendsto delta atTop (nhds 0) := by
     simpa [delta, one_div] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hneg_delta : Tendsto (fun M ↦ -(delta M)) atTop (nhds 0) := by
-    simpa using hdelta.neg
+  have hneg_delta : Tendsto (fun M ↦ -(delta M)) atTop (nhds 0) := by simpa using hdelta.neg
   have hPdeg (M : ℕ) : (P M).natDegree = p.natDegree := by simp [P]
-  have hGdeg (M : ℕ) : (G M).natDegree = p.natDegree + 1 := by
-    simp [G, hdeg]
+  have hGdeg (M : ℕ) : (G M).natDegree = p.natDegree + 1 := by simp [G, hdeg]
   have hPlc (M : ℕ) : (P M).leadingCoeff = p.leadingCoeff := by simp [P]
   have hGlc (M : ℕ) : (G M).leadingCoeff = g.leadingCoeff := by simp [G]
   have hHdata (M : ℕ) :

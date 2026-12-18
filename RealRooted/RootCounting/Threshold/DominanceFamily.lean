@@ -154,6 +154,55 @@ private theorem upperDominanceRadius_lt_lowerDominanceRadius_succ
     mul_pos (mul_pos (by linarith : (0 : ℝ) < c - 1)
       (by linarith : (0 : ℝ) < c + 1)) (mul_pos h2 h3)]
 
+private theorem exists_outer_geometric_root_family_of_logConcave_aux
+    {p : ℝ[X]} {N J d : ℕ} {c theta s0 s1 : ℝ}
+    (hc : 3 < c) (htheta : 1 < theta) (hdegree : p.natDegree = N)
+    (hpos : ∀ i, i ≤ N → 0 < p.coeff i)
+    (hlog_concave : ∀ i, 0 < i → i < N →
+      p.coeff (i - 1) * p.coeff (i + 1) ≤ (p.coeff i) ^ 2)
+    (hJ : 1 ≤ J) (hdJ : d + J ≤ N)
+    (hstrong : ∀ j, d < j → j < d + J →
+      c ^ 2 * theta * (p.coeff (j - 1) * p.coeff (j + 1)) ≤ (p.coeff j) ^ 2)
+    (hs0 : 0 < s0) (hs0sign : 0 < (-1 : ℝ) ^ d * p.eval (-s0))
+    (hs1sign : 0 < (-1 : ℝ) ^ (d + J) * p.eval (-s1))
+    (hs0lt : 1 < J → s0 < lowerDominanceRadius p c (d + 1))
+    (hs1gt : 1 < J → upperDominanceRadius p c (d + J - 1) < s1)
+    (hs01 : J = 1 → s0 < s1) :
+    ∃ x : ℕ → ℝ,
+      (∀ i, i < J → 0 < x i ∧ p.IsRoot (-(x i))) ∧
+      (∀ i, i + 1 < J → theta * x i ≤ x (i + 1)) ∧ s0 < x 0 ∧ x (J - 1) < s1 := by
+  have hc0 : (0 : ℝ) < c := by linarith
+  obtain ⟨x, hx⟩ := exists_isRoot_neg_family_of_signed_evals (J := J) (d := d)
+    (lo := fun i => if i = 0 then s0 else upperDominanceRadius p c (d + i))
+    (hi := fun i => if i + 1 = J then s1 else lowerDominanceRadius p c (d + i + 1))
+    (fun i hi => by
+      rcases Nat.eq_zero_or_pos i with rfl | hi0
+      · simpa using hs0sign
+      · simpa [hi0.ne', add_comm i d] using upperDominanceRadius_sign hc htheta hdegree
+          hpos hlog_concave (by lia) (by lia) (hstrong (d + i) (by lia) (by lia)))
+    (fun i hi => by
+      by_cases hl : i + 1 = J
+      · simpa [hl, show i + d + 1 = d + J by lia] using hs1sign
+      · simpa [hl, show i + d + 1 = d + i + 1 by lia] using lowerDominanceRadius_sign hc
+          htheta hdegree hpos hlog_concave (by lia) (by lia) (hstrong _ (by lia) (by lia)))
+    (fun i hi => by
+      split_ifs with h0 hl hl
+      · exact hs01 (by lia)
+      · subst h0; exact hs0lt (by lia)
+      · rw [show i = J - 1 by lia, ← Nat.add_sub_assoc hJ]; exact hs1gt (by lia)
+      · exact upperDominanceRadius_lt_lowerDominanceRadius_succ (by linarith) hpos (by lia))
+  refine ⟨x, fun i hi => ⟨?_, (hx i hi).2.2⟩, fun i hi => ?_, by simpa using (hx 0 hJ).1, ?_⟩
+  · have h := (hx i hi).1
+    split_ifs at h
+    · linarith
+    · exact (upperDominanceRadius_pos hc0 hpos (by lia)).trans h
+  · have h1 := (hx i (by lia)).2.1
+    have h2 := (hx (i + 1) hi).1
+    simp only [show i + 1 ≠ J by lia, Nat.add_one_ne_zero, ↓reduceIte, ← add_assoc] at h1 h2
+    nlinarith [dominanceRadii_separated (j := d + i + 1) hc0 hpos (by lia) (by lia)
+      (hstrong _ (by lia) (by lia))]
+  · simpa [show J - 1 + 1 = J by lia] using (hx (J - 1) (by lia)).2.1
+
 /-- Strong log-concavity on an initial coefficient range yields positive
 negative-root magnitudes with geometric separation. The last magnitude lies
 below the lower dominance radius at index `J`. -/
@@ -172,89 +221,28 @@ theorem exists_outer_geometric_root_family_of_logConcave
       (∀ i, i < J → 0 < x i ∧ p.IsRoot (-(x i))) ∧
       (∀ i, i + 1 < J → theta * x i ≤ x (i + 1)) ∧
       x (J - 1) < c * p.coeff (J - 1) / p.coeff J := by
-  classical
-  have hc0 : (0 : ℝ) < c := by linarith
-  have hsign_lower : ∀ j, 1 ≤ j → j ≤ J →
-      0 < (-1 : ℝ) ^ j * p.eval (-(lowerDominanceRadius p c j)) :=
-    fun j hj hjJ => lowerDominanceRadius_sign hc htheta hdegree hpos hlog_concave hj
-      (by lia) (hstrong j hj hjJ)
-  have hsign_upper : ∀ j, 1 ≤ j → j ≤ J →
-      0 < (-1 : ℝ) ^ j * p.eval (-(upperDominanceRadius p c j)) :=
-    fun j hj hjJ => upperDominanceRadius_sign hc htheta hdegree hpos hlog_concave hj
-      (by lia) (hstrong j hj hjJ)
-  have hwidth : ∀ j, 1 ≤ j → j ≤ J →
-      theta * lowerDominanceRadius p c j ≤ upperDominanceRadius p c j :=
-    fun j hj hjJ => dominanceRadii_separated hc0 hpos hj (by lia) (hstrong j hj hjJ)
-  have heval1 : 0 < p.eval 1 := eval_one_pos_of_coeff_pos hdegree hpos
-  set s0 : ℝ := min (lowerDominanceRadius p c 1 / 2)
-    (min 1 (p.coeff 0 / (2 * p.eval 1))) with hs0
-  have hradius1 : 0 < lowerDominanceRadius p c 1 :=
-    lowerDominanceRadius_pos hc0 hpos (by lia) (by lia)
-  have hs0pos : 0 < s0 := by
-    rw [hs0]
-    refine lt_min (by linarith) (lt_min (by norm_num) ?_)
-    exact div_pos (hpos 0 (by lia)) (mul_pos (by norm_num) heval1)
-  have hs0le1 : s0 ≤ 1 := le_trans (min_le_right _ _) (min_le_left _ _)
-  have hs0lt : s0 < lowerDominanceRadius p c 1 :=
-    lt_of_le_of_lt (min_le_left _ _) (by linarith)
-  have hs0sign : 0 < p.eval (-s0) := by
-    refine sign_near_zero_of_pos_coeffs (by simpa [hdegree] using hpos)
-      hs0pos hs0le1 ?_
-    have hb : s0 ≤ p.coeff 0 / (2 * p.eval 1) :=
-      le_trans (min_le_right _ _) (min_le_right _ _)
-    rw [le_div_iff₀ (by positivity)] at hb
-    nlinarith
-  set lo : ℕ → ℝ := fun i => if i = 0 then s0 else upperDominanceRadius p c i
-    with hlo
-  have hlosign : ∀ i, i < J →
-      0 < (-1 : ℝ) ^ i * p.eval (-(lo i)) := by
-    intro i hi
-    rcases Nat.eq_zero_or_pos i with rfl | hi0
-    · simpa [hlo] using hs0sign
-    · have hi_ne : i ≠ 0 := by lia
-      have hloi : lo i = upperDominanceRadius p c i := by
-        simp only [hlo, ite_eq_right hi_ne]
-      rw [hloi]
-      exact hsign_upper i hi0 (by lia)
-  have hloup : ∀ i, i < J → lo i < lowerDominanceRadius p c (i + 1) := by
-    intro i hi
-    rcases Nat.eq_zero_or_pos i with rfl | hi0
-    · simpa [hlo] using hs0lt
-    · have hi_ne : i ≠ 0 := by lia
-      have hloi : lo i = upperDominanceRadius p c i := by
-        simp only [hlo, ite_eq_right hi_ne]
-      rw [hloi]
-      exact upperDominanceRadius_lt_lowerDominanceRadius_succ
-        (by linarith) hpos (by lia)
-  obtain ⟨x, hx⟩ := exists_isRoot_neg_family_of_signed_evals (d := 0)
-    (by simpa using hlosign)
-    (fun i hi => by simpa using hsign_lower (i + 1) (by lia) (by lia)) hloup
-  refine ⟨x, ?_, ?_, ?_⟩
-  · intro i hi
-    obtain ⟨hxi, -, hxroot⟩ := hx i hi
-    refine ⟨?_, hxroot⟩
-    rcases Nat.eq_zero_or_pos i with rfl | hi0
-    · have hlo0 : lo 0 = s0 := by simp [hlo]
-      rw [hlo0] at hxi
-      linarith
-    · have hi_ne : i ≠ 0 := by lia
-      have hloi : lo i = upperDominanceRadius p c i := by
-        simp only [hlo, ite_eq_right hi_ne]
-      rw [hloi] at hxi
-      exact lt_trans (upperDominanceRadius_pos hc0 hpos (by lia)) hxi
-  · intro i hi
-    obtain ⟨-, hxi, -⟩ := hx i (by lia)
-    obtain ⟨hxi1, -, -⟩ := hx (i + 1) hi
-    have hi1_ne : i + 1 ≠ 0 := by lia
-    have hloi1 : lo (i + 1) = upperDominanceRadius p c (i + 1) := by
-      simp only [hlo, ite_eq_right hi1_ne]
-    rw [hloi1] at hxi1
-    have hsep := hwidth (i + 1) (by lia) (by lia)
-    nlinarith
-  · obtain ⟨-, hxi, -⟩ := hx (J - 1) (by lia)
-    have hidx : J - 1 + 1 = J := by lia
-    rw [hidx, lowerDominanceRadius] at hxi
-    exact hxi
+  have h1 := lowerDominanceRadius_pos (c := c) (j := 1) (by linarith) hpos le_rfl (by lia)
+  have he := eval_one_pos_of_coeff_pos hdegree hpos
+  have h0 := hpos 0 (by lia)
+  set s0 : ℝ := min (lowerDominanceRadius p c 1 / 2) (min 1 (p.coeff 0 / (2 * p.eval 1)))
+  have hs0 : 0 < s0 := lt_min (by linarith) (lt_min one_pos (by positivity))
+  have hs0lt : s0 < lowerDominanceRadius p c 1 := (min_le_left _ _).trans_lt (by linarith)
+  have hb : s0 ≤ p.coeff 0 / (2 * p.eval 1) := (min_le_right _ _).trans (min_le_right _ _)
+  rw [le_div_iff₀ (by positivity)] at hb
+  have hsign := sign_near_zero_of_pos_coeffs (p := p) (by simpa [hdegree] using hpos) hs0
+    ((min_le_right _ _).trans (min_le_left _ _)) (by nlinarith)
+  obtain ⟨x, hx, hsep, -, hlast⟩ := exists_outer_geometric_root_family_of_logConcave_aux
+    (d := 0) (s0 := s0) (s1 := lowerDominanceRadius p c J) hc htheta hdegree hpos
+    hlog_concave hJpos (by lia) (fun j hj hjJ => hstrong j (by lia) (by lia)) hs0
+    (by simpa using hsign)
+    (by simpa using (lowerDominanceRadius_sign hc htheta hdegree hpos hlog_concave hJpos
+      (by lia) (hstrong J hJpos le_rfl)))
+    (fun _ => by simpa using hs0lt)
+    (fun _ => by simpa [show J - 1 + 1 = J by lia] using
+      (upperDominanceRadius_lt_lowerDominanceRadius_succ (j := J - 1) (by linarith) hpos
+        (by lia)))
+    (fun h => by subst h; simpa using hs0lt)
+  exact ⟨x, hx, hsep, by rwa [lowerDominanceRadius] at hlast⟩
 
 /-- Strong log-concavity on a terminal coefficient range yields positive
 negative-root magnitudes with geometric separation. The first magnitude lies
@@ -274,101 +262,24 @@ theorem exists_top_geometric_root_family_of_logConcave
       (∀ i, i < J → 0 < x i ∧ p.IsRoot (-(x i))) ∧
       (∀ i, i + 1 < J → theta * x i ≤ x (i + 1)) ∧
       p.coeff (N - J) / (c * p.coeff (N - J + 1)) < x 0 := by
-  classical
   have hc0 : (0 : ℝ) < c := by linarith
-  have hsign_lower : ∀ k, N - J ≤ k → 1 ≤ k → k + 1 ≤ N →
-      0 < (-1 : ℝ) ^ k * p.eval (-(lowerDominanceRadius p c k)) :=
-    fun k hk hj hnext => lowerDominanceRadius_sign hc htheta hdegree hpos hlog_concave hj
-      hnext (hstrong k hk hnext)
-  have hsign_upper : ∀ k, N - J ≤ k → 1 ≤ k → k + 1 ≤ N →
-      0 < (-1 : ℝ) ^ k * p.eval (-(upperDominanceRadius p c k)) :=
-    fun k hk hj hnext => upperDominanceRadius_sign hc htheta hdegree hpos hlog_concave hj
-      hnext (hstrong k hk hnext)
-  have hwidth : ∀ k, N - J ≤ k → 1 ≤ k → k + 1 ≤ N →
-      theta * lowerDominanceRadius p c k ≤ upperDominanceRadius p c k :=
-    fun k hk hj hnext => dominanceRadii_separated hc0 hpos hj hnext (hstrong k hk hnext)
-  have heval1 : 0 < p.eval 1 := eval_one_pos_of_coeff_pos hdegree hpos
-  have hcoeffN : 0 < p.coeff N := hpos N le_rfl
-  set sinf : ℝ := max (1 + p.eval 1 / p.coeff N)
-    (1 + upperDominanceRadius p c (N - 1)) with hsinf
-  have hsinf1 : 1 ≤ sinf := by
-    refine le_trans ?_ (le_max_left (1 + p.eval 1 / p.coeff N)
-      (1 + upperDominanceRadius p c (N - 1)))
-    have : 0 < p.eval 1 / p.coeff N := div_pos heval1 hcoeffN
-    linarith
-  have hsinflt : p.eval 1 < p.coeff N * sinf := by
-    have hle : 1 + p.eval 1 / p.coeff N ≤ sinf := le_max_left _ _
-    have hid : p.coeff N * (1 + p.eval 1 / p.coeff N) =
-        p.coeff N + p.eval 1 := by
-      field_simp
-    nlinarith
-  have hsinf_upper : upperDominanceRadius p c (N - 1) < sinf :=
-    lt_of_lt_of_le (by linarith) (le_max_right _ _)
-  have hsign_inf : 0 < (-1 : ℝ) ^ N * p.eval (-sinf) := by
-    have hfar := sign_at_far_left_of_eval_one_lt
-      (p := p) (by simpa [hdegree] using hpos) (by rw [hdegree]; lia)
-      hsinf1 (by simpa [hdegree] using hsinflt)
-    simpa [hdegree] using hfar
-  set hiend : ℕ → ℝ := fun i =>
-    if i + 1 = J then sinf else lowerDominanceRadius p c (N - J + i + 1)
-    with hhiend
-  have hlosign : ∀ i, i < J →
-      0 < (-1 : ℝ) ^ (i + (N - J)) *
-        p.eval (-(upperDominanceRadius p c (N - J + i))) := by
-    intro i hi
-    have hidx : i + (N - J) = N - J + i := by lia
-    rw [hidx]
-    exact hsign_upper (N - J + i) (by lia) (by lia) (by lia)
-  have hhisign : ∀ i, i < J →
-      0 < (-1 : ℝ) ^ (i + (N - J) + 1) * p.eval (-(hiend i)) := by
-    intro i hi
-    by_cases hilast : i + 1 = J
-    · have hhi : hiend i = sinf := by simp [hhiend, hilast]
-      rw [hhi]
-      have hidx : i + (N - J) + 1 = N := by lia
-      rw [hidx]
-      exact hsign_inf
-    · have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by
-        simp [hhiend, hilast]
-      rw [hhi]
-      have hidx : i + (N - J) + 1 = N - J + i + 1 := by lia
-      rw [hidx]
-      exact hsign_lower (N - J + i + 1) (by lia) (by lia) (by lia)
-  have hloup : ∀ i, i < J →
-      upperDominanceRadius p c (N - J + i) < hiend i := by
-    intro i hi
-    by_cases hilast : i + 1 = J
-    · have hhi : hiend i = sinf := by simp [hhiend, hilast]
-      rw [hhi]
-      have hidx : N - J + i = N - 1 := by lia
-      rw [hidx]
-      exact hsinf_upper
-    · have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by
-        simp [hhiend, hilast]
-      rw [hhi]
-      exact upperDominanceRadius_lt_lowerDominanceRadius_succ
-        (by linarith) hpos (by lia)
-  obtain ⟨x, hx⟩ := exists_isRoot_neg_family_of_signed_evals
-    (d := N - J) hlosign hhisign hloup
-  refine ⟨x, ?_, ?_, ?_⟩
-  · intro i hi
-    obtain ⟨hxi, -, hxroot⟩ := hx i hi
-    exact ⟨lt_trans (upperDominanceRadius_pos hc0 hpos (by lia)) hxi, hxroot⟩
-  · intro i hi
-    obtain ⟨-, hxi, -⟩ := hx i (by lia)
-    obtain ⟨hxi1, -, -⟩ := hx (i + 1) hi
-    have hilast : i + 1 ≠ J := by lia
-    have hhi : hiend i = lowerDominanceRadius p c (N - J + i + 1) := by
-      simp [hhiend, hilast]
-    rw [hhi] at hxi
-    have hidx : N - J + (i + 1) = N - J + i + 1 := by lia
-    rw [hidx] at hxi1
-    have hsep := hwidth (N - J + i + 1) (by lia) (by lia) (by lia)
-    nlinarith
-  · obtain ⟨hxi, -, -⟩ := hx 0 (by lia)
-    have hidx : N - J + 0 = N - J := by lia
-    rw [hidx, upperDominanceRadius] at hxi
-    exact hxi
+  have he := div_pos (eval_one_pos_of_coeff_pos hdegree hpos) (hpos N le_rfl)
+  have hu := upperDominanceRadius_pos (j := N - 1) hc0 hpos (by lia)
+  obtain ⟨x, hx, hsep, hfirst, -⟩ := exists_outer_geometric_root_family_of_logConcave_aux
+    (d := N - J) (s0 := upperDominanceRadius p c (N - J))
+    (s1 := 1 + p.eval 1 / p.coeff N + upperDominanceRadius p c (N - 1)) hc htheta hdegree
+    hpos hlog_concave hJpos (by lia) (fun k hk hkJ => hstrong k (by lia) (by lia))
+    (upperDominanceRadius_pos hc0 hpos (by lia))
+    (upperDominanceRadius_sign hc htheta hdegree hpos hlog_concave (by lia) (by lia)
+      (hstrong _ le_rfl (by lia)))
+    (by
+      rw [show N - J + J = p.natDegree by lia]
+      exact sign_at_far_left_of_eval_one_lt (by simpa [hdegree] using hpos) (by lia)
+        (by linarith) (by rw [hdegree, ← div_lt_iff₀' (hpos N le_rfl)]; linarith))
+    (fun _ => upperDominanceRadius_lt_lowerDominanceRadius_succ (by linarith) hpos (by lia))
+    (fun _ => by rw [show N - J + J - 1 = N - 1 by lia]; linarith)
+    (fun h => by subst h; linarith)
+  exact ⟨x, hx, hsep, by rwa [upperDominanceRadius] at hfirst⟩
 
 end
 

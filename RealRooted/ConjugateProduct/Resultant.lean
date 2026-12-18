@@ -73,8 +73,7 @@ theorem reciprocalConjugate_eq_prod {f : ℂ[X]} (hf : f.Monic) (r : ℂ) :
   rw [he, eval_comp, eval_mul, eval_C, eval_X, hmap, eval_multiset_prod,
     eval_multiset_prod]
   simp only [Multiset.map_map, Function.comp_def, eval_sub, eval_X, eval_C, eval_mul]
-  have hfactor (b : ℂ) : r - conj b * a = (r * a⁻¹ - conj b) * a := by
-    field_simp
+  have hfactor (b : ℂ) : r - conj b * a = (r * a⁻¹ - conj b) * a := by field_simp
   simp_rw [hfactor]
   rw [Multiset.prod_map_mul]
   simp only [Multiset.map_const', Multiset.prod_replicate,

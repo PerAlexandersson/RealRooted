@@ -88,8 +88,7 @@ theorem forall_splits_affine_pencil_iff {a b c d M : ℝ}
     obtain ⟨l, hl, hlM, hbad⟩ :=
       exists_not_splits_affine_pencil ha hb hd hM (lt_of_not_ge hdet)
     exact hbad (h l hl.le hlM)
-  · intro hdet l hl _
-    exact splits_affine_pencil_of_le hb hl hdet
+  · exact fun hdet l hl _ => splits_affine_pencil_of_le hb hl hdet
 
 /-- Testing every nonnegative pencil parameter gives the same exact boundary
 as testing the ordered interval `[0,4]`. -/
@@ -101,7 +100,6 @@ theorem forall_nonneg_splits_affine_pencil_iff {a b c d : ℝ}
   · intro h
     exact (forall_splits_affine_pencil_iff ha hb hd (M := 4) (by norm_num)).mp
       (fun l hl _ => h l hl)
-  · intro hdet l hl
-    exact splits_affine_pencil_of_le hb hl hdet
+  · exact fun hdet l hl => splits_affine_pencil_of_le hb hl hdet
 
 end RealRooted.ExponentialRows

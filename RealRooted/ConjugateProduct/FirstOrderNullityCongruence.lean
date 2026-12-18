@@ -42,8 +42,7 @@ theorem map_eval_conjTranspose_mul_mul (G : Matrix ι ι ℂ[X]) (U : Matrix ι 
   have hC (A : Matrix ι ι ℂ) :
       (Polynomial.evalRingHom r).mapMatrix (A.map Polynomial.C) = A := by
     apply Matrix.ext
-    intro i j
-    exact Polynomial.eval_C
+    exact fun i j => Polynomial.eval_C
   change (Polynomial.evalRingHom r).mapMatrix _ = _
   rw [map_mul, map_mul, hC, hC]
   rfl

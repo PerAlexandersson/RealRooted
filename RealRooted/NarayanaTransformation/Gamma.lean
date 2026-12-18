@@ -68,8 +68,7 @@ theorem narayanaZeroGammaPolynomial_pure_rec (n : ℕ) :
   simp only [gammaTransform_narayanaZeroGammaPolynomial]
   have hrec := narayanaPolynomial_pure_rec 0 n
   simp only [Nat.cast_zero, mul_zero] at hrec
-  rw [map_neg, map_neg]
-  rw [C_ofNat 4]
+  rw [map_neg, map_neg, C_ofNat 4]
   convert hrec using 1 <;> ring_nf
 
 private lemma narayanaZeroGammaCoeff_mul_factorial {n k : ℕ} (hk : 2 * k ≤ n) :

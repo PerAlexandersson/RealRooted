@@ -83,8 +83,7 @@ private theorem strictTuples_card (n N : ℕ) :
   have hcard : (strictTuples n N).card =
       Fintype.card {f : Fin n → Fin N // StrictMono f} := by
     simp [strictTuples, Fintype.card_subtype]
-  rw [hcard, Fintype.card_congr (strictTupleSubsetEquiv n N)]
-  rw [Fintype.card_subtype]
+  rw [hcard, Fintype.card_congr (strictTupleSubsetEquiv n N), Fintype.card_subtype]
   have hpow : (Finset.powersetCard n (univ : Finset (Fin N))).card =
       Nat.choose N n := by simp
   rw [← hpow]
@@ -99,8 +98,7 @@ private def gapPrefix {n : ℕ} (D : Finset (Fin n)) (i : Fin n) : ℕ :=
 private theorem gapPrefix_le_val {n : ℕ} (D : Finset (Fin n)) (i : Fin n) :
     gapPrefix D i ≤ i.val := by
   have hs : D.filter (fun j => j < i) ⊆ Finset.Iio i := by
-    intro j hj
-    exact Finset.mem_Iio.mpr (Finset.mem_filter.mp hj).2
+    exact fun j hj => Finset.mem_Iio.mpr (Finset.mem_filter.mp hj).2
   exact (Finset.card_le_card hs).trans (by simp)
 
 private theorem gapPrefix_last {n : ℕ} (hn : 0 < n) (D : Finset (Fin n))
@@ -194,8 +192,7 @@ private def shiftedTuple {n k : ℕ} (D : Finset (Fin (n + 1)))
     (v : {v : Fin (n + 1) → Fin k // v ∈ forcedGapWords (n + 1) k D}) :
     {g : Fin (n + 1) → Fin (k + n - D.card) // StrictMono g} := by
   refine ⟨fun i => ⟨shiftedRank D v.1 i, shiftedRank_lt D hD v.1 v.2 i⟩, ?_⟩
-  intro i j hij
-  exact Fin.lt_def.mpr ((shiftedRank_strictMono D v.1 v.2) hij)
+  exact fun i j hij => Fin.lt_def.mpr ((shiftedRank_strictMono D v.1 v.2) hij)
 
 private theorem strictTuple_ge_index {n N : ℕ}
     (g : Fin (n + 1) → Fin N) (hg : StrictMono g) (i : Fin (n + 1)) :
@@ -262,8 +259,7 @@ private def unshiftedTuple {n k : ℕ} (D : Finset (Fin (n + 1)))
   refine ⟨fun i => ⟨unshiftedRank D g.1 i, unshiftedRank_lt D hD g.1 g.2 i⟩, ?_⟩
   rw [forcedGapWords, Finset.mem_filter]
   refine ⟨Finset.mem_univ _, ?_, ?_⟩
-  · intro i j hij
-    exact Fin.le_def.mpr ((unshiftedRank_monotone D g.1 g.2) hij)
+  · exact fun i j hij => Fin.le_def.mpr ((unshiftedRank_monotone D g.1 g.2) hij)
   · intro i hi j hij
     have hiVal : i.val < n := by have := hD i hi; lia
     have hidx : i = (⟨i.val, hiVal⟩ : Fin n).castSucc := Fin.ext rfl

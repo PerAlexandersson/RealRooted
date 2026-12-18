@@ -91,8 +91,7 @@ theorem gammaU_strictInterl_gammaV (n : ℕ) (hn : 2 ≤ n) :
   have hUzero := gammaU_coeff_zero n hn
   have hVzero := gammaV_coeff_zero n hn
   have hVroot : (gammaV n).IsRoot 0 := by
-    rw [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
-    exact hVzero
+    rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
   rcases natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted
       hall hUne hVne with hsame | hsucc | hrevsucc
   · apply strictInterl_of_allComboRealRooted_of_sameDegree_of_nonneg_of_eval_cross_gt

@@ -216,8 +216,7 @@ private lemma snakeCrossCoverEdge_takePrefix_succ_shift_forward
         lia
       have hletter_prefixD :
           (w.takePrefix (last + 1)).getD idx SnakeLetter.L = SnakeLetter.L := by
-        rw [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
-        exact hletter
+        rwa [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
       have hletter_prefix? :
           (w.takePrefix (last + 1))[idx]?.getD SnakeLetter.L = SnakeLetter.L := by
         simpa [List.getD_eq_getElem?_getD] using hletter_prefixD
@@ -249,8 +248,7 @@ private lemma snakeCrossCoverEdge_takePrefix_succ_shift_forward
         lia
       have hletter_prefixD :
           (w.takePrefix (last + 1)).getD idx SnakeLetter.L = SnakeLetter.R := by
-        rw [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
-        exact hletter
+        rwa [SnakeWord.getD_takePrefix_of_lt hidx_prefix]
       have hletter_prefix? :
           (w.takePrefix (last + 1))[idx]?.getD SnakeLetter.L = SnakeLetter.R := by
         simpa [List.getD_eq_getElem?_getD] using hletter_prefixD
@@ -302,8 +300,7 @@ private lemma snakeCrossCoverEdge_takePrefix_succ_shift_reverse
       have hletter? : w[idx]?.getD SnakeLetter.L = SnakeLetter.L := by
         simpa [List.getD_eq_getElem?_getD] using hletterD
       have ha' : a + 2 * m = snakeRowCode (w.length - (idx + 1)) := by
-        have ha0 : a = 2 * ((last + 1) - (idx + 1)) := by
-          simpa [hprefix_len, snakeRowCode] using ha
+        have ha0 : a = 2 * ((last + 1) - (idx + 1)) := by simpa [hprefix_len, snakeRowCode] using ha
         change a + 2 * m = 2 * (w.length - (idx + 1))
         dsimp [m]
         lia
@@ -391,8 +388,7 @@ theorem snakeCoverEdge_takePrefix_succ_shift_iff
     · left
       constructor
       · lia
-      · have hbound0 : b < 2 * (last + 1 + 1) := by
-          simpa [snakeCodeBound, hprefix_len] using hbound
+      · have hbound0 : b < 2 * (last + 1 + 1) := by simpa [snakeCodeBound, hprefix_len] using hbound
         rw [snakeCodeBound]
         dsimp [m]
         lia
@@ -402,8 +398,7 @@ theorem snakeCoverEdge_takePrefix_succ_shift_iff
 theorem snakeCoverEdge_lt {w : SnakeWord} {a b : ℕ}
     (hcover : snakeCoverEdge w a b = true) :
     a < b := by
-  rw [snakeCoverEdge] at hcover
-  rw [Bool.or_eq_true] at hcover
+  rw [snakeCoverEdge, Bool.or_eq_true] at hcover
   rcases hcover with hchain | hcross
   · rw [Bool.and_eq_true] at hchain
     rcases hchain with ⟨hnext, _hbound⟩

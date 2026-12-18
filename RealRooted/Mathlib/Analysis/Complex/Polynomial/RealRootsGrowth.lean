@@ -88,9 +88,7 @@ theorem Splits.sum_inv_sq_sub_roots {p : ℝ[X]} (hp : p.Splits) {x : ℝ}
   classical
   induction hp using Submonoid.closure_induction with
   | mem p hp =>
-    rcases hp with ⟨a, rfl⟩ | ⟨a, rfl⟩
-    · simp
-    · simp
+    rcases hp with ⟨a, rfl⟩ | ⟨a, rfl⟩ <;> simp
   | one => simp
   | mul p q _ _ ihp ihq =>
     have hp : p.eval x ≠ 0 := (mul_ne_zero_iff.mp (by simpa only [eval_mul] using hx)).1

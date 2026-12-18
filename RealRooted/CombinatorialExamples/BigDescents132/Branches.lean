@@ -508,8 +508,7 @@ theorem differentiableAt_sqrtLower {w : ℂ} (hw : w.im < 0) : DifferentiableAt 
 theorem sqrtUpper_eq_cpow_of_arg {w : ℂ} (hw : w ≠ 0) (harg : -(Real.pi / 2) < w.arg) :
     sqrtUpper w = w ^ ((1 : ℂ) / 2) := by
   have hne : (-Complex.I) * w ≠ 0 := mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) hw
-  have hnegI : (-Complex.I).arg = -(Real.pi / 2) := by
-    rw [Complex.arg_neg_I]
+  have hnegI : (-Complex.I).arg = -(Real.pi / 2) := by rw [Complex.arg_neg_I]
   have harg_mul : ((-Complex.I) * w).arg = w.arg - Real.pi / 2 := by
     have hmem : (-Complex.I).arg + w.arg ∈ Set.Ioc (-Real.pi) Real.pi := by
       rw [hnegI]; exact ⟨by linarith, by linarith [Complex.arg_le_pi w, Real.pi_pos]⟩
@@ -659,8 +658,7 @@ theorem sqrtUpper_conj {w : ℂ} (hw : 0 ≤ w.im) :
         linarith [Real.pi_pos]
     have hcc := Complex.cpow_conj z ((1 : ℂ) / 2) harg_ne
     have hcz : starRingEnd ℂ z = (-Complex.I) * w := by simp [z]
-    have hc12 : starRingEnd ℂ ((1 : ℂ) / 2) = ((1 : ℂ) / 2) := by
-      rw [map_div₀, map_one, map_ofNat]
+    have hc12 : starRingEnd ℂ ((1 : ℂ) / 2) = ((1 : ℂ) / 2) := by rw [map_div₀, map_one, map_ofNat]
     rw [hcz, hc12] at hcc
     unfold sqrtUpper sqrtLower
     rw [map_mul, ← Complex.exp_conj, ← hcc]
@@ -788,173 +786,59 @@ theorem exists_Brect_eq_B132GF (σ : ℝ) :
         brect (sD2 σ) σ z = b132GF (fu σ) z ∧
         brect (sD3 σ) σ z = b132GF (fu σ) z ∧
         brect (sD4 σ) σ z = b132GF (fu σ) z := by
-  have hcont_SD0 : ContinuousAt (sD0 σ) 0 := by
-    unfold sD0
-    have hc1 : ContinuousAt (fun z : ℂ => (1 - z / fzc σ) ^ ((1 : ℂ) / 2)) 0 :=
+  have hs := fs_pos σ; have hu := fu_pos σ; have hR := fR_pos σ
+  have hfs : fs σ = 1 + fu σ := rfl
+  have hB : ContinuousAt (b132GF (fu σ)) 0 := by
+    refine (continuousOn_tsum (f := fun n z => b132C (fu σ) n * z ^ n)
+      (fun n => by fun_prop) summable_geometric_two (fun n z hz => ?_)).continuousAt
+      (Metric.closedBall_mem_nhds 0 (by positivity : 0 < (8 * fs σ)⁻¹))
+    rw [b132C, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs]
+    refine (mul_le_mul_of_nonneg_right (abs_B132_eval_neg_le hu n) (by positivity)).trans ?_
+    rw [← mul_pow, ← hfs]
+    refine pow_le_pow_left₀ (by positivity) ?_ n
+    calc 4 * fs σ * ‖z‖ ≤ 4 * fs σ * (8 * fs σ)⁻¹ := by gcongr; exact mem_closedBall_zero_iff.1 hz
+      _ = 1 / 2 := by field_simp; norm_num
+  have hS : ContinuousAt (sD0 σ) 0 := by
+    have hc : ∀ a : ℂ, ContinuousAt (fun z : ℂ => (1 - z / a) ^ ((1 : ℂ) / 2)) 0 := fun a =>
       (Complex.continuousAt_cpow_const_of_re_pos (Or.inl (by simp)) (by norm_num)).comp
         (continuousAt_const.sub (continuousAt_id.div_const _))
-    have hc2 : ContinuousAt (fun z : ℂ => (1 - z / starRingEnd ℂ (fzc σ)) ^ ((1 : ℂ) / 2)) 0 :=
-      (Complex.continuousAt_cpow_const_of_re_pos (Or.inl (by simp)) (by norm_num)).comp
-        (continuousAt_const.sub (continuousAt_id.div_const _))
-    have hc3 : ContinuousAt (fun z : ℂ => (1 - z / (fr1 σ : ℂ)) ^ ((1 : ℂ) / 2)) 0 :=
-      (Complex.continuousAt_cpow_const_of_re_pos (Or.inl (by simp)) (by norm_num)).comp
-        (continuousAt_const.sub (continuousAt_id.div_const _))
-    have hc4 : ContinuousAt (fun z : ℂ => (1 - z / (fr2 σ : ℂ)) ^ ((1 : ℂ) / 2)) 0 :=
-      (Complex.continuousAt_cpow_const_of_re_pos (Or.inl (by simp)) (by norm_num)).comp
-        (continuousAt_const.sub (continuousAt_id.div_const _))
-    exact ((hc1.mul hc2).mul hc3).mul hc4
-  have hSD0_0 : sD0 σ 0 = 1 := by unfold sD0; simp
-  rcases Metric.continuousAt_iff.mp hcont_SD0 (1 / 2) (by norm_num) with ⟨δ, hδ_pos, hδ⟩
-  set K : ℝ := 8 * fu σ + 4 * fs σ + fs σ * (2 * fs σ - 1) + 1
-  have hK1 : 1 ≤ K := by have := fs_gt_one σ; have := fu_pos σ; dsimp only [K]; nlinarith
-  have hK_pos : 0 < K := by linarith
-  set r₁ := min (min (fR σ / 2) ((8 * fs σ)⁻¹)) (min δ (1 / (4 * K)))
-  have hr₁_pos : 0 < r₁ := by
-    refine lt_min (lt_min (div_pos (fR_pos σ) (by norm_num)) (inv_pos.mpr (by linarith [fs_pos σ])))
-      (lt_min hδ_pos (div_pos one_pos (by linarith)))
-  have hr₁_R : r₁ < fR σ := lt_of_le_of_lt (le_trans (min_le_left _ _) (min_le_left _ _)) (by
-    linarith [fR_pos σ])
-  have hr₁_4s : r₁ < (4 * fs σ)⁻¹ := by
-    have h1 : r₁ ≤ (8 * fs σ)⁻¹ := le_trans (min_le_left _ _) (min_le_right _ _)
-    have h2 : (8 * fs σ)⁻¹ < (4 * fs σ)⁻¹ :=
-      inv_strictAnti₀ (by linarith [fs_pos σ]) (by linarith [fs_pos σ])
-    exact lt_of_le_of_lt h1 h2
-  refine ⟨r₁, hr₁_pos, hr₁_R, hr₁_4s, fun z hz0 hz => ?_⟩
-  have hz_R : ‖z‖ < fR σ := lt_trans hz hr₁_R
-  have hz_4s : ‖z‖ < (4 * (1 + fu σ))⁻¹ := by
-    have : fs σ = 1 + fu σ := rfl; rw [← this]; exact lt_trans hz hr₁_4s
-  have hz_8s : ‖z‖ ≤ (8 * fs σ)⁻¹ := le_trans hz.le (le_trans (min_le_left _ _) (min_le_right _ _))
-  have hz_δ : ‖z‖ < δ := lt_of_lt_of_le hz (le_trans (min_le_right _ _) (min_le_left _ _))
-  have hz_K : ‖z‖ < 1 / (4 * K) := lt_of_lt_of_le hz (le_trans (min_le_right _ _) (min_le_right _
-    _))
-  have hz_lt1 : ‖z‖ < 1 := lt_trans hz_K (by rw [div_lt_one (by linarith)]; linarith)
-  have hSD_all := SD_eq_SD0_of_norm_lt hz_R
-  have hB_norm_le : ‖b132GF (fu σ) z‖ ≤ 2 := by
-    unfold b132GF
-    have hsum := b132GF_summable_norm (fu_pos σ) hz_4s
-    have hle_geo : ∀ n : ℕ, ‖b132C (fu σ) n * z ^ n‖ ≤ (1 / 2 : ℝ) ^ n := by
-      intro n
-      rw [b132C, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs]
-      have h1 := abs_B132_eval_neg_le (fu_pos σ) n
-      have h2 : (4 * (1 + fu σ)) * ‖z‖ ≤ 1 / 2 := by
-        have hs : fs σ = 1 + fu σ := rfl; rw [← hs]
-        have hmul := mul_le_mul_of_nonneg_left hz_8s (by linarith [fs_pos σ] : 0 ≤ 4 * fs σ)
-        have hEq : 4 * fs σ * (8 * fs σ)⁻¹ = 1 / 2 := by have := (fs_pos σ).ne'; field_simp; ring
-        linarith
-      calc |(b132 n).eval (-fu σ)| * ‖z‖ ^ n ≤ (4 * (1 + fu σ)) ^ n * ‖z‖ ^ n :=
-            mul_le_mul_of_nonneg_right h1 (pow_nonneg (norm_nonneg z) n)
-        _ = (4 * (1 + fu σ) * ‖z‖) ^ n := (mul_pow _ _ n).symm
-        _ ≤ (1 / 2 : ℝ) ^ n := pow_le_pow_left₀ (mul_nonneg (by linarith [fu_pos σ]) (norm_nonneg
-          z)) h2 n
-    have htsum_le := (hsum.tsum_le_tsum hle_geo (summable_geometric_of_lt_one (by norm_num) (by
-      norm_num)))
-    rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)] at htsum_le
-    calc ‖∑' n, b132C (fu σ) n * z ^ n‖ ≤ ∑' n, ‖b132C (fu σ) n * z ^ n‖ :=
-        norm_tsum_le_tsum_norm hsum
-      _ ≤ (1 - 1 / 2 : ℝ)⁻¹ := htsum_le
-      _ = 2 := by norm_num
-  set L : ℂ := 2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) * b132GF (fu σ) z + plin z (fs σ)
-  have hL_sq : L ^ 2 = (sD0 σ z) ^ 2 := by
-    have hq := b132GF_quadratic (fu_pos σ) hz_4s
-    dsimp only at hq
-    have hfsC : (1 : ℂ) + (fu σ : ℂ) = (fs σ : ℂ) := by unfold fs; push_cast; rfl
-    rw [hfsC] at hq
-    have hD := delta_sub_plin_sq z (fs σ)
-    have hsm1 : (fs σ : ℂ) - 1 = (fu σ : ℂ) := by unfold fs; push_cast; ring
-    rw [hsm1] at hD
-    rw [← hSD_all.1, SD1_sq]
-    dsimp only [L]
-    linear_combination 4 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) * hq - hD
-  have hSD0_near : ‖sD0 σ z - 1‖ < 1 / 2 := by
-    have h1 := hδ (by simpa [dist_zero_right] using hz_δ)
-    rwa [hSD0_0, Complex.dist_eq] at h1
-  have hL_near : ‖L - 1‖ < 1 / 2 := by
-    have h1sz : ‖1 - (fs σ : ℂ) * z‖ ≤ 2 := by
-      have hsz : ‖(fs σ : ℂ) * z‖ ≤ 1 / 8 := by
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (fs_pos σ)]
-        have hmul := mul_le_mul_of_nonneg_left hz_8s (fs_pos σ).le
-        have hEq : fs σ * (8 * fs σ)⁻¹ = 1 / 8 := by have := (fs_pos σ).ne'; field_simp
-        linarith
-      calc ‖1 - (fs σ : ℂ) * z‖ ≤ ‖(1 : ℂ)‖ + ‖(fs σ : ℂ) * z‖ := norm_sub_le _ _
-        _ ≤ 1 + 1 / 8 := by rw [norm_one]; linarith
-        _ ≤ 2 := by norm_num
-    have hPsub : ‖plin z (fs σ) - 1‖ ≤ (2 * fs σ + fs σ * (2 * fs σ - 1)) * ‖z‖ := by
-      have hEq : plin z (fs σ) - 1 = (-2 * (fs σ : ℂ) + (fs σ : ℂ) * (2 * (fs σ : ℂ) - 1) * z) * z
-        := by
-        unfold plin; ring
-      rw [hEq, norm_mul]
-      refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg z)
-      have h2s : 0 < 2 * fs σ - 1 := by linarith [fs_gt_one σ]
-      have hcoeff : ‖(fs σ : ℂ) * (2 * (fs σ : ℂ) - 1)‖ = fs σ * (2 * fs σ - 1) := by
-        have : (fs σ : ℂ) * (2 * (fs σ : ℂ) - 1) = ((fs σ * (2 * fs σ - 1) : ℝ) : ℂ) := by
-          push_cast; ring
-        rw [this, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (mul_pos (fs_pos σ) h2s)]
-      calc ‖-2 * (fs σ : ℂ) + (fs σ : ℂ) * (2 * (fs σ : ℂ) - 1) * z‖
-          ≤ ‖-2 * (fs σ : ℂ)‖ + ‖(fs σ : ℂ) * (2 * (fs σ : ℂ) - 1) * z‖ := norm_add_le _ _
-        _ = 2 * fs σ + fs σ * (2 * fs σ - 1) * ‖z‖ := by
-            rw [norm_mul, norm_neg, Complex.norm_ofNat, Complex.norm_real, Real.norm_eq_abs,
-              abs_of_pos (fs_pos σ), norm_mul, hcoeff]
-        _ ≤ 2 * fs σ + fs σ * (2 * fs σ - 1) := by nlinarith [mul_pos (fs_pos σ) h2s]
-    have hterm1 : ‖2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) * b132GF (fu σ) z‖ ≤ 8 * fu σ * ‖z‖ :=
-      by
-      rw [norm_mul, norm_mul, norm_mul, norm_mul, Complex.norm_ofNat, Complex.norm_real,
-        Real.norm_eq_abs, abs_of_pos (fu_pos σ)]
-      have hnn1 : 0 ≤ 2 * fu σ * ‖z‖ := mul_nonneg (by linarith [fu_pos σ]) (norm_nonneg z)
-      have h1 : 2 * fu σ * ‖z‖ * ‖1 - (fs σ : ℂ) * z‖ * ‖b132GF (fu σ) z‖ ≤
-          2 * fu σ * ‖z‖ * 2 * 2 := by
-        refine mul_le_mul (mul_le_mul_of_nonneg_left h1sz hnn1) hB_norm_le (norm_nonneg _)
-          (mul_nonneg hnn1 (by norm_num))
-      linarith
-    have hLsub : L - 1 = 2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) * b132GF (fu σ) z + (plin z (fs
-      σ) - 1) := by
-      dsimp only [L]; ring
-    rw [hLsub]
-    calc ‖2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) * b132GF (fu σ) z + (plin z (fs σ) - 1)‖
-        ≤ ‖2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) * b132GF (fu σ) z‖ + ‖plin z (fs σ) - 1‖ :=
-          norm_add_le _ _
-      _ ≤ (8 * fu σ + (2 * fs σ + fs σ * (2 * fs σ - 1))) * ‖z‖ := by linarith
-      _ ≤ K * ‖z‖ := by
-          refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg z)
-          dsimp only [K]; linarith [fs_pos σ]
-      _ < K * (1 / (4 * K)) := mul_lt_mul_of_pos_left hz_K hK_pos
-      _ = 1 / 4 := by field_simp [hK_pos.ne']
-      _ < 1 / 2 := by norm_num
-  have hL_eq : L = sD0 σ z := by
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hL_sq with h | h
-    · exact h
-    · exfalso
-      have h2 : (2 : ℝ) ≤ ‖L - 1‖ + ‖sD0 σ z - 1‖ := by
-        have hEq : (2 : ℂ) = -(L - 1) - (sD0 σ z - 1) := by rw [h]; ring
-        have hn2 : (2 : ℝ) = ‖(2 : ℂ)‖ := by simp
-        rw [hn2, hEq]
-        calc ‖-(L - 1) - (sD0 σ z - 1)‖ ≤ ‖-(L - 1)‖ + ‖sD0 σ z - 1‖ := norm_sub_le _ _
-          _ = ‖L - 1‖ + ‖sD0 σ z - 1‖ := by rw [norm_neg]
-      linarith
-  have hz_ne_invs : z ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
-    intro h
-    rw [h, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (inv_pos.mpr (fs_pos σ))] at hz_8s
-    have hmul := mul_le_mul_of_nonneg_left hz_8s (fs_pos σ).le
-    have h1 : fs σ * (fs σ)⁻¹ = 1 := mul_inv_cancel₀ (fs_pos σ).ne'
-    have h2 : fs σ * (8 * fs σ)⁻¹ = 1 / 8 := by have := (fs_pos σ).ne'; field_simp
-    linarith
-  have hden_ne : 2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) ≠ 0 := by
-    have h1 : z ≠ 0 := norm_pos_iff.mp hz0
-    have h2 : 1 - (fs σ : ℂ) * z ≠ 0 := by
-      intro h; apply hz_ne_invs
-      have hsC : (fs σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (fs_pos σ).ne'
-      rw [Complex.ofReal_inv]
-      have : (fs σ : ℂ) * z = 1 := sub_eq_zero.mp h |>.symm
-      calc z = (fs σ : ℂ)⁻¹ * ((fs σ : ℂ) * z) := by rw [← mul_assoc, inv_mul_cancel₀ hsC, one_mul]
-        _ = (fs σ : ℂ)⁻¹ := by rw [this, mul_one]
-    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr (fu_pos
-      σ).ne')) h1) h2
-  have hmain : (sD0 σ z - plin z (fs σ)) / (2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z)) = b132GF (fu
-    σ) z := by
-    rw [div_eq_iff hden_ne]; dsimp only [L] at hL_eq; linear_combination -hL_eq
+    exact (((hc _).mul (hc _)).mul (hc _)).mul (hc _)
+  have hev : ∀ᶠ z in nhds (0 : ℂ), 2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) * b132GF (fu σ) z +
+      plin z (fs σ) + sD0 σ z ≠ 0 := by
+    refine ContinuousAt.eventually_ne (by unfold plin; fun_prop) ?_
+    norm_num [plin, sD0]
+  obtain ⟨ε, hε, hP⟩ := Metric.eventually_nhds_iff.1 hev
+  have h8 : (8 * fs σ)⁻¹ < (4 * fs σ)⁻¹ := inv_strictAnti₀ (by positivity) (by linarith)
+  set r₁ := min ε (min (fR σ / 2) (8 * fs σ)⁻¹)
+  have hr2 : r₁ ≤ min (fR σ / 2) (8 * fs σ)⁻¹ := min_le_right _ _
+  have hrR : r₁ < fR σ := hr2.trans_lt ((min_le_left _ _).trans_lt (by linarith))
+  have hr8 : r₁ ≤ (8 * fs σ)⁻¹ := hr2.trans (min_le_right _ _)
+  refine ⟨r₁, lt_min hε (lt_min (by positivity) (by positivity)), hrR, hr8.trans_lt h8,
+    fun z hz0 hz => ?_⟩
+  have hz8 := hz.trans_le hr8
+  have hSD := SD_eq_SD0_of_norm_lt (hz.trans hrR)
+  have hne : z ≠ (((fs σ)⁻¹ : ℝ) : ℂ) := by
+    rintro rfl
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)] at hz8
+    exact (inv_anti₀ hs (by linarith)).not_gt hz8
+  have hq := b132GF_quadratic hu (hz8.trans (hfs ▸ h8))
+  have hfsC : (1 : ℂ) + (fu σ : ℂ) = (fs σ : ℂ) := by rw [hfs]; push_cast; rfl
+  dsimp only at hq
+  rw [hfsC] at hq
+  have hD := delta_sub_plin_sq z (fs σ)
+  rw [show (fs σ : ℂ) - 1 = (fu σ : ℂ) by rw [← hfsC]; ring] at hD
+  have hL := hP (by rw [dist_zero_right]; exact hz.trans_le (min_le_left _ _))
+  have h1 : (1 : ℂ) - fs σ * z ≠ 0 := fun h => hne
+    (by rw [Complex.ofReal_inv]; exact eq_inv_of_mul_eq_one_right (by linear_combination -h))
+  have hmain : (sD0 σ z - plin z (fs σ)) / (2 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z)) =
+      b132GF (fu σ) z := by
+    rw [div_eq_iff (mul_ne_zero (mul_ne_zero (by simp [hu.ne']) (norm_pos_iff.mp hz0)) h1)]
+    have h2 := SD1_sq σ z
+    rw [hSD.1] at h2
+    refine (mul_right_cancel₀ hL ?_).symm
+    linear_combination 4 * (fu σ : ℂ) * z * (1 - (fs σ : ℂ) * z) * hq - hD - h2
   unfold brect
-  simp only [hz_ne_invs, ↓reduceIte, hSD_all.1, hSD_all.2.1, hSD_all.2.2.1, hSD_all.2.2.2, hmain,
-    and_self]
+  simp only [hne, ↓reduceIte, hSD.1, hSD.2.1, hSD.2.2.1, hSD.2.2.2, hmain, and_self]
 
 private theorem integral_exp_int_mul_I (m : ℤ) :
     ∫ v in (-Real.pi)..Real.pi, Complex.exp (((m : ℂ) * (v : ℂ)) * Complex.I) =

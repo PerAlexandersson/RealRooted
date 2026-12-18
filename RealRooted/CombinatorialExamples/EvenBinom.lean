@@ -64,8 +64,7 @@ theorem evenBinomAuxReal_identity (n : ℕ) :
     Polynomial.coeff_one_sub_X_pow]
   rcases Nat.even_or_odd m with hm | hm
   · rcases hm with ⟨k, rfl⟩
-    rw [show k + k = 2 * k by lia]
-    rw [coeff_evenBinomAuxReal_even]
+    rw [show k + k = 2 * k by lia, coeff_evenBinomAuxReal_even]
     have heven : Even (2 * k) := ⟨k, by lia⟩
     rw [heven.neg_one_pow]
     ring
@@ -123,8 +122,7 @@ lemma one_add_I_mul_tan_eq (theta : ℝ) (hcos : Real.cos theta ≠ 0) :
     (1 : ℂ) + Complex.I * (Real.tan theta : ℂ) =
       ((Real.cos theta : ℂ) + (Real.sin theta : ℂ) * Complex.I) /
         (Real.cos theta : ℂ) := by
-  rw [Real.tan_eq_sin_div_cos]
-  rw [Complex.ofReal_div]
+  rw [Real.tan_eq_sin_div_cos, Complex.ofReal_div]
   have hcosC : (Real.cos theta : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr hcos
   grind
@@ -277,10 +275,8 @@ lemma evenBinomPolyReal_leadingCoeff_pos (n : ℕ) :
 only real roots. -/
 theorem evenBinomPolyReal_ne_zero_and_splits (n : ℕ) :
     evenBinomPolyReal n ≠ 0 ∧ (evenBinomPolyReal n).Splits := by
-  have hzero : evenBinomPolyReal 0 = 1 := by
-    simp [evenBinomPolyReal]
-  have hone : evenBinomPolyReal 1 = 1 := by
-    simp [evenBinomPolyReal]
+  have hzero : evenBinomPolyReal 0 = 1 := by simp [evenBinomPolyReal]
+  have hone : evenBinomPolyReal 1 = 1 := by simp [evenBinomPolyReal]
   have htwo : evenBinomPolyReal 2 = 1 + X := by
     norm_num [evenBinomPolyReal, Finset.sum_range_succ, Nat.choose]
   have hthree : evenBinomPolyReal 3 = 1 + 3 * X := by

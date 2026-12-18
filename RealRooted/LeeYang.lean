@@ -34,11 +34,9 @@ theorem norm_le_of_forall_add_mul_ne_zero {p q : ℂ}
     (h : ∀ u : ℂ, ‖u‖ < 1 → p + q * u ≠ 0) : ‖q‖ ≤ ‖p‖ := by
   by_contra hlt
   have hlt : ‖p‖ < ‖q‖ := not_le.mp hlt
-  have hq : q ≠ 0 := by
-    exact norm_pos_iff.mp (lt_of_le_of_lt (norm_nonneg p) hlt)
+  have hq : q ≠ 0 := norm_pos_iff.mp (lt_of_le_of_lt (norm_nonneg p) hlt)
   refine h (-p / q) ?_ ?_
-  · rw [norm_div, norm_neg, div_lt_one (norm_pos_iff.mpr hq)]
-    exact hlt
+  · rwa [norm_div, norm_neg, div_lt_one (norm_pos_iff.mpr hq)]
   · field_simp
     ring
 
@@ -151,10 +149,8 @@ theorem edge_contraction {A B C D : ℂ} {c : ℝ} (hc : |c| ≤ 1)
   have step₂ : ∀ u₂ v₂ : ℂ, ‖u₂‖ < 1 → ‖v₂‖ < 1 →
       (A + c * B * z₁) + (C + c * D * z₁) * u₂ + (c * A + B * z₁) * v₂ +
         (c * C + D * z₁) * (u₂ * v₂) ≠ 0 := by
-    intro u₂ v₂ hu₂ hv₂ h0
-    exact step₁ u₂ v₂ hu₂ hv₂ (by linear_combination h0)
-  intro h0
-  exact asano_contraction step₂ hz₂ (by linear_combination h0)
+    exact fun u₂ v₂ hu₂ hv₂ h0 => step₁ u₂ v₂ hu₂ hv₂ (by linear_combination h0)
+  exact fun h0 => asano_contraction step₂ hz₂ (by linear_combination h0)
 
 /-! ### Multiaffine polynomials -/
 

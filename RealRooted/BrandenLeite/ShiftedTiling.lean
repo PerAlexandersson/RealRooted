@@ -42,8 +42,7 @@ theorem rationalBackgroundDenominator_eq_comp_neg_X (ys : List ℝ) :
           (1 - PowerSeries.C y * PowerSeries.X) *
             rationalBackgroundDenominator ys by
           simp [rationalBackgroundDenominator]]
-      rw [hopt, mul_comp, ih]
-      rw [Polynomial.coe_mul]
+      rw [hopt, mul_comp, ih, Polynomial.coe_mul]
       congr 1
       simp
       ring
@@ -150,8 +149,7 @@ theorem shiftedRationalRodRows_pf_and_interl
   · intro n
     simpa [shiftedRationalRodRow] using
       (hpf n).comp_C_mul_X_add_C (a := 1) (d := γ) zero_lt_one hγ
-  · intro n
-    exact (Interl.comp_X_add_C_iff γ).2 (hstrictInterl n)
+  · exact fun n => (Interl.comp_X_add_C_iff γ).2 (hstrictInterl n)
 
 /-- The translated one-monomer specialization. -/
 def shiftedMonomerRodRow (b c : ℝ) (r : ℕ) (xs : List ℝ)
@@ -182,8 +180,7 @@ theorem shiftedRationalRodRow_roots_lt_neg
   rcases Multiset.mem_map.mp hx with ⟨y, hy, rfl⟩
   have hpf := (rationalRodRows_pf_and_interl hys hc hr hxs).1 n
   have hcoeff : (rationalRodRow ys c r xs n).coeff 0 ≠ 0 := by
-    rw [coeff_zero_rationalRodRow ys c hr xs n]
-    exact hbackground
+    rwa [coeff_zero_rationalRodRow ys c hr xs n]
   have hyneg := hpf.roots_neg_of_coeff_zero_ne hcoeff y hy
   linarith
 

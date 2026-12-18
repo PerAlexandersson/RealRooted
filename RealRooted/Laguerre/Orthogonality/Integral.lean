@@ -52,8 +52,7 @@ theorem integrableOn_generalizedLaguerreIntegrand
       intro x hx
       have hxpos : 0 < x := hx
       rw [generalizedLaguerreIntegrand, eval_monomial]
-      have hneg : (-x) ^ n = (-1 : ℝ) ^ n * x ^ n := by
-        rw [show -x = (-1 : ℝ) * x by ring, mul_pow]
+      have hneg : (-x) ^ n = (-1 : ℝ) ^ n * x ^ n := by rw [show -x = (-1 : ℝ) * x by ring, mul_pow]
       rw [hneg]
       dsimp only
       rw [show α + (n : ℝ) + 1 - 1 = (n : ℝ) + α by ring,
@@ -90,8 +89,7 @@ theorem generalizedLaguerreFunctional_eq_integral
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
       have hxpos : 0 < x := hx
       rw [generalizedLaguerreIntegrand, eval_monomial]
-      have hneg : (-x) ^ n = (-1 : ℝ) ^ n * x ^ n := by
-        rw [show -x = (-1 : ℝ) * x by ring, mul_pow]
+      have hneg : (-x) ^ n = (-1 : ℝ) ^ n * x ^ n := by rw [show -x = (-1 : ℝ) * x by ring, mul_pow]
       rw [hneg, show α + (n : ℝ) + 1 - 1 = (n : ℝ) + α by ring,
         Real.rpow_add hxpos, Real.rpow_natCast]
       ring

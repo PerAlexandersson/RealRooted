@@ -112,8 +112,7 @@ theorem mul_pow_le_of_forall_mul_le {a s c : ℝ} {d : ℕ} (hd : 1 ≤ d) (ha :
     have hx : 1 + s * ((e + 2) / (e + 1) / s) / (e + 2) = ((e : ℝ) + 2) / (e + 1) := by
       field_simp
       ring
-    have hxy : ((e : ℝ) + 2) / (e + 1) * ((e + 1) / (e + 2)) = 1 := by
-      field_simp
+    have hxy : ((e : ℝ) + 2) / (e + 1) * ((e + 1) / (e + 2)) = 1 := by field_simp
     have key := h ((e + 2) / (e + 1) / s) (by positivity)
     rw [hx] at key
     have hy0 : 0 ≤ ((e : ℝ) + 1) / (e + 2) := by positivity

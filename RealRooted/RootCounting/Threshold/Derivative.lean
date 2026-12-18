@@ -38,8 +38,7 @@ theorem prod_amp_sign {m : Multiset K} {ξ : K} (hm : ∀ r ∈ m, r < 0)
       have hane : a ≠ ξ := hne a (Multiset.mem_cons_self a t)
       have hIH := ih hta hnet
       have hane0 : a ≠ 0 := ne_of_lt haneg
-      have hid : ξ / a - 1 = (ξ - a) / a := by
-        field_simp
+      have hid : ξ / a - 1 = (ξ - a) / a := by field_simp
       rw [Multiset.map_cons, Multiset.prod_cons, Multiset.filter_cons]
       by_cases hlt : ξ < a
       · rw [ite_eq_left hlt, Multiset.card_add, Multiset.card_singleton]
@@ -101,8 +100,7 @@ theorem deriv_sign_at_root {p : ℝ[X]} (hp : p.Splits) (hnd : p.roots.Nodup)
   have hcard : Multiset.card
       (p.roots.filter (fun r => -(rootSeq p k) < r)) = k := by
     have h := card_at_rootSeq (p := p) hlt hk
-    rw [rootsAbove] at h
-    exact h
+    rwa [rootsAbove] at h
   rw [hcard] at hsgn
   have hkey : (-(rootSeq p k)) * p.derivative.eval (-(rootSeq p k))
       = -(((p.roots.erase (-(rootSeq p k))).map (fun r => 1 - (-(rootSeq p k)) / r)).prod)

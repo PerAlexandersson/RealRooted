@@ -127,8 +127,7 @@ theorem splits_hit_of_cover_of_du
   · -- `H_{μ + e_j} = 0` forces `H_μ = (X - 1) · S`, which vanishes at `1`; but a
     -- nonzero polynomial with nonnegative coefficients is positive at `1`.
     obtain ⟨Sⱼ, -, hScov⟩ := cover μ j₀
-    have hzero : (H μ).eval 1 = 0 := by
-      simp [hScov, hH'0]
+    have hzero : (H μ).eval 1 = 0 := by simp [hScov, hH'0]
     exact absurd hzero (eval_one_pos_of_hasNonnegCoeffs (H_nn μ) hne).ne'
   · exact absurd hH0 hne
   · exact hstrict.2.1.2

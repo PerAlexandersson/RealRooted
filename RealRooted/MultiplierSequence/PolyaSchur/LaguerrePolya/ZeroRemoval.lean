@@ -38,8 +38,7 @@ theorem isLaguerrePolya_aeval {p : ℝ[X]} (hp : p.Splits) :
     rw [eval_map, aeval_def]
     rfl
   simp only [heval]
-  intro u hu x
-  exact ⟨Set.univ, univ_mem, Eventually.of_forall fun _ _ _ => refl_mem_uniformity hu⟩
+  exact fun u hu x => ⟨Set.univ, univ_mem, Eventually.of_forall fun _ _ _ => refl_mem_uniformity hu⟩
 
 /-- The Jensen polynomial identity for multiplication by the coordinate. -/
 private theorem jensenPolynomial_mul_coordinate (gamma : ℕ → ℝ) (n : ℕ) :

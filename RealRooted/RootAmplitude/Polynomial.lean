@@ -48,8 +48,7 @@ theorem eval_deriv_root_div_eval_zero {p : ℝ[X]} (hsplits : p.Splits) {s : ℝ
       = -(((p.roots.erase s).map (fun r : ℝ => 1 - s / r)).prod) := by
   classical
   have hleading : p.leadingCoeff ≠ 0 := by
-    intro hleading_zero
-    exact hzero (by simp [Polynomial.leadingCoeff_eq_zero.mp hleading_zero])
+    exact fun hleading_zero => hzero (by simp [Polynomial.leadingCoeff_eq_zero.mp hleading_zero])
   have hs_nonzero : s ≠ 0 := root_ne_zero hzero hroot
   have hroots_nonzero : ∀ r ∈ p.roots.erase s, r ≠ 0 := fun r hr =>
     root_ne_zero hzero (Multiset.mem_of_mem_erase hr)

@@ -78,8 +78,7 @@ private lemma image_segment_frontier_of_mem_compl {D : Set E} {P : Set F}
   let S : Set ℝ := {t ∈ Icc (0 : ℝ) 1 | H (γ t) ∈ P}
   have hS0 : (0 : ℝ) ∈ S := ⟨⟨le_rfl, zero_le_one⟩, by simpa [γ] using hHv₀⟩
   have hS_closed : IsClosed S := by
-    have hpre : S = (Icc (0 : ℝ) 1) ∩ (H ∘ γ) ⁻¹' P := by
-      ext t; simp [S]
+    have hpre : S = (Icc (0 : ℝ) 1) ∩ (H ∘ γ) ⁻¹' P := by ext t; simp [S]
     rw [hpre]
     exact hcomp_cont.preimage_isClosed_of_isClosed isClosed_Icc hP
   have hS_bdd : BddAbove S := ⟨1, fun _ ht ↦ ht.1.2⟩
@@ -236,11 +235,9 @@ private lemma isProperMap_interior {D : Set E} {P : Set F}
       have hmemK : (⟨H u', hmaps_int hu_int⟩ : interior P) ∈ K := by
         have hy_sub : (⟨H u', hmaps_int hu_int⟩ : interior P) = ⟨y, hy_int⟩ :=
           Subtype.ext hyu.symm
-        rw [hy_sub]
-        exact hyK
+        rwa [hy_sub]
       exact ⟨u', hu_int, hmemK, rfl⟩
-  rw [himg]
-  exact hE_comp
+  rwa [himg]
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F] in
@@ -307,14 +304,11 @@ private lemma exists_homeomorph_of_interior_frontier {D : Set E} {P : Set F}
       ext x
       simp only [mem_preimage, mem_image, Subtype.exists, Set.domRestrict_apply, fD]
       constructor
-      · intro hxK
-        exact ⟨H x.1, hmaps_D x.2, hxK, rfl⟩
+      · exact fun hxK => ⟨H x.1, hmaps_D x.2, hxK, rfl⟩
       · rintro ⟨y, hyP, hyK, hyx⟩
         have hy_sub : (⟨H x.1, hmaps_D x.2⟩ : P) = ⟨y, hyP⟩ := Subtype.ext hyx.symm
-        rw [hy_sub]
-        exact hyK
-    rw [hpre_eq]
-    exact hpre
+        rwa [hy_sub]
+    rwa [hpre_eq]
   let e : D ≃ₜ P :=
     (Equiv.ofBijective fD ⟨hfD_inj, hfD_surj⟩).toHomeomorphOfContinuousClosed
       hfD_cont hfD_proper.isClosedMap

@@ -95,9 +95,7 @@ private lemma sq_bound {s a b : ℝ} (hs : 1 < s) (hab : a < b) (hb1 : 1 < b) (h
     rw [hh2, hfb] at this
     have h0 : ((2 * h - 1) * s - h ^ 3 * (2 - h)) * ((2 * h + 1) * s - h ^ 3 * (h + 2)) = 0 := by
       linarith
-    rcases mul_eq_zero.1 h0 with h0 | h0
-    · linarith
-    · linarith
+    rcases mul_eq_zero.1 h0 with h0 | h0 <;> linarith
   set k := (h + 2) / (2 * h + 1) with hk
   have hkh : k * (2 * h + 1) = h + 2 := by rw [hk]; field_simp
   have hk1 : k < 1 := by rw [hk, div_lt_one (by linarith)]; linarith
@@ -119,8 +117,7 @@ private lemma sq_bound {s a b : ℝ} (hs : 1 < s) (hab : a < b) (hb1 : 1 < b) (h
     have : k ^ 2 * (k + 2) < 2 * k + 1 := by nlinarith
     have : (2 * k + 1) < (2 * k + 1) * h ^ 3 := by nlinarith
     nlinarith
-  have hWk : (polynomial s).eval (k ^ 2) < 0 := by
-    rw [hid k]; nlinarith [mul_pos hG1 hG2]
+  have hWk : (polynomial s).eval (k ^ 2) < 0 := by rw [hid k]; nlinarith [mul_pos hG1 hG2]
   have hak : a < k ^ 2 := by
     by_contra hcon
     push Not at hcon
@@ -128,8 +125,7 @@ private lemma sq_bound {s a b : ℝ} (hs : 1 < s) (hab : a < b) (hb1 : 1 < b) (h
     · have := neg_between hconv hlt hab hWk.le hfb.le
       linarith
     · rw [heq] at hWk; linarith
-  have hs2 : s ^ 2 = b ^ 3 * k ^ 2 := by
-    rw [hsk, ← hh2]; ring
+  have hs2 : s ^ 2 = b ^ 3 * k ^ 2 := by rw [hsk, ← hh2]; ring
   rw [hs2]
   have : 0 < b ^ 3 := by positivity
   nlinarith
@@ -209,15 +205,12 @@ private lemma exists_quadratic_factor_of_roots {s a b : ℝ} (hs : 1 < s) (hab :
   push Not at hneg
   set r := Real.sqrt (p ^ 2 - 4 * q) with hr
   have hr2 : r ^ 2 = p ^ 2 - 4 * q := Real.sq_sqrt (by linarith)
-  have hq1 : ((-p + r) / 2) ^ 2 + p * ((-p + r) / 2) + q = 0 := by
-    linear_combination hr2 / 4
-  have hq2 : ((-p - r) / 2) ^ 2 + p * ((-p - r) / 2) + q = 0 := by
-    linear_combination hr2 / 4
+  have hq1 : ((-p + r) / 2) ^ 2 + p * ((-p + r) / 2) + q = 0 := by linear_combination hr2 / 4
+  have hq2 : ((-p - r) / 2) ^ 2 + p * ((-p - r) / 2) + q = 0 := by linear_combination hr2 / 4
   have hc1 := hzero ((-p + r) / 2) (by rw [hW, hq1, mul_zero])
   have hc2 := hzero ((-p - r) / 2) (by rw [hW, hq2, mul_zero])
   have hsum : (-p + r) / 2 + (-p - r) / 2 = -p := by ring
-  have hprod : (-p + r) / 2 * ((-p - r) / 2) = q := by
-    linear_combination -hr2 / 4
+  have hprod : (-p + r) / 2 * ((-p - r) / 2) = q := by linear_combination -hr2 / 4
   have hW1 := hW 1
   have hf1 : (polynomial s).eval 1 < 0 := by rw [eval_polynomial]; nlinarith
   rcases hc1 with h1 | h1 <;> rcases hc2 with h2 | h2 <;> rw [h1, h2] at hsum hprod
@@ -335,8 +328,7 @@ theorem separable_polynomial {s : ℝ} (hs : 1 < s) : (polynomial s).Separable :
   obtain ⟨a, b, U, V, -, ha1, hb1, -, hV, h, -, -⟩ := exists_root_factorization hs
   have hcop : ∀ (r : ℝ) (g : ℝ[X]), g.eval r ≠ 0 → IsCoprime (X - C r) g := by
     intro r g hg
-    rw [(irreducible_X_sub_C r).coprime_iff_not_dvd, dvd_iff_isRoot]
-    exact hg
+    rwa [(irreducible_X_sub_C r).coprime_iff_not_dvd, dvd_iff_isRoot]
   have hQ : ∀ r, ((X - C U) ^ 2 + C (V ^ 2)).eval r ≠ 0 := by
     intro r
     simp only [eval_add, eval_pow, eval_sub, eval_X, eval_C]
@@ -383,14 +375,11 @@ theorem map_eq_prod {s a b U V : ℝ}
   rw [h]
   simp only [Polynomial.map_mul, Polynomial.map_add, Polynomial.map_sub, Polynomial.map_pow,
     map_X, map_C]
-  have e1 : (⟨U, V⟩ : ℂ) = (U : ℂ) + (V : ℂ) * Complex.I := by
-    apply Complex.ext <;> simp
-  have e2 : (⟨U, -V⟩ : ℂ) = (U : ℂ) - (V : ℂ) * Complex.I := by
-    apply Complex.ext <;> simp
+  have e1 : (⟨U, V⟩ : ℂ) = (U : ℂ) + (V : ℂ) * Complex.I := by apply Complex.ext <;> simp
+  have e2 : (⟨U, -V⟩ : ℂ) = (U : ℂ) - (V : ℂ) * Complex.I := by apply Complex.ext <;> simp
   rw [e1, e2]
   simp only [Complex.coe_algebraMap, map_add, map_sub, map_mul, map_pow]
-  have hI : (C Complex.I : ℂ[X]) ^ 2 = -1 := by
-    rw [← map_pow, Complex.I_sq]; simp
+  have hI : (C Complex.I : ℂ[X]) ^ 2 = -1 := by rw [← map_pow, Complex.I_sq]; simp
   linear_combination (X - C (a : ℂ)) * (X - C (b : ℂ)) * (C (V : ℂ)) ^ 2 * hI
 
 /-- With `V > 0`, `λ = U + V i` is the unique zero of `W_s` in the open upper half-plane. -/

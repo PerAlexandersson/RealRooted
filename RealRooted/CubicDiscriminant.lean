@@ -97,8 +97,7 @@ theorem cubicDiscr_neg_iff_critical_value
     (hvalue : y = t ^ 3 + p * t ^ 2 + q * t + r) :
     cubicDiscr (C (1 : ℝ) * X ^ 3 + C p * X ^ 2 + C q * X + C r) < 0 ↔
       0 < y * (27 * y + 4 * (3 * t + p) ^ 3) := by
-  rw [cubicDiscr_of_coeffs_of_deriv_eq_zero _ _ _ _ hcrit]
-  rw [← hvalue]
+  rw [cubicDiscr_of_coeffs_of_deriv_eq_zero _ _ _ _ hcrit, ← hvalue]
   rw [show
       -27 * y ^ 2 - 4 * y * (3 * t + p) ^ 3 =
         -(y * (27 * y + 4 * (3 * t + p) ^ 3)) by ring]
@@ -318,8 +317,7 @@ theorem splits_of_cubicDiscr_nonneg {p : ℝ[X]} (hdeg : p.natDegree = 3)
   obtain ⟨r, hr⟩ := cubic_exists_isRoot hdeg
   have hfact : (X - C r) * (p /ₘ (X - C r)) = p := mul_divByMonic_eq_iff_isRoot.mpr hr
   set q := p /ₘ (X - C r) with hq
-  have hqdeg : q.natDegree = 2 := by
-    rw [hq, natDegree_divByMonic_X_sub_C, hdeg]
+  have hqdeg : q.natDegree = 2 := by rw [hq, natDegree_divByMonic_X_sub_C, hdeg]
   have hsplit : q.Splits := by
     by_cases hroot : q.IsRoot r
     · exact Splits.of_natDegree_eq_two hqdeg hroot
@@ -332,8 +330,7 @@ theorem splits_of_cubicDiscr_nonneg {p : ℝ[X]} (hdeg : p.natDegree = 3)
       have hdisc' : 0 ≤ discrim (q.coeff 2) (q.coeff 1) (q.coeff 0) :=
         (mul_nonneg_iff_of_pos_left hsq).mp (hkey ▸ hdisc)
       exact splits_of_natDegree_eq_two_of_discrim_nonneg hqdeg hdisc'
-  rw [← hfact, splits_X_sub_C_mul_iff]
-  exact hsplit
+  rwa [← hfact, splits_X_sub_C_mul_iff]
 
 /-- If `p` has degree exactly two, then its cubic discriminant is the square of
 its quadratic leading coefficient times its quadratic discriminant. -/

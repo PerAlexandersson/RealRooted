@@ -65,9 +65,7 @@ theorem tendsto_coeff_coeff_subst_binomialSeries_neg_div
       (𝓝[>] 0) (𝓝 ((coeff n (-logOf H)).coeff k)) := by
   let s := (Finset.range (n + 1)).erase 0
   let d : ℕ → ℝ := fun j ↦ (-1 : ℝ) ^ j * (coeff n ((H - 1) ^ j)).coeff k
-  have hs : ∀ j ∈ s, j ≠ 0 := by
-    intro j hj
-    exact (Finset.mem_erase.mp hj).1
+  have hs : ∀ j ∈ s, j ≠ 0 := by exact fun j hj => (Finset.mem_erase.mp hj).1
   have hlim := Ring.tendsto_sum_multichoose_div_nhdsGT s hs d
   have hbin (a : ℝ) : binomialSeries ℝ[X] (-Polynomial.C a) =
       binomialSeries ℝ[X] (-a) := by
@@ -83,8 +81,7 @@ theorem tendsto_coeff_coeff_subst_binomialSeries_neg_div
     rw [map_neg, Polynomial.coeff_neg, logOf_eq,
       coeff_subst_eq_sum_range_mul (H - 1) _ hG n, Polynomial.finsetSum_coeff,
       ← Finset.sum_neg_distrib]
-    have hzero : -(coeff 0 (log ℝ[X]) * coeff n ((H - 1) ^ (0 : ℕ))).coeff k = 0 := by
-      simp
+    have hzero : -(coeff 0 (log ℝ[X]) * coeff n ((H - 1) ^ (0 : ℕ))).coeff k = 0 := by simp
     rw [← Finset.sum_erase_add _ _ (show 0 ∈ Finset.range (n + 1) by simp), hzero, add_zero]
     apply Finset.sum_congr rfl
     intro j hj

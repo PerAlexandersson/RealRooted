@@ -265,6 +265,12 @@ theorem iteratedPDerivAt_add
   rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow,
     ← iteratedPDerivAt_eq_pow, map_add]
 
+theorem iteratedPDerivAt_smul
+    {R sigma : Type*} [CommSemiring R] (i : sigma) (n : ℕ) (c : R)
+    (P : MvPolynomial sigma R) :
+    iteratedPDerivAt i n (c • P) = c • iteratedPDerivAt i n P := by
+  rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow, map_smul]
+
 theorem applyMonomialDifferential_add
     {R sigma : Type*} [CommSemiring R] [Fintype sigma]
     (d : sigma →₀ ℕ) (P Q : MvPolynomial sigma R) :
@@ -367,8 +373,7 @@ theorem isMultiaffine_applyNegDifferential
   unfold applyNegDifferential
   rw [MvPolynomial.sum_def]
   apply MvPolynomial.IsMultiaffine.sum
-  intro d _
-  exact (isMultiaffine_applyMonomialDifferential hG d).C_mul _
+  exact fun d _ => (isMultiaffine_applyMonomialDifferential hG d).C_mul _
 
 /-- A paired coordinate contraction preserves multiaffineness. -/
 theorem isMultiaffine_contractVariables

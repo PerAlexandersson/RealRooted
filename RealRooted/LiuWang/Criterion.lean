@@ -64,8 +64,7 @@ theorem strictInterl_mul_add_mul_of_eval_nonpos {f g a b : ℝ[X]}
   · have hF_eq : a * f + b * g = -a * -f + b * g := by ring
     have hnf_pos : HasPosLeadingCoeff (-f) := by
       simpa [HasPosLeadingCoeff, leadingCoeff_neg] using hneg
-    have hgnf : StrictInterl g (-f) := by
-      simpa using hgf.C_mul_right (a := -1) (by norm_num)
+    have hgnf : StrictInterl g (-f) := by simpa using hgf.C_mul_right (a := -1) (by norm_num)
     rw [hF_eq] at hF_pos hdeg_lo hdeg_hi ⊢
     have h := strictInterl_mul_add_mul_of_eval_nonpos_of_pos hgnf hnf_pos hg_pos hF_pos
       (by rwa [natDegree_neg]) (by rwa [natDegree_neg])

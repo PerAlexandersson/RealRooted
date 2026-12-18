@@ -47,111 +47,27 @@ private theorem binaryRunCoeff_recurrence (n m k : ℕ)
           ((n - 2 * m : ℕ) : ℝ) * (k : ℝ)) * binaryRunCoeff n m k) +
         (((n - 2 * m : ℕ) : ℝ) * ((n + 2 - m - k : ℕ) : ℝ)) *
           binaryRunCoeff n m (k - 1) := by
-  have hmn : m < n := by lia
-  have hmle : m ≤ n := hmn.le
-  have hmsucc : m + 1 ≤ n := by lia
-  have hnchoose : (Nat.choose n m : ℝ) ≠ 0 := Nat.cast_choose_ne_zero hmle
-  have hnchoose_succ : (Nat.choose n (m + 1) : ℝ) ≠ 0 :=
-    Nat.cast_choose_ne_zero hmsucc
-  have hdenNat := Nat.choose_succ_right_eq n m
-  have hleftNat :
-      Nat.choose (m - 1) (k - 1) * (k - 1) =
-        Nat.choose (m - 1) (k - 2) * (m + 1 - k) := by
-    simpa only [show k - 2 + 1 = k - 1 by lia,
-      show m - 1 - (k - 2) = m + 1 - k by lia] using
-        Nat.choose_succ_right_eq (m - 1) (k - 2)
-  have hrightNat :
-      Nat.choose (n + 1 - m) k * k =
-        Nat.choose (n + 1 - m) (k - 1) * (n + 2 - m - k) := by
-    simpa only [show k - 1 + 1 = k by lia,
-      show n + 1 - m - (k - 1) = n + 2 - m - k by lia] using
-        Nat.choose_succ_right_eq (n + 1 - m) (k - 1)
-  have hpascalLeftNat :
-      Nat.choose m (k - 1) =
-        Nat.choose (m - 1) (k - 2) + Nat.choose (m - 1) (k - 1) := by
-    simpa only [show m - 1 + 1 = m by lia,
-      show k - 2 + 1 = k - 1 by lia] using
-        Nat.choose_succ_succ' (m - 1) (k - 2)
-  have hdownNat :
-      (n + 1 - m) * Nat.choose (n - m) k =
-        Nat.choose (n + 1 - m) k * (n + 1 - m - k) := by
-    simpa only [show n - m + 1 = n + 1 - m by lia, mul_comm] using
-      Nat.choose_mul_succ_eq (n - m) k
-  have hden :
-      (Nat.choose n (m + 1) : ℝ) * (m + 1 : ℝ) =
-        (Nat.choose n m : ℝ) * ((n - m : ℕ) : ℝ) := by
-    exact_mod_cast hdenNat
-  have hleft :
-      (Nat.choose (m - 1) (k - 1) : ℝ) * ((k - 1 : ℕ) : ℝ) =
-        (Nat.choose (m - 1) (k - 2) : ℝ) *
-          ((m + 1 - k : ℕ) : ℝ) := by
-    exact_mod_cast hleftNat
-  have hright :
-      (Nat.choose (n + 1 - m) k : ℝ) * (k : ℝ) =
-        (Nat.choose (n + 1 - m) (k - 1) : ℝ) *
-          ((n + 2 - m - k : ℕ) : ℝ) := by
-    exact_mod_cast hrightNat
-  have hpascalLeft :
-      (Nat.choose m (k - 1) : ℝ) =
-        (Nat.choose (m - 1) (k - 2) : ℝ) +
-          (Nat.choose (m - 1) (k - 1) : ℝ) := by
-    exact_mod_cast hpascalLeftNat
-  have hdown :
-      ((n + 1 - m : ℕ) : ℝ) * (Nat.choose (n - m) k : ℝ) =
-        (Nat.choose (n + 1 - m) k : ℝ) *
-          ((n + 1 - m - k : ℕ) : ℝ) := by
-    exact_mod_cast hdownNat
-  have hdenRatio :
-      ((n - m : ℕ) : ℝ) / (Nat.choose n (m + 1) : ℝ) =
-        ((m + 1 : ℕ) : ℝ) / (Nat.choose n m : ℝ) := by
-    field_simp [hnchoose, hnchoose_succ]
-    norm_num only [Nat.cast_add, Nat.cast_one] at hden ⊢
-    linarith [hden]
-  simp only [binaryRunCoeff]
-  rw [show m + 1 - 1 = m by lia, show k - 1 - 1 = k - 2 by lia,
+  have hden := Nat.choose_succ_right_eq n m
+  have hleft := Nat.choose_succ_right_eq (m - 1) (k - 2)
+  have hright := Nat.choose_succ_right_eq (n + 1 - m) (k - 1)
+  have hpascal := Nat.choose_succ_succ' (m - 1) (k - 2)
+  have hdown := Nat.choose_mul_succ_eq (n - m) k
+  rw [show k - 2 + 1 = k - 1 by lia] at hleft hpascal
+  rw [show m - 1 + 1 = m by lia] at hpascal
+  rw [show k - 1 + 1 = k by lia] at hright
+  rw [show n - m + 1 = n + 1 - m by lia] at hdown
+  apply_fun ((↑) : ℕ → ℝ) at hden hleft hright hpascal hdown
+  simp only [binaryRunCoeff, Nat.add_sub_cancel, show k - 1 - 1 = k - 2 by lia,
     show n + 1 - (m + 1) = n - m by lia]
-  calc
-    ((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ) *
-        ((Nat.choose m (k - 1) : ℝ) * (Nat.choose (n - m) k : ℝ) /
-          (Nat.choose n (m + 1) : ℝ)) =
-      ((n + 1 - m : ℕ) : ℝ) *
-        (((n - m : ℕ) : ℝ) / (Nat.choose n (m + 1) : ℝ)) *
-          (Nat.choose m (k - 1) : ℝ) * (Nat.choose (n - m) k : ℝ) := by ring
-    _ = ((n + 1 - m : ℕ) : ℝ) *
-        (((m + 1 : ℕ) : ℝ) / (Nat.choose n m : ℝ)) *
-          (Nat.choose m (k - 1) : ℝ) * (Nat.choose (n - m) k : ℝ) := by
-      rw [hdenRatio]
-    _ = (((m : ℝ) * ((n + 1 - m : ℕ) : ℝ) +
-          ((n - 2 * m : ℕ) : ℝ) * (k : ℝ)) *
-            ((Nat.choose (m - 1) (k - 1) : ℝ) *
-              (Nat.choose (n + 1 - m) k : ℝ) / (Nat.choose n m : ℝ))) +
-        (((n - 2 * m : ℕ) : ℝ) * ((n + 2 - m - k : ℕ) : ℝ)) *
-          ((Nat.choose (m - 1) (k - 2) : ℝ) *
-            (Nat.choose (n + 1 - m) (k - 1) : ℝ) /
-              (Nat.choose n m : ℝ)) := by
-      rw [hpascalLeft]
-      field_simp [hnchoose]
-      rw [Nat.cast_sub (by lia : 1 ≤ k),
-        Nat.cast_sub (by lia : k ≤ m + 1)] at hleft
-      rw [Nat.cast_sub (by lia : k ≤ n + 2 - m),
-        Nat.cast_sub (by lia : m ≤ n + 2)] at hright
-      rw [Nat.cast_sub (by lia : m ≤ n + 1),
-        Nat.cast_sub (by lia : k ≤ n + 1 - m),
-        Nat.cast_sub (by lia : m ≤ n + 1)] at hdown
-      rw [Nat.cast_sub (by lia : m ≤ n + 1),
-        Nat.cast_sub (by lia : 2 * m ≤ n),
-        Nat.cast_sub (by lia : k ≤ n + 2 - m),
-        Nat.cast_sub (by lia : m ≤ n + 2)]
-      norm_num only [Nat.cast_add, Nat.cast_one, Nat.cast_mul]
-        at hleft hright hdown ⊢
-      linear_combination
-        -((n : ℝ) + 1 - (m : ℝ)) *
-            (Nat.choose (n + 1 - m) k : ℝ) * hleft +
-          ((n : ℝ) - 2 * (m : ℝ)) *
-            (Nat.choose (m - 1) (k - 2) : ℝ) * hright +
-          ((m : ℝ) + 1) *
-            ((Nat.choose (m - 1) (k - 2) : ℝ) +
-              (Nat.choose (m - 1) (k - 1) : ℝ)) * hdown
+  have hQ : (n.choose m : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (by lia)
+  have hP : (n.choose (m + 1) : ℝ) ≠ 0 := Nat.cast_choose_ne_zero (by lia)
+  field_simp
+  push_cast (disch := lia) at hden hleft hright hpascal hdown ⊢
+  linear_combination -((n : ℝ) + 1 - m) * (m.choose (k - 1) : ℝ) * ((n - m).choose k : ℝ) * hden
+    + (n.choose (m + 1) : ℝ) * (((m : ℝ) + 1) * ((n : ℝ) + 1 - m) * ((n - m).choose k : ℝ)
+      * hpascal - ((n : ℝ) + 1 - m) * ((n + 1 - m).choose k : ℝ) * hleft
+      + ((n : ℝ) - 2 * m) * ((m - 1).choose (k - 2) : ℝ) * hright
+      + ((m : ℝ) + 1) * (((m - 1).choose (k - 1) : ℝ) + ((m - 1).choose (k - 2) : ℝ)) * hdown)
 
 /-- Denominator-cleared differential recurrence for consecutive binary-run
 basis images before the midpoint. -/
@@ -286,8 +202,7 @@ theorem binaryRunPolynomial_differential_recurrence_normalized (n m : ℕ)
       rw [← C_mul]
       exact congrArg C hlinear
     dsimp only [A, Q]
-    rw [hraw]
-    rw [← hCconst, ← hClinear]
+    rw [hraw, ← hCconst, ← hClinear]
     ring
   simpa [d, b, c, A, Q, mul_assoc] using
     eq_add_C_mul_of_C_mul_eq_C_mul_add_C_mul hd hbc hsplit
@@ -316,10 +231,8 @@ theorem hasPosLeadingCoeff_binaryRunPolynomial (n m : ℕ)
   rw [HasPosLeadingCoeff, Polynomial.leadingCoeff,
     natDegree_binaryRunPolynomial_eq n m hm0 hmid,
     coeff_binaryRunPolynomial_of_pos n m m hm0 hm0]
-  have hnum : (0 : ℝ) < Nat.choose (n + 1 - m) m := by
-    exact_mod_cast Nat.choose_pos (by lia)
-  have hden : (0 : ℝ) < Nat.choose n m := by
-    exact_mod_cast Nat.choose_pos (by lia)
+  have hnum : (0 : ℝ) < Nat.choose (n + 1 - m) m := by exact_mod_cast Nat.choose_pos (by lia)
+  have hden : (0 : ℝ) < Nat.choose n m := by exact_mod_cast Nat.choose_pos (by lia)
   simp only [binaryRunCoeff, Nat.choose_self, Nat.cast_one, one_mul]
   exact div_pos hnum hden
 
@@ -351,8 +264,7 @@ theorem eval_zero_binaryRunPolynomial_divX_pos
   rw [coeff_binaryRunPolynomial_of_pos n m 1 hm0 (by lia)]
   have hnum : (0 : ℝ) < Nat.choose (n + 1 - m) 1 := by
     exact_mod_cast Nat.choose_pos (by lia : 1 ≤ n + 1 - m)
-  have hden : (0 : ℝ) < Nat.choose n m := by
-    exact_mod_cast Nat.choose_pos hm
+  have hden : (0 : ℝ) < Nat.choose n m := by exact_mod_cast Nat.choose_pos hm
   simpa [binaryRunCoeff] using div_pos hnum hden
 
 /-- Consecutive binary-run basis images strictly interlace up to the midpoint.
@@ -413,8 +325,7 @@ theorem strictInterl_binaryRunPolynomial_succ (n m : ℕ)
           (by rw [← hrec, hmdeg, hsuccdeg]; lia)
           (by rw [← hrec, hmdeg, hsuccdeg])
           (by rw [← hrec]; exact hsuccpos) hmpos hv
-      rw [← hrec] at hstep
-      exact hstep
+      rwa [← hrec] at hstep
 
 /-- The constant and linear endpoint begins the binary-run Sturm chain. -/
 theorem strictInterl_binaryRunPolynomial_zero_one (n : ℕ) (hn : 0 < n) :
@@ -557,8 +468,7 @@ theorem hasSimpleRoots_binaryRunPolynomial_divX
       by_cases hm1 : m = 1
       · subst m
         rw [binaryRunPolynomial_one n (by lia)]
-        have hdiv : (X : ℝ[X]).divX = 1 := by
-          simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
+        have hdiv : (X : ℝ[X]).divX = 1 := by simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
         rw [hdiv]
         simp [HasSimpleRoots]
       · let j := m - 1
@@ -582,18 +492,15 @@ theorem roots_neg_binaryRunPolynomial_divX
   by_cases hm1 : m = 1
   · subst m
     rw [binaryRunPolynomial_one n (by lia)] at hr
-    have hdiv : (X : ℝ[X]).divX = 1 := by
-      simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
+    have hdiv : (X : ℝ[X]).divX = 1 := by simpa using (Polynomial.divX_X_pow (R := ℝ) (n := 1))
     simp [hdiv, Polynomial.IsRoot] at hr
   · let j := m - 1
     have hj0 : 0 < j := by simp [j]; lia
     have hjmid : 2 * j < n := by simp [j]; lia
     have hstrict := strictInterl_binaryRunPolynomial_divX_succ n j hj0 hjmid
     have hj : j + 1 = m := by simp [j, Nat.sub_add_cancel (by lia : 1 ≤ m)]
-    have hsplits : (binaryRunPolynomial n m).divX.Splits := by
-      simpa [hj] using hstrict.2.1.2
-    have hne : (binaryRunPolynomial n m).divX ≠ 0 := by
-      simpa [hj] using hstrict.2.1.1
+    have hsplits : (binaryRunPolynomial n m).divX.Splits := by simpa [hj] using hstrict.2.1.2
+    have hne : (binaryRunPolynomial n m).divX ≠ 0 := by simpa [hj] using hstrict.2.1.1
     have hr_nonpos := roots_nonpos_of_realrooted_of_nonneg_coeffs
       ⟨hne, hsplits⟩ (hasNonnegCoeffs_binaryRunPolynomial n m).divX r hr
     have hr0 : r ≠ 0 := by
@@ -629,18 +536,14 @@ theorem splits_binaryRunPolynomial_adjacent_pencil_all
   rcases lt_trichotomy (2 * m) n with hbefore | hcentral | hafter
   · exact allComboRealRooted_of_strictInterl
       (strictInterl_binaryRunPolynomial_succ_of_two_mul_lt n m hbefore) α β
-  · have hm0 : 0 < m := by
-      lia
+  · have hm0 : 0 < m := by lia
     have hsplit : (binaryRunPolynomial n m).Splits := by
       have hpair := strictInterl_binaryRunPolynomial_succ_of_two_mul_lt
         n (m - 1) (by lia)
       simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using hpair.2.1.2
     have heq := binaryRunPolynomial_eq_succ_of_two_mul_eq n m hm0 hcentral
-    have hsuccsplit : (binaryRunPolynomial n (m + 1)).Splits := by
-      rw [← heq]
-      exact hsplit
-    rw [heq]
-    rw [← add_mul, ← C_add]
+    have hsuccsplit : (binaryRunPolynomial n (m + 1)).Splits := by rwa [← heq]
+    rw [heq, ← add_mul, ← C_add]
     exact hsuccsplit.C_mul (α + β)
   · exact
       (allComboRealRooted_of_strictInterl

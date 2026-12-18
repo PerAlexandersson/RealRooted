@@ -167,10 +167,8 @@ polynomials. -/
 theorem basisTransform_fallingFactorial_eq_self_of_natDegree_eq_one {p : ℝ[X]}
     (hpdeg : p.natDegree = 1) :
     basisTransform fallingFactorialPolynomial p = p := by
-  rw [Polynomial.eq_X_add_C_of_natDegree_le_one hpdeg.le]
-  rw [basisTransform_add]
-  rw [Polynomial.C_mul', basisTransform_smul]
-  rw [show (X : ℝ[X]) = X ^ 1 by simp, basisTransform_X_pow]
+  rw [Polynomial.eq_X_add_C_of_natDegree_le_one hpdeg.le, basisTransform_add]
+  rw [Polynomial.C_mul', basisTransform_smul, show (X : ℝ[X]) = X ^ 1 by simp, basisTransform_X_pow]
   simp [fallingFactorialPolynomial, Polynomial.C_mul']
 
 /-- Generalized rising factorial `(x|μ)_k = x (x + μ) ... (x + (k-1) μ)`. -/

@@ -32,8 +32,7 @@ theorem eval_derivative_ne_zero_of_second_order_ode
     (hr : T.IsRoot r) (hAr : A.eval r ≠ 0) :
     T.derivative.eval r ≠ 0 := by
   intro hder_eval
-  have hder_root : T.derivative.IsRoot r := by
-    simpa [Polynomial.IsRoot.def] using hder_eval
+  have hder_root : T.derivative.IsRoot r := by simpa [Polynomial.IsRoot.def] using hder_eval
   let k := T.rootMultiplicity r
   have hk2 : 2 ≤ k := by
     dsimp [k]
@@ -56,8 +55,7 @@ theorem eval_derivative_ne_zero_of_second_order_ode
       T.derivative.derivative.rootMultiplicity r = k - 2 := by
     rw [derivative_rootMultiplicity_of_root hder_root, hmult_der]
     lia
-  have hA_notroot : ¬A.IsRoot r := by
-    simpa [Polynomial.IsRoot.def] using hAr
+  have hA_notroot : ¬A.IsRoot r := by simpa [Polynomial.IsRoot.def] using hAr
   have hA_ne : A ≠ 0 := by
     intro hA
     subst A

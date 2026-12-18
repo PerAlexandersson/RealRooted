@@ -57,8 +57,7 @@ theorem generalRowsDep_spec (κ a b : ℝ) (u : ℕ → ℝ) (v s : ℝ) (hκ : 
   have hone : IsNegativeSimple (1 : ℝ[X]) := by
     refine ⟨by norm_num, Splits.one, ?_, hasPosLeadingCoeff_one, ?_⟩
     · exact fun r hr => absurd hr (by simp)
-    · intro r hr
-      exact absurd hr (by simp)
+    · exact fun r hr => absurd hr (by simp)
   have hnext : ∀ n : ℕ, IsNegativeSimple (generalRowsDep κ a b u v n) →
       (generalRowsDep κ a b u v n).natDegree = n →
       IsNegativeSimple (generalRowsDep κ a b u v (n + 1)) ∧

@@ -192,8 +192,7 @@ theorem exists_orderedRoot_eq {p : ℝ[X]} {n : ℕ} (hcard : p.roots.card = n) 
   have hlen : (p.roots.sort (· ≤ ·)).length = n := by simp [hcard]
   obtain ⟨i, hi, hix⟩ := List.mem_iff_getElem.mp ((Multiset.mem_sort (· ≤ ·)).mpr hx)
   refine ⟨⟨i, by lia⟩, ?_⟩
-  rw [orderedRoot, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-  exact hix
+  rwa [orderedRoot, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
 
 /-- **Root movement for `θ + 1`.**  If `g` has simple negative zeros, so does `(θ + 1) g`, and
 each of its ordered zeros lies strictly to the right of the corresponding zero of `g`. -/
@@ -233,8 +232,7 @@ theorem SimpleNegRooted.polarTheta {g : ℝ[X]} {d N : ℕ} (hd : 0 < d) (hN : d
   have hdegle : g.natDegree ≤ N := by rw [hg.natDegree_eq]; lia
   have hpfP : IsPFPolynomial (RealRooted.polarTheta N g) := polarTheta_preserves_pf hpf hdegle
   have hshift : 2 ≤ (reciprocalShift N g).natDegree := by
-    have hcoeff : (reciprocalShift N g).coeff N ≠ 0 := by
-      simpa using hg.coeff_zero_pos.ne'
+    have hcoeff : (reciprocalShift N g).coeff N ≠ 0 := by simpa using hg.coeff_zero_pos.ne'
     exact le_trans (by lia) (le_natDegree_of_ne_zero hcoeff)
   have hint : StrictInterl (RealRooted.polarTheta N g) g :=
     strictInterl_polarTheta_self hpf hdegle (by lia)
@@ -585,8 +583,7 @@ private lemma normRow_step_real (l m j : ℕ) (hj : j < m) (a b : ℝ) :
             (a / (m.choose (j + 1) : ℝ) ^ l) +
           (((j : ℝ) + 1) * ((m : ℝ) + 1 - j)) ^ l * (b / (m.choose j : ℝ) ^ l)) := by
   have hm1 : (0 : ℝ) < (m : ℝ) + 1 := by positivity
-  have hc1 : (0 : ℝ) < ((m + 1).choose (j + 1) : ℝ) := by
-    exact_mod_cast Nat.choose_pos (by lia)
+  have hc1 : (0 : ℝ) < ((m + 1).choose (j + 1) : ℝ) := by exact_mod_cast Nat.choose_pos (by lia)
   have hj1 : (0 : ℝ) < (j : ℝ) + 1 := by positivity
   have hmj : (0 : ℝ) < (m : ℝ) - j := sub_pos.mpr (by exact_mod_cast hj)
   have e1 : (m.choose (j + 1) : ℝ) * ((m : ℝ) + 1) =

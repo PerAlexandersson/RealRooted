@@ -60,8 +60,7 @@ private lemma borosMollRow_natDegree (n : ℕ) :
 private lemma logConcavityTransform_borosMollRow (n : ℕ) :
     RealRooted.Branden.logConcavityTransform (borosMollRow n) = bmM n := by
   ext i
-  rw [RealRooted.Branden.coeff_logConcavityTransform, borosMollRow_natDegree]
-  rw [coeff_bmM]
+  rw [RealRooted.Branden.coeff_logConcavityTransform, borosMollRow_natDegree, coeff_bmM]
   by_cases hi : i ≤ n
   · have hi' : i < n + 1 := by lia
     rw [ite_eq_left hi, ite_eq_left hi']
@@ -90,12 +89,10 @@ private lemma bmM_hasNonnegCoeffs (n : ℕ) (hn : 1 ≤ n) :
     HasNonnegCoeffs (bmM n) := by
   obtain ⟨_, _, hs, _, hroots⟩ := bmM_roots n hn
   intro i
-  rw [hs.eq_prod_roots]
-  rw [coeff_C_mul]
+  rw [hs.eq_prod_roots, coeff_C_mul]
   refine mul_nonneg ?_ (RealRooted.Branden.coeff_prod_X_sub_C_nonneg _ ?_ i)
   · exact (bmM_leadingCoeff_pos n).le
-  · intro r hr
-    exact (hroots r hr).le
+  · exact fun r hr => (hroots r hr).le
 
 /-- The Boros–Moll coefficient rows are infinitely log-concave. -/
 theorem borosMollRow_isInfinitelyLogConcave (n : ℕ) (hn : 1 ≤ n) :

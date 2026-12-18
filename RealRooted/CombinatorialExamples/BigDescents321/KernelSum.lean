@@ -306,8 +306,7 @@ theorem sum_kernelWeight_mul_certRho {r J : ℕ} (hr : 3 ≤ r) :
         kernelWeight (r + 1) k J * certSigma r J k := fun k _ ↦ by
     rw [certRho_eq hr' (by positivity) (by positivity)]; ring
   rw [sum_congr rfl hsum, sum_sub_distrib, sum_range_succ, sum_range_succ' _ (r + 1)]
-  have htop : certBq r J ((r + 1 : ℕ) : ℚ) = 0 := by
-    simp [certBq]
+  have htop : certBq r J ((r + 1 : ℕ) : ℚ) = 0 := by simp [certBq]
   have hzero : certSigma r J ((0 : ℕ) : ℚ) = 0 := by simp [certSigma]
   rw [htop, hzero, mul_zero, zero_mul, mul_zero, add_zero, add_zero, sub_eq_zero]
   refine sum_congr rfl fun k hk ↦ ?_

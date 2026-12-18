@@ -71,8 +71,7 @@ theorem IsPFMultiplierSequence.coeff_zero_tail_of_coeff_zero_pos
     exact hzero.ne' hn
   have hnm' : n < m := lt_of_le_of_ne hnm (by rintro rfl; exact hm hn)
   let p := jensenPolynomial m gamma
-  have htop : p.coeff m ≠ 0 := by
-    simp [p, coeff_jensenPolynomial, hm]
+  have htop : p.coeff m ≠ 0 := by simp [p, coeff_jensenPolynomial, hm]
   have hp0 : p ≠ 0 := fun hp0 => htop (by simp [hp0])
   have hp : IsPFPolynomial p := by
     simpa [p] using isPFPolynomial_jensenPolynomial_of_PFMultiplierSequence hgamma m
@@ -90,8 +89,7 @@ theorem IsPFMultiplierSequence.coeff_le_geometric_of_coeff_zero_pos
     (hzero : 0 < gamma 0) (n : ℕ) :
     gamma n ≤ gamma 0 * (gamma 1 / gamma 0) ^ n := by
   apply exponential_bound_of_nonneg_logConcave_zero_tail hzero hgamma.nonneg hgamma.logConcave
-  intro i j hi hij
-  exact hgamma.coeff_zero_tail_of_coeff_zero_pos hzero hi hij
+  exact fun i j hi hij => hgamma.coeff_zero_tail_of_coeff_zero_pos hzero hi hij
 
 /-- A PF multiplier sequence with positive zeroth coefficient satisfies the
 all-radius EGF summability hypothesis used by the analytic Jensen limit. -/

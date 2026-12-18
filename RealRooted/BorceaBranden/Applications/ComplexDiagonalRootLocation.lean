@@ -276,8 +276,7 @@ theorem IsPFMultiplierSequence.roots_im_pos_complexDiagonal
       (natDegree_realDiagonalOperator_le gamma f)
   have hgclose : ∀ j ≤ f.natDegree,
       ‖g.coeff j - f.coeff j‖ < δ := by
-    intro j hj
-    exact hn j (Finset.mem_range.mpr (Nat.lt_succ_iff.mpr hj))
+    exact fun j hj => hn j (Finset.mem_range.mpr (Nat.lt_succ_iff.mpr hj))
   have hgroots : ∀ w ∈ g.roots, 0 < w.im :=
     hopenδ g hgdeg hgclose
   have hshift0 : Tf.comp (X + C ((r : ℂ) * Complex.I)) ≠ 0 :=
@@ -292,21 +291,18 @@ theorem IsPFMultiplierSequence.roots_im_pos_complexDiagonal
       Tf.comp (X + C ((r : ℂ) * Complex.I)) := by
     exact realDiagonalOperator_inverse gamma hgamma0 _
   let w : ℂ := z - (r : ℂ) * Complex.I
-  have hzroot : Tf.IsRoot z := by
-    simpa [Tf] using Polynomial.isRoot_of_mem_roots hz
+  have hzroot : Tf.IsRoot z := by simpa [Tf] using Polynomial.isRoot_of_mem_roots hz
   have hweval :
       (Tf.comp (X + C ((r : ℂ) * Complex.I))).eval w = 0 := by
     rw [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X,
       Polynomial.eval_C]
-    rw [show w + (r : ℂ) * Complex.I = z by simp [w]]
-    exact hzroot
+    rwa [show w + (r : ℂ) * Complex.I = z by simp [w]]
   have hwroot : w ∈ (realDiagonalOperator gamma g).roots := by
     rw [mem_roots (realDiagonalOperator_ne_zero hgamma0 hg0),
       Polynomial.IsRoot.def, hTg]
     exact hweval
   have hwim := hgweak w hwroot
-  have hwim_eq : w.im = -r := by
-    simp [w, hzim]
+  have hwim_eq : w.im = -r := by simp [w, hzim]
   exact (not_lt_of_ge hwim) (hwim_eq.symm ▸ neg_neg_of_pos hr)
 
 

@@ -30,12 +30,10 @@ theorem rising_reverse_mul (b : ℝ) {k j : ℕ} (hj : j ≤ k) :
       _ = (-1 : ℝ) ^ j * (descPochhammer ℝ j).eval (b + k - 1) :=
         ascPochhammer_eval_neg_eq_descPochhammer ℝ _ _
       _ = _ := by
-        rw [descPochhammer_eval_eq_ascPochhammer]
-        rw [Nat.cast_sub hj]
+        rw [descPochhammer_eval_eq_ascPochhammer, Nat.cast_sub hj]
         congr 2
         ring
-  rw [hr, mul_assoc, mul_comm _ (rising b (k - j)), ← rising_add]
-  rw [Nat.sub_add_cancel hj]
+  rw [hr, mul_assoc, mul_comm _ (rising b (k - j)), ← rising_add, Nat.sub_add_cancel hj]
 
 /-- The exact reciprocal rising-factorial convolution, valid at every even index. -/
 theorem alternating_inverse_rising_convolution {b : ℝ} (hb : 0 < b) (n : ℕ) :
@@ -76,8 +74,7 @@ theorem alternating_inverse_rising_convolution {b : ℝ} (hb : 0 < b) (n : ℕ) 
           rising b j * rising b (2 * n - j))) = rising d n / (n.factorial : ℝ) := by
     rw [Finset.mul_sum, ← alternating_rising_convolution d n]
     apply Finset.sum_congr rfl
-    intro j hj
-    exact hterms j (by simpa using Finset.mem_range.mp hj)
+    exact fun j hj => hterms j (by simpa using Finset.mem_range.mp hj)
   have hn := rising_reverse_mul b (by lia : n ≤ 2 * n)
   have hsub : 2 * n - n = n := by lia
   rw [hsub] at hn

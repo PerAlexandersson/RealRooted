@@ -46,8 +46,7 @@ theorem chainPolynomial_succ_eq_resolution_sum
       rw [map_sum]
       apply congrArg (X * ·)
       apply Finset.sum_congr rfl
-      intro j hj
-      exact subdivisionOperator_C_mul R _ _
+      exact fun j hj => subdivisionOperator_C_mul R _ _
 
 /-- The exact generated-family bridge used in the chain-polynomial induction. -/
 theorem subdivisionOperator_resolution_recurrence
@@ -70,8 +69,7 @@ theorem subdivisionOperator_resolution_recurrence
       map_sum]
     apply congrArg (chainPolynomial R (n + 1) + ·)
     apply Finset.sum_congr rfl
-    intro j hj
-    exact subdivisionOperator_C_mul R _ _
+    exact fun j hj => subdivisionOperator_C_mul R _ _
   rw [hmap, chainPolynomial_succ_eq_resolution_sum resolution]
   have hsplit :
       (∑ j ∈ Finset.range (n + 1), term j) =

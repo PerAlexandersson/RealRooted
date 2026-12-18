@@ -229,10 +229,8 @@ theorem level_im_eq_zero_iff (p : NormalizedPencil) {w : ℂ} (hw : w.im ≠ 0)
   rw [map_div₀, div_eq_div_iff (by simpa only [_root_.map_ne_zero] using hb) hb]
   rw [eval_map_conj, eval_map_conj]
   constructor
-  · intro h
-    exact sub_eq_zero.mpr h.symm
-  · intro h
-    exact (sub_eq_zero.mp h).symm
+  · exact fun h => sub_eq_zero.mpr h.symm
+  · exact fun h => (sub_eq_zero.mp h).symm
 
 /-- The compiler may test only the real coordinate of `K(w,conj w)`, because
 its imaginary coordinate vanishes identically on this branch. -/
@@ -243,8 +241,7 @@ theorem level_im_eq_zero_iff_bezout_re (p : NormalizedPencil) {w : ℂ}
   constructor
   · intro h
     rw [h, Complex.zero_re]
-  · intro h
-    exact Complex.ext h (p.eval_bezout_conj_im hw)
+  · exact fun h => Complex.ext h (p.eval_bezout_conj_im hw)
 
 /-- Clearing the Bézoutian denominators by one nonzero real scale preserves
 the compiler's real-coordinate zero test. -/

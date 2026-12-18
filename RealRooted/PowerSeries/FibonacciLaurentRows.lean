@@ -98,8 +98,7 @@ private theorem row_isPF_of_pos {h : ℝ} (hh : 0 < h) (n : ℕ) :
 theorem row_isPF {h : ℝ} (hh : 0 ≤ h) (n : ℕ) : IsPFPolynomial (row h n) := by
   have hc := isClosed_isPFPolynomial (fun h : ℝ => row h n) (continuous_coeff_row n)
   have hs : Set.Ioi (0 : ℝ) ⊆ {h : ℝ | IsPFPolynomial (row h n)} := by
-    intro h hh
-    exact row_isPF_of_pos hh n
+    exact fun h hh => row_isPF_of_pos hh n
   have hcl := closure_minimal hs hc
   rw [closure_Ioi] at hcl
   exact hcl hh

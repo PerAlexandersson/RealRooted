@@ -45,8 +45,7 @@ theorem IsRealRootedIn.mul_eval_derivative_pos {p : ℝ[X]} {e ε : ℝ} (hε : 
       exact hv.ne' (her ▸ (mem_roots hp.ne_zero).mp hr)
     have hpos : 0 < ε * (e - r) :=
       lt_of_le_of_ne (hp.mem_of_mem_roots hr) (Ne.symm (mul_ne_zero hε hne))
-    have heq : ε * (1 / (e - r)) = (ε * (e - r)) / (e - r) ^ 2 := by
-      field_simp
+    have heq : ε * (1 / (e - r)) = (ε * (e - r)) / (e - r) ^ 2 := by field_simp
     rw [heq]
     exact div_pos hpos (sq_pos_of_ne_zero hne)
   have hs : 0 < (p.roots.map fun r ↦ ε * (1 / (e - r))).sum := by
@@ -95,8 +94,7 @@ theorem first_character_not_mem_of_self_tests (hc0 : c 0 = 1) (he : w.eval e = 0
     rw [eval_derivProduct_of_eval_eq_zero he, hc0, one_mul, eval_sub, eval_C]
     apply mul_self_pos.mpr
     dsimp [b]
-    intro hz
-    exact mul_ne_zero hscale0 hg (by linarith)
+    exact fun hz => mul_ne_zero hscale0 hg (by linarith)
   have hpos := (ht b hb).mul_eval_derivative_pos hε (hd b hb) hv
   rw [eval_derivative_derivProduct_of_eval_eq_zero he, hc0, one_mul] at hpos
   simp only [derivative_sub, derivative_C, sub_zero, eval_sub, eval_C] at hpos

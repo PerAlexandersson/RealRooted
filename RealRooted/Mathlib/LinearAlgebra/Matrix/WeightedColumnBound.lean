@@ -34,8 +34,7 @@ theorem norm_lt_of_weighted_column_sum_lt
   obtain ⟨j₀, hj₀⟩ := hv
   have hV : 0 < V := by
     apply Finset.sum_pos'
-    · intro i _
-      exact mul_nonneg (hw i).le (norm_nonneg _)
+    · exact fun i _ => mul_nonneg (hw i).le (norm_nonneg _)
     · exact ⟨j₀, Finset.mem_univ _, mul_pos (hw _) (norm_pos_iff.mpr hj₀)⟩
   have hrow (i : ι) :
       ‖μ‖ * (w i * ‖v i‖) ≤ ∑ j, w i * ‖A i j‖ * ‖v j‖ := by
@@ -57,8 +56,7 @@ theorem norm_lt_of_weighted_column_sum_lt
         simp only [Finset.sum_mul]
       _ < ∑ j, (r * w j) * ‖v j‖ := by
         apply Finset.sum_lt_sum
-        · intro j _
-          exact mul_le_mul_of_nonneg_right (hcol j).le (norm_nonneg _)
+        · exact fun j _ => mul_le_mul_of_nonneg_right (hcol j).le (norm_nonneg _)
         · exact ⟨j₀, Finset.mem_univ _,
             mul_lt_mul_of_pos_right (hcol j₀) (norm_pos_iff.mpr hj₀)⟩
       _ = r * V := by simp only [V, Finset.mul_sum, mul_assoc]

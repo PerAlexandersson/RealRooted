@@ -75,8 +75,7 @@ theorem strictInterl_of_lagFeedback {P : ℕ → ℝ[X]} {p : ℕ} {α : ℝ} {c
       · rcases Nat.lt_or_ge (i + 1) p with h | h
         · rw [show n + 1 + i = n + (i + 1) by lia]
           exact hN (i + 1) h
-        · rw [show n + 1 + i = n + p by lia]
-          exact hlast
+        · rwa [show n + 1 + i = n + p by lia]
   exact fun n => (key n).1
 
 /-- Rows of a lag recurrence with a feedback term split, from positive constant first rows. -/

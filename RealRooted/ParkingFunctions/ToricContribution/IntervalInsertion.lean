@@ -255,8 +255,7 @@ theorem roots_neg_insertionOperator_mem_Ioo
       exact (not_lt_of_ge hf0_neg.le) (hsame.mpr hF0_pos)
     · have hF0_neg : F.eval 0 < 0 := by rw [hF0_eval]; nlinarith
       exact (not_lt_of_ge hF0_neg.le) (hsame.mp hf0_pos)
-  have hsign_one : 0 < f.eval 1 ↔ 0 < F.eval 1 := by
-    rw [hF1_eval, mul_pos_iff_of_pos_left hba]
+  have hsign_one : 0 < f.eval 1 ↔ 0 < F.eval 1 := by rw [hF1_eval, mul_pos_iff_of_pos_left hba]
   have hodd_zero :
       Odd ((f.roots.filter ((0 : ℝ) < ·)).card +
         (F.roots.filter ((0 : ℝ) < ·)).card) := by
@@ -276,8 +275,7 @@ theorem roots_neg_insertionOperator_mem_Ioo
     rw [← hrs_eq]
     exact Multiset.mem_coe.mpr hone
   intro r hr
-  have hr_rs : r ∈ rs := by
-    exact Multiset.mem_coe.mp (by rw [hrs_eq]; exact hr)
+  have hr_rs : r ∈ rs := by exact Multiset.mem_coe.mp (by rw [hrs_eq]; exact hr)
   apply list_mem_Ioo_of_interlaces_of_endpoint_parity hint hlen hss_Ioo
   · simpa [← hss_eq, ← hrs_eq] using hodd_zero
   · simpa [← hss_eq, ← hrs_eq] using heven_one
@@ -367,8 +365,7 @@ private theorem neg_interval_data {f : ℝ[X]}
       (∀ r, (-f).IsRoot r → r ∈ Set.Ioo (0 : ℝ) 1) ∧
       (∀ r, (-f).IsRoot r → (-f).derivative.eval r ≠ 0) := by
   refine ⟨by simpa, hasPosLeadingCoeff_neg hlc, ?_, ?_⟩
-  · intro r hr
-    exact hroots r (by simpa [IsRoot.def] using hr)
+  · exact fun r hr => hroots r (by simpa [IsRoot.def] using hr)
   · intro r hr
     simpa using neg_ne_zero.mpr (hsimple r (by simpa [IsRoot.def] using hr))
 
@@ -510,10 +507,8 @@ theorem insertionOperator_X_sub_C_data
   have hF_ne : F ≠ 0 := by
     intro hzero
     simp [hzero] at hFdeg
-  have hF0 : F.eval 0 = a * u := by
-    simp [F, f, insertionOperator, darbouxOperator]
-  have hFu : F.eval u = -u * (1 - u) := by
-    simp [F, f, insertionOperator, darbouxOperator]
+  have hF0 : F.eval 0 = a * u := by simp [F, f, insertionOperator, darbouxOperator]
+  have hFu : F.eval u = -u * (1 - u) := by simp [F, f, insertionOperator, darbouxOperator]
   have hF1 : F.eval 1 = (b - a) * (1 - u) := by
     simp [F, f, insertionOperator, darbouxOperator]
     ring
@@ -548,10 +543,8 @@ theorem insertionOperator_X_sub_C_data
     simpa [hFdeg] using hcard
   have heq : (↑[sL, sR] : Multiset ℝ) = F.roots :=
     Multiset.eq_of_le_of_card_le hsub (by simp [hcard])
-  have hMdeg : (insertionOperator a b f).natDegree = 2 := by
-    simpa [F] using hFdeg
-  have hMsplits : (insertionOperator a b f).Splits := by
-    simpa [F] using hF_splits
+  have hMdeg : (insertionOperator a b f).natDegree = 2 := by simpa [F] using hFdeg
+  have hMsplits : (insertionOperator a b f).Splits := by simpa [F] using hF_splits
   have hMroots :
       ∀ r ∈ (insertionOperator a b f).roots, r ∈ Set.Ioo (0 : ℝ) 1 := by
     intro r hr
@@ -614,8 +607,7 @@ theorem insertionOperator_natDegree_one_data
   have hf_ne : f ≠ 0 := by rintro rfl; simp at hdeg
   have hcard : f.roots.card = 1 := by rw [Polynomial.splits_iff_card_roots.mp hf, hdeg]
   obtain ⟨u, hu_roots⟩ := Multiset.card_eq_one.mp hcard
-  have hu_root : f.IsRoot u := by
-    exact (mem_roots hf_ne).mp (by simp [hu_roots])
+  have hu_root : f.IsRoot u := (mem_roots hf_ne).mp (by simp [hu_roots])
   have hu := hroots u hu_root
   have hfactor : f = C f.leadingCoeff * (X - C u) := by
     have hprod :=

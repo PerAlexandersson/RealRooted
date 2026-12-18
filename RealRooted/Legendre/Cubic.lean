@@ -63,8 +63,7 @@ private theorem transformedPolynomial_roots (n : ℕ) {q : ℝ} {a : ℕ → ℝ
     · exact natDegree_mobiusTransform_le _ _ _ _ _ (natDegree_polynomial_le _ _)
     · exact (transformedPolynomial_eval_endpoints _ ha0).1
     · exact (transformedPolynomial_eval_endpoints _ ha0).2
-    · intro x hx
-      exact transformedPolynomial_eval_mul_pos k hq ha0 ha1 ha2 ha hx
+    · exact fun x hx => transformedPolynomial_eval_mul_pos k hq ha0 ha1 ha2 ha hx
 
 /-- Independent bounded tail perturbations have exactly `n` distinct negative
 roots. This is the full generality of the manuscript's Theorem 1. -/

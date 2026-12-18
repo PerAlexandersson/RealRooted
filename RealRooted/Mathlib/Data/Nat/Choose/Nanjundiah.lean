@@ -38,9 +38,7 @@ theorem weighted_vandermonde
         ∑ j ∈ Finset.Icc r n,
           Nat.choose A j * Nat.choose B (n - j) * Nat.choose j r := by
       symm
-      apply Finset.sum_subset
-      · grind
-      · grind
+      apply Finset.sum_subset <;> grind
     _ = Nat.choose A r *
         ∑ j ∈ Finset.Icc r n,
           Nat.choose (A - r) (j - r) * Nat.choose B (n - j) := by
@@ -59,8 +57,7 @@ theorem weighted_vandermonde
         ext j
         simp only [Finset.mem_Icc, Finset.mem_Ico]
         lia
-      rw [hIcc, Finset.sum_Ico_eq_sum_range]
-      rw [show n + 1 - r = n - r + 1 by lia]
+      rw [hIcc, Finset.sum_Ico_eq_sum_range, show n + 1 - r = n - r + 1 by lia]
       apply Finset.sum_congr rfl
       intro s hs
       congr 2
@@ -206,8 +203,7 @@ theorem sum_range_shifted_choose_reindex
     refine ⟨j, Finset.mem_range.mpr (Nat.lt_succ_of_le hjb), ?_, hmap⟩
     intro hz
     apply hne
-    rw [← hterm]
-    exact hz
+    rwa [← hterm]
   · intro j hj hne
     have hjb : j ≤ b := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
     have hjB : j ≤ b - l + k := by

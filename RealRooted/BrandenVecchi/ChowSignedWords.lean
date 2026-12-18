@@ -47,8 +47,7 @@ theorem signedLetterBaseSeries_positive {R : Type*} [CommRing R]
     signedLetterBaseSeries weight letter =
       1 + PowerSeries.C (C (weight letter)) * PowerSeries.X := by
   have hnotnegative : ¬letter.IsNegative := by
-    intro hnegative
-    exact letter.not_isNegative_and_isPositive ⟨hnegative, hpositive⟩
+    exact fun hnegative => letter.not_isNegative_and_isPositive ⟨hnegative, hpositive⟩
   simp [signedLetterBaseSeries, hnotnegative]
 
 @[simp]
@@ -156,8 +155,7 @@ theorem rescale_signedLetterBaseSeries_mul_one_add_run
     rw [show signedRunSeries weight letter =
         positiveRunSeries (weight letter) by
       have hnotnegative : ¬letter.IsNegative := by
-        intro hnegative
-        exact letter.not_isNegative_and_isPositive ⟨hnegative, hpositive⟩
+        exact fun hnegative => letter.not_isNegative_and_isPositive ⟨hnegative, hpositive⟩
       simp [signedRunSeries, hnotnegative]]
     have hrescaleC :
         PowerSeries.rescale X
@@ -184,11 +182,9 @@ theorem rescale_prod_signedLetterBaseSeries_mul_prod_one_add_run
           signedLetterBaseSeries weight letter) *
         (∏ letter : SignedLetter q p,
           (1 + PowerSeries.C X * signedRunSeries weight letter)) := by
-  rw [map_prod]
-  rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  rw [map_prod, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
   apply Fintype.prod_congr
-  intro letter
-  exact rescale_signedLetterBaseSeries_mul_one_add_run weight letter
+  exact fun letter => rescale_signedLetterBaseSeries_mul_one_add_run weight letter
 
 /-- The product multiplying the substituted Smirnov series has regular
 constant coefficient, so it may be cancelled over an arbitrary commutative
@@ -448,8 +444,7 @@ theorem finiteSupersymmetricChow_eq_finiteSignedWordEnumerator
     (xs ys : List ℝ) (n : ℕ) :
     finiteSupersymmetricChow xs ys n =
       finiteSignedWordEnumerator xs ys n := by
-  rw [finiteSignedWordEnumerator]
-  rw [signedWordEnumerator_eq_signedSmirnovSubstitutionCoeff]
+  rw [finiteSignedWordEnumerator, signedWordEnumerator_eq_signedSmirnovSubstitutionCoeff]
   rw [← coeff_smirnovSubstitutionSeries_signedRunSeries]
   rw [finiteSignedRunSmirnovSeries_eq_toeplitzChowSeries]
   simp [finiteSupersymmetricChow, finiteSupersymmetricToeplitz]

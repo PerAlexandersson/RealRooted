@@ -123,15 +123,13 @@ private theorem coeff_weightedGapPolynomial_succ {d : ℕ} [NeZero d]
       intro j
       rcases N with _ | N
       · simp [weightedGapPolynomial, periodicRenewalProduct]
-      · rw [weightedGapPolynomial, coeff_add]
-        rw [mul_assoc, coeff_C_mul, coeff_X_mul]
+      · rw [weightedGapPolynomial, coeff_add, mul_assoc, coeff_C_mul, coeff_X_mul]
         rcases j with _ | j
         · rw [ih N (Nat.lt_succ_self N) 0, coeff_zero_weightedGapPolynomial]
           simpa [coeff_zero_periodicRenewalProduct] using
             (coeff_periodicRenewalProduct_succ a N 0).symm
         · rw [ih N (Nat.lt_succ_self N) (j + 1)]
-          have hlag : N + 1 - (d * ℓ + 1) < N + 1 := by
-            exact Nat.sub_lt (Nat.succ_pos N) (by positivity)
+          have hlag : N + 1 - (d * ℓ + 1) < N + 1 := Nat.sub_lt (Nat.succ_pos N) (by positivity)
           rw [ih (N + 1 - (d * ℓ + 1)) hlag j]
           have hindex :
               N + 1 - (d * ℓ + 1) - d * ℓ * j = N - d * ℓ * (j + 1) := by
@@ -241,8 +239,7 @@ private theorem weightedRenewalPolynomial_eq_one_of_lt {d : ℕ}
   · simpa using coeff_zero_renewalFactorPolynomial_pow a n
   · have hsub : n - ℓ * (j + 1) = 0 := by
       apply Nat.sub_eq_zero_of_le
-      have hmul : ℓ ≤ ℓ * (j + 1) := by
-        exact Nat.le_mul_of_pos_right ℓ (Nat.succ_pos j)
+      have hmul : ℓ ≤ ℓ * (j + 1) := Nat.le_mul_of_pos_right ℓ (Nat.succ_pos j)
       lia
     rw [hsub, pow_zero, coeff_one]
 
@@ -283,11 +280,8 @@ theorem strictInterl_weightedRenewalPolynomial_add {d : ℕ} [NeZero d]
       (weightedRenewalPolynomial a ℓ (n + s)) := by
   let Q := weightedGapPolynomial a ℓ
   let w : ℕ → ℝ := fun m ↦ periodicRenewalWeight a (m - 1)
-  have hw : ∀ m, 0 ≤ w m := by
-    intro m
-    exact (ha _).le
-  have hQ0 : Q 0 = 1 := by
-    simp [Q, weightedGapPolynomial]
+  have hw : ∀ m, 0 ≤ w m := by exact fun m => (ha _).le
+  have hQ0 : Q 0 = 1 := by simp [Q, weightedGapPolynomial]
   have hrec : ∀ N,
       Q (N + 1) = Q N + C (w (N + 1)) * X * Q (N + 1 - (d * ℓ + 1)) := by
     intro N
@@ -350,8 +344,7 @@ theorem coeff_rigidRenewalPolynomial (d ℓ n j : ℕ) (hℓ : 1 ≤ ℓ) :
   split_ifs with hj
   · norm_cast
   · have hnj : n < j := by lia
-    have hjℓ : j ≤ ℓ * j := by
-      simpa [one_mul] using Nat.mul_le_mul_right j hℓ
+    have hjℓ : j ≤ ℓ * j := by simpa [one_mul] using Nat.mul_le_mul_right j hℓ
     have hsub : n - ℓ * j = 0 := Nat.sub_eq_zero_of_le (by lia)
     rw [hsub, mul_zero, Nat.choose_eq_zero_of_lt (by lia), Nat.cast_zero]
 
@@ -414,8 +407,7 @@ theorem strictInterl_rigidRenewalPolynomial_succ
     StrictInterl (rigidRenewalPolynomial d ℓ n)
       (rigidRenewalPolynomial d ℓ (n + 1)) := by
   apply strictInterl_rigidRenewalPolynomial_add d ℓ n 1 hd hℓ
-  have hdℓ : d ≤ d * ℓ := by
-    simpa using Nat.mul_le_mul_left d hℓ
+  have hdℓ : d ≤ d * ℓ := by simpa using Nat.mul_le_mul_left d hℓ
   simpa using le_trans hdℓ (Nat.le_add_right (d * ℓ) 1)
 
 end RealRooted

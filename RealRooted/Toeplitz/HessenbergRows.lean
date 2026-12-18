@@ -73,8 +73,7 @@ def hessenbergRow (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (k : ℕ) : ℝ[X
 theorem hessenbergDenominator_mul_mk_hessenbergRow
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     hessenbergDenominator A * PowerSeries.mk (hessenbergRow A) = 1 := by
-  have : PowerSeries.mk (hessenbergRow A) = hessenbergRowSeries A := by
-    ext k; simp [hessenbergRow]
+  have : PowerSeries.mk (hessenbergRow A) = hessenbergRowSeries A := by ext k; simp [hessenbergRow]
   rw [this, hessenbergRowSeries]
   exact PowerSeries.mul_invOfUnit _ _ (by simpa using constantCoeff_hessenbergDenominator A)
 

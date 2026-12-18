@@ -19,8 +19,7 @@ private theorem preservesRealStabilityOnDegreeBox_of_preservesRealStability
     (hT : PreservesRealStability T) (κ : σ → ℕ) :
     PreservesRealStabilityOnDegreeBox κ
       (T.comp (MvPolynomial.degreeOfLE σ ℝ κ).subtype) := by
-  intro p hp
-  exact hT p.1 hp
+  exact fun p hp => hT p.1 hp
 
 omit [Fintype σ] in
 private theorem not_hasStableRankTwoRepresentation_of_bad_polynomial

@@ -30,8 +30,7 @@ theorem constant_two_eq_C_mul_realDetPencil_fin_zero :
     MvPolynomial.C (2 : ℝ) =
       MvPolynomial.C (2 : ℝ) * realDetPencil (0 : Matrix (Fin 0) (Fin 0) ℝ)
         (fun _ : Fin 2 ↦ (0 : Matrix (Fin 0) (Fin 0) ℝ)) := by
-  rw [realDetPencil_fin_zero]
-  rw [mul_one]
+  rw [realDetPencil_fin_zero, mul_one]
 
 /-- The constant polynomial `-2` has the normalized degree-zero representation with scalar `-2`
 and an empty determinant. -/
@@ -39,7 +38,6 @@ theorem constant_neg_two_eq_C_mul_realDetPencil_fin_zero :
     MvPolynomial.C (-2 : ℝ) =
       MvPolynomial.C (-2 : ℝ) * realDetPencil (0 : Matrix (Fin 0) (Fin 0) ℝ)
         (fun _ : Fin 2 ↦ (0 : Matrix (Fin 0) (Fin 0) ℝ)) := by
-  rw [realDetPencil_fin_zero]
-  rw [mul_one]
+  rw [realDetPencil_fin_zero, mul_one]
 
 end RealRooted

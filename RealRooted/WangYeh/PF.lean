@@ -51,8 +51,7 @@ theorem IsPFPolynomial.wangYeh_bidiagonal
     have htheta_pf : IsPFPolynomial (theta p) := theta_preserves_pf hp
     have htheta_pos : HasPosLeadingCoeff (theta p) :=
       htheta_pf.hasNonnegCoeffs.pos_leadingCoeff hstrictInterl.2.1.1
-    have hdet' : c * b ≤ d * a := by
-      simpa [mul_comm] using hdet
+    have hdet' : c * b ≤ d * a := by simpa [mul_comm] using hdet
     have hsplit := wangYehAffine_eq_zero_or_splits
       (f := theta p) (g := p) (a := d) (b := c) (c := b) (d := a)
       hstrictInterl htheta_pos hp_pos hdet'

@@ -67,8 +67,7 @@ lemma eigenvector_no_zero_entries_of_primitive (hA_prim : IsPrimitive A) (_ : 0 
         _ = (r ^ m * r) • z           := by rw [smul_smul]
         _ = (r ^ (m + 1)) • z         := by rw [pow_succ']; rw [@pow_mul_comm']
     exact h_gen k
-  have h_rhs_zero : ((r ^ k) • z) i₀ = 0 := by
-    simp [hi₀_zero]
+  have h_rhs_zero : ((r ^ k) • z) i₀ = 0 := by simp [hi₀_zero]
   have h_lhs_pos : 0 < ((A ^ k) *ᵥ z) i₀ :=
     positive_mul_vec_of_nonneg_vec hA_k_pos hz_nonneg hz_ne_zero i₀
   rw [h_Ak_z_eig] at h_lhs_pos
@@ -87,8 +86,7 @@ theorem uniqueness_of_positive_eigenvector (hA_prim : IsPrimitive A) (hr_pos : 0
   let c := Finset.univ.inf' Finset.univ_nonempty (fun i => v i / w i)
   have hc_pos : 0 < c := by
     apply (Finset.lt_inf'_iff Finset.univ_nonempty).mpr
-    intro i _
-    exact div_pos (hv_pos i) (hw_pos i)
+    exact fun i _ => div_pos (hv_pos i) (hw_pos i)
   let z := v - c • w
   have hz_nonneg : ∀ i, 0 ≤ z i := fun i => by
     simp only [z, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_nonneg]

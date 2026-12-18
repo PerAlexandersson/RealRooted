@@ -44,8 +44,7 @@ theorem binomial_subst_neg_one (g : PowerSeries ℂ)
   have hone : (1 : PowerSeries ℝ).subst g = (1 : PowerSeries ℂ) := by
     simpa using subst_C_algebra (1 : ℝ) g
       (PowerSeries.HasSubst.of_constantCoeff_zero' hg)
-  rw [hone] at h
-  exact h
+  rwa [hone] at h
 
 /-- Negative natural exponents are powers of the inverse formal base. -/
 theorem binomial_subst_neg_nat (k : ℕ) (g : PowerSeries ℂ)
@@ -98,8 +97,7 @@ theorem polynomial_formalFlow_pair {p : ℝ[X]} (hs : p.Splits) (u : ℂ)
           (1 - PowerSeries.C (pairedParameter u (indexedRoots p j)) * S ^ 2) *
           (1 - PowerSeries.C (u ^ 2) * S ^ 2)⁻¹)) := by
     apply Finset.prod_congr rfl
-    intro j hj
-    exact formalFlow_root_pair u _ (hur j (Finset.mem_range.mp hj))
+    exact fun j hj => formalFlow_root_pair u _ (hur j (Finset.mem_range.mp hj))
   have hpair : (PowerSeries.C (p.leadingCoeff : ℂ) *
       ∏ j ∈ Finset.range p.natDegree, (formalFlow u -
         PowerSeries.C (indexedRoots p j : ℂ))) *

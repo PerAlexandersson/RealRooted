@@ -55,15 +55,13 @@ private lemma jensen_count {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f
   have hR : 0 < R := by positivity
   have hJ := MeromorphicOn.circleAverage_log_norm (c := 0) (f := f) hR.ne'
     (ha.mono (Set.subset_univ _)).meromorphicOn
-  rw [abs_of_pos hR] at hJ
-  rw [(hf.analyticAt 0).meromorphicTrailingCoeffAt_of_ne_zero h0] at hJ
+  rw [abs_of_pos hR, (hf.analyticAt 0).meromorphicTrailingCoeffAt_of_ne_zero h0] at hJ
   set D := divisor f (closedBall (0 : ℂ) r)
   set E := divisor f (closedBall (0 : ℂ) R)
   have hE0 : E 0 = 0 := by
     have : (0:ℂ) ∈ closedBall (0:ℂ) R := by simp [hR.le]
     simp only [E, divisor_apply (ha.mono (Set.subset_univ _)).meromorphicOn this]
-    rw [(hf.analyticAt 0).meromorphicOrderAt_eq]
-    rw [(analyticOrderAt_eq_zero).2 (Or.inr h0)]
+    rw [(hf.analyticAt 0).meromorphicOrderAt_eq, (analyticOrderAt_eq_zero).2 (Or.inr h0)]
     simp
   have hEfin := E.finiteSupport (isCompact_closedBall 0 R)
   have hEnn : ∀ u, 0 ≤ E u := fun u => (ha.mono (Set.subset_univ _)).divisor_nonneg u
@@ -133,8 +131,7 @@ theorem zero_count_le {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f 0 �
   rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
   have h1 := neg_abs_le (Real.log ‖f 0‖)
   have h2 : |C| * (1 + 2 * r) ≤ 3 * |C| * r := by nlinarith [abs_nonneg C]
-  have h3 : |Real.log ‖f 0‖| ≤ |Real.log ‖f 0‖| * r := by
-    nlinarith [abs_nonneg (Real.log ‖f 0‖)]
+  have h3 : |Real.log ‖f 0‖| ≤ |Real.log ‖f 0‖| * r := by nlinarith [abs_nonneg (Real.log ‖f 0‖)]
   nlinarith
 
 
@@ -167,8 +164,7 @@ private lemma summable_rpow_of_count {ι : Type*} (x : ι → ℝ) {δ A p : ℝ
       nlinarith [hx k]
     · have h1 : ((g k - 1 : ℕ) : ℝ) < Real.logb 2 (x k) :=
         Nat.lt_ceil.1 (show g k - 1 < g k by lia)
-      have h2 : ((g k - 1 : ℕ) : ℝ) = (g k : ℝ) - 1 := by
-        rw [Nat.cast_sub (by lia)]; simp
+      have h2 : ((g k - 1 : ℕ) : ℝ) = (g k : ℝ) - 1 := by rw [Nat.cast_sub (by lia)]; simp
       rw [h2] at h1
       have h3 : (2:ℝ) ^ ((g k : ℝ) - 1) ≤ x k := by
         calc (2:ℝ) ^ ((g k : ℝ) - 1) ≤ (2:ℝ) ^ Real.logb 2 (x k) :=

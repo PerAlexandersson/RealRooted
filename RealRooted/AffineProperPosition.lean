@@ -54,9 +54,7 @@ polynomials. -/
 lemma affineLinear_root_le_of_cross {u v U V : ℝ}
     (hu : 0 < u) (hU : 0 < U) (hcross : u * V ≤ U * v) :
     -(u⁻¹ * v) ≤ -(U⁻¹ * V) := by
-  rw [neg_le_neg_iff]
-  rw [← div_eq_inv_mul, ← div_eq_inv_mul]
-  rw [div_le_div_iff₀ hU hu]
+  rw [neg_le_neg_iff, ← div_eq_inv_mul, ← div_eq_inv_mul, div_le_div_iff₀ hU hu]
   grind
 
 /-- Positive-slope affine polynomials strictly interlace when their
@@ -146,8 +144,7 @@ lemma interl_const_entries_affine_of_det_nonneg
       refine interl_congr (q' := 0) rfl ?_ (interl_zero_right _)
       simp_all
     · have hApos : 0 < A := lt_of_le_of_ne hA (Ne.symm hA0)
-      have hcross : (b * s) * (A * t + c) ≤ (A * s) * (b * t + d) := by
-        nlinarith [hdet, hs]
+      have hcross : (b * s) * (A * t + c) ≤ (A * s) * (b * t + d) := by nlinarith [hdet, hs]
       refine
         interl_congr
           (p' := C (b * s) * X + C (b * t + d))

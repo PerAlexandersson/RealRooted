@@ -44,8 +44,7 @@ theorem signedFirstKind_eq_zero_of_lt (z : R) {n k : ℕ} (h : n < k) :
 @[simp]
 theorem signedFirstKind_diag (z : R) (n : ℕ) :
     signedFirstKind z n n = 1 := by
-  rw [signedFirstKind, firstKind_diag]
-  rw [show n + n = 2 * n by lia, pow_mul]
+  rw [signedFirstKind, firstKind_diag, show n + n = 2 * n by lia, pow_mul]
   simp
 
 /-- Signed form of the first-kind successor recurrence. -/
@@ -205,8 +204,7 @@ theorem signedFirstKind_mul_secondKind_sum (z : R) (n j : ℕ) :
         ∑ k ∈ Finset.range (n + 1),
             signedFirstKind z i.val k * secondKind z k q.val =
           if i = q then 1 else 0 := by
-      rw [← Fin.sum_univ_eq_sum_range]
-      exact hentry
+      rwa [← Fin.sum_univ_eq_sum_range]
     simpa [Fin.ext_iff, i, q] using hentry'
   · rw [ite_eq_right (by lia)]
     apply Finset.sum_eq_zero

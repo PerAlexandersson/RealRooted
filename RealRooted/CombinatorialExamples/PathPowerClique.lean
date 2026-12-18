@@ -92,8 +92,7 @@ private theorem pathPowerCliquePolynomial_eq_one_of_lt {k N : ℕ}
   simp only [coeff_one, Nat.succ_ne_zero, ite_false]
   norm_cast
   apply Nat.choose_eq_zero_of_lt
-  have hmul : k - 1 ≤ (k - 1) * (i + 1) := by
-    exact Nat.le_mul_of_pos_right (k - 1) (Nat.succ_pos i)
+  have hmul : k - 1 ≤ (k - 1) * (i + 1) := Nat.le_mul_of_pos_right (k - 1) (Nat.succ_pos i)
   lia
 
 private theorem pathPowerCliquePolynomial_eq_indepPolyOn {k N : ℕ} (hk : 2 ≤ k) :

@@ -125,8 +125,7 @@ theorem coeff_binaryRunPolynomial_of_pos_formula (n m k : ℕ)
     · simp
     · intro b hb hbk
       simp [coeff_monomial, hbk]
-    · intro hnot
-      exact (hnot (Finset.mem_Icc.mpr ⟨hk0, hkn⟩)).elim
+    · exact fun hnot => (hnot (Finset.mem_Icc.mpr ⟨hk0, hkn⟩)).elim
   · have htop : n + 1 - m < k := by lia
     rw [Finset.sum_eq_zero]
     · simp [Nat.choose_eq_zero_of_lt htop]
@@ -500,8 +499,7 @@ theorem natDegree_comp_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
     ((binaryRunTransform n p).comp (X + 1)).natDegree ≤ (n + 1) / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro k hk
-  rw [coeff_comp_binaryRunTransform hp]
-  rw [Polynomial.sum_def]
+  rw [coeff_comp_binaryRunTransform hp, Polynomial.sum_def]
   apply Finset.sum_eq_zero
   intro m hm
   have hmle : m ≤ n := (Polynomial.le_natDegree_of_ne_zero
@@ -520,8 +518,7 @@ theorem natDegree_binaryRunTransform_le {n : ℕ} {p : ℝ[X]}
     (hp : p.natDegree ≤ n) :
     (binaryRunTransform n p).natDegree ≤ (n + 1) / 2 := by
   let q := binaryRunTransform n p
-  have hrecover : q = (q.comp (X + 1)).comp (X - 1) := by
-    simp [Polynomial.comp_assoc, q]
+  have hrecover : q = (q.comp (X + 1)).comp (X - 1) := by simp [Polynomial.comp_assoc, q]
   change q.natDegree ≤ (n + 1) / 2
   rw [hrecover]
   calc

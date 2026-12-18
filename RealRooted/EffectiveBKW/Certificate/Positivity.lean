@@ -71,10 +71,8 @@ private theorem bernsteinEval_pos_on_interval {p : List ℝ} (hne : p ≠ [])
     (hhi : hi.valid = true) (hlt : lo.lt hi = true) {x : ℝ} (hx : x ∈ Icc lo.val hi.val) :
     0 < bernsteinEval p (-(lo.num * (hi.den : ℤ) : ℤ) + x * ((lo.den : ℤ) * hi.den : ℤ))
       ((hi.num * (lo.den : ℤ) : ℤ) + x * (-((lo.den : ℤ) * hi.den) : ℤ)) := by
-  have hdlo : (0 : ℝ) < lo.den := by
-    exact_mod_cast (of_decide_eq_true hlo : 0 < lo.den)
-  have hdhi : (0 : ℝ) < hi.den := by
-    exact_mod_cast (of_decide_eq_true hhi : 0 < hi.den)
+  have hdlo : (0 : ℝ) < lo.den := by exact_mod_cast (of_decide_eq_true hlo : 0 < lo.den)
+  have hdhi : (0 : ℝ) < hi.den := by exact_mod_cast (of_decide_eq_true hhi : 0 < hi.den)
   have hlx := (div_le_iff₀ hdlo).mp hx.1
   have hxu := (le_div_iff₀ hdhi).mp hx.2
   have hgap : (lo.num : ℝ) * hi.den < hi.num * lo.den := by
@@ -259,8 +257,7 @@ theorem PosCert.check_of_reconstruction {c : PosCert} {p result : IntPoly} {lo h
       decide (c.coeffs ≠ []) && c.coeffs.all (fun a => decide (0 < a)) &&
       (IntPoly.scale c.scale p).eqCheck result) = true) : c.check p lo hi = true := by
   dsimp only [PosCert.check, intervalData] at he ⊢
-  rw [he]
-  exact h
+  rwa [he]
 
 /-- A checked positive expansion is strictly positive on the entire closed interval. -/
 theorem PosCert.check_sound {c : PosCert} {p : IntPoly} {lo hi : QNum}
@@ -273,14 +270,12 @@ theorem PosCert.check_sound {c : PosCert} {p : IntPoly} {lo hi : QNum}
     obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
     exact_mod_cast (of_decide_eq_true (List.all_eq_true.mp hc b hb) : 0 < b)
   have hm : c.coeffs.map (fun a : ℤ => (a : ℝ)) ≠ [] := by
-    intro hm
-    exact hne (List.map_eq_nil_iff.mp hm)
+    exact fun hm => hne (List.map_eq_nil_iff.mp hm)
   have hp := bernsteinEval_pos_on_interval hm hc' hlo hhi hlt hx
   have hid := congrArg (Polynomial.eval x) (eqCheck_sound he)
   change (IntPoly.scale c.scale p).eval x = _ at hid
   rw [eval_scale, ← eval, eval_bernsteinList] at hid
-  have hlin (a b : ℤ) : eval [a, b] x = a + x * b := by
-    simp [eval, polynomial, ofList_cons]
+  have hlin (a b : ℤ) : eval [a, b] x = a + x * b := by simp [eval, polynomial, ofList_cons]
   simp only [hlin] at hid
   have hs' : (0 : ℝ) < c.scale := by exact_mod_cast hs
   have hprod : 0 < (c.scale : ℝ) * p.eval x := by simpa only [hid, Int.cast_neg] using hp
@@ -312,10 +307,8 @@ private theorem eval_pos_of_bernsteinCoeffs {p : IntPoly} {lo hi : QNum}
     (hc : (bernsteinCoeffs p lo hi).all (fun a => decide (0 < a)) = true)
     (hp : 0 < p.evalScaled hi.num hi.den) {x : ℝ} (hx : x ∈ Icc lo.val hi.val) :
     0 < p.eval x := by
-  have hdlo : (0 : ℝ) < lo.den := by
-    exact_mod_cast (of_decide_eq_true hlo : 0 < lo.den)
-  have hdhi : (0 : ℝ) < hi.den := by
-    exact_mod_cast (of_decide_eq_true hhi : 0 < hi.den)
+  have hdlo : (0 : ℝ) < lo.den := by exact_mod_cast (of_decide_eq_true hlo : 0 < lo.den)
+  have hdhi : (0 : ℝ) < hi.den := by exact_mod_cast (of_decide_eq_true hhi : 0 < hi.den)
   by_cases he : x = hi.val
   · have hp' : (0 : ℝ) < p.evalScaled hi.num hi.den := by exact_mod_cast hp
     rw [evalScaled_eq p hi hhi] at hp'
@@ -342,8 +335,7 @@ private theorem eval_pos_of_bernsteinCoeffs {p : IntPoly} {lo hi : QNum}
       ring
     have hq := eval_pos_of_all hne hc hs
     rw [bernsteinCoeffs, eval_trim, eval_homogenize] at hq
-    have hlin (a b : ℤ) : eval [a, b] s = a + s * b := by
-      simp [eval, polynomial, ofList_cons]
+    have hlin (a b : ℤ) : eval [a, b] s = a + s * b := by simp [eval, polynomial, ofList_cons]
     simp only [intervalData] at hq
     simp only [hlin, Int.cast_mul, Int.cast_natCast] at hq
     have hq' : 0 < bernsteinEval (p.map (fun a : ℤ => (a : ℝ)))
@@ -368,8 +360,7 @@ theorem posOn_sound {p : IntPoly} {lo hi : QNum} (h : p.posOn lo hi = true)
     have heq := le_antisymm (QNum.le_sound hlo hhi hlh) (QNum.le_sound hhi hlo hhl)
     have hx' : x = lo.val := le_antisymm (hx.2.trans heq.ge) hx.1
     rw [hx']
-    have hd : (0 : ℝ) < lo.den := by
-      exact_mod_cast (of_decide_eq_true hlo : 0 < lo.den)
+    have hd : (0 : ℝ) < lo.den := by exact_mod_cast (of_decide_eq_true hlo : 0 < lo.den)
     have hp' : (0 : ℝ) < p.evalScaled lo.num lo.den := by exact_mod_cast hp
     rw [evalScaled_eq p lo hlo] at hp'
     exact (mul_pos_iff_of_pos_left (pow_pos hd _)).mp hp'
@@ -479,8 +470,7 @@ theorem PosCert.check_sound {c : PosCert} {f : IntPoly2} {tlo thi lo hi : QNum}
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
     exact IntPoly.posOn_sound (List.all_eq_true.mp hc p hp) ht
   have hm : c.coeffs.map (fun p : IntPoly => p.eval t) ≠ [] := by
-    intro hm
-    exact hne (List.map_eq_nil_iff.mp hm)
+    exact fun hm => hne (List.map_eq_nil_iff.mp hm)
   have hp := bernsteinEval_pos_on_interval hm hc' hlo hhi hlt hy
   have hid := eqCheck_sound he t y
   rw [eval_smul, eval_bernsteinList] at hid

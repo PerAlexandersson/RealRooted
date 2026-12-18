@@ -63,8 +63,7 @@ theorem MvStablePencil.add_right_of_left_stable
   have hh : 0 ≤ (h / f).im :=
     eval_div_im_nonneg_of_mvStablePencil hF hH z hz
   have hw : 0 < (u none).im := hu none
-  have hsum : (g + h) / f = g / f + h / f := by
-    field_simp
+  have hsum : (g + h) / f = g / f + h / f := by field_simp
   simp only [complexifyMv, map_add, MvPolynomial.map_rename]
   simp only [map_mul]
   simp only [MvPolynomial.map_X, MvPolynomial.map_rename]

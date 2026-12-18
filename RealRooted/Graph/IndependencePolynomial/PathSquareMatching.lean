@@ -309,8 +309,7 @@ theorem polynomialFrom_eq_polynomial (u v : ℝ) (a n : ℕ) :
   have hweight : weight u v ∘ shift a = weight u v := by
     funext e
     cases e <;> rfl
-  rw [hweight] at h
-  exact h
+  rwa [hweight] at h
 
 /-- The four-case decomposition at the leftmost vertex of a path square. -/
 theorem polynomialFrom_add_four (u v : ℝ) (a n : ℕ) :
@@ -437,11 +436,9 @@ private lemma terminalEdges_isSimplicialCliqueOn (n : ℕ) :
     have hef : conflictGraph.Adj e f := (mem_filter.mp hf'.1).2
     have heg : conflictGraph.Adj e g := (mem_filter.mp hg'.1).2
     have hfn : n ∉ f.endpoints := by
-      intro h
-      exact hf'.2 (mem_filter.mpr ⟨(mem_filter.mp hf'.1).1, h⟩)
+      exact fun h => hf'.2 (mem_filter.mpr ⟨(mem_filter.mp hf'.1).1, h⟩)
     have hgn : n ∉ g.endpoints := by
-      intro h
-      exact hg'.2 (mem_filter.mpr ⟨(mem_filter.mp hg'.1).1, h⟩)
+      exact fun h => hg'.2 (mem_filter.mpr ⟨(mem_filter.mp hg'.1).1, h⟩)
     cases e <;> cases f <;> cases g <;>
       simp only [short_mem_terminalEdges, long_mem_terminalEdges] at he <;>
       simp only [conflictGraph_adj_short_short, conflictGraph_adj_short_long,
@@ -461,8 +458,7 @@ theorem polynomial_strictInterl_succ {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
   have h := Graph.strictInterl_weightedIndepPolyOn_sdiff_of_simplicialClique
     conflictGraph_clawFree (weight u v) hweight
     (terminalEdges_isSimplicialCliqueOn n)
-  rw [support_sdiff_terminalEdges] at h
-  exact h
+  rwa [support_sdiff_terminalEdges] at h
 
 /-- Nonnegative edge weights give nonnegative coefficients. -/
 theorem polynomial_hasNonnegCoeffs {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (n : ℕ) :
@@ -526,13 +522,11 @@ private lemma polynomial_natDegree_add_four {u v : ℝ} (hu : 0 < u) (hv : 0 ≤
         ((natDegree_add_le _ _).trans (max_le ?_ ?_)) ?_)) ?_)
     · rw [h3]; lia
     · refine natDegree_mul_le.trans ?_
-      have hf : (C u * X).natDegree ≤ 1 := by
-        simpa using Polynomial.natDegree_C_mul_X_pow_le u 1
+      have hf : (C u * X).natDegree ≤ 1 := by simpa using Polynomial.natDegree_C_mul_X_pow_le u 1
       rw [h2]
       lia
     · refine natDegree_mul_le.trans ?_
-      have hf : (C v * X).natDegree ≤ 1 := by
-        simpa using Polynomial.natDegree_C_mul_X_pow_le v 1
+      have hf : (C v * X).natDegree ≤ 1 := by simpa using Polynomial.natDegree_C_mul_X_pow_le v 1
       rw [h1]
       lia
     · refine natDegree_mul_le.trans ?_

@@ -176,8 +176,7 @@ private theorem rescaledBasisPower_eq_sum_scaled
   change C ((s ^ N)⁻¹) *
       (basisTransform P ((X + C (s ^ 2)) ^ N)).comp
         (C (-(s ^ 2)) + C s * X) = _
-  rw [show (((m + 1 : ℕ) : ℝ)) = s by simp [s]]
-  rw [hexpand, Polynomial.sum_comp, Finset.mul_sum]
+  rw [show (((m + 1 : ℕ) : ℝ)) = s by simp [s], hexpand, Polynomial.sum_comp, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk
   have hkn : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -194,8 +193,7 @@ private theorem rescaledBasisPower_eq_sum_scaled
   rw [hcancel, mul_pow, ← C_pow]
   have hscaled := scaledAppellCoefficient_eq (hQdeg k) hs
   have hscalar : (s ^ N)⁻¹ * s ^ (N - k) = (s ^ k)⁻¹ := by
-    have hpow : s ^ N = s ^ (N - k) * s ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hkn]
+    have hpow : s ^ N = s ^ (N - k) * s ^ k := by rw [← pow_add, Nat.sub_add_cancel hkn]
     rw [hpow]
     field_simp
   calc
@@ -221,8 +219,7 @@ private theorem sum_scaledAppellCoefficient_zero_eq_limiting
       C (N.descFactorial k : ℝ) *
         (C ((-1 : ℝ) ^ (k / 2) * (Q k).coeff (k / 2)) * X ^ (N - k))
       else 0) = _
-  rw [← Finset.sum_filter]
-  rw [limitingAppellPolynomial]
+  rw [← Finset.sum_filter, limitingAppellPolynomial]
   symm
   apply Finset.sum_bij (fun j _ => 2 * j)
   · intro j hj
@@ -234,9 +231,7 @@ private theorem sum_scaledAppellCoefficient_zero_eq_limiting
   · intro k hk
     simp only [mem_filter, mem_range] at hk
     obtain ⟨j, hj⟩ := hk.2
-    refine ⟨j, Finset.mem_range.mpr ?_, ?_⟩
-    · lia
-    · lia
+    refine ⟨j, Finset.mem_range.mpr ?_, ?_⟩ <;> lia
   · intro j hj
     simp only [show 2 * j / 2 = j by lia]
     rw [show C (N.descFactorial (2 * j) : ℝ) *
@@ -308,8 +303,7 @@ theorem tendsto_coeff_rescaledBasisPower
         (tendsto_coeff_scaledAppellCoefficient _ _ _ tendsto_inv_nat_succ)
     · simp only [hki, ite_false, mul_zero]
       exact tendsto_const_nhds
-  rw [sum_scaledAppellCoefficient_zero_eq_limiting] at hsum
-  exact hsum
+  rwa [sum_scaledAppellCoefficient_zero_eq_limiting] at hsum
 
 /-- The normalized zeroth differential coefficient of a preserving monic
 basis has constant coefficient one. -/
@@ -827,8 +821,7 @@ theorem limitingAppellCoefficient_one_nonneg
   have heq : limitingAppellSquarePolynomial d 1 = X - C (2 * d 1) := by
     rw [limitingAppellSquarePolynomial]
     norm_num [hd₀, Finset.sum_range_succ]
-    rw [show (2 : ℝ[X]) = C (2 : ℝ) from (map_ofNat C 2).symm]
-    rw [sub_eq_add_neg]
+    rw [show (2 : ℝ[X]) = C (2 : ℝ) from (map_ofNat C 2).symm, sub_eq_add_neg]
   have hne : limitingAppellSquarePolynomial d 1 ≠ 0 := by
     rw [heq]
     exact (monic_X_sub_C (2 * d 1)).ne_zero

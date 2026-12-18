@@ -46,8 +46,7 @@ private theorem sorted_getElem_le_iff_lt_card_filter
               have hnot : ¬tl[k]! ≤ x := by
                 rw [getElem!_pos tl k hk']
                 exact hnone _ (List.getElem_mem hk')
-              have hlength : ((hd :: tl).filter (· ≤ x)).length = 0 := by
-                simp [hh, hf]
+              have hlength : ((hd :: tl).filter (· ≤ x)).length = 0 := by simp [hh, hf]
               rw [List.getElem!_cons_succ, hlength]
               exact iff_of_false hnot (Nat.not_lt_zero _)
   convert h_helper s hs x k hk using 1

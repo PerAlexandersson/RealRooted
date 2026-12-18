@@ -43,8 +43,7 @@ theorem natDegree_rankTwoBinomialTransform_le (p : ℝ[X]) (M : ℕ) :
     apply mul_eq_zero_of_right
     apply Finset.sum_eq_zero
     intro j hj
-    have hjle : j ≤ p.natDegree := by
-      simpa using Finset.mem_range.mp hj
+    have hjle : j ≤ p.natDegree := by simpa using Finset.mem_range.mp hj
     rw [Nat.choose_eq_zero_of_lt (by lia)]
     simp
   · rw [ite_eq_right hkM]
@@ -87,10 +86,8 @@ theorem rankTwoBinomialTransform_isPF
             p.coeff j * (Nat.choose j k : ℝ) * (Nat.choose (M - j) k : ℝ) = 0 := by
       apply Finset.sum_eq_zero
       intro j hj
-      have hjle : j ≤ p.natDegree := by
-        simpa using Finset.mem_range.mp hj
-      have hlt : M - j < k := by
-        lia
+      have hjle : j ≤ p.natDegree := by simpa using Finset.mem_range.mp hj
+      have hlt : M - j < k := by lia
       rw [Nat.choose_eq_zero_of_lt hlt]
       simp
     have hm := hmoment k

@@ -85,8 +85,7 @@ theorem weightedIndepPolyOn_insert {V : Type u} [DecidableEq V]
     have hvt_not : v ∉ t :=
       Finset.notMem_of_mem_powerset_of_notMem (Finset.mem_filter.mp ht).1 hv
     grind
-  rw [Finset.sum_union hdisj]
-  rw [Finset.sum_image]
+  rw [Finset.sum_union hdisj, Finset.sum_image]
   · rw [Finset.mul_sum]
     congr 1
     apply Finset.sum_congr rfl
@@ -178,16 +177,14 @@ def deleteClosedNeighborSupport {V : Type u} [DecidableEq V]
 theorem deleteClosedNeighborSupport_subset {V : Type u} [DecidableEq V]
     (G : _root_.SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (v : V) :
     deleteClosedNeighborSupport G S v ⊆ S := by
-  intro w hw
-  exact Finset.mem_of_mem_erase (Finset.mem_filter.mp hw).1
+  exact fun w hw => Finset.mem_of_mem_erase (Finset.mem_filter.mp hw).1
 
 /-- Closed-neighborhood deletion is contained in the support with the vertex
 itself erased. -/
 theorem deleteClosedNeighborSupport_subset_erase {V : Type u} [DecidableEq V]
     (G : _root_.SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (v : V) :
     deleteClosedNeighborSupport G S v ⊆ S.erase v := by
-  intro w hw
-  exact (Finset.mem_filter.mp hw).1
+  exact fun w hw => (Finset.mem_filter.mp hw).1
 
 /-- Vertex-deletion recurrence for the weighted support-restricted
 independence polynomial. -/

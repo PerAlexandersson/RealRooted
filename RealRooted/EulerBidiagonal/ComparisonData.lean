@@ -74,8 +74,7 @@ theorem generalComparison_natDegree_of_v_eq_zero (κ a b : ℝ) (q : ℝ[X]) (m 
   have hdeg : (generalComparison κ a b 0 q).natDegree = m :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact hpos.ne')
   refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg, htop]
-  exact hpos
+  rwa [leadingCoeff, hdeg, htop]
 
 /-- Degree and leading coefficient of the comparison polynomial when `v ≠ 0`. -/
 theorem generalComparison_natDegree_of_v_ne_zero (κ a b v : ℝ) (q : ℝ[X]) (m : ℕ)
@@ -161,8 +160,7 @@ theorem exists_comparison_root_lt_roots_of_pos
         (q.derivative.eval r0 * (-1 : ℝ) ^ (m - 1)) =
         (generalComparison κ a b v q).eval R * q.derivative.eval r0 *
           ((-1 : ℝ) ^ (m - 1) * (-1 : ℝ) ^ (m - 1)) := by ring
-    rw [this, hsq, mul_one] at h
-    exact h
+    rwa [this, hsq, mul_one] at h
   have hmul : (generalComparison κ a b v q).eval R *
       (generalComparison κ a b v q).eval r0 < 0 := by
     rw [hG0]
@@ -211,14 +209,12 @@ theorem roots_eq_of_nodup_of_natDegree_le {G : ℝ[X]} {M : Multiset ℝ} (hG : 
     G.roots = M ∧ G.Splits := by
   have hle : M ≤ G.roots := by
     rw [Multiset.le_iff_subset hnd]
-    intro x hx
-    exact (mem_roots hG).mpr (hsub x hx)
+    exact fun x hx => (mem_roots hG).mpr (hsub x hx)
   have hcard' : G.roots.card ≤ M.card := (card_roots' G).trans hcard
   have heq : M = G.roots := Multiset.eq_of_le_of_card_le hle hcard'
   refine ⟨heq.symm, ?_⟩
   apply Polynomial.splits_iff_card_roots.mpr
   apply le_antisymm (card_roots' G)
-  rw [← heq]
-  exact hcard
+  rwa [← heq]
 
 end RealRooted.EulerBidiagonal

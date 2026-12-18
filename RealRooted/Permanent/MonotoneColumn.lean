@@ -60,8 +60,7 @@ theorem ferrersPermanent_mvRealStable {n : ℕ}
             (ih (Matrix.deleteLast (ferrersDual A)) hdual.deleteLast)
         have hrenamed :=
           hdualStable.rename (swapFerrersVariable (n := n + 1))
-        rw [rename_ferrersPermanent_dual] at hrenamed
-        exact hrenamed
+        rwa [rename_ferrersPermanent_dual] at hrenamed
 
 /-- Specializing all Ferrers row variables to one preserves stability and
 does not annihilate the permanent. The formal proof of the specialization
@@ -107,8 +106,7 @@ theorem columnPermanent_mvRealStable_of_zeroOne_decreasingColumns {n : ℕ}
   have hstable :=
     columnPermanent_mvRealStable_of_ferrers (A.submatrix id τ) hFerrers
   have hrenamed := hstable.rename τ
-  rw [rename_columnPermanent_submatrix] at hrenamed
-  exact hrenamed
+  rwa [rename_columnPermanent_submatrix] at hrenamed
 
 /-- **Monotone column permanent theorem, decreasing convention.** If the
 real entries in each column weakly decrease down the rows, then
@@ -140,8 +138,7 @@ theorem columnPermanent_mvRealStable_of_increasingColumns {n : ℕ}
     (Matrix.hasWeaklyDecreasingColumns_reverseRows_iff A).2 hcols
   have hstable := columnPermanent_mvRealStable_of_decreasingColumns
     (Matrix.reverseRows A) hreverse
-  rw [columnPermanent_reverseRows] at hstable
-  exact hstable
+  rwa [columnPermanent_reverseRows] at hstable
 
 /-- For weakly decreasing columns, `per(X J + A)` is nonzero and splits over
 the reals. This is the univariate form of the 2011 theorem. -/

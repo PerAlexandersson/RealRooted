@@ -223,14 +223,12 @@ theorem one_sub_X_pow_succ_gauge_differentialEquation
             (1 - X) ^ (r + 2) * f.derivative.derivative -
               C (2 * ((r : ℝ) + 2)) * (1 - X) ^ (r + 1) * f.derivative +
                 C (((r : ℝ) + 2) * (r + 1)) * (1 - X) ^ r * f := by
-        rw [show r + 1 + 1 = r + 2 by lia]
-        exact hsecond
+        rwa [show r + 1 + 1 = r + 2 by lia]
       simp only [insertionOperator, darbouxOperator]
       rw [hsecond', hfirst]
       simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub,
         map_one]
-      have hpowOne : (1 - X : ℝ[X]) ^ (r + 1) = (1 - X) ^ r * (1 - X) := by
-        rw [pow_succ]
+      have hpowOne : (1 - X : ℝ[X]) ^ (r + 1) = (1 - X) ^ r * (1 - X) := by rw [pow_succ]
       have hpowTwo :
           (1 - X : ℝ[X]) ^ (r + 2) = (1 - X) ^ r * (1 - X) * (1 - X) := by
         rw [show r + 2 = (r + 1) + 1 by lia, pow_succ, pow_succ]
@@ -277,8 +275,7 @@ theorem one_sub_X_pow_mul_iterate_derivative_jPolynomial_differentialEquation
     rw [hmCast]
     ring
   rw [hbase, mul_zero] at hgauge
-  rw [heigen, haLow] at hgauge
-  exact hgauge
+  rwa [heigen, haLow] at hgauge
 
 /-- Finite Euler transformation for the derivative row of `J`, normalized by
 its constant coefficient. -/
@@ -316,8 +313,7 @@ theorem one_sub_X_pow_mul_iterate_derivative_jPolynomial_eq
           rw [show (1 - X : ℝ[X]) = -(X - 1) by ring,
             Polynomial.natDegree_neg]
           simpa using (Polynomial.natDegree_X_sub_C (R := ℝ) 1)
-        rw [Polynomial.natDegree_pow, hdata.natDegree_eq]
-        rw [hw, mul_one]
+        rw [Polynomial.natDegree_pow, hdata.natDegree_eq, hw, mul_one]
       _ = m := by lia
   · rw [Polynomial.natDegree_C_mul hscale]
     exact natDegree_eulerTransformedPolynomial_le m ε d
@@ -435,8 +431,7 @@ theorem one_sub_X_pow_mul_triangleFamily
   | succ t ih =>
       have ht' : t ≤ d := by lia
       rw [show d + 1 - (t + 1) = d - t by lia, triangleFamily_succ]
-      have hb : c + d + 1 = (c + t) + (d - t + 1) := by
-        ring
+      have hb : c + d + 1 = (c + t) + (d - t + 1) := by ring
       rw [hb, ← Nat.cast_sub ht', one_sub_X_pow_mul_insertionOperator]
       have hexponent : d - t + 1 = d + 1 - t := by lia
       rw [hexponent, ih ht', risingEulerOperator]

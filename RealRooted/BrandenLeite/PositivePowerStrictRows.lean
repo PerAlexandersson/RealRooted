@@ -205,8 +205,7 @@ theorem AffineNegativePowerCoeff.hasSimpleRoots_and_no_common_root_of_kernels
     rw [hlead] at hsmall
     exact hd.2.trans (hsmall (-x) (hd.1.mp hx))
   constructor
-  · intro x hx
-    exact (hrowFull x).2.trans (hfull (-x) ((hrowFull x).1.mp hx))
+  · exact fun x hx => (hrowFull x).2.trans (hfull (-x) ((hrowFull x).1.mp hx))
   · intro x hx
     apply hdisjoint (-x)
     constructor
@@ -256,12 +255,10 @@ theorem AffineNegativePowerCoeff.factor_hasSimpleRoots_and_no_common_root
   dsimp only
   intro hsecond
   have hQ0 : Q.coeff 0 = 1 := Polynomial.coeff_zero_prod_one_sub_C_mul_X s α
-  have hB0 : B.coeff 0 = 0 := by
-    simp [B, Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod]
+  have hB0 : B.coeff 0 = 0 := by simp [B, Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod]
   have hB1 : B.coeff 1 = c := by
     dsimp only [B]
-    rw [mul_assoc, Polynomial.coeff_C_mul]
-    rw [show 1 = 0 + 1 from rfl, Polynomial.coeff_X_mul]
+    rw [mul_assoc, Polynomial.coeff_C_mul, show 1 = 0 + 1 from rfl, Polynomial.coeff_X_mul]
     simp [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_prod]
   have hQ1 : 0 < -Q.coeff 1 := by
     have hpos := coeff_one_prod_one_add_C_mul_X_pos s hs α hα

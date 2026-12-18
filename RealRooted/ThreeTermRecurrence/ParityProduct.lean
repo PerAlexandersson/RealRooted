@@ -18,6 +18,11 @@ Consecutive rows of a parity product share a factor, so interlacing and splittin
 those of `s` and `t` (`interlaces_of_parityProduct`, `splits_of_parityProduct`).  Examples
 are the OEIS rows A158909, A143858 and A092879, whose order-three recurrences have no
 three-term reduction.
+
+The same recurrence with the seeds `1`, `β + 2 μ`, `(β + μ) ^ 2` has rows `s m ^ 2` and
+`(β + 2 μ) * t m ^ 2` (`eq_paritySquare_of_thirdOrderRecurrence`).  Such rows split when those of
+`s` and `t` do (`splits_of_paritySquare`), but they have double roots and need not interlace.
+Examples are the OEIS rows A156308 and A082649.
 -/
 
 public section
@@ -99,5 +104,60 @@ theorem splits_of_parityProduct
     exact (hs m).mul (ht m)
   · rw [(hPst m).2]
     exact (hs (m + 1)).mul (ht m)
+
+/-- Rows given by an order-three recurrence with characteristic polynomial
+`(z - μ) (z ^ 2 - β z + μ ^ 2)` and first rows `1`, `β + 2 μ`, `(β + μ) ^ 2` are the squares
+`s m ^ 2` and `(β + 2 μ) * t m ^ 2`, where `s` and `t` solve
+`x (m + 2) = β x (m + 1) - μ ^ 2 x m` with seeds `1`, `β + μ` and `1`, `β`. -/
+theorem eq_paritySquare_of_thirdOrderRecurrence
+    (hP : ∀ n, P (n + 3) =
+      (β + μ) * P (n + 2) - (μ ^ 2 + μ * β) * P (n + 1) + μ ^ 3 * P n)
+    (hs : ∀ m, s (m + 2) = β * s (m + 1) - μ ^ 2 * s m)
+    (ht : ∀ m, t (m + 2) = β * t (m + 1) - μ ^ 2 * t m)
+    (h0 : P 0 = 1) (h1 : P 1 = β + 2 * μ) (h2 : P 2 = (β + μ) ^ 2)
+    (hs0 : s 0 = 1) (hs1 : s 1 = β + μ) (ht0 : t 0 = 1) (ht1 : t 1 = β) :
+    ∀ m, P (2 * m) = s m ^ 2 ∧ P (2 * m + 1) = (β + 2 * μ) * t m ^ 2 := by
+  -- each sequence is the other one, shifted by a multiple of `μ`
+  have link : ∀ m, s (m + 1) = (β + 2 * μ) * t m - μ * s m ∧ t (m + 1) = s (m + 1) - μ * t m := by
+    intro m
+    induction m with
+    | zero => exact ⟨by rw [hs0, hs1, ht0]; ring, by rw [hs1, ht0, ht1]; ring⟩
+    | succ m ih =>
+      obtain ⟨es, et⟩ := ih
+      have es' : s (m + 2) = (β + 2 * μ) * t (m + 1) - μ * s (m + 1) := by
+        rw [hs m]
+        linear_combination (-(β + 2 * μ)) * et - μ * es
+      refine ⟨es', ?_⟩
+      change t (m + 2) = s (m + 2) - μ * t (m + 1)
+      rw [es', ht m]
+      linear_combination (-μ) * et
+  have key : ∀ m, P (2 * m) = s m ^ 2 ∧ P (2 * m + 1) = (β + 2 * μ) * t m ^ 2 ∧
+      P (2 * m + 2) = s (m + 1) ^ 2 := by
+    intro m
+    induction m with
+    | zero => exact ⟨by simp [h0, hs0], by simp [h1, ht0], by simp [h2, hs1]⟩
+    | succ m ih =>
+      obtain ⟨e0, e1, e2⟩ := ih
+      have e3 : P (2 * m + 3) = (β + 2 * μ) * t (m + 1) ^ 2 := by
+        rw [hP (2 * m), e2, e1, e0, (link m).2, (link m).1]
+        ring
+      have h4 : P (2 * m + 4) = (β + μ) * P (2 * m + 3) - (μ ^ 2 + μ * β) * P (2 * m + 2) +
+          μ ^ 3 * P (2 * m + 1) := hP (2 * m + 1)
+      refine ⟨e2, e3, ?_⟩
+      change P (2 * m + 4) = s (m + 2) ^ 2
+      rw [h4, e3, e2, e1, (link (m + 1)).1, (link m).2]
+      ring
+  exact fun m => ⟨(key m).1, (key m).2.1⟩
+
+/-- Parity squares split when the rows of `s` and `t` and the common factor `c` do. -/
+theorem splits_of_paritySquare {c : ℝ[X]}
+    (hPst : ∀ m, P (2 * m) = s m ^ 2 ∧ P (2 * m + 1) = c * t m ^ 2)
+    (hc : c.Splits) (hs : ∀ m, (s m).Splits) (ht : ∀ m, (t m).Splits) (n : ℕ) :
+    (P n).Splits := by
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [(hPst m).1]
+    exact (hs m).pow 2
+  · rw [(hPst m).2]
+    exact hc.mul ((ht m).pow 2)
 
 end RealRooted

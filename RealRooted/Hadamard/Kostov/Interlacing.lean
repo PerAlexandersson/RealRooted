@@ -28,8 +28,7 @@ lemma chain_le {α : Type*} [Preorder α] {p : ℕ → α} {k : ℕ}
 lemma chain_lt {α : Type*} [Preorder α] {p : ℕ → α} {k : ℕ}
     (h : ∀ i < k, p i < p (i + 1)) :
     ∀ i j, i < j → j ≤ k → p i < p j := by
-  intro i j hij hjk
-  exact lt_of_lt_of_le (h i (by lia)) (chain_le h (i + 1) j hij hjk)
+  exact fun i j hij hjk => lt_of_lt_of_le (h i (by lia)) (chain_le h (i + 1) j hij hjk)
 
 private lemma moebius_lt' {a b : ℝ} (hab : a < b) (hb : b < 1) :
     a / (1 - a) < b / (1 - b) := by
@@ -125,8 +124,7 @@ lemma signVariations_alt_idx : ∀ (N : ℕ) (P : ℝ[X]), P.support.card = N �
   set E := P.eraseLead with hE_def
   have hEd : E.natDegree < P.natDegree :=
     (eraseLead_natDegree_lt_or_eraseLead_eq_zero P).resolve_right hE
-  have hNpos : 0 < N := by
-    rw [← hN]; exact Finset.card_pos.mpr (support_nonempty.mpr hP0)
+  have hNpos : 0 < N := by rw [← hN]; exact Finset.card_pos.mpr (support_nonempty.mpr hP0)
   obtain ⟨idE, hinc, hlast, hnz, halt⟩ := ih (N - 1) (by lia) E
     (by rw [hE_def, card_support_eraseLead, hN]) hE
   have hcoeff : ∀ i ≤ E.signVariations, P.coeff (idE i) = E.coeff (idE i) := by
@@ -134,8 +132,7 @@ lemma signVariations_alt_idx : ∀ (N : ℕ) (P : ℝ[X]), P.support.card = N �
     have : idE i ≤ E.natDegree := hlast ▸ chain_le hinc i _ hi le_rfl
     rw [hE_def, eraseLead_coeff_of_ne _ (by lia)]
   have hidx_lt : ∀ i ≤ E.signVariations, idE i < P.natDegree := by
-    intro i hi
-    exact lt_of_le_of_lt (hlast ▸ chain_le hinc i _ hi le_rfl) hEd
+    exact fun i hi => lt_of_le_of_lt (hlast ▸ chain_le hinc i _ hi le_rfl) hEd
   have hEl : E.coeff E.natDegree ≠ 0 := leadingCoeff_ne_zero.mpr hE
   set s := E.signVariations with hs
   by_cases hcond : SignType.sign P.leadingCoeff = -SignType.sign E.leadingCoeff
@@ -255,10 +252,8 @@ lemma Alt.of_bernOp {n : ℕ} (hn : 2 ≤ n) {F : ℝ[X]} (h0 : F.eval 0 = 0) (h
     rw [hp, coeffPoly_coeff] at hne
     by_cases hin : idx i ≤ n
     · rw [ite_eq_left hin] at hne
-      have hk0 : idx i ≠ 0 := by
-        intro h; rw [h] at hne; simp [h0] at hne
-      have hkn : idx i ≠ n := by
-        intro h; rw [h] at hne; simp [div_self hn0.ne', h1] at hne
+      have hk0 : idx i ≠ 0 := by intro h; rw [h] at hne; simp [h0] at hne
+      have hkn : idx i ≠ n := by intro h; rw [h] at hne; simp [div_self hn0.ne', h1] at hne
       lia
     · rw [ite_eq_right hin] at hne; exact absurd rfl hne
   have hcoeff : ∀ i ≤ k, p.coeff (idx i) = F.eval ((idx i : ℝ) / n) * n.choose (idx i) := by
@@ -270,8 +265,7 @@ lemma Alt.of_bernOp {n : ℕ} (hn : 2 ≤ n) {F : ℝ[X]} (h0 : F.eval 0 = 0) (h
   · have := (hrange k le_rfl).2
     rw [div_lt_one hn0]
     exact_mod_cast (show idx k < n by lia)
-  · intro i hi
-    exact div_lt_div_of_pos_right (by exact_mod_cast hiinc i (by lia)) hn0
+  · exact fun i hi => div_lt_div_of_pos_right (by exact_mod_cast hiinc i (by lia)) hn0
   · intro i hi
     have := halt' i (by lia)
     rw [hcoeff i hi.le, hcoeff (i + 1) hi] at this
@@ -328,8 +322,7 @@ lemma alt_of_prod {k : ℕ} (z : Fin k → ℝ) (hz : StrictMono z)
     with he
   have he0 : e 0 = 0 := by simp [he]
   have hek : e (k + 1) = 1 := by simp [he]
-  have he_z : ∀ l : Fin k, e (l + 1) = z l := by
-    intro l; simp [he, l.2]
+  have he_z : ∀ l : Fin k, e (l + 1) = z l := by intro l; simp [he, l.2]
   have he_inc : ∀ i < k + 1, e i < e (i + 1) := by
     intro i hi
     rcases Nat.eq_zero_or_pos i with rfl | hpos
@@ -497,8 +490,7 @@ lemma double_root_degree (F : ℝ[X]) (hF : F ≠ 0) (h0 : F.eval 0 = 0) (h1 : F
     (t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) (hFt : F.eval t = 0)
     (hF't : (derivative F).eval t = 0) (k : ℕ) (halt : Alt F k) : k + 4 ≤ F.natDegree := by
   obtain ⟨F1, hF1⟩ : X ∣ F := X_dvd_iff.mpr (by rw [coeff_zero_eq_eval_zero, h0])
-  have hF1r : F1.IsRoot 1 := by
-    have := h1; rw [hF1, eval_mul, eval_X, one_mul] at this; exact this
+  have hF1r : F1.IsRoot 1 := by have := h1; rw [hF1, eval_mul, eval_X, one_mul] at this; exact this
   obtain ⟨F2, hF2⟩ := dvd_iff_isRoot.mpr hF1r
   have ht1' : t - 1 ≠ 0 := sub_ne_zero.mpr ht1.ne
   have hF2r : F2.IsRoot t := by
@@ -516,16 +508,14 @@ lemma double_root_degree (F : ℝ[X]) (hF : F ≠ 0) (h0 : F.eval 0 = 0) (h1 : F
     exact (mul_eq_zero.mp this).resolve_left (mul_ne_zero ht0.ne' ht1')
   obtain ⟨F4, hF4⟩ := dvd_iff_isRoot.mpr hF3r
   have hFeq' : F = (X * (X - C 1) * (X - C t) ^ 2) * F4 := by rw [hFeq, hF4]; ring
-  have hF4ne : F4 ≠ 0 := by
-    rintro rfl; rw [mul_zero] at hFeq'; exact hF hFeq'
+  have hF4ne : F4 ≠ 0 := by rintro rfl; rw [mul_zero] at hFeq'; exact hF hFeq'
   have hmon : (X * (X - C 1) * (X - C t) ^ 2 : ℝ[X]).Monic :=
     (monic_X.mul (monic_X_sub_C 1)).mul ((monic_X_sub_C t).pow 2)
   have hdeg4 : (X * (X - C 1) * (X - C t) ^ 2 : ℝ[X]).natDegree = 4 := by
     rw [(monic_X.mul (monic_X_sub_C 1)).natDegree_mul ((monic_X_sub_C t).pow 2),
       monic_X.natDegree_mul (monic_X_sub_C 1), (monic_X_sub_C t).natDegree_pow, natDegree_X,
       natDegree_X_sub_C, natDegree_X_sub_C]
-  have hdeg : F.natDegree = 4 + F4.natDegree := by
-    rw [hFeq', hmon.natDegree_mul' hF4ne, hdeg4]
+  have hdeg : F.natDegree = 4 + F4.natDegree := by rw [hFeq', hmon.natDegree_mul' hF4ne, hdeg4]
   obtain ⟨p, hp0, hp1, hinc, halt⟩ := halt
   have hpin : ∀ i ≤ k, 0 < p i ∧ p i < 1 := fun i hi =>
     ⟨lt_of_lt_of_le hp0 (chain_le hinc 0 i (Nat.zero_le _) hi),
@@ -614,10 +604,8 @@ lemma zero_between (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (a b : ℝ) (h
   have hW := wronskian_ne_zero n m hm hmn
   by_contra hno
   push Not at hno
-  have hfa : f.eval a ≠ 0 := by
-    intro h; apply hW a ha0 (by linarith); simp [← hf, ← hg, h, hga]
-  have hfb : f.eval b ≠ 0 := by
-    intro h; apply hW b (by linarith) hb1; simp [← hf, ← hg, h, hgb]
+  have hfa : f.eval a ≠ 0 := by intro h; apply hW a ha0 (by linarith); simp [← hf, ← hg, h, hga]
+  have hfb : f.eval b ≠ 0 := by intro h; apply hW b (by linarith) hb1; simp [← hf, ← hg, h, hgb]
   have hfne : ∀ x ∈ Set.Icc a b, f.eval x ≠ 0 := by
     intro x ⟨h1, h2⟩
     rcases eq_or_lt_of_le h1 with rfl | h1
@@ -654,8 +642,7 @@ lemma interlace_of_between {k : ℕ} (z : Fin k → ℝ) (u : Fin (k + 1) → �
     exact congrArg (fun e : Fin k ≃o Fin k => e i) this
   intro i
   have := hσ i
-  rw [hid] at this
-  exact this
+  rwa [hid] at this
 
 lemma moebius_lt {a b : ℝ} (hab : a < b) (hb : b < 1) : a / (1 - a) < b / (1 - b) := by
   exact moebius_lt' hab hb

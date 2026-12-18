@@ -189,8 +189,7 @@ theorem jacobiBetaOneLogFunctional_eq_integral {α : ℝ} (hα : -1 < α)
       apply intervalIntegral.integral_congr_uIoo
       intro x hx
       dsimp only
-      rw [eval_monomial]
-      rw [Real.rpow_add (by simpa using hx.1), Real.rpow_natCast]
+      rw [eval_monomial, Real.rpow_add (by simpa using hx.1), Real.rpow_natCast]
       ring
 
 theorem integral_rpow_mul_one_sub_zero_one {α : ℝ}
@@ -275,8 +274,7 @@ theorem jacobiBetaOneLogFunctional_X_sub_C_mul_sq_pos {α r : ℝ}
     (x - r) * (Real.log x - Real.log r) * (q.eval x) ^ 2 *
       x ^ α * (1 - x)
   have hreg : (∫ x : ℝ in 0..1, p.eval x * x ^ α * (1 - x)) = 0 := by
-    rw [← jacobiBetaOneFunctional_eq_integral hα]
-    exact horth
+    rwa [← jacobiBetaOneFunctional_eq_integral hα]
   have hlogInt := intervalIntegrable_jacobiBetaOneLogIntegrand hα p
   have hregInt := intervalIntegrable_jacobiBetaOneIntegrand hα p
   have hfInt : IntervalIntegrable f MeasureTheory.volume 0 1 := by
@@ -650,8 +648,7 @@ theorem jacobiBetaOneInner_rootQuotient_eq_eval_mul {n : ℕ} {α r : ℝ}
   let s := (h - C (h.eval r)) /ₘ (X - C r)
   have hp_factor : (X - C r) * q = p :=
     Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hr
-  have ht_root : (h - C (h.eval r)).IsRoot r := by
-    simp [Polynomial.IsRoot.def]
+  have ht_root : (h - C (h.eval r)).IsRoot r := by simp [Polynomial.IsRoot.def]
   have ht_factor : (X - C r) * s = h - C (h.eval r) :=
     Polynomial.mul_divByMonic_eq_iff_isRoot.mpr ht_root
   have hn : 1 ≤ n := by lia
@@ -896,8 +893,7 @@ theorem hasDerivAt_shiftedJacobiMonicRoot_alpha
   choose ρ hρderiv hρbase hρroot using hbranch
   have hall_roots : ∀ᶠ a in 𝓝 α, ∀ j : Fin n,
       (shiftedJacobiMonic n a 1).IsRoot (ρ j a) := by
-    rw [Filter.eventually_all]
-    exact hρroot
+    rwa [Filter.eventually_all]
   have hall_order : ∀ᶠ a in 𝓝 α, StrictMono (fun j : Fin n => ρ j a) := by
     change ∀ᶠ a in 𝓝 α, ∀ ⦃j k : Fin n⦄, j < k → ρ j a < ρ k a
     rw [Filter.eventually_all]

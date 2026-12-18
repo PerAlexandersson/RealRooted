@@ -151,8 +151,7 @@ theorem signed_coeff_logOf_mk_esymm (s : Multiset ℝ) {k : ℕ} (hk : 0 < k) :
       mul_add, ih, Multiset.map_cons, Multiset.sum_cons]
     congr 1
     have h := coeff_neg_logOf_one_sub_C_mul_X (-x) hk.ne'
-    have harg : (1 - C (-x) * X : PowerSeries ℝ) = 1 + C x * X := by
-      simp [map_neg, sub_neg_eq_add]
+    have harg : (1 - C (-x) * X : PowerSeries ℝ) = 1 + C x * X := by simp [map_neg, sub_neg_eq_add]
     rw [harg, map_neg] at h
     have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
     have hsign : (-1 : ℝ) ^ k * (-1) ^ k = 1 := by rw [← mul_pow]; simp

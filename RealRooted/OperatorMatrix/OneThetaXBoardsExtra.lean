@@ -100,10 +100,8 @@ theorem PreservesOrderedPF.one_row_letters_iff {n : ℕ}
     exact (row_sum_preserves_pf_iff_rank (L 0 j) (L 0 l)).mp (hpair j l hjl)
   · intro hrow
     constructor
-    · intro j p hp
-      exact letter_preserves_pf (L 0 j) hp
-    · intro j l hjl
-      exact (row_sum_preserves_pf_iff_rank (L 0 j) (L 0 l)).mpr (hrow j l hjl)
+    · exact fun j p hp => letter_preserves_pf (L 0 j) hp
+    · exact fun j l hjl => (row_sum_preserves_pf_iff_rank (L 0 j) (L 0 l)).mpr (hrow j l hjl)
 
 /-- A one-column `{1, θ, X}` matrix preserves ordered PF vectors exactly when its entries weakly
 increase from top to bottom in the order `1 < θ < X`. -/
@@ -117,8 +115,7 @@ theorem PreservesOrderedPF.one_column_letters_iff {m : ℕ}
     exact (column_comparison_preserves_iff_rank (L i 0) (L k 0)).mp (hcompare i k hik)
   · intro hcolumn
     constructor
-    · intro i p hp
-      exact letter_preserves_pf (L i 0) hp
+    · exact fun i p hp => letter_preserves_pf (L i 0) hp
     · intro i k hik
       exact (column_comparison_preserves_iff_rank (L i 0) (L k 0)).mpr
         (hcolumn i k hik)
@@ -391,9 +388,7 @@ theorem mem_thetaXCutBoards_iff {m n : ℕ} (L : Fin m → Fin n → Letter)
       · let d : Fin (n + 1) := ⟨0, Nat.zero_lt_succ n⟩
         refine ⟨Sum.inl d, Finset.mem_univ _, ?_⟩
         funext i j
-        have hij_ne : L i j ≠ .x := by
-          intro hij
-          exact (not_le_of_gt i.2) (hrm ▸ (hcut i j).mp hij)
+        have hij_ne : L i j ≠ .x := by exact fun hij => (not_le_of_gt i.2) (hrm ▸ (hcut i j).mp hij)
         have hij : L i j = .theta := (halpha i j).resolve_right hij_ne
         exact (ite_eq_right (by
           simp only [d, Nat.not_lt_zero, not_false_eq_true])).trans hij.symm

@@ -133,8 +133,7 @@ theorem twoStepProduct_splits {P q : ℕ → ℝ[X]} (hrec : ∀ n, P (n + 2) = 
 
 example {P : ℕ → ℝ[X]} (hrec : ∀ n, P (n + 2) = (1 + X) * P n) (h0 : P 0 = 1)
     (h1 : P 1 = 1 + X) (n : ℕ) : (P n).Splits := by
-  have hX : (1 + X : ℝ[X]).Splits := by
-    simpa [add_comm] using Splits.X_sub_C (-1 : ℝ)
+  have hX : (1 + X : ℝ[X]).Splits := by simpa [add_comm] using Splits.X_sub_C (-1 : ℝ)
   refine twoStepProduct_splits (q := fun _ => 1 + X) hrec (fun _ => hX) ?_ ?_ n
   · rw [h0]; exact Splits.one
   · rw [h1]; exact hX

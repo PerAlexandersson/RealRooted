@@ -223,10 +223,8 @@ lemma zero_between2 (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 2 ≤ n) (a b : ℝ) (
   set g := eigPoly n (m + 2) with hg
   have hW := wronskian2_ne_zero n m hm hmn
   by_contra hno; push Not at hno
-  have hfa : f.eval a ≠ 0 := by
-    intro h; apply hW a ha0 (by linarith); simp [← hf, ← hg, h, hga]
-  have hfb : f.eval b ≠ 0 := by
-    intro h; apply hW b (by linarith) hb1; simp [← hf, ← hg, h, hgb]
+  have hfa : f.eval a ≠ 0 := by intro h; apply hW a ha0 (by linarith); simp [← hf, ← hg, h, hga]
+  have hfb : f.eval b ≠ 0 := by intro h; apply hW b (by linarith) hb1; simp [← hf, ← hg, h, hgb]
   have hfne : ∀ x ∈ Set.Icc a b, f.eval x ≠ 0 := by
     intro x ⟨h1, h2⟩
     rcases eq_or_lt_of_le h1 with rfl | h1
@@ -351,12 +349,9 @@ private theorem eigenpoly_two_step_aux {n j : ℕ} (_hj1 : 1 ≤ j) (hj : j + 5 
   · rw [hQe, IsRoot, eval_prod]; exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
   · rw [hRe, IsRoot, eval_prod]; exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
   · obtain ⟨h1, h2⟩ := lower_interlace a b ha hb has hbs hbet i hi
-    have e1 : a ⟨j - 1 - i, by lia⟩ = 1 - a ⟨i, by lia⟩ := by
-      rw [← has]; congr 1; ext; simp; lia
-    have e2 : b ⟨j - i, by lia⟩ = 1 - b ⟨i + 1, by lia⟩ := by
-      rw [← hbs]; congr 1; ext; simp
-    have e3 : b ⟨j + 1 - i, by lia⟩ = 1 - b ⟨i, by lia⟩ := by
-      rw [← hbs]; congr 1; ext; simp
+    have e1 : a ⟨j - 1 - i, by lia⟩ = 1 - a ⟨i, by lia⟩ := by rw [← has]; congr 1; ext; simp; lia
+    have e2 : b ⟨j - i, by lia⟩ = 1 - b ⟨i + 1, by lia⟩ := by rw [← hbs]; congr 1; ext; simp
+    have e3 : b ⟨j + 1 - i, by lia⟩ = 1 - b ⟨i, by lia⟩ := by rw [← hbs]; congr 1; ext; simp
     refine ⟨moebius_lt h1 (ha01 _).2, moebius_lt h2 (hb01 _).2, ?_, ?_⟩
     · change b _ / (1 - b _) < a _ / (1 - a _)
       exact moebius_lt (by rw [e1, e2]; linarith) (ha01 _).2

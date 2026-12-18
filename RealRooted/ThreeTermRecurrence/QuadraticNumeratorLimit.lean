@@ -176,8 +176,7 @@ theorem exists_exterior_numerator_root {s u v : ℝ}
   have hsmall : ‖(s : ℂ) / w‖ < ‖w‖ := by
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs]
     apply (div_lt_iff₀ (norm_pos_iff.mpr hw)).2
-    rw [← sq, ← Complex.normSq_eq_norm_sq, hnorm]
-    exact hv
+    rwa [← sq, ← Complex.normSq_eq_norm_sq, hnorm]
   have hroot : w ^ 2 + u * w + v = 0 := by
     apply Complex.ext
     · simp [pow_two, Complex.mul_re, hre, him]

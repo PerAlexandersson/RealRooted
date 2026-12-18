@@ -139,8 +139,7 @@ theorem darbouxOperator_comp_commute {R : Type*} [CommRing R]
     (a b A B : R) (h : B - A = b - a + 1) (p : R[X]) :
     darbouxOperator a b (darbouxOperator A B p) =
       darbouxOperator A (B - 1) (darbouxOperator a (b + 1) p) := by
-  have hB : B = A + b - a + 1 := by
-    linear_combination h
+  have hB : B = A + b - a + 1 := by linear_combination h
   rw [hB]
   simp only [darbouxOperator, derivative_mul, derivative_C, derivative_X,
     derivative_one, one_mul, map_add, map_sub, map_one]

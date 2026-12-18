@@ -127,8 +127,7 @@ theorem windingNumber_eq_integral_of_not_mem_trace (C : Cycle) {z : ℂ} (hz : z
       (∫ t in γ.a..γ.b, deriv γ t * (γ t - z)⁻¹) =
         ∫ t in γ.a..γ.b, (γ t - z)⁻¹ * deriv γ t := by
     apply intervalIntegral.integral_congr
-    intro t _
-    exact mul_comm _ _
+    exact fun t _ => mul_comm _ _
   rw [hinter]
   ring
 
@@ -195,8 +194,7 @@ theorem isLocallyConstant_windingNumber (C : Cycle) :
           Complex.Contour.windingNumber γ γ.a γ.b z := by
     funext z
     exact windingNumber_eq_sum_support C z
-  rw [heq]
-  exact hsum
+  rwa [heq]
 
 /-- The winding number of a contour cycle is constant on each connected component of the
 complement of its trace. -/
@@ -205,8 +203,7 @@ theorem windingNumber_eq_of_mem_connectedComponentIn {C : Cycle} {z₀ z₁ : �
     windingNumber z₁ C = windingNumber z₀ C := by
   have hz₀ : z₀ ∈ (trace C)ᶜ := by
     by_contra hz₀
-    rw [connectedComponentIn_eq_empty hz₀] at hz₁
-    exact hz₁
+    rwa [connectedComponentIn_eq_empty hz₀] at hz₁
   rw [connectedComponentIn_eq_image hz₀] at hz₁
   obtain ⟨z₁, hz₁, rfl⟩ := hz₁
   exact (isLocallyConstant_windingNumber C).apply_eq_of_isPreconnected

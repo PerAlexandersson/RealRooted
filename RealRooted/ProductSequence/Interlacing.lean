@@ -65,8 +65,7 @@ theorem interlaces_self_mul_of_natDegree_eq_one {f L : ℝ[X]} (hf : f ≠ 0) (h
   have hLf : L * f ≠ 0 := mul_ne_zero hL0 hf
   have hLs : L.Splits := Splits.of_natDegree_le_one (by rw [hL])
   obtain ⟨r, hr⟩ : ∃ r, L.roots = {r} := by
-    have hcard : L.roots.card = 1 := by
-      rw [← hL]; exact (splits_iff_card_roots.mp hLs)
+    have hcard : L.roots.card = 1 := by rw [← hL]; exact (splits_iff_card_roots.mp hLs)
     exact Multiset.card_eq_one.mp hcard
   set ss := f.roots.sort (· ≤ ·) with hss
   have hsorted : ss.Pairwise (· ≤ ·) := Multiset.pairwise_sort _ _
@@ -149,10 +148,8 @@ theorem interlaces_of_forall_eq_C_mul_pow {P : ℕ → ℝ[X]} {F q : ℝ[X]} {e
     have : C (c' / c) * C c = C c' := by rw [← C_mul, div_mul_cancel₀ _ hc0]
     linear_combination (F * q ^ (m + e) * q) * this.symm
   have hqs : q.Splits := Splits.of_natDegree_le_one (by rw [hq])
-  have hs : (P m).Splits := by
-    rw [hc]; exact (Splits.C c).mul (hF.mul (hqs.pow _))
-  have hL : (C (c' / c) * q).natDegree = 1 := by
-    rw [natDegree_C_mul (div_ne_zero hc'0 hc0), hq]
+  have hs : (P m).Splits := by rw [hc]; exact (Splits.C c).mul (hF.mul (hqs.pow _))
+  have hL : (C (c' / c) * q).natDegree = 1 := by rw [natDegree_C_mul (div_ne_zero hc'0 hc0), hq]
   rw [hstep]
   exact interlaces_self_mul_of_natDegree_eq_one (hne m) hs hL
 

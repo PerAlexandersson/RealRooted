@@ -456,9 +456,7 @@ example (p : ℝ[X]) (hp : HasPosLeadingCoeff p) (hd : p.derivative ≠ 0) :
     HasPosLeadingCoeff p.derivative := by
   change 0 < (derivative p : Polynomial ℝ).leadingCoeff
   have hd : (p : ℝ[X]).derivative ≠ 0 := by assumption
-  have hp : (p : ℝ[X]) ≠ 0 := by
-    intro h
-    exact hd (by simp [h])
+  have hp : (p : ℝ[X]) ≠ 0 := by exact fun h => hd (by simp [h])
   exact RealRooted.HasPosLeadingCoeff.derivative
     (by rr_row_leadingCoeff_pos) (Polynomial.derivative_ne_zero.mp hd)
 
@@ -678,8 +676,7 @@ example (n : ℕ) : HasPosLeadingCoeff (Polynomial.Chebyshev.T ℝ (n : ℤ)) :=
 
 example (n : ℕ) : n = n := by
   fail_if_success
-    have h : HasPosLeadingCoeff (-Polynomial.Chebyshev.U ℝ (n : ℤ)) := by
-      rr_row_leadingCoeff_pos
+    have h : HasPosLeadingCoeff (-Polynomial.Chebyshev.U ℝ (n : ℤ)) := by rr_row_leadingCoeff_pos
   rfl
 
 example (a b c : ℝ) (ha : 0 < a) :
@@ -688,8 +685,7 @@ example (a b c : ℝ) (ha : 0 < a) :
 
 example (a b : ℝ) : a = a ∧ b = b := by
   fail_if_success
-    have h : 0 < (C (a - b) * X + 1).leadingCoeff := by
-      rr_row_leadingCoeff_pos
+    have h : 0 < (C (a - b) * X + 1).leadingCoeff := by rr_row_leadingCoeff_pos
   exact ⟨rfl, rfl⟩
 
 example (p : ℝ[X]) (hp : p.Monic) : HasPosLeadingCoeff p := by
@@ -778,14 +774,12 @@ example (n : ℕ) : 0 < (Polynomial.Chebyshev.C ℝ ((n : ℤ) + 2)).leadingCoef
 
 example (a : ℝ) (z : ℤ) : a = a ∧ z = z := by
   fail_if_success
-    have h : 0 < (rows a z).leadingCoeff := by
-      rr_row_leadingCoeff_pos
+    have h : 0 < (rows a z).leadingCoeff := by rr_row_leadingCoeff_pos
   exact ⟨rfl, rfl⟩
 
 example (a : ℝ) : a = a := by
   fail_if_success
-    have h : 0 < (rows a (-1)).leadingCoeff := by
-      rr_row_leadingCoeff_pos
+    have h : 0 < (rows a (-1)).leadingCoeff := by rr_row_leadingCoeff_pos
   rfl
 
 example (n : ℕ) :
@@ -797,8 +791,7 @@ example : 0 < (C 4 * X - C 2 : ℝ[X]).leadingCoeff := by
 
 example : True := by
   fail_if_success
-    have h : 0 < (C (-4) * X - C 2 : ℝ[X]).leadingCoeff := by
-      rr_row_leadingCoeff_pos
+    have h : 0 < (C (-4) * X - C 2 : ℝ[X]).leadingCoeff := by rr_row_leadingCoeff_pos
   trivial
 
 open Lean Lean.Elab Lean.Elab.Tactic Lean.Meta
@@ -866,14 +859,12 @@ example (p q : ℝ[X]) (hp : 0 < p.leadingCoeff) (hd : q.natDegree < p.natDegree
 
 example (a : ℝ) (n : ℕ) : a = a ∧ n = n := by
   fail_if_success
-    have h : 0 < (rows a (n : ℤ) - rows a ((n : ℤ) + 1)).leadingCoeff := by
-      rr_row_leadingCoeff_pos
+    have h : 0 < (rows a (n : ℤ) - rows a ((n : ℤ) + 1)).leadingCoeff := by rr_row_leadingCoeff_pos
   exact ⟨rfl, rfl⟩
 
 example (a : ℝ) (n : ℕ) : a = a ∧ n = n := by
   fail_if_success
-    have h : 0 < (rows a (n : ℤ) - rows a (n : ℤ)).leadingCoeff := by
-      rr_row_leadingCoeff_pos
+    have h : 0 < (rows a (n : ℤ) - rows a (n : ℤ)).leadingCoeff := by rr_row_leadingCoeff_pos
   exact ⟨rfl, rfl⟩
 
 end NaturalSliceLeadingTests

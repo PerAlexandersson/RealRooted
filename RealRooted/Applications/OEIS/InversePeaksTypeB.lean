@@ -108,8 +108,7 @@ theorem inversePeakTypeB_recurrence (n : ℕ) :
         inversePeakTypeB (n + 1) := rfl
   have hprev : gammaTransform (n + 1) (scaledInversePeakGamma n) =
       inversePeakTypeB n := rfl
-  rw [hcur, hprev]
-  rw [gammaEulerianStep_apply]
+  rw [hcur, hprev, gammaEulerianStep_apply]
   push_cast
   norm_num [map_ofNat, map_add, map_mul, map_natCast]
   ring
@@ -231,14 +230,12 @@ theorem inversePeakTypeB_strictInterl_and_noCommonRoot (n : ℕ) :
   · norm_num
   · norm_num
   · norm_num
-  · intro m
-    exact Or.inr (inversePeakTypeB_degree_step m)
+  · exact fun m => Or.inr (inversePeakTypeB_degree_step m)
   · intro m
     rw [inversePeakTypeB_natDegree]
     lia
   · exact inversePeakTypeB_hasPosLeadingCoeff
-  · intro m r hr
-    exact inversePeakTypeB_root_neg m hr
+  · exact fun m r hr => inversePeakTypeB_root_neg m hr
   · exact inversePeakTypeB_base_strictInterl
   · exact inversePeakTypeB_base_noCommon
   · exact inversePeakTypeB_recurrence

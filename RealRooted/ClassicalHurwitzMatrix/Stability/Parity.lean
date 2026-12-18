@@ -120,8 +120,7 @@ theorem coeff_zero_ne_of_strictInterl_rotatedParts
     rw [Polynomial.IsRoot.def, hurwitzRotatedEvenPart,
       Polynomial.eval_comp]
     simpa [Polynomial.coeff_zero_eq_eval_zero] using heven0
-  have hXroot : (-X : ℝ[X]).IsRoot 0 := by
-    simp [Polynomial.IsRoot.def]
+  have hXroot : (-X : ℝ[X]).IsRoot 0 := by simp [Polynomial.IsRoot.def]
   have hcompRoot : (odd.comp (-(X ^ 2))).IsRoot 0 := by
     rw [Polynomial.IsRoot.def, Polynomial.eval_comp]
     simpa [Polynomial.coeff_zero_eq_eval_zero] using hodd0
@@ -133,9 +132,7 @@ theorem coeff_zero_ne_of_strictInterl_rotatedParts
     have hXpos :=
       (Polynomial.rootMultiplicity_pos (p := (-X : ℝ[X])) (by simp)).mpr
         hXroot
-    have hcompNe : odd.comp (-(X ^ 2)) ≠ 0 := by
-      intro hzero
-      exact hmulNe (by simp [hzero])
+    have hcompNe : odd.comp (-(X ^ 2)) ≠ 0 := by exact fun hzero => hmulNe (by simp [hzero])
     have hcompPos :=
       (Polynomial.rootMultiplicity_pos hcompNe).mpr hcompRoot
     lia

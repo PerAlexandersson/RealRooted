@@ -29,8 +29,7 @@ namespace Polynomial
 theorem rootRadius_eq_zero_iff (f : ℂ[X]) :
     f.rootRadius = 0 ↔ ∀ z ∈ f.roots, z = 0 := by
   constructor
-  · intro h z hz
-    exact norm_eq_zero.mp (le_antisymm (h ▸ norm_le_rootRadius hz) (norm_nonneg _))
+  · exact fun h z hz => norm_eq_zero.mp (le_antisymm (h ▸ norm_le_rootRadius hz) (norm_nonneg _))
   · intro h
     have he : f.roots.toFinset.sup (fun z : ℂ => ‖z‖₊) = 0 := by
       apply (Finset.sup_eq_bot_iff _ _).mpr
@@ -42,8 +41,7 @@ theorem rootRadius_eq_zero_iff (f : ℂ[X]) :
 /-- Every degree-one polynomial has a unique simple dominant root. -/
 theorem hasUniqueSimpleDominantRoot_of_natDegree_eq_one {f : ℂ[X]}
     (hf : f.natDegree = 1) : f.HasUniqueSimpleDominantRoot := by
-  have hc : f.roots.card = 1 := by
-    rw [← (IsAlgClosed.splits f).natDegree_eq_card_roots, hf]
+  have hc : f.roots.card = 1 := by rw [← (IsAlgClosed.splits f).natDegree_eq_card_roots, hf]
   obtain ⟨z, hz⟩ := Multiset.card_eq_one.mp hc
   refine ⟨z, ?_, ?_, ?_⟩
   · rw [hz]
@@ -166,7 +164,6 @@ theorem exists_nonreal_failure_const (f : ℂ[X]) :
   constructor
   · rintro ⟨_, _, h⟩
     exact h
-  · intro h
-    exact ⟨Complex.I, by simpa only [Complex.I_im] using (one_ne_zero : (1 : ℝ) ≠ 0), h⟩
+  · exact fun h => ⟨Complex.I, by simpa only [Complex.I_im] using (one_ne_zero : (1 : ℝ) ≠ 0), h⟩
 
 end Polynomial

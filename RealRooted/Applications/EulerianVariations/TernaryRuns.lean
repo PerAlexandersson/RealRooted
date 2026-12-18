@@ -34,8 +34,7 @@ private lemma ternaryRunPolynomial_succ_eq_linear_add_derivative (n : ℕ) :
           ternaryRunPolynomial n +
         (C (3 / ((n : ℝ) + 1)) * X * (1 - X)) *
           (ternaryRunPolynomial n).derivative := by
-  rw [ternaryRunPolynomial_succ]
-  rw [show -3 / ((n : ℝ) + 1) = -(3 / ((n : ℝ) + 1)) by ring]
+  rw [ternaryRunPolynomial_succ, show -3 / ((n : ℝ) + 1) = -(3 / ((n : ℝ) + 1)) by ring]
   simp only [map_neg]
   ring
 
@@ -78,8 +77,7 @@ theorem ternaryRunPolynomial_strictInterl (n : ℕ) :
           simp only [eval_mul, eval_C, eval_X, eval_sub, eval_one]
           simpa [mul_assoc] using mul_nonpos_of_nonneg_of_nonpos hden
             (mul_nonpos_of_nonpos_of_nonneg hrNonpos hOne)
-      rw [← ternaryRunPolynomial_succ_eq_linear_add_derivative m] at hstep
-      exact hstep
+      rwa [← ternaryRunPolynomial_succ_eq_linear_add_derivative m] at hstep
 
 /-- The ternary increasing-run recurrence polynomial is a Pólya-frequency
 polynomial at every rank. -/

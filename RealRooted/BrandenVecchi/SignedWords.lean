@@ -96,10 +96,8 @@ theorem isPositive_positive {q p : ℕ} (i : Fin p) :
 theorem isNegative_or_isPositive {q p : ℕ} (a : SignedLetter q p) :
     IsNegative a ∨ IsPositive a := by
   refine Fin.addCases ?_ ?_ a
-  · intro i
-    exact Or.inl (by simp [IsNegative, negativeIndex?])
-  · intro i
-    exact Or.inr (by simp [IsPositive, positiveIndex?])
+  · exact fun i => Or.inl (by simp [IsNegative, negativeIndex?])
+  · exact fun i => Or.inr (by simp [IsPositive, positiveIndex?])
 
 /-- No finite signed letter belongs to both sign blocks. -/
 theorem not_isNegative_and_isPositive {q p : ℕ} (a : SignedLetter q p) :
@@ -119,10 +117,8 @@ theorem isNegative_iff_val_lt {q p : ℕ} (a : SignedLetter q p) :
   · intro i
     change IsNegative (positive (q := q) i) ↔ _
     constructor
-    · intro h
-      exact (not_isNegative_positive i h).elim
-    · intro h
-      exact (Nat.not_lt_of_ge (Nat.le_add_right q i.val) h).elim
+    · exact fun h => (not_isNegative_positive i h).elim
+    · exact fun h => (Nat.not_lt_of_ge (Nat.le_add_right q i.val) h).elim
 
 /-- The positive block is the final interval of the finite alphabet. -/
 theorem isPositive_iff_le_val {q p : ℕ} (a : SignedLetter q p) :
@@ -133,10 +129,8 @@ theorem isPositive_iff_le_val {q p : ℕ} (a : SignedLetter q p) :
   · intro i
     change IsPositive (positive (q := q) i) ↔ _
     constructor
-    · intro _
-      exact Nat.le_add_right q i.val
-    · intro _
-      exact isPositive_positive i
+    · exact fun _ => Nat.le_add_right q i.val
+    · exact fun _ => isPositive_positive i
 
 /-- Every finite signed letter is a negative or positive constructor. -/
 theorem exists_negative_or_positive {q p : ℕ} (a : SignedLetter q p) :
@@ -222,8 +216,7 @@ theorem isSignedWord_succ_iff {q p n : ℕ}
 theorem isSignedWord_one {q p : ℕ} (w : Fin 1 → SignedLetter q p) :
     IsSignedWord 1 w := by
   rw [isSignedWord_succ_iff]
-  intro i
-  exact Fin.elim0 i
+  exact fun i => Fin.elim0 i
 
 /-- Appending a letter preserves admissibility exactly when the old word is
 admissible and the new final pair is admissible. -/
@@ -276,13 +269,9 @@ theorem collisionSet_snoc {q p n : ℕ}
   ext i
   refine Fin.lastCases ?_ (fun j => ?_) i
   · simp only [mem_collisionSet_iff]
-    by_cases h : w (Fin.last n) = x
-    · simp [h]
-    · simp [h]
+    by_cases h : w (Fin.last n) = x <;> simp [h]
   · simp only [mem_collisionSet_iff, Fin.succ_castSucc, Fin.snoc_castSucc]
-    by_cases h : w (Fin.last n) = x
-    · simp [h]
-    · simp [h]
+    by_cases h : w (Fin.last n) = x <;> simp [h]
 
 /-- Number of collisions in a finite signed word, including the empty word. -/
 def signedCollisionNumber {q p : ℕ} :

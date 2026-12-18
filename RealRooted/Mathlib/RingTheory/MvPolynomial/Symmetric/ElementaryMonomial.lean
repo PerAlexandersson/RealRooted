@@ -110,8 +110,7 @@ private theorem accumulate_esymmColumnMultiplicity
           lia
         rw [Finset.sum_eq_single i]
         · simp [i]
-        · intro x _ hxi
-          exact Finsupp.single_eq_of_ne hxi
+        · exact fun x _ hxi => Finsupp.single_eq_of_ne hxi
         · simp [hji]
       · rw [ite_eq_right hjk]
         have hij : ¬j ≤ i := by
@@ -205,8 +204,7 @@ private theorem take_sum_le_sum_min_of_mem_support_esymmList
     _ = ∑ i : σ, a i := Finsupp.sum_fintype _ _ (by simp)
     _ ≤ ∑ i : σ, min k (d i) := by
       apply Finset.sum_le_sum
-      intro i _
-      exact le_min (haBound i) (had i)
+      exact fun i _ => le_min (haBound i) (had i)
 
 private theorem esymmPart_eq_esymmList_sort_parts {N : ℕ}
     (mu : N.Partition) :
@@ -286,8 +284,7 @@ theorem msymmCoeff_esymmPart_conjugate_self
   let s : Sym (Fin q) n :=
     ⟨Finsupp.toMultiset d,
       Finsupp.card_toMultiset d |>.trans hdSum⟩
-  have hsCount (i : Fin q) : s.1.count i = lambda.part i := by
-    simp [s, hdeg]
+  have hsCount (i : Fin q) : s.1.count i = lambda.part i := by simp [s, hdeg]
   have hsShape : Nat.Partition.ofSym s = lambda :=
     ofSym_eq_of_count_eq_part lambda hlambda s hsCount
   have hcoeff := msymmCoeff_eq_coeff
@@ -359,8 +356,7 @@ theorem esymmPart_conjugate_eq_msymm_add_lower
   let f := fun mu : N.Partition =>
     msymmCoeff (esymmPart (Fin q) R lambda.conjugate) mu •
       msymm (Fin q) R mu
-  have hlmem : lambda ∈ Nat.Partition.dominanceDownset lambda := by
-    simp
+  have hlmem : lambda ∈ Nat.Partition.dominanceDownset lambda := by simp
   calc
     esymmPart (Fin q) R lambda.conjugate =
         ∑ mu ∈ Nat.Partition.dominanceDownset lambda, f mu :=

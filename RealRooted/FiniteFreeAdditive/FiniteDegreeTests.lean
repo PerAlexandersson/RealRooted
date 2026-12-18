@@ -73,8 +73,7 @@ theorem finiteDifferentialTest_coeff_nonneg
     0 ≤ h.coeff j := by
   have hcoeff := hF.hasNonnegCoeffs (N - j)
   rw [coeff_finiteDifferentialTest_of_le N h hj] at hcoeff
-  have hfall : 0 < (N.descFactorial j : ℝ) := by
-    exact_mod_cast Nat.descFactorial_pos.mpr hj
+  have hfall : 0 < (N.descFactorial j : ℝ) := by exact_mod_cast Nat.descFactorial_pos.mpr hj
   nlinarith
 
 /-- If the finite differential test polynomial is PF, the operator sends nonnegative inputs to
@@ -126,8 +125,7 @@ theorem PreservesPFUpTo.iff_finiteDifferentialTest
     (N : ℕ) (h : ℝ[X]) :
     PreservesPFUpTo N h ↔ IsPFPolynomial (finiteDifferentialTest N h) := by
   constructor
-  · intro hpres
-    exact hpres (isPFPolynomial_X_pow N) (by simp)
+  · exact fun hpres => hpres (isPFPolynomial_X_pow N) (by simp)
   · intro hF p hp hpdeg
     apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
     · exact applyAsDifferentialOperator_hasNonnegCoeffs_of_test

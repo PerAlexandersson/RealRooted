@@ -107,8 +107,7 @@ theorem rootMultiplicity_lt_or_indicial_eq_zero
     rw [hmq]
     exact coeff_natTrailingDegree_ne_zero.mpr hq
   have hlow : ∀ i < m, q.coeff i = 0 := by
-    intro i hi
-    exact coeff_eq_zero_of_lt_natTrailingDegree (hmq ▸ hi)
+    exact fun i hi => coeff_eq_zero_of_lt_natTrailingDegree (hmq ▸ hi)
   have hdiv (j : ℕ) (hj : j ∈ Finset.range (d + 1)) (hsj : s ≤ j) :
       X ^ (j - s) ∣ taylor r (A j) := by
     obtain ⟨B, hB⟩ := hA j hj hsj
@@ -127,8 +126,7 @@ theorem rootMultiplicity_lt_or_indicial_eq_zero
     · exact coeff_mul_iterate_derivative_eq_zero _ _ hsm (by lia) hlow
   change (∑ j ∈ Finset.range (d + 1),
     (taylor r (A j) * derivative^[j] q).coeff (m - s)) = 0 at heq
-  rw [Finset.sum_congr rfl hterm] at heq
-  rw [← Finset.sum_filter, ← Finset.sum_mul] at heq
+  rw [Finset.sum_congr rfl hterm, ← Finset.sum_filter, ← Finset.sum_mul] at heq
   exact (mul_eq_zero.mp heq).resolve_right hcoeff
 
 /-- A nonzero polynomial solution has either multiplicity below the indicial

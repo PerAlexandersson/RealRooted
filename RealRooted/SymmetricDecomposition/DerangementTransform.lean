@@ -242,8 +242,7 @@ theorem transform_magicExpansion_interl {d : ℕ} {c : ℕ → ℝ}
     rw [← BrandenVecchi.chowDerangedTransform_rowPolynomial, chowDerangedTransform_pascal]
     congr 1
     simpa [LowerTriangularMatrix.rowPolynomial] using (one_add_X_pow_eq_sum d).symm
-  rw [hrow, chowDerangedTransform_pascal, chowDerangement_pascal] at h
-  exact h
+  rwa [hrow, chowDerangedTransform_pascal, chowDerangement_pascal] at h
 
 /-- The deranged map fixes constants. -/
 @[simp]

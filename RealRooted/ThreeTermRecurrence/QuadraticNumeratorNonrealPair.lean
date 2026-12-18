@@ -65,8 +65,7 @@ theorem nonreal_pair_of_root {s u v : ℝ} (hs : 0 < s) (hv : v ≠ s) (n : ℕ)
     rcases Finset.mem_insert.1 hw with rfl | hw
     · simpa only [p, q, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using hz
     · rcases Finset.mem_insert.1 hw with rfl | hw
-      · have hc : aeval (starRingEnd ℂ z) q = 0 := by
-          rw [Polynomial.aeval_conj, hz, map_zero]
+      · have hc : aeval (starRingEnd ℂ z) q = 0 := by rw [Polynomial.aeval_conj, hz, map_zero]
         simpa only [p, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using hc
       · obtain ⟨r, hr, rfl⟩ := Finset.mem_image.1 hw
         have hrroot := (mem_roots (isMonicOfDegree s u v (n + 2)).monic.ne_zero).1
@@ -77,8 +76,7 @@ theorem nonreal_pair_of_root {s u v : ℝ} (hs : 0 < s) (hv : v ≠ s) (n : ℕ)
         simpa only [p, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using he
   have hsub : T.val ≤ p.roots := by
     rw [Multiset.le_iff_subset T.nodup]
-    intro w hw
-    exact (mem_roots hp0).2 (hTroot w hw)
+    exact fun w hw => (mem_roots hp0).2 (hTroot w hw)
   have hreal := le_card_real_roots hs hv u n
   have hdegree := card_roots' p
   have heq : T.val = p.roots := by
@@ -168,8 +166,7 @@ theorem exists_nonreal_roots_tendsto {s u v : ℝ} (hs : 0 < s) (hv : s < v)
   have hζ : 0 < ζ.im := by
     obtain ⟨w, _, _, _, him, hJ⟩ := exists_exterior_numerator_root hs hv hD
     have he : w + s / w = ζ := hJ
-    rw [← he]
-    exact him
+    rwa [← he]
   have htend : Tendsto z atTop (𝓝 ζ) := by
     apply Metric.tendsto_nhds.2
     intro ε hε

@@ -82,15 +82,13 @@ the characteristic polynomial of that matrix. -/
         · exact (hb (Fin.ext hbn)).elim
         · rfl
       · simp
-    rw [hsum]
-    rw [ite_eq_right (ne_of_gt hn), zero_sub, neg_neg]
+    rw [hsum, ite_eq_right (ne_of_gt hn), zero_sub, neg_neg]
   · subst n
     have hsum : (∑ i : Fin k, if (i : ℕ) = k then -A.charpoly.coeff i else 0) = 0 := by
       apply Finset.sum_eq_zero
       intro i _
       simp [i.isLt.ne]
-    rw [hsum, sub_zero]
-    rw [ite_eq_left rfl]
+    rw [hsum, sub_zero, ite_eq_left rfl]
     have hlead := A.charpoly_monic.coeff_natDegree
     rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin] at hlead
     exact hlead.symm
@@ -101,16 +99,14 @@ the characteristic polynomial of that matrix. -/
       apply Finset.sum_eq_zero
       intro i _
       simp [ne_of_lt (i.isLt.trans hn)]
-    rw [hsum, hcoeff]
-    rw [ite_eq_right (ne_of_lt hn), sub_zero]
+    rw [hsum, hcoeff, ite_eq_right (ne_of_lt hn), sub_zero]
 
 /-- Every coordinate of a matrix orbit satisfies the recurrence encoded by the
 matrix characteristic polynomial. -/
 theorem ofMatrix_isSolution {k : ℕ} (A : Matrix (Fin k) (Fin k) R)
     (v : ℕ → Fin k → R) (hv : ∀ n, v (n + 1) = A *ᵥ v n) (j : Fin k) :
     (ofMatrix A).IsSolution fun n ↦ v n j := by
-  rw [isSolution_iff_aeval_charPoly_eq_zero]
-  rw [charPoly_ofMatrix]
+  rw [isSolution_iff_aeval_charPoly_eq_zero, charPoly_ofMatrix]
   ext m
   rw [aeval_forwardShift_apply_eq_mulVec A v hv j A.charpoly m,
     Matrix.aeval_self_charpoly]

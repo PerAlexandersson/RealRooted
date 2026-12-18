@@ -788,8 +788,7 @@ theorem base_case {q : MvPolynomial (Fin n) ℝ} (hq : Stable q) (i : Fin n)
     ⟨0, h0q2, by simp⟩
   have hcoeffF : ∀ γ, F.coeff γ = if Finsupp.weight w γ = 0 then q2.coeff γ else 0 := by
     intro γ; rw [hF, coeff_weightedHomogeneousComponent]
-  have hγsne : γs ≠ 0 := by
-    intro h; have := hγsi; simp [h] at this
+  have hγsne : γs ≠ 0 := by intro h; have := hγsi; simp [h] at this
   by_contra hcon
   have hsmall : γs i + b γs ≥ 3 := by
     by_contra hlt
@@ -868,126 +867,77 @@ lemma JumpSystem.isStep_single (x b : Fin n → ℤ) (k : Fin n) (c : ℤ) (hc :
   rw [dist1_add_single]
   linarith
 
+private theorem isJumpSystem_supportInt_dir (a b : Fin n → ℕ) (i : Fin n) (c : ℤ)
+    (hc : c = 1 ∨ c = -1)
+    (h : dist1 ((fun k => (a k : ℤ)) + Pi.single i c) (fun k => (b k : ℤ)) <
+      dist1 (fun k => (a k : ℤ)) (fun k => (b k : ℤ))) :
+    c = (if a i ≤ b i then 1 else -1) ∧ a i ≠ b i := by
+  rw [dist1_add_single] at h
+  rcases abs_cases ((a i : ℤ) + c - b i) with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
+    rcases abs_cases ((a i : ℤ) - b i) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
+    simp only [h1, h2] at h <;> rcases hc with rfl | rfl <;> split_ifs <;> lia
+
+private theorem isJumpSystem_supportInt_decode (a b : Fin n → ℕ) (e : Fin n →₀ ℕ)
+    (he : ∀ j, e j ≤ max (a j) (b j) - min (a j) (b j)) (k : Fin n) :
+    ((Finsupp.equivFunOnFinite.symm (fun j => if a j ≤ b j then e j + min (a j) (b j)
+      else max (a j) (b j) - e j) k : ℕ) : ℤ) = a k + (if a k ≤ b k then 1 else -1) * e k := by
+  have := he k
+  simp only [Finsupp.equivFunOnFinite_symm_apply_apply]
+  split_ifs <;> lia
+
+private theorem isJumpSystem_supportInt_isStep (a b : Fin n → ℕ) (x : Fin n → ℤ) (j : Fin n)
+    (c : ℕ) (hx : x j = a j + (if a j ≤ b j then 1 else -1) * c)
+    (hc : c + 1 ≤ max (a j) (b j) - min (a j) (b j)) :
+    IsStep x (fun k => (b k : ℤ)) (Pi.single j (if a j ≤ b j then 1 else -1)) := by
+  refine isStep_single _ _ _ _ (by split_ifs <;> simp) ?_
+  rw [hx]
+  split_ifs
+  · rw [abs_of_nonpos (by lia), abs_of_nonpos (by lia)]; lia
+  · rw [abs_of_nonneg (by lia), abs_of_nonneg (by lia)]; lia
+
 /-- Brändén: the support of a real stable polynomial is a jump system. -/
 theorem MvRealStable.isJumpSystem_supportInt {p : MvPolynomial (Fin n) ℝ}
     (hp : MvRealStable p) : IsJumpSystem (JumpSystem.supportInt p) := by
-  have hs : Stable p := hp
   rintro α ⟨mα, hmα, hα⟩ β ⟨mβ, hmβ, hβ⟩ s ⟨⟨i, hsi⟩, hdist⟩
-  have hαeq : α = fun k => (mα k : ℤ) := funext hα
-  have hβeq : β = fun k => (mβ k : ℤ) := funext hβ
-  subst hαeq hβeq
-  set σ : Fin n → Bool := fun k => decide (mα k ≤ mβ k) with hσ
-  set l : Fin n → ℕ := fun k => min (mα k) (mβ k) with hl
-  set h : Fin n → ℕ := fun k => max (mα k) (mβ k) with hh
-  set sg : Fin n → ℤ := fun k => if σ k then 1 else -1 with hsg
-  obtain ⟨q, hq, hqsupp⟩ := exists_localize hs l h σ mα hmα
-    (fun k => min_le_left _ _) (fun k => le_max_left _ _)
-  set ψ : (Fin n →₀ ℕ) → (Fin n →₀ ℕ) := fun e =>
-    Finsupp.equivFunOnFinite.symm (fun j => if σ j then e j + l j else h j - e j) with hψ
-  have decode : ∀ e : Fin n →₀ ℕ, (∀ j, e j ≤ h j - l j) → ∀ k,
-      ((ψ e k : ℕ) : ℤ) = mα k + sg k * e k := by
-    intro e he k; have hek := he k
-    simp only [hψ, hsg, hσ, hl, hh, Finsupp.equivFunOnFinite_symm_apply_apply] at hek ⊢
-    by_cases hk : mα k ≤ mβ k
-    · simp only [hk, decide_true, ite_true] at hek ⊢
-      push_cast; lia
-    · simp only [hk, decide_false, Bool.false_eq_true, ite_false] at hek ⊢
-      lia
-  -- the step `s` points in direction `sg i`
-  have hsdir : s = Pi.single i (sg i) ∧ mα i ≠ mβ i := by
+  obtain rfl : α = fun k => (mα k : ℤ) := funext hα
+  obtain rfl : β = fun k => (mβ k : ℤ) := funext hβ
+  obtain ⟨c, hc, rfl⟩ : ∃ c : ℤ, (c = 1 ∨ c = -1) ∧ s = Pi.single i c := by
     rcases hsi with rfl | rfl
-    · have := hdist; rw [dist1_add_single] at this
-      have hlt : mα i < mβ i := by
-        by_contra hc
-        have h1 : (mβ i : ℤ) ≤ mα i := by exact_mod_cast Nat.le_of_not_gt hc
-        rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)] at this
-        linarith
-      refine ⟨?_, hlt.ne⟩
-      simp [hsg, hσ, hlt.le]
-    · have := hdist; rw [dist1_add_single] at this
-      have hlt : mβ i < mα i := by
-        by_contra hc
-        have h1 : (mα i : ℤ) ≤ mβ i := by exact_mod_cast Nat.le_of_not_gt hc
-        rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)] at this
-        linarith
-      refine ⟨?_, hlt.ne'⟩
-      simp [hsg, hσ, not_le.mpr hlt]
-  obtain ⟨rfl, hne_i⟩ := hsdir
-  have h0 : (0 : Fin n →₀ ℕ) ∈ q.support := by
-    rw [hqsupp]
-    refine ⟨fun j => Nat.zero_le _, ?_⟩
+    exacts [⟨1, .inl rfl, rfl⟩, ⟨-1, .inr rfl, rfl⟩]
+  obtain ⟨rfl, hne⟩ := isJumpSystem_supportInt_dir mα mβ i c hc hdist
+  obtain ⟨q, hq, hqsupp⟩ := exists_localize hp (fun k => min (mα k) (mβ k))
+    (fun k => max (mα k) (mβ k)) (fun k => decide (mα k ≤ mβ k)) mα hmα
+    (fun k => min_le_left _ _) (fun k => le_max_left _ _)
+  simp only [decide_eq_true_eq] at hqsupp
+  have h0 : (0 : Fin n →₀ ℕ) ∈ q.support := (hqsupp 0).2 ⟨fun _ => Nat.zero_le _, by
     convert hmα using 1
     ext k
-    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, Finsupp.coe_zero, Pi.zero_apply,
-      hσ, hl, hh]
-    by_cases hk : mα k ≤ mβ k
-    · simp [hk]
-    · simp only [hk, decide_false, Bool.false_eq_true, ite_false]; lia
+    exact Nat.cast_injective ((isJumpSystem_supportInt_decode mα mβ 0
+      (fun _ => Nat.zero_le _) k).trans (by simp))⟩
   have hγβ : ∃ γ ∈ q.support, 1 ≤ γ i := by
-    refine ⟨Finsupp.equivFunOnFinite.symm (fun j => h j - l j), ?_, ?_⟩
-    · rw [hqsupp]
-      refine ⟨fun j => le_rfl, ?_⟩
-      convert hmβ using 1
-      ext k
-      simp only [Finsupp.equivFunOnFinite_symm_apply_apply, hσ, hl, hh]
-      by_cases hk : mα k ≤ mβ k
-      · simp only [hk, decide_true, ite_true]; lia
-      · simp only [hk, decide_false, Bool.false_eq_true, ite_false]; lia
-    · simp only [Finsupp.equivFunOnFinite_symm_apply_apply, hl, hh]
-      lia
-  have hsgi : sg i = 1 ∨ sg i = -1 := by simp only [hsg]; split_ifs <;> simp
+    refine ⟨Finsupp.equivFunOnFinite.symm (fun j => max (mα j) (mβ j) - min (mα j) (mβ j)),
+      (hqsupp _).2 ⟨fun j => le_rfl, ?_⟩, by
+        simp only [Finsupp.equivFunOnFinite_symm_apply_apply]; lia⟩
+    convert hmβ using 1
+    ext k
+    refine Nat.cast_injective ((isJumpSystem_supportInt_decode mα mβ _ (fun _ => le_rfl)
+      k).trans ?_)
+    simp only [Finsupp.equivFunOnFinite_symm_apply_apply]
+    split_ifs <;> lia
   obtain ⟨γ, hγ, hγcases⟩ := base_case hq i h0 hγβ
-  have hγ' := (hqsupp γ).1 hγ
-  have hdec := decode γ hγ'.1
-  have hmem : ∀ v : Fin n → ℤ, (∀ k, v k = mα k + sg k * γ k) → v ∈ supportInt p :=
-    fun v hv => ⟨ψ γ, hγ'.2, fun k => by rw [hv k, hdec k]⟩
+  have hbox := ((hqsupp γ).1 hγ).1
+  have hmem : ∀ v : Fin n → ℤ,
+      (∀ k, v k = mα k + (if mα k ≤ mβ k then 1 else -1) * γ k) → v ∈ supportInt p :=
+    fun v hv => ⟨_, ((hqsupp γ).1 hγ).2, fun k => by
+      rw [hv k, isJumpSystem_supportInt_decode mα mβ γ hbox k]⟩
   rcases hγcases with rfl | rfl | ⟨j, hji, rfl⟩
-  · left
-    refine hmem _ fun k => ?_
-    by_cases hk : k = i
-    · subst hk; simp
-    · simp [Pi.single_eq_of_ne hk, Finsupp.single_eq_of_ne hk]
-  · right
-    have hbd := hγ'.1 i
-    simp only [Finsupp.single_eq_same, hl, hh] at hbd
-    refine ⟨Pi.single i (sg i), isStep_single _ _ _ _ hsgi ?_, hmem _ fun k => ?_⟩
-    · simp only [Pi.add_apply, Pi.single_eq_same]
-      simp only [hsg, hσ]
-      by_cases hi : mα i ≤ mβ i
-      · simp only [hi, decide_true, ite_true] at hbd ⊢
-        rw [abs_lt]; constructor <;>
-          rcases abs_cases ((mα i : ℤ) + 1 - mβ i) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-          lia
-      · simp only [hi, decide_false, Bool.false_eq_true, ite_false] at hbd ⊢
-        rw [abs_lt]; constructor <;>
-          rcases abs_cases ((mα i : ℤ) + -1 - mβ i) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-          lia
-    · by_cases hk : k = i
-      · subst hk; simp; ring
-      · simp [Pi.single_eq_of_ne hk, Finsupp.single_eq_of_ne hk]
-  · right
-    have hbd := hγ'.1 j
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hji, hl, hh]
-      at hbd
-    have hsgj : sg j = 1 ∨ sg j = -1 := by simp only [hsg]; split_ifs <;> simp
-    refine ⟨Pi.single j (sg j), isStep_single _ _ _ _ hsgj ?_, hmem _ fun k => ?_⟩
-    · simp only [Pi.add_apply, Pi.single_eq_of_ne hji, add_zero]
-      simp only [hsg, hσ]
-      by_cases hj : mα j ≤ mβ j
-      · simp only [hj, decide_true, ite_true]
-        rw [abs_lt]; constructor <;>
-          rcases abs_cases ((mα j : ℤ) - mβ j) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-          lia
-      · simp only [hj, decide_false, Bool.false_eq_true, ite_false]
-        rw [abs_lt]; constructor <;>
-          rcases abs_cases ((mα j : ℤ) - mβ j) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-          lia
-    · by_cases hk : k = i
-      · subst hk; simp [Pi.single_eq_of_ne hji.symm, Finsupp.single_eq_of_ne hji.symm]
-      · by_cases hkj : k = j
-        · subst hkj; simp [Pi.single_eq_of_ne hk, Finsupp.single_eq_of_ne hk]
-        · simp [Pi.single_eq_of_ne hk, Pi.single_eq_of_ne hkj, Finsupp.single_eq_of_ne hk,
-            Finsupp.single_eq_of_ne hkj]
+  · exact .inl (hmem _ fun k => by grind [Pi.add_apply])
+  · refine .inr ⟨_, isJumpSystem_supportInt_isStep mα mβ _ i 1 (by simp)
+      (by have := hbox i; simp at this; lia),
+      hmem _ fun k => by grind [Pi.add_apply]⟩
+  · refine .inr ⟨_, isJumpSystem_supportInt_isStep mα mβ _ j 0 (by simp [Pi.single_eq_of_ne hji])
+      (by have := hbox j; simp [Finsupp.single_eq_of_ne hji] at this; lia),
+      hmem _ fun k => by grind [Pi.add_apply, Finsupp.add_apply]⟩
 
 end RealRooted
 

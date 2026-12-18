@@ -116,8 +116,7 @@ theorem strictInterl_of_eval_mul_neg_one_pow_countP_neg {p F : ℝ[X]}
       have h0 : rs.countP (fun r => decide (rs.getLast hrs_ne < r)) = 0 :=
         List.countP_eq_zero.mpr (fun x hx => by
           simpa using List.Pairwise.rel_getLast hrs_le hx)
-      rw [h0, pow_zero, mul_one] at h
-      exact h
+      rwa [h0, pow_zero, mul_one] at h
     have hhead : rs.head! = rs[0]'(by lia) := by
       have key : ∀ l : List ℝ, ∀ h : l ≠ [], l.head! = l[0]'(List.length_pos_iff.mpr h) := by
         intro l h

@@ -81,8 +81,7 @@ theorem laurentCoeff_subst_pos (f p : PowerSeries R) (hp : constantCoeff p = 0) 
     (Finsupp.applyAddHom (-1)).comp AddMonoidAlgebra.coeffAddEquiv.toAddMonoidHom
   rw [coeff_laurentCoeff, coeff_subst' hs]
   change φ (∑ᶠ j, coeff j f • coeff n (laurentMonomial p _ ^ j)) = _
-  rw [φ.map_finsum (coeff_subst_finite' hs f n)]
-  rw [map_zero]
+  rw [φ.map_finsum (coeff_subst_finite' hs f n), map_zero]
   apply finsum_eq_zero_of_forall_eq_zero
   intro j
   change (coeff j f • coeff n (laurentMonomial p 1 ^ j)).coeff (-1) = 0
@@ -100,15 +99,13 @@ theorem laurentCoeff_subst_neg (f p : PowerSeries R) (hp : constantCoeff p = 0) 
     (Finsupp.applyAddHom (-1)).comp AddMonoidAlgebra.coeffAddEquiv.toAddMonoidHom
   rw [coeff_laurentCoeff, coeff_subst' hs]
   change φ (∑ᶠ j, coeff j f • coeff n (laurentMonomial p _ ^ j)) = _
-  rw [φ.map_finsum (coeff_subst_finite' hs f n)]
-  rw [finsum_eq_single _ 1]
+  rw [φ.map_finsum (coeff_subst_finite' hs f n), finsum_eq_single _ 1]
   · change (coeff 1 f • coeff n (laurentMonomial p (-1) ^ 1)).coeff (-1) = _
     simp only [pow_one, AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply,
       coeff_laurentMonomial, ite_true, smul_eq_mul, coeff_C_mul]
   · intro j hj
     change (coeff j f • coeff n (laurentMonomial p (-1) ^ j)).coeff (-1) = 0
-    rw [laurentMonomial_pow, AddMonoidAlgebra.coeff_smul]
-    rw [Finsupp.smul_apply, coeff_laurentMonomial]
+    rw [laurentMonomial_pow, AddMonoidAlgebra.coeff_smul, Finsupp.smul_apply, coeff_laurentMonomial]
     rw [ite_eq_right (by lia : (j : ℤ) * -1 ≠ -1), smul_zero]
 
 /-- A quadratic with positive-order leading term and normalized linear term
@@ -124,8 +121,7 @@ theorem eq_of_quadratic_eq_zero (c a b f g : PowerSeries R)
   have he : (a * (f + g) - c) * (f - g) = 0 := by linear_combination hf - hg
   apply sub_eq_zero.mp
   apply hu.mul_left_cancel
-  rw [mul_zero]
-  exact he
+  rwa [mul_zero]
 
 variable [Algebra ℚ R]
 

@@ -65,8 +65,7 @@ theorem tendsto_multichoose_succ_div_nhdsGT (n : ℕ) :
       (𝓝 (1 / (n + 1 : ℝ))) := by
   apply (tendsto_multichoose_succ_div n).mono_left
   apply nhdsWithin_mono
-  intro a ha
-  exact ne_of_gt ha
+  exact fun a ha => ne_of_gt ha
 
 /-- The normalized multichoose limit for an arbitrary positive degree. -/
 theorem tendsto_multichoose_div_nhdsGT (k : ℕ) (hk : k ≠ 0) :

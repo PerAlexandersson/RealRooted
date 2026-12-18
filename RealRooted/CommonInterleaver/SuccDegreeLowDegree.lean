@@ -85,8 +85,7 @@ nonnegative compatibility. -/
 lemma of_allComboRealRooted {f g : ℝ[X]}
     (h : AllComboRealRooted f g) :
     Compatible f g := by
-  intro α β _hα _hβ
-  exact (eq_or_ne (C α * f + C β * g) 0).elim Or.inl fun hn => Or.inr ⟨hn, h α β⟩
+  exact fun α β _hα _hβ => (eq_or_ne (C α * f + C β * g) 0).elim Or.inl fun hn => Or.inr ⟨hn, h α β⟩
 
 /-- A `StrictInterl` relation implies Chudnovsky--Seymour nonnegative compatibility. -/
 lemma of_strictInterl {f g : ℝ[X]} (h : StrictInterl f g) :

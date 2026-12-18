@@ -28,8 +28,7 @@ theorem sum_range_eq_zero_of_certificate {A : Type*} [AddCommGroup A]
     ∑ k ∈ Finset.range N, summand k =
         ∑ k ∈ Finset.range N, (certificate (k + 1) - certificate k) := by
       refine Finset.sum_congr rfl ?_
-      intro k hk
-      exact step k (Finset.mem_range.mp hk)
+      exact fun k hk => step k (Finset.mem_range.mp hk)
     _ = certificate N - certificate 0 := telescope
     _ = 0 := by rw [certificate_zero, certificate_end, sub_self]
 

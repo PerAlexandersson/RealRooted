@@ -572,8 +572,7 @@ theorem exists_entire_series_mul_tprod {a : ℕ → ℝ} (hpf : IsPolyaFreqSeq a
     have hρ0 : 0 ≤ ρ := mul_nonneg (by linarith [hβ n]) (norm_nonneg _)
     have hρ1 : ρ < 1 := by
       have h1 : β n + δ < 2 * δ := by linarith
-      have h2 : 2 * δ * ‖z‖ < 1 := by
-        rw [hδ]; field_simp; linarith [norm_nonneg z]
+      have h2 : 2 * δ * ‖z‖ < 1 := by rw [hδ]; field_simp; linarith [norm_nonneg z]
       calc ρ ≤ 2 * δ * ‖z‖ := mul_le_mul_of_nonneg_right h1.le (norm_nonneg _)
         _ < 1 := h2
     refine Summable.of_norm_bounded ((summable_geometric_of_lt_one hρ0 hρ1).mul_left C)

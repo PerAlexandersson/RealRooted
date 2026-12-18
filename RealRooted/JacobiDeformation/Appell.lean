@@ -106,8 +106,7 @@ theorem appellKernelCoefficient_zero_left (m j : ℕ) (b c d : ℝ) (hj : j ≤ 
   have hdesc : (m.descFactorial j : ℝ) =
       (j.factorial : ℝ) * (m.choose j : ℝ) := by
     exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose m j
-  have hfactorial : (j.factorial : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero j
+  have hfactorial : (j.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
   rw [appellKernelCoefficient]
   simp only [show 0 + j ≤ m by simpa using hj, ↓reduceIte]
   simp only [zero_add, risingFactorial_zero, Nat.factorial_zero, Nat.cast_one,
@@ -355,8 +354,7 @@ private theorem iLowering_fixed_second_coordinate (m : ℕ) (b c d r z : ℝ)
     (by simp [rightTerm]) (by simp [rightTerm, htop])
   change (∑ i ∈ Finset.range (m + 1), leftTerm i) -
       ∑ i ∈ Finset.range (m + 1), rightTerm i = _
-  rw [hleft, hright, ← Finset.sum_sub_distrib]
-  rw [Finset.mul_sum]
+  rw [hleft, hright, ← Finset.sum_sub_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
   simp only [leftTerm, rightTerm, appellLeftOperatorCoefficient,
@@ -393,8 +391,7 @@ private theorem jLowering_fixed_first_coordinate (m : ℕ) (b c d r z : ℝ)
     (by simp [rightTerm]) (by simp [rightTerm, htop])
   change (∑ j ∈ Finset.range (m + 1), leftTerm j) -
       ∑ j ∈ Finset.range (m + 1), rightTerm j = _
-  rw [hleft, hright, ← Finset.sum_sub_distrib]
-  rw [Finset.mul_sum]
+  rw [hleft, hright, ← Finset.sum_sub_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
   simp only [leftTerm, rightTerm, appellRightOperatorCoefficient,
@@ -442,8 +439,7 @@ private theorem jLowering_difference (m : ℕ) (b c d r z : ℝ) :
   unfold appellYOperatorValue
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
-  intro i _
-  exact jLowering_fixed_first_coordinate m b c d r z i
+  exact fun i _ => jLowering_fixed_first_coordinate m b c d r z i
 
 private theorem eval_jacobiDifferentialOperator_appellJacobiKernel
     (m : ℕ) (b c d r z : ℝ) :
@@ -456,8 +452,7 @@ private theorem eval_jacobiDifferentialOperator_appellJacobiKernel
               (jacobiBernstein i (j - 1)).eval r -
             (((i + j : ℕ) : ℝ) * ((i + j : ℕ) + c + d - 1)) *
               (jacobiBernstein i j).eval r) := by
-  rw [jacobiDifferentialOperator_appellJacobiKernel]
-  rw [eval_finsetSum]
+  rw [jacobiDifferentialOperator_appellJacobiKernel, eval_finsetSum]
   apply Finset.sum_congr rfl
   intro i _
   rw [eval_finsetSum]
@@ -528,10 +523,8 @@ theorem eval_jacobiDifferentialOperator_appellJacobiKernel_eq
 
 theorem natDegree_jacobiBernstein_le (i j : ℕ) :
     (jacobiBernstein i j).natDegree ≤ i + j := by
-  have hX : (X ^ i : ℝ[X]).natDegree ≤ i := by
-    simp
-  have hOneSubX : (1 - X : ℝ[X]).natDegree ≤ 1 := by
-    simp [sub_eq_add_neg]
+  have hX : (X ^ i : ℝ[X]).natDegree ≤ i := by simp
+  have hOneSubX : (1 - X : ℝ[X]).natDegree ≤ 1 := by simp [sub_eq_add_neg]
   have hOneSubXPow : ((1 - X : ℝ[X]) ^ j).natDegree ≤ j := by
     simpa using Polynomial.natDegree_pow_le_of_le j hOneSubX
   unfold jacobiBernstein

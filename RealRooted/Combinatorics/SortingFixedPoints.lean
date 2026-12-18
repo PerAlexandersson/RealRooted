@@ -96,8 +96,7 @@ theorem isFixed_removeNth (u : Fin (n + 1) → Fin N) (p : Fin (n + 1)) (hp : Is
   have hiff : key u p < key u (p.succAbove i) ↔ p.val < rank u (p.succAbove i) := by
     rw [← rank_lt_rank_iff, hp]
   have hne : rank u (p.succAbove i) ≠ p.val := by
-    intro hc
-    exact Fin.succAbove_ne p i (rank_injective u (hc.trans hp.symm))
+    exact fun hc => Fin.succAbove_ne p i (rank_injective u (hc.trans hp.symm))
   have hval : (p.succAbove i).val = if i.val < p.val then i.val else i.val + 1 := by
     split_ifs with hip
     · rw [Fin.succAbove_of_castSucc_lt p i (by simpa [Fin.lt_def] using hip)]; simp
@@ -277,12 +276,10 @@ theorem insPos_removeNth (u : Fin (n + 1) → Fin N) (a : Fin N) (h : a ∈ bad 
       rw [Fin.succAbove_of_castSucc_lt]
       · exact Fin.ext (by simp)
       · rw [Fin.lt_def]; simpa using hqp
-    rw [← hj, Fin.insertNth_apply_succAbove]
-    exact hval
+    rwa [← hj, Fin.insertNth_apply_succAbove]
   have hfixq : IsFixed u q := by
     unfold IsFixed
-    rw [← hu, rank_insertNth_le u' a p q hlt.le (by rw [hu]; exact huq)]
-    exact hq'
+    rwa [← hu, rank_insertNth_le u' a p q hlt.le (by rw [hu]; exact huq)]
   exact absurd (hpmin q hfixq huq) (not_le.2 hlt)
 
 theorem firstFix_insertNth (u' : Fin n → Fin N) (a : Fin N)
@@ -296,8 +293,7 @@ theorem firstFix_insertNth (u' : Fin n → Fin N) (a : Fin N)
   rw [isFixed_insertNth_iff]
   have := rank_insertNth_le u' a (insPos u' a) _ hxp hxa
   unfold IsFixed at hxf
-  rw [this] at hxf
-  exact hxf
+  rwa [this] at hxf
 
 theorem bad_removeNth (u : Fin (n + 1) → Fin N) (p : Fin (n + 1)) (hp : IsFixed u p) :
     (bad u).erase (u p) ⊆ bad (Fin.removeNth p u) := by

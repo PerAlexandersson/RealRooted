@@ -148,8 +148,7 @@ private theorem newtonBasisPolynomial_coeff_sub_one_eq_appell_of_le
         _ = 2 * n.choose 2 := by
           rw [Nat.descFactorial_eq_factorial_mul_choose]
           norm_num
-    have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by
-      exact_mod_cast hchoose
+    have hchooseR : (n : ℝ) * (n - 1 : ℕ) = 2 * (n.choose 2 : ℝ) := by exact_mod_cast hchoose
     rw [mul_comm (↑(n - 1) : ℝ) (↑n : ℝ), hchooseR]
     ring
   · intro k hkbig hksmall
@@ -237,8 +236,7 @@ private theorem risingFactorialTransform_splits_of_nonposRoots
   · have hbasis : risingFactorialPolynomial 0 = fun n => (X : ℝ[X]) ^ n := by
       funext n
       simp [risingFactorialPolynomial]
-    rw [hbasis]
-    rw [basisTransform_X_pow_basis_eq_self]
+    rw [hbasis, basisTransform_X_pow_basis_eq_self]
     exact hp.elim (fun hp0 => by simp [hp0]) fun hp0 => hp0.1
   · rcases eq_or_ne p 0 with rfl | hp0
     · simp
@@ -292,8 +290,7 @@ theorem _root_.RealRooted.NewtonPreservesNonposRooted.of_parametersAffine {c : �
 /-- Preservation on all nonpositive-rooted inputs implies every repeated-root test. -/
 theorem NewtonPreservesNonposRooted.repeatedRootTests {c : ℕ → ℝ}
     (hc : NewtonPreservesNonposRooted c) : NewtonRepeatedRootTests c := by
-  intro n r hr
-  exact hc _ ((isPFPolynomial_X_add_C hr).pow n).hasOnlyNonposRoots
+  exact fun n r hr => hc _ ((isPFPolynomial_X_add_C hr).pow n).hasOnlyNonposRoots
 
 /-- Arithmetic-progression parameters imply every repeated-root test. -/
 theorem NewtonParametersAffine.repeatedRootTests {c : ℕ → ℝ}
@@ -304,9 +301,7 @@ theorem NewtonParametersAffine.repeatedRootTests {c : ℕ → ℝ}
 arithmetic progression. -/
 theorem NewtonRepeatedRootTests.parametersAffine {c : ℕ → ℝ}
     (hc : NewtonRepeatedRootTests c) : NewtonParametersAffine c := by
-  have htestN (N : ℕ) : NewtonRepeatedRootTestsUpTo N c := by
-    intro n _ r hr
-    exact hc n r hr
+  have htestN (N : ℕ) : NewtonRepeatedRootTestsUpTo N c := by exact fun n _ r hr => hc n r hr
   refine ⟨2 * (appellCoefficient (newtonBasisPolynomial c) 2).coeff 1,
     (newton_parameters_affine_data_of_repeatedRootTestsUpTo
       (N := 2) (by norm_num) (htestN 2)).1, ?_⟩
@@ -353,8 +348,7 @@ theorem NewtonPreservesNonposRootedUpTo.repeatedRootTestsUpTo
     NewtonRepeatedRootTestsUpTo N c := by
   intro n hn r hr
   apply hc _ _ ((isPFPolynomial_X_add_C hr).pow n).hasOnlyNonposRoots
-  rw [natDegree_pow, natDegree_X_add_C, mul_one]
-  exact hn
+  rwa [natDegree_pow, natDegree_X_add_C, mul_one]
 
 /-- Through degree `N ≥ 2`, repeated-root tests force the first `N` Newton
 parameters to form a nondecreasing arithmetic progression. -/
@@ -396,8 +390,7 @@ theorem newtonRepeatedRootTestsUpTo_iff_parametersAffineUpTo
     {N : ℕ} (hN : 2 ≤ N) (c : ℕ → ℝ) :
     NewtonRepeatedRootTestsUpTo N c ↔ NewtonParametersAffineUpTo N c := by
   constructor
-  · intro htest
-    exact htest.parametersAffineUpTo hN
+  · exact fun htest => htest.parametersAffineUpTo hN
   · intro haffine
     exact (NewtonPreservesNonposRootedUpTo.of_parametersAffineUpTo haffine).repeatedRootTestsUpTo
 
@@ -407,8 +400,7 @@ theorem newtonPreservesNonposRootedUpTo_iff_parametersAffineUpTo
     {N : ℕ} (hN : 2 ≤ N) (c : ℕ → ℝ) :
     NewtonPreservesNonposRootedUpTo N c ↔ NewtonParametersAffineUpTo N c := by
   constructor
-  · intro hpres
-    exact hpres.repeatedRootTestsUpTo.parametersAffineUpTo hN
+  · exact fun hpres => hpres.repeatedRootTestsUpTo.parametersAffineUpTo hN
   · exact RealRooted.NewtonPreservesNonposRootedUpTo.of_parametersAffineUpTo
 
 /-- Through degree `N ≥ 2`, preservation, repeated-root tests, and affine

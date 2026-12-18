@@ -249,8 +249,7 @@ theorem isGreatest_cap {A V c : ℝ} (hw : ∀ k, 0 ≤ weight A V c k)
     IsGreatest {d : ℕ | IsFinitePFMultiplierSequence d (weight A V c)}
       ⌊4 * A * c / (4 * A * c - V ^ 2)⌋₊ := by
   refine ⟨(isFinitePFMultiplierSequence_iff_le_floor hw hgap _).mpr le_rfl, ?_⟩
-  intro d hd
-  exact (isFinitePFMultiplierSequence_iff_le_floor hw hgap d).mp hd
+  exact fun d hd => (isFinitePFMultiplierSequence_iff_le_floor hw hgap d).mp hd
 
 /-- The threshold cap is attained, and its successor has an explicit failed Jensen test. -/
 theorem greatest_cap {A V c : ℝ} (hw : ∀ k, 0 ≤ weight A V c k)

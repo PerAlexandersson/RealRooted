@@ -55,8 +55,7 @@ private theorem summable_principalPart_odd (n : ℕ) (c : ℂ) :
       principalPart n ((2 * (k : ℂ) + 1) * (Real.pi / (2 * c)))) := by
   simp only [principalPart_odd_eq]
   apply summable_sum
-  intro j _
-  exact (Complex.summable_ofReal.mpr (summable_odd_poles j)).mul_left _
+  exact fun j _ => (Complex.summable_ofReal.mpr (summable_odd_poles j)).mul_left _
 
 /-- The cosecant polynomial is the sum of its principal parts at the odd multiples. -/
 theorem cosecantPolynomial_eval_eq_tsum_principalPart (n : ℕ) (c : ℂ) :

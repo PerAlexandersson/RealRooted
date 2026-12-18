@@ -338,8 +338,7 @@ theorem eval_eq_mul_eval_of_commute (d : ℕ) (q : ℕ → ℝ[X])
     rw [comp_assoc]
     simp
   have hresult := hshift (p.comp (X + C r))
-  rw [heq] at hresult
-  exact hresult
+  rwa [heq] at hresult
 
 /-- Every finite-order polynomial differential operator commuting with `D` has a unique
 scalar part and generalized-diamond kernel. -/
@@ -374,8 +373,7 @@ theorem existsUnique_normalForm_of_commute (d : ℕ) (q : ℕ → ℝ[X])
     · rw [normalForm_X]
       linear_combination hv
   refine ⟨(c, v), heq, ?_⟩
-  intro cv hcv
-  exact normalForm_injective (hcv.symm.trans heq)
+  exact fun cv hcv => normalForm_injective (hcv.symm.trans heq)
 
 /-- The zero-scalar normal form is linear in its kernel. -/
 theorem normalForm_zero_add (u v : ℝ[X]) :
@@ -497,8 +495,7 @@ theorem normalForm_eq_smul_id_iff (c d : ℝ) (v : ℝ[X]) :
     simp [normalForm_apply, betaProduct, derivProduct_zero_left, smul_eq_C_mul]
   rw [← hzero]
   constructor
-  · intro h
-    exact Prod.mk.inj (normalForm_injective h)
+  · exact fun h => Prod.mk.inj (normalForm_injective h)
   · rintro ⟨rfl, rfl⟩
     rfl
 
@@ -523,8 +520,7 @@ theorem commuting_tfae (d : ℕ) (q : ℕ → ℝ[X])
   obtain ⟨⟨c, v⟩, hcv, _⟩ := existsUnique_normalForm_of_commute d q hA
   change Veronese.differentialSum d q = normalForm c v at hcv
   have hv : v ≠ 0 := by
-    intro hz
-    exact hnonscalar ⟨c, hcv.trans ((normalForm_eq_smul_id_iff c c v).mpr ⟨rfl, hz⟩)⟩
+    exact fun hz => hnonscalar ⟨c, hcv.trans ((normalForm_eq_smul_id_iff c c v).mpr ⟨rfl, hz⟩)⟩
   tfae_have 1 → 2 := fun h => h 2
   tfae_have 2 → 3 := fun h => by
     rw [hcv] at h
@@ -598,8 +594,7 @@ theorem normalForm_kernel_eq_brandenE {F : ℝ[X]} {c : ℝ} {v : ℝ[X]}
   refine ⟨hc, ?_⟩
   have hx := congrArg (fun A : Module.End ℝ ℝ[X] => A X) hF
   rw [aeval_apply_X, normalForm_X, ← hc] at hx
-  have hn : (X + 1 : ℝ[X]) ≠ 0 := by
-    simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero
+  have hn : (X + 1 : ℝ[X]) ≠ 0 := by simpa only [C_1] using (monic_X_add_C (1 : ℝ)).ne_zero
   apply mul_left_cancel₀ hn
   linear_combination -hx
 

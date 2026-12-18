@@ -69,9 +69,7 @@ private theorem det_submatrix_whitneyEliminateAt {m n q : ℕ}
     by_cases hi : i = p
     · subst i
       simp [whitneyEliminateAt, M, v, hp, Pi.smul_apply]
-    · have hrow : rows i ≠ s.succ := by
-        intro h
-        exact hi (hrows.injective (h.trans hp.symm))
+    · have hrow : rows i ≠ s.succ := by exact fun h => hi (hrows.injective (h.trans hp.symm))
       simp [whitneyEliminateAt, M, v, Matrix.updateRow_apply, hi, hrow]
   have hreplace : M.updateRow p v =
       A.submatrix (Function.update rows p s.castSucc) cols := by
@@ -278,8 +276,7 @@ private theorem whitney_prior_rows_strictMono {m q : ℕ}
   · intro i hi
     have hir : rows i < rows r.castSucc := hrows hi
     have hprior : rows r.castSucc < s.castSucc := by
-      have hlt : rows r.castSucc < s.succ := by
-        simpa [hp] using hrows r.castSucc_lt_succ
+      have hlt : rows r.castSucc < s.succ := by simpa [hp] using hrows r.castSucc_lt_succ
       have hle : rows r.castSucc ≤ s.castSucc := by
         apply Fin.le_iff_val_le_val.2
         change (rows r.castSucc).val < s.val + 1 at hlt
@@ -522,9 +519,7 @@ theorem IsTotallyNonnegRect.whitneyRestoreFirst_nonneg {m n : ℕ}
       by_cases hi : i = p
       · subst i
         simp [Matrix.whitneyRestoreFirst, M, v, prev, hp]
-      · have hne : rows i ≠ s.succ := by
-          intro h
-          exact hi (hrows.injective (h.trans hp.symm))
+      · have hne : rows i ≠ s.succ := by exact fun h => hi (hrows.injective (h.trans hp.symm))
         simp [Matrix.whitneyRestoreFirst, M, v, prev, hi, hne]
     rw [hsub, Matrix.det_updateRow_add, Matrix.updateRow_eq_self,
       Matrix.det_updateRow_smul]
@@ -539,8 +534,7 @@ theorem IsTotallyNonnegRect.whitneyRestoreFirst_nonneg {m n : ℕ}
         apply Matrix.det_zero_of_row_eq hrp
         funext j
         simp [M, v, Matrix.updateRow_apply, hrp, hr]
-      rw [hzero, mul_zero, add_zero]
-      exact hM
+      rwa [hzero, mul_zero, add_zero]
     · simp only [not_exists] at hprev
       let rows' := Function.update rows p prev
       have hrows' : StrictMono rows' := by
@@ -555,8 +549,7 @@ theorem IsTotallyNonnegRect.whitneyRestoreFirst_nonneg {m n : ℕ}
           exact lt_of_le_of_ne hle (hprev i)
         · intro i hi
           exact lt_trans s.castSucc_lt_succ (by rw [← hp]; exact hrows hi)
-      have hreplace : M.updateRow p v = A.submatrix rows' cols := by
-        rw [updateRow_submatrix]
+      have hreplace : M.updateRow p v = A.submatrix rows' cols := by rw [updateRow_submatrix]
       rw [hreplace]
       exact add_nonneg hM (mul_nonneg hc (hA hrows' hcols))
   · simp only [not_exists] at hu

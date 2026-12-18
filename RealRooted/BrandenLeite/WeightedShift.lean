@@ -107,9 +107,7 @@ theorem weightedLowerShift_pow_apply
             rw [ite_eq_right hik, zero_mul]
         · intro k' _ hk'
           rw [weightedLowerShift_apply]
-          have hne : k'.val ≠ j.val + 1 := by
-            intro heq
-            exact hk' (Fin.ext (heq.trans (by rfl)))
+          have hne : k'.val ≠ j.val + 1 := by exact fun heq => hk' (Fin.ext (heq.trans (by rfl)))
           simp [hne]
         · simp
       · have hjmax : j.val = N := by lia
@@ -219,8 +217,7 @@ theorem weightedGreenKernel_apply
       if j.val ≤ i.val then
         descendingWeightProduct b i.val (i.val - j.val)
       else 0 := by
-  rw [weightedGreenKernel, Matrix.finiteGeomSum]
-  rw [Matrix.sum_apply]
+  rw [weightedGreenKernel, Matrix.finiteGeomSum, Matrix.sum_apply]
   simp_rw [weightedLowerShift_pow_apply]
   by_cases hji : j.val ≤ i.val
   · rw [ite_eq_left hji]
@@ -244,8 +241,7 @@ theorem weightedGreenKernel_apply
     apply Finset.sum_eq_zero
     intro q hq
     rw [ite_eq_right]
-    intro heq
-    exact hji (by lia)
+    exact fun heq => hji (by lia)
 
 /-- The finite Green kernel is lower triangular. -/
 theorem weightedGreenKernel_apply_eq_zero_of_lt
@@ -341,8 +337,7 @@ theorem weightedLowerChipPrefix_apply
         rw [ite_eq_left hs_le, ih (Nat.le_of_lt hkN),
           ih (Nat.le_of_lt hkN)]
         simp only [s, Fin.val_succ, Fin.val_castSucc]
-        rw [ite_eq_right (by lia), ite_eq_left (by lia)]
-        rw [Matrix.one_apply]
+        rw [ite_eq_right (by lia), ite_eq_left (by lia), Matrix.one_apply]
         simpa [s] using (weightedGreenKernel_apply_succ b s j).symm
       · rw [ite_eq_right his, ih (Nat.le_of_lt hkN)]
         by_cases hik : i.val ≤ k

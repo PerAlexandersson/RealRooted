@@ -49,8 +49,7 @@ theorem IsTotallyNonneg.trailing_charpoly_strictInterlaces {N : ℕ}
       RealRooted.principalSubmatrix_charpoly_interlaces S hS 0
   have hInter : RealRooted.Interlaces
       (A.submatrix Fin.succ Fin.succ).charpoly A.charpoly := by
-    rw [← hTchar, ← hTtrailing, ← hSchar, ← hStrailing]
-    exact hInterS
+    rwa [← hTchar, ← hTtrailing, ← hSchar, ← hStrailing]
   have hNoCommon : ∀ x : ℝ, ¬(A.charpoly.IsRoot x ∧
       (A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x) := by
     intro x hroots
@@ -68,8 +67,7 @@ theorem IsTotallyNonneg.trailing_charpoly_strictInterlaces {N : ℕ}
     intro x hx
     have hTrailingNotRoot :
         ¬(A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x := by
-      intro hxTrailing
-      exact hNoCommon x ⟨hx, hxTrailing⟩
+      exact fun hxTrailing => hNoCommon x ⟨hx, hxTrailing⟩
     have hTrailingMult :
         (A.submatrix Fin.succ Fin.succ).charpoly.rootMultiplicity x = 0 :=
       Polynomial.rootMultiplicity_eq_zero hTrailingNotRoot
@@ -80,9 +78,7 @@ theorem IsTotallyNonneg.trailing_charpoly_strictInterlaces {N : ℕ}
       (A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x →
         (A.submatrix Fin.succ Fin.succ).charpoly.rootMultiplicity x = 1 := by
     intro x hx
-    have hFullNotRoot : ¬A.charpoly.IsRoot x := by
-      intro hxFull
-      exact hNoCommon x ⟨hxFull, hx⟩
+    have hFullNotRoot : ¬A.charpoly.IsRoot x := by exact fun hxFull => hNoCommon x ⟨hxFull, hx⟩
     have hFullMult : A.charpoly.rootMultiplicity x = 0 :=
       Polynomial.rootMultiplicity_eq_zero hFullNotRoot
     have hbound := (hStrictInterl.rootMultiplicity_bounds x).1
@@ -116,8 +112,7 @@ theorem IsTotallyNonneg.leading_charpoly_strictInterlaces {N : ℕ}
     Matrix.reindex Fin.revPerm Fin.revPerm A
   have hB : B.IsTotallyNonneg :=
     hA.finRev
-  have hBdet : B.det ≠ 0 := by
-    simpa [B] using hdet
+  have hBdet : B.det ≠ 0 := by simpa [B] using hdet
   have hBsuper : ∀ i : Fin N, 0 < B i.castSucc i.succ := by
     intro i
     simpa [B, Matrix.submatrix, Fin.rev_castSucc, Fin.rev_succ] using hsub i.rev
@@ -125,8 +120,7 @@ theorem IsTotallyNonneg.leading_charpoly_strictInterlaces {N : ℕ}
     intro i
     simpa [B, Matrix.submatrix, Fin.rev_castSucc, Fin.rev_succ] using hsuper i.rev
   have hstrict := hB.trailing_charpoly_strictInterlaces hBdet hBsuper hBsub
-  have hBchar : B.charpoly = A.charpoly := by
-    simpa [B] using Matrix.charpoly_reindex Fin.revPerm A
+  have hBchar : B.charpoly = A.charpoly := by simpa [B] using Matrix.charpoly_reindex Fin.revPerm A
   have hBtail : (B.submatrix Fin.succ Fin.succ).charpoly =
       (A.submatrix Fin.castSucc Fin.castSucc).charpoly := by
     simpa only [B] using Matrix.charpoly_reindex_finRev_submatrix_succ A

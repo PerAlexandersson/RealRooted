@@ -186,8 +186,7 @@ theorem delayedTailSeed_interlacing :
       · intro p hp
         rcases hp with rfl
         exact Interl.refl fun _ ↦ isRealRooted_X.2.C_mul 2
-      · intro p hp
-        exact hp.elim
+      · exact fun p hp => hp.elim
   · intro p hp
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl | rfl

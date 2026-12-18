@@ -54,8 +54,7 @@ private theorem coeff_commonKernel_succ_succ (r k : ℕ) (hr : 1 ≤ r) :
     · have hbound : 2 * (k + 1) = r + 1 := by lia
       have hd : r + 1 - 2 * (k + 1) = 0 := by lia
       have he : r - 1 - 2 * k = 0 := by lia
-      have hrreal : (r : ℝ) = 2 * (k : ℝ) + 1 := by
-        exact_mod_cast (show r = 2 * k + 1 by lia)
+      have hrreal : (r : ℝ) = 2 * (k : ℝ) + 1 := by exact_mod_cast (show r = 2 * k + 1 by lia)
       rw [coeff_commonKernel, ite_eq_left hguard, coeff_commonKernel, ite_eq_right hmid,
         coeff_commonKernel, ite_eq_left hprev, hd, he, Nat.factorial_zero]
       simp only [Nat.factorial_succ]
@@ -80,8 +79,7 @@ theorem commonKernel_add_two (r : ℕ) :
   | succ k =>
       have h := coeff_commonKernel_succ_succ (r + 1) k (by lia)
       simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at h
-      rw [mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul]
-      exact h
+      rwa [mul_assoc, coeff_add, coeff_C_mul, coeff_X_mul]
 
 /-- The derivative identity `h_r = h_{r+1} - 2 / (r + 1) * x h_{r+1}'` of the common kernel
 (Zhang, SSRN 7510941). -/

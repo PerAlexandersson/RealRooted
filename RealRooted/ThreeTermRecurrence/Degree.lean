@@ -225,8 +225,7 @@ private theorem ratio_invariant {α β : ℕ → ℝ} (hρ : 0 < ρ) (hβ : ∀ 
   have hy : 0 < y := lt_of_lt_of_le (mul_pos hρ h.1) h.2
   refine ⟨hy, ?_⟩
   -- `ρ (α y + β x) ≥ (ρ α + β) y ≥ ρ² y`, using `β x ≥ β y / ρ`
-  have h1 : β n * y ≤ ρ * (β n * x) := by
-    nlinarith [mul_le_mul_of_nonpos_left h.2 (hβ n)]
+  have h1 : β n * y ≤ ρ * (β n * x) := by nlinarith [mul_le_mul_of_nonpos_left h.2 (hβ n)]
   have h2 : ρ * (ρ * y) ≤ ρ * (α n * y + β n * x) := by
     nlinarith [mul_le_mul_of_nonneg_right (hαβ n) hy.le]
   exact le_of_mul_le_mul_left h2 hρ
@@ -385,8 +384,7 @@ theorem threeTermHalf_step (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n * P 
   rw [hrec n]
   refine ⟨natDegree_add_le_of_degree_le ?_ ?_, ?_⟩
   · refine (natDegree_mul_le_of_le (ha n) h1).trans ?_
-    rw [zero_add]
-    exact hmono
+    rwa [zero_add]
   · rw [e0]; exact natDegree_mul_le_of_le (hb n) h0
   · rw [coeff_add, hcoeffA, e0, coeff_mul_add_of_natDegree_le (hb n) h0]
 
@@ -493,9 +491,7 @@ theorem twoStepProduct_leadingCoeff_pos_of_ne_zero {P : ℕ → ℝ[X]} {q : ℝ
   | zero => exact h0 hn
   | one => exact h1 hn
   | more n ih _ =>
-    have hp : P n ≠ 0 := by
-      intro hz
-      exact hn (by rw [hrec, hz, mul_zero])
+    have hp : P n ≠ 0 := by exact fun hz => hn (by rw [hrec, hz, mul_zero])
     simpa only [hrec, leadingCoeff_mul] using mul_pos hq (ih hp)
 
 /-- The degrees of a two-step product `P (n + 2) = q * P n`: the row `P n` is

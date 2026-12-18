@@ -222,16 +222,13 @@ theorem card_filter_lt_add_card_filter_Ioo_eq_card_filter_lt_of_not_mem
     apply Multiset.filter_congr
     intro r hr
     constructor
-    · intro h
-      exact lt_of_le_of_ne h.1 fun h_eq => ha (by simpa [h_eq] using hr)
-    · intro h
-      exact ⟨le_of_lt h, lt_of_lt_of_le h hab⟩
+    · exact fun h => lt_of_le_of_ne h.1 fun h_eq => ha (by simpa [h_eq] using hr)
+    · exact fun h => ⟨le_of_lt h, lt_of_lt_of_le h hab⟩
   have hgt_eq :
       (s.filter (· < b)).filter (a < ·) =
         s.filter (fun r => a < r ∧ r < b) := by
     simp [Multiset.filter_filter]
-  rw [hle_lt, hgt_eq] at hpart
-  exact hpart
+  rwa [hle_lt, hgt_eq] at hpart
 
 /-- A multiset is exactly partitioned by the strict lower tail at the first
 node, the open gaps between adjacent nodes, and the strict upper tail at the
@@ -383,10 +380,8 @@ theorem card_roots_filter_gt_sub_eq_one_add_of_left_unique_simple_root_Ioc
         (g.roots.filter (b < ·)).card) := by
   refine card_roots_filter_gt_sub_eq_one_add_of_left_simple_root_Ioc
     hf hac hcb hcount ?_ ?_
-  · intro z haz hzb hzc hfz
-    exact hzc (hunique z haz hzb (Or.inl hfz))
-  · intro z haz hzb hgz
-    exact hg_not ((hunique z haz hzb (Or.inr hgz)) ▸ hgz)
+  · exact fun z haz hzb hzc hfz => hzc (hunique z haz hzb (Or.inl hfz))
+  · exact fun z haz hzb hgz => hg_not ((hunique z haz hzb (Or.inr hgz)) ▸ hgz)
 
 /-- If the unique combined root in `(a, b]` is a simple root of the right
 polynomial, then the strict-upper count difference decreases by one across the
@@ -403,10 +398,8 @@ theorem card_roots_filter_gt_sub_eq_neg_one_add_of_right_unique_simple_root_Ioc
         (g.roots.filter (b < ·)).card) := by
   refine card_roots_filter_gt_sub_eq_neg_one_add_of_right_simple_root_Ioc
     hg hac hcb hcount ?_ ?_
-  · intro z haz hzb hfz
-    exact hf_not ((hunique z haz hzb (Or.inl hfz)) ▸ hfz)
-  · intro z haz hzb hzc hgz
-    exact hzc (hunique z haz hzb (Or.inr hgz))
+  · exact fun z haz hzb hfz => hf_not ((hunique z haz hzb (Or.inl hfz)) ▸ hfz)
+  · exact fun z haz hzb hzc hgz => hzc (hunique z haz hzb (Or.inr hgz))
 
 /-- A least combined root above `a`, together with a root-free half-open gap
 `(c, b]`, is the unique combined root in `(a, b]`. -/
@@ -656,10 +649,8 @@ theorem even_card_roots_filter_Ioo_of_eval_mul_pos
   let A := (p.roots.filter (a < ·)).card
   let B := (p.roots.filter (b < ·)).card
   let I := (p.roots.filter (fun r => a < r ∧ r < b)).card
-  have hpa : ¬ p.IsRoot a := by
-    simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').1
-  have hpb : ¬ p.IsRoot b := by
-    simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').2
+  have hpa : ¬ p.IsRoot a := by simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').1
+  have hpb : ¬ p.IsRoot b := by simpa [Polynomial.IsRoot.def] using (mul_ne_zero_iff.mp hprod.ne').2
   have hnorm := eval_mul_eval_mul_leadingCoeff_sq_negOnePow_pos hp_ne hp hpa hpb
   have hlc_sq : 0 < p.leadingCoeff * p.leadingCoeff :=
     mul_self_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hp_ne)
@@ -667,8 +658,7 @@ theorem even_card_roots_filter_Ioo_of_eval_mul_pos
     by_contra hnot
     rw [(Nat.not_even_iff_odd.mp hnot).neg_one_pow] at hnorm
     nlinarith
-  have hb_not_mem : b ∉ p.roots := by
-    simpa [Polynomial.mem_roots hp_ne] using hpb
+  have hb_not_mem : b ∉ p.roots := by simpa [Polynomial.mem_roots hp_ne] using hpb
   have hsplit : I + B = A := by
     simpa [I, B, A] using
       card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
@@ -691,8 +681,7 @@ theorem eval_mul_eval_pos_of_even_card_roots_filter_Ioo
   have hnorm := eval_mul_eval_mul_leadingCoeff_sq_negOnePow_pos hp_ne hp ha hb
   have hlc_sq : 0 < p.leadingCoeff * p.leadingCoeff :=
     mul_self_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hp_ne)
-  have hb_not_mem : b ∉ p.roots := by
-    simpa [Polynomial.mem_roots hp_ne] using hb
+  have hb_not_mem : b ∉ p.roots := by simpa [Polynomial.mem_roots hp_ne] using hb
   have hsplit : I + B = A := by
     simpa [I, B, A] using
       card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
@@ -713,12 +702,8 @@ theorem eval_mul_eval_neg_of_odd_card_roots_filter_Ioo
     (hodd : Odd (p.roots.filter (fun r => a < r ∧ r < b)).card)
     (ha : ¬ p.IsRoot a) (hb : ¬ p.IsRoot b) :
     p.eval a * p.eval b < 0 := by
-  have hpa : p.eval a ≠ 0 := by
-    intro h
-    exact ha (by simpa [Polynomial.IsRoot.def] using h)
-  have hpb : p.eval b ≠ 0 := by
-    intro h
-    exact hb (by simpa [Polynomial.IsRoot.def] using h)
+  have hpa : p.eval a ≠ 0 := by exact fun h => ha (by simpa [Polynomial.IsRoot.def] using h)
+  have hpb : p.eval b ≠ 0 := by exact fun h => hb (by simpa [Polynomial.IsRoot.def] using h)
   have hprod_ne : p.eval a * p.eval b ≠ 0 := mul_ne_zero hpa hpb
   have hnot_pos : ¬ 0 < p.eval a * p.eval b := by
     intro hpos

@@ -253,8 +253,7 @@ private theorem exists_hasDerivAt_isRoot_add_C_mul {P Q : ℝ[X]} {ρ : ℝ}
   let branch : ℝ → ℝ := hcont.implicitFunction (by simp) hAinv
   have hbase : branch 0 = ρ :=
     hcont.implicitFunction_apply_self (by simp) hAinv
-  have hFzero : F (0, ρ) = 0 := by
-    simpa only [F, zero_mul, add_zero, IsRoot.def] using hroot
+  have hFzero : F (0, ρ) = 0 := by simpa only [F, zero_mul, add_zero, IsRoot.def] using hroot
   have hbranch : ∀ᶠ s in 𝓝 0, F (s, branch s) = 0 := by
     have heq := hcont.eventually_apply_implicitFunction (by simp) hAinv
     filter_upwards [heq] with s hs
@@ -298,8 +297,7 @@ theorem exists_hasDerivAt_gammaOperator_parameter_shift
       (gammaOperatorNumerator d a (finRootPolynomial r)).derivative.eval ρ < 0 := by
     have hdiv := div_pos hpos (mul_self_pos.mpr hder)
     rw [mul_div_mul_right _ _ hder] at hdiv
-    rw [neg_div, neg_lt_zero]
-    exact hdiv
+    rwa [neg_div, neg_lt_zero]
   refine ⟨branch, hbranch, hneg, hbase, ?_⟩
   filter_upwards [hroots] with s hs
   rw [gammaOperator, IsRoot.def, eval_mul, gammaOperatorNumerator_add_left]

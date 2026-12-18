@@ -51,8 +51,7 @@ theorem iteratedDeriv_two_sin_zpow (m : ℤ) {z : ℂ} (hz : sin z ≠ 0) :
     rw [← zpow_natCast, ← zpow_add₀ hz]
     congr 1
     ring
-  have hcos : cos z ^ 2 = 1 - sin z ^ 2 := by
-    linear_combination sin_sq_add_cos_sq z
+  have hcos : cos z ^ 2 = 1 - sin z ^ 2 := by linear_combination sin_sq_add_cos_sq z
   rw [show (2 : ℕ) = 1 + 1 by rfl, iteratedDeriv_succ, iteratedDeriv_one,
     hevent.deriv_eq, hsecond]
   push_cast

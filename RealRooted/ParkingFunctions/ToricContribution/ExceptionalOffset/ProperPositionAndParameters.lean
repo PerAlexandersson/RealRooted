@@ -89,8 +89,7 @@ theorem exceptionalEulerInverse_roots_pos
   have hdegree : R.natDegree = m := by
     dsimp only [R]
     exact natDegree_exceptionalEulerInverse m ε hγpos
-  have hcardRoots : R.roots.card = m := by
-    rw [Polynomial.splits_iff_card_roots.mp hsplit, hdegree]
+  have hcardRoots : R.roots.card = m := by rw [Polynomial.splits_iff_card_roots.mp hsplit, hdegree]
   have hOne : R.eval 1 ≠ 0 := by
     have hsign :=
       negOnePow_mul_exceptionalEulerInverse_eval_one_pos
@@ -150,16 +149,14 @@ theorem exceptionalEulerInverse_roots_pos
         ↓reduceIte, zero_add]
     apply le_antisymm
     · exact Multiset.card_le_card (Multiset.filter_le _ _)
-    · rw [htailCard, ← hfilterEq]
-      exact hcardInterior
+    · rwa [htailCard, ← hfilterEq]
   have htailAll : ∀ x ∈ tail, 0 < x ∧ x < 1 :=
     Multiset.filter_eq_self.mp
       (Multiset.eq_of_le_of_card_le
         (Multiset.filter_le _ _) hfilterTail.ge)
   have htailProd : 0 < tail.prod := by
     apply Multiset.prod_pos
-    intro x hx
-    exact (htailAll x hx).1
+    exact fun x hx => (htailAll x hx).1
   rw [← hcons, Multiset.prod_cons] at hprod
   nlinarith
 
@@ -661,8 +658,7 @@ private theorem exceptionalEulerInverse_lower_allComboRealRooted
           (natDegree_exceptionalEulerInverse_le m ε A))
         ((Polynomial.natDegree_C_mul_le b _).trans
           (natDegree_exceptionalEulerInverse_le m ε γ)))
-  have hQdegree : Q.natDegree = m - 1 ∨ Q.natDegree = m := by
-    lia
+  have hQdegree : Q.natDegree = m - 1 ∨ Q.natDegree = m := by lia
   obtain ⟨γn, hγnLower, hγnUpper, hγnTendsto⟩ :=
     exists_strictly_between_tendsto_lower hγ
   let R : ℕ → ℝ[X] := fun n => exceptionalEulerInverse m ε (γn n)
@@ -677,8 +673,7 @@ private theorem exceptionalEulerInverse_lower_allComboRealRooted
       m ε hm (hγnPos n) hγpos (hγnUpper n).ne
   have hRcoeff : ∀ k, Filter.Tendsto (fun n => (R n).coeff k)
       Filter.atTop (nhds (L.coeff k)) := by
-    intro k
-    exact tendsto_exceptionalEulerInverse_coeff m ε hγnTendsto hA k
+    exact fun k => tendsto_exceptionalEulerInverse_coeff m ε hγnTendsto hA k
   obtain ⟨an, bn, hQnTop, hQnPrev, hQnCoeffTendsto⟩ :=
     exists_cramer_approximants hdetLimit hdetn (by rfl) hRcoeff
   let Qn : ℕ → ℝ[X] := fun n => C (an n) * R n + C (bn n) * U

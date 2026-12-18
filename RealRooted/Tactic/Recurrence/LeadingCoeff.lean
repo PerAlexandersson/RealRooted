@@ -184,9 +184,7 @@ def algebraRowLeadingCoeff (positive : Bool := true) : TacticM Cert := withMainC
     let parent ← certTerm p.getAppArgs.back!
     let nonzeroDerivative ← `(tactic| (
       have hd : ($parent : ℝ[X]).derivative ≠ 0 := by assumption
-      have hp : ($parent : ℝ[X]) ≠ 0 := by
-        intro h
-        exact hd (by simp [h])
+      have hp : ($parent : ℝ[X]) ≠ 0 := by exact fun h => hd (by simp [h])
       exact RealRooted.HasPosLeadingCoeff.derivative
         (by rr_row_leadingCoeff_pos) (Polynomial.derivative_ne_zero.mp hd)))
     if ← rowSucceeds (evalTactic nonzeroDerivative) then

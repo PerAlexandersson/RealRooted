@@ -30,8 +30,7 @@ theorem map_weightedSum {fs : List ℝ[X]} (hfs : FamilyCompatible fs)
     intro outer
     induction outer with
     | nil =>
-        intro _ _
-        exact ⟨[], rfl, by simp, by simp⟩
+        exact fun _ _ => ⟨[], rfl, by simp, by simp⟩
     | cons head tail ih =>
         rcases head with ⟨a, p⟩
         intro hblocks hweights

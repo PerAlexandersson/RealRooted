@@ -172,8 +172,7 @@ private lemma negativeSimple_shape_of_strictInterl
   have hrs_drop_neg : ∀ r ∈ rs.dropLast, r < 0 :=
     listInterlaces_dropLast_lt_zero_of_forall_lt_zero hint hss_neg
   let ρ : ℝ := rs.getLast hrs_ne
-  have hρ_mem : ρ ∈ rs := by
-    exact List.getLast_mem hrs_ne
+  have hρ_mem : ρ ∈ rs := List.getLast_mem hrs_ne
   have hρ_root : p.IsRoot ρ := by
     apply (mem_roots hp_ne).mp
     rw [← hrs_eq]
@@ -212,9 +211,7 @@ private lemma negativeSimple_shape_of_strictInterl
         rw [Polynomial.IsRoot.def] at hs_q ⊢
         rw [← hfactor, eval_mul]
         simp [hs_q]
-      have hs_ne : s ≠ ρ := by
-        intro hEq
-        exact hq_not_root (by simpa [hEq] using hs_q)
+      have hs_ne : s ≠ ρ := by exact fun hEq => hq_not_root (by simpa [hEq] using hs_q)
       have hs_mem : s ∈ rs := by
         have hs_mem' : s ∈ p.roots := (mem_roots hp_ne).mpr hs_p
         rw [← hrs_eq] at hs_mem'
@@ -242,108 +239,32 @@ theorem hasNegativeSimplePencilShapes_of_strictInterl
     (hcop : ∀ r, ¬ (f.IsRoot r ∧ g.IsRoot r))
     (hf : IsNegativeSimple f) (hg : IsNegativeSimple g) :
     HasNegativeSimplePencilShapes f g := by
-  have hall : AllComboRealRooted f g := allComboRealRooted_of_strictInterl hfg
+  have hall := allComboRealRooted_of_strictInterl hfg
   intro α β hp
   by_cases hβ : β = 0
-  · have hα : α ≠ 0 := by
-      intro hα
-      simp [hα, hβ] at hp
-    refine ⟨α, f, hα, hf, Or.inl ?_⟩
-    simp [hβ]
-  · let P : ℝ[X] := C α * f + C β * g
-    let P₀ : ℝ[X] := C β⁻¹ * P
-    have hP : P ≠ 0 ∧ P.Splits := by simpa [P] using hp
-    have hP₀ : P₀ ≠ 0 ∧ P₀.Splits := by
-      dsimp [P₀]
-      exact isRealRooted_C_mul hP.1 hP.2 (inv_ne_zero hβ)
-    have hP₀_eq : P₀ = C (β⁻¹ * α) * f + C 1 * g := by
-      dsimp [P₀, P]
-      calc
-        C β⁻¹ * (C α * f + C β * g) =
-            (C β⁻¹ * C α) * f + (C β⁻¹ * C β) * g := by ring
-        _ = C (β⁻¹ * α) * f + C 1 * g := by
-          rw [← C_mul, ← C_mul, inv_mul_cancel₀ hβ]
-    have hall₀ : AllComboRealRooted f P₀ := by
-      apply hall.linear_recombination (f := f) (g := g)
-        (p := f) (q := P₀)
-        (a := 1) (b := 0) (c := β⁻¹ * α) (d := 1)
-      · simp
-      · exact hP₀_eq
-    have hno₀ : ∀ r, ¬ (f.IsRoot r ∧ P₀.IsRoot r) := by
-      intro r hr
-      have hfr : f.IsRoot r := hr.1
-      have hP₀r : P₀.IsRoot r := hr.2
-      have hPr : P.IsRoot r := by
-        rw [Polynomial.IsRoot.def] at hP₀r ⊢
-        dsimp [P₀] at hP₀r
-        rw [eval_mul] at hP₀r
-        exact (mul_eq_zero.mp hP₀r).resolve_left (by simp [hβ])
-      have hgr : g.IsRoot r := by
-        rw [Polynomial.IsRoot.def] at hfr hPr ⊢
-        dsimp [P] at hPr
-        rw [eval_add, eval_mul, eval_mul] at hPr
-        have hPr' : β = 0 ∨ g.eval r = 0 := by
-          simpa [hfr] using hPr
-        rcases hPr' with hβ0 | hgr
-        · exact (hβ hβ0).elim
-        · exact hgr
-      exact hcop r ⟨hfr, hgr⟩
-    have hdeg_lt : (C α * f).natDegree < g.natDegree := by
-      exact (natDegree_C_mul_le α f).trans_lt (by lia)
-    have hPdeg : P.natDegree = g.natDegree := by
-      dsimp [P]
-      have hβdeg : (C β * g).natDegree = g.natDegree :=
-        Polynomial.natDegree_C_mul hβ
-      have hlt : (C α * f).natDegree < (C β * g).natDegree := by
-        rw [hβdeg]
-        exact hdeg_lt
-      have h := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
-      rw [hβdeg] at h
-      exact h
-    have hdegP₀ : P₀.natDegree = f.natDegree + 1 := by
-      dsimp [P₀]
-      rw [Polynomial.natDegree_C_mul (inv_ne_zero hβ), hPdeg, hdeg]
-    have hP₀_strict_or : StrictInterl f P₀ ∨ StrictInterl P₀ f :=
-      strictInterl_of_allComboRealRooted hf.1 hf.2.1 hP₀.1 hP₀.2 hall₀
-        (Or.inl hdegP₀.symm)
-    have hP₀_strict : StrictInterl f P₀ :=
-      StrictInterl.forward_of_orientation_of_succDegree hdegP₀ hP₀_strict_or
-    have hP₀_simple : HasSimpleRoots P₀ :=
-      (hP₀_strict.hasSimpleRoots_of_no_common_root hno₀).2
-    have hP₀_pos : HasPosLeadingCoeff P₀ := by
-      have hlead : P.leadingCoeff = β * g.leadingCoeff := by
-        dsimp [P]
-        rw [Polynomial.leadingCoeff_add_C_mul_of_natDegree_lt (by simp [hβ]) hdeg_lt]
-      dsimp [P₀]
-      rw [HasPosLeadingCoeff,
-        Polynomial.leadingCoeff_C_mul_of_isUnit (isUnit_iff_ne_zero.mpr (inv_ne_zero hβ)),
-        hlead]
-      rw [← mul_assoc, inv_mul_cancel₀ hβ, one_mul]
-      exact hg.2.2.2.1
-    obtain ⟨c, q, hc, hq, hform⟩ :=
-      negativeSimple_shape_of_strictInterl hf hP₀.1 hP₀.2 hP₀_simple hP₀_pos
-        hP₀_strict hdegP₀
-    have hP_eq : P = C β * P₀ := by
-      dsimp [P₀]
-      calc
-        P = C 1 * P := by simp
-        _ = C (β * β⁻¹) * P := by rw [mul_inv_cancel₀ hβ]
-        _ = C β * (C β⁻¹ * P) := by rw [C_mul]; ring
-    rcases hform with hform | ⟨ρ, hform⟩
-    · refine ⟨β * c, q, mul_ne_zero hβ hc, hq, Or.inl ?_⟩
-      have hshapeP : P = C (β * c) * q := by
-        calc
-          P = C β * P₀ := hP_eq
-          _ = C β * (C c * q) := by rw [hform]
-          _ = C (β * c) * q := by rw [← mul_assoc, C_mul]
-      simpa [P] using hshapeP
-    · refine ⟨β * c, q, mul_ne_zero hβ hc, hq, Or.inr ⟨ρ, ?_⟩⟩
-      have hshapeP : P = C (β * c) * ((X - C ρ) * q) := by
-        calc
-          P = C β * P₀ := hP_eq
-          _ = C β * (C c * ((X - C ρ) * q)) := by rw [hform]
-          _ = C (β * c) * ((X - C ρ) * q) := by rw [← mul_assoc, C_mul]
-      simpa [P] using hshapeP
+  · exact ⟨α, f, fun hα => by simp [hα, hβ] at hp, hf, .inl (by simp [hβ])⟩
+  set P₀ := C (β⁻¹ * α) * f + g with hP₀
+  have hP : C α * f + C β * g = C β * P₀ := by
+    rw [hP₀, mul_add, ← mul_assoc, ← C_mul, mul_inv_cancel_left₀ hβ]
+  have hlt : (C (β⁻¹ * α) * f).natDegree < g.natDegree :=
+    (natDegree_C_mul_le _ f).trans_lt (by lia)
+  have hdeg₀ : P₀.natDegree = f.natDegree + 1 := by
+    rw [hP₀, natDegree_add_eq_right_of_natDegree_lt hlt, hdeg]
+  have hP₀ne : P₀ ≠ 0 := fun h => hp.1 (by rw [hP, h, mul_zero])
+  have hsplit : P₀.Splits := by simpa [hP₀] using hall (β⁻¹ * α) 1
+  have hstr : StrictInterl f P₀ := .forward_of_orientation_of_succDegree hdeg₀ <|
+    strictInterl_of_allComboRealRooted hf.1 hf.2.1 hP₀ne hsplit
+      (hall.linear_recombination (a := 1) (b := 0) (c := β⁻¹ * α) (d := 1) (by simp)
+        (by simp [hP₀])) (.inl hdeg₀.symm)
+  have hno (r : ℝ) (hr : f.IsRoot r ∧ P₀.IsRoot r) : False :=
+    hcop r ⟨hr.1, by simpa [hP₀, hr.1.eq_zero] using hr.2⟩
+  obtain ⟨c, q, hc, hq, hform⟩ := negativeSimple_shape_of_strictInterl hf hP₀ne hsplit
+    (hstr.hasSimpleRoots_of_no_common_root hno).2 (by
+      rw [HasPosLeadingCoeff, hP₀, leadingCoeff_add_of_degree_lt (degree_lt_degree hlt)]
+      exact hg.2.2.2.1) hstr hdeg₀
+  refine ⟨β * c, q, mul_ne_zero hβ hc, hq, ?_⟩
+  simp only [hP, C_mul, mul_assoc]
+  exact hform.imp (congrArg _) fun ⟨ρ, h⟩ => ⟨ρ, congrArg _ h⟩
 
 
 /-- A linear map satisfying H1--H2 preserves the oriented successor-degree
@@ -386,14 +307,12 @@ theorem strictInterl_map_of_negative_simple_pencil
       (C α * f + C β * g ≠ 0 ∧ (C α * f + C β * g).Splits) →
         T (C α * f + C β * g) = 0 ∨
           (T (C α * f + C β * g)).Splits := by
-    intro α β hp
-    exact Or.inr (hmapSimple α β hp).2.1
+    exact fun α β hp => Or.inr (hmapSimple α β hp).2.1
   have hallT : AllComboRealRooted (T f) (T g) :=
     allComboRealRooted_map_of_pencil hall hmap
   have hTf := hT₁ hf
   have hTg := hT₁ hg
-  have hdegT : (T f).natDegree + 1 = (T g).natDegree := by
-    rw [hTf.2, hTg.2, hdeg]
+  have hdegT : (T f).natDegree + 1 = (T g).natDegree := by rw [hTf.2, hTg.2, hdeg]
   have hor : StrictInterl (T f) (T g) ∨ StrictInterl (T g) (T f) :=
     strictInterl_of_allComboRealRooted hTf.1.1 hTf.1.2.1 hTg.1.1 hTg.1.2.1
       hallT (Or.inl hdegT)
@@ -412,27 +331,22 @@ theorem strictInterl_map_of_negative_simple_pencil
       ring
     have hsource_ne : C t * f + g ≠ 0 := by
       intro hzero
-      have hlt : (C t * f).natDegree < g.natDegree := by
-        exact (natDegree_C_mul_le t f).trans_lt (by lia)
+      have hlt : (C t * f).natDegree < g.natDegree := (natDegree_C_mul_le t f).trans_lt (by lia)
       have hdegsource := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
       rw [hzero] at hdegsource
       have hgdeg : 0 < g.natDegree := by lia
-      have hdegsource' : (0 : ℕ) = g.natDegree := by
-        simpa using hdegsource
+      have hdegsource' : (0 : ℕ) = g.natDegree := by simpa using hdegsource
       lia
-    have hsource_splits : (C t * f + g).Splits := by
-      simpa using hall t 1
+    have hsource_splits : (C t * f + g).Splits := by simpa using hall t 1
     have hsimple_source := hmapSimple t 1
       ⟨by simpa using hsource_ne, by simpa using hsource_splits⟩
-    have himage : T (C t * f + g) = C t * T f + T g := by
-      rw [T.map_add, map_C_mul]
+    have himage : T (C t * f + g) = C t * T f + T g := by rw [T.map_add, map_C_mul]
     have hsimple_image : HasSimpleRoots (C t * T f + T g) := by
       rw [← himage]
       simpa using hsimple_source.2.2
     have hroot : (T g + C t * T f).IsRoot s := by
       have hTf_root : (T f).eval s = 0 := hs.1
-      have hTg_root : (T g).eval s = 0 := by
-        simpa [Polynomial.IsRoot.def] using hs.2
+      have hTg_root : (T g).eval s = 0 := by simpa [Polynomial.IsRoot.def] using hs.2
       rw [Polynomial.IsRoot.def]
       simp [hTf_root, hTg_root]
     have hsimple_image' : HasSimpleRoots (T g + C t * T f) := by
@@ -469,8 +383,7 @@ theorem strictInterl_iterate_of_negative_simple
         refine ⟨ih.2.1, ?_, ?_⟩
         · simpa [hrec (n + 1)] using (hT₁ ih.2.1).1
         · simpa [hrec n, hrec (n + 1)] using hstep
-  intro n
-  exact (hmain n).2.2
+  exact fun n => (hmain n).2.2
 
 /-- Multiplication by `X + 1` does not satisfy H1: it creates a double root. -/
 example :
@@ -487,8 +400,7 @@ example :
       norm_num
   have hsimple := (hT hq).1.2.2.1
   change HasSimpleRoots ((X + C 1) * (X + C 1)) at hsimple
-  have hroot : ((X + C 1) * (X + C 1) : ℝ[X]).IsRoot (-1) := by
-    simp [Polynomial.IsRoot.def]
+  have hroot : ((X + C 1) * (X + C 1) : ℝ[X]).IsRoot (-1) := by simp [Polynomial.IsRoot.def]
   have hder : ((X + C 1) * (X + C 1) : ℝ[X]).derivative.eval (-1) = 0 := by
     simp [Polynomial.derivative_mul]
   exact hsimple.eval_derivative_ne_zero hroot hder

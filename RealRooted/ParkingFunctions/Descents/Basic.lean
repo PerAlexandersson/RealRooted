@@ -112,13 +112,9 @@ theorem descentSet_snoc {n : ℕ} {α : Type*} [LT α]
   ext j
   refine Fin.lastCases ?_ (fun i => ?_) j
   · simp only [mem_descentSet_snoc_last_iff]
-    by_cases h : x < w (Fin.last n)
-    · simp [h]
-    · simp [h]
+    by_cases h : x < w (Fin.last n) <;> simp [h]
   · simp only [mem_descentSet_snoc_castSucc_iff]
-    by_cases h : x < w (Fin.last n)
-    · simp [h]
-    · simp [h]
+    by_cases h : x < w (Fin.last n) <;> simp [h]
 
 /-- The descent set of a finite word, including the empty word. -/
 def wordDescentSet {α : Type*} [LT α]

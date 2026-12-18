@@ -201,100 +201,53 @@ theorem strictInterl_schurSzegoComp_of_roots_neg {n : ℕ} {f g Q : ℝ[X]} (hn 
     (hneg : ∀ b ∈ Q.roots, b < 0) :
     StrictInterl (schurSzegoComp n f Q) (schurSzegoComp n g Q) ∧
       ∀ r, (schurSzegoComp n f Q).IsRoot r → ¬ (schurSzegoComp n g Q).IsRoot r := by
-  set a := schurSzegoComp n f Q with ha
-  set b := schurSzegoComp n g Q with hb
   have hsimple := hfg.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.1 hr.2
-  have hane : a ≠ 0 := schurSzegoComp_ne_zero_of_roots_neg hf hfg.1.1 hQ hQs hQpos hneg
-  have hbne : b ≠ 0 := schurSzegoComp_ne_zero_of_roots_neg hg hfg.2.1.1 hQ hQs hQpos hneg
-  have hasplit : a.Splits := splits_schurSzegoComp_of_roots_neg hf hfg.1.2 hQ.le hQs hneg
-  have hbsplit : b.Splits := splits_schurSzegoComp_of_roots_neg hg hfg.2.1.2 hQ.le hQs hneg
-  have hasimple : HasSimpleRoots a :=
-    hasSimpleRoots_schurSzegoComp_of_roots_neg hf hfg.1.2 hsimple.1 hQ hQs hQpos hneg
-  have hbsimple : HasSimpleRoots b :=
-    hasSimpleRoots_schurSzegoComp_of_roots_neg hg hfg.2.1.2 hsimple.2 hQ hQs hQpos hneg
-  have hapos : HasPosLeadingCoeff a :=
-    hasPosLeadingCoeff_schurSzegoComp_of_roots_neg hf hfpos hQ hQs hQpos hneg
-  have hbpos : HasPosLeadingCoeff b :=
-    hasPosLeadingCoeff_schurSzegoComp_of_roots_neg hg hgpos hQ hQs hQpos hneg
-  have hadegree : a.natDegree = f.natDegree :=
-    natDegree_schurSzegoComp_of_roots_neg hf hQ hQs hQpos hneg
-  have hbdegree : b.natDegree = g.natDegree :=
-    natDegree_schurSzegoComp_of_roots_neg hg hQ hQs hQpos hneg
+  have hadeg := natDegree_schurSzegoComp_of_roots_neg hf hQ hQs hQpos hneg
+  have hbdeg := natDegree_schurSzegoComp_of_roots_neg hg hQ hQs hQpos hneg
+  have hane := schurSzegoComp_ne_zero_of_roots_neg hf hfg.1.1 hQ hQs hQpos hneg
   have hall := allComboRealRooted_of_strictInterl hfg
-  have hcomboDegree (α β : ℝ) : (C α * f + C β * g).natDegree ≤ n :=
+  have hdeg (α β : ℝ) : (C α * f + C β * g).natDegree ≤ n :=
     (natDegree_add_le _ _).trans
       (max_le ((natDegree_C_mul_le ..).trans hf) ((natDegree_C_mul_le ..).trans hg))
-  have houtall : AllComboRealRooted a b := fun α β => by
-    have hs := splits_schurSzegoComp_of_roots_neg (hcomboDegree α β) (hall α β) hQ.le hQs hneg
-    rwa [schurSzegoComp_C_mul_add_left] at hs
-  have hdeg : a.natDegree + 1 = b.natDegree ∨ a.natDegree = b.natDegree := by
-    rw [hadegree, hbdegree]
-    rcases hfg.natDegree_eq_or_eq_succ with hsame | hsucc
-    · exact Or.inr hsame.symm
-    · exact Or.inl hsucc.symm
-  have hweakOr := strictInterl_of_allComboRealRooted hane hasplit hbne hbsplit houtall hdeg
-  have roots_eq_zero {p : ℝ[X]} (hsplit : p.Splits) (hdegree : p.natDegree = 0) :
-      p.roots = 0 := by
-    exact Multiset.card_eq_zero.mp (hsplit.natDegree_eq_card_roots.symm ▸ hdegree)
-  -- If `f` is constant, then `a` has no roots.
-  have hno_of_f_const : f.natDegree = 0 → ∀ r, ¬ (a.IsRoot r ∧ b.IsRoot r) := by
-    intro hfzero r hr
-    have haroots := roots_eq_zero hasplit (hadegree.trans hfzero)
-    have := (mem_roots hane).mpr hr.1
-    simp [haroots] at this
-  by_cases hgzero : g.natDegree = 0
-  · have hfzero : f.natDegree = 0 := by
-      have := hfg.natDegree_le
-      lia
-    have haroots := roots_eq_zero hasplit (hadegree.trans hfzero)
-    have hbroots := roots_eq_zero hbsplit (hbdegree.trans hgzero)
-    refine ⟨?_, fun r hr hbr => hno_of_f_const hfzero r ⟨hr, hbr⟩⟩
-    rcases hweakOr with hab | hba
-    · exact hab
-    · exact hba.of_reverse_of_roots_sum_le (by lia) (by simp [haroots, hbroots])
-  have hW (t : ℝ) :=
-    wronskian_eval_pos_of_strictInterl hfpos hgpos hfg hno hgzero t
-  have hsourceSimple :=
-    ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
-      hall (fun t hz => by
-        have hw := hW t
-        simp only [ObreschkoffConverse.wronskianPoly, eval_sub, eval_mul] at hz
-        simp only [wronskian, eval_sub, eval_mul] at hw
-        linarith)
-  have houtno : ∀ r, ¬ (a.IsRoot r ∧ b.IsRoot r) := by
-    intro r hr
-    by_cases hfzero : f.natDegree = 0
-    · exact hno_of_f_const hfzero r hr
-    have hα : b.derivative.eval r ≠ 0 := hbsimple.eval_derivative_ne_zero hr.2
-    have hβ : -a.derivative.eval r ≠ 0 := neg_ne_zero.mpr (hasimple.eval_derivative_ne_zero hr.1)
-    have hinne : C (b.derivative.eval r) * f + C (-a.derivative.eval r) * g ≠ 0 := fun hz =>
-      ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
-        hfg.1.1 hfg.1.2 hno (Nat.pos_of_ne_zero hfzero) hα hβ hz
-    have hinsimple := ((hsourceSimple _ _).resolve_left hinne).2
-    have houtSimple := hasSimpleRoots_schurSzegoComp_of_roots_neg (hcomboDegree _ _) (hall _ _)
-      hinsimple hQ hQs hQpos hneg
-    rw [schurSzegoComp_C_mul_add_left] at houtSimple
-    have houtRoot : (C (b.derivative.eval r) * a + C (-a.derivative.eval r) * b).IsRoot r := by
-      simp only [IsRoot.def, eval_add, eval_mul, eval_C, hr.1.eq_zero, hr.2.eq_zero,
-        mul_zero, add_zero]
-    have hderne := houtSimple.eval_derivative_ne_zero houtRoot
-    apply hderne
-    simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add, eval_add,
-      eval_mul, eval_C]
-    ring
-  have hscale : 0 < Q.coeff 0 * Q.coeff 1 / (n : ℝ) :=
-    div_pos
-      (mul_pos (coeff_pos_of_roots_neg hQs hQpos hneg (Nat.zero_le _))
-        (coeff_pos_of_roots_neg hQs hQpos hneg (by lia)))
-      (by exact_mod_cast Nat.pos_of_ne_zero hn)
-  have hWout : 0 < (wronskian a b).eval 0 := by
-    rw [ha, hb, wronskian_schurSzegoComp_eval_zero hn]
-    exact mul_pos hscale (hW 0)
-  refine ⟨?_, fun r hr hbr => houtno r ⟨hr, hbr⟩⟩
-  rcases hweakOr with hab | hba
-  · exact hab
-  · have hreverse := wronskian_eval_nonneg_of_strictInterl hapos hbpos hba 0
-    simp only [wronskian, eval_sub, eval_mul] at hreverse hWout
+  have hW (hg0 : g.natDegree ≠ 0) := wronskian_eval_pos_of_strictInterl hfpos hgpos hfg hno hg0
+  have hconst {p : ℝ[X]} (h0 : p.natDegree = 0) : p.roots = 0 := by
+    rw [eq_C_of_natDegree_eq_zero h0, roots_C]
+  refine ⟨(strictInterl_of_allComboRealRooted hane
+    (splits_schurSzegoComp_of_roots_neg hf hfg.1.2 hQ.le hQs hneg)
+    (schurSzegoComp_ne_zero_of_roots_neg hg hfg.2.1.1 hQ hQs hQpos hneg)
+    (splits_schurSzegoComp_of_roots_neg hg hfg.2.1.2 hQ.le hQs hneg) (fun α β => ?_) ?_).elim
+    id fun hba => ?_, fun r hr hbr => ?_⟩
+  · rw [← schurSzegoComp_C_mul_add_left]
+    exact splits_schurSzegoComp_of_roots_neg (hdeg α β) (hall α β) hQ.le hQs hneg
+  · rw [hadeg, hbdeg]
+    exact hfg.natDegree_eq_or_eq_succ.symm.imp Eq.symm Eq.symm
+  · by_cases hg0 : g.natDegree = 0
+    · have hf0 : f.natDegree = 0 := by have := hfg.natDegree_le; lia
+      refine hba.of_reverse_of_roots_sum_le (by lia) ?_
+      simp [hconst (hadeg.trans hf0), hconst (hbdeg.trans hg0)]
+    have h := wronskian_eval_nonneg_of_strictInterl
+      (hasPosLeadingCoeff_schurSzegoComp_of_roots_neg hf hfpos hQ hQs hQpos hneg)
+      (hasPosLeadingCoeff_schurSzegoComp_of_roots_neg hg hgpos hQ hQs hQpos hneg) hba 0
+    rw [← wronskian_neg_eq, eval_neg, wronskian_schurSzegoComp_eval_zero hn] at h
+    refine absurd h (not_le.2 (neg_neg_of_pos (mul_pos (div_pos (mul_pos ?_ ?_) ?_) (hW hg0 0))))
+    exacts [coeff_pos_of_roots_neg hQs hQpos hneg (Nat.zero_le _),
+      coeff_pos_of_roots_neg hQs hQpos hneg (by lia), by exact_mod_cast Nat.pos_of_ne_zero hn]
+  by_cases hf0 : f.natDegree = 0
+  · simpa [hconst (hadeg.trans hf0)] using (mem_roots hane).2 hr
+  have hWne (t : ℝ) : (ObreschkoffConverse.wronskianPoly f g).eval t ≠ 0 := fun hz => by
+    have := hW (by have := hfg.natDegree_le; lia) t
+    simp only [ObreschkoffConverse.wronskianPoly, wronskian, eval_sub, eval_mul] at hz this
     linarith
+  have h := hasSimpleRoots_schurSzegoComp_of_roots_neg (hdeg _ _) (hall _ _)
+    (((ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
+      hall hWne) _ _).resolve_left
+      (ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root hfg.1.1 hfg.1.2
+        hno (by lia) ((hasSimpleRoots_schurSzegoComp_of_roots_neg hg hfg.2.1.2 hsimple.2 hQ
+          hQs hQpos hneg).eval_derivative_ne_zero hbr) (neg_ne_zero.2
+          ((hasSimpleRoots_schurSzegoComp_of_roots_neg hf hfg.1.2 hsimple.1 hQ hQs hQpos
+            hneg).eval_derivative_ne_zero hr)))).2 hQ hQs hQpos hneg
+  rw [schurSzegoComp_C_mul_add_left] at h
+  exact h.eval_derivative_ne_zero (r := r) (by simp [hr.eq_zero, hbr.eq_zero])
+    (by simp [mul_comm])
 
 end RealRooted

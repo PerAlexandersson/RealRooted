@@ -52,8 +52,7 @@ def threeBidiagonalSub (d₀ s₀ d₁ s₁ d₂ s₂ : ℕ → R) : ℕ → R
 private lemma lowerBidiagonalFin_mul_zero {n : ℕ} (d s : ℕ → R)
     (M : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (j : Fin (n + 1)) :
     (lowerBidiagonalFin (n + 1) d s * M) 0 j = d 0 * M 0 j := by
-  rw [Matrix.mul_apply]
-  rw [Finset.sum_eq_single 0]
+  rw [Matrix.mul_apply, Finset.sum_eq_single 0]
   · simp
   · intro k _ hk
     have hval : k.val ≠ 0 := fun h => hk (Fin.ext h)
@@ -538,9 +537,7 @@ private lemma roots_comp_neg_X_neg {p : ℝ[X]}
 private lemma coeff_zero_ne_of_roots_strictly_neg {p : ℝ[X]} (hp : p ≠ 0)
     (hneg : ∀ x ∈ p.roots, x < 0) : p.coeff 0 ≠ 0 := by
   intro hzero
-  have hz : p.IsRoot 0 := by
-    rw [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
-    exact hzero
+  have hz : p.IsRoot 0 := by rwa [Polynomial.IsRoot.def, ← Polynomial.coeff_zero_eq_eval_zero]
   exact (lt_irrefl (0 : ℝ)) (hneg 0 ((Polynomial.mem_roots hp).2 hz))
 
 /-- The reflected reciprocal sends every positive root to its negative inverse,

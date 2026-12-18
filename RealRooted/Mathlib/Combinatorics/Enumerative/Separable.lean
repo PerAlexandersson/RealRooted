@@ -340,8 +340,7 @@ private theorem step_sum {α : Type*} [LinearOrder α] (f : ℕ → α) (n : ℕ
   have hlow : ∀ i, i < m' → f i < f n := by
     intro i hi
     grind
-  have hbm : b < m' := by
-    grind
+  have hbm : b < m' := by grind
   refine ⟨m', by lia, by lia, Or.inl fun i j hi hj hjn => ?_⟩
   grind
 
@@ -748,10 +747,8 @@ private theorem card_skew_fibre_eq {n k : ℕ} (hk : k ≤ n - 1) :
     have := descentCount_le σ
     rw [descentCount_complement, hdes]
     lia
-  · intro σ _
-    exact complement_complement σ
-  · intro σ _
-    exact complement_complement σ
+  · exact fun σ _ => complement_complement σ
+  · exact fun σ _ => complement_complement σ
 
 /-- The skew-indecomposable enumerator is the coefficient reversal, by complementation, of the
 sum-indecomposable enumerator, of degree `n - 1`. -/

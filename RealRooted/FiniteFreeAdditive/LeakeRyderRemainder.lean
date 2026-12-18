@@ -58,8 +58,7 @@ theorem convolution_pinching_difference_properties
     lia
   refine ⟨?_, splits_finiteFreeAdditiveConvolution n hprops.2.1 hrs hdeg hrn.le, ?_⟩
   · change 0 < _
-    rw [leadingCoeff_finiteFreeAdditiveConvolution_right hdeg hprops.1 hr hrn]
-    exact hpos
+    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hdeg hprops.1 hr hrn]
   · rw [natDegree_finiteFreeAdditiveConvolution_right_eq hdeg hprops.1 hr hrn, hprops.2.2]
 
 /-- If pinching raises the largest convolution root, its positive-leading
@@ -121,14 +120,12 @@ theorem largestRoot_convolution_pinching_difference_lt
     · exact splits_finiteFreeAdditiveConvolution n
         (((Splits.X_sub_C a).mul (Splits.X_sub_C b)).mul hhs) hrs hpdeg hrn.le
     · change 0 < _
-      rw [leadingCoeff_finiteFreeAdditiveConvolution_right hpdeg hppos.ne_zero hr hrn]
-      exact hppos
+      rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hpdeg hppos.ne_zero hr hrn]
   have hDprops := convolution_pinching_difference_properties hh hhs hr hrs hrn hhn hμ
   have hDsign : 0 < (finiteFreeAdditiveConvolution n d r).eval
       (largestRoot (finiteFreeAdditiveConvolution n q r)) := by
     dsimp only [d]
-    rw [finiteFreeAdditiveConvolution_sub_left, eval_sub, hQroot, sub_zero]
-    exact hPeval
+    rwa [finiteFreeAdditiveConvolution_sub_left, eval_sub, hQroot, sub_zero]
   have hDroots := hKD.roots_lt_of_eval_pos hDprops.1
     (hKQ.roots_le_of_right fun _ ht => le_largestRoot ht) hDsign
   exact hDroots _ (largestRoot_mem_roots hDprops.2.1 (by rw [hDprops.2.2]; lia))

@@ -62,10 +62,8 @@ private lemma psdPencil_backward {ι : Type*} [Fintype ι]
     (h2 : ∀ z : ι → ℝ, C *ᵥ z = 0 → z ⬝ᵥ (D *ᵥ z) = 0 → D *ᵥ z = 0) :
     ∃ t : ℝ, 0 < t ∧ (C + t • D).PosSemidef := by
   classical
-  have hCs : Cᵀ = C := by
-    simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hC.1
-  have hDs : Dᵀ = D := by
-    simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hD
+  have hCs : Cᵀ = C := by simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hC.1
+  have hDs : Dᵀ = D := by simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hD
   have hCnn : ∀ x : ι → ℝ, 0 ≤ x ⬝ᵥ (C *ᵥ x) := fun x => by
     simpa using hC.dotProduct_mulVec_nonneg x
   have hqC := psdPencil_continuous_quad C
@@ -91,8 +89,7 @@ private lemma psdPencil_backward {ι : Type*} [Fintype ι]
         by_contra h
         push Not at h
         have hxT : x ∈ T := ⟨hx, h⟩
-        rw [hT] at hxT
-        exact hxT
+        rwa [hT] at hxT
       nlinarith [hCnn x]
     · obtain ⟨x0, hx0T, hmin⟩ := hTc.exists_isMinOn hT hqC.continuousOn
       have hm : 0 < x0 ⬝ᵥ (C *ᵥ x0) := by
@@ -125,8 +122,7 @@ private lemma psdPencil_backward {ι : Type*} [Fintype ι]
         nlinarith
       linarith
   obtain ⟨t, ht, hkeyt⟩ := hkey
-  have hAs : (C + t • D)ᵀ = C + t • D := by
-    rw [transpose_add, transpose_smul, hCs, hDs]
+  have hAs : (C + t • D)ᵀ = C + t • D := by rw [transpose_add, transpose_smul, hCs, hDs]
   refine ⟨t, ht, PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_⟩
   · simpa [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hAs
   · intro x
@@ -423,8 +419,7 @@ private lemma K_smul {n : ℕ} {p : E n} {c : ℝ} (hp : p ∈ K n) (hc : 0 ≤ 
       hE, transpose_smul, smul_add, smul_add]
 
 private lemma K_convex (n : ℕ) : Convex ℝ (K n) := by
-  intro p hp q hq a b ha hb _
-  exact K_add (K_smul hp ha) (K_smul hq hb)
+  exact fun p hp q hq a b ha hb _ => K_add (K_smul hp ha) (K_smul hq hb)
 
 private lemma psd_entry_bound {ι : Type*} [Finite ι] (M : Matrix ι ι ℝ)
     (hM : M.PosSemidef) (a b : ι) : 2 * |M a b| ≤ M a a + M b b := by
@@ -438,8 +433,7 @@ private lemma psd_entry_bound {ι : Type*} [Finite ι] (M : Matrix ι ι ℝ)
     have h := hM.dotProduct_mulVec_nonneg (Pi.single a 1 + Pi.single b s)
     simp only [star_trivial, mulVec_add, dotProduct_add, add_dotProduct, mulVec_single,
       single_dotProduct] at h
-    have h' : 0 ≤ M a a + s * M a b + (M a b * s + s * (M b b * s)) := by
-      simpa [hs] using h
+    have h' : 0 ≤ M a a + s * M a b + (M a b * s + s * (M b b * s)) := by simpa [hs] using h
     nlinarith [h']
   have h1 := q 1
   have h2 := q (-1)
@@ -487,8 +481,7 @@ private lemma K_closed (n : ℕ) : IsClosed (K n) := by
       ((continuous_id.matrix_transpose).tendsto _).comp hSl'
     refine isClosed_setOfPred_posSemidef.mem_of_tendsto ((h1.sub hSl').sub hT)
       (Filter.Eventually.of_forall fun k => ?_)
-    have : Matrix.of (q (φ k)).2.1 - S (φ k) - (S (φ k))ᵀ = Z (φ k) := by
-      rw [hE (φ k)]; abel
+    have : Matrix.of (q (φ k)).2.1 - S (φ k) - (S (φ k))ᵀ = Z (φ k) := by rw [hE (φ k)]; abel
     simp only [Set.mem_ofPred_eq]
     rw [this]; exact hZ (φ k)
   · have hT := h0.prodMk_nhds (hSl'.prodMk_nhds h2)
@@ -516,8 +509,7 @@ private lemma functional_repr {n : ℕ} (g : E n →L[ℝ] ℝ) :
   obtain ⟨Y₂, h₂⟩ := lin_repr ((g : E n →ₗ[ℝ] ℝ).comp
     ((LinearMap.inr ℝ _ _).comp (LinearMap.inr ℝ _ _)))
   refine ⟨Y₀, Y₁, Y₂, fun p => ?_⟩
-  have hp : p = (p.1, 0, 0) + ((0, p.2.1, 0) + (0, 0, p.2.2)) := by
-    ext <;> simp
+  have hp : p = (p.1, 0, 0) + ((0, p.2.1, 0) + (0, 0, p.2.2)) := by ext <;> simp
   rw [← h₀, ← h₁, ← h₂, hp]
   simp only [map_add, LinearMap.coe_comp, Function.comp_apply, LinearMap.inl_apply,
     LinearMap.inr_apply, ContinuousLinearMap.coe_coe]

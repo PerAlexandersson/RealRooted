@@ -49,8 +49,7 @@ private theorem symbol_nonzero {ψ : ℝ[X]} (hψ : ψ ≠ 0 ∧ ψ.Splits)
     RealRooted.isUpperHalfPlaneStable_complexify_of_splits hψ.2.comp_neg_X hq0
   have hqy := hq y hy
   have hratio := q.derivative_eval_div_eval_im_nonpos hq hy
-  have hval : q.eval y = (complexify ψ).eval (-y) := by
-    simp [q, complexify, Polynomial.map_comp]
+  have hval : q.eval y = (complexify ψ).eval (-y) := by simp [q, complexify, Polynomial.map_comp]
   have hder : q.derivative.eval y = -(complexify ψ.derivative).eval (-y) := by
     simp [q, complexify, Polynomial.map_comp, derivative_comp]
   rw [hval, hder] at hratio
@@ -114,8 +113,7 @@ theorem hasNonnegCoeffs_applyAsDifferentialOperator {ψ p : ℝ[X]}
     (hψ : HasNonnegCoeffs ψ) (hp : HasNonnegCoeffs p) :
     HasNonnegCoeffs (applyAsDifferentialOperator ψ p) := by
   apply hasNonnegCoeffs_finsetSum
-  intro j _
-  exact hasNonnegCoeffs_C_mul (hψ j) (hp.iterate_derivative j)
+  exact fun j _ => hasNonnegCoeffs_C_mul (hψ j) (hp.iterate_derivative j)
 
 /-- The PF addendum only needs nonnegative coefficients for the two
 constant-coefficient operator images of the input. -/

@@ -91,8 +91,7 @@ private theorem a156308_shapes (k : ℕ) :
             ring
       | 1 =>
           constructor
-          · rw [show a156308 2 = 9 + 6 * X + X ^ 2 from rfl]
-            rw [show upper 1 = X + 3 from rfl]
+          · rw [show a156308 2 = 9 + 6 * X + X ^ 2 from rfl, show upper 1 = X + 3 from rfl]
             ring
           · rw [show a156308 3 =
                 (3 + X) * a156308 2 + (-3 - X) * a156308 1 + a156308 0 from rfl]
@@ -111,21 +110,18 @@ private theorem a156308_shapes (k : ℕ) :
           · rw [show 2 * (j + 2) = 2 * j + 4 by lia]
             rw [show 2 * j + 4 = (2 * j + 1) + 3 by lia, a156308]
             rw [show 2 * j + 1 + 2 = 2 * (j + 1) + 1 by lia]
-            rw [show 2 * j + 1 + 1 = 2 * (j + 1) by lia]
-            rw [ho1, he1, ho0, hC1, hC0, hB2]
+            rw [show 2 * j + 1 + 1 = 2 * (j + 1) by lia, ho1, he1, ho0, hC1, hC0, hB2]
             norm_num [map_ofNat]
             ring
           · have he2 : a156308 (2 * (j + 2)) = (upper (j + 2)) ^ 2 := by
               rw [show 2 * (j + 2) = 2 * j + 4 by lia]
               rw [show 2 * j + 4 = (2 * j + 1) + 3 by lia, a156308]
               rw [show 2 * j + 1 + 2 = 2 * (j + 1) + 1 by lia]
-              rw [show 2 * j + 1 + 1 = 2 * (j + 1) by lia]
-              rw [ho1, he1, ho0, hC1, hC0, hB2]
+              rw [show 2 * j + 1 + 1 = 2 * (j + 1) by lia, ho1, he1, ho0, hC1, hC0, hB2]
               norm_num [map_ofNat]
               ring
             rw [show 2 * (j + 2) + 1 = 2 * (j + 1) + 3 by lia, a156308]
-            rw [show 2 * (j + 1) + 2 = 2 * (j + 2) by lia]
-            rw [he2, ho1, he1, hC1, hC0, hB2]
+            rw [show 2 * (j + 1) + 2 = 2 * (j + 2) by lia, he2, ho1, he1, hC1, hC0, hB2]
             norm_num [map_ofNat]
             ring
 
@@ -186,8 +182,7 @@ private theorem a334009_eq_comp (n : ℕ) :
           norm_num [map_ofNat]
           ring
       | k + 3 =>
-          rw [a334009, a156308]
-          rw [ih (k + 2) (by lia), ih (k + 1) (by lia), ih k (by lia)]
+          rw [a334009, a156308, ih (k + 2) (by lia), ih (k + 1) (by lia), ih k (by lia)]
           simp only [mul_comp, add_comp, X_comp]
           norm_num [map_ofNat]
 
@@ -395,8 +390,7 @@ private theorem a099605_even_factor (k : ℕ) :
       match k with
       | 0 => simp [evenQ, a099605]
       | 1 =>
-          rw [show 2 * 1 = 2 by norm_num]
-          rw [show a099605 2 = 1 + 5 * X + 4 * X ^ 2 from rfl]
+          rw [show 2 * 1 = 2 by norm_num, show a099605 2 = 1 + 5 * X + 4 * X ^ 2 from rfl]
           rw [show evenQ 1 = C (4 : ℝ) * X + C (1 : ℝ) from rfl]
           simp only [pow_one]
           apply Polynomial.funext

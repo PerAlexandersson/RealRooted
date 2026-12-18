@@ -79,8 +79,7 @@ theorem source_subset_of_forall_splits {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 �
       (derivProductPowMap (C A * X ^ 2 + C B * X + C D)
         (assocCoeff θ⁻¹ A) X p).Splits) :
     J ⊆ {r | 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D} := by
-  intro r hr
-  exact (splits_square_iff hθ hA r).mp (h _ ((IsRealRootedIn.X_sub_C hr).pow 2))
+  exact fun r hr => (splits_square_iff hθ hA r).mp (h _ ((IsRealRootedIn.X_sub_C hr).pow 2))
 
 /-- The nonpositive region of a quadratic with nonnegative quadratic coefficient
 is an interval, including empty sets, singletons, rays and the whole line. -/

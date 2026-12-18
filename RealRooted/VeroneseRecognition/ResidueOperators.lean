@@ -157,8 +157,7 @@ theorem iterate_commutator_eq_zero_iff [CharZero K] (L : Module.End K K[X]) (d :
         intro h
         have hδ : (commutator (LinearMap.mulLeft K X))^[d + 1]
             (commutator (LinearMap.mulLeft K X) L) = 0 := by
-          rw [← Function.iterate_succ_apply]
-          exact h
+          rwa [← Function.iterate_succ_apply]
         obtain ⟨a, ha⟩ := ih _ hδ
         let Q := ∑ i ∈ Finset.range (d + 1),
           differentialTerm ((i + 1 : K)⁻¹ • a i) (i + 1)
@@ -330,8 +329,7 @@ theorem matrix_commute_iff_existsUnique {r : ℕ} (hr : 0 < r)
     rw [residueShift_eq_matrixOperator]
     change _ ↔ matrixOperator M * matrixOperator (veroneseMulMatrix r X) -
       matrixOperator (veroneseMulMatrix r X) * matrixOperator M = 0
-    rw [sub_eq_zero]
-    rw [← matrixOperator_mul, ← matrixOperator_mul, matrixOperator_injective.eq_iff]
+    rw [sub_eq_zero, ← matrixOperator_mul, ← matrixOperator_mul, matrixOperator_injective.eq_iff]
   rw [hcomm, commutator_residueShift_eq_zero_iff hr]
   constructor
   · rintro ⟨p, hp, hu⟩

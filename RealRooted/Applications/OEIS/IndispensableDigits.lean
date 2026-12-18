@@ -66,15 +66,10 @@ private lemma rows_data : RealRooted.HaglundZhang.RowData rows := by
   constructor
   · intro p hp
     simp only [rows, List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Or.inr rfl
-    · exact Or.inr rfl
-    · exact Or.inr rfl
+    rcases hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> exact Or.inr rfl
   · intro i j hij
-    rw [rows_threshold, rows_threshold]
-    exact hij
-  · intro i j _ _ _
-    exact rows_marker j
+    rwa [rows_threshold, rows_threshold]
+  · exact fun i j _ _ _ => rows_marker j
 
 private lemma matrix_action (v : State) :
     RealRooted.matPolyAction
@@ -106,10 +101,7 @@ private theorem state_interlacing_real :
           · exact isNonnegLinearForm_hasNonnegCoeffs isNonnegLinearForm_one
       · intro f hf hne
         simp only [vec, state, List.mem_cons, List.not_mem_nil, or_false] at hf
-        rcases hf with rfl | rfl | rfl
-        · exact ⟨hne, Polynomial.Splits.one⟩
-        · exact ⟨hne, Polynomial.Splits.one⟩
-        · exact ⟨hne, Polynomial.Splits.one⟩
+        rcases hf with rfl | rfl | rfl <;> exact ⟨hne, Polynomial.Splits.one⟩
   | n + 1 => by
       rw [state, ← matrix_action]
       exact

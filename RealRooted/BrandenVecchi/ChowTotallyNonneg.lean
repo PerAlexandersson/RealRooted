@@ -122,8 +122,7 @@ private theorem resolvedChowRow_endpoint_reflection_relations
       simpa [current, last, d, resolvedChowRow] using
         hdirect.rel_get_of_lt (a := current) (b := last) hjlt
   refine ⟨?_, ?_, ?_⟩
-  · intro i hi j hj
-    exact hcross (d i) (hmem i hi) ((d j).reflect n) (hrefmem j hj)
+  · exact fun i hi j hj => hcross (d i) (hmem i hi) ((d j).reflect n) (hrefmem j hj)
   · intro j hj
     exact reciprocalShift_reverses_interl (hdpf 0 (Nat.zero_le n))
       (hdpf j hj) (hddeg 0 (Nat.zero_le n)) (hddeg j hj) (hleft j hj)
@@ -237,8 +236,7 @@ private theorem resolvedChowWeightSum_endpoint_pairs
   have hFdeg : F.natDegree ≤ n := by
     dsimp only [F, resolvedChowWeightSum]
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ ?_
-    intro j hj
-    exact (natDegree_C_mul_le (a j) (d j)).trans (hddeg j (by simpa using hj))
+    exact fun j hj => (natDegree_C_mul_le (a j) (d j)).trans (hddeg j (by simpa using hj))
   have hreflectF : F.reflect n =
       ∑ j ∈ Finset.range (n + 1), C (a j) * (d j).reflect n := by
     simpa [F, a, d, resolvedChowWeightSum] using
@@ -246,8 +244,7 @@ private theorem resolvedChowWeightSum_endpoint_pairs
   have hFbounds : Interl (d 0) F ∧ Interl F (d n) := by
     simpa [F, a, d, resolvedChowWeightSum, resolvedChowCombination] using
       resolvedChowCombination_endpoint_interl resolution ha
-  have hFsum : F = ∑ j ∈ Finset.range (n + 1), C (a j) * d j := by
-    rfl
+  have hFsum : F = ∑ j ∈ Finset.range (n + 1), C (a j) * d j := by rfl
   obtain ⟨h0refF, hFref0, hrefFref0, hFrefn, hnrefF, hrefnrefF, hFrefF⟩ :=
     weightedSum_reflection_relations ha hdnn hdirectReflect
       hreflectLeft hreflectRight hFsum hreflectF

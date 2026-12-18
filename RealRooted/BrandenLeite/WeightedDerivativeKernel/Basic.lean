@@ -80,8 +80,7 @@ theorem mul_derivativeContraction_apply {m n : ℕ}
   let e : Fin (2 * n + 1) := ⟨2 * j.val, by have := j.isLt; lia⟩
   have he : derivativeContractionBlock n e = j :=
     (derivativeContractionBlock_eq_iff e j).mpr (Or.inl rfl)
-  have hwe : derivativeContractionWeight κ e = κ := by
-    simp [derivativeContractionWeight, e]
+  have hwe : derivativeContractionWeight κ e = κ := by simp [derivativeContractionWeight, e]
   rw [Matrix.mul_apply]
   change (∑ k, U i k * weightedIncidence (derivativeContractionBlock n)
     (derivativeContractionWeight κ) k j) = _

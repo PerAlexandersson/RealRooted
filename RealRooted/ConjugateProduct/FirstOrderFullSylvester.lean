@@ -73,8 +73,7 @@ theorem IsHermitian.posDef_of_leading_det_pos {n : ℕ} {M : Matrix (Fin n) (Fin
     have hid := det_fromBlocks₁₁ A B Bᴴ D
     rw [invOf_eq_nonsing_inv] at hid
     have hprod : 0 < A.det * (D - Bᴴ * A⁻¹ * B).det := by
-      rw [← hid, ← he, det_submatrix_equiv_self]
-      exact hd
+      rwa [← hid, ← he, det_submatrix_equiv_self]
     have hSdet : 0 < (D - Bᴴ * A⁻¹ * B).det :=
       pos_of_mul_pos_right hprod hA.det_pos.le
     have hS : (D - Bᴴ * A⁻¹ * B).PosSemidef := by

@@ -52,8 +52,7 @@ theorem coeff_signedParityLift (n : ℕ) (p : ℝ[X]) {k : ℕ}
     rw [coeff_C_mul, coeff_X_pow, ite_eq_right, mul_zero]
     simp only [Finset.mem_range] at hj
     lia
-  · intro hknot
-    exact absurd (Finset.mem_range.mpr (by lia)) hknot
+  · exact fun hknot => absurd (Finset.mem_range.mpr (by lia)) hknot
 
 /-- On its natural degree range, the signed parity lift is injective at zero.
 -/
@@ -94,8 +93,7 @@ theorem aeval_signedParityLift {n : ℕ} {p : ℝ[X]}
     rw [← pow_add]
     congr 1
     lia
-  have hinv : ((z ^ 2)⁻¹) ^ k = (z ^ (2 * k))⁻¹ := by
-    rw [inv_pow, ← pow_mul]
+  have hinv : ((z ^ 2)⁻¹) ^ k = (z ^ (2 * k))⁻¹ := by rw [inv_pow, ← pow_mul]
   have hneg : (-(z ^ 2)⁻¹) ^ k =
       (-1) ^ k * (z ^ (2 * k))⁻¹ := by
     rw [neg_pow, hinv]
@@ -122,13 +120,11 @@ theorem eval_signedParityLift {n : ℕ} {p : ℝ[X]}
     rw [← pow_add]
     congr 1
     lia
-  have hinv : ((r ^ 2)⁻¹) ^ k = (r ^ (2 * k))⁻¹ := by
-    rw [inv_pow, ← pow_mul]
+  have hinv : ((r ^ 2)⁻¹) ^ k = (r ^ (2 * k))⁻¹ := by rw [inv_pow, ← pow_mul]
   have hneg : (-(r ^ 2)⁻¹) ^ k =
       (-1) ^ k * (r ^ (2 * k))⁻¹ := by
     rw [neg_pow, hinv]
-  rw [map_mul, Polynomial.aeval_C, map_pow, Polynomial.aeval_X, hneg]
-  rw [hpow]
+  rw [map_mul, Polynomial.aeval_C, map_pow, Polynomial.aeval_X, hneg, hpow]
   simp only [Algebra.smul_def, map_mul, map_pow, map_neg, map_one]
   field_simp
 
@@ -181,8 +177,7 @@ theorem X_mul_derivative_signedParityLift (n : ℕ) (p : ℝ[X]) :
     C (n : ℝ) * (C c * X ^ (n - 2 * k)) -
       C 2 * (C c' * X ^ (n - 2 * k))
   rw [hderiv, hscalar, map_sub, map_mul, map_mul]
-  have hc' : C (2 * c') = (C 2 : ℝ[X]) * C c' := by
-    rw [← C_mul]
+  have hc' : C (2 * c') = (C 2 : ℝ[X]) * C c' := by rw [← C_mul]
   rw [hc']
   ring
 

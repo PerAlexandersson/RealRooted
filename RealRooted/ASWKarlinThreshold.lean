@@ -73,9 +73,7 @@ lemma aswSectorThreshold_le_pi (degree order : ℕ) (hdegree : 0 < degree)
   have horder_le_den : (order : ℝ) ≤ (order : ℝ) + degree - 1 := by
     have hdegree' : (1 : ℝ) ≤ degree := by exact_mod_cast hdegree
     linarith
-  have hratio : (order : ℝ) / ((order : ℝ) + degree - 1) ≤ 1 := by
-    rw [div_le_one hden_pos]
-    exact horder_le_den
+  have hratio : (order : ℝ) / ((order : ℝ) + degree - 1) ≤ 1 := by rwa [div_le_one hden_pos]
   have hmain :
       (order : ℝ) / ((order : ℝ) + degree - 1) * Real.pi ≤ Real.pi := by
     nlinarith [Real.pi_pos, hratio]
@@ -91,9 +89,7 @@ lemma aswSectorThreshold_lt_pi (degree order : ℕ) (hdegree : 1 < degree)
   have horder_lt_den : (order : ℝ) < (order : ℝ) + degree - 1 := by
     have hdegree' : (1 : ℝ) < degree := by exact_mod_cast hdegree
     linarith
-  have hratio : (order : ℝ) / ((order : ℝ) + degree - 1) < 1 := by
-    rw [div_lt_one hden_pos]
-    exact horder_lt_den
+  have hratio : (order : ℝ) / ((order : ℝ) + degree - 1) < 1 := by rwa [div_lt_one hden_pos]
   have hratio_nonneg : 0 ≤ (order : ℝ) / ((order : ℝ) + degree - 1) :=
     div_nonneg (by positivity) hden_pos.le
   have hmain :

@@ -110,8 +110,7 @@ theorem natDegree_binomialLift_apolarTwist (n : Nat) (z : ℂ) {F₀ f : ℂ[X]}
     (hF : binomialLift n F₀ = f) (hf0 : f.coeff 0 ≠ 0) :
     (binomialLift n (apolarTwist n z F₀)).natDegree = n := by
   refine le_antisymm (natDegree_binomialLift_le n _) (Polynomial.le_natDegree_of_ne_zero ?_)
-  rw [coeff_n_binomialLift_apolarTwist n z hF]
-  exact hf0
+  rwa [coeff_n_binomialLift_apolarTwist n z hF]
 
 theorem pf_complex_root_nonpos_real {f : ℝ[X]} (hf : IsPFPolynomial f) (hf0 : f ≠ 0)
     {μ : ℂ} (hμ : (f.map Complex.ofRealHom).IsRoot μ) :
@@ -191,10 +190,8 @@ theorem core_squeeze {n : Nat} {f p : ℝ[X]}
       (by simpa only [Complex.zero_re] using h) (by simpa only [Complex.zero_im] using huim)
   have hμre0 := re_neg hμim hμre (fun h => hz0 (by simp [hzμ, h]))
   have hμ're0 := re_neg hμ'im hμ're (fun h => hz0 (by simp [hzμ', h]))
-  have hzim : z.im = -(μ.re * w.im) := by
-    simp [hzμ, Complex.mul_im, hμim]
-  have hzim' : z.im = -(μ'.re * w'.im) := by
-    simp [hzμ', Complex.mul_im, hμ'im]
+  have hzim : z.im = -(μ.re * w.im) := by simp [hzμ, Complex.mul_im, hμim]
+  have hzim' : z.im = -(μ'.re * w'.im) := by simp [hzμ', Complex.mul_im, hμ'im]
   have : z.im ≤ 0 := by rw [hzim]; nlinarith [hwmem, hμre0]
   have : 0 ≤ z.im := by rw [hzim']; nlinarith [hw'mem, hμ're0]
   linarith

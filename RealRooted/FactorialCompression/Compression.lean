@@ -53,8 +53,7 @@ theorem compression_eq_schurSzegoComp (N ℓ : ℕ) (p : ℝ[X]) :
   rw [coeff_compression, coeff_C_mul, coeff_schurSzegoComp]
   by_cases hk : k ≤ N
   · rw [ite_eq_left hk, ite_eq_left hk]
-    have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos hk).ne'
+    have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
     have hmu : multiplier N ℓ k =
         (((N.factorial : ℝ) / ((N + ℓ).factorial : ℝ)) *
           (commonKernel (N + ℓ)).coeff k) / (Nat.choose N k : ℝ) := by
@@ -97,8 +96,7 @@ theorem compression_X_mul (N ℓ : ℕ) (p : ℝ[X]) (hN : N ≠ 0) :
       have hbound : k + 1 ≤ N + 1 ↔ k ≤ N := by lia
       by_cases hk : k ≤ N
       · rw [ite_eq_left (hbound.mpr hk), ite_eq_left hk]
-        have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by
-          exact_mod_cast (Nat.choose_pos hk).ne'
+        have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
         have hmu : multiplier (N + 1) ℓ (k + 1) =
             (((N.factorial : ℝ) / ((N + ℓ - 1).factorial : ℝ)) *
               (commonKernel (N + ℓ - 1)).coeff k) / (Nat.choose N k : ℝ) := by
@@ -164,8 +162,7 @@ theorem compression_nextPolynomial (N ℓ : ℕ) (a : ℝ) (p : ℝ[X]) (hN : N 
   by_cases hk : k ≤ N
   · have hk1 : k ≤ N + 1 := by lia
     simp only [ite_eq_left hk1, ite_eq_left hk]
-    have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos hk).ne'
+    have hchoose : (Nat.choose N k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
     have hK := coeff_kernel_mul_multiplier N ℓ a k hN hk
     field_simp at hK ⊢
     linear_combination -p.coeff k * hK

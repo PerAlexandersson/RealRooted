@@ -39,8 +39,7 @@ theorem StrictInterl.eval_mul_sub_mul_wronskian_ge
     simp only [p, coeff_zero_eq_eval_zero, eval_sub, eval_mul, eval_C, k]
     rw [div_mul_cancel₀ _ hzero.ne', sub_self]
   have hform : g = C k * f + X * q := by
-    have he : X * q = p := by
-      simpa only [hp0, C_0, add_zero] using X_mul_divX_add p
+    have he : X * q = p := by simpa only [hp0, C_0, add_zero] using X_mul_divX_add p
     dsimp only [p] at he
     linear_combination -he
   have hqdeg : q.natDegree ≤ f.natDegree := by

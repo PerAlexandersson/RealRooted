@@ -51,8 +51,7 @@ theorem Compatible.hasCommonInterleaver_derivProductPowMap {w g : ℝ[X]} {c : �
       field_simp
     refine ⟨?_, ?_⟩
     · change 0 < (T f).leadingCoeff
-      rw [hLC]
-      exact hfpos
+      rwa [hLC]
     · rw [hTapply]
       exact (hT f hfd hf).C_mul _
   obtain ⟨H, hH⟩ := hpq.hasCommonInterleaver_map hJ hTpos hp hpd hpp hq hqd hqp
@@ -60,8 +59,7 @@ theorem Compatible.hasCommonInterleaver_derivProductPowMap {w g : ℝ[X]} {c : �
       StrictInterl (derivProductPowMap w c g f) H := by
     have h := hf.C_mul_left hL
     have hid : C L * T f = derivProductPowMap w c g f := by
-      rw [hTapply]
-      rw [← mul_assoc, ← map_mul, mul_inv_cancel₀ hL, map_one, one_mul]
+      rw [hTapply, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hL, map_one, one_mul]
     rwa [hid] at h
   refine ⟨H, ?_⟩
   intro f hf

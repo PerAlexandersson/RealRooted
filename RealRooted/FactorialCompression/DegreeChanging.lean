@@ -122,19 +122,13 @@ private theorem compression_nextPolynomial_core_general {N ℓ : ℕ} {a : ℝ} 
     ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hps).mpr
       ⟨hppos, fun r hr => (hneg r hr).le⟩).1
   have hkernel := strictInterl_commonKernel_kernel hN hℓ ha hm
-  have hhneg : ∀ r ∈ (commonKernel (N + ℓ)).roots, r < 0 := fun r hr =>
-    lt_zero_of_isRoot_commonKernel ((mem_roots (commonKernel_ne_zero _)).mp hr)
-  have hdegH : (commonKernel (N + ℓ)).natDegree ≤ N := by
-    rw [natDegree_commonKernel]
-    lia
-  have hdegPrev : (commonKernel (N + ℓ - 1)).natDegree ≤ N := by
-    rw [natDegree_commonKernel]
-    lia
-  have hdegK : (kernel N ℓ a).natDegree ≤ N := by
-    rw [natDegree_kernel hN hℓ ha]
-    lia
+  have hdegH : (commonKernel (N + ℓ)).natDegree ≤ N :=
+    (natDegree_commonKernel _).trans_le (by lia)
+  have hdegK : (kernel N ℓ a).natDegree ≤ N := (natDegree_kernel hN hℓ ha).trans_le (by lia)
   have hKpos := hasPosLeadingCoeff_kernel hN hℓ ha
   have hHpos := hasPosLeadingCoeff_commonKernel (N + ℓ)
+  have hd := fun (P : ℝ[X]) (h : P.natDegree ≤ N) =>
+    natDegree_schurSzegoComp_of_roots_neg h hp hps hppos hneg
   have hUW := strictInterl_schurSzegoComp_of_roots_neg hN hdegH hdegK hHpos hKpos hkernel.1
     hkernel.2.1 hp hps hppos hneg
   set U := schurSzegoComp N (commonKernel (N + ℓ)) p with hU
@@ -144,83 +138,45 @@ private theorem compression_nextPolynomial_core_general {N ℓ : ℕ} {a : ℝ} 
     hasPosLeadingCoeff_schurSzegoComp_of_roots_neg hdegH hHpos hp hps hppos hneg
   have hWpos : HasPosLeadingCoeff W :=
     hasPosLeadingCoeff_schurSzegoComp_of_roots_neg hdegK hKpos hp hps hppos hneg
-  have hUd : U.natDegree = (N + ℓ) / 2 := by
-    rw [hU, natDegree_schurSzegoComp_of_roots_neg hdegH hp hps hppos hneg,
-      natDegree_commonKernel]
-  have hWd : W.natDegree = (N + ℓ + 1) / 2 := by
-    rw [hW, natDegree_schurSzegoComp_of_roots_neg hdegK hp hps hppos hneg,
-      natDegree_kernel hN hℓ ha]
-  have hVd : V.natDegree = (N + ℓ - 1) / 2 := by
-    rw [hV, natDegree_schurSzegoComp_of_roots_neg hdegPrev hp hps hppos hneg,
-      natDegree_commonKernel]
-  have hUneg : ∀ r ∈ U.roots, r < 0 :=
-    roots_schurSzegoComp_neg_of_roots_neg (splits_commonKernel hm) hHpos hhneg hps hppos hneg
-  have hVnonneg : HasNonnegCoeffs V := (hasNonnegCoeffs_commonKernel _).schurSzegoComp hpnonneg
-  have hWnonneg : HasNonnegCoeffs W :=
-    (hasNonnegCoeffs_kernel hN hℓ ha).schurSzegoComp hpnonneg
-  have hGnonneg : HasNonnegCoeffs (W + X * V) := hWnonneg.add (hasNonnegCoeffs_X.mul hVnonneg)
+  have hUd : U.natDegree = (N + ℓ) / 2 := (hd _ hdegH).trans (natDegree_commonKernel _)
+  have hWd : W.natDegree = (N + ℓ + 1) / 2 := (hd _ hdegK).trans (natDegree_kernel hN hℓ ha)
+  have hVd : V.natDegree = (N + ℓ - 1) / 2 :=
+    (hd _ ((natDegree_commonKernel _).trans_le (by lia))).trans (natDegree_commonKernel _)
+  have hXV : HasNonnegCoeffs (X * V) :=
+    hasNonnegCoeffs_X.mul ((hasNonnegCoeffs_commonKernel _).schurSzegoComp hpnonneg)
+  have hGnonneg : HasNonnegCoeffs (W + X * V) :=
+    ((hasNonnegCoeffs_kernel hN hℓ ha).schurSzegoComp hpnonneg).add hXV
   have hGzero : 0 < (W + X * V).coeff 0 := by
     rw [coeff_add, coeff_X_mul_zero, add_zero, hW, coeff_zero_schurSzegoComp]
     exact mul_pos (coeff_kernel_pos (k := 0) hN hℓ ha (by lia))
       (coeff_zero_pos_of_roots_neg hps hppos hneg)
   have hGd : (W + X * V).natDegree = (N + ℓ + 1) / 2 := by
-    apply Nat.le_antisymm
-    · refine (natDegree_add_le W (X * V)).trans (max_le hWd.le ?_)
-      have hv : (X * V).natDegree ≤ (X : ℝ[X]).natDegree + V.natDegree := natDegree_mul_le
-      rw [natDegree_X, hVd] at hv
-      lia
-    · apply le_natDegree_of_ne_zero
-      have hwc : 0 < W.coeff ((N + ℓ + 1) / 2) := by
-        rw [← hWd, coeff_natDegree]
-        exact hWpos
-      exact (lt_of_lt_of_le hwc (by
-        rw [coeff_add]
-        exact le_add_of_nonneg_right ((hasNonnegCoeffs_X.mul hVnonneg) _))).ne'
-  have hVid : V = U - C (2 / ((N + ℓ : ℕ) : ℝ)) * (X * U.derivative) := by
-    have h := schurSzegoComp_commonKernel_eq_sub_derivative N (N + ℓ - 1) p
-    rw [show N + ℓ - 1 + 1 = N + ℓ by lia] at h
-    have hcast : ((N + ℓ - 1 : ℕ) : ℝ) + 1 = ((N + ℓ : ℕ) : ℝ) := by
-      exact_mod_cast (show N + ℓ - 1 + 1 = N + ℓ by lia)
-    rwa [hcast] at h
-  have hsign : ∀ r, U.IsRoot r → (W + X * V).eval r * U.derivative.eval r < 0 := by
-    intro r hr
+    refine natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_add_le _ _).trans
+      (max_le hWd.le (natDegree_mul_le.trans (by rw [natDegree_X, hVd]; lia)))) ?_
+    rw [coeff_add, ← hWd]
+    exact (add_pos_of_pos_of_nonneg hWpos (hXV _)).ne'
+  have hsign : ∀ r, U.IsRoot r → (W + X * V).eval r * U.derivative.eval r < 0 := fun r hr => by
     have hWU := hUW.1.eval_mul_derivative_neg_of_left_root_of_no_common hUpos hWpos hUW.2 hr
-    have hVeval : V.eval r = -(2 / ((N + ℓ : ℕ) : ℝ)) * r * U.derivative.eval r := by
-      rw [hVid]
-      simp only [eval_sub, eval_mul, eval_C, eval_X, hr.eq_zero]
-      ring
-    have hc : 0 < 2 / ((N + ℓ : ℕ) : ℝ) := by positivity
-    have hsq : 0 ≤ 2 / ((N + ℓ : ℕ) : ℝ) * (r * U.derivative.eval r) ^ 2 := by positivity
-    have hexp : (W + X * V).eval r * U.derivative.eval r =
-        W.eval r * U.derivative.eval r -
-          2 / ((N + ℓ : ℕ) : ℝ) * (r * U.derivative.eval r) ^ 2 := by
-      simp only [eval_add, eval_mul, eval_X, hVeval]
-      ring
-    rw [hexp]
+    rw [hV, schurSzegoComp_commonKernel_eq_sub_derivative N (N + ℓ - 1) p,
+      Nat.sub_add_cancel (by lia : 1 ≤ N + ℓ), ← hU]
+    simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X, hr.eq_zero]
+    have : 0 ≤ 2 / ((N + ℓ - 1 : ℕ) + 1 : ℝ) * (r * U.derivative.eval r) ^ 2 := by positivity
     linarith
   obtain ⟨hGint, hGno, hGneg⟩ :=
     strictInterl_and_noCommonRoot_of_eval_mul_derivative_neg hUW.1.1.2 hUpos
       (by rw [hUd]; lia) hGnonneg hGzero (by rw [hGd, hUd]; lia) hsign
-  have hGpos : HasPosLeadingCoeff (W + X * V) :=
-    hGnonneg.pos_leadingCoeff (fun hz => by simp [hz] at hGzero)
-  have hscale1 : 0 < (N.factorial : ℝ) / ((N + ℓ).factorial : ℝ) := by positivity
-  have hscale2 : 0 < (N.factorial : ℝ) / ((N + ℓ - 1).factorial : ℝ) := by positivity
-  rw [compression_eq_schurSzegoComp, compression_nextPolynomial N ℓ a p hN hp.le]
-  refine ⟨?_, ?_, hasPosLeadingCoeff_C_mul hscale1 hUpos, hasPosLeadingCoeff_C_mul hscale2 hGpos,
-    ?_, ?_, ?_, ?_⟩
-  · rw [natDegree_C_mul hscale1.ne']
-    exact hUd
-  · rw [natDegree_C_mul hscale2.ne']
-    exact hGd
-  · rw [roots_C_mul _ hscale1.ne']
-    exact hUneg
-  · rw [roots_C_mul _ hscale2.ne']
-    exact hGneg
-  · exact (hGint.C_mul_left hscale1.ne').C_mul_right hscale2.ne'
-  · intro r hr hr'
-    rw [IsRoot.def, eval_mul, eval_C] at hr hr'
-    exact hGno r ((mul_eq_zero.mp hr).resolve_left hscale1.ne')
-      ((mul_eq_zero.mp hr').resolve_left hscale2.ne')
+  have hs1 : 0 < (N.factorial : ℝ) / ((N + ℓ).factorial : ℝ) := by positivity
+  have hs2 : 0 < (N.factorial : ℝ) / ((N + ℓ - 1).factorial : ℝ) := by positivity
+  rw [compression_eq_schurSzegoComp, compression_nextPolynomial N ℓ a p hN hp.le,
+    natDegree_C_mul hs1.ne', natDegree_C_mul hs2.ne', roots_C_mul _ hs1.ne',
+    roots_C_mul _ hs2.ne']
+  refine ⟨hUd, hGd, hasPosLeadingCoeff_C_mul hs1 hUpos,
+    hasPosLeadingCoeff_C_mul hs2 (hGnonneg.pos_leadingCoeff fun hz => by simp [hz] at hGzero),
+    roots_schurSzegoComp_neg_of_roots_neg (splits_commonKernel hm) hHpos (fun r hr =>
+      lt_zero_of_isRoot_commonKernel ((mem_roots (commonKernel_ne_zero _)).mp hr)) hps hppos hneg,
+    hGneg, (hGint.C_mul_left hs1.ne').C_mul_right hs2.ne', fun r hr hr' => hGno r ?_ ?_⟩
+  · simpa [hs1.ne'] using hr
+  · simpa [hs2.ne'] using hr'
 
 /-- **Degree-changing factorial compression** (Theorem 4.1 of Zhang, SSRN 7510941, in the general
 level-`ℓ`, shift-`a` form).  Let `N ≠ 0`, `ℓ ≤ N`, `a > 0`, and let `p` have degree `N`, positive

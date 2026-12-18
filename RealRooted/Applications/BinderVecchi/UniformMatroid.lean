@@ -51,8 +51,7 @@ theorem convSum_eq (a b m : ℕ) : convSum a b m = (a + b + m + 1).choose m := b
   rw [hzero, zero_add] at h
   have htail : ∑ i ∈ range (b + m + 1),
       (a + i).choose a * (a + b + m - (a + i)).choose b = convSum a b m := by
-    rw [convSum]
-    rw [← sum_subset (range_subset_range.mpr (by lia : m + 1 ≤ b + m + 1))]
+    rw [convSum, ← sum_subset (range_subset_range.mpr (by lia : m + 1 ≤ b + m + 1))]
     · apply sum_congr rfl
       intro i hi
       have hi' : i ≤ m := by simpa only [mem_range, Nat.lt_succ_iff] using hi
@@ -284,8 +283,7 @@ theorem coeff_zero_transform_weightPolynomial (r n i : ℕ) (hr : 1 ≤ r) :
     have h0 : (sturmDerangementsExc (m + 1)).coeff 0 = 0 :=
       Polynomial.X_dvd_iff.mp (X_dvd_sturmDerangementsExc (m + 1))
     simp [DerangementTransform.polynomial, h0]
-  · intro h
-    exact absurd (mem_range.mpr (by lia)) h
+  · exact fun h => absurd (mem_range.mpr (by lia)) h
 
 /-- **Binder--Vecchi, Theorem 1.4** (Pólya frequency form): the refined Hodge--Poincaré
 polynomial of `U_{r,n}` has nonnegative coefficients and only real nonpositive roots, for
@@ -388,8 +386,7 @@ theorem coeff_zero_eulerianTransform_weightPolynomial (r n i : ℕ) (hr : 1 ≤ 
   · intro j _ hj
     obtain ⟨m, rfl⟩ : ∃ m, j = m + 1 := ⟨j - 1, by lia⟩
     simp [EulerianTransform.image]
-  · intro h
-    exact absurd (mem_range.mpr (by lia)) h
+  · exact fun h => absurd (mem_range.mpr (by lia)) h
 
 /-- **Binder--Vecchi, Theorem 1.6** (Pólya frequency form): the modified augmented refined
 Hodge--Poincaré polynomial of `U_{r,n}` has nonnegative coefficients and only real nonpositive

@@ -39,8 +39,7 @@ theorem IsLaguerrePolyaTypeI.norm_add_le_exp {f : ℂ → ℂ} (hf : IsLaguerreP
     ‖f ((x : ℂ) + z)‖ ≤ |(f (x : ℂ)).re| *
       Real.exp ((_root_.deriv f (x : ℂ)).re / (f (x : ℂ)).re * ‖z‖) := by
   have hxre : (f (x : ℂ)).re ≠ 0 := by
-    intro h
-    exact hx (Complex.ext h (hf.toLaguerrePolya.im_ofReal x))
+    exact fun h => hx (Complex.ext h (hf.toLaguerrePolya.im_ofReal x))
   obtain ⟨p, hp, hlim⟩ := hf
   have h0 := tendstoLocallyUniformlyOn_univ.mpr hlim
   have h1 := h0.deriv

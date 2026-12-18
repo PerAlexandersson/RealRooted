@@ -69,9 +69,7 @@ protected theorem IsPolyaFreqSeq.tail_of_zeros {a : ℕ → ℝ}
 theorem toeplitz_const_mul_sequence (C : ℝ) (a : ℕ → ℝ) :
     toeplitz (fun d => C * a d) = C • toeplitz a := by
   ext i j
-  by_cases hji : j ≤ i
-  · simp [toeplitz_apply, hji]
-  · simp [toeplitz_apply, hji]
+  by_cases hji : j ≤ i <;> simp [toeplitz_apply, hji]
 
 /-- Nonnegative scalar multiplication preserves the PF property for arbitrary
 sequences, not only polynomial coefficient sequences. -/

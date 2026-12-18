@@ -102,8 +102,7 @@ theorem quadraticInterlacingPencil_card_roots_gt_eq_of_no_crossing
   · intro μ hμ
     rw [hdegree μ hμ, hdegree μ₀ ⟨le_rfl, hμ₀μ₁⟩]
   · exact hsplits
-  · intro μ hμ hroot
-    exact hno μ hμ ((quadraticParameterEvaluation_isRoot_iff F G H r μ).2 hroot)
+  · exact fun μ hμ hroot => hno μ hμ ((quadraticParameterEvaluation_isRoot_iff F G H r μ).2 hroot)
   · intro μ hμ ρ hρ
     obtain ⟨ε, hε, hlocal⟩ :=
       exists_eps_forall_quadraticInterlacingPencil_root_count_le_near
@@ -234,8 +233,7 @@ private theorem eval_mul_derivative_pos_of_root_count_eq
     have heq :
         (p.eval r * e) * (q.derivative.eval r * e) =
           p.eval r * q.derivative.eval r * (e * e) := by ring
-    rw [heq, heSq, mul_one] at hprod0
-    exact hprod0
+    rwa [heq, heSq, mul_one] at hprod0
   exact hprod
 
 /-- An exact downward chamber jump forces a nonnegative tangent residue at the
@@ -265,83 +263,36 @@ theorem quadraticInterlacingTangent_residue_nonneg_of_exact_crossing
         ((quadraticInterlacingPencil F G H μR).roots.filter (r < ·)).card + 1) :
     0 ≤ (quadraticInterlacingTangent F G a).eval r /
       (quadraticInterlacingPencil F G H a).derivative.eval r := by
-  let Q : ℝ → ℝ[X] := fun b => quadraticInterlacingPencil F G H b
-  let A := quadraticInterlacingTangent F G a
-  have haIcc : a ∈ Set.Icc μL μR := ⟨hμLa.le, haμR.le⟩
-  have hcountAt :=
-    quadraticInterlacingPencil_card_roots_gt_at_crossing_eq_right
-      hμLa haμR hD hdegree hdegree_local hsplits hsimple hroot hnoLeft
-      hnoRight hexact
-  have hlocal := exists_eventually_quadraticInterlacingPencil_root_count_bounds
-    hD (hdegree_local a haIcc) (hsplits a haIcc) (hsimple a haIcc) hroot
-  have hmulNonneg : 0 ≤ A.eval r * (Q a).derivative.eval r := by
-    by_contra hnot
-    have hmulNeg : A.eval r * (Q a).derivative.eval r < 0 :=
-      lt_of_not_ge hnot
-    have hphiCont : ContinuousAt
-        (fun b => (2 * A.eval r + (b - a) * F.eval r) *
-          (Q a).derivative.eval r) a := by
-      fun_prop
-    have hphiNeg : ∀ᶠ b in 𝓝 a,
-        (2 * A.eval r + (b - a) * F.eval r) *
-          (Q a).derivative.eval r < 0 := by
-      apply hphiCont.eventually_lt continuousAt_const
-      nlinarith
-    have hrightEvent : ∀ᶠ b in 𝓝 a,
-        ((((Q a).roots.filter (r < ·)).card ≤
-            ((Q b).roots.filter (r < ·)).card ∧
-          ((Q b).roots.filter (r < ·)).card ≤
-            ((Q a).roots.filter (r < ·)).card + 1) ∧
-          b < μR) ∧
-        (2 * A.eval r + (b - a) * F.eval r) *
-          (Q a).derivative.eval r < 0 :=
-      (hlocal.and (eventually_lt_nhds haμR)).and hphiNeg
-    obtain ⟨b, hab, ⟨⟨hbBounds, hbμR⟩, hphi⟩⟩ := hrightEvent.exists_gt
-    have hbIcc : b ∈ Set.Icc μL μR :=
-      ⟨hμLa.le.trans hab.le, hbμR.le⟩
-    have hright := quadraticInterlacingPencil_card_roots_gt_eq_of_no_crossing
-      hbμR.le hD
-      (fun μ hμ => hdegree μ ⟨(hμLa.le.trans hab.le).trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hdegree_local μ
-        ⟨(hμLa.le.trans hab.le).trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hsplits μ ⟨(hμLa.le.trans hab.le).trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hsimple μ ⟨(hμLa.le.trans hab.le).trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hnoRight μ ⟨hab.trans_le hμ.1, hμ.2⟩)
-    have hbCount : ((Q b).roots.filter (r < ·)).card =
-        ((Q a).roots.filter (r < ·)).card := by
-      dsimp only [Q] at hright hcountAt ⊢
-      lia
-    have hbNotRoot : ¬(Q b).IsRoot r := by
-      intro hbr
-      exact hnoRight b ⟨hab, hbμR.le⟩
-        ((quadraticParameterEvaluation_isRoot_iff F G H r b).2 hbr)
-    have hbNotMem : r ∉ (Q b).roots := by
-      intro hmem
-      exact hbNotRoot (Polynomial.isRoot_of_mem_roots hmem)
-    have hprod := eval_mul_derivative_pos_of_root_count_eq
-      (hsplits b hbIcc) (hpos b hbIcc) (hsplits a haIcc) (hpos a haIcc)
-      (hsimple a haIcc) hroot hbNotMem hbCount
-    have hQexpand : (Q b).eval r =
-        (b - a) * (2 * A.eval r + (b - a) * F.eval r) := by
-      have hzero : (Q a).eval r = 0 := Polynomial.IsRoot.def.mp hroot
-      calc
-        (Q b).eval r = (Q a).eval r +
-            (b - a) * (2 * A.eval r + (b - a) * F.eval r) := by
-              dsimp only [Q, A, quadraticInterlacingPencil,
-                quadraticInterlacingTangent]
-              simp only [eval_add, eval_mul, eval_C]
-              ring
-        _ = (b - a) * (2 * A.eval r + (b - a) * F.eval r) := by
-          rw [hzero, zero_add]
-    rw [hQexpand] at hprod
-    have hneg := mul_neg_of_pos_of_neg (sub_pos.mpr hab) hphi
-    apply (not_lt_of_ge hprod.le)
+  have haI : a ∈ Set.Icc μL μR := ⟨hμLa.le, haμR.le⟩
+  have hcount := quadraticInterlacingPencil_card_roots_gt_at_crossing_eq_right
+    hμLa haμR hD hdegree hdegree_local hsplits hsimple hroot hnoLeft hnoRight hexact
+  rw [← mul_div_mul_right _ _ ((hsimple a haI).eval_derivative_ne_zero hroot)]
+  refine div_nonneg (not_lt.mp fun hneg => ?_) (mul_self_nonneg _)
+  have hφ : ∀ᶠ b in 𝓝 a,
+      (2 * (quadraticInterlacingTangent F G a).eval r + (b - a) * F.eval r) *
+        (quadraticInterlacingPencil F G H a).derivative.eval r < 0 := by
+    apply ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
     nlinarith
-  have hderNe : (Q a).derivative.eval r ≠ 0 :=
-    (hsimple a haIcc).eval_derivative_ne_zero hroot
-  rcases lt_or_gt_of_ne hderNe with hderNeg | hderPos
-  · exact div_nonneg_of_nonpos (by nlinarith) hderNeg.le
-  · exact div_nonneg (by nlinarith) hderPos.le
+  obtain ⟨b, hab, hbμR, hφb⟩ := ((eventually_lt_nhds haμR).and hφ).exists_gt
+  have hs := Set.Icc_subset_Icc_left (b := μR) (hμLa.le.trans hab.le)
+  have hb := quadraticInterlacingPencil_card_roots_gt_eq_of_no_crossing hbμR.le hD
+    (fun μ hμ => hdegree μ (hs hμ)) (fun μ hμ => hdegree_local μ (hs hμ))
+    (fun μ hμ => hsplits μ (hs hμ)) (fun μ hμ => hsimple μ (hs hμ))
+    (fun μ hμ => hnoRight μ ⟨hab.trans_le hμ.1, hμ.2⟩)
+  have hbI : b ∈ Set.Icc b μR := ⟨le_rfl, hbμR.le⟩
+  have hprod := eval_mul_derivative_pos_of_root_count_eq (hsplits b (hs hbI))
+    (hpos b (hs hbI)) (hsplits a haI) (hpos a haI) (hsimple a haI) hroot
+    (fun h => hnoRight b ⟨hab, hbμR.le⟩
+      ((quadraticParameterEvaluation_isRoot_iff F G H r b).2 (isRoot_of_mem_roots h)))
+    (hb.trans hcount.symm)
+  have hQ : (quadraticInterlacingPencil F G H b).eval r =
+      (b - a) * (2 * (quadraticInterlacingTangent F G a).eval r + (b - a) * F.eval r) := by
+    have h0 := hroot.eq_zero
+    simp only [quadraticInterlacingPencil, quadraticInterlacingTangent, eval_add, eval_mul,
+      eval_C] at h0 ⊢
+    linear_combination h0
+  rw [hQ] at hprod
+  nlinarith [mul_neg_of_pos_of_neg (sub_pos.2 hab) hφb]
 
 /-- If the leading spatial polynomial does not vanish at `r`, the parameter
 evaluation is a genuine quadratic. -/
@@ -538,8 +489,7 @@ private theorem quadraticParameterEvaluation_positiveRootCount_le_one_of_mul_neg
   have htrail : p.trailingCoeff = H.eval r := by
     rw [trailingCoeff_eq_coeff_zero]
     · exact (quadraticParameterEvaluation_end_coeffs F G H r).1
-    · rw [(quadraticParameterEvaluation_end_coeffs F G H r).1]
-      exact hHne
+    · rwa [(quadraticParameterEvaluation_end_coeffs F G H r).1]
   have hodd : Odd p.signVariations := by
     rw [← Nat.not_even_iff_odd]
     intro heven
@@ -598,16 +548,12 @@ theorem quadraticParameterEvaluation_positiveRootCount_le
   have hFGcount := rootCountAboveOriented_of_strictInterl hFG r
   have hGHcount := rootCountAboveOriented_of_strictInterl hGH r
   have hnFG : nG = nF ∨ nG = nF + 1 := by
-    have hle : nF ≤ nG := by
-      exact_mod_cast hFGcount.1
-    have hle' : nG ≤ nF + 1 := by
-      exact_mod_cast hFGcount.2
+    have hle : nF ≤ nG := by exact_mod_cast hFGcount.1
+    have hle' : nG ≤ nF + 1 := by exact_mod_cast hFGcount.2
     grind
   have hnGH : nH = nG ∨ nH = nG + 1 := by
-    have hle : nG ≤ nH := by
-      exact_mod_cast hGHcount.1
-    have hle' : nH ≤ nG + 1 := by
-      exact_mod_cast hGHcount.2
+    have hle : nG ≤ nH := by exact_mod_cast hGHcount.1
+    have hle' : nH ≤ nG + 1 := by exact_mod_cast hGHcount.2
     grind
   have hpdeg : p.natDegree = 2 :=
     quadraticParameterEvaluation_natDegree hrF
@@ -675,8 +621,7 @@ theorem quadraticInterlacingPencil_one_positive_crossing_exact_drop
         (quadraticParameterEvaluation F G H r).roots.count a ∧
       (quadraticParameterEvaluation F G H r).roots.count a = 1 := by
   let q := quadraticParameterEvaluation F G H r
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by
-    simp [hrs]
+  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
   obtain ⟨haq, hapos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hamem
   have haroot : q.IsRoot a := Polynomial.isRoot_of_mem_roots haq
   have haQroot : (quadraticInterlacingPencil F G H a).IsRoot r :=
@@ -699,18 +644,15 @@ theorem quadraticInterlacingPencil_one_positive_crossing_exact_drop
     hFpos hGpos hHpos hFG hGH hrF hrG hrH
   have hbudget : q.roots.count a ≤
       (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    rw [hsum]
-    exact hbudget0
+    rwa [hsum]
   have hFleH : (F.roots.filter (r < ·)).card ≤
       (H.roots.filter (r < ·)).card := by
     have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1
     have hGHcount := (rootCountAboveOriented_of_strictInterl hGH r).1
     exact_mod_cast hFGcount.trans hGHcount
-  have hQ0 : quadraticInterlacingPencil F G H 0 = H := by
-    simp [quadraticInterlacingPencil]
+  have hQ0 : quadraticInterlacingPencil F G H 0 = H := by simp [quadraticInterlacingPencil]
   have hdrop := Nat.sub_add_cancel hFleH
-  rw [hQ0] at hjump ⊢
-  rw [hR] at hjump ⊢
+  rw [hQ0, hR] at hjump ⊢
   change q.roots.count a ≤ _ at hbudget
   have hmult_eq_drop : q.roots.count a =
       (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
@@ -742,10 +684,8 @@ private theorem quadraticInterlacingPencil_two_crossing_bounds
   dsimp only
   let q := quadraticParameterEvaluation F G H r
   let m := (a + b) / 2
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by
-    simp [hrs]
-  have hbmem : b ∈ positiveQuadraticParameterRoots F G H r := by
-    simp [hrs]
+  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
+  have hbmem : b ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
   obtain ⟨hamemQ, hapos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hamem
   obtain ⟨hbmemQ, hbpos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hbmem
   have hab : a < b := by
@@ -847,16 +787,14 @@ theorem quadraticInterlacingPencil_two_positive_crossings_exact_drop
     hFpos hGpos hHpos hFG hGH hrF hrG hrH
   have hbudget : q.roots.count a + q.roots.count b ≤
       (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    rw [hsum]
-    exact hbudget0
+    rwa [hsum]
   have hFleH : (F.roots.filter (r < ·)).card ≤
       (H.roots.filter (r < ·)).card := by
     have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1
     have hGHcount := (rootCountAboveOriented_of_strictInterl hGH r).1
     exact_mod_cast hFGcount.trans hGHcount
   have hdrop := Nat.sub_add_cancel hFleH
-  have hQ0 : quadraticInterlacingPencil F G H 0 = H := by
-    simp [quadraticInterlacingPencil]
+  have hQ0 : quadraticInterlacingPencil F G H 0 = H := by simp [quadraticInterlacingPencil]
   rw [hQ0] at hjumpA ⊢
   rw [hR] at hjumpB ⊢
   change q.roots.count a + q.roots.count b ≤ _ at hbudget

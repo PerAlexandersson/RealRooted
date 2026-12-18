@@ -69,8 +69,7 @@ theorem aeval_normalized_ne_zero {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi 
   intro heq
   have hroot : u ∈ ((normalized d h m).map (algebraMap ℝ ℂ)).roots := by
     apply (mem_roots (Polynomial.map_ne_zero hp)).mpr
-    rw [IsRoot.def, Polynomial.eval_map_algebraMap]
-    exact heq
+    rwa [IsRoot.def, Polynomial.eval_map_algebraMap]
   exact (not_le_of_gt hu) (hr u hroot)
 
 /-- The normalized paired flow is the scalar disk kernel with the polynomial's squared value. -/
@@ -86,13 +85,11 @@ theorem normalized_flowRow_pair {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi :
     intro j hj heq
     have hr := normalized_roots_mem_Icc hd hlo hhi m _ (indexedRoots_mem hs hj)
     have hnorm : ‖(indexedRoots (normalized d h m) j : ℂ)‖ ≤ 1 := by
-      rw [Complex.norm_real, Real.norm_eq_abs, abs_le]
-      exact hr
+      rwa [Complex.norm_real, Real.norm_eq_abs, abs_le]
     rw [sub_eq_zero.mp heq] at hu
     exact (not_le_of_gt hu) hnorm
   have hp := weighted_polynomial_formalFlow_pair d h hs u hur
-  rw [(normalized_natDegree_and_leadingCoeff_pos hd h m).1] at hp
-  exact hp
+  rwa [(normalized_natDegree_and_leadingCoeff_pos hd h m).1] at hp
 
 /-- The exact normalized Turán kernel identity, stated with the Cauchy-product sign. -/
 theorem normalized_turan_kernel {d h : ℝ} (hd : 0 < d) (hlo : -d ≤ h) (hhi : h ≤ d)

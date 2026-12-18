@@ -67,8 +67,7 @@ theorem nodal_eq_quasiJacobiPolynomial {q : ℕ} (hq : 1 ≤ q)
     simp [v]
   have hpdata : p.IsMonicOfDegree q :=
     quasiJacobiPolynomial_isMonicOfDegree hq hα hβ
-  have hpdeg : p.degree = q := by
-    rw [degree_eq_natDegree hpdata.ne_zero, hpdata.natDegree_eq]
+  have hpdeg : p.degree = q := by rw [degree_eq_natDegree hpdata.ne_zero, hpdata.natDegree_eq]
   apply Polynomial.eq_of_degree_le_of_eval_index_eq Finset.univ hx.injOn
   · rw [hvdeg]
     simp
@@ -204,8 +203,7 @@ theorem shiftedJacobi_eval_derivative_nodal_mul_inner_basis
       sub_eq_zero] using horthrem
   have hinner :
       d * shiftedJacobiInner α β b p = shiftedJacobiInner α β p p := by
-    rw [shiftedJacobiInner_comm α β b p]
-    exact hinner'
+    rwa [shiftedJacobiInner_comm α β b p]
   exact hinner
 
 /-- Exact quadrature identifies a quasi-Jacobi weight times the preceding
@@ -320,8 +318,7 @@ theorem quasiJacobiEta_pos_of_roots
     hq hα hβ x hx hroot i
   have hdpw : 0 < (d * p) * w := by
     rw [mul_assoc, mul_comm p w, ← mul_assoc]
-    rw [hid]
-    exact hnormpos
+    rwa [hid]
   have hdp : 0 < d * p := by
     rcases (mul_pos_iff.mp hdpw) with h | h
     · exact h.1

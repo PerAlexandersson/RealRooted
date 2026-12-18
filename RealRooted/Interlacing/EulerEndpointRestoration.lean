@@ -41,8 +41,7 @@ private theorem exists_exterior_roots_of_reciprocal_endpoint_signs
     rwa [hp] at he
   have hcountP : g.roots.countP (rmax < ·) = 0 := by
     rw [Multiset.countP_eq_zero]
-    intro r hr
-    exact not_lt_of_ge (hmax r (isRoot_of_mem_roots hr))
+    exact fun r hr => not_lt_of_ge (hmax r (isRoot_of_mem_roots hr))
   have hdpos : 0 < g.derivative.eval rmax := by
     have he := deriv_at_root_sign hs hg rmax ((mem_roots hg.ne_zero).mpr hrmax)
       (Multiset.count_eq_one_of_mem hgs.roots_nodup ((mem_roots hg.ne_zero).mpr hrmax))
@@ -72,8 +71,7 @@ private theorem splits_nodup_neg_of_complete_root_list {P : ℝ[X]} {L : List �
     P.Splits ∧ P.roots.Nodup ∧ ∀ r ∈ P.roots, r < 0 := by
   have hsub : (L : Multiset ℝ) ≤ P.roots := by
     rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hLnodup)]
-    intro r hr
-    exact (mem_roots hP).mpr (hLroots r (Multiset.mem_coe.mp hr)).1
+    exact fun r hr => (mem_roots hP).mpr (hLroots r (Multiset.mem_coe.mp hr)).1
   have heq : (L : Multiset ℝ) = P.roots :=
     Multiset.eq_of_le_of_card_le hsub (by rw [Multiset.coe_card, hLlen]; exact card_roots' P)
   refine ⟨splits_iff_card_roots.mpr (by rw [← heq, Multiset.coe_card, hLlen]), ?_, ?_⟩
@@ -97,94 +95,41 @@ theorem splits_nodup_neg_of_reciprocal_endpoint_signs
     (hsmall : P.eval (-s) < 0)
     (hrootbound : ∀ r, g.IsRoot r → r < -s) :
     P.Splits ∧ P.roots.Nodup ∧ ∀ r ∈ P.roots, r < 0 := by
-  have hder := interlaces_derivative_of_pos_natDegree hg.ne_zero hs hg (by lia)
-  obtain ⟨_, hderrr, _, rs, ss, hrs, _, hreq, hseq, hinter⟩ := hder
+  obtain ⟨_, hderrr, _, rs, ss, hrs, _, hreq, hseq, hinter⟩ :=
+    interlaces_derivative_of_pos_natDegree hg.ne_zero hs hg (by lia)
   have hrslen : rs.length = g.natDegree := by
     rw [← Multiset.coe_card, hreq, splits_iff_card_roots.mp hs]
-  have hrsne : rs ≠ [] := by intro he; simp only [he, List.length_nil] at hrslen; lia
-  have hroot {r : ℝ} (hr : r ∈ rs) : g.IsRoot r := by
-    apply isRoot_of_mem_roots
-    rw [← hreq]
-    exact Multiset.mem_coe.mpr hr
-  have hconsecutive : ∀ pre : List ℝ, ∀ {r₁ r₂ : ℝ} {rest : List ℝ},
-      rs = pre ++ r₁ :: r₂ :: rest → P.eval r₁ * P.eval r₂ < 0 := by
-    intro pre r₁ r₂ rest heq
-    have hr₁ : g.IsRoot r₁ := hroot (by rw [heq]; simp)
-    have hr₂ : g.IsRoot r₂ := hroot (by rw [heq]; simp)
-    have hd := MaWang.eval_mul_eval_nonpos_of_interlacing_consecutive hderrr.2
-      hrs hseq hinter heq
-    have hdneg : g.derivative.eval r₁ * g.derivative.eval r₂ < 0 :=
-      lt_of_le_of_ne hd (mul_ne_zero
-        (hgs.eval_derivative_ne_zero hr₁) (hgs.eval_derivative_ne_zero hr₂))
-    have he : 0 < (P.eval r₁ * P.eval r₂) *
-        (g.derivative.eval r₁ * g.derivative.eval r₂) := by
-      convert mul_pos (hflux r₁ hr₁) (hflux r₂ hr₂) using 1
-      ring
-    exact ((mul_pos_iff.mp he).resolve_left (by intro hp; linarith [hp.2])).1
+  have hroot {r : ℝ} (hr : r ∈ rs) : g.IsRoot r :=
+    isRoot_of_mem_roots (hreq ▸ Multiset.mem_coe.mpr hr)
   obtain ⟨inner, hinnerlen, hinnerinter, hinnerroot, hinnerorder⟩ :=
-    MaWang.exists_roots_strictly_interlacing_of_consecutive_signs hrs hconsecutive
-  let rmax := rs.getLast hrsne
-  have hrmax : g.IsRoot rmax := hroot (List.getLast_mem hrsne)
-  have hmax : ∀ r, g.IsRoot r → r ≤ rmax := by
-    intro r hr
-    apply hrs.rel_getLast
-    apply Multiset.mem_coe.mp
-    rw [hreq]
-    exact (mem_roots hg.ne_zero).mpr hr
+    MaWang.exists_roots_strictly_interlacing_of_consecutive_signs hrs
+      fun pre r₁ r₂ rest heq => by
+        have hr₁ : g.IsRoot r₁ := hroot (by simp [heq])
+        have hr₂ : g.IsRoot r₂ := hroot (by simp [heq])
+        have hd : g.derivative.eval r₁ * g.derivative.eval r₂ < 0 :=
+          (MaWang.eval_mul_eval_nonpos_of_interlacing_consecutive hderrr.2 hrs hseq hinter
+            heq).lt_of_ne (mul_ne_zero (hgs.eval_derivative_ne_zero hr₁)
+              (hgs.eval_derivative_ne_zero hr₂))
+        nlinarith [mul_pos (hflux r₁ hr₁) (hflux r₂ hr₂)]
+  have hrsne : rs ≠ [] := List.ne_nil_of_length_pos (by lia)
+  have hrmax : g.IsRoot (rs.getLast hrsne) := hroot (List.getLast_mem hrsne)
   obtain ⟨u, v, hru, huv, hv0, hPu, hPv, hPui, hPvi, hleft⟩ :=
     exists_exterior_roots_of_reciprocal_endpoint_signs hg hs hgs hgrec hPrec hP0
-      hflux hrmax hmax hs0 hsmall hrootbound
-  have hu0 : u < 0 := huv.trans hv0
-  have hvui : v⁻¹ < u⁻¹ := (inv_lt_inv_of_neg hv0 hu0).mpr huv
-  have hui0 : u⁻¹ < 0 := inv_neg''.mpr hu0
-  have hvi0 : v⁻¹ < 0 := inv_neg''.mpr hv0
-  have hinner_u : ∀ r ∈ inner, r < u := fun r hr =>
-    (listInterlaces_all_le_getLast hrsne hrs hinnerinter r hr).trans_lt hru
-  have hleftinner : ∀ r ∈ inner, u⁻¹ < r := by
-    cases rs with
-    | nil => exact False.elim (hrsne rfl)
-    | cons r rs =>
-      intro t ht
-      exact (hleft r (hroot (by simp))).trans_le
-        (listInterlaces_all_ge inner rs r hinnerinter t ht)
-  let L := v⁻¹ :: u⁻¹ :: (inner ++ [u, v])
-  have hright : (inner ++ [u, v]).Pairwise (· < ·) := by
-    apply List.pairwise_append.mpr
-    refine ⟨hinnerorder, by simpa using huv, ?_⟩
-    intro r hr t ht
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
-    rcases ht with rfl | rfl
-    · exact hinner_u r hr
-    · exact (hinner_u r hr).trans huv
-  have hleftall : ∀ t ∈ inner ++ [u, v], u⁻¹ < t := by
-    intro t ht
-    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at ht
-    rcases ht with ht | rfl | rfl
-    · exact hleftinner t ht
-    · exact (hleft rmax hrmax).trans hru
-    · exact ((hleft rmax hrmax).trans hru).trans huv
-  have hLorder : L.Pairwise (· < ·) := by
-    apply List.pairwise_cons.mpr
-    refine ⟨?_, List.pairwise_cons.mpr ⟨hleftall, hright⟩⟩
-    intro t ht
-    rcases List.mem_cons.mp ht with rfl | ht
-    · exact hvui
-    · exact hvui.trans (hleftall t ht)
-  have hLroots : ∀ r ∈ L, P.IsRoot r ∧ r < 0 := by
-    intro r hr
-    simp only [L, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | hr | rfl | rfl
-    · exact ⟨hPvi, hvi0⟩
-    · exact ⟨hPui, hui0⟩
-    · exact ⟨hinnerroot r hr, (hinner_u r hr).trans hu0⟩
-    · exact ⟨hPu, hu0⟩
-    · exact ⟨hPv, hv0⟩
-  have hLnodup : L.Nodup :=
-    List.nodup_iff_pairwise_ne.mpr (hLorder.imp (fun h => h.ne))
-  have hLlen : L.length = P.natDegree := by
-    simp only [L, List.length_cons, List.length_append,
-      List.length_nil] at ⊢
-    lia
-  exact splits_nodup_neg_of_complete_root_list hP hLnodup hLroots hLlen
+      hflux hrmax (fun r hr => hrs.rel_getLast (by
+        rw [← Multiset.mem_coe, hreq]; exact (mem_roots hg.ne_zero).mpr hr)) hs0 hsmall
+      hrootbound
+  have hI : ∀ t ∈ inner, u⁻¹ < t ∧ t < u := fun t ht =>
+    ⟨(hleft _ (hroot (List.head_mem hrsne))).trans_le (listInterlaces_all_ge inner rs.tail _
+      (by rwa [List.cons_head_tail]) t ht),
+      (listInterlaces_all_le_getLast hrsne hrs hinnerinter t ht).trans_lt hru⟩
+  have := (hleft _ hrmax).trans hru
+  have := (inv_lt_inv_of_neg hv0 (huv.trans hv0)).mpr huv
+  have := inv_neg''.mpr hv0
+  refine splits_nodup_neg_of_complete_root_list (L := v⁻¹ :: u⁻¹ :: (inner ++ [u, v])) hP
+    (List.nodup_iff_pairwise_ne.mpr (List.Pairwise.imp ne_of_lt ?_)) ?_ (by simp; lia)
+  · simp only [List.pairwise_cons, List.pairwise_append, List.mem_cons, List.mem_append]
+    grind
+  · simp only [List.mem_cons, List.mem_append]
+    grind
 
 end RealRooted

@@ -118,9 +118,7 @@ theorem hasRowThreshold_gustafssonSolusRow {n : ℕ}
       · simp at hcoeff
       · rw [Polynomial.coeff_zero] at hcoeff
         exact False.elim ((lt_irrefl (0 : ℝ)) hcoeff)
-      · have hnot : ¬ j'.1 < phi.1 := by
-          intro hjlt
-          exact hlt (show j' < phi from hjlt)
+      · have hnot : ¬ j'.1 < phi.1 := by exact fun hjlt => hlt (show j' < phi from hjlt)
         simpa [j'] using le_of_not_gt hnot
 
 /-- Weak monotonicity of the threshold map, in the zero-based `Fin` indexing

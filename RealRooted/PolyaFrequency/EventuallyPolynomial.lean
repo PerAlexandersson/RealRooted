@@ -43,8 +43,7 @@ theorem toeplitz_causalFwdDiff (a : ℕ → ℝ) (i j : ℕ) :
       have hsucc : j + 1 ≤ i :=
         Nat.succ_le_iff.mpr (Nat.lt_of_sub_pos hpos)
       rw [toeplitz_apply, ite_eq_left hsucc]
-      have hindex : i - j = i - (j + 1) + 1 := by
-        lia
+      have hindex : i - j = i - (j + 1) + 1 := by lia
       rw [hindex]
       simp [Function.causalFwdDiff]
   · have hsucc : ¬ j + 1 ≤ i := fun h => hji (le_trans (Nat.le_succ _) h)
@@ -142,8 +141,7 @@ theorem IsPolyaFreqSeq.det_normalizedToeplitzMinorLimit_nonneg
     0 ≤ (normalizedToeplitzMinorLimit a rows).det := by
   apply Matrix.det_nonneg_of_tendsto
   · exact ha.eventually_det_normalizedToeplitzMinor_tail_nonneg hp hap hrows hrows_lt
-  · intro i j
-    exact tendsto_normalizedToeplitzMinor_tail hp hap rows i j
+  · exact fun i j => tendsto_normalizedToeplitzMinor_tail hp hap rows i j
 
 /-- Ordered initial-column minors of the causal forward-difference Toeplitz
 matrix are nonnegative under a nonzero eventual polynomial tail. -/

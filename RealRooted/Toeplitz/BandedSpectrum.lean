@@ -206,8 +206,7 @@ private theorem modulus_gap_of_pow {N M r q d : ℕ} (hd : 0 < d)
   have hp : ‖w i‖ ^ d < ‖w j‖ ^ d := by
     rw [← norm_pow, hf, ← norm_pow, hf]
     exact (hmv hiq).trans_lt (hgap.trans_le (hmv hjq))
-  have hri : (⟨r - 1, by lia⟩ : Fin N) ≤ i := by
-    simpa only [mem_Iio, not_lt] using hni
+  have hri : (⟨r - 1, by lia⟩ : Fin N) ≤ i := by simpa only [mem_Iio, not_lt] using hni
   exact (hmw hri).trans_lt
     ((lt_of_pow_lt_pow_left₀ d (norm_nonneg _) hp).trans_le (hmw (mem_Iic.mp hj)))
 
@@ -249,8 +248,7 @@ theorem isLimitOfZeros_bandedSymbol_of_simple_modulus_tie {r s : ℕ} (Q : ℂ[X
       (fun n t => (laurentSection (bandedSymbol Q r) n).charpoly.eval t) t₀ := by
   classical
   obtain ⟨d, q, P, hd, hq, hrq, hQP, hprim⟩ := exists_coprime_bandedSymbol_expand Q hr
-  have hdeg : r + s = d * P.natDegree := by
-    rw [← hN, hQP, natDegree_expand, Nat.mul_comm]
+  have hdeg : r + s = d * P.natDegree := by rw [← hN, hQP, natDegree_expand, Nat.mul_comm]
   have hqP : q < P.natDegree := Nat.lt_of_mul_lt_mul_left (by rw [← hrq, ← hdeg]; lia)
   let k := P.natDegree - q
   have hk : 0 < k := Nat.sub_pos_of_lt hqP
@@ -283,8 +281,7 @@ theorem isLimitOfZeros_bandedSymbol_of_simple_modulus_tie {r s : ℕ} (Q : ℂ[X
   have hvtie : ‖v ⟨q - 1, by lia⟩‖ = ‖v ⟨q, by lia⟩‖ := by
     apply modulus_tie_of_expand hd (hdeg.trans (congrArg (d * ·) hNP)) hrq hq
       (by lia) (by lia) D Q.leadingCoeff P.leadingCoeff hPa w hinj hmono v hmv
-    · rw [hexpand]
-      exact hf
+    · rwa [hexpand]
     · exact hfv'
     · exact htie
   have hlim := isLimitOfZeros_bandedSymbol_of_modulus_tie P hNP hq hk hP hprim t₀

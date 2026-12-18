@@ -162,8 +162,7 @@ lemma alpha_neg_one_pow (n k : ℕ) : (-1 : ℝ) ^ k * alpha n k = (-1) ^ n * al
   by_cases h : (Even n ↔ Even k)
   · rcases Nat.even_or_odd k with hk | hk
     · rw [hk.neg_one_pow, (h.mpr hk).neg_one_pow]
-    · have hn : Odd n := by
-        rw [← Nat.not_even_iff_odd] at hk ⊢; exact fun hn => hk (h.mp hn)
+    · have hn : Odd n := by rw [← Nat.not_even_iff_odd] at hk ⊢; exact fun hn => hk (h.mp hn)
       rw [hk.neg_one_pow, hn.neg_one_pow]
   · rw [alpha_parity h]; ring
 
@@ -307,16 +306,14 @@ lemma coeff_invqS_two : coeff 2 invqS = 1 / 2 := by
   have h := congrArg (coeff 2) qS_mul_invqS
   rw [coeff_mul, coeff_one] at h
   have h1 : coeff 1 invqS = 0 := isEvenPS_invqS.coeff_odd (by decide)
-  have h0 : coeff 0 invqS = 1 := by
-    rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_invqS]
+  have h0 : coeff 0 invqS = 1 := by rw [coeff_zero_eq_constantCoeff_apply, constantCoeff_invqS]
   simp [Finset.Nat.sum_antidiagonal_succ, qS, qc, h1, h0] at h
   norm_num at h
   linarith
 
 lemma polynomial_two :
     polynomial 2 = Polynomial.C (-1 / 2) + Polynomial.C (1 / 2) * Polynomial.X ^ 2 := by
-  have h20 : alpha 2 0 = -1 / 2 := by
-    simp [alpha, qS, qc]
+  have h20 : alpha 2 0 = -1 / 2 := by simp [alpha, qS, qc]
   have h21 : alpha 2 1 = 0 := alpha_parity (by decide)
   rw [polynomial]
   simp [Finset.sum_range_succ, h20, h21, alpha_self, eulerCoeff_zero, eulerCoeff_one,

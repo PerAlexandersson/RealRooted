@@ -172,11 +172,9 @@ theorem signVariations_eq_of_sign_coeff {p q : ℝ[X]}
     (h : ∀ k, SignType.sign (p.coeff k) = SignType.sign (q.coeff k)) :
     p.signVariations = q.signVariations := by
   have hsupp := support_eq_of_sign_coeff h
-  have hdeg : p.degree = q.degree := by
-    simp only [degree, hsupp]
+  have hdeg : p.degree = q.degree := by simp only [degree, hsupp]
   have hfun : SignType.sign ∘ p.coeff = SignType.sign ∘ q.coeff := funext h
-  have hzero : p = 0 ↔ q = 0 := by
-    rw [← support_eq_empty, hsupp, support_eq_empty]
+  have hzero : p = 0 ↔ q = 0 := by rw [← support_eq_empty, hsupp, support_eq_empty]
   by_cases hp : p = 0
   · simp [hp, hzero.mp hp]
   have hq : q ≠ 0 := fun hq => hp (hzero.mpr hq)
@@ -277,8 +275,7 @@ theorem splits_schurSzegoComp_of_roots_neg {n : ℕ} {P Q : ℝ[X]} (hP : P.natD
     rw [coeff_C_mul]
     rcases le_or_gt k Q.natDegree with hk | hk
     · have hpos := leadingCoeff_mul_coeff_pos_of_roots_neg hQs hQ0 hneg hk
-      have heq : c⁻¹ * Q.coeff k = c * Q.coeff k / c ^ 2 := by
-        field_simp
+      have heq : c⁻¹ * Q.coeff k = c * Q.coeff k / c ^ 2 := by field_simp
       rw [heq]
       positivity
     · rw [coeff_eq_zero_of_natDegree_lt hk, mul_zero]

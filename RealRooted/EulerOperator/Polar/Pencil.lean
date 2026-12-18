@@ -45,8 +45,7 @@ theorem strictInterl_polarTheta_self {N : ℕ} {p : ℝ[X]} (hp : IsPFPolynomial
   have hbase : StrictInterl q (theta q) :=
     strictInterl_self_theta_of_natDegree_ne_zero hqpf (by lia)
   have htheta_pf : IsPFPolynomial (theta q) := theta_preserves_pf hqpf
-  have htheta_deg : (theta q).natDegree ≤ N := by
-    exact (natDegree_theta_le q).trans hqdeg
+  have htheta_deg : (theta q).natDegree ≤ N := (natDegree_theta_le q).trans hqdeg
   have htransport :
       StrictInterl (reciprocalShift N (theta q)) (reciprocalShift N q) :=
     reciprocalShift_reverses_strictInterl hqpf htheta_pf hqdeg htheta_deg hbase
@@ -67,100 +66,35 @@ theorem strictInterl_derivative_polarTheta_boundary
     (hpolar0 : polarTheta M p ≠ 0)
     (hpolar_p : StrictInterl (polarTheta M p) p) :
     StrictInterl p.derivative (polarTheta M p) := by
-  have hp0 : p ≠ 0 := by
-    intro hzero
-    simp_all
-  have hpsplits : p.Splits := (hp.ne_zero_and_splits hp0).2
-  have hpnn : HasNonnegCoeffs p := hp.hasNonnegCoeffs
-  have hMpos : 0 < M := by lia
-  have hdernn : HasNonnegCoeffs p.derivative := hpnn.derivative
+  have hp0 : p ≠ 0 := by rintro rfl; simp at hpdeg
+  have hpnn := hp.hasNonnegCoeffs
   have hder0 : p.derivative ≠ 0 := p.derivative_ne_zero.mpr (by lia)
-  have hpolar_pf : IsPFPolynomial (polarTheta M p) :=
-    polarTheta_preserves_pf hp hpM
-  have hpolar_nn : HasNonnegCoeffs (polarTheta M p) :=
-    hpolar_pf.hasNonnegCoeffs
-  have htheta_pf : IsPFPolynomial (theta p) := theta_preserves_pf hp
-  have htheta0 : theta p ≠ 0 := by
-    unfold theta
-    exact mul_ne_zero Polynomial.X_ne_zero hder0
-  have htheta_splits : (theta p).Splits :=
-    (htheta_pf.ne_zero_and_splits htheta0).2
-  have hp_theta : StrictInterl p (theta p) := strictInterl_self_theta hp (by lia)
-  have hder_theta : StrictInterl p.derivative (theta p) := by
-    have hself : StrictInterl p.derivative (X * p.derivative) :=
-      strictInterl_self_X_mul_of_nonneg hder0
-        (hp.derivative.ne_zero_and_splits hder0).2 hdernn
-    simpa [theta] using hself
-  refine strictInterl_of_affine_family_nonneg hder0 hpolar0 hdernn hpolar_nn ?_
+  have hpolar_nn := (polarTheta_preserves_pf hp hpM).hasNonnegCoeffs
+  have hθ : StrictInterl p.derivative (theta p) := by
+    simpa [theta] using strictInterl_self_X_mul_of_nonneg hder0
+      (hp.derivative.ne_zero_and_splits hder0).2 hpnn.derivative
+  refine strictInterl_of_affine_family_nonneg hder0 hpolar0 hpnn.derivative hpolar_nn ?_
   intro s t hs ht
-  rcases lt_trichotomy s 1 with hs1 | rfl | hs1
-  · set fs : List ℝ[X] :=
-      [C (s * M) * p, C t * p.derivative,
-        C (1 - s) * polarTheta M p]
-    have hcommon : HasCommonInterleaver fs := by
-      refine ⟨p, ?_⟩
-      simp only [fs, List.mem_cons, List.not_mem_nil, or_false]
-      rintro q (rfl | rfl | rfl)
-      · exact StrictInterl.C_mul_left (StrictInterl.refl hp0 hpsplits) (by positivity)
-      · exact StrictInterl.C_mul_left
-          ((derivative_interlaces_of_natDegree_ne_zero hpsplits (by lia)).toStrictInterl) ht.ne'
-      · exact StrictInterl.C_mul_left hpolar_p (by linarith)
-    have hpos : ∀ q ∈ fs, HasPosLeadingCoeff q := by
-      simp only [fs, List.mem_cons, List.not_mem_nil, or_false]
-      rintro q (rfl | rfl | rfl)
-      · exact hasPosLeadingCoeff_C_mul (by positivity) (hpnn.pos_leadingCoeff hp0)
-      · exact hasPosLeadingCoeff_C_mul ht (hdernn.pos_leadingCoeff hder0)
-      · exact hasPosLeadingCoeff_C_mul (by linarith) (hpolar_nn.pos_leadingCoeff hpolar0)
-    have hsum := isRealRooted_sum_of_commonInterleaver hcommon hpos (by simp [fs])
-    have hsum_eq :
-        fs.sum = (C s * X + C t) * p.derivative + polarTheta M p := by
-      simp only [fs, List.sum_cons, List.sum_nil, add_zero]
-      unfold polarTheta theta
-      grind
-    simpa [hsum_eq] using hsum
-  · set fs : List ℝ[X] := [C (M : ℝ) * p, C t * p.derivative]
-    have hcommon : HasCommonInterleaver fs := by
-      refine ⟨p, ?_⟩
-      simp only [fs, List.mem_cons, List.not_mem_nil, or_false]
-      rintro q (rfl | rfl)
-      · exact StrictInterl.C_mul_left (StrictInterl.refl hp0 hpsplits) (by positivity)
-      · exact StrictInterl.C_mul_left
-          ((derivative_interlaces_of_natDegree_ne_zero hpsplits (by lia)).toStrictInterl) ht.ne'
-    have hpos : ∀ q ∈ fs, HasPosLeadingCoeff q := by
-      simp only [fs, List.mem_cons, List.not_mem_nil, or_false]
-      rintro q (rfl | rfl)
-      · exact hasPosLeadingCoeff_C_mul (by positivity) (hpnn.pos_leadingCoeff hp0)
-      · exact hasPosLeadingCoeff_C_mul ht (hdernn.pos_leadingCoeff hder0)
-    have hsum := isRealRooted_sum_of_commonInterleaver hcommon hpos (by simp [fs])
-    have hsum_eq :
-        fs.sum = (C (1 : ℝ) * X + C t) * p.derivative + polarTheta M p := by
-      simp only [fs, List.sum_cons, List.sum_nil, add_zero]
-      unfold polarTheta theta
-      grind
-    simpa [hsum_eq] using hsum
-  · set fs : List ℝ[X] :=
-      [C (s - 1) * theta p, C t * p.derivative, C (M : ℝ) * p]
-    have hcommon : HasCommonInterleaver fs := by
-      refine ⟨theta p, ?_⟩
-      simp only [fs, List.mem_cons, List.not_mem_nil, or_false]
-      rintro q (rfl | rfl | rfl)
-      · exact StrictInterl.C_mul_left (StrictInterl.refl htheta0 htheta_splits) (by linarith)
-      · exact StrictInterl.C_mul_left hder_theta ht.ne'
-      · exact StrictInterl.C_mul_left hp_theta (by positivity)
-    have hpos : ∀ q ∈ fs, HasPosLeadingCoeff q := by
-      simp only [fs, List.mem_cons, List.not_mem_nil, or_false]
-      rintro q (rfl | rfl | rfl)
-      · exact hasPosLeadingCoeff_C_mul (by linarith)
-          (htheta_pf.hasNonnegCoeffs.pos_leadingCoeff htheta0)
-      · exact hasPosLeadingCoeff_C_mul ht (hdernn.pos_leadingCoeff hder0)
-      · exact hasPosLeadingCoeff_C_mul (by positivity) (hpnn.pos_leadingCoeff hp0)
-    have hsum := isRealRooted_sum_of_commonInterleaver hcommon hpos (by simp [fs])
-    have hsum_eq :
-        fs.sum = (C s * X + C t) * p.derivative + polarTheta M p := by
-      simp only [fs, List.sum_cons, List.sum_nil, add_zero]
-      unfold polarTheta theta
-      grind
-    simpa [hsum_eq] using hsum
+  have key (r f k : ℝ[X]) (a c : ℝ) (ha : 0 ≤ a) (hc : 0 ≤ c) (hf : StrictInterl f r)
+      (hk : StrictInterl k r) (hr : StrictInterl p.derivative r) (hfp : HasPosLeadingCoeff f)
+      (hkp : HasPosLeadingCoeff k) (he : (C s * X + C t) * p.derivative + polarTheta M p =
+        C a * f + (C t * p.derivative + C c * k)) :
+      (C s * X + C t) * p.derivative + polarTheta M p ≠ 0 ∧
+        ((C s * X + C t) * p.derivative + polarTheta M p).Splits := by
+    rw [he]
+    simpa using (StrictInterl.weightedSum_right_of_nonneg [(a, f), (t, p.derivative), (c, k)] r
+      (by simp [ha, hc, ht.le]) (by simp [hf, hk, hr])
+      (by simp [hfp, hkp, hpnn.derivative.pos_leadingCoeff hder0]) (by simp [ht])).1
+  rcases le_or_gt s 1 with hs1 | hs1
+  · have hps := (hp.ne_zero_and_splits hp0).2
+    exact key p p (polarTheta M p) (s * M) (1 - s) (by positivity) (by linarith) (.refl hp0 hps)
+      hpolar_p (derivative_interlaces_of_natDegree_ne_zero hps (by lia)).toStrictInterl
+      (hpnn.pos_leadingCoeff hp0) (hpolar_nn.pos_leadingCoeff hpolar0)
+      (by simp only [polarTheta, theta, Polynomial.C_mul, C_sub, C_1]; ring)
+  · exact key (theta p) (theta p) p (s - 1) M (by linarith) (by positivity)
+      (.refl hθ.2.1.1 hθ.2.1.2) (strictInterl_self_theta hp (by lia)) hθ
+      ((theta_preserves_pf hp).hasNonnegCoeffs.pos_leadingCoeff hθ.2.1.1)
+      (hpnn.pos_leadingCoeff hp0) (by simp only [polarTheta, theta, C_sub, C_1]; ring)
 
 /-- The derivative of a PF polynomial precedes its polar Euler derivative at
 a strictly larger index. -/
@@ -197,8 +131,7 @@ theorem strictInterl_polarTheta_thetaPlusOne {N : ℕ} {p : ℝ[X]}
   have hqdeg2 : 2 ≤ q.natDegree := by lia
   have hqN : q.natDegree < N + 1 := by lia
   have hshift : 2 ≤ (reciprocalShift (N + 1) q).natDegree := by
-    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by
-      simp_all
+    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by simp_all
     exact le_trans (by lia) (le_natDegree_of_ne_zero hcoeff)
   have hpolar_q : StrictInterl (polarTheta (N + 1) q) q :=
     strictInterl_polarTheta_self hqpf (le_of_lt hqN) (by lia)
@@ -243,8 +176,7 @@ theorem strictInterl_thetaPlusOne_X_polarTheta_boundary {N : ℕ} {p : ℝ[X]}
     rw [hzero] at hcoeff
     simp_all
   have hshift : 1 ≤ (reciprocalShift (N + 1) q).natDegree := by
-    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by
-      simp_all
+    have hcoeff : (reciprocalShift (N + 1) q).coeff N ≠ 0 := by simp_all
     exact le_trans hN (le_natDegree_of_ne_zero hcoeff)
   have hpolar_q : StrictInterl (polarTheta (N + 1) q) q :=
     strictInterl_polarTheta_self hqpf (by lia) hshift

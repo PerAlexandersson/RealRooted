@@ -200,8 +200,7 @@ theorem polynomial_coeff_eq_zero_of_odd {P : ℚ[X][X]} (hP : P.Monic) {n : ℕ}
     simpa only [map_neg, map_one, neg_one_mul] using polynomial_comp_neg_X hP
   have hc := congrArg (fun p : Coordinates => p.coeff n) he
   rw [comp_C_mul_X_coeff, hn.neg_one_pow, mul_neg_one] at hc
-  have ht : (2 : ℚ[X][X]) * (polynomial P).coeff n = 0 := by
-    linear_combination -hc
+  have ht : (2 : ℚ[X][X]) * (polynomial P).coeff n = 0 := by linear_combination -hc
   exact (mul_eq_zero.mp ht).resolve_left (by norm_num)
 
 /-- The rational polynomial in `a,R,y` obtained by replacing `b²` with `y`. -/

@@ -129,8 +129,7 @@ private lemma mem_rootSlotInterval_of_strictInterl_witness
         have hidx :
             (⟨j.1 - 1 + 1, by simpa using hjr⟩ : Fin rs.reverse.length) =
               ⟨j.1, by simp⟩ := Fin.ext (by lia)
-        rw [hidx] at hb
-        exact hb
+        rwa [hidx] at hb
 
 protected lemma CommonInterleaver.RootSlots.mem_rootSlotInterval_of_strictInterl
     {f g : ℝ[X]} (hfg : StrictInterl f g) (j : Fin g.natDegree) :

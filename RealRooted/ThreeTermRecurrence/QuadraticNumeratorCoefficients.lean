@@ -76,8 +76,7 @@ theorem positivePrefixPolynomial_identity (N : ℕ) (hN : N ≠ 0) :
   have hident := affineDenominator_mul_mk 1 2 (1 + 1 / (N : ℝ) ^ 2) 1 2
   simp only [C_1, one_mul] at hident
   rw [hm, mul_left_comm, hident]
-  have he : (N : ℝ) ^ 2 * (1 + 1 / (N : ℝ) ^ 2) = (N : ℝ) ^ 2 + 1 := by
-    field_simp [hNreal]
+  have he : (N : ℝ) ^ 2 * (1 + 1 / (N : ℝ) ^ 2) = (N : ℝ) ^ 2 + 1 := by field_simp [hNreal]
   simp only [numerator, mul_add, mul_one, ← mul_assoc, ← map_mul, he]
   congr 2
   ring

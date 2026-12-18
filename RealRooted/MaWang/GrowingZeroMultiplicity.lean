@@ -112,8 +112,7 @@ theorem growingZeroStep_rootMultiplicity
   let m := f.natTrailingDegree
   change (growingZeroStep a b u v f).natTrailingDegree =
     if a + u * (m : ℝ) = 0 then m + 1 else m
-  have hm_le : m ≤ f.natDegree := by
-    exact f.natTrailingDegree_le_natDegree
+  have hm_le : m ≤ f.natDegree := f.natTrailingDegree_le_natDegree
   have hfm_pos : 0 < f.coeff m := by
     dsimp [m]
     rw [← Polynomial.rootMultiplicity_eq_natTrailingDegree']
@@ -126,8 +125,7 @@ theorem growingZeroStep_rootMultiplicity
   · apply le_antisymm
     · apply natTrailingDegree_le_of_ne_zero
       rw [growingZeroStep_coeff_succ]
-      have hfactor : a + u * ((m : ℝ) + 1) = u := by
-        linarith
+      have hfactor : a + u * ((m : ℝ) + 1) = u := by linarith
       rw [hfactor]
       have hsecond : 0 < (b - v * (m : ℝ)) * f.coeff m := by
         apply mul_pos
@@ -190,8 +188,7 @@ theorem growingZeroStep_hasNonnegCoeffs_iff
         apply add_nonneg
         · by_cases hk : f.rootMultiplicity 0 ≤ k + 1
           · apply mul_nonneg
-            · have hk_cast : (f.rootMultiplicity 0 : ℝ) ≤ (k + 1 : ℕ) := by
-                exact_mod_cast hk
+            · have hk_cast : (f.rootMultiplicity 0 : ℝ) ≤ (k + 1 : ℕ) := by exact_mod_cast hk
               norm_num at hk_cast
               nlinarith
             · exact hfnonneg (k + 1)
@@ -223,8 +220,7 @@ theorem growingZeroStep_strictInterl
   have hdeg_lo : f.natDegree ≤ (U * f + V * f.derivative).natDegree := by
     rw [hform, hdegree.1]
     lia
-  have hdeg_hi : (U * f + V * f.derivative).natDegree ≤ f.natDegree + 1 := by
-    rw [hform, hdegree.1]
+  have hdeg_hi : (U * f + V * f.derivative).natDegree ≤ f.natDegree + 1 := by rw [hform, hdegree.1]
   have hstep_pos : HasPosLeadingCoeff (U * f + V * f.derivative) := by
     rw [hform, HasPosLeadingCoeff, hdegree.2]
     exact mul_pos (by linarith) hfpos
@@ -378,8 +374,7 @@ theorem _root_.RealRooted.GrowingZeroFamily.isPFPolynomial_degree_multiplicity_i
   | zero =>
       refine ⟨IsPFPolynomial.one, by simp, ?_, ?_, by simp⟩
       · simp [MaWang.affineEndpointMultiplicity]
-      · have hraise : (R : ℝ) * ((1 : ℝ[X]).natDegree : ℝ) < b * 0 + c := by
-          simpa using hc
+      · have hraise : (R : ℝ) * ((1 : ℝ[X]).natDegree : ℝ) < b * 0 + c := by simpa using hc
         simpa using growingZeroStep_strictInterl IsPFPolynomial.one one_ne_zero
           (by positivity : 0 ≤ (R : ℝ)) (by positivity : 0 ≤ (R : ℝ)) hraise
   | succ n ih =>
@@ -469,8 +464,7 @@ private lemma exists_nat_eq_of_growingZeroFamily_pf
     have h := (hall 1).hasNonnegCoeffs 0
     simpa [growingZeroFamily, growingZeroStep] using h
   let A := ⌊a⌋₊
-  have hA_le : (A : ℝ) ≤ a := by
-    exact Nat.floor_le ha
+  have hA_le : (A : ℝ) ≤ a := Nat.floor_le ha
   by_cases haA : a = (A : ℝ)
   · exact ⟨A, haA⟩
   · have hA_lt : (A : ℝ) < a := lt_of_le_of_ne hA_le (Ne.symm haA)
@@ -614,8 +608,7 @@ theorem growingZeroStep_hasSimpleRootsExcept_zero_and_noCommon_neg
     intro x hx hcommon
     have hder_ne : f.derivative.eval x ≠ 0 := by
       intro hder
-      have hderroot : f.derivative.IsRoot x := by
-        simpa [Polynomial.IsRoot.def] using hder
+      have hderroot : f.derivative.IsRoot x := by simpa [Polynomial.IsRoot.def] using hder
       have hmult : 1 < f.rootMultiplicity x :=
         (one_lt_rootMultiplicity_iff_isRoot hf0).2 ⟨hcommon.1, hderroot⟩
       have hsimple_x := hsimple x (ne_of_lt hx) hcommon.1

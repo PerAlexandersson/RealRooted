@@ -80,8 +80,7 @@ theorem exists_phase_avoidsZeros_aswKarlinPhasedSineVector
     intro phase _
     have hnot :
         ¬ AswKarlinPhaseAvoidsZeros phase θ degree order blocks := by
-      intro havoid
-      exact hnone ⟨phase, havoid⟩
+      exact fun havoid => hnone ⟨phase, havoid⟩
     rw [AswKarlinPhaseAvoidsZeros] at hnot
     push Not at hnot
     rcases hnot with ⟨j, hj⟩
@@ -111,8 +110,7 @@ theorem exists_phase_mem_Ioo_avoidsZeros_aswKarlinPhasedSineVector
     intro phase hphase_mem
     have hnot :
         ¬ AswKarlinPhaseAvoidsZeros phase θ degree order blocks := by
-      intro havoid
-      exact hnone ⟨phase, hphase_mem, havoid⟩
+      exact fun havoid => hnone ⟨phase, hphase_mem, havoid⟩
     rw [AswKarlinPhaseAvoidsZeros] at hnot
     push Not at hnot
     rcases hnot with ⟨j, hj⟩
@@ -268,10 +266,8 @@ lemma im_phase_mul_pow_eq_norm_pow_mul_sin_add_arg
     (Complex.exp (phase * Complex.I) * z ^ n).im =
       ‖z‖ ^ n * Real.sin (phase + n * z.arg) := by
   conv_lhs => rw [← Complex.norm_mul_exp_arg_mul_I z]
-  rw [mul_pow, ← Complex.exp_nat_mul, ← Complex.ofReal_pow]
-  rw [← mul_assoc]
-  rw [mul_comm (Complex.exp (↑phase * Complex.I)) (↑(‖z‖ ^ n) : ℂ)]
-  rw [mul_assoc, ← Complex.exp_add]
+  rw [mul_pow, ← Complex.exp_nat_mul, ← Complex.ofReal_pow, ← mul_assoc]
+  rw [mul_comm (Complex.exp (↑phase * Complex.I)) (↑(‖z‖ ^ n) : ℂ), mul_assoc, ← Complex.exp_add]
   rw [show ↑phase * Complex.I + ↑n * (↑z.arg * Complex.I) =
       ↑(phase + n * z.arg) * Complex.I by
     norm_num

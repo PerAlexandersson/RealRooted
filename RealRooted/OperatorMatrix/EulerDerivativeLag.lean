@@ -363,8 +363,7 @@ private theorem not_interl_X_mul_X_add_one_X :
     (hinterl.toStrictInterl_of_ne
       (mul_ne_zero X_ne_zero (by
         simpa only [C_1] using (X_add_C_ne_zero (1 : ℝ)))) X_ne_zero).natDegree_bounds
-  have hleft : (X * (X + 1) : ℝ[X]).natDegree = 2 := by
-    compute_degree!
+  have hleft : (X * (X + 1) : ℝ[X]).natDegree = 2 := by compute_degree!
   rw [hleft, natDegree_X] at hdegrees
   norm_num at hdegrees
 
@@ -536,8 +535,7 @@ theorem _root_.RealRooted.OperatorMatrix.PreservesOrderedPF.eulerDerivativeLag_t
 /-- The initial pair `(1,X)` is an ordered PF vector. -/
 theorem isOrderedPF_one_X : IsOrderedPF ![(1 : ℝ[X]), X] := by
   rw [isOrderedPF_pair_iff]
-  have hX : IsPFPolynomial X := by
-    simpa only [mul_one] using IsPFPolynomial.one.X_mul
+  have hX : IsPFPolynomial X := by simpa only [mul_one] using IsPFPolynomial.one.X_mul
   have hinterl : Interl (1 : ℝ[X]) X := by
     simpa only [mul_one] using
       (interl_iff_interl_X_mul IsPFPolynomial.one IsPFPolynomial.one).mp

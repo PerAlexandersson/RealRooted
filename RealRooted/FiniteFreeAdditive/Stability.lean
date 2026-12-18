@@ -3,6 +3,7 @@ module
 public import RealRooted.Basic.Coefficients
 public import RealRooted.Basic.ProperPosition
 public import RealRooted.BorceaBranden.RealFiniteClassification
+public import RealRooted.BorceaBranden.SymbolDerivative
 public import RealRooted.FiniteFreeAdditive
 public import RealRooted.LiebSokalOperator
 public import RealRooted.Mathlib.Algebra.MvPolynomial.Stability.Symbol
@@ -183,12 +184,6 @@ theorem leadingCoeff_finiteFreeAdditiveConvolution_right
 
 open scoped BigOperators
 
-private theorem iteratedPDerivAt_smul_real {σ : Type*} (q : σ) (j : ℕ)
-    (c : ℝ) (p : MvPolynomial σ ℝ) :
-    iteratedPDerivAt q j (c • p) = c • iteratedPDerivAt q j p := by
-  rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow]
-  exact ((MvPolynomial.pderiv q).toLinearMap ^ j).map_smul c p
-
 /-- Apply convolution by `g` in the coordinate `q`, using the differential formula. -/
 def finiteFreeAdditiveConvolutionAt {σ : Type*} (D : ℕ) (g : ℝ[X]) (q : σ)
     (p : MvPolynomial σ ℝ) : MvPolynomial σ ℝ :=
@@ -207,209 +202,19 @@ def finiteFreeAdditiveConvolutionDegreeBox {σ : Type*}
       iteratedPDerivAt_add, mul_add, Finset.sum_add_distrib]
   map_smul' c p := by
     simp only [finiteFreeAdditiveConvolutionAt, Submodule.coe_smul,
-      iteratedPDerivAt_smul_real, Finset.smul_sum, mul_smul_comm, RingHom.id_apply]
-
-private def realDegreeBoxInclusion {σ : Type*} (κ : σ → ℕ) :
-    MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ where
-  toFun p := p.1
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-private theorem complexification_realDegreeBoxInclusion
-    {σ : Type*} (q : σ) (κ : σ → ℕ) :
-    BorceaBranden.complexificationDegreeBoxLinearMap κ
-        (realDegreeBoxInclusion κ) =
-      BorceaBranden.coordinateDiagonalOperatorDegreeBox (fun _ => 1) q κ := by
-  apply (MvPolynomial.basisDegreeOfLE (R := ℂ) κ).ext
-  intro m
-  rw [BorceaBranden.complexificationDegreeBoxLinearMap_basis,
-    BorceaBranden.coordinateDiagonalOperatorDegreeBox_basis]
-  simp [realDegreeBoxInclusion, complexifyMv]
-
-private theorem coordinateJensenSymbol_one_real
-    {σ : Type*} (D : ℕ) (q : σ) :
-    BorceaBranden.coordinateJensenSymbol D (fun _ => 1) q =
-      complexifyMv
-        ((MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ D) := by
-  unfold BorceaBranden.coordinateJensenSymbol
-  rw [add_pow]
-  simp only [complexifyMv]
-  let term : ℕ → MvPolynomial (σ ⊕ σ) ℂ := fun i =>
-    MvPolynomial.C (D.choose i : ℂ) *
-      MvPolynomial.X (Sum.inl q) ^ i *
-        MvPolynomial.X (Sum.inr q) ^ (D - i)
-  simpa [term, mul_comm, mul_left_comm, mul_assoc] using
-    Fin.sum_univ_eq_sum_range term (D + 1)
-
-private theorem algebraicSymbol_realDegreeBoxInclusion
-    {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (q : σ) (D : ℕ) (κ : σ → ℕ) (hκ : κ q = D) :
-    MvPolynomial.algebraicSymbol κ (realDegreeBoxInclusion κ) =
-      (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ D *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i := by
-  apply MvPolynomial.map_injective Complex.ofRealHom Complex.ofReal_injective
-  change complexifyMv (MvPolynomial.algebraicSymbol κ (realDegreeBoxInclusion κ)) =
-    complexifyMv
-      ((MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ D *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i)
-  rw [← BorceaBranden.algebraicSymbol_complexificationDegreeBoxLinearMap,
-    complexification_realDegreeBoxInclusion q]
-  rw [BorceaBranden.algebraicSymbol_coordinateDiagonalOperatorDegreeBox
-    D (fun _ => 1) q κ hκ]
-  rw [BorceaBranden.coordinateDiagonalSymbol, coordinateJensenSymbol_one_real]
-  simp only [complexifyMv, map_mul, map_pow, map_add, MvPolynomial.map_X,
-    map_prod]
-  have he : @Finset.erase σ (Classical.decEq σ) Finset.univ q =
-      @Finset.erase σ (inferInstance : DecidableEq σ) Finset.univ q := by
-    ext i
-    simp
-  rw [he]
-
-private def iteratedPDerivAtDegreeBoxReal {σ : Type*}
-    (q : σ) (j : ℕ) (κ : σ → ℕ) :
-    MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial σ ℝ where
-  toFun p := iteratedPDerivAt q j p.1
-  map_add' p r := iteratedPDerivAt_add q j p.1 r.1
-  map_smul' c p := by
-    rw [← iteratedPDerivAt_eq_pow, ← iteratedPDerivAt_eq_pow]
-    exact ((MvPolynomial.pderiv q).toLinearMap ^ j).map_smul c p.1
-
-private def pderivAfterReal {σ τ : Type*}
-    (q : τ) (κ : σ → ℕ)
-    (T : MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial τ ℝ) :
-    MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial τ ℝ where
-  toFun p := MvPolynomial.pderiv q (T p)
-  map_add' p r := by rw [T.map_add, map_add]
-  map_smul' c p := by
-    rw [T.map_smul, MvPolynomial.smul_eq_C_mul,
-      MvPolynomial.pderiv_C_mul]
-    simp [MvPolynomial.smul_eq_C_mul]
-
-private theorem pderiv_rightComplementMonomial_zero_real
-    {σ τ : Type*} [Fintype σ] (q : τ) (κ : σ → ℕ) (d : σ →₀ ℕ) :
-    MvPolynomial.pderiv (Sum.inl q)
-        (MvPolynomial.rightComplementMonomial (R := ℝ) (τ := τ) κ d) = 0 := by
-  rw [MvPolynomial.rightComplementMonomial_eq_prod]
-  have hrename : (∏ i : σ, (MvPolynomial.X (Sum.inr i) : MvPolynomial (τ ⊕ σ) ℝ) ^
-      (κ i - d i)) = MvPolynomial.rename (Sum.inr : σ → τ ⊕ σ)
-        (∏ i : σ, MvPolynomial.X i ^ (κ i - d i)) := by
-    simp only [map_prod, map_pow, MvPolynomial.rename_X]
-  rw [hrename]
-  exact MvPolynomial.pderiv_eq_zero_of_notMem_vars
-    (MvPolynomial.inl_notMem_vars_rename_inr q _)
-
-private theorem algebraicSymbol_pderivAfterReal
-    {σ τ : Type*} [Fintype σ] (q : τ) (κ : σ → ℕ)
-    (T : MvPolynomial.degreeOfLE σ ℝ κ →ₗ[ℝ] MvPolynomial τ ℝ) :
-    MvPolynomial.algebraicSymbol κ (pderivAfterReal q κ T) =
-      MvPolynomial.pderiv (Sum.inl q) (MvPolynomial.algebraicSymbol κ T) := by
-  classical
-  rw [MvPolynomial.algebraicSymbol_eq_sum,
-    MvPolynomial.algebraicSymbol_eq_sum]
-  simp only [pderivAfterReal, LinearMap.coe_mk, AddHom.coe_mk, map_sum,
-    MvPolynomial.pderiv_mul, MvPolynomial.pderiv_C,
-    MvPolynomial.pderiv_rename Sum.inl_injective,
-    pderiv_rightComplementMonomial_zero_real, zero_mul]
-  apply Finset.sum_congr rfl
-  intro b hb
-  ring
-
-private theorem algebraicSymbol_iteratedPDerivAtDegreeBoxReal
-    {σ : Type*} [Fintype σ] (q : σ) (j : ℕ) (κ : σ → ℕ) :
-    MvPolynomial.algebraicSymbol κ
-        (iteratedPDerivAtDegreeBoxReal q j κ) =
-      iteratedPDerivAt (Sum.inl q) j
-        (MvPolynomial.algebraicSymbol κ (realDegreeBoxInclusion κ)) := by
-  induction j with
-  | zero =>
-      have hzero : iteratedPDerivAtDegreeBoxReal q 0 κ =
-          realDegreeBoxInclusion κ := by
-        ext p
-        rfl
-      rw [hzero]
-      rfl
-  | succ j ih =>
-      have hmap : iteratedPDerivAtDegreeBoxReal q (j + 1) κ =
-          pderivAfterReal q κ (iteratedPDerivAtDegreeBoxReal q j κ) := by
-        ext p
-        rfl
-      rw [hmap, algebraicSymbol_pderivAfterReal, ih]
-      rfl
-
-private theorem iteratedPDerivAt_linearForm_pow_real {σ : Type*}
-    (q r : σ) (hqr : q ≠ r) (j n : ℕ) :
-    iteratedPDerivAt q j
-        ((MvPolynomial.X q + MvPolynomial.X r : MvPolynomial σ ℝ) ^ n) =
-      MvPolynomial.C (n.descFactorial j : ℝ) *
-        (MvPolynomial.X q + MvPolynomial.X r) ^ (n - j) := by
-  classical
-  induction j generalizing n with
-  | zero => simp [iteratedPDerivAt]
-  | succ j ih =>
-      rw [iteratedPDerivAt, ih, MvPolynomial.pderiv_C_mul,
-        MvPolynomial.pderiv_pow, map_add,
-        MvPolynomial.pderiv_X_self,
-        MvPolynomial.pderiv_X_of_ne (Ne.symm hqr)]
-      simp only [add_zero, mul_one, Nat.descFactorial_succ]
-      rw [← Nat.sub_sub, Nat.cast_mul]
-      simp only [map_mul]
-      norm_num
-      ring_nf
-
-private theorem pderiv_spectatorProduct_zero_real
-    {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (q : σ) (κ : σ → ℕ) :
-    MvPolynomial.pderiv (Sum.inl q)
-        (∏ i ∈ Finset.univ.erase q,
-          ((MvPolynomial.X (Sum.inl i) : MvPolynomial (σ ⊕ σ) ℝ) +
-            MvPolynomial.X (Sum.inr i)) ^ κ i) = 0 := by
-  classical
-  have hprod : ∀ (s : Finset σ), (∀ i ∈ s, i ≠ q) →
-      MvPolynomial.pderiv (Sum.inl q)
-        (∏ i ∈ s,
-          ((MvPolynomial.X (Sum.inl i) : MvPolynomial (σ ⊕ σ) ℝ) +
-            MvPolynomial.X (Sum.inr i)) ^ κ i) = 0 := by
-    intro s hs
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih =>
-        have hiq : i ≠ q := hs i (by simp)
-        rw [Finset.prod_insert hi, MvPolynomial.pderiv_mul, ih (by simp_all),
-          MvPolynomial.pderiv_pow, map_add,
-          MvPolynomial.pderiv_X_of_ne (by simpa using hiq),
-          MvPolynomial.pderiv_X_of_ne Sum.inr_ne_inl]
-        simp
-  exact hprod (Finset.univ.erase q) fun i hi => (Finset.mem_erase.mp hi).1
-
-private theorem algebraicSymbol_iteratedPDerivAtDegreeBoxReal_explicit
-    {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (q : σ) (j D : ℕ) (κ : σ → ℕ) (hκ : κ q = D) :
-    MvPolynomial.algebraicSymbol κ
-        (iteratedPDerivAtDegreeBoxReal q j κ) =
-      MvPolynomial.C (D.descFactorial j : ℝ) *
-          (MvPolynomial.X (Sum.inl q) + MvPolynomial.X (Sum.inr q)) ^ (D - j) *
-        ∏ i ∈ Finset.univ.erase q,
-          (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i := by
-  rw [algebraicSymbol_iteratedPDerivAtDegreeBoxReal,
-    algebraicSymbol_realDegreeBoxInclusion q D κ hκ,
-    iteratedPDerivAt_mul_of_pderiv_zero]
-  · rw [iteratedPDerivAt_linearForm_pow_real (Sum.inl q) (Sum.inr q)
-      Sum.inl_ne_inr j D]
-  · exact pderiv_spectatorProduct_zero_real q κ
+      iteratedPDerivAt_smul, Finset.smul_sum, mul_smul_comm, RingHom.id_apply]
 
 private theorem finiteFreeAdditiveConvolutionDegreeBox_eq_sum_linearMap
     {σ : Type*} (D : ℕ) (g : ℝ[X]) (q : σ) (κ : σ → ℕ) :
     finiteFreeAdditiveConvolutionDegreeBox D g q κ =
       ∑ i : Fin (D + 1),
         (((D - (i : ℕ)).factorial : ℝ) / D.factorial * g.coeff (D - i)) •
-          iteratedPDerivAtDegreeBoxReal q i κ := by
+          iteratedPDerivAtDegreeBox (R := ℝ) q i κ := by
   ext p m
   simp only [finiteFreeAdditiveConvolutionDegreeBox,
     finiteFreeAdditiveConvolutionAt, LinearMap.coe_mk, AddHom.coe_mk,
     LinearMap.sum_apply, LinearMap.smul_apply, MvPolynomial.smul_eq_C_mul,
-    MvPolynomial.coeff_sum, iteratedPDerivAtDegreeBoxReal]
+    MvPolynomial.coeff_sum, iteratedPDerivAtDegreeBox]
 
 private theorem algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox_explicit
     {σ : Type*} [Fintype σ] [DecidableEq σ]
@@ -434,7 +239,7 @@ private theorem algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox_explicit
     exact Finset.sum_comm
   rw [hsum Finset.univ]
   simp_rw [MvPolynomial.algebraicSymbol_smul,
-    algebraicSymbol_iteratedPDerivAtDegreeBoxReal_explicit q _ D κ hκ,
+    algebraicSymbol_iteratedPDerivAtDegreeBox_eq q _ D κ hκ,
     MvPolynomial.smul_eq_C_mul]
   rw [Finset.sum_mul]
   apply Finset.sum_congr rfl
@@ -537,8 +342,7 @@ theorem BorceaBranden.PreservesRealStabilityOnDegreeBox.finiteFreeAdditiveConvol
   rw [algebraicSymbol_finiteFreeAdditiveConvolutionDegreeBox q D hgdeg κ hκ]
   apply (finiteFreeAdditiveConvolutionSymbol_realStable hg0 hgs q).mul
   apply MvRealStable.finset_prod
-  intro i hi
-  exact mvRealStable_pow (MvRealStable.X_add_X (Sum.inl i) (Sum.inr i)) (κ i)
+  exact fun i hi => mvRealStable_pow (MvRealStable.X_add_X (Sum.inl i) (Sum.inr i)) (κ i)
 
 /-- Coordinate convolution preserves real stability with arbitrary spectator variables. Only
 the selected coordinate is required to have degree at most `D`; the output may be zero. -/
@@ -715,12 +519,10 @@ theorem interl_finiteFreeAdditiveConvolution_right
   · exact hh
   · right
     change 0 < (finiteFreeAdditiveConvolution D f g).leadingCoeff
-    rw [leadingCoeff_finiteFreeAdditiveConvolution_right hfdeg hf.ne_zero hg hgdeg]
-    exact hf
+    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hfdeg hf.ne_zero hg hgdeg]
   · right
     change 0 < (finiteFreeAdditiveConvolution D h g).leadingCoeff
-    rw [leadingCoeff_finiteFreeAdditiveConvolution_right hhdeg hh.ne_zero hg hgdeg]
-    exact hh
+    rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hhdeg hh.ne_zero hg hgdeg]
 
 /-- In the nonzero `StrictInterl` convention, the same hypotheses give a directed
 interlacing pair. Root inequalities in `StrictInterl` remain weak. -/

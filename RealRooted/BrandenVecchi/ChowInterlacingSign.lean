@@ -154,8 +154,7 @@ private lemma hasPosLeadingCoeff_chowS_of_hasPosLeadingCoeff_reflect_sub
     simpa using Polynomial.leadingCoeff_X_sub_C (1 : ℝ)
   rw [Polynomial.leadingCoeff_mul, hfactorlc, one_mul] at hlc
   change 0 < (Polynomial.chowS n f).leadingCoeff
-  rw [hlc]
-  exact hpos
+  rwa [hlc]
 
 /-- Leading-sign dichotomy for the Chow operator when the input has no zero
 root.  Interlacing against the degree-`n` reflection either makes the
@@ -240,8 +239,7 @@ theorem chowS_eq_zero_or_hasPosLeadingCoeff_of_coeff_zero_ne
       rw [hsucc]
       exact Nat.lt_succ_self _
     change 0 < (g - f).leadingCoeff
-    rw [Polynomial.leadingCoeff_sub_of_degree_lt (Polynomial.degree_lt_degree hnat_lt), hglc]
-    exact hf_zero_pos
+    rwa [Polynomial.leadingCoeff_sub_of_degree_lt (Polynomial.degree_lt_degree hnat_lt), hglc]
 
 /-- If a nonzero polynomial has zero constant coefficient and degree strictly
 below the reflection bound, its reflection has the same common factor `X`;
@@ -356,8 +354,7 @@ theorem chowS_eq_zero_or_hasPosLeadingCoeff
       have hdivStrictInterl : StrictInterl f.divX (f.divX.reflect (n - 2)) := by
         apply StrictInterl.of_mul_X_sub_C_both (r := 0)
         have hstrictInterl' : StrictInterl (X * f.divX) (X * f.divX.reflect (n - 2)) := by
-          rw [← hfactor, ← hreflect]
-          exact hstrictInterl
+          rwa [← hfactor, ← hreflect]
         simpa using hstrictInterl'
       have hrec := ih (n - 2) (by lia) hdiv_le hfnn.divX hdivStrictInterl
       have hchow :=

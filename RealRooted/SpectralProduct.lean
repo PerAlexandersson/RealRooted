@@ -332,11 +332,9 @@ theorem increasingEigenvalues_submatrix_le {d N : ℕ}
     increasingEigenvalues (A.submatrix f f) (hA.submatrix f) k ≤
       increasingEigenvalues A hA
         ⟨N - d + (k : ℕ), by
-          have hdN : d ≤ N := by
-            simpa using Fintype.card_le_of_injective f hf
+          have hdN : d ≤ N := by simpa using Fintype.card_le_of_injective f hf
           lia⟩ := by
-  have hdN : d ≤ N := by
-    simpa using Fintype.card_le_of_injective f hf
+  have hdN : d ≤ N := by simpa using Fintype.card_le_of_injective f hf
   have h := sortedEigenvalues_submatrix_le A hA f hf k.rev
   have hidx : Fin.castLE hdN k.rev =
       (⟨N - d + (k : ℕ), by lia⟩ : Fin N).rev := by
@@ -384,8 +382,7 @@ theorem spectralInitialRoots_append_tail {N : ℕ}
 theorem spectralTailNodes_strictMono {N : ℕ} {μ : Fin (N + 1) → ℝ}
     (hμ : StrictMono μ) (k : Fin (N + 1)) :
     StrictMono (spectralTailNodes μ k) := by
-  intro i j hij
-  exact hμ (by simpa [spectralTailNodes] using Nat.add_lt_add_left hij k)
+  exact fun i j hij => hμ (by simpa [spectralTailNodes] using Nat.add_lt_add_left hij k)
 
 /-- The characteristic polynomial factored using increasing eigenvalue order. -/
 theorem charpoly_eq_rootsProduct_increasingEigenvalues {N : ℕ}
@@ -444,8 +441,7 @@ theorem dividedDifference_principalSubmatrix_charpoly_nonneg {N d : ℕ}
       lia
     have hbound := increasingEigenvalues_submatrix_le A hA f hf
       (⟨b + (i : ℕ), hroot⟩ : Fin d)
-    have hdN : d ≤ N + 1 := by
-      simpa using Fintype.card_le_of_injective f hf
+    have hdN : d ≤ N + 1 := by simpa using Fintype.card_le_of_injective f hf
     have hkN : (k : ℕ) ≤ N := Nat.le_of_lt_succ k.isLt
     have hindex :
         (⟨N + 1 - d + (b + (i : ℕ)), by

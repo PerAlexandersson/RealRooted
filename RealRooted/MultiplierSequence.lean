@@ -358,10 +358,8 @@ theorem jensenPolynomial_quadratic_sequence_factor
         (C c * (X + 1) ^ 2 +
           C ((a + b) * (d : ℝ)) * X * (X + 1) +
             C (a * (d : ℝ) * ((d : ℝ) - 1)) * X ^ 2) := by
-  rw [jensenPolynomial_eq_diagonalOperator_X_add_one_pow]
-  rw [diagonalOperator_quadratic_sequence]
-  rw [diagonalOperator_natCast_sq_eq_euler_sq]
-  rw [← eulerOperator_eq_diagonalOperator_natCast]
+  rw [jensenPolynomial_eq_diagonalOperator_X_add_one_pow, diagonalOperator_quadratic_sequence]
+  rw [diagonalOperator_natCast_sq_eq_euler_sq, ← eulerOperator_eq_diagonalOperator_natCast]
   simp only [Polynomial.derivative_mul, Polynomial.derivative_pow,
     Polynomial.derivative_X, Polynomial.derivative_add, Polynomial.derivative_one,
     Polynomial.derivative_natCast, Polynomial.C_add, Polynomial.C_mul,
@@ -379,9 +377,7 @@ theorem jensenPolynomial_quadratic_sequence_factor
         (X + 1 : ℝ[X]) ^ (d - 2) * (X + 1) ^ 2 := by
     simpa [Nat.sub_add_cancel hd] using
       (pow_add (X + 1 : ℝ[X]) (d - 2) 2)
-  rw [hpow]
-  rw [pow_add]
-  rw [hcast]
+  rw [hpow, pow_add, hcast]
   norm_num [Polynomial.C_eq_natCast]
   ring_nf
 

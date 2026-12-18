@@ -142,11 +142,9 @@ theorem IsTotallyNonneg.rank_add_le_rank_tnRankIter {n s k : ℕ}
       · have hfull : B.rank = n + 1 := by
           have hle := B.rank_le_width
           lia
-        have hstep : Matrix.tnRankStep k B = B := by
-          simp [Matrix.tnRankStep, hdef]
+        have hstep : Matrix.tnRankStep k B = B := by simp [Matrix.tnRankStep, hdef]
         simp only [Matrix.tnRankIter]
-        rw [hstep, hfull]
-        exact hs
+        rwa [hstep, hfull]
 
 /-- A canonical nonsingular approximation obtained by iterating exactly the
 rank deficiency many conditional steps. -/
@@ -176,8 +174,7 @@ theorem IsTotallyNonneg.rank_nonsingularTNApprox {n k : ℕ}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
     (hA : A.IsTotallyNonneg) :
     (Matrix.nonsingularTNApprox A k).rank = n + 1 := by
-  have hle : A.rank ≤ n + 1 := by
-    simpa using A.rank_le_width
+  have hle : A.rank ≤ n + 1 := by simpa using A.rank_le_width
   have hsum : A.rank + (n + 1 - A.rank) = n + 1 :=
     Nat.add_sub_of_le hle
   have hlower := hA.rank_add_le_rank_tnRankIter
@@ -197,12 +194,9 @@ theorem det_ne_zero_of_rank_eq_card {n : ℕ}
   have hinj : Function.Injective A.mulVecLin :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
       (f := A.mulVecLin) rfl).mpr hsurj
-  have hinj' : Function.Injective A.mulVec := by
-    rw [← Matrix.coe_mulVecLin]
-    exact hinj
+  have hinj' : Function.Injective A.mulVec := by rwa [← Matrix.coe_mulVecLin]
   have hunit : IsUnit A := Matrix.mulVec_injective_iff_isUnit.mp hinj'
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] at hunit
-  exact hunit
+  rwa [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero] at hunit
 
 /-- Every canonical totally nonnegative approximant is nonsingular. -/
 theorem IsTotallyNonneg.det_nonsingularTNApprox_ne_zero {n k : ℕ}

@@ -50,8 +50,7 @@ theorem strictInterl_gammaTransform_two_step
       hγnn hδnn hγ0 hδ0).2 hpair
   have hpad := gammaTransform_pad_one (d := 2 * n) hγdegEven
   constructor
-  · rw [← hpad]
-    exact hfirst
+  · rwa [← hpad]
   · rw [← hpad]
     convert hsecond using 1
 
@@ -73,10 +72,8 @@ theorem natDegree_gammaTransform_two_step
     have hcoeff := congrArg (fun p : ℝ[X] ↦ p.coeff (2 * n)) hzero
     apply hγ0
     simpa only [coeff_ambient_gammaTransform, coeff_zero] using hcoeff
-  have hlinearMonic : (X + 1 : ℝ[X]).Monic := by
-    monicity!
-  have hlinear : (X + 1 : ℝ[X]).natDegree = 1 := by
-    compute_degree!
+  have hlinearMonic : (X + 1 : ℝ[X]).Monic := by monicity!
+  have hlinear : (X + 1 : ℝ[X]).natDegree = 1 := by compute_degree!
   refine ⟨hFdeg, ?_, degree_eq (2 * n + 2) δ hδ0⟩
   rw [natDegree_mul hlinearMonic.ne_zero hFne, hlinear, hFdeg]
   lia

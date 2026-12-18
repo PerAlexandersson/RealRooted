@@ -198,8 +198,7 @@ theorem SharpResidueMinimizers.exists_exact_minimizer
       ∀ v, IsLagWord r active v → wordLag v = n → K (n % q) ≤ wordCost δ v := by
   let a : Fin p := ⟨n % p, Nat.mod_lt n h.p_pos⟩
   let b := h.bridge a
-  have ha_mod : Nat.ModEq p a.1 n := by
-    simp only [a, Nat.ModEq, Nat.mod_mod]
+  have ha_mod : Nat.ModEq p a.1 n := by simp only [a, Nat.ModEq, Nat.mod_mod]
   have hb_mod : Nat.ModEq p (wordLag b) n := (h.congruent a).trans ha_mod
   have hb_lt : wordLag b < n + p := by
     have hsharp := h.sharp a
@@ -317,8 +316,7 @@ private theorem exists_short_lagWord {r p : ℕ} {active : Set ℕ} {δ : ℕ �
       rw [hw_decomp]
       simp only [w', List.mem_append] at hl ⊢
       exact hl.elim (fun hlu ↦ Or.inl (Or.inl hlu)) Or.inr
-    have heval : M.eval w' = M.eval w := by
-      simp only [w', DFA.eval, M.evalFrom_of_append, hu, hz]
+    have heval : M.eval w' = M.eval w := by simp only [w', DFA.eval, M.evalFrom_of_append, hu, hz]
     have hw'_mod : Nat.ModEq p (wordLag w') (wordLag w) := by
       change wordLag w' % p = wordLag w % p
       rw [← residueDFA_eval_val p hp w', ← residueDFA_eval_val p hp w, heval]
@@ -448,16 +446,14 @@ theorem exists_bounded_residue_minimizer {r p q : ℕ} {active : Set ℕ}
       wordCost δ w = residueDefect r q active δ a.1 ∧ w.length < p ∧ p ∉ w := by
   let aq : Fin q := ⟨a.1 % q, Nat.mod_lt _ hq_pos⟩
   obtain ⟨v, hv, hvmod⟩ := exists_lagWord_modEq r q active hq_pos hsetGcd hpos hle aq
-  have hvres : wordLag v % q = a.1 % q := by
-    exact hvmod.trans (Nat.mod_modEq a.1 q)
+  have hvres : wordLag v % q = a.1 % q := hvmod.trans (Nat.mod_modEq a.1 q)
   obtain ⟨v, hv, hvres, hvcost⟩ :=
     exists_wordCost_eq_residueDefect (active := active) (δ := δ) ⟨v, hv, hvres⟩
   have hvmod : Nat.ModEq q (wordLag v) a.1 := hvres
   obtain ⟨z, hz, hzcost, hzmod⟩ := exists_zeroCost_adjustment hp hp_active hp_cost hq
     hpos hle hvmod
   have hvz_valid : IsLagWord r active (v ++ z) := by
-    intro l hl
-    exact (List.mem_append.mp hl).elim (hv l) (hz l)
+    exact fun l hl => (List.mem_append.mp hl).elim (hv l) (hz l)
   obtain ⟨u, hu, humod, hucost, hulength⟩ :=
     exists_short_lagWord hp (v ++ z) hvz_valid
   let w := eraseLag p u
@@ -523,8 +519,7 @@ def sharpResidueMinimizers_of_setGcd_eq_one
     rw [(bridge_spec a).2.2.1]
     exact residueDefect_eq_of_modEq
       (hres.symm.trans (Nat.mod_modEq (wordLag (bridge a)) q).symm)
-  · intro w hw
-    exact residueDefect_le_wordCost hw (by simp only [Nat.mod_mod])
+  · exact fun w hw => residueDefect_le_wordCost hw (by simp only [Nat.mod_mod])
   · intro a
     have hlength := (bridge_spec a).2.2.2.1
     have hnotmem := (bridge_spec a).2.2.2.2
@@ -647,9 +642,7 @@ theorem fractionalUpperResidueDefect_le_wordCost (w : List ℕ)
   | nil => norm_num [fractionalUpperResidueDefect, wordLag, wordCost]
   | cons l w ih =>
       have hl := hw l (by simp)
-      have htail : IsLagWord 3 fractionalActiveLags w := by
-        intro x hx
-        exact hw x (by simp [hx])
+      have htail : IsLagWord 3 fractionalActiveLags w := by exact fun x hx => hw x (by simp [hx])
       have hi := ih htail
       simp only [fractionalActiveLags, Set.mem_insert_iff, Set.mem_singleton_iff] at hl
       rcases hl.1 with rfl | rfl

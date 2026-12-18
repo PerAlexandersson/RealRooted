@@ -125,8 +125,7 @@ private lemma isOpen_posSupportNeighborhood (x : n → ℝ) :
     simp [posSupportNeighborhood]
   rw [h_eq]
   apply isOpen_biInter_finset
-  intro i _
-  exact isOpen_lt continuous_const (continuous_apply i)
+  exact fun i _ => isOpen_lt continuous_const (continuous_apply i)
 
 omit [Nonempty n] in
 private lemma continuousOn_fixedSupportRatios (A : Matrix n n ℝ) {x : n → ℝ}
@@ -139,8 +138,7 @@ private lemma continuousOn_fixedSupportRatios (A : Matrix n n ℝ) {x : n → �
   · exact continuous_apply i |>.comp_continuousOn
       ((Matrix.mulVecLin A).toContinuousLinearMap.continuous.continuousOn)
   · exact (continuous_apply i).continuousOn
-  · intro y hy
-    exact (hy i hi).ne'
+  · exact fun y hy => (hy i hi).ne'
 
 omit [Nonempty n] in
 private lemma collatzWielandtFn_le_fixedSupportRatios (A : Matrix n n ℝ)
@@ -222,8 +220,7 @@ omit [Nonempty n] in
 lemma eq_iInf_of_nonempty (v : n → ℝ) (h : {i | 0 < v i}.toFinset.Nonempty) :
     collatzWielandtFn A v =
       ⨅ i : {i | 0 < v i}, (A *ᵥ v) i / v i := by
-  rw [collatzWielandtFn_eq_inf' A h]
-  rw [Finset.inf'_eq_ciInf h]
+  rw [collatzWielandtFn_eq_inf' A h, Finset.inf'_eq_ciInf h]
   let s : Set n := {i | 0 < v i}
   rw [← Set.toFinite_toFinset s]
   simpa [s] using!
@@ -533,8 +530,7 @@ lemma inv_sum_smul_mem_stdSimplex_of_nonneg_ne_zero {x : n → ℝ}
     (∑ i, x i)⁻¹ • x ∈ RealRooted.standardSimplex ℝ n := by
   have hs_pos := sum_pos_of_nonneg_ne_zero hx_nonneg hx_ne_zero
   constructor
-  · intro i
-    exact mul_nonneg (inv_nonneg.mpr hs_pos.le) (hx_nonneg i)
+  · exact fun i => mul_nonneg (inv_nonneg.mpr hs_pos.le) (hx_nonneg i)
   · simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
     exact inv_mul_cancel₀ hs_pos.ne'
 

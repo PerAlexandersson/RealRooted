@@ -37,8 +37,7 @@ theorem coeff_isSolution_of_quadratic_mul_eq_linear {F : PowerSeries R} {a b α 
 theorem coeff_zero_one_of_quadratic_mul_eq_linear {F : PowerSeries R} {a b α β : R}
     (hF : (1 + C a * X + C b * X ^ 2) * F = C α + C β * X) :
     coeff 0 F = α ∧ coeff 1 F = β - a * α := by
-  have h0 : constantCoeff F = α := by
-    simpa using congrArg constantCoeff hF
+  have h0 : constantCoeff F = α := by simpa using congrArg constantCoeff hF
   have h1 : coeff 1 F + a * α = β := by
     simpa [add_mul, mul_assoc, coeff_X_pow_mul', coeff_C_mul, h0] using
       congrArg (coeff 1) hF

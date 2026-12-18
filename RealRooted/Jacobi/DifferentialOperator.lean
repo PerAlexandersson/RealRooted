@@ -38,8 +38,7 @@ theorem eulerShift_first_offset_of_jacobi_differential
     eulerShift b
         (C A * ((1 - X) * T) + C c * ((1 - X) ^ 2 * T.derivative)) =
       eulerShift t (C A * ((1 - X) * T)) := by
-  have hrelC : C D * C c = C (A * (b - t)) := by
-    rw [← C_mul, hrel]
+  have hrelC : C D * C c = C (A * (b - t)) := by rw [← C_mul, hrel]
   have hC2 : C (2 : R) = (2 : R[X]) := Polynomial.C_ofNat 2
   unfold jacobiDifferentialOperator at hode
   unfold eulerShift

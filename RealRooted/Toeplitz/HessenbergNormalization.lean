@@ -109,9 +109,7 @@ theorem isLimitOfZeros_hessenbergSymbol_iff_of_ne_zero {ι : Type*}
   let P := C c⁻¹ * Q.comp (C c * X)
   have hc : c ≠ 0 := hQ
   have hP : P.coeff 0 = 1 := (hessenberg_normalized_data Q hQ).1
-  have hd : 2 ≤ P.natDegree := by
-    rw [(hessenberg_normalized_data Q hQ).2]
-    exact hdeg
+  have hd : 2 ≤ P.natDegree := by rwa [(hessenberg_normalized_data Q hQ).2]
   have hlim := isLimitOfZeros_hessenbergSymbol_iff_of_factorization P hP hd s
     (fun i => w i / c) t₀ (c⁻¹ * a * c ^ s.card)
     (hessenberg_normalized_factorization Q s w t₀ a c hc hf)
@@ -131,9 +129,7 @@ theorem isLimitOfZeros_iff_frequently_hessenbergSymbol_of_ne_zero
   let P := C c⁻¹ * Q.comp (C c * X)
   have hc : c ≠ 0 := hQ
   have hP : P.coeff 0 = 1 := (hessenberg_normalized_data Q hQ).1
-  have hd : 2 ≤ P.natDegree := by
-    rw [(hessenberg_normalized_data Q hQ).2]
-    exact hdeg
+  have hd : 2 ≤ P.natDegree := by rwa [(hessenberg_normalized_data Q hQ).2]
   have he := isLimitOfZeros_iff_frequently_hessenbergSymbol P hP hd t₀
   simpa only [P, charpoly_hessenbergSymbol_comp Q c hc] using he
 

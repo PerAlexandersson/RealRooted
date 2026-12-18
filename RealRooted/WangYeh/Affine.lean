@@ -81,8 +81,7 @@ theorem wangYehAffine_eq_zero_or_splits
   have hbd' : b ≠ 0 ∨ d ≠ 0 := by
     by_cases hb : b = 0
     · right
-      intro hd
-      exact hbd ⟨hb, hd⟩
+      exact fun hd => hbd ⟨hb, hd⟩
     · exact Or.inl hb
   have hlinear :
       IsUpperHalfPlaneStable

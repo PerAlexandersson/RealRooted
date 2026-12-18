@@ -64,12 +64,10 @@ theorem nat_crossing_exhaustion
       _ = (∑ i ∈ Finset.range K, (m i : ℤ)) + N K - N 0 := by
         rw [htel]
         ring
-  have hsum_m_le : (∑ i ∈ Finset.range K, (m i : ℤ)) ≤ D := by
-    exact_mod_cast hbudget
+  have hsum_m_le : (∑ i ∈ Finset.range K, (m i : ℤ)) ≤ D := by exact_mod_cast hbudget
   have hsum_e_nonneg : 0 ≤ ∑ i ∈ Finset.range K, e i :=
     Finset.sum_nonneg fun i hi => he_nonneg i (Finset.mem_range.mp hi)
-  have hend_int : (N 0 : ℤ) = N K + D := by
-    exact_mod_cast hend
+  have hend_int : (N 0 : ℤ) = N K + D := by exact_mod_cast hend
   have hsum_e_zero : ∑ i ∈ Finset.range K, e i = 0 := by
     rw [hsum_e]
     lia

@@ -50,8 +50,7 @@ theorem hermiteReal_satisfiesFavardRecurrence :
 the recurrence. -/
 theorem hermiteReal_subdiag_pos :
     ∀ n : ℕ, 0 < ((n + 1 : ℕ) : ℝ) := by
-  intro n
-  positivity
+  grind
 
 @[simp] theorem hermiteReal_natDegree (n : ℕ) :
     (hermiteReal n).natDegree = n :=

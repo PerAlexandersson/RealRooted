@@ -98,8 +98,7 @@ private def cycleDixonFunction (f : ℂ → ℂ) (U : Set ℂ) (C : Cycle) (w : 
 private theorem mapsTo_of_mem_support {C : Cycle} {U : Set ℂ} (hCU : IsIn C U)
     {γ : PiecewiseC1ClosedCurve} (hγ : γ ∈ FreeAbelianGroup.support C) :
     ∀ t ∈ uIcc γ.a γ.b, γ t ∈ U := by
-  intro t ht
-  exact isIn_iff.mp hCU (mem_trace_iff.mpr ⟨γ, hγ, t, ht, rfl⟩)
+  exact fun t ht => isIn_iff.mp hCU (mem_trace_iff.mpr ⟨γ, hγ, t, ht, rfl⟩)
 
 /-- The cycle `h₁`/`h₂` identity. Away from the trace, their difference is the winding number
 of the whole cycle, not a separate hypothesis on each generator. -/
@@ -268,8 +267,7 @@ theorem integral_eq_of_windingNumber_eq {f : ℂ → ℂ} {C D : Cycle} {U : Set
     intro z hz
     rw [map_sub, hwind z hz, sub_self]
   have hzero := integral_eq_zero_of_isNullHomologous hU hsub_in hf hsub_null
-  rw [map_sub, sub_eq_zero] at hzero
-  exact hzero
+  rwa [map_sub, sub_eq_zero] at hzero
 
 end Complex.Contour.Cycle
 

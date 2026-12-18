@@ -130,8 +130,7 @@ theorem iff_roots_nodup_pairwise_gap {p : ℝ[X]} {α : ℝ} (hα : 0 < α) :
   · rintro ⟨hp, hnodup, hgap⟩
     refine ⟨hp, hα.le, ?_⟩
     have hrs_nodup : rs.Nodup := by
-      rw [← Multiset.coe_nodup, show (↑rs : Multiset ℝ) = p.roots by simp [rs]]
-      exact hnodup
+      rwa [← Multiset.coe_nodup, show (↑rs : Multiset ℝ) = p.roots by simp [rs]]
     intro i hi
     have hi0 : i < rs.length := by lia
     have hne : rs[i] ≠ rs[i + 1] := by
@@ -296,8 +295,7 @@ theorem C_mul_iff (p : ℝ[X]) (α : ℝ) {c : ℝ} (hc : c ≠ 0) :
     by_cases hp0 : p = 0
     · simp [hp0]
     · exact h.1.of_dvd (mul_ne_zero (C_ne_zero.mpr hc) hp0) (dvd_mul_left p (C c))
-  · intro h
-    exact ⟨h.1.C_mul c, h.2⟩
+  · exact fun h => ⟨h.1.C_mul c, h.2⟩
 
 /-- Positive scaling of the variable divides the mesh parameter by the scale. -/
 theorem comp_C_mul_X {p : ℝ[X]} {α a : ℝ} (h : p.MeshGE α) (ha : 0 < a) :
@@ -383,8 +381,7 @@ theorem iff_eq_zero_or_stablePencil {p : ℝ[X]} {α : ℝ} (hα : 0 < α) :
             have hnegstable :
                 RealRooted.IsUpperHalfPlaneStablePencil
                   (-(p.comp (X - C α))) (-p) := hstable.neg_neg
-            have hnegdeg : (-(p.comp (X - C α))).natDegree ≠ 0 := by
-              simpa using hqdeg
+            have hnegdeg : (-(p.comp (X - C α))).natDegree ≠ 0 := by simpa using hqdeg
             have hneg := (RealRooted.isUpperHalfPlaneStablePencil_iff_strictInterl
               hq_pos hp_pos hnegdeg).1 hnegstable
             have hstrict : RealRooted.StrictInterl p (p.comp (X - C α)) := by

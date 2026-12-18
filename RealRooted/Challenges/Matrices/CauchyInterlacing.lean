@@ -2,6 +2,7 @@ module
 
 import RealRooted.CauchyInterlacing
 import RealRooted.CauchyInterlacing.Polynomial
+import RealRooted.CauchyInterlacing.PseudoSimilarity
 import RealRooted.CauchyInterlacing.RankOne
 
 /-!
@@ -65,6 +66,26 @@ label = "Weyl: the kth eigenvalue of A + vv* is at most the (k−1)st eigenvalue
 name = "RealRooted.charpoly_strictInterl_add_vecMulVec"
 module = "RealRooted.CauchyInterlacing.RankOne"
 label = "Weyl: characteristic polynomials of A and A + vvᵀ interlace"
+
+[[definitions]]
+name = "RealRooted.pseudoSimilar"
+module = "RealRooted.CauchyInterlacing.PseudoSimilarity"
+label = "Pseudo-similarity H† A H"
+
+[[theorems]]
+name = "RealRooted.sortedEigenvalues_compression_interlace"
+module = "RealRooted.CauchyInterlacing.Compression"
+label = "Orthonormal compression interlaces the original Hermitian spectrum"
+
+[[theorems]]
+name = "RealRooted.exists_charpoly_pseudoSimilar_eq_pow_mul"
+module = "RealRooted.CauchyInterlacing.PseudoSimilarity"
+label = "Pseudo-similarity: characteristic polynomial with structural zeros"
+
+[[theorems]]
+name = "RealRooted.pseudoSimilar_sortedEigenvalues_interlace"
+module = "RealRooted.CauchyInterlacing.PseudoSimilarity"
+label = "Pseudo-similarity: the rank-sized Hermitian core interlaces"
 -->
 
 <!-- realrooted-catalog-content -->
@@ -97,6 +118,19 @@ If $A$ is real symmetric, then $\chi_{A'}\ll\chi_A$ for the characteristic polyn
 **Theorem (Weyl, rank-one update).** Let $v\in\mathbb K^N$ and $B=A+vv^*$. Then
 $\lambda_k(A)\le\lambda_k(B)$ for all $k$, and $\lambda_k(B)\le\lambda_{k-1}(A)$ for $k\ge1$.
 If $A$ is real symmetric and $v$ is real, then $\chi_A\ll\chi_B$.
+
+**Theorem (pseudo-similarity).** Let $H$ be an arbitrary $N\times K$ matrix of rank $L$,
+and let $H^\dagger$ denote its Moore–Penrose inverse. There is an $N\times L$ matrix $Q$
+with $Q^*Q=I$ such that
+$$
+\chi_{H^\dagger A H}(t)=t^{K-L}\chi_{Q^*AQ}(t).
+$$
+If $A$ is Hermitian, the decreasing eigenvalues $\eta_k$ of $Q^*AQ$ satisfy
+$\lambda_{k+N-L}(A)\le\eta_k\le\lambda_k(A)$ for $0\le k<L$.
+The $K-L$ structural zeros are additional to any zeros of the core. Even an invertible,
+indefinite $A$ can have a singular core. This formulation corrects the zero counting in
+Guillen-Garcia, Fernández and Gallardo-Cava,
+[their paper](https://arxiv.org/abs/2511.15868).
 
 ## Use
 

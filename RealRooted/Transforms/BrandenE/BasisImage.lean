@@ -159,8 +159,7 @@ theorem brandenBasisImage_reflect :
           have hkn : k ≤ n := by lia
           rw [brandenBasisImage_succ_succ, brandenEulerStep_comp_reflect,
             ih k hkn, brandenEulerStep_C_mul]
-          rw [show 1 - (0 : R) = 1 by ring]
-          rw [← brandenBasisImage_succ_same n (n - k) (by lia)]
+          rw [show 1 - (0 : R) = 1 by ring, ← brandenBasisImage_succ_same n (n - k) (by lia)]
           rw [show n + 1 - (k + 1) = n - k by lia]
           rw [show (-1 : R) ^ (n + 1) = -((-1 : R) ^ n) by ring, map_neg]
           ring
@@ -215,9 +214,7 @@ theorem brandenEulerStep_degree_pos {r : ℝ} {p : ℝ[X]} {n : ℕ}
             · compute_degree
             · rw [p.natDegree_derivative, hdeg]
           _ = n + 1 := by lia
-  have hp_top : 0 < p.coeff n := by
-    rw [← hdeg]
-    exact hp_pos
+  have hp_top : 0 < p.coeff n := by rwa [← hdeg]
   have hp_above : p.coeff (n + 1) = 0 :=
     coeff_eq_zero_of_natDegree_lt (by rw [hdeg]; lia)
   have hcoeff : 0 < (brandenEulerStep r p).coeff (n + 1) := by
@@ -227,8 +224,7 @@ theorem brandenEulerStep_degree_pos {r : ℝ} {p : ℝ[X]} {n : ℕ}
   have hdegree : (brandenEulerStep r p).natDegree = n + 1 :=
     natDegree_eq_of_le_of_coeff_ne_zero hupper hcoeff.ne'
   refine ⟨hdegree, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdegree]
-  exact hcoeff
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdegree]
 
 /-- Exact degree and positive leading coefficient of every in-range basis
 image. -/

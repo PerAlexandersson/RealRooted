@@ -210,8 +210,7 @@ theorem tendsto_centeredFactorialFunctional_of_coeff_tendsto
     conv_lhs => rw [(p m).as_sum_range' (N + 1) (Nat.lt_succ_of_le (hdeg m))]
     rw [map_sum]
     apply Finset.sum_congr rfl
-    intro k _
-    exact centeredFactorialFunctional_monomial _ _ _ _
+    exact fun k _ => centeredFactorialFunctional_monomial _ _ _ _
   simp_rw [he]
   exact tendsto_finsetSum _ fun k hk =>
     (hcoeff k (by have := Finset.mem_range.mp hk; lia)).mul
@@ -380,8 +379,7 @@ theorem bivariateFactorialFunctional_pow_eq_zero {B : ℝ[X][X]}
     (hB : B.coeff 0 = 0) (m n k : ℕ) (hnk : n < k) :
     bivariateFactorialFunctional m n (B ^ k) = 0 := by
   have hB' : PowerSeries.constantCoeff (B : PowerSeries ℝ[X]) = 0 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_coe]
-    exact hB
+    rwa [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_coe]
   have hc : PowerSeries.coeff n
       (PowerSeries.exp ℝ[X] * ((B ^ k : ℝ[X][X]) : PowerSeries ℝ[X])) = 0 := by
     rw [Polynomial.coe_pow, PowerSeries.coeff_mul]

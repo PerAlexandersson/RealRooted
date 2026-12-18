@@ -36,8 +36,7 @@ theorem card_le_natDegree {p : ℝ[X]} (hp : p ≠ 0)
     {S : Finset ℝ} (hS : ∀ x ∈ S, p.IsRoot x) : S.card ≤ p.natDegree := by
   classical
   have hsub : S ⊆ p.roots.toFinset := by
-    intro x hx
-    exact Multiset.mem_toFinset.mpr ((mem_roots hp).mpr (hS x hx))
+    exact fun x hx => Multiset.mem_toFinset.mpr ((mem_roots hp).mpr (hS x hx))
   calc S.card ≤ p.roots.toFinset.card := Finset.card_le_card hsub
     _ ≤ Multiset.card p.roots := Multiset.toFinset_card_le _
     _ = p.natDegree := hcard

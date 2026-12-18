@@ -33,8 +33,7 @@ private theorem triangle_reindex
   rw [← Finset.sum_product (Finset.range (n + 1))
     (Finset.range (n + 1))
     (fun x => if x.1 ≤ x.2 then F x.1 x.2 else 0)]
-  rw [← Finset.sum_filter]
-  rw [Finset.sum_sigma']
+  rw [← Finset.sum_filter, Finset.sum_sigma']
   apply Finset.sum_bij
       (fun x _ => ⟨n - x.2 + x.1, n - x.2⟩)
   · intro x hx
@@ -155,8 +154,7 @@ private theorem rectangularDifferentialTerm_diagonal
       rectangularDiagonal ∘
           (Sum.inr : Fin (m + n) → Sum (Fin n) (Fin (m + n))) =
         fun _ => (1 : Fin 2) := rfl
-  rw [hinl, hinr]
-  rw [MvPolynomial.rename_esymm_const, MvPolynomial.rename_esymm_const]
+  rw [hinl, hinr, MvPolynomial.rename_esymm_const, MvPolynomial.rename_esymm_const]
   simp only [Fintype.card_fin]
 
 private theorem collect_nsmul
@@ -319,8 +317,7 @@ private theorem rectangularDifferential_expansion
       ∑ i ∈ Finset.range (n + 1),
         ∑ k ∈ Finset.range (n + 1),
           rectangularDifferentialDiagonalSummand m n p q i k := by
-  rw [rectangularDifferential_eq_doubleSum]
-  rw [map_sum]
+  rw [rectangularDifferential_eq_doubleSum, map_sum]
   apply Finset.sum_congr rfl
   intro i hi
   rw [map_sum]

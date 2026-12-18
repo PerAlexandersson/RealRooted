@@ -155,8 +155,7 @@ theorem exists_collision_interval_of_check (h : branch.check = true) :
   intro t ht
   have hb := branch_pos_of_check h (hsub (Ioo_subset_Icc_self ht))
   have hi := hinside t ht
-  have hsq : (pairReal t (branch.y t) / Real.sqrt (branch.y t)) ^ 2 < 1 := by
-    nlinarith [hi.1, hi.2]
+  have hsq : (pairReal t (branch.y t) / Real.sqrt (branch.y t)) ^ 2 < 1 := by nlinarith [hi.1, hi.2]
   rw [div_pow, Real.sq_sqrt hb.le] at hsq
   exact (div_lt_one hb).mp hsq
 

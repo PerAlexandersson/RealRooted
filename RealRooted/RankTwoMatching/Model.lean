@@ -70,8 +70,7 @@ private theorem coeff_prod_one_add_C_mul_X {I : Type*}
         if k = A.card then ∏ i ∈ A, c i else 0 := by
     rw [prod_C_mul_X_eq, Polynomial.coeff_C_mul_X_pow]
   simp_rw [hterm]
-  rw [Finset.powersetCard_eq_filter]
-  rw [Finset.sum_filter]
+  rw [Finset.powersetCard_eq_filter, Finset.sum_filter]
   simp only [eq_comm]
 
 /-- The double disjoint-subset weight is the diagonal bivariate coefficient of
@@ -87,8 +86,7 @@ theorem disjointSubsetWeight_eq_diagonal_coeff
           Polynomial.C (1 + Polynomial.C (a i) * Polynomial.X) := by
     simp [normalizedFactor, embedReal, embedRealHom, leftVariable, rightVariable]
     ring
-  rw [Finset.prod_congr rfl fun i _ => hfactor i]
-  rw [Fintype.prod_add]
+  rw [Finset.prod_congr rfl fun i _ => hfactor i, Fintype.prod_add]
   simp only [Polynomial.finsetSum_coeff]
   have houter (B : Finset I) :
       (((∏ i ∈ B, Polynomial.C (Polynomial.C (b i)) * Polynomial.X) *
@@ -152,8 +150,7 @@ private theorem diagonal_coeff_rawFactor_prod_eq_subset_sum
   have hfactor (i : I) : rawFactor (g i) = embedReal (g i) * B + A := by
     simp [rawFactor, A, B]
     ring
-  rw [Finset.prod_congr rfl fun i _ => hfactor i]
-  rw [Fintype.prod_add]
+  rw [Finset.prod_congr rfl fun i _ => hfactor i, Fintype.prod_add]
   simp only [Finset.sum_mul, Polynomial.finsetSum_coeff]
   apply Finset.sum_congr rfl
   intro S _hS
@@ -330,8 +327,7 @@ theorem exists_nonneg_factors_fin
     congr 1
     rw [← Finset.prod_mul_distrib]
     apply Finset.prod_congr rfl
-    intro i _
-    exact scalar_mul_normalizedFactor (g i) (hg i)
+    exact fun i _ => scalar_mul_normalizedFactor (g i) (hg i)
 
 /-- Version whose normalization scalar is read from the original univariate
 polynomial. -/
@@ -358,8 +354,7 @@ theorem exists_nonneg_factors_fin_of_prod
   change
     embedRealHom (∏ i, (1 + g i)) *
         (∏ j, normalizedFactor (a j) (b j)) = _
-  rw [map_prod]
-  exact hab
+  rwa [map_prod]
 
 /-- A constant-one PF polynomial of degree at most `M` supplies all normalized
 rank-two factors used in the weighted complete-graph matching model. -/
@@ -379,9 +374,7 @@ theorem exists_factors_of_isPFPolynomial
   classical
   obtain ⟨s, hs, hscard, hp_factor⟩ :=
     hp.exists_pos_multiset_prod_one_add_C_mul_X hconst
-  have hg : ∀ i : s, 0 < (i : ℝ) := by
-    intro i
-    exact hs i Multiset.coe_mem
+  have hg : ∀ i : s, 0 < (i : ℝ) := by exact fun i => hs i Multiset.coe_mem
   have hcard : Fintype.card s ≤ M := by simpa [hscard] using hdegree
   have hp_factor' :
       p = ∏ i : s, (1 + Polynomial.C (i : ℝ) * Polynomial.X) := by

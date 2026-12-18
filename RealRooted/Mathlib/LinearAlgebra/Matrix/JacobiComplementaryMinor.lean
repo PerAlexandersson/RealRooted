@@ -232,8 +232,7 @@ lemma jacobi_minor (A B : Matrix (Fin N) (Fin N) ℝ) (hAB : A * B = 1) {s t : F
         (sᶜ.orderEmbOfFin (Finset.card_compl_of_card_eq hs)) := by
     ext i j; simp [Ap, es, et, Matrix.toBlocks₂₂, sortEquiv, finSumEquivOfFinset_inr]
   have hApdet : Ap.det = (-1 : ℝ) ^ (∑ z ∈ s, (z : ℕ) + ∑ z ∈ t, (z : ℕ)) * A.det := by
-    have : Ap = (A.submatrix es es).submatrix (et.trans es.symm) id := by
-      ext i j; simp [Ap]
+    have : Ap = (A.submatrix es es).submatrix (et.trans es.symm) id := by ext i j; simp [Ap]
     rw [this, Matrix.det_permute, Matrix.det_submatrix_equiv_self]
     have hsg : Perm.sign (et.trans es.symm) = Perm.sign (es.symm.trans et) := by
       rw [← Perm.sign_trans_trans_symm (es.symm.trans et) es]
@@ -296,8 +295,7 @@ theorem IsTotallyNonneg.checkerboard_inverse (A B : Matrix (Fin N) (Fin N) ℝ)
     (hA : A.IsTotallyNonneg) :
     (Matrix.of fun (i j : Fin N) =>
       (-1 : ℝ) ^ (i : ℕ) * ((-1 : ℝ) ^ (j : ℕ) * B i j)).IsTotallyNonneg := by
-  intro k r c hr hc
-  exact tn_inverse_aux A B hAB hdet hA r c hr hc
+  exact fun k r c hr hc => tn_inverse_aux A B hAB hdet hA r c hr hc
 
 /-- If a totally nonnegative real matrix has determinant one, then its inverse, conjugated
 by alternating signs, is totally nonnegative. -/

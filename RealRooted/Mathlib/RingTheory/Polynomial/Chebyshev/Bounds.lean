@@ -51,8 +51,7 @@ theorem U_sq_add_U_sq (n : ℤ) :
 /-- The Pell identity `T_(n+1)² + (1 - X²) U_n² = 1`. -/
 theorem T_sq_add_one_sub_X_sq_mul_U_sq (n : ℤ) :
     T R (n + 1) ^ 2 + (1 - X ^ 2) * U R n ^ 2 = 1 := by
-  have hT : T R (n + 1) = U R (n + 1) - X * U R n := by
-    simpa using T_eq_U_sub_X_mul_U R (n + 1)
+  have hT : T R (n + 1) = U R (n + 1) - X * U R n := by simpa using T_eq_U_sub_X_mul_U R (n + 1)
   rw [hT]
   linear_combination U_sq_add_U_sq R n
 
@@ -78,8 +77,7 @@ theorem U_two_mul_add_one (m : ℕ) :
     ring
   | more m ih ih1 =>
     have h := U_add_two_add_U_sub_two R (2 * (m + 1 : ℕ) + 1)
-    have hU : (U R ((m + 2 : ℕ) : ℤ)) = 2 * X * U R ((m + 1 : ℕ) : ℤ) - U R (m : ℕ) := by
-      simp
+    have hU : (U R ((m + 2 : ℕ) : ℤ)) = 2 * X * U R ((m + 1 : ℕ) : ℤ) - U R (m : ℕ) := by simp
     rw [hU, sub_comp, mul_comp, mul_comp, X_comp, ofNat_comp]
     have e1 : ((2 * (m + 1 : ℕ) + 1 : ℤ) + 2) = (2 * ((m + 2 : ℕ) : ℤ) + 1) := by push_cast; ring
     have e2 : ((2 * (m + 1 : ℕ) + 1 : ℤ) - 2) = (2 * (m : ℤ) + 1) := by push_cast; ring
@@ -92,8 +90,7 @@ theorem U_succ_sub_U (j : ℕ) :
   induction j with
   | zero => simp [U_one]; ring
   | succ j ih =>
-    have h : U R ((j + 1 : ℕ) + 1) = 2 * X * U R (j + 1 : ℕ) - U R j := by
-      simp [add_assoc]
+    have h : U R ((j + 1 : ℕ) + 1) = 2 * X * U R (j + 1 : ℕ) - U R j := by simp [add_assoc]
     rw [sum_range_succ, h]
     push_cast at ih ⊢
     linear_combination ih
@@ -111,8 +108,7 @@ theorem U_two_mul_eq_sub_sum_sq (m : ℕ) :
       exact this
     have hT : 2 * T R ((m + 1 : ℕ)) * T R ((m + 1 : ℕ)) = T R (2 * (m + 1 : ℕ)) + T R 0 := by
       have := T_mul_T R ((m + 1 : ℕ)) ((m + 1 : ℕ))
-      rw [sub_self, ← two_mul] at this
-      exact this
+      rwa [sub_self, ← two_mul] at this
     have hP := T_sq_add_one_sub_X_sq_mul_U_sq R m
     rw [hU, sum_range_succ, ih]
     push_cast at hT hP ⊢
@@ -244,8 +240,7 @@ theorem abs_eval_U_two_mul_le (m : ℕ) {x : K} (hx : |x| ≤ 1) :
         calc ∑ i ∈ range m, (U K i).eval z ^ 2 ≤ ∑ _i ∈ range m, (m : K) ^ 2 := by
               refine sum_le_sum fun i hi ↦ ?_
               have hb := abs_eval_U_le i habs
-              have hi' : (i : K) + 1 ≤ m := by
-                have := mem_range.mp hi; exact_mod_cast this
+              have hi' : (i : K) + 1 ≤ m := by have := mem_range.mp hi; exact_mod_cast this
               have := sq_le_sq' (by linarith [neg_abs_le ((U K i).eval z)])
                 ((le_abs_self _).trans (hb.trans hi'))
               linarith

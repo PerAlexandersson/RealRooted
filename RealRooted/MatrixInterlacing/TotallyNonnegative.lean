@@ -283,8 +283,7 @@ theorem IsTotallyNonnegRect.map_interlacingSeq_of_posLeadingCoeff
         HasPosLeadingCoeff p ∧ p.Splits := by
   obtain ⟨r, hshift⟩ :=
     exists_comp_X_add_C_isInterlacingSeqNonneg fs hfs_real hfs
-  have hshift_len : (fs.map fun p => p.comp (X + C r)).length = n := by
-    simpa using hfs_len
+  have hshift_len : (fs.map fun p => p.comp (X + C r)).length = n := by simpa using hfs_len
   have hout := hA.map_interlacingSeq
     (fs.map fun p => p.comp (X + C r)) hshift_len hshift
   rw [tnnMatrixAction_map_comp_X_add_C,

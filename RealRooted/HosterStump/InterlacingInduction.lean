@@ -305,8 +305,7 @@ private theorem path_col (N : ℕ) (t m b : ℕ → ℝ[X])
         rw [hFt k le_rfl, hFm (k + 1) (by lia) (by lia), Nat.add_sub_cancel]
         exact htm k (by lia)
       by_cases h3 : k + 1 ≤ j + 1
-      · rw [hFm k (by lia) (by lia), hFm (k + 1) (by lia) h3]
-        rw [Nat.add_sub_cancel]
+      · rw [hFm k (by lia) (by lia), hFm (k + 1) (by lia) h3, Nat.add_sub_cancel]
         exact hm (k - 1) k (by lia) (by lia)
       by_cases h4 : k = j + 1
       · subst h4
@@ -351,8 +350,7 @@ private theorem path_diag (n : ℕ) (t b : ℕ → ℝ[X])
         exact ht k (k + 1) (by lia) h1
       by_cases h2 : k = n
       · subst h2
-        rw [hFt k le_rfl, hFb (k + 1) (by lia), show k + 1 - k = 1 by lia]
-        exact hdiag
+        rwa [hFt k le_rfl, hFb (k + 1) (by lia), show k + 1 - k = 1 by lia]
       · rw [hFb k (by lia), hFb (k + 1) (by lia)]
         exact hb (k - n) (k + 1 - n) (by lia) (by lia))
     (by

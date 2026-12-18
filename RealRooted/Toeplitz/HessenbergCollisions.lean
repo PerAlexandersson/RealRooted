@@ -55,8 +55,7 @@ private theorem tendstoUniformlyOn_closedBall_of_sphere {F : ℕ → ℂ → ℂ
       (((hF n).differentiableOn.mono closure_ball_subset_closedBall).diffContOnCl) ?_ ?_
     · intro w hw
       have hw' := frontier_ball_subset_sphere hw
-      have hwNorm : ‖F n w‖ < ε / 2 := by
-        simpa only [dist_zero_left] using hn w hw'
+      have hwNorm : ‖F n w‖ < ε / 2 := by simpa only [dist_zero_left] using hn w hw'
       exact hwNorm.le
     · rwa [_root_.closure_ball c hr.ne']
   simpa only [dist_zero_left] using hbound.trans_lt (half_lt_self hε)
@@ -130,8 +129,7 @@ private theorem eventually_hessenberg_cofactor_ne_zero (Q : ℂ[X])
     ∀ᶠ t in 𝓝 t₀, ∀ z ∈ closedBall (0 : ℂ) R,
       ((Q - C t * X) /ₘ (X - C (u t))).eval z ≠ 0 := by
   apply (isCompact_closedBall (0 : ℂ) R).eventually_forall_of_forall_eventually
-  intro z hz
-  exact (continuousAt_hessenberg_cofactor_eval Q hdeg hu).eventually_ne (hR z hz)
+  exact fun z hz => (continuousAt_hessenberg_cofactor_eval Q hdeg hu).eventually_ne (hR z hz)
 
 /-- An isolated simple smallest inverse root remains the unique smallest root locally.
 No simplicity is required for the cofactor roots. -/

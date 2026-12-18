@@ -28,8 +28,7 @@ def ChowBlockEq {R : Type*} (n : ℕ)
 theorem ChowBlockEq.mono {R : Type*} {A B : LowerTriangularMatrix R}
     {m n : ℕ} (h : ChowBlockEq n A B) (hmn : m ≤ n) :
     ChowBlockEq m A B := by
-  intro i hi j hj
-  exact h i (hi.trans hmn) j hj
+  exact fun i hi j hj => h i (hi.trans hmn) j hj
 
 /-- The rank-`n` Chow-derangement polynomial depends only on the finite block
 through row `n`. -/
@@ -61,8 +60,7 @@ theorem chowPolynomial_eq_of_blockEq {R : Type*} [CommRing R]
   apply Finset.sum_congr rfl
   intro k hk
   have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  rw [hblock n le_rfl k hkn]
-  rw [chowDerangement_eq_of_blockEq k (hblock.mono hkn)]
+  rw [hblock n le_rfl k hkn, chowDerangement_eq_of_blockEq k (hblock.mono hkn)]
 
 /-- Toeplitz Chow-derangement data at rank `n` use only symbol coefficients
 through index `n`. -/

@@ -115,8 +115,7 @@ theorem cubicEndpointStep_natDegree_leadingCoeff {a b kappa : ℝ} {n : ℕ} {f 
     | succ n =>
       rw [show n + 1 + 1 = n + 2 by lia, cubicEndpointStep_coeff_add_two,
         coeff_eq_zero_of_natDegree_lt (by lia), mul_zero, zero_add]
-      have htop : 0 < f.coeff (n + 1) := by
-        simpa [HasPosLeadingCoeff, leadingCoeff, hf] using hpos
+      have htop : 0 < f.coeff (n + 1) := by simpa [HasPosLeadingCoeff, leadingCoeff, hf] using hpos
       have hsub : ((n + 1 : ℕ) : ℝ) - n = 1 := by push_cast; ring
       rw [hsub, mul_one]
       exact add_pos_of_pos_of_nonneg (mul_pos hb htop) (mul_nonneg hk (hnn n))

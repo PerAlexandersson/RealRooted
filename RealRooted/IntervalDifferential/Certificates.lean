@@ -87,8 +87,7 @@ theorem zigzag_quadratic_eval_mul_neg (d : ℕ) (a b s : ℝ) (F : ℝ[X])
   simp only [eval_one] at hcert
   norm_num only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcert
   rw [hroot] at hcert
-  have hfirst : 0 < 2 * (1 - s ^ 2) * (zigzagJ d F).eval s := by
-    positivity
+  have hfirst : 0 < 2 * (1 - s ^ 2) * (zigzagJ d F).eval s := by positivity
   have hsecond : 0 ≤ (1 - s ^ 2) ^ 2 * (zigzagK d F).eval s :=
     mul_nonneg (sq_nonneg _) hK
   have hthird : 0 ≤ ((d + 3) * (a - s) ^ 2 + 5 * d + 6 -

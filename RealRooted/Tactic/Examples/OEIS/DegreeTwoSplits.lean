@@ -156,10 +156,8 @@ private theorem alternatingMonomial_succ (n : ℕ) :
       norm_num [Polynomial.C_ofNat]
       ring
   | more n ih _ =>
-      rw [show n + 2 + 1 = (n + 1) + 2 by lia]
-      rw [alternatingMonomial_add_two, ih]
-      rw [← alternatingMonomialStep_mul_X_pow_four]
-      rw [← alternatingMonomial_add_two]
+      rw [show n + 2 + 1 = (n + 1) + 2 by lia, alternatingMonomial_add_two, ih]
+      rw [← alternatingMonomialStep_mul_X_pow_four, ← alternatingMonomial_add_two]
 
 private theorem alternatingMonomial_splits (n : ℕ) :
     (alternatingMonomial n).Splits := by

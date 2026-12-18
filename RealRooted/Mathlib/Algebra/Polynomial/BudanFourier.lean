@@ -333,8 +333,7 @@ lemma exists_rootsIoc_derivative_add_crossTerm_of_forall {p : ℝ[X]} (hp : p.na
     have hm : 0 < p.rootMultiplicity b := (rootMultiplicity_pos hp0).mpr hpb
     have hk : q.rootMultiplicity b = p.rootMultiplicity b - 1 :=
       derivative_rootMultiplicity_of_root hpb
-    have heb : crossTerm p b = 0 := by
-      rw [crossTerm, hpb, zero_mul, ite_eq_right (lt_irrefl 0)]
+    have heb : crossTerm p b = 0 := by rw [crossTerm, hpb, zero_mul, ite_eq_right (lt_irrefl 0)]
     refine ⟨0, ?_⟩
     rw [heb, ite_eq_left h, hk]
     lia

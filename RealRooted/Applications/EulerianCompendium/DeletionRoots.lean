@@ -90,8 +90,7 @@ private theorem deletionComponents_zero_compatible (a : ℕ) :
     Compatible (deletionFirst a 0) (deletionSecond a 0) := by
   have hfirst := deletionFirst_degree_pos a 0
   have hnonneg := deletionFirst_nonneg a 0
-  have hsplit : (deletionFirst a 0).Splits := by
-    exact (isRealRooted_of_degree_one hfirst.1).2
+  have hsplit : (deletionFirst a 0).Splits := (isRealRooted_of_degree_one hfirst.1).2
   have hinter : StrictInterl (deletionFirst a 0)
       (X * deletionFirst a 0) :=
     strictInterl_self_X_mul_of_nonneg hfirst.2.ne_zero hsplit hnonneg
@@ -327,8 +326,7 @@ private theorem deletionComponents_next (a j : ℕ)
       eulerInsertionStep 0 (a + j + 2) (deletionFirst a j) +
         eulerInsertionStep 0 (a + j + 2) (deletionSecond a j)
     rw [← eulerInsertionStep_add, deletionFirst_add_second]
-  rw [hsecond]
-  exact htriple
+  rwa [hsecond]
 
 /-- Every adjacent pair of summands in the deletion-family recurrence is
 compatible. This is the induction behind paper `thm:largerFamily`. -/

@@ -83,8 +83,7 @@ theorem isHurwitzStable_of_hurwitz_isTotallyNonneg
     oddEvenPolynomial_contract_divX_contract p
   have hoddzero : 0 < odd.coeff 0 := by
     simpa [odd, Polynomial.coeff_contract, Polynomial.coeff_divX] using hpone
-  have hevenzero : 0 < even.coeff 0 := by
-    simpa [even, Polynomial.coeff_contract] using hpzero
+  have hevenzero : 0 < even.coeff 0 := by simpa [even, Polynomial.coeff_contract] using hpzero
   have hc : 0 < c := routhCoefficient_pos hoddzero hevenzero
   have hrelation : even.coeff 0 = c * odd.coeff 0 :=
     routhCoefficient_mul_coeff_zero odd even hoddzero.ne'

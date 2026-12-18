@@ -75,8 +75,7 @@ lemma affineVector_invariant {M : ℕ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ
       refine ⟨fun p hp => ?_, isInterlacingSeq_iff_pairwise.mpr (List.pairwise_ofFn.mpr ?_)⟩
       · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hp
         exact ⟨⟨one_ne_zero, Splits.one⟩, hasNonnegCoeffs_one⟩
-      · intro i j _
-        exact StrictInterl.refl one_ne_zero Splits.one
+      · exact fun i j _ => StrictInterl.refl one_ne_zero Splits.one
     exact ⟨h0, hstep 0 h0⟩
   | succ k ih =>
     have h1 : IsInterlacingSeqNonneg (List.ofFn (affineVector M (k + 1))) :=

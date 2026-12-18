@@ -101,8 +101,7 @@ theorem newton_coeff_nonneg_of_splits {p : Polynomial ℝ} (hp : p.Splits)
       (RealRooted.roots_nonpos_of_hasNonnegCoeffs hc _ hz)
   obtain ⟨L, hL, hlog⟩ := prod_geometric_log hv
   change derivative U + U * L = 0 at hlog
-  have hU₀ : constantCoeff U = 1 := by
-    simp [U, map_multiset_prod, Multiset.map_map]
+  have hU₀ : constantCoeff U = 1 := by simp [U, map_multiset_prod, Multiset.map_map]
   have hUne : U ≠ 0 := fun hh => by simp [hh] at hU₀
   have hN : N = 1 + C η * (X * L) := by
     apply mul_left_cancel₀ hUne

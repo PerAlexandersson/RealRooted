@@ -151,8 +151,7 @@ lemma exists_index_eq_of_mem_roots {n : ℕ} {p : ℝ[X]} (s : Fin n → ℝ) (h
     (x : ℝ) (hx : x ∈ p.roots) : ∃ i, s i = x := by
   have h_subset : Finset.image s Finset.univ ⊆ p.roots.toFinset := by
     rw [Finset.image_subset_iff]
-    intro k _
-    exact Multiset.mem_toFinset.mpr (mem_roots'.mpr ⟨hp_ne, hs_root k⟩)
+    exact fun k _ => Multiset.mem_toFinset.mpr (mem_roots'.mpr ⟨hp_ne, hs_root k⟩)
   have h_card : p.roots.toFinset.card ≤ (Finset.image s Finset.univ).card := by
     rw [Finset.card_image_of_injective _ hs.injective, Finset.card_univ, Fintype.card_fin]
     exact le_trans (Multiset.toFinset_card_le _) (Polynomial.card_roots' p |>.trans hp_deg)
@@ -423,8 +422,7 @@ lemma StrictInterlSameDegree.of_wronskian_pos {n : ℕ}
     q.eval t * p.derivative.eval t) :
     StrictInterlSameDegree p q := by
   rcases n with (_ | n)
-  · rw [eq_C_of_natDegree_eq_zero hp_deg] at hW ⊢
-    rw [eq_C_of_natDegree_eq_zero hq_deg] at hW ⊢
+  · rw [eq_C_of_natDegree_eq_zero hp_deg, eq_C_of_natDegree_eq_zero hq_deg] at hW ⊢
     simp_all
   · have h_real_roots := Polynomial.roots_nodup_of_wronskian_pos hW
     obtain ⟨s, hs_mono, hs_roots⟩ :

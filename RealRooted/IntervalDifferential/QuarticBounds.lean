@@ -86,8 +86,7 @@ theorem quartic_constant_abs_le_of_disk (k p : ℝ)
   have hvb := quadratic_root_norm_le_of_quartic_disk k p hroots v hv
   have hpabs : |p| = ‖u‖ * ‖v‖ := by
     rw [← Real.norm_eq_abs, ← Complex.norm_real p, ← hprod, norm_mul]
-  rw [hpabs]
-  rw [pow_two]
+  rw [hpabs, pow_two]
   exact mul_le_mul hub hvb (norm_nonneg _) (by norm_num)
 
 private theorem quadratic_real_root_abs_le_of_quartic_disk (k p r : ℝ)
@@ -95,8 +94,7 @@ private theorem quadratic_real_root_abs_le_of_quartic_disk (k p r : ℝ)
       ((X ^ 4 + C k * X ^ 2 + C p : ℝ[X]).map (algebraMap ℝ ℂ)).eval c = 0 →
         Complex.normSq c ≤ 13 / 3)
     (hr : r ^ 2 + k * r + p = 0) : |r| ≤ 13 / 3 := by
-  have hrc : (r : ℂ) ^ 2 + (k : ℂ) * (r : ℂ) + (p : ℂ) = 0 := by
-    exact_mod_cast hr
+  have hrc : (r : ℂ) ^ 2 + (k : ℂ) * (r : ℂ) + (p : ℂ) = 0 := by exact_mod_cast hr
   have hb := quadratic_root_norm_le_of_quartic_disk k p hroots (r : ℂ) hrc
   simpa only [Complex.norm_real, Real.norm_eq_abs] using hb
 

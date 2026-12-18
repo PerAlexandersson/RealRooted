@@ -99,8 +99,7 @@ theorem amplitudeNumerator_eq {t b : ℝ} (hb : 0 < b)
         ring
       _ = _ := by rw [pairLambda_sq hab]; push_cast; ring
   unfold amplitudeNumerator
-  rw [scalarU_eq hb, scalarV_eq hb]
-  rw [hcubic]
+  rw [scalarU_eq hb, scalarV_eq hb, hcubic]
   have hscaled := congrArg (fun z : ℂ ↦ (b * scalarD t b ^ 2 : ℝ) * z) hrev
   rw [hcubic, pairLambda_sq hab] at hscaled
   push_cast at hscaled ⊢

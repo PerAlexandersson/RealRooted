@@ -74,8 +74,7 @@ theorem schurSzegoComp_X_sub_C_pow {n : ℕ} {a : ℝ} (ha : a ≠ 0) {g : ℝ[X
     coeff_X_add_C_pow]
   rcases le_or_gt k n with hk | hk
   · have hc : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
-    have hpow : (-a) ^ n = (-a) ^ (n - k) * (-a) ^ k := by
-      rw [← pow_add, Nat.sub_add_cancel hk]
+    have hpow : (-a) ^ n = (-a) ^ (n - k) * (-a) ^ k := by rw [← pow_add, Nat.sub_add_cancel hk]
     have hak : (-a) ^ k ≠ 0 := pow_ne_zero _ (neg_ne_zero.mpr ha)
     rw [hpow, neg_inv, inv_pow]
     field_simp
@@ -232,8 +231,7 @@ theorem exists_schurSzegoComp_eq_X_sub_C_pow_mul {n m l : ℕ} {f g : ℝ[X]} {a
   obtain ⟨R, hR, hRx⟩ := exists_schurSzegoComp_X_sub_C_pow_mul ha hb hv
     (by rw [← hgv, hg]) (n - m) (by lia) (by lia) u (by lia)
   refine ⟨R, ?_, hRx hu⟩
-  rw [show n - (n - m) = m by lia, show l - (n - m) = m + l - n by lia, ← hfu, ← hgv] at hR
-  exact hR
+  rwa [show n - (n - m) = m by lia, show l - (n - m) = m + l - n by lia, ← hfu, ← hgv] at hR
 
 private theorem rootMultiplicity_X_sub_C_pow_mul_of_eval_ne_zero {x : ℝ} {R : ℝ[X]}
     (hR : R.eval x ≠ 0) (k : ℕ) : ((X - C x) ^ k * R).rootMultiplicity x = k := by
@@ -288,7 +286,6 @@ theorem not_isRoot_schurSzegoComp {n m l : ℕ} {f g : ℝ[X]} {a b : ℝ}
     (hn : m + l = n) : ¬ (schurSzegoComp n f g).IsRoot (-(a * b)) := by
   obtain ⟨R, hR, hRx⟩ :=
     exists_schurSzegoComp_eq_X_sub_C_pow_mul hf0 hg0 hf hg ha hb hm hl hn.ge
-  rw [hR, hn, Nat.sub_self, pow_zero, one_mul]
-  exact hRx
+  rwa [hR, hn, Nat.sub_self, pow_zero, one_mul]
 
 end RealRooted

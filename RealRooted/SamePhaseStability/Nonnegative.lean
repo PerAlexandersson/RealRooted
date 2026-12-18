@@ -35,8 +35,7 @@ theorem commonPhaseRestriction_hasNonnegCoeffs {σ : Type*}
   apply (hasNonnegCoeffs_C (hP d)).mul
   unfold Finsupp.prod
   apply hasNonnegCoeffs_finsetProd
-  intro i hi
-  exact (hasNonnegCoeffs_C_mul (hwt i) hasNonnegCoeffs_X).pow (d i)
+  exact fun i hi => (hasNonnegCoeffs_C_mul (hwt i) hasNonnegCoeffs_X).pow (d i)
 
 end
 

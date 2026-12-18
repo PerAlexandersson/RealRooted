@@ -102,8 +102,7 @@ theorem existsUnique_isParkingWord_cyclicSortChains {n : ℕ} (L : List (List (F
     ∃! c : Fin (n + 1), IsParkingWord (cyclicSortChains L c w) := by
   obtain ⟨c, hc, hunique⟩ := existsUnique_isParkingWord_cyclicValueShift w
   refine ⟨c, (isParkingWord_cyclicSortChains_iff L hL c w).mpr hc, ?_⟩
-  intro c' hc'
-  exact hunique c' ((isParkingWord_cyclicSortChains_iff L hL c' w).mp hc')
+  exact fun c' hc' => hunique c' ((isParkingWord_cyclicSortChains_iff L hL c' w).mp hc')
 
 /-- The shift-and-sort action lands in the weakly chain-sorted normal form. -/
 theorem isChainSorted_cyclicSortChains_of_disjoint {n : ℕ}

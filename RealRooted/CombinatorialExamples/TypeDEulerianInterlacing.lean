@@ -17,7 +17,10 @@ The refinement and first-entry argument follow Dawson Metzger-Fleetwood (2026),
 one half of the Savage--Visontai / Yang--Zhang row, so its sum is the usual
 type D descent polynomial. Rank two starts with `[1, X, X, X²]`.
 This enumerative identification is Yang--Zhang, Lemma 3.3 at `q = 1`;
-the combinatorial bijection is not formalized here. All root assertions below
+the combinatorial bijection is not formalized here. Instead, the module
+`RealRooted.CombinatorialExamples.TypeDEulerianFormula` derives the closed form of
+the refined rows and Brenti's exponential generating function of the type D
+Eulerian polynomials. All root assertions below
 are proved directly from the recurrence, without assuming row interlacing.
 The threshold list `0, ..., m, m, ..., 2m` is the integer form of
 `ceil(m i / (m + 1))` for `0 ≤ i ≤ 2m + 1`.
@@ -181,8 +184,7 @@ theorem not_common_row_root (k : ℕ) {r : ℝ} (hr : r ≠ 1) :
       apply h
       apply List.mem_map.mpr
       refine ⟨j, mem_cutoffs.mpr ?_, rfl⟩
-      rw [length_row] at hj
-      exact hj
+      rwa [length_row] at hj
     apply ih
     intro p hp
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hp

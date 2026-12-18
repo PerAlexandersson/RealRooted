@@ -88,8 +88,7 @@ theorem sum_le_natDegree_gcd_reciprocalConjugate
       rw [rootMultiplicity_reciprocalConjugate_of_norm_sq_eq p hR hz, min_self]
     · rw [Multiset.count_filter_of_neg (p := fun z : ℂ => ‖z‖ ^ 2 = R) hz]
       exact Nat.zero_le _
-  rw [← card_filter_roots_eq_sum_rootMultiplicity]
-  rw [(IsAlgClosed.splits g).natDegree_eq_card_roots]
+  rw [← card_filter_roots_eq_sum_rootMultiplicity, (IsAlgClosed.splits g).natDegree_eq_card_roots]
   exact Multiset.card_le_card hle
 
 end Polynomial

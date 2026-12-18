@@ -92,8 +92,7 @@ theorem affinePFStep_all_iff {a α δ ξ : ℝ}
       IsPFPolynomial (affinePFStep a α δ ξ p) ∧
         Interl p (affinePFStep a α δ ξ p)) ↔ δ = 0 := by
   constructor
-  · intro hall
-    exact (affinePFStep_through_iff (N := 1) le_rfl h).mp (fun p hp _ ↦ hall p hp)
+  · exact fun hall => (affinePFStep_through_iff (N := 1) le_rfl h).mp (fun p hp _ ↦ hall p hp)
   · rintro rfl p hp
     exact hp.interl_affinePFStep h.1 h.2.1 h.2.2.2
 

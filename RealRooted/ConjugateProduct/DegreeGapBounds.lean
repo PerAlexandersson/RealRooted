@@ -55,8 +55,7 @@ theorem coefficientMagnitudeBound_nonneg (p : K[X]) {r : ℝ} (hr : 0 ≤ r) :
 theorem norm_eval_le_coefficientMagnitudeBound (p : K[X]) {r : ℝ} {z : K}
     (hz : ‖z‖ ≤ r) : ‖p.eval z‖ ≤ coefficientMagnitudeBound p r := by
   have hs : p.support ⊆ Finset.range (p.natDegree + 1) := by
-    intro j hj
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (le_natDegree_of_mem_supp j hj))
+    exact fun j hj => Finset.mem_range.mpr (Nat.lt_succ_of_le (le_natDegree_of_mem_supp j hj))
   have he := norm_eval_hasseDeriv_le_sum_of_support_subset (k := 0) hs z
   simp only [hasseDeriv_zero, Nat.choose_zero_right, Nat.sub_zero, Nat.cast_one, one_mul] at he
   refine he.trans (Finset.sum_le_sum fun j _ => ?_)
@@ -96,8 +95,7 @@ theorem quarter_tail_of_large_radius {p : K[X]} (hp : p ≠ 0) {r : ℝ}
   have hlc : 0 < ‖p.leadingCoeff‖ := norm_pos_iff.mpr (leadingCoeff_ne_zero.mpr hp)
   have hrpos : 0 < r := zero_lt_one.trans_le hr
   by_cases hd : p.natDegree = 0
-  · have he : p.eraseLead = 0 := by
-      rw [eq_C_of_natDegree_eq_zero hd, eraseLead_C]
+  · have he : p.eraseLead = 0 := by rw [eq_C_of_natDegree_eq_zero hd, eraseLead_C]
     simpa only [he, coefficientMagnitudeBound_zero, mul_zero, hd, pow_zero, mul_one] using hlc
   · have htail := coefficientMagnitudeBound_le_mul_div_pow p.eraseLead_natDegree_le one_pos hr
     simp only [div_one] at htail

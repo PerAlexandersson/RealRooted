@@ -61,8 +61,7 @@ theorem eventually_posDef_of_hasDerivAt_of_posDef_add_smul
     exact ((hherm s).sub (hherm r)).smul (star_trivial (s - r)⁻¹)
   have hB : (A r + δ • slope A r s).PosDef := by
     apply PosDef.of_dotProduct_mulVec_pos hBherm
-    intro x hx
-    exact RCLike.pos_iff.mpr ⟨hq x hx, hBherm.im_star_dotProduct_mulVec_self x⟩
+    exact fun x hx => RCLike.pos_iff.mpr ⟨hq x hx, hBherm.im_star_dotProduct_mulVec_self x⟩
   have he : (1 - (s - r) / δ) • A r +
       ((s - r) / δ) • (A r + δ • slope A r s) = A s := by
     rw [smul_add, smul_smul, div_mul_cancel₀ _ hδ.ne', ← add_assoc, ← add_smul,

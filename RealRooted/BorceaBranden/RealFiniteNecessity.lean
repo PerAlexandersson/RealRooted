@@ -131,10 +131,8 @@ theorem hasStableRankTwoRangeRepresentation_of_forall_realStableOrZero
         rw [hvalue]
         exact hT _
       · intro f
-        have hβ : β f = (e f / a).im / d := by
-          simp [β, β₀, ratioImLinear, div_eq_mul_inv, mul_comm]
-        have hα : α f = (e f / a).re - β f * (b / a).re := by
-          simp [α, α₀, ratioReLinear, mul_comm]
+        have hβ : β f = (e f / a).im / d := by simp [β, β₀, ratioImLinear, div_eq_mul_inv, mul_comm]
+        have hα : α f = (e f / a).re - β f * (b / a).re := by simp [α, α₀, ratioReLinear, mul_comm]
         have heq : e f = ((α f : ℝ) : ℂ) * a +
             ((β f : ℝ) : ℂ) * b := by
           have hratio : e f / a = (α f : ℂ) + (β f : ℂ) * (b / a) := by

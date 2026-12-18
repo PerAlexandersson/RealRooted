@@ -129,8 +129,7 @@ theorem natDegree_bfjOutput_le {R : Type*} [CommSemiring R]
     (bfjOutput P Q b).natDegree ≤ a + b := by
   have hhom := hP.bfjCoefficient hQ
   have hdegree := hhom.natDegree_affineLineRestriction_le ![0, 1] ![1, 0]
-  rw [bfjOutput_eq_affineLineRestriction]
-  exact hdegree
+  rwa [bfjOutput_eq_affineLineRestriction]
 
 /-- The direct BFJ-output formula for two bounded monomials. -/
 theorem bfjOutput_monomial_monomial

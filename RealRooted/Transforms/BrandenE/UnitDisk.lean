@@ -31,58 +31,17 @@ open Polynomial Finset Filter Topology
 
 namespace RealRooted.IntervalDifferential
 
-/-- Functional calculus distributes over products of spectral polynomials. -/
-theorem intervalSpectralApply_mul (c : ℝ) (A B F : ℝ[X]) :
-    intervalSpectralApply c (A * B) F =
-      intervalSpectralApply c A (intervalSpectralApply c B F) := by
-  simp only [intervalSpectralApply, map_mul, mul_apply_eq_comp]
-
-/-- A constant spectral polynomial acts by scalar multiplication. -/
-theorem intervalSpectralApply_C (c a : ℝ) (F : ℝ[X]) :
-    intervalSpectralApply c (C a) F = C a * F := by
-  simp [intervalSpectralApply, Module.algebraMap_end_apply, smul_eq_C_mul]
-
-/-- A real spectral root gives the corresponding half-scaled interval insertion. -/
-theorem intervalSpectralApply_X_sub_C (c a : ℝ) (F : ℝ[X]) :
-    intervalSpectralApply c (X - C a) F = C (1 / 2) * intervalLinearFactor c (2 * a) F := by
-  simp only [intervalSpectralApply, map_sub, aeval_X, aeval_C,
-    LinearMap.sub_apply, LinearMap.smul_apply, Module.algebraMap_end_apply,
-    intervalLinearFactor, ← smul_eq_C_mul]
-  module
-
-/-- A spectral conjugate pair gives the corresponding quarter-scaled quadratic insertion. -/
-theorem intervalSpectralApply_pair (c a b : ℝ) (F : ℝ[X]) :
-    intervalSpectralApply c ((X - C a) ^ 2 + C (b ^ 2)) F =
-      C (1 / 4) * intervalQuadraticFactor c (2 * a) (2 * b) F := by
-  have he := intervalSpectralApply_mul c (X - C a) (X - C a) F
-  simp only [pow_two] at *
-  simp only [intervalSpectralApply, map_add, LinearMap.add_apply, aeval_C,
-    Module.algebraMap_end_apply, smul_eq_C_mul]
-  change intervalSpectralApply c ((X - C a) * (X - C a)) F + C (b * b) * F = _
-  rw [he, intervalSpectralApply_X_sub_C, intervalSpectralApply_X_sub_C]
-  simp only [intervalQuadraticFactor, intervalLinearFactor, ← smul_eq_C_mul,
-    map_sub, map_smul, smul_sub, smul_smul]
-  module
-
-private def InteriorSimple (F : ℝ[X]) : Prop :=
-  F ≠ 0 ∧ F.Splits ∧ F.roots.Nodup ∧ ∀ r ∈ F.roots, -1 < r ∧ r < 1
-
-private theorem interiorSimple_C_mul {F : ℝ[X]} (h : InteriorSimple F) {a : ℝ}
-    (ha : a ≠ 0) : InteriorSimple (C a * F) := by
-  refine ⟨mul_ne_zero (C_ne_zero.mpr ha) h.1, h.2.1.C_mul a, ?_⟩
-  simpa only [roots_C_mul F ha] using h.2.2
-
-private theorem linear_interior (a : ℝ) (F : ℝ[X]) (hF : InteriorSimple F)
-    (ha : a ^ 2 < 1) : InteriorSimple (intervalSpectralApply 4 (X - C a) F) := by
+private theorem linear_interior (a : ℝ) (F : ℝ[X]) (hF : IntervalSimple F)
+    (ha : a ^ 2 < 1) : IntervalSimple (intervalSpectralApply 4 (X - C a) F) := by
   have hs := intervalLinearFactor_roots 4 (2 * a) F (by norm_num)
     hF.2.1 hF.1 hF.2.2.1 hF.2.2.2 (by constructor <;> nlinarith)
   rw [intervalSpectralApply_X_sub_C]
-  exact interiorSimple_C_mul
+  exact IntervalSimple.C_mul
     ⟨intervalLinearFactor_ne_zero 4 (2 * a) F (by norm_num) hF.1, hs⟩ (by norm_num)
 
-private theorem pair_interior (a b : ℝ) (F : ℝ[X]) (hF : InteriorSimple F)
+private theorem pair_interior (a b : ℝ) (F : ℝ[X]) (hF : IntervalSimple F)
     (hab : a ^ 2 + b ^ 2 < 1) :
-    InteriorSimple (intervalSpectralApply 4 ((X - C a) ^ 2 + C (b ^ 2)) F) := by
+    IntervalSimple (intervalSpectralApply 4 ((X - C a) ^ 2 + C (b ^ 2)) F) := by
   have hs := intervalQuadraticFactor_roots 4 (2 * a) (2 * b) F (by norm_num)
     hF.2.1 hF.1 hF.2.2.1 hF.2.2.2 (by nlinarith [sq_nonneg a])
   have hn : intervalQuadraticFactor 4 (2 * a) (2 * b) F ≠ 0 := by
@@ -91,11 +50,11 @@ private theorem pair_interior (a b : ℝ) (F : ℝ[X]) (hF : InteriorSimple F)
     rw [hz, natDegree_zero] at hd
     lia
   rw [intervalSpectralApply_pair]
-  exact interiorSimple_C_mul ⟨hn, hs⟩ (by norm_num)
+  exact IntervalSimple.C_mul ⟨hn, hs⟩ (by norm_num)
 
-private theorem spectral_interior (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : InteriorSimple F)
+private theorem spectral_interior (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : IntervalSimple F)
     (hroot : ∀ z : ℂ, aeval z Q = 0 → Complex.normSq z < 1) :
-    InteriorSimple (intervalSpectralApply 4 Q F) := by
+    IntervalSimple (intervalSpectralApply 4 Q F) := by
   generalize hn : Q.natDegree = n
   induction n using Nat.strong_induction_on generalizing Q F with
   | ind n ih =>
@@ -106,14 +65,14 @@ private theorem spectral_interior (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : InteriorSi
         apply hQ
         rw [he, hc, C_0]
       rw [he, intervalSpectralApply_C]
-      exact interiorSimple_C_mul hF hc
+      exact IntervalSimple.C_mul hF hc
     · obtain ⟨z, hz⟩ := IsAlgClosed.exists_aeval_eq_zero ℂ Q (by
         intro hd
         have hzero : Q.natDegree = 0 := natDegree_eq_of_degree_eq_some (n := 0) hd
         exact hz (hn.symm.trans hzero))
       obtain ⟨A, B, hfac, hA, hB, hdeg, hins⟩ :
           ∃ A B : ℝ[X], Q = A * B ∧ A ≠ 0 ∧ B ≠ 0 ∧ 0 < A.natDegree ∧
-            InteriorSimple (intervalSpectralApply 4 A F) := by
+            IntervalSimple (intervalSpectralApply 4 A F) := by
         by_cases hi : z.im = 0
         · have he : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hi]
           have hr : Q.IsRoot z.re := by
@@ -131,8 +90,7 @@ private theorem spectral_interior (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : InteriorSi
             simp only [Complex.sq_norm, Complex.normSq_apply, map_add, map_mul, map_pow, C_ofNat]
             ring
           rw [he] at hfac
-          have hd : ((X - C z.re) ^ 2 + C (z.im ^ 2)).natDegree = 2 := by
-            compute_degree; norm_num
+          have hd : ((X - C z.re) ^ 2 + C (z.im ^ 2)).natDegree = 2 := by compute_degree; norm_num
           refine ⟨_, B, hfac, ne_zero_of_natDegree_gt (p := (X - C z.re) ^ 2 + C (z.im ^ 2))
               (n := 0) (by rw [hd]; norm_num),
             right_ne_zero_of_mul (hfac ▸ hQ), by rw [hd]; norm_num, ?_⟩
@@ -207,7 +165,8 @@ private theorem spectral_conjugation (H : ℝ[X]) :
   norm_num only [C_ofNat]
   ring
 
-/-- The three alphabet factors conjugate Brändén's operator to the weight-four interval operator. -/
+/-- The three alphabet factors conjugate Brändén's operator to the weight-four interval
+operator. -/
 theorem brandenE_alphabetFactor (Q : ℝ[X]) :
     brandenE (X * (X ^ 2 - 1) * Q) =
       C 6 * X ^ 2 * (X + 1) * (intervalSpectralApply 4 Q 1).comp (C 2 * X + 1) := by
@@ -263,8 +222,7 @@ private theorem scaleRoots_open_unitDisk {Q : ℝ[X]} (hQ : Q ≠ 0)
     scaleRoots_ne_zero (Polynomial.map_ne_zero hQ) _
   have hzmem : z ∈ ((Q.map Complex.ofRealHom).scaleRoots (t : ℂ)).roots := by
     apply (mem_roots hm).mpr
-    rw [← hmap]
-    rw [IsRoot.def, eval_map]
+    rw [← hmap, IsRoot.def, eval_map]
     rw [aeval_def] at hz
     convert hz using 1
   rw [roots_scaleRoots _ (isUnit_iff_ne_zero.mpr (by exact_mod_cast ht.ne')),

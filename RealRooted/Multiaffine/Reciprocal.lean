@@ -133,8 +133,7 @@ theorem signedMultiaffineReciprocal_esymm
         rcases Finset.mem_powersetCard.mp ht with ⟨htsub, htcard⟩
         exact Finset.mem_powersetCard.mpr
           ⟨by simp, by simp [Finset.card_compl, htcard]⟩
-      · intro t₁ ht₁ t₂ ht₂ hcompl
-        exact compl_injective hcompl
+      · exact fun t₁ ht₁ t₂ ht₂ hcompl => compl_injective hcompl
       · intro u hu
         refine ⟨uᶜ, ?_, by simp⟩
         rcases Finset.mem_powersetCard.mp hu with ⟨husub, hucard⟩

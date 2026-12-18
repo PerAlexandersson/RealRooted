@@ -131,8 +131,7 @@ private theorem insertMaximum_has_smaller_successor {n : ℕ}
       dsimp [k] at hv
       lia
     have himage_ne : RealRooted.insertMaximum slot π k ≠ Fin.last n := by
-      intro h
-      exact hk_ne ((RealRooted.insertMaximum_apply_eq_last_iff slot k π).mp h)
+      exact fun h => hk_ne ((RealRooted.insertMaximum_apply_eq_last_iff slot k π).mp h)
     simpa using (Fin.lt_last_iff_ne_last.mpr himage_ne)
 
 /-- The newly inserted value contributes exactly when it is even and is
@@ -273,8 +272,7 @@ theorem surviving_evenTop_positions_card {n : ℕ}
     have hj₀S : j₀ ∈ S := by simpa [S] using hj₀
     have hiff (j : Fin n) : slot = j.succ ↔ j = j₀ := by
       constructor
-      · intro h
-        exact (Fin.succ_injective n) (h.symm.trans hslot)
+      · exact fun h => (Fin.succ_injective n) (h.symm.trans hslot)
       · rintro rfl
         exact hslot
     have hfilter : S.filter (fun j => slot ≠ j.succ) = S.erase j₀ := by
@@ -374,8 +372,7 @@ private theorem odd_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
   · subst k
     simp
   · have hkpos : 1 ≤ k := by lia
-    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by
-      rw [← pow_succ', Nat.sub_add_cancel hkpos]
+    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by rw [← pow_succ', Nat.sub_add_cancel hkpos]
     calc
       (k : ℝ[X]) * X ^ (k - 1) + ((n + 1 - k : ℕ) : ℝ[X]) * X ^ k =
           (k : ℝ[X]) * X ^ (k - 1) + ((n + 1 : ℕ) : ℝ[X]) * X ^ k -
@@ -389,16 +386,13 @@ private theorem even_monomial_recurrence (n k : ℕ) (hk : k ≤ n) :
     (k + 1) • (X : ℝ[X]) ^ k + (n - k) • X ^ (k + 1) =
       X * (1 - X) * (X ^ k).derivative + (1 + C (n : ℝ) * X) * X ^ k := by
   simp only [nsmul_eq_mul, derivative_X_pow, C_eq_natCast]
-  have hsub : ((n - k : ℕ) : ℝ[X]) = (n : ℝ[X]) - (k : ℝ[X]) := by
-    exact Nat.cast_sub hk
+  have hsub : ((n - k : ℕ) : ℝ[X]) = (n : ℝ[X]) - (k : ℝ[X]) := Nat.cast_sub hk
   by_cases hkzero : k = 0
   · subst k
     simp
   · have hkpos : 1 ≤ k := by lia
-    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by
-      rw [← pow_succ', Nat.sub_add_cancel hkpos]
-    have hpow2 : (X : ℝ[X]) * X ^ k = X ^ (k + 1) := by
-      rw [← pow_succ']
+    have hpow : (X : ℝ[X]) * X ^ (k - 1) = X ^ k := by rw [← pow_succ', Nat.sub_add_cancel hkpos]
+    have hpow2 : (X : ℝ[X]) * X ^ k = X ^ (k + 1) := by rw [← pow_succ']
     rw [hsub]
     simp only [Nat.cast_add, Nat.cast_one]
     calc

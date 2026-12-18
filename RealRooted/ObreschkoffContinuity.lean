@@ -43,8 +43,7 @@ lemma C_mul_left_iff {f g : ℝ[X]} {a : ℝ} (ha : 0 < a) :
   constructor
   · intro h lam μ hlam hμ
     have hbase := h (div_pos hlam ha) hμ
-    rw [← mul_assoc, ← C_mul, div_mul_cancel₀ _ (ne_of_gt ha)] at hbase
-    exact hbase
+    rwa [← mul_assoc, ← C_mul, div_mul_cancel₀ _ (ne_of_gt ha)] at hbase
   · intro h lam μ hlam hμ
     rw [← mul_assoc, ← C_mul]
     exact h (mul_pos hlam ha) hμ
@@ -54,8 +53,7 @@ lemma C_mul_right_iff {f g : ℝ[X]} {b : ℝ} (hb : 0 < b) :
   constructor
   · intro h lam μ hlam hμ
     have hbase := h hlam (div_pos hμ hb)
-    rw [← mul_assoc, ← C_mul, div_mul_cancel₀ _ (ne_of_gt hb)] at hbase
-    exact hbase
+    rwa [← mul_assoc, ← C_mul, div_mul_cancel₀ _ (ne_of_gt hb)] at hbase
   · intro h lam μ hlam hμ
     rw [← mul_assoc, ← C_mul]
     exact h hlam (mul_pos hμ hb)
@@ -171,8 +169,7 @@ theorem im_eq_zero_of_aeval_zero_of_monic_sameDegree
     exists_complex_aroot_near_right_family
       (hfg := hfg) (hz := hz) hf_monic hg_monic hdeg hμ hcoeff_bound
   have hsum_rr := hfg.isRealRooted_add_right hμ
-  have hw_isRoot : ((f + C μ * g).map (algebraMap ℝ ℂ)).IsRoot w := by
-    simp_all
+  have hw_isRoot : ((f + C μ * g).map (algebraMap ℝ ℂ)).IsRoot w := by simp_all
   have hw_im_zero : w.im = 0 := by
     rcases hsum_rr.2.mem_range_of_isRoot hsum_rr.1 hw_isRoot with ⟨r, rfl⟩
     simp

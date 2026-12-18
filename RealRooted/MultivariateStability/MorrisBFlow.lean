@@ -37,8 +37,7 @@ theorem morrisBScale_eq_multiplier (q : ℕ) (t : ℝ) (k : Fin q) :
         quadraticExponentialMultiplier t (q - (k + 1)) := by
   have hle : k + 1 ≤ q := Nat.succ_le_iff.mpr k.isLt
   rcases hle.eq_or_lt with heq | hlt
-  · have hw : (k + 1) * (2 * q - (k + 1) - 1) = q * (q - 1) := by
-      simp [heq, two_mul]
+  · have hw : (k + 1) * (2 * q - (k + 1) - 1) = q * (q - 1) := by simp [heq, two_mul]
     have hzero : q - (k + 1) = 0 := Nat.sub_eq_zero_of_le heq.ge
     rw [morrisBScale, quadraticExponentialMultiplier, hw]
     simp [hzero]
@@ -170,8 +169,7 @@ theorem exists_morrisBRootLift {q : ℕ} {t : ℝ} (ht : 0 ≤ t)
       (isPFMultiplierSequence_quadraticExponentialMultiplier ht)
       (fun _ => Real.exp_ne_zero _) hf0 hfroots
   obtain ⟨hgmonic, hgdeg⟩ := scaled_complexDiagonal_monic_and_natDegree x
-  have hgcard : g.roots.card = q := by
-    rw [IsAlgClosed.card_roots_eq_natDegree, hgdeg]
+  have hgcard : g.roots.card = q := by rw [IsAlgClosed.card_roots_eq_natDegree, hgdeg]
   obtain ⟨y, hyroots⟩ := exists_fin_map_eq_of_card_eq g.roots hgcard
   refine ⟨y, ?_, ?_⟩
   · intro i
@@ -179,9 +177,7 @@ theorem exists_morrisBRootLift {q : ℕ} {t : ℝ} (ht : 0 ≤ t)
       rw [← hyroots]
       simp
     have ha0 : (a : ℂ) ≠ 0 := by simp [a]
-    have : y i ∈ Tf.roots := by
-      rw [← Polynomial.roots_C_mul Tf ha0]
-      exact hyroot
+    have : y i ∈ Tf.roots := by rwa [← Polynomial.roots_C_mul Tf ha0]
     exact hTfroots (y i) this
   · have hpoly : polarizationRootPolynomial y = g := by
       unfold polarizationRootPolynomial
@@ -250,8 +246,7 @@ theorem morrisBFlowCoordinates_zero (q : ℕ)
 theorem morrisBFlow_zero (q : ℕ)
     (P : symmetricSubalgebra (Fin q) ℝ) : morrisBFlow q 0 P = P := by
   change morrisBFlowCoordinates q 0 ((morrisElementaryEquiv q).symm P) = P
-  rw [morrisBFlowCoordinates_zero]
-  rw [← morrisElementaryEquiv_apply]
+  rw [morrisBFlowCoordinates_zero, ← morrisElementaryEquiv_apply]
   exact (morrisElementaryEquiv q).apply_symm_apply P
 
 private theorem aeval_complex_eq_eval_complexifyMv {q : ℕ}
@@ -302,8 +297,7 @@ theorem MvRealStable.morrisBFlow {q : ℕ} {t : ℝ} (ht : 0 ≤ t)
   let G := (morrisElementaryEquiv q).symm P
   have hG : MvRealStable ((esymmAlgHom (Fin q) ℝ q G :
       symmetricSubalgebra (Fin q) ℝ) : MvPolynomial (Fin q) ℝ) := by
-    rw [← morrisElementaryEquiv_apply, (morrisElementaryEquiv q).apply_symm_apply]
-    exact hP
+    rwa [← morrisElementaryEquiv_apply, (morrisElementaryEquiv q).apply_symm_apply]
   intro x hx
   obtain ⟨y, hy, hxy⟩ := exists_morrisBRootLift ht x hx
   have hflow := aeval_morrisBFlow t x y hxy G

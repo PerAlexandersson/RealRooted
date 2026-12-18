@@ -168,111 +168,49 @@ theorem isRealRooted_and_hasRootsNonpos_of_isRealRooted_gammaTransform_minimal
     (hp_splits : (gammaTransform (2 * γ.natDegree) γ).Splits)
     (hp_nonpos : HasRootsNonpos (gammaTransform (2 * γ.natDegree) γ)) :
     (γ ≠ 0 ∧ γ.Splits) ∧ HasRootsNonpos γ := by
-  let P : ℕ → Prop := fun n =>
-    ∀ γ : ℝ[X],
-      γ.natDegree = n →
-      ((gammaTransform (2 * n) γ) ≠ 0 ∧ (gammaTransform (2 * n) γ).Splits) →
-      HasRootsNonpos (gammaTransform (2 * n) γ) →
-      (γ ≠ 0 ∧ γ.Splits) ∧ HasRootsNonpos γ
-  have hP : ∀ n : ℕ, P n := by
-    intro n
-    refine Nat.strong_induction_on n ?_
-    intro n ih δ hδdeg hpδ hpδ_nonpos
-    have hδ0_main : δ ≠ 0 := fun hzero => by simp_all
-    by_cases hn0 : n = 0
-    · have hδC : δ = C (δ.coeff 0) := by
-        simpa [hn0] using
-          (Polynomial.eq_C_of_natDegree_le_zero (show δ.natDegree ≤ 0 by lia))
-      have hc : δ.coeff 0 ≠ 0 := by grind
-      refine ⟨isRealRooted_of_deg_zero hδ0_main (by lia), ?_⟩
-      intro r hr
-      rw [hδC] at hr
-      simp at hr
-    · by_cases hcoeff0 : δ.coeff 0 = 0
-      · have hXdvd : X ∣ δ := Polynomial.X_dvd_iff.mpr hcoeff0
-        obtain ⟨ζ, hδX⟩ := hXdvd
-        have hζ0 : ζ ≠ 0 := by simp_all
-        have hζdeg_succ : n = ζ.natDegree + 1 := by simp_all
-        have hζdeg_lt : ζ.natDegree < n := by lia
-        have hq_eq :
-            gammaTransform (2 * n) δ = X * gammaTransform (2 * ζ.natDegree) ζ := by
-          calc
-            gammaTransform (2 * n) δ = gammaTransform (2 * n) (X * ζ) := by lia
-            _ = gammaTransform (2 * ζ.natDegree + 2) (X * ζ) := by grind
-            _ = X * gammaTransform (2 * ζ.natDegree) ζ :=
-                  gammaTransform_X_mul_two (2 * ζ.natDegree) ζ
-        have hq0 : gammaTransform (2 * ζ.natDegree) ζ ≠ 0 := by simp_all
-        have hq_dvd :
-            gammaTransform (2 * ζ.natDegree) ζ ∣ gammaTransform (2 * n) δ := by
-          simp_all
-        have hq_rr : ((gammaTransform (2 * ζ.natDegree) ζ) ≠ 0 ∧
-          (gammaTransform (2 * ζ.natDegree) ζ).Splits) :=
-          isRealRooted_of_dvd hpδ.1 hpδ.2 hq0 hq_dvd
-        have hq_nonpos : HasRootsNonpos (gammaTransform (2 * ζ.natDegree) ζ) :=
-          hasRootsNonpos_of_dvd hpδ_nonpos hpδ.1 hq_dvd hq0
-        rcases (ih ζ.natDegree hζdeg_lt) ζ rfl hq_rr hq_nonpos with ⟨hζ_rr, hζ_nonpos⟩
-        have hX_nonpos : HasRootsNonpos (X : ℝ[X]) := by
-          simpa using hasRootsNonpos_X_sub_C (r := (0 : ℝ)) (by simp)
-        refine ⟨?_, ?_⟩
-        · simp_all
-        · rw [hδX]
-          exact hX_nonpos.mul hζ_nonpos (by simp) hζ_rr.1
-      · have htop : δ.coeff n ≠ 0 := by
-          have htop' : δ.coeff δ.natDegree ≠ 0 := by
-            rw [Polynomial.coeff_natDegree]
-            simp_all
-          lia
-        have htop_deg : (gammaTransform (2 * n) δ).natDegree = 2 * n :=
-          Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-            (natDegree_gammaTransform_le (2 * n) δ)
-            (by simp_all)
-        have hroots_pos : 0 < (gammaTransform (2 * n) δ).roots.card := by
-          rw [Polynomial.splits_iff_card_roots.mp hpδ.2, htop_deg]
-          lia
-        obtain ⟨x, hx_mem⟩ := Multiset.card_pos_iff_exists_mem.mp hroots_pos
-        have hx_root : (gammaTransform (2 * n) δ).IsRoot x := (mem_roots hpδ.1).mp hx_mem
-        have hx_nonpos : x ≤ 0 := hpδ_nonpos x hx_mem
-        have hx_ne_neg_one : x ≠ -1 := by
-          intro hx_eq
-          have hx_root_neg_one : (gammaTransform (2 * n) δ).IsRoot (-1) := by lia
-          exact htop ((gammaTransform_even_isRoot_neg_one_iff n δ).mp hx_root_neg_one)
-        let y : ℝ := x / (1 + x) ^ 2
-        have hy_nonpos : y ≤ 0 :=
-          gammaUntransform_nonpos hx_nonpos hx_ne_neg_one
-        have hy_root : δ.IsRoot y := by
-          dsimp [y]
-          exact isRoot_gamma_of_isRoot_gammaTransform
-            (d := 2 * n) (γ := δ) (by lia) hx_ne_neg_one hx_root
-        obtain ⟨ε, hγ_fac0⟩ := dvd_iff_isRoot.mpr hy_root
-        have hγ_fac : δ = (X - C y) * ε := by lia
-        have hε0 : ε ≠ 0 := by simp_all
-        have hεdeg_succ : n = ε.natDegree + 1 := by
-          rw [hγ_fac, natDegree_mul (X_sub_C_ne_zero y) hε0, natDegree_X_sub_C] at hδdeg
-          lia
-        have hεdeg_lt : ε.natDegree < n := by lia
-        have hq_eq :
-            gammaTransform (2 * n) δ =
-              (X - C y * (X + 1) ^ 2) * gammaTransform (2 * ε.natDegree) ε := by
-          calc
-            gammaTransform (2 * n) δ = gammaTransform (2 * n) ((X - C y) * ε) := by lia
-            _ = gammaTransform (2 * ε.natDegree + 2) ((X - C y) * ε) := by grind
-            _ = (X - C y * (X + 1) ^ 2) * gammaTransform (2 * ε.natDegree) ε :=
-                  gammaTransform_X_sub_C_mul_two (γ := ε) (by lia) y
-        have hq0 : gammaTransform (2 * ε.natDegree) ε ≠ 0 := by simp_all
-        have hq_dvd :
-            gammaTransform (2 * ε.natDegree) ε ∣ gammaTransform (2 * n) δ := by
-          simp_all
-        have hq_rr : ((gammaTransform (2 * ε.natDegree) ε) ≠ 0 ∧
-          (gammaTransform (2 * ε.natDegree) ε).Splits) :=
-          isRealRooted_of_dvd hpδ.1 hpδ.2 hq0 hq_dvd
-        have hq_nonpos : HasRootsNonpos (gammaTransform (2 * ε.natDegree) ε) :=
-          hasRootsNonpos_of_dvd hpδ_nonpos hpδ.1 hq_dvd hq0
-        rcases (ih ε.natDegree hεdeg_lt) ε rfl hq_rr hq_nonpos with ⟨hε_rr, hε_nonpos⟩
-        refine ⟨?_, ?_⟩
-        · simp_all
-        · rw [hγ_fac]
-          exact (hasRootsNonpos_X_sub_C hy_nonpos).mul hε_nonpos (X_sub_C_ne_zero y) hε_rr.1
-  grind
+  suffices H : ∀ n (δ : ℝ[X]), δ.natDegree = n → gammaTransform (2 * n) δ ≠ 0 →
+      (gammaTransform (2 * n) δ).Splits → HasRootsNonpos (gammaTransform (2 * n) δ) →
+      (δ ≠ 0 ∧ δ.Splits) ∧ HasRootsNonpos δ from H _ γ rfl hp_ne hp_splits hp_nonpos
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro δ hδdeg hp0 hps hpnp
+  have hδ0 : δ ≠ 0 := fun h => by simp_all
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · refine ⟨isRealRooted_of_deg_zero hδ0 hδdeg, fun r hr => ?_⟩
+    rw [eq_C_of_natDegree_eq_zero hδdeg] at hr
+    simp at hr
+  obtain ⟨y, hy, hyr⟩ : ∃ y ≤ 0, δ.IsRoot y := by
+    by_cases hcoeff0 : δ.coeff 0 = 0
+    · exact ⟨0, le_rfl, by rwa [IsRoot.def, ← coeff_zero_eq_eval_zero]⟩
+    have htop : δ.coeff n ≠ 0 := hδdeg ▸ leadingCoeff_ne_zero.mpr hδ0
+    have htop_deg : (gammaTransform (2 * n) δ).natDegree = 2 * n :=
+      natDegree_eq_of_le_of_coeff_ne_zero (natDegree_gammaTransform_le (2 * n) δ)
+        (by rwa [coeff_ambient_gammaTransform])
+    obtain ⟨x, hx⟩ := Multiset.card_pos_iff_exists_mem.mp
+      (show 0 < (gammaTransform (2 * n) δ).roots.card by
+        rw [splits_iff_card_roots.mp hps, htop_deg]; lia)
+    have hx1 : x ≠ -1 := by
+      rintro rfl
+      exact htop ((gammaTransform_even_isRoot_neg_one_iff n δ).mp ((mem_roots hp0).mp hx))
+    exact ⟨_, gammaUntransform_nonpos (hpnp x hx) hx1,
+      isRoot_gamma_of_isRoot_gammaTransform (by lia) hx1 ((mem_roots hp0).mp hx)⟩
+  obtain ⟨ε, hfac⟩ := dvd_iff_isRoot.mpr hyr
+  have hε0 : ε ≠ 0 := by rintro rfl; simp_all
+  have hεdeg : n = ε.natDegree + 1 := by
+    rw [hfac, natDegree_mul (X_sub_C_ne_zero y) hε0, natDegree_X_sub_C] at hδdeg; lia
+  have hq_eq : gammaTransform (2 * n) δ =
+      (X - C y * (X + 1) ^ 2) * gammaTransform (2 * ε.natDegree) ε := by
+    rw [hfac, show 2 * n = 2 * ε.natDegree + 2 by lia]
+    exact gammaTransform_X_sub_C_mul_two (by lia) y
+  have hq0 : gammaTransform (2 * ε.natDegree) ε ≠ 0 := fun h => hp0 (by rw [hq_eq, h, mul_zero])
+  have hq_dvd : gammaTransform (2 * ε.natDegree) ε ∣ gammaTransform (2 * n) δ :=
+    hq_eq ▸ dvd_mul_left _ _
+  obtain ⟨hε_rr, hε_np⟩ := ih ε.natDegree (by lia) ε rfl hq0 (hps.of_dvd hp0 hq_dvd)
+    (hasRootsNonpos_of_dvd hpnp hp0 hq_dvd hq0)
+  rw [hfac]
+  exact ⟨isRealRooted_mul (X_sub_C_ne_zero y) (Splits.X_sub_C y) hε_rr.1 hε_rr.2,
+    (hasRootsNonpos_X_sub_C hy).mul hε_np (X_sub_C_ne_zero y) hε_rr.1⟩
 
 theorem isRealRooted_of_isRealRooted_gammaTransform_minimal
     {γ : ℝ[X]}

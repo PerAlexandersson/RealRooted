@@ -120,8 +120,7 @@ theorem tendsto_coeff_inv_of_constantCoeff_one
           have hleft : (fun a => PowerSeries.coeff 0 (f a)⁻¹) = fun _ => 1 := by
             funext a
             simp [PowerSeries.coeff_inv, hf a]
-          have hright : PowerSeries.coeff 0 f₀⁻¹ = 1 := by
-            simp [PowerSeries.coeff_inv, hf₀]
+          have hright : PowerSeries.coeff 0 f₀⁻¹ = 1 := by simp [PowerSeries.coeff_inv, hf₀]
           rw [hleft, hright]
           exact tendsto_const_nhds
       | succ d =>
@@ -260,8 +259,7 @@ theorem supersymmetricDenominatorPrefix_eq_inv
         (1 + PowerSeries.C (-beta i) * PowerSeries.X))⁻¹ := by
   let q : PowerSeries ℝ := ∏ i ∈ Finset.range N,
     (1 + PowerSeries.C (-beta i) * PowerSeries.X)
-  have hq : PowerSeries.constantCoeff q = 1 := by
-    simp [q]
+  have hq : PowerSeries.constantCoeff q = 1 := by simp [q]
   calc
     supersymmetricDenominatorPrefix beta N =
         supersymmetricDenominatorPrefix beta N * 1 := by rw [mul_one]
@@ -287,8 +285,7 @@ theorem tendsto_supersymmetricDenominatorPrefix
         (∏ i ∈ Finset.range N,
           (1 + PowerSeries.C (-beta i) * PowerSeries.X))) atTop
       (𝓝 (PowerSeries.coeff e (linearFactorProduct fun i => -beta i))) := by
-    rw [PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto] at hprefix
-    exact hprefix
+    rwa [PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto] at hprefix
   have hinv := tendsto_coeff_inv_of_constantCoeff_one
     (fun N => ∏ i ∈ Finset.range N,
       (1 + PowerSeries.C (-beta i) * PowerSeries.X))

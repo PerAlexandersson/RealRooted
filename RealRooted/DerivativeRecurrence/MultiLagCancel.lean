@@ -98,8 +98,7 @@ theorem natDegree_eq_and_leadingCoeff_pos_of_topWindow {k e : ℕ} {D : ℕ → 
           have hprev : ∀ j < k,
               (P (q + j)).natDegree ≤ D (q + j) ∧
                 0 < (P (q + j)).coeff (D (q + j)) ∧ S (q + j) (P (q + j)) := by
-            intro j hj
-            exact ih (q + j) (by lia)
+            exact fun j hj => ih (q + j) (by lia)
           obtain ⟨hcancel, hpos, hstate⟩ := hstep q hprev
           rw [hrec q]
           exact ⟨natDegree_le_of_le_add_of_coeff_window_eq_zero
@@ -110,8 +109,7 @@ theorem natDegree_eq_and_leadingCoeff_pos_of_topWindow {k e : ℕ} {D : ℕ → 
   have hdeg : (P n).natDegree = D n :=
     natDegree_eq_of_le_of_coeff_ne_zero hle hpos.ne'
   refine ⟨hdeg, ?_, hstate⟩
-  rw [leadingCoeff, hdeg]
-  exact hpos
+  rwa [leadingCoeff, hdeg]
 
 /-- Multi-lag cancellation with a finite excess window and a top-two coefficient invariant.
 The ratio may depend on the row index, so the theorem also covers periodic degree laws. -/
@@ -202,9 +200,7 @@ theorem natDegree_eq_and_leadingCoeff_pos_of_parity_topWindows
   have hoddEq : (P (2 * m + 1)).natDegree = oddDegree m :=
     natDegree_eq_of_le_of_coeff_ne_zero hoddDegree hoddPos.ne'
   refine ⟨⟨hevenEq, ?_, hevenState⟩, ⟨hoddEq, ?_, hoddState⟩⟩
-  · rw [leadingCoeff, hevenEq]
-    exact hevenPos
-  · rw [leadingCoeff, hoddEq]
-    exact hoddPos
+  · rwa [leadingCoeff, hevenEq]
+  · rwa [leadingCoeff, hoddEq]
 
 end RealRooted.LinRec

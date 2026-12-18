@@ -239,8 +239,7 @@ theorem posDef_of_continuous_of_det_ne_zero {n : Type*} [Fintype n] [DecidableEq
   intro x
   apply (show (A x).PosSemidef from ?_).posDef_iff_det_ne_zero.mpr (hdet x)
   have hx : x ∈ S := by rw [hSuniv]; exact Set.mem_univ x
-  rw [hS] at hx
-  exact hx
+  rwa [hS] at hx
 
 private theorem exists_real_transpose_mul_mul_eq_one_of_posDef {n : Type*}
     [Fintype n] [DecidableEq n] {H : Matrix n n ℝ} (hH : H.PosDef) :
@@ -482,8 +481,7 @@ private theorem exists_congr_diagDegreeSum_lt {n : Type*} [Fintype n] [Decidable
     apply Polynomial.natDegree_sum_le_of_forall_le
     intro i _
     apply Polynomial.natDegree_sum_le_of_forall_le
-    intro k _
-    exact natDegree_weightedMonomial_mul_le G a d j i k hmax hentry_degree
+    exact fun k _ => natDegree_weightedMonomial_mul_le G a d j i k hmax hentry_degree
   have hterm_coeff (i k : n) :
       (v i * G i k * v k).coeff (2 * d j) = a i * L i k * a k := by
     exact coeff_weightedMonomial_mul G L a d j i k hmax (fun _ _ => rfl)
@@ -555,8 +553,7 @@ theorem exists_transpose_mul_mul_eq_one_of_posDef_eval_at {n : Type*}
     ∃ Q : Matrix n n ℝ[X], IsUnit Q.det ∧ Qᵀ * G * Q = 1 := by
   let A : ℝ → Matrix n n ℝ := fun x => G.map (evalRingHom x)
   have hA : Continuous A := continuous_matrix fun i j => (G i j).continuous
-  have hAsymm (x : ℝ) : (A x)ᵀ = A x := by
-    simp only [A, ← transpose_map, hGsymm]
+  have hAsymm (x : ℝ) : (A x)ᵀ = A x := by simp only [A, ← transpose_map, hGsymm]
   have hdet (x : ℝ) : (A x).det ≠ 0 := by
     change ((evalRingHom x).mapMatrix G).det ≠ 0
     simpa only [RingHom.map_det] using (hGdet.map (evalRingHom x)).ne_zero

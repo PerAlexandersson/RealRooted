@@ -34,8 +34,7 @@ def bernsteinCoeff (p : ℝ[X]) (n i : ℕ) : ℝ :=
 private lemma X_pow_eq_sum_bernsteinPolynomial (n k : ℕ) (hk : k ≤ n) :
     (X : ℝ[X]) ^ k = ∑ i ∈ range (n + 1),
       C ((i.choose k : ℝ) / (n.choose k : ℝ)) * bernsteinPolynomial ℝ n i := by
-  have hnk : (n.choose k : ℝ) ≠ 0 := by
-    exact_mod_cast (Nat.choose_pos hk).ne'
+  have hnk : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
   have h1 : (X : ℝ[X]) ^ k = X ^ k * (X + (1 - X)) ^ (n - k) := by simp
   rw [h1, add_pow, mul_sum]
   have hr : n + 1 = k + (n - k + 1) := by lia
@@ -137,8 +136,7 @@ private lemma choose_ratio_bound (n i k : ℕ) (hn : 0 < n) (hi : i ≤ n) (hk :
         rw [Nat.choose_succ_right_eq]
       push_cast [Nat.cast_sub (by lia : k ≤ i), Nat.cast_sub hkn] at e1 e2
       have hd : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hkn
-      have hb : (0 : ℝ) < n.choose (k + 1) := by
-        exact_mod_cast Nat.choose_pos hkn'
+      have hb : (0 : ℝ) < n.choose (k + 1) := by exact_mod_cast Nat.choose_pos hkn'
       have hnk : (0 : ℝ) < (n : ℝ) - k := by
         have : (k : ℝ) + 1 ≤ n := by exact_mod_cast hkn'
         linarith
@@ -278,8 +276,7 @@ theorem pos_on_Icc_iff_exists_bernsteinCoeff_pos (p : ℝ[X]) :
       (g := fun i => (n.choose i : ℝ) * x ^ i * (1 - x) ^ (n - i))
       (by simp [hsum])
     apply sum_pos'
-    · intro i hi
-      exact mul_nonneg (hpos i (by simpa [Nat.lt_succ_iff] using hi)).le (hb i hi)
+    · exact fun i hi => mul_nonneg (hpos i (by simpa [Nat.lt_succ_iff] using hi)).le (hb i hi)
     · exact ⟨j, hj, mul_pos (hpos j (by simpa [Nat.lt_succ_iff] using hj)) hjpos⟩
 
 end Polynomial
@@ -309,8 +306,7 @@ private lemma sum_descFactorial_mul_bernstein {R : Type*} [CommRing R]
     ∑ k ∈ range (N + 1), (N.choose k : R) * (k.descFactorial j : R) * z ^ k *
       (1 - z) ^ (N - k) = (N.descFactorial j : R) * z ^ j := by
   have hN : N + 1 = j + (N - j + 1) := by lia
-  rw [hN, sum_range_add]
-  rw [sum_eq_zero (s := range j), zero_add]
+  rw [hN, sum_range_add, sum_eq_zero (s := range j), zero_add]
   · have h1 : ∀ m ∈ range (N - j + 1),
         (N.choose (j + m) : R) * ((j + m).descFactorial j : R) * z ^ (j + m) *
           (1 - z) ^ (N - (j + m)) =

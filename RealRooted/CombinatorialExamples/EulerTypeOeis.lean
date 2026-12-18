@@ -38,8 +38,7 @@ theorem generalStep_one_one_one_three_two (p : ℝ[X]) :
         (1 + 3 * X) * p := by
   rw [generalStep_eq_second_derivative]
   simp only [map_one, one_mul, map_ofNat, mul_one]
-  have h3 : (C (1 + 1 + 1 : ℝ) : ℝ[X]) = 3 := by
-    norm_num [map_ofNat]
+  have h3 : (C (1 + 1 + 1 : ℝ) : ℝ[X]) = 3 := by norm_num [map_ofNat]
   rw [h3]
   ring
 

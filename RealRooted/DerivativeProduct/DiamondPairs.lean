@@ -143,8 +143,7 @@ theorem StrictInterl.exists_endpointReplacement_expansion {f h : ℝ[X]}
     exact endpointReplacement_of_krein hf (hk ap hapl) (of_decide_eq_true hne)
   · by_contra hn
     have hz' : ∀ ap ∈ l', ap.1 = 0 := by
-      intro ap hap
-      exact le_antisymm (not_lt.mp (fun hp => hn ⟨ap, hap, hp⟩)) (hw' ap hap)
+      exact fun ap hap => le_antisymm (not_lt.mp (fun hp => hn ⟨ap, hap, hp⟩)) (hw' ap hap)
     exact hh.ne_zero (hl'.trans (weightedSum_eq_zero_of_forall_coeff_zero l' hz'))
 
 /-- Replacing a root by zero preserves the interval and the leading sign. -/

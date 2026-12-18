@@ -47,9 +47,7 @@ private theorem length_filter_gt_get {l : List ℝ} (hs : l.Pairwise (· > ·))
 theorem rootSeqDesc_pairwise_gt {p : ℝ[X]} (hn : p.roots.Nodup) :
     (rootSeqDesc p).Pairwise (· > ·) := by
   have hcoe : (rootSeqDesc p : Multiset ℝ) = p.roots := by simp [rootSeqDesc]
-  have hnd : (rootSeqDesc p).Nodup := by
-    rw [← Multiset.coe_nodup, hcoe]
-    exact hn
+  have hnd : (rootSeqDesc p).Nodup := by rwa [← Multiset.coe_nodup, hcoe]
   apply List.pairwise_iff_get.mpr
   intro i j hij
   exact lt_of_le_of_ne (List.pairwise_iff_get.mp rootSeqDesc_pairwise i j hij)
@@ -67,8 +65,7 @@ theorem card_roots_gt_rootSeqDesc_get {p : ℝ[X]} (hn : p.roots.Nodup)
 theorem rootSeqDesc_getD_mem_roots {p : ℝ[X]} {j : ℕ}
     (hj : j < (rootSeqDesc p).length) : (rootSeqDesc p).getD j 0 ∈ p.roots := by
   have hh := List.get_mem (rootSeqDesc p) ⟨j, hj⟩
-  have he : (rootSeqDesc p).getD j 0 = (rootSeqDesc p).get ⟨j, hj⟩ := by
-    simp [hj]
+  have he : (rootSeqDesc p).getD j 0 = (rootSeqDesc p).get ⟨j, hj⟩ := by simp [hj]
   rw [he]
   simpa only [rootSeqDesc, List.mem_reverse, Multiset.mem_sort] using hh
 

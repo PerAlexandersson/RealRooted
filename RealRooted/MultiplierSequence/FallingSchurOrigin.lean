@@ -94,8 +94,7 @@ private theorem coeff_zero_weightedBell_singleton (β : ℕ → ℝ) (n : ℕ) :
           one_mul, Nat.sub_zero, ← coeff_zero_eq_eval_zero] using ih n (Nat.lt_succ_self n)
       · intro a _ ha
         rw [ite_eq_right (by lia : a + 1 ≠ 1), mul_zero, zero_mul]
-      · intro h
-        exact (h (Finset.mem_range.mpr (Nat.zero_lt_succ n))).elim
+      · exact fun h => (h (Finset.mem_range.mpr (Nat.zero_lt_succ n))).elim
 
 /-- The scalar polynomial in the big-block reduction always has constant
 coefficient one; its splitting remains a separate hypothesis. -/

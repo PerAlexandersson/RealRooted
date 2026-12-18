@@ -279,9 +279,7 @@ theorem parkingWordEmbed_apply {n : ℕ} (w : Fin n → Fin n) (i : Fin n) :
 theorem isParkingWord_parkingWordEmbed_iff {n : ℕ} (w : Fin n → Fin n) :
     IsParkingWord (parkingWordEmbed w) ↔ IsParkingFunction w := by
   rw [isParkingFunction_iff_prefix]
-  constructor <;> intro hw k hk
-  · simpa [IsParkingWord, parkingWordEmbed] using! hw k hk
-  · simpa [IsParkingWord, parkingWordEmbed] using! hw k hk
+  constructor <;> intro hw k hk <;> simpa [IsParkingWord, parkingWordEmbed] using! hw k hk
 
 /-- The alphabet embedding of parking words is injective. -/
 theorem parkingWordEmbed_injective {n : ℕ} :
@@ -324,10 +322,8 @@ theorem mem_embeddedParkingFunctions_iff_isParkingWord {n : ℕ}
     have hs_subset : s ⊆ Finset.univ := by
       intro i _
       simp
-    have hsle : s.card ≤ n + 1 := by
-      simpa using Finset.card_le_card hs_subset
-    have hsge : n + 1 ≤ s.card := by
-      simpa [s] using hw (n + 1) le_rfl
+    have hsle : s.card ≤ n + 1 := by simpa using Finset.card_le_card hs_subset
+    have hsge : n + 1 ≤ s.card := by simpa [s] using hw (n + 1) le_rfl
     have hseq : s = Finset.univ :=
       Finset.eq_of_subset_of_card_le hs_subset (by simpa using hsge)
     have hlt : ∀ i : Fin (n + 1), (w i).val < n + 1 := by
@@ -366,8 +362,7 @@ theorem parkingDescentPolynomial_succ_eq_genPoly_embedded (n : ℕ) :
     intro w hw
     beta_reduce
     rw [descentCount_parkingWordEmbed]
-  · intro w hw v hv hwv
-    exact parkingWordEmbed_injective hwv
+  · exact fun w hw v hv hwv => parkingWordEmbed_injective hwv
 
 end
 

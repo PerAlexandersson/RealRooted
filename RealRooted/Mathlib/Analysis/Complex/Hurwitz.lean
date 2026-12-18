@@ -96,10 +96,8 @@ theorem forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball {c : ℂ} {r : 
     linarith
   set ρ := min ε (r - dist z0 c) / 2 with hρdef
   have hρ : 0 < ρ := by positivity
-  have hρε : ρ < ε := by
-    linarith [min_le_left ε (r - dist z0 c)]
-  have hρδ : ρ < r - dist z0 c := by
-    linarith [min_le_right ε (r - dist z0 c)]
+  have hρε : ρ < ε := by linarith [min_le_left ε (r - dist z0 c)]
+  have hρδ : ρ < r - dist z0 c := by linarith [min_le_right ε (r - dist z0 c)]
   have hsub : closedBall z0 ρ ⊆ ball c r := by
     intro z hz
     rw [mem_closedBall] at hz
@@ -174,18 +172,15 @@ theorem isLimitOfZeros_of_tendstoLocallyUniformlyOn_ball {z₀ : ℂ} {r : ℝ}
   obtain ⟨φ, hφ, hφzero⟩ := extraction_of_frequently_atTop hcon
   set ρ := min ε r / 2 with hρdef
   have hρ : 0 < ρ := by positivity
-  have hρε : ρ ≤ ε := by
-    linarith [min_le_left ε r]
-  have hρr : ρ ≤ r := by
-    linarith [min_le_right ε r]
+  have hρε : ρ ≤ ε := by linarith [min_le_left ε r]
+  have hρr : ρ ≤ r := by linarith [min_le_right ε r]
   have hconv' : TendstoLocallyUniformlyOn (fun n => F (φ n)) g atTop (ball z₀ ρ) := by
     intro u hu z hz
     obtain ⟨s, hs, H⟩ := hconv u hu z (Metric.ball_subset_ball hρr hz)
     exact ⟨s, nhdsWithin_mono z (Metric.ball_subset_ball hρr) hs,
       hφ.tendsto_atTop H⟩
   have hne : ∀ n, ∀ z ∈ ball z₀ ρ, F (φ n) z ≠ 0 := by
-    intro n z hz hz0
-    exact hφzero n ⟨z, Metric.ball_subset_ball hρε hz, hz0⟩
+    exact fun n z hz hz0 => hφzero n ⟨z, Metric.ball_subset_ball hρε hz, hz0⟩
   rcases forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball
       (fun n => (hF (φ n)).mono (Metric.ball_subset_ball hρr)) hconv' hne with hne | heq
   · exact hne z₀ (mem_ball_self hρ) hg0
@@ -210,12 +205,9 @@ theorem exists_ball_analytic_log_ratio {r : ℂ → ℂ} {z₀ : ℂ}
     hquot.eventually_analyticAt
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (hmem.and han)
   refine ⟨ε, hε, ?_, ?_, ?_⟩
-  · intro z hz
-    exact (hball hz).1
-  · intro z hz
-    exact (hball hz).2.clog (hball hz).1
-  · intro z hz
-    exact exp_log (slitPlane_ne_zero (hball hz).1)
+  · exact fun z hz => (hball hz).1
+  · exact fun z hz => (hball hz).2.clog (hball hz).1
+  · exact fun z hz => exp_log (slitPlane_ne_zero (hball hz).1)
 
 private theorem log_ratio_not_locally_constant {r : ℂ → ℂ} {z₀ : ℂ} {ε : ℝ}
     (hε : 0 < ε) (hr0 : r z₀ ≠ 0)
@@ -225,8 +217,7 @@ private theorem log_ratio_not_locally_constant {r : ℂ → ℂ} {z₀ : ℂ} {�
   intro hlog
   apply hr
   filter_upwards [hlog, ball_mem_nhds z₀ hε] with z hz hzball
-  have heq : r z / r z₀ = 1 := by
-    rw [← exp_log (slitPlane_ne_zero (hslit z hzball)), hz, exp_zero]
+  have heq : r z / r z₀ = 1 := by rw [← exp_log (slitPlane_ne_zero (hslit z hzball)), hz, exp_zero]
   exact (div_eq_one_iff_eq hr0).mp heq
 
 private theorem tendstoLocallyUniformlyOn_div_nat_of_tendsto {g : ℂ → ℂ}
@@ -293,8 +284,7 @@ private theorem isLimitOfZeros_of_auxiliary {F G : ℕ → ℂ → ℂ} {g : ℂ
 
 private theorem tendsto_log_rotated_div_nat (ω h : ℂ) (hω : ‖ω‖ = 1) :
     Tendsto (fun n : ℕ => log (ω⁻¹ ^ n * h) / (n : ℂ)) atTop (𝓝 0) := by
-  have hnorm (n : ℕ) : ‖ω⁻¹ ^ n * h‖ = ‖h‖ := by
-    simp [norm_pow, hω]
+  have hnorm (n : ℕ) : ‖ω⁻¹ ^ n * h‖ = ‖h‖ := by simp [norm_pow, hω]
   have hbound (n : ℕ) : ‖log (ω⁻¹ ^ n * h)‖ ≤ |Real.log ‖h‖| + Real.pi := by
     calc
       ‖log (ω⁻¹ ^ n * h)‖ ≤ |(log (ω⁻¹ ^ n * h)).re| +
@@ -324,8 +314,7 @@ private theorem tendstoLocallyUniformlyOn_varying_log_auxiliary
   have hfixed : TendstoLocallyUniformlyOn (fun _ : ℕ => L) L atTop (ball z₀ ρ) := by
     apply TendstoUniformlyOn.tendstoLocallyUniformlyOn
     rw [Metric.tendstoUniformlyOn_iff]
-    intro ε hε
-    exact Eventually.of_forall fun _ z _ => by simpa using hε
+    exact fun ε hε => Eventually.of_forall fun _ z _ => by simpa using hε
   have hc : TendstoLocallyUniformlyOn
       (fun n : ℕ => fun _ : ℂ => log ((r z₀)⁻¹ ^ n * h₀) / (n : ℂ))
       (fun _ => 0) atTop (ball z₀ ρ) :=
@@ -376,8 +365,7 @@ private theorem isLimitOfZeros_pow_sub_varying_of_closedBall_one
     (hkmap : Set.MapsTo k (ball z₀ ρ) (closedBall 1 (1 / 2)))
     (hKconv : TendstoLocallyUniformlyOn K k atTop (ball z₀ ρ)) :
     IsLimitOfZeros (fun n z => r z ^ n - h₀ * K n z) z₀ := by
-  have hr0 : r z₀ ≠ 0 := by
-    exact fun heq => by simp [heq] at hrunit
+  have hr0 : r z₀ ≠ 0 := fun heq => by simp [heq] at hrunit
   obtain ⟨ρr, hρr, hRslit, hRanalytic, hRexp⟩ := exists_ball_analytic_log_ratio hr hr0
   let δ := min ρ ρr
   have hδ : 0 < δ := lt_min hρ hρr
@@ -494,8 +482,7 @@ theorem exists_ball_tendstoUniformlyOn_sum_mul_pow_zero {κ : Type*}
       refine ⟨1, by norm_num, ?_⟩
       simp only [Finset.sum_empty]
       rw [Metric.tendstoUniformlyOn_iff]
-      intro ε hε
-      exact Eventually.of_forall fun _ _ _ => by simpa using hε
+      exact fun ε hε => Eventually.of_forall fun _ _ _ => by simpa using hε
   | @insert k s hks ih =>
       have ha' : ∀ j ∈ s, ContinuousAt (a j) z₀ :=
         fun j hj => ha j (Finset.mem_insert_of_mem hj)
@@ -540,10 +527,8 @@ theorem exists_ball_tendstoUniformlyOn_normalized_tail {κ : Type*}
       (fun _ => (0 : ℂ)) atTop (ball z₀ ρ) := by
   apply exists_ball_tendstoUniformlyOn_sum_mul_pow_zero s
     (fun k z => α k z / α i z) (fun k z => β k z / β j z)
-  · intro k hk
-    exact ((hα k hk).div hαi hαi0).continuousAt
-  · intro k hk
-    exact ((hβ k hk).div hβj hβj0).continuousAt
+  · exact fun k hk => ((hα k hk).div hαi hαi0).continuousAt
+  · exact fun k hk => ((hβ k hk).div hβj hβj0).continuousAt
   · intro k hk
     rw [norm_div]
     exact (div_lt_one (norm_pos_iff.mpr hβj0)).mpr (hsmall k hk)
@@ -599,8 +584,7 @@ private theorem tendstoUniformlyOn_normalized_perturb
   intro ε hε
   have hnorm : 0 < ‖h z₀‖ := norm_pos_iff.mpr hh0
   filter_upwards [hT (ε * ‖h z₀‖) (mul_pos hε hnorm)] with n hn z hz
-  have hsmall : ‖T n z‖ < ε * ‖h z₀‖ := by
-    simpa [dist_zero_left] using hn z hz
+  have hsmall : ‖T n z‖ < ε * ‖h z₀‖ := by simpa [dist_zero_left] using hn z hz
   rw [dist_eq_norm]
   have heq : (h z - T n z) / h z₀ - h z / h z₀ = -(T n z / h z₀) := by ring
   rw [norm_sub_rev, heq, norm_neg, norm_div]
@@ -646,8 +630,7 @@ private theorem isLimitOfZeros_pow_sub_perturbed
   apply isLimitOfZeros_of_eventually_zero_imp hδ hzeros
   filter_upwards [eventually_ge_atTop N] with n hn z hz hzero
   simp only [K, Nat.not_lt.mpr hn, ↓reduceIte] at hzero
-  rw [mul_div_cancel₀ _ hh0] at hzero
-  exact hzero
+  rwa [mul_div_cancel₀ _ hh0] at hzero
 
 /-- The two-term analytic zero-limit theorem, in normalized form. It is the two-dominant
 case of Sokal, *Combinatorics, Probability and Computing* 13 (2004), Theorem 1.5. -/
@@ -814,8 +797,7 @@ theorem isLimitOfZeros_finset_two_dominant {κ : Type*}
       (fun k => α k z * β k z ^ n) hj'
     dsimp [t] at hsum2 ⊢
     linear_combination hsum1 + hsum2
-  rw [hfun] at htail
-  exact htail
+  rwa [hfun] at htail
 
 private theorem exists_nearby_unit_complex_ne {ω : ℂ} (hω : ‖ω‖ = 1)
     {ε : ℝ} (hε : 0 < ε) :
@@ -891,13 +873,10 @@ private theorem exists_nearby_equimodular_nonzero {r a b : ℂ → ℂ} {z₀ : 
   obtain ⟨η, hη, hηim⟩ := Metric.mem_nhds_iff.mp himage
   obtain ⟨w, hwunit, hwne, hwnear⟩ := exists_nearby_unit_complex_ne hrunit hη
   obtain ⟨z, hzδ, hrz⟩ := hηim hwnear
-  have hz0 : z ≠ z₀ := by
-    intro heq
-    exact hwne (by simpa [heq] using hrz.symm)
+  have hz0 : z ≠ z₀ := by exact fun heq => hwne (by simpa [heq] using hrz.symm)
   have hprops := hball hzδ
   refine ⟨z, hprops.2, hz0, ?_, (hprops.1 hz0).1, (hprops.1 hz0).2⟩
-  rw [hrz]
-  exact hwunit
+  rwa [hrz]
 
 /-- The coefficient-zero closure extension of Sokal's two-dominant theorem. Each leading
 coefficient need only be nonzero as an analytic germ, not at the equimodular point itself;
@@ -943,9 +922,7 @@ theorem isLimitOfZeros_finset_two_dominant_closure {κ : Type*}
       hr.eventually_analyticAt] with z hβjz hαz hβz hsmallz hrz
     exact ⟨hβjz, hαz, hβz, hsmallz, hrz⟩
   obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.mp hnear
-  have hranalytic : ∀ z ∈ ball z₀ ρ, AnalyticAt ℂ r z := by
-    intro z hz
-    exact (hball hz).2.2.2.2
+  have hranalytic : ∀ z ∈ ball z₀ ρ, AnalyticAt ℂ r z := by exact fun z hz => (hball hz).2.2.2.2
   have hnonconstAt := not_locally_constant_on_analytic_ball hρ hranalytic hnconst
   let F : ℕ → ℂ → ℂ := fun n z => ∑ k ∈ s, α k z * β k z ^ n
   have hclosed : IsClosed {z | IsLimitOfZeros F z} := isClosed_isLimitOfZeros F
@@ -970,8 +947,7 @@ theorem isLimitOfZeros_finset_two_dominant_closure {κ : Type*}
       (∀ k ∈ s, k ≠ i → k ≠ j → ‖β k z‖ < ‖β j z‖) ∧
       AnalyticAt ℂ r z at hdata
     have heqz : ‖β i z‖ = ‖β j z‖ := by
-      have hnorm : ‖β i z‖ / ‖β j z‖ = 1 := by
-        simpa [r, norm_div] using hzunit
+      have hnorm : ‖β i z‖ / ‖β j z‖ = 1 := by simpa [r, norm_div] using hzunit
       exact (div_eq_one_iff_eq (norm_ne_zero_iff.mpr hdata.1)).mp hnorm
     have hzlim : IsLimitOfZeros F z :=
       isLimitOfZeros_finset_two_dominant s α β i j hi hj hij
@@ -1038,8 +1014,7 @@ theorem isLimitOfZeros_finset_unique_dominant {κ : Type*}
     have hnz := hn z hz
     beta_reduce at hnz
     rw [dist_eq_norm, zero_sub] at hnz
-    rw [hGdef, dist_eq_norm, sub_add_cancel_left]
-    exact hnz
+    rwa [hGdef, dist_eq_norm, sub_add_cancel_left]
   have hnconst' : ¬∀ᶠ z in 𝓝 z₀, α i z = α i z₀ := by
     intro h
     apply hnconst
@@ -1115,8 +1090,7 @@ private lemma differentiable_eval_line {τ : Type*} (q : MvPolynomial τ ℂ) (z
     MvPolynomial.aeval (fun i => Polynomial.C (z i) + Polynomial.C (d i) * Polynomial.X) q
   rw [← differentiableOn_univ]
   apply DifferentiableOn.congr (Polynomial.differentiable Q).differentiableOn
-  intro t ht
-  exact (eval_line_poly q z d t).symm
+  exact fun t ht => (eval_line_poly q z d t).symm
 
 /-- A locally uniform upper-half-plane-stable polynomial limit is upper-half-plane-stable
 or zero. -/

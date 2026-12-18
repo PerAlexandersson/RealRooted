@@ -225,8 +225,7 @@ private theorem reflected_three_gap_one_padded (n : ℕ) :
     RealRooted.reciprocalShift (n + 4) (Q 3 (n + 3)) =
       X * RealRooted.reciprocalShift (n + 3) (Q 3 (n + 2)) +
         X ^ 2 * RealRooted.reciprocalShift (n + 1) (Q 3 n) := by
-  rw [Q_three_rec]
-  rw [RealRooted.reciprocalShift, reflect_add]
+  rw [Q_three_rec, RealRooted.reciprocalShift, reflect_add]
   rw [show n + 4 = (n + 3) + 1 by lia,
     Polynomial.reflect_succ _ ((degree_Q_three_one_le (n + 2)).trans (by lia))]
   rw [show (n + 3) + 1 = 3 + (n + 1) by lia,

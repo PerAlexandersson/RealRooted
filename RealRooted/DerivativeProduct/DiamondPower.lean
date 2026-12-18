@@ -88,8 +88,7 @@ theorem IsRealRootedIn.betaProduct_one_Ioo {f g : ℝ[X]}
   have hrr := (mem_roots hout.ne_zero).mp hr
   have hloc := hout.mem_of_mem_roots hr
   have hn (e : ℝ) (he : e = -1 ∨ e = 0) : (betaProduct 1 f g).eval e ≠ 0 := by
-    have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by
-      rcases he with rfl | rfl <;> norm_num
+    have hw : (X * (X + 1) : ℝ[X]).eval e = 0 := by rcases he with rfl | rfl <;> norm_num
     rw [betaProduct, eval_derivProduct_of_eval_eq_zero hw, betaCoeff_zero, one_mul]
     apply mul_ne_zero
     · intro h
@@ -117,8 +116,7 @@ theorem hasSimpleRoots_sub_C_of_mem_Ioo {g : ℝ[X]} {a b r : ℝ}
     have := (rootMultiplicity_pos hne).mpr hx
     lia
   have hder := ((one_lt_rootMultiplicity_iff_isRoot hne).mp hmult).2
-  have hxval : g.eval x = r := by
-    exact sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
+  have hxval : g.eval x = r := sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
   have hzero : g.derivative.eval x = 0 := by simpa using hder
   have h1 := deriv2_mul_lt_deriv_sq_at_non_root ha
     (by rw [natDegree_sub_C]; lia)
@@ -128,8 +126,7 @@ theorem hasSimpleRoots_sub_C_of_mem_Ioo {g : ℝ[X]} {a b r : ℝ}
     (show (g - C b).eval x ≠ 0 by simp only [eval_sub, eval_C, hxval]; linarith [hr.2])
   simp only [derivative_sub, derivative_C, sub_zero, eval_sub, eval_C, hxval, hzero,
     zero_pow, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true] at h1 h2
-  have hdd : g.derivative.derivative.eval x < 0 := by
-    nlinarith [hr.1]
+  have hdd : g.derivative.derivative.eval x < 0 := by nlinarith [hr.1]
   nlinarith [hr.2]
 
 private theorem not_isRoot_sub_C_at_endpoint {g : ℝ[X]} {a b r e : ℝ}
@@ -138,8 +135,7 @@ private theorem not_isRoot_sub_C_at_endpoint {g : ℝ[X]} {a b r e : ℝ}
     (hb : IsRealRootedIn (Icc (-1) 0) (g - C b)) (he : e = -1 ∨ e = 0) :
     ¬ (g - C r).IsRoot e := by
   intro hx
-  have hval : g.eval e = r := by
-    exact sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
+  have hval : g.eval e = r := sub_eq_zero.mp (by simpa [IsRoot.def] using hx)
   have hlc (s : ℝ) : (g - C s).leadingCoeff = g.leadingCoeff := by
     apply leadingCoeff_sub_of_degree_lt
     exact degree_C_le.trans_lt (natDegree_pos_iff_degree_pos.mp (Nat.pos_of_ne_zero hd))

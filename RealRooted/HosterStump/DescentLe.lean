@@ -57,8 +57,7 @@ private lemma desLeCount_succ_aux {n k : ℕ} (hk : k ≤ n + 1) (E : Finset ℕ
     · simp only [true_and]
     · intro b _ hb
       simp only [Ne.symm hb, false_and, ↓reduceIte]
-    · intro h
-      exact absurd (Finset.mem_range.mpr this) h
+    · exact fun h => absurd (Finset.mem_range.mpr this) h
   rw [Finset.sum_congr rfl fun σ _ => h3 σ]
   unfold desLeCount
   rw [Finset.card_filter, ← Equiv.sum_comp Equiv.Perm.decomposeFin'.symm, Fintype.sum_prod_type]

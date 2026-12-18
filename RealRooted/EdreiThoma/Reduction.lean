@@ -103,8 +103,7 @@ private lemma expSeq_entry {ε : ℝ} (hε : 0 < ε) (m i j : ℕ) :
     rw [← h1, h2]
     push_cast
     have : (0:ℝ) < ((m+i-j).factorial : ℝ) := by positivity
-    have : (0:ℝ) < ((m+i).descFactorial j : ℝ) := by
-      exact Nat.cast_pos.mpr (Nat.descFactorial_pos.mpr h)
+    have : (0:ℝ) < ((m+i).descFactorial j : ℝ) := Nat.cast_pos.mpr (Nat.descFactorial_pos.mpr h)
     field_simp
   · rw [(Nat.descFactorial_eq_zero_iff_lt).mpr (by lia)]; simp
 

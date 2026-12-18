@@ -576,8 +576,7 @@ theorem runIndexRuns_injective {q p : ℕ} :
     Function.Injective
       (runIndexRuns (q := q) (p := p)) := by
   rintro ⟨k, skeleton, lengths⟩ ⟨k', skeleton', lengths'⟩ hindex
-  have hk : k = k' := by
-    simpa [runIndexRuns] using congrArg List.length hindex
+  have hk : k = k' := by simpa [runIndexRuns] using congrArg List.length hindex
   subst k'
   have hpairs :
       (fun i => (skeleton i, lengths i)) =
@@ -588,8 +587,7 @@ theorem runIndexRuns_injective {q p : ℕ} :
     exact congrArg Prod.fst (congrFun hpairs i)
   have hlengths : lengths = lengths' := by
     apply Finsupp.ext
-    intro i
-    exact congrArg Prod.snd (congrFun hpairs i)
+    exact fun i => congrArg Prod.snd (congrFun hpairs i)
   subst skeleton'
   subst lengths'
   rfl
@@ -816,8 +814,7 @@ theorem signedWordEnumerator_eq_sum_expansionFiber
   · intro word hword
     exact compressedRunIndex_mem_signedSmirnovExpansionFiber word
       (mem_signedWords_iff.mp hword)
-  · intro left _ right _ hindex
-    exact compressedRunIndex_injective hindex
+  · exact fun left _ right _ hindex => compressedRunIndex_injective hindex
   · intro index hindex
     obtain ⟨word, hword, hcompressed⟩ :=
       compressedRunIndex_surjOn_signedSmirnovExpansionFiber index hindex

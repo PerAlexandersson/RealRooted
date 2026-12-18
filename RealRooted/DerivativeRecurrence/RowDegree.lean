@@ -452,8 +452,7 @@ the first side condition `hD` of the degree-law theorems. -/
 theorem degreeLaw_periodic_mono {p D₀ d e k : ℕ} :
     ∀ n j, j < k →
       D₀ + d * ((n + j + e) / p) ≤ D₀ + d * ((n + k + e) / p) := by
-  intro n j hj
-  exact Nat.add_le_add_left (Nat.mul_le_mul_left d (Nat.div_le_div_right (by lia))) D₀
+  exact fun n j hj => Nat.add_le_add_left (Nat.mul_le_mul_left d (Nat.div_le_div_right (by lia))) D₀
 
 /-- Residue decomposition of a periodic degree law: shifting by `p * q` shifts the value
 by `d * q`. -/
@@ -513,8 +512,7 @@ theorem natDegree_le_of_le_succ_of_coeff_succ_eq_zero {p : ℝ[X]} {N : ℕ}
   rw [natDegree_le_iff_coeff_eq_zero]
   intro j hj
   rcases eq_or_lt_of_le (show N + 1 ≤ j by lia) with hj' | hj'
-  · rw [← hj']
-    exact hzero
+  · rwa [← hj']
   · exact coeff_eq_zero_of_natDegree_lt (hle.trans_lt hj')
 
 /-- Cancellation analogue of `natDegree_eq_and_leadingCoeff_pos_of_degreeLaw`.

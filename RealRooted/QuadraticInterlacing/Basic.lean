@@ -184,8 +184,7 @@ theorem natDegree_quadraticInterlacingPencil_eq
   · exact natDegree_quadraticInterlacingPencil_le hFdeg hGdeg le_rfl a
   · have hHlead : 0 < H.coeff H.natDegree := by
       have hlead := hH.pos_leadingCoeff hHne
-      rw [HasPosLeadingCoeff, leadingCoeff] at hlead
-      exact hlead
+      rwa [HasPosLeadingCoeff, leadingCoeff] at hlead
     have hGcoeff : 0 ≤ G.coeff H.natDegree := hG H.natDegree
     have hFcoeff : 0 ≤ F.coeff H.natDegree := hF H.natDegree
     simp only [quadraticInterlacingPencil, coeff_add, coeff_C_mul]
@@ -249,8 +248,7 @@ theorem eventually_compactifiedQuadraticInterlacingPencil_card_roots_gt_eq
   have hp0ne : p 0 ≠ 0 := by
     rw [hp0]
     apply leadingCoeff_ne_zero.mp
-    rw [DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le hF hF0]
-    exact hF0
+    rwa [DegreeDropReversal.leadingCoeff_reflect_eq_coeff_zero_of_natDegree_le hF hF0]
   have hp0split : (p 0).Splits := by
     rw [hp0]
     exact Polynomial.Splits.reflect hFsplit hF
@@ -333,12 +331,9 @@ theorem eventually_reciprocalQuadraticInterlacingPencil_card_roots_gt_eq
     ∀ᶠ b in 𝓝 0, 0 < b →
       ((quadraticInterlacingPencil H G F b).roots.filter (r < ·)).card =
         (F.roots.filter (r < ·)).card := by
-  have hFsplit : F.Splits := by
-    simpa [quadraticInterlacingPencil] using hsplits 0 le_rfl
-  have hF0 : F.coeff 0 ≠ 0 := by
-    simpa [quadraticInterlacingPencil] using hcoeff0 0 le_rfl
-  have hFneg : ∀ q ∈ F.roots, q < 0 := by
-    simpa [quadraticInterlacingPencil] using hneg 0 le_rfl
+  have hFsplit : F.Splits := by simpa [quadraticInterlacingPencil] using hsplits 0 le_rfl
+  have hF0 : F.coeff 0 ≠ 0 := by simpa [quadraticInterlacingPencil] using hcoeff0 0 le_rfl
+  have hFneg : ∀ q ∈ F.roots, q < 0 := by simpa [quadraticInterlacingPencil] using hneg 0 le_rfl
   have hs : r⁻¹ ∉ (reflect D F).roots := by
     intro hmem
     apply hrF

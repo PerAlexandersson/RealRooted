@@ -155,16 +155,14 @@ theorem gammaEulerianStep_gammaTransform (m : ℕ) (γ : ℝ[X])
       push_cast
       norm_num [map_ofNat, map_add, map_mul, map_natCast]
       ring
-    have hBtop : B s = 0 := by
-      simp [B, hm]
+    have hBtop : B s = 0 := by simp [B, hm]
     have htarget :
         (∑ k ∈ range s,
             C ((gammaOperator m γ).coeff (k + 1)) *
               gammaBasisTerm (m + 1) (k + 1)) =
           ∑ k ∈ range s, (A (k + 1) + B k) := by
       apply Finset.sum_congr rfl
-      intro k hk
-      exact hsucc k (Finset.mem_range.mp hk)
+      exact fun k hk => hsucc k (Finset.mem_range.mp hk)
     have hcombine :
         (∑ k ∈ range s, (A (k + 1) + B k)) + A 0 =
           ∑ i ∈ range (s + 1), (A i + B i) := by
@@ -199,8 +197,7 @@ theorem gammaEulerianStep_gammaTransform (m : ℕ) (γ : ℝ[X])
               gammaBasisTerm (m + 1) (k + 1)) =
           ∑ k ∈ range (s + 1), (A (k + 1) + B k) := by
       apply Finset.sum_congr rfl
-      intro k hk
-      exact hsucc k (Finset.mem_range.mp hk)
+      exact fun k hk => hsucc k (Finset.mem_range.mp hk)
     have hcombine :
         (∑ k ∈ range (s + 1), (A (k + 1) + B k)) + A 0 =
           ∑ i ∈ range (s + 1), (A i + B i) := by

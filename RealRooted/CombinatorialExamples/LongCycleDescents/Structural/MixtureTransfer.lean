@@ -108,8 +108,7 @@ theorem norm_root_sum_descentAlphabetPolynomial_lt_of_dominance {n : ℕ} {s : F
   let f := ∑ k ∈ s, C (w k) * descentAlphabetPolynomial n k
   have hd : f.natDegree ≤ n := by
     apply natDegree_sum_le_of_forall_le
-    intro k _
-    exact (natDegree_C_mul_le _ _).trans (natDegree_descentAlphabetPolynomial_le n k)
+    exact fun k _ => (natDegree_C_mul_le _ _).trans (natDegree_descentAlphabetPolynomial_le n k)
   have hmarg := coefficientNorm_sum_sub_constant_lt (by norm_num : (0 : ℝ) ≤ 4 / 5)
     s (fun k => reflect n (descentAlphabetPolynomial n k)) w hw hp (by
       intro k hk
@@ -245,10 +244,8 @@ theorem mixture_roots_of_coefficientNorm_lt {m : ℕ} (hm : 15 ≤ m) {s : Finse
     have hh : 0 < f.coeff (m + 3) := hlead.2.1
     simp [hz] at hh
   have hR : R ≠ 0 := by intro hz; simp only [hz, mul_zero] at hf; exact hfn hf
-  have hb : (X * (X ^ 2 - 1) : ℝ[X]).natDegree = 3 := by
-    compute_degree <;> norm_num
-  have hbn : (X * (X ^ 2 - 1) : ℝ[X]) ≠ 0 := by
-    intro hz; simp [hz] at hb
+  have hb : (X * (X ^ 2 - 1) : ℝ[X]).natDegree = 3 := by compute_degree <;> norm_num
+  have hbn : (X * (X ^ 2 - 1) : ℝ[X]) ≠ 0 := by intro hz; simp [hz] at hb
   have hd : R.natDegree = m := by
     have hh := hlead.1
     change f.natDegree = m + 3 at hh

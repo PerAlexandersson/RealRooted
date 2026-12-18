@@ -43,8 +43,7 @@ private lemma exists_potential_of_isAcyclic {V : Type*} [Finite V] (b : V → V 
           rw [isBridge_iff] at hbr
           have huv : G.Adj u v := he
           set G' := G \ fromEdgeSet {s(u, v)} with hG'
-          have hnr : ¬G'.Reachable u v := by
-            simpa [hG', deleteEdges] using hbr
+          have hnr : ¬G'.Reachable u v := by simpa [hG', deleteEdges] using hbr
           have hle : G' ≤ G := sdiff_le
           have hss : G'.edgeSet ⊂ G.edgeSet := by
             refine ⟨edgeSet_mono hle, fun h => ?_⟩
@@ -90,8 +89,7 @@ theorem IsAcyclic.exists_pos_scaling {m n : Type*} [Finite m] [Finite n]
     | Sum.inl i, Sum.inr j => -Real.log (w i j)
     | Sum.inr j, Sum.inl i => Real.log (w i j)
     | _, _ => 0
-  have hb : ∀ u v, b u v = -b v u := by
-    rintro (i | j) (i' | j') <;> simp [b]
+  have hb : ∀ u v, b u v = -b v u := by rintro (i | j) (i' | j') <;> simp [b]
   obtain ⟨q, hq⟩ := exists_potential_of_isAcyclic b hb _ G rfl hG
   refine ⟨fun i => Real.exp (q (Sum.inl i)), fun j => Real.exp (-q (Sum.inr j)),
     fun i => Real.exp_pos _, fun j => Real.exp_pos _, fun i j hij => ?_⟩

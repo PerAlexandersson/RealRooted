@@ -83,9 +83,7 @@ theorem decay_up {t : ℕ → ℝ} (hpositive : ∀ k, 0 < t k)
       have hj : 0 < t j := hpositive j
       have hratio := ratio_le hpositive hlog_concave j d
       have hstep : t (j + d + 1) ≤ t (j + d) * (t (j + 1) / t j) := by
-        have hdivision : t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := by
-          rw [le_div_iff₀ hj]
-          exact hratio
+        have hdivision : t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := by rwa [le_div_iff₀ hj]
         calc
           t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := hdivision
           _ = t (j + d) * (t (j + 1) / t j) := by ring
@@ -131,9 +129,7 @@ theorem decay_up_range {t : ℕ → ℝ} {N : ℕ} (hpositive : ∀ k, k < N →
       have hinduction := ih (by lia)
       have hratio := ratio_le_range hpositive hlog_concave j d (by lia)
       have hstep : t (j + d + 1) ≤ t (j + d) * (t (j + 1) / t j) := by
-        have hdivision : t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := by
-          rw [le_div_iff₀ hj]
-          exact hratio
+        have hdivision : t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := by rwa [le_div_iff₀ hj]
         calc
           t (j + d + 1) ≤ t (j + 1) * t (j + d) / t j := hdivision
           _ = t (j + d) * (t (j + 1) / t j) := by ring

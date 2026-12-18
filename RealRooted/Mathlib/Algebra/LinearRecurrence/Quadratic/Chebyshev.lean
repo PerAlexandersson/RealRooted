@@ -70,8 +70,6 @@ theorem isSolution_eq_quadraticChebyshevSolution {t : R} {S : ℕ → R}
   have hnn := Finset.mem_range.mp hn
   change n < 2 at hnn
   have hn' : n ≤ 1 := Nat.le_of_lt_succ hnn
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn' with rfl | rfl
-  · simp
-  · simp
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn' with rfl | rfl <;> simp
 
 end LinearRecurrence

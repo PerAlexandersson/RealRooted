@@ -63,8 +63,7 @@ theorem strictInterl_quadratic_of_remainder {a b c p d α β : ℝ}
   have hap : a * p ≠ 0 := by positivity
   have hα2 : 0 < α ^ 2 := by nlinarith
   have hD : 0 < b ^ 2 - 4 * a * c := by
-    have hDα : 0 < α ^ 2 * (b ^ 2 - 4 * a * c) := by
-      nlinarith [sq_nonneg (2 * a * β - b * α)]
+    have hDα : 0 < α ^ 2 * (b ^ 2 - 4 * a * c) := by nlinarith [sq_nonneg (2 * a * β - b * α)]
     exact (pos_iff_pos_of_mul_pos hDα).mp hα2
   have hfdeg : (C a * X ^ 2 + C b * X + C c : ℝ[X]).natDegree = 2 := natDegree_quadratic ha.ne'
   refine strictInterl_of_eval_mul_derivative_neg
@@ -83,8 +82,7 @@ theorem strictInterl_quadratic_of_remainder {a b c p d α β : ℝ}
     set s := Real.sqrt (b ^ 2 - 4 * a * c) with hs_def
     have hs : s ^ 2 = b ^ 2 - 4 * a * c := Real.sq_sqrt hD.le
     have hs0 : 0 < s := Real.sqrt_pos.mpr hD
-    have hu : (2 * a * β - α * b) ^ 2 < (-(α * s)) ^ 2 := by
-      rw [neg_sq, mul_pow, hs]; nlinarith
+    have hu : (2 * a * β - α * b) ^ 2 < (-(α * s)) ^ 2 := by rw [neg_sq, mul_pow, hs]; nlinarith
     have hu' := abs_lt_of_sq_lt_sq' hu (by nlinarith)
     simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hr'
     have hrt : (C a * X ^ 2 + C b * X + C c).derivative.eval r = 2 * a * r + b := by
@@ -120,9 +118,7 @@ theorem Interlaces.pow_mul_of_quadratic_remainder {q R S : ℝ[X]} (m : ℕ)
     Interlaces (q ^ m * R) (q ^ (m + 1) * S) := by
   have hbase := strictInterl_quadratic_of_remainder (a := a) (b := b) (c := c)
     (p := p) (d := d) (α := α) (β := β) ha hp hα hcert
-  have hstrict : StrictInterl R (q * S) := by
-    rw [hR, hqS, hR]
-    exact hbase
+  have hstrict : StrictInterl R (q * S) := by rwa [hR, hqS, hR]
   have hRdeg : R.natDegree = 2 := by rw [hR]; exact natDegree_quadratic ha.ne'
   have hqSform : q * S =
       C (a * p) * X ^ 3 + C (a * d + b * p) * X ^ 2 +
@@ -144,9 +140,7 @@ theorem Interlaces.pow_mul_of_linear_remainder {q R S : ℝ[X]} (m : ℕ)
     Interlaces (q ^ m * R) (q ^ (m + 1) * S) := by
   have hbase := strictInterl_linear_of_remainder (a := a) (b := b) (p := p)
     (d := d) (β := β) ha hp hβ
-  have hstrict : StrictInterl R (q * S) := by
-    rw [hR, hqS, hR]
-    exact hbase
+  have hstrict : StrictInterl R (q * S) := by rwa [hR, hqS, hR]
   have hRdeg : R.natDegree = 1 := by rw [hR]; exact natDegree_linear ha.ne'
   have hqSform : q * S =
       C (a * p) * X ^ 2 + C (a * d + b * p) * X + C (b * d + β) := by

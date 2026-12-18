@@ -138,8 +138,7 @@ theorem windingNumber_eq_of_mem_connectedComponentIn {γ : ℝ → ℂ} {a b : �
     windingNumber γ a b w₁ = windingNumber γ a b w₀ := by
   have hw₀ : w₀ ∈ (γ '' uIcc a b)ᶜ := by
     by_contra hw₀
-    rw [connectedComponentIn_eq_empty hw₀] at hw₁
-    exact hw₁
+    rwa [connectedComponentIn_eq_empty hw₀] at hw₁
   rw [← setOf_forall_ne_eq_compl_image] at hw₀ hw₁
   rw [connectedComponentIn_eq_image hw₀] at hw₁
   obtain ⟨w₁, hw₁, rfl⟩ := hw₁
@@ -189,7 +188,6 @@ theorem exists_ball_windingNumber_zero {γ : ℝ → ℂ} {w : ℂ} {a b : ℝ} 
   · exact sub_ne_zero.mp (norm_pos_iff.mp (lt_of_lt_of_le hε₁
       (h_dist w' (Metric.ball_subset_ball (min_le_left _ _) hw') t ht)))
   · obtain ⟨p, hpV, hpeq⟩ := hball₂ (Metric.ball_subset_ball (min_le_right _ _) hw')
-    rw [← hpeq, hV_const p hpV]
-    exact hw_zero
+    rwa [← hpeq, hV_const p hpV]
 
 end Complex.Contour

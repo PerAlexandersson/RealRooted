@@ -72,8 +72,7 @@ lemma directed_adj (O : Orientation G) {u v : V} (huv : O.Directed u v) :
   simp [Directed, this] at huv
 
 lemma not_directed_self (O : Orientation G) (v : V) : ¬O.Directed v v := by
-  intro hv
-  exact (G.ne_of_adj (O.directed_adj hv)) rfl
+  exact fun hv => (G.ne_of_adj (O.directed_adj hv)) rfl
 
 /-- Restrict an orientation along an adjacency-reflecting map. -/
 def comap {W : Type*} {H : _root_.SimpleGraph W}
@@ -82,11 +81,9 @@ def comap {W : Type*} {H : _root_.SimpleGraph W}
     Orientation H where
   dir u v := O.dir (f u) (f v)
   dir_ne_of_adj := by
-    intro u v huv
-    exact O.dir_ne_of_adj ((hadj u v).mp huv)
+    exact fun u v huv => O.dir_ne_of_adj ((hadj u v).mp huv)
   dir_eq_false_of_not_adj := by
-    intro u v huv
-    exact O.dir_eq_false_of_not_adj (fun h ↦ huv ((hadj u v).mpr h))
+    exact fun u v huv => O.dir_eq_false_of_not_adj (fun h ↦ huv ((hadj u v).mpr h))
 
 @[simp]
 theorem comap_directed {W : Type*} {H : _root_.SimpleGraph W}
@@ -107,8 +104,7 @@ theorem IsAcyclic.comap {W : Type*} {H : _root_.SimpleGraph W}
     (O.comap f hadj).IsAcyclic := by
   obtain ⟨rank, hrank⟩ := hO
   refine ⟨rank ∘ f, ?_⟩
-  intro u v huv
-  exact hrank huv
+  exact fun u v huv => hrank huv
 
 /-- Acyclic orientations as a finite subtype. -/
 def AcyclicOrientation (G : _root_.SimpleGraph V) :=

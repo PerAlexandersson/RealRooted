@@ -149,8 +149,7 @@ private theorem oneSubPderiv_sub_le
     change m.sum (fun _ e => e) ≤ n - 1
     exact Nat.le_sub_of_add_le hle
   have hderivP : (MvPolynomial.pderiv i P).totalDegree ≤ n - 1 := by
-    rw [show P = H + (P - H) by ring]
-    rw [map_add]
+    rw [show P = H + (P - H) by ring, map_add]
     calc
       (MvPolynomial.pderiv i H + MvPolynomial.pderiv i (P - H)).totalDegree ≤
           max (MvPolynomial.pderiv i H).totalDegree
@@ -237,8 +236,7 @@ private theorem commonPhaseRestriction_eq_realAffineLineRestriction
 private theorem pencil_ne_zero
     (As : Fin m → Matrix (Fin n) (Fin n) ℝ) : pencil As ≠ 0 := by
   intro hzero
-  have hzeroC : complexifyMv (pencil As) = 0 := by
-    simp [hzero, complexifyMv]
+  have hzeroC : complexifyMv (pencil As) = 0 := by simp [hzero, complexifyMv]
   change complexifyMv (realDetPencil 0 (pencilMatrices As)) = 0 at hzeroC
   rw [complexifyMv_realDetPencil] at hzeroC
   have hEval := congrArg
@@ -289,8 +287,7 @@ private theorem mixedCharacteristic_natDegree_eq
       (mixedCharacteristic As).coeff n = 1 := by
   let H : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ := pencil As
   let Q : MvPolynomial (Sum (Fin 1) (Fin m)) ℝ := mixedCharacteristicMv As
-  have hH : H.IsHomogeneous n := by
-    exact pencil_homogeneous As
+  have hH : H.IsHomogeneous n := pencil_homogeneous As
   have hQ : (Q - H).totalDegree ≤ n - 1 := by
     apply oneSubPderivList_sub_le hH
     simp [H]
@@ -304,8 +301,7 @@ private theorem mixedCharacteristic_natDegree_eq
       match i with
       | Sum.inl _ => (1 : ℝ)
       | Sum.inr _ => 0) (pencil As) = 1
-    rw [show pencil As = realDetPencil 0 (pencilMatrices As) by rfl]
-    rw [RealRooted.eval_realDetPencil]
+    rw [show pencil As = realDetPencil 0 (pencilMatrices As) by rfl, RealRooted.eval_realDetPencil]
     simp [pencilMatrices]
   by_cases hn : n = 0
   · have hQeq : Q = H := by
@@ -314,13 +310,11 @@ private theorem mixedCharacteristic_natDegree_eq
       induction operatorList m with
       | nil => simp
       | cons i l ih =>
-        rw [oneSubPderivList_cons]
-        rw [oneSubPderiv_isHomogeneous_zero hH0 i]
+        rw [oneSubPderivList_cons, oneSubPderiv_isHomogeneous_zero hH0 i]
         exact ih
     have hcoeff :
       (commonPhaseRestriction (outputWeights m) Q).coeff n = 1 := by
-      rw [hQeq, hcommon]
-      rw [RealRooted.MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction hH]
+      rw [hQeq, hcommon, RealRooted.MvPolynomial.IsHomogeneous.coeff_realAffineLineRestriction hH]
       simpa using hzero
     have hnat : (commonPhaseRestriction (outputWeights m) Q).natDegree = n := by
       apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
@@ -460,10 +454,8 @@ theorem mixedCharacteristic_two_rank_one :
     rw [Matrix.det_fin_two M]
     simp [M, pencilMatrices]
     ring
-  have hy : MvPolynomial.pderiv (Sum.inr (0 : Fin 2)) P = x + z := by
-    simp [P, x, y, z]
-  have hz : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) P = x + y := by
-    simp [P, x, y, z]
+  have hy : MvPolynomial.pderiv (Sum.inr (0 : Fin 2)) P = x + z := by simp [P, x, y, z]
+  have hz : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) P = x + y := by simp [P, x, y, z]
   have hsecond : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) (P - (x + z)) =
       x + y - 1 := by
     rw [map_sub, hz]
@@ -473,8 +465,7 @@ theorem mixedCharacteristic_two_rank_one :
   have hop : operatorList 2 =
       [Sum.inr (0 : Fin 2), Sum.inr (1 : Fin 2)] := by
     decide
-  rw [hop]
-  rw [oneSubPderivList_cons, oneSubPderivList_cons]
+  rw [hop, oneSubPderivList_cons, oneSubPderivList_cons]
   simp only [oneSubPderivList_nil]
   rw [show oneSubPderiv (Sum.inr (0 : Fin 2)) P = P - (x + z) by
     rw [oneSubPderiv, hy]]

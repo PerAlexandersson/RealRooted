@@ -108,15 +108,12 @@ private lemma tildeFHomeomorph_zero {lam : Fin 0 → ℝ} :
   have hstd_univ : stdOrthant 0 = Set.univ := by
     ext p
     simp only [mem_stdOrthant_iff, Set.mem_univ, iff_true]
-    intro i
-    exact Fin.elim0 i
+    exact fun i => Fin.elim0 i
   have hpoly_univ : polytopeF lam = Set.univ := by
     ext μ
     exact iff_of_true (fun i ↦ Fin.elim0 i) trivial
-  have hint_std_univ : interior (stdOrthant 0) = Set.univ := by
-    rw [hstd_univ, interior_univ]
-  have hint_poly_univ : interior (polytopeF lam) = Set.univ := by
-    rw [hpoly_univ, interior_univ]
+  have hint_std_univ : interior (stdOrthant 0) = Set.univ := by rw [hstd_univ, interior_univ]
+  have hint_poly_univ : interior (polytopeF lam) = Set.univ := by rw [hpoly_univ, interior_univ]
   let g : EuclideanSpace ℝ (Fin 0) → EuclideanSpace ℝ (Fin 0) := fun _ ↦ 0
   let e : stdOrthant 0 ≃ₜ polytopeF lam :=
     { toFun := fun p ↦ ⟨tildeF lam p.1, hpoly_univ ▸ Set.mem_univ _⟩

@@ -70,9 +70,7 @@ lemma signVariations_le_roots (f : ℝ → ℝ) (hf : Continuous f) (x : ℕ →
   have hxe : x e < x d := hx hEd
   by_cases hcond : SignType.sign P.leadingCoeff = -SignType.sign E.leadingCoeff
   · -- a genuine sign change: produce a new root between `x e` and `x d`
-    have hcond' : SignType.sign (f (x d)) = -SignType.sign (f (x e)) := by
-      rw [← hsd, ← hse, ← hEe]
-      exact hcond
+    have hcond' : SignType.sign (f (x d)) = -SignType.sign (f (x e)) := by rwa [← hsd, ← hse, ← hEe]
     have hfd : f (x d) ≠ 0 := by
       intro h0; rw [h0, sign_zero] at hsd; exact hld (sign_eq_zero_iff.mp hsd)
     have hz : ∃ z, x e < z ∧ z < x d ∧ f z = 0 := by
@@ -173,18 +171,15 @@ lemma bernOp_roots_le (n : ℕ) (hn : 2 ≤ n) (G : ℝ[X]) (h0 : G.eval 0 = 0) 
   have hc1 := card_le_countP_roots p hp0 s₁ hroots
   have hc2 := roots_countP_pos_le_signVariations p
   have hx : StrictMono (fun k : ℕ => (k : ℝ) / n) := by
-    intro a b hab
-    exact div_lt_div_of_pos_right (by exact_mod_cast hab) hn0
+    exact fun a b hab => div_lt_div_of_pos_right (by exact_mod_cast hab) hn0
   obtain ⟨s', hs'1, hs'2⟩ := signVariations_le_roots (fun z => G.eval z)
     (Polynomial.continuous G) _ hx 1 p.support.card p (n - 1) rfl (by
       intro k hk
       rw [hp_def, coeffPoly_coeff] at hk ⊢
       by_cases hkn : k ≤ n
       · rw [ite_eq_left hkn] at hk ⊢
-        have hk0 : k ≠ 0 := by
-          rintro rfl; simp [h0] at hk
-        have hkn' : k ≠ n := by
-          rintro rfl; simp [div_self hn0.ne', h1] at hk
+        have hk0 : k ≠ 0 := by rintro rfl; simp [h0] at hk
+        have hkn' : k ≠ n := by rintro rfl; simp [div_self hn0.ne', h1] at hk
         refine ⟨by lia, by lia, ?_⟩
         rw [sign_mul, sign_pos (show (0 : ℝ) < n.choose k by
           exact_mod_cast Nat.choose_pos hkn), mul_one]
@@ -206,8 +201,7 @@ lemma bernOp_pow_roots_le (n : ℕ) (hn : 2 ≤ n) : ∀ (r : ℕ) (G : ℝ[X]),
       ∀ z ∈ s', G.eval z = 0 ∧ (1 : ℝ) / n < z ∧ z < ((n - 1 : ℕ) : ℝ) / n := by
   have hn0 : n ≠ 0 := by lia
   have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
-  have hlt1 : ((n - 1 : ℕ) : ℝ) / n < 1 := by
-    rw [div_lt_one hn', Nat.cast_sub (by lia)]; simp
+  have hlt1 : ((n - 1 : ℕ) : ℝ) / n < 1 := by rw [div_lt_one hn', Nat.cast_sub (by lia)]; simp
   intro r
   induction r with
   | zero => intro G _ _ _ s hs; exact ⟨s, le_rfl, by simpa using hs⟩
@@ -271,10 +265,8 @@ lemma eig_expand (n : ℕ) : ∀ m : ℕ, m ≤ n → ∀ F : ℝ[X], F.natDegre
       · obtain rfl : k = m + 1 := by lia
         rw [eigPoly_coeff_self n (m + 1) (by lia) hmn]
         ring
-    have hF'0 : F'.eval 0 = 0 := by
-      simp [hF', h0, eigPoly_eval_zero n (m + 1) (by lia) hmn]
-    have hF'1 : F'.eval 1 = 0 := by
-      simp [hF', h1, eigPoly_eval_one n (m + 1) (by lia) hmn]
+    have hF'0 : F'.eval 0 = 0 := by simp [hF', h0, eigPoly_eval_zero n (m + 1) (by lia) hmn]
+    have hF'1 : F'.eval 1 = 0 := by simp [hF', h1, eigPoly_eval_one n (m + 1) (by lia) hmn]
     obtain ⟨a', ha', -⟩ := ih (by lia) F' hF'd hF'0 hF'1
     refine ⟨Function.update a' (m + 1) c, ?_, by simp⟩
     rw [Finset.sum_Icc_succ_top (by lia), Function.update_self]
@@ -429,8 +421,7 @@ theorem eigPoly_coeff_one_ne_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
   have hF0 : F.eval 0 = 0 := by simp [hF]
   have hF1 : F.eval 1 = 0 := by simp [hF]
   obtain ⟨a, hFa, ham⟩ := eig_expand n m hmn F hFdeg.le hF0 hF1
-  have ham1 : a m = 1 := by
-    rw [ham, ← hFdeg]; exact hFmon.leadingCoeff
+  have ham1 : a m = 1 := by rw [ham, ← hFdeg]; exact hFmon.leadingCoeff
   have hmud : ∀ d ∈ Finset.Icc 2 m, mu n d ≠ 0 := fun d hd =>
     (mu_pos n d (by simp at hd; lia)).ne'
   set Fr : ℕ → ℝ[X] := fun r =>
@@ -525,8 +516,7 @@ lemma eigPoly_reflect (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     rw [natDegree_comp, natDegree_one_sub_X, hdeg, mul_one]
   have hlc : (G.comp (1 - X)).coeff m = (-1) ^ m := by
     have := leadingCoeff_comp (p := G) (q := 1 - X) (by rw [natDegree_one_sub_X]; norm_num)
-    rw [leadingCoeff, hdc, hmon.leadingCoeff, leadingCoeff_one_sub_X, hdeg, one_mul] at this
-    exact this
+    rwa [leadingCoeff, hdc, hmon.leadingCoeff, leadingCoeff_one_sub_X, hdeg, one_mul] at this
   have heig' : bernOp n (G.comp (1 - X)) = mu n m • G.comp (1 - X) := by
     rw [bernOp_comp_reflect n hn, heig]
     simp [smul_eq_C_mul, mul_comp]
@@ -594,8 +584,7 @@ lemma Phi_eq_bernsteinExpansion (d : ℕ) (H : ℝ[X]) : Phi d H = bernsteinExpa
 
 lemma Phi_eval (d : ℕ) (H : ℝ[X]) (hH : H.natDegree ≤ d) (x : ℝ) (hx : x ≠ -1) :
     (Phi d H).eval x = (1 + x) ^ d * H.eval (x / (1 + x)) := by
-  have hx' : 1 * x + 1 ≠ 0 := by
-    rw [one_mul, add_comm]; exact fun h => hx (by linarith)
+  have hx' : 1 * x + 1 ≠ 0 := by rw [one_mul, add_comm]; exact fun h => hx (by linarith)
   rw [Phi_eq_bernsteinExpansion, bernsteinExpansion_eq_mobiusTransform hH,
     eval_mobiusTransform d 1 0 1 1 hH hx', one_mul, add_zero, add_comm x 1]
 

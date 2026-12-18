@@ -64,13 +64,11 @@ private lemma interl_separatedCharacteristicLinear_quadratic
     exact natDegree_quadratic hs.ne'
   · exact separatedCharacteristicQuadratic_splits hEA hs
   · unfold HasPosLeadingCoeff
-    rw [separatedCharacteristicQuadratic_eq, leadingCoeff_quadratic hs.ne']
-    exact hs
+    rwa [separatedCharacteristicQuadratic_eq, leadingCoeff_quadratic hs.ne']
   · intro r hr
     have hroot : s * B * r + (t * B + D) = 0 := by
       simpa [affine_mul_C_add_C, Polynomial.IsRoot.def] using hr
-    have hr_nonpos : r ≤ 0 := by
-      nlinarith [mul_pos hs hB, mul_pos ht hB]
+    have hr_nonpos : r ≤ 0 := by nlinarith [mul_pos hs hB, mul_pos ht hB]
     rw [separatedCharacteristicQuadratic_eq]
     simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow]
     have hscaled :
@@ -409,10 +407,8 @@ theorem PreservesInterlacingSeq0.separatedCharacteristicMatrix_shift
     PreservesInterlacingSeq0 (h + m)
       (RealRooted.separatedCharacteristicMatrix (fun i ↦ a i - ρ) (fun j ↦ b j - ρ)) := by
   apply PreservesInterlacingSeq0.separatedCharacteristicMatrix
-  · intro i
-    exact sub_nonneg.mpr (ha i)
-  · intro j
-    exact sub_nonpos.mpr (hb j)
+  · exact fun i => sub_nonneg.mpr (ha i)
+  · exact fun j => sub_nonpos.mpr (hb j)
 
 /-- The row-major action of the separated-characteristic matrix agrees with
 ordinary matrix-vector multiplication. -/

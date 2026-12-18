@@ -180,8 +180,7 @@ theorem literalWordWeakLeftPeakPolynomialIntOfAlphabet_succ_succ
   intro j
   rw [← Finset.sum_add_distrib]
   apply Fintype.sum_congr
-  intro u
-  exact (terminalRefinedWeight_add_terminalDescentWeight u j).symm
+  exact fun u => (terminalRefinedWeight_add_terminalDescentWeight u j).symm
 
 end
 

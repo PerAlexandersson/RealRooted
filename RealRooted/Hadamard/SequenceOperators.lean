@@ -50,8 +50,7 @@ theorem basisTransformₗ_schurSzegoComp (D : ℕ) (G : ℝ[X]) (P : ℕ → ℝ
     basisTransformₗ (fun n => schurSzegoComp D (P n) G) =
       schurSzegoCompRightLinearMap D G ∘ₗ basisTransformₗ P := by
   apply LinearMap.ext
-  intro p
-  exact basisTransform_schurSzegoComp D G P p
+  exact fun p => basisTransform_schurSzegoComp D G P p
 
 /-- Scaling row `n` by `γ n` precomposes its basis transform by the diagonal map `γ`. -/
 theorem basisTransform_C_mul (γ : ℕ → ℝ) (P : ℕ → ℝ[X]) (p : ℝ[X]) :
@@ -68,8 +67,7 @@ theorem basisTransformₗ_C_mul (γ : ℕ → ℝ) (P : ℕ → ℝ[X]) :
     basisTransformₗ (fun n => C (γ n) * P n) =
       basisTransformₗ P ∘ₗ diagonalLinearMap γ := by
   apply LinearMap.ext
-  intro p
-  exact basisTransform_C_mul γ P p
+  exact fun p => basisTransform_C_mul γ P p
 
 /-- Simultaneous termwise scaling and fixed-factor Schur--Szegő composition. -/
 theorem basisTransform_schurSzegoComp_C_mul (D : ℕ) (G : ℝ[X])
@@ -86,8 +84,7 @@ theorem basisTransformₗ_schurSzegoComp_C_mul (D : ℕ) (G : ℝ[X])
       schurSzegoCompRightLinearMap D G ∘ₗ
         basisTransformₗ P ∘ₗ diagonalLinearMap γ := by
   apply LinearMap.ext
-  intro p
-  exact basisTransform_schurSzegoComp_C_mul D G γ P p
+  exact fun p => basisTransform_schurSzegoComp_C_mul D G γ P p
 
 /-- Root-location preservation inherited by postcomposition with a fixed Schur--Szegő map. -/
 theorem MapsRealRootedIn.basisTransform_schurSzegoComp
@@ -121,7 +118,6 @@ theorem MapsRealRootedIn.basisTransform_schurSzegoComp_C_mul
       (basisTransformₗ (fun k => schurSzegoComp D (P k) (C (γ k) * G))) n I L := by
   rw [basisTransformₗ_schurSzegoComp_C_mul]
   apply hG.comp (hP.comp hγ fun p hp => (natDegree_diagonalOperator_le γ p).trans hp)
-  intro p hp
-  exact hdeg (diagonalOperator γ p) ((natDegree_diagonalOperator_le γ p).trans hp)
+  exact fun p hp => hdeg (diagonalOperator γ p) ((natDegree_diagonalOperator_le γ p).trans hp)
 
 end RealRooted

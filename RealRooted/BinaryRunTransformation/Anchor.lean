@@ -74,8 +74,7 @@ theorem pathMatchingPolynomial_ne_zero (N : ℕ) :
 theorem natDegree_pathMatchingPolynomial_le (N : ℕ) :
     (pathMatchingPolynomial N).natDegree ≤ N / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  exact coeff_pathMatchingPolynomial_of_lt hk
+  exact fun k hk => coeff_pathMatchingPolynomial_of_lt hk
 
 theorem natDegree_pathMatchingPolynomial (N : ℕ) :
     (pathMatchingPolynomial N).natDegree = N / 2 := by
@@ -206,8 +205,7 @@ private theorem pathMatchingPolynomial_reflect_add_four (N d : ℕ)
   have hprodBase' : (X ^ 2 * pathMatchingPolynomial N).reflect (d + 2) =
       (X ^ 2 : ℝ[X]).reflect 2 * (pathMatchingPolynomial N).reflect d := by
     simpa only [show d + 2 = 2 + d by lia] using hprodBase
-  rw [hprodNext', hprodBase', reflect_one_add_two_mul_X, reflect_X_sq, one_mul] at hmain
-  exact hmain
+  rwa [hprodNext', hprodBase', reflect_one_add_two_mul_X, reflect_X_sq, one_mul] at hmain
 
 theorem evenPathReverse_add_two (d : ℕ) :
     evenPathReverse (d + 2) =
@@ -333,8 +331,7 @@ theorem HasNonnegCoeffs.coeff_comp_X_add_C_pos
       have hlead : 0 < p.coeff p.natDegree := by
         rw [Polynomial.coeff_natDegree]
         exact hp.pos_leadingCoeff hp0
-      have hchoose : 0 < (Nat.choose p.natDegree k : ℝ) := by
-        exact_mod_cast Nat.choose_pos hk
+      have hchoose : 0 < (Nat.choose p.natDegree k : ℝ) := by exact_mod_cast Nat.choose_pos hk
       positivity
 
 /-- A path-matching polynomial of positive degree admits small positive and
@@ -442,16 +439,14 @@ theorem binaryRunAnchor_hasSimpleRoots {n : ℕ} {p : ℝ[X]}
   have hminus : (h + C (-c)).Splits := by
     rw [schurSzegoComp_add_C_left] at hminusComp
     simpa [h, f, c, binaryRunAnchor] using hminusComp
-  have hh0 : h.coeff 0 = p.coeff 0 := by
-    simp [h, binaryRunAnchor, coeff_zero_schurSzegoComp]
+  have hh0 : h.coeff 0 = p.coeff 0 := by simp [h, binaryRunAnchor, coeff_zero_schurSzegoComp]
   have hhne : h ≠ 0 := fun hz => hp0.ne' (by
     rw [← hh0]
     simpa using congrArg (fun q : ℝ[X] ↦ q.coeff 0) hz)
   by_cases hhdeg : h.natDegree ≤ 1
   · exact hasSimpleRoots_of_natDegree_le_one hhne hhdeg
   intro r hr
-  have hrh : h.eval r = 0 := by
-    simpa [h, Polynomial.IsRoot.def] using hr
+  have hrh : h.eval r = 0 := by simpa [h, Polynomial.IsRoot.def] using hr
   have hmultpos : 0 < h.rootMultiplicity r :=
     (Polynomial.rootMultiplicity_pos hhne).2 hr
   by_contra hmult
@@ -522,8 +517,7 @@ theorem natDegree_rescaledBinaryRunDeformation_le
     (n : ℕ) (p : ℝ[X]) (t : ℝ) :
     (rescaledBinaryRunDeformation n p t).natDegree ≤ (n + 1) / 2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  exact coeff_rescaledBinaryRunDeformation_of_lt p t hk
+  exact fun k hk => coeff_rescaledBinaryRunDeformation_of_lt p t hk
 
 theorem HasNonnegCoeffs.rescaledBinaryRunDeformation
     {n : ℕ} {p : ℝ[X]} (hp : HasNonnegCoeffs p) {t : ℝ}
@@ -558,8 +552,7 @@ theorem natDegree_rescaledBinaryRunDeformation_eq
     have hnum : 0 < (Nat.choose
         (n + 1 - (n + 1) / 2) ((n + 1) / 2) : ℝ) := by
       exact_mod_cast Nat.choose_pos (by lia)
-    have hden : 0 < (Nat.choose n ((n + 1) / 2) : ℝ) := by
-      exact_mod_cast Nat.choose_pos (by lia)
+    have hden : 0 < (Nat.choose n ((n + 1) / 2) : ℝ) := by exact_mod_cast Nat.choose_pos (by lia)
     simpa using mul_pos hpTop (div_pos hnum hden)
 
 /-- Every coefficient of the rescaled family is a polynomial function of the
@@ -648,16 +641,14 @@ theorem rescaledBinaryRunDeformation_zero (n : ℕ) (p : ℝ[X]) :
   · rw [coeff_rescaledBinaryRunDeformation_of_le p 0 hk]
     by_cases hk0 : k = 0
     · subst k
-      rw [coeff_binaryRunAnchor_of_le p (Nat.zero_le n)]
-      rw [Finset.sum_eq_single_of_mem 0 (by simp)]
+      rw [coeff_binaryRunAnchor_of_le p (Nat.zero_le n), Finset.sum_eq_single_of_mem 0 (by simp)]
       · simp
       · intro m hm hm0
         simp [coeff_zero_binaryRunPolynomial_of_pos n m
           (Nat.pos_of_ne_zero hm0)]
     · have hkpos : 0 < k := Nat.pos_of_ne_zero hk0
       have hkn : k ≤ n := by lia
-      rw [coeff_binaryRunAnchor_of_le p hkn]
-      rw [Finset.sum_eq_single_of_mem k (by simpa using hkn)]
+      rw [coeff_binaryRunAnchor_of_le p hkn, Finset.sum_eq_single_of_mem k (by simpa using hkn)]
       · rw [coeff_binaryRunPolynomial_self n k hkpos]
         simp
         ring

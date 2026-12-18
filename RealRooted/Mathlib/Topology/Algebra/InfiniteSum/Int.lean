@@ -80,8 +80,7 @@ theorem tsum_int_le_two_mul_tsum_nat {ρ : ℕ → ℝ} (hρ : ∀ k, 0 ≤ ρ k
     rcases eq_or_lt_of_le hle with rfl | hlt
     · exact hGz
     · have hn : n = -1 := by lia
-      rw [hn]
-      exact hGm
+      rwa [hn]
   have heq : ∑ n ∈ s1 ∪ s2, G n = ∑ n ∈ s, G n := sum_subset hsub hzero
   have hb1 : ∑ n ∈ s1, G n ≤ ∑' k : ℕ, ρ k := by
     have hinj : Set.InjOn (fun n : ℤ => (n - 1).toNat) s1 := by
@@ -90,8 +89,7 @@ theorem tsum_int_le_two_mul_tsum_nat {ρ : ℕ → ℝ} (hρ : ∀ k, 0 ≤ ρ k
       have hb1 : 1 ≤ b := (hmem1 b).mp hb |>.2
       have ha0 : 0 ≤ a - 1 := by lia
       have hb0 : 0 ≤ b - 1 := by lia
-      have hab' : ((a - 1).toNat : ℤ) = ((b - 1).toNat : ℤ) := by
-        exact_mod_cast hab
+      have hab' : ((a - 1).toNat : ℤ) = ((b - 1).toNat : ℤ) := by exact_mod_cast hab
       rw [Int.toNat_of_nonneg ha0, Int.toNat_of_nonneg hb0] at hab'
       lia
     calc
@@ -107,8 +105,7 @@ theorem tsum_int_le_two_mul_tsum_nat {ρ : ℕ → ℝ} (hρ : ∀ k, 0 ≤ ρ k
       have hb2 : b ≤ -2 := (hmem2 b).mp hb |>.2
       have ha0 : 0 ≤ -a - 2 := by lia
       have hb0 : 0 ≤ -b - 2 := by lia
-      have hab' : ((-a - 2).toNat : ℤ) = ((-b - 2).toNat : ℤ) := by
-        exact_mod_cast hab
+      have hab' : ((-a - 2).toNat : ℤ) = ((-b - 2).toNat : ℤ) := by exact_mod_cast hab
       rw [Int.toNat_of_nonneg ha0, Int.toNat_of_nonneg hb0] at hab'
       lia
     calc

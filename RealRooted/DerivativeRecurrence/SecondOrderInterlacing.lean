@@ -94,8 +94,7 @@ private theorem nonneg_coeffs_affine_lag_second_order_derivative_aux
           by_cases hj : n + 1 < j
           · rw [habove (n + 1) j hj]
             simp
-          · have hjle : (j : ℝ) ≤ (n : ℝ) + 1 := by
-              exact_mod_cast (by lia : j ≤ n + 1)
+          · have hjle : (j : ℝ) ≤ (n : ℝ) + 1 := by exact_mod_cast (by lia : j ≤ n + 1)
             exact mul_nonneg (by nlinarith) (hnn1 j)
         linarith
 
@@ -156,9 +155,7 @@ theorem root_neg_affine_lag_second_order_derivative_of_nonneg_lag
   have hnonneg : HasNonnegCoeffs (P n) :=
     hasNonnegCoeffs_of_affine_lag_second_order_derivative_of_nonneg_lag
       P a c ha hc h0 h1 hrec n
-  have hmem : r ∈ (P n).roots := by
-    rw [mem_roots hpos.ne_zero]
-    exact hr
+  have hmem : r ∈ (P n).roots := by rwa [mem_roots hpos.ne_zero]
   have hle : r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hnonneg r hmem
   rcases lt_or_eq_of_le hle with hlt | rfl
   · exact hlt

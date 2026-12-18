@@ -342,8 +342,7 @@ theorem aeval_quasiJacobiCollocationMatrix_apply_eq_kernel_sum
             (shiftedJacobiMonic n α β).eval (x i) *
             (shiftedJacobiMonic n α β).eval (x j) /
               shiftedJacobiMonicNorm n α β := by
-  rw [aeval_quasiJacobiCollocationMatrix_apply hq hα hβ x hx hroot]
-  rw [Finset.mul_sum]
+  rw [aeval_quasiJacobiCollocationMatrix_apply hq hα hβ x hx hroot, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro n _
   let ri := quasiJacobiCollocationScale q α β τ x i
@@ -627,8 +626,7 @@ theorem kernelWeight_quasiJacobi_sum_div_eval_prev_pos
   change (aeval A (weightNewtonPolynomial m δ (α + β + 2))) i j = H /
       (quasiJacobiCollocationScale (N + 1) α β τ x i *
         quasiJacobiCollocationScale (N + 1) α β τ x j) * T at hspectral
-  rw [hsum] at hspectral
-  rw [quasiJacobiCollocationScale, quasiJacobiCollocationScale] at hspectral
+  rw [hsum, quasiJacobiCollocationScale, quasiJacobiCollocationScale] at hspectral
   change (aeval A (weightNewtonPolynomial m δ (α + β + 2))) i j =
       H / ((Real.sqrt ηi * pi) * (Real.sqrt ηj * pj)) * (S / wi) at hspectral
   have hformula : S / (pi * pj) =

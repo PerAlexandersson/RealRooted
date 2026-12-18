@@ -47,8 +47,7 @@ theorem prod_completeGraphRankTwoWeight_eq_sum_orientations
     (∏ e ∈ M, completeGraphRankTwoWeight a b e) =
         ∏ e ∈ M, ∑ i ∈ e.1.toFinset, edgeOrientationWeight a b e i := by
           apply Finset.prod_congr rfl
-          intro e he
-          exact (sum_edgeOrientationWeight a b e).symm
+          exact fun e he => (sum_edgeOrientationWeight a b e).symm
     _ = _ := Finset.prod_sum M (fun e ↦ e.1.toFinset)
       (edgeOrientationWeight a b)
 
@@ -228,8 +227,7 @@ theorem orientationWeightProduct
     · intro e he
       rw [orientationLeftVertices, Finset.mem_image]
       exact ⟨e, he, rfl⟩
-    · intro e he f hf hef
-      exact matchingOrientation_injective hM o ho hef
+    · exact fun e he f hf hef => matchingOrientation_injective hM o ho hef
     · intro i hi
       rw [orientationLeftVertices, Finset.mem_image] at hi
       obtain ⟨e, he, rfl⟩ := hi
@@ -243,8 +241,7 @@ theorem orientationWeightProduct
     · intro e he
       rw [orientationRightVertices, Finset.mem_image]
       exact ⟨e, he, rfl⟩
-    · intro e he f hf hef
-      exact matchingOrientation_other_injective hM o ho hef
+    · exact fun e he f hf hef => matchingOrientation_other_injective hM o ho hef
     · intro i hi
       rw [orientationRightVertices, Finset.mem_image] at hi
       obtain ⟨e, he, rfl⟩ := hi

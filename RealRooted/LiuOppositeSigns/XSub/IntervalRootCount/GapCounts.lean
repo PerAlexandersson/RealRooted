@@ -55,8 +55,7 @@ theorem RootCountCompatible.card_right_roots_filter_Ioo_le_two_of_left_no_isRoot
         apply Multiset.filter_congr
         intro r hr
         constructor
-        · intro hbr
-          exact lt_of_lt_of_le hab hbr
+        · exact fun hbr => lt_of_lt_of_le hab hbr
         · intro har
           by_contra hbr
           exact hp_no r har (lt_of_not_ge hbr)
@@ -67,8 +66,7 @@ theorem RootCountCompatible.card_right_roots_filter_Ioo_le_two_of_left_no_isRoot
         hq_ne hqb
     have hP_Qb_le : ((P : ℤ) - Qb) ≤ 1 := by simpa [hP_at_b, hQ_at_b] using (hcount.bounds b).1
     have hq_not_mem_b : b ∉ q.roots := by
-      intro hb_mem
-      exact hqb ((Polynomial.mem_roots hq_ne).mp hb_mem)
+      exact fun hb_mem => hqb ((Polynomial.mem_roots hq_ne).mp hb_mem)
     have hpart : I + Qb = Qa := by
       simpa [I, Qb, Qa] using
         card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
@@ -222,9 +220,7 @@ lemma isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
     exact (Polynomial.mem_roots hp_ne).mp ha_mem
   refine ⟨ha, ?_⟩
   intro r hr
-  have hr_mem : r ∈ p.roots.toFinset.sort (· ≤ ·) := by
-    rw [Finset.mem_sort, Multiset.mem_toFinset]
-    exact hr
+  have hr_mem : r ∈ p.roots.toFinset.sort (· ≤ ·) := by rwa [Finset.mem_sort, Multiset.mem_toFinset]
   have hsorted_le : (p.roots.toFinset.sort (· ≤ ·)).SortedLE :=
     (Finset.sortedLT_sort p.roots.toFinset).sortedLE
   simpa [hrs] using hsorted_le.pairwise.head!_le hr_mem
@@ -266,9 +262,7 @@ theorem
     simpa [hrs] using hchain_rs
   have hnode : ∀ x ∈ a :: xs, x ∉ q.roots := by
     intro x hx hxq
-    have hx_mem : x ∈ p.roots.toFinset.sort (· ≤ ·) := by
-      rw [hrs]
-      exact hx
+    have hx_mem : x ∈ p.roots.toFinset.sort (· ≤ ·) := by rwa [hrs]
     have hpx : p.IsRoot x := by
       rw [Finset.mem_sort, Multiset.mem_toFinset] at hx_mem
       exact (Polynomial.mem_roots hpair.left_pos.ne_zero).mp hx_mem

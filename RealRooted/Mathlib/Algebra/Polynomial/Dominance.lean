@@ -51,8 +51,7 @@ theorem eval_neg_ne_zero_of_abs_coeff_term_dominates {p : ℝ[X]} {s : ℝ} (hs 
   have hright : ∀ k, |p.coeff k * (-s) ^ k| = |p.coeff k| * s ^ k := by
     intro k
     rw [abs_mul, abs_pow, abs_neg, abs_of_pos hs]
-  rw [hleft] at habs
-  rw [Finset.sum_congr rfl (fun k _ => hright k)] at habs
+  rw [hleft, Finset.sum_congr rfl (fun k _ => hright k)] at habs
   linarith
 
 /-- If a polynomial is nonzero at every negative point in an interval, no root
@@ -64,7 +63,6 @@ theorem no_root_in_neg_interval_of_eval_ne_zero {p : ℝ[X]} {s₁ s₂ : ℝ}
   have hroot : p.eval ξ = 0 := Polynomial.isRoot_of_mem_roots hξ
   have hrewrite : ξ = -(-ξ) := by ring
   refine h (-ξ) (by linarith) (by linarith) ?_
-  rw [← hrewrite]
-  exact hroot
+  rwa [← hrewrite]
 
 end Polynomial

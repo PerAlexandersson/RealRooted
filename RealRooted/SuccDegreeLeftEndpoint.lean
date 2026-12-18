@@ -127,8 +127,7 @@ lemma key_family_ineq_of_splits {f g : ℝ[X]} {μ : ℝ}
           (g.leadingCoeff * |z.im| ^ f.natDegree))) := by
   have := @abs_nextCoeff_le_of_splits (f + Polynomial.C μ * g) ?_ z ?_ ?_
   · convert this using 1
-    · rw [Polynomial.nextCoeff]
-      rw [Polynomial.natDegree_add_eq_right_of_natDegree_lt]
+    · rw [Polynomial.nextCoeff, Polynomial.natDegree_add_eq_right_of_natDegree_lt]
       · rw [Polynomial.natDegree_C_mul hμ.ne']; aesop
       · rw [Polynomial.natDegree_C_mul hμ.ne']; aesop
     · have hcard : (f + Polynomial.C μ * g).roots.card = f.natDegree + 1 := by
@@ -147,8 +146,7 @@ lemma key_family_ineq_of_splits {f g : ℝ[X]} {μ : ℝ}
   · exact hsplit.2
   · assumption
   · rw [Polynomial.leadingCoeff_add_of_degree_lt]
-    · rw [leadingCoeff_mul]
-      rw [Polynomial.leadingCoeff_C]
+    · rw [leadingCoeff_mul, Polynomial.leadingCoeff_C]
       positivity
     · rw [Polynomial.degree_C_mul hμ.ne',
         Polynomial.degree_eq_natDegree (leadingCoeff_ne_zero.mp hg_pos.ne'), hsucc]
@@ -335,8 +333,7 @@ theorem splits_of_closedSegment_family_of_succDegree
           = C ((μ + 1) * (1 - β)) * f + C ((μ + 1) * β) * g := by
             simp only [mul_add, ← mul_assoc, ← C_mul]
       _ = f + C μ * g := by rw [h1, h2, C_1, one_mul]
-  rw [hEq] at hscaled
-  exact hscaled
+  rwa [hEq] at hscaled
 
 /-- Succ-degree positive-combination families split at the lower-degree
 endpoint. -/
@@ -437,8 +434,7 @@ theorem splits_right_of_closedSegmentIcc_family_of_succDegree {f g : ℝ[X]}
   have he : C (1 - (1 - β)) * f + C (1 - β) * g = C (1 - β) * g + C β * f := by
     rw [sub_sub_cancel]
     ring
-  rw [he] at h
-  exact h
+  rwa [he] at h
 
 /-!
 ### Succ-degree endpoint root-count packages

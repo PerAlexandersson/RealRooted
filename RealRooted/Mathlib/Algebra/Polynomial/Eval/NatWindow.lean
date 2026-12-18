@@ -48,8 +48,7 @@ theorem eq_zero_of_natDegree_lt_of_eval_nat_add_eq_zero
     apply Fin.ext
     norm_num at hij ⊢
     exact hij
-  · intro i
-    exact h i i.2
+  · exact fun i => h i i.2
   · simpa using hdeg
 
 /-- Consecutive values determine a linear combination of the first `k`
@@ -81,8 +80,7 @@ theorem eq_zero_of_sum_choose_eq_zero_on_window
       intro j _
       change (v j / (j.factorial : ℝ)) *
         (descPochhammer ℝ j).eval (N₀ + t : ℝ) = _
-      rw [← Nat.cast_add]
-      rw [descPochhammer_eval_eq_descFactorial]
+      rw [← Nat.cast_add, descPochhammer_eval_eq_descFactorial]
       rw [Nat.descFactorial_eq_factorial_mul_choose]
       field_simp [Nat.factorial_ne_zero]
       rw [Nat.cast_mul]

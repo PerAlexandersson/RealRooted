@@ -34,8 +34,7 @@ theorem prism_roots {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by lia⟩
   have h := prism_inserted_root hl hu hc k
   refine ⟨h.1.1.2.1.2, h.2.1, ?_⟩
-  intro r hr
-  exact h.2.2 r ((mem_roots (prism_pos_natDegree _).1.ne_zero).mp hr)
+  exact fun r hr => h.2.2 r ((mem_roots (prism_pos_natDegree _).1.ne_zero).mp hr)
 
 /-- The right half of the chain: each prism strictly precedes the next wheel. -/
 theorem prism_strictInterl_wheel {n : ℕ} (hn : 1 ≤ n) :
@@ -67,8 +66,7 @@ theorem prism_strictInterl_wheel {n : ℕ} (hn : 1 ≤ n) :
     linarith
   · intro r hr
     have hs := hneg r hr
-    have hcube : r ^ 3 < 0 := by
-      nlinarith only [mul_neg_of_pos_of_neg (sq_pos_of_neg hs) hs]
+    have hcube : r ^ 3 < 0 := by nlinarith only [mul_neg_of_pos_of_neg (sq_pos_of_neg hs) hs]
     simp only [eval_mul, eval_pow, eval_sub, eval_ofNat, eval_X, eval_one]
     exact mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg (by norm_num) hcube) (by linarith)
 
@@ -83,8 +81,7 @@ private theorem wheel_one_strictInterl_prism_one :
     (by rw [(wheel_pos_natDegree 1).2, (prism_pos_natDegree 1).2]; norm_num)
     (by rw [(prism_pos_natDegree 1).2, (wheel_pos_natDegree 1).2])
   intro r hr
-  have he : 1 + 7 * r = 0 := by
-    simpa [wheel, recurrence, Polynomial.IsRoot.def] using hr
+  have he : 1 + 7 * r = 0 := by simpa [wheel, recurrence, Polynomial.IsRoot.def] using hr
   have hrval : r = -1 / 7 := by linarith
   subst r
   norm_num [prism, wheel, recurrence]

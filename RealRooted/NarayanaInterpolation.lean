@@ -174,9 +174,7 @@ private theorem ring_choose_mul_nat_choose_div
         (ascPochhammer ℝ (k - j)).eval (θ + 1 + j) := hsplit.symm
     _ = (j.factorial : ℝ) * Ring.choose (θ + j) j *
         ((k - j).factorial * Ring.choose (θ + k) (k - j)) := by
-          rw [← hjChooseEq]
-          rw [show θ + 1 + (j : ℝ) = θ + j + 1 by ring]
-          rw [← htailChoose]
+          rw [← hjChooseEq, show θ + 1 + (j : ℝ) = θ + j + 1 by ring, ← htailChoose]
     _ = (j.factorial : ℝ) * (k - j).factorial *
         (Ring.choose (θ + k) (k - j) * Ring.choose (θ + j) j) := by ring
 
@@ -406,8 +404,7 @@ private theorem narayanaInterpolation_eq_schurSzego
       (ascPochhammer_pos k (θ + 1) hα).ne'
     have hnkP : (ascPochhammer ℝ (n - k)).eval (θ + 1) ≠ 0 :=
       (ascPochhammer_pos (n - k) (θ + 1) hα).ne'
-    have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos hk).ne'
+    have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos hk).ne'
     unfold narayanaInterpolationCoeff
     field_simp
   · have hnk : n < k := Nat.lt_of_not_ge hk
@@ -432,8 +429,7 @@ theorem narayanaInterpolation_isPF {θ : ℝ} (hθ : -1 < θ) (n : ℕ) :
     unfold invPochhammerJensen
     exact (isPFMultiplierSequence_iff_jensenPolynomial_isPF.mp
       (isPFMultiplierSequence_inv_ascPochhammer hα)) n
-  have hJdeg : (invPochhammerJensen θ n).natDegree ≤ n := by
-    exact natDegree_jensenPolynomial_le n _
+  have hJdeg : (invPochhammerJensen θ n).natDegree ≤ n := natDegree_jensenPolynomial_le n _
   have href : IsPFPolynomial
       (Polynomial.reflect n (invPochhammerJensen θ n)) :=
     isPFPolynomial_reflect hJ hJdeg

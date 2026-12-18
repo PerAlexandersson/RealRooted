@@ -232,8 +232,7 @@ lemma exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_natDegree_ge_thr
     natDegree_sub_eq_left_of_natDegree_lt hC_deg
   have hshift_pos : HasPosLeadingCoeff (p - C t) := by
     unfold HasPosLeadingCoeff at hp_pos ⊢
-    rw [leadingCoeff_sub_of_degree_lt (degree_lt_degree hC_deg)]
-    exact hp_pos
+    rwa [leadingCoeff_sub_of_degree_lt (degree_lt_degree hC_deg)]
   have hshift_four : 4 ≤ (p - C t).natDegree := by simpa [hshift_deg] using hfour
   obtain ⟨c, hc_derivative, hc_nonneg⟩ :=
     exists_derivative_root_eval_nonneg_of_four_le_natDegree
@@ -325,8 +324,7 @@ private theorem not_degree_gap_ge_two_of_allComboRealRooted
   let n : ℕ := f.natDegree
   let fN : ℝ[X] := (derivative^[n]) f
   let gN : ℝ[X] := (derivative^[n]) g
-  have hallN : AllComboRealRooted fN gN := by
-    simpa [n, fN, gN] using hall.iterate_derivative n
+  have hallN : AllComboRealRooted fN gN := by simpa [n, fN, gN] using hall.iterate_derivative n
   have hfN_deg : fN.natDegree = 0 := by
     dsimp [fN, n]
     simpa using natDegree_iterate_derivative_eq_sub hf0 (le_rfl : f.natDegree ≤ f.natDegree)

@@ -55,15 +55,13 @@ theorem submatrix_dotProduct_mulVec_embedSubmatrix {d N : ℕ}
       intro j _
       rw [embedSubmatrix_apply f hf]
     · intro j hj
-      have hnot : ¬∃ i, f i = j := by
-        simpa [Finset.mem_image] using hj
+      have hnot : ¬∃ i, f i = j := by simpa [Finset.mem_image] using hj
       have hz : embedSubmatrix f x j = 0 := by
         simpa [embedSubmatrix] using
           (Function.extend_apply' x (0 : Fin N → 𝕜) j hnot)
       simp [hz]
   · intro j hj
-    have hnot : ¬∃ i, f i = j := by
-      simpa [Finset.mem_image] using hj
+    have hnot : ¬∃ i, f i = j := by simpa [Finset.mem_image] using hj
     have hz : embedSubmatrix f x j = 0 := by
       simpa [embedSubmatrix] using
         (Function.extend_apply' x (0 : Fin N → 𝕜) j hnot)
@@ -79,8 +77,7 @@ theorem embedSubmatrix_dotProduct_self {d N : ℕ} (f : Fin d → Fin N)
     intro i _
     rw [embedSubmatrix_apply f hf]
   · intro j hj
-    have hnot : ¬∃ i, f i = j := by
-      simpa [Finset.mem_image] using hj
+    have hnot : ¬∃ i, f i = j := by simpa [Finset.mem_image] using hj
     have hz : embedSubmatrix f x j = 0 := by
       simpa [embedSubmatrix] using
         (Function.extend_apply' x (0 : Fin N → 𝕜) j hnot)
@@ -153,8 +150,7 @@ theorem sortedEigenvalues_submatrix_le {d N : ℕ}
     sortedEigenvalues (A.submatrix f f) (hA.submatrix f) k ≤
       sortedEigenvalues A hA
         (Fin.castLE (by simpa using Fintype.card_le_of_injective f hf) k) := by
-  have hdN : d ≤ N := by
-    simpa using Fintype.card_le_of_injective f hf
+  have hdN : d ≤ N := by simpa using Fintype.card_le_of_injective f hf
   let E := embedSubmatrixₗ (𝕜 := 𝕜) f hf
   obtain ⟨W, hWcard, hW⟩ :=
     (courant_fischer 𝕜 (A.submatrix f f) (hA.submatrix f) k).1

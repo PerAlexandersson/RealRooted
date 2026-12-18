@@ -68,13 +68,11 @@ theorem tendsto_coeff_of_tendstoLocallyUniformly_tsum
   intro ε hε
   let K : Set (τ → ℂ) := Metric.closedBall 0 1
   have hK : IsCompact K := isCompact_closedBall 0 1
-  have hc : Summable fun e : τ →₀ ℕ => ‖c e‖ := by
-    simpa using hsum (fun _ => 1)
+  have hc : Summable fun e : τ →₀ ℕ => ‖c e‖ := by simpa using hsum (fun _ => 1)
   have hterm : ∀ e (x : τ → ℂ), x ∈ K →
       ‖c e * ∏ i, x i ^ e i‖ ≤ ‖c e‖ := by
     intro e x hx
-    have hxnorm : ‖x‖ ≤ 1 := by
-      simpa only [K, Metric.mem_closedBall, dist_zero_right] using hx
+    have hxnorm : ‖x‖ ≤ 1 := by simpa only [K, Metric.mem_closedBall, dist_zero_right] using hx
     have hxi : ∀ i, ‖x i‖ ≤ 1 := fun i => (norm_le_pi_norm x i).trans hxnorm
     rw [norm_mul, norm_prod]
     have hp : ∏ i, ‖x i ^ e i‖ ≤ 1 := by
@@ -113,8 +111,7 @@ theorem tendsto_coeff_of_tendstoLocallyUniformly_tsum
     intro x hx
     have hxK : x ∈ K := by
       change x ∈ Metric.closedBall 0 1
-      rw [Metric.mem_closedBall, dist_zero_right]
-      rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+      rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (by norm_num)]
       exact fun i => (hx i).le
     have hkx := hk x hxK
     have hsx := hs (s ∪ {m}) (Finset.subset_union_left) x hxK
@@ -218,8 +215,7 @@ private theorem exists_eval_bound_of_tendstoLocallyUniformly_tsum
   refine ⟨A + M + 1, fun k x hx => ?_⟩
   have hxD : x ∈ D := by
     change x ∈ Metric.closedBall 0 r
-    rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg hr.le]
-    exact hx
+    rwa [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg hr.le]
   have hmono : ∀ e : τ →₀ ℕ,
       ‖c e * ∏ i, x i ^ e i‖ ≤ u e := by
     intro e
@@ -251,8 +247,7 @@ private theorem exists_eval_bound_of_tendstoLocallyUniformly_tsum
                 (MvPolynomial.eval x (p k) -
                   ∑' e : τ →₀ ℕ, c e * ∏ i, x i ^ e i) =
               MvPolynomial.eval x (p k) := by abel_nf
-        rw [heq, norm_sub_rev] at hadd
-        exact hadd
+        rwa [heq, norm_sub_rev] at hadd
       _ ≤ M + 1 := add_le_add hlimit hclose.le
       _ ≤ A + M + 1 := by
         have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ =>
@@ -333,8 +328,7 @@ theorem tendstoLocallyUniformly_eval_coeffPoly
       · exact (hw i).le.trans (le_max_right r 1)
     have hcauchy := norm_coeff_mul_pow_le_of_forall_norm_eval_le
       (rightSlice z (p k)) (by norm_num : (0 : ℝ) < 1) hs α
-    rw [coeff_rightSlice, one_pow, mul_one] at hcauchy
-    exact hcauchy
+    rwa [coeff_rightSlice, one_pow, mul_one] at hcauchy
   obtain ⟨_, hlocal⟩ := tendstoLocallyUniformly_of_bounded_of_coeff_tendsto
     (fun k => coeffPoly α (p k)) (fun γ => (P α).coeff γ) hbound hcoef
   have heval : ∀ z : τ → ℂ,

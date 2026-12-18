@@ -32,8 +32,7 @@ namespace RealRooted
 private theorem mul_neg_of_signed_pos {a b : ℝ} {m n : ℕ}
     (ha : 0 < (-1 : ℝ) ^ m * a) (hb : 0 < (-1 : ℝ) ^ n * b)
     (hodd : Odd (m + n)) : a * b < 0 := by
-  have hpow : (-1 : ℝ) ^ m * (-1 : ℝ) ^ n = -1 := by
-    rw [← pow_add, hodd.neg_one_pow]
+  have hpow : (-1 : ℝ) ^ m * (-1 : ℝ) ^ n = -1 := by rw [← pow_add, hodd.neg_one_pow]
   nlinarith [mul_pos ha hb]
 
 /-- Choosing complete pairs gives at least as many subsets as choosing from the set of pairs. -/
@@ -175,8 +174,7 @@ theorem evenBinomPolyReal_add_natDegree_and_coeff_pos
     have hchooseR :
         (d.choose k : ℝ) ≤ ((2 * d).choose (2 * k) : ℝ) := by
       exact_mod_cast hchoose
-    have hchoosePosR : (0 : ℝ) < d.choose k := by
-      exact_mod_cast hchoosePos
+    have hchoosePosR : (0 : ℝ) < d.choose k := by exact_mod_cast hchoosePos
     have hmain :
         alpha * (d.choose k : ℝ) ≤ alpha * ((2 * d).choose (2 * k) : ℝ) :=
       mul_le_mul_of_nonneg_left hchooseR halpha.le
@@ -246,8 +244,7 @@ theorem isSimpleRealRooted_evenBinomPolyReal_add
     rw [leadingCoeff, hpdegree]
     exact hpcoeff d le_rfl
   have hp0 : p ≠ 0 := leadingCoeff_ne_zero.mp hplead.ne'
-  have hgridAnti : StrictAnti grid := by
-    simpa [grid] using neg_tan_sq_grid_strictAnti d hd
+  have hgridAnti : StrictAnti grid := by simpa [grid] using neg_tan_sq_grid_strictAnti d hd
   have hr : ∀ i j, i < j → r i < r j := by
     intro i j hij
     apply hgridAnti
@@ -408,8 +405,7 @@ theorem all_evenBinomPolyReal_add_isPFPolynomial_iff_le
       M ≤ alpha := by
   constructor
   · intro hall
-    have hdegree : (C (-M) : ℝ[X]).natDegree ≤ d := by
-      simp
+    have hdegree : (C (-M) : ℝ[X]).natDegree ≤ d := by simp
     have hcoeff : ∀ k ≤ d, |(C (-M) : ℝ[X]).coeff k| ≤ M * d.choose k := by
       intro k _
       rcases k with _ | k

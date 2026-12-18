@@ -46,8 +46,7 @@ theorem whitneyClearFirstAux_apply_of_le {N : ℕ}
             simp [s]
             lia
           lia
-        have his' : i ≠ (⟨N - (t + 1), by lia⟩ : Fin N).succ := by
-          simpa only [s] using his
+        have his' : i ≠ (⟨N - (t + 1), by lia⟩ : Fin N).succ := by simpa only [s] using his
         simp only [whitneyEliminateFirst, whitneyEliminateAt,
           Matrix.updateRow_apply, his', ite_false]
         exact ih htN.le i j (by lia)
@@ -69,8 +68,7 @@ theorem whitneyClearFirstAux_succ_apply_of_ne {N : ℕ}
       rw [his]
       simp [s]
       lia
-    have his' : i ≠ (⟨N - (t + 1), by lia⟩ : Fin N).succ := by
-      simpa only [s] using his
+    have his' : i ≠ (⟨N - (t + 1), by lia⟩ : Fin N).succ := by simpa only [s] using his
     simp only [whitneyEliminateFirst, whitneyEliminateAt,
       Matrix.updateRow_apply, his', ite_false]
 
@@ -130,13 +128,11 @@ theorem whitneyClearFirstAux_apply_succ {N : ℕ}
     rw [whitneyClearFirstAux, dite_eq_left htN]
     by_cases hzero : whitneyClearFirstAux A t s.succ 0 = 0
     · rw [ite_eq_left hzero]
-      rw [hs] at hzero
-      rw [htarget] at hzero
+      rw [hs, htarget] at hzero
       rw [htargetj]
       simp [hzero]
     · rw [ite_eq_right hzero]
-      have hs' : (⟨N - (t + 1), by lia⟩ : Fin N) = i := by
-        simpa only [s] using hs
+      have hs' : (⟨N - (t + 1), by lia⟩ : Fin N) = i := by simpa only [s] using hs
       simp only [whitneyEliminateFirst, whitneyEliminateAt,
         Matrix.updateRow_apply, hs', ite_eq_left]
       rw [htargetj, htarget, hpivot, hpivotj]
@@ -209,8 +205,7 @@ theorem det_principalSection_eq_one
     (hR : LowerTriangularMatrix.IsLowerUnitriangular R) (N : ℕ) :
     (principalSection R N).det = 1 := by
   have hlower : (principalSection R N).BlockTriangular OrderDual.toDual := by
-    intro i j hij
-    exact hR.lower hij
+    exact fun i j hij => hR.lower hij
   rw [Matrix.det_of_isLowerTriangular _ hlower]
   simp [principalSection, hR.diagonal]
 
@@ -230,8 +225,7 @@ theorem whitneyReduce_isTotallyNonneg
   have htrailing :=
     (Matrix.whitneyClearFirst_trailing
       (principalSection R (N + 2)) hsection hdet).1
-  rw [whitneyClearFirst_trailing_eq_principalSection_whitneyReduce] at htrailing
-  exact htrailing
+  rwa [whitneyClearFirst_trailing_eq_principalSection_whitneyReduce] at htrailing
 
 theorem whitneyReduce_isLowerUnitriangular
     {R : LowerTriangularMatrix ℝ}
@@ -266,10 +260,8 @@ theorem firstColumn_zero_succ
     simp [hunit.diagonal] at hn
   let rows : Fin 2 → ℕ := ![n, n + 1]
   let cols : Fin 2 → ℕ := ![0, n]
-  have hrows : StrictMono rows := by
-    simp [rows, Fin.strictMono_iff_lt_succ]
-  have hcols : StrictMono cols := by
-    simpa [cols, Fin.strictMono_iff_lt_succ] using hnpos
+  have hrows : StrictMono rows := by simp [rows, Fin.strictMono_iff_lt_succ]
+  have hcols : StrictMono cols := by simpa [cols, Fin.strictMono_iff_lt_succ] using hnpos
   have hminor := hR hrows hcols
   have hentry := hR.nonneg (n + 1) 0
   rw [Matrix.det_fin_two] at hminor
@@ -404,8 +396,7 @@ def resolutionOfTotallyNonneg
     exact ⟨LowerTriangularMatrix.rowPolynomial
       (whitneyIterate R k) (n - k), rfl⟩
   recurrence := by
-    intro n k hk
-    exact resolutionPolynomial_recurrence hunit hR hk
+    exact fun n k hk => resolutionPolynomial_recurrence hunit hR hk
 
 theorem isResolvable_of_isTotallyNonneg
     {R : LowerTriangularMatrix ℝ}

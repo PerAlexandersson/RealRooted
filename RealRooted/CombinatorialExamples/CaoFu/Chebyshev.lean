@@ -118,8 +118,7 @@ theorem traceDenominator_eval_sin_sq_mul_cos (n : ℕ) (x : ℝ) :
       mul_assoc, ih1, ih0]
     have htrig := Real.two_mul_cos_mul_cos ((2 * (n + 1 : ℕ) + 1 : ℝ) * x) (2 * x)
     rw [Real.cos_two_mul_eq_one_sub] at htrig
-    have hm : ((2 * (n + 1 : ℕ) + 1 : ℝ) * x) - 2 * x = (2 * (n : ℝ) + 1) * x := by
-      push_cast; ring
+    have hm : ((2 * (n + 1 : ℕ) + 1 : ℝ) * x) - 2 * x = (2 * (n : ℝ) + 1) * x := by push_cast; ring
     have hp : ((2 * (n + 1 : ℕ) + 1 : ℝ) * x) + 2 * x =
         (2 * (n + 2 : ℕ) + 1 : ℝ) * x := by push_cast; ring
     rw [hm, hp] at htrig

@@ -214,8 +214,7 @@ theorem exists_rootCountAbove_betaProductList_endpoints {β : ℝ} (hβ : 0 < β
     · intro p hp
       obtain ⟨d, _, rfl⟩ := List.mem_map.mp hp
       exact hX.pow d
-  have hL0 : L.eval 0 = 1 := by
-    simp [L, eval_betaProductList_zero, Function.comp_def]
+  have hL0 : L.eval 0 = 1 := by simp [L, eval_betaProductList_zero, Function.comp_def]
   have hLm : L.rootMultiplicity 0 = 0 :=
     rootMultiplicity_eq_zero (by simp only [IsRoot.def, hL0, one_ne_zero, not_false_eq_true])
   obtain ⟨t, ht, hb⟩ := exists_negative_root_upper_bound (U.roots + L.roots)
@@ -347,8 +346,7 @@ theorem abs_rootCountAbove_betaProductPow_sub_le {β : ℝ} (hβ : 0 < β) (hβ1
     subst p
     exact ⟨hh, hhpos⟩
   · simp only [List.map_replicate, hdeg]
-  · intro p hp
-    exact (List.eq_of_mem_replicate hp) ▸ le_rfl
+  · exact fun p hp => (List.eq_of_mem_replicate hp) ▸ le_rfl
 
 /-- For positive-degree kernels the empirical distribution functions of their `n`th diamond
 powers differ by at most `1 / n` at every threshold (issue #2368, formula (8)). -/

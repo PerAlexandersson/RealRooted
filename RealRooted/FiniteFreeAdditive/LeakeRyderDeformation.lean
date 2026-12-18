@@ -57,8 +57,7 @@ theorem continuous_coeff_pinching (h : ℝ[X]) (i : ℕ) :
   · intro j _
     exact continuousAt_coeff_mul (fun k _ => (hlin k).continuousAt)
       (fun k _ => (hlin k).continuousAt)
-  · intro j _
-    exact continuousAt_const
+  · exact fun j _ => continuousAt_const
 
 /-- Coefficients remain continuous after convolving a pinching deformation with
 a fixed polynomial. No degree or splitting hypothesis is needed. -/

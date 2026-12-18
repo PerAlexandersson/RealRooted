@@ -107,8 +107,7 @@ protected lemma IsStrictlySignRegular.transpose {M : Matrix ι κ R}
 protected lemma IsStrictlySignConsistentOrder.toSignConsistentOrder
     {M : Matrix ι κ R} {q : ℕ} (hM : M.IsStrictlySignConsistentOrder q) :
     M.IsSignConsistentOrder q := by
-  intro rows rows' cols cols' hrows hrows' hcols hcols'
-  exact (hM hrows hrows' hcols hcols').le
+  exact fun rows rows' cols cols' hrows hrows' hcols hcols' => (hM hrows hrows' hcols hcols').le
 
 protected lemma IsStrictlySignRegular.toSignRegular {M : Matrix ι κ R}
     (hM : M.IsStrictlySignRegular) : M.IsSignRegular :=

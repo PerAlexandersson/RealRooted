@@ -43,12 +43,10 @@ theorem exists_ball_analytic_square_root {D : ℂ → ℂ} {z₀ : ℂ}
     rw [sqrt_eq_exp hD0, ← exp_nat_mul]
     convert exp_log hD0 using 1
     ring_nf
-  have hd₀ : d₀ ≠ 0 := by
-    exact fun heq => hD0 (by simpa [heq] using hd₀sq.symm)
+  have hd₀ : d₀ ≠ 0 := fun heq => hD0 (by simpa [heq] using hd₀sq.symm)
   let d : ℂ → ℂ := fun z => d₀ * exp (log (D z / D z₀) / 2)
   refine ⟨ρ, hρ, d, ?_, ?_, ?_⟩
-  · intro z hz
-    exact analyticAt_const.mul (((han z hz).div_const).cexp')
+  · exact fun z hz => analyticAt_const.mul (((han z hz).div_const).cexp')
   · intro z hz
     have hlog : (2 : ℂ) * (log (D z / D z₀) / 2) =
         log (D z / D z₀) := by ring
@@ -156,8 +154,7 @@ private theorem chebyshev_grid_root (t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) :
     Nat.floor_le (by positivity)
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
   have hkn : k ≤ n := by
-    have hlt : ((⌊(n : ℝ) * t⌋₊ : ℕ) : ℝ) < n := by
-      nlinarith [mul_lt_mul_of_pos_left ht1 hnpos]
+    have hlt : ((⌊(n : ℝ) * t⌋₊ : ℕ) : ℝ) < n := by nlinarith [mul_lt_mul_of_pos_left ht1 hnpos]
     have hlt' : ⌊(n : ℝ) * t⌋₊ < n := by exact_mod_cast hlt
     dsimp [k]
     lia
@@ -258,8 +255,7 @@ theorem equimodular_quadratic_roots {A B d : ℂ} {t : ℝ}
     dsimp [w]
     field_simp [hd0]
   rw [hplus, hminus, norm_div, norm_div, norm_mul, norm_mul]
-  rw [show ‖w - 1‖ = ‖1 - w‖ by rw [norm_sub_rev]]
-  rw [hnorm]
+  rw [show ‖w - 1‖ = ‖1 - w‖ by rw [norm_sub_rev], hnorm]
 
 private theorem quadratic_q_eq_ratio_expr {A B d : ℂ}
     (hd : d ^ 2 = A ^ 2 + 4 * B)
@@ -322,8 +318,7 @@ theorem isLimitOfZeros_chebyshev_two_step {A B : ℂ → ℂ} {W : ℕ → ℂ �
   obtain ⟨ρ, hρ, hBball⟩ := Metric.mem_nhds_iff.mp hBnear
   let t : ℝ := Real.arccos (Real.sqrt q₀) / Real.pi
   have hsqrt0 : 0 < Real.sqrt q₀ := Real.sqrt_pos.2 hqpos
-  have hsqrt1 : Real.sqrt q₀ < 1 := by
-    nlinarith [Real.sq_sqrt hqpos.le]
+  have hsqrt1 : Real.sqrt q₀ < 1 := by nlinarith [Real.sq_sqrt hqpos.le]
   have hθ0 : 0 < Real.arccos (Real.sqrt q₀) :=
     Real.arccos_pos.mpr hsqrt1
   have hθπ : Real.arccos (Real.sqrt q₀) < Real.pi :=
@@ -373,9 +368,7 @@ theorem isLimitOfZeros_chebyshev_two_step {A B : ℂ → ℂ} {W : ℕ → ℂ �
   have hzρ : z ∈ ball z₀ ρ := ball_subset_ball hδρ hzδ
   have hBz : B z ≠ 0 := hBball hzρ
   obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (-B z) (by norm_num : 0 < 2)
-  have hu0 : u ≠ 0 := by
-    intro heq
-    exact hBz (by simpa [heq] using hu.symm)
+  have hu0 : u ≠ 0 := by exact fun heq => hBz (by simpa [heq] using hu.symm)
   let c : ℂ :=
     (Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) : ℂ)
   have hqparam : A z ^ 2 = -4 * B z * c ^ 2 := by
@@ -429,8 +422,7 @@ theorem isLimitOfZeros_two_step_of_roots {A B U V u v : ℂ → ℂ}
     Complex.isLimitOfZeros_two_terms hαu hαv hu hv hαu0 hαv0 hv0 heq hnconst
   exact Complex.isLimitOfZeros_of_eventually_zero_imp hρ htwo <|
     Eventually.of_forall fun n z hz hzero => by
-    rw [hform n z hz]
-    exact hzero
+    rwa [hform n z hz]
 
 /-- The order-two two-dominant theorem when interpolation coefficients may vanish at the
 equimodular point but are nonzero analytic germs. This is the coefficient-zero closure
@@ -497,8 +489,7 @@ theorem isLimitOfZeros_two_step_of_roots_closure {A B U V u v : ℂ → ℂ}
     simpa [α, β, Fintype.sum_bool, add_comm] using h
   exact Complex.isLimitOfZeros_of_eventually_zero_imp hρ htwo <|
     Eventually.of_forall fun n z hz hzero => by
-    rw [hform n z hz]
-    exact hzero
+    rwa [hform n z hz]
 
 /-- General initial data for an order-two recurrence, expressed through an analytic square-root
 branch of `A²+4B`. This applies Sokal's two-dominant theorem; *Combinatorics, Probability and
@@ -586,8 +577,7 @@ theorem chebyshev_two_step_natDegree_of_degree_lt {A B : ℝ[X]} {W : ℕ → �
           _ = B.natDegree + A.natDegree * n := by rw [hn]
           _ < 2 * A.natDegree + A.natDegree * n := Nat.add_lt_add_right hB _
           _ = A.natDegree * (n + 2) := by ring
-      have hright' : (B * W n).natDegree < (A * W (n + 1)).natDegree := by
-        rwa [hleft]
+      have hright' : (B * W n).natDegree < (A * W (n + 1)).natDegree := by rwa [hleft]
       rw [hrec, natDegree_add_eq_left_of_natDegree_lt hright', hleft]
 
 /-- Under strict degree dominance, every Chebyshev-data row is nonzero (hence in
@@ -657,10 +647,8 @@ theorem eventually_not_splits_chebyshev_two_step_of_ratio
   have hFrec (n : ℕ) (z : ℂ) :
       F (n + 2) z = Ac z * F (n + 1) z + Bc z * F n z := by
     simp [F, Ac, Bc, hrec]
-  have hAc : AnalyticAt ℂ Ac z₀ := by
-    exact analyticAt_id.aeval_polynomial A
-  have hBc : AnalyticAt ℂ Bc z₀ := by
-    exact analyticAt_id.aeval_polynomial B
+  have hAc : AnalyticAt ℂ Ac z₀ := analyticAt_id.aeval_polynomial A
+  have hBc : AnalyticAt ℂ Bc z₀ := analyticAt_id.aeval_polynomial B
   have hlim : Complex.IsLimitOfZeros F z₀ :=
     isLimitOfZeros_chebyshev_two_step hF0 hF1 hFrec hAc hBc hB0
       hqpos hqlt hq0 hnconst
@@ -686,15 +674,13 @@ theorem eventually_not_splits_of_mul_X_const_two_step {p s : ℝ} (hp : p ≠ 0)
     simp only [Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one,
       Complex.ofReal_im, Complex.I_re, zero_mul, add_zero]
     exact div_ne_zero (Real.sqrt_ne_zero'.mpr hs) hp
-  have hB0 : aeval z₀ (C s : ℝ[X]) ≠ 0 := by
-    simp [hs.ne']
+  have hB0 : aeval z₀ (C s : ℝ[X]) ≠ 0 := by simp [hs.ne']
   have hq0 : aeval z₀ (C p * X : ℝ[X]) ^ 2 /
       (-4 * aeval z₀ (C s : ℝ[X])) = ((1 / 4 : ℝ) : ℂ) := by
     simp only [map_mul, aeval_C, aeval_X]
     have hs0 : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
     have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp
-    have hsqrt : ((Real.sqrt s : ℝ) : ℂ) ^ 2 = (s : ℂ) := by
-      exact_mod_cast Real.sq_sqrt hs.le
+    have hsqrt : ((Real.sqrt s : ℝ) : ℂ) ^ 2 = (s : ℂ) := by exact_mod_cast Real.sq_sqrt hs.le
     have hquot : (((Real.sqrt s / p : ℝ) : ℂ) ^ 2) =
         (s : ℂ) / (p : ℂ) ^ 2 := by
       push_cast

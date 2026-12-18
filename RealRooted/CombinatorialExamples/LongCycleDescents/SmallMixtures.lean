@@ -193,10 +193,8 @@ private theorem four_simple (w : ℕ → ℝ) (hw : ∀ k ∈ Icc 1 4, 0 ≤ w k
   have b := hw 2 (by decide)
   have c := hw 3 (by decide)
   have e := hw 4 (by decide)
-  have pos : 0 < (mixture 4 w).eval (-2) := by
-    norm_num [four_mixture]; linarith
-  have neg : (mixture 4 w).eval (-(1/2:ℝ)) < 0 := by
-    norm_num [four_mixture]; linarith
+  have pos : 0 < (mixture 4 w).eval (-2) := by norm_num [four_mixture]; linarith
+  have neg : (mixture 4 w).eval (-(1/2:ℝ)) < 0 := by norm_num [four_mixture]; linarith
   have origin : 0 ≤ (mixture 4 w).eval 0 := by simpa [four_mixture] using a
   let lower : Fin 2 → ℝ := ![-2, -(1/2)]
   let upper : Fin 2 → ℝ := ![-(1/2), 0]
@@ -224,12 +222,9 @@ private theorem five_simple (w : ℕ → ℝ) (hw : ∀ k ∈ Icc 1 5, 0 ≤ w k
   have c := hw 3 (by decide)
   have e := hw 4 (by decide)
   have f := hw 5 (by decide)
-  have negL : (mixture 5 w).eval (-4) < 0 := by
-    norm_num [five_mixture]; linarith
-  have pos : 0 < (mixture 5 w).eval (-1) := by
-    norm_num [five_mixture]; linarith
-  have negR : (mixture 5 w).eval (-(1/4:ℝ)) < 0 := by
-    norm_num [five_mixture]; linarith
+  have negL : (mixture 5 w).eval (-4) < 0 := by norm_num [five_mixture]; linarith
+  have pos : 0 < (mixture 5 w).eval (-1) := by norm_num [five_mixture]; linarith
+  have negR : (mixture 5 w).eval (-(1/4:ℝ)) < 0 := by norm_num [five_mixture]; linarith
   have origin : 0 ≤ (mixture 5 w).eval 0 := by simpa [five_mixture] using a
   let lower : Fin 3 → ℝ := ![-4,-1,-(1/4)]
   let upper : Fin 3 → ℝ := ![-1,-(1/4),0]
@@ -270,9 +265,7 @@ private theorem exceptional_properties {p : ℝ[X]} {t : ℝ} (ht : t < 0)
   · intro x hx
     simp only [two_nsmul, Multiset.singleton_add, Multiset.add_cons, Multiset.mem_cons,
       Multiset.mem_singleton] at hx
-    rcases hx with h | h
-    · grind
-    · grind
+    rcases hx with h | h <;> grind
   · simp [two_nsmul, distinct, distinct.symm]
 
 private theorem four_exception (w : ℕ → ℝ) (hw : ∀ k ∈ Icc 1 4, 0 ≤ w k)
@@ -409,8 +402,7 @@ private theorem three_all_weights (w : ℕ → ℝ) (hw : ∀ k ∈ Icc 1 3, 0 �
   have neg : (mixture 3 w).eval (-1) < 0 := by
     norm_num [poly]
     linarith
-  have origin : 0 ≤ (mixture 3 w).eval 0 := by
-    simpa [poly] using hw 1 (by decide)
+  have origin : 0 ≤ (mixture 3 w).eval 0 := by simpa [poly] using hw 1 (by decide)
   apply simple_nonpositive_from_leading_window (fun _ : Fin 1 => -1)
     (fun _ => 0) (first := 0)
   · intro i; norm_num

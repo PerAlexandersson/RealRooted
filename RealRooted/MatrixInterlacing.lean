@@ -439,10 +439,8 @@ private lemma not_interl_bad_linear_quadratic_raw :
 private lemma not_interl_bad_quadratic_pair :
     ¬ Interl ((X + 1) * X : ℝ[X]) ((X + 1) * X + X) := by
   intro h
-  have hfactor : Interl (X * (X + 1) : ℝ[X]) (X * (X + 2)) := by
-    convert h using 1 <;> ring
-  have hreduced : Interl (X + 1 : ℝ[X]) (X + 2) := by
-    exact hfactor.of_mul_X_both
+  have hfactor : Interl (X * (X + 1) : ℝ[X]) (X * (X + 2)) := by convert h using 1 <;> ring
+  have hreduced : Interl (X + 1 : ℝ[X]) (X + 2) := hfactor.of_mul_X_both
   have hcross := affine_cross_of_interl
     (u := 1) (v := 1) (U := 1) (V := 2)
     zero_lt_one zero_lt_one (by
@@ -665,8 +663,7 @@ private theorem not_interl_of_bad_natDegrees
     {p q : ℝ[X]} (hp : p ≠ 0) (hq : q ≠ 0)
     (hbad : ¬(p.natDegree ≤ q.natDegree ∧ q.natDegree ≤ p.natDegree + 1)) :
     ¬ Interl p q := by
-  intro h
-  exact hbad (h.toStrictInterl_of_ne hp hq).natDegree_bounds
+  exact fun h => hbad (h.toStrictInterl_of_ne hp hq).natDegree_bounds
 
 private theorem not_interl_of_natDegree_gap
     {p q : ℝ[X]} (hp : p ≠ 0) (hq : q ≠ 0)
@@ -695,8 +692,7 @@ private theorem not_interl_X_X_cube :
     ¬ Interl (X : ℝ[X]) (X ^ 3) := by
   apply not_interl_of_natDegree_gap X_ne_zero (pow_ne_zero 3 X_ne_zero)
   right
-  have hdeg : (X ^ 3 : ℝ[X]).natDegree = 3 := by
-    norm_num [Polynomial.natDegree_pow]
+  have hdeg : (X ^ 3 : ℝ[X]).natDegree = 3 := by norm_num [Polynomial.natDegree_pow]
   rw [hdeg, Polynomial.natDegree_X]
   norm_num
 

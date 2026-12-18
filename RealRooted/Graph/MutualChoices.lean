@@ -94,8 +94,7 @@ private theorem mutualRequest_conflict (e f : G.edgeSet) (h : G.lineGraph.Adj e 
   refine ⟨v, some ⟨e, hv⟩, some ⟨f, hw⟩,
     (mutualRequest_eq_some G).mpr ⟨hv, rfl⟩,
     (mutualRequest_eq_some G).mpr ⟨hw, rfl⟩, ?_⟩
-  intro heq
-  exact hne (congrArg Subtype.val (Option.some.inj heq))
+  exact fun heq => hne (congrArg Subtype.val (Option.some.inj heq))
 
 /-- Mutual edges of a local choice configuration. -/
 def mutualEdges (f : ∀ v, Option (IncidentEdge G v)) : Finset G.edgeSet :=
@@ -107,8 +106,7 @@ theorem requestEvents_mutualRequest (f : ∀ v, Option (IncidentEdge G v)) :
   ext e
   simp only [requestEvents, mutualEdges, mem_filter, mem_univ, true_and]
   constructor
-  · intro h v hv
-    exact h v _ ((mutualRequest_eq_some G).mpr ⟨hv, rfl⟩)
+  · exact fun h v hv => h v _ ((mutualRequest_eq_some G).mpr ⟨hv, rfl⟩)
   · intro h v a ha
     obtain ⟨hv, rfl⟩ := (mutualRequest_eq_some G).mp ha
     exact h v hv

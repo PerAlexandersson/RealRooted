@@ -104,8 +104,7 @@ private lemma normalized_left_successor {a b c μ : ℝ} (hab : a ≤ b) (hac : 
       hp_split, hq_split, ?_⟩
     apply RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot hp.ne_zero hq.ne_zero
     intro x _ _
-    have hpdeg : k.natDegree = p.natDegree := by
-      simp [p, k, natDegree_mul, X_sub_C_ne_zero]
+    have hpdeg : k.natDegree = p.natDegree := by simp [p, k, natDegree_mul, X_sub_C_ne_zero]
     have hpbound :=
       (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
         hk_split hp_split hpdeg.symm x).mpr

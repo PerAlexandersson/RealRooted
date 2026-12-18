@@ -71,8 +71,7 @@ theorem sinkRequest_eq_some {v : V} {e : G.edgeSet} {d : EdgeDirection G e} :
     split at h
     · rename_i hex
       have hc := Classical.choose_spec hex
-      rw [Option.some.inj h] at hc
-      exact hc
+      rwa [Option.some.inj h] at hc
     · contradiction
   · rintro rfl
     exact sinkRequest_snd G d
@@ -223,9 +222,7 @@ theorem biasedSinkWeight_eq_prod_ite (law : OrientationLaw G) (v : V) :
   rw [← hsub]
   apply prod_subset (filter_subset _ _)
   intro u _ hu
-  have hnot : ¬ G.Adj u v := by
-    intro h
-    exact hu (mem_filter.mpr ⟨mem_univ _, h.symm⟩)
+  have hnot : ¬ G.Adj u v := by exact fun h => hu (mem_filter.mpr ⟨mem_univ _, h.symm⟩)
   exact dite_eq_right hnot
 
 /-- The actual sink-count PGF with optional independent vertex retention. -/

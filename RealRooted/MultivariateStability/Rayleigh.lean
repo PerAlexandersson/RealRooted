@@ -168,101 +168,34 @@ theorem mvRealStable_bivariate_coeff_iff (a b c d : ℝ) :
           MvPolynomial.C d * MvPolynomial.X 0 * MvPolynomial.X 1) ↔
       (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0 ∨ d ≠ 0) ∧
         0 ≤ b * c - a * d := by
-  let P : MvPolynomial (Fin 2) ℝ :=
-    MvPolynomial.C a +
-      MvPolynomial.C b * MvPolynomial.X 0 +
-      MvPolynomial.C c * MvPolynomial.X 1 +
-      MvPolynomial.C d * MvPolynomial.X 0 * MvPolynomial.X 1
-  have hcomplexify :
-      complexifyMv P =
-        bivariateMultiaffinePolynomial (a : ℂ) (b : ℂ) (c : ℂ)
-          (d : ℂ) := by
-    simp [P, complexifyMv, bivariateMultiaffinePolynomial]
+  simp only [MvRealStable, MvUpperHalfPlaneStable, MvStableIn, complexifyMv,
+    Set.mem_ofPred_eq, map_add, map_mul, MvPolynomial.map_C, MvPolynomial.map_X,
+    MvPolynomial.eval_C, MvPolynomial.eval_X, Complex.ofRealHom_eq_coe]
   constructor
-  · intro hstable
-    have hP : MvUpperHalfPlaneStable
-        (bivariateMultiaffinePolynomial (a : ℂ) (b : ℂ) (c : ℂ)
-          (d : ℂ)) := by
-      have hstableP : MvRealStable P := by simpa [P] using hstable
-      rw [← hcomplexify]
-      exact hstableP
-    constructor
-    · by_contra hcoeff
-      simp only [not_or, ne_eq, not_not] at hcoeff
-      rcases hcoeff with ⟨ha, hb, hc, hd⟩
-      apply hstable.ne_zero
-      simp [ha, hb, hc, hd]
-    · by_contra hdet
-      have hdetneg : b * c - a * d < 0 := lt_of_not_ge hdet
-      have hcd : c ≠ 0 ∨ d ≠ 0 := by
-        by_contra h
-        simp only [not_or, ne_eq, not_not] at h
-        rcases h with ⟨rfl, rfl⟩
-        simp at hdetneg
-      let z : ℂ := Complex.I
-      have hz : 0 < z.im := by simp [z]
-      have hden : (c : ℂ) + (d : ℂ) * z ≠ 0 :=
-        ofReal_add_mul_ne_zero_of_im_pos c d z hcd hz
-      let w : ℂ :=
-        -(((a : ℂ) + (b : ℂ) * z) /
-          ((c : ℂ) + (d : ℂ) * z))
-      have hw : 0 < w.im := by
-        dsimp only [w]
-        rw [Complex.neg_im, im_bivariateQuotient_ofReal]
-        have hnorm : 0 < Complex.normSq ((c : ℂ) + (d : ℂ) * z) :=
-          Complex.normSq_pos.mpr hden
-        exact neg_pos.mpr (div_neg_of_neg_of_pos
-          (mul_neg_of_neg_of_pos hdetneg hz) hnorm)
-      have hzero :
-          (a : ℂ) + (b : ℂ) * z + (c : ℂ) * w +
-              (d : ℂ) * z * w = 0 :=
-        (bivariate_eq_zero_iff (a : ℂ) (b : ℂ) (c : ℂ)
-          (d : ℂ) z w hden).2 rfl
-      have hne := hP ![z, w] (by
-        intro i
-        fin_cases i
-        · exact hz
-        · exact hw)
-      rw [eval_bivariateMultiaffinePolynomial] at hne
-      exact hne hzero
-  · rintro ⟨hcoeff, hdet⟩
-    change MvRealStable P
-    unfold MvRealStable
-    rw [hcomplexify]
-    intro z hz
-    have hz0 : 0 < (z 0).im := hz 0
-    have hz1 : 0 < (z 1).im := hz 1
-    rw [eval_bivariateMultiaffinePolynomial]
-    by_cases hcd0 : c = 0 ∧ d = 0
-    · rcases hcd0 with ⟨rfl, rfl⟩
-      simp only [Complex.ofReal_zero, zero_mul, add_zero]
-      by_cases hb : b = 0
-      · have ha : a ≠ 0 := by simpa [hb] using hcoeff
-        simpa [hb, Complex.ofReal_ne_zero]
-      · intro hzero
-        have him := congrArg Complex.im hzero
-        simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-          Complex.ofReal_im, zero_mul, zero_add, Complex.zero_im] at him
-        have hmul : b * (z 0).im = 0 := by linarith
-        rcases mul_eq_zero.mp hmul with hb0 | hz0'
-        · exact hb hb0
-        · exact (ne_of_gt hz0) hz0'
-    · have hcd : c ≠ 0 ∨ d ≠ 0 := not_and_or.mp hcd0
-      have hden : (c : ℂ) + (d : ℂ) * z 0 ≠ 0 :=
-        ofReal_add_mul_ne_zero_of_im_pos c d (z 0) hcd hz0
-      intro hzero
-      have hroot := (bivariate_eq_zero_iff
-        (a : ℂ) (b : ℂ) (c : ℂ) (d : ℂ) (z 0) (z 1) hden).1
-          hzero
-      have hquot : 0 ≤
-          (((a : ℂ) + (b : ℂ) * z 0) /
-            ((c : ℂ) + (d : ℂ) * z 0)).im := by
-        rw [im_bivariateQuotient_ofReal]
-        exact div_nonneg (mul_nonneg hdet (le_of_lt hz0))
-          (Complex.normSq_nonneg _)
-      have him := congrArg Complex.im hroot
-      rw [Complex.neg_im] at him
-      linarith
+  · intro h
+    refine ⟨?_, not_lt.1 fun hdet ↦ ?_⟩
+    · by_contra! h0
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := h0
+      exact h ![Complex.I, Complex.I] (Fin.forall_fin_two.2 ⟨by simp, by simp⟩) (by simp)
+    have hcd : c ≠ 0 ∨ d ≠ 0 := by
+      by_contra! h0
+      simp [h0.1, h0.2] at hdet
+    have hden := ofReal_add_mul_ne_zero_of_im_pos c d Complex.I hcd (by simp)
+    have hw : 0 < (-((a + b * Complex.I) / (c + d * Complex.I) : ℂ)).im := by
+      rw [Complex.neg_im, im_bivariateQuotient_ofReal]
+      exact neg_pos.2 (div_neg_of_neg_of_pos (by simpa using hdet) (Complex.normSq_pos.2 hden))
+    exact h ![Complex.I, -((a + b * Complex.I) / (c + d * Complex.I))]
+      (Fin.forall_fin_two.2 ⟨by simp, hw⟩) ((bivariate_eq_zero_iff _ _ _ _ _ _ hden).2 rfl)
+  · rintro ⟨hcoeff, hdet⟩ z hz h0
+    by_cases hcd : c = 0 ∧ d = 0
+    · obtain ⟨rfl, rfl⟩ := hcd
+      obtain rfl : b = 0 := by simpa [(hz 0).ne'] using congrArg Complex.im h0
+      simp_all
+    have hden := ofReal_add_mul_ne_zero_of_im_pos c d (z 0) (not_and_or.1 hcd) (hz 0)
+    have him := congrArg Complex.im ((bivariate_eq_zero_iff _ _ _ _ _ _ hden).1 h0)
+    rw [Complex.neg_im, im_bivariateQuotient_ofReal] at him
+    linarith [hz 1, div_nonneg (mul_nonneg hdet (hz 0).le)
+      (Complex.normSq_nonneg ((c : ℂ) + d * z 0))]
 
 /-- Bivariate real stability is equivalent to nontriviality together with
 the Rayleigh property. -/

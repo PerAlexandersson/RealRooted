@@ -88,8 +88,7 @@ theorem summand_even_factorial {m i j k : ℕ} (hijk : i + j + k = m) :
         ((k.factorial : ℝ) * (i.factorial : ℝ) ^ 2 * ((2 * j).factorial : ℝ)) := by
   have hsub : m - i - j = k := by lia
   have htop : m + (i + j) = 2 * m - k := by lia
-  have hparameter : (m : ℝ) + 1 + (1 / 2 : ℝ) - 1 + 1 / 2 = (m : ℝ) + 1 := by
-    ring
+  have hparameter : (m : ℝ) + 1 + (1 / 2 : ℝ) - 1 + 1 / 2 = (m : ℝ) + 1 := by ring
   have hbase : (m.factorial : ℝ) * risingFactorial ((m : ℝ) + 1) (i + j) =
       ((m + (i + j)).factorial : ℝ) := by
     simpa [risingFactorial] using factorial_mul_ascPochhammer ℝ m (i + j)
@@ -118,8 +117,7 @@ theorem summand_odd_factorial {m i j k : ℕ} (hijk : i + j + k = m) :
           ((2 * j + 1).factorial : ℝ)) := by
   have hsub : m - i - j = k := by lia
   have htop : m + 1 + (i + j) = 2 * m + 1 - k := by lia
-  have hparameter : (m : ℝ) + 1 + (3 / 2 : ℝ) - 1 + 1 / 2 = (m : ℝ) + 2 := by
-    ring
+  have hparameter : (m : ℝ) + 1 + (3 / 2 : ℝ) - 1 + 1 / 2 = (m : ℝ) + 2 := by ring
   have hbase : ((m + 1).factorial : ℝ) * risingFactorial ((m : ℝ) + 2) (i + j) =
       ((m + 1 + (i + j)).factorial : ℝ) := by
     have harg : (m : ℝ) + 2 = ((m + 1 : ℕ) : ℝ) + 1 := by
@@ -168,8 +166,7 @@ private theorem even_summand_factorization {m k i j : ℕ} (hk : k ≤ m)
   have hijk : i + j + k = m := by lia
   have hkn : k ≤ 2 * m - k := by lia
   have hsub : 2 * m - k - k = 2 * (m - k) := by lia
-  have hden : (i.factorial : ℝ) ^ 2 * ((2 * j).factorial : ℝ) ≠ 0 := by
-    positivity
+  have hden : (i.factorial : ℝ) ^ 2 * ((2 * j).factorial : ℝ) ≠ 0 := by positivity
   rw [summand_even_factorial hijk]
   calc
     ((2 * m - k).factorial : ℝ) /
@@ -196,8 +193,7 @@ private theorem odd_summand_factorization {m k i j : ℕ} (hk : k ≤ m)
   have hijk : i + j + k = m := by lia
   have hkn : k ≤ 2 * m + 1 - k := by lia
   have hsub : 2 * m + 1 - k - k = 2 * (m - k) + 1 := by lia
-  have hden : (i.factorial : ℝ) ^ 2 * ((2 * j + 1).factorial : ℝ) ≠ 0 := by
-    positivity
+  have hden : (i.factorial : ℝ) ^ 2 * ((2 * j + 1).factorial : ℝ) ≠ 0 := by positivity
   rw [summand_odd_factorial hijk]
   calc
     ((2 * m + 1 - k).factorial : ℝ) /
@@ -234,8 +230,7 @@ theorem coeff_polynomial_even_centralTrinomial (m k : ℕ) :
             (((2 * (m - k)).factorial : ℝ) /
               ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2).factorial : ℝ))) := by
         refine sum_congr rfl ?_
-        intro ij hij
-        exact even_summand_factorization hk (mem_antidiagonal.mp hij)
+        exact fun ij hij => even_summand_factorization hk (mem_antidiagonal.mp hij)
       _ = (2 * m - k).choose k *
           ∑ ij ∈ antidiagonal (m - k), ((2 * (m - k)).factorial : ℝ) /
             ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2).factorial : ℝ)) := by
@@ -261,8 +256,7 @@ theorem coeff_polynomial_odd_centralTrinomial (m k : ℕ) :
             (((2 * (m - k) + 1).factorial : ℝ) /
               ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2 + 1).factorial : ℝ))) := by
         refine sum_congr rfl ?_
-        intro ij hij
-        exact odd_summand_factorization hk (mem_antidiagonal.mp hij)
+        exact fun ij hij => odd_summand_factorization hk (mem_antidiagonal.mp hij)
       _ = (2 * m + 1 - k).choose k *
           ∑ ij ∈ antidiagonal (m - k), ((2 * (m - k) + 1).factorial : ℝ) /
             ((ij.1.factorial : ℝ) ^ 2 * ((2 * ij.2 + 1).factorial : ℝ)) := by

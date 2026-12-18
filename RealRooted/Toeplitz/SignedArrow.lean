@@ -148,14 +148,12 @@ private lemma row_monic_lower_degree (D : Matrix ι ι ℝ) (v : ι → ℝ) (n 
     have htail : (∑ i, C (v i) *
         chebMatrix (D.map C) (fun j => C (v j)) X (n + 1) (some i) none).natDegree ≤ n := by
       apply Polynomial.natDegree_sum_le_of_forall_le
-      intro i _
-      exact (Polynomial.natDegree_C_mul_le _ _).trans (by simpa using ih'.2 i)
+      exact fun i _ => (Polynomial.natDegree_C_mul_le _ _).trans (by simpa using ih'.2 i)
     constructor
     · change (chebMatrix (D.map C) (fun j => C (v j)) X (n + 2) none none).IsMonicOfDegree _
       rw [matrix_column_step]
       have hm := (Polynomial.isMonicOfDegree_X ℝ).mul ih'.1
-      have hm' : (X * row D v (n + 1)).IsMonicOfDegree (n + 2) := by
-        convert hm using 1; lia
+      have hm' : (X * row D v (n + 1)).IsMonicOfDegree (n + 2) := by convert hm using 1; lia
       exact (hm'.add_right (by lia)).sub (by
         change (row D v n).natDegree < n + 2
         rw [ih.1.natDegree_eq]
@@ -269,10 +267,8 @@ private lemma corner_energy (D : Matrix ι ι ℝ) (hD : D.IsHermitian)
     chebMatrix_first_row D hD v x, hx, mul_zero, zero_mul, zero_add,
     Matrix.mul_apply, Fintype.sum_option, arrow, Finset.sum_neg_distrib,
     neg_mul, mul_neg, Matrix.one_apply_eq] at ht
-  have hcross : (∑ j, (∑ i, b i * D i j) * c j) = b ⬝ᵥ D *ᵥ c := by
-    exact (dotProduct_mulVec b D c).symm
-  have hprod : (∑ i, b i * v i) = p + q := by
-    simpa only [mul_comm, sub_eq_iff_eq_add] using hs.symm
+  have hcross : (∑ j, (∑ i, b i * D i j) * c j) = b ⬝ᵥ D *ᵥ c := (dotProduct_mulVec b D c).symm
+  have hprod : (∑ i, b i * v i) = p + q := by simpa only [mul_comm, sub_eq_iff_eq_add] using hs.symm
   change -(b ⬝ᵥ b) + (q * q + -(c ⬝ᵥ c)) -
     -(-((∑ i, b i * v i) * q) + ∑ j, (∑ i, b i * D i j) * c j) = 1 at ht
   rw [hprod, hcross] at ht

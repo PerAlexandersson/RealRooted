@@ -127,7 +127,6 @@ theorem exists_ball_banded_roots_powerSubstitution {N r : ℕ} (Q : ℂ[X])
       (hzf (0, u) ⟨mem_ball_self zero_lt_one, hu⟩)
     dsimp only [F, p] at heq
     simpa only [← mul_assoc, ← map_mul, mul_inv_cancel₀ ha, map_one, one_mul] using heq
-  · intro u hu hun
-    exact hzj (0, u) ⟨mem_ball_self zero_lt_one, hu, hun⟩
+  · exact fun u hu hun => hzj (0, u) ⟨mem_ball_self zero_lt_one, hu, hun⟩
 
 end RealRooted.Toeplitz

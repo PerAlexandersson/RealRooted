@@ -107,12 +107,9 @@ private lemma isPFPolynomial_jensenPolynomial_truncatedOneStep
           (C (1 - Real.sqrt a) * X + 1) *
             (C (1 + Real.sqrt a) * X + 1) := by
       have hsqrt_sq : (Real.sqrt a) ^ 2 = a := Real.sq_sqrt ha
-      have hCa : C a = C (Real.sqrt a) ^ 2 := by
-        rw [← map_pow, hsqrt_sq]
-      have hCsub : C (1 - Real.sqrt a) = 1 - C (Real.sqrt a) := by
-        rw [map_sub, map_one]
-      have hCadd : C (1 + Real.sqrt a) = 1 + C (Real.sqrt a) := by
-        rw [map_add, map_one]
+      have hCa : C a = C (Real.sqrt a) ^ 2 := by rw [← map_pow, hsqrt_sq]
+      have hCsub : C (1 - Real.sqrt a) = 1 - C (Real.sqrt a) := by rw [map_sub, map_one]
+      have hCadd : C (1 + Real.sqrt a) = 1 + C (Real.sqrt a) := by rw [map_add, map_one]
       rw [hCa, hCsub, hCadd]
       ring_nf
     rw [jensenPolynomial_truncatedOneStep_eq_factor (by lia), hfactor]

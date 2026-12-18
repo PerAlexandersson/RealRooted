@@ -27,8 +27,7 @@ private theorem natDegree_contract_two_of_coeff_ne_zero {p : ℝ[X]} {n : ℕ}
     (Polynomial.contract 2 p).natDegree = n := by
   apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
   · exact natDegree_contract_two_le_of_natDegree_le hdegree
-  · rw [Polynomial.coeff_contract (by decide), Nat.mul_comm n 2]
-    exact hcoeff
+  · rwa [Polynomial.coeff_contract (by decide), Nat.mul_comm n 2]
 
 private theorem natDegree_contract_two_divX_of_coeff_ne_zero
     {p : ℝ[X]} {n : ℕ} (hdegree : p.natDegree ≤ 2 * n + 2)
@@ -45,8 +44,7 @@ private theorem hasPosLeadingCoeff_contract_two {p : ℝ[X]} {n : ℕ}
     (hcoeff : 0 < p.coeff (2 * n)) :
     HasPosLeadingCoeff (Polynomial.contract 2 p) := by
   unfold HasPosLeadingCoeff Polynomial.leadingCoeff
-  rw [hdegree, Polynomial.coeff_contract (by decide), Nat.mul_comm n 2]
-  exact hcoeff
+  rwa [hdegree, Polynomial.coeff_contract (by decide), Nat.mul_comm n 2]
 
 private theorem hasPosLeadingCoeff_contract_two_divX {p : ℝ[X]} {n : ℕ}
     (hdegree : (Polynomial.contract 2 p.divX).natDegree = n)
@@ -81,8 +79,7 @@ theorem IsStrictlyHurwitzStable.canonicalParityData {p : ℝ[X]}
         have hnextIndex : p.natDegree - 1 = 2 * k + 1 := by
           rw [hk]
           lia
-        have hnextTop : 0 < p.coeff (2 * k + 1) := by
-          rwa [hnextIndex] at hnext
+        have hnextTop : 0 < p.coeff (2 * k + 1) := by rwa [hnextIndex] at hnext
         have hevenDegree : (Polynomial.contract 2 p).natDegree = k + 1 :=
           natDegree_contract_two_of_coeff_ne_zero (by lia) htop.ne'
         have hoddDegree :
@@ -94,8 +91,7 @@ theorem IsStrictlyHurwitzStable.canonicalParityData {p : ℝ[X]}
             Or.inl (by rw [hevenDegree, hoddDegree])⟩
   · have htop : 0 < p.coeff (2 * k + 1) := by
       simpa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hk] using hlead
-    have hnextTop : 0 < p.coeff (2 * k) := by
-      simpa [hk] using hnext
+    have hnextTop : 0 < p.coeff (2 * k) := by simpa [hk] using hnext
     have hevenDegree : (Polynomial.contract 2 p).natDegree = k :=
       natDegree_contract_two_of_coeff_ne_zero (by lia) hnextTop.ne'
     have hoddDegree : (Polynomial.contract 2 p.divX).natDegree = k :=
@@ -126,8 +122,7 @@ theorem hurwitz_isTotallyNonneg_of_strictlyStable {p : ℝ[X]}
     have hstable : IsStrictlyHurwitzStable
         (oddEvenPolynomial (Polynomial.contract 2 p.divX)
           (Polynomial.contract 2 p)) := by
-      rw [hreconstruct]
-      exact h
+      rwa [hreconstruct]
     rw [← hreconstruct]
     exact hurwitz_oddEvenPolynomial_isTotallyNonneg_of_strictlyStable
       hstable hodd heven hshape

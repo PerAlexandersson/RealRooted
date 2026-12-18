@@ -82,8 +82,7 @@ theorem endpointStep_natDegree_eq_and_leadingCoeff_pos {c a b : ℝ} {p : ℝ[X]
   have hdeg := natDegree_eq_of_le_of_coeff_ne_zero
     (endpointStep_degree_le c a b p) hcoeff.ne'
   refine ⟨hdeg, ?_⟩
-  rw [HasPosLeadingCoeff, leadingCoeff, hdeg]
-  exact hcoeff
+  rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
 
 /-- Evaluation of the endpoint step at zero. -/
 @[simp] theorem endpointStep_eval_zero (c a b : ℝ) (p : ℝ[X]) :
@@ -224,8 +223,7 @@ theorem endpointStep_rootMultiplicity {c a b : ℝ} {p : ℝ[X]}
     dsimp [H]
     exact endpointCofactor_eval c a b q m
   split_ifs with heq
-  · have hHroot : H.IsRoot (-c) := by
-      rw [Polynomial.IsRoot.def, hHeval, heq, sub_self, zero_mul]
+  · have hHroot : H.IsRoot (-c) := by rw [Polynomial.IsRoot.def, hHeval, heq, sub_self, zero_mul]
     have hpos : 0 < H.rootMultiplicity (-c) := (rootMultiplicity_pos hH).2 hHroot
     lia
   · have hscalar : b - c * (a + m) ≠ 0 := sub_ne_zero.mpr heq
@@ -241,105 +239,42 @@ theorem endpointStep_roots_ge_neg_iff {c a b : ℝ} {p : ℝ[X]}
     (hroots : ∀ r ∈ p.roots, -c ≤ r ∧ r < 0) :
     (∀ r ∈ (endpointStep c a b p).roots, -c ≤ r) ↔
       b ≤ c * (a + p.rootMultiplicity (-c)) := by
-  let m := p.rootMultiplicity (-c)
-  let q := p /ₘ (X + C c) ^ m
-  let H := ((C a + C (m : ℝ)) * X + C b) * q +
-    X * (X + C c) * q.derivative
-  have hfactor : (X + C c) ^ m * q = p := by
-    dsimp [q, m]
+  obtain ⟨q, hfactor, hqeval⟩ : ∃ q : ℝ[X],
+      (X + C c) ^ p.rootMultiplicity (-c) * q = p ∧ q.eval (-c) ≠ 0 := by
     rw [endpointFactor_eq]
-    exact p.pow_mul_divByMonic_rootMultiplicity_eq (-c)
-  have hqeval : q.eval (-c) ≠ 0 := by
-    dsimp [q, m]
-    rw [endpointFactor_eq]
-    exact eval_divByMonic_pow_rootMultiplicity_ne_zero (-c) hp.ne_zero
-  have hq : q ≠ 0 := fun hq => hqeval (by rw [hq, eval_zero])
-  have hlinear : (X + C c : ℝ[X]) ≠ 0 := by
-    rw [endpointFactor_eq]
-    exact X_sub_C_ne_zero (-c)
-  have hFfactor : endpointStep c a b p = (X + C c) ^ m * H := by
-    dsimp [H]
-    exact endpointStep_factorization c a b p q m hfactor
-  have hFpos :=
-    (endpointStep_natDegree_eq_and_leadingCoeff_pos (c := c) (b := b) ha hp).2
-  have hH : H ≠ 0 := by
-    intro hzero
-    apply hFpos.ne_zero
-    rw [hFfactor, hzero, mul_zero]
-  have hqrr : q ≠ 0 ∧ q.Splits :=
-    isRealRooted_of_dvd hp.ne_zero hs hq
-      ⟨(X + C c) ^ m, by rw [mul_comm, hfactor]⟩
-  have hqpos : HasPosLeadingCoeff q := by
-    apply hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := -c) (m := m)
-    rw [← endpointFactor_eq, hfactor]
-    exact hp
-  have hHpos : HasPosLeadingCoeff H := by
-    apply hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := -c) (m := m)
-    rw [← endpointFactor_eq, ← hFfactor]
-    exact hFpos
-  have hcommon : StrictInterl ((X - C (-c)) ^ m * q) ((X - C (-c)) ^ m * H) := by
-    rw [← endpointFactor_eq, hfactor, ← hFfactor]
-    exact endpointStep_strictInterl (b := b) ha hp hs hroots
-  have hqH : StrictInterl q H :=
-    strictInterl_of_strictInterl_mul_pow_X_sub_C_both (-c) m hcommon
-  have hqdeg_factor : m + q.natDegree = p.natDegree := by
-    calc
-      m + q.natDegree = ((X + C c) ^ m).natDegree + q.natDegree := by
-        rw [endpointFactor_eq, (monic_X_sub_C (-c)).natDegree_pow, natDegree_X_sub_C]
-        simp
-      _ = ((X + C c) ^ m * q).natDegree :=
-        (natDegree_mul (pow_ne_zero _ hlinear) hq).symm
-      _ = p.natDegree := congrArg natDegree hfactor
-  have hHdeg_factor : m + H.natDegree = (endpointStep c a b p).natDegree := by
-    calc
-      m + H.natDegree = ((X + C c) ^ m).natDegree + H.natDegree := by
-        rw [endpointFactor_eq, (monic_X_sub_C (-c)).natDegree_pow, natDegree_X_sub_C]
-        simp
-      _ = ((X + C c) ^ m * H).natDegree :=
-        (natDegree_mul (pow_ne_zero _ hlinear) hH).symm
-      _ = (endpointStep c a b p).natDegree := congrArg natDegree hFfactor.symm
+    exact ⟨_, p.pow_mul_divByMonic_rootMultiplicity_eq (-c),
+      eval_divByMonic_pow_rootMultiplicity_ne_zero (-c) hp.ne_zero⟩
+  generalize p.rootMultiplicity (-c) = m at hfactor ⊢
+  have hq : q ≠ 0 := by
+    rintro rfl
+    simp at hqeval
+  have hqroots := roots_gt_of_endpoint_factor hq hfactor hqeval fun r hr ↦ (hroots r hr).1
+  have hFfactor := endpointStep_factorization c a b p q m hfactor
+  have hHeval := endpointCofactor_eval c a b q m
+  set H := ((C a + C (m : ℝ)) * X + C b) * q + X * (X + C c) * q.derivative
+  obtain ⟨hFdeg, hFpos⟩ := endpointStep_natDegree_eq_and_leadingCoeff_pos (c := c) (b := b) ha hp
+  have hqH := endpointStep_strictInterl (b := b) ha hp hs hroots
+  rw [endpointFactor_eq] at hfactor hFfactor
+  rw [hFfactor] at hqH hFpos hFdeg
+  rw [← hfactor] at hqH
+  replace hqH := strictInterl_of_strictInterl_mul_pow_X_sub_C_both (-c) m hqH
+  have hH : H ≠ 0 := right_ne_zero_of_mul hFpos.ne_zero
+  have hd {r : ℝ[X]} (hr : r ≠ 0) : ((X - C (-c)) ^ m * r).natDegree = m + r.natDegree := by
+    rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero _)) hr, natDegree_pow, natDegree_X_sub_C,
+      mul_one]
   have hHdeg : H.natDegree = q.natDegree + 1 := by
-    have hFdeg :=
-      (endpointStep_natDegree_eq_and_leadingCoeff_pos (c := c) (b := b) ha hp).1
+    have h1 := hd hq
+    rw [hfactor] at h1
+    rw [hd hH] at hFdeg
     lia
-  have hinter : Interlaces q H := hqH.toInterlaces hHdeg.symm
-  have hqroots : ∀ r ∈ q.roots, -c < r :=
-    roots_gt_of_endpoint_factor hq hfactor hqeval fun r hr => (hroots r hr).1
-  have hqsign : 0 < (-1 : ℝ) ^ q.natDegree * q.eval (-c) :=
-    signed_eval_pos_at_endpoint hqrr.2 hqpos hqroots
-  have hHeval : H.eval (-c) = (b - c * (a + m)) * q.eval (-c) := by
-    dsimp [H]
-    exact endpointCofactor_eval c a b q m
-  have hsigned : (-1 : ℝ) ^ H.natDegree * H.eval (-c) =
-      (c * (a + m) - b) * ((-1 : ℝ) ^ q.natDegree * q.eval (-c)) := by
-    rw [hHdeg, pow_succ, hHeval]
-    ring
-  have hHroots : (∀ r ∈ H.roots, -c ≤ r) ↔ b ≤ c * (a + m) := by
-    rw [roots_ge_iff_neg_one_pow_mul_eval_nonneg_of_interlaces hinter hHpos hqroots,
-      hsigned]
-    constructor <;> intro h
-    · nlinarith
-    · exact mul_nonneg (sub_nonneg.mpr h) hqsign.le
-  have hprod : (X + C c) ^ m * H ≠ 0 := mul_ne_zero (pow_ne_zero _ hlinear) hH
-  have htransfer : (∀ r ∈ (endpointStep c a b p).roots, -c ≤ r) ↔
-      ∀ r ∈ H.roots, -c ≤ r := by
-    constructor
-    · intro h r hr
-      apply h r
-      rw [hFfactor, roots_mul hprod, Multiset.mem_add]
-      exact Or.inr hr
-    · intro h r hr
-      rw [hFfactor, roots_mul hprod, Multiset.mem_add] at hr
-      rcases hr with hr | hr
-      · rw [endpointFactor_eq] at hr
-        have hre : r = -c := by
-          have hm : m ≠ 0 ∧ r = -c := by
-            simpa only [roots_pow, roots_X_sub_C, Multiset.mem_nsmul,
-              Multiset.mem_singleton] using hr
-          exact hm.2
-        rw [hre]
-      · exact h r hr
-  rw [htransfer, hHroots]
+  have hqsign := signed_eval_pos_at_endpoint (hs.of_dvd hp.ne_zero (Dvd.intro_left _ hfactor))
+    (hasPosLeadingCoeff_of_pow_X_sub_C_mul (r := -c) (m := m) (by rwa [hfactor])) hqroots
+  have hT : (∀ r ∈ (endpointStep c a b p).roots, -c ≤ r) ↔ ∀ r ∈ H.roots, -c ≤ r := by
+    rw [hFfactor, roots_mul hFpos.ne_zero, roots_pow, roots_X_sub_C]
+    simp [or_imp, forall_and]
+  rw [hT, roots_ge_iff_neg_one_pow_mul_eval_nonneg_of_interlaces (hqH.toInterlaces hHdeg.symm)
+    (hasPosLeadingCoeff_of_pow_X_sub_C_mul hFpos) hqroots, hHdeg, pow_succ, hHeval]
+  constructor <;> intro h <;> nlinarith
 
 /-- Complete interval criterion: all roots of the endpoint step lie in
 `[-c,0)` exactly up to the affine multiplicity threshold. -/
@@ -351,8 +286,7 @@ theorem endpointStep_roots_mem_Ico_iff {c a b : ℝ} {p : ℝ[X]}
   rw [← endpointStep_roots_ge_neg_iff ha hp hs hroots]
   constructor
   · exact fun h r hr => (h r hr).1
-  · intro hlo r hr
-    exact ⟨hlo r hr, endpointStep_roots_lt_zero ha hb hp hs hroots r hr⟩
+  · exact fun hlo r hr => ⟨hlo r hr, endpointStep_roots_lt_zero ha hb hp hs hroots r hr⟩
 
 /-- One normalized sequence step, including proper position, the interval
 criterion, and the exact endpoint-multiplicity update. -/
@@ -473,8 +407,7 @@ theorem affineEndpointMultiplicity_threshold (L r n : ℕ) (hL : 0 < L) :
   by_cases hrn : r ≤ n
   · have hceil : n - r ≤ L * affineEndpointMultiplicity L r n := by
       exact (ceilDiv_le_iff_le_mul hL).mp le_rfl
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := by
-      exact Nat.cast_sub hrn
+    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
     rw [div_sub_div_same, ← hcast, div_le_iff₀ (by positivity)]
     exact_mod_cast (show n - r ≤ affineEndpointMultiplicity L r n * L by
       simpa [mul_comm] using hceil)
@@ -503,8 +436,7 @@ private lemma affineEndpointMultiplicity_eq_iff (L r n : ℕ) (hL : 0 < L) :
     have heq' : (n : ℝ) - r = (L : ℝ) * affineEndpointMultiplicity L r n := by
       apply (div_eq_iff hne).mp at heq
       nlinarith
-    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := by
-      exact Nat.cast_sub hrn
+    have hcast : ((n - r : ℕ) : ℝ) = (n : ℝ) - r := Nat.cast_sub hrn
     rw [← hcast] at heq'
     exact_mod_cast heq'
   · rintro ⟨hrn, heq⟩
@@ -599,9 +531,7 @@ theorem affineEndpointSequence {P : ℕ → ℝ[X]} {c a : ℝ} {rho : ℕ → �
                 c * (a + affineEndpointMultiplicity L r n) ↔
               (n : ℝ) / L - (r : ℝ) / L =
                 affineEndpointMultiplicity L r n := by
-          constructor <;> intro h
-          · nlinarith
-          · nlinarith
+          constructor <;> intro h <;> nlinarith
         simp only [heq] at hmult
         refine ⟨hstep.1, hstep.2.1, hstep.2.2.2.1.mpr hthreshold, ?_⟩
         exact hmult.trans (affineEndpointMultiplicity_succ L r n hL).symm
@@ -624,23 +554,19 @@ theorem affineEndpointMultiplicity_eq_card_filter (L r n : ℕ) (hL : 0 < L) :
     by_cases hrn : r < n
     · have hiff : j < affineEndpointMultiplicity L r n ↔ L * j < n - r := by
         rw [affineEndpointMultiplicity, ← not_le, ceilDiv_le_iff_le_mul hL, not_le]
-      rw [hiff]
-      rw [Nat.lt_sub_iff_add_lt']
+      rw [hiff, Nat.lt_sub_iff_add_lt']
       constructor
       · rintro ⟨-, hsum⟩
         simpa [mul_comm] using hsum
       · intro hsum
-        have hjprod : j ≤ L * j := by
-          simpa only [Nat.one_mul] using Nat.mul_le_mul_right j hL
+        have hjprod : j ≤ L * j := by simpa only [Nat.one_mul] using Nat.mul_le_mul_right j hL
         have hjn : j < n :=
           hjprod.trans_lt ((Nat.le_add_left (L * j) r).trans_lt hsum)
         exact ⟨hjn, by simpa [mul_comm] using hsum⟩
     · have hzero : affineEndpointMultiplicity L r n = 0 := by
         simp [affineEndpointMultiplicity, Nat.sub_eq_zero_of_le (Nat.le_of_not_gt hrn)]
       rw [hzero]
-      constructor <;> intro h
-      · lia
-      · lia
+      constructor <;> intro h <;> lia
   rw [hfin, Finset.card_range]
 
 end RealRooted.MaWang

@@ -137,8 +137,7 @@ theorem eval_zero_mobiusTransform_one_zero_one_one {D : ℕ} {q : ℝ[X]} (hq : 
   · simp
   · intro k _ hk
     simp [hk]
-  · intro h
-    exact absurd (Finset.mem_range.2 (Nat.succ_pos D)) h
+  · exact fun h => absurd (Finset.mem_range.2 (Nat.succ_pos D)) h
 
 /-! ### The class of positive-leading degree-`D` polynomials rooted in `[-1, 0]` -/
 

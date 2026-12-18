@@ -53,8 +53,7 @@ theorem exists_mulVec_eq_smul [IsAlgClosed K] {m : Type*} [Fintype m]
     exact_mod_cast Fintype.card_ne_zero
   have hdet : (algebraMap K (Matrix m m K) μ - A).det = 0 := by
     have hspec : μ ∈ spectrum K A := mem_spectrum_of_isRoot_charpoly hμ
-    rw [spectrum.mem_iff, isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at hspec
-    exact hspec
+    rwa [spectrum.mem_iff, isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at hspec
   obtain ⟨v, hv0, hv⟩ := (exists_mulVec_eq_zero_iff).2 hdet
   refine ⟨μ, v, hv0, ?_⟩
   rw [sub_mulVec, Algebra.algebraMap_eq_smul_one, smul_mulVec, one_mulVec] at hv
@@ -70,8 +69,7 @@ private theorem exists_unitsConj_zero_column [IsAlgClosed K] {m : Type*} [Fintyp
   set P₀ : Matrix m m K := (1 : Matrix m m K).updateCol i₀ v with hP₀def
   have hdet : P₀.det = v i₀ := by
     have h1 : cramer (1 : Matrix m m K) v i₀ = v i₀ := by rw [cramer_one]; rfl
-    rw [cramer_apply] at h1
-    exact h1
+    rwa [cramer_apply] at h1
   have hPunit : IsUnit P₀ :=
     (isUnit_iff_isUnit_det _).2 (by rw [hdet]; exact hvi₀.isUnit)
   obtain ⟨P, hP⟩ := hPunit

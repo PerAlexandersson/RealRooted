@@ -50,11 +50,9 @@ theorem StrictInterl.of_natDegree_eq_zero_left {f F : ℝ[X]} (hf_ne : f ≠ 0)
   have hF_splits : F.Splits := Splits.of_natDegree_le_one hF_deg
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hF_deg with hF0 | hF1
   · have hc : f.coeff 0 ≠ 0 := by
-      intro h0
-      exact hf_ne (by rw [eq_C_of_natDegree_eq_zero hf_deg, h0, C_0])
+      exact fun h0 => hf_ne (by rw [eq_C_of_natDegree_eq_zero hf_deg, h0, C_0])
     have hd : F.coeff 0 ≠ 0 := by
-      intro h0
-      exact hF_ne (by rw [eq_C_of_natDegree_eq_zero hF0, h0, C_0])
+      exact fun h0 => hF_ne (by rw [eq_C_of_natDegree_eq_zero hF0, h0, C_0])
     have hF_eq : F = C (F.coeff 0 / f.coeff 0) * f := by
       rw [eq_C_of_natDegree_eq_zero hF0, eq_C_of_natDegree_eq_zero hf_deg, ← C_mul,
         coeff_C_zero, coeff_C_zero, div_mul_cancel₀ _ hc]
@@ -98,9 +96,7 @@ theorem strictInterl_of_interlaces_eval_mul_nonpos {f g F : ℝ[X]}
       natDegree_sub_C_mul_eq_of_interlaces_degree_lower_bound hgf hdeg_lo δ
     have hG_sign : ∀ r, f.IsRoot r → (F - C δ * g).eval r * g.eval r < 0 := by
       intro r hr
-      have hg_ne : g.eval r ≠ 0 := by
-        intro hg_zero
-        exact hno r hr hg_zero
+      have hg_ne : g.eval r ≠ 0 := by exact fun hg_zero => hno r hr hg_zero
       simp only [eval_sub, eval_mul, eval_C]
       nlinarith [hsign r hr, sq_pos_iff.mpr hg_ne]
     have hG : StrictInterl f (F - C δ * g) := by

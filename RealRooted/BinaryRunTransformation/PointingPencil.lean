@@ -233,8 +233,7 @@ theorem binaryRunHomogenizedSource_diagonal_scalar
   rw [Finset.sum_range_succ, htop]; simp only [zero_mul, add_zero]
   rw [coeff_shiftedBinaryRunDeformation_eq_sum_range hp, Finset.mul_sum]
   apply Finset.sum_congr rfl; intro m hm
-  have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
+  have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
   field_simp
 
 theorem sourceCoefficientGeneral_binaryRunHomogenizedSource_diagonal
@@ -293,8 +292,7 @@ theorem sourceCoefficientGeneral_output_X_mul
   ext u
   rw [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_X_mul',
     MvPolynomial.coeff_X_mul']
-  have hmem : Sum.inl j ∈ (u.sumElim r).support ↔ j ∈ u.support := by
-    simp [Finsupp.mem_support_iff]
+  have hmem : Sum.inl j ∈ (u.sumElim r).support ↔ j ∈ u.support := by simp [Finsupp.mem_support_iff]
   rw [if_congr hmem rfl rfl]
   split_ifs with hj
   · rw [coeff_sourceCoefficientGeneral]
@@ -317,12 +315,10 @@ theorem sourceCoefficientGeneral_X_mul_pderiv_source
   ext u
   rw [coeff_sourceCoefficientGeneral, MvPolynomial.coeff_X_mul']
   by_cases hi : r i = 0
-  · have hnotmem : Sum.inr i ∉ (u.sumElim r).support := by
-      simp [Finsupp.mem_support_iff, hi]
+  · have hnotmem : Sum.inr i ∉ (u.sumElim r).support := by simp [Finsupp.mem_support_iff, hi]
     rw [ite_eq_right hnotmem]
     simp [hi]
-  · have himem : Sum.inr i ∈ (u.sumElim r).support := by
-      simp [Finsupp.mem_support_iff, hi]
+  · have himem : Sum.inr i ∈ (u.sumElim r).support := by simp [Finsupp.mem_support_iff, hi]
     rw [ite_eq_left himem, MvPolynomial.coeff_pderiv,
       MvPolynomial.coeff_C_mul, coeff_sourceCoefficientGeneral]
     have hle : Finsupp.single (Sum.inr i) 1 ≤ u.sumElim r := by
@@ -384,8 +380,7 @@ theorem binaryRunHomogenizedSource_pointing_scalar
   simp_rw [Finset.mul_sum]
   rw [← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl; intro m hm
-  have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
+  have hchoose : (Nat.choose n k : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt (Nat.choose_pos hk)
   have hbinomial := congrArg (fun x : ℕ => (x : ℝ))
     (Nat.choose_succ_right_eq m k)
   push_cast at hbinomial
@@ -420,10 +415,8 @@ theorem sourceCoefficientGeneral_pderiv_binaryRunHomogenizedSource_diagonal
   have hscalar := congrArg Complex.ofReal
     (binaryRunHomogenizedSource_pointing_scalar hp t hk)
   push_cast at hscalar
-  have hsource : (binaryRunSourceIndex k k) 0 = k := by
-    simp [binaryRunSourceIndex]
-  rw [hsource, MvPolynomial.C_mul_monomial, hscalar]
-  rw [MvPolynomial.C_mul_X_pow_eq_monomial]
+  have hsource : (binaryRunSourceIndex k k) 0 = k := by simp [binaryRunSourceIndex]
+  rw [hsource, MvPolynomial.C_mul_monomial, hscalar, MvPolynomial.C_mul_X_pow_eq_monomial]
   have hout : binaryRunOutputIndex (n + 1 - (k + 1) - k) =
       Finsupp.single 0 (n - 2 * k) := by
     ext i

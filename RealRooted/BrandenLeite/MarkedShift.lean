@@ -264,8 +264,7 @@ theorem weightedGreenKernel_markedShiftKernel_pf_and_interl
     (H := fun m => markedShiftApproximation as N r (markedShiftEpsilon m))
     (K := markedShiftKernel as N r)
   · norm_num
-  · intro m
-    exact pow_pos (markedShiftEpsilon_pos m) r
+  · exact fun m => pow_pos (markedShiftEpsilon_pos m) r
   · exact weightedGreenKernel_isTotallyNonneg hb N
   · intro m
     exact markedShiftApproximation_isTotallyNonneg has
@@ -276,11 +275,9 @@ theorem weightedGreenKernel_markedShiftKernel_pf_and_interl
   · intro m i j hij
     exact markedShiftApproximation_apply_eq_zero_of_lt as N r
       (markedShiftEpsilon m) hij
-  · intro i j hij
-    exact markedShiftKernel_apply_eq_zero_of_le as N hr hij
+  · exact fun i j hij => markedShiftKernel_apply_eq_zero_of_le as N hr hij
   · exact weightedGreenKernel_apply_self b N
-  · intro m
-    exact markedShiftApproximation_apply_self as N r (markedShiftEpsilon m)
+  · exact fun m => markedShiftApproximation_apply_self as N r (markedShiftEpsilon m)
   · exact tendsto_markedShiftApproximation as N r
 
 end

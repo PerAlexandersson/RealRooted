@@ -58,8 +58,7 @@ theorem posSemidef_derivative_block_of_eventually_posDef
     filter_upwards [hpos, self_mem_nhdsWithin] with s hs hRs
     have ht : 0 < s - R := sub_pos.mpr hRs
     have h := (hs.submatrix Sum.inr_injective).posSemidef.smul (inv_nonneg.mpr ht.le)
-    rw [he s, smul_smul, inv_mul_cancel₀ ht.ne', one_smul] at h
-    exact h
+    rwa [he s, smul_smul, inv_mul_cancel₀ ht.ne', one_smul] at h
   have hc : Continuous (fun s : ℝ => D.map (Polynomial.eval (s : ℂ))) :=
     continuous_pi fun i => continuous_pi fun j =>
       (D i j).continuous.comp Complex.continuous_ofReal

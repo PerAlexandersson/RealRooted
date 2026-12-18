@@ -43,8 +43,7 @@ theorem derivProductPowMap_realRooted_neg_iff {w g : ℝ[X]} {c : ℕ → ℝ} {
   constructor
   · intro h p hp
     have hi := h _ hp.comp_neg_X
-    rw [derivProductPowMap_neg, comp_assoc, neg_comp, X_comp, neg_neg, comp_X] at hi
-    exact hi
+    rwa [derivProductPowMap_neg, comp_assoc, neg_comp, X_comp, neg_neg, comp_X] at hi
   · intro h p hp
     rw [derivProductPowMap_neg]
     apply h

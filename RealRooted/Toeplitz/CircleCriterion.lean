@@ -65,10 +65,8 @@ private lemma integral_circleEval (p : ℝ[T;T⁻¹]) :
   induction p using LaurentPolynomial.induction_on' with
   | add p q hp hq =>
     simp only [map_add, Complex.add_re, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
-    have hp' : Continuous fun θ : ℝ => (circleEval θ p).re := by
-      fun_prop
-    have hq' : Continuous fun θ : ℝ => (circleEval θ q).re := by
-      fun_prop
+    have hp' : Continuous fun θ : ℝ => (circleEval θ p).re := by fun_prop
+    have hq' : Continuous fun θ : ℝ => (circleEval θ q).re := by fun_prop
     rw [intervalIntegral.integral_add (hp'.intervalIntegrable _ _)
       (hq'.intervalIntegrable _ _), hp, hq]
     ring
@@ -230,8 +228,7 @@ private lemma coeff_skew_mul_invert (S g : ℝ[T;T⁻¹]) :
   simp only [neg_zero] at hi
   rw [← hi]
   simp only [map_mul, map_sub, LaurentPolynomial.invert_T, neg_neg]
-  rw [LaurentPolynomial.involutive_invert g]
-  rw [AddMonoidAlgebra.coeff_mul_apply_right]
+  rw [LaurentPolynomial.involutive_invert g, AddMonoidAlgebra.coeff_mul_apply_right]
   simp only [mul_sub, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
     LaurentPolynomial.T, AddMonoidAlgebra.coeff_mul_single_apply,
     LaurentPolynomial.invert_apply, mul_one]
@@ -302,8 +299,7 @@ private lemma symbol_mul_coeff (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;T⁻�
       AddMonoidAlgebra.coeff_single_mul_apply]
     congr 2
     lia
-  have hc (a : ℝ) : (LaurentPolynomial.C a * g).coeff j = a * g.coeff j := by
-    simpa using hm a 0
+  have hc (a : ℝ) : (LaurentPolynomial.C a * g).coeff j = a * g.coeff j := by simpa using hm a 0
   simp only [symbol, Finsupp.sum, add_mul, sub_mul, Finset.sum_mul,
     AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_sub, Finsupp.add_apply,
     Finsupp.sub_apply, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, hm, hc,
@@ -379,8 +375,7 @@ private lemma symbol_mul_coeff_succ (b : ℕ →₀ ℝ) (R x : ℝ) (g : ℝ[T;
   have hr := congrArg (fun p : ℝ[X] => p.eval x) (row_succ b m)
   simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_X, Finsupp.sum,
     Polynomial.eval_finsetSum, apply_ite, Polynomial.eval_C, Polynomial.eval_zero] at hr
-  rw [show (m : ℤ) + 1 + 1 = (m : ℤ) + 2 by lia]
-  rw [hr]
+  rw [show (m : ℤ) + 1 + 1 = (m : ℤ) + 2 by lia, hr]
   simp only [Finsupp.sum]
   ring
 
@@ -444,8 +439,7 @@ private lemma fundamentalVector_symbol_coeffs (b : ℕ →₀ ℝ) (R x : ℝ) (
     field_simp
     ring
   · rw [hgs n le_rfl]
-    have ht : g.coeff ((n : ℤ) + 2) = 0 := by
-      rw [fundamentalVector_coeff, ite_eq_right (by lia)]
+    have ht : g.coeff ((n : ℤ) + 2) = 0 := by rw [fundamentalVector_coeff, ite_eq_right (by lia)]
     rw [ht]
     ring
 
@@ -461,8 +455,7 @@ private lemma energy_identity_coeff (b : ℕ →₀ ℝ) (R x : ℝ) (n : ℕ)
   have hi := boundary_identity (symbol b R x * fundamentalVector b R x n)
     (fundamentalVector b R x n) n (fundamentalVector_support b R x n) hzero hinterior
   rw [hlast] at hi
-  have hg1 : (fundamentalVector b R x n).coeff 1 = R := by
-    simp [fundamentalVector_coeff, hn]
+  have hg1 : (fundamentalVector b R x n).coeff 1 = R := by simp [fundamentalVector_coeff, hn]
   have hgn : (fundamentalVector b R x n).coeff n =
       R ^ n * (row b (n - 1)).eval x := by
     simp [fundamentalVector_coeff, hn]

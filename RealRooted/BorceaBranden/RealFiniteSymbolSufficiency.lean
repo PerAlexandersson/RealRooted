@@ -145,8 +145,7 @@ theorem preservesRealStabilityOnDegreeBox_of_algebraicSymbol_realStable
   have hsymbolℂ : MvUpperHalfPlaneStable
       (MvPolynomial.algebraicSymbol κ
         (complexificationDegreeBoxLinearMap κ T)) := by
-    rw [algebraicSymbol_complexificationDegreeBoxLinearMap]
-    exact hSymbol
+    rwa [algebraicSymbol_complexificationDegreeBoxLinearMap]
   have hout := finiteSymbol_preserves_stability_general κ
     (complexificationDegreeBoxLinearMap κ T) hsymbolℂ pℂ hpℂ
   rw [complexificationDegreeBoxLinearMap_complexify] at hout

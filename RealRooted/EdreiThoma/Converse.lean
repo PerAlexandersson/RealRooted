@@ -224,6 +224,20 @@ private lemma summable_norm_of_nonneg_hasSum {p : ℕ → ℝ} (hp : ∀ n, 0 �
 
 end Lib
 
+private theorem exists_hasSum_exp_mul_prod_div_root {c : ℕ → ℝ} (hc : ∀ i, 0 ≤ c i)
+    (sc : Summable c) {z : ℂ} (hz : ∏' i, (1 + (c i : ℂ) * z) = 0) :
+    ∃ r : ℝ, 0 ≤ r ∧ z = -r := by
+  obtain ⟨i, hi⟩ : ∃ i, 1 + (c i : ℂ) * z = 0 := by
+    by_contra! h
+    exact Lib.tprod_one_add_ne_zero (Lib.summable_norm_ofReal sc) h hz
+  exact ⟨1 / c i, div_nonneg zero_le_one (hc i),
+    (Lib.eq_neg_inv_of_one_add_mul_eq_zero hi).2.trans (Complex.ofReal_neg _)⟩
+
+private theorem exists_hasSum_exp_mul_prod_div_ne {p : ℕ → ℝ} (hp : ∀ k, 0 ≤ p k)
+    (hp0 : p 0 = 1) (hps : ∀ z : ℂ, Summable fun k => (p k : ℂ) * z ^ k) {r : ℝ}
+    (hr : 0 ≤ r) : ∑' k, (p k : ℂ) * (r : ℂ) ^ k ≠ 0 := fun h =>
+  not_lt.mpr (nonneg_series_ge hp (fun z => (hps z).hasSum) hr) (by simp [hp0, h])
+
 /-- **Edrei's Proposition A for sequences with property (P) (E8).**
 `f = e^φ ∏(1+α z)/∏(1-β z)`
 near `0` with `φ` entire and `α, β ≥ 0` summable; moreover `e^φ ∏(1+α z)` and
@@ -248,95 +262,44 @@ private theorem exists_hasSum_exp_mul_prod_div {a : ℕ → ℝ} (hpf : IsPolyaF
         HasSum (fun k => (q k : ℂ) * z ^ k)
         (Complex.exp (-φ (-z)) * ∏' i, (1 + (β i : ℂ) * z))) := by
   obtain ⟨b, hbpf, hb0, hb⟩ := IsPolyaFreqSeq.exists_inverse hpf h0
-  have hbP : ∀ n m, 0 < A b n m := fun n m => by
-    rw [← A_eq_swap_of_inverse h0 hb m n]; exact hP m n
   obtain ⟨β, p, hβ, sβ, hp, hps, hpe⟩ := exists_entire_series_mul_tprod hpf h0 hP
-  obtain ⟨α, q, hα, sα, hq, hqs, hqe⟩ := exists_entire_series_mul_tprod hbpf hb0 hbP
-  set F : ℂ → ℂ := fun z => ∑' k, (p k : ℂ) * z ^ k with hF
-  set G : ℂ → ℂ := fun z => ∑' k, (q k : ℂ) * z ^ k with hG
-  set Qf : ℂ → ℂ := fun z => ∏' i, (1 - (β i : ℂ) * z) with hQf
-  set N : ℂ → ℂ := fun z => ∏' i, (1 + (α i : ℂ) * z) with hN
+  obtain ⟨α, q, hα, sα, hq, hqs, hqe⟩ := exists_entire_series_mul_tprod hbpf hb0
+    fun n m => A_eq_swap_of_inverse h0 hb m n ▸ hP m n
+  have hp0 : p 0 = 1 := by simpa [Lib.tsum_mul_zero_pow, h0] using hpe.self_of_nhds
+  have hq0 : q 0 = 1 := by simpa [Lib.tsum_mul_zero_pow, hb0] using hqe.self_of_nhds
+  set F : ℂ → ℂ := fun z => ∑' k, (p k : ℂ) * z ^ k
+  set G : ℂ → ℂ := fun z => ∑' k, (q k : ℂ) * z ^ k
+  set Qf : ℂ → ℂ := fun z => ∏' i, (1 - (β i : ℂ) * z)
+  set N : ℂ → ℂ := fun z => ∏' i, (1 + (α i : ℂ) * z)
   have dF : Differentiable ℂ F := Lib.differentiable_powerSeries hps
   have dG : Differentiable ℂ G := Lib.differentiable_powerSeries hqs
   have dQ : Differentiable ℂ Qf := Lib.differentiable_prod_sub sβ
   have dN : Differentiable ℂ N := Lib.differentiable_prod_add sα
-  have hFs : ∀ z, HasSum (fun k => (p k : ℂ) * z ^ k) (F z) := fun z => (hps z).hasSum
-  have hGs : ∀ z, HasSum (fun k => (q k : ℂ) * z ^ k) (G z) := fun z => (hqs z).hasSum
-  have hQ0 : Qf 0 = 1 := Lib.prod_sub_zero β
-  have hN0 : N 0 = 1 := Lib.prod_add_zero α
-  have hNneg : ∀ z, ∏' i, (1 - (α i : ℂ) * (-z)) = N z := fun z => by
-    simp only [hN]; congr 1; funext i; ring
-  have hQneg : ∀ z, Qf (-z) = ∏' i, (1 + (β i : ℂ) * z) := fun z => by
-    simp only [hQf]; congr 1; funext i; ring
-  have hp0 : p 0 = 1 := by
-    have e := hpe.self_of_nhds
-    rw [Lib.tsum_mul_zero_pow, Lib.tsum_mul_zero_pow, Lib.prod_sub_zero] at e
-    simp only [mul_one, h0, Complex.ofReal_one] at e
-    exact_mod_cast e
-  have hq0 : q 0 = 1 := by
-    have e := hqe.self_of_nhds
-    rw [Lib.tsum_mul_zero_pow, Lib.tsum_mul_zero_pow, Lib.prod_sub_zero] at e
-    simp only [mul_one, hb0, Complex.ofReal_one] at e
-    exact_mod_cast e
-  have hFG : ∀ z, F z * G (-z) = Qf z * N z := by
-    have t1 : Tendsto (fun z : ℂ => -z) (𝓝 0) (𝓝 0) := by
-      simpa using (continuous_neg.tendsto (0 : ℂ))
-    have hev : (fun z => F z * G (-z)) =ᶠ[𝓝 0] fun z => Qf z * N z := by
-      filter_upwards [hpe, t1.eventually hqe, Lib.eventually_inverse_mul hpf h0 hbpf hb0 hb]
-        with z e1 e2 e3
-      have e2' : G (-z) = (∑' n, (b n : ℂ) * (-z) ^ n) * N z := by
-        rw [← hNneg z]; exact e2
-      rw [show F z = _ from e1, e2']
-      linear_combination (Qf z * N z) * e3
-    have dG' : Differentiable ℂ fun z => G (-z) := dG.comp differentiable_neg
-    have h1 : AnalyticOnNhd ℂ (fun z => F z * G (-z)) Set.univ :=
-      (dF.mul dG').differentiableOn.analyticOnNhd isOpen_univ
-    have h2 : AnalyticOnNhd ℂ (fun z => Qf z * N z) Set.univ :=
-      (dQ.mul dN).differentiableOn.analyticOnNhd isOpen_univ
-    exact congrFun (h1.eq_of_eventuallyEq h2 hev)
-  have hNz : ∀ z, N z = 0 → G (-z) ≠ 0 := by
-    intro z hz
-    obtain ⟨i, hi⟩ : ∃ i, 1 + (α i : ℂ) * z = 0 := by
-      by_contra hc
-      push Not at hc
-      exact Lib.tprod_one_add_ne_zero (Lib.summable_norm_ofReal sα) hc hz
-    obtain ⟨hai, hzi⟩ := Lib.eq_neg_inv_of_one_add_mul_eq_zero hi
-    have hr : (0 : ℝ) ≤ 1 / α i := div_nonneg zero_le_one (hα i)
-    have := nonneg_series_ge hq hGs hr
-    rw [hq0] at this
-    rw [hzi, ← Complex.ofReal_neg, neg_neg]
-    intro h0'; rw [h0', norm_zero] at this; linarith
-  have hQz : ∀ z, Qf z = 0 → F z ≠ 0 := by
-    intro z hz
-    obtain ⟨i, hi⟩ : ∃ i, 1 + ((-β i : ℝ) : ℂ) * z = 0 := by
-      by_contra hc
-      push Not at hc
-      rw [show Qf z = _ from Lib.prod_sub_eq β z] at hz
-      exact Lib.tprod_one_add_ne_zero
-        (Lib.summable_norm_ofReal (α := fun i => -β i) sβ.neg) hc hz
-    obtain ⟨hbi, hzi⟩ := Lib.eq_neg_inv_of_one_add_mul_eq_zero hi
-    have hr : (0 : ℝ) ≤ -(1 / -β i) := by
-      rw [div_neg, neg_neg]; exact div_nonneg zero_le_one (hβ i)
-    have := nonneg_series_ge hp hFs hr
-    rw [hp0] at this
-    rw [hzi]
-    intro h0'; rw [h0', norm_zero] at this; linarith
-  obtain ⟨φ, hφ, hF1, hG1⟩ := exists_exp_factorization_of_mul_neg_eq dF dG dQ dN hFG hNz hQz
-  refine ⟨φ, α, β, hφ, hα, hβ, sα, sβ, ?_,
-    ⟨p, hp, fun z => ?_⟩, ⟨q, hq, fun z => ?_⟩⟩
-  · have hQev : ∀ᶠ z in 𝓝 (0 : ℂ), Qf z ≠ 0 :=
-      dQ.continuous.continuousAt.eventually_ne (by rw [hQ0]; exact one_ne_zero)
-    filter_upwards [hpe, Lib.eventually_hasSum_genFun hpf h0, hQev] with z e1 e2 e3
+  have hFG : ∀ z, F z * G (-z) = Qf z * N z :=
+    congrFun (((dF.mul (dG.comp differentiable_neg : Differentiable ℂ fun z => G (-z))
+      ).differentiableOn.analyticOnNhd isOpen_univ).eq_of_eventuallyEq
+      ((dQ.mul dN).differentiableOn.analyticOnNhd isOpen_univ) (z₀ := 0) (by
+      filter_upwards [hpe, (continuous_neg.tendsto' (0 : ℂ) 0 neg_zero).eventually hqe,
+        Lib.eventually_inverse_mul hpf h0 hbpf hb0 hb] with z e1 e2 e3
+      simp only [mul_neg, sub_neg_eq_add] at e2
+      change F z * G (-z) = _
+      rw [show F z = _ from e1, show G (-z) = _ from e2, mul_mul_mul_comm, e3, one_mul]))
+  obtain ⟨φ, hφ, hF1, hG1⟩ := exists_exp_factorization_of_mul_neg_eq dF dG dQ dN hFG
+    (fun z hz => by
+      obtain ⟨r, hr, rfl⟩ := exists_hasSum_exp_mul_prod_div_root hα sα hz
+      simpa using exists_hasSum_exp_mul_prod_div_ne hq hq0 hqs hr)
+    (fun z hz => by
+      obtain ⟨r, hr, h⟩ := exists_hasSum_exp_mul_prod_div_root hβ sβ (z := -z)
+        (by simpa [mul_neg, ← sub_eq_add_neg] using hz)
+      exact neg_inj.mp h ▸ exists_hasSum_exp_mul_prod_div_ne hp hp0 hps hr)
+  refine ⟨φ, α, β, hφ, hα, hβ, sα, sβ, ?_, ⟨p, hp, fun z => hF1 z ▸ (hps z).hasSum⟩,
+    ⟨q, hq, fun z => ?_⟩⟩
+  · filter_upwards [hpe, Lib.eventually_hasSum_genFun hpf h0,
+      dQ.continuous.continuousAt.eventually_ne (by simp [Qf] : Qf 0 ≠ 0)] with z e1 e2 e3
     convert e2 using 1
-    have : F z = (∑' n, (a n : ℂ) * z ^ n) * Qf z := e1
-    rw [show Complex.exp (φ z) * (∏' i, (1 + (α i : ℂ) * z)) = F z from (hF1 z).symm, this]
-    exact mul_div_cancel_right₀ _ e3
-  · rw [show Complex.exp (φ z) * (∏' i, (1 + (α i : ℂ) * z)) = F z from (hF1 z).symm]
-    exact hFs z
-  · have := hG1 (-z)
-    rw [neg_neg, hQneg] at this
-    rw [← this]
-    exact hGs z
+    exact (div_eq_iff e3).2 ((hF1 z).symm.trans e1)
+  · obtain ⟨w, rfl⟩ : ∃ w, z = -w := ⟨-z, by simp⟩
+    simpa [Qf, ← sub_eq_add_neg] using hG1 w ▸ ((hqs (-w)).hasSum : HasSum _ (G (-w)))
 
 
 /-- The zero-perturbation version of Edrei's final affine-exponent step. -/

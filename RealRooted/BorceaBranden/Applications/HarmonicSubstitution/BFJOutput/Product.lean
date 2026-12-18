@@ -50,8 +50,7 @@ theorem sum_coeff_mul_shifted_choose_bfjOutput_homogenize
       (Nat.choose (t + a + b - i) (a + b) : R) * c) = _
     rw [Polynomial.sum_over_range' r (fun _ => by simp) (a + b + 1) (by lia)]
     apply Finset.sum_congr rfl
-    intro i _
-    exact mul_comm _ _
+    exact fun i _ => mul_comm _ _
   rw [← hL_range _
     (natDegree_bfjOutput_le (Polynomial.isHomogeneous_homogenize p)
       (Polynomial.isHomogeneous_homogenize q))]

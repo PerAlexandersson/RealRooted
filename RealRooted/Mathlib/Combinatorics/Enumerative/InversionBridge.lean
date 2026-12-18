@@ -80,8 +80,7 @@ private theorem inversionSet_cons_head_card {α : Type*} [LinearOrder α] (a : �
     rw [hpzero] at hlt'
     have hget : (a :: l).get p.2 = l.get (p.2.pred hne) := by
       exact (congrArg (a :: l).get (Fin.succ_pred p.2 hne)).symm
-    rw [hget] at hlt'
-    exact hlt'
+    rwa [hget] at hlt'
   · intro i hi
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq] at hi
     apply Finset.mem_filter.2
@@ -102,8 +101,7 @@ private theorem inversionSet_cons_head_card {α : Type*} [LinearOrder α] (a : �
     apply Prod.ext
     · exact hpeq.symm
     · simp only [Fin.succ_pred]
-  · intro i hi
-    exact Fin.pred_succ i
+  · exact fun i hi => Fin.pred_succ i
 
 /-- Inversions of `a :: l` off the head are the shifted inversions of `l`. -/
 private theorem inversionSet_cons_tail_card {α : Type*} [LinearOrder α] (a : α) (l : List α) :
@@ -171,8 +169,7 @@ private theorem patternCount_cons {α : Type*} [LinearOrder α] (a : α) (l : Li
     (a :: l).patternCount [1, 0] =
       l.patternCount [1, 0] + (l.filter (fun x => x < a)).length := by
   unfold patternCount
-  rw [show [1, 0].length = 1 + 1 by decide, List.sublistsLen_succ_cons]
-  rw [List.filter_append]
+  rw [show [1, 0].length = 1 + 1 by decide, List.sublistsLen_succ_cons, List.filter_append]
   simp only [List.length_append]
   have hnew :
       (((List.sublistsLen 1 l).map (List.cons a)).filter
@@ -212,8 +209,7 @@ private theorem patternCount_12_cons {α : Type*} [LinearOrder α] (a : α) (l :
     (a :: l).patternCount [0, 1] =
       l.patternCount [0, 1] + (l.filter (fun x => a < x)).length := by
   unfold patternCount
-  rw [show [0, 1].length = 1 + 1 by decide, List.sublistsLen_succ_cons]
-  rw [List.filter_append]
+  rw [show [0, 1].length = 1 + 1 by decide, List.sublistsLen_succ_cons, List.filter_append]
   simp only [List.length_append]
   have hnew :
       (((List.sublistsLen 1 l).map (List.cons a)).filter

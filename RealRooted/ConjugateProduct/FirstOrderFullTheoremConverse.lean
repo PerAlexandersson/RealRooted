@@ -82,8 +82,7 @@ theorem eventually_posDef_schurPolynomialMatrix
     change ((schurPolynomialMatrix p.coeff p.natDegree p.natDegree).submatrix _ _).map
       (eval (s : ℂ)) = B
     rw [schurPolynomialMatrix_submatrix p.coeff p.natDegree hk]
-  rw [hmap]
-  exact hdet
+  rwa [hmap]
 
 /-- Completeness direction of Theorem FO: containment and simple boundary
 roots imply the complete first-order row test at positive squared radius. -/

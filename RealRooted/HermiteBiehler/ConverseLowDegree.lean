@@ -176,8 +176,7 @@ theorem roots_real_of_stable_sum_im_zero {p : ℂ[X]} (hstab : IsUpperHalfPlaneS
     intro x hx
     obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hx
     exact im_nonpos_of_stable_root hstab ((mem_roots'.mp hz).2)
-  intro z hz
-  exact multiset_sum_nonpos_eq_zero hnp hmap z.im (Multiset.mem_map_of_mem _ hz)
+  exact fun z hz => multiset_sum_nonpos_eq_zero hnp hmap z.im (Multiset.mem_map_of_mem _ hz)
 
 theorem natDegree_left_le_succ_of_stable {f g : ℝ[X]} (hf : HasPosLeadingCoeff f)
     (hg : HasPosLeadingCoeff g)

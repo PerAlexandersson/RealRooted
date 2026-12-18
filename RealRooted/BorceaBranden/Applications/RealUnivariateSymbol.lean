@@ -111,8 +111,7 @@ theorem complexFiniteAlgebraicSymbol_complexificationLinearMap
   intro k _
   rw [show ((X : ℂ[X]) ^ k) = complexify ((X : ℝ[X]) ^ k) by
     simp [complexify]]
-  rw [complexificationLinearMap_complexify]
-  rw [complexPolynomialInFirstMv_complexify]
+  rw [complexificationLinearMap_complexify, complexPolynomialInFirstMv_complexify]
   simp [complexifyMv]
 
 /-- The general degree-box algebraic symbol of a complexified real operator
@@ -131,8 +130,7 @@ theorem algebraicSymbol_complexificationDegreeBoxOperator
   have hcomp : finOneSumEquivFinTwo.symm ∘ finOneSumToFinTwo = id := by
     funext i
     exact finOneSumEquivFinTwo.symm_apply_apply i
-  rw [MvPolynomial.rename_rename, hcomp, MvPolynomial.rename_id] at h
-  exact h
+  rwa [MvPolynomial.rename_rename, hcomp, MvPolynomial.rename_id] at h
 
 /-- The degree-box restriction of the complexified real map preserves upper
 half-plane stability up to the zero output when its finite real symbol is

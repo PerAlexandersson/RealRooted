@@ -465,8 +465,7 @@ theorem appellJacobiKernel_eq_normalizedShiftedJacobi_sum
   rw [appellJacobiKernel_eq_diagonal_monic_sum m
     ((m : ℝ) + c + d - 1 + δ) hc hd z]
   apply Finset.sum_congr rfl
-  intro a _
-  exact diagonal_monic_term_eq_normalized δ hc hd a
+  exact fun a _ => diagonal_monic_term_eq_normalized δ hc hd a
 
 /-! ## Raw and value-one Jacobi kernel normalizations
 

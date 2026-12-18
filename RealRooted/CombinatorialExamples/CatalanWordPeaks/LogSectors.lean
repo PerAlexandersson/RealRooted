@@ -263,16 +263,14 @@ private theorem near_arg_bounds {d : ℝ} (hd : 0 < d) (hD : d < 1) :
   have him := nearPoint_im_pos hd hD
   refine ⟨lt_of_le_of_ne (arg_nonneg_iff.mpr him.le) ?_,
     arg_lt_pi_div_two_iff.mpr (Or.inl (nearPoint_re_pos hd))⟩
-  intro h
-  exact him.ne' (arg_eq_zero_iff.mp h.symm).2
+  exact fun h => him.ne' (arg_eq_zero_iff.mp h.symm).2
 
 private theorem far_arg_bounds {d : ℝ} (hd : 0 < d) (hD : d < 1) :
     Real.pi / 2 < (farPoint d).arg ∧ (farPoint d).arg < Real.pi := by
   have him := farPoint_im_pos hd hD
   have hre := farPoint_re_neg hd
   refine ⟨lt_of_not_ge ?_, arg_lt_pi_iff.mpr (Or.inr him.ne')⟩
-  intro h
-  exact (arg_le_pi_div_two_iff.mp h).elim (not_le_of_gt hre) (not_lt_of_gt him)
+  exact fun h => (arg_le_pi_div_two_iff.mp h).elim (not_le_of_gt hre) (not_lt_of_gt him)
 
 /-- The real-axis endpoints and the four cut angles in increasing order. -/
 def sectorAngle (d : ℝ) : ℕ → ℝ
@@ -393,8 +391,7 @@ private theorem logBranch_continuous {d : ℝ} (hd : 0 < d) (hD : d < 1) (j : �
     Continuous (logBranch d j) := by
   unfold logBranch sectorFactor
   apply continuous_finsetProd Finset.univ
-  intro i _
-  exact (logStripRoot_continuous (cutPoint_norm_pos hd hD i)).comp (by fun_prop)
+  exact fun i _ => (logStripRoot_continuous (cutPoint_norm_pos hd hD i)).comp (by fun_prop)
 
 /-- The continued product squares to the quartic on a closed sector. -/
 theorem logBranch_sq {d : ℝ} (hd : 0 < d) (hD : d < 1) {j : ℕ} (hj : j ≤ 4)
@@ -508,10 +505,8 @@ theorem logGenerating_denominator_ne_zero {d : ℝ} (hd : 0 < d) (hD : d < 1)
       liftedAngle d j i < z.im ∧ z.im < liftedAngle d j i + 2 * Real.pi := by
     obtain ⟨hlo, hhi⟩ := liftedAngle_within_strip hd hD hj i hz
     refine ⟨hlo.lt_of_ne ?_, hhi.lt_of_ne ?_⟩
-    · intro he
-      exact exp_im_ne_zero_on_cut hd hD j i z (Or.inl he.symm) hIm
-    · intro he
-      exact exp_im_ne_zero_on_cut hd hD j i z (Or.inr he) hIm
+    · exact fun he => exp_im_ne_zero_on_cut hd hD j i z (Or.inl he.symm) hIm
+    · exact fun he => exp_im_ne_zero_on_cut hd hD j i z (Or.inr he) hIm
   rw [logBranch_eq_branch_of_lifts hd hD hstrict] at h
   exact rationalized_denominator_ne_zero hd hD _ h
 

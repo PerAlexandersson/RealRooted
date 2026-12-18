@@ -104,8 +104,7 @@ theorem repeatColumns_double_isRealRooted {ι : Type*} {n : ℕ}
     (fun i j hij => Nat.mul_le_mul_left 2 (hh hij))
     (fun i j hij => Nat.mul_le_mul_left 2 (hk hij))
     (fun i => Nat.mul_le_mul_left 2 (hkh i)) hsize (2 * r)
-  intro i j
-  exact ⟨h i + k j + r, by ring⟩
+  exact fun i j => ⟨h i + k j + r, by ring⟩
 
 /-- Duplicating every row doubles both column boundaries. Every even moving
 coordinate then gives negative roots under arbitrary horizontal stretching. -/
@@ -120,7 +119,6 @@ theorem roots_repeatColumns_double_neg {ι : Type*} {n : ℕ}
     (fun i j hij => Nat.mul_le_mul_left 2 (hh hij))
     (fun i j hij => Nat.mul_le_mul_left 2 (hk hij))
     (fun i => Nat.mul_le_mul_left 2 (hkh i)) hsize (2 * r)
-  intro i j
-  exact ⟨h i + k j + r, by ring⟩
+  exact fun i j => ⟨h i + k j + r, by ring⟩
 
 end RealRooted.Schur

@@ -195,15 +195,13 @@ theorem strictInterl_of_root_lists {p q : ℝ[X]} {m d : ℕ}
   · right
     refine ⟨by simp only [List.length_ofFn], listAlternates_of_interleaves_of_length
       (by simp only [List.length_ofFn]) (List.interleaves_ofFn_even.mpr ⟨?_, ?_⟩)⟩
-    · intro i
-      exact (hright i i (by simp only [Nat.sub_self, Nat.add_zero])).le
+    · exact fun i => (hright i i (by simp only [Nat.sub_self, Nat.add_zero])).le
     · intro i hi
       exact (hleft ⟨i + 1, hi⟩ ⟨i, by lia⟩ (by simp only [Nat.sub_self, Nat.add_zero])).le
   · left
     refine ⟨by simp only [List.length_ofFn], listInterlaces_of_interleaves_of_length
       (by simp only [List.length_ofFn]) (List.interleaves_ofFn_odd.mpr ⟨?_, ?_⟩)⟩
-    · intro i
-      exact (hright i i.succ (by simp only [Nat.add_sub_cancel_left, Fin.val_succ])).le
+    · exact fun i => (hright i i.succ (by simp only [Nat.add_sub_cancel_left, Fin.val_succ])).le
     · intro i
       exact (hleft i i.castSucc (by simp only [Nat.add_sub_cancel_left, Fin.val_castSucc])).le
 

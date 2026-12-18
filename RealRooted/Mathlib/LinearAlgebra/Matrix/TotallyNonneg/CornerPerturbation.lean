@@ -89,14 +89,12 @@ theorem IsTotallyNonneg.add_single_zero_zero {R : Type*}
                 A.submatrix rows cols + Matrix.single 0 0 t := by
             have hrows_zero (i : Fin (n + 1)) : 0 = rows i ↔ 0 = i := by
               constructor
-              · intro hi
-                exact hrows.injective (hr.trans hi)
+              · exact fun hi => hrows.injective (hr.trans hi)
               · rintro rfl
                 exact hr.symm
             have hcols_zero (j : Fin (n + 1)) : 0 = cols j ↔ 0 = j := by
               constructor
-              · intro hj
-                exact hcols.injective (hc.trans hj)
+              · exact fun hj => hcols.injective (hc.trans hj)
               · rintro rfl
                 exact hc.symm
             ext i j

@@ -144,8 +144,7 @@ private theorem diagonal_eval_mul_pos (c a d b s : ℝ) {F E : ℝ[X]}
       exact_mod_cast hd)
   have hEdegree : 1 ≤ E.natDegree := by have hd := hFE.2.2.1; lia
   have hexp := lagInterp_eq_g hFE.1.2 hsimple.2.roots_nodup hEdegree hdegree
-  rw [← hexp, intervalLinearFactor_lagInterp]
-  rw [eval_finsetSum, Finset.sum_mul]
+  rw [← hexp, intervalLinearFactor_lagInterp, eval_finsetSum, Finset.sum_mul]
   apply Finset.sum_pos
   · intro r hr
     have hEr : E.IsRoot r := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)

@@ -81,8 +81,7 @@ theorem commonClosedNeighborSetOn_subset {V : Type u} [DecidableEq V]
     (G : _root_.SimpleGraph V) [DecidableRel G.Adj]
     (S : Finset V) (u v : V) :
     commonClosedNeighborSetOn G S u v ⊆ S := by
-  intro w hw
-  exact (Finset.mem_filter.mp (Finset.mem_inter.mp hw).1).1
+  exact fun w hw => (Finset.mem_filter.mp (Finset.mem_inter.mp hw).1).1
 
 /-- Neighbors of a vertex in a finite support, excluding a clique. -/
 def neighborOutsideCliqueOn {V : Type u} [DecidableEq V]

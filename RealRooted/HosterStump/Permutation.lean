@@ -62,17 +62,14 @@ theorem descentSet_decomposeFin'Symm {n : ℕ} (i : Fin (n + 2)) (σ : Equiv.Per
       · rintro ⟨j, hj, hlt⟩
         have : j = 0 := Fin.ext hj
         subst this
-        rw [e1, e2, Fin.succAbove_lt_iff_castSucc_lt] at hlt
-        exact hlt
+        rwa [e1, e2, Fin.succAbove_lt_iff_castSucc_lt] at hlt
       · intro h
         refine ⟨0, rfl, ?_⟩
-        rw [e1, e2, Fin.succAbove_lt_iff_castSucc_lt]
-        exact h
+        rwa [e1, e2, Fin.succAbove_lt_iff_castSucc_lt]
     simp only [h0, or_false, h1]
     split_ifs <;> simp_all
   | succ m =>
-    have h0 : (m + 1) ∉ (if (σ 0 : ℕ) < i then ({0} : Finset ℕ) else ∅) := by
-      split_ifs <;> simp
+    have h0 : (m + 1) ∉ (if (σ 0 : ℕ) < i then ({0} : Finset ℕ) else ∅) := by split_ifs <;> simp
     have key : ∀ j : Fin n,
         Equiv.Perm.decomposeFin'Symm i σ j.succ.succ <
             Equiv.Perm.decomposeFin'Symm i σ j.succ.castSucc ↔
@@ -149,7 +146,6 @@ private lemma image_succ_subset_iff (D T : Finset ℕ) :
 
 private lemma subset_erase_zero_iff (D A : Finset ℕ) :
     D ⊆ A.erase 0 ↔ D ⊆ A ∧ 0 ∉ D := by
-  simp only [Finset.subset_iff, Finset.mem_erase]
   grind
 
 private lemma card_image_succ (D : Finset ℕ) : (D.image Nat.succ).card = D.card :=
@@ -277,8 +273,7 @@ example : desCount 3 1 {0, 2} = 1 := by decide
 example : desCount 3 3 {0, 1, 2} = 1 := by decide
 
 example : refinedPerm 2 1 ∅ {0, 1} = C 2 * X := by
-  rw [refinedPerm_eq_refined (by lia)]
-  rw [map_ofNat C 2, two_mul]
+  rw [refinedPerm_eq_refined (by lia), map_ofNat C 2, two_mul]
   simp [refined, mem_shiftDown]
 
 example : refinedPerm 3 2 ∅ (Finset.range 3) = 2 * X + 2 * X ^ 2 := by

@@ -261,8 +261,7 @@ theorem kernelWeight_div_kernelWeight_zero {m j : ℕ} {δ s : ℝ}
     apply descPochhammer_pos
     have hj : (j : ℝ) ≤ m := by exact_mod_cast hjm
     linarith
-  have hsm_pos : 0 < (m : ℝ) + s := by
-    positivity
+  have hsm_pos : 0 < (m : ℝ) + s := by positivity
   have hbase_pos : 0 < risingFactorial s m :=
     risingFactorial_pos _ hs
   have hhead_pos : 0 < risingFactorial ((m : ℝ) + s) j :=
@@ -401,8 +400,7 @@ theorem eigenCoefficientCondition_of_action_eq {n : ℕ}
         rw [← Finset.sum_sub_distrib]
         apply Finset.sum_congr rfl
         intro i _
-        rw [Finset.sum_mul]
-        rw [← Finset.sum_sub_distrib]
+        rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
         apply Finset.sum_congr rfl
         intro j _
         ring

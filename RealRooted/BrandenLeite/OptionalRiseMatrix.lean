@@ -30,9 +30,7 @@ theorem optionalRiseMatrixFactor_apply
       if i = j then 1 else if i.val = j.val + 1 then a i else 0 := by
   rw [optionalRiseMatrixFactor, Matrix.add_apply,
     Matrix.one_apply, weightedLowerShift_apply]
-  by_cases hij : i = j
-  · simp [hij]
-  · simp [hij]
+  by_cases hij : i = j <;> simp [hij]
 
 /-- A nonnegative optional-rise factor is totally nonnegative. -/
 theorem optionalRiseMatrixFactor_isTotallyNonneg
@@ -290,8 +288,7 @@ theorem optionalRiseMatrix_apply
           let p : Fin (N + 1) := ⟨i.val - 1, by lia⟩
           have hjp : j.val ≤ p.val := by simp only [p]; lia
           rw [ite_eq_left hi, ih, ih, ite_eq_left hji, ite_eq_left hjp]
-          have hlag : i.val - j.val = (i.val - j.val - 1) + 1 := by
-            lia
+          have hlag : i.val - j.val = (i.val - j.val - 1) + 1 := by lia
           rw [hlag, orderedOptionalRiseCoefficient]
           congr 2
           · lia

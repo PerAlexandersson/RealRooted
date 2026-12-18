@@ -66,8 +66,7 @@ theorem eval_complexify_realAffineLineRestriction {σ : Type*}
         algebraMap ℝ ℂ := by
     ext r
     simp
-  rw [hC]
-  rw [MvPolynomial.eval_map]
+  rw [hC, MvPolynomial.eval_map]
   apply MvPolynomial.eval₂Hom_congr ?_ ?_ rfl
   · ext r
     simp
@@ -78,8 +77,7 @@ theorem eval_complexify_realAffineLineRestriction {σ : Type*}
     (a b : σ → ℝ) (P : MvPolynomial σ ℝ) (t : ℂ) :
     (realAffineLineRestriction a b P).aeval t =
       MvPolynomial.eval (fun i => a i + b i * t) (complexifyMv P) := by
-  rw [Polynomial.aeval_def]
-  rw [← Polynomial.eval_map]
+  rw [Polynomial.aeval_def, ← Polynomial.eval_map]
   exact eval_complexify_realAffineLineRestriction a b P t
 
 /-- The top coefficient of an affine-line restriction of a homogeneous
@@ -112,8 +110,7 @@ theorem MvRealStable.realAffineLineRestriction_splits_ne_zero
     intro w hw
     by_contra him
     rcases lt_or_gt_of_ne him with him_neg | him_pos
-    · have hw_conj : q.aeval (starRingEnd ℂ w) = 0 := by
-        rw [Polynomial.aeval_conj, hw, map_zero]
+    · have hw_conj : q.aeval (starRingEnd ℂ w) = 0 := by rw [Polynomial.aeval_conj, hw, map_zero]
       rw [aeval_realAffineLineRestriction] at hw_conj
       apply hP (fun i => (a i : ℂ) + (b i : ℂ) * starRingEnd ℂ w) ?_
         hw_conj
@@ -156,8 +153,7 @@ theorem mvRealStable_of_forall_realAffineLineRestriction
         (fun i => (a i : ℂ) + (b i : ℂ) * Complex.I) = z := by
       funext i
       exact Complex.ext (by simp [a, b]) (by simp [a, b])
-    rw [hz_eq]
-    exact hzero
+    rwa [hz_eq]
   have him := im_eq_zero_of_aeval_eq_zero hq_ne hq_splits hi
   simp at him
 

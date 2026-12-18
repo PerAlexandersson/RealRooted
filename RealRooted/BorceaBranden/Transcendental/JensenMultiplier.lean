@@ -34,8 +34,7 @@ private theorem isPFMultiplierSequence_pow {c : ℝ} (hc : 0 < c) :
     rw [coeff_diagonalOperator]
     simp only [C_0, add_zero, Polynomial.comp_C_mul_X_coeff]
     ring
-  rw [heq]
-  exact hscaled
+  rwa [heq]
 
 private theorem isPFMultiplierSequence_normalizedDescFactorial (n : ℕ) :
     IsPFMultiplierSequence
@@ -114,8 +113,7 @@ theorem jensenOp_stableOrZero {σ : Type*} [Fintype σ]
     ext α
     rw [hcoeff, MvPolynomial.coeff_jensenOp]
     simp only [MvPolynomial.jensen]
-  rw [← heq]
-  exact hg
+  rwa [← heq]
 
 end
 

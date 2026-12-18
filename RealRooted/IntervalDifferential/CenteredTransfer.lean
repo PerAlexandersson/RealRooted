@@ -49,8 +49,7 @@ theorem transfer_of_centered_disk (D : ℕ) (hD : 3 ≤ D) (H Q : ℝ[X]) (hH0 :
     lia
   obtain ⟨hsplit, hsimple, hbounds⟩ :=
     zigzagTransform_parity_roots_of_disk Q hQ0 (by rw [hQdeg]; exact hD) hparity hdisk
-  have hGdeg : (zigzagTransform Q).natDegree = D := by
-    rw [zigzagTransform_natDegree, hQdeg]
+  have hGdeg : (zigzagTransform Q).natDegree = D := by rw [zigzagTransform_natDegree, hQdeg]
   have hresult := splits_roots_nodup_neg_of_mobius_eval
     (H := H) (G := zigzagTransform Q) hH0 (by rw [hGdeg]; exact hHdeg)
     (zigzagTransform_ne_zero Q hQ0) hsplit hsimple hbounds (by

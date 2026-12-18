@@ -70,10 +70,8 @@ theorem sum_strictLowerPart_mul_eq_sum_below
         c (A i (castBelow i j)) * f (castBelow i j) := by
       symm
       apply Finset.sum_bij (fun j _ => castBelow i j)
-      · intro j _
-        exact Finset.mem_Iio.mpr (Fin.mk_lt_mk.mpr j.isLt)
-      · intro a _ b _ hab
-        exact Fin.ext (congrArg (fun x : Fin (N + 1) => x.val) hab)
+      · exact fun j _ => Finset.mem_Iio.mpr (Fin.mk_lt_mk.mpr j.isLt)
+      · exact fun a _ b _ hab => Fin.ext (congrArg (fun x : Fin (N + 1) => x.val) hab)
       · intro j hj
         have hji : j < i := Finset.mem_Iio.mp hj
         refine ⟨⟨j.val, Fin.mk_lt_mk.mp hji⟩, Finset.mem_univ _, ?_⟩
@@ -186,8 +184,7 @@ theorem regularizedKernelRow_eq_kernelRow_of_diagonal_zero
   next _ =>
     rw [Matrix.strictLowerPart_eq_self_of_lower_diagonal_zero]
     · exact congrFun₂ (Matrix.mul_pow_mul_eq_mul_mul_pow G H q) i 0
-    · intro a b hab
-      exact Matrix.mul_apply_eq_zero_of_lt_of_upper_zero G H hG hH hab
+    · exact fun a b hab => Matrix.mul_apply_eq_zero_of_lt_of_upper_zero G H hG hH hab
     · exact hdiag
   next _ => rfl
 

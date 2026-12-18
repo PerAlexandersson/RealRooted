@@ -77,8 +77,7 @@ private lemma bernOp_preimage_factorization
     simp only [hz] at h
     field_simp at h
     exact_mod_cast (show (i : ℝ) = j by linarith)
-  have hs₀c : s₀.card = m - 2 := by
-    rw [hs₀, Finset.card_image_of_injOn hzinj, Finset.card_range]
+  have hs₀c : s₀.card = m - 2 := by rw [hs₀, Finset.card_image_of_injOn hzinj, Finset.card_range]
   have hne : ((bernOp n) ^ r) (Fr r) ≠ 0 := by
     rw [hBFr]
     exact smul_ne_zero (pow_ne_zero _ (mu_pos n m hmn).ne') hFmon.ne_zero
@@ -178,8 +177,7 @@ lemma eigPoly_eq_prod_closed (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
   have hF0 : F.eval 0 = 0 := by simp [hF]
   have hF1 : F.eval 1 = 0 := by simp [hF]
   obtain ⟨a, hFa, ham⟩ := eig_expand n m hmn F hFdeg.le hF0 hF1
-  have ham1 : a m = 1 := by
-    rw [ham, ← hFdeg]; exact hFmon.leadingCoeff
+  have ham1 : a m = 1 := by rw [ham, ← hFdeg]; exact hFmon.leadingCoeff
   have hmud : ∀ d ∈ Finset.Icc 2 m, mu n d ≠ 0 := fun d hd =>
     (mu_pos n d (by simp at hd; lia)).ne'
   set Fr : ℕ → ℝ[X] := fun r =>
@@ -245,10 +243,8 @@ lemma signVariations_coeffPoly_le (n : ℕ) (hn : 2 ≤ n) (G : ℝ[X]) (h0 : G.
       rw [hp_def, coeffPoly_coeff] at hk ⊢
       by_cases hkn : k ≤ n
       · rw [ite_eq_left hkn] at hk ⊢
-        have hk0 : k ≠ 0 := by
-          rintro rfl; simp [h0] at hk
-        have hkn' : k ≠ n := by
-          rintro rfl; simp [div_self hn0.ne', h1] at hk
+        have hk0 : k ≠ 0 := by rintro rfl; simp [h0] at hk
+        have hkn' : k ≠ n := by rintro rfl; simp [div_self hn0.ne', h1] at hk
         refine ⟨by lia, by lia, ?_⟩
         rw [sign_mul, sign_pos (show (0 : ℝ) < n.choose k by
           exact_mod_cast Nat.choose_pos hkn), mul_one]
@@ -261,8 +257,7 @@ lemma signVariations_coeffPoly_le (n : ℕ) (hn : 2 ≤ n) (G : ℝ[X]) (h0 : G.
 lemma coeffPoly_eval_eq (n : ℕ) (G : ℝ[X]) (t : ℝ) (ht : t ≠ -1) :
     (coeffPoly n G).eval t = (1 + t) ^ n * (bernOp n G).eval (t / (1 + t)) := by
   have ht' : 1 + t ≠ 0 := by intro h; apply ht; linarith
-  have hy : t / (1 + t) ≠ 1 := by
-    intro h; rw [div_eq_one_iff_eq ht'] at h; linarith
+  have hy : t / (1 + t) ≠ 1 := by intro h; rw [div_eq_one_iff_eq ht'] at h; linarith
   rw [bernOp_eval_eq n G _ hy]
   have e1 : 1 - t / (1 + t) = 1 / (1 + t) := by field_simp; ring
   have e2 : t / (1 + t) / (1 / (1 + t)) = t := by field_simp
@@ -363,8 +358,7 @@ lemma eigPoly_eq_prod (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
   have hcard := Finset.card_le_card hsub
   have himg : (Finset.univ.image z).card = (Finset.univ : Finset (Fin (m - 2))).card :=
     le_antisymm Finset.card_image_le (by simp; lia)
-  intro a b hab
-  exact Finset.card_image_iff.mp himg (Finset.mem_univ a) (Finset.mem_univ b) hab
+  exact fun a b hab => Finset.card_image_iff.mp himg (Finset.mem_univ a) (Finset.mem_univ b) hab
 
 /-- Given any factorisation `G_{j+2} = X (X - 1) ∏ (X - z_i)` with `z_i ∈ (0,1)`, the
 eigenpolynomial `Q_{n,j}` is `∏ (X - z_i / (1 - z_i))`. -/
@@ -387,8 +381,7 @@ lemma isEigenpoly_eq_prod_of {n j : ℕ} (hj : j + 3 ≤ n) {Q : ℝ[X]} (hQ : I
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
     obtain ⟨hx0, hx1⟩ := hx
     have hx1' : 1 + x ≠ 0 := by intro h; apply hx1; linarith
-    have hy : x / (1 + x) ≠ 1 := by
-      intro h; rw [div_eq_one_iff_eq hx1'] at h; linarith
+    have hy : x / (1 + x) ≠ 1 := by intro h; rw [div_eq_one_iff_eq hx1'] at h; linarith
     have h1 := congrArg (eval (x / (1 + x))) hc
     rw [Gv_eq_Psi n hn, Psi_eval n _ ((Tv_natDegree n hn v).trans (by lia)) _ hy,
       ← monicPolynomial_sub, hT, eval_smul, hG, smul_eq_mul] at h1

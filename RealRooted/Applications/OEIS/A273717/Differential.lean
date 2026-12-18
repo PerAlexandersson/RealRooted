@@ -54,8 +54,7 @@ theorem generatingFunction_differential :
   have hdtwo : derivative (2 : PowerSeries (Polynomial ℝ)) = 0 := by
     change derivative (C (2 : Polynomial ℝ)) = 0
     exact derivative_C
-  have hf : IsUnit (constantCoeff (2 * A * F - H)) := by
-    simp [quadraticLeading, quadraticLinear]
+  have hf : IsUnit (constantCoeff (2 * A * F - H)) := by simp [quadraticLeading, quadraticLinear]
   refine powerSeries_quadratic_differential_eq_of_certificate Polynomial.derivative'
     A H F (X * differentialU) differentialV differentialW 3
     (generatingFunction_quadratic (Polynomial.X : Polynomial ℝ)) ?_ ?_ hf <;>

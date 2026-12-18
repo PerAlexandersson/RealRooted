@@ -113,14 +113,11 @@ lemma complex_root_ne_zero_of_coeff_zero_pos {p : ℝ[X]} {z : ℂ}
   intro hz0
   have hzroot : (p.map (algebraMap ℝ ℂ)).IsRoot z :=
     isRoot_of_mem_roots hz
-  rw [Polynomial.IsRoot.def] at hzroot
-  rw [hz0, Polynomial.eval_map_algebraMap] at hzroot
+  rw [Polynomial.IsRoot.def, hz0, Polynomial.eval_map_algebraMap] at hzroot
   have hroot_map : (Polynomial.aeval (algebraMap ℝ ℂ (0 : ℝ)) p) = 0 := by simpa using hzroot
   rw [Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval] at hroot_map
   have heval : p.eval 0 = 0 := Complex.ofReal_eq_zero.mp hroot_map
-  have hcoeff : p.coeff 0 = 0 := by
-    rw [Polynomial.coeff_zero_eq_eval_zero]
-    exact heval
+  have hcoeff : p.coeff 0 = 0 := by rwa [Polynomial.coeff_zero_eq_eval_zero]
   linarith
 
 /-- Karlin's repeated matrices force a linear lower bound on the sampled sine
@@ -193,9 +190,7 @@ lemma arg_eq_pi_of_real_complex_root_of_isPolyaFreqSeq_coeff {p : ℝ[X]} {z : �
     exact Complex.ofReal_eq_zero.mp hroot_map
   have hzmem : z.re ∈ p.roots := (Polynomial.mem_roots hp0).mpr hzroot_real
   have hnonpos : z.re ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hpnn z.re hzmem
-  have hzre_ne : z.re ≠ 0 := by
-    intro hzre
-    exact hz_ne (Complex.ext hzre him)
+  have hzre_ne : z.re ≠ 0 := by exact fun hzre => hz_ne (Complex.ext hzre him)
   have hzre_neg : z.re < 0 := lt_of_le_of_ne hnonpos hzre_ne
   exact Complex.arg_eq_pi_iff.mpr ⟨hzre_neg, him⟩
 
@@ -236,8 +231,7 @@ theorem aswKarlinSectorThreshold_le_abs_arg_of_im_ne_zero {p : ℝ[X]} {z : ℂ}
       (((p.natDegree + order - 1 : ℕ) : ℝ) * |z.arg|) /
           Real.pi < (order : ℝ) := by
     apply (div_lt_iff₀ Real.pi_pos).2
-    rw [hspan_cast]
-    exact hmul
+    rwa [hspan_cast]
   let gap : ℝ :=
     (order : ℝ) -
       (((p.natDegree + order - 1 : ℕ) : ℝ) * |z.arg|) / Real.pi
@@ -250,8 +244,7 @@ theorem aswKarlinSectorThreshold_le_abs_arg_of_im_ne_zero {p : ℝ[X]} {z : ℂ}
     exact_mod_cast hfrac.trans hblocks
   have hlarge : (3 : ℝ) < (blocks : ℝ) * gap := by
     have hmulGap := mul_lt_mul_of_pos_right hblocks hgap
-    rw [div_mul_cancel₀ _ hgap.ne'] at hmulGap
-    exact hmulGap
+    rwa [div_mul_cancel₀ _ hgap.ne'] at hmulGap
   have hlower :=
     aswKarlinRepeatedSineVariationLowerBound
       hz hdegree hconst hpf horder hblocks_pos him

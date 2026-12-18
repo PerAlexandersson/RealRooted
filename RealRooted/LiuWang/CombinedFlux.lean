@@ -30,8 +30,7 @@ namespace RealRooted.LiuWang
 private lemma exists_root_of_one_lt_rootMultiplicity {f : ℝ[X]} (hf0 : f ≠ 0)
     (hnodup : ¬ f.roots.Nodup) : ∃ r, f.IsRoot r ∧ 1 < f.rootMultiplicity r := by
   have hnot_count : ¬ ∀ r, f.roots.count r ≤ 1 := by
-    intro hcount
-    exact hnodup (Multiset.nodup_iff_count_le_one.mpr hcount)
+    exact fun hcount => hnodup (Multiset.nodup_iff_count_le_one.mpr hcount)
   obtain ⟨r, hcount⟩ := not_forall.mp hnot_count
   have hmult : 1 < f.rootMultiplicity r := by
     rw [← count_roots]
@@ -75,14 +74,10 @@ private lemma cofactor_sum_factor_and_degrees
     rw [natDegree_mul hd_ne hqf_ne]
     simp [hd, Nat.add_comm]
   refine ⟨hsum_factor, hF_factor, hqF_pos, ?_, ?_⟩
-  · have h : (d * qf).natDegree ≤ (d * qF).natDegree := by
-      rw [hdf, hF_factor]
-      exact hdeg_lo
+  · have h : (d * qf).natDegree ≤ (d * qF).natDegree := by rwa [hdf, hF_factor]
     rw [hqf_deg, hqF_deg] at h
     lia
-  · have h : (d * qF).natDegree ≤ (d * qf).natDegree + 1 := by
-      rw [hdf, hF_factor]
-      exact hdeg_hi
+  · have h : (d * qF).natDegree ≤ (d * qf).natDegree + 1 := by rwa [hdf, hF_factor]
     rw [hqF_deg, hqf_deg] at h
     lia
 
@@ -110,8 +105,7 @@ private lemma cofactor_combined_flux
     rw [eval_mul, mul_assoc]
     exact mul_nonpos_of_nonpos_of_nonneg (hrepeated i hi r hrf hmult)
       ((hqg_inter i hi).eval_mul_eval_derivative_nonneg (hqg_pos i hi) hqf_pos ht)
-  · have htf : f.IsRoot t := by
-      rw [← hdf, Polynomial.IsRoot.def, eval_mul, ht.eq_zero, mul_zero]
+  · have htf : f.IsRoot t := by rw [← hdf, Polynomial.IsRoot.def, eval_mul, ht.eq_zero, mul_zero]
     have hder_eval : f.derivative.eval t = d.eval t * qf.derivative.eval t := by
       rw [← hdf, derivative_mul, eval_add, eval_mul, eval_mul, ht.eq_zero]
       ring
@@ -168,10 +162,8 @@ theorem strictInterl_mul_add_sum_mul_of_combined_flux_of_pos
       let qf : ℝ[X] := f /ₘ d
       let qg : ι → ℝ[X] := fun i ↦ g i /ₘ d
       let qF : ℝ[X] := a * qf + ∑ i ∈ s, b i * qg i
-      have hd_ne : d ≠ 0 := by
-        simp [d, X_sub_C_ne_zero]
-      have hdf : d * qf = f := by
-        simpa [d, qf] using (mul_divByMonic_eq_iff_isRoot.mpr hrf)
+      have hd_ne : d ≠ 0 := by simp [d, X_sub_C_ne_zero]
+      have hdf : d * qf = f := by simpa [d, qf] using (mul_divByMonic_eq_iff_isRoot.mpr hrf)
       have hqf_ne : qf ≠ 0 := by
         intro hqf_zero
         rw [hqf_zero, mul_zero] at hdf
@@ -222,8 +214,7 @@ theorem strictInterl_mul_add_sum_mul_of_combined_flux_of_pos
         ih qf.natDegree hqf_lt hqf_pos hqf_splits hqg_inter hqg_pos hqflux
           hqrepeated hqF_pos hqdeg_lo hqdeg_hi rfl
       have hrestore := hq.mul_X_sub_C_both r
-      rw [hdf, hF_factor] at hrestore
-      exact hrestore
+      rwa [hdf, hF_factor] at hrestore
 
 /-- The derivative--lag specialization of the combined-flux criterion.
 
@@ -284,7 +275,6 @@ theorem strictInterl_derivative_lag_of_combined_flux
       (by rw [hsum]; exact hF_pos)
       (by rw [hsum]; exact hdeg_lo)
       (by rw [hsum]; exact hdeg_hi)
-    rw [hsum] at hstep
-    exact hstep
+    rwa [hsum] at hstep
 
 end RealRooted.LiuWang

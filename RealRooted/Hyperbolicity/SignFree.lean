@@ -59,8 +59,7 @@ private theorem MvRealStable.homogeneousComponent_totalDegree_fin
       funext e
       rw [Finsupp.degree_apply]
       rfl
-    rw [MvPolynomial.totalDegree, hfun]
-    exact hdegree
+    rwa [MvPolynomial.totalDegree, hfun]
   have hex : ∃ d ∈ P.support,
       Finsupp.weight w d = -(P.totalDegree : ℤ) := by
     refine ⟨d, hd, ?_⟩
@@ -81,8 +80,7 @@ private theorem MvRealStable.homogeneousComponent_totalDegree_fin
     rw [show Finsupp.weight w e = -(e.degree : ℤ) by
       simpa [w] using weight_neg_one_eq_neg_degree e]
     simp
-  rw [heq] at hstable
-  exact hstable
+  rwa [heq] at hstable
 
 private theorem totalDegree_rename_of_injective
     {R σ τ : Type*} [CommSemiring R] (f : σ → τ)
@@ -114,14 +112,12 @@ theorem MvRealStable.eval_homogeneousComponent_totalDegree_ne_zero
     MvPolynomial.eval b
       (MvPolynomial.homogeneousComponent P.totalDegree P) ≠ 0 := by
   let H := MvPolynomial.homogeneousComponent P.totalDegree P
-  have hHstable : MvRealStable H := by
-    simpa [H] using hst.homogeneousComponent_totalDegree
+  have hHstable : MvRealStable H := by simpa [H] using hst.homogeneousComponent_totalDegree
   have hHhom : (complexifyMv H).IsHomogeneous P.totalDegree := by
     exact (MvPolynomial.homogeneousComponent_isHomogeneous
       P.totalDegree P).map Complex.ofRealHom
   intro heval
-  have hevalH : MvPolynomial.eval b H = 0 := by
-    simpa [H] using heval
+  have hevalH : MvPolynomial.eval b H = 0 := by simpa [H] using heval
   have hcomplexEval :
       MvPolynomial.eval (fun i => (b i : ℂ)) (complexifyMv H) = 0 := by
     change MvPolynomial.eval (Complex.ofRealHom ∘ b)
@@ -179,8 +175,7 @@ example :
       MvPolynomial.map_C, MvPolynomial.eval_X,
       MvPolynomial.eval_C]
     intro hzero
-    have hmul : z 0 * z 1 = 1 := by
-      simpa using sub_eq_zero.mp hzero
+    have hmul : z 0 * z 1 = 1 := by simpa using sub_eq_zero.mp hzero
     have hz0 : z 0 ≠ 0 := fun h => by
       rw [h, zero_mul] at hmul
       exact zero_ne_one hmul

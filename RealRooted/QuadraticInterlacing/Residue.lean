@@ -103,8 +103,7 @@ theorem quadraticParameterEvaluation_positive_root_count_eq_one
         (fun μ hμ => hsplits μ hμ.1)
         (fun μ hμ => hsimple μ hμ.1) hRcount
       simpa only [q] using hexact.2
-    · have hxsNil : xs = [] := by
-        simpa using hlen
+    · have hxsNil : xs = [] := by simpa using hlen
       subst xs
       have haCases : a = c ∨ a = d := by simpa using hamem
       obtain ⟨R, hRcount, hdR⟩ :=
@@ -275,8 +274,7 @@ theorem quadraticInterlacingTangent_residue_nonneg_of_nonexceptional
         (fun μ hμ => quadraticParameterEvaluation_not_isRoot_after_last_positive
           hrF (xs := []) (by simpa using hrs) hμ.1)
         hdrop
-    · have hxsNil : xs = [] := by
-        simpa using hlen
+    · have hxsNil : xs = [] := by simpa using hlen
       subst xs
       have haCases : a = c ∨ a = d := by simpa using hamem
       obtain ⟨R, hRcount, hdR⟩ :=

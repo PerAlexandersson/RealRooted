@@ -254,97 +254,35 @@ theorem sameDegree_rootCountAbove_pointwise_of_exists_pos_isRoot
     ((f.roots.filter (x < ·)).card : ℤ) - (g.roots.filter (x < ·)).card ≤ 1 ∧
       ((g.roots.filter (x < ·)).card : ℤ) - (f.roots.filter (x < ·)).card ≤ 1 := by
   obtain ⟨μ, hμ, hroot⟩ := hcross
-  obtain ⟨_, _, _, _, huniq⟩ :=
-    hfg.root_crossing_data_unique_add_right hno hμ hroot
-  have hsimple : HasSimpleRoots (f + C μ * g) :=
-    hfg.hasSimpleRoots_add_right hno hμ
-  obtain ⟨ε, hε_pos, hε⟩ :=
-    exists_eps_card_roots_gt_bounds_near_simple_root
-      (f := f) (g := g) (μ := μ) (x := x)
-      (by simpa using (hfg (lam := 1) (μ := μ) zero_lt_one hμ).2)
-      hsimple hroot
-  let δ : ℝ := min (μ / 2) (ε / 2)
-  have hδ_pos : 0 < δ := by grind
-  have hδ_lt_μ : δ < μ := by grind
-  have hδ_lt_ε : δ < ε := by grind
-  let μL : ℝ := μ - δ
-  let μR : ℝ := μ + δ
-  have hμL_pos : 0 < μL := by grind
-  have hμL_lt_μ : μL < μ := by grind
-  have hμR_pos : 0 < μR := by grind
-  have hμ_lt_μR : μ < μR := by grind
-  have hdistL : |μL - μ| < ε := by grind
-  have hdistR : |μR - μ| < ε := by grind
-  have hsplit_pos : ∀ τ : ℝ, 0 < τ → (f + C τ * g).Splits := fun τ hτ ↦ by
+  obtain ⟨_, _, _, _, huniq⟩ := hfg.root_crossing_data_unique_add_right hno hμ hroot
+  have hsplit (τ : ℝ) (hτ : 0 < τ) : (f + C τ * g).Splits := by
     simpa using (hfg (lam := 1) (μ := τ) zero_lt_one hτ).2
-  have hdeg_pos :
-      ∀ τ : ℝ, 0 < τ → (f + C τ * g).natDegree = f.natDegree :=
-    fun τ hτ => by
-    have hle : f.natDegree ≤ g.natDegree := by simp [hdeg]
-    simpa [hdeg] using
-      (PosComboRealRooted.family_natDegree_right
-        (f := f) (g := g) hle hf_pos hg_pos hτ)
-  have hμL_deg : (f + C μL * g).natDegree = (f + C μ * g).natDegree := by
-    simp [hdeg_pos μL hμL_pos, hdeg_pos μ hμ]
-  have hμR_deg : (f + C μR * g).natDegree = (f + C μ * g).natDegree := by
-    simp [hdeg_pos μR hμR_pos, hdeg_pos μ hμ]
-  obtain ⟨hP_le_L, hL_le_P⟩ :=
-    hε μL hdistL (hsplit_pos μL hμL_pos) hμL_deg
-  obtain ⟨hP_le_R, hR_le_P⟩ :=
-    hε μR hdistR (hsplit_pos μR hμR_pos) hμR_deg
-  have hL_le_R_add_one :
-      ((f + C μL * g).roots.filter (x < ·)).card ≤
-        ((f + C μR * g).roots.filter (x < ·)).card + 1 :=
-    le_trans hL_le_P (Nat.succ_le_succ hP_le_R)
-  have hR_le_L_add_one :
-      ((f + C μR * g).roots.filter (x < ·)).card ≤
-        ((f + C μL * g).roots.filter (x < ·)).card + 1 :=
-    le_trans hR_le_P (Nat.succ_le_succ hP_le_L)
-  have hne_left_interval :
-      ∀ τ ∈ Set.Icc (0 : ℝ) μL, ¬ (f + C τ * g).IsRoot x :=
-    fun τ hτ hrootτ => by
-    grind
-  have hF_eq_L :
-      (f.roots.filter (x < ·)).card =
-        ((f + C μL * g).roots.filter (x < ·)).card := by
-    simpa using
-      rightFamily_card_roots_gt_eq_of_no_isRoot_interval_sameDegree
-        (f := f) (g := g) (μ₀ := 0) (μ₁ := μL) (x := x)
-        hf_pos hg_pos hfg hdeg (by norm_num) (le_of_lt hμL_pos)
-        hne_left_interval
-  have hne_right_interval :
-      ∀ η ∈ Set.Icc (0 : ℝ) μR⁻¹, ¬ (g + C η * f).IsRoot x :=
-    fun η hη hrootη ↦ by
-    by_cases hη0 : η = 0
-    · grind
-    · have hη_pos : 0 < η := lt_of_le_of_ne hη.1 (fun h ↦ hη0 h.symm)
-      have hη_ne : η ≠ 0 := ne_of_gt hη_pos
-      have hroot_right : (f + C η⁻¹ * g).IsRoot x := by
-        have hiff :=
-          add_right_isRoot_iff_add_left_inv
-            (f := f) (g := g) (μ := η⁻¹) (x := x) (inv_ne_zero hη_ne)
-        grind
-      have hη_inv_eq : η⁻¹ = μ :=
-        huniq η⁻¹ (inv_pos.mpr hη_pos) hroot_right
-      have hη_eq : η = μ⁻¹ := by grind
-      have hμR_inv_lt_μ_inv : μR⁻¹ < μ⁻¹ := by
-        simpa [one_div] using one_div_lt_one_div_of_lt hμ hμ_lt_μR
-      grind
-  have hG_eq_Rinv :
-      (g.roots.filter (x < ·)).card =
-        ((g + C μR⁻¹ * f).roots.filter (x < ·)).card := by
-    have hμR_inv_pos : 0 < μR⁻¹ := inv_pos.mpr hμR_pos
-    simpa using
-      rightFamily_card_roots_gt_eq_of_no_isRoot_interval_sameDegree
-        (f := g) (g := f) (μ₀ := 0) (μ₁ := μR⁻¹) (x := x)
-        hg_pos hf_pos (PosComboRealRooted.comm hfg) hdeg.symm
-        (by norm_num) (le_of_lt hμR_inv_pos) hne_right_interval
-  have hR_eq_Rinv :
-      ((f + C μR * g).roots.filter (x < ·)).card =
-        ((g + C μR⁻¹ * f).roots.filter (x < ·)).card :=
-    add_right_roots_gt_card_eq_add_left_inv
-      (f := f) (g := g) (μ := μR) (x := x) (ne_of_gt hμR_pos)
-  grind
+  have hdeg' (τ : ℝ) (hτ : 0 < τ) : (f + C τ * g).natDegree = f.natDegree := by
+    simpa [hdeg] using PosComboRealRooted.family_natDegree_right hdeg.ge hf_pos hg_pos hτ
+  obtain ⟨ε, hε_pos, hε⟩ := exists_eps_card_roots_gt_bounds_near_simple_root
+    (hsplit μ hμ) (hfg.hasSimpleRoots_add_right hno hμ) hroot
+  obtain ⟨δ, hδ, hδμ, hδε⟩ : ∃ δ : ℝ, 0 < δ ∧ δ < μ ∧ δ < ε :=
+    ⟨min μ ε / 2, by grind, by grind, by grind⟩
+  have hL : 0 < μ - δ := by linarith
+  have hR : 0 < μ + δ := by linarith
+  obtain ⟨h1, h2⟩ := hε (μ - δ) (abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩) (hsplit _ hL)
+    (by rw [hdeg' _ hL, hdeg' μ hμ])
+  obtain ⟨h3, h4⟩ := hε (μ + δ) (abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩) (hsplit _ hR)
+    (by rw [hdeg' _ hR, hdeg' μ hμ])
+  have hF := rightFamily_card_roots_gt_eq_of_no_isRoot_interval_sameDegree (x := x)
+    hf_pos hg_pos hfg hdeg le_rfl hL.le fun τ hτ hτr ↦ by
+      rcases hτ.1.eq_or_lt with h | h
+      · exact hxf (by simpa [← h] using hτr)
+      · linarith [huniq τ h hτr, hτ.2]
+  have hG := rightFamily_card_roots_gt_eq_of_no_isRoot_interval_sameDegree (x := x)
+    hg_pos hf_pos hfg.comm hdeg.symm le_rfl (inv_pos.2 hR).le fun η hη hηr ↦ by
+      rcases hη.1.eq_or_lt with h | h
+      · exact hxg (by simpa [← h] using hηr)
+      · linarith [huniq _ (inv_pos.2 h) ((add_right_isRoot_iff_add_left_inv h.ne').1 hηr),
+          (le_inv_comm₀ h hR).1 hη.2]
+  rw [C_0, zero_mul, add_zero] at hF hG
+  have := add_right_roots_gt_card_eq_add_left_inv (f := f) (g := g) (x := x) hR.ne'
+  lia
 
 /-- Same-degree strict-upper root-count bounds from positive-combination
 real-rootedness and no common roots.

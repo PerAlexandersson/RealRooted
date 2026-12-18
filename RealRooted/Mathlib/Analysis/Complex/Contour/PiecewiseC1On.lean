@@ -201,8 +201,7 @@ theorem exists_Icc_subset_uIcc_disjoint {s : Set ℝ} (hs : IsClosed s) {t : ℝ
     exact mem_interior_iff_mem_nhds.mpr hnhds
   · exact Icc_min_max.subset (Ioo_subset_Icc_self (hsub hx).1)
   · rw [Set.disjoint_right]
-    intro x hx
-    exact (hsub (Ioo_subset_Icc_self hx)).2
+    exact fun x hx => (hsub (Ioo_subset_Icc_self hx)).2
 
 /-- **Differentiability off a finite set.** A piecewise-`C¹` curve is differentiable at every
 interior parameter outside a finite set — the breakpoints. -/

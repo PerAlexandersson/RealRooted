@@ -71,8 +71,7 @@ theorem basisTransform_add (B : ℕ → R[X]) (p q : R[X]) :
 
 theorem basisTransform_smul (B : ℕ → R[X]) (a : R) (p : R[X]) :
     basisTransform B (a • p) = C a * basisTransform B p := by
-  rw [basisTransform, basisTransform]
-  rw [Polynomial.sum_smul_index]
+  rw [basisTransform, basisTransform, Polynomial.sum_smul_index]
   · simp [Polynomial.sum_def, Finset.mul_sum, mul_assoc]
   · simp
 
@@ -176,8 +175,7 @@ theorem coeff_basisTransform_natDegree_eq_one_of_monic
   · rw [hp.coeff_natDegree]
     have hcoeff : (B p.natDegree).coeff p.natDegree = 1 := by
       have htop := (hBmonic p.natDegree).coeff_natDegree
-      rw [hBdeg p.natDegree] at htop
-      exact htop
+      rwa [hBdeg p.natDegree] at htop
     simp [hcoeff]
   · intro n hn hne
     have hnle : n ≤ p.natDegree :=
@@ -185,8 +183,7 @@ theorem coeff_basisTransform_natDegree_eq_one_of_monic
     have hnlt : n < p.natDegree := lt_of_le_of_ne hnle hne
     have hzero : (B n).coeff p.natDegree = 0 := by
       apply coeff_eq_zero_of_natDegree_lt
-      rw [hBdeg n]
-      exact hnlt
+      rwa [hBdeg n]
     simp [hzero]
 
 /-- A degree-exact monic triangular basis sends monic polynomials to monic
@@ -227,8 +224,7 @@ theorem basisTransform_X_mul_of_succ_derivative
       A * basisTransform B p + D * (basisTransform B p).derivative := by
   apply basisTransform_X_mul_of_succ B
     (LinearMap.mul R R[X] A + (LinearMap.mul R R[X] D).comp derivative) ?_ p
-  intro n
-  exact hsucc n
+  exact fun n => hsucc n
 
 /-- A basis transform transports multiplication by `X` when the successor
 recurrence also contains the basis index. The indexed term is represented on
@@ -360,8 +356,7 @@ theorem basisTransform_natDegree_eq
       have hnlt : n < p.natDegree := lt_of_le_of_ne hnle hne
       have hzero : (B n).coeff p.natDegree = 0 := by
         apply coeff_eq_zero_of_natDegree_lt
-        rw [hdegree n]
-        exact hnlt
+        rwa [hdegree n]
       simp [hzero]
 
 end Domain

@@ -120,7 +120,6 @@ theorem basisMap_factorization_of_scalarIndex_recurrence
   simp only [LinearMap.coe_comp, Function.comp_apply, Polynomial.lsum_apply,
     LinearMap.toSpanSingleton_apply, zero_smul, Polynomial.sum_monomial_index,
     Polynomial.basisTransformₗ_apply, basisTransform_monomial]
-  rw [hrow]
-  rw [← Polynomial.smul_eq_C_mul, map_smul]
+  rw [hrow, ← Polynomial.smul_eq_C_mul, map_smul]
 
 end RealRooted

@@ -74,8 +74,7 @@ private lemma exists_radius_four {a d : ℝ} (ha : 0 < a) (h : 27 * d ^ 2 ≤ a 
   · refine ⟨(a + 1) / a, div_pos (by linarith) ha, ?_⟩
     simp only [hd, abs_zero, mul_zero, zero_mul, sub_zero]
     apply (mul_le_mul_iff_right₀ ha).mp
-    have hid : a * ((a + 1) / a) ^ 2 * a = (a + 1) ^ 2 := by
-      field_simp
+    have hid : a * ((a + 1) / a) ^ 2 * a = (a + 1) ^ 2 := by field_simp
     nlinarith [sq_nonneg a]
   · have hdpos : 0 < |d| := abs_pos.mpr hd
     refine ⟨a / (3 * |d|), div_pos ha (by positivity), ?_⟩

@@ -117,8 +117,7 @@ theorem isMonicOfDegree_cubicExponentialRow (lam s : ℝ) (n : ℕ) :
   | ind n ih =>
     rcases n with _|_|_|n
     · exact isMonicOfDegree_zero_iff.mpr (cubicExponentialRow_zero ..)
-    · rw [cubicExponentialRow_one]
-      exact hA
+    · rwa [cubicExponentialRow_one]
     · rw [cubicExponentialRow_two]
       apply (hA.pow 2).add_right
       exact (natDegree_C_mul_le ..).trans_lt (by simp)

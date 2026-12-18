@@ -65,9 +65,7 @@ theorem weightedIndepPoly_eq_indepPolyOn_indicator
         (fun v => if v ∈ T then 1 else 0) =
         weightedIndepPolyOn G T
           (fun v => if v ∈ T then 1 else 0) := by
-      apply weightedIndepPolyOn_eq_of_subset_of_eq_zero G
-      · simp
-      · simp
+      apply weightedIndepPolyOn_eq_of_subset_of_eq_zero G <;> simp
     _ = weightedIndepPolyOn G T (fun _ => 1) := by
       apply weightedIndepPolyOn_congr G
       simp
@@ -85,8 +83,7 @@ theorem indepPolyOn_eq_one_add_X_pow_of_isIndepSet
     simp only [indepSetsOn, Finset.mem_filter, Finset.mem_powerset]
     constructor
     · exact fun h => h.1
-    · intro ht
-      exact ⟨ht, hS.mono (by exact_mod_cast ht)⟩
+    · exact fun ht => ⟨ht, hS.mono (by exact_mod_cast ht)⟩
   rw [indepPolyOn, hsets]
   ext k
   rw [Polynomial.finsetSum_coeff, Polynomial.coeff_one_add_X_pow]
@@ -105,9 +102,7 @@ theorem indepPolyOn_claw_obstruction
     (hind : G.IsNIndepSet 3 s) :
     indepPolyOn G (insert v s) =
       1 + 4 * X + 3 * X ^ 2 + X ^ 3 := by
-  have hv : v ∉ s := by
-    intro hvs
-    exact (G.loopless.irrefl v) (hneigh v hvs)
+  have hv : v ∉ s := by exact fun hvs => (G.loopless.irrefl v) (hneigh v hvs)
   have hfilter : s.filter (fun w => ¬ G.Adj v w) = ∅ := by
     apply Finset.filter_eq_empty_iff.mpr
     intro w hw

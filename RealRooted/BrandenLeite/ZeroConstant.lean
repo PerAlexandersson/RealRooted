@@ -78,8 +78,7 @@ theorem exists_pf_pos_zero_approximation
     by_contra hk0
     exact (Nat.not_lt_of_ge (Nat.find_min' hexists hk0)) hk
   have hu_pf : IsPolyaFreqSeq u := hf.tail_of_zeros r hzero
-  have hu0pos : 0 < u 0 := by
-    simpa [u] using hrpos
+  have hu0pos : 0 < u 0 := by simpa [u] using hrpos
   have hf_eq : f = fun n => if r ≤ n then u (n - r) else 0 := by
     funext n
     by_cases hrn : r ≤ n
@@ -124,8 +123,7 @@ theorem exists_pf_pos_zero_approximation_of_pf
       simpa [ε] using
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
     refine ⟨a, ?_, ?_, ?_⟩
-    · intro k
-      exact (IsPFPolynomial.of_C_nonneg (hεpos k).le).to_sequence
+    · exact fun k => (IsPFPolynomial.of_C_nonneg (hεpos k).le).to_sequence
     · intro k
       simpa [a] using hεpos k
     · intro n

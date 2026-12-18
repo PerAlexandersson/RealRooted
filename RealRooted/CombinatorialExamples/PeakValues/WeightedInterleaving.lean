@@ -40,8 +40,7 @@ theorem peakValuePolynomial_isMultiaffine (n : ℕ) :
   classical
   unfold peakValuePolynomial
   apply MvPolynomial.IsMultiaffine.sum
-  intro π _
-  exact peakValueMonomial_isMultiaffine π
+  exact fun π _ => peakValueMonomial_isMultiaffine π
 
 theorem peakValuePolynomial_hasNonnegCoeffs (n : ℕ) :
     MvPolynomial.HasNonnegCoeffs (peakValuePolynomial n) := by
@@ -50,8 +49,7 @@ theorem peakValuePolynomial_hasNonnegCoeffs (n : ℕ) :
   apply MvPolynomial.HasNonnegCoeffs.sum
   intro π _
   apply MvPolynomial.HasNonnegCoeffs.prod
-  intro v _
-  exact MvPolynomial.HasNonnegCoeffs.X v
+  exact fun v _ => MvPolynomial.HasNonnegCoeffs.X v
 
 @[simp] theorem eval_one_peakValuePolynomial (n : ℕ) :
     MvPolynomial.eval (fun _ => 1) (peakValuePolynomial n) = n.factorial := by
@@ -63,8 +61,7 @@ theorem peakValuePolynomial_ne_zero (n : ℕ) :
   intro hzero
   have h := congrArg (MvPolynomial.eval (fun _ => (1 : ℝ))) hzero
   simp only [eval_one_peakValuePolynomial, map_zero] at h
-  have hfac : (n.factorial : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
+  have hfac : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
   exact hfac h
 
 theorem identifyLast_peakValuePolynomial_hasNonnegCoeffs (n : ℕ) :
@@ -123,8 +120,7 @@ theorem pderiv_none_identifyLast_peakValuePolynomial_ne_zero
   rw [hpzero] at haff
   simp only [map_zero, zero_mul, zero_add] at haff
   have hfac : 0 < (n.factorial : ℝ) := by positivity
-  have hnminus : 0 < ((n - 1 : ℕ) : ℝ) := by
-    exact_mod_cast Nat.sub_pos_of_lt (by lia : 1 < n)
+  have hnminus : 0 < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast Nat.sub_pos_of_lt (by lia : 1 < n)
   have hprod : 0 < ((n - 1 : ℕ) : ℝ) * (n.factorial : ℝ) :=
     mul_pos hnminus hfac
   have hnsub : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by

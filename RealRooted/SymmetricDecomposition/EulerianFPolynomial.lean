@@ -62,8 +62,7 @@ theorem eq_fPolynomial_generalizedEulerian_one_of_recurrence {P : ℕ → ℝ[X]
     rw [generalizedEulerian_succ]
     simp only [one_mul, map_one]
     ring
-  · intro k
-    exact (generalizedEulerian_natDegree 1 k).le
+  · exact fun k => (generalizedEulerian_natDegree 1 k).le
   · intro k
     rw [hrec, ha, hb]
     simp only [map_add, map_ofNat]
@@ -79,8 +78,7 @@ theorem fPolynomial_coeff_top_pos_and_above {p : ℝ[X]} {n : ℕ}
   constructor
   · rw [coeff_fPolynomial_top_eq_eval_one hdeg]
     exact eval_one_pos_of_hasNonnegCoeffs hp hp0
-  · intro k hk
-    exact coeff_eq_zero_of_natDegree_lt ((fPolynomial_natDegree_le n p).trans_lt hk)
+  · exact fun k hk => coeff_eq_zero_of_natDegree_lt ((fPolynomial_natDegree_le n p).trans_lt hk)
 
 /-- The nonzero tail of the lag-two Eulerian recurrence is an interval Euler
 step. The initial zero row is part of the hypotheses, so it is never silently

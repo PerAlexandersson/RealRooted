@@ -117,8 +117,7 @@ theorem radialSchurMinor_eq_norm_pow_mul_conjugateProduct {p : ℂ[X]} (hp : p �
   have hcoeff : (fun j => p.leadingCoeff * q.coeff j) = p.coeff := by
     funext j
     dsimp [q]
-    rw [coeff_mul_C]
-    rw [mul_left_comm, mul_inv_cancel₀ hlc, mul_one]
+    rw [coeff_mul_C, mul_left_comm, mul_inv_cancel₀ hlc, mul_one]
   have hroots : q.conjugateProduct = p.conjugateProduct := by
     have hqroots : q.roots = p.roots := by
       dsimp [q]
