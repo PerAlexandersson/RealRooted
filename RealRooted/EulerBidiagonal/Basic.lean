@@ -233,102 +233,42 @@ private theorem step_simpleNegRooted_and_strictInterl {a b c : ℝ} {d : ℕ} (q
     (hq : SimpleNegRooted q d) (hd : 1 ≤ d) :
     SimpleNegRooted (step a b q) (d + 1) ∧
       StrictInterl (comparison c q) (step a b q) := by
-  have hcpos : 0 < c := by
-    rw [hc]
-    nlinarith
-  have hfac_u : 0 < c / 2 + (d : ℝ) := by
-    have hd' : 0 < (d : ℝ) := by positivity
-    nlinarith
-  have hu_data := u_natDegree_and_leadingCoeff c q d hq.natDegree_eq
-    (mul_ne_zero (ne_of_gt hfac_u) (ne_of_gt hq.pos))
+  have hfac : 0 < c / 2 + (d : ℝ) := by
+    have : (1 : ℝ) ≤ d := by exact_mod_cast hd
+    rw [hc]; linarith
+  have hu := u_natDegree_and_leadingCoeff c q d hq.natDegree_eq (mul_pos hfac hq.pos).ne'
   have hu_pos : HasPosLeadingCoeff (comparison c q) := by
-    rw [HasPosLeadingCoeff, hu_data.2]
-    exact mul_pos hfac_u hq.pos
-  have hdq : 1 ≤ q.natDegree := by rwa [hq.natDegree_eq]
-  have hq_der : Interlaces q.derivative q :=
-    derivative_interlaces_of_pos hq.splits hq.pos hdq
-  have hq_der_pos : HasPosLeadingCoeff q.derivative :=
-    HasPosLeadingCoeff.derivative hq.pos (by rw [hq.natDegree_eq]; lia)
-  have hstrict_qu : StrictInterl q (comparison c q) := by
-    have hdeg_u : (comparison c q).natDegree = q.natDegree := by rw [hu_data.1, hq.natDegree_eq]
-    have hu_expr_pos : HasPosLeadingCoeff
-        (C (c / 2) * q + X * q.derivative) := by
-      simpa [comparison, add_comm] using hu_pos
-    have hu_expr_deg :
-        (C (c / 2) * q + X * q.derivative).natDegree = q.natDegree := by
-      simpa [comparison, add_comm] using hdeg_u
-    have h := strictInterl_of_interlaces_evalCoeff_nonpos
-      (f := q) (g := q.derivative) (a := C (c / 2)) (b := X)
-      hq_der hq_der_pos hu_expr_pos hu_expr_deg.ge
-      (hu_expr_deg.le.trans (Nat.le_succ _))
-      (by
-        intro r hr
-        simp only [eval_X]
-        exact (hq.isRoot_neg hr).le)
-    simpa [comparison, add_comm] using h
-  have hno_qu := no_common_comparison (c := c) q hq
-  have hu_simple : HasSimpleRoots (comparison c q) :=
-    hstrict_qu.hasSimpleRoots_of_no_common_root hno_qu |>.2
-  have hroot_sign : ∀ s : ℝ, (comparison c q).IsRoot s →
-      (step a b q).eval s * (comparison c q).derivative.eval s < 0 := by
-    intro s hs
-    have hs_mem : s ∈ (comparison c q).roots := (mem_roots hu_simple.ne_zero).mpr hs
-    have hq_ne : q.eval s ≠ 0 := by
-      intro hzero
-      have hq_root : q.IsRoot s := by simpa [Polynomial.IsRoot.def] using hzero
-      exact hno_qu s ⟨hq_root, hs⟩
+    rw [HasPosLeadingCoeff, hu.2]; exact mul_pos hfac hq.pos
+  have hqu : StrictInterl q (comparison c q) := by
+    have e : comparison c q = C (c / 2) * q + X * q.derivative := add_comm _ _
+    rw [e] at hu hu_pos ⊢
+    exact strictInterl_of_interlaces_evalCoeff_nonpos
+      (derivative_interlaces_of_pos hq.splits hq.pos (by rwa [hq.natDegree_eq]))
+      (hq.pos.derivative (by rw [hq.natDegree_eq]; lia)) hu_pos
+      (by rw [hu.1, hq.natDegree_eq]) (by rw [hu.1, hq.natDegree_eq]; lia)
+      fun r hr => by simpa using (hq.isRoot_neg hr).le
+  have hno := no_common_comparison (c := c) q hq
+  have hu_simple := (hqu.hasSimpleRoots_of_no_common_root hno).2
+  have hsign : ∀ s : ℝ, (comparison c q).IsRoot s →
+      (step a b q).eval s * (comparison c q).derivative.eval s < 0 := fun s hs => by
     have hqF := eval_mul_step_neg_of_comparison_isRoot q ha hb hc hq hs
-    have hres : 0 < q.eval s * (comparison c q).derivative.eval s := by
-      apply residue_sign_pos hstrict_qu hu_pos hq.pos hu_simple.roots_nodup
-        hq.simple.roots_nodup s hs_mem
-      exact fun hsmem => hq_ne ((mem_roots hq.pos.ne_zero).mp hsmem).eq_zero
-    rcases lt_or_gt_of_ne hq_ne with hq_neg | hq_pos
-    · have hF_pos : 0 < (step a b q).eval s := by nlinarith
-      have hu_der_neg : (comparison c q).derivative.eval s < 0 := by nlinarith
-      exact mul_neg_of_pos_of_neg hF_pos hu_der_neg
-    · have hF_neg : (step a b q).eval s < 0 := by nlinarith
-      have hu_der_pos : 0 < (comparison c q).derivative.eval s := by nlinarith
-      exact mul_neg_of_neg_of_pos hF_neg hu_der_pos
-  have hU_der : Interlaces (comparison c q).derivative (comparison c q) :=
-    derivative_interlaces_of_pos hstrict_qu.2.1.2 hu_pos (by rw [hu_data.1]; lia)
-  have hF_data := step_natDegree_and_leadingCoeff a b q d hq.natDegree_eq hq.pos
+    have hres := residue_sign_pos hqu hu_pos hq.pos hu_simple.roots_nodup
+      hq.simple.roots_nodup s ((mem_roots hu_simple.ne_zero).mpr hs)
+      fun h => hno s ⟨(mem_roots hq.pos.ne_zero).mp h, hs⟩
+    nlinarith [mul_neg_of_neg_of_pos hqF hres, sq_nonneg (q.eval s)]
+  have hF := step_natDegree_and_leadingCoeff a b q d hq.natDegree_eq hq.pos
   have hF_pos : HasPosLeadingCoeff (step a b q) := by
-    rw [HasPosLeadingCoeff, hF_data.2]
-    exact hq.pos
+    rw [HasPosLeadingCoeff, hF.2]; exact hq.pos
   have hUF : StrictInterl (comparison c q) (step a b q) :=
-    strictInterl_of_interlaces_eval_mul_neg_succ hU_der
-      (HasPosLeadingCoeff.derivative hu_pos (by rw [hu_data.1]; lia)) hF_pos
-      (by rw [hF_data.1, hu_data.1]) hroot_sign
-  have hno_UF : ∀ r : ℝ, ¬ ((comparison c q).IsRoot r ∧ (step a b q).IsRoot r) := by
-    intro r hr
-    have hsign := hroot_sign r hr.1
-    rw [hr.2.eq_zero] at hsign
-    linarith
-  have hF_simple : HasSimpleRoots (step a b q) :=
-    hUF.hasSimpleRoots_of_no_common_root hno_UF |>.2
-  have hF_nonneg : HasNonnegCoeffs (step a b q) := by
-    intro k
-    rw [coeff_step]
-    by_cases hk : k = 0
-    · simp only [hk, ite_true, Nat.cast_zero, zero_add, add_zero]
-      simpa using le_of_lt (mul_pos hab hq.coeff_zero_pos)
-    · rw [ite_eq_right hk]
-      have hka : 0 ≤ (k : ℝ) + a := by positivity
-      have hkb : 0 ≤ (k : ℝ) + b := by positivity
-      exact add_nonneg (mul_nonneg (mul_nonneg hka hkb) (hq.nonneg k))
-        (hq.nonneg (k - 1))
-  have hF_zero : 0 < (step a b q).coeff 0 := by
-    rw [coeff_step]
-    simp only [Nat.cast_zero, zero_add, ite_true, zero_add]
-    nlinarith [mul_pos hab hq.coeff_zero_pos]
-  have hF_neg : ∀ r ∈ (step a b q).roots, r < 0 := by
-    intro r hr
-    refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hF_nonneg r hr) fun hr0 => ?_
-    subst r
-    exact (ne_of_gt hF_zero) (by
-      simpa [Polynomial.IsRoot.def, coeff_zero_eq_eval_zero] using
-        Polynomial.isRoot_of_mem_roots hr)
-  refine ⟨⟨hF_data.1, hF_pos, hF_nonneg, hF_zero, hUF.2.1.2, hF_simple⟩, hUF⟩
+    strictInterl_of_interlaces_eval_mul_neg_succ
+      (derivative_interlaces_of_pos hqu.2.1.2 hu_pos (by rw [hu.1]; lia))
+      (hu_pos.derivative (by rw [hu.1]; lia)) hF_pos (by rw [hF.1, hu.1]) hsign
+  refine ⟨⟨hF.1, hF_pos, fun k => ?_, by simpa using mul_pos hab hq.coeff_zero_pos,
+    hUF.2.1.2, (hUF.hasSimpleRoots_of_no_common_root fun r hr =>
+      (hsign r hr.1).ne (by rw [hr.2.eq_zero, zero_mul])).2⟩, hUF⟩
+  rw [coeff_step]
+  exact add_nonneg (mul_nonneg (by positivity) (hq.nonneg k))
+    (by split_ifs; exacts [le_rfl, hq.nonneg _])
 
 /- The step is linear on the pencil generated by `X * p` and `p`. -/
 theorem step_sub (a b ρ : ℝ) (p : ℝ[X]) :

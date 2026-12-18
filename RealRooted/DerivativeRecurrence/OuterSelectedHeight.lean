@@ -51,97 +51,44 @@ theorem two_mul_degree_pow_lt_signed_eval_of_outer_critical
     (hcritical : 2 * (2 * (d : ℝ) + 1) * f.eval s +
       (1 - 4 * s) * f.derivative.eval s = 0) :
     (2 * (d : ℝ)) ^ d < (-1) ^ d * f.eval s := by
-  classical
-  let g : Fin d → ℝ[X] := fun i => (1 : ℝ[X]) + C ((a i)⁻¹) * X
-  let b : Fin d → ℝ := fun i => (-s - a i) / a i
-  let c : Fin d → ℝ := fun i => 1 / (-s - a i)
   let e : Fin d → ℝ := fun i => a i / (-s - a i)
-  let i₀ : Fin d := ⟨0, Nat.pos_of_ne_zero hd⟩
-  have hsneg : s < 0 := lt_trans (hs i₀) (neg_neg_of_pos (ha i₀))
-  have hb : ∀ i, 0 < b i := fun i => div_pos (by linarith [hs i]) (ha i)
-  have he : ∀ i, 0 < e i := fun i => div_pos (ha i) (by linarith [hs i])
-  have hgeval : ∀ i, (g i).eval s = -b i := by
-    intro i
-    dsimp [g, b]
-    simp only [eval_add, eval_one, eval_mul, eval_C, eval_X]
+  have hx : ∀ i, 0 < -s - a i := fun i => by linarith [hs i]
+  have he : ∀ i, 0 < e i := fun i => div_pos (ha i) (hx i)
+  have hg : ∀ i, ((1 : ℝ[X]) + C (a i)⁻¹ * X).eval s = -(e i)⁻¹ := fun i => by
+    simp only [e, eval_add, eval_one, eval_mul, eval_C, eval_X, inv_div]
     field_simp [(ha i).ne']
     ring
-  have hfeval : f.eval s = ∏ i, -b i := by
+  have hfs : f.eval s = ∏ i, -(e i)⁻¹ := by
     rw [hfactor, eval_prod]
-    exact Finset.prod_congr rfl fun i _ => hgeval i
-  have hfs : f.eval s ≠ 0 := by
-    rw [hfeval]
-    exact Finset.prod_ne_zero_iff.mpr fun i _ => neg_ne_zero.mpr (hb i).ne'
-  have hlog : f.derivative.eval s / f.eval s = -∑ i, c i := by
-    rw [hfactor]
-    have h := eval_derivative_prod_div_eval_prod Finset.univ g s
-      (fun i _ => (hgeval i).trans_ne (neg_ne_zero.mpr (hb i).ne'))
-    simp only [g, derivative_add, derivative_one, derivative_mul, derivative_C,
-      derivative_X, zero_add, zero_mul, mul_one, eval_C] at h
-    rw [h, ← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [hgeval]
-    dsimp [b, c]
-    field_simp [(ha i).ne', (by linarith [hs i] : -s - a i ≠ 0)]
-  have hsum_c : ∑ i, c i = 2 * (2 * (d : ℝ) + 1) / (1 - 4 * s) := by
-    have hden : 1 - 4 * s ≠ 0 := by linarith
-    have hderiv : f.derivative.eval s = (-∑ i, c i) * f.eval s :=
-      (div_eq_iff hfs).mp hlog
-    have hcrit : 2 * (2 * (d : ℝ) + 1) -
-        (1 - 4 * s) * (∑ i, c i) = 0 := by
-      rw [hderiv] at hcritical
-      have hzero : f.eval s * (2 * (2 * (d : ℝ) + 1) -
-          (1 - 4 * s) * (∑ i, c i)) = 0 := by
-        nlinarith
-      exact (mul_eq_zero.mp hzero).resolve_left hfs
-    rw [eq_div_iff hden]
-    linarith
-  have hsum_e : ∑ i, e i = (-2 * s - d) / (1 - 4 * s) := by
-    calc
-      ∑ i, e i = ∑ i, ((-s) * c i - 1) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        dsimp [e, c]
-        field_simp [(by linarith [hs i] : -s - a i ≠ 0)]
-        ring
-      _ = (-s) * (∑ i, c i) - d := by
-        simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-          Fintype.card_fin, nsmul_eq_mul, mul_one]
-        rw [Finset.mul_sum]
-      _ = (-2 * s - d) / (1 - 4 * s) := by
-        rw [hsum_c]
-        have hden : 1 - 4 * s ≠ 0 := by linarith
-        have hden' : 1 - s * 4 ≠ 0 := by linarith
-        rw [eq_div_iff hden]
-        field_simp [hden, hden']; ring
-  have hsum_e_lt : ∑ i, e i < 1 / 2 := by
-    rw [hsum_e]
-    have hdpos : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero hd
-    rw [div_lt_iff₀ (by linarith : 0 < 1 - 4 * s)]
-    linarith
-  have hprod_e_le := fin_prod_le_avg_pow hd e (fun i => (he i).le)
-  have havg_lt : (∑ i, e i) / (d : ℝ) < 1 / (2 * d) := by
-    have hdpos : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero hd
-    rw [div_lt_div_iff₀ hdpos (by positivity)]
-    nlinarith [hsum_e_lt]
-  have hprod_e_lt : ∏ i, e i < (1 / (2 * (d : ℝ))) ^ d :=
-    hprod_e_le.trans_lt (pow_lt_pow_left₀ havg_lt
-      (div_nonneg (Finset.sum_nonneg fun i _ => (he i).le) (by positivity)) hd)
-  have heb : ∀ i, e i = (b i)⁻¹ := by
-    intro i
-    dsimp [e, b]
-    field_simp [(ha i).ne', (by linarith [hs i] : -s - a i ≠ 0)]
-  have hprod_b : (2 * (d : ℝ)) ^ d < ∏ i, b i := by
-    have heprod_pos : 0 < ∏ i, e i := Finset.prod_pos fun i _ => he i
-    rw [show (∏ i, b i) = (∏ i, e i)⁻¹ by
-      simp only [heb, Finset.prod_inv_distrib, inv_inv]]
-    rw [one_div, inv_pow] at hprod_e_lt
-    exact lt_inv_of_lt_inv₀ heprod_pos hprod_e_lt
-  rw [hfeval, show (∏ i, -b i) = (-1 : ℝ) ^ d * ∏ i, b i by
-    simpa using (Finset.prod_neg (s := Finset.univ) b)]
-  convert hprod_b using 1
-  rw [← mul_assoc, ← pow_two, ← pow_mul]
-  norm_num
+    exact Finset.prod_congr rfl fun i _ => hg i
+  have hf0 : f.eval s ≠ 0 := by
+    rw [hfs]
+    exact Finset.prod_ne_zero_iff.2 fun i _ => by simpa using (he i).ne'
+  set T := ∑ i, (a i)⁻¹ / -(e i)⁻¹ with hT
+  have hder : f.derivative.eval s = T * f.eval s := by
+    rw [← div_eq_iff hf0, hfactor, eval_derivative_prod_div_eval_prod _ _ _ fun i _ =>
+      (hg i).trans_ne (by simpa using (he i).ne')]
+    simp only [derivative_add, derivative_one, derivative_C_mul_X, zero_add, eval_C, hg, hT]
+  have hcrit : 2 * (2 * (d : ℝ) + 1) + T - 4 * (s * T) = 0 :=
+    mul_right_cancel₀ hf0 (by linear_combination hcritical - (1 - 4 * s) * hder)
+  have hTneg : T < 0 := by
+    rw [hT]
+    exact Finset.sum_neg (fun i _ => div_neg_of_pos_of_neg (inv_pos.2 (ha i))
+      (neg_neg_of_pos (inv_pos.2 (he i)))) ⟨⟨0, Nat.pos_of_ne_zero hd⟩, Finset.mem_univ _⟩
+  have hsum : ∑ i, e i = s * T - d := by
+    rw [hT, Finset.mul_sum, show (d : ℝ) = ∑ _i : Fin d, 1 by simp, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [e]
+    field_simp [(ha i).ne', (hx i).ne']
+    ring
+  have hd0 : (0 : ℝ) < d := Nat.cast_pos.2 (Nat.pos_of_ne_zero hd)
+  have hprod : ∏ i, e i < (1 / (2 * d)) ^ d :=
+    (fin_prod_le_avg_pow hd e fun i => (he i).le).trans_lt <| pow_lt_pow_left₀
+      (by rw [← div_div]; exact div_lt_div_of_pos_right (by linarith) hd0)
+      (div_nonneg (Finset.sum_nonneg fun i _ => (he i).le) hd0.le) hd
+  rw [one_div, inv_pow] at hprod
+  rw [hfs, Finset.prod_neg, Finset.card_univ, Fintype.card_fin, ← mul_assoc, ← mul_pow,
+    neg_one_mul, neg_neg, one_pow, one_mul, Finset.prod_inv_distrib]
+  exact (lt_inv_comm₀ (pow_pos (by linarith) d) (Finset.prod_pos fun i _ => he i)).2 hprod
 
 end RealRooted
