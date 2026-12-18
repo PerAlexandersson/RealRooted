@@ -113,6 +113,12 @@ private theorem eventually_sturmVariations_eq_of_not_isRoot
     eventually_variations_pair_eq hp.noCommonRoot_derivative
       ((Polynomial.not_isRoot_iff_eval_ne_zero p x).mp hx)
 
+/-- A polynomial that is nonzero at `x` keeps the sign of its value near `x`. -/
+private theorem eventually_sign_eval_eq_of_ne_zero {q : ℝ[X]} {x : ℝ} (hq : q.eval x ≠ 0) :
+    ∀ᶠ y in 𝓝 x, SignType.sign (q.eval y) = SignType.sign (q.eval x) :=
+  ((continuousAt_sign_of_ne_zero hq).comp (f := fun y ↦ q.eval y) q.continuousAt).eventually_mem
+    ((isOpen_discrete _).mem_nhds (Set.mem_singleton _))
+
 private theorem eventually_sturmVariations_root_formula
     {p : ℝ[X]} (hp : HasSimpleRoots p) {x : ℝ}
     (hx : p.IsRoot x) :
@@ -121,87 +127,36 @@ private theorem eventually_sturmVariations_root_formula
         sturmVariations p x + if y < x then 1 else 0 := by
   have hderx : p.derivative.eval x ≠ 0 := hp.eval_derivative_ne_zero hx
   have hder : p.derivative ≠ 0 := fun h ↦ hderx (by simp [h])
-  let r := -(p % p.derivative)
-  let tail := Polynomial.signedRemainderSequence p.derivative r
-  obtain ⟨rest, hrest⟩ :=
-    Polynomial.exists_tail_signedRemainderSequence p.derivative r
-  have hrest' : tail = p.derivative :: rest := by simpa [tail] using hrest
-  have hnext := hp.noCommonRoot_derivative.next
-  have htail :
-      ∀ᶠ y in 𝓝 x,
-        (tail.map fun q ↦ q.eval y).signVariations =
-          (tail.map fun q ↦ q.eval x).signVariations := by
-    simpa [tail, r] using eventually_variations_pair_eq hnext hderx
-  let c := p /ₘ (X - C x)
-  have hcx : c.eval x = p.derivative.eval x :=
-    Polynomial.eval_divByMonic_at_root hx
-  have hcne : c.eval x ≠ 0 := hcx ▸ hderx
-  have hfactor : (X - C x) * c = p :=
-    (Polynomial.mul_divByMonic_eq_iff_isRoot).2 hx
-  let f : ℝ → Fin 2 → ℝ := fun y i ↦
-    if i = 0 then c.eval y else p.derivative.eval y
-  have hf : Tendsto f (nhds x) (nhds (f x)) := by
-    rw [tendsto_pi_nhds]
-    intro i
-    fin_cases i
-    · change Tendsto (fun y ↦ c.eval y) (nhds x) (nhds (c.eval x))
-      exact c.continuousAt
-    · change Tendsto (fun y ↦ p.derivative.eval y) (nhds x)
-        (nhds (p.derivative.eval x))
-      exact p.derivative.continuousAt
-  filter_upwards [htail, Fin.eventually_sign_eq_of_tendsto hf] with y htail_y hsign
-  have hc_y_ne : c.eval y ≠ 0 := by
-    intro hzero
-    have hs := hsign 0 hcne
-    have : SignType.sign (p.derivative.eval x) = 0 := by simpa [f, hcx, hzero] using hs.symm
-    exact hderx (sign_eq_zero_iff.mp this)
-  have hd_y_ne : p.derivative.eval y ≠ 0 := by
-    intro hzero
-    have hs := hsign 1 hderx
-    have : SignType.sign (p.derivative.eval x) = 0 := by simpa [f, hzero] using hs.symm
-    exact hderx (sign_eq_zero_iff.mp this)
-  have hcdsign : SignType.sign (c.eval y) = SignType.sign (p.derivative.eval y) := by
-    calc
-      SignType.sign (c.eval y) = SignType.sign (c.eval x) := by simpa [f] using hsign 0 hcne
-      _ = SignType.sign (p.derivative.eval x) := by rw [hcx]
-      _ = SignType.sign (p.derivative.eval y) := by
-        symm
-        simpa [f] using hsign 1 hderx
-  have hpy : p.eval y = (y - x) * c.eval y := by
-    rw [← hfactor, Polynomial.eval_mul, Polynomial.eval_sub,
-      Polynomial.eval_X, Polynomial.eval_C]
-  have hseq : sturmSequence p = p :: tail := by
-    simpa [sturmSequence, tail, r] using
-      Polynomial.signedRemainderSequence_ne_zero_right p hder
-  have hrootVariation : sturmVariations p x =
+  let tail := Polynomial.signedRemainderSequence p.derivative (-(p % p.derivative))
+  obtain ⟨rest, hrest⟩ : ∃ rest, tail = p.derivative :: rest :=
+    Polynomial.exists_tail_signedRemainderSequence _ _
+  have htail : ∀ᶠ y in 𝓝 x, (tail.map fun q ↦ q.eval y).signVariations =
       (tail.map fun q ↦ q.eval x).signVariations := by
-    simp [sturmVariations, sturmValues, hseq, Polynomial.IsRoot.def.mp hx]
+    simpa [tail] using eventually_variations_pair_eq hp.noCommonRoot_derivative.next hderx
+  let c := p /ₘ (X - C x)
+  have hcx : c.eval x = p.derivative.eval x := Polynomial.eval_divByMonic_at_root hx
+  have hseq : sturmSequence p = p :: tail := by
+    simpa [sturmSequence, tail] using Polynomial.signedRemainderSequence_ne_zero_right p hder
+  have hroot : sturmVariations p x = (tail.map fun q ↦ q.eval x).signVariations := by
+    simp [sturmVariations, sturmValues, hseq, hx.eq_zero]
+  filter_upwards [htail, eventually_sign_eval_eq_of_ne_zero (hcx ▸ hderx : c.eval x ≠ 0),
+    eventually_sign_eval_eq_of_ne_zero hderx] with y htail_y hc hd
+  have hd_y_ne : p.derivative.eval y ≠ 0 := sign_ne_zero.mp (hd ▸ sign_ne_zero.mpr hderx)
+  have hcd : SignType.sign (c.eval y) = SignType.sign (p.derivative.eval y) := by
+    rw [hc, hd, hcx]
+  have hpy : p.eval y = (y - x) * c.eval y := by
+    rw [← (Polynomial.mul_divByMonic_eq_iff_isRoot).2 hx, eval_mul, eval_sub, eval_X, eval_C]
   rw [sturmVariations, sturmValues, hseq, List.map_cons]
-  by_cases hyx : y = x
-  · subst y
-    simp [Polynomial.IsRoot.def.mp hx, hrootVariation]
-  · have hpyne : p.eval y ≠ 0 := by
-      rw [hpy]
-      exact mul_ne_zero (sub_ne_zero.mpr hyx) hc_y_ne
-    rw [hrest'] at htail_y hrootVariation ⊢
-    simp only [List.map_cons] at htail_y hrootVariation ⊢
-    rw [List.signVariations_cons_cons_of_ne_zero _ hpyne hd_y_ne,
-      htail_y, ← hrootVariation]
-    by_cases hylt : y < x
-    · have hsign_ne : SignType.sign (p.eval y) ≠
-          SignType.sign (p.derivative.eval y) := by
-        have hsne : SignType.sign (p.derivative.eval y) ≠ 0 :=
-          sign_ne_zero.mpr hd_y_ne
-        rw [hpy, sign_mul, sign_neg (sub_neg.mpr hylt), hcdsign]
-        generalize SignType.sign (p.derivative.eval y) = s at hsne ⊢
-        fin_cases s <;> simp_all
-      simp [hylt, hsign_ne]
-    · have hxy : x < y := lt_of_le_of_ne (not_lt.mp hylt) (Ne.symm hyx)
-      have hsign_eq : SignType.sign (p.eval y) =
-          SignType.sign (p.derivative.eval y) := by
-        rw [hpy, sign_mul, sign_pos (sub_pos.mpr hxy), hcdsign]
-        simp
-      simp [hylt, hsign_eq]
+  rcases eq_or_ne y x with rfl | hyx
+  · simp [hx.eq_zero, hroot]
+  have hpyne : p.eval y ≠ 0 := hpy ▸ mul_ne_zero (sub_ne_zero.mpr hyx)
+    (sign_ne_zero.mp (hcd ▸ sign_ne_zero.mpr hd_y_ne))
+  simp only [hrest, List.map_cons] at htail_y hroot ⊢
+  rw [List.signVariations_cons_cons_of_ne_zero _ hpyne hd_y_ne, htail_y, ← hroot, hpy, sign_mul,
+    hcd]
+  rcases hyx.lt_or_gt with hylt | hxy
+  · simp [hylt, sign_neg (sub_neg.2 hylt), SignType.neg_eq_self_iff, hd_y_ne]
+  · simp [hxy.not_gt, sign_pos (sub_pos.2 hxy)]
 
 private theorem Multiset.eventually_card_filter_le_eq_of_not_mem
     (s : Multiset ℝ) {x : ℝ} (hx : x ∉ s) :

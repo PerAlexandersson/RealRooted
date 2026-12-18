@@ -202,85 +202,39 @@ theorem exists_kreinSummandExpansion_nonneg_right_of_pos_natDegree {f g : ℝ[X]
   classical
   rcases exists_nonneg_C_mul_sub_natDegree_lt_of_le hfpos hgpos hgdeg
       hfg.natDegree_le with ⟨c, hc_nonneg, hcdeg⟩
+  have hdata : ∀ u, ∃ a : ℝ, ∃ q : ℝ[X], g.IsRoot u →
+      0 ≤ a ∧ g = (X - C u) * q ∧ IsKreinSummand g q ∧
+        (X - C u) ^ (g.rootMultiplicity u) ∣ f - C c * g - C a * q := fun u => by
+    by_cases hu : g.IsRoot u
+    · obtain ⟨a, q, h⟩ :=
+        exists_kreinCoefficientData_nonneg_of_right_isRoot hfg hfpos hgpos hfg.2.1.2 c hu
+      exact ⟨a, q, fun _ => h⟩
+    · exact ⟨0, 0, fun h => (hu h).elim⟩
+  choose a q hdata using hdata
   let roots : List ℝ := g.roots.toFinset.toList
-  have hroots_nodup : roots.Nodup := Finset.nodup_toList _
-  have hroot : ∀ u ∈ roots, g.IsRoot u :=
-    fun _ hu => (mem_roots hfg.2.1.1).mp
-      (Multiset.mem_toFinset.mp (Finset.mem_toList.mp hu))
-  have hdata : ∀ u ∈ roots, ∃ a : ℝ, ∃ q : ℝ[X],
-      0 ≤ a ∧
-        g = (X - C u) * q ∧
-        IsKreinSummand g q ∧
-        (X - C u) ^ (g.rootMultiplicity u) ∣
-          f - C c * g - C a * q :=
-    fun u hu => exists_kreinCoefficientData_nonneg_of_right_isRoot hfg hfpos hgpos
-      hfg.2.1.2 c (hroot u hu)
-  choose a q ha hfactor hsummand hgain using hdata
-  let a' : ℝ → ℝ := fun u => if hu : u ∈ roots then a u hu else 0
-  let q' : ℝ → ℝ[X] := fun u => if hu : u ∈ roots then q u hu else 0
-  let tail : List (ℝ × ℝ[X]) := roots.map fun u => (a' u, q' u)
-  let l : List (ℝ × ℝ[X]) := (c, g) :: tail
-  have hfactor' : ∀ u ∈ roots, g = (X - C u) * q' u := by
-    intro u hu
-    simp [q', hu, hfactor u hu]
-  have hgain' : ∀ u ∈ roots,
-      (X - C u) ^ (g.rootMultiplicity u) ∣ f - C c * g - C (a' u) * q' u := by
-    intro u hu
-    simp [a', q', hu, hgain u hu]
-  have hdiv_roots : ∀ u ∈ roots,
-      (X - C u) ^ (g.rootMultiplicity u) ∣
-        f - C c * g - weightedSum tail := by
-    simpa [tail] using
-      fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted
-        hfg.2.1.1 roots hroots_nodup a' q' hfactor' hgain'
-  have hdiv_all_roots : ∀ u ∈ g.roots,
-      (X - C u) ^ (g.rootMultiplicity u) ∣
-        f - C c * g - weightedSum tail :=
-    fun u hu => hdiv_roots u (by
-      rw [Finset.mem_toList, Multiset.mem_toFinset]
-      exact hu)
+  have hroot : ∀ u ∈ roots, g.IsRoot u := fun _ hu => (mem_roots hfg.2.1.1).mp
+    (Multiset.mem_toFinset.mp (Finset.mem_toList.mp hu))
+  let tail : List (ℝ × ℝ[X]) := roots.map fun u => (a u, q u)
+  have hfactor : ∀ u ∈ roots, g = (X - C u) * q u := fun u hu => (hdata u (hroot u hu)).2.1
   have hdiv : g ∣ f - C c * g - weightedSum tail :=
-    dvd_of_roots_fullRootMultiplicity_dvd hfg.2.1.1 hfg.2.1.2 hdiv_all_roots
-  have htail_deg : (weightedSum tail).natDegree < g.natDegree := by
-    simpa [tail] using
-      natDegree_weightedSum_deletedFactors_lt hfg.2.1.1 hgdeg roots a' q' hfactor'
-  have hresdeg : (f - C c * g - weightedSum tail).natDegree < g.natDegree :=
-    natDegree_sub_lt_of_both_lt hgdeg hcdeg htail_deg
-  have hzero : f - C c * g - weightedSum tail = 0 :=
-    eq_zero_of_dvd_of_natDegree_lt hdiv hresdeg
-  have hf : f = weightedSum l := by
-    have hsub : f - C c * g = weightedSum tail := sub_eq_zero.mp hzero
-    change f = weightedSum ((c, g) :: tail)
-    rw [weightedSum_cons, ← hsub]
+    dvd_of_roots_fullRootMultiplicity_dvd hfg.2.1.1 hfg.2.1.2 fun u hu =>
+      fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted hfg.2.1.1 roots
+        (Finset.nodup_toList _) a q hfactor (fun v hv => (hdata v (hroot v hv)).2.2.2) u
+        (by simpa [roots] using hu)
+  have hzero := eq_zero_of_dvd_of_natDegree_lt hdiv (natDegree_sub_lt_of_both_lt hgdeg hcdeg
+    (natDegree_weightedSum_deletedFactors_lt hfg.2.1.1 hgdeg roots a q hfactor))
+  have hf : f = weightedSum ((c, g) :: tail) := by
+    rw [weightedSum_cons, ← sub_eq_zero.mp hzero]
     ring
-  have hnonneg : ∀ ap ∈ l, 0 ≤ ap.1 := by
-    intro ap hap
-    change ap ∈ (c, g) :: tail at hap
-    rcases List.mem_cons.mp hap with hhead | htail_mem
-    · rcases hhead with rfl
-      exact hc_nonneg
-    · change ap ∈ roots.map (fun u => (a' u, q' u)) at htail_mem
-      rcases List.mem_map.mp htail_mem with ⟨u, hu, rfl⟩
-      simp [a', hu, ha u hu]
-  have hsummand_all : ∀ ap ∈ l, IsKreinSummand g ap.2 := by
-    intro ap hap
-    change ap ∈ (c, g) :: tail at hap
-    rcases List.mem_cons.mp hap with hhead | htail_mem
-    · rcases hhead with rfl
-      exact Or.inl rfl
-    · change ap ∈ roots.map (fun u => (a' u, q' u)) at htail_mem
-      rcases List.mem_map.mp htail_mem with ⟨u, hu, rfl⟩
-      simp [q', hu, hsummand u hu]
-  have hex : ∃ ap ∈ l, 0 < ap.1 := by
-    by_contra hnot
-    have hzero_weights : ∀ ap ∈ l, ap.1 = 0 :=
-      fun ap hap => le_antisymm
-        (not_lt.mp fun hpos => hnot ⟨ap, hap, hpos⟩)
-        (hnonneg ap hap)
-    have hws0 : weightedSum l = 0 :=
-      weightedSum_eq_zero_of_forall_coeff_zero l hzero_weights
-    exact hfg.1.1 (by rw [hf, hws0])
-  exact ⟨l, hf, hnonneg, hsummand_all, hex⟩
+  have hnonneg : ∀ ap ∈ (c, g) :: tail, 0 ≤ ap.1 := by
+    simp only [tail, List.forall_mem_cons, List.forall_mem_map]
+    exact ⟨hc_nonneg, fun u hu => (hdata u (hroot u hu)).1⟩
+  refine ⟨_, hf, hnonneg, ?_, ?_⟩
+  · simp only [tail, List.forall_mem_cons, List.forall_mem_map]
+    exact ⟨Or.inl rfl, fun u hu => (hdata u (hroot u hu)).2.2.1⟩
+  · by_contra hnot
+    exact hfg.1.1 (by rw [hf, weightedSum_eq_zero_of_forall_coeff_zero _ fun ap hap =>
+      le_antisymm (not_lt.mp fun h => hnot ⟨ap, hap, h⟩) (hnonneg ap hap)])
 
 /-- Constant-degree Garloff--Wagner Lemma 7 package.  If `g` is constant, then
 `StrictInterl f g` forces `f` to be constant as well, so `f` is a positive scalar
