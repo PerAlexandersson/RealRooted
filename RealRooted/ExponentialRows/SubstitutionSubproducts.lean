@@ -137,11 +137,7 @@ theorem interl_map_applyDifferential_inverseEuler_derivative
         simp only [smul_eq_C_mul, applyAsDifferentialOperator_C_mul,
           Polynomial.linearMap_C_mul, RingHom.id_apply] }
   let S (q : ℝ[X]) := HasNonnegCoeffs q ∧ Interl (U q) (T p)
-  have hzero : S 0 := by
-    refine ⟨hasNonnegCoeffs_zero, ?_⟩
-    have hUzero : U 0 = 0 := map_zero U
-    rw [hUzero]
-    exact interl_zero_left _
+  have hzero : S 0 := ⟨hasNonnegCoeffs_zero, by rw [map_zero]; exact interl_zero_left _⟩
   have hadd {q v : ℝ[X]} (hq : S q) (hv : S v) : S (q + v) := by
     refine ⟨hq.1.add hv.1, ?_⟩
     rw [map_add]
@@ -152,13 +148,6 @@ theorem interl_map_applyDifferential_inverseEuler_derivative
     refine ⟨hasNonnegCoeffs_C_mul hc hq.1, ?_⟩
     rw [Polynomial.linearMap_C_mul]
     exact hq.2.C_mul_left_of_nonneg hc
-  have hsum {ι : Type} (s : Finset ι) (f : ι → ℝ[X])
-      (hf : ∀ i ∈ s, S (f i)) : S (∑ i ∈ s, f i) := by
-    induction s using Finset.induction_on with
-    | empty => simpa only [sum_empty] using hzero
-    | @insert i s hi ih =>
-      rw [sum_insert hi]
-      exact hadd (hf i (mem_insert_self _ _)) (ih fun j hj => hf j (mem_insert_of_mem hj))
   obtain ⟨z, hz, hfac⟩ := hP.splits.exists_fin_eq_C_mul_prod
   let r (i : Fin P.natDegree) : ℝ := -z i
   have hr (i : Fin P.natDegree) : 0 ≤ r i := by
@@ -169,36 +158,25 @@ theorem interl_map_applyDifferential_inverseEuler_derivative
   have hfac' : P = C P.leadingCoeff * ∏ i : Fin P.natDegree, (X + C (r i)) := by
     simpa only [r, sub_eq_add_neg, map_neg] using hfac
   have hc : 0 < P.leadingCoeff := hP.hasNonnegCoeffs.pos_leadingCoeff hPne
-  have hfull : U (∏ i : Fin P.natDegree, (X + C (r i))) =
-      C P.leadingCoeff⁻¹ * U P := by
-    conv_rhs => arg 2; rw [hfac']
-    rw [Polynomial.linearMap_C_mul, ← mul_assoc, ← map_mul,
-      inv_mul_cancel₀ hc.ne', map_one, one_mul]
+  let Q := ∏ i : Fin P.natDegree, (X + C (r i))
+  have hU : U P = C P.leadingCoeff * U Q :=
+    (congrArg U hfac').trans (Polynomial.linearMap_C_mul ..)
   have hprod (s : Finset (Fin P.natDegree)) : S (∏ i ∈ s, (X + C (r i))) := by
     refine ⟨hasNonnegCoeffs_finsetProd _ _ (fun i _ => hasNonnegCoeffs_X_add_C (hr i)), ?_⟩
     apply interl_map_differential_subproduct T r univ s (subset_univ s) (fun i _ => hr i)
       hTc hinterl hp hp0 hpdeg
-    · change Interl (U _) (T p)
-      rw [hfull]
-      exact hend.C_mul_left_of_nonneg (inv_nonneg.mpr hc.le)
+    · have h : Interl (U P) (T p) := hend
+      have h' := h.C_mul_left_of_nonneg (inv_nonneg.mpr hc.le)
+      rwa [hU, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hc.ne', map_one, one_mul] at h'
     · intro he
       apply hdeg
-      change U P = 0
-      rw [hfac', Polynomial.linearMap_C_mul]
-      exact mul_eq_zero_of_right _ he
-  have hd : P.derivative = C P.leadingCoeff *
-      ∑ i : Fin P.natDegree, ∏ j ∈ (univ : Finset (Fin P.natDegree)).erase i,
-        (X + C (r j)) := by
-    conv_lhs => rw [hfac']
-    rw [derivative_C_mul, derivative_prod_finset]
-    simp only [map_add, derivative_X, derivative_C, add_zero, mul_one]
+      exact hU.trans (mul_eq_zero_of_right _ he)
   suffices h : S (inverseEuler a b P.derivative) from h.2
-  rw [hd, Polynomial.linearMap_C_mul, map_sum]
-  apply hscale hc.le
-  apply hsum
+  rw [hfac', derivative_C_mul, derivative_prod_finset, Polynomial.linearMap_C_mul, map_sum]
+  simp only [map_add, derivative_X, derivative_C, add_zero, mul_one]
+  refine hscale hc.le (Finset.sum_induction _ S (fun _ _ hq hv => hadd hq hv) hzero ?_)
   intro i _
   exact inverseEuler_mem_of_subproducts ha hb r (univ.erase i) (fun j _ => hr j)
-    S hzero (fun hq hv => hadd hq hv) (fun hc hq => hscale hc hq)
-    (fun s _ => hprod s)
+    S hzero (fun hq hv => hadd hq hv) (fun hc hq => hscale hc hq) (fun s _ => hprod s)
 
 end RealRooted.ExponentialRows

@@ -135,13 +135,8 @@ theorem det_submatrix_pos_of_fekete {n k : ℕ} {M : Matrix (Fin n) (Fin k) ℝ}
       0 < (M.submatrix (fun a : Fin k ↦ ⟨i₀ + a.1, by lia⟩) id).det) :
     ∀ ⦃rows : Fin k → Fin n⦄, StrictMono rows → 0 < (M.submatrix rows id).det := by
   match k with
-  | 0 =>
-    intro rows _
-    rw [Matrix.det_isEmpty]
-    exact zero_lt_one
-  | 1 =>
-    intro rows _
-    exact det_submatrix_one_pos hcontig (rows := rows)
+  | 0 => intro rows _; simp
+  | 1 => exact fun {rows} _ => det_submatrix_one_pos hcontig (rows := rows)
   | s + 2 =>
     have haux : ∀ (d : ℕ) ⦃rows : Fin (s + 2) → Fin n⦄, StrictMono rows →
         (rows (Fin.last (s + 1))).1 - (rows 0).1 = d → 0 < (M.submatrix rows id).det := by
@@ -158,40 +153,24 @@ theorem det_submatrix_pos_of_fekete {n k : ℕ} {M : Matrix (Fin n) (Fin k) ℝ}
           have hTprev (r : Fin (s + 1) → Fin n) :
               (Mᵀ.submatrix (id ∘ (Fin.last (s + 1)).succAbove) r).det =
                 (M.submatrix r (fun j : Fin (s + 1) ↦ ⟨j.1, by lia⟩)).det := by
-            rw [← Matrix.det_transpose]
-            congr 1; ext i j; simp [Fin.succAbove_last]; rfl
+            rw [← Matrix.det_transpose, Fin.succAbove_last]; rfl
           rw [hT, hT, hT, hTprev, hTprev, hTprev, hcomp] at hid
-          have h1 : 0 < (M.submatrix (rows' ∘ Fin.succ ∘ Fin.castSucc)
-              (fun j : Fin (s + 1) ↦ ⟨j.1, by lia⟩)).det :=
-            hprev (hrows'.comp (Fin.strictMono_succ.comp Fin.strictMono_castSucc))
-          have h2 : 0 < (M.submatrix (rows' ∘ Fin.castSucc ∘ q.succ.succAbove)
-              (fun j : Fin (s + 1) ↦ ⟨j.1, by lia⟩)).det :=
-            hprev (hrows'.comp (Fin.strictMono_castSucc.comp q.succ.strictMono_succAbove))
-          have h3 : 0 < (M.submatrix (rows' ∘ Fin.succ ∘ q.castSucc.succAbove)
-              (fun j : Fin (s + 1) ↦ ⟨j.1, by lia⟩)).det :=
-            hprev (hrows'.comp (Fin.strictMono_succ.comp q.castSucc.strictMono_succAbove))
+          have h1 := hprev (hrows'.comp (Fin.strictMono_succ.comp Fin.strictMono_castSucc))
+          have h2 := hprev (hrows'.comp
+            (Fin.strictMono_castSucc.comp q.succ.strictMono_succAbove))
+          have h3 := hprev (hrows'.comp
+            (Fin.strictMono_succ.comp q.castSucc.strictMono_succAbove))
+          rw [← h0', ← hlast'] at hspan hgt
           have h4 : 0 < (M.submatrix (rows' ∘ Fin.succ) id).det := by
-            have hlt_span : ((rows' ∘ Fin.succ) (Fin.last (s + 1))).1 -
-                ((rows' ∘ Fin.succ) 0).1 < d := by
-              have hgt0 : (rows 0).1 < (rows' (0 : Fin (s + 2)).succ).1 := by
-                rw [← h0']; exact hrows' (Fin.succ_pos 0)
-              have hle_last : (rows' (0 : Fin (s + 2)).succ).1 ≤
-                  (rows (Fin.last (s + 1))).1 := by
-                rw [← hlast']; exact hrows'.monotone (Fin.le_last _)
-              change (rows' (Fin.last (s + 2))).1 - (rows' (0 : Fin (s + 2)).succ).1 < d
-              rw [hlast']; lia
-            exact ih _ hlt_span (hrows'.comp Fin.strictMono_succ) rfl
+            refine ih _ ?_ (hrows'.comp Fin.strictMono_succ) rfl
+            change (rows' (Fin.last (s + 2))).1 - (rows' (0 : Fin (s + 2)).succ).1 < d
+            have := hrows' (Fin.succ_pos (0 : Fin (s + 2)))
+            lia
           have h5 : 0 < (M.submatrix (rows' ∘ Fin.castSucc) id).det := by
-            have hlt_span : ((rows' ∘ Fin.castSucc) (Fin.last (s + 1))).1 -
-                ((rows' ∘ Fin.castSucc) 0).1 < d := by
-              have hlt_last :
-                  (rows' (Fin.last (s + 1)).castSucc).1 < (rows (Fin.last (s + 1))).1 := by
-                rw [← hlast']
-                exact hrows' (show (Fin.last (s + 1)).castSucc < Fin.last (s + 2) by
-                  change s + 1 < s + 2; lia)
-              change (rows' (Fin.last (s + 1)).castSucc).1 - (rows' 0).1 < d
-              rw [h0']; lia
-            exact ih _ hlt_span (hrows'.comp Fin.strictMono_castSucc) rfl
+            refine ih _ ?_ (hrows'.comp Fin.strictMono_castSucc) rfl
+            change (rows' (Fin.last (s + 1)).castSucc).1 - (rows' 0).1 < d
+            have := hrows' (Fin.castSucc_lt_last (Fin.last (s + 1)))
+            lia
           exact pos_of_mul_pos_left
             (hid ▸ add_pos (mul_pos h4 h2) (mul_pos h5 h3)) h1.le
         · have hrows_eq := strictMono_contiguous_of_span_le hrows hgt
@@ -200,13 +179,9 @@ theorem det_submatrix_pos_of_fekete {n k : ℕ} {M : Matrix (Fin n) (Fin k) ℝ}
             have hlt := (rows (Fin.last (s + 1))).2
             simp only [Fin.val_last] at this
             lia
-          have hmat : M.submatrix rows id =
-              M.submatrix (fun a : Fin (s + 2) ↦ ⟨(rows 0).1 + a.1, by lia⟩) id := by
-            ext a b
-            simp only [submatrix_apply, id_eq]
-            congr 1; ext; exact hrows_eq a
-          rw [hmat]
-          exact hcontig hi
+          have he : rows = fun a : Fin (s + 2) ↦ ⟨(rows 0).1 + a.1, by lia⟩ :=
+            funext fun a => Fin.ext (hrows_eq a)
+          exact he.symm ▸ hcontig hi
     intro rows hrows
     exact haux _ hrows rfl
 

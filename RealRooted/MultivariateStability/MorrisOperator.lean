@@ -1055,63 +1055,28 @@ theorem morrisEigenvalue_lt_of_lt_of_adjacent_drop {N q : ℕ}
     exact_mod_cast hls.trans hms.symm
   have hmono : ∀ i, i + 1 < q → b i ≤ b (i + 1) := by
     intro i hi
-    simp only [b]
-    have ha : (lambda.part i : ℤ) ≤ (lambda.part (i + 1) : ℤ) + 1 := by
-      exact_mod_cast (by simpa [add_comm] using Nat.sub_le_iff_le_add.mp (hadj i hi))
-    push_cast
+    have := hadj i hi
+    dsimp only [b]
     lia
   have hweighted : ∑ i ∈ range q, d i * b i ≤ 0 :=
     sum_mul_nonpos_of_prefix_nonneg_of_monotone q d b hprefix htotal hmono
-  have hrow (i : ℕ) :
-      -2 * d i * b i + 2 * ((lambda.part i - mu.part i : ℕ) : ℤ) ≤
-        (mu.part i : ℤ) *
-            (2 * (i : ℤ) + (mu.part i : ℤ) - 1) -
-          (lambda.part i : ℤ) *
-            (2 * (i : ℤ) + (lambda.part i : ℤ) - 1) := by
-    dsimp only [d, b]
-    nlinarith [row_twiceIndexSum_gap_lower i (lambda.part i) (mu.part i)]
-  have hrows := sum_le_sum fun i (_ : i ∈ range q) => hrow i
-  have hindex :
-      morrisTwiceIndexSum q mu - morrisTwiceIndexSum q lambda =
-        ∑ i ∈ range q,
-          ((mu.part i : ℤ) *
-              (2 * (i : ℤ) + (mu.part i : ℤ) - 1) -
-            (lambda.part i : ℤ) *
-              (2 * (i : ℤ) + (lambda.part i : ℤ) - 1)) := by
-    rw [morrisTwiceIndexSum, morrisTwiceIndexSum, ← sum_sub_distrib]
-    apply sum_congr rfl
-    intro i _
-    rw [sum_twice_indices, sum_twice_indices, partitionRow_eq_rowLen, partitionRow_eq_rowLen]
-    change (mu.part i : ℤ) *
-        (2 * (i : ℤ) + (mu.part i : ℤ) - 1) -
-      (lambda.part i : ℤ) *
-        (2 * (i : ℤ) + (lambda.part i : ℤ) - 1) = _
-    rfl
-  have hweighted' :
-      0 ≤ ∑ i ∈ range q, (-2 * d i * b i) := by
-    calc
-      (0 : ℤ) ≤ -2 * ∑ i ∈ range q, (d i * b i) :=
-        mul_nonneg_of_nonpos_of_nonpos (by norm_num) hweighted
-      _ = _ := by
-        rw [Finset.mul_sum]
-        exact sum_congr rfl fun _ _ => by ring
-  have hlower : (2 : ℤ) * removed ≤
-      morrisTwiceIndexSum q mu - morrisTwiceIndexSum q lambda := by
-    rw [hindex]
-    calc
-      (2 : ℤ) * removed ≤
-          ∑ i ∈ range q,
-            (-2 * d i * b i +
-              2 * ((lambda.part i - mu.part i : ℕ) : ℤ)) := by
-        simp only [removed, sum_add_distrib, ← Finset.mul_sum]
-        nlinarith [hweighted']
-      _ ≤ _ := hrows
   have hremoved : 0 < removed := by
     dsimp only [removed]
     exact_mod_cast removedRows_pos_of_lt hlambda hdom
   rw [morrisEigenvalue_eq_constant_sub_twiceIndexSum lambda hlambda,
-    morrisEigenvalue_eq_constant_sub_twiceIndexSum mu hmu]
-  nlinarith
+    morrisEigenvalue_eq_constant_sub_twiceIndexSum mu hmu, sub_lt_sub_iff_left, ← sub_pos,
+    morrisTwiceIndexSum, morrisTwiceIndexSum, ← sum_sub_distrib]
+  calc
+    0 < 2 * (removed - ∑ i ∈ range q, d i * b i) := by lia
+    _ = ∑ i ∈ range q, 2 * (((lambda.part i - mu.part i : ℕ) : ℤ) - d i * b i) := by
+      rw [← Finset.mul_sum, sum_sub_distrib]
+    _ ≤ _ := by
+      refine sum_le_sum fun i _ => ?_
+      rw [sum_twice_indices, sum_twice_indices, partitionRow_eq_rowLen, partitionRow_eq_rowLen]
+      dsimp only [d, b]
+      convert row_twiceIndexSum_gap_lower i (lambda.part i) (mu.part i) using 1
+      · ring
+      · rfl
 
 /-- The column eigenvalue of `B_q` minus the monomial eigenvalue of `A_q`
 is the signed Ferrers-diagram weight from Lemma 4.10 of Liu--Zhang,

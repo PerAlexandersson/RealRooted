@@ -372,9 +372,7 @@ theorem coefficient_criterion_card_roots {p : ℝ[X]}
   have hapos {i : ℕ} (hi : i ≤ n) : 0 < a i := hpos i hi
   have hlogconc (i : ℕ) (hi₁ : 1 ≤ i) (hin : i < n) : a (i - 1) * a (i + 1) < a i ^ 2 := by
     nlinarith [hineq i hi₁ hin, hapos ((Nat.sub_le i 1).trans hin.le), hapos hin]
-  have hrmono (s t : ℕ) (hs : 1 ≤ s) (hst : s ≤ t) (htn : t ≤ n) :
-      a (s - 1) / a s ≤ a (t - 1) / a t :=
-    ratio_monotone_of_log_concave (fun i hi ↦ hapos hi) hlogconc s t hs hst htn
+  have hrmono := ratio_monotone_of_log_concave (fun i hi ↦ hapos hi) hlogconc
   set r : ℕ → ℝ := fun i ↦ a (i - 1) / a i with hr
   set xpt : ℕ → ℝ := fun k ↦ if k < n then Real.sqrt (a (k - 1) / a (k + 1))
       else r n + 1 with hxpt
@@ -382,67 +380,46 @@ theorem coefficient_criterion_card_roots {p : ℝ[X]}
     div_pos (hapos ((Nat.sub_le i 1).trans hin)) (hapos hin)
   have hxpt_between (k : ℕ) (hk₁ : 1 ≤ k) (hkn : k < n) :
       r k < xpt k ∧ xpt k < r (k + 1) := by
-    have heq : xpt k = Real.sqrt (a (k - 1) / a (k + 1)) := by simp only [hxpt, hkn, ite_true]
-    rw [heq]
+    simp only [hxpt, hkn, ite_true]
     exact sqrt_ratio_between (fun i hi ↦ hapos hi) hlogconc k hk₁ hkn
   have hxpt_pos (k : ℕ) (hk₁ : 1 ≤ k) (hkn : k ≤ n) : 0 < xpt k := by grind
-  have hnonneg : HasNonnegCoeffs p := hasNonnegCoeffs_of_kurtz hpos
   have hsign (k : ℕ) (hk₁ : 1 ≤ k) (hkn : k ≤ n) :
       0 < (-1 : ℝ) ^ k * p.eval (- xpt k) := by
-    apply sign_eval_neg_of_ratio_bounds hk₁ hkn (hxpt_pos k hk₁ hkn) hnonneg hpos
+    apply sign_eval_neg_of_ratio_bounds hk₁ hkn (hxpt_pos k hk₁ hkn)
+      (hasNonnegCoeffs_of_kurtz hpos) hpos
     · intro i hi₁ hik
-      grind
+      exact (hrmono i k hi₁ hik hkn).trans_lt (show r k < xpt k by grind)
     · intro i hki hin
-      change xpt k < r (i + 1)
-      linarith [(hxpt_between k hk₁ (hki.trans_lt hin)).2,
-        hrmono (k + 1) (i + 1) k.succ_pos (Nat.succ_le_succ hki) hin]
-    · exact fun hlt => hineq k hk₁ hlt
-    · intro hlt
-      unfold xpt
-      rw [ite_eq_left hlt]
+      exact (hxpt_between k hk₁ (hki.trans_lt hin)).2.trans_le
+        (hrmono (k + 1) (i + 1) k.succ_pos (Nat.succ_le_succ hki) hin)
+    · exact hineq k hk₁
+    · exact fun hlt => ite_eq_left hlt
   have hxpt_lt_succ (k : ℕ) (hk₁ : 1 ≤ k) (hkn : k < n) : xpt k < xpt (k + 1) := by grind
   set g : ℕ → ℝ := fun i ↦ - xpt (n - i) with hg
   set pts : List ℝ := (List.range n).map g with hpts
-  have hg_anti (i j : ℕ) (hij : i < j) (hjn : j < n) : g i < g j := by
-    simp only [hg]
-    linarith [strictMono_of_lt_succ hxpt_lt_succ (n - j) (n - i) (by lia) (by lia) (by lia)]
+  have hg_anti (i j : ℕ) (hij : i < j) (hjn : j < n) : g i < g j :=
+    neg_lt_neg (strictMono_of_lt_succ hxpt_lt_succ (n - j) (n - i) (by lia) (by lia) (by lia))
   have hpts_sorted : pts.Pairwise (· ≤ ·) := by
     rw [hpts, List.pairwise_map, List.pairwise_iff_getElem]
     grind
   have hsign_pts (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ}
       (heq : pts = pre ++ r₁ :: r₂ :: rest) : p.eval r₁ * p.eval r₂ < 0 := by
     obtain ⟨i, hi, hr₁, hr₂⟩ := consecutive_of_map_range (hpts ▸ heq)
-    set m := n - i - 1
-    have hnim : n - i = m + 1 := by lia
-    have hnii : n - (i + 1) = m := by lia
-    have ⟨hm₁, hmn⟩ : 1 ≤ m ∧ m + 1 ≤ n := by lia
-    have hsign_succ : 0 < - ((-1 : ℝ) ^ m) * p.eval (- xpt (m + 1)) := by
-      have : 0 < (-1 : ℝ) ^ (m + 1) * p.eval (- xpt (m + 1)) :=
-        hsign (m + 1) (Nat.succ_le_succ (Nat.zero_le m)) hmn
-      rwa [pow_succ, mul_neg, mul_one] at this
-    have hsign_curr : 0 < (-1 : ℝ) ^ m * p.eval (- xpt m) :=
-      hsign m hm₁ ((Nat.le_succ m).trans hmn)
-    rw [hr₁, hr₂]
-    simp only [hg, hnim, hnii]
-    have : (-1 : ℝ) ^ m * (-1 : ℝ) ^ m = 1 := by simp [← mul_pow]
-    exact mul_neg_of_neg_mul_pos_of_mul_pos this hsign_succ hsign_curr
+    let m := n - (i + 1)
+    have hs := hsign (m + 1) (by lia) (by lia)
+    rw [pow_succ, mul_neg, mul_one] at hs
+    simp only [hr₁, hr₂, hg, show n - i = m + 1 by lia]
+    exact mul_neg_of_neg_mul_pos_of_mul_pos (by simp [← mul_pow]) hs (hsign m (by lia) (by lia))
   obtain ⟨us, hus_len, -, hus_roots, hus_pw⟩ :=
     exists_roots_strictly_interlacing_of_consecutive_signs
       (F := p) (rs := pts) hpts_sorted hsign_pts
-  have : pts.length = n := by simp [*]
-  have : us.length = n - 1 := by simp [*]
   have hus_nodup : us.Nodup := hus_pw.imp (fun h ↦ h.ne)
-  set s : Multiset ℝ := (us : Multiset ℝ) with hs
-  have hs_card : s.card = n - 1 := by simp [*]
-  have hs_le : s ≤ p.roots := by
-    rw [hs, Multiset.le_iff_subset (Multiset.coe_nodup.mpr hus_nodup)]
-    intro x hx
-    rw [Multiset.mem_coe] at hx
-    exact (mem_roots hpne).mpr (hus_roots x hx)
-  have : s.card + 1 = p.natDegree := by
-    have : 1 ≤ n := (Nat.le_succ 1).trans (hn ▸ hdeg)
-    rw [hs_card, Nat.sub_add_cancel this, hn]
-  exact Polynomial.splits_iff_card_roots.mp (roots_card_of_sub_pred hpne hs_le this)
+  have hs_le : (us : Multiset ℝ) ≤ p.roots := by
+    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr hus_nodup)]
+    exact fun x hx => (mem_roots hpne).mpr (hus_roots x hx)
+  apply Polynomial.splits_iff_card_roots.mp (roots_card_of_sub_pred hpne hs_le _)
+  simp only [Multiset.coe_card, hus_len, hpts, List.length_map, List.length_range]
+  lia
 
 /-- Kurtz's sufficient condition: positive coefficients and the strict
 Hutchinson--Kurtz log-concavity inequalities imply real-rootedness. -/

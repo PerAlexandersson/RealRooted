@@ -156,24 +156,6 @@ theorem bfjOutput_monomial_monomial
       (X (1 : Fin 2) : MvPolynomial (Fin 2) R) = (1 : R[X]) := by simp
   rw [hx0, hx1]
   simp only [Polynomial.C_1, one_mul]
-  have hzpow : (Polynomial.X : R[X][X]) ^ l * Polynomial.X ^ (b - l) =
-      Polynomial.X ^ b := by
-    rw [← pow_add]
-    congr 1
-    lia
-  have hApow :
-      (Polynomial.C (Polynomial.X : R[X]) + Polynomial.X) ^ k *
-          (Polynomial.C Polynomial.X + Polynomial.X) ^ (b - l) =
-        (Polynomial.X + Polynomial.C Polynomial.X) ^ (b - l + k) := by
-    rw [← pow_add]
-    congr 1
-    · exact add_comm _ _
-    · lia
-  have hBpow :
-      (1 + Polynomial.X : R[X][X]) ^ (a - k) *
-          (1 + Polynomial.X) ^ l =
-        (1 + Polynomial.X) ^ (a - k + l) := by
-    rw [← pow_add]
   have hnormal :
       (Polynomial.C Polynomial.X + Polynomial.X) ^ k *
             (1 + Polynomial.X) ^ (a - k) *
@@ -183,38 +165,21 @@ theorem bfjOutput_monomial_monomial
           (Polynomial.C ((Polynomial.X : R[X]) ^ l) *
             ((Polynomial.X + Polynomial.C Polynomial.X) ^ (b - l + k) *
               (1 + Polynomial.X) ^ (a - k + l))) := by
-    calc
-      _ = (Polynomial.C Polynomial.X) ^ l *
-            (Polynomial.X ^ l * Polynomial.X ^ (b - l)) *
-              ((Polynomial.C Polynomial.X + Polynomial.X) ^ k *
-                (Polynomial.C Polynomial.X + Polynomial.X) ^ (b - l)) *
-                  ((1 + Polynomial.X) ^ (a - k) *
-                    (1 + Polynomial.X) ^ l) := by
-        simp only [mul_pow]
-        ring
-      _ = _ := by
-        rw [hzpow, hApow, hBpow, map_pow]
-        ring
+    have hz : (Polynomial.X : R[X][X]) ^ b = Polynomial.X ^ l * Polynomial.X ^ (b - l) := by
+      rw [← pow_add, Nat.add_sub_of_le hl]
+    rw [hz, map_pow, pow_add _ (b - l), pow_add _ (a - k)]
+    simp only [mul_pow]
+    ring
   rw [hnormal, show 2 * b = b + b by lia, Polynomial.coeff_X_pow_mul,
     Polynomial.coeff_C_mul, Polynomial.coeff_mul, Finset.mul_sum,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   apply Finset.sum_congr rfl
   intro j hj
+  rw [Polynomial.coeff_X_add_C_pow, Polynomial.coeff_one_add_X_pow]
   by_cases hjA : j ≤ b - l + k
-  · have hexp : l + (b - l + k - j) = b + k - j := by lia
-    rw [Polynomial.coeff_X_add_C_pow, Polynomial.coeff_one_add_X_pow]
-    have hpow : (Polynomial.X : R[X]) ^ l *
-        Polynomial.X ^ (b - l + k - j) = Polynomial.X ^ (b + k - j) := by
-      rw [← pow_add, hexp]
-    calc
-      _ = (Polynomial.X ^ l * Polynomial.X ^ (b - l + k - j)) *
-          (Nat.choose (b - l + k) j : R[X]) *
-            (Nat.choose (a - k + l) (b - j) : R[X]) := by ring
-      _ = _ := by rw [hpow]; ring
-  · have hAj : b - l + k < j := Nat.lt_of_not_ge hjA
-    rw [Polynomial.coeff_X_add_C_pow, Polynomial.coeff_one_add_X_pow,
-      Nat.choose_eq_zero_of_lt hAj]
-    simp
+  · rw [show b + k - j = l + (b - l + k - j) by lia, pow_add]
+    ring
+  · simp [Nat.choose_eq_zero_of_lt (lt_of_not_ge hjA)]
 
 /-- The monomial BFJ-output formula reindexed on its exact support. -/
 theorem bfjOutput_monomial_monomial_guarded

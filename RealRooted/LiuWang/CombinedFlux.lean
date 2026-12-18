@@ -161,60 +161,35 @@ theorem strictInterl_mul_add_sum_mul_of_combined_flux_of_pos
       let d : ℝ[X] := X - C r
       let qf : ℝ[X] := f /ₘ d
       let qg : ι → ℝ[X] := fun i ↦ g i /ₘ d
-      let qF : ℝ[X] := a * qf + ∑ i ∈ s, b i * qg i
-      have hd_ne : d ≠ 0 := by simp [d, X_sub_C_ne_zero]
-      have hdf : d * qf = f := by simpa [d, qf] using (mul_divByMonic_eq_iff_isRoot.mpr hrf)
-      have hqf_ne : qf ≠ 0 := by
-        intro hqf_zero
-        rw [hqf_zero, mul_zero] at hdf
-        exact hf_pos.ne_zero hdf.symm
-      have hqf_pos : HasPosLeadingCoeff qf := by
+      have hd : d ≠ 0 := X_sub_C_ne_zero r
+      have hdf : d * qf = f := mul_divByMonic_eq_iff_isRoot.mpr hrf
+      have hpos : HasPosLeadingCoeff qf := by
         apply hasPosLeadingCoeff_of_X_sub_C_mul (r := r)
-        simpa [d] using hdf.symm ▸ hf_pos
-      have hqf_splits : qf.Splits :=
-        (isRealRooted_of_dvd hf_pos.ne_zero hf hqf_ne (by
-          refine ⟨d, ?_⟩
-          simpa [mul_comm] using hdf.symm)).2
-      have hri : ∀ i ∈ s, (g i).IsRoot r := by
-        intro i hi
-        have hbound := ((hg i hi).rootMultiplicity_bounds r).2
-        apply (rootMultiplicity_pos (hg i hi).1.1).mp
-        lia
-      have hqg_factor : ∀ i ∈ s, d * qg i = g i := by
-        intro i hi
-        simpa [d, qg] using (mul_divByMonic_eq_iff_isRoot.mpr (hri i hi))
-      have hqg_inter : ∀ i ∈ s, StrictInterl (qg i) qf := by
-        intro i hi
-        have hinter := hg i hi
-        rw [← hqg_factor i hi, ← hdf] at hinter
-        simpa [d] using hinter.of_mul_X_sub_C_both
-      have hqg_pos : ∀ i ∈ s, HasPosLeadingCoeff (qg i) := by
-        intro i hi
-        have hprod : HasPosLeadingCoeff (d * qg i) := by
-          rw [hqg_factor i hi]
-          exact hg_pos i hi
-        exact hasPosLeadingCoeff_of_X_sub_C_mul (r := r) (by simpa [d] using hprod)
-      obtain ⟨hsum_factor, hF_factor, hqF_pos, hqdeg_lo, hqdeg_hi⟩ :=
-        cofactor_sum_factor_and_degrees (r := r) (hd := rfl) hd_ne hqf_ne hdf
-          hqg_factor rfl hF_pos hdeg_lo hdeg_hi
-      have hqflux : ∀ t, qf.IsRoot t →
-          (∑ i ∈ s, b i * qg i).eval t * qf.derivative.eval t ≤ 0 :=
-        cofactor_combined_flux (r := r) (hd := rfl) hdf hsum_factor
-          hqf_pos hqg_inter hqg_pos hflux hrepeated hrf hmult
-      have hqrepeated : ∀ i ∈ s, ∀ t, qf.IsRoot t →
-          1 < qf.rootMultiplicity t → (b i).eval t ≤ 0 :=
-        cofactor_repeated_signs hd_ne hqf_ne hdf hrepeated
-      have hqf_lt : qf.natDegree < f.natDegree := by
-        have hqf_deg : (d * qf).natDegree = qf.natDegree + 1 := by
-          rw [natDegree_mul hd_ne hqf_ne]
-          simp [d, Nat.add_comm]
-        have hdegf : f.natDegree = qf.natDegree + 1 := by rw [← hdf, hqf_deg]
-        lia
-      have hq : StrictInterl qf qF :=
-        ih qf.natDegree hqf_lt hqf_pos hqf_splits hqg_inter hqg_pos hqflux
-          hqrepeated hqF_pos hqdeg_lo hqdeg_hi rfl
-      have hrestore := hq.mul_X_sub_C_both r
-      rwa [hdf, hF_factor] at hrestore
+        rwa [hdf]
+      have hsplit : qf.Splits := hf.of_dvd hf_pos.ne_zero ⟨d, by rw [mul_comm, hdf]⟩
+      have hfac (i) (hi : i ∈ s) : d * qg i = g i := by
+        have := ((hg i hi).rootMultiplicity_bounds r).2
+        exact mul_divByMonic_eq_iff_isRoot.mpr
+          ((rootMultiplicity_pos (hg i hi).1.1).mp (by lia))
+      have hinter (i) (hi : i ∈ s) : StrictInterl (qg i) qf := by
+        apply (StrictInterl.mul_X_sub_C_both_iff r).mpr
+        rw [hfac i hi, hdf]
+        exact hg i hi
+      have hlead (i) (hi : i ∈ s) : HasPosLeadingCoeff (qg i) := by
+        apply hasPosLeadingCoeff_of_X_sub_C_mul (r := r)
+        rw [hfac i hi]
+        exact hg_pos i hi
+      obtain ⟨hsum, hF, hleadF, hlo, hhi⟩ :=
+        cofactor_sum_factor_and_degrees (r := r) rfl hd hpos.ne_zero hdf hfac rfl
+          hF_pos hdeg_lo hdeg_hi
+      have hlt : qf.natDegree < f.natDegree := by
+        rw [← hdf, natDegree_mul hd hpos.ne_zero]
+        simp [d]
+      have hq := ih qf.natDegree hlt hpos hsplit hinter hlead
+        (cofactor_combined_flux (r := r) rfl hdf hsum hpos hinter hlead hflux hrepeated hrf hmult)
+        (cofactor_repeated_signs hd hpos.ne_zero hdf hrepeated) hleadF hlo hhi rfl
+      have h := hq.mul_X_sub_C_both r
+      rwa [hdf, hF] at h
 
 /-- The derivative--lag specialization of the combined-flux criterion.
 

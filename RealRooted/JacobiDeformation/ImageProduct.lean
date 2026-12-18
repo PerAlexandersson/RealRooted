@@ -281,72 +281,22 @@ theorem imageProduct_derivative_identity
         z * (1 - z) *
             (derivative (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i))).eval z /
           (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i)).eval z := by
-  let g : Fin m → ℝ[X] := fun i => X + C (imageValue U V (t i))
-  have himageProduct : imageProduct U V t = ∏ i, g i := by
-    simpa only [g] using imageProduct_eq_prod_imageValue U V t
-  have ht0 : ∀ i : Fin m, t i ≠ 0 := fun i => (ht i).1.ne'
-  have ht1 : ∀ i : Fin m, 1 - t i ≠ 0 := fun i =>
-    (sub_pos.mpr (ht i).2).ne'
-  rw [Polynomial.eval_prod] at hqr hqz
-  have hfacr := Finset.prod_ne_zero_iff.mp hqr
-  have hfacz := Finset.prod_ne_zero_iff.mp hqz
-  rw [himageProduct, Polynomial.eval_prod] at himage
-  have hfacxi := Finset.prod_ne_zero_iff.mp himage
-  have hqderr :
-      (derivative (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i))).eval r /
-          (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i)).eval r =
-        ∑ i, 1 / (r - t i) := by
-    rw [eval_derivative_prod_div_eval_prod _ _ _ hfacr]
-    exact Finset.sum_congr rfl fun i _ => by simp
-  have hqderz :
-      (derivative (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i))).eval z /
-          (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i)).eval z =
-        ∑ i, 1 / (z - t i) := by
-    rw [eval_derivative_prod_div_eval_prod _ _ _ hfacz]
-    exact Finset.sum_congr rfl fun i _ => by simp
-  have hgder :
-      (derivative (Finset.univ.prod g)).eval xi / (Finset.univ.prod g).eval xi =
-        ∑ i, 1 / (xi + (U / t i + V / (1 - t i))) := by
-    rw [eval_derivative_prod_div_eval_prod _ _ _ hfacxi]
-    exact Finset.sum_congr rfl fun i _ => by simp [g, imageValue]
-  rw [himageProduct]
-  calc
-    xi * (r - z) * (derivative (Finset.univ.prod g)).eval xi /
-        (Finset.univ.prod g).eval xi =
-        ∑ i, xi * (r - z) / (xi + (U / t i + V / (1 - t i))) := by
-          rw [mul_div_assoc, hgder, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun i _ => by rw [mul_one_div]
-    _ = ∑ i, ((r - z) + r * (1 - r) / (r - t i) -
-          z * (1 - z) / (z - t i)) := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          apply image_node_log_derivative (t i) xi r z U V (ht0 i) (ht1 i)
-          · simpa using hfacr i (Finset.mem_univ i)
-          · simpa using hfacz i (Finset.mem_univ i)
-          · simpa [g, imageValue] using hfacxi i (Finset.mem_univ i)
-          · exact hprod
-          · exact hcomp
-    _ = (m : ℝ) * (r - z) +
-          r * (1 - r) *
-              (derivative
-                (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i))).eval r /
-            (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i)).eval r -
-          z * (1 - z) *
-              (derivative
-                (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i))).eval z /
-            (Finset.univ.prod fun i : Fin m => (X : ℝ[X]) - C (t i)).eval z := by
-          have e0 : ∑ _i : Fin m, (r - z) = (m : ℝ) * (r - z) := by
-            rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-          have e1 : ∑ i : Fin m, r * (1 - r) / (r - t i) =
-              r * (1 - r) * ∑ i : Fin m, 1 / (r - t i) := by
-            rw [Finset.mul_sum]
-            exact Finset.sum_congr rfl fun i _ => (mul_one_div _ _).symm
-          have e2 : ∑ i : Fin m, z * (1 - z) / (z - t i) =
-              z * (1 - z) * ∑ i : Fin m, 1 / (z - t i) := by
-            rw [Finset.mul_sum]
-            exact Finset.sum_congr rfl fun i _ => (mul_one_div _ _).symm
-          rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, e0, e1, e2,
-            ← hqderr, ← hqderz]
-          ring
+  rw [imageProduct_eq_prod_imageValue] at himage ⊢
+  rw [Polynomial.eval_prod] at hqr hqz himage
+  have hr := Finset.prod_ne_zero_iff.mp hqr
+  have hz := Finset.prod_ne_zero_iff.mp hqz
+  have hxi := Finset.prod_ne_zero_iff.mp himage
+  have hconst : (m : ℝ) * (r - z) = ∑ _i : Fin m, (r - z) := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [mul_div_assoc, mul_div_assoc (r * (1 - r)), mul_div_assoc (z * (1 - z)),
+    eval_derivative_prod_div_eval_prod _ _ _ hxi, eval_derivative_prod_div_eval_prod _ _ _ hr,
+    eval_derivative_prod_div_eval_prod _ _ _ hz, hconst]
+  simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  simpa [imageValue, div_eq_mul_inv] using
+    image_node_log_derivative (t i) xi r z U V (ht i).1.ne'
+      (sub_pos.mpr (ht i).2).ne' (by simpa using hr i hi) (by simpa using hz i hi)
+      (by simpa [imageValue] using hxi i hi) hprod hcomp
 
 /-- At a zero of the image-product derivative, the fixed-coordinate right
 hand side of `imageProduct_derivative_identity` vanishes. -/

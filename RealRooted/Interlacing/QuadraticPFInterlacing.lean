@@ -77,81 +77,62 @@ theorem strictInterl_rhoGammaOperator_X_pow {ρ γ : ℝ} (hρ : 2 ≤ ρ) (hγ 
       (rhoGammaOperator ρ γ (X ^ (n + 1))) := by
   have hρpos : 0 < ρ := by linarith
   rcases n with _ | _ | n
-  · by_cases hγ0 : γ = 0
+  · rcases hγ.eq_or_lt with h | h
     · subst γ
-      have h := (interlaces_one_linear (p := X + C ρ)
-        (natDegree_X_add_C ρ)).toStrictInterl.mul_both_of_splits
-          isRealRooted_X.2 X_ne_zero
-      convert h using 1
-      · simp only [pow_zero, rhoGammaOperator_eq, derivative_one,
-          mul_zero, add_zero, mul_one, zero_add, map_zero]
+      have hbase := (interlaces_one_linear (p := X + C ρ)
+        (natDegree_X_add_C ρ)).toStrictInterl.mul_both_of_splits isRealRooted_X.2 X_ne_zero
+      convert hbase using 1
+      · simp [rhoGammaOperator_eq]
       · simp only [zero_add, pow_one, rhoGammaOperator_eq, derivative_X, derivative_one,
           mul_zero, mul_one, map_zero, zero_mul, add_zero]
         ring
-    · have hγpos : 0 < γ := lt_of_le_of_ne hγ (Ne.symm hγ0)
-      have hbase := strictInterl_linear_of_remainder
+    · have hbase := strictInterl_linear_of_remainder
         (a := 1) (b := γ) (p := 1) (d := ρ) (β := -ρ * γ)
-        zero_lt_one zero_lt_one
-        (mul_neg_of_neg_of_pos (neg_neg_of_pos hρpos) hγpos)
+        zero_lt_one zero_lt_one (mul_neg_of_neg_of_pos (neg_neg_of_pos hρpos) h)
       convert hbase using 1
-      · simp only [pow_zero, rhoGammaOperator_eq, derivative_one, derivative_zero,
-          mul_zero, add_zero, mul_one, zero_add, map_one, one_mul]
+      · simp [rhoGammaOperator_eq]
       · simp only [zero_add, pow_one, rhoGammaOperator_eq, derivative_X, derivative_one,
           mul_zero, mul_one, map_one, one_mul, neg_mul, map_neg, C_mul]
         ring
   · rw [rhoGammaOperator_X_pow_succ ρ γ 0, rhoGammaOperator_X_pow_succ ρ γ 1]
     have hbase := strictInterl_linear_of_remainder
-        (a := 1) (b := ρ + γ) (p := 1) (d := ρ) (β := 2 - ρ * (ρ + γ))
-        zero_lt_one zero_lt_one (by nlinarith [mul_nonneg hρpos.le hγ])
-    have hmul := hbase.mul_both_of_splits isRealRooted_X.2 X_ne_zero
-    convert hmul using 1
+      (a := 1) (b := ρ + γ) (p := 1) (d := ρ) (β := 2 - ρ * (ρ + γ))
+      zero_lt_one zero_lt_one (by nlinarith [mul_nonneg hρpos.le hγ])
+    convert hbase.mul_both_of_splits isRealRooted_X.2 X_ne_zero using 1
     · simp only [pow_zero, CharP.cast_eq_zero, zero_add, mul_one, C_add, mul_zero,
         map_zero, add_zero, one_mul, map_one]
       ring
     · simp only [pow_one, Nat.cast_one, C_add, C_mul, map_one, mul_one, one_mul,
         map_sub, map_ofNat, mul_eq_mul_left_iff, X_ne_zero, or_false]
       ring
-  · rw [rhoGammaOperator_X_pow_succ ρ γ (n + 1),
-      rhoGammaOperator_X_pow_succ ρ γ (n + 2)]
+  · rw [rhoGammaOperator_X_pow_succ ρ γ (n + 1), rhoGammaOperator_X_pow_succ ρ γ (n + 2)]
     let k : ℝ := n + 2
     let b := ρ * k + γ
     let c := k * (k - 1)
     let α := 2 * k - ρ * b
     let β := -ρ * c
-    have hk : 2 ≤ k := by
-      dsimp only [k]
-      exact le_add_of_nonneg_left (Nat.cast_nonneg n)
-    have hc : 0 < c := mul_pos (by linarith) (by linarith)
+    have hk : 2 ≤ k := le_add_of_nonneg_left (Nat.cast_nonneg n)
+    have hk0 : 0 < k := by linarith
+    have hc : 0 < c := mul_pos hk0 (by linarith)
     have hsq : 4 ≤ ρ ^ 2 := by nlinarith
     have hα : α < 0 := by
       dsimp only [α, b]
-      nlinarith [mul_nonneg hρpos.le hγ,
-        mul_nonneg (sub_nonneg.mpr hsq) (show 0 ≤ k by linarith)]
+      nlinarith [mul_nonneg hρpos.le hγ, mul_le_mul_of_nonneg_right hsq hk0.le]
     have hcert : β ^ 2 - b * α * β + c * α ^ 2 < 0 := by
-      have hid : β ^ 2 - b * α * β + c * α ^ 2 =
-          c * (k ^ 2 * (4 - ρ ^ 2) - k * ρ ^ 2 - 2 * k * ρ * γ) := by
-        dsimp only [β, c, b, α]; ring
-      rw [hid]
-      apply mul_neg_of_pos_of_neg hc
-      have hterm : k ^ 2 * (4 - ρ ^ 2) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (sq_nonneg k) (by linarith)
-      have hlast : 0 ≤ 2 * k * ρ * γ := by positivity
-      have hmiddle : 0 < k * ρ ^ 2 := mul_pos (by linarith) (by nlinarith)
-      linarith
+      calc
+        _ = c * (k ^ 2 * (4 - ρ ^ 2) - k * ρ ^ 2 - 2 * k * ρ * γ) := by
+          unfold β α b c
+          ring
+        _ < 0 := mul_neg_of_pos_of_neg hc (by
+          have ht := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg k) (sub_nonpos.mpr hsq)
+          linarith [show 0 ≤ 2 * k * ρ * γ by positivity, show 0 < k * ρ ^ 2 by positivity])
     have hbase := strictInterl_quadratic_of_remainder
-        (a := 1) (b := b) (c := c) (p := 1) (d := ρ) (α := α) (β := β)
-        zero_lt_one zero_lt_one hα (by simpa only [one_mul] using hcert)
-    have hmul := hbase.mul_both_of_splits (isRealRooted_X.2.pow (n + 1))
-      (pow_ne_zero _ X_ne_zero)
-    convert hmul using 1
-    · simp only [pow_succ, pow_zero, one_mul, Nat.cast_add, Nat.cast_one, C_add,
-        C_mul, map_natCast, map_one, map_ofNat, C_sub, mul_eq_mul_left_iff,
-        mul_eq_zero, pow_eq_zero_iff', X_ne_zero, ne_eq, false_and, or_self,
-        or_false, b, k, c]
-      ring
-    · simp only [pow_succ, pow_zero, one_mul, Nat.cast_add, Nat.cast_ofNat, C_add,
-        C_mul, map_natCast, map_ofNat, map_one, C_sub, neg_mul, C_neg, b, k, c, α, β]
-      ring
+      (a := 1) (b := b) (c := c) (p := 1) (d := ρ) (α := α) (β := β)
+      zero_lt_one zero_lt_one hα (by simpa only [one_mul] using hcert)
+    convert hbase.mul_both_of_splits (isRealRooted_X.2.pow (n + 1))
+      (pow_ne_zero _ X_ne_zero) using 1 <;>
+      simp only [pow_succ, one_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, C_add,
+        C_mul, map_natCast, map_ofNat, map_one, C_sub, neg_mul, C_neg, b, k, c, α, β] <;> ring
 
 /-- The normalized quadratic operator is a real linear map. -/
 @[expose] def rhoGammaLinearMap (ρ γ : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] where

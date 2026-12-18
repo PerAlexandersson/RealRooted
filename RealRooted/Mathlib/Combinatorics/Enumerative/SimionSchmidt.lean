@@ -504,83 +504,61 @@ private theorem count132 : ∀ n (L : List ℕ), L.Nodup → L.length = n →
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-  intro L hL hlen
-  rcases n with _ | n
-  · rw [List.length_eq_zero_iff] at hlen
-    subst hlen
-    have : perms (LAvoids R132) [] = {[]} := by
-      ext l
-      simp only [mem_perms, Finset.mem_singleton]
-      constructor
-      · exact fun h => List.perm_nil.mp h.1
-      · rintro rfl
-        exact ⟨List.Perm.refl _, fun a b c h => by simp at h⟩
-    rw [this]; simp
-  · have hne : L.toFinset.Nonempty := by rw [List.toFinset_nonempty_iff]; rintro rfl; simp at hlen
-    set m := L.toFinset.max' hne
-    set s := (L.toFinset.erase m).sort (· ≤ ·)
-    have hmL : m ∈ L := List.mem_toFinset.mp (Finset.max'_mem _ _)
-    have hsnd : s.Nodup := Finset.sort_nodup _ _
-    have hs : s.Pairwise (· < ·) :=
-      ((Finset.pairwise_sort _ (· ≤ ·)).and hsnd).imp (fun h => lt_of_le_of_ne h.1 h.2)
-    have hmem : ∀ x, x ∈ s ↔ x ≠ m ∧ x ∈ L := by intro x; simp [s]
-    have hm : ∀ x ∈ s, x < m := by
-      intro x hx; rw [hmem] at hx
-      exact lt_of_le_of_ne (Finset.le_max' _ _ (List.mem_toFinset.mpr hx.2)) hx.1
-    have hslen : s.length = n := by
-      rw [Finset.length_sort, Finset.card_erase_of_mem (Finset.max'_mem _ _),
-        List.toFinset_card_of_nodup hL, hlen]; rfl
-    have hLs : L ~ m :: s := by
-      rw [List.perm_ext_iff_of_nodup hL
-        (List.nodup_cons.mpr ⟨fun h => lt_irrefl _ (hm m h), hsnd⟩)]
-      intro a
-      rw [List.mem_cons, hmem]
-      grind
-    rw [perms_congr hLs]
-    have hset : perms (LAvoids R132) (m :: s) = (Finset.range (s.length + 1)).biUnion (fun j =>
-        (perms (LAvoids R132) (s.drop j) ×ˢ perms (LAvoids R132) (s.take j)).image
-          (fun p => p.1 ++ m :: p.2)) := by
-      ext l
-      rw [mem_perms, key132 m s hs hm l]
-      simp only [Finset.mem_biUnion, Finset.mem_image, Finset.mem_product, mem_perms, Prod.exists,
-        and_assoc]
-    have hmA : ∀ j, ∀ A ∈ perms (LAvoids R132) (s.drop j), m ∉ A := fun j A hA h =>
-      lt_irrefl _ (hm m (List.mem_of_mem_drop ((mem_perms.mp hA).1.subset h)))
-    have hmB : ∀ j, ∀ B ∈ perms (LAvoids R132) (s.take j), m ∉ B := fun j B hB h =>
-      lt_irrefl _ (hm m (List.mem_of_mem_take ((mem_perms.mp hB).1.subset h)))
-    have hlenA : ∀ j, ∀ A ∈ perms (LAvoids R132) (s.drop j), A.length = n - j := by
-      intro j A hA
-      rw [(mem_perms.mp hA).1.length_eq, List.length_drop, hslen]
-    rw [hset, Finset.card_biUnion]
-    · rw [catalan_succ, ← Finset.sum_range (fun i => catalan i * catalan (n - i)), hslen]
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [Finset.mem_range] at hj
-      rw [Finset.card_image_of_injOn, Finset.card_product,
-        ih (n - j) (by lia) _ (hsnd.sublist (List.drop_sublist _ _))
-          (by rw [List.length_drop, hslen]),
-        ih j (by lia) _ (hsnd.sublist (List.take_sublist _ _))
-          (by rw [List.length_take, hslen]; lia)]
-      · ring
-      · rintro ⟨A, B⟩ hp ⟨A', B'⟩ hp' he
-        simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe] at hp hp'
-        have he' : A ++ m :: B = A' ++ m :: B' := he
-        have := (List.append_cons_inj_of_notMem (hmA j A hp.1) (hmB j B hp.2)).mp he'
-        simp only [Prod.mk.injEq]
-        exact ⟨this.1, this.2.2⟩
-    · intro j hj j' hj' hjj'
-      rw [Function.onFun, Finset.disjoint_left]
-      intro l hl hl'
-      simp only [Finset.mem_image, Finset.mem_product, Prod.exists] at hl hl'
-      obtain ⟨A, B, ⟨hA, hB⟩, rfl⟩ := hl
-      obtain ⟨A', B', ⟨hA', hB'⟩, he⟩ := hl'
-      have := (List.append_cons_inj_of_notMem (hmA j A hA) (hmB j B hB)).mp he.symm
-      have h1 := hlenA j A hA
-      have h2 := hlenA j' A' hA'
-      rw [← this.1] at h2
-      simp only [Finset.coe_range, Set.mem_Iio] at hj hj'
-      rw [hslen] at hj hj'
-      lia
+    intro L hL hlen
+    rcases n with _ | n
+    · obtain rfl := List.length_eq_zero_iff.mp hlen
+      have h : LAvoids R132 [] := fun a b c h => by simp at h
+      simp [perms, Finset.filter_singleton, h]
+    · have hne : L.toFinset.Nonempty := by rw [List.toFinset_nonempty_iff]; grind
+      set m := L.toFinset.max' hne
+      set s := (L.toFinset.erase m).sort (· ≤ ·)
+      have hmL : m ∈ L := List.mem_toFinset.mp (Finset.max'_mem _ _)
+      have hsnd : s.Nodup := Finset.sort_nodup _ _
+      have hs : s.Pairwise (· < ·) := (Finset.sortedLT_sort _).pairwise
+      have hmem (x) : x ∈ s ↔ x ≠ m ∧ x ∈ L := by simp [s]
+      have hm : ∀ x ∈ s, x < m := by
+        intro x hx
+        rw [hmem] at hx
+        exact lt_of_le_of_ne (Finset.le_max' _ _ (List.mem_toFinset.mpr hx.2)) hx.1
+      have hslen : s.length = n := by
+        rw [Finset.length_sort, Finset.card_erase_of_mem (Finset.max'_mem _ _),
+          List.toFinset_card_of_nodup hL, hlen]; rfl
+      have hLs : L ~ m :: s := by
+        rw [List.perm_ext_iff_of_nodup hL (List.nodup_cons.mpr ⟨by simp [s], hsnd⟩)]
+        intro a
+        rw [List.mem_cons, hmem]
+        grind
+      let parts (j : ℕ) := perms (LAvoids R132) (s.drop j) ×ˢ perms (LAvoids R132) (s.take j)
+      have hset : perms (LAvoids R132) L = ((Finset.range (s.length + 1)).sigma parts).image
+          (fun p => p.2.1 ++ m :: p.2.2) := by
+        ext l
+        rw [perms_congr hLs, mem_perms, key132 m s hs hm l]
+        simp only [Finset.mem_image, Finset.mem_sigma, parts, Finset.mem_product, mem_perms,
+          Sigma.exists, Prod.exists, and_assoc]
+        grind
+      rw [hset, Finset.card_image_of_injOn]
+      · rw [Finset.card_sigma, catalan_succ, ← Finset.sum_range
+          (fun i => catalan i * catalan (n - i)), hslen]
+        refine Finset.sum_congr rfl fun j hj => ?_
+        rw [Finset.mem_range] at hj
+        unfold parts
+        rw [Finset.card_product,
+          ih (n - j) (by lia) _ (hsnd.sublist (List.drop_sublist _ _))
+            (by rw [List.length_drop, hslen]),
+          ih j (by lia) _ (hsnd.sublist (List.take_sublist _ _))
+            (by rw [List.length_take, hslen]; lia), mul_comm]
+      · rintro ⟨j, A, B⟩ h ⟨k, A', B'⟩ h' he
+        simp only [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range, parts,
+          Finset.mem_product, mem_perms] at h h'
+        have ha : m ∉ A := fun e => lt_irrefl _ (hm m (List.mem_of_mem_drop (h.2.1.1.subset e)))
+        have hb : m ∉ B := fun e => lt_irrefl _ (hm m (List.mem_of_mem_take (h.2.2.1.subset e)))
+        obtain ⟨rfl, _, rfl⟩ := (List.append_cons_inj_of_notMem ha hb).mp
+          (show A ++ m :: B = A' ++ m :: B' from he)
+        have hl := h.2.1.1.length_eq.symm.trans h'.2.1.1.length_eq
+        rw [List.length_drop, List.length_drop] at hl
+        have : j = k := by lia
+        subst k
+        rfl
 
 /-! #### A common refined recursion for 123- and 132-avoiders -/
 

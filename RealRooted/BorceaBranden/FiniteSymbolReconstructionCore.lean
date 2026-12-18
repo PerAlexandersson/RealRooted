@@ -32,79 +32,45 @@ theorem eval_zero_applyMonomialDifferential_oneBox
         (applyMonomialDifferential m.1 f.1) =
       f.1.coeff m.1 := by
   classical
-  let lhs :
-      MvPolynomial.degreeOfLE sigma ℂ (fun _ => 1) →ₗ[ℂ] ℂ :=
-    { toFun := fun g =>
-        MvPolynomial.eval (fun _ : sigma => 0)
-          (applyMonomialDifferential m.1 g.1)
-      map_add' := by
-        intro g h
-        simp [applyMonomialDifferential_add]
-      map_smul' := by
-        intro c g
-        simp [Algebra.smul_def, applyMonomialDifferential_C_mul] }
-  let rhs :
-      MvPolynomial.degreeOfLE sigma ℂ (fun _ => 1) →ₗ[ℂ] ℂ :=
+  let lhs : MvPolynomial.degreeOfLE sigma ℂ (fun _ => 1) →ₗ[ℂ] ℂ :=
+    { toFun := fun g => MvPolynomial.eval (fun _ => 0) (applyMonomialDifferential m.1 g.1)
+      map_add' := by intros; simp [applyMonomialDifferential_add]
+      map_smul' := by intros; simp [Algebra.smul_def, applyMonomialDifferential_C_mul] }
+  let rhs : MvPolynomial.degreeOfLE sigma ℂ (fun _ => 1) →ₗ[ℂ] ℂ :=
     { toFun := fun g => g.1.coeff m.1
-      map_add' := by
-        intro g h
-        simp
-      map_smul' := by
-        intro c g
-        simp }
+      map_add' := by intros; simp
+      map_smul' := by intros; simp }
   change lhs f = rhs f
   apply LinearMap.congr_fun ?_ f
   apply (MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : sigma => 1)).ext
   intro n
-  change MvPolynomial.eval (fun _ : sigma => 0)
-      (applyMonomialDifferential m.1
-        (MvPolynomial.basisDegreeOfLE
-          (R := ℂ) (fun _ : sigma => 1) n).1) =
-    (MvPolynomial.basisDegreeOfLE
-        (R := ℂ) (fun _ : sigma => 1) n).1.coeff m.1
-  rw [MvPolynomial.coe_basisDegreeOfLE]
-  by_cases hsupport : m.1.support = n.1.support
-  · have hmn : m.1 = n.1 :=
-      (finsupp_eq_iff_support_eq_of_le_one
-        m.1 n.1 m.2 n.2).2 hsupport
-    have hmnSubtype : m = n := Subtype.ext hmn
-    subst n
+  let b := MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : sigma => 1) n
+  change MvPolynomial.eval (fun _ => 0) (applyMonomialDifferential m.1 b.1) = b.1.coeff m.1
+  unfold b
+  simp only [MvPolynomial.coe_basisDegreeOfLE, MvPolynomial.coeff_monomial,
+    finsupp_eq_iff_support_eq_of_le_one n.1 m.1 n.2 m.2]
+  have hi (s : Finset sigma) :
+      Finsupp.indicator s (fun _ _ => 1) = (0 : sigma →₀ ℕ) ↔ s = ∅ := by
+    constructor
+    · intro he
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro i hi
+      have := DFunLike.congr_fun he i
+      simp [Finsupp.indicator_of_mem hi] at this
+    · rintro rfl; ext; simp
+  conv_lhs =>
     rw [finsupp_eq_indicator_support_of_le_one m.1 m.2,
-      applyMonomialDifferential_indicator_monomial]
-    rw [MvPolynomial.eval_zero', ite_eq_left Finset.Subset.rfl,
-      MvPolynomial.constantCoeff_monomial, MvPolynomial.coeff_monomial,
-      ite_eq_left rfl, Finset.sdiff_self]
-    have hempty :
-        Finsupp.indicator (∅ : Finset sigma) (fun _ _ => 1) =
-          (0 : sigma →₀ ℕ) := by
-      ext i
-      simp
-    rw [ite_eq_left hempty]
-  · have hmn : m.1 ≠ n.1 := by exact fun h => hsupport (congrArg Finsupp.support h)
-    have hrhs :
-        (MvPolynomial.monomial n.1 (1 : ℂ)).coeff m.1 = 0 := by
-      simp [MvPolynomial.coeff_monomial, Ne.symm hmn]
-    rw [hrhs, finsupp_eq_indicator_support_of_le_one m.1 m.2,
       finsupp_eq_indicator_support_of_le_one n.1 n.2,
       applyMonomialDifferential_indicator_monomial]
-    by_cases hsubset : m.1.support ⊆ n.1.support
-    · rw [ite_eq_left hsubset]
-      have hdiff : n.1.support \ m.1.support ≠ ∅ := by
-        intro h
-        have hnsub : n.1.support ⊆ m.1.support :=
-          Finset.sdiff_eq_empty_iff_subset.mp h
-        exact hsupport (Finset.Subset.antisymm hsubset hnsub)
-      have hindicator :
-          Finsupp.indicator (n.1.support \ m.1.support)
-              (fun _ _ => 1) ≠ (0 : sigma →₀ ℕ) := by
-        intro hzero
-        obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hdiff
-        have hvalue := congrArg (fun d : sigma →₀ ℕ => d i) hzero
-        simp [Finsupp.indicator_of_mem hi] at hvalue
-      rw [MvPolynomial.eval_zero', MvPolynomial.constantCoeff_monomial,
-        ite_eq_right hindicator]
-    · rw [ite_eq_right hsubset]
-      simp
+  rw [MvPolynomial.eval_zero']
+  split
+  next h =>
+    simp only [MvPolynomial.constantCoeff_monomial, hi, Finset.sdiff_eq_empty_iff_subset]
+    simp [show n.1.support ⊆ m.1.support ↔ n.1.support = m.1.support from
+      ⟨fun h' => Finset.Subset.antisymm h' h, fun e => e.le⟩]
+  next h =>
+    have hne : n.1.support ≠ m.1.support := fun e => h e.ge
+    simp [hne]
 
 /-- Specializing the right block to zero evaluates a polynomial supported in
 that block at zero, while leaving an unrestricted target polynomial unchanged.

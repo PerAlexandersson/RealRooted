@@ -792,82 +792,45 @@ private theorem isRealRooted_of_fPolynomial_natDegree_roots_gt_neg_one
     (hfp_ne : (fPolynomial p.natDegree p) ≠ 0)
     (hfp_splits : (fPolynomial p.natDegree p).Splits)
     (hgt : ∀ x ∈ (fPolynomial p.natDegree p).roots, -1 < x) : (p ≠ 0 ∧ p.Splits) := by
-  have hP :
-      ∀ n : ℕ, ∀ p : ℝ[X],
-        p.natDegree = n →
-        (fPolynomial n p).natDegree = n →
-        ((fPolynomial n p) ≠ 0 ∧ (fPolynomial n p).Splits) →
-        (∀ x ∈ (fPolynomial n p).roots, -1 < x) →
-        (p ≠ 0 ∧ p.Splits) :=
-    fun n => Nat.strong_induction_on n (fun n ih p hpdeg hqdeg hq_rr hq_gt => by
-      have hp0 : p ≠ 0 := fun hpz => by simp_all
-      by_cases hn : n = 0
-      · exact isRealRooted_of_deg_zero hp0 (by lia)
-      · have hroots_pos : 0 < (fPolynomial n p).roots.card := by
-          rw [Polynomial.splits_iff_card_roots.mp hq_rr.2, hqdeg]
-          lia
-        obtain ⟨x, hx_mem⟩ := Multiset.card_pos_iff_exists_mem.mp hroots_pos
-        have hx_root : (fPolynomial n p).IsRoot x := (mem_roots hq_rr.1).mp hx_mem
-        have hx_gt : -1 < x := hq_gt x hx_mem
-        have hx_ne : x ≠ -1 := by linarith
-        let r : ℝ := untransformRoot x
-        have hr_root : p.IsRoot r := by
-          rw [Polynomial.IsRoot.def] at hx_root ⊢
-          rw [eval_fPolynomial_eq_mul_eval_untransform (d := n) (p := p)
-            (by lia) hx_ne] at hx_root
-          have hpow_ne : (1 + x) ^ n ≠ 0 :=
-            pow_ne_zero _ (by linarith)
-          grind
-        obtain ⟨u, hu_dvd⟩ := dvd_iff_isRoot.mpr hr_root
-        have hpu : p = (X - C r) * u := by lia
-        have hu0 : u ≠ 0 := by simp_all
-        have hudeg_succ : p.natDegree = u.natDegree + 1 := by
-          simpa [Nat.add_comm] using
-            (show p.natDegree = 1 + u.natDegree by
-              rw [hpu, natDegree_mul (X_sub_C_ne_zero r) hu0, natDegree_X_sub_C])
-        have hu_lt : u.natDegree < n := by lia
-        have h1r_ne : 1 - r ≠ 0 := by
-          intro hzero
-          have h1x_ne : 1 + x ≠ 0 := by linarith
-          dsimp [r, untransformRoot] at hzero
-          grind
-        have hq_fac0 :
-            fPolynomial n p =
-              (C (1 - r) * X - C r) * fPolynomial u.natDegree u := by
-          have hdeg_eq : n = u.natDegree + 1 := by lia
-          rw [hdeg_eq, hpu]
-          simpa using fPolynomial_X_sub_C_mul_succ u.natDegree r (p := u) le_rfl
-        have hq_fac :
-            fPolynomial n p =
-              (X - C x) * (C (1 - r) * fPolynomial u.natDegree u) := by
-          calc
-            fPolynomial n p
-                = (C (1 - r) * X - C r) * fPolynomial u.natDegree u := hq_fac0
-            _ = (C (1 - r) * (X - C (r / (1 - r)))) * fPolynomial u.natDegree u := by grind
-            _ = (C (1 - r) * (X - C x)) * fPolynomial u.natDegree u := by
-                  rw [transformedRoot_untransformRoot (x := x) hx_gt]
-            _ = (X - C x) * (C (1 - r) * fPolynomial u.natDegree u) := by grind
-        have hscaled_ne : C (1 - r) * fPolynomial u.natDegree u ≠ 0 := by simp_all
-        have hscaled_rr : ((C (1 - r) * fPolynomial u.natDegree u) ≠ 0 ∧
-          (C (1 - r) * fPolynomial u.natDegree u).Splits) := by
-          apply isRealRooted_of_dvd hq_rr.1 hq_rr.2 hscaled_ne
-          simp_all
-        have hfu0 : fPolynomial u.natDegree u ≠ 0 := by simp_all
-        have hfu_rr :
-            ((fPolynomial u.natDegree u) ≠ 0 ∧
-              (fPolynomial u.natDegree u).Splits) := by
-          apply isRealRooted_of_dvd hscaled_rr.1 hscaled_rr.2 hfu0
-          simp
-        have hfu_deg : (fPolynomial u.natDegree u).natDegree = u.natDegree := by
-          have htmp : n = 1 + (C (1 - r) * fPolynomial u.natDegree u).natDegree := by
-            rw [← hqdeg, hq_fac, natDegree_mul (X_sub_C_ne_zero x) hscaled_ne, natDegree_X_sub_C]
-          rw [natDegree_C_mul h1r_ne] at htmp
-          lia
-        have hgt_u : ∀ y ∈ (fPolynomial u.natDegree u).roots, -1 < y := by simp_all
-        have hu_rr : (u ≠ 0 ∧ u.Splits) :=
-          ih u.natDegree hu_lt u rfl hfu_deg hfu_rr hgt_u
-        simp_all)
-  simp_all
+  generalize hn : p.natDegree = n at hfpdeg hfp_ne hfp_splits hgt
+  induction n generalizing p with
+  | zero =>
+    exact isRealRooted_of_deg_zero (by rintro rfl; simp at hfp_ne) hn
+  | succ n ih =>
+    have hcard : 0 < (fPolynomial (n + 1) p).roots.card := by
+      rw [splits_iff_card_roots.mp hfp_splits, hfpdeg]
+      exact Nat.succ_pos _
+    obtain ⟨x, hx⟩ := Multiset.card_pos_iff_exists_mem.mp hcard
+    have hx' := hgt x hx
+    have hr : p.IsRoot (untransformRoot x) := by
+      have he := ((mem_roots hfp_ne).mp hx).eq_zero
+      rw [eval_fPolynomial_eq_mul_eval_untransform hn.le hx'.ne'] at he
+      exact (mul_eq_zero.mp he).resolve_left (pow_ne_zero _ (by linarith))
+    let r := untransformRoot x
+    obtain ⟨u, hpu⟩ := dvd_iff_isRoot.mpr hr
+    have hp : p ≠ 0 := ne_zero_of_natDegree_gt (by lia : 0 < p.natDegree)
+    have hu : u ≠ 0 := by rintro rfl; simp_all
+    have hud : u.natDegree = n := by
+      rw [hpu, natDegree_mul (X_sub_C_ne_zero r) hu, natDegree_X_sub_C] at hn
+      lia
+    have hfac : fPolynomial (n + 1) p = (C (1 - r) * X - C r) * fPolynomial n u := by
+      rw [hpu, fPolynomial_X_sub_C_mul_succ n r hud.le]
+    have hdvd : fPolynomial n u ∣ fPolynomial (n + 1) p := by
+      rw [hfac]
+      exact dvd_mul_left _ _
+    have hdeg : (fPolynomial n u).natDegree = n := by
+      have h := natDegree_mul_le (p := C (1 - r) * X - C r) (q := fPolynomial n u)
+      rw [← hfac, hfpdeg] at h
+      have hl : (C (1 - r) * X - C r).natDegree ≤ 1 := by compute_degree
+      have := fPolynomial_natDegree_le n u
+      lia
+    have hgtu : ∀ y ∈ (fPolynomial n u).roots, -1 < y :=
+      fun y hy => hgt y (Multiset.mem_of_le (roots.le_of_dvd hfp_ne hdvd) hy)
+    have hu' := ih hud hdeg (ne_zero_of_dvd_ne_zero hfp_ne hdvd)
+      (hfp_splits.of_dvd hfp_ne hdvd) hgtu
+    refine ⟨hp, ?_⟩
+    rw [hpu]
+    exact (Splits.X_sub_C _).mul hu'.2
 
 lemma root_gt_neg_one_of_mem_roots_fPolynomial_natDegree_of_isRealRooted_of_hasNonnegCoeffs
     {p : ℝ[X]} (hfp_ne : (fPolynomial p.natDegree p) ≠ 0)

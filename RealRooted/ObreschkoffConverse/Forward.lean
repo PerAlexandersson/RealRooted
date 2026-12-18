@@ -35,82 +35,23 @@ private theorem allComboRealRooted_of_strictInterl_succDegree_pos
     (hf_pos : HasPosLeadingCoeff f)
     (hg_pos : HasPosLeadingCoeff g) :
     AllComboRealRooted f g := by
-  let hfg_inter : Interlaces f g := hfg.toInterlaces hdeg
+  have hpos (α β : ℝ) (hβ : 0 < β) : (C α * f + C β * g).Splits := by
+    rcases le_or_gt 0 α with hα | hα
+    · exact (hfg.isRealRooted_nonneg_combo hf_pos hg_pos hα hβ.le (Or.inr hβ)).2
+    have hlt : (C α * f).natDegree < (C β * g).natDegree := by
+      rw [natDegree_C_mul hα.ne, natDegree_C_mul hβ.ne']
+      lia
+    have hp := hasPosLeadingCoeff_add_of_natDegree_lt_left hlt
+      (hasPosLeadingCoeff_C_mul hβ hg_pos)
+    have hd := (natDegree_add_eq_left_of_natDegree_lt hlt).trans (natDegree_C_mul hβ.ne')
+    rw [add_comm]
+    exact (strictInterl_of_interlaces_evalCoeff_nonpos (hfg.toInterlaces hdeg) hf_pos hp
+      hd.ge (by lia) (fun _ _ => by simpa only [eval_C] using hα.le)).2.1.2
   intro α β
-  by_cases hβ0 : β = 0
-  · subst β
-    simpa using (Polynomial.Splits.C (R := ℝ) α).mul hfg.1.2
-  · rcases lt_or_gt_of_ne hβ0 with hβneg | hβpos
-    · by_cases hα_nonpos : α ≤ 0
-      · have hrr_neg :
-            ((C (-α) * f + C (-β) * g) ≠ 0 ∧ (C (-α) * f + C (-β) * g).Splits) :=
-          StrictInterl.isRealRooted_nonneg_combo
-            hfg hf_pos hg_pos
-            (by simp_all) (by grind) (Or.inr (by simp_all))
-        have hrr := isRealRooted_C_mul hrr_neg.1 hrr_neg.2 (by simp : (-1 : ℝ) ≠ 0)
-        grind
-      · have hαpos : 0 < α := lt_of_not_ge hα_nonpos
-        have hdeg_scaled :
-            (C (-α) * f).natDegree < (C (-β) * g).natDegree := by
-          rw [natDegree_C_mul (show -α ≠ 0 by grind),
-            natDegree_C_mul (show -β ≠ 0 by simp_all)]
-          lia
-        have hmix_pos : HasPosLeadingCoeff (C (-β) * g + C (-α) * f) :=
-          hasPosLeadingCoeff_add_of_natDegree_lt_left hdeg_scaled
-            (hasPosLeadingCoeff_C_mul (by simp_all) hg_pos)
-        have hmix_deg :
-            (C (-β) * g + C (-α) * f).natDegree = g.natDegree := by
-          calc
-            (C (-β) * g + C (-α) * f).natDegree = (C (-β) * g).natDegree :=
-              Polynomial.natDegree_add_eq_left_of_natDegree_lt hdeg_scaled
-            _ = g.natDegree := by rw [natDegree_C_mul (by simp_all : (-β) ≠ 0)]
-        have hrr_neg :
-            ((C (-β) * g + C (-α) * f) ≠ 0 ∧ (C (-β) * g + C (-α) * f).Splits) := by
-          have hstrictInterl_mix :
-              StrictInterl g (C (-β) * g + C (-α) * f) :=
-            strictInterl_of_interlaces_evalCoeff_nonpos
-              (f := g) (g := f) (a := C (-β)) (b := C (-α))
-              hfg_inter hf_pos hmix_pos
-              (by lia) (by lia)
-              (by
-                intros
-                simpa only [eval_C] using (neg_nonpos.mpr hαpos.le))
-          exact hstrictInterl_mix.2.1
-        have hrr := isRealRooted_C_mul hrr_neg.1 hrr_neg.2 (by simp : (-1 : ℝ) ≠ 0)
-        simp_all
-    · by_cases hα_nonneg : 0 ≤ α
-      · by_cases hα0 : α = 0
-        · have hrr : ((C β * g) ≠ 0 ∧ (C β * g).Splits) :=
-            isRealRooted_C_mul hfg.2.1.1 hfg.2.1.2 hβ0
-          simp_all
-        · exact
-            (StrictInterl.isRealRooted_nonneg_combo
-              hfg hf_pos hg_pos hα_nonneg (le_of_lt hβpos)
-              (Or.inr hβpos)).2
-      · have hαneg : α < 0 := lt_of_not_ge hα_nonneg
-        have hdeg_scaled :
-            (C α * f).natDegree < (C β * g).natDegree := by
-          rw [natDegree_C_mul (show α ≠ 0 by grind), natDegree_C_mul hβ0]
-          lia
-        have hmix_pos : HasPosLeadingCoeff (C β * g + C α * f) :=
-          hasPosLeadingCoeff_add_of_natDegree_lt_left hdeg_scaled
-            (hasPosLeadingCoeff_C_mul hβpos hg_pos)
-        have hmix_deg :
-            (C β * g + C α * f).natDegree = g.natDegree := by
-          calc
-            (C β * g + C α * f).natDegree = (C β * g).natDegree :=
-              Polynomial.natDegree_add_eq_left_of_natDegree_lt hdeg_scaled
-            _ = g.natDegree := by rw [natDegree_C_mul hβ0]
-        have hstrictInterl_mix :
-            StrictInterl g (C β * g + C α * f) :=
-          strictInterl_of_interlaces_evalCoeff_nonpos
-            (f := g) (g := f) (a := C β) (b := C α)
-            hfg_inter hf_pos hmix_pos
-            (by lia) (by lia)
-            (by
-              intros
-              simpa only [eval_C] using hαneg.le)
-        simpa [add_comm, add_left_comm, add_assoc] using hstrictInterl_mix.2.1.2
+  rcases lt_trichotomy β 0 with hβ | rfl | hβ
+  · simpa [map_neg, neg_mul, neg_add, add_comm] using (hpos (-α) (-β) (neg_pos.mpr hβ)).neg
+  · simpa using (Polynomial.Splits.C (R := ℝ) α).mul hfg.1.2
+  · exact hpos α β hβ
 
 /-- Scale both polynomials to positive leading coefficients before comparing degrees. -/
 private theorem allComboRealRooted_of_pos_leadingCoeff {f g : ℝ[X]} (hfg : StrictInterl f g)
