@@ -8,6 +8,7 @@ public import RealRooted.ClassicalHurwitzMatrix.Routh
 import RealRooted.ClassicalHurwitzMatrix.Stability.Extraction
 import RealRooted.WagnerX.NonnegativeRoots
 import RealRooted.Linear
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots
 
 /-!
 # Weak reverse stability across a nonterminal Routh step
