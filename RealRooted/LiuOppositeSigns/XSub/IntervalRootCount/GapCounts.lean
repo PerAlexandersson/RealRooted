@@ -225,6 +225,60 @@ lemma isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons
     (Finset.sortedLT_sort p.roots.toFinset).sortedLE
   simpa [hrs] using hsorted_le.pairwise.head!_le hr_mem
 
+/-- A polynomial whose sorted distinct root list is empty has natural degree zero, provided it
+splits. -/
+theorem natDegree_eq_zero_of_roots_toFinset_sort_eq_nil
+    {p : ℝ[X]} (hp : p.Splits) (hrs : p.roots.toFinset.sort (· ≤ ·) = []) :
+    p.natDegree = 0 := by
+  have hroots_zero : p.roots = 0 := by
+    apply Multiset.eq_zero_of_forall_notMem
+    intro x hx
+    have hx_sort : x ∈ p.roots.toFinset.sort (· ≤ ·) := by
+      rwa [Finset.mem_sort, Multiset.mem_toFinset]
+    rw [hrs] at hx_sort
+    simp at hx_sort
+  rw [← Polynomial.splits_iff_card_roots.mp hp, hroots_zero]
+  simp
+
+/-- If the sorted distinct root list is a single root `a`, then `a` is a largest root. -/
+theorem isLargestRoot_of_roots_toFinset_sort_eq_singleton
+    {p : ℝ[X]} (hp_ne : p ≠ 0) {a : ℝ}
+    (hrs : p.roots.toFinset.sort (· ≤ ·) = [a]) :
+    IsLargestRoot p a := by
+  refine ⟨(isRoot_head_and_roots_ge_of_roots_toFinset_sort_eq_cons hp_ne hrs).1, ?_⟩
+  intro s hs
+  have hs_sort : s ∈ p.roots.toFinset.sort (· ≤ ·) := by
+    rwa [Finset.mem_sort, Multiset.mem_toFinset]
+  rw [hrs] at hs_sort
+  have hs_eq : s = a := by simpa using hs_sort
+  exact le_of_eq hs_eq
+
+/-- At a root `a` of `p` that is not a root of `q`, the x-subtraction pencil splits once its
+natural degree is bounded by the sizes of its closed lower and upper root tails at `a`. -/
+theorem NoCommonRoots.xSub_splits_of_natDegree_le_card_tails
+    {p q : ℝ[X]} (hno : NoCommonRoots p q) {a μ : ℝ} (ha : p.IsRoot a) (hμ : 0 < μ)
+    (hcount : (X * p - C μ * q).natDegree ≤
+      ((X * p - C μ * q).roots.filter (fun x => x ≤ a)).card +
+        ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card) :
+    (X * p - C μ * q).Splits := by
+  let P := X * p - C μ * q
+  have hPnot : ¬ P.IsRoot a := hno.not_isRoot_xSub_of_left_root ha hμ.ne'
+  have hfilter : P.roots.filter (a ≤ ·) = P.roots.filter (a < ·) := by
+    apply Multiset.filter_congr
+    intro x hx
+    have hxa : x ≠ a := by
+      rintro rfl
+      exact hPnot (Polynomial.isRoot_of_mem_roots hx)
+    exact ⟨fun h => lt_of_le_of_ne h hxa.symm, le_of_lt⟩
+  have hpack :
+      (P.roots.filter (fun x => x ≤ a)).card + (P.roots.filter (fun x => a ≤ x)).card =
+        P.roots.card := by
+    rw [hfilter]
+    simpa only [Multiset.card_add, not_le] using
+      congrArg Multiset.card (Multiset.filter_add_not (fun x => x ≤ a) P.roots)
+  exact Polynomial.splits_of_le_roots_of_natDegree_le_card (s := P.roots)
+    le_rfl (hcount.trans hpack.le)
+
 /-- The right endpoint roots are accounted for by the lower exterior tail,
 adjacent open gaps, and the strict upper exterior tail.  Each adjacent gap has
 at most two right roots, so replacing each gap count by `min 2` still bounds the
