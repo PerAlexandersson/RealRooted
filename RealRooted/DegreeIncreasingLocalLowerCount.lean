@@ -124,7 +124,7 @@ strictly within `ρ` of `0`.
 The large root forces the far cluster's constant coefficient to exceed the bound
 that `abs_coeff_le_of_mul` would otherwise impose on the near cluster's monic
 leading coefficient, so the near cluster must contain at least `m` roots. -/
-private lemma near_card_ge_of_low_coeff_le_of_large_root
+private theorem near_card_ge_of_low_coeff_le_of_large_root
     (n : ℕ) (ρ : ℝ) (hρ : 0 < ρ) (R : ℝ[X])
     (hmonic : R.Monic) (hsplit : R.Splits) (hdeg : R.natDegree = n)
     (m : ℕ) (hm : m ≤ n) (D : ℝ) (hD : 0 ≤ D)
@@ -132,81 +132,42 @@ private lemma near_card_ge_of_low_coeff_le_of_large_root
     (r0 : ℝ) (hr0 : r0 ∈ R.roots) (hr0ρ : ρ ≤ |r0|)
     (hr0big : D * (1 + (1 + ρ⁻¹) ^ n) ^ n < |r0| * (min ρ 1) ^ n) :
     m ≤ (R.roots.filter (fun r => |r| < ρ)).card := by
-  by_contra h_contra
-  have hnear : (R.roots.filter (fun r => |r| < ρ)).card < m := lt_of_not_ge h_contra
-  set near := R.roots.filter (fun r => |r| < ρ) with hnear_def
-  set far := R.roots.filter (fun r => ¬ (|r| < ρ)) with hfar_def
-  set F := (far.map (fun r => X - C r)).prod with hF_def
-  set N := (near.map (fun r => X - C r)).prod with hN_def
+  by_contra! hnear
+  set near := R.roots.filter (fun r => |r| < ρ)
+  set far := R.roots.filter (fun r => ¬ (|r| < ρ))
+  set F := (far.map (fun r => X - C r)).prod
+  set N := (near.map (fun r => X - C r)).prod
   have hR_eq : R = N * F := by
-    have h1 : R.roots = near + far := (Multiset.filter_add_not _ _).symm
-    have h2 : R = (R.roots.map (fun r => X - C r)).prod := by
-      have h := hsplit.eq_prod_roots
-      rwa [hmonic.leadingCoeff, C_1, one_mul] at h
-    rw [h2, h1, Multiset.map_add, Multiset.prod_add]
-  have hcard_le : far.card ≤ n := by
-    have h := Multiset.card_le_card (Multiset.filter_le (fun r => ¬ (|r| < ρ)) R.roots)
-    calc far.card ≤ R.roots.card := h
-      _ = n := by rw [← hsplit.natDegree_eq_card_roots, hdeg]
-  have hN_monic : N.Monic :=
-    Polynomial.monic_multiset_prod_of_monic _ _ fun x _ => Polynomial.monic_X_sub_C _
-  have hN_deg : N.natDegree = near.card :=
-    Polynomial.natDegree_multiset_prod_X_sub_C_eq_card near
-  have hN_coeff : N.coeff near.card = 1 := by rw [← hN_deg, hN_monic.coeff_natDegree]
-  have hfar_ge : ∀ w ∈ far, ρ ≤ |w| := by
-    intro w hw
-    rw [hfar_def, Multiset.mem_filter] at hw
-    grind
-  have hφ_prod : |F.coeff 0| = (far.map (fun w ↦ |w|)).prod := by
-    rw [hF_def, abs_coeff_zero_prod_X_sub_C]
-  have hφ_pos : 0 < |F.coeff 0| := by
-    rw [hφ_prod]
-    apply Multiset.prod_pos
-    intro x hx
-    rw [Multiset.mem_map] at hx
-    grind
-  have hinv : (0 : ℝ) ≤ ρ⁻¹ := le_of_lt (inv_pos.mpr hρ)
-  have hfar_coeff_le : ∀ j, |F.coeff j| ≤ |F.coeff 0| * (1 + ρ⁻¹) ^ n := by
-    intro j
-    have h := abs_coeff_prod_X_sub_C_le far ρ hρ hfar_ge j
-    rw [← hF_def] at h
-    refine le_trans h (mul_le_mul_of_nonneg_left ?_ (abs_nonneg _))
-    exact pow_le_pow_right₀ (by linarith) hcard_le
-  have hφ_le : |F.coeff 0| ≤ D * (1 + (1 + ρ⁻¹) ^ n) ^ n := by
-    have hbound := abs_coeff_le_of_mul (F := F) (N := N)
-      (CF := |F.coeff 0| * (1 + ρ⁻¹) ^ n) (δ := D) (φ := |F.coeff 0|)
-      hφ_pos le_rfl hfar_coeff_le
-      (fun j hj ↦ by
-        grind)
-    have hk := hbound near.card (le_of_eq hN_deg.symm)
-    have hCFφ : |F.coeff 0| * (1 + ρ⁻¹) ^ n / |F.coeff 0| = (1 + ρ⁻¹) ^ n := by grind
-    rw [hN_coeff, abs_one, hCFφ] at hk
-    have hφ1 : |F.coeff 0| ≤ D * (1 + (1 + ρ⁻¹) ^ n) ^ near.card := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hφ_pos] at hk
-      linarith
-    have hBpow : (1 + (1 + ρ⁻¹) ^ n) ^ near.card ≤ (1 + (1 + ρ⁻¹) ^ n) ^ n := by
-      refine pow_le_pow_right₀ ?_ (le_of_lt (lt_of_lt_of_le hnear hm))
-      have : (0 : ℝ) ≤ (1 + ρ⁻¹) ^ n := by positivity
-      linarith
-    exact le_trans hφ1 (mul_le_mul_of_nonneg_left hBpow hD)
-  have hr0_far : r0 ∈ far := by
-    rw [hfar_def, Multiset.mem_filter]
-    grind
+    conv_lhs => rw [hsplit.eq_prod_roots, hmonic.leadingCoeff, C_1, one_mul,
+      ← Multiset.filter_add_not (fun r => |r| < ρ) R.roots]
+    rw [Multiset.map_add, Multiset.prod_add]
+  have hcard_le : far.card ≤ n :=
+    (Multiset.card_le_card (Multiset.filter_le _ _)).trans
+      (by rw [← hsplit.natDegree_eq_card_roots, hdeg])
+  have hfar_ge : ∀ w ∈ far, ρ ≤ |w| := fun w hw => not_lt.mp (Multiset.mem_filter.mp hw).2
+  have hr0_far : r0 ∈ far := Multiset.mem_filter.mpr ⟨hr0, not_lt.mpr hr0ρ⟩
   have hφ_ge : |r0| * (min ρ 1) ^ n ≤ |F.coeff 0| := by
-    rw [hφ_prod]
-    have hfe : far = r0 ::ₘ far.erase r0 := (Multiset.cons_erase hr0_far).symm
-    rw [hfe, Multiset.map_cons, Multiset.prod_cons]
-    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg r0)
-    have herase_card : (far.erase r0).card ≤ n :=
-      le_trans (Multiset.card_le_card (Multiset.erase_le r0 far)) hcard_le
-    have hprod_ge : (min ρ 1) ^ (far.erase r0).card
-        ≤ ((far.erase r0).map (fun w ↦ |w|)).prod := by
-      refine pow_card_le_prod_abs (far.erase r0) (min ρ 1) (by positivity) ?_
-      grind
-    have hmono : (min ρ 1) ^ n ≤ (min ρ 1) ^ (far.erase r0).card :=
-      pow_le_pow_of_le_one (by positivity) (min_le_right _ _) herase_card
-    grind
-  grind
+    rw [abs_coeff_zero_prod_X_sub_C, ← Multiset.cons_erase hr0_far, Multiset.map_cons,
+      Multiset.prod_cons]
+    refine mul_le_mul_of_nonneg_left ((pow_le_pow_of_le_one (by positivity) (min_le_right _ _)
+      ((Multiset.card_le_card (Multiset.erase_le r0 far)).trans hcard_le)).trans
+      (pow_card_le_prod_abs _ _ (by positivity) fun w hw =>
+        (min_le_left _ _).trans (hfar_ge w (Multiset.mem_of_mem_erase hw)))) (abs_nonneg r0)
+  have hφ_pos : 0 < |F.coeff 0| :=
+    (mul_pos (hρ.trans_le hr0ρ) (pow_pos (lt_min hρ one_pos) n)).trans_le hφ_ge
+  have hN_deg : N.natDegree = near.card := natDegree_multiset_prod_X_sub_C_eq_card near
+  have hN1 : N.coeff near.card = 1 := by
+    rw [← hN_deg]
+    exact (monic_multiset_prod_of_monic _ _ fun x _ => monic_X_sub_C _).coeff_natDegree
+  have hk := abs_coeff_le_of_mul (N := N) hφ_pos le_rfl
+    (fun j => (abs_coeff_prod_X_sub_C_le far ρ hρ hfar_ge j).trans
+      (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by simp [hρ.le]) hcard_le) (abs_nonneg _)))
+    (fun j hj => by rw [← hR_eq]; exact hlow j (by lia)) near.card hN_deg.ge
+  rw [hN1, abs_one, mul_div_cancel_left₀ _ hφ_pos.ne', div_mul_eq_mul_div, le_div_iff₀ hφ_pos,
+    one_mul] at hk
+  have hB : (1 + (1 + ρ⁻¹) ^ n) ^ near.card ≤ (1 + (1 + ρ⁻¹) ^ n) ^ n :=
+    pow_le_pow_right₀ (le_add_of_nonneg_right (by positivity)) (by lia)
+  linarith [mul_le_mul_of_nonneg_left hB hD]
 
 /-
 **Escaping root (any degree gap).**  If `f.natDegree < g.natDegree` and

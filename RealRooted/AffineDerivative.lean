@@ -530,7 +530,7 @@ private lemma count_cons_interlacing_gap {a₀ b₀ s : ℝ} {rest us : List ℝ
 
 /-- Inner roots of the affine interleaving form a submultiset of `g.roots`, with the
 expected multiplicity bound on repeated roots. -/
-lemma mkAffineInterleaving_sub_multiset (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f.natDegree)
+theorem mkAffineInterleaving_sub_multiset (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f.natDegree)
     (hc : (f.natDegree : ℝ) < c)
     (hroots_nonpos : ∀ r ∈ f.roots, r ≤ 0) :
     ∀ (rs : List ℝ) (hrs : ∀ r ∈ rs, f.IsRoot r)
@@ -545,85 +545,48 @@ lemma mkAffineInterleaving_sub_multiset (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f.n
         Multiset ℝ).count a + 1 ≤ (↑rs : Multiset ℝ).count a) := by
   intro rs hrs hsorted hsub hgap
   induction rs using List.recOn with
-  | nil =>
-      simp [mkAffineInterleaving]
+  | nil => simp [mkAffineInterleaving]
   | cons r₁ rest ih =>
-      cases rest with
-      | nil =>
-          simp [mkAffineInterleaving]
-      | cons r₂ rest =>
-          have hr₁r₂ : r₁ ≤ r₂ := List.rel_of_pairwise_cons hsorted (.head _)
-          have hrest : ∀ r ∈ r₂ :: rest, f.IsRoot r :=
-            List.forall_mem_of_forall_mem_cons hrs
-          have hsorted_tail := (List.pairwise_cons.mp hsorted).2
-          have hsub_tail : (↑(r₂ :: rest) : Multiset ℝ) ≤ f.roots := by
-            apply le_trans _ hsub
-            simp [Multiset.le_iff_count, Multiset.coe_count, List.count_cons]
-          have ih := ih hrest hsorted_tail hsub_tail hgap.2
-          have hc_ne : c ≠ (f.natDegree : ℝ) := ne_of_gt hc
-          have hg_ne : C c * f + (1 - X) * f.derivative ≠ 0 :=
-            affineDeriv_ne_zero (by rintro rfl; simp at hdeg) (by lia) hc_ne
-          let us := mkAffineInterleaving f c hdeg hc hroots_nonpos
-            (r₂ :: rest) hrest hsorted_tail hsub_tail hgap.2
-          have hge_tail : ∀ x ∈ us, r₂ ≤ x :=
-            mkAffineInterleaving_ge f c hdeg hc hroots_nonpos
-              r₂ rest hrest hsorted_tail hsub_tail hgap.2
-          let s : ℝ := if hlt : r₁ < r₂ then
-            (exists_affineDeriv_root_between_strict hc
-              (hrs r₁ (.head _)) (hrs r₂ (.tail _ (.head _)))
-              hlt
-              (hroots_nonpos r₂ (Multiset.subset_of_le hsub
-                (Multiset.mem_coe.mpr (.tail _ (.head _)))))).choose
-          else r₁
-          have hs : (r₁ < s ∧ s < r₂) ∨ (s = r₁ ∧ r₁ = r₂) := by
-            by_cases hlt : r₁ < r₂
-            · have hspec := (exists_affineDeriv_root_between_strict hc
-                (hrs r₁ (.head _)) (hrs r₂ (.tail _ (.head _))) hlt
-                (hroots_nonpos r₂ (Multiset.subset_of_le hsub
-                  (Multiset.mem_coe.mpr (.tail _ (.head _)))))).choose_spec
-              exact Or.inl (by simpa only [s, dite_eq_left hlt] using ⟨hspec.1, hspec.2.1⟩)
-            · exact Or.inr ⟨dite_eq_right hlt, le_antisymm hr₁r₂ (not_lt.mp hlt)⟩
-          have hunfold : mkAffineInterleaving f c hdeg hc hroots_nonpos
-              (r₁ :: r₂ :: rest) hrs hsorted hsub hgap =
-            s :: us := rfl
-          rw [hunfold]
-          constructor
-          · change s ::ₘ ↑us ≤
-              (C c * f + (1 - X) * f.derivative).roots
-            have hs_root : (C c * f + (1 - X) * f.derivative).IsRoot s :=
-              (mkAffineInterleaving_spec f c hdeg hc hroots_nonpos
-                (r₁ :: r₂ :: rest) hrs hsorted (le_of_eq rfl |>.trans hsub)
-                hgap).1 s (by simp_all)
-            have hs_mem : s ∈ (C c * f + (1 - X) * f.derivative).roots :=
-              (mem_roots hg_ne).mpr hs_root
-            by_cases hlt : r₁ < r₂
-            · have hs_notin : s ∉ (↑us : Multiset ℝ) := by
-                rw [Multiset.mem_coe]
-                grind
-              rw [Multiset.cons_le_of_notMem hs_notin]
-              lia
-            · have hr_eq : r₁ = r₂ := le_antisymm hr₁r₂ (not_lt.mp hlt)
-              have hs : s = r₁ := dite_eq_right hlt
-              rw [Multiset.le_iff_count]
-              intro a
-              rw [Multiset.count_cons]
-              split_ifs with heq
-              · have ih_B := ih.2 a (by
-                  simp_all)
-                have hcount_full : (↑(r₁ :: r₂ :: rest) : Multiset ℝ).count a ≤
-                    f.rootMultiplicity a := by
-                  rw [← count_roots]
-                  exact Multiset.count_le_of_le a hsub
-                have : (↑(r₁ :: r₂ :: rest) : Multiset ℝ).count a =
-                    (↑(r₂ :: rest) : Multiset ℝ).count a + 1 := by
-                  simp_all
-                rw [this] at hcount_full
-                have hmult := rootMultiplicity_sub_one_le_affineDeriv a hg_ne
-                simp only [count_roots] at *
-                lia
-              · simp only [add_zero]
-                exact Multiset.count_le_of_le a ih.1
-          · exact count_cons_interlacing_gap hr₁r₂ hs hsorted_tail hge_tail ih.2
+    obtain _ | ⟨r₂, rest⟩ := rest
+    · simp [mkAffineInterleaving]
+    have hr₁r₂ : r₁ ≤ r₂ := List.rel_of_pairwise_cons hsorted (.head _)
+    have hsub_tail : (↑(r₂ :: rest) : Multiset ℝ) ≤ f.roots :=
+      (Multiset.le_cons_self _ r₁).trans hsub
+    have hrest := List.forall_mem_of_forall_mem_cons hrs
+    have hst := (List.pairwise_cons.mp hsorted).2
+    have ih := ih hrest hst hsub_tail hgap.2
+    have hge := mkAffineInterleaving_ge f c hdeg hc hroots_nonpos r₂ rest hrest hst hsub_tail hgap.2
+    have hroot := (mkAffineInterleaving_spec f c hdeg hc hroots_nonpos _ hrs hsorted hsub
+      hgap).1
+    have hg_ne : C c * f + (1 - X) * f.derivative ≠ 0 :=
+      affineDeriv_ne_zero (by rintro rfl; simp at hdeg) (by lia) (ne_of_gt hc)
+    obtain ⟨s, hs, hunfold⟩ : ∃ s, ((r₁ < s ∧ s < r₂) ∨ (s = r₁ ∧ r₁ = r₂)) ∧
+        mkAffineInterleaving f c hdeg hc hroots_nonpos (r₁ :: r₂ :: rest) hrs hsorted hsub hgap =
+          s :: mkAffineInterleaving f c hdeg hc hroots_nonpos _ hrest hst hsub_tail hgap.2 := by
+      refine ⟨_, ?_, rfl⟩
+      split_ifs with hlt
+      · obtain ⟨h1, h2, -⟩ := (exists_affineDeriv_root_between_strict hc (hrs r₁ (.head _))
+          (hrs r₂ (.tail _ (.head _))) hlt (hroots_nonpos r₂ (Multiset.subset_of_le hsub
+            (by simp)))).choose_spec
+        exact Or.inl ⟨h1, h2⟩
+      · exact Or.inr ⟨rfl, le_antisymm hr₁r₂ (not_lt.mp hlt)⟩
+    rw [hunfold] at hroot ⊢
+    refine ⟨Multiset.le_iff_count.2 fun a => ?_, count_cons_interlacing_gap hr₁r₂ hs hst hge ih.2⟩
+    have hua := Multiset.count_le_of_le a ih.1
+    rcases eq_or_ne a s with rfl | has
+    · rcases hs with ⟨-, h2⟩ | ⟨rfl, rfl⟩
+      · have hnot : a ∉ (↑(mkAffineInterleaving f c hdeg hc hroots_nonpos _ hrest hst
+            hsub_tail hgap.2) : Multiset ℝ) := fun h => (h2.trans_le (hge a h)).false
+        rw [Multiset.coe_count, List.count_cons_self, ← Multiset.coe_count,
+          Multiset.count_eq_zero.2 hnot, zero_add, Multiset.one_le_count_iff_mem,
+          mem_roots hg_ne]
+        exact hroot a (by simp)
+      · have h1 := ih.2 a (by simp)
+        have h2 := Multiset.count_le_of_le a hsub
+        have h3 := rootMultiplicity_sub_one_le_affineDeriv a hg_ne
+        simp only [count_roots, Multiset.coe_count, List.count_cons_self] at h1 h2 hua ⊢
+        lia
+    · rwa [← Multiset.cons_coe, Multiset.count_cons_of_ne has]
 
 /-- Inner roots are a submultiset of `g.roots`. -/
 lemma mkAffineInterleaving_sub_roots (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f.natDegree)

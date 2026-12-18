@@ -22,6 +22,13 @@ public section
 
 namespace Matrix
 
+/-- A strictly monotone map into `Fin (N + 1)` avoiding `0` factors through `Fin.succ`. -/
+private theorem exists_strictMono_eq_succ_comp {m N : ℕ} {f : Fin m → Fin (N + 1)}
+    (hf : StrictMono f) (h0 : ∀ i, f i ≠ 0) :
+    ∃ g : Fin m → Fin N, StrictMono g ∧ f = Fin.succ ∘ g :=
+  ⟨fun i => (f i).pred (h0 i), fun _ _ hij => Fin.pred_lt_pred_iff.mpr (hf hij),
+    funext fun _ => (Fin.succ_pred _ _).symm⟩
+
 /-- A nonnegative isolated first coordinate and a totally nonnegative trailing
 block give a totally nonnegative matrix. -/
 theorem IsTotallyNonneg.of_zero_border
@@ -33,91 +40,27 @@ theorem IsTotallyNonneg.of_zero_border
     (htrail : (A.submatrix Fin.succ Fin.succ).IsTotallyNonneg) :
     A.IsTotallyNonneg := by
   intro n rows cols hrows hcols
-  cases n with
-  | zero => simp
-  | succ n =>
-      by_cases hr0 : rows 0 = 0
-      · by_cases hc0 : cols 0 = 0
-        · have hrows_tail_ne : ∀ i : Fin n, rows i.succ ≠ 0 := by
-            intro i hi
-            have hlt := hrows (by simp : (0 : Fin (n + 1)) < i.succ)
-            simp [hr0, hi] at hlt
-          have hcols_tail_ne : ∀ j : Fin n, cols j.succ ≠ 0 := by
-            intro j hj
-            have hlt := hcols (by simp : (0 : Fin (n + 1)) < j.succ)
-            simp [hc0, hj] at hlt
-          let rows' : Fin n → Fin N := fun i =>
-            (rows i.succ).pred (hrows_tail_ne i)
-          let cols' : Fin n → Fin N := fun j =>
-            (cols j.succ).pred (hcols_tail_ne j)
-          have hrows' : StrictMono rows' := by
-            intro i j hij
-            exact Fin.pred_lt_pred_iff.mpr
-              (hrows (Fin.succ_lt_succ_iff.mpr hij))
-          have hcols' : StrictMono cols' := by
-            intro i j hij
-            exact Fin.pred_lt_pred_iff.mpr
-              (hcols (Fin.succ_lt_succ_iff.mpr hij))
-          have hrows_eq :
-              (Fin.cases 0 fun i => (rows' i).succ) = rows := by
-            funext i
-            refine Fin.cases ?_ (fun j => ?_) i
-            · exact hr0.symm
-            · simp [rows']
-          have hcols_eq :
-              (Fin.cases 0 fun j => (cols' j).succ) = cols := by
-            funext j
-            refine Fin.cases ?_ (fun k => ?_) j
-            · exact hc0.symm
-            · simp [cols']
-          rw [← hrows_eq, ← hcols_eq]
-          exact nonneg_of_isTotallyNonneg_trailing_zero_zero
-            A rows' cols' hrow hpivot htrail hrows' hcols'
-        · have hcols_ne_zero : ∀ j : Fin (n + 1), cols j ≠ 0 := by
-            intro j hj
-            apply hc0
-            apply Fin.le_zero_iff.mp
-            simpa [hj] using hcols.monotone (Fin.zero_le j)
-          have hminor_row : ∀ j : Fin (n + 1),
-              (A.submatrix rows cols) 0 j = 0 := by
-            intro j
-            simpa [hr0] using hrow ((cols j).pred (hcols_ne_zero j))
-          rw [det_eq_zero_of_row_eq_zero (0 : Fin (n + 1)) hminor_row]
-      · by_cases hc0 : cols 0 = 0
-        · have hrows_ne_zero : ∀ i : Fin (n + 1), rows i ≠ 0 := by
-            intro i hi
-            apply hr0
-            apply Fin.le_zero_iff.mp
-            simpa [hi] using hrows.monotone (Fin.zero_le i)
-          have hminor_col : ∀ i : Fin (n + 1),
-              (A.submatrix rows cols) i 0 = 0 := by
-            intro i
-            simpa [hc0] using hcol ((rows i).pred (hrows_ne_zero i))
-          rw [det_eq_zero_of_column_eq_zero (0 : Fin (n + 1)) hminor_col]
-        · have hrows_ne_zero : ∀ i : Fin (n + 1), rows i ≠ 0 := by
-            intro i hi
-            apply hr0
-            apply Fin.le_zero_iff.mp
-            simpa [hi] using hrows.monotone (Fin.zero_le i)
-          have hcols_ne_zero : ∀ j : Fin (n + 1), cols j ≠ 0 := by
-            intro j hj
-            apply hc0
-            apply Fin.le_zero_iff.mp
-            simpa [hj] using hcols.monotone (Fin.zero_le j)
-          let rows' : Fin (n + 1) → Fin N := fun i =>
-            (rows i).pred (hrows_ne_zero i)
-          let cols' : Fin (n + 1) → Fin N := fun j =>
-            (cols j).pred (hcols_ne_zero j)
-          have hrows' : StrictMono rows' := by
-            exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hrows hij)
-          have hcols' : StrictMono cols' := by
-            exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hcols hij)
-          have heq : A.submatrix rows cols =
-              (A.submatrix Fin.succ Fin.succ).submatrix rows' cols' := by
-            ext i j
-            simp [rows', cols']
-          rw [heq]
-          exact htrail hrows' hcols'
+  obtain _ | n := n
+  · simp
+  have hne {f : Fin (n + 1) → Fin (N + 1)} (hf : StrictMono f) (h0 : f 0 ≠ 0) (i) : f i ≠ 0 :=
+    fun h => h0 (Fin.le_zero_iff.mp (h ▸ hf.monotone (Fin.zero_le i)))
+  have htail {f : Fin (n + 1) → Fin (N + 1)} (hf : StrictMono f) (h0 : f 0 = 0) :
+      ∃ g : Fin n → Fin N, StrictMono g ∧ f = Fin.cases 0 fun i => (g i).succ := by
+    obtain ⟨g, hg, he⟩ := exists_strictMono_eq_succ_comp (hf.comp (Fin.strictMono_succ))
+      fun i h => by simpa [h0, ← h] using hf i.succ_pos
+    exact ⟨g, hg, funext fun i => Fin.cases h0 (congrFun he) i⟩
+  by_cases hr0 : rows 0 = 0 <;> by_cases hc0 : cols 0 = 0
+  · obtain ⟨rows', hrows', rfl⟩ := htail hrows hr0
+    obtain ⟨cols', hcols', rfl⟩ := htail hcols hc0
+    exact nonneg_of_isTotallyNonneg_trailing_zero_zero A rows' cols' hrow hpivot htrail
+      hrows' hcols'
+  · exact (det_eq_zero_of_row_eq_zero 0 fun j => by
+      simpa [hr0] using hrow ((cols j).pred (hne hcols hc0 j))).ge
+  · exact (det_eq_zero_of_column_eq_zero 0 fun i => by
+      simpa [hc0] using hcol ((rows i).pred (hne hrows hr0 i))).ge
+  · obtain ⟨rows', hrows', rfl⟩ := exists_strictMono_eq_succ_comp hrows (hne hrows hr0)
+    obtain ⟨cols', hcols', rfl⟩ := exists_strictMono_eq_succ_comp hcols (hne hcols hc0)
+    exact htrail hrows' hcols'
 
 /-- A totally nonnegative leading block and a nonnegative isolated last
 coordinate give a totally nonnegative matrix. -/

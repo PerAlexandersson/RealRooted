@@ -62,92 +62,45 @@ theorem strictInterl_fPolynomial_of_strictInterl_of_hasNonnegCoeffs_of_minimal
     (hu_nonneg : HasNonnegCoeffs u)
     (hv_nonneg : HasNonnegCoeffs v) :
     StrictInterl (fPolynomial d u) (fPolynomial d v) := by
-  let φ := fun r : ℝ => r / (1 - r)
   rcases h with ⟨hu_rr, hv_rr, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq, hshape⟩
   have hud : u.natDegree ≤ d := by simp_all
   have hvd : v.natDegree ≤ d := by simp_all
-  have hfu_rr : ((fPolynomial d u) ≠ 0 ∧ (fPolynomial d u).Splits) :=
-    isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs hud hu_rr.1 hu_rr.2 hu_nonneg
-  have hfv_rr : ((fPolynomial d v) ≠ 0 ∧ (fPolynomial d v).Splits) :=
-    isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs hvd hv_rr.1 hv_rr.2 hv_nonneg
-  have hss_nonpos : ∀ s ∈ ss, s ≤ 0 := by
-    intro s hs
-    exact roots_nonpos_of_hasNonnegCoeffs hu_nonneg s (by
-      simpa [hss_eq] using Multiset.mem_coe.mpr hs)
-  have hrs_nonpos : ∀ r ∈ rs, r ≤ 0 := by
-    intro r hr
-    exact roots_nonpos_of_hasNonnegCoeffs hv_nonneg r (by
-      simpa [hrs_eq] using Multiset.mem_coe.mpr hr)
-  have hss_map_sorted : (ss.map φ).Pairwise (· ≤ ·) :=
-    pairwise_map_transformedRoot_of_nonpos hss_sorted hss_nonpos
-  have hrs_map_sorted : (rs.map φ).Pairwise (· ≤ ·) :=
-    pairwise_map_transformedRoot_of_nonpos hrs_sorted hrs_nonpos
-  have hss_map_eq : (↑(ss.map φ) : Multiset ℝ) = u.roots.map φ := by
-    simpa [φ] using congrArg (fun t : Multiset ℝ => t.map φ) hss_eq
-  have hrs_map_eq : (↑(rs.map φ) : Multiset ℝ) = v.roots.map φ := by
-    simpa [φ] using congrArg (fun t : Multiset ℝ => t.map φ) hrs_eq
+  have hss_len := hu_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq
+  have hrs_len := hv_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
+  have hnonpos {p : ℝ[X]} {l : List ℝ} (hp : HasNonnegCoeffs p) (hl : (↑l : Multiset ℝ) = p.roots) :
+      ∀ s ∈ l, s ≤ 0 := fun s hs =>
+    roots_nonpos_of_hasNonnegCoeffs hp s (by simpa [hl] using Multiset.mem_coe.mpr hs)
+  have hroots {p : ℝ[X]} {l : List ℝ} (hp : p ≠ 0 ∧ p.Splits) (hpd : p.natDegree ≤ d)
+      (hpn : HasNonnegCoeffs p) (hl : (↑l : Multiset ℝ) = p.roots) :
+      ((List.replicate (d - p.natDegree) (-1 : ℝ) ++ l.map fun r : ℝ => r / (1 - r) :
+        List ℝ) : Multiset ℝ) = (fPolynomial d p).roots := by
+    rw [roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs hpd hp.1 hp.2 hpn,
+      ← hl, Multiset.map_coe, ← Multiset.coe_replicate, Multiset.coe_add]
+  have hfu := hroots hu_rr hud hu_nonneg hss_eq
+  have hfv := hroots hv_rr hvd hv_nonneg hrs_eq
+  have hss_nonpos := hnonpos hu_nonneg hss_eq
+  have hrs_nonpos := hnonpos hv_nonneg hrs_eq
+  refine ⟨isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs hud hu_rr.1 hu_rr.2 hu_nonneg,
+    isRealRooted_fPolynomial_of_isRealRooted_of_hasNonnegCoeffs hvd hv_rr.1 hv_rr.2 hv_nonneg, ?_⟩
   rcases hshape with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
-  · cases rs with
-    | nil =>
-        simp at hlen
-    | cons r₁ rest =>
-        have hlen_deg_u : ss.length = u.natDegree :=
-          hu_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq
-        have hlen_deg_v : (r₁ :: rest).length = v.natDegree :=
-          hv_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
-        have hud_pad : d - u.natDegree = 1 := by grind
-        have hvd_pad : d - v.natDegree = 0 := by lia
-        have hleft_all : ∀ t ∈ ss.map φ, -1 ≤ t := by
-          intro t ht
-          rcases List.mem_map.mp ht with ⟨s, hs, rfl⟩
-          exact le_of_lt (neg_one_lt_transformedRoot (hss_nonpos s hs))
-        have hleft_sorted : ((-1) :: ss.map φ).Pairwise (· ≤ ·) :=
-          List.pairwise_cons.mpr ⟨hleft_all, hss_map_sorted⟩
-        have hleft_eq : (↑((-1) :: ss.map φ) : Multiset ℝ) = (fPolynomial d u).roots := by
-          calc
-            _ = ({-1} : Multiset ℝ) + u.roots.map φ := by
-              simpa using congrArg (fun m : Multiset ℝ => {-1} + m) hss_map_eq
-            _ = (fPolynomial d u).roots := by
-              simpa [φ, hud_pad] using
-                (roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
-                  hud hu_rr.1 hu_rr.2 hu_nonneg).symm
-        have hright_eq : (↑((r₁ :: rest).map φ) : Multiset ℝ) = (fPolynomial d v).roots := by
-          calc
-            _ = v.roots.map φ := hrs_map_eq
-            _ = (fPolynomial d v).roots := by
-              simpa [φ, hvd_pad] using
-                (roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
-                  hvd hv_rr.1 hv_rr.2 hv_nonneg).symm
-        refine ⟨hfu_rr, hfv_rr, (-1) :: ss.map φ, (r₁ :: rest).map φ,
-          hleft_sorted, hrs_map_sorted, hleft_eq, hright_eq, Or.inr ?_⟩
-        refine ⟨by simp_all, ?_⟩
-        simpa [φ] using
-          listAlternates_neg_one_cons_map_of_listInterlaces_of_nonpos
-            (ss := ss) (r₁ := r₁) (rs := rest) hint hrs_nonpos
-  · have hlen_deg_u : ss.length = u.natDegree :=
-      hu_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq
-    have hlen_deg_v : rs.length = v.natDegree :=
-      hv_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
-    have hud_pad : d - u.natDegree = 0 := by simp_all
-    have hvd_pad : d - v.natDegree = 0 := by lia
-    have hleft_eq : (↑(ss.map φ) : Multiset ℝ) = (fPolynomial d u).roots := by
-      calc
-        _ = u.roots.map φ := hss_map_eq
-        _ = (fPolynomial d u).roots := by
-          simpa [φ, hud_pad] using
-            (roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
-              hud hu_rr.1 hu_rr.2 hu_nonneg).symm
-    have hright_eq : (↑(rs.map φ) : Multiset ℝ) = (fPolynomial d v).roots := by
-      calc
-        _ = v.roots.map φ := hrs_map_eq
-        _ = (fPolynomial d v).roots := by
-          simpa [φ, hvd_pad] using
-            (roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
-              hvd hv_rr.1 hv_rr.2 hv_nonneg).symm
-    refine ⟨hfu_rr, hfv_rr, ss.map φ, rs.map φ,
-      hss_map_sorted, hrs_map_sorted, hleft_eq, hright_eq, Or.inr ?_⟩
-    refine ⟨by simp_all, ?_⟩
-    simpa [φ] using listAlternates_map_transformedRoot_of_nonpos halt hrs_nonpos
+  · obtain _ | ⟨r₁, rest⟩ := rs
+    · simp at hlen
+    have hu1 : d - u.natDegree = 1 := by grind
+    have hv0 : d - v.natDegree = 0 := by lia
+    simp only [hu1, hv0, List.replicate_one, List.singleton_append, List.replicate_zero,
+      List.nil_append] at hfu hfv
+    refine ⟨_, _, List.pairwise_cons.mpr ⟨List.forall_mem_map.2 fun s hs =>
+      (neg_one_lt_transformedRoot (hss_nonpos s hs)).le,
+      pairwise_map_transformedRoot_of_nonpos hss_sorted hss_nonpos⟩,
+      pairwise_map_transformedRoot_of_nonpos hrs_sorted hrs_nonpos, hfu, hfv, Or.inr
+      ⟨by simpa using hlen, listAlternates_neg_one_cons_map_of_listInterlaces_of_nonpos hint
+        hrs_nonpos⟩⟩
+  · have hu0 : d - u.natDegree = 0 := by simp_all
+    have hv0 : d - v.natDegree = 0 := by lia
+    simp only [hu0, hv0, List.replicate_zero, List.nil_append] at hfu hfv
+    exact ⟨_, _, pairwise_map_transformedRoot_of_nonpos hss_sorted hss_nonpos,
+      pairwise_map_transformedRoot_of_nonpos hrs_sorted hrs_nonpos, hfu, hfv, Or.inr
+      ⟨by simp [hlen], listAlternates_map_transformedRoot_of_nonpos halt hrs_nonpos⟩⟩
 
 theorem strictInterl_of_strictInterl_fPolynomial_of_sameDegree_of_isRealRooted_of_hasNonnegCoeffs
     {d : ℕ} {u v : ℝ[X]}
@@ -354,93 +307,28 @@ private theorem not_strictInterl_fPolynomial_of_left_degree_le_sub_two_of_right_
     (hv_rr_ne : v ≠ 0) (hv_rr_splits : v.Splits)
     (hu_nonneg : HasNonnegCoeffs u) (hv_nonneg : HasNonnegCoeffs v) :
     ¬ StrictInterl (fPolynomial d u) (fPolynomial d v) := by
-  let φ := fun r : ℝ => r / (1 - r)
-  intro h
-  rcases h with ⟨hfu_rr, hfv_rr, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq, hshape⟩
-  have hud_le : u.natDegree ≤ d := by lia
-  have hvd_le : v.natDegree ≤ d := by lia
-  have hd_pos : 0 < d := by lia
-  have hfu_deg : (fPolynomial d u).natDegree = d :=
-    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hud_le hu_nonneg hu_rr_ne
-  have hfv_deg : (fPolynomial d v).natDegree = d :=
-    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hvd_le hv_nonneg hv_rr_ne
-  have hss_len : ss.length = d :=
-    (hfu_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq).trans hfu_deg
-  have hrs_len : rs.length = d :=
-    (hfv_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq).trans hfv_deg
-  have hud_pad_two : 2 ≤ d - u.natDegree := by lia
-  have hfu_roots :
-      (fPolynomial d u).roots =
-        Multiset.replicate (d - u.natDegree) (-1) + u.roots.map φ := by
-    simpa [φ] using
-      roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
-        hud_le hu_rr_ne hu_rr_splits hu_nonneg
-  have hss_ge_neg_one : ∀ x ∈ ss, -1 ≤ x := by
-    intro x hx
-    have hx_mem : x ∈ (fPolynomial d u).roots := by simpa [hss_eq] using Multiset.mem_coe.mpr hx
-    rw [hfu_roots] at hx_mem
-    rcases Multiset.mem_add.mp hx_mem with hx | hx
-    · have hx' : x = -1 := (Multiset.mem_replicate.mp hx).2
-      simp_all
-    · rcases Multiset.mem_map.mp hx with ⟨r, hr, rfl⟩
-      exact le_of_lt <|
-        neg_one_lt_transformedRoot (roots_nonpos_of_hasNonnegCoeffs hu_nonneg r hr)
-  have hminus_mem : (-1 : ℝ) ∈ ss := by
-    have hminus_mem' : (-1 : ℝ) ∈ (fPolynomial d u).roots := by
-      rw [hfu_roots]; exact Multiset.mem_add.mpr <| Or.inl <|
-        Multiset.mem_replicate.mpr ⟨by lia, rfl⟩
-    rw [← hss_eq] at hminus_mem'; simpa using hminus_mem'
-  cases ss with
-  | nil =>
-      simp_all
-  | cons s ss' =>
-      have hss_eq_full :
-          (↑(s :: ss') : Multiset ℝ) =
-            Multiset.replicate (d - u.natDegree) (-1) + u.roots.map φ := by
-        lia
-      have hs_eq : s = -1 := by
-        have hs_ge_neg_one : -1 ≤ s := hss_ge_neg_one s (by simp)
-        rcases List.mem_cons.mp hminus_mem with hs | hs_tail
-        · lia
-        · have hs_le_neg_one : s ≤ -1 := List.rel_of_pairwise_cons hss_sorted hs_tail
-          linarith
-      have hkpos : 0 < d - u.natDegree := by lia
-      have hrep :
-          Multiset.replicate (d - u.natDegree) (-1) =
-            ({-1} : Multiset ℝ) + Multiset.replicate (d - u.natDegree - 1) (-1) := by
-        rw [show d - u.natDegree = 1 + (d - u.natDegree - 1) by lia, Multiset.replicate_add]
-        simp
-      have hss_tail_eq :
-          (↑ss' : Multiset ℝ) =
-            Multiset.replicate (d - u.natDegree - 1) (-1) + u.roots.map φ := by
-        have hcons :
-            ({-1} : Multiset ℝ) + (↑ss' : Multiset ℝ) =
-              ({-1} : Multiset ℝ) +
-                (Multiset.replicate (d - u.natDegree - 1) (-1) + u.roots.map φ) := by
-          simp_all
-        exact add_left_cancel hcons
-      have hminus_mem_tail : (-1 : ℝ) ∈ ss' := by
-        have hminus_mem_tail' : (-1 : ℝ) ∈ (↑ss' : Multiset ℝ) := by
-          rw [hss_tail_eq]; exact Multiset.mem_add.mpr <| Or.inl <|
-            Multiset.mem_replicate.mpr ⟨by lia, rfl⟩
-        simpa using hminus_mem_tail'
-      have hfv_roots :
-          (fPolynomial d v).roots = v.roots.map φ :=
-        roots_fPolynomial_eq_map_of_natDegree_eq hvd hv_rr_ne hv_rr_splits hv_nonneg
-      have hrs_gt_neg_one :=
-        all_neg_one_lt_of_coe_eq_roots_map hv_nonneg (hrs_eq.trans hfv_roots)
-      cases rs with
-      | nil =>
-          simp_all
-      | cons r rs' =>
-          rcases hshape with ⟨hlen, _⟩ | ⟨hlen, halt⟩
-          · lia
-          · have hhalt : -1 ≤ r ∧ ListInterlaces ss' (r :: rs') := by
-              simpa [hs_eq, ListAlternates] using halt
-            have hr_gt_neg_one : -1 < r := hrs_gt_neg_one r (by simp)
-            have hr_le_neg_one : r ≤ -1 :=
-              listInterlaces_all_ge ss' rs' r hhalt.2 (-1) hminus_mem_tail
-            linarith
+  rintro ⟨hfu, hfv, ss, rs, -, -, hss_eq, hrs_eq, hshape⟩
+  have hss_len := (hfu.2.length_eq_natDegree_of_coe_eq_roots hss_eq).trans
+    (fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero (by lia) hu_nonneg hu_rr_ne)
+  have hrs_len := (hfv.2.length_eq_natDegree_of_coe_eq_roots hrs_eq).trans
+    (fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hvd.le hv_nonneg hv_rr_ne)
+  have hcount : 2 ≤ (↑ss : Multiset ℝ).count (-1) := by
+    rw [hss_eq, roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs (by lia)
+      hu_rr_ne hu_rr_splits hu_nonneg, Multiset.count_add, Multiset.count_replicate_self]
+    lia
+  have hrs := all_neg_one_lt_of_coe_eq_roots_map hv_nonneg
+    (hrs_eq.trans (roots_fPolynomial_eq_map_of_natDegree_eq hvd hv_rr_ne hv_rr_splits hv_nonneg))
+  rcases hshape with ⟨hlen, -⟩ | ⟨-, halt⟩
+  · lia
+  obtain _ | ⟨s, ss'⟩ := ss
+  · simp at hcount
+  obtain _ | ⟨r, rs'⟩ := rs
+  · simp at hrs_len hss_len
+    lia
+  have hmem : (-1 : ℝ) ∈ ss' := by
+    rw [Multiset.coe_count, List.count_cons] at hcount
+    exact List.count_pos_iff.mp (by split_ifs at hcount <;> lia)
+  exact (hrs r (by simp)).not_ge (listInterlaces_all_ge ss' rs' r halt.2 (-1) hmem)
 
 theorem strictInterl_of_strictInterl_fPolynomial_of_minimal_of_isRealRooted_of_hasNonnegCoeffs
     {d : ℕ} {u v : ℝ[X]}
