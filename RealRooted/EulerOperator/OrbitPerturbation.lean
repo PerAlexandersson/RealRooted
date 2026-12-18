@@ -327,81 +327,42 @@ private theorem exists_branch_point {α : ℝ} (hα : 0 ≤ α) {p : ℝ[X]} {n 
     induction b, hab using Nat.le_induction with
     | base => exact le_rfl
     | succ b hab ih => exact (ih (by lia)).trans (hstep b (by lia)).le
-  have hCk1 : C k < 1 := hCn ▸ (hstep k hk).trans_le (hmono (k + 1) n hk le_rfl)
-  have hCk2 : -1 < C (k + 1) := hC0 ▸ (hmono 0 k (Nat.zero_le _) hk.le).trans_lt (hstep k hk)
+  have ha : -1 ≤ C k := hC0 ▸ hmono 0 k (Nat.zero_le _) hk.le
+  have hb : C (k + 1) ≤ 1 := hCn ▸ hmono (k + 1) n hk le_rfl
+  have hab := hstep k hk
   have hs0 := hsigned k hk.le
   have hs1 := hsigned (k + 1) hk
-  have hnk : n - k = n - (k + 1) + 1 := by lia
-  have hIB : ∀ ξ ∈ Ioo (C k) (C (k + 1)), (n : ℝ) ^ 2 * (1 - p.eval ξ ^ 2) ≤
-      (1 - ξ ^ 2) * p.derivative.eval ξ ^ 2 := fun ξ hξ ↦
-    Polynomial.sq_mul_one_sub_sq_le_of_abs_eval_critical hn hdeg hroots hsimple hone hmone hcrit
-      ⟨(hC0 ▸ hmono 0 k (Nat.zero_le _) hk.le).trans hξ.1.le,
-        hξ.2.le.trans (hCn ▸ hmono (k + 1) n hk le_rfl)⟩
-  have hξsq : ∀ ξ ∈ Ioo (C k) (C (k + 1)), 0 < 1 - ξ ^ 2 := by
-    intro ξ hξ
-    have h1 : -1 < ξ := hC0 ▸ (hmono 0 k (Nat.zero_le _) hk.le).trans_lt hξ.1
-    have h2 : ξ < 1 := hξ.2.trans_le (hCn ▸ hmono (k + 1) n hk le_rfl)
-    nlinarith
-  rw [hnk, pow_succ] at hs0 ⊢
-  rcases neg_one_pow_eq_or ℝ (n - (k + 1)) with he | he <;> rw [he] at hs0 hs1 ⊢
-  · -- increasing branch: `p (C k) ≤ -1`, `p (C (k + 1)) ≥ 1`; take `p ξ = -ξ`
-    obtain ⟨ξ, hξ, hξ0⟩ := exists_Ioo_eq_zero_of_mul_neg
-      (f := fun t ↦ p.eval t + t) (p.continuous.add continuous_id) (hstep k hk)
-      (show (p.eval (C k) + C k) * (p.eval (C (k + 1)) + C (k + 1)) < 0 by nlinarith)
-    have hpξ : p.eval ξ = -ξ := by
-      have h : p.eval ξ + ξ = 0 := hξ0
-      linarith
-    have hder : 0 < p.derivative.eval ξ := by
-      rcases Polynomial.derivative_pos_or_neg_of_ne_zero (hnoz k hk) with h | h
-      · exact h ξ hξ
-      · exfalso
-        have hanti : StrictAntiOn (fun z ↦ p.eval z) (Icc (C k) (C (k + 1))) := by
-          refine strictAntiOn_of_deriv_neg (convex_Icc _ _) p.continuous.continuousOn
-            fun z hz ↦ ?_
-          rw [interior_Icc] at hz
-          simpa [Polynomial.deriv] using h z hz
-        have := hanti ⟨le_rfl, (hstep k hk).le⟩ ⟨(hstep k hk).le, le_rfl⟩ (hstep k hk)
-        simp only at this
-        linarith
-    have hsq := hξsq ξ hξ
-    have hIBξ := hIB ξ hξ
-    rw [hpξ, neg_sq] at hIBξ
-    have hn2 : (n : ℝ) ^ 2 ≤ p.derivative.eval ξ ^ 2 := by nlinarith
-    have hnd : (n : ℝ) ≤ p.derivative.eval ξ := by
-      have := sq_le_sq.mp hn2
-      rwa [abs_of_nonneg (Nat.cast_nonneg n), abs_of_pos hder] at this
-    refine ⟨ξ, hξ, ?_⟩
-    rw [centeredEulerStep_eval, hpξ]
-    nlinarith [mul_le_mul_of_nonneg_left hnd (mul_nonneg hα hsq.le)]
-  · -- decreasing branch: `p (C k) ≥ 1`, `p (C (k + 1)) ≤ -1`; take `p ξ = ξ`
-    obtain ⟨ξ, hξ, hξ0⟩ := exists_Ioo_eq_zero_of_mul_neg
-      (f := fun t ↦ p.eval t - t) (p.continuous.sub continuous_id) (hstep k hk)
-      (show (p.eval (C k) - C k) * (p.eval (C (k + 1)) - C (k + 1)) < 0 by nlinarith)
-    have hpξ : p.eval ξ = ξ := by
-      have h : p.eval ξ - ξ = 0 := hξ0
-      linarith
-    have hder : p.derivative.eval ξ < 0 := by
-      rcases Polynomial.derivative_pos_or_neg_of_ne_zero (hnoz k hk) with h | h
-      · exfalso
-        have hmono' : StrictMonoOn (fun z ↦ p.eval z) (Icc (C k) (C (k + 1))) := by
-          refine strictMonoOn_of_deriv_pos (convex_Icc _ _) p.continuous.continuousOn
-            fun z hz ↦ ?_
-          rw [interior_Icc] at hz
-          simpa [Polynomial.deriv] using h z hz
-        have := hmono' ⟨le_rfl, (hstep k hk).le⟩ ⟨(hstep k hk).le, le_rfl⟩ (hstep k hk)
-        simp only at this
-        linarith
-      · exact h ξ hξ
-    have hsq := hξsq ξ hξ
-    have hIBξ := hIB ξ hξ
-    rw [hpξ] at hIBξ
-    have hn2 : (n : ℝ) ^ 2 ≤ p.derivative.eval ξ ^ 2 := by nlinarith
-    have hnd : (n : ℝ) ≤ -p.derivative.eval ξ := by
-      have := sq_le_sq.mp hn2
-      rwa [abs_of_nonneg (Nat.cast_nonneg n), abs_of_neg hder] at this
-    refine ⟨ξ, hξ, ?_⟩
-    rw [centeredEulerStep_eval, hpξ]
-    nlinarith [mul_le_mul_of_nonneg_left hnd (mul_nonneg hα hsq.le)]
+  rw [show n - k = n - (k + 1) + 1 by lia, pow_succ] at hs0 ⊢
+  generalize hs : (-1 : ℝ) ^ (n - (k + 1)) = s at hs0 hs1 ⊢
+  have hs2 : s * s = 1 := by rw [← hs, ← mul_pow, neg_one_mul, neg_neg, one_pow]
+  obtain ⟨ξ, hξ, hξ0⟩ := exists_Ioo_eq_zero_of_mul_neg (f := fun t ↦ s * p.eval t + t)
+    ((continuous_const.mul p.continuous).add continuous_id) hab
+    (mul_neg_of_neg_of_pos (by linarith) (by linarith))
+  obtain ⟨c, hc, hc'⟩ := exists_hasDerivAt_eq_slope (fun x ↦ p.eval x)
+    (fun x ↦ p.derivative.eval x) hab p.continuous.continuousOn fun x _ ↦ p.hasDerivAt x
+  have hsc : 0 < s * p.derivative.eval c := by
+    rw [hc', mul_div_assoc']
+    exact div_pos (by linarith) (sub_pos.2 hab)
+  have hder : 0 < s * p.derivative.eval ξ := by
+    rcases derivative_pos_or_neg_of_ne_zero (hnoz k hk) with h | h
+    · nlinarith [h c hc, h ξ hξ]
+    · nlinarith [h c hc, h ξ hξ]
+  have hsq : 0 < 1 - ξ ^ 2 := by nlinarith [hξ.1, hξ.2]
+  have hIB : (n : ℝ) ^ 2 * (1 - p.eval ξ ^ 2) ≤ (1 - ξ ^ 2) * p.derivative.eval ξ ^ 2 :=
+    Polynomial.sq_mul_one_sub_sq_le_of_abs_eval_critical hn hdeg hroots hsimple hone hmone
+      hcrit ⟨ha.trans hξ.1.le, hξ.2.le.trans hb⟩
+  have hpξ : s * p.eval ξ = -ξ := by linarith [show s * p.eval ξ + ξ = 0 from hξ0]
+  have hp2 : p.eval ξ ^ 2 = ξ ^ 2 := by rw [← neg_sq ξ, ← hpξ, mul_pow, sq s, hs2, one_mul]
+  have ht2 : (s * p.derivative.eval ξ) ^ 2 = p.derivative.eval ξ ^ 2 := by
+    rw [mul_pow, sq s, hs2, one_mul]
+  rw [hp2, ← ht2] at hIB
+  have hnd : (n : ℝ) ≤ s * p.derivative.eval ξ :=
+    (pow_le_pow_iff_left₀ n.cast_nonneg hder.le two_ne_zero).mp (le_of_mul_le_mul_left
+      (by nlinarith) hsq)
+  refine ⟨ξ, hξ, ?_⟩
+  rw [centeredEulerStep_eval]
+  nlinarith [mul_le_mul_of_nonneg_left hnd (mul_nonneg hα hsq.le), congrArg (· * ξ) hpξ,
+    mul_le_mul_of_nonneg_right hαn hsq.le]
 
 /-- Signed alternation `(-1) ^ (N - i) q (η i) ≥ 1` gives the absolute-value and sign-change
 hypotheses of `Polynomial.one_le_abs_eval_critical_of_alternation`. -/

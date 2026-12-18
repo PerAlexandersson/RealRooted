@@ -95,89 +95,34 @@ theorem AllComboMvRealStableOrZero.eq_zero_or_properPosition
   by_cases hGzero : G = 0
   · by_cases hFzero : F = 0
     · exact Or.inl ⟨hFzero, hGzero⟩
-    · right
-      left
-      have hFstable : MvRealStable F := hall.left.resolve_left hFzero
-      intro z hz
-      simpa [hGzero, complexifyMv] using
-        (mul_ne_zero (show Complex.I ≠ 0 by simp) (hFstable z hz))
-  · have hGstable : MvRealStable G := hall.right.resolve_left hGzero
-    by_cases hdep : ∃ c : ℝ, F = MvPolynomial.C c * G
-    · obtain ⟨c, rfl⟩ := hdep
-      right
-      left
-      intro z hz
-      have hGz := hGstable z hz
-      have hscalar : 1 + Complex.I * Complex.ofReal c ≠ 0 := by
-        intro hzero
-        have hre := congrArg Complex.re hzero
-        simp at hre
-      simp only [complexifyMv, map_mul, MvPolynomial.map_C,
-        MvPolynomial.eval_add, MvPolynomial.eval_C]
-      have hc : Complex.ofRealHom c = Complex.ofReal c := rfl
-      rw [hc]
-      rw [show MvPolynomial.eval z (MvPolynomial.map Complex.ofRealHom G) +
-          Complex.I *
-            (Complex.ofReal c *
-              MvPolynomial.eval z (MvPolynomial.map Complex.ofRealHom G)) =
-          (1 + Complex.I * Complex.ofReal c) *
-            MvPolynomial.eval z (MvPolynomial.map Complex.ofRealHom G) by ring]
-      exact mul_ne_zero hscalar hGz
-    · let z₀ : σ → ℂ := fun _ => Complex.I
-      have hz₀ : ∀ i, 0 < (z₀ i).im := by simp [z₀]
-      have hsign := complexifyMv_eval_ratio_im_ne_zero hall hGzero
-        (fun c hc => hdep ⟨c, hc⟩) hz₀
-      rcases lt_or_gt_of_ne hsign with hneg | hpos
-      · right
-        left
-        intro z hz hzero
-        have hGz := hGstable z hz
-        have hratio :
-            MvPolynomial.eval z (complexifyMv F) /
-                MvPolynomial.eval z (complexifyMv G) = Complex.I := by
-          apply (div_eq_iff hGz).2
-          simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
-            MvPolynomial.eval_C] at hzero
-          have hIF : Complex.I * MvPolynomial.eval z (complexifyMv F) =
-              -MvPolynomial.eval z (complexifyMv G) := by
-            linear_combination hzero
-          calc
-            MvPolynomial.eval z (complexifyMv F) =
-                (-Complex.I) *
-                  (Complex.I * MvPolynomial.eval z (complexifyMv F)) := by
-              rw [← mul_assoc]
-              simp [Complex.I_mul_I]
-            _ = (-Complex.I) * (-MvPolynomial.eval z (complexifyMv G)) := by
-              rw [hIF]
-            _ = Complex.I * MvPolynomial.eval z (complexifyMv G) := by ring
-        have hposz : 0 <
-            (MvPolynomial.eval z (complexifyMv F) /
-              MvPolynomial.eval z (complexifyMv G)).im := by
-          rw [hratio]
-          simp
-        have hbasepos :=
-          (ratio_im_has_constant_sign hall hGzero
-            (fun c hc => hdep ⟨c, hc⟩) hz₀ hz).2 hposz
-        exact (not_lt_of_ge hneg.le) hbasepos
-      · right
-        right
-        intro z hz hzero
-        have hratio :
-            MvPolynomial.eval z (complexifyMv F) /
-                MvPolynomial.eval z (complexifyMv G) = -Complex.I := by
-          apply (div_eq_iff (hGstable z hz)).2
-          simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
-            MvPolynomial.eval_C] at hzero
-          linear_combination hzero
-        have hnegz :
-            (MvPolynomial.eval z (complexifyMv F) /
-              MvPolynomial.eval z (complexifyMv G)).im < 0 := by
-          rw [hratio]
-          simp
-        have hbasepos :=
-          (ratio_im_has_constant_sign hall hGzero
-            (fun c hc => hdep ⟨c, hc⟩) hz₀ hz).1 hpos
-        exact (not_lt_of_ge hbasepos.le) hnegz
+    refine Or.inr (Or.inl fun z hz => ?_)
+    simpa [hGzero, complexifyMv] using
+      mul_ne_zero Complex.I_ne_zero (hall.left.resolve_left hFzero z hz)
+  have hGstable : MvRealStable G := hall.right.resolve_left hGzero
+  by_cases hdep : ∃ c : ℝ, F = MvPolynomial.C c * G
+  · obtain ⟨c, rfl⟩ := hdep
+    refine Or.inr (Or.inl fun z hz => ?_)
+    have hscalar : 1 + Complex.I * c ≠ 0 := fun h => by simpa using congrArg Complex.re h
+    convert mul_ne_zero hscalar (hGstable z hz) using 1
+    simp only [complexifyMv, map_mul, MvPolynomial.map_C, MvPolynomial.eval_add,
+      MvPolynomial.eval_C, Complex.ofRealHom_eq_coe]
+    ring
+  let z₀ : σ → ℂ := fun _ => Complex.I
+  have hz₀ : ∀ i, 0 < (z₀ i).im := by simp [z₀]
+  have hcs := fun {z : σ → ℂ} (hz : ∀ i, 0 < (z i).im) =>
+    ratio_im_has_constant_sign hall hGzero (fun c hc => hdep ⟨c, hc⟩) hz₀ hz
+  rcases lt_or_gt_of_ne (complexifyMv_eval_ratio_im_ne_zero hall hGzero
+    (fun c hc => hdep ⟨c, hc⟩) hz₀) with hneg | hpos
+  · refine Or.inr (Or.inl fun z hz hzero => lt_asymm hneg ((hcs hz).2 ?_))
+    simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul, MvPolynomial.eval_C] at hzero
+    have hG := hGstable z hz
+    rw [eq_neg_of_add_eq_zero_left hzero] at hG ⊢
+    rw [div_neg, div_mul_cancel_right₀ (right_ne_zero_of_mul (neg_ne_zero.mp hG))]
+    simp
+  · refine Or.inr (Or.inr fun z hz hzero => lt_asymm ((hcs hz).1 hpos) ?_)
+    simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul, MvPolynomial.eval_C] at hzero
+    rw [eq_neg_of_add_eq_zero_left hzero, neg_div, mul_div_cancel_right₀ _ (hGstable z hz)]
+    simp
 
 /-- The signed evaluation invariant of a real polynomial pair.  Its sign
 records the proper-position orientation when every real linear combination

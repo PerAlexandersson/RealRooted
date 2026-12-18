@@ -472,81 +472,38 @@ private theorem mixedEulerStep_strictInterl_of_no_common_of_nontrivial_boundary
       (eulerInsertionStep 0 (n + 1) f +
         C lam * eulerInsertionStep 1 n g) := by
   let h : ℝ[X] := f + C lam * g
-  let P : ℝ[X] := eulerInsertionStep 0 (n + 1) f +
-    C lam * eulerInsertionStep 1 n g
-  have hh : HasNonnegCoeffs h := by
-    dsimp only [h]
-    exact hf.add (hasNonnegCoeffs_C_mul hlam.le hg)
+  have hh : HasNonnegCoeffs h := hf.add (hasNonnegCoeffs_C_mul hlam.le hg)
   have hrr := hgf.isRealRooted_pos_combo hg_pos hf_pos hlam zero_lt_one
   have hh_ne : h ≠ 0 := by simpa [h, add_comm] using hrr.1
   have hh_pos : HasPosLeadingCoeff h := hh.pos_leadingCoeff hh_ne
-  have hh_splits : h.Splits := by simpa [h, add_comm] using hrr.2
-  have hh_deg : h.natDegree = f.natDegree := by
-    have hle : h.natDegree ≤ f.natDegree := by
-      dsimp [h]
-      exact (natDegree_add_le _ _).trans <|
-        max_le le_rfl ((natDegree_C_mul_le lam g).trans (by lia))
-    apply le_antisymm hle
-    exact le_natDegree_of_ne_zero <| by
-      rw [show h.coeff f.natDegree = f.leadingCoeff by
-        dsimp [h]
-        rw [coeff_C_mul]
-        change f.leadingCoeff + lam * g.coeff f.natDegree = f.leadingCoeff
-        rw [coeff_eq_zero_of_natDegree_lt (by lia), mul_zero, add_zero]]
-      exact hf_pos.ne'
+  have hh_deg : h.natDegree = f.natDegree :=
+    natDegree_add_eq_left_of_natDegree_lt ((natDegree_C_mul_le lam g).trans_lt (by lia))
   have hgh : StrictInterl g h := by
-    have hStrictInterl := hgf.convex_left hg_pos hf_pos hlam zero_lt_one
-    simpa [h, add_comm] using hStrictInterl
-  have hno_hg : ∀ r, h.IsRoot r → ¬g.IsRoot r := by
-    intro r hhr hgr
-    apply hno r
-    · change (f + C lam * g).eval r = 0 at hhr
-      change g.eval r = 0 at hgr
-      change f.eval r = 0
-      simpa [hgr] using hhr
-    · exact hgr
-  have hg_simple : HasSimpleRoots g :=
-    (hgf.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.2 hr.1).1
+    simpa [h, add_comm] using hgf.convex_left hg_pos hf_pos hlam zero_lt_one
+  have hno_hg : ∀ r, h.IsRoot r → ¬g.IsRoot r := fun r hhr hgr =>
+    hno r (by simpa [h, hgr.eq_zero] using hhr) hgr
   have hh_simple : HasSimpleRoots h :=
     (hgh.hasSimpleRoots_of_no_common_root fun r hr => hno_hg r hr.2 hr.1).2
-  have hhdeg_pos : 1 ≤ h.natDegree := by
-    rw [hh_deg, ← hdeg]
-    exact Nat.succ_le_succ (Nat.zero_le _)
-  obtain ⟨_hP, hP_deg_f, _hP_lead, hP_pos⟩ :=
+  obtain ⟨-, hP_deg, -, hP_pos⟩ :=
     mixedEulerStep_nonneg_degree_leading hlam hf hg hf_pos hg_pos hdeg hfdeg
-  have hP_deg : P.natDegree = h.natDegree + 1 := by rw [hP_deg_f, hh_deg]
-  have hder : Interlaces h.derivative h :=
-    interlaces_derivative_of_pos_natDegree
-      hh_ne hh_splits hh_pos hhdeg_pos
-  have hder_pos : HasPosLeadingCoeff h.derivative :=
-    hh_pos.derivative (by lia)
-  have hroot_sign : ∀ r, h.IsRoot r → P.eval r * h.derivative.eval r < 0 := by
-    intro r hroot
-    let residue : ℝ := g.eval r / h.derivative.eval r
-    obtain ⟨hr_neg, hbound⟩ := mixedEulerStep_root_residue_bound
-        hlam (by rfl) hf hg hh hh_pos hg_pos hgh hh_simple hg_simple
-          hh_deg hdeg hno hno_hg hfboundary hroot
-    have hder_ne : h.derivative.eval r ≠ 0 :=
-      hh_simple.eval_derivative_ne_zero hroot
-    have hgres : g.eval r = residue * h.derivative.eval r := by
-      dsimp [residue]
-      field_simp
-    have hidentity :
-        P.eval r = (1 - r) * h.derivative.eval r * (r + lam * residue) := by
-      change
-        (eulerInsertionStep 0 (n + 1) f +
-          C lam * eulerInsertionStep 1 n g).eval r = _
-      rw [mixedEulerStep_eq n lam f g]
-      change
-        (eulerInsertionStep 0 (n + 1) h + C lam * ((1 - X) * g)).eval r = _
-      simp only [eval_add, eval_mul, eval_C, eulerInsertionStep_eq,
-        eval_sub, eval_one, eval_X, eval_pow, Polynomial.IsRoot.def.mp hroot]
-      rw [hgres]
-      ring
-    rw [hidentity]
-    have hone : 0 < 1 - r := by linarith
-    nlinarith [mul_neg_of_pos_of_neg hone hbound, sq_pos_of_ne_zero hder_ne]
-  exact strictInterl_of_interlaces_eval_mul_neg_succ hder hder_pos hP_pos hP_deg hroot_sign
+  refine strictInterl_of_interlaces_eval_mul_neg_succ (interlaces_derivative_of_pos_natDegree
+    hh_ne (by simpa [h, add_comm] using hrr.2) hh_pos (by lia)) (hh_pos.derivative (by lia))
+    hP_pos (by rw [hP_deg, hh_deg]) fun r hroot => ?_
+  obtain ⟨hr_neg, hbound⟩ := mixedEulerStep_root_residue_bound hlam rfl hf hg hh hh_pos hg_pos
+    hgh hh_simple (hgf.hasSimpleRoots_of_no_common_root fun r hr => hno r hr.2 hr.1).1 hh_deg
+    hdeg hno hno_hg hfboundary hroot
+  have hder_ne : h.derivative.eval r ≠ 0 := hh_simple.eval_derivative_ne_zero hroot
+  have hidentity : (eulerInsertionStep 0 (n + 1) f + C lam * eulerInsertionStep 1 n g).eval r =
+      (1 - r) * h.derivative.eval r * (r + lam * (g.eval r / h.derivative.eval r)) := by
+    rw [mixedEulerStep_eq n lam f g]
+    change (eulerInsertionStep 0 (n + 1) h + C lam * ((1 - X) * g)).eval r = _
+    simp only [eval_add, eval_mul, eval_C, eulerInsertionStep_eq, eval_sub, eval_one, eval_X,
+      eval_pow, show h.eval r = 0 from hroot]
+    field_simp
+    ring
+  rw [hidentity]
+  nlinarith [mul_neg_of_pos_of_neg (by linarith : (0 : ℝ) < 1 - r) hbound,
+    sq_pos_of_ne_zero hder_ne]
 
 /-- No-common-root mixed step, including the exceptional linear/constant
 boundary where the mixed output has the input sum as an exact factor. -/

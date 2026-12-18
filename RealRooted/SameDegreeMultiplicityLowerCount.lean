@@ -165,93 +165,50 @@ the root bound `B`) such that any monic split real polynomial of degree `n` with
 roots bounded by `B` whose lowest `m` coefficients are all smaller than `δ` has
 at least `m` roots within `ρ` of `0`.
 -/
-private lemma exists_delta_le_card_filter_roots_near_zero
+private theorem exists_delta_le_card_filter_roots_near_zero
     (n : ℕ) (ρ B : ℝ) (hρ : 0 < ρ) (hB : 0 < B) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (m : ℕ), m ≤ n → ∀ R : ℝ[X],
       R.Monic → R.Splits → R.natDegree = n →
         (∀ r ∈ R.roots, |r| ≤ B) → (∀ j, j < m → |R.coeff j| < δ) →
           m ≤ (R.roots.filter (fun r => |r| < ρ)).card := by
-  use (min ρ 1) ^ n /
-    (2 * (1 + (max B 1) ^ n * Nat.choose n (n / 2) / (min ρ 1) ^ n) ^ n)
-  refine ⟨div_pos (pow_pos (lt_min hρ zero_lt_one) _) ?_, ?_⟩
-  · positivity
-  · intro m hmn R hR₁ hR₂ hR₃ hR₄ hR₅
-    by_contra h_contra
-    -- Split the roots of `R` into a near cluster and a far cluster.
-    set near := R.roots.filter (fun r => |r| < ρ)
-    set far := R.roots.filter (fun r => ¬ (|r| < ρ))
-    -- The monic products of linear factors over each cluster.
-    set N := Multiset.prod (Multiset.map (fun r => Polynomial.X - Polynomial.C r) near)
-    set F := Multiset.prod (Multiset.map (fun r => Polynomial.X - Polynomial.C r) far)
-    have hR : R = N * F := by
-      have hprod : R =
-          Multiset.prod (Multiset.map (fun r => Polynomial.X - Polynomial.C r) R.roots) :=
-        hR₂.eq_prod_roots_of_monic hR₁
-      convert hprod using 1
-      rw [← Multiset.prod_add, ← Multiset.map_add, Multiset.filter_add_not]
-    -- Facts about N:
-    have hN_monic : N.Monic :=
-      Polynomial.monic_multiset_prod_of_monic _ _ fun x hx => Polynomial.monic_X_sub_C _
-    have hN_deg : N.natDegree = near.card :=
-      Polynomial.natDegree_multiset_prod_X_sub_C_eq_card near
-    have hN_coeff : N.coeff near.card = 1 := by rw [← hN_deg, hN_monic.coeff_natDegree]
-    -- Facts about F:
-    have hF_monic : F.Monic :=
-      Polynomial.monic_multiset_prod_of_monic _ _ fun x hx => Polynomial.monic_X_sub_C _
-    have hF_deg : F.natDegree = far.card :=
-      Polynomial.natDegree_multiset_prod_X_sub_C_eq_card far
-    have hFroots : F.roots = far := roots_multiset_prod_X_sub_C far
-    have hF_split : F.Splits :=
-      splits_iff_card_roots.mpr (by rw [hFroots, hF_deg])
-    have hF_coeff_bdd : ∀ j, |F.coeff j| ≤ (max B 1) ^ n * Nat.choose n (n / 2) := by
-      intro j
-      have hdeg : F.natDegree ≤ n := by
-        rw [hF_deg]
-        exact le_trans (Multiset.card_le_card <| Multiset.filter_le _ _)
-          (by simpa [hR₃] using Polynomial.card_roots' R)
-      have hbnd : ∀ z ∈ (F.map (RingHom.id ℝ)).roots, ‖z‖ ≤ B := by
-        rw [Polynomial.map_id]
-        intro z hz
-        rw [hFroots] at hz
-        rw [Real.norm_eq_abs]
-        exact hR₄ z (Multiset.mem_of_le (Multiset.filter_le _ _) hz)
-      have hb := coeff_bdd_of_roots_le (RingHom.id ℝ) hF_monic
-        (by rw [Polynomial.map_id]; exact hF_split) hdeg hbnd j
-      rwa [Polynomial.map_id, Real.norm_eq_abs] at hb
-    have hF_coeff_zero : |F.coeff 0| ≥ (min ρ 1) ^ n := by
-      have hEq : |F.coeff 0| = Multiset.prod (Multiset.map (fun r => |r|) far) := by
-        simpa [F] using abs_coeff_zero_prod_X_sub_C far
-      have hge : Multiset.prod (Multiset.map (fun r => |r|) far) ≥ (min ρ 1) ^ far.card := by
-        have hfar : ∀ r ∈ far, |r| ≥ min ρ 1 := fun r hr =>
-          le_trans (min_le_left _ _)
-            (le_of_not_gt fun h => (Multiset.mem_filter.mp hr).2 h)
-        exact pow_card_le_prod_abs far (min ρ 1) (by positivity) hfar
-      refine le_trans ?_ (hge.trans_eq hEq.symm)
-      refine pow_le_pow_of_le_one (by positivity) (min_le_right _ _) ?_
-      exact le_trans (Multiset.card_le_card <| Multiset.filter_le _ _)
-        (by simpa [hR₃] using Polynomial.card_roots' R)
-    -- Feed the near-cluster factor `N` into `abs_coeff_le_of_mul`.
-    have h_abs_coeff : ∀ k ≤ N.natDegree, |N.coeff k| ≤
-        (min ρ 1 ^ n / (2 * (1 + (max B 1) ^ n * Nat.choose n (n / 2) / (min ρ 1) ^ n) ^ n)
-            / (min ρ 1) ^ n)
-          * (1 + (max B 1) ^ n * Nat.choose n (n / 2) / (min ρ 1) ^ n) ^ k := by
-      apply abs_coeff_le_of_mul
-      · positivity
-      · exact hF_coeff_zero
-      · exact hF_coeff_bdd
-      · intro j hj
-        rw [← hR]
-        exact le_of_lt (hR₅ j (by linarith))
-    specialize h_abs_coeff near.card (by linarith)
-    norm_num [hN_coeff] at h_abs_coeff
-    rw [div_div, div_mul_eq_mul_div, le_div_iff₀] at h_abs_coeff <;> norm_num at *
-    · contrapose! h_abs_coeff
-      rw [mul_comm]
-      gcongr
-      exact lt_of_le_of_lt
-        (pow_le_pow_right₀ (le_add_of_nonneg_right <| by positivity) <| by linarith)
-        (lt_mul_of_one_lt_left (by positivity) <| by norm_num)
-    · positivity
+  set μ := min ρ 1
+  set A := 1 + (max B 1) ^ n * Nat.choose n (n / 2) / μ ^ n
+  have hμ : 0 < μ := lt_min hρ one_pos
+  have hA : 1 ≤ A := le_add_of_nonneg_right (by positivity)
+  refine ⟨μ ^ n / (2 * A ^ n), by positivity, fun m hmn R hR₁ hR₂ hR₃ hR₄ hR₅ => ?_⟩
+  by_contra h_contra
+  set near := R.roots.filter (fun r => |r| < ρ)
+  set far := R.roots.filter (fun r => ¬ (|r| < ρ))
+  set N := (near.map fun r => X - C r).prod
+  set F := (far.map fun r => X - C r).prod
+  have hR : R = N * F := by
+    rw [← Multiset.prod_add, ← Multiset.map_add, Multiset.filter_add_not]
+    exact hR₂.eq_prod_roots_of_monic hR₁
+  have hF_monic : F.Monic := monic_multiset_prod_of_monic _ _ fun _ _ => monic_X_sub_C _
+  have hFroots : F.roots = far := roots_multiset_prod_X_sub_C far
+  have hF_deg : F.natDegree = far.card := natDegree_multiset_prod_X_sub_C_eq_card far
+  have hfar : far.card ≤ n :=
+    (Multiset.card_le_card (Multiset.filter_le _ _)).trans (hR₃ ▸ card_roots' R)
+  have hF0 : μ ^ n ≤ |F.coeff 0| :=
+    ((pow_le_pow_of_le_one hμ.le (min_le_right _ _) hfar).trans
+      (pow_card_le_prod_abs far μ hμ.le fun r hr => (min_le_left _ _).trans
+        (not_lt.mp (Multiset.mem_filter.mp hr).2))).trans_eq
+      (abs_coeff_zero_prod_X_sub_C far).symm
+  have hCF : ∀ j, |F.coeff j| ≤ (max B 1) ^ n * Nat.choose n (n / 2) := fun j => by
+    simpa using coeff_bdd_of_roots_le (RingHom.id ℝ) hF_monic
+      (by simpa using splits_iff_card_roots.mpr (by rw [hFroots, hF_deg])) (hF_deg ▸ hfar)
+      (fun z hz => by
+        rw [Polynomial.map_id, hFroots] at hz
+        simpa using hR₄ z (Multiset.mem_filter.mp hz).1) j
+  have hNm : N.Monic := monic_multiset_prod_of_monic _ _ fun _ _ => monic_X_sub_C _
+  have hNd : N.natDegree = near.card := natDegree_multiset_prod_X_sub_C_eq_card near
+  have hN := abs_coeff_le_of_mul (pow_pos hμ n) hF0 hCF
+    (fun j hj => by rw [← hR]; exact (hR₅ j (by lia)).le) _ le_rfl
+  rw [hNm.coeff_natDegree, abs_one, hNd] at hN
+  have hAn := pow_pos (zero_lt_one.trans_le hA) n
+  rw [div_right_comm, div_self (pow_pos hμ n).ne', one_div_mul_eq_div,
+    le_div_iff₀ (by positivity)] at hN
+  linarith [pow_le_pow_right₀ hA (show near.card ≤ n by lia)]
 
 /-
 Coefficients of the Taylor shift of `f + C ν * g` are affine in `ν`.
