@@ -110,12 +110,14 @@ theorem strictInterl_centeredEulerStep_add_monomial {α b : ℝ} (hα : 0 < α) 
     (p + C b * X ^ n).natDegree = n ∧ HasPosLeadingCoeff (p + C b * X ^ n) ∧
       IsRealRootedIn (Ioo (-1 : ℝ) 1) (p + C b * X ^ n) ∧ HasSimpleRoots (p + C b * X ^ n) ∧
       StrictInterl (p + C b * X ^ n) (centeredEulerStep α p + C b * X ^ (n + 1)) := by
+  have perturb {q : ℝ[X]} {m : ℕ} (hd : q.natDegree = m) (hl : 0 < q.leadingCoeff + b) :
+      (q + C b * X ^ m).natDegree = m ∧ HasPosLeadingCoeff (q + C b * X ^ m) := by
+    have hc : 0 < (q + C b * X ^ m).coeff m := by simpa [leadingCoeff, hd] using hl
+    have hd' := natDegree_eq_of_le_of_coeff_ne_zero
+      (natDegree_add_le_of_degree_le hd.le (natDegree_C_mul_X_pow_le b m)) hc.ne'
+    exact ⟨hd', by rwa [HasPosLeadingCoeff, leadingCoeff, hd']⟩
+  obtain ⟨hhdeg, hhpos⟩ := perturb hdeg hlead
   set h := p + C b * X ^ n with hh
-  have hcoeff : h.coeff n = p.leadingCoeff + b := by simp [hh, leadingCoeff, hdeg]
-  have hhdeg : h.natDegree = n := natDegree_eq_of_le_of_coeff_ne_zero
-    (natDegree_add_le_of_degree_le hdeg.le (natDegree_C_mul_X_pow_le b n))
-    (hcoeff ▸ hlead.ne')
-  have hhpos : HasPosLeadingCoeff h := by rwa [HasPosLeadingCoeff, leadingCoeff, hhdeg, hcoeff]
   have hcard := card_roots_filter_Ioo_of_isRealRootedIn hroot
   rw [hdeg] at hcard
   obtain ⟨A, hA0, hAn, hAinc, hAcrit, hAprod, hAder⟩ :=
@@ -130,10 +132,9 @@ theorem strictInterl_centeredEulerStep_add_monomial {α b : ℝ} (hα : 0 < α) 
     · exact Or.inr (Or.inr (hAcrit k hk0 hkn))
   have hsign : ∀ k < n, h.eval (A k) * h.eval (A (k + 1)) < 0 := by
     intro k hk
-    have h1 := hsame k hk.le
-    have h2 := hsame (k + 1) hk
-    have h3 := hAprod k hk
-    nlinarith [mul_pos h1 h2]
+    have hmul := mul_pos (hsame k hk.le) (hsame (k + 1) hk)
+    rw [mul_mul_mul_comm] at hmul
+    exact neg_of_mul_pos_left hmul (hAprod k hk).le
   obtain ⟨hnodup, hcardh, hloc, hdsign⟩ := Polynomial.roots_of_sign_changes hn hhdeg hAinc hsign
   have hmono : ∀ a c, a ≤ c → c ≤ n → A a ≤ A c := by
     intro a c hac hcn
@@ -143,56 +144,33 @@ theorem strictInterl_centeredEulerStep_add_monomial {α b : ℝ} (hα : 0 < α) 
   have hinside : ∀ r, h.IsRoot r → r ∈ Ioo (-1 : ℝ) 1 := by
     intro r hr
     obtain ⟨k, hk, hrk⟩ := hloc r hr
-    constructor
-    · linarith [hmono 0 k (Nat.zero_le _) hk.le, hrk.1]
-    · linarith [hmono (k + 1) n hk le_rfl, hrk.2]
-  have hne : h ≠ 0 := hhpos.ne_zero
-  have hsplit : h.Splits := splits_iff_card_roots.mpr (by rw [hcardh, hhdeg])
-  have hreal : IsRealRootedIn (Ioo (-1 : ℝ) 1) h :=
-    ⟨hne, hsplit, fun z hz ↦ hinside z ((mem_roots hne).mp hz)⟩
-  -- The next row.
-  set F := centeredEulerStep α p + C b * X ^ (n + 1) with hF
-  have hFid : F = X * h + C α * (X ^ 2 - 1) * p.derivative := by
-    simp only [hF, hh, centeredEulerStep]
-    ring
+    rw [← hA0, ← hAn]
+    exact ⟨(hmono 0 k (Nat.zero_le _) hk.le).trans_lt hrk.1,
+      hrk.2.trans_le (hmono (k + 1) n hk le_rfl)⟩
+  have hsplit : h.Splits := splits_iff_card_roots.mpr (hcardh.trans hhdeg.symm)
   obtain ⟨hsdeg, hslc⟩ := centeredEulerStep_degree_leadingCoeff (α := α) hpos.ne_zero
     (by positivity)
   rw [hdeg] at hsdeg hslc
-  have hFcoeff : F.coeff (n + 1) = (1 + α * n) * p.leadingCoeff + b := by
-    simp only [hF, coeff_add, coeff_C_mul_X_pow, ↓reduceIte]
-    rw [← hslc, leadingCoeff, hsdeg]
-  have hFlc : 0 < (1 + α * n) * p.leadingCoeff + b := by
-    have hlc : 0 < p.leadingCoeff := hpos
-    have : 0 ≤ α * n * p.leadingCoeff := by positivity
-    nlinarith
-  have hFdeg : F.natDegree = n + 1 := natDegree_eq_of_le_of_coeff_ne_zero
-    (natDegree_add_le_of_degree_le hsdeg.le (natDegree_C_mul_X_pow_le b _))
-    (by rw [hFcoeff]; exact hFlc.ne')
-  have hFpos : HasPosLeadingCoeff F := by rwa [HasPosLeadingCoeff, leadingCoeff, hFdeg, hFcoeff]
-  refine ⟨hhdeg, hhpos, hreal, HasSimpleRoots.of_roots_nodup hne hnodup,
+  obtain ⟨hFdeg, hFpos⟩ := perturb hsdeg (by
+    rw [hslc]
+    nlinarith [mul_nonneg (mul_nonneg hα.le (Nat.cast_nonneg n)) hpos.le])
+  refine ⟨hhdeg, hhpos, ⟨hhpos.ne_zero, hsplit, fun z hz => hinside z (isRoot_of_mem_roots hz)⟩,
+    HasSimpleRoots.of_roots_nodup hhpos.ne_zero hnodup,
     strictInterl_of_eval_mul_derivative_neg hsplit hhpos hFpos (by lia) (by lia) (by lia) ?_⟩
   intro r hr
   obtain ⟨k, hk, hrk⟩ := hloc r hr
-  have hr1 := hinside r hr
-  have hFr : F.eval r = α * (r ^ 2 - 1) * p.derivative.eval r := by
-    rw [hFid]
-    simp [hr.eq_zero]
-  have hp' := derivative_mul_eval_pos (hAder k hk) (hAprod k hk) hrk
-  have hh' := hdsign k hk r hrk hr
-  have hhp := hsame (k + 1) hk
-  have hprod : 0 < h.derivative.eval r * p.derivative.eval r := by
-    have hmul : 0 < (h.derivative.eval r * p.derivative.eval r) *
-        (h.eval (A (k + 1)) * p.eval (A (k + 1))) := by
-      have := mul_pos hh' hp'
-      linarith [show (h.derivative.eval r * p.derivative.eval r) *
-          (h.eval (A (k + 1)) * p.eval (A (k + 1))) =
-        (h.derivative.eval r * h.eval (A (k + 1))) *
-          (p.derivative.eval r * p.eval (A (k + 1))) by ring]
-    exact (mul_pos_iff_of_pos_right hhp).mp hmul
-  have hsq : r ^ 2 - 1 < 0 := by nlinarith [hr1.1, hr1.2]
-  rw [hFr, show α * (r ^ 2 - 1) * p.derivative.eval r * h.derivative.eval r =
-    α * (r ^ 2 - 1) * (h.derivative.eval r * p.derivative.eval r) by ring]
-  exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hα hsq) hprod
+  have hprod : 0 < p.derivative.eval r * h.derivative.eval r := by
+    apply (mul_pos_iff_of_pos_right (hsame (k + 1) hk)).mp
+    rw [mul_comm (h.eval _), mul_mul_mul_comm]
+    exact mul_pos (derivative_mul_eval_pos (hAder k hk) (hAprod k hk) hrk) (hdsign k hk r hrk hr)
+  have hid : centeredEulerStep α p + C b * X ^ (n + 1) =
+      X * h + C α * (X ^ 2 - 1) * p.derivative := by
+    simp only [hh, centeredEulerStep]
+    ring
+  have hi := hinside r hr
+  rw [hid, eval_add, eval_mul, hr.eq_zero, mul_zero, zero_add, eval_mul, eval_mul, eval_C,
+    eval_sub, eval_pow, eval_X, eval_one, mul_assoc (α * _)]
+  exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hα (by nlinarith [hi.1, hi.2])) hprod
 
 /-- **Monomial perturbations of the centered Euler orbit** (RealRooted #2513, Theorem 1 in
 centered coordinates).  For `α ≥ 1 / 2`, `-1 < b ≤ 1` and `n > 0`, the polynomial

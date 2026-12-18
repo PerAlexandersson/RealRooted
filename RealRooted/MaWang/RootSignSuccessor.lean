@@ -60,7 +60,7 @@ private lemma roots_eq_of_strict_root_list
   · rw [← heq]
     exact Multiset.coe_nodup.mpr (hsorted.imp ne_of_lt)
 
-private lemma exists_negative_root_list_of_endpoint_sign
+private theorem exists_negative_root_list_of_endpoint_sign
     {f F : ℝ[X]} {m : ℕ}
     (hf_splits : f.Splits) (hf_pos : HasPosLeadingCoeff f)
     (hf_degree : f.natDegree = m) (hf_nodup : f.roots.Nodup)
@@ -70,34 +70,26 @@ private lemma exists_negative_root_list_of_endpoint_sign
       (∀ r ∈ rs, F.IsRoot r) ∧ ∀ r ∈ rs, r < 0 := by
   by_cases hm : m = 0
   · exact ⟨[], by simp [hm]⟩
-  have hm_pos : 1 ≤ m := by lia
-  have hder : Interlaces f.derivative f :=
-    interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf_splits hf_pos (by lia)
-  obtain ⟨_, hder_rr, _, roots, droots, hroots_sorted, _, hroots_eq,
-    hdroots_eq, hinter⟩ := hder
-  have hroots_len : roots.length = m := by
-    rw [← Multiset.coe_card, hroots_eq, Polynomial.splits_iff_card_roots.mp hf_splits,
-      hf_degree]
+  have hder := interlaces_derivative_of_pos_natDegree hf_pos.ne_zero hf_splits hf_pos (by lia)
+  obtain ⟨_, hder_rr, _, roots, _, hroots_sorted, _, hroots_eq, hdroots_eq, hinter⟩ := hder
+  have hroots_len : roots.length = m :=
+    (hf_splits.length_eq_natDegree_of_coe_eq_roots hroots_eq).trans hf_degree
   have hroots_ne : roots ≠ [] := by grind
-  have hconsecutive :
-      ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
-        roots = pre ++ r₁ :: r₂ :: rest → F.eval r₁ * F.eval r₂ < 0 := by
+  have hconsecutive : ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
+      roots = pre ++ r₁ :: r₂ :: rest → F.eval r₁ * F.eval r₂ < 0 := by
     intro pre r₁ r₂ rest heq
     have hr₁ : f.IsRoot r₁ := MaWang.isRoot_of_mem_sorted_roots_eq hroots_eq heq
     have heq₂ : roots = (pre ++ [r₁]) ++ r₂ :: rest := by simp_all
     have hr₂ : f.IsRoot r₂ := MaWang.isRoot_of_mem_sorted_roots_eq hroots_eq heq₂
-    have hder_nonpos : f.derivative.eval r₁ * f.derivative.eval r₂ ≤ 0 :=
-      MaWang.eval_mul_eval_nonpos_of_interlacing_consecutive
-        hder_rr.2 hroots_sorted hdroots_eq hinter heq
-    have h₁ := hsign r₁ hr₁
-    have h₂ := hsign r₂ hr₂
+    have hder_nonpos := MaWang.eval_mul_eval_nonpos_of_interlacing_consecutive
+      hder_rr.2 hroots_sorted hdroots_eq hinter heq
+    have h₁ := hsign r₁ hr₁; have h₂ := hsign r₂ hr₂
     have hd₁ : f.derivative.eval r₁ ≠ 0 := by intro h; simp [h] at h₁
     have hd₂ : f.derivative.eval r₂ ≠ 0 := by intro h; simp [h] at h₂
     exact MaWang.mul_neg_of_mul_neg_of_mul_neg h₁ h₂
       (lt_of_le_of_ne hder_nonpos (mul_ne_zero hd₁ hd₂))
   obtain ⟨inner, hinner_len, hinner_inter, hinner_root, hinner_sorted⟩ :=
-    MaWang.exists_roots_strictly_interlacing_of_consecutive_signs
-      hroots_sorted hconsecutive
+    MaWang.exists_roots_strictly_interlacing_of_consecutive_signs hroots_sorted hconsecutive
   let rmax := roots.getLast hroots_ne
   have hrmax_mem : rmax ∈ roots := List.getLast_mem hroots_ne
   have hrmax_root : f.IsRoot rmax := by
@@ -117,9 +109,8 @@ private lemma exists_negative_root_list_of_endpoint_sign
     rw [Multiset.countP_eq_zero]
     exact fun r hr => not_lt_of_ge (hrmax_right r ((mem_roots hf_pos.ne_zero).mp hr))
   have hder_pos : 0 < f.derivative.eval rmax := by
-    have h := deriv_at_root_sign hf_splits hf_pos rmax
+    simpa [hcountP] using deriv_at_root_sign hf_splits hf_pos rmax
       ((mem_roots hf_pos.ne_zero).mpr hrmax_root) hrmax_count
-    simpa [hcountP] using h
   have hF_rmax : F.eval rmax < 0 := by nlinarith [hsign rmax hrmax_root]
   have hrmax_neg : rmax < 0 := hf_neg rmax ((mem_roots hf_pos.ne_zero).mpr hrmax_root)
   obtain ⟨u, hrmax_u, hu_zero, hu_root⟩ :=
@@ -127,31 +118,21 @@ private lemma exists_negative_root_list_of_endpoint_sign
   have hinner_lt_u : ∀ r ∈ inner, r < u := by
     intro r hr
     exact lt_of_le_of_lt
-      (listInterlaces_all_le_getLast hroots_ne hroots_sorted hinner_inter r hr)
-      hrmax_u
+      (listInterlaces_all_le_getLast hroots_ne hroots_sorted hinner_inter r hr) hrmax_u
   refine ⟨inner ++ [u], ?_, ?_, ?_, ?_⟩
-  · simp only [List.length_append, List.length_singleton]
-    lia
+  · simp only [List.length_append, List.length_singleton]; lia
   · rw [List.pairwise_append]
     refine ⟨hinner_sorted, by simp, ?_⟩
-    intro r hr s hs
-    simp only [List.mem_singleton] at hs
-    subst s
-    exact hinner_lt_u r hr
-  · intro r hr
-    rcases List.mem_append.mp hr with hr | hr
+    intro a ha b hb
+    simp only [List.mem_singleton] at hb
+    simpa only [hb] using hinner_lt_u a ha
+  · intro r hr; rcases List.mem_append.mp hr with hr | hr
     · exact hinner_root r hr
-    · simp only [List.mem_singleton] at hr
-      subst r
-      exact hu_root
-  · intro r hr
-    rcases List.mem_append.mp hr with hr | hr
-    · have hr_le :=
-        listInterlaces_all_le_getLast hroots_ne hroots_sorted hinner_inter r hr
-      exact lt_of_le_of_lt hr_le hrmax_neg
-    · simp only [List.mem_singleton] at hr
-      subst r
-      exact hu_zero
+    · simp only [List.mem_singleton] at hr; subst r; exact hu_root
+  · intro r hr; rcases List.mem_append.mp hr with hr | hr
+    · exact lt_of_le_of_lt
+        (listInterlaces_all_le_getLast hroots_ne hroots_sorted hinner_inter r hr) hrmax_neg
+    · simp only [List.mem_singleton] at hr; subst r; exact hu_zero
 
 private lemma natDegree_le_of_coeff_succ_eq_zero
     {F : ℝ[X]} {m : ℕ} (hF : F ≠ 0) (hF_degree : F.natDegree ≤ m + 1)

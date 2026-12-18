@@ -1919,91 +1919,64 @@ private theorem gauss_bound (n : ℕ) (hn : 2 ≤ n) (U : Finset ℝ) (hcard : U
       (((n : ℝ) + 3) / ((n : ℝ) + 1)) *
         (((n : ℝ) - k + 1) * ((n : ℝ) - k) / (2 * (n : ℝ) - k + 3)) *
         u ^ k := by
-  set c : ℝ := ((n:ℝ) + 3) / ((n:ℝ) + 1) with hc
+  set c : ℝ := ((n : ℝ) + 3) / ((n : ℝ) + 1)
   have hc0 : 0 < c := by positivity
-  -- factorization of `J`
   have hJ0 : Jpoly n ≠ 0 := by
     intro h
     simpa [h] using Jpoly_eval_one n
-  have hle : U.val ≤ (Jpoly n).roots := by
-    rw [Multiset.le_iff_subset U.nodup]
-    exact fun v hv => (mem_roots hJ0).2 (hU v hv).2.2.1
-  have hcardr : (Jpoly n).roots.card = (Jpoly n).natDegree := by
-    refine le_antisymm (card_roots' _) ?_
-    have h := Multiset.card_le_card hle
-    simp only [Finset.card_val, hcard] at h
-    linarith [Jpoly_natDegree n]
-  have hroots : (Jpoly n).roots = U.val := by
-    refine (Multiset.eq_of_le_of_card_le hle ?_).symm
-    simpa only [hcardr, Finset.card_val, hcard] using Jpoly_natDegree n
+  have hroots : (Jpoly n).roots = U.val :=
+    roots_eq_of_natDegree_le_card_of_ne_zero (fun v hv => (hU v hv).2.2.1)
+      (by rw [hcard]; exact Jpoly_natDegree n) hJ0
+  have hJn : (Jpoly n).natDegree = n := by
+    refine le_antisymm (Jpoly_natDegree n) ?_
+    simpa only [hroots, Finset.card_val, hcard] using card_roots' (Jpoly n)
   set lc := (Jpoly n).leadingCoeff with hlc
   have hlc0 : lc ≠ 0 := leadingCoeff_ne_zero.2 hJ0
   have hfac : Jpoly n = C lc * Lagrange.nodal U id := by
     rw [Lagrange.nodal, Finset.prod_eq_multiset_prod, ← hroots]
-    exact (C_leadingCoeff_mul_prod_multiset_X_sub_C hcardr).symm
-  have hJd : ∀ v ∈ U, (derivative (Jpoly n)).eval v = lc * ∏ w ∈ U.erase v, (v - w) := by
-    intro v hv
-    have h := Lagrange.eval_nodal_derivative_eval_node_eq (s := U) (v := id) hv
-    simp only [id] at h
-    rw [hfac, derivative_C_mul, eval_mul, eval_C, h, Lagrange.eval_nodal]; simp
-  -- `R_n = J`
+    exact (C_leadingCoeff_mul_prod_multiset_X_sub_C
+      (p := Jpoly n) (by rw [hroots, Finset.card_val, hcard, hJn])).symm
   have hRJ : Rpoly n n = Jpoly n := by
-    have h1U : (1:ℝ) ∉ U := fun h => by linarith [(hU 1 h).2.1]
-    have := eq_zero_of_natDegree_lt_card_of_eval_eq_zero' (Rpoly n n - Jpoly n) (insert 1 U)
-      (by
-        intro v hv
-        rcases Finset.mem_insert.1 hv with rfl | hv
-        · simp [Rpoly_eval_one, Jpoly_eval_one]
-        · simp [(hU v hv).2.2.1, (hU v hv).2.2.2])
-      (by
-        rw [Finset.card_insert_of_notMem h1U, hcard]
-        exact lt_of_le_of_lt
-          ((natDegree_sub_le _ _).trans (max_le (Rpoly_natDegree n n) (Jpoly_natDegree n)))
-          (by lia))
-    exact sub_eq_zero.1 this
-  have hJn : (Jpoly n).natDegree = n := by
-    rw [← hcardr, hroots]
-    simp [hcard]
-  have hlcR : lc = (Rpoly n n).coeff n := by rw [hlc, ← hRJ, leadingCoeff, hRJ, hJn]
-  -- values at the nodes
+    refine eq_of_natDegree_lt_card_of_eval_eq' _ _ (insert 1 U) ?_ ?_
+    · intro v hv
+      rcases Finset.mem_insert.mp hv with rfl | hv
+      · rw [Rpoly_eval_one, Jpoly_eval_one]
+      · rw [(hU v hv).2.2.1, (hU v hv).2.2.2]
+    · have h1U : (1 : ℝ) ∉ U := fun h => (lt_irrefl _) (hU 1 h).2.1
+      rw [Finset.card_insert_of_notMem h1U, hcard]
+      exact Nat.lt_succ_of_le (max_le (Rpoly_natDegree n n) hJn.le)
+  have hlcR : lc = (Rpoly n n).coeff n := by rw [hRJ, hlc, leadingCoeff, hJn]
   have hval : ∀ v ∈ U, (Rpoly n k).eval v ^ 2 / v ^ k =
       (c / lc) * ((Rpoly n k * Qpoly n k).eval v / ∏ w ∈ U.erase v, (v - w)) := by
     intro v hv
     obtain ⟨hv0, -, -, hvR⟩ := hU v hv
     obtain ⟨hY0, hR⟩ := Rpoly_eq_Y_ratio n hn v hv0.ne' hvR
-    have hd := hJd v hv
-    rw [Jpoly_derivative, eval_mul, eval_C] at hd
     have hprod : ∏ w ∈ U.erase v, (v - w) = c * (Ypoly n 0).eval v / lc := by
-      rw [eq_div_iff hlc0, mul_comm]; exact hd.symm
+      have hd := congrArg (eval v) (Jpoly_derivative n)
+      have h := Lagrange.eval_nodal_derivative_eval_node_eq (s := U) (v := id) hv
+      simp only [id] at h
+      rw [hfac, derivative_C_mul, eval_mul, eval_C, h, Lagrange.eval_nodal, eval_mul,
+        eval_C] at hd
+      rw [eq_div_iff hlc0, mul_comm]
+      exact hd
     rw [hprod, eval_mul, hR k hkn.le]
-    unfold Ypoly
-    simp only [eval_mul, eval_pow, eval_X]
-    unfold Ypoly at hY0
-    simp only [pow_zero, one_mul] at hY0 ⊢
+    simp only [Ypoly, pow_zero, one_mul, eval_mul, eval_pow, eval_X] at hY0 ⊢
     field_simp [hv0.ne', hY0]
-  -- the Lagrange identity
   have hdeg : (Rpoly n k * Qpoly n k).degree < U.card := by
     rw [hcard]
-    refine (degree_le_natDegree).trans_lt ?_
-    have := natDegree_mul_le (p := Rpoly n k) (q := Qpoly n k)
-    have := Rpoly_natDegree n k
-    have := Qpoly_natDegree n k
+    refine degree_le_natDegree.trans_lt ?_
+    have hle := natDegree_mul_le.trans (Nat.add_le_add (Rpoly_natDegree n k) (Qpoly_natDegree n k))
     exact_mod_cast (show (Rpoly n k * Qpoly n k).natDegree < n by lia)
   have hlag := Lagrange.coeff_eq_sum (v := id) (Set.injOn_id _) hdeg
   simp only [id] at hlag
   rw [hcard, show n - 1 = k + (n - 1 - k) by lia,
     coeff_mul_add_eq_of_natDegree_le (Rpoly_natDegree n k) (Qpoly_natDegree n k),
     Qpoly_coeff_top n k hkn, key_lc n k hk1 (by lia)] at hlag
-  have hsum : ∑ v ∈ U, (Rpoly n k).eval v ^ 2 / v ^ k =
-      c * (((n:ℝ) - k + 1) * ((n:ℝ) - k) / (2 * (n:ℝ) - k + 3)) := by
-    rw [Finset.sum_congr rfl hval, ← Finset.mul_sum, ← hlag, ← hlcR]
-    field_simp
-  have hterm : (Rpoly n k).eval u ^ 2 / u ^ k ≤ ∑ v ∈ U, (Rpoly n k).eval v ^ 2 / v ^ k :=
-    Finset.single_le_sum (f := fun v => (Rpoly n k).eval v ^ 2 / v ^ k)
-      (fun v hv => div_nonneg (sq_nonneg _) (pow_nonneg (hU v hv).1.le _)) hu
-  rw [hsum] at hterm
-  have hu0 : 0 < u ^ k := pow_pos (hU u hu).1 k
-  rwa [div_le_iff₀ hu0] at hterm
+  rw [← div_le_iff₀ (pow_pos (hU u hu).1 k)]
+  refine (Finset.single_le_sum (f := fun v => (Rpoly n k).eval v ^ 2 / v ^ k)
+    (fun v hv => div_nonneg (sq_nonneg _) (pow_nonneg (hU v hv).1.le _)) hu).trans_eq ?_
+  rw [Finset.sum_congr rfl hval, ← Finset.mul_sum, ← hlag, ← hlcR]
+  field_simp
 
 end GaussBound
 

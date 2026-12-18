@@ -47,7 +47,7 @@ private lemma roots_erase_interlacing_gap {f : ℝ[X]} {s a b : ℝ}
     strict interlacing roots of `f + g` without assuming `f` and `g` are
     coprime. This is the more human-style hypothesis actually used in the
     interval argument. -/
-private lemma wagner1_roots_exist_of_no_common_right (f g : ℝ[X])
+private theorem wagner1_roots_exist_of_no_common_right (f g : ℝ[X])
     (hf_ne : f ≠ 0) (hf_splits : f.Splits) (hg_ne : g ≠ 0) (hg_splits : g.Splits)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (consumed_f consumed_g : Multiset ℝ) :
@@ -63,82 +63,52 @@ private lemma wagner1_roots_exist_of_no_common_right (f g : ℝ[X])
     (∀ r ∈ rs, ¬ (f + g).IsRoot r) →
     ∃ us : List ℝ, us.length = ss_f.length ∧ ListInterlaces us rs ∧
       (∀ u ∈ us, (f + g).IsRoot u) ∧ us.Pairwise (· < ·)
-  | [], [], [_], _, _, _, _, _, _, _, _, _ => by
-      grind
-  | sf :: rest_f, sg :: rest_g, a :: b :: rest_rs,
-    hlen_f, hlen_g, hint_f, hint_g, hss_f_eq, hss_g_eq,
-    hcons_f, hcons_g, hno_rs => by
-      obtain ⟨hasf, hsfb, hint_f_tail⟩ := hint_f
-      obtain ⟨hasg, hsgb, hint_g_tail⟩ := hint_g
-      have hab : a ≤ b := le_trans hasf hsfb
-      have hf_roots_erase : f.roots.erase sf = ↑rest_f + consumed_f := by
-        rw [← hss_f_eq, ← Multiset.cons_coe,
-          Multiset.erase_add_left_pos _ (by simp), Multiset.erase_cons_head]
-      have hg_roots_erase : g.roots.erase sg = ↑rest_g + consumed_g := by
-        rw [← hss_g_eq, ← Multiset.cons_coe,
-          Multiset.erase_add_left_pos _ (by simp), Multiset.erase_cons_head]
-      have hcons_f_le : ∀ r ∈ consumed_f, r ≤ a := hcons_f
-      have hcons_g_le : ∀ r ∈ consumed_g, r ≤ a := hcons_g
-      have hsf_root : f.IsRoot sf := by
-        rw [← mem_roots hf_ne, ← hss_f_eq]
-        simp
-      have hsg_root : g.IsRoot sg := by
-        rw [← mem_roots hg_ne, ← hss_g_eq]
-        simp
-      have hlen_f' : rest_f.length + 1 = (b :: rest_rs).length := by grind
-      have hlen_g' : rest_g.length + 1 = (b :: rest_rs).length := by grind
-      have hss_f_eq' : (↑rest_f : Multiset ℝ) + (sf ::ₘ consumed_f) = f.roots := by
-        simpa only [← Multiset.cons_coe, Multiset.cons_add, Multiset.add_cons] using hss_f_eq
-      have hss_g_eq' : (↑rest_g : Multiset ℝ) + (sg ::ₘ consumed_g) = g.roots := by
-        simpa only [← Multiset.cons_coe, Multiset.cons_add, Multiset.add_cons] using hss_g_eq
-      have hcons_f' : ∀ r ∈ (sf ::ₘ consumed_f), r ≤ b := by grind
-      have hcons_g' : ∀ r ∈ (sg ::ₘ consumed_g), r ≤ b := by grind
-      rcases eq_or_lt_of_le hab with hab_eq | hab_lt
-      · have hsf_eq : sf = a := le_antisymm (hab_eq.symm ▸ hsfb) hasf
-        have hsg_eq : sg = a := le_antisymm (hab_eq.symm ▸ hsgb) hasg
-        simp_all
-      · obtain ⟨hf_dichotomy, hf_count⟩ :=
-          roots_erase_interlacing_gap hf_roots_erase hint_f_tail hcons_f_le hab_lt
-        obtain ⟨hg_dichotomy, hg_count⟩ :=
-          roots_erase_interlacing_gap hg_roots_erase hint_g_tail hcons_g_le hab_lt
-        have hcount_eq :
-            (g.roots.erase sg).countP (b ≤ ·) = (f.roots.erase sf).countP (b ≤ ·) := by
-          rw [hf_count, hg_count]
-          grind
-        obtain ⟨u, hau, hub, hu_root⟩ :
-            ∃ u, a ≤ u ∧ u ≤ b ∧ (f + g).IsRoot u := by
-          rcases le_total sf sg with hsfsg | hsgf
-          · obtain ⟨u, huf, hug, hu⟩ := sum_has_root_between hsfsg hsf_root hsg_root
-              (opposite_sign_at_interlacing_roots hf_ne hf_splits hg_ne hg_splits hf_pos hg_pos
-                hasf hsfb hasg hsgb hsf_root hsg_root hf_dichotomy hg_dichotomy hcount_eq)
-            exact ⟨u, hasf.trans huf, hug.trans hsgb, hu⟩
-          · obtain ⟨u, hug, huf, hu⟩ := sum_has_root_between hsgf hsg_root hsf_root
-              (opposite_sign_at_interlacing_roots hg_ne hg_splits hf_ne hf_splits hg_pos hf_pos
-                hasg hsgb hasf hsfb hsg_root hsf_root hg_dichotomy hf_dichotomy hcount_eq.symm)
-            exact ⟨u, hasg.trans hug, huf.trans hsfb, by rwa [add_comm] at hu⟩
-        obtain ⟨us, hus_len, hus_int, hus_root, hus_pw⟩ :=
-          wagner1_roots_exist_of_no_common_right f g hf_ne hf_splits hg_ne hg_splits hf_pos hg_pos
-            (sf ::ₘ consumed_f) (sg ::ₘ consumed_g)
-            rest_f rest_g (b :: rest_rs) hlen_f' hlen_g' hint_f_tail hint_g_tail
-            hss_f_eq' hss_g_eq' hcons_f' hcons_g'
-            (List.forall_mem_of_forall_mem_cons hno_rs)
-        have hu_lt_b : u < b := by grind
-        exact ⟨u :: us, by simp [hus_len], ⟨hau, hub, hus_int⟩,
-          fun v hv => (List.mem_cons.mp hv).elim (fun h => h ▸ hu_root) (hus_root v),
-          List.pairwise_cons.mpr ⟨fun w hw =>
-            lt_of_lt_of_le hu_lt_b (listInterlaces_all_ge us rest_rs b hus_int w hw), hus_pw⟩⟩
-  | [], [], [], hlen_f, _, _, _, _, _, _, _, _ => by
-      lia
-  | [], [], _ :: _ :: _, hlen_f, _, _, _, _, _, _, _, _ => by
-      grind
-  | [], _ :: _, _, hlen_f, hlen_g, _, _, _, _, _, _, _ => by
-      grind
-  | _ :: _, [], _, hlen_f, hlen_g, _, _, _, _, _, _, _ => by
-      grind
-  | _ :: _, _ :: _, [], hlen_f, _, _, _, _, _, _, _, _ => by
-      grind
-  | _ :: _, _ :: _, [_], hlen_f, _, _, _, _, _, _, _, _ => by
-      grind
+  | [], [], [_], _, _, _, _, _, _, _, _, _ => by grind
+  | s :: fs, t :: gs, a :: b :: rs, hlenF, hlenG, hintF, hintG, hF, hG, hcF, hcG, hno => by
+    obtain ⟨has, hsb, hfs⟩ := hintF
+    obtain ⟨hat, htb, hgs⟩ := hintG
+    change ∀ r ∈ consumed_f, r ≤ a at hcF
+    change ∀ r ∈ consumed_g, r ≤ a at hcG
+    simp only [← Multiset.cons_coe, Multiset.cons_add] at hF hG
+    have hs : f.IsRoot s := (mem_roots hf_ne).mp (by rw [← hF]; simp)
+    have ht : g.IsRoot t := (mem_roots hg_ne).mp (by rw [← hG]; simp)
+    have hab : a < b := by
+      refine (has.trans hsb).lt_of_ne fun e => hno a (by simp) ?_
+      have hs' : s = a := by grind
+      have ht' : t = a := by grind
+      subst s t
+      simp [IsRoot, hs.eq_zero, ht.eq_zero]
+    obtain ⟨hdF, hnF⟩ := roots_erase_interlacing_gap (f := f) (s := s)
+      (by rw [← hF, Multiset.erase_cons_head]) hfs hcF hab
+    obtain ⟨hdG, hnG⟩ := roots_erase_interlacing_gap (f := g) (s := t)
+      (by rw [← hG, Multiset.erase_cons_head]) hgs hcG hab
+    have hsign := opposite_sign_at_interlacing_roots hf_ne hf_splits hg_ne hg_splits
+      hf_pos hg_pos has hsb hat htb hs ht hdF hdG (by rw [hnG, hnF]; grind)
+    obtain ⟨u, hau, hub, hu⟩ : ∃ u, a ≤ u ∧ u ≤ b ∧ (f + g).IsRoot u := by
+      rcases le_total s t with h | h
+      · obtain ⟨u, hsu, hut, hu⟩ := sum_has_root_between h hs ht hsign
+        exact ⟨u, has.trans hsu, hut.trans htb, hu⟩
+      · rw [mul_comm] at hsign
+        obtain ⟨u, htu, hus, hu⟩ := sum_has_root_between h ht hs hsign
+        exact ⟨u, hat.trans htu, hus.trans hsb, by rwa [add_comm] at hu⟩
+    obtain ⟨us, hlen, hint, hroot, hpw⟩ :=
+      wagner1_roots_exist_of_no_common_right f g hf_ne hf_splits hg_ne hg_splits hf_pos hg_pos
+        (s ::ₘ consumed_f) (t ::ₘ consumed_g) fs gs (b :: rs) (by grind) (by grind) hfs hgs
+        (by rwa [Multiset.add_cons]) (by rwa [Multiset.add_cons])
+        (by change ∀ r ∈ s ::ₘ consumed_f, r ≤ b; grind)
+        (by change ∀ r ∈ t ::ₘ consumed_g, r ≤ b; grind)
+        (List.forall_mem_of_forall_mem_cons hno)
+    have hlt : u < b := by grind
+    exact ⟨u :: us, by simp [hlen], ⟨hau, hub, hint⟩,
+      fun v hv => (List.mem_cons.mp hv).elim (fun h => h ▸ hu) (hroot v),
+      List.pairwise_cons.mpr ⟨fun w hw =>
+        hlt.trans_le (listInterlaces_all_ge us rs b hint w hw), hpw⟩⟩
+  | [], [], [], _, _, _, _, _, _, _, _, _ => by grind
+  | [], [], _ :: _ :: _, _, _, _, _, _, _, _, _, _ => by grind
+  | [], _ :: _, _, _, _, _, _, _, _, _, _, _ => by grind
+  | _ :: _, [], _, _, _, _, _, _, _, _, _, _ => by grind
+  | _ :: _, _ :: _, [], _, _, _, _, _, _, _, _, _ => by grind
+  | _ :: _, _ :: _, [_], _, _, _, _, _, _, _, _, _ => by grind
 
 /-- If `bigger` has a root `p` below all roots of `smaller`, and `smaller + bigger`
     and `smaller + bigger` has degree one more than `smaller`, then
