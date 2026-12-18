@@ -179,85 +179,52 @@ theorem pos_on_Icc_iff_exists_bernsteinCoeff_pos (p : ℝ[X]) :
       ∃ n : ℕ, p.natDegree ≤ n ∧ ∀ i ≤ n, 0 < p.bernsteinCoeff n i := by
   constructor
   · intro hp
-    obtain ⟨x0, hx0, hmin⟩ := isCompact_Icc.exists_isMinOn
+    obtain ⟨x, hx, hmin⟩ := isCompact_Icc.exists_isMinOn
       (Set.nonempty_Icc.2 zero_le_one) p.continuous.continuousOn
-    have hm : 0 < p.eval x0 := hp x0 hx0
-    set m := p.eval x0
+    have hm := hp x hx
     set d := p.natDegree
-    set B := ∑ k ∈ range (d + 1), |p.coeff k| * (k : ℝ) ^ 2 with hBdef
-    have hB : 0 ≤ B := sum_nonneg fun _ _ => by positivity
-    obtain ⟨N, hN⟩ := exists_nat_gt (B / m)
-    refine ⟨d + 1 + N, by lia, ?_⟩
-    intro i hi
-    set n := d + 1 + N with hndef
+    set B := ∑ k ∈ range (d + 1), |p.coeff k| * (k : ℝ) ^ 2 with hB
+    obtain ⟨N, hN⟩ := exists_nat_gt (B / p.eval x)
+    set n := d + 1 + N
     have hn : 0 < n := by lia
-    have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
-    have hBn : B / n < m := by
-      rw [div_lt_iff₀ hnpos]
-      rw [div_lt_iff₀ hm] at hN
-      have : (N : ℝ) ≤ n := by exact_mod_cast (by lia : N ≤ n)
-      nlinarith
-    have h1 : p.bernsteinCoeff n i =
-        ∑ k ∈ range (n + 1),
-          p.coeff k * ((i.choose k : ℝ) / (n.choose k : ℝ)) := by
-      apply sum_subset
-      · intro k hk
-        simp only [mem_range] at hk ⊢
-        lia
+    have hn' : (0 : ℝ) < n := by positivity
+    have hBn : B / n < p.eval x := by
+      rw [div_lt_iff₀ hn', mul_comm, ← div_lt_iff₀ hm]
+      exact hN.trans_le (by exact_mod_cast (show N ≤ n by lia))
+    refine ⟨n, by lia, fun i hi => ?_⟩
+    have ht : (i : ℝ) / n ∈ Set.Icc (0 : ℝ) 1 :=
+      ⟨by positivity, (div_le_one hn').2 (by exact_mod_cast hi)⟩
+    have heq : p.bernsteinCoeff n i = ∑ k ∈ range (d + 1),
+        p.coeff k * ((i.choose k : ℝ) / n.choose k) := by
+      unfold bernsteinCoeff
+      refine sum_congr_of_eq_on_inter ?_ ?_ (fun _ _ _ => rfl)
       · intro k _ hk
         simp only [mem_range] at hk
-        rw [Nat.choose_eq_zero_of_lt (by lia)]
-        simp
-    have h2 : ∑ k ∈ range (d + 1),
-        p.coeff k * ((i.choose k : ℝ) / (n.choose k : ℝ)) =
-        ∑ k ∈ range (n + 1),
-          p.coeff k * ((i.choose k : ℝ) / (n.choose k : ℝ)) := by
-      apply sum_subset
-      · intro k hk
-        simp only [mem_range] at hk ⊢
-        lia
+        simp [coeff_eq_zero_of_natDegree_lt (show p.natDegree < k by lia)]
       · intro k _ hk
         simp only [mem_range] at hk
-        rw [coeff_eq_zero_of_natDegree_lt (by lia)]
-        simp
-    have ht : ((i : ℝ) / n) ∈ Set.Icc (0 : ℝ) 1 := by
-      refine ⟨by positivity, ?_⟩
-      rw [div_le_one hnpos]
-      exact_mod_cast hi
-    have hev : m ≤ p.eval ((i : ℝ) / n) := hmin ht
-    rw [eval_eq_sum_range] at hev
-    rw [h1, ← h2]
-    have hdiff : |∑ k ∈ range (d + 1),
-        p.coeff k * ((i.choose k : ℝ) / (n.choose k : ℝ)) -
-        ∑ k ∈ range (d + 1), p.coeff k * ((i : ℝ) / n) ^ k| ≤ B / n := by
-      rw [← sum_sub_distrib, hBdef, sum_div]
+        simp [Nat.choose_eq_zero_of_lt (show i < k by lia)]
+    have hdiff : |p.bernsteinCoeff n i - p.eval ((i : ℝ) / n)| ≤ B / n := by
+      rw [heq, eval_eq_sum_range, ← sum_sub_distrib, hB, sum_div]
       refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum ?_)
       intro k hk
       rw [mem_range] at hk
       rw [← mul_sub, abs_mul, mul_div_assoc]
       exact mul_le_mul_of_nonneg_left
         (choose_ratio_bound n i k hn hi (by lia)).1 (abs_nonneg _)
-    have := (abs_le.1 hdiff).1
-    linarith
-  · rintro ⟨n, hn, hpos⟩ x hx
+    linarith [(abs_le.1 hdiff).1, show p.eval x ≤ p.eval ((i : ℝ) / n) from hmin ht]
+  · rintro ⟨n, hn, hpos⟩ x ⟨hx, hx'⟩
     rw [bernstein_eval_identity p n hn x]
-    have hb : ∀ i ∈ range (n + 1),
-        0 ≤ (n.choose i : ℝ) * x ^ i * (1 - x) ^ (n - i) := by
-      intro i _
-      have : 0 ≤ 1 - x := by linarith [hx.2]
-      have : 0 ≤ x := hx.1
-      positivity
-    have hsum : ∑ i ∈ range (n + 1),
-        (n.choose i : ℝ) * x ^ i * (1 - x) ^ (n - i) = 1 := by
-      have h := congrArg (eval x) (bernsteinPolynomial.sum ℝ n)
-      simpa [bernsteinPolynomial, eval_finsetSum] using h
-    obtain ⟨j, hj, hjpos⟩ := exists_lt_of_sum_lt
-      (s := range (n + 1)) (f := fun _ => (0 : ℝ))
-      (g := fun i => (n.choose i : ℝ) * x ^ i * (1 - x) ^ (n - i))
-      (by simp [hsum])
+    have hsub := sub_nonneg.mpr hx'
     apply sum_pos'
-    · exact fun i hi => mul_nonneg (hpos i (by simpa [Nat.lt_succ_iff] using hi)).le (hb i hi)
-    · exact ⟨j, hj, mul_pos (hpos j (by simpa [Nat.lt_succ_iff] using hj)) hjpos⟩
+    · intro i hi
+      have := hpos i (Nat.le_of_lt_succ (mem_range.mp hi))
+      positivity
+    · rcases hx.eq_or_lt with h | h
+      · subst x
+        exact ⟨0, by simp, by simpa using hpos 0 (Nat.zero_le n)⟩
+      · refine ⟨n, by simp, ?_⟩
+        simpa using mul_pos (hpos n le_rfl) (pow_pos h n)
 
 end Polynomial
 

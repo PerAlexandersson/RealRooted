@@ -396,81 +396,38 @@ theorem consecutive_signedTriangleFamily_strictInterl
           ((m - 1 : ℕ) + d + ε + 3)) *
         signedTriangleFamily ((ε : ℝ) + 1 / 2)
           (jPolynomial m ε) d d) := by
-  let a : ℝ := ε + 1 / 2 + d
-  let b : ℝ := ε + 1 / 2 + d + 2
-  let eigenvalue : ℝ :=
-    (((m - 1 : ℕ) : ℝ) - d) * ((m - 1 : ℕ) + d + ε + 3)
-  let H := signedTriangleFamily ((ε : ℝ) + 1 / 2)
-    (jPolynomial m ε) (d + 1) d
-  let A := signedTriangleFamily ((ε : ℝ) + 1 / 2)
-    (jPolynomial m ε) d d
-  let B := signedTriangleFamily ((ε : ℝ) + 1 / 2)
-    (jPolynomial m ε) (d + 1) (d + 1)
-  let signH : ℝ := (-1 : ℝ) ^ (m - 2)
-  let signAB : ℝ := (-1 : ℝ) ^ (m - 1)
-  let Hpos : ℝ[X] := C signH * H
-  let Apos : ℝ[X] := C signAB * (C eigenvalue * A)
-  let Bpos : ℝ[X] := C signAB * B
-  have hmPos : 0 < m := by lia
-  have hdRow : d ≤ m - 1 := by lia
-  have hdNext : d + 1 ≤ m - 1 := by lia
-  have hHData : IntervalRootData H (m - 2) := by
-    simpa only [H] using upperOffDiagonal_intervalRootData m ε d hm hd
-  have hAData : IntervalRootData A (m - 1) := by
-    simpa only [A] using signedTriangleFamily_self_intervalRootData m ε d hmPos hdRow
-  have hBData : IntervalRootData B (m - 1) := by
-    simpa only [B] using signedTriangleFamily_self_intervalRootData m ε (d + 1) hmPos hdNext
-  have hHEval : 0 < H.eval 0 :=
-    signedTriangleFamily_eval_zero_pos m ε (d + 1) d hmPos hdNext
-  have hAEval : 0 < A.eval 0 :=
-    signedTriangleFamily_eval_zero_pos m ε d d hmPos hdRow
-  have hBEval : 0 < B.eval 0 :=
-    signedTriangleFamily_eval_zero_pos m ε (d + 1) (d + 1) hmPos hdNext
-  have heigenvalue : 0 < eigenvalue := by
-    simpa only [eigenvalue] using diagonalEigenvalue_pos m ε d hm hd
-  have hsignH : signH ≠ 0 := pow_ne_zero (m - 2) (by norm_num)
-  have hsignAB : signAB ≠ 0 := pow_ne_zero (m - 1) (by norm_num)
-  have hsignRelation : signAB = -signH := by
-    dsimp only [signAB, signH]
-    rw [show m - 1 = (m - 2) + 1 by lia, pow_succ]
-    ring
-  have hHposData : IntervalRootData Hpos (m - 2) := hHData.C_mul hsignH
-  have hBposData : IntervalRootData Bpos (m - 1) := hBData.C_mul hsignAB
-  have hAposData : IntervalRootData Apos (m - 1) :=
-    (hAData.C_mul heigenvalue.ne').C_mul hsignAB
-  have hHLeading : HasPosLeadingCoeff Hpos :=
-    hHData.hasPosLeadingCoeff_negOnePow_mul hHEval
-  have hBLeading : HasPosLeadingCoeff Bpos :=
-    hBData.hasPosLeadingCoeff_negOnePow_mul hBEval
-  have hALeading : HasPosLeadingCoeff Apos := by
-    apply (hAData.C_mul heigenvalue.ne').hasPosLeadingCoeff_negOnePow_mul
-    simp only [eval_mul, eval_C]
-    exact mul_pos heigenvalue hAEval
-  have hhorizontal : B = insertionOperator a b H := by
-    simpa only [B, H, a, b] using signedTriangleFamily_succ_eq_insertionOperator m ε d
-  have hHBStrictInterl : StrictInterl Hpos Bpos :=
-    strictInterl_C_mul_insertionOperator hHData hHEval a b (by
-      dsimp only [b]
-      positivity) hsignH hsignRelation hhorizontal
-  have hnoCommon : ∀ r, Bpos.IsRoot r → ¬Hpos.IsRoot r :=
-    noCommonRoot_C_mul_insertionOperator hHData a b hsignH hsignRelation hhorizontal
-  have hcombination :
-      Apos = 1 * Bpos + (-(C (3 / 2 : ℝ) * (1 - X))) * Hpos := by
-    have hscaled := congrArg (C signAB * ·)
-      (signedTriangleFamily_diagonal_relation m ε d)
-    dsimp only [Apos, Bpos, Hpos, A, B, H, eigenvalue]
-    rw [hsignRelation] at hscaled ⊢
-    simp only [map_neg, map_mul] at hscaled ⊢
-    linear_combination hscaled
-  have hstrictInterlPos := strictInterl_of_threeHalves_relation
-    hHposData hAposData hBposData (by lia) hHLeading hBLeading hALeading
-    hHBStrictInterl hnoCommon hcombination
-  have hleft := StrictInterl.C_mul_left hstrictInterlPos (inv_ne_zero hsignAB)
-  rw [← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ hsignAB,
-    C_1, one_mul] at hleft
-  simpa only [Apos, B, eigenvalue, ← mul_assoc, ← Polynomial.C_mul,
-    inv_mul_cancel₀ hsignAB, C_1, one_mul] using
-    StrictInterl.C_mul_right hleft (inv_ne_zero hsignAB)
+  let s := (-1 : ℝ) ^ (m - 2)
+  let t := (-1 : ℝ) ^ (m - 1)
+  have hs : s ≠ 0 := pow_ne_zero _ (by norm_num)
+  have ht : t ≠ 0 := pow_ne_zero _ (by norm_num)
+  have hts : t = -s := by
+    unfold t s
+    rw [show m - 1 = m - 2 + 1 by lia, pow_succ, mul_neg_one]
+  have hm' : 0 < m := by lia
+  have hd' : d + 1 ≤ m - 1 := by lia
+  have hH := upperOffDiagonal_intervalRootData m ε d hm hd
+  have hB := signedTriangleFamily_self_intervalRootData m ε (d + 1) hm' hd'
+  have he := diagonalEigenvalue_pos m ε d hm hd
+  have hA := (signedTriangleFamily_self_intervalRootData m ε d hm' (by lia)).C_mul he.ne'
+  have hH0 := signedTriangleFamily_eval_zero_pos m ε (d + 1) d hm' hd'
+  have hB0 := signedTriangleFamily_eval_zero_pos m ε (d + 1) (d + 1) hm' hd'
+  have hhorizontal := signedTriangleFamily_succ_eq_insertionOperator m ε d
+  have hinter := strictInterl_of_threeHalves_relation (hH.C_mul hs) (hA.C_mul ht)
+    (hB.C_mul ht) (by lia) (hH.hasPosLeadingCoeff_negOnePow_mul hH0)
+    (hB.hasPosLeadingCoeff_negOnePow_mul hB0)
+    (hA.hasPosLeadingCoeff_negOnePow_mul (by
+      rw [eval_mul, eval_C]
+      exact mul_pos he (signedTriangleFamily_eval_zero_pos m ε d d hm' (by lia))))
+    (strictInterl_C_mul_insertionOperator hH hH0 _ _ (by positivity) hs hts hhorizontal)
+    (noCommonRoot_C_mul_insertionOperator hH _ _ hs hts hhorizontal) (by
+      have hscaled := congrArg (C t * ·) (signedTriangleFamily_diagonal_relation m ε d)
+      rw [hts] at hscaled ⊢
+      simp only [map_neg, map_mul] at hscaled ⊢
+      linear_combination hscaled)
+  have hleft := hinter.C_mul_left (inv_ne_zero ht)
+  rw [← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ ht, C_1, one_mul] at hleft
+  simpa only [← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ ht, C_1, one_mul] using
+    hleft.C_mul_right (inv_ne_zero ht)
 
 /-- The consecutive signed-diagonal comparison is strict: adjacent
 diagonals have no common root. -/
