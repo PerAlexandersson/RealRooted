@@ -293,105 +293,13 @@ private theorem skewSchurPoly_int_eq_det_hsymmInt_of_le (e : ℕ) {inner outer :
     congr 1
     ext i j : 1
     simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, Matrix.mul_apply, A, B]
-    have ha : ((outer.rowLen i : ℤ) - (i : ℕ)) + s < K := by
-      have hrow : outer.rowLen i ≤ outer.rowLen 0 := outer.rowLen_anti 0 i (Nat.zero_le _)
-      have hi := i.isLt
+    refine rename_finSumFinEquiv_symm_hsymmInt_eq_sum_fin (R := ℤ) d e K
+      ((outer.rowLen i : ℤ) - (i : ℕ)) (j : ℕ) s ?_ ?_
+    · have hrow := outer.rowLen_anti 0 i (Nat.zero_le _)
       lia
-    have hb : 0 ≤ s - (j : ℕ) := by
-      have hj := j.isLt
-      lia
-    exact rename_finSumFinEquiv_symm_hsymmInt_eq_sum_fin (R := ℤ) d e K
-      ((outer.rowLen i : ℤ) - (i : ℕ)) (j : ℕ) s ha hb
-  have hcb : (A * B).det =
-      ∑ f : Fin r ↪o Fin K,
-        rename Sum.inl (diagramSchurPoly d ℤ (orderEmbToDiagram f)) *
-          rename Sum.inr
-            (Matrix.of fun i j : Fin r ↦
-              hsymmInt (Fin e) ℤ
-                ((outer.rowLen i : ℤ) - (i : ℕ) -
-                  (((orderEmbToDiagram f).rowLen j : ℤ) - (j : ℕ)))).det := by
-    rw [Matrix.det_mul_eq_sum_fin_orderEmb A B]
-    refine sum_congr rfl fun f _ ↦ ?_
-    have hsign_sq :
-        ((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) *
-          ((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) = 1 :=
-      perm_sign_cast_mul_self (Fin.revPerm (n := r))
-    have hA_perm : (A.submatrix id f).det =
-        ((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) *
-          rename Sum.inr
-            (Matrix.of fun i j : Fin r ↦
-              hsymmInt (Fin e) ℤ
-                ((outer.rowLen i : ℤ) - (i : ℕ) -
-                  (((orderEmbToDiagram f).rowLen j : ℤ) - (j : ℕ)))).det := by
-      have hsub : (A.submatrix id f).submatrix id Fin.revPerm =
-          (rename (R := ℤ) Sum.inr).mapMatrix
-            (Matrix.of fun i j : Fin r ↦
-              hsymmInt (Fin e) ℤ
-                ((outer.rowLen i : ℤ) - (i : ℕ) -
-                  (((orderEmbToDiagram f).rowLen j : ℤ) - (j : ℕ)))) := by
-        ext i j : 1
-        simp only [Matrix.submatrix_apply, AlgHom.mapMatrix_apply, Matrix.map_apply,
-          Matrix.of_apply, id_eq, A, rowLen_orderEmbToDiagram]
-        congr 2
-        have hfg := orderEmb_val_ge f (Fin.revPerm j)
-        have hj := j.isLt
-        have hrev : (Fin.revPerm j : ℕ) = r - 1 - (j : ℕ) := by
-          simp only [Fin.revPerm_apply, Fin.val_rev]
-          lia
-        rw [Nat.cast_sub hfg, hrev]
-        lia
-      have hdet_sub := Matrix.det_permute' (Fin.revPerm (n := r)) (A.submatrix id f)
-      rw [hsub, ← AlgHom.map_det (rename Sum.inr)] at hdet_sub
-      calc
-        (A.submatrix id f).det
-            = 1 * (A.submatrix id f).det := (one_mul _).symm
-        _ = ((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) *
-              (((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) *
-                (A.submatrix id f).det) := by rw [← mul_assoc, hsign_sq]
-        _ = _ := by rw [← hdet_sub]
-    have hB_perm : (B.submatrix f id).det =
-        ((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) *
-          rename Sum.inl (diagramSchurPoly d ℤ (orderEmbToDiagram f)) := by
-      have hsub : (B.submatrix f id).submatrix Fin.revPerm id =
-          (rename (R := ℤ) Sum.inl).mapMatrix
-            (Matrix.of fun i j : Fin r ↦
-              hsymmInt (Fin d) ℤ
-                (((orderEmbToDiagram f).rowLen i : ℤ) - (i : ℕ) + (j : ℕ))) := by
-        ext i j : 1
-        simp only [Matrix.submatrix_apply, AlgHom.mapMatrix_apply, Matrix.map_apply,
-          Matrix.of_apply, id_eq, B, rowLen_orderEmbToDiagram]
-        congr 2
-        have hfg := orderEmb_val_ge f (Fin.revPerm i)
-        have hi := i.isLt
-        have hrev : (Fin.revPerm i : ℕ) = r - 1 - (i : ℕ) := by
-          simp only [Fin.revPerm_apply, Fin.val_rev]
-          lia
-        rw [Nat.cast_sub hfg, hrev]
-        lia
-      have hdet_sub := Matrix.det_permute (Fin.revPerm (n := r)) (B.submatrix f id)
-      rw [hsub, ← AlgHom.map_det (rename Sum.inl),
-        ← diagramSchurPoly_eq_det_hsymmInt d (orderEmbToDiagram f)
-          (colLen_zero_orderEmbToDiagram_le f)] at hdet_sub
-      calc
-        (B.submatrix f id).det
-            = 1 * (B.submatrix f id).det := (one_mul _).symm
-        _ = ((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) *
-              (((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) *
-                (B.submatrix f id).det) := by rw [← mul_assoc, hsign_sq]
-        _ = _ := by rw [← hdet_sub]
-    rw [hA_perm, hB_perm]
-    calc
-      (((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) * _) *
-          (((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) * _)
-        = ((((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ) *
-            ((Equiv.Perm.sign (Fin.revPerm (n := r)) : ℤ) : MvPolynomial (Fin d ⊕ Fin e) ℤ))) *
-            (rename Sum.inl (diagramSchurPoly d ℤ (orderEmbToDiagram f)) *
-              rename Sum.inr
-                (Matrix.of fun i j : Fin r ↦
-                  hsymmInt (Fin e) ℤ
-                    ((outer.rowLen i : ℤ) - (i : ℕ) -
-                      (((orderEmbToDiagram f).rowLen j : ℤ) - (j : ℕ)))).det) := by ring
-      _ = _ := by rw [hsign_sq, one_mul]
+    · lia
+  let D (ν : YoungDiagram) := Matrix.of fun i j : Fin r ↦
+    hsymmInt (Fin e) ℤ ((outer.rowLen i : ℤ) - (i : ℕ) - ((ν.rowLen j : ℤ) - (j : ℕ)))
   let S : Finset YoungDiagram := univ.image (orderEmbToDiagram (r := r) (K := K))
   have hsub : outer.subdiagrams ⊆ S := by
     intro ν hν
@@ -405,18 +313,36 @@ private theorem skewSchurPoly_int_eq_det_hsymmInt_of_le (e : ℕ) {inner outer :
     refine sum_subset hsub fun ν _ hnot ↦ ?_
     rw [skewSchurPoly_eq_zero_of_not_le (YoungDiagram.mem_subdiagrams.not.mp hnot), map_zero,
       mul_zero]
-  have hsum_det : rename finSumFinEquiv.symm (diagramSchurPoly (d + e) ℤ outer) =
-      ∑ ν ∈ S,
-        rename Sum.inl (diagramSchurPoly d ℤ ν) *
-          rename Sum.inr
-            (Matrix.of fun i j : Fin r ↦
-              hsymmInt (Fin e) ℤ
-                ((outer.rowLen i : ℤ) - (i : ℕ) - ((ν.rowLen j : ℤ) - (j : ℕ)))).det := by
-    rw [hdet_eq, hcb, Finset.sum_image (fun _ _ _ _ h ↦ orderEmbToDiagram_injective h)]
-  have hcard_le : inner.card ≤ d :=
+  have hcard : inner.card ≤ d :=
     (card_le_card (YoungDiagram.cells_subset_iff.mpr hle)).trans (le_max_left _ _)
-  exact eq_of_sum_rename_inl_diagramSchurPoly_mul_rename_inr_eq
-    (hsub (YoungDiagram.mem_subdiagrams.mpr hle)) hcard_le (hsum_skew.symm.trans hsum_det)
+  refine eq_of_sum_rename_inl_diagramSchurPoly_mul_rename_inr_eq
+    (f := fun ν => skewSchurPoly e ℤ ν outer) (g := fun ν => (D ν).det)
+    (hsub (YoungDiagram.mem_subdiagrams.mpr hle)) hcard ?_
+  rw [← hsum_skew, hdet_eq, Matrix.det_mul_eq_sum_fin_orderEmb,
+    Finset.sum_image (fun _ _ _ _ h ↦ orderEmbToDiagram_injective h)]
+  refine sum_congr rfl fun f _ ↦ ?_
+  have hrow (i : Fin r) :
+      ((orderEmbToDiagram f).rowLen i : ℤ) - (i : ℕ) = (f (Fin.revPerm i) : ℤ) - s := by
+    rw [rowLen_orderEmbToDiagram, Nat.cast_sub (orderEmb_val_ge f (Fin.revPerm i))]
+    simp only [Fin.revPerm_apply, Fin.val_rev]
+    lia
+  have hA : ((A.submatrix id f).submatrix id Fin.revPerm).det =
+      rename Sum.inr (D (orderEmbToDiagram f)).det := by
+    rw [AlgHom.map_det]
+    congr 1
+    ext i j : 1
+    simp only [Matrix.submatrix_apply, AlgHom.mapMatrix_apply, Matrix.map_apply,
+      Matrix.of_apply, id_eq, A, D, hrow]
+  have hB : ((B.submatrix f id).submatrix Fin.revPerm id).det =
+      rename Sum.inl (diagramSchurPoly d ℤ (orderEmbToDiagram f)) := by
+    rw [diagramSchurPoly_eq_det_hsymmInt d _ (colLen_zero_orderEmbToDiagram_le f),
+      AlgHom.map_det]
+    congr 1
+    ext i j : 1
+    simp only [Matrix.submatrix_apply, AlgHom.mapMatrix_apply, Matrix.map_apply,
+      Matrix.of_apply, id_eq, B, hrow]
+  rw [← hA, ← hB, Matrix.det_permute', Matrix.det_permute, mul_mul_mul_comm,
+    perm_sign_cast_mul_self, one_mul, mul_comm]
 
 theorem skewSchurPoly_eq_det_hsymmInt_of_le (N : ℕ) (R : Type*) [CommRing R]
     {inner outer : YoungDiagram} (hle : inner ≤ outer) {r : ℕ} (houter : outer.colLen 0 ≤ r) :

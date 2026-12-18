@@ -162,54 +162,33 @@ theorem generalComparison_sign_of_comparison_roots
   have hT0 := generalStep_eval_zero_pos κ a b u v q hκ ha hb hq
   have hsigns := generalStep_alternating_signs κ a b u v q m L A hAlen hLT hAsign hT0
   have hPts_lt := pairwise_lt_cons_append_zero hm hAlen hApair hAneg hLA
-  have hPts_ne : ∀ y ∈ L :: (A ++ [0]), (generalStep κ a b u v q).eval y ≠ 0 := by
-    intro y hy
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hy
-    intro h
-    simpa [h] using hsigns j hj
   have hdisj : ∀ s ∈ us, s ∉ L :: (A ++ [0]) := by
     intro s hs hmem
-    have hs' : s ∈ (generalStep κ a b u v q).roots := by
-      rw [← hus_eq]
-      exact Multiset.mem_coe.mpr hs
-    exact hPts_ne s hmem (isRoot_of_mem_roots hs')
+    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hmem
+    have hz : (generalStep κ a b u v q).eval (L :: (A ++ [0]))[j] = 0 :=
+      isRoot_of_mem_roots (by rw [← hus_eq]; exact Multiset.mem_coe.mpr hs)
+    simpa [hz] using hsigns j hj
+  rw [← hus_eq]
   intro x hx
-  have hxroot : (generalStep κ a b u v q).eval x = 0 := isRoot_of_mem_roots hx
-  rw [← hus_eq] at hx
-  have hxus : x ∈ us := Multiset.mem_coe.mp hx
+  have hxus := Multiset.mem_coe.mp hx
   obtain ⟨i, hi, hix⟩ := List.mem_iff_getElem.mp hxus
-  have hxPts : x ∉ L :: (A ++ [0]) := hdisj x hxus
-  have hxA : x ∉ A := fun h => hxPts (by simp [h])
-  have hxL : x ≠ L := fun h => hxPts (by simp [h])
-  have hLx : L ≤ x := listInterlaces_ge_head hint (hPts_lt.imp le_of_lt) x hxus
-  have hxle : x ≤ 0 := by
-    refine listInterlaces_left_le_of_right_le hint (c := 0) ?_ x hxus
-    intro r hr
-    rcases List.mem_cons.mp hr with rfl | hr
-    · have hy := List.getElem_mem (l := A) (show 0 < A.length by lia)
-      exact ((hLA _ hy).trans (hAneg _ hy)).le
-    · rcases List.mem_append.mp hr with hr | hr
-      · exact (hAneg r hr).le
-      · simp only [List.mem_singleton] at hr
-        exact hr.le
+  obtain ⟨hxL, hxA, hxne⟩ : x ≠ L ∧ x ∉ A ∧ x ≠ 0 := by
+    simpa using hdisj x hxus
+  have hLx := listInterlaces_ge_head hint (hPts_lt.imp le_of_lt) x hxus
   have hx0 : x < 0 := by
-    refine lt_of_le_of_ne hxle ?_
-    intro h
-    rw [h] at hxroot
-    linarith
-  have hcntT : (generalStep κ a b u v q).roots.countP (fun r => x < r) = m - i := by
-    rw [← hus_eq, Multiset.coe_countP, ← hix]
-    have := countP_lt_getElem_of_pairwise_lt hpair i hi
-    simpa [hlen] using this
-  have hcntPts := countP_lt_getElem_of_listInterlaces_strict hint hPts_lt hdisj
+    refine lt_of_le_of_ne ?_ hxne
+    simpa only [← List.cons_append, List.getLast_append_singleton] using
+      listInterlaces_all_le_getLast (List.cons_ne_nil _ _) (hPts_lt.imp le_of_lt) hint x hxus
+  have hcnt := countP_lt_getElem_of_listInterlaces_strict hint hPts_lt hdisj
     (by simp [hlen, hAlen]) i hi
   have hcntA : A.countP (fun r => decide (x < r)) = m - i := by
-    rw [hix] at hcntPts
-    simp only [List.countP_cons, List.countP_append, not_lt.mpr hLx, hx0, hlen] at hcntPts
-    simp only [List.countP_nil, decide_true, ite_true, decide_false, Bool.false_eq_true,
-      ite_false] at hcntPts
+    rw [hix] at hcnt
+    simp only [List.countP_cons, List.countP_append, not_lt.mpr hLx, hx0, hlen,
+      List.countP_nil, decide_true, ite_true, decide_false, Bool.false_eq_true, ite_false] at hcnt
     lia
-  rw [hcntT]
+  have hT := countP_lt_getElem_of_pairwise_lt hpair i hi
+  rw [hix, hlen, Nat.add_sub_cancel] at hT
+  rw [Multiset.coe_countP, hT]
   have hsing : ∀ c : ℝ, Multiset.countP (fun r => x < r) ({c} : Multiset ℝ) =
       if x < c then 1 else 0 := by
     intro c
@@ -221,9 +200,7 @@ theorem generalComparison_sign_of_comparison_roots
     simpa only [hGroots, hEL, Multiset.countP_add, Multiset.coe_countP, hcntA,
       hsing, not_lt.mpr hLx, ite_false, add_zero] using h
   · have h := eval_sign hGsp.neg (by simpa using neg_pos.mpr hlc) x (by
-      rw [roots_neg, hGroots, hEe]
-      simp only [Multiset.mem_add, Multiset.mem_coe, Multiset.mem_singleton, not_or]
-      exact ⟨hxA, (hx0.trans he).ne⟩)
+      simp [hGroots, hEe, hxA, (hx0.trans he).ne])
     simp only [roots_neg, hGroots, hEe, Multiset.countP_add, Multiset.coe_countP, hcntA,
       hsing, hx0.trans he, ite_true, eval_neg] at h
     rw [pow_succ] at h

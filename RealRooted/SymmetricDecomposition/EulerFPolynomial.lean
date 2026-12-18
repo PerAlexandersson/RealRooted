@@ -356,84 +356,31 @@ theorem exists_intervalEulerOperator_root_one
       let F := (C a - C (n : ℝ) * X) * p +
         X * (1 + X) * p.derivative
       F ≠ 0 ∧ F.IsRoot 1 := by
-  let c : ℝ := -((n : ℝ) + a) / (2 * a)
-  have hna : 0 < (n : ℝ) + a := by linarith
-  have hc : 0 < c := by
+  let c := ((n : ℝ) + a) / (n - a)
+  have hd : 0 < (n : ℝ) - a := by linarith
+  have hc : 0 < c := div_pos (by linarith) hd
+  have hc1 : c < 1 := (div_lt_one hd).mpr (by linarith)
+  have hrel : (a - n) * (1 + c) + 2 * n = 0 := by
     dsimp [c]
-    exact div_pos_of_neg_of_neg (neg_neg_of_pos hna) (by nlinarith)
-  let q : ℝ[X] := (X + C c) ^ n
-  have hqpf : IsPFPolynomial q := (isPFPolynomial_X_add_C hc.le).pow n
-  have hq0 : q ≠ 0 := pow_ne_zero n (Polynomial.X_add_C_ne_zero c)
-  have hqdeg : q.natDegree = n := by
-    dsimp [q]
-    rw [Polynomial.natDegree_pow, Polynomial.natDegree_X_add_C, mul_one]
-  let p := fPolynomial n q
-  have hpdeg : p.natDegree = n := by
-    exact fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero
-      hqdeg.le hqpf.hasNonnegCoeffs hq0
-  have hp0 : p ≠ 0 := by
-    intro hzero
-    rw [hzero] at hpdeg
-    simp at hpdeg
-    lia
-  have hps : p.Splits :=
-    splits_fPolynomial hqdeg.le (hqpf.ne_zero_and_splits hq0).2
-  have hppos : HasPosLeadingCoeff p :=
-    (hasNonnegCoeffs_fPolynomial hqpf.hasNonnegCoeffs).pos_leadingCoeff hp0
-  have hproots : ∀ r ∈ p.roots, r ∈ Icc (-1 : ℝ) 0 :=
-    BrandenLeite.roots_fPolynomial_mem_Icc
-      hqdeg.le hq0 (hqpf.ne_zero_and_splits hq0).2 hqpf.hasNonnegCoeffs
-  let s := theta q + C a * q
-  have hsdeg : s.natDegree ≤ n := natDegree_theta_add_C_mul_le hqdeg.le a
-  have hseval : s.eval (1 / 2 : ℝ) = 0 := by
-    have hrel : (n : ℝ) / 2 + a * (1 / 2 + c) = 0 := by
-      dsimp [c]
-      field_simp [ha_hi.ne]
-      ring
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
-    change (X * ((X + C c) ^ (m + 1)).derivative +
-      C a * (X + C c) ^ (m + 1)).eval (1 / 2) = 0
-    rw [derivative_pow]
-    simp only [derivative_add, derivative_X, derivative_C, add_zero,
-      eval_add, eval_mul, eval_X, eval_C, eval_pow]
-    rw [Nat.add_sub_cancel, pow_succ]
-    norm_num
-    calc
-      _ = (1 / 2 + c) ^ m *
-          (((m + 1 : ℕ) : ℝ) / 2 + a * (1 / 2 + c)) := by
-            push_cast
-            ring
-      _ = 0 := by rw [hrel, mul_zero]
-  have hs0 : s ≠ 0 := by
-    intro hzero
-    have hcoeff := congrArg (fun f : ℝ[X] => f.coeff n) hzero
-    have hqcoeff : q.coeff n = q.leadingCoeff := by rw [leadingCoeff, hqdeg]
-    have hqlead : q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hq0
-    have hqleadpos : 0 < q.leadingCoeff :=
-      hqpf.hasNonnegCoeffs.pos_leadingCoeff hq0
-    simp only [s, coeff_add, coeff_theta, coeff_C_mul, coeff_zero] at hcoeff
-    rw [hqcoeff] at hcoeff
-    apply hqlead
-    nlinarith
-  have hfp0 : fPolynomial n s ≠ 0 := by
-    intro hzero
-    have hmap := congrArg (Polynomial.cayleyTransform n) hzero
-    rw [fPolynomial_eq_bernsteinExpansion,
-      Polynomial.cayleyTransform_bernsteinExpansion hsdeg] at hmap
-    exact hs0 (by simpa [Polynomial.cayleyTransform] using hmap)
-  have hfproot : (fPolynomial n s).IsRoot 1 := by
-    rw [Polynomial.IsRoot.def,
-      eval_fPolynomial_eq_mul_eval_untransform hsdeg (by norm_num : (1 : ℝ) ≠ -1)]
-    norm_num [untransformRoot, hseval]
-  refine ⟨p, hps, hpdeg, hppos, hproots, ?_⟩
-  dsimp only
-  have hout :
-      (C a - C (n : ℝ) * X) * p + X * (1 + X) * p.derivative =
-        fPolynomial n s := by
-    dsimp [p]
-    simpa [s] using (fPolynomial_theta_add_C_mul hqdeg.le a).symm
-  rw [hout]
-  exact ⟨hfp0, hfproot⟩
+    field_simp
+    ring
+  refine ⟨(X + C c) ^ n, (Splits.X_add_C c).pow n, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [natDegree_pow, natDegree_X_add_C, mul_one]
+  · rw [HasPosLeadingCoeff, ((monic_X_add_C c).pow n).leadingCoeff]
+    exact one_pos
+  · intro r hr
+    have h := isRoot_of_mem_roots hr
+    rw [IsRoot.def, eval_pow, eval_add, eval_X, eval_C] at h
+    have := eq_zero_of_pow_eq_zero h
+    exact ⟨by linarith, by linarith⟩
+  · intro h
+    have h0 := congrArg (eval (0 : ℝ)) h
+    exact mul_ne_zero ha_hi.ne (pow_ne_zero n hc.ne') (by simpa using h0)
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+    rw [IsRoot.def, derivative_pow]
+    simp only [derivative_add, derivative_X, derivative_C, add_zero, eval_add, eval_sub,
+      eval_mul, eval_C, eval_X, eval_pow, eval_one, Nat.add_sub_cancel, pow_succ]
+    linear_combination (1 + c) ^ m * hrel
 
 /-- Sharp universal criterion for preservation of the closed root interval by
 the degree-`n` conjugated Euler operator. -/

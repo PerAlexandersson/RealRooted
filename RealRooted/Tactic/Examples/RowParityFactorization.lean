@@ -228,91 +228,41 @@ def a082649 : ℕ → ℝ[X]
 
 private theorem a082649_eq_reverse (n : ℕ) :
     a082649 n = (a334009 n).reverse := by
+  rw [Polynomial.reverse, a334009_natDegree]
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      match n with
-      | 0 =>
-          rw [show a082649 0 = 1 from rfl, show a334009 0 = 1 from rfl]
-          simp [Polynomial.reverse]
-      | 1 =>
-          rw [show a082649 1 = 4 + 4 * X from rfl,
-            show a334009 1 = 4 + 4 * X from rfl]
-          rw [Polynomial.reverse,
-            show (4 + 4 * X : ℝ[X]).natDegree = 1 by compute_degree!]
-          rw [show (4 + 4 * X : ℝ[X]) =
-              C (4 : ℝ) * X ^ 0 + C (4 : ℝ) * X ^ 1 by norm_num [map_ofNat]]
-          rw [Polynomial.reflect_add, Polynomial.reflect_C_mul_X_pow,
-            Polynomial.reflect_C_mul_X_pow]
-          simp only [Polynomial.revAt_le (by lia : (0 : ℕ) ≤ 1),
-            Polynomial.revAt_le (by lia : (1 : ℕ) ≤ 1)]
-          norm_num [map_ofNat]
-          ring
-      | 2 =>
-          rw [show a082649 2 = 16 + 24 * X + 9 * X ^ 2 from rfl,
-            show a334009 2 = 9 + 24 * X + 16 * X ^ 2 from rfl]
-          rw [Polynomial.reverse,
-            show (9 + 24 * X + 16 * X ^ 2 : ℝ[X]).natDegree = 2 by compute_degree!]
-          rw [show (9 + 24 * X + 16 * X ^ 2 : ℝ[X]) =
-              C (9 : ℝ) * X ^ 0 + C (24 : ℝ) * X ^ 1 + C (16 : ℝ) * X ^ 2 by
-            norm_num [map_ofNat]]
-          rw [Polynomial.reflect_add, Polynomial.reflect_add,
-            Polynomial.reflect_C_mul_X_pow, Polynomial.reflect_C_mul_X_pow,
-            Polynomial.reflect_C_mul_X_pow]
-          simp only [Polynomial.revAt_le (by lia : (0 : ℕ) ≤ 2),
-            Polynomial.revAt_le (by lia : (1 : ℕ) ≤ 2),
-            Polynomial.revAt_le (by lia : (2 : ℕ) ≤ 2)]
-          norm_num [map_ofNat]
-          ring
-      | k + 3 =>
-          rw [Polynomial.reverse, a334009_natDegree, a082649, a334009]
-          rw [Polynomial.reflect_add, Polynomial.reflect_add]
-          have hlin1 : Polynomial.reflect 1 (3 + 4 * X : ℝ[X]) = 4 + 3 * X := by
-            rw [show (3 + 4 * X : ℝ[X]) =
-                C (3 : ℝ) * X ^ 0 + C (4 : ℝ) * X ^ 1 by norm_num [map_ofNat]]
-            rw [Polynomial.reflect_add, Polynomial.reflect_C_mul_X_pow,
-              Polynomial.reflect_C_mul_X_pow]
-            simp only [Polynomial.revAt_le (by lia : (0 : ℕ) ≤ 1),
-              Polynomial.revAt_le (by lia : (1 : ℕ) ≤ 1)]
-            norm_num [map_ofNat]
-            ring
-          have hlin2 : Polynomial.reflect 2 (-3 - 4 * X : ℝ[X]) =
-              -4 * X - 3 * X ^ 2 := by
-            rw [show (-3 - 4 * X : ℝ[X]) =
-                C (-3 : ℝ) * X ^ 0 + C (-4 : ℝ) * X ^ 1 by
-              norm_num [map_ofNat, map_neg]
-              ring]
-            rw [Polynomial.reflect_add, Polynomial.reflect_C_mul_X_pow,
-              Polynomial.reflect_C_mul_X_pow]
-            simp only [Polynomial.revAt_le (by lia : (0 : ℕ) ≤ 2),
-              Polynomial.revAt_le (by lia : (1 : ℕ) ≤ 2)]
-            norm_num [map_ofNat, map_neg]
-            ring
-          have hconst : Polynomial.reflect 3 (1 : ℝ[X]) = X ^ 3 := by simp
-          rw [show k + 3 = 1 + (k + 2) by lia]
-          rw [Polynomial.reflect_mul (3 + 4 * X : ℝ[X]) (a334009 (k + 2))
-            (F := 1) (G := k + 2) (by compute_degree!) (by rw [a334009_natDegree])]
-          rw [hlin1, show 1 + (k + 2) = 2 + (k + 1) by lia]
-          rw [Polynomial.reflect_mul (-3 - 4 * X : ℝ[X]) (a334009 (k + 1))
-            (F := 2) (G := k + 1) (by compute_degree!) (by rw [a334009_natDegree])]
-          rw [hlin2, show 2 + (k + 1) = 3 + k by lia]
-          have htail : Polynomial.reflect (3 + k) (a334009 k) =
-              X ^ 3 * Polynomial.reflect k (a334009 k) := by
-            calc
-              Polynomial.reflect (3 + k) (a334009 k) =
-                  Polynomial.reflect (3 + k) ((1 : ℝ[X]) * a334009 k) := by simp
-              _ = Polynomial.reflect 3 (1 : ℝ[X]) *
-                  Polynomial.reflect k (a334009 k) := by
-                rw [Polynomial.reflect_mul (1 : ℝ[X]) (a334009 k)
-                  (F := 3) (G := k) (by simp) (by rw [a334009_natDegree])]
-              _ = X ^ 3 * Polynomial.reflect k (a334009 k) := by rw [hconst]
-          rw [htail]
-          rw [show Polynomial.reflect (k + 2) (a334009 (k + 2)) =
-              (a334009 (k + 2)).reverse by rw [Polynomial.reverse, a334009_natDegree]]
-          rw [show Polynomial.reflect (k + 1) (a334009 (k + 1)) =
-              (a334009 (k + 1)).reverse by rw [Polynomial.reverse, a334009_natDegree]]
-          rw [show Polynomial.reflect k (a334009 k) = (a334009 k).reverse by
-            rw [Polynomial.reverse, a334009_natDegree]]
-          simp_all
+    match n with
+    | 0 => simp [a082649, a334009]
+    | 1 =>
+      simp only [a082649, a334009, reflect_add, ← C_ofNat, reflect_C, reflect_C_mul,
+        reflect_one_X]
+      norm_num [map_ofNat]
+      ring
+    | 2 =>
+      simp only [a082649, a334009, reflect_add, ← C_ofNat, reflect_C, reflect_C_mul,
+        reflect_X, reflect_monomial]
+      norm_num [revAt_le, map_ofNat]
+      ring
+    | k + 3 =>
+      have hlin : reflect 1 (3 + 4 * X : ℝ[X]) = 4 + 3 * X := by
+        simp only [reflect_add, ← C_ofNat, reflect_C, reflect_C_mul, reflect_one_X]
+        norm_num [map_ofNat]
+        ring
+      have hquad : reflect 2 (-3 - 4 * X : ℝ[X]) = -4 * X - 3 * X ^ 2 := by
+        simp only [reflect_sub, reflect_neg, ← C_ofNat, reflect_C, reflect_C_mul, reflect_X]
+        norm_num [revAt_le, map_ofNat]
+        ring
+      have htail : reflect (k + 3) (a334009 k) = X ^ 3 * reflect k (a334009 k) := by
+        rw [reflect_eq_X_pow_mul_reverse _ (by rw [a334009_natDegree]; lia),
+          Polynomial.reverse, a334009_natDegree, Nat.add_sub_cancel_left]
+      rw [a082649, a334009, reflect_add, reflect_add, htail,
+        ih (k + 2) (by lia), ih (k + 1) (by lia), ih k (by lia),
+        show k + 3 = 1 + (k + 2) by lia,
+        reflect_mul (3 + 4 * X : ℝ[X]) (a334009 (k + 2))
+          (F := 1) (G := k + 2) (by compute_degree!) (by rw [a334009_natDegree]),
+        hlin, show 1 + (k + 2) = 2 + (k + 1) by lia,
+        reflect_mul (-3 - 4 * X : ℝ[X]) (a334009 (k + 1))
+          (F := 2) (G := k + 1) (by compute_degree!) (by rw [a334009_natDegree]), hquad]
 
 private theorem a082649_splits (n : ℕ) : (a082649 n).Splits := by
   rw [a082649_eq_reverse]
