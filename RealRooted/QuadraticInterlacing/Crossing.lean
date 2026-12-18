@@ -263,82 +263,36 @@ theorem quadraticInterlacingTangent_residue_nonneg_of_exact_crossing
         ((quadraticInterlacingPencil F G H μR).roots.filter (r < ·)).card + 1) :
     0 ≤ (quadraticInterlacingTangent F G a).eval r /
       (quadraticInterlacingPencil F G H a).derivative.eval r := by
-  let Q : ℝ → ℝ[X] := fun b => quadraticInterlacingPencil F G H b
-  let A := quadraticInterlacingTangent F G a
-  have haIcc : a ∈ Set.Icc μL μR := ⟨hμLa.le, haμR.le⟩
-  have hcountAt :=
-    quadraticInterlacingPencil_card_roots_gt_at_crossing_eq_right
-      hμLa haμR hD hdegree hdegree_local hsplits hsimple hroot hnoLeft
-      hnoRight hexact
-  have hlocal := exists_eventually_quadraticInterlacingPencil_root_count_bounds
-    hD (hdegree_local a haIcc) (hsplits a haIcc) (hsimple a haIcc) hroot
-  have hmulNonneg : 0 ≤ A.eval r * (Q a).derivative.eval r := by
-    by_contra hnot
-    have hmulNeg : A.eval r * (Q a).derivative.eval r < 0 :=
-      lt_of_not_ge hnot
-    have hphiCont : ContinuousAt
-        (fun b => (2 * A.eval r + (b - a) * F.eval r) *
-          (Q a).derivative.eval r) a := by
-      fun_prop
-    have hphiNeg : ∀ᶠ b in 𝓝 a,
-        (2 * A.eval r + (b - a) * F.eval r) *
-          (Q a).derivative.eval r < 0 := by
-      apply hphiCont.eventually_lt continuousAt_const
-      nlinarith
-    have hrightEvent : ∀ᶠ b in 𝓝 a,
-        ((((Q a).roots.filter (r < ·)).card ≤
-            ((Q b).roots.filter (r < ·)).card ∧
-          ((Q b).roots.filter (r < ·)).card ≤
-            ((Q a).roots.filter (r < ·)).card + 1) ∧
-          b < μR) ∧
-        (2 * A.eval r + (b - a) * F.eval r) *
-          (Q a).derivative.eval r < 0 :=
-      (hlocal.and (eventually_lt_nhds haμR)).and hphiNeg
-    obtain ⟨b, hab, ⟨⟨hbBounds, hbμR⟩, hphi⟩⟩ := hrightEvent.exists_gt
-    have hbIcc : b ∈ Set.Icc μL μR :=
-      ⟨hμLa.le.trans hab.le, hbμR.le⟩
-    have hright := quadraticInterlacingPencil_card_roots_gt_eq_of_no_crossing
-      hbμR.le hD
-      (fun μ hμ => hdegree μ ⟨(hμLa.le.trans hab.le).trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hdegree_local μ
-        ⟨(hμLa.le.trans hab.le).trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hsplits μ ⟨(hμLa.le.trans hab.le).trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hsimple μ ⟨(hμLa.le.trans hab.le).trans hμ.1, hμ.2⟩)
-      (fun μ hμ => hnoRight μ ⟨hab.trans_le hμ.1, hμ.2⟩)
-    have hbCount : ((Q b).roots.filter (r < ·)).card =
-        ((Q a).roots.filter (r < ·)).card := by
-      dsimp only [Q] at hright hcountAt ⊢
-      lia
-    have hbNotRoot : ¬(Q b).IsRoot r := by
-      intro hbr
-      exact hnoRight b ⟨hab, hbμR.le⟩
-        ((quadraticParameterEvaluation_isRoot_iff F G H r b).2 hbr)
-    have hbNotMem : r ∉ (Q b).roots := by
-      exact fun hmem => hbNotRoot (Polynomial.isRoot_of_mem_roots hmem)
-    have hprod := eval_mul_derivative_pos_of_root_count_eq
-      (hsplits b hbIcc) (hpos b hbIcc) (hsplits a haIcc) (hpos a haIcc)
-      (hsimple a haIcc) hroot hbNotMem hbCount
-    have hQexpand : (Q b).eval r =
-        (b - a) * (2 * A.eval r + (b - a) * F.eval r) := by
-      have hzero : (Q a).eval r = 0 := Polynomial.IsRoot.def.mp hroot
-      calc
-        (Q b).eval r = (Q a).eval r +
-            (b - a) * (2 * A.eval r + (b - a) * F.eval r) := by
-              dsimp only [Q, A, quadraticInterlacingPencil,
-                quadraticInterlacingTangent]
-              simp only [eval_add, eval_mul, eval_C]
-              ring
-        _ = (b - a) * (2 * A.eval r + (b - a) * F.eval r) := by
-          rw [hzero, zero_add]
-    rw [hQexpand] at hprod
-    have hneg := mul_neg_of_pos_of_neg (sub_pos.mpr hab) hphi
-    apply (not_lt_of_ge hprod.le)
+  have haI : a ∈ Set.Icc μL μR := ⟨hμLa.le, haμR.le⟩
+  have hcount := quadraticInterlacingPencil_card_roots_gt_at_crossing_eq_right
+    hμLa haμR hD hdegree hdegree_local hsplits hsimple hroot hnoLeft hnoRight hexact
+  rw [← mul_div_mul_right _ _ ((hsimple a haI).eval_derivative_ne_zero hroot)]
+  refine div_nonneg (not_lt.mp fun hneg => ?_) (mul_self_nonneg _)
+  have hφ : ∀ᶠ b in 𝓝 a,
+      (2 * (quadraticInterlacingTangent F G a).eval r + (b - a) * F.eval r) *
+        (quadraticInterlacingPencil F G H a).derivative.eval r < 0 := by
+    apply ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
     nlinarith
-  have hderNe : (Q a).derivative.eval r ≠ 0 :=
-    (hsimple a haIcc).eval_derivative_ne_zero hroot
-  rcases lt_or_gt_of_ne hderNe with hderNeg | hderPos
-  · exact div_nonneg_of_nonpos (by nlinarith) hderNeg.le
-  · exact div_nonneg (by nlinarith) hderPos.le
+  obtain ⟨b, hab, hbμR, hφb⟩ := ((eventually_lt_nhds haμR).and hφ).exists_gt
+  have hs := Set.Icc_subset_Icc_left (b := μR) (hμLa.le.trans hab.le)
+  have hb := quadraticInterlacingPencil_card_roots_gt_eq_of_no_crossing hbμR.le hD
+    (fun μ hμ => hdegree μ (hs hμ)) (fun μ hμ => hdegree_local μ (hs hμ))
+    (fun μ hμ => hsplits μ (hs hμ)) (fun μ hμ => hsimple μ (hs hμ))
+    (fun μ hμ => hnoRight μ ⟨hab.trans_le hμ.1, hμ.2⟩)
+  have hbI : b ∈ Set.Icc b μR := ⟨le_rfl, hbμR.le⟩
+  have hprod := eval_mul_derivative_pos_of_root_count_eq (hsplits b (hs hbI))
+    (hpos b (hs hbI)) (hsplits a haI) (hpos a haI) (hsimple a haI) hroot
+    (fun h => hnoRight b ⟨hab, hbμR.le⟩
+      ((quadraticParameterEvaluation_isRoot_iff F G H r b).2 (isRoot_of_mem_roots h)))
+    (hb.trans hcount.symm)
+  have hQ : (quadraticInterlacingPencil F G H b).eval r =
+      (b - a) * (2 * (quadraticInterlacingTangent F G a).eval r + (b - a) * F.eval r) := by
+    have h0 := hroot.eq_zero
+    simp only [quadraticInterlacingPencil, quadraticInterlacingTangent, eval_add, eval_mul,
+      eval_C] at h0 ⊢
+    linear_combination h0
+  rw [hQ] at hprod
+  nlinarith [mul_neg_of_pos_of_neg (sub_pos.2 hab) hφb]
 
 /-- If the leading spatial polynomial does not vanish at `r`, the parameter
 evaluation is a genuine quadratic. -/
