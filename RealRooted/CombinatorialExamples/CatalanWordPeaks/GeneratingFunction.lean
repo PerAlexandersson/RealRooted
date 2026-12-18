@@ -233,14 +233,14 @@ theorem coeff_seriesDiagonal (f : PowerSeries (PowerSeries A)) (n k : ℕ) :
     rw [ite_eq_right (by lia)]
 
 /-- The substitution preserves sums. -/
-private lemma seriesDiagonal_add (f g : PowerSeries (PowerSeries A)) :
+theorem seriesDiagonal_add (f g : PowerSeries (PowerSeries A)) :
     seriesDiagonal (f + g) = seriesDiagonal f + seriesDiagonal g := by
   ext n k
   simp only [map_add, Polynomial.coeff_add, coeff_seriesDiagonal]
   split_ifs <;> simp
 
 /-- The antidiagonal shift identifies the two convolution products. -/
-private lemma seriesDiagonal_mul (f g : PowerSeries (PowerSeries A)) :
+theorem seriesDiagonal_mul (f g : PowerSeries (PowerSeries A)) :
     seriesDiagonal (f * g) = seriesDiagonal f * seriesDiagonal g := by
   ext n k
   rw [coeff_seriesDiagonal]
@@ -266,7 +266,7 @@ private lemma seriesDiagonal_mul (f g : PowerSeries (PowerSeries A)) :
   · simp
 
 /-- The substitution preserves the unit series. -/
-private lemma seriesDiagonal_one :
+theorem seriesDiagonal_one :
     seriesDiagonal (1 : PowerSeries (PowerSeries A)) = 1 := by
   ext n k
   rw [coeff_seriesDiagonal]
