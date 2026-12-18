@@ -151,6 +151,17 @@ private theorem shiftedJacobiMonicRoot_bounds_of_strictInterlSameDegree
     (fun i => shiftedJacobiMonicRoot_isRoot n i hγ hδ)
     (strictMono_shiftedJacobiMonicRoot n hγ hδ)
 
+private theorem shiftedJacobiMonicRoot_base_interlacing_jacobi_lt (n : ℕ) {α γ : ℝ}
+    (hα : -1 < α) (h : α < γ) (h2 : γ ≤ α + 2) (i : Fin n) :
+    shiftedJacobiMonicRoot n i α 1 < shiftedJacobiMonicRoot n i γ 1 := by
+  obtain ⟨t, rfl⟩ : ∃ t, γ = α + t := ⟨γ - α, by ring⟩
+  exact (shiftedJacobiMonicRoot_bounds_of_strictInterlSameDegree n hα (by norm_num)
+    (by linarith) (by norm_num) (.of_strictInterl_of_no_common
+      (shiftedJacobiMonic_strictInterl_alpha_add n hα (by linarith) (by linarith))
+      (by rw [natDegree_shiftedJacobiMonic n hα (by norm_num),
+        natDegree_shiftedJacobiMonic n (by linarith) (by norm_num)])
+      (shiftedJacobiMonic_noCommonRoot_alpha_add n hα (by linarith) (by linarith)))).1 i
+
 private theorem shiftedJacobiMonicRoot_base_interlacing_jacobi
     (n : ℕ) {α : ℝ} (hα : -1 < α) :
     (∀ i : Fin n,
@@ -160,97 +171,28 @@ private theorem shiftedJacobiMonicRoot_base_interlacing_jacobi
       shiftedJacobiMonicRoot n i (α + 3 / 2) 1 <
         shiftedJacobiMonicRoot (n + 1) i.succ α 0 := by
   have hβ : -1 < (0 : ℝ) := by norm_num
-  let F := shiftedJacobi (n + 1) α 0
-  let D := shiftedJacobi n (α + 1) 1
-  have hDF : Interlaces D F := by
-    simpa only [D, F, zero_add] using
-      shiftedJacobi_interlaces_shift_both n hα hβ
-  have hDF_bounds := Interlaces.orderedRoot_bounds hDF
-    (natDegree_shiftedJacobi n (by linarith) (by norm_num))
-    (natDegree_shiftedJacobi (n + 1) hα hβ)
-  have hDF_noCommon : ∀ x, D.IsRoot x → ¬F.IsRoot x := by
-    intro x hxD hxF
-    apply (shiftedJacobi_hasSimpleRoots (n + 1) hα hβ).eval_derivative_ne_zero hxF
-    rw [derivative_shiftedJacobi, eval_mul, show
-      (shiftedJacobi n (α + 1) (0 + 1)).eval x = 0 by
-        simpa only [D, zero_add, Polynomial.IsRoot.def] using hxD, mul_zero]
-  let DM := shiftedJacobiMonic n (α + 1) 1
-  let J := shiftedJacobiMonic n (α + 3 / 2) 1
-  have hDJ : StrictInterlSameDegree DM J := by
-    dsimp only [DM, J]
-    have hstrictInterl := shiftedJacobiMonic_strictInterl_alpha_add n
-      (α := α + 1) (t := (1 / 2 : ℝ)) (by linarith)
-      (by norm_num) (by norm_num)
-    rw [show α + 3 / 2 = α + 1 + 1 / 2 by ring]
-    exact StrictInterlSameDegree.of_strictInterl_of_no_common hstrictInterl
+  refine ⟨fun i => ?_, fun i => ?_⟩
+  · have h := (Interlaces.orderedRoot_bounds (shiftedJacobi_interlaces_shift_both n hα hβ)
+      (natDegree_shiftedJacobi n (by linarith) (by norm_num))
+      (natDegree_shiftedJacobi (n + 1) hα hβ) i).1
+    rw [zero_add, orderedRoot_shiftedJacobi_eq_monicRoot (n + 1) hα hβ,
+      orderedRoot_shiftedJacobi_eq_monicRoot n (by linarith) (by norm_num)] at h
+    exact h.trans_lt
+      (shiftedJacobiMonicRoot_base_interlacing_jacobi_lt n (by linarith) (by linarith)
+        (by linarith) i)
+  · have h := (Interlaces.orderedRoot_bounds
+      (shiftedJacobiMonic_interlaces_alpha_add_two_degree_pred n hα hβ)
+      (natDegree_shiftedJacobiMonic n (by linarith) hβ)
+      (natDegree_shiftedJacobiMonic (n + 1) hα hβ) i).2
+    have hKQ := StrictInterlSameDegree.of_strictInterl_of_no_common
+      (shiftedJacobiMonic_strictInterl_beta_add_one n (α := α + 2) (by linarith) hβ)
       (by rw [natDegree_shiftedJacobiMonic n (by linarith) (by norm_num),
-        natDegree_shiftedJacobiMonic n (by linarith) (by norm_num)])
-      (shiftedJacobiMonic_noCommonRoot_alpha_add n
-        (by linarith) (by norm_num) (by norm_num))
-  have hDJ_bounds := shiftedJacobiMonicRoot_bounds_of_strictInterlSameDegree n
-    (by linarith) (by norm_num) (by linarith) (by norm_num) hDJ
-  let K := shiftedJacobiMonic n (α + 2) 1
-  let Q := shiftedJacobiMonic n (α + 2) 0
-  have hJK : StrictInterlSameDegree J K := by
-    dsimp only [J, K]
-    have hstrictInterl := shiftedJacobiMonic_strictInterl_alpha_add n
-      (α := α + 3 / 2) (t := (1 / 2 : ℝ)) (by linarith)
-      (by norm_num) (by norm_num)
-    rw [show α + 2 = α + 3 / 2 + 1 / 2 by ring]
-    exact StrictInterlSameDegree.of_strictInterl_of_no_common hstrictInterl
-      (by rw [natDegree_shiftedJacobiMonic n (by linarith) (by norm_num),
-        natDegree_shiftedJacobiMonic n (by linarith) (by norm_num)])
-      (shiftedJacobiMonic_noCommonRoot_alpha_add n
-        (by linarith) (by norm_num) (by norm_num))
-  have hKQ : StrictInterlSameDegree K Q := by
-    have hstrictInterl := shiftedJacobiMonic_strictInterl_beta_add_one n
-      (α := α + 2) (β := 0) (by linarith) (by norm_num)
-    have hstrict := StrictInterlSameDegree.of_strictInterl_of_no_common hstrictInterl
-      (by rw [natDegree_shiftedJacobiMonic n (by linarith) (by norm_num),
-        natDegree_shiftedJacobiMonic n (by linarith) (by norm_num)])
-      (shiftedJacobiMonic_noCommonRoot_beta_add_one n
-        (by linarith) (by norm_num))
-    simpa only [K, Q, zero_add] using hstrict
-  have hQF := shiftedJacobiMonic_interlaces_alpha_add_two_degree_pred n hα hβ
-  have hQF_bounds := Interlaces.orderedRoot_bounds hQF
-    (natDegree_shiftedJacobiMonic n (by linarith) hβ)
-    (natDegree_shiftedJacobiMonic (n + 1) hα hβ)
-  have hQF_noCommon : ∀ x,
-      Q.IsRoot x → ¬(shiftedJacobiMonic (n + 1) α 0).IsRoot x := by
-    intro x hxQ hxF
-    have hpos := shiftedJacobiMonic_eval_mul_alpha_add_two_degree_pred_pos
-      n hα hβ hxF
-    dsimp only [Q] at hxQ
-    rw [Polynomial.IsRoot.def] at hxQ
-    simp [hxQ] at hpos
-  constructor
-  · intro i
-    have hleft := (hDF_bounds i).1
-    have hstrict : orderedRoot F (n + 1) i.castSucc <
-        orderedRoot D n i := lt_of_le_of_ne hleft (by
-      intro heq
-      apply hDF_noCommon (orderedRoot D n i)
-      · exact (shiftedJacobi_intervalRootData n (by linarith) (by norm_num)).orderedRoot_isRoot i
-      · rw [← heq]
-        exact (shiftedJacobi_intervalRootData (n + 1) hα hβ).orderedRoot_isRoot i.castSucc)
-    rw [orderedRoot_shiftedJacobi_eq_monicRoot (n + 1) hα hβ,
-      orderedRoot_shiftedJacobi_eq_monicRoot n (by linarith) (by norm_num)] at hstrict
-    exact hstrict.trans (hDJ_bounds.1 i)
-  · intro i
-    have hJK_i := (shiftedJacobiMonicRoot_bounds_of_strictInterlSameDegree n
-      (by linarith) (by norm_num) (by linarith) (by norm_num) hJK).1 i
-    have hKQ_i := (shiftedJacobiMonicRoot_bounds_of_strictInterlSameDegree n
-      (by linarith) (by norm_num) (by linarith) (by norm_num) hKQ).1 i
-    have hright := (hQF_bounds i).2
-    have hright_strict : shiftedJacobiMonicRoot n i (α + 2) 0 <
-        orderedRoot (shiftedJacobiMonic (n + 1) α 0) (n + 1) i.succ :=
-      lt_of_le_of_ne hright (by
-        intro heq
-        apply hQF_noCommon (shiftedJacobiMonicRoot n i (α + 2) 0)
-        · exact shiftedJacobiMonicRoot_isRoot n i (by linarith) hβ
-        · rw [heq]
-          exact shiftedJacobiMonicRoot_isRoot (n + 1) i.succ hα hβ)
-    exact hJK_i.trans (hKQ_i.trans hright_strict)
+        natDegree_shiftedJacobiMonic n (by linarith) hβ])
+      (shiftedJacobiMonic_noCommonRoot_beta_add_one n (by linarith) hβ)
+    rw [zero_add] at hKQ
+    exact (shiftedJacobiMonicRoot_base_interlacing_jacobi_lt n (by linarith) (by linarith)
+      (by linarith) i).trans (((shiftedJacobiMonicRoot_bounds_of_strictInterlSameDegree n
+        (by linarith) (by norm_num) (by linarith) hβ hKQ).1 i).trans_le h)
 
 private theorem exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse
     (m ε : ℕ) {γ : ℝ} (hm : 0 < m) (hγ : 0 < γ)
