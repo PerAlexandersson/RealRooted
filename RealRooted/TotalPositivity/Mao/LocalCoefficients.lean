@@ -893,32 +893,8 @@ theorem coeffMinor_second_summand_eq (μ₀ μ₁ ν₀ ν₁ ν₂ : ℝ) {n : 
   let S₂ := (Finset.univ : Finset (Finset (Fin n))).filter (fun J ↦ J.card ≤ 2)
   rw [weightedV_eq_sum, weightedQ_eq_sum, Finset.mul_sum, Finset.mul_sum,
     coeffMinor_three_sum_snd]
-  have hinner :
-      ∑ I ∈ S₁, coeffMinor ![rootDeletionPoly r ∅,
-          Polynomial.X * (Polynomial.C (localWeightV μ₀ μ₁ I.card *
-            rootDeletionWeight r I) * rootDeletionPoly r I),
-          ∑ J ∈ S₂, Polynomial.X ^ 2 * (Polynomial.C (localWeightQ ν₀ ν₁ ν₂ J.card *
-            rootDeletionWeight r J) * rootDeletionPoly r J)] K =
-      ∑ p ∈ S₁ ×ˢ S₂,
-        localWeightV μ₀ μ₁ p.1.card * localWeightQ ν₀ ν₁ ν₂ p.2.card *
-          rootDeletionWeight r p.1 * rootDeletionWeight r p.2 *
-          coeffMinor ![rootDeletionPoly r ∅,
-            Polynomial.X * rootDeletionPoly r p.1,
-            Polynomial.X ^ 2 * rootDeletionPoly r p.2] K := by
-    rw [Finset.sum_product]
-    refine Finset.sum_congr rfl fun I _ ↦ ?_
-    rw [coeffMinor_three_sum_thd]
-    refine Finset.sum_congr rfl fun J _ ↦ ?_
-    have h1 : Polynomial.X * (Polynomial.C (localWeightV μ₀ μ₁ I.card *
-        rootDeletionWeight r I) * rootDeletionPoly r I) =
-        Polynomial.C (localWeightV μ₀ μ₁ I.card * rootDeletionWeight r I) *
-          (Polynomial.X * rootDeletionPoly r I) := by ring
-    have h2 : Polynomial.X ^ 2 * (Polynomial.C (localWeightQ ν₀ ν₁ ν₂ J.card *
-        rootDeletionWeight r J) * rootDeletionPoly r J) =
-        Polynomial.C (localWeightQ ν₀ ν₁ ν₂ J.card * rootDeletionWeight r J) *
-          (Polynomial.X ^ 2 * rootDeletionPoly r J) := by ring
-    rw [h1, h2, coeffMinor_three_C_mul_snd, coeffMinor_three_C_mul_thd]; ring
-  rw [hinner]
+  simp_rw [coeffMinor_three_sum_thd]
+  rw [← Finset.sum_product']
   have hmaps : ∀ p ∈ S₁ ×ˢ S₂,
       p.1 ∪ p.2 ∈ (Finset.univ : Finset (Finset (Fin n))).filter (fun U ↦ U.card ≤ 3) := by
     intro p hp
@@ -933,35 +909,16 @@ theorem coeffMinor_second_summand_eq (μ₀ μ₁ ν₀ ν₁ ν₂ : ℝ) {n : 
         p.1.card ≤ 1 ∧ p.2.card ≤ 2 ∧ p.1 ∪ p.2 = U) := by
     ext ⟨I, J⟩; simp [S₁, S₂, and_assoc]
   rw [hfilt]
-  calc
-    ∑ p ∈ Finset.univ.filter (fun p : Finset (Fin n) × Finset (Fin n) ↦
-        p.1.card ≤ 1 ∧ p.2.card ≤ 2 ∧ p.1 ∪ p.2 = U),
-        localWeightV μ₀ μ₁ p.1.card * localWeightQ ν₀ ν₁ ν₂ p.2.card *
-          rootDeletionWeight r p.1 * rootDeletionWeight r p.2 *
-          coeffMinor ![rootDeletionPoly r ∅,
-            Polynomial.X * rootDeletionPoly r p.1,
-            Polynomial.X ^ 2 * rootDeletionPoly r p.2] K
-      = ∑ p ∈ Finset.univ.filter (fun p : Finset (Fin n) × Finset (Fin n) ↦
-          p.1.card ≤ 1 ∧ p.2.card ≤ 2 ∧ p.1 ∪ p.2 = U),
-          ∑ L : Fin 3 ↪o Fin 4,
-            localWeightV μ₀ μ₁ p.1.card * localWeightQ ν₀ ν₁ ν₂ p.2.card *
-              rootDeletionWeight r p.1 * rootDeletionWeight r p.2 *
-              coeffMinor ![rootDeletionFactor r U,
-                Polynomial.X * rootDeletionFactor r (U \ p.1),
-                Polynomial.X ^ 2 * rootDeletionFactor r (U \ p.2)] (fun a ↦ (L a).1) *
-              ((upperToeplitz (rootDeletionPoly r U).coeff).submatrix
-                (fun a ↦ (L a).1) K).det := by
-          refine Finset.sum_congr rfl fun p hp ↦ ?_
-          obtain ⟨_, hI, hJ, hU⟩ := Finset.mem_filter.mp hp
-          rw [coeffMinor_pair_cauchy_binet r hI hJ K, hU, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun L _ ↦ ?_; ring
-    _ = ∑ L : Fin 3 ↪o Fin 4,
-          localPhi μ₀ μ₁ ν₀ ν₁ ν₂ r U (fun a ↦ (L a).1) *
-            ((upperToeplitz (rootDeletionPoly r U).coeff).submatrix
-              (fun a ↦ (L a).1) K).det := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun L _ ↦ ?_
-          rw [localPhi_def, Finset.sum_mul]
+  simp_rw [localPhi_def, Finset.sum_mul]
+  rw [Finset.sum_comm (s := Finset.univ)]
+  refine Finset.sum_congr rfl fun p hp ↦ ?_
+  obtain ⟨_, hI, hJ, hU⟩ := Finset.mem_filter.mp hp
+  rw [mul_left_comm Polynomial.X (Polynomial.C _),
+    mul_left_comm (Polynomial.X ^ 2) (Polynomial.C _),
+    coeffMinor_three_C_mul_snd, coeffMinor_three_C_mul_thd,
+    coeffMinor_pair_cauchy_binet r hI hJ K, hU, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun L _ ↦ ?_
+  ring
 
 /-- Strict positivity of the contiguous `3 × 3` second-summand minor
 `D_{k, k+1, k+2}(f, x V, x^2 Q)` for `k ≤ n` under positive root parameters `r i > 0`,

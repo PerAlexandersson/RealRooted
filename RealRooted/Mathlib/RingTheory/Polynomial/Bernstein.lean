@@ -98,7 +98,7 @@ theorem eq_sum_bernsteinPolynomial_of_natDegree_le (p : ℝ[X]) (n : ℕ)
     simp only [mem_range, not_lt] at hx
     simp [Nat.choose_eq_zero_of_lt (show i < x by lia)]
 
-private lemma choose_ratio_bound (n i k : ℕ) (hn : 0 < n) (hi : i ≤ n) (hk : k ≤ n) :
+private theorem choose_ratio_bound (n i k : ℕ) (hn : 0 < n) (hi : i ≤ n) (hk : k ≤ n) :
     |(i.choose k : ℝ) / (n.choose k) - ((i : ℝ) / n) ^ k| ≤ (k : ℝ) ^ 2 / n ∧
       0 ≤ (i.choose k : ℝ) / (n.choose k) ∧
       (i.choose k : ℝ) / (n.choose k) ≤ 1 := by
@@ -109,9 +109,7 @@ private lemma choose_ratio_bound (n i k : ℕ) (hn : 0 < n) (hi : i ≤ n) (hk :
     obtain ⟨h1, h2, h3⟩ := ih hkn
     have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
     have ht0 : (0 : ℝ) ≤ i / n := by positivity
-    have ht1 : (i : ℝ) / n ≤ 1 := by
-      rw [div_le_one hnpos]
-      exact_mod_cast hi
+    have ht1 : (i : ℝ) / n ≤ 1 := (div_le_one hnpos).mpr (by exact_mod_cast hi)
     rcases Nat.lt_or_ge i (k + 1) with hik | hik
     · rw [Nat.choose_eq_zero_of_lt hik]
       simp only [Nat.cast_zero, zero_div, zero_sub, abs_neg]
@@ -125,52 +123,34 @@ private lemma choose_ratio_bound (n i k : ℕ) (hn : 0 < n) (hi : i ≤ n) (hk :
           apply div_le_div_of_nonneg_right _ hnpos.le
           push_cast
           nlinarith
-    · set A := (i.choose k : ℝ) / (n.choose k) with hA
-      set t := (i : ℝ) / n with ht
-      have hkn' : k + 1 ≤ n := by lia
-      have e1 : ((i.choose (k + 1) * (k + 1) : ℕ) : ℝ) =
-          ((i.choose k * (i - k) : ℕ) : ℝ) := by
-        rw [Nat.choose_succ_right_eq]
-      have e2 : ((n.choose (k + 1) * (k + 1) : ℕ) : ℝ) =
-          ((n.choose k * (n - k) : ℕ) : ℝ) := by
-        rw [Nat.choose_succ_right_eq]
-      push_cast [Nat.cast_sub (by lia : k ≤ i), Nat.cast_sub hkn] at e1 e2
-      have hd : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hkn
-      have hb : (0 : ℝ) < n.choose (k + 1) := by exact_mod_cast Nat.choose_pos hkn'
-      have hnk : (0 : ℝ) < (n : ℝ) - k := by
-        have : (k : ℝ) + 1 ≤ n := by exact_mod_cast hkn'
-        linarith
-      have hik1 : (k : ℝ) + 1 ≤ i := by exact_mod_cast hik
-      have hin : (i : ℝ) ≤ n := by exact_mod_cast hi
-      have key : (i.choose (k + 1) : ℝ) * (n.choose k) * ((n : ℝ) - k) =
-          (i.choose k) * ((i : ℝ) - k) * (n.choose (k + 1)) := by
-        have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-        apply mul_right_cancel₀ hk1
-        linear_combination ((n.choose k : ℝ) * ((n : ℝ) - k)) * e1 -
-          ((i.choose k : ℝ) * ((i : ℝ) - k)) * e2
-      set q := ((i : ℝ) - k) / ((n : ℝ) - k) with hq
+    · set A := (i.choose k : ℝ) / (n.choose k)
+      set t := (i : ℝ) / n
+      set q := ((i : ℝ) - k) / ((n : ℝ) - k)
+      have hnk : (0 : ℝ) < (n : ℝ) - k := sub_pos.mpr (by exact_mod_cast hk)
+      have hki : k ≤ i := by lia
+      have hq0 : 0 ≤ q := div_nonneg (sub_nonneg.mpr (by exact_mod_cast hki)) hnk.le
+      have hq1 : q ≤ 1 := (div_le_one hnk).mpr (by gcongr)
+      have step (m : ℕ) (hm : k ≤ m) :
+          (m.choose (k + 1) : ℝ) * (k + 1) = m.choose k * ((m : ℝ) - k) := by
+        have e := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq m k)
+        push_cast [Nat.cast_sub hm] at e
+        exact e
       have hrat : (i.choose (k + 1) : ℝ) / (n.choose (k + 1)) = A * q := by
-        rw [hA, hq, div_mul_div_comm, div_eq_div_iff hb.ne' (by positivity)]
-        linear_combination key
-      have hq0 : 0 ≤ q := div_nonneg (by linarith) hnk.le
-      have hq1 : q ≤ 1 := by
-        rw [div_le_one hnk]
-        linarith
+        unfold A q
+        rw [← mul_div_mul_right _ _ (show (k : ℝ) + 1 ≠ 0 by positivity),
+          step i hki, step n hkn, div_mul_div_comm]
       have hqt : |q - t| ≤ k / n := by
-        have : q - t = -((k : ℝ) * (n - i) / (n * (n - k))) := by
-          rw [hq, ht]
-          field_simp
-          ring
-        rw [this, abs_neg, abs_of_nonneg (by
-          apply div_nonneg <;> [apply mul_nonneg; positivity] <;> linarith)]
-        rw [div_le_div_iff₀ (by positivity) hnpos]
-        have hk0 : (0 : ℝ) ≤ k := by positivity
-        nlinarith [mul_nonneg hk0 hnpos.le]
+        have e : q - t = (q - 1) * k / n := by
+          unfold t
+          rw [sub_div' hnpos.ne']
+          congr 1
+          have h : q * ((n : ℝ) - k) = i - (k : ℝ) := div_mul_cancel₀ _ hnk.ne'
+          linear_combination h
+        rw [e, abs_div, abs_mul, abs_of_pos hnpos, Nat.abs_cast]
+        exact div_le_div_of_nonneg_right (mul_le_of_le_one_left (by positivity)
+          (abs_le.mpr ⟨by linarith, by linarith⟩)) hnpos.le
       rw [hrat]
-      have hprod : A * q ≤ 1 := calc
-        A * q ≤ 1 * q := mul_le_mul_of_nonneg_right h3 hq0
-        _ ≤ 1 := by simpa using hq1
-      refine ⟨?_, mul_nonneg h2 hq0, hprod⟩
+      refine ⟨?_, mul_nonneg h2 hq0, (mul_le_of_le_one_left hq0 h3).trans hq1⟩
       have htk0 : 0 ≤ t ^ k := pow_nonneg ht0 k
       have htk1 : t ^ k ≤ 1 := pow_le_one₀ ht0 ht1
       calc

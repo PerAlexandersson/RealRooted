@@ -321,105 +321,44 @@ theorem exists_eventually_polynomial_root_branches
               ∀ x, (p u).IsRoot x ↔ ∃ i, ξ i u = x := by
   classical
   let I := (p t).roots.toFinset
-  have hdegree_t : (p t).natDegree = D := hdegree.self_of_nhds
-  have hroot (i : ↥I) : (p t).IsRoot i := by
-    apply (Polynomial.mem_roots hsimple.ne_zero).mp
-    apply Multiset.mem_toFinset.mp
-    simpa only [I] using i.2
-  let ξ (i : ↥I) : ℝ → ℝ :=
-    (exists_contDiffAt_polynomial_root p (hsmooth i (hroot i))
-      (hroot i) (hsimple.eval_derivative_ne_zero (hroot i))).choose
-  have hξsmooth (i : ↥I) : ContDiffAt ℝ 1 (ξ i) t :=
-    (exists_contDiffAt_polynomial_root p (hsmooth i (hroot i))
-      (hroot i) (hsimple.eval_derivative_ne_zero (hroot i))).choose_spec.1
-  have hξbase (i : ↥I) : ξ i t = i :=
-    (exists_contDiffAt_polynomial_root p (hsmooth i (hroot i))
-      (hroot i) (hsimple.eval_derivative_ne_zero (hroot i))).choose_spec.2.1
-  have hξroot (i : ↥I) :
-      ∀ᶠ u in 𝓝 t, (p u).IsRoot (ξ i u) :=
-    (exists_contDiffAt_polynomial_root p (hsmooth i (hroot i))
-      (hroot i) (hsimple.eval_derivative_ne_zero (hroot i))).choose_spec.2.2
-  refine ⟨ξ, hξbase, ?_⟩
-  have hroots : ∀ᶠ u in 𝓝 t, ∀ i : ↥I,
-      (p u).IsRoot (ξ i u) :=
-    Filter.eventually_all.mpr hξroot
-  have hsmooths : ∀ᶠ u in 𝓝 t, ∀ i : ↥I,
-      ContDiffAt ℝ 1 (ξ i) u :=
-    Filter.eventually_all.mpr fun i =>
-      (hξsmooth i).eventually (by norm_num)
-  have hdistinct : ∀ᶠ u in 𝓝 t, ∀ i j : ↥I,
-      i ≠ j → ξ i u ≠ ξ j u := by
-    rw [Filter.eventually_all]
-    intro i
-    rw [Filter.eventually_all]
-    intro j
+  have hr (i : ↥I) : (p t).IsRoot i :=
+    Polynomial.isRoot_of_mem_roots (Multiset.mem_toFinset.mp i.property)
+  choose ξ hdiff hbase hroot using fun i : ↥I =>
+    exists_contDiffAt_polynomial_root p (hsmooth i (hr i)) (hr i)
+      (hsimple.eval_derivative_ne_zero (hr i))
+  refine ⟨ξ, hbase, ?_⟩
+  have hdistinct : ∀ᶠ u in 𝓝 t, ∀ i j : ↥I, i ≠ j → ξ i u ≠ ξ j u := by
+    refine Filter.eventually_all.mpr fun i => Filter.eventually_all.mpr fun j => ?_
     by_cases hij : i = j
-    · subst j
-      simp
-    · have hne : ξ i t - ξ j t ≠ 0 := by
-        rw [hξbase i, hξbase j, sub_ne_zero]
-        exact fun h => hij (Subtype.ext h)
-      filter_upwards [((hξsmooth i).continuousAt.sub
-        (hξsmooth j).continuousAt).eventually_ne hne]
-        with u hu
-      exact fun _ => sub_ne_zero.mp hu
-  have hIcard : I.card = D := by
-    dsimp [I]
-    rw [Multiset.toFinset_card_of_nodup hsimple.roots_nodup,
-      ← hsplits.natDegree_eq_card_roots, hdegree_t]
-  filter_upwards [hdegree, hroots, hsmooths, hdistinct]
-    with u hudegree huroots husmooth hudistinct
-  let s : Finset ℝ := Finset.univ.image fun i : ↥I => ξ i u
-  have hξinj : Function.Injective fun i : ↥I => ξ i u := by
-    intro i j hij
-    by_contra hne
-    exact hudistinct i j hne hij
-  have hscard : s.card = D := by
-    change (Finset.univ.image fun i : ↥I => ξ i u).card = D
-    rw [Finset.card_image_of_injective _ hξinj, Finset.card_univ,
-      Fintype.card_coe, hIcard]
-  have hsroot : ∀ x ∈ s, (p u).IsRoot x := by
+    · simp [hij]
+    have hne : ξ i t ≠ ξ j t := by
+      rw [hbase, hbase]
+      exact fun he => hij (Subtype.ext he)
+    exact (((hdiff i).continuousAt.ne_iff_eventually_ne
+      (hdiff j).continuousAt).mp hne).mono fun _ hu _ => hu
+  have hs : ∀ᶠ u in 𝓝 t, ∀ i, ContDiffAt ℝ 1 (ξ i) u :=
+    Filter.eventually_all.mpr fun i => (hdiff i).eventually (by norm_num)
+  filter_upwards [hdegree, Filter.eventually_all.mpr hroot, hs, hdistinct]
+    with u hdeg hu hsu hsep
+  have hne : p u ≠ 0 := Polynomial.ne_zero_of_natDegree_gt (n := 0) (by lia)
+  have hinj : Function.Injective fun i => ξ i u :=
+    fun i j he => Classical.byContradiction fun hij => hsep i j hij he
+  let S := Finset.univ.image fun i => ξ i u
+  have hcard : S.card = (p u).natDegree := by
+    dsimp only [S]
+    rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_coe]
+    simpa only [I, Multiset.toFinset_card_of_nodup hsimple.roots_nodup,
+      ← hsplits.natDegree_eq_card_roots, hdegree.self_of_nhds] using hdeg.symm
+  have hS : ∀ x ∈ S, (p u).eval x = 0 := by
     intro x hx
-    change x ∈ Finset.univ.image (fun i : ↥I => ξ i u) at hx
-    rw [Finset.mem_image] at hx
-    obtain ⟨i, _, rfl⟩ := hx
-    exact huroots i
-  have husplits : (p u).Splits :=
-    Polynomial.splits_of_finset_roots_of_natDegree_le_card hsroot <| by
-      rw [hudegree, hscard]
-  have hu0 : p u ≠ 0 := by
-    intro hu
-    have : D = 0 := by simpa [hu] using hudegree.symm
-    exact hD this
-  have hunodup : (p u).roots.Nodup := by
-    apply RootCounting.roots_nodup_of_card_roots
-      husplits.natDegree_eq_card_roots.symm hsroot hu0
-    rw [hudegree, hscard]
-  have hssub : s ⊆ (p u).roots.toFinset := by
-    intro x hx
-    apply Multiset.mem_toFinset.mpr
-    exact (Polynomial.mem_roots hu0).mpr (hsroot x hx)
-  have hseq : s = (p u).roots.toFinset := by
-    apply Finset.eq_of_subset_of_card_le hssub
-    calc
-      (p u).roots.toFinset.card ≤ (p u).roots.card :=
-        Multiset.toFinset_card_le _
-      _ = (p u).natDegree := husplits.natDegree_eq_card_roots.symm
-      _ = D := hudegree
-      _ = s.card := hscard.symm
-  refine ⟨husplits, HasSimpleRoots.of_roots_nodup hu0 hunodup,
-    husmooth, ?_⟩
-  intro x
-  constructor
-  · intro hx
-    have hxmem : x ∈ s := by
-      rw [hseq]
-      exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hu0).mpr hx)
-    change x ∈ Finset.univ.image (fun i : ↥I => ξ i u) at hxmem
-    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hxmem
-    exact ⟨i, hi⟩
-  · rintro ⟨i, rfl⟩
-    exact huroots i
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    exact hu i
+  have hroots := Polynomial.roots_eq_of_natDegree_le_card_of_ne_zero hS hcard.ge hne
+  refine ⟨Polynomial.splits_iff_card_roots.mpr (by rw [hroots]; exact hcard),
+    HasSimpleRoots.of_roots_nodup hne (by rw [hroots]; exact S.nodup), hsu, fun x => ?_⟩
+  rw [← Polynomial.mem_roots hne, hroots, Finset.mem_val]
+  change x ∈ S ↔ ∃ i : ↥I, ξ i u = x
+  simp only [S, Finset.mem_image, Finset.mem_univ, true_and]
 
 /-- Simple roots in a smooth fixed-degree split family persist locally with
 their (unit) multiplicity.

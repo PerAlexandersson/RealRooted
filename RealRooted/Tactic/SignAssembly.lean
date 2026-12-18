@@ -50,75 +50,30 @@ theorem isRealRooted_of_two_left_roots_of_strict_signs
     (huL_lt_head : uL < rs.head!) :
     F ≠ 0 ∧ F.Splits := by
   have hrs_ne : rs ≠ [] := by grind
-  have hF_natDegree_pos : 0 < F.natDegree := by lia
-  have hF_degree_pos : 0 < F.degree :=
-    natDegree_pos_iff_degree_pos.mp hF_natDegree_pos
-  obtain ⟨us, hus_len, hus_interlaces, hus_roots, hus_strict⟩ :=
-    exists_roots_strictly_interlacing_of_consecutive_signs
-      (F := F) hrs_sorted hsign
-  have htop : Tendsto (fun x => F.eval x) atTop atTop :=
-    F.tendsto_atTop_of_leadingCoeff_nonneg hF_degree_pos hF_pos.le
-  obtain ⟨uR, hlast_le_uR, huR_root⟩ :=
-    exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop
-      (le_of_lt hright) htop
-  have hlast_lt_uR : rs.getLast hrs_ne < uR := by
-    apply lt_of_le_of_eval_ne hlast_le_uR
-    rw [huR_root]
-    linarith
-  have hhead_le_us : ∀ u ∈ us, rs.head! ≤ u := by
-    obtain ⟨r, rest, rfl⟩ : ∃ r rest, rs = r :: rest := by
-      cases rs with
-      | nil => contradiction
-      | cons r rest => exact ⟨r, rest, rfl⟩
-    exact listInterlaces_all_ge us rest r hus_interlaces
-  have hus_le_last : ∀ u ∈ us, u ≤ rs.getLast hrs_ne :=
-    listInterlaces_all_le_getLast hrs_ne hrs_sorted hus_interlaces
-  have huL_lt_us : ∀ u ∈ us, uL < u :=
-    fun u hu => lt_of_lt_of_le huL_lt_head (hhead_le_us u hu)
-  have hus_lt_uR : ∀ u ∈ us, u < uR :=
-    fun u hu => lt_of_le_of_lt (hus_le_last u hu) hlast_lt_uR
-  have huL_lt_uR : uL < uR :=
-    lt_trans huL_lt_head
-      (lt_of_le_of_lt
-        (hrs_sorted.head!_le (List.getLast_mem hrs_ne)) hlast_lt_uR)
-  have hus_uR_strict : (us ++ [uR]).Pairwise (· < ·) := by grind
-  have huL_us_uR_strict : (uL :: (us ++ [uR])).Pairwise (· < ·) := by
-    refine List.pairwise_cons.mpr ⟨?_, hus_uR_strict⟩
-    intro u hu
-    rcases List.mem_append.mp hu with hu | hu <;> simp_all
-  have hroots_strict :
-      (uLL :: (uL :: (us ++ [uR]))).Pairwise (· < ·) := by
-    refine List.pairwise_cons.mpr ⟨?_, huL_us_uR_strict⟩
-    intro u hu
-    rcases List.mem_cons.mp hu with rfl | hu
-    · exact huLL_lt_uL
-    · exact lt_trans huLL_lt_uL
-        ((List.pairwise_cons.mp huL_us_uR_strict).1 u hu)
-  have hroots_sub :
-      (↑(uLL :: (uL :: (us ++ [uR]))) : Multiset ℝ) ≤ F.roots := by
-    rw [Multiset.le_iff_subset
-      (Multiset.coe_nodup.mpr (hroots_strict.imp ne_of_lt))]
+  obtain ⟨us, hlen, hint, hroots, hstrict⟩ :=
+    exists_roots_strictly_interlacing_of_consecutive_signs hrs_sorted hsign
+  obtain ⟨uR, hle, hR⟩ := exists_isRoot_ge_of_eval_nonpos_of_tendsto_atTop_atTop
+    hright.le (F.tendsto_atTop_of_leadingCoeff_nonneg
+      (natDegree_pos_iff_degree_pos.mp (by lia)) hF_pos.le)
+  have hlast : rs.getLast hrs_ne < uR :=
+    lt_of_le_of_eval_ne hle (by rw [hR]; exact hright.ne)
+  have hlower : ∀ u ∈ us, rs.head! ≤ u := by
+    obtain ⟨r, rest, rfl⟩ := List.exists_cons_of_ne_nil hrs_ne
+    exact listInterlaces_all_ge us rest r hint
+  have hupper := listInterlaces_all_le_getLast hrs_ne hrs_sorted hint
+  have hends := hrs_sorted.head!_le (List.getLast_mem hrs_ne)
+  have hsorted : (uLL :: uL :: (us ++ [uR])).Pairwise (· < ·) := by
+    simp only [List.pairwise_cons, List.pairwise_append, List.mem_cons]
+    grind
+  refine ⟨hF_pos.ne_zero, Polynomial.splits_of_le_roots_of_natDegree_le_card
+    (s := ↑(uLL :: uL :: (us ++ [uR]))) ?_ ?_⟩
+  · rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hsorted.imp ne_of_lt))]
     intro x hx
-    rcases List.mem_cons.mp (Multiset.mem_coe.mp hx) with rfl | hx
-    · exact (mem_roots hF_pos.ne_zero).mpr huLL_root
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact (mem_roots hF_pos.ne_zero).mpr huL_root
-    rcases List.mem_append.mp hx with hx | hx
-    · exact (mem_roots hF_pos.ne_zero).mpr (hus_roots x hx)
-    · have hx_eq : x = uR := by simpa using hx
-      subst x
-      exact (mem_roots hF_pos.ne_zero).mpr huR_root
-  have hroots_len :
-      (uLL :: (uL :: (us ++ [uR]))).length = F.natDegree := by
-    simp [hus_len]
+    rw [mem_roots hF_pos.ne_zero]
+    simp only [Multiset.mem_coe, List.mem_cons, List.mem_append] at hx
+    grind
+  · simp only [Multiset.coe_card, List.length_cons, List.length_append]
     lia
-  have hlower :
-      (uLL :: (uL :: (us ++ [uR]))).length ≤ F.roots.card := by
-    rw [← Multiset.coe_card]
-    exact Multiset.card_le_card hroots_sub
-  have hupper : F.roots.card ≤ F.natDegree := card_roots' F
-  refine ⟨hF_pos.ne_zero, Polynomial.splits_iff_card_roots.mpr ?_⟩
-  lia
 
 /-- Strict sign changes on a nonempty sorted list, together with a positive
 left witness and negative values at both extremes, force a positive-leading

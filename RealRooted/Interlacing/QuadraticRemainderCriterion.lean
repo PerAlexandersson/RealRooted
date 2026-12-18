@@ -299,78 +299,38 @@ private theorem quadratic_remainder_signs_of_ordered_roots
         c * (a * B - A * b) ^ 2 < 0 ∧
       0 < (C a * X ^ 2 + C b * X + C c : ℝ[X]).eval L ∧
       (C a * X ^ 2 + C b * X + C c : ℝ[X]).derivative.eval L < 0 := by
+  simp only [Polynomial.IsRoot.def, quadratic_eval] at hfr₁ hfr₂ hgs₁ hgs₂
+  have hr := hr₁s₁.trans hs₁r₂
+  have hs := hs₁r₂.trans hr₂s₂
+  have hf := quadratic_factor_of_roots hr.ne hfr₁ hfr₂
+  have hg := quadratic_factor_of_roots hs.ne hgs₁ hgs₂
   let u := a * B - A * b
   let v := a * d - A * c
-  have hfr₁' : a * r₁ ^ 2 + b * r₁ + c = 0 := by
-    simpa [Polynomial.IsRoot.def, quadratic_eval] using hfr₁
-  have hfr₂' : a * r₂ ^ 2 + b * r₂ + c = 0 := by
-    simpa [Polynomial.IsRoot.def, quadratic_eval] using hfr₂
-  have hgs₁' : A * s₁ ^ 2 + B * s₁ + d = 0 := by
-    simpa [Polynomial.IsRoot.def, quadratic_eval] using hgs₁
-  have hgs₂' : A * s₂ ^ 2 + B * s₂ + d = 0 := by
-    simpa [Polynomial.IsRoot.def, quadratic_eval] using hgs₂
-  have hgfactor (x : ℝ) : A * x ^ 2 + B * x + d = A * (x - s₁) * (x - s₂) :=
-    quadratic_factor_of_roots (hs₁r₂.trans hr₂s₂).ne hgs₁' hgs₂' x
-  have hgr₁ : 0 < A * r₁ ^ 2 + B * r₁ + d := by
-    rw [hgfactor]
-    exact mul_pos_of_neg_of_neg
-      (mul_neg_of_pos_of_neg hA (sub_neg.mpr hr₁s₁))
-      (sub_neg.mpr (hr₁s₁.trans (hs₁r₂.trans hr₂s₂)))
-  have hgr₂ : A * r₂ ^ 2 + B * r₂ + d < 0 := by
-    rw [hgfactor]
-    exact mul_neg_of_pos_of_neg
-      (mul_pos hA (sub_pos.mpr hs₁r₂)) (sub_neg.mpr hr₂s₂)
-  have hrem (x : ℝ) :
-      a * (A * x ^ 2 + B * x + d) - A * (a * x ^ 2 + b * x + c) = u * x + v := by
-    dsimp [u, v]
-    ring
-  have hur₁ : 0 < u * r₁ + v := by
-    rw [← hrem r₁, hfr₁', mul_zero, sub_zero]
-    exact mul_pos ha hgr₁
-  have hur₂ : u * r₂ + v < 0 := by
-    rw [← hrem r₂, hfr₂', mul_zero, sub_zero]
-    exact mul_neg_of_pos_of_neg ha hgr₂
-  have hu : u < 0 := by nlinarith only [hur₁, hur₂, hr₁s₁, hs₁r₂]
-  let z := -v / u
-  have hu0 : u ≠ 0 := hu.ne
-  have huz : u * z + v = 0 := by
-    dsimp [z]
-    field_simp
-    ring
-  have hr₁z : r₁ < z := by nlinarith only [hur₁, huz, hu]
-  have hzr₂ : z < r₂ := by nlinarith only [hur₂, huz, hu]
-  have hffactor (x : ℝ) : a * x ^ 2 + b * x + c = a * (x - r₁) * (x - r₂) :=
-    quadratic_factor_of_roots (hr₁s₁.trans hs₁r₂).ne hfr₁' hfr₂' x
-  have hfz : a * z ^ 2 + b * z + c < 0 := by
-    rw [hffactor]
-    exact mul_neg_of_pos_of_neg
-      (mul_pos ha (sub_pos.mpr hr₁z)) (sub_neg.mpr hzr₂)
-  have hNscale : u ^ 2 * (a * z ^ 2 + b * z + c) =
-      a * v ^ 2 - b * u * v + c * u ^ 2 := by
-    dsimp [z]
-    field_simp
-    ring
-  have hN' : a * v ^ 2 - b * u * v + c * u ^ 2 < 0 := by
-    rw [← hNscale]
-    exact mul_neg_of_pos_of_neg (sq_pos_of_neg hu) hfz
-  have hfLalg : 0 < a * L ^ 2 + b * L + c := by
-    rw [hffactor]
-    exact mul_pos_of_neg_of_neg
-      (mul_neg_of_pos_of_neg ha (sub_neg.mpr hLr₁))
-      (sub_neg.mpr (hLr₁.trans (hr₁s₁.trans hs₁r₂)))
-  have hsum : a * (r₁ + r₂) = -b := by
-    have hdiff : (r₁ - r₂) * (a * (r₁ + r₂) + b) = 0 := by linear_combination hfr₁' - hfr₂'
-    have : a * (r₁ + r₂) + b = 0 :=
-      (mul_eq_zero.mp hdiff).resolve_left
-        (sub_ne_zero.mpr (hr₁s₁.trans hs₁r₂).ne)
-    linarith
-  have hfL'alg : 2 * a * L + b < 0 := by
-    nlinarith only [hsum, mul_pos ha (sub_pos.mpr hLr₁),
-      mul_pos ha (sub_pos.mpr (hLr₁.trans (hr₁s₁.trans hs₁r₂)))]
-  refine ⟨by simpa [u] using hu, ?_, ?_, ?_⟩
-  · simpa [u, v] using hN'
-  · simpa [quadratic_eval] using hfLalg
-  · rwa [quadratic_derivative_eval]
+  have hrem (x : ℝ) (hx : a * x ^ 2 + b * x + c = 0) :
+      u * x + v = a * (A * (x - s₁) * (x - s₂)) := by
+    unfold u v
+    rw [← quadratic_leading_term_cancellation, hx, mul_zero, sub_zero, hg]
+  have h₁ : 0 < u * r₁ + v := by
+    rw [hrem r₁ hfr₁]
+    exact mul_pos ha (mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg hA (sub_neg.mpr hr₁s₁))
+      (sub_neg.mpr (hr₁s₁.trans hs)))
+  have h₂ : u * r₂ + v < 0 := by
+    rw [hrem r₂ hfr₂]
+    exact mul_neg_of_pos_of_neg ha
+      (mul_neg_of_pos_of_neg (mul_pos hA (sub_pos.mpr hs₁r₂)) (sub_neg.mpr hr₂s₂))
+  have hprod : c = a * r₁ * r₂ := by simpa [mul_assoc] using hf 0
+  have hsum : b = -a * (r₁ + r₂) := by linear_combination hf 1 - hprod
+  refine ⟨show u < 0 by nlinarith only [h₁, h₂, hr], ?_, ?_, ?_⟩
+  · have heq : a * v ^ 2 - b * u * v + c * u ^ 2 = a * (u * r₁ + v) * (u * r₂ + v) := by
+      linear_combination -u * v * hsum + u ^ 2 * hprod
+    change a * v ^ 2 - b * u * v + c * u ^ 2 < 0
+    rw [heq]
+    exact mul_neg_of_pos_of_neg (mul_pos ha h₁) h₂
+  · rw [quadratic_eval, hf]
+    exact mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg ha (sub_neg.mpr hLr₁))
+      (sub_neg.mpr (hLr₁.trans hr))
+  · rw [quadratic_derivative_eval, hsum]
+    nlinarith only [mul_pos ha (sub_pos.mpr hLr₁), mul_pos ha (sub_pos.mpr (hLr₁.trans hr))]
 
 /-- Two positive-leading quadratics have roots in the strict order
 `L < r₁ < s₁ < r₂ < s₂` if and only if the cancelled linear remainder has negative

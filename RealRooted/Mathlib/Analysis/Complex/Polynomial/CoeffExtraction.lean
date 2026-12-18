@@ -205,79 +205,32 @@ private theorem exists_eval_bound_of_tendstoLocallyUniformly_tsum
   let D : Set (τ → ℂ) := Metric.closedBall 0 r
   have hD : IsCompact D := isCompact_closedBall 0 r
   have hconvD := tendstoLocallyUniformly_iff_forall_isCompact.mp hconv D hD
-  have hevent := Metric.tendstoUniformlyOn_iff.mp hconvD 1 (by norm_num)
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hevent
-  let u : (τ →₀ ℕ) → ℝ := fun e => ‖c e * ∏ _i : τ, (r : ℂ) ^ e _i‖
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (Metric.tendstoUniformlyOn_iff.mp hconvD 1 one_pos)
+  have hc : Continuous fun x : τ → ℂ => ∑ k ∈ Finset.range N, ‖eval x (p k)‖ := by
+    simp only [eval_eq']
+    fun_prop
+  obtain ⟨A, hA⟩ := hD.exists_bound_of_continuousOn hc.continuousOn
+  let u := fun e : τ →₀ ℕ => ‖c e * ∏ i, (r : ℂ) ^ e i‖
   have hu : Summable u := hsum (fun _ => r)
-  let M : ℝ := ∑' e, u e
-  let A : ℝ := ∑ k ∈ Finset.range N, ∑ e ∈ (p k).support,
-    ‖(p k).coeff e‖ * r ^ (∑ i, e i)
-  refine ⟨A + M + 1, fun k x hx => ?_⟩
+  refine ⟨max A ((∑' e, u e) + 1), fun k x hx => ?_⟩
   have hxD : x ∈ D := by
-    change x ∈ Metric.closedBall 0 r
     rwa [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg hr.le]
-  have hmono : ∀ e : τ →₀ ℕ,
-      ‖c e * ∏ i, x i ^ e i‖ ≤ u e := by
-    intro e
-    rw [norm_mul, norm_prod]
-    change ‖c e‖ * ∏ i, ‖x i ^ e i‖ ≤
-      ‖c e * ∏ _i : τ, (r : ℂ) ^ e _i‖
-    rw [norm_mul, norm_prod]
+  rcases lt_or_ge k N with hk | hk
+  · apply le_max_of_le_left
+    have h := hA x hxD
+    rw [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _)] at h
+    exact (Finset.single_le_sum (f := fun j => ‖eval x (p j)‖)
+      (fun _ _ => norm_nonneg _) (Finset.mem_range.mpr hk)).trans h
+  · apply le_max_of_le_right
+    have h := hN k hk x hxD
+    rw [dist_eq_norm] at h
+    refine (norm_le_norm_add_norm_sub _ _).trans (add_le_add ?_ h.le)
+    refine (norm_tsum_le_tsum_norm (hsum x)).trans
+      (Summable.tsum_le_tsum (fun e => ?_) (hsum x) hu)
+    simp only [u, norm_mul, norm_prod, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos hr]
     gcongr with i
-    rw [norm_pow, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
-    exact pow_le_pow_left₀ (norm_nonneg _) (hx i) _
-  have hlimit :
-      ‖∑' e : τ →₀ ℕ, c e * ∏ i, x i ^ e i‖ ≤ M := by
-    exact (norm_tsum_le_tsum_norm (hsum x)).trans
-      (Summable.tsum_le_tsum hmono (hsum x) hu)
-  by_cases hk : N ≤ k
-  · have hclose := hN k hk x hxD
-    rw [dist_eq_norm] at hclose
-    calc
-      ‖MvPolynomial.eval x (p k)‖ ≤
-          ‖∑' e : τ →₀ ℕ, c e * ∏ i, x i ^ e i‖ +
-            ‖(∑' e : τ →₀ ℕ, c e * ∏ i, x i ^ e i) -
-              MvPolynomial.eval x (p k)‖ := by
-        have hadd := norm_add_le
-          (∑' e : τ →₀ ℕ, c e * ∏ i, x i ^ e i)
-          (MvPolynomial.eval x (p k) -
-            ∑' e : τ →₀ ℕ, c e * ∏ i, x i ^ e i)
-        have heq :
-            (∑' e : τ →₀ ℕ, c e * ∏ i, x i ^ e i) +
-                (MvPolynomial.eval x (p k) -
-                  ∑' e : τ →₀ ℕ, c e * ∏ i, x i ^ e i) =
-              MvPolynomial.eval x (p k) := by abel_nf
-        rwa [heq, norm_sub_rev] at hadd
-      _ ≤ M + 1 := add_le_add hlimit hclose.le
-      _ ≤ A + M + 1 := by
-        have hA : 0 ≤ A := Finset.sum_nonneg fun _ _ =>
-          Finset.sum_nonneg fun _ _ => mul_nonneg (norm_nonneg _) (pow_nonneg hr.le _)
-        linarith
-  · have hkN : k ∈ Finset.range N := Finset.mem_range.mpr (by lia)
-    rw [MvPolynomial.eval_eq']
-    calc
-      ‖∑ e ∈ (p k).support, (p k).coeff e * ∏ i, x i ^ e i‖ ≤
-          ∑ e ∈ (p k).support, ‖(p k).coeff e‖ * r ^ (∑ i, e i) := by
-        calc
-          _ ≤ ∑ e ∈ (p k).support,
-              ‖(p k).coeff e * ∏ i, x i ^ e i‖ := norm_sum_le _ _
-          _ ≤ _ := Finset.sum_le_sum fun e _ => by
-            rw [norm_mul, norm_prod, ← Finset.prod_pow_eq_pow_sum]
-            gcongr with i
-            rw [norm_pow]
-            exact pow_le_pow_left₀ (norm_nonneg _) (hx i) _
-      _ ≤ A := by
-        dsimp only [A]
-        exact Finset.single_le_sum
-          (s := Finset.range N)
-          (f := fun j => ∑ e ∈ (p j).support,
-            ‖(p j).coeff e‖ * r ^ (∑ i, e i))
-          (fun j _ => Finset.sum_nonneg fun e _ =>
-            mul_nonneg (norm_nonneg ((p j).coeff e))
-              (pow_nonneg hr.le (∑ i, e i))) hkN
-      _ ≤ A + M + 1 := by
-        have hM : 0 ≤ M := by exact tsum_nonneg fun _ => norm_nonneg _
-        linarith
+    exact hx i
 
 /-- If split polynomials converge locally uniformly to the explicit series
 `∑_α P_α(z)w^α`, then their `w^α` coefficient polynomials converge locally uniformly to

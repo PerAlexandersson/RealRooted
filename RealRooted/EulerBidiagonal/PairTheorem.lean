@@ -136,17 +136,13 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
   have hxroot : (generalStep κ a b u v f).eval x = 0 := isRoot_of_mem_roots hx
   have hA1 := generalComparison_sign_at_generalStep_root κ a b u v f d hf hfd hκ ha hb hell hQ x hx
   set σ : ℝ := (-1 : ℝ) ^ ((generalStep κ a b u v f).roots.countP (fun r => x < r)) with hσ
-  -- the deletion terms
   have hdel : ∀ s ∈ f.roots.toFinset,
       0 < (generalStep κ a b u v (f /ₘ (X - C s))).eval x * σ := by
     intro s hs
     have hsroot : f.IsRoot s := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)
     have hfs := isNegativeSimple_divByMonic_X_sub_C hf hsroot
     have hfsdeg : (f /ₘ (X - C s)).natDegree = d - 1 := by rw [natDegree_divByMonic_X_sub_C, hfd]
-    have hd1 : 1 ≤ d := by
-      have hcard : 0 < Multiset.card f.roots :=
-        Multiset.card_pos_iff_exists_mem.mpr ⟨s, Multiset.mem_toFinset.mp hs⟩
-      rwa [Polynomial.splits_iff_card_roots.mp hf.2.1, hfd] at hcard
+    have hd1 := natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hf.1 hsroot)
     obtain ⟨hBint, hBno⟩ := strictInterl_generalStep_mul_X_sub_C κ a b u v s (f /ₘ (X - C s))
       (d - 1) hfs hfsdeg hκ ha hb (fun k hk => hell k (by lia)) hQ
     rw [mul_divByMonic_eq_iff_isRoot.mpr hsroot] at hBint hBno
@@ -157,46 +153,22 @@ theorem strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl
     have hcnt := hBint.roots_countP_eq hTf.2.2.1.roots_nodup hTfs.2.2.1.roots_nodup x hx hxs
     have h := eval_sign hTfs.2.1 hTfs.2.2.2.1 x hxs
     rwa [← hcnt] at h
-  have hlin : ∀ (c : ℝ) (p : ℝ[X]),
-      generalStep κ a b u v (C c * p) = C c * generalStep κ a b u v p := by
-    intro c p
-    have h := (generalStepLinearMap κ a b u v).map_smul c p
-    simpa only [generalStepLinearMap_apply, smul_eq_C_mul] using h
-  have hTg : generalStep κ a b u v g =
-      C α * generalStep κ a b u v (X * f) + C β * generalStep κ a b u v f -
-        ∑ s ∈ f.roots.toFinset, C (-g.eval s / f.derivative.eval s) *
-          generalStep κ a b u v (f /ₘ (X - C s)) := by
-    have h := congrArg (generalStepLinearMap κ a b u v) hexp
-    have hrw : (C α * X + C β) * f = C α * (X * f) + C β * f := by ring
-    rw [hrw] at h
-    simp only [generalStepLinearMap_apply, map_sub, map_add, map_sum, hlin] at h
-    exact h
-  have hTXf : (generalStep κ a b u v (X * f)).eval x =
-      x * (generalComparison κ a b v f).eval x := by
-    rw [generalStep_X_mul]
-    simp only [eval_add, eval_mul, eval_X, hxroot, mul_zero, zero_add]
-  have hfirst : α * (x * (generalComparison κ a b v f).eval x) * σ < 0 := by
-    have h : 0 < (generalComparison κ a b v f).eval x * σ := hA1
-    have h2 : x * ((generalComparison κ a b v f).eval x * σ) < 0 := mul_neg_of_neg_of_pos hxneg h
-    have h3 := mul_neg_of_pos_of_neg hα h2
-    linarith
-  have hsum : 0 ≤ ∑ s ∈ f.roots.toFinset, (-g.eval s / f.derivative.eval s) *
-      ((generalStep κ a b u v (f /ₘ (X - C s))).eval x * σ) := by
-    apply Finset.sum_nonneg
-    exact fun s hs => mul_nonneg (hpos s (Multiset.mem_toFinset.mp hs)).le (hdel s hs).le
-  have hFx : (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).eval x =
-      (generalStep κ a b u v g).eval x := by
-    simp only [eval_add, eval_mul, eval_C, eval_X, hxroot, mul_zero, add_zero]
-  rw [hFx, hTg]
-  simp only [eval_sub, eval_add, eval_mul, eval_C, eval_finsetSum, hTXf, hxroot, mul_zero,
-    add_zero]
+  rw [add_mul, mul_assoc] at hexp
+  simp only [← smul_eq_C_mul] at hexp
+  have hTg := congrArg (generalStepLinearMap κ a b u v) hexp
+  simp only [map_sub, map_add, map_sum, map_smul, generalStepLinearMap_apply] at hTg
+  simp only [smul_eq_C_mul] at hTg
+  rw [hTg, generalStep_X_mul]
+  simp only [eval_sub, eval_add, eval_mul, eval_C, eval_X, eval_finsetSum, hxroot,
+    mul_zero, add_zero, zero_add]
   rw [sub_mul, Finset.sum_mul]
-  have : ∀ s ∈ f.roots.toFinset,
-      -g.eval s / f.derivative.eval s * (generalStep κ a b u v (f /ₘ (X - C s))).eval x * σ =
-      (-g.eval s / f.derivative.eval s) *
-        ((generalStep κ a b u v (f /ₘ (X - C s))).eval x * σ) := fun s _ => by ring
-  rw [Finset.sum_congr rfl this]
-  linarith
+  apply sub_neg.mpr
+  refine lt_of_lt_of_le ?_ (Finset.sum_nonneg ?_)
+  · rw [mul_assoc, mul_assoc]
+    exact mul_neg_of_pos_of_neg hα (mul_neg_of_neg_of_pos hxneg hA1)
+  · intro r hr
+    rw [mul_assoc]
+    exact mul_nonneg (hpos r (Multiset.mem_toFinset.mp hr)).le (hdel r hr).le
 
 
 /-- **Theorem C′ (positive regime).**  The general Euler step preserves strict interlacing of

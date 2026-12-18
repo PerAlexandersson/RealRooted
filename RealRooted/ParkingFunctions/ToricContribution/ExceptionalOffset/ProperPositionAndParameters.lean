@@ -76,89 +76,25 @@ theorem exceptionalEulerInverse_roots_pos
     (m ε : ℕ) {γ : ℝ} (hm : 0 < m)
     (hγ : (ε : ℝ) + 1 / 2 + m - 1 < γ) :
     ∀ r ∈ (exceptionalEulerInverse m ε γ).roots, 0 < r := by
-  let R := exceptionalEulerInverse m ε γ
-  have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hε : 0 ≤ (ε : ℝ) := by positivity
-  have hγpos : 0 < γ := by linarith
-  have hγsucc : (ε : ℝ) + 1 / 2 + m - 1 < γ + 1 := by linarith
-  have hsplit : R.Splits := by
-    simpa [R] using
-      exceptionalEulerInverse_pencil_splits
-        m ε (γ₁ := γ) (γ₂ := γ + 1) (a := 1) (b := 0)
-          hm hγ hγsucc (by linarith)
-  have hdegree : R.natDegree = m := by
-    dsimp only [R]
-    exact natDegree_exceptionalEulerInverse m ε hγpos
-  have hcardRoots : R.roots.card = m := by rw [Polynomial.splits_iff_card_roots.mp hsplit, hdegree]
-  have hOne : R.eval 1 ≠ 0 := by
-    have hsign :=
-      negOnePow_mul_exceptionalEulerInverse_eval_one_pos
-        m ε hm hγ
-    intro hzero
-    dsimp only [R] at hzero
-    rw [hzero, mul_zero] at hsign
-    linarith
-  have hcardInterior : m - 1 ≤
-      (R.roots.filter fun x => 0 < x ∧ x < 1).card := by
-    simpa [R] using
-      exceptionalEulerInverse_pencil_card_roots_Ioo_ge_sub_one
-        m ε (γ₁ := γ) (γ₂ := γ + 1) (a := 1) (b := 0)
-          hm hγ hγsucc (by linarith) (Or.inl one_ne_zero) (by simpa using hOne)
-  have hzero : R.coeff 0 = 1 := by
-    rw [coeff_zero_eq_eval_zero]
-    dsimp only [R]
-    exact exceptionalEulerInverse_eval_zero m ε hγpos.ne'
-  have hprod : 0 < R.roots.prod := by
-    have hcoeff := hsplit.coeff_zero_eq_leadingCoeff_mul_prod_roots
-    have hlead :=
-      negOnePow_mul_exceptionalEulerInverse_leadingCoeff_pos
-        m ε hγpos
-    rw [hzero, hdegree] at hcoeff
-    change 0 < (-1 : ℝ) ^ m * R.leadingCoeff at hlead
-    nlinarith
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hγpos : 0 < γ := by linarith [Nat.cast_nonneg (α := ℝ) ε]
   intro r hr
-  change r ∈ R.roots at hr
-  by_contra hrpos
-  have hrle : r ≤ 0 := le_of_not_gt hrpos
-  have hrzero : r ≠ 0 := by
-    intro hr0
-    subst r
-    have hR : R ≠ 0 := by
-      intro hRzero
-      rw [hRzero] at hdegree
-      simp at hdegree
-      lia
-    have hroot : R.IsRoot 0 := (Polynomial.mem_roots hR).mp hr
-    rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero, hzero] at hroot
-    norm_num at hroot
-  have hrneg : r < 0 := lt_of_le_of_ne hrle hrzero
-  let tail := R.roots.erase r
-  have hcons : r ::ₘ tail = R.roots :=
-    Multiset.cons_erase hr
-  have htailCard : tail.card = m - 1 := by
-    dsimp only [tail]
-    rw [Multiset.card_erase_of_mem hr, hcardRoots]
-    exact Nat.pred_eq_sub_one
-  have hfilterTail :
-      (tail.filter fun x => 0 < x ∧ x < 1).card = tail.card := by
-    have hfilterEq :
-        (R.roots.filter fun x => 0 < x ∧ x < 1) =
-          tail.filter fun x => 0 < x ∧ x < 1 := by
-      rw [← hcons]
-      simp only [Multiset.filter_cons, hrneg.not_gt, false_and,
-        ↓reduceIte, zero_add]
-    apply le_antisymm
-    · exact Multiset.card_le_card (Multiset.filter_le _ _)
-    · rwa [htailCard, ← hfilterEq]
-  have htailAll : ∀ x ∈ tail, 0 < x ∧ x < 1 :=
-    Multiset.filter_eq_self.mp
-      (Multiset.eq_of_le_of_card_le
-        (Multiset.filter_le _ _) hfilterTail.ge)
-  have htailProd : 0 < tail.prod := by
-    apply Multiset.prod_pos
-    exact fun x hx => (htailAll x hx).1
-  rw [← hcons, Multiset.prod_cons] at hprod
-  nlinarith
+  by_contra! hle
+  have hpos : 0 < (exceptionalEulerInverse m ε γ).eval r := by
+    rw [exceptionalEulerInverse, eval_finsetSum]
+    simp only [eval_monomial]
+    refine Finset.sum_pos' (fun k hk => ?_) ⟨0, Finset.mem_range.mpr (by lia), ?_⟩
+    · have hnum := realRisingFactorial_pos (a := (ε : ℝ) + 1 / 2 + m) k (by positivity)
+      have hden := realRisingFactorial_pos (a := (ε : ℝ) + 1 / 2) k (by positivity)
+      rw [exceptionalBaseCoeff, exceptional_realRisingFactorial_neg_nat_eq_factorial_div m k
+        (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
+      have hpow : 0 ≤ (-1 : ℝ) ^ k * r ^ k := by
+        rw [← mul_pow, neg_one_mul]
+        exact pow_nonneg (neg_nonneg.mpr hle) _
+      simp only [div_mul_eq_mul_div, mul_right_comm _ _ (r ^ k)]
+      positivity
+    · simp [hγpos.ne']
+  exact hpos.ne' (isRoot_of_mem_roots hr)
 
 private theorem neg_coeff_one_eq_sum_roots_inv
     {p : ℝ[X]} (hp : p.Splits) (hzero : p.coeff 0 = 1)
