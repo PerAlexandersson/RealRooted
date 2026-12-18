@@ -135,7 +135,7 @@ theorem zero_count_le {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f 0 �
   nlinarith
 
 
-private lemma summable_rpow_of_count {ι : Type*} (x : ι → ℝ) {δ A p : ℝ}
+private theorem summable_rpow_of_count {ι : Type*} (x : ι → ℝ) {δ A p : ℝ}
     (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hx : ∀ k, δ ≤ x k) (hp : 1 < p)
     (hcount : ∀ s : Finset ι, ∀ r : ℝ, 1 ≤ r →
@@ -143,85 +143,38 @@ private lemma summable_rpow_of_count {ι : Type*} (x : ι → ℝ) {δ A p : ℝ
     Summable fun k => x k ^ (-p) := by
   classical
   have hA : 0 ≤ A := by simpa using hcount ∅ 1 le_rfl
-  have hxpos : ∀ k, 0 < x k := fun k => hδ.trans_le (hx k)
-  set g : ι → ℕ := fun k => ⌈Real.logb 2 (x k)⌉₊
-  -- shell bound
-  set b : ℕ → ℝ := fun j => A * 2 ^ j * (δ * (2:ℝ) ^ ((j:ℝ) - 1)) ^ (-p) with hb
-  have hupper : ∀ k, x k ≤ 2 ^ g k := by
-    intro k
-    calc
-      x k = (2 : ℝ) ^ Real.logb 2 (x k) :=
-        (Real.rpow_logb (by norm_num) (by norm_num) (hxpos k)).symm
-      _ ≤ (2:ℝ) ^ ((g k : ℕ) : ℝ) :=
-        Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.le_ceil _)
-      _ = 2 ^ g k := Real.rpow_natCast _ _
-  have hlower : ∀ k, δ * (2:ℝ) ^ ((g k : ℝ) - 1) ≤ x k := by
-    intro k
-    rcases Nat.eq_zero_or_pos (g k) with h0 | hpos
-    · rw [h0]; simp only [Nat.cast_zero, zero_sub]
-      have : (2 : ℝ) ^ (-1 : ℝ) ≤ 1 :=
-        Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by norm_num)
-      nlinarith [hx k]
-    · have h1 : ((g k - 1 : ℕ) : ℝ) < Real.logb 2 (x k) :=
-        Nat.lt_ceil.1 (show g k - 1 < g k by lia)
-      have h2 : ((g k - 1 : ℕ) : ℝ) = (g k : ℝ) - 1 := by rw [Nat.cast_sub (by lia)]; simp
-      rw [h2] at h1
-      have h3 : (2:ℝ) ^ ((g k : ℝ) - 1) ≤ x k := by
-        calc (2:ℝ) ^ ((g k : ℝ) - 1) ≤ (2:ℝ) ^ Real.logb 2 (x k) :=
-              Real.rpow_le_rpow_of_exponent_le (by norm_num) h1.le
-          _ = x k := Real.rpow_logb (by norm_num) (by norm_num) (hxpos k)
-      have h4 : 0 ≤ (2:ℝ) ^ ((g k : ℝ) - 1) := by positivity
-      nlinarith
-  have hshell : ∀ s : Finset ι, ∀ j : ℕ,
-      ∑ k ∈ s with g k = j, x k ^ (-p) ≤ b j := by
-    intro s j
-    have hterm : ∀ k ∈ s.filter (fun k => g k = j),
-        x k ^ (-p) ≤ (δ * (2 : ℝ) ^ ((j : ℝ) - 1)) ^ (-p) := by
-      intro k hk
-      simp only [Finset.mem_filter] at hk
-      have := hlower k
-      rw [hk.2] at this
-      exact Real.rpow_le_rpow_of_nonpos (by positivity) this (by linarith)
-    have hcard : (((s.filter (fun k => g k = j))).card : ℝ) ≤ A * 2 ^ j := by
-      calc (((s.filter (fun k => g k = j))).card : ℝ)
-          ≤ ((s.filter (fun k => x k ≤ (2:ℝ) ^ j)).card : ℝ) := by
-            exact Nat.cast_le.2 (Finset.card_le_card (by
-              intro k hk
-              simp only [Finset.mem_filter] at hk ⊢
-              exact ⟨hk.1, hk.2 ▸ hupper k⟩))
-        _ ≤ A * 2 ^ j := hcount s _ (one_le_pow₀ (by norm_num))
-    calc ∑ k ∈ s with g k = j, x k ^ (-p)
-        ≤ ∑ k ∈ s with g k = j, (δ * (2 : ℝ) ^ ((j : ℝ) - 1)) ^ (-p) :=
-          Finset.sum_le_sum hterm
-      _ = ((s.filter (fun k => g k = j)).card : ℝ) * (δ * (2:ℝ) ^ ((j:ℝ) - 1)) ^ (-p) := by
-          rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ b j := mul_le_mul_of_nonneg_right hcard (by positivity)
-  -- geometric
-  have hbeq : ∀ j : ℕ, b j = (A * δ ^ (-p) * 2 ^ p) * ((2:ℝ) ^ (1 - p)) ^ j := by
-    intro j
-    simp only [hb]
-    rw [Real.mul_rpow hδ.le (by positivity), ← Real.rpow_mul (by norm_num),
-      ← Real.rpow_natCast ((2:ℝ) ^ (1 - p)), ← Real.rpow_mul (by norm_num),
-      ← Real.rpow_natCast (2:ℝ) j]
-    have e : (2:ℝ) ^ ((j:ℝ) * 1) * (2:ℝ) ^ ((j - 1) * -p) = 2 ^ p * 2 ^ ((1 - p) * j) := by
-      rw [← Real.rpow_add (by norm_num), ← Real.rpow_add (by norm_num)]; ring_nf
-    rw [mul_one] at e
-    calc A * 2 ^ (j:ℝ) * (δ ^ (-p) * 2 ^ ((j - 1) * -p))
-        = A * δ ^ (-p) * (2 ^ (j:ℝ) * 2 ^ ((j - 1) * -p)) := by ring
-      _ = _ := by rw [e]; ring
-  have hq0 : 0 ≤ (2:ℝ) ^ (1 - p) := by positivity
-  have hq1 : (2:ℝ) ^ (1 - p) < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
-  have hbsum : Summable b := by
-    have : b = fun j => (A * δ ^ (-p) * 2 ^ p) * ((2:ℝ) ^ (1 - p)) ^ j := funext hbeq
-    rw [this]; exact (summable_geometric_of_lt_one hq0 hq1).mul_left _
-  have hbnn : ∀ j, 0 ≤ b j := fun j => by simp only [hb]; positivity
-  refine summable_of_sum_le (c := ∑' j, b j) (fun k => Real.rpow_nonneg (hxpos k).le _)
-    (fun s => ?_)
+  choose g hlo hhi using fun k =>
+    exists_nat_pow_near ((one_le_div hδ).mpr (hx k)) (show (1 : ℝ) < 2 by norm_num)
+  let b (j : ℕ) := A * 2 ^ (j + 1) * (δ * 2 ^ j) ^ (-p)
+  have hsum : Summable b := by
+    have hq : (2 : ℝ) ^ (1 - p) < 1 :=
+      Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
+    refine ((summable_geometric_of_lt_one (by positivity) hq).mul_left
+      (A * 2 * δ ^ (-p))).congr fun j => ?_
+    unfold b
+    rw [sub_eq_add_neg, Real.rpow_add (by norm_num), Real.rpow_one, mul_pow,
+      Real.mul_rpow hδ.le (by positivity), ← Real.rpow_natCast_mul (by norm_num),
+      mul_comm (j : ℝ), Real.rpow_mul_natCast (by norm_num), pow_succ]
+    ring
+  refine summable_of_sum_le (c := ∑' j, b j)
+    (fun k => Real.rpow_nonneg (hδ.le.trans (hx k)) _) fun s => ?_
   rw [← Finset.sum_fiberwise_of_maps_to (t := s.image g) (g := g)
     (fun i hi => Finset.mem_image_of_mem g hi)]
-  calc ∑ j ∈ s.image g, ∑ k ∈ s with g k = j, x k ^ (-p)
-      ≤ ∑ j ∈ s.image g, b j := Finset.sum_le_sum fun j _ => hshell s j
-    _ ≤ ∑' j, b j := hbsum.sum_le_tsum _ (fun j _ => hbnn j)
+  refine le_trans (Finset.sum_le_sum ?_) (hsum.sum_le_tsum _ (fun j _ => by unfold b; positivity))
+  intro j _
+  have hcard : ((s.filter (fun k => g k = j)).card : ℝ) ≤ A * 2 ^ (j + 1) := by
+    refine le_trans (Nat.cast_le.mpr (Finset.card_le_card ?_))
+      (hcount s _ (one_le_pow₀ (by norm_num)))
+    intro k hk
+    obtain ⟨hks, rfl⟩ := Finset.mem_filter.mp hk
+    exact Finset.mem_filter.mpr ⟨hks, ((div_lt_iff₀ hδ).mp (hhi k)).le.trans
+      (mul_le_of_le_one_right (by positivity) hδ1)⟩
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right hcard
+    (show 0 ≤ (δ * 2 ^ j) ^ (-p) by positivity))
+  rw [← nsmul_eq_mul, ← Finset.sum_const]
+  refine Finset.sum_le_sum fun k hk => ?_
+  rw [← (Finset.mem_filter.mp hk).2, mul_comm δ]
+  exact Real.rpow_le_rpow_of_nonpos (by positivity) ((le_div_iff₀ hδ).mp (hlo k)) (by linarith)
 
 /-- An entire function that does not vanish at `0` has finite order at every point. -/
 theorem analyticOrderAt_ne_top_of_ne_zero {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f 0 ≠ 0)

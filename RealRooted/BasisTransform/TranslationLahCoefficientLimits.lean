@@ -121,81 +121,56 @@ theorem tendsto_translationLahEGFSeries
     Tendsto (fun i => (PowerSeries.coeff n (translationLahEGFSeries (βs i) (Ls i))).coeff k)
       l (𝓝 ((PowerSeries.coeff n (translationLahEGFSeries β L)).coeff k)) := by
   let e : ℝ[X] →+* PowerSeries ℝ := Polynomial.coeToPowerSeries.ringHom
-  have he (f : PowerSeries ℝ[X]) (j d : ℕ) :
-      PowerSeries.coeff d (PowerSeries.coeff j ((MvPowerSeries.map e) f)) =
-        (PowerSeries.coeff j f).coeff d := by
-    change PowerSeries.coeff d (e (PowerSeries.coeff j f)) = _
-    dsimp only [e]
-    rw [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe]
-  have hc (f : PowerSeries ℝ) (j : ℕ) :
-      PowerSeries.coeff j ((MvPowerSeries.map C) f) = C (PowerSeries.coeff j f) := by
-    rfl
-  have hB (j : ℕ) : Tendsto
-      (fun i => PowerSeries.coeff j (translationLahSubstitutionSeries (βs i)))
-      l (𝓝 (PowerSeries.coeff j (translationLahSubstitutionSeries β))) := by
-    cases j with
-    | zero => simpa only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
-        constantCoeff_translationLahSubstitutionSeries] using
-        (tendsto_const_nhds : Tendsto (fun _ : ι => (0 : ℝ)) l (𝓝 0))
-    | succ j => simpa only [coeff_translationLahSubstitutionSeries_succ] using hβ.pow j
-  have hAm := tendsto_translationLah_prefactor hLs hL hlim
-  have hBm : ∀ j, Tendsto
-      (fun i => PowerSeries.coeff j
-        ((PowerSeries.C X * (translationLahSubstitutionSeries (βs i)).map C).map e)) l
-      (𝓝 (PowerSeries.coeff j
-        ((PowerSeries.C X * (translationLahSubstitutionSeries β).map C).map e))) := by
-    intro j
-    apply (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr
-    intro d
-    simp only [PowerSeries.map, he, PowerSeries.coeff_C_mul, hc]
-    change Tendsto (fun i => (X * C
-      (PowerSeries.coeff j (translationLahSubstitutionSeries (βs i)))).coeff d) l
-      (𝓝 ((X * C (PowerSeries.coeff j (translationLahSubstitutionSeries β))).coeff d))
-    cases d with
-    | zero => simpa only [coeff_X_mul_zero] using
-        (tendsto_const_nhds : Tendsto (fun _ : ι => (0 : ℝ)) l (𝓝 0))
-    | succ d =>
-        simp only [coeff_X_mul, coeff_C]
-        by_cases hd : d = 0
-        · simpa only [hd, ite_true] using hB j
-        · simp only [ite_eq_right hd]
-          exact tendsto_const_nhds
-  have hin (b : ℝ) : PowerSeries.constantCoeff
-      (PowerSeries.C X * (translationLahSubstitutionSeries b).map C) = 0 := by
+  let B (b : ℝ) := PowerSeries.C X * (translationLahSubstitutionSeries b).map C
+  have hin (b : ℝ) : PowerSeries.constantCoeff (B b) = 0 := by
+    unfold B
     rw [map_mul, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_eq,
       PowerSeries.map, MvPowerSeries.constantCoeff_map, ← PowerSeries.constantCoeff_eq,
       constantCoeff_translationLahSubstitutionSeries, map_zero, mul_zero]
-  have hz (b : ℝ) : PowerSeries.constantCoeff
-      ((PowerSeries.C X * (translationLahSubstitutionSeries b).map C).map e) = 0 := by
+  have hz (b : ℝ) : PowerSeries.constantCoeff ((B b).map e) = 0 := by
     rw [PowerSeries.constantCoeff_eq, PowerSeries.map, MvPowerSeries.constantCoeff_map,
       ← PowerSeries.constantCoeff_eq, hin, map_zero]
-  have hE := PowerSeries.WithPiTopology.tendsto_coeff_subst_of_constantCoeff_zero
-    (fun i => hz (βs i)) (hz β)
-    (F := fun _ => (PowerSeries.exp ℝ[X]).map e)
-    (fun _ => tendsto_const_nhds) hBm
-  have hEm : Tendsto
-      (fun i => ((PowerSeries.exp ℝ[X]).subst
-        (PowerSeries.C X * (translationLahSubstitutionSeries (βs i)).map C)).map e) l
-      (𝓝 (((PowerSeries.exp ℝ[X]).subst
-        (PowerSeries.C X * (translationLahSubstitutionSeries β).map C)).map e)) := by
+  have hB (j : ℕ) : Tendsto (fun i => PowerSeries.coeff j ((B (βs i)).map e)) l
+      (𝓝 (PowerSeries.coeff j ((B β).map e))) := by
     apply (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr
-    have hm (b : ℝ) :
-        (((PowerSeries.exp ℝ[X]).subst
-          (PowerSeries.C X * (translationLahSubstitutionSeries b).map C)).map e) =
-        ((PowerSeries.exp ℝ[X]).map e).subst
-          ((PowerSeries.C X * (translationLahSubstitutionSeries b).map C).map e) := by
-      apply PowerSeries.map_subst
-      exact PowerSeries.HasSubst.of_constantCoeff_zero' (hin b)
+    intro d
+    simp only [B, e, PowerSeries.coeff_map, Polynomial.coeToPowerSeries.ringHom_apply,
+      Polynomial.coeff_coe, PowerSeries.coeff_C_mul]
+    cases d with
+    | zero =>
+      simp only [coeff_X_mul_zero]
+      exact tendsto_const_nhds
+    | succ d =>
+      simp only [coeff_X_mul, coeff_C]
+      by_cases hd : d = 0
+      · simp only [hd, ite_true]
+        cases j with
+        | zero =>
+          simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply,
+            constantCoeff_translationLahSubstitutionSeries]
+          exact tendsto_const_nhds
+        | succ j => simpa only [coeff_translationLahSubstitutionSeries_succ] using hβ.pow j
+      · simp only [ite_eq_right hd]
+        exact tendsto_const_nhds
+  have hE := PowerSeries.WithPiTopology.tendsto_coeff_subst_of_constantCoeff_zero
+    (fun i => hz (βs i)) (hz β) (F := fun _ => (PowerSeries.exp ℝ[X]).map e)
+    (fun _ => tendsto_const_nhds) hB
+  have hm (b : ℝ) :
+      ((PowerSeries.exp ℝ[X]).subst (B b)).map e =
+        ((PowerSeries.exp ℝ[X]).map e).subst ((B b).map e) :=
+    PowerSeries.map_subst (PowerSeries.HasSubst.of_constantCoeff_zero' (hin b)) _
+  have hEm : Tendsto (fun i => ((PowerSeries.exp ℝ[X]).subst (B (βs i))).map e) l
+      (𝓝 (((PowerSeries.exp ℝ[X]).subst (B β)).map e)) := by
+    apply (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).mpr
     simpa only [hm] using hE
   have ht := (PowerSeries.WithPiTopology.continuous_coeff _ k).continuousAt.tendsto.comp
     ((PowerSeries.WithPiTopology.continuous_coeff _ n).continuousAt.tendsto.comp
-      (hAm.mul hEm))
+      ((tendsto_translationLah_prefactor hLs hL hlim).mul hEm))
+  have he (f : PowerSeries ℝ[X]) :
+      PowerSeries.coeff n (MvPowerSeries.map e f) = e (PowerSeries.coeff n f) := rfl
   dsimp only [e] at he ht
-  simp only [Function.comp_def, ← map_mul, PowerSeries.map, he] at ht
-  change Tendsto (fun i => (PowerSeries.coeff n
-    (translationLahEGFSeries (βs i) (Ls i))).coeff k) l
-    (𝓝 ((PowerSeries.coeff n (translationLahEGFSeries β L)).coeff k)) at ht
-  exact ht
+  simpa only [translationLahEGFSeries, B, Function.comp_def, ← map_mul, PowerSeries.map, he,
+    Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe] using ht
 
 end
 end RealRooted

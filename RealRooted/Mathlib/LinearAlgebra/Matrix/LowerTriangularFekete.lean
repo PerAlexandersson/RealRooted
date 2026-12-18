@@ -189,7 +189,7 @@ private lemma inserted_small_minor_pos {N t : ℕ} {M : Matrix (Fin N) (Fin N) �
   exact hadm a.succ
 
 /-- Induction on the column span, assuming positivity of smaller-order minors. -/
-private lemma admissible_minor_pos_of_previous {N r t : ℕ}
+private theorem admissible_minor_pos_of_previous {N r t : ℕ}
     {M : Matrix (Fin N) (Fin N) ℝ} (hM : M.IsLowerTriangular)
     (hcontig : ∀ ⦃s : ℕ⦄, 1 ≤ s → s ≤ r → ∀ ⦃n₀ k₀ : ℕ⦄ (hn : n₀ + s ≤ N) (hk : k₀ ≤ n₀),
       0 < (M.submatrix (fun a : Fin s ↦ ⟨n₀ + a.1, by lia⟩)
@@ -204,79 +204,55 @@ private lemma admissible_minor_pos_of_previous {N r t : ℕ}
         0 < (M.submatrix rows cols).det := by
   intro d
   induction d using Nat.strong_induction_on with
-  | ind d ihd =>
-    intro rows cols hrows hcols hadm hspan
+  | ind d ih =>
+    intro rows cols hr hc hadm hspan
     by_cases hcut : ∃ l : Fin (t + 1), rows l.castSucc < cols l.succ
-    · exact admissible_minor_pos_of_cut hM hprev hrows hcols hadm hcut
-    · push Not at hcut
-      by_cases hgt : t + 1 < (cols (Fin.last (t + 1))).1 - (cols 0).1
-      · obtain ⟨cols', q, hcols', h0', hlast', hcomp⟩ :=
-          exists_insert_strictMono hcols hgt
-        have hcols'_succ_le := inserted_columns_le_rows hadm hcut hcols' hcomp
-        have hcols'_cast_le : ∀ a : Fin (t + 2), cols' a.castSucc ≤ rows a := fun a ↦
-          le_trans (hcols'.monotone (Fin.castSucc_le_succ a)) (hcols'_succ_le a)
-        have hid := det_submatrix_delete_three_term M rows cols' 0 q
-        rw [hcomp] at hid
-        have hcore : 0 < (M.submatrix (rows ∘ (0 : Fin (t + 2)).succAbove)
-            (cols' ∘ Fin.succ ∘ Fin.castSucc)).det := by
-          refine hprev (by lia)
-            (hrows.comp (0 : Fin (t + 2)).strictMono_succAbove)
-            (hcols'.comp (Fin.strictMono_succ.comp Fin.strictMono_castSucc)) (fun a ↦ ?_)
-          exact le_trans (hcols'_succ_le a.castSucc)
-            (hrows.monotone (by change a.1 ≤ a.1 + 1; lia))
-        have hsmall1 : 0 < (M.submatrix (rows ∘ (0 : Fin (t + 2)).succAbove)
-            (cols' ∘ Fin.castSucc ∘ q.succ.succAbove)).det := by
-          refine hprev (by lia)
-            (hrows.comp (0 : Fin (t + 2)).strictMono_succAbove)
-            (hcols'.comp (Fin.strictMono_castSucc.comp q.succ.strictMono_succAbove))
-            (fun a ↦ ?_)
-          have hle_idx : (q.succ.succAbove a).castSucc ≤ a.castSucc.succ := by
-            change (q.succ.succAbove a).1 ≤ a.1 + 1
-            by_cases hlt_a : a.castSucc < q.succ
-            · rw [Fin.succAbove_of_castSucc_lt _ _ hlt_a]; simp
-            · rw [Fin.succAbove_of_le_castSucc _ _ (not_lt.mp hlt_a)]; simp
-          exact le_trans (hcols'.monotone hle_idx)
-            (le_trans (hcols'_succ_le a.castSucc)
-              (hrows.monotone (by change a.1 ≤ a.1 + 1; lia)))
-        have hsmall2 := inserted_small_minor_pos hprev hrows hcols' hadm hcomp
-        have hbig1 : 0 < (M.submatrix rows (cols' ∘ Fin.succ)).det := by
-          have hlt_span : ((cols' ∘ Fin.succ) (Fin.last (t + 1))).1 -
-              ((cols' ∘ Fin.succ) 0).1 < d := by
-            have hgt0 : (cols 0).1 < (cols' (0 : Fin (t + 2)).succ).1 := by
-              rw [← h0']; exact hcols' (Fin.succ_pos 0)
-            have hle_last : (cols' (0 : Fin (t + 2)).succ).1 ≤
-                (cols (Fin.last (t + 1))).1 := by
-              rw [← hlast']; exact hcols'.monotone (Fin.le_last _)
-            change (cols' (Fin.last (t + 2))).1 - (cols' (0 : Fin (t + 2)).succ).1 < d
-            rw [hlast']; lia
-          exact ihd _ hlt_span hrows (hcols'.comp Fin.strictMono_succ) hcols'_succ_le rfl
-        have hbig2 : 0 < (M.submatrix rows (cols' ∘ Fin.castSucc)).det := by
-          have hlt_span : ((cols' ∘ Fin.castSucc) (Fin.last (t + 1))).1 -
-              ((cols' ∘ Fin.castSucc) 0).1 < d := by
-            have hlt_last :
-                (cols' (Fin.last (t + 1)).castSucc).1 < (cols (Fin.last (t + 1))).1 := by
-              rw [← hlast']
-              exact hcols' (show (Fin.last (t + 1)).castSucc < Fin.last (t + 2) by
-                change t + 1 < t + 2; lia)
-            change (cols' (Fin.last (t + 1)).castSucc).1 - (cols' 0).1 < d
-            rw [h0']; lia
-          exact ihd _ hlt_span hrows (hcols'.comp Fin.strictMono_castSucc) hcols'_cast_le rfl
-        exact pos_of_mul_pos_left
-          (hid ▸ add_pos (mul_pos hbig1 hsmall1) (mul_pos hbig2 hsmall2)) hcore.le
-      · have hcols_eq := strictMono_contiguous_of_span_le hcols hgt
-        have hkN : (cols 0).1 + (t + 2) ≤ N := by
-          have := hcols_eq (Fin.last (t + 1))
-          have hlt := (cols (Fin.last (t + 1))).2
-          simp only [Fin.val_last] at this
-          lia
-        have hmat : M.submatrix rows cols =
-            M.submatrix rows (fun b : Fin (t + 2) ↦ ⟨(cols 0).1 + b.1, by lia⟩) := by
-          ext a b
-          simp only [submatrix_apply]
-          congr 1; ext; exact hcols_eq b
-        rw [hmat]
-        exact admissible_minor_pos_contiguous_cols (by lia) hsr hprev hcontig hrows
-          hkN (hadm 0)
+    · exact admissible_minor_pos_of_cut hM hprev hr hc hadm hcut
+    push Not at hcut
+    by_cases hgt : t + 1 < (cols (Fin.last (t + 1))).1 - (cols 0).1
+    · obtain ⟨c, q, h, h0, hl, he⟩ := exists_insert_strictMono hc hgt
+      have hs := inserted_columns_le_rows hadm hcut h he
+      have small (u : Fin (t + 1) → Fin (t + 3)) (hu : StrictMono u)
+          (hb : ∀ a, u a ≤ a.castSucc.succ) :
+          0 < (M.submatrix (rows ∘ (0 : Fin (t + 2)).succAbove) (c ∘ u)).det :=
+        hprev (by lia) (hr.comp (0 : Fin (t + 2)).strictMono_succAbove) (h.comp hu)
+          fun a => (h.monotone (hb a)).trans
+            ((hs a.castSucc).trans (hr.monotone (Fin.castSucc_le_succ a)))
+      have hcore := small _ (Fin.strictMono_succ.comp Fin.strictMono_castSucc) (fun _ => le_rfl)
+      have h₁ := small _ (Fin.strictMono_castSucc.comp q.succ.strictMono_succAbove) (by
+        intro a
+        change (q.succ.succAbove a).1 ≤ a.1 + 1
+        rcases le_or_gt a q with ha | ha
+        · rw [Fin.succAbove_succ_of_le _ _ ha]; simp
+        · rw [Fin.succAbove_succ_of_lt _ _ ha]; simp)
+      have h₂ := inserted_small_minor_pos hprev hr h hadm he
+      have hid := det_submatrix_delete_three_term M rows c 0 q
+      rw [he] at hid
+      refine pos_of_mul_pos_left ?_ hcore.le
+      rw [hid]
+      refine add_pos (mul_pos ?_ h₁) (mul_pos ?_ h₂)
+      · refine ih _ ?_ hr (h.comp Fin.strictMono_succ) hs rfl
+        change (c (Fin.last (t + 2))).1 - (c (0 : Fin (t + 2)).succ).1 < d
+        have hfirst := h (Fin.succ_pos (0 : Fin (t + 2)))
+        rw [hl]
+        rw [h0] at hfirst
+        lia
+      · refine ih _ ?_ hr (h.comp Fin.strictMono_castSucc)
+          (fun a => (h.monotone (Fin.castSucc_le_succ a)).trans (hs a)) rfl
+        change (c (Fin.last (t + 1)).castSucc).1 - (c 0).1 < d
+        have hlast := h (Fin.castSucc_lt_last (Fin.last (t + 1)))
+        rw [h0]
+        rw [hl] at hlast
+        lia
+    · have he := strictMono_contiguous_of_span_le hc hgt
+      have hk : (cols 0).1 + (t + 2) ≤ N := by
+        have h := he (Fin.last (t + 1))
+        simp only [Fin.val_last] at h
+        lia
+      have heq : cols = fun b : Fin (t + 2) => (⟨(cols 0).1 + b.1, by lia⟩ : Fin N) :=
+        funext fun b => Fin.ext (he b)
+      rw [heq]
+      exact admissible_minor_pos_contiguous_cols (by lia) hsr hprev hcontig hr hk (hadm 0)
 
 /-- Lower-triangular Fekete criterion for strict positivity of admissible minors of a finite
 `N × N` real matrix: if `M` is lower triangular and every contiguous `s × s` minor with

@@ -108,7 +108,7 @@ private lemma mkInterleaving_ge (f : ℝ[X]) :
       exact le_trans hr₁r₂ (mkInterleaving_ge f r₂ rest' hrest hsorted_tail hsub_tail x hx)
 
 /-- The sub-multiset relation: `↑ss ≤ f'.roots`. -/
-private lemma mkInterleaving_sub_multiset (f : ℝ[X])
+private theorem mkInterleaving_sub_multiset (f : ℝ[X])
     (hdeg : 2 ≤ f.natDegree) :
     ∀ (rs : List ℝ) (hrs : ∀ r ∈ rs, f.IsRoot r)
       (_ : rs.Pairwise (· ≤ ·))
@@ -119,83 +119,58 @@ private lemma mkInterleaving_sub_multiset (f : ℝ[X])
     (∀ a, a ∈ (↑rs : Multiset ℝ) →
       (↑(mkInterleaving f rs hrs) : Multiset ℝ).count a + 1 ≤ (↑rs : Multiset ℝ).count a)
   | [], _, _, _ | [_], _, _, _ => ⟨Multiset.zero_le _, by simp [mkInterleaving]⟩
-  | r₁ :: r₂ :: rest, hrs, hsorted, hsub => by
-    have hr₁r₂ : r₁ ≤ r₂ := List.rel_of_pairwise_cons hsorted (.head _)
-    have hrest : ∀ r ∈ r₂ :: rest, f.IsRoot r :=
-      List.forall_mem_of_forall_mem_cons hrs
-    have hsorted_tail := (List.pairwise_cons.mp hsorted).2
-    have hsub_tail : (↑(r₂ :: rest) : Multiset ℝ) ≤ f.roots := by
-      exact (Multiset.le_cons_self _ r₁).trans hsub
-    have ih := mkInterleaving_sub_multiset f hdeg (r₂ :: rest) hrest hsorted_tail hsub_tail
-    have hf'_ne : f.derivative ≠ 0 :=
-      Polynomial.derivative_ne_zero.mpr (by lia)
-    have hge_tail : ∀ x ∈ mkInterleaving f (r₂ :: rest) hrest, r₂ ≤ x :=
-      mkInterleaving_ge f r₂ rest hrest hsorted_tail hsub_tail
-    let s : ℝ := if hlt : r₁ < r₂ then
-      (exists_root_derivative_between hlt (hrs r₁ (.head _))
-        (hrs r₂ (.tail _ (.head _)))).choose
-    else r₁
-    have hunfold : mkInterleaving f (r₁ :: r₂ :: rest) hrs =
-      s :: mkInterleaving f (r₂ :: rest) hrest := rfl
-    rw [hunfold]
-    constructor
-    · change s ::ₘ ↑(mkInterleaving f (r₂ :: rest) hrest) ≤ f.derivative.roots
-      have hs_root : f.derivative.IsRoot s :=
-        (mkInterleaving_spec f (r₁ :: r₂ :: rest) hrs hsorted hsub).1 s (by simp_all)
-      have hs_mem : s ∈ f.derivative.roots := (mem_roots hf'_ne).mpr hs_root
-      by_cases hlt : r₁ < r₂
-      · have hspec := (exists_root_derivative_between hlt
-          (hrs r₁ (.head _)) (hrs r₂ (.tail _ (.head _)))).choose_spec
-        have hs_notin : s ∉ (↑(mkInterleaving f (r₂ :: rest) hrest) : Multiset ℝ) := by
-          rw [Multiset.mem_coe]; grind
-        rw [Multiset.cons_le_of_notMem hs_notin]
-        lia
-      · have hr_eq : r₁ = r₂ := le_antisymm hr₁r₂ (not_lt.mp hlt)
-        have hs : s = r₁ := dite_eq_right hlt
-        rw [Multiset.le_iff_count]; intro a
-        rw [Multiset.count_cons]
-        split_ifs with heq
-        · have ih_B := ih.2 a (by simp_all)
-          have hcount_full : (↑(r₁ :: r₂ :: rest) : Multiset ℝ).count a ≤
-            f.rootMultiplicity a := by rw [← count_roots]; exact Multiset.count_le_of_le a hsub
-          have : (↑(r₁ :: r₂ :: rest) : Multiset ℝ).count a =
-            (↑(r₂ :: rest) : Multiset ℝ).count a + 1 := by simp_all
-          rw [this] at hcount_full
-          have hmult := rootMultiplicity_sub_one_le_derivative_rootMultiplicity_of_ne_zero
-            f a hf'_ne
-          simp only [count_roots] at *; lia
-        · simp only [add_zero]; exact Multiset.count_le_of_le a ih.1
-    · intro a ha
-      change a ∈ (r₁ ::ₘ ↑(r₂ :: rest) : Multiset ℝ) at ha
-      rw [Multiset.mem_cons] at ha
-      change (s ::ₘ ↑(mkInterleaving f (r₂ :: rest) hrest)).count a + 1 ≤
-        (r₁ ::ₘ ↑(r₂ :: rest) : Multiset ℝ).count a
+  | r :: t :: rs, hrs, hsort, hsub => by
+    have hrt : r ≤ t := List.rel_of_pairwise_cons hsort (.head _)
+    have ht := List.forall_mem_of_forall_mem_cons hrs
+    have htail := (List.pairwise_cons.mp hsort).2
+    have hle : (↑(t :: rs) : Multiset ℝ) ≤ f.roots :=
+      (Multiset.le_cons_self _ r).trans hsub
+    obtain ⟨hder, hcount⟩ := mkInterleaving_sub_multiset f hdeg (t :: rs) ht htail hle
+    let R : Multiset ℝ := ↑(t :: rs)
+    let S : Multiset ℝ := ↑(mkInterleaving f (t :: rs) ht)
+    have hR (a) (ha : a ∈ R) : t ≤ a := by
+      rcases List.mem_cons.mp (Multiset.mem_coe.mp ha) with rfl | ha
+      · exact le_rfl
+      · exact List.rel_of_pairwise_cons htail ha
+    have hS (a) (ha : a ∈ S) : t ≤ a :=
+      mkInterleaving_ge f t rs ht htail hle a (Multiset.mem_coe.mp ha)
+    let s := if h : r < t then
+      (exists_root_derivative_between h (hrs r (.head _)) (ht t (.head _))).choose else r
+    have hs : (r < s ∧ s < t) ∨ (s = r ∧ r = t) := by
+      unfold s
+      split_ifs with h
+      · obtain ⟨h₁, h₂, _⟩ :=
+          (exists_root_derivative_between h (hrs r (.head _)) (ht t (.head _))).choose_spec
+        exact Or.inl ⟨h₁, h₂⟩
+      · exact Or.inr ⟨rfl, le_antisymm hrt (not_lt.mp h)⟩
+    change s ::ₘ S ≤ f.derivative.roots ∧
+      ∀ a ∈ r ::ₘ R, (s ::ₘ S).count a + 1 ≤ (r ::ₘ R).count a
+    have hb (a) (ha : a ∈ r ::ₘ R) : (s ::ₘ S).count a + 1 ≤ (r ::ₘ R).count a := by
       rw [Multiset.count_cons, Multiset.count_cons]
-      by_cases heq : a = s <;> by_cases hr₁a : a = r₁
-      · rw [ite_eq_left heq, ite_eq_left hr₁a]
-        have hr_eq : r₁ = r₂ := by grind
-        simp_all
-      · rw [ite_eq_left heq, ite_eq_right hr₁a]; exfalso
-        rcases ha with rfl | ha_tail
-        · lia
-        · by_cases hlt : r₁ < r₂
-          · have hspec := (exists_root_derivative_between hlt
-              (hrs r₁ (.head _)) (hrs r₂ (.tail _ (.head _)))).choose_spec
-            have : a < r₂ := by lia
-            have : r₂ ≤ a := by
-              have hmem := Multiset.mem_coe.mp ha_tail
-              rcases List.mem_cons.mp hmem with h | h <;> simp_all
-            linarith
-          · lia
-      · rw [ite_eq_right heq, ite_eq_left hr₁a]
-        by_cases ha2 : a ∈ (↑(r₂ :: rest) : Multiset ℝ)
-        · grind
-        · have hlt : r₁ < r₂ := by lia
-          have : (↑(mkInterleaving f (r₂ :: rest) hrest) : Multiset ℝ).count a = 0 :=
-            Multiset.count_eq_zero.mpr (by
-              rw [Multiset.mem_coe]; grind)
-          lia
-      · grind
+      by_cases h : a ∈ R
+      · have hc : S.count a + 1 ≤ R.count a := hcount a h
+        have := hR a h
+        grind
+      · have har := (Multiset.mem_cons.mp ha).resolve_right h
+        have hat : a < t := lt_of_le_of_ne (har ▸ hrt) (fun e => h (by simp [R, e]))
+        have hz : S.count a = 0 := Multiset.count_eq_zero.mpr fun h => hat.not_ge (hS a h)
+        grind
+    refine ⟨?_, hb⟩
+    have hf' : f.derivative ≠ 0 := derivative_ne_zero.mpr (by lia)
+    by_cases h : s ∈ S
+    · have he : s = r := by have := hS s h; grind
+      refine Multiset.le_iff_count.mpr fun a => ?_
+      by_cases ha : a = s
+      · subst a
+        have hc := (hb s (Multiset.mem_cons.mpr (.inl he))).trans
+          (Multiset.count_le_of_le s hsub)
+        rw [count_roots] at hc ⊢
+        have := rootMultiplicity_sub_one_le_derivative_rootMultiplicity_of_ne_zero f s hf'
+        lia
+      · rw [Multiset.count_cons, ite_eq_right ha, add_zero]
+        exact Multiset.count_le_of_le a hder
+    · refine (Multiset.cons_le_of_notMem h).mpr ⟨(mem_roots hf').mpr ?_, hder⟩
+      exact (mkInterleaving_spec f (r :: t :: rs) hrs hsort hsub).1 s (.head _)
 
 /-- The recursively selected witness is the penultimate entry of `ss`.
 The product statement permits repeated entries and endpoint equality. -/

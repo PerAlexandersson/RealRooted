@@ -364,65 +364,30 @@ theorem quadraticInterlacingTangent_residue_nonneg
     (haroot : (quadraticInterlacingPencil F G H a).IsRoot r) :
     0 ≤ (quadraticInterlacingTangent F G a).eval r /
       (quadraticInterlacingPencil F G H a).derivative.eval r := by
-  have hsimpleA := hsimple a ha.le
-  have hder : (quadraticInterlacingPencil F G H a).derivative.eval r ≠ 0 :=
-    hsimpleA.eval_derivative_ne_zero haroot
-  by_cases hAzero : (quadraticInterlacingTangent F G a).eval r = 0
-  · rw [hAzero, zero_div]
-  let p : ℝ → ℝ[X] := fun s => quadraticParameterEvaluation F G H s
-  have hproot : (p r).IsRoot a :=
-    (quadraticParameterEvaluation_isRoot_iff F G H r a).2 haroot
-  have hpregular : (p r).derivative.eval a ≠ 0 := by
-    rw [show (p r).derivative.eval a =
-      2 * (quadraticInterlacingTangent F G a).eval r by
-        simpa only [p] using
-          derivative_eval_quadraticParameterEvaluation F G H r a]
-    exact mul_ne_zero (by norm_num) hAzero
-  obtain ⟨α, hαdiff, hαbase, hαroot⟩ :=
-    exists_contDiffAt_quadraticParameter_root hproot hpregular
+  by_cases hz : (quadraticInterlacingTangent F G a).eval r = 0
+  · rw [hz, zero_div]
+  have hroot := (quadraticParameterEvaluation_isRoot_iff F G H r a).2 haroot
+  have hreg : (quadraticParameterEvaluation F G H r).derivative.eval a ≠ 0 := by
+    rw [derivative_eval_quadraticParameterEvaluation]
+    exact mul_ne_zero (by norm_num) hz
+  obtain ⟨α, hα, hbase, hbranch⟩ := exists_contDiffAt_quadraticParameter_root hroot hreg
   apply quadraticInterlacingTangent_residue_nonneg_of_branch_limit
-    hαdiff.continuousAt hαbase hder
-  let E : Finset ℝ :=
-    F.roots.toFinset ∪ G.roots.toFinset ∪ H.roots.toFinset
-  have havoidNhds : ∀ᶠ s in nhds r, s ∉ E.erase r := by
-    have hopen : IsOpen ((↑(E.erase r) : Set ℝ)ᶜ) :=
-      (E.erase r).isClosed.isOpen_compl
-    exact hopen.mem_nhds (by simp)
-  have hαposNhds : ∀ᶠ s in nhds r, 0 < α s := by
-    apply continuousAt_const.eventually_lt hαdiff.continuousAt
-    simpa [hαbase] using ha
-  have hαroot' : ∀ᶠ s in nhdsWithin r (Set.Iio r),
-      (p s).IsRoot (α s) :=
-    hαroot.filter_mono nhdsWithin_le_nhds
-  have havoid : ∀ᶠ s in nhdsWithin r (Set.Iio r), s ∉ E.erase r :=
-    havoidNhds.filter_mono nhdsWithin_le_nhds
-  have hαpos : ∀ᶠ s in nhdsWithin r (Set.Iio r), 0 < α s :=
-    hαposNhds.filter_mono nhdsWithin_le_nhds
-  filter_upwards [hαroot', havoid, hαpos, self_mem_nhdsWithin] with
-    s hsroot hsavoid hsαpos hsr
-  have hsrne : s ≠ r := ne_of_lt hsr
-  have hsF : ¬F.IsRoot s := by
-    intro hs
-    exact hsavoid (Finset.mem_erase.mpr ⟨hsrne, by
-      simp only [E, Finset.mem_union, Multiset.mem_toFinset]
-      exact Or.inl (Or.inl ((Polynomial.mem_roots hFpos.ne_zero).2 hs))⟩)
-  have hsG : ¬G.IsRoot s := by
-    intro hs
-    exact hsavoid (Finset.mem_erase.mpr ⟨hsrne, by
-      simp only [E, Finset.mem_union, Multiset.mem_toFinset]
-      exact Or.inl (Or.inr ((Polynomial.mem_roots hGpos.ne_zero).2 hs))⟩)
-  have hsH : ¬H.IsRoot s := by
-    intro hs
-    exact hsavoid (Finset.mem_erase.mpr ⟨hsrne, by
-      simp only [E, Finset.mem_union, Multiset.mem_toFinset]
-      exact Or.inr ((Polynomial.mem_roots hHpos.ne_zero).2 hs)⟩)
-  have hsQroot :
-      (quadraticInterlacingPencil F G H (α s)).IsRoot s :=
-    (quadraticParameterEvaluation_isRoot_iff F G H s (α s)).1 hsroot
+    hα.continuousAt hbase ((hsimple a ha.le).eval_derivative_ne_zero haroot)
+  let E : Finset ℝ := F.roots.toFinset ∪ G.roots.toFinset ∪ H.roots.toFinset
+  have havoid : ∀ᶠ s in nhds r, s ∉ E.erase r :=
+    (E.erase r).isClosed.isOpen_compl.mem_nhds (by simp)
+  have hpos' : ∀ᶠ s in nhds r, 0 < α s :=
+    continuousAt_const.eventually_lt hα.continuousAt (by simpa only [hbase] using ha)
+  filter_upwards [hbranch.filter_mono nhdsWithin_le_nhds, havoid.filter_mono nhdsWithin_le_nhds,
+    hpos'.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with s hsroot hsavoid hspos hsr
+  have hs : s ∉ E := fun h => hsavoid (Finset.mem_erase.mpr ⟨ne_of_lt hsr, h⟩)
+  simp only [E, Finset.mem_union, Multiset.mem_toFinset, Polynomial.mem_roots hFpos.ne_zero,
+    Polynomial.mem_roots hGpos.ne_zero, Polynomial.mem_roots hHpos.ne_zero, not_or] at hs
   exact quadraticInterlacingTangent_residue_nonneg_of_nonexceptional
     hFpos hGpos hHpos hFG hGH hD hFdeg hGdeg hHdeg hdegree
-    hdegree_local hpos hsplits hsimple hsplits_recip hcoeff0_recip
-    hneg_recip (hsr.trans hr) hsF hsG hsH hsαpos hsQroot
+    hdegree_local hpos hsplits hsimple hsplits_recip hcoeff0_recip hneg_recip
+    (hsr.trans hr) hs.1.1 hs.1.2 hs.2 hspos
+    ((quadraticParameterEvaluation_isRoot_iff F G H s (α s)).1 hsroot)
 
 /-! ## Logarithmic-ratio endpoint -/
 

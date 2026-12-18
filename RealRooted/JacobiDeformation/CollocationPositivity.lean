@@ -178,83 +178,33 @@ theorem shiftedJacobiInner_normalizedCardinal_mul_X
       (if i = j then x j else 0) - τ *
         quasiJacobiCompressionCoordinate q α β τ x i *
         quasiJacobiCompressionCoordinate q α β τ x j := by
-  let bi := Lagrange.basis Finset.univ x i
-  let bj := Lagrange.basis Finset.univ x j
-  let wi := Lagrange.quadratureWeight
-    (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x i
-  let wj := Lagrange.quadratureWeight
-    (Polynomial.momentFunctionalLinearMap (shiftedJacobiMoment α β)) x j
-  let di := (quasiJacobiPolynomial q α β τ).derivative.eval (x i)
-  let dj := (quasiJacobiPolynomial q α β τ).derivative.eval (x j)
-  let N := shiftedJacobiInner α β (shiftedJacobiMonic (q - 1) α β)
-    (shiftedJacobiMonic (q - 1) α β)
-  have hwi : 0 < wi := shiftedJacobi_quadratureWeight_pos_of_roots
-    hq hα hβ x hx hroot i
-  have hwj : 0 < wj := shiftedJacobi_quadratureWeight_pos_of_roots
-    hq hα hβ x hx hroot j
-  have hnodal := nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot
-  have hdi : di ≠ 0 := by
-    change (quasiJacobiPolynomial q α β τ).derivative.eval (x i) ≠ 0
-    rw [← hnodal]
-    exact Lagrange.eval_derivative_nodal_ne_zero x hx i
-  have hdj : dj ≠ 0 := by
-    change (quasiJacobiPolynomial q α β τ).derivative.eval (x j) ≠ 0
-    rw [← hnodal]
-    exact Lagrange.eval_derivative_nodal_ne_zero x hx j
-  have hN : 0 < N := by
-    have hpmono :=
-      (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).isMonicOfDegree
-        (q - 1)
-    have hpos := shiftedJacobiMomentPairingBilinForm_posDef hα hβ
-      (shiftedJacobiMonic (q - 1) α β) hpmono.monic.ne_zero
+  let P := quasiJacobiPolynomial q α β τ
+  let M := shiftedJacobiMonic (q - 1) α β
+  let N := shiftedJacobiInner α β M M
+  have hN : 0 ≤ N := by
     simpa only [N, LinearMap.BilinMap.toQuadraticMap_apply,
-      Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using hpos
-  have hsi : Real.sqrt wi ≠ 0 := (Real.sqrt_pos.2 hwi).ne'
-  have hsj : Real.sqrt wj ≠ 0 := (Real.sqrt_pos.2 hwj).ne'
-  have hsN : (Real.sqrt N) ^ 2 = N := Real.sq_sqrt hN.le
-  have haction := Lagrange.X_mul_basis x j
-  rw [hnodal] at haction
-  have hpair := shiftedJacobi_derivative_mul_inner_basis_quasi
-    hq hα hβ x hx hroot i
-  change di * shiftedJacobiInner α β bi (quasiJacobiPolynomial q α β τ) =
-    -τ * N at hpair
-  have horth := shiftedJacobiInner_lagrangeBasis hq hα hβ x hx hroot i j
-  change shiftedJacobiInner α β bi bj = if i = j then wi else 0 at horth
-  change shiftedJacobiInner α β
-      (C (Real.sqrt wi)⁻¹ * bi) (X * (C (Real.sqrt wj)⁻¹ * bj)) = _
-  rw [show X * (C (Real.sqrt wj)⁻¹ * bj) =
-      C (Real.sqrt wj)⁻¹ * (X * bj) by ring,
-    shiftedJacobiInner_C_mul_left, shiftedJacobiInner_C_mul_right, haction,
-    shiftedJacobiInner_add_right, shiftedJacobiInner_C_mul_right,
-    shiftedJacobiInner_C_mul_right, horth]
-  change (Real.sqrt wi)⁻¹ * ((Real.sqrt wj)⁻¹ *
-      ((x j) * (if i = j then wi else 0) + dj⁻¹ *
-        shiftedJacobiInner α β bi (quasiJacobiPolynomial q α β τ))) =
-    (if i = j then x j else 0) - τ *
-      (Real.sqrt N / (di * Real.sqrt wi)) *
-      (Real.sqrt N / (dj * Real.sqrt wj))
-  rw [show shiftedJacobiInner α β bi (quasiJacobiPolynomial q α β τ) =
-      -τ * N / di by
-    apply (eq_div_iff hdi).2
-    simpa [mul_comm] using hpair]
-  by_cases hij : i = j
-  · subst j
-    simp only [ite_true]
-    change (Real.sqrt wi)⁻¹ * ((Real.sqrt wi)⁻¹ *
-        (x i * wi + di⁻¹ * (-τ * N / di))) =
-      x i - τ * (Real.sqrt N / (di * Real.sqrt wi)) *
-        (Real.sqrt N / (di * Real.sqrt wi))
-    field_simp [hdi, hsi]
-    rw [Real.sq_sqrt hwi.le, hsN]
-    ring
-  · simp only [ite_false, hij, mul_zero, zero_add]
-    rw [zero_sub]
-    change (Real.sqrt wi)⁻¹ * ((Real.sqrt wj)⁻¹ *
-        (dj⁻¹ * (-τ * N / di))) =
-      -(τ * (Real.sqrt N / (di * Real.sqrt wi)) *
-        (Real.sqrt N / (dj * Real.sqrt wj)))
-    field_simp [hdi, hdj, hsi, hsj]
-    rw [hsN]
+      Polynomial.momentPairingBilinForm_apply, shiftedJacobiInner] using
+      (shiftedJacobiMomentPairingBilinForm_posDef hα hβ).nonneg M
+  have hnodal := nodal_eq_quasiJacobiPolynomial (by lia) hα hβ x hx hroot
+  have hdi : P.derivative.eval (x i) ≠ 0 := by
+    simpa only [hnodal] using Lagrange.eval_derivative_nodal_ne_zero x hx i
+  have hpair : shiftedJacobiInner α β (Lagrange.basis Finset.univ x i) P =
+      -τ * (Real.sqrt N) ^ 2 / P.derivative.eval (x i) := by
+    rw [Real.sq_sqrt hN, eq_div_iff hdi, mul_comm]
+    exact shiftedJacobi_derivative_mul_inner_basis_quasi hq hα hβ x hx hroot i
+  have hdiag : x j * shiftedJacobiInner α β (normalizedJacobiCardinal α β x i)
+      (normalizedJacobiCardinal α β x j) = if i = j then x j else 0 := by
+    rw [shiftedJacobiInner_normalizedJacobiCardinal hq hα hβ x hx hroot]
+    split <;> simp
+  have hact := Lagrange.X_mul_basis x j
+  rw [hnodal] at hact
+  unfold P N M at hpair
+  rw [← hdiag]
+  unfold normalizedJacobiCardinal quasiJacobiCompressionCoordinate
+  rw [mul_left_comm X, hact]
+  simp only [shiftedJacobiInner_C_mul_left, shiftedJacobiInner_C_mul_right,
+    shiftedJacobiInner_add_right, hpair, div_eq_mul_inv, mul_inv]
+  ring
 
 /-- The abstract Gram compression is exactly the explicit diagonal
 rank-one compression used by the exterior-node determinant identity. -/

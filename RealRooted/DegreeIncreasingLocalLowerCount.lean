@@ -257,84 +257,60 @@ theorem degreeIncreasing_local_lower_count {f g : ℝ[X]}
         f.roots.count a ≤
           ((f + C μ * g).roots.filter (fun q => |q - a| < ρ)).card := by
   classical
-  rcases eq_or_ne f 0 with hf0 | hfne
-  · refine ⟨1, one_pos, ?_⟩
-    simp_all
-  obtain ⟨c, hc0⟩ := Finset.exists_notMem f.roots.toFinset
-  have hc : f.eval c ≠ 0 := fun h ↦
-    hc0 (Multiset.mem_toFinset.mpr (mem_roots'.mpr ⟨hfne, h⟩))
-  have hglc : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by
-    rintro rfl; simp only [natDegree_zero, Nat.not_lt_zero] at hlt)
-  set T : ℝ → ℝ := fun a =>
+  rcases eq_or_ne f 0 with rfl | hfne
+  · exact ⟨1, one_pos, by simp⟩
+  obtain ⟨c, hc⟩ := Finset.exists_notMem f.roots.toFinset
+  have hc' : f.eval c ≠ 0 := fun h =>
+    hc (Multiset.mem_toFinset.mpr ((mem_roots hfne).mpr h))
+  let D (a : ℝ) :=
     (∑ j ∈ Finset.range (f.roots.count a), |(taylor a g).coeff j|) / |g.leadingCoeff|
-      * (1 + (1 + ρ⁻¹) ^ g.natDegree) ^ g.natDegree / (min ρ 1) ^ g.natDegree with hT
-  set A : ℝ := ∑ a ∈ f.roots.toFinset, (max ρ (T a) + |c - a| + 1) with hA
-  obtain ⟨δ, hδ0, hδ⟩ := exists_mem_roots_abs_sub_gt f g hlt c hc A
-  refine ⟨δ, hδ0, fun μ hμ hμδ hsplit a ha => ?_⟩
-  obtain ⟨q, hq_mem, hq_gt⟩ := hδ μ hμ hμδ hsplit
-  set D : ℝ := (∑ j ∈ Finset.range (f.roots.count a), |(taylor a g).coeff j|)
-    / |g.leadingCoeff| with hD
-  have hAge : max ρ (T a) + |c - a| + 1 ≤ A := by
-    rw [hA]
-    refine Finset.single_le_sum (f := fun a ↦ max ρ (T a) + |c - a| + 1) ?_ ha
-    grind
-  have hqa : max ρ (T a) < |q - a| := by grind
-  set pnu : ℝ[X] := f + C μ * g with hpnu
-  have hμne : μ ≠ 0 := hμ.ne'
-  have hpdeg : pnu.natDegree = g.natDegree := by
-    rw [hpnu]
-    exact Polynomial.natDegree_add_C_mul_of_natDegree_lt hμne hlt
-  have hplc : pnu.leadingCoeff = μ * g.leadingCoeff := by
-    rw [hpnu]
-    exact Polynomial.leadingCoeff_add_C_mul_of_natDegree_lt hμne hlt
-  have hcne : pnu.leadingCoeff ≠ 0 := by simp_all
-  set ptil : ℝ[X] := C pnu.leadingCoeff⁻¹ * pnu with hptil
-  have hptil_monic : ptil.Monic := by
-    have hlc : ptil.leadingCoeff = pnu.leadingCoeff⁻¹ * pnu.leadingCoeff := by simp_all
-    rw [Monic, hlc, inv_mul_cancel₀ hcne]
-  have hptil_deg : ptil.natDegree = g.natDegree := by
-    rw [hptil, natDegree_C_mul (inv_ne_zero hcne), hpdeg]
-  have hptil_roots : ptil.roots = pnu.roots := by
-    rw [hptil]; exact roots_C_mul pnu (inv_ne_zero hcne)
-  set R : ℝ[X] := taylor a ptil with hR
-  have hR_monic : R.Monic := by
-    rw [hR, taylor_apply]; exact hptil_monic.comp (monic_X_add_C a) (by simp)
-  have hR_deg : R.natDegree = g.natDegree := by rw [hR, natDegree_taylor, hptil_deg]
-  have hpnu_card : pnu.roots.card = g.natDegree := by rw [← hsplit.natDegree_eq_card_roots, hpdeg]
-  have hR_roots : R.roots = pnu.roots.map (fun r => r - a) := by rw [hR, roots_taylor, hptil_roots]
-  have hR_splits : R.Splits := by
-    rw [splits_iff_card_roots, hR_roots, Multiset.card_map, hpnu_card, hR_deg]
-  set r0 : ℝ := q - a with hr0def
-  have hr0_mem : r0 ∈ R.roots := by simp_all
-  have hcard_f : f.roots.card = f.natDegree := hf.natDegree_eq_card_roots.symm
-  have hm : f.roots.count a ≤ g.natDegree := by
-    have h1 := Multiset.count_le_card a f.roots
-    grind
-  have hDnn : 0 ≤ D := by rw [hD]; positivity
-  have hlow : ∀ j, j < f.roots.count a → |R.coeff j| ≤ D := by
-    intro j hj
-    have hRj : R.coeff j = (taylor a g).coeff j / g.leadingCoeff := by
-      have hRe : R = C pnu.leadingCoeff⁻¹ * taylor a pnu := by simp_all
-      have e2 : (taylor a pnu).coeff j = μ * (taylor a g).coeff j := by
-        have et := coeff_taylor_add_C_mul a μ f g j
-        rw [hpnu, et, coeff_taylor_eq_zero_of_lt_count hj, zero_add]
-      rw [hRe, coeff_C_mul, e2, hplc, mul_inv]
+  let T (a : ℝ) :=
+    D a * (1 + (1 + ρ⁻¹) ^ g.natDegree) ^ g.natDegree / (min ρ 1) ^ g.natDegree
+  let A (a : ℝ) := max ρ (T a) + |c - a| + 1
+  obtain ⟨δ, hδ, hfar⟩ := exists_mem_roots_abs_sub_gt f g hlt c hc' (∑ a ∈ f.roots.toFinset, A a)
+  refine ⟨δ, hδ, fun μ hμ hμδ hsplit a ha => ?_⟩
+  obtain ⟨q, hq, hfarq⟩ := hfar μ hμ hμδ hsplit
+  have hA := Finset.single_le_sum (f := A) (fun b _ => by unfold A; positivity) ha
+  have hqa : max ρ (T a) < |q - a| := by unfold A at *; grind
+  let p := f + C μ * g
+  have hp : p.natDegree = g.natDegree := natDegree_add_C_mul_of_natDegree_lt hμ.ne' hlt
+  have hpne : p ≠ 0 := by
+    intro h
+    rw [h, natDegree_zero] at hp
+    lia
+  let P := C p.leadingCoeff⁻¹ * p
+  have hi := inv_ne_zero (leadingCoeff_ne_zero.mpr hpne)
+  have hroots : P.roots = p.roots := roots_C_mul p hi
+  have hmonic : P.Monic := by
+    unfold P
+    rw [mul_comm]
+    exact monic_mul_leadingCoeff_inv hpne
+  change _ ≤ (p.roots.filter (fun q => |q - a| < ρ)).card
+  rw [← hroots, ← card_filter_roots_near_eq_taylor]
+  refine near_card_ge_of_low_coeff_le_of_large_root g.natDegree ρ hρ (taylor a P)
+    ?_ ((hsplit.C_mul _).taylor a) ?_ _ ?_ (D a) (by unfold D; positivity) ?_ (q - a) ?_
+    ((le_max_left _ _).trans hqa.le) ?_
+  · rw [taylor_apply]
+    exact hmonic.comp (monic_X_add_C a) (by simp)
+  · rw [natDegree_taylor, show P.natDegree = p.natDegree from natDegree_C_mul hi, hp]
+  · exact (Multiset.count_le_card a _).trans (hf.natDegree_eq_card_roots ▸ hlt.le)
+  · intro j hj
+    have hj' : (taylor a P).coeff j = (taylor a g).coeff j / g.leadingCoeff := by
+      unfold P p
+      rw [taylor_mul, taylor_C, coeff_C_mul, coeff_taylor_add_C_mul,
+        coeff_taylor_eq_zero_of_lt_count hj, zero_add,
+        leadingCoeff_add_C_mul_of_natDegree_lt hμ.ne' hlt]
       field_simp
-    rw [hRj, abs_div, hD]
+    rw [hj', abs_div]
+    unfold D
     gcongr
     exact Finset.single_le_sum (f := fun k => |(taylor a g).coeff k|)
-      (fun x _ => abs_nonneg _) (Finset.mem_range.mpr hj)
-  have hres := near_card_ge_of_low_coeff_le_of_large_root g.natDegree ρ hρ R
-    hR_monic hR_splits hR_deg (f.roots.count a) hm D hDnn hlow r0 hr0_mem
-    (le_trans (le_max_left _ _) hqa.le)
-    (by
-      have hTlt : T a < |r0| := by simp_all
-      have hTa : T a = D * (1 + (1 + ρ⁻¹) ^ g.natDegree) ^ g.natDegree
-          / (min ρ 1) ^ g.natDegree := by simp only [hT, hD]
-      rw [hTa, div_lt_iff₀ (by positivity)] at hTlt
-      exact hTlt)
-  have htrans := card_filter_roots_near_eq_taylor a ρ ptil
-  simp_all
+      (fun _ _ => abs_nonneg _) (Finset.mem_range.mpr hj)
+  · rw [roots_taylor, hroots]
+    exact Multiset.mem_map.mpr ⟨q, hq, rfl⟩
+  · have hT := (le_max_right ρ (T a)).trans_lt hqa
+    unfold T at hT
+    exact (div_lt_iff₀ (by positivity)).mp hT
 
 end
 
