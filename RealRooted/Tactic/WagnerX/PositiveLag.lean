@@ -19,6 +19,41 @@ open Polynomial
 
 namespace RealRooted
 
+/-- A common left polynomial `L` of `g` and `X * f` also precedes `a g + c X f` when `a > 0`
+and `c ≥ 0`. -/
+private theorem strictInterl_pos_X_lag_combo_of_common_left {f g L : ℝ[X]} {a c : ℝ}
+    (hLg : StrictInterl L g) (hLXf : StrictInterl L (X * f)) (hL_pos : HasPosLeadingCoeff L)
+    (hg_pos : HasPosLeadingCoeff g) (hXf_pos : HasPosLeadingCoeff (X * f))
+    (ha : 0 < a) (hc : 0 ≤ c) :
+    StrictInterl L (C a * g + (C c * X) * f) := by
+  have hnonneg : ∀ ap ∈ [(a, g), (c, X * f)], 0 ≤ ap.1 := by
+    intro ap hap
+    rcases List.mem_cons.mp hap with rfl | hap
+    · exact ha.le
+    rcases List.mem_cons.mp hap with rfl | hap
+    · exact hc
+    · cases hap
+  have hstrictInterl : ∀ ap ∈ [(a, g), (c, X * f)], StrictInterl L ap.2 := by
+    intro ap hap
+    rcases List.mem_cons.mp hap with rfl | hap
+    · exact hLg
+    rcases List.mem_cons.mp hap with rfl | hap
+    · exact hLXf
+    · cases hap
+  have hpoly_pos :
+      ∀ ap ∈ [(a, g), (c, X * f)], HasPosLeadingCoeff ap.2 := by
+    intro ap hap
+    rcases List.mem_cons.mp hap with rfl | hap
+    · exact hg_pos
+    rcases List.mem_cons.mp hap with rfl | hap
+    · exact hXf_pos
+    · cases hap
+  have hex : ∃ ap ∈ [(a, g), (c, X * f)], 0 < ap.1 := ⟨(a, g), by simp, ha⟩
+  have hsum : StrictInterl L (weightedSum [(a, g), (c, X * f)]) :=
+    StrictInterl.weightedSum_left_of_common_left
+      [(a, g), (c, X * f)] L hnonneg hstrictInterl hL_pos hpoly_pos hex
+  simpa [weightedSum, mul_assoc, add_assoc] using hsum
+
 /-- Positive scalar-current plus nonnegative `X`-lag plateau step.
 
 This is the abstract step behind recurrences such as
@@ -39,33 +74,7 @@ theorem strictInterl_pos_X_lag_combo_of_strictInterl_nonneg {f g : ℝ[X]} {a c 
   have hX : StrictInterl g (X * f) := strictInterl_mul_X_of_strictInterl_of_nonneg h hfnn hgnn
   have hself : StrictInterl g g :=
     StrictInterl.refl (right_ne_zero_of_strictInterl h) (right_splits_of_strictInterl h)
-  have hnonneg : ∀ ap ∈ [(a, g), (c, X * f)], 0 ≤ ap.1 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact ha.le
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hc
-    · cases hap
-  have hstrictInterl : ∀ ap ∈ [(a, g), (c, X * f)], StrictInterl g ap.2 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hself
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hX
-    · cases hap
-  have hpoly_pos :
-      ∀ ap ∈ [(a, g), (c, X * f)], HasPosLeadingCoeff ap.2 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hg_pos
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hXf_pos
-    · cases hap
-  have hex : ∃ ap ∈ [(a, g), (c, X * f)], 0 < ap.1 := ⟨(a, g), by simp, ha⟩
-  have hsum : StrictInterl g (weightedSum [(a, g), (c, X * f)]) :=
-    StrictInterl.weightedSum_left_of_common_left
-      [(a, g), (c, X * f)] g hnonneg hstrictInterl hg_pos hpoly_pos hex
-  simpa [weightedSum, mul_assoc, add_assoc] using hsum
+  exact strictInterl_pos_X_lag_combo_of_common_left hself hX hg_pos hg_pos hXf_pos ha hc
 
 /-- The previous polynomial also precedes a positive-current, nonnegative
 `X`-lag step.  Together with `strictInterl_pos_X_lag_combo_of_strictInterl_nonneg`, this says
@@ -85,34 +94,7 @@ theorem strictInterl_left_pos_X_lag_combo_of_strictInterl_nonneg {f g : ℝ[X]} 
     strictInterl_self_X_mul_of_nonneg
       (left_ne_zero_of_strictInterl h) (left_splits_of_strictInterl h) hfnn
   have hXf_pos : HasPosLeadingCoeff (X * f) := hf_pos.X_mul
-  have hnonneg : ∀ ap ∈ [(a, g), (c, X * f)], 0 ≤ ap.1 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact ha.le
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hc
-    · cases hap
-  have hstrictInterl : ∀ ap ∈ [(a, g), (c, X * f)], StrictInterl f ap.2 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact h
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hXf
-    · cases hap
-  have hpoly_pos :
-      ∀ ap ∈ [(a, g), (c, X * f)], HasPosLeadingCoeff ap.2 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hg_pos
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hXf_pos
-    · cases hap
-  have hex : ∃ ap ∈ [(a, g), (c, X * f)], 0 < ap.1 :=
-    ⟨(a, g), by simp, ha⟩
-  have hsum : StrictInterl f (weightedSum [(a, g), (c, X * f)]) :=
-    StrictInterl.weightedSum_left_of_common_left
-      [(a, g), (c, X * f)] f hnonneg hstrictInterl hf_pos hpoly_pos hex
-  simpa [weightedSum, mul_assoc, add_assoc] using hsum
+  exact strictInterl_pos_X_lag_combo_of_common_left h hXf hf_pos hg_pos hXf_pos ha hc
 
 /-- Sequence induction for scalar positive-current plus nonnegative `X`-lag
 recurrences.  This is plateau-safe: it never converts the previous `StrictInterl`

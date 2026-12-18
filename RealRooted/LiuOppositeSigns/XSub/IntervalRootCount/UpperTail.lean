@@ -21,19 +21,15 @@ open Polynomial Filter
 
 namespace RealRooted
 namespace LiuOppositeSigns
-/-- If a unique right-endpoint root lies strictly above the largest left root
-and is negative, then the x-subtraction pencil has at least two roots in the
-closed upper tail above that largest left root. -/
-theorem
-    PositiveSplitRootCountPair.two_le_card_xSub_ge_of_left_largest_right_root_neg
+/-- If a right-endpoint root `y` lies strictly above the largest left root `a` and is
+negative, then the x-subtraction pencil is positive at `a` and negative at `y`. -/
+private theorem
+    PositiveSplitRootCountPair.eval_xSub_pos_and_neg_of_left_largest_right_root_neg
     {p q : ℝ[X]} (hpair : PositiveSplitRootCountPair p q)
     (hno : NoCommonRoots p q) {a y μ : ℝ}
     (ha : IsLargestRoot p a) (hy_mem : y ∈ q.roots)
-    (hay : a < y) (hy_neg : y < 0)
-    (hμ : 0 < μ)
-    (htop : Tendsto (fun x => (X * p - C μ * q).eval x) atTop atTop) :
-    2 ≤ ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card := by
-  let P := X * p - C μ * q
+    (hay : a < y) (hy_neg : y < 0) (hμ : 0 < μ) :
+    0 < (X * p - C μ * q).eval a ∧ (X * p - C μ * q).eval y < 0 := by
   have hy : q.IsRoot y :=
     (Polynomial.mem_roots hpair.right_pos.ne_zero).mp hy_mem
   have hqa : ¬ q.IsRoot a := hno a ha.isRoot
@@ -49,17 +45,32 @@ theorem
   have hq_a_neg : q.eval a < 0 :=
     (hpair.right_splits.eval_neg_iff_odd_card_roots_gt
       (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr hodd
-  have hP_ne : P ≠ 0 := by simpa [P] using hno.xSub_ne_zero_of_left_root ha.isRoot hμ.ne'
-  have hP_a_pos : 0 < P.eval a := by
-    have hmul : μ * q.eval a < 0 := mul_neg_of_pos_of_neg hμ hq_a_neg
-    have hneg : 0 < -(μ * q.eval a) := neg_pos.mpr hmul
-    simpa [P, eval_X_mul_sub_C_mul_of_left_isRoot ha.isRoot, neg_mul] using hneg
   have hp_y_pos : 0 < p.eval y :=
     eval_pos_of_all_roots_lt hpair.left_pos.ne_zero hpair.left_splits hpair.left_pos
       fun r hr => lt_of_le_of_lt (ha.roots_le r hr) hay
-  have hP_y_neg : P.eval y < 0 := by
-    have hmul : y * p.eval y < 0 := mul_neg_of_neg_of_pos hy_neg hp_y_pos
-    simpa [P, eval_X_mul_sub_C_mul_of_right_isRoot hy] using hmul
+  constructor
+  · have hmul : μ * q.eval a < 0 := mul_neg_of_pos_of_neg hμ hq_a_neg
+    have hneg : 0 < -(μ * q.eval a) := neg_pos.mpr hmul
+    simpa [eval_X_mul_sub_C_mul_of_left_isRoot ha.isRoot, neg_mul] using hneg
+  · have hmul : y * p.eval y < 0 := mul_neg_of_neg_of_pos hy_neg hp_y_pos
+    simpa [eval_X_mul_sub_C_mul_of_right_isRoot hy] using hmul
+
+/-- If a unique right-endpoint root lies strictly above the largest left root
+and is negative, then the x-subtraction pencil has at least two roots in the
+closed upper tail above that largest left root. -/
+theorem
+    PositiveSplitRootCountPair.two_le_card_xSub_ge_of_left_largest_right_root_neg
+    {p q : ℝ[X]} (hpair : PositiveSplitRootCountPair p q)
+    (hno : NoCommonRoots p q) {a y μ : ℝ}
+    (ha : IsLargestRoot p a) (hy_mem : y ∈ q.roots)
+    (hay : a < y) (hy_neg : y < 0)
+    (hμ : 0 < μ)
+    (htop : Tendsto (fun x => (X * p - C μ * q).eval x) atTop atTop) :
+    2 ≤ ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card := by
+  let P := X * p - C μ * q
+  have hP_ne : P ≠ 0 := by simpa [P] using hno.xSub_ne_zero_of_left_root ha.isRoot hμ.ne'
+  obtain ⟨hP_a_pos, hP_y_neg⟩ :=
+    hpair.eval_xSub_pos_and_neg_of_left_largest_right_root_neg hno ha hy_mem hay hy_neg hμ
   obtain ⟨c₁, hac₁, hc₁y, hc₁_root⟩ :=
     exists_isRoot_between_of_eval_mul_neg (p := P) hay
       (mul_neg_of_pos_of_neg hP_a_pos hP_y_neg)
@@ -217,29 +228,8 @@ theorem
     (Polynomial.mem_roots hpair.right_pos.ne_zero).mp hy_mem
   have hP_ne : P ≠ 0 := by simpa [P] using hno.xSub_ne_zero_of_left_root ha.isRoot hμ.ne'
   rcases lt_or_eq_of_le hy_nonpos with hy_neg | hy_zero
-  · have hqa : ¬ q.IsRoot a := hno a ha.isRoot
-    have hcard : (q.roots.filter (a < ·)).card = 1 := by
-      have hU_le : (q.roots.filter (a < ·)).card ≤ 1 :=
-        hpair.card_right_roots_filter_gt_le_one_of_left_largest_root ha
-      have hy_filter : y ∈ q.roots.filter (a < ·) :=
-        Multiset.mem_filter.mpr ⟨hy_mem, hay⟩
-      have hU_pos : 0 < (q.roots.filter (a < ·)).card :=
-        Multiset.card_pos_iff_exists_mem.mpr ⟨y, hy_filter⟩
-      exact le_antisymm hU_le hU_pos
-    have hodd : Odd (q.roots.filter (a < ·)).card := by simp [hcard]
-    have hq_a_neg : q.eval a < 0 :=
-      (hpair.right_splits.eval_neg_iff_odd_card_roots_gt
-        (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr hodd
-    have hP_a_pos : 0 < P.eval a := by
-      have hmul : μ * q.eval a < 0 := mul_neg_of_pos_of_neg hμ hq_a_neg
-      have hneg : 0 < -(μ * q.eval a) := neg_pos.mpr hmul
-      simpa [P, eval_X_mul_sub_C_mul_of_left_isRoot ha.isRoot, neg_mul] using hneg
-    have hp_y_pos : 0 < p.eval y :=
-      eval_pos_of_all_roots_lt hpair.left_pos.ne_zero hpair.left_splits hpair.left_pos
-        fun r hr => lt_of_le_of_lt (ha.roots_le r hr) hay
-    have hP_y_neg : P.eval y < 0 := by
-      have hmul : y * p.eval y < 0 := mul_neg_of_neg_of_pos hy_neg hp_y_pos
-      simpa [P, eval_X_mul_sub_C_mul_of_right_isRoot hy] using hmul
+  · obtain ⟨hP_a_pos, hP_y_neg⟩ :=
+      hpair.eval_xSub_pos_and_neg_of_left_largest_right_root_neg hno ha hy_mem hay hy_neg hμ
     obtain ⟨c, hac, _hcy, hc_root⟩ :=
       exists_isRoot_between_of_eval_mul_neg (p := P) hay
         (mul_neg_of_pos_of_neg hP_a_pos hP_y_neg)
@@ -287,17 +277,17 @@ private theorem one_le_card_xSub_ge_of_left_largest_no_right_root_above
   exact one_le_card_xSub_roots_filter_ge_of_left_root_right_eval_nonneg
     ha.isRoot hq_a_pos.le hμ (hno.xSub_ne_zero_of_left_root ha.isRoot hμ.ne') htop
 
-/-- Upper exterior-tail transfer above the largest left root.  If every
-right-endpoint root strictly above the largest left root is negative, then the
-closed upper tail of the x-subtraction pencil contains the strict upper
-right-root tail, plus one additional root.  The strict-negativity hypothesis
-keeps the endpoint-zero case separate. -/
-theorem
-    PositiveSplitRootCountPair.card_right_roots_gt_add_one_le_card_xSub_ge_of_left_largest_root
+/-- Shared upper exterior-tail transfer above the largest left root: if the
+pencil tends to `+∞` and every strict upper right root is negative or already
+forces two roots in the closed upper tail, then that tail contains the strict
+upper right-root tail plus one additional root. -/
+private theorem
+    PositiveSplitRootCountPair.card_right_roots_gt_add_one_le_card_xSub_ge_of_cases
     {p q : ℝ[X]} (hpair : PositiveSplitRootCountPair p q)
     (hno : NoCommonRoots p q) {a μ : ℝ}
     (ha : IsLargestRoot p a) (hμ : 0 < μ)
-    (hupper_neg : ∀ y ∈ q.roots, a < y → y < 0)
+    (hupper : ∀ y ∈ q.roots, a < y →
+      y < 0 ∨ 2 ≤ ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card)
     (htop : Tendsto (fun x => (X * p - C μ * q).eval x) atTop atTop) :
     (q.roots.filter (a < ·)).card + 1 ≤
       ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card := by
@@ -312,10 +302,27 @@ theorem
     obtain ⟨y, hy_filter⟩ := Multiset.card_pos_iff_exists_mem.mp hU_pos
     rw [Multiset.mem_filter] at hy_filter
     obtain ⟨hy_mem, hay⟩ := hy_filter
-    have htwo :=
-      hpair.two_le_card_xSub_ge_of_left_largest_right_root_neg
-        hno ha hy_mem hay (hupper_neg y hy_mem hay) hμ htop
-    simpa [U, hU] using htwo
+    rcases hupper y hy_mem hay with hy_neg | htwo
+    · simpa [U, hU] using hpair.two_le_card_xSub_ge_of_left_largest_right_root_neg
+        hno ha hy_mem hay hy_neg hμ htop
+    · simpa [U, hU] using htwo
+
+/-- Upper exterior-tail transfer above the largest left root.  If every
+right-endpoint root strictly above the largest left root is negative, then the
+closed upper tail of the x-subtraction pencil contains the strict upper
+right-root tail, plus one additional root.  The strict-negativity hypothesis
+keeps the endpoint-zero case separate. -/
+theorem
+    PositiveSplitRootCountPair.card_right_roots_gt_add_one_le_card_xSub_ge_of_left_largest_root
+    {p q : ℝ[X]} (hpair : PositiveSplitRootCountPair p q)
+    (hno : NoCommonRoots p q) {a μ : ℝ}
+    (ha : IsLargestRoot p a) (hμ : 0 < μ)
+    (hupper_neg : ∀ y ∈ q.roots, a < y → y < 0)
+    (htop : Tendsto (fun x => (X * p - C μ * q).eval x) atTop atTop) :
+    (q.roots.filter (a < ·)).card + 1 ≤
+      ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card :=
+  hpair.card_right_roots_gt_add_one_le_card_xSub_ge_of_cases hno ha hμ
+    (fun y hy_mem hay => Or.inl (hupper_neg y hy_mem hay)) htop
 
 /-- Upper exterior-tail transfer above the largest left root when the right
 natural degree is at most the left natural degree.  If every right-endpoint root
@@ -335,28 +342,12 @@ theorem PositiveSplitRootCountPair.upper_nonpos_tail_add_one_le_card_xSub_ge
     (hupper_nonpos : ∀ y ∈ q.roots, a < y → y ≤ 0)
     (htop : Tendsto (fun x => (X * p - C μ * q).eval x) atTop atTop) :
     (q.roots.filter (a < ·)).card + 1 ≤
-      ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card := by
-  let U := (q.roots.filter (a < ·)).card
-  have hU_le : U ≤ 1 := by
-    simpa [U] using hpair.card_right_roots_filter_gt_le_one_of_left_largest_root ha
-  have hcases : U = 0 ∨ U = 1 := by lia
-  rcases hcases with hU | hU
-  · simpa [U, hU] using one_le_card_xSub_ge_of_left_largest_no_right_root_above
-      hpair hno ha hμ (by simpa [U] using hU) htop
-  · have hU_pos : 0 < (q.roots.filter (a < ·)).card := by simp [U, hU]
-    obtain ⟨y, hy_filter⟩ := Multiset.card_pos_iff_exists_mem.mp hU_pos
-    rw [Multiset.mem_filter] at hy_filter
-    obtain ⟨hy_mem, hay⟩ := hy_filter
-    rcases lt_or_eq_of_le (hupper_nonpos y hy_mem hay) with hy_neg | hy_zero
-    · have htwo :=
-        hpair.two_le_card_xSub_ge_of_left_largest_right_root_neg
-          hno ha hy_mem hay hy_neg hμ htop
-      simpa [U, hU] using htwo
-    · have htwo :=
+      ((X * p - C μ * q).roots.filter (fun x => a ≤ x)).card :=
+  hpair.card_right_roots_gt_add_one_le_card_xSub_ge_of_cases hno ha hμ
+    (fun y hy_mem hay => (lt_or_eq_of_le (hupper_nonpos y hy_mem hay)).imp_right fun hy_zero =>
       hpair.two_le_card_xSub_ge_of_left_largest_right_root_zero
-        hno ha (by simpa [hy_zero] using hay)
-        (by simpa [hy_zero] using hy_mem) hqdeg hμ
-      simpa [U, hU] using htwo
+        hno ha (by simpa [hy_zero] using hay) (by simpa [hy_zero] using hy_mem) hqdeg hμ)
+    htop
 
 /-- Upper exterior-tail transfer above the largest left root in the
 right-successor case, when the top coefficient of the x-subtraction pencil is
@@ -388,27 +379,11 @@ theorem
     Polynomial.natDegree_pos_iff_degree_pos.mp hP_nat_pos
   have htop : Tendsto (fun x => P.eval x) atTop atTop :=
     P.tendsto_atTop_of_leadingCoeff_nonneg hP_degree_pos hP_pos.le
-  let U := (q.roots.filter (a < ·)).card
-  have hU_le : U ≤ 1 := by
-    simpa [U] using hpair.card_right_roots_filter_gt_le_one_of_left_largest_root ha
-  have hcases : U = 0 ∨ U = 1 := by lia
-  rcases hcases with hU | hU
-  · simpa [U, hU] using one_le_card_xSub_ge_of_left_largest_no_right_root_above
-      hpair hno ha hμ (by simpa [U] using hU) (by simpa [P] using htop)
-  · have hU_pos : 0 < (q.roots.filter (a < ·)).card := by simp [U, hU]
-    obtain ⟨y, hy_filter⟩ := Multiset.card_pos_iff_exists_mem.mp hU_pos
-    rw [Multiset.mem_filter] at hy_filter
-    obtain ⟨hy_mem, hay⟩ := hy_filter
-    rcases lt_or_eq_of_le (hupper_nonpos y hy_mem hay) with hy_neg | hy_zero
-    · have htwo :=
-        hpair.two_le_card_xSub_ge_of_left_largest_right_root_neg
-          hno ha hy_mem hay hy_neg hμ (by simpa [P] using htop)
-      simpa [U, hU] using htwo
-    · have htwo :=
-        hpair.two_le_card_xSub_ge_of_left_largest_right_root_zero_of_top_coeff_pos
-          hno ha (by simpa [hy_zero] using hay)
-          (by simpa [hy_zero] using hy_mem) hdeg hcoeff hμ
-      simpa [U, hU] using htwo
+  exact hpair.card_right_roots_gt_add_one_le_card_xSub_ge_of_cases hno ha hμ
+    (fun y hy_mem hay => (lt_or_eq_of_le (hupper_nonpos y hy_mem hay)).imp_right fun hy_zero =>
+      hpair.two_le_card_xSub_ge_of_left_largest_right_root_zero_of_top_coeff_pos
+        hno ha (by simpa [hy_zero] using hay) (by simpa [hy_zero] using hy_mem) hdeg hcoeff hμ)
+    (by simpa [P] using htop)
 
 /-- The last entry of the sorted distinct root list is a largest root. -/
 lemma isLargestRoot_getLast_of_roots_toFinset_sort_eq_cons_cons

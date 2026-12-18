@@ -65,7 +65,8 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_solved_conjectures(self) -> None:
         hits = self.nav.call("find_start", {"kind": "conjecture"})["hits"]
-        self.assertEqual(len(hits), 11)
+        expected = [p.slug for p in catalog.load_catalog(ROOT) if p.kind == "conjecture"]
+        self.assertCountEqual([h["page"]["slug"] for h in hits], expected)
         self.assertTrue(all(h["type"] == "page" for h in hits))
         self.assertTrue({"boros-moll", "zigzag-eulerian"}.issubset(
             {h["page"]["slug"] for h in hits}))

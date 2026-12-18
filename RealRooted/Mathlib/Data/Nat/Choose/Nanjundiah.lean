@@ -74,91 +74,36 @@ private theorem nanjundiah_aux
     (∑ j ∈ Finset.range (n + 1),
       Nat.choose A j * Nat.choose B (n - j) * Nat.choose (x + j) (m + n)) =
       Nat.choose x m * Nat.choose y n := by
+  have expand (j : ℕ) (hj : j ∈ range (n + 1)) :
+      choose (x + j) (m + n) =
+        ∑ r ∈ range (n + 1), choose j r * choose x (m + n - r) := by
+    rw [add_comm x j, Nat.add_choose_eq, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    symm
+    refine Finset.sum_subset (by grind) ?_
+    intro r _ hr
+    rw [choose_eq_zero_of_lt (by grind : j < r), zero_mul]
   calc
-    (∑ j ∈ Finset.range (n + 1),
-        Nat.choose A j * Nat.choose B (n - j) * Nat.choose (x + j) (m + n)) =
-      ∑ j ∈ Finset.range (n + 1),
-        Nat.choose A j * Nat.choose B (n - j) *
-          (∑ r ∈ Finset.range (m + n + 1),
-            Nat.choose j r * Nat.choose x (m + n - r)) := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      congr 1
-      have hv := Nat.add_choose_eq j x (m + n)
-      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hv
-      simpa [add_comm, Nat.succ_eq_add_one] using hv
-    _ = ∑ r ∈ Finset.range (m + n + 1),
-        Nat.choose x (m + n - r) *
-          (∑ j ∈ Finset.range (n + 1),
-            Nat.choose A j * Nat.choose B (n - j) * Nat.choose j r) := by
+    _ = ∑ r ∈ range (n + 1), choose x (m + n - r) *
+        ∑ j ∈ range (n + 1), choose A j * choose B (n - j) * choose j r := by
       simp_rw [Finset.mul_sum]
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro r hr
-      apply Finset.sum_congr rfl
-      intro j hj
-      ring
-    _ = ∑ r ∈ Finset.range (n + 1),
-        Nat.choose x (m + n - r) *
-          (∑ j ∈ Finset.range (n + 1),
-            Nat.choose A j * Nat.choose B (n - j) * Nat.choose j r) := by
-      symm
-      apply Finset.sum_subset
-      · grind
-      · intro r hrBig hrSmall
-        have hzero : (∑ j ∈ Finset.range (n + 1),
-            Nat.choose A j * Nat.choose B (n - j) * Nat.choose j r) = 0 := by
-          apply Finset.sum_eq_zero
-          intro j hj
-          rw [Nat.choose_eq_zero_of_lt (by grind : j < r), mul_zero]
-        rw [hzero, mul_zero]
-    _ = ∑ r ∈ Finset.range (n + 1),
-        Nat.choose x (m + n - r) *
-          (Nat.choose A r * Nat.choose (A - r + B) (n - r)) := by
-      apply Finset.sum_congr rfl
-      intro r hr
-      rw [weighted_vandermonde A B n r
-        (Nat.le_of_lt_succ (Finset.mem_range.mp hr))]
-    _ = Nat.choose x m *
-        ∑ r ∈ Finset.range (n + 1),
-          Nat.choose A r * Nat.choose (x - m) (n - r) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro r hr
-      have hrn : r ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
-      by_cases hrA : r ≤ A
+      rw [Finset.sum_comm (s := range (n + 1)) (t := range (n + 1))]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [expand j hj, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun r _ => by ring
+    _ = choose x m * choose y n := by
+      rw [show y = A + (x - m) by lia, Nat.add_choose_eq A (x - m),
+        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun r hr => ?_
+      have hrn := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
+      rw [weighted_vandermonde A B n r hrn]
+      rcases le_or_gt r A with hrA | hrA
       · have hm : m ≤ m + n - r := by lia
-        have hABr : A - r + B = m + n - r := by lia
         have hsub : m + n - r - m = n - r := by lia
-        have hchoose : Nat.choose (m + n - r) (n - r) =
-            Nat.choose (m + n - r) m := by
-          rw [← hsub]
-          exact Nat.choose_symm hm
-        have hmul := Nat.choose_mul (n := x) (k := m + n - r) (s := m) hm
-        rw [hsub] at hmul
-        rw [hABr, hchoose]
-        calc
-          Nat.choose x (m + n - r) *
-              (Nat.choose A r * Nat.choose (m + n - r) m) =
-              Nat.choose A r *
-                (Nat.choose x (m + n - r) * Nat.choose (m + n - r) m) := by ring
-          _ = Nat.choose A r *
-                (Nat.choose x m * Nat.choose (x - m) (n - r)) := by rw [hmul]
-          _ = Nat.choose x m *
-                (Nat.choose A r * Nat.choose (x - m) (n - r)) := by ring
-      · have hrA' : A < r := Nat.lt_of_not_ge hrA
-        rw [Nat.choose_eq_zero_of_lt hrA']
-        simp
-    _ = Nat.choose x m * Nat.choose y n := by
-      congr 1
-      have hv := Nat.add_choose_eq A (x - m) n
-      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hv
-      rw [show (∑ r ∈ Finset.range (n + 1),
-          Nat.choose A r * Nat.choose (x - m) (n - r)) =
-          Nat.choose (A + (x - m)) n by
-        simpa [Nat.succ_eq_add_one] using hv.symm]
-      congr 1
-      lia
+        have hsymm := Nat.choose_symm hm
+        have hmul := Nat.choose_mul (n := x) hm
+        rw [hsub] at hsymm hmul
+        rw [show A - r + B = m + n - r by lia, hsymm, mul_left_comm, hmul, mul_left_comm]
+      · simp [Nat.choose_eq_zero_of_lt hrA]
 
 /-! ### A weighted support reindexing -/
 

@@ -15,7 +15,7 @@ import RealRooted.PosCombo
 The Eulerian transformation `A°` of Brändén--Jochemko sends `1 ↦ 1` and
 `X ^ n ↦ X * A_n` for `n ≥ 1`, where `A_n = generalizedEulerian 1 (n - 1)` is the Eulerian
 polynomial (descent and excedance convention). Athanasiadis, *On the real-rootedness of the
-Eulerian transformation*, Theorem 1.1, shows that `A°` sends every nonnegative combination of
+Eulerian transformation*, Theorem 1, shows that `A°` sends every nonnegative combination of
 the magic basis `X ^ k * (1 + X) ^ (d - k)` to a real-rooted polynomial interlaced by
 `A°((1 + X) ^ d)` and `X * A_d`.
 
@@ -381,7 +381,7 @@ private theorem row_forall₂_scaled {d : ℕ} {c : ℕ → ℝ}
   exact List.forall₂_same.mpr fun j hj =>
     IsNonnegScalarMultiple.C_mul _ (hc j (by simpa [Nat.lt_succ_iff] using hj))
 
-/-- **Athanasiadis, Theorem 1.1** (Pólya frequency part): the Eulerian transformation sends a
+/-- **Athanasiadis, Theorem 1** (Pólya frequency part): the Eulerian transformation sends a
 nonnegative combination of the magic basis `X ^ k * (1 + X) ^ (d - k)` to a polynomial with
 nonnegative coefficients that is zero or real-rooted with nonpositive roots. -/
 theorem transform_magicExpansion_isPF {d : ℕ} {c : ℕ → ℝ}
@@ -400,7 +400,7 @@ theorem transform_magicExpansion_isPF {d : ℕ} {c : ℕ → ℝ}
     · exact Or.inr <| hsingle.closedSequence.splits (by
         simp [BrandenVecchi.reflectionClosure]) hzero
 
-/-- **Athanasiadis, Theorem 1.1** (interlacing part): for a nonnegative combination `f` of the
+/-- **Athanasiadis, Theorem 1** (interlacing part): for a nonnegative combination `f` of the
 magic basis of degree `d`, `A°((1 + X) ^ d) ≺ A° f ≺ image d`, where `image d = X * A_d`
 for `d ≥ 1`. -/
 theorem transform_magicExpansion_interl {d : ℕ} {c : ℕ → ℝ}

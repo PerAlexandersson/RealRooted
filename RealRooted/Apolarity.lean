@@ -586,86 +586,49 @@ theorem mem_closedBall_of_recip_avg {c : ℂ} {r : ℝ} (hr : 0 ≤ r) {w ζ : �
     (hz : ∀ z ∈ S, z ∈ Metric.closedBall c r)
     (hζ : (S.card : ℂ) / (w - ζ) = (S.map (fun z => 1 / (w - z))).sum) :
     ζ ∈ Metric.closedBall c r := by
-  -- Since `w ∉ closedBall c r` we have `r < ‖w - c‖`.  Set `α = w - c` and
-  -- `A = ‖w - c‖² - r² > 0`.
-  set α : ℂ := w - c
-  set A : ℝ := Complex.normSq α - r^2
-  have hA_pos : 0 < A := by
-    simp +zetaDelta at *;
-    simpa [ Complex.normSq_eq_norm_sq, dist_eq_norm ] using
-      pow_lt_pow_left₀ hw hr two_ne_zero;
-  -- By definition of $S$, we know that $1 / (w - z) \in S$ for all $z \in S$.
-  have h_reciprocal_in_S : ∀ z ∈ S,
-      (1 / (w - z)) ∈ {u : ℂ | A * Complex.normSq u - 2 * (α * u).re + 1 ≤ 0} := by
-    intro z hzS
-    have hz_dist : Complex.normSq (z - c) ≤ r^2 := by
-      have hz_norm : ‖z - c‖ ≤ r := by simpa [Metric.mem_closedBall, dist_eq_norm] using hz z hzS
-      rw [Complex.normSq_eq_norm_sq]
-      exact pow_le_pow_left₀ (norm_nonneg (z - c)) hz_norm 2
-    have hwz_ne : w - z ≠ 0 := by grind
+  let α := w - c
+  let A := ‖α‖ ^ 2 - r ^ 2
+  have hA : 0 ≤ A := by
+    have h : r < ‖α‖ := by simpa [α, Metric.mem_closedBall, dist_eq_norm] using hw
+    exact sub_nonneg.mpr (pow_le_pow_left₀ hr h.le 2)
+  let K := {u : ℂ | A * ‖u‖ ^ 2 - 2 * (α * u).re + 1 ≤ 0}
+  have hconv : Convex ℝ K := by
+    intro x hx y hy a b ha hb hab
+    have hsq : ConvexOn ℝ Set.univ (fun z : ℂ => ‖z‖ ^ 2) :=
+      convexOn_univ_norm.pow (fun z _ => norm_nonneg z) 2
+    have h := hsq.2 (Set.mem_univ x) (Set.mem_univ y) ha hb hab
+    simp only [K, Set.mem_ofPred_eq, mul_add, mul_smul_comm, Complex.add_re, Complex.smul_re,
+      smul_eq_mul] at hx hy h ⊢
+    linarith only [hab, mul_le_mul_of_nonneg_left h hA,
+      mul_nonpos_of_nonneg_of_nonpos ha hx, mul_nonpos_of_nonneg_of_nonpos hb hy]
+  have hmem (z : ℂ) : 1 / (w - z) ∈ K ↔ z ∈ Metric.closedBall c r := by
+    by_cases he : w = z
+    · subst z
+      simp [K, hw]
     let u := 1 / (w - z)
-    have hz_reciprocal :
-        Complex.normSq (α * u - 1) ≤ r^2 * Complex.normSq u := by
-      have hmul : α * u - 1 = (z - c) * u := by
-        dsimp [u]
-        field_simp [hwz_ne, α]
-        ring
-      rw [hmul, Complex.normSq_mul]
-      exact mul_le_mul_of_nonneg_right hz_dist (Complex.normSq_nonneg u)
-    have h_normSq_identity2 : Complex.normSq (α * u - 1) =
-        Complex.normSq α * Complex.normSq u - 2 * (α * u).re + 1 := by
-      simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-        Complex.one_re, Complex.one_im, Complex.mul_re, Complex.mul_im]
+    have hu : u ≠ 0 := one_div_ne_zero (sub_ne_zero.mpr he)
+    have hmul : α * u - 1 = (z - c) * u := by
+      dsimp [α, u]
+      field_simp [sub_ne_zero.mpr he]
       ring
-    simp only [Set.mem_ofPred_eq]
-    dsimp [A]
-    nlinarith [hz_reciprocal, h_normSq_identity2]
-  -- By definition of $S$, we know that $1 / (w - ζ) \in S$.
-  have h_reciprocal_in_S_ζ :
-      (1 / (w - ζ)) ∈ {u : ℂ | A * Complex.normSq u - 2 * (α * u).re + 1 ≤ 0} := by
-    have h_reciprocal_in_S_ζ : (S.card : ℂ)⁻¹ * (S.map (fun z => 1 / (w - z))).sum ∈
-        {u : ℂ | A * Complex.normSq u - 2 * (α * u).re + 1 ≤ 0} := by
-      have hconvex :
-          Convex ℝ {u : ℂ | A * Complex.normSq u - 2 * (α * u).re + 1 ≤ 0} := by
-        rw [show {u : ℂ | A * Complex.normSq u - 2 * (α * u).re + 1 ≤ 0} =
-            Metric.closedBall ((starRingEnd ℂ α) / A) (r / A) by
-          ext
-          simp only [Complex.mul_re, Set.mem_ofPred_eq, Metric.mem_closedBall]
-          rw [dist_eq_norm, Complex.norm_def]
-          simp [Complex.normSq, Complex.div_re, Complex.div_im]
-          ring_nf
-          norm_num [hA_pos.le]
-          rw [Real.sqrt_le_left] <;> ring_nf <;> norm_num [hA_pos.le, hA_pos.ne']
-          · field_simp
-            constructor <;> intro <;> nlinarith [Complex.normSq_apply α]
-          · positivity]
-        exact convex_closedBall ((starRingEnd ℂ α) / A) (r / A)
-      have havg := convex_multiset_avg_mem hconvex (S := S.map fun z => 1 / (w - z))
-        (by simpa using hS) (by
-          intro u hu
-          rcases Multiset.mem_map.mp hu with ⟨z, hz, rfl⟩
-          exact h_reciprocal_in_S z hz)
-      simpa [div_eq_inv_mul] using havg
-    convert h_reciprocal_in_S_ζ using 1;
-    rw [ ← hζ, inv_mul_eq_div, div_eq_mul_inv ]; ring_nf; aesop;
-  by_cases h : w - ζ = 0
-  · simp_all only [ne_eq, Metric.mem_closedBall, not_le, div_eq_mul_inv,
-      inv_zero, mul_zero, one_mul, Complex.mul_re, Set.mem_ofPred_eq, map_inv₀,
-      Complex.inv_re, Complex.sub_re, Complex.inv_im, Complex.sub_im, neg_sub,
-      neg_mul, mul_neg, sub_neg_eq_add, ge_iff_le]
-    norm_num [ ← hζ ] at *
-  · simp_all only [ne_eq, Metric.mem_closedBall, not_le, div_eq_mul_inv,
-      one_mul, Complex.mul_re, Set.mem_ofPred_eq, map_inv₀, Complex.inv_re,
-      Complex.sub_re, Complex.inv_im, Complex.sub_im, neg_sub, ge_iff_le]
-    simp_all only [dist_eq_norm, Complex.norm_def, Complex.normSq,
-      MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, Complex.sub_re, Complex.sub_im]
-    simp +zetaDelta only [sub_pos, Complex.sub_re, Complex.sub_im] at *
-    rw [ Real.sqrt_le_left hr ]
-    norm_num [ Complex.normSq ] at *;
-    have hD_pos :
-        0 < (w.re - ζ.re) * (w.re - ζ.re) + (w.im - ζ.im) * (w.im - ζ.im) := by
-      simpa [Complex.normSq_apply] using Complex.normSq_pos.mpr h
-    nlinarith [inv_pos.mpr hD_pos, mul_inv_cancel₀ (ne_of_gt hD_pos)]
+    have hid : A * ‖u‖ ^ 2 - 2 * (α * u).re + 1 = (‖z - c‖ ^ 2 - r ^ 2) * ‖u‖ ^ 2 := by
+      have h := congrArg Complex.normSq hmul
+      rw [Complex.normSq_sub, Complex.normSq_mul, Complex.normSq_mul, map_one, map_one,
+        mul_one] at h
+      simp only [Complex.normSq_eq_norm_sq] at h
+      dsimp [A]
+      linarith only [h]
+    change A * ‖u‖ ^ 2 - 2 * (α * u).re + 1 ≤ 0 ↔ _
+    rw [hid, ← not_lt, mul_pos_iff_of_pos_right (sq_pos_of_pos (norm_pos_iff.mpr hu)),
+      not_lt, sub_nonpos, sq_le_sq₀ (norm_nonneg _) hr, Metric.mem_closedBall, dist_eq_norm]
+  have havg := convex_multiset_avg_mem hconv (S := S.map fun z => 1 / (w - z))
+    (by simpa using hS) (by
+      intro u hu
+      obtain ⟨z, hzS, rfl⟩ := Multiset.mem_map.mp hu
+      exact (hmem z).mpr (hz z hzS))
+  have hc : (S.card : ℂ) ≠ 0 := by exact_mod_cast (Multiset.card_pos.mpr hS).ne'
+  rw [Multiset.card_map, ← hζ, div_div_cancel_left₀ hc, ← one_div] at havg
+  exact (hmem ζ).mp havg
 
 /-
 The polar derivative of a binomial lift is, up to the nonzero factor `n`, the
