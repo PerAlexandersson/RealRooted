@@ -205,6 +205,27 @@ theorem borderedMatrix_conjTranspose_mul_mul {S Q : Matrix (Fin n) (Fin n) 𝕜}
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [star_mul', star_star, mul_comm]
 
+/-- Coordinatewise scaling of `EuclideanSpace ℝ (Fin m)` by nonzero factors `α i`, as a linear
+equivalence. -/
+def diagScaleLin {m : ℕ} (α : Fin m → ℝ) (hα : ∀ i, α i ≠ 0) :
+    EuclideanSpace ℝ (Fin m) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin m) where
+  toFun y := WithLp.toLp 2 (fun i ↦ α i * y i)
+  invFun z := WithLp.toLp 2 (fun i ↦ (α i)⁻¹ * z i)
+  left_inv y := by
+    ext i
+    exact inv_mul_cancel_left₀ (hα i) (y i)
+  right_inv z := by
+    ext i
+    exact mul_inv_cancel_left₀ (hα i) (z i)
+  map_add' y₁ y₂ := by
+    ext i
+    simp only [PiLp.add_apply]
+    ring
+  map_smul' r y := by
+    ext i
+    simp only [PiLp.smul_apply, smul_eq_mul, RingHom.id_apply]
+    ring
+
 end MatrixConstructions
 
 section EigenvaluesAndTrace

@@ -1,6 +1,7 @@
 module
 
 import RealRooted.Derivative.LinearCombination
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 public import RealRooted.Mesh.Basic
 
 /-!
@@ -128,25 +129,6 @@ private lemma sign_near_simple_root (p : ℝ[X]) (s t : ℝ) (hs : p.IsRoot s)
   have hsq : 0 < (t - s) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hts)
   nlinarith
 
-private lemma exists_root_between_of_eval_mul_neg (f : ℝ[X]) (a b : ℝ)
-    (hab : a < b) (h : eval a f * eval b f < 0) :
-    ∃ y, a < y ∧ y < b ∧ f.IsRoot y := by
-  have hcont : ContinuousOn (fun u => eval u f) (Set.Icc a b) :=
-    f.continuous.continuousOn
-  have ha0 : eval a f ≠ 0 := by
-    rintro h0
-    rw [h0, zero_mul] at h
-    exact lt_irrefl _ h
-  rcases lt_or_gt_of_ne ha0 with ha | ha
-  · have hb : 0 < eval b f := by nlinarith
-    obtain ⟨y, ⟨hy1, hy2⟩, hy⟩ :=
-      intermediate_value_Ioo hab.le hcont ⟨ha, hb⟩
-    exact ⟨y, hy1, hy2, hy⟩
-  · have hb : eval b f < 0 := by nlinarith
-    obtain ⟨y, ⟨hy1, hy2⟩, hy⟩ :=
-      intermediate_value_Ioo' hab.le hcont ⟨hb, ha⟩
-    exact ⟨y, hy1, hy2, hy⟩
-
 private lemma gap_root (p : ℝ[X]) (c : ℝ) (s t : ℝ) (hst : s < t)
     (hs : p.IsRoot s) (ht : p.IsRoot t)
     (hds : eval s (derivative p) ≠ 0) (hdt : eval t (derivative p) ≠ 0)
@@ -173,7 +155,8 @@ private lemma gap_root (p : ℝ[X]) (c : ℝ) (s t : ℝ) (hst : s < t)
     by_contra h
     push Not at h
     nlinarith [mul_pos_of_neg_of_neg (neg_neg_of_pos e1) e2, sq_nonneg (eval m p)]
-  apply exists_root_between_of_eval_mul_neg _ s t hst
+  refine (exists_isRoot_Ioo_of_eval_mul_neg (p := p - C c * derivative p) hst ?_).imp
+    fun _ hy => ⟨hy.1.1, hy.1.2, hy.2⟩
   have hs0 : eval s p = 0 := hs
   have ht0 : eval t p = 0 := ht
   simp only [eval_sub, eval_mul, eval_C, hs0, ht0]
@@ -184,9 +167,9 @@ private lemma gap_root (p : ℝ[X]) (c : ℝ) (s t : ℝ) (hst : s < t)
 private theorem exists_root_of_eval_mul_neg_of_ne (f : ℝ[X]) {a b : ℝ} (hab : a ≠ b)
     (h : eval a f * eval b f < 0) : ∃ y, 0 < (y - a) * (b - a) ∧ f.IsRoot y := by
   rcases hab.lt_or_gt with hab | hab
-  · obtain ⟨y, h1, h2, hy⟩ := exists_root_between_of_eval_mul_neg f a b hab h
+  · obtain ⟨y, ⟨h1, h2⟩, hy⟩ := exists_isRoot_Ioo_of_eval_mul_neg hab h
     exact ⟨y, by nlinarith, hy⟩
-  · obtain ⟨y, h1, h2, hy⟩ := exists_root_between_of_eval_mul_neg f b a hab (by linarith)
+  · obtain ⟨y, ⟨h1, h2⟩, hy⟩ := exists_isRoot_Ioo_of_eval_mul_neg (p := f) hab (by linarith)
     exact ⟨y, by nlinarith, hy⟩
 
 private theorem end_root (p : ℝ[X]) (S : Finset ℝ)

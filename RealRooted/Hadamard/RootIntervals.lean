@@ -488,90 +488,15 @@ private theorem tendsto_eval_map_schurSzegoComp_taylor (D : ℕ) (f G : ℝ[X]) 
   simp only [h1, h0]
   exact (hΨ.tendsto 0).comp he
 
-/-- **Root intervals of Schur--Szegő compositions, ray version.**  Let `G` have exact degree `D`
-and roots in `[-b, 0]`, and let `f` have exact degree `D` and roots in `[-v, 0]`, with
-`0 ≤ b` and `0 ≤ v`.  Then `schurSzegoComp D f G` is rooted in `[-(b v), 0]`.
-
-The roots may touch `0`, so `IsRealRootedIn.schurSzegoComp_Icc` does not apply directly.  We apply
-it to the Taylor shifts `G(X + ε)`, rooted in `[-(b + ε), -ε]`, and pass to the limit `ε → 0` using
-that the roots of a pointwise limit stay in a closed set
-(`Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le`).  Taking `b = v = 1` shows that a
-full-degree polynomial rooted in `[-1, 0]` preserves the interval `[-1, 0]` under fixed-degree
-Schur--Szegő composition with full-degree inputs. -/
-theorem IsRealRootedIn.schurSzegoComp_Icc_zero {D : ℕ} {f G : ℝ[X]} {b v : ℝ} (hb : 0 ≤ b)
-    (hv : 0 ≤ v) (hf : IsRealRootedIn (Icc (-v) 0) f) (hG : IsRealRootedIn (Icc (-b) 0) G)
-    (hfdeg : f.natDegree = D) (hGdeg : G.natDegree = D) :
-    IsRealRootedIn (Icc (-(b * v)) 0) (schurSzegoComp D f G) := by
-  have hS0 := schurSzegoComp_ne_zero_of_natDegree_eq hf.ne_zero hG.ne_zero hfdeg hGdeg
-  have key : ∀ c : ℝ, b * v < c → ∀ z : ℂ,
-      ((schurSzegoComp D f G).map Complex.ofRealHom).IsRoot z →
-        z.im = 0 ∧ -c ≤ z.re ∧ z.re ≤ 0 := by
-    intro c hc z hz
-    set δ : ℝ := (c - b * v) / (v + 1) with hδdef
-    have hδ : 0 < δ := div_pos (by linarith) (by linarith)
-    have hδc : δ * (v + 1) = c - b * v := by rw [hδdef]; field_simp
-    set e : ℕ → ℝ := fun k => δ * (1 / ((k : ℝ) + 1)) with hedef
-    have he : Tendsto e atTop (𝓝 0) := by
-      simpa only [hedef, mul_zero] using
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul δ
-    have hepos : ∀ k, 0 < e k := fun k => by positivity
-    have heδ : ∀ k, e k ≤ δ := fun k => by
-      have : 1 / ((k : ℝ) + 1) ≤ 1 := by
-        rw [div_le_one (by positivity)]
-        linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-      simpa [hedef] using mul_le_mul_of_nonneg_left this hδ.le
-    have hrooted : ∀ k, IsRealRootedIn (Icc (-((b + e k) * v)) (-(e k * 0)))
-        (schurSzegoComp D f (taylor (e k) G)) := fun k => by
-      have hT : IsRealRootedIn (Icc (-(b + e k)) (-(e k))) (taylor (e k) G) := by
-        have h := hG.comp_C_mul_X_add_C_Icc_of_pos (e k) one_pos
-        rw [taylor_apply, show (X + C (e k) : ℝ[X]) = C 1 * X + C (e k) by simp]
-        refine h.mono fun x hx => ?_
-        simp only [mem_Icc, div_one] at hx ⊢
-        constructor <;> linarith [hx.1, hx.2]
-      refine IsRealRootedIn.schurSzegoComp_Icc (hepos k) (by linarith [hepos k]) le_rfl
-        (by linarith) (hf.mono fun x hx => ?_) hT hfdeg (by rw [natDegree_taylor, hGdeg])
-      simp only [mem_Icc, neg_zero] at hx ⊢
-      exact hx
-    have hmem := Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le
-      (S := {w : ℂ | w.im = 0} ∩ {w : ℂ | -c ≤ w.re} ∩ {w : ℂ | w.re ≤ 0})
-      (((isClosed_eq Complex.continuous_im continuous_const).inter
-        (isClosed_le continuous_const Complex.continuous_re)).inter
-        (isClosed_le Complex.continuous_re continuous_const))
-      (p := fun k => (schurSzegoComp D f (taylor (e k) G)).map Complex.ofRealHom)
-      (N := D)
-      (fun k => natDegree_map_le.trans (natDegree_schurSzegoComp_le D f _))
-      (fun k r hr => by
-        rw [(hrooted k).splits.roots_map Complex.ofRealHom, Multiset.mem_map] at hr
-        obtain ⟨s, hs, rfl⟩ := hr
-        have hs' := (hrooted k).mem_of_mem_roots hs
-        simp only [mem_Icc] at hs'
-        have h1 : (b + e k) * v ≤ c := by nlinarith [heδ k, mul_le_mul_of_nonneg_right (heδ k) hv]
-        refine ⟨⟨Complex.ofReal_im s, ?_⟩, ?_⟩
-        · change -c ≤ (s : ℂ).re
-          rw [Complex.ofReal_re]
-          linarith [hs'.1]
-        · change (s : ℂ).re ≤ 0
-          rw [Complex.ofReal_re]
-          simpa using hs'.2)
-      (fun μ => tendsto_eval_map_schurSzegoComp_taylor D f G μ he)
-      z ((mem_roots (Polynomial.map_ne_zero hS0)).2 hz)
-    exact ⟨hmem.1.1, hmem.1.2, hmem.2⟩
-  have hroot : ∀ x ∈ (schurSzegoComp D f G).roots,
-      ((schurSzegoComp D f G).map Complex.ofRealHom).IsRoot (x : ℂ) := fun x hx =>
-    Polynomial.IsRoot.map (f := Complex.ofRealHom) ((mem_roots hS0).1 hx)
-  refine ⟨hS0, Polynomial.splits_of_all_roots_real fun z hz => (key _ (lt_add_one _) z hz).1,
-    fun x hx => ⟨?_, ?_⟩⟩
-  · by_contra hlt
-    push Not at hlt
-    have := (key ((b * v - x) / 2) (by linarith) (x : ℂ) (hroot x hx)).2.1
-    simp only [Complex.ofReal_re] at this
-    linarith
-  · simpa using (key (b * v + 1) (lt_add_one _) (x : ℂ) (hroot x hx)).2.2
-
 /-- **Ray root intervals for lower-degree inputs.** Let `G` have exact degree `D` and roots in
 `[-b, 0]`, and let `f` have degree at most `D` and roots in `[-v, 0]`. The composition is either
 zero or rooted in `[-(b * v), 0]`. Zero output can occur because roots of `G` at zero may erase
-all coefficients visible to `f`. -/
+all coefficients visible to `f`.
+
+The roots may touch `0`, so `IsRealRootedIn.schurSzegoComp_Icc_of_natDegree_le` does not apply
+directly.  We apply it to the Taylor shifts `G(X + ε)`, rooted in `[-(b + ε), -ε]`, and pass to
+the limit `ε → 0` using that the roots of a pointwise limit stay in a closed set
+(`Polynomial.roots_mem_of_tendsto_eval_of_natDegree_le`). -/
 theorem IsRealRootedIn.schurSzegoComp_Icc_zero_of_natDegree_le {D : ℕ} {f G : ℝ[X]}
     {b v : ℝ} (hb : 0 ≤ b) (hv : 0 ≤ v) (hf : IsRealRootedIn (Icc (-v) 0) f)
     (hG : IsRealRootedIn (Icc (-b) 0) G) (hfdeg : f.natDegree ≤ D)
@@ -647,6 +572,21 @@ theorem IsRealRootedIn.schurSzegoComp_Icc_zero_of_natDegree_le {D : ℕ} {f G : 
     simp only [Complex.ofReal_re] at this
     linarith
   · simpa using (key (b * v + 1) (lt_add_one _) (x : ℂ) hxroot).2.2
+
+/-- **Root intervals of Schur--Szegő compositions, ray version.**  Let `G` have exact degree `D`
+and roots in `[-b, 0]`, and let `f` have exact degree `D` and roots in `[-v, 0]`, with
+`0 ≤ b` and `0 ≤ v`.  Then `schurSzegoComp D f G` is rooted in `[-(b v), 0]`.
+
+This is the exact-degree case of `IsRealRootedIn.schurSzegoComp_Icc_zero_of_natDegree_le`, where
+the composition is nonzero.  Taking `b = v = 1` shows that a full-degree polynomial rooted in
+`[-1, 0]` preserves the interval `[-1, 0]` under fixed-degree Schur--Szegő composition with
+full-degree inputs. -/
+theorem IsRealRootedIn.schurSzegoComp_Icc_zero {D : ℕ} {f G : ℝ[X]} {b v : ℝ} (hb : 0 ≤ b)
+    (hv : 0 ≤ v) (hf : IsRealRootedIn (Icc (-v) 0) f) (hG : IsRealRootedIn (Icc (-b) 0) G)
+    (hfdeg : f.natDegree = D) (hGdeg : G.natDegree = D) :
+    IsRealRootedIn (Icc (-(b * v)) 0) (schurSzegoComp D f G) :=
+  (IsRealRootedIn.schurSzegoComp_Icc_zero_of_natDegree_le hb hv hf hG hfdeg.le hGdeg).resolve_left
+    (schurSzegoComp_ne_zero_of_natDegree_eq hf.ne_zero hG.ne_zero hfdeg hGdeg)
 
 /-- A fixed exact-degree factor rooted in `[-b, 0]` maps inputs rooted in `[-v, 0]` into
 `[-(b * v), 0]`, with the zero output permitted by `MapsRealRootedIn`. -/

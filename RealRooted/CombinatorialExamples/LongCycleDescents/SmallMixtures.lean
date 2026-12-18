@@ -28,17 +28,6 @@ namespace RealRooted.LongCycleDescents
 
 open Finset Polynomial Necklace Filter
 
-private theorem root_between (p : ℝ[X]) {a b : ℝ} (hab : a < b)
-    (hs : p.eval a * p.eval b < 0) :
-    ∃ x, a < x ∧ x < b ∧ p.eval x = 0 := by
-  rcases mul_neg_iff.mp hs with ⟨ha, hb⟩ | ⟨ha, hb⟩
-  · obtain ⟨x, hx, hz⟩ := intermediate_value_Ioo' hab.le p.continuous.continuousOn
-      (show (0 : ℝ) ∈ Set.Ioo (p.eval b) (p.eval a) from ⟨hb, ha⟩)
-    exact ⟨x, hx.1, hx.2, hz⟩
-  · obtain ⟨x, hx, hz⟩ := intermediate_value_Ioo hab.le p.continuous.continuousOn
-      (show (0 : ℝ) ∈ Set.Ioo (p.eval a) (p.eval b) from ⟨ha, hb⟩)
-    exact ⟨x, hx.1, hx.2, hz⟩
-
 private theorem checked {n k : ℕ} (hn : 0 < n) {c : List ℤ} (h : descentRowDP n k = c) :
     realDescentPolynomial n k = coefficientPolynomial c :=
   (coefficientPolynomial_descentRowDP hn k).symm.trans (congrArg coefficientPolynomial h)
@@ -115,7 +104,7 @@ private theorem root_left_of_leading_sign {p : ℝ[X]} {a : ℝ} (lead : 0 < p.l
         ((eventually_lt_atBot (0:ℝ)).mono fun x hx ↦ mul_neg_of_pos_of_neg lead (parity.pow_neg hx))
       exact negative.mono fun _ h ↦ mul_neg_of_neg_of_pos h sign
   obtain ⟨z, hza, flip⟩ := ((eventually_lt_atBot a).and eventuallyFlip).exists
-  obtain ⟨x, _, hxa, hx⟩ := root_between p hza flip
+  obtain ⟨x, ⟨-, hxa⟩, hx⟩ := exists_isRoot_Ioo_of_eval_mul_neg hza flip
   exact ⟨x, hxa, hx⟩
 
 private theorem simple_nonpositive_of_witnesses {p : ℝ[X]} (hp : p ≠ 0) (s : Finset ℝ)
@@ -139,7 +128,7 @@ private theorem simple_nonpositive_from_windows {d : ℕ} {p : ℝ[X]} (hp : p �
   have bracket (i : Fin d) : ∃ x, a i < x ∧ x ≤ b i ∧ p.eval x = 0 := by
     by_cases z : p.eval (b i) = 0
     · exact ⟨b i,lt i,le_rfl,z⟩
-    · obtain ⟨x,h,l,e⟩ := root_between p (lt i)
+    · obtain ⟨x, ⟨h, l⟩, e⟩ := exists_isRoot_Ioo_of_eval_mul_neg (lt i)
         (lt_of_le_of_ne (flip i) (mul_ne_zero (leftNZ i) z))
       exact ⟨x,h,l.le,e⟩
   choose r located using bracket

@@ -54,23 +54,6 @@ private theorem complexifyMv_negVariablesHom {σ : Type*}
       rw [map_mul, map_mul, map_mul, hP]
       simp
 
-private theorem eval_complexifyMv_conj {σ : Type*}
-    (P : MvPolynomial σ ℝ) (z : σ → ℂ) :
-    MvPolynomial.eval z (complexifyMv P) =
-      starRingEnd ℂ
-        (MvPolynomial.eval (fun i => starRingEnd ℂ (z i)) (complexifyMv P)) := by
-  induction P using MvPolynomial.induction_on with
-  | C a => simp [complexifyMv]
-  | add P Q hP hQ =>
-      unfold complexifyMv at hP hQ ⊢
-      rw [map_add, MvPolynomial.eval_add, MvPolynomial.eval_add,
-        map_add, hP, hQ]
-  | mul_X P i hP =>
-      unfold complexifyMv at hP ⊢
-      rw [map_mul, MvPolynomial.eval_mul, MvPolynomial.eval_mul,
-        map_mul, hP]
-      simp
-
 private theorem MvRealStable.negVariablesHom {σ : Type*}
     {P : MvPolynomial σ ℝ} (hP : MvRealStable P) :
     MvRealStable (negVariablesHom P) := by

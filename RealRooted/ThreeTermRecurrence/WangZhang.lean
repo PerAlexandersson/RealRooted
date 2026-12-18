@@ -3,6 +3,7 @@ module
 public import Mathlib
 import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 import RealRooted.ThreeTermRecurrence.OrderTwoLimitZeros
+import RealRooted.Mathlib.Algebra.Polynomial.IntervalSignChanges
 
 /-!
 # Wang–Zhang's affine three-term recurrence
@@ -222,17 +223,6 @@ private lemma rp_strictMono {a b c d : ℝ} (ha : 0 < a) (hc : 0 < c) (hK : a * 
   by_contra hcon; push Not at hcon
   nlinarith [mul_nonneg (sub_nonneg.2 hcon) hpos'.le, mul_pos (mul_pos hc p2) (sub_pos.2 ht)]
 
-private lemma exists_root_between (p : ℝ[X]) {u v : ℝ} (huv : u < v)
-    (h : p.eval u * p.eval v < 0) : ∃ ρ, u < ρ ∧ ρ < v ∧ p.eval ρ = 0 := by
-  have hc : ContinuousOn (fun x => p.eval x) (Set.Icc u v) := p.continuous.continuousOn
-  rcases lt_or_gt_of_ne (show p.eval u ≠ 0 by rintro h0; simp [h0] at h) with hu | hu
-  · have hv : 0 < p.eval v := by nlinarith
-    obtain ⟨ρ, ⟨h1, h2⟩, h3⟩ := intermediate_value_Ioo huv.le hc ⟨hu, hv⟩
-    exact ⟨ρ, h1, h2, h3⟩
-  · have hv : p.eval v < 0 := by nlinarith
-    obtain ⟨ρ, ⟨h1, h2⟩, h3⟩ := intermediate_value_Ioo' huv.le hc ⟨hv, hu⟩
-    exact ⟨ρ, h1, h2, h3⟩
-
 private lemma splits_of_card_roots_ge {p : ℝ[X]} {m : ℕ} (hdeg : p.natDegree = m + 1)
     (hroots : m ≤ p.roots.card) : p.Splits := by
   obtain ⟨q, hq, hcard, -⟩ := exists_prod_multiset_X_sub_C_mul p
@@ -294,8 +284,8 @@ private lemma Wseq_card_roots {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 
       y j < ρ ∧ ρ < y (j - 1) ∧ p.eval ρ = 0 := by
     intro j
     by_cases h : 1 ≤ j ∧ j < n
-    · obtain ⟨ρ, h1, h2, h3⟩ :=
-        exists_root_between p (hstep j h.1 h.2).1 (hstep j h.1 h.2).2
+    · obtain ⟨ρ, ⟨h1, h2⟩, h3⟩ :=
+        exists_isRoot_Ioo_of_eval_mul_neg (hstep j h.1 h.2).1 (hstep j h.1 h.2).2
       exact ⟨ρ, fun _ _ => ⟨h1, h2, h3⟩⟩
     · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
   choose ρ hρ using hroot

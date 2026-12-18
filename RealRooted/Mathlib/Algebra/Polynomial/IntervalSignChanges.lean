@@ -30,6 +30,13 @@ noncomputable section
 
 namespace Polynomial
 
+/-- A real polynomial with strictly opposite signs at `a < b` has a root in `Set.Ioo a b`. -/
+theorem exists_isRoot_Ioo_of_eval_mul_neg {p : ℝ[X]} {a b : ℝ} (hab : a < b)
+    (hsign : p.eval a * p.eval b < 0) : ∃ c ∈ Set.Ioo a b, p.IsRoot c := by
+  rcases mul_neg_iff.mp hsign with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · exact intermediate_value_Ioo' hab.le p.continuous.continuousOn ⟨hb, ha⟩
+  · exact intermediate_value_Ioo hab.le p.continuous.continuousOn ⟨ha, hb⟩
+
 /-- Strict sign changes at an increasing grid select one root in every open
 gap. The selected roots inherit the grid order. -/
 theorem exists_ordered_roots_of_strict_sign_changes {p : ℝ[X]} {n : ℕ}
@@ -39,18 +46,8 @@ theorem exists_ordered_roots_of_strict_sign_changes {p : ℝ[X]} {n : ℕ}
       ∀ i, x i.castSucc < r i ∧ r i < x i.succ ∧ p.IsRoot (r i) := by
   have hgap (i : Fin n) :
       ∃ z : ℝ, x i.castSucc < z ∧ z < x i.succ ∧ p.IsRoot z := by
-    have hab : x i.castSucc ≤ x i.succ := (hx i.castSucc_lt_succ).le
-    rcases (mul_neg_iff.mp (hsign i)) with ⟨ha, hb⟩ | ⟨ha, hb⟩
-    · obtain ⟨z, hz, hzero⟩ :=
-        intermediate_value_Ioo' hab p.continuous.continuousOn
-          (show (0 : ℝ) ∈ Ioo (p.eval (x i.succ)) (p.eval (x i.castSucc)) from
-            ⟨hb, ha⟩)
-      exact ⟨z, hz.1, hz.2, hzero⟩
-    · obtain ⟨z, hz, hzero⟩ :=
-        intermediate_value_Ioo hab p.continuous.continuousOn
-          (show (0 : ℝ) ∈ Ioo (p.eval (x i.castSucc)) (p.eval (x i.succ)) from
-            ⟨ha, hb⟩)
-      exact ⟨z, hz.1, hz.2, hzero⟩
+    obtain ⟨z, hz, hzero⟩ := exists_isRoot_Ioo_of_eval_mul_neg (hx i.castSucc_lt_succ) (hsign i)
+    exact ⟨z, hz.1, hz.2, hzero⟩
   let r : Fin n → ℝ := fun i => (hgap i).choose
   have hr (i : Fin n) :
       x i.castSucc < r i ∧ r i < x i.succ ∧ p.IsRoot (r i) :=

@@ -2869,7 +2869,7 @@
       "modules": [
         "Mathlib.Algebra.Polynomial.IntervalSignChanges"
       ],
-      "note": "Finite strict sign changes give exact degree, splitting, simple roots and strict outer interval bounds. Not yet proposed upstream.",
+      "note": "A strict sign change gives a root in the open interval; finite strict sign changes give exact degree, splitting, simple roots and strict outer interval bounds. Not yet proposed upstream.",
       "speculative": true
     },
     {

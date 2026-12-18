@@ -185,8 +185,6 @@ lemma coeff_map_sqSubst_parityU (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (m 
   rw [PowerSeries.coeff_map]
   rfl
 
-private lemma not_two_dvd_two_mul_add_one (m : ℕ) : ¬ 2 ∣ 2 * m + 1 := by lia
-
 /-- **Odd rows**: `P_{2m+1}^0(t) = t U_m(t²)`, with `U_m` the Hessenberg rows of the block matrix
 (`∑ U_m(u) wᵐ = 1 / (G(w)² - u w)`). -/
 theorem parityRow_zero_two_mul_add_one (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (m : ℕ) :
@@ -194,7 +192,7 @@ theorem parityRow_zero_two_mul_add_one (A : Matrix (Fin (n + 1)) (Fin (n + 1)) �
       X * Polynomial.expand ℝ 2 (hessenbergRow (n := n + 1 + n) (parityBlock A) m) := by
   rw [parityRow, parityRowSeries_zero_eq, add_mul, ← map_mul, map_add, mul_assoc,
     PowerSeries.coeff_C_mul, PowerSeries.coeff_expand_of_not_dvd _ _ _
-      (not_two_dvd_two_mul_add_one m),
+      (Nat.two_not_dvd_two_mul_add_one m),
     zero_add, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_expand_mul,
     coeff_map_sqSubst_parityU]
 
@@ -207,7 +205,7 @@ theorem parityRow_zero_two_mul (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (m :
     rcases m with _ | m
     · simp
     · rw [show 2 * (m + 1) = (2 * m + 1) + 1 by lia, PowerSeries.coeff_succ_X_mul,
-        PowerSeries.coeff_expand_of_not_dvd _ _ _ (not_two_dvd_two_mul_add_one m), mul_zero]
+        PowerSeries.coeff_expand_of_not_dvd _ _ _ (Nat.two_not_dvd_two_mul_add_one m), mul_zero]
   have hmap : PowerSeries.map sqSubst (parityV A) = hessenbergCoeffs (hessenbergDet A) *
       PowerSeries.map sqSubst (parityU A) := by
     rw [parityV, map_mul, map_sqSubst_hessenbergCoeffs]

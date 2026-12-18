@@ -207,10 +207,6 @@ private theorem finset_sum_eq_multiset_map_sum (M : Multiset ℝ) (hnd : M.Nodup
     ∑ s ∈ M.toFinset, h s = (M.map h).sum := by
   rw [Finset.sum, Multiset.toFinset_val, Multiset.dedup_eq_self.mpr hnd]
 
-private theorem finset_sum_div (s : Finset ℝ) (h : ℝ → ℂ) (c : ℂ) :
-    (∑ x ∈ s, h x) / c = ∑ x ∈ s, h x / c := by
-  rw [Finset.sum_div]
-
 theorem eval_complexify_divByMonic {f : ℝ[X]} {s : ℝ} (hs : f.IsRoot s) {z : ℂ}
     (hzs : z - (s : ℂ) ≠ 0) :
     (complexify (f /ₘ (X - C s))).eval z = (complexify f).eval z / (z - (s : ℂ)) := by
@@ -237,7 +233,7 @@ theorem complexify_ratio_eq_partialfraction {f g : ℝ[X]} (hfs : f.Splits) (hnd
     unfold lagInterp complexify
     rw [Polynomial.map_sum, eval_finsetSum]
     simp
-  rw [h_gi, h_ev, finset_sum_div, ← finset_sum_eq_multiset_map_sum f.roots hnd]
+  rw [h_gi, h_ev, Finset.sum_div, ← finset_sum_eq_multiset_map_sum f.roots hnd]
   apply Finset.sum_congr rfl
   intro s hs
   have h_s_root : f.IsRoot s := isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)

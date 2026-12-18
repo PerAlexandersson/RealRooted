@@ -871,14 +871,7 @@ theorem exists_least_mem_gt {α : Type*} [LinearOrder α]
     (hx : x < c₀) :
     ∃ c ∈ s, x < c ∧ ∀ z ∈ s, x < z → c ≤ z := by
   classical
-  set S : Finset α := s.toFinset.filter (x < ·) with hS
-  have hSne : S.Nonempty := by
-    refine ⟨c₀, ?_⟩
-    rw [hS, Finset.mem_filter]
-    exact ⟨Multiset.mem_toFinset.mpr hc₀, hx⟩
-  have hmin := Finset.mem_filter.mp (Finset.min'_mem S hSne)
-  exact ⟨S.min' hSne, Multiset.mem_toFinset.mp hmin.1, hmin.2, fun z hz hxz =>
-    Finset.min'_le S z (by simpa [hS] using And.intro hz hxz)⟩
+  simpa using Finset.exists_next_right (s := s.toFinset) ⟨c₀, by simpa using hc₀, hx⟩
 
 /-- Least combined root of two nonzero polynomials strictly above a threshold,
 provided one such root exists. -/

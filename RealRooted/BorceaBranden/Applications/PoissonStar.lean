@@ -68,19 +68,8 @@ def spectatorAction {R τ : Type*} [CommSemiring R]
     (d : σ →₀ ℕ) (c : R) :
     iteratedPDerivAt q j (MvPolynomial.monomial d c) =
       MvPolynomial.monomial (d - Finsupp.single q j)
-        ((d q).descFactorial j * c) := by
-  induction j with
-  | zero =>
-      simp [iteratedPDerivAt]
-  | succ j ih =>
-      rw [iteratedPDerivAt, ih, MvPolynomial.pderiv_monomial]
-      have hsub : d - Finsupp.single q j - Finsupp.single q 1 =
-          d - Finsupp.single q (j + 1) := by
-        ext i
-        by_cases hi : i = q <;> simp [hi, Nat.sub_sub]
-      rw [hsub]
-      have hq : (d - Finsupp.single q j) q = d q - j := by simp
-      rw [hq, Nat.descFactorial_succ, Nat.cast_mul]; ring_nf
+        ((d q).descFactorial j * c) :=
+  _root_.RealRooted.iteratedPDerivAt_monomial q j d c
 
 /-- Explicit monomial formula for the binomial shift-derivative operator. -/
 theorem shiftDeriv_monomial {R σ : Type*} [CommSemiring R]

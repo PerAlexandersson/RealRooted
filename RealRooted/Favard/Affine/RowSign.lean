@@ -33,74 +33,6 @@ private lemma neg_one_pow_succ (n : Nat) :
   rw [pow_succ]
   ring
 
-
-/-- Positive-slope affine Favard wrapper after row-sign normalization.  This
-packages the Chebyshev-like shape
-`P_{n+2}=-(sX-α)P_{n+1}-βP_n`, with `s > 0` and `β > 0`, by applying Favard
-to `Q_n=(-1)^n P_n`. -/
-theorem favardInterlacing_affine_const_coeff_rowSign
-    {P : Nat → ℝ[X]} {s α β : ℝ}
-    (hs : 0 < s)
-    (hβ : 0 < β)
-    (hP0 : P 0 = 1)
-    (hP1 : P 1 = -(C s * X - C α))
-    (hstep : ∀ n : Nat,
-      P (n + 2) = -(C s * X - C α) * P (n + 1) - C β * P n) :
-    ∀ n : Nat, StrictInterl (P n) (P (n + 1)) := by
-  let Q : Nat → ℝ[X] := fun n => C ((-1 : ℝ) ^ n) * P n
-  have hQ0 : Q 0 = 1 := by simp [Q, hP0]
-  have hQ1 : Q 1 = C s * X - C α := by simp [Q, hP1]
-  have hQstep : ∀ n : Nat,
-      Q (n + 2) = (C s * X - C α) * Q (n + 1) - C β * Q n := by
-    intro n
-    dsimp [Q]
-    rw [neg_one_pow_add_two n, neg_one_pow_succ n, hstep n, C_neg]
-    ring_nf
-  have hQstrictInterl : ∀ n : Nat, StrictInterl (Q n) (Q (n + 1)) :=
-    favardInterlacing_affine_const_coeff hs hβ hQ0 hQ1 hQstep
-  intro n
-  have hleft_ne : ((-1 : ℝ) ^ n) ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hright_ne : ((-1 : ℝ) ^ (n + 1)) ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hscaled : StrictInterl (C ((-1 : ℝ) ^ n) * Q n)
-      (C ((-1 : ℝ) ^ (n + 1)) * Q (n + 1)) :=
-    StrictInterl.C_mul_right (StrictInterl.C_mul_left (hQstrictInterl n) hleft_ne) hright_ne
-  have hleft_eq : C ((-1 : ℝ) ^ n) * Q n = P n := by
-    dsimp [Q]
-    rw [← mul_assoc, ← C_mul, neg_one_pow_mul_self n]
-    simp
-  have hright_eq : C ((-1 : ℝ) ^ (n + 1)) * Q (n + 1) = P (n + 1) := by
-    dsimp [Q]
-    rw [← mul_assoc, ← C_mul, neg_one_pow_mul_self (n + 1)]
-    simp
-  rwa [hleft_eq, hright_eq] at hscaled
-
-/-- Real-rootedness consequence of row-sign normalized affine Favard. -/
-theorem isRealRooted_of_favard_affine_const_coeff_rowSign
-    {P : Nat → ℝ[X]} {s α β : ℝ}
-    (hs : 0 < s)
-    (hβ : 0 < β)
-    (hP0 : P 0 = 1)
-    (hP1 : P 1 = -(C s * X - C α))
-    (hstep : ∀ n : Nat,
-      P (n + 2) = -(C s * X - C α) * P (n + 1) - C β * P n) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
-  isRealRooted_of_strictInterl_chain_from_step <|
-    favardInterlacing_affine_const_coeff_rowSign hs hβ hP0 hP1 hstep
-
-/-- Nonzero consequence of row-sign normalized affine Favard. -/
-theorem nonzero_of_favard_affine_const_coeff_rowSign
-    {P : Nat → ℝ[X]} {s α β : ℝ}
-    (hs : 0 < s)
-    (hβ : 0 < β)
-    (hP0 : P 0 = 1)
-    (hP1 : P 1 = -(C s * X - C α))
-    (hstep : ∀ n : Nat,
-      P (n + 2) = -(C s * X - C α) * P (n + 1) - C β * P n) :
-    ∀ n : Nat, P n ≠ 0 :=
-  ne_zero_of_isRealRooted_sequence <|
-    isRealRooted_of_favard_affine_const_coeff_rowSign hs hβ hP0 hP1 hstep
-
-
 /-- Positive-slope parameterized affine Favard wrapper after row-sign
 normalization.  This packages
 `P_{n+2}=-(s_{n+1}X-α_{n+1})P_{n+1}-β_{n+1}P_n`, with positive slopes and
@@ -144,6 +76,48 @@ theorem favardInterlacing_affine_param_coeff_rowSign
     rw [← mul_assoc, ← C_mul, neg_one_pow_mul_self (n + 1)]
     simp
   rwa [hleft_eq, hright_eq] at hscaled
+
+/-- Positive-slope affine Favard wrapper after row-sign normalization.  This
+packages the Chebyshev-like shape
+`P_{n+2}=-(sX-α)P_{n+1}-βP_n`, with `s > 0` and `β > 0`, by applying Favard
+to `Q_n=(-1)^n P_n`. -/
+theorem favardInterlacing_affine_const_coeff_rowSign
+    {P : Nat → ℝ[X]} {s α β : ℝ}
+    (hs : 0 < s)
+    (hβ : 0 < β)
+    (hP0 : P 0 = 1)
+    (hP1 : P 1 = -(C s * X - C α))
+    (hstep : ∀ n : Nat,
+      P (n + 2) = -(C s * X - C α) * P (n + 1) - C β * P n) :
+    ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
+  favardInterlacing_affine_param_coeff_rowSign (s := fun _ => s) (α := fun _ => α)
+    (β := fun _ => β) (fun _ => hs) (fun _ => hβ) hP0 hP1 hstep
+
+/-- Real-rootedness consequence of row-sign normalized affine Favard. -/
+theorem isRealRooted_of_favard_affine_const_coeff_rowSign
+    {P : Nat → ℝ[X]} {s α β : ℝ}
+    (hs : 0 < s)
+    (hβ : 0 < β)
+    (hP0 : P 0 = 1)
+    (hP1 : P 1 = -(C s * X - C α))
+    (hstep : ∀ n : Nat,
+      P (n + 2) = -(C s * X - C α) * P (n + 1) - C β * P n) :
+    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
+  isRealRooted_of_strictInterl_chain_from_step <|
+    favardInterlacing_affine_const_coeff_rowSign hs hβ hP0 hP1 hstep
+
+/-- Nonzero consequence of row-sign normalized affine Favard. -/
+theorem nonzero_of_favard_affine_const_coeff_rowSign
+    {P : Nat → ℝ[X]} {s α β : ℝ}
+    (hs : 0 < s)
+    (hβ : 0 < β)
+    (hP0 : P 0 = 1)
+    (hP1 : P 1 = -(C s * X - C α))
+    (hstep : ∀ n : Nat,
+      P (n + 2) = -(C s * X - C α) * P (n + 1) - C β * P n) :
+    ∀ n : Nat, P n ≠ 0 :=
+  ne_zero_of_isRealRooted_sequence <|
+    isRealRooted_of_favard_affine_const_coeff_rowSign hs hβ hP0 hP1 hstep
 
 /-- Real-rootedness consequence of parameterized row-sign affine Favard. -/
 theorem isRealRooted_of_favard_affine_param_coeff_rowSign

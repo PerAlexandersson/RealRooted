@@ -330,48 +330,6 @@ theorem
     (BidiagonalCubicResidualCertificate.toPFPreserver_sequence_from
        N hcert) hrec
 
-/-- Short compatibility spelling for the bundled cubic-residual version of the
-second-derivative PF-bidiagonal sequence wrapper. -/
-theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert
-    {P : Nat → ℝ[X]} {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (hbase : IsPFPolynomial (P 0))
-    (hdeg : ∀ n : Nat, (P n).natDegree ≤ d n)
-    (hcert : ∀ n : Nat,
-      BidiagonalCubicResidualCertificate
-        (fun k => secondDerivativeQuadraticCoeff (a0 n) (b1 n) (c2 n) k)
-        (fun k => secondDerivativeQuadraticCoeff (a1 n) (b2 n) (c3 n) k)
-        (d n))
-    (hrec : ∀ n : Nat,
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate
-     hbase hdeg hcert hrec
-
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert`.
-
-This is the direct version for certificates attached to the canonical
-quadratic coefficient functions of the second-derivative form. -/
-theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert_from
-    {P : Nat → ℝ[X]} {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hcert : ∀ n : Nat, N ≤ n →
-      BidiagonalCubicResidualCertificate
-        (fun k => secondDerivativeQuadraticCoeff (a0 n) (b1 n) (c2 n) k)
-        (fun k => secondDerivativeQuadraticCoeff (a1 n) (b2 n) (c3 n) k)
-        (d n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate_from
-     N hbase hdeg hcert hrec
-
 /-- Sequence wrapper for second-derivative recurrences whose certificate is
 stated using named coefficient-bidiagonal functions.
 
@@ -568,7 +526,7 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidu
         secondDerivativeBidiagonalForm
           (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
     ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert
+  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate
      hbase hdeg
     (bidiagonalCubicResidualCertificate_sequence_of_cubicResidual
       halpha hbeta hpencil hA hB hS)
@@ -605,7 +563,7 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidu
         secondDerivativeBidiagonalForm
           (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
     ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert_from
+  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate_from
      N hbase hdeg
     (bidiagonalCubicResidualCertificate_sequence_of_cubicResidual_from
       N halpha hbeta hpencil hA hB hS)
@@ -635,7 +593,7 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cu
         secondDerivativeBidiagonalForm
           (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
     ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert
+  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate
      hbase hdeg
     (bidiagonalCubicResidualCertificate_sequence_of_endpoint_cubicResidual
       halpha hbeta hA hB hS)
@@ -667,7 +625,7 @@ theorem
         secondDerivativeBidiagonalForm
           (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
     ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert_from
+  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate_from
      N hbase hdeg
     (bidiagonalCubicResidualCertificate_sequence_of_endpoint_cubicResidual_from
       N halpha hbeta hA hB hS)
@@ -698,7 +656,7 @@ theorem
         secondDerivativeBidiagonalForm
           (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
     ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert
+  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate
      hbase hdeg
     (secondDerivativeBidiagonalCubicResidualCertificate_sequence
       hd hA hB hS)
@@ -727,7 +685,7 @@ theorem
         secondDerivativeBidiagonalForm
           (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
     ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert_from
+  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate_from
      N hbase hdeg
     (secondDerivativeBidiagonalCubicResidualCertificate_sequence_from
       N hd hA hB hS)

@@ -385,7 +385,8 @@ theorem endpointSequence_rootMultiplicity {P : ℕ → ℝ[X]} {c : ℝ}
 /-- Number of affine threshold hits `r + jL` strictly before row `n`. -/
 def affineEndpointMultiplicity (L r n : ℕ) : ℕ := (n - r) ⌈/⌉ L
 
-private lemma ceilDiv_succ (L k : ℕ) (hL : 0 < L) :
+/-- Ceiling division after a successor either stays fixed or increases by one. -/
+theorem ceilDiv_succ (L k : ℕ) (hL : 0 < L) :
     (k + 1) ⌈/⌉ L = if k = L * (k ⌈/⌉ L) then k ⌈/⌉ L + 1 else k ⌈/⌉ L := by
   let m := k ⌈/⌉ L
   have hkm : k ≤ L * m := le_smul_ceilDiv hL
