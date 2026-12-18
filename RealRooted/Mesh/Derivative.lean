@@ -217,7 +217,7 @@ private lemma sum_orderEmbOfFin (S : Finset ℝ) {k : ℕ} (h : S.card = k)
 
 /-- Subtracting a nonzero multiple of the derivative produces at least as many
 distinct roots as the original polynomial. -/
-private lemma card_roots_toFinset_sub_C_mul_derivative_ge (p q : ℝ[X])
+private theorem card_roots_toFinset_sub_C_mul_derivative_ge (p q : ℝ[X])
     (S : Finset ℝ) (hmemS : ∀ u, u ∈ S ↔ p.IsRoot u)
     (hsimple : ∀ s, p.IsRoot s → eval s (derivative p) ≠ 0)
     (hF : ∀ t, ¬p.IsRoot t →
@@ -228,64 +228,44 @@ private lemma card_roots_toFinset_sub_C_mul_derivative_ge (p q : ℝ[X])
     (hc : c ≠ 0) :
     S.card ≤ q.roots.toFinset.card := by
   rcases Nat.eq_zero_or_eq_succ_pred S.card with h0 | hm
-  · rw [h0]
-    exact Nat.zero_le _
+  · simp [h0]
   set m := S.card.pred
   set x := S.orderEmbOfFin hm with hxdef
-  have hxroot : ∀ i, p.IsRoot (x i) :=
-    fun i => (hmemS _).mp (S.orderEmbOfFin_mem hm i)
-  have hxsurj : ∀ u, p.IsRoot u → ∃ i, x i = u := by
-    intro u hu
-    have hrange : u ∈ Set.range x := by
-      rw [hxdef, Finset.range_orderEmbOfFin]
-      exact (hmemS u).mpr hu
-    exact hrange
-  have hx : StrictMono x := (S.orderEmbOfFin hm).strictMono
-  have hgaproot : ∀ i : Fin m,
-      ∃ y, x i.castSucc < y ∧ y < x i.succ ∧ q.IsRoot y := by
-    intro i
+  have hx := x.strictMono
+  have hxroot (i) : p.IsRoot (x i) := (hmemS _).mp (S.orderEmbOfFin_mem hm i)
+  have hgap (i : Fin m) : ∃ y, x i.castSucc < y ∧ y < x i.succ ∧ q.IsRoot y := by
     rw [hq]
     apply gap_root p c _ _ (hx Fin.castSucc_lt_succ) (hxroot _) (hxroot _)
       (hsimple _ (hxroot _)) (hsimple _ (hxroot _)) hc
     intro u hu1 hu2 hu
-    obtain ⟨k, rfl⟩ := hxsurj u hu
-    have h1 := hx.lt_iff_lt.mp hu1
-    have h2 := hx.lt_iff_lt.mp hu2
-    rw [Fin.castSucc_lt_iff_succ_le] at h1
-    exact absurd h2 (not_lt.mpr h1)
-  choose g hg1 hg2 hg3 using hgaproot
-  have hg : StrictMono g := by
-    intro i j hij
-    have hmono := hx.monotone (Fin.succ_le_castSucc_iff.mpr hij)
-    linarith [hg2 i, hg1 j]
-  obtain ⟨s0, hs0, hext⟩ :
-      ∃ s0, p.IsRoot s0 ∧ ∀ s' ∈ S, 0 ≤ (s0 - s') * c := by
-    rcases lt_or_gt_of_ne hc with hc' | hc'
-    · refine ⟨x 0, hxroot 0, fun s' hs' => ?_⟩
-      obtain ⟨k, rfl⟩ := hxsurj s' ((hmemS s').mp hs')
-      exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr (hx.monotone (Fin.zero_le k))) hc'.le
-    · refine ⟨x (Fin.last m), hxroot _, fun s' hs' => ?_⟩
-      obtain ⟨k, rfl⟩ := hxsurj s' ((hmemS s').mp hs')
-      exact mul_nonneg (sub_nonneg.mpr (hx.monotone (Fin.le_last k))) hc'.le
-  obtain ⟨e, he, heq⟩ := end_root p S (fun u hu => (hmemS u).mpr hu)
-    hF c hc s0 hs0 (hsimple s0 hs0) hext
+    have hu' : u ∈ Set.range x := by
+      rw [hxdef, Finset.range_orderEmbOfFin]
+      exact (hmemS u).mpr hu
+    obtain ⟨k, rfl⟩ := hu'
+    exact (not_lt.mpr (Fin.castSucc_lt_iff_succ_le.mp (hx.lt_iff_lt.mp hu1)))
+      (hx.lt_iff_lt.mp hu2)
+  choose g hg1 hg2 hg3 using hgap
+  have hg : StrictMono g := fun i j hij =>
+    (hg2 i).trans_le ((hx.monotone (Fin.succ_le_castSucc_iff.mpr hij)).trans (hg1 j).le)
+  obtain ⟨s, hs, hmax⟩ := S.exists_max_image (· * c) (Finset.card_pos.mp (by lia))
+  have hs0 := (hmemS _).mp hs
+  obtain ⟨e, he, heq⟩ := end_root p S (fun u => (hmemS u).mpr) hF c hc s hs0
+    (hsimple _ hs0) (fun u hu => by rw [sub_mul]; exact sub_nonneg.mpr (hmax u hu))
   have hene : e ∉ Finset.univ.image g := by
     intro hmem
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hmem
-    have h1 := hext _ ((hmemS _).mpr (hxroot i.castSucc))
-    have h2 := hext _ ((hmemS _).mpr (hxroot i.succ))
-    have a1 := hg1 i
-    have a2 := hg2 i
-    have b1 : 0 < (g i - x i.castSucc) * c := by nlinarith
-    have b2 : 0 < (g i - x i.succ) * c := by nlinarith
-    rcases lt_or_gt_of_ne hc <;> nlinarith
+    have hbound (j) := hmax (x j) ((hmemS _).mpr (hxroot j))
+    rw [sub_mul] at he
+    rcases lt_or_gt_of_ne hc with h | h
+    · exact (not_lt.mpr ((mul_le_mul_of_nonpos_right (hg1 i).le h.le).trans
+        (hbound i.castSucc))) (sub_pos.mp he)
+    · exact (not_lt.mpr ((mul_le_mul_of_nonneg_right (hg2 i).le h.le).trans
+        (hbound i.succ))) (sub_pos.mp he)
   have hq0 : q ≠ 0 := by
-    intro h
-    have heval := hqeval (x 0)
-    rw [h, (hxroot 0).eq_zero] at heval
-    have hmul : c * eval (x 0) (derivative p) = 0 := by
-      simpa only [eval_zero, zero_sub, neg_eq_zero] using heval.symm
-    exact hsimple _ (hxroot 0) ((mul_eq_zero.mp hmul).resolve_left hc)
+    intro hz
+    have heval := hqeval s
+    rw [hz, eval_zero, hs0.eq_zero, zero_sub, eq_neg_iff_add_eq_zero, zero_add] at heval
+    exact mul_ne_zero hc (hsimple _ hs0) heval
   have hsub : insert e (Finset.univ.image g) ⊆ q.roots.toFinset := by
     intro y hy
     rw [Multiset.mem_toFinset, mem_roots hq0]
@@ -294,9 +274,8 @@ private lemma card_roots_toFinset_sub_C_mul_derivative_ge (p q : ℝ[X])
     · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hy
       exact hg3 i
   have hcard := Finset.card_le_card hsub
-  rw [Finset.card_insert_of_notMem hene,
-    Finset.card_image_of_injective _ hg.injective, Finset.card_univ,
-    Fintype.card_fin] at hcard
+  rw [Finset.card_insert_of_notMem hene, Finset.card_image_of_injective _ hg.injective,
+    Finset.card_univ, Fintype.card_fin] at hcard
   lia
 
 /-- Equal reciprocal-root sums at two roots force those roots to be separated

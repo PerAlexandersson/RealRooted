@@ -73,25 +73,15 @@ theorem strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos
     rw [hp] at hlead ⊢
     apply (IsStrictlyHurwitzStable.C _).2
     simpa using hlead.ne'
+  have hconstant : 0 < p.coeff 0 := by simpa using hdet 1 (by simp) (by lia)
   by_cases hdegreeOne : p.natDegree = 1
-  · have hconstant : 0 < p.coeff 0 := by simpa using hdet 1 (by simp) (by rw [hdegreeOne])
-    have hlinear : 0 < p.coeff 1 := by
-      simpa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hdegreeOne]
-        using hlead
-    have hp := Polynomial.eq_X_add_C_of_natDegree_le_one
-      (show p.natDegree ≤ 1 by rw [hdegreeOne])
-    rw [hp]
-    have hfactor :
-        Polynomial.C (p.coeff 1) * Polynomial.X + Polynomial.C (p.coeff 0) =
-          Polynomial.C (p.coeff 1) *
-            (Polynomial.X + Polynomial.C (p.coeff 0 / p.coeff 1)) := by
-      rw [mul_add, ← Polynomial.C_mul]
-      field_simp
-    rw [hfactor]
-    apply IsStrictlyHurwitzStable.mul
-    · exact (IsStrictlyHurwitzStable.C _).2 hlinear.ne'
-    · apply (IsStrictlyHurwitzStable.X_add_C _).2
-      exact div_pos hconstant hlinear
+  · have hlinear : 0 < p.coeff 1 := by
+      simpa [HasPosLeadingCoeff, Polynomial.leadingCoeff, hdegreeOne] using hlead
+    rw [Polynomial.eq_X_add_C_of_natDegree_le_one hdegreeOne.le]
+    have hstable := IsStrictlyHurwitzStable.mul ((IsStrictlyHurwitzStable.C _).2 hlinear.ne')
+      ((IsStrictlyHurwitzStable.X_add_C _).2 (div_pos hconstant hlinear))
+    rw [mul_add, ← Polynomial.C_mul, mul_div_cancel₀ _ hlinear.ne'] at hstable
+    exact hstable
   have hdegreeTwo : 2 ≤ p.natDegree := by lia
   let odd := Polynomial.contract 2 p.divX
   let even := Polynomial.contract 2 p
@@ -100,21 +90,11 @@ theorem strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos
   have hreconstruct : oddEvenPolynomial odd even = p :=
     oddEvenPolynomial_contract_divX_contract p
   have hevenZero : 0 < even.coeff 0 := by
-    have hfirst := hdet 1 (by simp) (by lia)
-    rw [← hreconstruct, Matrix.hurwitzLeadingPrincipal_det_one] at hfirst
-    change 0 < (oddEvenPolynomial odd even).coeff (2 * 0) at hfirst
-    rwa [coeff_oddEvenPolynomial_even] at hfirst
+    simpa [even, Polynomial.coeff_contract] using hconstant
   have hoddZero : 0 < odd.coeff 0 := by
-    have hsecond := hdet 2 (by simp) hdegreeTwo
-    rw [← hreconstruct] at hsecond
-    have hproduct : 0 < even.coeff 0 * odd.coeff 0 := by
-      rw [Matrix.hurwitzLeadingPrincipal_det_two] at hsecond
-      change 0 < (oddEvenPolynomial odd even).coeff (2 * 0) *
-        (oddEvenPolynomial odd even).coeff (2 * 0 + 1) at hsecond
-      rw [coeff_oddEvenPolynomial_even,
-        coeff_oddEvenPolynomial_odd] at hsecond
-      exact hsecond
-    exact (mul_pos_iff_of_pos_left hevenZero).mp hproduct
+    apply (mul_pos_iff_of_pos_left hconstant).mp
+    simpa [odd, Polynomial.coeff_contract, Polynomial.coeff_divX] using
+      hdet 2 (by simp) hdegreeTwo
   have hc : 0 < c := routhCoefficient_pos hoddZero hevenZero
   have hzero : even.coeff 0 = c * odd.coeff 0 :=
     routhCoefficient_mul_coeff_zero odd even hoddZero.ne'
@@ -126,8 +106,7 @@ theorem strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos
     apply (hurwitzLeadingPrincipal_oddEvenPolynomial_det_succ_pos_iff
       c odd even hzero hevenZero n).mp
     rw [hreconstruct]
-    apply hdet (n + 1) (by lia)
-    lia
+    exact hdet (n + 1) (by lia) (by lia)
   have hqStable := strictlyHurwitzStable_of_hurwitzLeadingPrincipal_det_pos
     hqLead hqDet
   have hqDegreeNe : q.natDegree ≠ 0 := by lia

@@ -197,83 +197,40 @@ theorem exists_interior_coordinates_of_lt_neg_sqrt_threshold
     (hX : X < -(Real.sqrt U + Real.sqrt V) ^ 2) :
     ∃ r z : ℝ, 0 < r ∧ r < z ∧ z < 1 ∧
       X * r * z = -U ∧ X * (1 - r) * (1 - z) = -V := by
-  let Y : ℝ := -X
-  let A : ℝ := Y + U - V
-  let B : ℝ := Y - U + V
-  let D : ℝ := A ^ 2 - 4 * Y * U
-  have hUsq : Real.sqrt U ^ 2 = U := Real.sq_sqrt hU.le
-  have hVsq : Real.sqrt V ^ 2 = V := Real.sq_sqrt hV.le
-  have hYthreshold : (Real.sqrt U + Real.sqrt V) ^ 2 < Y := by
+  let Y := -X
+  let A := Y + U - V
+  let B := Y - U + V
+  let D := (Y - U - V) ^ 2 - 4 * U * V
+  have ht : 2 * Real.sqrt U * Real.sqrt V < Y - U - V := by
     dsimp [Y]
-    linarith
-  have hY : 0 < Y := by linarith [sq_nonneg (Real.sqrt U + Real.sqrt V)]
-  have hdiff_le : (Real.sqrt U - Real.sqrt V) ^ 2 ≤
-      (Real.sqrt U + Real.sqrt V) ^ 2 := by
-    linarith [mul_nonneg (Real.sqrt_nonneg U) (Real.sqrt_nonneg V)]
-  have hDfactor : D =
-      (Y - (Real.sqrt U + Real.sqrt V) ^ 2) *
-        (Y - (Real.sqrt U - Real.sqrt V) ^ 2) := by
-    dsimp [D, A]
-    nlinarith [hUsq, hVsq]
+    linarith [Real.sq_sqrt hU.le, Real.sq_sqrt hV.le]
+  have hdiff : 0 < Y - U - V := lt_trans (by positivity) ht
+  have hY : 0 < Y := by linarith
   have hD : 0 < D := by
-    rw [hDfactor]
-    exact mul_pos (by linarith) (by linarith)
-  have hsDsq : Real.sqrt D ^ 2 = D := Real.sq_sqrt hD.le
-  have hA : 0 < A := by
-    dsimp [A]
-    linarith [hYthreshold, hUsq, hVsq,
-      mul_nonneg (Real.sqrt_nonneg U) (Real.sqrt_nonneg V)]
-  have hB : 0 < B := by
-    dsimp [B]
-    linarith [hYthreshold, hUsq, hVsq,
-      mul_nonneg (Real.sqrt_nonneg U) (Real.sqrt_nonneg V)]
-  have hA_sq : A ^ 2 - Real.sqrt D ^ 2 = 4 * Y * U := by
-    rw [hsDsq]
+    have h := pow_lt_pow_left₀ ht (by positivity) (by decide : 2 ≠ 0)
+    rw [mul_pow, mul_pow, Real.sq_sqrt hU.le, Real.sq_sqrt hV.le] at h
     dsimp [D]
-    ring
-  have hB_sq : B ^ 2 - Real.sqrt D ^ 2 = 4 * Y * V := by
-    rw [hsDsq]
-    dsimp [D, A, B]
-    ring
-  have hsD_lt_A : Real.sqrt D < A := by nlinarith [mul_pos hY hU, Real.sqrt_nonneg D]
-  have hsD_lt_B : Real.sqrt D < B := by nlinarith [mul_pos hY hV, Real.sqrt_nonneg D]
-  have hA_add_B : A + B = 2 * Y := by
-    dsimp [A, B]
-    ring
-  let r : ℝ := (A - Real.sqrt D) / (2 * Y)
-  let z : ℝ := (A + Real.sqrt D) / (2 * Y)
+    linarith
+  have hA : Real.sqrt D < A := by
+    rw [Real.sqrt_lt' (by dsimp [A]; linarith)]
+    dsimp [D, A]
+    nlinarith [mul_pos hY hU]
+  have hB : Real.sqrt D < B := by
+    rw [Real.sqrt_lt' (by dsimp [B]; linarith)]
+    dsimp [D, B]
+    nlinarith [mul_pos hY hV]
+  have hsum : A + B = 2 * Y := by dsimp [A, B]; ring
   have hden : 0 < 2 * Y := by positivity
-  have hr : 0 < r := by
-    dsimp [r]
-    exact div_pos (sub_pos.mpr hsD_lt_A) hden
-  have hrz : r < z := by
-    dsimp [r, z]
-    apply (div_lt_div_iff_of_pos_right hden).2
-    linarith [Real.sqrt_pos.2 hD]
-  have hz : z < 1 := by
-    dsimp [z]
-    rw [div_lt_iff₀ hden]
-    linarith [hsD_lt_B, hA_add_B]
-  have hprod : X * r * z = -U := by
-    have hXY : X = -Y := by
-      dsimp [Y]
-      ring
-    rw [hXY]
-    dsimp [r, z]
-    field_simp [hY.ne']
-    linarith [hA_sq]
-  have hcomp : X * (1 - r) * (1 - z) = -V := by
-    have hXY : X = -Y := by
-      dsimp [Y]
-      ring
-    rw [hXY]
-    dsimp [r, z]
-    field_simp [hY.ne']
-    have hleft : Y * 2 - (A - Real.sqrt D) = B + Real.sqrt D := by linarith [hA_add_B]
-    have hright : Y * 2 - (A + Real.sqrt D) = B - Real.sqrt D := by linarith [hA_add_B]
-    rw [hleft, hright]
-    linarith [hB_sq]
-  exact ⟨r, z, hr, hrz, hz, hprod, hcomp⟩
+  refine ⟨(A - Real.sqrt D) / (2 * Y), (A + Real.sqrt D) / (2 * Y),
+    div_pos (sub_pos.mpr hA) hden, ?_, ?_, ?_⟩
+  · rw [div_lt_div_iff_of_pos_right hden]
+    linarith [Real.sqrt_pos.mpr hD]
+  · rw [div_lt_iff₀ hden]
+    linarith
+  · have hs := Real.sq_sqrt hD.le
+    dsimp [D] at hs
+    rw [show X = -Y from (neg_neg X).symm]
+    constructor <;> field_simp <;> dsimp [A, D] <;> linarith
 
 /-- The two differentiated coordinate equations determine the scaled
 coordinates. -/

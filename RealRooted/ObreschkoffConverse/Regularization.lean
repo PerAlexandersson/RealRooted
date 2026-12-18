@@ -258,81 +258,23 @@ lemma ObreschkoffConverse.false_of_allComboRealRooted_of_double_root_and_eval_ne
     (hq_eval_ne : q.eval x ≠ 0)
     (hprod_pos : 0 < p.derivative.derivative.eval x * q.eval x) :
     False := by
-  have hp0 : p ≠ 0 := by
-    intro hp0
-    simp [hp0] at hp_mult
-  have hp_root : p.IsRoot x :=
-    (rootMultiplicity_pos hp0).mp (by lia)
-  have hp_der_root : p.derivative.IsRoot x :=
+  have hp0 : p ≠ 0 := by rintro rfl; simp at hp_mult
+  have hp : p.eval x = 0 := (rootMultiplicity_pos hp0).mp (by lia)
+  have hp' : p.derivative.eval x = 0 :=
     isRoot_derivative_of_rootMultiplicity_ge_two (by lia)
-  have hp_eval0 : p.eval x = 0 := by simp_all
-  have hp_der_eval0 : p.derivative.eval x = 0 := by simp_all
-  have hp_rr : p.Splits := (hall.isRealRooted_left hp0).2
-  let pp : ℝ := p.derivative.derivative.eval x
-  let qx : ℝ := q.eval x
-  let qp : ℝ := q.derivative.eval x
-  let qq : ℝ := q.derivative.derivative.eval x
-  have hpp_ne : pp ≠ 0 := by
-    have hprod_ne : p.derivative.derivative.eval x * q.eval x ≠ 0 := ne_of_gt hprod_pos
-    grind
-  have hqx_ne : qx ≠ 0 := by lia
-  let A : ℝ := pp * qx
-  let B : ℝ := qp ^ 2 - qq * qx
-  let δ₁ : ℝ := A / (2 * (|B| + 1))
-  let δ₂ : ℝ := |pp| / (2 * (|qq| + 1))
-  let β : ℝ := min δ₁ δ₂
-  have hA_pos : 0 < A := by lia
-  have hβ_pos : 0 < β := by
-    dsimp [β, δ₁, δ₂, A, B]
-    positivity
-  have hβ_ne : β ≠ 0 := hβ_pos.ne'
-  have hβ_le_δ₁ : β ≤ δ₁ := min_le_left _ _
-  have hβ_le_δ₂ : β ≤ δ₂ := min_le_right _ _
-  have hsecond_small : |β * qq| ≤ |pp| / 2 := by
-    calc
-      |β * qq| = β * |qq| := by rw [abs_mul, abs_of_nonneg (le_of_lt hβ_pos)]
-      _ ≤ β * (|qq| + 1) := by simp_all
-      _ ≤ δ₂ * (|qq| + 1) := by gcongr
-      _ = |pp| / 2 := by grind
-  have hcombo_der2_ne :
-      (p.derivative.derivative.eval x + β * q.derivative.derivative.eval x) ≠ 0 := by
-    grind
-  have hcombo_nonzero :
-      C 1 * p + C β * q ≠ 0 := by
-    intro hzero
-    have heval := congrArg (fun r : ℝ[X] => r.eval x) hzero
-    have heval0 : p.eval x + β * q.eval x = 0 := by simpa using heval
-    simp_all
-  have hcombo_rr : (C 1 * p + C β * q).Splits := hall 1 β
-  have hcombo_eval_ne :
-      (C 1 * p + C β * q).eval x ≠ 0 := by
-    simp_all
-  have hcombo_deg_ge2 : 2 ≤ (C 1 * p + C β * q).natDegree := by
-    by_contra hlt
-    have hdeg_lt2 : (C 1 * p + C β * q).natDegree < 2 := by lia
-    have hder2_eval_zero :
-        (C 1 * p + C β * q).derivative.derivative.eval x = 0 := by
-      simpa using congrArg (fun r : ℝ[X] => r.eval x) (iterate_derivative_eq_zero hdeg_lt2)
-    have : p.derivative.derivative.eval x + β * q.derivative.derivative.eval x = 0 := by
-      simpa using hder2_eval_zero
-    lia
-  have hineq_raw :=
-    deriv2_mul_lt_deriv_sq_at_non_root hcombo_rr (by lia) hcombo_eval_ne
-  have hineq : A < β * B := by
-    dsimp [A, B, pp, qx, qp, qq]
-    have hineq' := hineq_raw
-    simp [hp_eval0, hp_der_eval0] at hineq'
-    nlinarith [hβ_pos]
-  have hβB_lt : β * |B| < A := by
-    calc
-      β * |B| ≤ β * (|B| + 1) := by simp_all
-      _ ≤ δ₁ * (|B| + 1) := by gcongr
-      _ = A / 2 := by grind
-      _ < A := by simp_all
-  have hineq_le : β * B ≤ β * |B| := by
-    have hB_le : B ≤ |B| := le_abs_self B
-    simp_all
-  grind
+  -- Scale p so the second derivative term exceeds the squared first derivative.
+  obtain ⟨a, ha⟩ := exists_gt ((q.derivative.eval x ^ 2 -
+    q.derivative.derivative.eval x * q.eval x) / (p.derivative.derivative.eval x * q.eval x))
+  rw [div_lt_iff₀ hprod_pos] at ha
+  let f := C a * p + C 1 * q
+  have hf : f.eval x ≠ 0 := by simp [f, hp, hq_eval_ne]
+  have h : f.derivative.derivative.eval x * f.eval x ≤ f.derivative.eval x ^ 2 := by
+    rcases eq_zero_or_pos f.natDegree with h | h
+    · rw [eq_C_of_natDegree_eq_zero h]
+      simp
+    · exact (deriv2_mul_lt_deriv_sq_at_non_root (hall a 1) h hf).le
+  simp [f, hp, hp'] at h
+  linarith
 
 /-- Local double-root obstruction without a sign assumption. We flip the
 companion polynomial if necessary so the positive-branch lemma applies. -/

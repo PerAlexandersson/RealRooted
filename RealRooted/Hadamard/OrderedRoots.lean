@@ -123,75 +123,58 @@ theorem IsRealRootedIn.orderedRoot_schurSzegoComp_bounds
   let m := f.natDegree
   let H := schurSzegoReduction D m G
   obtain ⟨hHrooted, hHdeg⟩ := hG.schurSzegoReduction_Icc ha hab hfdeg hGdeg
-  have hflc : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf.ne_zero
+  have hflc := leadingCoeff_ne_zero.mpr hf.ne_zero
   have hHlc : H.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hHrooted.ne_zero
   let p := C f.leadingCoeff⁻¹ * f
   let Q := C H.leadingCoeff⁻¹ * H
   let T := schurSzegoCompRightLinearMap m Q
   have hpMonic : p.Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hflc)
   have hpdeg : p.natDegree = m := natDegree_C_mul (inv_ne_zero hflc)
-  have hpSplits : p.Splits := (Splits.C _).mul hf.splits
-  have hpR : p.roots = f.roots := roots_C_mul _ (inv_ne_zero hflc)
+  have hp : IsRealRootedIn (Icc (-v) (-u)) p := hf.C_mul (inv_ne_zero hflc)
   have hQMonic : Q.Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hHlc)
   have hQdeg : Q.natDegree = m := (natDegree_C_mul (inv_ne_zero hHlc)).trans hHdeg
-  have hQSplits : Q.Splits := (Splits.C _).mul hHrooted.splits
-  have hQR : Q.roots = H.roots := roots_C_mul _ (inv_ne_zero hHlc)
-  have hQneg : ∀ r ∈ Q.roots, r < 0 := fun r hr =>
-    (hHrooted.mem_of_mem_roots (hQR ▸ hr)).2.trans_lt (neg_neg_of_pos ha)
-  have hQpos : HasPosLeadingCoeff Q := hasPosLeadingCoeff_of_monic hQMonic
-  have hQnn : HasNonnegCoeffs Q :=
-    (hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hQSplits).2
-      ⟨hQpos, fun r hr => (hQneg r hr).le⟩ |>.1
-  have hTdegree : ∀ {q : ℝ[X]}, q.natDegree = m → (T q).natDegree = m := fun hqdeg =>
-    (natDegree_schurSzegoComp_of_roots_neg hqdeg.le hQdeg hQSplits hQpos hQneg).trans hqdeg
-  have hTnn : ∀ ⦃q : ℝ[X]⦄, HasNonnegCoeffs q → HasNonnegCoeffs (T q) := fun _ hq =>
-    hq.schurSzegoComp hQnn
-  have hTrr : ∀ ⦃q : ℝ[X]⦄, IsPFPolynomial q → q ≠ 0 →
-      q.natDegree ≤ m → T q ≠ 0 ∧ (T q).Splits := fun _ hq hq0 hqdeg =>
-    ⟨schurSzegoComp_ne_zero_of_roots_neg hqdeg hq0 hQdeg hQSplits hQpos hQneg,
-      splits_schurSzegoComp_of_roots_neg hqdeg hq.splits hQdeg.le hQSplits hQneg⟩
+  have hQ : IsRealRootedIn (Icc (-b) (-a)) Q := hHrooted.C_mul (inv_ne_zero hHlc)
+  have hn : ∀ r ∈ Q.roots, r < 0 := fun _ hr =>
+    (hQ.mem_of_mem_roots hr).2.trans_lt (neg_neg_of_pos ha)
+  have hc := hasPosLeadingCoeff_of_monic hQMonic
+  have hnn := ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hQ.splits).2
+    ⟨hc, fun r hr => (hn r hr).le⟩).1
+  have hdeg {q : ℝ[X]} (hd : q.natDegree = m) : (T q).natDegree = m :=
+    (natDegree_schurSzegoComp_of_roots_neg hd.le hQdeg hQ.splits hc hn).trans hd
+  have hs {q : ℝ[X]} (hd : q.natDegree ≤ m) (hq : q.Splits) : (T q).Splits :=
+    splits_schurSzegoComp_of_roots_neg hd hq hQdeg.le hQ.splits hn
   have hmap (j : ℕ) (hj : j ≤ m) :
       T (X ^ j) = C (Q.coeff j / (m.choose j : ℝ)) * X ^ j := by
     ext k
     by_cases hkj : k = j <;> simp [T, coeff_schurSzegoComp, coeff_X_pow, hkj, hj]
   have hcoeff (j : ℕ) (hj : j ≤ m) : 0 < Q.coeff j / (m.choose j : ℝ) := by
-    have h := leadingCoeff_mul_coeff_pos_of_roots_neg hQSplits hQMonic.ne_zero hQneg (hQdeg ▸ hj)
+    have h := leadingCoeff_mul_coeff_pos_of_roots_neg hQ.splits hQ.ne_zero hn (hQdeg ▸ hj)
     rw [hQMonic.leadingCoeff, one_mul] at h
     exact div_pos h (Nat.cast_pos.mpr (Nat.choose_pos hj))
-  have hpLo : ∀ r ∈ p.roots, -v ≤ r := fun r hr => (hf.mem_of_mem_roots (hpR ▸ hr)).1
-  have hpHi : ∀ r ∈ p.roots, r ≤ -u := fun r hr => (hf.mem_of_mem_roots (hpR ▸ hr)).2
-  obtain ⟨hlo, hhi⟩ := rootwiseLE_monomialChain_component_bounds hpMonic hpSplits hpdeg
-    hu huv hpLo hpHi hTdegree hTnn hTrr fun j hj => by
+  obtain ⟨hlo, hhi⟩ := rootwiseLE_monomialChain_component_bounds (T := T) hpMonic hp.splits
+    hpdeg hu huv (fun _ hr => (hp.mem_of_mem_roots hr).1) (fun _ hr => (hp.mem_of_mem_roots hr).2)
+    hdeg (fun _ hq => hq.schurSzegoComp hnn) (fun _ hq h0 hd =>
+      ⟨schurSzegoComp_ne_zero_of_roots_neg hd h0 hQdeg hQ.splits hc hn, hs hd hq.splits⟩)
+    fun j hj => by
       rw [hmap j (by lia), hmap (j + 1) hj]
       exact (strictInterl_X_pow_succ j).C_mul_left (hcoeff j (by lia)).ne'
         |>.C_mul_right (hcoeff (j + 1) hj).ne'
-  have hTpSplits : (T p).Splits := (hTrr
-    (IsPFPolynomial.of_realRooted_nonneg
-      ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hpSplits).2
-        ⟨hasPosLeadingCoeff_of_monic hpMonic, fun r hr =>
-          (hpHi r hr).trans (neg_nonpos.mpr hu)⟩ |>.1)
-      hpSplits)
-    hpMonic.ne_zero hpdeg.le).2
-  have hES (c : ℝ) (hc : 0 ≤ c) : (T ((X + C c) ^ m)).Splits :=
-    (hTrr ((isPFPolynomial_X_add_C hc).pow m) (pow_ne_zero m (X_add_C_ne_zero c))
-      (by compute_degree)).2
-  have hED (c : ℝ) : (T ((X + C c) ^ m)).natDegree = m := hTdegree (by simp)
-  have hTp : T p = C (f.leadingCoeff⁻¹ * H.leadingCoeff⁻¹) * schurSzegoComp D f G := by
-    change schurSzegoComp m (C f.leadingCoeff⁻¹ * f) (C H.leadingCoeff⁻¹ * H) = _
-    rw [schurSzegoComp_C_mul_left, schurSzegoComp_C_mul_right, ← mul_assoc, ← C_mul,
-      schurSzegoComp_eq_schurSzegoComp_reduction hfdeg le_rfl]
+  have hE (c : ℝ) (hc : 0 ≤ c) : (T ((X + C c) ^ m)).Splits :=
+    hs (by simp) ((isPFPolynomial_X_add_C hc).pow m).splits
+  have hd (c : ℝ) : (T ((X + C c) ^ m)).natDegree = m := hdeg (by simp)
   intro i
-  have hTpo : orderedRoot (T p) m i = orderedRoot (schurSzegoComp D f G) m i := by
-    simp only [orderedRoot, hTp,
-      roots_C_mul _ (mul_ne_zero (inv_ne_zero hflc) (inv_ne_zero hHlc))]
-  have hX (c : ℝ) (hc : 0 ≤ c) :
-      orderedRoot (T ((X + C c) ^ m)) m i = c * orderedRoot H m i := by
-    rw [← show orderedRoot Q m i = orderedRoot H m i by simp only [orderedRoot, hQR]]
-    exact orderedRoot_schurSzegoComp_X_add_C_pow hQdeg hQMonic.ne_zero hc i
-  exact ⟨((hX v (hu.trans huv)).symm.trans_le
-      (hlo.orderedRoot_le (hES v (hu.trans huv)) hTpSplits (hED v) (hTdegree hpdeg) i)).trans_eq
-      hTpo,
-    hTpo.symm.trans_le ((hhi.orderedRoot_le hTpSplits (hES u hu) (hTdegree hpdeg) (hED u)
-      i).trans_eq (hX u hu))⟩
+  have hX (c : ℝ) (hc : 0 ≤ c) : orderedRoot (T ((X + C c) ^ m)) m i = c * orderedRoot H m i := by
+    simpa only [orderedRoot, T, schurSzegoCompRightLinearMap_apply, Q,
+      roots_C_mul _ (inv_ne_zero hHlc)] using
+      orderedRoot_schurSzegoComp_X_add_C_pow hQdeg hQ.ne_zero hc i
+  have hTp : orderedRoot (T p) m i = orderedRoot (schurSzegoComp D f G) m i := by
+    simp only [orderedRoot, T, p, Q, schurSzegoCompRightLinearMap_apply,
+      schurSzegoComp_C_mul_left, schurSzegoComp_C_mul_right, roots_C_mul _ (inv_ne_zero hflc),
+      roots_C_mul _ (inv_ne_zero hHlc),
+      schurSzegoComp_eq_schurSzegoComp_reduction (f := f) hfdeg le_rfl]
+    rfl
+  rw [← hTp, ← hX v (hu.trans huv), ← hX u hu]
+  exact ⟨hlo.orderedRoot_le (hE v (hu.trans huv)) (hs hpdeg.le hp.splits) (hd v) (hdeg hpdeg) i,
+    hhi.orderedRoot_le (hs hpdeg.le hp.splits) (hE u hu) (hdeg hpdeg) (hd u) i⟩
 
 end RealRooted

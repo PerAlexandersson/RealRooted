@@ -147,75 +147,33 @@ theorem loweringEulerSymbol_eq
   let S : MvPolynomial (Fin 2) ℝ := (x + y) ^ D
   have hS : S = ∑ k ∈ Finset.range (D + 1),
       MvPolynomial.C (D.choose k : ℝ) * x ^ k * y ^ (D - k) := by
-    dsimp [S]
-    rw [add_pow]
-    apply Finset.sum_congr rfl
-    intro k hk
-    simp
+    rw [show S = (x + y) ^ D from rfl, add_pow]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [map_natCast]
     ring
-  have hder : MvPolynomial.pderiv 0 S =
-      MvPolynomial.C (D : ℝ) * (x + y) ^ (D - 1) := by
-    dsimp [S]
-    rw [MvPolynomial.pderiv_pow]
-    simp [x, y]
-  have hxder : x * MvPolynomial.pderiv 0 S =
-      ∑ k ∈ Finset.range (D + 1),
-        MvPolynomial.C (D.choose k : ℝ) *
-          (MvPolynomial.C (k : ℝ) * x ^ k) * y ^ (D - k) := by
-    rw [hS]
-    simp only [map_sum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
+  trans MvPolynomial.C (M : ℝ) * S + (1 - x) * MvPolynomial.pderiv 0 S
+  · rw [RealRooted.BorceaBranden.finiteAlgebraicSymbol, hS]
+    simp only [loweringEulerLinearMap_apply, polynomialInFirstMv_loweringEulerStep_X_pow,
+      map_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k _ => ?_
     rw [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_mul,
-      MvPolynomial.pderiv_C, MvPolynomial.pderiv_pow,
-      MvPolynomial.pderiv_pow]
-    simp only [Fin.isValue, zero_mul, map_natCast, MvPolynomial.pderiv_X,
-      Pi.single_eq_same, mul_one, zero_add, ne_eq, one_ne_zero,
-      not_false_eq_true, Pi.single_eq_of_ne, mul_zero, add_zero, x, y]
+      MvPolynomial.pderiv_C, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_pow]
     cases k with
-    | zero => simp
+    | zero => simp [x, y]
     | succ k =>
-        rw [show k + 1 - 1 = k by lia, pow_succ]
-        push_cast
-        ring
-  have hplainDer : MvPolynomial.pderiv 0 S =
-      ∑ k ∈ Finset.range (D + 1),
-        MvPolynomial.C (D.choose k : ℝ) *
-          (MvPolynomial.C (k : ℝ) * x ^ (k - 1)) * y ^ (D - k) := by
-    rw [hS]
-    simp only [map_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_mul,
-      MvPolynomial.pderiv_C, MvPolynomial.pderiv_pow,
-      MvPolynomial.pderiv_pow]
-    simp [x, y]
-  rw [RealRooted.BorceaBranden.finiteAlgebraicSymbol]
-  simp only [loweringEulerLinearMap_apply,
-    polynomialInFirstMv_loweringEulerStep_X_pow]
-  rw [show (∑ k ∈ Finset.range (D + 1),
-      MvPolynomial.C (D.choose k : ℝ) *
-        (MvPolynomial.C ((M : ℝ) - k) * x ^ k +
-          MvPolynomial.C (k : ℝ) * x ^ (k - 1)) * y ^ (D - k)) =
-      MvPolynomial.C (M : ℝ) * S - x * MvPolynomial.pderiv 0 S +
-        MvPolynomial.pderiv 0 S by
-    rw [hxder, hplainDer, hS]
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib,
-      ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    simp only [map_sub, map_natCast]
-    ring]
-  rw [hder]
-  dsimp [S, x, y]
-  have hpow :
-      (MvPolynomial.X 0 + MvPolynomial.X 1 : MvPolynomial (Fin 2) ℝ) ^ D =
-        (MvPolynomial.X 0 + MvPolynomial.X 1) ^ (D - 1) *
-          (MvPolynomial.X 0 + MvPolynomial.X 1) := by
-    conv_lhs => rw [show D = (D - 1) + 1 by lia, pow_succ]
-  rw [hpow]
-  simp only [map_sub]
-  ring
+      simp only [x, y, map_sub, map_natCast, MvPolynomial.pderiv_X, Pi.single_eq_same,
+        ne_eq, one_ne_zero, not_false_eq_true, Pi.single_eq_of_ne, Nat.add_sub_cancel, pow_succ]
+      ring
+  · have hder : MvPolynomial.pderiv 0 S =
+        MvPolynomial.C (D : ℝ) * (x + y) ^ (D - 1) := by
+      dsimp [S]
+      rw [MvPolynomial.pderiv_pow]
+      simp [x, y]
+    have hpow : S = (x + y) ^ (D - 1) * (x + y) := by
+      rw [← pow_succ, Nat.sub_add_cancel hD]
+    rw [hder, hpow]
+    simp only [x, y, map_sub]
+    ring
 
 /-- The residual linear factor in the lowering Euler symbol is stable when
 the lowering parameter is strictly above the degree box. -/
