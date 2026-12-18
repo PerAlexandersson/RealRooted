@@ -514,100 +514,30 @@ theorem sum_extensionMonomials {m : ℕ} (a : Data (m + 1))
           Graph.orientationMonomial q O.1 +
         a.insertionCorrection O q := by
   classical
-  unfold insertionCorrection
   let e := a.insertionCutEquivFin O
-  have hcard (k : Fin (a.lastEarlierNeighbors.card + 1)) :
-      (e.symm k).lower.card = k.val :=
-    congrArg Fin.val (e.apply_symm_apply k)
-  have hfull (k : Fin (a.lastEarlierNeighbors.card + 1)) :
-      (e.symm k).lower = a.lastEarlierNeighbors ↔
-        k.val = a.lastEarlierNeighbors.card := by
-    constructor
-    · intro h
-      calc
-        k.val = (e.symm k).lower.card := (hcard k).symm
-        _ = a.lastEarlierNeighbors.card := congrArg Finset.card h
-    · intro h
-      apply Finset.eq_of_subset_of_card_le (e.symm k).lower_subset
-      rw [hcard, h]
-  have hqsum :
-      (∑ i : Fin a.lastEarlierNeighbors.card, q ^ i.val) =
-        qNat q a.lastEarlierNeighbors.card := by
-    rw [qNat, Finset.sum_fin_eq_sum_range]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hklt : k < a.width (Fin.last m) := by simpa using Finset.mem_range.mp hk
-    simp [hklt]
+  have hcard (k) : (e.symm k).lower.card = k.val := congrArg Fin.val (e.apply_symm_apply k)
+  have hmon (cut : InsertionCut a O.1) :
+      Graph.orientationMonomial q (a.extendOrientation O.1 cut) =
+        C (q ^ cut.lower.card) * (C (q ^ Rel.ascentCount O.1.Directed) *
+          X ^ (a.extendOrientation O.1 cut).sinkCount) := by
+    rw [Graph.orientationMonomial, a.extendOrientation_ascentCount, pow_add, map_mul]; ring
+  have hsink (i : Fin a.lastEarlierNeighbors.card) :
+      (a.extendOrientation O.1 (e.symm i.castSucc)).sinkCount = O.1.sinkCount :=
+    a.extendOrientation_sinkCount_of_properCut _ _
+      fun h => i.isLt.ne ((hcard _).symm.trans (congrArg Finset.card h))
+  have hfull : (e.symm (Fin.last _)).lower = a.lastEarlierNeighbors :=
+    Finset.eq_of_subset_of_card_le (e.symm _).lower_subset (by rw [hcard, Fin.val_last])
   rw [← e.symm.sum_comp, Fin.sum_univ_castSucc]
-  have hproperSum :
-      (∑ i : Fin a.lastEarlierNeighbors.card,
-        Graph.orientationMonomial q
-          (a.extendOrientation O.1 (e.symm i.castSucc))) =
-        C (qNat q a.lastEarlierNeighbors.card) *
-          Graph.orientationMonomial q O.1 := by
-    calc
-      (∑ i : Fin a.lastEarlierNeighbors.card,
-          Graph.orientationMonomial q
-            (a.extendOrientation O.1 (e.symm i.castSucc))) =
-          ∑ i : Fin a.lastEarlierNeighbors.card,
-            C (q ^ i.val) * Graph.orientationMonomial q O.1 := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        have hproper :
-            (e.symm i.castSucc).lower ≠ a.lastEarlierNeighbors := by
-          intro h
-          have hcardEq := (hfull i.castSucc).1 h
-          exact (Nat.ne_of_lt i.isLt) hcardEq
-        rw [Graph.orientationMonomial, Graph.orientationMonomial,
-          a.extendOrientation_ascentCount,
-          a.extendOrientation_sinkCount_of_properCut O.1 _ hproper,
-          hcard, pow_add, map_mul]
-        simp only [Fin.val_castSucc]
-        ring
-      _ = C (∑ i : Fin a.lastEarlierNeighbors.card, q ^ i.val) *
-          Graph.orientationMonomial q O.1 := by
-        rw [map_sum, Finset.sum_mul]
-      _ = C (qNat q a.lastEarlierNeighbors.card) *
-          Graph.orientationMonomial q O.1 := by rw [hqsum]
-  rw [hproperSum]
-  let fullCut := e.symm (Fin.last a.lastEarlierNeighbors.card)
-  have hfullCut : fullCut.lower = a.lastEarlierNeighbors := by
-    apply (hfull (Fin.last a.lastEarlierNeighbors.card)).2
-    rfl
-  have hfullCard : fullCut.lower.card = a.lastEarlierNeighbors.card := by
-    rw [hcard]
-    rfl
-  rw [show e.symm (Fin.last a.lastEarlierNeighbors.card) = fullCut from rfl]
-  by_cases hnoSink : ∀ x ∈ a.lastEarlierNeighbors, ¬O.1.IsSink x
-  · have hfullTerm :
-        Graph.orientationMonomial q (a.extendOrientation O.1 fullCut) =
-          C (q ^ (Rel.ascentCount O.1.Directed +
-            a.lastEarlierNeighbors.card)) *
-            X ^ (O.1.sinkCount + 1) := by
-        rw [Graph.orientationMonomial,
-          a.extendOrientation_ascentCount,
-          a.extendOrientation_sinkCount_of_fullCut_of_noSink O.1 fullCut
-            hfullCut hnoSink,
-          hfullCard]
-    rw [ite_eq_left hnoSink, hfullTerm, Graph.orientationMonomial,
-      a.card_lastEarlierNeighbors, qNat_succ, pow_add, map_mul, map_add,
-      pow_succ]
+  simp only [hmon, hcard, hsink, Fin.val_castSucc, Fin.val_last, ← Finset.sum_mul, ← map_sum]
+  rw [Fin.sum_univ_eq_sum_range (q ^ ·), ← qNat, insertionCorrection,
+    ← a.card_lastEarlierNeighbors, qNat_succ]
+  split_ifs with h
+  · rw [a.extendOrientation_sinkCount_of_fullCut_of_noSink _ _ hfull h, Graph.orientationMonomial]
+    simp only [map_add]
     ring
-  · have hhasSink : ∃ x ∈ a.lastEarlierNeighbors, O.1.IsSink x := by
-      push Not at hnoSink
-      exact hnoSink
-    have hfullTerm :
-        Graph.orientationMonomial q (a.extendOrientation O.1 fullCut) =
-          C (q ^ (Rel.ascentCount O.1.Directed +
-            a.lastEarlierNeighbors.card)) *
-            X ^ O.1.sinkCount := by
-        rw [Graph.orientationMonomial,
-          a.extendOrientation_ascentCount,
-          a.extendOrientation_sinkCount_of_fullCut_of_hasSink O.1 fullCut
-            hfullCut hhasSink,
-          hfullCard]
-    rw [ite_eq_right hnoSink, add_zero, hfullTerm, Graph.orientationMonomial,
-      a.card_lastEarlierNeighbors, qNat_succ, pow_add, map_mul, map_add]
+  · rw [a.extendOrientation_sinkCount_of_fullCut_of_hasSink _ _ hfull (by simpa using h),
+      Graph.orientationMonomial]
+    simp only [map_add]
     ring
 
 /-- No vertex at or after `k` is a sink. -/
