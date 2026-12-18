@@ -332,106 +332,39 @@ theorem PosComboRealRooted.hasSimpleRoots_add_right
     {μ : ℝ}
     (hμ : 0 < μ) :
     HasSimpleRoots (f + C μ * g) := by
-  let p : ℝ[X] := f + C μ * g
-  have hp_rr : (p ≠ 0 ∧
-    p.Splits) := PosComboRealRooted.isRealRooted_add_right hfg hμ
-  have hp_ne : p ≠ 0 := hp_rr.1
+  have hp := hfg.isRealRooted_add_right hμ
   intro x hx
   by_contra hmult_ne
-  have hmult_pos : 0 < p.rootMultiplicity x :=
-    (rootMultiplicity_pos hp_ne).mpr (by lia)
-  have hmult_gt : 1 < p.rootMultiplicity x := by lia
-  have hg_not_root : ¬ g.IsRoot x := fun hgx => by simp_all
-  let m : ℕ := p.rootMultiplicity x
-  let k : ℕ := m - 2
-  obtain ⟨δ, hδ, hgk_not_root⟩ :=
-    exists_delta_not_isRoot_iterateTDeriv_at_point k hg_not_root
-  let η : ℝ := δ / 2
-  have hη_pos : 0 < η := by grind
-  have hη_small : ‖η‖ < δ := by
-    have hη_norm : ‖η‖ = δ / 2 := by rw [Real.norm_eq_abs, show η = δ / 2 by lia, abs_of_pos hη_pos]
-    simp_all
-  have hgk_not_root_x : ¬ (iterateTDeriv η k g).IsRoot x := hgk_not_root hη_small
-  have hgk_eval_ne : (iterateTDeriv η k g).eval x ≠ 0 := by simp_all
-  have hk_le : k ≤ p.rootMultiplicity x := by lia
-  have hpk_mult :
-      (iterateTDeriv η k p).rootMultiplicity x = 2 := by
-    calc
-      (iterateTDeriv η k p).rootMultiplicity x = p.rootMultiplicity x - k :=
-        rootMultiplicity_iterateTDeriv_eq_tsub hη_pos hp_rr.1 hp_rr.2 hk_le
-      _ = 2 := by lia
-  let pη : ℝ[X] := iterateTDeriv η k p
-  let gη : ℝ[X] := iterateTDeriv η k g
-  have hpη_eq :
-      pη = iterateTDeriv η k f + C μ * gη := by
-    dsimp [pη, p, gη]
-    rw [iterateTDeriv_add, iterateTDeriv_C_mul]
-  by_cases hprod_pos :
-      0 < pη.derivative.derivative.eval x * gη.eval x
-  · exact
-      false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
-        (p := pη) (q := gη) (x := x) (βmax := 1)
-        (by
-          intro β hβ
-          have hμβ : 0 < μ + β := by linarith
-          have hrr := PosComboRealRooted.isRealRooted_add_right hfg hμβ
-          have hiter :
-              ((iterateTDeriv η k (f + C (μ + β) * g)) ≠ 0 ∧
-                (iterateTDeriv η k (f + C (μ + β) * g)).Splits) :=
-            ⟨iterateTDeriv_ne_zero hrr.1,
-              splits_iterateTDeriv (eps := η) (k := k) hη_pos hrr.2⟩
-          have hEq : pη + C β * gη = iterateTDeriv η k (f + C (μ + β) * g) := by
-            calc
-              pη + C β * gη
-                  = (iterateTDeriv η k f + C μ * gη) + C β * gη := by lia
-              _ = iterateTDeriv η k f + (C μ * gη + C β * gη) := by grind
-              _ = iterateTDeriv η k f + (C μ + C β) * gη := by grind
-              _ = iterateTDeriv η k f + C (μ + β) * gη := by simp
-              _ = iterateTDeriv η k (f + C (μ + β) * g) := by
-                    rw [iterateTDeriv_add, iterateTDeriv_C_mul]
-          lia)
-        zero_lt_one hpk_mult hgk_eval_ne hprod_pos
-  · have hpη_rr : (pη ≠ 0 ∧ pη.Splits) :=
-      ⟨iterateTDeriv_ne_zero hp_rr.1,
-        splits_iterateTDeriv (eps := η) (k := k) hη_pos hp_rr.2⟩
-    have hpη_ne : pη ≠ 0 := hpη_rr.1
-    have hpηpp_ne :
-        pη.derivative.derivative.eval x ≠ 0 :=
-      eval_derivative_derivative_ne_zero_of_rootMultiplicity_eq_two hpη_ne hpk_mult
-    have hprod_ne :
-        pη.derivative.derivative.eval x * gη.eval x ≠ 0 :=
-      mul_ne_zero hpηpp_ne hgk_eval_ne
-    have hprod_neg :
-        pη.derivative.derivative.eval x * gη.eval x < 0 := by
-      grind
-    have hneg_eval_ne : (-gη).eval x ≠ 0 := by simp_all
-    have hneg_pos :
-        0 < pη.derivative.derivative.eval x * (-gη).eval x := by
-      simp_all
-    exact
-      false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
-        (p := pη) (q := -gη) (x := x) (βmax := μ / 2)
-        (by
-          intro β hβ hβ_le
-          have hμβ : 0 < μ - β := by linarith
-          have hrr := PosComboRealRooted.isRealRooted_add_right hfg hμβ
-          have hiter :
-              ((iterateTDeriv η k (f + C (μ - β) * g)) ≠ 0 ∧
-                (iterateTDeriv η k (f + C (μ - β) * g)).Splits) :=
-            ⟨iterateTDeriv_ne_zero hrr.1,
-              splits_iterateTDeriv (eps := η) (k := k) hη_pos hrr.2⟩
-          have hEq : pη + C β * (-gη) = iterateTDeriv η k (f + C (μ - β) * g) := by
-            calc
-              pη + C β * (-gη)
-                  = (iterateTDeriv η k f + C μ * gη) + C β * (-gη) := by lia
-              _ = iterateTDeriv η k f + (C μ * gη + C β * (-gη)) := by grind
-              _ = iterateTDeriv η k f + (C μ * gη - C β * gη) := by grind
-              _ = iterateTDeriv η k f + (C μ - C β) * gη := by grind
-              _ = iterateTDeriv η k f + C (μ - β) * gη := by simp
-              _ = iterateTDeriv η k (f + C (μ - β) * g) := by
-                    rw [iterateTDeriv_add, iterateTDeriv_C_mul]
-          lia)
-        (by grind) hpk_mult hneg_eval_ne hneg_pos
+  have hmult_pos := (rootMultiplicity_pos hp.1).mpr hx
+  obtain ⟨k, hk⟩ : ∃ k, k = (f + C μ * g).rootMultiplicity x - 2 := ⟨_, rfl⟩
+  obtain ⟨δ, hδ, hgk⟩ :=
+    exists_delta_not_isRoot_iterateTDeriv_at_point k (p := g) (fun hgx : g.IsRoot x => by simp_all)
+  have hη : 0 < δ / 2 := half_pos hδ
+  have hgη : (iterateTDeriv (δ / 2) k g).eval x ≠ 0 :=
+    hgk (by rw [Real.norm_eq_abs, abs_of_pos hη]; linarith)
+  have hpk : (iterateTDeriv (δ / 2) k (f + C μ * g)).rootMultiplicity x = 2 := by
+    rw [rootMultiplicity_iterateTDeriv_eq_tsub hη hp.1 hp.2 (by lia)]
+    lia
+  have key (c : ℝ) (hc : -1 ≤ c) (hpos : 0 < c *
+      ((iterateTDeriv (δ / 2) k (f + C μ * g)).derivative.derivative.eval x *
+        (iterateTDeriv (δ / 2) k g).eval x)) : False := by
+    refine false_of_bounded_right_family_of_double_root_and_eval_ne_of_pos
+      (q := C c * iterateTDeriv (δ / 2) k g) (βmax := μ / 2) (fun {β} hβ hβle => ?_)
+      (by linarith) hpk ?_ (by rw [eval_mul, eval_C]; linarith)
+    · have hrr := hfg.isRealRooted_add_right (μ := μ + β * c) (by nlinarith)
+      have heq : iterateTDeriv (δ / 2) k (f + C μ * g) +
+          C β * (C c * iterateTDeriv (δ / 2) k g) =
+            iterateTDeriv (δ / 2) k (f + C (μ + β * c) * g) := by
+        simp only [C_add, C_mul, add_mul, mul_assoc, iterateTDeriv_add, iterateTDeriv_C_mul]
+        ring
+      rw [heq]
+      exact ⟨iterateTDeriv_ne_zero hrr.1, splits_iterateTDeriv hη hrr.2⟩
+    · rw [eval_mul, eval_C]
+      exact mul_ne_zero (by rintro rfl; simp at hpos) hgη
+  rcases lt_or_gt_of_ne (mul_ne_zero (eval_derivative_derivative_ne_zero_of_rootMultiplicity_eq_two
+    (iterateTDeriv_ne_zero hp.1) hpk) hgη) with h | h
+  · exact key (-1) le_rfl (by linarith)
+  · exact key 1 (by norm_num) (by linarith)
 
 /-- For a fixed point where `g` does not vanish, the right pencil
 `f + C mu * g` has a root at that point for exactly one parameter. -/

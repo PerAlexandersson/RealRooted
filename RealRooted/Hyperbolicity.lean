@@ -334,6 +334,30 @@ private theorem shifted_affineLineRestriction_isRoot_im_neg
     dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     simp [mul_comm]
 
+private theorem MvPolynomial.HyperbolicAt.complex_affineLineRestriction_isRoot_im_neg_family
+    {σ : Type*} {P : MvPolynomial σ ℝ} {d : ℕ} {u : σ → ℝ}
+    (hhom : P.IsHomogeneous d) (hu : MvPolynomial.eval u P ≠ 0)
+    (a : ℝ → σ → ℂ) (ha : ∀ i, Continuous fun t => a t i) :
+    ∃ q : ℝ → ℂ[X], (∀ t, (q t).Monic) ∧ (∀ t, (q t).natDegree = d) ∧
+      (∀ k, Continuous fun t => (q t).coeff k) ∧ ∀ t z, (q t).IsRoot z ↔
+        MvPolynomial.eval (fun i => a t i + u i * z) (complexifyMv P) = 0 := by
+  have hc : (MvPolynomial.eval u P : ℂ)⁻¹ ≠ 0 := inv_ne_zero (Complex.ofReal_ne_zero.mpr hu)
+  have hhomC : (complexifyMv P).IsHomogeneous d := hhom.map Complex.ofRealHom
+  have hueval :
+      MvPolynomial.eval (fun i => (u i : ℂ)) (complexifyMv P) = MvPolynomial.eval u P := by
+    simpa [complexifyMv, Function.comp_def] using (MvPolynomial.map_eval Complex.ofRealHom u P).symm
+  have hdeg (t : ℝ) := hhomC.natDegree_affineLineRestriction_eq (a t) _
+    (hueval.trans_ne (Complex.ofReal_ne_zero.mpr hu))
+  refine ⟨fun t => C (MvPolynomial.eval u P : ℂ)⁻¹ * MvPolynomial.affineLineRestriction (a t)
+    (fun i => (u i : ℂ)) (complexifyMv P), fun t => ?_,
+    fun t => (Polynomial.natDegree_C_mul hc).trans (hdeg t), fun k => ?_, fun t z => ?_⟩
+  · apply Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one
+    rw [Polynomial.leadingCoeff, hdeg, hhomC.coeff_affineLineRestriction, hueval]
+    exact inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hu)
+  · simpa [Polynomial.coeff_C_mul] using
+      (continuous_coeff_affineLineRestriction_comp (complexifyMv P) a ha _ k).const_mul _
+  · simp [Polynomial.IsRoot, hu]
+
 /-- If the affine restriction from `u` in the hyperbolic direction `e` has
 strictly negative roots, then shifting any real base point a positive
 imaginary distance in direction `e` makes every root in direction `u` lie in
@@ -349,78 +373,19 @@ theorem MvPolynomial.HyperbolicAt.complex_affineLineRestriction_isRoot_im_neg
         (fun i => Complex.I * (α : ℂ) * (e i : ℂ) + (x i : ℂ))
         (fun i => (u i : ℂ)) (complexifyMv P)).IsRoot z →
       z.im < 0 := by
-  have hu : MvPolynomial.eval u P ≠ 0 :=
-    MvPolynomial.eval_ne_zero_of_affineLineRestriction_isRoot_neg hneg
-  let eC : σ → ℂ := fun i => (e i : ℂ)
-  let uC : σ → ℂ := fun i => (u i : ℂ)
-  let c : ℂ := (MvPolynomial.eval u P : ℂ)⁻¹
-  let a : ℝ → σ → ℂ := fun γ i =>
-    Complex.I * (α : ℂ) * eC i + (γ : ℂ) * (x i : ℂ)
-  let q : ℝ → ℂ[X] := fun γ => Polynomial.C c *
-    MvPolynomial.affineLineRestriction (a γ) uC (complexifyMv P)
-  have hhomC : (complexifyMv P).IsHomogeneous d :=
-    hhom.map Complex.ofRealHom
-  have hueval : MvPolynomial.eval uC (complexifyMv P) =
-      (MvPolynomial.eval u P : ℂ) := by
-    simpa [uC, complexifyMv, Function.comp_def] using
-      (MvPolynomial.map_eval Complex.ofRealHom u P).symm
-  have hueval0 : MvPolynomial.eval uC (complexifyMv P) ≠ 0 :=
-    hueval.trans_ne (Complex.ofReal_ne_zero.mpr hu)
-  have hrestrictionDegree (γ : ℝ) :
-      (MvPolynomial.affineLineRestriction
-        (a γ) uC (complexifyMv P)).natDegree = d :=
-    hhomC.natDegree_affineLineRestriction_eq (a γ) uC hueval0
-  have hdegree (γ : ℝ) : (q γ).natDegree = d := by
-    rw [show q γ = Polynomial.C c *
-      MvPolynomial.affineLineRestriction (a γ) uC (complexifyMv P) by rfl,
-      Polynomial.natDegree_C_mul (inv_ne_zero (Complex.ofReal_ne_zero.mpr hu)),
-      hrestrictionDegree]
-  have hmonic (γ : ℝ) : (q γ).Monic := by
-    apply Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [Polynomial.leadingCoeff, hrestrictionDegree,
-      hhomC.coeff_affineLineRestriction, hueval]
-    exact inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hu)
-  have hcoeff (k : ℕ) : Continuous fun γ => (q γ).coeff k := by
-    simpa [q, c, Polynomial.coeff_C_mul] using
-      (continuous_coeff_affineLineRestriction_comp (complexifyMv P) a
-        (by intro i; dsimp only [a, eC]; fun_prop) uC k).const_mul c
-  have hqroot (γ : ℝ) (z : ℂ) (hz : (q γ).IsRoot z) :
-      MvPolynomial.eval (fun i => a γ i + uC i * z) (complexifyMv P) = 0 := by
-    rw [Polynomial.IsRoot] at hz
-    dsimp only [q] at hz
-    rw [Polynomial.eval_mul, Polynomial.eval_C,
-      MvPolynomial.eval_affineLineRestriction] at hz
-    exact (mul_eq_zero.mp hz).resolve_left
-      (inv_ne_zero (Complex.ofReal_ne_zero.mpr hu))
-  have havoid (γ : ℝ) (z : ℂ) (hz : (q γ).IsRoot z) : z.im ≠ 0 := by
-    apply shifted_eval_eq_zero_im_ne_zero
-      (u := u) (y := fun i => γ * x i) he hhom hα
-    simpa only [a, eC, uC, Complex.ofReal_mul] using hqroot γ z hz
-  have hstart : ∀ z, (q 0).IsRoot z → z.im < 0 := by
-    intro z hz
-    apply shifted_affineLineRestriction_isRoot_im_neg he hhom hneg hα
-    simpa only [a, eC, uC, Complex.ofReal_zero, zero_mul, add_zero] using
-      hqroot 0 z hz
-  have htransport : ∀ z, (q 1).IsRoot z → z.im < 0 := by
-    apply Polynomial.forall_isRoot_im_neg_of_isPreconnected
-      (s := Set.Icc (0 : ℝ) 1) (a := 0) (b := 1)
-        q hmonic hdegree hd hcoeff havoid
-        (convex_Icc (0 : ℝ) 1).isPreconnected
-    · simp
-    · simp
-    · exact hstart
+  obtain ⟨q, hmonic, hdegree, hcoeff, hroot⟩ :=
+    MvPolynomial.HyperbolicAt.complex_affineLineRestriction_isRoot_im_neg_family hhom
+      (MvPolynomial.eval_ne_zero_of_affineLineRestriction_isRoot_neg hneg)
+      (fun γ i => Complex.I * α * e i + γ * x i) (fun i => by fun_prop)
   intro z hz
-  apply htransport z
-  dsimp only [q]
-  apply Polynomial.root_mul_left_of_isRoot
-  rw [Polynomial.IsRoot, MvPolynomial.eval_affineLineRestriction] at hz
-  rw [Polynomial.IsRoot, MvPolynomial.eval_affineLineRestriction]
-  convert hz using 1
-  apply congrArg (fun w : σ → ℂ =>
-    MvPolynomial.eval w (complexifyMv P))
-  funext i
-  dsimp only [a, eC, uC]
-  norm_num
+  refine Polynomial.forall_isRoot_im_neg_of_isPreconnected (a := 0) (b := 1) q hmonic hdegree hd
+    hcoeff (fun γ z hz => shifted_eval_eq_zero_im_ne_zero (u := u) (y := fun i => γ * x i)
+      he hhom hα ?_)
+    (convex_Icc (0 : ℝ) 1).isPreconnected (by simp) (by simp) (fun z hz => ?_) z ?_
+  · simpa only [Complex.ofReal_mul] using (hroot γ z).1 hz
+  · apply shifted_affineLineRestriction_isRoot_im_neg he hhom hneg hα
+    simpa only [Complex.ofReal_zero, zero_mul, add_zero] using (hroot 0 z).1 hz
+  · exact (hroot 1 z).2 (by simpa [Polynomial.IsRoot] using hz)
 
 /-- Hyperbolicity transports from `e` to `u` when the affine restriction from
 `u` in direction `e` has strictly negative roots. -/
@@ -432,34 +397,13 @@ theorem MvPolynomial.HyperbolicAt.of_affineLineRestriction_isRoot_neg
     P.HyperbolicAt u := by
   have hu := MvPolynomial.eval_ne_zero_of_affineLineRestriction_isRoot_neg hneg
   refine ⟨hu, fun x => splits_of_forall_aeval_im_eq_zero fun z hz => ?_⟩
-  let uC : σ → ℂ := fun i => (u i : ℂ)
-  let c : ℂ := (MvPolynomial.eval u P : ℂ)⁻¹
-  let a : ℝ → σ → ℂ := fun α i => Complex.I * (α : ℂ) * (e i : ℂ) + (x i : ℂ)
-  let q : ℝ → ℂ[X] := fun α => Polynomial.C c *
-    MvPolynomial.affineLineRestriction (a α) uC (complexifyMv P)
-  have hc : c ≠ 0 := inv_ne_zero (Complex.ofReal_ne_zero.mpr hu)
-  have hhomC : (complexifyMv P).IsHomogeneous d := hhom.map Complex.ofRealHom
-  have hueval : MvPolynomial.eval uC (complexifyMv P) = (MvPolynomial.eval u P : ℂ) := by
-    simpa [uC, complexifyMv, Function.comp_def] using
-      (MvPolynomial.map_eval Complex.ofRealHom u P).symm
-  have hrestrictionDegree (α : ℝ) :
-      (MvPolynomial.affineLineRestriction (a α) uC (complexifyMv P)).natDegree = d :=
-    hhomC.natDegree_affineLineRestriction_eq (a α) uC
-      (hueval.trans_ne (Complex.ofReal_ne_zero.mpr hu))
-  have hdegree (α : ℝ) : (q α).natDegree = d :=
-    (Polynomial.natDegree_C_mul hc).trans (hrestrictionDegree α)
-  have hmonic (α : ℝ) : (q α).Monic := by
-    apply Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [Polynomial.leadingCoeff, hrestrictionDegree, hhomC.coeff_affineLineRestriction, hueval]
-    exact inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hu)
-  have hcoeff (k : ℕ) : Continuous fun α => (q α).coeff k := by
-    simpa [q, c, Polynomial.coeff_C_mul] using
-      (continuous_coeff_affineLineRestriction_comp (complexifyMv P) a
-        (by intro i; dsimp only [a]; fun_prop) uC k).const_mul c
+  obtain ⟨q, hmonic, hdegree, hcoeff, hroot⟩ :=
+    MvPolynomial.HyperbolicAt.complex_affineLineRestriction_isRoot_im_neg_family hhom hu
+      (fun α i => Complex.I * α * e i + x i) (fun i => by fun_prop)
   have hnoUpper (w : ℂ) (hw : (MvPolynomial.affineLineRestriction x u P).aeval w = 0)
       (hwpos : 0 < w.im) : False := by
-    have hwq : (q 0).IsRoot w := by
-      simpa [q, a, uC, hc] using (aeval_realAffineLineRestriction x u P w).symm.trans hw
+    have hwq : (q 0).IsRoot w := (hroot 0 w).2
+      (by simpa using (aeval_realAffineLineRestriction x u P w).symm.trans hw)
     obtain ⟨δ, hδ, hpersist⟩ :=
       Polynomial.exists_coeff_radius_root_near (hmonic 0) (by rwa [hdegree 0]) hwq hwpos
     obtain ⟨α, hclose, hα⟩ := (((Polynomial.eventually_forall_norm_coeff_sub_lt q hdegree
@@ -468,7 +412,7 @@ theorem MvPolynomial.HyperbolicAt.of_affineLineRestriction_isRoot_neg
     obtain ⟨v, hv, hwv⟩ := hpersist (q α) (hmonic α) (by rw [hdegree α, hdegree 0]) hclose
       (IsAlgClosed.splits (q α))
     have hvneg := MvPolynomial.HyperbolicAt.complex_affineLineRestriction_isRoot_im_neg
-      (x := x) he hhom hd hneg hα v (by simpa [q, a, uC, hc] using hv)
+      (x := x) he hhom hd hneg hα v (by simpa [Polynomial.IsRoot] using (hroot α v).1 hv)
     linarith [le_abs_self (w - v).im, Complex.abs_im_le_norm (w - v), Complex.sub_im w v]
   rcases lt_trichotomy z.im 0 with h | h | h
   · exact (hnoUpper (starRingEnd ℂ z) (by rw [Polynomial.aeval_conj, hz, map_zero])
