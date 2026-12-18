@@ -262,64 +262,35 @@ theorem shiftedDifferenceInterlacing_modified_of_combinatorial
   have hV_split :
       ∀ {m : ℕ} {lam nu : ℝ}, 2 ≤ m → 0 ≤ lam → -1 ≤ nu →
         ((C lam * X + C nu) * FiniteSkewBoard.rookSum (m - 1) +
-          FiniteSkewBoard.rookSum m).Splits := by
-    intro m lam nu hm hlam hnu
-    exact auxiliaryGPencil_splits_of_combinatorial hrec2 h34 hm hlam hnu
+          FiniteSkewBoard.rookSum m).Splits := fun hm hlam hnu =>
+    auxiliaryGPencil_splits_of_combinatorial hrec2 h34 hm hlam hnu
   apply shiftedDifferenceInterlacing_of_combinatorial_rootSumSideConditions hrec2 h34
   refine {
-    w_pos := ?_
-    wu_lc := ?_
-    deg_uw := ?_
-    w_nonpos := ?_
-    u_nonpos := ?_
-    mid_pos := ?_
-    v_pos := ?_
-    v_nonpos := ?_
-    deg_vu := ?_
-    u_v_roots_sum := ?_ }
-  · intro m lam nu hm hlam hnu
-    exact affineModifiedNarayana_right_posLeadingCoeff hlam
-  · intro m lam nu hm hlam hnu
-    calc
-      ((C lam * X + C nu) * modifiedNarayanaPolynomial m +
-          modifiedNarayanaPolynomial (m + 1)).leadingCoeff = lam + 1 := by
-        simpa using modifiedNarayanaPencil_leadingCoeff
-          (m := m + 1) (nu := nu) (by lia) hlam
-      _ = ((C lam * X + C nu) * modifiedNarayanaPolynomial (m - 1) +
-          modifiedNarayanaPolynomial m).leadingCoeff := by
-        symm
-        exact modifiedNarayanaPencil_leadingCoeff
-          (m := m) (nu := nu) (by lia) hlam
-  · intro m lam nu hm hlam hnu
-    have hUdeg := modifiedNarayanaPencil_natDegree
-      (m := m) (nu := nu) (by lia) hlam
-    have hWdeg :
-        ((C lam * X + C nu) * modifiedNarayanaPolynomial m +
-          modifiedNarayanaPolynomial (m + 1)).natDegree = m + 1 := by
-      simpa using modifiedNarayanaPencil_natDegree
-        (m := m + 1) (nu := nu) (by lia) hlam
-    rw [hUdeg, hWdeg]
-  · intro m lam nu hm hlam hnu
-    exact affineModifiedNarayana_right_roots_nonpos hlam hnu
-  · intro m lam nu hm hlam hnu
-    exact affineModifiedNarayana_left_roots_nonpos (by lia) hlam hnu
-  · intro m lam nu hm hlam hnu
-    exact shiftedDifferenceInterlacing_modified_middle_hasPosLeadingCoeff
-      hrec2 hm hlam
-  · intro m lam nu hm hlam hnu
-    exact auxiliaryGPencil_hasPosLeadingCoeff_of_narayanaRecurrence
-      (nu := nu) hrec2 hm hlam
-  · intro m lam nu hm hlam hnu
-    exact auxiliaryGPencil_roots_nonpos_of_difference
-      hH_nonneg hm hlam hnu
-  · intro m lam nu hm hlam hnu
-    rw [auxiliaryGPencil_natDegree_of_narayanaRecurrence hrec2 hm hlam,
-      modifiedNarayanaPencil_natDegree
-        (m := m) (nu := nu) (by lia) hlam]
+    w_pos := fun _ hlam _ => affineModifiedNarayana_right_posLeadingCoeff hlam
+    wu_lc := fun {m _ nu} hm hlam _ => ?_
+    deg_uw := fun {m _ nu} hm hlam _ => ?_
+    w_nonpos := fun _ hlam hnu => affineModifiedNarayana_right_roots_nonpos hlam hnu
+    u_nonpos := fun _ hlam hnu =>
+      affineModifiedNarayana_left_roots_nonpos (by lia) hlam hnu
+    mid_pos := fun hm hlam _ =>
+      shiftedDifferenceInterlacing_modified_middle_hasPosLeadingCoeff hrec2 hm hlam
+    v_pos := fun {_ _ nu} hm hlam _ =>
+      auxiliaryGPencil_hasPosLeadingCoeff_of_narayanaRecurrence (nu := nu) hrec2 hm hlam
+    v_nonpos := fun hm hlam hnu =>
+      auxiliaryGPencil_roots_nonpos_of_difference hH_nonneg hm hlam hnu
+    deg_vu := fun {m _ nu} hm hlam _ => ?_
+    u_v_roots_sum := fun hm hlam hnu =>
+      shiftedDifferenceInterlacing_modified_u_v_roots_sum_of_combinatorial_concrete_degrees
+        hrec2 h34 hV_split hm hlam hnu }
+  · have h1 := modifiedNarayanaPencil_leadingCoeff (m := m + 1) (nu := nu) (by lia) hlam
+    simp only [Nat.add_sub_cancel] at h1
+    exact h1.trans (modifiedNarayanaPencil_leadingCoeff (m := m) (nu := nu) (by lia) hlam).symm
+  · rw [modifiedNarayanaPencil_natDegree (m := m) (nu := nu) (by lia) hlam]
+    exact Eq.symm (by simpa using
+      modifiedNarayanaPencil_natDegree (m := m + 1) (nu := nu) (by lia) hlam)
+  · rw [auxiliaryGPencil_natDegree_of_narayanaRecurrence hrec2 hm hlam,
+      modifiedNarayanaPencil_natDegree (m := m) (nu := nu) (by lia) hlam]
     lia
-  · intro m lam nu hm hlam hnu
-    exact shiftedDifferenceInterlacing_modified_u_v_roots_sum_of_combinatorial_concrete_degrees
-      hrec2 h34 hV_split hm hlam hnu
 
 end GeneralizedSnakePosets
 end RealRooted

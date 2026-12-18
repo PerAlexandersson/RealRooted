@@ -942,52 +942,35 @@ theorem isLimitOfZeros_finset_unique_dominant {κ : Type*}
       (hα k hk).eventually_analyticAt.and (hβ k hk).eventually_analyticAt).and ?_
     exact (hβ i hi).continuousAt.eventually_ne hβi0
   obtain ⟨r₂, hr₂, hball⟩ := Metric.mem_nhds_iff.mp hev
-  have hr : 0 < min r₁ r₂ := lt_min hr₁ hr₂
-  have hballr : ∀ z ∈ ball z₀ (min r₁ r₂), z ∈ ball z₀ r₂ :=
-    fun z hz => ball_subset_ball (min_le_right _ _) hz
+  have hball' := fun z (hz : z ∈ ball z₀ (min r₁ r₂)) =>
+    hball (ball_subset_ball (min_le_right _ _) hz)
   have hG : ∀ n, DifferentiableOn ℂ (G n) (ball z₀ (min r₁ r₂)) := by
     intro n z hz
-    obtain ⟨hk, hne⟩ := hball (hballr z hz)
-    refine DifferentiableAt.differentiableWithinAt ?_
+    obtain ⟨hk, hne⟩ := hball' z hz
     have hGz : G n = fun w => α i w +
         ∑ k ∈ s.erase i, α k w * (β k w / β i w) ^ n := funext fun w => hGdef n w
     rw [hGz]
-    refine DifferentiableAt.add (hk i hi).1.differentiableAt ?_
+    refine DifferentiableAt.differentiableWithinAt ((hk i hi).1.differentiableAt.add ?_)
     refine DifferentiableAt.fun_sum fun k hk' => ?_
     have hkk := hk k (Finset.mem_of_mem_erase hk')
-    exact hkk.1.differentiableAt.mul
-      ((hkk.2.div (hk i hi).2 hne).pow n).differentiableAt
+    exact hkk.1.differentiableAt.mul ((hkk.2.div (hk i hi).2 hne).pow n).differentiableAt
   have hconv : TendstoLocallyUniformlyOn G (α i) atTop (ball z₀ (min r₁ r₂)) := by
-    apply TendstoUniformlyOn.tendstoLocallyUniformlyOn
-    rw [Metric.tendstoUniformlyOn_iff]
-    intro ε hε
-    have h₁' := Metric.tendstoUniformlyOn_iff.mp
-      (h₁.mono (ball_subset_ball (min_le_left r₁ r₂))) ε hε
-    filter_upwards [h₁'] with n hn z hz
+    refine TendstoUniformlyOn.tendstoLocallyUniformlyOn
+      (Metric.tendstoUniformlyOn_iff.2 fun ε hε => ?_)
+    filter_upwards [Metric.tendstoUniformlyOn_iff.mp
+      (h₁.mono (ball_subset_ball (min_le_left r₁ r₂))) ε hε] with n hn z hz
     have hnz := hn z hz
-    beta_reduce at hnz
     rw [dist_eq_norm, zero_sub] at hnz
     rwa [hGdef, dist_eq_norm, sub_add_cancel_left]
-  have hnconst' : ¬∀ᶠ z in 𝓝 z₀, α i z = α i z₀ := by
-    intro h
-    apply hnconst
-    filter_upwards [h] with z hz
-    rw [hz, hαi0]
   have hfac : ∀ z, β i z ≠ 0 → ∀ n : ℕ,
       ∑ k ∈ s, α k z * β k z ^ n = β i z ^ n * G n z := by
     intro z hz n
-    have h0 := Finset.sum_erase_add s (fun k => α k z * β k z ^ n) hi
-    have h1 : β i z ^ n * ∑ k ∈ s.erase i, α k z * (β k z / β i z) ^ n =
-        ∑ k ∈ s.erase i, α k z * β k z ^ n := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      rw [div_pow]
-      field_simp
-    rw [hGdef, mul_add, h1]
-    linear_combination (-1 : ℂ) * h0
-  refine isLimitOfZeros_of_auxiliary (G := G) (g := α i) hr hG hconv hαi0 hnconst' ?_
+    rw [hGdef, mul_add, Finset.mul_sum, add_comm, ← Finset.sum_erase_add s _ hi]
+    exact congrArg₂ _ (Finset.sum_congr rfl fun k _ => by rw [div_pow]; field_simp) (mul_comm _ _)
+  refine isLimitOfZeros_of_auxiliary (G := G) (g := α i) (lt_min hr₁ hr₂) hG hconv hαi0
+    (fun h => hnconst (h.mono fun z hz => by rw [hz, hαi0])) ?_
   refine Eventually.of_forall fun n z hz hGz => ?_
-  obtain ⟨-, hne⟩ := hball (hballr z hz)
+  obtain ⟨-, hne⟩ := hball' z hz
   rw [hfac z hne n, hGz, mul_zero]
 
 end Complex

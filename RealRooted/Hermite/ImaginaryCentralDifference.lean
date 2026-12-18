@@ -264,70 +264,48 @@ private theorem imaginaryCentralDifference_splits_simple_of_posLeadingCoeff
   let D := imaginaryCentralDifference h p
   let G := C h * D
   have hEpos : HasPosLeadingCoeff E := by
-    change 0 < (imaginaryShiftRealPart h p).leadingCoeff
-    rwa [leadingCoeff_imaginaryShiftRealPart hp0 h]
+    rwa [HasPosLeadingCoeff, show E.leadingCoeff = _ from leadingCoeff_imaginaryShiftRealPart hp0 h]
   have hD0 : D ≠ 0 := by
-    change imaginaryCentralDifference h p ≠ 0
-    apply leadingCoeff_ne_zero.mp
-    rw [leadingCoeff_imaginaryCentralDifference hpdeg h]
+    refine leadingCoeff_ne_zero.mp ?_
+    rw [show D.leadingCoeff = _ from leadingCoeff_imaginaryCentralDifference hpdeg h]
     exact mul_ne_zero (by positivity) (leadingCoeff_ne_zero.mpr hp0)
   have hGpos : HasPosLeadingCoeff G := by
-    change 0 < (C h * imaginaryCentralDifference h p).leadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C,
-      leadingCoeff_imaginaryCentralDifference hpdeg h]
+    rw [HasPosLeadingCoeff, show G.leadingCoeff = _ from leadingCoeff_mul .., leadingCoeff_C,
+      show D.leadingCoeff = _ from leadingCoeff_imaginaryCentralDifference hpdeg h]
     exact mul_pos hh (mul_pos (by positivity) hppos)
-  have hstab : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial E G) := by
-    intro z hz
-    have hshift := eval_complexify_imaginary_shift h p z
-    have hrewrite : (hermiteBiehlerPolynomial E G).eval z =
-        (complexify p).eval (z + Complex.I * h) := by
-      rw [eval_hermiteBiehlerPolynomial]
-      change (complexify (imaginaryShiftRealPart h p)).eval z +
-        Complex.I * (complexify (C h * imaginaryCentralDifference h p)).eval z = _
-      rw [show complexify (C h * imaginaryCentralDifference h p) =
-        C (h : ℂ) * complexify (imaginaryCentralDifference h p) by
-          simp [complexify]]
-      simp only [eval_mul, eval_C]
-      simpa only [mul_assoc] using hshift.symm
-    rw [hrewrite]
-    apply eval_complexify_ne_zero_of_splits_of_im_pos hps hp0
+  have him : ∀ z : ℂ, 0 ≤ z.im → 0 < (z + Complex.I * h).im := fun z hz => by
     simp only [Complex.add_im, Complex.mul_im, Complex.I_im, Complex.I_re,
       Complex.ofReal_re, Complex.ofReal_im]
     linarith
+  have hGeval : ∀ z : ℂ, (hermiteBiehlerPolynomial E G).eval z =
+      (complexify p).eval (z + Complex.I * h) := fun z => by
+    rw [eval_hermiteBiehlerPolynomial]
+    change (complexify (imaginaryShiftRealPart h p)).eval z +
+      Complex.I * (complexify (C h * imaginaryCentralDifference h p)).eval z = _
+    rw [show complexify (C h * imaginaryCentralDifference h p) =
+      C (h : ℂ) * complexify (imaginaryCentralDifference h p) by simp [complexify]]
+    simpa only [eval_mul, eval_C, mul_assoc] using (eval_complexify_imaginary_shift h p z).symm
+  have hstab : IsUpperHalfPlaneStable (hermiteBiehlerPolynomial E G) := fun z hz => by
+    rw [hGeval]
+    exact eval_complexify_ne_zero_of_splits_of_im_pos hps hp0 (him z hz.le)
   have hno : ∀ r : ℝ, ¬ (G.IsRoot r ∧ E.IsRoot r) := by
     intro r hr
-    have hshift := eval_complexify_imaginary_shift h p (r : ℂ)
-    have hrG : G.eval r = 0 := hr.1
-    have hrE : (imaginaryShiftRealPart h p).eval r = 0 := hr.2
-    have hrD : (imaginaryCentralDifference h p).eval r = 0 := by
-      change (C h * imaginaryCentralDifference h p).eval r = 0 at hrG
-      simpa [eval_mul, eval_C, hh.ne'] using hrG
-    have hzero : (complexify p).eval ((r : ℂ) + Complex.I * h) = 0 := by
-      rw [hshift, eval_complexify_ofReal, hrE, eval_complexify_ofReal, hrD]
-      simp
-    exact (eval_complexify_ne_zero_of_splits_of_im_pos hps hp0 (by
-      simp only [Complex.add_im, Complex.mul_im, Complex.I_im, Complex.I_re,
-        Complex.ofReal_re, Complex.ofReal_im]
-      linarith)) hzero
-  have hEdeg : 1 ≤ E.natDegree := by
+    have hE : E.eval r = 0 := hr.2
+    have hG : G.eval r = 0 := hr.1
+    refine eval_complexify_ne_zero_of_splits_of_im_pos hps hp0 (him r (by simp)) ?_
+    rw [← hGeval]
+    simp [eval_hermiteBiehlerPolynomial, eval_complexify_ofReal, hE, hG]
+  have hinterl : StrictInterl G E := strictInterl_of_stable_general hEpos hGpos hstab (by
     change 1 ≤ (imaginaryShiftRealPart h p).natDegree
-    rwa [natDegree_imaginaryShiftRealPart hp0 h]
-  have hinterl : StrictInterl G E :=
-    strictInterl_of_stable_general hEpos hGpos hstab hEdeg
-  have hsimpleG : HasSimpleRoots G :=
-    (hinterl.hasSimpleRoots_of_no_common_root hno).1
+    rwa [natDegree_imaginaryShiftRealPart hp0 h])
   have hscale : C h⁻¹ * G = D := by
-    change C h⁻¹ * (C h * imaginaryCentralDifference h p) =
-      imaginaryCentralDifference h p
+    change C h⁻¹ * (C h * imaginaryCentralDifference h p) = imaginaryCentralDifference h p
     rw [← mul_assoc, ← C_mul]
     simp [hh.ne']
-  constructor
-  · change D.Splits
-    rw [← hscale]
-    exact hinterl.1.2.C_mul h⁻¹
-  · change HasSimpleRoots D
-    rw [← hscale]
-    exact hsimpleG.C_mul (inv_ne_zero hh.ne')
+  change D.Splits ∧ HasSimpleRoots D
+  rw [← hscale]
+  exact ⟨hinterl.1.2.C_mul h⁻¹,
+    (hinterl.hasSimpleRoots_of_no_common_root hno).1.C_mul (inv_ne_zero hh.ne')⟩
 
 /-- A positive imaginary central difference of a nonzero split polynomial has only simple real
 roots. -/

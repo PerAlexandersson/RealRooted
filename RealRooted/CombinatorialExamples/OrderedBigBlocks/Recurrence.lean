@@ -439,7 +439,7 @@ private lemma wronskian_expand_weighted (n : ℕ) (hn : 2 ≤ n) :
   linear_combination h1 + h2 + h3
 
 /-- wronskian expand pairs. -/
-private lemma wronskian_expand_pairs (n : ℕ) (hn : 2 ≤ n) :
+private theorem wronskian_expand_pairs (n : ℕ) (hn : 2 ≤ n) :
     let O1 := polynomial (n - 1)
     let tO1 := X * O1
     let q := markedRefined (n - 1)
@@ -450,31 +450,16 @@ private lemma wronskian_expand_pairs (n : ℕ) (hn : 2 ≤ n) :
         ∑ a ∈ Ico 1 n, C ((a : ℝ) * (n : ℝ) * ((n : ℝ) - a) / 2) * W tO1 (q a)
         + ∑ p ∈ (Ico 1 n ×ˢ Ico 1 n).filter (fun p => p.1 < p.2),
             C (α p.1 * β p.2 - α p.2 * β p.1) * W (q p.1) (q p.2) := by
-  dsimp only
-  set O1 := polynomial (n - 1)
-  set tO1 := X * O1
-  set q : ℕ → Polynomial ℝ := markedRefined (n - 1)
-  set α : ℕ → ℝ := fun a => ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2
-  set β : ℕ → ℝ := fun a => (n : ℝ) - a
-  -- Rewrite using `W(q_{n, i}, q_{n, j}) = W(tO1 + ∑_{a<i} q a, tO1 + ∑_{b<j} q b)`
+  intro O1 tO1 q α β
   have htrick :
       ∑ p ∈ (Ico 1 (n + 1) ×ˢ Ico 1 (n + 1)).filter (fun p => p.1 < p.2),
         C ((p.2 : ℝ) - p.1) * W (markedRefined n p.1) (markedRefined n p.2) =
       W (∑ i ∈ Ico 1 (n + 1), markedRefined n i) (∑ j ∈ Ico 1 (n + 1), C (j : ℝ) *
           markedRefined n j) := by
     rw [W_sum_left]
-    have h1 : ∑ i ∈ Ico 1 (n + 1), W (markedRefined n i) (∑ j ∈ Ico 1 (n + 1), C (j : ℝ) *
-        markedRefined n j) =
-        ∑ i ∈ Ico 1 (n + 1), ∑ j ∈ Ico 1 (n + 1), C (j : ℝ) * W (markedRefined n i)
-            (markedRefined n j) := by
-      apply Finset.sum_congr rfl; intro i _
-      rw [W_sum_right]; apply Finset.sum_congr rfl; intro j _; rw [W_C_mul_right]
-    rw [h1, double_sum_W_antisym (Ico 1 (n + 1)) (fun _ j => (j : ℝ)) (markedRefined n)]
-  rw [htrick]
-  -- Expand `∑_{i=1}^n q_{n, i}` and `∑_{j=1}^n j * q_{n, j}` to level `n - 1`!
-  have hS0 := marked_sum n hn
-  have hS1 := marked_indexed_sum n hn
-  rw [hS0, hS1]
+    simp only [W_sum_right, W_C_mul_right]
+    rw [double_sum_W_antisym (Ico 1 (n + 1)) (fun _ j => (j : ℝ)) (markedRefined n)]
+  rw [htrick, marked_sum n hn, marked_indexed_sum n hn]
   simp only [W_add_left, W_add_right, W_C_mul_left, W_C_mul_right, W_sum_left, W_sum_right,
     W_self, mul_zero, zero_add]
   have htO1_q :
@@ -482,7 +467,7 @@ private lemma wronskian_expand_pairs (n : ℕ) (hn : 2 ≤ n) :
         + C ((n : ℝ) * ((n : ℝ) + 1) / 2) * (∑ a ∈ Ico 1 n, C (β a) * W (q a) tO1) =
       ∑ a ∈ Ico 1 n, C ((a : ℝ) * (n : ℝ) * ((n : ℝ) - a) / 2) * W tO1 (q a) := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl; intro a _
+    refine Finset.sum_congr rfl fun a _ => ?_
     rw [W_skew (q a) tO1]
     simp only [mul_neg, ← mul_assoc, ← map_mul, ← sub_eq_add_neg, ← sub_mul, ← map_sub]
     dsimp only [β]; congr 2; ring
@@ -491,25 +476,12 @@ private lemma wronskian_expand_pairs (n : ℕ) (hn : 2 ≤ n) :
         (∑ a ∈ Ico 1 n, C (β a) * W (q a) (q b)) =
       ∑ p ∈ (Ico 1 n ×ˢ Ico 1 n).filter (fun p => p.1 < p.2),
         C (α p.1 * β p.2 - α p.2 * β p.1) * W (q p.1) (q p.2) := by
-    have hcomm :
-        ∑ b ∈ Ico 1 n, C (((n : ℝ) - b) * ((n : ℝ) + b + 1) / 2) *
-          ∑ a ∈ Ico 1 n, C (β a) * W (q a) (q b) =
-        ∑ b ∈ Ico 1 n, ∑ a ∈ Ico 1 n,
-          C (β a * (((n : ℝ) - b) * ((n : ℝ) + b + 1) / 2)) * W (q a) (q b) := by
-      apply Finset.sum_congr rfl; intro b _
-      rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro a _
-      rw [← mul_assoc, ← map_mul]; congr 2; ring
-    rw [hcomm, Finset.sum_comm, double_sum_W_antisym]
-    apply Finset.sum_congr rfl; intro p _
+    simp only [Finset.mul_sum, ← mul_assoc, ← map_mul]
+    rw [Finset.sum_comm, double_sum_W_antisym (Ico 1 n)
+      (fun a b => ((n : ℝ) - b) * ((n : ℝ) + b + 1) / 2 * β a) q]
+    refine Finset.sum_congr rfl fun p _ => ?_
     dsimp only [α, β]; congr 2; ring
-  have hdist :
-      ∑ b ∈ Ico 1 n, C (((n : ℝ) - b) * ((n : ℝ) + b + 1) / 2) *
-        (C (n : ℝ) * W tO1 (q b) + ∑ a ∈ Ico 1 n, C (β a) * W (q a) (q b)) =
-      (∑ b ∈ Ico 1 n, C (((n : ℝ) - b) * ((n : ℝ) + b + 1) / 2) * (C (n : ℝ) * W tO1 (q b)))
-        + ∑ b ∈ Ico 1 n, C (((n : ℝ) - b) * ((n : ℝ) + b + 1) / 2) *
-            ∑ a ∈ Ico 1 n, C (β a) * W (q a) (q b) := by
-    simp only [mul_add, Finset.sum_add_distrib]
-  rw [hdist]
+  simp only [mul_add (C _), Finset.sum_add_distrib]
   linear_combination htO1_q + hqq2
 
 private theorem lemma_3_1_universal_wronskian (n : ℕ) (hn : 2 ≤ n) :

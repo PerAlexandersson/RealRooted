@@ -408,27 +408,20 @@ theorem IsReflectionInterlacingSeq.chowRowTransform_of_chowS_eq_zero
   let out := chowRowTransform n fs
   let refs := (out.map fun p => p.reflect (n + 1)).reverse
   have hdirect := h.chowRowTransform_direct
-  have houtdeg : ∀ p ∈ out, p.natDegree ≤ n := by
-    intro p hp
-    rcases List.mem_map.mp hp with ⟨k, hk, rfl⟩
-    rw [hS]
-    simp only [mul_zero, zero_add]
+  have houtdeg : ∀ p ∈ out, p.natDegree ≤ n := fun p hp => by
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp
+    simp only [hS, mul_zero, zero_add]
     exact natDegree_list_sum_le_of_forall_le fun q hq =>
       h.natDegree_le (List.mem_of_mem_drop hq)
-  have houtsym : ∀ p ∈ out, p.reflect n = p := by
-    intro p hp
-    rcases List.mem_map.mp hp with ⟨k, hk, rfl⟩
-    rw [hS]
-    simp only [mul_zero, zero_add]
+  have houtsym : ∀ p ∈ out, p.reflect n = p := fun p hp => by
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp
+    simp only [hS, mul_zero, zero_add]
     exact drop_sum_reflect_eq_self_of_chowS_sum_eq_zero h hS k
-  have houtpf : ∀ p ∈ out, IsPFPolynomial p := by
-    intro p hp
-    rcases List.mem_map.mp hp with ⟨k, _, rfl⟩
+  have houtpf : ∀ p ∈ out, IsPFPolynomial p := fun p hp => by
+    obtain ⟨k, _, rfl⟩ := List.mem_map.mp hp
     exact chowRowTerm_isPF h
-  have hrefout : ∀ p ∈ out, p.reflect (n + 1) = X * p := by
-    intro p hp
-    rw [Polynomial.reflect_succ p (houtdeg p hp), houtsym p hp]
-    ring
+  have hrefout : ∀ p ∈ out, p.reflect (n + 1) = X * p := fun p hp => by
+    rw [Polynomial.reflect_succ p (houtdeg p hp), houtsym p hp]; ring
   have hall : ∀ p ∈ out, ∀ q ∈ out, Interl p q := by
     intro p hp q hq
     rcases List.get_of_mem hp with ⟨i, rfl⟩
@@ -442,38 +435,28 @@ theorem IsReflectionInterlacingSeq.chowRowTransform_of_chowS_eq_zero
       simpa only [houtsym _ hp, houtsym _ hq] using hrev
   have hrefs : refs.Pairwise Interl := by
     rw [List.pairwise_reverse, List.pairwise_map]
-    refine (isInterlacingSeq0_iff_pairwise.mp hdirect.interlacingSeq0).imp_of_mem ?_
-    intro p q hp hq hpq
-    exact reciprocalShift_reverses_interl
-      (houtpf p hp) (houtpf q hq)
-      ((houtdeg p hp).trans (Nat.le_succ n))
-      ((houtdeg q hq).trans (Nat.le_succ n)) hpq
-  refine ⟨?_, ?_⟩
-  · exact fun p hp => (houtdeg p hp).trans (by lia)
-  · refine ⟨⟨?_, ?_⟩, ?_⟩
-    · rw [isInterlacingSeq0_iff_pairwise, reflectionClosure,
-        List.pairwise_append]
-      refine ⟨isInterlacingSeq0_iff_pairwise.mp hdirect.interlacingSeq0,
-        hrefs, ?_⟩
-      intro p hp r hr
-      rcases List.mem_map.mp (by simpa [refs] using hr) with ⟨q, hq, rfl⟩
-      rw [hrefout q hq]
-      exact interl_mul_X_of_interl (hall q hq p hp)
-        (houtpf q hq).hasNonnegCoeffs (houtpf p hp).hasNonnegCoeffs
-    · intro p hp
-      rcases List.mem_append.mp hp with hp | hp
-      · exact hdirect.nonnegCoeffs p hp
-      · rcases List.mem_map.mp (by simpa [refs] using hp) with ⟨q, hq, rfl⟩
-        exact (hdirect.nonnegCoeffs q hq).reflect (n + 1)
-    · intro p hp hp_ne
-      rcases List.mem_append.mp hp with hp | hp
-      · exact ⟨hp_ne, (houtpf p hp).ne_zero_and_splits hp_ne |>.2⟩
-      · rcases List.mem_map.mp (by simpa [refs] using hp) with ⟨q, hq, rfl⟩
-        have hqdeg : q.natDegree ≤ n + 1 := (houtdeg q hq).trans (by lia)
-        have hpf : IsPFPolynomial (q.reflect (n + 1)) :=
-          RealRooted.IsPFPolynomial.reciprocalShift (D := n + 1) (p := q)
-            (houtpf q hq) hqdeg
-        exact ⟨hp_ne, (hpf.ne_zero_and_splits hp_ne).2⟩
+    exact (isInterlacingSeq0_iff_pairwise.mp hdirect.interlacingSeq0).imp_of_mem fun hp hq hpq =>
+      reciprocalShift_reverses_interl (houtpf _ hp) (houtpf _ hq)
+        ((houtdeg _ hp).trans (Nat.le_succ n)) ((houtdeg _ hq).trans (Nat.le_succ n)) hpq
+  have hrefs_mem : ∀ p ∈ refs, ∃ q ∈ out, q.reflect (n + 1) = p := fun p hp =>
+    List.mem_map.mp (by simpa [refs] using hp)
+  refine ⟨fun p hp => (houtdeg p hp).trans (by lia), ⟨⟨?_, ?_⟩, ?_⟩⟩
+  · rw [isInterlacingSeq0_iff_pairwise, reflectionClosure, List.pairwise_append]
+    refine ⟨isInterlacingSeq0_iff_pairwise.mp hdirect.interlacingSeq0, hrefs, ?_⟩
+    intro p hp r hr
+    obtain ⟨q, hq, rfl⟩ := hrefs_mem r (by simpa [refs] using hr)
+    rw [hrefout q hq]
+    exact interl_mul_X_of_interl (hall q hq p hp)
+      (houtpf q hq).hasNonnegCoeffs (houtpf p hp).hasNonnegCoeffs
+  · refine List.forall_mem_append.2 ⟨hdirect.nonnegCoeffs, fun p hp => ?_⟩
+    obtain ⟨q, hq, rfl⟩ := hrefs_mem p hp
+    exact (hdirect.nonnegCoeffs q hq).reflect (n + 1)
+  · refine List.forall_mem_append.2 ⟨fun p hp hp_ne => ?_, fun p hp hp_ne => ?_⟩
+    · exact ⟨hp_ne, (houtpf p hp).ne_zero_and_splits hp_ne |>.2⟩
+    · obtain ⟨q, hq, rfl⟩ := hrefs_mem p hp
+      have hpf := RealRooted.IsPFPolynomial.reciprocalShift (D := n + 1) (p := q)
+        (houtpf q hq) ((houtdeg q hq).trans (by lia))
+      exact ⟨hp_ne, (hpf.ne_zero_and_splits hp_ne).2⟩
 
 /-- Reflection and reversal preserve the strict ordering of a bounded PF row. -/
 private theorem reflectedReverse_pairwise {n : ℕ} {out : List ℝ[X]}
@@ -649,63 +632,47 @@ theorem IsReflectionInterlacingSeq.chowRowTransform_of_chowS_ne_zero
       (left := []) (block := fs) (right := []) (by simpa using h)
   have hSnn : HasNonnegCoeffs (chowS n fs.sum) :=
     (htotal.chowS_nonnegCoeffs_and_interl_self_reflect).1
-  have hXS_ne : X * chowS n fs.sum ≠ 0 := mul_ne_zero X_ne_zero hS_ne
-  have hout_ne : ∀ p ∈ out, p ≠ 0 := by
-    intro p hp
-    rcases List.mem_map.mp hp with ⟨k, hk, rfl⟩
-    have htailnn : HasNonnegCoeffs (fs.drop k).sum :=
-      hasNonnegCoeffs_sum _ fun q hq =>
-        h.member_nonnegCoeffs (List.mem_of_mem_drop hq)
-    simpa [add_comm] using
-      add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero htailnn hSnn.X_mul hXS_ne
-  have hout_nn : ∀ p ∈ out, HasNonnegCoeffs p :=
-    fun _ hp => chowRowTransform_nonnegCoeffs h (by simpa [out] using hp)
-  have hout_deg : ∀ p ∈ out, p.natDegree ≤ n + 1 :=
-    fun _ hp => chowRowTransform_natDegree_le h (by simpa [out] using hp)
+  have hout_ne : ∀ p ∈ out, p ≠ 0 := fun p hp => by
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp
+    simpa [add_comm] using add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
+      (hasNonnegCoeffs_sum _ fun q hq => h.member_nonnegCoeffs (List.mem_of_mem_drop hq))
+      hSnn.X_mul (mul_ne_zero X_ne_zero hS_ne)
+  have hout_nn : ∀ p ∈ out, HasNonnegCoeffs p := fun _ => chowRowTransform_nonnegCoeffs h
+  have hout_deg : ∀ p ∈ out, p.natDegree ≤ n + 1 := fun _ => chowRowTransform_natDegree_le h
   have hdirect : out.Pairwise StrictInterl := by
     rw [List.pairwise_iff_get]
     intro i j hij
-    have hi : i.val < fs.length + 1 := by simpa [out] using i.isLt
-    have hj : j.val < fs.length + 1 := by simpa [out] using j.isLt
-    have hp := chowRowTransform_interl_of_lt h hij hj
-    rw [← getElem_chowRowTransform hi, ← getElem_chowRowTransform hj] at hp
+    have hp := chowRowTransform_interl_of_lt h hij (hout_len ▸ j.isLt)
+    rw [← getElem_chowRowTransform (hout_len ▸ i.isLt),
+      ← getElem_chowRowTransform (hout_len ▸ j.isLt)] at hp
     exact hp.toStrictInterl_of_ne
       (hout_ne _ (List.get_mem out i)) (hout_ne _ (List.get_mem out j))
-  have hout_pf : ∀ p ∈ out, IsPFPolynomial p := by
-    intro p hp
-    rcases List.mem_map.mp hp with ⟨k, _, rfl⟩
+  have hout_pf : ∀ p ∈ out, IsPFPolynomial p := fun p hp => by
+    obtain ⟨k, _, rfl⟩ := List.mem_map.mp hp
     exact chowRowTerm_isPF h
   have hout_self : ∀ p ∈ out, StrictInterl p p := fun p hp =>
-    StrictInterl.refl (hout_ne p hp)
-      ((hout_pf p hp).ne_zero_and_splits (hout_ne p hp)).2
+    StrictInterl.refl (hout_ne p hp) ((hout_pf p hp).ne_zero_and_splits (hout_ne p hp)).2
   have hrefs : refs.Pairwise StrictInterl := by
     simpa [refs] using reflectedReverse_pairwise hdirect hout_pf hout_deg
+  have hrefs_mem : ∀ p ∈ refs, ∃ q ∈ out, q.reflect (n + 1) = p := fun p hp =>
+    List.mem_map.mp (by simpa [refs] using hp)
   obtain ⟨hfirst_endpoint, hlast_fixed⟩ :=
-    chowRowTransform_endpoint_data hsumdeg
-      (by simpa [out] using hout_ne) (by simpa [out] using hout_nn)
-      (by simpa [out] using hout_pf)
-  refine ⟨hout_deg, ?_⟩
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [isInterlacingSeq0_iff_pairwise, reflectionClosure,
-      List.pairwise_append]
+    chowRowTransform_endpoint_data hsumdeg hout_ne hout_nn hout_pf
+  refine ⟨hout_deg, ⟨⟨?_, ?_⟩, ?_⟩⟩
+  · rw [isInterlacingSeq0_iff_pairwise, reflectionClosure, List.pairwise_append]
     refine ⟨hdirect.imp StrictInterl.toInterl, hrefs.imp StrictInterl.toInterl, ?_⟩
     intro p hp q hq
-    rcases List.get_of_mem hp with ⟨i, rfl⟩
-    have hqrefs : q ∈ refs := by simpa [refs] using hq
-    rcases List.get_of_mem hqrefs with ⟨j, hj⟩
-    rw [← hj]
+    obtain ⟨i, rfl⟩ := List.get_of_mem hp
+    obtain ⟨j, rfl⟩ := List.get_of_mem (show q ∈ refs by simpa [refs] using hq)
     simpa [refs] using interl_get_reflectedReverse (n := n) (out := out)
       (by rw [hout_len]; lia) hdirect (by simpa [refs] using hrefs) hout_self
       hout_ne hout_pf hout_deg hfirst_endpoint hlast_fixed i j
-  · intro p hp
-    rcases List.mem_append.mp hp with hp | hp
-    · exact hout_nn p hp
-    · rcases List.mem_map.mp (by simpa [refs] using hp) with ⟨q, hq, rfl⟩
-      exact (hout_nn q hq).reflect (n + 1)
-  · intro p hp hp_ne
-    rcases List.mem_append.mp hp with hp | hp
+  · refine List.forall_mem_append.2 ⟨hout_nn, fun p hp => ?_⟩
+    obtain ⟨q, hq, rfl⟩ := hrefs_mem p hp
+    exact (hout_nn q hq).reflect (n + 1)
+  · refine List.forall_mem_append.2 ⟨fun p hp hp_ne => ?_, fun p hp hp_ne => ?_⟩
     · exact ⟨hp_ne, (hout_pf p hp).ne_zero_and_splits hp_ne |>.2⟩
-    · rcases List.mem_map.mp (by simpa [refs] using hp) with ⟨q, hq, rfl⟩
+    · obtain ⟨q, hq, rfl⟩ := hrefs_mem p hp
       have hpf := RealRooted.IsPFPolynomial.reciprocalShift (hout_pf q hq) (hout_deg q hq)
       exact ⟨hp_ne, (hpf.ne_zero_and_splits hp_ne).2⟩
 

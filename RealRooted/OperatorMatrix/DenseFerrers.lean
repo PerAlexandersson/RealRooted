@@ -35,12 +35,10 @@ namespace RealRooted
 theorem interl_of_interl_add_X_mul_add {p q : ℝ[X]}
     (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)
     (h : Interl (p + q) (X * p + q)) : Interl p q := by
-  by_cases hp0 : p = 0
-  · rw [hp0]
-    exact interl_zero_left _
-  by_cases hq0 : q = 0
-  · rw [hq0]
-    exact interl_zero_right _
+  rcases eq_or_ne p 0 with rfl | hp0
+  · exact interl_zero_left _
+  rcases eq_or_ne q 0 with rfl | hq0
+  · exact interl_zero_right _
   have hpnn := hp.hasNonnegCoeffs
   have hqnn := hq.hasNonnegCoeffs
   have hYnn := hpnn.add hqnn
@@ -53,52 +51,37 @@ theorem interl_of_interl_add_X_mul_add {p q : ℝ[X]}
   have hD0 : D ≠ 0 := mul_ne_zero (X_sub_C_ne_zero 1) hp0
   have hD : D = (X * p + q) - (p + q) := by simp only [D, map_one]; ring
   have hall : AllComboRealRooted (p + q) D := by
-    apply (allComboRealRooted_of_strictInterl hYF).linear_recombination
-      (a := 1) (b := 0) (c := -1) (d := 1)
-    · simp
-    · rw [hD]
-      simp only [map_neg, map_one, neg_one_mul, one_mul]
-      ring
+    refine (allComboRealRooted_of_strictInterl hYF).linear_recombination
+      (a := 1) (b := 0) (c := -1) (d := 1) (by simp) ?_
+    rw [hD]
+    simp only [map_neg, map_one, neg_one_mul, one_mul]
+    ring
   have hDsplit := hall.right_splits
-  have hnot : ¬ StrictInterl D (p + q) := by
-    intro hrev
-    have hb := hrev.roots_le_of_right (roots_nonpos_of_hasNonnegCoeffs hYnn)
-    have hr : (1 : ℝ) ∈ D.roots := by
-      apply (mem_roots hD0).mpr
-      simp [D, Polynomial.IsRoot.def]
-    have := hb 1 hr
+  have hnot : ¬ StrictInterl D (p + q) := fun hrev => by
+    have := hrev.roots_le_of_right (roots_nonpos_of_hasNonnegCoeffs hYnn) 1
+      ((mem_roots hD0).mpr (by simp [D, Polynomial.IsRoot.def]))
     norm_num at this
   have hclose := natDegree_close_of_allComboRealRooted hall hY0 hD0
   have hYD : StrictInterl (p + q) D := by
     by_cases hd : (p + q).natDegree ≤ D.natDegree
-    · have hor := strictInterl_of_allComboRealRooted hY0 hYF.1.2 hD0 hDsplit hall
-        (by lia)
-      exact hor.resolve_right hnot
-    · have hor := strictInterl_of_allComboRealRooted hD0 hDsplit hY0 hYF.1.2 hall.comm
-        (by lia)
-      exact hor.resolve_left hnot
+    · exact (strictInterl_of_allComboRealRooted hY0 hYF.1.2 hD0 hDsplit hall
+        (by lia)).resolve_right hnot
+    · exact (strictInterl_of_allComboRealRooted hD0 hDsplit hY0 hYF.1.2 hall.comm
+        (by lia)).resolve_left hnot
   have hp_pos := hpnn.pos_leadingCoeff hp0
   have hY_pos := hYnn.pos_leadingCoeff hY0
-  have hp_le : ∀ s ∈ p.roots, s ≤ (1 : ℝ) :=
-    fun s hs => (hp.roots_nonpos s hs).trans (by norm_num)
-  have hY_le : ∀ s ∈ (p + q).roots, s ≤ (1 : ℝ) := by
-    exact fun s hs => (roots_nonpos_of_hasNonnegCoeffs hYnn s hs).trans (by norm_num)
-  have hdegD : D.natDegree = p.natDegree + 1 := by
-    dsimp [D]
-    rw [natDegree_mul (X_sub_C_ne_zero 1) hp0, natDegree_X_sub_C]
-    lia
-  have hpY_le : p.natDegree ≤ (p + q).natDegree := by
-    apply le_natDegree_of_ne_zero
-    have hpos : 0 < (p + q).coeff p.natDegree := by
-      rw [coeff_add, coeff_natDegree]
-      exact add_pos_of_pos_of_nonneg hp_pos (hqnn _)
-    exact hpos.ne'
+  have hp_le : ∀ s ∈ p.roots, s ≤ (1 : ℝ) := fun s hs => (hp.roots_nonpos s hs).trans zero_le_one
+  have hY_le : ∀ s ∈ (p + q).roots, s ≤ (1 : ℝ) := fun s hs =>
+    (roots_nonpos_of_hasNonnegCoeffs hYnn s hs).trans zero_le_one
+  have hdegD : D.natDegree = p.natDegree + 1 :=
+    (natDegree_mul (X_sub_C_ne_zero 1) hp0).trans (by rw [natDegree_X_sub_C]; lia)
+  have hpY_le : p.natDegree ≤ (p + q).natDegree := le_natDegree_of_ne_zero (ne_of_gt (by
+    rw [coeff_add, coeff_natDegree]; exact add_pos_of_pos_of_nonneg hp_pos (hqnn _)))
   have hpY : StrictInterl p (p + q) := by
     rcases hYD.natDegree_eq_or_eq_succ with heq | hsucc
     · exact (strictInterl_iff_strictInterl_mul_X_sub_C_of_roots_le 1
         (hp.ne_zero_and_splits hp0).2 hYF.1.2 hp_pos hY_pos hp_le hY_le (by lia)).mpr hYD
-    · apply hYD.of_mul_X_sub_C_of_sameDegree_of_roots_le
-        (by lia) hp_pos hY_pos hp_le hY_le
+    · exact hYD.of_mul_X_sub_C_of_sameDegree_of_roots_le (by lia) hp_pos hY_pos hp_le hY_le
   have hsub : HasPosLeadingCoeff ((p + q) - p) := by
     simpa only [add_sub_cancel_left] using hqnn.pos_leadingCoeff hq0
   simpa only [add_sub_cancel_left] using

@@ -1039,28 +1039,17 @@ private theorem lltData_of_poly {P : ℕ → ℝ[X]} {μ σ : ℕ → ℝ}
     (hcdf : ∀ x, Tendsto (fun n => cdfP (P n) (μ n) (σ n) x) atTop (𝓝 (Phi x))) :
     LLTData (fun n => bP (P n)) μ σ where
   nonneg n j := by
-    unfold bP; split_ifs
-    · exact div_nonneg (hnn n _) (eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos).le
-    · exact le_rfl
-  logconc n j := by
     have he := eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos
-    by_cases hj : 1 ≤ j
-    · have h1 : bP (P n) (j - 1) = (P n).coeff (j.toNat - 1) / (P n).eval 1 := by
-        simp only [bP, show 0 ≤ j - 1 by lia, ite_true]
-        congr 2; lia
-      have h2 : bP (P n) (j + 1) = (P n).coeff (j.toNat + 1) / (P n).eval 1 := by
-        simp only [bP, show 0 ≤ j + 1 by lia, ite_true]
-        congr 2; lia
-      have h3 : bP (P n) j = (P n).coeff j.toNat / (P n).eval 1 := by
-        simp only [bP, show 0 ≤ j by lia, ite_true]
-      rw [h1, h2, h3, div_mul_div_comm, div_pow, ← sq]
-      exact div_le_div_of_nonneg_right (hlc n j.toNat (by lia)) (by positivity)
-    · have h1 : bP (P n) (j - 1) = 0 := by
-        simp only [bP]
-        split
-        next h => lia
-        next => rfl
-      rw [h1, zero_mul]; positivity
+    unfold bP; split_ifs
+    exacts [div_nonneg (hnn n _) he.le, le_rfl]
+  logconc n j := by
+    rcases le_or_gt 1 j with hj | hj
+    · lift j to ℕ using by lia
+      rw [show (j : ℤ) - 1 = ((j - 1 : ℕ) : ℤ) by lia, show (j : ℤ) + 1 = ((j + 1 : ℕ) : ℤ) by lia,
+        bP_natCast, bP_natCast, bP_natCast, div_mul_div_comm, div_pow, ← sq]
+      exact div_le_div_of_nonneg_right (hlc n j (by lia))
+        (by have := eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos; positivity)
+    · simp only [bP, show ¬0 ≤ j - 1 by lia, ↓reduceIte, zero_mul]; positivity
   nozero n i j k hij hjk hi hk := by
     have hi0 : 0 ≤ i := by by_contra hc; simp [bP, hc] at hi
     have he := eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos
@@ -1069,7 +1058,6 @@ private theorem lltData_of_poly {P : ℕ → ℝ[X]} {μ σ : ℕ → ℝ}
     exact hnz n i.toNat j.toNat k.toNat (by lia) (by lia) hi hk
   sigma := hσ
   win η hη := by
-    have hη4 : 0 < η / 4 := by positivity
     filter_upwards [polya (fun n => cdfP_mono (hnn n) (hne n) (μ n) (σ n))
       (fun n _ => Finset.sum_nonneg fun k _ =>
         div_nonneg (hnn n k) (eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos).le)
@@ -1077,7 +1065,8 @@ private theorem lltData_of_poly {P : ℕ → ℝ[X]} {μ σ : ℕ → ℝ}
         rw [← sum_coeff_div_eval_one (hnn n) (hne n)]
         exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
           (fun k _ _ => div_nonneg (hnn n k)
-            (eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos).le)) hcdf hη4,
+            (eval_pos_of_coeff_nonneg (hnn n) (hne n) one_pos).le)) hcdf
+      (by positivity : 0 < η / 4),
       hσ.eventually_gt_atTop (2 / η)] with n hpol hσn
     have hσ0 : 0 < σ n := lt_trans (by positivity) hσn
     intro a b hab
@@ -1089,20 +1078,15 @@ private theorem lltData_of_poly {P : ℕ → ℝ[X]} {μ σ : ℕ → ℝ}
         (gpdf_intervalIntegrable (xs (μ n) (σ n) (a - 1)) (xs (μ n) (σ n) a))
         (gpdf_intervalIntegrable (xs (μ n) (σ n) a) (xs (μ n) (σ n) b))
       have hx : xs (μ n) (σ n) a - xs (μ n) (σ n) (a - 1) = 1 / σ n := by
-        rw [xs_sub _ _ hσ0]
-        push_cast
-        ring
-      have hle : xs (μ n) (σ n) (a - 1) ≤ xs (μ n) (σ n) a :=
-        xs_mono _ _ hσ0 (by lia)
+        rw [xs_sub _ _ hσ0]; push_cast; ring
+      have hle := xs_mono (μ n) (σ n) hσ0 (show a - 1 ≤ a by lia)
       have i1 := int_gpdf_nonneg hle
-      have i2 := int_gpdf_le_half hle
-      rw [hx] at i2
+      have i2 := hx ▸ int_gpdf_le_half hle
       have : 1 / σ n / 2 ≤ η / 4 := by
         rw [div_div, div_le_div_iff₀ (by positivity) (by norm_num)]
         rw [div_lt_iff₀ hη] at hσn
         linarith
-      rw [abs_le]
-      constructor <;> linarith
+      exact abs_le.2 ⟨by linarith, by linarith⟩
 
 end Aux
 

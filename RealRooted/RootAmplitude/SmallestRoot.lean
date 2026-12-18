@@ -121,56 +121,33 @@ theorem amplitude_at_smallest_root_of_sq_ratio
   have hmax : c * V.sum ≤ m := by
     apply mul_sum_le_max_of_sq_sum_ge hVpos hmV hVmax
     simpa [hV] using hratio
-  have hms : (-s) * m = 1 := by
-    rw [hm]
-    field_simp [hsneg.ne]
-  have herase :
-      V.sum = m + ((p.roots.erase s).map (fun r : ℝ => -r⁻¹)).sum := by
-    rw [hV]
-    conv_lhs => rw [← Multiset.cons_erase hs]
-    rw [Multiset.map_cons, Multiset.sum_cons]
+  have hms : (-s) * m = 1 := by rw [hm]; field_simp [hsneg.ne]
   have hesum : ((p.roots.erase s).map (fun r : ℝ => -r⁻¹)).sum = V.sum - m := by
-    rw [herase]
-    ring
+    rw [hV, eq_sub_iff_add_eq, add_comm, ← Multiset.sum_cons]
+    conv_rhs => rw [← Multiset.cons_erase hs, Multiset.map_cons]
   set W : Multiset ℝ := (p.roots.erase s).map (fun r => s / r) with hW
   have hWsum : W.sum = (-s) * (V.sum - m) := by
     rw [hW, show ((p.roots.erase s).map (fun r : ℝ => s / r))
         = ((p.roots.erase s).map (fun r : ℝ => (-s) * (-r⁻¹))) from
-      Multiset.map_congr rfl (by
-        intro r hr
-        have hrneg : r < 0 := hneg r (Multiset.mem_of_mem_erase hr)
-        field_simp [hrneg.ne]),
+      Multiset.map_congr rfl fun r hr => by
+        have := hneg r (Multiset.mem_of_mem_erase hr)
+        field_simp,
       Multiset.sum_map_mul_left, hesum]
-  have hscaled : (-s) * V.sum ≤ 1 / c := by
-    rw [le_div_iff₀ hcpos]
-    have hmul := mul_le_mul_of_nonneg_left hmax (neg_pos.mpr hsneg).le
-    linarith [hmul, hms]
   have hWbound : W.sum ≤ (1 - c) / c := by
-    rw [hWsum]
-    have hrewrite : (1 - c) / c = 1 / c - 1 := by field_simp
-    rw [hrewrite]
-    linarith [hscaled, hms]
-  have hlower : (2 * c - 1) / c
-      ≤ (W.map (fun x => 1 - x)).prod := by
+    rw [hWsum, le_div_iff₀ hcpos]
+    have h1 := mul_le_mul_of_nonneg_left hmax (neg_pos.mpr hsneg).le
+    have h2 : (-s) * m * c = c := by rw [hms, one_mul]
+    nlinarith
+  have hlower : (2 * c - 1) / c ≤ (W.map (fun x => 1 - x)).prod := by
     apply ratio_product_lower_bound hc hWbound
     simpa only [hW] using erased_root_ratios_mem_unit_interval hneg hs hmin
-  have hlowerPos : 0 < (2 * c - 1) / c :=
-    div_pos (by linarith) hcpos
-  have hproductNonnegative : 0 ≤ (W.map (fun x => 1 - x)).prod :=
-    le_trans hlowerPos.le hlower
-  have hproductRewrite :
-      ((p.roots.erase s).map (fun r : ℝ => 1 - s / r)).prod
-        = (W.map (fun x => 1 - x)).prod := by
-    simp only [hW, Multiset.map_map, Function.comp_apply]
   have hamp := eval_deriv_root_div_eval_zero hp hs hcount hzero'
-  rw [hproductRewrite] at hamp
-  have habs : |s * p.derivative.eval s / p.eval 0|
-      = (W.map (fun x => 1 - x)).prod := by
-    rw [hamp, abs_neg, abs_of_nonneg hproductNonnegative]
-  have hdiv : |s * p.derivative.eval s / p.eval 0|
-      = |s * p.derivative.eval s| / p.eval 0 := by
-    rw [abs_div, abs_of_pos hzero]
-  rw [hdiv] at habs
+  rw [show ((p.roots.erase s).map (fun r : ℝ => 1 - s / r)).prod
+        = (W.map (fun x => 1 - x)).prod by simp only [hW, Multiset.map_map, Function.comp_apply]]
+    at hamp
+  have habs : |s * p.derivative.eval s| / p.eval 0 = (W.map (fun x => 1 - x)).prod := by
+    rw [← abs_of_pos hzero, ← abs_div, hamp, abs_neg,
+      abs_of_nonneg ((div_pos (by linarith) hcpos).le.trans hlower)]
   rw [← habs, le_div_iff₀ hzero] at hlower
   simpa [mul_comm] using hlower
 
