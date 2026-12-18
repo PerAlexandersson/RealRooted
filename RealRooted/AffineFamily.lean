@@ -238,22 +238,6 @@ theorem strictInterl_of_affine_family_nonneg
       hf0 hg0 hfnn hgnn hsame
   · exact strictInterl_of_affine_family_succ hf0 hg0 hfnn hgnn haff hsucc
 
-/-- Right-pair form of the affine-family converse. This is the degree-free
-public API: the affine-family hypothesis gives `f ≪ g`, and nonnegative
-coefficients transport this to `g ≪ X * f`. -/
-theorem strictInterl_right_pair_of_affine_family_nonneg
-    {f g : ℝ[X]}
-    (hf0 : f ≠ 0) (hg0 : g ≠ 0)
-    (hfnn : HasNonnegCoeffs f)
-    (hgnn : HasNonnegCoeffs g)
-    (haff :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits)) :
-    StrictInterl g (X * f) :=
-  strictInterl_mul_X_of_strictInterl_of_nonneg
-    (strictInterl_of_affine_family_nonneg hf0 hg0 hfnn hgnn haff)
-    hfnn hgnn
-
 /-- Closed affine-segment wrapper for `strictInterl_of_affine_family_nonneg`.
 
 For each positive affine factor `sX+t`, assume the two endpoint polynomials
@@ -413,22 +397,6 @@ theorem strictInterl_of_affine_segment_endpoint_pf_sameDegree_nonneg
     (fun {z} hz => hpencil_ne hs ht hz)
     (fun {z} hz => hpencil_pf hs ht hz)
 
-/-- Branden's affine-family converse immediately upgrades to the full
-Obreschkoff all-combinations conclusion in the nonnegative-coefficient regime:
-once `strictInterl_of_affine_family_nonneg` gives `f ≪ g`, every real linear
-combination of `f` and `g` is real-rooted. -/
-theorem allComboRealRooted_of_affine_family_nonneg
-    {f g : ℝ[X]}
-    (hf0 : f ≠ 0) (hg0 : g ≠ 0)
-    (hfnn : HasNonnegCoeffs f)
-    (hgnn : HasNonnegCoeffs g)
-    (haff :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits)) :
-    AllComboRealRooted f g :=
-  allComboRealRooted_of_strictInterl
-    (strictInterl_of_affine_family_nonneg hf0 hg0 hfnn hgnn haff)
-
 /-- A nonnegative affine family already orients the shifted pair:
 `f ≺ g + X * f`. This is the public corrected replacement for the earlier
 false attempt to orient every boundary pair `(C t * f + g, X * f)`. -/
@@ -450,23 +418,6 @@ theorem strictInterl_shifted_pair_of_affine_family_nonneg
     strictInterl_of_affine_family_nonneg
       hf0 hshift_ne hfnn hshift_nonneg
       (shifted_affine_family_of_affine_family haff)
-
-/-- Same-degree affine families recover the fixed right pair `(g, X * f)` via
-the shifted-pair seam. This is the honest same-degree boundary theorem that
-survives the linear counterexample to the stronger false bridge. -/
-theorem strictInterl_right_pair_of_affine_family_nonneg_sameDegree
-    {f g : ℝ[X]}
-    (hf0 : f ≠ 0) (hg0 : g ≠ 0)
-    (hfnn : HasNonnegCoeffs f)
-    (hgnn : HasNonnegCoeffs g)
-    (haff :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits))
-    (hdeg : g.natDegree = f.natDegree) :
-    StrictInterl g (X * f) :=
-  strictInterl_right_pair_of_strictInterl_shifted_pair_sameDegree
-    (strictInterl_shifted_pair_of_affine_family_nonneg hf0 hfnn hgnn haff)
-    hf0 hg0 hfnn hgnn hdeg
 
 /-- Symmetric degree closeness for positive-combination real-rooted pairs with
 nonnegative coefficients. -/

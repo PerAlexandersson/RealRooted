@@ -55,13 +55,6 @@ theorem firstOrderSchurVariation_submatrix {n k : ℕ}
   ext i j
   rfl
 
-/-- Conjugation interchanges the row and column of the polynomial Schur
-matrix, before any specialization or determinant is taken. -/
-theorem map_conj_schurPolynomialMatrix_apply (c : ℕ → ℂ) (d k : ℕ) (i j : Fin k) :
-    ((schurPolynomialMatrix c d k) i j).map (starRingEnd ℂ) =
-      (schurPolynomialMatrix c d k) j i := by
-  exact map_conj_schurPolynomialMatrix_entry c d k i j
-
 private theorem isHermitian_eval_of_map_conj {k : ℕ}
     (G : Matrix (Fin k) (Fin k) ℂ[X])
     (hG : ∀ i j, (G i j).map (starRingEnd ℂ) = G j i) (R : ℝ) :
@@ -77,7 +70,7 @@ private theorem isHermitian_eval_of_map_conj {k : ℕ}
 /-- The evaluated Schur matrix is Hermitian at every real squared radius. -/
 theorem isHermitian_eval_schurPolynomialMatrix (c : ℕ → ℂ) (d k : ℕ) (R : ℝ) :
     ((schurPolynomialMatrix c d k).map (eval (R : ℂ))).IsHermitian :=
-  isHermitian_eval_of_map_conj _ (map_conj_schurPolynomialMatrix_apply c d k) R
+  isHermitian_eval_of_map_conj _ (map_conj_schurPolynomialMatrix_entry c d k) R
 
 /-- The entrywise radial derivative of the Schur matrix is Hermitian at
 every real squared radius. -/
@@ -87,7 +80,7 @@ theorem isHermitian_eval_derivative_schurPolynomialMatrix
   apply isHermitian_eval_of_map_conj ((schurPolynomialMatrix c d k).map derivative)
   intro i j
   exact ((derivative_map _ _).symm.trans
-    (congrArg derivative (map_conj_schurPolynomialMatrix_apply c d k i j)))
+    (congrArg derivative (map_conj_schurPolynomialMatrix_entry c d k i j)))
 
 /-- The code's corrected radial variation is Hermitian at every real
 squared radius, with the zero-based diagonal correction. -/

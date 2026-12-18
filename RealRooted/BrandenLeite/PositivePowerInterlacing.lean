@@ -91,22 +91,6 @@ theorem interlaces_affineNegativePowerCoeff_succ_of_kernels
   simpa only [← map_natCast Polynomial.C, ← mul_assoc, ← map_mul,
     inv_mul_cancel₀ hf, inv_mul_cancel₀ hfs, map_one, one_mul] using hi'
 
-/-- The same canonical valuation-one conclusion in the oriented zero-aware
-interlacing relation used by coefficient-limit closure. -/
-theorem interl_affineNegativePowerCoeff_succ_of_kernels
-    {κ : ℝ} (hκ : 0 < κ) (Q B : PowerSeries ℝ)
-    (hQ : PowerSeries.constantCoeff Q = 1) (hB : PowerSeries.constantCoeff B = 0)
-    (hB₁ : 0 < PowerSeries.coeff 1 B) (n : ℕ)
-    (hM : ((weightedDerivativeKernel κ
-      (fun k => (-1 : ℝ) ^ k * PowerSeries.coeff k Q)).submatrix Fin.val Fin.val :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).IsTotallyNonneg)
-    (hL : ((weightedDerivativeKernel κ (fun k => PowerSeries.coeff k B)).submatrix
-      Fin.val Fin.val : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).IsTotallyNonneg) :
-    Interl (affineNegativePowerCoeff κ Q B n)
-      (affineNegativePowerCoeff κ Q B (n + 1)) :=
-  (interlaces_affineNegativePowerCoeff_succ_of_kernels
-    hκ Q B hQ hB hB₁ n hM hL).toStrictInterl.toInterl
-
 /-- Split signed-denominator and numerator polynomials give consecutive
 negative-power row interlacing when the numerator has a simple zero at zero. -/
 theorem interlaces_affineNegativePowerCoeff_succ

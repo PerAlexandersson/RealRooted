@@ -42,9 +42,6 @@ lemma weighted_sum_le {y : ℕ → ℝ} (hy : ∀ i, 0 ≤ y i) (N : ℕ) :
 
 /-! ### Sums of the three main series -/
 
-lemma sum_abs_hS_succ_le (M : ℕ) :
-    ∑ i ∈ Finset.range M, |coeff (i + 1) hS| ≤ 1 - 1 / aConst := sum_abs_coeff_hS_le M
-
 lemma coeff_hS_one : coeff 1 hS = 0 := isEvenPS_hS.coeff_odd (by decide)
 
 lemma coeff_hS_three : coeff 3 hS = 0 := isEvenPS_hS.coeff_odd (by decide)
@@ -79,7 +76,7 @@ lemma weighted_h_col1_le (N : ℕ) :
     rw [coeff_mul_X_pow', ite_eq_left (by lia), show i + 2 - 1 = i + 1 by lia]
   simp only [hc]
   refine (weighted_sum_le (fun i => abs_nonneg (coeff (i + 1) hS)) N).trans ?_
-  have := sum_abs_hS_succ_le (N + 2)
+  have := sum_abs_coeff_hS_le (N + 2)
   rw [zero_add, coeff_hS_one, show (1 : ℕ) + 1 = 2 from rfl, coeff_hS_two]
   have : 2 / aConst = 2 * (1 / aConst) := by ring
   rw [abs_zero, show |(-1 / 3 : ℝ)| = 1 / 3 by norm_num [abs_div]]
@@ -109,7 +106,7 @@ lemma weighted_h_col_ge2_le (j N : ℕ) :
       apply Finset.sum_le_sum; intro i _
       rw [ite_eq_left (by lia), show j + (i + 1) - j = i + 1 by lia]
       exact mul_le_mul_of_nonneg_right (columnWeight_le_two _) (abs_nonneg _)
-    have := sum_abs_hS_succ_le M
+    have := sum_abs_coeff_hS_le M
     linarith
   · rw [Finset.sum_eq_zero (fun i hi => by
       rw [coeff_mul_X_pow', ite_eq_right (by simp at hi; lia), abs_zero, mul_zero])]

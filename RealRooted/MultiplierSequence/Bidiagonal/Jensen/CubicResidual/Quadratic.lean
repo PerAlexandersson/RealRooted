@@ -115,37 +115,4 @@ def secondDerivativeBidiagonalCubicResidualCertificate_sequence_from
       (hd n hn) (hA n hn) (hB n hn) (hS n hn)
 
 
-/-- Quadratic Jensen residual certificate route for a coefficient-bidiagonal preserver. -/
-theorem quadraticBidiagonalPFPreserver_of_cubicResidualCertificate
-    (aa ab ac ba bb bc : ℝ) {d : ℕ} (hd : 2 ≤ d)
-    (hA : CubicPFDiscriminantCertificate (quadraticJensenResidual aa ab ac d))
-    (hB : CubicPFDiscriminantCertificate (X * quadraticJensenResidual ba bb bc d))
-    (hS : ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate
-        (quadraticBidiagonalPencilResidual aa ab ac ba bb bc lam d)) :
-    BidiagonalPFPreserver
-      (quadraticJensenWeight aa ab ac)
-      (quadraticJensenWeight ba bb bc) d :=
-  BidiagonalCubicResidualCertificate.toPFPreserver
-    (quadraticBidiagonalCubicResidualCertificate aa ab ac ba bb bc hd hA hB hS)
-
-/-- Quadratic residual certificate route for the canonical coefficient
-functions of a second-derivative bidiagonal form. -/
-theorem secondDerivativeBidiagonalPFPreserver_of_cubicResidualCertificate
-    {a0 a1 b1 b2 c2 c3 : ℝ} {d : ℕ} (hd : 2 ≤ d)
-    (hA : CubicPFDiscriminantCertificate
-      (quadraticJensenResidual c2 (b1 - c2) a0 d))
-    (hB : CubicPFDiscriminantCertificate
-      (X * quadraticJensenResidual c3 (b2 - c3) a1 d))
-    (hS : ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate
-        (quadraticBidiagonalPencilResidual
-          c2 (b1 - c2) a0 c3 (b2 - c3) a1 lam d)) :
-    BidiagonalPFPreserver
-      (fun k => secondDerivativeQuadraticCoeff a0 b1 c2 k)
-      (fun k => secondDerivativeQuadraticCoeff a1 b2 c3 k) d :=
-  BidiagonalCubicResidualCertificate.toPFPreserver
-    (secondDerivativeBidiagonalCubicResidualCertificate hd hA hB hS)
-
-
 end RealRooted

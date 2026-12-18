@@ -367,23 +367,6 @@ protected lemma AffineFamily.strictInterl_of_affine_family_nonneg_degree_one
       (interlaces_one_linear hdegf1) hasPosLeadingCoeff_one hF_pos hdeg_lo hdeg_hi hb_nonpos
   simpa [EuclideanDomain.div_add_mod'] using hstrictInterl_lin
 
-/-- Degree-one base case for the affine right pair. This is the right-pair
-transport of `AffineFamily.strictInterl_of_affine_family_nonneg_degree_one`. -/
-protected lemma AffineFamily.strictInterl_right_pair_of_affine_family_degree_one
-    {f g : ℝ[X]}
-    (hf0 : f ≠ 0) (hg0 : g ≠ 0)
-    (hfnn : HasNonnegCoeffs f)
-    (hgnn : HasNonnegCoeffs g)
-    (haff :
-      ∀ {s t : ℝ}, 0 < s → 0 < t →
-        ((((C s * X + C t) * f) + g) ≠ 0 ∧ (((C s * X + C t) * f) + g).Splits))
-    (hdegf1 : f.natDegree = 1) :
-    StrictInterl g (X * f) :=
-  strictInterl_mul_X_of_strictInterl_of_nonneg
-    (AffineFamily.strictInterl_of_affine_family_nonneg_degree_one
-      hf0 hg0 hfnn hgnn haff hdegf1)
-    hfnn hgnn
-
 /-- A second boundary closure hidden in the affine family: after rescaling the
 slice `((C s * X + 1) * f) + g`, one gets `X * f + μ * (f + g)` for every
 `μ > 0`, so the same right-family continuity argument also shows `X * f`

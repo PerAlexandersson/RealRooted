@@ -447,11 +447,6 @@ theorem exists_aeval_of_commute (d : ℕ) (q : ℕ → ℝ[X])
   obtain ⟨F, hF⟩ := exists_aeval_eq_normalForm cv.1 cv.2
   exact ⟨F, hcv.trans hF.symm⟩
 
-/-- The generalized geometric transform is injective at every positive parameter. -/
-theorem betaTransform_injective {β : ℝ} (hβ : 0 < β) :
-    Function.Injective (betaTransform β) := by
-  exact RealRooted.betaTransform_injective hβ
-
 /-- Differentiating `F(D)x` gives a generalized geometric transform of `F(t+1)`. -/
 theorem derivative_aeval_apply_X (F : ℝ[X]) :
     (aeval weightedDerivative F X).derivative = betaTransform 2 (F.comp (X + 1)) := by

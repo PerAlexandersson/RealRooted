@@ -39,10 +39,6 @@ def HasPosAdmissibleMinors {ι R : Type*} [Preorder ι] [CommRing R] [LT R]
     StrictMono rows → StrictMono cols → IsAdmissibleMinor rows cols →
       0 < (A.submatrix rows cols).det
 
-/-- Definitional characterization of `Matrix.IsAdmissibleMinor`. -/
-theorem isAdmissibleMinor_def {ι : Type*} [LE ι] {k : ℕ} (rows cols : Fin k → ι) :
-    IsAdmissibleMinor rows cols ↔ ∀ a : Fin k, cols a ≤ rows a := Iff.rfl
-
 /-- Characterization of `Matrix.IsAdmissibleMinor`. -/
 @[simp, grind =]
 theorem isAdmissibleMinor_iff {ι : Type*} [LE ι] {k : ℕ} (rows cols : Fin k → ι) :

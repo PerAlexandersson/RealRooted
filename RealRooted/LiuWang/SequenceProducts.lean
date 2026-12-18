@@ -44,22 +44,6 @@ theorem strictInterl_positive_X_mul_lag_sequence {P : Nat → ℝ[X]}
         (hQ_nonneg n r hr))
     hrec hdeg_succ hno
 
-/-- Real-rootedness corollary for sequence-level `X Q_n` positive-lag
-Liu--Wang induction. -/
-theorem isRealRooted_of_positive_X_mul_lag_sequence {P : Nat → ℝ[X]}
-    {A Q : Nat → ℝ[X]}
-    (hbase : StrictInterl (P 0) (P 1))
-    (hpos : ∀ n : Nat, HasPosLeadingCoeff (P n))
-    (hnonneg : ∀ n : Nat, HasNonnegCoeffs (P n))
-    (hQ_nonneg : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → 0 ≤ (Q n).eval r)
-    (hrec : ∀ n : Nat, P (n + 2) = A n * P (n + 1) + (X * Q n) * P n)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
-  isRealRooted_of_strictInterl_chain_from_step <|
-    strictInterl_positive_X_mul_lag_sequence
-      hbase hpos hnonneg hQ_nonneg hrec hdeg_succ hno
-
 /-- Sequence-level positive `t`-lag induction for current factor `1+X`. -/
 theorem strictInterl_current_one_add_X_positive_t_lag_sequence {P : Nat → ℝ[X]}
     {c : Nat → ℝ}

@@ -598,7 +598,9 @@ private theorem trailing_submatrix_mul_of_first_product_zero {m : ℕ}
   simp only [Matrix.mul_apply, Matrix.submatrix_apply]
   rw [Fin.sum_univ_succ]; simp [hzero]
 
-private theorem whitneyRestoreFirst_eliminateAt_aux {m n : ℕ}
+/-- Restoring with the selected-column pivot ratio reverses the corresponding
+Whitney elimination. -/
+theorem whitneyRestoreFirst_eliminateAt {m n : ℕ}
     (A : Matrix (Fin (m + 1)) (Fin (n + 1)) ℝ) (s : Fin m)
     (c : Fin (n + 1)) :
     Matrix.whitneyRestoreFirst (whitneyEliminateAt A s c) s
@@ -614,18 +616,10 @@ theorem whitneyRestoreFirst_eliminate {m n : ℕ}
     (A : Matrix (Fin (m + 1)) (Fin (n + 1)) ℝ) (s : Fin m) :
     Matrix.whitneyRestoreFirst (whitneyEliminateFirst A s) s
       (A s.succ 0 / A s.castSucc 0) = A := by
-  simpa only [whitneyEliminateFirst] using whitneyRestoreFirst_eliminateAt_aux A s 0
+  simpa only [whitneyEliminateFirst] using whitneyRestoreFirst_eliminateAt A s 0
 
-/-- Restoring with the selected-column pivot ratio reverses the corresponding
-Whitney elimination. -/
-theorem whitneyRestoreFirst_eliminateAt {m n : ℕ}
-    (A : Matrix (Fin (m + 1)) (Fin (n + 1)) ℝ) (s : Fin m)
-    (c : Fin (n + 1)) :
-    Matrix.whitneyRestoreFirst (whitneyEliminateAt A s c) s
-      (A s.succ c / A s.castSucc c) = A :=
-  whitneyRestoreFirst_eliminateAt_aux A s c
-
-private theorem det_whitneyEliminateAt_aux {m : ℕ}
+/-- A Whitney row operation in any selected column preserves determinant. -/
+theorem det_whitneyEliminateAt {m : ℕ}
     (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (s : Fin m)
     (c : Fin (m + 1)) :
     (whitneyEliminateAt A s c).det = A.det := by
@@ -642,14 +636,7 @@ private theorem det_whitneyEliminateAt_aux {m : ℕ}
 theorem det_whitneyEliminateFirst {m : ℕ}
     (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (s : Fin m) :
     (whitneyEliminateFirst A s).det = A.det := by
-  simpa only [whitneyEliminateFirst] using det_whitneyEliminateAt_aux A s 0
-
-/-- A Whitney row operation in any selected column preserves determinant. -/
-theorem det_whitneyEliminateAt {m : ℕ}
-    (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (s : Fin m)
-    (c : Fin (m + 1)) :
-    (whitneyEliminateAt A s c).det = A.det :=
-  det_whitneyEliminateAt_aux A s c
+  simpa only [whitneyEliminateFirst] using det_whitneyEliminateAt A s 0
 
 /-- Under an already-cleared prefix, a zero in a column of a nonsingular TN
 matrix forces the rest of that column to vanish. -/

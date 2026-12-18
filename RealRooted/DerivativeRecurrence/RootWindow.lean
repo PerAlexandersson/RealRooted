@@ -327,7 +327,9 @@ theorem threeTerm_roots_ge_step {f g F a b : ℝ[X]} {L : ℝ} (hF : F = a * f +
     rw [h0, mul_zero]
   nlinarith [mul_pos (neg_pos.mpr (ha t hlt)) hf, mul_nonneg (hb t hlt) hg.le]
 
-private theorem threeTerm_interlaces_of_window_aux (W : ℝ → Prop)
+/-- `threeTerm_interlaces_of_window` with the interlacing of the two previous rows available
+to the window step. -/
+theorem threeTerm_interlaces_of_window_of_interlaces (W : ℝ → Prop)
     (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n * P n)
     (hdeg : ∀ n, (P n).natDegree = D₀ + n) (hpos : ∀ n, 0 < (P n).leadingCoeff)
     (hb : ∀ n x, W x → (b n).eval x ≤ 0)
@@ -364,7 +366,7 @@ theorem threeTerm_interlaces_of_window (W : ℝ → Prop)
     (hW0 : ∀ t ∈ (P 0).roots, W t) (hW1 : ∀ t ∈ (P 1).roots, W t)
     (h01 : Interlaces (P 0) (P 1)) :
     ∀ n, Interlaces (P n) (P (n + 1)) :=
-  threeTerm_interlaces_of_window_aux W hrec hdeg hpos hb
+  threeTerm_interlaces_of_window_of_interlaces W hrec hdeg hpos hb
     (fun n hi => hW n hi.2.1.2 hi.1.2) hW0 hW1 h01
 
 /-- Three-term interlacing with roots in `[L, U]`. -/
@@ -474,19 +476,6 @@ theorem threeTerm_roots_le_step_of_ratio {f g F a b : ℝ[X]} {U ρ : ℝ} (hF :
     exact le_of_mul_le_mul_left h2 hgpos
   have := hab t hlt
   nlinarith [mul_le_mul_of_nonneg_left hf (ha t hlt), mul_pos hg this]
-
-/-- `threeTerm_interlaces_of_window` with the interlacing of the two previous rows available
-to the window step. -/
-theorem threeTerm_interlaces_of_window_of_interlaces (W : ℝ → Prop)
-    (hrec : ∀ n, P (n + 2) = a n * P (n + 1) + b n * P n)
-    (hdeg : ∀ n, (P n).natDegree = D₀ + n) (hpos : ∀ n, 0 < (P n).leadingCoeff)
-    (hb : ∀ n x, W x → (b n).eval x ≤ 0)
-    (hW : ∀ n, Interlaces (P n) (P (n + 1)) → (∀ t ∈ (P n).roots, W t) →
-      (∀ t ∈ (P (n + 1)).roots, W t) → ∀ t ∈ (P (n + 2)).roots, W t)
-    (hW0 : ∀ t ∈ (P 0).roots, W t) (hW1 : ∀ t ∈ (P 1).roots, W t)
-    (h01 : Interlaces (P 0) (P 1)) :
-    ∀ n, Interlaces (P n) (P (n + 1)) :=
-  threeTerm_interlaces_of_window_aux W hrec hdeg hpos hb hW hW0 hW1 h01
 
 /-- Three-term interlacing with roots in `(-∞, U]`, where `b n` may be negative beyond `U`
 as long as `a n ρ n (x - U) + b n > 0` there, `ρ n` bounding the ratio of consecutive leading

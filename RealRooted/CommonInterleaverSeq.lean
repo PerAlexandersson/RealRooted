@@ -316,22 +316,6 @@ theorem pairHasCommonInterleaver_of_succDegree_slotIntersections
   pairHasCommonInterleaver_of_slotIntersections hf₀ hg₀ hf hg
     (by lia) hdeg.le hslot
 
-/-- Bundled-inequality degree-gap slot-intersection wrapper for the common
-interleaver constructor. -/
-theorem pairHasCommonInterleaver_of_degreeGap_le_slotIntersections_and
-    {f g : ℝ[X]} (hf₀ : f ≠ 0) (hg₀ : g ≠ 0) (hf : f.Splits) (hg : g.Splits)
-    (hdeg : f.natDegree ≤ g.natDegree ∧ g.natDegree ≤ f.natDegree + 1)
-    (hslot :
-      ∀ j (hj : j < f.natDegree + 1),
-        (rootSlotInterval (rootSeqDesc f) ⟨j, by simpa [hf] using hj⟩ ∩
-          rootSlotInterval (rootSeqDesc g)
-            ⟨j, by
-              have : j < g.natDegree + 1 := by lia
-              simpa [hg] using this⟩).Nonempty) :
-    ∃ h : ℝ[X], StrictInterl f h ∧ StrictInterl g h :=
-  pairHasCommonInterleaver_of_slotIntersections
-    hf₀ hg₀ hf hg hdeg.1 hdeg.2 hslot
-
 /-! ### Two-element pair wrappers -/
 
 /-- `HasCommonInterleaver [f, g]` is exactly the existence of a common right

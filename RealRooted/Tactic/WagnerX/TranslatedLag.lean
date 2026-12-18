@@ -120,19 +120,6 @@ theorem natDegree_pos_X_sub_C_lag_combo_sequence_shifted
   exact ⟨by simpa [Q, natDegree_comp, natDegree_X_add_C] using (hQ n).1,
     hasPosLeadingCoeff_of_comp_X_add_C (hQ n).2⟩
 
-/-- Real-rootedness corollary for a plateau-safe translated affine lag. -/
-theorem isRealRooted_of_strictInterl_pos_X_sub_C_lag_combo_sequence
-    {P : Nat → ℝ[X]} {a c : Nat → ℝ} {r : ℝ}
-    (hbase : StrictInterl (P 0) (P 1))
-    (hshift_nonneg : ∀ n : Nat, HasNonnegCoeffs ((P n).comp (X + C r)))
-    (ha : ∀ n : Nat, 0 < a n)
-    (hc : ∀ n : Nat, 0 ≤ c n)
-    (hrec : ∀ n : Nat,
-      P (n + 2) = C (a n) * P (n + 1) + (C (c n) * (X - C r)) * P n) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
-  isRealRooted_of_strictInterl_chain_from_step <|
-    strictInterl_pos_X_sub_C_lag_combo_sequence hbase hshift_nonneg ha hc hrec
-
 end RealRooted
 
 /- Deprecated theorem aliases retained for the #984 Prec migration. -/

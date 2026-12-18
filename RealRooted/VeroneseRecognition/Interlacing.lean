@@ -144,18 +144,6 @@ theorem sequenceDelta_row_interl {r : ℕ} (hr : 0 < r)
   simpa only [hrow] using interl_veroneseProductRow_succ hr (by lia : r - 1 < r)
     ha hb (IsPFPolynomial.of_realRooted_nonneg hseednn hseedsplits) n
 
-/-- Nonzero consecutive rows recognized from a PF seed weakly interlace. -/
-theorem sequenceDelta_row_strictInterl {r : ℕ} (hr : 0 < r)
-    {a b : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hb : ∀ n, 0 < b n)
-    {P : ℕ → ℝ[X]}
-    (hcycle : ∀ n, ((sequenceDelta a b)^[r] P) n = X * P n)
-    (hseednn : HasNonnegCoeffs (reconstructedVeroneseParent r a b P 0))
-    (hseedsplits : (reconstructedVeroneseParent r a b P 0).Splits) (n : ℕ)
-    (hn : P n ≠ 0) (hsucc : P (n + 1) ≠ 0) :
-    StrictInterl (P n) (P (n + 1)) :=
-  (sequenceDelta_row_interl hr ha hb hcycle hseednn hseedsplits n).toStrictInterl_of_ne
-    hn hsucc
-
 /-- A positive affine change preserves consecutive product-row interlacing;
 the translation parameter can have either sign. -/
 theorem interl_affineVeroneseProductRow_succ
@@ -187,19 +175,6 @@ theorem sequenceDelta_affine_row_interl {r : ℕ} (hr : 0 < r)
     exact IsPFPolynomial.of_realRooted_nonneg hseednn hseedsplits
   simpa only [hrow] using
     interl_affineVeroneseProductRow_succ (α := α) hr (by lia : r - 1 < r) hβ ha hb hH n
-
-/-- Nonzero consecutive affine-recognized rows weakly interlace. -/
-theorem sequenceDelta_affine_row_strictInterl {r : ℕ} (hr : 0 < r)
-    {a b : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hb : ∀ n, 0 < b n)
-    {α β : ℝ} (hβ : 0 < β) {P : ℕ → ℝ[X]}
-    (hcycle : ∀ n, ((sequenceDelta a b)^[r] P) n =
-      (C α + C β * X) * P n)
-    (hseednn : HasNonnegCoeffs (reconstructedAffineVeroneseSeed r α β a b P))
-    (hseedsplits : (reconstructedAffineVeroneseSeed r α β a b P).Splits) (n : ℕ)
-    (hn : P n ≠ 0) (hsucc : P (n + 1) ≠ 0) :
-    StrictInterl (P n) (P (n + 1)) :=
-  (sequenceDelta_affine_row_interl hr ha hb hβ hcycle hseednn hseedsplits n).toStrictInterl_of_ne
-    hn hsucc
 
 /-- Roots of an affine PF product-parent row are at most `-α / β`,
 without a sign restriction on `α`. Zero rows have empty root multisets. -/

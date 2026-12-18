@@ -105,13 +105,6 @@ theorem eigenpolynomial_hasEigenvector (n j : ℕ) (hj : j + 3 ≤ n) :
       linearPart n v = eigenvalue n (j + 1) • v :=
   (eigenpolynomial_spec n j hj).2.2.2.2.2
 
-/-- The first eigendirection has tangent polynomial `(X + 1)^(n - 1)`. -/
-theorem linearPart_hasEigenvector_zero (n : ℕ) (hn : 2 ≤ n) :
-    ∃ v : Fin (n - 1) → ℝ, v ≠ 0 ∧
-      monicPolynomial n v - monicPolynomial n 0 = (X + 1) ^ (n - 1) ∧
-      linearPart n v = eigenvalue n 0 • v :=
-  exists_first_eigenvector n hn
-
 /-- `Q_{n,1} = X - 1`. -/
 theorem eigenpolynomial_one (n : ℕ) (hn : 4 ≤ n) :
     eigenpolynomial n 1 = X - 1 := by
