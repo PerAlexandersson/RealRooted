@@ -143,74 +143,26 @@ private theorem eval_signedMultiaffineReciprocalRight_term
           (MvPolynomial.monomial d c) := by
   let dl : tau →₀ ℕ := (Finsupp.sumFinsuppEquivProdFinsupp d).1
   let dr : sigma →₀ ℕ := (Finsupp.sumFinsuppEquivProdFinsupp d).2
-  have hd_eq : d = Finsupp.sumElim dl dr := by
-    change d = Finsupp.sumFinsuppEquivProdFinsupp.symm
-      (Finsupp.sumFinsuppEquivProdFinsupp d)
-    exact (Finsupp.sumFinsuppEquivProdFinsupp.symm_apply_apply d).symm
-  have hdright : ∀ i : sigma, dr i ≤ 1 :=
-    fun i => hd i
-  have hcomplement :
-      (complementRightExponent d).prod (fun i n => z i ^ n) =
-        dl.prod (fun i n => z (Sum.inl i) ^ n) *
-          ∏ i : sigma, z (Sum.inr i) ^ (1 - dr i) := by
-    change
-      (Finsupp.sumElim dl (complementExponent dr)).prod
-          (fun i n => z i ^ n) = _
-    rw [Finsupp.prod_sumElim]
-    change dl.prod (fun i n => z (Sum.inl i) ^ n) *
-      (complementExponent dr).prod
-        (fun i n => z (Sum.inr i) ^ n) = _
-    rw [Finsupp.prod_fintype (complementExponent dr)
-      (fun i n => z (Sum.inr i) ^ n) (by simp)]
-    simp only [complementExponent_apply]
-  have horiginal :
-      d.prod
-          (fun i n =>
-            (Sum.elim
-              (fun j => z (Sum.inl j))
-              (fun j => -(z (Sum.inr j))⁻¹) i) ^ n) =
-        dl.prod (fun i n => z (Sum.inl i) ^ n) *
-          ∏ i : sigma, (-(z (Sum.inr i))⁻¹) ^ dr i := by
-    rw [hd_eq, Finsupp.prod_sumElim]
-    change dl.prod (fun i n => z (Sum.inl i) ^ n) *
-      dr.prod (fun i n => (-(z (Sum.inr i))⁻¹) ^ n) = _
-    rw [Finsupp.prod_fintype dr
-      (fun i n => (-(z (Sum.inr i))⁻¹) ^ n) (by simp)]
-  have hrightExponentSum :
-      rightExponentSum d = ∑ i : sigma, dr i := by
-    rw [rightExponentSum_eq]
-    rfl
+  have hd_eq : d = Finsupp.sumElim dl dr :=
+    (Finsupp.sumFinsuppEquivProdFinsupp.symm_apply_apply d).symm
+  have hsum : rightExponentSum d = ∑ i, dr i := rightExponentSum_eq d
   have hprod :
-      ∏ i : sigma,
-          ((-1 : R) ^ dr i * z (Sum.inr i) ^ (1 - dr i)) =
-        ∏ i : sigma,
-          (z (Sum.inr i) * (-(z (Sum.inr i))⁻¹) ^ dr i) := by
-    apply Finset.prod_congr rfl
-    intro i hi
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (hdright i) with hdi | hdi
-    · simp [hdi]
-    · simp [hdi, hz i]
-  simp only [MvPolynomial.eval_monomial]
-  rw [hcomplement, horiginal, hrightExponentSum,
+      ∏ i, ((-1 : R) ^ dr i * z (Sum.inr i) ^ (1 - dr i)) =
+        ∏ i, (z (Sum.inr i) * (-(z (Sum.inr i))⁻¹) ^ dr i) := by
+    refine Finset.prod_congr rfl fun i _ => ?_
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (show dr i ≤ 1 from hd i) with h | h <;>
+      simp [h, hz i]
+  rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib] at hprod
+  rw [MvPolynomial.eval_monomial, MvPolynomial.eval_monomial, hsum,
     ← Finset.prod_pow_eq_pow_sum Finset.univ dr (-1)]
-  calc
-    ((∏ i : sigma, (-1 : R) ^ dr i) * c) *
-          (dl.prod (fun i n => z (Sum.inl i) ^ n) *
-            ∏ i : sigma, z (Sum.inr i) ^ (1 - dr i)) =
-        c * dl.prod (fun i n => z (Sum.inl i) ^ n) *
-          ∏ i : sigma,
-            ((-1 : R) ^ dr i * z (Sum.inr i) ^ (1 - dr i)) := by
-      rw [Finset.prod_mul_distrib]
-      ring
-    _ = c * dl.prod (fun i n => z (Sum.inl i) ^ n) *
-          ∏ i : sigma,
-            (z (Sum.inr i) * (-(z (Sum.inr i))⁻¹) ^ dr i) := by
-      rw [hprod]
-    _ = (∏ i : sigma, z (Sum.inr i)) *
-          (c * (dl.prod (fun i n => z (Sum.inl i) ^ n) *
-            ∏ i : sigma, (-(z (Sum.inr i))⁻¹) ^ dr i)) := by
-      rw [Finset.prod_mul_distrib]
-      ring
+  change _ * (Finsupp.sumElim dl (complementExponent dr)).prod (fun i n => z i ^ n) = _
+  rw [hd_eq, Finsupp.prod_sumElim, Finsupp.prod_sumElim]
+  simp only [Function.comp_def, Sum.elim_inl, Sum.elim_inr]
+  rw [Finsupp.prod_fintype (complementExponent dr) (fun i n => z (Sum.inr i) ^ n) (by simp),
+    Finsupp.prod_fintype dr (fun i n => (-(z (Sum.inr i))⁻¹) ^ n) (by simp)]
+  simp only [complementExponent_apply]
+  rw [mul_comm _ c, mul_assoc c, mul_left_comm (∏ i, (-1 : R) ^ dr i), hprod]
+  ac_rfl
 
 /-- Evaluation of the right-block signed reciprocal away from the right
 coordinate hyperplanes.  No condition is imposed on the left block. -/
