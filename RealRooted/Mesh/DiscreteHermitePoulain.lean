@@ -257,7 +257,7 @@ private lemma limitPoly_ne_zero (Q : ℝ[X]) (hQ : Q ≠ 0) : limitPoly Q ≠ 0 
     simp [zero_pow this.ne']
   · intro h; exact absurd (Finset.mem_range.2 (Nat.lt_succ_self _)) h
 
-private lemma limitPoly_no_bad_root (Q : ℝ[X]) (hQ : Q ≠ 0)
+private theorem limitPoly_no_bad_root (Q : ℝ[X]) (hQ : Q ≠ 0)
     (hT : PreservesMeshOne Q) (a c : ℝ)
     (hac : c ≠ 0 ∨ (c = 0 ∧ 0 < a ∧ a < 1)) :
     (limitPoly Q).eval ((a : ℂ) + (c : ℂ) * Complex.I) ≠ 0 := by
@@ -267,91 +267,56 @@ private lemma limitPoly_no_bad_root (Q : ℝ[X]) (hQ : Q ≠ 0)
   obtain ⟨δ, hδ, N, hN⟩ : ∃ δ : ℝ, 0 < δ ∧ ∃ N : ℕ, ∀ i : ℕ, N ≤ i →
       0 < i ∧ k ≤ i ∧ ∀ r ∈ (cofPoly Q i).roots,
         ((i : ℝ) * δ) ^ 2 ≤ ((i : ℝ) * a - r) ^ 2 + ((i : ℝ) * c) ^ 2 := by
-    rcases hac with hc | ⟨hc, ha0, ha1⟩
+    rcases hac with hc | ⟨rfl, ha0, ha1⟩
     · refine ⟨|c|, abs_pos.2 hc, k + 1, fun i hi => ⟨by lia, by lia, fun r _ => ?_⟩⟩
-      have : ((i : ℝ) * |c|) ^ 2 = ((i : ℝ) * c) ^ 2 := by rw [mul_pow, mul_pow, sq_abs]
-      rw [this]; nlinarith [sq_nonneg ((i : ℝ) * a - r)]
-    · obtain ⟨N, hN⟩ := exists_nat_gt (2 * k / a + 2 / (1 - a) + k + 1)
-      refine ⟨min a (1 - a) / 2, by positivity, N, fun i hi => ?_⟩
-      have hiN : (N : ℝ) ≤ i := by exact_mod_cast hi
-      have h1 : 0 ≤ 2 * k / a := by positivity
-      have h2 : 0 < 2 / (1 - a) := by apply div_pos <;> linarith
-      have hik : (k : ℝ) < i := by linarith
-      refine ⟨by exact_mod_cast (show (0 : ℝ) < i by linarith), by exact_mod_cast hik.le,
-        fun r hr => ?_⟩
-      have hia : 2 * k < (i : ℝ) * a := by
-        have : 2 * k / a < i := by linarith
-        rwa [div_lt_iff₀ ha0] at this
-      have hia' : 2 < (i : ℝ) * (1 - a) := by
-        have : 2 / (1 - a) < i := by linarith
-        rwa [div_lt_iff₀ (by linarith)] at this
-      have hipos : (0 : ℝ) ≤ i := by linarith
-      have hm1 : min a (1 - a) ≤ a := min_le_left _ _
-      have hm2 : min a (1 - a) ≤ 1 - a := min_le_right _ _
-      have hsep : (i : ℝ) * (min a (1 - a) / 2) ≤ |(i : ℝ) * a - r| := by
-        rcases cofPoly_roots_loc Q hT i (by exact_mod_cast hik.le) r hr with hr' | hr'
-        · rw [abs_of_nonneg (by nlinarith)]
-          nlinarith
-        · rw [abs_of_nonpos (by nlinarith)]
-          nlinarith
-      rw [hc, mul_zero, sq (0 : ℝ), mul_zero, add_zero, ← sq_abs ((i : ℝ) * a - r)]
-      exact pow_le_pow_left₀ (by positivity) hsep 2
+      rw [mul_pow, sq_abs, ← mul_pow]
+      exact le_add_of_nonneg_left (sq_nonneg _)
+    obtain ⟨N, hN⟩ := exists_nat_gt (2 * k / a + 2 / (1 - a) + k + 1)
+    refine ⟨min a (1 - a) / 2, by positivity, N, fun i hi => ?_⟩
+    have hiN : (N : ℝ) ≤ i := by exact_mod_cast hi
+    have h1 : 0 ≤ 2 * k / a := by positivity
+    have h2 : 0 < 2 / (1 - a) := div_pos two_pos (by linarith)
+    have hik : (k : ℝ) < i := by linarith
+    have hia := (div_lt_iff₀ ha0).1 (by linarith : 2 * (k : ℝ) / a < i)
+    have hia' := (div_lt_iff₀ (by linarith : 0 < 1 - a)).1 (by linarith : 2 / (1 - a) < i)
+    refine ⟨by exact_mod_cast (show (0 : ℝ) < i by linarith), by exact_mod_cast hik.le,
+      fun r hr => ?_⟩
+    have hδ0 : 0 ≤ (i : ℝ) * (min a (1 - a) / 2) := by positivity
+    rcases cofPoly_roots_loc Q hT i (by exact_mod_cast hik.le) r hr with hr' | hr'
+    · nlinarith [mul_self_le_mul_self hδ0
+        (show (i : ℝ) * (min a (1 - a) / 2) ≤ i * a - r by nlinarith [min_le_left a (1 - a)])]
+    · nlinarith [mul_self_le_mul_self hδ0
+        (show (i : ℝ) * (min a (1 - a) / 2) ≤ r - i * a by nlinarith [min_le_right a (1 - a)])]
   -- the limit function vanishes on the whole vertical line through `a`
-  have hline : ∀ b : ℝ, (limitPoly Q).eval ((a : ℂ) + (b : ℂ) * Complex.I) = 0 := by
-    intro b
-    set M : ℝ := 1 + b ^ 2 / δ ^ 2 with hM
-    have hM1 : 1 ≤ M := by have : 0 ≤ b ^ 2 / δ ^ 2 := by positivity
-                           linarith
-    have hineq : ∀ i : ℕ, N ≤ i →
-        Complex.normSq (scalCof Q (1 / (i : ℝ)) ((a : ℂ) + (b : ℂ) * Complex.I)) ≤
-          M ^ k *
-            Complex.normSq (scalCof Q (1 / (i : ℝ)) ((a : ℂ) + (c : ℂ) * Complex.I)) := by
-      intro i hi
-      obtain ⟨hi0, hki, hroots⟩ := hN i hi
-      have hcard := splits_iff_card_roots.1 (cofPoly_realRooted Q hT i hki)
-      have hmain := normSq_aeval_le (cofPoly Q i) hcard k
-        (natDegree_cofPoly_le Q i) ((i : ℂ) * ((a : ℂ) + (b : ℂ) * Complex.I))
-        ((i : ℂ) * ((a : ℂ) + (c : ℂ) * Complex.I)) M hM1 (by
-          intro r hr
-          have hD := hroots r hr
-          simp only [Complex.mul_re, Complex.mul_im, Complex.natCast_re, Complex.natCast_im,
-            Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
-            Complex.I_re, Complex.I_im]
-          ring_nf
-          ring_nf at hD
-          have hδ2 : 0 < δ ^ 2 := by positivity
-          have hkey : (i : ℝ) ^ 2 * b ^ 2 ≤ b ^ 2 / δ ^ 2 *
-              ((i : ℝ) ^ 2 * a ^ 2 - (i : ℝ) * a * r * 2 + (i : ℝ) ^ 2 * c ^ 2 + r ^ 2) := by
-            have : b ^ 2 / δ ^ 2 * ((i : ℝ) ^ 2 * δ ^ 2) = (i : ℝ) ^ 2 * b ^ 2 := by field_simp
-            rw [← this]
-            apply mul_le_mul_of_nonneg_left _ (by positivity)
-            linarith
-          rw [hM]
-          nlinarith)
-      rw [aeval_cofPoly Q i hi0, aeval_cofPoly Q i hi0, map_mul, map_mul, map_pow] at hmain
-      have hpos : 0 < Complex.normSq (i : ℂ) ^ k := by
-        apply pow_pos; rw [Complex.normSq_pos]; exact_mod_cast hi0.ne'
-      rw [show M ^ k * (Complex.normSq (i : ℂ) ^ k *
-          Complex.normSq (scalCof Q (1 / (i : ℝ)) ((a : ℂ) + (c : ℂ) * Complex.I))) =
-          Complex.normSq (i : ℂ) ^ k * (M ^ k *
-          Complex.normSq (scalCof Q (1 / (i : ℝ)) ((a : ℂ) + (c : ℂ) * Complex.I))) by ring]
-        at hmain
-      exact le_of_mul_le_mul_left hmain hpos
+  have hline (b : ℝ) : (limitPoly Q).eval ((a : ℂ) + (b : ℂ) * Complex.I) = 0 := by
     have hlim := le_of_tendsto_of_tendsto
       ((Complex.continuous_normSq.tendsto _).comp
         (tendsto_scalCof Q ((a : ℂ) + (b : ℂ) * Complex.I)))
       (((Complex.continuous_normSq.tendsto _).comp
-        (tendsto_scalCof Q ((a : ℂ) + (c : ℂ) * Complex.I))).const_mul (M ^ k))
-      (Filter.eventually_atTop.2 ⟨N, hineq⟩)
+        (tendsto_scalCof Q ((a : ℂ) + (c : ℂ) * Complex.I))).const_mul ((1 + b ^ 2 / δ ^ 2) ^ k))
+      (Filter.eventually_atTop.2 ⟨N, fun i hi ↦ ?_⟩)
+    swap
+    · obtain ⟨hi0, hki, hroots⟩ := hN i hi
+      have hmain := normSq_aeval_le (cofPoly Q i)
+        (splits_iff_card_roots.1 (cofPoly_realRooted Q hT i hki)) k (natDegree_cofPoly_le Q i)
+        ((i : ℂ) * ((a : ℂ) + (b : ℂ) * Complex.I)) ((i : ℂ) * ((a : ℂ) + (c : ℂ) * Complex.I))
+        (1 + b ^ 2 / δ ^ 2) (le_add_of_nonneg_right (by positivity)) fun r hr ↦ by
+          have hD := hroots r hr
+          have ht : b ^ 2 / δ ^ 2 * ((i : ℝ) * δ) ^ 2 = ((i : ℝ) * b) ^ 2 := by field_simp
+          simp only [Complex.mul_re, Complex.mul_im, Complex.natCast_re, Complex.natCast_im,
+            Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+            Complex.I_re, Complex.I_im]
+          nlinarith [mul_le_mul_of_nonneg_left hD (by positivity : 0 ≤ b ^ 2 / δ ^ 2)]
+      rw [aeval_cofPoly Q i hi0, aeval_cofPoly Q i hi0, map_mul, map_mul, map_pow,
+        mul_left_comm] at hmain
+      exact le_of_mul_le_mul_left hmain
+        (pow_pos (Complex.normSq_pos.2 (by exact_mod_cast hi0.ne')) _)
     rw [← eval_limitPoly, ← eval_limitPoly, hroot, map_zero, mul_zero] at hlim
     exact Complex.normSq_eq_zero.1 (le_antisymm hlim (Complex.normSq_nonneg _))
-  apply limitPoly_ne_zero Q hQ
-  apply eq_zero_of_infinite_isRoot
-  have hinj : Function.Injective fun b : ℝ => (a : ℂ) + (b : ℂ) * Complex.I := by
-    intro b1 b2 h
-    have := congrArg Complex.im h
-    simpa using this
-  refine Set.Infinite.mono ?_ (Set.infinite_range_of_injective hinj)
+  have hinj : Function.Injective fun b : ℝ ↦ (a : ℂ) + (b : ℂ) * Complex.I :=
+    fun b1 b2 h ↦ by simpa using congrArg Complex.im h
+  refine limitPoly_ne_zero Q hQ (eq_zero_of_infinite_isRoot _
+    ((Set.infinite_range_of_injective hinj).mono ?_))
   rintro _ ⟨b, rfl⟩
   exact hline b
 

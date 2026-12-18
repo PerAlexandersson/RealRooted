@@ -320,6 +320,9 @@ private theorem whitneyClearColumnLowerAux_lowerTriangular {N : ℕ}
 
 /-- The explicit Whitney cycle `whitneyClearColumnAux * whitneyClearColumnLowerAux` with
 `N - (c + 1)` stages has the properties stated in `exists_whitneyClearColumn`. -/
+
+/-- The explicit Whitney cycle `whitneyClearColumnAux * whitneyClearColumnLowerAux` with
+`N - (c + 1)` stages has the properties stated in `exists_whitneyClearColumn`. -/
 private theorem whitneyClearColumn_spec {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
     (hA : A.IsTotallyNonneg) (hdet : A.det ≠ 0) (c : Fin (N + 1))
@@ -333,91 +336,38 @@ private theorem whitneyClearColumn_spec {N : ℕ}
           ∀ i j, i.val + 1 < j.val → C i j = 0) ∧
         ∀ r k, k.val ≤ c.val → k.val + 1 < r.val → C r k = 0 := by
   intro C
-  let stages := N - (c.val + 1)
-  let L := whitneyClearColumnLowerAux A c stages
-  let B := whitneyClearColumnAux A c stages
   obtain ⟨hB, hBdet, hBprefix, hBtail⟩ :=
-    whitneyClearColumnAux_spec A hA hdet c hprefix stages le_rfl
+    whitneyClearColumnAux_spec A hA hdet c hprefix (N - (c.val + 1)) le_rfl
   obtain ⟨hL, hfactor⟩ :=
-    whitneyClearColumnLowerAux_spec A hA hdet c hprefix stages le_rfl
-  obtain ⟨hLcols, hLrowZero⟩ :=
-    whitneyClearColumnLowerAux_prefix_block A c stages
-  have hLcols' : ∀ i j, j.val ≤ c.val →
-      L i j = (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) i j := hLcols
-  have hLrowZero' : ∀ j,
-      L (0 : Fin (N + 1)) j =
-        (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) 0 j := hLrowZero
-  have hLcolZero : ∀ i : Fin N, L i.succ 0 = 0 := by
-    intro i
-    rw [hLcols' i.succ 0 (Nat.zero_le c.val)]
-    simp
-  have hLrow : ∀ j : Fin N, L (0 : Fin (N + 1)) j.succ = 0 := by
-    intro j
-    rw [hLrowZero' j.succ]
-    exact Matrix.one_apply_ne (ne_of_lt (Fin.succ_pos j))
-  have hC : C.IsTotallyNonneg := (hB.toRect.mul hL.toRect).toSquare
-  have hCdet : C.det ≠ 0 := by
-    intro hzero
-    apply hdet
-    rw [hfactor, Matrix.det_mul]
-    simp only [C, Matrix.det_mul] at hzero
-    simpa only [mul_comm] using hzero
-  have hCchar : C.charpoly = A.charpoly := by
-    calc
-      C.charpoly = (B * L).charpoly := rfl
-      _ = (L * B).charpoly := Matrix.charpoly_mul_comm B L
-      _ = A.charpoly := congrArg Matrix.charpoly hfactor.symm
-  have hAtrailing : A.submatrix Fin.succ Fin.succ =
-      L.submatrix Fin.succ Fin.succ * B.submatrix Fin.succ Fin.succ := by
-    rw [hfactor,
+    whitneyClearColumnLowerAux_spec A hA hdet c hprefix (N - (c.val + 1)) le_rfl
+  obtain ⟨hLcols, hLrowZero⟩ := whitneyClearColumnLowerAux_prefix_block A c (N - (c.val + 1))
+  set L := whitneyClearColumnLowerAux A c (N - (c.val + 1))
+  set B := whitneyClearColumnAux A c (N - (c.val + 1))
+  refine ⟨(hB.toRect.mul hL.toRect).toSquare, ?_, (Matrix.charpoly_mul_comm B L).trans
+    (congrArg Matrix.charpoly hfactor.symm), ?_, fun hupper i j hij ↦ ?_,
+    fun r k hkc hkr ↦ ?_⟩
+  · rw [hfactor, Matrix.det_mul, mul_comm] at hdet
+    exact (Matrix.det_mul B L).trans_ne hdet
+  · change ((B * L).submatrix Fin.succ Fin.succ).charpoly = _
+    rw [hfactor, trailing_submatrix_mul_of_first_product_zero B L
+        (fun _ j ↦ by rw [hLrowZero, Matrix.one_apply_ne (Fin.succ_ne_zero j).symm, mul_zero]),
       trailing_submatrix_mul_of_first_product_zero L B
-        (fun i _ ↦ by rw [hLcolZero i, zero_mul])]
-  have hCtrailing : C.submatrix Fin.succ Fin.succ =
-      B.submatrix Fin.succ Fin.succ * L.submatrix Fin.succ Fin.succ := by
-    change (B * L).submatrix Fin.succ Fin.succ = _
-    exact trailing_submatrix_mul_of_first_product_zero B L
-      (fun _ j ↦ by rw [hLrow j, mul_zero])
-  have htrailingChar : (C.submatrix Fin.succ Fin.succ).charpoly =
-      (A.submatrix Fin.succ Fin.succ).charpoly := by
-    rw [hAtrailing, hCtrailing, Matrix.charpoly_mul_comm]
-  have hCcol : ∀ i j, j.val ≤ c.val → C i j = B i j := by
-    intro i j hjc
-    change (B * L) i j = B i j
-    calc
-      (B * L) i j =
-          (B * (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)) i j := by
-        simp only [Matrix.mul_apply]
-        apply Finset.sum_congr rfl
-        intro x _
-        rw [hLcols' x j hjc]
-      _ = B i j := by rw [Matrix.mul_one]
-  have hLtri : ∀ i j, i < j → L i j = 0 :=
-    whitneyClearColumnLowerAux_lowerTriangular A c stages
-  have hCupper : (∀ i j, i.val + 1 < j.val → A i j = 0) →
-      ∀ i j, i.val + 1 < j.val → C i j = 0 := by
-    intro hupper i j hij
-    have hBupper := whitneyClearColumnAux_preserves_upperZeros A c hupper
-      stages
-    have hBupper' : ∀ i j, i.val + 1 < j.val → B i j = 0 := hBupper
-    change (B * L) i j = 0
-    simp only [Matrix.mul_apply]
-    apply Finset.sum_eq_zero
-    intro x _
+        (fun i _ ↦ by simp [hLcols i.succ 0 (Nat.zero_le _)]), Matrix.charpoly_mul_comm]
+  · change (B * L) i j = 0
+    refine (Matrix.mul_apply).trans (Finset.sum_eq_zero fun x _ ↦ ?_)
     by_cases hix : i.val + 1 < x.val
-    · rw [hBupper' i x hix, zero_mul]
-    · have hxj : x < j := Fin.lt_def.2 (by lia)
-      rw [hLtri x j hxj, mul_zero]
-  refine ⟨hC, hCdet, hCchar, htrailingChar, hCupper, ?_⟩
-  intro r k hkc hkr
-  rw [hCcol r k hkc]
-  rcases hkc.eq_or_lt with hkcEq | hkcLt
-  · have hk : k = c := Fin.ext hkcEq
-    subst k
-    apply hBtail r
-    dsimp [stages]
-    have hrBound := r.isLt
-    lia
-  · exact hBprefix r k hkcLt hkr
+    · exact mul_eq_zero_of_left (whitneyClearColumnAux_preserves_upperZeros A c hupper _ i x hix) _
+    · exact mul_eq_zero_of_right _
+        (whitneyClearColumnLowerAux_lowerTriangular A c _ x j (Fin.lt_def.2 (by lia)))
+  · change (B * L) r k = 0
+    refine (Matrix.mul_apply).trans (Finset.sum_eq_zero fun x _ ↦ ?_)
+    rcases eq_or_ne x k with rfl | hxk
+    · refine mul_eq_zero_of_left ?_ _
+      rcases hkc.eq_or_lt with hkcEq | hkcLt
+      · obtain rfl : x = c := Fin.ext hkcEq
+        exact hBtail r (by have := r.isLt; lia)
+      · exact hBprefix r x hkcLt hkr
+    · rw [hLcols x k hkc, Matrix.one_apply_ne hxk, mul_zero]
 
 /-- One recursive Whitney cycle extends an upper-Hessenberg prefix by one
 column while preserving TN, nonsingularity, and the full and trailing

@@ -150,98 +150,31 @@ private theorem separatedCharacteristicUpperFinMatrix_cramer_zero
     Matrix.cramer (separatedCharacteristicUpperFinMatrix a b).charmatrix
         (C ∘ separatedCharacteristicTailIndicator) ⟨0, by lia⟩ =
       ∏ j, (X - C (C (b j))) := by
-  let U := separatedCharacteristicUpperFinMatrix a b
-  let z : Fin (h + m) := ⟨0, by lia⟩
-  let B := U.charmatrix.updateCol z (C ∘ separatedCharacteristicTailIndicator)
   have hcard : h + m = m + (h - 1) + 1 := by lia
   let e : Fin (h + m) ≃ Fin (m + (h - 1) + 1) := finCongr hcard
-  let d : Fin (m + (h - 1) + 1) → ℝ[X][X] := fun i ↦
-    X - C (C (a (e.symm i)))
-  let c : Fin m → ℝ[X][X] := fun j ↦ X - C (C (b j))
-  have hreindex : B.reindex e e =
-      separatedCharacteristicCofactorMatrix (h - 1) m d c := by
-    apply Matrix.ext
-    intro i j
-    have hzero : e.symm j = z ↔ j = 0 := by
-      constructor
-      · intro heq
-        apply Fin.ext
-        have := congrArg Fin.val heq
-        simpa [e, z] using this
-      · intro heq
-        subst j
-        apply Fin.ext
-        simp [e, z]
-    have heq : e.symm i = e.symm j ↔ i = j := e.symm.injective.eq_iff
-    have hlt : e.symm i < e.symm j ↔ i < j := by rfl
-    change B (e.symm i) (e.symm j) =
-      separatedCharacteristicCofactorMatrix (h - 1) m d c i j
-    by_cases hj0 : j = 0
-    · subst j
-      have hez : e.symm (0 : Fin (m + (h - 1) + 1)) = z := hzero.mpr rfl
-      rw [show B (e.symm i) (e.symm 0) =
-          C (separatedCharacteristicTailIndicator (e.symm i)) by
-        simp [B, hez]]
-      simp [e, separatedCharacteristicTailIndicator,
-        separatedCharacteristicCofactorMatrix]
-      split_ifs <;> lia
-    · have hjz : e.symm j ≠ z := fun hjz ↦ hj0 (hzero.mp hjz)
-      rw [show B (e.symm i) (e.symm j) = U.charmatrix (e.symm i) (e.symm j) by
-        simp [B, hjz]]
-      by_cases hij : i = j
-      · subst j
-        rw [Matrix.charmatrix_apply_eq]
-        simp [U, d, separatedCharacteristicUpperFinMatrix,
-          separatedCharacteristicCofactorMatrix, hj0]
-      · have heij : e.symm i ≠ e.symm j := fun hij' ↦ hij (e.symm.injective hij')
-        have hji : j ≠ i := Ne.symm hij
-        rw [Matrix.charmatrix_apply_ne _ _ _ heij]
-        by_cases hi : (i : ℕ) < h - 1
-        · have hi' : (e.symm i : ℕ) + 1 < h := by
-            change (i : ℕ) + 1 < h
-            lia
-          by_cases hs : (j : ℕ) = i + 1
-          · have hs' : (e.symm j : ℕ) = (e.symm i : ℕ) + 1 := by
-              change (j : ℕ) = (i : ℕ) + 1
-              exact hs
-            simp [U, separatedCharacteristicUpperFinMatrix,
-              separatedCharacteristicCofactorMatrix, hij, hji, hi, hi', hs, hs']
-          · have hs' : ¬(e.symm j : ℕ) = (e.symm i : ℕ) + 1 := by
-              change ¬(j : ℕ) = (i : ℕ) + 1
-              exact hs
-            simp [U, separatedCharacteristicUpperFinMatrix,
-              separatedCharacteristicCofactorMatrix, hj0, hij, hji, hi, hi', hs, hs']
-        · have hi' : ¬(e.symm i : ℕ) + 1 < h := by
-            change ¬(i : ℕ) + 1 < h
-            lia
-          by_cases hijlt : i < j
-          · have hijlt' : e.symm i < e.symm j := hlt.mpr hijlt
-            have hjtail : h ≤ (j : ℕ) := by lia
-            have hjtail' : h ≤ (e.symm j : ℕ) := by
-              change h ≤ (j : ℕ)
-              exact hjtail
-            have hpred : h - 1 + 1 = h := by lia
-            have hbindex :
-                (⟨(e.symm j : ℕ) - h, by have := (e.symm j).isLt; lia⟩ : Fin m) =
-                  ⟨(j : ℕ) - h, by have := j.isLt; lia⟩ := by
-              apply Fin.ext
-              rfl
-            simp [U, c, d, separatedCharacteristicUpperFinMatrix,
-              separatedCharacteristicCofactorMatrix,
-              separatedCharacteristicCofactorTail, separatedCharacteristicTailCoeff,
-              hj0, hij, hji, hi, hi', hijlt, hijlt', hjtail, hjtail', hpred,
-              hbindex]
-          · have hijlt' : ¬e.symm i < e.symm j := fun hijlt' ↦ hijlt (hlt.mp hijlt')
-            simp [U, separatedCharacteristicUpperFinMatrix,
-              separatedCharacteristicCofactorMatrix, hj0, hij, hji, hi, hi',
-              hijlt, hijlt']
-  rw [Matrix.cramer_apply]
-  change B.det = _
-  calc
-    B.det = (B.reindex e e).det := (Matrix.det_reindex_self e B).symm
-    _ = (separatedCharacteristicCofactorMatrix (h - 1) m d c).det := by rw [hreindex]
-    _ = ∏ j, c j := det_separatedCharacteristicCofactorMatrix (h - 1) m d c
-    _ = ∏ j, (X - C (C (b j))) := rfl
+  rw [Matrix.cramer_apply, ← Matrix.det_reindex_self e,
+    ← det_separatedCharacteristicCofactorMatrix (h - 1) m (fun i ↦ X - C (C (a (e.symm i))))
+      (fun j ↦ X - C (C (b j)))]
+  congr 1
+  refine Matrix.ext fun ⟨i, hi⟩ ⟨j, hj⟩ ↦ ?_
+  simp only [Matrix.reindex_apply, finCongr_symm, Matrix.submatrix_apply, finCongr_apply,
+    Fin.cast_mk, Matrix.updateCol_apply, Fin.ext_iff, Function.comp_apply,
+    separatedCharacteristicTailIndicator, MonoidWithZeroHom.map_ite_zero_one,
+    Matrix.charmatrix_apply, Matrix.diagonal, Matrix.of_apply,
+    separatedCharacteristicUpperFinMatrix, Fin.lt_def, separatedCharacteristicTailCoeff, map_sub,
+    dite_eq_ite, separatedCharacteristicCofactorMatrix, tsub_le_iff_right,
+    separatedCharacteristicCofactorTail, Order.add_one_le_iff, e]
+  rcases Nat.eq_zero_or_pos j with rfl | hj0
+  · split_ifs <;> lia
+  rcases lt_trichotomy i j with hij | rfl | hij
+  · by_cases hih : i + 1 < h
+    · by_cases hs : j = i + 1 <;>
+        simp [hj0.ne', hih, show i < h - 1 by lia, hij.ne, hij.ne', hs]
+    · simp [hj0.ne', hih, hij, hij.ne, hij.ne', show h ≤ j by lia, show h - 1 < j by lia,
+        show ¬i < h - 1 by lia, Nat.sub_add_cancel hh]
+  · simp [hj0.ne']
+  · by_cases hih : i + 1 < h <;>
+      simp [hj0.ne', hih, hij.ne, hij.ne', hij.not_gt, show j ≠ i + 1 by lia]
 
 /-- The characteristic polynomial of a separated-characteristic matrix is the
 left characteristic product minus `X` times the right characteristic product. -/

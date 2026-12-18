@@ -419,97 +419,40 @@ private theorem interiorRootProduct_signedIntegral_pos
     0 < q.eval 1 *
       (∫ x : ℝ in 0..1,
         (q * (interiorRootProduct q * t)).eval x * x ^ α) := by
-  let P := interiorRootProduct q
-  obtain ⟨s, hfactor, hsNo⟩ :=
-    (show ∃ s : ℝ[X], P * s = q ∧
-        ∀ x : ℝ, 0 < x → x < 1 → s.eval x ≠ 0 by
-      simpa only [P] using exists_interiorRootComplement hq)
-  have hP : P ≠ 0 := by
-    dsimp only [P, interiorRootProduct]
-    exact (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
-  have hPone : 0 < P.eval 1 := by
-    dsimp only [P]
-    exact interiorRootProduct_eval_pos_of_one_le q le_rfl
+  obtain ⟨s, hfactor, hsNo⟩ := exists_interiorRootComplement hq
+  have hPone : 0 < (interiorRootProduct q).eval 1 :=
+    interiorRootProduct_eval_pos_of_one_le q le_rfl
+  set P := interiorRootProduct q
+  have hP : P ≠ 0 := (Polynomial.monic_multisetProd_X_sub_C _).ne_zero
   have hfactorEval (x : ℝ) : P.eval x * s.eval x = q.eval x := by
-    simpa only [eval_mul] using
-      congrArg (Polynomial.eval x) hfactor
-  have hsOne : s.eval 1 ≠ 0 := by
-    intro hsOne
-    apply hqOne
-    simpa only [hsOne, mul_zero] using (hfactorEval 1).symm
-  have hsSame : ∀ x : ℝ, 0 < x → x ≤ 1 →
-      0 < s.eval x * s.eval 1 := by
-    intro x hx0 hx1
-    apply eval_same_sign_of_no_roots hx1
-    intro z hxz hz1
-    by_cases hz : z = 1
-    · simpa only [hz] using hsOne
-    · exact hsNo z (hx0.trans_le hxz) (lt_of_le_of_ne hz1 hz)
-  let f : ℝ → ℝ := fun x =>
-    q.eval 1 * ((q * (P * t)).eval x * x ^ α)
-  have hf_eq : ∀ x, f x = P.eval 1 * P.eval x ^ 2 *
-      (s.eval x * s.eval 1) * t.eval x * x ^ α := by
-    intro x
-    dsimp only [f]
+    simpa only [eval_mul] using congrArg (Polynomial.eval x) hfactor
+  have hsOne : s.eval 1 ≠ 0 := fun hsOne ↦
+    hqOne (by simpa only [hsOne, mul_zero] using (hfactorEval 1).symm)
+  have hpos (x : ℝ) (hx0 : 0 < x) (hx1 : x ≤ 1) :
+      0 ≤ q.eval 1 * ((q * (P * t)).eval x * x ^ α) ∧
+        (P.eval x ≠ 0 → 0 < q.eval 1 * ((q * (P * t)).eval x * x ^ α)) := by
+    have hsPos : 0 < s.eval x * s.eval 1 := eval_same_sign_of_no_roots hx1 fun z hxz hz1 ↦ by
+      rcases hz1.eq_or_lt with rfl | hz1
+      · exact hsOne
+      · exact hsNo z (hx0.trans_le hxz) hz1
+    have hxpow : 0 < x ^ α := Real.rpow_pos_of_pos hx0 α
+    have htPos := ht x hx0 hx1
     simp only [eval_mul]
-    rw [← hfactorEval x, ← hfactorEval 1]
-    ring
-  have hfInt : IntervalIntegrable f volume 0 1 := by
-    have h := intervalIntegrable_shiftedJacobiIntegrand hα (by norm_num : (-1 : ℝ) < 0)
-      (C (q.eval 1) * (q * (P * t)))
-    convert h using 1
-    ext x
-    simp only [f, shiftedJacobiIntegrand, shiftedJacobiWeight, eval_mul, eval_C,
-      Real.rpow_zero, mul_one]
-    ring
-  have hfNonneg : 0 ≤ᵐ[volume.restrict (Set.uIoc 0 1)] f := by
-    rw [Set.uIoc_of_le zero_le_one, Filter.EventuallyLE,
-      MeasureTheory.ae_restrict_iff' measurableSet_Ioc]
-    filter_upwards with x hx
-    have hsPos := hsSame x hx.1 hx.2
-    have hxpow : 0 < x ^ α := Real.rpow_pos_of_pos hx.1 α
-    have htPos := ht x hx.1 hx.2
-    rw [hf_eq]
-    positivity
-  obtain ⟨x, hx, havoid⟩ :=
-    (Set.Ioo_infinite (show (0 : ℝ) < 1 by norm_num)).exists_notMem_finset
-      P.roots.toFinset
-  have hPx : P.eval x ≠ 0 := by
-    intro hPx
-    apply havoid
-    exact Multiset.mem_toFinset.mpr
-      ((Polynomial.mem_roots hP).mpr (by simpa only [Polynomial.IsRoot.def] using hPx))
-  have hfx : 0 < f x := by
-    have hsPos := hsSame x hx.1 hx.2.le
-    have hxpow : 0 < x ^ α := Real.rpow_pos_of_pos hx.1 α
-    have htPos := ht x hx.1 hx.2.le
-    rw [hf_eq]
-    positivity
-  have hfCont : ContinuousAt f x := by
-    dsimp only [f]
-    exact continuousAt_const.mul
-      ((q * (P * t)).continuousAt.mul
-        (continuousAt_id.rpow_const (Or.inl hx.1.ne')))
-  obtain ⟨a, b, hxab, hab⟩ := (hfCont.eventually_ne hfx.ne').exists_Ioo_subset
-  let a' := max a 0
-  let b' := min b 1
-  have ha'x : a' < x := max_lt hxab.1 hx.1
-  have hxb' : x < b' := lt_min hxab.2 hx.2
-  have ha'b' : a' < b' := ha'x.trans hxb'
-  have hsubset : Set.Ioo a' b' ⊆
-      Function.support f ∩ Set.Ioc 0 1 := by
-    intro y hy
-    refine ⟨Function.mem_support.mpr (hab
-      ⟨(le_max_left a 0).trans_lt hy.1, hy.2.trans_le (min_le_left b 1)⟩), ?_⟩
-    exact ⟨(le_max_right a 0).trans_lt hy.1,
-      (hy.2.trans_le (min_le_right b 1)).le⟩
-  have hmeasure : 0 < volume
-      (Function.support f ∩ Set.Ioc 0 1) :=
-    ((MeasureTheory.Measure.measure_Ioo_pos _).mpr ha'b').trans_le
-      (MeasureTheory.measure_mono hsubset)
-  rw [← intervalIntegral.integral_const_mul]
-  exact (intervalIntegral.integral_pos_iff_support_of_nonneg_ae'
-    hfNonneg hfInt).mpr ⟨zero_lt_one, hmeasure⟩
+    rw [← hfactorEval x, ← hfactorEval 1,
+      show P.eval 1 * s.eval 1 * (P.eval x * s.eval x * (P.eval x * t.eval x) * x ^ α) =
+        P.eval 1 * P.eval x ^ 2 * (s.eval x * s.eval 1) * t.eval x * x ^ α by ring]
+    exact ⟨by positivity, fun hPx ↦ by positivity⟩
+  rw [← intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_pos_iff_support_of_nonneg_ae']
+  · refine ⟨zero_lt_one, lt_of_lt_of_le ?_ (measure_mono (s := Ioo 0 1 \ P.roots.toFinset)
+      fun x ⟨hx, hxP⟩ ↦ ⟨((hpos x hx.1 hx.2.le).2 fun hPx ↦ hxP (by simp [hP, hPx])).ne',
+        Ioo_subset_Ioc_self hx⟩)⟩
+    rw [measure_sdiff_null (P.roots.toFinset.finite_toSet.measure_zero _)]
+    simp
+  · rw [Set.uIoc_of_le zero_le_one, Filter.EventuallyLE, ae_restrict_iff' measurableSet_Ioc]
+    exact Filter.Eventually.of_forall fun x hx ↦ (hpos x hx.1 hx.2).1
+  · exact ((intervalIntegral.intervalIntegrable_rpow' hα).continuousOn_mul
+      (q * (P * t)).continuousOn).const_mul _
 
 /-- A degree below `m` satisfies both exceptional-pencil parameter bounds. -/
 private theorem exceptionalPencil_parameter_bounds
@@ -843,89 +786,49 @@ private theorem exceptionalEulerInverse_pencil_splits_of_eval_one_eq_zero
   let Q := C a * R + C b * exceptionalEulerInverse m ε γ₂
   change Q.Splits
   by_cases hQ : Q = 0
-  · rw [hQ]
-    exact Polynomial.Splits.zero
-  have hQOne : Q.eval 1 = 0 := by simpa only [Q, R] using hOne
-  have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hε : 0 ≤ (ε : ℝ) := by positivity
-  have hγ₁pos : 0 < γ₁ := by linarith
-  have hγ₂pos : 0 < γ₂ := by linarith
-  have hQdegLower : m - 1 ≤ Q.natDegree := by
-    simpa only [Q, R] using
-      exceptionalEulerInverse_pencil_natDegree_ge_sub_one
-        m ε hm hγ₁pos hγ₂pos hγ.ne hQ
-  have hQdegUpper : Q.natDegree ≤ m := by
-    simpa only [Q, R] using exceptionalPencil_natDegree_le m ε γ₁ γ₂ a b
-  have hROne : R.eval 1 ≠ 0 := by
-    simpa only [R] using exceptionalEulerInverse_eval_one_ne_zero m ε hm hγ₁
-  have hR : R ≠ 0 := fun hzero => hROne (by simp [hzero])
-  have hQlc : Q.leadingCoeff ≠ 0 :=
-    Polynomial.leadingCoeff_ne_zero.mpr hQ
-  have hRlc : R.leadingCoeff ≠ 0 :=
-    Polynomial.leadingCoeff_ne_zero.mpr hR
+  · exact hQ ▸ Polynomial.Splits.zero
+  have hγ₁pos : 0 < γ₁ := by
+    have : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    linarith [(Nat.cast_nonneg ε : (0 : ℝ) ≤ ε)]
+  have hQdeg : m - 1 ≤ Q.natDegree ∧ Q.natDegree ≤ m :=
+    ⟨exceptionalEulerInverse_pencil_natDegree_ge_sub_one m ε hm hγ₁pos (by linarith) hγ.ne
+      hQ,
+      exceptionalPencil_natDegree_le m ε γ₁ γ₂ a b⟩
+  have hROne : R.eval 1 ≠ 0 := exceptionalEulerInverse_eval_one_ne_zero m ε hm hγ₁
+  have hQlc : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hQ
+  have hRlc : R.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr fun h ↦ hROne (by simp [h])
   let f := C Q.leadingCoeff⁻¹ * Q
   let g := C R.leadingCoeff⁻¹ * R
-  have hfPos : HasPosLeadingCoeff f := by
-    apply hasPosLeadingCoeff_of_monic
-    dsimp only [f]
-    exact monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hQlc)
-  have hgPos : HasPosLeadingCoeff g := by
-    apply hasPosLeadingCoeff_of_monic
-    dsimp only [g]
-    exact monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hRlc)
-  have hfdeg : f.natDegree = Q.natDegree := by
-    dsimp only [f]
-    exact Polynomial.natDegree_C_mul (inv_ne_zero hQlc)
-  have hgdeg : g.natDegree = m := by
-    dsimp only [g, R]
-    rw [Polynomial.natDegree_C_mul (inv_ne_zero hRlc),
-      natDegree_exceptionalEulerInverse m ε hγ₁pos]
-  have hfamily : ∀ {μ : ℝ}, 0 < μ →
-      ((f + C μ * g) ≠ 0 ∧ (f + C μ * g).Splits) := by
-    intro μ hμ
-    let a' := Q.leadingCoeff⁻¹ * a +
-      μ * R.leadingCoeff⁻¹
-    let b' := Q.leadingCoeff⁻¹ * b
-    have hrewrite :
-        f + C μ * g =
-          C a' * exceptionalEulerInverse m ε γ₁ +
-            C b' * exceptionalEulerInverse m ε γ₂ := by
-      dsimp only [f, g, Q, R, a', b']
+  have hfamily {μ : ℝ} (hμ : 0 < μ) : (f + C μ * g) ≠ 0 ∧ (f + C μ * g).Splits := by
+    have hrewrite : f + C μ * g =
+        C (Q.leadingCoeff⁻¹ * a + μ * R.leadingCoeff⁻¹) *
+          exceptionalEulerInverse m ε γ₁ +
+          C (Q.leadingCoeff⁻¹ * b) * exceptionalEulerInverse m ε γ₂ := by
       ext k
-      simp only [coeff_add, coeff_C_mul]
-      ring
-    have heval : (f + C μ * g).eval 1 =
-        μ * R.leadingCoeff⁻¹ * R.eval 1 := by
-      dsimp only [f, g]
-      simp only [eval_add, eval_mul, eval_C]
-      rw [hQOne]
+      simp only [f, g, Q, R, coeff_add, coeff_C_mul]
       ring
     have hevalNe : (f + C μ * g).eval 1 ≠ 0 := by
-      rw [heval]
-      exact mul_ne_zero (mul_ne_zero hμ.ne' (inv_ne_zero hRlc)) hROne
-    have hab' : a' ≠ 0 ∨ b' ≠ 0 := by
-      by_contra hz
-      simp only [not_or, not_ne_iff] at hz
-      apply hevalNe
-      rw [hrewrite, hz.1, hz.2]
-      simp
-    refine ⟨fun hzero => hevalNe (by simp [hzero]), ?_⟩
-    rw [hrewrite]
-    apply exceptionalEulerInverse_pencil_splits_of_eval_one_ne_zero
-      m ε hm hγ₁ hγ₂ hγ hab'
-    simpa only [← hrewrite] using hevalNe
+      simp [f, g, show Q.eval 1 = 0 from hOne, hμ.ne', hRlc, hROne]
+    refine ⟨fun h ↦ hevalNe (by simp [h]), ?_⟩
+    rw [hrewrite] at hevalNe ⊢
+    exact exceptionalEulerInverse_pencil_splits_of_eval_one_ne_zero m ε hm hγ₁ hγ₂ hγ
+      (not_and_or.mp fun hz ↦ hevalNe (by simp [hz.1, hz.2])) hevalNe
+  have hfPos : HasPosLeadingCoeff f :=
+    hasPosLeadingCoeff_of_monic (monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hQlc))
+  have hgPos : HasPosLeadingCoeff g :=
+    hasPosLeadingCoeff_of_monic (monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hRlc))
+  have hfdeg : f.natDegree = Q.natDegree := natDegree_C_mul (inv_ne_zero hQlc)
+  have hgdeg : g.natDegree = m :=
+    (natDegree_C_mul (inv_ne_zero hRlc)).trans (natDegree_exceptionalEulerInverse m ε hγ₁pos)
   have hfSplit : f.Splits := by
-    by_cases hdegree : Q.natDegree = m
-    · have hpos : PosComboRealRooted f g :=
-        PosComboRealRooted.of_add_right hfamily
-      exact (hpos.isRealRooted_left_of_sameDegree hfPos hgPos
+    rcases eq_or_ne Q.natDegree m with hdegree | hdegree
+    · exact (PosComboRealRooted.isRealRooted_left_of_sameDegree
+        (PosComboRealRooted.of_add_right hfamily) hfPos hgPos
         (by rw [hgdeg, hfdeg, hdegree])).2
-    · apply splits_of_add_C_mul_family_of_succDegree hfamily hfPos hgPos
-      rw [hgdeg, hfdeg]
-      lia
-  have hscaled := hfSplit.C_mul Q.leadingCoeff
-  simpa only [f, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hQlc,
-    C_1, one_mul] using hscaled
+    · exact splits_of_add_C_mul_family_of_succDegree hfamily hfPos hgPos
+        (by rw [hgdeg, hfdeg]; lia)
+  simpa only [f, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hQlc, C_1, one_mul] using
+    hfSplit.C_mul Q.leadingCoeff
 
 /-- Every exceptional signed-pencil member splits, including the zero member,
 the endpoint-value boundary, and the unique possible degree drop. -/
