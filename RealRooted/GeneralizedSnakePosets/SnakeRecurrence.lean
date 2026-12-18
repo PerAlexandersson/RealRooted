@@ -98,6 +98,19 @@ private theorem mem_image_shift_iff {m t : ℕ} {i j : ℕ} :
       (i, j) ∈ bandCells (m + t) ℓ ∧ t ≤ i ∧ t ≤ j := by
   rw [image_bandCells_shift, Finset.mem_filter]
 
+private theorem chainPolynomial_bandCells_split_R_union {s i t : ℕ} (B : Finset (ℕ × ℕ))
+    (hst : s ≤ t) :
+    chainPolynomial incRel (stairCells s i ∪ B.image fun p => (p.1 + t, p.2 + t)) =
+      truncatedStaircaseRookPolynomial s i * chainPolynomial incRel B := by
+  have h : ∀ a ∈ stairCells s i, ∀ b ∈ B.image fun p => (p.1 + t, p.2 + t), incRel a b := by
+    rintro ⟨a, b⟩ h q hq
+    obtain ⟨⟨c, d⟩, -, rfl⟩ := Finset.mem_image.mp hq
+    rw [mem_stairCells] at h
+    exact ⟨by lia, by lia⟩
+  rw [chainPolynomial_union_of_forall_rel (Finset.disjoint_left.2 fun _ hx hy =>
+    incRel_irrefl _ (h _ hx _ hy)) h, chainPolynomial_incRel_image_shift,
+    truncatedStaircaseRookPolynomial_eq_chainPolynomial]
+
 /-- **The band splitting, final letter `R`.** -/
 theorem chainPolynomial_bandCells_split_R {m : ℕ} (htail : ∀ g < s, ℓ g = .R)
     (hchange : ℓ s = .L) :
@@ -106,99 +119,34 @@ theorem chainPolynomial_bandCells_split_R {m : ℕ} (htail : ∀ g < s, ℓ g = 
           truncatedStaircaseRookPolynomial s s +
         X * chainPolynomial incRel (bandCells m fun g => ℓ (g + (s + 1))) * rookSum s := by
   classical
-  have hsn : s < m + 1 + s := by lia
-  set D := bandCells (m + 1 + s) ℓ with hD
-  set Q : Finset (ℕ × ℕ) := (Finset.range s).image fun i => (i, s) with hQdef
-  have hmemQ : ∀ {i j : ℕ}, (i, j) ∈ Q ↔ i < s ∧ j = s := by
-    intro i j
-    simp [hQdef, eq_comm]
-  have hQD : Q ⊆ D := by
+  have hsp {i j : ℕ} := mem_bandCells_split (i := i) (j := j) htail hchange
+    (by lia : s < m + 1 + s)
+  have hQ : ∀ {i j : ℕ}, (i, j) ∈ (Finset.range s).image (fun i => (i, s)) ↔ i < s ∧ j = s := by
+    simp [eq_comm]
+  have hQD : (Finset.range s).image (fun i => (i, s)) ⊆ bandCells (m + 1 + s) ℓ := by
     rintro ⟨i, j⟩ h
-    obtain ⟨hi, rfl⟩ := hmemQ.mp h
-    exact (mem_bandCells_split htail hchange hsn).mpr (Or.inl ⟨hi.le, le_rfl⟩)
-  have hanti : ∀ q ∈ Q, ∀ q' ∈ Q, ¬ incRel q q' := by
-    rintro ⟨a, b⟩ hq ⟨c, d⟩ hq' h
-    rw [(hmemQ.mp hq).2, (hmemQ.mp hq').2] at h
-    exact lt_irrefl _ h.2
-  rw [chainPolynomial_eq_sdiff_add_sum incRel_irrefl hQD hanti]
-  -- Chains avoiding the column `s`.
-  set U := (bandCells (m + 1) fun g => ℓ (g + s)).image (fun p => (p.1 + s, p.2 + s)) with hU
-  have hsdiff : D \ Q = stairCells s s ∪ U := by
-    ext ⟨i, j⟩
-    rw [Finset.mem_sdiff, Finset.mem_union, hmemQ, mem_stairCells, hU, mem_image_shift_iff]
-    constructor
-    · rintro ⟨h, hnq⟩
-      rcases (mem_bandCells_split htail hchange hsn).mp h with ⟨hij, hjs⟩ | ⟨hi, hj, -⟩
-      · by_cases hjs' : j < s
-        · exact Or.inl ⟨by lia, hjs', hij⟩
-        · exact Or.inr ⟨h, by lia, by lia⟩
-      · exact Or.inr ⟨h, hi, hj⟩
-    · rintro (⟨hi, hj, hij⟩ | ⟨h, hi, -⟩)
-      · exact ⟨(mem_bandCells_split htail hchange hsn).mpr (Or.inl ⟨hij, hj.le⟩),
-          fun h => by lia⟩
-      · exact ⟨h, fun h => by lia⟩
-  have hdisjU : Disjoint (stairCells s s) U := by
-    simp only [Finset.disjoint_left]
-    rintro ⟨i, j⟩ h h'
-    rw [mem_stairCells] at h
-    rw [hU, mem_image_shift_iff] at h'
-    lia
-  have hbelowU : ∀ a ∈ stairCells s s, ∀ b ∈ U, incRel a b := by
-    rintro ⟨i, j⟩ h ⟨i', j'⟩ h'
-    rw [hU, mem_image_shift_iff] at h'
-    rw [mem_stairCells] at h
-    exact ⟨by lia, by lia⟩
-  rw [hsdiff, chainPolynomial_union_of_forall_rel hdisjU hbelowU, hU,
-    chainPolynomial_incRel_image_shift, ← truncatedStaircaseRookPolynomial_eq_chainPolynomial]
-  -- Chains through a column cell `(i, s)`.
-  set V := (bandCells m fun g => ℓ (g + (s + 1))).image
-    (fun p => (p.1 + (s + 1), p.2 + (s + 1))) with hV
-  have hmemV : ∀ {a b : ℕ}, (a, b) ∈ V ↔ (a, b) ∈ D ∧ s + 1 ≤ a ∧ s + 1 ≤ b := by
-    intro a b
-    rw [hV, mem_image_shift_iff, show m + (s + 1) = m + 1 + s by lia]
-  have hcomp : ∀ i < s, comparableWith incRel D (i, s) = stairCells s i ∪ V := by
-    intro i hi
+    exact hsp.2 (.inl (by lia [hQ.1 h]))
+  rw [chainPolynomial_eq_sdiff_add_sum incRel_irrefl hQD (by simp [incRel]),
+    Finset.sum_image (fun a _ b _ h => (Prod.mk.inj h).1), auxiliaryG_eq_sum_range, Finset.mul_sum]
+  refine congrArg₂ (· + ·) ?_ (Finset.sum_congr rfl fun i hi => ?_)
+  · rw [← mul_comm, ← chainPolynomial_bandCells_split_R_union _ le_rfl]
+    congr 1
     ext ⟨a, b⟩
-    rw [mem_comparableWith, Finset.mem_union, mem_stairCells, hmemV]
+    have := hsp (i := a) (j := b)
+    rw [Finset.mem_sdiff, Finset.mem_union, hQ, mem_stairCells, mem_image_shift_iff]
+    grind
+  · have hi := Finset.mem_range.mp hi
+    rw [mul_assoc, mul_comm (chainPolynomial _ _), ← chainPolynomial_bandCells_split_R_union _
+      (Nat.le_succ s)]
+    congr 2
+    ext ⟨a, b⟩
+    have h2 : (a, b) ∈ bandCells (m + 1 + s) ℓ → a ≤ s → b ≤ s := fun h ha =>
+      not_lt.1 fun hb => by simpa [hchange] using (mem_bandCells.mp h).2.2.1 s ha hb
+    rw [mem_comparableWith, Finset.mem_union, mem_stairCells, mem_image_shift_iff,
+      show m + (s + 1) = m + 1 + s by lia]
     simp only [incRel]
-    constructor
-    · rintro ⟨h, ⟨ha, hb⟩ | ⟨ha, hb⟩⟩
-      · rcases (mem_bandCells_split htail hchange hsn).mp h with ⟨hab, -⟩ | ⟨hsa, -, -⟩
-        · exact Or.inl ⟨ha, hb, hab⟩
-        · lia
-      · refine Or.inr ⟨h, ?_, hb⟩
-        rcases (mem_bandCells_split htail hchange hsn).mp h with ⟨-, hbs⟩ | ⟨hsa, -, -⟩
-        · lia
-        · by_contra has
-          have := (mem_bandCells.mp h).2.2.1 s (by lia) hb
-          rw [hchange] at this
-          cases this
-    · rintro (⟨ha, hb, hab⟩ | ⟨h, ha, hb⟩)
-      · exact ⟨(mem_bandCells_split htail hchange hsn).mpr (Or.inl ⟨hab, hb.le⟩),
-          Or.inl ⟨ha, hb⟩⟩
-      · exact ⟨h, Or.inr ⟨by lia, by lia⟩⟩
-  have hterm : ∀ i < s, chainPolynomial incRel (comparableWith incRel D (i, s)) =
-      truncatedStaircaseRookPolynomial s i *
-        chainPolynomial incRel (bandCells m fun g => ℓ (g + (s + 1))) := by
-    intro i hi
-    have hdisj : Disjoint (stairCells s i) V := by
-      simp only [Finset.disjoint_left]
-      rintro ⟨a, b⟩ h h'
-      rw [mem_stairCells] at h
-      rw [hmemV] at h'
-      lia
-    have hbelow : ∀ p ∈ stairCells s i, ∀ q ∈ V, incRel p q := by
-      rintro ⟨a, b⟩ h ⟨a', b'⟩ h'
-      rw [hmemV] at h'
-      rw [mem_stairCells] at h
-      exact ⟨by lia, by lia⟩
-    rw [hcomp i hi, chainPolynomial_union_of_forall_rel hdisj hbelow, hV,
-      chainPolynomial_incRel_image_shift, ← truncatedStaircaseRookPolynomial_eq_chainPolynomial]
-  rw [hQdef, Finset.sum_image (fun a _ b _ h => (Prod.mk.inj h).1), auxiliaryG_eq_sum_range,
-    Finset.mul_sum]
-  refine congrArg₂ (· + ·) (mul_comm _ _) (Finset.sum_congr rfl fun i hi => ?_)
-  rw [hterm i (Finset.mem_range.mp hi)]
-  ring
+    have := hsp (i := a) (j := b)
+    grind
 
 /-- **The band splitting.** If the gaps below `s` all carry the letter `b`
 and gap `s` does not, the band polynomial splits as in Braun–Jal

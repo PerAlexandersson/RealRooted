@@ -878,97 +878,55 @@ private theorem level_succ (H : EulerianEdge a b u c w) (L : Level a b u c w n R
   obtain ⟨Z, hZ, hZU⟩ := L.step_last H hU0 hUR hUn
   obtain ⟨W', hW', hW'R, hW'R'⟩ := L.step_middle_last H
   obtain ⟨Y', hY', hW'Y'⟩ := L.step_next_last H hW' hW'R hW'R'
-  have hWex : ∀ k, ∃ W : ℕ → ℝ, k ≠ 0 → k ≤ n + 1 →
-      IsNegRoots (weightedTriangle a b u c w (n + 3 + 1) k) n W ∧
-        ∀ i < n, W i < R k i ∧ R k i < W (i + 1) := by
-    intro k
-    by_cases h : k ≠ 0 ∧ k ≤ n + 1
-    · obtain ⟨W, hW⟩ := L.step_middle H h.1 h.2
-      exact ⟨W, fun _ _ => hW⟩
-    · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
-  choose W hW using hWex
-  have hVneg : IsNegRoots (weightedTriangle a b u c w (n + 3 + 1) 1) n V :=
-    isNegRoots_of_between hV hUn.le
-  have hW1 : ∀ i < n + 1, W 1 i = V i := fun i hi =>
-    isNegRoots_unique H one_ne_zero (by lia) (hW 1 one_ne_zero (by lia)).1 hVneg hi
-  have hWsucc : ∀ k, k ≠ 0 → k ≤ n → ∀ i < n + 1, W k i < W (k + 1) i := by
-    intro k h1 h2 i hi
-    obtain ⟨Y, hY1, hY2⟩ := L.step_next H h1 (by lia) (hW k h1 (by lia)).1 (hW k h1 (by lia)).2
-    rw [isNegRoots_unique H (by lia) (by lia) (hW (k + 1) (by lia) (by lia)).1 hY1 hi]
-    exact hY2 i hi
-  have hWlast : ∀ i < n + 1, W (n + 1) i < W' i := by
-    intro i hi
-    obtain ⟨Y, hY1, hY2⟩ := L.step_next H (by lia) le_rfl (hW (n + 1) (by lia) le_rfl).1
-      (hW (n + 1) (by lia) le_rfl).2
-    rw [isNegRoots_unique H (k := n + 2) (by lia) le_rfl hW' hY1 hi]
-    exact hY2 i hi
-  have hZY : ∀ t < n + 2, Z t = Y' t := fun t ht => isNegRoots_unique_last H hZ hY' ht
-  have hUmono : ∀ ⦃i j⦄, i < j → j < n + 2 → U i < U j :=
-    ordered_of_succ fun i hi => (hUR i (by lia)).1.trans (hUR i (by lia)).2
+  choose! W hW using fun k (h1 : k ≠ 0) (h2 : k ≤ n + 1) => L.step_middle H h1 h2
+  let S : ℕ → ℕ → ℝ := fun k => if k ≤ n + 1 then W k else W'
+  have hS (k : ℕ) (h1 : k ≠ 0) (h2 : k ≤ n + 2) :
+      IsNegRoots (weightedTriangle a b u c w (n + 3 + 1) k) n (S k) := by
+    by_cases h : k ≤ n + 1
+    · simpa only [S, h, ↓reduceIte] using (hW k h1 h).1
+    · obtain rfl : k = n + 2 := by lia
+      simpa only [S, h, ↓reduceIte] using hW'
+  have hSsucc (k : ℕ) (h1 : k ≠ 0) (h2 : k ≤ n + 1) (i : ℕ) (hi : i < n + 1) :
+      S k i < S (k + 1) i := by
+    obtain ⟨Y, hY1, hY2⟩ := L.step_next H h1 h2 (hW k h1 h2).1 (hW k h1 h2).2
+    rw [isNegRoots_unique H (by lia) (by lia) (hS (k + 1) (by lia) (by lia)) hY1 hi]
+    simpa only [S, h2, ↓reduceIte] using hY2 i hi
   let R' : ℕ → ℕ → ℝ := fun k =>
-    if k = 0 then U else if k ≤ n + 1 then extendZero n (W k) else
-      if k = n + 2 then extendZero n W' else extendZero (n + 1) Z
-  have hR'0 : R' 0 = U := by simp [R']
-  have hR'mid : ∀ k, k ≠ 0 → k ≤ n + 1 → R' k = extendZero n (W k) := fun k h1 h2 => by
+    if k = 0 then U else if k ≤ n + 2 then extendZero n (S k) else extendZero (n + 1) Z
+  have hR' (k : ℕ) (h1 : k ≠ 0) (h2 : k ≤ n + 2) : R' k = extendZero n (S k) := by
     simp only [R', h1, h2, ↓reduceIte]
-  have hR'pen : R' (n + 2) = extendZero n W' := by
-    simp only [R', show n + 2 ≠ 0 by lia, show ¬ n + 2 ≤ n + 1 by lia, ↓reduceIte]
-  have hR'last : R' (n + 3) = extendZero (n + 1) Z := by
-    simp only [R', show n + 3 ≠ 0 by lia, show ¬ n + 3 ≤ n + 1 by lia,
-      show n + 3 ≠ n + 2 by lia, ↓reduceIte]
-  have hcases : ∀ k, k ≤ n + 2 → k = 0 ∨ (k ≠ 0 ∧ k ≤ n + 1) ∨ k = n + 2 := fun k hk => by
-    lia
-  refine ⟨U, hUR, R', ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩, hR'0⟩
-  · intro k hk i j hij hj
-    rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
-    · rw [hR'0]
-      exact hUmono hij hj
-    · rw [hR'mid k h1 h2]
-      exact extendZero_ordered (hW k h1 h2).1.mono (hW k h1 h2).1.last_neg hij hj
-    · rw [hR'pen]
-      exact extendZero_ordered hW'.mono hW'.last_neg hij hj
-  · rwa [hR'0]
-  · intro k hk0 hk
-    rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
-    · exact absurd rfl hk0
-    · rw [hR'mid k h1 h2]
-      exact extendZero_succ n _
-    · rw [hR'pen]
-      exact extendZero_succ n _
-  · intro i hi
-    rw [hR'0, hR'mid 1 one_ne_zero (by lia), extendZero_of_le _ (by lia), hW1 i hi]
+  have hR'l : R' (n + 3) = extendZero (n + 1) Z := by
+    simp only [R', show n + 3 ≠ 0 by lia, show ¬ n + 3 ≤ n + 2 by lia, ↓reduceIte]
+  refine ⟨U, hUR, R', ⟨⟨fun k hk i j hij hj => ?_, hUn, fun k h1 h2 => ?_,
+    fun i hi => ?_, fun k h1 h2 i hi => ?_⟩, ?_, fun k hk i hi => ?_, ?_, ?_, fun i hi => ?_,
+    fun i hi => ?_⟩, rfl⟩
+  · rcases eq_or_ne k 0 with rfl | h1
+    · exact ordered_of_succ (fun i hi => (hUR i (by lia)).1.trans (hUR i (by lia)).2) hij hj
+    · rw [hR' k h1 hk]
+      exact extendZero_ordered (hS k h1 hk).mono (hS k h1 hk).last_neg hij hj
+  · rw [hR' k h1 h2]
+    exact extendZero_succ n _
+  · rw [hR' 1 one_ne_zero (by lia), extendZero_of_le _ (by lia), isNegRoots_unique H
+      one_ne_zero (by lia) (hS 1 one_ne_zero (by lia)) (isNegRoots_of_between hV hUn.le) hi]
     exact (hV i hi).1
-  · intro k hk0 hk i hi
-    rw [hR'mid k hk0 hk, extendZero_of_le _ (by lia)]
-    rcases lt_or_eq_of_le hk with hk' | rfl
-    · rw [hR'mid (k + 1) (by lia) (by lia), extendZero_of_le _ (by lia)]
-      exact hWsucc k hk0 (by lia) i hi
-    · rw [hR'pen, extendZero_of_le _ (by lia)]
-      exact hWlast i hi
-  · intro i j hij hj
-    rw [hR'last]
-    exact extendZero_ordered hZ.mono hZ.last_neg hij hj
-  · intro k hk i hi
-    rcases hcases k hk with rfl | ⟨h1, h2⟩ | rfl
-    · rw [hR'0]
-      exact hU0 i hi
-    · rw [hR'mid k h1 h2]
-      exact extendZero_isRoot (hW k h1 h2).1.root (coeff_zero_weightedTriangle_of_ne_zero h1) i
-        hi
-    · rw [hR'pen]
-      exact extendZero_isRoot hW'.root (coeff_zero_weightedTriangle_of_ne_zero (by lia)) i hi
-  · intro i hi
-    rw [hR'last]
-    exact extendZero_isRoot hZ.root (coeff_zero_weightedTriangle_of_ne_zero (by lia)) i hi
-  · rw [hR'last]
+  · rw [hR' k h1 (by lia), hR' (k + 1) (by lia) (by lia), extendZero_of_le _ (by lia),
+      extendZero_of_le _ (by lia)]
+    exact hSsucc k h1 h2 i hi
+  · rw [hR'l]
+    exact extendZero_ordered hZ.mono hZ.last_neg
+  · rcases eq_or_ne k 0 with rfl | h1
+    · exact hU0 i hi
+    · rw [hR' k h1 hk]
+      exact extendZero_isRoot (hS k h1 hk).root (coeff_zero_weightedTriangle_of_ne_zero h1) i hi
+  · rw [hR'l]
+    exact extendZero_isRoot hZ.root (coeff_zero_weightedTriangle_of_ne_zero (by lia))
+  · rw [hR'l]
     exact extendZero_succ (n + 1) _
-  · intro i hi
-    rw [hR'last, hR'0, extendZero_of_le _ hi]
+  · rw [hR'l, extendZero_of_le _ hi]
     exact hZU i hi
-  · intro i hi
-    rw [hR'pen, hR'last, extendZero_of_le _ (by lia), extendZero_of_le _ (by lia),
-      hZY (i + 1) (by lia)]
-    exact hW'Y' i (by lia)
+  · rw [hR' (n + 2) (by lia) le_rfl, hR'l, extendZero_of_le _ (by lia),
+      extendZero_of_le _ (by lia), isNegRoots_unique_last H hZ hY' (by lia)]
+    simpa only [S, show ¬ n + 2 ≤ n + 1 by lia, ↓reduceIte] using hW'Y' i (by lia)
 
 end Level
 
