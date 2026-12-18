@@ -281,7 +281,7 @@ private lemma exists_kernel_vec {n : ℕ} (S : Matrix (Fin (n + 1)) (Fin (n + 1)
   refine ⟨(v (Fin.last n))⁻¹ • v, by rw [Matrix.mulVec_smul, hv, smul_zero], ?_⟩
   rw [← hil, Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hi]
 
-private lemma matrix_main {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+private theorem matrix_main {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (hA : A.IsUpperTriangular)
     (hgap : ∀ i : Fin n, A i.castSucc i.castSucc < A (Fin.last n) (Fin.last n)) :
     ∃ η : Fin (n + 1) → ℝ,
@@ -291,97 +291,56 @@ private lemma matrix_main {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
           (NormedSpace.exp (t • A) *ᵥ ξ)) atTop (𝓝 η) := by
   set a := A (Fin.last n) (Fin.last n) with hadef
   set S := A - a • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) with hSdef
-  have hSe : ∀ i j, S i j = A i j - if i = j then a else 0 := by
-    intro i j; simp [hSdef, Matrix.one_apply]
+  have hSe : ∀ i j, S i j = A i j - if i = j then a else 0 := fun i j => by
+    simp [hSdef, Matrix.one_apply]
   have hSU : S.IsUpperTriangular := fun i j h => by
-    change j < i at h
-    rw [hSe, hA h]
-    simp [h.ne']
+    simp [hSe, hA h, (show j < i from h).ne']
   have hSl : S (Fin.last n) (Fin.last n) = 0 := by simp [hSe, hadef]
-  have hSd : ∀ i : Fin n, S i.castSucc i.castSucc ≠ 0 := fun i => by
+  obtain ⟨η, hη, hηl⟩ := exists_kernel_vec S hSU hSl fun i => by
     simpa [hSe] using sub_ne_zero.2 (hgap i).ne
-  obtain ⟨η, hη, hηl⟩ := exists_kernel_vec S hSU hSl hSd
-  have hrow : ∀ j, S (Fin.last n) j = 0 := by
-    intro j
-    rcases (Fin.le_last j).lt_or_eq with h | h
-    · exact hSU h
-    · simpa [h] using hSl
-  refine ⟨η, ?_, hηl, ?_⟩
-  · have : A = S + a • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) := by simp [hSdef]
-    rw [this, Matrix.add_mulVec, hη, Matrix.smul_mulVec, Matrix.one_mulVec, zero_add]
-  intro ξ hξ
-  have hexp : ∀ t : ℝ, Real.exp (-t * a) • NormedSpace.exp (t • A) =
-      NormedSpace.exp (t • S) := by
-    intro t
-    have h1 : t • A =
-        t • S + algebraMap ℝ (Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (t * a) := by
-      rw [Algebra.algebraMap_eq_smul_one, hSdef, smul_sub, smul_smul, sub_add_cancel]
-    rw [h1, Matrix.exp_add_of_commute _ _ (Algebra.commute_algebraMap_right (t * a) (t • S))]
-    have hscalar :
-        NormedSpace.exp
-            (algebraMap ℝ (Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (t * a)) =
-          algebraMap ℝ (Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
-            (Real.exp (t * a)) := by
-      calc
-        _ = algebraMap ℝ (Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
-            (NormedSpace.exp (t * a)) :=
-          (NormedSpace.algebraMap_exp_comm (𝕂 := ℝ)
-            (𝔸 := Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (t * a)).symm
-        _ = _ := by rw [Real.exp_eq_exp_ℝ]
-    rw [hscalar, ← Algebra.commutes, ← Algebra.smul_def, smul_smul,
-      ← Real.exp_add]
-    ring_nf
-    rw [Real.exp_zero, one_smul]
-  set P : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
-    Matrix.of fun i j => if j = Fin.last n then η i else 0 with hPdef
+  refine ⟨η, ?_, hηl, fun ξ hξ => ?_⟩
+  · rw [show A = S + a • 1 by simp [hSdef], Matrix.add_mulVec, hη, Matrix.smul_mulVec,
+      Matrix.one_mulVec, zero_add]
+  have hscalar : ∀ t : ℝ, NormedSpace.exp
+      (algebraMap ℝ (Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (t * a)) =
+      algebraMap ℝ _ (Real.exp (t * a)) := fun t => by
+    rw [Real.exp_eq_exp_ℝ]; exact (NormedSpace.algebraMap_exp_comm _).symm
+  set P := Matrix.vecMulVec η (Pi.single (Fin.last n) 1) with hPdef
   set N := S - P with hNdef
-  have hSP : S * P = 0 := by
-    ext i j
-    by_cases hj : j = Fin.last n
-    · simpa [Matrix.mul_apply, hPdef, hj, Matrix.mulVec, dotProduct] using congrFun hη i
-    · simp [Matrix.mul_apply, hPdef, hj]
-  have hPS : P * S = 0 := by
-    ext i j
-    simp [Matrix.mul_apply, hPdef, hrow]
-  have hPP : P * P = P := by
-    ext i j
-    by_cases hj : j = Fin.last n <;> simp [Matrix.mul_apply, hPdef, hj, hηl]
+  have hrow : S (Fin.last n) = 0 := funext fun j => by
+    rcases (Fin.le_last j).lt_or_eq with h | rfl
+    exacts [hSU h, hSl]
   have hcomm : Commute N P := by
-    change N * P = P * N
-    rw [hNdef, sub_mul, mul_sub, hSP, hPS, hPP]
-  have hNU : N.IsUpperTriangular := fun i j h => by
-    change j < i at h
-    have hj : j ≠ Fin.last n := fun hj => by
-      rw [hj] at h; exact absurd (Fin.le_last i) (not_le.2 h)
-    simp [hNdef, hPdef, hj, hSU h]
-  have hNd : ∀ i, N i i < 0 := by
-    intro i
-    by_cases hi : i = Fin.last n
-    · subst hi; simp [hNdef, hPdef, hSl, hηl]
-    · obtain ⟨i', rfl⟩ := Fin.exists_castSucc_eq.2 hi
-      simpa [hNdef, hPdef, hSe, hi] using sub_neg.mpr (hgap i')
-  have hlimN := tendsto_exp_of_upperTriangular N hNU hNd
+    have hPS : P * S = 0 := by
+      rw [Matrix.vecMulVec_mul, Matrix.single_vecMul, Matrix.row_apply', hrow, smul_zero,
+        Matrix.vecMulVec_zero]
+    rw [Commute, SemiconjBy, hNdef, sub_mul, mul_sub, hPS, Matrix.mul_vecMulVec, hη]
+    simp
+  have hlimN := tendsto_exp_of_upperTriangular N (fun i j h => by
+    simp [hNdef, hPdef, Matrix.vecMulVec_apply, hSU h,
+      show j ≠ Fin.last n from (h.trans_le (Fin.le_last i)).ne]) fun i => by
+    refine Fin.lastCases ?_ (fun i' => ?_) i
+    · simp [hNdef, hPdef, Matrix.vecMulVec_apply, hSl, hηl]
+    · simpa [hNdef, hPdef, Matrix.vecMulVec_apply, hSe] using sub_neg.mpr (hgap i')
   set v := ξ - η with hvdef
-  have hPv : P *ᵥ v = 0 := by
-    funext i
-    simp [Matrix.mulVec, dotProduct, hPdef, hvdef, hξ, hηl]
   have hfun : ∀ t : ℝ, Real.exp (-t * a) • (NormedSpace.exp (t • A) *ᵥ ξ) =
       η + NormedSpace.exp (t • N) *ᵥ v := by
     intro t
-    rw [← Matrix.smul_mulVec, hexp]
-    have hξv : ξ = η + v := by rw [hvdef]; abel
-    have hS' : t • S = t • N + t • P := by rw [← smul_add, hNdef, sub_add_cancel]
-    rw [hξv, Matrix.mulVec_add, exp_mulVec_of_mulVec_eq_zero (t • S) η (by
-      rw [Matrix.smul_mulVec, hη, smul_zero]), hS',
+    rw [show t • A = t • S + algebraMap ℝ _ (t * a) by
+        rw [Algebra.algebraMap_eq_smul_one, hSdef, smul_sub, smul_smul, sub_add_cancel],
+      Matrix.exp_add_of_commute _ _ (Algebra.commute_algebraMap_right _ _), hscalar,
+      ← Algebra.commutes, ← Algebra.smul_def, ← Matrix.smul_mulVec, smul_smul, ← Real.exp_add,
+      neg_mul, neg_add_cancel, Real.exp_zero, one_smul, show ξ = η + v by rw [hvdef]; abel,
+      Matrix.mulVec_add, exp_mulVec_of_mulVec_eq_zero _ η (by
+        rw [Matrix.smul_mulVec, hη, smul_zero]),
+      show t • S = t • N + t • P by rw [← smul_add, hNdef, sub_add_cancel],
       Matrix.exp_add_of_commute _ _ ((hcomm.smul_left t).smul_right t),
       ← Matrix.mulVec_mulVec, exp_mulVec_of_mulVec_eq_zero (t • P) v (by
-      rw [Matrix.smul_mulVec, hPv, smul_zero])]
-  have hlimv : Tendsto (fun t : ℝ => NormedSpace.exp (t • N) *ᵥ v) atTop (𝓝 0) := by
-    have := ((continuous_id.matrix_mulVec (continuous_const (y := v))).tendsto
-      (0 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)).comp hlimN
-    simpa [Function.comp_def] using this
-  simpa only [add_zero] using
-    ((tendsto_const_nhds (x := η)).add hlimv).congr fun t => (hfun t).symm
+        rw [Matrix.smul_mulVec, Matrix.vecMulVec_mulVec, single_dotProduct]
+        simp [hvdef, hξ, hηl])]
+  simp only [hfun]
+  simpa using tendsto_const_nhds.add (((continuous_id.matrix_mulVec
+    (continuous_const (y := v))).tendsto _).comp hlimN)
 
 private lemma repr_exp_smul {n : ℕ} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
