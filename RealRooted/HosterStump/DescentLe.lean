@@ -141,7 +141,7 @@ private lemma desLeCount_succ_reflectSet_of_not_mem {n k : ℕ} {T : Finset ℕ}
   rw [hI, Finset.sum_filter]
   exact Finset.sum_congr rfl fun j _ => by simp only [h0, imp_false]
 
-private lemma desLeCount_reflectSet_aux (n : ℕ) : ∀ (k : ℕ) (T : Finset ℕ),
+private theorem desLeCount_reflectSet_aux (n : ℕ) : ∀ (k : ℕ) (T : Finset ℕ),
     T ⊆ Finset.range n → k ≤ n → desLeCount n k (reflectSet n T) =
       if h : T.Nonempty then Nat.choose (n - k) (n - T.max' h - 1) *
         gapMultinomial (T.max' h + 1) (T.erase (T.max' h))
@@ -149,82 +149,50 @@ private lemma desLeCount_reflectSet_aux (n : ℕ) : ∀ (k : ℕ) (T : Finset �
   induction n with
   | zero =>
     intro k T hT hk
-    have hT0 : T = ∅ := Finset.subset_empty.mp (by simpa using hT)
-    subst hT0
-    have hk0 : k = 0 := by lia
-    subst hk0
+    obtain rfl : T = ∅ := Finset.subset_empty.mp (by simpa using hT)
+    obtain rfl : k = 0 := by lia
     simp only [reflectSet, Finset.image_empty, Finset.not_nonempty_empty, dite_false, ↓reduceIte]
     decide
   | succ n ih =>
     intro k T hT hk
-    have hT' : T.erase n ⊆ Finset.range n := fun x hx => by
-      have h1 := hT (Finset.mem_erase.mp hx).2
-      have h2 := (Finset.mem_erase.mp hx).1
-      simp only [Finset.mem_range] at h1 ⊢
-      lia
+    have hT' : T.erase n ⊆ Finset.range n := by
+      intro x hx
+      obtain ⟨hne, hx⟩ := Finset.mem_erase.mp hx
+      exact Finset.mem_range.mpr (lt_of_le_of_ne (Nat.le_of_lt_succ
+        (Finset.mem_range.mp (hT hx))) hne)
+    have hs (l : ℕ) :
+        ∑ j ∈ Finset.Ico l (n + 1), desLeCount n j (reflectSet n (T.erase n)) =
+          if h : (T.erase n).Nonempty then
+            (n + 1 - l).choose (n - (T.erase n).max' h - 1 + 1) *
+              gapMultinomial ((T.erase n).max' h + 1)
+                ((T.erase n).erase ((T.erase n).max' h))
+          else if l = 0 then 1 else 0 := by
+      rw [Finset.sum_congr (rfl : Finset.Ico l (n + 1) = _) (fun j hj =>
+        ih j (T.erase n) hT' (Nat.le_of_lt_succ (Finset.mem_Ico.mp hj).2))]
+      by_cases h : (T.erase n).Nonempty
+      · simp only [h, ↓reduceDIte, ← Finset.sum_mul, sum_Ico_choose_sub]
+      · simp [h, Finset.sum_ite_eq']
     by_cases hn : n ∈ T
-    · rw [desLeCount_succ_reflectSet_of_mem hT hk hn]
-      have hne : T.Nonempty := ⟨n, hn⟩
+    · have hne : T.Nonempty := ⟨n, hn⟩
       have hm : T.max' hne = n := le_antisymm
-        (Finset.max'_le T hne n fun y hy => Nat.lt_succ_iff.mp (Finset.mem_range.mp (hT hy)))
+        (Finset.max'_le T hne n fun y hy => Nat.le_of_lt_succ (Finset.mem_range.mp (hT hy)))
         (Finset.le_max' _ _ hn)
-      simp only [hne, ↓reduceDIte, hm]
-      by_cases hne' : (T.erase n).Nonempty
-      · have hlt : (T.erase n).max' hne' < n := by
-          have h1 := Finset.mem_erase.mp (Finset.max'_mem _ hne')
-          have h2 := Finset.mem_range.mp (hT h1.2)
-          lia
-        rw [gapMultinomial_of_nonempty _ hne']
-        have hs : ∑ j ∈ Finset.range (n + 1), desLeCount n j (reflectSet n (T.erase n)) =
-            ∑ j ∈ Finset.range (n + 1), (n - j).choose (n - (T.erase n).max' hne' - 1) *
-              gapMultinomial ((T.erase n).max' hne' + 1)
-                ((T.erase n).erase ((T.erase n).max' hne')) := by
-          refine Finset.sum_congr rfl fun j hj => ?_
-          rw [ih j (T.erase n) hT' (by have := Finset.mem_range.mp hj; lia)]
-          simp only [hne', ↓reduceDIte]
-        rw [hs, ← Finset.sum_mul, Finset.range_eq_Ico, sum_Ico_choose_sub, Nat.sub_zero,
-          ← mul_assoc]
-        have e1 : n + 1 - n - 1 = 0 := by lia
-        have e2 : (n + 1).choose (n - (T.erase n).max' hne' - 1 + 1) =
-            (n + 1).choose ((T.erase n).max' hne' + 1) := by
-          rw [Nat.choose_symm_of_eq_add]
-          lia
-        rw [e1, e2, Nat.choose_zero_right, one_mul]
-      · rw [Finset.not_nonempty_iff_eq_empty.mp hne', gapMultinomial_empty]
-        have hs : ∑ j ∈ Finset.range (n + 1), desLeCount n j (reflectSet n ∅) =
-            ∑ j ∈ Finset.range (n + 1), if j = 0 then 1 else 0 := by
-          refine Finset.sum_congr rfl fun j hj => ?_
-          rw [ih j ∅ (Finset.empty_subset _) (by have := Finset.mem_range.mp hj; lia)]
-          simp only [Finset.not_nonempty_empty, ↓reduceDIte]
-        have e1 : n + 1 - n - 1 = 0 := by lia
-        rw [hs, Finset.sum_ite_eq', e1, Nat.choose_zero_right]
-        simp only [Finset.mem_range, Nat.zero_lt_succ, ↓reduceIte, mul_one]
-    · rw [desLeCount_succ_reflectSet_of_not_mem hT hk hn, Finset.erase_eq_of_notMem hn]
-      have hTn : T ⊆ Finset.range n := fun x hx => by
-        have h1 := Finset.mem_range.mp (hT hx)
-        have h2 : x ≠ n := fun h => hn (h ▸ hx)
-        exact Finset.mem_range.mpr (by lia)
-      by_cases hne : T.Nonempty
-      · have hlt : T.max' hne < n := Finset.mem_range.mp (hTn (Finset.max'_mem _ hne))
-        have hs : ∑ j ∈ Finset.Ico k (n + 1), desLeCount n j (reflectSet n T) =
-            ∑ j ∈ Finset.Ico k (n + 1), (n - j).choose (n - T.max' hne - 1) *
-              gapMultinomial (T.max' hne + 1) (T.erase (T.max' hne)) := by
-          refine Finset.sum_congr rfl fun j hj => ?_
-          rw [ih j T hTn (by have := Finset.mem_Ico.mp hj; lia)]
-          simp only [hne, ↓reduceDIte]
-        rw [hs, ← Finset.sum_mul, sum_Ico_choose_sub]
-        simp only [hne, ↓reduceDIte]
-        have e1 : n - T.max' hne - 1 + 1 = n + 1 - T.max' hne - 1 := by lia
-        rw [e1]
-      · rw [Finset.not_nonempty_iff_eq_empty.mp hne]
-        have hs : ∑ j ∈ Finset.Ico k (n + 1), desLeCount n j (reflectSet n ∅) =
-            ∑ j ∈ Finset.Ico k (n + 1), if j = 0 then 1 else 0 := by
-          refine Finset.sum_congr rfl fun j hj => ?_
-          rw [ih j ∅ (Finset.empty_subset _) (by have := Finset.mem_Ico.mp hj; lia)]
-          simp only [Finset.not_nonempty_empty, ↓reduceDIte]
-        rw [hs, Finset.sum_ite_eq']
-        simp only [Finset.mem_Ico, Finset.not_nonempty_empty, ↓reduceDIte]
-        by_cases hk0 : k = 0 <;> simp [hk0]
+      rw [desLeCount_succ_reflectSet_of_mem hT hk hn, Finset.range_eq_Ico, hs, dite_eq_left hne, hm,
+        show n + 1 - n - 1 = 0 by lia, Nat.choose_zero_right, one_mul]
+      by_cases h : (T.erase n).Nonempty
+      · have := Finset.mem_range.mp (hT' (Finset.max'_mem _ h))
+        rw [dite_eq_left h, Nat.sub_zero, gapMultinomial_of_nonempty _ h]
+        congr 1
+        exact Nat.choose_symm_of_eq_add (by lia)
+      · rw [dite_eq_right h, Finset.not_nonempty_iff_eq_empty.mp h, gapMultinomial_empty]
+        rfl
+    · rw [desLeCount_succ_reflectSet_of_not_mem hT hk hn, hs]
+      rw [Finset.erase_eq_of_notMem hn] at hT' ⊢
+      split
+      · rename_i h
+        have := Finset.mem_range.mp (hT' (Finset.max'_mem _ h))
+        rw [show n - T.max' h - 1 + 1 = n + 1 - T.max' h - 1 by lia]
+      · rfl
 
 
 /-- Only the identity permutation has no descents. -/

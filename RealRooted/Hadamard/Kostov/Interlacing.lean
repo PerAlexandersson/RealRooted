@@ -319,80 +319,46 @@ lemma alt_of_prod {k : ℕ} (z : Fin k → ℝ) (hz : StrictMono z)
   have he_z : ∀ l : Fin k, e (l + 1) = z l := by intro l; simp [he, l.2]
   have he_inc : ∀ i < k + 1, e i < e (i + 1) := by
     intro i hi
-    rcases Nat.eq_zero_or_pos i with rfl | hpos
-    · rw [he0]
+    cases i with
+    | zero =>
       by_cases hk : 0 < k
-      · have := he_z ⟨0, hk⟩
-        simp only [zero_add] at this
-        rw [this]; exact (hz01 _).1
-      · have : k = 0 := by lia
-        subst this; rw [hek]; norm_num
-    · by_cases hik : i < k
-      · have h1 := he_z ⟨i - 1, by lia⟩
-        have h2 := he_z ⟨i, hik⟩
-        simp only [show i - 1 + 1 = i by lia] at h1
-        rw [h1, h2]; exact hz (Fin.mk_lt_mk.mpr (by lia))
-      · have : i = k := by lia
-        subst this
-        have h1 := he_z ⟨i - 1, by lia⟩
-        simp only [show i - 1 + 1 = i by lia] at h1
-        rw [h1, hek]; exact (hz01 _).2
+      · simpa [he, hk] using (hz01 ⟨0, hk⟩).1
+      · simp [he, hk]
+    | succ i =>
+      have hik : i < k := by lia
+      change e (i + 1) < e (i + 1 + 1)
+      rw [he_z ⟨i, hik⟩]
+      by_cases h : i + 1 < k
+      · rw [he_z ⟨i + 1, h⟩]
+        exact hz (Fin.mk_lt_mk.mpr (by lia))
+      · simpa [he, h] using (hz01 ⟨i, hik⟩).2
   have he_mono := chain_le he_inc
-  set q : ℕ → ℝ := fun i => (e i + e (i + 1)) / 2 with hq
-  have hq1 : ∀ i ≤ k, e i < q i := fun i hi => by
-    have := he_inc i (by lia); simp only [hq]; linarith
-  have hq2 : ∀ i ≤ k, q i < e (i + 1) := fun i hi => by
-    have := he_inc i (by lia); simp only [hq]; linarith
-  have hq0 : ∀ i ≤ k, 0 < q i := fun i hi => by
-    have := he_mono 0 i (Nat.zero_le _) (by lia); have := hq1 i hi; linarith
-  have hqlt : ∀ i ≤ k, q i < 1 := fun i hi => by
-    have := he_mono (i + 1) (k + 1) (by lia) le_rfl; have := hq2 i hi; linarith
-  have heval : ∀ y : ℝ, (X * (X - C 1) * ∏ i, (X - C (z i))).eval y =
-      y * (y - 1) * ∏ i, (y - z i) := by
-    intro y; simp [eval_prod]
-  refine ⟨q, hq0 0 (Nat.zero_le _), hqlt k le_rfl, fun i hi => ?_, fun i hi => ?_⟩
-  · have := hq2 i hi.le; have := hq1 (i + 1) hi; linarith
-  rw [heval, heval]
-  have hfac : ∀ l : Fin k, l ≠ ⟨i, hi⟩ → 0 < (q i - z l) * (q (i + 1) - z l) := by
-    intro l hl
-    have hl' : l.1 ≠ i := fun h => hl (Fin.ext h)
-    rcases lt_or_gt_of_ne hl' with h | h
-    · have a1 := he_mono (l + 1) i (by lia) (by lia)
-      rw [he_z] at a1
-      have a2 := hq1 i hi.le
-      have a3 := hq1 (i + 1) hi
-      have a4 := he_mono i (i + 1) (by lia) (by lia)
-      apply mul_pos <;> linarith
-    · have a1 := he_mono (i + 2) (l + 1) (by lia) (by lia)
-      rw [he_z] at a1
-      have a2 := hq2 (i + 1) hi
-      have a3 := hq2 i hi.le
-      have a4 := he_mono (i + 1) (i + 2) (by lia) (by lia)
-      apply mul_pos_of_neg_of_neg <;> linarith
-  have hmid : (q i - z ⟨i, hi⟩) * (q (i + 1) - z ⟨i, hi⟩) < 0 := by
-    have a1 := he_z ⟨i, hi⟩
-    simp only at a1
-    have a2 := hq2 i hi.le
-    have a3 := hq1 (i + 1) hi
-    rw [a1] at a2 a3
-    exact mul_neg_of_neg_of_pos (by linarith) (by linarith)
-  have hprod : ∏ l, ((q i - z l) * (q (i + 1) - z l)) < 0 := by
-    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ ⟨i, hi⟩)]
-    refine mul_neg_of_neg_of_pos hmid (Finset.prod_pos fun l hl => hfac l ?_)
-    exact (Finset.mem_erase.mp hl).1
-  have hpre : 0 < q i * (q i - 1) * (q (i + 1) * (q (i + 1) - 1)) := by
-    have b1 := hq0 i hi.le
-    have b2 := hqlt i hi.le
-    have b3 := hq0 (i + 1) hi
-    have b4 := hqlt (i + 1) hi
-    have c1 : q i * (q i - 1) < 0 := mul_neg_of_pos_of_neg b1 (by linarith)
-    have c2 : q (i + 1) * (q (i + 1) - 1) < 0 := mul_neg_of_pos_of_neg b3 (by linarith)
-    exact mul_pos_of_neg_of_neg c1 c2
-  calc (q i * (q i - 1) * ∏ l, (q i - z l)) *
-        (q (i + 1) * (q (i + 1) - 1) * ∏ l, (q (i + 1) - z l))
-      = (q i * (q i - 1) * (q (i + 1) * (q (i + 1) - 1))) *
-        ∏ l, ((q i - z l) * (q (i + 1) - z l)) := by rw [Finset.prod_mul_distrib]; ring
-    _ < 0 := mul_neg_of_pos_of_neg hpre hprod
+  let q : ℕ → ℝ := fun i => (e i + e (i + 1)) / 2
+  have hq1 (i) (hi : i ≤ k) : e i < q i := left_lt_add_div_two.mpr (he_inc i (by lia))
+  have hq2 (i) (hi : i ≤ k) : q i < e (i + 1) := add_div_two_lt_right.mpr (he_inc i (by lia))
+  have hq0 (i) (hi : i ≤ k) : 0 < q i :=
+    he0 ▸ (he_mono 0 i (Nat.zero_le _) (by lia)).trans_lt (hq1 i hi)
+  have hqlt (i) (hi : i ≤ k) : q i < 1 :=
+    (hq2 i hi).trans_le ((he_mono (i + 1) (k + 1) (by lia) le_rfl).trans_eq hek)
+  have hinc (i) (hi : i < k) := (hq2 i hi.le).trans (hq1 (i + 1) hi)
+  have hneg (i) (hi : i ≤ k) : q i * (q i - 1) < 0 :=
+    mul_neg_of_pos_of_neg (hq0 i hi) (sub_neg.mpr (hqlt i hi))
+  refine ⟨q, hq0 0 (Nat.zero_le _), hqlt k le_rfl, hinc, fun i hi => ?_⟩
+  simp only [eval_mul, eval_X, eval_sub, eval_C, eval_prod]
+  rw [mul_mul_mul_comm, ← Finset.prod_mul_distrib,
+    ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ ⟨i, hi⟩)]
+  refine mul_neg_of_pos_of_neg (mul_pos_of_neg_of_neg (hneg i hi.le) (hneg _ hi))
+    (mul_neg_of_neg_of_pos ?_ (Finset.prod_pos ?_))
+  · rw [← he_z]
+    exact mul_neg_of_neg_of_pos (sub_neg.mpr (hq2 i hi.le)) (sub_pos.mpr (hq1 _ hi))
+  intro l hl
+  have hne : l.val ≠ i := fun h => (Finset.mem_erase.mp hl).1 (Fin.ext h)
+  rw [← he_z]
+  rcases lt_or_gt_of_ne hne with h | h
+  · have hleft := (he_mono (l + 1) i h (by lia)).trans_lt (hq1 i hi.le)
+    exact mul_pos (sub_pos.mpr hleft) (sub_pos.mpr (hleft.trans (hinc i hi)))
+  · have hright := (hq2 (i + 1) hi).trans_le (he_mono (i + 2) (l + 1) (by lia) (by lia))
+    exact mul_pos_of_neg_of_neg (sub_neg.mpr ((hinc i hi).trans hright)) (sub_neg.mpr hright)
 
 lemma alt_zero (F : ℝ[X]) : Alt F 0 :=
   ⟨fun _ => 1 / 2, by norm_num, by norm_num, fun i hi => absurd hi (Nat.not_lt_zero _),

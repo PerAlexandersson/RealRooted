@@ -296,89 +296,38 @@ private lemma signVariations_sin_add_mul_le_succ_of_tail_between_nat_mul_pi
   rwa [Nat.add_sub_of_le hcut] at happend
 
 /-- Positive-step phased form of the sampled-sine sign-variation bound. -/
-private lemma signVariations_sin_add_mul_lt_of_last_le_nat_mul_pi_of_theta_pos
+private theorem signVariations_sin_add_mul_lt_of_last_le_nat_mul_pi_of_theta_pos
     {N order : ℕ} {phase θ : ℝ} (horder : 0 < order)
     (hphase0 : 0 < phase) (hθpos : 0 < θ)
     (hlast : phase + (N : ℝ) * θ ≤ (order : ℝ) * Real.pi) :
     Fin.signVariations
         (fun j : Fin (N + 1) => Real.sin (phase + (j : ℕ) * θ)) <
       order := by
-  induction order generalizing N phase θ with
-  | zero => exact (Nat.not_lt_zero _ horder).elim
-  | succ order ih =>
-      cases order with
-      | zero =>
-          have hzero :=
-            signVariations_sin_add_mul_eq_zero_of_between_nat_mul_pi
-              (N := N) (k := 0) hθpos.le (by simpa using hphase0.le)
-                (by simpa using hlast)
-          rw [hzero]
-          norm_num
-      | succ prev =>
-          let k : ℕ := prev + 1
-          have hk_pos : 0 < k := by positivity
-          have hlast_succ :
-              phase + (N : ℝ) * θ ≤ ((k + 1 : ℕ) : ℝ) * Real.pi := by
-            simpa [k, Nat.cast_add, Nat.cast_one] using hlast
-          by_cases hphase_before : phase < (k : ℝ) * Real.pi
-          · let q : ℕ := ⌊(((k : ℝ) * Real.pi - phase) / θ)⌋₊
-            have hnum_nonneg : 0 ≤ (k : ℝ) * Real.pi - phase :=
-              sub_nonneg.mpr hphase_before.le
-            have hquot_nonneg : 0 ≤ (((k : ℝ) * Real.pi - phase) / θ) :=
-              div_nonneg hnum_nonneg hθpos.le
-            have hq_le : (q : ℝ) ≤ (((k : ℝ) * Real.pi - phase) / θ) :=
-              Nat.floor_le hquot_nonneg
-            have hinit_last : phase + (q : ℝ) * θ ≤ (k : ℝ) * Real.pi := by
-              have hq_mul_le : (q : ℝ) * θ ≤ (k : ℝ) * Real.pi - phase := by
-                have hmul := mul_le_mul_of_nonneg_right hq_le hθpos.le
-                simpa [div_mul_cancel₀ _ hθpos.ne'] using hmul
-              linarith
-            by_cases hcut : q + 1 ≤ N + 1
-            · have hinit_lt := ih (N := q) (phase := phase) (θ := θ)
-                hk_pos hphase0 hθpos hinit_last
-              have hq_lt : (((k : ℝ) * Real.pi - phase) / θ) <
-                  ((q + 1 : ℕ) : ℝ) := by
-                simpa [q, Nat.cast_add, Nat.cast_one] using
-                  Nat.lt_floor_add_one (((k : ℝ) * Real.pi - phase) / θ)
-              have hbase : (k : ℝ) * Real.pi <
-                  phase + ((q + 1 : ℕ) : ℝ) * θ := by
-                have hmul := mul_lt_mul_of_pos_right hq_lt hθpos
-                have hq1_mul_gt : (k : ℝ) * Real.pi - phase <
-                    ((q + 1 : ℕ) : ℝ) * θ := by
-                  simpa [div_mul_cancel₀ _ hθpos.ne'] using hmul
-                linarith
-              have happend :=
-                signVariations_sin_add_mul_le_succ_of_tail_between_nat_mul_pi
-                  hcut hθpos hbase hlast_succ
-              have hinit_le :
-                  Fin.signVariations
-                      (fun j : Fin (q + 1) =>
-                        Real.sin (phase + (j : ℕ) * θ)) + 1 ≤ k :=
-                Nat.succ_le_of_lt hinit_lt
-              have hle :
-                  Fin.signVariations
-                      (fun j : Fin (N + 1) =>
-                        Real.sin (phase + (j : ℕ) * θ)) ≤ k :=
-                happend.trans hinit_le
-              have hk_lt : k < Nat.succ (Nat.succ prev) := by simp [k]
-              exact lt_of_le_of_lt hle hk_lt
-            · have hNq : N ≤ q := by lia
-              have hlast_prev : phase + (N : ℝ) * θ ≤ (k : ℝ) * Real.pi := by
-                have hN_le_q : (N : ℝ) ≤ q := by exact_mod_cast hNq
-                have hN_mul_le : (N : ℝ) * θ ≤ (q : ℝ) * θ :=
-                  mul_le_mul_of_nonneg_right hN_le_q hθpos.le
-                linarith
-              have hlt := ih (N := N) (phase := phase) (θ := θ)
-                hk_pos hphase0 hθpos hlast_prev
-              have hk_lt : k < Nat.succ (Nat.succ prev) := by simp [k]
-              exact lt_trans hlt hk_lt
-          · have hphase_ge : (k : ℝ) * Real.pi ≤ phase :=
-              le_of_not_gt hphase_before
-            have hzero :=
-              signVariations_sin_add_mul_eq_zero_of_between_nat_mul_pi
-                (N := N) hθpos.le hphase_ge hlast_succ
-            rw [hzero]
-            norm_num
+  induction order generalizing N with
+  | zero => lia
+  | succ k ih =>
+    by_cases hbefore : phase < (k : ℝ) * Real.pi
+    · have hk : 0 < k := Nat.pos_of_ne_zero fun h => by
+        subst k
+        simpa using hphase0.trans hbefore
+      let q := ⌊((k : ℝ) * Real.pi - phase) / θ⌋₊
+      have hinit : phase + (q : ℝ) * θ ≤ (k : ℝ) * Real.pi := by
+        rw [add_comm, ← le_sub_iff_add_le, ← le_div_iff₀ hθpos]
+        exact Nat.floor_le (div_nonneg (sub_nonneg.mpr hbefore.le) hθpos.le)
+      by_cases hcut : q + 1 ≤ N + 1
+      · have hbase : (k : ℝ) * Real.pi < phase + ((q + 1 : ℕ) : ℝ) * θ := by
+          rw [add_comm, ← sub_lt_iff_lt_add, ← div_lt_iff₀ hθpos, Nat.cast_add, Nat.cast_one]
+          exact Nat.lt_floor_add_one _
+        have htail := signVariations_sin_add_mul_le_succ_of_tail_between_nat_mul_pi
+          hcut hθpos hbase hlast
+        exact Nat.lt_succ_of_le (htail.trans (Nat.succ_le_of_lt (ih hk hinit)))
+      · apply Nat.lt_succ_of_lt
+        apply ih hk
+        exact le_trans (add_le_add_right
+          (mul_le_mul_of_nonneg_right (by exact_mod_cast (show N ≤ q by lia)) hθpos.le) _) hinit
+    · rw [signVariations_sin_add_mul_eq_zero_of_between_nat_mul_pi
+        hθpos.le (le_of_not_gt hbefore) hlast]
+      exact horder
 
 /-- If the phased sampled angles stay below `order * π`, then sampled sine
 has fewer than `order` sign variations. -/

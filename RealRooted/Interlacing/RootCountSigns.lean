@@ -81,69 +81,41 @@ theorem strictInterl_of_eval_mul_neg_one_pow_countP_neg {p F : ℝ[X]}
       (hrs_le.and hrs_nodup).imp (fun h => lt_of_le_of_ne h.1 h.2)
     have hrs_len : rs.length = p.natDegree := by
       rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hps]
-    have hrs_ne : rs ≠ [] := by
-      intro h
-      rw [h] at hrs_len
-      simp only [List.length_nil] at hrs_len
-      lia
-    have hcnt : ∀ x, p.roots.countP (fun r => x < r) = rs.countP (fun r => decide (x < r)) := by
-      intro x
-      rw [← hrs_eq, Multiset.coe_countP]
-    have hmem : ∀ x ∈ rs, x ∈ p.roots := fun x hx => by
-      rw [← hrs_eq]
-      exact Multiset.mem_coe.mpr hx
+    have hrs_ne : rs ≠ [] := List.length_pos_iff.mp (by lia)
+    have hsign' (x : ℝ) (hx : x ∈ rs) :
+        F.eval x * (-1 : ℝ) ^ rs.countP (fun r => decide (x < r)) < 0 := by
+      have h := hsign x (by rwa [← hrs_eq, Multiset.mem_coe])
+      rwa [← hrs_eq, Multiset.coe_countP] at h
     have hconsec : ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
         rs = pre ++ r₁ :: r₂ :: rest → F.eval r₁ * F.eval r₂ < 0 := by
       intro pre r₁ r₂ rest hdecomp
-      have h1 := hsign r₁ (hmem r₁ (by simp [hdecomp]))
-      have h2 := hsign r₂ (hmem r₂ (by simp [hdecomp]))
-      rw [hcnt, hdecomp] at h1 h2
-      have hrel := countP_lt_adjacent (hdecomp ▸ hrs_lt)
-      rw [hrel, pow_succ] at h1
-      generalize hE : (-1 : ℝ) ^ List.countP (fun r => decide (r₂ < r))
-        (pre ++ r₁ :: r₂ :: rest) = e at h1 h2
-      have hsq : e * e = 1 := by
-        rw [← hE, ← pow_add]
-        exact Even.neg_one_pow ⟨_, rfl⟩
+      have h1 := hsign' r₁ (by simp [hdecomp])
+      have h2 := hsign' r₂ (by simp [hdecomp])
+      rw [hdecomp] at h1 h2
+      rw [countP_lt_adjacent (hdecomp ▸ hrs_lt), pow_succ] at h1
       have hprod := mul_pos_of_neg_of_neg h1 h2
-      have : F.eval r₁ * (e * -1) * (F.eval r₂ * e) =
-          -(F.eval r₁ * F.eval r₂) * (e * e) := by ring
-      rw [this, hsq] at hprod
+      rw [mul_mul_mul_comm, mul_right_comm _ (-1 : ℝ), ← pow_add,
+        ← two_mul, (even_two_mul _).neg_one_pow] at hprod
       linarith
     have hright : F.eval (rs.getLast hrs_ne) < 0 := by
-      have h := hsign _ (hmem _ (List.getLast_mem hrs_ne))
-      rw [hcnt] at h
+      have h := hsign' _ (List.getLast_mem hrs_ne)
       have h0 : rs.countP (fun r => decide (rs.getLast hrs_ne < r)) = 0 :=
         List.countP_eq_zero.mpr (fun x hx => by
           simpa using List.Pairwise.rel_getLast hrs_le hx)
       rwa [h0, pow_zero, mul_one] at h
-    have hhead : rs.head! = rs[0]'(by lia) := by
-      have key : ∀ l : List ℝ, ∀ h : l ≠ [], l.head! = l[0]'(List.length_pos_iff.mpr h) := by
-        intro l h
-        cases l with
-        | nil => exact absurd rfl h
-        | cons r0 tl => rfl
-      exact key rs hrs_ne
-    have hleft : F.eval rs.head! * (-1 : ℝ) ^ (p.natDegree - 1) < 0 := by
-      have h := hsign rs.head! (hmem _ (by
-        rw [hhead]
-        exact List.getElem_mem _))
-      rw [hcnt, hhead, countP_lt_getElem_of_pairwise_lt hrs_lt 0 (by lia)] at h
-      rw [hhead, ← hrs_len]
-      simpa using h
+    have hleft : 0 < F.eval rs.head! * (-1 : ℝ) ^ p.natDegree := by
+      have h := hsign' _ (List.getElem_mem (show 0 < rs.length by lia))
+      rw [countP_lt_getElem_of_pairwise_lt hrs_lt, Nat.sub_zero] at h
+      have hhead : rs.head! = rs[0]'(by lia) := by
+        rw [List.head!_eq_head?_getD, List.head?_eq_some_head hrs_ne, List.head_eq_getElem]
+        rfl
+      rw [hhead, ← hrs_len, ← Nat.sub_add_cancel (show 1 ≤ rs.length by lia), pow_succ]
+      linarith
     rcases Nat.even_or_odd p.natDegree with hev | hodd
-    · have hodd' : Odd (p.natDegree - 1) := by
-        rw [Nat.odd_iff]
-        obtain ⟨k, hk⟩ := hev
-        lia
-      rw [hodd'.neg_one_pow] at hleft
+    · rw [hev.neg_one_pow, mul_one] at hleft
       exact strictInterl_of_strict_signs_of_endSigns_even hp hps hF hrs_le hrs_eq hdeg
-        (by lia) hev hconsec (by linarith) hright
-    · have hev' : Even (p.natDegree - 1) := by
-        rw [Nat.even_iff]
-        obtain ⟨k, hk⟩ := hodd
-        lia
-      rw [hev'.neg_one_pow] at hleft
+        (by lia) hev hconsec hleft hright
+    · rw [hodd.neg_one_pow] at hleft
       exact strictInterl_of_strict_signs_of_endSigns_odd hp hps hF hrs_le hrs_eq hdeg
         (by lia) hodd hconsec (by linarith) hright
   · intro x hx hFx

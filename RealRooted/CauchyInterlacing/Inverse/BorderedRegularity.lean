@@ -82,78 +82,48 @@ theorem tildeG_eq_lambda_iff {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono 
   constructor
   · rintro ⟨j, hj⟩
     obtain ⟨w, hw_norm, hw_eig⟩ := exists_unit_eigenvector_eigenvaluesInc hT j
-    have hw_ne : w ≠ 0 := by
-      intro hw0
-      rw [hw0, norm_zero] at hw_norm
-      exact zero_ne_one hw_norm
     rw [tildeG_def, mapG_apply] at hj
-    have hw_eig' : T *ᵥ w.ofLp = lam i • w.ofLp := by rwa [hj] at hw_eig
-    by_cases hlast : w (Fin.last n) = 0
-    · have hrow_top : ∀ r : Fin n, (lam r - lam i) * w r.castSucc = 0 := fun r ↦ by
-        have hr := congrFun hw_eig' r.castSucc
-        change (T *ᵥ w.ofLp) r.castSucc = lam i * w r.castSucc at hr
-        rw [mulVec_borderedMatrix_castSucc] at hr
-        have hdiag : ∑ s : Fin n, D r s * w s.castSucc = lam r * w r.castSucc := by
-          simp [D, Matrix.diagonal_apply]
-        rw [hdiag, hlast, mul_zero, add_zero] at hr
-        linarith
-      have hzero_ne : ∀ r : Fin n, r ≠ i → w r.castSucc = 0 := fun r hri ↦ by
-        have hne : lam r - lam i ≠ 0 := sub_ne_zero.mpr (hlam.injective.ne hri)
-        exact (mul_eq_zero.mp (hrow_top r)).resolve_left hne
-      have hwi_ne : w i.castSucc ≠ 0 := by
-        intro hwi0
-        apply hw_ne
-        ext a
-        refine Fin.lastCases ?_ ?_ a
-        · exact hlast
-        · intro r
-          by_cases hri : r = i
-          · subst hri; exact hwi0
-          · exact hzero_ne r hri
-      have hrow_last := congrFun hw_eig' (Fin.last n)
-      change (T *ᵥ w.ofLp) (Fin.last n) = lam i * w (Fin.last n) at hrow_last
-      rw [mulVec_borderedMatrix_last, hlast, mul_zero, add_zero, mul_zero] at hrow_last
-      rw [Finset.sum_eq_single i] at hrow_last
-      · exact (mul_eq_zero.mp hrow_last).resolve_right hwi_ne
-      · intro r _ hri
-        rw [hzero_ne r hri, mul_zero]
-      · intro hi; exact absurd (Finset.mem_univ i) hi
-    · have hrow_i := congrFun hw_eig' i.castSucc
-      change (T *ᵥ w.ofLp) i.castSucc = lam i * w i.castSucc at hrow_i
-      rw [mulVec_borderedMatrix_castSucc] at hrow_i
-      have hdiag : ∑ s : Fin n, D i s * w s.castSucc = lam i * w i.castSucc := by
-        simp [D, Matrix.diagonal_apply]
-      rw [hdiag] at hrow_i
-      have hprod : p i * w (Fin.last n) = 0 := by linarith
-      exact (mul_eq_zero.mp hprod).resolve_right hlast
+    have heig : T *ᵥ w.ofLp = lam i • w.ofLp := by rwa [hj] at hw_eig
+    have hrow (r : Fin n) :
+        lam r * w r.castSucc + p r * w (Fin.last n) = lam i * w r.castSucc := by
+      have hr := congrFun heig r.castSucc
+      rw [mulVec_borderedMatrix_castSucc] at hr
+      simpa [D, Matrix.diagonal_apply] using hr
+    by_contra hpi
+    have hlast : w (Fin.last n) = 0 :=
+      (mul_eq_zero.mp (add_left_cancel (show lam i * w i.castSucc + p i * w (Fin.last n) =
+        lam i * w i.castSucc + 0 by rw [hrow, add_zero]))).resolve_left hpi
+    have hz (r : Fin n) (hri : r ≠ i) : w r.castSucc = 0 := by
+      have hr := hrow r
+      rw [hlast, mul_zero, add_zero] at hr
+      exact (mul_eq_zero.mp (by rw [sub_mul, hr, sub_self] :
+        (lam r - lam i) * w r.castSucc = 0)).resolve_left
+          (sub_ne_zero.mpr (hlam.injective.ne hri))
+    have hbot := congrFun heig (Fin.last n)
+    change (T *ᵥ w.ofLp) (Fin.last n) = lam i * w (Fin.last n) at hbot
+    rw [mulVec_borderedMatrix_last, hlast, mul_zero, add_zero, mul_zero,
+      Finset.sum_eq_single_of_mem i (Finset.mem_univ _) (fun r _ hri => by
+        rw [hz r hri, mul_zero])] at hbot
+    have hw : w = 0 := by
+      ext a
+      refine Fin.lastCases hlast (fun r => ?_) a
+      by_cases hri : r = i
+      · subst r
+        exact (mul_eq_zero.mp hbot).resolve_left hpi
+      · exact hz r hri
+    simp [hw] at hw_norm
   · intro hpi
     let e : EuclideanSpace ℝ (Fin (n + 1)) := EuclideanSpace.single i.castSucc 1
-    have he_ne : e ≠ 0 := by
-      intro he0
-      have h1 : e i.castSucc = (0 : EuclideanSpace ℝ (Fin (n + 1))) i.castSucc :=
-        congrFun (congrArg WithLp.ofLp he0) i.castSucc
-      simp [e] at h1
+    have he_ne : e ≠ 0 := by simp [e]
     have he_eig : T *ᵥ e.ofLp = lam i • e.ofLp := by
       ext a
       refine Fin.lastCases ?_ ?_ a
       · rw [mulVec_borderedMatrix_last]
-        simp only [e, PiLp.ofLp_single, Pi.single_apply, (Fin.castSucc_ne_last i).symm,
-          ↓reduceIte, mul_zero, add_zero, Pi.smul_apply, smul_eq_mul]
-        rw [Finset.sum_eq_single i]
-        · simp [hpi]
-        · intro r _ hri
-          have hne : r.castSucc ≠ i.castSucc := Fin.castSucc_inj.ne.mpr hri
-          simp [hne]
-        · intro hi; exact absurd (Finset.mem_univ i) hi
+        simp [e, hpi, (Fin.castSucc_ne_last i).symm]
       · intro r
         rw [mulVec_borderedMatrix_castSucc]
-        simp only [e, PiLp.ofLp_single, Pi.single_apply, (Fin.castSucc_ne_last i).symm,
-          ↓reduceIte, mul_zero, add_zero, Pi.smul_apply, smul_eq_mul]
-        by_cases hri : r = i
-        · subst hri
-          simp [D, Matrix.diagonal_apply]
-        · have hne : r.castSucc ≠ i.castSucc := Fin.castSucc_inj.ne.mpr hri
-          simp [D, Matrix.diagonal_apply, hri, hne]
+        by_cases hri : r = i <;>
+          simp [e, D, Matrix.diagonal_apply, hri, (Fin.castSucc_ne_last i).symm]
     obtain ⟨j, hj⟩ := exists_eigenvaluesInc_eq_of_eigenvector hT he_ne he_eig
     exact ⟨j, hj⟩
 

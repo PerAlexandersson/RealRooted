@@ -74,75 +74,29 @@ theorem leadingCoeff_cross_mul_eq_of_strictInterl_sameDegree_of_nonneg_of_eval_c
   have hlen_rs : rs.length = g.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
   have halt : ListAlternates ss rs := by simp_all
-  have hpair : List.Forall₂ (fun x y : ℝ => x ≤ y) ss rs :=
-    listAlternates_forall₂_le halt
-  have hpair_neg :
-      List.Forall₂ (fun x y : ℝ => x ≤ y)
-        (rs.map (0 - ·)) (ss.map (0 - ·)) :=
-    forall₂_map_zero_sub_rev hpair
-  have hrs_pos : ∀ x ∈ rs.map (0 - ·), 0 < x := by
+  have hpos {p : ℝ[X]} {l : List ℝ} (hn : HasNonnegCoeffs p) (h0 : p.eval 0 ≠ 0)
+      (hl : (l : Multiset ℝ) = p.roots) : ∀ x ∈ l.map (0 - ·), 0 < x := by
     intro x hx
-    simp only [List.mem_map] at hx
-    obtain ⟨r, hr, rfl⟩ := hx
-    have hrroot : r ∈ g.roots := by
-      rw [← hrs_eq]
-      exact Multiset.mem_coe.mpr hr
-    have hr_nonpos := roots_nonpos_of_hasNonnegCoeffs hgnn r hrroot
-    have hr_ne : r ≠ 0 := by
-      intro hrzero
-      subst r
-      exact hg0 (by
-        simpa [Polynomial.IsRoot.def] using
-          (Polynomial.isRoot_of_mem_roots hrroot))
-    exact sub_pos.mpr (lt_of_le_of_ne hr_nonpos hr_ne)
-  have hss_pos : ∀ x ∈ ss.map (0 - ·), 0 < x := by
-    intro x hx
-    simp only [List.mem_map] at hx
-    obtain ⟨r, hr, rfl⟩ := hx
-    have hrroot : r ∈ f.roots := by
-      rw [← hss_eq]
-      exact Multiset.mem_coe.mpr hr
-    have hr_nonpos := roots_nonpos_of_hasNonnegCoeffs hfnn r hrroot
-    have hr_ne : r ≠ 0 := by
-      intro hrzero
-      subst r
-      exact hf0 (by
-        simpa [Polynomial.IsRoot.def] using
-          (Polynomial.isRoot_of_mem_roots hrroot))
-    exact sub_pos.mpr (lt_of_le_of_ne hr_nonpos hr_ne)
-  have hflc : 0 < f.leadingCoeff := hfnn.pos_leadingCoeff hf.1
-  have hglc : 0 < g.leadingCoeff := hgnn.pos_leadingCoeff hg.1
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
+    apply sub_pos.mpr
+    apply roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hn
+      (by rwa [coeff_zero_eq_eval_zero])
+    rwa [← hl, Multiset.mem_coe]
   have hprod : (rs.map (0 - ·)).prod = (ss.map (0 - ·)).prod := by
-    rw [Polynomial.Splits.eval_eq_prod_roots hf.2 0,
-      Polynomial.Splits.eval_eq_prod_roots hg.2 0, ← hss_eq, ← hrs_eq] at hcross
+    rw [hf.2.eval_eq_prod_roots 0, hg.2.eval_eq_prod_roots 0, ← hss_eq, ← hrs_eq] at hcross
     simp only [Multiset.map_coe, Multiset.prod_coe] at hcross
-    have hcancel : f.leadingCoeff * g.leadingCoeff * (rs.map (0 - ·)).prod =
-        f.leadingCoeff * g.leadingCoeff * (ss.map (0 - ·)).prod := by
-      calc
-        f.leadingCoeff * g.leadingCoeff * (rs.map (0 - ·)).prod =
-            g.leadingCoeff * (rs.map (0 - ·)).prod * f.leadingCoeff := by ring
-        _ = f.leadingCoeff * (ss.map (0 - ·)).prod * g.leadingCoeff := hcross
-        _ = f.leadingCoeff * g.leadingCoeff * (ss.map (0 - ·)).prod := by ring
-    exact mul_left_cancel₀ (mul_ne_zero (ne_of_gt hflc) (ne_of_gt hglc)) hcancel
-  have hmaps : rs.map (0 - ·) = ss.map (0 - ·) :=
-    list_eq_of_forall₂_le_of_pos_of_prod_eq hpair_neg hrs_pos hss_pos hprod
+    apply mul_left_cancel₀ (mul_ne_zero (leadingCoeff_ne_zero.mpr hf.1)
+      (leadingCoeff_ne_zero.mpr hg.1))
+    linear_combination hcross
+  have hmaps := list_eq_of_forall₂_le_of_pos_of_prod_eq
+    (forall₂_map_zero_sub_rev (listAlternates_forall₂_le halt))
+    (hpos hgnn hg0 hrs_eq) (hpos hfnn hf0 hss_eq) hprod
   have hrs_ss : rs = ss := by
-    have := congrArg (List.map fun x : ℝ => 0 - x) hmaps
-    simpa using this
-  have hroots : g.roots = f.roots := by simp_all
-  have hffactor := Polynomial.Splits.eq_prod_roots hf.2
-  have hgfactor := Polynomial.Splits.eq_prod_roots hg.2
-  calc
-    C g.leadingCoeff * f =
-        C g.leadingCoeff *
-          (C f.leadingCoeff * (f.roots.map fun x => X - C x).prod) :=
-      congrArg (fun p : ℝ[X] => C g.leadingCoeff * p) hffactor
-    _ = C f.leadingCoeff *
-          (C g.leadingCoeff * (g.roots.map fun x => X - C x).prod) := by
-      rw [hroots]
-      ring
-    _ = C f.leadingCoeff * g :=
-      congrArg (fun p : ℝ[X] => C f.leadingCoeff * p) hgfactor.symm
+    simpa using congrArg (List.map fun x : ℝ => 0 - x) hmaps
+  have hroots : g.roots = f.roots := by rw [← hrs_eq, hrs_ss, hss_eq]
+  exact (congrArg (C g.leadingCoeff * ·) hf.2.eq_prod_roots).trans (by
+    rw [← hroots, mul_left_comm]
+    exact congrArg (C f.leadingCoeff * ·) hg.2.eq_prod_roots.symm)
 
 private lemma hasPosLeadingCoeff_chowS_of_hasPosLeadingCoeff_reflect_sub
     {n : ℕ} {f : ℝ[X]} (hdegree : f.natDegree ≤ n)

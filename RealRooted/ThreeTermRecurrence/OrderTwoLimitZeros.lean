@@ -315,75 +315,40 @@ theorem isLimitOfZeros_chebyshev_two_step {A B : ℂ → ℂ} {W : ℕ → ℂ �
   have hq : AnalyticAt ℂ q z₀ :=
     (hA.pow 2).div (analyticAt_const.mul hB) hden0
   have hBnear : ∀ᶠ z in 𝓝 z₀, B z ≠ 0 := hB.continuousAt.eventually_ne hB0
-  obtain ⟨ρ, hρ, hBball⟩ := Metric.mem_nhds_iff.mp hBnear
   let t : ℝ := Real.arccos (Real.sqrt q₀) / Real.pi
   have hsqrt0 : 0 < Real.sqrt q₀ := Real.sqrt_pos.2 hqpos
   have hsqrt1 : Real.sqrt q₀ < 1 := by nlinarith [Real.sq_sqrt hqpos.le]
-  have hθ0 : 0 < Real.arccos (Real.sqrt q₀) :=
-    Real.arccos_pos.mpr hsqrt1
-  have hθπ : Real.arccos (Real.sqrt q₀) < Real.pi :=
-    Real.arccos_lt_pi.mpr (by linarith)
-  have ht0 : 0 < t := div_pos hθ0 Real.pi_pos
-  have ht1 : t < 1 := (div_lt_one Real.pi_pos).mpr hθπ
+  have ht0 : 0 < t := div_pos (Real.arccos_pos.mpr hsqrt1) Real.pi_pos
+  have ht1 : t < 1 := (div_lt_one Real.pi_pos).mpr (Real.arccos_lt_pi.mpr (by linarith))
   have htarget : Real.cos (Real.pi * t) ^ 2 = q₀ := by
-    have hπ : Real.pi ≠ 0 := Real.pi_ne_zero
-    have heq : Real.pi * t = Real.arccos (Real.sqrt q₀) := by
-      dsimp [t]
-      exact mul_div_cancel₀ _ hπ
-    rw [heq, Real.cos_arccos (by linarith) hsqrt1.le,
+    unfold t
+    rw [mul_div_cancel₀ _ Real.pi_ne_zero, Real.cos_arccos (by linarith) hsqrt1.le,
       Real.sq_sqrt hqpos.le]
-  have hgridReal : Tendsto (fun n : ℕ =>
-      Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) ^ 2)
-      atTop (𝓝 q₀) := by
-    rw [← htarget]
-    exact tendsto_chebyshev_grid_cos_sq t ht0
-  have hgrid : Tendsto (fun n : ℕ =>
-      ((Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) ^ 2 : ℝ) : ℂ))
-      atTop (𝓝 (q z₀)) := by
-    rw [show q z₀ = (q₀ : ℂ) from hq0]
-    exact Complex.continuous_ofReal.continuousAt.tendsto.comp hgridReal
+  have hgrid := tendsto_chebyshev_grid_cos_sq t ht0
+  rw [htarget] at hgrid
+  have hgridC := (Complex.continuous_ofReal.continuousAt.tendsto.comp hgrid)
+  rw [← hq0] at hgridC
   intro ε hε
-  let δ := min ε ρ / 2
-  have hδ : 0 < δ := by dsimp [δ]; positivity
-  have hδε : δ ≤ ε := by
-    dsimp [δ]
-    linarith [min_le_left ε ρ]
-  have hδρ : δ ≤ ρ := by
-    dsimp [δ]
-    linarith [min_le_right ε ρ]
   have hmap : 𝓝 (q z₀) ≤ Filter.map q (𝓝 z₀) :=
     (hq.eventually_constant_or_nhds_le_map_nhds).resolve_left hnconst
-  have himage : q '' ball z₀ δ ∈ 𝓝 (q z₀) := by
-    apply hmap
-    change q ⁻¹' (q '' ball z₀ δ) ∈ 𝓝 z₀
-    exact mem_of_superset (ball_mem_nhds z₀ hδ)
-      (fun z hz => ⟨z, hz, rfl⟩)
-  obtain ⟨η, hη, hηim⟩ := Metric.mem_nhds_iff.mp himage
-  have hgridnear : ∀ᶠ (n : ℕ) in atTop,
-      ((Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) ^ 2 : ℝ) : ℂ)
-        ∈ ball (q z₀) η :=
-    hgrid.eventually (isOpen_ball.mem_nhds (mem_ball_self hη))
-  filter_upwards [hgridnear, chebyshev_grid_root t ht0 ht1] with n hn hUn
-  obtain ⟨z, hzδ, hqz⟩ := hηim hn
-  have hzρ : z ∈ ball z₀ ρ := ball_subset_ball hδρ hzδ
-  have hBz : B z ≠ 0 := hBball hzρ
+  have himage : q '' (ball z₀ ε ∩ {z | B z ≠ 0}) ∈ 𝓝 (q z₀) :=
+    hmap (image_mem_map (inter_mem (ball_mem_nhds z₀ hε) hBnear))
+  filter_upwards [hgridC himage, chebyshev_grid_root t ht0 ht1] with n hn hUn
+  obtain ⟨z, ⟨hz, hBz⟩, hqz⟩ := hn
   obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq (-B z) (by norm_num : 0 < 2)
   have hu0 : u ≠ 0 := by exact fun heq => hBz (by simpa [heq] using hu.symm)
   let c : ℂ :=
     (Real.cos (((⌊(n : ℝ) * t⌋₊ + 1 : ℕ) : ℝ) * Real.pi / (n + 1)) : ℂ)
   have hqparam : A z ^ 2 = -4 * B z * c ^ 2 := by
     have hden : (-4 : ℂ) * B z ≠ 0 := mul_ne_zero (by norm_num) hBz
-    dsimp [q] at hqz
-    dsimp [c]
-    field_simp [hden] at hqz
-    push_cast at hqz
-    push_cast
-    linear_combination -hqz
+    rw [mul_comm]
+    apply (div_eq_iff hden).mp
+    simpa only [Function.comp_apply, Complex.ofReal_pow] using hqz
   have hzero : W n z = 0 :=
     two_step_zero_of_chebyshev_parameter (fun m => W m z) (A z) (B z)
       u c n hu0 hu (by simpa using congrFun h0 z) (by simpa using congrFun h1 z)
       (fun m => hrec m z) hqparam hUn
-  exact ⟨z, ball_subset_ball hδε hzδ, hzero⟩
+  exact ⟨z, hz, hzero⟩
 
 /-- A general analytic order-two recurrence has zeros accumulating at a point with two
 distinct equimodular characteristic roots and nonzero interpolation coefficients.

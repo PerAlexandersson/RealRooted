@@ -419,64 +419,37 @@ theorem jacobiCoefficientPolynomial_derivative_recurrence
       simp only [coeff_C_mul, coeff_add, coeff_sub, coeff_X_mul]
       dsimp only [H]
       rw [coeff_derivative, Polynomial.coeff_X_mul_derivative]
-      rw [coeff_jacobiCoefficientPolynomial,
-        coeff_jacobiCoefficientPolynomial,
-        coeff_jacobiCoefficientPolynomial]
+      simp only [coeff_jacobiCoefficientPolynomial]
       dsimp only [R, U, V, jacobiCoefficientRecurrenceDen,
         jacobiCoefficientDerivativeWeight, jacobiCoefficientXWeight]
       by_cases hjn : j + 1 ≤ n
       · rw [ite_eq_left (by lia : j + 1 ≤ n + 1), ite_eq_left hjn,
           ite_eq_left (by lia : j ≤ n)]
         let d : ℝ := ((n : ℝ) + 1 - (j + 1)) * (n + b + 1 - (j + 1))
+        have hj : (j : ℝ) + 1 ≤ n := by exact_mod_cast hjn
+        have hd : 0 < d := by
+          unfold d
+          apply mul_pos <;> linarith
+        have hs := jacobiCoefficient_succ_rank_mul a b hjn
+        have hp := jacobiCoefficient_pred_rank_mul (b := b) ha (by lia) hjn
+        simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel] at hs hp
         let r : ℝ := ((n : ℝ) + a + 1) * (n + a + b + 1)
         let u : ℝ := 2 * n + a + b + 2
         let v : ℝ := u * (2 * n + a + b + 1) - r
-        let cnext := jacobiCoefficient (n + 1) (j + 1) a b
-        let c := jacobiCoefficient n (j + 1) a b
-        let cprev := jacobiCoefficient n j a b
-        have hsucc := jacobiCoefficient_succ_rank_mul a b hjn
-        norm_num only [Nat.cast_add, Nat.cast_one] at hsucc
-        change d * cnext = ((n : ℝ) + 1) * (n + b + 1) * c at hsucc
-        have hpred := jacobiCoefficient_pred_rank_mul (b := b) ha (by lia) hjn
-        norm_num only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel] at hpred
-        change d * cprev = (j + 1 : ℝ) * (a + (j + 1)) * c at hpred
-        have hjnReal : (j : ℝ) + 1 ≤ n := by exact_mod_cast hjn
-        have hDpos : 0 < d := by
-          dsimp only [d]
-          apply mul_pos <;> linarith
-        have hscalar :
-            r * (((n : ℝ) + 1) * (n + b + 1)) =
-              (r + u * (j + 1)) * d +
-                (v - u * j) * ((j + 1) * (a + (j + 1))) := by
-          dsimp only [r, u, v, d]
-          have h :=
-            jacobiCoefficient_recurrence_scalar_identity (n : ℝ) (j + 1) a b
-          ring_nf at h ⊢
-        change r * cnext = r * c + v * cprev + u * (c * (j + 1)) -
-          u * (j * cprev)
-        apply mul_left_cancel₀ hDpos.ne'
-        calc
-          d * (r * cnext) = r * (d * cnext) := by ring
-          _ = r * (((n : ℝ) + 1) * (n + b + 1) * c) := by rw [hsucc]
-          _ = (r * (((n : ℝ) + 1) * (n + b + 1))) * c := by ring
-          _ = ((r + u * (j + 1)) * d +
-              (v - u * j) * ((j + 1) * (a + (j + 1)))) * c := by rw [hscalar]
-          _ = (r + u * (j + 1)) * (d * c) + (v - u * j) * (d * cprev) := by
-            rw [hpred]
-            ring
-          _ = d * (r * c + v * cprev + u * (c * (j + 1)) -
-              u * (j * cprev)) := by ring
+        have hid := jacobiCoefficient_recurrence_scalar_identity (n : ℝ) (j + 1) a b
+        rw [add_sub_cancel_right] at hid
+        apply mul_left_cancel₀ hd.ne'
+        change d * (r * jacobiCoefficient (n + 1) (j + 1) a b) =
+          d * (r * jacobiCoefficient n (j + 1) a b + v * jacobiCoefficient n j a b +
+            u * (jacobiCoefficient n (j + 1) a b * (j + 1)) -
+            u * (j * jacobiCoefficient n j a b))
+        linear_combination r * hs - (v - u * j) * hp + jacobiCoefficient n (j + 1) a b * hid
       · rw [ite_eq_right hjn]
-        by_cases htop : j + 1 = n + 1
-        · have hjn' : j = n := by lia
-          subst j
+        by_cases htop : j = n
+        · subst j
           rw [ite_eq_left le_rfl, ite_eq_left le_rfl]
-          have htopCoeff := jacobiCoefficient_succ_top_mul n (b := b) ha
-          linear_combination (n + a + b + 1) * htopCoeff
-        · have habove : ¬ j + 1 ≤ n + 1 := by lia
-          have habovePred : ¬ j ≤ n := by lia
-          rw [ite_eq_right habove, ite_eq_right habovePred]
-          simp
+          linear_combination (n + a + b + 1) * jacobiCoefficient_succ_top_mul n (b := b) ha
+        · simp [show ¬ j + 1 ≤ n + 1 by lia, show ¬ j ≤ n by lia]
 
 /-- A polynomial family satisfying the Jacobi derivative recurrence from rank
 one onward is determined by its first two rows. -/

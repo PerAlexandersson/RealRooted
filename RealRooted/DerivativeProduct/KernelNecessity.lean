@@ -97,15 +97,11 @@ theorem isRealRootedIn_of_splits_derivProduct_affine (hw : w.natDegree ≤ 2)
     rw [derivProduct_affine_right hc0] at h
     simpa using h
   refine ⟨hg0, hgs, fun r hr ↦ ?_⟩
-  have hgr : g.IsRoot r := (mem_roots hg0).mp hr
   obtain ⟨h, hfactor, hnotdvd⟩ := g.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hg0 r
-  set m := g.rootMultiplicity r with hmdef
-  have hm : 0 < m := (rootMultiplicity_pos hg0).mpr hgr
-  have hh0 : h ≠ 0 := by
-    rintro rfl
-    exact hg0 (by rw [hfactor, mul_zero])
+  set m := g.rootMultiplicity r
+  have hm : 0 < m := (rootMultiplicity_pos hg0).mpr (isRoot_of_mem_roots hr)
   have hheval : h.eval r ≠ 0 := fun heval ↦ hnotdvd (dvd_iff_isRoot.mpr heval)
-  set q : ℝ[X] := X - C r with hq
+  let q : ℝ[X] := X - C r
   set D : ℝ[X] := q ^ (m - 1) with hD
   set F : ℝ[X] := q * h with hF
   set G : ℝ[X] := X * (q * h) + C (c 1) * w * (C (m : ℝ) * h + q * derivative h) with hG
@@ -113,65 +109,39 @@ theorem isRealRootedIn_of_splits_derivProduct_affine (hw : w.natDegree ≤ 2)
   have hEDG : E = D * G := pencil_eq_mul_reduced hm hfactor (c 1)
   have hgDF : g = D * F := by rw [hfactor, hD, hF, ← mul_assoc, ← pow_succ, Nat.sub_add_cancel hm]
   have hE : E = derivProduct w c X g := by rw [derivProduct_X_left hc0]
-  have hEne : E ≠ 0 := by
-    rw [hE]
-    exact derivProduct_ne_zero hw hA hc0 hc X_ne_zero hg0
+  have hEne : E ≠ 0 := hE.symm ▸ derivProduct_ne_zero hw hA hc0 hc X_ne_zero hg0
   have hEdeg : E.natDegree = 1 + g.natDegree := by
     rw [hE, natDegree_derivProduct hw hA hc0 hc X_ne_zero hg0, natDegree_X]
-  set k : ℝ := 1 + c 1 * w.coeff 2 * g.natDegree with hk
-  have hkpos : 0 < k := by
-    have : 0 ≤ c 1 * w.coeff 2 * g.natDegree := by positivity
-    rw [hk]
-    linarith
-  have hElc : E.leadingCoeff = g.leadingCoeff * k := by
-    rw [hE, leadingCoeff_derivProduct hw hA hc0 hc X_ne_zero hg0, leadingCoeff_X, natDegree_X,
-      derivProductLeadingFactor_one_left _ _ hc0, one_mul, hk]
-  have hq0 : q ≠ 0 := X_sub_C_ne_zero r
-  have hD0 : D ≠ 0 := pow_ne_zero _ hq0
   have hDmonic : D.Monic := (monic_X_sub_C r).pow (m - 1)
-  have hDs : D.Splits := (Polynomial.Splits.X_sub_C r).pow (m - 1)
-  have hF0 : F ≠ 0 := mul_ne_zero hq0 hh0
-  have hG0 : G ≠ 0 := by
-    rintro hzero
-    exact hEne (by rw [hEDG, hzero, mul_zero])
-  have hFdeg : g.natDegree = D.natDegree + F.natDegree := by rw [← natDegree_mul hD0 hF0, ← hgDF]
-  have hGdeg : E.natDegree = D.natDegree + G.natDegree := by rw [hEDG, natDegree_mul hD0 hG0]
-  have hsucc : G.natDegree = F.natDegree + 1 := by lia
-  have hFlc : F.leadingCoeff = g.leadingCoeff := by
-    have := congrArg leadingCoeff hgDF
-    rwa [leadingCoeff_mul, hDmonic.leadingCoeff, one_mul, eq_comm] at this
-  have hGlc : G.leadingCoeff = g.leadingCoeff * k := by
-    have := congrArg leadingCoeff hEDG
-    rwa [leadingCoeff_mul, hDmonic.leadingCoeff, one_mul, hElc, eq_comm] at this
+  have hF0 : F ≠ 0 := right_ne_zero_of_mul (hgDF ▸ hg0 : D * F ≠ 0)
+  have hG0 : G ≠ 0 := right_ne_zero_of_mul (hEDG ▸ hEne : D * G ≠ 0)
+  have hsucc : G.natDegree = F.natDegree + 1 := by
+    rw [hEDG, hgDF, natDegree_mul hDmonic.ne_zero hG0,
+      natDegree_mul hDmonic.ne_zero hF0] at hEdeg
+    lia
   have hall : AllComboRealRooted F G := by
     intro α β
     have hs := hpres α β
-    rw [derivProduct_affine_right hc0] at hs
-    apply (splits_mul_iff_right hD0 hDs).mp
+    rw [derivProduct_affine_right hc0, ← hEdef, hEDG, hgDF] at hs
+    apply (splits_mul_iff_right hDmonic.ne_zero ((Splits.X_sub_C r).pow (m - 1))).mp
     convert hs using 1
-    rw [← hEdef, hEDG, hgDF]
     ring
-  have hinter_or := strictInterl_of_allComboRealRooted hF0 hall.left_splits hG0 hall.right_splits
-    hall (Or.inl hsucc.symm)
-  have hinter : StrictInterl F G :=
-    StrictInterl.forward_of_orientation_of_succDegree hsucc hinter_or
-  have hlc0 : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hg0
-  have ha0 : (g.leadingCoeff)⁻¹ ≠ 0 := inv_ne_zero hlc0
-  have hb0 : (g.leadingCoeff * k)⁻¹ ≠ 0 := inv_ne_zero (mul_ne_zero hlc0 hkpos.ne')
-  have hscaled := (hinter.C_mul_left ha0).C_mul_right hb0
-  have hFpos : HasPosLeadingCoeff (C (g.leadingCoeff)⁻¹ * F) := by
-    unfold HasPosLeadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, hFlc, inv_mul_cancel₀ hlc0]
-    exact one_pos
-  have hGpos : HasPosLeadingCoeff (C (g.leadingCoeff * k)⁻¹ * G) := by
-    unfold HasPosLeadingCoeff
-    rw [leadingCoeff_mul, leadingCoeff_C, hGlc, inv_mul_cancel₀ (mul_ne_zero hlc0 hkpos.ne')]
-    exact one_pos
-  have hab : 0 < (g.leadingCoeff)⁻¹ * (g.leadingCoeff * k)⁻¹ := by
-    have : (g.leadingCoeff)⁻¹ * (g.leadingCoeff * k)⁻¹ = (g.leadingCoeff ^ 2 * k)⁻¹ := by field_simp
-    rw [this]
-    exact inv_pos.mpr (mul_pos (sq_pos_of_ne_zero hlc0) hkpos)
-  exact weight_nonpos_of_reduced_pencil hc1 hm hheval hab hF hG hscaled hFpos hGpos
+  have hinter := StrictInterl.forward_of_orientation_of_succDegree hsucc
+    (strictInterl_of_allComboRealRooted hF0 hall.left_splits hG0 hall.right_splits
+      hall (Or.inl hsucc.symm))
+  have hlc := leadingCoeff_ne_zero.mpr hg0
+  have hpos := mul_self_pos.mpr hlc
+  refine weight_nonpos_of_reduced_pencil hc1 hm hheval hpos hF hG
+    ((hinter.C_mul_left hlc).C_mul_right hlc) ?_ ?_
+  · have hf := congrArg leadingCoeff hgDF
+    rw [leadingCoeff_mul, hDmonic.leadingCoeff, one_mul] at hf
+    rwa [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C, ← hf]
+  · have he := congrArg leadingCoeff hEDG
+    rw [leadingCoeff_mul, hDmonic.leadingCoeff, one_mul] at he
+    rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C, ← he, hE,
+      leadingCoeff_derivProduct hw hA hc0 hc X_ne_zero hg0, leadingCoeff_X, natDegree_X,
+      derivProductLeadingFactor_one_left _ _ hc0, one_mul, ← mul_assoc]
+    exact mul_pos hpos (by positivity)
 
 end
 
