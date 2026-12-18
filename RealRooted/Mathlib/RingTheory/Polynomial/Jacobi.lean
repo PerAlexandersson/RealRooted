@@ -1114,100 +1114,41 @@ theorem shiftedJacobi_recurrence_raw (n : ℕ) (α β : ℝ)
             shiftedJacobi (n - 1) α β := by
   ext k
   simp only [coeff_C_mul, coeff_add, coeff_sub]
-  by_cases hk0 : k = 0
-  · subst k
-    have hcoeffX : (X * shiftedJacobi n α β).coeff 0 = 0 := by simp
-    rw [hcoeffX]
-    have hup := coeff_shiftedJacobi_succ_degree n 0 α β (by lia)
-    have hdown := coeff_shiftedJacobi_pred_degree n 0 α β (by lia) (by lia)
-    norm_num at hup hdown
-    have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    have hcommonDown : (n + α + β : ℝ) ≠ 0 := by linarith
-    have hdown' :
-        (n + α) * (shiftedJacobi (n - 1) α β).coeff 0 =
-          n * (shiftedJacobi n α β).coeff 0 := by
-      apply mul_right_cancel₀ hcommonDown
-      linear_combination hdown
-    ring_nf at hup hdown' ⊢
+  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  rcases le_or_gt k n with hk | hk
+  · have hkR : (k : ℝ) ≤ n := by exact_mod_cast hk
+    have hup := coeff_shiftedJacobi_succ_degree n k α β hk
+    push_cast [Nat.cast_sub (show k ≤ n + 1 by lia)] at hup
+    have hdown : (n + α) * (n + α + β + k) * (shiftedJacobi (n - 1) α β).coeff k =
+        ((n : ℝ) - k) * (n + α + β) * (shiftedJacobi n α β).coeff k := by
+      rcases hk.eq_or_lt with h | h
+      · rw [h, coeff_shiftedJacobi (n - 1), ite_eq_right (by lia)]
+        simp
+      · simpa [Nat.cast_sub h.le] using coeff_shiftedJacobi_pred_degree n k α β (by lia) h
+    have hwithin : (k : ℝ) * (k + α) * (shiftedJacobi n α β).coeff k =
+        -((n : ℝ) - k + 1) * (n + α + β + k) * (X * shiftedJacobi n α β).coeff k := by
+      rcases k with _ | k
+      · simp
+      · have h := coeff_succ_relation n k α β hk
+        rw [coeff_X_mul]
+        push_cast [Nat.cast_sub (show k ≤ n by lia)] at h ⊢
+        linear_combination h
+    apply mul_left_cancel₀ (mul_pos (mul_pos (by linarith : (0 : ℝ) < n + 1 - k)
+      (by linarith : (0 : ℝ) < n + α + β + k)) (by linarith : (0 : ℝ) < n + α)).ne'
     linear_combination
-      (2 * (2 * (n : ℝ) + α + β)) * hup +
-        (2 * (2 * (n : ℝ) + α + β + 2) * (n + β)) * hdown'
-  · have hkpos : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
-    have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    have hkR : (1 : ℝ) ≤ k := by exact_mod_cast hkpos
-    by_cases hkle : k ≤ n
-    · have hup := coeff_shiftedJacobi_succ_degree n k α β hkle
-      have hwithin := coeff_succ_relation n (k - 1) α β (by lia)
-      have hcoeffX :
-          (X * shiftedJacobi n α β).coeff k =
-            (shiftedJacobi n α β).coeff (k - 1) := by
-        rw [show k = k - 1 + 1 by lia, coeff_X_mul, Nat.add_sub_cancel]
-      rw [hcoeffX]
-      rw [Nat.sub_add_cancel hkpos] at hwithin
-      norm_num only [Nat.cast_sub hkpos] at hwithin
-      rw [show (k : ℝ) - 1 + α + 1 = k + α by ring,
-        show n - (k - 1) = n - k + 1 by lia] at hwithin
-      have hdown :
-          (n + α) * (n + α + β + k) *
-              (shiftedJacobi (n - 1) α β).coeff k =
-            ((n - k : ℕ) : ℝ) * (n + α + β) *
-              (shiftedJacobi n α β).coeff k := by
-        rcases eq_or_lt_of_le hkle with rfl | hklt
-        · have hz : (shiftedJacobi (k - 1) α β).coeff k = 0 := by
-            rw [coeff_shiftedJacobi, ite_eq_right (by lia)]
-          rw [hz]
-          simp
-        · exact coeff_shiftedJacobi_pred_degree n k α β (by lia) hklt
-      have hcastUp : ((n + 1 - k : ℕ) : ℝ) = n + 1 - k := by
-        rw [Nat.cast_sub (by lia)]
-        push_cast
-        rfl
-      have hcastWithin : ((n - k + 1 : ℕ) : ℝ) = n - k + 1 := by
-        rw [Nat.cast_add, Nat.cast_sub hkle]
-        push_cast
-        rfl
-      have hcastDown : ((n - k : ℕ) : ℝ) = n - k := by rw [Nat.cast_sub hkle]
-      rw [hcastUp] at hup
-      rw [hcastWithin] at hwithin
-      rw [hcastDown] at hdown
-      have hA : (0 : ℝ) < n + 1 - k := by
-        rw [← hcastUp]
-        exact_mod_cast Nat.sub_pos_of_lt (show k < n + 1 by lia)
-      have hD : (0 : ℝ) < n + α + β + k := by linarith
-      have hF : (0 : ℝ) < n + α := by linarith
-      apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero hA.ne' hD.ne') hF.ne')
-      linear_combination
-        (2 * (n + 1) * (2 * n + α + β) * (n + α + β + k) * (n + α)) * hup +
-        (2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) *
-          (2 * n + α + β) * (n + α)) * hwithin +
-        ((n + 1 - k) * 2 * (2 * n + α + β + 2) * (n + α) * (n + β)) * hdown
-    · by_cases hksucc : k = n + 1
-      · subst k
-        have hcoeffX :
-            (X * shiftedJacobi n α β).coeff (n + 1) =
-              (shiftedJacobi n α β).coeff n := by rw [coeff_X_mul]
-        rw [hcoeffX]
-        have hle_succ : n + 1 ≤ n + 1 := le_rfl
-        have hle_self : n ≤ n := le_rfl
-        have hnle : ¬n + 1 ≤ n := by lia
-        have hnle_pred : ¬n + 1 ≤ n - 1 := by lia
-        simp only [coeff_shiftedJacobi, ite_eq_left hle_succ, ite_eq_left hle_self,
-          ite_eq_right hnle, ite_eq_right hnle_pred]
-        simp only [Nat.sub_self, Ring.choose_zero_right, mul_one]
-        have hlead := leading_choose_succ_degree n α β
-        norm_num only [Nat.cast_add, Nat.cast_one]
-        rw [pow_succ]
-        linear_combination (-2 * (2 * n + α + β)) *
-          ((-1 : ℝ) ^ n) * hlead
-      · have hklarge : n + 1 < k := by lia
-        have hcoeffX :
-            (X * shiftedJacobi n α β).coeff k =
-              (shiftedJacobi n α β).coeff (k - 1) := by
-          rw [show k = k - 1 + 1 by lia, coeff_X_mul, Nat.add_sub_cancel]
-        rw [hcoeffX]
-        simp [coeff_shiftedJacobi, Nat.not_le.mpr hklarge,
-          Nat.not_le.mpr (by lia : n < k), Nat.not_le.mpr (by lia : n < k - 1),
-          Nat.not_le.mpr (by lia : n - 1 < k)]
+      (2 * (n + 1) * (2 * n + α + β) * (n + α + β + k) * (n + α)) * hup +
+      (2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) * (2 * n + α + β) * (n + α)) * hwithin +
+      ((n + 1 - k) * 2 * (2 * n + α + β + 2) * (n + α) * (n + β)) * hdown
+  obtain rfl | hk : k = n + 1 ∨ n + 1 < k := by lia
+  · simp only [coeff_X_mul, coeff_shiftedJacobi, le_refl, ↓reduceIte, Nat.sub_self,
+      show ¬n + 1 ≤ n by lia, show ¬n + 1 ≤ n - 1 by lia, Ring.choose_zero_right, mul_one]
+    norm_num only [Nat.cast_add, Nat.cast_one]
+    rw [pow_succ]
+    linear_combination
+      (-2 * (2 * n + α + β)) * ((-1 : ℝ) ^ n) * leading_choose_succ_degree n α β
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
+  simp [coeff_X_mul, coeff_shiftedJacobi, show ¬j ≤ n by lia, show ¬j + 1 ≤ n - 1 by lia,
+    show ¬j + 1 ≤ n by lia]
 
 /-- The raw upper and current recurrence coefficients have the monic normalization ratios. -/
 private lemma shiftedJacobi_recurrence_up_normalization
