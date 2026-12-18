@@ -48,17 +48,4 @@ lemma has_gap_root_of_wronskian_pos_succ_atRoots {n : ℕ}
       (Set.mem_Ioo.mpr ⟨h.1, h.2⟩)
     exact ⟨x, hx0, hx⟩
 
-/-- The global reversed-Wronskian condition implies the root-local gap
-condition. -/
-lemma has_gap_root_of_wronskian_pos_succ {n : ℕ}
-    {p q : ℝ[X]} (hq_pos : HasPosLeadingCoeff q)
-    (hq_deg : q.natDegree = n + 1)
-    (hW : ∀ t : ℝ, 0 < q.derivative.eval t * p.eval t -
-      q.eval t * p.derivative.eval t)
-    (r : Fin (n + 1) → ℝ) (hr_mono : StrictMono r)
-    (hr_roots : ∀ k, q.IsRoot (r k)) :
-    ∀ k : Fin n, ∃ x, p.IsRoot x ∧ r k.castSucc < x ∧ x < r k.succ :=
-  has_gap_root_of_wronskian_pos_succ_atRoots hq_pos hq_deg r hr_mono hr_roots
-    fun k ↦ hW (r k)
-
 end RealRooted

@@ -113,8 +113,9 @@ theorem a358623_activeOffset_realRooted {P : Nat → ℝ[X]}
     intro n
     simpa [Q, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hrec n
   have hQrr : ∀ n : Nat, Q n ≠ 0 ∧ (Q n).Splits := by
-    exact RealRooted.isRealRooted_of_strictInterl_wagner_derivative_gap_lag_sequence
-      hQbase hQnonneg hQdeg (fun _ => by positivity) (fun _ => by positivity) hQrec
+    exact RealRooted.isRealRooted_of_strictInterl_chain_from_step <|
+      RealRooted.strictInterl_wagner_derivative_gap_lag_sequence
+        hQbase hQnonneg hQdeg (fun _ => by positivity) (fun _ => by positivity) hQrec
   intro n
   simpa [Q] using hQrr n
 

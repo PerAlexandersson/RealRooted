@@ -30,17 +30,6 @@ namespace Polynomial
 
 open Matrix RealRooted
 
-/-- The fixed-degree Sylvester matrix in lower and upper coefficient blocks.
-This uses the shared block identity in SchurDeterminantResultant. -/
-theorem sylvester_eq_fromBlocks_toeplitz {K : Type*} [Field K]
-    (p q : K[X]) (n : ℕ) :
-    sylvester p q (n + 1) (n + 1) =
-      (fromBlocks (toeplitzFin q.coeff n) (toeplitzFin p.coeff n)
-        (toeplitzFin (fun k => q.coeff (n + 1 - k)) n)ᵀ
-        (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ).submatrix
-        finSumFinEquiv.symm finSumFinEquiv.symm := by
-  exact sylvester_eq_coefficient_blocks p q n
-
 /-- The coefficient-product matrix and the fixed-degree Sylvester matrix have
 the same nullity when the first input has its stated degree. -/
 theorem finrank_ker_coefficient_products_eq_sylvester
@@ -65,7 +54,7 @@ theorem finrank_ker_coefficient_products_eq_sylvester
     exact pow_ne_zero _ (leadingCoeff_ne_zero.mpr hp)
   have he := finrank_ker_submatrix_equiv (fromBlocks A B C D) finSumFinEquiv.symm
   have hs : (fromBlocks A B C D).submatrix finSumFinEquiv.symm finSumFinEquiv.symm =
-      sylvester p q (n + 1) (n + 1) := (sylvester_eq_fromBlocks_toeplitz p q n).symm
+      sylvester p q (n + 1) (n + 1) := (sylvester_eq_coefficient_blocks p q n).symm
   rw [hs] at he
   exact (finrank_ker_mul_sub_mul_eq_fromBlocks A B C D hCD hD).trans he.symm
 

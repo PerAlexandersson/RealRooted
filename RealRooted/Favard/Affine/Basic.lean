@@ -146,16 +146,6 @@ theorem isRealRooted_of_favard_const_coeff {P : Nat → ℝ[X]} {α β : ℝ}
     (satisfiesFavardRecurrence_const_coeff hP0 hP1 hstep)
     (fun _ => hβ)
 
-/-- Nonzero consequence of the constant-coefficient Favard wrapper. -/
-theorem nonzero_of_favard_const_coeff {P : Nat → ℝ[X]} {α β : ℝ}
-    (hβ : 0 < β)
-    (hP0 : P 0 = 1)
-    (hP1 : P 1 = X - C α)
-    (hstep : ∀ n : Nat, P (n + 2) = (X - C α) * P (n + 1) - C β * P n) :
-    ∀ n : Nat, P n ≠ 0 :=
-  ne_zero_of_isRealRooted_sequence <|
-    isRealRooted_of_favard_const_coeff hβ hP0 hP1 hstep
-
 /-- Parameterized Favard wrapper.  This packages the monic shape
 `P_{n+2} = (X - α_{n+1}) P_{n+1} - β_{n+1} P_n`, with `β_{n+1} > 0`. -/
 theorem favardInterlacing_param_coeff {P : Nat → ℝ[X]} {α β : Nat → ℝ}
@@ -176,17 +166,6 @@ theorem isRealRooted_of_favard_param_coeff {P : Nat → ℝ[X]} {α β : Nat →
       P (n + 2) = (X - C (α (n + 1))) * P (n + 1) - C (β (n + 1)) * P n) :
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
   isRealRooted_of_favard ⟨hP0, hP1, hstep⟩ hβ
-
-/-- Nonzero consequence of the parameterized Favard wrapper. -/
-theorem nonzero_of_favard_param_coeff {P : Nat → ℝ[X]} {α β : Nat → ℝ}
-    (hβ : ∀ n : Nat, 0 < β (n + 1))
-    (hP0 : P 0 = 1)
-    (hP1 : P 1 = X - C (α 0))
-    (hstep : ∀ n : Nat,
-      P (n + 2) = (X - C (α (n + 1))) * P (n + 1) - C (β (n + 1)) * P n) :
-    ∀ n : Nat, P n ≠ 0 :=
-  ne_zero_of_isRealRooted_sequence <|
-    isRealRooted_of_favard_param_coeff hβ hP0 hP1 hstep
 
 /-- Positive-slope affine Favard wrapper.  This packages the recurring
 nonmonic Chebyshev-style shape
@@ -214,18 +193,6 @@ theorem isRealRooted_of_favard_affine_const_coeff {P : Nat → ℝ[X]} {s α β 
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
   isRealRooted_of_strictInterl_chain_from_step <|
     favardInterlacing_affine_const_coeff hs hβ hP0 hP1 hstep
-
-/-- Nonzero consequence of the positive-slope affine Favard wrapper. -/
-theorem nonzero_of_favard_affine_const_coeff {P : Nat → ℝ[X]} {s α β : ℝ}
-    (hs : 0 < s)
-    (hβ : 0 < β)
-    (hP0 : P 0 = 1)
-    (hP1 : P 1 = C s * X - C α)
-    (hstep : ∀ n : Nat, P (n + 2) = (C s * X - C α) * P (n + 1) - C β * P n) :
-    ∀ n : Nat, P n ≠ 0 :=
-  ne_zero_of_isRealRooted_sequence <|
-    isRealRooted_of_favard_affine_const_coeff hs hβ hP0 hP1 hstep
-
 
 /-- Consecutive interlacing for the positive-slope parameterized affine Favard
 wrapper. -/
@@ -273,22 +240,5 @@ theorem isRealRooted_of_favard_affine_param_coeff
     ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
   isRealRooted_of_strictInterl_chain_from_step <|
     favardInterlacing_affine_param_coeff hs hβ hP0 hP1 hstep
-
-/-- Nonzero consequence of the positive-slope parameterized affine Favard
-wrapper. -/
-theorem nonzero_of_favard_affine_param_coeff
-    {P : Nat → ℝ[X]} {s α β : Nat → ℝ}
-    (hs : ∀ n : Nat, 0 < s n)
-    (hβ : ∀ n : Nat, 0 < β (n + 1))
-    (hP0 : P 0 = 1)
-    (hP1 : P 1 = C (s 0) * X - C (α 0))
-    (hstep : ∀ n : Nat,
-      P (n + 2) =
-        (C (s (n + 1)) * X - C (α (n + 1))) * P (n + 1) -
-          C (β (n + 1)) * P n) :
-    ∀ n : Nat, P n ≠ 0 :=
-  ne_zero_of_isRealRooted_sequence <|
-    isRealRooted_of_favard_affine_param_coeff hs hβ hP0 hP1 hstep
-
 
 end RealRooted

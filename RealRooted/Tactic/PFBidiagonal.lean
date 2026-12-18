@@ -69,21 +69,6 @@ theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_jensenPencil
   isPFPolynomial_of_bidiagonalOperator_sequence hbase hdeg
     (BidiagonalJensenPencilCertificate.toPFPreserver_sequence hcert) hrec
 
-/-- Tail-start sequence wrapper using per-row Jensen-pencil certificates. -/
-theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_jensenPencil_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hcert : ∀ n : Nat, N ≤ n →
-      BidiagonalJensenPencilCertificate (alpha n) (beta n) (d n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) = bidiagonalOperator (alpha n) (beta n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_bidiagonalOperator_sequence_from N hbase hdeg
-    (BidiagonalJensenPencilCertificate.toPFPreserver_sequence_from
-       N hcert) hrec
-
 /-- Sequence wrapper using bundled cubic-residual certificates as row hints. -/
 theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_cubicResidualCertificate
     {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ} {d : Nat → ℕ}
@@ -96,22 +81,6 @@ theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_cubicResidualCertificat
     ∀ n : Nat, IsPFPolynomial (P n) :=
   isPFPolynomial_of_bidiagonalOperator_sequence hbase hdeg
     (BidiagonalCubicResidualCertificate.toPFPreserver_sequence hcert) hrec
-
-/-- Tail-start sequence wrapper using bundled cubic-residual certificates as
-row hints. -/
-theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_cubicResidualCertificate_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hcert : ∀ n : Nat, N ≤ n →
-      BidiagonalCubicResidualCertificate (alpha n) (beta n) (d n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) = bidiagonalOperator (alpha n) (beta n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_bidiagonalOperator_sequence_from N hbase hdeg
-    (BidiagonalCubicResidualCertificate.toPFPreserver_sequence_from
-       N hcert) hrec
 
 /-- Sequence wrapper for Family H-style second-derivative recurrences with an
 explicit per-row PF-bidiagonal preserver.
@@ -139,28 +108,6 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence
       (secondDerivativeBidiagonalForm_eq_bidiagonalOperator
         (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)))
 
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence`. -/
-theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_from
-    {P : Nat → ℝ[X]} {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hpres : ∀ n : Nat, N ≤ n →
-      BidiagonalPFPreserver
-        (fun k => secondDerivativeQuadraticCoeff (a0 n) (b1 n) (c2 n) k)
-        (fun k => secondDerivativeQuadraticCoeff (a1 n) (b2 n) (c3 n) k)
-        (d n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_bidiagonalOperator_sequence_from N hbase hdeg hpres
-    (fun n hn => (hrec n hn).trans
-      (secondDerivativeBidiagonalForm_eq_bidiagonalOperator
-        (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)))
-
 /-- Sequence wrapper for second-derivative recurrences whose preserver is
 stated using named coefficient-bidiagonal functions. -/
 theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_norm
@@ -181,28 +128,6 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_norm
   isPFPolynomial_of_bidiagonalOperator_sequence hbase hdeg hpres
     (fun n => (hrec n).trans (hnorm n))
 
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_norm`. -/
-theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_norm_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ}
-    {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hpres : ∀ n : Nat, N ≤ n →
-      BidiagonalPFPreserver (alpha n) (beta n) (d n))
-    (hnorm : ∀ n : Nat, N ≤ n →
-      secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n) =
-        bidiagonalOperator (alpha n) (beta n) (P n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_bidiagonalOperator_sequence_from N hbase hdeg hpres
-    (fun n hn => (hrec n hn).trans (hnorm n hn))
-
 /-- Sequence wrapper for Family H-style second-derivative recurrences using
 per-row Jensen-pencil certificates. -/
 theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_jensenPencil
@@ -221,27 +146,6 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_jensenPenci
     ∀ n : Nat, IsPFPolynomial (P n) :=
   isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence hbase hdeg
     (BidiagonalJensenPencilCertificate.toPFPreserver_sequence hcert) hrec
-
-/-- Tail-start second-derivative wrapper using per-row Jensen-pencil
-certificates for the canonical coefficient functions. -/
-theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_jensenPencil_from
-    {P : Nat → ℝ[X]} {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hcert : ∀ n : Nat, N ≤ n →
-      BidiagonalJensenPencilCertificate
-        (fun k => secondDerivativeQuadraticCoeff (a0 n) (b1 n) (c2 n) k)
-        (fun k => secondDerivativeQuadraticCoeff (a1 n) (b2 n) (c3 n) k)
-        (d n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_from N hbase hdeg
-    (BidiagonalJensenPencilCertificate.toPFPreserver_sequence_from
-       N hcert) hrec
 
 /-- Sequence wrapper for second-derivative recurrences whose Jensen
 certificates are attached to named coefficient-bidiagonal functions. -/
@@ -264,30 +168,6 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_jensenPenci
     (BidiagonalJensenPencilCertificate.toPFPreserver_sequence hcert)
     hnorm hrec
 
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_jensenPencil_norm`. -/
-theorem
-    isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_jensenPencil_norm_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ}
-    {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hcert : ∀ n : Nat, N ≤ n →
-      BidiagonalJensenPencilCertificate (alpha n) (beta n) (d n))
-    (hnorm : ∀ n : Nat, N ≤ n →
-      secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n) =
-        bidiagonalOperator (alpha n) (beta n) (P n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_norm_from N hbase hdeg
-    (BidiagonalJensenPencilCertificate.toPFPreserver_sequence_from
-       N hcert) hnorm hrec
-
 /-- Sequence wrapper for second-derivative PF-bidiagonal recurrences using
 bundled cubic-residual certificates as row hints. -/
 theorem
@@ -307,28 +187,6 @@ theorem
     ∀ n : Nat, IsPFPolynomial (P n) :=
   isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence hbase hdeg
     (BidiagonalCubicResidualCertificate.toPFPreserver_sequence hcert) hrec
-
-/-- Tail-start second-derivative wrapper using bundled cubic-residual
-certificates attached to the canonical coefficient functions. -/
-theorem
-    isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate_from
-    {P : Nat → ℝ[X]} {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hcert : ∀ n : Nat, N ≤ n →
-      BidiagonalCubicResidualCertificate
-        (fun k => secondDerivativeQuadraticCoeff (a0 n) (b1 n) (c2 n) k)
-        (fun k => secondDerivativeQuadraticCoeff (a1 n) (b2 n) (c3 n) k)
-        (d n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_from N hbase hdeg
-    (BidiagonalCubicResidualCertificate.toPFPreserver_sequence_from
-       N hcert) hrec
 
 /-- Sequence wrapper for second-derivative recurrences whose certificate is
 stated using named coefficient-bidiagonal functions.
@@ -355,34 +213,6 @@ theorem
   isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_norm hbase hdeg
     (BidiagonalCubicResidualCertificate.toPFPreserver_sequence hcert)
     hnorm hrec
-
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert_norm`.
-
-This is useful for `n`-dependent coefficient-bidiagonal certificates whose
-common Jensen factor only has the stable residual shape from a cutoff row
-onward. -/
-theorem
-    isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert_norm_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ}
-    {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hcert : ∀ n : Nat, N ≤ n →
-      BidiagonalCubicResidualCertificate (alpha n) (beta n) (d n))
-    (hnorm : ∀ n : Nat, N ≤ n →
-      secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n) =
-        bidiagonalOperator (alpha n) (beta n) (P n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_norm_from N hbase hdeg
-    (BidiagonalCubicResidualCertificate.toPFPreserver_sequence_from
-       N hcert) hnorm hrec
 
 /-- Sequence wrapper whose per-row Jensen-pencil certificates are supplied by
 common-factor residual cubic certificates. -/
@@ -412,35 +242,6 @@ theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_cubicResidual
       halpha hbeta hpencil hA hB hS)
     hrec
 
-/-- Tail-start version of
-`isPFPolynomial_of_bidiagonalOperator_sequence_of_cubicResidual`. -/
-theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_cubicResidual_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ}
-    {d m : Nat → ℕ} {A B : Nat → ℝ[X]} {S : Nat → ℝ → ℝ[X]}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (halpha : ∀ n : Nat, N ≤ n →
-      jensenPolynomial (d n) (alpha n) = ((X + 1 : ℝ[X]) ^ m n) * A n)
-    (hbeta : ∀ n : Nat, N ≤ n →
-      X * jensenPolynomial (d n) (beta n) =
-        ((X + 1 : ℝ[X]) ^ m n) * B n)
-    (hpencil : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      bidiagonalJensenPencil (alpha n) (beta n) (d n) lam =
-        ((X + 1 : ℝ[X]) ^ m n) * S n lam)
-    (hA : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (A n))
-    (hB : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (B n))
-    (hS : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate (S n lam))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) = bidiagonalOperator (alpha n) (beta n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_bidiagonalOperator_sequence_of_cubicResidualCertificate_from
-     N hbase hdeg
-    (bidiagonalCubicResidualCertificate_sequence_of_cubicResidual_from
-      N halpha hbeta hpencil hA hB hS)
-    hrec
-
 /-- Sequence wrapper whose residual pencil is derived from the endpoint
 factorizations as `A n + C lam * B n`. -/
 theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_endpoint_cubicResidual
@@ -464,32 +265,6 @@ theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_endpoint_cubicResidual
      hbase hdeg
     (bidiagonalCubicResidualCertificate_sequence_of_endpoint_cubicResidual
       halpha hbeta hA hB hS)
-    hrec
-
-/-- Tail-start version of
-`isPFPolynomial_of_bidiagonalOperator_sequence_of_endpoint_cubicResidual`. -/
-theorem isPFPolynomial_of_bidiagonalOperator_sequence_of_endpoint_cubicResidual_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ}
-    {d m : Nat → ℕ} {A B : Nat → ℝ[X]}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (halpha : ∀ n : Nat, N ≤ n →
-      jensenPolynomial (d n) (alpha n) = ((X + 1 : ℝ[X]) ^ m n) * A n)
-    (hbeta : ∀ n : Nat, N ≤ n →
-      X * jensenPolynomial (d n) (beta n) =
-        ((X + 1 : ℝ[X]) ^ m n) * B n)
-    (hA : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (A n))
-    (hB : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (B n))
-    (hS : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate (A n + C lam * B n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) = bidiagonalOperator (alpha n) (beta n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_bidiagonalOperator_sequence_of_cubicResidualCertificate_from
-     N hbase hdeg
-    (bidiagonalCubicResidualCertificate_sequence_of_endpoint_cubicResidual_from
-      N halpha hbeta hA hB hS)
     hrec
 
 /-- Sequence wrapper for Family H-style second-derivative recurrences.
@@ -532,43 +307,6 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidu
       halpha hbeta hpencil hA hB hS)
     hrec
 
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidual`. -/
-theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidual_from
-    {P : Nat → ℝ[X]} {a0 a1 b1 b2 c2 c3 : Nat → ℝ}
-    {d m : Nat → ℕ} {A B : Nat → ℝ[X]} {S : Nat → ℝ → ℝ[X]}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (halpha : ∀ n : Nat, N ≤ n →
-      jensenPolynomial (d n)
-          (fun k => secondDerivativeQuadraticCoeff (a0 n) (b1 n) (c2 n) k) =
-        ((X + 1 : ℝ[X]) ^ m n) * A n)
-    (hbeta : ∀ n : Nat, N ≤ n →
-      X * jensenPolynomial (d n)
-          (fun k => secondDerivativeQuadraticCoeff (a1 n) (b2 n) (c3 n) k) =
-        ((X + 1 : ℝ[X]) ^ m n) * B n)
-    (hpencil : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      bidiagonalJensenPencil
-          (fun k => secondDerivativeQuadraticCoeff (a0 n) (b1 n) (c2 n) k)
-          (fun k => secondDerivativeQuadraticCoeff (a1 n) (b2 n) (c3 n) k)
-          (d n) lam =
-        ((X + 1 : ℝ[X]) ^ m n) * S n lam)
-    (hA : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (A n))
-    (hB : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (B n))
-    (hS : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate (S n lam))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate_from
-     N hbase hdeg
-    (bidiagonalCubicResidualCertificate_sequence_of_cubicResidual_from
-      N halpha hbeta hpencil hA hB hS)
-    hrec
-
 /-- Second-derivative sequence wrapper whose residual pencil is derived from
 the endpoint factorizations as `A n + C lam * B n`. -/
 theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cubicResidual
@@ -597,38 +335,6 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cu
      hbase hdeg
     (bidiagonalCubicResidualCertificate_sequence_of_endpoint_cubicResidual
       halpha hbeta hA hB hS)
-    hrec
-
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cubicResidual`. -/
-theorem
-    isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cubicResidual_from
-    {P : Nat → ℝ[X]} {a0 a1 b1 b2 c2 c3 : Nat → ℝ}
-    {d m : Nat → ℕ} {A B : Nat → ℝ[X]}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (halpha : ∀ n : Nat, N ≤ n →
-      jensenPolynomial (d n)
-          (fun k => secondDerivativeQuadraticCoeff (a0 n) (b1 n) (c2 n) k) =
-        ((X + 1 : ℝ[X]) ^ m n) * A n)
-    (hbeta : ∀ n : Nat, N ≤ n →
-      X * jensenPolynomial (d n)
-          (fun k => secondDerivativeQuadraticCoeff (a1 n) (b2 n) (c3 n) k) =
-        ((X + 1 : ℝ[X]) ^ m n) * B n)
-    (hA : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (A n))
-    (hB : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (B n))
-    (hS : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate (A n + C lam * B n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate_from
-     N hbase hdeg
-    (bidiagonalCubicResidualCertificate_sequence_of_endpoint_cubicResidual_from
-      N halpha hbeta hA hB hS)
     hrec
 
 /-- Second-derivative sequence wrapper using the quadratic Jensen
@@ -660,35 +366,6 @@ theorem
      hbase hdeg
     (secondDerivativeBidiagonalCubicResidualCertificate_sequence
       hd hA hB hS)
-    hrec
-
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_quadraticCubicResidual`. -/
-theorem
-    isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_quadraticCubicResidual_from
-    {P : Nat → ℝ[X]} {a0 a1 b1 b2 c2 c3 : Nat → ℝ} {d : Nat → ℕ}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (hd : ∀ n : Nat, N ≤ n → 2 ≤ d n)
-    (hA : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate
-      (quadraticJensenResidual (c2 n) (b1 n - c2 n) (a0 n) (d n)))
-    (hB : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate
-      (X * quadraticJensenResidual (c3 n) (b2 n - c3 n) (a1 n) (d n)))
-    (hS : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate
-        (quadraticBidiagonalPencilResidual
-          (c2 n) (b1 n - c2 n) (a0 n)
-          (c3 n) (b2 n - c3 n) (a1 n) lam (d n)))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidualCertificate_from
-     N hbase hdeg
-    (secondDerivativeBidiagonalCubicResidualCertificate_sequence_from
-      N hd hA hB hS)
     hrec
 
 /-- Sequence wrapper for second-derivative recurrences with unbundled
@@ -727,43 +404,6 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidu
       halpha hbeta hpencil hA hB hS)
     hnorm hrec
 
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidual_norm`. -/
-theorem
-    isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicResidual_norm_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ}
-    {a0 a1 b1 b2 c2 c3 : Nat → ℝ}
-    {d m : Nat → ℕ} {A B : Nat → ℝ[X]} {S : Nat → ℝ → ℝ[X]}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (halpha : ∀ n : Nat, N ≤ n →
-      jensenPolynomial (d n) (alpha n) = ((X + 1 : ℝ[X]) ^ m n) * A n)
-    (hbeta : ∀ n : Nat, N ≤ n →
-      X * jensenPolynomial (d n) (beta n) =
-        ((X + 1 : ℝ[X]) ^ m n) * B n)
-    (hpencil : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      bidiagonalJensenPencil (alpha n) (beta n) (d n) lam =
-        ((X + 1 : ℝ[X]) ^ m n) * S n lam)
-    (hA : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (A n))
-    (hB : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (B n))
-    (hS : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate (S n lam))
-    (hnorm : ∀ n : Nat, N ≤ n →
-      secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n) =
-        bidiagonalOperator (alpha n) (beta n) (P n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert_norm_from
-     N hbase hdeg
-    (bidiagonalCubicResidualCertificate_sequence_of_cubicResidual_from
-      N halpha hbeta hpencil hA hB hS)
-    hnorm hrec
-
 /-- Normalized second-derivative sequence wrapper whose residual pencil is
 derived from the endpoint factorizations as `A n + C lam * B n`. -/
 theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cubicResidual_norm
@@ -795,40 +435,5 @@ theorem isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cu
     (bidiagonalCubicResidualCertificate_sequence_of_endpoint_cubicResidual
       halpha hbeta hA hB hS)
     hnorm hrec
-
-/-- Tail-start version of
-`isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cubicResidual_norm`. -/
-theorem
-    isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_endpoint_cubicResidual_norm_from
-    {P : Nat → ℝ[X]} {alpha beta : Nat → ℕ → ℝ}
-    {a0 a1 b1 b2 c2 c3 : Nat → ℝ}
-    {d m : Nat → ℕ} {A B : Nat → ℝ[X]}
-    (N : Nat)
-    (hbase : ∀ n : Nat, n ≤ N → IsPFPolynomial (P n))
-    (hdeg : ∀ n : Nat, N ≤ n → (P n).natDegree ≤ d n)
-    (halpha : ∀ n : Nat, N ≤ n →
-      jensenPolynomial (d n) (alpha n) = ((X + 1 : ℝ[X]) ^ m n) * A n)
-    (hbeta : ∀ n : Nat, N ≤ n →
-      X * jensenPolynomial (d n) (beta n) =
-        ((X + 1 : ℝ[X]) ^ m n) * B n)
-    (hA : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (A n))
-    (hB : ∀ n : Nat, N ≤ n → CubicPFDiscriminantCertificate (B n))
-    (hS : ∀ n : Nat, N ≤ n → ∀ lam : ℝ, 0 ≤ lam →
-      CubicPFDiscriminantCertificate (A n + C lam * B n))
-    (hnorm : ∀ n : Nat, N ≤ n →
-      secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n) =
-        bidiagonalOperator (alpha n) (beta n) (P n))
-    (hrec : ∀ n : Nat, N ≤ n →
-      P (n + 1) =
-        secondDerivativeBidiagonalForm
-          (a0 n) (a1 n) (b1 n) (b2 n) (c2 n) (c3 n) (P n)) :
-    ∀ n : Nat, IsPFPolynomial (P n) :=
-  isPFPolynomial_of_secondDerivativeBidiagonalForm_sequence_of_cubicCert_norm_from
-     N hbase hdeg
-    (bidiagonalCubicResidualCertificate_sequence_of_endpoint_cubicResidual_from
-      N halpha hbeta hA hB hS)
-    hnorm hrec
-
 
 end RealRooted

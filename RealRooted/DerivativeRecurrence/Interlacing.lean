@@ -175,7 +175,10 @@ theorem derivRec₂_hasNonnegCoeffs {E : ℕ → ℝ[X]}
       simpa only [hrec n] using
         (((hA n).mul ih.derivative.derivative).add ((hB n).mul ih.derivative)).add ((hE n).mul ih)
 
-private theorem hasNonnegCoeffs_mul_add_mul_derivative_aux {U V Q : ℝ[X]} {N : ℕ}
+/-- One step: `U * Q + V * Q'` has nonnegative coefficients when `Q` does and
+`coeff_k (U Q + V Q') = ∑_{i + j = k + 1} (V_i j + U_{i-1}) q_j` has nonnegative terms
+for every `j` up to a degree bound for `Q`. -/
+theorem hasNonnegCoeffs_mul_add_mul_derivative {U V Q : ℝ[X]} {N : ℕ}
     (hdeg : Q.natDegree ≤ N) (hV0 : 0 ≤ V.coeff 0)
     (hmult : ∀ i (j : ℕ), j ≤ N → 0 ≤ V.coeff (i + 1) * j + U.coeff i)
     (hQ : HasNonnegCoeffs Q) : HasNonnegCoeffs (U * Q + V * Q.derivative) := by
@@ -210,7 +213,7 @@ theorem derivativeRecurrence_hasNonnegCoeffs_of_mult_le {D : ℕ → ℕ}
   | n + 1 => by
       have ih := derivativeRecurrence_hasNonnegCoeffs_of_mult_le hrec hdeg hA0 hmult h0 n
       rw [hrec n, add_comm]
-      exact hasNonnegCoeffs_mul_add_mul_derivative_aux
+      exact hasNonnegCoeffs_mul_add_mul_derivative
         (hdeg n) (hA0 n) (hmult n) ih
 
 /-- `derivativeRecurrence_hasNonnegCoeffs_of_mult_le` for the degree bound `D₀ + d * n`. -/
@@ -295,15 +298,6 @@ open Polynomial
 namespace RealRooted
 
 variable {P U V W : ℕ → ℝ[X]} {D₀ : ℕ}
-
-/-- One step: `U * Q + V * Q'` has nonnegative coefficients when `Q` does and
-`coeff_k (U Q + V Q') = ∑_{i + j = k + 1} (V_i j + U_{i-1}) q_j` has nonnegative terms
-for every `j` up to a degree bound for `Q`. -/
-theorem hasNonnegCoeffs_mul_add_mul_derivative {U V Q : ℝ[X]} {N : ℕ}
-    (hdeg : Q.natDegree ≤ N) (hV0 : 0 ≤ V.coeff 0)
-    (hmult : ∀ i (j : ℕ), j ≤ N → 0 ≤ V.coeff (i + 1) * j + U.coeff i)
-    (hQ : HasNonnegCoeffs Q) : HasNonnegCoeffs (U * Q + V * Q.derivative) :=
-  hasNonnegCoeffs_mul_add_mul_derivative_aux hdeg hV0 hmult hQ
 
 /-- Rows of a derivative-lag recurrence with nonnegative coefficients, from nonnegative
 multipliers.  The multiplier condition `hmult` only involves `j ≤ D₀ + d * (n + 1)`, the

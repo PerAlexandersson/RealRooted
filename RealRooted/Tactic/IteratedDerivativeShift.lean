@@ -59,18 +59,6 @@ theorem iterateTDeriv_sequence_splits
     ∀ i : Nat, (iterateTDeriv (eps i) (K i) (P i)).Splits := fun i =>
   RealRooted.splits_iterateTDeriv (heps i) (hP i)
 
-/-- Consecutive positive pointwise derivative-shift iterates of a nonzero split
-polynomial are strictly interlacing. -/
-theorem iterateTDeriv_sequence_strictInterl_succ
-    {eps : Nat → ℝ} {P : Nat → ℝ[X]} (K : Nat → ℕ)
-    (heps : ∀ i : Nat, 0 < eps i)
-    (hP0 : ∀ i : Nat, P i ≠ 0)
-    (hP : ∀ i : Nat, (P i).Splits) :
-    ∀ i : Nat,
-      StrictInterl (iterateTDeriv (eps i) (K i) (P i))
-        (iterateTDeriv (eps i) (K i + 1) (P i)) := fun i =>
-  RealRooted.strictInterl_iterateTDeriv_succ (heps i) (hP0 i) (hP i)
-
 /-- Pointwise iterated derivative shifts preserve degree. -/
 theorem iterateTDeriv_sequence_natDegree
     {eps : Nat → ℝ} {P : Nat → ℝ[X]} {K : Nat → ℕ} :

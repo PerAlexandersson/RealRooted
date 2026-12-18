@@ -600,18 +600,6 @@ private lemma normalizedQuadraticFamily_strictInterl_of_lt
   · simpa only [normalizedQuadraticFamily, b_y, cy, bz, cz] using hpackage.toStrictInterl
   · simpa only [normalizedQuadraticFamily, b_y, cy, bz, cz] using hordered
 
-/-- For `0 ≤ z < y < 1/3`, the roots of `H_y` and `H_z` occur in the strict order
-`-1 < r₁(y) < r₁(z) < r₂(y) < r₂(z)`. -/
-theorem normalizedQuadraticFamily_exists_ordered_roots
-    {y z : ℝ} (hy₀ : 0 ≤ y) (hy₁ : y < 1 / 3) (hz₀ : 0 ≤ z) (hzy : z < y) :
-    ∃ r₁ r₂ s₁ s₂ : ℝ,
-      -1 < r₁ ∧ r₁ < s₁ ∧ s₁ < r₂ ∧ r₂ < s₂ ∧
-      (normalizedQuadraticFamily y).IsRoot r₁ ∧
-      (normalizedQuadraticFamily y).IsRoot r₂ ∧
-      (normalizedQuadraticFamily z).IsRoot s₁ ∧
-      (normalizedQuadraticFamily z).IsRoot s₂ :=
-  (normalizedQuadraticFamily_strictInterl_of_lt hy₀ hy₁ hz₀ hzy).2
-
 private lemma normalizedQuadraticFamily_one_third_strictInterl
     {z : ℝ} (hz₀ : 0 ≤ z) (hz₁ : z < 1 / 3) :
     StrictInterl (normalizedQuadraticFamily (1 / 3)) (normalizedQuadraticFamily z) := by

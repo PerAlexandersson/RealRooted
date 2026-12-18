@@ -34,17 +34,6 @@ namespace Polynomial
 open Matrix RealRooted
 open scoped ComplexConjugate
 
-/-- The exact coefficient-product identity behind the Schur determinant.
-Unlike the determinant identity, this retains the matrix kernel. -/
-theorem eval_radialSchurMatrix_eq_coefficient_products {p : ℂ[X]} {n : ℕ} (hp : p.natDegree = n + 1)
-    (r : ℂ) :
-    (evalRingHom r).mapMatrix (radialSchurMatrix p.coeff (n + 1) (n + 1)) =
-      toeplitzFin (p.reciprocalConjugate r).coeff n *
-          (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ -
-        toeplitzFin p.coeff n *
-          (toeplitzFin (fun k => (p.reciprocalConjugate r).coeff (n + 1 - k)) n)ᵀ := by
-  exact eval_radialSchurMatrix hp r
-
 /-- The nonzero radial row powers preserve the evaluated Schur nullity,
 with no monicity or nonzero coefficient-vector hypothesis. -/
 theorem finrank_ker_schurPolynomialMatrix_eq_radial
@@ -98,7 +87,7 @@ private theorem finrank_ker_schurPolynomialMatrix_le_gcd_of_degree
     have hec := congrArg
       (fun M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ =>
         Module.finrank ℂ (LinearMap.ker M.mulVecLin))
-      (eval_radialSchurMatrix_eq_coefficient_products hn r)
+      (eval_radialSchurMatrix hn r)
     exact he.trans_le (hec.trans_le
       (finrank_ker_coefficient_products_le_natDegree_gcd hp hn
         (by simpa only [hn] using natDegree_reciprocalConjugate_le p r)))

@@ -113,23 +113,6 @@ theorem strictInterl_nonpos_lag_sequence_den {P : Nat → ℝ[X]}
   strictInterl_nonpos_lag_sequence (A := A) hbase hpos hB_nonpos
     (fun n => eq_of_C_mul_eq_C_mul (hden n) (hraw n)) hdeg_succ hno
 
-/-- Real-rootedness corollary for denominator-fused nonpositive-lag
-Liu--Wang induction. -/
-theorem isRealRooted_of_nonpos_lag_sequence_den {P : Nat → ℝ[X]}
-    {A B : Nat → ℝ[X]} {d : Nat → ℝ}
-    (hbase : StrictInterl (P 0) (P 1))
-    (hpos : ∀ n : Nat, HasPosLeadingCoeff (P n))
-    (hB_nonpos : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → (B n).eval r ≤ 0)
-    (hden : ∀ n : Nat, d n ≠ 0)
-    (hraw : ∀ n : Nat,
-      C (d n) * P (n + 2) =
-        C (d n) * (A n * P (n + 1) + B n * P n))
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
-  isRealRooted_of_strictInterl_chain_from_step <|
-    strictInterl_nonpos_lag_sequence_den hbase hpos hB_nonpos hden hraw hdeg_succ hno
-
 /-- Sequence-level Liu--Wang induction for globally nonpositive negative
 constant lag. -/
 theorem strictInterl_negative_const_lag_sequence {P : Nat → ℝ[X]}
@@ -162,20 +145,6 @@ theorem strictInterl_negative_square_lag_sequence {P : Nat → ℝ[X]}
     (B := fun n => -(C (c n)) * (q n) ^ 2) hbase hpos
     (fun n _ _ => eval_neg_C_mul_sq_nonpos_of_nonneg (hc n))
     hrec hdeg_succ hno
-
-/-- Real-rootedness corollary for the negative-square sequence wrapper. -/
-theorem isRealRooted_of_negative_square_lag_sequence {P : Nat → ℝ[X]}
-    {A q : Nat → ℝ[X]} {c : Nat → ℝ}
-    (hbase : StrictInterl (P 0) (P 1))
-    (hpos : ∀ n : Nat, HasPosLeadingCoeff (P n))
-    (hc : ∀ n : Nat, 0 ≤ c n)
-    (hrec : ∀ n : Nat,
-      P (n + 2) = A n * P (n + 1) + (-(C (c n)) * (q n) ^ 2) * P n)
-    (hdeg_succ : ∀ n : Nat, (P n).natDegree + 1 = (P (n + 1)).natDegree)
-    (hno : ∀ n : Nat, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
-  isRealRooted_of_strictInterl_chain_from_step <|
-    strictInterl_negative_square_lag_sequence hbase hpos hc hrec hdeg_succ hno
 
 /-- Sequence-level negative-square lag with unit scalar coefficient.
 

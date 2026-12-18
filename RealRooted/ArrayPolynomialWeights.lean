@@ -210,7 +210,8 @@ theorem dNorm_recurrence_one (m : ℕ) :
     cWeight_zero_index]
   ring
 
-private theorem dNorm_recurrence_aux (m l : ℕ) (hl : l ≤ m) :
+/-- The coefficient recurrence under its sharp index hypothesis. -/
+theorem dNorm_recurrence_of_le (m l : ℕ) (hl : l ≤ m) :
     dNorm (m + 3) (l + 2)
       = dNorm (m + 2) (l + 2)
         + alphaC (m + 3) * dNorm (m + 1) (l + 1)
@@ -242,15 +243,7 @@ theorem dNorm_recurrence (m l : ℕ) (hl : l + 2 ≤ m) :
       = dNorm (m + 2) (l + 2)
         + alphaC (m + 3) * dNorm (m + 1) (l + 1)
         + betaC (m + 3) * dNorm m l :=
-  dNorm_recurrence_aux m l (by lia)
-
-/-- The coefficient recurrence under its sharp index hypothesis. -/
-theorem dNorm_recurrence_of_le (m l : ℕ) (hl : l ≤ m) :
-    dNorm (m + 3) (l + 2)
-      = dNorm (m + 2) (l + 2)
-        + alphaC (m + 3) * dNorm (m + 1) (l + 1)
-        + betaC (m + 3) * dNorm m l :=
-  dNorm_recurrence_aux m l hl
+  dNorm_recurrence_of_le m l (by lia)
 
 /-! ### Identification with the inclusion-exclusion count -/
 

@@ -90,43 +90,12 @@ theorem isRealRooted_of_hadamardProduct_scalar_sequence
   have hproduct := (hproduct_pf n).ne_zero_and_splits (hproduct_ne n)
   simpa [hrow n] using isRealRooted_C_mul hproduct.1 hproduct.2 (hc n)
 
-/-- Pointwise Hadamard products of nonnegative, nonzero split polynomial
-families are zero or split, have nonnegative coefficients, and have only
-nonpositive roots. -/
-theorem hadamardProduct_sequence_nonneg_realrooted {P Q : Nat → ℝ[X]}
-    (hPnonneg : ∀ i : Nat, HasNonnegCoeffs (P i))
-    (hQnonneg : ∀ i : Nat, HasNonnegCoeffs (Q i))
-    (hP : ∀ i : Nat, P i ≠ 0 ∧ (P i).Splits)
-    (hQ : ∀ i : Nat, Q i ≠ 0 ∧ (Q i).Splits) :
-    ∀ i : Nat,
-      (hadamardProduct (P i) (Q i) = 0 ∨
-          (hadamardProduct (P i) (Q i)).Splits) ∧
-        HasNonnegCoeffs (hadamardProduct (P i) (Q i)) ∧
-        ∀ r ∈ (hadamardProduct (P i) (Q i)).roots, r ≤ 0 := fun i =>
-  garloffWagnerHadamardNonnegRealRooted_of_nonnegStrictInterl
-    (hPnonneg i) (hQnonneg i) (hP i) (hQ i)
-
 /-- Pointwise Hadamard products preserve coefficientwise nonnegativity. -/
 theorem hadamardProduct_sequence_nonneg_coeffs {P Q : Nat → ℝ[X]}
     (hPnonneg : ∀ i : Nat, HasNonnegCoeffs (P i))
     (hQnonneg : ∀ i : Nat, HasNonnegCoeffs (Q i)) :
     ∀ i : Nat, HasNonnegCoeffs (hadamardProduct (P i) (Q i)) := fun i =>
   HasNonnegCoeffs.hadamardProduct (hPnonneg i) (hQnonneg i)
-
-/-- Pointwise Hadamard products preserve the indicated interlacing of two
-pairs with nonnegative coefficients. -/
-theorem hadamardProduct_sequence_interl {F G P Q : Nat → ℝ[X]}
-    (hF : ∀ i : Nat, HasNonnegCoeffs (F i))
-    (hG : ∀ i : Nat, HasNonnegCoeffs (G i))
-    (hP : ∀ i : Nat, HasNonnegCoeffs (P i))
-    (hQ : ∀ i : Nat, HasNonnegCoeffs (Q i))
-    (hFG : ∀ i : Nat, StrictInterl (F i) (G i))
-    (hPQ : ∀ i : Nat, StrictInterl (P i) (Q i)) :
-    ∀ i : Nat,
-      Interl (hadamardProduct (F i) (P i)) (hadamardProduct (G i) (Q i)) :=
-  fun i =>
-    StrictInterl.interl_hadamardProduct
-      (hF i) (hG i) (hP i) (hQ i) (hFG i) (hPQ i)
 
 end Tactic
 end RealRooted

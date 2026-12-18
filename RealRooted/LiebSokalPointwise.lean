@@ -515,17 +515,6 @@ theorem MvUpperHalfPlaneStable.sub_pderiv_of_stable_pencil_of_degreeOf_le_one
           simpa using MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one
             hi z (z i)] at hne
 
-/-- One-variable Lieb--Sokal step under an explicit stable-pencil hypothesis. -/
-theorem MvUpperHalfPlaneStable.sub_pderiv_of_stable_pencil
-    {sigma : Type*} {F G : MvPolynomial sigma ℂ}
-    (hF : MvUpperHalfPlaneStable F) (hG : MvUpperHalfPlaneStable G)
-    (hGma : MvPolynomial.IsMultiaffine G) (i : sigma)
-    (hFG : ∀ z : sigma → ℂ, (∀ j, 0 < (z j).im) →
-      ∀ w : ℂ, 0 < w.im →
-        MvPolynomial.eval z F + w * MvPolynomial.eval z G ≠ 0) :
-    MvUpperHalfPlaneStable (F - MvPolynomial.pderiv i G) :=
-  hF.sub_pderiv_of_stable_pencil_of_degreeOf_le_one hG i (hGma i) hFG
-
 /-! ## The one-minus-partial-derivative operator -/
 
 /-- Apply `1 - ∂ᵢ` to a multivariate polynomial. -/

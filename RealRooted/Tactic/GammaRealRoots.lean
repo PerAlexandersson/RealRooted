@@ -17,19 +17,6 @@ open Polynomial
 
 namespace RealRooted
 
-/-- A pointwise nonzero, split, nonnegative gamma-polynomial family within its
-ambient degree bounds has pointwise nonzero split gamma transforms. -/
-theorem isRealRooted_gammaTransform_sequence_of_nonneg
-    {d : Nat → Nat} {Γ : Nat → ℝ[X]}
-    (hdeg : ∀ i : Nat, (Γ i).natDegree ≤ d i / 2)
-    (hne : ∀ i : Nat, Γ i ≠ 0)
-    (hsplits : ∀ i : Nat, (Γ i).Splits)
-    (hnn : ∀ i : Nat, HasNonnegCoeffs (Γ i)) :
-    ∀ i : Nat, gammaTransform (d i) (Γ i) ≠ 0 ∧
-      (gammaTransform (d i) (Γ i)).Splits := fun i =>
-  isRealRooted_gammaTransform_of_isRealRooted_of_hasNonnegCoeffs
-    (hdeg i) (hne i) (hsplits i) (hnn i)
-
 /-- Gamma transforms of a pointwise nonnegative polynomial family have only
 nonpositive roots. -/
 theorem hasRootsNonpos_gammaTransform_sequence_of_nonneg
@@ -37,22 +24,6 @@ theorem hasRootsNonpos_gammaTransform_sequence_of_nonneg
     (hnn : ∀ i : Nat, HasNonnegCoeffs (Γ i)) :
     ∀ i : Nat, HasRootsNonpos (gammaTransform (d i) (Γ i)) := fun i =>
   hasRootsNonpos_gammaTransform_of_hasNonnegCoeffs (hnn i)
-
-/-- A pointwise nonzero split gamma-polynomial family with nonpositive roots,
-within its ambient degree bounds, has gamma transforms with the same
-properties. -/
-theorem gammaTransform_sequence_realrooted_and_roots_nonpos_of_roots_nonpos
-    {d : Nat → Nat} {Γ : Nat → ℝ[X]}
-    (hdeg : ∀ i : Nat, (Γ i).natDegree ≤ d i / 2)
-    (hne : ∀ i : Nat, Γ i ≠ 0)
-    (hsplits : ∀ i : Nat, (Γ i).Splits)
-    (hnp : ∀ i : Nat, HasRootsNonpos (Γ i)) :
-    ∀ i : Nat,
-      (gammaTransform (d i) (Γ i) ≠ 0 ∧
-        (gammaTransform (d i) (Γ i)).Splits) ∧
-        HasRootsNonpos (gammaTransform (d i) (Γ i)) := fun i =>
-  isRealRooted_and_hasRootsNonpos_gammaTransform_of_isRealRooted_of_hasRootsNonpos
-    (hdeg i) (hne i) (hsplits i) (hnp i)
 
 /-- Within the pointwise ambient degree bounds, nonzero split gamma transforms
 with nonpositive roots come from gamma polynomials with the same properties. -/

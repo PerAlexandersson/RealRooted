@@ -253,32 +253,6 @@ theorem splits_of_forall_pos_nhdsGT_add_C_mul_family_of_succDegree
   splits_of_eventually_nhdsGT_add_C_mul_family_of_succDegree
     (eventually_nhdsGT_of_forall_pos hfamily) hf_pos hg_pos hsucc
 
-/-- `Filter.Eventually` packaging of the right-neighborhood endpoint theorem
-when eventual nonvanishing and eventual splitting are produced separately. -/
-theorem splits_of_eventually_nhdsGT_ne_zero_and_splits
-    {f g : ℝ[X]}
-    (hne : ∀ᶠ μ in 𝓝[>] (0 : ℝ), (f + C μ * g) ≠ 0)
-    (hsplit : ∀ᶠ μ in 𝓝[>] (0 : ℝ), (f + C μ * g).Splits)
-    (hf_pos : 0 < f.leadingCoeff)
-    (hg_pos : 0 < g.leadingCoeff)
-    (hsucc : g.natDegree = f.natDegree + 1) :
-    f.Splits :=
-  splits_of_eventually_nhdsGT_add_C_mul_family_of_succDegree
-    (hne.and hsplit) hf_pos hg_pos hsucc
-
-/-- Closed-ray neighborhood form of the succ-degree left endpoint. -/
-theorem splits_of_eventually_nhdsGE_add_C_mul_family_of_succDegree
-    {f g : ℝ[X]}
-    (hfamily : ∀ᶠ μ in 𝓝[≥] (0 : ℝ),
-      ((f + C μ * g) ≠ 0 ∧ (f + C μ * g).Splits))
-    (hf_pos : 0 < f.leadingCoeff)
-    (hg_pos : 0 < g.leadingCoeff)
-    (hsucc : g.natDegree = f.natDegree + 1) :
-    f.Splits :=
-  splits_of_eventually_nhdsGT_add_C_mul_family_of_succDegree
-    (hfamily.filter_mono (nhdsWithin_mono _ Set.Ioi_subset_Ici_self))
-    hf_pos hg_pos hsucc
-
 /-- If every member `f + C μ * g`, `μ > 0`, of the affine family is
 real-rooted, both `f` and `g` have positive leading coefficients, and
 `g.natDegree = f.natDegree + 1`, then the lower-degree member `f` splits. -/

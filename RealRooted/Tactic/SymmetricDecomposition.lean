@@ -81,47 +81,6 @@ theorem isRealRooted_of_fPolynomial_sequence_isRealRooted_cert
     ∀ i : Nat, P i ≠ 0 ∧ (P i).Splits := fun i =>
   isRealRooted_of_fPolynomial_isRealRooted_cert (hdeg i) (hfPrr i) (hnn i)
 
-/-- Pointwise forward transport of strict interlacing through `fPolynomial`, assuming
-nonnegative coefficients and the stated ambient-degree bounds for both sequences. -/
-theorem strictInterl_fPolynomial_sequence_of_strictInterl
-    {d : Nat → Nat} {U V : Nat → ℝ[X]}
-    (hud : ∀ i : Nat, (U i).natDegree ≤ d i)
-    (hvd : ∀ i : Nat, (V i).natDegree ≤ d i)
-    (hu_nonneg : ∀ i : Nat, HasNonnegCoeffs (U i))
-    (hv_nonneg : ∀ i : Nat, HasNonnegCoeffs (V i))
-    (hstrictInterl : ∀ i : Nat, StrictInterl (U i) (V i)) :
-    ∀ i : Nat, StrictInterl (fPolynomial (d i) (U i)) (fPolynomial (d i) (V i)) :=
-  fun i => strictInterl_fPolynomial_of_strictInterl (hud i) (hvd i)
-    (hu_nonneg i) (hv_nonneg i) (hstrictInterl i)
-
-/-- Pointwise reverse transport of strict interlacing through `fPolynomial`, assuming
-nonnegative coefficients and the stated ambient-degree bounds for both sequences. -/
-theorem strictInterl_of_strictInterl_fPolynomial_sequence
-    {d : Nat → Nat} {U V : Nat → ℝ[X]}
-    (hud : ∀ i : Nat, (U i).natDegree ≤ d i)
-    (hvd : ∀ i : Nat, (V i).natDegree ≤ d i)
-    (hu_nonneg : ∀ i : Nat, HasNonnegCoeffs (U i))
-    (hv_nonneg : ∀ i : Nat, HasNonnegCoeffs (V i))
-    (hstrictInterl : ∀ i : Nat,
-      StrictInterl (fPolynomial (d i) (U i)) (fPolynomial (d i) (V i))) :
-    ∀ i : Nat, StrictInterl (U i) (V i) := fun i =>
-  strictInterl_of_strictInterl_fPolynomial (hud i) (hvd i)
-    (hu_nonneg i) (hv_nonneg i) (hstrictInterl i)
-
-/-- Pointwise positive-combination real-rootedness after `fPolynomial`, assuming strict
-interlacing, nonnegative coefficients, and the stated ambient-degree bounds. -/
-theorem posComboRealRooted_fPolynomial_sequence_of_strictInterl
-    {d : Nat → Nat} {U V : Nat → ℝ[X]}
-    (hstrictInterl : ∀ i : Nat, StrictInterl (U i) (V i))
-    (hud : ∀ i : Nat, (U i).natDegree ≤ d i)
-    (hvd : ∀ i : Nat, (V i).natDegree ≤ d i)
-    (hu_nonneg : ∀ i : Nat, HasNonnegCoeffs (U i))
-    (hv_nonneg : ∀ i : Nat, HasNonnegCoeffs (V i)) :
-    ∀ i : Nat, PosComboRealRooted (fPolynomial (d i) (U i))
-      (fPolynomial (d i) (V i)) := fun i =>
-  posComboRealRooted_fPolynomial_of_strictInterl (hstrictInterl i) (hud i) (hvd i)
-    (hu_nonneg i) (hv_nonneg i)
-
 namespace Tactic
 
 end Tactic

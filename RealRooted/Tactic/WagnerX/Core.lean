@@ -130,20 +130,6 @@ theorem strictInterl_wagner_derivative_gap_lag_sequence {P : Nat → ℝ[X]} {a 
       hprev (hnonneg n) (hnonneg (n + 1)) (hdeg n) (ha n) (hc n)
   simpa [← hrec n] using hstep
 
-/-- Real-rootedness corollary for active Wagner derivative-gap-lag recurrences. -/
-theorem isRealRooted_of_strictInterl_wagner_derivative_gap_lag_sequence
-    {P : Nat → ℝ[X]} {a c : Nat → ℝ}
-    (hbase : StrictInterl (P 0) (P 1))
-    (hnonneg : ∀ n : Nat, HasNonnegCoeffs (P n))
-    (hdeg : ∀ n : Nat, 2 ≤ (P (n + 1)).natDegree)
-    (ha : ∀ n : Nat, 0 < a n)
-    (hc : ∀ n : Nat, 0 < c n)
-    (hrec : ∀ n : Nat,
-      P (n + 2) = X * (C (c n) * (P (n + 1)).derivative + C (a n) * P n)) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
-  isRealRooted_of_strictInterl_chain_from_step <|
-    strictInterl_wagner_derivative_gap_lag_sequence hbase hnonneg hdeg ha hc hrec
-
 /-- Sequence induction for scalar-left active Wagner derivative-gap-lag recurrences. -/
 theorem strictInterl_wagner_derivative_gap_lag_sequence_den
     {P : Nat → ℝ[X]} {a c d : Nat → ℝ}
@@ -163,22 +149,6 @@ theorem strictInterl_wagner_derivative_gap_lag_sequence_den
     strictInterl_wagner_derivative_gap_lag_step_den
       hprev (hnonneg n) (hnonneg (n + 1)) (hdeg n) (ha n) (hc n) (hd n)
       (hrec n)
-
-/-- Real-rootedness corollary for scalar-left active Wagner gap-lag recurrences. -/
-theorem isRealRooted_of_strictInterl_wagner_derivative_gap_lag_sequence_den
-    {P : Nat → ℝ[X]} {a c d : Nat → ℝ}
-    (hbase : StrictInterl (P 0) (P 1))
-    (hnonneg : ∀ n : Nat, HasNonnegCoeffs (P n))
-    (hdeg : ∀ n : Nat, 2 ≤ (P (n + 1)).natDegree)
-    (ha : ∀ n : Nat, 0 < a n)
-    (hc : ∀ n : Nat, 0 < c n)
-    (hd : ∀ n : Nat, 0 < d n)
-    (hrec : ∀ n : Nat,
-      C (d n) * P (n + 2) =
-        X * (C (c n) * (P (n + 1)).derivative + C (a n) * P n)) :
-    ∀ n : Nat, P n ≠ 0 ∧ (P n).Splits :=
-  isRealRooted_of_strictInterl_chain_from_step <|
-    strictInterl_wagner_derivative_gap_lag_sequence_den hbase hnonneg hdeg ha hc hd hrec
 
 end RealRooted
 

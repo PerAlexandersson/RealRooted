@@ -133,10 +133,15 @@ private theorem isRealStableLimit_of_forall_eq_zero
       Complex.ofReal_add, Complex.ofReal_natCast, Complex.ofReal_one]
       using (ht.tendstoUniformly_const (α := τ ⊕ σ → ℂ)).tendstoLocallyUniformly
 
-private theorem isRealStableLimit_of_cofinal_realGlue
-    (P : (σ →₀ ℕ) → MvPolynomial τ ℝ) (b : ℕ → ℕ) (hb : Tendsto b atTop atTop)
-    (h : ∀ m, MvRealStableOrZero
-      (realGlue P (fun α => fall α (constExp σ (b m + 1))) (constExp σ (b m + 1)))) :
+/-- Cofinal-subsequence form of Borcea--Brändén, arXiv:0809.0401,
+Theorem 5.1 (real reverse implication). -/
+theorem isRealStableLimit_of_cofinal_constExp_realGlue_stableOrZero
+    (P : (σ →₀ ℕ) → MvPolynomial τ ℝ) (b : ℕ → ℕ)
+    (hb : Tendsto b atTop atTop)
+    (h : ∀ m,
+      MvRealStableOrZero
+        (realGlue P (fun α => fall α (constExp σ (b m + 1)))
+          (constExp σ (b m + 1)))) :
     IsRealStableLimit P := by
   classical
   by_cases hzero : ∀ α, P α = 0
@@ -201,19 +206,7 @@ theorem isRealStableLimit_of_forall_realGlue_stableOrZero
     (h : ∀ β : σ →₀ ℕ,
       MvRealStableOrZero (realGlue P (fun α => fall α β) β)) :
     IsRealStableLimit P := by
-  exact isRealStableLimit_of_cofinal_realGlue P id tendsto_id fun _ => h _
-
-/-- Cofinal-subsequence form of Borcea--Brändén, arXiv:0809.0401,
-Theorem 5.1 (real reverse implication). -/
-theorem isRealStableLimit_of_cofinal_constExp_realGlue_stableOrZero
-    (P : (σ →₀ ℕ) → MvPolynomial τ ℝ) (b : ℕ → ℕ)
-    (hb : Tendsto b atTop atTop)
-    (h : ∀ m,
-      MvRealStableOrZero
-        (realGlue P (fun α => fall α (constExp σ (b m + 1)))
-          (constExp σ (b m + 1)))) :
-    IsRealStableLimit P := by
-  exact isRealStableLimit_of_cofinal_realGlue P b hb h
+  exact isRealStableLimit_of_cofinal_constExp_realGlue_stableOrZero P id tendsto_id fun _ => h _
 
 /-- **Borcea--Brändén, arXiv:0809.0401, Theorem 5.1 (real case).**
 A real formal series is a locally uniform limit of real stable polynomials if

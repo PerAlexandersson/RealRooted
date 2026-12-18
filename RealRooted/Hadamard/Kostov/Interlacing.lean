@@ -31,8 +31,7 @@ lemma chain_lt {α : Type*} [Preorder α] {p : ℕ → α} {k : ℕ}
     ∀ i j, i < j → j ≤ k → p i < p j := by
   exact fun i j hij hjk => lt_of_lt_of_le (h i (by lia)) (chain_le h (i + 1) j hij hjk)
 
-private lemma moebius_lt' {a b : ℝ} (hab : a < b) (hb : b < 1) :
-    a / (1 - a) < b / (1 - b) := by
+lemma moebius_lt {a b : ℝ} (hab : a < b) (hb : b < 1) : a / (1 - a) < b / (1 - b) := by
   rw [div_lt_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 
@@ -212,7 +211,7 @@ lemma Alt.of_bernOp {n : ℕ} (hn : 2 ≤ n) {F : ℝ[X]} (h0 : F.eval 0 = 0) (h
   have hBt : ∀ i ≤ k, (bernOp n F).eval (a i) = (1 - a i) ^ n * p.eval (t i) := fun i hi =>
     bernOp_eval_eq n F (a i) (hlt1 i hi).ne
   have htinc : ∀ i < k, t i < t (i + 1) := fun i hi =>
-    moebius_lt' (hinc i hi) (hlt1 (i + 1) hi)
+    moebius_lt (hinc i hi) (hlt1 (i + 1) hi)
   have hpalt : ∀ i < k, p.eval (t i) * p.eval (t (i + 1)) < 0 := by
     intro i hi
     have := halt i hi
@@ -638,10 +637,6 @@ lemma interlace_of_between {k : ℕ} (z : Fin k → ℝ) (u : Fin (k + 1) → �
   intro i
   have := hσ i
   rwa [hid] at this
-
-lemma moebius_lt {a b : ℝ} (hab : a < b) (hb : b < 1) : a / (1 - a) < b / (1 - b) := by
-  exact moebius_lt' hab hb
-
 
 end Kostov
 end RealRooted

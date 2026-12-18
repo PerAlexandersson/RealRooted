@@ -45,20 +45,6 @@ theorem sequence_zero_or_splits {F G : Nat → ℝ[X]}
   RealRooted.HermitePoulain.applyAsDifferentialOperator_eq_zero_or_splits
     (hF n) (hG n)
 
-/-- Under the hypotheses of `sequence_zero_or_splits`, pointwise nonvanishing of the images
-implies that every image splits. -/
-theorem sequence_splits_of_nonzero {F G : Nat → ℝ[X]}
-    (hF : ∀ n : Nat, F n ≠ 0 ∧ (F n).Splits)
-    (hG : ∀ n : Nat, G n ≠ 0 ∧ (G n).Splits)
-    (hout :
-      ∀ n : Nat,
-        RealRooted.HermitePoulain.applyAsDifferentialOperator (F n) (G n)
-          ≠ 0) :
-    ∀ n : Nat,
-      (RealRooted.HermitePoulain.applyAsDifferentialOperator
-        (F n) (G n)).Splits := fun n =>
-  splits_of_nonzero (hF n) (hG n) (hout n)
-
 end HermitePoulain
 
 end Tactic
