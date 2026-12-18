@@ -540,124 +540,51 @@ theorem b132GF_quadratic {u : ℝ} (hu : 0 < u) {z : ℂ} (hz : ‖z‖ < (4 * (
     (u : ℂ) * z * (1 - s * z) * (b132GF u z) ^ 2 +
       plin z s * b132GF u z - (s ^ 2 * z ^ 2 - s * z + 1) = 0 := by
   intro s
-  set B := b132GF u z
-  set Bb := bbar132GF u z
-  have hB_norm := b132GF_summable_norm hu hz
-  have hBb_norm := bbar132GF_summable_norm hu hz
-  have hB_sum : Summable (fun n : ℕ => b132C u n * z ^ n) := hB_norm.of_norm
-  have hBb_sum : Summable (fun n : ℕ => bbar132C u n * z ^ n) := hBb_norm.of_norm
-  have hB0 : b132C u 0 = 1 := by simp [b132C, b132_zero]
-  have hBb0 : bbar132C u 0 = 0 := by simp [bbar132C, bbar132_zero]
-  have hBb1 : bbar132C u 1 = 1 := by simp [bbar132C, bbar132_one]
-  have hBn0 : bnot132C u 0 = 1 := by simp [bnot132C, bnot132_zero]
-  have hBn1 : bnot132C u 1 = 0 := by simp [bnot132C, bnot132_one]
-  have hBn_eq : ∀ n, bnot132C u n = b132C u n - bbar132C u n := by
-    intro n
-    have h := congrArg (Polynomial.eval (-u)) (b132_eq_Bbar_add_Bnot n)
-    simp only [Polynomial.eval_add] at h
-    unfold bnot132C b132C bbar132C
-    rw [show (bnot132 n).eval (-u) = (b132 n).eval (-u) - (bbar132 n).eval (-u) by linarith,
-        Complex.ofReal_sub]
-  let a : ℕ → ℂ := fun n => if n = 0 then 0 else b132C u n * z ^ n
-  have ha_norm : Summable (fun n => ‖a n‖) := by
-    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_) hB_norm
-    dsimp only [a]; split_ifs
-    · simp only [norm_zero, Complex.norm_mul, norm_pow]; positivity
-    · exact le_rfl
-  have hB_tail : ∑' m : ℕ, b132C u (m + 1) * z ^ (m + 1) = B - 1 := by
-    have hsplit := hB_sum.tsum_eq_zero_add
-    change _ = (∑' n, b132C u n * z ^ n) - 1
-    rw [hsplit, hB0]; ring
-  have hBb_tail : ∑' m : ℕ, bbar132C u (m + 1) * z ^ (m + 1) = Bb := by
-    have hsplit := hBb_sum.tsum_eq_zero_add
-    change _ = ∑' n, bbar132C u n * z ^ n
-    rw [hsplit, hBb0]; ring
-  have ha_sum : ∑' n, a n = B - 1 := by
-    rw [ha_norm.of_norm.tsum_eq_zero_add]
-    simp only [a, ↓reduceIte, zero_add, Nat.add_eq_zero_iff, one_ne_zero, and_false]
-    exact hB_tail
-  have hB1 : Summable (fun m : ℕ => b132C u (m + 1) * z ^ (m + 1)) :=
-    (summable_nat_add_iff 1).mpr hB_sum
-  have hBb1_s : Summable (fun m : ℕ => bbar132C u (m + 1) * z ^ (m + 1)) :=
-    (summable_nat_add_iff 1).mpr hBb_sum
-  have heq1 : Bb = z + z * Bb - (u : ℂ) * z * (B - Bb - 1) := by
-    have hBb_shift : Bb = z + ∑' m : ℕ, bbar132C u (m + 2) * z ^ (m + 2) := by
-      change ∑' n, bbar132C u n * z ^ n = _
-      rw [hBb_sum.tsum_eq_zero_add, ((summable_nat_add_iff 1).mpr hBb_sum).tsum_eq_zero_add,
-          hBb0, hBb1]; ring
-    have hstep1 : ∀ m : ℕ, bbar132C u (m + 2) * z ^ (m + 2) =
-        z * (bbar132C u (m + 1) * z ^ (m + 1)) -
-        (u : ℂ) * z * (b132C u (m + 1) * z ^ (m + 1) - bbar132C u (m + 1) * z ^ (m + 1)) := by
-      intro m
-      have hrec := congrArg (Polynomial.eval (-u)) (bbar132_succ_succ m)
-      simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X] at hrec
-      have hcast : bbar132C u (m + 2) =
-          bbar132C u (m + 1) - (u : ℂ) * (b132C u (m + 1) - bbar132C u (m + 1)) := by
-        rw [← hBn_eq (m + 1)]
-        unfold bbar132C bnot132C
-        rw [hrec, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_neg]; ring
-      rw [hcast]; ring
-    conv_lhs => rw [hBb_shift]
-    simp_rw [hstep1]
-    rw [Summable.tsum_sub (hBb1_s.mul_left z) ((hB1.sub hBb1_s).mul_left ((u : ℂ) * z)),
-        tsum_mul_left, tsum_mul_left, Summable.tsum_sub hB1 hBb1_s, hB_tail, hBb_tail]
-    ring
-  have heq2 : B - Bb = 1 + z * (B - 1) - (u : ℂ) * z * (B - 1) ^ 2 := by
-    let c : ℕ → ℂ := fun n => ∑ k ∈ Finset.range (n + 1), a k * a (n - k)
-    have hcauchy : (B - 1) ^ 2 = ∑' n : ℕ, c n := by
-      rw [sq, ← ha_sum]
-      exact tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm ha_norm ha_norm
-    have hc_sum : Summable c := (summable_norm_sum_mul_range_of_summable_norm ha_norm
-      ha_norm).of_norm
-    have hdiff_fun : (fun n : ℕ => bnot132C u n * z ^ n) =
-        (fun n : ℕ => b132C u n * z ^ n - bbar132C u n * z ^ n) := by
-      ext n; rw [hBn_eq n]; ring
-    have hdiff_sum : Summable (fun n : ℕ => bnot132C u n * z ^ n) := by
-      rw [hdiff_fun]; exact hB_sum.sub hBb_sum
-    have hBnot_eq : B - Bb = ∑' n : ℕ, bnot132C u n * z ^ n := by
-      rw [hdiff_fun, Summable.tsum_sub hB_sum hBb_sum]; rfl
-    have hBnot_shift : ∑' n : ℕ, bnot132C u n * z ^ n =
-        1 + ∑' m : ℕ, bnot132C u (m + 2) * z ^ (m + 2) := by
-      rw [hdiff_sum.tsum_eq_zero_add, ((summable_nat_add_iff 1).mpr hdiff_sum).tsum_eq_zero_add,
-          hBn0, hBn1]; ring
-    have hconv_term : ∀ m : ℕ, c (m + 1) =
-        (∑ k ∈ Finset.Ico 1 (m + 1), b132C u k * b132C u (m + 1 - k)) * z ^ (m + 1) := by
-      intro m
-      dsimp only [c]
-      have hsplit : Finset.range (m + 2) = insert 0 (insert (m + 1) (Finset.Ico 1 (m + 1))) := by
-        ext k; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]; lia
-      rw [hsplit, Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_mul]
-      simp only [a, ↓reduceIte, zero_mul, Nat.sub_self, mul_zero, zero_add]
-      refine Finset.sum_congr rfl fun k hk => ?_
-      simp only [Finset.mem_Ico] at hk
-      have h1 : k ≠ 0 := by lia
-      have h2 : m + 1 - k ≠ 0 := by lia
-      simp only [h1, h2, ↓reduceIte]
-      have hpow : z ^ k * z ^ (m + 1 - k) = z ^ (m + 1) := by
-        rw [← pow_add, Nat.add_sub_of_le (by lia)]
-      linear_combination b132C u k * b132C u (m + 1 - k) * hpow
-    have hstep2 : ∀ m : ℕ, bnot132C u (m + 2) * z ^ (m + 2) =
-        z * (b132C u (m + 1) * z ^ (m + 1)) - (u : ℂ) * z * c (m + 1) := by
-      intro m
-      have hrec := congrArg (Polynomial.eval (-u)) (bnot132_succ_succ m)
-      simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
-        Polynomial.eval_finsetSum] at hrec
-      have hcast : bnot132C u (m + 2) = b132C u (m + 1) -
-          (u : ℂ) * ∑ k ∈ Finset.Ico 1 (m + 1), b132C u k * b132C u (m + 1 - k) := by
-        unfold bnot132C b132C
-        rw [hrec, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_sum]
-        simp only [Complex.ofReal_mul]; ring
-      rw [hcast, hconv_term m]; ring
-    have hc1 : Summable (fun m : ℕ => c (m + 1)) := (summable_nat_add_iff 1).mpr hc_sum
-    have hc0 : c 0 = 0 := by simp [c, a]
-    have hc_tail : ∑' m : ℕ, c (m + 1) = (B - 1) ^ 2 := by
-      rw [hcauchy, hc_sum.tsum_eq_zero_add, hc0, zero_add]
-    conv_lhs => rw [hBnot_eq, hBnot_shift]
-    simp_rw [hstep2]
-    rw [Summable.tsum_sub (hB1.mul_left z) (hc1.mul_left ((u : ℂ) * z)),
-        tsum_mul_left, tsum_mul_left, hB_tail, hc_tail]
-    ring
-  unfold plin
-  linear_combination (1 - s * z) * heq2 + heq1
+  have hBn := b132GF_summable_norm hu hz
+  have hF := hBn.of_norm.hasSum
+  have hG := (bbar132GF_summable_norm hu hz).of_norm.hasSum
+  have hN : Summable fun n => ‖b132C u (n + 1) * z ^ (n + 1)‖ := (summable_nat_add_iff 1).2 hBn
+  obtain ⟨hB0, hB1, hBb0, hBb1⟩ : b132C u 0 = 1 ∧ b132C u 1 = 1 ∧ bbar132C u 0 = 0 ∧
+      bbar132C u 1 = 1 := by
+    simp [b132C, bbar132C, b132_zero, b132_one, bbar132_zero, bbar132_one]
+  have hC : ∀ n, b132C u n = bbar132C u n + bnot132C u n := fun n => by
+    simp [b132C, bbar132C, bnot132C, b132_eq_Bbar_add_Bnot n]
+  have hbn : ∀ n, bnot132C u (n + 2) =
+      b132C u (n + 1) - u * ∑ k ∈ Finset.Ico 1 (n + 1), b132C u k * b132C u (n + 1 - k) :=
+    fun n => by
+      simp only [bnot132C, b132C, bnot132_succ_succ, eval_add, eval_mul, eval_X, eval_finsetSum]
+      push_cast; ring
+  have r1 : ∀ m : ℕ, bbar132C u (m + 2) * z ^ (m + 2) = z * (bbar132C u (m + 1) * z ^ (m + 1)) -
+      u * z * (b132C u (m + 1) * z ^ (m + 1) - bbar132C u (m + 1) * z ^ (m + 1)) := fun m => by
+    rw [hC]
+    simp only [bbar132C, bnot132C, bbar132_succ_succ, eval_add, eval_mul, eval_X]
+    push_cast; ring
+  have r2 : ∀ n : ℕ, b132C u (n + 3) * z ^ (n + 3) - bbar132C u (n + 3) * z ^ (n + 3) =
+      z * (b132C u (n + 2) * z ^ (n + 2)) - u * z * ∑ k ∈ Finset.range (n + 1),
+        b132C u (k + 1) * z ^ (k + 1) * (b132C u (n - k + 1) * z ^ (n - k + 1)) := fun n => by
+    have hs : (∑ k ∈ Finset.Ico 1 (n + 1 + 1), b132C u k * b132C u (n + 1 + 1 - k)) *
+        z ^ (n + 2) = ∑ k ∈ Finset.range (n + 1),
+          b132C u (k + 1) * z ^ (k + 1) * (b132C u (n - k + 1) * z ^ (n - k + 1)) := by
+      rw [Finset.sum_Ico_eq_sum_range, Finset.sum_mul]
+      refine Finset.sum_congr (by simp) fun k hk => ?_
+      rw [Finset.mem_range] at hk
+      rw [show n + 1 + 1 - (1 + k) = n - k + 1 by lia, add_comm 1 k,
+        show n + 2 = k + 1 + (n - k + 1) by lia, pow_add]
+      ring
+    rw [hC (n + 3), hbn (n + 1), ← hs]; ring
+  have hsq := (summable_norm_sum_mul_range_of_summable_norm hN hN).of_norm.hasSum
+  have hT := ((hasSum_nat_add_iff' 1).2 hF).unique hN.of_norm.hasSum
+  rw [← tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm hN hN, ← hT] at hsq
+  have h1 := (hasSum_nat_add_iff' 2).2 hG
+  have h2 := (hasSum_nat_add_iff' 3).2 (hF.sub hG)
+  simp only [r1] at h1
+  simp only [r2] at h2
+  have e1 := h1.unique (((hasSum_nat_add_iff' 1).2 hG).mul_left z |>.sub
+    ((((hasSum_nat_add_iff' 1).2 hF).sub ((hasSum_nat_add_iff' 1).2 hG)).mul_left (u * z)))
+  have e2 := h2.unique ((((hasSum_nat_add_iff' 2).2 hF).mul_left z).sub (hsq.mul_left (u * z)))
+  have h3 : bnot132C u 2 = 1 := by simpa [hB1] using hbn 0
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, hB0, hB1, hBb0, hBb1] at e1 e2
+  unfold plin b132GF
+  linear_combination (1 - s * z) * (e2 + z ^ 2 * (hC 2) + z ^ 2 * h3) + e1
 
 end RealRooted.BigDescents132.Lee
