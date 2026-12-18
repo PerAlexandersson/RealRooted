@@ -44,109 +44,70 @@ theorem interl_pascalState_of_prefix
     induction k with
     | zero =>
         intro hk
-        have he : ∀ i, i ≤ 0 → C 0 i = p 0 := by
-          intro i hi
-          have : i = 0 := by lia
-          subst i
-          exact hzero 0 hk
-        refine ⟨?_, ?_, ?_⟩
-        · intro i hi
-          rw [he i hi]
-          exact ⟨(hp 0 (by lia)).1, (hp 0 (by lia)).2,
-            (hp 0 (by lia)).2.interl_self⟩
-        · intro i l hli hi
-          rw [he i hi, he l (by lia)]
-          exact (hp 0 (by lia)).2.interl_self
-        · intro i hi
-          rw [he i hi]
-          exact hadj 0 hk
+        have h0 := (hp 0 (by lia)).2
+        have he (i : ℕ) (hi : i ≤ 0) : C 0 i = p 0 := Nat.le_zero.1 hi ▸ hzero 0 hk
+        refine ⟨fun i hi => ?_, fun i l _ hi => ?_, fun i hi => ?_⟩ <;> rw [he i hi]
+        exacts [⟨(hp 0 (by lia)).1, h0, h0.interl_self⟩, he l (by lia) ▸ h0.interl_self,
+          hadj 0 hk]
     | succ k ih =>
         intro hk
         have hprev := ih (by lia)
-        have hcurr : ∀ i, i ≤ k + 1 →
-            C (k + 1) i ≠ 0 ∧ IsPFPolynomial (C (k + 1) i) ∧
-              Interl (C (k + 1) i) (p (k + 1)) := by
+        have hp1 := hp (k + 1) (by lia)
+        have hn (i : ℕ) (hi : i ≤ k) :=
+          And.intro (hnn (k + 1) hk i (by lia)) (hnn k (by lia) i hi)
+        have hs (i : ℕ) (hi : i < k + 1) : C (k + 1) (i + 1) = C (k + 1) i + C k i := by
+          simpa only [Nat.add_sub_cancel] using hsucc (k + 1) hk i hi
+        have hcurr : ∀ i, i ≤ k + 1 → C (k + 1) i ≠ 0 ∧ IsPFPolynomial (C (k + 1) i) ∧
+            Interl (C (k + 1) i) (p (k + 1)) := by
           intro i
           induction i with
-          | zero =>
-              intro _
-              rw [hzero (k + 1) hk]
-              exact ⟨(hp (k + 1) (by lia)).1, (hp (k + 1) (by lia)).2,
-                (hp (k + 1) (by lia)).2.interl_self⟩
+          | zero => intro _; rw [hzero (k + 1) hk]; exact ⟨hp1.1, hp1.2, hp1.2.interl_self⟩
           | succ i ihi =>
               intro hi
-              have hci := ihi (by lia)
-              have hpi := hprev.1 i (by lia)
-              have hrec : C (k + 1) (i + 1) = C (k + 1) i + C k i := by
-                simpa only [Nat.add_sub_cancel] using hsucc (k + 1) hk i (by lia)
-              have hne : C (k + 1) (i + 1) ≠ 0 := by
-                rw [hrec]
-                exact add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-                  (hnn (k + 1) hk i (by lia)) (hnn k (by lia) i (by lia)) hpi.1
-              have hint : Interl (C (k + 1) (i + 1)) (p (k + 1)) := by
-                rw [hrec]
-                exact interl_add_left_of_common_right_of_nonneg hci.2.2
-                  (hprev.2.2 i (by lia))
-                  (hnn (k + 1) hk i (by lia)) (hnn k (by lia) i (by lia))
-              refine ⟨hne, ?_, hint⟩
-              apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-                (hnn (k + 1) hk (i + 1) hi)
-              exact Or.inr (hint.toStrictInterl_of_ne hne (hp (k + 1) (by lia)).1).1.2
-        have hlow : ∀ i, i ≤ k → Interl (C k i) (C (k + 1) i) := by
-          intro i hi
-          have hprefix : ∀ t, t ≤ i → Interl (C k i) (C (k + 1) t) := by
-            intro t
-            induction t with
-            | zero =>
-                intro _
-                rw [hzero (k + 1) hk]
-                exact hprev.2.2 i hi
-            | succ t iht =>
-                intro ht
-                rw [hsucc (k + 1) hk t (by lia), Nat.add_sub_cancel]
-                exact interl_add_right_of_common_left_of_nonneg (iht (by lia))
-                  (hprev.2.1 i t (by lia) hi)
-                  (hnn (k + 1) hk t (by lia)) (hnn k (by lia) t (by lia))
-          exact hprefix i le_rfl
-        have hrowadj : ∀ i, i < k + 1 →
-            Interl (C (k + 1) (i + 1)) (C (k + 1) i) := by
-          intro i hi
-          rw [hsucc (k + 1) hk i hi, Nat.add_sub_cancel]
-          exact interl_add_left_of_common_right_of_nonneg (hcurr i (by lia)).2.1.interl_self
-            (hlow i (by lia)) (hnn (k + 1) hk i (by lia)) (hnn k (by lia) i (by lia))
+              obtain ⟨hA, hB⟩ := hn i (by lia)
+              have hne := add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hA hB
+                (hprev.1 i (by lia)).1
+              have hint := interl_add_left_of_common_right_of_nonneg (ihi (by lia)).2.2
+                (hprev.2.2 i (by lia)) hA hB
+              rw [hs i (by lia)]
+              exact ⟨hne, .of_nonnegCoeffs_eq_zero_or_splits (hA.add hB)
+                (.inr (hint.toStrictInterl_of_ne hne hp1.1).1.2), hint⟩
+        have hrowadj (i : ℕ) (hi : i < k + 1) :
+            StrictInterl (C (k + 1) (i + 1)) (C (k + 1) i) := by
+          refine Interl.toStrictInterl_of_ne ?_ (hcurr _ hi).1 (hcurr i (by lia)).1
+          rw [hs i hi]
+          refine interl_add_left_of_common_right_of_nonneg (hcurr i (by lia)).2.1.interl_self
+            ?_ (hn i (by lia)).1 (hn i (by lia)).2
+          suffices ∀ t, t ≤ i → Interl (C k i) (C (k + 1) t) from this i le_rfl
+          intro t
+          induction t with
+          | zero => intro _; rw [hzero (k + 1) hk]; exact hprev.2.2 i (by lia)
+          | succ t iht =>
+              intro ht
+              rw [hs t (by lia)]
+              exact interl_add_right_of_common_left_of_nonneg (iht (by lia))
+                (hprev.2.1 i t (by lia) (by lia)) (hn t (by lia)).1 (hn t (by lia)).2
         let F : ℕ → ℝ[X] := fun t =>
-          if t ≤ k + 1 then C (k + 1) (k + 1 - t) else p (k + 2)
+          if t ≤ k + 1 then C (k + 1) (k + 1 - t) else p (k + 1 + 1)
         have hF (t : ℕ) (ht : t ≤ k + 1) : F t = C (k + 1) (k + 1 - t) := ite_eq_left ht
-        have hFtop : F (k + 2) = p (k + 2) := ite_eq_right (by lia)
-        have hcons : ∀ t, 0 ≤ t → t < k + 2 → StrictInterl (F t) (F (t + 1)) := by
-          intro t _ ht
-          by_cases htk : t < k + 1
-          · rw [hF t (by lia), hF (t + 1) (by lia)]
-            have heq : k + 1 - t = (k + 1 - (t + 1)) + 1 := by lia
-            rw [heq]
-            exact (hrowadj _ (by lia)).toStrictInterl_of_ne
-              (hcurr _ (by lia)).1 (hcurr _ (by lia)).1
-          · have : t = k + 1 := by lia
-            subst t
-            rw [hF (k + 1) le_rfl, Nat.sub_self, hzero (k + 1) hk,
-              show k + 1 + 1 = k + 2 by lia, hFtop]
-            exact (hadj (k + 1) hk).toStrictInterl_of_ne
-              (hp (k + 1) (by lia)).1 (hp (k + 2) (by lia)).1
-        have hext : StrictInterl (F 0) (F (k + 2)) := by
-          rw [hF 0 (by lia), Nat.sub_zero, hFtop]
-          exact (hend (k + 1) hk).toStrictInterl_of_ne
-            (hcurr (k + 1) le_rfl).1 (hp (k + 2) (by lia)).1
-        have hchain := strictInterl_chain_of_consecutive_of_endpoint F 0 (k + 2) hcons hext
-        refine ⟨hcurr, ?_, ?_⟩
-        · intro i l hli hi
-          have hr := hchain (k + 1 - i) (k + 1 - l) (by lia) (by lia) (by lia)
-          rw [hF _ (by lia), hF _ (by lia),
-            Nat.sub_sub_self hi, Nat.sub_sub_self (show l ≤ k + 1 by lia)] at hr
-          exact hr.toInterl
-        · intro i hi
-          have hr := hchain (k + 1 - i) (k + 2) (by lia) (by lia) le_rfl
-          rw [hF _ (by lia), hFtop, Nat.sub_sub_self hi] at hr
-          exact hr.toInterl
+        have hFtop : F (k + 1 + 1) = p (k + 1 + 1) := ite_eq_right (by lia)
+        have hp2 := (hp (k + 1 + 1) (by lia)).1
+        have hchain := strictInterl_chain_of_consecutive_of_endpoint F 0 (k + 1 + 1)
+          (fun t _ ht => by
+            rcases Nat.lt_or_ge t (k + 1) with htk | htk
+            · rw [hF t (by lia), hF (t + 1) htk, show k + 1 - t = k + 1 - (t + 1) + 1 by lia]
+              exact hrowadj _ (by lia)
+            · obtain rfl : t = k + 1 := by lia
+              rw [hF _ le_rfl, Nat.sub_self, hzero (k + 1) hk, hFtop]
+              exact (hadj (k + 1) hk).toStrictInterl_of_ne hp1.1 hp2)
+          (by
+            rw [hF 0 (by lia), Nat.sub_zero, hFtop]
+            exact (hend (k + 1) hk).toStrictInterl_of_ne (hcurr (k + 1) le_rfl).1 hp2)
+        refine ⟨hcurr, fun i l hli hi => ?_, fun i hi => ?_⟩
+        · simpa [hF, Nat.sub_sub_self, hi, hli.trans hi] using
+            (hchain (k + 1 - i) (k + 1 - l) (by lia) (by lia) (by lia)).toInterl
+        · simpa [hF, hFtop, Nat.sub_sub_self, hi] using
+            (hchain (k + 1 - i) (k + 1 + 1) (by lia) (by lia) le_rfl).toInterl
   exact fun k hk => (hrows k hk).2.2
 
 end RealRooted
