@@ -182,85 +182,42 @@ theorem rightClosedIntervalRootData_of_one_sub_X_mul_eq_C_mul
     (hf : IntervalRootData f n) (hs : s ≠ 0)
     (heq : (1 - X) * f = C s * p) :
     RightClosedIntervalRootData p (n + 1) := by
-  have hf_ne := hf.ne_zero
-  have hp_eval_zero : p.eval 0 ≠ 0 := by
-    intro hpzero
-    have hzero := congrArg (Polynomial.eval 0) heq
-    simp only [eval_mul, eval_sub, eval_one, eval_X, sub_zero, one_mul,
-      eval_C, hpzero, mul_zero] at hzero
-    exact hf.eval_zero_ne hzero
-  have hp_ne : p ≠ 0 := fun hzero => hp_eval_zero (by simp [hzero])
-  have hone_sub_ne : (1 - X : ℝ[X]) ≠ 0 := by
-    intro hzero
-    have h := congrArg (Polynomial.eval 0) hzero
-    norm_num at h
-  have hone_sub_degree : (1 - X : ℝ[X]).natDegree = 1 := by
-    rw [show (1 - X : ℝ[X]) = -(X - 1) by ring, Polynomial.natDegree_neg]
+  have hdeg : (1 - X : ℝ[X]).natDegree = 1 := by
+    rw [← neg_sub, Polynomial.natDegree_neg]
     simpa using (Polynomial.natDegree_X_sub_C (R := ℝ) 1)
-  have hone_sub_splits : (1 - X : ℝ[X]).Splits := by
-    have hlinear : (X - 1 : ℝ[X]).Splits := by simpa using (Polynomial.Splits.X_sub_C (1 : ℝ))
-    rw [show (1 - X : ℝ[X]) = -(X - 1) by ring]
-    exact hlinear.neg
-  have hproduct_splits : ((1 - X) * f).Splits :=
-    hone_sub_splits.mul hf.splits
-  have hp_splits : p.Splits := by
-    have hscaled : (C s * p).Splits := by rwa [← heq]
-    have hinv := hscaled.C_mul s⁻¹
-    simpa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hs] using hinv
-  have hp_eval_one : p.eval 1 = 0 := by
-    have hone := congrArg (Polynomial.eval 1) heq
-    simp only [eval_mul, eval_sub, eval_one, eval_X, sub_self, zero_mul,
-      eval_C] at hone
-    exact (mul_eq_zero.mp hone.symm).resolve_left hs
-  refine ⟨?_, hp_eval_zero, hp_eval_one, hp_splits, ?_, ?_⟩
-  · rw [← Polynomial.natDegree_C_mul hs, ← heq,
-      Polynomial.natDegree_mul hone_sub_ne hf_ne, hone_sub_degree,
-      hf.natDegree_eq]
-    exact Nat.add_comm 1 n
+  have hne : (1 - X : ℝ[X]) ≠ 0 := ne_zero_of_natDegree_gt (by rw [hdeg]; exact Nat.zero_lt_one)
+  have heval (r : ℝ) : (1 - r) * f.eval r = s * p.eval r := by
+    simpa using congrArg (Polynomial.eval r) heq
+  have hroot (r : ℝ) (hr : p.IsRoot r) : 1 - r = 0 ∨ f.IsRoot r := by
+    simpa [IsRoot.def, show p.eval r = 0 from hr] using heval r
+  have hmem (r : ℝ) (hr : f.IsRoot r) :=
+    hf.roots_mem_Ioo r ((mem_roots hf.ne_zero).mpr hr)
+  have hp0 : p.eval 0 ≠ 0 := by
+    intro hz
+    exact hf.eval_zero_ne (by simpa [hz] using heval 0)
+  refine ⟨?_, hp0, ?_, ?_, ?_, ?_⟩
+  · rw [← Polynomial.natDegree_C_mul hs, ← heq, Polynomial.natDegree_mul hne hf.ne_zero,
+      hdeg, hf.natDegree_eq, Nat.add_comm]
+  · simpa [hs] using (heval 1).symm
+  · have hprod : (C s * p).Splits := by
+      rw [← heq]
+      exact (Polynomial.Splits.of_natDegree_le_one hdeg.le).mul hf.splits
+    simpa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hs] using hprod.C_mul s⁻¹
   · intro r hr
-    have hrp : p.IsRoot r := (mem_roots hp_ne).mp hr
-    rw [IsRoot.def] at hrp
-    have hroot := congrArg (Polynomial.eval r) heq
-    rw [eval_mul, eval_sub, eval_one, eval_X, eval_mul, eval_C, hrp,
-      mul_zero] at hroot
-    rcases mul_eq_zero.mp hroot with hrOne | hrf
-    · have hrEq : r = 1 := by linarith
-      rw [hrEq]
-      exact ⟨by norm_num, le_rfl⟩
-    · have hrfRoot : f.IsRoot r := hrf
-      have hri := hf.roots_mem_Ioo r ((mem_roots hf_ne).mpr hrfRoot)
-      exact ⟨hri.1, hri.2.le⟩
-  · intro r hrp
-    rw [IsRoot.def] at hrp
-    have hroot := congrArg (Polynomial.eval r) heq
-    rw [eval_mul, eval_sub, eval_one, eval_X, eval_mul, eval_C, hrp,
-      mul_zero] at hroot
-    have hproduct_derivative_ne : ((1 - X) * f).derivative.eval r ≠ 0 := by
-      rcases mul_eq_zero.mp hroot with hrOne | hrf
-      · have hrEq : r = 1 := by linarith
-        have hfOne : f.eval 1 ≠ 0 := by
-          intro hfOneZero
-          have hfOneRoot : f.IsRoot 1 := hfOneZero
-          have hi := hf.roots_mem_Ioo 1 ((mem_roots hf_ne).mpr hfOneRoot)
-          exact (lt_irrefl 1 hi.2)
-        rw [hrEq]
-        simp only [derivative_mul, derivative_sub, derivative_one,
-          derivative_X, zero_sub, eval_add, eval_mul, eval_neg, eval_one,
-          eval_sub, eval_X, sub_self, zero_mul, add_zero]
-        exact mul_ne_zero (by norm_num) hfOne
-      · have hrfRoot : f.IsRoot r := hrf
-        have hri := hf.roots_mem_Ioo r ((mem_roots hf_ne).mpr hrfRoot)
-        have honeSub : 1 - r ≠ 0 := sub_ne_zero.mpr hri.2.ne'
-        have hfder := hf.eval_derivative_ne_zero r hrfRoot
-        simp only [derivative_mul, eval_add, eval_mul, hrf, mul_zero, zero_add]
-        simpa [sub_eq_add_neg] using mul_ne_zero honeSub hfder
-    have hderivative := congrArg derivative heq
-    simp only [derivative_C_mul] at hderivative
-    have heval := congrArg (Polynomial.eval r) hderivative
-    simp only [eval_mul, eval_C] at heval
-    intro hzero
-    apply hproduct_derivative_ne
-    rw [heval, hzero, mul_zero]
+    rcases hroot r (isRoot_of_mem_roots hr) with h | h
+    · rw [← sub_eq_zero.mp h]
+      exact ⟨zero_lt_one, le_rfl⟩
+    exact ⟨(hmem r h).1, (hmem r h).2.le⟩
+  · intro r hr hz
+    have hd := congrArg (Polynomial.eval r) (congrArg derivative heq)
+    rw [derivative_C_mul, eval_mul, hz, mul_zero] at hd
+    simp only [derivative_mul, derivative_sub, derivative_one, derivative_X, eval_add, eval_mul,
+      eval_sub, eval_one, eval_X] at hd
+    rcases hroot r hr with h | h
+    · obtain rfl := (sub_eq_zero.mp h).symm
+      exact (lt_irrefl 1) (hmem 1 (by simpa [IsRoot.def] using hd)).2
+    · exact mul_ne_zero (sub_ne_zero.mpr (hmem r h).2.ne') (hf.eval_derivative_ne_zero r h)
+        (by simpa [show f.eval r = 0 from h] using hd)
 
 /-- For every nonexceptional offset, `R_d` has degree `m`, a simple right
 endpoint root, and all remaining roots in the open unit interval. -/

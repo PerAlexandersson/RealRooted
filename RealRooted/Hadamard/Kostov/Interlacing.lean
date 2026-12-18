@@ -121,65 +121,43 @@ lemma signVariations_alt_idx : ∀ (N : ℕ) (P : ℝ[X]), P.support.card = N �
   have hNpos : 0 < N := by rw [← hN]; exact Finset.card_pos.mpr (support_nonempty.mpr hP0)
   obtain ⟨idE, hinc, hlast, hnz, halt⟩ := ih (N - 1) (by lia) E
     (by rw [hE_def, card_support_eraseLead, hN]) hE
-  have hcoeff : ∀ i ≤ E.signVariations, P.coeff (idE i) = E.coeff (idE i) := by
-    intro i hi
-    have : idE i ≤ E.natDegree := hlast ▸ chain_le hinc i _ hi le_rfl
-    rw [hE_def, eraseLead_coeff_of_ne _ (by lia)]
-  have hidx_lt : ∀ i ≤ E.signVariations, idE i < P.natDegree := by
-    exact fun i hi => lt_of_le_of_lt (hlast ▸ chain_le hinc i _ hi le_rfl) hEd
-  have hEl : E.coeff E.natDegree ≠ 0 := leadingCoeff_ne_zero.mpr hE
-  set s := E.signVariations with hs
-  by_cases hcond : SignType.sign P.leadingCoeff = -SignType.sign E.leadingCoeff
-  · have hsvP : P.signVariations = s + 1 := by rw [hsv, ite_eq_left hcond]
-    refine ⟨fun i => if i ≤ s then idE i else P.natDegree, ?_, ?_, ?_, ?_⟩
-    · intro i hi
-      rw [hsvP] at hi
-      by_cases his : i + 1 ≤ s
-      · simp only [ite_eq_left his, ite_eq_left (show i ≤ s by lia)]; exact hinc i (by lia)
-      · simp only [ite_eq_right his, ite_eq_left (show i ≤ s by lia)]; exact hidx_lt i (by lia)
-    · simp [hsvP]
-    · intro i hi
-      by_cases his : i ≤ s
-      · simp only [ite_eq_left his]; rw [hcoeff i his]; exact hnz i his
-      · simp only [ite_eq_right his]; exact hld
-    · intro i hi
-      rw [hsvP] at hi
-      by_cases his : i + 1 ≤ s
-      · simp only [ite_eq_left his, ite_eq_left (show i ≤ s by lia)]
-        rw [hcoeff i (by lia), hcoeff (i + 1) his]; exact halt i (by lia)
-      · obtain rfl : i = s := by lia
-        simp only [ite_eq_right his, le_refl, ite_true]
-        rw [hcoeff s le_rfl, hlast, mul_comm]
-        exact mul_neg_of_sign_eq_neg hld hcond
-  · have hsvP : P.signVariations = s := by rw [hsv, ite_eq_right hcond]; simp
-    refine ⟨fun i => if i < s then idE i else P.natDegree, ?_, ?_, ?_, ?_⟩
-    · intro i hi
-      rw [hsvP] at hi
-      by_cases his : i + 1 < s
-      · simp only [ite_eq_left his, ite_eq_left (show i < s by lia)]; exact hinc i (by lia)
-      · simp only [ite_eq_right his, ite_eq_left hi]; exact hidx_lt i (by lia)
-    · simp [hsvP]
-    · intro i hi
-      by_cases his : i < s
-      · simp only [ite_eq_left his]; rw [hcoeff i his.le]; exact hnz i his.le
-      · simp only [ite_eq_right his]; exact hld
-    · intro i hi
-      rw [hsvP] at hi
-      by_cases his : i + 1 < s
-      · simp only [ite_eq_left his, ite_eq_left (show i < s by lia)]
-        rw [hcoeff i (by lia), hcoeff (i + 1) his.le]; exact halt i (by lia)
-      · have hs1 : i + 1 = s := by lia
-        simp only [ite_eq_right his, ite_eq_left hi]
-        have h1 := halt i hi
-        rw [hcoeff i hi.le]
-        rw [hs1, hlast] at h1
-        have hpos := mul_pos_of_not_sign_eq_neg hld hEl hcond
-        -- `a * E < 0`, `P * E > 0` ⇒ `a * P < 0`
-        have hsq : 0 < (P.coeff P.natDegree) ^ 2 := by positivity
-        by_contra hge
-        push Not at hge
-        have := mul_nonneg hge hpos.le
-        nlinarith
+  have hlt (i) (hi : i ≤ E.signVariations) : idE i < P.natDegree :=
+    lt_of_le_of_lt (hlast ▸ chain_le hinc i _ hi le_rfl) hEd
+  have hc (i) (hi : i ≤ E.signVariations) : P.coeff (idE i) = E.coeff (idE i) := by
+    rw [hE_def, eraseLead_coeff_of_ne _ (hlt i hi).ne]
+  have hle : P.signVariations ≤ E.signVariations + 1 :=
+    signVariations_le_eraseLead_succ P
+  refine ⟨fun i => if i < P.signVariations then idE i else P.natDegree, ?_,
+    by simp, ?_, ?_⟩
+  · intro i hi
+    simp only [ite_eq_left hi]
+    split
+    · exact hinc i (by lia)
+    · exact hlt i (by lia)
+  · intro i _
+    dsimp only
+    split
+    · rw [hc i (by lia)]
+      exact hnz i (by lia)
+    · exact hld
+  · intro i hi
+    simp only [ite_eq_left hi]
+    rw [hc i (by lia)]
+    split
+    · rw [hc (i + 1) (by lia)]
+      exact halt i (by lia)
+    · by_cases h : SignType.sign P.leadingCoeff = -SignType.sign E.leadingCoeff
+      · rw [ite_eq_left h] at hsv
+        rw [show i = E.signVariations by lia, hlast, mul_comm]
+        exact mul_neg_of_sign_eq_neg hld h
+      · rw [ite_eq_right h] at hsv
+        have hneg := halt i (by lia)
+        rw [show i + 1 = E.signVariations by lia, hlast] at hneg
+        have hpos := mul_pos_of_not_sign_eq_neg hld (leadingCoeff_ne_zero.mpr hE) h
+        change 0 < P.coeff P.natDegree * E.coeff E.natDegree at hpos
+        by_contra! hge
+        have hs := sq_pos_of_ne_zero hld
+        nlinarith [mul_nonneg hge hpos.le, mul_neg_of_neg_of_pos hneg hs]
 
 /-- Roots produced by strict sign changes. -/
 lemma exists_roots_of_alt (R : ℝ[X]) (p : ℕ → ℝ) (k : ℕ)

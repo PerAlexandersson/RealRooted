@@ -617,31 +617,7 @@ private theorem ratio_identity {a c u v r k : ℝ} (ha : 0 < a) (hc : 0 < c)
     let R₂ := rowRatio a c (u - 1) (v - 1) (r - 2) k
     mulRatio a c u v r k = 1 + R₀ * (W 0 + W 1 + W 2 +
       R₁ * (W 3 * (W 0 + W 1) + W 4 * W 0) + R₁ * R₂ * W 5 * W 4 * W 0) := by
-  let W := part a c u v r
-  let R₀ := rowRatio a c u v r k
-  let R₁ := rowRatio a c v (u - 1) (r - 1) k
-  let R₂ := rowRatio a c (u - 1) (v - 1) (r - 2) k
-  have hr₀ : r ≠ 0 := by linarith
-  have hr₁ : r - 1 ≠ 0 := by linarith
-  have hr₂ : r + 1 ≠ 0 := by linarith
-  have ha₀ : a + r ≠ 0 := by linarith
-  have ha₁ : a + r - 1 ≠ 0 := by linarith
-  have ha₂ : a + r - 2 ≠ 0 := by linarith
-  have hc₀ : c + r ≠ 0 := by linarith
-  have hc₁ : c + r - 1 ≠ 0 := by linarith
-  have hc₂ : c + r - 2 ≠ 0 := by linarith
-  have hu₀ : u + r ≠ 0 := by linarith
-  have hu₁ : u + r - 1 ≠ 0 := by linarith
-  have hu₂ : u + r - 2 ≠ 0 := by linarith
-  have hu₃ : u + r - 3 ≠ 0 := by linarith
-  have hv₀ : v + r ≠ 0 := by linarith
-  have hv₁ : v + r - 1 ≠ 0 := by linarith
-  have hv₂ : v + r - 2 ≠ 0 := by linarith
-  have hv₃ : v + r - 3 ≠ 0 := by linarith
-  have hv₄ : v + r + 1 ≠ 0 := by linarith
-  have huk : u + k - 1 ≠ 0 := by linarith
-  have hvk : v + k - 1 ≠ 0 := by linarith
-  have hvk₀ : v + k ≠ 0 := by linarith
+  intro W R₀ R₁ R₂
   have hR₁ : R₁ = -(r - k) * (v + r - 1) * (u + r - 2) * (u + r - 1) /
       (r * (a + r - 1) * (c + r - 1) * (u + k - 1)) := by
     dsimp [R₁, rowRatio]
@@ -652,45 +628,38 @@ private theorem ratio_identity {a c u v r k : ℝ} (ha : 0 < a) (hc : 0 < c)
     congr 1 <;> ring
   have hC : 1 + R₀ * W 2 = k * (v + r + 1) / ((r + 1) * (v + k)) := by
     dsimp [R₀, W, rowRatio, part]
-    field_simp [ha₀, hc₀, hu₀, hv₀, hv₄, hr₂, hvk₀]
-    field_simp
+    iterate 2 field_simp (disch := linarith only [ha, hc, hu, hv, hr, hk])
     ring
   have hD : 1 + R₁ * W 3 = k * (u + r - 1) / (r * (u + k - 1)) := by
     rw [hR₁]
     dsimp [W, part]
-    field_simp
-    field_simp
+    iterate 2 field_simp (disch := linarith only [ha, hc, hu, hv, hr, hk])
     ring
   have hF : 1 + R₂ * W 5 = k * (v + r - 2) / ((r - 1) * (v + k - 1)) := by
     rw [hR₂]
     dsimp [W, part]
-    field_simp
-    field_simp
+    iterate 2 field_simp (disch := linarith only [ha, hc, hu, hv, hr, hk])
     ring
   have hA : 1 + R₁ * W 3 + R₁ * W 4 * (1 + R₂ * W 5) =
       k * (u + r - 1) * (v + r - 1) * (c + k - 1) /
         (r * (u + k - 1) * (c + r - 1) * (v + k - 1)) := by
     rw [hD, hF, hR₁]
     dsimp [W, part]
-    field_simp
-    field_simp
+    iterate 2 field_simp (disch := linarith only [ha, hc, hu, hv, hr, hk])
     ring
   have hB : 1 + R₀ * W 2 + R₀ * W 1 * (1 + R₁ * W 3) =
       k * (v + r + 1) * (u + r) * (c + k - 1) /
         ((r + 1) * (v + k) * (c + r) * (u + k - 1)) := by
     rw [hC, hD]
     dsimp [R₀, W, rowRatio, part]
-    field_simp
-    field_simp
+    iterate 2 field_simp (disch := linarith only [ha, hc, hu, hv, hr, hk])
     ring
-  change mulRatio a c u v r k = _
   calc
     _ = (1 + R₀ * W 2 + R₀ * W 1 * (1 + R₁ * W 3)) +
         R₀ * W 0 * (1 + R₁ * W 3 + R₁ * W 4 * (1 + R₂ * W 5)) := by
       rw [hB, hA]
       dsimp [R₀, W, rowRatio, part, mulRatio]
-      field_simp
-      field_simp
+      iterate 2 field_simp (disch := linarith only [ha, hc, hu, hv, hr, hk])
       ring
     _ = _ := by ring
 

@@ -146,7 +146,7 @@ private lemma tildeF_one (lam : Fin 1 → ℝ) : ∀ p : EuclideanSpace ℝ (Fin
   fin_cases j
   exact h0
 
-private lemma tildeFHomeomorph_one {lam : Fin 1 → ℝ} (hlam : StrictMono lam) :
+private theorem tildeFHomeomorph_one {lam : Fin 1 → ℝ} (hlam : StrictMono lam) :
     ∃ (e : stdOrthant 1 ≃ₜ polytopeF lam)
       (eInt : interior (stdOrthant 1) ≃ₜ interior (polytopeF lam))
       (g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)),
@@ -156,80 +156,48 @@ private lemma tildeFHomeomorph_one {lam : Fin 1 → ℝ} (hlam : StrictMono lam)
       (∀ μ (hμ : μ ∈ interior (polytopeF lam)),
         g μ = (eInt.symm ⟨μ, hμ⟩ : EuclideanSpace ℝ (Fin 1))) ∧
       ContDiffOn ℝ ⊤ g (interior (polytopeF lam)) := by
-  have htilde1 := tildeF_one lam
   let g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
     fun μ ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ Real.sqrt (μ 0 - lam 0))
-  let toLpCLE := (WithLp.linearEquiv 2 ℝ (Fin 1 → ℝ)).toContinuousLinearEquiv.symm
-  let fromLpCLM :=
-    (WithLp.linearEquiv 2 ℝ (Fin 1 → ℝ)).toContinuousLinearEquiv.toContinuousLinearMap
-  have hg_cont : Continuous g :=
-    toLpCLE.continuous.comp
-      (continuous_pi fun _ ↦ Real.continuous_sqrt.comp
-        ((PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0).sub continuous_const))
-  have hg_diff : ContDiffOn ℝ ⊤ g (interior (polytopeF lam)) := by
-    have hcoord0 : ContDiff ℝ ⊤ (fun μ : EuclideanSpace ℝ (Fin 1) ↦ μ 0) :=
-      (ContinuousLinearMap.proj (R := ℝ) (0 : Fin 1)).contDiff.comp fromLpCLM.contDiff
-    have hcoord : ContDiffOn ℝ ⊤ (fun μ : EuclideanSpace ℝ (Fin 1) ↦ μ 0 - lam 0)
-        (interior (polytopeF lam)) :=
-      (hcoord0.sub contDiff_const).contDiffOn
-    have hsqrt : ContDiffOn ℝ ⊤ (fun μ : EuclideanSpace ℝ (Fin 1) ↦ Real.sqrt (μ 0 - lam 0))
-        (interior (polytopeF lam)) := by
-      refine hcoord.sqrt fun μ hμ ↦ ?_
-      rw [interior_polytopeF hlam] at hμ
-      have hlt : lam 0 < μ 0 := (hμ 0).1
-      linarith
-    exact toLpCLE.contDiff.comp_contDiffOn (contDiffOn_pi.mpr fun _ ↦ hsqrt)
+  let L := (WithLp.linearEquiv 2 ℝ (Fin 1 → ℝ)).toContinuousLinearEquiv
+  have hcoord : ContDiff ℝ ⊤ (fun μ : EuclideanSpace ℝ (Fin 1) ↦ μ 0 - lam 0) :=
+    ((ContinuousLinearMap.proj (R := ℝ) (0 : Fin 1)).contDiff.comp
+      L.toContinuousLinearMap.contDiff).sub contDiff_const
+  have hg : Continuous g := L.symm.continuous.comp
+    (continuous_pi fun _ ↦ Real.continuous_sqrt.comp hcoord.continuous)
+  have hpos (μ) (hμ : μ ∈ interior (polytopeF lam)) : 0 < μ 0 - lam 0 :=
+    sub_pos.mpr ((interior_polytopeF hlam).subset hμ 0).1
+  have left (p) (hp : p ∈ stdOrthant 1) : g (tildeF lam p) = p := by
+    ext i
+    fin_cases i
+    change Real.sqrt (tildeF lam p 0 - lam 0) = p 0
+    rw [tildeF_one]
+    simp [Real.sqrt_sq (hp 0)]
+  have right (μ) (hμ : μ ∈ polytopeF lam) : tildeF lam (g μ) = μ := by
+    rw [tildeF_one]
+    ext i
+    fin_cases i
+    change lam 0 + (Real.sqrt (μ 0 - lam 0)) ^ 2 = μ 0
+    rw [Real.sq_sqrt (sub_nonneg.mpr (hμ 0).1), add_sub_cancel]
   let e : stdOrthant 1 ≃ₜ polytopeF lam :=
     { toFun := fun p ↦ ⟨tildeF lam p.1, tildeF_mem_polytopeF_of_mono hlam.monotone p.1⟩
-      invFun := fun μ ↦ ⟨g μ.1, fun i ↦ by fin_cases i; exact Real.sqrt_nonneg _⟩
-      left_inv := fun p ↦ Subtype.ext <| by
-        ext i
-        fin_cases i
-        change Real.sqrt (tildeF lam p.1 0 - lam 0) = p.1 0
-        rw [htilde1]
-        simp [Real.sqrt_sq (p.2 0)]
-      right_inv := fun μ ↦ Subtype.ext <| by
-        have hsub : 0 ≤ μ.1 0 - lam 0 := sub_nonneg.mpr (μ.2 0).1
-        have hsq : lam 0 + (Real.sqrt (μ.1 0 - lam 0)) ^ 2 = μ.1 0 := by
-          rw [Real.sq_sqrt hsub]
-          ring
-        change tildeF lam (g μ.1) = μ.1
-        rw [htilde1]
-        ext i
-        fin_cases i
-        exact hsq
+      invFun := fun μ ↦ ⟨g μ.1, fun _ ↦ Real.sqrt_nonneg _⟩
+      left_inv := fun p ↦ Subtype.ext (left _ p.2)
+      right_inv := fun μ ↦ Subtype.ext (right _ μ.2)
       continuous_toFun := ((continuous_tildeF lam).comp continuous_subtype_val).subtype_mk _
-      continuous_invFun := (hg_cont.comp continuous_subtype_val).subtype_mk _ }
-  have hg_int : ∀ μ : interior (polytopeF lam), g μ.1 ∈ interior (stdOrthant 1) := by
-    intro μ
-    have hμ : lam 0 < μ.1 0 := ((interior_polytopeF hlam).subset μ.2 0).1
+      continuous_invFun := (hg.comp continuous_subtype_val).subtype_mk _ }
+  have hgInt (μ : interior (polytopeF lam)) : g μ.1 ∈ interior (stdOrthant 1) := by
     rw [interior_stdOrthant]
-    intro i
-    fin_cases i
-    exact Real.sqrt_pos.mpr (sub_pos.mpr hμ)
+    exact fun _ ↦ Real.sqrt_pos.mpr (hpos _ μ.2)
   let eInt : interior (stdOrthant 1) ≃ₜ interior (polytopeF lam) :=
     { toFun := fun p ↦ ⟨tildeF lam p.1, tildeF_mem_interior_polytopeF_of_mem_interior hlam p.2⟩
-      invFun := fun μ ↦ ⟨g μ.1, hg_int μ⟩
-      left_inv := fun p ↦ Subtype.ext <| by
-        ext i
-        fin_cases i
-        change Real.sqrt (tildeF lam p.1 0 - lam 0) = p.1 0
-        rw [htilde1]
-        simp [Real.sqrt_sq (interior_subset p.2 0)]
-      right_inv := fun μ ↦ Subtype.ext <| by
-        have hμ : lam 0 < μ.1 0 := ((interior_polytopeF hlam).subset μ.2 0).1
-        have hsub : 0 ≤ μ.1 0 - lam 0 := sub_nonneg.mpr hμ.le
-        have hsq : lam 0 + (Real.sqrt (μ.1 0 - lam 0)) ^ 2 = μ.1 0 := by
-          rw [Real.sq_sqrt hsub]
-          ring
-        change tildeF lam (g μ.1) = μ.1
-        rw [htilde1]
-        ext i
-        fin_cases i
-        exact hsq
+      invFun := fun μ ↦ ⟨g μ.1, hgInt μ⟩
+      left_inv := fun p ↦ Subtype.ext (left _ (interior_subset p.2))
+      right_inv := fun μ ↦ Subtype.ext (right _ (interior_subset μ.2))
       continuous_toFun := ((continuous_tildeF lam).comp continuous_subtype_val).subtype_mk _
-      continuous_invFun := (hg_cont.comp continuous_subtype_val).subtype_mk hg_int }
-  exact ⟨e, eInt, g, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, hg_diff⟩
+      continuous_invFun := (hg.comp continuous_subtype_val).subtype_mk hgInt }
+  refine ⟨e, eInt, g, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, ?_⟩
+  exact L.symm.contDiff.comp_contDiffOn (contDiffOn_pi.mpr fun _ ↦
+    hcoord.contDiffOn.sqrt fun μ hμ ↦ (hpos μ hμ).ne')
 
 /-- The diagonal spectral map carries boundary points to boundary points. -/
 private lemma mapsTo_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)

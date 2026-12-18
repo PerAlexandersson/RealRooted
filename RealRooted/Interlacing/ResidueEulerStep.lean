@@ -110,70 +110,30 @@ theorem residueEulerStep_strict_package
   have hhNat : h.natDegree < f.natDegree := by
     rw [degree_eq_natDegree hh_pos.ne_zero] at hhdeg
     exact_mod_cast hhdeg
-  have hrNat : r.natDegree < f.natDegree := by
-    have hrsucc := hrf.2.2.1
-    lia
   have hdegree := natDegree_and_leadingCoeff_residueEulerStep
-    hf_pos.ne_zero hhNat hrNat a b
-  have hstep_pos : HasPosLeadingCoeff (residueEulerStep a b f h r) := by
+    hf_pos.ne_zero hhNat (Nat.lt_of_succ_le hrf.2.2.1.le) a b
+  have hpos : HasPosLeadingCoeff (residueEulerStep a b f h r) := by
     unfold HasPosLeadingCoeff
     rwa [hdegree.2]
-  have hroots_lt_one : ∀ x ∈ f.roots, x < (1 : ℝ) := by
-    intro x hx
-    have hxroot : f.IsRoot x := (mem_roots hf_pos.ne_zero).mp hx
-    linarith [hf_neg x hxroot]
-  have haux_interlaces : Interlaces (residueAuxiliary 1 a f h) f :=
-    residueAuxiliary_interlaces hhf hf_pos hh_pos
-      hfdeg hhdeg hf_simple ha hroots_lt_one hgap
-  have haux_sign : ∀ x, f.IsRoot x →
+  have hneg : ∀ x ∈ f.roots, x < 0 :=
+    fun x hx => hf_neg x ((mem_roots hf_pos.ne_zero).mp hx)
+  have hone : ∀ x ∈ f.roots, x < 1 := fun x hx => (hneg x hx).trans zero_lt_one
+  have haux : ∀ x, f.IsRoot x →
       0 < (residueAuxiliary 1 a f h).eval x * f.derivative.eval x :=
-    fun _ hx => residueAuxiliary_eval_mul_derivative_pos
-      hhf hf_pos hh_pos hfdeg hhdeg hf_simple
-        ha hroots_lt_one hgap hx
-  let tail : ℝ[X] := C b * X * r
-  have hrec :
-      residueEulerStep a b f h r =
-        (1 + X) * f + X * residueAuxiliary 1 a f h + tail := by
-    simpa only [tail] using residueEulerStep_eq a b f h r
-  have hX_neg : ∀ x, f.IsRoot x → X.eval x < 0 := by
+    fun _ hx => residueAuxiliary_eval_mul_derivative_pos hhf hf_pos hh_pos hfdeg hhdeg
+      hf_simple ha hone hgap hx
+  have hX : ∀ x, f.IsRoot x → X.eval x < 0 := by simpa using hf_neg
+  have htail : ∀ x, f.IsRoot x → (C b * X * r).eval x * f.derivative.eval x ≤ 0 := by
     intro x hx
-    simpa using hf_neg x hx
-  have htail_nonpos : ∀ x, f.IsRoot x →
-      tail.eval x * f.derivative.eval x ≤ 0 := by
-    intro x hx
-    have hx_neg := hf_neg x hx
-    have htail_sign :
-        0 ≤ r.eval x * f.derivative.eval x :=
-      hrf.toStrictInterl.eval_mul_eval_derivative_nonneg
-        hr_pos hf_pos hx
-    have hweighted :
-        b * x * (r.eval x * f.derivative.eval x) ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg
-        (mul_nonpos_of_nonneg_of_nonpos hb hx_neg.le) htail_sign
-    have heval :
-        tail.eval x * f.derivative.eval x =
-          b * x * (r.eval x * f.derivative.eval x) := by
-      simp only [tail, eval_mul, eval_C, eval_X]
-      ring
-    rwa [heval]
-  have hstep := strictInterl_and_hasSimpleRoots_of_auxiliary_sign_succ_add_tail
-    hhf.2.1.2 hf_pos hstep_pos hfdeg hdegree.1 hrec haux_sign hX_neg
-      htail_nonpos
-  have hstrictInterl : StrictInterl f (residueEulerStep a b f h r) := hstep.1
-  have hsimple : HasSimpleRoots (residueEulerStep a b f h r) := hstep.2
-  have hno : ∀ x, f.IsRoot x →
-      ¬ (residueEulerStep a b f h r).IsRoot x :=
-    noCommonRoot_of_auxiliary_sign_add_tail
-      hrec haux_sign hX_neg htail_nonpos
-  have hf_zero : 0 < f.eval 0 := by
-    apply eval_pos_of_all_roots_lt hf_pos.ne_zero hhf.2.1.2 hf_pos
-    exact fun x hx => hf_neg x ((mem_roots hf_pos.ne_zero).mp hx)
-  have hstep_zero : (residueEulerStep a b f h r).eval 0 = f.eval 0 := by simp [residueEulerStep]
-  have hstep_neg : ∀ x, (residueEulerStep a b f h r).IsRoot x → x < 0 := by
-    apply roots_neg_of_interlaces_of_eval_zero_pos
-      (hstrictInterl.toInterlaces (by lia)) hstep_pos
-    · rwa [hstep_zero]
-    · exact hf_neg
-  exact ⟨haux_interlaces, hstrictInterl, hno, hsimple, hstep_neg⟩
+    rw [eval_mul, eval_mul, eval_C, eval_X, mul_assoc (b * x)]
+    exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos hb (hf_neg x hx).le)
+      (hrf.toStrictInterl.eval_mul_eval_derivative_nonneg hr_pos hf_pos hx)
+  have hrec := residueEulerStep_eq a b f h r
+  obtain ⟨hi, hs⟩ := strictInterl_and_hasSimpleRoots_of_auxiliary_sign_succ_add_tail
+    hhf.2.1.2 hf_pos hpos hfdeg hdegree.1 hrec haux hX htail
+  refine ⟨residueAuxiliary_interlaces hhf hf_pos hh_pos hfdeg hhdeg hf_simple ha hone hgap,
+    hi, noCommonRoot_of_auxiliary_sign_add_tail hrec haux hX htail, hs,
+    roots_neg_of_interlaces_of_eval_zero_pos (hi.toInterlaces hdegree.1.symm) hpos ?_ hf_neg⟩
+  simpa [residueEulerStep] using eval_pos_of_all_roots_lt hf_pos.ne_zero hhf.2.1.2 hf_pos hneg
 
 end RealRooted

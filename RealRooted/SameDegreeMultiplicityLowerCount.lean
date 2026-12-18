@@ -472,78 +472,40 @@ theorem eventually_forall_root_count_le_card_filter_near_of_continuous_coeff
         (p t).roots.count a ≤
           ((p u).roots.filter (fun q => |q - a| < ρ)).card := by
   classical
-  by_cases hp0 : p t = 0
-  · exact Filter.Eventually.of_forall fun u _ a ha => by
-      rw [hp0] at ha
-      simp at ha
-  set p0 := p t with hp0def
-  have hp0deg : p0.natDegree = n := hp0degree
-  have hlc0ne : p0.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-  set lc0 := p0.leadingCoeff with hlc0def
-  have hlc0pos : 0 < |lc0| := abs_pos.mpr hlc0ne
-  set c0 : ℝ := |lc0| / 2 with hc0def
-  have hc0 : 0 < c0 := by positivity
-  set Cfg : ℝ :=
-    ∑ k ∈ Finset.range (n + 1), (|p0.coeff k| + 1) with hCfgdef
-  have hCfg0 : 0 ≤ Cfg := Finset.sum_nonneg (fun k _ => by positivity)
-  set M0 : ℝ := ∑ k ∈ Finset.range (n + 1), |p0.coeff k| with hM0def
-  have hM00 : 0 ≤ M0 := Finset.sum_nonneg (fun k _ => abs_nonneg _)
-  set A : ℝ := M0 / |lc0| + 1 with hAdef
-  set B : ℝ := (Cfg / c0 + 1) + A with hBdef
-  have hB : 0 < B := by
-    have h1 : 0 ≤ Cfg / c0 := by positivity
-    have h2 : 0 ≤ M0 / |lc0| := by positivity
-    rw [hBdef, hAdef]
-    linarith
+  by_cases hp : p t = 0
+  · simp [hp]
+  let c := |(p t).leadingCoeff| / 2
+  have hl := abs_pos.mpr (leadingCoeff_ne_zero.mpr hp)
+  have hc : 0 < c := by unfold c; positivity
+  let M := ∑ k ∈ Finset.range (n + 1), (|(p t).coeff k| + 1)
+  have hM : 0 ≤ M := Finset.sum_nonneg fun _ _ => by positivity
+  let B := M / c + 1 + (M / |(p t).leadingCoeff| + 1)
   obtain ⟨δ, hδ0, hδ⟩ :=
-    exists_delta_le_card_filter_roots_near_zero n ρ B hρ hB
-  have hcoeffAt : ∀ i, ContinuousAt (fun u => (p u).coeff i) t :=
+    exists_delta_le_card_filter_roots_near_zero n ρ B hρ (by unfold B; positivity)
+  have near {g : T → ℝ} (hg : ContinuousAt g t) {ε : ℝ} (hε : 0 < ε) :
+      ∀ᶠ u in 𝓝 t, |g u - g t| < ε := by
+    simpa only [Real.dist_eq] using Metric.tendsto_nhds.mp hg ε hε
+  have hcont : ∀ i, ContinuousAt (fun u => (p u).coeff i) t :=
     fun i => (hcoeff i).continuousAt
-  have hcoeff_near : ∀ᶠ u in 𝓝 t,
-      ∀ k ∈ Finset.range (n + 1),
-        |(p u).coeff k - p0.coeff k| < 1 := by
-    rw [Finset.eventually_all]
-    intro k hk
-    have hnear := Metric.tendsto_nhds.mp (hcoeffAt k) 1 one_pos
-    simpa [hp0def, Real.dist_eq] using hnear
-  have hlc_near : ∀ᶠ u in 𝓝 t,
-      |(p u).coeff n - p0.coeff n| < c0 := by
-    have hnear := Metric.tendsto_nhds.mp (hcoeffAt n) c0 hc0
-    simpa [hp0def, Real.dist_eq] using hnear
-  have htaylor_near : ∀ᶠ u in 𝓝 t,
-      ∀ a ∈ p0.roots.toFinset, ∀ j ∈ Finset.range n,
-        |(taylor a (p u)).coeff j - (taylor a p0).coeff j| < δ * c0 := by
-    rw [Finset.eventually_all]
-    intro a ha
-    rw [Finset.eventually_all]
-    intro j hj
-    have htaylor := continuousAt_coeff_taylor_of_continuousAt_coeff
-      p hdegree hcoeffAt a j
-    have hnear := Metric.tendsto_nhds.mp htaylor (δ * c0) (mul_pos hδ0 hc0)
-    simpa [hp0def, Real.dist_eq] using hnear
-  have hp0_coeff : ∀ i, |p0.coeff i| ≤ M0 := by
-    intro i
-    by_cases hi : i ≤ n
-    · exact Finset.single_le_sum (f := fun k => |p0.coeff k|)
-        (fun k _ => abs_nonneg _) (Finset.mem_range.mpr (by lia))
-    · rw [coeff_eq_zero_of_natDegree_lt (by rw [hp0deg]; lia)]
-      simpa using hM00
-  filter_upwards [hcoeff_near, hlc_near, htaylor_near] with u hucoeff hulc hutaylor
+  have hclose : ∀ᶠ u in 𝓝 t, ∀ k ∈ Finset.range (n + 1),
+      |(p u).coeff k - (p t).coeff k| < 1 :=
+    by rw [Finset.eventually_all]; exact fun k _ => near (hcont k) one_pos
+  have htaylor : ∀ᶠ u in 𝓝 t, ∀ a ∈ (p t).roots.toFinset,
+      ∀ j ∈ Finset.range ((p t).roots.count a),
+        |(taylor a (p u)).coeff j - (taylor a (p t)).coeff j| < δ * c :=
+    by
+      rw [Finset.eventually_all]
+      intro a _
+      rw [Finset.eventually_all]
+      intro j _
+      exact near (continuousAt_coeff_taylor_of_continuousAt_coeff p hdegree hcont a j)
+        (mul_pos hδ0 hc)
+  filter_upwards [hclose, near (hcont n) hc, htaylor] with u hu hlc ht
   intro husplit a ha
-  set pnu := p u with hpnudef
-  have hpnu_coeff : ∀ i, |pnu.coeff i| ≤ Cfg :=
-    abs_coeff_le_sum_add_one_of_natDegree_le (hdegree u) fun k hk => by
-      simpa [hpnudef] using hucoeff k hk
-  apply root_count_le_card_filter_near_of_coeff_and_taylor_near (hdegree u) husplit
-    hp0deg hp0_split hc0 (by rw [hc0def, hlc0def]) hpnu_coeff hp0_coeff
-    (by simpa [hpnudef] using hulc) _ (by simpa using ha) _ hδ
-  · intro j hj
-    have hjn : j < n := lt_of_lt_of_le hj (by
-      rw [← hp0deg]
-      exact (Multiset.count_le_card a p0.roots).trans_eq
-        hp0_split.natDegree_eq_card_roots.symm)
-    simpa [hpnudef] using hutaylor a ha j (Finset.mem_range.mpr hjn)
-  · rw [hBdef, hAdef, hlc0def]
+  exact root_count_le_card_filter_near_of_coeff_and_taylor_near (hdegree u) husplit
+    hp0degree hp0_split hc rfl (abs_coeff_le_sum_add_one_of_natDegree_le (hdegree u) hu)
+    (abs_coeff_le_sum_add_one_of_natDegree_le (p0 := p t) (hdegree t) (by simp))
+    hlc (fun j hj => ht a ha j (Finset.mem_range.mpr hj)) (Multiset.mem_toFinset.mp ha) rfl hδ
 
 /-- **Per-root multiplicity lower counts for a same-degree family.**
 

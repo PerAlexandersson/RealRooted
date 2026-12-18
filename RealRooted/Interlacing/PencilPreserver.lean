@@ -67,42 +67,6 @@ private lemma map_C_mul {T : ℝ[X] →ₗ[ℝ] ℝ[X]} {c : ℝ} {p : ℝ[X]} :
     T (C c * p) = C c * T p := by
   simpa only [Polynomial.smul_eq_C_mul] using T.map_smul c p
 
-private lemma negativeSimple_of_C_mul_of_negativeSimple {p : ℝ[X]} {c : ℝ}
-    (hp : IsNegativeSimple p) (hc : c ≠ 0) (hc_pos : 0 < c) :
-    IsNegativeSimple (C c * p) := by
-  have hrr := isRealRooted_C_mul hp.1 hp.2.1 hc
-  have hsimple : HasSimpleRoots (C c * p) := by
-    apply HasSimpleRoots.of_roots_nodup hrr.1
-    rw [Polynomial.roots_C_mul _ hc]
-    exact hp.2.2.1.roots_nodup
-  refine ⟨hrr.1, hrr.2, hsimple, ?_, ?_⟩
-  · simpa [HasPosLeadingCoeff] using mul_pos hc_pos hp.2.2.2.1
-  · intro r hr
-    apply hp.2.2.2.2 r
-    rw [Polynomial.roots_C_mul _ hc] at hr
-    simpa using hr
-
-/-- Dividing a positive-leading simple real-rooted polynomial by its leading
-coefficient makes it negative-simple when all its roots are negative. -/
-private lemma normalize_isNegativeSimple_of_roots_neg
-    {p : ℝ[X]} (hp_ne : p ≠ 0) (hp_splits : p.Splits)
-    (hp_simple : HasSimpleRoots p) (hp_pos : HasPosLeadingCoeff p)
-    (hneg : ∀ r ∈ p.roots, r < 0) :
-    IsNegativeSimple (C p.leadingCoeff⁻¹ * p) := by
-  have hc := leadingCoeff_ne_zero.mpr hp_ne
-  have hrr := isRealRooted_C_mul hp_ne hp_splits (inv_ne_zero hc)
-  have hsimple : HasSimpleRoots (C p.leadingCoeff⁻¹ * p) := by
-    apply HasSimpleRoots.of_roots_nodup hrr.1
-    rw [Polynomial.roots_C_mul _ (inv_ne_zero hc)]
-    exact hp_simple.roots_nodup
-  have hpos : HasPosLeadingCoeff (C p.leadingCoeff⁻¹ * p) :=
-    hasPosLeadingCoeff_C_mul
-      (by simpa only [HasPosLeadingCoeff] using inv_pos.mpr hp_pos) hp_pos
-  refine ⟨hrr.1, hrr.2, hsimple, hpos, ?_⟩
-  intro r hr
-  rw [Polynomial.roots_C_mul _ (inv_ne_zero hc)] at hr
-  exact hneg r hr
-
 /-- Deleting a simple root prevents that root from remaining in the cofactor. -/
 private lemma not_isRoot_deleteRootFactor_of_hasSimpleRoots
     {p : ℝ[X]} {r : ℝ} (hp_simple : HasSimpleRoots p) (hr : p.IsRoot r) :
@@ -147,7 +111,7 @@ private lemma deleteRootFactor_isNegativeSimple_of_roots_neg
     simpa [hs_ne] using hmult
   exact ⟨hq.1, hq.2, hq_simple, hq_pos, hneg⟩
 
-private lemma negativeSimple_shape_of_strictInterl
+private theorem negativeSimple_shape_of_strictInterl
     {f p : ℝ[X]} (hf : IsNegativeSimple f)
     (hp_ne : p ≠ 0) (hp_splits : p.Splits)
     (hp_simple : HasSimpleRoots p) (hp_pos : HasPosLeadingCoeff p)
@@ -155,81 +119,31 @@ private lemma negativeSimple_shape_of_strictInterl
     (hdeg : p.natDegree = f.natDegree + 1) :
     ∃ (c : ℝ) (q : ℝ[X]), c ≠ 0 ∧ IsNegativeSimple q ∧
       (p = C c * q ∨ ∃ ρ : ℝ, p = C c * ((X - C ρ) * q)) := by
-  have hinter : Interlaces f p := hfp.toInterlaces hdeg.symm
-  obtain ⟨hp_rr, hf_rr, _, rs, ss, _, _, hrs_eq, hss_eq, hint⟩ := hinter
-  have hrs_ne : rs ≠ [] := by
-    intro hrs_nil
-    have : p.natDegree = 0 := by
-      rw [← Polynomial.splits_iff_card_roots.mp hp_rr.2, ← hrs_eq, hrs_nil]
-      simp
-    have : f.natDegree + 1 = 0 := by lia
-    simp at this
-  have hss_neg : ∀ s ∈ ss, s < 0 := by
+  obtain ⟨_, _, _, rs, ss, _, _, hrs, hss, hint⟩ := hfp.toInterlaces hdeg.symm
+  have hne : rs ≠ [] := by
+    have := hp_splits.length_eq_natDegree_of_coe_eq_roots hrs
+    rintro rfl
+    simp [hdeg] at this
+  let ρ := rs.getLast hne
+  have hρ : p.IsRoot ρ := by
+    rw [← mem_roots hp_ne, ← hrs]
+    exact Multiset.mem_coe.mpr (List.getLast_mem hne)
+  let q := LiuOppositeSigns.deleteRootFactor p ρ
+  have hq : q.roots = ↑rs.dropLast := by
+    apply add_left_cancel (a := ({ρ} : Multiset ℝ))
+    rw [← LiuOppositeSigns.roots_eq_singleton_add_roots_deleteRootFactor_of_isRoot hp_ne hρ,
+      ← hrs, add_comm]
+    exact congrArg (fun l : List ℝ => (l : Multiset ℝ)) (List.dropLast_append_getLast hne).symm
+  refine ⟨1, q, one_ne_zero, ?_, Or.inr ⟨ρ, ?_⟩⟩
+  · apply deleteRootFactor_isNegativeSimple_of_roots_neg hp_ne hp_splits hp_simple hp_pos hρ
     intro s hs
-    apply hf.2.2.2.2 s
-    rw [← hss_eq]
-    exact Multiset.mem_coe.mpr hs
-  have hrs_drop_neg : ∀ r ∈ rs.dropLast, r < 0 :=
-    listInterlaces_dropLast_lt_zero_of_forall_lt_zero hint hss_neg
-  let ρ : ℝ := rs.getLast hrs_ne
-  have hρ_mem : ρ ∈ rs := List.getLast_mem hrs_ne
-  have hρ_root : p.IsRoot ρ := by
-    apply (mem_roots hp_ne).mp
-    rw [← hrs_eq]
-    exact Multiset.mem_coe.mpr hρ_mem
-  have hρ_neg_or_nonneg : ρ < 0 ∨ 0 ≤ ρ := lt_or_ge ρ 0
-  let c : ℝ := p.leadingCoeff
-  have hc : c ≠ 0 := leadingCoeff_ne_zero.mpr hp_ne
-  rcases hρ_neg_or_nonneg with hρ_neg | hρ_nonneg
-  · refine ⟨c, C c⁻¹ * p, hc, ?_, ?_⟩
-    · apply normalize_isNegativeSimple_of_roots_neg
-        hp_ne hp_splits hp_simple hp_pos
-      intro r hr
-      have hr_mem : r ∈ rs := by
-        rw [← hrs_eq] at hr
-        exact Multiset.mem_coe.mp hr
-      by_cases hr_last : r = ρ
-      · simpa [hr_last] using hρ_neg
-      · exact hrs_drop_neg r
-          (List.mem_dropLast_of_mem_of_ne_getLast hr_mem hr_last)
-    · left
-      calc
-        p = C 1 * p := by simp
-        _ = C (c * c⁻¹) * p := by rw [mul_inv_cancel₀ hc]
-        _ = C c * (C c⁻¹ * p) := by rw [C_mul]; ring
-  · let q := LiuOppositeSigns.deleteRootFactor p ρ
-    have hq := LiuOppositeSigns.deleteRootFactor_ne_zero_and_splits_of_isRoot
-      hp_ne hp_splits hρ_root
-    have hfactor : (X - C ρ) * q = p :=
-      LiuOppositeSigns.factor_deleteRootFactor_of_isRoot hρ_root
-    have hq_not_root : ¬ q.IsRoot ρ :=
-      not_isRoot_deleteRootFactor_of_hasSimpleRoots hp_simple hρ_root
-    have hq_neg : ∀ s ∈ q.roots, s < 0 := by
-      intro s hs
-      have hs_q : q.IsRoot s := (mem_roots hq.1).mp hs
-      have hs_p : p.IsRoot s := by
-        rw [Polynomial.IsRoot.def] at hs_q ⊢
-        rw [← hfactor, eval_mul]
-        simp [hs_q]
-      have hs_ne : s ≠ ρ := by exact fun hEq => hq_not_root (by simpa [hEq] using hs_q)
-      have hs_mem : s ∈ rs := by
-        have hs_mem' : s ∈ p.roots := (mem_roots hp_ne).mpr hs_p
-        rw [← hrs_eq] at hs_mem'
-        exact Multiset.mem_coe.mp hs_mem'
-      exact hrs_drop_neg s (List.mem_dropLast_of_mem_of_ne_getLast hs_mem hs_ne)
-    have hqneg : IsNegativeSimple q :=
-      deleteRootFactor_isNegativeSimple_of_roots_neg
-        hp_ne hp_splits hp_simple hp_pos hρ_root hq_neg
-    refine ⟨c, C c⁻¹ * q, hc, ?_, ?_⟩
-    · exact negativeSimple_of_C_mul_of_negativeSimple hqneg (inv_ne_zero hc)
-        (by simpa [c] using (one_div_pos.mpr hp_pos))
-    · right
-      use ρ
-      calc
-        p = (X - C ρ) * q := hfactor.symm
-        _ = C 1 * ((X - C ρ) * q) := by simp
-        _ = C (c * c⁻¹) * ((X - C ρ) * q) := by rw [mul_inv_cancel₀ hc]
-        _ = C c * ((X - C ρ) * (C c⁻¹ * q)) := by rw [C_mul]; ring
+    have hneg : ∀ t ∈ ss, t < 0 := by
+      intro t ht
+      apply hf.2.2.2.2
+      rwa [← hss, Multiset.mem_coe]
+    exact listInterlaces_dropLast_lt_zero_of_forall_lt_zero hint hneg s
+      (Multiset.mem_coe.mp (hq ▸ hs))
+  · rw [map_one, one_mul, LiuOppositeSigns.factor_deleteRootFactor_of_isRoot hρ]
 
 /-- Every nonzero split member of a strictly-root-disjoint negative pencil has
 the required negative-simple root shape. -/
@@ -280,79 +194,39 @@ theorem strictInterl_map_of_negative_simple_pencil
     : StrictInterl (T f) (T g) ∧
       ∀ r, ¬ ((T f).IsRoot r ∧ (T g).IsRoot r) := by
   have hshape := hasNegativeSimplePencilShapes_of_strictInterl hfg hdeg hcop hf hg
-  have hall : AllComboRealRooted f g := allComboRealRooted_of_strictInterl hfg
-  have hmapSimple : ∀ α β : ℝ,
-      (C α * f + C β * g ≠ 0 ∧ (C α * f + C β * g).Splits) →
-        IsSimpleRealRooted (T (C α * f + C β * g)) := by
-    intro α β hp
-    obtain ⟨c, q, hc, hq, hqform⟩ := hshape α β hp
-    rcases hqform with hqform | ⟨ρ, hqform⟩
-    · have hTq := hT₁ hq
-      rw [hqform, map_C_mul]
-      have hrr := isRealRooted_C_mul hTq.1.1 hTq.1.2.1 hc
-      have hs : HasSimpleRoots (C c * T q) := by
-        apply HasSimpleRoots.of_roots_nodup hrr.1
-        rw [Polynomial.roots_C_mul _ hc]
-        exact hTq.1.2.2.1.roots_nodup
-      exact ⟨hrr.1, hrr.2, hs⟩
-    · have hTq := hT₂ ρ hq
-      rw [hqform, map_C_mul]
-      have hrr := isRealRooted_C_mul hTq.1 hTq.2.1 hc
-      have hs : HasSimpleRoots (C c * T ((X - C ρ) * q)) := by
-        apply HasSimpleRoots.of_roots_nodup hrr.1
-        rw [Polynomial.roots_C_mul _ hc]
-        exact hTq.2.2.roots_nodup
-      exact ⟨hrr.1, hrr.2, hs⟩
-  have hmap : ∀ α β : ℝ,
-      (C α * f + C β * g ≠ 0 ∧ (C α * f + C β * g).Splits) →
-        T (C α * f + C β * g) = 0 ∨
-          (T (C α * f + C β * g)).Splits := by
-    exact fun α β hp => Or.inr (hmapSimple α β hp).2.1
-  have hallT : AllComboRealRooted (T f) (T g) :=
-    allComboRealRooted_map_of_pencil hall hmap
+  have hall := allComboRealRooted_of_strictInterl hfg
+  have hmap (α β : ℝ) (hne : C α * f + C β * g ≠ 0) :
+      IsSimpleRealRooted (T (C α * f + C β * g)) := by
+    obtain ⟨c, q, hc, hq, hform⟩ := hshape α β ⟨hne, hall α β⟩
+    have scale {p : ℝ[X]} (hp : IsSimpleRealRooted p) : IsSimpleRealRooted (C c * p) :=
+      ⟨mul_ne_zero (C_ne_zero.mpr hc) hp.1, hp.2.1.C_mul c, hp.2.2.C_mul hc⟩
+    rcases hform with h | ⟨ρ, h⟩
+    · rw [h, map_C_mul]
+      have hTq := (hT₁ hq).1
+      exact scale ⟨hTq.1, hTq.2.1, hTq.2.2.1⟩
+    · rw [h, map_C_mul]
+      exact scale (hT₂ ρ hq)
   have hTf := hT₁ hf
   have hTg := hT₁ hg
-  have hdegT : (T f).natDegree + 1 = (T g).natDegree := by rw [hTf.2, hTg.2, hdeg]
-  have hor : StrictInterl (T f) (T g) ∨ StrictInterl (T g) (T f) :=
-    strictInterl_of_allComboRealRooted hTf.1.1 hTf.1.2.1 hTg.1.1 hTg.1.2.1
-      hallT (Or.inl hdegT)
-  have hstrictT : StrictInterl (T f) (T g) :=
-    StrictInterl.forward_of_orientation_of_succDegree hdegT.symm hor
-  have hnoT : ∀ r, ¬ ((T f).IsRoot r ∧ (T g).IsRoot r) := by
-    intro s hs
-    have hTf_der : (T f).derivative.eval s ≠ 0 :=
-      hTf.1.2.2.1.eval_derivative_ne_zero hs.1
-    let t : ℝ := -(T g).derivative.eval s / (T f).derivative.eval s
-    have hdouble : (T g + C t * T f).derivative.eval s = 0 := by
-      simp only [Polynomial.derivative_add, Polynomial.eval_add,
-        Polynomial.derivative_C_mul, eval_mul, eval_C]
-      dsimp [t]
-      field_simp [hTf_der]
-      ring
-    have hsource_ne : C t * f + g ≠ 0 := by
-      intro hzero
-      have hlt : (C t * f).natDegree < g.natDegree := (natDegree_C_mul_le t f).trans_lt (by lia)
-      have hdegsource := Polynomial.natDegree_add_eq_right_of_natDegree_lt hlt
-      rw [hzero] at hdegsource
-      have hgdeg : 0 < g.natDegree := by lia
-      have hdegsource' : (0 : ℕ) = g.natDegree := by simpa using hdegsource
-      lia
-    have hsource_splits : (C t * f + g).Splits := by simpa using hall t 1
-    have hsimple_source := hmapSimple t 1
-      ⟨by simpa using hsource_ne, by simpa using hsource_splits⟩
-    have himage : T (C t * f + g) = C t * T f + T g := by rw [T.map_add, map_C_mul]
-    have hsimple_image : HasSimpleRoots (C t * T f + T g) := by
-      rw [← himage]
-      simpa using hsimple_source.2.2
-    have hroot : (T g + C t * T f).IsRoot s := by
-      have hTf_root : (T f).eval s = 0 := hs.1
-      have hTg_root : (T g).eval s = 0 := by simpa [Polynomial.IsRoot.def] using hs.2
-      rw [Polynomial.IsRoot.def]
-      simp [hTf_root, hTg_root]
-    have hsimple_image' : HasSimpleRoots (T g + C t * T f) := by
-      simpa [add_comm] using hsimple_image
-    exact hsimple_image'.eval_derivative_ne_zero hroot hdouble
-  exact ⟨hstrictT, hnoT⟩
+  constructor
+  · have hallT : AllComboRealRooted (T f) (T g) :=
+      allComboRealRooted_map_of_pencil hall fun α β hp => Or.inr (hmap α β hp.1).2.1
+    have hd : (T f).natDegree + 1 = (T g).natDegree := by rw [hTf.2, hTg.2, hdeg]
+    exact StrictInterl.forward_of_orientation_of_succDegree hd.symm
+      (strictInterl_of_allComboRealRooted hTf.1.1 hTf.1.2.1 hTg.1.1 hTg.1.2.1 hallT (Or.inl hd))
+  · rintro s ⟨hsf, hsg⟩
+    have hder := hTf.1.2.2.1.eval_derivative_ne_zero hsf
+    let t := -(T g).derivative.eval s / (T f).derivative.eval s
+    have hlt : (C t * f).natDegree < g.natDegree := (natDegree_C_mul_le t f).trans_lt (by lia)
+    have hne : C t * f + g ≠ 0 :=
+      ne_zero_of_natDegree_gt (hlt.trans_eq (natDegree_add_eq_right_of_natDegree_lt hlt).symm)
+    have hs : HasSimpleRoots (C t * T f + T g) := by
+      simpa [map_C_mul] using (hmap t 1 (by simpa using hne)).2.2
+    apply hs.eval_derivative_ne_zero (r := s)
+    · simp only [Polynomial.IsRoot.def] at hsf hsg ⊢
+      simp [hsf, hsg]
+    · simp only [derivative_add, derivative_C_mul, eval_add, eval_mul, eval_C, t,
+        div_mul_cancel₀ _ hder, neg_add_cancel]
 
 /-- The strict-interlacing and root-disjointness conclusions iterate along an
 operator recurrence, starting from two negative-simple consecutive terms. -/

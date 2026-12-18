@@ -208,79 +208,40 @@ theorem roots_neg_insertionOperator_mem_Ioo
     ∀ r ∈ (-insertionOperator a b f).roots, r ∈ Set.Ioo (0 : ℝ) 1 := by
   let F := -insertionOperator a b f
   have hb : 0 < b := by linarith
-  have hstrictInterl : StrictInterl f F := by
-    simpa [F] using strictInterl_neg_insertionOperator a b hf hf_pos (by lia) hroots hsimple hb
-  have hFdeg : F.natDegree = f.natDegree + 1 := by
-    simpa [F] using natDegree_neg_insertionOperator a b hf_pos.ne_zero (by lia) hb
-  have hF_pos : HasPosLeadingCoeff F := by
-    simpa [F] using
-      hasPosLeadingCoeff_neg_insertionOperator a b hf_pos.ne_zero (by lia) hb hf_pos
-  rcases hstrictInterl with
-    ⟨hfrr, hFrr, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq, hshape⟩
-  have hss_len : ss.length = f.natDegree := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hfrr.2]
-  have hrs_len : rs.length = F.natDegree := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hFrr.2]
-  have hint : ListInterlaces ss rs := by
-    rcases hshape with ⟨_, hint⟩ | ⟨hlen, _⟩
-    · exact hint
-    · lia
-  have hlen : ss.length + 1 = rs.length := by lia
-  have hss_Ioo : ∀ s ∈ ss, s ∈ Set.Ioo (0 : ℝ) 1 := by
-    intro s hs
-    exact hroots s ((mem_roots hfrr.1).mp (by
-      rw [← hss_eq]
-      exact Multiset.mem_coe.mpr hs))
-  have hf0_not_root : ¬f.IsRoot 0 := fun h => by simpa using (hroots 0 h).1
-  have hf1_not_root : ¬f.IsRoot 1 := fun h => by simpa using (hroots 1 h).2
-  have hF0_eval : F.eval 0 = -a * f.eval 0 := by
-    simp only [F, eval_neg, insertionOperator_eval_zero]
-    ring
-  have hF1_eval : F.eval 1 = (b - a) * f.eval 1 := by
-    simp only [F, eval_neg, insertionOperator_eval_one]
-    ring
-  have hF0_not_root : ¬F.IsRoot 0 := by
-    rw [IsRoot.def, hF0_eval]
-    exact mul_ne_zero (neg_ne_zero.mpr ha.ne') (by simpa [IsRoot.def] using hf0_not_root)
-  have hF1_not_root : ¬F.IsRoot 1 := by
-    rw [IsRoot.def, hF1_eval]
-    exact mul_ne_zero hba.ne' (by simpa [IsRoot.def] using hf1_not_root)
-  have hsign_zero : ¬(0 < f.eval 0 ↔ 0 < F.eval 0) := by
-    intro hsame
-    have hf0_ne : f.eval 0 ≠ 0 := by simpa [IsRoot.def] using hf0_not_root
-    rcases lt_or_gt_of_ne hf0_ne with hf0_neg | hf0_pos
-    · have hF0_pos : 0 < F.eval 0 := by
-        rw [hF0_eval]
-        exact mul_pos_of_neg_of_neg (neg_neg_of_pos ha) hf0_neg
-      exact (not_lt_of_ge hf0_neg.le) (hsame.mpr hF0_pos)
-    · have hF0_neg : F.eval 0 < 0 := by rw [hF0_eval]; nlinarith
-      exact (not_lt_of_ge hF0_neg.le) (hsame.mp hf0_pos)
-  have hsign_one : 0 < f.eval 1 ↔ 0 < F.eval 1 := by rw [hF1_eval, mul_pos_iff_of_pos_left hba]
-  have hodd_zero :
-      Odd ((f.roots.filter ((0 : ℝ) < ·)).card +
-        (F.roots.filter ((0 : ℝ) < ·)).card) := by
-    rw [← Nat.not_even_iff_odd]
-    intro heven
-    exact hsign_zero ((hfrr.2.even_card_roots_gt_add_iff_eval_pos_iff
-      hFrr.2 hf_pos hF_pos hf0_not_root hF0_not_root).mp heven)
-  have heven_one :
-      Even ((f.roots.filter ((1 : ℝ) < ·)).card +
-        (F.roots.filter ((1 : ℝ) < ·)).card) :=
-    (hfrr.2.even_card_roots_gt_add_iff_eval_pos_iff
-      hFrr.2 hf_pos hF_pos hf1_not_root hF1_not_root).mpr hsign_one
-  have hone_not_mem : (1 : ℝ) ∉ rs := by
-    intro hone
-    apply hF1_not_root
-    apply (mem_roots hFrr.1).mp
-    rw [← hrs_eq]
-    exact Multiset.mem_coe.mpr hone
+  have hdegF := natDegree_neg_insertionOperator a b hf_pos.ne_zero (by lia) hb
+  have hpos := hasPosLeadingCoeff_neg_insertionOperator a b hf_pos.ne_zero (by lia) hb hf_pos
+  have hint := strictInterl_neg_insertionOperator a b hf hf_pos (by lia) hroots hsimple hb
+  obtain ⟨hF, _, _, rs, ss, _, _, hrs, hss, hi⟩ := hint.toInterlaces hdegF.symm
+  have hlen : ss.length + 1 = rs.length := by
+    rw [hf.length_eq_natDegree_of_coe_eq_roots hss,
+      hF.2.length_eq_natDegree_of_coe_eq_roots hrs, hdegF]
+  have hf0 : ¬ f.IsRoot 0 := fun h => (lt_irrefl _) (hroots 0 h).1
+  have hf1 : ¬ f.IsRoot 1 := fun h => (lt_irrefl _) (hroots 1 h).2
+  have h0 : F.eval 0 = -(a * f.eval 0) := by rw [eval_neg, insertionOperator_eval_zero]
+  have h1 : F.eval 1 = (b - a) * f.eval 1 := by
+    rw [eval_neg, insertionOperator_eval_one, ← neg_mul, neg_sub]
+  have hF0 : ¬ F.IsRoot 0 := by
+    rw [IsRoot.def, h0]
+    exact neg_ne_zero.mpr (mul_ne_zero ha.ne' hf0)
+  have hF1 : ¬ F.IsRoot 1 := by
+    rw [IsRoot.def, h1]
+    exact mul_ne_zero hba.ne' hf1
+  have heven := hf.even_card_roots_gt_add_iff_eval_pos_iff hF.2 hf_pos hpos hf1 hF1
+  have hodd := hf.even_card_roots_gt_add_iff_eval_pos_iff hF.2 hf_pos hpos hf0 hF0
+  rw [h1, mul_pos_iff_of_pos_left hba, iff_self, iff_true] at heven
+  rw [h0, neg_pos] at hodd
+  have hsign : ¬ (0 < f.eval 0 ↔ a * f.eval 0 < 0) := by
+    have : f.eval 0 ≠ 0 := hf0
+    rw [mul_neg_iff]
+    grind
+  have ho := Nat.not_even_iff_odd.mp (mt hodd.mp hsign)
   intro r hr
-  have hr_rs : r ∈ rs := by exact Multiset.mem_coe.mp (by rw [hrs_eq]; exact hr)
-  apply list_mem_Ioo_of_interlaces_of_endpoint_parity hint hlen hss_Ioo
-  · simpa [← hss_eq, ← hrs_eq] using hodd_zero
-  · simpa [← hss_eq, ← hrs_eq] using heven_one
-  · exact hone_not_mem
-  · exact hr_rs
+  apply list_mem_Ioo_of_interlaces_of_endpoint_parity hi hlen
+  · exact fun s hs => hroots s ((mem_roots hf_pos.ne_zero).mp (hss ▸ Multiset.mem_coe.mpr hs))
+  · simpa [← hss, ← hrs] using ho
+  · simpa [← hss, ← hrs] using heven
+  · exact fun h => hF1 ((mem_roots hF.1).mp (hrs ▸ Multiset.mem_coe.mpr h))
+  · exact Multiset.mem_coe.mp (hrs.symm ▸ hr)
 
 theorem neg_insertionOperator_splits
     (a b : ℝ) {f : ℝ[X]}
