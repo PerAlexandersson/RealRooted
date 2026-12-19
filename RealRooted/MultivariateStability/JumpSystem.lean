@@ -713,38 +713,31 @@ theorem base_case {q : MvPolynomial (Fin n) ℝ} (hq : Stable q) (i : Fin n)
     ∃ γ ∈ q.support, γ = Finsupp.single i 1 ∨ γ = Finsupp.single i 2 ∨
       ∃ j, j ≠ i ∧ γ = Finsupp.single i 1 + Finsupp.single j 1 := by
   classical
-  -- `b γ` is the total degree outside coordinate `i`
   obtain ⟨b, hb⟩ : ∃ b : (Fin n →₀ ℕ) → ℕ,
       ∀ γ, b γ = ∑ j ∈ Finset.univ.erase i, γ j := ⟨_, fun _ => rfl⟩
   have hsum : ∀ γ : Fin n →₀ ℕ, ∑ j, γ j = γ i + b γ := fun γ => by
     rw [hb, Finset.add_sum_erase _ _ (Finset.mem_univ i)]
   have hle_b : ∀ γ : Fin n →₀ ℕ, ∀ j, j ≠ i → γ j ≤ b γ := fun γ j hj => by
     rw [hb]
-    exact Finset.single_le_sum (f := fun j => γ j) (fun _ _ => Nat.zero_le _)
-      (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩)
+    exact Finset.single_le_sum (fun _ _ => Nat.zero_le _)
+      (Finset.mem_erase_of_ne_of_mem hj (Finset.mem_univ j))
   obtain ⟨γs, hγsq, hγsi, hslope⟩ := exists_minimal_support_slope i b hγ
-  -- truncate in coordinate `i`
   obtain ⟨q2, hq2, hq2s⟩ := exists_trunc hq i (γs i) ⟨0, h0, Nat.zero_le _⟩
   set w : Fin n → ℤ := fun j => if j = i then -(b γs : ℤ) else (γs i : ℤ) with hw
   have hweight : ∀ γ : Fin n →₀ ℕ, Finsupp.weight w γ = γs i * b γ - b γs * γ i := by
-    intro γ; rw [weight_eq_sum]
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), hb γ]
-    simp only [hw, ite_eq_left]
-    rw [Finset.sum_congr rfl (fun j hj => by rw [ite_eq_right (Finset.ne_of_mem_erase hj)]),
-      ← Finset.sum_mul]
-    push_cast
+    intro γ; rw [weight_eq_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ i), hb γ]
+    simp only [hw, ite_true, Nat.cast_sum, Finset.mul_sum]
+    rw [Finset.sum_congr rfl fun x hx => by rw [ite_eq_right (Finset.ne_of_mem_erase hx), mul_comm]]
     ring
   have hwnonneg : ∀ γ ∈ q2.support, 0 ≤ Finsupp.weight w γ := by
     intro γ hγ; obtain ⟨hγi, hγq⟩ := (hq2s γ).1 hγ
     rw [hweight]
     rcases Nat.eq_zero_or_pos (γ i) with h | h
     · rw [h]; simp only [Nat.cast_zero, mul_zero, sub_zero]; positivity
-    · have := (hslope γ hγq h).1
-      have : (b γs : ℤ) * γ i ≤ b γ * γs i := by exact_mod_cast this
+    · have : (b γs : ℤ) * γ i ≤ b γ * γs i := by exact_mod_cast (hslope γ hγq h).1
       linarith
   have hwzero : ∀ γ ∈ q2.support, Finsupp.weight w γ = 0 →
-      γ = 0 ∨ (γ i = γs i ∧ b γ = b γs) := by
-    intro γ hγ h
+      γ = 0 ∨ (γ i = γs i ∧ b γ = b γs) := fun γ hγ h => by
     obtain ⟨hγi, hγq⟩ := (hq2s γ).1 hγ
     exact eq_zero_or_eq_stats_of_weight_eq_zero i b hγi hγsi (hle_b γ)
       (fun hpos ↦ (hslope γ hγq hpos).2) (by simpa [hweight] using h)
@@ -752,30 +745,22 @@ theorem base_case {q : MvPolynomial (Fin n) ℝ} (hq : Stable q) (i : Fin n)
   have hγsq2 : γs ∈ q2.support := (hq2s γs).2 ⟨le_rfl, hγsq⟩
   have hwγs : Finsupp.weight w γs = 0 := by rw [hweight]; ring
   set F := weightedHomogeneousComponent w 0 q2 with hF
-  have hFst : Stable F := hq2.weightedHomogeneousComponent w 0 hwnonneg
-    ⟨0, h0q2, by simp⟩
-  have hcoeffF : ∀ γ, F.coeff γ = if Finsupp.weight w γ = 0 then q2.coeff γ else 0 := by
-    intro γ; rw [hF, coeff_weightedHomogeneousComponent]
-  have hγsne : γs ≠ 0 := by intro h; have := hγsi; simp [h] at this
+  have hFst : Stable F := hq2.weightedHomogeneousComponent w 0 hwnonneg ⟨0, h0q2, by simp⟩
+  have hcoeffF : ∀ γ, F.coeff γ = if Finsupp.weight w γ = 0 then q2.coeff γ else 0 := fun γ => by
+    rw [hF, coeff_weightedHomogeneousComponent]
+  have hγsne : γs ≠ 0 := fun h => by simp [h] at hγsi
   by_contra hcon
-  have hsmall : γs i + b γs ≥ 3 := by
-    by_contra hlt
-    push Not at hlt
-    apply hcon
-    refine ⟨γs, hγsq, eq_single_or_double_or_pair_of_degree_lt_three i hγsi ?_⟩
-    rwa [hb] at hlt
+  have hsmall : γs i + b γs ≥ 3 := le_of_not_gt fun hlt => hcon ⟨γs, hγsq,
+    eq_single_or_double_or_pair_of_degree_lt_three i hγsi (by rwa [hb] at hlt)⟩
   refine not_stable_two_term hFst ?_ (γs i + b γs) hsmall ?_ ⟨γs, ?_, hγsne⟩
   · rw [hcoeffF, ite_eq_left (by simp)]; exact mem_support_iff.mp h0q2
   · intro γ hγ hγ0
     rw [mem_support_iff, hcoeffF] at hγ
     split_ifs at hγ with hwt
-    · have hγq2 : γ ∈ q2.support := mem_support_iff.mpr hγ
-      rcases hwzero γ hγq2 hwt with h | ⟨h1, h2⟩
-      · exact absurd h hγ0
-      · rw [hsum, h1, h2]
+    · obtain ⟨h1, h2⟩ := (hwzero γ (mem_support_iff.mpr hγ) hwt).resolve_left hγ0
+      rw [hsum, h1, h2]
     · exact absurd rfl hγ
-  · rw [mem_support_iff, hcoeffF, ite_eq_left hwγs]
-    exact mem_support_iff.mp hγsq2
+  · rw [mem_support_iff, hcoeffF, ite_eq_left hwγs]; exact mem_support_iff.mp hγsq2
 
 end RealRooted.JumpSystem
 

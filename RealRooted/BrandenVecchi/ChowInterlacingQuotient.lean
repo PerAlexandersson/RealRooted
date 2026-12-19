@@ -171,42 +171,22 @@ theorem chowS_nonnegCoeffs_and_strictInterl_of_triple
   have hfrnn : HasNonnegCoeffs fr := by simpa [fr] using hfnn.reflect n
   have hfr_pos : HasPosLeadingCoeff fr :=
     hfrnn.pos_leadingCoeff hgref.2.1.1
-  have hS_pos : HasPosLeadingCoeff S := by
-    have hsign := chowS_eq_zero_or_hasPosLeadingCoeff hdegree hfnn hfref
-    rcases hsign with hzero | hpos
-    · exact (hS_ne hzero).elim
-    · exact hpos
-  have houter : StrictInterl g (fr - f) :=
-    hfg.sub_of_triple_of_posLeadingCoeff
-      hgref hfref hf_pos hg_pos hfr_pos (by
-        have hmul := Polynomial.X_sub_one_mul_chowS n f hdegree
-        have hfactor_pos : HasPosLeadingCoeff ((X - C 1) * S) :=
-          hasPosLeadingCoeff_X_sub_C_mul hS_pos
-        simpa [S, fr] using hmul.symm ▸ hfactor_pos)
+  have hS_pos : HasPosLeadingCoeff S :=
+    (chowS_eq_zero_or_hasPosLeadingCoeff hdegree hfnn hfref).resolve_left hS_ne
   have hfactor : (X - C 1) * S = fr - f := by
     simpa [S, fr] using Polynomial.X_sub_one_mul_chowS n f hdegree
-  have hS_dvd : S ∣ fr - f := by
-    refine ⟨X - C 1, ?_⟩
-    rw [← hfactor]
-    ring
+  have houter : StrictInterl g (fr - f) :=
+    hfg.sub_of_triple_of_posLeadingCoeff hgref hfref hf_pos hg_pos hfr_pos
+      (by rw [← hfactor]; exact hasPosLeadingCoeff_X_sub_C_mul hS_pos)
+  have hS_dvd : S ∣ fr - f := ⟨X - C 1, by rw [← hfactor]; ring⟩
   have hS_rr : S ≠ 0 ∧ S.Splits :=
     isRealRooted_of_dvd houter.2.1.1 houter.2.1.2 hS_ne hS_dvd
-  have hg_nonpos : ∀ r ∈ g.roots, r ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs hgnn
-  have hdiff_root_one : (fr - f).IsRoot 1 := by
-    rw [← hfactor]
-    simp [Polynomial.IsRoot.def]
-  have hdiff_le_one : ∀ r ∈ (fr - f).roots, r ≤ 1 :=
+  have hg_nonpos : ∀ r ∈ g.roots, r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hgnn
+  have hS_le_one : ∀ r ∈ S.roots, r ≤ 1 := fun r hr =>
     roots_le_of_strictInterl_of_left_roots_lt_of_right_root houter
-      (fun r hr => by linarith [hg_nonpos r hr]) hdiff_root_one
-  have hS_le_one : ∀ r ∈ S.roots, r ≤ 1 := by
-    intro r hr
-    apply hdiff_le_one r
-    apply (mem_roots houter.2.1.1).mpr
-    exact ((mem_roots hS_ne).mp hr).dvd hS_dvd
-  have hg_le_one : ∀ r ∈ g.roots, r ≤ 1 := by
-    intro r hr
-    linarith [hg_nonpos r hr]
+      (fun r hr => by linarith [hg_nonpos r hr]) (by rw [← hfactor]; simp [Polynomial.IsRoot.def])
+      r ((mem_roots houter.2.1.1).mpr (((mem_roots hS_ne).mp hr).dvd hS_dvd))
+  have hg_le_one : ∀ r ∈ g.roots, r ≤ 1 := fun r hr => by linarith [hg_nonpos r hr]
   have hfactorStrictInterl : StrictInterl g ((X - C 1) * S) := by rwa [hfactor]
   have hfactor_deg : ((X - C 1) * S).natDegree = S.natDegree + 1 := by
     rw [natDegree_mul (X_sub_C_ne_zero 1) hS_ne, natDegree_X_sub_C]

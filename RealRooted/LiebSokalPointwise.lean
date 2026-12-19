@@ -331,10 +331,7 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_of_degreeOf_le_one
       MvUpperHalfPlaneStable (MvPolynomial.specializeZero i P) := by
   classical
   let Q := MvPolynomial.specializeZero i P
-  by_cases hQ : Q = 0
-  · exact Or.inl hQ
-  right
-  intro z hz hQz
+  refine (eq_or_ne Q 0).imp_right fun hQ z hz hQz => ?_
   obtain ⟨u, _, hQu⟩ := exists_upperHalfPlane_eval_ne_zero hQ
   let z₁ : sigma → ℂ := fun j => if j ∈ Q.vars then u j else z j
   have hQz₁ : MvPolynomial.eval z₁ Q ≠ 0 := by
@@ -345,24 +342,18 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_of_degreeOf_le_one
   have hA0 : A.eval 0 = 0 := by simpa [A, Q] using hQz
   have hA1 : A.eval 1 ≠ 0 := by simpa [A, v] using hQz₁
   have hA : A ≠ 0 := fun hzero => by simp [hzero] at hA1
-  have hPz : MvPolynomial.eval z P ≠ 0 := hP z hz
   have hPaff := MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one
     hi z (z i)
-  have hQeval : MvPolynomial.eval z Q =
-      MvPolynomial.eval (Function.update z i 0) P :=
-    MvPolynomial.eval_specializeZero i P z
   have hB0 : B.eval 0 ≠ 0 := by
     simp only [B, eval_affineLineRestriction, mul_zero, add_zero]
     intro hzero
-    rw [Function.update_eq_self, hzero, zero_mul, zero_add, ← hQeval, hQz] at hPaff
-    exact hPz hPaff
+    rw [Function.update_eq_self, hzero, zero_mul, zero_add,
+      ← MvPolynomial.eval_specializeZero i P z] at hPaff
+    exact hP z hz (hPaff.trans hQz)
   let U : Set ℂ := {t | ∀ j ∈ Q.vars, 0 < (z j + v j * t).im}
   have hUopen : IsOpen U := by
-    rw [show U = ⋂ j ∈ Q.vars, {t : ℂ | 0 < (z j + v j * t).im} by
-      ext t
-      simp [U]]
-    exact isOpen_biInter_finset fun _ _ =>
-      isOpen_lt continuous_const (by fun_prop)
+    rw [show U = ⋂ j ∈ Q.vars, {t : ℂ | 0 < (z j + v j * t).im} by ext t; simp [U]]
+    exact isOpen_biInter_finset fun _ _ => isOpen_lt continuous_const (by fun_prop)
   have hzeroU : (0 : ℂ) ∈ U := fun j _ => by simpa using hz j
   obtain ⟨t, htU, _, hBt, hroot⟩ :=
     Polynomial.exists_neg_self_div_im_pos_of_mem_nhds A B hA hA0 hB0 U
@@ -371,22 +362,17 @@ theorem MvUpperHalfPlaneStable.specializeZero_zero_or_of_degreeOf_le_one
   let r : ℂ := -A.eval t / B.eval t
   have hzroot : ∀ j, 0 < (Function.update zt i r j).im := by
     intro j
-    by_cases hji : j = i
-    · subst j
-      simpa [r] using hroot
+    rcases eq_or_ne j i with rfl | hji
+    · simpa [r] using hroot
     · rw [Function.update_of_ne hji]
       by_cases hjQ : j ∈ Q.vars
       · exact htU j hjQ
       · simpa [zt, v, z₁, hjQ] using hz j
   apply hP (Function.update zt i r) hzroot
-  rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi]
-  have hBeval :
-      MvPolynomial.eval zt (MvPolynomial.pderiv i P) = B.eval t := by
-    simp [B, zt]
-  have hAeval : MvPolynomial.eval (Function.update zt i 0) P = A.eval t := by
-    rw [← MvPolynomial.eval_specializeZero i P zt]
-    simp [A, zt, Q]
-  rw [hBeval, hAeval]
+  rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi,
+    show MvPolynomial.eval zt (MvPolynomial.pderiv i P) = B.eval t by simp [B, zt],
+    show MvPolynomial.eval (Function.update zt i 0) P = A.eval t by
+      rw [← MvPolynomial.eval_specializeZero i P zt]; simp [A, zt, Q]]
   dsimp [r]
   field_simp
   ring
