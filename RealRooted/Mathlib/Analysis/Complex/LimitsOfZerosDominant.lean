@@ -227,39 +227,28 @@ private theorem not_two_dominant_of_norm_max {κ : Type*} (s : Finset κ) (β : 
     (hdomj : ∀ k ∈ s, ‖β k z₀‖ ≤ ‖β j z₀‖)
     (hbi : β i z₀ ≠ 0) : False := by
   obtain ⟨k, hk, hkeq⟩ := heq
-  have hgi : ‖g z₀‖ = ‖β i z₀‖ := le_antisymm
-    (hkeq.trans_le (hdomi k hk)) (hle z₀ (mem_ball_self hr) i hi)
-  have hgj : ‖g z₀‖ = ‖β j z₀‖ := le_antisymm
-    (hkeq.trans_le (hdomj k hk)) (hle z₀ (mem_ball_self hr) j hj)
+  have hgl (l : κ) (hl : l ∈ s) (hd : ∀ k ∈ s, ‖β k z₀‖ ≤ ‖β l z₀‖) : ‖g z₀‖ = ‖β l z₀‖ :=
+    le_antisymm (hkeq.trans_le (hd k hk)) (hle z₀ (mem_ball_self hr) l hl)
+  have hgi := hgl i hi hdomi
   have hg0 : g z₀ ≠ 0 := norm_ne_zero_iff.mp (hgi ▸ norm_ne_zero_iff.mpr hbi)
-  have hev : ∀ᶠ z in 𝓝 z₀, z ∈ ball z₀ r ∧ g z ≠ 0 :=
-    Filter.Eventually.and (ball_mem_nhds z₀ hr)
-      ((hgd.continuousOn.continuousAt (ball_mem_nhds z₀ hr)).eventually_ne hg0)
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hev
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (Filter.Eventually.and (ball_mem_nhds z₀ hr)
+    ((hgd.continuousOn.continuousAt (ball_mem_nhds z₀ hr)).eventually_ne hg0))
   have hδD : ball z₀ δ ⊆ D := fun z hz => hsub (hball hz).1
-  have hnorm : ∀ l ∈ s, ‖g z₀‖ = ‖β l z₀‖ →
-      ∀ z ∈ ball z₀ δ, ‖β l z‖ = ‖g z‖ := by
-    intro l hl hgl
-    have hd : DifferentiableOn ℂ (fun z => β l z / g z) (ball z₀ δ) := by
-      intro z hz
-      exact ((hβ l hl z (hδD hz)).differentiableAt.div
-        ((hgd z (hball hz).1).differentiableAt (isOpen_ball.mem_nhds (hball hz).1))
-        (hball hz).2).differentiableWithinAt
-    have hcenter : ‖β l z₀ / g z₀‖ = 1 := by simp [← hgl, hg0]
-    have hm : IsMaxOn (norm ∘ (fun z => β l z / g z)) (ball z₀ δ) z₀ := by
-      intro z hz
-      change ‖β l z / g z‖ ≤ ‖β l z₀ / g z₀‖
-      rw [hcenter, norm_div]
-      exact (div_le_one (norm_pos_iff.mpr (hball hz).2)).mpr (hle z (hball hz).1 l hl)
+  have hnorm : ∀ l ∈ s, ‖g z₀‖ = ‖β l z₀‖ → ∀ z ∈ ball z₀ δ, ‖β l z‖ = ‖g z‖ := by
+    intro l hl hgl z hz
+    have hcenter : ‖β l z₀‖ / ‖g z₀‖ = 1 := by simp [← hgl, hg0]
     have hc := norm_eqOn_of_isPreconnected_of_isMaxOn (convex_ball z₀ δ).isPreconnected
-      isOpen_ball hd (mem_ball_self hδ) hm
-    intro z hz
-    have heq : ‖β l z‖ / ‖g z‖ = 1 := by simpa only [Function.comp_apply, norm_div,
-      Function.const_apply, hcenter] using hc hz
-    exact (div_eq_one_iff_eq (norm_ne_zero_iff.mpr (hball hz).2)).mp heq
+      isOpen_ball (((hβ l hl).differentiableOn.mono hδD).div
+        (hgd.mono fun z hz => (hball hz).1) fun z hz => (hball hz).2) (mem_ball_self hδ)
+      (fun z hz => by
+        simpa [norm_div, hcenter, div_le_one (norm_pos_iff.mpr (hball hz).2)] using
+          hle z (hball hz).1 l hl)
+    exact (div_eq_one_iff_eq (norm_ne_zero_iff.mpr (hball hz).2)).mp (by
+      simpa only [Function.comp_apply, Pi.div_apply, norm_div, Function.const_apply, hcenter]
+        using hc hz)
   obtain ⟨ω, hω, hprop⟩ := exists_norm_eq_one_eqOn_mul (hβ i hi) (hβ j hj) hDc
     (hβne j hj) isOpen_ball hδD ⟨z₀, mem_ball_self hδ⟩
-    (fun z hz => (hnorm i hi hgi z hz).trans (hnorm j hj hgj z hz).symm)
+    (fun z hz => (hnorm i hi hgi z hz).trans (hnorm j hj (hgl j hj hdomj) z hz).symm)
   have hinc : ball z₀ δ ⊆ interior {z | z ∈ D ∧ ∀ l ∈ s, ‖β l z‖ ≤ ‖β i z‖} :=
     interior_maximal (fun z hz => ⟨hδD hz, fun l hl =>
       (hle z (hball hz).1 l hl).trans_eq (hnorm i hi hgi z hz).symm⟩) isOpen_ball

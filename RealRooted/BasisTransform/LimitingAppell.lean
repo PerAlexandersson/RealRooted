@@ -177,35 +177,18 @@ private theorem rescaledBasisPower_eq_sum_scaled
       (basisTransform P ((X + C (s ^ 2)) ^ N)).comp
         (C (-(s ^ 2)) + C s * X) = _
   rw [show (((m + 1 : ℕ) : ℝ)) = s by simp [s], hexpand, Polynomial.sum_comp, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
+  refine Finset.sum_congr rfl fun k hk => ?_
   have hkn : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  rw [mul_comp, iterate_derivative_X_add_pow]
-  rw [show N.descFactorial k • (X + C (s ^ 2)) ^ (N - k) =
-      C (N.descFactorial k : ℝ) * (X + C (s ^ 2)) ^ (N - k) by
-    rw [nsmul_eq_mul, ← C_eq_natCast]]
-  rw [mul_comp, C_comp, pow_comp, add_comp, X_comp, C_comp]
-  have hcancel :
-      C (-(s ^ 2)) + C s * X + C (s ^ 2) = C s * X := by
-    calc
-      _ = (C (-(s ^ 2)) + C (s ^ 2)) + C s * X := by ring
-      _ = _ := by rw [← C_add]; simp
-  rw [hcancel, mul_pow, ← C_pow]
-  have hscaled := scaledAppellCoefficient_eq (hQdeg k) hs
-  have hscalar : (s ^ N)⁻¹ * s ^ (N - k) = (s ^ k)⁻¹ := by
-    have hpow : s ^ N = s ^ (N - k) * s ^ k := by rw [← pow_add, Nat.sub_add_cancel hkn]
-    rw [hpow]
+  have hcancel : C (-(s ^ 2)) + C s * X + C (s ^ 2) = C s * X := by
+    rw [add_right_comm, ← C_add, neg_add_cancel, C_0, zero_add]
+  have hscalar : C ((s ^ N)⁻¹) * C (s ^ (N - k)) = C ((s ^ k)⁻¹) := by
+    rw [← C_mul, pow_sub₀ _ hs hkn]
     field_simp
-  calc
-    _ = C (N.descFactorial k : ℝ) *
-        ((C ((s ^ N)⁻¹) * C (s ^ (N - k))) *
-          (appellCoefficient P k).comp (C (-(s ^ 2)) + C s * X) *
-            X ^ (N - k)) := by ring
-    _ = C (N.descFactorial k : ℝ) *
-        ((C ((s ^ k)⁻¹) *
-          (appellCoefficient P k).comp (C (-(s ^ 2)) + C s * X)) *
-            X ^ (N - k)) := by rw [← C_mul, hscalar]
-    _ = _ := by rw [hscaled]
+  rw [mul_comp, iterate_derivative_X_add_pow, nsmul_eq_mul, ← C_eq_natCast]
+  simp only [mul_comp, C_comp, pow_comp, add_comp, X_comp]
+  rw [hcancel, mul_pow, ← C_pow, ← scaledAppellCoefficient_eq (hQdeg k) hs]
+  linear_combination (C (N.descFactorial k : ℝ) *
+    (appellCoefficient P k).comp (C (-(s ^ 2)) + C s * X) * X ^ (N - k)) * hscalar
 
 private theorem sum_scaledAppellCoefficient_zero_eq_limiting
     (Q : ℕ → ℝ[X]) (N : ℕ) :
