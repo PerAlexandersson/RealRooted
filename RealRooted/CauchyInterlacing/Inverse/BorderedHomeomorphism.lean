@@ -177,59 +177,37 @@ private lemma mapsTo_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam
     exact ⟨hpoly, i, Or.inl hcoord⟩
 
 /-- Boundary surjectivity follows by deleting a shared eigenvalue. -/
-private lemma surjOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
+private theorem surjOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (hbij_sub : ∀ (i : Fin (n + 1)),
       Set.BijOn (tildeG (lam ∘ i.succAbove)) (domainG n) (polytopeG (lam ∘ i.succAbove)))
     : SurjOn (tildeG lam) (frontier (domainG (n + 1))) (frontier (polytopeG lam)) := by
   intro μ hμ
   rw [frontier_polytopeG] at hμ
-  obtain ⟨hμ_poly, i, hcast | hsucc⟩ := hμ
-  · let μHat : EuclideanSpace ℝ (Fin (n + 1)) := removeIdx (Fin.castSucc i) μ
-    have hμHat : μHat ∈ polytopeG (lam ∘ i.succAbove) :=
-      removeIdx_castSucc_mem_polytopeG hlam i hμ_poly
-    obtain ⟨qc, hqcD, htilde_hat⟩ := (hbij_sub i).2.2 hμHat
-    let pc : EuclideanSpace ℝ (Fin (n + 1)) × ℝ := (insertZero i qc.1, qc.2)
-    have hpc_fr : pc ∈ frontier (domainG (n + 1)) := by
-      rw [frontier_domainG, Set.mem_prod, frontier_stdOrthant_eq_iUnion]
-      refine ⟨Set.mem_iUnion.mpr ⟨i, ?_⟩, trivial⟩
-      exact (insertZero_mem_orthantFace_iff i qc.1).mpr ((mem_domainG_iff n qc).mp hqcD)
-    have hge : lam i ≤ tildeG (lam ∘ i.succAbove) (qc.1, qc.2) i := by
-      have hidx : (Fin.castSucc i).succAbove i = i.succ :=
-        Fin.succAbove_of_le_castSucc _ _ le_rfl
-      change lam i ≤ tildeG (lam ∘ i.succAbove) qc i
-      rw [htilde_hat]
-      simp only [μHat, removeIdx_apply, hidx]
+  obtain ⟨hμ_poly, i, hcase⟩ := hμ
+  have step : ∀ {μHat}, μHat ∈ polytopeG (lam ∘ i.succAbove) →
+      ∃ q c, (insertZero i q, c) ∈ frontier (domainG (n + 1)) ∧
+        tildeG (lam ∘ i.succAbove) (q, c) = μHat := by
+    intro μHat hμHat
+    obtain ⟨⟨q, c⟩, hqcD, htilde_hat⟩ := (hbij_sub i).2.2 hμHat
+    refine ⟨q, c, ?_, htilde_hat⟩
+    rw [frontier_domainG, Set.mem_prod, frontier_stdOrthant_eq_iUnion]
+    exact ⟨Set.mem_iUnion.mpr ⟨i, (insertZero_mem_orthantFace_iff i q).mpr
+      ((mem_domainG_iff n (q, c)).mp hqcD)⟩, trivial⟩
+  rcases hcase with hcast | hsucc
+  · obtain ⟨q, c, hpc, ht⟩ := step (removeIdx_castSucc_mem_polytopeG hlam i hμ_poly)
+    have hge : lam i ≤ tildeG (lam ∘ i.succAbove) (q, c) i := by
+      rw [ht, removeIdx_apply, Fin.succAbove_of_le_castSucc _ _ le_rfl]
       exact (hμ_poly i).2
-    refine ⟨pc, hpc_fr, ?_⟩
-    change tildeG lam (insertZero i qc.1, qc.2) = μ
-    rw [tildeG_insertZero_of_ge hlam i qc.1 qc.2 hge]
-    change WithLp.toLp 2 ((Fin.castSucc i).insertNth (lam i)
-      (tildeG (lam ∘ i.succAbove) qc).ofLp) = μ
-    rw [htilde_hat]
-    exact insertNth_removeIdx_of_apply_eq (Fin.castSucc i) hcast
-  · let μHat : EuclideanSpace ℝ (Fin (n + 1)) := removeIdx i.succ μ
-    have hμHat : μHat ∈ polytopeG (lam ∘ i.succAbove) :=
-      removeIdx_succ_mem_polytopeG hlam i hμ_poly
-    obtain ⟨qc, hqcD, htilde_hat⟩ := (hbij_sub i).2.2 hμHat
-    let pc : EuclideanSpace ℝ (Fin (n + 1)) × ℝ := (insertZero i qc.1, qc.2)
-    have hpc_fr : pc ∈ frontier (domainG (n + 1)) := by
-      rw [frontier_domainG, Set.mem_prod, frontier_stdOrthant_eq_iUnion]
-      refine ⟨Set.mem_iUnion.mpr ⟨i, ?_⟩, trivial⟩
-      exact (insertZero_mem_orthantFace_iff i qc.1).mpr ((mem_domainG_iff n qc).mp hqcD)
-    have hle : tildeG (lam ∘ i.succAbove) (qc.1, qc.2) i ≤ lam i := by
-      have hidx : i.succ.succAbove i = Fin.castSucc i :=
-        Fin.succAbove_of_castSucc_lt _ _ Fin.castSucc_lt_succ
-      change tildeG (lam ∘ i.succAbove) qc i ≤ lam i
-      rw [htilde_hat]
-      simp only [μHat, removeIdx_apply, hidx]
+    refine ⟨_, hpc, ?_⟩
+    rw [tildeG_insertZero_of_ge hlam i q c hge, ht]
+    exact insertNth_removeIdx_of_apply_eq _ hcast
+  · obtain ⟨q, c, hpc, ht⟩ := step (removeIdx_succ_mem_polytopeG hlam i hμ_poly)
+    have hle : tildeG (lam ∘ i.succAbove) (q, c) i ≤ lam i := by
+      rw [ht, removeIdx_apply, Fin.succAbove_of_castSucc_lt _ _ Fin.castSucc_lt_succ]
       exact (hμ_poly i).1
-    refine ⟨pc, hpc_fr, ?_⟩
-    change tildeG lam (insertZero i qc.1, qc.2) = μ
-    rw [tildeG_insertZero_of_le hlam i qc.1 qc.2 hle]
-    change WithLp.toLp 2 (i.succ.insertNth (lam i)
-      (tildeG (lam ∘ i.succAbove) qc).ofLp) = μ
-    rw [htilde_hat]
-    exact insertNth_removeIdx_of_apply_eq i.succ hsucc
+    refine ⟨_, hpc, ?_⟩
+    rw [tildeG_insertZero_of_le hlam i q c hle, ht]
+    exact insertNth_removeIdx_of_apply_eq _ hsucc
 
 /-- Boundary injectivity follows from the lower-dimensional inverse. -/
 private lemma injOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)

@@ -166,55 +166,29 @@ private theorem Tlin (w c1 c2 c3 k1 k2 k3 : ℝ) :
 private theorem Trec (w k : ℝ) :
     (k + 3) * Tk w (k + 2) =
       2 * k * (1 - 2 * par w ^ 2) * Tk w k - (k - 3) * Tk w (k - 2) := by
-  have hderiv : ∀ b : ℝ,
-      HasDerivAt (fun b : ℝ => Real.sin (k * ang w b) * Real.cos b ^ 3)
-        (k * (par w * Real.cos b / Real.cos (ang w b)) * Real.cos (k * ang w b) *
-            Real.cos b ^ 3 +
-          Real.sin (k * ang w b) * (3 * Real.cos b ^ 2 * (-Real.sin b))) b := by
-    intro b
-    have h1 : HasDerivAt (fun b => Real.sin (k * ang w b))
-        (Real.cos (k * ang w b) * (k * (par w * Real.cos b / Real.cos (ang w b)))) b :=
-      ((hasDerivAt_ang w b).const_mul k).sin
-    have h2 : HasDerivAt (fun b : ℝ => Real.cos b ^ 3)
-        (3 * Real.cos b ^ 2 * (-Real.sin b)) b := by
-      have h := (show HasDerivAt (fun x : ℝ => Real.cos x) (-Real.sin b) b from
-        Real.hasDerivAt_cos b).pow 3
-      push_cast at h
-      exact h.congr_deriv (by ring)
-    exact (h1.mul h2).congr_deriv (by ring)
-  have hcont : Continuous (fun b : ℝ =>
+  obtain ⟨F, hF⟩ : ∃ F : ℝ → ℝ, ∀ b, F b =
       k * (par w * Real.cos b / Real.cos (ang w b)) * Real.cos (k * ang w b) * Real.cos b ^ 3 +
-        Real.sin (k * ang w b) * (3 * Real.cos b ^ 2 * (-Real.sin b))) := by
-    apply Continuous.add
-    · exact ((continuous_const.mul ((continuous_const.mul Real.continuous_cos).div
-        (Real.continuous_cos.comp (continuous_ang w)) (fun b => cos_ang_ne w b))).mul
-          (Real.continuous_cos.comp (continuous_const.mul (continuous_ang w)))).mul
-            (Real.continuous_cos.pow 3)
-    · exact (Real.continuous_sin.comp (continuous_const.mul (continuous_ang w))).mul
-        ((continuous_const.mul (Real.continuous_cos.pow 2)).mul Real.continuous_sin.neg)
-  have hFTC : (∫ b in (0:ℝ)..(Real.pi / 2),
-      (k * (par w * Real.cos b / Real.cos (ang w b)) * Real.cos (k * ang w b) * Real.cos b ^ 3 +
-        Real.sin (k * ang w b) * (3 * Real.cos b ^ 2 * (-Real.sin b)))) =
-      Real.sin (k * ang w (Real.pi / 2)) * Real.cos (Real.pi / 2) ^ 3 -
-        Real.sin (k * ang w 0) * Real.cos 0 ^ 3 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun b _ => hderiv b)
-      (hcont.intervalIntegrable _ _)
-  have hzero : (∫ b in (0:ℝ)..(Real.pi / 2),
-      (k * (par w * Real.cos b / Real.cos (ang w b)) * Real.cos (k * ang w b) * Real.cos b ^ 3 +
-        Real.sin (k * ang w b) * (3 * Real.cos b ^ 2 * (-Real.sin b)))) = 0 := by
-    rw [hFTC]
+        Real.sin (k * ang w b) * (3 * Real.cos b ^ 2 * (-Real.sin b)) := ⟨_, fun _ => rfl⟩
+  have hderiv : ∀ b,
+      HasDerivAt (fun b : ℝ => Real.sin (k * ang w b) * Real.cos b ^ 3) (F b) b := fun b => by
+      rw [hF]
+      exact (((hasDerivAt_ang w b).const_mul k).sin.mul
+        ((Real.hasDerivAt_cos b).pow 3)).congr_deriv (by simp only [Pi.pow_apply]; push_cast; ring)
+  have hcont : Continuous F := by
+    rw [show F = _ from funext hF]
+    have := continuous_ang w
+    fun_prop (disch := exact fun b => cos_ang_ne w b)
+  have hzero : (∫ b in (0:ℝ)..(Real.pi / 2), F b) = 0 := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun b _ => hderiv b)
+      (hcont.intervalIntegrable _ _)]
     simp [ang]
-  have hexp : (∫ b in (0:ℝ)..(Real.pi / 2),
-      (4 * par w) *
-        (k * (par w * Real.cos b / Real.cos (ang w b)) * Real.cos (k * ang w b) * Real.cos b ^ 3 +
-          Real.sin (k * ang w b) * (3 * Real.cos b ^ 2 * (-Real.sin b)))) =
+  have hexp : (∫ b in (0:ℝ)..(Real.pi / 2), (4 * par w) * F b) =
       (k + 3) * Tk w (k + 2) + (k - 3) * Tk w (k - 2) +
         (-(2 * k * (1 - 2 * par w ^ 2))) * Tk w k := by
     rw [← Tlin w (k + 3) (k - 3) (-(2 * k * (1 - 2 * par w ^ 2))) (k + 2) (k - 2) k]
-    apply intervalIntegral.integral_congr
-    intro b _
-    have h := Trec_pointwise w k b
-    linarith [h]
+    exact intervalIntegral.integral_congr fun b _ => by
+      simp only [hF]
+      linarith [Trec_pointwise w k b]
   rw [intervalIntegral.integral_const_mul, hzero, mul_zero] at hexp
   linarith [hexp]
 

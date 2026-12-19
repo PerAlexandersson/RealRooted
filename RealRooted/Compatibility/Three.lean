@@ -35,52 +35,22 @@ theorem C_mul_add_C_mul_left_of_pairwise_three
     (hab : Compatible a b) (hac : Compatible a c) (hbc : Compatible b c) :
     Compatible (C s * a + C t * b) c := by
   let fs : List ℝ[X] := [a, b, c]
-  have hrr : ∀ f ∈ fs, f ≠ 0 ∧ f.Splits := by
-    intro f hf
-    simp only [fs, List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl <;> simp_all
-  have hpos : ∀ f ∈ fs, HasPosLeadingCoeff f := by
-    intro f hf
-    simp only [fs, List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact hapos
-    · exact hbpos
-    · exact hcpos
   have hpair : PairwiseCompatible fs := by
     apply pairwiseCompatible_of_forall_mem
-    intro f hf g hg
-    simp only [fs, List.mem_cons, List.not_mem_nil, or_false] at hf hg
-    rcases hf with rfl | rfl | rfl <;> rcases hg with rfl | rfl | rfl
-    · exact Compatible.self_of_splits ha.2
-    · exact hab
-    · exact hac
-    · exact hab.comm
-    · exact Compatible.self_of_splits hb.2
-    · exact hbc
-    · exact hac.comm
-    · exact hbc.comm
-    · exact Compatible.self_of_splits hc.2
+    simp [fs, Compatible.self_of_splits ha.2, Compatible.self_of_splits hb.2,
+      Compatible.self_of_splits hc.2, hab, hac, hbc, hab.comm, hac.comm, hbc.comm]
   have hfam : FamilyCompatible fs :=
-    (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible (fs := fs) hrr hpos).1 hpair
+    (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible (fs := fs)
+      (by simp [fs, ha, hb, hc]) (by simp [fs, hapos, hbpos, hcpos])).1 hpair
   intro α β hα hβ
   let ws : List (ℝ × ℝ[X]) := [(α * s, a), (α * t, b), (β, c)]
-  have hmem : ∀ ap ∈ ws, ap.2 ∈ fs := by
-    intro ap hap
-    simp only [ws, List.mem_cons, List.not_mem_nil, or_false] at hap
-    rcases hap with rfl | rfl | rfl <;> simp [fs]
-  have hnonneg : ∀ ap ∈ ws, 0 ≤ ap.1 := by
-    intro ap hap
-    simp only [ws, List.mem_cons, List.not_mem_nil, or_false] at hap
-    rcases hap with rfl | rfl | rfl
-    · exact mul_nonneg hα hs
-    · exact mul_nonneg hα ht
-    · exact hβ
   have hsum :
       weightedSum ws = C α * (C s * a + C t * b) + C β * c := by
     simp only [ws, weightedSum_cons, weightedSum_nil]
     rw [map_mul, map_mul]
     ring
-  simpa [hsum] using hfam ws hmem hnonneg
+  simpa [hsum] using hfam ws (by simp [ws, fs])
+    (by simp [ws, mul_nonneg hα hs, mul_nonneg hα ht, hβ])
 
 /-- If `a`, `b`, and `c` are pairwise compatible positive-leading split
 polynomials, then replacing `a` by `a + r * b` for `r ≥ 0` preserves

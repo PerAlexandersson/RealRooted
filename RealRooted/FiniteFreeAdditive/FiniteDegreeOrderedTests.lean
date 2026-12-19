@@ -277,54 +277,37 @@ theorem _root_.RealRooted.PreservesOrderedPFUpTo.of_differentialTests
     (hk : IsPFPolynomial (finiteDifferentialTest N k))
     (horder : Interl (finiteDifferentialTest N h) (finiteDifferentialTest N k)) :
     PreservesOrderedPFUpTo N h k := by
+  intro p hp hpdeg
+  suffices hs : (applyAsDifferentialOperator k p = 0 ∧ applyAsDifferentialOperator h p = 0) ∨
+      IsUpperHalfPlaneStablePencil (applyAsDifferentialOperator k p)
+        (applyAsDifferentialOperator h p) by
+    rcases hs with ⟨hkz, hhz⟩ | hs
+    · rw [hhz, hkz]
+      exact ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, interl_zero_left 0⟩
+    · exact pf_pair_interl_of_stablePencil
+        (applyAsDifferentialOperator_hasNonnegCoeffs_of_test hh hp.hasNonnegCoeffs hpdeg)
+        (applyAsDifferentialOperator_hasNonnegCoeffs_of_test hk hp.hasNonnegCoeffs hpdeg) hs
   rcases capPencil_eq_zero_pair_or_stable hh hk horder with hzero | hcap
-  · intro p hp hpdeg
-    have hhzero :=
-      applyAsDifferentialOperator_eq_zero_of_test_eq_zero hzero.1 hpdeg
-    have hkzero :=
-      applyAsDifferentialOperator_eq_zero_of_test_eq_zero hzero.2 hpdeg
-    rw [hhzero, hkzero]
-    exact ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, interl_zero_left 0⟩
-  · intro p hp hpdeg
-    by_cases hp0 : p = 0
-    · subst p
-      simp [IsPFPolynomial.zero, interl_zero_left]
-    have hhnn : HasNonnegCoeffs (applyAsDifferentialOperator h p) :=
-      applyAsDifferentialOperator_hasNonnegCoeffs_of_test
-        hh hp.hasNonnegCoeffs hpdeg
-    have hknn : HasNonnegCoeffs (applyAsDifferentialOperator k p) :=
-      applyAsDifferentialOperator_hasNonnegCoeffs_of_test
-        hk hp.hasNonnegCoeffs hpdeg
-    let fmv : MvPolynomial (Fin 1) ℂ :=
-      (MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm (complexify p)
-    have hfmem : fmv ∈ MvPolynomial.degreeOfLE (Fin 1) ℂ (fun _ ↦ N) := by
+  · exact Or.inl ⟨applyAsDifferentialOperator_eq_zero_of_test_eq_zero hzero.2 hpdeg,
+      applyAsDifferentialOperator_eq_zero_of_test_eq_zero hzero.1 hpdeg⟩
+  by_cases hp0 : p = 0
+  · simp [hp0]
+  let f : MvPolynomial.degreeOfLE (Fin 1) ℂ (fun _ ↦ N) :=
+    ⟨(MvPolynomial.uniqueAlgEquiv ℂ (Fin 1)).symm (complexify p), by
       rw [MvPolynomial.mem_degreeOfLE_iff_degreeOf]
       intro i
-      rw [Subsingleton.elim i default,
-        MvPolynomial.degreeOf_uniqueAlgEquiv_symm]
-      change (Polynomial.map Complex.ofRealHom p).natDegree ≤ N
-      exact Polynomial.natDegree_map_le.trans hpdeg
-    let f : MvPolynomial.degreeOfLE (Fin 1) ℂ (fun _ ↦ N) :=
-      ⟨fmv, hfmem⟩
-    have hfstable : MvUpperHalfPlaneStable f.1 := by
-      simpa [f, fmv] using
+      rw [Subsingleton.elim i default, MvPolynomial.degreeOf_uniqueAlgEquiv_symm]
+      exact Polynomial.natDegree_map_le.trans hpdeg⟩
+  have hout := finiteSymbol_preserves_stability_general
+    (fun _ : Fin 1 ↦ N) (differentialPencilDegreeBoxMap N h k)
+    (algebraicSymbol_differentialPencilDegreeBoxMap_stable hcap) f (by
+      simpa [f] using
         (isUpperHalfPlaneStable_iff_mvUpperHalfPlaneStable (complexify p)).mp
-          (isUpperHalfPlaneStable_complexify_of_splits hp.splits hp0)
-    have hsymbol :=
-      algebraicSymbol_differentialPencilDegreeBoxMap_stable hcap
-    have hout := finiteSymbol_preserves_stability_general
-      (fun _ : Fin 1 ↦ N) (differentialPencilDegreeBoxMap N h k)
-      hsymbol f hfstable
-    have hvalue : differentialPencilDegreeBoxMap N h k f =
-        bivariatePencil (applyAsDifferentialOperator k p)
-          (applyAsDifferentialOperator h p) := by
-      simpa [f, fmv] using
-        differentialPencilDegreeBoxMap_complexify N h k p hpdeg
-    rw [hvalue] at hout
-    rcases hout.eq_zero_pair_or_stablePencil with hboth | hstable
-    · rw [hboth.1, hboth.2]
-      exact ⟨IsPFPolynomial.zero, IsPFPolynomial.zero, interl_zero_left 0⟩
-    · exact pf_pair_interl_of_stablePencil hhnn hknn hstable
+          (isUpperHalfPlaneStable_complexify_of_splits hp.splits hp0))
+  rw [show differentialPencilDegreeBoxMap N h k f =
+      bivariatePencil (applyAsDifferentialOperator k p) (applyAsDifferentialOperator h p) by
+    simpa [f] using differentialPencilDegreeBoxMap_complexify N h k p hpdeg] at hout
+  exact hout.eq_zero_pair_or_stablePencil
 
 /-- Two constant-coefficient differential operators preserve the ordered PF
 pair through degree `N` exactly when their images of `X ^ N` are PF and have

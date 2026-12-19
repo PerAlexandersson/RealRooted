@@ -41,50 +41,25 @@ theorem biaffine_mul_nonneg_iff (g h : Fin 4 → ℝ)
       ∃ ρ : ℝ, 0 < ρ ∧ ∀ k, g k = ρ * h k := by
   constructor
   · intro hprod
-    have e1 : ∀ v : ℝ,
-        (g 0 + g 2 * v) * (h 1 + h 3 * v) =
-          (g 1 + g 3 * v) * (h 0 + h 2 * v) :=
-      fun v => affine_mul_nonneg_det _ _ _ _ (fun y => by
-        have hy := hprod y v
-        ring_nf at hy ⊢
-        linarith)
-    have e2 : ∀ y : ℝ,
-        (g 0 + g 1 * y) * (h 2 + h 3 * y) =
-          (g 2 + g 3 * y) * (h 0 + h 1 * y) :=
-      fun y => affine_mul_nonneg_det _ _ _ _ (fun v => by
-        have hv := hprod y v
-        ring_nf at hv ⊢
-        linarith)
-    have a0 := e1 0
-    have a1 := e1 1
-    have a2 := e1 (-1)
-    have b0 := e2 0
-    have b1 := e2 1
-    have b2 := e2 (-1)
-    ring_nf at a0 a1 a2 b0 b1 b2
+    have e1 : ∀ v : ℝ, (g 0 + g 2 * v) * (h 1 + h 3 * v) = (g 1 + g 3 * v) * (h 0 + h 2 * v) :=
+      fun v => affine_mul_nonneg_det _ _ _ _ (fun y => by linarith [hprod y v])
+    have e2 : ∀ y : ℝ, (g 0 + g 1 * y) * (h 2 + h 3 * y) = (g 2 + g 3 * y) * (h 0 + h 1 * y) :=
+      fun y => affine_mul_nonneg_det _ _ _ _ (fun v => by linarith [hprod y v])
     have hminor : ∀ i j, g i * h j = g j * h i := by
+      have a0 := e1 0
+      have a1 := e1 1
+      have a2 := e1 (-1)
+      have b0 := e2 0
+      have b1 := e2 1
+      have b2 := e2 (-1)
       intro i j
       fin_cases i <;> fin_cases j <;> simp <;> linarith
     obtain ⟨k, hk⟩ := Function.ne_iff.mp hh0
-    have hkpos : 0 < h k := lt_of_le_of_ne (hh k) (Ne.symm hk)
+    have hkpos : 0 < h k := (hh k).lt_of_ne (Ne.symm hk)
     have hgk : 0 < g k := by
-      rcases lt_or_eq_of_le (hg k) with hgk | hgk
-      · exact hgk
-      · exfalso
-        apply hg0
-        funext i
-        have hki := hminor i k
-        rw [← hgk, zero_mul] at hki
-        simpa [hkpos.ne'] using hki
-    refine ⟨g k / h k, div_pos hgk hkpos, fun i => ?_⟩
-    field_simp
-    linarith [hminor i k]
+      refine (hg k).lt_of_ne fun hgk => hg0 (funext fun i => ?_)
+      simpa [← hgk, hkpos.ne'] using hminor i k
+    exact ⟨g k / h k, div_pos hgk hkpos, fun i => by field_simp; linarith [hminor i k]⟩
   · rintro ⟨ρ, hρ, hk⟩ y v
     simp only [hk]
-    have heq :
-        (ρ * h 0 + ρ * h 1 * y + ρ * h 2 * v + ρ * h 3 * y * v) *
-            (h 0 + h 1 * y + h 2 * v + h 3 * y * v) =
-          ρ * (h 0 + h 1 * y + h 2 * v + h 3 * y * v) ^ 2 := by
-      ring
-    rw [heq]
-    positivity
+    nlinarith [mul_nonneg hρ.le (sq_nonneg (h 0 + h 1 * y + h 2 * v + h 3 * y * v))]
