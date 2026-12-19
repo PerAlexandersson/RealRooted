@@ -159,53 +159,35 @@ theorem shiftedDifferenceInterlacing_modified_roots_sum_le_two
         modifiedNarayanaPolynomial 2).roots.sum ≤
       ((C lam * X + C nu) * FiniteSkewBoard.rookSum (2 - 1) +
         FiniteSkewBoard.rookSum 2).roots.sum := by
-  let U :=
-    (C lam * X + C nu) * modifiedNarayanaPolynomial (2 - 1) +
-      modifiedNarayanaPolynomial 2
-  let V :=
-    (C lam * X + C nu) * FiniteSkewBoard.rookSum (2 - 1) +
-      FiniteSkewBoard.rookSum 2
-  change U.Splits at hU_split
-  change V.Splits at hV_split
-  change U.natDegree = 2 at hUdeg
-  change V.natDegree = 1 at hVdeg
-  change U.roots.sum ≤ V.roots.sum
-  have hUeq :
-      U = C (nu + 1) + C (lam + nu + 3) * X + C (lam + 1) * X ^ 2 := by
-    dsimp [U]
-    rw [modifiedNarayanaPolynomial_one, modifiedNarayanaPolynomial_two]
+  set U := (C lam * X + C nu) * modifiedNarayanaPolynomial (2 - 1) +
+    modifiedNarayanaPolynomial 2 with hUdef
+  set V := (C lam * X + C nu) * FiniteSkewBoard.rookSum (2 - 1) +
+    FiniteSkewBoard.rookSum 2 with hVdef
+  have hUeq : U = C (nu + 1) + C (lam + nu + 3) * X + C (lam + 1) * X ^ 2 := by
+    rw [hUdef, modifiedNarayanaPolynomial_one, modifiedNarayanaPolynomial_two]
     simp only [map_add, map_ofNat, map_one]
     ring
   have hVeq : V = C (nu + 2) + C (lam + 2) * X := by
-    dsimp [V]
-    rw [FiniteSkewBoard.auxiliaryG_one, FiniteSkewBoard.auxiliaryG_two]
+    rw [hVdef, FiniteSkewBoard.auxiliaryG_one, FiniteSkewBoard.auxiliaryG_two]
     simp only [map_add, map_ofNat]
     ring
-  have hUlc : U.leadingCoeff = lam + 1 := by
-    rw [leadingCoeff, hUdeg, hUeq]
+  have hU : U.roots.sum = -(lam + nu + 3) / (lam + 1) := by
+    have hlc : U.leadingCoeff = lam + 1 := by
+      rw [leadingCoeff, hUdeg, hUeq]
+      simp only [coeff_add, coeff_C_mul, coeff_C, coeff_X, coeff_X_pow]
+      norm_num
+    rw [hU_split.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (by rw [hlc]; linarith), hlc,
+      nextCoeff_of_natDegree_pos (by rw [hUdeg]; norm_num), hUdeg, hUeq]
     simp only [coeff_add, coeff_C_mul, coeff_C, coeff_X, coeff_X_pow]
     norm_num
-  have hUnext : U.nextCoeff = lam + nu + 3 := by
-    rw [nextCoeff_of_natDegree_pos (by rw [hUdeg]; norm_num), hUdeg, hUeq]
-    simp only [coeff_add, coeff_C_mul, coeff_C, coeff_X, coeff_X_pow]
-    norm_num
-  have hVlc : V.leadingCoeff = lam + 2 := by
-    rw [leadingCoeff, hVdeg, hVeq]
-    simp only [coeff_add, coeff_C_mul, coeff_C, coeff_X]
-    norm_num
-  have hVnext : V.nextCoeff = nu + 2 := by
-    rw [nextCoeff_of_natDegree_pos (by rw [hVdeg]; norm_num), hVdeg, hVeq]
-    simp only [coeff_add, coeff_C_mul, coeff_C, coeff_X]
-    norm_num
-  have hUlc_ne : U.leadingCoeff ≠ 0 := by
-    rw [hUlc]
-    linarith
-  have hVlc_ne : V.leadingCoeff ≠ 0 := by
-    rw [hVlc]
-    linarith
-  rw [hU_split.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hUlc_ne,
-    hV_split.sum_roots_eq_neg_nextCoeff_div_leadingCoeff hVlc_ne,
-    hUnext, hUlc, hVnext, hVlc]
+  have hV : V.roots.sum = -(nu + 2) / (lam + 2) := by
+    have hlc : V.leadingCoeff = lam + 2 := by
+      rw [leadingCoeff, hVdeg, hVeq]
+      simp [coeff_C]
+    rw [hV_split.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (by rw [hlc]; linarith), hlc,
+      nextCoeff_of_natDegree_pos (by rw [hVdeg]; norm_num), hVdeg, hVeq]
+    simp [coeff_C]
+  rw [hU, hV]
   convert shiftedDifferenceInterlacing_modified_rootSum_ratio_le 2 lam nu (by norm_num) hlam hnu
       using 1 <;>
     ring

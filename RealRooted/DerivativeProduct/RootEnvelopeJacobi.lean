@@ -37,69 +37,30 @@ theorem shiftedJacobi_comp_neg_X_eq_sum {r M : ℕ} (hrM : r ≤ M) :
       ∑ k ∈ range (r + 1),
         C ((r.choose k : ℝ) * M.choose k) * X ^ k * (X + 1) ^ (r - k) := by
   ext j
-  rw [finsetSum_coeff]
-  by_cases hj : j ≤ r
-  · have hcoeff : ((shiftedJacobi r 0 (M - r : ℕ)).comp (-X)).coeff j =
-        (r.choose j : ℝ) * (M + j).choose j := by
-      rw [coeff_comp_neg_X, coeff_shiftedJacobi, ite_eq_left hj]
-      have ht : (r : ℝ) + (M - r : ℕ) + j = (M + j : ℕ) := by
-        rw [Nat.cast_sub hrM]
-        push_cast
-        ring
-      rw [add_zero, ht, Ring.choose_natCast, Ring.choose_natCast, Nat.choose_symm hj]
-      have hs : (-1 : ℝ) ^ j * (-1) ^ j = 1 := by
-        rw [← mul_pow]
-        norm_num
-      linear_combination ((r.choose j : ℝ) * ((M + j).choose j : ℝ)) * hs
-    rw [hcoeff]
-    have htruncate :
-        (∑ k ∈ range (r + 1),
-          (C ((r.choose k : ℝ) * M.choose k) * X ^ k * (X + 1) ^ (r - k)).coeff j) =
-        ∑ k ∈ range (j + 1),
-          (r.choose k : ℝ) * M.choose k * (r - k).choose (j - k) := by
-      calc
-        _ = ∑ k ∈ range (j + 1),
-            (C ((r.choose k : ℝ) * M.choose k) * X ^ k *
-              (X + 1) ^ (r - k)).coeff j := by
-          symm
-          apply sum_subset (range_mono (Nat.add_le_add_right hj 1))
-          intro k _ hk
-          rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul', ite_eq_right (by
-            simpa only [mem_range, Nat.lt_succ_iff] using hk), mul_zero]
-        _ = _ := by
-          apply sum_congr rfl
-          intro k hk
-          rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul']
-          simp only [mem_range, Nat.lt_succ_iff] at hk
-          rw [ite_eq_left hk, coeff_X_add_one_pow]
-    rw [htruncate]
-    have hterm : ∀ k ∈ range (j + 1),
-        (r.choose k : ℝ) * M.choose k * (r - k).choose (j - k) =
-          (r.choose j : ℝ) * ((M.choose k : ℝ) * j.choose k) := by
-      intro k hk
-      have hk' : k ≤ j := Nat.lt_succ_iff.mp (mem_range.mp hk)
-      have hb := Nat.choose_mul (n := r) (k := j) (s := k) hk'
-      have hbR : (r.choose j : ℝ) * j.choose k =
-          (r.choose k : ℝ) * (r - k).choose (j - k) := by exact_mod_cast hb
-      linear_combination -(M.choose k : ℝ) * hbR
-    rw [sum_congr rfl hterm, ← mul_sum]
-    congr 1
-    exact_mod_cast (sum_choose_mul_choose M j).symm
-  · rw [coeff_comp_neg_X, coeff_shiftedJacobi, ite_eq_right hj, zero_mul]
-    symm
-    apply sum_eq_zero
+  have hterm : ∀ k ∈ range (r + 1),
+      (C ((r.choose k : ℝ) * M.choose k) * X ^ k * (X + 1) ^ (r - k)).coeff j =
+        (r.choose j : ℝ) * ((M.choose k : ℝ) * j.choose k) := by
     intro k hk
-    apply coeff_eq_zero_of_natDegree_lt
-    have hk' : k ≤ r := Nat.lt_succ_iff.mp (mem_range.mp hk)
-    have hX : ((X + 1 : ℝ[X]) ^ (r - k)).natDegree = r - k := by simp
-    have hd : (C ((r.choose k : ℝ) * M.choose k) * X ^ k *
-        (X + 1) ^ (r - k)).natDegree ≤ r := by
-      calc
-        _ ≤ k + (r - k) := natDegree_mul_le_of_le
-          (natDegree_C_mul_le _ _ |>.trans (natDegree_X_pow_le k))
-          hX.le
-        _ = r := Nat.add_sub_of_le hk'
-    exact hd.trans_lt (Nat.lt_of_not_ge hj)
+    have hkr := Nat.lt_succ_iff.mp (mem_range.mp hk)
+    rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_X_add_one_pow]
+    split_ifs with hkj
+    · have hb : (r.choose j : ℝ) * j.choose k = (r.choose k : ℝ) * (r - k).choose (j - k) := by
+        exact_mod_cast Nat.choose_mul (n := r) (k := j) (s := k) hkj
+      linear_combination -(M.choose k : ℝ) * hb
+    · simp [Nat.choose_eq_zero_of_lt (not_le.mp hkj)]
+  rw [finsetSum_coeff, sum_congr rfl hterm, ← mul_sum, coeff_comp_neg_X, coeff_shiftedJacobi]
+  by_cases hj : j ≤ r
+  · rw [← sum_subset (range_mono (Nat.add_le_add_right hj 1)) fun k _ hk => by
+        simp [Nat.choose_eq_zero_of_lt (not_le.mp (by simpa using hk))]]
+    have ht : (r : ℝ) + (M - r : ℕ) + j = (M + j : ℕ) := by
+      rw [Nat.cast_sub hrM]; push_cast; ring
+    have hs : ∑ x ∈ range (j + 1), (M.choose x : ℝ) * j.choose x = ((M + j).choose j : ℝ) := by
+      exact_mod_cast sum_choose_mul_choose M j
+    have hsq : (-1 : ℝ) ^ j * (-1) ^ j = 1 := by rw [← mul_pow]; norm_num
+    rw [ite_eq_left hj, add_zero, ht, Ring.choose_natCast, Ring.choose_natCast,
+      Nat.choose_symm hj, hs]
+    linear_combination ((r.choose j : ℝ) * ((M + j).choose j : ℝ)) * hsq
+  · simp [hj, Nat.choose_eq_zero_of_lt (not_le.mp hj)]
 
 end RealRooted
 

@@ -797,62 +797,39 @@ private theorem secondOrder_lower_shift_signs
     let u := M * (d + k) / (2 * b)
     let h := f * M * (M - 1) * r / (b * u ^ 2)
     0 < r ∧ 0 < u ∧ 0 < h ∧ h < 2 * u := by
-  dsimp only
-  let r := (a - M * k) * (d + k) / (2 * b * k)
-  let u := M * (d + k) / (2 * b)
-  let h := f * M * (M - 1) * r / (b * u ^ 2)
+  intro r u h
+  have hMpos : 0 < M := lt_trans zero_lt_one hM
+  have hbfM : 0 < 4 * b * f / M := by positivity
   have haMk : M * k < a := by
-    have hsquares : (M * k) ^ 2 < a ^ 2 := by
+    have hsq : (M * k) ^ 2 < a ^ 2 := by
       rw [mul_pow, hksq]
-      field_simp [ne_of_gt hM]
+      field_simp
       nlinarith
-    nlinarith [sq_nonneg (a + M * k)]
-  have hr : 0 < r := by dsimp [r]; positivity
-  have hu : 0 < u := by dsimp [u]; positivity
-  have hh : 0 < h := by dsimp [h]; positivity
+    exact lt_of_pow_lt_pow_left₀ 2 ha hsq
   have hdiff : a - M * k < k := by
-    have hproductLe :
-        (a - M * k) * (a + M * k) ≤ M * (delta - 4 * b * f) := by
-      have hid : (a - M * k) * (a + M * k) = a ^ 2 - M ^ 2 * k ^ 2 := by ring
-      rw [hid, hksq]
-      field_simp [ne_of_gt hM]
-      nlinarith
-    have hproduct : (a - M * k) * (a + M * k) < M * k ^ 2 := by
-      apply hproductLe.trans_lt
-      have hpos : 0 < 4 * b * f / M := by positivity
-      have : delta - 4 * b * f < k ^ 2 := by rw [hksq]; nlinarith
-      exact mul_lt_mul_of_pos_left this (lt_trans zero_lt_one hM)
-    by_contra hnot
-    have hkdiff : k ≤ a - M * k := le_of_not_gt hnot
-    have hsum : M * k < a + M * k := by nlinarith
-    have hsmall : M * k * k < k * (a + M * k) := by nlinarith [mul_lt_mul_of_pos_right hsum hk]
-    have hlarge : k * (a + M * k) ≤ (a - M * k) * (a + M * k) :=
-      mul_le_mul_of_nonneg_right hkdiff (by nlinarith)
-    nlinarith
-  have htarget :
-      2 * b * f * (M - 1) * (a - M * k) < M ^ 2 * k * (d + k) ^ 2 := by
-    have hleft :
-        2 * b * f * (M - 1) * (a - M * k) < k ^ 2 * M * k := by
-      have hbfk : 2 * b * f < k ^ 2 := by
-        rw [hksq]
-        have : 0 ≤ 4 * b * f / M := by positivity
-        nlinarith
-      gcongr
-      nlinarith
+    have hsq : a ^ 2 < ((M + 1) * k) ^ 2 := by
+      have : delta < k ^ 2 := by linarith
+      rw [mul_pow]
+      nlinarith [mul_lt_mul_of_pos_left this (by positivity : (0 : ℝ) < (M + 1) ^ 2),
+        mul_pos hdelta (by linarith : (0 : ℝ) < M + 1)]
+    nlinarith [lt_of_pow_lt_pow_left₀ 2 (by positivity) hsq]
+  have htarget : 2 * b * f * (M - 1) * (a - M * k) < M ^ 2 * k * (d + k) ^ 2 := by
+    have hbfk : 2 * b * f < k ^ 2 := by nlinarith
     have hdpos : 0 < d := by
       rw [hdisc] at hdelta
       nlinarith [mul_pos hb hf, sq_nonneg d]
-    have hsq : k ^ 2 < (d + k) ^ 2 := by nlinarith
-    have hMpow : M < M ^ 2 := by nlinarith
-    have hfirst := mul_lt_mul_of_pos_right hMpow (mul_pos (sq_pos_of_pos hk) hk)
-    have hMpos : 0 < M := lt_trans zero_lt_one hM
-    have hsecond := mul_lt_mul_of_pos_left hsq (mul_pos (sq_pos_of_pos hMpos) hk)
-    nlinarith
-  have hhu : h < 2 * u := by
-    dsimp [h, u, r]
-    field_simp [hb.ne', hk.ne', ne_of_gt hM]
-    nlinarith
-  exact ⟨hr, hu, hh, hhu⟩
+    have h1 : 2 * b * f * (M - 1) * (a - M * k) < k ^ 2 * M * k := by
+      gcongr
+      nlinarith
+    have h2 : k ^ 2 * M * k < M ^ 2 * k * (d + k) ^ 2 := by
+      have h3 : k ^ 2 < M * (d + k) ^ 2 := by nlinarith [mul_pos hdpos hk, mul_pos hk hk]
+      nlinarith [mul_lt_mul_of_pos_left h3 (mul_pos hMpos hk)]
+    exact h1.trans h2
+  refine ⟨by dsimp [r]; positivity, by dsimp [u]; positivity,
+    by dsimp [h, r, u]; positivity, ?_⟩
+  dsimp [h, u, r]
+  field_simp [hb.ne', hk.ne', ne_of_gt hM]
+  nlinarith
 
 /-- The minimizing-index inequalities make the lower shifted-power parameters
 positive, keep `h < 2u`, and give the three coefficient identities. -/

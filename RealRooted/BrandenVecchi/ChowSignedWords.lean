@@ -210,68 +210,30 @@ theorem prod_signedLetterBaseSeries_finiteSignedLetterWeight
     (∏ letter : SignedLetter ys.length xs.length,
         signedLetterBaseSeries (finiteSignedLetterWeight xs ys) letter) =
       finiteSupersymmetricPolynomialSeries xs ys := by
+  have hn (i : Fin ys.length) :
+      signedLetterBaseSeries (finiteSignedLetterWeight xs ys) (Fin.castAdd xs.length i) =
+        PowerSeries.rescale (C (ys.get i.rev)) (PowerSeries.mk 1) := by
+    rw [signedLetterBaseSeries_negative _ (by
+      rw [SignedLetter.isNegative_iff_val_lt]; exact i.isLt)]
+    simp [finiteSignedLetterWeight]
+  have hp (i : Fin xs.length) :
+      signedLetterBaseSeries (finiteSignedLetterWeight xs ys) (Fin.natAdd ys.length i) =
+        1 + PowerSeries.C (C (xs.get i)) * PowerSeries.X := by
+    change signedLetterBaseSeries (finiteSignedLetterWeight xs ys) (SignedLetter.positive i) = _
+    rw [signedLetterBaseSeries_positive _ (SignedLetter.isPositive_positive i),
+      finiteSignedLetterWeight_positive]
+  have e1 : ∏ i : Fin ys.length, PowerSeries.rescale (C (ys.get i)) (PowerSeries.mk 1) =
+      (ys.map fun y => PowerSeries.rescale (C y) (PowerSeries.mk 1)).prod := by
+    simpa using Fin.prod_univ_fun_getElem ys (fun y => PowerSeries.rescale (C y) (PowerSeries.mk 1))
+  have e2 : ∏ i : Fin xs.length, (1 + PowerSeries.C (C (xs.get i)) * PowerSeries.X) =
+      (xs.map fun x => 1 + PowerSeries.C (C x) * PowerSeries.X).prod := by
+    simpa using Fin.prod_univ_fun_getElem xs (fun x => 1 + PowerSeries.C (C x) * PowerSeries.X)
   rw [Fin.prod_univ_add]
-  have hnegative :
-      (∏ i : Fin ys.length,
-          signedLetterBaseSeries (finiteSignedLetterWeight xs ys)
-            (Fin.castAdd xs.length i)) =
-        (ys.map fun y =>
-          PowerSeries.rescale (C y) (PowerSeries.mk 1)).prod := by
-    calc
-      (∏ i : Fin ys.length,
-          signedLetterBaseSeries (finiteSignedLetterWeight xs ys)
-            (Fin.castAdd xs.length i)) =
-          ∏ i : Fin ys.length,
-            PowerSeries.rescale (C (ys.get i.rev))
-              (PowerSeries.mk 1) := by
-        apply Fintype.prod_congr
-        intro i
-        have hi :
-            SignedLetter.IsNegative
-              (Fin.castAdd xs.length i :
-                SignedLetter ys.length xs.length) := by
-          rw [SignedLetter.isNegative_iff_val_lt]
-          exact i.isLt
-        rw [signedLetterBaseSeries_negative _ hi]
-        simp [finiteSignedLetterWeight]
-      _ = ∏ i : Fin ys.length,
-            PowerSeries.rescale (C (ys.get i))
-              (PowerSeries.mk 1) := by
-        apply Fintype.prod_equiv Fin.revPerm
-        intro i
-        simp
-      _ = (ys.map fun y =>
-          PowerSeries.rescale (C y) (PowerSeries.mk 1)).prod := by
-        simpa using Fin.prod_univ_fun_getElem ys
-          (fun y => PowerSeries.rescale (C y) (PowerSeries.mk 1))
-  have hpositive :
-      (∏ i : Fin xs.length,
-          signedLetterBaseSeries (finiteSignedLetterWeight xs ys)
-            (Fin.natAdd ys.length i)) =
-        (xs.map fun x =>
-          1 + PowerSeries.C (C x) * PowerSeries.X).prod := by
-    calc
-      (∏ i : Fin xs.length,
-          signedLetterBaseSeries (finiteSignedLetterWeight xs ys)
-            (Fin.natAdd ys.length i)) =
-          ∏ i : Fin xs.length,
-            (1 + PowerSeries.C (C (xs.get i)) * PowerSeries.X) := by
-        apply Fintype.prod_congr
-        intro i
-        change signedLetterBaseSeries (finiteSignedLetterWeight xs ys)
-            (SignedLetter.positive i) = _
-        rw [signedLetterBaseSeries_positive _
-          (SignedLetter.isPositive_positive i)]
-        rw [finiteSignedLetterWeight_positive]
-      _ = (xs.map fun x =>
-          1 + PowerSeries.C (C x) * PowerSeries.X).prod := by
-        simpa using Fin.prod_univ_fun_getElem xs
-          (fun x => 1 + PowerSeries.C (C x) * PowerSeries.X)
-  rw [hnegative, hpositive, finiteSupersymmetricPolynomialSeries,
-    finiteSupersymmetricSeries, map_mul, map_list_prod, map_list_prod]
-  rw [List.map_map, List.map_map]
-  rw [map_prod_supersymmetricNumeratorFactors,
-    map_prod_supersymmetricDenominatorFactors]
+  simp only [hn, hp]
+  rw [Fintype.prod_equiv Fin.revPerm _ (fun i => PowerSeries.rescale (C (ys.get i))
+    (PowerSeries.mk 1)) (fun i => by simp), e1, e2, finiteSupersymmetricPolynomialSeries,
+    finiteSupersymmetricSeries, map_mul, map_list_prod, map_list_prod, List.map_map, List.map_map,
+    map_prod_supersymmetricNumeratorFactors, map_prod_supersymmetricDenominatorFactors]
   ring
 
 /-- Adjoining zero parameters does not change the finite supersymmetric

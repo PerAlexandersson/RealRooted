@@ -294,67 +294,50 @@ theorem A_eq_swap_of_inverse {a b : ℕ → ℝ} (h0 : a 0 = 1)
   set N := m + n with hN
   have hmul : toepMat a N * toepMat c N = 1 :=
     mul_eq_one_comm.1 (toepMat_mul (a := c) (c := a) hb N)
-  set s : Finset (Fin N) := Finset.univ.image (fun i : Fin m => (⟨n + i, by lia⟩ : Fin N))
-    with hsdef
-  set t : Finset (Fin N) := Finset.univ.image (fun i : Fin m => (⟨i, by lia⟩ : Fin N))
-    with htdef
-  have inj_s : Function.Injective (fun i : Fin m => (⟨n + i, by lia⟩ : Fin N)) := by
-    exact fun i j h => Fin.ext <| by simpa using congrArg Fin.val h
-  have inj_t : Function.Injective (fun i : Fin m => (⟨i, by lia⟩ : Fin N)) := by
-    exact fun i j h => Fin.ext (congrArg (fun x : Fin N => x.val) h)
-  have hs : s.card = m := by rw [hsdef, Finset.card_image_of_injective _ inj_s]; simp
-  have ht : t.card = m := by rw [htdef, Finset.card_image_of_injective _ inj_t]; simp
-  have es : ⇑(s.orderEmbOfFin hs) = fun i : Fin m => (⟨n + i, by lia⟩ : Fin N) :=
-    (Finset.orderEmbOfFin_unique hs (fun i => by simp [hsdef])
-      (by intro i j h; simp only [Fin.lt_def] at h ⊢; lia)).symm
-  have et : ⇑(t.orderEmbOfFin ht) = fun i : Fin m => (⟨i, by lia⟩ : Fin N) :=
-    (Finset.orderEmbOfFin_unique ht (fun i => by simp [htdef])
-      (by intro i j h; simp only [Fin.lt_def] at h ⊢; lia)).symm
-  have hnm : N - m = n := by lia
-  have esc : ⇑(sᶜ.orderEmbOfFin (Finset.card_compl_of_card_eq hs)) =
-      fun k : Fin (N - m) => (⟨k, by lia⟩ : Fin N) := by
-    refine (Finset.orderEmbOfFin_unique _ (fun k => ?_)
-      (by intro i j h; simp only [Fin.lt_def] at h ⊢; lia)).symm
-    simp only [hsdef, Finset.mem_compl, Finset.mem_image, Finset.mem_univ, true_and, not_exists]
-    intro i hi; simp [Fin.ext_iff] at hi; lia
-  have etc : ⇑(tᶜ.orderEmbOfFin (Finset.card_compl_of_card_eq ht)) =
-      fun k : Fin (N - m) => (⟨m + k, by lia⟩ : Fin N) := by
-    refine (Finset.orderEmbOfFin_unique _ (fun k => ?_)
-      (by intro i j h; simp only [Fin.lt_def] at h ⊢; lia)).symm
-    simp only [htdef, Finset.mem_compl, Finset.mem_image, Finset.mem_univ, true_and, not_exists]
-    intro i hi; simp [Fin.ext_iff] at hi; lia
+  obtain ⟨g, hg⟩ : ∃ g : ∀ p q : ℕ, p + q ≤ N → Fin q → Fin N,
+      ∀ p q hpq i, (g p q hpq i : ℕ) = p + i :=
+    ⟨fun p q hpq i => ⟨p + i, by lia⟩, fun _ _ _ _ => rfl⟩
+  have inj p q hpq : Function.Injective (g p q hpq) :=
+    fun i j h => Fin.ext (by simpa [hg] using congrArg Fin.val h)
+  have uniq {p q : ℕ} (hpq : p + q ≤ N) {u : Finset (Fin N)} (hu : u.card = q)
+      (hm : ∀ i, g p q hpq i ∈ u) : ⇑(u.orderEmbOfFin hu) = g p q hpq :=
+    (Finset.orderEmbOfFin_unique hu hm fun i j h => by
+      rw [Fin.lt_def, hg, hg]; exact Nat.add_lt_add_left h p).symm
+  set s : Finset (Fin N) := Finset.univ.image (g n m (by lia)) with hsdef
+  set t : Finset (Fin N) := Finset.univ.image (g 0 m (by lia)) with htdef
+  have hs : s.card = m := by simp [hsdef, Finset.card_image_of_injective _ (inj _ _ _)]
+  have ht : t.card = m := by simp [htdef, Finset.card_image_of_injective _ (inj _ _ _)]
+  have es := uniq (by lia) hs fun i => Finset.mem_image_of_mem _ (Finset.mem_univ i)
+  have et := uniq (by lia) ht fun i => Finset.mem_image_of_mem _ (Finset.mem_univ i)
+  have esc := uniq (p := 0) (by lia) (Finset.card_compl_of_card_eq hs) fun k => by
+    rw [Finset.mem_compl, hsdef, Finset.mem_image]; grind [Fin.ext_iff]
+  have etc := uniq (p := m) (by lia) (Finset.card_compl_of_card_eq ht) fun k => by
+    rw [Finset.mem_compl, htdef, Finset.mem_image]; grind [Fin.ext_iff]
   have J := Matrix.jacobi_minor (toepMat a N) (toepMat c N) hmul hs ht
   rw [toepMat_det h0, mul_one, es, et, esc, etc] at J
-  -- the right-hand side is `A a n m`
-  have hR : ((toepMat a N).submatrix (fun k : Fin (N - m) => (⟨m + k, by lia⟩ : Fin N))
-      (fun k : Fin (N - m) => (⟨k, by lia⟩ : Fin N))).det = A a n m := by
-    rw [← Matrix.det_submatrix_equiv_self (finCongr hnm.symm), A_eq]
-    congr 1
-    ext i j
-    simp only [toepMat, toepM, Matrix.submatrix_apply, Matrix.of_apply]
-    rw [toeplitz_eq_tc]
-    congr 1
-  -- the left-hand side
-  have hL : (toepMat c N).submatrix (fun i : Fin m => (⟨n + i, by lia⟩ : Fin N))
-      (fun i : Fin m => (⟨i, by lia⟩ : Fin N)) =
+  have hR : ((toepMat a N).submatrix (g m (N - m) (by lia)) (g 0 (N - m) (by lia))).det =
+      A a n m := by
+    rw [← Matrix.det_submatrix_equiv_self (finCongr (by lia : n = N - m)), A_eq]
+    congr 1; ext i j
+    simp only [toepMat, toepM, Matrix.submatrix_apply, Matrix.of_apply, hg, zero_add]
+    rw [toeplitz_eq_tc]; congr 1
+  have hL : (toepMat c N).submatrix (g n m (by lia)) (g 0 m (by lia)) =
       Matrix.of fun i j => (fun i : Fin m => (-1 : ℝ) ^ (n + (i : ℕ))) i *
         ((Matrix.of fun i j => (fun j : Fin m => (-1 : ℝ) ^ (j : ℕ)) j *
           toepM b m n i j) i j) := by
     ext i j
-    simp only [toepMat, toepM, Matrix.submatrix_apply, Matrix.of_apply, toeplitz_eq_tc]
-    rw [show ((n + (i : ℕ) : ℕ) : ℤ) - ((j : ℕ) : ℤ) =
-      (n : ℤ) + (i : ℕ) - (j : ℕ) by push_cast; ring]
-    exact tc_alt b n i j
+    simp only [toepMat, toepM, Matrix.submatrix_apply, Matrix.of_apply, toeplitz_eq_tc, hg,
+      zero_add]
+    push_cast; exact tc_alt b n i j
   rw [hL, Matrix.det_mul_column, Matrix.det_mul_row, ← A_eq, hR] at J
-  have hsum_s : ∑ z ∈ s, (z : ℕ) = ∑ i : Fin m, (n + (i : ℕ)) := by
-    rw [hsdef, Finset.sum_image (fun x _ y _ h => inj_s h)]
-  have hsum_t : ∑ z ∈ t, (z : ℕ) = ∑ i : Fin m, (i : ℕ) := by
-    rw [htdef, Finset.sum_image (fun x _ y _ h => inj_t h)]
-  rw [pow_add, hsum_s, hsum_t, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_pow_eq_pow_sum] at J
-  have h1 := sq_prod_neg_one Finset.univ (fun i : Fin m => n + (i : ℕ))
-  have h2 := sq_prod_neg_one Finset.univ (fun i : Fin m => (i : ℕ))
+  rw [pow_add, hsdef, htdef, Finset.sum_image fun x _ y _ h => inj _ _ _ h,
+    Finset.sum_image fun x _ y _ h => inj _ _ _ h, ← Finset.prod_pow_eq_pow_sum,
+    ← Finset.prod_pow_eq_pow_sum] at J
+  simp only [hg, zero_add] at J
   linear_combination -J + A b m n * ((∏ i : Fin m, (-1 : ℝ) ^ (i : ℕ)) *
-    (∏ i : Fin m, (-1 : ℝ) ^ (i : ℕ))) * h1 + A b m n * h2
+    (∏ i : Fin m, (-1 : ℝ) ^ (i : ℕ))) *
+      sq_prod_neg_one Finset.univ (fun i : Fin m => n + (i : ℕ)) +
+    A b m n * sq_prod_neg_one Finset.univ (fun i : Fin m => (i : ℕ))
 
 /-- The minor of the Toeplitz matrix with rows `m+1, ..., m+n` and columns `{0..n} \ {j}`. -/
 private def minorK (a : ℕ → ℝ) (m n : ℕ) (j : Fin (n + 1)) : ℝ :=
