@@ -103,7 +103,13 @@ private lemma motzkinCoefficient_eq_factorial (n k : ℕ) (h : 2 * k ≤ n) :
   rw [motzkinCoefficient, hcat', Nat.cast_choose ℝ h]
   field_simp [hfac]
 
-private lemma motzkinCoefficient_recurrence (n j : ℕ) :
+/-- The Motzkin coefficient of `2 * k + r` in factorial form. -/
+private theorem motzkinCoefficient_eq_factorial_add (n k r : ℕ) (h : n = 2 * k + r) :
+    motzkinCoefficient n k =
+      (n.factorial : ℝ) / (k.factorial * (k + 1).factorial * r.factorial) := by
+  rw [motzkinCoefficient_eq_factorial n k (by lia), show n - 2 * k = r by lia]
+
+private theorem motzkinCoefficient_recurrence (n j : ℕ) :
     ((n : ℝ) + 4) * motzkinCoefficient (n + 2) (j + 1) =
       (2 * (n : ℝ) + 5) * motzkinCoefficient (n + 1) (j + 1) -
         ((n : ℝ) + 1) * motzkinCoefficient n (j + 1) +
@@ -113,53 +119,33 @@ private lemma motzkinCoefficient_recurrence (n j : ℕ) :
       motzkinCoefficient_eq_zero (n + 1) (j + 1) (by lia),
       motzkinCoefficient_eq_zero n (j + 1) (by lia), motzkinCoefficient_eq_zero n j hfar]
     ring
-  by_cases hzero : n = 2 * j
-  · subst n
-    rw [motzkinCoefficient_eq_factorial (2 * j + 2) (j + 1) (by lia),
-      motzkinCoefficient_eq_zero (2 * j + 1) (j + 1) (by lia),
-      motzkinCoefficient_eq_zero (2 * j) (j + 1) (by lia),
-      motzkinCoefficient_eq_factorial (2 * j) j (by lia)]
-    rw [show 2 * j + 2 - 2 * (j + 1) = 0 by lia, Nat.sub_self]
-    simp only [Nat.factorial_zero, Nat.cast_one, mul_one, Nat.factorial_succ]
-    push_cast
-    have hfac (a : ℕ) : (a.factorial : ℝ) ≠ 0 := by positivity
-    field_simp [hfac]
-    ring
-  by_cases hone : n = 2 * j + 1
-  · subst n
-    rw [motzkinCoefficient_eq_factorial (2 * j + 1 + 2) (j + 1) (by lia),
-      motzkinCoefficient_eq_factorial (2 * j + 1 + 1) (j + 1) (by lia),
-      motzkinCoefficient_eq_zero (2 * j + 1) (j + 1) (by lia),
-      motzkinCoefficient_eq_factorial (2 * j + 1) j (by lia)]
-    rw [show 2 * j + 1 + 2 - 2 * (j + 1) = 1 by lia,
-      show 2 * j + 1 + 1 - 2 * (j + 1) = 0 by lia,
-      show 2 * j + 1 - 2 * j = 1 by lia]
-    simp only [Nat.factorial_zero, Nat.cast_one, mul_one,
-      Nat.factorial_succ]
-    push_cast
-    have hfac (a : ℕ) : (a.factorial : ℝ) ≠ 0 := by positivity
-    field_simp [hfac]
-    ring
-  have hinterior : 2 * j + 2 ≤ n := by lia
-  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hinterior
-  rw [motzkinCoefficient_eq_factorial (2 * j + 2 + r + 2) (j + 1) (by lia),
-    motzkinCoefficient_eq_factorial (2 * j + 2 + r + 1) (j + 1) (by lia),
-    motzkinCoefficient_eq_factorial (2 * j + 2 + r) (j + 1) (by lia),
-    motzkinCoefficient_eq_factorial (2 * j + 2 + r) j (by lia)]
-  rw [show 2 * j + 2 + r + 2 - 2 * (j + 1) = r + 2 by lia,
-    show 2 * j + 2 + r + 1 - 2 * (j + 1) = r + 1 by lia,
-    show 2 * j + 2 + r - 2 * (j + 1) = r by lia,
-    show 2 * j + 2 + r - 2 * j = r + 2 by lia]
-  rw [show 2 * j + 2 + r + 2 = (2 * j + 2 + r + 1) + 1 by lia,
-    Nat.factorial_succ,
-    show 2 * j + 2 + r + 1 = (2 * j + 2 + r) + 1 by lia,
-    Nat.factorial_succ, Nat.factorial_succ j,
-    Nat.factorial_succ (j + 1), Nat.factorial_succ r, Nat.factorial_succ (r + 1)]
-  rw [Nat.factorial_succ j, Nat.factorial_succ r]
-  push_cast
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le (not_lt.mp hfar)
   have hfac (a : ℕ) : (a.factorial : ℝ) ≠ 0 := by positivity
-  field_simp [hfac]
-  ring
+  rcases r with _ | _ | r
+  · rw [motzkinCoefficient_eq_factorial_add (2 * j + 0 + 2) (j + 1) 0 (by lia),
+      motzkinCoefficient_eq_zero (2 * j + 0 + 1) (j + 1) (by lia),
+      motzkinCoefficient_eq_zero (2 * j + 0) (j + 1) (by lia),
+      motzkinCoefficient_eq_factorial_add (2 * j + 0) j 0 (by lia)]
+    simp only [Nat.factorial_succ]
+    push_cast
+    field_simp [hfac]
+    ring
+  · rw [motzkinCoefficient_eq_factorial_add (2 * j + (0 + 1) + 2) (j + 1) 1 (by lia),
+      motzkinCoefficient_eq_factorial_add (2 * j + (0 + 1) + 1) (j + 1) 0 (by lia),
+      motzkinCoefficient_eq_zero (2 * j + (0 + 1)) (j + 1) (by lia),
+      motzkinCoefficient_eq_factorial_add (2 * j + (0 + 1)) j 1 (by lia)]
+    simp only [Nat.factorial_succ]
+    push_cast
+    field_simp [hfac]
+    ring
+  · rw [motzkinCoefficient_eq_factorial_add (2 * j + (r + 1 + 1) + 2) (j + 1) (r + 2) (by lia),
+      motzkinCoefficient_eq_factorial_add (2 * j + (r + 1 + 1) + 1) (j + 1) (r + 1) (by lia),
+      motzkinCoefficient_eq_factorial_add (2 * j + (r + 1 + 1)) (j + 1) r (by lia),
+      motzkinCoefficient_eq_factorial_add (2 * j + (r + 1 + 1)) j (r + 2) (by lia)]
+    simp only [Nat.factorial_succ]
+    push_cast
+    field_simp [hfac]
+    ring
 
 /-- The shifted Motzkin coefficient counts choices of paired positions and a Dyck path. -/
 theorem coeff_motzkin (n k : ℕ) :

@@ -154,57 +154,45 @@ private theorem matchingPolyOn_ratio {Δ : ℕ} {t x : ℝ} (ht : 0 < t)
     0 < (G.matchingPolyOn S).eval x ∧
       ∀ v ∈ S, ((S.erase v).filter (G.Adj v)).card ≤ Δ - 1 →
         t * (G.matchingPolyOn (S.erase v)).eval x ≤ (G.matchingPolyOn S).eval x := by
-  have hΔ2 : (2 : ℝ) ≤ Δ := by
-    have : 1 < Δ := by exact_mod_cast (show (1 : ℝ) < Δ by nlinarith)
-    exact_mod_cast this
+  have hΔ1 : 1 < Δ := by exact_mod_cast (show (1 : ℝ) < Δ by nlinarith)
+  have hΔ2 : (2 : ℝ) ≤ Δ := by exact_mod_cast hΔ1
   induction S using Finset.strongInduction with
   | H S ih =>
-  -- the estimate for a single vertex
+  have hS' (v w : V) (hw : w ∈ S) : ((S.erase v).filter (G.Adj w)).card ≤ Δ :=
+    (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.erase_subset v S))).trans (hS w hw)
   have key : ∀ v ∈ S, 0 < (G.matchingPolyOn (S.erase v)).eval x ∧
       (G.matchingPolyOn (S.erase v)).eval x *
           (x - ((S.erase v).filter (G.Adj v)).card / t) ≤ (G.matchingPolyOn S).eval x := by
     intro v hv
     have hT := ih (S.erase v) (Finset.erase_ssubset hv) fun w hw =>
-      (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.erase_subset v S))).trans
-        (hS w (Finset.mem_of_mem_erase hw))
-    refine ⟨hT.1, eval_matchingPolyOn_ge G hv ht fun u hu => hT.2 u ?_ ?_⟩
-    · exact (Finset.mem_filter.mp hu).1
-    · obtain ⟨huT, hvu⟩ := Finset.mem_filter.mp hu
-      have huS := Finset.mem_of_mem_erase huT
-      have hsub : ((S.erase v).erase u).filter (G.Adj u) ⊆ (S.filter (G.Adj u)).erase v := by
-        intro w hw
-        simp only [Finset.mem_filter, Finset.mem_erase] at hw ⊢
-        exact ⟨hw.1.2.1, hw.1.2.2, hw.2⟩
-      have hvmem : v ∈ S.filter (G.Adj u) := Finset.mem_filter.mpr ⟨hv, hvu.symm⟩
-      have := (Finset.card_le_card hsub).trans_eq (Finset.card_erase_of_mem hvmem)
-      have := hS u huS
-      lia
+      hS' v w (Finset.mem_of_mem_erase hw)
+    refine ⟨hT.1, eval_matchingPolyOn_ge G hv ht fun u hu =>
+      hT.2 u (Finset.mem_filter.mp hu).1 ?_⟩
+    obtain ⟨huT, hvu⟩ := Finset.mem_filter.mp hu
+    have hsub : ((S.erase v).erase u).filter (G.Adj u) ⊆ (S.filter (G.Adj u)).erase v := fun w => by
+      simp only [Finset.mem_filter, Finset.mem_erase]
+      tauto
+    have := (Finset.card_le_card hsub).trans_eq
+      (Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hv, hvu.symm⟩))
+    have := hS u (Finset.mem_of_mem_erase huT)
+    lia
   have hpos : 0 < (G.matchingPolyOn S).eval x := by
     rcases S.eq_empty_or_nonempty with h | ⟨v, hv⟩
     · simp [h, G.matchingPolyOn_empty]
     obtain ⟨hT, hge⟩ := key v hv
-    have hd : (((S.erase v).filter (G.Adj v)).card : ℝ) ≤ Δ := by
-      exact_mod_cast (Finset.card_le_card (Finset.filter_subset_filter _
-        (Finset.erase_subset v S))).trans (hS v hv)
-    have : 0 < x - ((S.erase v).filter (G.Adj v)).card / t := by
-      rw [sub_pos, div_lt_iff₀ ht]
-      nlinarith
-    exact (mul_pos hT this).trans_le hge
+    have hd := hS' v v hv
+    refine (mul_pos hT ?_).trans_le hge
+    generalize ((S.erase v).filter (G.Adj v)).card = c at hd ⊢
+    rw [sub_pos, div_lt_iff₀ ht]
+    nlinarith [(by exact_mod_cast hd : (c : ℝ) ≤ Δ), mul_pos (sub_pos.2 hx) ht]
   refine ⟨hpos, fun v hv hdeg => ?_⟩
   obtain ⟨hT, hge⟩ := key v hv
-  have hd : (((S.erase v).filter (G.Adj v)).card : ℝ) ≤ Δ - 1 := by
-    have : ((S.erase v).filter (G.Adj v)).card + 1 ≤ Δ := by
-      have : 2 ≤ Δ := by exact_mod_cast hΔ2
-      lia
-    have : (((S.erase v).filter (G.Adj v)).card : ℝ) + 1 ≤ Δ := by exact_mod_cast this
-    linarith
-  have : t ≤ x - ((S.erase v).filter (G.Adj v)).card / t := by
+  generalize ((S.erase v).filter (G.Adj v)).card = c at hdeg hge
+  have hc : (c : ℝ) + 1 ≤ Δ := by exact_mod_cast (by lia : c + 1 ≤ Δ)
+  have : t ≤ x - c / t := by
     rw [le_sub_iff_add_le, ← le_sub_iff_add_le', div_le_iff₀ ht]
     nlinarith
-  calc t * (G.matchingPolyOn (S.erase v)).eval x
-      = (G.matchingPolyOn (S.erase v)).eval x * t := mul_comm _ _
-    _ ≤ _ := mul_le_mul_of_nonneg_left this hT.le
-    _ ≤ _ := hge
+  linarith [mul_le_mul_of_nonneg_left this hT.le]
 
 /-- **Heilmann–Lieb root bound**: if every vertex of `S` has at most `Δ ≥ 2` neighbours in
 `S`, every root `r` of the matching polynomial of `G[S]` satisfies `|r| ≤ 2 √(Δ - 1)`. -/

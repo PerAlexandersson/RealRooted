@@ -490,53 +490,25 @@ theorem compatible_eulerInsertionStep_one_zero_succ
     (hfdeg : f.natDegree ≤ n + 1) :
     Compatible (eulerInsertionStep 1 n g)
       (eulerInsertionStep 0 (n + 1) f) := by
-  let A : ℝ[X] := eulerInsertionStep 1 n g
-  let B : ℝ[X] := eulerInsertionStep 0 (n + 1) f
   have hgdeg : g.natDegree ≤ n := by lia
-  have hA_splits : A.Splits := by
-    dsimp [A]
-    exact splits_eulerInsertionStep hg hg_pos hgf.1.2 hgdeg
-  have hB_splits : B.Splits := by
-    dsimp [B]
-    exact splits_eulerInsertionStep hf hf_pos hgf.2.1.2 hfdeg
+  have hA := splits_eulerInsertionStep (c := (1 : ℝ)) hg hg_pos hgf.1.2 hgdeg
+  have hB := splits_eulerInsertionStep (c := (0 : ℝ)) hf hf_pos hgf.2.1.2 hfdeg
+  have hA0 := (eulerInsertionStep_degree_pos (c := (1 : ℝ)) hgdeg hg_pos).2.ne_zero
+  have hB0 := (eulerInsertionStep_degree_pos (c := (0 : ℝ)) hfdeg hf_pos).2.ne_zero
   intro a b ha hb
-  by_cases ha0 : a = 0
-  · subst a
-    by_cases hb0 : b = 0
-    · left
-      simp [hb0]
-    · right
-      refine ⟨?_, by simpa [A, B] using hB_splits.C_mul b⟩
-      simpa [A, B] using mul_ne_zero (C_ne_zero.mpr hb0)
-        (eulerInsertionStep_degree_pos (c := (0 : ℝ)) hfdeg hf_pos).2.ne_zero
-  by_cases hb0 : b = 0
-  · subst b
-    right
-    refine ⟨?_, by simpa [A, B] using hA_splits.C_mul a⟩
-    simpa [A, B] using mul_ne_zero (C_ne_zero.mpr ha0)
-      (eulerInsertionStep_degree_pos (c := (1 : ℝ)) hgdeg hg_pos).2.ne_zero
-  have ha_pos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
-  have hb_pos : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
-  let lam : ℝ := a / b
-  have hlam : 0 < lam := div_pos ha_pos hb_pos
-  have hmixed : (B + C lam * A).Splits := by
-    dsimp [A, B, lam]
-    exact mixedEulerStep_splits hlam hgf hf hg hf_pos hg_pos hdeg hfdeg
-  have hmixed_ne : B + C lam * A ≠ 0 := by
-    dsimp [A, B, lam]
-    exact (mixedEulerStep_nonneg_degree_leading
-      hlam hf hg hf_pos hg_pos hdeg hfdeg).2.2.2.ne_zero
-  have hcombo : C a * A + C b * B = C b * (B + C lam * A) := by
-    dsimp [lam]
-    rw [mul_add, ← mul_assoc, ← C_mul]
-    have hba : b * (a / b) = a := by field_simp
-    rw [hba]
-    ring
-  right
-  refine ⟨?_, ?_⟩
-  · rw [hcombo]
-    exact mul_ne_zero (C_ne_zero.mpr hb0) hmixed_ne
-  · rw [hcombo]
-    exact hmixed.C_mul b
+  rcases ha.eq_or_lt with rfl | ha_pos <;> rcases hb.eq_or_lt with rfl | hb_pos
+  · left
+    simp
+  · exact Or.inr ⟨by simpa [hb_pos.ne'] using hB0, by simpa using hB.C_mul b⟩
+  · exact Or.inr ⟨by simpa [ha_pos.ne'] using hA0, by simpa using hA.C_mul a⟩
+  · have hlam := div_pos ha_pos hb_pos
+    have hcombo : C a * eulerInsertionStep 1 n g + C b * eulerInsertionStep 0 (n + 1) f =
+        C b * (eulerInsertionStep 0 (n + 1) f + C (a / b) * eulerInsertionStep 1 n g) := by
+      rw [mul_add, ← mul_assoc, ← C_mul, mul_div_cancel₀ _ hb_pos.ne']
+      ring
+    rw [hcombo]
+    exact Or.inr ⟨mul_ne_zero (C_ne_zero.mpr hb_pos.ne')
+      (mixedEulerStep_nonneg_degree_leading hlam hf hg hf_pos hg_pos hdeg hfdeg).2.2.2.ne_zero,
+      (mixedEulerStep_splits hlam hgf hf hg hf_pos hg_pos hdeg hfdeg).C_mul b⟩
 
 end RealRooted

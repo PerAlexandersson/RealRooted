@@ -391,55 +391,43 @@ theorem alternation_angles {p : ℝ[X]} {n : ℕ} (hn : 0 < n) {C : ℕ → ℝ}
     τ 0 = 0 ∧ τ (2 * n) = 2 * Real.pi ∧ (∀ i < 2 * n, τ i < τ (i + 1)) ∧
       (∀ i ≤ 2 * n, 1 ≤ |p.eval (Real.cos (τ i))|) ∧
       (∀ i < 2 * n, p.eval (Real.cos (τ i)) * p.eval (Real.cos (τ (i + 1))) < 0) := by
-  have hmono : ∀ a b, a ≤ b → b ≤ n → C a ≤ C b := fun a b hab hb =>
-    (strictMonoOn_Iic_of_lt_succ hstep).monotoneOn (hab.trans hb) hb hab
-  have hmem : ∀ k ≤ n, C k ∈ Icc (-1 : ℝ) 1 := fun k hk ↦
-    ⟨hC0 ▸ hmono 0 k (Nat.zero_le _) hk, hCn ▸ hmono k n hk le_rfl⟩
-  have hlo : ∀ i ≤ n, τ i = Real.arccos (C (n - i)) := by
-    intro i hi
-    rw [hτ i]
-    simp only [hi, ↓reduceIte]
+  have hsm := strictMonoOn_Iic_of_lt_succ hstep
+  have hmem : ∀ k ≤ n, C k ∈ Icc (-1 : ℝ) 1 := fun k hk =>
+    ⟨hC0 ▸ hsm.monotoneOn (k.zero_le.trans hk) hk k.zero_le,
+      hCn ▸ hsm.monotoneOn hk (le_refl n) hk⟩
+  have hlt : ∀ a b, a < b → b ≤ n → Real.arccos (C b) < Real.arccos (C a) :=
+    fun a b hab hb =>
+    Real.arccos_lt_arccos (hmem a (by lia)).1 (hsm (hab.le.trans hb) hb hab) (hmem b hb).2
+  have hlo : ∀ i ≤ n, τ i = Real.arccos (C (n - i)) := fun i hi => by simp [hτ i, hi]
   have hhi : ∀ i, n ≤ i → τ i = 2 * Real.pi - Real.arccos (C (i - n)) := by
     intro i hi
-    rw [hτ i]
-    by_cases h : i ≤ n
-    · simp only [h, ↓reduceIte]
-      rw [show n - i = 0 by lia, show i - n = 0 by lia, hC0, Real.arccos_neg_one]
-      ring
-    · simp only [h, ↓reduceIte]
-  have hvlo : ∀ i ≤ n, p.eval (Real.cos (τ i)) = p.eval (C (n - i)) := by
-    intro i hi
+    rcases hi.eq_or_lt with rfl | h
+    · rw [hτ, ite_eq_left (le_refl n), Nat.sub_self, hC0, Real.arccos_neg_one]; ring
+    · simp [hτ i, not_le.2 h]
+  have hvlo : ∀ i ≤ n, p.eval (Real.cos (τ i)) = p.eval (C (n - i)) := fun i hi => by
     rw [hlo i hi, Real.cos_arccos (hmem _ (by lia)).1 (hmem _ (by lia)).2]
-  have hvhi : ∀ i, n ≤ i → i ≤ 2 * n → p.eval (Real.cos (τ i)) = p.eval (C (i - n)) := by
-    intro i hi hi'
+  have hvhi : ∀ i, n ≤ i → i ≤ 2 * n → p.eval (Real.cos (τ i)) = p.eval (C (i - n)) :=
+    fun i hi hi' => by
     rw [hhi i hi, Real.cos_two_pi_sub, Real.cos_arccos (hmem _ (by lia)).1 (hmem _ (by lia)).2]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [hlo 0 (Nat.zero_le _), Nat.sub_zero, hCn, Real.arccos_one]
-  · rw [hhi (2 * n) (by lia), show 2 * n - n = n by lia, hCn, Real.arccos_one]
-    ring
+  · rw [hhi (2 * n) (by lia), show 2 * n - n = n by lia, hCn, Real.arccos_one]; ring
   · intro i hi
     by_cases h1 : i + 1 ≤ n
     · rw [hlo i (by lia), hlo (i + 1) h1]
-      have := hstep (n - (i + 1)) (by lia)
-      rw [show n - (i + 1) + 1 = n - i by lia] at this
-      exact Real.arccos_lt_arccos (hmem _ (by lia)).1 this (hmem _ (by lia)).2
+      exact hlt _ _ (by lia) (by lia)
     · rw [hhi i (by lia), hhi (i + 1) (by lia)]
-      have := hstep (i - n) (by lia)
-      rw [show i - n + 1 = i + 1 - n by lia] at this
-      linarith [Real.arccos_lt_arccos (hmem _ (by lia)).1 this (hmem _ (by lia)).2]
+      linarith [hlt (i - n) (i + 1 - n) (by lia) (by lia)]
   · intro i hi
-    by_cases h1 : i ≤ n
-    · rw [hvlo i h1]; exact hcrit _ (by lia)
-    · rw [hvhi i (by lia) hi]; exact hcrit _ (by lia)
+    rcases le_total i n with h | h <;> [rw [hvlo i h]; rw [hvhi i h hi]] <;>
+      exact hcrit _ (by lia)
   · intro i hi
     by_cases h1 : i + 1 ≤ n
-    · rw [hvlo i (by lia), hvlo (i + 1) h1]
-      have := hprod (n - (i + 1)) (by lia)
-      rw [show n - (i + 1) + 1 = n - i by lia] at this
-      linarith [mul_comm (p.eval (C (n - i))) (p.eval (C (n - (i + 1))))]
+    · rw [hvlo i (by lia), hvlo (i + 1) h1, mul_comm, show n - i = n - (i + 1) + 1 by lia]
+      exact hprod _ (by lia)
     · rw [hvhi i (by lia) (by lia), hvhi (i + 1) (by lia) (by lia),
         show i + 1 - n = i - n + 1 by lia]
-      exact hprod (i - n) (by lia)
+      exact hprod _ (by lia)
 
 /-- A value of absolute value at least one, perturbed by less than one, keeps its sign. -/
 private theorem mul_sub_pos_of_one_le_abs {r s a : ℝ} (hr : 1 ≤ |r|) (hs : |s| ≤ a)

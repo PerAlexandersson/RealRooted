@@ -349,55 +349,33 @@ private theorem natDegree_eq_sub_of_mul_comp_X_add_C_eq_mul
       (X + C (b + 1)) * p) :
     (p.natDegree : ℝ) = b - a := by
   by_cases hd : p.natDegree = 0
-  · have hpC := eq_C_of_natDegree_eq_zero hd
-    have hc0 : p.coeff 0 ≠ 0 := by
-      intro hc
-      apply hp0
-      rw [hpC, hc, C_0]
+  · obtain ⟨c, rfl⟩ : ∃ c, p = C c := ⟨_, eq_C_of_natDegree_eq_zero hd⟩
+    have hc0 : c ≠ 0 := fun hc => hp0 (by rw [hc, C_0])
     have he := congrArg (fun q : ℝ[X] ↦ q.eval 0) h
-    simp only [eval_mul, eval_add, eval_X, eval_C, eval_comp, zero_add] at he
-    rw [hpC] at he
-    simp only [eval_C] at he
-    have hab : a - b = 0 := by
-      apply (mul_eq_zero.mp ?_).resolve_right hc0
-      linear_combination he
+    simp only [eval_mul, eval_add, eval_X, eval_C, C_comp, zero_add] at he
+    have hab := (mul_eq_zero.mp (by linear_combination he : (a - b) * c = 0)).resolve_right hc0
     rw [hd]
     norm_num
     linarith
-  · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hd
-    have hm' : p.natDegree = m + 1 := by simpa only [Nat.succ_eq_add_one] using hm
-    have hshift : p.comp (X + C 1) = taylor 1 p := by rw [taylor_apply]
-    have htop : (taylor 1 p).coeff (m + 1) = p.coeff (m + 1) := by
-      rw [← hm', coeff_taylor_natDegree, leadingCoeff]
-    have hmid :
-        (taylor 1 p).coeff m =
-          p.coeff m + ((m : ℝ) + 1) * p.leadingCoeff := by
+  · obtain ⟨m, hm⟩ : ∃ m, p.natDegree = m + 1 := Nat.exists_eq_succ_of_ne_zero hd
+    have hlead : p.coeff (m + 1) = p.leadingCoeff := by rw [leadingCoeff, hm]
+    have htop : (taylor 1 p).coeff (m + 1) = p.leadingCoeff := by
+      rw [← hm, coeff_taylor_natDegree]
+    have hmid : (taylor 1 p).coeff m = p.coeff m + ((m : ℝ) + 1) * p.leadingCoeff := by
       rw [taylor_coeff]
       have hdeg : (hasseDeriv m p).natDegree < 2 := by
         have hle := natDegree_hasseDeriv_le p m
         lia
       rw [eval_eq_sum_range' hdeg]
       have h1 : (1 + m).choose m = m + 1 := by simp [add_comm]
-      have h2 : p.coeff (1 + m) = p.leadingCoeff := by rw [add_comm, leadingCoeff, hm']
+      have h2 : p.coeff (1 + m) = p.leadingCoeff := by rw [add_comm, leadingCoeff, hm]
       simp [Finset.sum_range_succ, hasseDeriv_coeff, h1, h2]
-    have h' :
-        X * taylor 1 p + C (a + 1) * taylor 1 p =
-          X * p + C (b + 1) * p := by
-      rw [← hshift]
-      calc
-        X * p.comp (X + C 1) + C (a + 1) * p.comp (X + C 1) =
-            (X + C (a + 1)) * p.comp (X + C 1) := by ring
-        _ = (X + C (b + 1)) * p := h
-        _ = X * p + C (b + 1) * p := by ring
-    have he := congrArg (fun q : ℝ[X] ↦ q.coeff (m + 1)) h'
-    rw [coeff_add, coeff_add, coeff_X_mul, coeff_X_mul,
-      coeff_C_mul, coeff_C_mul, hmid, htop] at he
-    have hlead : p.coeff (m + 1) = p.leadingCoeff := by rw [leadingCoeff, hm']
-    rw [hlead] at he
+    rw [← taylor_apply] at h
+    have he := congrArg (fun q : ℝ[X] ↦ q.coeff (m + 1)) h
+    simp only [add_mul, coeff_add, coeff_X_mul, coeff_C_mul, hmid, htop, hlead] at he
     have hscalar : ((m : ℝ) + 1 + a - b) * p.leadingCoeff = 0 := by linear_combination he
-    have hlead0 : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-    have hab := (mul_eq_zero.mp hscalar).resolve_right hlead0
-    rw [hm']
+    have hab := (mul_eq_zero.mp hscalar).resolve_right (leadingCoeff_ne_zero.mpr hp0)
+    rw [hm]
     push_cast
     linarith
 

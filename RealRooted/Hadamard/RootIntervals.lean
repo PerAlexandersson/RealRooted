@@ -273,55 +273,27 @@ theorem IsRealRootedIn.schurSzegoReduction_Icc {D m : ℕ} {G : ℝ[X]} {a b : �
     (hG : IsRealRootedIn (Icc (-b) (-a)) G) (hGdeg : G.natDegree = D) :
     IsRealRootedIn (Icc (-b) (-a)) (schurSzegoReduction D m G) ∧
       (schurSzegoReduction D m G).natDegree = m := by
-  have hb : 0 < b := ha.trans_le hab
-  have hG0 : G.coeff 0 ≠ 0 :=
-    coeff_zero_ne_zero_of_isRealRootedIn hG (by
-      simp only [mem_Icc]
-      intro h
-      linarith [h.2])
-  let R := reflect D G
-  have hR_eq : R = G.reverse := by
-    simp only [R, reflect_eq_X_pow_mul_reverse G hGdeg.le, hGdeg, Nat.sub_self, pow_zero,
-      one_mul]
-  have hRdeg : R.natDegree = D := by
-    rw [hR_eq, reverse_natDegree, natTrailingDegree_eq_zero.mpr (Or.inr hG0), hGdeg]
-    simp
-  have hR : IsRealRootedIn (Icc (-a)⁻¹ (-b)⁻¹) R := by
-    rw [hR_eq]
-    refine hG.reverse_image.mono ?_
-    rintro _ ⟨s, hs, rfl⟩
-    have hsneg : s < 0 := by linarith [hs.2]
-    exact ⟨(inv_le_inv_of_neg (neg_lt_zero.mpr ha) hsneg).2 hs.2,
-      (inv_le_inv_of_neg hsneg (neg_lt_zero.mpr hb)).2 hs.1⟩
-  let H := (derivative^[D - m]) R
-  have hH : IsRealRootedIn (Icc (-a)⁻¹ (-b)⁻¹) H := by
-    exact hR.iterate_derivative_Icc (by rw [hRdeg]; lia)
-  have hHdeg : H.natDegree = m := by
-    dsimp [H]
-    rw [natDegree_iterate_derivative_eq_sub hR.ne_zero (by rw [hRdeg]; lia), hRdeg]
-    lia
-  have hH0 : H.coeff 0 ≠ 0 :=
-    coeff_zero_ne_zero_of_isRealRootedIn hH (by
-      simp only [mem_Icc]
-      have : (-b)⁻¹ < 0 := inv_neg''.2 (neg_lt_zero.mpr hb)
-      intro h
-      linarith [h.2])
-  have hreflect : reflect m H = H.reverse := by
-    simp only [reflect_eq_X_pow_mul_reverse H hHdeg.le, hHdeg, Nat.sub_self, pow_zero,
-      one_mul]
-  have hout : IsRealRootedIn (Icc (-b) (-a)) (reflect m H) := by
-    rw [hreflect]
-    refine hH.reverse_image.mono ?_
-    rintro _ ⟨s, hs, rfl⟩
-    have hsneg : s < 0 := hs.2.trans_lt (inv_neg''.2 (neg_lt_zero.mpr hb))
-    constructor
-    · simpa using
-        (inv_le_inv_of_neg (inv_neg''.2 (neg_lt_zero.mpr hb)) hsneg).2 hs.2
-    · simpa using
-        (inv_le_inv_of_neg hsneg (inv_neg''.2 (neg_lt_zero.mpr ha))).2 hs.1
-  have houtdeg : (reflect m H).natDegree = m := by
-    rw [hreflect, reverse_natDegree, natTrailingDegree_eq_zero.mpr (Or.inr hH0), hHdeg]
-    simp
+  have key : ∀ (d : ℕ) {P : ℝ[X]} {u v : ℝ}, v < 0 → IsRealRootedIn (Icc u v) P →
+      P.natDegree = d → IsRealRootedIn (Icc v⁻¹ u⁻¹) (reflect d P) ∧
+        (reflect d P).natDegree = d := by
+    intro d P u v hv hP hdeg
+    have hP0 : P.coeff 0 ≠ 0 :=
+      coeff_zero_ne_zero_of_isRealRootedIn hP fun h => by linarith [h.2]
+    have hr : reflect d P = P.reverse := by
+      simp only [reflect_eq_X_pow_mul_reverse P hdeg.le, hdeg, Nat.sub_self, pow_zero, one_mul]
+    rw [hr]
+    refine ⟨hP.reverse_image.mono ?_, ?_⟩
+    · rintro _ ⟨s, hs, rfl⟩
+      have hs0 : s < 0 := hs.2.trans_lt hv
+      exact ⟨(inv_le_inv_of_neg hv hs0).2 hs.2,
+        (inv_le_inv_of_neg hs0 (hs.1.trans_lt hs0)).2 hs.1⟩
+    · rw [reverse_natDegree, natTrailingDegree_eq_zero.mpr (Or.inr hP0), hdeg]
+      simp
+  obtain ⟨hR, hRdeg⟩ := key D (neg_lt_zero.2 ha) hG hGdeg
+  have hH := hR.iterate_derivative_Icc (r := D - m) (by rw [hRdeg]; lia)
+  obtain ⟨hout, houtdeg⟩ := key m (inv_neg''.2 (neg_lt_zero.2 (ha.trans_le hab))) hH
+    (by rw [natDegree_iterate_derivative_eq_sub hR.ne_zero (by rw [hRdeg]; lia), hRdeg]; lia)
+  rw [inv_inv, inv_inv] at hout
   have hscale : (m.factorial : ℝ) / D.factorial ≠ 0 := by positivity
   rw [schurSzegoReduction_eq_reflect_iterate_derivative hmD hGdeg.le]
   exact ⟨hout.C_mul hscale, by rw [natDegree_C_mul hscale, houtdeg]⟩

@@ -832,55 +832,27 @@ private theorem secondOrderRayOperator_isPFPolynomial_of_isNegativeSimple_le
     (hthreshold : ∀ j, 1 ≤ j → j ≤ p.natDegree →
       c ≤ secondOrderGapThreshold a b d f delta j) :
     IsPFPolynomial (secondOrderRayOperator a b c d f p) := by
-  let eps : ℕ → ℝ := fun k ↦ 1 / (k + 1 : ℝ)
-  let cseq : ℕ → ℝ := fun k ↦ (1 - eps k) * c
-  have heps_pos (k : ℕ) : 0 < eps k := by dsimp [eps]; positivity
-  have heps_le (k : ℕ) : eps k ≤ 1 := by
-    dsimp [eps]
-    apply (div_le_one (by positivity : (0 : ℝ) < (k : ℝ) + 1)).2
-    norm_num
-  have hcseq_nonneg (k : ℕ) : 0 ≤ cseq k := by
-    dsimp [cseq]
-    exact mul_nonneg (sub_nonneg.mpr (heps_le k)) hc
-  have hcseq_lt (k : ℕ) (j : ℕ) (hj : 1 ≤ j)
-      (hjdeg : j ≤ p.natDegree) :
-      cseq k < secondOrderGapThreshold a b d f delta j := by
-    by_cases hc0 : c = 0
-    · subst c
-      dsimp [cseq]
-      simp only [mul_zero]
-      exact secondOrderGapThreshold_pos ha hb hd hf hdelta hj
-    · exact lt_of_lt_of_le
-        (by
-          dsimp [cseq]
-          nlinarith [mul_pos (heps_pos k) (lt_of_le_of_ne hc (Ne.symm hc0))])
-        (hthreshold j hj hjdeg)
-  have hPF (k : ℕ) :
-      IsPFPolynomial (secondOrderRayOperator a b (cseq k) d f p) :=
-    secondOrderRayOperator_isPFPolynomial_of_isNegativeSimple
-      ha hb (hcseq_nonneg k) hd hf hdelta hdisc hp (hcseq_lt k)
-  have heps : Tendsto eps atTop (𝓝 0) := by
-    simpa [eps, one_div] using
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hcseq : Tendsto cseq atTop (𝓝 c) := by
-    have hone : Tendsto (fun _ : ℕ ↦ (1 : ℝ)) atTop (𝓝 1) :=
-      tendsto_const_nhds
-    simpa [cseq] using (hone.sub heps).mul_const c
-  apply IsPFPolynomial.of_coeff_tendsto hPF
+  have hlt (k : ℕ) : (k : ℝ) / (k + 1) < 1 := (div_lt_one (by positivity)).2 (by linarith)
+  have hcseq_lt (k j : ℕ) (hj : 1 ≤ j) (hjdeg : j ≤ p.natDegree) :
+      c * (k / (k + 1)) < secondOrderGapThreshold a b d f delta j := by
+    rcases hc.eq_or_lt with rfl | hc0
+    · simpa using secondOrderGapThreshold_pos ha hb hd hf hdelta hj
+    · exact (mul_lt_of_lt_one_right hc0 (hlt k)).trans_le (hthreshold j hj hjdeg)
+  have hcseq : Tendsto (fun k : ℕ ↦ c * (k / (k + 1))) atTop (𝓝 c) := by
+    simpa using (tendsto_natCast_div_add_atTop (1 : ℝ)).const_mul c
+  apply IsPFPolynomial.of_coeff_tendsto
+    (p := fun k : ℕ ↦ secondOrderRayOperator a b (c * (k / (k + 1))) d f p)
+    fun k ↦ secondOrderRayOperator_isPFPolynomial_of_isNegativeSimple
+      ha hb (by positivity) hd hf hdelta hdisc hp (hcseq_lt k)
   intro i
-  have hid (k : ℕ) :
-      secondOrderRayOperator a b (cseq k) d f p =
-        secondOrderRayOperator a b c d f p + C (cseq k - c) * p.derivative := by
+  have hid (k : ℕ) : secondOrderRayOperator a b (c * (k / (k + 1))) d f p =
+      secondOrderRayOperator a b c d f p +
+        C (c * (k / (k + 1)) - c) * p.derivative := by
     rw [secondOrderRayOperator_eq_formula, secondOrderRayOperator_eq_formula, map_sub]
     ring
   simp_rw [hid, coeff_add, coeff_C_mul]
-  have hconst : Tendsto
-      (fun _ : ℕ ↦ (secondOrderRayOperator a b c d f p).coeff i)
-      atTop (𝓝 ((secondOrderRayOperator a b c d f p).coeff i)) :=
-    tendsto_const_nhds
-  have hcconst : Tendsto (fun _ : ℕ ↦ c) atTop (𝓝 c) := tendsto_const_nhds
-  simpa using hconst.add
-    ((hcseq.sub hcconst).mul_const (p.derivative.coeff i))
+  simpa using ((hcseq.sub_const c).mul_const (p.derivative.coeff i)).const_add
+    ((secondOrderRayOperator a b c d f p).coeff i)
 
 /-- If every indexed gap threshold dominates `c`, then the second-order ray
 operator preserves every PF polynomial. This theorem includes weak equality,

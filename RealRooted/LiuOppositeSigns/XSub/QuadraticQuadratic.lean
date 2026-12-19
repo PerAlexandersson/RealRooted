@@ -28,63 +28,45 @@ namespace LiuOppositeSigns
 
 /-- The normalized degree-two pair has a common interleaver, so the general
 same-degree tail theorem applies, including all root coincidences. -/
-private lemma normalized_quadratic {a b c d μ : ℝ}
+private theorem normalized_quadratic {a b c d μ : ℝ}
     (hab : a ≤ b) (hcd : c ≤ d) (had : a ≤ d)
     (hcb : c ≤ b) (hb0 : b ≤ 0) (hd0 : d ≤ 0) (hμ : 0 < μ) :
     (X * ((X - C a) * (X - C b)) - C μ * ((X - C c) * (X - C d))).Splits := by
-  let p : ℝ[X] := (X - C a) * (X - C b)
-  let q : ℝ[X] := (X - C c) * (X - C d)
-  let k : ℝ[X] := (X - C (max a c)) * (X - C (max b d))
-  have hp : p.Monic := (monic_X_sub_C a).mul (monic_X_sub_C b)
-  have hq : q.Monic := (monic_X_sub_C c).mul (monic_X_sub_C d)
-  have hk : k.Monic := (monic_X_sub_C (max a c)).mul (monic_X_sub_C (max b d))
-  have hp_split : p.Splits := (Splits.X_sub_C a).mul (Splits.X_sub_C b)
-  have hq_split : q.Splits := (Splits.X_sub_C c).mul (Splits.X_sub_C d)
-  have hk_split : k.Splits :=
-    (Splits.X_sub_C (max a c)).mul (Splits.X_sub_C (max b d))
-  have hp_roots : p.roots = (↑[a, b] : Multiset ℝ) := by
-    change p.roots = {a, b}
-    simp [p, roots_mul, X_sub_C_ne_zero]
-  have hq_roots : q.roots = (↑[c, d] : Multiset ℝ) := by
-    change q.roots = {c, d}
-    simp [q, roots_mul, X_sub_C_ne_zero]
-  have hk_roots : k.roots = (↑[max a c, max b d] : Multiset ℝ) := by
-    change k.roots = {max a c, max b d}
-    simp [k, roots_mul, X_sub_C_ne_zero]
-  have hpk : StrictInterl p k := by
-    refine ⟨⟨hp.ne_zero, hp_split⟩, ⟨hk.ne_zero, hk_split⟩,
-      [a, b], [max a c, max b d], ?_, ?_, hp_roots.symm, hk_roots.symm, Or.inr ?_⟩
+  have hS (x y : ℝ) : (((X - C x) * (X - C y) ≠ 0 ∧ ((X - C x) * (X - C y)).Splits)) ∧
+      ((X - C x) * (X - C y)).roots = ↑[x, y] ∧ ((X - C x) * (X - C y)).natDegree = 2 :=
+    ⟨⟨mul_ne_zero (X_sub_C_ne_zero x) (X_sub_C_ne_zero y),
+      (Splits.X_sub_C x).mul (Splits.X_sub_C y)⟩, by
+      change _ = {x, y}
+      simp [roots_mul, X_sub_C_ne_zero], by simp [natDegree_mul, X_sub_C_ne_zero]⟩
+  have hpk : StrictInterl ((X - C a) * (X - C b)) ((X - C (max a c)) * (X - C (max b d))) := by
+    refine ⟨(hS _ _).1, (hS _ _).1, [a, b], [max a c, max b d], ?_, ?_,
+      (hS a b).2.1.symm, (hS _ _).2.1.symm, Or.inr ?_⟩
     · simp [hab]
     · grind [List.pairwise_cons, max_le_iff, le_max_iff]
     · exact ⟨rfl, by simp [ListAlternates, ListInterlaces, hab, hcb, max_le_iff]⟩
-  have hqk : StrictInterl q k := by
-    refine ⟨⟨hq.ne_zero, hq_split⟩, ⟨hk.ne_zero, hk_split⟩,
-      [c, d], [max a c, max b d], ?_, ?_, hq_roots.symm, hk_roots.symm, Or.inr ?_⟩
+  have hqk : StrictInterl ((X - C c) * (X - C d)) ((X - C (max a c)) * (X - C (max b d))) := by
+    refine ⟨(hS _ _).1, (hS _ _).1, [c, d], [max a c, max b d], ?_, ?_,
+      (hS c d).2.1.symm, (hS _ _).2.1.symm, Or.inr ?_⟩
     · simp [hcd]
     · grind [List.pairwise_cons, max_le_iff, le_max_iff]
     · exact ⟨rfl, by simp [ListAlternates, ListInterlaces, had, hcd, max_le_iff]⟩
-  have hpair : PositiveSplitRootCountPair p q := by
-    refine ⟨hasPosLeadingCoeff_of_monic hp, hasPosLeadingCoeff_of_monic hq,
-      hp_split, hq_split, ?_⟩
-    apply RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot hp.ne_zero hq.ne_zero
+  have hb := fun {u : ℝ[X]} (hu : StrictInterl u ((X - C (max a c)) * (X - C (max b d))))
+      (hdeg : ((X - C (max a c)) * (X - C (max b d))).natDegree = u.natDegree) x =>
+    (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
+      (hS _ _).1.2 hu.1.2 hdeg.symm x).mpr (sameDegreeRootCountOriented_of_strictInterl hu hdeg x)
+  have hpair : PositiveSplitRootCountPair ((X - C a) * (X - C b)) ((X - C c) * (X - C d)) := by
+    refine ⟨hasPosLeadingCoeff_of_monic ((monic_X_sub_C a).mul (monic_X_sub_C b)),
+      hasPosLeadingCoeff_of_monic ((monic_X_sub_C c).mul (monic_X_sub_C d)),
+      (hS _ _).1.2, (hS _ _).1.2, ?_⟩
+    apply RootCountCompatible.of_rootCountAbove_bounds_of_nonRoot (hS _ _).1.1 (hS _ _).1.1
     intro x _ _
-    have hpdeg : k.natDegree = p.natDegree := by simp [p, k, natDegree_mul, X_sub_C_ne_zero]
-    have hpbound :=
-      (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
-        hk_split hp_split hpdeg.symm x).mpr
-          (sameDegreeRootCountOriented_of_strictInterl hpk hpdeg x)
-    have hqdeg : k.natDegree = q.natDegree := by simp [q, k, natDegree_mul, X_sub_C_ne_zero]
-    have hqbound :=
-      (sameDegreeRootCountAbove_oriented_iff_rootCount_oriented_pointwise
-        hk_split hq_split hqdeg.symm x).mpr
-          (sameDegreeRootCountOriented_of_strictInterl hqk hqdeg x)
+    have hpb := hb hpk (by rw [(hS _ _).2.2, (hS _ _).2.2]) x
+    have hqb := hb hqk (by rw [(hS _ _).2.2, (hS _ _).2.2]) x
     constructor <;> lia
-  have hpnn : HasNonnegCoeffs p :=
-    (hasNonnegCoeffs_X_sub_C (hab.trans hb0)).mul (hasNonnegCoeffs_X_sub_C hb0)
-  have hqnn : HasNonnegCoeffs q :=
-    (hasNonnegCoeffs_X_sub_C (hcd.trans hd0)).mul (hasNonnegCoeffs_X_sub_C hd0)
-  exact hpair.xSub_splits_of_same_degree_nonneg hpnn hqnn
-    (by simp [p, q, natDegree_mul, X_sub_C_ne_zero]) hμ
+  exact hpair.xSub_splits_of_same_degree_nonneg
+    ((hasNonnegCoeffs_X_sub_C (hab.trans hb0)).mul (hasNonnegCoeffs_X_sub_C hb0))
+    ((hasNonnegCoeffs_X_sub_C (hcd.trans hd0)).mul (hasNonnegCoeffs_X_sub_C hd0))
+    (by rw [(hS _ _).2.2, (hS _ _).2.2]) hμ
 
 /-- In the `(2, 2)` positive split root-count case, the two ordered root
 intervals overlap. -/
