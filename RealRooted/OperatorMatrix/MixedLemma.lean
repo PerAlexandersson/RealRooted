@@ -397,7 +397,7 @@ private lemma rootApproximations_directed_package
   exact ⟨hpPF, hqPF, hpair.1, hinterl⟩
 
 /-- Root approximations retain degree and converge coefficientwise to the original pair. -/
-private lemma rootApproximations_degree_coeff_tendsto
+private theorem rootApproximations_degree_coeff_tendsto
     {p q : ℝ[X]} {ss rs : List ℝ} {δ : ℕ → ℝ}
     (hp : p ≠ 0 ∧ p.Splits) (hq : q ≠ 0 ∧ q.Splits)
     (hssRoots : (ss : Multiset ℝ) = p.roots)
@@ -411,38 +411,24 @@ private lemma rootApproximations_degree_coeff_tendsto
       (∀ i, Tendsto (fun M => (pM M).coeff i) atTop (nhds (p.coeff i))) ∧
       (∀ i, Tendsto (fun M => (qM M).coeff i) atTop (nhds (q.coeff i))) := by
   dsimp only
-  have hpDegree (M : ℕ) :
-      (rootApproxEven p.leadingCoeff ss (δ M)).natDegree = p.natDegree := by
-    rw [rootApproxEven, natDegree_C_mul_rootPolynomial hpLeading]
-    change (separateEven (δ M) ss).length = p.natDegree
-    have hcard := Polynomial.splits_iff_card_roots.mp hp.2
-    rw [← hssRoots] at hcard
-    change ss.length = p.natDegree at hcard
-    exact (length_separateEven (δ M) ss).trans hcard
-  have hqDegree (M : ℕ) :
-      (rootApproxOdd q.leadingCoeff rs (δ M)).natDegree = q.natDegree := by
-    rw [rootApproxOdd, natDegree_C_mul_rootPolynomial hqLeading]
-    change (separateOdd (δ M) rs).length = q.natDegree
-    have hcard := Polynomial.splits_iff_card_roots.mp hq.2
-    rw [← hrsRoots] at hcard
-    change rs.length = q.natDegree at hcard
-    exact (length_separateOdd (δ M) rs).trans hcard
+  have hpc := Polynomial.splits_iff_card_roots.mp hp.2
+  have hqc := Polynomial.splits_iff_card_roots.mp hq.2
+  have hpl : ss.length = p.natDegree := by simpa [← hssRoots] using hpc
+  have hql : rs.length = q.natDegree := by simpa [← hrsRoots] using hqc
   have hpAtZero : rootApproxEven p.leadingCoeff ss 0 = p := by
     simp only [rootApproxEven, separateEven_zero]
-    rw [hssRoots]
-    exact C_leadingCoeff_mul_prod_multiset_X_sub_C
-      (Polynomial.splits_iff_card_roots.mp hp.2)
+    rw [hssRoots]; exact C_leadingCoeff_mul_prod_multiset_X_sub_C hpc
   have hqAtZero : rootApproxOdd q.leadingCoeff rs 0 = q := by
     simp only [rootApproxOdd, separateOdd_zero]
-    rw [hrsRoots]
-    exact C_leadingCoeff_mul_prod_multiset_X_sub_C
-      (Polynomial.splits_iff_card_roots.mp hq.2)
-  refine ⟨hpDegree, hqDegree, ?_, ?_⟩
-  · intro i
-    simpa only [hpAtZero, Function.comp_def] using
+    rw [hrsRoots]; exact C_leadingCoeff_mul_prod_multiset_X_sub_C hqc
+  refine ⟨fun M => ?_, fun M => ?_, fun i => ?_, fun i => ?_⟩
+  · rw [rootApproxEven, natDegree_C_mul_rootPolynomial hpLeading]
+    exact (length_separateEven _ _).trans hpl
+  · rw [rootApproxOdd, natDegree_C_mul_rootPolynomial hqLeading]
+    exact (length_separateOdd _ _).trans hql
+  · simpa only [hpAtZero, Function.comp_def] using
       (continuous_coeff_rootApproxEven p.leadingCoeff ss i).continuousAt.tendsto.comp hδ
-  · intro i
-    simpa only [hqAtZero, Function.comp_def] using
+  · simpa only [hqAtZero, Function.comp_def] using
       (continuous_coeff_rootApproxOdd q.leadingCoeff rs i).continuousAt.tendsto.comp hδ
 
 /-- Both mixed differential outputs inherit the maximum input degree bound. -/

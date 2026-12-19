@@ -80,8 +80,7 @@ theorem quadratic_closedDisk_boundary_iff {α β γ : ℂ} (hα : α ≠ 0) :
   have hA : 0 < Complex.normSq α := Complex.normSq_pos.mpr hα
   have hpair := normSq_disk_boundary_pair u v
   have hn (z : ℂ) : ‖z‖ ≤ 1 ↔ Complex.normSq z ≤ 1 := by
-    rw [Complex.normSq_eq_norm_sq]
-    constructor <;> intro h <;> nlinarith [norm_nonneg z]
+    rw [Complex.normSq_eq_norm_sq, sq_le_one_iff_abs_le_one, abs_norm]
   have he (z : ℂ) : ‖z‖ = 1 ↔ Complex.normSq z = 1 := by
     rw [Complex.normSq_eq_norm_sq]
     constructor <;> intro h <;> nlinarith [norm_nonneg z]
@@ -101,21 +100,7 @@ theorem quadratic_closedDisk_boundary_iff {α β γ : ℂ} (hα : α ≠ 0) :
     ring
   rw [hell]
   simp only [map_mul, Complex.normSq_neg, Complex.normSq_ofReal, ← pow_two]
-  have hδ : Complex.normSq α - Complex.normSq α * (Complex.normSq u * Complex.normSq v) =
-      Complex.normSq α * (1 - Complex.normSq u * Complex.normSq v) := by
-    ring
-  rw [hδ, mul_pow]
-  constructor <;> rintro ⟨hd, heq, hg⟩
-  · refine ⟨mul_nonneg hA.le hd, ?_, ?_⟩
-    · exact congrArg (fun x : ℝ => Complex.normSq α ^ 2 * x) heq
-    · rcases hg with hg | hg
-      · exact Or.inl (mul_pos hA hg)
-      · exact Or.inr (by nlinarith [mul_nonneg hA.le (by linarith :
-          0 ≤ 4 - Complex.normSq (u + v))])
-  · refine ⟨(mul_nonneg_iff_of_pos_left hA).mp hd, ?_, ?_⟩
-    · exact mul_left_cancel₀ (pow_ne_zero 2 hA.ne') heq
-    · rcases hg with hg | hg
-      · exact Or.inl ((mul_pos_iff_of_pos_left hA).mp hg)
-      · exact Or.inr (by nlinarith)
+  rw [← mul_one_sub, mul_pow, mul_nonneg_iff_of_pos_left hA, mul_pos_iff_of_pos_left hA,
+    mul_right_inj' (pow_ne_zero 2 hA.ne'), mul_comm (4 : ℝ), mul_le_mul_iff_right₀ hA]
 
 end Polynomial

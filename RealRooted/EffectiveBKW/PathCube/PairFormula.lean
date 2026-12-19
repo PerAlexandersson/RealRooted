@@ -218,30 +218,15 @@ theorem rationalAmplitude_eq {t b : ℝ} (ht : t < 0) (hb : 0 < b)
   · simp only [cubicPolynomial, transferNumeratorPolynomial, Polynomial.eval_add,
       Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X, Polynomial.eval_pow, hinv]
-    push_cast
-    field_simp
-    ring
+    push_cast; field_simp; ring
   · have hscale (r : ℝ) : (r / Real.sqrt b : ℝ) *
         (((normalizedReal t b : ℂ) + normalizedImag t b * Complex.I)⁻¹) =
-        (r : ℂ) * (pairLambda t b)⁻¹ := by
-      rw [hinv]
-      push_cast
-      field_simp
-    unfold normalizedPositive normalizedNegative
-    rw [hscale, hscale]
+        (r : ℂ) * (pairLambda t b)⁻¹ := by rw [hinv]; push_cast; field_simp
+    simp only [normalizedPositive, normalizedNegative, hscale, cofactorValue]
     obtain ⟨_, _, hsum, hprod⟩ := cofactor_roots_spec (s := cofactorLinear t b)
       (cofactorConstant_neg ht hb)
-    have hsC' := congrArg (fun x : ℝ ↦ (x : ℂ)) hsum
-    have hpC' := congrArg (fun x : ℝ ↦ (x : ℂ)) hprod
-    push_cast at hsC' hpC'
-    calc
-      _ = 1 -
-          ((cofactorPositive (cofactorLinear t b) (cofactorConstant t b) : ℂ) +
-            cofactorNegative (cofactorLinear t b) (cofactorConstant t b)) *
-              (pairLambda t b)⁻¹ +
-          ((cofactorPositive (cofactorLinear t b) (cofactorConstant t b) : ℂ) *
-            cofactorNegative (cofactorLinear t b) (cofactorConstant t b)) *
-              ((pairLambda t b)⁻¹) ^ 2 := by ring
-      _ = _ := by rw [hsC', hpC']; unfold cofactorValue; ring
+    have hsC' := congrArg Complex.ofReal hsum
+    have hpC' := congrArg Complex.ofReal hprod; push_cast at hsC' hpC'
+    linear_combination (-(pairLambda t b)⁻¹) * hsC' + ((pairLambda t b)⁻¹) ^ 2 * hpC'
 
 end RealRooted.EffectiveBKW.PathCube
