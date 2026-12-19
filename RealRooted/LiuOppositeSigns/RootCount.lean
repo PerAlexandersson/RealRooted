@@ -419,44 +419,21 @@ theorem RootCountCompatible.card_right_roots_gt_eq_left_roots_gt_add_one_of_left
     (hqb : ¬ q.IsRoot b)
     (htwo : 2 ≤ (q.roots.filter (fun r => a < r ∧ r < b)).card) :
     (q.roots.filter (a < ·)).card = (p.roots.filter (a < ·)).card + 1 := by
-  let P := (p.roots.filter (a < ·)).card
-  let Qa := (q.roots.filter (a < ·)).card
-  let Qb := (q.roots.filter (b < ·)).card
-  let I := (q.roots.filter (fun r => a < r ∧ r < b)).card
-  have hP_at_b : rootCountAtOrAbove p b = P := by
+  have hP_at_b : rootCountAtOrAbove p b = (p.roots.filter (a < ·)).card := by
     have hfilter :
-        p.roots.filter (fun r => b ≤ r) = p.roots.filter (a < ·) := by
-      apply Multiset.filter_congr
-      intro r hr
-      constructor
-      · exact fun hbr => lt_of_lt_of_le hab hbr
-      · intro har
-        by_contra hbr
-        exact hp_no r har (lt_of_not_ge hbr)
-          ((Polynomial.mem_roots hp_ne).mp hr)
-    simp [rootCountAtOrAbove, P, hfilter]
-  have hQ_at_b : rootCountAtOrAbove q b = Qb := by
-    simpa [Qb] using rootCountAtOrAbove_eq_rootCountAbove_of_not_isRoot
-      hq_ne hqb
-  have hP_Qb_le : ((P : ℤ) - Qb) ≤ 1 := by simpa [hP_at_b, hQ_at_b] using (h.bounds b).1
-  have habove :=
-    rootCountAbove_diff_le_one_of_nonRoot_isRoot hp_ne hq_ne
-      (fun x hpx hqx =>
-        h.rootCountAbove_bounds_of_nonRoot hp_ne hq_ne hpx hqx) a
-  have hQa_P_le : ((Qa : ℤ) - P) ≤ 1 := by simpa [P, Qa] using habove.2
-  have hq_not_mem_b : b ∉ q.roots := by
-    exact fun hb_mem => hqb ((Polynomial.mem_roots hq_ne).mp hb_mem)
-  have hpart : I + Qb = Qa := by
-    simpa [I, Qb, Qa] using
-      card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
-        q.roots (le_of_lt hab) hq_not_mem_b
-  have htwo' : 2 ≤ I := by simpa [I] using htwo
-  have hQa_eq_int : (Qa : ℤ) = (P : ℤ) + 1 := by
-    have hpart_int : (I : ℤ) + Qb = Qa := by exact_mod_cast hpart
-    have htwo_int : (2 : ℤ) ≤ I := by exact_mod_cast htwo'
-    linarith
-  have hQa_eq : Qa = P + 1 := by exact_mod_cast hQa_eq_int
-  simpa [P, Qa] using hQa_eq
+        p.roots.filter (fun r => b ≤ r) = p.roots.filter (a < ·) :=
+      Multiset.filter_congr fun r hr =>
+        ⟨hab.trans_le, fun har => not_lt.mp fun hbr =>
+          hp_no r har hbr ((Polynomial.mem_roots hp_ne).mp hr)⟩
+    simp [rootCountAtOrAbove, hfilter]
+  have hQ_at_b := rootCountAtOrAbove_eq_rootCountAbove_of_not_isRoot hq_ne hqb
+  have h1 := (h.bounds b).1
+  have h2 := (rootCountAbove_diff_le_one_of_nonRoot_isRoot hp_ne hq_ne
+    (fun _ hpx hqx => h.rootCountAbove_bounds_of_nonRoot hp_ne hq_ne hpx hqx) a).2
+  have hpart := card_filter_Ioo_add_card_filter_gt_eq_card_filter_gt_of_not_mem
+    q.roots hab.le fun hb => hqb ((Polynomial.mem_roots hq_ne).mp hb)
+  rw [hP_at_b, hQ_at_b] at h1
+  lia
 
 /-- If the left polynomial has no roots in `(a, b)` and the right polynomial
 has at least two roots in `(a, b)`, Liu-compatible root counts force opposite

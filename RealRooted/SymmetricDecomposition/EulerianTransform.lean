@@ -385,47 +385,30 @@ theorem transform_magicExpansion_interl {d : ℕ} {c : ℕ → ℝ}
     (hc : ∀ k, k ≤ d → 0 ≤ c k) :
     Interl (binomial d) (transform (magicExpansion d c)) ∧
       Interl (transform (magicExpansion d c)) (image d) := by
-  have hrow := row_reflectionInterlacing d
   have hdirect : IsInterlacingSeq0NonnegRealRooted (row d) :=
-    hrow.closedSequence.sublist (by simp [BrandenVecchi.reflectionClosure])
+    (row_reflectionInterlacing d).closedSequence.sublist
+      (by simp [BrandenVecchi.reflectionClosure])
   have hmem : ∀ j, j ≤ d → basisImage d j ∈ row d :=
     fun j hj => List.mem_map.mpr ⟨j, by simpa [Nat.lt_succ_iff] using hj, rfl⟩
-  have hleft : ∀ j, j ≤ d → Interl (basisImage d 0) (basisImage d j) := by
-    intro j hj
-    rcases eq_or_lt_of_le (Nat.zero_le j) with rfl | hjpos
-    · exact Interl.refl (hdirect.splits (hmem 0 (Nat.zero_le d)))
-    · let first : Fin (row d).length := ⟨0, by simp [row]⟩
-      let current : Fin (row d).length := ⟨j, by simpa [row, Nat.lt_succ_iff] using hj⟩
-      simpa [first, current, row] using
-        hdirect.interlacingSeq0.interl (i := first) (j := current) hjpos
-  have hright : ∀ j, j ≤ d → Interl (basisImage d j) (basisImage d d) := by
-    intro j hj
-    by_cases hEq : j = d
-    · subst j
-      exact Interl.refl (hdirect.splits (hmem d le_rfl))
-    · have hjlt : j < d := Nat.lt_of_le_of_ne hj hEq
-      let current : Fin (row d).length := ⟨j, by simpa [row, Nat.lt_succ_iff] using hj⟩
-      let last : Fin (row d).length := ⟨d, by simp [row]⟩
-      simpa [current, last, row] using
-        hdirect.interlacingSeq0.interl (i := current) (j := last) hjlt
+  have hint : ∀ i j, i ≤ j → j ≤ d → Interl (basisImage d i) (basisImage d j) := by
+    intro i j hij hj
+    rcases hij.eq_or_lt with rfl | hlt
+    · exact Interl.refl (hdirect.splits (hmem i hj))
+    · simpa [row] using hdirect.interlacingSeq0.interl
+        (i := ⟨i, by simpa [row, Nat.lt_succ_iff] using hij.trans hj⟩)
+        (j := ⟨j, by simpa [row, Nat.lt_succ_iff] using hj⟩) hlt
+  have hjn : ∀ j ∈ Finset.range (d + 1), j ≤ d := fun j hj =>
+    Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   have hfirst : basisImage d 0 = binomial d := by simp [basisImage, binomial]
   have hlast : basisImage d d = image d := by simp [basisImage]
   rw [transform_magicExpansion, ← hfirst, ← hlast]
-  constructor
-  · apply Interl.finsetSum_left_of_nonneg
-    · intro j hj
-      have hjn : j ≤ d := by simpa [Nat.lt_succ_iff] using Finset.mem_range.mp hj
-      exact Interl.C_mul_right_of_nonneg (hleft j hjn) (hc j hjn)
-    · intro j hj
-      have hjn : j ≤ d := by simpa [Nat.lt_succ_iff] using Finset.mem_range.mp hj
-      exact hasNonnegCoeffs_C_mul (hc j hjn) (hdirect.nonnegCoeffs _ (hmem j hjn))
-  · apply Interl.finsetSum_right_of_nonneg
-    · intro j hj
-      have hjn : j ≤ d := by simpa [Nat.lt_succ_iff] using Finset.mem_range.mp hj
-      exact Interl.C_mul_left_of_nonneg (hright j hjn) (hc j hjn)
-    · intro j hj
-      have hjn : j ≤ d := by simpa [Nat.lt_succ_iff] using Finset.mem_range.mp hj
-      exact hasNonnegCoeffs_C_mul (hc j hjn) (hdirect.nonnegCoeffs _ (hmem j hjn))
+  have hnn : ∀ j ∈ Finset.range (d + 1), HasNonnegCoeffs (C (c j) * basisImage d j) :=
+    fun j hj => hasNonnegCoeffs_C_mul (hc j (hjn j hj))
+      (hdirect.nonnegCoeffs _ (hmem j (hjn j hj)))
+  exact ⟨Interl.finsetSum_left_of_nonneg _ _ _ (fun j hj =>
+      (hint 0 j (Nat.zero_le j) (hjn j hj)).C_mul_right_of_nonneg (hc j (hjn j hj))) hnn,
+    Interl.finsetSum_right_of_nonneg _ _ _ (fun j hj =>
+      (hint j d (hjn j hj) le_rfl).C_mul_left_of_nonneg (hc j (hjn j hj))) hnn⟩
 
 end EulerianTransform
 end RealRooted

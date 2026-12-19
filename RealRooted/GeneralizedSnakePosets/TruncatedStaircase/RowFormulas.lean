@@ -91,15 +91,6 @@ private theorem nat_choose_two_cast_real (n : ℕ) :
     ((Nat.choose n 2 : ℕ) : ℝ) = (n : ℝ) * ((n : ℝ) - 1) / 2 :=
   Nat.cast_choose_two (K := ℝ) n
 
-/-- Add a cubic polynomial to `X` times another cubic polynomial. -/
-private theorem add_X_mul_cubic_coeffs (a b c d e f g : ℝ) :
-    (1 + C a * X + C b * X ^ 2 + C c * X ^ 3 : ℝ[X]) +
-      X * (C d + C e * X + C f * X ^ 2 + C g * X ^ 3) =
-        1 + C (a + d) * X + C (b + e) * X ^ 2 +
-          C (c + f) * X ^ 3 + C g * X ^ 4 := by
-  rw [Polynomial.C_add, Polynomial.C_add, Polynomial.C_add]
-  ring_nf
-
 /-- Add a quartic polynomial to `X` times another quartic polynomial. -/
 private theorem add_X_mul_quartic_coeffs (a b c d e f g h i : ℝ) :
     (1 + C a * X + C b * X ^ 2 + C c * X ^ 3 + C d * X ^ 4 : ℝ[X]) +
@@ -309,39 +300,13 @@ theorem truncatedStaircaseRookPolynomial_four_rows (n : ℕ) (hn : 4 ≤ n) :
   rw [truncatedStaircaseRookPolynomial_three_rows n (by lia),
     truncatedStaircaseRookPolynomial_three_rows_tail_sum n (by lia)] at hbottom
   rw [hbottom]
-  have hn_three : 3 ≤ n := by lia
-  have hn_two : 2 ≤ n := by lia
-  have hcast_sub_three : ((n - 3 : ℕ) : ℝ) = (n : ℝ) - 3 := by
-    rw [Nat.cast_sub hn_three]
-    norm_num
-  have hcast_sub_two : ((n - 2 : ℕ) : ℝ) = (n : ℝ) - 2 := by
-    rw [Nat.cast_sub hn_two]
-    norm_num
-  rw [hcast_sub_three]
-  have hC3n :
-      (C ((3 * n - 3 : ℕ) : ℝ) : ℝ[X]) = C ((3 : ℝ) * n - 3) := by
-    rw [show ((3 * n - 3 : ℕ) : ℝ) = (3 : ℝ) * n - 3 by
-      rw [Nat.cast_sub (by lia : 3 ≤ 3 * n)]
-      norm_num]
-  have hCthree :
-      (C ((Nat.choose n 2 + (n - 2) * n : ℕ) : ℝ) : ℝ[X]) =
-        C ((Nat.choose n 2 : ℝ) + ((n : ℝ) - 2) * n) := by
-    rw [Nat.cast_add, Nat.cast_mul, hcast_sub_two]
-  rw [hC3n, hCthree]
-  have hchoose2_n : ((Nat.choose n 2 : ℕ) : ℝ) = (n : ℝ) * ((n : ℝ) - 1) / 2 :=
-    nat_choose_two_cast_real n
-  have hchoose2_tail :
-      ((Nat.choose (n - 1) 2 : ℕ) : ℝ) =
-        ((n : ℝ) - 1) * ((n : ℝ) - 2) / 2 := by
-    rw [nat_choose_two_cast_real]
-    have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-      rw [Nat.cast_sub (by lia : 1 ≤ n)]
-      norm_num
-    rw [hcast]
-    ring_nf
-  rw [add_X_mul_cubic_coeffs, hchoose2_n, hchoose2_tail]
-  congr 1
-  ring_nf
+  apply Polynomial.funext
+  intro x
+  simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_one]
+  push_cast [nat_choose_two_cast_real, Nat.cast_sub (by lia : 3 ≤ 3 * n),
+    Nat.cast_sub (by lia : 3 ≤ n), Nat.cast_sub (by lia : 2 ≤ n),
+    Nat.cast_sub (by lia : 1 ≤ n)]
+  ring
 
 /-- Tail sum of four-row truncated-staircase rook polynomials. -/
 private theorem truncatedStaircaseRookPolynomial_four_rows_tail_sum_direct

@@ -148,45 +148,18 @@ theorem AllComboMvRealStableOrZero.mvProperPosition_of_orientationValue_pos
     (hpos : 0 < mvPencilOrientationValue z₀ F G) :
     MvProperPosition G F := by
   have hGzero : G ≠ 0 := by
-    intro hzero
-    simp [mvPencilOrientationValue, hzero, complexifyMv] at hpos
+    rintro rfl
+    simp [mvPencilOrientationValue, complexifyMv] at hpos
   have hGstable : MvRealStable G := hall.right.resolve_left hGzero
-  have hGz₀ := hGstable z₀ hz₀
-  have hratioPos : 0 <
-      (MvPolynomial.eval z₀ (complexifyMv F) /
-        MvPolynomial.eval z₀ (complexifyMv G)).im :=
-    (ratio_im_sign_eq_orientation_sign hGz₀).2 hpos
   have hindep : ∀ c : ℝ, F ≠ MvPolynomial.C c * G := by
-    intro c heq
-    subst F
-    have hvalue :
-        mvPencilOrientationValue z₀ (MvPolynomial.C c * G) G = 0 := by
-      simp only [mvPencilOrientationValue, complexifyMv, map_mul,
-        MvPolynomial.map_C, MvPolynomial.eval_C]
-      change ((c : ℂ) * MvPolynomial.eval z₀ (complexifyMv G) *
-        starRingEnd ℂ (MvPolynomial.eval z₀ (complexifyMv G))).im = 0
-      simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-        Complex.ofReal_im, zero_mul, add_zero, Complex.conj_re,
-        Complex.conj_im]
-      ring
-    rw [hvalue] at hpos
-    exact (lt_irrefl 0) hpos
+    rintro c rfl
+    simp [mvPencilOrientationValue, complexifyMv, mul_assoc, Complex.mul_conj] at hpos
   intro z hz hzero
-  have hratio :
-      MvPolynomial.eval z (complexifyMv F) /
-          MvPolynomial.eval z (complexifyMv G) = -Complex.I := by
-    apply (div_eq_iff (hGstable z hz)).2
-    simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
-      MvPolynomial.eval_C] at hzero
-    linear_combination hzero
-  have hnegz :
-      (MvPolynomial.eval z (complexifyMv F) /
-        MvPolynomial.eval z (complexifyMv G)).im < 0 := by
-    rw [hratio]
-    simp
-  have hposz :=
-    (ratio_im_has_constant_sign hall hGzero hindep hz₀ hz).1 hratioPos
-  exact (not_lt_of_ge hposz.le) hnegz
+  simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul, MvPolynomial.eval_C] at hzero
+  have hposz := (ratio_im_has_constant_sign hall hGzero hindep hz₀ hz).1
+    ((ratio_im_sign_eq_orientation_sign (hGstable z₀ hz₀)).2 hpos)
+  rw [(div_eq_iff (hGstable z hz)).2 (by linear_combination hzero : _ = -Complex.I * _)] at hposz
+  norm_num at hposz
 
 /-- A negative orientation value selects the `F + iG` HKO orientation. -/
 theorem AllComboMvRealStableOrZero.mvProperPosition_of_orientationValue_neg

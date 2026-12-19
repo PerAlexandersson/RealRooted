@@ -31,34 +31,19 @@ theorem tendsto_coeff_affineNegativePowerCoeff
     (n i : ℕ) :
     Tendsto (fun t => (affineNegativePowerCoeff (κ t) (Q t) (B t) n).coeff i)
       l (𝓝 ((affineNegativePowerCoeff κ₀ Q₀ B₀ n).coeff i)) := by
+  let G (Q B : PowerSeries ℝ) (k j : ℕ) : ℝ :=
+    (C (PowerSeries.coeff k Q) - X * C (PowerSeries.coeff k B)).coeff j
   refine tendsto_of_negative_power_coefficient_recurrence
     (p := fun t n i => (affineNegativePowerCoeff (κ t) (Q t) (B t) n).coeff i)
     (p₀ := fun n i => (affineNegativePowerCoeff κ₀ Q₀ B₀ n).coeff i)
-    (h := fun t k j => (Polynomial.C (PowerSeries.coeff k (Q t)) -
-      Polynomial.X * Polynomial.C (PowerSeries.coeff k (B t))).coeff j)
-    (h₀ := fun k j => (Polynomial.C (PowerSeries.coeff k Q₀) -
-      Polynomial.X * Polynomial.C (PowerSeries.coeff k B₀)).coeff j)
-    hκ ?_ ?_ ?_ ?_ n i
-  · intro k j
-    simp only [mul_comm (Polynomial.X : ℝ[X]), Polynomial.coeff_sub,
-      Polynomial.coeff_C, Polynomial.coeff_C_mul_X]
-    by_cases hj₀ : j = 0
-    · subst j
-      simpa using hQ k
-    by_cases hj₁ : j = 1
-    · subst j
-      simpa using (hB k).neg
-    simpa [hj₀, hj₁] using
-      (tendsto_const_nhds : Tendsto (fun _ : ι => (0 : ℝ)) l (𝓝 0))
-  · intro j
-    simp only [affineNegativePowerCoeff_zero _ _ _ (hQzero _) (hBzero _),
-      affineNegativePowerCoeff_zero _ _ _ hQ₀zero hB₀zero]
-    exact tendsto_const_nhds
-  · intro t m j
-    exact coeff_affineNegativePowerCoeff_recurrence
-      (κ t) (Q t) (B t) (hQzero t) (hBzero t) m j
-  · intro m j
-    exact coeff_affineNegativePowerCoeff_recurrence
-      κ₀ Q₀ B₀ hQ₀zero hB₀zero m j
+    (h := fun t => G (Q t) (B t)) (h₀ := G Q₀ B₀) hκ
+    (fun k j => ?_) (fun j => ?_)
+    (fun t m j => coeff_affineNegativePowerCoeff_recurrence
+      (κ t) (Q t) (B t) (hQzero t) (hBzero t) m j)
+    (coeff_affineNegativePowerCoeff_recurrence κ₀ Q₀ B₀ hQ₀zero hB₀zero) n i
+  · rcases j with _ | _ | j <;> simp [G, hQ k, (hB k).neg, Polynomial.coeff_X,
+      tendsto_const_nhds]
+  · simpa only [affineNegativePowerCoeff_zero _ _ _ (hQzero _) (hBzero _),
+      affineNegativePowerCoeff_zero _ _ _ hQ₀zero hB₀zero] using tendsto_const_nhds
 
 end RealRooted.BrandenLeite

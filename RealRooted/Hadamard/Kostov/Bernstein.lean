@@ -59,48 +59,33 @@ lemma bernOp_apply (n : ℕ) (G : ℝ[X]) :
 lemma sum_desc_bb (n j : ℕ) :
     ∑ k ∈ Finset.range (n + 1), C ((k.descFactorial j : ℝ) * n.choose k) * bb n k =
       C (n.descFactorial j : ℝ) * X ^ j := by
-  by_cases hj : n < j
-  · rw [Nat.descFactorial_eq_zero_iff_lt.mpr hj]
-    simp only [Nat.cast_zero, map_zero, zero_mul]
-    refine Finset.sum_eq_zero fun k hk => ?_
-    rw [Finset.mem_range] at hk
-    rw [Nat.descFactorial_eq_zero_iff_lt.mpr (by lia)]
+  have h0 : ∀ k < j, C ((k.descFactorial j : ℝ) * n.choose k) * bb n k = 0 := fun k hk => by
+    rw [Nat.descFactorial_eq_zero_iff_lt.mpr hk]
     simp
-  push Not at hj
-  have hsplit : n + 1 = j + (n - j + 1) := by lia
-  rw [hsplit, Finset.sum_range_add]
-  have h1 : ∑ x ∈ Finset.range j, C ((x.descFactorial j : ℝ) * n.choose x) * bb n x = 0 :=
-    Finset.sum_eq_zero fun k hk => by
-    rw [Nat.descFactorial_eq_zero_iff_lt.mpr (Finset.mem_range.mp hk)]
-    simp
-  rw [h1, zero_add]
+  rcases lt_or_ge n j with hj | hj
+  · rw [Nat.descFactorial_eq_zero_iff_lt.mpr hj, Nat.cast_zero, map_zero, zero_mul]
+    exact Finset.sum_eq_zero fun k hk => h0 k (by have := Finset.mem_range.mp hk; lia)
+  rw [show n + 1 = j + (n - j + 1) by lia, Finset.sum_range_add,
+    Finset.sum_eq_zero fun k hk => h0 k (Finset.mem_range.mp hk), zero_add]
   have h2 : ∀ i ∈ Finset.range (n - j + 1),
       C (((j + i).descFactorial j : ℝ) * n.choose (j + i)) * bb n (j + i) =
       C (n.descFactorial j : ℝ) * X ^ j *
         (X ^ i * (1 - X) ^ (n - j - i) * C ((n - j).choose i : ℝ)) := by
     intro i hi
-    rw [Finset.mem_range] at hi
-    have key : (j + i).descFactorial j * n.choose (j + i) =
+    have hc := Nat.choose_mul (n := n) (k := j + i) (s := j)
+      (by have := Finset.mem_range.mp hi; lia)
+    rw [Nat.add_sub_cancel_left] at hc
+    have key : ((j + i).descFactorial j : ℝ) * n.choose (j + i) =
         n.descFactorial j * (n - j).choose i := by
-      have hc := Nat.choose_mul (n := n) (k := j + i) (s := j) (by lia)
-      rw [show j + i - j = i by lia] at hc
-      rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose,
-        mul_assoc, mul_assoc, mul_comm ((j + i).choose j), hc]
-    have key' : ((j + i).descFactorial j : ℝ) * n.choose (j + i) =
-        n.descFactorial j * (n - j).choose i := by exact_mod_cast key
-    rw [key', bb, show n - (j + i) = n - j - i by lia]
+      exact_mod_cast by
+        rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose,
+          mul_assoc, mul_assoc, mul_comm ((j + i).choose j), hc]
+    rw [key, bb, show n - (j + i) = n - j - i by lia]
     simp only [map_mul, pow_add]
     ring
-  rw [Finset.sum_congr rfl h2, ← Finset.mul_sum]
-  have h3 : ∑ i ∈ Finset.range (n - j + 1), X ^ i * (1 - X) ^ (n - j - i) *
-      C ((n - j).choose i : ℝ) = (1 : ℝ[X]) := by
-    rw [show ∑ i ∈ Finset.range (n - j + 1), X ^ i * (1 - X) ^ (n - j - i) *
-        C ((n - j).choose i : ℝ) = (X + (1 - X)) ^ (n - j) by
-      rw [add_pow]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [map_natCast C]]
-    rw [add_sub_cancel, one_pow]
-  rw [h3, mul_one]
+  have h3 := (add_pow (X : ℝ[X]) (1 - X) (n - j)).symm
+  simp only [add_sub_cancel, one_pow, ← map_natCast C] at h3
+  rw [Finset.sum_congr rfl h2, ← Finset.mul_sum, h3, mul_one]
 
 /-- The diagonal entries `μ_m = n(n-1)⋯(n-m+1)/n^m` of the Bernstein operator. -/
 def mu (n m : ℕ) : ℝ := (n.descFactorial m : ℝ) / (n : ℝ) ^ m

@@ -475,21 +475,14 @@ private theorem algebraicSymbolNegRight_realStable_of_orientation_neg
     (complexifyMv (MvPolynomial.algebraicSymbolNegRight κ T))
   rw [← algebraicSymbolNegRight_complexificationDegreeBoxLinearMap]
   intro u hu
-  let z : σ → ℂ := fun i => u (Sum.inl i)
-  let W : σ → ℂ := fun i => u (Sum.inr i)
-  let U : σ → ℂ := fun i => -starRingEnd ℂ (W i)
-  have hz : ∀ i, 0 < (z i).im := fun i => hu (Sum.inl i)
+  obtain ⟨z, W, rfl⟩ : ∃ z W, u = Sum.elim z W :=
+    ⟨fun i => u (Sum.inl i), fun i => u (Sum.inr i), funext fun i ↦ by cases i <;> rfl⟩
   have hW : ∀ i, 0 < (W i).im := fun i => hu (Sum.inr i)
-  have hU : ∀ i, 0 < (U i).im := fun i ↦ by simpa only
-    [U, Complex.neg_im, Complex.conj_im, neg_neg] using hW i
+  let U : σ → ℂ := fun i => -starRingEnd ℂ (W i)
+  have hU : ∀ i, 0 < (U i).im := fun i ↦ by
+    simpa only [U, Complex.neg_im, Complex.conj_im, neg_neg] using hW i
   have hconjU : (fun i => starRingEnd ℂ (U i)) = fun i => -W i :=
     funext fun i ↦ by simp [U]
-  have hreal : shiftedBoxRealPart κ (fun i => -W i) =
-      shiftedBoxRealPart κ U := by
-    rw [← hconjU, shiftedBoxRealPart_conj]
-  have himag : shiftedBoxImagPart κ (fun i => -W i) =
-      -shiftedBoxImagPart κ U := by
-    rw [← hconjU, shiftedBoxImagPart_conj]
   have hfiber := stable_conj_shiftedBox_output_of_orientation_neg
     hT U hU (hneg U hU)
   have hfiberEq :
@@ -498,18 +491,13 @@ private theorem algebraicSymbolNegRight_realStable_of_orientation_neg
         complexifyMv (shiftedBoxOutputReal κ T U) -
           MvPolynomial.C Complex.I *
             complexifyMv (shiftedBoxOutputImag κ T U) := by
-    rw [complexificationDegreeBoxLinearMap_shiftedBox]
-    simp only [shiftedBoxOutputReal, shiftedBoxOutputImag]
-    rw [hreal, himag, map_neg]
-    simp only [complexifyMv, map_neg, sub_eq_add_neg]
-    ring
+    rw [complexificationDegreeBoxLinearMap_shiftedBox, ← hconjU]
+    simp only [shiftedBoxOutputReal, shiftedBoxOutputImag, shiftedBoxRealPart_conj,
+      shiftedBoxImagPart_conj, map_neg, complexifyMv, sub_eq_add_neg, mul_neg]
   rw [← hfiberEq] at hfiber
-  have heval := hfiber z hz
-  have huEq : Sum.elim z W = u := funext fun i ↦ by cases i <;> rfl
-  rw [← huEq, MvPolynomial.algebraicSymbolNegRight,
-    eval_negRightVariablesHom,
+  rw [MvPolynomial.algebraicSymbolNegRight, eval_negRightVariablesHom,
     eval_algebraicSymbol_eq_eval_shiftedBoxPolynomial]
-  exact heval
+  exact hfiber z fun i => hu (Sum.inl i)
 
 /-- Borcea--Brändén, arXiv:0809.0401, §4: a real degree-box stability
 preserver has stable-or-zero entire range, a real-stable algebraic symbol, or

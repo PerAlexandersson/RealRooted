@@ -481,41 +481,20 @@ theorem PreservesPF.iff_of_neg {c : ℝ} (hc : c < 0) (f : ℝ[X]) :
     · exact ⟨f.coeff 0, hfpf.hasNonnegCoeffs 0,
         eq_C_of_natDegree_eq_zero hdeg⟩
     · exfalso
-      have hf0 : f ≠ 0 := by
-        intro hzero
-        simp [hzero] at hdeg
       have hdegree_pos : 0 < f.natDegree := Nat.pos_of_ne_zero hdeg
       have hlc_pos : 0 < f.leadingCoeff :=
-        hfpf.hasNonnegCoeffs.pos_leadingCoeff hf0
-      have hnext : 0 ≤ f.nextCoeff := by
-        simpa [Polynomial.nextCoeff, hdeg] using
-          hfpf.hasNonnegCoeffs (f.natDegree - 1)
-      have hscale : c * (f.natDegree : ℝ) * f.leadingCoeff < 0 :=
-        mul_neg_of_neg_of_pos
-          (mul_neg_of_neg_of_pos hc (Nat.cast_pos.mpr hdegree_pos)) hlc_pos
-      have hden : 0 < -(c * (f.natDegree : ℝ) * f.leadingCoeff) :=
-        neg_pos.mpr hscale
-      let bound : ℝ := max (f.natDegree : ℝ)
-        (f.nextCoeff / -(c * (f.natDegree : ℝ) * f.leadingCoeff))
-      obtain ⟨N, hN⟩ := exists_nat_gt bound
+        hfpf.hasNonnegCoeffs.pos_leadingCoeff fun h => hdeg (by simp [h])
+      have hden : 0 < -(c * (f.natDegree : ℝ) * f.leadingCoeff) := by
+        nlinarith [mul_pos (Nat.cast_pos.mpr hdegree_pos) hlc_pos]
+      obtain ⟨N, hN⟩ := exists_nat_gt (max (f.natDegree : ℝ)
+        (f.nextCoeff / -(c * (f.natDegree : ℝ) * f.leadingCoeff)))
       have hdegreeN : f.natDegree ≤ N := by
-        have hdegreeN_real : (f.natDegree : ℝ) ≤ (N : ℝ) :=
-          (le_max_left (f.natDegree : ℝ)
-            (f.nextCoeff /
-              -(c * (f.natDegree : ℝ) * f.leadingCoeff))).trans hN.le
-        exact_mod_cast hdegreeN_real
-      have hratio :
-          f.nextCoeff / -(c * (f.natDegree : ℝ) * f.leadingCoeff) < N :=
-        (le_max_right _ _).trans_lt hN
-      have hscaled := mul_lt_mul_of_pos_right hratio hden
-      rw [div_mul_cancel₀ f.nextCoeff hden.ne'] at hscaled
-      have hnegative :
-          f.nextCoeff + c * f.natDegree * N * f.leadingCoeff < 0 := by
-        nlinarith
+        exact_mod_cast (le_max_left _ _).trans hN.le
+      have hratio := (div_lt_iff₀ hden).mp ((le_max_right _ _).trans_lt hN)
       have hout := (hpres (X ^ N) (isPFPolynomial_X.pow N)).hasNonnegCoeffs
         (f.natDegree + N - 1)
       rw [coeff_starC_X_pow_next c f N hdeg hdegreeN] at hout
-      exact (not_lt_of_ge hout) hnegative
+      linarith
   · rintro ⟨a, ha, rfl⟩
     exact preservesPF_constant c a ha
 

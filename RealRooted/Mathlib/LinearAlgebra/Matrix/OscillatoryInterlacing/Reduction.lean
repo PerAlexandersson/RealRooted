@@ -173,41 +173,25 @@ private theorem whitneyClearColumnLowerAux_prefix_block {N : ℕ}
         (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) 0 j := by
   intro t
   induction t with
-  | zero =>
-      exact ⟨fun _ _ _ ↦ rfl, fun _ ↦ rfl⟩
+  | zero => exact ⟨fun _ _ _ ↦ rfl, fun _ ↦ rfl⟩
   | succ t ih =>
-      by_cases htActive : t < N - (c.val + 1)
-      · let s : Fin N := ⟨N - (t + 1), by lia⟩
-        let B := whitneyClearColumnAux A c t
-        let L := whitneyClearColumnLowerAux A c t
-        rw [whitneyClearColumnLowerAux, dite_eq_left htActive]
-        by_cases hzero : B s.succ c = 0
-        · rw [ite_eq_left hzero]
-          exact ih
-        · rw [ite_eq_right hzero]
-          have hcs : c.val < s.castSucc.val := by dsimp [s]; lia
-          constructor
-          · intro i j hjc
-            have hne : j ≠ s.castSucc := by rintro rfl; lia
-            rw [Matrix.mul_transvection_apply_of_ne
-              (i := s.succ) (j := s.castSucc) i j hne]
-            exact ih.1 i j hjc
-          · intro j
-            by_cases hj : j = s.castSucc
-            · subst j
-              rw [Matrix.mul_transvection_apply_same
-                (i := s.succ) (j := s.castSucc)]
-              rw [ih.2 s.castSucc, ih.2 s.succ]
-              have hzeroCast : (0 : Fin (N + 1)) ≠ s.castSucc :=
-                ne_of_lt (lt_of_le_of_lt (Fin.zero_le c) (Fin.lt_def.2 hcs))
-              have hzeroSucc : (0 : Fin (N + 1)) ≠ s.succ :=
-                ne_of_lt (Fin.succ_pos s)
-              simp [hzeroCast, hzeroSucc]
-            · rw [Matrix.mul_transvection_apply_of_ne
-                (i := s.succ) (j := s.castSucc) 0 j hj]
-              exact ih.2 j
-      · rw [whitneyClearColumnLowerAux, dite_eq_right htActive]
-        exact ih
+    rw [whitneyClearColumnLowerAux]
+    dsimp only
+    split_ifs with htActive hzero
+    · exact ih
+    · set s : Fin N := ⟨N - (t + 1), by lia⟩
+      have hcs : c.val < s.castSucc.val := by dsimp [s]; lia
+      refine ⟨fun i j hjc ↦ ?_, fun j ↦ ?_⟩
+      · rw [Matrix.mul_transvection_apply_of_ne (i := s.succ) (j := s.castSucc) i j
+          (by rintro rfl; lia)]
+        exact ih.1 i j hjc
+      · by_cases hj : j = s.castSucc
+        · subst hj
+          rw [Matrix.mul_transvection_apply_same, ih.2, ih.2,
+            Matrix.one_apply_ne (Fin.succ_pos _).ne, mul_zero, add_zero]
+        · rw [Matrix.mul_transvection_apply_of_ne (i := s.succ) (j := s.castSucc) 0 j hj]
+          exact ih.2 j
+    · exact ih
 
 private theorem whitneyClearColumnAux_preserves_upperZeros {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (c : Fin (N + 1))
@@ -283,39 +267,29 @@ private theorem whitneyClearColumn_spec {N : ℕ}
         ((∀ i j, i.val + 1 < j.val → A i j = 0) →
           ∀ i j, i.val + 1 < j.val → C i j = 0) ∧
         ∀ r k, k.val ≤ c.val → k.val + 1 < r.val → C r k = 0 := by
-  intro C
-  obtain ⟨hB, hBdet, hBprefix, hBtail⟩ :=
-    whitneyClearColumnAux_spec A hA hdet c hprefix (N - (c.val + 1)) le_rfl
-  obtain ⟨hL, hfactor⟩ :=
-    whitneyClearColumnLowerAux_spec A hA hdet c hprefix (N - (c.val + 1)) le_rfl
+  obtain ⟨hB, -, hBprefix, hBtail⟩ := whitneyClearColumnAux_spec A hA hdet c hprefix _ le_rfl
+  obtain ⟨hL, hfactor⟩ := whitneyClearColumnLowerAux_spec A hA hdet c hprefix _ le_rfl
   obtain ⟨hLcols, hLrowZero⟩ := whitneyClearColumnLowerAux_prefix_block A c (N - (c.val + 1))
+  dsimp only
   set L := whitneyClearColumnLowerAux A c (N - (c.val + 1))
   set B := whitneyClearColumnAux A c (N - (c.val + 1))
-  refine ⟨(hB.toRect.mul hL.toRect).toSquare, ?_, (Matrix.charpoly_mul_comm B L).trans
-    (congrArg Matrix.charpoly hfactor.symm), ?_, fun hupper i j hij ↦ ?_,
-    fun r k hkc hkr ↦ ?_⟩
-  · rw [hfactor, Matrix.det_mul, mul_comm] at hdet
-    exact (Matrix.det_mul B L).trans_ne hdet
-  · change ((B * L).submatrix Fin.succ Fin.succ).charpoly = _
-    rw [hfactor, trailing_submatrix_mul_of_first_product_zero B L
+  have key : ∀ i j, (∀ x, B i x = 0 ∨ L x j = 0) → (B * L) i j = 0 := fun i j h =>
+    Matrix.mul_apply.trans (Finset.sum_eq_zero fun x _ ↦ by rcases h x with h | h <;> simp [h])
+  refine ⟨(hB.toRect.mul hL.toRect).toSquare,
+    fun h ↦ hdet (by rw [hfactor, Matrix.det_mul, mul_comm, ← Matrix.det_mul]; exact h),
+    (Matrix.charpoly_mul_comm B L).trans (congrArg Matrix.charpoly hfactor.symm), ?_,
+    fun hupper i j hij ↦ key i j fun x ↦ ?_, fun r k hkc hkr ↦ key r k fun x ↦ ?_⟩
+  · rw [hfactor, trailing_submatrix_mul_of_first_product_zero B L
         (fun _ j ↦ by rw [hLrowZero, Matrix.one_apply_ne (Fin.succ_ne_zero j).symm, mul_zero]),
       trailing_submatrix_mul_of_first_product_zero L B
         (fun i _ ↦ by simp [hLcols i.succ 0 (Nat.zero_le _)]), Matrix.charpoly_mul_comm]
-  · change (B * L) i j = 0
-    refine (Matrix.mul_apply).trans (Finset.sum_eq_zero fun x _ ↦ ?_)
-    by_cases hix : i.val + 1 < x.val
-    · exact mul_eq_zero_of_left (whitneyClearColumnAux_preserves_upperZeros A c hupper _ i x hix) _
-    · exact mul_eq_zero_of_right _
-        (whitneyClearColumnLowerAux_lowerTriangular A c _ x j (Fin.lt_def.2 (by lia)))
-  · change (B * L) r k = 0
-    refine (Matrix.mul_apply).trans (Finset.sum_eq_zero fun x _ ↦ ?_)
-    rcases eq_or_ne x k with rfl | hxk
-    · refine mul_eq_zero_of_left ?_ _
-      rcases hkc.eq_or_lt with hkcEq | hkcLt
-      · obtain rfl : x = c := Fin.ext hkcEq
-        exact hBtail r (by have := r.isLt; lia)
-      · exact hBprefix r x hkcLt hkr
-    · rw [hLcols x k hkc, Matrix.one_apply_ne hxk, mul_zero]
+  · exact (em (i.val + 1 < x.val)).imp
+      (whitneyClearColumnAux_preserves_upperZeros A c hupper _ i x) fun hix ↦
+      whitneyClearColumnLowerAux_lowerTriangular A c _ x j (Fin.lt_def.2 (by lia))
+  · rcases eq_or_ne x k with rfl | hxk
+    · exact .inl (hkc.eq_or_lt.elim (fun h ↦ (Fin.ext h : x = c) ▸
+        hBtail r (by have := r.isLt; lia)) (hBprefix r x · hkr))
+    · exact .inr (by rw [hLcols x k hkc, Matrix.one_apply_ne hxk])
 
 /-- One recursive Whitney cycle extends an upper-Hessenberg prefix by one
 column while preserving TN, nonsingularity, and the full and trailing

@@ -210,44 +210,19 @@ theorem uniqueness_of_positive_eigenvector_gen
     (hv_pos : ∀ i, 0 < v i) (hw_pos : ∀ i, 0 < w i)
     (hv_eig : A *ᵥ v = r • v) (hw_eig : A *ᵥ w = r • w) :
     ∃ c : ℝ, 0 < c ∧ v = c • w := by
-  -- 1.  c := infᵢ (vᵢ / wᵢ)
-  let c : ℝ := Finset.univ.inf' Finset.univ_nonempty (fun i : n => v i / w i)
-  have hc_pos : 0 < c := by
-    apply (Finset.lt_inf'_iff Finset.univ_nonempty).mpr
-    exact fun i _ => div_pos (hv_pos i) (hw_pos i)
-  -- 2.  z := v − c•w  (still an eigenvector)
-  let z : n → ℝ := v - c • w
-  have hz_eig : A *ᵥ z = r • z := by
-    dsimp [z]
-    exact mulVec_sub_smul_eq_smul_sub_of_mulVec_smul hv_eig hw_eig
-  -- 3.  z ≥ 0
-  have hz_nonneg : ∀ i, 0 ≤ z i := fun i => by
-    simp only [z, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_nonneg]
-    exact (le_div_iff₀ (hw_pos i)).mp (Finset.inf'_le _ (Finset.mem_univ i))
-  -- 4.  analyse `z`
-  by_cases hz_zero : z = 0
-  · -- 4a. (`z = 0`)  ⇒  `v = c • w`
-    refine ⟨c, hc_pos, ?_⟩
-    have h_v_eq : v = c • w := by
-      have : v - c • w = 0 := by simpa [z] using hz_zero
-      exact (sub_eq_zero.1 this)
-    exact h_v_eq
-  · -- 4b. (`z ≠ 0`)  ⇒  contradiction
-    have hz_pos : ∀ i, 0 < z i :=
-      eigenvector_no_zero_entries_of_irreducible
-        hA_irred hr_pos hz_eig hz_nonneg hz_zero
-    -- the infimum is attained
-    obtain ⟨i₀, _, h_inf_eq⟩ :=
-      Finset.exists_mem_eq_inf' Finset.univ_nonempty
-        (fun i : n => v i / w i)
-    -- at the attaining index we must have `z i₀ = 0`, contradiction
-    have hzi₀_zero : z i₀ = 0 := by
-      have hv_eq : v i₀ = c * w i₀ :=
-        (mul_inv_eq_iff_eq_mul₀ (ne_of_gt (hw_pos i₀))).mp h_inf_eq.symm
-      simp only [Pi.sub_apply, hv_eq, Pi.smul_apply, smul_eq_mul, sub_self, z]
-    have hlt := hz_pos i₀
-    rw [hzi₀_zero] at hlt
-    exact False.elim (lt_irrefl (0 : ℝ) hlt)
+  obtain ⟨i₀, -, hi₀⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
+    (fun i : n => v i / w i)
+  set c : ℝ := Finset.univ.inf' Finset.univ_nonempty (fun i : n => v i / w i)
+  have hle : ∀ i, c * w i ≤ v i := fun i =>
+    (le_div_iff₀ (hw_pos i)).mp (Finset.inf'_le _ (Finset.mem_univ i))
+  refine ⟨c, (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ =>
+    div_pos (hv_pos i) (hw_pos i), ?_⟩
+  by_contra hne
+  have hz := eigenvector_no_zero_entries_of_irreducible hA_irred hr_pos
+    (mulVec_sub_smul_eq_smul_sub_of_mulVec_smul hv_eig hw_eig)
+    (fun i => sub_nonneg.2 (hle i)) (sub_ne_zero.2 hne) i₀
+  have hv_eq : v i₀ = c * w i₀ := (mul_inv_eq_iff_eq_mul₀ (hw_pos i₀).ne').mp hi₀.symm
+  simp [hv_eq] at hz
 
 
 omit [DecidableEq n] in

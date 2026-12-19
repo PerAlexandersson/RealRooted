@@ -90,46 +90,30 @@ private theorem touchardFactorStep_preservesPF {r : ℝ} (hr : 0 ≤ r)
     IsPFPolynomial ((X + C r) * f + X * f.derivative) := by
   by_cases hf0 : f = 0
   · simpa [hf0] using IsPFPolynomial.zero
-  have hfrr := hf.ne_zero_and_splits hf0
   by_cases hdeg0 : f.natDegree = 0
   · have hfC : f = C (f.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hdeg0
     rw [hfC] at hf ⊢
     simpa using (isPFPolynomial_X_add_C hr).mul hf
-  have hdegpos : 1 ≤ f.natDegree := by lia
   have hf_pos : HasPosLeadingCoeff f := hf.hasNonnegCoeffs.pos_leadingCoeff hf0
-  have hder_ne : f.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr hdeg0
-  have hder_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative (by lia)
-  have hder : Interlaces f.derivative f :=
-    interlaces_derivative_of_pos_natDegree hf0 hfrr.2 hf_pos hdegpos
-  have hfirst_pos : HasPosLeadingCoeff ((X + C r) * f) :=
-    (hasPosLeadingCoeff_X_add_C r).mul hf_pos
-  have hfirst_deg : ((X + C r) * f).natDegree = f.natDegree + 1 := by
-    rw [Polynomial.natDegree_mul (Polynomial.X_add_C_ne_zero r) hf0,
-      Polynomial.natDegree_X_add_C]
-    simp [add_comm]
-  have hsecond_deg : (X * f.derivative).natDegree = f.natDegree := by
-    rw [Polynomial.natDegree_mul X_ne_zero hder_ne, Polynomial.natDegree_X,
-      f.natDegree_derivative]
+  have hd1 : ((X + C r) * f).natDegree = f.natDegree + 1 := by
+    rw [Polynomial.natDegree_mul (Polynomial.X_add_C_ne_zero r) hf0, Polynomial.natDegree_X_add_C]
     lia
-  have hsum_pos : HasPosLeadingCoeff ((X + C r) * f + X * f.derivative) :=
-    hasPosLeadingCoeff_add_of_natDegree_lt_left (by lia) hfirst_pos
-  have hsum_deg : ((X + C r) * f + X * f.derivative).natDegree =
-      f.natDegree + 1 := by
-    rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt]
-    · exact hfirst_deg
-    · lia
-  have hstrictInterl : StrictInterl f ((X + C r) * f + X * f.derivative) := by
-    apply strictInterl_of_interlaces_evalCoeff_nonpos hder hder_pos hsum_pos
-    · rw [hsum_deg]
-      lia
-    · rw [hsum_deg]
-    · intro s hs
-      simpa using hf.roots_nonpos s ((mem_roots hf0).mpr hs)
+  have hd2 : (X * f.derivative).natDegree = f.natDegree := by
+    rw [Polynomial.natDegree_mul X_ne_zero (Polynomial.derivative_ne_zero.mpr hdeg0),
+      Polynomial.natDegree_X, f.natDegree_derivative]
+    lia
+  have hsum_deg : ((X + C r) * f + X * f.derivative).natDegree = f.natDegree + 1 := by
+    rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt (by lia), hd1]
   exact IsPFPolynomial.of_realRooted_nonneg
     (((isPFPolynomial_X_add_C hr).mul hf).hasNonnegCoeffs.add
       hf.derivative.X_mul.hasNonnegCoeffs)
-    hstrictInterl.2.1.2
+    (strictInterl_of_interlaces_evalCoeff_nonpos
+      (interlaces_derivative_of_pos_natDegree hf0 (hf.ne_zero_and_splits hf0).2 hf_pos (by lia))
+      (hf_pos.derivative (by lia))
+      (hasPosLeadingCoeff_add_of_natDegree_lt_left (by lia)
+        ((hasPosLeadingCoeff_X_add_C r).mul hf_pos))
+      (by lia) (by lia) fun s hs => by
+        simpa using hf.roots_nonpos s ((mem_roots hf0).mpr hs)).2.1.2
 
 private theorem basisTransform_touchard_preservesPF_aux :
     ∀ n (p : ℝ[X]), p.natDegree = n → p ≠ 0 → IsPFPolynomial p →
