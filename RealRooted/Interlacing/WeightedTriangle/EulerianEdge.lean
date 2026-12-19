@@ -297,47 +297,33 @@ private theorem level_zero (H : EulerianEdge a b u c w) :
   have ha1 := H.a_pos 1
   have ha2 := H.a_pos 2
   have hu2 := H.u_pos 2
-  have hneg : -(u 2 * a 1 / (c 2 * w 2 1 * u 1)) < 0 := by
-    have : 0 < u 2 * a 1 / (c 2 * w 2 1 * u 1) := by positivity
-    linarith
   refine ⟨⟨fun k _ i j hij hj => by lia, ?_, fun k hk0 hk => ?_, fun i hi => by lia,
     fun k _ hk => by lia⟩, fun i j hij hj => ?_, fun k hk i hi => ?_, fun i hi => ?_, ?_,
     fun i hi => ?_, fun i hi => by lia⟩
   · simp only [↓reduceIte]
-    have : 0 < a 2 * a 1 / (w 2 1 * u 1) := by positivity
-    linarith
+    exact neg_neg_of_pos (by positivity)
   · obtain rfl : k = 1 := by lia
     simp
   · obtain ⟨rfl, rfl⟩ : i = 0 ∧ j = 1 := by lia
-    simpa using hneg
+    simpa using (by positivity : 0 < u 2 * a 1 / (c 2 * w 2 1 * u 1))
   · obtain rfl : i = 0 := by lia
-    rcases Nat.eq_zero_or_pos k with rfl | hk'
+    interval_cases k
     · simp only [↓reduceIte]
       rw [IsRoot.def, H.eval_three_zero]
       field_simp
       ring
-    · obtain rfl : k = 1 := by lia
-      simp only [one_ne_zero, ↓reduceIte]
-      rw [IsRoot.def, H.eval_three_one, zero_mul]
-  · rcases Nat.lt_or_ge i 1 with hi' | hi'
-    · obtain rfl : i = 0 := by lia
-      simp only [show (0 + 2 : ℕ) ≠ 0 by lia, show (0 + 2 : ℕ) ≠ 1 by lia, ↓reduceIte]
-      rw [IsRoot.def, show 0 + 3 = 3 from rfl, show 0 + 2 = 2 from rfl, H.eval_three_two]
+    · simp [IsRoot.def, H.eval_three_one]
+  · interval_cases i
+    · simp only [↓reduceIte, show (0 + 2 : ℕ) ≠ 0 by lia, show (0 + 2 : ℕ) ≠ 1 by lia]
+      rw [IsRoot.def, H.eval_three_two]
       field_simp
       ring
-    · obtain rfl : i = 1 := by lia
-      simp only [show (0 + 2 : ℕ) ≠ 0 by lia, show (0 + 2 : ℕ) ≠ 1 by lia, one_ne_zero,
-        ↓reduceIte]
-      rw [IsRoot.def, show 0 + 3 = 3 from rfl, show 0 + 2 = 2 from rfl, H.eval_three_two,
-        zero_mul]
+    · simp [IsRoot.def, H.eval_three_two]
   · simp
   · obtain rfl : i = 0 := by lia
     simp only [show (0 + 2 : ℕ) ≠ 0 by lia, show (0 + 2 : ℕ) ≠ 1 by lia, ↓reduceIte]
     rw [neg_le_neg_iff, div_le_div_iff₀ (by positivity) (by positivity)]
-    have hca := H.c_mul_a_le 2
-    have : 0 ≤ (u 2 - c 2 * a 2) * (a 1 * w 2 1 * u 1) :=
-      mul_nonneg (by linarith) (by positivity)
-    nlinarith
+    nlinarith [mul_nonneg (sub_nonneg.2 (H.c_mul_a_le 2)) (by positivity : 0 ≤ a 1 * w 2 1 * u 1)]
 
 namespace Level
 

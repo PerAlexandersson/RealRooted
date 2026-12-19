@@ -168,52 +168,29 @@ when the value is nonreal, or its real level is outside the real-rooted level in
 theorem exists_nonreal_preimage_iff {φ : ℝ[X]} (hd : φ.natDegree ≠ 0) (y : ℂ) :
     (∃ z : ℂ, z.im ≠ 0 ∧ (φ.map Complex.ofRealHom).eval z = y) ↔
       y.im ≠ 0 ∨ (y.im = 0 ∧ y.re ∉ realRootedLevels φ) := by
-  have hne (r : ℝ) : φ - C r ≠ 0 := by
-    exact fun h => hd (by simpa only [natDegree_sub_C, natDegree_zero] using congrArg natDegree h)
+  have hne (r : ℝ) : φ - C r ≠ 0 :=
+    ne_zero_of_natDegree_gt (n := 0) (by rw [natDegree_sub_C]; lia)
   have he (z : ℂ) (hy : y.im = 0) :
       ((φ - C y.re).map Complex.ofRealHom).eval z = 0 ↔
         (φ.map Complex.ofRealHom).eval z = y := by
     have hyr : (y.re : ℂ) = y := Complex.ext (by simp) (by simp [hy])
     simp only [Polynomial.map_sub, map_C, eval_sub, eval_C,
       Complex.ofRealHom_eq_coe, hyr, sub_eq_zero]
-  constructor
-  · rintro ⟨z, hz, hzy⟩
-    by_cases hy : y.im = 0
-    · right
-      refine ⟨hy, fun hs => ?_⟩
-      obtain ⟨r, hr⟩ := hs.mem_range_of_isRoot (hne y.re) ((he z hy).mpr hzy)
+  by_cases hy : y.im = 0
+  · refine ⟨fun ⟨z, hz, hzy⟩ => Or.inr ⟨hy, fun hs => ?_⟩, fun h => ?_⟩
+    · obtain ⟨r, hr⟩ := hs.mem_range_of_isRoot (hne y.re) ((he z hy).mpr hzy)
       exact hz (hr ▸ Complex.ofReal_im r)
-    · exact Or.inl hy
-  · intro hy
-    by_cases hy0 : y.im = 0
-    · have hnot : ¬(φ - C y.re).Splits := by
-        rcases hy with h | h
-        · exact (h hy0).elim
-        · exact h.2
-      have hex : ∃ z : ℂ, ((φ - C y.re).map Complex.ofRealHom).eval z = 0 ∧ z.im ≠ 0 := by
-        by_contra h
-        apply hnot
-        apply splits_of_all_roots_real
-        intro z hz
-        by_contra hzim
-        exact h ⟨z, hz, hzim⟩
-      obtain ⟨z, hz, hzim⟩ := hex
-      exact ⟨z, hzim, (he z hy0).mp hz⟩
-    · have hd' : ((φ.map Complex.ofRealHom) - C y).degree ≠ 0 := by
-        intro h
-        apply hd
-        have hn : ((φ.map Complex.ofRealHom) - C y).natDegree = 0 :=
-          natDegree_eq_of_degree_eq_some h
-        simpa only [natDegree_sub_C, natDegree_map] using hn
-      obtain ⟨z, hz⟩ := IsAlgClosed.exists_root ((φ.map Complex.ofRealHom) - C y) hd'
-      have hzy : (φ.map Complex.ofRealHom).eval z = y := by
-        simpa only [IsRoot.def, eval_sub, eval_C, sub_eq_zero] using hz
-      refine ⟨z, ?_, hzy⟩
-      intro hz0
-      have hzr : (z.re : ℂ) = z := Complex.ext (by simp) (by simp [hz0])
-      have hv : (φ.map Complex.ofRealHom).eval z = ((φ.eval z.re : ℝ) : ℂ) := by
-        rw [← hzr]
-        exact eval_map_apply (f := Complex.ofRealHom) (p := φ) z.re
-      exact hy0 (by rw [← hzy, hv, Complex.ofReal_im])
+    · by_contra hcon
+      exact (h.resolve_left (not_not.mpr hy)).2 (splits_of_all_roots_real fun z hz =>
+        by_contra fun hzim => hcon ⟨z, hzim, (he z hy).mp hz⟩)
+  · refine ⟨fun _ => Or.inl hy, fun _ => ?_⟩
+    obtain ⟨z, hz⟩ := IsAlgClosed.exists_root ((φ.map Complex.ofRealHom) - C y)
+      (degree_ne_of_natDegree_ne (by rw [natDegree_sub_C, natDegree_map]; exact hd))
+    have hzy : (φ.map Complex.ofRealHom).eval z = y := by
+      simpa only [IsRoot.def, eval_sub, eval_C, sub_eq_zero] using hz
+    refine ⟨z, fun hz0 => hy ?_, hzy⟩
+    have hzr : (z.re : ℂ) = z := Complex.ext (by simp) (by simp [hz0])
+    rw [← hzy, ← hzr, ← Complex.ofRealHom_eq_coe, eval_map_apply]
+    exact Complex.ofReal_im _
 
 end Polynomial

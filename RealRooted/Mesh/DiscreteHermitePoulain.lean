@@ -159,7 +159,7 @@ private lemma cofPoly_roots_loc (Q : ℝ[X]) (hT : PreservesMeshOne Q)
   rw [abs_of_nonneg (by linarith)] at this
   linarith
 
-private lemma normSq_aeval_le (g : ℝ[X]) (hg : g.roots.card = g.natDegree) (k : ℕ)
+private theorem normSq_aeval_le (g : ℝ[X]) (hg : g.roots.card = g.natDegree) (k : ℕ)
     (hk : g.natDegree ≤ k) (z w : ℂ) (M : ℝ) (hM : 1 ≤ M)
     (h : ∀ r ∈ g.roots, (z.re - r) ^ 2 + z.im ^ 2 ≤ M * ((w.re - r) ^ 2 + w.im ^ 2)) :
     Complex.normSq (aeval z g) ≤ M ^ k * Complex.normSq (aeval w g) := by
@@ -173,42 +173,17 @@ private lemma normSq_aeval_le (g : ℝ[X]) (hg : g.roots.card = g.natDegree) (k 
     apply Multiset.map_congr rfl
     intro r _
     simp [Complex.normSq_apply]; ring
-  rw [hev z, hev w]
   have hM0 : 0 ≤ M := by linarith
-  have key : ∀ s : Multiset ℝ, (∀ r ∈ s, (z.re - r) ^ 2 + z.im ^ 2 ≤
-      M * ((w.re - r) ^ 2 + w.im ^ 2)) →
-      (s.map fun r => (z.re - r) ^ 2 + z.im ^ 2).prod ≤
-        M ^ Multiset.card s * (s.map fun r => (w.re - r) ^ 2 + w.im ^ 2).prod := by
-    intro s
-    induction s using Multiset.induction_on with
-    | empty => simp
-    | cons a s ih =>
-      intro hs
-      simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, pow_succ]
-      have h1 := hs a (Multiset.mem_cons_self _ _)
-      have h2 := ih fun r hr => hs r (Multiset.mem_cons_of_mem hr)
-      have h3 : 0 ≤ (s.map fun r => (z.re - r) ^ 2 + z.im ^ 2).prod :=
-        Multiset.prod_nonneg fun x hx => by
-          obtain ⟨r, _, rfl⟩ := Multiset.mem_map.1 hx; positivity
-      have h4 : 0 ≤ (z.re - a) ^ 2 + z.im ^ 2 := by positivity
-      calc ((z.re - a) ^ 2 + z.im ^ 2) * (s.map fun r => (z.re - r) ^ 2 + z.im ^ 2).prod
-          ≤ (M * ((w.re - a) ^ 2 + w.im ^ 2)) *
-              (M ^ Multiset.card s * (s.map fun r => (w.re - r) ^ 2 + w.im ^ 2).prod) :=
-            mul_le_mul h1 h2 h3 (by linarith)
-        _ = _ := by ring_nf
-  have hk' := key g.roots h
+  have key := Multiset.prod_map_le_prod_map₀ (s := g.roots) _ _
+    (fun r _ => by positivity) h
+  rw [Multiset.prod_map_mul, Multiset.map_const', Multiset.prod_replicate, hg] at key
+  rw [hev z, hev w]
   have hP : 0 ≤ (g.roots.map fun r => (w.re - r) ^ 2 + w.im ^ 2).prod :=
     Multiset.prod_nonneg fun x hx => by
       obtain ⟨r, _, rfl⟩ := Multiset.mem_map.1 hx; positivity
-  have hpow : M ^ Multiset.card g.roots ≤ M ^ k := by rw [hg]; exact pow_le_pow_right₀ hM hk
-  have hL : 0 ≤ Complex.normSq (g.leadingCoeff : ℂ) := Complex.normSq_nonneg _
-  calc Complex.normSq (g.leadingCoeff : ℂ) *
-        (g.roots.map fun r => (z.re - r) ^ 2 + z.im ^ 2).prod
-      ≤ Complex.normSq (g.leadingCoeff : ℂ) *
-        (M ^ k * (g.roots.map fun r => (w.re - r) ^ 2 + w.im ^ 2).prod) := by
-        apply mul_le_mul_of_nonneg_left _ hL
-        exact hk'.trans (mul_le_mul_of_nonneg_right hpow hP)
-    _ = _ := by ring
+  have hpow : M ^ g.natDegree ≤ M ^ k := pow_le_pow_right₀ hM hk
+  nlinarith [Complex.normSq_nonneg (g.leadingCoeff : ℂ), mul_nonneg hP (sub_nonneg.2 hpow),
+    mul_nonneg (Complex.normSq_nonneg (g.leadingCoeff : ℂ)) (mul_nonneg hP (sub_nonneg.2 hpow))]
 
 private lemma aeval_cofPoly (Q : ℝ[X]) (i : ℕ) (hi : 0 < i) (z : ℂ) :
     aeval ((i : ℂ) * z) (cofPoly Q i) =

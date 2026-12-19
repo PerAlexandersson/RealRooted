@@ -210,7 +210,7 @@ private theorem surjOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hl
     exact insertNth_removeIdx_of_apply_eq _ hsucc
 
 /-- Boundary injectivity follows from the lower-dimensional inverse. -/
-private lemma injOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
+private theorem injOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (hbij_sub : ∀ (i : Fin (n + 1)),
       Set.BijOn (tildeG (lam ∘ i.succAbove)) (domainG n) (polytopeG (lam ∘ i.succAbove)))
     : InjOn (tildeG lam) (frontier (domainG (n + 1))) := by
@@ -218,48 +218,29 @@ private lemma injOn_frontier_tildeG {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam 
   rw [frontier_domainG, Set.mem_prod, frontier_stdOrthant] at hpc hpc'
   obtain ⟨⟨hp_orth, i, hpi0⟩, _⟩ := hpc
   obtain ⟨⟨hp'_orth, _⟩, _⟩ := hpc'
-  have hex_j : ∃ j : Fin (n + 2), tildeG lam (pc.1, pc.2) j = lam i :=
-    (tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mpr hpi0
-  obtain ⟨j, hj⟩ := hex_j
+  obtain ⟨j, hj⟩ := (tildeG_eq_lambda_iff hlam pc.1 pc.2 i).mpr hpi0
   have hpi'0 : pc'.1 i = 0 :=
     (tildeG_eq_lambda_iff hlam pc'.1 pc'.2 i).mp
       ⟨j, (congrFun (congrArg WithLp.ofLp heq) j).symm.trans hj⟩
-  let q : EuclideanSpace ℝ (Fin n) := removeIdx i pc.1
-  let q' : EuclideanSpace ℝ (Fin n) := removeIdx i pc'.1
-  have hq_eq : insertZero i q = pc.1 := insertZero_removeIdx_of_apply_eq_zero i hpi0
-  have hq'_eq : insertZero i q' = pc'.1 := insertZero_removeIdx_of_apply_eq_zero i hpi'0
-  have hqD : (q, pc.2) ∈ domainG n := by
-    rw [mem_domainG_iff]
-    exact fun r => hp_orth (i.succAbove r)
-  have hq'D : (q', pc'.2) ∈ domainG n := by
-    rw [mem_domainG_iff]
-    exact fun r => hp'_orth (i.succAbove r)
-  have hbranch : ∀ (r : EuclideanSpace ℝ (Fin n)) (d : ℝ),
-      ∃ k : Fin (n + 2), (k = Fin.castSucc i ∨ k = i.succ) ∧
-        (tildeG lam (insertZero i r, d)).ofLp =
-          k.insertNth (α := fun _ ↦ ℝ) (lam i)
-            (tildeG (lam ∘ i.succAbove) (r, d)).ofLp := by
-    intro r d
+  have hbranch (r : EuclideanSpace ℝ (Fin n)) (d : ℝ) : ∃ k : Fin (n + 2),
+      (k = Fin.castSucc i ∨ k = i.succ) ∧ (tildeG lam (insertZero i r, d)).ofLp =
+        k.insertNth (α := fun _ ↦ ℝ) (lam i) (tildeG (lam ∘ i.succAbove) (r, d)).ofLp := by
     rcases le_total (tildeG (lam ∘ i.succAbove) (r, d) i) (lam i) with hle | hge
-    · refine ⟨i.succ, Or.inr rfl, ?_⟩
-      rw [tildeG_insertZero_of_le hlam i r d hle]
-    · refine ⟨Fin.castSucc i, Or.inl rfl, ?_⟩
-      rw [tildeG_insertZero_of_ge hlam i r d hge]
-  obtain ⟨k, hk, hrepr⟩ := hbranch q pc.2
-  obtain ⟨k', hk', hrepr'⟩ := hbranch q' pc'.2
-  have hins_eq : k.insertNth (α := fun _ ↦ ℝ) (lam i)
-      (tildeG (lam ∘ i.succAbove) (q, pc.2)).ofLp =
-      k'.insertNth (α := fun _ ↦ ℝ) (lam i)
-        (tildeG (lam ∘ i.succAbove) (q', pc'.2)).ofLp := by
-    rw [← hrepr, ← hrepr', hq_eq, hq'_eq]
-    exact congrArg WithLp.ofLp heq
-  have htilde_hat_eq : tildeG (lam ∘ i.succAbove) (q, pc.2) =
-      tildeG (lam ∘ i.succAbove) (q', pc'.2) :=
-    WithLp.ofLp_injective 2 (eq_of_insertNth_pair_eq i (lam i) hk hk' hins_eq)
-  have hpair_eq : (q, pc.2) = (q', pc'.2) :=
-    (hbij_sub i).2.1 hqD hq'D htilde_hat_eq
-  rcases Prod.mk.inj hpair_eq with ⟨hq_same, hc_same⟩
-  exact Prod.ext (by rw [← hq_eq, ← hq'_eq, hq_same]) hc_same
+    · exact ⟨i.succ, Or.inr rfl, by rw [tildeG_insertZero_of_le hlam i r d hle]⟩
+    · exact ⟨Fin.castSucc i, Or.inl rfl, by rw [tildeG_insertZero_of_ge hlam i r d hge]⟩
+  have hq_eq := insertZero_removeIdx_of_apply_eq_zero i hpi0
+  have hq'_eq := insertZero_removeIdx_of_apply_eq_zero i hpi'0
+  obtain ⟨k, hk, hrepr⟩ := hbranch (removeIdx i pc.1) pc.2
+  obtain ⟨k', hk', hrepr'⟩ := hbranch (removeIdx i pc'.1) pc'.2
+  rw [hq_eq] at hrepr
+  rw [hq'_eq] at hrepr'
+  have hpair := (hbij_sub i).2.1 ((mem_domainG_iff n (removeIdx i pc.1, pc.2)).mpr
+    fun r => hp_orth (i.succAbove r)) ((mem_domainG_iff n (removeIdx i pc'.1, pc'.2)).mpr
+    fun r => hp'_orth (i.succAbove r)) (WithLp.ofLp_injective 2
+    (eq_of_insertNth_pair_eq i (lam i) hk hk' (by
+      rw [← hrepr, ← hrepr']; exact congrArg WithLp.ofLp heq)))
+  rcases Prod.mk.inj hpair with ⟨h1, h2⟩
+  exact Prod.ext (by rw [← hq_eq, ← hq'_eq, h1]) h2
 
 private lemma tildeG_frontier_homeomorph {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (hbij_sub : ∀ (i : Fin (n + 1)),

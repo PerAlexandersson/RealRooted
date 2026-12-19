@@ -82,50 +82,18 @@ theorem matPolyAction_matPolyMul (n : ℕ) (H G : List (List ℝ[X])) (fs : List
     matPolyAction (matPolyMul n H G) fs =
       matPolyAction H (matPolyAction G fs) := by
   classical
-  subst n
-  simp only [matPolyAction, matPolyMul, List.map_map]
-  apply List.map_congr_left
-  intro a ha
-  have ha_eq : List.ofFn (fun i : Fin G.length =>
-      a[↑i]'(by simp [hH_rect a ha])) = a := by
-    simpa [hH_rect a ha] using (List.ofFn_getElem (xs := a))
-  have hfs_eq : List.ofFn fs.get = fs := List.ofFn_get fs
-  have hmap_eq : List.ofFn (fun i : Fin G.length =>
-      (G.map (fun row : List ℝ[X] => (row.zipWith (· * ·) fs).sum)).get
-        ⟨i, by simp⟩) =
-      G.map (fun row : List ℝ[X] => (row.zipWith (· * ·) fs).sum) := by
-    convert List.ofFn_getElem
-      (xs := G.map (fun row : List ℝ[X] => (row.zipWith (· * ·) fs).sum)) using 1
-    simp
-  rw [← ha_eq, ← hmap_eq, ← hfs_eq]
-  have houter (q : Fin fs.length → ℝ[X]) :
-      ((List.ofFn q).zipWith (· * ·) (List.ofFn fs.get)).sum =
-        ∑ j : Fin fs.length, q j * fs.get j := by
-    rw [zipWith_ofFn_ofFn, List.sum_ofFn]
-  let q : Fin fs.length → ℝ[X] := fun j => ∑ x : Fin G.length,
-    (List.ofFn (fun i : Fin G.length =>
-      a[↑i]'(by simp [hH_rect a ha]))).getD x 0 * (G.get x).getD j 0
-  have hmap_get (r : Fin G.length) :
-      (G.map (fun row : List ℝ[X] =>
-        (row.zipWith (· * ·) (List.ofFn fs.get)).sum)).get ⟨r, by simp⟩ =
-          ((G.get r).zipWith (· * ·) (List.ofFn fs.get)).sum := by
-    simp
-  have hrow_action (r : Fin G.length) :
-      ((G.get r).zipWith (· * ·) (List.ofFn fs.get)).sum =
-        ∑ j : Fin fs.length, (G.get r).getD j 0 * fs.get j := by
-    simpa using sum_zipWith_ofFn_get (G.get r) fs.length
-      (hG_rect (G.get r) (List.get_mem _ _)) fs.get
-  calc
-    _ = ∑ j : Fin fs.length, q j * fs.get j := by
-      simpa [q, Function.comp_apply] using houter q
-    _ = _ := by
-      simp only [q]
-      simp_rw [hmap_get, hrow_action]
-      conv_rhs =>
-        rw [zipWith_ofFn_ofFn, List.sum_ofFn]
-      simp_rw [Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      simp [mul_assoc]
+  obtain ⟨f, rfl⟩ : ∃ f : Fin n → ℝ[X], fs = List.ofFn f :=
+    ⟨fun j => fs.get (j.cast hfs_len.symm), List.ext_getElem (by simp [hfs_len]) (by simp)⟩
+  have hmap : G.map (fun row : List ℝ[X] => (row.zipWith (· * ·) (List.ofFn f)).sum) =
+      List.ofFn fun r : Fin G.length => ∑ j : Fin n, (G.get r).getD j 0 * f j :=
+    List.ext_getElem (by simp) fun i hi _ => by
+      simpa using
+        sum_zipWith_ofFn_get (G[i]'(by simpa using hi)) n (hG_rect _ (List.getElem_mem _)) f
+  simp only [matPolyAction, matPolyMul, List.map_map, hmap, Function.comp_def]
+  refine List.map_congr_left fun a ha => ?_
+  rw [zipWith_ofFn_ofFn, List.sum_ofFn, sum_zipWith_ofFn_get a _ (hH_rect a ha)]
+  simp only [Finset.sum_mul, Finset.mul_sum, mul_assoc]
+  exact Finset.sum_comm
 
 /-- A composite of preserving matrices preserves the zero-aware interlacing cone. -/
 theorem PreservesInterlacingSeq0.matPolyMul (n : ℕ) (H G : List (List ℝ[X]))

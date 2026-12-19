@@ -195,45 +195,33 @@ theorem nearMean_step_centered {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : d < 1)
   let η : ℂ := (BetaMoments.tiltAverage n : ℂ)
   let w (m : ℕ) (s : ℝ) : ℂ := (BetaMoments.rayWeight m s : ℂ)
   have hw0 : IntegrableOn (w n) (Ioi 0) := (rayWeight_integrable hn).ofReal
-  have hw1 : IntegrableOn (w (n + 1)) (Ioi 0) :=
-    (rayWeight_integrable (Nat.succ_pos n)).ofReal
+  have hw1 : IntegrableOn (w (n + 1)) (Ioi 0) := (rayWeight_integrable n.succ_pos).ofReal
   have h0 := weightedNear_integrable hd hD hn
-  have h1 : IntegrableOn (weightedNear d (n + 1)) (Ioi 0) :=
-    weightedNear_integrable hd hD (by lia)
-  have hw := (hw0.const_mul η).sub hw1
-  have hg := (h0.const_mul η).sub h1
+  have h1 := weightedNear_integrable (n := n + 1) hd hD n.succ_pos
   have hz : (∫ s in Ioi (0 : ℝ), η * w n s - w (n + 1) s) = 0 := by
     rw [integral_sub (hw0.const_mul η) hw1, integral_const_mul]
     simp only [w, integral_complex_ofReal]
     rw [← BetaMoments.mass, ← BetaMoments.mass, BetaMoments.mass_succ hn, ofReal_mul]
     exact sub_self _
-  have heq (s : ℝ) :
-      ((BetaMoments.tiltAverage n * BetaMoments.rayWeight n s -
-        BetaMoments.rayWeight (n + 1) s : ℝ) : ℂ) * (nearAmplitude d s - a) =
-      (η * weightedNear d n s - weightedNear d (n + 1) s) -
-        a * (η * w n s - w (n + 1) s) := by
-    simp only [η, w, weightedNear, ofReal_sub, ofReal_mul]
-    ring
   have hInt : (∫ s in Ioi (0 : ℝ),
       ((BetaMoments.tiltAverage n * BetaMoments.rayWeight n s -
         BetaMoments.rayWeight (n + 1) s : ℝ) : ℂ) * (nearAmplitude d s - a)) =
       η * (∫ s in Ioi (0 : ℝ), weightedNear d n s) -
         ∫ s in Ioi (0 : ℝ), weightedNear d (n + 1) s := by
-    have hs := integral_sub hg (hw.const_mul a)
+    have hs := integral_sub ((h0.const_mul η).sub h1) ((hw0.const_mul η |>.sub hw1).const_mul a)
     simp only [Pi.sub_apply] at hs
-    rw [setIntegral_congr_fun measurableSet_Ioi (fun s _ => heq s),
+    rw [setIntegral_congr_fun measurableSet_Ioi (fun s _ => show _ = (η * weightedNear d n s -
+      weightedNear d (n + 1) s) - a * (η * w n s - w (n + 1) s) by
+        simp only [η, w, weightedNear, ofReal_sub, ofReal_mul]; ring),
       hs, integral_const_mul, hz, mul_zero, sub_zero,
       integral_sub (h0.const_mul η) h1, integral_const_mul]
-  have hη : η ≠ 0 := by
-    have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    exact ofReal_ne_zero.mpr (ne_of_gt (div_pos (by linarith) (by positivity)))
-  have hM : (BetaMoments.mass n : ℂ) ≠ 0 :=
-    ofReal_ne_zero.mpr (BetaMoments.mass_pos hn).ne'
+  have hη : η ≠ 0 :=
+    ofReal_ne_zero.mpr (div_pos (by linarith [Nat.one_le_cast (α := ℝ).2 hn]) (by positivity)).ne'
   rw [nearMean_eq_weighted, nearMean_eq_weighted, hInt, BetaMoments.mass_succ hn]
   simp only [ofReal_mul]
   change _ / (η * (BetaMoments.mass n : ℂ)) - _ / (BetaMoments.mass n : ℂ) =
     -_ / ((BetaMoments.mass n : ℂ) * η)
-  field_simp [hη, hM]
+  field_simp [hη, ofReal_ne_zero.mpr (BetaMoments.mass_pos hn).ne']
   ring
 
 /-- The near amplitude is integrable against the radial weight at each positive size. -/

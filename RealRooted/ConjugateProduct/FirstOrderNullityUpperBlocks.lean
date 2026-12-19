@@ -33,52 +33,36 @@ theorem finrank_ker_mul_sub_mul_eq_fromBlocks
     (A B C D : Matrix ι ι K) (hCD : C * D = D * C) (hD : IsUnit D) :
     Module.finrank K (LinearMap.ker (A * D - B * C).mulVecLin) =
       Module.finrank K (LinearMap.ker (fromBlocks A B C D).mulVecLin) := by
-  let H := A * D - B * C
-  let S := fromBlocks A B C D
-  have hzero (x : LinearMap.ker H.mulVecLin) :
-      S *ᵥ Sum.elim (D *ᵥ x.val) (-(C *ᵥ x.val)) = 0 := by
-    rw [fromBlocks_mulVec]
-    have ht : A *ᵥ (D *ᵥ x.val) + B *ᵥ (-(C *ᵥ x.val)) = 0 := by
-      rw [mulVec_neg, mulVec_mulVec, mulVec_mulVec, ← sub_eq_add_neg, ← sub_mulVec]
-      exact x.property
-    have hb : C *ᵥ (D *ᵥ x.val) + D *ᵥ (-(C *ᵥ x.val)) = 0 := by
-      rw [mulVec_neg, mulVec_mulVec, mulVec_mulVec, ← sub_eq_add_neg, hCD, sub_self]
-    change Sum.elim _ _ = _
-    simp only [Function.comp_def, Sum.elim_inl, Sum.elim_inr, ht, hb, Sum.elim_zero_zero]
-  let F : LinearMap.ker H.mulVecLin →ₗ[K] LinearMap.ker S.mulVecLin :=
-    { toFun := fun x => ⟨Sum.elim (D *ᵥ x.val) (-(C *ᵥ x.val)), hzero x⟩
-      map_add' := by intro x y; ext (i | i) <;> simp [mulVec_add, add_comm]
-      map_smul' := by intro a x; ext (i | i) <;> simp [mulVec_smul] }
-  have hF : Function.Injective F := by
-    intro x y h
-    apply Subtype.ext
-    apply (mulVec_injective_iff_isUnit.mpr hD)
-    exact funext fun i => congrArg (fun z => z.val (.inl i)) h
-  have hsurj : Function.Surjective F := by
-    intro y
-    obtain ⟨x, hx⟩ := (mulVec_surjective_iff_isUnit.mpr hD) (y.val ∘ Sum.inl)
-    have hy := y.property
-    change S *ᵥ y.val = 0 at hy
-    rw [fromBlocks_mulVec] at hy
-    have hb := congrArg (fun v => v ∘ Sum.inr) hy
-    change C *ᵥ (y.val ∘ Sum.inl) + D *ᵥ (y.val ∘ Sum.inr) = 0 at hb
+  have key (x : ι → K) : fromBlocks A B C D *ᵥ Sum.elim (D *ᵥ x) (-(C *ᵥ x)) =
+      Sum.elim ((A * D - B * C) *ᵥ x) 0 := by
+    rw [fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr]
+    congr 1
+    · rw [mulVec_neg, mulVec_mulVec, mulVec_mulVec, ← sub_eq_add_neg, ← sub_mulVec]
+    · rw [mulVec_neg, mulVec_mulVec, mulVec_mulVec, ← sub_eq_add_neg, hCD, sub_self]
+  let G : (ι → K) →ₗ[K] (ι ⊕ ι → K) :=
+    (LinearEquiv.sumArrowLequivProdArrow ι ι K K).symm ∘ₗ D.mulVecLin.prod (-C.mulVecLin)
+  have hG (x : ι → K) : G x = Sum.elim (D *ᵥ x) (-(C *ᵥ x)) := rfl
+  let F := LinearMap.codRestrict (LinearMap.ker (fromBlocks A B C D).mulVecLin)
+    (G ∘ₗ (LinearMap.ker (A * D - B * C).mulVecLin).subtype) fun x => by
+      have := x.property
+      simp only [LinearMap.mem_ker, mulVecLin_apply] at this ⊢
+      rw [LinearMap.comp_apply, Submodule.subtype_apply, hG, key, this]
+      exact Sum.elim_zero_zero
+  refine (LinearEquiv.ofBijective F ⟨fun x y h => ?_, fun y => ?_⟩).finrank_eq
+  · exact Subtype.ext ((mulVec_injective_iff_isUnit.mpr hD)
+      (funext fun i => congrArg (fun z => z.val (.inl i)) h))
+  · obtain ⟨x, hx⟩ := (mulVec_surjective_iff_isUnit.mpr hD) (y.val ∘ Sum.inl)
+    have hy : fromBlocks A B C D *ᵥ y.val = 0 := y.property
+    have hb : C *ᵥ (y.val ∘ Sum.inl) + D *ᵥ (y.val ∘ Sum.inr) = 0 :=
+      congrArg (· ∘ Sum.inr) ((fromBlocks_mulVec ..).symm.trans hy)
     have hv : y.val ∘ Sum.inr = -(C *ᵥ x) := by
       apply mulVec_injective_iff_isUnit.mpr hD
       rw [mulVec_neg, mulVec_mulVec, ← hCD, ← mulVec_mulVec, hx]
       exact eq_neg_of_add_eq_zero_right hb
-    have ht := congrArg (fun v => v ∘ Sum.inl) hy
-    change A *ᵥ (y.val ∘ Sum.inl) + B *ᵥ (y.val ∘ Sum.inr) = 0 at ht
-    have hHx : H *ᵥ x = 0 := by
-      change (A * D - B * C) *ᵥ x = 0
-      rw [sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, hx]
-      simpa only [hv, mulVec_neg, ← sub_eq_add_neg] using ht
-    refine ⟨⟨x, hHx⟩, ?_⟩
-    apply Subtype.ext
-    funext i
-    cases i with
-    | inl i => exact congrFun hx i
-    | inr i => exact (congrFun hv i).symm
-  exact (LinearEquiv.ofBijective F ⟨hF, hsurj⟩).finrank_eq
+    have hyx : y.val = G x := funext (Sum.rec (fun i => (congrFun hx i).symm) (congrFun hv))
+    have h0 := key x
+    rw [← hG, ← hyx, hy] at h0
+    exact ⟨⟨x, (congrArg (· ∘ Sum.inl) h0).symm⟩, Subtype.ext hyx.symm⟩
 
 /-- A commuting invertible lower-right block gives an injection from the
 coefficient-product kernel into the full block kernel. -/

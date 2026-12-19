@@ -49,42 +49,31 @@ theorem exists_odd_reference_derivProductPowMap (ha : 0 < a) (hw : w.natDegree �
       (assocProduct a w (derivProductPowMap w (assocCoeff a (w.coeff 2)) g (q ^ 2))
         (g - C b)).natDegree =
           (derivProductPowMap w (assocCoeff a (w.coeff 2)) g p).natDegree := by
+  set Φ := derivProductPowMap w (assocCoeff a (w.coeff 2)) g with hΦ
+  have hdeg {S : Set ℝ} {r : ℝ[X]} (h : IsRealRootedIn S r) :=
+    natDegree_derivProductPowMap hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA) hg h
   obtain ⟨q, hqm, hqJ, hqp, hqd⟩ := hp.exists_monic_square_interlacer ho
   have hqJ2 := hqJ.pow 2
   have hPr := (IsRealRootedIn.X_sub_C hb).mul hqJ2
-  have hPm := (monic_X_sub_C b).mul (hqm.pow 2)
+  have hPm := hasPosLeadingCoeff_of_monic ((monic_X_sub_C b).mul (hqm.pow 2))
   have hPd : ((X - C b) * q ^ 2).natDegree = p.natDegree := by
-    rw [natDegree_mul (X_sub_C_ne_zero _) hqJ2.ne_zero, natDegree_X_sub_C]
-    lia
-  have hbase := (interlaces_one_linear (natDegree_X_sub_C b)).toStrictInterl
+    rw [natDegree_mul (X_sub_C_ne_zero _) hqJ2.ne_zero, natDegree_X_sub_C]; lia
   have hqP : StrictInterl (q ^ 2) ((X - C b) * q ^ 2) := by
-    simpa only [mul_one, mul_comm] using hbase.mul_common_factor hqJ2.ne_zero hqJ2.splits
-  have hcomp := Compatible.of_commonLeftInterleaver hqp hqP
-    (hasPosLeadingCoeff_of_monic hpm) (hasPosLeadingCoeff_of_monic hPm)
-  have hcommon := hcomp.hasCommonInterleaver_derivProductPowMap hw hA (assocCoeff_zero _ _)
+    simpa only [mul_one, mul_comm] using
+      (interlaces_one_linear (natDegree_X_sub_C b)).toStrictInterl.mul_common_factor
+        hqJ2.ne_zero hqJ2.splits
+  have hcommon := (Compatible.of_commonLeftInterleaver hqp hqP (hasPosLeadingCoeff_of_monic hpm)
+    hPm).hasCommonInterleaver_derivProductPowMap hw hA (assocCoeff_zero _ _)
     (assocCoeff_nonneg ha.le hA) hg hJ (fun f _ hf ↦ hT f hf) hp rfl
-    (hasPosLeadingCoeff_of_monic hpm) hPr hPd (hasPosLeadingCoeff_of_monic hPm)
-  have hid : derivProductPowMap w (assocCoeff a (w.coeff 2)) g ((X - C b) * q ^ 2) =
-      assocProduct a w (derivProductPowMap w (assocCoeff a (w.coeff 2)) g (q ^ 2)) (g - C b) := by
-    rw [derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _), assocProduct,
-      derivProduct_comm]
-  have hself : derivProductPowMap w (assocCoeff a (w.coeff 2)) g (q ^ 2) =
-      assocProduct a w (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q)
-        (derivProductPowMap w (assocCoeff a (w.coeff 2)) g q) := by
-    rw [pow_two, derivProductPowMap_mul (assocCoeff_zero _ _) (assocProduct_assoc ha.le hw hA)]
-    rfl
-  have hsplit := hT (q ^ 2) hqJ2
-  have hW : IsRealRootedIn {r | w.eval r ≤ 0}
-      (derivProductPowMap w (assocCoeff a (w.coeff 2)) g (q ^ 2)) := by
-    rw [hself] at hsplit ⊢
-    exact isRealRootedIn_of_splits_assocProduct_self ha hw hA
-      (natDegree_derivProductPowMap hw hA (assocCoeff_zero _ _)
-        (assocCoeff_nonneg ha.le hA) hg hqJ).1 hsplit
-  refine ⟨q, hqm, hqJ, hqd, hW, hid ▸ hcommon, ?_⟩
-  rw [← hid, (natDegree_derivProductPowMap hw hA (assocCoeff_zero _ _)
-    (assocCoeff_nonneg ha.le hA) hg hPr).2, hPd,
-    (natDegree_derivProductPowMap hw hA (assocCoeff_zero _ _)
-      (assocCoeff_nonneg ha.le hA) hg hp).2]
+    (hasPosLeadingCoeff_of_monic hpm) hPr hPd hPm
+  have hid : Φ ((X - C b) * q ^ 2) = assocProduct a w (Φ (q ^ 2)) (g - C b) := by
+    rw [hΦ, derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _), assocProduct, derivProduct_comm]
+  have hself : Φ (q ^ 2) = assocProduct a w (Φ q) (Φ q) := by
+    rw [pow_two]
+    exact derivProductPowMap_mul (assocCoeff_zero _ _) (assocProduct_assoc ha.le hw hA) ..
+  refine ⟨q, hqm, hqJ, hqd, hself ▸ isRealRootedIn_of_splits_assocProduct_self ha hw hA
+    (hdeg hqJ).1 (hself ▸ hT _ hqJ2), hid ▸ hcommon, ?_⟩
+  rw [← hid, (hdeg hPr).2, hPd, (hdeg hp).2]
 
 /-- An admissible source level gives an admissible odd reference for compact intervals and
 rays alike. The admissible weight region only needs to be an interval. -/

@@ -48,52 +48,23 @@ lemma exists_root_lt_of_posLeadingCoeff_eval_mul_negOnePow_neg {n : ℕ} {g : �
     (hg_pos : HasPosLeadingCoeff g) (hg_deg : g.natDegree = n + 2)
     (s0 : ℝ) (hsign : g.eval s0 * (-1 : ℝ) ^ n < 0) :
     ∃ x, x < s0 ∧ g.IsRoot x := by
-  have h_tendsto_bot :
-      Filter.Tendsto (fun t ↦ g.eval t * (-1) ^ n) Filter.atBot Filter.atTop := by
-    have h_tendsto_neg :
-        Filter.Tendsto (fun t ↦ g.eval (-t) * (-1) ^ n) Filter.atTop Filter.atTop := by
-      have h_leading :
-          0 < Polynomial.leadingCoeff (g.comp (-Polynomial.X)) * (-1) ^ n := by
-        rw [Polynomial.comp_neg_X_leadingCoeff_eq, hg_deg]
-        have hpow : ((-1 : ℝ)) ^ (n + 2) = (-1) ^ n := by ring
-        rw [hpow]
-        rcases Nat.even_or_odd n with h | h <;>
-          rw [h.neg_one_pow] <;> norm_num <;> exact hg_pos
-      have hcomp_deg : (g.comp (-Polynomial.X)).natDegree = n + 2 := by
-        rw [Polynomial.natDegree_comp]
-        simp [hg_deg]
-      have hCne : ((-1 : ℝ) ^ n) ≠ 0 := by positivity
-      have h_tendsto_comp :
-          Filter.Tendsto
-            (fun t ↦ Polynomial.eval t (g.comp (-Polynomial.X) * Polynomial.C ((-1) ^ n)))
-            Filter.atTop Filter.atTop := by
-        rw [Polynomial.tendsto_atTop_iff_leadingCoeff_nonneg]
-        have hmul_nd : (g.comp (-Polynomial.X) * Polynomial.C ((-1) ^ n)).natDegree = n + 2 := by
-          rw [Polynomial.natDegree_mul (by intro h; simp_all)
-            (Polynomial.C_ne_zero.mpr hCne), Polynomial.natDegree_C, add_zero, hcomp_deg]
-        refine ⟨Polynomial.natDegree_pos_iff_degree_pos.mp (by simp_all), ?_⟩
-        rw [Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C]
-        grind
-      simpa using h_tendsto_comp
-    convert h_tendsto_neg.comp Filter.tendsto_neg_atBot_atTop using 2
-    simp
-  have h_ex : ∃ x : ℝ, x < s0 ∧ 0 < g.eval x * (-1) ^ n :=
-    (Filter.Eventually.and (Filter.eventually_lt_atBot s0)
-      (h_tendsto_bot.eventually_gt_atTop 0)).exists
-  obtain ⟨x, hx_lt, hx_pos⟩ := h_ex
-  have h_cont : ContinuousOn (fun t ↦ g.eval t) (Set.Icc x s0) :=
-    g.continuous.continuousOn
-  have h_ends : g.eval x * g.eval s0 < 0 := by
-    have hpow : ((-1 : ℝ) ^ n) ^ 2 = 1 := by
-      rcases Nat.even_or_odd n with h | h <;> rw [h.neg_one_pow] <;> norm_num
-    nlinarith [hx_pos, hsign, hpow]
-  rw [mul_neg_iff] at h_ends
-  have h_ivt : ∃ c ∈ Set.Ioo x s0, g.eval c = 0 := by
-    rcases h_ends with ⟨ha, hb⟩ | ⟨ha, hb⟩
-    · exact intermediate_value_Ioo' hx_lt.le h_cont ⟨hb, ha⟩
-    · exact intermediate_value_Ioo hx_lt.le h_cont ⟨ha, hb⟩
-  obtain ⟨c, hc, hc0⟩ := h_ivt
-  exact ⟨c, hc.2, hc0⟩
+  set h : ℝ[X] := C ((-1 : ℝ) ^ n) * g.comp (-X) with hh
+  have hpow : (-1 : ℝ) ^ n * (-1) ^ (n + 2) = 1 := by
+    rw [← pow_add]
+    exact Even.neg_one_pow ⟨n + 1, by ring⟩
+  have hnd : h.natDegree = n + 2 := by
+    rw [hh, natDegree_C_mul (by positivity), natDegree_comp]
+    simp [hg_deg]
+  have hlc : h.leadingCoeff = g.leadingCoeff := by
+    simp [h, hg_deg, ← mul_assoc, hpow]
+  have htop : Filter.Tendsto (fun t ↦ h.eval t) Filter.atTop Filter.atTop :=
+    tendsto_atTop_of_leadingCoeff_nonneg
+      (natDegree_pos_iff_degree_pos.mp (by lia)) (hlc ▸ hg_pos.le)
+  obtain ⟨x, hx, hxp⟩ :=
+    ((Filter.eventually_gt_atTop (-s0)).and (htop.eventually_gt_atTop 0)).exists
+  obtain ⟨c, hc, hc0⟩ := intermediate_value_Ioo hx.le h.continuous.continuousOn
+    ⟨by simpa [h, mul_comm] using hsign, hxp⟩
+  exact ⟨-c, by linarith [hc.1], by simpa [h] using hc0⟩
 
 /-- A positive-leading polynomial with a negative value has a root above that
 point. -/

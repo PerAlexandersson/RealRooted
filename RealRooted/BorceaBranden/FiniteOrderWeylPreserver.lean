@@ -533,44 +533,24 @@ theorem finiteOrderWeylOperatorDegreeBox_preserves_stability
       (finiteOrderWeylOperatorDegreeBox q m Q κ p) := by
   classical
   have := Fintype.ofFinite σ
-  have hdiag := descFactorialTransform_zero_or_invert_bind_stable q m n Q hW
   have hspect : MvUpperHalfPlaneStable
       (∏ i ∈ Finset.univ.erase q,
-        (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i) := by
-    classical
-    induction Finset.univ.erase q using Finset.induction_on with
-    | empty =>
-        simpa only [Finset.prod_empty] using
-          (MvUpperHalfPlaneStable.one (sigma := σ ⊕ σ))
-    | @insert i s hi ih =>
-        rw [Finset.prod_insert hi]
-        simpa [mul_assoc, mul_comm, mul_left_comm] using
-          (MvUpperHalfPlaneStable.mul_X_add_X_pow
-          (MvUpperHalfPlaneStable.one (sigma := σ ⊕ σ))
-          (Sum.inl i) (Sum.inr i) (κ i)).mul ih
-  rcases hdiag with hdiagZero | hbaseStable
+        (MvPolynomial.X (Sum.inl i) + MvPolynomial.X (Sum.inr i)) ^ κ i) :=
+    Finset.prod_induction _ MvUpperHalfPlaneStable (fun _ _ => .mul) .one fun i _ => by
+      simpa using (MvUpperHalfPlaneStable.one (sigma := σ ⊕ σ)).mul_X_add_X_pow
+        (Sum.inl i) (Sum.inr i) (κ i)
+  rcases descFactorialTransform_zero_or_invert_bind_stable q m n Q hW with hdiagZero | hbase
   · left
     have hQzero := signedWeylSymbol_descFactorial_eq_zero_imp m n Q hdiagZero
-    change (∑ j : Fin (m + 1),
-      Q j * iteratedPDerivAt q (j : ℕ) p.1) = 0
-    apply Finset.sum_eq_zero
-    intro j _hj
-    by_cases hjn : (j : ℕ) ≤ n
+    change ∑ j : Fin (m + 1), Q j * iteratedPDerivAt q (j : ℕ) p.1 = 0
+    refine Finset.sum_eq_zero fun j _ => ?_
+    rcases le_or_gt (j : ℕ) n with hjn | hjn
     · rw [hQzero j hjn, zero_mul]
-    · have hpDegree : p.1.degreeOf q ≤ n := by
-        have hpκ := (MvPolynomial.mem_degreeOfLE_iff_degreeOf p.1).mp p.2 q
-        simpa only [hκ] using hpκ
-      have hdegree : p.1.degreeOf q < (j : ℕ) :=
-        lt_of_le_of_lt hpDegree (Nat.lt_of_not_ge hjn)
-      rw [iteratedPDerivAt_eq_zero_of_degreeOf_lt q (j : ℕ) p.1 hdegree,
-        mul_zero]
-  · have hsymbol : MvUpperHalfPlaneStable
-        (MvPolynomial.algebraicSymbol κ
-          (finiteOrderWeylOperatorDegreeBox q m Q κ)) := by
-      rw [finiteOrderWeylOperatorDegreeBox_algebraicSymbol q m n Q κ hκ]
-      exact hbaseStable.mul hspect
-    exact finiteSymbol_preserves_stability_general κ
-      (finiteOrderWeylOperatorDegreeBox q m Q κ) hsymbol p hp
+    · have hpκ := (MvPolynomial.mem_degreeOfLE_iff_degreeOf p.1).mp p.2 q
+      rw [iteratedPDerivAt_eq_zero_of_degreeOf_lt q j p.1 (hpκ.trans_lt (hκ ▸ hjn)), mul_zero]
+  · refine finiteSymbol_preserves_stability_general κ _ ?_ p hp
+    rw [finiteOrderWeylOperatorDegreeBox_algebraicSymbol q m n Q κ hκ]
+    exact hbase.mul hspect
 
 /-- A finite-order differential operator with stable signed Weyl symbol sends
 every upper-half-plane stable polynomial to a stable polynomial or zero. -/
