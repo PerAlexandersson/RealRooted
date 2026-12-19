@@ -41,49 +41,28 @@ theorem IsSignConsistentOrder.isStrictlySignConsistentOrder_mul_of_posMinors
     (L * A).IsStrictlySignConsistentOrder q := by
   classical
   intro rows rows' cols cols' hrows hrows' hcols hcols'
-  obtain ⟨rows₀, hrows₀, href_ne⟩ :=
+  obtain ⟨rows₀, hrows₀, hne⟩ :=
     exists_ordered_minor_ne_zero_of_mulVec_injective A hAinj cols hcols
-  rcases lt_or_gt_of_ne href_ne with href_neg | href_pos
-  · have hneg : ∀ ⦃r : Fin q → Fin l⦄ ⦃c : Fin q → Fin m⦄,
-        StrictMono r → StrictMono c →
-          ((L * A).submatrix r c).det < 0 := by
-      intro r c hr hc
-      rw [det_submatrix_mul_eq_sum_powersetCard]
-      apply Finset.sum_neg'
-      · intro s _
-        exact mul_nonpos_of_nonneg_of_nonpos
-          (hL hr (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono).le
-          (hA.minor_nonpos_of_neg hrows₀ hcols href_neg
-            (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono hc)
-      · obtain ⟨r₁, hr₁, href₁_ne⟩ :=
-          exists_ordered_minor_ne_zero_of_mulVec_injective A hAinj c hc
-        have href₁_neg : (A.submatrix r₁ c).det < 0 :=
-          lt_of_le_of_ne
-            (hA.minor_nonpos_of_neg hrows₀ hcols href_neg hr₁ hc) href₁_ne
-        let e := OrderEmbedding.ofStrictMono r₁ hr₁
-        refine ⟨Set.powersetCard.ofFinEmbEquiv e, Finset.mem_univ _, ?_⟩
-        simpa [e] using mul_neg_of_pos_of_neg (hL hr hr₁) href₁_neg
-    exact mul_pos_of_neg_of_neg (hneg hrows hcols) (hneg hrows' hcols')
-  · have hpos : ∀ ⦃r : Fin q → Fin l⦄ ⦃c : Fin q → Fin m⦄,
-        StrictMono r → StrictMono c →
-          0 < ((L * A).submatrix r c).det := by
-      intro r c hr hc
-      rw [det_submatrix_mul_eq_sum_powersetCard]
-      apply Finset.sum_pos'
-      · intro s _
-        exact mul_nonneg
-          (hL hr (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono).le
-          (hA.minor_nonneg_of_pos hrows₀ hcols href_pos
-            (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono hc)
-      · obtain ⟨r₁, hr₁, href₁_ne⟩ :=
-          exists_ordered_minor_ne_zero_of_mulVec_injective A hAinj c hc
-        have href₁_pos : 0 < (A.submatrix r₁ c).det :=
-          lt_of_le_of_ne
-            (hA.minor_nonneg_of_pos hrows₀ hcols href_pos hr₁ hc) href₁_ne.symm
-        let e := OrderEmbedding.ofStrictMono r₁ hr₁
-        refine ⟨Set.powersetCard.ofFinEmbEquiv e, Finset.mem_univ _, ?_⟩
-        simpa [e] using mul_pos (hL hr hr₁) href₁_pos
-    exact mul_pos (hpos hrows hcols) (hpos hrows' hcols')
+  have key : ∀ ⦃r : Fin q → Fin l⦄ ⦃c : Fin q → Fin m⦄, StrictMono r → StrictMono c →
+      0 < ((L * A).submatrix r c).det * (A.submatrix rows₀ cols).det := by
+    intro r c hr hc
+    rw [det_submatrix_mul_eq_sum_powersetCard, Finset.sum_mul]
+    apply Finset.sum_pos'
+    · intro s _
+      rw [mul_assoc]
+      exact mul_nonneg (hL hr (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono).le
+        (hA (Set.powersetCard.ofFinEmbEquiv.symm s).strictMono hrows₀ hc hcols)
+    · obtain ⟨r₁, hr₁, hne₁⟩ :=
+        exists_ordered_minor_ne_zero_of_mulVec_injective A hAinj c hc
+      refine ⟨Set.powersetCard.ofFinEmbEquiv (OrderEmbedding.ofStrictMono r₁ hr₁),
+        Finset.mem_univ _, ?_⟩
+      rw [mul_assoc]
+      simpa using mul_pos (hL hr hr₁)
+        (lt_of_le_of_ne (hA hr₁ hrows₀ hc hcols) (mul_ne_zero hne₁ hne).symm)
+  have hd : 0 < (A.submatrix rows₀ cols).det ^ 2 := by positivity
+  refine (mul_pos_iff_of_pos_right hd).1 ?_
+  convert mul_pos (key hrows hcols) (key hrows' hcols') using 1
+  ring
 
 /-- Karlin's Gaussian left multiplier strictifies a full-column-rank
 sign-consistent matrix. -/

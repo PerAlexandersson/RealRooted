@@ -60,30 +60,21 @@ private theorem spectral_interior (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : IntervalSi
   | ind n ih =>
     by_cases hz : n = 0
     · have he := eq_C_of_natDegree_eq_zero (hn.trans hz)
-      have hc : Q.coeff 0 ≠ 0 := by
-        intro hc
-        apply hQ
-        rw [he, hc, C_0]
       rw [he, intervalSpectralApply_C]
-      exact IntervalSimple.C_mul hF hc
-    · obtain ⟨z, hz⟩ := IsAlgClosed.exists_aeval_eq_zero ℂ Q (by
-        intro hd
-        have hzero : Q.natDegree = 0 := natDegree_eq_of_degree_eq_some (n := 0) hd
-        exact hz (hn.symm.trans hzero))
+      exact IntervalSimple.C_mul hF fun hc => hQ (by rw [he, hc, C_0])
+    · obtain ⟨z, hz⟩ := IsAlgClosed.exists_aeval_eq_zero ℂ Q
+        fun hd => hz (hn.symm.trans (natDegree_eq_of_degree_eq_some hd))
       obtain ⟨A, B, hfac, hA, hB, hdeg, hins⟩ :
           ∃ A B : ℝ[X], Q = A * B ∧ A ≠ 0 ∧ B ≠ 0 ∧ 0 < A.natDegree ∧
             IntervalSimple (intervalSpectralApply 4 A F) := by
         by_cases hi : z.im = 0
         · have he : z = (z.re : ℂ) := by apply Complex.ext <;> simp [hi]
-          have hr : Q.IsRoot z.re := by
-            rw [he] at hz
-            exact isRoot_of_aeval_algebraMap_eq_zero hz
-          obtain ⟨B, hfac⟩ := dvd_iff_isRoot.mpr hr
-          refine ⟨X - C z.re, B, hfac, X_sub_C_ne_zero _, ?_, by simp, ?_⟩
-          · exact right_ne_zero_of_mul (hfac ▸ hQ)
-          · apply linear_interior _ _ hF
-            have hb := hroot z hz
-            simpa only [Complex.normSq_apply, hi, mul_zero, add_zero, pow_two] using hb
+          obtain ⟨B, hfac⟩ := dvd_iff_isRoot.mpr
+            (isRoot_of_aeval_algebraMap_eq_zero (he ▸ hz) : Q.IsRoot z.re)
+          exact ⟨X - C z.re, B, hfac, X_sub_C_ne_zero _, right_ne_zero_of_mul (hfac ▸ hQ),
+            by simp, linear_interior _ _ hF <| by
+              simpa only [Complex.normSq_apply, hi, mul_zero, add_zero, pow_two] using
+                hroot z hz⟩
         · obtain ⟨B, hfac⟩ := Q.quadratic_dvd_of_aeval_eq_zero_im_ne_zero hz hi
           have he : X ^ 2 - C (2 * z.re) * X + C (‖z‖ ^ 2) =
               (X - C z.re) ^ 2 + C (z.im ^ 2) := by
@@ -91,21 +82,18 @@ private theorem spectral_interior (Q F : ℝ[X]) (hQ : Q ≠ 0) (hF : IntervalSi
             ring
           rw [he] at hfac
           have hd : ((X - C z.re) ^ 2 + C (z.im ^ 2)).natDegree = 2 := by compute_degree; norm_num
-          refine ⟨_, B, hfac, ne_zero_of_natDegree_gt (p := (X - C z.re) ^ 2 + C (z.im ^ 2))
+          exact ⟨_, B, hfac, ne_zero_of_natDegree_gt (p := (X - C z.re) ^ 2 + C (z.im ^ 2))
               (n := 0) (by rw [hd]; norm_num),
-            right_ne_zero_of_mul (hfac ▸ hQ), by rw [hd]; norm_num, ?_⟩
-          apply pair_interior _ _ _ hF
-          simpa only [Complex.normSq_apply, pow_two] using hroot z hz
+            right_ne_zero_of_mul (hfac ▸ hQ), by rw [hd]; norm_num,
+            pair_interior _ _ _ hF <| by
+              simpa only [Complex.normSq_apply, pow_two] using hroot z hz⟩
       have hBd : B.natDegree < n := by
         have he := natDegree_mul hA hB
         rw [← hfac, hn] at he
         lia
-      have hBr : ∀ z : ℂ, aeval z B = 0 → Complex.normSq z < 1 := by
-        intro z hz
-        apply hroot z
-        rw [hfac, map_mul, hz, mul_zero]
       rw [hfac, mul_comm A B, intervalSpectralApply_mul]
-      exact ih B.natDegree hBd B _ hB hins hBr rfl
+      exact ih B.natDegree hBd B _ hB hins
+        (fun z hz => hroot z (by rw [hfac, map_mul, hz, mul_zero])) rfl
 
 /-- Open-unit-disk spectral roots can be inserted from the constant seed at every degree. -/
 theorem intervalSpectralApply_one_roots_of_open_unitDisk (Q : ℝ[X]) (hQ : Q ≠ 0)

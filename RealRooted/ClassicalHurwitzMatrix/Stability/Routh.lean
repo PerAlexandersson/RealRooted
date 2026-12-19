@@ -542,20 +542,15 @@ theorem IsStrictlyHurwitzStable.strictInterl_routhReducedOddPart_of_evenShape
     StrictInterl (routhReducedOddPart (routhCoefficient odd even) odd even) odd ∧
       HasNonnegCoeffs
         (routhReducedOddPart (routhCoefficient odd even) odd even) := by
-  obtain ⟨hoddnn, _⟩ :=
-    h.hasNonnegCoeffs_parts_of_evenShape hodd heven hdegree
-  obtain ⟨hodd0, _⟩ :=
-    h.coeff_zero_pos_parts_of_evenShape hodd heven hdegree
+  obtain ⟨hoddnn, _⟩ := h.hasNonnegCoeffs_parts_of_evenShape hodd heven hdegree
+  obtain ⟨hodd0, _⟩ := h.coeff_zero_pos_parts_of_evenShape hodd heven hdegree
   have hstrictInterl := h.strictInterl_parts_of_evenShape hodd heven hdegree
   let c := routhCoefficient odd even
   let q := even - Polynomial.C c * odd
-  have hlt : (Polynomial.C c * odd).natDegree < even.natDegree := by
-    calc
-      (Polynomial.C c * odd).natDegree ≤ odd.natDegree :=
-        Polynomial.natDegree_C_mul_le c odd
-      _ < even.natDegree := by lia
-  have hqDegree : q.natDegree = even.natDegree := by
-    exact Polynomial.natDegree_sub_eq_left_of_natDegree_lt hlt
+  have hlt : (Polynomial.C c * odd).natDegree < even.natDegree :=
+    (Polynomial.natDegree_C_mul_le c odd).trans_lt (by lia)
+  have hqDegree : q.natDegree = even.natDegree :=
+    Polynomial.natDegree_sub_eq_left_of_natDegree_lt hlt
   have hqPos : HasPosLeadingCoeff q := by
     simpa only [q, HasPosLeadingCoeff,
       Polynomial.leadingCoeff_sub_of_degree_lt (Polynomial.degree_lt_degree hlt)] using heven
@@ -568,25 +563,18 @@ theorem IsStrictlyHurwitzStable.strictInterl_routhReducedOddPart_of_evenShape
     simpa only [q] using allComboRealRooted_routhNumerator hstrictInterl c
   have hqSplits : q.Splits := hall.right_splits
   have hstrictInterlQ : StrictInterl odd q := by
-    rcases strictInterl_of_allComboRealRooted hodd.ne_zero hstrictInterl.1.2
-        hqPos.ne_zero hqSplits hall (Or.inl (by lia)) with hoq | hqo
-    · exact hoq
-    · rcases hqo.natDegree_eq_or_eq_succ with hsame | hsucc <;> lia
-  have hoddNeg : ∀ r, odd.IsRoot r → r < 0 := by
-    intro r hr
-    exact lt_of_le_of_ne
-      (isRoot_nonpos_of_hasNonnegCoeffs hoddnn hodd.ne_zero hr) fun hr0 ↦ by
-        subst r
-        change odd.eval 0 = 0 at hr
-        exact hodd0.ne' (by simpa only [Polynomial.coeff_zero_eq_eval_zero] using hr)
-  have hqNonpos : ∀ r, q.IsRoot r → r ≤ 0 :=
-    roots_nonpos_of_interlaces_of_zero_root_of_roots_neg
-      (hstrictInterlQ.toInterlaces (by lia)) hqRoot hoddNeg
+    refine (strictInterl_of_allComboRealRooted hodd.ne_zero hstrictInterl.1.2
+        hqPos.ne_zero hqSplits hall (Or.inl (by lia))).resolve_right fun hqo => ?_
+    rcases hqo.natDegree_eq_or_eq_succ with hsame | hsucc <;> lia
+  have hoddNeg : ∀ r, odd.IsRoot r → r < 0 := fun r hr =>
+    lt_of_le_of_ne (isRoot_nonpos_of_hasNonnegCoeffs hoddnn hodd.ne_zero hr) fun hr0 =>
+      hodd0.ne' (by
+        simpa only [hr0, Polynomial.IsRoot.def, Polynomial.coeff_zero_eq_eval_zero] using hr)
   have hqnn : HasNonnegCoeffs q :=
     ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hqSplits).2
-      ⟨hqPos, fun r hr =>
-        hqNonpos r ((Polynomial.mem_roots hqPos.ne_zero).mp hr)⟩).1
-  change StrictInterl q.divX odd ∧ HasNonnegCoeffs q.divX
+      ⟨hqPos, fun r hr => roots_nonpos_of_interlaces_of_zero_root_of_roots_neg
+        (hstrictInterlQ.toInterlaces (by lia)) hqRoot hoddNeg r
+        ((Polynomial.mem_roots hqPos.ne_zero).mp hr)⟩).1
   exact ⟨strictInterl_divX_left_of_strictInterl_of_hasNonnegCoeffs_coeff_zero
       hstrictInterlQ hqnn hq0 (by lia), hqnn.divX⟩
 
