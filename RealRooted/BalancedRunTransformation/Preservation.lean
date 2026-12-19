@@ -30,61 +30,24 @@ private theorem balancedRun_weighted_sum
       Nat.choose m r * Nat.choose (n - m) r * Nat.choose r k) =
         Nat.choose m k * Nat.choose (n - k) m := by
   by_cases hkB : k ≤ n - m
-  · have hrestrict :
-        (∑ r ∈ Finset.range (n + 1),
-          Nat.choose m r * Nat.choose (n - m) r * Nat.choose r k) =
-        ∑ r ∈ Finset.range (n - m + 1),
-          Nat.choose m r * Nat.choose (n - m) r * Nat.choose r k := by
-      symm
-      apply Finset.sum_subset (Finset.range_subset_range.mpr (by lia))
-      intro r hrBig hrSmall
-      have hlt : n - m < r := by
-        simp only [Finset.mem_range, not_lt] at hrSmall
-        lia
-      rw [Nat.choose_eq_zero_of_lt hlt]
-      simp
-    rw [hrestrict]
-    have hv := Nat.weighted_vandermonde m (n - m) (n - m) k hkB
-    have hrewrite :
-        (∑ r ∈ Finset.range (n - m + 1),
-          Nat.choose m r * Nat.choose (n - m) r * Nat.choose r k) =
-        ∑ r ∈ Finset.range (n - m + 1),
-          Nat.choose m r * Nat.choose (n - m) (n - m - r) *
-            Nat.choose r k := by
-      apply Finset.sum_congr rfl
-      intro r hr
-      have hrle : r ≤ n - m := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
-      rw [Nat.choose_symm hrle]
-    rw [hrewrite, hv]
-    by_cases hkm : k ≤ m
-    · have htop : m - k + (n - m) = n - k := by lia
-      rw [htop]
-      have hcomp : n - k - (n - m - k) = m := by lia
-      have hsym := Nat.choose_symm (by lia : n - m - k ≤ n - k)
-      rw [hcomp] at hsym
-      rw [← hsym]
-    · have hmk : m < k := Nat.lt_of_not_ge hkm
-      rw [Nat.choose_eq_zero_of_lt hmk]
-      simp
-  · have hBk : n - m < k := Nat.lt_of_not_ge hkB
-    have hleft :
-        (∑ r ∈ Finset.range (n + 1),
-          Nat.choose m r * Nat.choose (n - m) r * Nat.choose r k) = 0 := by
-      apply Finset.sum_eq_zero
-      intro r hr
-      by_cases hrB : r ≤ n - m
-      · rw [Nat.choose_eq_zero_of_lt (lt_of_le_of_lt hrB hBk)]
-        simp
-      · rw [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hrB)]
-        simp
-    rw [hleft]
-    by_cases hkm : k ≤ m
-    · have hkn : k ≤ n := hkm.trans hm
-      have hnm : n - k < m := by lia
-      rw [Nat.choose_eq_zero_of_lt hnm]
-      simp
-    · rw [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hkm)]
-      simp
+  · have hv := Nat.weighted_vandermonde m (n - m) (n - m) k hkB
+    rw [← Finset.sum_subset (Finset.range_subset_range.mpr (by lia : n - m + 1 ≤ n + 1))
+      (fun r _ hr => by simp [Nat.choose_eq_zero_of_lt (by simpa using hr : n - m < r)]),
+      Finset.sum_congr rfl (g := fun r =>
+        Nat.choose m r * Nat.choose (n - m) (n - m - r) * Nat.choose r k) fun r hr => by
+        rw [Nat.choose_symm (Nat.le_of_lt_succ (Finset.mem_range.mp hr))], hv]
+    rcases le_or_gt k m with hkm | hkm
+    · rw [show m - k + (n - m) = n - k by lia, ← Nat.choose_symm (show m ≤ n - k by lia)]
+      congr 2
+      lia
+    · simp [Nat.choose_eq_zero_of_lt hkm]
+  · rw [Finset.sum_eq_zero fun r _ => ?_]
+    · rcases le_or_gt k m with hkm | hkm
+      · simp [Nat.choose_eq_zero_of_lt (by lia : n - k < m)]
+      · simp [Nat.choose_eq_zero_of_lt hkm]
+    · rcases le_or_gt r (n - m) with hr | hr
+      · simp [Nat.choose_eq_zero_of_lt (by lia : r < k)]
+      · simp [Nat.choose_eq_zero_of_lt hr]
 
 private theorem choose_mul_complement (n m k : ℕ) :
     Nat.choose n k * Nat.choose (n - k) m =

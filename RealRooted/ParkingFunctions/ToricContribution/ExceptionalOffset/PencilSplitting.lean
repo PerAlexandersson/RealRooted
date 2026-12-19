@@ -555,42 +555,28 @@ private theorem exceptionalPencil_count_false_of_density_zero
       m ε γ₁ γ₂ a b κ = 0) : False := by
   let Q := C a * exceptionalEulerInverse m ε γ₁ +
     C b * exceptionalEulerInverse m ε γ₂
-  let P := interiorRootProduct Q
-  let T : ℝ[X] := C κ - X
-  let test := P * T
-  have hTdeg : T.natDegree ≤ 1 := by
-    dsimp only [T]
-    simpa using natDegree_sub_le (C κ) X
-  have htestDeg : test.natDegree < m := by
-    calc
-      test.natDegree ≤ P.natDegree + T.natDegree := natDegree_mul_le
-      _ ≤ P.natDegree + 1 := Nat.add_le_add_left hTdeg _
-      _ < m := by simpa only [P, Q] using hPdegSucc
-  have hTpos : ∀ x : ℝ, 0 < x → x ≤ 1 → 0 < T.eval x := by
-    intro x hx0 hx1
-    simp only [T, eval_sub, eval_C, eval_X]
-    linarith
+  let test := interiorRootProduct Q * (C κ - X)
+  have htestDeg : test.natDegree < m :=
+    (natDegree_mul_le.trans (Nat.add_le_add_left
+      ((natDegree_sub_le _ _).trans (max_le (by simp) natDegree_X_le)) _)).trans_lt hPdegSucc
   have hInterior :
       0 < Q.eval 1 *
         (∫ x : ℝ in 0..1,
-          (Q * test).eval x * x ^ ((ε : ℝ) - 1 / 2)) := by
-    simpa only [test, T, P, Q] using
-      interiorRootProduct_signedIntegral_pos
-        hQ hQOne hα (C κ - X) hTpos
+          (Q * test).eval x * x ^ ((ε : ℝ) - 1 / 2)) :=
+    interiorRootProduct_signedIntegral_pos hQ hQOne hα (C κ - X) fun x hx0 hx1 => by
+      simp only [eval_sub, eval_C, eval_X]
+      linarith
   have hmoment := exceptionalEulerInverse_pencil_signedMomentIdentity
     m ε (a := a) (b := b) test hγ₁ hγ₂ htestDeg
   have hbounds := exceptionalPencil_parameter_bounds hγ₁ hγ₂ htestDeg
-  have hExtInt := integrableOn_mul_exceptionalPencilExteriorDensity
-    m ε (a := a) (b := b) test hbounds.1 hbounds.2
-  have hPpos : ∀ x : ℝ, 1 < x → 0 < P.eval x :=
-    fun _ hx => interiorRootProduct_eval_pos_of_one_le Q hx.le
   have hExterior :
       0 < Q.eval 1 *
         (∫ x in Ioi (1 : ℝ), test.eval x *
-          exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x) := by
-    simpa only [Q, test, T] using
-      exceptionalPencilExteriorIntegral_pos_of_zero
-        m ε hγ hκ hcoeff hκzero hPpos hExtInt
+          exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x) :=
+    exceptionalPencilExteriorIntegral_pos_of_zero m ε hγ hκ hcoeff hκzero
+      (fun _ hx => interiorRootProduct_eval_pos_of_one_le Q hx.le)
+      (integrableOn_mul_exceptionalPencilExteriorDensity
+        m ε (a := a) (b := b) test hbounds.1 hbounds.2)
   have hEq := congrArg (fun z : ℝ => Q.eval 1 * z) hmoment
   dsimp only [Q] at hEq
   nlinarith
