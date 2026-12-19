@@ -228,63 +228,37 @@ theorem isInterlacingDiagram_two_range_one : IsInterlacingDiagram 2 (Finset.rang
         | exact splits_X
 
 /-- The diagram `D_2({0, 1})`, the paper's `D_2([1, 2])`, is an interlacing diagram. -/
-theorem isInterlacingDiagram_two_range_two : IsInterlacingDiagram 2 (Finset.range 2) where
-  top_row i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e2_top0, e2_top1, e2_top2] <;>
-      first | exact interl_one_add_X_X | exact interl_zero_right _
-  mid_row i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e2_mid0, e2_mid1, e2_mid2] <;>
+theorem isInterlacingDiagram_two_range_two : IsInterlacingDiagram 2 (Finset.range 2) := by
+  refine ⟨fun i j _ _ => ?_, fun i j _ _ => ?_, fun i j _ _ => ?_, fun i j _ _ => ?_,
+    fun i j _ _ => ?_, fun i j _ _ => ?_, fun k _ => ?_, fun k _ => ?_⟩ <;>
+  first
+  | (interval_cases j <;> interval_cases i <;>
+      simp only [e2_top0, e2_top1, e2_top2, e2_mid0, e2_mid1, e2_mid2, e2_bot0, e2_bot1,
+        e2_bot2] <;>
       first
-        | exact interl_one_add_X_two_mul_X
         | exact interl_one_add_X_X
-        | exact interl_two_mul_X_X
-  bot_row i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e2_bot0, e2_bot1, e2_bot2] <;>
-      first | exact interl_zero_left _ | exact interl_X_X
-  top_mid i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e2_top0, e2_top1, e2_top2, e2_mid0, e2_mid1, e2_mid2] <;>
-      first
+        | exact interl_one_add_X_two_mul_X
         | exact interl_one_add_X_one_add_X
-        | exact interl_one_add_X_two_mul_X
-        | exact interl_one_add_X_X
+        | exact interl_two_mul_X_X
         | exact interl_X_two_mul_X
         | exact interl_X_X
         | exact interl_zero_left _
-  mid_bot i j hij hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e2_mid0, e2_mid1, e2_mid2, e2_bot0, e2_bot1, e2_bot2] <;>
-      first
-        | exact interl_one_add_X_X
-        | exact interl_two_mul_X_X
-        | exact interl_X_X
-        | exact interl_zero_right _
-  top_bot i j hi hj := by
-    interval_cases j <;> interval_cases i <;>
-      simp only [e2_top0, e2_top1, e2_top2, e2_bot0, e2_bot1, e2_bot2] <;>
-      first
-        | exact interl_one_add_X_X
-        | exact interl_X_X
-        | exact interl_zero_left _
-        | exact interl_zero_right _
-  mid_ne_zero k hk := by
-    interval_cases k <;> simp only [e2_mid0, e2_mid1, e2_mid2] <;>
-      first | exact one_add_X_ne_zero | exact two_mul_X_ne_zero | exact X_ne_zero
-  splits k hk := by
-    interval_cases k <;>
+        | exact interl_zero_right _)
+  | (interval_cases k <;>
       simp only [e2_top0, e2_top1, e2_top2, e2_mid0, e2_mid1, e2_mid2, e2_bot0, e2_bot1,
         e2_bot2] <;>
-      refine ⟨?_, ?_, ?_⟩ <;>
       first
-        | exact fun h => absurd rfl h
-        | exact fun _ => splits_one_add_X
-        | exact fun _ => splits_X
-        | exact splits_one_add_X
-        | exact splits_two_mul_X
-        | exact splits_X
+        | exact one_add_X_ne_zero
+        | exact two_mul_X_ne_zero
+        | exact X_ne_zero
+        | (refine ⟨?_, ?_, ?_⟩ <;>
+          first
+            | exact fun h => absurd rfl h
+            | exact fun _ => splits_one_add_X
+            | exact fun _ => splits_X
+            | exact splits_one_add_X
+            | exact splits_two_mul_X
+            | exact splits_X))
 
 end BaseCases
 

@@ -81,51 +81,29 @@ theorem forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball {c : ℂ} {r : 
   by_contra hcon
   push Not at hcon
   obtain ⟨⟨z0, hz0, hg0⟩, ⟨z1, hz1, hg1⟩⟩ := hcon
-  have hgd : DifferentiableOn ℂ g (ball c r) :=
-    hconv.differentiableOn (Eventually.of_forall hF) isOpen_ball
-  have han : AnalyticOnNhd ℂ g (ball c r) := hgd.analyticOnNhd isOpen_ball
-  have hev : ∀ᶠ z in 𝓝[≠] z0, g z ≠ 0 := by
-    rcases (han z0 hz0).eventually_eq_zero_or_eventually_ne_zero with h | h
-    · exact absurd (han.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-        (convex_ball c r).isPreconnected hz0 h hz1) hg1
-    · exact h
-  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
-  obtain ⟨ε, hε, hεg⟩ := hev
-  have hδ : 0 < r - dist z0 c := by
-    rw [mem_ball] at hz0
-    linarith
-  set ρ := min ε (r - dist z0 c) / 2 with hρdef
-  have hρ : 0 < ρ := by positivity
-  have hρε : ρ < ε := by linarith [min_le_left ε (r - dist z0 c)]
-  have hρδ : ρ < r - dist z0 c := by linarith [min_le_right ε (r - dist z0 c)]
-  have hsub : closedBall z0 ρ ⊆ ball c r := by
-    intro z hz
-    rw [mem_closedBall] at hz
-    rw [mem_ball]
-    linarith [dist_triangle z z0 c]
-  have hsph : ∀ z ∈ sphere z0 ρ, g z ≠ 0 := by
-    intro z hz
-    rw [mem_sphere] at hz
-    apply hεg (by rw [hz]; exact hρε)
-    intro h
-    rw [h, dist_self] at hz
-    linarith
+  have han : AnalyticOnNhd ℂ g (ball c r) :=
+    (hconv.differentiableOn (Eventually.of_forall hF) isOpen_ball).analyticOnNhd isOpen_ball
+  have hev : ∀ᶠ z in 𝓝[≠] z0, g z ≠ 0 :=
+    (han z0 hz0).eventually_eq_zero_or_eventually_ne_zero.resolve_left fun h => hg1
+      (han.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+        (convex_ball c r).isPreconnected hz0 h hz1)
+  obtain ⟨ρ, hρ, hρsub⟩ := nhds_basis_closedBall.mem_iff.1
+    ((isOpen_ball.eventually_mem hz0).and (eventually_nhdsWithin_iff.1 hev))
+  have hsub : closedBall z0 ρ ⊆ ball c r := fun z hz => (hρsub hz).1
+  have hsph : ∀ z ∈ sphere z0 ρ, g z ≠ 0 := fun z hz =>
+    (hρsub (sphere_subset_closedBall hz)).2 (ne_of_mem_sphere hz hρ.ne')
   obtain ⟨w, hw, hmin⟩ := (isCompact_sphere z0 ρ).exists_isMinOn
     (NormedSpace.sphere_nonempty.mpr hρ.le)
-    (hgd.continuousOn.norm.mono (sphere_subset_closedBall.trans hsub))
-  set m := ‖g w‖
-  have hm : 0 < m := norm_pos_iff.mpr (hsph w hw)
-  have hunif := (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).mp hconv
-    _ hsub (isCompact_closedBall z0 ρ)
-  rw [Metric.tendstoUniformlyOn_iff] at hunif
-  obtain ⟨k, hk⟩ := (hunif (m / 2) (by positivity)).exists
-  have hbd : ∀ z ∈ sphere z0 ρ, m / 2 ≤ ‖F k z‖ := by
+    (han.continuousOn.norm.mono (sphere_subset_closedBall.trans hsub))
+  have hm : 0 < ‖g w‖ := norm_pos_iff.mpr (hsph w hw)
+  obtain ⟨k, hk⟩ := (Metric.tendstoUniformlyOn_iff.1
+    ((tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).mp hconv
+      _ hsub (isCompact_closedBall z0 ρ)) (‖g w‖ / 2) (by positivity)).exists
+  have hbd : ∀ z ∈ sphere z0 ρ, ‖g w‖ / 2 ≤ ‖F k z‖ := by
     intro z hz
-    have h1 := hk z (sphere_subset_closedBall hz)
-    have h2 : m ≤ ‖g z‖ := hmin hz
-    rw [dist_eq_norm] at h1
-    have hnorm := norm_sub_norm_le (g z) (F k z)
-    linarith
+    have h2 : ‖g w‖ ≤ ‖g z‖ := hmin hz
+    linarith [hk z (sphere_subset_closedBall hz), norm_sub_norm_le (g z) (F k z),
+      dist_eq_norm (g z) (F k z)]
   have hc := le_norm_center_of_sphere hρ (by positivity) (hF k) (hne k) hsub hbd
   have h3 := hk z0 (mem_closedBall_self hρ.le)
   rw [hg0, dist_zero_left] at h3
@@ -982,48 +960,22 @@ theorem eval_ne_zero_or_eq_zero_of_tendstoLocallyUniformlyOn {τ : Type*} [Finit
   obtain ⟨⟨z0, hz0, hq0⟩, hq⟩ := hcon
   obtain ⟨y, hy, hqy⟩ := exists_upperHalfPlane_eval_ne_zero hq
   set d := y - z0 with hd
-  set h : Polynomial ℂ :=
-    MvPolynomial.aeval (fun i => Polynomial.C (z0 i) + Polynomial.C (d i) * Polynomial.X) q
-  have hh : ∀ t, h.eval t = MvPolynomial.eval (z0 + t • d) q := eval_line_poly q z0 d
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp (isOpen_upperHalfPlane τ) z0 hz0
-  set ρ := ε / (‖d‖ + 1) with hρdef
-  have hd1 : 0 < ‖d‖ + 1 := by positivity
-  have hρ : 0 < ρ := by positivity
+  obtain ⟨h, hh⟩ : ∃ h : Polynomial ℂ, ∀ t, h.eval t = MvPolynomial.eval (z0 + t • d) q :=
+    ⟨_, eval_line_poly q z0 d⟩
   set g : ℂ → (τ → ℂ) := fun t => z0 + t • d with hg
-  have hmaps : Set.MapsTo g (ball 0 ρ) (upperHalfPlane τ) := by
-    intro t ht
-    apply hball
-    rw [mem_ball, dist_eq_norm]
-    simp only [g, add_sub_cancel_left, norm_smul]
-    rw [mem_ball, dist_zero_right] at ht
-    calc
-      ‖t‖ * ‖d‖ ≤ ‖t‖ * (‖d‖ + 1) := by
-        gcongr
-        linarith
-      _ < ρ * (‖d‖ + 1) := by gcongr
-      _ = ε := by
-        rw [hρdef]
-        field_simp
   have hcont : Continuous g := by fun_prop
+  obtain ⟨ρ, hρ, hmaps⟩ := Metric.isOpen_iff.mp ((isOpen_upperHalfPlane τ).preimage hcont) 0
+    (by simpa [g] using hz0)
   have hconv' := hconv.comp g hmaps hcont.continuousOn
-  have hdiff : ∀ k, DifferentiableOn ℂ
-      ((fun k z => MvPolynomial.eval z (p k)) k ∘ g) (ball 0 ρ) := by
-    intro k
-    apply DifferentiableOn.congr (differentiable_eval_line (p k) z0 d).differentiableOn
-    intro t ht
-    rfl
-  have hne : ∀ k, ∀ t ∈ ball (0 : ℂ) ρ,
-      ((fun k z => MvPolynomial.eval z (p k)) k ∘ g) t ≠ 0 :=
-    fun k t ht => hp k _ (hmaps ht)
-  rcases Complex.forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball hdiff hconv' hne with
-    h1 | h1
+  rcases Complex.forall_ne_or_forall_eq_of_tendstoLocallyUniformlyOn_ball
+      (fun k => (differentiable_eval_line (p k) z0 d).differentiableOn) hconv'
+      (fun k t ht => hp k _ (hmaps ht)) with h1 | h1
   · exact h1 0 (mem_ball_self hρ) (by simp [g, hq0])
   · have h0 : h = 0 := by
-      apply Polynomial.eq_zero_of_infinite_isRoot
-      refine Set.Infinite.mono (fun t ht => ?_)
-        (infinite_of_mem_nhds (0 : ℂ) (ball_mem_nhds (0 : ℂ) hρ))
-      change Polynomial.IsRoot h t
-      rw [Polynomial.IsRoot, hh]
+      refine Polynomial.eq_zero_of_infinite_isRoot _ (Set.Infinite.mono (fun t ht => ?_)
+        (infinite_of_mem_nhds (0 : ℂ) (ball_mem_nhds (0 : ℂ) hρ)))
+      change h.eval t = 0
+      rw [hh]
       exact h1 t ht
     apply hqy
     rw [show y = z0 + (1 : ℂ) • d by simp [d], ← hh, h0, Polynomial.eval_zero]

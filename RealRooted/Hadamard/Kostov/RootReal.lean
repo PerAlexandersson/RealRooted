@@ -276,57 +276,45 @@ applied to the Bernstein coefficients of `B_n G_m = μ_m G_m`. -/
 lemma eigPoly_eq_prod (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     ∃ z : Fin (m - 2) → ℝ, Function.Injective z ∧ (∀ i, 0 < z i ∧ z i < 1) ∧
       eigPoly n m = X * (X - C 1) * ∏ i, (X - C (z i)) := by
-  have hn : 2 ≤ n := by lia
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
   obtain ⟨z, hzI, hG⟩ := eigPoly_eq_prod_closed n m hm hmn
-  have hz01 : ∀ i, 0 < z i ∧ z i < 1 := by
-    intro i
-    obtain ⟨h1, h2⟩ := hzI i
-    refine ⟨lt_of_lt_of_le (by positivity) h1, lt_of_le_of_lt h2 ?_⟩
-    rw [div_lt_one hn0, Nat.cast_sub (by lia)]; simp
+  have hz01 : ∀ i, 0 < z i ∧ z i < 1 := fun i =>
+    ⟨lt_of_lt_of_le (by positivity) (hzI i).1, lt_of_le_of_lt (hzI i).2 (by
+      rw [div_lt_one hn0, Nat.cast_sub (by lia)]; simp)⟩
   refine ⟨z, ?_, hz01, hG⟩
-  have heig := (eigPoly_spec n m hm hmn).2.2
-  have hμ : mu n m ≠ 0 := (mu_pos n m hmn).ne'
   set w : Fin (m - 2) → ℝ := fun i => z i / (1 - z i) with hw
   have hwpos : ∀ i, 0 < w i := fun i => div_pos (hz01 i).1 (by linarith [(hz01 i).2])
   set κ : ℝ := -mu n m * ∏ i, (1 - z i) with hκ
-  have hκ0 : κ ≠ 0 := by
-    refine mul_ne_zero (neg_ne_zero.mpr hμ) (Finset.prod_ne_zero_iff.mpr fun i _ => ?_)
-    exact (sub_pos.mpr (hz01 i).2).ne'
-  set P : ℝ[X] := X * (X + 1) ^ (n - m) * ∏ i, (X - C (w i)) with hP
+  have hκ0 : κ ≠ 0 := mul_ne_zero (neg_ne_zero.mpr (mu_pos n m hmn).ne')
+    (Finset.prod_ne_zero_iff.mpr fun i _ => (sub_pos.mpr (hz01 i).2).ne')
+  set P : ℝ[X] := X * (X + C 1) ^ (n - m) * ∏ i, (X - C (w i)) with hP
   have hp : coeffPoly n (eigPoly n m) = C κ * P := by
     refine eq_of_eval_eq_off _ _ {-1} fun t ht => ?_
     have ht' : t ≠ -1 := by simpa using ht
-    rw [coeffPoly_eval_eq n _ t ht', heig, eval_smul, smul_eq_mul, hG]
+    rw [coeffPoly_eval_eq n _ t ht', (eigPoly_spec n m hm hmn).2.2, eval_smul, smul_eq_mul, hG]
     have := prod_moebius n m hm hmn z (fun i => (hz01 i).2.ne) t ht'
-    simp only [eval_mul, eval_X, eval_sub, eval_C, eval_prod, eval_pow, eval_add, eval_one, hP]
+    simp only [eval_mul, eval_X, eval_sub, eval_C, eval_prod, eval_pow, eval_add, hP]
     rw [mul_left_comm, this, hκ, add_comm t 1]
     ring
-  have hX1 : (X + 1 : ℝ[X]).Monic := by simpa using monic_X_add_C (1 : ℝ)
-  have hPmon : P.Monic :=
-    (monic_X.mul (hX1.pow _)).mul (monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _)
+  have hPmon : P.Monic := (monic_X.mul ((monic_X_add_C 1).pow _)).mul
+    (monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _)
   have hle : Finset.univ.val.map w ≤ P.roots := by
     rw [hP, roots_mul (by rw [← hP]; exact hPmon.ne_zero), roots_prod_fin_X_sub_C]
     exact Multiset.le_add_left _ _
   have hc1 : m - 2 ≤ (coeffPoly n (eigPoly n m)).roots.countP (0 < ·) := by
-    rw [hp, roots_C_mul _ hκ0]
-    calc m - 2 = (Finset.univ.val.map w).card := by simp
-      _ = (Finset.univ.val.map w).countP (0 < ·) :=
-          (Multiset.countP_eq_card.mpr (by simp [hwpos])).symm
-      _ ≤ P.roots.countP (0 < ·) := Multiset.countP_le_of_le _ hle
+    have := Multiset.countP_le_of_le (0 < ·) hle
+    rwa [Multiset.countP_eq_card.mpr (by simp [hwpos]), Multiset.card_map, Finset.card_val,
+      Finset.card_univ, Fintype.card_fin, ← roots_C_mul P hκ0, ← hp] at this
   have hc2 := roots_countP_pos_le_signVariations (coeffPoly n (eigPoly n m))
-  obtain ⟨s, hs1, hs2⟩ := signVariations_coeffPoly_le n hn _ (eigPoly_eval_zero n m hm hmn)
+  obtain ⟨s, hs1, hs2⟩ := signVariations_coeffPoly_le n (by lia) _ (eigPoly_eval_zero n m hm hmn)
     (eigPoly_eval_one n m hm hmn)
-  have hsub : s ⊆ Finset.univ.image z := by
-    intro x hx
+  have hcard := Finset.card_le_card (s := s) (t := Finset.univ.image z) fun x hx => by
     obtain ⟨e1, e2, e3⟩ := hs2 x hx
     rw [hG] at e1
     simp only [eval_mul, eval_X, eval_sub, eval_C, eval_prod] at e1
-    have hx1 : x - 1 ≠ 0 := sub_ne_zero.mpr e3.ne
-    obtain ⟨i, -, hi⟩ := Finset.prod_eq_zero_iff.mp
-      ((mul_eq_zero.mp e1).resolve_left (mul_ne_zero e2.ne' hx1))
+    obtain ⟨i, -, hi⟩ := Finset.prod_eq_zero_iff.mp ((mul_eq_zero.mp e1).resolve_left
+      (mul_ne_zero e2.ne' (sub_ne_zero.mpr e3.ne)))
     exact Finset.mem_image.mpr ⟨i, Finset.mem_univ _, (sub_eq_zero.mp hi).symm⟩
-  have hcard := Finset.card_le_card hsub
   have himg : (Finset.univ.image z).card = (Finset.univ : Finset (Fin (m - 2))).card :=
     le_antisymm Finset.card_image_le (by simp; lia)
   exact fun a b hab => Finset.card_image_iff.mp himg (Finset.mem_univ a) (Finset.mem_univ b) hab

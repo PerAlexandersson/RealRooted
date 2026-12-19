@@ -93,22 +93,16 @@ private theorem exists_cubic_tie_of_parameters {α β γ : ℝ}
   let s : ℂ := u + v * Complex.I
   have hre : s.re = u := by simp [s]
   have him : s.im = v := by simp [s]
-  have hs : s ≠ 0 := by intro hs; apply hv; rw [← him, hs]; rfl
+  have hs : s ≠ 0 := fun hs => hv (by rw [← him, hs]; rfl)
   obtain ⟨a, b, hab, hsab, hp, hn, ha⟩ :=
     Complex.exists_equal_norm_pair (s := s) (k := q + 1) (by linarith) hs
   have hβs : (β : ℂ) = (q : ℂ) * s ^ 2 - (α : ℂ) * s := by
-    apply Complex.ext
-    · simp only [Complex.ofReal_re, Complex.sub_re, Complex.mul_re,
-        Complex.ofReal_im, pow_two, hre, him]
-      linear_combination hb - u * hu
-    · simp only [Complex.ofReal_im, Complex.sub_im, Complex.mul_im,
-        Complex.mul_re, Complex.ofReal_re, pow_two, zero_mul, hre, him]
-      linear_combination -v * hu
+    rw [← hu, show β = -(q * (u ^ 2 + v ^ 2)) by linarith]
+    push_cast
+    linear_combination (-(q : ℂ) * v ^ 2) * Complex.I_sq
   let x : ℂ := (γ : ℂ) - a * b * ((α : ℂ) + s)
   have hxi : x.im = -(q + 1) * v * (2 * α * u + 3 * u ^ 2 - v ^ 2) := by
-    dsimp [x]
-    rw [hp]
-    simp only [Complex.ofReal_im, Complex.mul_im, Complex.mul_re,
+    simp only [x, hp, Complex.sub_im, Complex.ofReal_im, Complex.mul_im, Complex.mul_re,
       Complex.ofReal_re, Complex.add_re, Complex.add_im, Complex.ofReal_add,
       Complex.ofReal_one, Complex.one_re, Complex.one_im, pow_two, zero_mul,
       zero_add, add_zero, sub_zero, hre, him]
@@ -117,12 +111,8 @@ private theorem exists_cubic_tie_of_parameters {α β γ : ℝ}
     rw [← hu]
     linear_combination hb
   have hx : x.im ≠ 0 := by
-    intro hx
-    have he : q * x.im = -(q + 1) * v * (α ^ 2 + 2 * α * u + β) := by
-      rw [hG, hxi]
-      ring
-    rw [hx, mul_zero] at he
-    exact (mul_ne_zero (mul_ne_zero (by linarith : -(q + 1) ≠ 0) hv) hg.ne) he.symm
+    rw [hxi]
+    exact mul_ne_zero (mul_ne_zero (by linarith) hv) fun h0 => hg.ne (by rw [hG, h0, mul_zero])
   refine ⟨x, hx, (constantTermCubic_not_hasUniqueSimpleDominantRoot_iff_vieta hx).mpr
     ⟨a, b, hab, hn, ?_, ?_, ?_⟩⟩
   · simp only [add_assoc, hsab]
@@ -131,17 +121,12 @@ private theorem exists_cubic_tie_of_parameters {α β γ : ℝ}
     ring
   · simp only [add_assoc, hsab]
     rfl
-  · have hgap : Complex.normSq ((α : ℂ) + s) - Complex.normSq a =
-        α ^ 2 + 2 * α * u + β := by
-      rw [ha]
-      simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
-        Complex.ofReal_re, Complex.ofReal_im, zero_add, hre, him]
-      linear_combination -hb
-    rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq] at hgap
-    have hn0 := norm_nonneg ((α : ℂ) + s)
-    have hn1 := norm_nonneg a
-    have he : ‖(α : ℂ) + s‖ ≤ ‖a‖ := by nlinarith
-    simpa only [add_assoc, hsab] using he
+  · simp only [add_assoc, hsab]
+    refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp ?_
+    rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq, ha]
+    simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.ofReal_re,
+      Complex.ofReal_im, zero_add, hre, him]
+    nlinarith
 
 private theorem exists_cubic_tie_zero (γ : ℝ) :
     ∃ x : ℂ, x.im ≠ 0 ∧ ¬(constantTermCubic 0 0 γ x).HasUniqueSimpleDominantRoot := by

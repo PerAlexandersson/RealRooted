@@ -62,6 +62,8 @@ theorem strictInterl_quadratic_of_remainder {a b c p d α β : ℝ}
     simp only [C_mul, C_add]; ring
   have hap : a * p ≠ 0 := by positivity
   have hα2 : 0 < α ^ 2 := by nlinarith
+  have hw : (2 * a * β - b * α) ^ 2 < α ^ 2 * (b ^ 2 - 4 * a * c) := by
+    nlinarith [mul_neg_of_pos_of_neg ha hcert]
   have hD : 0 < b ^ 2 - 4 * a * c := by
     have hDα : 0 < α ^ 2 * (b ^ 2 - 4 * a * c) := by nlinarith [sq_nonneg (2 * a * β - b * α)]
     exact (pos_iff_pos_of_mul_pos hDα).mp hα2
@@ -75,38 +77,20 @@ theorem strictInterl_quadratic_of_remainder {a b c p d α β : ℝ}
   · rw [hform, natDegree_cubic hap, hfdeg]; norm_num
   · rw [hform, natDegree_cubic hap, hfdeg]
   · intro r hr
-    have hroots := roots_quadratic_posLead ha hD.le
-    have hr' : r ∈ (C a * X ^ 2 + C b * X + C c).roots := (mem_roots (by
-      intro h0; rw [h0] at hfdeg; simp at hfdeg)).2 hr
-    rw [hroots] at hr'
-    set s := Real.sqrt (b ^ 2 - 4 * a * c) with hs_def
-    have hs : s ^ 2 = b ^ 2 - 4 * a * c := Real.sq_sqrt hD.le
-    have hs0 : 0 < s := Real.sqrt_pos.mpr hD
-    have hu : (2 * a * β - α * b) ^ 2 < (-(α * s)) ^ 2 := by rw [neg_sq, mul_pow, hs]; nlinarith
-    have hu' := abs_lt_of_sq_lt_sq' hu (by nlinarith)
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hr'
+    have hz : a * r ^ 2 + b * r + c = 0 := by simpa using hr
     have hrt : (C a * X ^ 2 + C b * X + C c).derivative.eval r = 2 * a * r + b := by
       simp
       ring
     simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, hrt]
-    have h2a : 0 < 2 * a := by positivity
-    have hz : a * r ^ 2 + b * r + c = 0 := by simpa using hr
     rw [hz, zero_mul, zero_add]
-    rcases hr' with rfl | rfl
-    · have h2 : 2 * a * ((-b - s) / (2 * a)) + b = -s := by field_simp; ring
-      have h3 : (α * ((-b - s) / (2 * a)) + β) = ((2 * a * β - α * b) - α * s) / (2 * a) := by
-        field_simp
-        ring
-      rw [h2, h3]
-      refine mul_neg_of_pos_of_neg (div_pos ?_ h2a) (neg_neg_of_pos hs0)
-      linarith [hu'.1]
-    · have h2 : 2 * a * ((-b + s) / (2 * a)) + b = s := by field_simp; ring
-      have h3 : (α * ((-b + s) / (2 * a)) + β) = ((2 * a * β - α * b) + α * s) / (2 * a) := by
-        field_simp
-        ring
-      rw [h2, h3]
-      refine mul_neg_of_neg_of_pos (div_neg_of_neg_of_pos ?_ h2a) hs0
-      linarith [hu'.2]
+    have hm : (2 * a * r + b) ^ 2 = b ^ 2 - 4 * a * c := by linear_combination 4 * a * hz
+    have hlt : (2 * a * β - b * α) * (2 * a * r + b) < -α * (b ^ 2 - 4 * a * c) := by
+      refine (abs_lt_of_sq_lt_sq' (a := (2 * a * β - b * α) * (2 * a * r + b)) ?_
+        (by nlinarith)).2
+      rw [mul_pow, hm]
+      nlinarith
+    refine neg_of_mul_neg_right (a := 2 * a) ?_ (by positivity)
+    nlinarith
 
 /-- Rows `q ^ m * R` and `q ^ (m + 1) * S` interlace when `q * S` leaves a
 remainder certificate after division by the quadratic `R`. -/

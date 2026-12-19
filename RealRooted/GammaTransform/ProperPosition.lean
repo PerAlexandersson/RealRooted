@@ -278,7 +278,7 @@ private lemma preferredRoots_shape_of_strictInterl {d : ℕ} {γ δ : ℝ[X]}
     exact (listAlternates_iff_interleaves_of_length hlen).1 halt
 
 /-- A preferred-root shape expands to interlacing of adjacent gamma transforms. -/
-private lemma strictInterl_gammaTransform_of_preferredRoots_shape
+private theorem strictInterl_gammaTransform_of_preferredRoots_shape
     {d : ℕ} {γ δ : ℝ[X]}
     (hγdeg : γ.natDegree ≤ d / 2) (hδdeg : δ.natDegree ≤ (d + 1) / 2)
     (hγ : γ ≠ 0) (hδ : δ ≠ 0)
@@ -294,47 +294,31 @@ private lemma strictInterl_gammaTransform_of_preferredRoots_shape
         ((preferredRoots d γ).length = (preferredRoots (d + 1) δ).length ∧
           ListAlternates (preferredRoots d γ) (preferredRoots (d + 1) δ)))) :
     StrictInterl (gammaTransform d γ) (gammaTransform (d + 1) δ) := by
-  let ss := preferredRoots d γ
-  let rs := preferredRoots (d + 1) δ
-  rcases hpreferred with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
-  · have hcenter : d - 2 * γ.natDegree =
-        (d + 1 - 2 * δ.natDegree) + 1 := by
-      rw [← hsslen, ← hrslen]
-      have hγmul : γ.natDegree * 2 ≤ d := Nat.mul_le_of_le_div 2 _ _ hγdeg
-      lia
-    have hfull := (listInterlaces_reciprocalCenterRoots_succ_iff
-      (d + 1 - 2 * δ.natDegree) (fun _ hx ↦ mem_preferredRoots hx)
-      (fun _ hx ↦ mem_preferredRoots hx) hlen).2 hint
-    rw [← hcenter] at hfull
-    have hfull_len :
-        (reciprocalCenterRoots (d - 2 * γ.natDegree) ss).length + 1 =
-          (reciprocalCenterRoots (d + 1 - 2 * δ.natDegree) rs).length := by
-      simp [reciprocalCenterRoots]
-      lia
-    have hi := (listInterlaces_iff_interleaves_of_length hfull_len).1 hfull
-    exact ⟨hTγrr, hTδrr, _, _, hi.pairwise_left, hi.pairwise_right,
-      coe_reciprocalCenterRoots_eq_roots hγdeg hγ hTγneg,
-      coe_reciprocalCenterRoots_eq_roots hδdeg hδ hTδneg,
-      Or.inl ⟨hfull_len, hfull⟩⟩
-  · have hcenter : d + 1 - 2 * δ.natDegree =
-        (d - 2 * γ.natDegree) + 1 := by
-      rw [← hsslen, ← hrslen]
-      have hδmul : δ.natDegree * 2 ≤ d + 1 := Nat.mul_le_of_le_div 2 _ _ hδdeg
-      lia
-    have hfull := (listInterlaces_reciprocalCenterRoots_same_iff
-      (d - 2 * γ.natDegree) (fun _ hx ↦ mem_preferredRoots hx)
-      (fun _ hx ↦ mem_preferredRoots hx) hlen).2 halt
-    rw [← hcenter] at hfull
-    have hfull_len :
-        (reciprocalCenterRoots (d - 2 * γ.natDegree) ss).length + 1 =
-          (reciprocalCenterRoots (d + 1 - 2 * δ.natDegree) rs).length := by
-      simp [reciprocalCenterRoots]
-      lia
-    have hi := (listInterlaces_iff_interleaves_of_length hfull_len).1 hfull
-    exact ⟨hTγrr, hTδrr, _, _, hi.pairwise_left, hi.pairwise_right,
-      coe_reciprocalCenterRoots_eq_roots hγdeg hγ hTγneg,
-      coe_reciprocalCenterRoots_eq_roots hδdeg hδ hTδneg,
-      Or.inl ⟨hfull_len, hfull⟩⟩
+  have hγmul : γ.natDegree * 2 ≤ d := Nat.mul_le_of_le_div 2 _ _ hγdeg
+  have hδmul : δ.natDegree * 2 ≤ d + 1 := Nat.mul_le_of_le_div 2 _ _ hδdeg
+  have hlen := hpreferred.imp (·.1) (·.1)
+  have hfull : ListInterlaces
+      (reciprocalCenterRoots (d - 2 * γ.natDegree) (preferredRoots d γ))
+      (reciprocalCenterRoots (d + 1 - 2 * δ.natDegree) (preferredRoots (d + 1) δ)) := by
+    rcases hpreferred with ⟨hlen, hint⟩ | ⟨hlen, halt⟩
+    · have := (listInterlaces_reciprocalCenterRoots_succ_iff
+        (d + 1 - 2 * δ.natDegree) (fun _ hx ↦ mem_preferredRoots hx)
+        (fun _ hx ↦ mem_preferredRoots hx) hlen).2 hint
+      rwa [← show d - 2 * γ.natDegree = (d + 1 - 2 * δ.natDegree) + 1 by lia] at this
+    · have := (listInterlaces_reciprocalCenterRoots_same_iff
+        (d - 2 * γ.natDegree) (fun _ hx ↦ mem_preferredRoots hx)
+        (fun _ hx ↦ mem_preferredRoots hx) hlen).2 halt
+      rwa [← show d + 1 - 2 * δ.natDegree = (d - 2 * γ.natDegree) + 1 by lia] at this
+  have hfull_len :
+      (reciprocalCenterRoots (d - 2 * γ.natDegree) (preferredRoots d γ)).length + 1 =
+        (reciprocalCenterRoots (d + 1 - 2 * δ.natDegree)
+          (preferredRoots (d + 1) δ)).length := by
+    simp [reciprocalCenterRoots]
+    lia
+  have hi := (listInterlaces_iff_interleaves_of_length hfull_len).1 hfull
+  exact ⟨hTγrr, hTδrr, _, _, hi.pairwise_left, hi.pairwise_right,
+    coe_reciprocalCenterRoots_eq_roots hγdeg hγ hTγneg,
+    coe_reciprocalCenterRoots_eq_roots hδdeg hδ hTδneg, Or.inl ⟨hfull_len, hfull⟩⟩
 
 /-- Hoster--Stump, Proposition 2.5: interlacing is equivalent before and
 after applying adjacent-degree gamma transforms. -/

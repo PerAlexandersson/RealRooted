@@ -38,6 +38,11 @@ theorem orderedRoot_isRoot_of_splits
   Polynomial.isRoot_of_mem_roots <|
     orderedRoot_mem_roots (by rw [Polynomial.splits_iff_card_roots.mp hp, hdeg]) i
 
+/-- The sorted root list of a split polynomial of degree `n` has length `n`. -/
+private theorem length_sort_roots_of_splits {p : ℝ[X]} {n : ℕ} (hp : p.Splits)
+    (hdeg : p.natDegree = n) : (p.roots.sort (· ≤ ·)).length = n := by
+  rw [Multiset.length_sort, Polynomial.splits_iff_card_roots.mp hp, hdeg]
+
 /-- For two nonzero, split polynomials of degree `n`, interlacing is
 equivalent to the coordinate bounds on their canonically ordered roots. -/
 theorem strictInterl_iff_orderedRoot_bounds
@@ -49,54 +54,31 @@ theorem strictInterl_iff_orderedRoot_bounds
       (∀ i : Fin n, orderedRoot p n i ≤ orderedRoot q n i) ∧
       (∀ (i : Fin n) (hi : i.val + 1 < n),
         orderedRoot q n i ≤ orderedRoot p n ⟨i.val + 1, hi⟩) := by
+  have hsl := length_sort_roots_of_splits hpSplits hpDegree
+  have hrl := length_sort_roots_of_splits hqSplits hqDegree
   constructor
-  · intro h
-    obtain ⟨_, _, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩ := h
-    have hssLength : ss.length = n := by
-      rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hpSplits, hpDegree]
-    have hrsLength : rs.length = n := by
-      rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hqSplits, hqDegree]
-    obtain ⟨_, halt⟩ := hshape.resolve_left (by intro hbad; lia)
-    have hssCanonical : p.roots.sort (· ≤ ·) = ss := by
+  · rintro ⟨_, _, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
+    have hssC : p.roots.sort (· ≤ ·) = ss := by
       rw [← hss_eq, Multiset.coe_sort]
       exact List.mergeSort_eq_self (· ≤ ·) hss
-    have hrsCanonical : q.roots.sort (· ≤ ·) = rs := by
+    have hrsC : q.roots.sort (· ≤ ·) = rs := by
       rw [← hrs_eq, Multiset.coe_sort]
       exact List.mergeSort_eq_self (· ≤ ·) hrs
-    obtain ⟨hleft, hright⟩ :=
-      listAlternates_getD_bounds ss rs halt (by lia)
-    constructor
-    · intro i
-      change (p.roots.sort (· ≤ ·)).getD i.val 0 ≤
-        (q.roots.sort (· ≤ ·)).getD i.val 0
-      rw [hssCanonical, hrsCanonical]
-      exact hleft i.val (by lia)
-    · intro i hi
-      change (q.roots.sort (· ≤ ·)).getD i.val 0 ≤
-        (p.roots.sort (· ≤ ·)).getD (i.val + 1) 0
-      rw [hssCanonical, hrsCanonical]
-      exact hright i.val (by lia)
+    rw [hssC] at hsl
+    rw [hrsC] at hrl
+    obtain ⟨_, halt⟩ := hshape.resolve_left (by intro hbad; lia)
+    obtain ⟨hleft, hright⟩ := listAlternates_getD_bounds ss rs halt (by lia)
+    exact ⟨fun i => by simpa only [orderedRoot, hssC, hrsC] using hleft i (by lia),
+      fun i hi => by simpa only [orderedRoot, hssC, hrsC] using hright i (by lia)⟩
   · rintro ⟨hleft, hright⟩
-    let ss := p.roots.sort (· ≤ ·)
-    let rs := q.roots.sort (· ≤ ·)
-    have hssLength : ss.length = n := by
-      rw [show ss = p.roots.sort (· ≤ ·) by rfl, Multiset.length_sort,
-        Polynomial.splits_iff_card_roots.mp hpSplits, hpDegree]
-    have hrsLength : rs.length = n := by
-      rw [show rs = q.roots.sort (· ≤ ·) by rfl, Multiset.length_sort,
-        Polynomial.splits_iff_card_roots.mp hqSplits, hqDegree]
-    refine ⟨⟨hpNe, hpSplits⟩, ⟨hqNe, hqSplits⟩, ss, rs,
-      Multiset.pairwise_sort .., Multiset.pairwise_sort .., ?_, ?_,
-      Or.inr ⟨by lia, ?_⟩⟩
-    · simp [ss]
-    · simp [rs]
-    · apply listAlternates_of_getD_bounds ss rs (by lia)
-      · intro i hi
-        let k : Fin n := ⟨i, by lia⟩
-        simpa only [orderedRoot, ss, rs, k] using hleft k
-      · intro i hi
-        let k : Fin n := ⟨i, by lia⟩
-        simpa only [orderedRoot, ss, rs, k] using hright k (by lia)
+    refine ⟨⟨hpNe, hpSplits⟩, ⟨hqNe, hqSplits⟩, p.roots.sort (· ≤ ·),
+      q.roots.sort (· ≤ ·), Multiset.pairwise_sort .., Multiset.pairwise_sort .., by simp,
+      by simp, Or.inr ⟨by lia, ?_⟩⟩
+    apply listAlternates_of_getD_bounds _ _ (by lia)
+    · intro i hi
+      simpa only [orderedRoot] using hleft ⟨i, by lia⟩
+    · intro i hi
+      simpa only [orderedRoot] using hright ⟨i, by lia⟩ (by lia)
 
 /-- Same-degree interlacing bounds corresponding increasing roots. -/
 theorem StrictInterl.orderedRoot_le {p q : ℝ[X]} {n : ℕ}

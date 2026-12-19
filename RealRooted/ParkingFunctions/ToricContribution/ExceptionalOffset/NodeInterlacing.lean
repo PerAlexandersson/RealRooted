@@ -303,54 +303,30 @@ private theorem exceptionalRoot_interlacing_jPolynomialRoot
       jPolynomialRoot m ε i <
         orderedRoot (rPolynomial m ε m) m (Fin.cast (by lia) i.succ) := by
   have hRmDegree := rPolynomial_exceptional_natDegree m ε
-  have hRprevDegree :=
-    (rPolynomial_rightClosedIntervalRootData m ε (m - 1) hm le_rfl).natDegree_eq
   have hleftBounds := StrictInterl.orderedRoot_le
-    (rPolynomial_exceptional_strictInterl m ε hm) hRmDegree hRprevDegree
-  let B : ℝ := (ε : ℝ) + 1 / 2 + m + 1 / 2
-  have hB : 0 < B := by positivity
-  have hBlower : (ε : ℝ) + 1 / 2 + m - 1 < B := by
-    dsimp only [B]
-    linarith
+    (rPolynomial_exceptional_strictInterl m ε hm) hRmDegree
+    (rPolynomial_rightClosedIntervalRootData m ε (m - 1) hm le_rfl).natDegree_eq
   have hbaseStrictInterlUpper : StrictInterl (exceptionalBasePolynomial m ε)
       (rPolynomial m ε m) := by
     rw [← exceptionalEulerInverse_upper_eq_rPolynomial]
-    apply exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse
-      m ε hm hB hBlower
-    exact (exceptionalEulerInverse_upper_strictInterl_lower m ε hm).1.2
-  have hbaseDegree := exceptionalBasePolynomial_natDegree m ε
-  have hrightBounds := StrictInterl.orderedRoot_le
-    hbaseStrictInterlUpper hbaseDegree hRmDegree
+    exact exceptionalBasePolynomial_strictInterl_exceptionalEulerInverse m ε hm
+      (by positivity) (by linarith)
+      (exceptionalEulerInverse_upper_strictInterl_lower m ε hm).1.2
+  have hrightBounds := StrictInterl.orderedRoot_le hbaseStrictInterlUpper
+    (exceptionalBasePolynomial_natDegree m ε) hRmDegree
   have hbaseJ := shiftedJacobiMonicRoot_base_interlacing_jacobi
-    (m - 1) (α := (ε : ℝ) - 1 / 2) (by
-      have hε : 0 ≤ (ε : ℝ) := by positivity
-      linarith)
-  constructor
-  · intro i
-    have hweak := hleftBounds (Fin.cast (by lia) i.castSucc)
-    rw [show orderedRoot (rPolynomial m ε (m - 1)) m
-        (Fin.cast (by lia) i.castSucc) =
-          signedDiagonalRoot m ε (m - 1) i by
-      simpa [RealRooted.orderedRoot] using
-        orderedRoot_finite_eq_signedDiagonalRoot
-          m ε (m - 1) hm le_rfl i] at hweak
-    exact hweak.trans_lt
-      ((signedDiagonalRoot_terminal_interlacing_jPolynomialRoot m ε hm).1 i)
-  · intro i
-    have hmEq : m - 1 + 1 = m := by lia
-    have hnodeBase :
-        shiftedJacobiMonicRoot (m - 1) i
-            ((ε : ℝ) - 1 / 2 + 3 / 2) 1 <
-          shiftedJacobiMonicRoot m (Fin.cast hmEq i.succ)
-            ((ε : ℝ) - 1 / 2) 0 := by
-      rw [← shiftedJacobiMonicRoot_cast_degree hmEq i.succ]
-      exact hbaseJ.2 i
-    rw [show (ε : ℝ) - 1 / 2 + 3 / 2 = (ε : ℝ) + 1 by ring,
+    (m - 1) (α := (ε : ℝ) - 1 / 2) (by linarith [(ε.cast_nonneg : (0 : ℝ) ≤ ε)])
+  refine ⟨fun i => (hleftBounds _).trans_lt (lt_of_eq_of_lt ?_
+    ((signedDiagonalRoot_terminal_interlacing_jPolynomialRoot m ε hm).1 i)), fun i => ?_⟩
+  · simpa [RealRooted.orderedRoot] using
+      orderedRoot_finite_eq_signedDiagonalRoot m ε (m - 1) hm le_rfl i
+  · have hmEq : m - 1 + 1 = m := by lia
+    have h := hbaseJ.2 i
+    rw [shiftedJacobiMonicRoot_cast_degree hmEq i.succ,
+      show (ε : ℝ) - 1 / 2 + 3 / 2 = (ε : ℝ) + 1 by ring,
       ← jPolynomialRoot_eq_monicRoot m ε hm i,
-      ← orderedRoot_exceptionalBasePolynomial_eq_monicRoot m ε
-        (Fin.cast (by lia) i.succ)] at hnodeBase
-    exact hnodeBase.trans_le
-      (hrightBounds (Fin.cast (by lia) i.succ))
+      ← orderedRoot_exceptionalBasePolynomial_eq_monicRoot m ε] at h
+    exact h.trans_le (hrightBounds _)
 
 /-- At every indexed Jacobi node, the exceptional toric-contribution
 polynomial has the positive derivative-oriented sign. -/

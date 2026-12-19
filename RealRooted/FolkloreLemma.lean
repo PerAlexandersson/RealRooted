@@ -177,52 +177,25 @@ theorem strictInterl_right_shear_of_scaled_cancellation {f g : ℝ[X]} (c : ℝ)
     (hlc : f.leadingCoeff = (C c * g).leadingCoeff)
     (hcancel_pos : HasPosLeadingCoeff (f - X * (C c * g))) :
     StrictInterl g (f - X * g) := by
-  have hc_pos : 0 < c := lt_trans zero_lt_one hc
-  have hc_ne : c ≠ 0 := ne_of_gt hc_pos
-  have hscaled : StrictInterl (C c * g) f := StrictInterl.C_mul_left hgf hc_ne
-  have hdeg_scaled : (C c * g).natDegree + 1 = f.natDegree := by rw [natDegree_C_mul hc_ne, hdeg]
-  have hg_scaled_nonpos : ∀ r ∈ (C c * g).roots, r ≤ 0 := by
-    simpa [roots_C_mul _ hc_ne] using hg_nonpos
-  have hpair := strictInterl_sub_X_mul_pair_of_eq_posLeadingCoeff
-    hscaled hf_pos hlc hdeg_scaled hf_nonpos hg_scaled_nonpos hcancel_pos
-  have hleft_scaled : StrictInterl (C c⁻¹ * (C c * g)) (f - X * (C c * g)) :=
-    StrictInterl.C_mul_left hpair.1 (inv_ne_zero hc_ne)
-  have hcancel_left : C c⁻¹ * (C c * g) = g := by
-    calc
-      C c⁻¹ * (C c * g) = C (c⁻¹ * c) * g := by grind
-      _ = g := by simp [hc_ne]
-  have hleft : StrictInterl g (f - X * (C c * g)) := by rwa [hcancel_left] at hleft_scaled
+  have hc_pos : 0 < c := zero_lt_one.trans hc
+  have hc_ne : c ≠ 0 := hc_pos.ne'
   have hinv_pos : 0 < c⁻¹ := inv_pos.mpr hc_pos
   have hone_sub_inv_pos : 0 < 1 - c⁻¹ := by rwa [sub_pos, inv_lt_one₀ hc_pos]
-  have hfirst : StrictInterl g (C (1 - c⁻¹) * f) :=
-    StrictInterl.C_mul_right hgf (ne_of_gt hone_sub_inv_pos)
-  have hsecond : StrictInterl g (C c⁻¹ * (f - X * (C c * g))) :=
-    StrictInterl.C_mul_right hleft (ne_of_gt hinv_pos)
-  have hsum : StrictInterl g
-      ([C (1 - c⁻¹) * f, C c⁻¹ * (f - X * (C c * g))] : List ℝ[X]).sum := by
-    apply StrictInterl.sum_left_of_common_left_signed
-    · intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hfirst
-      · exact hsecond
-    · intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hasPosLeadingCoeff_C_mul hone_sub_inv_pos hf_pos
-      · exact hasPosLeadingCoeff_C_mul hinv_pos hcancel_pos
-    · simp
   have hcinv : C c⁻¹ * C c = (1 : ℝ[X]) := by rw [← map_mul, inv_mul_cancel₀ hc_ne, map_one]
-  have hsum_eq :
-      ([C (1 - c⁻¹) * f, C c⁻¹ * (f - X * (C c * g))] : List ℝ[X]).sum =
-        f - X * g := by
-    simp only [List.sum_cons, List.sum_nil, add_zero]
-    calc
-      C (1 - c⁻¹) * f + C c⁻¹ * (f - X * (C c * g)) =
-          (C (1 - c⁻¹) + C c⁻¹) * f - (C c⁻¹ * C c) * (X * g) := by ring
-      _ = f - X * g := by
-        rw [← map_add, sub_add_cancel, map_one, hcinv]
-        ring
+  have hpair := strictInterl_sub_X_mul_pair_of_eq_posLeadingCoeff
+    (StrictInterl.C_mul_left hgf hc_ne) hf_pos hlc (by rw [natDegree_C_mul hc_ne, hdeg])
+    hf_nonpos (by simpa [roots_C_mul _ hc_ne] using hg_nonpos) hcancel_pos
+  have hleft : StrictInterl g (f - X * (C c * g)) := by
+    have := StrictInterl.C_mul_left hpair.1 (inv_ne_zero hc_ne)
+    rwa [← mul_assoc, hcinv, one_mul] at this
+  have hsum := StrictInterl.add_of_left
+    (StrictInterl.C_mul_right hgf hone_sub_inv_pos.ne')
+    (StrictInterl.C_mul_right hleft hinv_pos.ne')
+    (hasPosLeadingCoeff_C_mul hone_sub_inv_pos hf_pos)
+    (hasPosLeadingCoeff_C_mul hinv_pos hcancel_pos)
+  have hsum_eq : C (1 - c⁻¹) * f + C c⁻¹ * (f - X * (C c * g)) = f - X * g := by
+    rw [map_sub, map_one]
+    linear_combination (-(X * g)) * hcinv
   rwa [hsum_eq] at hsum
 
 /-- If the oriented same-degree relation `U ≪ X * V` is already known, then
