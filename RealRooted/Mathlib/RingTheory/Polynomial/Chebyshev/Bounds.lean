@@ -206,25 +206,17 @@ theorem abs_eval_U_two_mul_le (m : ℕ) {x : K} (hx : |x| ≤ 1) :
   have hy0 : 0 ≤ y := by linarith
   have hA : 0 < 1 + 2 * m * x ^ 2 := by positivity
   rcases le_or_gt 1 (4 * (m : K) ^ 2 * y) with hbig | hsmall
-  · -- `y U² ≤ 1 ≤ y A²`
-    have hyU := one_sub_sq_mul_eval_U_sq_le_one (2 * (m : ℤ)) x
+  · have hyU := one_sub_sq_mul_eval_U_sq_le_one (2 * (m : ℤ)) x
     have hyA : 1 ≤ y * (1 + 2 * m * x ^ 2) ^ 2 := by
-      have hfac : y * (1 + 2 * m * x ^ 2) ^ 2 - 1 =
-          (1 - y) * ((4 * m ^ 2 * y - 1) * (1 - y) + (4 * m - 1) * y) := by
-        rw [hy_def]; ring
       have h1 : 0 ≤ (4 * (m : K) ^ 2 * y - 1) * (1 - y) :=
         mul_nonneg (by linarith) (by rw [hy_def]; nlinarith)
       have h2 : 0 ≤ (4 * (m : K) - 1) * y := mul_nonneg (by linarith) hy0
       nlinarith [mul_nonneg (show (0 : K) ≤ 1 - y by rw [hy_def]; nlinarith) (add_nonneg h1 h2)]
-    have hypos : 0 < y := by
-      rcases hy0.eq_or_lt with h | h
-      · rw [← h] at hbig; simp at hbig; linarith
-      · exact h
+    have hypos : 0 < y := lt_of_not_ge fun h => by nlinarith [sq_nonneg (m : K)]
     have hsq : (U K (2 * (m : ℤ))).eval x ^ 2 ≤ (1 + 2 * m * x ^ 2) ^ 2 :=
       le_of_mul_le_mul_left (by rw [← hy_def] at hyU; linarith) hypos
-    exact abs_le_of_sq_le_sq' hsq hA.le |>.elim (fun h1 h2 ↦ abs_le.mpr ⟨h1, h2⟩)
-  · -- near `±1`: reduce to `0 ≤ x` by parity
-    have key : ∀ z : K, 0 ≤ z → z ≤ 1 → 4 * (m : K) ^ 2 * (1 - z ^ 2) < 1 →
+    exact abs_le_of_sq_le_sq hsq hA.le
+  · have key : ∀ z : K, 0 ≤ z → z ≤ 1 → 4 * (m : K) ^ 2 * (1 - z ^ 2) < 1 →
         |(U K (2 * m)).eval z| ≤ 1 + 2 * m * z ^ 2 := by
       intro z hz0 hz1 hzs
       have habs : |z| ≤ 1 := abs_le.mpr ⟨by linarith, hz1⟩
@@ -232,19 +224,15 @@ theorem abs_eval_U_two_mul_le (m : ℕ) {x : K} (hx : |x| ≤ 1) :
       have h := congrArg (eval z) (U_two_mul_eq_sub_sum_sq K m)
       simp only [eval_sub, eval_add, eval_mul, eval_one, eval_X, eval_pow, eval_ofNat,
         eval_natCast, eval_finsetSum] at h
-      have hlow : (m : K) ≤ ∑ i ∈ range m, (U K i).eval z ^ 2 := by
-        calc (m : K) = ∑ _i ∈ range m, (1 : K) := by simp
-          _ ≤ ∑ i ∈ range m, (U K i).eval z ^ 2 :=
-            sum_le_sum fun i hi ↦ by nlinarith [hone i (mem_range.mp hi)]
-      have hupp : ∑ i ∈ range m, (U K i).eval z ^ 2 ≤ (m : K) * (m : K) ^ 2 := by
-        calc ∑ i ∈ range m, (U K i).eval z ^ 2 ≤ ∑ _i ∈ range m, (m : K) ^ 2 := by
-              refine sum_le_sum fun i hi ↦ ?_
-              have hb := abs_eval_U_le i habs
-              have hi' : (i : K) + 1 ≤ m := by have := mem_range.mp hi; exact_mod_cast this
-              have := sq_le_sq' (by linarith [neg_abs_le ((U K i).eval z)])
-                ((le_abs_self _).trans (hb.trans hi'))
-              linarith
-          _ = (m : K) * (m : K) ^ 2 := by simp
+      have hlow : (m : K) ≤ ∑ i ∈ range m, (U K i).eval z ^ 2 :=
+        (sum_le_sum (s := range m) (f := fun _ ↦ (1 : K)) (g := fun i : ℕ ↦ (U K i).eval z ^ 2)
+          fun i hi ↦ by nlinarith [hone i (mem_range.mp hi)]).trans_eq' (by simp)
+      have hupp : ∑ i ∈ range m, (U K i).eval z ^ 2 ≤ (m : K) * (m : K) ^ 2 :=
+        (sum_le_sum (s := range m) (f := fun i : ℕ ↦ (U K i).eval z ^ 2) (g := fun _ ↦ (m : K) ^ 2)
+          fun i hi ↦ by
+            have := abs_le.mp ((abs_eval_U_le i habs).trans (show (i : K) + 1 ≤ m by
+              exact_mod_cast mem_range.mp hi))
+            nlinarith).trans_eq (by simp)
       have hz2 : 0 ≤ 1 - z ^ 2 := by nlinarith
       rw [h, abs_le]
       constructor
@@ -253,9 +241,7 @@ theorem abs_eval_U_two_mul_le (m : ℕ) {x : K} (hx : |x| ≤ 1) :
     rcases le_total 0 x with hx0 | hx0
     · exact key x hx0 (abs_le.mp hx).2 hsmall
     · have hev : (U K (2 * (m : ℤ))).eval (-x) = (U K (2 * (m : ℤ))).eval x := by
-        have h := U_eval_neg (R := K) (2 * m) x
-        push_cast at h
-        rw [h, Int.negOnePow_two_mul, Units.val_one, Int.cast_one, one_mul]
+        simpa [Int.negOnePow_two_mul] using U_eval_neg (R := K) (2 * m) x
       have hk := key (-x) (by linarith) (by linarith [(abs_le.mp hx).1])
         (by rw [neg_sq]; exact hsmall)
       rwa [hev, neg_sq] at hk

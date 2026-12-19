@@ -437,61 +437,32 @@ private theorem strictData_liuWangRec (d : Nat) :
         (∀ r, (liuWangRec d (n + 1)).IsRoot r → r < 0)
   | 0, hn, _ => by lia
   | 1, _, hnd => by
-      have hInter : Interlaces (liuWangRec d 1) (liuWangRec d 2) :=
-        interlaces_liuWangRec_one_two d
-      have hOne_no_root : ∀ r, ¬ (liuWangRec d 1).IsRoot r := by simp
-      have hNoCommon : ∀ r, (liuWangRec d 2).IsRoot r → ¬ (liuWangRec d 1).IsRoot r := by simp
-      have hNeg : ∀ r, (liuWangRec d 2).IsRoot r → r < 0 :=
+      have hInter := interlaces_liuWangRec_one_two d
+      exact ⟨hInter, by simp,
         roots_neg_of_interlaces_of_eval_zero_pos hInter
           (liuWangRec_posLeadingCoeff d 2 (by lia))
-          (eval_zero_liuWangRec_pos d 2 (by lia) hnd)
-          (fun r hr => False.elim ((hOne_no_root r) hr))
-      exact ⟨hInter, hNoCommon, hNeg⟩
+          (eval_zero_liuWangRec_pos d 2 (by lia) hnd) (by simp)⟩
   | n + 2, hn, hnd => by
-      have hprev := strictData_liuWangRec d (n + 1) (by lia) (by lia)
-      have hInter : Interlaces (liuWangRec d (n + 1)) (liuWangRec d (n + 2)) := hprev.1
-      have hNoCommon :
-          ∀ r, (liuWangRec d (n + 2)).IsRoot r → ¬ (liuWangRec d (n + 1)).IsRoot r := hprev.2.1
-      have hNeg :
-          ∀ r, (liuWangRec d (n + 2)).IsRoot r → r < 0 := hprev.2.2
+      obtain ⟨hInter, hNoCommon, hNeg⟩ := strictData_liuWangRec d (n + 1) (by lia) (by lia)
+      have hc : ∀ r, (liuWangRec d (n + 2)).IsRoot r → r * (1 - r) < 0 := fun r hr ↦ by
+        have := hNeg r hr
+        nlinarith
       have hdeg :
           (liuWangRec d (n + 3)).natDegree = (liuWangRec d (n + 2)).natDegree + 1 := by
         rw [natDegree_liuWangRec d (n + 3) (by lia), natDegree_liuWangRec d (n + 2) (by lia)]
         lia
-      have hStrictInterl : StrictInterl (liuWangRec d (n + 2)) (liuWangRec d (n + 3)) :=
-        strictInterl_of_interlaces_evalCoeff_neg_succ hInter
-          (liuWangRec_posLeadingCoeff d (n + 1) (by lia))
-          (liuWangRec_posLeadingCoeff d (n + 3) (by lia))
-          hdeg
-          hNoCommon
-          (by
-            intro r hr
-            have hr_neg : r < 0 := hNeg r hr
-            have : (r : ℝ) * (1 - r) < 0 := by nlinarith
-            simp_all)
-      have hInter' : Interlaces (liuWangRec d (n + 2)) (liuWangRec d (n + 3)) :=
-        hStrictInterl.toInterlaces hdeg.symm
-      have hNoCommon' :
-          ∀ r, (liuWangRec d (n + 3)).IsRoot r → ¬ (liuWangRec d (n + 2)).IsRoot r := by
-        intro r hrootF hrootf
-        have : (liuWangRec d (n + 3)).eval r * (liuWangRec d (n + 1)).eval r < 0 := by
-          have hcoeff_neg : r * (1 - r) < 0 := by
-            have hr_neg : r < 0 := hNeg r hrootf
-            nlinarith
-          have hg_ne : (liuWangRec d (n + 1)).eval r ≠ 0 := by simp_all
-          have hsq_pos : 0 < ((liuWangRec d (n + 1)).eval r) ^ 2 :=
-            sq_pos_iff.mpr hg_ne
-          rw [eval_liuWangRec_mul_prev_of_isRoot hrootf]
-          exact mul_neg_of_neg_of_pos hcoeff_neg hsq_pos
-        have hEq : (liuWangRec d (n + 3)).eval r = 0 := by simp_all
-        grind
-      have hNeg' :
-          ∀ r, (liuWangRec d (n + 3)).IsRoot r → r < 0 :=
+      have hInter' := (strictInterl_of_interlaces_evalCoeff_neg_succ hInter
+        (liuWangRec_posLeadingCoeff d (n + 1) (by lia))
+        (liuWangRec_posLeadingCoeff d (n + 3) (by lia)) hdeg hNoCommon
+        (fun r hr ↦ by have := hc r hr; simp_all)).toInterlaces hdeg.symm
+      refine ⟨hInter', fun r h3 h2 ↦ ?_,
         roots_neg_of_interlaces_of_eval_zero_pos hInter'
           (liuWangRec_posLeadingCoeff d (n + 3) (by lia))
-          (eval_zero_liuWangRec_pos d (n + 3) (by lia) hnd)
-          hNeg
-      exact ⟨hInter', hNoCommon', hNeg'⟩
+          (eval_zero_liuWangRec_pos d (n + 3) (by lia) hnd) hNeg⟩
+      have h := eval_liuWangRec_mul_prev_of_isRoot h2
+      rw [h3.eq_zero, zero_mul] at h
+      have hne : (liuWangRec d (n + 1)).eval r ≠ 0 := hNoCommon r h2
+      nlinarith [mul_neg_of_neg_of_pos (hc r h2) (sq_pos_of_ne_zero hne)]
 
 lemma interlaces_liuWangRec_of_lt_threshold (d n : Nat)
     (hn : 1 ≤ n) (hnd : n + 1 ≤ d + 1) :

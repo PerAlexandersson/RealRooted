@@ -194,50 +194,28 @@ private theorem rootCount_band_signedReciprocal_schurSzegoComp
           (t < ·)).card ≤
         ((signedReciprocal d (schurSzegoComp d B p)).roots.filter
           (t < ·)).card + min 2 d := by
-  have hAne : A ≠ 0 := ne_zero_of_coeff_zero_pos hA0
-  have hBne : B ≠ 0 := ne_zero_of_coeff_zero_pos hB0
-  have hXB : IsPFPolynomial (X * B) := hB.X_mul
-  have hXBne : X * B ≠ 0 := mul_ne_zero X_ne_zero hBne
   have hcount : LiuOppositeSigns.RootCountCompatible A (X * B) :=
     LiuOppositeSigns.RootCountCompatible.of_compatible hcompat
-      (hA.hasNonnegCoeffs.pos_leadingCoeff hAne)
-      (hXB.hasNonnegCoeffs.pos_leadingCoeff hXBne)
-  have hband := rootCount_band_monicSignedReciprocal hA hB hAdeg hBdeg
-    hA0 hB0 hcount
-  have hBA := rootCountAbove_schurSzegoComp_reflect_le_add
-    (d := d) (ell := 0) (P := monicSignedReciprocal d A)
-    (Q := monicSignedReciprocal d B) (p := p) hd
-    (monicSignedReciprocal_monic hAdeg hA0.ne')
-    (monicSignedReciprocal_monic hBdeg hB0.ne')
-    (monicSignedReciprocal_splits hAdeg hA.splits)
-    (monicSignedReciprocal_splits hBdeg hB.splits)
+      (hA.hasNonnegCoeffs.pos_leadingCoeff (ne_zero_of_coeff_zero_pos hA0))
+      (hB.X_mul.hasNonnegCoeffs.pos_leadingCoeff
+        (mul_ne_zero X_ne_zero (ne_zero_of_coeff_zero_pos hB0)))
+  have hband := rootCount_band_monicSignedReciprocal hA hB hAdeg hBdeg hA0 hB0 hcount
+  have hBA := rootCountAbove_schurSzegoComp_reflect_le_add hd
+    (monicSignedReciprocal_monic hAdeg hA0.ne') (monicSignedReciprocal_monic hBdeg hB0.ne')
+    (monicSignedReciprocal_splits hAdeg hA.splits) (monicSignedReciprocal_splits hBdeg hB.splits)
     (natDegree_monicSignedReciprocal_eq hAdeg hA0.ne')
     (natDegree_monicSignedReciprocal_eq hBdeg hB0.ne')
     (Nat.zero_le d) hp hpdeg hp0 hp1 (fun x => by simpa using (hband x).1)
-  have hAB := rootCountAbove_schurSzegoComp_reflect_le_add
-    (d := d) (ell := min 2 d) (P := monicSignedReciprocal d B)
-    (Q := monicSignedReciprocal d A) (p := p) hd
-    (monicSignedReciprocal_monic hBdeg hB0.ne')
-    (monicSignedReciprocal_monic hAdeg hA0.ne')
-    (monicSignedReciprocal_splits hBdeg hB.splits)
-    (monicSignedReciprocal_splits hAdeg hA.splits)
+  have hAB := rootCountAbove_schurSzegoComp_reflect_le_add hd
+    (monicSignedReciprocal_monic hBdeg hB0.ne') (monicSignedReciprocal_monic hAdeg hA0.ne')
+    (monicSignedReciprocal_splits hBdeg hB.splits) (monicSignedReciprocal_splits hAdeg hA.splits)
     (natDegree_monicSignedReciprocal_eq hBdeg hB0.ne')
     (natDegree_monicSignedReciprocal_eq hAdeg hA0.ne')
     (min_le_right 2 d) hp hpdeg hp0 hp1 (fun x => (hband x).2)
   intro t
-  constructor
-  · have ht := hBA t
-    rw [schurSzegoComp_monicSignedReciprocal_reflect_eq,
-      schurSzegoComp_monicSignedReciprocal_reflect_eq,
-      Polynomial.roots_C_mul _ (inv_ne_zero hB0.ne'),
-      Polynomial.roots_C_mul _ (inv_ne_zero hA0.ne')] at ht
-    simpa using ht
-  · have ht := hAB t
-    rw [schurSzegoComp_monicSignedReciprocal_reflect_eq,
-      schurSzegoComp_monicSignedReciprocal_reflect_eq,
-      Polynomial.roots_C_mul _ (inv_ne_zero hA0.ne'),
-      Polynomial.roots_C_mul _ (inv_ne_zero hB0.ne')] at ht
-    exact ht
+  exact ⟨by simpa [schurSzegoComp_monicSignedReciprocal_reflect_eq, hA0.ne', hB0.ne']
+      using hBA t,
+    by simpa [schurSzegoComp_monicSignedReciprocal_reflect_eq, hA0.ne', hB0.ne'] using hAB t⟩
 
 /-! ## Positive-constant contraction -/
 

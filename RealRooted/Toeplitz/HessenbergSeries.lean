@@ -149,20 +149,14 @@ private theorem coeff_invOfUnit_eq_sum {K ι : Type*} [Field K]
       ∑ i ∈ s, -(z i * p.derivative.eval (z i))⁻¹ * (z i)⁻¹ ^ n := by
   classical
   have ha : a ≠ 0 := by
-    intro h
-    simp only [h, map_zero, zero_mul] at hfactor
-    simp only [hfactor, Polynomial.coeff_zero, zero_ne_one] at hp
-  have hroot (i : ι) (hi : i ∈ s) : p.eval (z i) = 0 := by
-    simp only [hfactor, Polynomial.eval_mul, Polynomial.eval_C,
-      Lagrange.eval_nodal_at_node hi, mul_zero]
+    rintro rfl
+    simp [hfactor] at hp
   have hzn (i : ι) (hi : i ∈ s) : z i ≠ 0 := by
     intro h
-    have hr := hroot i hi
-    rw [h, ← Polynomial.coeff_zero_eq_eval_zero, hp] at hr
-    exact one_ne_zero hr
+    have hr : p.eval (z i) = 0 := by simp [hfactor, Lagrange.eval_nodal_at_node hi]
+    simp [h, ← Polynomial.coeff_zero_eq_eval_zero, hp] at hr
   have hd (i : ι) : p.derivative.eval (z i) =
-      a * (Lagrange.nodal s z).derivative.eval (z i) := by
-    simp only [hfactor, Polynomial.derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C]
+      a * (Lagrange.nodal s z).derivative.eval (z i) := by simp [hfactor]
   have hb (i : ι) (hi : i ∈ s) :
       C (p.derivative.eval (z i))⁻¹ * (C a * Lagrange.nodal (s.erase i) z) =
         Lagrange.basis s z i := by
@@ -175,8 +169,7 @@ private theorem coeff_invOfUnit_eq_sum {K ι : Type*} [Field K]
     PowerSeries.C (-(z i * p.derivative.eval (z i))⁻¹) *
       PowerSeries.mk (fun n => (z i)⁻¹ ^ n)
   have hmul : F * (p : PowerSeries K) = 1 := by
-    dsimp only [F]
-    rw [Finset.sum_mul]
+    simp only [F, Finset.sum_mul]
     have he (i : ι) (hi : i ∈ s) :
         PowerSeries.C (-(z i * p.derivative.eval (z i))⁻¹) *
             PowerSeries.mk (fun n => (z i)⁻¹ ^ n) * (p : PowerSeries K) =
@@ -188,18 +181,11 @@ private theorem coeff_invOfUnit_eq_sum {K ι : Type*} [Field K]
       rw [Polynomial.coe_mul, ← mul_assoc,
         mul_assoc (PowerSeries.C _), geometric_mul_sub (z i) (hzn i hi),
         ← map_mul]
-      have hc : -(z i * p.derivative.eval (z i))⁻¹ * -z i =
-          (p.derivative.eval (z i))⁻¹ := by
-        rw [mul_inv_rev]
-        field_simp [hzn i hi]
-      rw [hc, ← Polynomial.coe_C, ← Polynomial.coe_mul, hb i hi]
+      rw [show -(z i * p.derivative.eval (z i))⁻¹ * -z i = (p.derivative.eval (z i))⁻¹ by
+        field_simp [hzn i hi], ← Polynomial.coe_C, ← Polynomial.coe_mul, hb i hi]
     rw [Finset.sum_congr rfl he]
-    change (∑ i ∈ s, Polynomial.coeToPowerSeries.ringHom (Lagrange.basis s z i)) = 1
-    rw [← map_sum]
-    have hi : ∑ i ∈ s, Lagrange.basis s z i = 1 := by
-      simpa only [Lagrange.interpolate_apply, Pi.one_apply, map_one, one_mul] using
-        Lagrange.interpolate_one hz hs
-    simp only [Polynomial.coeToPowerSeries.ringHom_apply, hi, Polynomial.coe_one]
+    simpa [map_sum] using congrArg Polynomial.coeToPowerSeries.ringHom
+      (Lagrange.sum_basis hz hs)
   have heq : F = PowerSeries.invOfUnit (p : PowerSeries K) 1 :=
     left_inv_eq_right_inv hmul (PowerSeries.mul_invOfUnit _ _ (by simpa using hp))
   rw [← heq]

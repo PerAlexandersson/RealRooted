@@ -1066,57 +1066,25 @@ lemma StrictlyAlternates.le_signVariations_of_strictMono
     (hrows : StrictMono rows) : q ≤ signVariations y := by
   by_cases hq : q = 0
   · simp [hq]
-  have hnonzero : ∀ i, y (rows i) ≠ 0 := by
-    intro i
+  have hnonzero : ∀ i, y (rows i) ≠ 0 := fun i ↦ by
     refine Fin.cases ?_ (fun j => ?_) i
-    · let i0 : Fin q := ⟨0, Nat.pos_of_ne_zero hq⟩
-      exact left_ne_zero_of_mul (ne_of_lt (h i0))
-    · exact right_ne_zero_of_mul (ne_of_lt (h j))
+    · exact left_ne_zero_of_mul (h ⟨0, Nat.pos_of_ne_zero hq⟩).ne
+    · exact right_ne_zero_of_mul (h j).ne
   have hsub :
       (List.ofFn (SignType.sign ∘ fun i => y (rows i))).Sublist
         (List.ofFn (SignType.sign ∘ y)) := by
     rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
-    let e0 :
-        Fin (List.ofFn (SignType.sign ∘ fun i => y (rows i))).length ≃o
-          Fin (q + 1) :=
-      Fin.castOrderIso List.length_ofFn
-    let e1 : Fin (q + 1) ↪o Fin m :=
-      OrderEmbedding.ofStrictMono rows hrows
-    let e2 :
-        Fin m ≃o Fin (List.ofFn (SignType.sign ∘ y)).length :=
-      (Fin.castOrderIso List.length_ofFn).symm
-    refine ⟨e0.toOrderEmbedding.trans (e1.trans e2.toOrderEmbedding), ?_⟩
-    intro i
-    simp only [List.get_ofFn, e0, e1, e2, RelEmbedding.trans_apply,
-      Function.comp_apply]
-    apply congrArg SignType.sign
-    apply congrArg y
-    apply Fin.ext
-    rfl
-  have hfilter :
-      (List.ofFn (SignType.sign ∘ fun i => y (rows i))).filter
-          (· ≠ 0) =
-        List.ofFn (SignType.sign ∘ fun i => y (rows i)) := by
-    rw [List.filter_eq_self]
-    intro s hs
-    simp only [List.mem_ofFn] at hs
-    obtain ⟨i, rfl⟩ := hs
-    simp [Function.comp_apply, hnonzero i]
-  have hsub_nonzero :
-      (List.ofFn (SignType.sign ∘ fun i => y (rows i))).Sublist
-        ((List.ofFn (SignType.sign ∘ y)).filter (· ≠ 0)) := by
-    rw [← hfilter]
-    exact List.Sublist.filter (· ≠ 0) hsub
+    refine ⟨(Fin.castOrderIso List.length_ofFn).toOrderEmbedding.trans
+      ((OrderEmbedding.ofStrictMono rows hrows).trans
+        (Fin.castOrderIso List.length_ofFn).symm.toOrderEmbedding),
+      fun i => by rw [List.get_ofFn, List.get_ofFn]; rfl⟩
+  have hsub_nonzero := hsub.filter (· ≠ (0 : SignType))
+  rw [List.filter_eq_self.mpr (by simp [hnonzero])] at hsub_nonzero
   have hchain :
       (List.ofFn (SignType.sign ∘ fun i => y (rows i))).IsChain
         (· ≠ ·) := by
     rw [List.isChain_ofFn]
-    intro i hi
-    change SignType.sign (y (rows ⟨i, by lia⟩)) ≠
-      SignType.sign (y (rows ⟨i + 1, hi⟩))
-    have hneg := h (⟨i, by lia⟩ : Fin q)
-    change y (rows ⟨i, by lia⟩) * y (rows ⟨i + 1, hi⟩) < 0 at hneg
-    exact (SignType.sign_ne_zero_and_ne_of_mul_neg hneg).2.2
+    exact fun i hi => (SignType.sign_ne_zero_and_ne_of_mul_neg (h ⟨i, by lia⟩)).2.2
   have hlen :=
     List.IsChain.length_le_length_destutter_ne hsub_nonzero hchain
   rw [signVariations, List.signVariations, List.map_ofFn]

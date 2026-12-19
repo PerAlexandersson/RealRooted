@@ -248,62 +248,36 @@ theorem IsPFMultiplierSequence.roots_im_pos_complexDiagonal
     ∀ z ∈ (realDiagonalOperator gamma f).roots, 0 < z.im := by
   let Tf := realDiagonalOperator gamma f
   have hTf0 : Tf ≠ 0 := realDiagonalOperator_ne_zero hgamma0 hf
-  have hweak : ∀ z ∈ Tf.roots, 0 ≤ z.im :=
-    IsPFMultiplierSequence.roots_im_nonneg_complexDiagonal hgamma
-      hgamma0 hf (fun z hz => (hroots z hz).le)
   intro z hz
-  have hznonneg := hweak z hz
-  by_contra hzpos
-  have hzim : z.im = 0 := le_antisymm (le_of_not_gt hzpos) hznonneg
-  obtain ⟨δ, hδ, hopenδ⟩ :=
-    Polynomial.roots_im_pos_of_coeff_near hf hroots
+  refine lt_of_le_of_ne (IsPFMultiplierSequence.roots_im_nonneg_complexDiagonal hgamma
+    hgamma0 hf (fun z hz => (hroots z hz).le) z hz) fun hzim => ?_
+  obtain ⟨δ, hδ, hopenδ⟩ := Polynomial.roots_im_pos_of_coeff_near hf hroots
   have hclose : ∀ᶠ n : ℕ in Filter.atTop,
       ∀ j ∈ Finset.range (f.natDegree + 1),
-        ‖(shiftedPreimage gamma Tf (1 / (n + 1 : ℝ))).coeff j -
-          f.coeff j‖ < δ := by
-    rw [Filter.eventually_all_finset]
-    intro j hj
-    have htend := tendsto_coeff_shiftedPreimage gamma hgamma0 f j
-    have hmetric := Metric.tendsto_nhds.mp htend δ hδ
-    filter_upwards [hmetric] with n hn
-    simpa [dist_eq_norm] using hn
+        ‖(shiftedPreimage gamma Tf (1 / (n + 1 : ℝ))).coeff j - f.coeff j‖ < δ :=
+    (Filter.eventually_all_finset _).2 fun j _ =>
+      (Metric.tendsto_nhds.mp (tendsto_coeff_shiftedPreimage gamma hgamma0 f j) δ hδ).mono
+        fun n hn => by simpa [dist_eq_norm] using hn
   obtain ⟨n, hn⟩ := hclose.exists
   let r : ℝ := 1 / (n + 1 : ℝ)
   let g : ℂ[X] := shiftedPreimage gamma Tf r
   have hr : 0 < r := by positivity
-  have hgdeg : g.natDegree ≤ f.natDegree :=
-    (natDegree_shiftedPreimage_le gamma Tf r).trans
-      (natDegree_realDiagonalOperator_le gamma f)
-  have hgclose : ∀ j ≤ f.natDegree,
-      ‖g.coeff j - f.coeff j‖ < δ := by
-    exact fun j hj => hn j (Finset.mem_range.mpr (Nat.lt_succ_iff.mpr hj))
+  have hg0 : g ≠ 0 := realDiagonalOperator_ne_zero (fun j => inv_ne_zero (hgamma0 j))
+    (Polynomial.comp_X_add_C_ne_zero_iff.mpr hTf0)
   have hgroots : ∀ w ∈ g.roots, 0 < w.im :=
-    hopenδ g hgdeg hgclose
-  have hshift0 : Tf.comp (X + C ((r : ℂ) * Complex.I)) ≠ 0 :=
-    Polynomial.comp_X_add_C_ne_zero_iff.mpr hTf0
-  have hg0 : g ≠ 0 := by
-    exact realDiagonalOperator_ne_zero
-      (fun j => inv_ne_zero (hgamma0 j)) hshift0
-  have hgweak :=
-    IsPFMultiplierSequence.roots_im_nonneg_complexDiagonal hgamma
-      hgamma0 hg0 (fun w hw => (hgroots w hw).le)
-  have hTg : realDiagonalOperator gamma g =
-      Tf.comp (X + C ((r : ℂ) * Complex.I)) := by
-    exact realDiagonalOperator_inverse gamma hgamma0 _
+    hopenδ g ((natDegree_shiftedPreimage_le gamma Tf r).trans
+      (natDegree_realDiagonalOperator_le gamma f))
+      fun j hj => hn j (Finset.mem_range_succ_iff.mpr hj)
+  have hTg : realDiagonalOperator gamma g = Tf.comp (X + C ((r : ℂ) * Complex.I)) :=
+    realDiagonalOperator_inverse gamma hgamma0 _
   let w : ℂ := z - (r : ℂ) * Complex.I
-  have hzroot : Tf.IsRoot z := by simpa [Tf] using Polynomial.isRoot_of_mem_roots hz
-  have hweval :
-      (Tf.comp (X + C ((r : ℂ) * Complex.I))).eval w = 0 := by
-    rw [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X,
-      Polynomial.eval_C]
-    rwa [show w + (r : ℂ) * Complex.I = z by simp [w]]
   have hwroot : w ∈ (realDiagonalOperator gamma g).roots := by
-    rw [mem_roots (realDiagonalOperator_ne_zero hgamma0 hg0),
-      Polynomial.IsRoot.def, hTg]
-    exact hweval
-  have hwim := hgweak w hwroot
-  have hwim_eq : w.im = -r := by simp [w, hzim]
-  exact (not_lt_of_ge hwim) (hwim_eq.symm ▸ neg_neg_of_pos hr)
+    rw [mem_roots (realDiagonalOperator_ne_zero hgamma0 hg0), Polynomial.IsRoot.def, hTg,
+      Polynomial.eval_comp]
+    simpa [w] using (mem_roots hTf0).mp hz
+  have hwim_eq : w.im = -r := by simp [w, ← hzim]
+  linarith [IsPFMultiplierSequence.roots_im_nonneg_complexDiagonal hgamma hgamma0 hg0
+    (fun w hw => (hgroots w hw).le) w hwroot]
 
 
 end

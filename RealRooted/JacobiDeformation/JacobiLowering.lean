@@ -50,53 +50,15 @@ private theorem two_mul_shiftedJacobiMonic_lowering_succ (n : ℕ) {α β : ℝ}
       C (2 * (2 * (n + 1) + (α + β + 2) - 1) *
         shiftedJacobiSubdiag (n + 1) α β) *
         shiftedJacobiMonic n α β := by
-  have hrec :
-      X * shiftedJacobiMonic (n + 1) α β =
-        shiftedJacobiMonic (n + 2) α β +
-          C (shiftedJacobiDiag (n + 1) α β) *
-            shiftedJacobiMonic (n + 1) α β +
-          C (shiftedJacobiSubdiag (n + 1) α β) *
-            shiftedJacobiMonic n α β := by
-    simpa only [smul_eq_C_mul] using
-      (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).X_mul_succ n
-  have hnext :
-      shiftedJacobiMonic (n + 2) α β =
-        X * shiftedJacobiMonic (n + 1) α β -
-          C (shiftedJacobiDiag (n + 1) α β) *
-            shiftedJacobiMonic (n + 1) α β -
-          C (shiftedJacobiSubdiag (n + 1) α β) *
-            shiftedJacobiMonic n α β := by
-    linear_combination -hrec
-  have hEig (k : ℕ) :
-      jacobiDifferentialOperator (α + 1) (α + β + 2)
-          (shiftedJacobiMonic k α β) =
-        -C (eigenvalue (α + β + 2) k) * shiftedJacobiMonic k α β :=
-    jacobiDifferentialOperator_shiftedJacobiMonic k α β
-  have hLXP :
-      jacobiDifferentialOperator (α + 1) (α + β + 2)
-          (X * shiftedJacobiMonic (n + 1) α β) =
-        -C (eigenvalue (α + β + 2) (n + 2)) *
-            shiftedJacobiMonic (n + 2) α β +
-          C (shiftedJacobiDiag (n + 1) α β) *
-            (-C (eigenvalue (α + β + 2) (n + 1)) *
-              shiftedJacobiMonic (n + 1) α β) +
-          C (shiftedJacobiSubdiag (n + 1) α β) *
-            (-C (eigenvalue (α + β + 2) n) *
-              shiftedJacobiMonic n α β) := by
-    rw [hrec]
-    simp only [jacobiDifferentialOperator_add,
-      jacobiDifferentialOperator_C_mul]
-    rw [hEig (n + 2), hEig (n + 1), hEig n]
-  have hXL :
-      X * jacobiDifferentialOperator (α + 1) (α + β + 2)
-          (shiftedJacobiMonic (n + 1) α β) =
-        -C (eigenvalue (α + β + 2) (n + 1)) *
-          (X * shiftedJacobiMonic (n + 1) α β) := by
-    rw [hEig (n + 1)]
-    ring
+  have hrec := (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ).X_mul_succ n
+  simp only [smul_eq_C_mul] at hrec
+  have hnext := eq_sub_of_add_eq (eq_sub_of_add_eq hrec.symm)
+  have hLXP := congrArg (jacobiDifferentialOperator (α + 1) (α + β + 2)) hrec
+  simp only [jacobiDifferentialOperator_add, jacobiDifferentialOperator_C_mul,
+    jacobiDifferentialOperator_shiftedJacobiMonic] at hLXP
   have hcomm := jacobiDifferentialOperator_X_mul_sub_X_mul
     (α + 1) (α + β + 2) (shiftedJacobiMonic (n + 1) α β)
-  rw [hLXP, hXL, hrec, hnext] at hcomm
+  rw [hLXP, jacobiDifferentialOperator_shiftedJacobiMonic, hnext] at hcomm
   unfold eigenvalue at hcomm
   norm_num [Nat.cast_add, Nat.cast_one, map_add, map_sub, map_mul, map_neg,
     map_ofNat] at hcomm ⊢

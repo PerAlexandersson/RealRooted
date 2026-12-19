@@ -166,35 +166,28 @@ theorem exists_sign_alternation_points {p : ℝ[X]} {n : ℕ}
   let C : ℕ → ℝ := fun k ↦ if k = 0 then -1 else if k < n then c (k - 1) else 1
   have hC0 : C 0 = -1 := by simp [C]
   have hCn : C n = 1 := by simp [C, hn.ne']
-  have hCmid : ∀ k, 0 < k → k < n → C k = c (k - 1) := by
-    intro k hk hkn
-    simp [C, hk.ne', hkn]
-  have hC_lt_r : ∀ k < n, C k < r k := by
-    intro k hk
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
+  have hCs (j : ℕ) (hj : j + 1 < n) : C (j + 1) = c j := by simp [C, hj]
+  have hC_lt_r : ∀ k < n, C k < r k := fun k hk ↦ by
+    rcases k with _ | j
     · rw [hC0]; exact (hr 0 hk).1.1
-    · rw [hCmid k hk0 hk]
-      have := (hrc (k - 1) (by lia)).2.1
-      rwa [show k - 1 + 1 = k by lia] at this
-  have hr_lt_C : ∀ k < n, r k < C (k + 1) := by
-    intro k hk
+    · rw [hCs j hk]; exact (hrc j hk).2.1
+  have hr_lt_C : ∀ k < n, r k < C (k + 1) := fun k hk ↦ by
     by_cases hk1 : k + 1 < n
-    · rw [hCmid (k + 1) (by lia) hk1, show k + 1 - 1 = k by lia]
-      exact (hrc k hk1).1
+    · rw [hCs k hk1]; exact (hrc k hk1).1
     · rw [show k + 1 = n by lia, hCn]; exact (hr k hk).1.2
   have hstep : ∀ k < n, C k < C (k + 1) := fun k hk ↦ (hC_lt_r k hk).trans (hr_lt_C k hk)
   have hmono : ∀ a b, a ≤ b → b ≤ n → C a ≤ C b := fun a b hab hb =>
     (strictMonoOn_Iic_of_lt_succ hstep).monotoneOn (hab.trans hb) hb hab
   have hmid : ∀ k, 0 < k → k < n → C k ∈ Ioo (-1 : ℝ) 1 ∧ p.derivative.eval (C k) = 0 := by
-    intro k hk0 hkn
-    rw [hCmid k hk0 hkn]
-    have hj := hrc (k - 1) (by lia)
-    rw [show k - 1 + 1 = k by lia] at hj
-    exact ⟨⟨(hr (k - 1) (by lia)).1.1.trans hj.1, hj.2.1.trans (hr k hkn).1.2⟩, hj.2.2⟩
+    rintro (_ | j) hk0 hkn
+    · lia
+    · rw [hCs j hkn]
+      have hj := hrc j hkn
+      exact ⟨⟨(hr j (by lia)).1.1.trans hj.1, hj.2.1.trans (hr (j + 1) hkn).1.2⟩, hj.2.2⟩
   have hnoz : ∀ k < n, ∀ x ∈ Ioo (C k) (C (k + 1)), p.derivative.eval x ≠ 0 := by
     intro k hk x hx hx0
     obtain ⟨j, hj, rfl⟩ := hcz x hx0
-    rw [← show C (j + 1) = c j by rw [hCmid (j + 1) (by lia) hj]; rfl] at hx
+    rw [← hCs j hj] at hx
     rcases Nat.lt_or_ge (j + 1) (k + 1) with h | h
     · exact (hx.1.trans_le' (hmono _ _ (by lia) (by lia))).false
     · exact (hx.2.trans_le (hmono _ _ h (by lia))).false
@@ -202,19 +195,9 @@ theorem exists_sign_alternation_points {p : ℝ[X]} {n : ℕ}
   have hroot : p.eval (r k) = 0 := (hr k hk).2
   have hlo := hC_lt_r k hk
   have hhi := hr_lt_C k hk
-  have hmem : ∀ x ∈ ({C k, r k, C (k + 1)} : Set ℝ), x ∈ Icc (C k) (C (k + 1)) := by
-    intro x hx
-    rcases hx with rfl | rfl | rfl
-    · exact ⟨le_rfl, (hstep k hk).le⟩
-    · exact ⟨hlo.le, hhi.le⟩
-    · exact ⟨(hstep k hk).le, le_rfl⟩
-  rcases strictMonoOn_or_strictAntiOn_of_derivative_ne_zero (hnoz k hk) with h | h
-  · have h1 := h (hmem _ (by simp)) (hmem _ (by simp)) hlo
-    have h2 := h (hmem _ (by simp)) (hmem _ (by simp)) hhi
-    simp only [hroot] at h1 h2
-    nlinarith
-  · have h1 := h (hmem _ (by simp)) (hmem _ (by simp)) hlo
-    have h2 := h (hmem _ (by simp)) (hmem _ (by simp)) hhi
+  rcases strictMonoOn_or_strictAntiOn_of_derivative_ne_zero (hnoz k hk) with h | h <;>
+  · have h1 := h ⟨le_rfl, (hstep k hk).le⟩ ⟨hlo.le, hhi.le⟩ hlo
+    have h2 := h ⟨hlo.le, hhi.le⟩ ⟨(hstep k hk).le, le_rfl⟩ hhi
     simp only [hroot] at h1 h2
     nlinarith
 

@@ -53,65 +53,32 @@ lemma iterate_derivative_rr {p : ℝ[X]} (hp : Multiset.card p.roots = p.natDegr
 lemma reverse_rr {p : ℝ[X]} (hp : Multiset.card p.roots = p.natDegree)
     (h0 : p.coeff 0 ≠ 0) :
     Multiset.card p.reverse.roots = p.reverse.natDegree := by
-  obtain ⟨rs, hrs⟩ :
-      ∃ rs : Multiset ℝ,
-        p = Polynomial.C p.leadingCoeff *
-          Multiset.prod (Multiset.map (fun r => Polynomial.X - Polynomial.C r) rs) :=
-    ⟨p.roots, Polynomial.Splits.eq_prod_roots <| Polynomial.splits_iff_card_roots.mpr hp⟩
-  have h_reverse :
-      p.reverse =
-        Polynomial.C p.leadingCoeff *
-          Multiset.prod
-            (Multiset.map (fun r => Polynomial.C (-r) * (Polynomial.X - Polynomial.C (1 / r)))
-              rs) := by
-    have h_reverse :
-        p.reverse =
-          Polynomial.C p.leadingCoeff *
-            Multiset.prod (Multiset.map (fun r =>
-              Polynomial.reverse (Polynomial.X - Polynomial.C r)) rs) := by
-      conv_lhs => rw [hrs]
-      induction rs using Multiset.induction with
-      | empty =>
-          simp [Polynomial.reverse]
-      | cons r rs ih =>
-          induction (r ::ₘ rs) using Multiset.induction <;> norm_num at *
-          tauto
-    refine h_reverse.trans (congr_arg _ (congr_arg _ (Multiset.map_congr rfl fun x hx => ?_)))
-    rcases eq_or_ne x 0 with rfl | hx'
-    · exfalso
-      rw [Polynomial.coeff_zero_eq_eval_zero] at h0
-      exact h0 <| by
-        rw [hrs]
-        simp [hx, Polynomial.eval_multiset_prod]
-    · exact Polynomial.funext fun y => by
-        simp [hx', mul_sub, Polynomial.reverse]
-        ring
-  have h_factor_nonzero : ∀ x ∈ rs,
-      ¬ x = 0 ∧ ¬ (Polynomial.X - Polynomial.C x⁻¹ : ℝ[X]) = 0 := by
-    intro x hx
-    refine ⟨?_, Polynomial.X_sub_C_ne_zero _⟩
-    intro hx_zero
-    rw [Polynomial.coeff_zero_eq_eval_zero] at h0
-    apply h0
-    rw [hrs]
-    rw [hx_zero] at hx
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_multiset_prod,
-      Multiset.map_map, Function.comp_apply, Polynomial.eval_sub, Polynomial.eval_X,
-      mul_eq_zero]
-    right
-    exact Multiset.prod_eq_zero (Multiset.mem_map.mpr ⟨0, hx, by simp⟩)
-  rw [h_reverse, Polynomial.roots_C_mul, Polynomial.natDegree_C_mul] <;> norm_num
-  · rw [Polynomial.roots_multiset_prod] <;> norm_num [Polynomial.natDegree_multiset_prod]
-    · rw [Polynomial.natDegree_multiset_prod] <;> norm_num [Polynomial.natDegree_mul']
-      · rw [Multiset.map_congr rfl]
-        intro x hx
-        by_cases hx' : x = 0 <;> simp [hx', Polynomial.natDegree_mul']
-      · exact fun x hx => h_factor_nonzero x hx
-    · exact fun x hx => h_factor_nonzero x hx
-  · rintro rfl
-    contradiction
-  · rintro rfl
-    contradiction
+  have hp0 : p ≠ 0 := fun h => h0 (by simp [h])
+  have hne : ∀ x ∈ p.roots, x ≠ 0 := fun x hx hx0 => h0 (by
+    simpa [hx0, coeff_zero_eq_eval_zero] using (Polynomial.mem_roots hp0).1 hx)
+  have h1 : (1 : ℝ[X]).reverse = 1 := by simpa using Polynomial.reverse_C (1 : ℝ)
+  have hX : (X : ℝ[X]).reverse = 1 := by simpa [h1] using Polynomial.reverse_X_mul (1 : ℝ[X])
+  have key : ∀ s : Multiset ℝ, (∀ x ∈ s, x ≠ 0) →
+      (s.map fun r => X - C r).prod.reverse = (s.map fun r => C (-r) * (X - C r⁻¹)).prod := by
+    intro s
+    induction s using Multiset.induction with
+    | empty => intro _; simpa using h1
+    | cons a s ih =>
+      intro h
+      have ha := h a (Multiset.mem_cons_self a s)
+      rw [Multiset.map_cons, Multiset.prod_cons, Polynomial.reverse_mul_of_domain,
+        ih fun x hx => h x (Multiset.mem_cons_of_mem hx), Multiset.map_cons, Multiset.prod_cons]
+      congr 1
+      rw [sub_eq_add_neg, ← Polynomial.C_neg, Polynomial.reverse_add_C]
+      simp [hX, mul_sub, ← Polynomial.C_mul, ha, add_comm]
+  rw [← Polynomial.splits_iff_card_roots]
+  have h := congrArg Polynomial.reverse
+    (Polynomial.Splits.eq_prod_roots (Polynomial.splits_iff_card_roots.mpr hp))
+  rw [Polynomial.reverse_mul_of_domain, Polynomial.reverse_C, key _ hne] at h
+  rw [h]
+  refine Polynomial.Splits.C_mul (Polynomial.Splits.multisetProd fun f hf => ?_) _
+  obtain ⟨r, -, rfl⟩ := Multiset.mem_map.1 hf
+  exact (Polynomial.Splits.X_sub_C _).C_mul _
 
 lemma quad_discrim {q : ℝ[X]} (hd : q.natDegree = 2)
     (hq : Multiset.card q.roots = q.natDegree) :

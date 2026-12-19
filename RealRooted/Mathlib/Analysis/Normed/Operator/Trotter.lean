@@ -191,7 +191,6 @@ theorem ContinuousLinearMap.tendsto_exp_add_trotter
         + ‖A + B‖ ^ 2 * Real.exp (T * ‖A + B‖)
   set K := Real.exp (T * ‖A + B‖)
   set L := Real.exp (T * (‖A‖ + ‖B‖))
-  have hC : 0 ≤ C := by positivity
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_)
     ((tendsto_const_div_atTop_nhds_zero_nat (C * t ^ 2 * K * L)).comp (tendsto_add_atTop_nat 1))
@@ -200,43 +199,29 @@ theorem ContinuousLinearMap.tendsto_exp_add_trotter
   have hNpos : (0 : ℝ) < N := by positivity
   set s : ℝ := t / N with hs
   have hsN : (N : ℝ) * |s| = T := by rw [hs, abs_div, Nat.abs_cast]; field_simp; rfl
-  have hsT : |s| ≤ T := by
-    rw [← hsN]; exact le_mul_of_one_le_left (abs_nonneg _) (by
-      exact_mod_cast Nat.one_le_iff_ne_zero.2 (by lia))
   set P := NormedSpace.exp (s • A) * NormedSpace.exp (s • B)
   set Q := NormedSpace.exp (s • (A + B))
   have hQN : Q ^ N = NormedSpace.exp (t • (A + B)) := by
-    rw [exp_pow_eq, smul_smul]
-    congr 2; rw [hs]; field_simp
+    rw [exp_pow_eq, smul_smul, hs, mul_div_cancel₀ _ hNpos.ne']
   set M := Real.exp (|s| * (‖A‖ + ‖B‖))
+  have ha (X : E →L[ℝ] E) : ‖NormedSpace.exp (s • X)‖ ≤ Real.exp (|s| * ‖X‖) := by
+    simpa [norm_smul] using norm_exp_le' h1 (s • X)
   have hP : ‖P‖ ≤ M := by
-    refine (norm_mul_le _ _).trans ?_
-    change _ ≤ Real.exp (|s| * (‖A‖ + ‖B‖))
-    rw [mul_add, Real.exp_add]
-    refine mul_le_mul ((norm_exp_le' h1 _).trans ?_) ((norm_exp_le' h1 _).trans ?_)
-      (norm_nonneg _) (by positivity)
-    · rw [norm_smul, Real.norm_eq_abs]
-    · rw [norm_smul, Real.norm_eq_abs]
+    refine (norm_mul_le _ _).trans ((mul_le_mul (ha A) (ha B) (norm_nonneg _)
+      (by positivity)).trans_eq ?_)
+    rw [← Real.exp_add, ← mul_add]
   have hM : 1 ≤ M := Real.one_le_exp (by positivity)
   have hMN : M ^ N = L := by rw [← Real.exp_nat_mul, ← mul_assoc, hsN]
-  have hQk : ∀ k < N, ‖Q ^ k‖ ≤ K := by
-    intro k hk
-    refine (norm_pow_le_of_one h1 _ _).trans ?_
-    refine (pow_le_pow_left₀ (norm_nonneg _) (norm_exp_le' h1 _) k).trans ?_
-    rw [← Real.exp_nat_mul]
-    refine Real.exp_le_exp.2 ?_
-    rw [norm_smul, Real.norm_eq_abs, ← mul_assoc, ← hsN]
-    gcongr
-  have hloc := local_estimate h1 A B T s hsT
-  have htel := telescope P Q M K hP hM N hQk
-  rw [hQN, hMN] at htel
-  have hK : 0 ≤ K := by positivity
-  have hL : 0 ≤ L := by positivity
-  calc ‖P ^ N - NormedSpace.exp (t • (A + B))‖ ≤ N * ‖P - Q‖ * K * L := htel
-    _ ≤ N * (C * s ^ 2) * K * L := by gcongr
-    _ = C * t ^ 2 * K * L / N := by
-        rw [hs]; field_simp
-    _ = _ := by rw [hN]
+  have hQk : ∀ k < N, ‖Q ^ k‖ ≤ K := fun k hk ↦
+    (norm_pow_le_of_one h1 _ _).trans ((pow_le_pow_left₀ (norm_nonneg _) (ha (A + B)) k).trans
+      (by rw [← Real.exp_nat_mul]; exact Real.exp_le_exp.2 (by rw [← mul_assoc, ← hsN]; gcongr)))
+  calc ‖P ^ N - NormedSpace.exp (t • (A + B))‖ ≤ N * ‖P - Q‖ * K * L :=
+      hMN ▸ hQN ▸ telescope P Q M K hP hM N hQk
+    _ ≤ N * (C * s ^ 2) * K * L := by
+        gcongr
+        exact local_estimate h1 A B T s
+          (hsN ▸ le_mul_of_one_le_left (abs_nonneg _) (Nat.one_le_cast.2 (by lia)))
+    _ = _ := by rw [hs]; field_simp
 
 /-- Pointwise form of the Lie--Trotter product formula. -/
 theorem ContinuousLinearMap.tendsto_exp_add_trotter_apply

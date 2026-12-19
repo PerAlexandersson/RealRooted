@@ -223,65 +223,51 @@ private lemma mapsTo_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam
       exact ⟨hpoly, ⟨i.1 - 1, by lia⟩, Or.inr ⟨hlt, by rw [hi_eq]; exact hcoord⟩⟩
 
 /-- Boundary surjectivity follows by deleting a shared eigenvalue. -/
-private lemma surjOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
+private theorem surjOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (hbij_sub : ∀ i : Fin (n + 1),
       Set.BijOn (tildeF (lam ∘ i.succAbove)) (stdOrthant n) (polytopeF (lam ∘ i.succAbove)))
     : SurjOn (tildeF lam) (frontier (stdOrthant (n + 1))) (frontier (polytopeF lam)) := by
   intro μ hμ
   rw [frontier_polytopeF hlam] at hμ
+  have key : ∀ (j : Fin (n + 1)) (ν : EuclideanSpace ℝ (Fin n)), ν ∈ polytopeF (lam ∘ j.succAbove) →
+      ∃ q, insertZero j q ∈ frontier (stdOrthant (n + 1)) ∧ tildeF (lam ∘ j.succAbove) q = ν :=
+    fun j ν hν ↦ by
+      obtain ⟨q, hqD, h⟩ := (hbij_sub j).2.2 hν
+      exact ⟨q, by
+        rw [frontier_stdOrthant_eq_iUnion]
+        exact Set.mem_iUnion.mpr ⟨j, (insertZero_mem_orthantFace_iff j q).mpr hqD⟩, h⟩
   obtain ⟨hμ_poly, k, hkeq | ⟨hk, hkeq⟩⟩ := hμ
-  · let μHat : EuclideanSpace ℝ (Fin n) := removeIdx k μ
-    have hμHat : μHat ∈ polytopeF (lam ∘ k.succAbove) := removeIdx_mem_polytopeF hlam k hμ_poly
-    obtain ⟨q, hqD, htilde_hat⟩ := (hbij_sub k).2.2 hμHat
-    let p : EuclideanSpace ℝ (Fin (n + 1)) := insertZero k q
-    have hp_fr : p ∈ frontier (stdOrthant (n + 1)) := by
-      rw [frontier_stdOrthant_eq_iUnion]
-      exact Set.mem_iUnion.mpr ⟨k, (insertZero_mem_orthantFace_iff k q).mpr hqD⟩
-    refine ⟨p, hp_fr, ?_⟩
+  · obtain ⟨q, hp_fr, htilde_hat⟩ := key k _ (removeIdx_mem_polytopeF hlam k hμ_poly)
+    refine ⟨_, hp_fr, ?_⟩
     by_cases hk0 : k = 0
     · subst hk0
-      change tildeF lam (insertZero 0 q) = μ
-      rw [tildeF_insertZero_zero hlam q]
-      have hsucc_eq : (0 : Fin (n + 1)).succAbove = Fin.succ := Fin.succAbove_zero
-      have htilde_hat' : tildeF (lam ∘ Fin.succ) q = μHat := by
-        simpa only [hsucc_eq] using htilde_hat
-      rw [htilde_hat']
+      rw [Fin.succAbove_zero] at htilde_hat
+      rw [tildeF_insertZero_zero hlam q, htilde_hat]
       ext j
-      refine Fin.cases ?_ ?_ j
-      · simp [hkeq]
-      · intro r
-        simp [μHat, removeIdx_apply]
+      refine Fin.cases ?_ (fun r => ?_) j <;> simp [hkeq, removeIdx_apply]
     · have hkpos : 0 < k.1 := Nat.pos_of_ne_zero (fun h ↦ hk0 (Fin.ext h))
       have hle : tildeF (lam ∘ k.succAbove) q ⟨k.1 - 1, by lia⟩ ≤ lam k := by
         rw [htilde_hat]
         have hidx : k.succAbove ⟨k.1 - 1, by lia⟩ = ⟨k.1 - 1, by lia⟩ :=
           Fin.succAbove_of_castSucc_lt k ⟨k.1 - 1, by lia⟩
             (Fin.lt_def.mpr (by have := hkpos; change k.1 - 1 < k.1; lia))
-        simp only [μHat, removeIdx_apply, hidx]
+        simp only [removeIdx_apply, hidx]
         have hk_eq : (⟨(k.1 - 1) + 1, by lia⟩ : Fin (n + 1)) = k := Fin.ext (by simp; lia)
         simpa only [hk_eq] using (hμ_poly ⟨k.1 - 1, by lia⟩).2 (by dsimp; lia)
-      change tildeF lam (insertZero k q) = μ
       rw [tildeF_insertZero_succ_of_le hlam k hkpos q hle, htilde_hat]
       exact insertNth_removeIdx_of_apply_eq k hkeq
   · let i : Fin (n + 1) := ⟨k.1 + 1, hk⟩
     have hipos : 0 < i.1 := Nat.succ_pos k.1
     have hk_pred : (⟨i.1 - 1, by lia⟩ : Fin (n + 1)) = k := Fin.ext (by dsimp [i])
-    let μHat : EuclideanSpace ℝ (Fin n) := removeIdx k μ
-    have hμHat : μHat ∈ polytopeF (lam ∘ i.succAbove) :=
-      removeIdx_pred_mem_polytopeF hlam k hk hμ_poly
-    obtain ⟨q, hqD, htilde_hat⟩ := (hbij_sub i).2.2 hμHat
-    let p : EuclideanSpace ℝ (Fin (n + 1)) := insertZero i q
-    have hp_fr : p ∈ frontier (stdOrthant (n + 1)) := by
-      rw [frontier_stdOrthant_eq_iUnion]
-      exact Set.mem_iUnion.mpr ⟨i, (insertZero_mem_orthantFace_iff i q).mpr hqD⟩
+    obtain ⟨q, hp_fr, htilde_hat⟩ :=
+      key i _ (removeIdx_pred_mem_polytopeF hlam k hk hμ_poly)
     have hge : lam i ≤ tildeF (lam ∘ i.succAbove) q ⟨i.1 - 1, by lia⟩ := by
       rw [htilde_hat]
       have hidx : k.succAbove ⟨i.1 - 1, by lia⟩ = i :=
         Fin.succAbove_of_le_castSucc k ⟨i.1 - 1, by lia⟩ (Fin.le_def.mpr (by simp [i]))
-      simp only [μHat, removeIdx_apply, hidx]
+      simp only [removeIdx_apply, hidx]
       exact (hμ_poly i).1
-    refine ⟨p, hp_fr, ?_⟩
-    change tildeF lam (insertZero i q) = μ
+    refine ⟨_, hp_fr, ?_⟩
     rw [tildeF_insertZero_succ_of_ge hlam i hipos q hge, htilde_hat]
     have hrec := insertNth_removeIdx_of_apply_eq k hkeq
     simpa only [hk_pred] using hrec
