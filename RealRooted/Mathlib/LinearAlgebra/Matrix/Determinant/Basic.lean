@@ -214,51 +214,33 @@ private theorem det_border_update_old_row {q : ℕ}
   let sigma : Equiv.Perm (Fin (q + 1)) := Equiv.swap r z
   let coeff : Fin (q + 1) → R :=
     Fin.snoc d (beta - dotProduct d b)
-  let H := E.submatrix sigma id
-  let f : Fin (q + 1) → R := coeff ∘ sigma
   have hcoeff : ∑ k, coeff k • E k = Fin.snoc y beta := by
     funext j
     refine Fin.lastCases ?_ (fun j ↦ ?_) j
     · rw [Fin.sum_univ_castSucc]
       simp [coeff, E, dotProduct]
     · rw [Fin.sum_univ_castSucc]
-      simpa [coeff, E, Matrix.vecMul, dotProduct] using congrFun hy j
-  have hrow : ∑ k, f k • H k = Fin.snoc y beta := by
-    calc
-      ∑ k, f k • H k = ∑ k, coeff (sigma k) • E (sigma k) := by
-        rfl
-      _ = ∑ k, coeff k • E k :=
-        Equiv.sum_comp sigma (fun k ↦ coeff k • E k)
-      _ = Fin.snoc y beta := hcoeff
-  have hrz : r ≠ z :=
-    Fin.castSucc_ne_last r0
-  have hupdate : H.updateRow z (∑ k, f k • H k) =
-      (border A b y beta).updateRow r (Fin.snoc 0 1) := by
+      simpa [coeff, E, Matrix.vecMul, dotProduct] using congrArg (· j) hy
+  have hrz : r ≠ z := Fin.castSucc_ne_last r0
+  have hT : (border A b y beta).updateRow r (Fin.snoc 0 1) =
+      (E.updateRow r (∑ k, coeff k • E k)).submatrix sigma id := by
+    rw [hcoeff]
     ext i j
     by_cases hi : i = z
     · subst i
-      rw [Matrix.updateRow_self, Matrix.updateRow_ne hrz.symm, hrow]
-      simp [z, border]
+      simp [sigma, Matrix.updateRow_ne hrz.symm, border, E, z]
     · by_cases hir : i = r
       · subst i
-        rw [Matrix.updateRow_ne hrz, Matrix.updateRow_self]
-        simp [H, sigma, E, border, z]
-      · have hsigma : sigma i = i :=
-          Equiv.swap_apply_of_ne_of_ne hir hi
-        rw [Matrix.updateRow_ne hi, Matrix.updateRow_ne hir]
-        change E (sigma i) j = border A b y beta i j
-        rw [hsigma]
+        simp [sigma, Matrix.updateRow_ne hrz.symm, E, border, z]
+      · rw [Matrix.updateRow_ne hir]
         obtain ⟨k, rfl⟩ := Fin.eq_castSucc_of_ne_last hi
-        simp [E, border]
+        simp [sigma, Equiv.swap_apply_of_ne_of_ne hir hi, Matrix.updateRow_ne hir, E, border]
   have hdetE : E.det = A.det := by
     simpa [E] using
       det_border_of_vecMul_eq A b (0 : Fin q → R) 0 1 (by simp)
-  have hdetH : H.det = -A.det := by
-    change (E.submatrix sigma id).det = -A.det
-    rw [Matrix.det_permute sigma E, Equiv.Perm.sign_swap hrz, hdetE]
-    simp
-  rw [← hupdate, Matrix.det_updateRow_sum, smul_eq_mul, hdetH]
-  simp [f, coeff, sigma, r, z]
+  rw [hT, Matrix.det_permute, Equiv.Perm.sign_swap hrz, Matrix.det_updateRow_sum,
+    smul_eq_mul, hdetE]
+  simp [coeff, r]
 
 /-- The three-term bordered-minor identity used in Whitney elimination. -/
 theorem det_border_plucker {q : ℕ}

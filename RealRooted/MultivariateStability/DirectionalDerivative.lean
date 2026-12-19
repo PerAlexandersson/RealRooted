@@ -31,53 +31,22 @@ theorem directionalPDeriv_add_X_mul_rename_some
       MvPolynomial.rename some (directionalPDeriv c P + MvPolynomial.C t * Q) +
         MvPolynomial.X none * MvPolynomial.rename some (directionalPDeriv c Q) := by
   classical
-  have hPnone : MvPolynomial.pderiv none (MvPolynomial.rename some P) = 0 := by
-    apply MvPolynomial.pderiv_eq_zero_of_notMem_vars
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some P hnone
-    exact (Option.some_ne_none i) hi
-  have hQnone : MvPolynomial.pderiv none (MvPolynomial.rename some Q) = 0 := by
-    apply MvPolynomial.pderiv_eq_zero_of_notMem_vars
-    intro hnone
-    obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some Q hnone
-    exact (Option.some_ne_none i) hi
-  have hPsome (i : σ) :
-      MvPolynomial.pderiv (some i) (MvPolynomial.rename some P) =
-        MvPolynomial.rename some (MvPolynomial.pderiv i P) :=
-    MvPolynomial.pderiv_rename (Option.some_injective σ) i P
-  have hQsome (i : σ) :
-      MvPolynomial.pderiv (some i) (MvPolynomial.rename some Q) =
-        MvPolynomial.rename some (MvPolynomial.pderiv i Q) :=
-    MvPolynomial.pderiv_rename (Option.some_injective σ) i Q
-  have hXsome (i : σ) :
-      MvPolynomial.pderiv (some i)
-        (MvPolynomial.X none : MvPolynomial (Option σ) R) = 0 :=
-    MvPolynomial.pderiv_X_of_ne (Ne.symm (Option.some_ne_none i))
+  have hnone (S : MvPolynomial σ R) :
+      MvPolynomial.pderiv none (MvPolynomial.rename some S) = 0 :=
+    MvPolynomial.pderiv_eq_zero_of_notMem_vars fun h => by
+      obtain ⟨i, _, hi⟩ := MvPolynomial.mem_vars_rename some S h
+      exact Option.some_ne_none i hi
+  have hsome (S : MvPolynomial σ R) (i : σ) :
+      MvPolynomial.pderiv (some i) (MvPolynomial.rename some S) =
+        MvPolynomial.rename some (MvPolynomial.pderiv i S) :=
+    MvPolynomial.pderiv_rename (Option.some_injective σ) i S
   rw [directionalPDeriv, Fintype.sum_option]
-  simp_rw [map_add, MvPolynomial.pderiv_mul]
-  simp only [Option.elim_none, Option.elim_some, hPnone, hQnone,
-    MvPolynomial.pderiv_X_self, hPsome, hQsome, hXsome, zero_mul,
-    zero_add, mul_zero, add_zero, one_mul, directionalPDeriv, map_mul,
-    map_sum, MvPolynomial.rename_C, Finset.mul_sum]
-  simp_rw [mul_add]
-  rw [Finset.sum_add_distrib]
-  have hsum :
-      (∑ i : σ, MvPolynomial.C (c i) * (MvPolynomial.X none *
-        MvPolynomial.rename some (MvPolynomial.pderiv i Q))) =
-      ∑ i : σ, MvPolynomial.X none * (MvPolynomial.C (c i) *
-        MvPolynomial.rename some (MvPolynomial.pderiv i Q)) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    ring
-  rw [hsum]
-  calc
-    _ = (∑ i : σ, MvPolynomial.C (c i) *
-          MvPolynomial.rename some (MvPolynomial.pderiv i P)) +
-        (MvPolynomial.C t * MvPolynomial.rename some Q +
-          ∑ i : σ, MvPolynomial.X none * (MvPolynomial.C (c i) *
-            MvPolynomial.rename some (MvPolynomial.pderiv i Q))) :=
-      add_left_comm _ _ _
-    _ = _ := (add_assoc _ _ _).symm
+  simp only [directionalPDeriv, map_add, MvPolynomial.pderiv_mul, Option.elim_none,
+    Option.elim_some, hnone, hsome, MvPolynomial.pderiv_X_self, MvPolynomial.pderiv_X_of_ne
+      (Ne.symm (Option.some_ne_none _)), zero_mul, zero_add, mul_zero, add_zero, one_mul,
+    map_mul, map_sum, MvPolynomial.rename_C, Finset.mul_sum, mul_add, Finset.sum_add_distrib]
+  simp only [mul_left_comm (MvPolynomial.C _) (MvPolynomial.X none)]
+  ring
 
 /-- A nonnegative directional derivative of an upper-half-plane stable
 polynomial is either zero or upper-half-plane stable. -/

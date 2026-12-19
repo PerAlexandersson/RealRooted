@@ -470,56 +470,25 @@ theorem affineModifiedNarayanaShifted_prev_interlaces_left
       ((C lam * X + C mu) * modifiedNarayanaPolynomial (m - 1) +
         narayanaDifference modifiedNarayanaPolynomial m) := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by lia⟩
-  let a : ℝ[X] := C lam * X + C mu + narayanaCoeffA (k + 1) - 1
-  let b : ℝ[X] := narayanaCoeffB (k + 1)
-  have hleft_eq :
-      a * modifiedNarayanaPolynomial (k + 1) +
-          b * modifiedNarayanaPolynomial k =
-        (C lam * X + C mu) * modifiedNarayanaPolynomial (k + 1) +
-          narayanaDifference modifiedNarayanaPolynomial (k + 2) := by
+  have hleft_eq : (C lam * X + C mu) * modifiedNarayanaPolynomial (k + 1) +
+        narayanaDifference modifiedNarayanaPolynomial (k + 2) =
+      (C lam * X + C mu + narayanaCoeffA (k + 1) - 1) * modifiedNarayanaPolynomial (k + 1) +
+        narayanaCoeffB (k + 1) * modifiedNarayanaPolynomial k := by
     rw [narayanaDifference, modifiedNarayanaPolynomial_succ_succ k]
-    simp [a, b]
+    simp
     ring
-  have hleft_deg :
-      (((C lam * X + C mu) * modifiedNarayanaPolynomial (k + 1) +
-        narayanaDifference modifiedNarayanaPolynomial (k + 2)).natDegree =
-          k + 2) := by
-    simpa using affineModifiedNarayanaShifted_left_natDegree
-      (m := k + 2) (mu := mu) (by lia) hlam
-  have hstrictInterl :
-      StrictInterl (modifiedNarayanaPolynomial (k + 1))
-        (a * modifiedNarayanaPolynomial (k + 1) +
-          b * modifiedNarayanaPolynomial k) := by
-    have hF_pos :
-        HasPosLeadingCoeff
-          (a * modifiedNarayanaPolynomial (k + 1) +
-            b * modifiedNarayanaPolynomial k) := by
-      rw [hleft_eq]
-      exact affineModifiedNarayanaShifted_left_posLeadingCoeff
-        (m := k + 2) (mu := mu) (by lia) hlam
-    have hdeg_lo :
-        (modifiedNarayanaPolynomial (k + 1)).natDegree ≤
-          (a * modifiedNarayanaPolynomial (k + 1) +
-            b * modifiedNarayanaPolynomial k).natDegree := by
-      rw [hleft_eq, modifiedNarayanaPolynomial_natDegree, hleft_deg]
-      lia
-    have hdeg_hi :
-        (a * modifiedNarayanaPolynomial (k + 1) +
-          b * modifiedNarayanaPolynomial k).natDegree ≤
-            (modifiedNarayanaPolynomial (k + 1)).natDegree + 1 := by
-      rw [hleft_eq, modifiedNarayanaPolynomial_natDegree, hleft_deg]
-    have hb_nonpos :
-        ∀ r, (modifiedNarayanaPolynomial (k + 1)).IsRoot r → b.eval r ≤ 0 := by
-      intro r _hr
-      simpa [b] using narayanaCoeffB_eval_nonpos (k + 1) r
-    exact
-      strictInterl_of_interlaces_evalCoeff_nonpos
-        (modifiedNarayanaPolynomial_interlaces_succ k)
-        (modifiedNarayanaPolynomial_posLeadingCoeff k)
-        hF_pos hdeg_lo hdeg_hi hb_nonpos
-  rw [hleft_eq] at hstrictInterl
-  exact hstrictInterl.toInterlaces (by
-    rw [modifiedNarayanaPolynomial_natDegree, hleft_deg])
+  have hdeg := affineModifiedNarayanaShifted_left_natDegree (m := k + 2) (mu := mu)
+    (by lia) hlam
+  have hpos := affineModifiedNarayanaShifted_left_posLeadingCoeff (m := k + 2) (mu := mu)
+    (by lia) hlam
+  simp only [show k + 2 - 1 = k + 1 from rfl] at hdeg hpos ⊢
+  rw [hleft_eq] at hdeg hpos ⊢
+  refine (strictInterl_of_interlaces_evalCoeff_nonpos
+    (modifiedNarayanaPolynomial_interlaces_succ k)
+    (modifiedNarayanaPolynomial_posLeadingCoeff k) hpos ?_ ?_
+    fun r _ => by simpa using narayanaCoeffB_eval_nonpos (k + 1) r).toInterlaces ?_ <;>
+  rw [modifiedNarayanaPolynomial_natDegree, hdeg]
+  lia
 
 /-- The shifted affine-Narayana left-hand polynomial has no common root with the
 previous modified Narayana polynomial. -/

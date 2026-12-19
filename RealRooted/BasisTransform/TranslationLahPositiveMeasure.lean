@@ -568,9 +568,8 @@ private theorem derivative_exp_subst_translationLahSubstitutionSeries (b : ℝ) 
       PowerSeries.coeff_map,
       PowerSeries.coeff_zero_eq_constantCoeff_apply]
     simp [B]
-  have hinner : PowerSeries.HasSubst (PowerSeries.C X * B.map C) := by
-    apply PowerSeries.HasSubst.of_constantCoeff_zero'
-    rw [map_mul, hBmap, mul_zero]
+  have hinner : PowerSeries.HasSubst (PowerSeries.C X * B.map C) :=
+    .of_constantCoeff_zero' (by rw [map_mul, hBmap, mul_zero])
   have hderinner : PowerSeries.derivative (PowerSeries.C X * B.map C) =
       PowerSeries.C X * (PowerSeries.derivative B).map C := by
     apply PowerSeries.ext
@@ -587,28 +586,8 @@ private theorem derivative_exp_subst_translationLahSubstitutionSeries (b : ℝ) 
   change PowerSeries.derivative F = _
   simp only [map_add, map_mul, map_one, PowerSeries.map_C,
     PowerSeries.map_X] at hDB
-  have hbX : PowerSeries.C (C b * X) =
-      PowerSeries.C (C b) * PowerSeries.C X := by
-    rw [map_mul]
-  calc
-    PowerSeries.derivative F =
-        F * (PowerSeries.C X * (PowerSeries.derivative B).map C) := hchain
-    _ = F * (PowerSeries.C X *
-        (1 + PowerSeries.C (C b) * B.map C +
-          PowerSeries.C (C b) * PowerSeries.X *
-            (PowerSeries.derivative B).map C)) := by
-      exact congrArg
-        (fun G => F * (PowerSeries.C X * G)) hDB
-    _ = PowerSeries.C X * F +
-        PowerSeries.C (C b) * PowerSeries.X *
-          (F * (PowerSeries.C X * (PowerSeries.derivative B).map C)) +
-        PowerSeries.C (C b * X) * (B.map C * F) := by
-      rw [hbX]
-      ring
-    _ = PowerSeries.C X * F +
-        PowerSeries.C (C b) * PowerSeries.X * PowerSeries.derivative F +
-          PowerSeries.C (C b * X) * (B.map C * F) := by
-      rw [hchain]
+  rw [hchain, map_mul]
+  linear_combination (F * PowerSeries.C X) * hDB
 
 private theorem coeff_mul_exp_subst_translationLahSubstitutionSeries
     (b : ℝ) (n : ℕ) :

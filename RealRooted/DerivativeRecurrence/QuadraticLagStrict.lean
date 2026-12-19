@@ -65,45 +65,32 @@ theorem derivLag_strictInterl_and_noCommonRoot
   induction n with
   | zero => exact ⟨hbase, hbaseNo⟩
   | succ n ih =>
-      obtain ⟨ihstrictInterl, ihno⟩ := ih
-      have hsimple : HasSimpleRoots (P (n + 1)) :=
-        (ihstrictInterl.hasSimpleRoots_of_no_common_root fun x hx =>
-          ihno x hx.2 hx.1).2
+      obtain ⟨hI, ihno⟩ := ih
+      have hsimple := (hI.hasSimpleRoots_of_no_common_root fun x hx => ihno x hx.2 hx.1).2
       have hderiv_inter : Interlaces ((P (n + 1)).derivative) (P (n + 1)) :=
         interlaces_derivative_of_pos_natDegree (hpos (n + 1)).ne_zero
-          ihstrictInterl.2.1.2 (hpos (n + 1)) (hdegPos n)
-      have hderiv_pos : HasPosLeadingCoeff ((P (n + 1)).derivative) :=
-        (hpos (n + 1)).derivative (hdegPos n).ne'
+          hI.2.1.2 (hpos (n + 1)) (hdegPos n)
+      have hderiv_pos := (hpos (n + 1)).derivative (hdegPos n).ne'
       have hrootSign : ∀ r, (P (n + 1)).IsRoot r →
           eval r (P (n + 2)) * eval r ((P (n + 1)).derivative) < 0 := by
         intro r hr
         have hrneg := hroot (n + 1) r hr
-        have hprevDeriv : 0 ≤ eval r (P n) * eval r ((P (n + 1)).derivative) :=
-          eval_mul_eval_nonneg_of_strictInterl_right ihstrictInterl hderiv_inter.toStrictInterl
-            (hpos n) hderiv_pos hr
-        have hsquare : 0 < eval r ((P (n + 1)).derivative) ^ 2 :=
-          sq_pos_of_ne_zero (hsimple.eval_derivative_ne_zero hr)
-        have heval : eval r (P (n + 2)) * eval r ((P (n + 1)).derivative) =
-            (V n).eval r * eval r ((P (n + 1)).derivative) ^ 2 +
-              (W n).eval r * (eval r (P n) * eval r ((P (n + 1)).derivative)) := by
-          rw [hrec n]
-          rw [Polynomial.IsRoot.def] at hr
-          simp only [eval_add, eval_mul, hr]
-          ring
-        rw [heval]
-        have h1 := mul_neg_of_neg_of_pos (hV n r hrneg) hsquare
-        have h2 := mul_nonpos_of_nonpos_of_nonneg (hW n r hrneg) hprevDeriv
+        have h1 := mul_neg_of_neg_of_pos (hV n r hrneg)
+          (sq_pos_of_ne_zero (hsimple.eval_derivative_ne_zero hr))
+        have h2 := mul_nonpos_of_nonpos_of_nonneg (hW n r hrneg)
+          (eval_mul_eval_nonneg_of_strictInterl_right hI hderiv_inter.toStrictInterl
+            (hpos n) hderiv_pos hr)
+        simp only [hrec n, eval_add, eval_mul, hr.eq_zero]
         linarith
-      have hstrictInterl : StrictInterl (P (n + 1)) (P (n + 2)) := by
-        rcases hstep (n + 1) with hsame | hsucc
+      refine ⟨?_, fun r hr2 hr1 => ?_⟩
+      · rcases hstep (n + 1) with hsame | hsucc
         · exact strictInterl_of_interlaces_eval_mul_neg_same
             hderiv_inter hderiv_pos (hpos (n + 2)) hsame hrootSign
         · exact strictInterl_of_interlaces_eval_mul_neg_succ
             hderiv_inter hderiv_pos (hpos (n + 2)) hsucc hrootSign
-      refine ⟨hstrictInterl, fun r hr2 hr1 => ?_⟩
-      have hsign := hrootSign r hr1
-      rw [(Polynomial.IsRoot.def.mp hr2), zero_mul] at hsign
-      exact (lt_irrefl 0 hsign).elim
+      · have hsign := hrootSign r hr1
+        rw [hr2.eq_zero, zero_mul] at hsign
+        exact (lt_irrefl 0 hsign).elim
 
 /-- Nonnegative coefficients and a positive value at `0` put every root of a row to the left
 of `0`. -/

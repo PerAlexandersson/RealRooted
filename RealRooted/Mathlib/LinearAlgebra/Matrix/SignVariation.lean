@@ -1404,48 +1404,27 @@ theorem Fin.sign_eq_of_le_of_signBlockIndex_eq
   have hprefix : sᵢ <+: sⱼ :=
     ((List.take_prefix_take_left
       (Nat.add_le_add_right hij 1)).map SignType.sign).filter (· ≠ 0)
-  have hprefEq :
-      Fin.prefixSignVariations c i =
-        Fin.prefixSignVariations c j := by
-    simpa only [Fin.val_signBlockIndex] using congrArg Fin.val hblock
   have hvariationEq :
       (sᵢ.destutter (· ≠ ·)).length - 1 =
-        (sⱼ.destutter (· ≠ ·)).length - 1 := by
-    change (l.take (i + 1)).signVariations =
-      (l.take (j + 1)).signVariations at hprefEq
-    change (sᵢ.destutter (· ≠ ·)).length - 1 =
-      (sⱼ.destutter (· ≠ ·)).length - 1 at hprefEq
-    exact hprefEq
-  have hiIndex : (i : ℕ) < l.length := by simp [l]
-  have hjIndex : (j : ℕ) < l.length := by simp [l]
-  have hiValue : l[i] ≠ 0 := by simpa [l] using hi
-  have hjValue : l[j] ≠ 0 := by simpa [l] using hj
-  have hlastI :
-      sᵢ.getLast? = some (SignType.sign (c i)) := by
-    simpa [sᵢ, l] using
-      List.getLast?_filter_sign_take_succ l hiIndex hiValue
-  have hlastJ :
-      sⱼ.getLast? = some (SignType.sign (c j)) := by
-    simpa [sⱼ, l] using
-      List.getLast?_filter_sign_take_succ l hjIndex hjValue
+        (sⱼ.destutter (· ≠ ·)).length - 1 := congrArg Fin.val hblock
+  have hlast (k : Fin n) (hk : c k ≠ 0) :
+      (((l.take (k + 1)).map SignType.sign).filter (· ≠ 0)).getLast? =
+        some (SignType.sign (c k)) := by
+    have hk' : (k : ℕ) < l.length := by simp [l]
+    simpa [l] using List.getLast?_filter_sign_take_succ l hk' (by simpa [l] using hk)
   have hdestIPos : 0 < (sᵢ.destutter (· ≠ ·)).length := by
     rw [List.length_pos_iff]
     intro hd
     have hlastDest := List.getLast?_destutter_ne sᵢ
-    rw [hd, hlastI] at hlastDest
+    rw [hd, hlast i hi] at hlastDest
     simp at hlastDest
-  have hdestLengthLe :
-      (sᵢ.destutter (· ≠ ·)).length ≤
-        (sⱼ.destutter (· ≠ ·)).length :=
-    (hprefix.destutter
-      (R := fun x y : SignType => x ≠ y)).length_le
   have hlengthEq :
       (sᵢ.destutter (· ≠ ·)).length =
         (sⱼ.destutter (· ≠ ·)).length := by
+    have := (hprefix.destutter (R := fun x y : SignType => x ≠ y)).length_le
     lia
-  have hlastEq : sᵢ.getLast? = sⱼ.getLast? :=
-    hprefix.getLast?_eq_of_destutter_length_le hlengthEq.ge
-  rw [hlastI, hlastJ] at hlastEq
+  have hlastEq := hprefix.getLast?_eq_of_destutter_length_le hlengthEq.ge
+  rw [hlast i hi, hlast j hj] at hlastEq
   exact Option.some.inj hlastEq
 
 /-- Nonzero entries in the same sign block have equal signs. -/

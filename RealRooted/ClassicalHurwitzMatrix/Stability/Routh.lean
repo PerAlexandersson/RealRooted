@@ -365,21 +365,14 @@ theorem IsStrictlyHurwitzStable.strictInterl_parts_of_oddShape
   obtain ⟨hodd0, _⟩ :=
     h.coeff_zero_pos_parts_of_oddShape hodd heven hdegree
   by_cases hdegreeZero : odd.natDegree = 0
-  · have hevenDegreeZero : even.natDegree = 0 := hdegree.trans hdegreeZero
-    have hoddRoots : odd.roots = 0 := by
-      rw [← Multiset.card_eq_zero, Polynomial.splits_iff_card_roots.mp hoddSplits,
-        hdegreeZero]
-    have hevenRoots : even.roots = 0 := by
-      rw [← Multiset.card_eq_zero, Polynomial.splits_iff_card_roots.mp hevenSplits,
-        hevenDegreeZero]
+  · have hroots (p : ℝ[X]) (hp : p.Splits) (h0 : p.natDegree = 0) : p.roots = 0 := by
+      rw [← Multiset.card_eq_zero, Polynomial.splits_iff_card_roots.mp hp, h0]
+    have hoddRoots := hroots odd hoddSplits hdegreeZero
+    have hevenRoots := hroots even hevenSplits (hdegree.trans hdegreeZero)
     exact ⟨⟨hodd.ne_zero, hoddSplits⟩, ⟨heven.ne_zero, hevenSplits⟩,
       [], [], by simp, by simp, by simp [hoddRoots], by simp [hevenRoots],
       Or.inr ⟨rfl, by simp [ListAlternates]⟩⟩
-  · have hdegreePos : 0 < odd.natDegree := Nat.pos_of_ne_zero hdegreeZero
-    let d := odd.natDegree - 1
-    have hoddDegree : odd.natDegree = d + 1 := by
-      dsimp only [d]
-      lia
+  · obtain ⟨d, hoddDegree⟩ : ∃ d, odd.natDegree = d + 1 := ⟨odd.natDegree - 1, by lia⟩
     have hWRoots : ∀ r : ℝ, odd.IsRoot r →
         0 < even.derivative.eval r * odd.eval r -
           even.eval r * odd.derivative.eval r := by
@@ -387,14 +380,11 @@ theorem IsStrictlyHurwitzStable.strictInterl_parts_of_oddShape
       have hr_neg : r < 0 := lt_of_le_of_ne
         (isRoot_nonpos_of_hasNonnegCoeffs hoddnn hodd.ne_zero hoddRoot) fun hr ↦ by
           subst r
-          change odd.eval 0 = 0 at hoddRoot
-          exact hodd0.ne'
-            (by simpa only [Polynomial.coeff_zero_eq_eval_zero] using hoddRoot)
-      let w : ℝ := Real.sqrt (-r)
-      have hw_pos : 0 < w := Real.sqrt_pos.2 (by linarith)
-      have hw_sq : -(w ^ 2) = r := by
-        rw [Real.sq_sqrt (by linarith : 0 ≤ -r)]
-        ring
+          exact hodd0.ne' (by simpa only [Polynomial.coeff_zero_eq_eval_zero] using
+            hoddRoot.eq_zero)
+      obtain ⟨w, hw_pos, hw_sq⟩ : ∃ w : ℝ, 0 < w ∧ -(w ^ 2) = r :=
+        ⟨Real.sqrt (-r), Real.sqrt_pos.2 (by linarith), by
+          rw [Real.sq_sqrt (by linarith : 0 ≤ -r)]; ring⟩
       have hW := h.wronskian_rotatedParts_pos_of_oddShape
         hodd heven hdegree w
       rw [wronskian_hurwitzRotatedParts_eval, hw_sq] at hW
@@ -402,13 +392,9 @@ theorem IsStrictlyHurwitzStable.strictInterl_parts_of_oddShape
       rw [hoddRoot] at hW ⊢
       simp only [mul_zero, zero_add, zero_sub] at hW
       simpa only [mul_zero, zero_sub] using pos_of_mul_pos_right hW (by positivity)
-    have hW : ∀ t : ℝ,
-        0 < even.derivative.eval t * odd.eval t -
-          even.eval t * odd.derivative.eval t :=
-      wronskian_pos_of_pos_at_roots hoddSplits hoddDegree
-        (by rw [hdegree, hoddDegree]) hWRoots
     exact (StrictInterlSameDegree.of_wronskian_pos hodd heven rfl hdegree
-      hoddSplits hevenSplits hW).toStrictInterl
+      hoddSplits hevenSplits (wronskian_pos_of_pos_at_roots hoddSplits hoddDegree
+        (by rw [hdegree, hoddDegree]) hWRoots)).toStrictInterl
 
 /-- The defining Routh recurrence after the `X ↦ -X²` rotation. -/
 theorem hurwitzRotatedEvenPart_eq_routh
