@@ -156,53 +156,40 @@ theorem interl_map_prod_erase_of_rational_substitution_rule
         (T (∏ j ∈ s, (X + C (r j)))) := by
   induction s using Finset.strongInductionOn with
   | _ s ih =>
-    have hnn (u : Finset ι) (hu : u ⊆ s) :
-        HasNonnegCoeffs (T (∏ j ∈ u, (X + C (r j)))) := by
-      apply hTnn
-      exact hasNonnegCoeffs_finsetProd u _ fun j hj =>
-        hasNonnegCoeffs_X_add_C (hr j (hu hj)).le
-    have hne (u : Finset ι) (hu : u ⊆ s) :
-        T (∏ j ∈ u, (X + C (r j))) ≠ 0 := by
+    have hP (u : Finset ι) (hu : u ⊆ s) : HasNonnegCoeffs (∏ j ∈ u, (X + C (r j))) :=
+      hasNonnegCoeffs_finsetProd u _ fun j hj => hasNonnegCoeffs_X_add_C (hr j (hu hj)).le
+    have hnn (u : Finset ι) (hu : u ⊆ s) : HasNonnegCoeffs (T (∏ j ∈ u, (X + C (r j)))) :=
+      hTnn _ (hP u hu)
+    have hne (u : Finset ι) (hu : u ⊆ s) : T (∏ j ∈ u, (X + C (r j))) ≠ 0 := by
       have hp : 0 < (T (∏ j ∈ u, (X + C (r j)))).coeff 0 := by
         rw [hTc, coeff_zero_prod]
         simpa only [coeff_add, coeff_X_zero, coeff_C_zero, zero_add] using
           Finset.prod_pos fun j hj => hr j (hu hj)
-      intro hz
-      simp only [hz, coeff_zero, lt_self_iff_false] at hp
-    have hdel (i : ι) (hi : i ∈ s) :
-        StrictInterl (T (∏ j ∈ s.erase i, (X + C (r j))))
-          (T (∏ j ∈ s, (X + C (r j)))) := by
-      let u := s.erase i
-      let p := ∏ j ∈ u, (X + C (r j))
-      let U := T p
-      let V (j : ι) := T (∏ k ∈ u.erase j, (X + C (r k)))
-      have hu : u ⊂ s := Finset.erase_ssubset hi
-      have hPu := ih u hu (fun j hj => hr j (hu.subset hj))
-      have hUnn : HasNonnegCoeffs U := hnn u hu.subset
-      have hUne : U ≠ 0 := hne u hu.subset
-      have hUpos : HasPosLeadingCoeff U := hUnn.pos_leadingCoeff hUne
-      have hrec := map_prod_rational_rule T hstep u r (r i)
-      dsimp only [u] at hrec
+      exact fun hz => by simp only [hz, coeff_zero, lt_self_iff_false] at hp
+    have hdel (i : ι) (hi : i ∈ s) : StrictInterl (T (∏ j ∈ s.erase i, (X + C (r j))))
+        (T (∏ j ∈ s, (X + C (r j)))) := by
+      let p := ∏ j ∈ s.erase i, (X + C (r j))
+      have hu : s.erase i ⊂ s := Finset.erase_ssubset hi
+      have hPu := ih (s.erase i) hu (fun j hj => hr j (hu.subset hj))
+      have hUpos : HasPosLeadingCoeff (T p) := (hnn _ hu.subset).pos_leadingCoeff (hne _ hu.subset)
+      have hrec := map_prod_rational_rule T hstep (s.erase i) r (r i)
       rw [Finset.mul_prod_erase s (fun j => X + C (r j)) hi] at hrec
-      have hlo : U.natDegree ≤ (T (∏ j ∈ s, (X + C (r j)))).natDegree := by
+      have hlo : (T p).natDegree ≤ (T (∏ j ∈ s, (X + C (r j)))).natDegree := by
         apply Polynomial.le_natDegree_of_ne_zero
-        have hXp : HasNonnegCoeffs (T (X * p)) := hTnn _
-          (hasNonnegCoeffs_X.mul (hasNonnegCoeffs_finsetProd u _ fun j hj =>
-            hasNonnegCoeffs_X_add_C (hr j (hu.subset hj)).le))
+        have hXp : HasNonnegCoeffs (T (X * p)) := hTnn _ (hasNonnegCoeffs_X.mul (hP _ hu.subset))
         rw [← Finset.mul_prod_erase s (fun j => X + C (r j)) hi, add_mul, map_add,
           Polynomial.linearMap_C_mul, coeff_add, coeff_C_mul]
         exact (add_pos_of_nonneg_of_pos (hXp _) (mul_pos (hr i hi) hUpos)).ne'
-      apply strictInterl_rational_sum u r hPu.1 hUne hPu.2
-        (fun j _ => hnn (u.erase j) ((erase_subset j u).trans hu.subset))
+      apply strictInterl_rational_sum (s.erase i) r hPu.1 (hne _ hu.subset) hPu.2
+        (fun j _ => hnn ((s.erase i).erase j) ((erase_subset j _).trans hu.subset))
         (fun j hj => (hr j (hu.subset hj)).le) hb hl hd hrec
         ((hnn s (by rfl)).pos_leadingCoeff (hne s (by rfl))) hlo
-      rw [hrec]
-      exact natDegree_rational_sum_le u r a b l d (r i)
+      exact hrec ▸ natDegree_rational_sum_le (s.erase i) r a b l d (r i)
         (fun j hj => (hPu.2 j hj).natDegree_le)
     refine ⟨?_, hdel⟩
     rcases s.eq_empty_or_nonempty with hs | ⟨i, hi⟩
-    · simpa only [hs, prod_empty, hT1] using IsPFPolynomial.one
-    · exact IsPFPolynomial.of_realRooted_nonneg (hnn s (by rfl)) (hdel i hi).2.1.2
+    exacts [by simpa only [hs, prod_empty, hT1] using IsPFPolynomial.one,
+      IsPFPolynomial.of_realRooted_nonneg (hnn s (by rfl)) (hdel i hi).2.1.2]
 
 /-- A rational-rule operator sends every PF polynomial with positive
 constant coefficient to a PF polynomial, and preserves its positive-factor

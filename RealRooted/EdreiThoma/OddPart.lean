@@ -275,52 +275,38 @@ private theorem degenerate_identity {g F P Q : ℂ → ℂ} (hg : Differentiable
     (hF w).hasDerivAt.cexp.mul (hQ w).hasDerivAt
   have hΦ : Differentiable ℂ Φ := fun w => (hΦd w).differentiableAt
   have hΨ : Differentiable ℂ Ψ := fun w => (hΨd w).differentiableAt
-  have hΨ0 : Ψ 0 ≠ 0 := by simp [Ψ, hQ0, Complex.exp_ne_zero]
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.mp
-    (hΨ.continuous.continuousAt.eventually_ne hΨ0)
+    (hΨ.continuous.continuousAt.eventually_ne
+      (by simp [Ψ, hQ0, Complex.exp_ne_zero] : Ψ 0 ≠ 0))
   set l := Φ 0 / Ψ 0
-  have hloc : ∀ w ∈ Metric.ball (0 : ℂ) δ, Φ w / Ψ w = Φ 0 / Ψ 0 := by
+  have hloc : ∀ w ∈ Metric.ball (0 : ℂ) δ, Φ w / Ψ w = l := by
     intro w hw
     apply IsOpen.is_const_of_deriv_eq_zero Metric.isOpen_ball (convex_ball _ _).isPreconnected
       _ _ hw (Metric.mem_ball_self hδ)
-    · exact fun v hv => ((hΦd v).div (hΨd v) (hball v hv)).differentiableAt.differentiableWithinAt
+    · exact fun v hv =>
+        ((hΦd v).div (hΨd v) (hball v hv)).differentiableAt.differentiableWithinAt
     · intro v hv
-      change deriv (Φ / Ψ) v = 0
-      rw [((hΦd v).div (hΨd v) (hball v hv)).deriv]
-      have := hM0 v
-      rw [div_eq_zero_iff]; left
-      simp only [Φ, Ψ]
-      linear_combination Complex.exp (g v / 2) * Complex.exp (F v) * this
-  have hev : Φ =ᶠ[𝓝 0] fun w => l * Ψ w := by
-    filter_upwards [Metric.ball_mem_nhds 0 hδ] with w hw
-    have := hloc w hw
-    rw [div_eq_iff (hball w hw)] at this
-    rw [this]
+      exact ((hΦd v).div (hΨd v) (hball v hv)).deriv.trans (div_eq_zero_iff.2 (Or.inl
+        (by linear_combination Complex.exp (g v / 2) * Complex.exp (F v) * hM0 v)))
   have hglob : Φ = fun w => l * Ψ w :=
     AnalyticOnNhd.eq_of_eventuallyEq (fun w _ => hΦ.analyticAt w)
-      (fun w _ => (hΨ.const_mul l).analyticAt w) hev
+      (fun w _ => (hΨ.const_mul _).analyticAt w) (by
+        filter_upwards [Metric.ball_mem_nhds 0 hδ] with w hw
+        exact (div_eq_iff (hball w hw)).mp (hloc w hw))
   have hl2 : l ≠ 2 := by
     intro h2
     have e0 := heq 0
     have e1 := congrFun hglob 0
-    simp only [Φ, Ψ] at e1
     rw [h2] at e1
-    simp only [neg_zero, hP0, mul_one] at e0 e1
-    have : Complex.exp (-(g 0) / 2) = 0 := by linear_combination e0 - e1
-    exact Complex.exp_ne_zero _ this
-  refine ⟨l, hl2, fun z => ?_⟩
+    simp only [Φ, Ψ, neg_zero, hP0, mul_one] at e0 e1
+    exact Complex.exp_ne_zero (-(g 0) / 2) (by linear_combination e0 - e1)
+  refine ⟨_, hl2, fun z => ?_⟩
   have E1 := congrFun hglob z
-  have E0 := heq z
   simp only [Φ, Ψ] at E1
-  set x := Complex.exp (g z / 2)
-  set y := Complex.exp (-(g z) / 2)
-  set e := Complex.exp (F z)
-  have hxx : Complex.exp (g z) = x * x := by simp only [x]; rw [← Complex.exp_add]; ring_nf
-  have hxy : x * y = 1 := by simp only [x, y]; rw [← Complex.exp_add]; ring_nf; simp
-  have he : e * y ≠ 0 := mul_ne_zero (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
-  rw [hxx]
-  apply mul_left_cancel₀ he
-  linear_combination (2 * e * Q z) * E1 - (l * Q z * e) * E0 + e * x * (2 - l) * P z * Q z * hxy
+  have hxy : Complex.exp (g z) * Complex.exp (-(g z) / 2) = Complex.exp (g z / 2) := by
+    rw [← Complex.exp_add]; ring_nf
+  apply mul_left_cancel₀ (Complex.exp_ne_zero (-(g z) / 2))
+  linear_combination (2 - l) * P z * Q z * hxy + 2 * Q z * E1 - l * Q z * heq z
 
 private theorem norm_wM_bound {a b p p' q q' : ℂ} {E : ℝ} (hE : 0 ≤ E)
     (hp : ‖p‖ ≤ E) (hp' : ‖p'‖ ≤ E)

@@ -126,7 +126,7 @@ private lemma mapsTo_interior_of_frontier_avoidance {D : Set E} {P : Set F}
   exact ⟨hHw_P, h5 w hw⟩
 
 /-- The inverse function theorem supplies local homeomorphisms on the interiors. -/
-private lemma isLocalHomeomorph_interior {D : Set E} {P : Set F}
+private theorem isLocalHomeomorph_interior {D : Set E} {P : Set F}
     {n : ℕ∞ω} (hn : 1 ≤ n) {H : E → F}
     (h2_diff : ContDiffOn ℝ n H (interior D))
     (h2_inv : ∀ x ∈ interior D, (fderiv ℝ H x).IsInvertible)
@@ -135,62 +135,34 @@ private lemma isLocalHomeomorph_interior {D : Set E} {P : Set F}
   classical
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
-  let hInt : interior D → interior P := fun x ↦ ⟨H x.1, hmaps_int x.2⟩
-  have hInt_cont : Continuous hInt := h2_diff.continuousOn.domRestrict.subtype_mk _
   intro x
   obtain ⟨L, hL⟩ := h2_inv x.1 x.2
-  obtain ⟨Θ, hΘ_eq, hxΘ, hΘ_sub, _⟩ :=
+  obtain ⟨Θ, rfl, hxΘ, hΘ_sub, _⟩ :=
     TauCeti.ContDiffOn.exists_openPartialHomeomorph h2_diff isOpen_interior x.2 hn hL
   let invF : interior P → interior D := fun y ↦
     if hy : y.1 ∈ Θ.target then ⟨Θ.symm y.1, hΘ_sub (Θ.map_target hy)⟩ else x
-  have hinv_cont : ContinuousOn invF (Subtype.val ⁻¹' Θ.target) := by
-    have hc : ContinuousOn (fun y : interior P ↦ Θ.symm y.1) (Subtype.val ⁻¹' Θ.target) :=
-      Θ.continuousOn_symm.comp continuous_subtype_val.continuousOn (fun _ hy ↦ hy)
-    have hc' : Continuous (fun y : (Subtype.val ⁻¹' Θ.target : Set (interior P)) ↦
-        (⟨Θ.symm y.1.1, hΘ_sub (Θ.map_target y.2)⟩ : interior D)) :=
-      (continuousOn_iff_continuous_domRestrict.mp hc).subtype_mk _
-    rw [continuousOn_iff_continuous_domRestrict]
-    refine hc'.congr fun y ↦ ?_
-    change (⟨Θ.symm y.1.1, hΘ_sub (Θ.map_target y.2)⟩ : interior D) = invF y.1
-    simp only [invF]
-    split_ifs with hy
-    · rfl
-    · exact absurd y.2 hy
-  let Φ : OpenPartialHomeomorph (interior D) (interior P) :=
-    { toFun := hInt
-      invFun := invF
-      source := Subtype.val ⁻¹' Θ.source
-      target := Subtype.val ⁻¹' Θ.target
-      map_source' u hu := by
-        change H u.1 ∈ Θ.target
-        rw [← hΘ_eq]
-        exact Θ.map_source hu
-      map_target' y hy := by
-        change y.1 ∈ Θ.target at hy
-        simp only [mem_preimage, invF]
-        split_ifs
-        exact Θ.map_target hy
-      left_inv' u hu := by
-        have hHu : H u.1 ∈ Θ.target := by rw [← hΘ_eq]; exact Θ.map_source hu
-        simp only [hInt, invF]
-        split_ifs
-        ext
-        change Θ.symm (H u.1) = u.1
-        rw [← hΘ_eq]
-        exact Θ.left_inv hu
-      right_inv' y hy := by
-        change y.1 ∈ Θ.target at hy
-        simp only [hInt, invF]
-        split_ifs
-        ext
-        change H (Θ.symm y.1) = y.1
-        rw [← hΘ_eq]
-        exact Θ.right_inv hy
-      open_source := Θ.open_source.preimage continuous_subtype_val
-      open_target := Θ.open_target.preimage continuous_subtype_val
-      continuousOn_toFun := hInt_cont.continuousOn
-      continuousOn_invFun := hinv_cont }
-  exact ⟨Φ, hxΘ, rfl⟩
+  have hinv : ∀ y : interior P, y.1 ∈ Θ.target → (invF y).1 = Θ.symm y.1 := fun y hy => by
+    simp [invF, hy]
+  refine ⟨{ toFun := fun u ↦ ⟨Θ u.1, hmaps_int u.2⟩
+            invFun := invF
+            source := Subtype.val ⁻¹' Θ.source
+            target := Subtype.val ⁻¹' Θ.target
+            map_source' := fun u hu ↦ Θ.map_source hu
+            map_target' := fun y hy ↦ by
+              change (invF y).1 ∈ Θ.source
+              rw [hinv y hy]
+              exact Θ.map_target hy
+            left_inv' := fun u hu ↦ Subtype.ext
+              ((hinv _ (Θ.map_source hu)).trans (Θ.left_inv hu))
+            right_inv' := fun y hy ↦ Subtype.ext
+              ((congrArg Θ (hinv y hy)).trans (Θ.right_inv hy))
+            open_source := Θ.open_source.preimage continuous_subtype_val
+            open_target := Θ.open_target.preimage continuous_subtype_val
+            continuousOn_toFun := (h2_diff.continuousOn.domRestrict.subtype_mk _).continuousOn
+            continuousOn_invFun := by
+              rw [Topology.IsInducing.subtypeVal.continuousOn_iff]
+              exact (Θ.continuousOn_symm.comp continuous_subtype_val.continuousOn
+                fun _ hy ↦ hy).congr fun y hy ↦ hinv y hy }, hxΘ, rfl⟩
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F] in

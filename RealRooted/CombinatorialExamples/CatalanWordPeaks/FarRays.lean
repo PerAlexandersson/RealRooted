@@ -274,28 +274,20 @@ private theorem farRay_endpoint_bound {d : ℝ} (hd : 0 < d) (hD : d < 1) :
   let σ := Real.sqrt (1 - d ^ 2)
   let τ := w.im / ‖w‖
   let P := ‖w - z‖ * ‖w - conj z‖ * 2
-  have hz : 0 < ‖z‖ := by rw [show ‖z‖ = radius d from nearPoint_norm hd hD]; exact radius_pos hd.le
-  have hw : 0 < ‖w‖ := by
-    rw [show ‖w‖ = (radius d)⁻¹ from farPoint_norm hd hD]
-    exact inv_pos.mpr (radius_pos hd.le)
+  have hz : 0 < ‖z‖ := (radius_pos hd.le).trans_eq (nearPoint_norm hd hD).symm
+  have hw : 0 < ‖w‖ := (inv_pos.mpr (radius_pos hd.le)).trans_eq (farPoint_norm hd hD).symm
   have hz' := norm_pos_iff.mp hz
   have hw' := norm_pos_iff.mp hw
-  have hzc' : conj z ≠ 0 := fun h => hz' (by simpa using congrArg (fun u : ℂ => conj u) h)
-  have hwc' : conj w ≠ 0 := fun h => hw' (by simpa using congrArg (fun u : ℂ => conj u) h)
-  have hcz : 0 < ‖c - z‖ := by
-    apply norm_pos_iff.mpr
-    intro h
-    have he := congrArg Complex.im (sub_eq_zero.mp h)
-    change 0 = z.im at he
-    linarith [nearPoint_im_pos hd hD]
+  have hzc' : conj z ≠ 0 := by simpa using hz'
+  have hwc' : conj w ≠ 0 := by simpa using hw'
+  have hcz : 0 < ‖c - z‖ := norm_pos_iff.mpr fun h => (nearPoint_im_pos hd hD).ne
+    (by simpa [c] using congrArg Complex.im (sub_eq_zero.mp h))
   have hdist : ‖c - z‖ ≤ ‖c - w‖ := endpoint_dist_le hd hD
   have hcw := hcz.trans_le hdist
   have hσ : 0 ≤ σ := Real.sqrt_nonneg _
   have hτ : τ ≤ 1 := (div_le_one hw).2 (Complex.im_le_norm _)
   have hP : 0 ≤ P := by dsimp [P]; positivity
-  have him : z.im = ‖z‖ * σ := by
-    rw [show ‖z‖ = radius d from nearPoint_norm hd hD]
-    exact nearPoint_im_eq hd
+  have him : z.im = ‖z‖ * σ := (nearPoint_im_eq hd).trans (by rw [← nearPoint_norm hd hD])
   have hnear : ‖rayPrefactor d 0 z‖ ^ 2 =
       P * σ / (2 * ‖z‖ * ‖w‖ * ‖c - z‖) ^ 2 := by
     simp only [rayPrefactor_near_form, norm_div, norm_neg, norm_mul, Complex.norm_two,
@@ -322,14 +314,8 @@ private theorem farRay_endpoint_bound {d : ℝ} (hd : 0 < d) (hD : d < 1) :
   rw [mul_pow, Real.sq_sqrt hσ, hfar, hnear]
   calc
     _ = P * (τ * σ) / (2 * ‖z‖ * ‖w‖ * ‖c - w‖) ^ 2 := by ring
-    _ ≤ P * σ / (2 * ‖z‖ * ‖w‖ * ‖c - w‖) ^ 2 := by
-      have h := mul_le_mul_of_nonneg_right hτ hσ
-      rw [one_mul] at h
-      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h hP) (sq_nonneg _)
-    _ ≤ _ := by
-      apply div_le_div_of_nonneg_left (mul_nonneg hP hσ) (by positivity)
-      apply (sq_le_sq₀ (by positivity) (by positivity)).mpr
-      exact mul_le_mul_of_nonneg_left hdist (by positivity)
+    _ ≤ P * σ / (2 * ‖z‖ * ‖w‖ * ‖c - w‖) ^ 2 := by gcongr; nlinarith
+    _ ≤ _ := by gcongr
 
 private theorem radius_sq_pow_eq {d : ℝ} (hd : 0 ≤ d) (n : ℕ) :
     (radius d ^ 2) ^ n = ((1 + 2 * d) ^ n)⁻¹ := by

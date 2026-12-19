@@ -145,49 +145,35 @@ theorem isRealRootedIn_map_of_even_eval_eq_zero {J S : Set ℝ} (hJ : J.OrdConne
     intro p hcount hpm hp hpn hpc
     by_cases hJc : J ⊆ {c}
     · exact hsingle p hpm (hp.mono hJc) hpn
-    have hcJ : c ∈ J := hp.mem_of_isRoot hpc
     let q := p /ₘ (X - C c)
     have hfact : (X - C c) * q = p := mul_divByMonic_eq_iff_isRoot.mpr hpc
     have hq : IsRealRootedIn J q := (IsRealRootedIn.mul_iff.mp (by rw [hfact]; exact hp)).2
-    have hqm : q.Monic := by
-      have hl := congrArg leadingCoeff hfact
-      change q.leadingCoeff = 1
-      simpa only [leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul, hpm.leadingCoeff] using hl
+    have hqm : q.Monic := (monic_X_sub_C c).of_mul_monic_left (by rwa [hfact])
     have hqd : q.natDegree + 1 = n := by
-      rw [← hpn, ← hfact, natDegree_mul (X_sub_C_ne_zero c) hq.ne_zero,
-        natDegree_X_sub_C]
+      rw [← hpn, ← hfact, natDegree_mul (X_sub_C_ne_zero c) hq.ne_zero, natDegree_X_sub_C]
       lia
-    have hroots : p.roots = c ::ₘ q.roots := by
-      rw [← hfact, roots_mul (mul_ne_zero (X_sub_C_ne_zero c) hq.ne_zero), roots_X_sub_C]
-      rfl
     have hqc : q.roots.count c < m := by
-      rw [hroots, Multiset.count_cons_self] at hcount
-      lia
+      rw [← hcount, ← hfact, roots_mul (mul_ne_zero (X_sub_C_ne_zero c) hq.ne_zero),
+        roots_X_sub_C]
+      simp
     obtain ⟨a, haJ, hac, ha⟩ : ∃ a ∈ J, a ≠ c ∧
         (q.eval c = 0 ∨ 0 < (c - a) * q.eval c) := by
       by_cases hqce : q.eval c = 0
-      · obtain ⟨a, haJ, hac⟩ : ∃ a ∈ J, a ≠ c := by
-          simpa only [Set.subset_def, Set.mem_singleton_iff, not_forall,
-            not_imp, exists_prop] using hJc
+      · obtain ⟨a, haJ, hac⟩ := Set.not_subset.mp hJc
         exact ⟨a, haJ, hac, Or.inl hqce⟩
-      · have ho : Odd q.natDegree := by
-          obtain ⟨k, hk⟩ := hn
-          refine ⟨k - 1, ?_⟩
-          lia
-        obtain ⟨a, har, ha⟩ := exists_root_mul_eval_pos hq.ne_zero hq.splits hqm ho hqce
+      · obtain ⟨a, har, ha⟩ := exists_root_mul_eval_pos hq.ne_zero hq.splits hqm
+          (Nat.not_even_iff_odd.mp (Nat.even_add_one.mp (by rwa [hqd]))) hqce
         exact ⟨a, hq.mem_of_mem_roots har, fun hac ↦ by simp [hac] at ha, Or.inr ha⟩
-    apply isRealRootedIn_map_of_move_root hJ hS T hcJ haJ hac hq hqm hqd hfact
+    apply isRealRootedIn_map_of_move_root hJ hS T (hp.mem_of_isRoot hpc) haJ hac hq hqm hqd hfact
       (hne p hpm hp hpn) hdeg hpos ha
     intro r hr hrc hqzero
     have hPcount : ((X - C r) * q).roots.count c = q.roots.count c := by
       rw [roots_mul (mul_ne_zero (X_sub_C_ne_zero _) hq.ne_zero), roots_X_sub_C]
       simp only [Multiset.count_add, Multiset.count_singleton, hrc.symm, ite_false, zero_add]
-    have hPJ := (IsRealRootedIn.X_sub_C hr).mul hq
-    have hPm := (monic_X_sub_C r).mul hqm
     have hPd : ((X - C r) * q).natDegree = n := by
       rw [natDegree_mul (X_sub_C_ne_zero _) hq.ne_zero, natDegree_X_sub_C]
       lia
-    exact ih _ hqc _ hPcount hPm hPJ hPd (by
-      simp only [eval_mul, eval_sub, eval_X, eval_C, hqzero, mul_zero])
+    exact ih _ hqc _ hPcount ((monic_X_sub_C r).mul hqm) ((IsRealRootedIn.X_sub_C hr).mul hq)
+      hPd (by simp only [eval_mul, eval_sub, eval_X, eval_C, hqzero, mul_zero])
 
 end RealRooted
