@@ -219,9 +219,8 @@ private theorem det_collocationMatrix_term_eq {j : ℕ} (g : Fin j → ℝ → �
       (Matrix.of fun s m : Fin j ↦ iteratedDeriv (μ.1.betaNumber j s.1) (g m) a).det =
         (-1 : ℝ) ^ (j * (j - 1) / 2) *
           infinitePartitionMinor (infiniteWronskianAt g a)ᵀ j j le_rfl le_rfl μ.1 := by
-    have hdet :=
-      det_betaNumber_iteratedDeriv_eq_sign_mul_infinitePartitionMinor g a j j le_rfl le_rfl μ.1
-    convert hdet using 2
+    convert det_betaNumber_iteratedDeriv_eq_sign_mul_infinitePartitionMinor g a j j le_rfl
+      le_rfl μ.1 using 2
     ext s m
     simp [zero_add]
   have hpow :
@@ -235,28 +234,16 @@ private theorem det_collocationMatrix_term_eq {j : ℕ} (g : Fin j → ℝ → �
       ext r m
       simp only [Matrix.of_apply, Matrix.submatrix_apply, id_eq, Fin.revPerm_apply, Fin.val_rev,
         YoungDiagram.betaNumber_def]
-      rw [show j - (m.1 + 1) = j - 1 - m.1 by lia,
-        show j - 1 - (j - 1 - m.1) = m.1 by lia]
+      rw [show j - (m.1 + 1) = j - 1 - m.1 by lia, show j - 1 - (j - 1 - m.1) = m.1 by lia]
     rw [hsub, Matrix.det_permute', sign_fin_revPerm,
       det_risingExp_eq_vandermondeDet_mul_schurEval μ.2, vandermondeDet_sub_const]
     simp [Units.val_pow_eq_pow_val]
   rw [hfact, hwr, hpow]
-  set ε : ℝ := (-1 : ℝ) ^ (j * (j - 1) / 2)
-  have hε : ε * ε = 1 := by
-    dsimp [ε]
+  have hε : ((-1 : ℝ) ^ (j * (j - 1) / 2)) * (-1 : ℝ) ^ (j * (j - 1) / 2) = 1 := by
     rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-  calc
-    (partitionFactorialProd j μ.1 : ℝ)⁻¹ *
-        (ε * (vandermondeDet y * schurEval μ.1 (fun r ↦ y r - a))) *
-        (ε * infinitePartitionMinor (infiniteWronskianAt g a)ᵀ j j le_rfl le_rfl μ.1)
-      = (ε * ε) * (vandermondeDet y *
-          ((partitionFactorialProd j μ.1 : ℝ)⁻¹ *
-            infinitePartitionMinor (infiniteWronskianAt g a)ᵀ j j le_rfl le_rfl μ.1 *
-            schurEval μ.1 (fun r ↦ y r - a))) := by ring
-    _ = vandermondeDet y *
-          ((partitionFactorialProd j μ.1 : ℝ)⁻¹ *
-            infinitePartitionMinor (infiniteWronskianAt g a)ᵀ j j le_rfl le_rfl μ.1 *
-            schurEval μ.1 (fun r ↦ y r - a)) := by rw [hε, one_mul]
+  linear_combination (vandermondeDet y * (partitionFactorialProd j μ.1 : ℝ)⁻¹ *
+    infinitePartitionMinor (infiniteWronskianAt g a)ᵀ j j le_rfl le_rfl μ.1 *
+      schurEval μ.1 (fun r ↦ y r - a)) * hε
 
 /-- The absolutely summable determinant term for a tuple of Taylor orders. -/
 private noncomputable def taylorDetTerm {j : ℕ} (g : Fin j → ℝ → ℝ)

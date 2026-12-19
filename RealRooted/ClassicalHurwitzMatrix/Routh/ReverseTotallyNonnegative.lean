@@ -206,30 +206,18 @@ theorem IsTotallyNonneg.hurwitz_of_routhExpand
   cases n with
   | zero => simp
   | succ q =>
-      let N := max (rows (Fin.last q)) (cols (Fin.last q)) + 1
+      obtain ⟨N, hrN, hcN⟩ : ∃ N, (∀ i, rows i < N) ∧ ∀ j, cols j < N :=
+        ⟨rows (Fin.last q) + cols (Fin.last q) + 1,
+          fun i => by have := hrows.monotone (Fin.le_last i); lia,
+          fun j => by have := hcols.monotone (Fin.le_last j); lia⟩
       let rows' : Fin (q + 1) → Fin (2 * N + 1) := fun i =>
-        ⟨rows i + 1, by
-          have hir : rows i ≤ rows (Fin.last q) :=
-            hrows.monotone (Fin.le_last i)
-          have hrmax : rows (Fin.last q) ≤
-              max (rows (Fin.last q)) (cols (Fin.last q)) :=
-            Nat.le_max_left _ _
-          dsimp only [N]
-          lia⟩
+        ⟨rows i + 1, by have := hrN i; lia⟩
       let cols' : Fin (q + 1) → Fin (2 * N + 1) := fun j =>
-        ⟨cols j + 1, by
-          have hjc : cols j ≤ cols (Fin.last q) :=
-            hcols.monotone (Fin.le_last j)
-          have hcmax : cols (Fin.last q) ≤
-              max (rows (Fin.last q)) (cols (Fin.last q)) :=
-            Nat.le_max_right _ _
-          dsimp only [N]
-          lia⟩
+        ⟨cols j + 1, by have := hcN j; lia⟩
       have hrows' : StrictMono rows' := by exact fun i j hij => Nat.add_lt_add_right (hrows hij) 1
       have hcols' : StrictMono cols' := by exact fun i j hij => Nat.add_lt_add_right (hcols hij) 1
-      have hfinal :=
-        routhEliminatePrefix_hurwitz_isTotallyNonneg c a ha0pos h N le_rfl
-      have hminor := hfinal hrows' hcols'
+      have hminor := routhEliminatePrefix_hurwitz_isTotallyNonneg c a ha0pos h N le_rfl
+        hrows' hcols'
       have hmatrix :
           (routhEliminatePrefix
               ((routhExpand c (hurwitz a)).submatrix Fin.val Fin.val) N).submatrix
@@ -237,17 +225,8 @@ theorem IsTotallyNonneg.hurwitz_of_routhExpand
             (hurwitz a).submatrix rows cols := by
         ext i j
         simp only [submatrix_apply]
-        rw [routhEliminatePrefix_hurwitz_apply c a ha0 N le_rfl]
-        rw [ite_eq_left (by
-          have hir : rows i ≤ rows (Fin.last q) :=
-            hrows.monotone (Fin.le_last i)
-          have hrmax : rows (Fin.last q) ≤
-              max (rows (Fin.last q)) (cols (Fin.last q)) :=
-            Nat.le_max_left _ _
-          simp only [rows', N]
-          constructor
-          · lia
-          · lia)]
+        rw [routhEliminatePrefix_hurwitz_apply c a ha0 N le_rfl,
+          ite_eq_left (by have := hrN i; simp only [rows']; constructor <;> lia)]
         simpa only [rows', cols', Fin.val_mk, Nat.add_assoc,
           Nat.reduceAdd] using hurwitz_add_two_add_one a (rows i) (cols j)
       rwa [← hmatrix]

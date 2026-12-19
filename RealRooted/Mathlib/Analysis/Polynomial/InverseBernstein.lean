@@ -583,31 +583,22 @@ theorem sq_mul_one_sub_sq_le_of_abs_eval_critical
   by_cases hpx : 1 ≤ |p.eval x|
   · exact sq_mul_one_sub_sq_le_of_one_le_abs_eval hx hpx
   push Not at hpx
-  by_contra hlt
-  push Not at hlt
+  by_contra! hlt
   obtain ⟨C, hC0, hCn, hstep, hcritC, hprod, -⟩ :=
     exists_alternation_points hn hdeg hroots hsimple hone hmone hcrit
   have hmonoC : ∀ a b, a ≤ b → b ≤ n → C a ≤ C b := fun a b hab hb =>
     (strictMonoOn_Iic_of_lt_succ hstep).monotoneOn (hab.trans hb) hb hab
   have hmemC : ∀ k ≤ n, C k ∈ Icc (-1 : ℝ) 1 := fun k hk ↦
     ⟨hC0 ▸ hmonoC 0 k (Nat.zero_le _) hk, hCn ▸ hmonoC k n hk le_rfl⟩
-  have hxC : ∀ k ≤ n, C k ≠ x := by
-    intro k hk h
-    have := hcritC k hk
-    rw [h] at this
-    linarith
+  have hxC : ∀ k ≤ n, C k ≠ x := fun k hk h => by linarith [h ▸ hcritC k hk]
   have hxlt : x < C n := lt_of_le_of_ne (hCn ▸ hx.2) (hxC n le_rfl).symm
-  have hex : ∃ m, x < C m := ⟨n, hxlt⟩
-  have hxm : x < C (Nat.find hex) := Nat.find_spec hex
-  have hmn : Nat.find hex ≤ n := Nat.find_min' hex hxlt
-  have hm0 : Nat.find hex ≠ 0 := by
-    intro h
-    rw [h, hC0] at hxm
-    linarith [hx.1]
-  set j := Nat.find hex - 1 with hj
-  have hjn : j < n := by lia
-  have hCjx : C j < x := lt_of_le_of_ne (not_lt.mp (Nat.find_min hex (by lia))) (hxC j hjn.le)
-  have hxCj : x < C (j + 1) := by rw [show j + 1 = Nat.find hex by lia]; exact hxm
+  obtain ⟨j, hjn, hCjx, hxCj⟩ : ∃ j < n, C j < x ∧ x < C (j + 1) := by
+    by_contra! hno
+    have : ∀ j ≤ n, C j < x := fun j => by
+      induction j with
+      | zero => exact fun _ => lt_of_le_of_ne (hC0 ▸ hx.1) (hxC 0 (Nat.zero_le _))
+      | succ j ih => exact fun hj => lt_of_le_of_ne (hno j (by lia) (ih (by lia))) (hxC _ hj)
+    exact hxlt.not_gt (this n le_rfl)
   set τ : ℕ → ℝ := fun i ↦ if i ≤ n then Real.arccos (C (n - i))
     else 2 * Real.pi - Real.arccos (C (i - n)) with hτ
   obtain ⟨hτ0, hτN, hτinc, hτcrit, hτprod⟩ :=
@@ -617,19 +608,16 @@ theorem sq_mul_one_sub_sq_le_of_abs_eval_critical
     simp only [hτ, show k ≤ n by lia, ↓reduceIte, show n - k = j + 1 by lia]
   have hτk1 : τ (k + 1) = Real.arccos (C j) := by
     simp only [hτ, show k + 1 ≤ n by lia, ↓reduceIte, show n - (k + 1) = j by lia]
-  have hx1 : -1 < x := (hC0 ▸ hmonoC 0 j (Nat.zero_le _) hjn.le).trans_lt hCjx
-  have hx2 : 0 < 1 - x ^ 2 := by nlinarith [hxCj.trans_le (hmemC _ (by lia)).2]
-  have hcosx : Real.cos (Real.arccos x) = x := Real.cos_arccos hx.1 hx.2
-  have hsin2 : Real.sin (Real.arccos x) ^ 2 = 1 - x ^ 2 := by
-    rw [Real.sin_arccos, Real.sq_sqrt hx2.le]
+  have hx2 : 0 < 1 - x ^ 2 := by
+    nlinarith [hxCj.trans_le (hmemC _ (by lia)).2, (hmemC j hjn.le).1.trans_lt hCjx]
   have hR := (p.hasDerivAt (Real.cos (Real.arccos x))).comp (Real.arccos x)
     (Real.hasDerivAt_cos (Real.arccos x))
   refine false_of_comparison hn hdeg.le hone hτ0 hτN hτinc hτcrit hτprod (k := k) (by lia)
-    (t₀ := Real.arccos x) ?_ ?_ hR ?_
-  · rw [hτk]; exact Real.arccos_lt_arccos hx.1 hxCj (hmemC _ (by lia)).2
-  · rw [hτk1]; exact Real.arccos_lt_arccos (hmemC _ hjn.le).1 hCjx hx.2
-  · rw [hcosx, mul_pow, neg_sq, hsin2]
-    linarith
+    (t₀ := Real.arccos x) (hτk ▸ Real.arccos_lt_arccos hx.1 hxCj (hmemC _ (by lia)).2)
+    (hτk1 ▸ Real.arccos_lt_arccos (hmemC _ hjn.le).1 hCjx hx.2) hR ?_
+  rw [Real.cos_arccos hx.1 hx.2, mul_pow, neg_sq, Real.sin_arccos,
+    Real.sq_sqrt hx2.le]
+  linarith
 
 /-- A real polynomial of degree `n` whose values change sign across `n` consecutive intervals
 `(C k, C (k + 1))` has simple roots, exactly one in each interval and no others, and at the root

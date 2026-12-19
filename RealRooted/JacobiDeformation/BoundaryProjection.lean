@@ -111,46 +111,18 @@ private theorem diagonal_weight_factorial_identity
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hjm
   set b : ℝ := ((j + n : ℕ) : ℝ) + s - 1 + delta with hb
   have hsub : j + n - j = n := by lia
-  rw [hsub]
-  have hterm : ∀ l ∈ Finset.range (n + 1),
-      ((-1 : ℝ) ^ (j + l) * ((j + n).choose (j + l) : ℝ) *
-          risingFactorial b (j + l) * fallingFactorial ((j + l : ℕ) : ℝ) j /
-            risingFactorial s ((j + l) + j)) =
-        ((-1 : ℝ) ^ j * ((j + n).descFactorial j : ℝ) *
-            risingFactorial b j / risingFactorial s (j + n + j)) *
-          ((-1 : ℝ) ^ l * (n.choose l : ℝ) *
-            risingFactorial (b + (j : ℝ)) l *
-            risingFactorial ((s + ((2 * j : ℕ) : ℝ)) + (l : ℝ)) (n - l)) := by
-    intro l hl
-    exact diagonal_weight_summand_factorization j n l b s hs
-      (Nat.lt_succ_iff.mp (Finset.mem_range.mp hl))
-  rw [diagonal_weight_sum_shift, Finset.sum_congr rfl hterm, ← Finset.mul_sum]
-  have hV := sum_range_neg_one_pow_mul_choose_mul_risingFactorial (b + (j : ℝ))
-    (s + ((2 * j : ℕ) : ℝ)) n
-  rw [hV]
-  have harg : (s + ((2 * j : ℕ) : ℝ)) - (b + (j : ℝ)) =
-      1 - delta - (n : ℝ) := by
-    rw [hb]
-    push_cast
-    ring
+  rw [hsub, diagonal_weight_sum_shift, Finset.sum_congr rfl fun l hl =>
+    diagonal_weight_summand_factorization j n l b s hs
+      (Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)),
+    ← Finset.mul_sum, sum_range_neg_one_pow_mul_choose_mul_risingFactorial (b + (j : ℝ))
+      (s + ((2 * j : ℕ) : ℝ)) n]
+  have harg : (s + ((2 * j : ℕ) : ℝ)) - (b + (j : ℝ)) = 1 - delta - (n : ℝ) := by
+    rw [hb]; push_cast; ring
   rw [harg, risingFactorial_one_sub]
-  have hsign : (-1 : ℝ) ^ (j + n) *
-      ((-1 : ℝ) ^ j * (-1 : ℝ) ^ n) = 1 := by
-    rw [pow_add]
-    have h1 : (-1 : ℝ) ^ j * (-1 : ℝ) ^ j = 1 := by
-      rw [← pow_add, ← two_mul, pow_mul]
-      norm_num
-    have h2 : (-1 : ℝ) ^ n * (-1 : ℝ) ^ n = 1 := by
-      rw [← pow_add, ← two_mul, pow_mul]
-      norm_num
-    calc
-      (-1 : ℝ) ^ j * (-1 : ℝ) ^ n *
-          ((-1 : ℝ) ^ j * (-1 : ℝ) ^ n) =
-          ((-1 : ℝ) ^ j * (-1 : ℝ) ^ j) *
-            ((-1 : ℝ) ^ n * (-1 : ℝ) ^ n) := by ring
-      _ = 1 := by rw [h1, h2]; norm_num
-  have hfac := factorial_div_eq_fallingFactorial
-    (m := j + n) (j := j) (by lia)
+  have hsign : (-1 : ℝ) ^ (j + n) * ((-1 : ℝ) ^ j * (-1 : ℝ) ^ n) = 1 := by
+    rw [← pow_add, ← pow_add, ← two_mul, pow_mul]
+    norm_num
+  have hfac := factorial_div_eq_fallingFactorial (m := j + n) (j := j) (by lia)
   rw [fallingFactorial_natCast, hsub] at hfac
   rw [← hfac]
   linear_combination (((j + n).factorial : ℝ) / (n.factorial : ℝ) *

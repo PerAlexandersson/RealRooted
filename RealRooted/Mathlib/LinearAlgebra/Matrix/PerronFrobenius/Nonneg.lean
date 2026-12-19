@@ -150,58 +150,27 @@ theorem exists_nonneg_mulVec_eq_perronRoot_smul [Nonempty n]
     {A : Matrix n n ℝ} (hA_nonneg : ∀ i j, 0 ≤ A i j) :
     ∃ v : n → ℝ, (∀ i, 0 ≤ v i) ∧ v ≠ 0 ∧ A *ᵥ v = perronRoot A • v := by
   classical
-  set M : ℝ := ∑ i : n, ∑ j : n, (A i j + 1) with hM
-  have key : ∀ k : ℕ, ∃ (r : ℝ) (v : n → ℝ), v ∈ RealRooted.standardSimplex ℝ n ∧
-      perronRoot A ≤ r ∧ r ≤ M ∧
-      ∀ i, (A *ᵥ v) i + ((k : ℝ) + 1)⁻¹ = r * v i := by
-    intro k
-    simpa only [hM] using exists_perturbed_perron_data hA_nonneg k
-  choose r v hmem hge hle heq using key
-  -- pass to a convergent subsequence by compactness
-  have hcompact : IsCompact (Set.Icc (perronRoot A) M ×ˢ RealRooted.standardSimplex ℝ n) :=
-    isCompact_Icc.prod (RealRooted.isCompact_standardSimplex n)
-  have hmemK : ∀ k,
-      (r k, v k) ∈ Set.Icc (perronRoot A) M ×ˢ RealRooted.standardSimplex ℝ n :=
-    fun k => ⟨⟨hge k, hle k⟩, hmem k⟩
-  obtain ⟨⟨r₀, v₀⟩, hK, φ, hφ, hconv⟩ := hcompact.tendsto_subseq hmemK
-  have hr_lim : Tendsto (fun m => r (φ m)) atTop (𝓝 r₀) :=
-    (continuous_fst.tendsto _).comp hconv
-  have hv_lim : Tendsto (fun m => v (φ m)) atTop (𝓝 v₀) :=
-    (continuous_snd.tendsto _).comp hconv
+  choose r v hmem hge hle heq using exists_perturbed_perron_data hA_nonneg
+  obtain ⟨⟨r₀, v₀⟩, hK, φ, hφ, hconv⟩ :=
+    (isCompact_Icc.prod (RealRooted.isCompact_standardSimplex n)).tendsto_subseq
+      (x := fun k => (r k, v k)) fun k => ⟨⟨hge k, hle k⟩, hmem k⟩
+  have hr_lim : Tendsto (fun m => r (φ m)) atTop (𝓝 r₀) := hconv.fst_nhds
   have hv_lim_i : ∀ i, Tendsto (fun m => v (φ m) i) atTop (𝓝 (v₀ i)) :=
-    fun i => (tendsto_pi_nhds.1 hv_lim) i
-  have heps : Tendsto (fun m : ℕ => ((φ m : ℝ) + 1)⁻¹) atTop (𝓝 0) := by
-    have h_upper : Tendsto (fun m : ℕ => ((m : ℝ) + 1)⁻¹) atTop (𝓝 0) := by
-      simpa [one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h_upper
-      (fun m => by positivity) (fun m => ?_)
-    apply inv_anti₀ (by positivity)
-    have h : m ≤ φ m := hφ.le_apply
-    have h2 : (m : ℝ) ≤ (φ m : ℝ) := Nat.cast_le.2 h
-    linarith
-  -- the limit eigen-equation
+    tendsto_pi_nhds.1 hconv.snd_nhds
+  have heps : Tendsto (fun m : ℕ => ((φ m : ℝ) + 1)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ 1
+      (tendsto_natCast_atTop_atTop.comp hφ.tendsto_atTop))
   have h_eig₀ : A *ᵥ v₀ = r₀ • v₀ := by
     funext i
     have hAv : Tendsto (fun m => (A *ᵥ v (φ m)) i) atTop (𝓝 ((A *ᵥ v₀) i)) := by
       simp only [mulVec, dotProduct]
       exact tendsto_finsetSum _ fun j _ => (hv_lim_i j).const_mul (A i j)
-    have hLHS : Tendsto (fun m => (A *ᵥ v (φ m)) i + ((φ m : ℝ) + 1)⁻¹) atTop
-        (𝓝 ((A *ᵥ v₀) i)) := by
-      simpa using hAv.add heps
-    have hRHS : Tendsto (fun m => r (φ m) * v (φ m) i) atTop (𝓝 (r₀ * v₀ i)) :=
-      hr_lim.mul (hv_lim_i i)
-    have hfun : (fun m => (A *ᵥ v (φ m)) i + ((φ m : ℝ) + 1)⁻¹)
-        = fun m => r (φ m) * v (φ m) i :=
-      funext fun m => heq (φ m) i
-    have := tendsto_nhds_unique (hfun ▸ hLHS) hRHS
-    simpa using this
-  -- identify the limit eigenvalue with the Perron root
-  have hv₀_mem : v₀ ∈ RealRooted.standardSimplex ℝ n := hK.2
-  have hv₀_ne : v₀ ≠ 0 := RealRooted.ne_zero_of_mem_standardSimplex hv₀_mem
+    simpa using tendsto_nhds_unique (by simpa using hAv.add heps)
+      (Tendsto.congr (fun m => (heq (φ m) i).symm) (hr_lim.mul (hv_lim_i i)))
+  have hv₀_ne : v₀ ≠ 0 := RealRooted.ne_zero_of_mem_standardSimplex hK.2
   have h_le : r₀ ≤ perronRoot A :=
-    (le_of_subinvariant hA_nonneg hv₀_mem.1 hv₀_ne (le_of_eq h_eig₀.symm)).trans
-      (collatzWielandtFn_le_perronRoot hA_nonneg hv₀_mem.1 hv₀_ne)
-  have h_eq : r₀ = perronRoot A := le_antisymm h_le hK.1.1
-  exact ⟨v₀, hv₀_mem.1, hv₀_ne, h_eq ▸ h_eig₀⟩
+    (le_of_subinvariant hA_nonneg hK.2.1 hv₀_ne (le_of_eq h_eig₀.symm)).trans
+      (collatzWielandtFn_le_perronRoot hA_nonneg hK.2.1 hv₀_ne)
+  exact ⟨v₀, hK.2.1, hv₀_ne, le_antisymm h_le hK.1.1 ▸ h_eig₀⟩
 
 end Matrix

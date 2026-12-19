@@ -136,7 +136,7 @@ private lemma transformedPolynomial_mul_sum
         _ = transformedPolynomial Γ i * transformedPolynomial Γ (n - 1 - i) := by
           rfl
 
-private lemma transformedPolynomial_three_sum
+private theorem transformedPolynomial_three_sum
     {Γ : ℕ → ℝ[X]} (hzero : Γ 0 = 0)
     (hdeg : ∀ m, (Γ m).natDegree ≤ (m - 1) / 2) {n : ℕ} (hn : 2 ≤ n) :
     gammaTransform (n - 1)
@@ -148,51 +148,16 @@ private lemma transformedPolynomial_three_sum
   by_cases hn2 : n = 2
   · subst n
     simp [transformedPolynomial, hzero, Finset.sum_range_succ]
-  have hn3 : 3 ≤ n := by lia
-  calc
-    gammaTransform (n - 1)
-        (X * ∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1 - i),
-          Γ i * Γ j * Γ (n - i - j)) =
-        gammaTransform ((n - 3) + 2)
-          (X * ∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1 - i),
-            Γ i * Γ j * Γ (n - i - j)) := by
-      congr 1; lia
-    _ = X * gammaTransform (n - 3)
-        (∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1 - i),
-          Γ i * Γ j * Γ (n - i - j)) := gammaTransform_X_mul_two _ _
-    _ = X * ∑ i ∈ range (n + 1), ∑ j ∈ range (n + 1 - i),
-        transformedPolynomial Γ i * transformedPolynomial Γ j *
-          transformedPolynomial Γ (n - i - j) := by
-      simp_rw [gammaTransform_finset_sum]
-      apply congrArg (fun p : ℝ[X] => X * p)
-      apply Finset.sum_congr rfl
-      intro i hi
-      apply Finset.sum_congr rfl
-      intro j hj
-      by_cases hi0 : i = 0
-      · subst hi0
-        simp [transformedPolynomial, hzero]
-      by_cases hj0 : j = 0
-      · subst hj0
-        simp [transformedPolynomial, hzero]
-      by_cases hk0 : n - i - j = 0
-      · rw [hk0]
-        simp [transformedPolynomial, hzero]
-      have hi_pos : 1 ≤ i := by lia
-      have hj_pos : 1 ≤ j := by lia
-      have hk_pos : 1 ≤ n - i - j := by lia
-      have hmul := gammaTransform_three_mul_of_natDegree_le
-        (a := i - 1) (b := j - 1) (c := n - i - j - 1)
-        (p := Γ i) (q := Γ j) (r := Γ (n - i - j))
-        (hdeg i) (hdeg j) (hdeg (n - i - j))
-      calc
-        gammaTransform (n - 3) (Γ i * Γ j * Γ (n - i - j)) =
-            gammaTransform (i - 1 + (j - 1) + (n - i - j - 1))
-              (Γ i * Γ j * Γ (n - i - j)) := by congr 1; lia
-        _ = gammaTransform (i - 1) (Γ i) * gammaTransform (j - 1) (Γ j) *
-              gammaTransform (n - i - j - 1) (Γ (n - i - j)) := hmul
-        _ = transformedPolynomial Γ i * transformedPolynomial Γ j *
-              transformedPolynomial Γ (n - i - j) := by rfl
+  rw [show n - 1 = (n - 3) + 2 by lia, gammaTransform_X_mul_two]
+  simp_rw [gammaTransform_finset_sum]
+  refine congrArg (X * ·) (Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_)
+  by_cases h0 : i = 0 ∨ j = 0 ∨ n - i - j = 0
+  · rcases h0 with h0 | h0 | h0 <;> simp [transformedPolynomial, hzero, h0]
+  have hmul := gammaTransform_three_mul_of_natDegree_le
+    (a := i - 1) (b := j - 1) (c := n - i - j - 1)
+    (p := Γ i) (q := Γ j) (r := Γ (n - i - j)) (hdeg i) (hdeg j) (hdeg (n - i - j))
+  rw [show n - 3 = i - 1 + (j - 1) + (n - i - j - 1) by lia]
+  exact hmul
 
 /-! The gamma recurrence is kept as a hypothesis here: its independent proof is the
     combinatorial/algebraic part of the Fu--Lin--Zeng argument. -/
