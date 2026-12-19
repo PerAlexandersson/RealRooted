@@ -106,30 +106,24 @@ theorem exceptionalBasePolynomial_differentialEquation (m ε : ℕ) :
           exceptionalBasePolynomial m ε +
         insertionOperator ((ε : ℝ) + 1 / 2) ((ε : ℝ) + 3 / 2)
           (exceptionalBasePolynomial m ε).derivative = 0 := by
+  have hc : ∀ j, j ≤ m + 1 →
+      (exceptionalBasePolynomial m ε).coeff j = exceptionalBaseCoeff m ε j := by
+    intro j hj
+    rcases hj.lt_or_eq with h | rfl
+    · simp [Nat.lt_succ_iff.1 h]
+    · simp [exceptionalBaseCoeff_succ_degree_eq_zero]
   apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
   intro k
   cases k with
   | zero =>
       rw [coeff_add, coeff_C_mul, coeff_zero]
-      have hoperator :
-          (insertionOperator ((ε : ℝ) + 1 / 2)
-            ((ε : ℝ) + 3 / 2)
-            (exceptionalBasePolynomial m ε).derivative).coeff 0 =
-              ((ε : ℝ) + 1 / 2) *
-                (exceptionalBasePolynomial m ε).coeff 1 := by
-        rw [coeff_zero_eq_eval_zero, insertionOperator_eval_zero,
-          ← coeff_zero_eq_eval_zero, coeff_derivative]
+      have hoperator : (insertionOperator ((ε : ℝ) + 1 / 2) ((ε : ℝ) + 3 / 2)
+          (exceptionalBasePolynomial m ε).derivative).coeff 0 =
+            ((ε : ℝ) + 1 / 2) * (exceptionalBasePolynomial m ε).coeff 1 := by
+        rw [coeff_zero_eq_eval_zero, insertionOperator_eval_zero, ← coeff_zero_eq_eval_zero,
+          coeff_derivative]
         ring
-      have hcoeffOne :
-          (exceptionalBasePolynomial m ε).coeff 1 =
-            exceptionalBaseCoeff m ε 1 := by
-        rw [coeff_exceptionalBasePolynomial]
-        by_cases hm : 1 ≤ m
-        · rw [ite_eq_left hm]
-        · have hm0 : m = 0 := by lia
-          rw [ite_eq_right hm, hm0, exceptionalBaseCoeff_succ_degree_eq_zero]
-      rw [hoperator, coeff_exceptionalBasePolynomial,
-        ite_eq_left (Nat.zero_le m), exceptionalBaseCoeff_zero, hcoeffOne]
+      rw [hoperator, hc 0 (by lia), hc 1 (by lia)]
       have hrec := exceptionalBaseCoeff_succ_mul m ε 0
       simp only [exceptionalBaseCoeff_zero] at hrec ⊢
       push_cast at hrec ⊢
@@ -139,31 +133,13 @@ theorem exceptionalBasePolynomial_differentialEquation (m ε : ℕ) :
       rw [coeff_add, coeff_C_mul, coeff_insertionOperator_succ,
         coeff_derivative, coeff_derivative, coeff_zero]
       by_cases hk : k + 1 ≤ m
-      · have hcur :
-            (exceptionalBasePolynomial m ε).coeff (k + 1) =
-              exceptionalBaseCoeff m ε (k + 1) := by
-          rw [coeff_exceptionalBasePolynomial, ite_eq_left hk]
-        have hnext :
-            (exceptionalBasePolynomial m ε).coeff (k + 1 + 1) =
-              exceptionalBaseCoeff m ε (k + 1 + 1) := by
-          rw [coeff_exceptionalBasePolynomial]
-          by_cases hle : k + 1 + 1 ≤ m
-          · rw [ite_eq_left hle]
-          · have heq : k + 1 + 1 = m + 1 := by lia
-            rw [ite_eq_right hle, heq,
-              exceptionalBaseCoeff_succ_degree_eq_zero]
-        rw [hcur, hnext]
+      · rw [hc _ (by lia), hc (k + 1 + 1) (by lia)]
         have hrec := exceptionalBaseCoeff_succ_mul m ε (k + 1)
         push_cast at hrec ⊢
         ring_nf at hrec ⊢
         linear_combination hrec
-      · have hcur :
-            (exceptionalBasePolynomial m ε).coeff (k + 1) = 0 := by
-          rw [coeff_exceptionalBasePolynomial, ite_eq_right hk]
-        have hnext :
-            (exceptionalBasePolynomial m ε).coeff (k + 1 + 1) = 0 := by
-          rw [coeff_exceptionalBasePolynomial, ite_eq_right (by lia)]
-        rw [hcur, hnext]
+      · simp only [coeff_exceptionalBasePolynomial, ite_eq_right hk,
+          ite_eq_right (show ¬k + 1 + 1 ≤ m by lia)]
         ring
 
 /-- The base polynomial is the constant-term-one normalization of the

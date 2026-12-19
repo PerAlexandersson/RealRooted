@@ -292,7 +292,7 @@ private lemma tail_geom {g : ℕ → ℝ} (hg0 : ∀ m, 0 ≤ g m) {D θ : ℝ}
     _ = D / (1 - θ) * θ ^ j := by
         rw [tsum_mul_left, tsum_geometric_of_lt_one hθ0 hθ1]; ring
 
-private lemma growth_step {u v γ W0 W1 : ℕ → ℝ} {b b' : ℝ}
+private theorem growth_step {u v γ W0 W1 : ℕ → ℝ} {b b' : ℝ}
     (hu : GrowthBound u b) (hu0 : ∀ k, 0 ≤ u k) (hvu : ∀ k, v k ≤ u k)
     (hvT : ∀ k, v (k + 1) ≤ u k * ∑' μ, γ (μ + k))
     (hγ0 : ∀ m, 0 ≤ γ m) (hW0 : ∀ m, 0 < W0 m) (hW1 : ∀ m, 0 < W1 m)
@@ -305,57 +305,44 @@ private lemma growth_step {u v γ W0 W1 : ℕ → ℝ} {b b' : ℝ}
   intro δ hδ
   rcases le_or_gt b b' with hbb | hbb
   · obtain ⟨C, hC⟩ := hu δ hδ
-    have hC0 : 0 ≤ C := by have := hC 0; simp at this; linarith [hu0 0]
     exact ⟨C, fun k => (hvu k).trans ((hC k).trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (by linarith) (by linarith) k) hC0))⟩
-  · have hbpos : 0 < b := by linarith
-    set η := min (δ * b / (2 * b + 2 * b' + δ)) ((b - b') / 4) with hηdef
-    have hη0 : 0 < η := lt_min (by positivity) (by linarith)
-    have hη1 : η ≤ δ * b / (2 * b + 2 * b' + δ) := min_le_left _ _
-    have hη2 : η ≤ (b - b') / 4 := min_le_right _ _
-    have hηb : η < b := by linarith
+      (pow_le_pow_left₀ (by linarith) (by linarith) k) ((hu0 0).trans (by simpa using hC 0))))⟩
+  · obtain ⟨η, hη0, hη1, hη2⟩ : ∃ η : ℝ, 0 < η ∧ η * (2 * b + 2 * b' + δ) ≤ δ * b ∧
+        η ≤ (b - b') / 4 :=
+      ⟨min (δ * b / (2 * b + 2 * b' + δ)) ((b - b') / 4),
+        lt_min (div_pos (mul_pos hδ (by linarith)) (by positivity)) (by linarith),
+        (mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)).trans_eq
+          (div_mul_cancel₀ _ (by positivity)), min_le_right _ _⟩
+    have hbη : 0 < b - η := by linarith
     set θ := (b' + η) / (b - η) with hθdef
-    have hθ0 : 0 ≤ θ := div_nonneg (by linarith) (by linarith)
-    have hθ1 : θ < 1 := (div_lt_one (by linarith)).2 (by linarith)
+    have hθ0 : 0 ≤ θ := div_nonneg (by linarith) hbη.le
+    have hθ1 : θ < 1 := (div_lt_one hbη).2 (by linarith)
     have hkey : (b + η) * θ ≤ b' + δ := by
-      rw [hθdef, mul_div_assoc', div_le_iff₀ (by linarith)]
-      have : η * (2 * b + 2 * b' + δ) ≤ δ * b := by
-        rw [le_div_iff₀ (by positivity)] at hη1; linarith
-      nlinarith [mul_le_mul_of_nonneg_left hηb.le hη0.le]
+      rw [hθdef, mul_div_assoc', div_le_iff₀ hbη]; nlinarith [mul_pos hη0 hbη]
     obtain ⟨C1, hC1, hC1b⟩ := growth_upper hW1 h1 hη0
     obtain ⟨c0, hc0, hc0b⟩ := growth_lower hW0 h0 hη0 (by linarith)
     set D := C1 * (b' + η) / c0 with hD
     have hD0 : 0 ≤ D := div_nonneg (mul_nonneg hC1.le (by linarith)) hc0.le
-    have hγb : ∀ m, γ m ≤ D * θ ^ m := by
-      intro m
-      rw [hγ m, div_le_iff₀ (hW0 m)]
-      have hbη : 0 < b - η := by linarith
-      calc W1 (m + 1) ≤ C1 * (b' + η) ^ (m + 1) := hC1b _
-        _ = D * θ ^ m * (c0 * (b - η) ^ m) := by
-            rw [hD, hθdef, div_pow]; field_simp; ring
-        _ ≤ D * θ ^ m * W0 m := mul_le_mul_of_nonneg_left (hc0b m) (by positivity)
+    have hγb : ∀ m, γ m ≤ D * θ ^ m := fun m => (hγ m).trans_le ((div_le_iff₀ (hW0 m)).2 <|
+      (hC1b _).trans (Eq.trans_le (by rw [hD, hθdef, div_pow]; field_simp; ring)
+        (mul_le_mul_of_nonneg_left (hc0b m) (by positivity))))
     obtain ⟨C2, hC2⟩ := hu η hη0
-    have hC20 : 0 ≤ C2 := by have := hC2 0; simp at this; linarith [hu0 0]
+    have hC20 : 0 ≤ C2 := (hu0 0).trans (by simpa using hC2 0)
     set E := C2 * (D / (1 - θ)) with hE
-    have hE0 : 0 ≤ E := mul_nonneg hC20 (div_nonneg hD0 (by linarith))
-    have hv1 : ∀ k, v (k + 1) ≤ E * (b' + δ) ^ k := by
-      intro k
-      calc v (k + 1) ≤ u k * ∑' μ, γ (μ + k) := hvT k
-        _ ≤ (C2 * (b + η) ^ k) * (D / (1 - θ) * θ ^ k) :=
-            mul_le_mul (hC2 k) (tail_geom hγ0 hθ0 hθ1 hγb k) (tsum_nonneg fun μ => hγ0 _)
-              (mul_nonneg hC20 (pow_nonneg (by linarith) _))
-        _ = E * ((b + η) * θ) ^ k := by rw [hE, mul_pow]; ring
-        _ ≤ E * (b' + δ) ^ k :=
-            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hkey k) hE0
     refine ⟨max (u 0) (E / (b' + δ)), fun k => ?_⟩
-    cases k with
-    | zero => simpa using (hvu 0).trans (le_max_left _ _)
-    | succ k =>
-      have hpos : 0 < b' + δ := by linarith
-      calc v (k + 1) ≤ E * (b' + δ) ^ k := hv1 k
-        _ = E / (b' + δ) * (b' + δ) ^ (k + 1) := by field_simp; ring
-        _ ≤ max (u 0) (E / (b' + δ)) * (b' + δ) ^ (k + 1) :=
-            mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+    rcases k with _ | k
+    · simpa using (hvu 0).trans (le_max_left _ _)
+    calc v (k + 1) ≤ u k * ∑' μ, γ (μ + k) := hvT k
+      _ ≤ (C2 * (b + η) ^ k) * (D / (1 - θ) * θ ^ k) :=
+          mul_le_mul (hC2 k) (tail_geom hγ0 hθ0 hθ1 hγb k) (tsum_nonneg fun μ => hγ0 _)
+            (mul_nonneg hC20 (pow_nonneg (by linarith) _))
+      _ = E * ((b + η) * θ) ^ k := by rw [hE, mul_pow]; ring
+      _ ≤ E * (b' + δ) ^ k :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hkey k)
+            (mul_nonneg hC20 (div_nonneg hD0 (by linarith)))
+      _ = E / (b' + δ) * (b' + δ) ^ (k + 1) := by field_simp; ring
+      _ ≤ max (u 0) (E / (b' + δ)) * (b' + δ) ^ (k + 1) :=
+          mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
 
 section Limits
 

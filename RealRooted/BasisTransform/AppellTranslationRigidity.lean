@@ -222,12 +222,11 @@ private theorem derivative_appellCoefficient_eq_zero_of_basis_derivative
       have hexpandDer :=
         RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
           (isAppellExpansion_appellCoefficient P) hPdeg hQdeg
-          (p := (X ^ n).derivative) (N := n)
-          (calc
-            (X ^ n).derivative.natDegree ≤ (X ^ n).natDegree - 1 :=
-              natDegree_derivative_le (X ^ n)
-            _ ≤ (X ^ n).natDegree := Nat.sub_le _ _
-            _ = n := natDegree_X_pow n)
+          (p := (X ^ n).derivative) (N := n) ((natDegree_derivative_le _).trans (by simp))
+      have hiter (k : ℕ) : derivative (derivative^[k] (X ^ n : ℝ[X])) =
+          derivative^[k] ((X ^ n : ℝ[X]).derivative) :=
+        (Function.iterate_succ_apply' derivative k _).symm.trans
+          (Function.iterate_succ_apply derivative k _)
       have hsum :
           ∑ k ∈ range (n + 1),
               (Q k).derivative * derivative^[k] (X ^ n) = 0 := by
@@ -237,36 +236,16 @@ private theorem derivative_appellCoefficient_eq_zero_of_basis_derivative
               ∑ k ∈ range (n + 1),
                 Q k * derivative^[k] ((X ^ n).derivative) := by
               rw [← Finset.sum_sub_distrib]
-              apply Finset.sum_congr rfl
-              intro k hk
-              rw [derivative_mul]
-              have hiter :
-                  derivative (derivative^[k] (X ^ n : ℝ[X])) =
-                    derivative^[k] ((X ^ n : ℝ[X]).derivative) := by
-                rw [← Function.iterate_succ_apply derivative,
-                  ← Function.iterate_succ_apply' derivative]
-              have hcancel :
-                  Q k * derivative (derivative^[k] (X ^ n)) =
-                    Q k * derivative^[k] ((X ^ n).derivative) :=
-                congrArg (Q k * ·) hiter
-              linear_combination -hcancel
+              exact Finset.sum_congr rfl fun k _ => by
+                rw [derivative_mul]; linear_combination (-Q k) * hiter k
           _ = derivative (basisTransform P (X ^ n)) -
               basisTransform P ((X ^ n).derivative) := by
               rw [hexpand, hexpandDer, derivative_sum]
           _ = 0 := by rw [hcomm]; simp
       rw [Finset.sum_eq_single n] at hsum
-      · rw [iterate_derivative_X_pow_eq_C_mul] at hsum
-        have hfac : C (n.factorial : ℝ) ≠ 0 :=
-          C_ne_zero.mpr (by positivity)
-        have hprod : (Q n).derivative * C (n.factorial : ℝ) = 0 := by
-          simpa only [Nat.descFactorial_self, Nat.sub_self, pow_zero,
-            mul_one] using hsum
-        exact (mul_eq_zero.mp hprod).resolve_right hfac
+      · simpa [iterate_derivative_X_pow_eq_C_mul] using hsum
       · intro k hk hkn
-        have hkn' : k < n := by
-          have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-          lia
-        rw [ih k hkn', zero_mul]
+        rw [ih k (by have := Finset.mem_range.mp hk; lia), zero_mul]
       · simp
 
 /-- The canonical Appell coefficients are constant exactly when the basis
