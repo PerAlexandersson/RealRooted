@@ -457,56 +457,44 @@ private theorem rel_orient_true (i a b : ℕ) :
   · simp [h, Nat.not_odd_iff_even.mpr h]
   · simp [h, Nat.not_even_iff_odd.mp h]
 
+/-- Weak up-down words correspond to weakly alternating lists. -/
+private theorem isWeakUpDown_iff_altB {n k : ℕ} (w : Fin n → Fin k) :
+    IsWeakUpDown w ↔ ListWordAux.altB true (List.ofFn fun i => (w i).val) = true := by
+  rw [altB_iff_fin]
+  constructor
+  · intro h i hi
+    have hi' : i + 1 < n := by simpa using hi
+    have := h ⟨i, by lia⟩ ⟨i + 1, hi'⟩ rfl
+    simp only [rel_orient_true, List.getElem_ofFn]
+    refine ⟨fun he => ?_, fun ho => ?_⟩
+    · simpa [he] using this
+    · simpa [Nat.not_even_iff_odd.mpr ho] using this
+  · rintro h ⟨i, hi⟩ ⟨j, hj⟩ hij
+    obtain rfl : j = i + 1 := hij.symm
+    have := h i (by simpa using hj)
+    simp only [rel_orient_true, List.getElem_ofFn] at this
+    by_cases he : Even i
+    · simpa [he] using this.1 he
+    · simpa [he] using this.2 (Nat.not_even_iff_odd.mp he)
+
 /-- The list count is exactly the existing finite-function word count. -/
 theorem weakUpDownWordCount_eq_listWordCount (n k : ℕ) :
     weakUpDownWordCount n k = ListWordAux.wordCount true n k := by
   classical
   unfold weakUpDownWordCount ListWordAux.wordCount
   apply Finset.card_bij (fun w _ => List.ofFn fun i => (w i).val)
-  · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
-    simp only [Finset.mem_filter, ListWordAux.mem_wordsF]
-    refine ⟨?_, ?_⟩
-    · refine ⟨List.length_ofFn, fun x hx => ?_⟩
-      simp only [List.mem_ofFn] at hx
-      obtain ⟨i, rfl⟩ := hx
-      exact (w i).isLt
-    · rw [altB_iff_fin]
-      intro i hi
-      have hi' : i + 1 < n := by simpa only [List.length_ofFn] using hi
-      have hweak := hw ⟨i, by lia⟩ ⟨i + 1, hi'⟩ rfl
-      by_cases he : Even i
-      · have hweak' := hweak
-        simp only [he, ite_true] at hweak'
-        simpa [ListWordAux.rel, ListWordAux.orient, he] using hweak'
-      · have hweak' := hweak
-        simp only [he, ite_false] at hweak'
-        simpa [ListWordAux.rel, ListWordAux.orient, he] using hweak'
-  · intro w hw w' hw' h
-    have h := List.ofFn_injective h
-    funext i
-    exact Fin.ext (congrFun h i)
+  · refine fun w hw => Finset.mem_filter.mpr ⟨ListWordAux.mem_wordsF.mpr
+      ⟨List.length_ofFn, fun x hx => ?_⟩, (isWeakUpDown_iff_altB w).mp (Finset.mem_filter.mp hw).2⟩
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
+    exact (w i).isLt
+  · exact fun w _ w' _ h => funext fun i => Fin.ext (congrFun (List.ofFn_injective h) i)
   · intro l hl
     simp only [Finset.mem_filter, ListWordAux.mem_wordsF] at hl
     obtain ⟨⟨hlen, hlt⟩, halt⟩ := hl
-    refine ⟨fun i => ⟨getElem l i.val (by lia), hlt _ (List.getElem_mem _)⟩, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      intro i j hij
-      have hi : i.val + 1 < n := by lia
-      have hiL : i.val + 1 < l.length := by lia
-      have hrel := (altB_iff_fin l true).mp halt i.val hiL
-      rw [rel_orient_true] at hrel
-      have hidx : j.val = i.val + 1 := hij.symm
-      have hj : j = ⟨i.val + 1, hi⟩ := Fin.ext hidx
-      subst j
-      by_cases he : Even i.val
-      · simp only [he, ↓reduceIte]
-        exact Fin.le_def.mpr (hrel.1 he)
-      · simp only [he, ↓reduceIte]
-        exact Fin.le_def.mpr (hrel.2 (Nat.not_even_iff_odd.mp he))
-    · apply List.ext_getElem (by simp [hlen])
-      intro i h1 h2
-      simp
+    let w : Fin n → Fin k := fun i => ⟨l[i.val]'(by lia), hlt _ (List.getElem_mem _)⟩
+    have hw : List.ofFn (fun i => (w i).val) = l := List.ext_getElem (by simp [hlen]) (by simp [w])
+    exact ⟨w, Finset.mem_filter.mpr ⟨Finset.mem_univ _, (isWeakUpDown_iff_altB w).mpr
+      (by rw [hw]; exact halt)⟩, hw⟩
 
 /-- First-maximum recurrence (A.1), stated for the actual weak up-down word count. -/
 theorem weakUpDownWordCount_recurrence (n k : ℕ) :

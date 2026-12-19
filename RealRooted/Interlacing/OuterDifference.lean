@@ -383,38 +383,22 @@ theorem StrictInterl.sub_of_triple_of_posLeadingCoeff
   by_cases hdup : ¬g.roots.Nodup
   · exact strictInterl_sub_of_triple_of_repeated_root ih hgdeg hfg hgh hfh
       hf_pos hg_pos hh_pos hsub_pos hdup
-  · have hg_nodup : g.roots.Nodup := not_not.mp hdup
-    have hsub_splits : (h - f).Splits := by
-      have hall := allComboRealRooted_of_strictInterl hfh
-      simpa [sub_eq_add_neg, add_comm, mul_comm] using hall (-1) 1
-    have hdeg_lo : g.natDegree ≤ (h - f).natDegree :=
-      natDegree_sub_lower_bound_of_triple
-        hfg hgh hfh hf_pos hh_pos hsub_pos
-    have hdeg_hi : (h - f).natDegree ≤ g.natDegree + 1 :=
-      natDegree_sub_upper_bound_of_triple hfg hgh
-    by_cases hgzero : g.natDegree = 0
-    · exact StrictInterl.of_natDegree_eq_zero_left hg_pos.ne_zero hgzero
-        hsub_pos.ne_zero (by lia)
-    · have hgder_pos : HasPosLeadingCoeff g.derivative :=
-        hg_pos.derivative hgzero
-      have hder_inter : Interlaces g.derivative g :=
-        derivative_interlaces_of_natDegree_ne_zero hfg.2.1.2 hgzero
-      have hno : ∀ r, g.IsRoot r → ¬g.derivative.IsRoot r := by
-        intro r hgr hgdr
-        exact (HasSimpleRoots.of_roots_nodup hfg.2.1.1 hg_nodup).eval_derivative_ne_zero
-          hgr (Polynomial.IsRoot.def.mp hgdr)
-      have hroot_sign : ∀ r, g.IsRoot r →
-          (h - f).eval r * g.derivative.eval r ≤ 0 := by
-        intro r hgr
-        have hleft : 0 ≤ f.eval r * g.derivative.eval r :=
-          hfg.eval_mul_eval_derivative_nonneg hf_pos hg_pos hgr
-        have hright : h.eval r * g.derivative.eval r ≤ 0 :=
-          hgh.eval_mul_derivative_nonpos_of_left_root hg_pos hh_pos hgr
-        rw [eval_sub]
-        linarith
-      exact
-        strictInterl_of_interlaces_eval_mul_nonpos_of_no_common
-          hder_inter hgder_pos hsub_pos.ne_zero hsub_splits hsub_pos
-          hdeg_lo hdeg_hi hno hroot_sign
+  have hsub_splits : (h - f).Splits := by
+    simpa [sub_eq_add_neg, add_comm, mul_comm] using
+      allComboRealRooted_of_strictInterl hfh (-1) 1
+  have hdeg_lo := natDegree_sub_lower_bound_of_triple hfg hgh hfh hf_pos hh_pos hsub_pos
+  have hdeg_hi := natDegree_sub_upper_bound_of_triple hfg hgh
+  by_cases hgzero : g.natDegree = 0
+  · exact StrictInterl.of_natDegree_eq_zero_left hg_pos.ne_zero hgzero
+      hsub_pos.ne_zero (by lia)
+  exact strictInterl_of_interlaces_eval_mul_nonpos_of_no_common
+    (derivative_interlaces_of_natDegree_ne_zero hfg.2.1.2 hgzero) (hg_pos.derivative hgzero)
+    hsub_pos.ne_zero hsub_splits hsub_pos hdeg_lo hdeg_hi
+    (fun r hgr =>
+      (HasSimpleRoots.of_roots_nodup hfg.2.1.1 (not_not.mp hdup)).eval_derivative_ne_zero hgr)
+    fun r hgr => by
+      rw [eval_sub, sub_mul]
+      linarith [hfg.eval_mul_eval_derivative_nonneg hf_pos hg_pos hgr,
+        hgh.eval_mul_derivative_nonpos_of_left_root hg_pos hh_pos hgr]
 
 end RealRooted

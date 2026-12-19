@@ -230,51 +230,20 @@ theorem zigzagJ_eval_pos_of_splits (F : ℝ[X])
 theorem zigzagK_eval_nonneg_of_splits (F : ℝ[X]) (hF : F.Splits) (x : ℝ) :
     0 ≤ (zigzagK F.natDegree F).eval x := by
   let roots : List ℝ := F.roots.toList
-  have hlength : roots.length = F.natDegree := by
-    dsimp [roots]
-    rw [Multiset.length_toList, hF.natDegree_eq_card_roots]
   have hfactor : F = C F.leadingCoeff * zigzagRootProduct roots := by
-    dsimp [roots]
-    calc
-      F = C F.leadingCoeff * (F.roots.map (fun r => X - C r)).prod := hF.eq_prod_roots
-      _ = C F.leadingCoeff * zigzagRootProduct F.roots.toList := by
-        rw [zigzagRootProduct_toList]
-  rw [← hlength, hfactor, zigzagK_scale]
-  have hder : (zigzagRootProduct roots).derivative.eval x =
-      ((zigzagRootCofactors roots).map (fun p : ℝ[X] => p.eval x)).sum := by
-    rw [zigzagRootProduct_derivative]
-    exact eval_listSum (zigzagRootCofactors roots) x
-  have hlag := congrArg (fun p : ℝ[X] => p.eval x)
-    (zigzagRootProduct_laguerre roots)
-  simp only [eval_sub, eval_mul, eval_pow, eval_listSum] at hlag
-  let values := (zigzagRootCofactors roots).map (fun p : ℝ[X] => p.eval x)
-  have hlag' :
-      ((zigzagRootProduct roots).derivative.eval x) ^ 2 -
-          (zigzagRootProduct roots).eval x *
-            (zigzagRootProduct roots).derivative.derivative.eval x =
-        (values.map (fun y => y ^ 2)).sum := by
-    simpa [values, List.map_map, Function.comp_def, eval_pow] using hlag
-  have hder' : (zigzagRootProduct roots).derivative.eval x = values.sum := by
-    simpa [values] using hder
-  have hvalues : values.length = roots.length := by
-    simp only [values, List.length_map]
-    exact zigzagRootCofactors_length roots
-  have hk : (zigzagK roots.length (zigzagRootProduct roots)).eval x =
-      (values.length : ℝ) * (values.map (fun y => y ^ 2)).sum - values.sum ^ 2 := by
-    have hsecond :
-        (zigzagRootProduct roots).eval x *
-          (zigzagRootProduct roots).derivative.derivative.eval x =
-          ((zigzagRootProduct roots).derivative.eval x) ^ 2 -
-            (values.map (fun y => y ^ 2)).sum := by
-      linarith [hlag']
-    simp only [zigzagK, eval_sub, eval_mul, eval_C, eval_pow]
-    rw [hder', mul_assoc, hsecond, hder', ← hvalues]
-    ring
-  have hbase : 0 ≤
-      (zigzagK roots.length (zigzagRootProduct roots)).eval x := by
-    rw [hk]
-    exact zigzag_list_cauchy_remainder values
-  simp only [eval_mul, eval_C]
-  exact mul_nonneg (sq_nonneg _) hbase
+    simp only [roots, zigzagRootProduct_toList]
+    exact hF.eq_prod_roots
+  rw [← show roots.length = F.natDegree by simp [roots, hF.natDegree_eq_card_roots],
+    hfactor, zigzagK_scale]
+  have hder := congrArg (eval x) (zigzagRootProduct_derivative roots)
+  have hlag := congrArg (eval x) (zigzagRootProduct_laguerre roots)
+  have hc := zigzag_list_cauchy_remainder ((zigzagRootCofactors roots).map (eval x))
+  simp only [eval_sub, eval_mul, eval_pow, eval_listSum, List.map_map, List.length_map,
+    zigzagRootCofactors_length, Function.comp_def] at hder hlag hc
+  simp only [eval_mul, eval_C, zigzagK, eval_sub, eval_pow]
+  refine mul_nonneg (sq_nonneg _) ?_
+  rw [hder] at hlag ⊢
+  rw [← hlag] at hc
+  linarith
 
 end RealRooted.IntervalDifferential

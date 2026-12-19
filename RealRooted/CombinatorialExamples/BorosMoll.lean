@@ -128,50 +128,34 @@ private lemma A_at_root (n : ℕ) (hn : 1 ≤ n) (x : ℝ) (hx : x < 0) (hN : (n
   set u := x / (x - 1) with hu
   have hx1 : x - 1 ≠ 0 := by intro h; linarith
   have hx1' : 1 - x ≠ 0 := by intro h; linarith
-  have hd0 : (Dk n 0).eval x = 0 := by simpa [Dk] using hN
-  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
-  have two : ∀ k, k + 1 ≤ n → (x ^ k * (Dk n (k+1)).eval x =
-      (n.descFactorial k : ℝ) * (Dk n 1).eval x * (Apoly n k).eval u) ∧
-      (x ^ (k+1) * (Dk n (k+2)).eval x =
-      (n.descFactorial (k+1) : ℝ) * (Dk n 1).eval x * (Apoly n (k+1)).eval u) := by
-    intro k hk
-    induction k with
-    | zero =>
-      refine ⟨by simp [Apoly], ?_⟩
-      have h := ode_eval n 0 x
-      simp only [Nat.cast_zero, hd0, zero_add, mul_zero, sub_zero, pow_one] at h ⊢
-      simp only [Nat.descFactorial_one, Apoly, eval_sub, eval_mul, eval_C, eval_X, eval_one]
-      rw [hu]
-      have hn0 : (n:ℝ) ≠ 0 := by linarith
-      field_simp
-      linear_combination (-1:ℝ) * h
-    | succ k ih =>
-      obtain ⟨h0, h1⟩ := ih (by lia)
-      refine ⟨h1, ?_⟩
-      have h := ode_eval n (k+1) x
-      have hF1 : (n.descFactorial (k+1) : ℝ) = ((n:ℝ) - k) * (n.descFactorial k : ℝ) := by
-        rw [Nat.descFactorial_succ]; push_cast [Nat.cast_sub (show k ≤ n by lia)]; ring
-      have hF2 : (n.descFactorial (k+2) : ℝ) = ((n:ℝ) - k - 1) * (n.descFactorial (k+1) : ℝ) := by
-        rw [Nat.descFactorial_succ]; push_cast [Nat.cast_sub (show k + 1 ≤ n by lia)]; ring
-      rw [show k + 1 + 1 = k + 2 by ring, show k + 1 + 2 = k + 3 by ring] at *
-      rw [Apoly_two_eval]
-      have hnk : (n:ℝ) - ((k:ℝ) + 1) ≠ 0 := by
-        have : (k:ℝ) + 2 ≤ n := by exact_mod_cast hk
-        linarith
-      -- multiply the equation by `x^(k+1)`
-      have key : (1 - x) * (x ^ (k+2) * (Dk n (k+3)).eval x) =
-          -(((k:ℝ) + 3) + (2 * (n:ℝ) - 2 * ((k:ℝ) + 1)) * x) * (x ^ (k+1) * (Dk n (k+2)).eval x) +
-            ((n:ℝ) - k - 1) * ((n:ℝ) - k) * x * (x ^ k * (Dk n (k+1)).eval x) := by
-        push_cast at h
-        linear_combination x ^ (k+1) * h
-      apply mul_left_cancel₀ hx1'
-      rw [key, h0, h1, hF2, hF1, hu]
-      field_simp
-      ring
-  intro k hk
-  rcases k with _ | k
-  · exact (two 0 (by lia)).1
-  · exact (two k (by lia)).2
+  have hF : ∀ j, j < n → (n.descFactorial (j + 1) : ℝ) = (n - j) * n.descFactorial j :=
+    fun j hj => by rw [Nat.descFactorial_succ]; push_cast [Nat.cast_sub hj.le]; ring
+  refine Nat.twoStepInduction (fun _ => by simp [Apoly]) (fun _ => ?_) fun k ih0 ih1 hk => ?_
+  · have h := ode_eval n 0 x
+    have hd0 : (Dk n 0).eval x = 0 := by simpa [Dk] using hN
+    simp only [Nat.cast_zero, hd0, zero_add, mul_zero, sub_zero, pow_one] at h ⊢
+    simp only [Nat.descFactorial_one, Apoly, eval_sub, eval_mul, eval_C, eval_X, eval_one]
+    rw [hu]
+    have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by lia)
+    field_simp
+    linear_combination (-1 : ℝ) * h
+  · have h0 := ih0 (by lia)
+    have h1 := ih1 (by lia)
+    have h := ode_eval n (k + 1) x
+    have hnk : (n : ℝ) - (k + 1) ≠ 0 := by
+      have : (k : ℝ) + 2 ≤ n := by exact_mod_cast hk
+      linarith
+    have key : (1 - x) * (x ^ (k + 2) * (Dk n (k + 3)).eval x) =
+        -(((k : ℝ) + 3) + (2 * (n : ℝ) - 2 * ((k : ℝ) + 1)) * x) *
+          (x ^ (k + 1) * (Dk n (k + 2)).eval x) +
+          ((n : ℝ) - k - 1) * ((n : ℝ) - k) * x * (x ^ k * (Dk n (k + 1)).eval x) := by
+      push_cast at h
+      linear_combination x ^ (k + 1) * h
+    apply mul_left_cancel₀ hx1'
+    rw [Apoly_two_eval, key, h0, h1, hF (k + 1) (by lia), hF k (by lia), hu]
+    push_cast
+    field_simp
+    ring
 
 /-- Taylor coefficients: `∑_j C(j,r) N_{n,j} x^j = x^r N^{(r)}(x)/r!`. -/
 private lemma taylor_sum (n r : ℕ) (x : ℝ) :

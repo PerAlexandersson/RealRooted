@@ -138,48 +138,17 @@ theorem X_mul_derivative_signedParityLift (n : ℕ) (p : ℝ[X]) :
     derivative_C, zero_mul, zero_add, derivative_X_pow, Finset.mul_sum,
     coeff_X_mul_derivative]
   rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro k hk
-  simp only [Finset.mem_range] at hk
-  have hkn : 2 * k ≤ n := by lia
-  let c : ℝ := (-1) ^ k * p.coeff k
-  let c' : ℝ := (-1) ^ k * ((k : ℝ) * p.coeff k)
-  have hscalar : ((n - 2 * k : ℕ) : ℝ) * c =
-      (n : ℝ) * c - 2 * c' := by
-    rw [Nat.cast_sub hkn]
-    push_cast
-    dsimp [c, c']
+  refine Finset.sum_congr rfl fun k hk => ?_
+  obtain ⟨m, rfl⟩ : ∃ m, n = 2 * k + m :=
+    ⟨n - 2 * k, by have := Finset.mem_range.mp hk; lia⟩
+  rcases m with _ | m
+  · simp only [Nat.add_zero, Nat.sub_self, Nat.cast_zero, map_zero, zero_mul, mul_zero,
+      pow_zero, mul_one, map_mul, map_natCast, map_pow, map_neg, map_one, Nat.cast_mul,
+      Nat.cast_ofNat, map_ofNat]
     ring
-  have hderiv :
-      X * (C c * (C ((n - 2 * k : ℕ) : ℝ) *
-        X ^ (n - 2 * k - 1))) =
-        C (((n - 2 * k : ℕ) : ℝ) * c) *
-          X ^ (n - 2 * k) := by
-    by_cases he : n - 2 * k = 0
-    · simp [he]
-    · have hpow : (X : ℝ[X]) ^ (n - 2 * k) =
-          X ^ (n - 2 * k - 1) * X := by
-        rw [← pow_succ]
-        congr 1
-        lia
-      rw [hpow]
-      calc
-        X * (C c * (C ((n - 2 * k : ℕ) : ℝ) *
-            X ^ (n - 2 * k - 1))) =
-            (C c * C ((n - 2 * k : ℕ) : ℝ)) *
-              (X ^ (n - 2 * k - 1) * X) := by ring_nf
-        _ = C (c * ((n - 2 * k : ℕ) : ℝ)) *
-              (X ^ (n - 2 * k - 1) * X) := by rw [← C_mul]
-        _ = C (((n - 2 * k : ℕ) : ℝ) * c) *
-              (X ^ (n - 2 * k - 1) * X) := by ring_nf
-  change X * (C c * (C ((n - 2 * k : ℕ) : ℝ) *
-      X ^ (n - 2 * k - 1))) =
-    C (n : ℝ) * (C c * X ^ (n - 2 * k)) -
-      C 2 * (C c' * X ^ (n - 2 * k))
-  rw [hderiv, hscalar, map_sub, map_mul, map_mul]
-  have hc' : C (2 * c') = (C 2 : ℝ[X]) * C c' := by rw [← C_mul]
-  rw [hc']
-  ring
+  · simp only [Nat.add_sub_cancel_left, Nat.add_sub_cancel, map_mul, map_pow, map_neg, map_one,
+      map_natCast, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_succ, map_add, map_ofNat]
+    ring
 
 /-- The abstract critical-value inequality behind the pointing deformation.
 The degree hypotheses identify the signed parity lifts with

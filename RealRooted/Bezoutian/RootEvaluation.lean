@@ -367,45 +367,29 @@ theorem StrictInterlSameDegree.derivative_mul_eval_neg {n : ℕ}
     Polynomial.exists_strictMono_roots h.1.2 hp_deg hp_nodup
   obtain ⟨r, hr_mono, hr_roots⟩ :=
     Polynomial.exists_strictMono_roots h.2.1.2 hq_deg hq_nodup
-  have hp_eq : p = C p.leadingCoeff * ∏ j : Fin n, (X - C (s j)) :=
-    Polynomial.splits_eq_C_mul_prod (leadingCoeff_ne_zero.mp hp_pos.ne')
-      hp_deg s hs_roots hs_mono.injective
-  have hq_eq : q = C q.leadingCoeff * ∏ j : Fin n, (X - C (r j)) :=
-    Polynomial.splits_eq_C_mul_prod (leadingCoeff_ne_zero.mp hq_pos.ne')
-      hq_deg r hr_roots hr_mono.injective
+  obtain ⟨c₁, hc₁, hp_eq⟩ : ∃ c : ℝ, 0 < c ∧ p = C c * ∏ j : Fin n, (X - C (s j)) :=
+    ⟨_, hp_pos, Polynomial.splits_eq_C_mul_prod (leadingCoeff_ne_zero.mp hp_pos.ne')
+      hp_deg s hs_roots hs_mono.injective⟩
+  obtain ⟨c₂, hc₂, hq_eq⟩ : ∃ c : ℝ, 0 < c ∧ q = C c * ∏ j : Fin n, (X - C (r j)) :=
+    ⟨_, hq_pos, Polynomial.splits_eq_C_mul_prod (leadingCoeff_ne_zero.mp hq_pos.ne')
+      hq_deg r hr_roots hr_mono.injective⟩
   obtain ⟨k, rfl⟩ : ∃ k : Fin n, x = s k := by
     rw [Polynomial.IsRoot.def, hp_eq] at hx
-    simp only [eval_mul, eval_C, eval_prod, eval_sub, eval_X] at hx
-    have hprod : ∏ j : Fin n, (x - s j) = 0 :=
-      (mul_eq_zero.mp hx).resolve_left (ne_of_gt hp_pos)
-    rw [Finset.prod_eq_zero_iff] at hprod
-    obtain ⟨k, _, hk⟩ := hprod
-    exact ⟨k, sub_eq_zero.mp hk⟩
-  let c₁ := p.leadingCoeff
-  let c₂ := q.leadingCoeff
-  have hc₁ : 0 < c₁ := hp_pos
-  have hc₂ : 0 < c₂ := hq_pos
-  have hp_eq' : p = C c₁ * ∏ j : Fin n, (X - C (s j)) := hp_eq
-  have hq_eq' : q = C c₂ * ∏ j : Fin n, (X - C (r j)) := hq_eq
-  have h_eval : p.derivative.eval (s k) * q.eval (s k) =
-      c₁ * c₂ *
-        (∏ j ∈ Finset.univ.erase k, (s k - s j)) *
-        (∏ j : Fin n, (s k - r j)) := by
-    rw [hp_eq', hq_eq']
-    simp only [Polynomial.eval_derivative_C_mul_prod_X_sub_C_univ_at_root,
-      eval_mul, eval_C, eval_prod, eval_sub, eval_X]
-    ring
+    simp only [eval_mul, eval_C, eval_prod, eval_sub, eval_X, mul_eq_zero, hc₁.ne',
+      false_or, Finset.prod_eq_zero_iff, Finset.mem_univ, true_and, sub_eq_zero] at hx
+    exact hx
   obtain ⟨h_inter1, h_inter2⟩ :=
     h.interlacing_fin hq_deg s hs_roots hs_mono r hr_roots hr_mono
   have hprod := StrictMono.prod_sub_mul_prod_sub_neg_of_interlacing
     s r hs_mono h_inter1 h_inter2 k
+  have h_eval : p.derivative.eval (s k) * q.eval (s k) = (c₁ * c₂) *
+      ((∏ j ∈ Finset.univ.erase k, (s k - s j)) * ∏ j : Fin n, (s k - r j)) := by
+    rw [hp_eq, hq_eq]
+    simp only [Polynomial.eval_derivative_C_mul_prod_X_sub_C_univ_at_root,
+      eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+    ring
   rw [h_eval]
-  calc
-    c₁ * c₂ * (∏ j ∈ Finset.univ.erase k, (s k - s j)) *
-        (∏ j : Fin n, (s k - r j)) =
-        (c₁ * c₂) * ((∏ j ∈ Finset.univ.erase k, (s k - s j)) *
-          (∏ j : Fin n, (s k - r j))) := by ring
-    _ < 0 := mul_neg_of_pos_of_neg (mul_pos hc₁ hc₂) hprod
+  exact mul_neg_of_pos_of_neg (mul_pos hc₁ hc₂) hprod
 
 lemma StrictInterlSameDegree.bezoutMatrix_posDef
     {p q : ℝ[X]} {n : ℕ}

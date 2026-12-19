@@ -120,47 +120,20 @@ lemma StrictInterl.of_mul_X_sub_C_right_of_roots_ge
     (h : StrictInterl f g) : StrictInterl f ((X - C r) * g) := by
   have hxf : (X - C r) * g ≠ 0 := mul_ne_zero (X_sub_C_ne_zero r) hg.1
   rcases h with ⟨hf_rr, hg_rr, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
-  let sf := f.roots.sort (· ≤ ·)
-  let sg := g.roots.sort (· ≤ ·)
-  have hsf : sf.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hsg : sg.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-  have hss_eq_sort : (↑sf : Multiset ℝ) = f.roots := Multiset.sort_eq ..
-  have hrs_eq_sort : (↑sg : Multiset ℝ) = g.roots := Multiset.sort_eq ..
-  have hss_perm : ss.Perm sf := by
-    apply Multiset.coe_eq_coe.mp
-    exact hss_eq.trans hss_eq_sort.symm
-  have hrs_perm : rs.Perm sg := by
-    apply Multiset.coe_eq_coe.mp
-    exact hrs_eq.trans hrs_eq_sort.symm
-  have hss_is : ss = sf := List.Perm.eq_of_pairwise' hss hsf hss_perm
-  have hrs_is : rs = sg := List.Perm.eq_of_pairwise' hrs hsg hrs_perm
-  have hsf_len : sf.length = f.natDegree := by
-    rw [← Multiset.coe_card, hss_eq_sort, Polynomial.splits_iff_card_roots.mp hf.2]
-  have hsg_len : sg.length = g.natDegree := by
-    rw [← Multiset.coe_card, hrs_eq_sort, Polynomial.splits_iff_card_roots.mp hg.2]
-  have hrsg : ∀ s ∈ sg, r ≤ s := by
-    intro s hs
-    have hs' : s ∈ (↑sg : Multiset ℝ) := Multiset.mem_coe.mpr hs
-    rw [hrs_eq_sort] at hs'
-    exact hrootg s hs'
-  have hnew_roots : ((↑(r :: sg) : Multiset ℝ)) = ((X - C r) * g).roots := by
-    rw [roots_mul hxf, roots_X_sub_C, ← hrs_eq_sort]
+  have hlen : ss.length = rs.length := by
+    rw [← Multiset.coe_card ss, ← Multiset.coe_card rs, hss_eq, hrs_eq,
+      Polynomial.splits_iff_card_roots.mp hf.2, Polynomial.splits_iff_card_roots.mp hg.2, hdeg]
+  refine ⟨hf_rr, ⟨hxf, (Polynomial.Splits.X_sub_C r).mul hg.2⟩, ss, r :: rs, hss, ?_, hss_eq,
+    ?_, ?_⟩
+  · exact List.pairwise_cons.mpr
+      ⟨fun s hs => hrootg s (hrs_eq ▸ Multiset.mem_coe.mpr hs), hrs⟩
+  · rw [roots_mul hxf, roots_X_sub_C, ← hrs_eq]
     simp
-  refine ⟨hf_rr, ⟨hxf, (Polynomial.Splits.X_sub_C r).mul hg.2⟩,
-    sf, r :: sg, hsf, ?_, hss_eq_sort, hnew_roots, ?_⟩
-  · simp only [List.pairwise_cons]
-    exact ⟨hrsg, hsg⟩
-  · have hlen0 : sf.length = sg.length := by rw [hsf_len, hsg_len, hdeg]
-    rcases hshape with ⟨hbad, hi⟩ | ⟨heq, ha⟩
-    · have hbad' : sf.length + 1 = sg.length := by simpa [hss_is, hrs_is] using hbad
-      lia
-    · have ha' : ListAlternates sf sg := by simpa [hss_is, hrs_is] using ha
-      have hrootsf : ∀ s ∈ sf, r ≤ s := by
-        intro s hs
-        have hs' : s ∈ (↑sf : Multiset ℝ) := Multiset.mem_coe.mpr hs
-        rw [hss_eq_sort] at hs'
-        exact hrootf s hs'
-      exact Or.inl ⟨by simp [hlen0], alt_insert_left (r := r) sf sg hrootsf ha'⟩
+  · rcases hshape with ⟨hbad, -⟩ | ⟨-, ha⟩
+    · lia
+    · exact Or.inl ⟨by simp [hlen],
+        alt_insert_left (r := r) ss rs
+          (fun s hs => hrootf s (hss_eq ▸ Multiset.mem_coe.mpr hs)) ha⟩
 
 /-- Raises a strict interlacing relation by padding the two `f`-polynomials
     with a common power of `X + 1`. -/

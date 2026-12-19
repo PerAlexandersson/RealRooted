@@ -418,52 +418,39 @@ private lemma psd_entry_bound {ι : Type*} [Finite ι] (M : Matrix ι ι ℝ)
   have h2 := q (-1)
   rcases abs_cases (M a b) with ⟨h, _⟩ | ⟨h, _⟩ <;> nlinarith
 
-private lemma K_closed (n : ℕ) : IsClosed (K n) := by
+private theorem K_closed (n : ℕ) : IsClosed (K n) := by
   refine isClosed_of_closure_subset fun p hp => ?_
   obtain ⟨q, hqK, hq⟩ := mem_closure_iff_seq_limit.mp hp
   choose S Z hZ hM hE using hqK
   obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp (Metric.isBounded_range_of_tendsto q hq)
   have hC0 : 0 ≤ C := le_trans (norm_nonneg _) (hC _ ⟨0, rfl⟩)
-  have hent : ∀ k (A : Fin n → Fin n → ℝ) i j,
-      ‖A‖ ≤ ‖q k‖ → |A i j| ≤ C := fun k A i j h => by
+  have hent : ∀ k (A : Fin n → Fin n → ℝ) i j, ‖A‖ ≤ ‖q k‖ → |A i j| ≤ C :=
+      fun k A i j h => by
     rw [← Real.norm_eq_abs]
-    exact le_trans (le_trans (norm_le_pi_norm (A i) j) (norm_le_pi_norm A i))
+    exact ((norm_le_pi_norm (A i) j).trans (norm_le_pi_norm A i)).trans
       (h.trans (hC _ ⟨k, rfl⟩))
   have hSb : ∀ k, (fun i j => S k i j : Fin n → Fin n → ℝ) ∈
-      Metric.closedBall (0 : Fin n → Fin n → ℝ) C := by
-    intro k
+      Metric.closedBall (0 : Fin n → Fin n → ℝ) C := fun k => by
     rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg hC0]
-    intro i
-    rw [pi_norm_le_iff_of_nonneg hC0]
-    intro j
+    refine fun i => (pi_norm_le_iff_of_nonneg hC0).mpr fun j => ?_
     have hb := psd_entry_bound _ (hM k) (Sum.inl i) (Sum.inr j)
-    simp only [fromBlocks_apply₁₂, fromBlocks_apply₁₁, fromBlocks_apply₂₂] at hb
-    have h1 : |(q k).1 i i| ≤ C := hent k _ i i (norm_fst_le _)
-    have h2 : |(q k).2.2 j j| ≤ C := hent k _ j j ((norm_snd_le _).trans (norm_snd_le _))
+    simp only [fromBlocks_apply₁₂, fromBlocks_apply₁₁, fromBlocks_apply₂₂, of_apply] at hb
     rw [Real.norm_eq_abs]
-    have e1 : Matrix.of (q k).1 i i = (q k).1 i i := rfl
-    have e2 : Matrix.of (q k).2.2 j j = (q k).2.2 j j := rfl
-    rw [e1, e2] at hb
-    linarith [le_abs_self ((q k).1 i i), le_abs_self ((q k).2.2 j j)]
+    linarith [le_abs_self ((q k).1 i i), le_abs_self ((q k).2.2 j j),
+      hent k _ i i (norm_fst_le _), hent k _ j j ((norm_snd_le _).trans (norm_snd_le _))]
   obtain ⟨Sl, -, φ, hφ, hSl⟩ := tendsto_subseq_of_bounded
     (Metric.isBounded_closedBall (x := (0 : Fin n → Fin n → ℝ)) (r := C)) hSb
   have hq' := hq.comp hφ.tendsto_atTop
   have hSl' : Filter.Tendsto (fun k => S (φ k)) Filter.atTop (nhds (Matrix.of Sl)) := hSl
-  have h0 : Filter.Tendsto (fun k => Matrix.of (q (φ k)).1) Filter.atTop
-      (nhds (Matrix.of p.1)) := (continuous_fst.tendsto p).comp hq'
-  have h1 : Filter.Tendsto (fun k => Matrix.of (q (φ k)).2.1) Filter.atTop
-      (nhds (Matrix.of p.2.1)) := ((continuous_fst.comp continuous_snd).tendsto p).comp hq'
-  have h2 : Filter.Tendsto (fun k => Matrix.of (q (φ k)).2.2) Filter.atTop
-      (nhds (Matrix.of p.2.2)) := ((continuous_snd.comp continuous_snd).tendsto p).comp hq'
+  have h1 := ((continuous_fst.comp continuous_snd).tendsto p).comp hq'
   refine ⟨Matrix.of Sl, Matrix.of p.2.1 - Matrix.of Sl - (Matrix.of Sl)ᵀ, ?_, ?_, by abel⟩
-  · have hT : Filter.Tendsto (fun k => (S (φ k))ᵀ) Filter.atTop (nhds (Matrix.of Sl)ᵀ) :=
-      ((continuous_id.matrix_transpose).tendsto _).comp hSl'
-    refine isClosed_setOfPred_posSemidef.mem_of_tendsto ((h1.sub hSl').sub hT)
+  · refine isClosed_setOfPred_posSemidef.mem_of_tendsto
+      ((h1.sub hSl').sub (((continuous_id.matrix_transpose).tendsto _).comp hSl'))
       (Filter.Eventually.of_forall fun k => ?_)
-    have : Matrix.of (q (φ k)).2.1 - S (φ k) - (S (φ k))ᵀ = Z (φ k) := by rw [hE (φ k)]; abel
-    simp only [Set.mem_ofPred_eq]
-    rw [this]; exact hZ (φ k)
-  · have hT := h0.prodMk_nhds (hSl'.prodMk_nhds h2)
+    change (Matrix.of (q (φ k)).2.1 - S (φ k) - (S (φ k))ᵀ).PosSemidef
+    convert hZ (φ k) using 1; rw [hE (φ k)]; abel
+  · have hT := ((continuous_fst.tendsto p).comp hq').prodMk_nhds (hSl'.prodMk_nhds
+      (((continuous_snd.comp continuous_snd).tendsto p).comp hq'))
     have hc : Continuous (fun x : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ ×
         Matrix (Fin n) (Fin n) ℝ => Matrix.fromBlocks x.1 x.2.1 x.2.1ᵀ x.2.2) := by fun_prop
     exact isClosed_setOfPred_posSemidef.mem_of_tendsto ((hc.tendsto _).comp hT)
