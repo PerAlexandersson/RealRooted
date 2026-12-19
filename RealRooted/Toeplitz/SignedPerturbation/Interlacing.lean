@@ -306,19 +306,18 @@ theorem exists_roots_between (hR : 0 < R) (hA : perturbationA s c R ≤ R ^ 2 - 
   rw [e] at h3
   linarith
 
+/-- Two consecutive alternating-sign inequalities force a negative product. -/
+private theorem alt_sign_mul_neg {a b : ℝ} {j : ℕ} (ha : (-1 : ℝ) ^ j * a < 0)
+    (hb : (-1 : ℝ) ^ (j + 1) * b < 0) : a * b < 0 := by
+  have hsq : ((-1 : ℝ) ^ j) * (-1) ^ j = 1 := by rw [← mul_pow]; simp
+  linear_combination mul_pos_of_neg_of_neg ha hb + (-(a * b)) * hsq
+
 theorem row_succ_splits_strictInterl (hR : 0 < R) (hA : perturbationA s c R ≤ R ^ 2 - 1)
     (hB : perturbationB s c R ≤ 1) (m : ℕ) :
     (row s c (m + 1)).Splits ∧ HasSimpleRoots (row s c (m + 1)) ∧
       StrictInterl (row s c m) (row s c (m + 1)) ∧
       ∀ x, (row s c (m + 1)).IsRoot x → (row s c m).eval x ≠ 0 := by
-  have hex : ∀ j : ℕ, ∃ t : ℝ, 1 ≤ j → j ≤ m + 1 →
-      t ∈ Set.Ioo (gridAngle m (j - 1)) (gridAngle m j) ∧
-        (row s c (m + 1)).eval (lam s c R t) = 0 := fun j => by
-    by_cases h : 1 ≤ j ∧ j ≤ m + 1
-    · obtain ⟨t, ht, hr⟩ := exists_roots_between hR hA hB m j h.1 h.2
-      exact ⟨t, fun _ _ => ⟨ht, hr⟩⟩
-    · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
-  choose t ht using hex
+  choose! t ht using exists_roots_between hR hA hB m
   have hmem : ∀ j, 1 ≤ j → j ≤ m + 1 → t j ∈ Set.Ioo 0 Real.pi := fun j h1 h2 =>
     ⟨lt_trans (gridAngle_mem (m := m) (by lia : j - 1 ≤ m + 1)).1 (ht j h1 h2).1.1,
       lt_trans (ht j h1 h2).1.2 (gridAngle_mem (m := m) h2).2⟩
@@ -337,26 +336,15 @@ theorem row_succ_splits_strictInterl (hR : 0 < R) (hA : perturbationA s c R ≤ 
       lam s c R (t j) < lam s c R (t i) := by
     intro i j hi hij hj
     refine strictAntiOn_reB_rho hR hA hB (hmem i hi (by lia)) (hmem j (by lia) hj) ?_
-    calc t i < gridAngle m i := (ht i hi (by lia)).1.2
-      _ ≤ gridAngle m (j - 1) := gridAngle_le (by lia)
-      _ < t j := (ht j (by lia) hj).1.1
+    exact ((ht i hi (by lia)).1.2.trans_le (gridAngle_le (by lia))).trans
+      (ht j (by lia) hj).1.1
   have hFdeg : (row s c m).natDegree < m + 1 := by
     rw [(isMonicOfDegree_row s c m).natDegree_eq]; lia
   refine splits_and_strictInterl_of_alternating (isMonicOfDegree_row s c (m + 1)) hFdeg
     (isMonicOfDegree_row s c m).ne_zero (fun j => lam s c R (t j)) hanti
     (fun j h1 h2 => (ht j h1 h2).2) ?_ ?_
   · intro j h1 h2
-    have e1 := hlow j h1 (by lia)
-    have e2 := hlow (j + 1) (by lia) h2
-    have hj : (-1 : ℝ) ^ j * (-1) ^ (j + 1) = -1 := by rw [pow_succ, ← mul_assoc, ← mul_pow]; simp
-    have h3 := mul_pos_of_neg_of_neg e1 e2
-    have e : ((-1 : ℝ) ^ j * (row s c m).eval (lam s c R (t j))) *
-        ((-1 : ℝ) ^ (j + 1) * (row s c m).eval (lam s c R (t (j + 1)))) =
-        -((row s c m).eval (lam s c R (t j)) * (row s c m).eval (lam s c R (t (j + 1)))) := by
-      linear_combination ((row s c m).eval (lam s c R (t j)) *
-        (row s c m).eval (lam s c R (t (j + 1)))) * hj
-    rw [e] at h3
-    linarith
+    exact alt_sign_mul_neg (hlow j h1 (by lia)) (hlow (j + 1) (by lia) h2)
   · intro j h1 h2 h0
     have := hlow j h1 h2
     rw [h0, mul_zero] at this

@@ -325,10 +325,8 @@ theorem hurwitz_schurProduct_det_fin_three_nonneg_of_cornerZero {a b : ℕ → �
     {rows cols : Fin 3 → ℕ} (hrows : StrictMono rows) (hcols : StrictMono cols)
     (hcz : rows 0 < 2 * cols 2) :
     0 ≤ ((Matrix.of fun i j => hurwitz a i j * hurwitz b i j).submatrix rows cols).det := by
-  have cza : hurwitz a (rows 0) (cols 2) = 0 :=
-    hurwitz_apply_eq_zero_of_lt a hcz
-  have czb : hurwitz b (rows 0) (cols 2) = 0 :=
-    hurwitz_apply_eq_zero_of_lt b hcz
+  have cza := hurwitz_apply_eq_zero_of_lt a hcz
+  have czb := hurwitz_apply_eq_zero_of_lt b hcz
   have mA02 := det_pair_nonneg ha (hrows (by simp : (0 : Fin 3) < 2))
     (hcols (by simp : (0 : Fin 3) < 1))
   have mAc02 := det_pair_nonneg ha (hrows (by simp : (1 : Fin 3) < 2))
@@ -337,44 +335,17 @@ theorem hurwitz_schurProduct_det_fin_three_nonneg_of_cornerZero {a b : ℕ → �
     (hcols (by simp : (0 : Fin 3) < 1))
   have mBc12 := det_pair_nonneg hb (hrows (by simp : (1 : Fin 3) < 2))
     (hcols (by simp : (1 : Fin 3) < 2))
-  have detAraw := ha hrows hcols
-  rw [Matrix.det_fin_three] at detAraw
-  simp only [Matrix.submatrix_apply] at detAraw
-  rw [cza] at detAraw
-  have detBraw := hb hrows hcols
-  rw [Matrix.det_fin_three] at detBraw
-  simp only [Matrix.submatrix_apply] at detBraw
-  rw [czb] at detBraw
-  have detA :
-      0 ≤ hurwitz a (rows 0) (cols 0) *
-          (hurwitz a (rows 1) (cols 1) * hurwitz a (rows 2) (cols 2) -
-            hurwitz a (rows 1) (cols 2) * hurwitz a (rows 2) (cols 1)) -
-        hurwitz a (rows 0) (cols 1) *
-          (hurwitz a (rows 1) (cols 0) * hurwitz a (rows 2) (cols 2) -
-            hurwitz a (rows 1) (cols 2) * hurwitz a (rows 2) (cols 0)) := by
-    grind
-  have detB :
-      0 ≤ hurwitz b (rows 0) (cols 0) *
-          (hurwitz b (rows 1) (cols 1) * hurwitz b (rows 2) (cols 2) -
-            hurwitz b (rows 1) (cols 2) * hurwitz b (rows 2) (cols 1)) -
-        hurwitz b (rows 0) (cols 1) *
-          (hurwitz b (rows 1) (cols 0) * hurwitz b (rows 2) (cols 2) -
-            hurwitz b (rows 1) (cols 2) * hurwitz b (rows 2) (cols 0)) := by grind
-  have hres := hadamard_det_fin_three_cornerZero_nonneg
-    (hurwitz a (rows 0) (cols 0)) (hurwitz a (rows 0) (cols 1))
-    (hurwitz a (rows 1) (cols 0)) (hurwitz a (rows 1) (cols 1))
-    (hurwitz a (rows 1) (cols 2)) (hurwitz a (rows 2) (cols 0))
-    (hurwitz a (rows 2) (cols 1)) (hurwitz a (rows 2) (cols 2))
-    (hurwitz b (rows 0) (cols 0)) (hurwitz b (rows 0) (cols 1))
-    (hurwitz b (rows 1) (cols 0)) (hurwitz b (rows 1) (cols 1))
-    (hurwitz b (rows 1) (cols 2)) (hurwitz b (rows 2) (cols 0))
-    (hurwitz b (rows 2) (cols 1)) (hurwitz b (rows 2) (cols 2))
-    (ha.nonneg (rows 0) (cols 1)) (ha.nonneg (rows 1) (cols 2))
-    (ha.nonneg (rows 2) (cols 0)) (hb.nonneg (rows 0) (cols 0))
-    (hb.nonneg (rows 1) (cols 1)) (hb.nonneg (rows 2) (cols 2))
-    mA02 mAc02 mB01 mBc12 detA detB
   rw [Matrix.det_fin_three]
-  simp_all
+  simp only [Matrix.submatrix_apply, Matrix.of_apply, cza, czb, zero_mul, add_zero, sub_zero]
+  refine hadamard_det_fin_three_cornerZero_nonneg _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+    (ha.nonneg _ _) (ha.nonneg _ _) (ha.nonneg _ _) (hb.nonneg _ _) (hb.nonneg _ _)
+    (hb.nonneg _ _) mA02 mAc02 mB01 mBc12 ?_ ?_
+  · have := ha hrows hcols
+    simp only [Matrix.det_fin_three, Matrix.submatrix_apply, cza] at this
+    linarith
+  · have := hb hrows hcols
+    simp only [Matrix.det_fin_three, Matrix.submatrix_apply, czb] at this
+    linarith
 
 /-! ### A single-matrix corner-zeroed inequality is false
 

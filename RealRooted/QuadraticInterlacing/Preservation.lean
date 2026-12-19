@@ -125,44 +125,27 @@ private theorem regularized_quadraticInterlacingPencil_reciprocal_data
       (quadraticInterlacingPencil Hε Gε Fε b).coeff 0 ≠ 0) ∧
     ∀ b : ℝ, 0 ≤ b → ∀ q ∈
       (quadraticInterlacingPencil Hε Gε Fε b).roots, q < 0 := by
-  let D := H.natDegree
-  let Fε := iterateTDeriv (-eps) D F
-  let Gε := iterateTDeriv (-eps) D G
-  let Hε := iterateTDeriv (-eps) D H
-  have hFdeg : F.natDegree ≤ D := hFG.natDegree_le.trans hGH.natDegree_le
-  have hGdeg : G.natDegree ≤ D := hGH.natDegree_le
-  have hFne : F ≠ 0 := hFG.1.1
-  have hFεnn : HasNonnegCoeffs Fε := hF.iterateTDeriv_neg heps.le D
-  have hGεnn : HasNonnegCoeffs Gε := hG.iterateTDeriv_neg heps.le D
-  have hHεnn : HasNonnegCoeffs Hε := hH.iterateTDeriv_neg heps.le D
-  have hQrecipNN : ∀ b : ℝ, 0 ≤ b →
-      HasNonnegCoeffs (quadraticInterlacingPencil H G F b) :=
-    fun _ hb => hasNonnegCoeffs_quadraticInterlacingPencil hH hG hF hb
-  have hQrecipNe : ∀ b : ℝ, 0 ≤ b →
-      quadraticInterlacingPencil H G F b ≠ 0 := by
-    intro b hb
-    have hsum : C (2 * b) * G + C (b ^ 2) * H + F ≠ 0 :=
+  intro D Fε Gε Hε
+  have hQrecipNe : ∀ b : ℝ, 0 ≤ b → quadraticInterlacingPencil H G F b ≠ 0 := fun b hb => by
+    simpa [quadraticInterlacingPencil, add_comm, add_left_comm, add_assoc] using
       add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
         ((hasNonnegCoeffs_C_mul (mul_nonneg (by norm_num) hb) hG).add
-          (hasNonnegCoeffs_C_mul (sq_nonneg b) hH)) hF hFne
-    simpa [quadraticInterlacingPencil, add_comm, add_left_comm, add_assoc] using hsum
-  have hQεsplitsRecip : ∀ b : ℝ, 0 ≤ b →
-      (quadraticInterlacingPencil Hε Gε Fε b).Splits := fun b hb => by
-    rw [← iterateTDeriv_quadraticInterlacingPencil]
-    exact splits_iterateTDeriv_all
-      (splits_reciprocalQuadraticInterlacingPencil hFG.1.2 hsplits b hb) D
-  have hQεcoeff0Recip : ∀ b : ℝ, 0 ≤ b →
-      (quadraticInterlacingPencil Hε Gε Fε b).coeff 0 ≠ 0 := by
-    intro b hb
-    have hpos := coeff_zero_iterateTDeriv_neg_pos_of_natDegree_le
-      heps (hQrecipNN b hb) (hQrecipNe b hb) (k := D)
-        (natDegree_quadraticInterlacingPencil_le le_rfl hGdeg hFdeg b)
-    rw [iterateTDeriv_quadraticInterlacingPencil] at hpos
-    exact hpos.ne'
-  exact ⟨hQεsplitsRecip, hQεcoeff0Recip, fun b hb =>
-    roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
-      (hasNonnegCoeffs_quadraticInterlacingPencil hHεnn hGεnn hFεnn hb)
-      (hQεcoeff0Recip b hb)⟩
+          (hasNonnegCoeffs_C_mul (sq_nonneg b) hH)) hF hFG.1.1
+  have hcoef0 : ∀ b : ℝ, 0 ≤ b → (quadraticInterlacingPencil Hε Gε Fε b).coeff 0 ≠ 0 :=
+    fun b hb => by
+      have hpos := coeff_zero_iterateTDeriv_neg_pos_of_natDegree_le heps
+        (hasNonnegCoeffs_quadraticInterlacingPencil hH hG hF hb) (hQrecipNe b hb) (k := D)
+        (natDegree_quadraticInterlacingPencil_le le_rfl hGH.natDegree_le
+          (hFG.natDegree_le.trans hGH.natDegree_le) b)
+      rw [iterateTDeriv_quadraticInterlacingPencil] at hpos
+      exact hpos.ne'
+  exact ⟨fun b hb => by
+      rw [← iterateTDeriv_quadraticInterlacingPencil]
+      exact splits_iterateTDeriv_all
+        (splits_reciprocalQuadraticInterlacingPencil hFG.1.2 hsplits b hb) D,
+    hcoef0, fun b hb => roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+      (hasNonnegCoeffs_quadraticInterlacingPencil (hH.iterateTDeriv_neg heps.le D)
+        (hG.iterateTDeriv_neg heps.le D) (hF.iterateTDeriv_neg heps.le D) hb) (hcoef0 b hb)⟩
 
 /-- The tangent `G + C a * F` is nonzero when `F`, `G` have nonnegative coefficients. -/
 private theorem quadraticInterlacingTangent_ne_zero_of_nonneg {F G : ℝ[X]}

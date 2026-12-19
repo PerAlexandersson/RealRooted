@@ -484,54 +484,27 @@ private theorem isPFPolynomial_and_interl_factorialHadamardProduct :
       StrictInterl f g →
         Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p)) := by
   classical
-  let P : ℕ → Prop := fun n =>
-    (∀ {f p : ℝ[X]},
-      IsPFPolynomial f → IsPFPolynomial p →
-        f.natDegree + p.natDegree = n →
-          IsPFPolynomial (factorialHadamardProduct f p)) ∧
-    (∀ {f g p : ℝ[X]},
-      IsPFPolynomial f → IsPFPolynomial g → IsPFPolynomial p →
+  have hP : ∀ n : ℕ,
+      (∀ {f p : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial p → f.natDegree + p.natDegree = n →
+        IsPFPolynomial (factorialHadamardProduct f p)) ∧
+      (∀ {f g p : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial g → IsPFPolynomial p →
         Interl f g → g.natDegree + p.natDegree = n →
-          Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p))
-  have hP : ∀ n, P n := by
+          Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p)) := by
     intro n
     induction n using Nat.strong_induction_on with
     | ind n ih =>
-        have hA_lt :
-            ∀ {f p : ℝ[X]},
-              IsPFPolynomial f → IsPFPolynomial p →
-                f.natDegree + p.natDegree < n →
-                  IsPFPolynomial (factorialHadamardProduct f p) := by
-          intro f p hf hp hlt
-          exact (ih (f.natDegree + p.natDegree) hlt).1 hf hp rfl
-        have hB_lt :
-            ∀ {f g p : ℝ[X]},
-              IsPFPolynomial f → IsPFPolynomial g → IsPFPolynomial p →
-                Interl f g → g.natDegree + p.natDegree < n →
-                  Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p) := by
-          intro f g p hf hg hp hfg hlt
-          exact (ih (g.natDegree + p.natDegree) hlt).2 hf hg hp hfg rfl
-        have hA :
-            ∀ {f p : ℝ[X]},
-              IsPFPolynomial f → IsPFPolynomial p →
-                f.natDegree + p.natDegree = n →
-                  IsPFPolynomial (factorialHadamardProduct f p) := by
-          intro f p hf hp hmeasure
-          exact factorialHadamardProduct_isPF_of_lower_degree hf hp hmeasure hA_lt hB_lt
-        have hB :
-            ∀ {f g p : ℝ[X]},
-              IsPFPolynomial f → IsPFPolynomial g → IsPFPolynomial p →
-                Interl f g → g.natDegree + p.natDegree = n →
-                  Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p) := by
-          intro f g p hf hg hp hfg hmeasure
-          exact factorialHadamardProduct_interl_of_lower_degree
-            hf hg hp hfg hmeasure hA hA_lt hB_lt
-        exact ⟨hA, hB⟩
-  constructor
-  · intro f p hf hp
-    exact (hP (f.natDegree + p.natDegree)).1 hf hp rfl
-  · intro f g p hf hg hp hfg
-    exact (hP (g.natDegree + p.natDegree)).2 hf hg hp hfg.toInterl rfl
+        have hA_lt := fun {f p : ℝ[X]} (hf : IsPFPolynomial f) (hp : IsPFPolynomial p)
+          (hlt : f.natDegree + p.natDegree < n) => (ih _ hlt).1 hf hp rfl
+        have hB_lt := fun {f g p : ℝ[X]} (hf : IsPFPolynomial f) (hg : IsPFPolynomial g)
+          (hp : IsPFPolynomial p) (hfg : Interl f g) (hlt : g.natDegree + p.natDegree < n) =>
+          (ih _ hlt).2 hf hg hp hfg rfl
+        have hA := fun {f p : ℝ[X]} (hf : IsPFPolynomial f) (hp : IsPFPolynomial p)
+          (hm : f.natDegree + p.natDegree = n) =>
+          factorialHadamardProduct_isPF_of_lower_degree hf hp hm hA_lt hB_lt
+        exact ⟨hA, fun hf hg hp hfg hm =>
+          factorialHadamardProduct_interl_of_lower_degree hf hg hp hfg hm hA hA_lt hB_lt⟩
+  exact ⟨fun hf hp => (hP _).1 hf hp rfl,
+    fun hf hg hp hfg => (hP _).2 hf hg hp hfg.toInterl rfl⟩
 
 /-- Garloff--Wagner, Theorem 12(a): the factorial Schur product preserves the
 zero-aware PF cone. -/

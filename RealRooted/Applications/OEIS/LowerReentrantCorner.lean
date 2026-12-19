@@ -138,53 +138,22 @@ theorem lowerReentrantCorner_coeff_support :
         (∀ k > n / 2, (lowerReentrantCorner n).coeff k = 0) := by
   intro n
   induction n using Nat.twoStepInduction with
-  | zero =>
-      constructor
-      · intro k hk
-        have : k = 0 := by simpa using hk
-        subst k
-        simp
-      · intro k hk
-        simp [coeff_one, show k ≠ 0 by lia]
-  | one =>
-      constructor
-      · intro k hk
-        have : k = 0 := by simpa using hk
-        subst k
-        simp
-      · intro k hk
-        rw [lowerReentrantCorner_one]
-        simp [coeff_C, show k ≠ 0 by lia]
+  | zero => simp [coeff_one, Nat.pos_iff_ne_zero]
+  | one => simp [coeff_C, Nat.pos_iff_ne_zero]
   | more n ih0 ih1 =>
-      constructor
-      · intro k hk
-        by_cases hold : k ≤ (n + 1) / 2
+      refine ⟨fun k hk => ?_, fun m hm => ?_⟩
+      · by_cases hold : k ≤ (n + 1) / 2
         · exact (ih1.1 k hold).trans_le (lowerReentrantCorner_coeff_mono (n + 1) k)
         · rcases k with _ | k
           · simp at hold
           · rw [lowerReentrantCorner_coeff_succ_succ]
-            have htop : (k + 1) * 2 ≤ n + 2 :=
-              (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mp hk
-            have hkPrev : k ≤ n / 2 :=
-              (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr (by lia)
-            have hshift := ih0.1 k hkPrev
+            have hshift := ih0.1 k (by lia)
             have hmono := lowerReentrantCorner_coeff_mono n (k + 1)
-            have hnonneg :=
-              (lowerReentrantCorner_hasNonnegCoeffs n) (k + 1)
+            have hnonneg := (lowerReentrantCorner_hasNonnegCoeffs n) (k + 1)
             nlinarith
-      · intro m hm
-        rcases m with _ | k
+      · rcases m with _ | k
         · simp at hm
-        · rw [lowerReentrantCorner_coeff_succ_succ]
-          have hmul : n + 2 < (k + 1) * 2 :=
-            (Nat.div_lt_iff_lt_mul (by decide : 0 < 2)).mp hm
-          have hmPrev : (n + 1) / 2 < k + 1 := by
-            apply (Nat.div_lt_iff_lt_mul (by decide : 0 < 2)).mpr
-            lia
-          have hmLag : n / 2 < k := by
-            apply (Nat.div_lt_iff_lt_mul (by decide : 0 < 2)).mpr
-            lia
-          rw [ih1.2 (k + 1) hmPrev, ih0.2 k hmLag,
+        · rw [lowerReentrantCorner_coeff_succ_succ, ih1.2 (k + 1) (by lia), ih0.2 k (by lia),
             ih0.2 (k + 1) (by lia)]
           ring
 

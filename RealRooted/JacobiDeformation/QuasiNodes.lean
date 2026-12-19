@@ -34,31 +34,16 @@ theorem quasiJacobiPolynomial_ne_zero_splits_hasSimpleRoots
         HasSimpleRoots (quasiJacobiPolynomial q α β τ) := by
   have hmonic : (quasiJacobiPolynomial q α β τ).IsMonicOfDegree q :=
     quasiJacobiPolynomial_isMonicOfDegree hq hα hβ
-  have hq_ne : quasiJacobiPolynomial q α β τ ≠ 0 := hmonic.ne_zero
-  have hprev_ne : shiftedJacobiMonic (q - 1) α β ≠ 0 :=
-    shiftedJacobiMonic_ne_zero (q - 1) hα hβ
-  have hprev_splits : (shiftedJacobiMonic (q - 1) α β).Splits :=
-    shiftedJacobiMonic_splits (q - 1) hα hβ
-  have hpair : StrictInterl (shiftedJacobiMonic (q - 1) α β)
-      (shiftedJacobiMonic q α β) :=
-    by
-      simpa [Nat.sub_add_cancel hq] using
-        shiftedJacobiMonic_strictInterl_succ (q - 1) hα hβ
   have hall : AllComboRealRooted (shiftedJacobiMonic (q - 1) α β)
       (shiftedJacobiMonic q α β) :=
-    allComboRealRooted_of_strictInterl hpair
+    allComboRealRooted_of_strictInterl (by
+      simpa [Nat.sub_add_cancel hq] using shiftedJacobiMonic_strictInterl_succ (q - 1) hα hβ)
   have hquasi_eq : quasiJacobiPolynomial q α β τ =
       C (-τ) * shiftedJacobiMonic (q - 1) α β +
         C 1 * shiftedJacobiMonic q α β := by
     simp [quasiJacobiPolynomial]
     ring
-  have hquasi_splits : (quasiJacobiPolynomial q α β τ).Splits := by
-    rw [hquasi_eq]
-    exact hall (-τ) 1
-  have hall_prev_quasi : AllComboRealRooted (shiftedJacobiMonic (q - 1) α β)
-      (quasiJacobiPolynomial q α β τ) :=
-    hall.linear_recombination
-      (a := 1) (b := 0) (c := -τ) (d := 1) (by simp) hquasi_eq
+  have hquasi_splits : (quasiJacobiPolynomial q α β τ).Splits := hquasi_eq ▸ hall (-τ) 1
   have hdegree : (shiftedJacobiMonic (q - 1) α β).natDegree + 1 =
       (quasiJacobiPolynomial q α β τ).natDegree := by
     rw [natDegree_shiftedJacobiMonic (q - 1) hα hβ, hmonic.natDegree_eq]
@@ -66,22 +51,17 @@ theorem quasiJacobiPolynomial_ne_zero_splits_hasSimpleRoots
   have hprec : StrictInterl (shiftedJacobiMonic (q - 1) α β)
       (quasiJacobiPolynomial q α β τ) :=
     StrictInterl.forward_of_orientation_of_succDegree hdegree.symm <|
-      strictInterl_of_allComboRealRooted hprev_ne hprev_splits hq_ne hquasi_splits
-        hall_prev_quasi (Or.inl hdegree)
-  have hno : ∀ r : ℝ, ¬ ((shiftedJacobiMonic (q - 1) α β).IsRoot r ∧
-      (quasiJacobiPolynomial q α β τ).IsRoot r) := by
-    intro r hr
-    have hnext : (shiftedJacobiMonic q α β).IsRoot r := by
-      have hprev_eval : (shiftedJacobiMonic (q - 1) α β).eval r = 0 := hr.1
-      simpa [quasiJacobiPolynomial, Polynomial.IsRoot.def, hprev_eval] using hr.2
-    have hno_succ := noCommonRoot_succ_of_favard
-      (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ)
-      (fun n => shiftedJacobiSubdiag_pos (n + 1) (by lia) hα hβ)
-      (q - 1) r hr.1
-    apply hno_succ
-    simpa [Nat.sub_add_cancel hq] using hnext
-  exact ⟨hq_ne, hquasi_splits,
-    (hprec.hasSimpleRoots_of_no_common_root hno).2⟩
+      strictInterl_of_allComboRealRooted (shiftedJacobiMonic_ne_zero (q - 1) hα hβ)
+        (shiftedJacobiMonic_splits (q - 1) hα hβ) hmonic.ne_zero hquasi_splits
+        (hall.linear_recombination (a := 1) (b := 0) (c := -τ) (d := 1) (by simp) hquasi_eq)
+        (Or.inl hdegree)
+  refine ⟨hmonic.ne_zero, hquasi_splits, (hprec.hasSimpleRoots_of_no_common_root ?_).2⟩
+  intro r hr
+  refine noCommonRoot_succ_of_favard
+    (shiftedJacobiMonic_satisfiesFavardRecurrence α β hα hβ)
+    (fun n => shiftedJacobiSubdiag_pos (n + 1) (by lia) hα hβ) (q - 1) r hr.1 ?_
+  simpa [quasiJacobiPolynomial, Nat.sub_add_cancel hq, Polynomial.IsRoot.def, hr.1.eq_zero]
+    using hr.2
 
 /-- Quasi-Jacobi polynomials have an injective increasing enumeration of all
 their roots.  No interval membership is asserted: an exterior node is allowed. -/

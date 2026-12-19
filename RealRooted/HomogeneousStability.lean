@@ -133,56 +133,25 @@ theorem mvUpperHalfPlaneStable_iff_commonRotation_dehomogenize
     (hhom : P.IsHomogeneous d) :
     MvUpperHalfPlaneStable P ↔
       MvCommonRotationStable (MvPolynomial.dehomogenize P) := by
+  have key (c : ℂ) (z : σ → ℂ) : MvPolynomial.eval (fun o => c * Option.elim o 1 z) P =
+      c ^ d * MvPolynomial.eval z (MvPolynomial.dehomogenize P) := by
+    rw [MvPolynomial.eval_dehomogenize]
+    exact hhom.eval_smul c _
   constructor
-  · intro hP z hz
-    obtain ⟨c, hc, hcz⟩ := hz
-    let base : Option σ → ℂ := fun o => Option.elim o 1 z
-    let scaled : Option σ → ℂ := fun o => c * base o
-    have hscaled : ∀ o, 0 < (scaled o).im := by
-      intro o
-      cases o with
-      | none => simpa [scaled, base] using hc
-      | some i => simpa [scaled, base] using hcz i
-    have hne := hP scaled hscaled
-    rw [MvPolynomial.eval_dehomogenize]
-    intro hzero
-    apply hne
-    change MvPolynomial.eval (c • base) P = 0
-    rw [hhom.eval_smul c base, hzero, mul_zero]
-  · intro hP w hw
-    let c : ℂ := w none
-    let z : σ → ℂ := fun i => w (some i) / c
-    have hc : 0 < c.im := hw none
-    have hc0 : c ≠ 0 := by
-      intro hzero
-      rw [hzero] at hc
-      simp at hc
-    have hcz : ∀ i, 0 < (c * z i).im := by
-      intro i
-      have heq : c * z i = w (some i) := by
-        dsimp only [z]
-        rw [div_eq_mul_inv, ← mul_assoc, mul_comm c (w (some i)),
-          mul_assoc, mul_inv_cancel₀ hc0, mul_one]
-      rw [heq]
-      exact hw (some i)
-    have hne := hP z ⟨c, hc, hcz⟩
-    intro hzero
-    apply hne
-    rw [MvPolynomial.eval_dehomogenize]
-    let base : Option σ → ℂ := fun o => Option.elim o 1 z
-    have hw_eq : w = c • base := by
+  · intro hP z ⟨c, hc, hcz⟩ h
+    exact hP (fun o => c * Option.elim o 1 z) (fun | none => by simpa using hc | some i => hcz i)
+      (by rw [key, h, mul_zero])
+  · intro hP w hw h
+    have hc0 : w none ≠ 0 := fun h0 => by simpa [h0] using hw none
+    have hmd (x : ℂ) : w none * (x / w none) = x := by field_simp
+    have hz : (fun o => w none * Option.elim o 1 fun i => w (some i) / w none) = w := by
       funext o
-      change w o = c * base o
-      cases o with
-      | none => simp [base, c]
-      | some i =>
-          simp only [base, Option.elim_some]
-          dsimp only [z]
-          rw [div_eq_mul_inv, ← mul_assoc, mul_comm c (w (some i)),
-            mul_assoc, mul_inv_cancel₀ hc0, mul_one]
-    have hscale := hhom.eval_smul c base
-    rw [← hw_eq, hzero] at hscale
-    exact (mul_eq_zero.mp hscale.symm).resolve_left (pow_ne_zero d hc0)
+      cases o <;> simp [hmd]
+    have := key (w none) fun i => w (some i) / w none
+    rw [hz, h] at this
+    exact hP (fun i => w (some i) / w none)
+      ⟨w none, hw none, fun i => by rw [hmd]; exact hw (some i)⟩
+      (by simpa [hc0] using this.symm)
 
 /-- Ordinary homogenization is upper-half-plane stable exactly when its
 source is non-vanishing on the common-rotation region. -/

@@ -166,52 +166,40 @@ private theorem resolvedChowWeightSum_endpoint_pairs
       IsReflectionInterlacingSeq n
         [resolvedChowWeightSum resolution n,
           resolvedChowDerangement resolution n n] := by
-  classical
   let d : ℕ → ℝ[X] := fun j => resolvedChowDerangement resolution n j
   let a : ℕ → ℝ := fun j => resolution.lambda n j
   let F : ℝ[X] := resolvedChowWeightSum resolution n
-  have ha : ∀ j, j ≤ n → 0 ≤ a j :=
-    fun j hj => resolution.lambda_nonneg n j hj
-  have hrow := resolvedChowRow_reflectionInterlacing resolution n
-  have hmem : ∀ j, j ≤ n → d j ∈ resolvedChowRow resolution n :=
-    fun j hj => List.mem_map.mpr ⟨j, by simpa using hj, rfl⟩
+  have ha : ∀ j, j ≤ n → 0 ≤ a j := resolution.lambda_nonneg n
   have hdnn : ∀ j, j ≤ n → HasNonnegCoeffs (d j) :=
     fun _ hj => resolvedChowDerangement_nonnegCoeffs resolution hj
   have hdpf : ∀ j, j ≤ n → IsPFPolynomial (d j) :=
     fun j hj => IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits (hdnn j hj)
       (resolvedChowDerangement_eq_zero_or_splits resolution hj)
-  have hddeg : ∀ j, j ≤ n → (d j).natDegree ≤ n :=
-    fun j hj => hrow.natDegree_le (hmem j hj)
+  have hddeg : ∀ j, j ≤ n → (d j).natDegree ≤ n := fun j hj =>
+    (resolvedChowRow_reflectionInterlacing resolution n).natDegree_le
+      (List.mem_map.mpr ⟨j, by simpa using hj, rfl⟩)
   obtain ⟨hdirectReflect, hreflectLeft, hreflectRight⟩ :=
     resolvedChowRow_endpoint_reflection_relations resolution n
-  have hFpf : IsPFPolynomial F := by
-    simpa [F, a, resolvedChowWeightSum, resolvedChowCombination] using
-      resolvedChowCombination_isPF resolution ha
-  have hFdeg : F.natDegree ≤ n := by
-    dsimp only [F, resolvedChowWeightSum]
-    refine Polynomial.natDegree_sum_le_of_forall_le _ _ ?_
-    exact fun j hj => (natDegree_C_mul_le (a j) (d j)).trans (hddeg j (by simpa using hj))
+  have hFpf : IsPFPolynomial F := resolvedChowCombination_isPF resolution ha
+  have hFdeg : F.natDegree ≤ n :=
+    Polynomial.natDegree_sum_le_of_forall_le _ _ fun j hj =>
+      (natDegree_C_mul_le (a j) (d j)).trans (hddeg j (by simpa using hj))
   have hreflectF : F.reflect n =
       ∑ j ∈ Finset.range (n + 1), C (a j) * (d j).reflect n := by
     simpa [F, a, d, resolvedChowWeightSum] using
       reflect_finset_sum_C_mul (Finset.range (n + 1)) a d n
-  have hFbounds : Interl (d 0) F ∧ Interl F (d n) := by
-    simpa [F, a, d, resolvedChowWeightSum, resolvedChowCombination] using
-      resolvedChowCombination_endpoint_interl resolution ha
-  have hFsum : F = ∑ j ∈ Finset.range (n + 1), C (a j) * d j := by rfl
+  have hFbounds : Interl (d 0) F ∧ Interl F (d n) :=
+    resolvedChowCombination_endpoint_interl resolution ha
   obtain ⟨h0refF, hFref0, hrefFref0, hFrefn, hnrefF, hrefnrefF, hFrefF⟩ :=
     weightedSum_reflection_relations ha hdnn hdirectReflect
-      hreflectLeft hreflectRight hFsum hreflectF
-  constructor
-  · exact reflectionInterlacing_pair_of_relations
+      hreflectLeft hreflectRight rfl hreflectF
+  exact ⟨reflectionInterlacing_pair_of_relations
       (hdpf 0 (Nat.zero_le n)) hFpf (hddeg 0 (Nat.zero_le n)) hFdeg
-      hFbounds.1 h0refF
-      (hdirectReflect 0 (Nat.zero_le n) 0 (Nat.zero_le n))
-      hFrefF hFref0 hrefFref0
-  · exact reflectionInterlacing_pair_of_relations
+      hFbounds.1 h0refF (hdirectReflect 0 (Nat.zero_le n) 0 (Nat.zero_le n))
+      hFrefF hFref0 hrefFref0,
+    reflectionInterlacing_pair_of_relations
       hFpf (hdpf n le_rfl) hFdeg (hddeg n le_rfl)
-      hFbounds.2 hFrefn hFrefF
-      (hdirectReflect n le_rfl n le_rfl) hnrefF hrefnrefF
+      hFbounds.2 hFrefn hFrefF (hdirectReflect n le_rfl n le_rfl) hnrefF hrefnrefF⟩
 
 /-- The canonical resolution row of a lower-unitriangular totally
 nonnegative matrix is reflection-interlacing. -/

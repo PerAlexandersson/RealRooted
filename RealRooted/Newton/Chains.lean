@@ -66,53 +66,35 @@ theorem mul_le_of_logConcave {M : ℕ → ℝ} {l k : ℕ} (hl1 : 1 ≤ l) (hlk 
     M (l - 1) * M k ≤ M l * M (k - 1) := by
   rcases eq_or_ne k (l + 1) with rfl | hkne
   · simpa [sq] using hlog l le_rfl (Nat.lt_succ_self l)
-  · by_cases hlm1 : M (l - 1) ≤ 0
-    · by_cases h0 : M (l - 1) = 0
-      · rw [h0, zero_mul]
-        exact mul_nonneg (hnonneg l le_rfl hlk) (hnonneg (k - 1) (by lia) (by lia))
-      · have hmk : 0 ≤ M k := by
-          rcases hend with h | h | h
-          · exact absurd h hkne
-          · exact absurd (lt_of_le_of_ne hlm1 h0) (not_lt.mpr h)
-          · exact h
-        exact (mul_nonpos_of_nonpos_of_nonneg hlm1 hmk).trans
-          (mul_nonneg (hnonneg l le_rfl hlk) (hnonneg (k - 1) (by lia) (by lia)))
-    · push Not at hlm1
-      by_cases hmk : M k ≤ 0
-      · exact (mul_nonpos_of_nonneg_of_nonpos hlm1.le hmk).trans
-          (mul_nonneg (hnonneg l le_rfl hlk) (hnonneg (k - 1) (by lia) (by lia)))
-      · push Not at hmk
-        have hall_pos : ∀ q, l - 1 ≤ q → q ≤ k → 0 < M q := by
-          intro q hq1 hq2
-          by_cases hql : q = l - 1
-          · rwa [hql]
-          · by_cases hqk : q = k
-            · rwa [hqk]
-            · have h_in : ∀ m, m ≤ k - 1 - l → 0 < M (l + m) := by
-                intro m
-                induction m using Nat.strong_induction_on with
-                | ind m ih =>
-                  intro hm_le
-                  have hge0 : 0 ≤ M (l + m) := hnonneg (l + m) (by lia) (by lia)
-                  rcases lt_or_eq_of_le hge0 with hpos | hzero
-                  · exact hpos
-                  · have hprev_pos : 0 < M (l + m - 1) := by
-                      rcases eq_or_ne m 0 with rfl | hm0
-                      · simpa using hlm1
-                      · simpa [show l + m - 1 = l + (m - 1) by lia] using
-                          ih (m - 1) (by lia) (by lia)
-                    have hlog_m := hlog (l + m) (by lia) (by lia)
-                    rw [← hzero, zero_pow (by norm_num)] at hlog_m
-                    have hnext_ge0 : 0 ≤ M (l + m + 1) := by
-                      by_cases hnext_k : l + m + 1 = k
-                      · rw [hnext_k]; exact hmk.le
-                      · exact hnonneg (l + m + 1) (by lia) (by lia)
-                    have hnext0 : M (l + m + 1) = 0 :=
-                      le_antisymm (nonpos_of_mul_nonpos_right hlog_m hprev_pos) hnext_ge0
-                    have hk0 := hgap (l + m) (by lia) (by lia) hprev_pos.ne' hzero.symm hnext0
-                    linarith
-              simpa [show l + (q - l) = q by lia] using h_in (q - l) (by lia)
-        exact ratio_chain_pos hlk hall_pos hlog
+  by_cases hab : M (l - 1) * M k ≤ 0
+  · exact hab.trans (mul_nonneg (hnonneg l le_rfl hlk) (hnonneg (k - 1) (by lia) (by lia)))
+  push Not at hab
+  have hpos : 0 < M (l - 1) ∧ 0 < M k := by
+    obtain ⟨h1, h2⟩ | ⟨h1, h2⟩ := pos_and_pos_or_neg_and_neg_of_mul_pos hab
+    · exact ⟨h1, h2⟩
+    · rcases hend.resolve_left hkne with h | h <;> linarith
+  have hall : ∀ m, m ≤ k + 1 - l → 0 < M (l - 1 + m) := by
+    intro m
+    induction m with
+    | zero => exact fun _ => by simpa using hpos.1
+    | succ m ih =>
+      intro hm
+      have hprev := ih (by lia)
+      rcases eq_or_ne (l + m) k with h | h
+      · rw [show l - 1 + (m + 1) = k by lia]
+        exact hpos.2
+      · rcases (hnonneg (l + m) (by lia) (by lia)).lt_or_eq with hq | hz
+        · rwa [show l - 1 + (m + 1) = l + m by lia]
+        · have hlm := hlog (l + m) (by lia) (by lia)
+          rw [show l + m - 1 = l - 1 + m by lia, ← hz, zero_pow (by norm_num)] at hlm
+          have hnext : M (l + m + 1) = 0 := le_antisymm
+            (nonpos_of_mul_nonpos_right hlm hprev)
+            (if hk : l + m + 1 = k then hk ▸ hpos.2.le else hnonneg _ (by lia) (by lia))
+          have := hgap (l + m) (by lia) (by lia)
+            (by rw [show l + m - 1 = l - 1 + m by lia]; exact hprev.ne') hz.symm hnext
+          linarith [hpos.2]
+  exact ratio_chain_pos hlk (fun q h1 h2 => by
+    simpa [show l - 1 + (q - (l - 1)) = q by lia] using hall (q - (l - 1)) (by lia)) hlog
 
 /-- Maclaurin power-mean chain `M j ^ (1 / j) ≤ M i ^ (1 / i)` (`1 ≤ i ≤ j ≤ k`) for any
 nonnegative sequence `M : ℕ → ℝ` with `M 0 = 1`, log-concavity `M (m - 1) * M (m + 1) ≤ M m ^ 2`

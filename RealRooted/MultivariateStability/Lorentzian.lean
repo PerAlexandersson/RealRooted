@@ -209,43 +209,29 @@ theorem isMConvex_support_of_stable {p : MvPolynomial (Fin n) ℝ} (hp : JumpSys
     refine JumpSystem.isStep_single _ _ i (-1) (Or.inr rfl) ?_
     rw [abs_of_nonneg (by lia), abs_of_pos (by lia)]
     lia
+  have hs1 := hsum _ hαJ
   rcases hJ _ hαJ _ hβJ _ hstep with h | ⟨t, ⟨⟨j, hj⟩, hdist⟩, ht⟩
-  · exfalso
-    have h1 := hsum _ h
-    have h2 := hsum _ hαJ
-    simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single'] at h1
-    simp at h1
+  · have h1 := hsum _ h
+    simp [Finset.sum_add_distrib, Finset.sum_pi_single'] at h1
     lia
-  · have hsα := hsum _ hαJ
-    have hst := hsum _ ht
-    simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single'] at hst
-    have htj : t = Pi.single j 1 := by
-      rcases hj with rfl | rfl
-      · rfl
-      · simp at hst; lia
-    subst htj
-    rw [JumpSystem.dist1_add_single] at hdist
-    simp only [Pi.add_apply] at hdist
-    have hjα : α j < β j := by
-      by_cases hji : j = i
-      · subst hji
-        simp only [Pi.single_eq_same] at hdist
-        rw [abs_of_nonneg (by lia), abs_of_nonneg (by lia)] at hdist
-        lia
-      · simp only [Pi.single_eq_of_ne hji, add_zero] at hdist
+  · have hst := hsum _ ht
+    rcases hj with rfl | rfl
+    · simp [Finset.sum_add_distrib, Finset.sum_pi_single'] at hst
+      obtain ⟨m, hm, hmk⟩ := ht
+      rw [JumpSystem.dist1_add_single] at hdist
+      simp only [Pi.add_apply, Pi.single_apply] at hdist
+      have hjα : α j < β j := by
         by_contra hnot
-        rw [abs_of_nonneg (by lia), abs_of_nonneg (by lia)] at hdist
-        lia
-    obtain ⟨m, hm, hmk⟩ := ht
-    refine ⟨j, hjα, ?_⟩
-    have hmeq : α - Finsupp.single i 1 + Finsupp.single j 1 = m := by
+        split_ifs at hdist <;> rw [abs_of_nonneg (by lia), abs_of_nonneg (by lia)] at hdist <;> lia
+      refine ⟨j, hjα, ?_⟩
+      convert Finset.mem_coe.mpr hm
       ext k
       have := hmk k
       simp only [Pi.add_apply, Pi.single_apply] at this
       simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
-      by_cases hki : k = i <;> by_cases hkj : k = j <;> simp only [hki, hkj] at this ⊢ <;> lia
-    rw [hmeq]
-    exact Finset.mem_coe.mpr hm
+      split_ifs at this ⊢ <;> lia
+    · simp [Finset.sum_add_distrib, Finset.sum_pi_single'] at hst
+      lia
 
 /-! ### Iterated partial derivatives and the Hessian -/
 

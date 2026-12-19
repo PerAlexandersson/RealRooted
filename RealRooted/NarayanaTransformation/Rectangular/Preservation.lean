@@ -66,47 +66,30 @@ theorem mvRealStable_xyLift_rectangularAdditiveConvolution
     MvRealStable (xyLift (rectangularAdditiveConvolution m n f g)) := by
   have hfne : f ≠ 0 := Polynomial.leadingCoeff_ne_zero.mp hflead.ne'
   have hgne : g ≠ 0 := Polynomial.leadingCoeff_ne_zero.mp hglead.ne'
-  have hfdegC : (f.map Complex.ofRealHom).natDegree = n := by
-    rw [Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective, hfdeg]
-  have hgdegC : (g.map Complex.ofRealHom).natDegree = n := by
-    rw [Polynomial.natDegree_map_eq_of_injective Complex.ofReal_injective, hgdeg]
-  have hfleadC : (f.map Complex.ofRealHom).leadingCoeff ≠ 0 := by
-    rw [Polynomial.leadingCoeff_map_of_injective Complex.ofReal_injective]
-    exact fun hzero => hflead.ne' (Complex.ofReal_injective (by simpa using hzero))
-  have hgleadC : (g.map Complex.ofRealHom).leadingCoeff ≠ 0 := by
-    rw [Polynomial.leadingCoeff_map_of_injective Complex.ofReal_injective]
-    exact fun hzero => hglead.ne' (Complex.ofReal_injective (by simpa using hzero))
+  have hfdegC : (f.map Complex.ofRealHom).natDegree = n :=
+    (natDegree_map_eq_of_injective Complex.ofRealHom.injective f).trans hfdeg
+  have hgdegC : (g.map Complex.ofRealHom).natDegree = n :=
+    (natDegree_map_eq_of_injective Complex.ofRealHom.injective g).trans hgdeg
   have hfstable : MvUpperHalfPlaneStable (xyLift (f.map Complex.ofRealHom)) := by
     simpa [MvRealStable] using hfroots.mvRealStable_xyLift hfne
   have hgstable : MvUpperHalfPlaneStable (xyLift (g.map Complex.ofRealHom)) := by
     simpa [MvRealStable] using hgroots.mvRealStable_xyLift hgne
-  have hFstable := mvUpperHalfPlaneStable_reciprocalRectangularPolarization
-    (m := m) hgdegC hgleadC hgstable
-  have hGstable := mvUpperHalfPlaneStable_rectangularPolarization
-    (m := m) hfdegC hfleadC hfstable
-  have hFma := isMultiaffine_reciprocalRectangularPolarization
-    m n (g.map Complex.ofRealHom)
-  have hGma := isMultiaffine_rectangularPolarization m n (f.map Complex.ofRealHom)
-  rcases hFstable.liebSokal_multiaffine hGstable hFma hGma with hzero | hstable
-  · have hconvne : rectangularAdditiveConvolution m n f g ≠ 0 := by
-      intro hzeroConv
-      have htop := congrArg (fun p : ℝ[X] => p.coeff n) hzeroConv
-      have hfn : f.coeff n = f.leadingCoeff := by
-        rw [← hfdeg]
-        exact Polynomial.coeff_natDegree
-      have hgn : g.coeff n = g.leadingCoeff := by
-        rw [← hgdeg]
-        exact Polynomial.coeff_natDegree
-      rw [coeff_rectangularAdditiveConvolution_top m n f g, hfn, hgn,
-        Polynomial.coeff_zero] at htop
-      exact mul_ne_zero hflead.ne' hglead.ne' htop
-    have hmapne :
-        (rectangularAdditiveConvolution m n f g).map Complex.ofRealHom ≠ 0 :=
-      Polynomial.map_ne_zero hconvne
-    have hxyne := xyLift_ne_zero hmapne
+  rcases (mvUpperHalfPlaneStable_reciprocalRectangularPolarization (m := m) hgdegC
+      (leadingCoeff_ne_zero.mpr (map_ne_zero hgne)) hgstable).liebSokal_multiaffine
+    (mvUpperHalfPlaneStable_rectangularPolarization (m := m) hfdegC
+      (leadingCoeff_ne_zero.mpr (map_ne_zero hfne)) hfstable)
+    (isMultiaffine_reciprocalRectangularPolarization m n (g.map Complex.ofRealHom))
+    (isMultiaffine_rectangularPolarization m n (f.map Complex.ofRealHom))
+    with hzero | hstable
+  · have hfn : f.coeff n ≠ 0 := by rw [← hfdeg]; exact hflead.ne'
+    have hgn : g.coeff n ≠ 0 := by rw [← hgdeg]; exact hglead.ne'
+    have hconvne : rectangularAdditiveConvolution m n f g ≠ 0 := fun h0 =>
+      mul_ne_zero hfn hgn ((coeff_rectangularAdditiveConvolution_top m n f g).symm.trans
+        (by rw [h0, coeff_zero]))
     have hrename := congrArg (MvPolynomial.rename rectangularDiagonal) hzero
     rw [map_zero, rectangularDifferential_diagonal_identity] at hrename
-    exact ((mul_ne_zero (pow_ne_zero m (by simp)) hxyne) hrename).elim
+    exact ((mul_ne_zero (pow_ne_zero m (by simp)) (xyLift_ne_zero (map_ne_zero hconvne)))
+      hrename).elim
   · have hdiag := hstable.rename (f := rectangularDiagonal)
     rw [rectangularDifferential_diagonal_identity] at hdiag
     change MvUpperHalfPlaneStable

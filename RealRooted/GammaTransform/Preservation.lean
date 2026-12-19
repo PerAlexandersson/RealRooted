@@ -63,57 +63,37 @@ theorem isRealRooted_gammaTransform_of_isRealRooted_of_hasNonnegCoeffs
     {d : ℕ} {γ : ℝ[X]} (hγdeg : γ.natDegree ≤ d / 2)
     (hγ_ne : γ ≠ 0) (hγ_splits : γ.Splits) (hγnn : HasNonnegCoeffs γ) :
     ((gammaTransform d γ) ≠ 0 ∧ (gammaTransform d γ).Splits) := by
-  let P : ℕ → Prop := fun n =>
-    ∀ d : ℕ, ∀ γ : ℝ[X],
-      γ.natDegree = n →
-      γ.natDegree ≤ d / 2 →
-      (γ ≠ 0 ∧ γ.Splits) →
-      HasNonnegCoeffs γ →
-      ((gammaTransform d γ) ≠ 0 ∧ (gammaTransform d γ).Splits)
-  have hP : ∀ n : ℕ, P n := by
-    intro n
-    refine Nat.strong_induction_on n ?_
-    intro n ih d γ hγdeg_eq hbound hrr hnn
+  obtain ⟨n, hn⟩ : ∃ n, γ.natDegree = n := ⟨_, rfl⟩
+  induction n using Nat.strong_induction_on generalizing d γ with
+  | _ n ih =>
     by_cases hn0 : n = 0
-    · have hγC : γ = C (γ.coeff 0) := by
-        simpa [hn0] using
-          (Polynomial.eq_C_of_natDegree_le_zero (show γ.natDegree ≤ 0 by lia))
-      rw [hγC]
+    · have hγC := eq_C_of_natDegree_eq_zero (hn.trans hn0)
       have hcoeff_ne : γ.coeff 0 ≠ 0 := by grind
-      have hgt :
-          gammaTransform d (C (γ.coeff 0)) = C (γ.coeff 0) * (X + 1) ^ d := by
-        simpa [gammaBasisTerm_zero] using
-          (gammaTransform_monomial d 0 (γ.coeff 0))
+      rw [hγC]
+      have hgt : gammaTransform d (C (γ.coeff 0)) = C (γ.coeff 0) * (X + 1) ^ d := by
+        simpa [gammaBasisTerm_zero] using gammaTransform_monomial d 0 (γ.coeff 0)
       rw [hgt]
       exact isRealRooted_C_mul
         (isRealRooted_X_add_one_pow d).1 (isRealRooted_X_add_one_pow d).2 hcoeff_ne
-    · have hroots_pos : 0 < γ.roots.card := by
-        rw [Polynomial.splits_iff_card_roots.mp hrr.2, hγdeg_eq]
-        lia
-      obtain ⟨r, hr_mem⟩ := Multiset.card_pos_iff_exists_mem.mp hroots_pos
-      have hr_root : γ.IsRoot r := (mem_roots hrr.1).mp hr_mem
-      obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr hr_root
-      have hq' : γ = (X - C r) * q := by lia
-      have hq_dvd : q ∣ γ := ⟨X - C r, by grind⟩
-      have hq_ne : q ≠ 0 := by simp_all
-      have hr_nonpos : r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hnn r hr_mem
-      have hq_rr : (q ≠ 0 ∧ q.Splits) := isRealRooted_of_dvd hrr.1 hrr.2 hq_ne hq_dvd
-      have hγ_pos : HasPosLeadingCoeff γ := hnn.pos_leadingCoeff hrr.1
+    · obtain ⟨r, hr_mem⟩ := Multiset.card_pos_iff_exists_mem.mp (show 0 < γ.roots.card by
+        rw [Polynomial.splits_iff_card_roots.mp hγ_splits, hn]; lia)
+      obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr ((mem_roots hγ_ne).mp hr_mem)
+      have hq_dvd : q ∣ γ := Dvd.intro_left _ hq.symm
+      have hq_ne : q ≠ 0 := right_ne_zero_of_mul (hq ▸ hγ_ne)
+      have hq_rr := isRealRooted_of_dvd hγ_ne hγ_splits hq_ne hq_dvd
       have hq_pos : HasPosLeadingCoeff q :=
-        hasPosLeadingCoeff_of_X_sub_C_mul (r := r) (by simp_all)
-      have hq_nn : HasNonnegCoeffs q :=
-        hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff
-          hrr.1 hnn hq_rr.1 hq_rr.2 hq_pos hq_dvd
+        hasPosLeadingCoeff_of_X_sub_C_mul (r := r) (hq ▸ hγnn.pos_leadingCoeff hγ_ne)
       have hqdeg_lt : q.natDegree < n := by
-        rw [hq', natDegree_mul (X_sub_C_ne_zero r) hq_ne, natDegree_X_sub_C] at hγdeg_eq
+        rw [hq, natDegree_mul (X_sub_C_ne_zero r) hq_ne, natDegree_X_sub_C] at hn
         lia
-      have hqbound : q.natDegree ≤ (d - 2) / 2 := by lia
-      have hd : d = (d - 2) + 2 := by lia
-      rw [hd, hq', gammaTransform_X_sub_C_mul_two hqbound r]
-      have hgqf := isRealRooted_gammaQuadraticFactor hr_nonpos
-      have hih := ih q.natDegree hqdeg_lt (d - 2) q rfl hqbound hq_rr hq_nn
+      obtain ⟨e, rfl⟩ : ∃ e, d = e + 2 := ⟨d - 2, by lia⟩
+      have hqbound : q.natDegree ≤ e / 2 := by lia
+      rw [hq, gammaTransform_X_sub_C_mul_two hqbound r]
+      have hgqf := isRealRooted_gammaQuadraticFactor
+        (roots_nonpos_of_hasNonnegCoeffs hγnn r hr_mem)
+      have hih := ih q.natDegree hqdeg_lt hqbound hq_ne hq_rr.2
+        (hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff hγ_ne hγnn hq_rr.1 hq_rr.2 hq_pos hq_dvd) rfl
       exact isRealRooted_mul hgqf.1 hgqf.2 hih.1 hih.2
-  grind
 
 /-- The gamma transform of a polynomial with nonnegative coefficients has only
 nonpositive roots. -/

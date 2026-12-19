@@ -252,40 +252,28 @@ theorem natDegree_eq_and_leadingCoeff_pos {P U V L : ℕ → ℝ[X]} {D : ℕ �
   | zero => exact h0
   | one => exact h1
   | more n ih0 ih1 =>
-      have hd : D n + (D (n + 1) - D n) = D (n + 1) := by
-        have := (hpath n).1
-        lia
+      have hd := Nat.add_sub_of_le (hpath n).1
       have hcap : (P (n + 2)).natDegree ≤ D (n + 1) + 1 := by
-        rw [hrec n]
-        exact natDegree_step_le (hU n) (hV n) (hL n) ih0.1.le ih1.1.le hd
+        rw [hrec n]; exact natDegree_step_le (hU n) (hV n) (hL n) ih0.1.le ih1.1.le hd
       have ht : (P (n + 2)).coeff (D (n + 1) + 1) =
           topCoeff (U n) (V n) (L n) (P n) (P (n + 1)) (D n) (D (n + 1)) := by
-        rw [hrec n]
-        exact coeff_step_succ (hU n) (hV n) (hL n) ih0.1.le ih1.1.le hd
+        rw [hrec n]; exact coeff_step_succ (hU n) (hV n) (hL n) ih0.1.le ih1.1.le hd
       have hc : (P (n + 2)).coeff (D (n + 1)) =
           currentCoeff (U n) (V n) (L n) (P n) (P (n + 1)) (D n) (D (n + 1)) := by
         rw [hrec n]
-        by_cases hm : D (n + 1) = 0
-        · simp only [currentCoeff, hm, ↓reduceIte]
-          exact coeff_step_zero _ _ _ _ _
-        · simp only [currentCoeff, hm, ↓reduceIte]
-          exact coeff_step hm (hU n) (hV n) (hL n) ih0.1.le ih1.1.le hd
+        by_cases hm : D (n + 1) = 0 <;> simp only [currentCoeff, hm, ↓reduceIte]
+        · exact coeff_step_zero _ _ _ _ _
+        · exact coeff_step hm (hU n) (hV n) (hL n) ih0.1.le ih1.1.le hd
       have he := hend n ih0.1 ih0.2 ih1.1 ih1.2
       by_cases hrise : D (n + 2) = D (n + 1) + 1
       · simp only [hrise, ↓reduceIte] at he
-        have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hcap (ht.symm ▸ he.ne')
+        have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hcap (ht ▸ he.ne')
         exact ⟨hdeg.trans hrise.symm, by simpa [leadingCoeff, hdeg, ht] using he⟩
       · simp only [hrise, ↓reduceIte] at he
-        have hplateau : D (n + 2) = D (n + 1) := by
-          have := hpath (n + 1)
-          lia
-        have hout := (Polynomial.natDegree_endpoints_leadingCoeff_pos_iff hcap).mpr
-          (Or.inr ⟨ht.trans he.1, hc.symm ▸ he.2⟩)
-        rcases hout with ⟨hdeg, hpos⟩ | ⟨hdeg, hpos⟩
-        · have hz := ht.trans he.1
-          have : 0 < (P (n + 2)).coeff (D (n + 1) + 1) := by simpa [leadingCoeff, hdeg] using hpos
-          simp [hz] at this
-        · exact ⟨hdeg.trans hplateau.symm, hpos⟩
+        rcases (natDegree_endpoints_leadingCoeff_pos_iff hcap).mpr
+          (Or.inr ⟨ht.trans he.1, hc ▸ he.2⟩) with ⟨hdeg, hpos⟩ | ⟨hdeg, hpos⟩
+        · simp [leadingCoeff, hdeg, ht, he.1] at hpos
+        · exact ⟨hdeg.trans (by have := hpath (n + 1); lia), hpos⟩
 
 /-- A sequence's constant-term recurrence is separate from its degree path. -/
 theorem coeff_sequence_zero {P U V L : ℕ → ℝ[X]}

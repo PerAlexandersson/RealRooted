@@ -113,27 +113,18 @@ theorem splits_of_schurParametrization {p : ℝ[X]} {n : ℕ}
         z < x (((n : ℝ) + 1) * Real.pi / (n + 2)) := by
   let θ (i : Fin (n + 1)) : ℝ := (i.val + 1 : ℕ) * Real.pi / (n + 2)
   have hθ (i : Fin (n + 1)) : θ i ∈ Set.Ioo 0 Real.pi := by
-    have hd : 0 < (n : ℝ) + 2 := by positivity
-    constructor
-    · dsimp [θ]
-      positivity
-    · dsimp [θ]
-      rw [div_lt_iff₀ hd]
-      have hi : ((i.val + 1 : ℕ) : ℝ) < (n : ℝ) + 2 := by
-        exact_mod_cast (show i.val + 1 < n + 2 by lia)
-      simpa only [mul_comm Real.pi] using mul_lt_mul_of_pos_right hi Real.pi_pos
-  have hθmono : StrictMono θ := by
-    intro i j hij
+    have hi : ((i.val + 1 : ℕ) : ℝ) < n + 2 := by exact_mod_cast Nat.add_lt_add_right i.2 1
+    refine ⟨by dsimp [θ]; positivity, ?_⟩
     dsimp [θ]
-    apply div_lt_div_of_pos_right _ (by positivity : 0 < (n : ℝ) + 2)
-    apply mul_lt_mul_of_pos_right _ Real.pi_pos
-    exact_mod_cast (show i.val + 1 < j.val + 1 by exact Nat.add_lt_add_right hij 1)
+    rw [div_lt_iff₀ (by positivity)]
+    nlinarith [Real.pi_pos]
+  have hθmono : StrictMono θ := fun i j hij => by
+    dsimp [θ]
+    gcongr
+    exact_mod_cast hij
   have hcprod (u v : ℝ) (hu : u ∈ Set.Ioo 0 Real.pi) (hv : v ∈ Set.Ioo 0 Real.pi) :
       0 < c u * c v := by
-    have hnz (t : ℝ) (ht : t ∈ Set.Ioo 0 Real.pi) : c t ≠ 0 := by
-      intro h
-      have := hc t ht
-      norm_num [h] at this
+    have hnz : ∀ t ∈ Set.Ioo 0 Real.pi, c t ≠ 0 := fun t ht h => (hc t ht).not_ge (by simp [h])
     have he := isPreconnected_Ioo.sign_eq_of_continuousOn hccont hnz hu hv
     rw [← sign_eq_one_iff, sign_mul, ← he, ← pow_two, ← sign_pow]
     exact sign_pos (sq_pos_of_ne_zero (hnz u hu))
@@ -143,11 +134,8 @@ theorem splits_of_schurParametrization {p : ℝ[X]} {n : ℕ}
     (fun i => ha _ (hθ i)) (fun i => hc _ (hθ i))
     (fun i => hcprod _ _ (hθ i.castSucc) (hθ i.succ))
     (fun i => by
-      have hpowers := mul_pos (pow_pos (hr _ (hθ i.castSucc)) (2 * n))
-        (pow_pos (hr _ (hθ i.succ)) (2 * n))
-      have ht := mul_pos (mul_self_pos.mpr hκ) hpowers
-      convert ht using 1
-      ring)
+      nlinarith [mul_self_pos.mpr hκ, mul_pos (pow_pos (hr _ (hθ i.castSucc)) (2 * n))
+        (pow_pos (hr _ (hθ i.succ)) (2 * n))])
     (fun i => heval _ (hθ i))
   simpa [θ] using h
 
