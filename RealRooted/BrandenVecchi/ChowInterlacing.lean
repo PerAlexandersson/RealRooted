@@ -161,55 +161,40 @@ private theorem filter_chow_chain_isInterlacingSeqNonneg
     (hg_zero : g = 0 → q = 0 ∧ gr = 0)
     (hXS_zero : S = 0 → XS = 0) :
     IsInterlacingSeqNonneg ([S, f, g, q, q, gr, fr, XS].filter (· ≠ 0)) := by
-  by_cases hf : f ≠ 0
-  · have hfr := hfr_ne hf
-    by_cases hg : g ≠ 0
-    · have hgr := hgr_ne hg
-      have hq := hq_ne hg
-      have hfg := hfg0.toStrictInterl_of_ne hf hg
-      have hgq := hgq0.toStrictInterl_of_ne hg hq
-      have hqq := StrictInterl.refl hq hgq.2.1.2
-      have hqgr := hqgr0.toStrictInterl_of_ne hq hgr
-      have hgrfr := hgrfr0.toStrictInterl_of_ne hgr hfr
-      by_cases hS : S ≠ 0
+  rcases eq_or_ne g 0 with rfl | hg
+  · obtain ⟨rfl, rfl⟩ := hg_zero rfl
+    rcases eq_or_ne f 0 with rfl | hf
+    · obtain ⟨rfl, rfl, rfl⟩ := hf_zero rfl
+      simp [IsInterlacingSeqNonneg, IsInterlacingSeq]
+    · have hfr := hfr_ne hf
+      rcases eq_or_ne S 0 with rfl | hS
+      · obtain rfl := hXS_zero rfl
+        simpa [hf, hfr] using
+          isInterlacingSeqNonneg_pair hfnn hfrnn (hffr0.toStrictInterl_of_ne hf hfr)
       · have hXS := hXS_ne hS
-        have hfull := isInterlacingSeqNonneg_eight hSnn hfnn hgnn hqnn hqnn
-          hgrnn hfrnn hXSnn (hSf0.toStrictInterl_of_ne hS hf) hfg hgq hqq hqgr
-          hgrfr (hfrXS0.toStrictInterl_of_ne hfr hXS)
-          (hSXS0.toStrictInterl_of_ne hS hXS)
-        simpa [hf, hg, hq, hfr, hgr, hS, hXS] using hfull
-      · have hS0 : S = 0 := not_ne_iff.mp hS
-        have hXS0 := hXS_zero hS0
-        have hmiddle := isInterlacingSeqNonneg_six hfnn hgnn hqnn hqnn hgrnn
-          hfrnn hfg hgq hqq hqgr hgrfr (hffr0.toStrictInterl_of_ne hf hfr)
-        simpa [hf, hg, hq, hfr, hgr, hS0, hXS0] using hmiddle
-    · have hg0 : g = 0 := not_ne_iff.mp hg
-      obtain ⟨hq0, hgr0⟩ := hg_zero hg0
-      by_cases hS : S ≠ 0
-      · have hXS := hXS_ne hS
-        have hends := isInterlacingSeqNonneg_four hSnn hfnn hfrnn hXSnn
+        simpa [hf, hfr, hS, hXS] using isInterlacingSeqNonneg_four hSnn hfnn hfrnn hXSnn
           (hSf0.toStrictInterl_of_ne hS hf) (hffr0.toStrictInterl_of_ne hf hfr)
           (hfrXS0.toStrictInterl_of_ne hfr hXS) (hSXS0.toStrictInterl_of_ne hS hXS)
-        simpa [hf, hfr, hg0, hq0, hgr0, hS, hXS] using hends
-      · have hS0 : S = 0 := not_ne_iff.mp hS
-        have hXS0 := hXS_zero hS0
-        have hends := isInterlacingSeqNonneg_pair hfnn hfrnn
-          (hffr0.toStrictInterl_of_ne hf hfr)
-        simpa [hf, hfr, hg0, hq0, hgr0, hS0, hXS0] using hends
-  · have hf0 : f = 0 := not_ne_iff.mp hf
-    obtain ⟨hS0, hfr0, hXS0⟩ := hf_zero hf0
-    by_cases hg : g ≠ 0
-    · have hgr := hgr_ne hg
-      have hq := hq_ne hg
-      have hgq := hgq0.toStrictInterl_of_ne hg hq
-      have hqgr := hqgr0.toStrictInterl_of_ne hq hgr
-      have hmiddle := isInterlacingSeqNonneg_four hgnn hqnn hqnn hgrnn hgq
-        (StrictInterl.refl hq hgq.2.1.2) hqgr (hggr0.toStrictInterl_of_ne hg hgr)
-      simpa [hf0, hS0, hfr0, hXS0, hg, hq, hgr] using hmiddle
-    · have hg0 : g = 0 := not_ne_iff.mp hg
-      obtain ⟨hq0, hgr0⟩ := hg_zero hg0
-      simp [hf0, hS0, hfr0, hXS0, hg0, hq0, hgr0, IsInterlacingSeqNonneg,
-        IsInterlacingSeq]
+  · have hq := hq_ne hg
+    have hgr := hgr_ne hg
+    have hgq := hgq0.toStrictInterl_of_ne hg hq
+    have hqq := StrictInterl.refl hq hgq.2.1.2
+    have hqgr := hqgr0.toStrictInterl_of_ne hq hgr
+    rcases eq_or_ne f 0 with rfl | hf
+    · obtain ⟨rfl, rfl, rfl⟩ := hf_zero rfl
+      simpa [hg, hq, hgr] using isInterlacingSeqNonneg_four hgnn hqnn hqnn hgrnn hgq hqq hqgr
+        (hggr0.toStrictInterl_of_ne hg hgr)
+    · have hfr := hfr_ne hf
+      have hfg := hfg0.toStrictInterl_of_ne hf hg
+      have hgrfr := hgrfr0.toStrictInterl_of_ne hgr hfr
+      rcases eq_or_ne S 0 with rfl | hS
+      · obtain rfl := hXS_zero rfl
+        simpa [hf, hg, hq, hfr, hgr] using isInterlacingSeqNonneg_six hfnn hgnn hqnn hqnn
+          hgrnn hfrnn hfg hgq hqq hqgr hgrfr (hffr0.toStrictInterl_of_ne hf hfr)
+      · have hXS := hXS_ne hS
+        simpa [hf, hg, hq, hfr, hgr, hS, hXS] using isInterlacingSeqNonneg_eight hSnn hfnn hgnn
+          hqnn hqnn hgrnn hfrnn hXSnn (hSf0.toStrictInterl_of_ne hS hf) hfg hgq hqq hqgr
+          hgrfr (hfrXS0.toStrictInterl_of_ne hfr hXS) (hSXS0.toStrictInterl_of_ne hS hXS)
 
 /-- The four original pair relations read from a two-term reflection closure. -/
 private theorem IsReflectionInterlacingSeq.extension_pair_relations

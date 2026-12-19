@@ -863,6 +863,8 @@ private theorem exists_unique_stable_morrisEigenfunction {N q : ℕ}
         Q = P := by
   let b := morrisDownsetFinBasis lambda hlambda
   let e := b.equivFun
+  let b := morrisDownsetFinBasis lambda hlambda
+  let e := b.equivFun
   let b' := b.map e
   let Tlin := e.conj (morrisDOnDownset q lambda)
   let T := LinearMap.toContinuousLinearMap Tlin
@@ -874,41 +876,26 @@ private theorem exists_unique_stable_morrisEigenfunction {N q : ℕ}
   let x := e (morrisElementaryDownset lambda hlambda)
   have hx : b'.repr x (Fin.last _) = 1 := by
     change b'.equivFun x (Fin.last _) = 1
-    simpa [b', x, e] using
-      morrisElementaryDownset_last_repr lambda hlambda
-  have hPdeg : (P : MvPolynomial (Fin q) ℝ).totalDegree ≤ N := by
-    exact totalDegree_le_of_mem_morrisDegreeSubmodule
-      (morrisDownset_le_degree lambda P.property)
-  have hPne : (P : MvPolynomial (Fin q) ℝ) ≠ 0 := by
-    intro hzero
-    have hPzero : P = 0 := Subtype.ext hzero
-    have hyzero : y = 0 := by
-      apply e.symm.injective
-      simpa [P] using hPzero
-    subst y
-    simp at hynorm
-  have hPstable : MvRealStable (P : MvPolynomial (Fin q) ℝ) := by
-    apply MvRealStable.of_normalizedMorrisDExp_tendsto
-      lambda hlambda hPdeg _ hPne
-    exact fun m =>
-      (tendsto_coeff_normalizedMorrisDExp_of_downset_tendsto
-        lambda hlambda y (hlim x hx) m).comp tendsto_natCast_atTop_atTop
-  refine ⟨P, ⟨?_, ?_⟩, hPstable, ?_⟩
-  · have hPeigen : morrisDOnDownset q lambda P =
-        (morrisEigenvalue q lambda : ℝ) • P := by
-      apply e.injective
-      simpa [P, T, Tlin, LinearEquiv.conj_apply,
-        LinearMap.comp_apply] using hyeigen'
+    simpa [b', x, e] using morrisElementaryDownset_last_repr lambda hlambda
+  have hPdeg : (P : MvPolynomial (Fin q) ℝ).totalDegree ≤ N :=
+    totalDegree_le_of_mem_morrisDegreeSubmodule (morrisDownset_le_degree lambda P.property)
+  have hPne : (P : MvPolynomial (Fin q) ℝ) ≠ 0 := fun hzero => by
+    have : y = 0 := e.symm.map_eq_zero_iff.1 (Subtype.ext hzero)
+    simp [this] at hynorm
+  refine ⟨P, ⟨?_, ?_⟩, MvRealStable.of_normalizedMorrisDExp_tendsto lambda hlambda hPdeg
+    (fun m => (tendsto_coeff_normalizedMorrisDExp_of_downset_tendsto
+      lambda hlambda y (hlim x hx) m).comp tendsto_natCast_atTop_atTop) hPne, fun Q hQ => ?_⟩
+  · have hPeigen : morrisDOnDownset q lambda P = (morrisEigenvalue q lambda : ℝ) • P :=
+      e.injective (by
+        simpa [P, T, Tlin, LinearEquiv.conj_apply, LinearMap.comp_apply] using hyeigen')
     exact congrArg Subtype.val hPeigen
   · have hynorm' : y (Fin.last _) = 1 := by
       change b'.equivFun y (Fin.last _) = 1 at hynorm
       simpa [b', e] using hynorm
     change e (e.symm y) (Fin.last _) = 1
     rwa [e.apply_symm_apply]
-  · intro Q hQ
-    simpa [P, e, b] using
-      eq_morrisDownset_of_eigen_topCoeff_of_tendsto
-        lambda hlambda y hlim Q hQ
+  · simpa [P, e, b] using
+      eq_morrisDownset_of_eigen_topCoeff_of_tendsto lambda hlambda y hlim Q hQ
 
 /-- Liu--Zhang Theorem 4.12, uniqueness part: under the adjacent-drop
 condition, there is a unique normalized eigenfunction of `D_q` in the

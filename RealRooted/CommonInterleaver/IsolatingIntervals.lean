@@ -154,49 +154,35 @@ theorem exists_common_isolating_intervals_of_simple_mixtures
   have hdisj : Pairwise (fun i j : Fin m => Disjoint
       (Set.Ioo (x i.castSucc) (x i.succ)) (Set.Ioo (x j.castSucc) (x j.succ))) := by
     intro i j hij
-    apply Set.disjoint_left.mpr
-    intro y hyi hyj
+    rw [Set.Ioo_disjoint_Ioo]
     rcases lt_or_gt_of_ne hij with h | h
-    · have hh := hx.monotone (show i.succ ≤ j.castSucc by change i.val + 1 ≤ j.val; lia)
-      exact (not_lt_of_ge hh) (hyj.1.trans hyi.2)
-    · have hh := hx.monotone (show j.succ ≤ i.castSucc by change j.val + 1 ≤ i.val; lia)
-      exact (not_lt_of_ge hh) (hyi.1.trans hyj.2)
-  refine ⟨fun i => x i.castSucc, fun i => x i.succ, fun i => hcneg _, hdisj, ?_⟩
-  intro w hw hp
+    · exact (min_le_left _ _).trans
+        ((hx.monotone (Fin.succ_le_castSucc_iff.2 h)).trans (le_max_right _ _))
+    · exact (min_le_right _ _).trans
+        ((hx.monotone (Fin.succ_le_castSucc_iff.2 h)).trans (le_max_left _ _))
+  refine ⟨fun i => x i.castSucc, fun i => x i.succ, fun i => hcneg _, hdisj, fun w hw hp => ?_⟩
   let p := ∑ i, C (w i) * f i
   have hdata := hall w hw hp
   have hpne : p ≠ 0 := ne_zero_of_mem_roots hdata.2.2.1
   have hsign j : 0 < (-1 : ℝ) ^ (j.val + 1) * p.eval (c j) := by
+    have hh i := grid_signed_eval (hfamily i).1 (hfamily i).2.1 ((hfamily i).2.2 j).1
+      ((hfamily i).2.2 j).2
     simp only [p, eval_finsetSum, eval_mul, eval_C, mul_sum]
-    apply sum_pos'
-    · intro i _
-      have hh := grid_signed_eval (hfamily i).1 (hfamily i).2.1 ((hfamily i).2.2 j).1
-        ((hfamily i).2.2 j).2
-      nlinarith [hw i]
-    · obtain ⟨i, hi⟩ := hp
-      refine ⟨i, mem_univ _, ?_⟩
-      have hh := grid_signed_eval (hfamily i).1 (hfamily i).2.1 ((hfamily i).2.2 j).1
-        ((hfamily i).2.2 j).2
-      nlinarith
+    refine sum_pos' (fun i _ => by nlinarith [hw i, hh i]) ?_
+    obtain ⟨i, hi⟩ := hp
+    exact ⟨i, mem_univ _, by nlinarith [hh i]⟩
   have hchanges (i : Fin m) : p.eval (x i.castSucc) * p.eval (x i.succ) < 0 := by
-    have h1 : i.castSucc.rev = i.rev.succ := Fin.ext (by simp; lia)
-    have h2 : i.succ.rev = i.rev.castSucc := Fin.ext (by simp)
     change p.eval (c i.castSucc.rev) * p.eval (c i.succ.rev) < 0
-    rw [h1, h2, mul_comm]
+    rw [Fin.rev_castSucc, Fin.rev_succ, mul_comm]
     exact signed_grid_change hsign i.rev
   obtain ⟨r, hrmono, hroot⟩ := exists_ordered_roots_of_strict_sign_changes x hx hchanges
-  have hrneg i : r i < 0 := (hroot i).2.1.trans (hcneg _)
-  have hcount : (p.roots.filter (· < 0)).card = m := by
-    rw [card_negative_roots_eq_sub_one hdata.1 hdata.2.1 hdata.2.2.1 hdata.2.2.2.2,
-      hdata.2.2.2.1]
-    lia
-  intro i
-  refine ⟨r i, ⟨⟨(hroot i).1, (hroot i).2.1⟩, (hroot i).2.2⟩, ?_⟩
+  refine fun i => ⟨r i, ⟨⟨(hroot i).1, (hroot i).2.1⟩, (hroot i).2.2⟩, ?_⟩
   rintro y ⟨hy, hpy⟩
-  obtain ⟨j, rfl⟩ := exhaust_negative_roots hpne hrmono.injective hrneg
-    (fun j => (hroot j).2.2) hcount (hy.2.trans (hcneg _)) hpy
-  by_cases he : i = j
-  · rw [he]
-  · exact False.elim (Set.disjoint_left.mp (hdisj he) hy ⟨(hroot j).1, (hroot j).2.1⟩)
+  obtain ⟨j, rfl⟩ := exhaust_negative_roots hpne hrmono.injective
+    (fun i => (hroot i).2.1.trans (hcneg _)) (fun j => (hroot j).2.2)
+    (by rw [card_negative_roots_eq_sub_one hdata.1 hdata.2.1 hdata.2.2.1 hdata.2.2.2.2,
+      hdata.2.2.2.1]; lia) (hy.2.trans (hcneg _)) hpy
+  exact if he : i = j then by rw [he]
+    else (Set.disjoint_left.mp (hdisj he) hy ⟨(hroot j).1, (hroot j).2.1⟩).elim
 
 end RealRooted

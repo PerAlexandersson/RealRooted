@@ -270,7 +270,7 @@ private lemma strictInterl_add_of_right_same_same_zero {f g h : ℝ[X]}
     hfg_roots, hh_roots, Or.inr ⟨rfl, trivial⟩⟩
 
 /-- Alternating equal-degree root lists force a sum root before their common first slot. -/
-private lemma exists_sum_root_lt_of_same_degree_alternates {f g h : ℝ[X]}
+private theorem exists_sum_root_lt_of_same_degree_alternates {f g h : ℝ[X]}
     (hfh : StrictInterl f h) (hgh : StrictInterl g h)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hno : ∀ r : ℝ, h.IsRoot r → ¬ (f + g).IsRoot r)
@@ -282,58 +282,35 @@ private lemma exists_sum_root_lt_of_same_degree_alternates {f g h : ℝ[X]}
     (hs₁f_le : s₁f ≤ r₁) (hint_f : ListInterlaces rest_f (r₁ :: rest_rs))
     (hs₁g_le : s₁g ≤ r₁) (hint_g : ListInterlaces rest_g (r₁ :: rest_rs)) :
     ∃ c, c < r₁ ∧ (f + g).IsRoot c := by
-  have hs₁f_root : f.IsRoot s₁f := (mem_roots hfh.1.1).mp (by rw [← hss_f_eq]; simp)
-  have hs₁g_root : g.IsRoot s₁g := (mem_roots hgh.1.1).mp (by rw [← hss_g_eq]; simp)
-  have hf_erase : f.roots.erase s₁f = ↑rest_f := by
-    rw [← hss_f_eq, ← Multiset.cons_coe, Multiset.erase_cons_head]
-  have hg_erase : g.roots.erase s₁g = ↑rest_g := by
-    rw [← hss_g_eq, ← Multiset.cons_coe, Multiset.erase_cons_head]
-  have hcount : (g.roots.erase s₁g).countP (r₁ ≤ ·) =
-      (f.roots.erase s₁f).countP (r₁ ≤ ·) := by
-    have hcf := Multiset.countP_eq_card.mpr (fun r hr =>
-      listInterlaces_all_ge rest_f rest_rs r₁ hint_f r (Multiset.mem_coe.mp hr))
-    have hcg := Multiset.countP_eq_card.mpr (fun r hr =>
-      listInterlaces_all_ge rest_g rest_rs r₁ hint_g r (Multiset.mem_coe.mp hr))
-    calc
-      _ = (↑rest_g : Multiset ℝ).countP (r₁ ≤ ·) := by rw [hg_erase]
-      _ = (↑rest_g : Multiset ℝ).card := hcg
-      _ = rest_g.length := by simp
-      _ = rest_f.length := hlen.symm
-      _ = (↑rest_f : Multiset ℝ).card := by simp
-      _ = (↑rest_f : Multiset ℝ).countP (r₁ ≤ ·) := hcf.symm
-      _ = _ := by rw [hf_erase]
-  have hf_dich (x : ℝ) : ∀ r ∈ f.roots.erase s₁f, r ≤ x ∨ r₁ ≤ r := by
-    rw [hf_erase]
-    exact fun r hr => Or.inr (listInterlaces_all_ge rest_f rest_rs r₁ hint_f r
-      (Multiset.mem_coe.mp hr))
-  have hg_dich (x : ℝ) : ∀ r ∈ g.roots.erase s₁g, r ≤ x ∨ r₁ ≤ r := by
-    rw [hg_erase]
-    exact fun r hr => Or.inr (listInterlaces_all_ge rest_g rest_rs r₁ hint_g r
-      (Multiset.mem_coe.mp hr))
+  have aux {p : ℝ[X]} {s : ℝ} {rest : List ℝ} (hp : StrictInterl p h)
+      (hs : (↑(s :: rest) : Multiset ℝ) = p.roots)
+      (hint : ListInterlaces rest (r₁ :: rest_rs)) :
+      p.IsRoot s ∧ (∀ x, ∀ r ∈ p.roots.erase s, r ≤ x ∨ r₁ ≤ r) ∧
+        (p.roots.erase s).countP (r₁ ≤ ·) = rest.length := by
+    have he : p.roots.erase s = ↑rest := by
+      rw [← hs, ← Multiset.cons_coe, Multiset.erase_cons_head]
+    have hge : ∀ r ∈ p.roots.erase s, r₁ ≤ r := fun r hr =>
+      listInterlaces_all_ge rest rest_rs r₁ hint r (Multiset.mem_coe.mp (he ▸ hr))
+    exact ⟨(mem_roots hp.1.1).mp (by rw [← hs]; simp), fun x r hr => .inr (hge r hr),
+      by rw [Multiset.countP_eq_card.mpr hge, he]; simp⟩
+  obtain ⟨hs₁f_root, hf_dich, hcf⟩ := aux hfh hss_f_eq hint_f
+  obtain ⟨hs₁g_root, hg_dich, hcg⟩ := aux hgh hss_g_eq hint_g
+  have hcount := hcg.trans (hlen.symm.trans hcf.symm)
+  have fin : ∀ c, c ≤ r₁ → (f + g).IsRoot c → c < r₁ := fun c hc hroot =>
+    hc.lt_of_ne fun hcr => hno r₁ ((mem_roots hfh.2.1.1).mp (by rw [← hrs_eq]; simp))
+      (by rwa [hcr] at hroot)
   rcases le_total s₁f s₁g with hfg | hgf
   · obtain ⟨c, _, hcg, hc⟩ := sum_has_root_between hfg hs₁f_root hs₁g_root
       (opposite_sign_at_interlacing_roots hfh.1.1 hfh.1.2 hgh.1.1 hgh.1.2
         hf_pos hg_pos le_rfl hs₁f_le hfg hs₁g_le hs₁f_root hs₁g_root
         (hf_dich s₁f) (hg_dich s₁f) hcount)
-    refine ⟨c, ?_, hc⟩
-    rcases lt_or_eq_of_le (hcg.trans hs₁g_le) with hlt | heq
-    · exact hlt
-    · subst c
-      exact False.elim ((hno r₁ ((mem_roots hfh.2.1.1).mp (by
-        rw [← hrs_eq]
-        simp))) hc)
+    exact ⟨c, fin c (hcg.trans hs₁g_le) hc, hc⟩
   · obtain ⟨c, _, hcf, hc⟩ := sum_has_root_between hgf hs₁g_root hs₁f_root
       (opposite_sign_at_interlacing_roots hgh.1.1 hgh.1.2 hfh.1.1 hfh.1.2
         hg_pos hf_pos le_rfl hs₁g_le hgf hs₁f_le hs₁g_root hs₁f_root
         (hg_dich s₁g) (hf_dich s₁g) hcount.symm)
-    have hc' : (f + g).IsRoot c := by rwa [add_comm] at hc
-    refine ⟨c, ?_, hc'⟩
-    rcases lt_or_eq_of_le (hcf.trans hs₁f_le) with hlt | heq
-    · exact hlt
-    · subst c
-      exact False.elim ((hno r₁ ((mem_roots hfh.2.1.1).mp (by
-        rw [← hrs_eq]
-        simp))) hc')
+    rw [add_comm] at hc
+    exact ⟨c, fin c (hcf.trans hs₁f_le) hc, hc⟩
 
 /-- Wagner's right-sum argument for three positive equal degrees. -/
 private lemma strictInterl_add_of_right_same_same_pos {f g h : ℝ[X]}

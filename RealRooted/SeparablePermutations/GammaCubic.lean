@@ -76,37 +76,25 @@ private theorem exists_series_cubic :
       constantCoeff J = 1 ∧
       ∀ m : ℕ, ((m : Q) + 1) * coeff (m + 1) J = coeff m (geom ^ 2 * phiS ^ (m + 1)) := by
   set c : Q⟦X⟧ := C sA with hc
-  obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ * phiS = 1 := by
-    have : IsUnit phiS := by
-      rw [isUnit_iff_constantCoeff, isUnit_iff_constantCoeff]
-      simp [phiS, geom, sA]
-    obtain ⟨u, hu⟩ := this
-    exact ⟨↑u⁻¹, by rw [← hu]; simp⟩
+  obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ * phiS = 1 := IsUnit.exists_left_inv (by
+    rw [isUnit_iff_constantCoeff, isUnit_iff_constantCoeff]; simp [phiS, geom, sA])
   let T : Q⟦X⟧ → Q⟦X⟧ := fun V ↦ 2 * V ^ 2 - V ^ 3 + X * (1 + 2 * c - (2 + c) * V + V ^ 2)
   obtain ⟨S, hS0, hST⟩ := exists_constantCoeff_eq_zero_apply_eq_self T
-    (by intro a ha; simp [T, ha])
-    (by
-      intro a b j ha hb hab
+    (fun a ha => by simp [T, ha])
+    (fun a b j ha hb hab => by
       have : T a - T b = (a - b) * (2 * (a + b) - (a ^ 2 + a * b + b ^ 2) +
           X * (-(2 + c) + a + b)) := by simp only [T]; ring
       rw [this, pow_succ]
-      apply mul_dvd_mul hab
-      rw [X_dvd_iff]
-      simp [ha, hb])
+      exact mul_dvd_mul hab (X_dvd_iff.2 (by simp [ha, hb])))
   have hSs : HasSubst S := HasSubst.of_constantCoeff_zero' hS0
   set σ := substAlgHom (R := Q) hSs with hσ
   have hσX : σ X = S := substAlgHom_X hSs
-  have hσc : σ c = c := by
-    rw [hσ, coe_substAlgHom, hc]
-    exact subst_C _
+  have hσc : σ c = c := by rw [hσ, coe_substAlgHom, hc]; exact subst_C _
   set J := σ geom with hJdef
-  have hJ : (1 - S) * J = 1 := by
-    have := congrArg σ one_sub_mul_geom
-    rwa [map_mul, map_sub, map_one, hσX] at this
+  have hJ : (1 - S) * J = 1 := by simpa [hσX] using congrArg σ one_sub_mul_geom
   have e1 : S * (1 - S) ^ 2 - X * ((1 - S) ^ 2 + c * (2 - S)) = 0 := by
-    have : T S = S := hST
-    simp only [T] at this
-    linear_combination -this
+    simp only [T] at hST
+    linear_combination -hST
   have hσφ : σ phiS = 1 + c * (2 - S) * J ^ 2 := by
     simp only [phiS, map_add, map_mul, map_one, map_sub, map_pow, hσX, ← hc, hσc]
     rw [show (2 : Q⟦X⟧) = 1 + 1 by norm_num, map_add, map_one]
@@ -121,20 +109,17 @@ private theorem exists_series_cubic :
     simp only [Derivation.leibniz, derivative_geom, smul_eq_mul, derivative_X, mul_one]
     linear_combination (-geom) * one_sub_mul_geom
   have hσH : subst S (X * geom) = S * J := by rw [← coe_substAlgHom hSs, ← hσ, map_mul, hσX]
+  have hJ' : J = 1 + S * J := by linear_combination hJ
   refine ⟨J, ?_, ?_, ?_⟩
   · linear_combination J ^ 3 * e1 - (J * ((1 - S) * J + 1) - (((1 - S) * J) ^ 2 +
       (1 - S) * J + 1) - X * J * ((1 - S) * J + 1) - c * X * J ^ 2) * hJ
-  · have : J = 1 + S * J := by linear_combination hJ
-    rw [this, map_add, map_mul, hS0]
+  · rw [hJ', map_add, map_mul, hS0]
     simp
   · intro m
     have := succ_mul_coeff_succ_subst ρ phiS S (X * geom) hρ hS0 hsubst m
     rw [hσH, hH] at this
-    have hJ' : J = 1 + S * J := by linear_combination hJ
-    have hcJ : coeff (m + 1) J = coeff (m + 1) (S * J) := by
-      conv_lhs => rw [hJ']
-      rw [map_add, coeff_one, ite_eq_right (by lia), zero_add]
-    rw [hcJ, this]
+    rw [show coeff (m + 1) J = coeff (m + 1) (S * J) by
+      simpa using congrArg (coeff (m + 1)) hJ', this]
 
 
 /-- The geometric series `1 / (1 - X)` over `ℝ`. -/

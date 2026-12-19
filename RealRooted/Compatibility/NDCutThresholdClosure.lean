@@ -125,63 +125,34 @@ theorem orderedCutCompatible_of_stateInterlacing
     (hstate : IsInterlacingSeq0NonnegRealRooted
       ((List.ofFn P).reverse ++ List.ofFn Q)) :
     OrderedCutCompatible P Q := by
-  have hpair := isInterlacingSeq0_iff_pairwise.mp hstate.interlacingSeq0
-  have hparts := List.pairwise_append.mp hpair
-  have hPP0 := hparts.1
-  rw [List.pairwise_reverse, List.pairwise_ofFn] at hPP0
-  have hQQ0 := hparts.2.1
-  rw [List.pairwise_ofFn] at hQQ0
-  have hP_mem : ∀ i, P i ∈ (List.ofFn P).reverse ++ List.ofFn Q := by
-    intro i
-    apply List.mem_append_left
-    rw [List.mem_reverse]
-    simp
-  have hQ_mem : ∀ i, Q i ∈ (List.ofFn P).reverse ++ List.ofFn Q := by
-    intro i
-    apply List.mem_append_right
-    simp
-  have hP_nonneg : ∀ i, HasNonnegCoeffs (P i) :=
-    fun i ↦ hstate.nonnegCoeffs (P i) (hP_mem i)
-  have hQ_nonneg : ∀ i, HasNonnegCoeffs (Q i) :=
-    fun i ↦ hstate.nonnegCoeffs (Q i) (hQ_mem i)
-  have hP_real : ∀ i, P i ≠ 0 ∧ (P i).Splits :=
-    fun i ↦ hstate.realRooted (P i) (hP_mem i) (hP_pos i).ne_zero
-  have hQ_real : ∀ i, Q i ≠ 0 ∧ (Q i).Splits :=
-    fun i ↦ hstate.realRooted (Q i) (hQ_mem i) (hQ_pos i).ne_zero
+  obtain ⟨hPP0, hQQ0, hPQ0⟩ := List.pairwise_append.mp
+    (isInterlacingSeq0_iff_pairwise.mp hstate.interlacingSeq0)
+  simp only [List.pairwise_reverse, List.pairwise_ofFn] at hPP0 hQQ0
+  have hP_nonneg : ∀ i, HasNonnegCoeffs (P i) := fun i ↦ hstate.nonnegCoeffs _ (by simp)
+  have hQ_nonneg : ∀ i, HasNonnegCoeffs (Q i) := fun i ↦ hstate.nonnegCoeffs _ (by simp)
   have hPP : ∀ ⦃i j⦄, i ≤ j → StrictInterl (P j) (P i) := by
     intro i j hij
-    rcases eq_or_lt_of_le hij with hij | hij
-    · subst j
-      exact StrictInterl.refl (hP_real i).1 (hP_real i).2
+    rcases hij.eq_or_lt with rfl | hij
+    · exact StrictInterl.refl
+        (hstate.realRooted _ (by simp) (hP_pos i).ne_zero).1
+        (hstate.realRooted _ (by simp) (hP_pos i).ne_zero).2
     · exact strictInterl_of_interl_of_pos (hP_pos j) (hP_pos i) (hPP0 hij)
   have hQQ : ∀ ⦃i j⦄, i ≤ j → StrictInterl (Q i) (Q j) := by
     intro i j hij
-    rcases eq_or_lt_of_le hij with hij | hij
-    · subst j
-      exact StrictInterl.refl (hQ_real i).1 (hQ_real i).2
+    rcases hij.eq_or_lt with rfl | hij
+    · exact StrictInterl.refl
+        (hstate.realRooted _ (by simp) (hQ_pos i).ne_zero).1
+        (hstate.realRooted _ (by simp) (hQ_pos i).ne_zero).2
     · exact strictInterl_of_interl_of_pos (hQ_pos i) (hQ_pos j) (hQQ0 hij)
-  have hPQ : ∀ i j, StrictInterl (P i) (Q j) := by
-    intro i j
-    apply strictInterl_of_interl_of_pos (hP_pos i) (hQ_pos j)
-    exact hparts.2.2 (P i) (by rw [List.mem_reverse]; simp) (Q j) (by simp)
-  exact
-    { p_pos := hP_pos
-      p_nonneg := hP_nonneg
-      q_pos := hQ_pos
-      q_nonneg := hQ_nonneg
-      pp_reverse :=
-        fun _ _ hij => Compatible.of_strictInterl (hPP hij)
-      xpp_reverse :=
-        fun i j hij => compatible_X_left_of_strictInterl_nonneg
-          (hPP hij) (hP_nonneg j) (hP_nonneg i)
-      pq := fun i j ↦ Compatible.of_strictInterl (hPQ i j)
-      xpq := fun i j ↦
-        compatible_X_left_of_strictInterl_nonneg (hPQ i j) (hP_nonneg i) (hQ_nonneg j)
-      qq_forward :=
-        fun _ _ hij => Compatible.of_strictInterl (hQQ hij)
-      xqq_forward :=
-        fun i j hij => compatible_X_left_of_strictInterl_nonneg
-          (hQQ hij) (hQ_nonneg i) (hQ_nonneg j) }
+  have hPQ (i j) : StrictInterl (P i) (Q j) :=
+    strictInterl_of_interl_of_pos (hP_pos i) (hQ_pos j)
+      (hPQ0 (P i) (by simp) (Q j) (by simp))
+  exact ⟨hP_pos, hP_nonneg, hQ_pos, hQ_nonneg, fun _ _ hij => .of_strictInterl (hPP hij),
+    fun i j hij => compatible_X_left_of_strictInterl_nonneg (hPP hij) (hP_nonneg j) (hP_nonneg i),
+    fun i j => .of_strictInterl (hPQ i j),
+    fun i j => compatible_X_left_of_strictInterl_nonneg (hPQ i j) (hP_nonneg i) (hQ_nonneg j),
+    fun _ _ hij => .of_strictInterl (hQQ hij),
+    fun i j hij => compatible_X_left_of_strictInterl_nonneg (hQQ hij) (hQ_nonneg i) (hQ_nonneg j)⟩
 
 /-- The structural state-order field and the exact threshold representation
 produce the complete ordered cut package on the successor `P/Q` outputs. -/

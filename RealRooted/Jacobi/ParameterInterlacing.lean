@@ -580,52 +580,27 @@ theorem shiftedJacobiMonic_interlaces_alpha_add_two_degree_pred (m : ℕ)
   have hrs_canonical : f.roots.sort (· ≤ ·) = rs := by
     rw [← hrs_eq, Multiset.coe_sort]
     exact List.mergeSort_eq_self (· ≤ ·) hrs_sorted
-  have hF_ne : F ≠ 0 := shiftedJacobiMonic_ne_zero m (by linarith) hβ
   have hdeg_lt : F.natDegree < f.natDegree := by
     dsimp only [F, f]
     rw [natDegree_shiftedJacobiMonic m (by linarith) hβ,
       natDegree_shiftedJacobiMonic (m + 1) hα hβ]
     lia
-  have hsign :
-      let roots := f.roots.sort (· ≤ ·)
-      ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
-        roots = pre ++ r₁ :: r₂ :: rest →
-        F.eval r₁ * F.eval r₂ < 0 := by
-    dsimp only
-    intro pre r₁ r₂ rest hEq
-    have hEq' : rs = pre ++ r₁ :: r₂ :: rest := hrs_canonical.symm.trans hEq
-    have hr₁_root : f.IsRoot r₁ := by
-      apply (Polynomial.mem_roots hf.1).mp
-      rw [← hrs_eq]
-      exact Multiset.mem_coe.mpr (by simp [hEq'])
-    have hr₂_root : f.IsRoot r₂ := by
-      apply (Polynomial.mem_roots hf.1).mp
-      rw [← hrs_eq]
-      exact Multiset.mem_coe.mpr (by simp [hEq'])
-    have hg₁_ne : g.eval r₁ ≠ 0 := by
-      intro hzero
-      exact hcommon r₁ (by simpa only [Polynomial.IsRoot.def] using hzero)
-        hr₁_root
-    have hg₂_ne : g.eval r₂ ≠ 0 := by
-      intro hzero
-      exact hcommon r₂ (by simpa only [Polynomial.IsRoot.def] using hzero)
-        hr₂_root
-    have hg_nonpos : g.eval r₁ * g.eval r₂ ≤ 0 :=
-      eval_mul_eval_nonpos_of_interlacing_consecutive hg.2 hrs_sorted
-        hss_eq hint hEq'
-    have hg_neg : g.eval r₁ * g.eval r₂ < 0 :=
-      lt_of_le_of_ne hg_nonpos (mul_ne_zero hg₁_ne hg₂_ne)
-    have hsame₁ : 0 < g.eval r₁ * F.eval r₁ :=
-      shiftedJacobiMonic_eval_mul_alpha_add_two_degree_pred_pos
-        m hα hβ hr₁_root
-    have hsame₂ : 0 < g.eval r₂ * F.eval r₂ :=
-      shiftedJacobiMonic_eval_mul_alpha_add_two_degree_pred_pos
-        m hα hβ hr₂_root
-    rcases mul_neg_iff.mp hg_neg with hg | hg <;>
-      rcases mul_pos_iff.mp hsame₁ with h₁ | h₁ <;>
-      rcases mul_pos_iff.mp hsame₂ with h₂ | h₂ <;>
-      nlinarith
-  exact interlaces_of_consecutive_signs_of_natDegree_lt
-    hf.1 hf.2 hF_ne hdeg_lt hsign
+  refine interlaces_of_consecutive_signs_of_natDegree_lt hf.1 hf.2
+    (shiftedJacobiMonic_ne_zero m (by linarith) hβ) hdeg_lt ?_
+  dsimp only
+  intro pre r₁ r₂ rest hEq
+  have hEq' : rs = pre ++ r₁ :: r₂ :: rest := hrs_canonical.symm.trans hEq
+  have hroot (r : ℝ) (hr : r ∈ rs) : f.IsRoot r :=
+    (Polynomial.mem_roots hf.1).mp (by rw [← hrs_eq]; exact Multiset.mem_coe.mpr hr)
+  have h₁ : r₁ ∈ rs := by simp [hEq']
+  have h₂ : r₂ ∈ rs := by simp [hEq']
+  have hg_neg : g.eval r₁ * g.eval r₂ < 0 :=
+    (eval_mul_eval_nonpos_of_interlacing_consecutive hg.2 hrs_sorted
+      hss_eq hint hEq').lt_of_ne (mul_ne_zero (fun h => hcommon r₁ h (hroot r₁ h₁))
+        fun h => hcommon r₂ h (hroot r₂ h₂))
+  have hpos := mul_pos
+    (shiftedJacobiMonic_eval_mul_alpha_add_two_degree_pred_pos m hα hβ (hroot r₁ h₁))
+    (shiftedJacobiMonic_eval_mul_alpha_add_two_degree_pred_pos m hα hβ (hroot r₂ h₂))
+  exact neg_of_mul_pos_right (by linarith) hg_neg.le
 
 end RealRooted

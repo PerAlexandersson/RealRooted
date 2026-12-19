@@ -164,57 +164,44 @@ theorem isLimitOfZeros_bandedSymbol_of_roots {N r : ℕ} (Q : ℂ[X])
     (hsepJ : ∀ i ∈ J, ∀ j, j ∉ J → ‖z i t₀‖ ≤ ‖z j t₀‖) :
     Complex.IsLimitOfZeros
       (fun n t => (laurentSection (bandedSymbol Q r) n).charpoly.eval t) t₀ := by
-  have hroot (t : ℂ) (ht : t ∈ ball t₀ ρ) (i : Fin N) :
-      Q.eval (z i t) = t * z i t ^ r :=
+  have hroot (t : ℂ) (ht : t ∈ ball t₀ ρ) (i : Fin N) : Q.eval (z i t) = t * z i t ^ r :=
     eval_banded_root_of_factorization Q t a (fun i => z i t) (hf t ht) i
   have hn (t : ℂ) (ht : t ∈ ball t₀ ρ) (i : Fin N) : z i t ≠ 0 :=
     banded_root_ne_zero_of_eval Q hr.ne' hQ (hroot t ht i)
+  have h0 : t₀ ∈ ball t₀ ρ := mem_ball_self hρ
   let α (i : Fin N) (t : ℂ) := -(z i t)⁻¹
-  let S := (univ : Finset (Fin N)).powersetCard r
-  let A (K : Finset (Fin N)) (t : ℂ) := widomCoefficient r (fun i => α i t) K
   let B (K : Finset (Fin N)) (t : ℂ) := -Q.coeff 0 * ∏ i ∈ K, α i t
   have hα (i : Fin N) : AnalyticOnNhd ℂ (α i) (ball t₀ ρ) :=
     fun t ht => ((hz i t ht).inv (hn t ht i)).neg
-  have hαn (t : ℂ) (ht : t ∈ ball t₀ ρ) (i : Fin N) : α i t ≠ 0 :=
-    neg_ne_zero.mpr (inv_ne_zero (hn t ht i))
-  have hαj (t : ℂ) (ht : t ∈ ball t₀ ρ) : Function.Injective (fun i => α i t) := by
-    exact fun i j he => hinj t ht (inv_injective (neg_injective he))
-  have hA (K : Finset (Fin N)) : AnalyticOnNhd ℂ (A K) (ball t₀ ρ) :=
-    fun t ht => analyticAt_widomCoefficient r α (fun i => hα i t ht) (hαj t ht) K
-  have hB (K : Finset (Fin N)) : AnalyticOnNhd ℂ (B K) (ball t₀ ρ) :=
-    fun t ht => analyticAt_const.mul (K.analyticAt_fun_prod fun i _ => hα i t ht)
-  have hdom (K : Finset (Fin N)) (hK : K.card = r)
-      (hsep : ∀ i ∈ K, ∀ j, j ∉ K → ‖z i t₀‖ ≤ ‖z j t₀‖) :
-      ∀ L ∈ S, ‖B L t₀‖ ≤ ‖B K t₀‖ := by
-    intro L hL
+  have hαn (i : Fin N) : α i t₀ ≠ 0 := neg_ne_zero.mpr (inv_ne_zero (hn t₀ h0 i))
+  have hαj (t : ℂ) (ht : t ∈ ball t₀ ρ) : Function.Injective (fun i => α i t) :=
+    fun i j he => hinj t ht (inv_injective (neg_injective he))
+  have hdom (K : Finset (Fin N)) (hK : K.card = r) (hs : ∀ i ∈ K, ∀ j ∉ K, ‖z i t₀‖ ≤ ‖z j t₀‖)
+      (L) (hL : L ∈ univ.powersetCard r) : ‖B L t₀‖ ≤ ‖B K t₀‖ := by
     simp only [B, norm_mul]
-    apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-    apply norm_prod_le_of_subset_separated (fun i => α i t₀) (subset_univ L)
-      ((mem_powersetCard.mp hL).2.trans hK.symm)
-    intro i hi j _ hj
-    simp only [α, norm_neg, norm_inv]
-    exact inv_anti₀ (norm_pos_iff.mpr (hn t₀ (mem_ball_self hρ) i)) (hsep i hi j hj)
-  have hlim := Complex.isLimitOfZeros_finset_dominant S A B isOpen_ball
-    (convex_ball t₀ ρ).isPreconnected (fun K _ => hA K) (fun K _ => hB K)
-    (fun K hK => ⟨t₀, mem_ball_self hρ, widomCoefficient_ne_zero hrN _
-      (hαj _ (mem_ball_self hρ)) (hαn _ (mem_ball_self hρ)) K
+    gcongr
+    refine norm_prod_le_of_subset_separated (fun i => α i t₀) (subset_univ L)
+      ((mem_powersetCard.mp hL).2.trans hK.symm) fun i hi j _ hj => ?_
+    simpa only [α, norm_neg, norm_inv] using
+      inv_anti₀ (norm_pos_iff.mpr (hn t₀ h0 i)) (hs i hi j hj)
+  have hlim := Complex.isLimitOfZeros_finset_dominant (univ.powersetCard r)
+    (fun K t => widomCoefficient r (fun i => α i t) K) B isOpen_ball
+    (convex_ball t₀ ρ).isPreconnected
+    (fun K _ t ht => analyticAt_widomCoefficient r α (fun i => hα i t ht) (hαj t ht) K)
+    (fun K _ t ht => analyticAt_const.mul (K.analyticAt_fun_prod fun i _ => hα i t ht))
+    (fun K hK => ⟨t₀, h0, widomCoefficient_ne_zero hrN _ (hαj _ h0) hαn K
       (mem_powersetCard.mp hK).2⟩)
-    (fun K _ => ⟨t₀, mem_ball_self hρ, mul_ne_zero (neg_ne_zero.mpr hQ)
-      (prod_ne_zero_iff.mpr fun i _ => hαn _ (mem_ball_self hρ) i)⟩)
+    (fun K _ => ⟨t₀, h0, mul_ne_zero (neg_ne_zero.mpr hQ)
+      (prod_ne_zero_iff.mpr fun i _ => hαn i)⟩)
     (hasNondegenerateDominance_banded_products Q hr.ne' hQ hprim z isOpen_ball
       (convex_ball t₀ ρ).isPreconnected hz hinj hroot)
-    (mem_ball_self hρ) (mem_powersetCard.mpr ⟨subset_univ I, hI⟩)
+    h0 (mem_powersetCard.mpr ⟨subset_univ I, hI⟩)
     (mem_powersetCard.mpr ⟨subset_univ J, hJ⟩) hIJ (hdom I hI hsepI) (hdom J hJ hsepJ)
-  apply Complex.isLimitOfZeros_of_eventually_zero_imp hρ hlim
-  exact Filter.Eventually.of_forall fun n t ht he => by
-    have hfac := eq_prod_one_add_of_factorization (Q - C t * X ^ r) a
-      (fun i => z i t) (hn t ht) (hf t ht)
-    have hfac' : Q - C t * X ^ r = C (Q.coeff 0) * ∏ i, (1 + C (α i t) * X) := by
-      simpa only [coeff_sub, coeff_C_mul, coeff_X_pow, Ne.symm hr.ne', ite_false,
-        mul_zero, sub_zero, α] using hfac
-    rw [eval_charpoly_bandedSymbol_eq_sum Q hrN t (Q.coeff 0) (fun i => α i t)
-      (hαj t ht) hfac']
-    exact he
+  refine Complex.isLimitOfZeros_of_eventually_zero_imp hρ hlim (Filter.Eventually.of_forall
+    fun n t ht he => ((eval_charpoly_bandedSymbol_eq_sum Q hrN t (Q.coeff 0) (fun i => α i t)
+      (hαj t ht) ?_) n).trans he)
+  simpa [α, coeff_X_pow, hr.ne] using eq_prod_one_add_of_factorization (Q - C t * X ^ r) a
+    (fun i => z i t) (hn t ht) (hf t ht)
 
 /-- At a simple-root tie of a primitive symbol, the analytic branches used in
 `isLimitOfZeros_bandedSymbol_of_roots` are constructed automatically. -/

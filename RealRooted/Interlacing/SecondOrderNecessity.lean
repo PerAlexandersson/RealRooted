@@ -859,44 +859,26 @@ private theorem exists_secondOrder_lower_shift_data
   have hM : 1 < M := by dsimp [M]; norm_cast
   have hkarg : 0 < delta + 4 * b * f / M := by positivity
   have hk : 0 < k := Real.sqrt_pos.2 hkarg
-  have hksq : k ^ 2 = delta + 4 * b * f / M :=
-    Real.sq_sqrt hkarg.le
-  obtain ⟨hr, hu, hh, hhu⟩ := secondOrder_lower_shift_signs
-    ha hb hd hf hdelta hdisc hM hk hksq hmhi hlower
-  change 0 < r at hr
-  change 0 < u at hu
-  change 0 < h at hh
-  change h < 2 * u at hhu
-  have hconst : M * (M - 1) * f * r = b * u ^ 2 * h := by
-    dsimp [h]
-    field_simp [hb.ne', hu.ne']
+  have hksq : k ^ 2 = delta + 4 * b * f / M := Real.sq_sqrt hkarg.le
+  obtain ⟨hr, hu, hh, hhu⟩ : 0 < r ∧ 0 < u ∧ 0 < h ∧ h < 2 * u :=
+    secondOrder_lower_shift_signs ha hb hd hf hdelta hdisc hM hk hksq hmhi hlower
   have hrel : 4 * b * f * (M - 1) = M * (d ^ 2 - k ^ 2) := by
     field_simp [ne_of_gt hM] at hksq
     linear_combination hksq + M * hdisc
-  have hhalf : 2 * b * f * (M - 1) = M * (d ^ 2 - k ^ 2) / 2 := by
-    calc
-      _ = (4 * b * f * (M - 1)) / 2 := by ring
-      _ = _ := by rw [hrel]
-  have hfrel : f * (M - 1) = M * (d ^ 2 - k ^ 2) / (4 * b) := by
-    apply (eq_div_iff (mul_ne_zero (by norm_num) hb.ne')).2
-    calc
-      f * (M - 1) * (4 * b) = 4 * b * f * (M - 1) := by ring
-      _ = _ := hrel
+  have hfrel : f * (M - 1) = M * (d ^ 2 - k ^ 2) / (4 * b) :=
+    (eq_div_iff (by positivity)).2 (by linear_combination hrel)
   have hbeq : b * h = (a - M * k) * (d - k) / (2 * k) := by
     have hfirst : b * h =
         2 * b * f * (M - 1) * (a - M * k) / (M * k * (d + k)) := by
-      dsimp [h, r, u]
-      field_simp [hb.ne', hk.ne', ne_of_gt hM]
-    rw [hfirst, hhalf]
+      dsimp [h, r, u]; field_simp [hb.ne', hk.ne', ne_of_gt hM]
+    rw [hfirst, show 2 * b * f * (M - 1) = M * (d ^ 2 - k ^ 2) / 2 by linear_combination hrel / 2]
     field_simp [hk.ne', ne_of_gt hM, (show d + k ≠ 0 by positivity)]
     ring
-  have hquad : a - b * r + d * M = b * (2 * u - h) := by
-    exact secondOrder_lower_quad_identity hb.ne' hk.ne' rfl rfl hbeq
-  have hlin : M * (T - d * r + f * (M - 1)) =
-      b * (u ^ 2 - 2 * u * h) := by
-    exact secondOrder_lower_linear_identity hb.ne' hk.ne' rfl rfl rfl hbeq hfrel
-  refine ⟨k, r, u, h, T, rfl, rfl, rfl, rfl, rfl, hr, hu, hh, hhu, ?_⟩
-  exact ⟨hquad, hlin, hconst⟩
+  refine ⟨k, r, u, h, T, rfl, rfl, rfl, rfl, rfl, hr, hu, hh, hhu,
+    secondOrder_lower_quad_identity hb.ne' hk.ne' rfl rfl hbeq,
+    secondOrder_lower_linear_identity hb.ne' hk.ne' rfl rfl rfl hbeq hfrel, ?_⟩
+  change M * (M - 1) * f * r = b * u ^ 2 * h
+  dsimp [h]; field_simp [hb.ne', hu.ne']
 
 /-- The degree-one shifted-power test gives the quadratic obstruction in the
 lower branch. -/
