@@ -219,6 +219,24 @@ theorem intervalBasisMap_maps_realRootedIn_iff
     exact ⟨mul_ne_zero (C_ne_zero.2 hlc) hprod.1.1, hprod.1.2.1.C_mul _,
       fun r hr => hprod.1.2.2 r (by rwa [roots_C_mul _ hlc] at hr)⟩
 
+/-- One affine endpoint step keeps positivity, splitting and confinement up to the threshold. -/
+private theorem affineEndpointSequence_step {P : ℕ → ℝ[X]} {a b d : ℝ}
+    (ha : 0 < a)
+    (hrec : ∀ n,
+      P (n + 1) = C (((n : ℝ) + 1)⁻¹) * MaWang.endpointStep 1 a (b - d * n) (P n)) (m : ℕ)
+    (h : HasPosLeadingCoeff (P m) ∧ (P m).Splits ∧
+      ∀ r ∈ (P m).roots, r ∈ Icc (-1 : ℝ) 0) :
+    HasPosLeadingCoeff (P (m + 1)) ∧ (P (m + 1)).Splits ∧
+      ((∀ r ∈ (P (m + 1)).roots, r ∈ Icc (-1 : ℝ) 0) ↔
+        0 ≤ b - d * m + (P m).rootMultiplicity 0 ∧
+          0 ≤ a + (P m).rootMultiplicity (-1) - (b - d * m)) := by
+  have hpack := affineEndpointStep_closed (c := b - d * m) ha h.1 h.2.1 h.2.2
+  have hcpos : 0 < ((m : ℝ) + 1)⁻¹ := by positivity
+  rw [hrec m, roots_C_mul _ hcpos.ne']
+  refine ⟨?_, hpack.2.2.1.C_mul _, hpack.2.2.2.2.1⟩
+  rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C]
+  exact mul_pos hcpos hpack.2.1
+
 /-- For the normalized affine endpoint recurrence, confinement of every row
 to `[-1, 0]` is equivalent to the two sharp endpoint inequalities at every
 step.  This includes equality and hence both closed endpoints. -/
@@ -232,53 +250,21 @@ theorem normalizedAffineEndpointSequence_roots_mem_Icc_iff
       ∀ n,
         0 ≤ b - d * n + (P n).rootMultiplicity 0 ∧
           0 ≤ a + (P n).rootMultiplicity (-1) - (b - d * n) := by
+  have step := affineEndpointSequence_step ha hrec
+  have h0 : HasPosLeadingCoeff (P 0) ∧ (P 0).Splits := by simp [hzero, HasPosLeadingCoeff]
   constructor
-  · intro hall
-    have hrows : ∀ n, HasPosLeadingCoeff (P n) ∧ (P n).Splits := by
-      intro n
+  · intro hall n
+    have hrows : ∀ n, HasPosLeadingCoeff (P n) ∧ (P n).Splits := fun n => by
       induction n with
-      | zero =>
-          rw [hzero]
-          exact ⟨by simp [HasPosLeadingCoeff], by simp⟩
-      | succ n ih =>
-          have hpack := affineEndpointStep_closed (c := b - d * n) ha
-            ih.1 ih.2 (fun r hr => hall n r hr)
-          have hcpos : 0 < ((n : ℝ) + 1)⁻¹ := by positivity
-          rw [hrec n]
-          refine ⟨?_, hpack.2.2.1.C_mul _⟩
-          rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C]
-          exact mul_pos hcpos hpack.2.1
-    intro n
-    have hpack := affineEndpointStep_closed (c := b - d * n) ha
-      (hrows n).1 (hrows n).2 (fun r hr => hall n r hr)
-    have hcne : ((n : ℝ) + 1)⁻¹ ≠ 0 := by positivity
-    apply hpack.2.2.2.2.1.mp
-    intro r hr
-    apply hall (n + 1) r
-    rwa [hrec n, roots_C_mul _ hcne]
+      | zero => exact h0
+      | succ n ih => exact (step n ⟨ih.1, ih.2, hall n⟩).imp_right (·.1)
+    exact (step n ⟨(hrows n).1, (hrows n).2, hall n⟩).2.2.mp (hall (n + 1))
   · intro hthreshold n
     have key : ∀ m, HasPosLeadingCoeff (P m) ∧ (P m).Splits ∧
-        ∀ r ∈ (P m).roots, r ∈ Icc (-1 : ℝ) 0 := by
-      intro m
+        ∀ r ∈ (P m).roots, r ∈ Icc (-1 : ℝ) 0 := fun m => by
       induction m with
-      | zero =>
-          rw [hzero]
-          refine ⟨by simp [HasPosLeadingCoeff], by simp, ?_⟩
-          intro r hr
-          simp at hr
-      | succ m ih =>
-          have hpack := affineEndpointStep_closed (c := b - d * m) ha
-            ih.1 ih.2.1 ih.2.2
-          have hstepRoots := hpack.2.2.2.2.1.mpr (hthreshold m)
-          have hcpos : 0 < ((m : ℝ) + 1)⁻¹ := by positivity
-          have hcne : ((m : ℝ) + 1)⁻¹ ≠ 0 := hcpos.ne'
-          rw [hrec m]
-          refine ⟨?_, hpack.2.2.1.C_mul _, ?_⟩
-          · rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C]
-            exact mul_pos hcpos hpack.2.1
-          · intro r hr
-            rw [roots_C_mul _ hcne] at hr
-            exact hstepRoots r hr
+      | zero => simp [hzero, HasPosLeadingCoeff]
+      | succ m ih => exact ⟨(step m ih).1, (step m ih).2.1, (step m ih).2.2.mpr (hthreshold m)⟩
     exact (key n).2.2
 
 /-- Confinement supplies positive-leading-coefficient and splitting

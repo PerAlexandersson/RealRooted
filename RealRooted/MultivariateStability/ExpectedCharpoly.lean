@@ -306,39 +306,27 @@ theorem expectedCharpoly_eq_mixedCharacteristic {m n : ℕ}
     with hl
   set e : Fin 1 ⊕ Fin m → ℝ[X] := fun i => Polynomial.C (outputWeights m i) * Polynomial.X
     with he
-  have hnodup : l.Nodup := List.nodup_ofFn.mpr Sum.inr_injective
-  have hmem : ∀ i ∈ l, ∃ j : Fin m, i = Sum.inr j := by
-    intro i hi
-    obtain ⟨j, hj⟩ := List.mem_ofFn.mp hi
-    exact ⟨j, hj.symm⟩
-  have he0 : ∀ i ∈ l, e i = 0 := by
-    intro i hi
-    obtain ⟨j, rfl⟩ := hmem i hi
+  have he0 : ∀ i ∈ l, e i = 0 := fun i hi => by
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hi
     simp [he, outputWeights]
   have hB : ∀ i ∈ l, pencilMatrices (fun i => secondMoment (v i) (p i)) i =
-      secondMoment (extV v i) (extP p i) := by
-    intro i hi
-    obtain ⟨j, rfl⟩ := hmem i hi
+      secondMoment (extV v i) (extP p i) := fun i hi => by
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hi
     rfl
   have hp1' : ∀ i, ∑ j, extP p i j = 1 := by
     rintro (i | i)
     · change ∑ _j : Unit, (1 : ℝ) = 1
       simp
     · exact hp1 i
-  have hmain := main_general (extIdx ι) (extV v) (extP p) hp1' l hnodup 0
+  have hmain := main_general (extIdx ι) (extV v) (extP p) hp1' l
+    (List.nodup_ofFn.mpr Sum.inr_injective) 0
     (pencilMatrices fun i => secondMoment (v i) (p i)) e he0 hB
-  have hpencil : pencil (fun i => secondMoment (v i) (p i)) =
-      (Qmat 0 (pencilMatrices fun i => secondMoment (v i) (p i))).det := by
-    unfold pencil
-    congr 1
-  have hcpr : ∀ P, commonPhaseRestriction (outputWeights m) P = MvPolynomial.aeval e P := by
-    intro P
+  have hcpr (P) : commonPhaseRestriction (outputWeights m) P = MvPolynomial.aeval e P := by
     simp [commonPhaseRestriction, he, MvPolynomial.aeval_def, Polynomial.algebraMap_eq]
-  have hop : operatorList m = l := by
-    rw [hl]
-    rfl
+  have hpencil : pencil (fun i => secondMoment (v i) (p i)) =
+      (Qmat 0 (pencilMatrices fun i => secondMoment (v i) (p i))).det := rfl
   unfold mixedCharacteristic mixedCharacteristicMv
-  rw [hcpr, hpencil, hop, hmain, expectedCharpoly]
+  rw [hcpr, hpencil, show operatorList m = l from rfl, hmain, expectedCharpoly]
   symm
   refine Fintype.sum_equiv (extEquiv ι) _ _ fun s => ?_
   congr 1

@@ -280,7 +280,7 @@ private lemma literalRows_step (n : ℕ) :
       nextRow n (literalRows (n + 2)) (literalRows (n + 1)) (literalRows n) := by
   rw [literalRows]
 
-private lemma literalRows_compact_recurrence (n : ℕ) :
+private theorem literalRows_compact_recurrence (n : ℕ) :
     literalRows (n + 3) =
       (1 + 2 * X) * literalRows (n + 2) + X * literalRows (n + 1) -
         X ^ 3 * literalRows n + X ^ (n + 3) := by
@@ -289,36 +289,23 @@ private lemma literalRows_compact_recurrence (n : ℕ) :
     induction n using Nat.strong_induction_on with
     | ind n ih =>
       match n with
-      | 0 =>
-        apply Polynomial.funext
-        intro x
-        simp [nextRow, compactRHS, literalRows]
-        ring
-      | 1 | 2 =>
+      | 0 | 1 | 2 =>
         apply Polynomial.funext
         intro x
         simp [nextRow, compactRHS, literalRows]
         grind
       | k + 3 =>
-        have hcc := ih (k + 2) (by lia)
-        have hc := ih (k + 1) (by lia)
-        have hp := ih k (by lia)
-        have scaled (i : ℕ)
-            (hi : nextRow i (literalRows (i + 2)) (literalRows (i + 1))
-              (literalRows i) = compactRHS i) :
-            clearedRHS i = C (7 * ((i : ℝ) + 3)) * compactRHS i := by
-          rw [clearedRHS_eq_scale_nextRow, hi]
-        have hccN := scaled (k + 2) hcc
-        have hcN := scaled (k + 1) hc
-        have hpN := scaled k hp
-        have hrr := (literalRows_step (k + 2)).trans hcc
-        have hr := (literalRows_step (k + 1)).trans hc
-        have hrp := (literalRows_step k).trans hp
+        have scaled (i : ℕ) (hi : i < k + 3) := (clearedRHS_eq_scale_nextRow i).trans
+          (congrArg (C (7 * ((i : ℝ) + 3)) * ·) (ih i hi))
+        have hccN := scaled (k + 2) (by lia)
+        have hcN := scaled (k + 1) (by lia)
+        have hpN := scaled k (by lia)
+        have hrr := (literalRows_step (k + 2)).trans (ih (k + 2) (by lia))
+        have hr := (literalRows_step (k + 1)).trans (ih (k + 1) (by lia))
+        have hrp := (literalRows_step k).trans (ih k (by lia))
         unfold compactRHS at hrr hr hrp
-        have hscale : C (7 * (((k + 3 : ℕ) : ℝ) + 3)) ≠ (0 : ℝ[X]) := by
-          rw [C_ne_zero]
-          positivity
-        apply mul_left_cancel₀ hscale
+        apply mul_left_cancel₀ (C_ne_zero.mpr (by positivity) :
+          C (7 * (((k + 3 : ℕ) : ℝ) + 3)) ≠ (0 : ℝ[X]))
         rw [← clearedRHS_eq_scale_nextRow (k + 3)]
         unfold clearedRHS compactRHS at hccN hcN hpN ⊢
         norm_num [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] at hrr hr hrp hccN hcN hpN ⊢

@@ -420,8 +420,20 @@ private lemma circleAverage_posLog_wK_and_wM_le
           gcongr
           exact hder z hz
 
+/-- Mean-log bound for `c * A * B` when `A`, `B` have exponential-square growth bounds. -/
+private theorem circleAverage_posLog_mul_le {A B : ℂ → ℂ} {c : ℂ} {C r : ℝ} (hC : 0 ≤ C)
+    (hr0 : 0 < r) (hK : Differentiable ℂ (fun z => c * A z * B z))
+    (hA : ∀ z, ‖A z‖ ≤ Real.exp (C * (1 + ‖z‖) ^ 2))
+    (hB : ∀ z, ‖B z‖ ≤ Real.exp (C * (1 + ‖z‖) ^ 2)) :
+    circleAverage (fun z => log⁺ ‖c * A z * B z‖) 0 r ≤
+      log⁺ ‖c‖ + 2 * C * (1 + r) ^ 2 :=
+  circleAverage_posLog_le hK hr0 fun z hz => by
+    subst hz
+    linarith [posLog_norm_mul_le (c * A z) (B z), posLog_norm_mul_le c (A z),
+      posLog_norm_le_of_exp_bound hC hA z, posLog_norm_le_of_exp_bound hC hB z]
+
 /-- In the degenerate Wronskian case, the linear identity directly gives the growth inequality. -/
-private lemma key_GI_of_forall_wM_eq_zero
+private theorem key_GI_of_forall_wM_eq_zero
     {g F P Q : ℂ → ℂ} (hg : Differentiable ℂ g)
     (hF : Differentiable ℂ F) (hP : Differentiable ℂ P) (hQ : Differentiable ℂ Q)
     (hP0 : P 0 = 1) (hQ0 : Q 0 = 1) {C : ℝ} (hC : 0 ≤ C)
@@ -444,41 +456,17 @@ private lemma key_GI_of_forall_wM_eq_zero
       (by positivity)
   refine ⟨C', hC', fun r ρ hr hrρ => ?_⟩
   have hr0 : 0 < r := by linarith
-  have hρ : 0 ≤ ρ := by linarith
-  have hKb : circleAverage (fun z => log⁺ ‖l * Q z * P (-z)‖) 0 r ≤
-      log⁺ ‖l‖ + 2 * C * (1 + r) ^ 2 :=
-    circleAverage_posLog_le hK hr0 fun z hz => by
-      have e1 := posLog_norm_mul_le (l * Q z) (P (-z))
-      have e2 := posLog_norm_mul_le l (Q z)
-      have p1 := posLog_norm_le_of_exp_bound hC hQb z
-      have p2 := posLog_norm_le_of_exp_bound hC hPb (-z)
-      rw [hz] at p1
-      rw [norm_neg, hz] at p2
-      linarith
-  have hMb : circleAverage (fun z => log⁺ ‖(2 - l) * P z * Q z‖) 0 r ≤
-      log⁺ ‖2 - l‖ + 2 * C * (1 + r) ^ 2 :=
-    circleAverage_posLog_le hM hr0 fun z hz => by
-      have e1 := posLog_norm_mul_le ((2 - l) * P z) (Q z)
-      have e2 := posLog_norm_mul_le (2 - l) (P z)
-      have p1 := posLog_norm_le_of_exp_bound hC hQb z
-      have p2 := posLog_norm_le_of_exp_bound hC hPb z
-      rw [hz] at p1 p2
-      linarith
-  have h := hC₀ r hr
-  have harg : 1 ≤ 2 + 2 * ρ / (ρ - r) ^ 2 *
-      (4 * posMean g ρ + C' * (1 + ρ) ^ 2) := by
-    have hpos : 0 ≤ 2 * ρ / (ρ - r) ^ 2 *
-        (4 * posMean g ρ + C' * (1 + ρ) ^ 2) := by
-      have := posMean_nonneg g ρ
-      positivity
-    linarith
-  have hlog := Real.log_nonneg harg
+  have hKb := circleAverage_posLog_mul_le hC hr0 hK hQb fun z => by simpa using hPb (-z)
+  have hMb := circleAverage_posLog_mul_le hC hr0 hM hPb hQb
   have hsq : 1 ≤ (1 + r) ^ 2 := by nlinarith
-  have a1 := mul_le_mul_of_nonneg_left hsq (posLog_nonneg (x := ‖l‖))
-  have a2 := mul_le_mul_of_nonneg_left hsq (posLog_nonneg (x := ‖2 - l‖))
-  have a3 := mul_le_mul_of_nonneg_left hsq (abs_nonneg C₀)
-  have a4 := le_abs_self C₀
-  linarith
+  refine le_trans ?_ (le_add_of_nonneg_left (mul_nonneg two_pos.le (Real.log_nonneg
+    (one_le_two.trans (le_add_of_nonneg_right (by
+      have := posMean_nonneg g ρ
+      have : 0 ≤ ρ := by linarith
+      positivity))))))
+  nlinarith [hC₀ r hr, mul_le_mul_of_nonneg_left hsq (posLog_nonneg (x := ‖l‖)),
+    mul_le_mul_of_nonneg_left hsq (posLog_nonneg (x := ‖2 - l‖)),
+    mul_le_mul_of_nonneg_left hsq (abs_nonneg C₀), le_abs_self C₀]
 
 /-- In the nondegenerate Wronskian case, derivative bounds give the growth inequality. -/
 private lemma key_GI_of_wM_ne_zero

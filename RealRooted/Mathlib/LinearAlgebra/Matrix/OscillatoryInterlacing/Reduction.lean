@@ -601,52 +601,24 @@ theorem exists_whitneyClearBelowSubdiagonal {n : ℕ}
   let B := whitneyClearFirstAux A n
   let C := B * L
   have hnlt : n < n + 1 := Nat.lt_succ_self n
-  obtain ⟨hB, hBdet, hBzero⟩ :=
-    whitneyClearFirstAux_spec A hA hdet n hnlt.le
-  obtain ⟨hL, hfactor⟩ :=
-    whitneyClearLowerAux_spec A hA hdet n hnlt.le
+  obtain ⟨hB, hBdet, hBzero⟩ := whitneyClearFirstAux_spec A hA hdet n hnlt.le
+  obtain ⟨hL, hfactor⟩ := whitneyClearLowerAux_spec A hA hdet n hnlt.le
   obtain ⟨hLcol, hLrow⟩ := whitneyClearLowerAux_first_block A n hnlt
-  have hC : C.IsTotallyNonneg := (hB.toRect.mul hL.toRect).toSquare
-  have hCdet : C.det ≠ 0 := by
-    intro hzero
-    apply hdet
-    rw [hfactor, Matrix.det_mul]
-    simp only [C, Matrix.det_mul] at hzero
-    simpa only [mul_comm] using hzero
-  have hCchar : C.charpoly = A.charpoly := by
-    calc
-      C.charpoly = (B * L).charpoly := rfl
-      _ = (L * B).charpoly := Matrix.charpoly_mul_comm B L
-      _ = A.charpoly := congrArg Matrix.charpoly hfactor.symm
-  have hLcolZero : ∀ i : Fin (n + 1), L i.succ 0 = 0 := fun i ↦ by
-    simpa [L] using hLcol i
-  have hLrowZero : ∀ j : Fin (n + 1), L 0 j.succ = 0 := fun j ↦ by
-    simpa [L] using hLrow j
-  have hAtrailing : A.submatrix Fin.succ Fin.succ =
-      L.submatrix Fin.succ Fin.succ * B.submatrix Fin.succ Fin.succ := by
-    rw [hfactor,
-      trailing_submatrix_mul_of_first_product_zero L B
-        (fun i _ ↦ by rw [hLcolZero i, zero_mul])]
-  have hCtrailing : C.submatrix Fin.succ Fin.succ =
-      B.submatrix Fin.succ Fin.succ * L.submatrix Fin.succ Fin.succ := by
-    change (B * L).submatrix Fin.succ Fin.succ = _
-    exact trailing_submatrix_mul_of_first_product_zero B L
-      (fun _ j ↦ by rw [hLrowZero j, mul_zero])
-  have htrailingChar : (C.submatrix Fin.succ Fin.succ).charpoly =
-      (A.submatrix Fin.succ Fin.succ).charpoly := by
-    rw [hAtrailing, hCtrailing, Matrix.charpoly_mul_comm]
-  refine ⟨C, hC, hCdet, hCchar, htrailingChar, ?_⟩
-  intro i hi
-  change (B * L) i 0 = 0
-  simp only [Matrix.mul_apply]
-  rw [Fin.sum_univ_succ]
-  have hi' : 1 < i.val := hi
-  have hiB : B i 0 = 0 := hBzero i (by simpa using hi')
-  have hLcol' : ∀ j : Fin (n + 1), L j.succ 0 = 0 := hLcol
-  rw [hiB, zero_mul, zero_add]
-  apply Finset.sum_eq_zero
-  intro j _
-  rw [hLcol' j, mul_zero]
+  have hLcolZero : ∀ i : Fin (n + 1), L i.succ 0 = 0 := hLcol
+  have hLrowZero : ∀ j : Fin (n + 1), L 0 j.succ = 0 := hLrow
+  refine ⟨C, (hB.toRect.mul hL.toRect).toSquare, fun hzero => hdet ?_,
+    (Matrix.charpoly_mul_comm B L).trans (congrArg Matrix.charpoly hfactor.symm), ?_,
+    fun i hi => ?_⟩
+  · rw [hfactor, Matrix.det_mul_comm]
+    exact hzero
+  · change ((B * L).submatrix Fin.succ Fin.succ).charpoly = _
+    rw [hfactor, trailing_submatrix_mul_of_first_product_zero B L
+      (fun _ j ↦ by rw [hLrowZero j, mul_zero]), trailing_submatrix_mul_of_first_product_zero L B
+      (fun i _ ↦ by rw [hLcolZero i, zero_mul]), Matrix.charpoly_mul_comm]
+  · change (B * L) i 0 = 0
+    have hiB : B i 0 = 0 := hBzero i (by simpa using show 1 < i.val from hi)
+    rw [Matrix.mul_apply, Fin.sum_univ_succ, hiB, zero_mul, zero_add]
+    exact Finset.sum_eq_zero fun j _ ↦ by rw [hLcolZero j, mul_zero]
 
 /-- The completed bottom-up sweep clears every first-column entry below the
 top pivot while preserving TN and determinant. -/
