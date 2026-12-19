@@ -166,52 +166,33 @@ private theorem strictInterl_iff_mul_X_of_roots_nonpos_of_succ {f g : ℝ[X]}
     (hf₀ : f ≠ 0) (hf : f.Splits) (hg₀ : g ≠ 0) (hg : g.Splits)
     (hdeg : f.natDegree + 1 = g.natDegree) :
     StrictInterl f g ↔ StrictInterl g (X * f) := by
+  have hXf : (X * f).Splits := by simp_all
+  have hlen {p : ℝ[X]} {l : List ℝ} (hp : p.Splits) (h : (↑l : Multiset ℝ) = p.roots) :
+      l.length = p.natDegree := hp.length_eq_natDegree_of_coe_eq_roots h
+  have hnp {p : ℝ[X]} {l : List ℝ} (hp : ∀ r ∈ p.roots, r ≤ 0)
+      (h : (↑l : Multiset ℝ) = p.roots) : ∀ r ∈ l, r ≤ 0 :=
+    fun r hr => hp r (h ▸ Multiset.mem_coe.mpr hr)
   have hXf_deg : (X * f).natDegree = g.natDegree := by simp_all
   constructor
-  · -- Forward: StrictInterl f g → StrictInterl g (X * f)
-    intro ⟨_, _, ss, rs, hss, hrs, hss_eq, hrs_eq, hcase⟩
-    rcases hcase with ⟨hlen, hint⟩ | ⟨hlen, _⟩
-    · have hrs_nonpos : ∀ r ∈ rs, r ≤ 0 := fun r hr =>
-        hg_nonpos r (by rw [← hrs_eq]; exact Multiset.mem_coe.mpr hr)
-      have hss0_eq : (↑(ss ++ [(0 : ℝ)]) : Multiset ℝ) = (X * f).roots :=
-        coe_append_zero_eq_roots_X_mul hf₀ hss_eq
-      have hss_nonpos : ∀ s ∈ ss, s ≤ 0 := fun s hs =>
-        hf_nonpos s (by rw [← hss_eq]; exact Multiset.mem_coe.mpr hs)
-      have hss0_sorted : (ss ++ [(0 : ℝ)]).Pairwise (· ≤ ·) := by grind
-      exact
-        ⟨⟨hg₀, hg⟩, by simp_all, rs, ss ++ [(0 : ℝ)], hrs, hss0_sorted,
-          hrs_eq, hss0_eq,
-          Or.inr ⟨by simp_all, listAlternates_append_zero ss rs hlen hint hrs_nonpos⟩⟩
-    · have : ss.length = f.natDegree := by
-        rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hf]
-      have : rs.length = g.natDegree := by
-        rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg]
-      lia
-  · -- Backward: StrictInterl g (X * f) → StrictInterl f g
-    intro ⟨_, _, ss_g, rs_xf, hss_g, hrs_xf, hss_g_eq, hrs_xf_eq, hcase⟩
-    rcases hcase with ⟨hlen, _⟩ | ⟨hlen, halt⟩
-    · have : ss_g.length = g.natDegree := by
-        rw [← Multiset.coe_card, hss_g_eq, Polynomial.splits_iff_card_roots.mp hg]
-      have : rs_xf.length = (X * f).natDegree := by
-        rw [← Multiset.coe_card, hrs_xf_eq, Polynomial.splits_iff_card_roots.mp (by simp_all)]
-      lia
+  · rintro ⟨-, -, ss, rs, hss, hrs, hss_eq, hrs_eq, ⟨hl, hint⟩ | ⟨hl, -⟩⟩
+    · have hss_nonpos := hnp hf_nonpos hss_eq
+      exact ⟨⟨hg₀, hg⟩, ⟨mul_ne_zero X_ne_zero hf₀, hXf⟩, rs, ss ++ [0], hrs, by grind,
+        hrs_eq, coe_append_zero_eq_roots_X_mul hf₀ hss_eq,
+        Or.inr ⟨by simp_all, listAlternates_append_zero ss rs hl hint (hnp hg_nonpos hrs_eq)⟩⟩
+    · have := hlen hf hss_eq; have := hlen hg hrs_eq; lia
+  · rintro ⟨-, -, ss, rs, hss, hrs, hss_eq, hrs_eq, ⟨hl, -⟩ | ⟨hl, halt⟩⟩
+    · have := hlen hg hss_eq; have := hlen hXf hrs_eq; lia
     · set ss_f := f.roots.sort (· ≤ ·)
-      have hss_f_eq : (↑ss_f : Multiset ℝ) = f.roots := Multiset.sort_eq ..
-      have hss_f_sorted : ss_f.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
-      have hrs_xf_is : rs_xf = ss_f ++ [(0 : ℝ)] := by
-        have hsorted_concat : (ss_f ++ [(0 : ℝ)]).Pairwise (· ≤ ·) := by
-          rw [List.pairwise_append]
-          exact ⟨hss_f_sorted, List.pairwise_singleton _ _, fun a ha _ hb => by
-            simp only [List.mem_singleton] at hb; rw [hb]
-            exact hf_nonpos a (by rw [← hss_f_eq]; exact Multiset.mem_coe.mpr ha)⟩
-        exact List.Perm.eq_of_pairwise' hrs_xf hsorted_concat <| Multiset.coe_eq_coe.mp <|
-          hrs_xf_eq.trans (coe_append_zero_eq_roots_X_mul hf₀ hss_f_eq).symm
-      rw [hrs_xf_is] at halt
-      have hlen' : ss_f.length + 1 = ss_g.length := by simp_all
-      exact
-        ⟨⟨hf₀, hf⟩, ⟨hg₀, hg⟩, ss_f, ss_g, hss_f_sorted, hss_g, hss_f_eq,
-          hss_g_eq,
-          Or.inl ⟨by lia, listInterlaces_of_listAlternates_append_zero ss_f ss_g hlen' halt⟩⟩
+      have hf_eq : (↑ss_f : Multiset ℝ) = f.roots := Multiset.sort_eq ..
+      have hf_sorted : ss_f.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
+      have hnp_f := hnp hf_nonpos hf_eq
+      have hrs_is : rs = ss_f ++ [0] :=
+        List.Perm.eq_of_pairwise' hrs (by grind) <| Multiset.coe_eq_coe.mp <|
+          hrs_eq.trans (coe_append_zero_eq_roots_X_mul hf₀ hf_eq).symm
+      rw [hrs_is] at halt
+      exact ⟨⟨hf₀, hf⟩, ⟨hg₀, hg⟩, ss_f, ss, hf_sorted, hss, hf_eq, hss_eq,
+        Or.inl ⟨by simp_all, listInterlaces_of_listAlternates_append_zero ss_f ss (by simp_all)
+          halt⟩⟩
 
 theorem strictInterl_sameDegree_to_strictInterl_mul_X_of_roots_nonpos {f g : ℝ[X]}
     (h : StrictInterl f g)

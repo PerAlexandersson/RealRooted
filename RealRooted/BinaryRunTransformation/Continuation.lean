@@ -341,37 +341,17 @@ theorem shiftedBinaryRunDeformation_pf_criticalValueMargin_Icc
       ∀ x, (Q u).derivative.IsRoot x → δ ≤ (Q u).eval x ^ 2}
   let c : ℝ → ℝ := fun u => (Set.projIcc a b hab u : ℝ)
   let P : ℝ → ℝ[X] := fun u => Q (c u)
-  have hc : Continuous c :=
-    continuous_subtype_val.comp continuous_projIcc
-  have hPdegree : ∀ u, (P u).natDegree = (n + 1) / 2 :=
-    fun u => hQdegree (c u) ((Set.projIcc a b hab u).2)
-  have hPcoeff : ∀ k : ℕ, Continuous fun u => (P u).coeff k :=
-    fun k => (contDiff_coeff_shiftedBinaryRunDeformation
-      hdegree k).continuous.comp hc
   have hclosed : IsClosed (S ∩ Set.Icc a b) := by
-    have heq : S ∩ Set.Icc a b =
-        {u | IsPFPolynomial (P u) ∧
-          ∀ x, (P u).derivative.IsRoot x → δ ≤ (P u).eval x ^ 2} ∩
-            Set.Icc a b := by
-      ext u
-      constructor <;> rintro ⟨hu, huIcc⟩ <;> refine ⟨?_, huIcc⟩ <;>
-        simpa [S, P, Q, c, Set.projIcc_of_mem hab huIcc] using hu
-    rw [heq]
-    exact (isClosed_isPFPolynomial_and_criticalValueMargin
-      P (by lia) hPdegree hPcoeff δ).inter isClosed_Icc
-  have hforward : ∀ u ∈ S ∩ Set.Ico a b, S ∈ 𝓝[>] u := by
-    intro u hu
-    have huIcc : u ∈ Set.Icc a b := ⟨hu.2.1, hu.2.2.le⟩
-    change ∀ᶠ v in 𝓝[>] u,
-      IsPFPolynomial (shiftedBinaryRunDeformation n p v) ∧
-        ∀ x, (shiftedBinaryRunDeformation n p v).derivative.IsRoot x →
-          δ ≤ (shiftedBinaryRunDeformation n p v).eval x ^ 2
-    exact shiftedBinaryRunDeformation_pf_criticalValueMargin_eventually_right
-      hn hp hp0 hdegree (ha.trans_le hu.2.1) hδ
-      (hQdegree u huIcc) hu.1.1 hu.1.2
-  intro u hu
-  exact hclosed.Icc_subset_of_forall_mem_nhdsWithin
-    ⟨haPF, haMargin⟩ hforward hu
+    convert (isClosed_isPFPolynomial_and_criticalValueMargin P (by lia)
+      (fun u => hQdegree (c u) (Set.projIcc a b hab u).2)
+      (fun k => (contDiff_coeff_shiftedBinaryRunDeformation hdegree k).continuous.comp
+        (continuous_subtype_val.comp continuous_projIcc)) δ).inter isClosed_Icc using 1
+    exact Set.ext fun u => and_congr_left fun huIcc => by
+      simp [S, P, Q, c, Set.projIcc_of_mem hab huIcc]
+  refine fun u hu => hclosed.Icc_subset_of_forall_mem_nhdsWithin ⟨haPF, haMargin⟩
+    (fun u hu => ?_) hu
+  exact shiftedBinaryRunDeformation_pf_criticalValueMargin_eventually_right
+    hn hp hp0 hdegree (ha.trans_le hu.2.1) hδ (hQdegree u ⟨hu.2.1, hu.2.2.le⟩) hu.1.1 hu.1.2
 
 /-- A regular PF input admits a positive starting scale carrying a uniform
 critical-value margin.  Regularity here means that the coefficient at the

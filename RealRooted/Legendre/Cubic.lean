@@ -79,45 +79,29 @@ theorem polynomial_roots (n : ℕ) {q : ℝ} {a : ℕ → ℝ}
   obtain ⟨hQdeg, hQsplit, hQnodup, hQloc⟩ :=
     transformedPolynomial_roots n (abs_le.mpr ⟨hq0, hq1⟩) ha0 ha1 ha2 ha
   obtain ⟨s, hsmono, hsroot⟩ := Polynomial.exists_strictMono_roots hQsplit hQdeg hQnodup
-  have hsbound (i : Fin n) : 0 < s i ∧ s i < 1 :=
-    hQloc (s i) ((mem_roots (by
-      intro hzero
-      have he := (transformedPolynomial_eval_endpoints n ha0).1
-      simp [hzero] at he)).mpr (hsroot i))
-  let r : Fin n → ℝ := fun i => -(s i) / (1 - s i)
+  have hQne : transformedPolynomial n a ≠ 0 := fun h => by
+    simpa [h] using (transformedPolynomial_eval_endpoints n ha0).1
+  have hsb (i : Fin n) := hQloc (s i) ((mem_roots hQne).mpr (hsroot i))
+  have hden (i : Fin n) : (-1 : ℝ) * s i + 1 ≠ 0 := ne_of_gt (by linarith [(hsb i).2])
+  let r : Fin n → ℝ := fun i => ((-1 : ℝ) * s i + 0) / ((-1) * s i + 1)
   have hrneg (i : Fin n) : r i < 0 :=
-    div_neg_of_neg_of_pos (neg_lt_zero.mpr (hsbound i).1) (sub_pos.mpr (hsbound i).2)
+    div_neg_of_neg_of_pos (by linarith [(hsb i).1]) (by linarith [(hsb i).2])
   have hrroot (i : Fin n) : (polynomial n a).IsRoot (r i) := by
     have h := hsroot i
     change (mobiusTransform n (-1) 0 (-1) 1 (polynomial n a)).eval (s i) = 0 at h
-    rw [eval_mobiusTransform n (-1) 0 (-1) 1 (natDegree_polynomial_le n a)
-      (by linarith [(hsbound i).2]),
-      show (-1 : ℝ) * s i + 1 = 1 - s i by ring,
-      show (-1 : ℝ) * s i + 0 = -s i by ring] at h
-    exact (mul_eq_zero.mp h).resolve_left
-      (pow_ne_zero _ (ne_of_gt (sub_pos.mpr (hsbound i).2)))
-  have hrinj : Function.Injective r := by
-    intro i j hij
-    have hdi : 1 - s i ≠ 0 := ne_of_gt (sub_pos.mpr (hsbound i).2)
-    have hdj : 1 - s j ≠ 0 := ne_of_gt (sub_pos.mpr (hsbound j).2)
-    have he := (div_eq_div_iff hdi hdj).mp hij
-    apply hsmono.injective
-    nlinarith only [he]
+    rw [eval_mobiusTransform n (-1) 0 (-1) 1 (natDegree_polynomial_le n a) (hden i)] at h
+    exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero _ (hden i))
+  have hrinj : Function.Injective r := fun i j hij =>
+    hsmono.injective (by nlinarith only [(div_eq_div_iff (hden i) (hden j)).mp hij])
   have hfactor := Polynomial.splits_eq_C_mul_prod hFne hFdeg r hrroot hrinj
   have hroots : (polynomial n a).roots = Finset.univ.val.map r := by
     rw [hfactor, roots_C_mul _ (leadingCoeff_ne_zero.mpr hFne), roots_prod]
     · simp
     · exact Finset.prod_ne_zero_iff.mpr (fun i _ => X_sub_C_ne_zero (r i))
-  refine ⟨hFdeg, ?_, ?_, ?_, ?_⟩
-  · rw [hfactor]
-    exact (Splits.prod fun i _ => Splits.X_sub_C (r i)).C_mul _
-  · rw [hroots]
-    exact Finset.univ.nodup.map hrinj
-  · simp only [hroots, Multiset.card_map, Finset.card_val, Finset.card_univ,
-      Fintype.card_fin]
-  · intro x hx
-    obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp (hroots ▸ (mem_roots hFne).mpr hx)
-    exact hrneg i
+  refine ⟨hFdeg, hfactor ▸ (Splits.prod fun i _ => Splits.X_sub_C (r i)).C_mul _,
+    hroots ▸ Finset.univ.nodup.map hrinj, by simp [hroots], fun x hx => ?_⟩
+  obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp (hroots ▸ (mem_roots hFne).mpr hx)
+  exact hrneg i
 
 /-- The independent bounded perturbation rows split over the reals. -/
 theorem polynomial_splits (n : ℕ) {q : ℝ} {a : ℕ → ℝ}

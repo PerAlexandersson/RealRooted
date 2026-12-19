@@ -118,6 +118,16 @@ theorem hasCommonLeftInterleaverSeq_of_pairwise_shiftedSlotIntersections
   have hmem_slot : x ∈ leftSlotSetAt j f := by grind
   simpa [leftSlotSetAt, Nat.lt_of_succ_lt_succ hjf] using hmem_slot
 
+/-- The last shifted root slot of a polynomial strictly above `h` is a lower ray. -/
+private theorem rootSlotInterval_succ_last_eq_Iic {h k : ℝ[X]} (hk : StrictInterl h k)
+    (hd : k.natDegree = h.natDegree + 1) (hj : h.natDegree + 1 < (rootSeqDesc k).length + 1) :
+    ∃ a, rootSlotInterval (rootSeqDesc k) ⟨h.natDegree + 1, hj⟩ = Set.Iic a := by
+  have hne := CommonInterleaver.rootSeqDesc_reverse_ne_nil_of_natDegree_pos hk.2.1.2 (by lia)
+  exact ⟨((rootSeqDesc k).reverse).get ⟨0, List.length_pos_iff.mpr hne⟩, by
+    simpa [hd, hk.2.1.2] using
+      CommonInterleaver.RootSlots.rootSlotInterval_last_eq_reverse_get_zero
+        (rs := rootSeqDesc k) (List.reverse_ne_nil_iff.mp hne)⟩
+
 /-- If `h` is a common left interleaver of `f` and `g`, then the shifted root
 slots of `f` and `g` meet. -/
 theorem rootSlotInterval_succ_inter_nonempty_of_commonLeftInterleaver
@@ -126,51 +136,23 @@ theorem rootSlotInterval_succ_inter_nonempty_of_commonLeftInterleaver
     (hjg : j + 1 < (rootSeqDesc g).length + 1) :
     (rootSlotInterval (rootSeqDesc f) ⟨j + 1, hjf⟩ ∩
       rootSlotInterval (rootSeqDesc g) ⟨j + 1, hjg⟩).Nonempty := by
-  let jf : Fin ((rootSeqDesc f).length + 1) := ⟨j + 1, hjf⟩
-  let jg : Fin ((rootSeqDesc g).length + 1) := ⟨j + 1, hjg⟩
-  change (rootSlotInterval (rootSeqDesc f) jf ∩
-    rootSlotInterval (rootSeqDesc g) jg).Nonempty
-  have hhf_lower := hhf.natDegree_le
-  have hhf_upper := hhf.natDegree_le_succ
-  have hhg_lower := hhg.natDegree_le
-  have hhg_upper := hhg.natDegree_le_succ
+  have hlf := rootSeqDesc_length hhf.2.1.2
+  have hlg := rootSeqDesc_length hhg.2.1.2
+  have := hhf.natDegree_le
+  have := hhf.natDegree_le_succ
+  have := hhg.natDegree_le
+  have := hhg.natDegree_le_succ
   by_cases hjh : j < h.natDegree
-  · let jh : Fin h.natDegree := ⟨j, hjh⟩
-    let x : ℝ := (rootSeqDesc h).get ⟨j, by
-      simpa [rootSeqDesc_length hhf.1.2] using hjh⟩
-    have hmem_f : x ∈ rootSlotInterval (rootSeqDesc f) jf := by
-      simpa [x, jf, jh] using
-        CommonInterleaver.RootSlots.mem_shifted_rootSlotInterval_of_strictInterl hhf jh
-    have hmem_g : x ∈ rootSlotInterval (rootSeqDesc g) jg := by
-      simpa [x, jg, jh] using
-        CommonInterleaver.RootSlots.mem_shifted_rootSlotInterval_of_strictInterl hhg jh
-    exact ⟨x, ⟨hmem_f, hmem_g⟩⟩
-  · have hjf_nat : j < f.natDegree := by
-      have hjf' : j < (rootSeqDesc f).length := Nat.lt_of_succ_lt_succ hjf
-      simpa [rootSeqDesc_length hhf.2.1.2] using hjf'
-    have hjg_nat : j < g.natDegree := by
-      have hjg' : j < (rootSeqDesc g).length := Nat.lt_of_succ_lt_succ hjg
-      simpa [rootSeqDesc_length hhg.2.1.2] using hjg'
-    have hj_eq_h : j = h.natDegree := by lia
-    have hf_eq_h : f.natDegree = h.natDegree + 1 := by lia
-    have hg_eq_h : g.natDegree = h.natDegree + 1 := by lia
-    have hf_pos : 0 < f.natDegree := by lia
-    have hg_pos : 0 < g.natDegree := by lia
-    have hrevf_ne : (rootSeqDesc f).reverse ≠ [] :=
-      CommonInterleaver.rootSeqDesc_reverse_ne_nil_of_natDegree_pos hhf.2.1.2 hf_pos
-    have hrevg_ne : (rootSeqDesc g).reverse ≠ [] :=
-      CommonInterleaver.rootSeqDesc_reverse_ne_nil_of_natDegree_pos hhg.2.1.2 hg_pos
-    let af : ℝ := ((rootSeqDesc f).reverse).get ⟨0, by grind⟩
-    let ag : ℝ := ((rootSeqDesc g).reverse).get ⟨0, by grind⟩
-    have hslot_f : rootSlotInterval (rootSeqDesc f) jf = Set.Iic af := by
-      simpa [af, jf, hj_eq_h, hf_eq_h, hhf.2.1.2] using
-        CommonInterleaver.RootSlots.rootSlotInterval_last_eq_reverse_get_zero
-          (rs := rootSeqDesc f) (List.reverse_ne_nil_iff.mp hrevf_ne)
-    have hslot_g : rootSlotInterval (rootSeqDesc g) jg = Set.Iic ag := by
-      simpa [ag, jg, hj_eq_h, hg_eq_h, hhg.2.1.2] using
-        CommonInterleaver.RootSlots.rootSlotInterval_last_eq_reverse_get_zero
-          (rs := rootSeqDesc g) (List.reverse_ne_nil_iff.mp hrevg_ne)
-    simp_all
+  · refine ⟨(rootSeqDesc h).get ⟨j, by simpa [rootSeqDesc_length hhf.1.2] using hjh⟩, ?_, ?_⟩
+    · simpa using CommonInterleaver.RootSlots.mem_shifted_rootSlotInterval_of_strictInterl
+        hhf ⟨j, hjh⟩
+    · simpa using CommonInterleaver.RootSlots.mem_shifted_rootSlotInterval_of_strictInterl
+        hhg ⟨j, hjh⟩
+  · obtain rfl : j = h.natDegree := by lia
+    obtain ⟨a, ha⟩ := rootSlotInterval_succ_last_eq_Iic hhf (by lia) hjf
+    obtain ⟨b, hb⟩ := rootSlotInterval_succ_last_eq_Iic hhg (by lia) hjg
+    rw [ha, hb]
+    exact ⟨min a b, ⟨min_le_left a b, min_le_right a b⟩⟩
 
 /-- A pairwise common-left-interleaver hypothesis gives the pairwise shifted
 root-slot intersections. -/

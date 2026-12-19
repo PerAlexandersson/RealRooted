@@ -216,54 +216,24 @@ private theorem polynomial_succ_decomposition (n : ℕ) (hn : 0 < n) :
 /-- Consecutive type-`D` quasi-Legendre rows strictly interlace. -/
 theorem polynomial_strictInterl_succ (n : ℕ) :
     StrictInterl (polynomial (n + 2)) (polynomial (n + 3)) := by
-  have hinter := legendre_strictInterl_polynomial n
-  have hg_pos := legendre_posLeadingCoeff (n + 1)
-  have hQ_pos := polynomial_posLeadingCoeff (n + 1)
-  have hdegree :
-      (legendre (n + 1)).natDegree + 1 = (polynomial (n + 2)).natDegree := by
-    rw [legendre_natDegree, polynomial_natDegree]
-  have hdeg_lo :
-      (polynomial (n + 2)).natDegree ≤ (polynomial (n + 3)).natDegree := by
-    rw [polynomial_natDegree, polynomial_natDegree]
-    lia
-  have hdeg_hi :
-      (polynomial (n + 3)).natDegree ≤ (polynomial (n + 2)).natDegree + 1 := by
-    rw [polynomial_natDegree, polynomial_natDegree]
+  have hinter := (legendre_strictInterl_polynomial n).toInterlaces (by simp)
+  have hpos := polynomial_posLeadingCoeff (n + 1)
+  have hd₃ : (polynomial (n + 3)).natDegree = n + 3 := polynomial_natDegree (n + 1)
+  have key : ∀ a b : ℝ[X],
+      polynomial (n + 3) = a * polynomial (n + 2) + b * legendre (n + 1) →
+      (∀ r, b.eval r ≤ 0) → StrictInterl (polynomial (n + 2)) (polynomial (n + 3)) := by
+    intro a b h hb
+    rw [h] at hpos hd₃ ⊢
+    exact strictInterl_of_interlaces_evalCoeff_nonpos hinter (legendre_posLeadingCoeff _) hpos
+      (by simp [hd₃]) (by simp [hd₃]) fun r _ => hb r
   rcases n.eq_zero_or_pos with rfl | hn
-  · rw [polynomial_three_from_two] at hQ_pos hdeg_lo hdeg_hi ⊢
-    apply strictInterl_of_interlaces_evalCoeff_nonpos
-      (f := polynomial 2) (g := legendre 1)
-      (a := C (7 / 4 : ℝ) * (1 + 2 * X)) (b := C (-3 / 4 : ℝ))
-      (hinter.toInterlaces hdegree) hg_pos hQ_pos hdeg_lo hdeg_hi
-    intro r _
-    simp only [eval_C]
-    norm_num
-  · rw [polynomial_succ_decomposition n hn] at hQ_pos hdeg_lo hdeg_hi ⊢
-    apply strictInterl_of_interlaces_evalCoeff_nonpos
-      (f := polynomial (n + 2)) (g := legendre (n + 1))
-      (a := C (((3 * (n : ℝ) + 7) * ((n : ℝ) + 1)) /
-          ((n : ℝ) * ((n : ℝ) + 3))) * (1 + 2 * X))
-      (b := C (-((n : ℝ) + 1) / (2 * ((n : ℝ) + 3))) -
-        C (((3 * (n : ℝ) + 7) * ((n : ℝ) + 2)) /
-          (2 * (n : ℝ) * ((n : ℝ) + 3))) * (1 + 2 * X) ^ 2)
-      (hinter.toInterlaces hdegree) hg_pos hQ_pos hdeg_lo hdeg_hi
-    intro r _
-    simp only [eval_sub, eval_C, eval_mul, eval_pow, eval_add, eval_one,
-      eval_ofNat, eval_X]
-    have hsecond :
-        0 < ((3 * (n : ℝ) + 7) * ((n : ℝ) + 2)) /
-          (2 * (n : ℝ) * ((n : ℝ) + 3)) := by positivity
-    have hnegative :
-        -((n : ℝ) + 1) / (2 * ((n : ℝ) + 3)) < 0 := by
-      have hnum : -((n : ℝ) + 1) < 0 := by
-        have hn_nonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-        linarith
-      have hden : 0 < 2 * ((n : ℝ) + 3) := by positivity
-      exact div_neg_of_neg_of_pos hnum hden
-    have hproduct :
-        0 ≤ ((3 * (n : ℝ) + 7) * ((n : ℝ) + 2)) /
-          (2 * (n : ℝ) * ((n : ℝ) + 3)) * (1 + 2 * r) ^ 2 :=
-      mul_nonneg hsecond.le (sq_nonneg _)
+  · exact key _ _ polynomial_three_from_two fun r => by norm_num
+  · refine key _ _ (polynomial_succ_decomposition n hn) fun r => ?_
+    simp only [eval_sub, eval_C, eval_mul, eval_pow, eval_add, eval_one, eval_ofNat, eval_X]
+    have h1 : 0 ≤ ((3 * (n : ℝ) + 7) * ((n : ℝ) + 2)) / (2 * (n : ℝ) * ((n : ℝ) + 3)) *
+        (1 + 2 * r) ^ 2 := by positivity
+    have h2 : -((n : ℝ) + 1) / (2 * ((n : ℝ) + 3)) ≤ 0 := by
+      rw [neg_div, neg_nonpos]; positivity
     linarith
 
 /-- Consecutive type-`D` quasi-Legendre rows interlace. -/
