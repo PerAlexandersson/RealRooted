@@ -834,42 +834,25 @@ private theorem derivative_add_lag_interl_of_leadingCoeffRatio_of_natDegree_ne_z
   have hmu : 0 ≤ mu := by
     dsimp [mu, beta]
     linarith
-  by_cases hq0 : q = 0
-  · subst q
-    have hlambda_nonneg : 0 ≤ lambda := by simpa using hlambda
-    simpa [Polynomial.smul_eq_C_mul] using
-      Interl.C_mul_left_of_nonneg hpg hlambda_nonneg
-  · have hq_pos : 0 < q := lt_of_le_of_ne hq (Ne.symm hq0)
-    have hh : Interl h g := by
-      simpa [h, beta, Polynomial.smul_eq_C_mul] using
-        derivative_sub_leadingCoeffRatio_smul_interl
-          hpg hdeg hp_pos hg_pos
-    have hhdata : h.natDegree = p.natDegree ∧
-        h.leadingCoeff = (p.natDegree : ℝ) * g.leadingCoeff := by
-      simpa [h, beta] using
-        derivative_sub_leadingCoeffRatio_degree_leadingCoeff
-          hdeg hp_pos hg_pos hpdeg
-    have hh_pos : HasPosLeadingCoeff h := by
-      rw [HasPosLeadingCoeff, hhdata.2]
-      exact mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
-    have hh_strict : StrictInterl h g :=
-      hh.toStrictInterl_of_ne hh_pos.ne_zero hg_pos.ne_zero
-    have hp_strict : StrictInterl p g :=
-      hpg.toStrictInterl_of_ne hp_pos.ne_zero hg_pos.ne_zero
-    have hsum : StrictInterl (weightedSum [(q, h), (mu, p)]) g := by
-      apply StrictInterl.weightedSum_right_of_nonneg
-      · simp [hq, hmu]
-      · simp [hh_strict, hp_strict]
-      · simp [hh_pos, hp_pos]
-      · exact ⟨(q, h), by simp, hq_pos⟩
-    have hid : weightedSum [(q, h), (mu, p)] =
-        C q * g.derivative + C lambda * p := by
-      simp only [weightedSum_cons, weightedSum_nil, add_zero]
-      dsimp [h, mu, beta]
-      simp only [map_add, map_mul]
-      ring
-    rw [hid] at hsum
-    simpa [Polynomial.smul_eq_C_mul] using hsum.toInterl
+  rcases hq.eq_or_lt with rfl | hq_pos
+  · simpa [Polynomial.smul_eq_C_mul] using
+      Interl.C_mul_left_of_nonneg hpg (by simpa using hlambda)
+  have hh : Interl h g := by
+    simpa [h, beta, Polynomial.smul_eq_C_mul] using
+      derivative_sub_leadingCoeffRatio_smul_interl hpg hdeg hp_pos hg_pos
+  have hh_pos : HasPosLeadingCoeff h := by
+    have := (derivative_sub_leadingCoeffRatio_degree_leadingCoeff hdeg hp_pos hg_pos hpdeg).2
+    simpa [HasPosLeadingCoeff, h, beta, this] using mul_pos (Nat.cast_pos.mpr hpdeg) hg_pos
+  have hsum : StrictInterl (weightedSum [(q, h), (mu, p)]) g :=
+    StrictInterl.weightedSum_right_of_nonneg _ _ (by simp [hq, hmu])
+      (by simp [hh.toStrictInterl_of_ne hh_pos.ne_zero hg_pos.ne_zero,
+        hpg.toStrictInterl_of_ne hp_pos.ne_zero hg_pos.ne_zero])
+      (by simp [hh_pos, hp_pos]) ⟨(q, h), by simp, hq_pos⟩
+  have hid : weightedSum [(q, h), (mu, p)] = C q * g.derivative + C lambda * p := by
+    simp only [weightedSum_cons, weightedSum_nil, add_zero, h, mu, beta, map_add, map_mul]
+    ring
+  rw [hid] at hsum
+  simpa [Polynomial.smul_eq_C_mul] using hsum.toInterl
 
 /-- A derivative-plus-lag combination remains below the same right
 interlacer once its lag coefficient is at least the sharp negative endpoint.

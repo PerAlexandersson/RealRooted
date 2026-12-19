@@ -63,45 +63,24 @@ theorem edgeSumMatrix_apply_stage {R : Type*} [Semiring R]
       edgeWeight diagonal subdiagonal e) = _
   by_cases hij : i = j
   · subst j
-    simp only
-    let _ : Unique (Arrow S N (s.castSucc, i) (s.succ, i)) :=
-      { default := stay s i
-        uniq := fun _ ↦ Subsingleton.elim _ _ }
-    rw [Fintype.sum_unique]
+    rw [ite_eq_left rfl, Fintype.sum_subsingleton _ (stay s i)]
     rfl
-  · simp only [hij]
-    by_cases hsub : i.val = j.val + 1
-    · simp only [hsub]
-      have hjlt : j.val < N := by
-        have hi := i.isLt
-        lia
-      let lower : Fin N := j.castLT hjlt
-      have hi : i = lower.succ := Fin.ext hsub
-      subst i
-      let _ : Unique
-          (Arrow S N (s.castSucc, lower.succ) (s.succ, j)) :=
-        { default := drop s lower
-          uniq := fun _ ↦ Subsingleton.elim _ _ }
-      rw [Fintype.sum_unique]
-      rfl
-    · simp only [hsub]
-      let _ : IsEmpty
-          (Arrow S N (s.castSucc, i) (s.succ, j)) := ⟨by
-        intro e
-        rcases e with e | e
-        · rcases e with ⟨⟨stage, level⟩, hv, hw⟩
-          apply hij
-          have hsource := congrArg Prod.snd hv
-          have htarget := congrArg Prod.snd hw
-          exact hsource.trans htarget.symm
-        · rcases e with ⟨⟨stage, level⟩, hv, hw⟩
-          apply hsub
-          have hsource := congrArg (fun x ↦ x.2.val) hv
-          have htarget := congrArg (fun x ↦ x.2.val) hw
-          change i.val = level.val + 1 at hsource
-          change j.val = level.val at htarget
-          lia⟩
-      simp
+  simp only [hij]
+  by_cases hsub : i.val = j.val + 1
+  · simp only [hsub]
+    have hjlt : j.val < N := by have := i.isLt; lia
+    have hi : i = (⟨j.val, hjlt⟩ : Fin N).succ := Fin.ext hsub
+    subst i
+    rw [Fintype.sum_subsingleton _ (show Arrow S N (s.castSucc, (⟨j.val, hjlt⟩ : Fin N).succ)
+      (s.succ, j) from drop s ⟨j.val, hjlt⟩)]
+    rfl
+  · simp only [hsub]
+    have : IsEmpty (Arrow S N (s.castSucc, i) (s.succ, j)) := ⟨by
+      rintro (⟨⟨_, _⟩, hv, hw⟩ | ⟨⟨_, _⟩, hv, hw⟩)
+      · simp_all [Prod.ext_iff]
+      · simp only [Prod.ext_iff, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc] at hv hw
+        lia⟩
+    simp
 
 /-- The transfer matrix at a natural-number stage, extended by zero outside
 the finite strip. -/
@@ -188,45 +167,33 @@ theorem edgeSumMatrix_pow_apply {R : Type*} [Semiring R]
   classical
   induction n generalizing b j with
   | zero =>
-      simp only [pow_zero, Matrix.one_apply, Nat.add_zero]
-      by_cases hab : b = a
-      · subst b
-        by_cases hij : i = j
-        · subst j
-          simp [intervalProduct]
-        · have hpair : (a, i) ≠ (a, j) := fun h ↦
-            hij (congrArg Prod.snd h)
-          rw [ite_eq_right hpair, ite_eq_left rfl, intervalProduct_zero,
-            Matrix.one_apply, ite_eq_right hij]
-      · have hval : b.val ≠ a.val := fun h ↦ hab (Fin.ext h)
-        have hpair : (a, i) ≠ (b, j) := fun h ↦
-          hab (congrArg Prod.fst h).symm
-        rw [ite_eq_right hpair, ite_eq_right hval]
+    simp only [pow_zero, Nat.add_zero, Matrix.one_apply, intervalProduct_zero, Prod.mk.injEq]
+    by_cases hab : a = b <;> by_cases hij : i = j <;> simp_all [Fin.ext_iff, eq_comm]
   | succ n ih =>
-      have hprev : a.val + n ≤ S := by lia
-      let c : Fin (S + 1) := ⟨a.val + n, by lia⟩
-      rw [pow_succ, Matrix.mul_apply]
-      simp_rw [Fintype.sum_prod_type]
-      rw [Finset.sum_eq_single c]
-      · simp_rw [ih c _ hprev, edgeSumMatrix_apply]
-        simp only [c]
-        by_cases hb : b.val = a.val + (n + 1)
-        · rw [ite_eq_left hb]
-          have hc : b.val = c.val + 1 := by simpa [c, Nat.add_assoc] using hb
-          simp only [hc, ite_eq_left]
-          rw [intervalProduct_succ, Matrix.mul_apply]
-          congr 1
-          funext k
-          have hnS : a.val + n < S := by lia
-          simp [chipMatrixNat, c, hnS]
-        · rw [ite_eq_right hb]
-          apply Finset.sum_eq_zero
-          intro k _hk
-          simp [hb, Nat.add_assoc]
-      · intro c' _hc' hne
-        have hval : c'.val ≠ a.val + n := by exact fun heq => hne (Fin.ext (by simpa [c] using heq))
-        simp [ih c' _ hprev, hval]
-      · simp
+    have hprev : a.val + n ≤ S := by lia
+    let c : Fin (S + 1) := ⟨a.val + n, by lia⟩
+    rw [pow_succ, Matrix.mul_apply]
+    simp_rw [Fintype.sum_prod_type]
+    rw [Finset.sum_eq_single c]
+    · simp_rw [ih c _ hprev, edgeSumMatrix_apply]
+      simp only [c]
+      by_cases hb : b.val = a.val + (n + 1)
+      · rw [ite_eq_left hb]
+        have hc : b.val = c.val + 1 := by simpa [c, Nat.add_assoc] using hb
+        simp only [hc, ite_eq_left]
+        rw [intervalProduct_succ, Matrix.mul_apply]
+        congr 1
+        funext k
+        have hnS : a.val + n < S := by lia
+        simp [chipMatrixNat, c, hnS]
+      · rw [ite_eq_right hb]
+        apply Finset.sum_eq_zero
+        intro k _hk
+        simp [hb, Nat.add_assoc]
+    · intro c' _hc' hne
+      have hval : c'.val ≠ a.val + n := by exact fun heq => hne (Fin.ext (by simpa [c] using heq))
+      simp [ih c' _ hprev, hval]
+    · simp
 
 /-- The finite total weight of all chip paths between two vertices. -/
 def pathWeightSum {R : Type*} [Semiring R]

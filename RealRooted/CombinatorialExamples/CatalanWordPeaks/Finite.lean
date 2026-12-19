@@ -180,162 +180,36 @@ private theorem checked150 : check 150 = true := by decide +kernel
 
 private theorem checkedRange0 (n : Fin 50) : check (n.val + 0) = true := by
   fin_cases n
-  · exact checked000
-  · exact checked001
-  · exact checked002
-  · exact checked003
-  · exact checked004
-  · exact checked005
-  · exact checked006
-  · exact checked007
-  · exact checked008
-  · exact checked009
-  · exact checked010
-  · exact checked011
-  · exact checked012
-  · exact checked013
-  · exact checked014
-  · exact checked015
-  · exact checked016
-  · exact checked017
-  · exact checked018
-  · exact checked019
-  · exact checked020
-  · exact checked021
-  · exact checked022
-  · exact checked023
-  · exact checked024
-  · exact checked025
-  · exact checked026
-  · exact checked027
-  · exact checked028
-  · exact checked029
-  · exact checked030
-  · exact checked031
-  · exact checked032
-  · exact checked033
-  · exact checked034
-  · exact checked035
-  · exact checked036
-  · exact checked037
-  · exact checked038
-  · exact checked039
-  · exact checked040
-  · exact checked041
-  · exact checked042
-  · exact checked043
-  · exact checked044
-  · exact checked045
-  · exact checked046
-  · exact checked047
-  · exact checked048
-  · exact checked049
+  exacts [checked000, checked001, checked002, checked003, checked004, checked005, checked006,
+    checked007, checked008, checked009, checked010, checked011, checked012, checked013,
+    checked014, checked015, checked016, checked017, checked018, checked019, checked020,
+    checked021, checked022, checked023, checked024, checked025, checked026, checked027,
+    checked028, checked029, checked030, checked031, checked032, checked033, checked034,
+    checked035, checked036, checked037, checked038, checked039, checked040, checked041,
+    checked042, checked043, checked044, checked045, checked046, checked047, checked048,
+    checked049]
 
 private theorem checkedRange50 (n : Fin 50) : check (n.val + 50) = true := by
   fin_cases n
-  · exact checked050
-  · exact checked051
-  · exact checked052
-  · exact checked053
-  · exact checked054
-  · exact checked055
-  · exact checked056
-  · exact checked057
-  · exact checked058
-  · exact checked059
-  · exact checked060
-  · exact checked061
-  · exact checked062
-  · exact checked063
-  · exact checked064
-  · exact checked065
-  · exact checked066
-  · exact checked067
-  · exact checked068
-  · exact checked069
-  · exact checked070
-  · exact checked071
-  · exact checked072
-  · exact checked073
-  · exact checked074
-  · exact checked075
-  · exact checked076
-  · exact checked077
-  · exact checked078
-  · exact checked079
-  · exact checked080
-  · exact checked081
-  · exact checked082
-  · exact checked083
-  · exact checked084
-  · exact checked085
-  · exact checked086
-  · exact checked087
-  · exact checked088
-  · exact checked089
-  · exact checked090
-  · exact checked091
-  · exact checked092
-  · exact checked093
-  · exact checked094
-  · exact checked095
-  · exact checked096
-  · exact checked097
-  · exact checked098
-  · exact checked099
+  exacts [checked050, checked051, checked052, checked053, checked054, checked055, checked056,
+    checked057, checked058, checked059, checked060, checked061, checked062, checked063,
+    checked064, checked065, checked066, checked067, checked068, checked069, checked070,
+    checked071, checked072, checked073, checked074, checked075, checked076, checked077,
+    checked078, checked079, checked080, checked081, checked082, checked083, checked084,
+    checked085, checked086, checked087, checked088, checked089, checked090, checked091,
+    checked092, checked093, checked094, checked095, checked096, checked097, checked098,
+    checked099]
 
 private theorem checkedRange100 (n : Fin 50) : check (n.val + 100) = true := by
   fin_cases n
-  · exact checked100
-  · exact checked101
-  · exact checked102
-  · exact checked103
-  · exact checked104
-  · exact checked105
-  · exact checked106
-  · exact checked107
-  · exact checked108
-  · exact checked109
-  · exact checked110
-  · exact checked111
-  · exact checked112
-  · exact checked113
-  · exact checked114
-  · exact checked115
-  · exact checked116
-  · exact checked117
-  · exact checked118
-  · exact checked119
-  · exact checked120
-  · exact checked121
-  · exact checked122
-  · exact checked123
-  · exact checked124
-  · exact checked125
-  · exact checked126
-  · exact checked127
-  · exact checked128
-  · exact checked129
-  · exact checked130
-  · exact checked131
-  · exact checked132
-  · exact checked133
-  · exact checked134
-  · exact checked135
-  · exact checked136
-  · exact checked137
-  · exact checked138
-  · exact checked139
-  · exact checked140
-  · exact checked141
-  · exact checked142
-  · exact checked143
-  · exact checked144
-  · exact checked145
-  · exact checked146
-  · exact checked147
-  · exact checked148
-  · exact checked149
+  exacts [checked100, checked101, checked102, checked103, checked104, checked105, checked106,
+    checked107, checked108, checked109, checked110, checked111, checked112, checked113,
+    checked114, checked115, checked116, checked117, checked118, checked119, checked120,
+    checked121, checked122, checked123, checked124, checked125, checked126, checked127,
+    checked128, checked129, checked130, checked131, checked132, checked133, checked134,
+    checked135, checked136, checked137, checked138, checked139, checked140, checked141,
+    checked142, checked143, checked144, checked145, checked146, checked147, checked148,
+    checked149]
 
 private theorem checkedRange150 (n : Fin 1) : check (n.val + 150) = true := by
   fin_cases n

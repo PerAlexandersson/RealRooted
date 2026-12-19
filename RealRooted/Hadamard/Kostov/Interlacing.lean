@@ -369,53 +369,38 @@ lemma double_root_degree (F : ℝ[X]) (hF : F ≠ 0) (h0 : F.eval 0 = 0) (h1 : F
     (t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) (hFt : F.eval t = 0)
     (hF't : (derivative F).eval t = 0) (k : ℕ) (halt : Alt F k) : k + 4 ≤ F.natDegree := by
   obtain ⟨F1, hF1⟩ : X ∣ F := X_dvd_iff.mpr (by rw [coeff_zero_eq_eval_zero, h0])
-  have hF1r : F1.IsRoot 1 := by have := h1; rw [hF1, eval_mul, eval_X, one_mul] at this; exact this
-  obtain ⟨F2, hF2⟩ := dvd_iff_isRoot.mpr hF1r
+  obtain ⟨F2, hF2⟩ := dvd_iff_isRoot.mpr (show F1.IsRoot 1 by simpa [hF1] using h1)
   have ht1' : t - 1 ≠ 0 := sub_ne_zero.mpr ht1.ne
-  have hF2r : F2.IsRoot t := by
-    have := hFt
-    rw [hF1, hF2] at this
-    simp only [eval_mul, eval_X, eval_sub, eval_C] at this
-    exact (mul_eq_zero.mp ((mul_eq_zero.mp this).resolve_left ht0.ne')).resolve_left ht1'
-  obtain ⟨F3, hF3⟩ := dvd_iff_isRoot.mpr hF2r
+  obtain ⟨F3, hF3⟩ := dvd_iff_isRoot.mpr (show F2.IsRoot t by
+    simpa [hF1, hF2, ht0.ne', ht1'] using hFt)
   have hFeq : F = (X - C t) * (X * (X - C 1) * F3) := by rw [hF1, hF2, hF3]; ring
-  have hF3r : F3.IsRoot t := by
+  obtain ⟨F4, hF4⟩ := dvd_iff_isRoot.mpr (show F3.IsRoot t by
     have := hF't
     rw [hFeq, derivative_mul] at this
     simp only [derivative_sub, derivative_X, derivative_C, sub_zero, one_mul, eval_add,
       eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul, add_zero] at this
-    exact (mul_eq_zero.mp this).resolve_left (mul_ne_zero ht0.ne' ht1')
-  obtain ⟨F4, hF4⟩ := dvd_iff_isRoot.mpr hF3r
+    exact (mul_eq_zero.mp this).resolve_left (mul_ne_zero ht0.ne' ht1'))
   have hFeq' : F = (X * (X - C 1) * (X - C t) ^ 2) * F4 := by rw [hFeq, hF4]; ring
-  have hF4ne : F4 ≠ 0 := by rintro rfl; rw [mul_zero] at hFeq'; exact hF hFeq'
-  have hmon : (X * (X - C 1) * (X - C t) ^ 2 : ℝ[X]).Monic :=
-    (monic_X.mul (monic_X_sub_C 1)).mul ((monic_X_sub_C t).pow 2)
-  have hdeg4 : (X * (X - C 1) * (X - C t) ^ 2 : ℝ[X]).natDegree = 4 := by
-    rw [(monic_X.mul (monic_X_sub_C 1)).natDegree_mul ((monic_X_sub_C t).pow 2),
+  obtain ⟨hP, hF4ne⟩ := mul_ne_zero_iff.mp (hFeq' ▸ hF)
+  have hdeg : F.natDegree = 4 + F4.natDegree := by
+    rw [hFeq', natDegree_mul hP hF4ne,
+      (monic_X.mul (monic_X_sub_C 1)).natDegree_mul ((monic_X_sub_C t).pow 2),
       monic_X.natDegree_mul (monic_X_sub_C 1), (monic_X_sub_C t).natDegree_pow, natDegree_X,
       natDegree_X_sub_C, natDegree_X_sub_C]
-  have hdeg : F.natDegree = 4 + F4.natDegree := by rw [hFeq', hmon.natDegree_mul' hF4ne, hdeg4]
   obtain ⟨p, hp0, hp1, hinc, halt⟩ := halt
   have hpin : ∀ i ≤ k, 0 < p i ∧ p i < 1 := fun i hi =>
     ⟨lt_of_lt_of_le hp0 (chain_le hinc 0 i (Nat.zero_le _) hi),
       lt_of_le_of_lt (chain_le hinc i k hi le_rfl) hp1⟩
-  have hw : ∀ i ≤ k, p i * (p i - 1) * (p i - t) ^ 2 ≤ 0 := by
-    intro i hi
-    obtain ⟨a1, a2⟩ := hpin i hi
-    have : p i * (p i - 1) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos a1.le (by linarith)
-    exact mul_nonpos_of_nonpos_of_nonneg this (sq_nonneg _)
+  have hw : ∀ i ≤ k, p i * (p i - 1) * (p i - t) ^ 2 ≤ 0 := fun i hi =>
+    mul_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonneg_of_nonpos (hpin i hi).1.le (by linarith [(hpin i hi).2])) (sq_nonneg _)
   have hk := le_natDegree_of_alt F4 hF4ne p k hinc (fun i hi => by
     have := halt i hi
     rw [hFeq'] at this
     simp only [eval_mul, eval_X, eval_sub, eval_C, eval_pow] at this
-    have w1 := hw i hi.le
-    have w2 := hw (i + 1) hi
     by_contra hge
     push Not at hge
-    have : 0 ≤ (p i * (p i - 1) * (p i - t) ^ 2) * (p (i + 1) * (p (i + 1) - 1) *
-        (p (i + 1) - t) ^ 2) * (F4.eval (p i) * F4.eval (p (i + 1))) :=
-      mul_nonneg (mul_nonneg_of_nonpos_of_nonpos w1 w2) hge
-    linarith)
+    linarith [mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (hw i hi.le) (hw (i + 1) hi)) hge])
   lia
 
 /-- The Wronskian `G_m G_{m+1}' - G_m' G_{m+1}` has no zero in `(0,1)`: otherwise a suitable
