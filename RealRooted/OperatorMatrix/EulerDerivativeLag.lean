@@ -455,48 +455,31 @@ theorem not_preservesOrderedPF_transition_identity_identity :
 theorem not_preservesOrderedPF_transition_euler_euler :
     ¬ PreservesOrderedPF (transition .euler .euler) := by
   intro hpreserves
-  have hp2 : IsPFPolynomial (X + C 2 : ℝ[X]) :=
-    isPFPolynomial_X_add_C (by norm_num)
-  have hp3 : IsPFPolynomial (X + C 3 : ℝ[X]) :=
-    isPFPolynomial_X_add_C (by norm_num)
-  have hp : IsPFPolynomial ((X + C 2) * (X + C 3) : ℝ[X]) := hp2.mul hp3
-  have hq : IsPFPolynomial (X * (X + C 2) : ℝ[X]) := isPFPolynomial_X.mul hp2
+  have hp2 : IsPFPolynomial (X + C 2 : ℝ[X]) := isPFPolynomial_X_add_C (by norm_num)
+  have hp3 : IsPFPolynomial (X + C 3 : ℝ[X]) := isPFPolynomial_X_add_C (by norm_num)
   have hpq : Interl ((X + C 2) * (X + C 3) : ℝ[X]) (X * (X + C 2)) := by
     have hlin : StrictInterl (X + C 3 : ℝ[X]) X := by
       simpa only [map_zero, add_zero] using
         (StrictInterl.X_add_C_iff (a := 0) (b := 3)).2 (by norm_num)
-    have hcommon := hlin.mul_common_factor
-      (by simpa using (X_add_C_ne_zero (2 : ℝ)))
-      (Polynomial.Splits.X_add_C 2)
-    simpa only [mul_comm] using hcommon.toInterl
-  have hseed : IsOrderedPF ![((X + C 2) * (X + C 3) : ℝ[X]), X * (X + C 2)] := by
-    rw [isOrderedPF_pair_iff]
-    exact ⟨hp, hq, hpq⟩
-  have himage := hpreserves ![((X + C 2) * (X + C 3) : ℝ[X]), X * (X + C 2)] hseed
-  rw [apply_transition_pair, isOrderedPF_pair_iff] at himage
-  rw [show C (2 : ℝ) = (2 : ℝ[X]) from map_ofNat C 2,
+    simpa only [mul_comm] using (hlin.mul_common_factor
+      (by simpa using (X_add_C_ne_zero (2 : ℝ))) (Polynomial.Splits.X_add_C 2)).toInterl
+  have himage := hpreserves ![((X + C 2) * (X + C 3) : ℝ[X]), X * (X + C 2)]
+    ((isOrderedPF_pair_iff _ _).2 ⟨hp2.mul hp3, isPFPolynomial_X.mul hp2, hpq⟩)
+  rw [apply_transition_pair, isOrderedPF_pair_iff,
+    show C (2 : ℝ) = (2 : ℝ[X]) from map_ofNat C 2,
     show C (3 : ℝ) = (3 : ℝ[X]) from map_ofNat C 3] at himage
   have hf : IsPFPolynomial (2 * X + 2 * X ^ 2 : ℝ[X]) := by
     convert himage.1 using 1
-    simp [FactorLabel.rightFactor, Letter.linearMap_theta,
-      RealRooted.theta, derivative_mul]
+    simp [FactorLabel.rightFactor, Letter.linearMap_theta, RealRooted.theta, derivative_mul]
     ring
   have hg : IsPFPolynomial (8 * X + 7 * X ^ 2 + X ^ 3 : ℝ[X]) := by
     convert himage.2.1 using 1
-    simp [FactorLabel.leftQuotient, Letter.linearMap_x, RealRooted.theta,
-      derivative_mul]
+    simp [FactorLabel.leftQuotient, Letter.linearMap_x, RealRooted.theta, derivative_mul]
     ring
-  have hsign :
-      0 < (8 * X + 7 * X ^ 2 + X ^ 3 : ℝ[X]).eval (-1) *
-        (2 * X + 2 * X ^ 2 : ℝ[X]).derivative.eval (-1) := by
-    norm_num
-  have hf0 : (2 * X + 2 * X ^ 2 : ℝ[X]) ≠ 0 := fun hzero => by
-    simp [hzero] at hsign
-  have hg0 : (8 * X + 7 * X ^ 2 + X ^ 3 : ℝ[X]) ≠ 0 := fun hzero => by
-    simp [hzero] at hsign
-  apply not_interl_of_left_root_sign_pos hf hg hf0 hg0 (r := -1)
-  · norm_num [Polynomial.IsRoot.def]
-  · exact hsign
+  have hsign : 0 < (8 * X + 7 * X ^ 2 + X ^ 3 : ℝ[X]).eval (-1) *
+      (2 * X + 2 * X ^ 2 : ℝ[X]).derivative.eval (-1) := by norm_num
+  refine not_interl_of_left_root_sign_pos hf hg (fun h => by simp [h] at hsign)
+    (fun h => by simp [h] at hsign) (r := -1) (by norm_num [Polynomial.IsRoot.def]) hsign ?_
   convert himage.2.2 using 1 <;>
     simp [FactorLabel.rightFactor, FactorLabel.leftQuotient, Letter.linearMap_x,
       Letter.linearMap_theta, RealRooted.theta, derivative_mul] <;> ring

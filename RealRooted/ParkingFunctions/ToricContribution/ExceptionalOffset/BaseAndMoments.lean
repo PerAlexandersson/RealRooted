@@ -445,47 +445,25 @@ private theorem prod_range_erase_natCast_sub
       (-1 : ℝ) ^ r * r.factorial * (m - r).factorial := by
   have herase :
       (Finset.range (m + 1)).erase r =
-        Finset.range r ∪ Finset.Ioc r m := by
+        Finset.range r ∪ Finset.Ico (r + 1) (m + 1) := by
     ext l
-    simp only [Finset.mem_erase, Finset.mem_range, Finset.mem_union,
-      Finset.mem_Ioc]
+    simp only [Finset.mem_erase, Finset.mem_range, Finset.mem_union, Finset.mem_Ico]
     grind
-  have hdisjoint : Disjoint (Finset.range r) (Finset.Ioc r m) := by
-    rw [Finset.disjoint_left]
-    intro l hlrange hlIoc
-    simp only [Finset.mem_range] at hlrange
-    simp only [Finset.mem_Ioc] at hlIoc
-    lia
   have hlower :
       ∏ l ∈ Finset.range r, ((l : ℝ) - r) =
         (-1 : ℝ) ^ r * r.factorial := by
-    simp_rw [show ∀ l : ℕ, (l : ℝ) - r = -((r : ℝ) - l) by
-      intro l
-      ring]
-    rw [Finset.prod_neg, Finset.card_range,
+    simp_rw [show ∀ l : ℕ, (l : ℝ) - r = -1 * ((r : ℝ) - l) from fun l => by ring]
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range,
       Finset.prod_range_natCast_sub]
     norm_cast
-    rw [← Nat.descFactorial_eq_prod_range,
-      Nat.descFactorial_self]
+    rw [← Nat.descFactorial_eq_prod_range, Nat.descFactorial_self]
   have hupper :
-      ∏ l ∈ Finset.Ioc r m, ((l : ℝ) - r) =
-        (m - r).factorial := by
-    have hIoc : Finset.Ioc r m = Finset.Ico (r + 1) (m + 1) := by
-      ext l
-      simp
-    rw [hIoc, Finset.prod_Ico_eq_prod_range]
-    have hsub : m + 1 - (r + 1) = m - r := by lia
-    rw [hsub]
-    have hfactorial :
-        (∏ l ∈ Finset.range (m - r), ((l + 1 : ℕ) : ℝ)) =
-          ((m - r).factorial : ℝ) := by
-      exact_mod_cast Finset.prod_range_add_one_eq_factorial (m - r)
-    rw [← hfactorial]
-    apply Finset.prod_congr rfl
-    intro l hl
-    push_cast
-    ring
-  rw [herase, Finset.prod_union hdisjoint, hlower, hupper]
+      ∏ l ∈ Finset.Ico (r + 1) (m + 1), ((l : ℝ) - r) = (m - r).factorial := by
+    rw [Finset.prod_Ico_eq_prod_range, show m + 1 - (r + 1) = m - r by lia,
+      ← Finset.prod_range_add_one_eq_factorial, Nat.cast_prod]
+    exact Finset.prod_congr rfl fun l _ => by push_cast; ring
+  rw [herase, Finset.prod_union (Finset.disjoint_left.2 fun l hl hl' => by
+    simp only [Finset.mem_range, Finset.mem_Ico] at hl hl'; lia), hlower, hupper]
 
 private theorem realRisingFactorial_neg_nat_eq_descFactorial
     (m r : ℕ) (hr : r ≤ m) :

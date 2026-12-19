@@ -233,38 +233,22 @@ private theorem strictInterl_component_of_strictInterl_next_eq_add_X_mul_of_orie
     (horient : StrictInterl U (X * V) ∨ StrictInterl (X * V) U →
       U.natDegree = (X * V).natDegree → StrictInterl U (X * V)) :
     StrictInterl V U := by
-  have hmid_eq : W - X * U = U + X * V := by
-    rw [hW_eq]
-    ring
+  have hmid_eq : W - X * U = U + X * V := by rw [hW_eq]; ring
   have hU_mid : StrictInterl U (U + X * V) := by
-    have hsub_pos : HasPosLeadingCoeff (W - X * U) := by simpa [hmid_eq] using hmid_pos
-    have hpair :=
-      strictInterl_sub_X_mul_pair_of_eq_posLeadingCoeff
-        (f := W) (g := U) hUW hW_pos hWU_lc hdeg_UW
-        hW_nonpos hU_nonpos hsub_pos
-    simpa [hmid_eq] using hpair.1
-  have hall_U_mid : AllComboRealRooted U (U + X * V) :=
-    allComboRealRooted_of_strictInterl hU_mid
-  have hall_U_XV : AllComboRealRooted U (X * V) := by
-    intro α β
-    have hrew :
-        C α * U + C β * (X * V) =
-          C (α - β) * U + C β * (U + X * V) := by
-      grind
-    simpa [hrew] using hall_U_mid (α - β) β
-  have hXV_ne : X * V ≠ 0 := mul_ne_zero X_ne_zero hV_pos.ne_zero
-  have hXV_splits : (X * V).Splits := by simpa using hall_U_XV 0 1
+    have := strictInterl_sub_X_mul_pair_of_eq_posLeadingCoeff (f := W) (g := U) hUW hW_pos
+      hWU_lc hdeg_UW hW_nonpos hU_nonpos (by simpa [hmid_eq] using hmid_pos)
+    simpa [hmid_eq] using this.1
+  have hall : AllComboRealRooted U (X * V) := fun α β ↦ by
+    have := allComboRealRooted_of_strictInterl hU_mid (α - β) β
+    simpa [show C α * U + C β * (X * V) = C (α - β) * U + C β * (U + X * V) by grind] using this
   have hsame : U.natDegree = (X * V).natDegree := by
     rw [natDegree_mul X_ne_zero hV_pos.ne_zero, natDegree_X]
     lia
-  have hstrictInterl_or : StrictInterl U (X * V) ∨ StrictInterl (X * V) U :=
-    strictInterl_of_allComboRealRooted hUW.1.1 hUW.1.2 hXV_ne hXV_splits hall_U_XV
-      (Or.inr hsame)
-  have hU_XV : StrictInterl U (X * V) := horient hstrictInterl_or hsame
-  have hU_pos : HasPosLeadingCoeff U := by simpa [HasPosLeadingCoeff, hWU_lc] using hW_pos
-  exact
-    strictInterl_component_of_strictInterl_mul_X_of_roots_nonpos
-      hU_XV hU_pos hV_pos hU_nonpos hV_nonpos hdeg_VU
+  exact strictInterl_component_of_strictInterl_mul_X_of_roots_nonpos
+    (horient (strictInterl_of_allComboRealRooted hUW.1.1 hUW.1.2
+      (mul_ne_zero X_ne_zero hV_pos.ne_zero) (by simpa using hall 0 1) hall (Or.inr hsame))
+      hsame)
+    (by simpa [HasPosLeadingCoeff, hWU_lc] using hW_pos) hV_pos hU_nonpos hV_nonpos hdeg_VU
 
 /-- Root-sum-oriented conversion step for Braun--Jal Claim `(7)`.
 
