@@ -41,37 +41,24 @@ private theorem abs_det_le_one_of_col_fin {n : ℕ} (M : Matrix (Fin n) (Fin n) 
       have hminor := ih (M.submatrix i₀.succAbove j.succAbove)
         (fun _ _ => h1 _ _) (fun _ _ _ h h' => Fin.succAbove_right_injective (hp _ _ _ h h'))
         (fun _ _ _ h h' => Fin.succAbove_right_injective (hn _ _ _ h h'))
-      rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-      nlinarith [h1 i₀ j, abs_nonneg (M i₀ j),
-        abs_nonneg (M.submatrix i₀.succAbove j.succAbove).det]
+      simpa [abs_mul] using mul_le_mul (h1 i₀ j) hminor (abs_nonneg _) zero_le_one
     · push Not at h
-      have hcol : ∀ j, ∑ i, M i j = 0 := by
-        intro j
+      have key (i i' j) (hi : M i j ≠ 0) (hi' : M i' j ≠ 0) (hne : i ≠ i') :
+          M i j + M i' j = 0 := by
+        have := abs_le.mp (h1 i j)
+        have := abs_le.mp (h1 i' j)
+        rcases (by lia : M i j = 1 ∨ M i j = -1) with ha | ha <;>
+          rcases (by lia : M i' j = 1 ∨ M i' j = -1) with hb | hb <;>
+          first | lia | exact (hne (hp _ _ _ ha hb)).elim | exact (hne (hn _ _ _ ha hb)).elim
+      have hcol (j) : ∑ i, M i j = 0 := by
         obtain ⟨i₁, -, h₁⟩ := h j 0
         obtain ⟨i₂, h₂₁, h₂⟩ := h j i₁
-        have hv : ∀ i, M i j ≠ 0 → M i j = 1 ∨ M i j = -1 := by
-          intro i hi
-          have := abs_le.mp (h1 i j)
-          lia
-        have hpair : (M i₁ j = 1 ∧ M i₂ j = -1) ∨ (M i₁ j = -1 ∧ M i₂ j = 1) := by
-          rcases hv i₁ h₁ with ha | ha <;> rcases hv i₂ h₂ with hb | hb
-          · exact absurd (hp _ _ _ ha hb) h₂₁.symm
-          · exact Or.inl ⟨ha, hb⟩
-          · exact Or.inr ⟨ha, hb⟩
-          · exact absurd (hn _ _ _ ha hb) h₂₁.symm
-        rw [Fintype.sum_eq_add i₁ i₂ h₂₁.symm]
-        · rcases hpair with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> simp [ha, hb]
-        · intro i ⟨hi₁, hi₂⟩
-          by_contra hi
-          rcases hv i hi with ha | ha <;> rcases hpair with ⟨hb, hc⟩ | ⟨hb, hc⟩
-          · exact hi₁ (hp _ _ _ ha hb)
-          · exact hi₂ (hp _ _ _ ha hc)
-          · exact hi₂ (hn _ _ _ ha hc)
-          · exact hi₁ (hn _ _ _ ha hb)
-      have : M.det = 0 := by
-        refine exists_vecMul_eq_zero_iff.mp ⟨1, one_ne_zero, funext fun j => ?_⟩
-        simpa [vecMul, dotProduct] using hcol j
-      simp [this]
+        refine (Fintype.sum_eq_add i₁ i₂ h₂₁.symm fun i ⟨hi₁, hi₂⟩ => ?_).trans
+          (key _ _ j h₁ h₂ h₂₁.symm)
+        by_contra hi
+        grind
+      simp [(exists_vecMul_eq_zero_iff (M := M)).mp
+        ⟨1, one_ne_zero, funext fun j => by simpa [vecMul, dotProduct] using hcol j⟩]
 
 end Matrix
 

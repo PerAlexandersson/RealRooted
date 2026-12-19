@@ -877,51 +877,30 @@ private lemma root_im_ge {r : ℝ} (hr : r < 0) {s z : ℂ} (hsim : 0 < s.im)
     nlinarith
   linarith
 
-private lemma Lam_wcat_Fpol_ne_zero (p : ℝ[X]) (hr : ∀ r ∈ p.roots, r ≤ 0) {s : ℂ}
+private theorem Lam_wcat_Fpol_ne_zero (p : ℝ[X]) (hr : ∀ r ∈ p.roots, r ≤ 0) {s : ℂ}
     (hsim : 0 < s.im) : Lam wcat (Fpol p s) ≠ 0 := by
   have hs0 : s ≠ 0 := fun h => by rw [h] at hsim; simp at hsim
-  set M : ℝ := 1 + (p.roots.map fun r => -r).sum
-  have hMr : ∀ r ∈ p.roots, -r ≤ M := by
-    intro r hrr
-    have : -r ≤ (p.roots.map fun r => -r).sum :=
-      Multiset.single_le_sum (fun x hx => by
-        obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.mp hx; linarith [hr y hy])
-        _ (Multiset.mem_map_of_mem _ hrr)
-    linarith
-  have hM : 0 < M := by
-    have : 0 ≤ (p.roots.map fun r => -r).sum := Multiset.sum_nonneg (fun x hx => by
-      obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.mp hx; linarith [hr y hy])
-    linarith
-  set m := s.im / M
-  have hm : 0 < m := div_pos hsim hM
+  obtain ⟨M, hM⟩ := (insert (1 : ℝ) (p.roots.toFinset.image Neg.neg)).exists_le
+  have hm : 0 < s.im / M := div_pos hsim (by linarith [hM 1 (by simp)])
   have hF0 : Fpol p s ≠ 0 := by
     unfold Fpol
-    apply Multiset.prod_ne_zero
-    intro h
-    obtain ⟨r, _, hr0⟩ := Multiset.mem_map.mp h
-    exact factor_ne_zero r hs0 hr0
-  have hroots : ∀ z, (Fpol p s).IsRoot z → m ≤ z.im := by
+    exact Multiset.prod_ne_zero fun h => by
+      obtain ⟨r, _, hr0⟩ := Multiset.mem_map.mp h
+      exact factor_ne_zero r hs0 hr0
+  have hroots : ∀ z, (Fpol p s).IsRoot z → s.im / M ≤ z.im := by
     intro z hz
-    have := hz.eq_zero
-    rw [Fpol, eval_multiset_prod, Multiset.prod_eq_zero_iff, Multiset.map_map] at this
-    obtain ⟨r, hrr, hrz⟩ := Multiset.mem_map.mp this
-    simp only [Function.comp_apply, eval_add, eval_C, eval_mul, eval_X] at hrz
-    have hrneg : r < 0 := by
-      rcases (hr r hrr).lt_or_eq with h | h
-      · exact h
-      · exfalso
-        rw [h] at hrz
-        simp only [Complex.ofReal_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-          zero_pow, zero_sub, neg_zero, zero_mul, add_zero, neg_eq_zero] at hrz
-        exact hs0 (pow_eq_zero_iff (by norm_num) |>.mp hrz)
+    simp only [Fpol, IsRoot.def, eval_multiset_prod, Multiset.map_map, Multiset.prod_eq_zero_iff,
+      Multiset.mem_map, Function.comp_apply, eval_add, eval_C, eval_mul, eval_X] at hz
+    obtain ⟨r, hrr, hrz⟩ := hz
+    have hrneg : r < 0 := (hr r hrr).lt_of_ne (by rintro rfl; simp [hs0] at hrz)
     refine le_trans ?_ (root_im_ge hrneg hsim hrz)
-    exact div_le_div_of_nonneg_left hsim.le (by linarith) (hMr r hrr)
-  have hgood := good_wcat m hm.le _ hF0 hroots
+    exact div_le_div_of_nonneg_left hsim.le (by linarith)
+      (hM (-r) (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Multiset.mem_toFinset.2 hrr))))
   intro h
+  have hgood := good_wcat _ hm.le _ hF0 hroots
   rw [h, norm_zero] at hgood
-  have : 0 < ‖(Fpol p s).leadingCoeff‖ * m ^ (Fpol p s).natDegree :=
-    mul_pos (norm_pos_iff.mpr (leadingCoeff_ne_zero.mpr hF0)) (pow_pos hm _)
-  linarith
+  exact absurd hgood (not_le.mpr
+    (mul_pos (norm_pos_iff.mpr (leadingCoeff_ne_zero.mpr hF0)) (pow_pos hm _)))
 
 private lemma kappa_C_mul (D : ℕ) (c : ℂ) (G : ℂ[X]) : kappa D (C c * G) = c * kappa D G := by
   unfold kappa

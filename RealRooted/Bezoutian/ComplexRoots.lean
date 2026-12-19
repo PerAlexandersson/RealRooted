@@ -59,47 +59,25 @@ lemma PosDef.eq_zero_of_sum_mul_star_eq_zero {m : ℕ} {B : Matrix (Fin m) (Fin 
     (hB : B.PosDef) (y : Fin m → ℂ)
     (hy_sum : ∑ i : Fin m, ∑ j : Fin m, (B i j : ℂ) * y i * starRingEnd ℂ (y j) = 0) :
     y = 0 := by
-  have h_pos (x : Fin m → ℝ) :
-      0 ≤ ∑ i : Fin m, ∑ j : Fin m, B i j * x i * x j := by
+  have hnn (x : Fin m → ℝ) : 0 ≤ ∑ i : Fin m, ∑ j : Fin m, B i j * x i * x j := by
     rcases eq_or_ne x 0 with rfl | hx
     · simp
     · exact (Matrix.PosDef.sum_pos hB hx).le
-  have hre_zero : (fun i ↦ (y i).re) = 0 := by
-    by_contra hre_ne
-    have hre_pos : 0 < ∑ i : Fin m, ∑ j : Fin m, B i j * (y i).re * (y j).re :=
-      Matrix.PosDef.sum_pos hB hre_ne
-    have h_re_sum : ∑ i : Fin m, ∑ j : Fin m, B i j * (y i).re * (y j).re +
-        ∑ i : Fin m, ∑ j : Fin m, B i j * (y i).im * (y j).im = 0 := by
-      have :
-          (∑ i : Fin m, ∑ j : Fin m,
-            (B i j : ℂ) * y i * starRingEnd ℂ (y j)).re = 0 := by
-        rw [hy_sum, Complex.zero_re]
-      simp_all only [Complex.ext_iff, Complex.zero_re, Complex.zero_im,
-        Complex.re_sum, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-        sub_zero, Complex.conj_re, Complex.mul_im, add_zero, Complex.conj_im, mul_neg,
-        sub_neg_eq_add, Finset.sum_add_distrib, Complex.im_sum, Finset.sum_neg_distrib]
-    linarith [h_pos (fun i ↦ (y i).im), hre_pos, h_re_sum]
-  have him_zero : (fun i ↦ (y i).im) = 0 := by
-    have h_re_sum : ∑ i : Fin m, ∑ j : Fin m, B i j * (y i).re * (y j).re +
-        ∑ i : Fin m, ∑ j : Fin m, B i j * (y i).im * (y j).im = 0 := by
-      have :
-          (∑ i : Fin m, ∑ j : Fin m,
-            (B i j : ℂ) * y i * starRingEnd ℂ (y j)).re = 0 := by
-        rw [hy_sum, Complex.zero_re]
-      simp_all only [Complex.ext_iff, Complex.zero_re, Complex.zero_im,
-        Complex.re_sum, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
-        sub_zero, Complex.conj_re, Complex.mul_im, add_zero, Complex.conj_im, mul_neg,
-        sub_neg_eq_add, Finset.sum_add_distrib, Complex.im_sum, Finset.sum_neg_distrib]
-    have hre_zero_pt (i : Fin m) : (y i).re = 0 := by
-      have := congr_fun hre_zero i
-      simpa using this
-    simp only [hre_zero_pt, mul_zero, Finset.sum_const_zero, zero_add] at h_re_sum
-    by_contra him_ne
-    have him_pos : 0 < ∑ i : Fin m, ∑ j : Fin m, B i j * (y i).im * (y j).im :=
-      Matrix.PosDef.sum_pos hB him_ne
-    linarith [him_pos, h_re_sum]
-  funext i
-  exact Complex.ext (congr_fun hre_zero i) (congr_fun him_zero i)
+  have hsum : ∑ i : Fin m, ∑ j : Fin m, B i j * (y i).re * (y j).re +
+      ∑ i : Fin m, ∑ j : Fin m, B i j * (y i).im * (y j).im = 0 := by
+    have : (∑ i : Fin m, ∑ j : Fin m, (B i j : ℂ) * y i * starRingEnd ℂ (y j)).re = 0 := by
+      rw [hy_sum, Complex.zero_re]
+    simp_all only [Complex.ext_iff, Complex.zero_re, Complex.zero_im,
+      Complex.re_sum, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
+      sub_zero, Complex.conj_re, Complex.mul_im, add_zero, Complex.conj_im, mul_neg,
+      sub_neg_eq_add, Finset.sum_add_distrib, Complex.im_sum, Finset.sum_neg_distrib]
+  have hz (x x' : Fin m → ℝ)
+      (h : ∑ i : Fin m, ∑ j : Fin m, B i j * x i * x j +
+        ∑ i : Fin m, ∑ j : Fin m, B i j * x' i * x' j = 0) : x = 0 := by
+    by_contra hx
+    linarith [hnn x', Matrix.PosDef.sum_pos hB hx]
+  exact funext fun i => Complex.ext (congr_fun (hz _ (fun i => (y i).im) hsum) i)
+    (congr_fun (hz (fun i => (y i).im) (fun i => (y i).re) (by linarith)) i)
 
 lemma bezoutMatrix.no_complex_root_of_posDef {n : ℕ}
     {p q : ℝ[X]} (hp_deg : p.natDegree ≤ n + 1) (hq_deg : q.natDegree ≤ n + 1)

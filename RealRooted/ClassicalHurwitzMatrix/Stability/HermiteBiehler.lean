@@ -304,43 +304,26 @@ theorem IsStrictlyHurwitzStable.strictInterl_rotatedParts_of_oddShape
     StrictInterl (hurwitzRotatedEvenPart even) (hurwitzRotatedOddPart odd) := by
   let s : ℝ := (-1 : ℝ) ^ odd.natDegree
   have hs0 : s ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hsquare : s * s = 1 := by
-    dsimp [s]
-    rw [← mul_pow]
-    norm_num
-  have hswap : IsUpperHalfPlaneStable
-      (hermiteBiehlerPolynomial
-        (-hurwitzRotatedOddPart odd) (hurwitzRotatedEvenPart even)) := by
-    rw [← C_I_mul_hermiteBiehlerPolynomial]
-    exact h.upperHalfPlaneStable_rotatedParts.C_mul (by simp)
+  have hsquare : s * s = 1 := by simp [s, ← mul_pow]
   have hstable : IsUpperHalfPlaneStable
       (hermiteBiehlerPolynomial
         (Polynomial.C s * -hurwitzRotatedOddPart odd)
         (Polynomial.C s * hurwitzRotatedEvenPart even)) := by
-    rw [hermiteBiehlerPolynomial_C_mul]
-    exact hswap.C_mul (by exact_mod_cast hs0)
-  have hodd' : HasPosLeadingCoeff
-      (Polynomial.C s * -hurwitzRotatedOddPart odd) := by
-    simpa only [s, Polynomial.C_neg, neg_mul, mul_neg] using
-      hasPosLeadingCoeff_neg_sign_mul_hurwitzRotatedOddPart hodd
-  have heven' : HasPosLeadingCoeff
-      (Polynomial.C s * hurwitzRotatedEvenPart even) := by
-    simpa only [s, hdegree] using
-      hasPosLeadingCoeff_sign_mul_hurwitzRotatedEvenPart heven
-  have hdegree' : 1 ≤
-      (Polynomial.C s * -hurwitzRotatedOddPart odd).natDegree := by
-    rw [Polynomial.natDegree_C_mul hs0, natDegree_neg,
-      natDegree_hurwitzRotatedOddPart hodd.ne_zero]
-    lia
+    rw [hermiteBiehlerPolynomial_C_mul, ← C_I_mul_hermiteBiehlerPolynomial]
+    exact (h.upperHalfPlaneStable_rotatedParts.C_mul (by simp)).C_mul (by exact_mod_cast hs0)
   have hstrictInterl : StrictInterl
       (Polynomial.C s * hurwitzRotatedEvenPart even)
       (Polynomial.C s * -hurwitzRotatedOddPart odd) :=
-    strictInterl_of_stable_general hodd' heven' hstable hdegree'
-  have hscaled := (hstrictInterl.C_mul_left hs0).C_mul_right hs0
-  have hneg : StrictInterl
-      (hurwitzRotatedEvenPart even) (-hurwitzRotatedOddPart odd) := by
-    simpa [← mul_assoc, ← Polynomial.C_mul, hsquare] using hscaled
-  simpa using hneg.C_mul_right (a := -1) (by norm_num)
+    strictInterl_of_stable_general
+      (by simpa only [s, Polynomial.C_neg, neg_mul, mul_neg] using
+        hasPosLeadingCoeff_neg_sign_mul_hurwitzRotatedOddPart hodd)
+      (by simpa only [s, hdegree] using hasPosLeadingCoeff_sign_mul_hurwitzRotatedEvenPart heven)
+      hstable (by
+        rw [Polynomial.natDegree_C_mul hs0, natDegree_neg,
+          natDegree_hurwitzRotatedOddPart hodd.ne_zero]
+        lia)
+  simpa [← mul_assoc, ← Polynomial.C_mul, hsquare] using
+    ((hstrictInterl.C_mul_left hs0).C_mul_right hs0).C_mul_right (a := -1) (by norm_num)
 
 /-- The parity inputs of an even-shape strictly stable polynomial are both
 real-rooted. -/

@@ -435,40 +435,27 @@ theorem SchurCertificate.hasSum_coeff_inv_quartic {q : ℝ[X]}
   have hgs : Summable (fun j => ‖g j‖) := summable_norm_coeff_inv h hq hzero hz
   have hps : HasSum (fun j => p.coeff j * z ^ j) (p.eval z) := by
     rw [eval_eq_sum]
-    exact hasSum_sum_of_ne_finset_zero fun j hj => by
-      rw [notMem_support_iff.mp hj, zero_mul]
-  have hpn : Summable (fun j => ‖p.coeff j * z ^ j‖) := by
-    exact (hasSum_sum_of_ne_finset_zero (s := p.support) (fun j hj => by
-      rw [notMem_support_iff.mp hj, zero_mul, norm_zero])).summable
+    exact hasSum_sum_of_ne_finset_zero fun j hj => by rw [notMem_support_iff.mp hj, zero_mul]
+  have hpn : Summable (fun j => ‖p.coeff j * z ^ j‖) :=
+    summable_of_ne_finset_zero (s := p.support) fun j hj => by
+      rw [notMem_support_iff.mp hj, zero_mul, norm_zero]
   have hmul := tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hpn hgs
   rw [hps.tsum_eq] at hmul
-  have hconv (n : ℕ) :
-      (∑ kl ∈ Finset.antidiagonal n, p.coeff kl.1 * z ^ kl.1 * g kl.2) =
-        if n = 0 then 1 else 0 := by
+  have hconv (n : ℕ) : (∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n,
+      p.coeff kl.1 * z ^ kl.1 * g kl.2) = if n = 0 then 1 else 0 := by
     calc
       _ = PowerSeries.coeff n ((p : PowerSeries ℂ) * (p : PowerSeries ℂ)⁻¹) * z ^ n := by
         rw [PowerSeries.coeff_mul, Finset.sum_mul]
         refine Finset.sum_congr rfl fun kl hkl => ?_
-        rw [← Finset.mem_antidiagonal.mp hkl, pow_add, Polynomial.coeff_coe]
+        rw [← Finset.HasAntidiagonal.mem_antidiagonal.mp hkl, pow_add, Polynomial.coeff_coe]
         dsimp [g]
         ring
       _ = _ := by
-        rw [PowerSeries.mul_inv_cancel _ (by
-          rw [Polynomial.constantCoeff_coe, coeff_map, hzero, map_one]
-          norm_num), PowerSeries.coeff_one]
-        split_ifs with hn
-        · rw [hn, pow_zero, one_mul]
-        · rw [zero_mul]
-  simp_rw [hconv] at hmul
-  simp only [tsum_ite_eq] at hmul
-  have hpz : p.eval z ≠ 0 := by
-    intro heq
-    have := h.lt_norm_of_isRoot hq (by norm_num) (z := z) heq
-    linarith
-  have heq : (∑' j, g j) = (p.eval z)⁻¹ := by
-    apply mul_left_cancel₀ hpz
-    rw [hmul, mul_inv_cancel₀ hpz]
-  exact heq ▸ hgs.of_norm.hasSum
+        rw [PowerSeries.mul_inv_cancel _ (by rw [constantCoeff_coe, coeff_map, hzero]; simp),
+          PowerSeries.coeff_one]
+        split_ifs with hn <;> simp [hn]
+  simp only [hconv, tsum_ite_eq] at hmul
+  exact eq_inv_of_mul_eq_one_right hmul ▸ hgs.of_norm.hasSum
 
 /-- The inverse-series partial sums stay uniformly away from zero, at every `n ≥ 100`. -/
 theorem SchurCertificate.norm_sum_coeff_inv_quartic {q : ℝ[X]}

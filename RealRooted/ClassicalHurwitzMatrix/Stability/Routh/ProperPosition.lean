@@ -313,39 +313,24 @@ theorem IsStrictlyHurwitzStable.routhReducedPolynomial_of_oddShape
     h.hasNonnegCoeffs_parts_of_oddShape hodd heven hdegree
   obtain ⟨hodd0, _⟩ :=
     h.coeff_zero_pos_parts_of_oddShape hodd heven hdegree
-  by_cases hdegreeZero : odd.natDegree = 0
-  · have hevenDegreeZero : even.natDegree = 0 := hdegree.trans hdegreeZero
-    have hredZero :
+  rcases Nat.eq_zero_or_pos odd.natDegree with hdegreeZero | hdegreePos
+  · have hredZero :
         routhReducedOddPart (routhCoefficient odd even) odd even = 0 := by
       ext n
-      rw [coeff_routhReducedOddPart]
-      have hoddCoeff : odd.coeff (n + 1) = 0 :=
-        Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
-      have hevenCoeff : even.coeff (n + 1) = 0 :=
-        Polynomial.coeff_eq_zero_of_natDegree_lt (by lia)
-      rw [hoddCoeff, hevenCoeff]
+      rw [coeff_routhReducedOddPart,
+        Polynomial.coeff_eq_zero_of_natDegree_lt (p := odd) (by lia),
+        Polynomial.coeff_eq_zero_of_natDegree_lt (p := even) (by lia)]
       simp
-    have hoddC := Polynomial.eq_C_of_natDegree_eq_zero hdegreeZero
-    have hredPolynomial :
-        routhReducedPolynomial (routhCoefficient odd even) odd even =
-          Polynomial.C (odd.coeff 0) := by
-      rw [routhReducedPolynomial, hredZero, oddEvenPolynomial, hoddC]
-      simp
-    rw [hredPolynomial]
-    exact (IsStrictlyHurwitzStable.C (odd.coeff 0)).2 hodd0.ne'
-  · have hdegreePos : 0 < odd.natDegree := Nat.pos_of_ne_zero hdegreeZero
-    obtain ⟨hstrictInterl, hrednn⟩ :=
-      h.strictInterl_routhReducedOddPart_of_oddShape
-        hodd heven hdegree hdegreePos
-    have hredPos : HasPosLeadingCoeff
-        (routhReducedOddPart (routhCoefficient odd even) odd even) :=
-      HasNonnegCoeffs.pos_leadingCoeff hrednn hstrictInterl.1.1
-    have hHB := hermiteBiehlerForwardPos hodd hredPos hstrictInterl
-    have hright :=
-      hermiteBiehlerStableToHurwitzOddEven hrednn hoddnn hHB
+    rw [routhReducedPolynomial, hredZero, oddEvenPolynomial,
+      Polynomial.eq_C_of_natDegree_eq_zero hdegreeZero]
+    simpa using (IsStrictlyHurwitzStable.C (odd.coeff 0)).2 hodd0.ne'
+  · obtain ⟨hstrictInterl, hrednn⟩ :=
+      h.strictInterl_routhReducedOddPart_of_oddShape hodd heven hdegree hdegreePos
     rw [routhReducedPolynomial]
     exact isStrictlyHurwitzStable_oddEvenPolynomial_of_rightHalfPlaneStable
-      hright hodd0.ne'
-        (h.noCommonRoot_routhReducedOddPart hoddnn hodd0.ne')
+      (hermiteBiehlerStableToHurwitzOddEven hrednn hoddnn
+        (hermiteBiehlerForwardPos hodd
+          (HasNonnegCoeffs.pos_leadingCoeff hrednn hstrictInterl.1.1) hstrictInterl))
+      hodd0.ne' (h.noCommonRoot_routhReducedOddPart hoddnn hodd0.ne')
 
 end RealRooted
