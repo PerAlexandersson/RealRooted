@@ -495,54 +495,36 @@ private lemma large_step (nn m u r d : ℝ) (hu0 : 0 < u) (hu1 : u < 1) (hnn : 0
   nlinarith
 
 /-- Large `λ`: if `1 < λ ≤ n - k + 1`, then `R k ^ 2 ≤ u`. -/
-private lemma energy_large {n : ℕ} {u : ℝ} {R : ℕ → ℝ} (h : RRec n u R)
+private theorem energy_large {n : ℕ} {u : ℝ} {R : ℕ → ℝ} (h : RRec n u R)
     (hu0 : 0 < u) (hu1 : u < 1)
     (hlam1 : 1 < ((n : ℝ) + 3) * (1 - u)) (k : ℕ) (hk1 : 1 ≤ k) (hkn : k ≤ n)
     (hk : ((n : ℝ) + 3) * (1 - u) ≤ (n : ℝ) - k + 1) :
     R k ^ 2 ≤ u := by
   let Es : ℕ → ℝ := fun j => Ef n ((n:ℝ) - j + 1) u (R j) (R j - R (j-1))
-  have hlow : ∀ j, 1 ≤ j → j ≤ k → R j ^ 2 ≤ Es j := by
-    intro j hj1 hjk
-    have hjk' : (j:ℝ) ≤ k := by exact_mod_cast hjk
-    have hj1' : (1:ℝ) ≤ j := by exact_mod_cast hj1
-    exact large_lower n _ u _ _ hu0 hu1 hlam1 (by linarith) (by linarith)
+  have hc (i j : ℕ) (hij : i ≤ j) : (i : ℝ) ≤ j := Nat.cast_le.2 hij
+  have hlow : ∀ j, 1 ≤ j → j ≤ k → R j ^ 2 ≤ Es j := fun j hj1 hjk =>
+    large_lower n _ u _ _ hu0 hu1 hlam1 (by linarith [hc _ _ hjk])
+      (by linarith [hc _ _ hj1, Nat.cast_one (R := ℝ)])
   have hstep : ∀ j, 1 ≤ j → j < k → Es (j+1) ≤ Es j := by
     intro j hj1 hjk
-    have hD := rrec_delta h hj1 (by lia)
-    have hjk' : (j:ℝ) + 1 ≤ k := by exact_mod_cast hjk
-    have hkn' : (k:ℝ) ≤ n := by exact_mod_cast hkn
-    have hj1' : (1:ℝ) ≤ j := by exact_mod_cast hj1
     have := large_step n ((n:ℝ) - j + 1) u (R j) (R j - R (j-1)) hu0 hu1 (by positivity)
-      (by linarith) (by linarith) (hlow j hj1 hjk.le)
-    have e : Es (j+1) = Ef n ((n:ℝ) - j + 1 - 1) u
-        (R j + ((((n:ℝ) - j + 1)-1)*u/((n:ℝ) - j + 1)*(R j - R (j-1))
-          - ((n + 3) * (1 - u))/((n:ℝ) - j + 1)*R j))
-        ((((n:ℝ) - j + 1)-1)*u/((n:ℝ) - j + 1)*(R j - R (j-1))
-          - ((n + 3) * (1 - u))/((n:ℝ) - j + 1)*R j) := by
-      simp only [Es]
-      rw [show j + 1 - 1 = j by lia, hD]
-      push_cast
-      congr 1
-      · ring
-      · ring
-    rw [e]
-    exact this
-  have hmono : ∀ j, 1 ≤ j → j ≤ k → Es j ≤ Es 1 :=
-    antitone_to_one Es hstep
+      (by linarith [hc _ _ hjk, hc _ _ hkn, Nat.cast_succ (R := ℝ) j]) (by linarith [hc _ _ hj1])
+      (hlow j hj1 hjk.le)
+    simp only [Es]
+    rw [show j + 1 - 1 = j by lia, rrec_delta h hj1 (by lia)]
+    push_cast
+    convert this using 2 <;> ring
   have hE1 : Es 1 = u := by
     simp only [Es]
     rw [h.2.1, show 1 - 1 = 0 from rfl, h.1]
     unfold Ef
     push_cast
     simp only [sub_add_cancel]
-    have hn : (0:ℝ) < n := by
-      have : (1:ℝ) ≤ n := by exact_mod_cast hk1.trans hkn
-      linarith
+    have hn : (0:ℝ) < n := Nat.cast_pos.2 (by lia)
     have : (0:ℝ) < 1 - u := by linarith
-    have hn' : (n:ℝ) ≠ 0 := hn.ne'
     field_simp; ring
   calc R k ^ 2 ≤ Es k := hlow k hk1 le_rfl
-    _ ≤ Es 1 := hmono k hk1 le_rfl
+    _ ≤ Es 1 := antitone_to_one Es hstep k hk1 le_rfl
     _ = u := hE1
 
 /-- **Proposition (recurrence bound).** If `1 ≤ k ≤ n` and `k ≤ (n+3)u - 2`, then

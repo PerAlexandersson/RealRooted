@@ -145,39 +145,23 @@ private theorem evenTop_even_successor (n : ℕ) (_hn : 2 ≤ n)
       (X * (1 - X)) * f.derivative := by
     dsimp [f, g]
     simpa [add_comm, mul_comm, mul_left_comm, mul_assoc] using hrec
-  -- The recurrence raises the degree by one: its coefficient at degree d+1
-  -- is (n-d) times the positive leading coefficient of f.
   have hdegree' : g.natDegree = f.natDegree + 1 :=
     natDegree_evenTop_quadratic_step n (evenTopDescentPolynomial_ne_zero n)
       (evenTop_degree_lt_index n (by lia)) hrec'
-  have hu : RealRooted.HasPosLeadingCoeff g := evenTopDescentPolynomial_pos_leadingCoeff (n + 1)
-  have hvneg : ∀ r : ℝ, f.IsRoot r →
-      (X * (1 - X : ℝ[X])).eval r < 0 := by
+  have hvneg : ∀ r : ℝ, f.IsRoot r → (X * (1 - X : ℝ[X])).eval r < 0 := by
     intro r hr
-    have hrneg := evenTop_roots_negative n r
+    have := evenTop_roots_negative n r
       ((Polynomial.mem_roots (evenTopDescentPolynomial_ne_zero n)).mpr hr)
     simp only [eval_mul, eval_X, eval_sub, eval_one]
-    have hpos : 0 < 1 - r := by linarith
-    exact mul_neg_of_neg_of_pos hrneg hpos
+    exact mul_neg_of_neg_of_pos this (by linarith)
   have hstrict_pair := RealRooted.strictInterl_and_hasSimpleRoots_of_interlaces_eval_mul_neg_succ
-    hgood.1 (evenTopDescentPolynomial_pos_leadingCoeff n) hu hdegree hdegree'
-      hgood.2.1 hrec' hvneg
-  have hstrict := hstrict_pair.1
-  have hno : ∀ r : ℝ, ¬ (f.IsRoot r ∧ g.IsRoot r) := by
-    intro r ⟨hfr, hgr⟩
-    have hqsign : ∀ r : ℝ, f.IsRoot r →
-        0 < f.derivative.eval r * f.derivative.eval r := by
-      intro r hr
-      have hne := hgood.2.1.eval_derivative_ne_zero hr
-      nlinarith [sq_pos_iff.mpr hne]
-    have hno' := RealRooted.noCommonRoot_of_auxiliary_sign hrec' hqsign hvneg
-    exact hno' r hfr hgr
-  refine ⟨?_, ?_, ?_⟩
-  · exact ⟨hstrict.2.1.2, hstrict_pair.2, evenTop_roots_negative (n + 1)⟩
-  · exact evenTop_alt_of_strict hstrict (by
-      intro r ⟨hfr, hgr⟩
-      exact hno r ⟨hfr, hgr⟩)
-  · simpa [f, g] using hdegree'
+    hgood.1 (evenTopDescentPolynomial_pos_leadingCoeff n)
+    (evenTopDescentPolynomial_pos_leadingCoeff (n + 1)) hdegree hdegree' hgood.2.1 hrec' hvneg
+  have hno : ∀ r : ℝ, ¬ (f.IsRoot r ∧ g.IsRoot r) := fun r ⟨hfr, hgr⟩ =>
+    RealRooted.noCommonRoot_of_auxiliary_sign hrec'
+      (fun r hr => mul_self_pos.2 (hgood.2.1.eval_derivative_ne_zero hr)) hvneg r hfr hgr
+  exact ⟨⟨hstrict_pair.1.2.1.2, hstrict_pair.2, evenTop_roots_negative (n + 1)⟩,
+    evenTop_alt_of_strict hstrict_pair.1 hno, by simpa [f, g] using hdegree'⟩
 
 private theorem evenTop_good_of_two_le (n : ℕ) (hn : 2 ≤ n) :
     evenTopGood n ∧ 1 ≤ (evenTopDescentPolynomial n).natDegree := by

@@ -575,42 +575,23 @@ private theorem morrisBFlow_prod_esymm (q : ℕ) (t : ℝ)
           isSymmetric_prod_esymm_real q s⟩ := by
   induction s using Multiset.induction_on with
   | empty =>
-      have hone :
-          (⟨((0 : Multiset ℕ).map (esymm (Fin q) ℝ)).prod,
-            isSymmetric_prod_esymm_real q 0⟩ :
-              symmetricSubalgebra (Fin q) ℝ) = 1 := by
-        apply Subtype.ext
-        simp
-      rw [hone, map_one]
+      rw [show (⟨((0 : Multiset ℕ).map (esymm (Fin q) ℝ)).prod,
+        isSymmetric_prod_esymm_real q 0⟩ : symmetricSubalgebra (Fin q) ℝ) = 1 from
+        Subtype.ext (by simp), map_one]
       simp
   | @cons k s ih =>
-      have hkpos : 0 < k := hspos k (by simp)
-      have hkq : k ≤ q := hsq k (by simp)
-      have hspos' : ∀ l ∈ s, 0 < l := by exact fun l hl => hspos l (by simp [hl])
-      have hsq' : ∀ l ∈ s, l ≤ q := by exact fun l hl => hsq l (by simp [hl])
-      let i : Fin q :=
-        ⟨k - 1, (Nat.sub_lt hkpos Nat.zero_lt_one).trans_le hkq⟩
-      have hi : (i : ℕ) + 1 = k := Nat.sub_add_cancel hkpos
-      let ek : symmetricSubalgebra (Fin q) ℝ :=
-        ⟨esymm (Fin q) ℝ k, esymm_isSymmetric (Fin q) ℝ k⟩
-      let es : symmetricSubalgebra (Fin q) ℝ :=
-        ⟨(s.map (esymm (Fin q) ℝ)).prod,
-          isSymmetric_prod_esymm_real q s⟩
-      have hcons :
-          (⟨((k ::ₘ s).map (esymm (Fin q) ℝ)).prod,
-            isSymmetric_prod_esymm_real q (k ::ₘ s)⟩ :
-              symmetricSubalgebra (Fin q) ℝ) = ek * es := by
-        apply Subtype.ext
-        simp [ek, es]
-      have hek : morrisBFlow q t ek = morrisBScale q t i • ek := by
-        apply Subtype.ext
-        simpa [ek, hi] using congrArg Subtype.val
-          (morrisBFlow_esymm q t i)
-      rw [hcons, map_mul, hek, ih hspos' hsq', smul_mul_smul]
-      rw [Multiset.map_cons, Multiset.sum_cons, morrisBScale, ← Real.exp_add]
+      obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one.mpr (hspos k (by simp))
+      let i : Fin q := ⟨j, Nat.lt_of_succ_le (hsq _ (by simp))⟩
+      have hcons : (⟨(((j + 1) ::ₘ s).map (esymm (Fin q) ℝ)).prod,
+          isSymmetric_prod_esymm_real q ((j + 1) ::ₘ s)⟩ : symmetricSubalgebra (Fin q) ℝ) =
+          ⟨esymm (Fin q) ℝ ((i : ℕ) + 1), esymm_isSymmetric (Fin q) ℝ _⟩ *
+            ⟨(s.map (esymm (Fin q) ℝ)).prod, isSymmetric_prod_esymm_real q s⟩ :=
+        Subtype.ext (by simp [i])
+      rw [hcons, map_mul, morrisBFlow_esymm q t i,
+        ih (fun l hl => hspos l (by simp [hl])) (fun l hl => hsq l (by simp [hl])),
+        smul_mul_smul, Multiset.map_cons, Multiset.sum_cons, morrisBScale, ← Real.exp_add]
       congr 2
-      rw [← hi]
-      push_cast
+      push_cast [i]
       ring
 
 theorem morrisBFlow_morrisElementary {n : ℕ} (q : ℕ) (t : ℝ)

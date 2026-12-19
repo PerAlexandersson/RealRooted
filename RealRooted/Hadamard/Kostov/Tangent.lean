@@ -443,48 +443,36 @@ theorem exists_reduced_eigenpolynomial (n j : ℕ) (hj : j + 3 ≤ n) :
         monicPolynomial n v - monicPolynomial n 0 = X * (X + 1) ^ (n - j - 2) * Q ∧
         linearPart n v = eigenvalue n (j + 1) • v := by
   have hn : 2 ≤ n := by lia
-  obtain ⟨H, hGH, -, hHdeg, hH1, hHrefl⟩ :=
-    exists_eigPoly_reduced_factor n j hj
-  obtain ⟨Q, hQ, hQmon, hQd, hQ0, hQrev, hQ1⟩ :=
-    exists_normalized_Phi j H hHdeg hH1 hHrefl
+  obtain ⟨H, hGH, -, hHdeg, hH1, hHrefl⟩ := exists_eigPoly_reduced_factor n j hj
+  obtain ⟨Q, hQ, hQmon, hQd, hQ0, hQrev, hQ1⟩ := exists_normalized_Phi j H hHdeg hH1 hHrefl
   refine ⟨Q, hQmon, hQd, hQ0, hQrev, hQ1, ?_⟩
-  have hX1 : (X + 1 : ℝ[X]) = X - C (-1) := by simp
   set T := X * (X + 1) ^ (n - j - 2) * Q with hT
-  have hTd : T.natDegree ≤ n - 1 := by
-    refine natDegree_mul_le.trans ?_
-    refine (add_le_add natDegree_mul_le le_rfl).trans ?_
-    rw [hQd, natDegree_X, hX1, natDegree_pow, natDegree_X_sub_C]
-    lia
-  have hT1 : T.eval (-1) = 0 := by simp [hT, zero_pow (show n - j - 2 ≠ 0 by lia)]
-  obtain ⟨v, hv⟩ := exists_v_of_T n hn T hTd hT1
-  have hTne : T ≠ 0 :=
-    mul_ne_zero (mul_ne_zero X_ne_zero (pow_ne_zero _ (hX1 ▸ X_sub_C_ne_zero _))) hQmon.ne_zero
+  have hTd : T.natDegree ≤ n - 1 :=
+    (natDegree_mul_le_of_le (natDegree_mul_le_of_le natDegree_X_le (natDegree_pow_le_of_le _
+      (by compute_degree : (X + 1 : ℝ[X]).natDegree ≤ 1))) hQd.le).trans (by lia)
+  obtain ⟨v, hv⟩ := exists_v_of_T n hn T hTd (by simp [hT, zero_pow (show n - j - 2 ≠ 0 by lia)])
+  have hTne : T ≠ 0 := mul_ne_zero (mul_ne_zero X_ne_zero
+    (pow_ne_zero _ (by simpa using X_add_C_ne_zero (1 : ℝ)))) hQmon.ne_zero
   refine ⟨v, ?_, by rw [monicPolynomial_sub, hv], ?_⟩
-  · rintro rfl
-    rw [Tv_zero] at hv
-    exact hTne hv.symm
+  · rintro rfl; rw [Tv_zero] at hv; exact hTne hv.symm
   · have hGv : Gv n v = (-(H.eval 1)⁻¹) • eigPoly n (j + 2) := by
       rw [Gv_eq_Psi n hn, hv]
       refine eq_of_eval_eq_off _ _ {1} fun y hy => ?_
       have hy' : y ≠ 1 := by simpa using hy
       have hy'' : 1 - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hy')
-      rw [Psi_eval n T (hTd.trans (by lia)) y hy']
       have ht1 : y / (1 - y) ≠ -1 := by intro h; field_simp at h; linarith
+      rw [Psi_eval n T (hTd.trans (by lia)) y hy']
       simp only [hT, hQ, eval_mul, eval_X, eval_pow, eval_add, eval_one, eval_C, eval_smul,
-        smul_eq_mul]
-      rw [Phi_eval j H hHdeg.le _ ht1, hGH]
-      simp only [eval_mul, eval_X, eval_sub, eval_C]
-      have e1 : y / (1 - y) + 1 = 1 / (1 - y) := by field_simp; ring
-      have e2 : 1 + y / (1 - y) = 1 / (1 - y) := by field_simp; ring
-      have e3 : y / (1 - y) / (1 / (1 - y)) = y := by field_simp
+        smul_eq_mul, Phi_eval j H hHdeg.le _ ht1, hGH, eval_sub]
       rw [show (1 - y) ^ n = (1 - y) ^ (n - j - 2) * (1 - y) ^ j * (1 - y) ^ 2 by
-        rw [← pow_add, ← pow_add]; congr 1; lia, e1, e2, e3, one_div, inv_pow, inv_pow]
+        rw [← pow_add, ← pow_add]; congr 1; lia]
+      field_simp
+      simp only [add_sub_cancel, sub_add_cancel, div_pow, one_pow]
       field_simp
       ring
-    have e := eigenvalue_spec n (j + 1) (by lia)
-    have heig := (eigPoly_spec n (j + 2) (by lia) (by lia)).2.2
-    apply linearPart_eigen_of_bern n hn v _ e.1
-    rw [e.2, hGv, map_smul, heig, smul_comm]
+    obtain ⟨e1, e2⟩ := eigenvalue_spec n (j + 1) (by lia)
+    apply linearPart_eigen_of_bern n hn v _ e1
+    rw [e2, hGv, map_smul, (eigPoly_spec n (j + 2) (by lia) (by lia)).2.2, smul_comm]
 
 
 end Kostov

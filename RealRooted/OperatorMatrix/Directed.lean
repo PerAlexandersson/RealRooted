@@ -59,30 +59,18 @@ private theorem lagrange_remainder_evaluations
     have hfactor := congrArg (fun p : ℝ[X] ↦ p.derivative.eval r)
       (mul_divByMonic_eq_iff_isRoot.mpr (hroot s hs))
     have hrs := (hroot_data s hs).2.1
+    have h1 := (eq_div_iff hrs).mp (hquot_eval r s hs hrs)
     simp only [derivative_mul, derivative_sub, derivative_X, derivative_C,
       sub_zero, one_mul, eval_add, eval_mul, eval_sub, eval_X, eval_C] at hfactor
     rw [hfr_der] at hfactor
-    calc
-      (f /ₘ (X - C s)).derivative.eval r =
-          -(f /ₘ (X - C s)).eval r / (r - s) := by
-        rw [eq_div_iff hrs]
-        linarith
-      _ = -(f.eval r / (r - s)) / (r - s) := by
-        rw [hquot_eval r s hs hrs]
-      _ = -f.eval r / (r - s) ^ 2 := by field_simp
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← hu_lagrange]
-    simp only [lagInterp, eval_finsetSum, eval_mul, eval_C]
-    apply Finset.sum_congr rfl; intro s hs
-    rw [(hroot_data s hs).2.2, hquot_eval r s hs (hroot_data s hs).2.1]
-  · rw [← hu_lagrange]
-    simp only [lagInterp, map_sum, derivative_C_mul, eval_finsetSum, eval_mul, eval_C]
-    apply Finset.sum_congr rfl; intro s hs
-    rw [(hroot_data s hs).2.2, hquot_derivative_eval s hs]
-  · rw [← hu_lagrange]
-    simp only [lagInterp, eval_finsetSum, eval_mul, eval_C]
-    apply Finset.sum_congr rfl; intro s hs
-    rw [(hroot_data s hs).2.2, hquot_eval 0 s hs (by linarith [(hroot_data s hs).1])]
+    rw [eq_div_iff (pow_ne_zero 2 hrs)]
+    linear_combination (r - s) * hfactor - h1
+  refine ⟨?_, ?_, ?_⟩ <;> rw [← hu_lagrange] <;>
+    simp only [lagInterp, map_sum, derivative_C_mul, eval_finsetSum, eval_mul, eval_C] <;>
+    refine Finset.sum_congr rfl fun s hs => ?_ <;> rw [(hroot_data s hs).2.2]
+  · rw [hquot_eval r s hs (hroot_data s hs).2.1]
+  · rw [hquot_derivative_eval s hs]
+  · rw [hquot_eval 0 s hs (by linarith [(hroot_data s hs).1])]
 
 /-- The Lagrange remainder gives the differential evaluation as a residue sum. -/
 private theorem eval_sub_X_mul_derivative_eq_residue_sum

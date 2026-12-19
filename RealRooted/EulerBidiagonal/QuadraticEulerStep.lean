@@ -477,49 +477,24 @@ theorem generalStep_natDegree_and_leadingCoeff
     (hell : ∀ k ≤ m, 0 < u + v * k) :
     (generalStep κ a b u v q).natDegree = m + 1 ∧
       0 < (generalStep κ a b u v q).leadingCoeff := by
-  let T := generalStep κ a b u v q
-  have htop : T.coeff (m + 1) = (u + v * m) * q.leadingCoeff := by
-    rw [coeff_generalStep]
-    have hzero : q.coeff (m + 1) = 0 := by
-      apply coeff_eq_zero_of_natDegree_lt
-      rw [hqdeg]
-      lia
-    rw [hzero]
+  have hz : ∀ k, m < k → q.coeff k = 0 := fun k hk =>
+    coeff_eq_zero_of_natDegree_lt (by lia)
+  have htop : (generalStep κ a b u v q).coeff (m + 1) = (u + v * m) * q.leadingCoeff := by
+    rw [coeff_generalStep, hz _ (by lia)]
     simp only [mul_zero, zero_add, leadingCoeff, hqdeg]
-  have hle : T.natDegree ≤ m + 1 := by
+  have hle : (generalStep κ a b u v q).natDegree ≤ m + 1 := by
     rw [natDegree_le_iff_coeff_eq_zero]
     intro k hk
     cases k with
     | zero =>
-        rw [coeff_zero_generalStep]
-        have hqzero : q.coeff 0 = 0 := by
-          apply coeff_eq_zero_of_natDegree_lt
-          rw [hqdeg]
-          lia
-        rw [hqzero]
+        rw [coeff_zero_generalStep, hz 0 (by lia)]
         ring
     | succ k =>
-        rw [coeff_generalStep]
-        have hqk : q.coeff (k + 1) = 0 := by
-          apply coeff_eq_zero_of_natDegree_lt
-          rw [hqdeg]
-          lia
-        have hqkm : q.coeff k = 0 := by
-          apply coeff_eq_zero_of_natDegree_lt
-          rw [hqdeg]
-          lia
-        rw [hqk, hqkm]
+        rw [coeff_generalStep, hz _ (by lia), hz _ (by lia)]
         ring
-  have hdeg : T.natDegree = m + 1 :=
-    natDegree_eq_of_le_of_coeff_ne_zero hle (by
-      intro hz
-      have hz' : (u + v * m) * q.leadingCoeff = 0 := by rw [← htop, hz]
-      have hℓ : 0 < u + v * m := hell m le_rfl
-      have hq' : 0 < q.leadingCoeff := hqpos
-      nlinarith)
-  refine ⟨hdeg, ?_⟩
-  rw [leadingCoeff, hdeg, htop]
-  exact mul_pos (hell m le_rfl) hqpos
+  have hpos := mul_pos (hell m le_rfl) hqpos
+  have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact hpos.ne')
+  exact ⟨hdeg, by rw [leadingCoeff, hdeg, htop]; exact hpos⟩
 
 theorem hasNonnegCoeffs_generalStep
     (κ a b u v : ℝ) (q : ℝ[X]) (m : ℕ)

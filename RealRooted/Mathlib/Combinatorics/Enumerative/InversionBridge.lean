@@ -56,52 +56,13 @@ private theorem card_filter_get {α : Type*} (l : List α)
 private theorem inversionSet_cons_head_card {α : Type*} [LinearOrder α] (a : α) (l : List α) :
     ((a :: l).inversionSet.filter (fun p => p.1 = 0)).card =
       ((univ : Finset (Fin l.length)).filter (fun i => decide (l.get i < a))).card := by
-  refine Finset.card_bij'
-    (s := (a :: l).inversionSet.filter (fun p => p.1 = 0))
-    (t := (univ : Finset (Fin l.length)).filter (fun i => decide (l.get i < a)))
-    (fun (p : Fin (a :: l).length × Fin (a :: l).length) hp => p.2.pred ?_)
-    (fun (i : Fin l.length) hi => (0, i.succ)) ?_ ?_ ?_ ?_
-  · have hp := (Finset.mem_filter.1 hp).1
-    have hlt := (Finset.mem_filter.1 hp).2.1
-    intro hzero
-    rw [hzero] at hlt
-    simp at hlt
-  · intro p hp
-    have hp' := (Finset.mem_filter.1 hp).1
-    have hpzero := (Finset.mem_filter.1 hp).2
-    have hlt := (Finset.mem_filter.1 hp').2.2
-    have horder := (Finset.mem_filter.1 hp').2.1
-    have hne : p.2 ≠ 0 := by
-      intro hzero
-      rw [hzero] at horder
-      simp at horder
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq]
-    have hlt' := hlt
-    rw [hpzero] at hlt'
-    have hget : (a :: l).get p.2 = l.get (p.2.pred hne) := by
-      exact (congrArg (a :: l).get (Fin.succ_pred p.2 hne)).symm
-    rwa [hget] at hlt'
-  · intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq] at hi
-    apply Finset.mem_filter.2
-    constructor
-    · apply Finset.mem_filter.2
-      constructor
-      · simp
-      · exact ⟨by simp, by simpa using hi⟩
-    · rfl
-  · intro p hp
-    have hpeq := (Finset.mem_filter.1 hp).2
-    have hp := (Finset.mem_filter.1 hp).1
-    have hne : p.2 ≠ 0 := by
-      have hlt := (Finset.mem_filter.1 hp).2.1
-      intro hzero
-      rw [hzero] at hlt
-      simp at hlt
-    apply Prod.ext
-    · exact hpeq.symm
-    · simp only [Fin.succ_pred]
-  · exact fun i hi => Fin.pred_succ i
+  rw [← Finset.card_image_of_injective _
+    (f := fun i : Fin l.length => ((0 : Fin (l.length + 1)), i.succ))
+    (fun i j h => by simpa using h)]
+  congr 1
+  ext ⟨u, v⟩
+  cases u using Fin.cases <;> cases v using Fin.cases <;>
+    simp [List.inversionSet, (Fin.succ_ne_zero _).symm]
 
 /-- Inversions of `a :: l` off the head are the shifted inversions of `l`. -/
 private theorem inversionSet_cons_tail_card {α : Type*} [LinearOrder α] (a : α) (l : List α) :

@@ -32,7 +32,7 @@ private lemma one_div_lt_of_mul_pos {a b : ℝ} (hab : 0 < a * b) (h : b < a) :
   have hpos : 0 < (a - b) / (a * b) := div_pos (by linarith) hab
   linarith
 
-private lemma key {n : ℕ} (x : Fin n → ℝ) (hx : StrictMono x) (δ : ℝ)
+private theorem key {n : ℕ} (x : Fin n → ℝ) (hx : StrictMono x) (δ : ℝ)
     (hgap : ∀ i j, i < j → x i + δ ≤ x j) (y y' : ℝ) (hyy : y < y')
     (hlt : y' < y + δ) (hy : ∀ i, x i ≠ y) (hy' : ∀ i, x i ≠ y')
     (hn : n ≠ 0) :
@@ -42,45 +42,30 @@ private lemma key {n : ℕ} (x : Fin n → ℝ) (hx : StrictMono x) (δ : ℝ)
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
     apply ne_of_lt
     rw [Fin.sum_univ_castSucc, Fin.sum_univ_succ]
-    have hterm : ∀ i : Fin m,
-        1 / (y - x i.castSucc) ≤ 1 / (y' - x i.succ) := by
-      intro i
-      have hcs := hgap _ _ (Fin.castSucc_lt_succ (i := i))
-      apply le_of_lt
-      apply one_div_lt_of_mul_pos
+    have hsum : ∑ i : Fin m, 1 / (y - x i.castSucc) ≤ ∑ i : Fin m, 1 / (y' - x i.succ) := by
+      refine Finset.sum_le_sum fun i _ => (one_div_lt_of_mul_pos ?_ ?_).le
       · rcases lt_or_ge i.castSucc j with hij | hij
         · have h1 := hgap _ _ hij
-          have h2 : i.succ ≤ j := Fin.castSucc_lt_iff_succ_le.mp hij
-          have h3 := hx.monotone h2
+          have h3 := hx.monotone (Fin.castSucc_lt_iff_succ_le.mp hij)
           apply mul_pos <;> linarith
         · have h1 := hx.monotone hij
-          have h2 : j < i.succ := lt_of_le_of_lt hij Fin.castSucc_lt_succ
-          have h3 := hgap _ _ h2
+          have h3 := hgap _ _ (lt_of_le_of_lt hij Fin.castSucc_lt_succ)
           apply mul_pos_of_neg_of_neg <;> linarith
-      · linarith
-    have hsum := Finset.sum_le_sum
-      (fun i (_ : i ∈ (Finset.univ : Finset (Fin m))) => hterm i)
-    have hl : 1 / (y - x (Fin.last m)) < 0 := by
-      have hlast := hx.monotone (Fin.le_last j)
-      apply div_neg_of_pos_of_neg one_pos
-      linarith
-    have hr : 0 < 1 / (y' - x 0) := by
-      have hfirst := hx.monotone (Fin.zero_le j)
-      apply div_pos one_pos
-      linarith
+      · linarith [hgap _ _ (Fin.castSucc_lt_succ (i := i))]
+    have hl := div_neg_of_pos_of_neg one_pos
+      (show y - x (Fin.last m) < 0 by linarith [hx.monotone (Fin.le_last j)])
+    have hr := div_pos one_pos (show 0 < y' - x 0 by linarith [hx.monotone (Fin.zero_le j)])
     linarith
   · push Not at h
     apply ne_of_gt
-    apply Finset.sum_lt_sum_of_nonempty
-    · exact Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩
-    · intro i _
-      apply one_div_lt_of_mul_pos
-      · rcases lt_or_gt_of_ne (hy i) with h1 | h1
-        · apply mul_pos <;> linarith
-        · have h2 := h i h1
-          have h3 := lt_of_le_of_ne h2 (Ne.symm (hy' i))
-          apply mul_pos_of_neg_of_neg <;> linarith
-      · linarith
+    refine Finset.sum_lt_sum_of_nonempty
+      (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩) fun i _ => ?_
+    apply one_div_lt_of_mul_pos
+    · rcases lt_or_gt_of_ne (hy i) with h1 | h1
+      · apply mul_pos <;> linarith
+      · have h3 := lt_of_le_of_ne (h i h1) (Ne.symm (hy' i))
+        apply mul_pos_of_neg_of_neg <;> linarith
+    · linarith
 
 private lemma sign_near_simple_root (p : ℝ[X]) (s t : ℝ) (hs : p.IsRoot s)
     (hd : eval s (derivative p) ≠ 0) (hts : t ≠ s)

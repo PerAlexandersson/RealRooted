@@ -77,53 +77,41 @@ private lemma interl_sum4_right {p q₁ q₂ q₃ q₄ : ℝ[X]} {a₁ a₂ a₃
 
 /-- The step with nonzero `r`: the output is `(r, L, N)` with `N = a L + b X r +
 (c - a l) X p + d X u`, and `r`, `L` are both common left interleavers of the four summands. -/
-private lemma isOrderedPFTriple_step_of_ne_zero {l a b c d : ℝ} (hl : 0 < l) (ha : 0 ≤ a)
+private theorem isOrderedPFTriple_step_of_ne_zero {l a b c d : ℝ} (hl : 0 < l) (ha : 0 ≤ a)
     (hb : 0 ≤ b) (hd : 0 ≤ d) (hc : a * l ≤ c) {p u r : ℝ[X]} (h : IsOrderedPFTriple p u r)
     (hr0 : r ≠ 0) :
     IsOrderedPFTriple r (r + C l * (X * p))
       (C c * (X * p) + C d * (X * u) + (C a + C b * X) * r) := by
   obtain ⟨hp, hu, hr, hpu, hpr, hur⟩ := h
-  have hrXp : Interl r (X * p) := interl_mul_X_of_interl hpr hp.hasNonnegCoeffs hr.hasNonnegCoeffs
-  have hrXu : Interl r (X * u) := interl_mul_X_of_interl hur hu.hasNonnegCoeffs hr.hasNonnegCoeffs
-  have hrXr : Interl r (X * r) :=
-    interl_mul_X_of_interl hr.interl_self hr.hasNonnegCoeffs hr.hasNonnegCoeffs
-  have hXpXp : Interl (X * p) (X * p) := hp.X_mul.interl_self
-  have hXpXu : Interl (X * p) (X * u) := hpu.mul_X_both
-  have hXpXr : Interl (X * p) (X * r) := hpr.mul_X_both
+  have hnr := hr.hasNonnegCoeffs
   have hnXp := hp.X_mul.hasNonnegCoeffs
   have hnXu := hu.X_mul.hasNonnegCoeffs
   have hnXr := hr.X_mul.hasNonnegCoeffs
   have hnLXp := hasNonnegCoeffs_C_mul hl.le hnXp
-  have hnL : HasNonnegCoeffs (r + C l * (X * p)) := hr.hasNonnegCoeffs.add hnLXp
+  have hnL := hnr.add hnLXp
+  have hrXp : Interl r (X * p) := interl_mul_X_of_interl hpr hp.hasNonnegCoeffs hnr
+  have hrXu : Interl r (X * u) := interl_mul_X_of_interl hur hu.hasNonnegCoeffs hnr
+  have hrXr : Interl r (X * r) := interl_mul_X_of_interl hr.interl_self hnr hnr
   have hrL : Interl r (r + C l * (X * p)) :=
     interl_add_right_of_common_left_of_nonneg hr.interl_self
-      (hrXp.C_mul_right_of_nonneg hl.le) hr.hasNonnegCoeffs hnLXp
-  have hL : IsPFPolynomial (r + C l * (X * p)) := isPFPolynomial_of_interl_left hr0 hrL hnL
-  have hLXp : Interl (r + C l * (X * p)) (X * p) :=
-    interl_add_left_of_common_right_of_nonneg hrXp (hXpXp.C_mul_left_of_nonneg hl.le)
-      hr.hasNonnegCoeffs hnLXp
-  have hLXu : Interl (r + C l * (X * p)) (X * u) :=
-    interl_add_left_of_common_right_of_nonneg hrXu (hXpXu.C_mul_left_of_nonneg hl.le)
-      hr.hasNonnegCoeffs hnLXp
-  have hLXr : Interl (r + C l * (X * p)) (X * r) :=
-    interl_add_left_of_common_right_of_nonneg hrXr (hXpXr.C_mul_left_of_nonneg hl.le)
-      hr.hasNonnegCoeffs hnLXp
+      (hrXp.C_mul_right_of_nonneg hl.le) hnr hnLXp
+  have hL := isPFPolynomial_of_interl_left hr0 hrL hnL
   have hN : C c * (X * p) + C d * (X * u) + (C a + C b * X) * r =
       C a * (r + C l * (X * p)) + C b * (X * r) + C (c - a * l) * (X * p) +
         C d * (X * u) := by
     simp only [map_sub, map_mul]
     ring
-  have hnN : HasNonnegCoeffs (C a * (r + C l * (X * p)) + C b * (X * r) +
-      C (c - a * l) * (X * p) + C d * (X * u)) :=
-    (((hasNonnegCoeffs_C_mul ha hnL).add (hasNonnegCoeffs_C_mul hb hnXr)).add
-      (hasNonnegCoeffs_C_mul (sub_nonneg.mpr hc) hnXp)).add (hasNonnegCoeffs_C_mul hd hnXu)
-  have hrN : Interl r (C a * (r + C l * (X * p)) + C b * (X * r) + C (c - a * l) * (X * p) +
-      C d * (X * u)) :=
-    interl_sum4_right hrL hrXr hrXp hrXu hnL hnXr hnXp hnXu ha hb (sub_nonneg.mpr hc) hd
-  have hLN : Interl (r + C l * (X * p)) (C a * (r + C l * (X * p)) + C b * (X * r) +
-      C (c - a * l) * (X * p) + C d * (X * u)) :=
-    interl_sum4_right hL.interl_self hLXr hLXp hLXu hnL hnXr hnXp hnXu ha hb
-      (sub_nonneg.mpr hc) hd
+  have hnN := (((hasNonnegCoeffs_C_mul ha hnL).add (hasNonnegCoeffs_C_mul hb hnXr)).add
+    (hasNonnegCoeffs_C_mul (sub_nonneg.mpr hc) hnXp)).add (hasNonnegCoeffs_C_mul hd hnXu)
+  have hrN := interl_sum4_right hrL hrXr hrXp hrXu hnL hnXr hnXp hnXu ha hb (sub_nonneg.mpr hc) hd
+  have hLN := interl_sum4_right hL.interl_self
+    (interl_add_left_of_common_right_of_nonneg hrXr
+      (hpr.mul_X_both.C_mul_left_of_nonneg hl.le) hnr hnLXp)
+    (interl_add_left_of_common_right_of_nonneg hrXp
+      (hp.X_mul.interl_self.C_mul_left_of_nonneg hl.le) hnr hnLXp)
+    (interl_add_left_of_common_right_of_nonneg hrXu
+      (hpu.mul_X_both.C_mul_left_of_nonneg hl.le) hnr hnLXp)
+    hnL hnXr hnXp hnXu ha hb (sub_nonneg.mpr hc) hd
   rw [hN]
   exact ⟨hr, hL, isPFPolynomial_of_interl_left hr0 hrN hnN, hrL, hrN, hLN⟩
 

@@ -387,47 +387,28 @@ theorem mixedCharacteristic_two_rank_one :
       | 0 => Matrix.diagonal ![1, 0]
       | 1 => Matrix.diagonal ![0, 1]) =
       (Polynomial.X - Polynomial.C 1) ^ 2 := by
-  let x : MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ :=
-    MvPolynomial.X (Sum.inl 0)
-  let y : MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ :=
-    MvPolynomial.X (Sum.inr 0)
-  let z : MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ :=
-    MvPolynomial.X (Sum.inr 1)
-  let P : MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ :=
-    x ^ 2 + x * y + x * z + y * z
+  let x : MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ := MvPolynomial.X (Sum.inl 0)
+  let y : MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ := MvPolynomial.X (Sum.inr 0)
+  let z : MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ := MvPolynomial.X (Sum.inr 1)
+  let P : MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ := x ^ 2 + x * y + x * z + y * z
   have hp : pencil (m := 2) (n := 2)
       (fun i : Fin 2 => match i with
       | 0 => Matrix.diagonal ![1, 0]
       | 1 => Matrix.diagonal ![0, 1]) = P := by
-    unfold pencil realDetPencil
-    let M : Matrix (Fin 2) (Fin 2)
-        (MvPolynomial (Sum (Fin 1) (Fin 2)) ℝ) := fun i j =>
-      MvPolynomial.C ((0 : Matrix (Fin 2) (Fin 2) ℝ) i j) +
-        ∑ k : Sum (Fin 1) (Fin 2),
-          MvPolynomial.X k *
-            MvPolynomial.C ((pencilMatrices (fun i : Fin 2 => match i with
-              | 0 => Matrix.diagonal ![1, 0]
-              | 1 => Matrix.diagonal ![0, 1]) k) i j)
-    change Matrix.det M = _
-    rw [Matrix.det_fin_two M]
-    simp [M, pencilMatrices]
+    unfold pencil realDetPencil mvDetPencil
+    refine (Matrix.det_fin_two _).trans ?_
+    simp [pencilMatrices, P, x, y, z]
     ring
   have hy : MvPolynomial.pderiv (Sum.inr (0 : Fin 2)) P = x + z := by simp [P, x, y, z]
   have hz : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) P = x + y := by simp [P, x, y, z]
-  have hsecond : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) (P - (x + z)) =
-      x + y - 1 := by
+  have hsecond : MvPolynomial.pderiv (Sum.inr (1 : Fin 2)) (P - (x + z)) = x + y - 1 := by
     rw [map_sub, hz]
     simp [x, z]
+  have hop : operatorList 2 = [Sum.inr (0 : Fin 2), Sum.inr (1 : Fin 2)] := by decide
   unfold mixedCharacteristic mixedCharacteristicMv
-  rw [hp]
-  have hop : operatorList 2 =
-      [Sum.inr (0 : Fin 2), Sum.inr (1 : Fin 2)] := by
-    decide
-  rw [hop, oneSubPderivList_cons, oneSubPderivList_cons]
-  simp only [oneSubPderivList_nil]
-  rw [show oneSubPderiv (Sum.inr (0 : Fin 2)) P = P - (x + z) by
-    rw [oneSubPderiv, hy]]
-  rw [oneSubPderiv, hsecond]
+  rw [hp, hop, oneSubPderivList_cons, oneSubPderivList_cons, oneSubPderivList_nil]
+  simp only [oneSubPderiv]
+  rw [hy, hsecond]
   simp [commonPhaseRestriction, outputWeights, x, y, z, P]
   ring
 

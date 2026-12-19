@@ -27,51 +27,36 @@ private theorem evenDerivativeOperator_exp_X_mul (c : ℝ) (p : ℝ[X]) :
     evenDerivativeOperator (fun k => c ^ k / k.factorial) (X * p) =
       X * evenDerivativeOperator (fun k => c ^ k / k.factorial) p +
         C (2 * c) * X * evenDerivativeOperator (fun k => c ^ k / k.factorial) p.derivative := by
-  let m := p.natDegree + 1
-  have hp : p.natDegree / 2 < m := by dsimp [m]; lia
+  obtain ⟨m, hm⟩ : ∃ m, m = p.natDegree + 1 := ⟨_, rfl⟩
   have hXp : (X * p).natDegree / 2 < m + 1 := by
-    have := natDegree_mul_le (p := (X : ℝ[X])) (q := p)
-    simp only [natDegree_X] at this
-    dsimp [m]
+    have := natDegree_mul_le_of_le (p := (X : ℝ[X])) natDegree_X_le (le_refl p.natDegree)
     lia
-  have hp' : p.derivative.natDegree / 2 < m := by
-    have := p.natDegree_derivative
-    dsimp [m]
-    lia
-  rw [evenDerivativeOperator_eq_sum_range hXp, evenDerivativeOperator_eq_sum_range hp,
-    evenDerivativeOperator_eq_sum_range hp']
+  rw [evenDerivativeOperator_eq_sum_range hXp,
+    evenDerivativeOperator_eq_sum_range (m := m) (by lia),
+    evenDerivativeOperator_eq_sum_range (m := m) (by have := natDegree_derivative_le p; lia)]
   have hder (k : ℕ) : (derivative^[2 * k]) (X * p) =
       X * (derivative^[2 * k]) p + C (2 * k : ℝ) * (derivative^[2 * k - 1]) p := by
     rw [mul_comm X p, iterate_derivative_mul_X, nsmul_eq_mul]
     simp only [map_mul, map_ofNat, map_natCast, Nat.cast_mul, Nat.cast_ofNat]
     ring
   simp_rw [hder, mul_add]
-  rw [sum_add_distrib]
-  have hfirst : (∑ k ∈ range (m + 1), C (c ^ k / k.factorial) * X ^ k *
-      (X * (derivative^[2 * k]) p)) =
-      X * ∑ k ∈ range m, C (c ^ k / k.factorial) * X ^ k * (derivative^[2 * k]) p := by
-    rw [sum_range_succ, iterate_derivative_eq_zero (by dsimp [m]; lia)]
-    simp only [mul_zero, add_zero, mul_sum]
-    apply sum_congr rfl
-    intro k _
-    ring
-  rw [hfirst]
+  rw [sum_add_distrib, sum_range_succ, iterate_derivative_eq_zero (by lia)]
   congr 1
+  · simp only [mul_zero, add_zero, mul_sum]
+    exact sum_congr rfl fun k _ => by ring
   rw [sum_range_succ']
   simp only [Nat.cast_zero, mul_zero, map_zero, zero_mul, add_zero]
   rw [mul_sum]
-  apply sum_congr rfl
-  intro k _
-  have hk : 2 * (k + 1) - 1 = 2 * k + 1 := by lia
-  rw [hk, Function.iterate_succ_apply, pow_succ]
-  have hcoef : c ^ (k + 1) / ((k + 1).factorial : ℝ) * (2 * (k + 1) : ℝ) =
-      2 * c * (c ^ k / k.factorial) := by
+  refine sum_congr rfl fun k _ => ?_
+  have hcoef : C (c ^ (k + 1) / ((k + 1).factorial : ℝ)) * C (2 * (k + 1) : ℝ) =
+      C (2 * c) * C (c ^ k / k.factorial) := by
+    rw [← C_mul, ← C_mul]
+    congr 1
     rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, pow_succ]
     field_simp
-  have hcoef' := congrArg (C : ℝ →+* ℝ[X]) hcoef
-  simp only [map_mul, pow_succ] at hcoef'
-  simp only [Nat.cast_add, Nat.cast_one, map_mul]
-  linear_combination (X ^ (k + 1) * (derivative^[2 * k]) p.derivative) * hcoef'
+  rw [show 2 * (k + 1) - 1 = 2 * k + 1 by lia, Function.iterate_succ_apply, pow_succ]
+  simp only [Nat.cast_add, Nat.cast_one, map_mul, pow_succ] at hcoef ⊢
+  linear_combination (X ^ (k + 1) * (derivative^[2 * k]) p.derivative) * hcoef
 
 /-- Multiplication by the input variable intertwines the matching map with
 `a X A + 2 b X A D`. -/

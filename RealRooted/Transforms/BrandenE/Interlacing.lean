@@ -243,21 +243,14 @@ private theorem exists_rootMove_chain_of_forall₂ :
       exact ⟨[0], by simp, by simp, by simp, by simp [rootsInUnitBox], by simp⟩
   | @cons u v xs ys huv htail ih =>
       intro hxs hys
-      have hu : (-1 : ℝ) ≤ u ∧ u ≤ 0 := hxs u (by simp)
       have hv : (-1 : ℝ) ≤ v ∧ v ≤ 0 := hys v (by simp)
-      have hxs_tail : rootsInUnitBox (xs : Multiset ℝ) := by
-        intro r hr
-        exact hxs r (Multiset.mem_cons_of_mem hr)
-      have hys_tail : rootsInUnitBox (ys : Multiset ℝ) := by
-        intro r hr
-        exact hys r (Multiset.mem_cons_of_mem hr)
+      have hxt : rootsInUnitBox (xs : Multiset ℝ) :=
+        fun r hr => hxs r (Multiset.mem_cons_of_mem hr)
       obtain ⟨ms, hms0, hhead, hlast, hbox, hchain⟩ :=
-        ih hxs_tail hys_tail
-      let lift : Multiset ℝ → Multiset ℝ := fun s ↦ v ::ₘ s
-      refine ⟨(u ::ₘ (xs : Multiset ℝ)) :: ms.map lift, by simp,
-        by simp, ?_, ?_, ?_⟩
+        ih hxt fun r hr => hys r (Multiset.mem_cons_of_mem hr)
+      refine ⟨(u ::ₘ (xs : Multiset ℝ)) :: ms.map (v ::ₘ ·), by simp, by simp, ?_, ?_, ?_⟩
       · rw [List.getLast?_cons, List.getLast?_map, hlast]
-        simp [lift]
+        simp
       · intro s hs
         simp only [List.mem_cons, List.mem_map] at hs
         rcases hs with rfl | ⟨t, ht, rfl⟩
@@ -266,17 +259,11 @@ private theorem exists_rootMove_chain_of_forall₂ :
           rcases Multiset.mem_cons.mp hr with rfl | hr
           · exact hv
           · exact hbox t ht r hr
-      · apply List.IsChain.cons
+      · refine List.IsChain.cons ?_ fun s hs => ?_
         · rw [List.isChain_map]
-          exact List.IsChain.imp
-            (S := fun a b ↦ IsRootMove (lift a) (lift b))
-            (fun {_a _b} h ↦ IsRootMove.cons v hv h) hchain
-        · intro s hs
-          have hs' := Option.mem_def.mp hs
-          rw [List.head?_map, hhead] at hs'
-          simp only [Option.map_some, Option.some.injEq] at hs'
-          subst s
-          exact ⟨u, v, xs, hxs_tail, huv, rfl, rfl⟩
+          exact hchain.imp fun {_ _} h => IsRootMove.cons v hv h
+        · obtain rfl : (v ::ₘ (xs : Multiset ℝ)) = s := by simpa [List.head?_map, hhead] using hs
+          exact ⟨u, v, xs, hxt, huv, rfl, rfl⟩
 
 private theorem List.getD_zero_eq_of_head?_eq_some
     {A : Type*} {l : List A} {a d : A} (h : l.head? = some a) :

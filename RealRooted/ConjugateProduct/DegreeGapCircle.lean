@@ -109,44 +109,33 @@ theorem exists_distinct_dominant_on_level_circle {A B : ℂ[X]} (hA : A ≠ 0) (
       (‖B.leadingCoeff‖ * r ^ B.natDegree - coefficientMagnitudeBound B.eraseLead r) < T) :
     ∃ y : ℂ, ‖y‖ = T ∧ ∃ z ∈ (A - C y * B).roots, ∃ w ∈ (A - C y * B).roots,
       z ≠ w ∧ ‖z‖ = ‖w‖ ∧ ∀ v ∈ (A - C y * B).roots, ‖v‖ ≤ ‖z‖ := by
-  classical
   have hdeg : B.natDegree < A.natDegree := by lia
-  have hden : 0 < ‖B.leadingCoeff‖ * r ^ B.natDegree -
-      coefficientMagnitudeBound B.eraseLead r := by
-    linarith [coefficientMagnitudeBound_nonneg B.eraseLead hr.le]
-  have hTpos : 0 < T := lt_of_le_of_lt
-    (div_nonneg (coefficientMagnitudeBound_nonneg A hr.le) hden.le) hT
+  have hTpos : 0 < T := lt_of_le_of_lt (div_nonneg (coefficientMagnitudeBound_nonneg A hr.le)
+    (by linarith [coefficientMagnitudeBound_nonneg B.eraseLead hr.le])) hT
   let F : AddCircle (1 : ℝ) → ℂ[X] := fun u => A - C ((T : ℂ) * fourier 1 u) * B
   have hnat (u) : (F u).natDegree = A.natDegree :=
     natDegree_sub_eq_left_of_natDegree_lt ((natDegree_C_mul_le _ B).trans_lt hdeg)
-  have hFne (u) : F u ≠ 0 := by
-    apply ne_zero_of_natDegree_gt (n := 0)
-    rw [hnat]
-    lia
-  have hFdeg (u) : (F u).degree = A.natDegree := by rw [degree_eq_natDegree (hFne u), hnat]
-  have hcoeff (i) : Continuous (fun u => (F u).coeff i) := by
-    dsimp only [F]
-    simp only [coeff_sub, coeff_C_mul]
-    exact continuous_const.sub ((continuous_const.mul (fourier 1).continuous).mul continuous_const)
+  have hFne (u) : F u ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hnat]; lia)
   have hnorm (u : AddCircle (1 : ℝ)) : ‖(T : ℂ) * fourier 1 u‖ = T := by
     rw [norm_mul, fourier_apply, Circle.norm_coe, mul_one, Complex.norm_real,
       Real.norm_eq_abs, abs_of_pos hTpos]
   by_contra hnot
-  have huniq (u) (z) (hz : z ∈ (F u).roots) (w) (hw : w ∈ (F u).roots)
-      (hzn : ‖z‖ = (F u).rootRadius) (hwn : ‖w‖ = (F u).rootRadius) : z = w := by
-    by_contra hne
-    exact hnot ⟨(T : ℂ) * fourier 1 u, hnorm u, z, hz, w, hw, hne,
-      hzn.trans hwn.symm, fun v hv => hzn ▸ norm_le_rootRadius hv⟩
   obtain ⟨g, hg, hgr⟩ := exists_continuous_dominant_loop (by lia : A.natDegree ≠ 0)
-    hFdeg hcoeff huniq
+    (fun u => by rw [degree_eq_natDegree (hFne u), hnat])
+    (fun i => by
+      simp only [coeff_sub, coeff_C_mul]
+      exact continuous_const.sub
+        ((continuous_const.mul (fourier 1).continuous).mul continuous_const))
+    fun u z hz w hw hzn hwn => by_contra fun hne =>
+      hnot ⟨(T : ℂ) * fourier 1 u, hnorm u, z, hz, w, hw, hne, hzn.trans hwn.symm,
+        fun v hv => hzn ▸ norm_le_rootRadius hv⟩
   have hout (u) : r < ‖g u‖ := by
     have hy : (T : ℂ) * fourier 1 u ≠ 0 := norm_pos_iff.mp (by rw [hnorm]; exact hTpos)
     obtain ⟨z, hz, hzr⟩ := exists_root_norm_gt_sub_C_mul hB hdeg hy
       (fun z hz => norm_eval_lt_level_mul_of_quotient_bound hr.le hBtail hT (hnorm u) hz)
     exact hzr.trans_le ((hgr u).2 ▸ norm_le_rootRadius hz)
-  apply not_continuous_outer_root_loop hA hB hgap hr hTpos hAtail hBtail hg hout
-  intro u
-  have he := (isRoot_of_mem_roots (hgr u).1).eq_zero
-  simpa only [F, eval_sub, eval_mul, eval_C, sub_eq_zero] using he
+  refine not_continuous_outer_root_loop hA hB hgap hr hTpos hAtail hBtail hg hout fun u => ?_
+  simpa only [F, eval_sub, eval_mul, eval_C, sub_eq_zero] using
+    (isRoot_of_mem_roots (hgr u).1).eq_zero
 
 end Polynomial

@@ -661,39 +661,26 @@ private theorem entire_identity {φ φs : ℂ → ℂ} (hφ : Differentiable ℂ
     ∀ z, Complex.exp (φ z) * (gprod α z * gprod β z * gprod βs (-z ^ 2)) +
         Complex.exp (φ (-z)) * (gprod α (-z) * gprod β (-z) * gprod βs (-(-z) ^ 2)) =
       2 * Complex.exp (φs (z ^ 2)) * (gprod αs (z ^ 2) * gprod β (-z) * gprod β z) := by
-  have dα := gprod_differentiable hα sα
-  have dβ := gprod_differentiable hβ sβ
-  have dαs := gprod_differentiable hαs sαs
-  have dβs := gprod_differentiable hβs sβs
-  set L : ℂ → ℂ := fun z =>
-    Complex.exp (φ z) * (gprod α z * gprod β z * gprod βs (-z ^ 2)) +
-    Complex.exp (φ (-z)) * (gprod α (-z) * gprod β (-z) * gprod βs (-(-z) ^ 2))
-  set R : ℂ → ℂ := fun z =>
-      2 * Complex.exp (φs (z ^ 2)) * (gprod αs (z ^ 2) * gprod β (-z) * gprod β z)
-  have hL : Differentiable ℂ L := by simp only [L]; fun_prop
-  have hR : Differentiable ℂ R := by simp only [R]; fun_prop
-  -- the three denominators are nonzero near `0`
-  have c1 : ∀ᶠ z in 𝓝 (0 : ℂ), gprod β (-z) ≠ 0 :=
-    ((dβ.comp differentiable_neg).continuous.continuousAt (x := 0)).eventually_ne
-      (by simp [gprod_zero])
-  have c2 : ∀ᶠ z in 𝓝 (0 : ℂ), gprod β z ≠ 0 :=
-    (dβ.continuous.continuousAt (x := 0)).eventually_ne (by simp [gprod_zero])
-  have c3 : ∀ᶠ z in 𝓝 (0 : ℂ), gprod βs (-z ^ 2) ≠ 0 :=
-    ((dβs.comp (by fun_prop : Differentiable ℂ (fun z : ℂ => -z ^ 2))).continuous.continuousAt
-      (x := 0)).eventually_ne (by simp [gprod_zero])
-  have hev : L =ᶠ[𝓝 0] R := by
-    filter_upwards [c1, c2, c3] with z h1 h2 h3
-    have h := hrel z (by rwa [tprod_one_sub_eq]) (by rwa [tprod_one_sub_eq, neg_neg])
-      (by rwa [tprod_one_sub_eq])
-    rw [tprod_one_sub_eq, tprod_one_sub_eq, tprod_one_sub_eq, neg_neg] at h
-    change Complex.exp (φ z) * gprod α z / gprod β (-z) +
-        Complex.exp (φ (-z)) * gprod α (-z) / gprod β z =
-      2 * Complex.exp (φs (z ^ 2)) * gprod αs (z ^ 2) / gprod βs (-z ^ 2) at h
-    simp only [L, R, neg_sq]
-    field_simp at h
-    linear_combination h
-  exact fun z => congrFun (AnalyticOnNhd.eq_of_eventuallyEq
-    (fun z _ => hL.analyticAt z) (fun z _ => hR.analyticAt z) hev) z
+  have dα := gprod_differentiable hα sα; have dβ := gprod_differentiable hβ sβ
+  have dαs := gprod_differentiable hαs sαs; have dβs := gprod_differentiable hβs sβs
+  have hc (f : ℂ → ℂ) (hf : Differentiable ℂ f) (h0 : f 0 ≠ 0) : ∀ᶠ z in 𝓝 (0 : ℂ), f z ≠ 0 :=
+    hf.continuous.continuousAt.eventually_ne h0
+  have c1 := hc (fun z => gprod β (-z)) (by fun_prop) (by simp [gprod_zero])
+  have c2 := hc _ dβ (by simp [gprod_zero])
+  have c3 := hc (fun z => gprod βs (-z ^ 2)) (by fun_prop) (by simp [gprod_zero])
+  refine funext_iff.mp (AnalyticOnNhd.eq_of_eventuallyEq (z₀ := 0)
+    (fun z _ => Differentiable.analyticAt (by fun_prop) z)
+    (fun z _ => Differentiable.analyticAt (by fun_prop) z) ?_)
+  filter_upwards [c1, c2, c3] with z h1 h2 h3
+  have h := hrel z (by rwa [tprod_one_sub_eq]) (by rwa [tprod_one_sub_eq, neg_neg])
+    (by rwa [tprod_one_sub_eq])
+  simp only [tprod_one_sub_eq, neg_neg] at h
+  change Complex.exp (φ z) * gprod α z / gprod β (-z) +
+      Complex.exp (φ (-z)) * gprod α (-z) / gprod β z =
+    2 * Complex.exp (φs (z ^ 2)) * gprod αs (z ^ 2) / gprod βs (-z ^ 2) at h
+  simp only [neg_sq]
+  field_simp at h
+  linear_combination h
 
 /-- A product of three exponentially bounded factors is bounded by `exp (C * T)`. -/
 private theorem norm_mul_mul_le_exp {a b c : ℂ} {s₁ s₂ s₃ t₁ t₂ t₃ C T : ℝ}
