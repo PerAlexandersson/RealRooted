@@ -216,50 +216,25 @@ private theorem shiftedChebyshevFamily_affine (c : ℝ) (n : ℕ) :
 private theorem shiftedChebyshevFamily_zero_strictInterl_parameter
     (c : ℝ) (n : ℕ) :
     StrictInterl (shiftedChebyshevFamily 0 n) (shiftedChebyshevFamily c (n + 1)) := by
-  let h := shiftedChebyshevFamily 0 n
-  let f := shiftedChebyshevFamily 0 (n + 1)
-  have hhf : StrictInterl h f := by
-    simpa [h, f, shiftedChebyshevFamily] using
-      constantLagFamily_strictInterl (b := 1) one_ne_zero 2 0 n
-  have hhpos : HasPosLeadingCoeff h := by
-    exact hasPosLeadingCoeff_of_monic <| by
-      simpa [h, shiftedChebyshevFamily] using
-        (constantLagFamily_isMonicOfDegree 1 2 0 n).monic
-  have hfpos : HasPosLeadingCoeff f := by
-    exact hasPosLeadingCoeff_of_monic <| by
-      simpa [f, shiftedChebyshevFamily] using
-        (constantLagFamily_isMonicOfDegree 1 2 0 (n + 1)).monic
-  have hqmono : (shiftedChebyshevFamily c (n + 1)).Monic := by
-    simpa [shiftedChebyshevFamily] using
-      (constantLagFamily_isMonicOfDegree 1 2 c (n + 1)).monic
-  have hqsplits : (shiftedChebyshevFamily c (n + 1)).Splits := by
-    simpa [shiftedChebyshevFamily] using
-      (constantLagFamily_strictInterl (b := 1) one_ne_zero 2 c (n + 1)).1.2
-  apply strictInterl_of_wronskian_eval_nonneg_of_nodup
-    (hasPosLeadingCoeff_of_monic hqmono) hhpos hqsplits hhf.1.2
-  · have hhdeg : h.natDegree = n := by
-      simpa [h, shiftedChebyshevFamily] using
-        (constantLagFamily_isMonicOfDegree 1 2 0 n).natDegree_eq
-    have hqdeg : (shiftedChebyshevFamily c (n + 1)).natDegree = n + 1 := by
-      simpa [shiftedChebyshevFamily] using
-        (constantLagFamily_isMonicOfDegree 1 2 c (n + 1)).natDegree_eq
-    rw [hhdeg, hqdeg]
+  have hM (c : ℝ) (m : ℕ) : (shiftedChebyshevFamily c m).IsMonicOfDegree m :=
+    constantLagFamily_isMonicOfDegree 1 2 c m
+  have hhf : StrictInterl (shiftedChebyshevFamily 0 n) (shiftedChebyshevFamily 0 (n + 1)) :=
+    constantLagFamily_strictInterl one_ne_zero 2 0 n
+  have hhpos := hasPosLeadingCoeff_of_monic (hM 0 n).monic
+  have hqsplits : (shiftedChebyshevFamily c (n + 1)).Splits :=
+    (constantLagFamily_strictInterl (b := 1) one_ne_zero 2 c (n + 1)).1.2
+  refine strictInterl_of_wronskian_eval_nonneg_of_nodup
+    (hasPosLeadingCoeff_of_monic (hM c (n + 1)).monic) hhpos hqsplits hhf.1.2
+    ?_ ?_ (constantLagFamily_hasSimpleRoots (b := 1) one_ne_zero 2 c (n + 1)).roots_nodup
+    fun t => ?_
+  · rw [(hM 0 n).natDegree_eq, (hM c (n + 1)).natDegree_eq]
     exact Nat.le_succ n
-  · have hhdeg : h.natDegree = n := by
-      simpa [h, shiftedChebyshevFamily] using
-        (constantLagFamily_isMonicOfDegree 1 2 0 n).natDegree_eq
-    have hqdeg : (shiftedChebyshevFamily c (n + 1)).natDegree = n + 1 := by
-      simpa [shiftedChebyshevFamily] using
-        (constantLagFamily_isMonicOfDegree 1 2 c (n + 1)).natDegree_eq
-    rw [hhdeg, hqdeg]
-  · simpa [shiftedChebyshevFamily] using
-      (constantLagFamily_hasSimpleRoots (b := 1) one_ne_zero 2 c (n + 1)).roots_nodup
-  · intro t
-    have hW := wronskian_eval_nonneg_of_strictInterl hfpos hhpos hhf t
-    rw [shiftedChebyshevFamily_affine, Polynomial.wronskian_add_right,
+  · rw [(hM 0 n).natDegree_eq, (hM c (n + 1)).natDegree_eq]
+  · have hW := wronskian_eval_nonneg_of_strictInterl
+      (hasPosLeadingCoeff_of_monic (hM 0 (n + 1)).monic) hhpos hhf t
+    rwa [shiftedChebyshevFamily_affine, Polynomial.wronskian_add_right,
       Polynomial.wronskian_C_mul_right, Polynomial.wronskian_self_eq_zero,
       mul_zero, add_zero]
-    exact hW
 
 /-- Increasing the initial-row parameter moves every root to the left, in
 the library's equal-degree proper-position convention. -/

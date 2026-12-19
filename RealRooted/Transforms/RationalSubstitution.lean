@@ -476,42 +476,25 @@ theorem quadraticSubstitution_splits_and_roots_nonpos_iff
       (p.Splits ∧ ∀ r ∈ p.roots, r ≤ 0 ∧ 0 ≤ 1 - 4 * s * r) := by
   constructor
   · rintro ⟨hQsplit, hQroots⟩
-    have hcriterion := (quadraticSubstitution_splits_iff hp).mp hQsplit
-    refine ⟨hcriterion.1, ?_⟩
-    intro r hr
-    have hpull := exists_mem_eq_eval_div_of_isRoot
-      (A := (X : ℝ[X])) (B := (1 + C s * X) ^ 2)
-      (I := {x : ℝ | x ≤ 0}) hp (quadratic_denominator_ne_zero s)
-      (isCoprime_X_quadratic_denominator s)
+    have hc := (quadraticSubstitution_splits_iff hp).mp hQsplit
+    refine ⟨hc.1, fun r hr => ⟨?_, hc.2 r hr⟩⟩
+    obtain ⟨x, hx, -, hratio⟩ := exists_mem_eq_eval_div_of_isRoot
+      (A := (X : ℝ[X])) (B := (1 + C s * X) ^ 2) (I := {x : ℝ | x ≤ 0}) hp
+      (quadratic_denominator_ne_zero s) (isCoprime_X_quadratic_denominator s)
       (hasNonconstantRatio_X_quadratic_denominator s) hQsplit hQroots
       ((Polynomial.mem_roots hp).mp hr) (quadratic_fiber_natDegree_ne_zero s r)
-    obtain ⟨x, hx, hden, hratio⟩ := hpull
-    simp only [Polynomial.eval_X, Polynomial.eval_pow, Polynomial.eval_add,
-      Polynomial.eval_one, Polynomial.eval_mul, Polynomial.eval_C] at hden hratio
-    refine ⟨?_, hcriterion.2 r hr⟩
-    rw [hratio]
-    exact div_nonpos_of_nonpos_of_nonneg hx (sq_nonneg _)
+    simpa [hratio] using div_nonpos_of_nonpos_of_nonneg hx (sq_nonneg (1 + s * x))
   · rintro ⟨hps, hroots⟩
-    have hQsplit : (quadraticSubstitution s p).Splits :=
-      (quadraticSubstitution_splits_iff hp).mpr
-        ⟨hps, fun r hr => (hroots r hr).2⟩
-    refine ⟨hQsplit, ?_⟩
-    intro x hx
-    have hxroot : (quadraticSubstitution s p).IsRoot x :=
-      Polynomial.isRoot_of_mem_roots hx
-    have hfactor := rationalSubstitution_eq_prod_of_splits
-      (A := (X : ℝ[X])) (B := (1 + C s * X) ^ 2) hps
-    have hxzero :
-        (C p.leadingCoeff *
-          (p.roots.map fun r => X - C r * (1 + C s * X) ^ 2).prod).eval x = 0 := by
-      rwa [← hfactor]
-    simp only [Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_multiset_prod] at hxzero
-    have hprodzero := (mul_eq_zero.mp hxzero).resolve_left
-      (Polynomial.leadingCoeff_ne_zero.mpr hp)
-    rw [Multiset.prod_eq_zero_iff] at hprodzero
-    obtain ⟨q, hqmem, hqzero⟩ := Multiset.mem_map.mp hprodzero
-    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hqmem
+    refine ⟨(quadraticSubstitution_splits_iff hp).mpr ⟨hps, fun r hr => (hroots r hr).2⟩,
+      fun x hx => ?_⟩
+    have hxzero := Polynomial.isRoot_of_mem_roots hx
+    unfold quadraticSubstitution at hxzero
+    rw [rationalSubstitution_eq_prod_of_splits (A := (X : ℝ[X])) (B := (1 + C s * X) ^ 2) hps]
+      at hxzero
+    simp only [Polynomial.IsRoot, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_multiset_prod, mul_eq_zero, Polynomial.leadingCoeff_eq_zero, hp,
+      false_or, Multiset.prod_eq_zero_iff, Multiset.mem_map] at hxzero
+    obtain ⟨_, ⟨r, hr, rfl⟩, hqzero⟩ := hxzero
     simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_mul,
       Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
       Polynomial.eval_one] at hqzero

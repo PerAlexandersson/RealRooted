@@ -66,8 +66,7 @@ theorem shiftedBoxPolynomial_eq_prod {σ : Type*} [Fintype σ]
           MvPolynomial.X i ^ (k : ℕ) *
             MvPolynomial.C (W i) ^ (κ i - (k : ℕ)) *
               MvPolynomial.C ((κ i).choose (k : ℕ) : ℂ) := by
-    rw [add_pow]
-    rw [Fin.sum_univ_eq_sum_range
+    rw [add_pow, Fin.sum_univ_eq_sum_range
       (fun k : ℕ => (MvPolynomial.X i : MvPolynomial σ ℂ) ^ k *
         MvPolynomial.C (W i) ^ (κ i - k) *
           MvPolynomial.C ((κ i).choose k : ℂ))
@@ -78,28 +77,15 @@ theorem shiftedBoxPolynomial_eq_prod {σ : Type*} [Fintype σ]
     MvPolynomial.smul_eq_C_mul]
   simp_rw [hfactor]
   rw [Fintype.prod_sum]
-  apply Fintype.sum_equiv (MvPolynomial.degreeOfLEIndexEquiv κ)
-  intro m
+  refine Fintype.sum_equiv (MvPolynomial.degreeOfLEIndexEquiv κ) _ _ fun m => ?_
   change MvPolynomial.C ((MvPolynomial.boxChoose κ m.1 : ℂ) *
       ∏ i, W i ^ (κ i - m.1 i)) * MvPolynomial.monomial m.1 1 =
     ∏ i, MvPolynomial.X i ^ m.1 i *
       MvPolynomial.C (W i) ^ (κ i - m.1 i) *
         MvPolynomial.C ((κ i).choose (m.1 i) : ℂ)
-  rw [show (∏ i, MvPolynomial.X i ^ m.1 i *
-        MvPolynomial.C (W i) ^ (κ i - m.1 i) *
-          MvPolynomial.C ((κ i).choose (m.1 i) : ℂ)) =
-      (∏ i, MvPolynomial.X i ^ m.1 i) *
-        (∏ i, MvPolynomial.C (W i) ^ (κ i - m.1 i)) *
-          ∏ i, MvPolynomial.C ((κ i).choose (m.1 i) : ℂ) by
-    simp_rw [Finset.prod_mul_distrib]]
-  simp_rw [← map_pow]
-  rw [← map_prod, ← map_prod, MvPolynomial.prod_X_pow]
-  have hind : Finsupp.indicator (Finset.univ : Finset σ)
-      (fun i _ => m.1 i) = m.1 := by
-    ext i
-    rw [Finsupp.indicator_of_mem (Finset.mem_univ i)]
-  rw [hind]
-  simp only [MvPolynomial.boxChoose, Nat.cast_prod, map_mul]
+  rw [MvPolynomial.monomial_eq, Finsupp.prod_fintype _ _ (by simp)]
+  simp only [Finset.prod_mul_distrib, MvPolynomial.boxChoose, map_mul, map_prod, map_pow,
+    map_one, Nat.cast_prod, one_mul]
   ring
 
 /-- A shifted box is stable when every shift lies in the open upper half-plane. -/
@@ -153,46 +139,19 @@ theorem hasShiftedBoxPerturbations_of_uniformlyDominated
     HasShiftedBoxPerturbations κ W := by
   intro f
   obtain ⟨C, hC, hbound⟩ := hdom f
-  let ε : ℂ := ((C + 1)⁻¹ : ℝ)
   have hC1 : 0 < C + 1 := by linarith
-  have hε : ε ≠ 0 := by
-    change (↑((C + 1)⁻¹ : ℝ) : ℂ) ≠ 0
-    exact_mod_cast inv_ne_zero (ne_of_gt hC1)
-  refine ⟨ε, hε, ?_⟩
-  intro z hz
-  have hS := mvUpperHalfPlaneStable_shiftedBoxPolynomial κ W hW z hz
-  have hSnorm : 0 < ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ :=
-    norm_pos_iff.mpr hS
-  have hεnorm : ‖ε‖ = (C + 1)⁻¹ := by
-    change ‖(↑((C + 1)⁻¹ : ℝ) : ℂ)‖ = (C + 1)⁻¹
-    rw [Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (inv_pos.mpr hC1)]
-  have hεC : ‖ε‖ * C < 1 := by
-    rw [hεnorm, inv_mul_eq_div]
-    exact (div_lt_one hC1).mpr (by linarith)
-  have hsmall : ‖ε * MvPolynomial.eval z f.1‖ <
-      ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ := by
-    calc
-      ‖ε * MvPolynomial.eval z f.1‖ =
-          ‖ε‖ * ‖MvPolynomial.eval z f.1‖ := norm_mul _ _
-      _ ≤ ‖ε‖ *
-          (C * ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖) :=
-        mul_le_mul_of_nonneg_left (hbound z hz) (norm_nonneg _)
-      _ = (‖ε‖ * C) *
-          ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ := by ring
-      _ < 1 * ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ :=
-        mul_lt_mul_of_pos_right hεC hSnorm
-      _ = ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ := one_mul _
+  have he : 0 < (C + 1)⁻¹ := inv_pos.2 hC1
+  refine ⟨(((C + 1)⁻¹ : ℝ) : ℂ), by exact_mod_cast he.ne', fun z hz => ?_⟩
+  have hS := norm_pos_iff.mpr (mvUpperHalfPlaneStable_shiftedBoxPolynomial κ W hW z hz)
   change MvPolynomial.eval z
-      ((shiftedBoxPolynomial κ W).1 + ε • f.1) ≠ 0
+    ((shiftedBoxPolynomial κ W).1 + (((C + 1)⁻¹ : ℝ) : ℂ) • f.1) ≠ 0
   rw [MvPolynomial.smul_eq_C_mul]
-  simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul,
-    MvPolynomial.eval_C]
+  simp only [MvPolynomial.eval_add, MvPolynomial.eval_mul, MvPolynomial.eval_C]
   intro hzero
-  have heq : MvPolynomial.eval z (shiftedBoxPolynomial κ W).1 =
-      -(ε * MvPolynomial.eval z f.1) := by
-    linear_combination hzero
-  exact (ne_of_lt hsmall) (by simpa only [norm_neg] using congrArg norm heq.symm)
+  have heq := congrArg norm (eq_neg_of_add_eq_zero_left hzero)
+  rw [norm_neg, norm_mul, Complex.norm_real, Real.norm_of_nonneg he.le] at heq
+  have := mul_le_mul_of_nonneg_left (hbound z hz) he.le
+  nlinarith [mul_pos he hS, inv_mul_cancel₀ hC1.ne']
 
 /-- A single upper-half-plane coordinate and its shifted factor admit a
 uniform majorant. The loose constant is also large enough to raise exponents
@@ -292,20 +251,10 @@ theorem uniformlyDominatedByShiftedBox
     (f : MvPolynomial.degreeOfLE σ ℂ κ) :
     IsUniformlyDominatedByShiftedBox W f := by
   classical
-  let A : ℝ :=
-    ∏ i, (1 + ‖W i‖ / (W i).im + 1 / (W i).im) ^ κ i
-  let M : ℝ := (∑ m ∈ f.1.support, ‖f.1.coeff m‖) * A
-  have hA : 0 ≤ A := by
-    dsimp only [A]
-    apply Finset.prod_nonneg
-    intro i _hi
-    have hiW := hW i
-    positivity
-  refine ⟨M, by dsimp only [M]; positivity, ?_⟩
-  intro z hz
-  have hm (m : σ →₀ ℕ) (hm : m ∈ f.1.support) :
-      ∀ i, m i ≤ κ i :=
-    (MvPolynomial.mem_degreeOfLE f.1).mp f.2 m hm
+  refine ⟨(∑ m ∈ f.1.support, ‖f.1.coeff m‖) *
+      ∏ i, (1 + ‖W i‖ / (W i).im + 1 / (W i).im) ^ κ i,
+    mul_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _)
+      (Finset.prod_nonneg fun i _ => by have := hW i; positivity), fun z hz => ?_⟩
   have hshiftNorm :
       ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ =
         ∏ i, ‖z i + W i‖ ^ κ i := by
@@ -313,26 +262,11 @@ theorem uniformlyDominatedByShiftedBox
     simp only [MvPolynomial.eval_prod, MvPolynomial.eval_pow,
       MvPolynomial.eval_add, MvPolynomial.eval_X, MvPolynomial.eval_C,
       norm_prod, norm_pow]
-  rw [f.1.as_sum, map_sum]
-  calc
-    ‖∑ m ∈ f.1.support,
-        MvPolynomial.eval z
-          (MvPolynomial.monomial m (f.1.coeff m))‖ ≤
-        ∑ m ∈ f.1.support,
-          ‖MvPolynomial.eval z
-            (MvPolynomial.monomial m (f.1.coeff m))‖ :=
-      norm_sum_le _ _
-    _ ≤ ∑ m ∈ f.1.support,
-        ((‖f.1.coeff m‖ * A) *
-          ∏ i, ‖z i + W i‖ ^ κ i) := by
-      apply Finset.sum_le_sum
-      intro m hm_support
-      exact norm_eval_monomial_le_shiftedBox κ W z hW
-        (fun i => (hz i).le) m (hm m hm_support)
-          (f.1.coeff m)
-    _ = M * ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ := by
-      rw [hshiftNorm]
-      simp only [A, M, Finset.sum_mul]
+  conv_lhs => rw [f.1.as_sum, map_sum]
+  rw [hshiftNorm, Finset.sum_mul, Finset.sum_mul]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m hm => ?_)
+  exact norm_eval_monomial_le_shiftedBox κ W z hW (fun i => (hz i).le) m
+    ((MvPolynomial.mem_degreeOfLE f.1).mp f.2 m hm) (f.1.coeff m)
 
 /-- Borcea--Brändén Lemma 3.1 in the exact weak form needed for the
 zero-fiber necessity branch. -/

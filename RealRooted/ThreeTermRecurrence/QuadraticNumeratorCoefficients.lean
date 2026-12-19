@@ -85,50 +85,36 @@ theorem positivePrefixPolynomial_identity (N : ℕ) (hN : N ≠ 0) :
 theorem positivePrefixPolynomial_coeff (N : ℕ) (hN : N ≠ 0) (n k : ℕ) :
     ∃ a : ℕ, (positivePrefixPolynomial N n).coeff k = a := by
   have hNreal : (N : ℝ) ≠ 0 := by exact_mod_cast hN
-  cases n with
-  | zero =>
-    by_cases hk : k = 0
-    · subst k
-      exact ⟨N ^ 2, by
-        simp only [positivePrefixPolynomial, polynomial_zero, one_comp, mul_one,
-          coeff_C_zero, Nat.cast_pow]⟩
-    · exact ⟨0, by
-        simp only [positivePrefixPolynomial, polynomial_zero, one_comp, mul_one,
-          coeff_C, ite_eq_right hk, Nat.cast_zero]⟩
-  | succ n =>
-    cases n with
-    | zero =>
-      have he : positivePrefixPolynomial N 1 = C ((N : ℝ) ^ 2) * (X + C 4) := by
-        simp only [positivePrefixPolynomial, polynomial_one, add_comp, X_comp, C_comp]
-        congr 1
-        norm_num [← C_add, add_assoc]
-      rw [he, coeff_C_mul]
-      cases k with
-      | zero => exact ⟨4 * N ^ 2, by simp; ring⟩
-      | succ k =>
-        cases k with
-        | zero => exact ⟨N ^ 2, by simp⟩
-        | succ k => exact ⟨0, by simp [coeff_X]⟩
-    | succ n =>
-      have hrec : polynomial 1 0 0 (n + 2) =
-          X * polynomial 1 0 0 (n + 1) - polynomial 1 0 0 n := by
-        cases n with
-        | zero => simp [polynomial_two]; ring
-        | succ n => simp [polynomial_add_three]
-      have he : polynomial 1 2 (1 + 1 / (N : ℝ) ^ 2) (n + 2) =
-          polynomial 1 0 0 (n + 2) + C 2 * polynomial 1 0 0 (n + 1) +
-            C (1 + 1 / (N : ℝ) ^ 2) * polynomial 1 0 0 n := by
-        rw [polynomial_eq_chebyshev, hrec]
-        simp only [C_1, C_add, C_sub]
-        ring
-      refine ⟨N ^ 2 * (Nat.choose (n + 2 + k + 1) (2 * k + 1)) +
-        2 * N ^ 2 * (Nat.choose (n + 1 + k + 1) (2 * k + 1)) +
-        (N ^ 2 + 1) * (Nat.choose (n + k + 1) (2 * k + 1)), ?_⟩
-      rw [positivePrefixPolynomial, he]
-      simp only [add_comp, mul_comp, C_comp, coeff_C_mul, coeff_add,
-        coeff_comp_shift_two]
-      push_cast
-      field_simp [hNreal]
+  rcases n with _ | _ | n
+  · refine ⟨if k = 0 then N ^ 2 else 0, ?_⟩
+    rw [positivePrefixPolynomial, polynomial_zero, one_comp, mul_one, coeff_C]
+    split_ifs <;> simp
+  · have he : positivePrefixPolynomial N 1 = C ((N : ℝ) ^ 2) * (X + C 4) := by
+      simp only [positivePrefixPolynomial, polynomial_one, add_comp, X_comp, C_comp]
+      congr 1
+      norm_num [← C_add, add_assoc]
+    refine ⟨if k = 0 then 4 * N ^ 2 else if k = 1 then N ^ 2 else 0, ?_⟩
+    rw [he, coeff_C_mul]
+    rcases k with _ | _ | k <;> simp [coeff_X]
+    ring
+  · have hrec : polynomial 1 0 0 (n + 2) =
+        X * polynomial 1 0 0 (n + 1) - polynomial 1 0 0 n := by
+      cases n with
+      | zero => simp [polynomial_two]; ring
+      | succ n => simp [polynomial_add_three]
+    have he : polynomial 1 2 (1 + 1 / (N : ℝ) ^ 2) (n + 2) =
+        polynomial 1 0 0 (n + 2) + C 2 * polynomial 1 0 0 (n + 1) +
+          C (1 + 1 / (N : ℝ) ^ 2) * polynomial 1 0 0 n := by
+      rw [polynomial_eq_chebyshev, hrec]
+      simp only [C_1, C_add, C_sub]
+      ring
+    refine ⟨N ^ 2 * (Nat.choose (n + 2 + k + 1) (2 * k + 1)) +
+      2 * N ^ 2 * (Nat.choose (n + 1 + k + 1) (2 * k + 1)) +
+      (N ^ 2 + 1) * (Nat.choose (n + k + 1) (2 * k + 1)), ?_⟩
+    rw [positivePrefixPolynomial, he]
+    simp only [add_comp, mul_comp, C_comp, coeff_C_mul, coeff_add, coeff_comp_shift_two]
+    push_cast
+    field_simp [hNreal]
 
 /-- The positive integral family fails to split over `ℝ` in every sufficiently late row. -/
 theorem positivePrefixPolynomial_eventually_not_splits (N : ℕ) (hN : N ≠ 0) :

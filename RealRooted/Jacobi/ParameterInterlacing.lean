@@ -376,46 +376,30 @@ theorem shiftedJacobiMonic_noCommonRoot_alpha_add
     ∀ r, (shiftedJacobiMonic n α 1).IsRoot r →
       ¬(shiftedJacobiMonic n (α + s) 1).IsRoot r := by
   intro r hr₀ hrs
-  obtain ⟨i, hi⟩ := exists_shiftedJacobiMonicRoot_eq n hα
-    (by norm_num : (-1 : ℝ) < 1) hr₀
-  obtain ⟨j, hj⟩ := exists_shiftedJacobiMonicRoot_eq n
-    (by linarith : -1 < α + s) (by norm_num : (-1 : ℝ) < 1) hrs
   have hαs : -1 < α + s := by linarith
-  have hi_move : shiftedJacobiMonicRoot n i α 1 <
-      shiftedJacobiMonicRoot n i (α + s) 1 :=
-    strictMonoOn_shiftedJacobiMonicRoot_alpha n i
-      (a := α) (b := α + s) hα hαs (lt_add_of_pos_right α hs_pos)
+  obtain ⟨i, hi⟩ := exists_shiftedJacobiMonicRoot_eq n hα (by norm_num) hr₀
+  obtain ⟨j, hj⟩ := exists_shiftedJacobiMonicRoot_eq n hαs (by norm_num) hrs
+  have hi_move : shiftedJacobiMonicRoot n i α 1 < shiftedJacobiMonicRoot n i (α + s) 1 :=
+    strictMonoOn_shiftedJacobiMonicRoot_alpha n i hα hαs (lt_add_of_pos_right α hs_pos)
   by_cases hji : j < i
-  · have hendpoint := shiftedJacobiMonic_strictInterlSameDegree_alpha_add_two n hα
-      (by norm_num : (-1 : ℝ) < 1)
-    have hinter := hendpoint.interlacing_fin
-      (natDegree_shiftedJacobiMonic n (by linarith : -1 < α + 2)
-        (by norm_num : (-1 : ℝ) < 1))
+  · have hinter := (shiftedJacobiMonic_strictInterlSameDegree_alpha_add_two n hα
+      (by norm_num)).interlacing_fin
+      (natDegree_shiftedJacobiMonic n (by linarith : -1 < α + 2) (by norm_num))
       (fun k : Fin n => shiftedJacobiMonicRoot n k α 1)
       (fun k => shiftedJacobiMonicRoot_isRoot n k hα (by norm_num))
       (strictMono_shiftedJacobiMonicRoot n hα (by norm_num))
       (fun k : Fin n => shiftedJacobiMonicRoot n k (α + 2) 1)
       (fun k => shiftedJacobiMonicRoot_isRoot n k (by linarith) (by norm_num))
       (strictMono_shiftedJacobiMonicRoot n (by linarith) (by norm_num))
-    have hj_endpoint : shiftedJacobiMonicRoot n j (α + 2) 1 <
-        shiftedJacobiMonicRoot n i α 1 := hinter.2 j i hji
     have hj_le : shiftedJacobiMonicRoot n j (α + s) 1 ≤
         shiftedJacobiMonicRoot n j (α + 2) 1 := by
-      rcases eq_or_lt_of_le hs_two with rfl | hs_lt
+      rcases hs_two.eq_or_lt with rfl | hs_lt
       · exact le_rfl
-      · have hαtwo : -1 < α + 2 := by linarith
-        have hshift_lt : α + s < α + 2 := by simpa [add_comm] using add_lt_add_left hs_lt α
-        exact (strictMonoOn_shiftedJacobiMonicRoot_alpha n j
-          (a := α + s) (b := α + 2) hαs hαtwo hshift_lt).le
-    rw [hi] at hj_endpoint
-    rw [hj] at hj_le
-    linarith
-  · have hij : i ≤ j := le_of_not_gt hji
-    have hij_roots : shiftedJacobiMonicRoot n i (α + s) 1 ≤
-        shiftedJacobiMonicRoot n j (α + s) 1 :=
-      (strictMono_shiftedJacobiMonicRoot n (by linarith) (by norm_num)).monotone hij
-    rw [hi] at hi_move
-    rw [hj] at hij_roots
+      · exact (strictMonoOn_shiftedJacobiMonicRoot_alpha n j
+          (a := α + s) (b := α + 2) hαs (by linarith : -1 < α + 2) (by linarith)).le
+    linarith [hinter.2 j i hji]
+  · have := (strictMono_shiftedJacobiMonicRoot n hαs (by norm_num : (-1 : ℝ) < 1)).monotone
+      (le_of_not_gt hji)
     linarith
 
 /-- The two-unit endpoint certificate propagates to an intermediate positive

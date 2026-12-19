@@ -475,43 +475,23 @@ theorem isPFPolynomial_binaryRunTransform_of_coeff_zero_pos
     DegreeDropReversal.natDegree_reflect_eq_of_coeff_zero_ne hpdeg hp0.ne'
   have hq0 : q ≠ 0 :=
     Polynomial.ne_zero_of_natDegree_gt (n := 0) (by rw [hqdegree]; lia)
-  have htranslatedDegree (u : ℝ) :
-      (q.comp (X + C u)).natDegree = n := by
+  have htd (u : ℝ) : (q.comp (X + C u)).natDegree = n := by
     rw [Polynomial.natDegree_comp, hqdegree]
     simp
-  have hrdegree (u : ℝ) : (r u).natDegree ≤ n := by
-    dsimp [r]
-    calc
-      _ ≤ max n (q.comp (X + C u)).natDegree :=
-        Polynomial.natDegree_reflect_le
-      _ = n := by rw [htranslatedDegree]; simp
-  have hrPF {u : ℝ} (hu : 0 < u) : IsPFPolynomial (r u) := by
-    apply isPFPolynomial_reflect
-    · simpa using hqPF.comp_C_mul_X_add_C
-        (a := 1) (d := u) (by norm_num) hu.le
-    · rw [htranslatedDegree]
-  have hrCoeffPos {u : ℝ} (hu : 0 < u) {k : ℕ} (hk : k ≤ n) :
-      0 < (r u).coeff k := by
-    change 0 < ((q.comp (X + C u)).reflect n).coeff k
-    rw [Polynomial.coeff_reflect, Polynomial.revAt_le hk]
-    apply hqPF.hasNonnegCoeffs.coeff_comp_X_add_C_pos
-      hq0 hu
-    rw [hqdegree]
-    exact Nat.sub_le n k
-  have hregular {u : ℝ} (hu : 0 < u) :
-      IsPFPolynomial (binaryRunTransform n (r u)) := by
-    apply isPFPolynomial_binaryRunTransform_of_regular hn (hrPF hu)
-      (hrdegree u)
-    · exact hrCoeffPos hu (Nat.zero_le n)
-    · exact hrCoeffPos hu (by lia)
-  have hrCoeffContinuous (m : ℕ) : Continuous fun u ↦ (r u).coeff m := by
-    rw [show (fun u ↦ (r u).coeff m) = fun u ↦
-        (q.comp (X + C u)).coeff (Polynomial.revAt n m) by
-      funext u
-      simp only [r, Polynomial.coeff_reflect]]
-    exact q.continuous_coeff_comp_X_add_C _
+  have hrdegree (u : ℝ) : (r u).natDegree ≤ n :=
+    Polynomial.natDegree_reflect_le.trans (by rw [htd]; simp)
+  have hregular {u : ℝ} (hu : 0 < u) : IsPFPolynomial (binaryRunTransform n (r u)) := by
+    have hrC {k : ℕ} (hk : k ≤ n) : 0 < (r u).coeff k := by
+      change 0 < ((q.comp (X + C u)).reflect n).coeff k
+      rw [Polynomial.coeff_reflect, Polynomial.revAt_le hk]
+      exact hqPF.hasNonnegCoeffs.coeff_comp_X_add_C_pos hq0 hu (hqdegree ▸ Nat.sub_le n k)
+    refine isPFPolynomial_binaryRunTransform_of_regular hn (isPFPolynomial_reflect ?_ (htd u).le)
+      (hrdegree u) (hrC (Nat.zero_le n)) (hrC (by lia))
+    simpa using hqPF.comp_C_mul_X_add_C (a := 1) (d := u) (by norm_num) hu.le
+  have hcont (m : ℕ) : Continuous fun u ↦ (r u).coeff m := by
+    simpa [r, Polynomial.coeff_reflect] using q.continuous_coeff_comp_X_add_C (Polynomial.revAt n m)
   simpa [r, q, Polynomial.reflect_reflect] using
-    isPFPolynomial_binaryRunTransform_limit hrdegree hregular hrCoeffContinuous
+    isPFPolynomial_binaryRunTransform_limit hrdegree hregular hcont
 
 /-- For `n ≥ 4`, the binary-run transform preserves every PF polynomial in
 the degree-`n` box. -/

@@ -164,42 +164,9 @@ lemma listInterlaces_of_orderedInsert (a : ℝ) :
       ListInterlaces ss rs
   | [], [r], _, _, _, _ => by simp [ListInterlaces]
   | s :: ss, r₁ :: r₂ :: rs, hlen, hss, hrs, hint => by
-      by_cases har₁ : a ≤ r₁
-      · by_cases has : a ≤ s
-        · rw [List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁] at hint
-          simp only [ListInterlaces, Std.le_refl, true_and] at hint
-          exact ⟨hint.2.1, hint.2.2.1, hint.2.2.2⟩
-        · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-            List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁] at hint
-          simp [ListInterlaces, has] at hint
-      · by_cases has : a ≤ s
-        · by_cases har₂ : a ≤ r₂
-          · rw [List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := ss) has,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁,
-              List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := rs) har₂] at hint
-            simp only [ListInterlaces, Std.le_refl, true_and] at hint
-            exact ⟨le_trans hint.1 hint.2.1, hint.2.2.1, hint.2.2.2⟩
-          · rw [List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := ss) has,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := rs) har₂] at hint
-            simp [ListInterlaces, har₂] at hint
-        · by_cases har₂ : a ≤ r₂
-          · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁,
-              List.orderedInsert_cons_of_le (r := (· ≤ ·)) (l := rs) har₂] at hint
-            simp only [ListInterlaces, reduceCtorEq, imp_self, implies_true, List.cons.injEq,
-              and_false] at hint
-            exact ⟨hint.1, le_trans hint.2.1 har₂,
-              listInterlaces_of_orderedInsert a (by simp_all) hss.of_cons hrs.of_cons
-                (by simp_all)⟩
-          · rw [List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := ss) has,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := r₂ :: rs) har₁,
-              List.orderedInsert_of_not_le (r := (· ≤ ·)) (l := rs) har₂] at hint
-            simp only [ListInterlaces, reduceCtorEq, imp_self, implies_true] at hint
-            exact ⟨hint.1, hint.2.1,
-              listInterlaces_of_orderedInsert a (by simp_all) hss.of_cons hrs.of_cons
-                (by grind)⟩
+      have ih := listInterlaces_of_orderedInsert a (ss := ss) (rs := r₂ :: rs)
+      by_cases har₁ : a ≤ r₁ <;> by_cases has : a ≤ s <;> by_cases har₂ : a ≤ r₂ <;>
+        simp_all [ListInterlaces, List.orderedInsert_cons] <;> grind
   | [], _ :: _ :: _, hlen, _, _, _ => by simp at hlen
   | _ :: _, [], hlen, _, _, _ => by simp at hlen
   | _ :: _, [_], hlen, _, _, _ => by simp at hlen

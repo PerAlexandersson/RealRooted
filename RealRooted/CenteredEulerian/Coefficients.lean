@@ -327,48 +327,23 @@ lemma prod_identity (n : ℕ) :
     coeff (2 * (n + 1)) AtS =
       ∑ j ∈ Finset.range (n + 1), eh (j + 1) * coeff (2 * (n - j)) AtS := by
   have h := congrArg (coeff (2 * (n + 1))) AtS_mul_hS
-  rw [coeff_mul, coeff_one, ite_eq_right (by lia)] at h
-  -- reduce the antidiagonal sum to even pairs
-  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
-  have hsplit : ∀ i ∈ Finset.range (2 * (n + 1) + 1),
-      coeff i AtS * coeff (2 * (n + 1) - i) hS =
-      if Even i then coeff i AtS * coeff (2 * (n + 1) - i) hS else 0 := by
-    intro i hi
-    split_ifs with he
-    · rfl
-    · rw [isEvenPS_AtS.coeff_odd (Nat.not_even_iff_odd.mp he), zero_mul]
+  rw [coeff_mul, coeff_one, ite_eq_right (by lia),
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
   simp only at h
-  rw [Finset.sum_congr rfl hsplit] at h
-  -- reindex even i = 2t
-  have hre : ∑ i ∈ Finset.range (2 * (n + 1) + 1),
-      (if Even i then coeff i AtS * coeff (2 * (n + 1) - i) hS else 0) =
-      ∑ t ∈ Finset.range (n + 2), coeff (2 * t) AtS * coeff (2 * (n + 1 - t)) hS := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_nbij' (fun i => i / 2) (fun t => 2 * t)
-    · intro i hi; simp at hi ⊢; lia
-    · intro t ht; simp at ht ⊢; lia
-    · intro i hi
-      simp only [Finset.mem_filter, Finset.mem_range] at hi
-      obtain ⟨r, hr⟩ := hi.2
-      lia
-    · intro t _; lia
-    · intro i hi
-      simp only [Finset.mem_filter, Finset.mem_range] at hi
-      obtain ⟨r, hr⟩ := hi.2
-      rw [show i / 2 = r by lia, show 2 * (n + 1 - r) = 2 * (n + 1) - i by lia,
-        show 2 * r = i by lia]
-  rw [hre, Finset.sum_range_succ, show n + 1 - (n + 1) = 0 by lia, mul_zero,
-    coeff_hS_zero, mul_one] at h
-  -- the remaining sum, reversed
-  have hrev : ∑ t ∈ Finset.range (n + 1), coeff (2 * t) AtS * coeff (2 * (n + 1 - t)) hS =
+  rw [← Finset.sum_subset (s₁ := (Finset.range (n + 2)).image (2 * ·))
+    (fun i hi => by simp at hi ⊢; lia) (fun i hmem hi => by
+      have : ¬ Even i := fun ⟨r, hr⟩ =>
+        hi (Finset.mem_image.mpr ⟨r, Finset.mem_range.mpr (by simp at hmem; lia), by lia⟩)
+      rw [isEvenPS_AtS.coeff_odd (Nat.not_even_iff_odd.mp this), zero_mul]),
+    Finset.sum_image (by intro a _ b _ hab; lia), Finset.sum_range_succ,
+    Nat.sub_self, coeff_hS_zero, mul_one] at h
+  have hrev : ∑ t ∈ Finset.range (n + 1), coeff (2 * t) AtS * coeff (2 * (n + 1) - 2 * t) hS =
       -∑ j ∈ Finset.range (n + 1), eh (j + 1) * coeff (2 * (n - j)) AtS := by
     rw [← Finset.sum_range_reflect, ← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro j hj
-    simp at hj
-    rw [eh, show n + 1 - 1 - j = n - j by lia, show n + 1 - (n - j) = j + 1 by lia]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [Finset.mem_range] at hj
+    rw [eh, show n + 1 - 1 - j = n - j by lia, show 2 * (n + 1) - 2 * (n - j) = 2 * (j + 1) by lia]
     ring
-  rw [hrev] at h
   linarith
 
 lemma eh_nonneg (n : ℕ) : 0 ≤ eh (n + 1) :=

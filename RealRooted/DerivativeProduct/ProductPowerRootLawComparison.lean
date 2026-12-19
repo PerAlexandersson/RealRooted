@@ -136,38 +136,25 @@ theorem rootDistance_betaProduct_residual_reference_mul_le {β : ℝ} (hβ : 0 <
   have hpd := natDegree_betaProductList hβ (fun f hm => (hf f hm).ne_zero)
   have hg := isRealRootedIn_generalizedGeometricPolynomial hβ r.natDegree
   have hh := isRealRootedIn_generalizedGeometricPolynomial hβ (fs.map natDegree).sum
-  have hF := betaProduct_isRealRootedIn_univ hβ hp (IsRealRootedIn.univ_iff.mpr ⟨hr, hrs⟩)
   have hq := betaProduct_isRealRootedIn_Icc hβ hp hg
-  have hG := isRealRootedIn_generalizedGeometricPolynomial hβ
-    ((fs.map natDegree).sum + r.natDegree)
-  have hfd : (betaProduct β (betaProductList β fs) r).natDegree =
-      (fs.map natDegree).sum + r.natDegree := by
-    rw [natDegree_betaProduct hβ hp.ne_zero hr, hpd]
-  have hqd : (betaProduct β (betaProductList β fs)
-      (generalizedGeometricPolynomial β r.natDegree)).natDegree =
-        (fs.map natDegree).sum + r.natDegree := by
-    rw [natDegree_betaProduct hβ hp.ne_zero hg.ne_zero, hpd, degree_geometric hβ]
+  have hF := (betaProduct_isRealRootedIn_univ hβ hp (IsRealRootedIn.univ_iff.mpr ⟨hr, hrs⟩)).splits
   have htri := rootDistance_triangle
-    (f := betaProduct β (betaProductList β fs) r)
-    (g := betaProduct β (betaProductList β fs)
-      (generalizedGeometricPolynomial β r.natDegree))
     (h := generalizedGeometricPolynomial β ((fs.map natDegree).sum + r.natDegree))
-    (by rw [← hF.splits.natDegree_eq_card_roots, ← hq.splits.natDegree_eq_card_roots, hfd, hqd])
-    (by rw [← hq.splits.natDegree_eq_card_roots, ← hG.splits.natDegree_eq_card_roots,
-      hqd, degree_geometric hβ])
-  have hleft := rootDistance_betaProduct_mul_le_of_splits hβ hp hr hg.ne_zero hrs hg.splits
-    (degree_geometric hβ _).symm
-  rw [hpd] at hleft
+    (hF.natDegree_eq_card_roots.symm.trans (by simp [← hq.splits.natDegree_eq_card_roots,
+      natDegree_betaProduct hβ hp.ne_zero, hr, hg.ne_zero, hpd, degree_geometric hβ]))
+    (hq.splits.natDegree_eq_card_roots.symm.trans (Eq.trans
+      (by simp [natDegree_betaProduct hβ hp.ne_zero, hg.ne_zero, hpd, degree_geometric hβ])
+      (isRealRootedIn_generalizedGeometricPolynomial hβ _).splits.natDegree_eq_card_roots))
+  have hleft := hpd ▸ rootDistance_betaProduct_mul_le_of_splits hβ hp hr hg.ne_zero hrs
+    hg.splits (degree_geometric hβ _).symm
   have hright := rootDistance_betaProduct_mul_le_of_splits hβ hg hp.ne_zero hh.ne_zero
     hp.splits hh.splits (hpd.trans (degree_geometric hβ _).symm)
   rw [degree_geometric hβ, hpd, betaProduct_comm β _ (betaProductList β fs),
     betaProduct_generalizedGeometricPolynomial hβ, Nat.add_comm r.natDegree] at hright
   have hbound := rootDistance_betaProductList_reference_mul_le_of_degree_le hβ hf hD
-  have hpos : 0 ≤ β + (fs.map natDegree).sum + r.natDegree - 1 := by
-    have hn : (1 : ℝ) ≤ (fs.map natDegree).sum + r.natDegree := by
-      exact_mod_cast Nat.pos_of_ne_zero hN
-    linarith
-  nlinarith [mul_le_mul_of_nonneg_left htri hpos]
+  nlinarith [mul_le_mul_of_nonneg_left htri (by linarith [(by
+    exact_mod_cast Nat.pos_of_ne_zero hN : (1 : ℝ) ≤ (fs.map natDegree).sum + r.natDegree)] :
+      0 ≤ β + (fs.map natDegree).sum + r.natDegree - 1)]
 
 /-- The finite normalized root-law estimate from issue #2374: the residual error is of
 order `1 / (N * (β + N - 1))` and the admissible factor error has largest-degree weight.
