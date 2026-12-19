@@ -239,55 +239,40 @@ theorem exists_ball_tendstoUniformlyOn_isolated_residue (Q : ℂ[X])
   have hdn : (Q - C t₀ * X).derivative.eval (u t₀) ≠ 0 := hu0 ▸ hd
   have hun : u t₀ ≠ 0 := by
     rw [hu0]
-    intro he
-    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at hw
-    exact one_ne_zero hw
-  have hder : AnalyticAt ℂ (fun t => (Q - C t * X).derivative.eval (u t)) t₀ := by
+    rintro he
+    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero, one_ne_zero] at hw
+  have hder (t : ℂ) (hut : AnalyticAt ℂ u t) :
+      AnalyticAt ℂ (fun t => (Q - C t * X).derivative.eval (u t)) t := by
     simp only [derivative_sub, derivative_C_mul_X, eval_sub, eval_C]
-    have he : AnalyticAt ℂ (fun t => Q.derivative.eval (u t)) t₀ :=
-      ((AnalyticOnNhd.eval_polynomial Q.derivative) _ (mem_univ _)).comp hu
-    exact he.sub analyticAt_id
-  let E := {t : ℂ | ∃ z, (Q - C t * X).eval z = 0 ∧
-    (Q - C t * X).derivative.eval z = 0}
-  have hE : E.Finite := finite_hessenberg_multipleRoot_parameters Q hQ
-  have hgood : (E \ {t₀})ᶜ ∈ 𝓝 t₀ :=
-    (hE.sdiff (t := {t₀})).isClosed.isOpen_compl.mem_nhds (by simp)
+    exact (((AnalyticOnNhd.eval_polynomial Q.derivative) _ (mem_univ _)).comp hut).sub
+      analyticAt_id
+  have hgood := ((finite_hessenberg_multipleRoot_parameters Q hQ).sdiff
+    (t := {t₀})).isClosed.isOpen_compl.mem_nhds (x := t₀) (by simp)
   have hgap := eventually_hessenberg_root_gap Q hdeg hu hroot hdn
     (by simpa only [hu0] using hmin)
   obtain ⟨R, hR, hball⟩ := Metric.mem_nhds_iff.mp
     (hu.eventually_analyticAt.and (hroot.and (hgap.and
       (hu.continuousAt.eventually_ne hun |>.and
-        (hder.continuousAt.eventually_ne hdn |>.and hgood)))))
+        ((hder t₀ hu).continuousAt.eventually_ne hdn |>.and hgood)))))
   let r := R / 2
   have hr : 0 < r := half_pos hR
-  have hrR : r < R := half_lt_self hR
-  have hsub : closedBall t₀ r ⊆ ball t₀ R := closedBall_subset_ball hrR
+  have hsub : closedBall t₀ r ⊆ ball t₀ R := closedBall_subset_ball (half_lt_self hR)
   let F (n : ℕ) (t : ℂ) :=
     (laurentSection (hessenbergSymbol Q) n).charpoly.eval t * u t ^ n +
       (u t * (Q - C t * X).derivative.eval (u t))⁻¹
-  have hFa : ∀ n, AnalyticOnNhd ℂ (F n) (closedBall t₀ r) := by
-    intro n t ht
+  have hFa (n : ℕ) : AnalyticOnNhd ℂ (F n) (closedBall t₀ r) := fun t ht =>
     have hb := hball (hsub ht)
-    have hdA : AnalyticAt ℂ (fun t => (Q - C t * X).derivative.eval (u t)) t := by
-      simp only [derivative_sub, derivative_C_mul_X, eval_sub, eval_C]
-      have he : AnalyticAt ℂ (fun t => Q.derivative.eval (u t)) t :=
-        ((AnalyticOnNhd.eval_polynomial Q.derivative) _ (mem_univ _)).comp hb.1
-      exact he.sub analyticAt_id
-    exact (((AnalyticOnNhd.eval_polynomial _) t (mem_univ _)).mul
-      (hb.1.pow n)).add ((hb.1.mul hdA).inv (mul_ne_zero hb.2.2.2.1 hb.2.2.2.2.1))
+    (((AnalyticOnNhd.eval_polynomial _) t (mem_univ _)).mul (hb.1.pow n)).add
+      ((hb.1.mul (hder t hb.1)).inv (mul_ne_zero hb.2.2.2.1 hb.2.2.2.2.1))
   have hloc := tendstoLocallyUniformlyOn_hessenberg_residue Q hQ hdeg
     (U := ball t₀ R \ {t₀}) (isOpen_ball.sdiff isClosed_singleton)
     (fun t ht => (hball ht.1).1)
     (fun t ht => (hball ht.1).2.1)
     (fun t ht => (hball ht.1).2.2.1)
     (fun t ht he => (hball ht.1).2.2.2.2.2 ⟨he, ht.2⟩)
-  have hsp : sphere t₀ r ⊆ ball t₀ R \ {t₀} := by
-    intro t ht
-    refine ⟨hsub (sphere_subset_closedBall ht), ?_⟩
-    intro he
-    have heq : t = t₀ := he
-    have he : (0 : ℝ) = r := by simpa only [heq, mem_sphere, dist_self] using ht
-    exact hr.ne' he.symm
+  have hsp : sphere t₀ r ⊆ ball t₀ R \ {t₀} := fun t ht =>
+    ⟨hsub (sphere_subset_closedBall ht), fun he => hr.ne' (by
+      simpa only [mem_singleton_iff.mp he, dist_self] using (mem_sphere.mp ht).symm)⟩
   have hlim : TendstoUniformlyOn F (fun _ => 0) atTop (sphere t₀ r) :=
     (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact
       (isCompact_sphere t₀ r)).mp (hloc.mono hsp)

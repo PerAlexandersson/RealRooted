@@ -166,66 +166,39 @@ private theorem exists_left_outer_root_of_neg_leadingCoeff {f g F : ℝ[X]}
     ∃ uL, F.IsRoot uL ∧ ∀ r, f.IsRoot r → uL < r := by
   obtain ⟨r₀, hr₀_root, hr₀_lt_g, hr₀_le⟩ :=
     exists_leftmost_root_lt_roots_of_interlaces hgf hno (by lia)
-  have hF_ne : F ≠ 0 := by
-    intro h
-    simp [h] at hF_lc_neg
-  have hnegF_pos : HasPosLeadingCoeff (C (-1 : ℝ) * F) := by
-    simpa using (hasPosLeadingCoeff_neg hF_lc_neg : HasPosLeadingCoeff (-F))
-  have hnegF_deg : (C (-1 : ℝ) * F).natDegree = f.natDegree := by
-    rw [show C (-1 : ℝ) * F = -F by simp, natDegree_neg, hdeg]
-  have hnegF_degree_pos : 0 < (C (-1 : ℝ) * F).degree := by
-    apply natDegree_pos_iff_degree_pos.mp
-    rw [hnegF_deg]
-    lia
-  have houter_of {u : ℝ} (hu_le : u ≤ r₀)
-      (hu_root_neg : (C (-1 : ℝ) * F).IsRoot u)
-      (hnegF_eval_ne : (C (-1 : ℝ) * F).eval r₀ ≠ 0) :
-      ∃ uL, F.IsRoot uL ∧ ∀ r, f.IsRoot r → uL < r := by
-    have hu_root : F.IsRoot u := by
-      rw [Polynomial.IsRoot.def] at hu_root_neg ⊢
-      rw [eval_mul, eval_C] at hu_root_neg
-      linarith
-    have hu_lt : u < r₀ := lt_of_le_of_ne hu_le fun hEq ↦ by
-      subst hEq
-      exact hnegF_eval_ne hu_root_neg
-    exact ⟨u, hu_root, fun r hr ↦ lt_of_lt_of_le hu_lt (hr₀_le r hr)⟩
+  have hnegF_pos : HasPosLeadingCoeff (-F) := hasPosLeadingCoeff_neg hF_lc_neg
+  have hnegF_deg : (-F).natDegree = f.natDegree := by rw [natDegree_neg, hdeg]
+  have hnegF_degree_pos : 0 < (-F).degree := natDegree_pos_iff_degree_pos.mp (by lia)
+  have houter_of {u : ℝ} (hu_le : u ≤ r₀) (hu_root_neg : (-F).IsRoot u)
+      (hnegF_eval_ne : (-F).eval r₀ ≠ 0) :
+      ∃ uL, F.IsRoot uL ∧ ∀ r, f.IsRoot r → uL < r :=
+    ⟨u, by simpa only [IsRoot.def, eval_neg, neg_eq_zero] using hu_root_neg, fun r hr =>
+      (lt_of_le_of_ne hu_le fun hEq => hnegF_eval_ne (hEq ▸ hu_root_neg)).trans_le
+        (hr₀_le r hr)⟩
+  have hsign := hroot_sign r₀ hr₀_root
   rcases Nat.even_or_odd f.natDegree with hf_even | hf_odd
   · have hg_odd : Odd g.natDegree := by
-      rcases hf_even with ⟨k, hk⟩
-      use k - 1
-      have := hgf.2.2.1
-      lia
-    have hg_left_neg : g.eval r₀ < 0 :=
-      eval_neg_of_all_roots_gt_of_odd hgf.2.1.1 hg_pos hg_odd hr₀_lt_g
-    have hF_left_pos : 0 < F.eval r₀ := by
-      have := hroot_sign r₀ hr₀_root
+      obtain ⟨k, hk⟩ := hf_even
+      exact ⟨k - 1, by have := hgf.2.2.1; lia⟩
+    have hneg : (-F).eval r₀ < 0 := by
+      have := eval_neg_of_all_roots_gt_of_odd hgf.2.1.1 hg_pos hg_odd hr₀_lt_g
+      rw [eval_neg]
       nlinarith
-    have hnegF_left_neg : (C (-1 : ℝ) * F).eval r₀ < 0 := by
-      rw [eval_mul, eval_C]
-      linarith
-    have ht := tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hnegF_pos
-      hnegF_degree_pos (hnegF_deg ▸ hf_even)
-    obtain ⟨uL, huL_le, huL_root⟩ :=
-      exists_isRoot_le_of_eval_neg_of_tendsto_atBot_atTop hnegF_left_neg ht
-    exact houter_of huL_le huL_root (ne_of_lt hnegF_left_neg)
+    obtain ⟨uL, huL_le, huL_root⟩ := exists_isRoot_le_of_eval_neg_of_tendsto_atBot_atTop hneg
+      (tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hnegF_pos hnegF_degree_pos
+        (hnegF_deg ▸ hf_even))
+    exact houter_of huL_le huL_root hneg.ne
   · have hg_even : Even g.natDegree := by
-      rcases hf_odd with ⟨k, hk⟩
-      use k
-      have := hgf.2.2.1
-      lia
-    have hg_left_pos : 0 < g.eval r₀ :=
-      eval_pos_of_all_roots_gt_of_even hgf.2.1.1 hg_pos hg_even hr₀_lt_g
-    have hF_left_neg : F.eval r₀ < 0 := by
-      have := hroot_sign r₀ hr₀_root
+      obtain ⟨k, hk⟩ := hf_odd
+      exact ⟨k, by have := hgf.2.2.1; lia⟩
+    have hpos : 0 < (-F).eval r₀ := by
+      have := eval_pos_of_all_roots_gt_of_even hgf.2.1.1 hg_pos hg_even hr₀_lt_g
+      rw [eval_neg]
       nlinarith
-    have hnegF_left_pos : 0 < (C (-1 : ℝ) * F).eval r₀ := by
-      rw [eval_mul, eval_C]
-      linarith
-    have ht := tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hnegF_pos
-      hnegF_degree_pos (hnegF_deg ▸ hf_odd)
-    obtain ⟨uL, huL_le, huL_root⟩ :=
-      exists_isRoot_le_of_eval_pos_of_tendsto_atBot_atBot hnegF_left_pos ht
-    exact houter_of huL_le huL_root (ne_of_gt hnegF_left_pos)
+    obtain ⟨uL, huL_le, huL_root⟩ := exists_isRoot_le_of_eval_pos_of_tendsto_atBot_atBot hpos
+      (tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hnegF_pos hnegF_degree_pos
+        (hnegF_deg ▸ hf_odd))
+    exact houter_of huL_le huL_root hpos.ne'
 
 -- This private sign-change theorem is near the default heartbeat limit after
 -- dependency rebuilds; the proof term is unchanged.

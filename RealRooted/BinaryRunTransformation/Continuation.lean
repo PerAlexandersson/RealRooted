@@ -297,42 +297,27 @@ private theorem eventually_shiftedBinaryRunDeformation_root_margin_package
   let Q : ℝ → ℝ[X] := fun u => shiftedBinaryRunDeformation n p u
   let R : ℝ → ℝ[X] := fun u => (Q u).derivative
   have hDpos : 0 < D := by dsimp [D]; lia
+  have hDne : (Q t).natDegree ≠ 0 := by rw [hQdegree]; exact hDpos.ne'
   obtain ⟨hQ0, hQsplit, hQsimple, hcriticalNeg⟩ :=
-    shiftedBinaryRunDeformation_base_root_data
-      hn hp hp0 hdegree ht hδ hQdegree hQpf hmargin
-  have hQdegreeEvent : ∀ᶠ u in 𝓝 t, (Q u).natDegree = D := by
-    apply Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff
-      Q hQdegree hQ0
-    · exact fun u => natDegree_shiftedBinaryRunDeformation_le hdegree u
-    · exact fun k => (contDiff_coeff_shiftedBinaryRunDeformation hdegree k).continuous
+    shiftedBinaryRunDeformation_base_root_data hn hp hp0 hdegree ht hδ hQdegree hQpf hmargin
+  have hQdegreeEvent : ∀ᶠ u in 𝓝 t, (Q u).natDegree = D :=
+    Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff Q hQdegree hQ0
+      (fun u => natDegree_shiftedBinaryRunDeformation_le hdegree u)
+      fun k => (contDiff_coeff_shiftedBinaryRunDeformation hdegree k).continuous
   obtain ⟨_, _, hζlocal⟩ :=
-    exists_eventually_polynomial_root_branches Q hDpos.ne'
-      hQdegreeEvent hQsplit hQsimple fun x _ =>
-        by simpa only [Q] using
-          (contDiff_shiftedBinaryRunDeformation_eval_prod
-            hdegree).contDiffAt.of_le (by norm_num)
+    exists_eventually_polynomial_root_branches Q hDpos.ne' hQdegreeEvent hQsplit hQsimple
+      fun x _ => by simpa only [Q] using
+        (contDiff_shiftedBinaryRunDeformation_eval_prod hdegree).contDiffAt.of_le (by norm_num)
   have hQlocal : ∀ᶠ u in 𝓝 t, (Q u).Splits ∧ HasSimpleRoots (Q u) :=
     hζlocal.mono fun _ hu => ⟨hu.1, hu.2.1⟩
-  have hRdegreeEvent : ∀ᶠ u in 𝓝 t, (R u).natDegree = D - 1 := by
-    filter_upwards [hQdegreeEvent] with u hu
-    change (Q u).derivative.natDegree = D - 1
-    rw [Polynomial.natDegree_derivative, hu]
-  have hR0 : R t ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr <| by
-      rw [hQdegree]
-      exact hDpos.ne'
-  have hRsplit : (R t).Splits := (hQpf.derivative.ne_zero_and_splits hR0).2
-  have hRsimple : HasSimpleRoots (R t) :=
-    hQsimple.derivative_of_splits hQsplit <| by
-      rw [hQdegree]
-      exact hDpos.ne'
-  have hDsub : D - 1 ≠ 0 := by dsimp [D]; lia
+  have hRdegreeEvent : ∀ᶠ u in 𝓝 t, (R u).natDegree = D - 1 :=
+    hQdegreeEvent.mono fun u hu => by rw [← hu]; exact Polynomial.natDegree_derivative _
   obtain ⟨ξ, _, hξlocal⟩ :=
-    exists_eventually_polynomial_root_branches R hDsub
-      hRdegreeEvent hRsplit hRsimple fun x _ =>
-        by simpa only [R, Q] using
-          (contDiff_derivative_shiftedBinaryRunDeformation_eval_prod
-            hdegree).contDiffAt.of_le (by norm_num)
+    exists_eventually_polynomial_root_branches R (by dsimp [D]; lia) hRdegreeEvent
+      (hQpf.derivative.ne_zero_and_splits (Polynomial.derivative_ne_zero.mpr hDne)).2
+      (hQsimple.derivative_of_splits hQsplit hDne) fun x _ => by
+        simpa only [R, Q] using (contDiff_derivative_shiftedBinaryRunDeformation_eval_prod
+          hdegree).contDiffAt.of_le (by norm_num)
   have hbranches :=
     eventually_shiftedBinaryRunDeformation_critical_branches_nondecreasing
       hn hp hp0 hdegree ht hδ hDpos
@@ -341,11 +326,9 @@ private theorem eventually_shiftedBinaryRunDeformation_root_margin_package
       hcriticalNeg hmargin
   have hmarginRight :=
     criticalValueMargin_eventually_right_of_branches Q ξ
-      (fun i => hmargin (ξ i t) <| by
-        exact (hξlocal.self_of_nhds.2.2.2 (ξ i t)).2 ⟨i, rfl⟩)
+      (fun i => hmargin (ξ i t) ((hξlocal.self_of_nhds.2.2.2 (ξ i t)).2 ⟨i, rfl⟩))
       (by simpa only [Q] using hbranches)
-  filter_upwards [hmarginRight, hQlocal.filter_mono inf_le_left]
-    with u humargin hQu
+  filter_upwards [hmarginRight, hQlocal.filter_mono inf_le_left] with u humargin hQu
   exact ⟨hQu.1, hQu.2, humargin⟩
 
 /-- At a positive parameter where the shifted deformation has maximal degree,

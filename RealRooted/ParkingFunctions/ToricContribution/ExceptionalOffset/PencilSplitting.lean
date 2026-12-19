@@ -151,58 +151,28 @@ private theorem exceptionalPencilExteriorDensity_crossing_pos
   let d := γ₂ - γ₁
   have hκpos : 0 < κ := one_pos.trans hκ
   have hxpos : 0 < x := one_pos.trans hx
-  have hd : 0 < d := by
-    dsimp only [d]
-    linarith
+  have hd : 0 < d := sub_pos.2 hγ
   have hfactor : ∀ {z : ℝ}, 0 < z →
-      exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b z =
-        z ^ e * (A * z ^ d + B) := by
-    intro z hz
-    simpa only [A, B, e, d] using
-      exceptionalPencilExteriorDensity_factor m ε γ₁ γ₂ a b hz
-  have hκLinear : A * κ ^ d + B = 0 := by
-    rw [hfactor hκpos] at hκzero
-    exact (mul_eq_zero.mp hκzero).resolve_left
-      (Real.rpow_pos_of_pos hκpos e).ne'
+      exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b z = z ^ e * (A * z ^ d + B) := fun hz =>
+    exceptionalPencilExteriorDensity_factor m ε γ₁ γ₂ a b hz
+  have hκLinear : A * κ ^ d + B = 0 :=
+    (mul_eq_zero.mp (hfactor hκpos ▸ hκzero)).resolve_left (Real.rpow_pos_of_pos hκpos e).ne'
   have hA : A ≠ 0 := left_ne_zero_of_mul_add_eq_zero hcoeff hκLinear
-  have hOne :
-      exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b 1 =
-        A * (1 - κ ^ d) := by
-    calc
-      exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b 1 =
-          A + B := by simp [exceptionalPencilExteriorDensity, A, B]
-      _ = A * (1 - κ ^ d) := by linarith
-  have hX :
-      exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x =
-        x ^ e * A * (x ^ d - κ ^ d) := by
-    rw [hfactor hxpos]
-    have hB : B = -(A * κ ^ d) := by linarith
+  have hκpow : 1 < κ ^ d := by
+    simpa only [Real.one_rpow] using Real.rpow_lt_rpow one_pos.le hκ hd
+  have hpair : (κ - x) * (x ^ d - κ ^ d) < 0 := by
+    rcases lt_or_gt_of_ne hxκ with h | h
+    · exact mul_neg_of_pos_of_neg (sub_pos.2 h) (sub_neg.2 (Real.rpow_lt_rpow hxpos.le h hd))
+    · exact mul_neg_of_neg_of_pos (sub_neg.2 h) (sub_pos.2 (Real.rpow_lt_rpow hκpos.le h hd))
+  rw [hfactor one_pos, hfactor hxpos, Real.one_rpow, Real.one_rpow, one_mul]
+  have hB : B = -(A * κ ^ d) := by linarith
+  have key : (A * 1 + B) * ((κ - x) * (x ^ e * (A * x ^ d + B))) =
+      A ^ 2 * x ^ e * (κ ^ d - 1) * (-((κ - x) * (x ^ d - κ ^ d))) := by
     rw [hB]
     ring
-  have hκpow : 1 < κ ^ d := by
-    simpa only [Real.one_rpow] using
-      Real.rpow_lt_rpow one_pos.le hκ hd
-  have hpair : (κ - x) * (x ^ d - κ ^ d) < 0 := by
-    rcases lt_or_gt_of_ne hxκ with hxκ | hκx
-    · have hpow := Real.rpow_lt_rpow hxpos.le hxκ hd
-      exact mul_neg_of_pos_of_neg (sub_pos.mpr hxκ)
-        (sub_neg.mpr hpow)
-    · have hpow := Real.rpow_lt_rpow hκpos.le hκx hd
-      exact mul_neg_of_neg_of_pos (sub_neg.mpr hκx)
-        (sub_pos.mpr hpow)
-  have hxpow : 0 < x ^ e := Real.rpow_pos_of_pos hxpos e
-  rw [hOne, hX]
-  calc
-    A * (1 - κ ^ d) *
-        ((κ - x) * (x ^ e * A * (x ^ d - κ ^ d))) =
-      A ^ 2 * x ^ e * (κ ^ d - 1) *
-        (-((κ - x) * (x ^ d - κ ^ d))) := by ring
-    _ > 0 :=
-      mul_pos
-        (mul_pos
-          (mul_pos (sq_pos_of_ne_zero hA) hxpow)
-          (sub_pos.mpr hκpow))
-        (neg_pos.mpr hpair)
+  rw [key]
+  exact mul_pos (mul_pos (mul_pos (sq_pos_of_ne_zero hA) (Real.rpow_pos_of_pos hxpos e))
+    (sub_pos.2 hκpow)) (neg_pos.2 hpair)
 
 /-- Algebraic P6 identity for an arbitrary signed pencil member. -/
 theorem shiftedJacobiFunctional_exceptionalPencil_mul_eq

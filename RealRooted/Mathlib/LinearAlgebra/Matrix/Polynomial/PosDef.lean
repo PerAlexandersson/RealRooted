@@ -444,65 +444,41 @@ private theorem exists_congr_diagDegreeSum_lt {n : Type*} [Fintype n] [Decidable
   obtain ⟨hdiag_degree, hentry_degree⟩ :
       (∀ i, (G i i).natDegree = 2 * d i) ∧
         ∀ i j, (G i j).natDegree ≤ d i + d j := posDef_eval_degree_bounds hGpos
-  let D : ℕ := ∑ i, d i
-  have hmu_eq : diagDegreeSum G = 2 * D := by
-    simp only [diagDegreeSum, hdiag_degree, D, Finset.mul_sum]
-  have hD : 0 < D := by lia
   let L : Matrix n n ℝ := fun i j => (G i j).coeff (d i + d j)
   have hLdet : L.det = 0 := by
-    have hcoeff := coeff_det_eq_det_coeff_of_natDegree_le G d d hentry_degree
-    change G.det.coeff (D + D) = L.det at hcoeff
-    rw [coeff_eq_zero_of_natDegree_lt] at hcoeff
-    · exact hcoeff.symm
-    · rw [natDegree_eq_zero_of_isUnit hGdet]
-      lia
+    have hD : diagDegreeSum G = 2 * ∑ i, d i := by
+      simp only [diagDegreeSum, hdiag_degree, Finset.mul_sum]
+    have h := coeff_det_eq_det_coeff_of_natDegree_le G d d hentry_degree
+    rw [coeff_eq_zero_of_natDegree_lt (by rw [natDegree_eq_zero_of_isUnit hGdet]; lia)] at h
+    exact h.symm
   obtain ⟨a, ha_ne, haL⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hLdet
-  let s : Finset n := Finset.univ.filter fun i => a i ≠ 0
-  have hs : s.Nonempty := by
-    simpa only [s, Finset.filter_nonempty_iff, Finset.mem_univ, true_and,
-      Pi.zero_apply] using Function.ne_iff.mp ha_ne
-  obtain ⟨j, hj, hjmax⟩ := Finset.exists_max_image s d hs
-  have haj : a j ≠ 0 := by simpa only [s, Finset.mem_filter, Finset.mem_univ, true_and] using hj
-  have hmax (i : n) (hai : a i ≠ 0) : d i ≤ d j := by
-    exact hjmax i (by simpa only [s, Finset.mem_filter, Finset.mem_univ, true_and])
+  obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp ha_ne
+  obtain ⟨j, hj, hjmax⟩ := Finset.exists_max_image (Finset.univ.filter fun i => a i ≠ 0) d
+    ⟨i₀, by simpa only [Finset.mem_filter, Finset.mem_univ, true_and, Pi.zero_apply]
+      using hi₀⟩
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj hjmax
   let v : n → ℝ[X] := fun i => C (a i) * X ^ (d j - d i)
   let E : Matrix n n ℝ[X] := (1 : Matrix n n ℝ[X]).updateCol j v
   have hEunit : IsUnit E.det := by
     change IsUnit ((1 : Matrix n n ℝ[X]).updateCol j v).det
     rw [det_updateCol_one_weightedMonomial a d j]
-    exact Polynomial.isUnit_C.mpr (isUnit_iff_ne_zero.mpr haj)
+    exact Polynomial.isUnit_C.mpr (isUnit_iff_ne_zero.mpr hj)
   refine ⟨E, hEunit, ?_⟩
-  let G' : Matrix n n ℝ[X] := Eᵀ * G * E
   obtain ⟨hdiag_same, hdiag_changed⟩ := congr_updateCol_one_diagonal G j v
-  change (∀ i, i ≠ j → G' i i = G i i) at hdiag_same
-  change G' j j = ∑ i, ∑ k, v i * G i k * v k at hdiag_changed
-  have hchanged_degree : (G' j j).natDegree ≤ 2 * d j := by
+  have hchanged_coeff : ((Eᵀ * G * E) j j).coeff (2 * d j) = 0 := by
     rw [hdiag_changed]
-    apply Polynomial.natDegree_sum_le_of_forall_le
-    intro i _
-    apply Polynomial.natDegree_sum_le_of_forall_le
-    exact fun k _ => natDegree_weightedMonomial_mul_le G a d j i k hmax hentry_degree
-  have hterm_coeff (i k : n) :
-      (v i * G i k * v k).coeff (2 * d j) = a i * L i k * a k := by
-    exact coeff_weightedMonomial_mul G L a d j i k hmax (fun _ _ => rfl)
-  have hkernel (i : n) : ∑ k, L i k * a k = 0 := by
-    have hi := congrFun haL i
-    simpa only [mulVec, dotProduct, Pi.zero_apply] using hi
-  have hchanged_coeff : (G' j j).coeff (2 * d j) = 0 := by
-    rw [hdiag_changed]
-    exact coeff_quadratic_sum_eq_zero G L v a (2 * d j) hterm_coeff hkernel
-  have hG'pos : ∀ x : ℝ, (G'.map (evalRingHom x)).PosDef :=
-    eval_congr_posDef hGpos hEunit
-  have hchanged_ne : G' j j ≠ 0 := by
-    intro hzero
+    refine coeff_quadratic_sum_eq_zero G L v a (2 * d j)
+      (fun i k => coeff_weightedMonomial_mul G L a d j i k hjmax fun _ _ => rfl) fun i => ?_
+    simpa only [mulVec, dotProduct, Pi.zero_apply] using congrFun haL i
+  have hchanged_ne : (Eᵀ * G * E) j j ≠ 0 := fun hzero => by
     simpa only [map_apply, coe_evalRingHom, hzero, eval_zero, lt_self_iff_false] using
-      (hG'pos 0).diag_pos (i := j)
-  have hchanged_lt : (G' j j).natDegree < 2 * d j := by
-    refine lt_of_le_of_ne hchanged_degree fun heq => ?_
-    apply leadingCoeff_ne_zero.mpr hchanged_ne
-    rw [leadingCoeff, heq, hchanged_coeff]
-  change (∑ i, (G' i i).natDegree) < ∑ i, (G i i).natDegree
-  exact sum_diag_natDegree_lt G G' d j hdiag_degree hdiag_same hchanged_lt
+      (eval_congr_posDef hGpos hEunit 0).diag_pos (i := j)
+  change (∑ i, ((Eᵀ * G * E) i i).natDegree) < ∑ i, (G i i).natDegree
+  refine sum_diag_natDegree_lt G _ d j hdiag_degree hdiag_same (lt_of_le_of_ne ?_ fun heq => ?_)
+  · rw [hdiag_changed]
+    exact natDegree_sum_le_of_forall_le _ _ fun i _ => natDegree_sum_le_of_forall_le _ _ fun k _ =>
+      natDegree_weightedMonomial_mul_le G a d j i k hjmax hentry_degree
+  · exact leadingCoeff_ne_zero.mpr hchanged_ne (by rw [leadingCoeff, heq, hchanged_coeff])
 
 /-- An everywhere positive-definite symmetric polynomial matrix with unit determinant is
 polynomially congruent to the identity. -/

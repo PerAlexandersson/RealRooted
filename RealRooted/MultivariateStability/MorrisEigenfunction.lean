@@ -702,41 +702,25 @@ private theorem exists_morrisDownset_top_eigenvector_tendsto {N q : ℕ}
         Tendsto (fun t : ℝ =>
           Real.exp (-t * morrisEigenvalue q lambda) •
             NormedSpace.exp (t • T) z) atTop (𝓝 y) := by
-  let b := morrisDownsetFinBasis lambda hlambda
-  let e := b.equivFun
-  let b' := b.map e
-  let Tlin := e.conj (morrisDOnDownset q lambda)
-  let T := LinearMap.toContinuousLinearMap Tlin
+  intro b e Tlin T b'
   let c : Fin (Fintype.card (MorrisDownsetIndex q lambda) - 1 + 1) → ℝ :=
     fun i => morrisEigenvalue q (morrisDownsetFinEquiv lambda hlambda i).1
-  change ∃ y, T y = (morrisEigenvalue q lambda : ℝ) • y ∧
-    b'.repr y (Fin.last _) = 1 ∧ ∀ z, b'.repr z (Fin.last _) = 1 →
-      Tendsto (fun t : ℝ => Real.exp (-t * morrisEigenvalue q lambda) •
-        NormedSpace.exp (t • T) z) atTop (𝓝 y)
-  have htri := morrisDOnDownset_isTriangular_fin lambda hlambda
-  have htri' : Tlin.IsTriangularOn b' c :=
-    LinearMap.IsTriangularOn.conj_equiv b e (morrisDOnDownset q lambda) c htri
-  have hupper : (LinearMap.toMatrix b' b' T.toLinearMap).IsUpperTriangular := by
-    apply toMatrix_isUpperTriangular_of_isTriangularOn b' T.toLinearMap c
-    simpa [T] using htri'
+  have htri : T.toLinearMap.IsTriangularOn b' c :=
+    LinearMap.IsTriangularOn.conj_equiv b e (morrisDOnDownset q lambda) c
+      (morrisDOnDownset_isTriangular_fin lambda hlambda)
+  have hupper : (LinearMap.toMatrix b' b' T.toLinearMap).IsUpperTriangular :=
+    toMatrix_isUpperTriangular_of_isTriangularOn b' T.toLinearMap c htri
   have hdiag (i : Fin (Fintype.card (MorrisDownsetIndex q lambda) - 1 + 1)) :
       LinearMap.toMatrix b' b' T.toLinearMap i i = c i :=
-    toMatrix_diag_eq_of_isTriangularOn b' T.toLinearMap c (by
-      simpa [T] using htri') i
+    toMatrix_diag_eq_of_isTriangularOn b' T.toLinearMap c htri i
   have hgap (i : Fin (Fintype.card (MorrisDownsetIndex q lambda) - 1)) :
       LinearMap.toMatrix b' b' T.toLinearMap i.castSucc i.castSucc <
         LinearMap.toMatrix b' b' T.toLinearMap (Fin.last _) (Fin.last _) := by
     rw [hdiag, hdiag]
-    have hne : morrisDownsetFinEquiv lambda hlambda i.castSucc ≠
-        (⟨lambda, le_rfl, hlambda⟩ : MorrisDownsetIndex q lambda) := by
-      intro heq
-      have heq' : i.castSucc = Fin.last _ := by
-        apply (morrisDownsetFinEquiv lambda hlambda).injective
-        simpa [finEquiv_last] using heq
-      exact (Fin.castSucc_lt_last i).ne heq'
     have hdom : (morrisDownsetFinEquiv lambda hlambda i.castSucc).1 < lambda :=
-      lt_of_le_of_ne (morrisDownsetFinEquiv lambda hlambda i.castSucc).2.1
-        (fun heq => hne (Subtype.ext heq))
+      lt_of_le_of_ne (morrisDownsetFinEquiv lambda hlambda i.castSucc).2.1 fun heq =>
+        (Fin.castSucc_lt_last i).ne ((morrisDownsetFinEquiv lambda hlambda).injective
+          (by simpa [finEquiv_last] using Subtype.ext heq))
     change (morrisEigenvalue q
       (morrisDownsetFinEquiv lambda hlambda i.castSucc).1 : ℝ) <
         (morrisEigenvalue q
