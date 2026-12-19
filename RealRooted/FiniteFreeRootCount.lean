@@ -47,38 +47,25 @@ theorem splits_finiteFreeMultiplicativeConvolution {d : ℕ} {p q : ℝ[X]}
     simp only [map_neg, map_one, neg_mul, one_mul] at h
     rw [h, coeff_schurSzegoComp, coeff_schurSzegoComp, hcoeff]
     split_ifs <;> ring
-  rw [hconv]
-  refine Splits.C_mul ?_ _
-  by_cases hq0 : q' = 0
-  · simp [hq0, schurSzegoComp]
-  have hlc : q'.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hq0
-  set f := C q'.leadingCoeff⁻¹ * q' with hf
-  have hq'f : q' = C q'.leadingCoeff * f := by
-    rw [hf, ← mul_assoc, ← C_mul, mul_inv_cancel₀ hlc, C_1, one_mul]
-  have hfsplit : f.Splits := hq.comp_neg_X.C_mul _
-  have hfpos : HasPosLeadingCoeff f := by
-    change 0 < f.leadingCoeff
-    rw [hf, leadingCoeff_C_mul_of_isUnit (isUnit_iff_ne_zero.mpr (inv_ne_zero hlc)),
-      inv_mul_cancel₀ hlc]
-    exact one_pos
-  have hfroots : ∀ r ∈ f.roots, r ≤ 0 := by
+  have hroots : ∀ r ∈ q'.roots, r ≤ 0 := by
     intro r hr
-    rw [hf, roots_C_mul _ (inv_ne_zero hlc), hq', roots_comp_neg_X] at hr
+    rw [hq', roots_comp_neg_X] at hr
     obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.mp hr
     linarith [hq_roots s hs]
-  have hfpf : IsPFPolynomial f :=
+  have hcard : Multiset.card q'.roots = q'.natDegree :=
+    Polynomial.splits_iff_card_roots.mp hq.comp_neg_X
+  have hfpf : IsPFPolynomial (rootPolynomial q'.roots) :=
     IsPFPolynomial.of_realRooted_nonneg
-      ((hasNonnegCoeffs_iff_pos_leadingCoeff_and_roots_nonpos hfsplit).mpr
-        ⟨hfpos, hfroots⟩).1 hfsplit
-  have hfdeg : f.natDegree ≤ d := by
-    rw [hf, natDegree_C_mul (inv_ne_zero hlc), hq', natDegree_comp]
+      (by simpa only [rootPolynomial] using hasNonnegCoeffs_multiset_prod_X_sub_C _ hroots)
+      (rootPolynomial_splits _)
+  have hfdeg : (rootPolynomial q'.roots).natDegree ≤ d := by
+    rw [natDegree_rootPolynomial, hcard, hq', natDegree_comp]
     simpa using hqdeg
-  rw [hq'f, schurSzegoComp_C_mul_left]
-  refine Splits.C_mul ?_ _
-  rcases finiteSchurSzegoComposition hfpf hfdeg hpdeg hp with h | h
-  · rw [h]
-    exact Splits.zero
-  · exact h
+  have hq'f : q' = C q'.leadingCoeff * rootPolynomial q'.roots :=
+    (C_leadingCoeff_mul_prod_multiset_X_sub_C hcard).symm
+  rw [hconv, hq'f, schurSzegoComp_C_mul_left]
+  refine Splits.C_mul (Splits.C_mul ?_ _) _
+  exact (finiteSchurSzegoComposition hfpf hfdeg hpdeg hp).elim (fun h => h ▸ Splits.zero) id
 
 /-! ## Orienting the Schur--Szegő operator -/
 

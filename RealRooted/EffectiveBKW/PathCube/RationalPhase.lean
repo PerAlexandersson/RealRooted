@@ -74,43 +74,29 @@ theorem pair_sine_identity {a c x y u v w : ℝ}
         lowerPhase (rationalAmplitude a c x y u v w)) := by
   let z : ℂ := (a : ℂ) + c * Complex.I
   let F := rationalAmplitude a c x y u v w
-  have hz : z ≠ 0 := by
-    intro he
-    have hi := congrArg Complex.im he
-    simp [z] at hi
-    linarith
-  have hden : z - ((a : ℂ) - c * Complex.I) = (2 * c : ℝ) * Complex.I := by
-    dsimp [z]
-    push_cast
-    ring
+  have hz : z ≠ 0 := fun he => by simpa [z, hc.ne'] using congrArg Complex.im he
   have hcC : (c : ℂ) ≠ 0 := by exact_mod_cast hc.ne'
   have hcomplex : (2 * c : ℝ) *
       (residue (normalizedRoots a c x y) (cubicPolynomial u v w) 0 * z ^ n) =
       -Complex.I * (F * z ^ (n + 1)) := by
     rw [residue_zero_eq hz]
     change (2 * c : ℝ) * (F * z / (z - ((a : ℂ) - c * Complex.I)) * z ^ n) = _
-    rw [hden, pow_succ]
+    rw [show z - ((a : ℂ) - c * Complex.I) = (2 * c : ℝ) * Complex.I by simp [z]; ring, pow_succ]
     field_simp
     ring_nf
     simp
   have hp : F * z ^ (n + 1) = (‖F‖ : ℂ) * Complex.exp
       (((((n : ℝ) + 1) * Real.arccos a + lowerPhase F : ℝ) : ℂ) * Complex.I) := by
-    calc
-      _ = (‖F‖ : ℂ) * Complex.exp ((lowerPhase F : ℂ) * Complex.I) *
-          Complex.exp ((Real.arccos a : ℂ) * Complex.I) ^ (n + 1) :=
-        congrArg₂ (fun p q : ℂ ↦ p * q) (lowerPhase_polar hne him).symm
-          (congrArg (fun q : ℂ ↦ q ^ (n + 1)) (unit_root_polar hu hc).symm)
-      _ = _ := by
-        rw [← Complex.exp_nat_mul, mul_assoc, ← Complex.exp_add]
-        apply congrArg (fun q : ℂ ↦ (‖F‖ : ℂ) * Complex.exp q)
-        push_cast
-        ring
-  have hr := congrArg Complex.re hcomplex
-  rw [hp] at hr
-  simpa only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero,
-    one_mul, neg_one_mul, sub_zero, zero_sub, neg_neg, neg_zero, add_zero,
-    Complex.exp_ofReal_mul_I_im,
-    z, F] using hr
+    rw [show z = Complex.exp ((Real.arccos a : ℂ) * Complex.I) from (unit_root_polar hu hc).symm]
+    nth_rw 1 [show F = ‖F‖ * Complex.exp ((lowerPhase F : ℂ) * Complex.I) from
+      (lowerPhase_polar hne him).symm]
+    rw [mul_assoc, ← Complex.exp_nat_mul, ← Complex.exp_add]
+    congr 2
+    push_cast
+    ring
+  rw [← Complex.re_ofReal_mul, hcomplex, hp]
+  simp only [neg_mul, Complex.neg_re, Complex.I_mul_re, neg_neg, Complex.im_ofReal_mul,
+    Complex.exp_ofReal_mul_I_im]
+  rfl
 
 end RealRooted.EffectiveBKW.PathCube.RationalSeries

@@ -340,44 +340,21 @@ private theorem product_apply_from_start
       rw [product_succ, LowerTriangularMatrix.mul_apply]
       by_cases hjs : j = s
       · subst j
-        rw [Finset.sum_eq_single s]
-        · simp [factor_apply_active q N s (n + s) s (by lia) (by lia),
-            product_apply_prefix q N (s + 1) len s s (by lia), ha.zero]
-        · intro k hk hks
-          rw [product_apply_prefix q N (s + 1) len k s (by lia)]
-          simp [hks]
-        · simp
-      · have hsj' : s + 1 ≤ j := by lia
-        have hjlen' : j < s + 1 + len := by lia
-        by_cases hjn : j ≤ n + s
-        · have hn : 0 < n := by lia
-          have hrec := ha.succ (n - 1) (j - s - 1)
-          have hnEq : n - 1 + 1 = n := by lia
-          have hkEq : j - s - 1 + 1 = j - s := by lia
-          rw [hnEq, hkEq] at hrec
-          rw [hrec]
-          symm
-          refine Finset.sum_bij (fun k _ => k + s + 1) ?_ ?_ ?_ ?_
-          · intro k hk
-            have hkj := Finset.mem_Icc.mp hk
-            exact Finset.mem_Icc.mpr ⟨by lia, by lia⟩
-          · intro k₁ hk₁ k₂ hk₂ heq
-            lia
-          · intro k hk
-            have hkj := Finset.mem_Icc.mp hk
-            refine ⟨k - s - 1, Finset.mem_Icc.mpr ⟨by lia, by lia⟩, by lia⟩
-          · intro k hk
-            have hkj := Finset.mem_Icc.mp hk
-            rw [factor_apply_active q N s (n + s) (k + s + 1)
-              (by lia) (by lia) (by lia) (by lia)]
-            have htail : product q N (s + 1) len (k + s + 1) j =
-                a k (j - s - 1) := by
-              simpa [Nat.add_assoc, Nat.sub_sub] using
-                ih k (s + 1) j (by lia) (by lia) hjlen'
-            rw [htail]
-            congr 2 <;> lia
-        · have hempty : Finset.Icc j (n + s) = ∅ := Finset.Icc_eq_empty (by lia)
-          rw [hempty, Finset.sum_empty]
+        simp [product_apply_prefix q N (s + 1) len _ s (Nat.lt_succ_self s),
+          factor_apply_active q N s (n + s) s (by lia) (by lia) le_rfl (by lia), ha.zero]
+      · by_cases hjn : j ≤ n + s
+        · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+          obtain ⟨k, rfl⟩ : ∃ k, j = s + k + 1 := ⟨j - s - 1, by lia⟩
+          rw [show s + k + 1 - s = k + 1 by lia, ha.succ,
+            show Finset.Icc (s + k + 1) (m + 1 + s) =
+              (Finset.Icc k m).map (addRightEmbedding (s + 1)) by
+                rw [Finset.map_add_right_Icc]; congr 1 <;> lia, Finset.sum_map]
+          refine Finset.sum_congr rfl fun l hl => ?_
+          have hl' := Finset.mem_Icc.mp hl
+          rw [addRightEmbedding_apply, factor_apply_active q N s _ _ (by lia) (by lia) (by lia)
+            (by lia), ih l (s + 1) (s + k + 1) (by lia) (by lia) (by lia)]
+          congr 2 <;> lia
+        · rw [Finset.Icc_eq_empty (by lia), Finset.sum_empty]
           exact (ha.lower (by lia)).symm
 
 /-- Entrywise form of Chen--Fu--Ruan's Theorem 1.4. -/

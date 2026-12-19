@@ -202,41 +202,21 @@ theorem strictInterl_iff_rootSeqDesc {f g : ℝ[X]} :
       rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hf.2]
     have hrsL : rs.length = g.natDegree := by
       rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hg.2]
-    have hSf : rootSeqDesc f = ss.reverse := rootSeqDesc_eq_reverse_of_pairwise hss_p hss_eq
-    have hSg : rootSeqDesc g = rs.reverse := rootSeqDesc_eq_reverse_of_pairwise hrs_p hrs_eq
+    rw [rootSeqDesc_eq_reverse_of_pairwise hss_p hss_eq,
+      rootSeqDesc_eq_reverse_of_pairwise hrs_p hrs_eq]
     obtain ⟨d1, d2⟩ := desc_bounds_of_interlacing_shape ss rs hshape
-    refine ⟨hf, hg, ?_, ?_, ?_⟩
-    · rcases hshape with ⟨hlen, -⟩ | ⟨hlen, -⟩
-      · exact Or.inr (by lia)
-      · exact Or.inl (by lia)
-    · intro l hl
-      rw [hSf, hSg]
-      exact d1 l (by lia)
-    · intro l hl hl2
-      rw [hSf, hSg]
-      exact d2 l (by lia) (by lia)
+    refine ⟨hf, hg, ?_, fun l hl => d1 l (by lia), fun l hl hl2 => d2 l (by lia) (by lia)⟩
+    rcases hshape with ⟨hlen, -⟩ | ⟨hlen, -⟩
+    exacts [Or.inr (by lia), Or.inl (by lia)]
   · rintro ⟨hf, hg, hdeg, h1, h2⟩
-    have hSf : rootSeqDesc f = (f.roots.sort (· ≤ ·)).reverse := rfl
-    have hSg : rootSeqDesc g = (g.roots.sort (· ≤ ·)).reverse := rfl
     have hssL : (f.roots.sort (· ≤ ·)).length = f.natDegree := by
       rw [Multiset.length_sort, Polynomial.splits_iff_card_roots.mp hf.2]
     have hrsL : (g.roots.sort (· ≤ ·)).length = g.natDegree := by
       rw [Multiset.length_sort, Polynomial.splits_iff_card_roots.mp hg.2]
-    refine ⟨hf, hg, f.roots.sort (· ≤ ·), g.roots.sort (· ≤ ·),
-      Multiset.pairwise_sort .., Multiset.pairwise_sort .., Multiset.sort_eq ..,
-      Multiset.sort_eq .., ?_⟩
-    have hlen : (g.roots.sort (· ≤ ·)).length = (f.roots.sort (· ≤ ·)).length ∨
-        (g.roots.sort (· ≤ ·)).length = (f.roots.sort (· ≤ ·)).length + 1 := by
-      rcases hdeg with h | h
-      · exact Or.inl (by lia)
-      · exact Or.inr (by lia)
-    refine interlacing_shape_of_desc_bounds _ _ hlen ?_ ?_
-    · intro l hl
-      have := h1 l (by lia)
-      rwa [hSf, hSg] at this
-    · intro l hl hl2
-      have := h2 l (by lia) (by lia)
-      rwa [hSf, hSg] at this
+    exact ⟨hf, hg, f.roots.sort (· ≤ ·), g.roots.sort (· ≤ ·), Multiset.pairwise_sort ..,
+      Multiset.pairwise_sort .., Multiset.sort_eq .., Multiset.sort_eq ..,
+      interlacing_shape_of_desc_bounds _ _ (hdeg.imp (fun h => by lia) (fun h => by lia))
+        (fun l hl => h1 l (by lia)) (fun l hl hl2 => h2 l (by lia) (by lia))⟩
 
 /-- **Chain lemma.**  If `F a ≪ F (a+1) ≪ ⋯ ≪ F b` is a chain of consecutive
 interlacings and additionally the two extremes satisfy `F a ≪ F b`, then every

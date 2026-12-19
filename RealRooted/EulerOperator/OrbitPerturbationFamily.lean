@@ -105,41 +105,24 @@ theorem orbitPerturbationRow_package {α r : ℝ} (hαhalf : 1 / 2 ≤ α) (hrha
       HasSimpleRoots (orbitPerturbationRow α r n) ∧
       StrictInterl (orbitPerturbationRow α r n) (orbitPerturbationRow α r (n + 1)) := by
   have hrpos : 0 < r := by linarith
-  -- Transfer from the centered coordinates.
   have hloc : (fun x : ℝ ↦ 2 * x + 1) ⁻¹' Ioo (-1 : ℝ) 1 = Ioo (-1 : ℝ) 0 := by
-    ext x
-    simp only [mem_preimage, mem_Ioo]
-    constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+    ext x; simp only [mem_preimage, mem_Ioo]; grind
   have hcomp : ∀ f : ℝ[X], f.comp (C 2 * X + C 1) = (f.comp (C 2 * X)).comp (X + C (1 / 2)) := by
-    intro f
-    rw [comp_assoc]
-    congr 1
-    simp only [mul_comp, C_comp, X_comp]
-    rw [mul_add, ← C_mul]
-    norm_num
+    intro f; rw [comp_assoc]; congr 1; simp [mul_add, ← C_mul]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [orbitPerturbationRow_zero α r]
     refine ⟨natDegree_one, IsRealRootedIn.one,
       hasSimpleRoots_of_natDegree_le_one one_ne_zero (by simp), ?_⟩
     rw [zero_add, orbitPerturbationRow_one α r]
     exact StrictInterl.of_natDegree_eq_zero_left one_ne_zero (by simp)
-      (by
-        intro h
-        have h' := congrArg (fun p ↦ p.coeff 1) h
-        simp [coeff_one, coeff_C] at h')
-      (by compute_degree!)
-  have hb : -1 < (1 - r) / r := by
-    rw [lt_div_iff₀ hrpos]
-    linarith
-  have hb1 : (1 - r) / r ≤ 1 := by
-    rw [div_le_iff₀ hrpos]
-    linarith
+      (fun h => by simpa [coeff_one, coeff_C] using congrArg (·.coeff 1) h) (by compute_degree!)
+  have hb : -1 < (1 - r) / r := by rw [lt_div_iff₀ hrpos]; linarith
+  have hb1 : (1 - r) / r ≤ 1 := by rw [div_le_iff₀ hrpos]; linarith
   obtain ⟨hdeg, -, hroot, hsimple, hint⟩ := centeredEulerOrbit_add_monomial hαhalf hb hb1 hn
   rw [orbitPerturbationRow_eq_C_mul hrpos.ne', orbitPerturbationRow_eq_C_mul hrpos.ne']
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [natDegree_C_mul hrpos.ne', natDegree_comp, hdeg]
-    have : (C 2 * X + C 1 : ℝ[X]).natDegree = 1 := by compute_degree!
-    rw [this, mul_one]
+  · rw [natDegree_C_mul hrpos.ne', natDegree_comp, hdeg,
+      show (C 2 * X + C 1 : ℝ[X]).natDegree = 1 by compute_degree!, mul_one]
   · refine IsRealRootedIn.C_mul hrpos.ne' ?_
     rw [← hloc]
     exact hroot.comp_C_mul_X_add_C 1 two_ne_zero

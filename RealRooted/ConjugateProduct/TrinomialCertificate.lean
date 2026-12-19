@@ -40,9 +40,9 @@ theorem trinomial_exists_distinct_dominant {d m : ℕ} (hd : 3 ≤ d)
     (hbc : b ^ d = (-1 : ℂ) ^ (d * (m + 1)) * c ^ (d - m)) :
     ∃ z ∈ (trinomial 0 m d c b 1).dominantRoots,
       ∃ w ∈ (trinomial 0 m d c b 1).dominantRoots, z ≠ w := by
-  have hdk : d.Coprime (d - m) := (Nat.coprime_self_sub_right hmd.le).mpr hcop
   have huv : (d : ℤ) * d.gcdA (d - m) + ((d - m : ℕ) : ℤ) * d.gcdB (d - m) = 1 := by
-    rw [← Nat.gcd_eq_gcd_ab, hdk.gcd_eq_one, Int.natCast_one]
+    rw [← Nat.gcd_eq_gcd_ab, ((Nat.coprime_self_sub_right hmd.le).mpr hcop).gcd_eq_one,
+      Int.natCast_one]
   let σ := c ^ d.gcdA (d - m) * (-(-1 : ℂ) ^ (d * m) * b) ^ d.gcdB (d - m)
   obtain ⟨hσ, _, _, hscale⟩ :=
     trinomial_certificate_scale (by lia : d ≠ 0) hmd.le hc hbc huv
@@ -54,36 +54,24 @@ theorem trinomial_exists_distinct_dominant {d m : ℕ} (hd : 3 ≤ d)
     have he := map_roots_comp_C_mul_X_add_C p σ 0 (isUnit_iff_ne_zero.mpr hσ)
     simpa only [C_0, add_zero, hscale, roots_C_mul _ hc] using he
   obtain ⟨z, hz, hzi, hzn⟩ := trinomial_reference_exists_nonreal_dominant hm hmd
-  have hzq : z ∈ q.roots := hz
   have hconj : conj z ∈ q.roots := by
     apply (mem_roots (trinomial_monic hm hmd).ne_zero).mpr
-    have he := congrArg (starRingEnd ℂ) (isRoot_of_mem_roots hzq)
+    have he := congrArg (starRingEnd ℂ) (isRoot_of_mem_roots hz)
     simpa only [IsRoot, q, trinomial_def, eval_add, eval_mul, eval_C, eval_pow,
       eval_X, eval_one, eval_neg, map_add, map_mul, map_one, map_neg, map_pow, map_zero,
       pow_zero, mul_one, one_mul, starRingEnd_apply] using he
-  have hmax {w : ℂ} (hw : w ∈ q.roots) : ‖σ * w‖ ≤ ‖σ * z‖ := by
-    calc
-      ‖σ * w‖ = ‖σ‖ * ‖w‖ := norm_mul σ w
-      _ ≤ ‖σ‖ * q.rootRadius :=
-        mul_le_mul_of_nonneg_left (norm_le_rootRadius hw) (norm_nonneg σ)
-      _ = ‖σ * z‖ := by rw [norm_mul σ z, hzn]
-  have hdom {w : ℂ} (hw : w ∈ q.roots) (hwn : ‖w‖ = ‖z‖) :
-      σ * w ∈ p.dominantRoots := by
-    have hwp : σ * w ∈ p.roots := by
-      rw [← hroots]
-      exact Multiset.mem_map.mpr ⟨w, hw, rfl⟩
-    apply mem_dominantRoots.mpr
-    refine ⟨hwp, le_antisymm (norm_le_rootRadius hwp) ?_⟩
+  have hwp {w : ℂ} (hw : w ∈ q.roots) : σ * w ∈ p.roots := by
+    rw [← hroots]; exact Multiset.mem_map_of_mem _ hw
+  have hR : p.rootRadius = ‖σ * z‖ := by
     obtain ⟨v, hv, hvn⟩ := exists_norm_eq_rootRadius
       (show p.natDegree ≠ 0 by rw [trinomial_natDegree hm hmd one_ne_zero]; lia)
-    rw [← hroots, Multiset.mem_map] at hv
-    obtain ⟨v', hv', rfl⟩ := hv
-    rw [← hvn]
-    simpa only [norm_mul, hwn] using hmax hv'
-  refine ⟨σ * z, hdom hzq rfl, σ * conj z, hdom hconj (Complex.norm_conj z), ?_⟩
-  intro he
-  have hzconj := mul_left_cancel₀ hσ he
-  exact hzi (Complex.conj_eq_iff_im.mp hzconj.symm)
+    obtain ⟨v', hv', rfl⟩ := Multiset.mem_map.mp (hroots ▸ hv)
+    refine le_antisymm (hvn ▸ ?_) (norm_le_rootRadius (hwp hz))
+    rw [norm_mul σ, norm_mul σ]
+    exact mul_le_mul_of_nonneg_left ((norm_le_rootRadius hv').trans_eq hzn.symm) (norm_nonneg σ)
+  refine ⟨σ * z, mem_dominantRoots.mpr ⟨hwp hz, hR.symm⟩, σ * conj z,
+    mem_dominantRoots.mpr ⟨hwp hconj, by rw [hR, norm_mul σ, norm_mul σ, Complex.norm_conj]⟩,
+    fun he => hzi (Complex.conj_eq_iff_im.mp (mul_left_cancel₀ hσ he).symm)⟩
 
 /-- A nonreal zero of the code's parameter equation, away from the zero constant
 coefficient, certifies a nonreal parameter with distinct dominant roots. -/

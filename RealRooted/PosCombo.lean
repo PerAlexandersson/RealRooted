@@ -670,39 +670,22 @@ theorem strictInterl_or_reverse_of_posComboRealRooted_of_no_common
     (hdeg_lo : f.natDegree ≤ g.natDegree)
     (hdeg_hi : g.natDegree ≤ f.natDegree + 1) :
     StrictInterl f g ∨ StrictInterl g f := by
-  refine
-    Nat.strong_induction_on
-      (motive := fun n =>
-        ∀ {f g : ℝ[X]},
-          f.natDegree = n →
-          PosComboRealRooted f g →
-          HasPosLeadingCoeff f →
-          HasPosLeadingCoeff g →
-          f.natDegree ≤ g.natDegree →
-          g.natDegree ≤ f.natDegree + 1 →
-          StrictInterl f g ∨ StrictInterl g f)
-      f.natDegree ?_ rfl hfg hf_pos hg_pos hdeg_lo hdeg_hi
-  intro n ih f g hfdeg hfg hf_pos hg_pos hdeg_lo hdeg_hi
-  by_cases hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r
-  · simp_all
-  · push Not at hno
-    rcases hno with ⟨r, hrf, hrg⟩
-    obtain ⟨qf, qg, hqf, hqg, hqfg, hqf_pos, hqg_pos, hqdeg_lo, hqdeg_hi⟩ :=
-      common_root_reduction_data hfg hf_pos hg_pos hdeg_lo hdeg_hi hrf hrg
-    have hf_ne : f ≠ 0 := hf_pos.ne_zero
-    have hqf_ne : qf ≠ 0 := by simp_all
-    have hqf_deg_lt : qf.natDegree < n := by
-      rw [← hfdeg, hqf, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C]
-      lia
-    have hstrictInterl_q : StrictInterl qf qg ∨ StrictInterl qg qf :=
-      ih qf.natDegree hqf_deg_lt rfl hqfg hqf_pos hqg_pos hqdeg_lo hqdeg_hi
-    rcases hstrictInterl_q with hstrictInterl_q | hstrictInterl_q
-    · left
-      simpa [hqf, hqg] using hstrictInterl_q.mul_common_factor
-        (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2
-    · right
-      simpa [hqf, hqg] using hstrictInterl_q.mul_common_factor
-        (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2
+  induction hn : f.natDegree using Nat.strong_induction_on generalizing f g with
+  | _ n ih =>
+    by_cases hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r
+    · exact hstep hfg hf_pos hg_pos hdeg_lo hdeg_hi hno
+    · push Not at hno
+      obtain ⟨r, hrf, hrg⟩ := hno
+      obtain ⟨qf, qg, hqf, hqg, hqfg, hqf_pos, hqg_pos, hqdeg_lo, hqdeg_hi⟩ :=
+        common_root_reduction_data hfg hf_pos hg_pos hdeg_lo hdeg_hi hrf hrg
+      have hqf_ne : qf ≠ 0 := fun h => hf_pos.ne_zero (by simp [hqf, h])
+      have hlt : qf.natDegree < n := by
+        rw [← hn, hqf, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C]
+        lia
+      have hX := isRealRooted_X_sub_C r
+      exact (ih _ hlt hqfg hqf_pos hqg_pos hqdeg_lo hqdeg_hi rfl).imp
+        (fun h => by simpa [hqf, hqg] using h.mul_common_factor hX.1 hX.2)
+        (fun h => by simpa [hqf, hqg] using h.mul_common_factor hX.1 hX.2)
 end PosComboRealRooted
 
 namespace PosComboRealRooted

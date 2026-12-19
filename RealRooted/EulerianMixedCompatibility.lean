@@ -113,45 +113,19 @@ private theorem residue_div_neg_lt_eval_ratio_of_natDegree_ge_two
     {r : ℝ} (hr : r ∈ h.roots) (hheval : 0 < h.eval 0) :
     (g.eval r / h.derivative.eval r) / (-r) < g.eval 0 / h.eval 0 := by
   have hxroot : ¬h.IsRoot 0 := by simpa [Polynomial.IsRoot.def] using hheval.ne'
-  have hgdegree : g.degree < h.natDegree := by
-    rw [degree_eq_natDegree hg_pos.ne_zero]
-    exact_mod_cast hgdeg
-  have hratio :=
-    eval_ratio_eq_sum_residues hgh.2.1.2 hh_nodup (by lia) hgdegree hxroot
-  have hcard : 2 ≤ h.roots.toFinset.card := by
-    rw [Multiset.toFinset_card_of_nodup hh_nodup,
-      Polynomial.splits_iff_card_roots.mp hgh.2.1.2]
-    exact hhdeg
-  obtain ⟨s, hs, hsr⟩ := h.roots.toFinset.exists_mem_ne (by lia) r
-  have hsroots : s ∈ h.roots := Multiset.mem_toFinset.mp hs
-  have hroots_nonpos := roots_nonpos_of_hasNonnegCoeffs hh
-  have hs_neg : s < 0 := by
-    have hs_nonpos := hroots_nonpos s hsroots
-    have hs_ne : s ≠ 0 := by exact fun hs0 => hxroot (hs0 ▸ isRoot_of_mem_roots hsroots)
-    exact lt_of_le_of_ne hs_nonpos hs_ne
-  have hterm_pos :
-      0 < (g.eval s / h.derivative.eval s) / (-s) := by
-    have hprod := residue_sign_pos hgh hh_pos hg_pos hh_nodup hg_nodup
-      s hsroots (hno s hsroots)
-    have hrespos : 0 < g.eval s / h.derivative.eval s :=
-      (div_pos_iff.mpr (mul_pos_iff.mp hprod))
-    exact div_pos hrespos (by linarith)
-  have hterm_nonneg : ∀ t ∈ h.roots.toFinset, t ≠ r →
-      0 ≤ (g.eval t / h.derivative.eval t) / (-t) := by
-    intro t ht _
-    have htroots : t ∈ h.roots := Multiset.mem_toFinset.mp ht
-    have ht_nonpos := hroots_nonpos t htroots
-    have ht_ne : t ≠ 0 := by exact fun ht0 => hxroot (ht0 ▸ isRoot_of_mem_roots htroots)
-    exact div_nonneg
-      (residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup
-        t htroots (hno t htroots)) (by linarith)
-  have hstrict :
-      (g.eval r / h.derivative.eval r) / (-r) <
-        ∑ t ∈ h.roots.toFinset,
-          (g.eval t / h.derivative.eval t) / (-t) := by
-    exact Finset.single_lt_sum hsr (Multiset.mem_toFinset.mpr hr) hs
-      hterm_pos hterm_nonneg
-  simpa [sub_eq_add_neg, hratio] using hstrict
+  have hratio := eval_ratio_eq_sum_residues hgh.2.1.2 hh_nodup (by lia)
+    (by rw [degree_eq_natDegree hg_pos.ne_zero]; exact_mod_cast hgdeg) hxroot
+  have hpos : ∀ t ∈ h.roots.toFinset, 0 < (g.eval t / h.derivative.eval t) / (-t) := by
+    intro t ht
+    have htr := Multiset.mem_toFinset.mp ht
+    exact div_pos (div_pos_iff.mpr (mul_pos_iff.mp (residue_sign_pos hgh hh_pos hg_pos hh_nodup
+      hg_nodup t htr (hno t htr)))) (neg_pos.2 (lt_of_le_of_ne
+      (roots_nonpos_of_hasNonnegCoeffs hh t htr) fun h0 => hxroot (h0 ▸ isRoot_of_mem_roots htr)))
+  obtain ⟨s, hs, hsr⟩ := h.roots.toFinset.exists_mem_ne (by
+    rw [Multiset.toFinset_card_of_nodup hh_nodup, Polynomial.splits_iff_card_roots.mp hgh.2.1.2]
+    lia) r
+  simpa [sub_eq_add_neg, hratio] using Finset.single_lt_sum hsr (Multiset.mem_toFinset.mpr hr)
+    hs (hpos s hs) fun t ht _ => (hpos t ht).le
 
 /-! ## Nonnegative simple regularization -/
 

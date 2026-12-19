@@ -207,55 +207,32 @@ private lemma scaledReversal_ne_zero (n : ℕ) : scaledReversal n ≠ 0 := by
   have htop := (scaledReversal_top_and_above n).1
   simp_all
 
-private lemma scaledReversal_coeff_eq_factorial_mul :
+private theorem scaledReversal_coeff_eq_factorial_mul :
     ∀ n k : ℕ, k ≤ n →
       (scaledReversal n).coeff k =
         (Nat.factorial k : ℝ) * (polynomial n).coeff (n - k)
   | 0, k, hk => by
-      have hk0 : k = 0 := by lia
-      subst k
+      obtain rfl : k = 0 := by lia
       simp [scaledReversal, polynomial]
   | n + 1, k, hk => by
-      by_cases hk0 : k = 0
-      · subst k
-        rw [coeff_scaledReversal_succ]
-        simp only [Nat.cast_zero, zero_add, one_pow,
-          ite_eq_right (by lia : ¬1 ≤ 0),
-          add_zero, Nat.factorial_zero, Nat.cast_one, one_mul]
-        rw [scaledReversal_coeff_eq_factorial_mul n 0 (by lia)]
-        simp only [Nat.factorial_zero, Nat.cast_one, one_mul, Nat.sub_zero]
-        rw [(coeff_invariant n).2.1, (coeff_invariant (n + 1)).2.1]
-      · have hk1 : 1 ≤ k := by lia
-        by_cases hktop : k = n + 1
-        · subst k
-          rw [coeff_scaledReversal_succ, ite_eq_left (by assumption),
-            (scaledReversal_top_and_above n).2 (n + 1) (by lia),
-            show n + 1 - 1 = n by lia,
-            scaledReversal_coeff_eq_factorial_mul n n (by lia),
-            show n - n = 0 by lia, (coeff_invariant n).1,
-            show n + 1 - (n + 1) = 0 by lia, (coeff_invariant (n + 1)).1]
-          rw [Nat.factorial_succ]
-          grind
-        · have hkle : k ≤ n := by lia
-          rw [coeff_scaledReversal_succ, ite_eq_left hk1,
-            scaledReversal_coeff_eq_factorial_mul n k hkle,
-            scaledReversal_coeff_eq_factorial_mul n (k - 1) (by lia)]
-          have hstep := (coeff_invariant n).2.2.2
-            (n - k + 1) (by lia) (by lia)
-          have hsub0 : n + 1 - k = n - k + 1 := by lia
-          have hsub3 : n - (k - 1) = n - k + 1 := by lia
-          have hsub4 : n - k + 1 - 1 = n - k := by lia
-          rw [hsub0, hsub3]
-          rw [hsub4] at hstep
-          have hfac : (Nat.factorial k : ℝ) =
-              (k : ℝ) * (Nat.factorial (k - 1) : ℝ) := by
-            obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
-            rw [Nat.factorial_succ]
-            simp
-          rw [hfac]
-          push_cast [Nat.cast_sub hkle,
-            Nat.cast_sub (by lia : k - 1 ≤ n)] at hstep ⊢
-          nlinarith
+      obtain rfl | hk1 := k.eq_zero_or_pos
+      · simp [coeff_scaledReversal_succ, scaledReversal_coeff_eq_factorial_mul n 0 n.zero_le,
+          (coeff_invariant n).2.1, (coeff_invariant (n + 1)).2.1]
+      rw [coeff_scaledReversal_succ, ite_eq_left (by lia : 1 ≤ k)]
+      obtain rfl | hkn := hk.eq_or_lt
+      · rw [(scaledReversal_top_and_above n).2 (n + 1) (by lia), show n + 1 - 1 = n by lia,
+          scaledReversal_coeff_eq_factorial_mul n n le_rfl, Nat.sub_self,
+          (coeff_invariant n).1, Nat.sub_self, (coeff_invariant (n + 1)).1, Nat.factorial_succ]
+        grind
+      · have hkle : k ≤ n := by lia
+        have hstep := (coeff_invariant n).2.2.2 (n - k + 1) (by lia) (by lia)
+        rw [Nat.add_sub_cancel] at hstep
+        rw [scaledReversal_coeff_eq_factorial_mul n k hkle,
+          scaledReversal_coeff_eq_factorial_mul n (k - 1) (by lia),
+          show n + 1 - k = n - k + 1 by lia, show n - (k - 1) = n - k + 1 by lia,
+          ← Nat.mul_factorial_pred hk1.ne', Nat.cast_mul]
+        push_cast [Nat.cast_sub hkle, Nat.cast_sub (by lia : k - 1 ≤ n)] at hstep ⊢
+        nlinarith
 
 private lemma divFactorial_scaledReversal_eq_reflect (n : ℕ) :
     divFactorial (scaledReversal n) = Polynomial.reflect n (polynomial n) := by

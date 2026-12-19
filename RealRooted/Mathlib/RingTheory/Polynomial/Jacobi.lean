@@ -1091,50 +1091,21 @@ theorem shiftedJacobiMonic_recurrence_of_two_le (n : ℕ) (α β : ℝ)
     shiftedJacobiMonic (n + 1) α β =
       (X - C (shiftedJacobiDiag n α β)) * shiftedJacobiMonic n α β -
         C (shiftedJacobiSubdiag n α β) * shiftedJacobiMonic (n - 1) α β := by
-  let d : ℝ := 2 * (n + 1) * (n + α + β + 1) * (2 * n + α + β)
-  let u : ℝ := -2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) *
-    (2 * n + α + β)
-  let v : ℝ := (2 * n + α + β + 1) *
-    ((2 * n + α + β) * (2 * n + α + β + 2) - β ^ 2 + α ^ 2)
-  let w : ℝ := 2 * (2 * n + α + β + 2) * (n + α) * (n + β)
-  let lUp : ℝ := (-1 : ℝ) ^ (n + 1) *
-    Ring.choose (((n + 1 : ℕ) : ℝ) + α + β + ((n + 1 : ℕ) : ℝ)) (n + 1)
-  let l : ℝ := (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n
-  let lDown : ℝ := (-1 : ℝ) ^ (n - 1) *
-    Ring.choose (((n - 1 : ℕ) : ℝ) + α + β + ((n - 1 : ℕ) : ℝ)) (n - 1)
-  let a : ℝ := (1 - (β ^ 2 - α ^ 2) /
-    ((2 * n + α + β) * (2 * n + α + β + 2))) / 2
-  let b : ℝ := n * (n + α) * (n + β) * (n + α + β) /
-    ((2 * n + α + β) ^ 2 *
-      (2 * n + α + β - 1) * (2 * n + α + β + 1))
-  let t : ℝ := lUp⁻¹ / d
   obtain ⟨-, -, -, -, -, htD, htU, htV⟩ :=
     shiftedJacobi_recurrence_up_normalization n α β hn hα hβ
-  have htW : t * (-w) = -(b * lDown⁻¹) :=
-    shiftedJacobi_recurrence_down_normalization n α β hn hα hβ
-  have hraw := shiftedJacobi_recurrence_raw n α β hn hα hβ
-  change C d * shiftedJacobi (n + 1) α β =
-    C u * (X * shiftedJacobi n α β) + C v * shiftedJacobi n α β -
-      C w * shiftedJacobi (n - 1) α β at hraw
+  have htW := shiftedJacobi_recurrence_down_normalization n α β hn hα hβ
+  have h1 {x y z : ℝ} (h : x * y = z) : C x * C y = C z := by rw [← C_mul, h]
+  have h3 {x y a b : ℝ} (h : x * y = -(a * b)) : C x * C y = -(C a * C b) := by
+    rw [← C_mul, ← C_mul, ← C_neg, h]
+  have h4 {x y a b : ℝ} (h : x * -y = -(a * b)) : C x * C y = C a * C b := by
+    rw [← C_mul, ← C_mul]
+    congr 1
+    linarith
   simp only [shiftedJacobiMonic, shiftedJacobiDiag, shiftedJacobiSubdiag,
     ite_eq_right (by lia : n ≠ 0), ite_eq_right (by lia : n ≠ 1)]
-  change C lUp⁻¹ * shiftedJacobi (n + 1) α β =
-    (X - C a) * (C l⁻¹ * shiftedJacobi n α β) -
-      C b * (C lDown⁻¹ * shiftedJacobi (n - 1) α β)
-  calc
-    _ = C t * (C d * shiftedJacobi (n + 1) α β) := by
-      rw [← mul_assoc, ← C_mul, htD]
-    _ = C t * (C u * (X * shiftedJacobi n α β) +
-        C v * shiftedJacobi n α β - C w * shiftedJacobi (n - 1) α β) := by
-      rw [hraw]
-    _ = _ := by
-      rw [mul_sub, mul_add]
-      simp only [← mul_assoc, ← C_mul]
-      rw [htU, htV]
-      have htW' : t * w = b * lDown⁻¹ := by linarith [htW]
-      rw [htW']
-      simp only [map_neg, map_mul]
-      ring
+  rw [← h1 htD, mul_assoc, shiftedJacobi_recurrence_raw n α β hn hα hβ]
+  linear_combination (X * shiftedJacobi n α β) * h1 htU + shiftedJacobi n α β * h3 htV -
+    shiftedJacobi (n - 1) α β * h4 htW
 
 /-- The degree-one step of the monic shifted-Jacobi Favard recurrence. -/
 theorem shiftedJacobiMonic_recurrence_one (α β : ℝ)

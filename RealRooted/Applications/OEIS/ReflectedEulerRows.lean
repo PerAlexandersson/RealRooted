@@ -54,52 +54,29 @@ private theorem reflect_one_one_add_C_mul_X (c : ℝ) :
 private theorem rows_eq_reflect_eulerRows {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 < a * b) :
     ∀ n, rows a b n = reflect (0 + n) (EulerBidiagonal.rows a b n) := by
-  apply eq_reflect_of_secondOrderDerivativeRecurrence
-    (P := rows a b) (R := EulerBidiagonal.rows a b)
-    (D₀ := 0)
-    (A₂ := fun _ => X ^ 3)
-    (A₁ := fun n => C (1 - 2 * (n : ℝ) - a - b) * X ^ 2)
+  have h3 : reflect 3 (X ^ 3 : ℝ[X]) = 1 := by simp
+  refine eq_reflect_of_secondOrderDerivativeRecurrence
+    (P := rows a b) (R := EulerBidiagonal.rows a b) (D₀ := 0)
+    (A₂ := fun _ => X ^ 3) (A₁ := fun n => C (1 - 2 * (n : ℝ) - a - b) * X ^ 2)
     (A₀ := fun n => 1 + C (((n : ℝ) + a) * ((n : ℝ) + b)) * X)
-    (B₂ := fun _ => X ^ 2)
-    (B₁ := fun _ => C (a + b + 1) * X)
-    (B₀ := fun _ => C (a * b) + X)
-  · intro n
-    rw [rows, nextRow]
-    ring
-  · intro n
-    rw [EulerBidiagonal.rows, EulerBidiagonal.step_eq_second_derivative]
-  · intro n
-    compute_degree!
-  · intro n
-    compute_degree!
-  · intro n
-    compute_degree!
-  · intro n
-    simp
-  · intro n
-    rw [show reflect 3 (X ^ 3 : ℝ[X]) = 1 by simp,
-      show reflect 2 (C (1 - 2 * (n : ℝ) - a - b) * X ^ 2) =
-          C (1 - 2 * (n : ℝ) - a - b) by
-            exact reflect_two_C_mul_X_sq _]
+    (B₂ := fun _ => X ^ 2) (B₁ := fun _ => C (a + b + 1) * X)
+    (B₀ := fun _ => C (a * b) + X) (fun n => by rw [rows, nextRow]; ring)
+    (fun n => by rw [EulerBidiagonal.rows, EulerBidiagonal.step_eq_second_derivative])
+    (fun _ => by compute_degree!) (fun _ => by compute_degree!) (fun _ => by compute_degree!)
+    (fun _ => by simp) (fun n => ?_) (fun n => ?_)
+    (fun n => by simpa only [zero_add] using
+      (EulerBidiagonal.isNegativeSimple_rows ha hb hab n).2.le)
+    (by simp [rows, EulerBidiagonal.rows])
+  · rw [h3, reflect_two_C_mul_X_sq]
     apply Polynomial.funext
     intro x
     simp only [eval_add, eval_mul, eval_neg, eval_X, eval_C, eval_one]
     ring_nf
-  · intro n
-    rw [show reflect 3 (X ^ 3 : ℝ[X]) = 1 by simp,
-      show reflect 2 (C (1 - 2 * (n : ℝ) - a - b) * X ^ 2) =
-          C (1 - 2 * (n : ℝ) - a - b) by
-            exact reflect_two_C_mul_X_sq _,
-      show reflect 1 (1 + C (((n : ℝ) + a) * ((n : ℝ) + b)) * X) =
-          C (((n : ℝ) + a) * ((n : ℝ) + b)) + X by
-            exact reflect_one_one_add_C_mul_X _]
+  · rw [h3, reflect_two_C_mul_X_sq, reflect_one_one_add_C_mul_X]
     apply Polynomial.funext
     intro x
     simp only [eval_add, eval_mul, eval_X, eval_C, eval_one]
     ring_nf
-  · intro n
-    simpa only [zero_add] using (EulerBidiagonal.isNegativeSimple_rows ha hb hab n).2.le
-  · simp [rows, EulerBidiagonal.rows]
 
 private theorem eulerRows_hasNonnegCoeffs {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 < a * b) (n : ℕ) :

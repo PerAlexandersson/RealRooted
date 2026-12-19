@@ -452,38 +452,15 @@ private theorem univariateDegreeBoxOperator_finiteFreeAdditiveConvolution
     MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)
       (finiteFreeAdditiveConvolutionAt D g 0 p.1)
   rw [finiteFreeAdditiveConvolution_comm,
-    finiteFreeAdditiveConvolution_eq_sum_iterate_derivative D g]
-  · unfold finiteFreeAdditiveConvolutionAt
-    rw [map_sum]
-    rw [Fin.sum_univ_eq_sum_range (fun i =>
-      MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)
-        (MvPolynomial.C
-            (((D - i).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-          iteratedPDerivAt 0 i p.1)) (D + 1)]
-    apply Finset.sum_congr rfl
-    intro i hi
-    calc
-      C (((D - i).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-            (Polynomial.derivative^[i])
-              (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p.1) =
-          MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)
-              (MvPolynomial.C
-                (((D - i).factorial : ℝ) / D.factorial * g.coeff (D - i))) *
-            MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)
-              (iteratedPDerivAt 0 i p.1) := by
-        rw [uniqueAlgEquiv_iteratedPDerivAt_finOne]
-        simp
-      _ = MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)
-            (MvPolynomial.C
-                (((D - i).factorial : ℝ) / D.factorial * g.coeff (D - i)) *
-              iteratedPDerivAt 0 i p.1) :=
-        ((MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)).map_mul _ _).symm
-  · rw [show (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p.1).natDegree =
-        p.1.degreeOf default by
-      simpa only [AlgEquiv.symm_apply_apply] using
-        (MvPolynomial.degreeOf_uniqueAlgEquiv_symm (σ := Fin 1)
-          (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p.1)).symm]
-    exact (MvPolynomial.mem_degreeOfLE_iff_degreeOf p.1).mp p.2 default
+    finiteFreeAdditiveConvolution_eq_sum_iterate_derivative D g,
+    finiteFreeAdditiveConvolutionAt, map_sum, ← Fin.sum_univ_eq_sum_range]
+  · refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_mul (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1)), uniqueAlgEquiv_iteratedPDerivAt_finOne]
+    simp
+  · have h := MvPolynomial.degreeOf_uniqueAlgEquiv_symm (σ := Fin 1)
+      (MvPolynomial.uniqueAlgEquiv ℝ (Fin 1) p.1)
+    rw [AlgEquiv.symm_apply_apply] at h
+    exact h.symm.le.trans ((MvPolynomial.mem_degreeOfLE_iff_degreeOf p.1).mp p.2 default)
 
 private theorem finiteAlgebraicSymbol_finiteFreeAdditiveConvolution_realStable
     {D : ℕ} {g : ℝ[X]} (hg0 : g ≠ 0) (hgs : g.Splits)

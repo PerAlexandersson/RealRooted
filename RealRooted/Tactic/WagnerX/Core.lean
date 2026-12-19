@@ -43,37 +43,14 @@ theorem strictInterl_wagner_derivative_gap_lag_step {f g : ℝ[X]} {a c : ℝ}
   have hg_pos : HasPosLeadingCoeff g := by
     rr_pos_lc using nonzero := right_ne_zero_of_strictInterl h
   have hf_pos : HasPosLeadingCoeff f := by rr_pos_lc using nonzero := left_ne_zero_of_strictInterl h
-  have hg_der_pos : HasPosLeadingCoeff g.derivative := hg_pos.derivative (by lia)
   have hder : StrictInterl g.derivative g :=
     (derivative_interlaces_of_natDegree_ne_zero (right_splits_of_strictInterl h)
       (by lia)).toStrictInterl
-  have hnonneg : ∀ ap ∈ [(c, g.derivative), (a, f)], 0 ≤ ap.1 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hc.le
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact ha.le
-    · cases hap
-  have hstrictInterl : ∀ ap ∈ [(c, g.derivative), (a, f)], StrictInterl ap.2 g := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hder
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact h
-    · cases hap
-  have hpoly_pos :
-      ∀ ap ∈ [(c, g.derivative), (a, f)], HasPosLeadingCoeff ap.2 := by
-    intro ap hap
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hg_der_pos
-    rcases List.mem_cons.mp hap with rfl | hap
-    · exact hf_pos
-    · cases hap
-  have hex : ∃ ap ∈ [(c, g.derivative), (a, f)], 0 < ap.1 :=
-    ⟨(c, g.derivative), by simp, hc⟩
   have hsum_strictInterl : StrictInterl (weightedSum [(c, g.derivative), (a, f)]) g :=
     StrictInterl.weightedSum_right_of_nonneg [(c, g.derivative), (a, f)] g
-      hnonneg hstrictInterl hpoly_pos hex
+      (by simp [hc.le, ha.le]) (by simp [hder, h])
+      (by simp [hg_pos.derivative (by lia : g.natDegree ≠ 0), hf_pos])
+      ⟨(c, g.derivative), by simp, hc⟩
   have hsum_nonneg : HasNonnegCoeffs (C c * g.derivative + C a * f) := by
     rr_nonneg_coeffs using hgnn.derivative, hfnn
   have hsum_nonneg_weighted :

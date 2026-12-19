@@ -166,43 +166,30 @@ lemma transGen_rel_invariant (L : LocalOrder F) {x y : F.edgeSet}
   | tail _ hyz ih =>
     obtain ⟨u, c, d, rfl, rfl, hlt⟩ := hyz
     obtain ⟨v, a, g, rfl, hga, hy⟩ := ih
+    have key (hu : (F.deleteEdges {s(v, g.1)}).Reachable g.1 u) (hz : edgeAt u d ≠ edgeAt v g) :
+        ∀ w ∈ (edgeAt u d : Sym2 V), (F.deleteEdges {s(v, g.1)}).Reachable g.1 w := by
+      intro w hw
+      simp only [edgeAt_val, Sym2.mem_iff] at hw
+      rcases hw with rfl | rfl
+      · exact hu
+      · refine hu.trans (SimpleGraph.Adj.reachable ?_)
+        rw [SimpleGraph.deleteEdges_adj]
+        exact ⟨d.2, fun hmem ↦ hz (Subtype.ext (by simpa using hmem))⟩
     rcases hy with hy | hy
     · have hy' := congrArg Subtype.val hy
       simp only [edgeAt_val, Sym2.eq_iff] at hy'
       rcases hy' with ⟨rfl, hc⟩ | ⟨hu, hc⟩
-      · have : c = g := Subtype.ext hc
-        subst this
+      · obtain rfl : c = g := Subtype.ext hc
         exact ⟨u, a, d, rfl, hlt.trans hga, Or.inl rfl⟩
-      · refine ⟨v, a, g, rfl, hga, Or.inr ?_⟩
-        have hdv : (d : V) ≠ v := by
-          intro hdv
-          have : d = c := Subtype.ext (hdv.trans hc.symm)
-          subst this
-          exact lt_irrefl _ hlt
-        have hvg : v ≠ (g : V) := F.ne_of_adj g.2
-        intro w hw
-        simp only [edgeAt_val, Sym2.mem_iff] at hw
-        rcases hw with rfl | rfl
-        · rw [hu]
-        · apply SimpleGraph.Adj.reachable
-          rw [SimpleGraph.deleteEdges_adj]
-          refine ⟨by rw [← hu]; exact d.2, ?_⟩
-          rw [Set.mem_singleton_iff, Sym2.eq_iff]
-          rintro (⟨h1, _⟩ | ⟨_, h2⟩)
-          · exact hvg h1.symm
-          · exact hdv h2
+      · refine ⟨v, a, g, rfl, hga, Or.inr (key (by rw [hu]) fun hz => ?_)⟩
+        have hz' := congrArg Subtype.val hz
+        simp only [edgeAt_val, Sym2.eq_iff] at hz'
+        obtain ⟨h1, _⟩ | ⟨_, h2⟩ := hz'
+        · exact F.ne_of_adj c.2 (h1.trans hc.symm)
+        · exact lt_irrefl _ (Subtype.ext (h2.trans hc.symm) ▸ hlt)
     · by_cases hz : edgeAt u d = edgeAt v g
       · exact ⟨v, a, g, rfl, hga, Or.inl hz⟩
-      · refine ⟨v, a, g, rfl, hga, Or.inr ?_⟩
-        have hu : (F.deleteEdges {s(v, g.1)}).Reachable g.1 u := hy u (by simp)
-        intro w hw
-        simp only [edgeAt_val, Sym2.mem_iff] at hw
-        rcases hw with rfl | rfl
-        · exact hu
-        · refine hu.trans (SimpleGraph.Adj.reachable ?_)
-          rw [SimpleGraph.deleteEdges_adj]
-          refine ⟨d.2, fun hmem ↦ hz (Subtype.ext ?_)⟩
-          simpa using hmem
+      · exact ⟨v, a, g, rfl, hga, Or.inr (key (hy u (by simp)) hz)⟩
 
 omit [Fintype V] [DecidableEq V] in
 lemma not_transGen_rel_self (hF : F.IsAcyclic) (L : LocalOrder F) (x : F.edgeSet) :

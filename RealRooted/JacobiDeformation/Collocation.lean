@@ -202,41 +202,30 @@ theorem quasiJacobiCollocationMatrix_offdiag_raw
         ((x i - x j) ^ 2 *
           Real.sqrt (quasiJacobiEta q α β τ x i) *
           Real.sqrt (quasiJacobiEta q α β τ x j)) := by
-  let ηi := quasiJacobiEta q α β τ x i
-  let ηj := quasiJacobiEta q α β τ x j
-  let yi := Real.sqrt ηi
-  let yj := Real.sqrt ηj
+  let η := quasiJacobiEta q α β τ x
+  let yi := Real.sqrt (η i)
+  let yj := Real.sqrt (η j)
   let pi := (shiftedJacobiMonic (q - 1) α β).eval (x i)
   let pj := (shiftedJacobiMonic (q - 1) α β).eval (x j)
   let di := (quasiJacobiPolynomial q α β τ).derivative.eval (x i)
   let dj := (quasiJacobiPolynomial q α β τ).derivative.eval (x j)
   let s := x i - x j
-  let e := τ * (eigenvalue (α + β + 2) q -
-    eigenvalue (α + β + 2) (q - 1))
-  have hηi : 0 < ηi := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i
-  have hηj : 0 < ηj := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot j
-  have hyi : yi ≠ 0 := (Real.sqrt_pos.2 hηi).ne'
-  have hyj : yj ≠ 0 := (Real.sqrt_pos.2 hηj).ne'
-  have hpi : pi ≠ 0 := shiftedJacobiMonic_eval_prev_ne_zero_of_roots
-    hq hα hβ x hx hroot i
-  have hpj : pj ≠ 0 := shiftedJacobiMonic_eval_prev_ne_zero_of_roots
-    hq hα hβ x hx hroot j
+  let e := τ * (eigenvalue (α + β + 2) q - eigenvalue (α + β + 2) (q - 1))
+  have hηi : 0 < η i := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i
+  have hηj : 0 < η j := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot j
+  have hpi : pi ≠ 0 := shiftedJacobiMonic_eval_prev_ne_zero_of_roots hq hα hβ x hx hroot i
+  have hpj : pj ≠ 0 := shiftedJacobiMonic_eval_prev_ne_zero_of_roots hq hα hβ x hx hroot j
   have hs : s ≠ 0 := sub_ne_zero.mpr (fun h ↦ hij (hx h))
-  have hdi : di = ηi * pi := by
-    change di = di / pi * pi
-    field_simp [hpi]
-  have hdj : dj = ηj * pj := by
-    change dj = dj / pj * pj
-    field_simp [hpj]
-  have hyi2 : ηi = yi ^ 2 := (Real.sq_sqrt hηi.le).symm
-  have hyj2 : ηj = yj ^ 2 := (Real.sq_sqrt hηj.le).symm
+  have hdi : di = η i * pi := (div_mul_cancel₀ di hpi).symm
+  have hdj : dj = η j * pj := (div_mul_cancel₀ dj hpj).symm
+  have hyi2 : η i = yi ^ 2 := (Real.sq_sqrt hηi.le).symm
+  have hyj2 : η j = yj ^ 2 := (Real.sq_sqrt hηj.le).symm
   rw [quasiJacobiCollocationMatrix, quasiJacobiCollocationScale,
     shiftedJacobi_collocationMatrix_offdiag hα hβ x hx hroot hij]
-  change yj * pj / (yi * pi) *
-      (e * pi / (s * dj) + 2 * (x i * (1 - x i)) * di / (s ^ 2 * dj)) =
-    (2 * (x i * (1 - x i)) * ηi + e * s) / (s ^ 2 * yi * yj)
+  change yj * pj / (yi * pi) * (e * pi / (s * dj) + 2 * (x i * (1 - x i)) * di / (s ^ 2 * dj)) =
+    (2 * (x i * (1 - x i)) * η i + e * s) / (s ^ 2 * yi * yj)
   rw [hdi, hdj, hyi2, hyj2]
-  field_simp [hs, hyi, hyj, hpi, hpj]
+  field_simp [hs, (Real.sqrt_pos.2 hηi).ne', (Real.sqrt_pos.2 hηj).ne', hpi, hpj]
   ring
 
 /-- Symmetry cancels the rank-one residual and gives the off-diagonal
@@ -253,43 +242,16 @@ theorem quasiJacobiCollocationMatrix_offdiag
         ((x i - x j) ^ 2 *
           Real.sqrt (quasiJacobiEta q α β τ x i) *
           Real.sqrt (quasiJacobiEta q α β τ x j)) := by
-  let A := quasiJacobiCollocationMatrix q α β τ x
-  let η := quasiJacobiEta q α β τ x
-  let e := τ * (eigenvalue (α + β + 2) q -
-    eigenvalue (α + β + 2) (q - 1))
-  let s := x i - x j
-  have hηi : 0 < η i := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i
-  have hηj : 0 < η j := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot j
-  have hyi : Real.sqrt (η i) ≠ 0 := (Real.sqrt_pos.2 hηi).ne'
-  have hyj : Real.sqrt (η j) ≠ 0 := (Real.sqrt_pos.2 hηj).ne'
-  have hs : s ≠ 0 := sub_ne_zero.mpr (fun h ↦ hij (hx h))
+  have hyi := (Real.sqrt_pos.2 (quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i)).ne'
+  have hyj := (Real.sqrt_pos.2 (quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot j)).ne'
+  have hs : x i - x j ≠ 0 := sub_ne_zero.mpr (fun h ↦ hij (hx h))
   have hsji : x j - x i ≠ 0 := sub_ne_zero.mpr (fun h ↦ hij (hx h).symm)
-  have hrawij := quasiJacobiCollocationMatrix_offdiag_raw
-    hq hα hβ x hx hroot hij
-  change A i j =
-    (2 * (x i * (1 - x i)) * η i + e * s) /
-      (s ^ 2 * Real.sqrt (η i) * Real.sqrt (η j)) at hrawij
-  have hrawji := quasiJacobiCollocationMatrix_offdiag_raw
-    hq hα hβ x hx hroot hij.symm
-  change A j i =
-    (2 * (x j * (1 - x j)) * η j + e * (x j - x i)) /
-      ((x j - x i) ^ 2 * Real.sqrt (η j) * Real.sqrt (η i)) at hrawji
-  have hsymm : A j i = A i j :=
-    (quasiJacobiCollocationMatrix_isSymm hq hα hβ x hx hroot).apply i j
-  change A i j =
-    ((x i * (1 - x i)) * η i + (x j * (1 - x j)) * η j) /
-      (s ^ 2 * Real.sqrt (η i) * Real.sqrt (η j))
-  calc
-    A i j = (A i j + A j i) / 2 := by rw [hsymm]; ring
-    _ = ((2 * (x i * (1 - x i)) * η i + e * s) /
-          (s ^ 2 * Real.sqrt (η i) * Real.sqrt (η j)) +
-        (2 * (x j * (1 - x j)) * η j + e * (x j - x i)) /
-          ((x j - x i) ^ 2 * Real.sqrt (η j) * Real.sqrt (η i))) / 2 := by
-      rw [hrawij, hrawji]
-    _ = ((x i * (1 - x i)) * η i + (x j * (1 - x j)) * η j) /
-          (s ^ 2 * Real.sqrt (η i) * Real.sqrt (η j)) := by
-      field_simp [hs, hsji, hyi, hyj]
-      ring
+  have h1 := quasiJacobiCollocationMatrix_offdiag_raw hq hα hβ x hx hroot hij
+  have h2 := quasiJacobiCollocationMatrix_offdiag_raw hq hα hβ x hx hroot hij.symm
+  rw [(quasiJacobiCollocationMatrix_isSymm hq hα hβ x hx hroot).apply i j] at h2
+  linear_combination (norm := skip) (1 / 2 : ℝ) * h1 + (1 / 2 : ℝ) * h2
+  field_simp [hs, hsji, hyi, hyj]
+  ring
 
 theorem quasiJacobiCollocationMatrix_offdiag_pos_of_numerator
     {q : ℕ} (hq : 2 ≤ q) {α β τ : ℝ}

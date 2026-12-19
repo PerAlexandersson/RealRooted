@@ -306,45 +306,28 @@ theorem splits_of_monic_of_coeff_approx {f : ℝ[X]} (hf : f.Monic)
     exact Polynomial.Splits.one
   apply splits_of_forall_aeval_im_eq_zero
   intro z hzeval
-  have hdpos : 0 < f.natDegree := Nat.pos_of_ne_zero hd0
   by_contra him
-  have himpos : 0 < |z.im| := abs_pos.mpr him
-  let M : ℝ := max ‖z‖ 1
-  have hM : 0 < M := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  let q : ℝ := |z.im| / M
-  have hq : 0 < q := div_pos himpos hM
-  let ε : ℝ := q ^ f.natDegree / (2 * ((f.natDegree : ℝ) + 1))
-  have hε : 0 < ε := by
-    dsimp [ε]
-    positivity
+  have hM : 0 < max ‖z‖ 1 := zero_lt_one.trans_le (le_max_right _ _)
+  have hq : 0 < |z.im| / max ‖z‖ 1 := div_pos (abs_pos.mpr him) hM
+  obtain ⟨ε, hε, hεdef⟩ : ∃ ε : ℝ, 0 < ε ∧
+      ε = (|z.im| / max ‖z‖ 1) ^ f.natDegree / (2 * ((f.natDegree : ℝ) + 1)) :=
+    ⟨_, by positivity, rfl⟩
   obtain ⟨g, hgmonic, hgdeg, hgsplits, hgcoeff⟩ := happrox ε hε
   obtain ⟨w, hwmem, hwdist⟩ :=
-    exists_aroot_near_of_monic_of_coeff_close
-      hε hzeval hf hgmonic hgdeg hgcoeff hgsplits
-  have hwroot : (g.map (algebraMap ℝ ℂ)).IsRoot w := by simp_all
+    exists_aroot_near_of_monic_of_coeff_close hε hzeval hf hgmonic hgdeg hgcoeff hgsplits
   have hwim : w.im = 0 := by
-    rcases hgsplits.mem_range_of_isRoot hgmonic.ne_zero hwroot with ⟨r, rfl⟩
+    rcases hgsplits.mem_range_of_isRoot hgmonic.ne_zero
+      (by simp_all : (g.map (algebraMap ℝ ℂ)).IsRoot w) with ⟨r, rfl⟩
     simp
-  have hrootbound :
-      (((f.natDegree : ℝ) + 1) * ε) ^ ((f.natDegree : ℝ)⁻¹) < q := by
-    rw [Real.rpow_inv_lt_iff_of_pos (by positivity) hq.le (by exact_mod_cast hdpos)]
-    rw [Real.rpow_natCast]
-    dsimp [ε]
-    have hpow : 0 < q ^ f.natDegree := pow_pos hq _
+  have hbound :
+      (((f.natDegree : ℝ) + 1) * ε) ^ ((f.natDegree : ℝ)⁻¹) * max ‖z‖ 1 < |z.im| := by
+    rw [← lt_div_iff₀ hM, Real.rpow_inv_lt_iff_of_pos (by positivity) hq.le
+      (by exact_mod_cast Nat.pos_of_ne_zero hd0), Real.rpow_natCast, hεdef]
+    have hpow : 0 < (|z.im| / max ‖z‖ 1) ^ f.natDegree := pow_pos hq _
     field_simp
     linarith
-  have hbound :
-      (((f.natDegree : ℝ) + 1) * ε) ^ ((f.natDegree : ℝ)⁻¹) *
-          max ‖z‖ 1 < |z.im| := by
-    change _ * M < |z.im|
-    calc
-      _ < q * M := mul_lt_mul_of_pos_right hrootbound hM
-      _ = |z.im| := by
-        dsimp [q]
-        field_simp
-  have hlower : |z.im| ≤ ‖z - w‖ := by
-    simpa [Complex.sub_im, hwim] using Complex.abs_im_le_norm (z - w)
-  exact (not_lt_of_ge hlower) (hwdist.trans hbound)
+  exact (not_lt_of_ge (by simpa [Complex.sub_im, hwim] using Complex.abs_im_le_norm (z - w)))
+    (hwdist.trans hbound)
 
 /-- A pointwise coefficient limit of monic, same-degree split polynomials is
 split when the limit is monic. -/
