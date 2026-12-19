@@ -242,35 +242,21 @@ theorem cubicSecondRootBound_from_analytic {f g : ℝ[X]}
         hab hbc hpq hqr hfroots hgroots hno⟩
   · push Not at hno
     obtain ⟨z, hfz, hgz⟩ := hno
-    have hz_f_mem : z = a ∨ z = b ∨ z = c := by
-      have hzmem : z ∈ f.roots := (Polynomial.mem_roots hf_pos.ne_zero).mpr hfz
-      rw [hfroots] at hzmem
-      simpa only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] using hzmem
-    have hz_g_mem : z = p ∨ z = q ∨ z = r := by
-      have hzmem : z ∈ g.roots := (Polynomial.mem_roots hg_pos.ne_zero).mpr hgz
-      rw [hgroots] at hzmem
-      simpa only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] using hzmem
-    have hfq_pos : HasPosLeadingCoeff (deleteRootFactor f z) := by
-      simpa [HasPosLeadingCoeff,
-        leadingCoeff_deleteRootFactor_of_isRoot hf_pos.ne_zero hfz] using hf_pos
-    have hgq_pos : HasPosLeadingCoeff (deleteRootFactor g z) := by
-      simpa [HasPosLeadingCoeff,
-        leadingCoeff_deleteRootFactor_of_isRoot hg_pos.ne_zero hgz] using hg_pos
-    have hfq_split : (deleteRootFactor f z).Splits :=
-      deleteRootFactor_splits_of_isRoot hf hfz
-    have hgq_split : (deleteRootFactor g z).Splits :=
-      deleteRootFactor_splits_of_isRoot hg hgz
-    have hfq_deg : (deleteRootFactor f z).natDegree = 2 := by rw [natDegree_deleteRootFactor, hfdeg]
-    have hgq_deg : (deleteRootFactor g z).natDegree = 2 := by rw [natDegree_deleteRootFactor, hgdeg]
-    have hpcq :
-        PosComboRealRooted (deleteRootFactor f z) (deleteRootFactor g z) :=
-      hpc.deleteRootFactor_commonRoot hfz hgz
-    exact ⟨cubic_first_le_middle_of_common hf_pos hg_pos hfz hgz hab hbc hpq hqr
-      hfroots hgroots hz_f_mem hz_g_mem hfq_pos hgq_pos hfq_split hgq_split
-      hfq_deg hgq_deg hpcq,
+    refine ⟨cubic_first_le_middle_of_common hf_pos hg_pos hfz hgz hab hbc hpq hqr
+      hfroots hgroots ?hzf ?hzg ?hfp ?hgp ?hfs ?hgs ?hfd ?hgd ?hpc,
       cubic_middle_le_last_of_common hf_pos hg_pos hfz hgz hbc hpq hqr
-        hfroots hgroots hz_f_mem hz_g_mem hfq_pos hgq_pos hfq_split hgq_split
-        hfq_deg hgq_deg hpcq⟩
+        hfroots hgroots ?hzf ?hzg ?hfp ?hgp ?hfs ?hgs ?hfd ?hgd ?hpc⟩
+    · simpa [hfroots] using (Polynomial.mem_roots hf_pos.ne_zero).mpr hfz
+    · simpa [hgroots] using (Polynomial.mem_roots hg_pos.ne_zero).mpr hgz
+    · simpa [HasPosLeadingCoeff, leadingCoeff_deleteRootFactor_of_isRoot hf_pos.ne_zero hfz]
+        using hf_pos
+    · simpa [HasPosLeadingCoeff, leadingCoeff_deleteRootFactor_of_isRoot hg_pos.ne_zero hgz]
+        using hg_pos
+    · exact deleteRootFactor_splits_of_isRoot hf hfz
+    · exact deleteRootFactor_splits_of_isRoot hg hgz
+    · rw [natDegree_deleteRootFactor, hfdeg]
+    · rw [natDegree_deleteRootFactor, hgdeg]
+    · exact hpc.deleteRootFactor_commonRoot hfz hgz
 
 /-- Cubic same-degree root counts.
 

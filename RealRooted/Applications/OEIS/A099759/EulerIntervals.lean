@@ -117,40 +117,27 @@ theorem amplitudeBound_extend {n : ℕ} (hn : 8 ≤ n)
   by_cases hold : t ∈ amplitudeDomain n
   · exact hb t hold
   · left
-    have ha := (interiorRow_coefficient_bounds hn).1
+    obtain ⟨ha, -, -, hratio⟩ := interiorRow_coefficient_bounds hn
     have ha' := (interiorRow_coefficient_bounds (n := n + 1) (by lia)).1
-    have hratio := (interiorRow_coefficient_bounds hn).2.2.2
     have ht0 : 0 < t := (amplitudeDomain_nonempty (n := n + 1) (by lia)).1.trans_le ht.1
     have htold : t ≤ 2 / (interiorRow n).coeff 0 := by
       by_contra! hcon
       exact hold ⟨hcon.le, ht.2⟩
-    have hta : t * (interiorRow n).coeff 0 ≤ 2 := (le_div_iff₀ ha).mp htold
-    have hwlo : 2 ≤ t * (interiorRow (n + 1)).coeff 0 := (div_le_iff₀ ha').mp ht.1
+    have hta := (le_div_iff₀ ha).mp htold
+    have hwlo := (div_le_iff₀ ha').mp ht.1
     have hwup : t * (interiorRow (n + 1)).coeff 0 ≤ 21 / 5 := by
-      have he := mul_le_mul_of_nonneg_left hratio ht0.le
-      nlinarith only [he, hta]
-    have he := interiorRow_mul_eval_neg_ge (n := n + 1) (by lia) hs ht0.le hwup
-    have hquad : (34 / 25 : ℝ) ≤
-        (t * (interiorRow (n + 1)).coeff 0) *
-          (1 - (4 / 25 : ℝ) * (t * (interiorRow (n + 1)).coeff 0)) := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hwlo) (sub_nonneg.mpr hwup)]
+      nlinarith only [mul_le_mul_of_nonneg_left hratio ht0.le, hta]
     have hta' : t * (4 * (n : ℝ) + 9) < 9 / 25 := by
-      have hn' : (8 : ℝ) ≤ n := by exact_mod_cast hn
-      have hlin := (interiorRow_low_coefficient_invariant hn).1
-      have hmul := mul_le_mul_of_nonneg_right hta (by positivity : 0 ≤ 4 * (n : ℝ) + 9)
-      have hgap : 0 < (9 / 25 : ℝ) * (interiorRow n).coeff 0 -
-          2 * (4 * (n : ℝ) + 9) := by linarith
-      nlinarith only [hmul, hgap, ha]
-    have hD : t * amplitudeBudget (n + 1) t < 34 / 25 := by
-      dsimp only [amplitudeBudget]
-      push_cast
-      rw [mul_add, mul_inv_cancel₀ ht0.ne']
-      linarith
-    have hepos : 0 < (interiorRow (n + 1)).eval (-t) :=
-      interiorRow_next_eval_neg_pos hn hs ht0 htold
-    have hmul : t * amplitudeBudget (n + 1) t <
-        t * ((1 + t) * (interiorRow (n + 1)).eval (-t)) := by
-      nlinarith only [he, hquad, hD, mul_pos ht0 (mul_pos ht0 hepos)]
-    exact (mul_lt_mul_iff_right₀ ht0).mp hmul
+      have h8 : (8 : ℝ) ≤ n := by exact_mod_cast hn
+      refine lt_of_mul_lt_mul_right ?_ ha.le
+      linarith [mul_le_mul_of_nonneg_right hta (by positivity : 0 ≤ 4 * (n : ℝ) + 9),
+        (interiorRow_low_coefficient_invariant hn).1]
+    refine (mul_lt_mul_iff_right₀ ht0).mp ?_
+    dsimp only [amplitudeBudget]
+    push_cast
+    have he := interiorRow_mul_eval_neg_ge (n := n + 1) (by lia) hs ht0.le hwup
+    have hepos := interiorRow_next_eval_neg_pos hn hs ht0 htold
+    linarith [mul_nonneg (sub_nonneg.2 hwlo) (sub_nonneg.2 hwup),
+      mul_inv_cancel₀ ht0.ne', mul_pos (mul_pos ht0 ht0) hepos]
 
 end RealRooted.Applications.OEIS.A099759

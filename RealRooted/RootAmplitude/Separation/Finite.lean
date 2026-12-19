@@ -179,44 +179,19 @@ theorem amplitude_eq_lower_mul_upper (g : ℕ → K) (n k : ℕ) (hk : k < n)
       = (∏ i ∈ range k, (g k / g i - 1))
         * ∏ j ∈ range (n - k - 1), (1 - g k / g (k + 1 + j)) := by
   classical
-  have hdisjoint : Disjoint (range k) (Ico (k + 1) n) := by
-    refine Finset.disjoint_left.mpr ?_
-    intro y hy h'y
-    rw [mem_range] at hy
-    rw [Finset.mem_Ico] at h'y
-    lia
-  rw [amplitude, erase_range_eq n k hk, Finset.prod_union hdisjoint]
+  rw [amplitude, erase_range_eq n k hk, Finset.prod_union
+      (Finset.disjoint_left.2 fun y hy hy' ↦ by
+        simp only [mem_range, Finset.mem_Ico] at hy hy'; lia),
+    Finset.prod_Ico_eq_prod_range, Nat.sub_sub]
   congr 1
-  · refine Finset.prod_congr rfl ?_
-    intro i hi
+  · refine Finset.prod_congr rfl fun i hi ↦ ?_
     rw [mem_range] at hi
-    have hgi : 0 < g i := hpos i (by lia)
-    have hlt : g i < g k := hstrict i k hi hk
-    rw [abs_of_neg]
-    · ring
-    · rw [sub_neg]
-      exact (one_lt_div hgi).mpr hlt
-  · have hreindex : Ico (k + 1) n
-        = (range (n - k - 1)).image (fun j => k + 1 + j) := by
-      ext y
-      simp only [Finset.mem_Ico, Finset.mem_image, mem_range]
-      constructor
-      · rintro ⟨h1, h2⟩
-        exact ⟨y - (k + 1), by lia, by lia⟩
-      · rintro ⟨j, hj, rfl⟩
-        lia
-    rw [hreindex, Finset.prod_image (fun a _ b _ h => by lia)]
-    refine Finset.prod_congr rfl ?_
-    intro j hj
+    rw [abs_of_neg (sub_neg.2 ((one_lt_div (hpos i (by lia))).2 (hstrict i k hi hk)))]
+    ring
+  · refine Finset.prod_congr rfl fun j hj ↦ ?_
     rw [mem_range] at hj
-    have hgk : 0 < g k := hpos k hk
-    have hfuture : k + 1 + j < n := by lia
-    have hlt : g k < g (k + 1 + j) :=
-      hstrict k (k + 1 + j) (by lia) hfuture
-    have hgj : 0 < g (k + 1 + j) := hpos _ hfuture
-    rw [abs_of_pos]
-    rw [sub_pos]
-    exact (div_lt_one hgj).mpr hlt
+    have hg := hpos (k + 1 + j) (by lia)
+    rw [abs_of_pos (sub_pos.2 ((div_lt_one hg).2 (hstrict k (k + 1 + j) (by lia) (by lia))))]
 
 end
 

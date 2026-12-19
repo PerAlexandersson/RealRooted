@@ -693,45 +693,30 @@ theorem det_totalPathWeight_eq_sum_nonIntersecting [Finite V] [∀ x y, Finite (
       ∑ σ : Equiv.Perm (Fin r),
         Equiv.Perm.sign σ • ∑ P ∈ nonIntersectingFinset hacyc A B σ, pathTupleWeight w P := by
   classical
-  let M : Matrix (Fin r) (Fin r) R :=
-    Matrix.of fun i j : Fin r ↦ totalPathWeight hacyc w (A i) (B j)
-  have hdet : M.det = ∑ σ : Equiv.Perm (Fin r),
-      ∑ P ∈ pathTupleFinset hacyc A B σ, Equiv.Perm.sign σ • pathTupleWeight w P := by
-    rw [← Matrix.det_transpose, Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    have hprod : ∏ i : Fin r, M.transpose (σ i) i =
-        ∑ P ∈ pathTupleFinset hacyc A B σ, pathTupleWeight w P := by
-      simp only [Matrix.transpose_apply, M, Matrix.of_apply, totalPathWeight_def,
-        pathTupleWeight_def]
-      rw [Finset.prod_univ_sum]
-      exact Finset.sum_congr (by ext P; simp [Fintype.mem_piFinset]) fun _ _ ↦ rfl
-    rw [hprod, Finset.smul_sum]
-  rw [show (Matrix.of fun i j : Fin r ↦ totalPathWeight hacyc w (A i) (B j)).det = M.det from rfl,
-    hdet, Finset.sum_sigma']
-  let U : Finset (SignedPathTuple Q A B) :=
-    Finset.univ.sigma fun σ : Equiv.Perm (Fin r) ↦ pathTupleFinset hacyc A B σ
-  have hmem_U : ∀ x : SignedPathTuple Q A B, x ∈ U := fun x ↦
-    Finset.mem_sigma.mpr ⟨Finset.mem_univ x.1, mem_pathTupleFinset hacyc x.2⟩
-  rw [← Finset.sum_filter_add_sum_filter_not U
-    (fun x : SignedPathTuple Q A B ↦ IsNonIntersecting x.2)]
-  have hcancel : ∑ x ∈ U.filter (fun x : SignedPathTuple Q A B ↦ ¬ IsNonIntersecting x.2),
-      Equiv.Perm.sign x.1 • pathTupleWeight w x.2 = 0 := by
-    refine Finset.sum_involution (fun x _ ↦ lgvInvolution hacyc x) ?_ ?_ ?_ fun x _ ↦
-      lgvInvolution_involutive hacyc x
-    · intro x hx
-      rw [sign_lgvInvolution_of_not_isNonIntersecting hacyc x (Finset.mem_filter.mp hx).2,
-        pathTupleWeight_lgvInvolution hacyc w x, Units.neg_smul, add_neg_cancel]
-    · exact fun x hx _ ↦ lgvInvolution_ne_self_of_not_isNonIntersecting hacyc x
-        (Finset.mem_filter.mp hx).2
-    · intro x hx
-      have hnot := (Finset.mem_filter.mp hx).2
-      refine Finset.mem_filter.mpr ⟨hmem_U _, fun hnon ↦ hnot ?_⟩
-      exact (lgvInvolution_ne_self_of_not_isNonIntersecting hacyc x hnot
+  rw [← Matrix.det_transpose, Matrix.det_apply,
+    Finset.sum_congr rfl fun σ _ ↦ (?_ : _ = ∑ P ∈ pathTupleFinset hacyc A B σ,
+      Equiv.Perm.sign σ • pathTupleWeight w P), Finset.sum_sigma',
+    ← Finset.sum_filter_add_sum_filter_not _
+    (fun x : SignedPathTuple Q A B ↦ IsNonIntersecting x.2), add_comm,
+    Finset.sum_involution (fun x _ ↦ lgvInvolution hacyc x) ?_ ?_ ?_
+      fun x _ ↦ lgvInvolution_involutive hacyc x, zero_add]
+  · symm; simp_rw [Finset.smul_sum]; rw [Finset.sum_sigma']
+    exact Finset.sum_congr (by ext ⟨σ, P⟩; simp [mem_nonIntersectingFinset]) fun _ _ ↦ rfl
+  · intro x hx
+    rw [sign_lgvInvolution_of_not_isNonIntersecting hacyc x (Finset.mem_filter.mp hx).2,
+      pathTupleWeight_lgvInvolution hacyc w x, Units.neg_smul, add_neg_cancel]
+  · exact fun x hx _ ↦ lgvInvolution_ne_self_of_not_isNonIntersecting hacyc x
+      (Finset.mem_filter.mp hx).2
+  · intro x hx
+    have hnot := (Finset.mem_filter.mp hx).2
+    exact Finset.mem_filter.mpr ⟨by simp, fun hnon ↦ hnot <|
+      (lgvInvolution_ne_self_of_not_isNonIntersecting hacyc x hnot
         (by simpa [lgvInvolution_of_isNonIntersecting hacyc hnon] using
-          lgvInvolution_involutive hacyc x)).elim
-  rw [hcancel, add_zero]
-  symm; simp_rw [Finset.smul_sum]; rw [Finset.sum_sigma']
-  exact Finset.sum_congr (by ext ⟨σ, P⟩; simp [U, mem_nonIntersectingFinset]) fun _ _ ↦ rfl
+          lgvInvolution_involutive hacyc x)).elim⟩
+  · simp only [Matrix.transpose_apply, Matrix.of_apply, totalPathWeight_def,
+      pathTupleWeight_def]
+    rw [Finset.prod_univ_sum, Finset.smul_sum]
+    exact Finset.sum_congr (by ext P; simp [Fintype.mem_piFinset]) fun _ _ ↦ rfl
 
 theorem det_totalPathWeight_eq_sum_nonIntersecting_id [Finite V] [∀ x y, Finite (Q x y)]
     [CommRing R] (hacyc : @Quiver.IsAcyclic V ⟨Q⟩) (w : ∀ x y, Q x y → R) (A B : Fin r → V)

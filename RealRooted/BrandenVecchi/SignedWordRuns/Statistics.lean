@@ -228,38 +228,16 @@ private theorem adjacentCount_expand_runs {α : Type*}
             (run.2 - 1) * if relation run.1 run.1 then 1 else 0).sum
   | [], _ => rfl
   | (a, length) :: runs, hpos => by
-      have hlength : 0 < length := hpos (a, length) (by simp)
-      obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le' hlength
-      have htail_pos : ∀ run ∈ runs, 0 < run.2 :=
-        fun run hrun => hpos run (by simp [hrun])
-      have ih := adjacentCount_expand_runs relation runs htail_pos
+      obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (hpos (a, length) (by simp)).ne'
+      have ih := adjacentCount_expand_runs relation runs fun run hr => hpos run (by simp [hr])
       cases runs with
-      | nil =>
-          simp only [List.map_cons, List.map_nil, List.flatten_cons,
-            List.flatten_nil, List.append_nil, List.sum_cons, List.sum_nil,
-            adjacentCount_singleton, Nat.add_zero]
-          rw [hn, Nat.add_sub_cancel]
-          simpa using
-            (adjacentCount_replicate_succ_append relation a n [])
+      | nil => simpa using adjacentCount_replicate_succ_append relation a n []
       | cons next rest =>
           obtain ⟨b, nextLength⟩ := next
-          have hnextLength : 0 < nextLength :=
-            htail_pos (b, nextLength) (by simp)
-          obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le' hnextLength
-          have htail_form :
-              List.replicate (m + 1) b ++
-                  ((rest.map fun run =>
-                    List.replicate run.2 run.1).flatten) =
-                b :: (List.replicate m b ++
-                  ((rest.map fun run =>
-                    List.replicate run.2 run.1).flatten)) := by
-            simp [List.replicate_succ]
-          simp only [List.map_cons, List.flatten_cons, List.sum_cons] at ih ⊢
-          rw [hm, Nat.add_sub_cancel] at ih
-          rw [hn, hm, Nat.add_sub_cancel, Nat.add_sub_cancel]
-          rw [htail_form] at ih ⊢
+          obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (hpos (b, nextLength) (by simp)).ne'
+          simp only [List.map_cons, List.flatten_cons, List.sum_cons, Nat.add_sub_cancel] at ih ⊢
           rw [adjacentCount_replicate_succ_append relation a n]
-          simp only [adjacentCount_cons_cons]
+          simp only [List.replicate_succ, List.cons_append, adjacentCount_cons_cons] at ih ⊢
           rw [ih]
           ac_rfl
 

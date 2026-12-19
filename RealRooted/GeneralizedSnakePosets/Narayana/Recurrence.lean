@@ -175,45 +175,22 @@ theorem auxiliaryG_natDegree_of_narayanaRecurrence
         modifiedNarayanaPolynomial FiniteSkewBoard.rookSum)
     (n : ℕ) (hn : 1 ≤ n) :
     (FiniteSkewBoard.rookSum n).natDegree = n - 1 := by
-  have hcoeff :=
-    auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 n hn
-  have hcoeff_ne : (FiniteSkewBoard.rookSum n).coeff (n - 1) ≠ 0 := by
-    rw [hcoeff]
+  have hne : (FiniteSkewBoard.rookSum n).coeff (n - 1) ≠ 0 := by
+    rw [auxiliaryG_coeff_sub_one_of_narayanaRecurrence hrec2 n hn]
     positivity
-  have hG_ne : FiniteSkewBoard.rookSum n ≠ 0 := by
-    intro hzero
-    apply hcoeff_ne
-    rw [hzero]
-    simp
   have hrec := hrec2 (n := n + 1) (by lia)
   simp only [Nat.add_sub_cancel] at hrec
-  have hlin : (1 + X : ℝ[X]).natDegree ≤ 1 :=
-    (natDegree_add_le (1 : ℝ[X]) X).trans (by simp)
-  have hprod_le :
-      ((1 + X) * modifiedNarayanaPolynomial n).natDegree ≤ n + 1 := by
-    calc
-      _ ≤ (1 + X : ℝ[X]).natDegree +
-          (modifiedNarayanaPolynomial n).natDegree := natDegree_mul_le
-      _ ≤ 1 + n := by
-        apply Nat.add_le_add
-        · exact hlin
-        · rw [modifiedNarayanaPolynomial_natDegree]
-      _ = n + 1 := by lia
-  have hXG_le : (X * FiniteSkewBoard.rookSum n).natDegree ≤ n + 1 := by
+  have hXG : (X * FiniteSkewBoard.rookSum n).natDegree ≤ n + 1 := by
     rw [hrec]
-    exact (natDegree_sub_le _ _).trans
-      (max_le (by rw [modifiedNarayanaPolynomial_natDegree]) hprod_le)
-  have hG_le_n : (FiniteSkewBoard.rookSum n).natDegree ≤ n := by
-    rw [natDegree_X_mul hG_ne] at hXG_le
+    refine (natDegree_sub_le _ _).trans (max_le (by rw [modifiedNarayanaPolynomial_natDegree]) ?_)
+    have h1 : (1 + X : ℝ[X]).natDegree ≤ 1 := (natDegree_add_le (1 : ℝ[X]) X).trans (by simp)
+    have := natDegree_mul_le_of_le h1 (modifiedNarayanaPolynomial_natDegree n).le
     lia
-  have hG_le : (FiniteSkewBoard.rookSum n).natDegree ≤ n - 1 := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro N hN
-    by_cases hNn : N = n
-    · subst N
-      exact auxiliaryG_coeff_self_of_narayanaRecurrence hrec2 n
-    · exact (natDegree_le_iff_coeff_eq_zero.mp hG_le_n) N (by lia)
-  exact natDegree_eq_of_le_of_coeff_ne_zero hG_le hcoeff_ne
+  have hG_le : (FiniteSkewBoard.rookSum n).natDegree ≤ n := by
+    have := natDegree_X_mul (fun h : FiniteSkewBoard.rookSum n = 0 ↦ hne (by simp [h]))
+    lia
+  exact natDegree_eq_of_le_of_coeff_ne_zero
+    (natDegree_le_pred hG_le (auxiliaryG_coeff_self_of_narayanaRecurrence hrec2 n)) hne
 
 /-- Auxiliary-recurrence determines the degree of the auxiliary Braun--Jal pencil. -/
 theorem auxiliaryGPencil_natDegree_of_narayanaRecurrence

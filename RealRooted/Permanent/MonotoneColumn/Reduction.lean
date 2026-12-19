@@ -276,44 +276,26 @@ theorem columnPermanent_updateCol_stable_of_zeroOne_decreasing {m : ℕ}
       (∀ i, q i = 0 ∨ q i = 1) → IsWeaklyDecreasingVector q →
         MvRealStable (columnPermanent (A.updateCol j q))) :
     MvRealStable (columnPermanent (A.updateCol j v)) := by
-  let F := columnDirection A j
   have hzero := hstable 0 (fun _ ↦ Or.inl rfl) (fun _ _ _ ↦ le_rfl)
-  have hF : MvRealStable F :=
-    columnDirection_stable_of_zero_column_stable A j hzero
-  have hzeroPencil : MvStablePencil F (columnBase A j 0) :=
-    mvStablePencil_columnDirection_columnBase_of_stable A j 0 hzero
-  let d : Fin m → ℝ := fun r => v r.castSucc - v r.succ
-  let q : Fin m → Fin (m + 1) → ℝ := prefixIndicator
-  have hterm : ∀ r : Fin m,
-      MvStablePencil F (columnBase A j (d r • q r)) := by
-    intro r
-    have hq := hstable (q r)
-      (fun i => prefixIndicator_zero_or_one r i)
-      (prefixIndicator_isWeaklyDecreasingVector r)
-    have hqPencil :=
-      mvStablePencil_columnDirection_columnBase_of_stable A j (q r) hq
-    have hscaled := hqPencil.nonneg_C_mul_right_of_left_stable hF
-      (d r) (adjacentDifference_nonneg hv r)
-    rwa [← columnBase_smul] at hscaled
-  have hsum : ∀ s : Finset (Fin m),
-      MvStablePencil F (columnBase A j (∑ r ∈ s, d r • q r)) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simpa using hzeroPencil
-    | @insert r s hrs ih =>
-        rw [Finset.sum_insert hrs, columnBase_add]
-        exact (hterm r).add_right_of_left_stable hF ih
-  let u : Fin (m + 1) → ℝ := ∑ r : Fin m, d r • q r
-  have huPencil : MvStablePencil F (columnBase A j u) := by simpa [u] using hsum Finset.univ
+  have hF := columnDirection_stable_of_zero_column_stable A j hzero
+  let u : Fin (m + 1) → ℝ := ∑ r : Fin m, (v r.castSucc - v r.succ) • prefixIndicator r
+  have hu : MvStablePencil (columnDirection A j) (columnBase A j u) := by
+    refine Finset.sum_induction _ (fun w ↦ MvStablePencil (columnDirection A j) (columnBase A j w))
+      (fun a b ha hb ↦ by rw [columnBase_add]; exact ha.add_right_of_left_stable hF hb)
+      (by simpa using mvStablePencil_columnDirection_columnBase_of_stable A j 0 hzero)
+      fun r _ ↦ ?_
+    rw [columnBase_smul]
+    exact (mvStablePencil_columnDirection_columnBase_of_stable A j _
+      (hstable _ (prefixIndicator_zero_or_one r) (prefixIndicator_isWeaklyDecreasingVector r))
+      ).nonneg_C_mul_right_of_left_stable hF _ (adjacentDifference_nonneg hv r)
   have hvEq : (fun i => u i + v (Fin.last m)) = v := by
     funext i
     have hdecomp := monotonePrefixCombination_eq v i
     unfold monotonePrefixCombination at hdecomp
     rw [max_zero_sub_max_neg_zero_eq_self] at hdecomp
-    simpa [u, d, q, add_comm, smul_eq_mul] using hdecomp
+    simpa [u, add_comm, smul_eq_mul] using hdecomp
   rw [← hvEq]
-  exact columnPermanent_updateCol_add_const_stable_of_mvStablePencil
-    A j u (v (Fin.last m)) huPencil
+  exact columnPermanent_updateCol_add_const_stable_of_mvStablePencil A j u _ hu
 
 /-- The fixed-direction cone and prefix decomposition reduce arbitrary real
 decreasing columns to decreasing zero-one columns. -/
