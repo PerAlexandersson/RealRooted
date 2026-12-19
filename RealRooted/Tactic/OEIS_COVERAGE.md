@@ -108,7 +108,7 @@ Current totals: **213 IDs**; **47 formalized**, **154 shells**, **1 fragments**,
 | A110608 | `shell` | (, `RealRooted.derivativeRecurrence_interlaces_of_roots_le_mono_div`).<br>def : ℕ → ℝ[X]<br>+5 additional test intents | `rr_row_interlaces`, `rr_row_splits` | `via` | concrete row definition and proofs of the listed certificates |
 | A111006 | `shell` | A three-term recurrence with root window `[-1, 0]`: `b = X (X + 1)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A111636 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
-| A111910 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+142 additional test intents | `rr_row_interlaces`, `rr_row_splits` | `h2kfac`, `hcoeff`, `hkfac`, `hodd`, `n` | concrete row definition and proofs of the listed certificates |
+| A111910 | `shell` | The original downstream recurrence for .<br>def : ℕ → ℝ[X]<br>+127 additional test intents | `rr_row_interlaces`, `rr_row_splits` | `h2kfac`, `hcoeff`, `hkfac`, `hodd`, `n` | concrete row definition and proofs of the listed certificates |
 | A112493 | `shell` | Ward-type rows: `v_n(t) = t(1 + t)` ().<br>def : ℕ → ℝ[X]<br>+4 additional test intents | `rr_row_interlaces`, `rr_row_splits` | implicit/local certificates resolved by the route | concrete row definition and proofs of the listed certificates |
 | A114123 | `formalized` | copied from the downstream row recurrence. | none | not recorded | none |
 | A114580 | `formalized` | concrete sequence-facing theorem | none | not recorded | none |
