@@ -43,51 +43,30 @@ theorem rootSlotInterval_inter_nonempty_of_sameDegree_crossing
     (hc2 : ∀ j, 1 ≤ j → j < rf.length → rf.getD j 0 ≤ rg.getD (j - 1) 0)
     (j : ℕ) (hjf : j < rf.length + 1) (hjg : j < rg.length + 1) :
     (rootSlotInterval rf ⟨j, hjf⟩ ∩ rootSlotInterval rg ⟨j, hjg⟩).Nonempty := by
-  by_cases hlen0 : rf.length = 0
-  · rcases rf with (_ | ⟨a, rf⟩)
-    · rcases rg with (_ | ⟨b, rg⟩)
-      · have hj : j = 0 := by simpa using hjf
-        subst j
-        simp [rootSlotInterval]
-      · simp_all
-    · simp_all
-  by_cases hj0 : j = 0
-  · subst j
-    rcases rf with (_ | ⟨a, rf⟩)
-    · simp_all
-    rcases rg with (_ | ⟨b, rg⟩)
-    · simp_all
-    change (Set.Ici a ∩ Set.Ici b).Nonempty
-    exact ici_inter_ici_nonempty a b
-  by_cases hjlast : j = rf.length
-  · subst j
-    have hrf_len_pos : 0 < rf.length := Nat.pos_of_ne_zero hlen0
-    have hrg_len_pos : 0 < rg.length := by simpa [hlen] using hrf_len_pos
-    have hrf_rev_ne : rf.reverse ≠ [] :=
-      List.ne_nil_of_length_pos (by simpa [List.length_reverse] using hrf_len_pos)
-    have hrg_rev_ne : rg.reverse ≠ [] :=
-      List.ne_nil_of_length_pos (by simpa [List.length_reverse] using hrg_len_pos)
-    obtain ⟨a, rf', hrf_rev⟩ := List.exists_cons_of_ne_nil hrf_rev_ne
-    obtain ⟨b, rg', hrg_rev⟩ := List.exists_cons_of_ne_nil hrg_rev_ne
-    convert iic_inter_iic_nonempty a b using 1
-    · simp [rootSlotInterval, hrf_rev, hrg_rev, hlen, hlen0]
+  have hstep : ∀ {rs : List ℝ}, rs.Pairwise (· ≥ ·) → ∀ {i : ℕ}
+      (hi : i + 1 < rs.length), rs[i + 1] ≤ rs[i] := fun hrs i hi => by
+    simpa using get_le_get_of_pairwise_ge hrs
+      (i := ⟨i, by lia⟩) (j := ⟨i + 1, hi⟩) (by simp [Fin.le_def])
+  rcases Nat.eq_zero_or_pos j with rfl | hj0
+  · rcases rf with _ | ⟨r, rf⟩ <;> rcases rg with _ | ⟨s, rg⟩
+    · exact ⟨0, by simp [rootSlotInterval]⟩
+    · simp at hlen
+    · simp at hlen
+    · exact ⟨max r s, by simp [rootSlotInterval]⟩
+  by_cases hjn : j = rf.length
+  · subst hjn
+    obtain ⟨l, a, rfl⟩ :=
+      (List.eq_nil_or_concat' rf).resolve_left (by rintro rfl; simp at hj0)
+    obtain ⟨l', b, rfl⟩ :=
+      (List.eq_nil_or_concat' rg).resolve_left (by rintro rfl; simp at hlen)
+    exact ⟨min a b, by simp [rootSlotInterval, hlen]⟩
   · have hjrf : j < rf.length := by lia
-    have hjrg : j < rg.length := by simpa [hlen] using hjrf
-    have hjpos : 1 ≤ j := by lia
-    have hrf_step : rf[j] ≤ rf[j - 1] := by
-      simpa [List.get_eq_getElem] using
-        get_le_get_of_pairwise_ge hrf
-          (i := ⟨j - 1, by lia⟩) (j := ⟨j, hjrf⟩) (by simp)
-    have hrg_step : rg[j] ≤ rg[j - 1] := by
-      simpa [List.get_eq_getElem] using
-        get_le_get_of_pairwise_ge hrg
-          (i := ⟨j - 1, by lia⟩) (j := ⟨j, hjrg⟩) (by simp)
-    have hcross_gf : rg[j] ≤ rf[j - 1] :=
-      getElem_le_getElem_of_getD_le (hc1 j hjpos hjrf) hjrg (by lia)
-    have hcross_fg : rf[j] ≤ rg[j - 1] :=
-      getElem_le_getElem_of_getD_le (hc2 j hjpos hjrf) hjrf (by lia)
-    simpa [rootSlotInterval, hj0, hjlast, hlen] using
-      icc_inter_icc_nonempty_of_crossing hrf_step hrg_step hcross_fg hcross_gf
+    obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia⟩
+    have hc₁ : rg[k + 1] ≤ rf[k] :=
+      getElem_le_getElem_of_getD_le (hc1 _ hj0 hjrf) (by lia) (by lia)
+    have hc₂ : rf[k + 1] ≤ rg[k] := getElem_le_getElem_of_getD_le (hc2 _ hj0 hjrf) hjrf (by lia)
+    simpa [rootSlotInterval, hjn, hlen] using
+      icc_inter_icc_nonempty_of_crossing (hstep hrf hjrf) (hstep hrg (by lia)) hc₂ hc₁
 
 /-- Same-degree sign/parity bridge for upper root counts in the right-pencil
 language.  At a common non-root threshold, the combined upper root-count

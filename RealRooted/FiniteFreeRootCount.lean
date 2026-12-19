@@ -189,52 +189,30 @@ private theorem schurSzegoComp_strictInterl_of_pred_coeff_pos
     (hfdeg : f.natDegree = d) (hgdeg : g.natDegree = d)
     (hfg : StrictInterl f g) :
     StrictInterl (schurSzegoComp d f p) (schurSzegoComp d g p) := by
-  have hp0 : p ≠ 0 := fun h ↦ hd (by simpa [h] using hpdeg.symm)
   have hp_top_pos : 0 < p.coeff d := by
-    rw [← hpdeg, ← Polynomial.leadingCoeff]
-    exact hp.hasNonnegCoeffs.pos_leadingCoeff hp0
-  have hf_top : f.coeff d ≠ 0 := by
-    rw [← hfdeg, ← Polynomial.leadingCoeff]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hfg.1.1
-  have hg_top : g.coeff d ≠ 0 := by
-    rw [← hgdeg, ← Polynomial.leadingCoeff]
-    exact Polynomial.leadingCoeff_ne_zero.mpr hfg.2.1.1
-  have hTfdeg : (schurSzegoComp d f p).natDegree = d :=
-    natDegree_schurSzegoComp_eq_of_coeff_top_ne hf_top hp_top_pos.ne'
-  have hTgdeg : (schurSzegoComp d g p).natDegree = d :=
-    natDegree_schurSzegoComp_eq_of_coeff_top_ne hg_top hp_top_pos.ne'
+    rw [← hpdeg]
+    exact hp.hasNonnegCoeffs.pos_leadingCoeff fun h ↦ hd (by simpa [h] using hpdeg.symm)
+  have hf_top : f.coeff d ≠ 0 := hfdeg ▸ Polynomial.leadingCoeff_ne_zero.mpr hfg.1.1
+  have hg_top : g.coeff d ≠ 0 := hgdeg ▸ Polynomial.leadingCoeff_ne_zero.mpr hfg.2.1.1
+  have hTfdeg := natDegree_schurSzegoComp_eq_of_coeff_top_ne hf_top hp_top_pos.ne'
+  have hTgdeg := natDegree_schurSzegoComp_eq_of_coeff_top_ne hg_top hp_top_pos.ne'
   have hTf0 : schurSzegoComp d f p ≠ 0 := fun h ↦ hd (by simpa [h] using hTfdeg.symm)
   have hTg0 : schurSzegoComp d g p ≠ 0 := fun h ↦ hd (by simpa [h] using hTgdeg.symm)
-  have hor := schurSzegoComp_interl_or_reverse
-    hp hpdeg.le hfdeg.le hgdeg.le hfg
-  rcases hor with hforward | hreverse
+  rcases schurSzegoComp_interl_or_reverse hp hpdeg.le hfdeg.le hgdeg.le hfg with
+    hforward | hzero | hzero | hstrictInterl
   · rcases hforward with hzero | hzero | hstrictInterl <;> simp_all
-  · rcases hreverse with hzero | hzero | hstrictInterl
-    · exact (hTg0 hzero).elim
-    · exact (hTf0 hzero).elim
-    · apply hstrictInterl.of_reverse_of_roots_sum_le
-        (hTfdeg.trans hTgdeg.symm)
-      have hinput_sum : f.roots.sum ≤ g.roots.sum :=
-        hfg.roots_sum_le_of_sameDegree (hfdeg.trans hgdeg.symm)
-      have hscaled_input :=
-        mul_le_mul_of_nonneg_left hinput_sum hp_pred.le
-      have hscale_f := roots_sum_schurSzegoComp_scaled
-        hd hfdeg hpdeg hfg.1.2 hstrictInterl.2.1.2
-      have hscale_g := roots_sum_schurSzegoComp_scaled
-        hd hgdeg hpdeg hfg.2.1.2 hstrictInterl.1.2
-      have hscale_pos : 0 < (d : ℝ) * p.coeff d :=
-        mul_pos (by exact_mod_cast Nat.pos_of_ne_zero hd) hp_top_pos
-      apply (mul_le_mul_iff_left₀ hscale_pos).mp
-      calc
-        (schurSzegoComp d f p).roots.sum * ((d : ℝ) * p.coeff d) =
-            (d : ℝ) * p.coeff d *
-              (schurSzegoComp d f p).roots.sum := by ring
-        _ = p.coeff (d - 1) * f.roots.sum := hscale_f
-        _ ≤ p.coeff (d - 1) * g.roots.sum := hscaled_input
-        _ = (d : ℝ) * p.coeff d *
-              (schurSzegoComp d g p).roots.sum := hscale_g.symm
-        _ = (schurSzegoComp d g p).roots.sum *
-              ((d : ℝ) * p.coeff d) := by ring
+  · exact (hTg0 hzero).elim
+  · exact (hTf0 hzero).elim
+  · refine hstrictInterl.of_reverse_of_roots_sum_le (hTfdeg.trans hTgdeg.symm) ?_
+    have hscale_f := roots_sum_schurSzegoComp_scaled
+      hd hfdeg hpdeg hfg.1.2 hstrictInterl.2.1.2
+    have hscale_g := roots_sum_schurSzegoComp_scaled
+      hd hgdeg hpdeg hfg.2.1.2 hstrictInterl.1.2
+    have hscale_pos : 0 < (d : ℝ) * p.coeff d :=
+      mul_pos (by exact_mod_cast Nat.pos_of_ne_zero hd) hp_top_pos
+    refine le_of_mul_le_mul_right ?_ hscale_pos
+    nlinarith [mul_le_mul_of_nonneg_left
+      (hfg.roots_sum_le_of_sameDegree (hfdeg.trans hgdeg.symm)) hp_pred.le]
 
 /-- Positive constant and linear coefficients of the original PF factor
 orient Schur--Szegő composition with its ordinary reflection. -/

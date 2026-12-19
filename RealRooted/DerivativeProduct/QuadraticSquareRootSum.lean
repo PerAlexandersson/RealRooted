@@ -122,37 +122,26 @@ theorem quadratic_derivative_roots_mem_Icc_of_endpoint_tests
     (h1 : (betaProduct β (g - C (g.eval (-1))) (g - C (g.eval (-1)))).Splits) :
     ∀ x ∈ g.derivative.roots, x ∈ Icc (-1) 0 := by
   have hβpos : 0 < β := lt_of_lt_of_le zero_lt_one hβ
-  have hne (r : ℝ) : g - C r ≠ 0 := by
-    intro h
-    have he := congrArg natDegree h
-    rw [natDegree_sub_C, hd, natDegree_zero] at he
-    norm_num at he
-  have hloc0 := isRealRootedIn_betaProduct_self_of_splits hβpos (hne _) h0
-  have hloc1 := isRealRootedIn_betaProduct_self_of_splits hβpos (hne _) h1
-  have hd4 (r : ℝ) : (betaProduct β (g - C r) (g - C r)).natDegree = 4 := by
-    rw [betaProduct, natDegree_derivProduct natDegree_X_mul_X_add_one_le
-      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) (betaCoeff_zero β)
-      (betaCoeff_nonneg hβpos) (hne r) (hne r), natDegree_sub_C, hd]
-  have hz0 : (betaProduct β (g - C (g.eval 0)) (g - C (g.eval 0))).IsRoot 0 := by
-    rw [IsRoot.def, betaProduct, eval_derivProduct_of_eval_eq_zero
-      (w := X * (X + 1)) (e := 0) (by simp)]
-    simp only [eval_sub, eval_C, sub_self, mul_zero]
-  have hz1 : (betaProduct β (g - C (g.eval (-1))) (g - C (g.eval (-1)))).IsRoot (-1) := by
-    rw [IsRoot.def, betaProduct, eval_derivProduct_of_eval_eq_zero
-      (w := X * (X + 1)) (e := -1) (by norm_num)]
-    simp only [eval_sub, eval_C, sub_self, mul_zero]
-  have hsum0 := roots_sum_betaProduct_self_quadratic hβpos
-    (g := g - C (g.eval 0)) (by rw [natDegree_sub_C, hd]) h0
-  have hsum1 := roots_sum_betaProduct_self_quadratic hβpos
-    (g := g - C (g.eval (-1))) (by rw [natDegree_sub_C, hd]) h1
-  simp only [coeff_sub, coeff_C, OfNat.ofNat_ne_zero, one_ne_zero, ite_false,
-    sub_zero] at hsum0 hsum1
-  have hlo := roots_sum_ge_neg_three hloc0 (hd4 _) hz0
-  have hhi := roots_sum_le_neg_one hloc1 hz1
-  have hmul0 := mul_le_mul_of_nonneg_left hlo (show 0 ≤ g.coeff 2 * (β + 3) by positivity)
-  have hmul1 := mul_le_mul_of_nonneg_left hhi (show 0 ≤ g.coeff 2 * (β + 3) by positivity)
-  rw [hsum0] at hmul0
-  rw [hsum1] at hmul1
+  have hne (r : ℝ) : g - C r ≠ 0 := fun h => by simpa [hd] using congrArg natDegree h
+  let P (e : ℝ) := betaProduct β (g - C (g.eval e)) (g - C (g.eval e))
+  have key (e : ℝ) (he : e * (e + 1) = 0) (hs : (P e).Splits) :
+      IsRealRootedIn (Icc (-1) 0) (P e) ∧ (P e).natDegree = 4 ∧ (P e).IsRoot e ∧
+      g.coeff 2 * (β + 3) * (P e).roots.sum = -(2 * g.coeff 1 * (β + 1) + 4 * g.coeff 2) := by
+    dsimp only [P]
+    refine ⟨isRealRootedIn_betaProduct_self_of_splits hβpos (hne _) hs, ?_, ?_, ?_⟩
+    · rw [betaProduct, natDegree_derivProduct natDegree_X_mul_X_add_one_le
+        (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) (betaCoeff_zero β)
+        (betaCoeff_nonneg hβpos) (hne _) (hne _), natDegree_sub_C, hd]
+    · rw [IsRoot.def, betaProduct, eval_derivProduct_of_eval_eq_zero
+        (w := X * (X + 1)) (e := e) (by simpa using he)]
+      simp only [eval_sub, eval_C, sub_self, mul_zero]
+    · simpa [coeff_sub, coeff_C] using roots_sum_betaProduct_self_quadratic hβpos
+        (g := g - C (g.eval e)) (by rw [natDegree_sub_C, hd]) hs
+  obtain ⟨hloc0, hd40, hz0, hsum0⟩ := key 0 (by norm_num) h0
+  obtain ⟨hloc1, -, hz1, hsum1⟩ := key (-1) (by norm_num) h1
+  have hpos : 0 ≤ g.coeff 2 * (β + 3) := by positivity
+  have hmul0 := mul_le_mul_of_nonneg_left (roots_sum_ge_neg_three hloc0 hd40 hz0) hpos
+  have hmul1 := mul_le_mul_of_nonneg_left (roots_sum_le_neg_one hloc1 hz1) hpos
   have hB : 0 ≤ g.coeff 1 := by nlinarith [mul_nonneg hg.le (sub_nonneg.mpr hβ)]
   have hBA : g.coeff 1 ≤ 2 * g.coeff 2 := by nlinarith [mul_nonneg hg.le (sub_nonneg.mpr hβ)]
   intro x hx

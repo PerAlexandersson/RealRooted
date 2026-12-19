@@ -178,10 +178,9 @@ theorem perronRoot_rootMultiplicity_eq_one_of_irreducible
     A.charpoly.rootMultiplicity (perronRoot A) = 1 := by
   obtain ⟨r, v, hr_pos, hv_pos, hv_eig⟩ :=
     exists_positive_eigenvector_of_irreducible hA_irred
-  have hr_eq : r = perronRoot A :=
+  obtain rfl : r = perronRoot A :=
     eigenvalue_is_perron_root_of_positive_eigenvector
       hA_irred hA_irred.nonneg hr_pos hv_pos hv_eig
-  subst r
   have hv_ne_zero : v ≠ 0 := Pi.ne_zero_of_pos hv_pos
   have heig : Module.End.eigenspace A.toLin' (perronRoot A) = ℝ ∙ v := by
     apply le_antisymm
@@ -190,19 +189,13 @@ theorem perronRoot_rootMultiplicity_eq_one_of_irreducible
         simpa [Matrix.toLin'_apply] using Module.End.mem_eigenspace_iff.mp hx
       obtain ⟨c, hc_pos, hx_add_pos⟩ := exists_pos_add_smul hv_pos (x := x)
       have hx_add_eig : A *ᵥ (x + c • v) = perronRoot A • (x + c • v) := by
-        calc
-          A *ᵥ (x + c • v) = A *ᵥ x + c • (A *ᵥ v) := by
-            rw [mulVec_add, mulVec_smul]
-          _ = perronRoot A • x + c • (perronRoot A • v) := by
-            rw [hx_eig, hv_eig]
-          _ = perronRoot A • (x + c • v) := by
-            rw [smul_add, smul_smul, smul_smul, mul_comm c]
+        rw [mulVec_add, mulVec_smul, hx_eig, hv_eig, smul_add, smul_smul, smul_smul,
+          mul_comm c]
       obtain ⟨d, _, h_add_eq⟩ := uniqueness_of_positive_eigenvector_gen
         hA_irred (perronRoot_pos_of_irreducible hA_irred hA_irred.nonneg)
         hx_add_pos hv_pos hx_add_eig hv_eig
-      apply Submodule.mem_span_singleton.mpr
-      refine ⟨d - c, ?_⟩
-      simpa [sub_smul] using (eq_sub_of_add_eq h_add_eq).symm
+      exact Submodule.mem_span_singleton.mpr
+        ⟨d - c, by simpa [sub_smul] using (eq_sub_of_add_eq h_add_eq).symm⟩
     · rw [Submodule.span_singleton_le_iff_mem]
       apply Module.End.mem_eigenspace_iff.mpr
       simpa [Matrix.toLin'_apply] using hv_eig
@@ -212,19 +205,12 @@ theorem perronRoot_rootMultiplicity_eq_one_of_irreducible
   have hLv : L v ≠ 0 :=
     (dotProduct_pos_of_pos_of_nonneg_ne_zero hu_pos
       (fun i => (hv_pos i).le) hv_ne_zero).ne'
-  have hL : ∀ x, L (A.toLin' x - perronRoot A • x) = 0 := by
-    intro x
+  have hmax := maxGenEigenspace_eq_span_of_eigenspace_eq_span heig hLv fun x => by
     simpa [L, Matrix.toLin'_apply] using
       dotProduct_left_perron_sub_eq_zero (y := x) hu_left_eig
-  have hmax : Module.End.maxGenEigenspace A.toLin' (perronRoot A) = ℝ ∙ v :=
-    maxGenEigenspace_eq_span_of_eigenspace_eq_span heig hLv hL
-  calc
-    A.charpoly.rootMultiplicity (perronRoot A) =
-        Module.finrank ℝ (Module.End.maxGenEigenspace A.toLin' (perronRoot A)) := by
-      rw [LinearMap.finrank_maxGenEigenspace_eq]
-      simp
-    _ = Module.finrank ℝ (ℝ ∙ v) := by rw [hmax]
-    _ = 1 := finrank_span_singleton hv_ne_zero
+  have h1 := finrank_span_singleton (K := ℝ) hv_ne_zero
+  rw [← hmax, LinearMap.finrank_maxGenEigenspace_eq] at h1
+  simpa using h1
 
 /-- The Perron root of a primitive nonnegative real matrix is algebraically simple. -/
 theorem perronRoot_rootMultiplicity_eq_one_of_primitive

@@ -68,55 +68,19 @@ lemma signVariations_sin_mul_le_one_of_last_le_two_pi
     {N : ℕ} {θ : ℝ} (hθ0 : 0 ≤ θ)
     (hlast : (N : ℝ) * θ ≤ 2 * Real.pi) :
     Fin.signVariations (fun j : Fin (N + 1) => Real.sin ((j : ℕ) * θ)) ≤ 1 := by
-  by_cases hθ : θ = 0
-  · have hzero := signVariations_sin_mul_eq_zero_of_last_le_pi
-      (N := N) hθ0 (by simp [hθ, Real.pi_pos.le])
-    rw [hzero]
-    norm_num
-  have hθpos : 0 < θ := lt_of_le_of_ne hθ0 (Ne.symm hθ)
-  let q : ℕ := ⌊Real.pi / θ⌋₊
-  by_cases hcut : q + 1 ≤ N + 1
-  · have hle := signVariations_sin_mul_le_one_of_cut
-      (θ := θ) (m := q + 1) (n := N + 1 - (q + 1)) hθ0
-      (by
-        intro i
-        have hiq : (i : ℕ) ≤ q := Nat.lt_succ_iff.mp i.isLt
-        have hi_le_q : ((i : ℕ) : ℝ) ≤ q := by exact_mod_cast hiq
-        have hq_le : (q : ℝ) ≤ Real.pi / θ :=
-          Nat.floor_le (show 0 ≤ Real.pi / θ by positivity)
-        have hi_le : ((i : ℕ) : ℝ) ≤ Real.pi / θ := hi_le_q.trans hq_le
-        nlinarith [mul_div_cancel₀ Real.pi hθpos.ne'])
-      (by
-        intro i
-        have hq_lt : Real.pi / θ < ((q + 1 : ℕ) : ℝ) := by
-          simpa [q, Nat.cast_add, Nat.cast_one] using
-            Nat.lt_floor_add_one (Real.pi / θ)
-        have hbase : Real.pi < ((q + 1 : ℕ) : ℝ) * θ := by
-          nlinarith [mul_div_cancel₀ Real.pi hθpos.ne']
-        have hbase_le :
-            ((q + 1 : ℕ) : ℝ) ≤ ((q + 1 + (i : ℕ) : ℕ) : ℝ) := by
-          exact_mod_cast Nat.le_add_right (q + 1) (i : ℕ)
-        exact hbase.le.trans (mul_le_mul_of_nonneg_right hbase_le hθ0))
-      (by
-        intro i
-        have hindex : q + 1 + (i : ℕ) ≤ N := by
-          have hi := i.isLt
-          lia
-        have hindex_cast : ((q + 1 + (i : ℕ) : ℕ) : ℝ) ≤ N := by exact_mod_cast hindex
-        exact (mul_le_mul_of_nonneg_right hindex_cast hθ0).trans hlast)
-    have hsum : q + 1 + (N + 1 - (q + 1)) = N + 1 := Nat.add_sub_of_le hcut
-    rwa [hsum] at hle
-  · have hNq : N ≤ q := by lia
-    have hlast_pi : (N : ℝ) * θ ≤ Real.pi := by
-      have hN_le_q : (N : ℝ) ≤ q := by exact_mod_cast hNq
-      have hq_le : (q : ℝ) ≤ Real.pi / θ :=
-        Nat.floor_le (show 0 ≤ Real.pi / θ by positivity)
-      have hN_le : (N : ℝ) ≤ Real.pi / θ := hN_le_q.trans hq_le
-      nlinarith [mul_div_cancel₀ Real.pi hθpos.ne']
-    have hzero := signVariations_sin_mul_eq_zero_of_last_le_pi
-      (N := N) hθ0 hlast_pi
-    rw [hzero]
-    norm_num
+  rcases hθ0.eq_or_lt with hθ | hθpos
+  · exact (signVariations_sin_mul_eq_zero_of_last_le_pi hθ0
+      (by simp [← hθ, Real.pi_pos.le])).trans_le zero_le_one
+  have hfl (k : ℕ) : k ≤ ⌊Real.pi / θ⌋₊ ↔ (k : ℝ) * θ ≤ Real.pi := by
+    rw [Nat.le_floor_iff (by positivity), le_div_iff₀ hθpos]
+  generalize ⌊Real.pi / θ⌋₊ = q at hfl
+  by_cases hN : N ≤ q
+  · exact (signVariations_sin_mul_eq_zero_of_last_le_pi hθ0 ((hfl N).mp hN)).trans_le zero_le_one
+  have hle := signVariations_sin_mul_le_one_of_cut (θ := θ) (m := q + 1) (n := N - q) hθ0
+    (fun i => (hfl i).mp (Nat.lt_succ_iff.mp i.isLt))
+    (fun i => (not_le.mp ((hfl _).not.mp (by lia))).le)
+    (fun i => (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by lia)) hθ0).trans hlast)
+  rwa [show q + 1 + (N - q) = N + 1 by lia] at hle
 
 /-- If the sampled angles stay below `order * π`, then sampled sine has fewer
 than `order` sign variations. -/

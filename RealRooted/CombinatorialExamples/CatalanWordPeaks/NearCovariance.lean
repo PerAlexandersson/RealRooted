@@ -194,52 +194,40 @@ private theorem signed_integral_envelope {n : ℕ} (hn : 150 ≤ n) {f : ℝ →
     (htail : ∀ s ∈ Ioi (1 / 6), ‖f s‖ ≤ (2 * (n : ℝ) + 1) * (1 + (n : ℝ) * s / 8)) :
     ‖∫ s in Ioi (0 : ℝ), signedIntegrand n f s‖ / mass n <
       A * tiltedMoment n 1 + B * tiltedMoment n 2 + C * tiltedMoment n 3 + 1 / (20 * (n : ℝ)) := by
-  let g := fun s => ‖signedIntegrand n f s‖
-  let p := fun s => A * momentEnvelope n 1 s + B * momentEnvelope n 2 s + C * momentEnvelope n 3 s
+  let p := A • momentEnvelope n 1 + B • momentEnvelope n 2 + C • momentEnvelope n 3
   have hmass := mass_pos (n := n) (by lia)
-  have hthreshold : 0 ≤ (1 / 6 : ℝ) := by norm_num
   obtain ⟨h1, h1i⟩ := momentEnvelope_data (j := 1) hn (by decide)
   obtain ⟨h2, h2i⟩ := momentEnvelope_data (j := 2) hn (by decide)
   obtain ⟨h3, h3i⟩ := momentEnvelope_data (j := 3) hn (by decide)
-  have hp : IntegrableOn p (Ioi 0) :=
-    ((h1.const_mul A).add (h2.const_mul B)).add (h3.const_mul C)
   have hpInt : (∫ s in Ioi (0 : ℝ), p s) / mass n =
       A * tiltedMoment n 1 + B * tiltedMoment n 2 + C * tiltedMoment n 3 := by
-    have h12 : IntegrableOn
-        (fun s => A * momentEnvelope n 1 s + B * momentEnvelope n 2 s) (Ioi 0) :=
-      (h1.const_mul A).add (h2.const_mul B)
-    change (∫ s in Ioi (0 : ℝ),
-      (fun t => A * momentEnvelope n 1 t + B * momentEnvelope n 2 t) s +
-      C * momentEnvelope n 3 s) / mass n = _
-    rw [integral_add h12 (h3.const_mul C), integral_add (h1.const_mul A) (h2.const_mul B),
-      integral_const_mul, integral_const_mul, integral_const_mul, h1i, h2i, h3i]
+    simp only [p]
+    rw [integral_add' ((h1.smul A).add (h2.smul B)) (h3.smul C),
+      integral_add' (h1.smul A) (h2.smul B)]
+    simp only [Pi.smul_apply, smul_eq_mul, integral_const_mul, h1i, h2i, h3i]
     field_simp [hmass.ne']
-  have hg : IntegrableOn g (Ioi 0) := hf.norm
-  have hp0 (s : ℝ) (hs : 0 < s) : 0 ≤ p s := by
-    have hw := rayWeight_nonneg n hs.le
-    simp only [p, momentEnvelope]
-    positivity
-  have hloc (s : ℝ) (hs : s ∈ Ioc 0 (1 / 6)) : g s ≤ p s := by
-    dsimp only [g]
-    rw [norm_signedIntegrand hs.1.le]
-    calc
-      _ ≤ (A * s + B * s ^ 2 + C * s ^ 3) * (s + 3 / (2 * (n : ℝ))) * rayWeight n s :=
-        mul_le_mul_of_nonneg_right (mul_le_mul (hlocal s hs) (centered_tilt_bounds hn hs.1.le).2
-          (abs_nonneg _) (by have := hs.1; positivity)) (rayWeight_nonneg n hs.1.le)
-      _ = p s := by simp only [p, momentEnvelope, pow_one]; ring
-  have htail' : ∀ s ∈ Ioi (1 / 6), g s ≤ affineTail n s := by
-    intro s hs
-    have hs0 : 0 ≤ s := hthreshold.trans hs.le
-    dsimp only [g]
-    rw [norm_signedIntegrand hs0, affineTail]
-    exact mul_le_mul_of_nonneg_right
-      (mul_le_mul (htail s hs) (centered_tilt_bounds hn hs0).1 (abs_nonneg _)
-        (by positivity) |>.trans_eq (mul_one _)) (rayWeight_nonneg n hs0)
-  have htotal := piecewise_upper_bound hg hp (affineTail_integrable hn) hp0 hloc htail'
-  apply (div_le_div_of_nonneg_right (norm_integral_le_integral_norm _) hmass.le).trans_lt
-  exact (div_le_div_of_nonneg_right htotal hmass.le).trans_lt (by
-    rw [add_div, hpInt]
-    exact add_lt_add_of_le_of_lt le_rfl (covariance_tail_integral_bound hn))
+  have htotal := piecewise_upper_bound hf.norm
+    (((h1.smul A).add (h2.smul B)).add (h3.smul C))
+    (affineTail_integrable hn)
+    (fun s hs => by
+      have := rayWeight_nonneg n hs.le
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, momentEnvelope]
+      positivity)
+    (fun s hs => by
+      refine (norm_signedIntegrand hs.1.le).trans_le ((mul_le_mul_of_nonneg_right
+        (mul_le_mul (hlocal s hs) (centered_tilt_bounds hn hs.1.le).2 (abs_nonneg _)
+          (by have := hs.1; positivity)) (rayWeight_nonneg n hs.1.le)).trans_eq ?_)
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, momentEnvelope, pow_one]
+      ring)
+    (fun s hs => by
+      have hs0 : 0 ≤ s := (by norm_num : (0 : ℝ) ≤ 1 / 6).trans hs.le
+      exact (norm_signedIntegrand hs0).trans_le (mul_le_mul_of_nonneg_right
+        ((mul_le_of_le_one_right (norm_nonneg _) (centered_tilt_bounds hn hs0).1).trans
+          (htail s hs)) (rayWeight_nonneg n hs0)))
+  refine (div_le_div_of_nonneg_right ((norm_integral_le_integral_norm _).trans htotal)
+    hmass.le).trans_lt ?_
+  rw [add_div, hpInt]
+  exact add_lt_add_of_le_of_lt le_rfl (covariance_tail_integral_bound hn)
 
 /-- The successive-size bound (12) for the actual normalized near-ray mean.
 The estimate holds throughout the interior parameter range. -/
