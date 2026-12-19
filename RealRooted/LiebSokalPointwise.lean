@@ -236,10 +236,7 @@ theorem MvUpperHalfPlaneStable.pderiv_zero_or_of_degreeOf_le_one
     MvPolynomial.pderiv i P = 0 ∨
       MvUpperHalfPlaneStable (MvPolynomial.pderiv i P) := by
   classical
-  by_cases hQ : MvPolynomial.pderiv i P = 0
-  · exact Or.inl hQ
-  right
-  intro z hz hQz
+  refine (eq_or_ne (MvPolynomial.pderiv i P) 0).imp_right fun hQ z hz hQz => ?_
   obtain ⟨u, _, hQu⟩ := exists_upperHalfPlane_eval_ne_zero hQ
   let z₁ : sigma → ℂ := fun j =>
     if j ∈ (MvPolynomial.pderiv i P).vars then u j else z j
@@ -251,7 +248,6 @@ theorem MvUpperHalfPlaneStable.pderiv_zero_or_of_degreeOf_le_one
     (Function.update z i 0) (Function.update v i 0) P
   have hA0 : A.eval 0 = 0 := by simp [A, hQz]
   have hA1 : A.eval 1 ≠ 0 := by simpa [A, v] using hQz₁
-  have hA : A ≠ 0 := fun hzero => by simp [hzero] at hA1
   have hB_eval (t : ℂ) :
       B.eval t = MvPolynomial.eval
         (Function.update (fun j => z j + v j * t) i 0) P := by
@@ -259,7 +255,6 @@ theorem MvUpperHalfPlaneStable.pderiv_zero_or_of_degreeOf_le_one
     apply congrArg (fun u : sigma → ℂ => MvPolynomial.eval u P)
     funext j
     by_cases hji : j = i <;> simp [hji]
-  have hPz : MvPolynomial.eval z P ≠ 0 := hP z hz
   have hconst :
       MvPolynomial.eval (Function.update z i 0) P = MvPolynomial.eval z P := by
     simpa [hQz] using
@@ -267,37 +262,25 @@ theorem MvUpperHalfPlaneStable.pderiv_zero_or_of_degreeOf_le_one
         hi z (z i)).symm
   have hB0 : B.eval 0 ≠ 0 := by
     rw [hB_eval]
-    simpa [hconst] using hPz
-  let U : Set ℂ := {t | ∀ j ∈ (MvPolynomial.pderiv i P).vars,
-    0 < (z j + v j * t).im}
-  have hUopen : IsOpen U := by
-    rw [show U = ⋂ j ∈ (MvPolynomial.pderiv i P).vars,
-        {t : ℂ | 0 < (z j + v j * t).im} by
-      ext t
-      simp [U]]
-    exact isOpen_biInter_finset fun _ _ =>
-      isOpen_lt continuous_const (by fun_prop)
-  have hzeroU : (0 : ℂ) ∈ U := fun j _ => by simpa using hz j
+    simpa [hconst] using hP z hz
+  let U : Set ℂ := ⋂ j ∈ (MvPolynomial.pderiv i P).vars, {t | 0 < (z j + v j * t).im}
   obtain ⟨t, htU, hAt, _, hroot⟩ :=
-    Polynomial.exists_neg_div_im_pos_of_mem_nhds A B hA hA0 hB0 U
-      (hUopen.mem_nhds hzeroU)
-  let zt : sigma → ℂ := fun j => z j + v j * t
-  let r : ℂ := -B.eval t / A.eval t
-  have hzroot : ∀ j, 0 < (Function.update zt i r j).im := by
-    intro j
+    Polynomial.exists_neg_div_im_pos_of_mem_nhds A B (fun hzero => by simp [hzero] at hA1)
+      hA0 hB0 U ((isOpen_biInter_finset fun _ _ =>
+        isOpen_lt continuous_const (by fun_prop)).mem_nhds (by simpa [U] using fun j _ => hz j))
+  have hzroot : ∀ j, 0 < (Function.update (fun j => z j + v j * t) i
+      (-B.eval t / A.eval t) j).im := fun j => by
     by_cases hji : j = i
     · subst j
-      simpa [r] using hroot
+      simpa using hroot
     · rw [Function.update_of_ne hji]
       by_cases hjQ : j ∈ (MvPolynomial.pderiv i P).vars
-      · exact htU j hjQ
-      · simpa [zt, v, z₁, hjQ] using hz j
-  apply hP (Function.update zt i r) hzroot
-  rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi]
-  have hAeval : MvPolynomial.eval zt (MvPolynomial.pderiv i P) = A.eval t := by simp [A, zt]
-  have hBeval : MvPolynomial.eval (Function.update zt i 0) P = B.eval t := by rw [hB_eval]
-  rw [hAeval, hBeval]
-  dsimp [r]
+      · exact Set.mem_iInter₂.1 htU j hjQ
+      · simpa [v, z₁, hjQ] using hz j
+  apply hP _ hzroot
+  rw [MvPolynomial.eval_update_eq_eval_pderiv_mul_add_of_degreeOf_le_one hi,
+    show MvPolynomial.eval (fun j => z j + v j * t) (MvPolynomial.pderiv i P) = A.eval t by
+      simp [A], ← hB_eval]
   field_simp
   ring
 

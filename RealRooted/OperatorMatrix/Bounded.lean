@@ -103,7 +103,6 @@ theorem PreservesOrderedPFUpTo.iff_forall_blocks_of_two_le {m n : ℕ} (N : ℕ)
     PreservesOrderedPFUpTo N M ↔
       ∀ i k j l, i < k → j < l →
         PreservesOrderedPFPairUpTo N (M i j) (M i l) (M k j) (M k l) := by
-  classical
   constructor
   · intro h i k j l hik hjl f g hf hg hfg hfN hgN
     let v : Fin n → ℝ[X] := fun q => if q = j then f else if q = l then g else 0
@@ -111,39 +110,19 @@ theorem PreservesOrderedPFUpTo.iff_forall_blocks_of_two_le {m n : ℕ} (N : ℕ)
       constructor
       · intro q
         dsimp [v]
-        split
-        · exact hf
-        · split
-          · exact hg
-          · exact IsPFPolynomial.zero
+        split_ifs
+        exacts [hf, hg, IsPFPolynomial.zero]
       · intro q r hqr
-        by_cases hqj : q = j
-        · by_cases hrl : r = l
-          · simpa [v, hqj, hrl, hjl.ne'] using hfg
-          · have hrj : r ≠ j := by grind
-            simp [v, hqj, hrl, hrj, interl_zero_right]
-        · by_cases hql : q = l
-          · have hrl : r ≠ l := by grind
-            have hrj : r ≠ j := by grind
-            simp [v, hql, hrl, hrj, hjl.ne', interl_zero_right]
-          · simp [v, hqj, hql, interl_zero_left]
-    have hvN : ∀ q, (v q).natDegree ≤ N := by
-      intro q
+        simp only [v]
+        split_ifs <;> grind [interl_zero_left, interl_zero_right]
+    have hvN : ∀ q, (v q).natDegree ≤ N := fun q => by
       dsimp [v]
-      split
-      · exact hfN
-      · split
-        · exact hgN
-        · simp
+      split_ifs <;> simp [*]
     have heq (r : Fin m) : apply M v r = M r j f + M r l g := by
-      simp only [apply, v]
-      calc
-        _ = ∑ q, ((if q = j then M r q f else 0) +
-            if q = l then M r q g else 0) := by
-          apply Finset.sum_congr rfl
-          intro q _
-          by_cases hqj : q = j <;> by_cases hql : q = l <;> simp_all
-        _ = _ := by simp [Finset.sum_add_distrib]
+      simp only [apply]
+      rw [Finset.sum_eq_add j l hjl.ne (fun q _ hq => by simp [v, hq.1, hq.2]) (by simp)
+        (by simp)]
+      simp [v, hjl.ne']
     have hout := h v hv hvN
     exact ⟨by simpa [heq] using hout.1 i, by simpa [heq] using hout.1 k,
       by simpa [heq] using hout.2 i k hik⟩
@@ -157,17 +136,14 @@ theorem PreservesOrderedPFUpTo.iff_forall_blocks_of_two_le {m n : ℕ} (N : ℕ)
       intro i k j l hik hjl p q hp hq _
       have hp₁ : 0 ≤ p.eval 1 := hp.hasNonnegCoeffs.eval_nonneg (by positivity)
       have hq₁ : 0 ≤ q.eval 1 := hq.hasNonnegCoeffs.eval_nonneg (by positivity)
-      have hpf := (IsPFPolynomial.of_C_nonneg hp₁).mul (hf.1 j)
-      have hqf := (IsPFPolynomial.of_C_nonneg hq₁).mul (hf.1 l)
       have horder := ((hf.2 j l hjl).C_mul_left_of_nonneg hp₁).C_mul_right_of_nonneg hq₁
-      simpa only [A, LinearMap.comp_apply, hE] using hblock i k j l hik hjl _ _ hpf hqf
-        horder ((natDegree_C_mul_le _ _).trans (hfN j))
-        ((natDegree_C_mul_le _ _).trans (hfN l))
+      simpa only [A, LinearMap.comp_apply, hE] using hblock i k j l hik hjl _ _
+        ((IsPFPolynomial.of_C_nonneg hp₁).mul (hf.1 j))
+        ((IsPFPolynomial.of_C_nonneg hq₁).mul (hf.1 l)) horder
+        ((natDegree_C_mul_le _ _).trans (hfN j)) ((natDegree_C_mul_le _ _).trans (hfN l))
     have hone : IsOrderedPF (fun _ : Fin n => (1 : ℝ[X])) :=
       ⟨fun _ => IsPFPolynomial.one, fun _ _ _ => IsPFPolynomial.one.interl_self⟩
-    have hAf : apply A (fun _ => 1) = apply M f := by
-      funext i
-      simp [apply, A, hE]
+    have hAf : apply A (fun _ => 1) = apply M f := funext fun i => by simp [apply, A, hE]
     rw [← hAf]
     exact hA _ hone
 

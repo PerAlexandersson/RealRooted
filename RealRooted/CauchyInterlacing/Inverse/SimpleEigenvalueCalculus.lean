@@ -475,7 +475,7 @@ private lemma eventually_eigenvaluesInc_eq_of_eigenpair {m : ℕ}
     linarith
   rw [← hki, hk]
 
-private lemma exists_smooth_local_eigenpair {m : ℕ}
+private theorem exists_smooth_local_eigenpair {m : ℕ}
     {M₀ : Matrix (Fin m) (Fin m) ℝ} (hM₀ : M₀.IsHermitian)
     (hsimple : StrictMono hM₀.eigenvaluesInc) (i : Fin m)
     {w₀ : EuclideanSpace ℝ (Fin m)} (hw₀_norm : ‖w₀‖ = 1)
@@ -490,32 +490,19 @@ private lemma exists_smooth_local_eigenpair {m : ℕ}
         M.toEuclideanLin (wMap M) = lamMap M • wMap M ∧ ⟪wMap M, wMap M⟫_ℝ = 1) ∧
       (∀ᶠ M in 𝓝 M₀, ∀ hM : M.IsHermitian,
         hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i) = lamMap M) := by
-  let μ : Fin m → ℝ := fun r ↦ hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm r)
-  let μ₀ := μ i
+  let μ₀ := hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i)
   let p₀ : Matrix (Fin m) (Fin m) ℝ × EigPair m := (M₀, (w₀, μ₀))
-  let eΨ := eigAugDerivEquiv hM₀ hsimple i hw₀_norm hw₀_eig
-  have heΨ : (eΨ : (Matrix (Fin m) (Fin m) ℝ × EigPair m) →L[ℝ]
-      (Matrix (Fin m) (Fin m) ℝ × EigPair m)) =
-      fderiv ℝ (eigAugMap m) p₀ :=
-    (hasFDerivAt_eigAugMap hM₀ hsimple i hw₀_norm hw₀_eig).fderiv.symm
   obtain ⟨Θ, hΘ, hp₀Θ, _, hΘ_symm⟩ :=
     TauCeti.ContDiffOn.exists_openPartialHomeomorph
-      (contDiff_eigAugMap m).contDiffOn isOpen_univ (Set.mem_univ p₀) le_top heΨ
+      (contDiff_eigAugMap m).contDiffOn isOpen_univ (Set.mem_univ p₀) le_top
+      (hasFDerivAt_eigAugMap hM₀ hsimple i hw₀_norm hw₀_eig).fderiv.symm
   let ι : Matrix (Fin m) (Fin m) ℝ → Matrix (Fin m) (Fin m) ℝ × EigPair m := fun M ↦ (M, (0, 0))
-  have hι_contDiff : ContDiff ℝ ⊤ ι :=
-    contDiff_id.prodMk (contDiff_const.prodMk contDiff_const)
+  have hι_contDiff : ContDiff ℝ ⊤ ι := contDiff_id.prodMk (contDiff_const.prodMk contDiff_const)
   have hΦp₀ : eigAugMap m p₀ = ι M₀ := by
     refine Prod.ext rfl (Prod.ext ?_ ?_)
-    · ext r
-      change (M₀ *ᵥ w₀.ofLp) r - μ₀ * w₀.ofLp r = 0
-      rw [hw₀_eig]
-      exact sub_self _
-    · change ⟪w₀, w₀⟫_ℝ - 1 = 0
-      rw [real_inner_self_eq_norm_sq, hw₀_norm]
-      norm_num
-  have hιM₀ : ι M₀ ∈ Θ.target := by
-    rw [← hΦp₀, ← hΘ]
-    exact Θ.map_source hp₀Θ
+    · ext r; change (M₀ *ᵥ w₀.ofLp) r - μ₀ * w₀.ofLp r = 0; rw [hw₀_eig]; exact sub_self _
+    · change ⟪w₀, w₀⟫_ℝ - 1 = 0; rw [real_inner_self_eq_norm_sq, hw₀_norm]; norm_num
+  have hιM₀ : ι M₀ ∈ Θ.target := by rw [← hΦp₀, ← hΘ]; exact Θ.map_source hp₀Θ
   let g : Matrix (Fin m) (Fin m) ℝ → Matrix (Fin m) (Fin m) ℝ × EigPair m := fun M ↦ Θ.symm (ι M)
   have hg_contDiff : ContDiffAt ℝ ⊤ g M₀ :=
     (hΘ_symm.contDiffAt (Θ.open_target.mem_nhds hιM₀)).comp M₀ hι_contDiff.contDiffAt
@@ -526,8 +513,8 @@ private lemma exists_smooth_local_eigenpair {m : ℕ}
   have hlam_contDiff : ContDiffAt ℝ ⊤ lamMap M₀ :=
     contDiff_snd.contDiffAt.comp M₀ (contDiff_snd.contDiffAt.comp M₀ hg_contDiff)
   have hgM₀ : g M₀ = p₀ := by
-    have hΘp₀ : Θ p₀ = ι M₀ := by rw [hΘ, hΦp₀]
-    simp only [g, ← hΘp₀, Θ.left_inv hp₀Θ]
+    change Θ.symm (ι M₀) = p₀
+    rw [← hΦp₀, ← hΘ]; exact Θ.left_inv hp₀Θ
   have hU₁ : ∀ᶠ M in 𝓝 M₀,
       M.toEuclideanLin (wMap M) = lamMap M • wMap M ∧ ⟪wMap M, wMap M⟫_ℝ = 1 := by
     refine Filter.eventually_of_mem
@@ -535,17 +522,15 @@ private lemma exists_smooth_local_eigenpair {m : ℕ}
       fun M hM_mem ↦ ?_
     have hright : eigAugMap m (g M) = ι M := by simpa only [g, hΘ] using Θ.right_inv hM_mem
     have hfst : (g M).1 = M := congrArg Prod.fst hright
-    have hsnd : eigMap m (g M) = (0, 0) := congrArg Prod.snd hright
-    have heq1 := congrArg Prod.fst hsnd
-    have heq2 := congrArg Prod.snd hsnd
+    obtain ⟨heq1, heq2⟩ := Prod.ext_iff.1
+      (show eigMap m (g M) = (0, 0) from congrArg Prod.snd hright)
     dsimp [eigMap, wMap, lamMap] at heq1 heq2 ⊢
     rw [hfst, applyMatCLM_apply] at heq1
     exact ⟨sub_eq_zero.mp heq1, sub_eq_zero.mp heq2⟩
-  refine ⟨wMap, lamMap, hw_contDiff, hlam_contDiff,
-    congrArg (fun p : Matrix (Fin m) (Fin m) ℝ × EigPair m ↦ p.2.1) hgM₀,
-    congrArg (fun p : Matrix (Fin m) (Fin m) ℝ × EigPair m ↦ p.2.2) hgM₀, hU₁, ?_⟩
-  exact eventually_eigenvaluesInc_eq_of_eigenpair hM₀ hsimple i wMap lamMap
-    hlam_contDiff (congrArg (fun p : Matrix (Fin m) (Fin m) ℝ × EigPair m ↦ p.2.2) hgM₀) hU₁
+  have hlam : lamMap M₀ = hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i) :=
+    congrArg (Prod.snd ∘ Prod.snd) hgM₀
+  exact ⟨wMap, lamMap, hw_contDiff, hlam_contDiff, congrArg (Prod.fst ∘ Prod.snd) hgM₀, hlam, hU₁,
+    eventually_eigenvaluesInc_eq_of_eigenpair hM₀ hsimple i wMap lamMap hlam_contDiff hlam hU₁⟩
 
 end SimpleEigenvalueImplicit
 

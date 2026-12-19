@@ -182,68 +182,26 @@ theorem amplitude_le_amplitude_of_convex_tail (hpos : ∀ i, 0 < g i) (hsm : Str
   rcases le_or_gt n (2 * k + 2) with hle | hgt
   · exact amplitude_le_amplitude_of_convex g hpos hsm hconv n k hk1 hle
   refine amplitude_le_amplitude_of_core g hpos hsm n k hk1 ?_
-  have hDpos : (0 : K) ≤ g (k + 1) - g k :=
-    le_of_lt (sub_pos.mpr (hsm (Nat.lt_succ_self k)))
-  have hb : ∀ y ∈ range k, 0 < g k - g y :=
-    fun _ hy => sub_pos.mpr (hsm (Finset.mem_range.mp hy))
-  have ha : ∀ x ∈ Ico (k + 2) n, 0 < g x - g (k + 1) := by
-    intro x hx
-    rw [Finset.mem_Ico] at hx
-    exact sub_pos.mpr (hsm (by lia : k + 1 < x))
-  have hsplit : ∏ j ∈ Ico (k + 2) n, (1 + (g (k + 1) - g k) / (g j - g (k + 1)))
-      = (∏ j ∈ Ico (k + 2) (2 * k + 2),
-          (1 + (g (k + 1) - g k) / (g j - g (k + 1))))
-        * ∏ j ∈ Ico (2 * k + 2) n, (1 + (g (k + 1) - g k) / (g j - g (k + 1))) :=
-    (prod_Ico_consecutive _ (by lia) (by lia)).symm
-  have hpair : ∏ j ∈ Ico (k + 2) (2 * k + 2),
-      (1 + (g (k + 1) - g k) / (g j - g (k + 1)))
-      ≤ ∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j)) := by
-    refine prod_one_add_div_le_of_inj hDpos (Ico (k + 2) (2 * k + 2)) (range k)
-      (fun j => g j - g (k + 1)) (fun j => g k - g j) hb
-      (fun x hx => ha x (by rw [Finset.mem_Ico] at hx ⊢; lia))
-      (fun j => 2 * k + 1 - j) ?_ ?_ ?_
-    · intro x hx
-      rw [Finset.mem_Ico] at hx
-      rw [Finset.mem_range]
-      lia
-    · intro x hx y hy hxy
-      rw [Finset.mem_Ico] at hx hy
-      lia
-    · intro x hx
-      rw [Finset.mem_Ico] at hx
-      obtain ⟨t, hxt, htk⟩ : ∃ t, x = k + 1 + t ∧ t ≤ k :=
-        ⟨x - k - 1, by lia, by lia⟩
-      subst hxt
-      have hindex : 2 * k + 1 - (k + 1 + t) = k - t := by lia
-      rw [hindex]
-      exact dist_below_le_dist_above g hconv htk
-  have hpaired_nonnegative : (0 : K) ≤ ∏ j ∈ Ico (k + 2) (2 * k + 2),
-      (1 + (g (k + 1) - g k) / (g j - g (k + 1))) := by
-    refine Finset.prod_nonneg ?_
-    intro j hj
-    have hone := one_le_one_add_div hDpos (ha j (by rw [Finset.mem_Ico] at hj ⊢; lia))
-    linarith
-  have htail_nonnegative : (0 : K) ≤ ∏ j ∈ Ico (2 * k + 2) n,
-      (1 + (g (k + 1) - g k) / (g j - g (k + 1))) := by
-    refine Finset.prod_nonneg ?_
-    intro j hj
-    have hone := one_le_one_add_div hDpos (ha j (by rw [Finset.mem_Ico] at hj ⊢; lia))
-    linarith
-  have horigin_nonnegative : (0 : K) ≤ 1 + (g (k + 1) - g k) / g k := by
-    have hone := one_le_one_add_div hDpos (hpos k)
-    linarith
-  rw [hsplit]
-  calc
-    (∏ j ∈ Ico (k + 2) (2 * k + 2), (1 + (g (k + 1) - g k) / (g j - g (k + 1))))
-        * ∏ j ∈ Ico (2 * k + 2) n, (1 + (g (k + 1) - g k) / (g j - g (k + 1)))
-      ≤ (∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j)))
-        * (1 + (g (k + 1) - g k) / g k) :=
-        mul_le_mul hpair htail htail_nonnegative
-          (Finset.prod_nonneg (fun j hj => by
-            have hone := one_le_one_add_div hDpos (hb j hj)
-            linarith))
-    _ = (1 + (g (k + 1) - g k) / g k)
-        * ∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j)) := by ring
+  have hD : (0 : K) ≤ g (k + 1) - g k := (sub_pos.mpr (hsm k.lt_succ_self)).le
+  have hb : ∀ y ∈ range k, 0 < g k - g y := fun _ hy => sub_pos.mpr (hsm (mem_range.mp hy))
+  have ha : ∀ x ∈ Ico (k + 2) n, 0 < g x - g (k + 1) := fun x hx =>
+    sub_pos.mpr (hsm (by rw [mem_Ico] at hx; lia))
+  have hnn : ∀ {d : K}, 0 < d → 0 ≤ 1 + (g (k + 1) - g k) / d := fun hd =>
+    zero_le_one.trans (one_le_one_add_div hD hd)
+  rw [← prod_Ico_consecutive _ (by lia : k + 2 ≤ 2 * k + 2) (by lia : 2 * k + 2 ≤ n)]
+  have hpair := prod_one_add_div_le_of_inj hD (Ico (k + 2) (2 * k + 2)) (range k)
+    (fun j => g j - g (k + 1)) (fun j => g k - g j) hb
+    (fun x hx => ha x (by rw [mem_Ico] at hx ⊢; lia)) (fun j => 2 * k + 1 - j)
+    (fun x hx => by rw [mem_Ico] at hx; rw [mem_range]; lia)
+    (fun x hx y hy hxy => by rw [mem_Ico] at hx hy; lia) (fun x hx => by
+      rw [mem_Ico] at hx
+      obtain ⟨t, rfl⟩ : ∃ t, x = k + 1 + t := ⟨x - k - 1, by lia⟩
+      rw [show 2 * k + 1 - (k + 1 + t) = k - t by lia]
+      exact dist_below_le_dist_above g hconv (by lia))
+  refine (mul_le_mul hpair htail (Finset.prod_nonneg fun j hj => hnn (ha j ?_))
+    (Finset.prod_nonneg fun j hj => hnn (hb j hj))).trans_eq (mul_comm _ _)
+  rw [mem_Ico] at hj ⊢
+  lia
 
 end
 

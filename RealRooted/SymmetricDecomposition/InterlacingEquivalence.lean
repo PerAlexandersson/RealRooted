@@ -953,59 +953,42 @@ theorem BrandenSolus.ordered_bridge_converse_of_natDegree_le
   have hp_eq : p = a + X * b := hid.1
   have hId_eq : h = a + b := by simpa [h] using idTransform_eq_add_of_isIdDecomposition hd hid
   have hpair_nonneg := hasNonnegCoeffs_pair_of_isIdDecomposition hd hid ha_nonneg hb_nonneg
-  have hp_nonneg : HasNonnegCoeffs p := hpair_nonneg.1
   have hh_nonneg : HasNonnegCoeffs h := by lia
   have hh_rr : (h ≠ 0 ∧ h.Splits) := by simpa [h] using hIdp.1
   have hp_rr : (p ≠ 0 ∧ p.Splits) := hIdp.2.1
   have ha_pos : HasPosLeadingCoeff a := ha_nonneg.pos_leadingCoeff ha0
   have hb_pos : HasPosLeadingCoeff b := hb_nonneg.pos_leadingCoeff hb0
-  have hh_deg : h.natDegree = b.natDegree := by
+  obtain ⟨hh_deg, hh_pos⟩ : h.natDegree = b.natDegree ∧ HasPosLeadingCoeff h := by
     rw [hId_eq]
-    by_cases hdeg_eq : a.natDegree = b.natDegree
-    · calc
-        (a + b).natDegree = a.natDegree :=
-          natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff hdeg_eq ha_pos hb_pos
-        _ = b.natDegree := hdeg_eq
-    · have hdeg_lt : a.natDegree < b.natDegree := lt_of_le_of_ne ha_le hdeg_eq
-      exact Polynomial.natDegree_add_eq_right_of_natDegree_lt hdeg_lt
-  have hh_pos : HasPosLeadingCoeff h := by
-    rw [hId_eq]
-    by_cases hdeg_eq : a.natDegree = b.natDegree
-    · exact hasPosLeadingCoeff_add_of_same_natDegree hdeg_eq ha_pos hb_pos
-    · exact hasPosLeadingCoeff_add_of_natDegree_lt_right (lt_of_le_of_ne ha_le hdeg_eq) hb_pos
-  have ht_ne : t ≠ 0 :=
-    mul_ne_zero (X_sub_C_ne_zero (1 : ℝ)) hb0
-  have ht_pos : HasPosLeadingCoeff t := by
-    dsimp [t]
-    exact hasPosLeadingCoeff_X_sub_C_mul (r := (1 : ℝ)) hb_pos
+    rcases ha_le.eq_or_lt with hdeg_eq | hdeg_lt
+    · exact ⟨(natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff hdeg_eq ha_pos hb_pos).trans
+        hdeg_eq, hasPosLeadingCoeff_add_of_same_natDegree hdeg_eq ha_pos hb_pos⟩
+    · exact ⟨Polynomial.natDegree_add_eq_right_of_natDegree_lt hdeg_lt,
+        hasPosLeadingCoeff_add_of_natDegree_lt_right hdeg_lt hb_pos⟩
+  have ht_ne : t ≠ 0 := mul_ne_zero (X_sub_C_ne_zero (1 : ℝ)) hb0
+  have ht_pos : HasPosLeadingCoeff t := hasPosLeadingCoeff_X_sub_C_mul (r := (1 : ℝ)) hb_pos
   have hp_split : p = h + t := by grind
   have hall_ht : AllComboRealRooted h t :=
     allComboRealRooted_addend_of_strictInterl_left hp_split hIdp
-  have ht_rr : (t ≠ 0 ∧ t.Splits) :=
-    ⟨ht_ne, hall_ht.right_splits⟩
+  have ht_rr : (t ≠ 0 ∧ t.Splits) := ⟨ht_ne, hall_ht.right_splits⟩
   have hb_rr : (b ≠ 0 ∧ b.Splits) := by
-    apply isRealRooted_of_dvd ht_rr.1 ht_rr.2 hb0
-    refine ⟨X - C (1 : ℝ), ?_⟩
-    grind
-  have hb_le : ∀ s ∈ b.roots, s ≤ (1 : ℝ) := fun s hs ↦
-    (roots_nonpos_of_hasNonnegCoeffs hb_nonneg s hs).trans (by norm_num)
-  have hh_le : ∀ s ∈ h.roots, s ≤ (1 : ℝ) := fun s hs ↦
-    (roots_nonpos_of_hasNonnegCoeffs hh_nonneg s hs).trans (by norm_num)
+    exact isRealRooted_of_dvd ht_rr.1 ht_rr.2 hb0 ⟨X - C (1 : ℝ), by grind⟩
+  have hle : ∀ x : ℝ[X], HasNonnegCoeffs x → ∀ s ∈ x.roots, s ≤ (1 : ℝ) := fun x hx s hs ↦
+    (roots_nonpos_of_hasNonnegCoeffs hx s hs).trans (by norm_num)
   have ht_deg : h.natDegree + 1 = t.natDegree := by
     dsimp [t]
     rw [hh_deg, natDegree_mul (X_sub_C_ne_zero (1 : ℝ)) hb0, natDegree_X_sub_C]
     lia
-  have hht_or : StrictInterl h t ∨ StrictInterl t h :=
-    strictInterl_of_allComboRealRooted hh_rr.1 hh_rr.2 ht_rr.1 ht_rr.2 hall_ht
-      (Or.inl ht_deg)
   have hht : StrictInterl h t :=
-    StrictInterl.forward_of_orientation_of_succDegree ht_deg.symm hht_or
+    StrictInterl.forward_of_orientation_of_succDegree ht_deg.symm
+      (strictInterl_of_allComboRealRooted hh_rr.1 hh_rr.2 ht_rr.1 ht_rr.2 hall_ht
+        (Or.inl ht_deg))
   have hbh : StrictInterl b h :=
-    hht.of_mul_X_sub_C_of_sameDegree_of_roots_le
-      hh_deg.symm hb_pos hh_pos hb_le hh_le
+    hht.of_mul_X_sub_C_of_sameDegree_of_roots_le hh_deg.symm hb_pos hh_pos (hle b hb_nonneg)
+      (hle h hh_nonneg)
   have hbt : StrictInterl b t :=
     (StrictInterl.refl hb_rr.1 hb_rr.2).mul_X_sub_C_of_sameDegree_of_roots_le
-      (1 : ℝ) rfl hb_pos hb_pos hb_le hb_le
+      (1 : ℝ) rfl hb_pos hb_pos (hle b hb_nonneg) (hle b hb_nonneg)
   have hbp_sum : StrictInterl b [h, t].sum := by
     refine StrictInterl.sum_left_of_common_left [h, t] b ?_ hb_pos ?_ ?_ <;> simp_all
   simp_all

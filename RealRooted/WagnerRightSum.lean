@@ -195,7 +195,7 @@ private lemma strictInterl_add_of_right_succ_succ {f g h : ℝ[X]}
     Or.inl ⟨by lia, hus_int⟩⟩
 
 /-- Wagner's right-sum argument when only the second left polynomial has full degree. -/
-private lemma strictInterl_add_of_right_succ_same {f g h : ℝ[X]}
+private theorem strictInterl_add_of_right_succ_same {f g h : ℝ[X]}
     (hfh : StrictInterl f h) (hgh : StrictInterl g h)
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hno : ∀ r : ℝ, h.IsRoot r → ¬ (f + g).IsRoot r)
@@ -212,59 +212,43 @@ private lemma strictInterl_add_of_right_succ_same {f g h : ℝ[X]}
   have hrs_len := hh.2.length_eq_natDegree_of_coe_eq_roots hrs_eq
   have hss_f_len := hf.2.length_eq_natDegree_of_coe_eq_roots hss_f_eq
   have hss_g_len := hgh.1.2.length_eq_natDegree_of_coe_eq_roots hss_g_eq
-  obtain ⟨r₁, rest_rs, rfl⟩ : ∃ a l, rs = a :: l := by
-    cases rs with
-    | nil => simp at hrs_len; lia
-    | cons r rs => exact ⟨r, rs, rfl⟩
-  obtain ⟨s₁, rest_g, rfl⟩ : ∃ a l, ss_g = a :: l := by
-    cases ss_g with
-    | nil => simp at hss_g_len; lia
-    | cons s rest => exact ⟨s, rest, rfl⟩
+  obtain _ | ⟨r₁, rest_rs⟩ := rs
+  · simp at hrs_len; lia
+  obtain _ | ⟨s₁, rest_g⟩ := ss_g
+  · simp at hss_g_len; lia
   simp only [List.length_cons] at hrs_len hss_g_len
   obtain ⟨hs₁_le, hint_g_tail⟩ := halt_g
   have hs₁_root : g.IsRoot s₁ := (mem_roots hgh.1.1).mp (by rw [← hss_g_eq]; simp)
   have hdeg_lt : f.natDegree < g.natDegree := by lia
   have hfg_deg := Polynomial.natDegree_add_eq_right_of_natDegree_lt hdeg_lt
   have hfg_pos := hasPosLeadingCoeff_add_of_natDegree_lt_right hdeg_lt hg_pos
-  have hsmaller_gt : ∀ t ∈ f.roots, s₁ < t := by
-    intro t ht
+  have hno_rs : ∀ r ∈ r₁ :: rest_rs, ¬ (f + g).IsRoot r := fun r hr =>
+    hno r ((mem_roots hh.1).mp (by rw [← hrs_eq]; exact Multiset.mem_coe.mpr hr))
+  have hsmaller_gt : ∀ t ∈ f.roots, s₁ < t := fun t ht => by
     rw [← hss_f_eq] at ht
     have ht_ge := listInterlaces_all_ge ss_f rest_rs r₁ hint_f t (Multiset.mem_coe.mp ht)
-    rcases lt_or_eq_of_le (hs₁_le.trans ht_ge) with hlt | heq
-    · exact hlt
-    · exfalso
-      subst t
-      have hf0 : Polynomial.eval s₁ f = 0 := (mem_roots hf.1).mp (by lia)
-      have hsum0 : (f + g).IsRoot s₁ := by simp_all
-      have hs₁r₁ : s₁ = r₁ := le_antisymm hs₁_le ht_ge
-      have hs₁mem : s₁ ∈ r₁ :: rest_rs := List.mem_cons.mpr (Or.inl hs₁r₁)
-      exact (hno s₁ ((mem_roots hh.1).mp (by
-        rw [← hrs_eq]
-        exact Multiset.mem_coe.mpr hs₁mem))) hsum0
+    refine (hs₁_le.trans ht_ge).lt_of_ne fun heq => ?_
+    subst t
+    have hf0 : Polynomial.eval s₁ f = 0 := (mem_roots hf.1).mp (by lia)
+    have hsum0 : (f + g).IsRoot s₁ := by simp_all
+    exact hno_rs s₁ (List.mem_cons.mpr (Or.inl (le_antisymm hs₁_le ht_ge))) hsum0
   obtain ⟨u₀, hu₀_le, hu₀_root⟩ :=
     exists_root_le_of_mixed hf.1 hf_pos hfg_pos hs₁_root hsmaller_gt (by lia)
-  have hno_rs : ∀ r ∈ r₁ :: rest_rs, ¬ (f + g).IsRoot r := by
-    intro r hr
-    exact hno r ((mem_roots hh.1).mp (by rw [← hrs_eq]; exact Multiset.mem_coe.mpr hr))
   obtain ⟨us, hus_len, hus_int, hus_root, hus_pw⟩ :=
     wagner1_roots_exist_of_no_common_right f g hf.1 hf.2 hgh.1.1 hgh.1.2 hf_pos hg_pos
       0 ↑[s₁] ss_f rest_g (r₁ :: rest_rs) (by simp only [List.length_cons]; lia)
       (by simp only [List.length_cons]; lia) hint_f hint_g_tail
       (by simp [hss_f_eq]) (by rw [← hss_g_eq, Multiset.coe_add]; simp) (by simp)
       (by simp_all) hno_rs
-  have hu₀_lt : u₀ < r₁ := by
-    rcases lt_or_eq_of_le (hu₀_le.trans hs₁_le) with hlt | heq
-    · exact hlt
-    · exact False.elim (hno_rs u₀ (by simp [← heq]) hu₀_root)
+  have hu₀_lt : u₀ < r₁ :=
+    (hu₀_le.trans hs₁_le).lt_of_ne fun heq => hno_rs u₀ (by simp [← heq]) hu₀_root
   have hpw : (u₀ :: us).Pairwise (· < ·) := List.pairwise_cons.mpr
     ⟨fun w hw => hu₀_lt.trans_le (listInterlaces_all_ge us rest_rs r₁ hus_int w hw), hus_pw⟩
   obtain ⟨hroots_eq, hfg_splits⟩ := roots_eq_and_splits_of_pairwise_roots
     hfg_pos.ne_zero hpw (fun u hu => (List.mem_cons.mp hu).elim (· ▸ hu₀_root) (hus_root u))
     (by simp only [List.length_cons]; lia)
   exact ⟨⟨hfg_pos.ne_zero, hfg_splits⟩, hh, u₀ :: us, r₁ :: rest_rs,
-    hpw.imp le_of_lt, hrs_sorted, hroots_eq, hrs_eq, Or.inr ⟨by
-      simp only [List.length_cons]
-      lia,
+    hpw.imp le_of_lt, hrs_sorted, hroots_eq, hrs_eq, Or.inr ⟨by simp only [List.length_cons]; lia,
       ⟨hu₀_le.trans hs₁_le, hus_int⟩⟩⟩
 
 /-- The equal-degree Wagner sum is immediate when the common right side is constant. -/

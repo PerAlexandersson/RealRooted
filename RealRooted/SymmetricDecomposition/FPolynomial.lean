@@ -330,74 +330,34 @@ private lemma fPolynomial_natDegree_factor_of_isRoot_of_ne_one
 theorem roots_fPolynomial_natDegree_eq_map {p : ℝ[X]} (hp : p ≠ 0) (hs : p.Splits)
     (h1 : ¬ p.IsRoot 1) :
     (fPolynomial p.natDegree p).roots = p.roots.map (fun r => r / (1 - r)) := by
-  have hP :
-      ∀ n (p : ℝ[X]), p.natDegree = n → (p ≠ 0 ∧ p.Splits) →
-        ¬ p.IsRoot 1 →
-        (fPolynomial p.natDegree p).roots = p.roots.map (fun r : ℝ => r / (1 - r)) :=
-    fun n => Nat.strong_induction_on n (fun n ih => by
-      intro p hpdeg hp h1p
-      by_cases hn : n = 0
-      · have hp0 : p.natDegree = 0 := by lia
-        have hpC : p = C (p.coeff 0) := by
-          simpa [hp0] using
-            (Polynomial.eq_C_of_natDegree_le_zero (show p.natDegree ≤ 0 by lia))
-        have hcoeff0_ne : p.coeff 0 ≠ 0 := by grind
-        rw [hpC]
-        simp [fPolynomial]
-      · have hroots_pos : 0 < p.roots.card := by
-          rw [Polynomial.splits_iff_card_roots.mp hp.2, hpdeg]
-          lia
-        obtain ⟨r, hr_mem⟩ := Multiset.card_pos_iff_exists_mem.mp hroots_pos
-        have hr_root : p.IsRoot r := (mem_roots hp.1).mp hr_mem
-        have hr1 : r ≠ 1 := by
-          intro hr
-          apply h1p
-          simpa [hr] using hr_root
-        obtain ⟨q, hq', hfac⟩ :=
-          fPolynomial_natDegree_factor_of_isRoot_of_ne_one hp.1 hr1 hr_root
-        have hq_dvd : q ∣ p := ⟨X - C r, by grind⟩
-        have hq_ne : q ≠ 0 := by simp_all
-        have hq_rr : (q ≠ 0 ∧ q.Splits) :=
-          isRealRooted_of_dvd hp.1 hp.2 hq_ne hq_dvd
-        have hq1 : ¬ q.IsRoot 1 := by
-          intro hq_root
-          apply h1p
-          rw [Polynomial.IsRoot.def] at hq_root ⊢
-          rw [hq', eval_mul]
-          simp [hq_root]
-        have hmuldeg : n = q.natDegree + 1 := by
-          rw [← hpdeg, hq', natDegree_mul (X_sub_C_ne_zero r) hq_ne, natDegree_X_sub_C]
-          lia
-        have hqdeg_lt : q.natDegree < n := by lia
-        have ihq :
-            (fPolynomial q.natDegree q).roots =
-              q.roots.map (fun s : ℝ => s / (1 - s)) :=
-          ih q.natDegree hqdeg_lt q rfl hq_rr hq1
-        have hqf_ne : fPolynomial q.natDegree q ≠ 0 :=
-          fPolynomial_ne_zero_of_ne_zero_of_not_isRoot_one hq1
-        have hqf_splits : (fPolynomial q.natDegree q).Splits := by
-          apply Polynomial.splits_iff_card_roots.mpr
-          rw [ihq, Multiset.card_map, Polynomial.splits_iff_card_roots.mp hq_rr.2,
-            natDegree_fPolynomial_natDegree hq1]
-        have h1r_ne : 1 - r ≠ 0 := by grind
-        have hroots_f :
-            (fPolynomial p.natDegree p).roots =
-              ({r / (1 - r)} : Multiset ℝ) + (fPolynomial q.natDegree q).roots := by
-          rw [hfac, mul_assoc, roots_C_mul _ h1r_ne,
-            roots_mul (mul_ne_zero (X_sub_C_ne_zero (r / (1 - r))) hqf_ne),
-            roots_X_sub_C]
-        have hp_roots : p.roots = ({r} : Multiset ℝ) + q.roots := by
-          rw [hq', roots_mul (mul_ne_zero (X_sub_C_ne_zero r) hq_ne), roots_X_sub_C]
-        calc
-          (fPolynomial p.natDegree p).roots
-              = ({r / (1 - r)} : Multiset ℝ) + (fPolynomial q.natDegree q).roots := hroots_f
-          _ = ({r / (1 - r)} : Multiset ℝ) +
-                q.roots.map (fun s : ℝ => s / (1 - s)) := by rw [ihq]
-          _ = ({r} : Multiset ℝ).map (fun s : ℝ => s / (1 - s)) +
-                q.roots.map (fun s : ℝ => s / (1 - s)) := by simp
-          _ = (({r} : Multiset ℝ) + q.roots).map (fun s : ℝ => s / (1 - s)) := by simp
-          _ = p.roots.map (fun s : ℝ => s / (1 - s)) := by rw [hp_roots])
-  exact hP p.natDegree p rfl ⟨hp, hs⟩ h1
+  generalize hn : p.natDegree = n
+  induction n using Nat.strong_induction_on generalizing p with | _ n ih =>
+    subst hn
+    by_cases h0 : p.natDegree = 0
+    · rw [eq_C_of_natDegree_eq_zero h0]
+      simp [fPolynomial]
+    · have hroots_pos : 0 < p.roots.card := by
+        rw [Polynomial.splits_iff_card_roots.mp hs]
+        lia
+      obtain ⟨r, hr_mem⟩ := Multiset.card_pos_iff_exists_mem.mp hroots_pos
+      have hr_root : p.IsRoot r := (mem_roots hp).mp hr_mem
+      have hr1 : r ≠ 1 := by
+        rintro rfl
+        exact h1 hr_root
+      obtain ⟨q, hq', hfac⟩ := fPolynomial_natDegree_factor_of_isRoot_of_ne_one hp hr1 hr_root
+      have hq_ne : q ≠ 0 := by simp_all
+      have hq_rr := isRealRooted_of_dvd hp hs hq_ne ⟨X - C r, by rw [hq', mul_comm]⟩
+      have hq1 : ¬ q.IsRoot 1 := fun h =>
+        h1 (by rw [hq', IsRoot.def, eval_mul, h.eq_zero, mul_zero])
+      have hqn : q.natDegree < p.natDegree := by
+        rw [hq', natDegree_mul (X_sub_C_ne_zero r) hq_ne, natDegree_X_sub_C]
+        lia
+      have hqf_ne := fPolynomial_ne_zero_of_ne_zero_of_not_isRoot_one hq1
+      rw [hfac, mul_assoc, roots_C_mul _ (sub_ne_zero.2 hr1.symm),
+        roots_mul (mul_ne_zero (X_sub_C_ne_zero _) hqf_ne), roots_X_sub_C,
+        ih q.natDegree hqn hq_ne hq_rr.2 hq1 rfl, hq',
+        roots_mul (mul_ne_zero (X_sub_C_ne_zero r) hq_ne), roots_X_sub_C]
+      simp
 
 
 
