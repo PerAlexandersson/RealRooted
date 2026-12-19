@@ -89,53 +89,41 @@ theorem strictInterl_of_isHurwitzStable_oddEvenPolynomial {p q : ℝ[X]}
   set F := oddEvenPolynomial p q with hF
   have hFpos : HasPosLeadingCoeff F :=
     hstable.hasNonnegCoeffs.pos_leadingCoeff (oddEvenPolynomial_ne_zero_iff.mpr (Or.inl hp))
-  have hFdeg : F.natDegree ≠ 0 := by
-    rw [hF, natDegree_oddEvenPolynomial hp]
-    lia
+  have hFdeg : F.natDegree ≠ 0 := by rw [hF, natDegree_oddEvenPolynomial hp]; lia
   let G : ℝ → ℝ[X] := fun r => F.comp (X + C r)
-  have hGdeg : ∀ r, (G r).natDegree = F.natDegree := fun r => by
-    simp [G, natDegree_comp]
+  have hGdeg : ∀ r, (G r).natDegree = F.natDegree := fun r => by simp [G, natDegree_comp]
   have hGpos : ∀ r, HasPosLeadingCoeff (G r) := fun r => by
-    rw [HasPosLeadingCoeff, leadingCoeff_comp (by simp), leadingCoeff_X_add_C, one_pow,
-      mul_one]
-    exact hFpos
+    simpa [G, HasPosLeadingCoeff, leadingCoeff_comp] using hFpos
   let s : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
-  have hs : ∀ k, 0 < s k := fun k => by positivity
+  have hstr : ∀ k, IsStrictlyHurwitzStable (G (s k)) := fun k =>
+    hstable.strictlyStable_comp_X_add_C (by positivity)
   have hcoeff : ∀ k, ∀ i ≤ (G (s k)).natDegree, 0 < (G (s k)).coeff i := fun k _ hi =>
-    (hstable.strictlyStable_comp_X_add_C (hs k)).coeff_pos (hGpos _) hi
-  have hnn : ∀ k, HasNonnegCoeffs (G (s k)) := fun k i => by
-    by_cases hi : i ≤ (G (s k)).natDegree
-    · exact (hcoeff k i hi).le
-    · rw [coeff_eq_zero_of_natDegree_lt (by lia)]
+    (hstr k).coeff_pos (hGpos _) hi
   let odd : ℕ → ℝ[X] := fun k => contract 2 (G (s k)).divX
   let even : ℕ → ℝ[X] := fun k => contract 2 (G (s k))
   have hoddEven : ∀ k, oddEvenPolynomial (odd k) (even k) = G (s k) := fun k =>
     oddEvenPolynomial_contract_divX_contract _
+  have hnn : ∀ k, HasNonnegCoeffs (oddEvenPolynomial (odd k) (even k)) := fun k =>
+    (hoddEven k).symm ▸ hasNonnegCoeffs_of_forall_coeff_pos (hcoeff k)
   have hinterl : ∀ k, StrictInterl (odd k) (even k) := by
     intro k
     obtain ⟨ho, he, hshape⟩ :=
       contract_two_parts_of_coeff_pos (hcoeff k) ((hGdeg _).trans_ne hFdeg)
     have hstrict : IsStrictlyHurwitzStable (oddEvenPolynomial (odd k) (even k)) := by
-      rw [hoddEven]
-      exact hstable.strictlyStable_comp_X_add_C (hs k)
-    rcases hshape with hshape | hshape
-    · exact hstrict.strictInterl_parts_of_evenShape ho he hshape
-    · exact hstrict.strictInterl_parts_of_oddShape ho he hshape
-  have hoddPF : ∀ k, IsPFPolynomial (odd k) := fun k =>
-    IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_left_of_oddEvenPolynomial ((hoddEven k).symm ▸ hnn k))
-      (hinterl k).1.2
-  have hevenPF : ∀ k, IsPFPolynomial (even k) := fun k =>
-    IsPFPolynomial.of_realRooted_nonneg
-      (hasNonnegCoeffs_right_of_oddEvenPolynomial ((hoddEven k).symm ▸ hnn k))
-      (hinterl k).2.1.2
+      rw [hoddEven]; exact hstr k
+    exact hshape.elim (hstrict.strictInterl_parts_of_evenShape ho he)
+      (hstrict.strictInterl_parts_of_oddShape ho he)
   have hlim : ∀ j, Tendsto (fun k => (G (s k)).coeff j) atTop (𝓝 (F.coeff j)) := by
     intro j
     have h := ((F.continuous_coeff_comp_X_add_C j).tendsto 0).comp
       tendsto_one_div_add_atTop_nhds_zero_nat
     rwa [C_0, add_zero, comp_X] at h
   have hlimit : Interl p q := by
-    refine interl_of_pf_coeff_tendsto_of_natDegree_le (N := F.natDegree) hoddPF hevenPF
+    refine interl_of_pf_coeff_tendsto_of_natDegree_le (N := F.natDegree)
+      (fun k => IsPFPolynomial.of_realRooted_nonneg
+        (hasNonnegCoeffs_left_of_oddEvenPolynomial (hnn k)) (hinterl k).1.2)
+      (fun k => IsPFPolynomial.of_realRooted_nonneg
+        (hasNonnegCoeffs_right_of_oddEvenPolynomial (hnn k)) (hinterl k).2.1.2)
       (fun k => Or.inr (Or.inr (hinterl k)))
       (fun k => natDegree_contract_two_divX_le_of_natDegree_le (by rw [hGdeg]; lia))
       (fun k => natDegree_contract_two_le_of_natDegree_le (by rw [hGdeg]; lia))
@@ -146,10 +134,7 @@ theorem strictInterl_of_isHurwitzStable_oddEvenPolynomial {p q : ℝ[X]}
     · have h := hlim (2 * i)
       rw [hF, coeff_oddEvenPolynomial_even] at h
       simpa only [even, coeff_contract two_ne_zero, mul_comm i 2] using h
-  rcases hlimit with h | h | h
-  · exact absurd h hp
-  · exact absurd h hq
-  · exact h
+  exact (hlimit.resolve_left hp).resolve_left hq
 
 /-- Hermite--Biehler theorem for odd/even polynomials: for nonzero `p` and
 `q`, the polynomial `q(x²) + x p(x²)` is Hurwitz stable exactly when `p` and

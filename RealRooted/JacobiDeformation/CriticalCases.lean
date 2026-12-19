@@ -188,60 +188,27 @@ theorem polynomial_eval_mul_imageProduct_secondDerivative_neg_of_nonroot
     (polynomial m δ c d U V).eval xi *
         (imageProduct U V t).derivative.derivative.eval xi < 0 := by
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 2 := ⟨m - 2, by lia⟩
-  let α := c - 1
-  let β := d - 1
-  let K := rawJacobiKernel (n + 2) δ α β
   obtain ⟨r, z, hr, hrz, hz, hprod, hcomp⟩ :=
     exists_interior_coordinates_of_lt_neg_sqrt_threshold hU hV hxi
-  have hα : -1 < α := by dsimp only [α]; linarith
-  have hβ : -1 < β := by dsimp only [β]; linarith
-  have hboundary := imageProduct_critical_boundary_condition (n + 1) hα hβ
-    (t := t) ht (by simpa [α, β] using hnodes)
-    hprod hcomp himage hderivative
-  obtain ⟨hpr, hpz, hratio⟩ := by simpa [α, β] using hboundary
-  have hkernel : 0 < K r z /
-      ((shiftedJacobiMonic (n + 2) α β).eval r *
-        (shiftedJacobiMonic (n + 2) α β).eval z) := by
-    simpa only [K] using
-      rawJacobiKernel_div_eval_top_pos_of_ratio hm hα hβ hδ hδ1 hrz.ne hpr hpz hratio
-  have hKtop : 0 < K r z *
-      ((shiftedJacobiMonic (n + 2) α β).eval r *
-        (shiftedJacobiMonic (n + 2) α β).eval z) :=
-    mul_pos_of_div_pos hkernel
+  have hα : -1 < c - 1 := by linarith
+  have hβ : -1 < d - 1 := by linarith
+  obtain ⟨hpr, hpz, hratio⟩ := imageProduct_critical_boundary_condition (n + 1) hα hβ
+    (t := t) ht hnodes hprod hcomp himage hderivative
+  have hKtop := mul_pos_of_div_pos
+    (rawJacobiKernel_div_eval_top_pos_of_ratio hm hα hβ hδ hδ1 hrz.ne hpr hpz hratio)
   have hcoord := imageProduct_coordinate_identity t ht hprod hcomp
-  have hreval := eval_shiftedJacobiMonic_eq_node_product t hnodes (x := r)
-  have hzeval := eval_shiftedJacobiMonic_eq_node_product t hnodes (x := z)
-  change shiftedJacobiMonic (n + 2) α β = _ at hnodes
-  change (shiftedJacobiMonic (n + 2) α β).eval r = _ at hreval
-  change (shiftedJacobiMonic (n + 2) α β).eval z = _ at hzeval
-  rw [← hreval, ← hzeval] at hcoord
-  let P := Finset.univ.prod (fun i : Fin (n + 2) => t i * (1 - t i))
+  rw [← eval_shiftedJacobiMonic_eq_node_product t hnodes (x := r),
+    ← eval_shiftedJacobiMonic_eq_node_product t hnodes (x := z)] at hcoord
   have hxiNeg : xi < 0 := by nlinarith [sq_nonneg (Real.sqrt U + Real.sqrt V)]
-  have hP : 0 < P := by simpa only [P] using prod_node_mul_one_sub_pos t ht
-  have hKImage : 0 < K r z * (imageProduct U V t).eval xi := by
-    exact mul_image_pos_of_coordinate_identity (m := n + 2) hxiNeg hP himage
-      (by simpa only [P, mul_assoc] using hcoord) hKtop
-  have himageSecond :
-      (imageProduct U V t).derivative.derivative.eval xi *
-        (imageProduct U V t).eval xi < 0 := by
-    have hstrict := deriv2_mul_lt_deriv_sq_at_non_root
-      (imageProduct_splits U V t) (by rw [imageProduct_natDegree]; lia) himage
-    rw [hderivative] at hstrict
-    simpa using hstrict
-  have hKSecond : K r z *
-      (imageProduct U V t).derivative.derivative.eval xi < 0 :=
-    mul_neg_of_reference_products hKImage himageSecond
-  rw [polynomial_eval_eq_coordinateFactor_mul_rawJacobiKernel
-    (n + 2) hc hd hprod hcomp]
-  calc
-    (((-1 : ℝ) ^ (n + 2) * xi ^ (n + 2) *
-        shiftedJacobiMoment (c - 1) (d - 1) 0) * K r z) *
-          (imageProduct U V t).derivative.derivative.eval xi =
-      ((-1 : ℝ) ^ (n + 2) * xi ^ (n + 2) *
-        shiftedJacobiMoment (c - 1) (d - 1) 0) *
-          (K r z * (imageProduct U V t).derivative.derivative.eval xi) := by ring
-    _ < 0 := mul_neg_of_pos_of_neg
-      (coordinateFactor_pos (n + 2) hc hd hxiNeg) hKSecond
+  have hKImage := mul_image_pos_of_coordinate_identity (m := n + 2) hxiNeg
+    (prod_node_mul_one_sub_pos t ht) himage (by simpa only [mul_assoc] using hcoord) hKtop
+  have himageSecond := deriv2_mul_lt_deriv_sq_at_non_root
+    (imageProduct_splits U V t) (by rw [imageProduct_natDegree]; lia) himage
+  rw [hderivative] at himageSecond
+  rw [polynomial_eval_eq_coordinateFactor_mul_rawJacobiKernel (n + 2) hc hd hprod hcomp,
+    mul_assoc]
+  exact mul_neg_of_pos_of_neg (coordinateFactor_pos (n + 2) hc hd hxiNeg)
+    (mul_neg_of_reference_products hKImage (by simpa using himageSecond))
 
 /-- At an inherited double root of the delta-zero image product, the
 positive-`δ` deformation again has sign opposite to the second derivative. -/

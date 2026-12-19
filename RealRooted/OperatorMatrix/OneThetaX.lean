@@ -569,68 +569,50 @@ theorem not_preservesOrderedPFPair_of_not_isAllowedBlock (a b c d : Letter)
     ¬ PreservesOrderedPFPair a.linearMap b.linearMap c.linearMap d.linearMap := by
   cases a <;> cases b
   · cases c <;> cases d
-    · exact (h trivial).elim
-    · exact not_preservesOrderedPFPair_of_bottom_row_one_theta _ _
-    · exact not_preservesOrderedPFPair_of_bottom_row_one_x _ _
-    · exact not_preservesOrderedPFPair_one_one_theta_one
-    · exact (h trivial).elim
-    · exact not_preservesOrderedPFPair_of_bottom_row_theta_x _ _
-    · exact (h trivial).elim
-    · exact not_preservesOrderedPFPair_one_one_x_theta
-    · exact (h trivial).elim
+    exacts [(h trivial).elim, not_preservesOrderedPFPair_of_bottom_row_one_theta _ _,
+      not_preservesOrderedPFPair_of_bottom_row_one_x _ _,
+      not_preservesOrderedPFPair_one_one_theta_one, (h trivial).elim,
+      not_preservesOrderedPFPair_of_bottom_row_theta_x _ _, (h trivial).elim,
+      not_preservesOrderedPFPair_one_one_x_theta, (h trivial).elim]
   · exact not_preservesOrderedPFPair_of_top_row_one_theta c d
   · exact not_preservesOrderedPFPair_of_top_row_one_x c d
-  · cases c <;> cases d
-    · exact not_preservesOrderedPFPair_of_left_column_theta_one _ _
-    · exact not_preservesOrderedPFPair_of_bottom_row_one_theta _ _
-    · exact not_preservesOrderedPFPair_of_bottom_row_one_x _ _
-    · exact (h trivial).elim
-    · exact (h trivial).elim
-    · exact not_preservesOrderedPFPair_of_bottom_row_theta_x _ _
-    · exact not_preservesOrderedPFPair_theta_one_x_one
-    · exact (h trivial).elim
-    · exact not_preservesOrderedPFPair_theta_one_x_x
-  · cases c <;> cases d
-    · exact not_preservesOrderedPFPair_of_left_column_theta_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_theta_one _ _
-    · exact not_preservesOrderedPFPair_of_bottom_row_one_x _ _
-    · exact not_preservesOrderedPFPair_of_right_column_theta_one _ _
-    · exact (h trivial).elim
-    · exact not_preservesOrderedPFPair_of_bottom_row_theta_x _ _
-    · exact not_preservesOrderedPFPair_of_right_column_theta_one _ _
-    · exact not_preservesOrderedPFPair_theta_theta_x_theta
-    · exact (h trivial).elim
+  · cases c <;> cases d; exacts [not_preservesOrderedPFPair_of_left_column_theta_one _ _,
+      not_preservesOrderedPFPair_of_bottom_row_one_theta _ _,
+      not_preservesOrderedPFPair_of_bottom_row_one_x _ _, (h trivial).elim, (h trivial).elim,
+      not_preservesOrderedPFPair_of_bottom_row_theta_x _ _,
+      not_preservesOrderedPFPair_theta_one_x_one, (h trivial).elim,
+      not_preservesOrderedPFPair_theta_one_x_x]
+  · cases c <;> cases d; exacts [not_preservesOrderedPFPair_of_left_column_theta_one _ _,
+      not_preservesOrderedPFPair_of_left_column_theta_one _ _,
+      not_preservesOrderedPFPair_of_bottom_row_one_x _ _,
+      not_preservesOrderedPFPair_of_right_column_theta_one _ _, (h trivial).elim,
+      not_preservesOrderedPFPair_of_bottom_row_theta_x _ _,
+      not_preservesOrderedPFPair_of_right_column_theta_one _ _,
+      not_preservesOrderedPFPair_theta_theta_x_theta, (h trivial).elim]
   · exact not_preservesOrderedPFPair_of_top_row_theta_x c d
-  · cases c <;> cases d
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact (h trivial).elim
-    · exact not_preservesOrderedPFPair_x_one_x_theta
-    · exact (h trivial).elim
-  · cases c <;> cases d
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact not_preservesOrderedPFPair_of_right_column_theta_one _ _
-    · exact (h trivial).elim
-    · exact not_preservesOrderedPFPair_x_theta_x_x
-  · cases c <;> cases d
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact not_preservesOrderedPFPair_of_left_column_x_theta _ _
-    · exact not_preservesOrderedPFPair_of_right_column_x_one _ _
-    · exact not_preservesOrderedPFPair_of_right_column_x_theta _ _
-    · exact (h trivial).elim
+  · cases c <;> cases d; exacts [not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _, (h trivial).elim,
+      not_preservesOrderedPFPair_x_one_x_theta, (h trivial).elim]
+  · cases c <;> cases d; exacts [not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _,
+      not_preservesOrderedPFPair_of_right_column_theta_one _ _, (h trivial).elim,
+      not_preservesOrderedPFPair_x_theta_x_x]
+  · cases c <;> cases d; exacts [not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_one _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _,
+      not_preservesOrderedPFPair_of_left_column_x_theta _ _,
+      not_preservesOrderedPFPair_of_right_column_x_one _ _,
+      not_preservesOrderedPFPair_of_right_column_x_theta _ _, (h trivial).elim]
 
 private theorem isPFPolynomial_theta_add_right
     {p q : ℝ[X]} (hp : IsPFPolynomial p) (hq : IsPFPolynomial q)

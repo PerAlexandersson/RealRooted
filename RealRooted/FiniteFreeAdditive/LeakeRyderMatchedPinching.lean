@@ -96,32 +96,8 @@ private theorem midpoint_lt_of_isGreatest_pinching
   let R := fun ν : ℝ => finiteFreeAdditiveConvolution n
     ((X - C a) * (X - C b) * h - (X - C ν) ^ 2 * h) r
   let t := largestRoot (finiteFreeAdditiveConvolution n ((X - C a) * (X - C b) * h) r)
-  have hm : m ≤ μ := hmax.1.1.1
   by_contra hnot
-  have heq : μ = m := le_antisymm (le_of_not_gt hnot) hm
-  have htail : ∀ ν ∈ Ioc m b, largestRoot (R ν) < largestRoot (Q ν) := by
-    intro ν hν
-    have hle : t ≤ largestRoot (Q ν) := by
-      calc
-        t = largestRoot (Q μ) := hmax.1.2.symm
-        _ ≤ largestRoot (Q ν) := largestRoot_convolution_pinching_mono hh hhs hr hrs hrn hhn
-          (by rw [heq]; exact hν.1.le)
-    have hlt : t < largestRoot (Q ν) := by
-      by_contra h
-      have hequal : largestRoot (Q ν) = t := le_antisymm (le_of_not_gt h) hle
-      have hνμ := hmax.2 ⟨⟨hν.1.le, hν.2⟩, hequal⟩
-      rw [heq] at hνμ
-      exact (not_le_of_gt hν.1) hνμ
-    exact largestRoot_convolution_pinching_difference_lt hh hhs hr hrs hrn hhn
-      (by dsimp [m] at hν; linarith [hν.1]) hν.2
-      (by dsimp [m] at hν; linarith [hν.1]) hlt
-  have hmid := convolution_pinching_midpoint_degree_leadingCoeff hh hr hrn hhn hab
-  have hmiddeg : (R m).natDegree = h.natDegree := hmid.1
-  have hmidneg : (R m).leadingCoeff < 0 := hmid.2
-  have htop : (R m).coeff (h.natDegree + 1) = 0 :=
-    coeff_eq_zero_of_natDegree_lt (by rw [hmiddeg]; lia)
-  have hpred : (R m).coeff (h.natDegree + 1 - 1) < 0 := by
-    rwa [Nat.add_sub_cancel, ← hmiddeg, coeff_natDegree]
+  have heq : μ = m := le_antisymm (le_of_not_gt hnot) hmax.1.1.1
   have hnear : ∀ᶠ ν in 𝓝[>] m, ν ∈ Ioc m b := by
     filter_upwards [self_mem_nhdsWithin,
       nhdsWithin_le_nhds (eventually_lt_nhds (show m < b by dsimp [m]; linarith))]
@@ -134,21 +110,29 @@ private theorem midpoint_lt_of_isGreatest_pinching
       (by dsimp [m] at hν; linarith [hν.1])
   have hbound : ∀ᶠ ν in 𝓝[>] m, ∀ z ∈ (R ν).roots, z ≤ largestRoot (Q b) := by
     filter_upwards [hnear] with ν hν z hz
-    calc
-      z ≤ largestRoot (R ν) := le_largestRoot hz
-      _ ≤ largestRoot (Q ν) := (htail ν hν).le
-      _ ≤ largestRoot (Q b) := largestRoot_convolution_pinching_mono hh hhs hr hrs hrn hhn hν.2
+    have hle : t ≤ largestRoot (Q ν) := hmax.1.2.symm.le.trans
+      (largestRoot_convolution_pinching_mono hh hhs hr hrs hrn hhn (heq ▸ hν.1.le))
+    have hlt : t < largestRoot (Q ν) := lt_of_le_of_ne hle fun hequal =>
+      lt_irrefl _ (hν.1.trans_le ((hmax.2 ⟨⟨hν.1.le, hν.2⟩, hequal.symm⟩).trans_eq heq))
+    exact (le_largestRoot hz).trans
+      ((largestRoot_convolution_pinching_difference_lt hh hhs hr hrs hrn hhn
+        (by dsimp [m] at hν; linarith [hν.1]) hν.2
+        (by dsimp [m] at hν; linarith [hν.1]) hlt).le.trans
+        (largestRoot_convolution_pinching_mono hh hhs hr hrs hrn hhn hν.2))
+  obtain ⟨hmiddeg, hmidneg⟩ : (R m).natDegree = h.natDegree ∧ (R m).leadingCoeff < 0 :=
+    convolution_pinching_midpoint_degree_leadingCoeff hh hr hrn hhn hab
+  have hpred : (R m).coeff (h.natDegree + 1 - 1) < 0 := by
+    rwa [Nat.add_sub_cancel, ← hmiddeg, coeff_natDegree]
   have hcoeff (i : ℕ) : Continuous (fun ν => (R ν).coeff i) :=
     continuous_coeff_convolution_pinching_difference n h r a b i
   have htoplim : Tendsto (fun ν => (R ν).coeff (h.natDegree + 1)) (𝓝[>] m) (𝓝 0) := by
-    rw [← htop]
+    rw [← coeff_eq_zero_of_natDegree_lt (p := R m) (n := h.natDegree + 1) (by rw [hmiddeg]; lia)]
     exact (hcoeff _).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  have hpredlim := (hcoeff (h.natDegree + 1 - 1)).continuousAt.tendsto.mono_left
-    (nhdsWithin_le_nhds : 𝓝[>] m ≤ 𝓝 m)
-  have hnonneg := coeff_pred_nonneg_of_tendsto (by lia : 0 < h.natDegree + 1)
+  exact hpred.not_ge (coeff_pred_nonneg_of_tendsto (by lia : 0 < h.natDegree + 1)
     (hprops.mono fun _ hx => hx.2.2) (hprops.mono fun _ hx => hx.2.1)
-    (hprops.mono fun _ hx => hx.1) hbound htoplim hpredlim
-  exact (not_le_of_gt hpred) hnonneg
+    (hprops.mono fun _ hx => hx.1) hbound htoplim
+    ((hcoeff (h.natDegree + 1 - 1)).continuousAt.tendsto.mono_left
+      (nhdsWithin_le_nhds : 𝓝[>] m ≤ 𝓝 m)))
 
 /-- At the upper endpoint the remainder's convolution roots are bounded by
 those of the original convolution, by deletion of a selected root. -/

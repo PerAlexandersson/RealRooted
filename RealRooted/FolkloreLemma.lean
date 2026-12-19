@@ -125,6 +125,12 @@ theorem strictInterl_sub_X_mul_pair_of_posLeadingCoeff {f g : ℝ[X]}
   · exact hpair.1.toStrictInterl_of_ne hgf.1.1 hsub_ne
   · exact hpair.2.toStrictInterl_of_ne hsub_ne hgf.2.1.1
 
+/-- Cancelling a nonzero common scalar factor preserves strict proper position. -/
+private theorem strictInterl_of_C_mul_both {f g : ℝ[X]} {a : ℝ} (ha : a ≠ 0)
+    (h : StrictInterl (C a * f) (C a * g)) : StrictInterl f g := by
+  simpa [← mul_assoc, ← C_mul, ha] using
+    (h.C_mul_left (inv_ne_zero ha)).C_mul_right (inv_ne_zero ha)
+
 /-- Brändén--Saud minus-sign step after scaling by a common positive leading
 coefficient.
 
@@ -140,64 +146,19 @@ theorem strictInterl_sub_X_mul_pair_of_eq_posLeadingCoeff {f g : ℝ[X]}
     (hg_nonpos : ∀ r ∈ g.roots, r ≤ 0)
     (hsub_pos : HasPosLeadingCoeff (f - X * g)) :
     StrictInterl g (f - X * g) ∧ StrictInterl (f - X * g) f := by
-  let c : ℝ := f.leadingCoeff⁻¹
-  have hf_lc_ne : f.leadingCoeff ≠ 0 := ne_of_gt hf_pos
-  have hc_ne : c ≠ 0 := inv_ne_zero hf_lc_ne
-  have hc_pos : 0 < c := inv_pos.mpr hf_pos
-  have hf_monic : (C c * f).Monic := by
-    unfold c
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp [hf_lc_ne]
-  have hg_monic : (C c * g).Monic := by
-    unfold c
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [← hlc]
-    simp [hf_lc_ne]
-  have hscaled : StrictInterl (C c * g) (C c * f) :=
-    StrictInterl.C_mul_right (StrictInterl.C_mul_left hgf hc_ne) hc_ne
-  have hdeg_scaled : (C c * g).natDegree + 1 = (C c * f).natDegree := by
-    rw [natDegree_C_mul hc_ne, natDegree_C_mul hc_ne, hdeg]
-  have hf_scaled_nonpos : ∀ r ∈ (C c * f).roots, r ≤ 0 := by
-    simpa [roots_C_mul _ hc_ne] using hf_nonpos
-  have hg_scaled_nonpos : ∀ r ∈ (C c * g).roots, r ≤ 0 := by
-    simpa [roots_C_mul _ hc_ne] using hg_nonpos
-  have hsub_scaled_pos : HasPosLeadingCoeff (C c * f - X * (C c * g)) := by
-    have hEq : C c * f - X * (C c * g) = C c * (f - X * g) := by grind
-    rw [hEq]
-    exact hasPosLeadingCoeff_C_mul hc_pos hsub_pos
-  have hpair_scaled :=
-    strictInterl_sub_X_mul_pair_of_posLeadingCoeff
-      hscaled hf_monic hg_monic hdeg_scaled hf_scaled_nonpos hg_scaled_nonpos
-      hsub_scaled_pos
-  have hright_scaled : StrictInterl (C c * g) (C c * (f - X * g)) := by
-    have hEq : C c * f - X * (C c * g) = C c * (f - X * g) := by grind
-    simpa [hEq] using hpair_scaled.1
-  have hleft_scaled : StrictInterl (C c * (f - X * g)) (C c * f) := by
-    have hEq : C c * f - X * (C c * g) = C c * (f - X * g) := by grind
-    simpa [hEq] using hpair_scaled.2
-  have hcancel_g : C c⁻¹ * (C c * g) = g := by
-    calc
-      C c⁻¹ * (C c * g) = C (c⁻¹ * c) * g := by grind
-      _ = g := by simp [c, hf_lc_ne]
-  have hcancel_f : C c⁻¹ * (C c * f) = f := by
-    calc
-      C c⁻¹ * (C c * f) = C (c⁻¹ * c) * f := by grind
-      _ = f := by simp [c, hf_lc_ne]
-  have hcancel_sub : C c⁻¹ * (C c * (f - X * g)) = f - X * g := by
-    calc
-      C c⁻¹ * (C c * (f - X * g)) = C (c⁻¹ * c) * (f - X * g) := by grind
-      _ = f - X * g := by simp [c, hf_lc_ne]
-  constructor
-  · have hback :=
-      StrictInterl.C_mul_right
-        (StrictInterl.C_mul_left hright_scaled (inv_ne_zero hc_ne))
-        (inv_ne_zero hc_ne)
-    simpa [hcancel_g, hcancel_sub] using hback
-  · have hback :=
-      StrictInterl.C_mul_right
-        (StrictInterl.C_mul_left hleft_scaled (inv_ne_zero hc_ne))
-        (inv_ne_zero hc_ne)
-    simpa [hcancel_f, hcancel_sub] using hback
+  have hf0 : f.leadingCoeff ≠ 0 := ne_of_gt hf_pos
+  have hc : f.leadingCoeff⁻¹ ≠ 0 := inv_ne_zero hf0
+  have hEq : C f.leadingCoeff⁻¹ * f - X * (C f.leadingCoeff⁻¹ * g) =
+      C f.leadingCoeff⁻¹ * (f - X * g) := by grind
+  have hpair := strictInterl_sub_X_mul_pair_of_posLeadingCoeff
+    (StrictInterl.C_mul_right (StrictInterl.C_mul_left hgf hc) hc)
+    (monic_C_mul_of_mul_leadingCoeff_eq_one (by simp [hf0]))
+    (monic_C_mul_of_mul_leadingCoeff_eq_one (by rw [← hlc]; simp [hf0]))
+    (by rw [natDegree_C_mul hc, natDegree_C_mul hc, hdeg])
+    (by simpa [roots_C_mul _ hc] using hf_nonpos) (by simpa [roots_C_mul _ hc] using hg_nonpos)
+    (by rw [hEq]; exact hasPosLeadingCoeff_C_mul (inv_pos.mpr hf_pos) hsub_pos)
+  rw [hEq] at hpair
+  exact ⟨strictInterl_of_C_mul_both hc hpair.1, strictInterl_of_C_mul_both hc hpair.2⟩
 
 /-- A positive right shear preserves `StrictInterl` when a larger scaled subtraction
 has positive leading coefficient.

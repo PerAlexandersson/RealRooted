@@ -35,63 +35,16 @@ theorem mem_comparisonBottomSupport_iff {w : List Nat} (hw : w.Nodup)
       cases w with
       | nil => simp [comparisonBottomSupport, List.consecutivePairs]
       | cons b w =>
-          rw [List.nodup_cons] at hw
-          have htail : (b :: w).Nodup := hw.2
-          have habNe : a ≠ b := fun hab => hw.1 (by simp [hab])
-          by_cases hab : a < b
-          · have hnba : ¬ b < a := by lia
-            rw [comparisonBottomSupport, ite_eq_left hab]
-            constructor
-            · intro hx
-              rw [ih htail] at hx
-              obtain ⟨z, hz, hzx⟩ := hx
-              exact ⟨z, by
-                change (z, x) ∈ (a, b) :: (b :: w).consecutivePairs
-                exact List.mem_cons_of_mem _ hz, hzx⟩
-            · rintro ⟨z, hz, hzx⟩
-              change (z, x) ∈ (a, b) ::
-                (b :: w).consecutivePairs at hz
-              have hor := List.mem_cons.mp hz
-              cases hor with
-              | inl hhead =>
-                have hza : z = a := congrArg Prod.fst hhead
-                have hxb : x = b := congrArg Prod.snd hhead
-                subst z
-                subst x
-                exact (hnba hzx).elim
-              | inr hrest =>
-                rw [ih htail]
-                exact ⟨z, hrest, hzx⟩
+          have htail := (List.nodup_cons.1 hw).2
+          have hne : a ≠ b := fun h => (List.nodup_cons.1 hw).1 (by simp [h])
+          have e : (a :: b :: w).consecutivePairs = (a, b) :: (b :: w).consecutivePairs := rfl
+          rw [comparisonBottomSupport, e]
+          split_ifs with hab
+          · simp [ih htail, or_and_right, exists_or]
+            lia
           · have hba : b < a := by lia
-            rw [comparisonBottomSupport, ite_eq_right hab]
-            constructor
-            · intro hx
-              rw [Finset.mem_insert] at hx
-              rcases hx with hxb | hx
-              · subst x
-                exact ⟨a, by
-                  change (a, b) ∈ (a, b) ::
-                    (b :: w).consecutivePairs
-                  simp, hba⟩
-              · rw [ih htail] at hx
-                obtain ⟨z, hz, hzx⟩ := hx
-                exact ⟨z, by
-                  change (z, x) ∈ (a, b) ::
-                    (b :: w).consecutivePairs
-                  exact List.mem_cons_of_mem _ hz, hzx⟩
-            · rintro ⟨z, hz, hzx⟩
-              change (z, x) ∈ (a, b) ::
-                (b :: w).consecutivePairs at hz
-              rw [Finset.mem_insert]
-              have hor := List.mem_cons.mp hz
-              cases hor with
-              | inl hhead =>
-                have hxb : x = b := congrArg Prod.snd hhead
-                exact Or.inl hxb
-              | inr hrest =>
-                right
-                rw [ih htail]
-                exact ⟨z, hrest, hzx⟩
+            rcases eq_or_ne x b with rfl | hxb <;>
+              simp [ih htail, or_and_right, exists_or, *]
 
 /-- Comparison-bottom support commutes with an injective relabeling whenever
 that relabeling preserves the complete comparison word. -/

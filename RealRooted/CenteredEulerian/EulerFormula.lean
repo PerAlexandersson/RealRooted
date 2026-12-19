@@ -37,70 +37,25 @@ namespace RealRooted.CenteredEulerian
 lemma powerSeries_coeff_eq_zero (d : ℕ → ℝ) (r : ℝ) (hr : 0 < r)
     (hs : Summable (fun k => |d k| * r ^ k))
     (h : ∀ z, 0 < z → z ≤ r → HasSum (fun k => d k * z ^ k) 0) : ∀ k, d k = 0 := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-  -- shifted summability
-  have hs' : Summable (fun k => |d (k + 1 + m)| * r ^ (k + 1)) := by
-    have := (summable_nat_add_iff (1 + m)).mpr hs
-    convert this.mul_left ((r ^ m)⁻¹) using 1
-    funext k
-    rw [show k + (1 + m) = k + 1 + m by ring, pow_add r (k + 1) m]
-    field_simp
-  set C := ∑' k, |d (k + 1 + m)| * r ^ (k + 1) with hC
-  have hC0 : 0 ≤ C := tsum_nonneg (fun k => by positivity)
-  have key : ∀ z, 0 < z → z ≤ r → |d m| ≤ z * (C / r) := by
-    intro z hz hzr
-    have h1 := h z hz hzr
-    have hzero : ∑ i ∈ Finset.range m, d i * z ^ i = 0 :=
-      Finset.sum_eq_zero (fun i hi => by rw [ih i (Finset.mem_range.mp hi)]; ring)
-    rw [← hasSum_nat_add_iff' m, hzero, sub_zero] at h1
-    have h2 : HasSum (fun k => d (k + m) * z ^ k) 0 := by
-      have := h1.mul_left ((z ^ m)⁻¹)
-      simp only [mul_zero] at this
-      convert this using 1
-      funext k
-      rw [pow_add]; field_simp
-    rw [← hasSum_nat_add_iff' 1] at h2
-    simp only [Finset.range_one, Finset.sum_singleton, pow_zero, mul_one, zero_add,
-      zero_sub] at h2
-    rw [show |d m| = |∑' k, d (k + 1 + m) * z ^ (k + 1)| by
-      rw [h2.tsum_eq, abs_neg]]
-    have hsz : Summable (fun k => |d (k + 1 + m)| * z ^ (k + 1)) := by
-      refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) hs'
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hz.le hzr _) (abs_nonneg _)
-    calc |∑' k, d (k + 1 + m) * z ^ (k + 1)|
-        ≤ ∑' k, |d (k + 1 + m) * z ^ (k + 1)| := by
-          simpa using norm_tsum_le_tsum_norm
-            (f := fun k => d (k + 1 + m) * z ^ (k + 1))
-            (by simpa [abs_mul, abs_pow, abs_of_pos hz] using hsz)
-      _ = ∑' k, |d (k + 1 + m)| * z ^ (k + 1) := by
-          congr 1; funext k; rw [abs_mul, abs_pow, abs_of_pos hz]
-      _ ≤ ∑' k, (z / r) * (|d (k + 1 + m)| * r ^ (k + 1)) := by
-          refine hsz.tsum_le_tsum (fun k => ?_) (hs'.mul_left _)
-          have : z ^ (k + 1) ≤ (z / r) * r ^ (k + 1) := by
-            rw [pow_succ, pow_succ]
-            have : z ^ k ≤ r ^ k := pow_le_pow_left₀ hz.le hzr _
-            have e : (z / r) * (r ^ k * r) = r ^ k * z := by field_simp
-            rw [e]; nlinarith
-          nlinarith [abs_nonneg (d (k + 1 + m))]
-      _ = z * (C / r) := by rw [tsum_mul_left, hC]; ring
-  have hK : 0 ≤ C / r := div_nonneg hC0 hr.le
-  have : |d m| ≤ 0 := by
-    apply le_of_forall_pos_le_add
-    intro ε hε
-    set z := min r (ε / (C / r + 1)) with hz
-    have hz0 : 0 < z := lt_min hr (by positivity)
-    have hzr : z ≤ r := min_le_left _ _
-    have hzε : z ≤ ε / (C / r + 1) := min_le_right _ _
-    have := key z hz0 hzr
-    have : z * (C / r) ≤ ε := by
-      calc z * (C / r) ≤ ε / (C / r + 1) * (C / r) := mul_le_mul_of_nonneg_right hzε hK
-        _ ≤ ε := by
-          rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-          nlinarith
-    linarith
-  exact abs_nonpos_iff.mp this
+  set p := FormalMultilinearSeries.ofScalars ℝ d
+  have hrad : (r.toNNReal : ENNReal) ≤ p.radius :=
+    p.le_radius_of_summable_norm (by simpa [p, Real.coe_toNNReal r hr.le] using hs)
+  have hps := p.hasFPowerSeriesOnBall (lt_of_lt_of_le (by simpa using hr) hrad)
+  have hev : ∀ᶠ y in 𝓝[>] (0 : ℝ), p.sum y = 0 := by
+    filter_upwards [Ioo_mem_nhdsGT hr] with y hy
+    have hy' : y ∈ Metric.eball (0 : ℝ) p.radius := by
+      refine lt_of_lt_of_le ?_ hrad
+      rw [edist_dist, Real.dist_eq, sub_zero, abs_of_pos hy.1]
+      exact (ENNReal.ofReal_lt_ofReal_iff hr).2 hy.2
+    have hsum := hps.hasSum hy'
+    rw [zero_add] at hsum
+    refine hsum.unique ?_
+    simpa [p, FormalMultilinearSeries.ofScalars_apply_eq, mul_comm]
+      using h y hy.1 hy.2.le
+  have h0 := hps.hasFPowerSeriesAt.eq_zero_of_eventually
+    (hps.analyticAt.frequently_zero_iff_eventually_zero.mp
+      (hev.frequently.filter_mono (nhdsGT_le_nhdsNE 0)))
+  exact fun k => congrFun ((FormalMultilinearSeries.ofScalars_series_eq_zero ℝ).mp h0) k
 
 /-- `1 + sin` as a power series evaluated at a real point. -/
 lemma hasSum_coeff_one_add_sinS (z : ℝ) :

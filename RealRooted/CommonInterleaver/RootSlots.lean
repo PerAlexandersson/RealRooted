@@ -63,7 +63,7 @@ protected lemma CommonInterleaver.RootSlots.listAlternates_of_index_bounds
 /-- Slot transport from an ascending `StrictInterl` witness to the descending
 Chudnovsky--Seymour interval language. This is the core bridge needed to turn
 pairwise common interleavers into pairwise-intersecting slot intervals. -/
-private lemma mem_rootSlotInterval_of_strictInterl_witness
+private theorem mem_rootSlotInterval_of_strictInterl_witness
     {ss rs : List ℝ}
     (hshape : (ss.length + 1 = rs.length ∧ ListInterlaces ss rs) ∨
       (ss.length = rs.length ∧ ListAlternates ss rs))
@@ -73,63 +73,39 @@ private lemma mem_rootSlotInterval_of_strictInterl_witness
         ⟨j.1, by
           grind⟩ := by
   obtain ⟨hlower, hupper⟩ := desc_bounds_of_interlacing_shape ss rs hshape
-  have hrs : rs ≠ [] := List.length_pos_iff_ne_nil.mp (by have := j.2; lia)
-  by_cases h0 : j.1 = 0
-  · have hmem : rs.reverse.get ⟨0, by simp; lia⟩ ∈
-        rootSlotInterval ss.reverse ⟨0, by simp⟩ := by
-      by_cases hss : ss = []
-      · subst ss
-        simp [rootSlotInterval]
-      · rw [CommonInterleaver.RootSlots.rootSlotInterval_reverse_zero hss,
-          CommonInterleaver.RootSlots.reverse_get_zero_eq_getLast hrs]
-        apply Set.mem_Ici.mpr
-        have hb := hlower 0 (List.length_pos_iff_ne_nil.mpr hss)
-        rw [getD_eq_get_of_lt ss.reverse 0 (by
-            simpa only [List.length_reverse] using List.length_pos_iff_ne_nil.mpr hss),
-          getD_eq_get_of_lt rs.reverse 0 (by
-            simpa only [List.length_reverse] using List.length_pos_iff_ne_nil.mpr hrs),
-          CommonInterleaver.RootSlots.reverse_get_zero_eq_getLast hss,
-          CommonInterleaver.RootSlots.reverse_get_zero_eq_getLast hrs] at hb
-        exact hb
-    simpa only [h0] using hmem
-  · by_cases hlast : j.1 = ss.length
-    · have hslt : ss.length < rs.length := by lia
-      have hmem : rs.reverse.get ⟨ss.length, by
-            simpa only [List.length_reverse] using hslt⟩ ∈
-          rootSlotInterval ss.reverse ⟨ss.length, by simp⟩ := by
-        have hss : ss ≠ [] := List.length_pos_iff_ne_nil.mp (by lia)
-        rw [CommonInterleaver.RootSlots.rootSlotInterval_reverse_last hss]
-        apply Set.mem_Iic.mpr
-        have hj : ss.length - 1 < ss.length := by lia
-        have hjr : ss.length - 1 + 1 < rs.length := by lia
-        have hb := hupper (ss.length - 1) hj hjr
-        rw [getD_eq_get_of_lt rs.reverse (ss.length - 1 + 1)
-            (by simpa only [List.length_reverse] using hjr),
-          getD_eq_get_of_lt ss.reverse (ss.length - 1)
-            (by simpa only [List.length_reverse] using hj)] at hb
-        simp only [show ss.length - 1 + 1 = ss.length by lia] at hb
-        simpa using hb
-      simpa only [hlast] using hmem
-    · rw [show rootSlotInterval ss.reverse
-          ⟨j.1, by grind⟩ =
-          Set.Icc (ss.reverse.get ⟨j.1, by simp; lia⟩)
-            (ss.reverse.get ⟨j.1 - 1, by simp; lia⟩) by
-        simp [rootSlotInterval, h0, hlast]]
-      have hj : j.1 < ss.length := by lia
-      have hj' : j.1 - 1 < ss.length := by lia
-      have hjr : j.1 - 1 + 1 < rs.length := by lia
-      constructor
-      · have hb := hlower j.1 hj
-        rw [getD_eq_get_of_lt ss.reverse j.1 (by simpa using hj),
-          getD_eq_get_of_lt rs.reverse j.1 (by simp)] at hb
-        exact hb
-      · have hb := hupper (j.1 - 1) hj' hjr
-        rw [getD_eq_get_of_lt rs.reverse (j.1 - 1 + 1) (by simpa using hjr),
-          getD_eq_get_of_lt ss.reverse (j.1 - 1) (by simpa using hj')] at hb
-        have hidx :
-            (⟨j.1 - 1 + 1, by simpa using hjr⟩ : Fin rs.reverse.length) =
-              ⟨j.1, by simp⟩ := Fin.ext (by lia)
-        rwa [hidx] at hb
+  obtain ⟨j, hj⟩ := j
+  have hlen : ss.length ≤ rs.length := by rcases hshape with ⟨h, _⟩ | ⟨h, _⟩ <;> lia
+  have hrs : rs ≠ [] := List.length_pos_iff_ne_nil.mp (by lia)
+  have hlo (k : ℕ) (hk : k < ss.length) : ss.reverse.get ⟨k, by simpa using hk⟩ ≤
+      rs.reverse.get ⟨k, by simp; lia⟩ := by
+    have hb := hlower k hk
+    rwa [getD_eq_get_of_lt _ k (by simpa using hk),
+      getD_eq_get_of_lt _ k (by simp; lia)] at hb
+  have hup (k : ℕ) (hk : k < ss.length) (hk' : k + 1 < rs.length) :
+      rs.reverse.get ⟨k + 1, by simpa using hk'⟩ ≤
+        ss.reverse.get ⟨k, by simpa using hk⟩ := by
+    have hb := hupper k hk hk'
+    rwa [getD_eq_get_of_lt _ (k + 1) (by simpa using hk'),
+      getD_eq_get_of_lt _ k (by simpa using hk)] at hb
+  by_cases h0 : j = 0
+  · subst h0
+    by_cases hss : ss = []
+    · subst hss
+      simp [rootSlotInterval]
+    · rw [CommonInterleaver.RootSlots.rootSlotInterval_reverse_zero hss,
+        CommonInterleaver.RootSlots.reverse_get_zero_eq_getLast hrs]
+      simpa only [CommonInterleaver.RootSlots.reverse_get_zero_eq_getLast hss,
+        CommonInterleaver.RootSlots.reverse_get_zero_eq_getLast hrs, Set.mem_Ici] using
+        hlo 0 (List.length_pos_iff_ne_nil.mpr hss)
+  · by_cases hlast : j = ss.length
+    · subst hlast
+      have hss : ss ≠ [] := List.length_pos_iff_ne_nil.mp (by lia)
+      rw [CommonInterleaver.RootSlots.rootSlotInterval_reverse_last hss]
+      simpa [Nat.sub_add_cancel (List.length_pos_iff_ne_nil.mpr hss)] using
+        hup (ss.length - 1) (by lia) (by lia)
+    · simp only [rootSlotInterval, h0, List.length_reverse, hlast, ↓reduceDIte, Set.mem_Icc]
+      exact ⟨hlo j (by lia), by
+        simpa [Nat.sub_add_cancel (Nat.pos_of_ne_zero h0)] using hup (j - 1) (by lia) (by lia)⟩
 
 protected lemma CommonInterleaver.RootSlots.mem_rootSlotInterval_of_strictInterl
     {f g : ℝ[X]} (hfg : StrictInterl f g) (j : Fin g.natDegree) :
