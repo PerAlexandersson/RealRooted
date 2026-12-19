@@ -535,48 +535,30 @@ theorem signedTriangleFamily_terminal_strictInterlSameDegree_jPolynomial
   have hε : 0 ≤ (ε : ℝ) := Nat.cast_nonneg ε
   have hα : -1 < (ε : ℝ) - 1 / 2 := by linarith
   have hupper : -1 < (ε : ℝ) + 1 := by linarith
-  have hstrictInterl := shiftedJacobiMonic_strictInterl_three_halves (m - 1) ε
-  have hno : ∀ r,
-      (shiftedJacobiMonic (m - 1) ((ε : ℝ) - 1 / 2) 1).IsRoot r →
-      ¬(shiftedJacobiMonic (m - 1) ((ε : ℝ) + 1) 1).IsRoot r := by
-    intro r hr hroot
-    apply shiftedJacobiMonic_noCommonRoot_alpha_add (m - 1) hα
-      (by norm_num : (0 : ℝ) < 3 / 2) (by norm_num : (3 / 2 : ℝ) ≤ 2) r hr
-    convert hroot using 1
-    ring_nf
-  have hstrict_monic :
-      StrictInterlSameDegree
-        (shiftedJacobiMonic (m - 1) ((ε : ℝ) - 1 / 2) 1)
-        (shiftedJacobiMonic (m - 1) ((ε : ℝ) + 1) 1) := by
-    apply StrictInterlSameDegree.of_strictInterl_of_no_common hstrictInterl
-    · rw [natDegree_shiftedJacobiMonic (m - 1) hα (by norm_num),
-        natDegree_shiftedJacobiMonic (m - 1) hupper (by norm_num)]
-    · exact hno
   have hstrict_shifted :
       StrictInterlSameDegree
         (shiftedJacobi (m - 1) ((ε : ℝ) - 1 / 2) 1)
         (shiftedJacobi (m - 1) ((ε : ℝ) + 1) 1) := by
-    apply (StrictInterlSameDegree.C_mul_C_mul_iff
+    refine (StrictInterlSameDegree.C_mul_C_mul_iff
       (inv_ne_zero (shiftedJacobi_leadingScale_ne_zero
         (m - 1) (α := (ε : ℝ) - 1 / 2) (β := 1) hα (by norm_num)))
       (inv_ne_zero (shiftedJacobi_leadingScale_ne_zero
-        (m - 1) (α := (ε : ℝ) + 1) (β := 1) hupper (by norm_num)))).mp
-    simpa only [shiftedJacobiMonic] using hstrict_monic
+        (m - 1) (α := (ε : ℝ) + 1) (β := 1) hupper (by norm_num)))).mp ?_
+    simpa only [shiftedJacobiMonic] using
+      StrictInterlSameDegree.of_strictInterl_of_no_common
+        (shiftedJacobiMonic_strictInterl_three_halves (m - 1) ε)
+        (by rw [natDegree_shiftedJacobiMonic (m - 1) hα (by norm_num),
+          natDegree_shiftedJacobiMonic (m - 1) hupper (by norm_num)])
+        fun r hr hroot => shiftedJacobiMonic_noCommonRoot_alpha_add (m - 1) hα
+          (by norm_num : (0 : ℝ) < 3 / 2) (by norm_num : (3 / 2 : ℝ) ≤ 2) r hr
+          (by convert hroot using 1; ring_nf)
   obtain ⟨k, hk, hterminal⟩ :=
     exists_signedTriangleFamily_terminal_eq_C_mul_shiftedJacobi m ε hm
-  let scale : ℝ := Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1)
-  have hscale : 0 < scale := by
-    apply Polynomial.ring_choose_pos
-    linarith
-  have hJ := C_mul_jPolynomial_eq_shiftedJacobi m ε hm
-  have hJ_scaled : jPolynomial m ε =
-      C scale⁻¹ * shiftedJacobi (m - 1) ((ε : ℝ) + 1) 1 := by
-    have := congrArg (C scale⁻¹ * ·) hJ
-    simpa only [scale, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hscale.ne',
-      C_1, one_mul] using this
-  have hscaled := hstrict_shifted.C_mul_C_mul hk.ne'
-    (inv_ne_zero hscale.ne')
-  rwa [← hterminal, ← hJ_scaled] at hscaled
+  have hscale : 0 < Ring.choose (((m - 1 : ℕ) : ℝ) + (ε + 1)) (m - 1) :=
+    Polynomial.ring_choose_pos (by linarith)
+  have hscaled := hstrict_shifted.C_mul_C_mul hk.ne' (inv_ne_zero hscale.ne')
+  rwa [← hterminal, ← C_mul_jPolynomial_eq_shiftedJacobi m ε hm, ← mul_assoc, ← C_mul,
+    inv_mul_cancel₀ hscale.ne', C_1, one_mul] at hscaled
 
 /-- The fractional Jacobi endpoint comparison in the indexed root notation
 of the finite-offset triangle. -/

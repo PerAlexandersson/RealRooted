@@ -150,38 +150,19 @@ theorem IsFiniteMultiplierSequence.strictInterl_diagonalOperator_reverse
   have hforward :
       StrictInterl (diagonalOperator delta f) (diagonalOperator delta g) := by
     apply IsFiniteMultiplierSequence.strictInterl_diagonalOperator
-      hgamma.alternating hfg hfdeg hgdeg
-      hdelta_f hdelta_g
+      hgamma.alternating hfg hfdeg hgdeg hdelta_f hdelta_g
     intro _ hpos
-    have hpred : f.natDegree - 1 + 1 = f.natDegree := by lia
-    have hpow :
-        (-1 : ℝ) ^ (f.natDegree - 1) *
-            (-1 : ℝ) ^ (f.natDegree - 1) = 1 := by
-      rw [← pow_add, show f.natDegree - 1 + (f.natDegree - 1) =
-        2 * (f.natDegree - 1) by lia, pow_mul]
-      norm_num
-    have hpow_succ : (-1 : ℝ) ^ f.natDegree =
-        (-1 : ℝ) ^ (f.natDegree - 1) * -1 := by
-      conv_lhs => rw [← hpred, pow_succ]
-    have halt :
-        delta (f.natDegree - 1) * delta f.natDegree =
-          -(gamma (f.natDegree - 1) * gamma f.natDegree) := by
-      dsimp [delta]
-      rw [hpow_succ]
-      rw [show (-1 : ℝ) ^ (f.natDegree - 1) * gamma (f.natDegree - 1) *
-          ((-1 : ℝ) ^ (f.natDegree - 1) * -1 * gamma f.natDegree) =
-          -((-1 : ℝ) ^ (f.natDegree - 1) *
-              (-1 : ℝ) ^ (f.natDegree - 1)) *
-            (gamma (f.natDegree - 1) * gamma f.natDegree) by ring, hpow]
-      ring
-    rw [halt]
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
+    rw [hm] at hsign ⊢
+    have hu : (-1 : ℝ) ^ m * (-1 : ℝ) ^ m = 1 := by rw [← mul_pow]; simp
+    have e : delta (m.succ - 1) * delta m.succ = -(gamma (m.succ - 1) * gamma m.succ) := by
+      simp only [delta, Nat.succ_sub_one, pow_succ]
+      linear_combination (-(gamma m * gamma (m + 1))) * hu
+    rw [e]
     linarith
-  have hdelta_degree :
-      (diagonalOperator delta f).natDegree =
-        (diagonalOperator delta g).natDegree := by
+  have hreflected := hforward.comp_neg_X_of_natDegree_eq (by
     rw [natDegree_diagonalOperator_eq hfg.1.1 hdelta_f,
-      natDegree_diagonalOperator_eq hfg.2.1.1 hdelta_g, hdegree]
-  have hreflected := hforward.comp_neg_X_of_natDegree_eq hdelta_degree
+      natDegree_diagonalOperator_eq hfg.2.1.1 hdelta_g, hdegree])
   rw [diagonalOperator_alternating, diagonalOperator_alternating] at hreflected
   simpa [Polynomial.comp_assoc] using hreflected
 

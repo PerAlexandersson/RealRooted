@@ -135,50 +135,28 @@ private theorem reverseHermiteTransform_preserves_pf_and_interl :
       Interl f g →
       Interl (reverseHermiteTransform f)
         (reverseHermiteTransform g)) := by
-  classical
-  let P : ℕ → Prop := fun n =>
-    (∀ {p : ℝ[X]}, IsPFPolynomial p → p.natDegree = n →
-      IsPFPolynomial (reverseHermiteTransform p)) ∧
-    (∀ {f g : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial g →
-      Interl f g → g.natDegree = n →
-      Interl (reverseHermiteTransform f)
-        (reverseHermiteTransform g))
-  have hP : ∀ n, P n := by
+  have hP : ∀ n : ℕ,
+      (∀ {p : ℝ[X]}, IsPFPolynomial p → p.natDegree = n →
+        IsPFPolynomial (reverseHermiteTransform p)) ∧
+      (∀ {f g : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial g →
+        Interl f g → g.natDegree = n →
+        Interl (reverseHermiteTransform f) (reverseHermiteTransform g)) := by
     intro n
     induction n using Nat.strong_induction_on with
     | ind n ih =>
-        have hPF_lt :
-            ∀ {p : ℝ[X]}, IsPFPolynomial p → p.natDegree < n →
-              IsPFPolynomial (reverseHermiteTransform p) := by
-          intro p hp hdeg
-          exact (ih p.natDegree hdeg).1 hp rfl
-        have hInterl_lt :
-            ∀ {f g : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial g →
-              Interl f g → g.natDegree < n →
-                Interl (reverseHermiteTransform f)
-                  (reverseHermiteTransform g) := by
-          intro f g hf hg hfg hdeg
-          exact (ih g.natDegree hdeg).2 hf hg hfg rfl
-        have hPF :
-            ∀ {p : ℝ[X]}, IsPFPolynomial p → p.natDegree = n →
-              IsPFPolynomial (reverseHermiteTransform p) := by
-          intro p hp hpdeg
-          exact reverseHermiteTransform_isPF_of_lower_degree
-            hp hpdeg hPF_lt hInterl_lt
-        have hInterl :
-            ∀ {f g : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial g →
-              Interl f g → g.natDegree = n →
-              Interl (reverseHermiteTransform f)
-                (reverseHermiteTransform g) := by
-          intro f g hf hg hfg hgdeg
-          exact reverseHermiteTransform_interl_of_lower_degree
-            hf hg hfg hgdeg hPF hPF_lt hInterl_lt
-        exact ⟨hPF, hInterl⟩
-  constructor
-  · intro p hp
-    exact (hP p.natDegree).1 hp rfl
-  · intro f g hf hg hfg
-    exact (hP g.natDegree).2 hf hg hfg rfl
+      have hPF_lt : ∀ {p : ℝ[X]}, IsPFPolynomial p → p.natDegree < n →
+          IsPFPolynomial (reverseHermiteTransform p) := fun hp hd => (ih _ hd).1 hp rfl
+      have hInterl_lt : ∀ {f g : ℝ[X]}, IsPFPolynomial f → IsPFPolynomial g →
+          Interl f g → g.natDegree < n →
+            Interl (reverseHermiteTransform f) (reverseHermiteTransform g) :=
+        fun hf hg hfg hd => (ih _ hd).2 hf hg hfg rfl
+      have hPF : ∀ {p : ℝ[X]}, IsPFPolynomial p → p.natDegree = n →
+          IsPFPolynomial (reverseHermiteTransform p) := fun hp hd =>
+        reverseHermiteTransform_isPF_of_lower_degree hp hd hPF_lt hInterl_lt
+      exact ⟨hPF, fun hf hg hfg hd => reverseHermiteTransform_interl_of_lower_degree
+        hf hg hfg hd hPF hPF_lt hInterl_lt⟩
+  exact ⟨fun {p} hp => (hP p.natDegree).1 hp rfl,
+    fun {f g} hf hg hfg => (hP g.natDegree).2 hf hg hfg rfl⟩
 
 /-- The reverse-Hermite transform preserves the polynomial PF cone. -/
 theorem IsPFPolynomial.reverseHermiteTransform {p : ℝ[X]}

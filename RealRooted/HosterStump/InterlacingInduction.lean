@@ -289,41 +289,28 @@ private theorem path_col (N : ℕ) (t m b : ℕ → ℝ[X])
       fun p h1 => by simp [Nat.not_le.2 (show i < p by lia), Nat.not_le.2 h1]⟩
   have hchain := interl_chain_of_consecutive_of_endpoint F 0 (N + 2) (fun k _ hk => by
       by_cases h1 : k ≤ i
-      · rw [hFt k h1]
-        exact htne k (by lia)
+      · simpa [hFt k h1] using htne k (by lia)
       by_cases h2 : k ≤ j + 1
-      · rw [hFm k (by lia) h2]
-        exact hmne (k - 1) (by lia)
-      · rw [hFb k (by lia)]
-        exact hbne (k - 2) (by lia) (by lia))
+      · simpa [hFm k (by lia) h2] using hmne (k - 1) (by lia)
+      · simpa [hFb k (by lia)] using hbne (k - 2) (by lia) (by lia))
     (fun k _ hk => by
       by_cases h1 : k + 1 ≤ i
-      · rw [hFt k (by lia), hFt (k + 1) h1]
-        exact ht k (k + 1) (by lia) (by lia)
+      · simpa [hFt k (by lia), hFt (k + 1) h1] using ht k (k + 1) (by lia) (by lia)
       by_cases h2 : k = i
-      · subst h2
-        rw [hFt k le_rfl, hFm (k + 1) (by lia) (by lia), Nat.add_sub_cancel]
-        exact htm k (by lia)
+      · subst h2; simpa [hFt k le_rfl, hFm (k + 1) (by lia) (by lia)] using htm k (by lia)
       by_cases h3 : k + 1 ≤ j + 1
-      · rw [hFm k (by lia) (by lia), hFm (k + 1) (by lia) h3, Nat.add_sub_cancel]
-        exact hm (k - 1) k (by lia) (by lia)
+      · simpa [hFm k (by lia) (by lia), hFm (k + 1) (by lia) h3] using
+          hm (k - 1) k (by lia) (by lia)
       by_cases h4 : k = j + 1
-      · subst h4
-        rw [hFm (j + 1) (by lia) le_rfl, hFb (j + 1 + 1) (by lia), Nat.add_sub_cancel,
-          show j + 1 + 1 - 2 = j by lia]
-        exact hmb j hjN
-      · rw [hFb k (by lia), hFb (k + 1) (by lia)]
-        have := hb (k - 2) (k + 1 - 2) (by lia) (by lia)
-        exact this)
-    (by
-      rw [hFt 0 (by lia), hFb (N + 2) (by lia), Nat.add_sub_cancel]
-      exact hend)
-  constructor
-  · have := hchain i (j + 1) (by lia) (by lia) (by lia)
-    rwa [hFt i le_rfl, hFm (j + 1) (by lia) le_rfl, Nat.add_sub_cancel] at this
-  · have := hchain (i + 1) (j + 2) (by lia) (by lia) (by lia)
-    rwa [hFm (i + 1) (by lia) (by lia), hFb (j + 2) (by lia), Nat.add_sub_cancel,
-      Nat.add_sub_cancel] at this
+      · subst h4; simpa [hFm (j + 1) (by lia) le_rfl, hFb (j + 1 + 1) (by lia)] using hmb j hjN
+      · simpa [hFb k (by lia), hFb (k + 1) (by lia)] using
+          hb (k - 2) (k + 1 - 2) (by lia) (by lia))
+    (by simpa [hFt 0 (by lia), hFb (N + 2) (by lia)] using hend)
+  refine ⟨?_, ?_⟩
+  · simpa [hFt i le_rfl, hFm (j + 1) (by lia) le_rfl] using
+      hchain i (j + 1) (by lia) (by lia) (by lia)
+  · simpa [hFm (i + 1) (by lia) (by lia), hFb (j + 2) (by lia)] using
+      hchain (i + 1) (j + 2) (by lia) (by lia) (by lia)
 
 /-- The path `t₀, …, tₙ, b₁, …, b_{n+1}` of the proof of Lemma 3.8: if consecutive entries
 (in particular `tₙ ≼ b₁`) and the two ends interlace, then `tᵢ ≼ bⱼ` for `i ≤ n`,

@@ -384,42 +384,28 @@ theorem strictInterl_cayleyTransform_succ_of_roots_mem_Icc
       (Polynomial.cayleyTransform (n + 1) q) := by
   have hX : (X + 1 : ℝ[X]) = X - C (-1) := by simp
   rcases h with ⟨hp_rr, hq_rr, ss, rs, hss, hrs, hss_eq, hrs_eq, hshape⟩
-  have hp0 : p ≠ 0 := hp_rr.1
-  have hprod_ne : (X + 1) * p ≠ 0 := by
-    rw [hX]
-    exact mul_ne_zero (X_sub_C_ne_zero _) hp0
+  have hprod_ne : (X + 1) * p ≠ 0 := hX ▸ mul_ne_zero (X_sub_C_ne_zero _) hp_rr.1
   have hroots : ((X + 1) * p).roots = (-1 : ℝ) ::ₘ p.roots := by
     rw [hX, roots_mul (hX ▸ hprod_ne), roots_X_sub_C, Multiset.singleton_add]
-  have hdeg' : ((X + 1) * p).natDegree = n + 1 := by
-    rw [hX, natDegree_mul (X_sub_C_ne_zero _) hp0, natDegree_X_sub_C, hpdeg, add_comm]
-  have hsplit : ((X + 1) * p).Splits := by
-    rw [hX]
-    exact (Splits.X_sub_C _).mul hp_rr.2
-  have hss_len : ss.length = n := by
-    rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hp_rr.2, hpdeg]
-  have hrs_len : rs.length = n + 1 := by
-    rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hq_rr.2, hqdeg]
-  have hint : ListInterlaces ss rs := by
-    rcases hshape with hdiff | hsame
-    · exact hdiff.2
-    · lia
+  have hss_len : ss.length = n :=
+    (hp_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq).trans hpdeg
+  have hrs_len : rs.length = n + 1 :=
+    (hq_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq).trans hqdeg
+  have hint := (hshape.resolve_right fun h => by have := h.1; lia).2
   have hss_box : ∀ r ∈ ss, (-1 : ℝ) ≤ r ∧ r ≤ 0 := fun r hr ↦
     hp_roots r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)
-  have hrs_box : ∀ r ∈ rs, (-1 : ℝ) ≤ r ∧ r ≤ 0 := fun r hr ↦
-    hq_roots r (by simpa [hrs_eq] using Multiset.mem_coe.mpr hr)
   have hpq : StrictInterl ((X + 1) * p) q := by
     obtain ⟨r, rs', rfl⟩ : ∃ r rs', rs = r :: rs' :=
       List.exists_cons_of_length_pos (by lia)
-    refine ⟨⟨hprod_ne, hsplit⟩, hq_rr, -1 :: ss, r :: rs', ?_, hrs, ?_, hrs_eq,
-      Or.inr ⟨by simp [hss_len, hrs_len], (hrs_box r (by simp)).1, hint⟩⟩
+    refine ⟨⟨hprod_ne, hX ▸ (Splits.X_sub_C _).mul hp_rr.2⟩, hq_rr, -1 :: ss, r :: rs', ?_,
+      hrs, ?_, hrs_eq, Or.inr ⟨by simp [hss_len, hrs_len], (hq_roots r (by simp [← hrs_eq])).1,
+        hint⟩⟩
     · exact List.pairwise_cons.mpr ⟨fun s hs ↦ (hss_box s hs).1, hss⟩
     · rw [hroots, ← hss_eq, Multiset.cons_coe]
-  have hmain := strictInterl_cayleyTransform_of_roots_mem_Icc hdeg' hqdeg hpq (by
-    intro r hr
-    rw [hroots, Multiset.mem_cons] at hr
-    rcases hr with rfl | hr
-    · norm_num
-    · exact hp_roots r hr) hq_roots
+  have hmain := strictInterl_cayleyTransform_of_roots_mem_Icc
+    (by rw [hX, natDegree_mul (X_sub_C_ne_zero _) hp_rr.1, natDegree_X_sub_C, hpdeg, add_comm])
+    hqdeg hpq (fun r hr => (Multiset.mem_cons.mp (hroots ▸ hr)).elim
+      (fun h => by norm_num [h]) (hp_roots r)) hq_roots
   rwa [show Polynomial.cayleyTransform (n + 1) ((X + 1) * p) =
       Polynomial.cayleyTransform n p by
     rw [add_mul, one_mul, cayleyTransform_add, cayleyTransform_succ_X_mul hpdeg.le,

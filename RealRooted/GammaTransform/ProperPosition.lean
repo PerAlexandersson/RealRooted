@@ -332,46 +332,24 @@ theorem strictInterl_gammaTransform_succ_iff
     (hδ0 : δ.coeff 0 ≠ 0) :
     StrictInterl (gammaTransform d γ) (gammaTransform (d + 1) δ) ↔
       StrictInterl γ δ := by
-  have hγ : γ ≠ 0 := by
-    intro hzero
-    apply hγ0
-    simp [hzero]
-  have hδ : δ ≠ 0 := by
-    intro hzero
-    apply hδ0
-    simp [hzero]
+  have hγ : γ ≠ 0 := fun h => hγ0 (by simp [h])
+  have hδ : δ ≠ 0 := fun h => hδ0 (by simp [h])
   have hγneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hγnn hγ0
   have hδneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hδnn hδ0
-  have hTγnn : HasNonnegCoeffs (gammaTransform d γ) :=
-    hasNonnegCoeffs_gammaTransform hγnn
-  have hTδnn : HasNonnegCoeffs (gammaTransform (d + 1) δ) :=
-    hasNonnegCoeffs_gammaTransform hδnn
-  have hTγ0 : (gammaTransform d γ).coeff 0 ≠ 0 := by simpa [coeff_zero_gammaTransform] using hγ0
-  have hTδ0 : (gammaTransform (d + 1) δ).coeff 0 ≠ 0 := by
-    simpa [coeff_zero_gammaTransform] using hδ0
-  have hTγneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hTγnn hTγ0
-  have hTδneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hTδnn hTδ0
-  constructor
-  · intro hTstrictInterl
-    obtain ⟨hγrr, hδrr, hpreferred⟩ :=
-      preferredRoots_shape_of_strictInterl_gammaTransform hγdeg hδdeg hγ hδ
-        hγneg hδneg hTγneg hTδneg hTstrictInterl
-    exact strictInterl_of_preferredRoots_shape hγdeg hδdeg hγrr hδrr
-      hγneg hδneg hpreferred
-  · intro hstrictInterl
-    have hpreferred :=
-      preferredRoots_shape_of_strictInterl hγdeg hδdeg hγ hδ hγneg hδneg hstrictInterl
-    have hsslen :=
-      length_preferredRoots hγdeg hγ hstrictInterl.1.2 hγneg
-    have hrslen :=
-      length_preferredRoots hδdeg hδ hstrictInterl.2.1.2 hδneg
-    have hTγrr :=
-      isRealRooted_gammaTransform_of_isRealRooted_of_hasNonnegCoeffs
-        hγdeg hγ hstrictInterl.1.2 hγnn
-    have hTδrr :=
-      isRealRooted_gammaTransform_of_isRealRooted_of_hasNonnegCoeffs
-        hδdeg hδ hstrictInterl.2.1.2 hδnn
-    exact strictInterl_gammaTransform_of_preferredRoots_shape hγdeg hδdeg hγ hδ
-      hTγrr hTδrr hTγneg hTδneg hsslen hrslen hpreferred
+  have hTγneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+    (hasNonnegCoeffs_gammaTransform (d := d) hγnn) (by simpa [coeff_zero_gammaTransform] using hγ0)
+  have hTδneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+    (hasNonnegCoeffs_gammaTransform (d := d + 1) hδnn)
+    (by simpa [coeff_zero_gammaTransform] using hδ0)
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · obtain ⟨hγrr, hδrr, hp⟩ := preferredRoots_shape_of_strictInterl_gammaTransform hγdeg hδdeg
+      hγ hδ hγneg hδneg hTγneg hTδneg h
+    exact strictInterl_of_preferredRoots_shape hγdeg hδdeg hγrr hδrr hγneg hδneg hp
+  · exact strictInterl_gammaTransform_of_preferredRoots_shape hγdeg hδdeg hγ hδ
+      (isRealRooted_gammaTransform_of_isRealRooted_of_hasNonnegCoeffs hγdeg hγ h.1.2 hγnn)
+      (isRealRooted_gammaTransform_of_isRealRooted_of_hasNonnegCoeffs hδdeg hδ h.2.1.2 hδnn)
+      hTγneg hTδneg (length_preferredRoots hγdeg hγ h.1.2 hγneg)
+      (length_preferredRoots hδdeg hδ h.2.1.2 hδneg)
+      (preferredRoots_shape_of_strictInterl hγdeg hδdeg hγ hδ hγneg hδneg h)
 
 end RealRooted
