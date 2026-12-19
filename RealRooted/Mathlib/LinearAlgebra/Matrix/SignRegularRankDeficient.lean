@@ -226,31 +226,19 @@ theorem Matrix.IsSignConsistentOrder.not_strictlyAlternates_mulVec_of_cofactor_n
     (c : Fin (k + 1) → ℝ)
     (hAlt : Fin.StrictlyAlternates (fun i => A.mulVec c (rows i))) :
     False := by
-  let B : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ := A.submatrix rows id
-  let z : Fin (k + 1) → ℝ := fun j =>
-    (-1 : ℝ) ^ (i0 + j : ℕ) *
-      (B.submatrix i0.succAbove j.succAbove).det
+  obtain ⟨z, hkernel, hzj0, hdelete⟩ : ∃ z : Fin (k + 1) → ℝ,
+      (A.submatrix rows id).mulVec z = 0 ∧ z j0 ≠ 0 ∧ (A.submatrix id j0.succAbove).rank = k := by
+    obtain ⟨-, h1, h2, h3⟩ :=
+      A.signedRowCofactor_spec_of_minor_ne_zero rows i0 j0 hrank_lt hminor
+    exact ⟨_, h1, h2, h3⟩
   let A' : Matrix (Fin n) (Fin k) ℝ := A.submatrix id j0.succAbove
-  obtain ⟨_, hkernel, hzj0, hdelete⟩ :
-      A.rank = k ∧ B.mulVec z = 0 ∧ z j0 ≠ 0 ∧ A'.rank = k := by
-    simpa only [B, z, A'] using
-      A.signedRowCofactor_spec_of_minor_ne_zero
-        rows i0 j0 hrank_lt hminor
-  let t0 : ℝ := -c j0 / z j0
-  let d : Fin (k + 1) → ℝ := c + t0 • z
-  let d' : Fin k → ℝ := Fin.removeNth j0 d
-  have hreassemble : A.mulVec d = A'.mulVec d' := by
-    simpa only [A', d', d, t0] using
-      A.mulVec_add_neg_div_smul_eq_deleteColumn_mulVec c z j0 hzj0
-  have hAltDeleted :
-      Fin.StrictlyAlternates (fun i => A'.mulVec d' (rows i)) := by
-    rw [← hreassemble]
-    simpa only [d, t0] using hAlt.matrix_mulVec_add_smul hkernel t0
+  let d' : Fin k → ℝ := Fin.removeNth j0 (c + (-c j0 / z j0) • z)
+  have hAltDeleted := hAlt.matrix_mulVec_add_smul hkernel (-c j0 / z j0)
+  rw [A.mulVec_add_neg_div_smul_eq_deleteColumn_mulVec c z j0 hzj0] at hAltDeleted
   have hkn : k ≤ n := (Nat.le_succ k).trans (by
     simpa using Fintype.card_le_of_injective rows hrows.injective)
   have hA'inj : Function.Injective A'.mulVec := by
-    rw [Matrix.mulVec_injective_iff,
-      linearIndependent_iff_card_eq_finrank_span]
+    rw [Matrix.mulVec_injective_iff, linearIndependent_iff_card_eq_finrank_span]
     simpa only [Fintype.card_fin, Set.finrank] using
       hdelete.symm.trans (Matrix.rank_eq_finrank_span_cols A')
   have hlower : k ≤ Fin.signVariations (A'.mulVec d') :=

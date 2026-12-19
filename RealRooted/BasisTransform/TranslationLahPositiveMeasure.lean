@@ -719,46 +719,25 @@ theorem HasTranslationLahEGF.translation_cons
     HasTranslationLahEGF
       (fun n => basisTransform (raySemigroupBasis a 0 1) (P n))
       β ((β, a) :: atoms) := by
-  have hcomp := polynomialRowEGF_basisTransform_of_comp
-    (raySemigroupBasis a 0 1) P
-    (translationLahPrefactorSeries atoms)
-    (translationLahPrefactorSeries [(0, a)])
-    (translationLahSubstitutionSeries β)
-    (translationLahSubstitutionSeries 0)
+  have hcomp := polynomialRowEGF_basisTransform_of_comp (raySemigroupBasis a 0 1) P
+    (translationLahPrefactorSeries atoms) (translationLahPrefactorSeries [(0, a)])
+    (translationLahSubstitutionSeries β) (translationLahSubstitutionSeries 0)
     (constantCoeff_translationLahSubstitutionSeries β)
-    (constantCoeff_translationLahSubstitutionSeries 0)
-    h (hasTranslationLahEGF_translation a)
-  have hD :
-      (translationLahPrefactorSeries [(0, a)]).subst
-          (translationLahSubstitutionSeries β) =
-        (PowerSeries.exp ℝ).subst
-          (PowerSeries.C a * translationLahSubstitutionSeries β) := by
-    rw [translationLahPrefactorSeries_cons,
-      translationLahPrefactorSeries_nil,
-      translationLahSubstitutionSeries_zero, one_mul]
-    have hβsubst : PowerSeries.HasSubst
-        (translationLahSubstitutionSeries β) :=
-      PowerSeries.HasSubst.of_constantCoeff_zero'
-        (constantCoeff_translationLahSubstitutionSeries β)
-    have hlinear : PowerSeries.HasSubst
-        (PowerSeries.C a * PowerSeries.X) := by
-      apply PowerSeries.HasSubst.of_constantCoeff_zero'
-      simp
-    rw [PowerSeries.subst_comp_subst_apply hlinear hβsubst,
-      PowerSeries.subst_mul hβsubst, PowerSeries.subst_C,
-      PowerSeries.subst_X hβsubst]
+    (constantCoeff_translationLahSubstitutionSeries 0) h (hasTranslationLahEGF_translation a)
+  have hβ : PowerSeries.HasSubst (translationLahSubstitutionSeries β) :=
+    PowerSeries.HasSubst.of_constantCoeff_zero' (constantCoeff_translationLahSubstitutionSeries β)
+  have hlinear : PowerSeries.HasSubst (PowerSeries.C a * PowerSeries.X) :=
+    PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)
+  have hD : (translationLahPrefactorSeries [(0, a)]).subst (translationLahSubstitutionSeries β) =
+      (PowerSeries.exp ℝ).subst (PowerSeries.C a * translationLahSubstitutionSeries β) := by
+    rw [translationLahPrefactorSeries_cons, translationLahPrefactorSeries_nil,
+      translationLahSubstitutionSeries_zero, one_mul,
+      PowerSeries.subst_comp_subst_apply hlinear hβ, PowerSeries.subst_mul hβ,
+      PowerSeries.subst_C, PowerSeries.subst_X hβ]
     rfl
   unfold HasTranslationLahEGF
   rw [translationLahPrefactorSeries_cons, ← hD]
-  have hzeroSub :
-      (translationLahSubstitutionSeries 0).subst
-          (translationLahSubstitutionSeries β) =
-        translationLahSubstitutionSeries β := by
-    rw [translationLahSubstitutionSeries_zero,
-      PowerSeries.subst_X]
-    exact PowerSeries.HasSubst.of_constantCoeff_zero'
-      (constantCoeff_translationLahSubstitutionSeries β)
-  rwa [hzeroSub] at hcomp
+  rwa [translationLahSubstitutionSeries_zero, PowerSeries.subst_X hβ] at hcomp
 
 /-- Prepending a Lah generator composes the substitution series and adds its
 parameter to the current Lah time. -/

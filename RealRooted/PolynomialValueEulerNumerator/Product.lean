@@ -41,35 +41,19 @@ theorem bfjOutput_homogenize_polynomialValueEulerNumerator_eq
       MvPolynomial.bfjAuxiliary, MvPolynomial.harmonicClear]
   have hdeg : (f * g).natDegree = f.natDegree + g.natDegree :=
     Polynomial.natDegree_mul hf hg
-  apply Polynomial.eq_of_sum_coeff_mul_shifted_choose_eq
-      (d := (f * g).natDegree)
-  · rw [hdeg]
-    exact MvPolynomial.natDegree_bfjOutput_le
-      (Polynomial.isHomogeneous_homogenize _)
-      (Polynomial.isHomogeneous_homogenize _)
-  · exact natDegree_polynomialValueEulerNumerator_le (f * g)
-  · intro t _
-    rw [hdeg]
-    calc
-      _ = (∑ k ∈ Finset.range (f.natDegree + 1),
-            (polynomialValueEulerNumerator f).coeff k *
-              (Nat.choose (t + f.natDegree - k) f.natDegree : ℝ)) *
-          ∑ l ∈ Finset.range (g.natDegree + 1),
-            (polynomialValueEulerNumerator g).coeff l *
-              (Nat.choose (t + g.natDegree - l) g.natDegree : ℝ) := by
-        simpa only [Nat.add_assoc] using
-          (MvPolynomial.sum_coeff_mul_shifted_choose_bfjOutput_homogenize
-            (p := polynomialValueEulerNumerator f)
-            (q := polynomialValueEulerNumerator g)
-            (a := f.natDegree) (b := g.natDegree)
-            (natDegree_polynomialValueEulerNumerator_le f)
-            (natDegree_polynomialValueEulerNumerator_le g) t)
-      _ = f.eval (t : ℝ) * g.eval (t : ℝ) := by
-        rw [eval_nat_eq_sum_eulerNumerator_coeff_mul_choose,
-          eval_nat_eq_sum_eulerNumerator_coeff_mul_choose]
-      _ = (f * g).eval (t : ℝ) := (Polynomial.eval_mul ..).symm
-      _ = _ := by
-        rw [eval_nat_eq_sum_eulerNumerator_coeff_mul_choose, hdeg]
+  refine Polynomial.eq_of_sum_coeff_mul_shifted_choose_eq (d := (f * g).natDegree)
+    (hdeg ▸ MvPolynomial.natDegree_bfjOutput_le (Polynomial.isHomogeneous_homogenize _)
+      (Polynomial.isHomogeneous_homogenize _))
+    (natDegree_polynomialValueEulerNumerator_le (f * g)) fun t _ => ?_
+  have h := MvPolynomial.sum_coeff_mul_shifted_choose_bfjOutput_homogenize
+    (p := polynomialValueEulerNumerator f) (q := polynomialValueEulerNumerator g)
+    (a := f.natDegree) (b := g.natDegree)
+    (natDegree_polynomialValueEulerNumerator_le f)
+    (natDegree_polynomialValueEulerNumerator_le g) t
+  rw [← eval_nat_eq_sum_eulerNumerator_coeff_mul_choose f t,
+    ← eval_nat_eq_sum_eulerNumerator_coeff_mul_choose g t] at h
+  rw [← eval_nat_eq_sum_eulerNumerator_coeff_mul_choose (f * g) t, eval_mul, hdeg]
+  simpa only [Nat.add_assoc] using h
 
 end
 

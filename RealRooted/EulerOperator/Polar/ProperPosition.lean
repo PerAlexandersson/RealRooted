@@ -28,46 +28,22 @@ theorem Interl.polarTheta {N : ℕ} {p q : ℝ[X]}
     (hpd : p.natDegree ≤ N) (hqd : q.natDegree ≤ N) (hpq : Interl p q) :
     Interl (polarTheta N p) (polarTheta N q) := by
   rcases hpq with hpzero | hqzero | hpq
-  · left
-    rw [hpzero]
-    simp [RealRooted.polarTheta, RealRooted.theta]
-  · right
-    left
-    rw [hqzero]
-    simp [RealRooted.polarTheta, RealRooted.theta]
-  · have hstep₁ : StrictInterl (reciprocalShift N q) (reciprocalShift N p) :=
-      reciprocalShift_reverses_strictInterl hp hq hpd hqd hpq
-    have hsp : IsPFPolynomial (reciprocalShift N p) :=
-      IsPFPolynomial.reciprocalShift hp hpd
-    have hsq : IsPFPolynomial (reciprocalShift N q) :=
-      IsPFPolynomial.reciprocalShift hq hqd
-    have hspd : (reciprocalShift N p).natDegree ≤ N := by
+  · exact Or.inl (by simp [hpzero, RealRooted.polarTheta, RealRooted.theta])
+  · exact Or.inr (Or.inl (by simp [hqzero, RealRooted.polarTheta, RealRooted.theta]))
+  · have hsd {r : ℝ[X]} (hr : r.natDegree ≤ N) : (reciprocalShift N r).natDegree ≤ N := by
       unfold reciprocalShift
-      exact (Polynomial.natDegree_reflect_le).trans (max_le le_rfl hpd)
-    have hsqd : (reciprocalShift N q).natDegree ≤ N := by
-      unfold reciprocalShift
-      exact (Polynomial.natDegree_reflect_le).trans (max_le le_rfl hqd)
-    have hstep₂ : Interl (reciprocalShift N q).derivative (reciprocalShift N p).derivative :=
-      Interl.derivative hstep₁.toInterl
-    have hdq : IsPFPolynomial (reciprocalShift N q).derivative := hsq.derivative
-    have hdp : IsPFPolynomial (reciprocalShift N p).derivative := hsp.derivative
-    have hdqd : (reciprocalShift N q).derivative.natDegree ≤ N - 1 :=
-      (Polynomial.natDegree_derivative_le _).trans (Nat.sub_le_sub_right hsqd 1)
-    have hdpd : (reciprocalShift N p).derivative.natDegree ≤ N - 1 :=
-      (Polynomial.natDegree_derivative_le _).trans (Nat.sub_le_sub_right hspd 1)
-    rcases hstep₂ with hzero | hzero | hStrictInterl
-    · right
-      left
-      rw [polarTheta_eq_reciprocalShift_derivative_reciprocalShift N q hqd, hzero]
-      simp [reciprocalShift]
-    · left
-      rw [polarTheta_eq_reciprocalShift_derivative_reciprocalShift N p hpd, hzero]
-      simp [reciprocalShift]
-    · have hstep₃ : StrictInterl (reciprocalShift (N - 1) ((reciprocalShift N p).derivative))
-          (reciprocalShift (N - 1) ((reciprocalShift N q).derivative)) :=
-        reciprocalShift_reverses_strictInterl hdq hdp hdqd hdpd hStrictInterl
-      rw [polarTheta_eq_reciprocalShift_derivative_reciprocalShift N p hpd,
-        polarTheta_eq_reciprocalShift_derivative_reciprocalShift N q hqd]
-      exact hstep₃.toInterl
+      exact (Polynomial.natDegree_reflect_le).trans (max_le le_rfl hr)
+    have hdd {r : ℝ[X]} (hr : r.natDegree ≤ N) :
+        (reciprocalShift N r).derivative.natDegree ≤ N - 1 :=
+      (Polynomial.natDegree_derivative_le _).trans (Nat.sub_le_sub_right (hsd hr) 1)
+    rw [polarTheta_eq_reciprocalShift_derivative_reciprocalShift N p hpd,
+      polarTheta_eq_reciprocalShift_derivative_reciprocalShift N q hqd]
+    rcases Interl.derivative
+        (reciprocalShift_reverses_strictInterl hp hq hpd hqd hpq).toInterl with hz | hz | hS
+    · exact Or.inr (Or.inl (by rw [hz]; simp [reciprocalShift]))
+    · exact Or.inl (by rw [hz]; simp [reciprocalShift])
+    · exact (reciprocalShift_reverses_strictInterl
+        (IsPFPolynomial.reciprocalShift hq hqd).derivative
+        (IsPFPolynomial.reciprocalShift hp hpd).derivative (hdd hqd) (hdd hpd) hS).toInterl
 
 end RealRooted

@@ -188,45 +188,24 @@ theorem EndpointRecurrence.exists_natDegree_lt_and_mul_generatingSeries_eq_of_pu
       -∑ j ∈ range q, Q.coeff (j + 1) * P (n₀ + n + q - (j + 1))) :
     ∃ M : R[X], M.natDegree < n₀ + q ∧
       (Q : PowerSeries R) * PowerSeries.mk P = (M : PowerSeries R) := by
-  let F := (Q : PowerSeries R) * PowerSeries.mk P
-  let M := PowerSeries.trunc (n₀ + q) F
-  have hcut : 0 < n₀ + q := by lia
-  have hdegree : M.natDegree < n₀ + q := by
-    obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hcut
-    rw [hr]
-    simpa [M, hr, Nat.add_comm] using PowerSeries.natDegree_trunc_lt F r
-  refine ⟨M, hdegree, ?_⟩
-  change F = (M : PowerSeries R)
+  set F : PowerSeries R := (Q : PowerSeries R) * PowerSeries.mk P with hF
+  have hdeg := PowerSeries.natDegree_trunc_lt F (n₀ + q - 1)
+  rw [Nat.sub_add_cancel (show 1 ≤ n₀ + q by lia)] at hdeg
+  refine ⟨PowerSeries.trunc (n₀ + q) F, hdeg, ?_⟩
   ext i
   by_cases hi : i < n₀ + q
   · exact (PowerSeries.coeff_coe_trunc_of_lt (f := F) hi).symm
-  · obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_gt hi)
-    have hcoeff : PowerSeries.coeff (n₀ + q + n) F = 0 := by
-      change PowerSeries.coeff (n₀ + q + n)
-        ((Q : PowerSeries R) * PowerSeries.mk P) = 0
-      rw [PowerSeries.coeff_mul,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  · obtain ⟨n, rfl⟩ : ∃ n, i = n₀ + n + q := ⟨i - (n₀ + q), by lia⟩
+    have h0 : PowerSeries.coeff (n₀ + n + q) F = 0 := by
+      rw [hF, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
       simp only [Polynomial.coeff_coe, PowerSeries.coeff_mk]
-      have hsubset :
-          (∑ j ∈ range (q + 1), Q.coeff j * P (n₀ + q + n - j)) =
-            ∑ j ∈ range (n₀ + q + n + 1),
-              Q.coeff j * P (n₀ + q + n - j) := by
-        apply Finset.sum_subset (Finset.range_subset_range.mpr (by lia))
-        intro j hjbig hjsmall
-        have hj : q < j := by
-          rw [Finset.mem_range] at hjbig
-          rw [Finset.mem_range, not_lt] at hjsmall
-          lia
-        rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hQdeg.trans_lt hj), zero_mul]
-      rw [← hsubset, Finset.sum_range_succ', hQ0, one_mul]
-      have hindex : n₀ + q + n = n₀ + n + q := by lia
-      rw [hindex]
-      simp only [Nat.sub_zero]
-      rw [hrec n]
+      rw [← Finset.sum_range_add_sum_Ico _ (show q + 1 ≤ n₀ + n + q + 1 by lia),
+        Finset.sum_eq_zero (s := Finset.Ico (q + 1) (n₀ + n + q + 1)) fun j hj => by
+          rw [coeff_eq_zero_of_natDegree_lt (hQdeg.trans_lt (Finset.mem_Ico.mp hj).1), zero_mul],
+        add_zero, Finset.sum_range_succ', hQ0, one_mul, Nat.sub_zero, hrec n]
       simp
-    rw [hcoeff]
-    simp [M, PowerSeries.coeff_trunc,
-      Nat.not_lt.mpr (Nat.le_add_right (n₀ + q) n)]
+    rw [h0]
+    simp [PowerSeries.coeff_trunc, show ¬ n₀ + n + q < n₀ + q by lia]
 
 private theorem denominator_dvd_of_coprime_mul_generatingSeries_eq
     {K : Type*} [Field K] (P : ℕ → K) (D N Q M : K[X])
