@@ -234,56 +234,31 @@ private theorem row_pole_error_of_radical {R Ri : S}
   have ha : (1 : ℝ) ≤ a := by norm_num [a]
   have ha0 : 0 ≤ a := zero_le_one.trans ha
   have hna : 0 ≤ a ^ n := by positivity
-  have hβa : β ^ n ≤ a ^ n :=
-    pow_le_pow_left₀ (by norm_num) (by norm_num [a]) _
+  have hβa : β ^ n ≤ a ^ n := pow_le_pow_left₀ (by norm_num) (by norm_num [a]) _
   constructor
   · rw [← coeff_fTau, fTau_eq hR0 hR]
-    calc
-      _ ≤ 15 * β ^ n := hFa
-      _ ≤ 15 * (3 / 2 : ℝ) ^ n := mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (by norm_num) (by norm_num) _) (by norm_num)
-      _ ≤ _ := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+    have h32 : (5 / 4 : ℝ) ^ n ≤ (3 / 2) ^ n := pow_le_pow_left₀ (by norm_num) (by norm_num) n
+    exact hFa.trans (by linarith only [h32, (by positivity : (0 : ℝ) ≤ (3 / 2) ^ n)])
   · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : n ≠ 0)
     have hSimple : |((1 / 2 : ℝ) * cf n (x * geo a))| ≤ a ^ n := by
       rw [hk, PowerSeries.coeff_succ_X_mul, coeff_geo, abs_of_nonneg (by positivity), pow_succ]
-      calc
-        _ ≤ a * a ^ k := mul_le_mul_of_nonneg_right (by norm_num [a]) (by positivity)
-        _ = _ := mul_comm _ _
+      nlinarith [mul_nonneg (pow_nonneg ha0 k) (sub_nonneg.2 ha), pow_nonneg ha0 k]
     have hDouble : |cf n (x * (H R * (geo a)^2))| ≤ 12 * (n : ℝ) * a ^ n := by
-      rw [hk, PowerSeries.coeff_succ_X_mul, pow_succ]
-      have hh := abs_geo_square_coeff hH (g := a) (by norm_num [a]) (by norm_num [a]) k
-      apply hh.trans
+      rw [hk, PowerSeries.coeff_succ_X_mul]
+      refine (abs_geo_square_coeff hH (g := a) (by norm_num [a]) (by norm_num [a]) k).trans ?_
       push_cast
-      calc
-        _ = ((k : ℝ) + 1) * a ^ k * 20 := by ring
-        _ ≤ ((k : ℝ) + 1) * a ^ k * (12 * a) :=
-          mul_le_mul_of_nonneg_left (by norm_num [a]) (by positivity)
-        _ = _ := by simp only [Nat.succ_eq_add_one, pow_succ]; ring
+      rw [pow_succ]
+      nlinarith [mul_le_mul_of_nonneg_left (show (20 : ℝ) ≤ 12 * a by norm_num [a])
+        (by positivity : 0 ≤ ((k : ℝ) + 1) * a ^ k)]
     rw [← coeff_dtFTau, dtFTau_eq hR0 hR hRi]
     simp only [map_add, map_sub, mul_assoc, ← map_ofNat c 4, ← map_ofNat c 3,
       PowerSeries.coeff_C_mul]
     change |((1 / 2 : ℝ) * cf n (x * geo a)) + 4 * cf n (B Ri * geo b) -
       3 * cf n (B Ri * geo a) - cf n (x * (H R * (geo a)^2)) -
       (16 * Real.sqrt 3 / 27) * b ^ n| ≤ _
-    have hsum :
-        ((1 / 2 : ℝ) * cf n (x * geo a)) + 4 * cf n (B Ri * geo b) -
-          3 * cf n (B Ri * geo a) - cf n (x * (H R * (geo a)^2)) -
-          (16 * Real.sqrt 3 / 27) * b ^ n =
-        ((((1 / 2 : ℝ) * cf n (x * geo a)) +
-          4 * (cf n (B Ri * geo b) - (4 * Real.sqrt 3 / 27) * b ^ n)) -
-            3 * cf n (B Ri * geo a)) - cf n (x * (H R * (geo a)^2)) := by ring
-    rw [hsum]
-    have hb1 := mul_le_mul_of_nonneg_left hDb (show (0 : ℝ) ≤ 4 by norm_num)
-    have hb2 := mul_le_mul_of_nonneg_left hDa (show (0 : ℝ) ≤ 3 by norm_num)
-    have h4 (p q r s : ℝ) : |p + q - r - s| ≤ |p| + |q| + |r| + |s| :=
-      (abs_sub _ _).trans
-        (add_le_add ((abs_sub _ _).trans (add_le_add (abs_add_le _ _) le_rfl)) le_rfl)
-    apply (h4 _ _ _ _).trans
-    rw [abs_mul (4 : ℝ), abs_mul (3 : ℝ), abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4),
-      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3)]
     have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith only [hSimple, hb1, hb2, hDouble, hβa, hna,
-      mul_nonneg (sub_nonneg.mpr hnR) hna]
+    rw [abs_le] at hSimple hDb hDa hDouble ⊢
+    constructor <;> nlinarith [mul_nonneg (sub_nonneg.mpr hnR) hna]
 
 /-- At the coalescence parameter the actual row and its derivative obey
 the two quantitative pole estimates. -/

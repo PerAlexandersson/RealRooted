@@ -65,12 +65,10 @@ theorem exists_distinct_dominant_at_opposite_level_of_even_gap
             B.map Complex.ofRealHom).roots, ‖v‖ ≤ ‖z‖ := by
   have hden : 0 < r ^ B.natDegree - coefficientMagnitudeBound B.eraseLead r := by
     linarith [coefficientMagnitudeBound_nonneg B.eraseLead hr.le]
-  have hTpos : 0 < T := lt_of_le_of_lt
-    (div_nonneg (coefficientMagnitudeBound_nonneg A hr.le) hden.le) hT
+  have hTpos : 0 < T := (div_nonneg (coefficientMagnitudeBound_nonneg A hr.le) hden.le).trans_lt hT
   let y : ℝ := if 0 < A.leadingCoeff then -T else T
-  have hy : |y| = T := by
-    dsimp only [y]
-    split_ifs <;> simp only [abs_neg, abs_of_pos hTpos]
+  have hycomplex : ‖(y : ℂ)‖ = T := by
+    dsimp only [y]; split_ifs <;> simp [abs_of_pos hTpos]
   have hAne : A.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr
     (ne_zero_of_natDegree_gt ((Nat.zero_le _).trans_lt hdeg))
   have hsign : y * A.leadingCoeff < 0 := by
@@ -78,37 +76,24 @@ theorem exists_distinct_dominant_at_opposite_level_of_even_gap
     split_ifs with hpos
     · exact mul_neg_of_neg_of_pos (neg_neg_of_pos hTpos) hpos
     · exact mul_neg_of_pos_of_neg hTpos (lt_of_le_of_ne (le_of_not_gt hpos) hAne)
-  have hyne : y ≠ 0 := by
-    intro he
-    rw [he, abs_zero] at hy
-    linarith
-  have hycomplex : ‖(y : ℂ)‖ = T := by rw [Complex.norm_real, Real.norm_eq_abs, hy]
   obtain ⟨x, hx, hlevel⟩ := exists_nonreal_preimage_of_coefficientMagnitudeBound hφ hs
     (y := (y : ℂ)) (by rwa [hycomplex])
-  have hBcomplex : B.map Complex.ofRealHom ≠ 0 := (hB.map _).ne_zero
   have hcircle (z : ℂ) (hz : ‖z‖ = r) :
       ‖(A.map Complex.ofRealHom).eval z‖ < ‖(y : ℂ) * (B.map Complex.ofRealHom).eval z‖ := by
-    apply norm_eval_lt_level_mul_of_quotient_bound hr.le ?_ ?_ hycomplex hz
-    · simpa only [eraseLead_map_ofReal, coefficientMagnitudeBound_map_ofReal,
-        leadingCoeff_map_of_injective Complex.ofRealHom.injective, Complex.ofRealHom_eq_coe,
-        Complex.norm_real, Real.norm_eq_abs, hB.leadingCoeff, abs_one, one_mul, natDegree_map]
-        using hBtail
-    · simpa only [eraseLead_map_ofReal, coefficientMagnitudeBound_map_ofReal,
-        leadingCoeff_map_of_injective Complex.ofRealHom.injective, Complex.ofRealHom_eq_coe,
-        Complex.norm_real, Real.norm_eq_abs, hB.leadingCoeff, abs_one, one_mul, natDegree_map]
-        using hT
-  have hout := exists_root_norm_gt_sub_C_mul hBcomplex
+    refine norm_eval_lt_level_mul_of_quotient_bound hr.le ?_ ?_ hycomplex hz <;>
+    simp only [eraseLead_map_ofReal, coefficientMagnitudeBound_map_ofReal,
+      leadingCoeff_map_of_injective Complex.ofRealHom.injective, Complex.ofRealHom_eq_coe,
+      Complex.norm_real, Real.norm_eq_abs, hB.leadingCoeff, abs_one, one_mul, natDegree_map] <;>
+    assumption
+  have hout := exists_root_norm_gt_sub_C_mul (hB.map _).ne_zero
     (by simpa only [natDegree_map] using hdeg)
-    (y := (y : ℂ)) (Complex.ofReal_ne_zero.mpr hyne) hcircle
-  have hout' : ∃ w ∈ ((A - C y * B).map Complex.ofRealHom).roots, r < ‖w‖ := by
-    simpa only [Polynomial.map_sub, Polynomial.map_mul, map_C, Complex.ofRealHom_eq_coe]
-      using hout
-  refine ⟨x, hx, hlevel, ?_⟩
-  rw [hlevel]
-  simpa only [Polynomial.map_sub, Polynomial.map_mul, map_C, Complex.ofRealHom_eq_coe] using
-    exists_distinct_dominant_of_root_outside hout'
-      (fun t ht => (abs_lt_of_isRoot_sub_C_mul_of_even_gap hB hdeg.le hgap hr hsign
-        hAtail hBtail ht).le)
+    (y := (y : ℂ)) (Complex.ofReal_ne_zero.mpr fun h => by simp [h] at hsign) hcircle
+  have hmap : (A - C y * B).map Complex.ofRealHom =
+      A.map Complex.ofRealHom - C (y : ℂ) * B.map Complex.ofRealHom := by simp
+  refine ⟨x, hx, hlevel, ?_⟩; rw [hlevel, ← hmap]
+  exact exists_distinct_dominant_of_root_outside (hmap ▸ hout)
+    (fun t ht => (abs_lt_of_isRoot_sub_C_mul_of_even_gap hB hdeg.le hgap hr hsign
+      hAtail hBtail ht).le)
 
 /-- The even-gap certificate gives a nonreal parameter and two distinct dominant
 characteristic roots, using the code's exact level, scale, and coefficient bounds. -/

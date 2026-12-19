@@ -161,28 +161,20 @@ theorem tendstoLocallyUniformly_productPolynomial {d : ℕ → ℝ} (hd : d 0 = 
   rw [tendstoLocallyUniformly_iff_filter]
   intro z
   rw [tendstoUniformlyOnFilter_iff_tendsto]
-  let R := ‖z‖ + 1
-  have hR : 0 ≤ R := by dsimp [R]; positivity
-  have hnear : ∀ᶠ w : ℂ in 𝓝 z, ‖w‖ ≤ R := by
-    exact ((continuous_norm.tendsto z).eventually
-      (gt_mem_nhds (lt_add_one ‖z‖))).mono (fun _ h => h.le)
-  have hterm (n j : ℕ) {w : ℂ} (hw : ‖w‖ ≤ R) :
+  have hnear : ∀ᶠ w : ℂ in 𝓝 z, ‖w‖ ≤ ‖z‖ + 1 :=
+    ((continuous_norm.tendsto z).eventually_lt_const (lt_add_one _)).mono fun _ => le_of_lt
+  have hterm (n j : ℕ) {w : ℂ} (hw : ‖w‖ ≤ ‖z‖ + 1) :
       ‖((productPolynomial d n).coeff j : ℂ) * w ^ j - (d j : ℂ) * w ^ j‖ ≤
-        2 * ((d 1 * R) ^ j / (j.factorial : ℝ)) := by
+        2 * ((d 1 * (‖z‖ + 1)) ^ j / (j.factorial : ℝ)) := by
     have hb₁ := norm_coeff_productPolynomial_le hd hs n j
     have hb₂ := limitingAppellCoefficient_le_pow_div_factorial hd hs j
     have hdj := limitingAppellCoefficient_nonneg hd hs j
-    calc
-      _ ≤ ‖((productPolynomial d n).coeff j : ℂ) * w ^ j‖ +
-          ‖(d j : ℂ) * w ^ j‖ := norm_sub_le _ _
-      _ = (‖(productPolynomial d n).coeff j‖ + ‖d j‖) * ‖w‖ ^ j := by
-        rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, norm_pow]
-        ring
-      _ ≤ ((d 1 ^ j / (j.factorial : ℝ)) + (d 1 ^ j / (j.factorial : ℝ))) *
-          R ^ j := by
-        gcongr
-        rwa [Real.norm_of_nonneg hdj]
-      _ = _ := by rw [mul_pow]; ring
+    rw [← sub_mul, norm_mul, norm_pow, mul_pow, mul_comm 2, mul_div_assoc]
+    have : ‖((productPolynomial d n).coeff j : ℂ) - d j‖ ≤ 2 * (d 1 ^ j / j.factorial) := by
+      rw [← Complex.ofReal_sub, Complex.norm_real]
+      exact (norm_sub_le _ _).trans (by rw [Real.norm_of_nonneg hdj] at *; linarith)
+    calc _ ≤ (2 * (d 1 ^ j / j.factorial)) * (‖z‖ + 1) ^ j := by gcongr
+      _ = _ := by ring
   have ht : Tendsto (fun q : ℕ × ℂ => ∑' j,
       (((productPolynomial d q.1).coeff j : ℂ) * q.2 ^ j - (d j : ℂ) * q.2 ^ j))
       (atTop ×ˢ 𝓝 z) (𝓝 0) := by
@@ -190,30 +182,21 @@ theorem tendstoLocallyUniformly_productPolynomial {d : ℕ → ℝ} (hd : d 0 = 
       (f := fun (q : ℕ × ℂ) j =>
         ((productPolynomial d q.1).coeff j : ℂ) * q.2 ^ j - (d j : ℂ) * q.2 ^ j)
       (g := fun _ => (0 : ℂ))
-      (bound := fun j => 2 * ((d 1 * R) ^ j / (j.factorial : ℝ)))
-      ((Real.summable_pow_div_factorial (d 1 * R)).mul_left 2) ?_ ?_
+      (bound := fun j => 2 * ((d 1 * (‖z‖ + 1)) ^ j / (j.factorial : ℝ)))
+      ((Real.summable_pow_div_factorial (d 1 * (‖z‖ + 1))).mul_left 2) ?_ ?_
     · simpa only [tsum_zero] using h
     · intro j
       have hc := (Complex.continuous_ofReal.tendsto _).comp
         ((tendsto_coeff_productPolynomial hd hs j).sub_const (d j))
-      have hc' : Tendsto (fun q : ℕ × ℂ =>
-          ((productPolynomial d q.1).coeff j : ℂ) - (d j : ℂ))
-          (atTop ×ˢ 𝓝 z) (𝓝 0) := by
-        simpa only [sub_self, Complex.ofReal_zero, Complex.ofReal_sub,
-          Function.comp_def] using hc.comp tendsto_fst
-      have hp : Tendsto (fun q : ℕ × ℂ => q.2 ^ j)
-          (atTop ×ˢ 𝓝 z) (𝓝 (z ^ j)) := tendsto_snd.pow j
-      simpa only [sub_mul, zero_mul] using hc'.mul hp
+      simpa only [sub_mul, zero_mul, sub_self, Complex.ofReal_zero, Complex.ofReal_sub,
+        Function.comp_def] using (hc.comp tendsto_fst).mul (tendsto_snd.pow j)
     · filter_upwards [tendsto_snd.eventually hnear] with q hq j
       exact hterm q.1 j hq
   rw [tendsto_uniformity_iff_dist_tendsto_zero]
-  have hn := ht.norm
-  rw [norm_zero] at hn
-  refine hn.congr (fun q => ?_)
-  have hp : Summable (fun j => ((productPolynomial d q.1).coeff j : ℂ) * q.2 ^ j) := by
-    apply summable_of_ne_finset_zero (s := (productPolynomial d q.1).support)
-    intro j hj
-    rw [Polynomial.notMem_support_iff.mp hj, Complex.ofReal_zero, zero_mul]
+  refine (norm_zero (E := ℂ) ▸ ht.norm).congr (fun q => ?_)
+  have hp : Summable (fun j => ((productPolynomial d q.1).coeff j : ℂ) * q.2 ^ j) :=
+    summable_of_ne_finset_zero (s := (productPolynomial d q.1).support) fun j hj => by
+      simp [Polynomial.notMem_support_iff.mp hj]
   rw [hp.tsum_sub (hsum q.2).of_norm, tsum_coeff_eval, generatingFunction,
     dist_comm, dist_eq_norm]
 

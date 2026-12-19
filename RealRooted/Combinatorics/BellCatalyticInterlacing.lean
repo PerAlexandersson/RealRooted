@@ -115,49 +115,30 @@ theorem bellCatalyticStates_of_adjacency {j : ℕ} (hj : 3 ≤ j)
             (fun s hs => ih s (by dsimp [m] at hs; lia))
         have hlag : Interl (thresholdBell j k).derivative (thresholdBell j (m + 1)) := by
           rw [hk_eq, thresholdBell_derivative_eq_sum_pascalState (by lia)]
-          apply Interl.finsetSum_right_of_nonneg
-          · intro i hi
-            exact (hpascal i (by have := mem_range.mp hi; lia)).C_mul_left_of_nonneg
-              (by positivity)
-          · intro i _
-            exact hasNonnegCoeffs_C_mul (by positivity) (bellPascalState_hasNonnegCoeffs j m i)
+          exact Interl.finsetSum_right_of_nonneg _ _ _ (fun i hi =>
+            (hpascal i (by have := mem_range.mp hi; lia)).C_mul_left_of_nonneg (by positivity))
+            fun i _ => hasNonnegCoeffs_C_mul (by positivity) (bellPascalState_hasNonnegCoeffs j m i)
         have hrolle := (hadj k).1.derivative_interl_self
         have hwindow := interl_chain_of_common_left_endpoints (thresholdBell j)
           (a := m + 1) (b := k) (by dsimp [m]; lia)
           (fun i _ _ => ⟨thresholdBell_ne_zero (by lia) i, (hadj i).1⟩)
           (fun i _ _ => (hadj i).2) hlag hrolle
           (fun hz => False.elim ((thresholdBell_derivative_ne_zero (by lia) hjk) hz))
+        have hri : ∀ r ∈ range (min k (j - 2) + 1), m + 1 ≤ k - r := fun r hr => by
+          have := mem_range.mp hr; have := min_le_right k (j - 2); dsimp [m]; lia
+        have hnn (r : ℕ) : HasNonnegCoeffs (C ((k.choose r : ℕ) : ℝ) * thresholdBell j (k - r)) :=
+          hasNonnegCoeffs_C_mul (by positivity) (thresholdBell_hasNonnegCoeffs j (k - r))
         have hAR : Interl (bellActive j k) (bellRemainder j k) := by
           rw [bellActive, bellRemainder]
-          apply interl_add_left_of_common_right_of_nonneg
-          · apply Interl.finsetSum_left_of_nonneg
-            · intro r hr
-              have hri : m + 1 ≤ k - r := by
-                have hr' := mem_range.mp hr
-                have := min_le_right k (j - 2)
-                dsimp [m]
-                lia
-              exact (hwindow.2 (k - r) hri (Nat.sub_le _ _)).C_mul_right_of_nonneg
-                (by positivity)
-            · intro r _
-              exact hasNonnegCoeffs_C_mul (by positivity)
-                (thresholdBell_hasNonnegCoeffs j (k - r))
-          · apply Interl.finsetSum_left_of_nonneg
-            · intro r hr
-              have hri : m + 1 ≤ k - r := by
-                have hr' := mem_range.mp hr
-                have := min_le_right k (j - 2)
-                dsimp [m]
-                lia
-              have hint := hwindow.1 (m + 1) (k - r) le_rfl hri (Nat.sub_le _ _)
-              rw [show k - j + 1 = m + 1 by rfl]
-              exact (hint.C_mul_left_of_nonneg (by positivity)).C_mul_right_of_nonneg
-                (by positivity)
-            · intro r _
-              exact hasNonnegCoeffs_C_mul (by positivity)
-                (thresholdBell_hasNonnegCoeffs j (k - r))
-          · exact (thresholdBell_hasNonnegCoeffs j k).derivative
-          · exact hasNonnegCoeffs_C_mul (by positivity) (thresholdBell_hasNonnegCoeffs j _)
+          refine interl_add_left_of_common_right_of_nonneg ?_ ?_
+            (thresholdBell_hasNonnegCoeffs j k).derivative
+            (hasNonnegCoeffs_C_mul (by positivity) (thresholdBell_hasNonnegCoeffs j _))
+          · exact Interl.finsetSum_left_of_nonneg _ _ _ (fun r hr =>
+              (hwindow.2 (k - r) (hri r hr) (Nat.sub_le _ _)).C_mul_right_of_nonneg
+                (by positivity)) fun r _ => hnn r
+          · exact Interl.finsetSum_left_of_nonneg _ _ _ (fun r hr =>
+              ((hwindow.1 (m + 1) (k - r) le_rfl (hri r hr) (Nat.sub_le _ _)).C_mul_left_of_nonneg
+                (by positivity)).C_mul_right_of_nonneg (by positivity)) fun r _ => hnn r
         have hstrict := hAR.toStrictInterl_of_ne (bellActive_ne_zero (by lia) hjk)
           (bellRemainder_ne_zero (by lia) k)
         exact ⟨IsPFPolynomial.of_realRooted_nonneg (bellActive_hasNonnegCoeffs j k)

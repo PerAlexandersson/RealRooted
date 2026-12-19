@@ -124,63 +124,20 @@ theorem splits_of_sign_changes_with_left_endpoint {p : ℝ[X]} {d : ℕ}
       p.eval (r ⟨k, by lia⟩) *
         p.eval (r ⟨k + 1, hk⟩) < 0) :
     p.Splits := by
-  obtain ⟨R, hRlt, hRsign⟩ :=
-    exists_left_endpoint_sign hdegree hlc (r ⟨0, hd⟩)
-  let q : Fin (d + 1) → ℝ := Fin.cases R r
-  have hq0 (i : Fin (d + 1)) (hi : i.1 = 0) : q i = R := by
-    have : i = 0 := Fin.ext hi
-    subst i
-    simp [q]
-  have hqpos (i : Fin (d + 1)) (hi : 0 < i.1) :
-      q i = r ⟨i.1 - 1, by lia⟩ := by
-    cases i using Fin.cases with
-    | zero => simp at hi
-    | succ k =>
-        simp [q]
-  have hqsucc (i : Fin d) : q i.succ = r i := by simp [q]
-  apply splits_of_strict_sign_changes_fin hp hdegree q
-  · intro i j hij
-    by_cases hi : i.1 = 0
-    · rw [hq0 i hi, hqpos j (by lia)]
-      by_cases hj : j.1 = 1
-      · have heq :
-            (⟨j.1 - 1, by lia⟩ : Fin d) = ⟨0, hd⟩ := by
-          ext
-          simp
-          lia
-        rwa [heq]
-      · apply hRlt.trans
-          (hr ⟨0, hd⟩ ⟨j.1 - 1, by lia⟩ ?_)
-        simp
-        lia
-    · rw [hqpos i (Nat.pos_of_ne_zero hi), hqpos j (by lia)]
-      apply hr
-      simp
-      lia
-  · intro i
-    by_cases hi : i.1 = 0
-    · have hi0 : i = ⟨0, hd⟩ := Fin.ext hi
-      subst i
-      rw [hq0 (⟨0, hd⟩ : Fin d).castSucc rfl, hqsucc]
-      have hs : ((-1 : ℝ) ^ d) ^ 2 = 1 := by
-        rw [← pow_mul]
-        simp
-      have hprod := mul_pos hRsign (neg_pos.mpr hfirst)
-      have hss : (-1 : ℝ) ^ d * (-1 : ℝ) ^ d = 1 := by simpa [pow_two] using hs
-      have heq :
-          ((-1 : ℝ) ^ d * p.eval R) *
-              (-((-1 : ℝ) ^ d * p.eval (r ⟨0, hd⟩))) =
-            -(p.eval R * p.eval (r ⟨0, hd⟩)) := by
-        calc
-          _ = -(((-1 : ℝ) ^ d * (-1 : ℝ) ^ d) *
-              (p.eval R * p.eval (r ⟨0, hd⟩))) := by ring
-          _ = _ := by rw [hss]; ring
-      rw [heq] at hprod
-      linarith
-    · rw [hqpos i.castSucc (Nat.pos_of_ne_zero hi), hqsucc]
-      simpa only [Fin.val_castSucc,
-        Nat.sub_add_cancel (Nat.pos_of_ne_zero hi)] using
-        hsign (i.1 - 1) (by lia)
+  obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by lia⟩
+  obtain ⟨R, hRlt, hRsign⟩ := exists_left_endpoint_sign hdegree hlc (r 0)
+  have hmono : StrictMono (Fin.cons R r : Fin (m + 2) → ℝ) := by
+    refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simpa using hRlt
+    · simpa using hr _ _ j.castSucc_lt_succ
+  refine splits_of_strict_sign_changes_fin hp hdegree _ (fun i j h => hmono h) fun i => ?_
+  refine Fin.cases ?_ (fun j => ?_) i
+  · have hfirst' : (-1 : ℝ) ^ (m + 1) * p.eval (r 0) < 0 := hfirst
+    simp only [Fin.castSucc_zero, Fin.cons_zero, Fin.cons_succ]
+    rcases neg_one_pow_eq_or ℝ (m + 1) with h | h <;> rw [h] at hRsign hfirst' <;> nlinarith
+  · simp only [← Fin.succ_castSucc, Fin.cons_succ]
+    exact hsign j (Nat.succ_lt_succ j.2)
 
 private theorem positive_signed_eval_of_approx {p : ℝ[X]} {d : ℕ}
     {x A : Fin d → ℝ} (hA : ∀ i, 0 < A i)

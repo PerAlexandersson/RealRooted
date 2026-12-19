@@ -463,9 +463,7 @@ theorem growth_of_GI {T : ℝ → ℝ} (hT0 : ∀ r, 0 ≤ T r)
     have hx1 : 1 ≤ x := hV1 s
     set ρ := s + 1 / x
     have hρs : s < ρ := lt_add_of_pos_right s (by positivity)
-    have hρle : ρ ≤ s + 1 := by
-      simp only [ρ]
-      nlinarith [one_div_le_one_div_of_le one_pos hx1]
+    have hρle : ρ ≤ s + 1 := by simp only [ρ]; nlinarith [one_div_le_one_div_of_le one_pos hx1]
     have hGIs := hUGI s ρ hs1' hρs
     have hdiff : ρ - s = 1 / x := by simp only [ρ]; ring
     have hfac : 2 * ρ / (ρ - s) ^ 2 = 2 * ρ * x ^ 2 := by rw [hdiff]; field_simp
@@ -473,44 +471,32 @@ theorem growth_of_GI {T : ℝ → ℝ} (hT0 : ∀ r, 0 ≤ T r)
     have hUρ : U ρ ≤ 2 * x - 1 := by simp only [V] at hsV; linarith
     have hx_eq : U s = x - 1 := by simp only [x, V]; ring
     have harg1 : 0 < 2 + 2 * ρ * x ^ 2 * (4 * U ρ + C * (1 + ρ) ^ 2) := by
-      have := hU0 ρ
-      have : 0 < ρ := by linarith
+      have := hU0 ρ; have : 0 < ρ := by linarith
       positivity
     have harg : 2 + 2 * ρ * x ^ 2 * (4 * U ρ + C * (1 + ρ) ^ 2) ≤
         2 + 2 * (s + 1) * x ^ 2 * (8 * x + C * (s + 2) ^ 2) := by
       have hρ0 : 0 ≤ ρ := by linarith
       have h1 : 4 * U ρ + C * (1 + ρ) ^ 2 ≤ 8 * x + C * (s + 2) ^ 2 := by
-        have : (1 + ρ) ^ 2 ≤ (s + 2) ^ 2 := by
-          have : 0 ≤ 1 + ρ := by linarith
-          exact pow_le_pow_left₀ this (by linarith) 2
-        nlinarith [mul_le_mul_of_nonneg_left this hC]
+        nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith)
+          (by linarith : 1 + ρ ≤ s + 2) 2) hC]
       have h0 : 0 ≤ 4 * U ρ + C * (1 + ρ) ^ 2 := by have := hU0 ρ; positivity
       have : 2 * ρ * x ^ 2 ≤ 2 * (s + 1) * x ^ 2 := by gcongr
       have h2 : 0 ≤ 2 * ρ * x ^ 2 := by positivity
       nlinarith [mul_le_mul this h1 h0 (by positivity)]
     have hlog := Real.log_le_log harg1 harg
-    have hx_bound : x ≤ A' * (1 + s) ^ 2 := by
-      apply absorb_log hx1 hs1' hC
-      rw [hx_eq] at hGIs; linarith
-    calc T r ≤ U r := hTU r hr
-      _ ≤ U s := hUmono hs1
-      _ ≤ x := by simp only [x, V]; linarith
-      _ ≤ A' * (1 + s) ^ 2 := hx_bound
-      _ ≤ A' * (3 * (1 + r)) ^ 2 := by
-          have : 0 ≤ A' := by simp only [A']; positivity
-          gcongr
-          linarith
-      _ = 9 * A' * (1 + r) ^ 2 := by ring
+    have hx_bound : x ≤ A' * (1 + s) ^ 2 :=
+      absorb_log hx1 hs1' hC (by rw [hx_eq] at hGIs; linarith)
+    have hA : 0 ≤ A' := by simp only [A']; positivity
+    nlinarith [hTU r hr, hUmono hs1, mul_le_mul_of_nonneg_left
+      (show (1 + s) ^ 2 ≤ (3 * (1 + r)) ^ 2 by gcongr; linarith) hA]
   obtain ⟨B, hB⟩ := hbdd 1
   refine ⟨max (9 * A') (max B 0), fun r hr => ?_⟩
   rcases le_or_gt 1 r with h1 | h1
-  · refine (hmain r h1).trans ?_
-    gcongr; exact le_max_left _ _
+  · exact (hmain r h1).trans (by gcongr; exact le_max_left _ _)
   · have hTr := hB r ⟨hr, h1.le⟩
     have hsq : 1 ≤ (1 + r) ^ 2 := by nlinarith
-    have : B ≤ max (9 * A') (max B 0) := le_trans (le_max_left _ _) (le_max_right _ _)
-    have h0 : 0 ≤ max (9 * A') (max B 0) := le_trans (le_max_right _ _) (le_max_right _ _)
-    nlinarith
+    nlinarith [le_max_of_le_right (le_max_left B 0) (b := 9 * A'),
+      le_max_of_le_right (le_max_right B 0) (b := 9 * A')]
 
 end Complex
 end Borel_part

@@ -399,25 +399,16 @@ theorem PositiveSplitRootCountPair.card_right_roots_lt_head_le_card_xSub_le
     simpa [lower] using
       hpair.card_right_roots_filter_lt_le_one_of_left_roots_ge_of_natDegree_eq
         hroots_ge hdeg
-  have hcases : lower = 0 ∨ lower = 1 := by lia
-  rcases hcases with hlower | hlower
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hlower_le_one with hlower | hlower
   · simp [lower, hlower]
   · have hpart : lower + upper = q.natDegree := by
       simpa [lower, upper] using
         card_roots_filter_lt_add_rootCountAtOrAbove_eq_natDegree hpair.right_splits a
-    have hP_data :=
-      hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
+    obtain ⟨hP_pos, hP_natDegree⟩ : HasPosLeadingCoeff P ∧ P.natDegree = p.natDegree + 1 := by
+      simpa [P] using hpair.posLeadingCoeff_and_natDegree_X_mul_sub_C_mul_of_right_natDegree_le
         (by rw [hdeg]) μ
-    have hP_pos : HasPosLeadingCoeff P := by simpa [P] using hP_data.1
-    have hP_natDegree : P.natDegree = p.natDegree + 1 := by simpa [P] using hP_data.2
-    have hP_natDegree_upper : P.natDegree = upper + 2 := by
-      rw [hP_natDegree, hdeg]
-      lia
-    have hP_nat_pos : 0 < P.natDegree := by
-      rw [hP_natDegree]
-      exact Nat.succ_pos _
-    have hP_degree_pos : 0 < P.degree :=
-      Polynomial.natDegree_pos_iff_degree_pos.mp hP_nat_pos
+    have hP_natDegree_upper : P.natDegree = upper + 2 := by lia
+    have hP_degree_pos : 0 < P.degree := Polynomial.natDegree_pos_iff_degree_pos.mp (by lia)
     have hupper_eq :
         upper = (q.roots.filter (a < ·)).card := by
       simpa [upper] using
@@ -429,28 +420,20 @@ theorem PositiveSplitRootCountPair.card_right_roots_lt_head_le_card_xSub_le
         (hpair.right_splits.eval_pos_iff_even_card_roots_gt
           (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr
             (by simpa [hupper_eq] using hupper_even)
-      have hP_even : Even P.natDegree := by
-        rw [hP_natDegree_upper]
-        exact hupper_even.add (by norm_num)
-      have hbot : Tendsto (fun x => P.eval x) atBot atTop :=
-        tendsto_eval_atBot_atTop_of_posLeadingCoeff_even
-          hP_pos hP_degree_pos hP_even
+      have hP_even : Even P.natDegree := hP_natDegree_upper ▸ hupper_even.add (by norm_num)
       simpa [lower, P, hlower] using
-        one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonneg
-          ha hq_a_pos.le hμ hP_ne (by simpa [P] using hbot)
+        one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonneg ha hq_a_pos.le hμ hP_ne
+          (by simpa [P] using
+            tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hP_pos hP_degree_pos hP_even)
     · have hq_a_neg : q.eval a < 0 :=
         (hpair.right_splits.eval_neg_iff_odd_card_roots_gt
           (by simpa [HasPosLeadingCoeff] using hpair.right_pos) hqa).mpr
             (by simpa [hupper_eq] using hupper_odd)
-      have hP_odd : Odd P.natDegree := by
-        rw [hP_natDegree_upper]
-        exact hupper_odd.add_even (by norm_num)
-      have hbot : Tendsto (fun x => P.eval x) atBot atBot :=
-        tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd
-          hP_pos hP_degree_pos hP_odd
+      have hP_odd : Odd P.natDegree := hP_natDegree_upper ▸ hupper_odd.add_even (by norm_num)
       simpa [lower, P, hlower] using
-        one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonpos
-          ha (le_of_lt hq_a_neg) hμ hP_ne (by simpa [P] using hbot)
+        one_le_card_xSub_roots_filter_le_of_left_root_right_eval_nonpos ha hq_a_neg.le hμ hP_ne
+          (by simpa [P] using
+            tendsto_eval_atBot_atBot_of_posLeadingCoeff_odd hP_pos hP_degree_pos hP_odd)
 
 /-- A negative right root below all left roots gives opposite pencil signs at
 that root and a left root; their orientation records the upper-tail parity. -/

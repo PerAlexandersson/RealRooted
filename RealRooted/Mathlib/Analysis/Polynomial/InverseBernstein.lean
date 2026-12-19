@@ -64,40 +64,25 @@ theorem exists_roots_critical_points {p : ℝ[X]} {n : ℕ}
     ∃ r c : ℕ → ℝ, (∀ i < n, r i ∈ Ioo (-1 : ℝ) 1 ∧ p.IsRoot (r i)) ∧
       (∀ j, j + 1 < n → r j < c j ∧ c j < r (j + 1) ∧ p.derivative.eval (c j) = 0) ∧
       (∀ z, p.derivative.eval z = 0 → ∃ j, j + 1 < n ∧ z = c j) := by
-  have hp_ne : p ≠ 0 := by
-    intro hp
-    rw [hp, natDegree_zero] at hdeg
-    lia
-  have hcard : p.roots.card = n := by
-    have hfilter_le := Multiset.card_le_card
-      (Multiset.filter_le (· ∈ Ioo (-1 : ℝ) 1) p.roots)
-    have hroots_le := card_roots' p
-    lia
-  have hfilter_eq : p.roots.filter (· ∈ Ioo (-1 : ℝ) 1) = p.roots := by
-    refine Multiset.eq_of_le_of_card_le
-      (s := p.roots.filter (· ∈ Ioo (-1 : ℝ) 1)) (t := p.roots)
-      (Multiset.filter_le _ _) ?_
-    exact hcard.le.trans_eq hroots.symm
-  have hall (x : ℝ) (hx : x ∈ p.roots) : x ∈ Ioo (-1 : ℝ) 1 := by
-    have hx' : x ∈ p.roots.filter (· ∈ Ioo (-1 : ℝ) 1) := by rwa [hfilter_eq]
-    exact (Multiset.mem_filter.mp hx').2
+  have hp_ne : p ≠ 0 := by rintro rfl; rw [natDegree_zero] at hdeg; lia
+  have hcard : p.roots.card = n :=
+    le_antisymm ((card_roots' p).trans hdeg.le)
+      (hroots.symm.le.trans (Multiset.card_le_card (Multiset.filter_le _ _)))
+  have hall : ∀ x ∈ p.roots, x ∈ Ioo (-1 : ℝ) 1 := Multiset.filter_eq_self.mp
+    (Multiset.eq_of_le_of_card_le (Multiset.filter_le _ _) (hcard.le.trans_eq hroots.symm))
   have hcard_finset : p.roots.toFinset.card = n := by
     rw [Multiset.toFinset_card_of_nodup hsimple, hcard]
   let r : Fin n → ℝ := p.roots.toFinset.orderEmbOfFin hcard_finset
   have hr_mono : StrictMono r :=
     (p.roots.toFinset.orderEmbOfFin hcard_finset).strictMono
-  have hr_mem (j : Fin n) : r j ∈ p.roots := by
-    exact Multiset.mem_toFinset.mp
-      (Finset.orderEmbOfFin_mem p.roots.toFinset hcard_finset j)
+  have hr_mem (j : Fin n) : r j ∈ p.roots :=
+    Multiset.mem_toFinset.mp (Finset.orderEmbOfFin_mem p.roots.toFinset hcard_finset j)
   have hr_root (j : Fin n) : p.IsRoot (r j) := isRoot_of_mem_roots (hr_mem j)
-  let lo : Fin (n - 1) → Fin n := fun j ↦
-    ⟨j.val, j.isLt.trans_le (Nat.sub_le n 1)⟩
+  let lo : Fin (n - 1) → Fin n := fun j ↦ ⟨j.val, by lia⟩
   let hi : Fin (n - 1) → Fin n := fun j ↦ ⟨j.val + 1, by lia⟩
   have hgap (j : Fin (n - 1)) :
       ∃ z ∈ Ioo (r (lo j)) (r (hi j)), p.derivative.eval z = 0 := by
-    have hlohi : lo j < hi j := by simp [lo, hi]
-    have hlt : r (lo j) < r (hi j) := hr_mono hlohi
-    exact exists_hasDerivAt_eq_zero hlt p.continuousOn
+    exact exists_hasDerivAt_eq_zero (hr_mono (by simp [lo, hi])) p.continuousOn
       ((hr_root (lo j)).eq_zero.trans (hr_root (hi j)).eq_zero.symm)
       (fun x _ ↦ p.hasDerivAt x)
   let c : Fin (n - 1) → ℝ := fun j ↦ (hgap j).choose
@@ -105,12 +90,8 @@ theorem exists_roots_critical_points {p : ℝ[X]} {n : ℕ}
     (hgap j).choose_spec.1
   have hc_zero (j : Fin (n - 1)) : p.derivative.eval (c j) = 0 :=
     (hgap j).choose_spec.2
-  have hc_mono : StrictMono c := by
-    intro i j hij
-    have hle : hi i ≤ lo j := by
-      change i.val + 1 ≤ j.val
-      exact Nat.succ_le_of_lt hij
-    exact (hc_gap i).2.trans_le (hr_mono.monotone hle) |>.trans (hc_gap j).1
+  have hc_mono : StrictMono c := fun i j hij ↦
+    (hc_gap i).2.trans_le (hr_mono.monotone (show hi i ≤ lo j from hij)) |>.trans (hc_gap j).1
   refine ⟨fun k ↦ if h : k < n then r ⟨k, h⟩ else 0,
     fun j ↦ if h : j < n - 1 then c ⟨j, h⟩ else 0, ?_, ?_, ?_⟩
   · intro i hi
