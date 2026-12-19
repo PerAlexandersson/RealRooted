@@ -479,36 +479,19 @@ private theorem rootCountAbove_map_raiseSmallest_le
       | nil => simp at hell
       | cons a xs =>
           simp only [List.length_cons, Nat.succ_le_succ_iff] at hell
-          have haM : a ≤ M := hM a (by simp)
-          have htailM : ∀ x ∈ xs, x ≤ M :=
-            fun x hx => hM x (by simp [hx])
-          let s : Multiset ℝ := (xs : Multiset ℝ) + fixed
-          have hdeg0 : (rootPolynomial (a ::ₘ s)).natDegree = d := by
+          have hdeg : ∀ c : ℝ,
+              (rootPolynomial (c ::ₘ ((xs : Multiset ℝ) + fixed))).natDegree = d := fun c => by
             rw [natDegree_rootPolynomial]
-            simpa [s, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
-          have hdeg1 : (rootPolynomial (M ::ₘ s)).natDegree = d := by
-            rw [natDegree_rootPolynomial]
-            simpa [s, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
-          have hstrictInterl := hT.2 hdeg0 hdeg1
-            (strictInterl_rootPolynomial_cons_move s haM)
-          have hcoe : (↑(a :: xs) : Multiset ℝ) + fixed = a ::ₘ s := by
-            change (a ::ₘ (↑xs : Multiset ℝ)) + fixed =
-              a ::ₘ ((↑xs : Multiset ℝ) + fixed)
-            exact Multiset.cons_add a (↑xs : Multiset ℝ) fixed
+            simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal
+          have hstep := rootCountAboveOriented_of_strictInterl (hT.2 (hdeg a) (hdeg M)
+            (strictInterl_rootPolynomial_cons_move _ (hM a (by simp))))
+          have hrec := ih (fixed := M ::ₘ fixed) hell (fun x hx => hM x (by simp [hx]))
+            (by simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal)
           intro t
-          let count (z : Multiset ℝ) :=
-            ((T (rootPolynomial z)).roots.filter (t < ·)).card
-          have hstep : count (M ::ₘ s) ≤ count (a ::ₘ s) + 1 := by
-            exact_mod_cast (rootCountAboveOriented_of_strictInterl hstrictInterl t).2
-          have hrec := ih (fixed := M ::ₘ fixed) hell htailM
-            (by simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htotal) t
-          have hrec' : count (M ::ₘ (raiseSmallest xs ell M + fixed)) ≤
-              count (M ::ₘ s) + ell := by
-            simpa [count, s, add_comm, add_left_comm, add_assoc] using hrec
-          simp only [raiseSmallest, Multiset.cons_add]
-          change count (M ::ₘ (raiseSmallest xs ell M + fixed)) ≤
-            count ((↑(a :: xs) : Multiset ℝ) + fixed) + (ell + 1)
-          rw [hcoe]
+          have h1 := (hstep t).2
+          have h2 := hrec t
+          simp only [raiseSmallest, Multiset.cons_add, ← Multiset.cons_coe, Multiset.add_cons]
+            at h1 h2 ⊢
           lia
 
 /-! ## Root-count contraction -/

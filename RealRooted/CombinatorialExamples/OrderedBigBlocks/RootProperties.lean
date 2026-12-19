@@ -664,53 +664,39 @@ private theorem refined_next_roots (n : ℕ) (hn : 3 ≤ n) (hcur : P_ind n) : �
       exact hint_m.reindex_right hpos_next.deg.symm
 
 /-- refined next pairwise. -/
-private lemma refined_next_pairwise (n : ℕ) (hn : 3 ≤ n) (hcur : P_ind n) : ∀ a b, 1 ≤ a → a < b
+private theorem refined_next_pairwise (n : ℕ) (hn : 3 ≤ n) (hcur : P_ind n) : ∀ a b, 1 ≤ a → a < b
     → b ≤ n + 1 →
     ∀ ra rb, RootList (refined (n + 1) a) (n / 2) ra →
       RootList (refined (n + 1) b) (n / 2) rb → TupleStrictInterlace rb ra := by
   have hpos_n1 := posCoeffs_O2_and_qtilde2 (n + 1) (by lia)
   have hStep2a := refined_next_roots n hn hcur
   intro a b ha1 hab hbn1 ra rb hra hrb
-  -- `refined (n + 1) b = refined (n + 1) a + S_{a, b}` where `S_{a, b} = ∑_{j=a}^{b-1} refined
-  -- n j`
   set S : Polynomial ℝ := ∑ j ∈ Ico a b, refined n j
   have hqb_eq : refined (n + 1) b = refined (n + 1) a + S := by
     rw [refined_succ n b (by lia) (by lia) hbn1,
       refined_succ n a (by lia) ha1 (by lia), add_assoc]
     congr 1
     exact (Finset.sum_Ico_consecutive (refined n) ha1 hab.le).symm
-  have hW_Sa : ∀ t : ℝ, 0 < (wronskian S (refined (n + 1) a)).eval t := by
-    intro t
-    dsimp only [S]
-    rw [Polynomial.wronskian_sum_left, eval_finsetSum]
-    apply Finset.sum_pos
-    · intro j hj
-      have hja : a ≤ j := (Finset.mem_Ico.mp hj).1
-      have hjb : j < b := (Finset.mem_Ico.mp hj).2
-      rcases hStep2a a ha1 (by lia) with ⟨ra', hra', _, hint_a⟩
-      rcases hcur.q_rr j (by lia) (by lia) with ⟨rj, hrj, _⟩
-      have hint_ja := hint_a j hja (by lia) rj hrj
-      rw [hra'.unique_roots hra] at hint_ja
-      exact lemma_1_1_necessity hrj hra hint_ja t
-    · exact ⟨a, Finset.mem_Ico.mpr ⟨le_rfl, hab⟩⟩
   have hW_ba : ∀ t : ℝ, 0 < (wronskian (refined (n + 1) b) (refined (n + 1) a)).eval t := by
     intro t
-    rw [hqb_eq, Polynomial.wronskian_add_left, Polynomial.wronskian_self_eq_zero, zero_add]
-    exact hW_Sa t
+    rw [hqb_eq, Polynomial.wronskian_add_left, Polynomial.wronskian_self_eq_zero, zero_add,
+      Polynomial.wronskian_sum_left, eval_finsetSum]
+    refine Finset.sum_pos (fun j hj => ?_) ⟨a, Finset.mem_Ico.mpr ⟨le_rfl, hab⟩⟩
+    have hj := Finset.mem_Ico.mp hj
+    rcases hStep2a a ha1 (by lia) with ⟨ra', hra', _, hint_a⟩
+    rcases hcur.q_rr j (by lia) (by lia) with ⟨rj, hrj, _⟩
+    have hint_ja := hint_a j hj.1 (by lia) rj hrj
+    rw [hra'.unique_roots hra] at hint_ja
+    exact lemma_1_1_necessity hrj hra hint_ja t
   have hpos_b := hpos_n1.2 b (by lia) hbn1
   simp only [Nat.add_sub_cancel] at hpos_b
   rcases lemma_1_2_left_sufficiency hra hpos_b.lc_pos
-      (Or.inl ⟨hpos_b.deg.symm,
-          by rw [hpos_b.deg]; lia⟩) (fun i => hW_ba (ra i)) with ⟨rb_raw, hrb_raw, hint_ba⟩
-  have heq_rb : (fun i : Fin (n / 2) => rb_raw (i.cast hpos_b.deg.symm)) = rb := by
-    have hrb_raw' : RootList (refined (n + 1) b) (n / 2) (fun i => rb_raw (i.cast
-        hpos_b.deg.symm)) := by
-      exact hrb_raw.reindex hpos_b.deg.symm
-    exact hrb_raw'.unique_roots hrb
+      (Or.inl ⟨hpos_b.deg.symm, by rw [hpos_b.deg]; lia⟩) (fun i => hW_ba (ra i)) with
+    ⟨rb_raw, hrb_raw, hint_ba⟩
+  obtain rfl := (hrb_raw.reindex hpos_b.deg.symm).unique_roots hrb
   rcases hint_ba with ⟨heq, hpos, h1', h2'⟩ | ⟨heq, _, _⟩
-  · refine Or.inl ⟨rfl, by lia, fun i => ?_, fun i hi => ?_⟩
-    · have := h1' (i.cast hpos_b.deg.symm); rw [← heq_rb]; simpa using this
-    · have := h2' (i.cast hpos_b.deg.symm) (by simp; lia); rw [← heq_rb]; simpa using this
+  · exact Or.inl ⟨rfl, by lia, fun i => by simpa using h1' (i.cast hpos_b.deg.symm),
+      fun i hi => by simpa using h2' (i.cast hpos_b.deg.symm) (by simp; lia)⟩
   · rw [hpos_b.deg] at heq; lia
 
 /-- consecutive wronskian pos. -/

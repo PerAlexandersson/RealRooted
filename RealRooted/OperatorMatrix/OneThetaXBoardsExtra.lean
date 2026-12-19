@@ -133,52 +133,22 @@ def oneThetaRectangleBoards (m n : ℕ) : Finset (Fin m → Fin n → Letter) :=
 
 private theorem oneThetaBoardOf_injective {m n : ℕ} :
     Function.Injective (@oneThetaBoardOf m n) := by
-  intro p q hpq
-  cases p with
-  | none =>
-      cases q with
-      | none => rfl
-      | some q =>
-          rcases q with ⟨b, d⟩
-          have heval := congrFun (congrFun hpq b) d
-          simp [oneThetaBoardOf] at heval
-  | some p =>
-      rcases p with ⟨a, c⟩
-      cases q with
-      | none =>
-          have heval := congrFun (congrFun hpq a) c
-          simp [oneThetaBoardOf] at heval
-      | some q =>
-          rcases q with ⟨b, d⟩
-          have hab : a = b := by
-            apply Fin.ext
-            by_contra hne
-            rcases lt_or_gt_of_ne hne with hab | hba
-            · let j : Fin n := max c d
-              have heval := congrFun (congrFun hpq b) j
-              have hba' : ¬ b.1 < a.1 + 1 := by
-                simp only [not_lt]
-                lia
-              simp [oneThetaBoardOf, hba', j] at heval
-            · let j : Fin n := max c d
-              have heval := congrFun (congrFun hpq a) j
-              have hab' : ¬ a.1 < b.1 + 1 := by
-                simp only [not_lt]
-                lia
-              simp [oneThetaBoardOf, hab', j] at heval
-          subst b
-          have hcd : c = d := by
-            apply Fin.ext
-            by_contra hne
-            rcases lt_or_gt_of_ne hne with hcd | hdc
-            · have heval := congrFun (congrFun hpq a) c
-              have hdc' : ¬ d.1 ≤ c.1 := Nat.not_le.mpr hcd
-              simp [oneThetaBoardOf, hdc'] at heval
-            · have heval := congrFun (congrFun hpq a) d
-              have hcd' : ¬ c.1 ≤ d.1 := Nat.not_le.mpr hdc
-              simp [oneThetaBoardOf, hcd'] at heval
-          subst d
-          rfl
+  have key (a : Fin m) (c : Fin n) (i : Fin m) (j : Fin n) :
+      oneThetaBoardOf (some (a, c)) i j = .one ↔ i.1 ≤ a.1 ∧ c.1 ≤ j.1 := by
+    simp only [oneThetaBoardOf, Nat.lt_succ_iff]
+    split_ifs with h
+    · exact iff_of_true rfl h
+    · exact iff_of_false nofun h
+  rintro (_ | ⟨a, c⟩) (_ | ⟨b, d⟩) hpq
+  · rfl
+  · simpa [oneThetaBoardOf] using congrFun (congrFun hpq b) d
+  · simpa [oneThetaBoardOf] using congrFun (congrFun hpq a) c
+  · have h1 := (key b d a c).1 ((congrFun (congrFun hpq a) c).symm.trans
+      ((key a c a c).2 ⟨le_rfl, le_rfl⟩))
+    have h2 := (key a c b d).1 ((congrFun (congrFun hpq b) d).trans
+      ((key b d b d).2 ⟨le_rfl, le_rfl⟩))
+    simp only [Option.some.injEq, Prod.mk.injEq]
+    exact ⟨Fin.ext (le_antisymm h1.1 h2.1), Fin.ext (le_antisymm h2.2 h1.2)⟩
 
 /-- The upper-right-rectangle parametrization contains exactly `m * n + 1` distinct boards. -/
 theorem card_oneThetaRectangleBoards (m n : ℕ) :

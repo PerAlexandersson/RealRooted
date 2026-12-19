@@ -85,54 +85,22 @@ private lemma sort_roots_eq_map_gammaRootMap_preferredRoots
     ((Multiset.sort_eq _ _).trans
       (coe_map_gammaRootMap_preferredRoots hγdeg hγ hγneg).symm)
 
-private lemma reciprocalCenterRoots_pairwise
+private theorem reciprocalCenterRoots_pairwise
     {s : List ℝ} (m : ℕ) (hs : s.Pairwise (· ≤ ·))
     (hsmem : ∀ x ∈ s, x ∈ Set.Ioo (-1 : ℝ) 0) :
     (reciprocalCenterRoots m s).Pairwise (· ≤ ·) := by
-  let a := s.reverse.map fun x => x⁻¹
-  let c := List.replicate m (-1 : ℝ)
-  have ha : a.Pairwise (· ≤ ·) := by
-    dsimp [a]
-    rw [List.pairwise_map, List.pairwise_reverse]
-    exact hs.imp_of_mem fun hx hy hxy =>
-      inv_antitoneOn_Iio (hsmem _ hx).2 (hsmem _ hy).2 hxy
-  have hc : c.Pairwise (· ≤ ·) := by simp [c]
-  have hac : (a ++ c).Pairwise (· ≤ ·) := by
-    rw [List.pairwise_append]
-    refine ⟨ha, hc, ?_⟩
-    intro x hx y hy
-    dsimp [a] at hx
-    rw [List.mem_map] at hx
-    rcases hx with ⟨z, hz, rfl⟩
-    have hzmem : z ∈ s := List.mem_reverse.mp hz
-    have hzlt : z⁻¹ < -1 := by
-      rw [inv_eq_one_div]
-      exact (div_lt_iff_of_neg (hsmem z hzmem).2).2
-        (by nlinarith [(hsmem z hzmem).1])
-    have hy' : y = -1 := by
-      dsimp [c] at hy
-      exact (List.mem_replicate.mp hy).2
-    linarith
-  have hacs : ((a ++ c) ++ s).Pairwise (· ≤ ·) := by
-    rw [List.pairwise_append]
-    refine ⟨hac, hs, ?_⟩
-    intro x hx y hy
-    rw [List.mem_append] at hx
-    rcases hx with hx | hx
-    · dsimp [a] at hx
-      rw [List.mem_map] at hx
-      rcases hx with ⟨z, hz, rfl⟩
-      have hzmem : z ∈ s := List.mem_reverse.mp hz
-      have hzlt : z⁻¹ < -1 := by
-        rw [inv_eq_one_div]
-        exact (div_lt_iff_of_neg (hsmem z hzmem).2).2
-          (by nlinarith [(hsmem z hzmem).1])
-      linarith [(hsmem y hy).1]
-    · have hx' : x = -1 := by
-        dsimp [c] at hx
-        exact (List.mem_replicate.mp hx).2
-      linarith [(hsmem y hy).1]
-  simpa [reciprocalCenterRoots, a, c, List.append_assoc] using hacs
+  have hlt : ∀ z ∈ s, z⁻¹ < -1 := fun z hz => by
+    rw [inv_eq_one_div]
+    exact (div_lt_iff_of_neg (hsmem z hz).2).2 (by nlinarith [(hsmem z hz).1])
+  unfold reciprocalCenterRoots
+  rw [List.pairwise_append, List.pairwise_append, List.pairwise_reverse, List.pairwise_map]
+  refine ⟨hs.imp_of_mem fun hx hy hxy => inv_antitoneOn_Iio (hsmem _ hx).2 (hsmem _ hy).2 hxy,
+    ⟨by simp, hs, fun x hx y hy => by
+      linarith [(List.mem_replicate.mp hx).2, (hsmem y hy).1]⟩, fun x hx y hy => ?_⟩
+  obtain ⟨z, hz, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hx)
+  rcases List.mem_append.mp hy with hy | hy
+  · linarith [hlt z hz, (List.mem_replicate.mp hy).2]
+  · linarith [hlt z hz, (hsmem y hy).1]
 
 private lemma coe_reciprocalCenterRoots_eq_roots
     {d : ℕ} {γ : ℝ[X]} (hγdeg : γ.natDegree ≤ d / 2)

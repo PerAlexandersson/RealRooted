@@ -104,46 +104,34 @@ private theorem near_conjugate_argument {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : �
   let s := Real.sin θ
   let a := radius d
   let z := nearPoint d
-  let q : ℂ := 1 - z / conj z
   have ⟨hd, hD⟩ : 0 < d ∧ d < 1 := cosine_in_unit hθ
   have hs : 0 < s := Real.sin_pos_of_pos_of_lt_pi hθ.1 (hθ.2.trans (by linarith [Real.pi_pos]))
   have ha : 0 < a := radius_pos hd.le
   have haz : ‖z‖ = a := nearPoint_norm hd hD
   have hz : z ≠ 0 := norm_pos_iff.mp (by rw [haz]; exact ha)
-  have hzc : conj z ≠ 0 := fun h => hz (by simpa using congrArg (fun x : ℂ => conj x) h)
   have hzr : z.re = a * d := rfl
-  have hzi : z.im = a * s := by
-    rw [show z.im = a * Real.sqrt (1 - d ^ 2) from nearPoint_im_eq hd]
-    rw [show Real.sqrt (1 - d ^ 2) = s from sin_eq_sqrt_cos ⟨hθ.1.le, hθ.2.le⟩]
-  have htrig : s ^ 2 + d ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
-  have hzz : z * conj z = ((a ^ 2 : ℝ) : ℂ) := by
-    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, haz]
-  have hq_form : q = (↑(2 * s) : ℂ) * Complex.exp (((θ - Real.pi / 2 : ℝ) : ℂ) * Complex.I) := by
+  have hzi : z.im = a * s :=
+    (nearPoint_im_eq hd).trans (congrArg _ (sin_eq_sqrt_cos ⟨hθ.1.le, hθ.2.le⟩))
+  have hq_form : 1 - z / conj z = ↑(2 * s) * Complex.exp (↑(θ - Real.pi / 2) * Complex.I) := by
     have hrat : z / conj z = z ^ 2 / ((a ^ 2 : ℝ) : ℂ) := by
-      rw [← hzz]
-      field_simp [hz, hzc]
-    rw [show q = 1 - z / conj z by rfl, hrat]
-    apply Complex.ext
-    · simp only [Complex.sub_re, Complex.one_re, Complex.div_ofReal_re, pow_two, Complex.mul_re,
+      rw [← show z * conj z = ((a ^ 2 : ℝ) : ℂ) by
+        rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, haz]]
+      field_simp [hz, (map_ne_zero _).mpr hz]
+    rw [hrat]
+    apply Complex.ext <;>
+      simp only [Complex.sub_re, Complex.one_re, Complex.div_ofReal_re, pow_two, Complex.mul_re,
         Complex.ofReal_re, Complex.ofReal_im, Complex.exp_ofReal_mul_I_re, Real.cos_sub,
-        Real.cos_pi_div_two,
-        Real.sin_pi_div_two, mul_zero, mul_one, zero_add, hzr, hzi]
+        Real.cos_pi_div_two, Real.sin_pi_div_two, mul_zero, mul_one, zero_add, hzr, hzi,
+        Complex.sub_im, Complex.one_im, Complex.div_ofReal_im, Complex.mul_im,
+        Complex.exp_ofReal_mul_I_im, Real.sin_sub, zero_sub] <;>
       field_simp [ha.ne']
-      nlinarith only [htrig]
-    · simp only [Complex.sub_im, Complex.one_im, Complex.div_ofReal_im, pow_two, Complex.mul_im,
-        Complex.ofReal_re, Complex.ofReal_im, Complex.exp_ofReal_mul_I_im, Real.sin_sub,
-        Real.cos_pi_div_two,
-        Real.sin_pi_div_two, mul_zero, mul_one, zero_sub, hzr, hzi]
-      field_simp [ha.ne']
-      ring
-  have hq0 : q ≠ 0 := by
-    rw [hq_form]
-    exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity)) (Complex.exp_ne_zero _)
-  have hq_arg : q.arg = θ - Real.pi / 2 := by
-    rw [hq_form, Complex.exp_mul_I]
-    apply Complex.arg_mul_cos_add_sin_mul_I (by positivity)
-    exact ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2, Real.pi_pos]⟩
-  exact ⟨hq0, hq_arg⟩
+    · nlinarith only [Real.sin_sq_add_cos_sq θ]
+    · ring
+  rw [hq_form]
+  refine ⟨mul_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity)) (Complex.exp_ne_zero _), ?_⟩
+  rw [Complex.exp_mul_I]
+  exact Complex.arg_mul_cos_add_sin_mul_I (by positivity)
+    ⟨by linarith [hθ.1, Real.pi_pos], by linarith [hθ.2, Real.pi_pos]⟩
 
 /-- The product of the two cross factors has positive real part and explicit components. -/
 private theorem near_cross_parts {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 2)) :

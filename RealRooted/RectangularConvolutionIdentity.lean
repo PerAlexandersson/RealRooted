@@ -376,43 +376,20 @@ private theorem rectangularDifferentialDiagonalCore_reindex
             f.coeff (n - a) * g.coeff (n - (K - a)) : ℝ) : ℂ) *
         MvPolynomial.X 0 ^ (n - K) *
         MvPolynomial.X 1 ^ (m + n - K) := by
-  have hi : K - a ≤ n - a := Nat.sub_le_sub_right hK a
-  have hk : n - a ≤ n := Nat.sub_le n a
   have hka : n - (n - a) = a := Nat.sub_sub_self (ha.trans hK)
   have hdegree : n - a - (K - a) = n - K := by lia
   have hma : m + (n - a) = m + n - a := by lia
-  have hMdegree : m + n - a - (K - a) = m + n - K := by lia
-  unfold rectangularDifferentialDiagonalCore
-  rw [Polynomial.coeff_map, Polynomial.coeff_map,
-    hdegree, show m + (n - a) - (K - a) = m + n - K by lia]
-  change MvPolynomial.C
-      (((g.coeff (n - (K - a)) : ℂ) /
-            (n.choose (K - a) : ℂ) /
-            ((m + n).choose (K - a) : ℂ)) *
-        ((f.coeff (n - a) : ℂ) /
-            (n.choose (n - a) : ℂ) /
-            ((m + n).choose (m + (n - a)) : ℂ)) *
-        (Nat.choose (n + (K - a) - (n - a)) (K - a) : ℂ) ^ 2 *
-        (Nat.choose n (n - K) : ℂ) *
-        (Nat.choose (m + n) (m + n - K) : ℂ)) *
-      MvPolynomial.X 0 ^ (n - K) *
-      MvPolynomial.X 1 ^ (m + n - K) = _
   have hw := rectangularSeparatedWeight_eq_gamma
-    m n (K - a) (n - a) hi hk
-  rw [hka, hdegree, hma, hMdegree] at hw
-  rw [hma]
-  push_cast
-  congr 3
-  calc
-    _ = (g.coeff (n - (K - a)) : ℂ) * (f.coeff (n - a) : ℂ) *
-        (((1 : ℂ) / (n.choose (K - a) : ℂ) /
-          ((m + n).choose (K - a) : ℂ)) *
-        ((1 : ℂ) / (n.choose (n - a) : ℂ) /
-          ((m + n).choose (m + n - a) : ℂ)) *
-        (Nat.choose (n + (K - a) - (n - a)) (K - a) : ℂ) ^ 2 *
-        (Nat.choose n (n - K) : ℂ) *
-        (Nat.choose (m + n) (m + n - K) : ℂ)) := by ring
-    _ = _ := by rw [hw]; ring
+    m n (K - a) (n - a) (Nat.sub_le_sub_right hK a) (Nat.sub_le n a)
+  rw [hka, hdegree, hma, show m + n - a - (K - a) = m + n - K by lia] at hw
+  unfold rectangularDifferentialDiagonalCore
+  rw [Polynomial.coeff_map, Polynomial.coeff_map, hdegree, hma,
+    show m + n - a - (K - a) = m + n - K by lia]
+  push_cast [Complex.ofRealHom_eq_coe]
+  refine congrArg (fun c => MvPolynomial.C c * MvPolynomial.X 0 ^ (n - K) *
+    MvPolynomial.X 1 ^ (m + n - K)) ?_
+  rw [← hw]
+  ring
 
 private theorem rectangularConvolutionCoeff_monomial_expansion
     (m n K : ℕ) (f g : ℝ[X]) :
