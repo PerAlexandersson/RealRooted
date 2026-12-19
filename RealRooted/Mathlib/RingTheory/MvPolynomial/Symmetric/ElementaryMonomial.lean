@@ -401,41 +401,22 @@ theorem msymm_sub_esymmPart_conjugate_mem_span_lower
           (strictDominanceDownset q lambda : Set N.Partition)) := by
   induction lambda using WellFoundedLT.induction with
   | ind lambda ih =>
-      let S := strictDominanceDownset q lambda
       let V := Submodule.span K
         ((fun mu => esymmPart (Fin q) K mu.conjugate) ''
-          (S : Set N.Partition))
-      let a := fun mu : N.Partition =>
-        msymmCoeff (esymmPart (Fin q) K lambda.conjugate) mu
-      have hforward := esymmPart_conjugate_eq_msymm_add_lower
-        (R := K) lambda hlambda
+          (strictDominanceDownset q lambda : Set N.Partition))
       have hmu_mem (mu : N.Partition)
           (hmu : mu ∈ (Nat.Partition.dominanceDownset lambda).erase lambda) :
           msymm (Fin q) K mu ∈ V := by
-        have hmulambda : mu < lambda :=
-          Nat.Partition.mem_erase_dominanceDownset.mp hmu
+        have hmulambda := Nat.Partition.mem_erase_dominanceDownset.mp hmu
         by_cases hlen : mu.parts.card ≤ q
-        · have hrem := ih mu hmulambda hlen
-          have hpromote :
-              msymm (Fin q) K mu -
-                  esymmPart (Fin q) K mu.conjugate ∈ V :=
-            elementarySpan_mono (K := K) (q := q) hmulambda hrem
-          have hgen : esymmPart (Fin q) K mu.conjugate ∈ V := by
-            apply Submodule.subset_span
-            refine ⟨mu, ?_, rfl⟩
-            change mu ∈ S
-            simp [S, hmulambda, hlen]
-          simpa only [sub_add_cancel] using V.add_mem hpromote hgen
+        · simpa only [sub_add_cancel] using V.add_mem
+            (elementarySpan_mono (K := K) (q := q) hmulambda (ih mu hmulambda hlen))
+            (Submodule.subset_span ⟨mu, by simp [hmulambda, hlen], rfl⟩)
         · rw [msymm_eq_zero_of_card_lt mu (by simpa using Nat.lt_of_not_ge hlen)]
           exact V.zero_mem
-      have hsum :
-          ∑ mu ∈ (Nat.Partition.dominanceDownset lambda).erase lambda,
-              a mu • msymm (Fin q) K mu ∈ V := by
-        exact Submodule.sum_mem V fun mu hmu ↦ V.smul_mem (a mu) (hmu_mem mu hmu)
-      convert V.neg_mem hsum using 1
-      rw [hforward]
-      dsimp only [a]
-      abel
+      rw [esymmPart_conjugate_eq_msymm_add_lower (R := K) lambda hlambda, sub_add_cancel_left]
+      exact V.neg_mem (Submodule.sum_mem V fun mu hmu =>
+        V.smul_mem (msymmCoeff (esymmPart (Fin q) K lambda.conjugate) mu) (hmu_mem mu hmu))
 
 /-- Inverse unitriangular expansion on the finite dominance downset. -/
 theorem msymm_eq_esymmPart_conjugate_add_lower

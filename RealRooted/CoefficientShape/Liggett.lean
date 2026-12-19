@@ -206,42 +206,31 @@ private theorem merge {M : ℕ} {p q : ℕ → ℝ} (hp0 : ∀ k, 0 ≤ p k) (hq
   intro k hk0 hkM
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by lia⟩
   obtain ⟨r, hr⟩ : ∃ r, M = j + 1 + r := ⟨M - (j + 1), by lia⟩
-  have e2 : (M + 1 - (j + 1) : ℕ) = r + 1 := by lia
-  have hsh1 : sh q (j + 1) = q j := by simp [sh]
   have hsh2 : sh q (j + 1 + 1) = q (j + 1) := by simp [sh]
-  simp only [add_tsub_cancel_right, e2, hsh1, hsh2]
-  have hp' : p j * p (j + 1 + 1) * (((j : ℝ) + 1 + 1) * ((r : ℝ) + 1)) ≤
-      p (j + 1) ^ 2 * (((j : ℝ) + 1) * ((r : ℝ) + 1 - 1)) := by
-    rcases Nat.eq_zero_or_pos r with hr0 | hr0
-    · have : p (j + 1 + 1) = 0 := by rw [show j + 1 + 1 = M + 1 by lia]; exact hpM
-      rw [this, hr0]; simp
-    · have h := hpu (j + 1) (by lia) (by lia)
-      have e4 : (M - (j + 1) : ℕ) = r := by lia
-      simp only [add_tsub_cancel_right, e4] at h
-      push_cast at h
-      linear_combination h
-  have hq' : sh q j * q (j + 1) * (((j : ℝ) + 1) * ((r : ℝ) + 1 + 1)) ≤
-      q j ^ 2 * (((j : ℝ) + 1 - 1) * ((r : ℝ) + 1)) := by
-    rcases j with _ | i
-    · simp [sh]
-    · have h := hqu (i + 1) (by lia) (by lia)
-      have e4 : (M - (i + 1) : ℕ) = r + 1 := by lia
-      simp only [add_tsub_cancel_right, e4] at h
-      have hsh : sh q (i + 1) = q i := by simp [sh]
-      rw [hsh]
-      push_cast at h ⊢
-      linear_combination h
-  have h1' : p j * q (j + 1) ≤ p (j + 1) * q j := by
-    have := h1 j (j + 1) (by lia); linarith [mul_comm (p j) (q (j + 1)), mul_comm (p (j + 1)) (q j)]
-  have h2' : sh q j * p (j + 1 + 1) ≤ p j * q (j + 1) := by
-    have := h2 j (j + 1 + 1) (by lia)
-    rw [hsh2] at this; linarith [mul_comm (p j) (q (j + 1))]
+  have e2 : (M + 1 - (j + 1) : ℕ) = r + 1 := by lia
+  simp only [add_tsub_cancel_right, e2, show sh q (j + 1) = q j by simp [sh], hsh2]
   have hcore := merge_core (K := (j : ℝ) + 1) (R := (r : ℝ) + 1)
     (by linarith [(j.cast_nonneg : (0:ℝ) ≤ j)])
     (by linarith [(r.cast_nonneg : (0:ℝ) ≤ r)]) (hp0 j) (hp0 (j + 1)) (hp0 (j + 1 + 1))
-    (sh_nonneg hq0 j) (hq0 j) (hq0 (j + 1)) hp' hq' h1' h2'
-  push_cast
-  linear_combination hcore
+    (sh_nonneg hq0 j) (hq0 j) (hq0 (j + 1)) ?_ ?_
+    (by linarith [h1 j (j + 1) (by lia)])
+    (by have := h2 j (j + 1 + 1) (by lia); rw [hsh2] at this; linarith)
+  · push_cast
+    linear_combination hcore
+  · rcases Nat.eq_zero_or_pos r with hr0 | hr0
+    · have : p (j + 1 + 1) = 0 := by rw [show j + 1 + 1 = M + 1 by lia]; exact hpM
+      rw [this, hr0]; simp
+    · have h := hpu (j + 1) (by lia) (by lia)
+      simp only [add_tsub_cancel_right, show M - (j + 1) = r by lia] at h
+      push_cast at h
+      linear_combination h
+  · rcases j with _ | i
+    · simp [sh]
+    · have h := hqu (i + 1) (by lia) (by lia)
+      simp only [add_tsub_cancel_right, show M - (i + 1) = r + 1 by lia] at h
+      rw [show sh q (i + 1) = q i by simp [sh]]
+      push_cast at h ⊢
+      linear_combination h
 
 /-! ### The two "derivatives" of a ULC sequence -/
 

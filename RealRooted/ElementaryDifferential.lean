@@ -51,47 +51,29 @@ private theorem pderiv_esymmOn {R sigma : Type*} [CommSemiring R]
     [DecidableEq sigma] (x : sigma) (u : Finset sigma) (j : ℕ) :
     MvPolynomial.pderiv x (esymmOn (R := R) u j) =
       if x ∈ u ∧ 0 < j then esymmOn (R := R) (u.erase x) (j - 1) else 0 := by
-  by_cases hxu : x ∈ u
-  · by_cases hj : 0 < j
-    · rw [ite_eq_left ⟨hxu, hj⟩]
-      unfold esymmOn
-      simp only [map_sum, pderiv_prod_X]
-      rw [← Finset.sum_filter]
-      apply Finset.sum_bij (fun t ht => t.erase x)
-      · intro t ht
-        rw [Finset.mem_filter, Finset.mem_powersetCard] at ht
-        rw [Finset.mem_powersetCard]
-        exact ⟨Finset.erase_subset_erase x ht.1.1, by
-          rw [Finset.card_erase_of_mem ht.2, ht.1.2]⟩
-      · intro t₁ ht₁ t₂ ht₂ heq
-        rw [Finset.mem_filter] at ht₁ ht₂
-        calc
-          t₁ = insert x (t₁.erase x) := (Finset.insert_erase ht₁.2).symm
-          _ = insert x (t₂.erase x) := congrArg (insert x) heq
-          _ = t₂ := Finset.insert_erase ht₂.2
-      · intro s hs
-        rw [Finset.mem_powersetCard] at hs
-        have hxs : x ∉ s := by exact fun hxs => Finset.notMem_erase x u (hs.1 hxs)
-        refine ⟨insert x s, ?_, ?_⟩
-        · rw [Finset.mem_filter, Finset.mem_powersetCard]
-          exact ⟨⟨Finset.insert_subset hxu
-            (hs.1.trans (Finset.erase_subset x u)), by
-              rw [Finset.card_insert_of_notMem hxs, hs.2]
-              lia⟩, Finset.mem_insert_self x s⟩
-        · simp [hxs]
-      · intro t ht
-        rfl
-    · rw [ite_eq_right (by simp [hj])]
-      have : j = 0 := Nat.eq_zero_of_not_pos hj
-      subst j
-      simp [esymmOn]
-  · rw [ite_eq_right (by simp [hxu])]
-    unfold esymmOn
-    simp only [map_sum, pderiv_prod_X]
-    apply Finset.sum_eq_zero
-    intro t ht
-    rw [Finset.mem_powersetCard] at ht
-    simp [show x ∉ t from fun hxt => hxu (ht.1 hxt)]
+  unfold esymmOn
+  simp only [map_sum, pderiv_prod_X]
+  split_ifs with h
+  · rw [← Finset.sum_filter]
+    refine Finset.sum_bij' (fun t _ => t.erase x) (fun s _ => insert x s) ?_ ?_ ?_ ?_ ?_
+    · intro t ht
+      simp only [Finset.mem_filter, Finset.mem_powersetCard] at ht ⊢
+      exact ⟨Finset.erase_subset_erase x ht.1.1, by rw [Finset.card_erase_of_mem ht.2, ht.1.2]⟩
+    · intro s hs
+      simp only [Finset.mem_filter, Finset.mem_powersetCard] at hs ⊢
+      have hxs : x ∉ s := fun hxs => Finset.notMem_erase x u (hs.1 hxs)
+      exact ⟨⟨Finset.insert_subset h.1 (hs.1.trans (Finset.erase_subset x u)),
+        by rw [Finset.card_insert_of_notMem hxs, hs.2]; lia⟩, Finset.mem_insert_self x s⟩
+    · intro t ht
+      exact Finset.insert_erase (Finset.mem_filter.mp ht).2
+    · intro s hs
+      exact Finset.erase_insert fun hxs => Finset.notMem_erase x u
+        ((Finset.mem_powersetCard.mp hs).1 hxs)
+    · intro t ht
+      rfl
+  · refine Finset.sum_eq_zero fun t ht => ite_eq_right fun hxt => h ⟨?_, ?_⟩
+    · exact (Finset.mem_powersetCard.mp ht).1 hxt
+    · exact (Finset.mem_powersetCard.mp ht).2 ▸ Finset.card_pos.mpr ⟨x, hxt⟩
 
 private def listPDeriv {R sigma : Type*} [CommSemiring R]
     (l : List sigma) (P : MvPolynomial sigma R) : MvPolynomial sigma R :=

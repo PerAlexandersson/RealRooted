@@ -319,6 +319,9 @@ theorem motzkinWeightedRow_strictInterl_succ {γ : ℕ → ℝ}
   rcases lt_or_ge n 3 with hn | hn
   · have h0 := hpos 0
     have h1 := hpos 1
+    have hc : ∀ k : ℝ, 0 < k → C (γ 0) + C (2 * γ 1 * k) * X =
+        C (2 * γ 1 * k) * (X + C (γ 0 / (2 * γ 1 * k))) := fun k hk => by
+      rw [mul_add, ← C_mul, mul_div_cancel₀ _ (by positivity), add_comm]
     have hc2 : completeMatchingCount 2 1 = 1 := by norm_num [completeMatchingCount, Nat.factorial]
     have hc3 : completeMatchingCount 3 1 = 3 := by norm_num [completeMatchingCount, Nat.factorial]
     have hc1 : completeMatchingCount 1 1 = 0 := completeMatchingCount_eq_zero (by norm_num)
@@ -337,26 +340,9 @@ theorem motzkinWeightedRow_strictInterl_succ {γ : ℕ → ℝ}
       simpa using (interlaces_one_linear hlin).toStrictInterl.C_mul_left h0.ne'
     · rw [motzkinWeightedRow_of_le_three γ (by norm_num) (by norm_num), hc2,
         motzkinWeightedRow_of_le_three γ (by norm_num) (by norm_num), hc3]
-      set g : ℝ[X] := C (γ 0) + C (2 * γ 1 * 1) * X
-      set f : ℝ[X] := C (γ 0) + C (2 * γ 1 * 3) * X
-      have hg : g.natDegree = 1 := by
-        simp only [g]; rw [add_comm]; exact natDegree_linear (by positivity)
-      have hf : f.natDegree = 1 := by
-        simp only [f]; rw [add_comm]; exact natDegree_linear (by positivity)
-      refine PosComboRealRooted.strictInterl_of_strictInterl_or_reverse_of_root_asymmetry
-        (PosComboRealRooted.strictInterl_or_reverse_of_same_degree_one (hg.trans hf.symm) hf)
-        (c := -(γ 0) / (2 * γ 1)) (r := -(γ 0) / (6 * γ 1)) ?_ ?_ ?_
-      · intro x hx
-        have hg0 : g ≠ 0 := fun h => by simp [h] at hg
-        have hroot := (mem_roots hg0).mp hx
-        simp only [g, IsRoot, eval_add, eval_C, eval_mul, eval_X] at hroot
-        field_simp
-        linarith
-      · simp only [f, IsRoot, eval_add, eval_C, eval_mul, eval_X]
-        field_simp
-        ring
-      · rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-        nlinarith
+      rw [hc 1 one_pos, hc 3 (by norm_num)]
+      exact ((StrictInterl.X_add_C_iff.mpr (by gcongr; norm_num)).C_mul_left
+        (by positivity)).C_mul_right (by positivity)
   · exact motzkinWeightedRow_strictInterl_succ_of_three_le hγ hpos hn
 
 /-- **The continuous family.**  For real `α > 0` and `γ_m = 1 / (α)_m`,

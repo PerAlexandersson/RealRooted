@@ -31,43 +31,30 @@ private theorem max_before_zero {u : ℕ → ℝ} {a b c d : ℝ} {n : ℕ}
     0 < |u (n - 1)| ∧ |u (n - 2)| ≤ |u (n - 1)| := by
   obtain ⟨j, hj, hmax⟩ := (Finset.range (n + 1)).exists_max_image (fun k => |u k|)
     ⟨0, Finset.mem_range.mpr (by lia)⟩
-  have hjn : j ≤ n := by simpa using Finset.mem_range.mp hj
-  have h1 := hmax 1 (Finset.mem_range.mpr (by lia))
-  have h2 := hmax 2 (Finset.mem_range.mpr (by lia))
-  have hpos : 0 < |u j| := lt_trans hu0 (lt_of_lt_of_le hinit (max_le h1 h2))
-  have hj0 : 1 ≤ j := by
-    by_contra hj0
-    have : j = 0 := by lia
-    rw [this, abs_of_pos hu0] at h1 h2
-    exact (not_lt_of_ge (max_le h1 h2)) hinit
-  have hjlt : j < n := by
-    by_contra hjlt
-    have : j = n := by lia
-    rw [this, hun, abs_zero] at hpos
-    exact (lt_irrefl 0) hpos
-  have hjlast : j = n - 1 := by
-    by_contra hjlast
-    have hbound : j + 2 ≤ n := by lia
-    have hr := hrec (j - 1)
-    rw [show j - 1 + 1 = j by lia, show j - 1 + 2 = j + 1 by lia,
-      show j - 1 + 3 = j + 2 by lia] at hr
-    have hb : 0 < b := lt_of_le_of_lt (by positivity) hdom
-    have hineq : b * |u j| ≤
-        |a| * |u (j + 1)| + |d| * |u (j + 2)| + |c| * |u (j - 1)| := by
-      have htri :=
-        (abs_add_le (a * u (j + 1) + d * u (j + 2)) (c * u (j - 1))).trans
-          (add_le_add (abs_add_le _ _) le_rfl)
-      simpa only [← hr, abs_mul, abs_of_pos hb] using htri
-    have hm1 := hmax (j + 1) (Finset.mem_range.mpr (by lia))
-    have hm2 := hmax (j + 2) (Finset.mem_range.mpr (by lia))
-    have hm0 := hmax (j - 1) (Finset.mem_range.mpr (by lia))
-    have ha := mul_le_mul_of_nonneg_left hm1 (abs_nonneg a)
-    have hd := mul_le_mul_of_nonneg_left hm2 (abs_nonneg d)
-    have hc := mul_le_mul_of_nonneg_left hm0 (abs_nonneg c)
-    have hstrict := mul_lt_mul_of_pos_right hdom hpos
-    nlinarith only [hineq, ha, hd, hc, hstrict]
-  subst j
-  exact ⟨hpos, hmax (n - 2) (Finset.mem_range.mpr (by lia))⟩
+  have hm : ∀ k, k ≤ n → |u k| ≤ |u j| := fun k hk =>
+    hmax k (Finset.mem_range.mpr (by lia))
+  have hpos : 0 < |u j| :=
+    hu0.trans (hinit.trans_le (max_le (hm 1 (by lia)) (hm 2 (by lia))))
+  have hj0 : j ≠ 0 := by
+    rintro rfl
+    have := hinit.trans_le (max_le (hm 1 (by lia)) (hm 2 (by lia)))
+    rw [abs_of_pos hu0] at this
+    exact this.false
+  have hjn : j ≠ n := by rintro rfl; rw [hun, abs_zero] at hpos; exact hpos.false
+  have hjle := Finset.mem_range.mp hj
+  obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by lia⟩
+  have hjlast : i + 1 = n - 1 := by
+    by_contra hne
+    have h := (abs_add_le (a * u (i + 2) + d * u (i + 3)) (c * u i)).trans
+      (add_le_add (abs_add_le _ _) le_rfl)
+    simp only [← hrec i, abs_mul,
+      abs_of_pos (lt_of_le_of_lt (by positivity) hdom : 0 < b)] at h
+    nlinarith [mul_le_mul_of_nonneg_left (hm (i + 2) (by lia)) (abs_nonneg a),
+      mul_le_mul_of_nonneg_left (hm (i + 3) (by lia)) (abs_nonneg d),
+      mul_le_mul_of_nonneg_left (hm i (by lia)) (abs_nonneg c),
+      mul_lt_mul_of_pos_right hdom hpos]
+  rw [hjlast] at hpos hm
+  exact ⟨hpos, hm (n - 2) (by lia)⟩
 
 /-- The diagonal-dominance estimate used after scaling by `(-6s)^j`. -/
 theorem scalar_diagonal_dominance {s : ℝ} (hs : s < 0) :

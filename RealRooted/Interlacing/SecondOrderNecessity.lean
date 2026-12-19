@@ -818,44 +818,32 @@ private theorem not_secondOrderRayPreserving_of_lower_branch_one
     (hlower : d ^ 2 < a ^ 2)
     (habove : a * (d + Real.sqrt (delta + 4 * b * f)) / (2 * b) < c) :
     ¬SecondOrderRayPreserving a b c d f := by
-  have hsqrt : Real.sqrt (delta + 4 * b * f) = d := by
-    rw [hdisc]
-    simp [Real.sqrt_sq_eq_abs, abs_of_nonneg hd]
-  have hc : a * d / b < c := by
-    rw [hsqrt] at habove
-    field_simp [hb.ne'] at habove ⊢
-    nlinarith
+  rw [hdisc, sub_add_cancel, Real.sqrt_sq hd, div_lt_iff₀ (by positivity)] at habove
   have had : d < a := by nlinarith [sq_nonneg (a + d)]
-  let r := (a - d) / b
-  have hr : 0 < r := by dsimp [r]; positivity
-  have hinput : IsPFPolynomial ((X + C r) : ℝ[X]) :=
-    isPFPolynomial_X_add_C hr.le
-  have hout : secondOrderRayOperator a b c d f (X + C r) =
-      C b * X ^ 2 + C (2 * a) * X + C (a * r + c) := by
+  have hr : 0 < (a - d) / b := div_pos (sub_pos.2 had) hb
+  intro hpres
+  have hsplits := (hpres _ (isPFPolynomial_X_add_C hr.le)).eq_zero_or_splits
+  have hout : secondOrderRayOperator a b c d f (X + C ((a - d) / b)) =
+      C b * X ^ 2 + C (2 * a) * X + C (a * ((a - d) / b) + c) := by
     rw [secondOrderRayOperator_eq_formula]
     apply Polynomial.funext
     intro x
-    simp [r]
+    simp
     field_simp [hb.ne']
     ring
-  have hnegative : discrim b (2 * a) (a * r + c) < 0 := by
-    have hbc : a * d < b * c := by simpa [mul_comm] using (div_lt_iff₀ hb).mp hc
-    have hid : discrim b (2 * a) (a * r + c) = 4 * (a * d - b * c) := by
-      dsimp [r]
+  rw [hout] at hsplits
+  rcases hsplits with hzero | hsplits
+  · have hdegree := natDegree_quadratic (a := b) (b := 2 * a) (c := a * ((a - d) / b) + c)
+      hb.ne'
+    rw [hzero] at hdegree
+    simp at hdegree
+  · refine (quadraticPoly_not_splits_of_discrim_neg hb.ne' ?_) hsplits
+    have hid : discrim b (2 * a) (a * ((a - d) / b) + c) = 4 * (a * d - b * c) := by
       simp only [discrim]
       field_simp [hb.ne']
       ring
     rw [hid]
     nlinarith
-  intro hpres
-  have hsplits := (hpres _ hinput).eq_zero_or_splits
-  rw [hout] at hsplits
-  rcases hsplits with hzero | hsplits
-  · have hdegree : (C b * X ^ 2 + C (2 * a) * X + C (a * r + c)).natDegree = 2 :=
-      natDegree_quadratic hb.ne'
-    rw [hzero] at hdegree
-    simp at hdegree
-  · exact (quadraticPoly_not_splits_of_discrim_neg hb.ne' hnegative) hsplits
 
 /-- In the lower scalar branch, exceeding the explicit threshold produces a
 shifted-power PF counterexample. The case `m = 1` is the separate quadratic
