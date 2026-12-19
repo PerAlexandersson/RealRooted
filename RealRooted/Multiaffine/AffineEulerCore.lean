@@ -170,43 +170,21 @@ theorem affineEulerRayleighRemainder_rename_succ
   have hzero : newTerm 0 = 0 := by
     have h0 : 0 ∉ (rename (fun k : Nat => k + 1) P).vars := by
       intro h
-      obtain ⟨j, hj, hj0⟩ := mem_vars_rename
-        (fun k : Nat => k + 1) P h
+      obtain ⟨j, hj, hj0⟩ := mem_vars_rename (fun k : Nat => k + 1) P h
       lia
-    rw [show newTerm 0 =
-      (1 - X 0) * rayleighDifference
-        (rename (fun k : Nat => k + 1) P) (i.succ : Nat) 0 by rfl,
-      rayleighDifference_comm,
-      rayleighDifference_eq_zero_of_notMem_vars_left _ h0]
-    simp
+    simp only [newTerm, Fin.val_zero]
+    rw [rayleighDifference_comm, rayleighDifference_eq_zero_of_notMem_vars_left _ h0, mul_zero]
   have hsucc (j : Fin m) :
       newTerm j.succ = rename (fun k : Nat => k + 1) (oldTerm j) := by
-    simp only [newTerm, oldTerm, Fin.val_succ, map_mul, map_sub, map_one,
-      rename_X]
-    rw [rayleighDifference_rename (fun k : Nat => k + 1)
-      (by intro a b h; lia)]
-  have hfull : (∑ j : Fin (m + 1), newTerm j) =
-      rename (fun k : Nat => k + 1) (∑ j : Fin m, oldTerm j) := by
-    rw [Fin.sum_univ_succ, hzero, zero_add]
-    simp_rw [hsucc]
-    rw [map_sum]
-  have hselected : newTerm i.succ =
-      rename (fun k : Nat => k + 1) (oldTerm i) := hsucc i
-  have hnewErase :
-      (∑ j ∈ (Finset.univ : Finset (Fin (m + 1))).erase i.succ,
-          newTerm j) =
-        (∑ j : Fin (m + 1), newTerm j) - newTerm i.succ :=
-    eq_sub_of_add_eq (Finset.sum_erase_add _ _ (Finset.mem_univ i.succ))
-  have holdErase :
-      (∑ j ∈ (Finset.univ : Finset (Fin m)).erase i,
-          oldTerm j) =
-        (∑ j : Fin m, oldTerm j) - oldTerm i :=
-    eq_sub_of_add_eq (Finset.sum_erase_add _ _ (Finset.mem_univ i))
+    simp only [newTerm, oldTerm, Fin.val_succ, map_mul, map_sub, map_one, rename_X]
+    rw [rayleighDifference_rename (fun k : Nat => k + 1) (by intro a b h; lia)]
   unfold affineEulerRayleighRemainder
   change (∑ j ∈ (Finset.univ : Finset (Fin (m + 1))).erase i.succ,
       newTerm j) = rename (fun j : Nat => j + 1)
         (∑ j ∈ (Finset.univ : Finset (Fin m)).erase i, oldTerm j)
-  rw [hnewErase, holdErase, hfull, hselected, map_sub]
+  rw [Finset.sum_erase_eq_sub (Finset.mem_univ _), Finset.sum_erase_eq_sub (Finset.mem_univ _),
+    Fin.sum_univ_succ, hzero, zero_add, map_sub, map_sum, hsucc i]
+  simp only [hsucc]
 
 /-- Specialization at one commutes with an affine Euler core in any selected
 coordinate. -/

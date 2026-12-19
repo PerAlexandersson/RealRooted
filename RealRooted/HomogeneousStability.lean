@@ -205,45 +205,23 @@ theorem MvUpperHalfPlaneStable.pderiv_none_of_top_coeff_C
   let x : σ → ℂ := fun i => z (some i)
   let q : Polynomial ℂ := Polynomial.map (MvPolynomial.eval x) p
   have hq (y : ℂ) (hy : 0 < y.im) : q.eval y ≠ 0 := by
-    change Polynomial.eval y
-      (Polynomial.map (MvPolynomial.eval x)
-        (MvPolynomial.optionEquivLeft ℂ σ P)) ≠ 0
-    rw [← MvPolynomial.optionEquivLeft_elim_eval ℂ σ x y P]
-    exact hP (fun o => Option.elim o y x) (by
-      intro o
-      cases o with
-      | none => exact hy
-      | some i => exact hz i)
-  have hqcoeff : q.coeff m = c := by
-    simp only [q, Polynomial.coeff_map, p, htop]
-    simp
-  have hqnat_le : q.natDegree ≤ m := by
-    calc
-      q.natDegree ≤ p.natDegree := Polynomial.natDegree_map_le
-      _ = P.degreeOf none :=
-        MvPolynomial.natDegree_optionEquivLeft (R := ℂ) (σ := σ) P
-      _ ≤ m := hdeg
-  have hm_le : m ≤ q.natDegree :=
-    Polynomial.le_natDegree_of_ne_zero (hqcoeff.trans_ne hc)
-  have hqnat : q.natDegree = m := le_antisymm hqnat_le hm_le
-  have hqderiv : q.derivative ≠ 0 := by
-    apply Polynomial.derivative_ne_zero.mpr
-    rwa [hqnat]
-  have hqstable : ∀ y : ℂ, 0 < y.im → q.derivative.eval y ≠ 0 :=
-    (Polynomial.derivative_zero_or_upperHalfPlaneStable q hq).resolve_left
-      hqderiv
+    rw [show q.eval y = MvPolynomial.eval (fun o => Option.elim o y x) P from
+      (MvPolynomial.optionEquivLeft_elim_eval ℂ σ x y P).symm]
+    exact hP _ fun | none => hy | some i => hz i
+  have hqcoeff : q.coeff m = c := by simp [q, p, htop]
+  have hqnat : q.natDegree = m := le_antisymm
+    (Polynomial.natDegree_map_le.trans
+      ((MvPolynomial.natDegree_optionEquivLeft (R := ℂ) (σ := σ) P).le.trans hdeg))
+    (Polynomial.le_natDegree_of_ne_zero (hqcoeff.trans_ne hc))
+  have hqstable := (Polynomial.derivative_zero_or_upperHalfPlaneStable q hq).resolve_left
+    (Polynomial.derivative_ne_zero.mpr (by rwa [hqnat]))
   have heq :
       q.derivative.eval (z none) =
         MvPolynomial.eval z (MvPolynomial.pderiv none P) := by
     dsimp only [q, p]
-    rw [Polynomial.derivative_map,
-      ← MvPolynomial.optionEquivLeft_pderiv_none]
-    rw [← MvPolynomial.optionEquivLeft_elim_eval ℂ σ
-      x (z none) (MvPolynomial.pderiv none P)]
-    have hx : (fun o => Option.elim o (z none) x) = z := by
-      funext o
-      cases o <;> rfl
-    rw [hx]
+    rw [Polynomial.derivative_map, ← MvPolynomial.optionEquivLeft_pderiv_none,
+      ← MvPolynomial.optionEquivLeft_elim_eval ℂ σ x (z none) (MvPolynomial.pderiv none P),
+      show (fun o => Option.elim o (z none) x) = z from funext fun o => by cases o <;> rfl]
   rw [← heq]
   exact hqstable (z none) (hz none)
 

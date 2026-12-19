@@ -161,16 +161,11 @@ theorem Stable.weightedHomogeneousComponent {p : MvPolynomial (Fin n) ℝ} (hp :
   let F := MvPolynomial.weightedHomogeneousComponent w m p
   have hcoeffF (d) : F.coeff d = if Finsupp.weight w d = m then p.coeff d else 0 :=
     coeff_weightedHomogeneousComponent m p d
-  have hsubF : F.support ⊆ p.support := by
-    rw [support_weightedHomogeneousComponent]
-    exact Finset.filter_subset _ _
+  have hsubF : F.support ⊆ p.support :=
+    (support_weightedHomogeneousComponent m p).subset.trans (Finset.filter_subset _ _)
   obtain ⟨d0, hd0, hd0w⟩ := hex
-  have hF0 : map (algebraMap ℝ ℂ) F ≠ 0 := by
-    intro h
-    have := congrArg (fun q => q.coeff d0) h
-    simp only [coeff_map, hcoeffF, ite_eq_left hd0w, AddMonoidAlgebra.coeff_zero,
-      Finsupp.zero_apply] at this
-    exact mem_support_iff.mp hd0 (by simpa using this)
+  have hF0 : map (algebraMap ℝ ℂ) F ≠ 0 := fun h => mem_support_iff.mp hd0
+    (by simpa [coeff_map, hcoeffF, hd0w] using congrArg (fun q => q.coeff d0) h)
   let e : (Fin n →₀ ℕ) → ℕ := fun d => (Finsupp.weight w d - m).toNat
   let H (t : ℝ) : MvPolynomial (Fin n) ℂ :=
     ∑ d ∈ p.support, monomial d ((p.coeff d : ℂ) * (t : ℂ) ^ e d)
@@ -181,33 +176,26 @@ theorem Stable.weightedHomogeneousComponent {p : MvPolynomial (Fin n) ℝ} (hp :
     rw [heval, eval_map_eq_sum_of_subset _ hsubF]
     refine Finset.sum_congr rfl fun d hd => ?_
     rw [hcoeffF]
-    have hmd := hmin d hd
     by_cases hdw : Finsupp.weight w d = m
     · simp [e, hdw]
-    · have he : e d ≠ 0 := by dsimp [e]; lia
-      simp [hdw, zero_pow he]
+    · simp [hdw, zero_pow (show e d ≠ 0 by have := hmin d hd; dsimp [e]; lia)]
   have hstable (t : ℝ) (ht : 0 < t) : MvUpperHalfPlaneStable (H t) := by
     intro z hz h
     have heq := weighted_sum_rescale p w m hmin t ht z
-    rw [← heval] at heq
-    rw [h, mul_zero] at heq
+    rw [← heval, h, mul_zero] at heq
     refine hp _ (fun j => ?_) heq.symm
-    rw [← Complex.ofReal_zpow, Complex.im_ofReal_mul]
-    exact mul_pos (zpow_pos ht _) (hz j)
-  have hdeg (t : ℝ) : (H t).totalDegree ≤ p.totalDegree := by
-    exact totalDegree_finsetSum_le fun d hd =>
-      (totalDegree_monomial_le ..).trans (le_totalDegree hd)
-  have hcont (z : Fin n → ℂ) : Continuous fun t : ℝ => eval z (H t) := by
-    simp only [heval]
-    fun_prop
-  have hlim := MvUpperHalfPlaneStableOrZero.of_tendsto_eval_of_totalDegree_le
+    simpa [← Complex.ofReal_zpow, Complex.im_ofReal_mul] using mul_pos (zpow_pos ht _) (hz j)
+  exact (MvUpperHalfPlaneStableOrZero.of_tendsto_eval_of_totalDegree_le
     (fun k => hstable (1 / ((k : ℝ) + 1)) (by positivity))
-    (fun k => hdeg (1 / ((k : ℝ) + 1)))
+    (fun k => totalDegree_finsetSum_le fun d hd =>
+      (totalDegree_monomial_le ..).trans (le_totalDegree hd))
     (fun z => by
+      have hcont : Continuous fun t : ℝ => eval z (H t) := by
+        simp only [heval]
+        fun_prop
       rw [← hzero]
-      exact (hcont z).continuousAt.tendsto.comp
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))
-  exact hlim.resolve_left hF0
+      exact hcont.continuousAt.tendsto.comp
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))).resolve_left hF0
 
 end RealRooted.JumpSystem
 
