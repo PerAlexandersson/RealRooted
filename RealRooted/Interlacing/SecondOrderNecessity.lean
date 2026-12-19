@@ -565,57 +565,28 @@ private theorem secondOrderLowerPerturbedCubic_degree_and_signVariations
   have hpdeg : p.natDegree = 3 := by
     dsimp only [p, secondOrderLowerPerturbedCubic]
     exact natDegree_cubic hb.ne'
-  have hpcoeff3 : p.coeff 3 = b := by
-    dsimp only [p, secondOrderLowerPerturbedCubic]
-    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_C, coeff_X,
-      mul_ite, mul_one, mul_zero]
-    norm_num
-  have hpcoeff2 : p.coeff 2 = b * (2 * u - h) := by
-    dsimp only [p, secondOrderLowerPerturbedCubic]
-    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_C, coeff_X,
-      mul_ite, mul_one, mul_zero]
-    norm_num
-  have hpcoeff0 : p.coeff 0 = -(b * u ^ 2 * h) := by
-    dsimp only [p, secondOrderLowerPerturbedCubic]
-    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_C, coeff_X,
-      mul_ite, mul_one, mul_zero]
-    norm_num
-  have hlead : 0 < p.leadingCoeff := by
-    rw [leadingCoeff, hpdeg]
-    rwa [hpcoeff3]
-  have hnext : 0 < p.nextCoeff := by
-    rw [nextCoeff_of_natDegree_pos (hpdeg.symm ▸ by norm_num), hpdeg, hpcoeff2]
-    exact mul_pos hb (by linarith)
+  have hc : p.coeff 3 = b ∧ p.coeff 2 = b * (2 * u - h) ∧ p.coeff 0 = -(b * u ^ 2 * h) := by
+    refine ⟨?_, ?_, ?_⟩ <;>
+    · dsimp only [p, secondOrderLowerPerturbedCubic]
+      simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_C, coeff_X,
+        mul_ite, mul_one, mul_zero]
+      norm_num
+  have hp0 : p ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
+  have hl : p.coeffList = [p.coeff 3, p.coeff 2, p.coeff 1, p.coeff 0] := by
+    rw [coeffList_of_ne_zero hp0, hpdeg]
+    simp [List.range_succ]
+  have h2 : 0 < p.coeff 2 := hc.2.1 ▸ mul_pos hb (by linarith)
+  have h0 : p.coeff 0 < 0 := by
+    rw [hc.2.2]
+    nlinarith [mul_pos (mul_pos hb (pow_pos hu 2)) hh]
   refine ⟨hpdeg, ?_⟩
-  rw [← signVariations_eraseLead (P := p) (by
-    rw [sign_pos hlead, sign_pos hnext])]
-  have hvariation :=
-    List.signVariations_le_length_sub_one p.eraseLead.coeffList
-  have hdeg : p.eraseLead.natDegree = 2 := by rw [natDegree_eraseLead hnext.ne', hpdeg]
-  have he0 : p.eraseLead ≠ 0 :=
-    mt nextCoeff_eq_zero_of_eraseLead_eq_zero hnext.ne'
-  have hle : p.eraseLead.signVariations ≤ 2 := by
-    simpa [Polynomial.signVariations, he0, hdeg] using hvariation
-  have htrailp : p.trailingCoeff = -(b * u ^ 2 * h) := by
-    rw [trailingCoeff_eq_coeff_zero]
-    · exact hpcoeff0
-    · rw [hpcoeff0]
-      exact neg_ne_zero.mpr
-        (mul_ne_zero (mul_ne_zero hb.ne' (pow_ne_zero 2 hu.ne')) hh.ne')
-  have htrail : p.eraseLead.trailingCoeff < 0 := by
-    rw [trailingCoeff_eraseLead_of_ne_zero he0, htrailp]
-    exact neg_neg_of_pos (mul_pos (mul_pos hb (sq_pos_of_pos hu)) hh)
-  have hqlead : 0 < p.eraseLead.leadingCoeff := by
-    rwa [leadingCoeff_eraseLead_eq_nextCoeff hnext.ne']
-  have hodd : Odd p.eraseLead.signVariations := by
-    rw [← Nat.not_even_iff_odd]
-    intro heven
-    have hsign :=
-      (even_signVariations_iff_sign_leadingCoeff_eq_sign_trailingCoeff he0).mp heven
-    rw [sign_pos hqlead, sign_neg htrail] at hsign
-    simp at hsign
-  rcases hodd with ⟨k, hk⟩
-  lia
+  have h3 : 0 < p.coeff 3 := hc.1 ▸ hb
+  rw [Polynomial.signVariations, hl]
+  rcases le_total 0 (p.coeff 1) with h1 | h1
+  · exact List.signVariations_append_nonneg_nonpos_le_one
+      [p.coeff 3, p.coeff 2, p.coeff 1] [p.coeff 0] (by grind) (by grind)
+  · exact List.signVariations_append_nonneg_nonpos_le_one
+      [p.coeff 3, p.coeff 2] [p.coeff 1, p.coeff 0] (by grind) (by grind)
 
 /-- The recentered lower perturbation is strictly negative on the
 nonpositive half-line. -/

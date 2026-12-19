@@ -49,54 +49,34 @@ theorem splits_nodup_neg_of_reflect_sign_changes {p : ℝ[X]} {n : ℕ}
   classical
   obtain ⟨r, hr, hroots⟩ := root_data_of_grid x hx hleft hright hsign
   obtain ⟨s, hs, hsroots⟩ := root_data_of_grid x hx hleft hright hreflect
-  let f : Fin n ⊕ Fin n → ℝ := Sum.elim r (fun i => (s i)⁻¹)
   have hinv (i : Fin n) : (s i)⁻¹ < -1 := by
-    have hneg := (hsroots i).2.1
-    have hlow := (hsroots i).1
-    simpa using (inv_lt_inv_of_neg hneg (by norm_num : (-1 : ℝ) < 0)).mpr hlow
-  have hf : Function.Injective f := by
-    intro a b hab
-    cases a with
-    | inl i =>
-      cases b with
-      | inl j => exact congrArg Sum.inl (hr hab)
-      | inr j =>
-        have := (hroots i).1
-        have := hinv j
-        change r i = (s j)⁻¹ at hab
-        exact False.elim (by linarith)
-    | inr i =>
-      cases b with
-      | inl j =>
-        have := (hroots j).1
-        have := hinv i
-        change (s i)⁻¹ = r j at hab
-        exact False.elim (by linarith)
-      | inr j => exact congrArg Sum.inr (hs (inv_injective hab))
-  have hfroot (i : Fin n ⊕ Fin n) : p.IsRoot (f i) ∧ f i < 0 := by
-    cases i with
-    | inl i => exact ⟨(hroots i).2.2, (hroots i).2.1⟩
-    | inr i =>
-      refine ⟨?_, (hinv i).trans (by norm_num)⟩
+    simpa using (inv_lt_inv_of_neg (hsroots i).2.1 (by norm_num : (-1 : ℝ) < 0)).mpr
+      (hsroots i).1
+  have hf : Function.Injective (Sum.elim r fun i => (s i)⁻¹) :=
+    hr.sumElim (fun i j h => hs (inv_injective h)) fun i j h => by
+      have := (hroots i).1
+      have := hinv j
+      linarith
+  have hfroot (i : Fin n ⊕ Fin n) : p.IsRoot (Sum.elim r (fun i => (s i)⁻¹) i) ∧
+      Sum.elim r (fun i => (s i)⁻¹) i < 0 := by
+    rcases i with i | i
+    · exact ⟨(hroots i).2.2, (hroots i).2.1⟩
+    · refine ⟨?_, (hinv i).trans (by norm_num)⟩
       apply (DegreeDropReversal.isRoot_reflect_inv_iff
         (inv_ne_zero (ne_of_lt (hsroots i).2.1)) hdegree).mp
       simpa using (hsroots i).2.2
-  let S := Finset.univ.image f
-  have hcard : S.card = 2 * n := by
-    simpa [S, two_mul] using Finset.card_image_of_injective Finset.univ hf
-  have hsub : S ⊆ p.roots.toFinset := by
-    intro z hz
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
-    exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hp).mpr (hfroot i).1)
+  have hcard := Finset.card_image_of_injective Finset.univ hf
+  have hsub : Finset.univ.image (Sum.elim r fun i => (s i)⁻¹) ⊆ p.roots.toFinset :=
+    Finset.image_subset_iff.2 fun i _ =>
+      Multiset.mem_toFinset.2 ((Polynomial.mem_roots hp).2 (hfroot i).1)
   have hcount := Finset.card_le_card hsub
   have hset := Multiset.toFinset_card_le p.roots
   have hdeg := Polynomial.card_roots' p
-  have heq : S = p.roots.toFinset := Finset.eq_of_subset_of_card_le hsub (by lia)
+  simp only [Finset.card_univ, Fintype.card_sum, Fintype.card_fin] at hcard
+  have heq := Finset.eq_of_subset_of_card_le hsub (by lia)
   refine ⟨by lia, Polynomial.splits_iff_card_roots.mpr (by lia),
-    Multiset.toFinset_card_eq_card_iff_nodup.mp (by lia), ?_⟩
-  intro z hz
-  have hzS : z ∈ S := by rw [heq]; exact Multiset.mem_toFinset.mpr hz
-  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hzS
+    Multiset.toFinset_card_eq_card_iff_nodup.mp (by lia), fun z hz => ?_⟩
+  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (heq.ge (Multiset.mem_toFinset.mpr hz))
   exact (hfroot i).2
 
 private theorem signed_sub_pos {a b lam : ℝ} {k : ℕ}

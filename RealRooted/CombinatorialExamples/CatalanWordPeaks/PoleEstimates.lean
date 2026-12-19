@@ -315,60 +315,24 @@ private theorem pole_ratio_bounds (v d : ℕ → ℝ) {K : ℝ} (hK : 1 < K) {n 
     0 < v n ∧
       K * (4 / 3 : ℝ) ^ n / (1111 / 1600) - 20 * (n : ℝ) / (1089 / 1600) ≤ d n / v n ∧
       d n / v n ≤ K * (4 / 3 : ℝ) ^ n / (1089 / 1600) + 20 * (n : ℝ) / (1089 / 1600) := by
-  let a : ℝ := (27 / 16) ^ n
-  let P := v n / a
-  let E := (d n - K * (9 / 4 : ℝ) ^ n) / a
-  let L : ℝ := 1089 / 1600
-  let U : ℝ := 1111 / 1600
-  have ha : 0 < a := by dsimp [a]; positivity
-  have herror : |P - 11 / 16| ≤ 11 / 16 / 100 := by
-    have heq : P - 11 / 16 = (v n - (11 / 16) * a) / a := by
-      dsimp [P]
-      field_simp [ha.ne']
-    rw [heq, abs_div, abs_of_pos ha]
-    calc
-      _ ≤ (24 * (3 / 2 : ℝ) ^ n) / a := div_le_div_of_nonneg_right hv ha.le
-      _ = 24 * (8 / 9 : ℝ) ^ n := by
-        dsimp only [a]
-        rw [mul_div_assoc, ← div_pow]
-        norm_num
-      _ ≤ _ := relative_tail hn
-  obtain ⟨h₁, h₂⟩ := abs_le.mp herror
-  have hL : L ≤ P := by dsimp [L]; linarith
-  have hU : P ≤ U := by dsimp [U]; linarith
-  have hP : 0 < P := (show 0 < L by norm_num [L]).trans_le hL
-  have hpos : 0 < v n := (div_pos_iff_of_pos_right ha).mp hP
-  have hE : |E| ≤ 20 * (n : ℝ) := by
-    dsimp only [E]
-    rw [abs_div, abs_of_pos ha]
-    exact (div_le_iff₀ ha).mpr hd
-  obtain ⟨he₁, he₂⟩ := abs_le.mp hE
-  have hlead : 0 ≤ K * (4 / 3 : ℝ) ^ n := by positivity
-  have hquot : d n / v n = (K * (4 / 3 : ℝ) ^ n + E) / P := by
-    have hfactor : (9 / 4 : ℝ) ^ n / a = (4 / 3 : ℝ) ^ n := by
-      dsimp only [a]
-      rw [← div_pow]
-      norm_num
-    rw [← hfactor, ← mul_div_assoc]
-    dsimp only [E, P]
-    rw [← add_div]
-    field_simp [ha.ne', hpos.ne']
-    ring
-  have hminus : -(20 * (n : ℝ) / L) ≤ E / P := by
-    calc
-      _ = -(20 * (n : ℝ)) / L := by ring
-      _ ≤ -(20 * (n : ℝ)) / P := by
-        rw [neg_div, neg_div, neg_le_neg_iff]
-        exact div_le_div_of_nonneg_left (by positivity) (by norm_num [L]) hL
-      _ ≤ _ := div_le_div_of_nonneg_right he₁ hP.le
-  have hplus : E / P ≤ 20 * (n : ℝ) / L :=
-    (div_le_div_of_nonneg_right he₂ hP.le).trans
-      (div_le_div_of_nonneg_left (by positivity) (by norm_num [L]) hL)
-  refine ⟨hpos, ?_, ?_⟩
-  · rw [hquot, add_div, sub_eq_add_neg]
-    exact add_le_add (div_le_div_of_nonneg_left hlead hP hU) hminus
-  · rw [hquot, add_div]
-    exact add_le_add (div_le_div_of_nonneg_left hlead (by norm_num [L]) hL) hplus
+  have ha : 0 < (27 / 16 : ℝ) ^ n := by positivity
+  have hT : 0 ≤ K * (4 / 3 : ℝ) ^ n := by have := zero_lt_one.trans hK; positivity
+  have hn0 : (0 : ℝ) ≤ n := n.cast_nonneg
+  have h32 : (3 / 2 : ℝ) ^ n = (8 / 9) ^ n * (27 / 16) ^ n := by rw [← mul_pow]; norm_num
+  have h94 : (9 / 4 : ℝ) ^ n = (4 / 3) ^ n * (27 / 16) ^ n := by rw [← mul_pow]; norm_num
+  rw [h32] at hv
+  rw [h94] at hd
+  obtain ⟨hv₁, hv₂⟩ := abs_le.mp hv
+  obtain ⟨hd₁, hd₂⟩ := abs_le.mp hd
+  have hrel := mul_le_mul_of_nonneg_right (relative_tail hn) ha.le
+  have hvl : 1089 / 1600 * (27 / 16 : ℝ) ^ n ≤ v n := by linarith
+  have hvu : v n ≤ 1111 / 1600 * (27 / 16 : ℝ) ^ n := by linarith
+  have hw : 0 < v n := lt_of_lt_of_le (by positivity) hvl
+  refine ⟨hw, ?_, ?_⟩
+  · rw [le_div_iff₀ hw]
+    nlinarith [mul_nonneg hT (sub_nonneg.2 hvu), mul_nonneg hn0 (sub_nonneg.2 hvl)]
+  · rw [div_le_iff₀ hw]
+    nlinarith [mul_nonneg hT (sub_nonneg.2 hvl), mul_nonneg hn0 (sub_nonneg.2 hvl)]
 
 /-- The coefficient estimates imply the absolute and successive logarithmic
 derivative bounds required for the rightmost root. -/

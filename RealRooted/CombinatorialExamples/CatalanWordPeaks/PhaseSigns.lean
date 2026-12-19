@@ -158,32 +158,28 @@ private theorem near_cross_parts {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Rea
   let a := radius d
   let z := nearPoint d
   let w := farPoint d
-  let u : ℂ := 1 - z / w
-  let v : ℂ := 1 - z / conj w
   have ⟨hd, hD⟩ : 0 < d ∧ d < 1 := cosine_in_unit hθ
   have ha : 0 < a := radius_pos hd.le
   have haC : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha.ne'
-  have haz : ‖z‖ = a := nearPoint_norm hd hD
   have haw : ‖w‖ = a⁻¹ := farPoint_norm hd hD
   have hw : w ≠ 0 := norm_pos_iff.mp (by rw [haw]; exact inv_pos.2 ha)
   have hwc : conj w ≠ 0 := fun h => hw (by simpa using congrArg (fun x : ℂ => conj x) h)
   have hzr : z.re = a * d := rfl
-  have hzi : z.im = a * s := by
-    rw [show z.im = a * Real.sqrt (1 - d ^ 2) from nearPoint_im_eq hd]
-    rw [show Real.sqrt (1 - d ^ 2) = s from sin_eq_sqrt_cos ⟨hθ.1.le, hθ.2.le⟩]
+  have hzi : z.im = a * s :=
+    (nearPoint_im_eq hd).trans (congrArg _ (sin_eq_sqrt_cos ⟨hθ.1.le, hθ.2.le⟩))
   have htrig : s ^ 2 + d ^ 2 = 1 := Real.sin_sq_add_cos_sq θ
   have har : a ^ 2 * (1 + 2 * d) = 1 := radius_relation hd.le
   have hww : w * conj w = ((a⁻¹ ^ 2 : ℝ) : ℂ) := by
     rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, haw]
   have hws : w + conj w = ((-(2 * a * d) : ℝ) : ℂ) := by
     rw [Complex.add_conj]
-    change ((2 * (-(a * d)) : ℝ) : ℂ) = _
-    push_cast
+    congr 1
+    change 2 * -(a * d) = _
     ring
-  have hx_form : u * v = 1 + ((2 * a ^ 3 * d : ℝ) : ℂ) * z + ((a ^ 2 : ℝ) : ℂ) * z ^ 2 := by
+  have hx_form : (1 - z / w) * (1 - z / conj w) =
+      1 + ((2 * a ^ 3 * d : ℝ) : ℂ) * z + ((a ^ 2 : ℝ) : ℂ) * z ^ 2 := by
     calc
       _ = 1 - z * (w + conj w) / (w * conj w) + z ^ 2 / (w * conj w) := by
-        dsimp only [u, v]
         field_simp [hw, hwc]
         ring
       _ = _ := by
@@ -191,22 +187,13 @@ private theorem near_cross_parts {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ) (Rea
         push_cast
         field_simp [haC]
         ring
-  have hxr : (u * v).re = 4 * a ^ 2 * d := by
-    calc
-      _ = 1 + (a ^ 2) ^ 2 * (4 * d ^ 2 - (s ^ 2 + d ^ 2)) := by
-        rw [hx_form]
-        simp only [Complex.add_re, Complex.one_re, pow_two, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, zero_mul, sub_zero, hzr, hzi]
-        ring
-      _ = (a ^ 2 * (1 + 2 * d)) ^ 2 + (a ^ 2) ^ 2 * (4 * d ^ 2 - 1) := by rw [htrig, har, one_pow]
-      _ = (4 * a ^ 2 * d) * (a ^ 2 * (1 + 2 * d)) := by ring
-      _ = _ := by rw [har, mul_one]
-  have hxi : (u * v).im = 4 * a ^ 4 * d * s := by
-    rw [hx_form]
-    simp only [Complex.add_im, Complex.one_im, pow_two, Complex.mul_im, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, zero_add, add_zero, hzr, hzi]
-    ring
-  exact ⟨hxr, hxi⟩
+  refine ⟨?_, ?_⟩ <;> rw [hx_form] <;>
+    simp only [Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im, pow_two,
+      Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+      zero_add, add_zero, hzr, hzi]
+  · linear_combination (-(a ^ 2) ^ 2) * htrig +
+      (4 * a ^ 2 * d - a ^ 2 * (1 + 2 * d) - 1) * har
+  · ring
 
 /-- Principal roots of right-half-plane factors add their half arguments without wrapping. -/
 private theorem unitOf_principalRoot_mul {u v : ℂ} (hur : 0 < u.re) (hvr : 0 < v.re) :

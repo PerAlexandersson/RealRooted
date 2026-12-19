@@ -84,66 +84,53 @@ private lemma sign_lemma (A : ℝ) (m : ℕ) (hm : 1 ≤ m) (hA : A ≠ 0)
   linarith
 
 /-- Local analysis at a real root which is not a root of `G`. -/
-private lemma local_pole (F G : ℝ[X]) (hF : F ≠ 0) (r : ℝ) (hr : F.IsRoot r)
+private theorem local_pole (F G : ℝ[X]) (hF : F ≠ 0) (r : ℝ) (hr : F.IsRoot r)
     (hG : G.eval r ≠ 0)
     (hUHP : ∀ w : ℂ, 0 < w.im →
       (F.map (algebraMap ℝ ℂ)).eval w ≠ 0 ∧
         ((G.map (algebraMap ℝ ℂ)).eval w / (F.map (algebraMap ℝ ℂ)).eval w).im ≤ 0) :
     F.rootMultiplicity r = 1 ∧ 0 < G.eval r / (F /ₘ (X - C r)).eval r := by
   set m := F.rootMultiplicity r with hm
-  have hm1 : 1 ≤ m := (rootMultiplicity_pos hF).2 hr
   set F1 := F /ₘ (X - C r) ^ m with hF1
   have hFe : (X - C r) ^ m * F1 = F := pow_mul_divByMonic_rootMultiplicity_eq F r
   have hF1r : F1.eval r ≠ 0 := eval_divByMonic_pow_rootMultiplicity_ne_zero r hF
   set A := G.eval r / F1.eval r with hA
-  have hA0 : A ≠ 0 := div_ne_zero hG hF1r
   have key : ∀ θ : ℝ, 0 < θ → θ < Real.pi → 0 ≤ A * Real.sin (m * θ) := by
     intro θ hθ0 hθπ
     set ζ : ℂ := Complex.exp (θ * Complex.I) with hζ
     have hζ0 : ζ ≠ 0 := Complex.exp_ne_zero _
-    have hζim : ζ.im = Real.sin θ := Complex.exp_ofReal_mul_I_im θ
-    have hsin : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ0 hθπ
     set φ : ℝ → ℂ := fun s => aeval ((r : ℂ) + s * ζ) G /
       (ζ ^ m * aeval ((r : ℂ) + s * ζ) F1) with hφ
+    have hev : ∀ Q : ℝ[X], aeval (r : ℂ) Q = ((Q.eval r : ℝ) : ℂ) := fun Q => by
+      rw [← Complex.coe_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval]
     have hφ0 : φ 0 = (A : ℂ) * Complex.exp ((-(m * θ) : ℝ) * Complex.I) := by
-      simp only [hφ, hA, Complex.ofReal_zero, zero_mul, add_zero]
-      rw [← Complex.coe_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval,
-        aeval_algebraMap_apply_eq_algebraMap_eval, hζ, ← Complex.exp_nat_mul]
-      simp only [Complex.coe_algebraMap]
+      simp only [hφ, hA, Complex.ofReal_zero, zero_mul, add_zero, hev, hζ]
       have harg : ((-(m * θ) : ℝ) : ℂ) * Complex.I = -(m * (θ * Complex.I)) := by push_cast; ring
-      rw [harg, Complex.exp_neg]
+      rw [← Complex.exp_nat_mul, harg, Complex.exp_neg]
       push_cast; field_simp [hF1r, Complex.exp_ne_zero]
     have hcont : ContinuousAt φ 0 := by
       have hc : ∀ Q : ℝ[X], Continuous (fun s : ℝ => aeval ((r : ℂ) + s * ζ) Q) :=
         fun Q => (Polynomial.continuous_aeval Q).comp (by fun_prop)
-      have hden : ζ ^ m * aeval ((r : ℂ) + ((0 : ℝ) : ℂ) * ζ) F1 ≠ 0 := by
-        refine mul_ne_zero (pow_ne_zero _ hζ0) ?_
-        simp only [Complex.ofReal_zero, zero_mul, add_zero]
-        rw [← Complex.coe_algebraMap, aeval_algebraMap_apply_eq_algebraMap_eval,
-          Complex.coe_algebraMap]
-        exact Complex.ofReal_ne_zero.2 hF1r
-      exact ((hc G).continuousAt).div ((continuous_const.mul (hc F1)).continuousAt) hden
+      exact (hc G).continuousAt.div (continuous_const.mul (hc F1)).continuousAt
+        (by simpa [hev, hζ0] using hF1r)
     have hpos : ∀ s : ℝ, 0 < s → (φ s).im ≤ 0 := by
-      intro s hs
-      simp only [hφ]
+      intro s hs; simp only [hφ]
       set w : ℂ := (r : ℂ) + s * ζ with hw
       have hwim : 0 < w.im := by
-        simp only [hw, Complex.add_im, Complex.ofReal_im, Complex.im_ofReal_mul, hζim, zero_add]
-        positivity
-      obtain ⟨h1, h2⟩ := hUHP w hwim
-      simp only [eval_map_algebraMap] at h1 h2
+        simpa [hw, hζ] using mul_pos hs (Real.sin_pos_of_pos_of_lt_pi hθ0 hθπ)
       have hFw : aeval w F = ((s : ℂ) * ζ) ^ m * aeval w F1 := by rw [← hFe]; simp [hw]
-      rw [hFw] at h1 h2
+      obtain ⟨h1, h2⟩ := hUHP w hwim
+      simp only [eval_map_algebraMap, hFw] at h1 h2
       have hF1w : aeval w F1 ≠ 0 := right_ne_zero_of_mul h1
-      have hs0 : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hs.ne'
       have heq : aeval w G / (ζ ^ m * aeval w F1) =
           ((s ^ m : ℝ) : ℂ) * (aeval w G / (((s : ℂ) * ζ) ^ m * aeval w F1)) := by
+        have hs0 : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hs.ne'
         push_cast; field_simp; ring
       rw [heq, Complex.im_ofReal_mul]
       exact mul_nonpos_of_nonneg_of_nonpos (by positivity) h2
     have h0 := im_nonpos_of_continuousAt φ hcont hpos
     rw [hφ0, Complex.im_ofReal_mul, Complex.exp_ofReal_mul_I_im, Real.sin_neg] at h0; linarith
-  obtain ⟨h1, h2⟩ := sign_lemma A m hm1 hA0 key
+  obtain ⟨h1, h2⟩ := sign_lemma A m ((rootMultiplicity_pos hF).2 hr) (div_ne_zero hG hF1r) key
   exact ⟨h1, by simpa [hA, hF1, h1] using h2⟩
 
 /-- Partial fraction identity for a split polynomial with simple roots. -/

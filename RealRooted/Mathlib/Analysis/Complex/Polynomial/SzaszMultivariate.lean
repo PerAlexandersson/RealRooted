@@ -510,22 +510,18 @@ theorem norm_eval_le_of_forall_jensenOp_stable (f : MvPolynomial σ ℂ)
         (Real.sqrt (2 * Real.exp 1 ^ 2 - Real.exp 1) / (Real.exp 1 - 1)) *
         Real.exp (szaszC f * r ^ 2) := by
   classical
-  set A := szaszA f with hAdef
+  set A := szaszA f
   have hA : 0 ≤ A := szaszA_nonneg f
   set R := 2 * Real.exp 1 * A * r with hRdef
   have hR : 0 ≤ R := by positivity
-  have key : ∀ α : σ →₀ ℕ, ‖f.coeff α‖ * r ^ (∑ i, α i) ≤
+  have key (α : σ →₀ ℕ) : ‖f.coeff α‖ * r ^ (∑ i, α i) ≤
       (1 / 2 : ℝ) ^ (∑ i, α i) * Real.exp (R ^ 2 / 2) := by
-    intro α
-    set k := ∑ i, α i with hk
+    set k := ∑ i, α i
     have h1 := norm_coeff_le_of_forall_jensenOp_stable f h0 hJ α
-    have h2 := prod_pow_div_factorial_le α
     calc ‖f.coeff α‖ * r ^ k
-        ≤ ((Real.sqrt (k : ℝ))⁻¹ ^ k *
-            (∏ i, ((α i : ℝ) ^ (α i) / ((α i).factorial : ℝ))) * A ^ k) *
-            r ^ k := by
+        ≤ ((Real.sqrt (k : ℝ))⁻¹ ^ k * Real.exp 1 ^ k * A ^ k) * r ^ k := by
           gcongr
-      _ ≤ ((Real.sqrt (k : ℝ))⁻¹ ^ k * Real.exp 1 ^ k * A ^ k) * r ^ k := by gcongr
+          exact h1.trans (by gcongr; exact prod_pow_div_factorial_le α)
       _ = (1 / 2 : ℝ) ^ k * ((Real.sqrt (k : ℝ))⁻¹ * R) ^ k := by
         rw [hRdef, mul_pow, mul_pow, mul_pow, mul_pow]
         have : (1 / 2 : ℝ) ^ k * 2 ^ k = 1 := by rw [← mul_pow]; norm_num
@@ -534,31 +530,21 @@ theorem norm_eval_le_of_forall_jensenOp_stable (f : MvPolynomial σ ℂ)
         gcongr; exact pow_le_exp_sq k hR
   have hconst : 1 ≤ Real.sqrt (2 * Real.exp 1 ^ 2 - Real.exp 1) / (Real.exp 1 - 1) := by
     have he : 1 < Real.exp 1 := by have := Real.add_one_lt_exp (x := 1) one_ne_zero; linarith
-    rw [le_div_iff₀ (by linarith), one_mul]
-    apply Real.le_sqrt_of_sq_le
-    nlinarith
-  calc
-    ‖MvPolynomial.eval z f‖ ≤
-        ∑ α ∈ f.support, ‖f.coeff α‖ * r ^ (∑ i, α i) := by
+    exact (one_le_div (by linarith)).2 (Real.le_sqrt_of_sq_le (by nlinarith))
+  have hR2 : R ^ 2 / 2 = szaszC f * r ^ 2 := by rw [szaszC_eq, hRdef]; ring
+  calc ‖MvPolynomial.eval z f‖ ≤ ∑ α ∈ f.support, ‖f.coeff α‖ * r ^ (∑ i, α i) := by
         rw [MvPolynomial.eval_eq']
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun α _ => ?_)
-        rw [norm_mul, norm_prod]
-        gcongr
-        rw [← Finset.prod_pow_eq_pow_sum]
+        rw [norm_mul, norm_prod, ← Finset.prod_pow_eq_pow_sum]
         gcongr with i
         rw [norm_pow]
         gcongr
         exact hz i
-    _ ≤ ∑ α ∈ f.support, (1 / 2 : ℝ) ^ (∑ i, α i) * Real.exp (R ^ 2 / 2) :=
-        Finset.sum_le_sum fun α _ => key α
-    _ = (∑ α ∈ f.support, (1 / 2 : ℝ) ^ (∑ i, α i)) * Real.exp (R ^ 2 / 2) := by
-        rw [Finset.sum_mul]
-    _ ≤ 2 ^ Fintype.card σ * Real.exp (R ^ 2 / 2) := by
+    _ ≤ (∑ α ∈ f.support, (1 / 2 : ℝ) ^ (∑ i, α i)) * Real.exp (R ^ 2 / 2) := by
+        rw [Finset.sum_mul]; exact Finset.sum_le_sum fun α _ => key α
+    _ ≤ 2 ^ Fintype.card σ * 1 * Real.exp (szaszC f * r ^ 2) := by
+        rw [← hR2, mul_one]
         gcongr; exact sum_half_pow_le _
-    _ = 2 ^ Fintype.card σ * 1 * Real.exp (szaszC f * r ^ 2) := by
-        rw [szaszC_eq, mul_one]
-        congr 2
-        rw [hRdef]; ring
     _ ≤ _ := by gcongr
 
 end MvPolynomial

@@ -584,44 +584,28 @@ theorem quadraticInterlacingPencil_one_positive_crossing_exact_drop
       ((quadraticInterlacingPencil F G H R).roots.filter (r < ·)).card +
         (quadraticParameterEvaluation F G H r).roots.count a ∧
       (quadraticParameterEvaluation F G H r).roots.count a = 1 := by
-  let q := quadraticParameterEvaluation F G H r
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by simp [hrs]
-  obtain ⟨haq, hapos⟩ := mem_positiveQuadraticParameterRoots_iff.mp hamem
-  have haroot : q.IsRoot a := Polynomial.isRoot_of_mem_roots haq
-  have haQroot : (quadraticInterlacingPencil F G H a).IsRoot r :=
-    (quadraticParameterEvaluation_isRoot_iff F G H r a).1 haroot
+  obtain ⟨haq, hapos⟩ := mem_positiveQuadraticParameterRoots_iff.mp
+    (by simp [hrs] : a ∈ positiveQuadraticParameterRoots F G H r)
   have hjump :=
     quadraticInterlacingPencil_card_roots_gt_left_le_right_add_one
-      (show (0 : ℝ) < a from hapos) haR hD hdegree hdegree_local hsplits
-      hsimple haQroot
+      hapos haR hD hdegree hdegree_local hsplits hsimple
+      ((quadraticParameterEvaluation_isRoot_iff F G H r a).1
+        (Polynomial.isRoot_of_mem_roots haq))
       (fun μ hμ => quadraticParameterEvaluation_not_isRoot_before_first_positive
         hrF hrH hrs hμ.1 hμ.2)
       (fun μ hμ => quadraticParameterEvaluation_not_isRoot_after_last_positive
         hrF (xs := []) (by simpa using hrs) hμ.1)
-  have hmult : 1 ≤ q.roots.count a := Multiset.one_le_count_iff_mem.mpr haq
-  have hsum :=
-    sum_count_positiveQuadraticParameterRoots_eq_positiveRootCount F G H r
-  rw [hrs] at hsum
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-    add_zero] at hsum
-  have hbudget0 := quadraticParameterEvaluation_positiveRootCount_le
+  have hmult := Multiset.one_le_count_iff_mem.mpr haq
+  have hsum : (quadraticParameterEvaluation F G H r).roots.count a =
+      (quadraticParameterEvaluation F G H r).positiveRootCount := by
+    simpa [hrs] using sum_count_positiveQuadraticParameterRoots_eq_positiveRootCount F G H r
+  have hbudget := quadraticParameterEvaluation_positiveRootCount_le
     hFpos hGpos hHpos hFG hGH hrF hrG hrH
-  have hbudget : q.roots.count a ≤
-      (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    rwa [hsum]
-  have hFleH : (F.roots.filter (r < ·)).card ≤
-      (H.roots.filter (r < ·)).card := by
-    have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1
-    have hGHcount := (rootCountAboveOriented_of_strictInterl hGH r).1
-    exact_mod_cast hFGcount.trans hGHcount
+  have hFleH : (F.roots.filter (r < ·)).card ≤ (H.roots.filter (r < ·)).card := by
+    exact_mod_cast ((rootCountAboveOriented_of_strictInterl hFG r).1.trans
+      (rootCountAboveOriented_of_strictInterl hGH r).1)
   have hQ0 : quadraticInterlacingPencil F G H 0 = H := by simp [quadraticInterlacingPencil]
-  have hdrop := Nat.sub_add_cancel hFleH
   rw [hQ0, hR] at hjump ⊢
-  change q.roots.count a ≤ _ at hbudget
-  have hmult_eq_drop : q.roots.count a =
-      (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    lia
-  rw [hmult_eq_drop]
   constructor <;> lia
 
 /-- Two ordered positive crossings bound each neighboring chamber drop by one. -/

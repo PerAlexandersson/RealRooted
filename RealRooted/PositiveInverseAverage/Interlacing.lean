@@ -251,7 +251,6 @@ theorem roots_transform_X_pow {w s : ι → ℝ} {h : ℝ}
   let r : Fin n → ℝ := fun i => -((n - 1 - i.val : ℕ) : ℝ) * h
   let q := transform w s hsum h (X ^ n)
   have hq : q ≠ 0 := transform_ne_zero w s hsum h (pow_ne_zero n X_ne_zero)
-  have hqdeg : q.natDegree = n := by rw [natDegree_transform, natDegree_X_pow]
   have hroot : ∀ i, (risingFactorialPolynomial h n).IsRoot (r i) :=
     fun i => eval_risingFactorialPolynomial_grid h (by lia : n - 1 - i.val < n)
   obtain ⟨_, _, z, hzmono, hzroots, hzloc⟩ := inverse_roots_Ico hw hsum hs
@@ -259,46 +258,29 @@ theorem roots_transform_X_pow {w s : ι → ℝ} {h : ℝ}
     r hroot (fun i j hij => by simpa only [sub_zero] using grid_gap hh n i j hij)
     (hnot.exists_shift_gt hs)
   rw [← transform_X_pow] at hzroots
-  have hy : ∀ i, ∃ y ∈ Set.Ioc (r i - h) (r i), q.IsRoot y := by
-    intro i
-    apply exists_zero_of_sum_eq_zero_Ioc hw
-      (t := fun j => r i - s j) (f := fun x => q.eval x)
-    · exact fun j => ⟨sub_le_sub_left (hs j).2 _, sub_le_self _ (hs j).1⟩
-    · exact q.continuous.continuousOn
-    · rw [← eval_average]
+  choose y hy using fun i => exists_zero_of_sum_eq_zero_Ioc (t := fun j => r i - s j)
+    (f := fun x => q.eval x) hw (fun j => ⟨sub_le_sub_left (hs j).2 _, sub_le_self _ (hs j).1⟩)
+    q.continuous.continuousOn
+    (by
+      rw [← eval_average]
       change (average w s (transform w s hsum h (X ^ n))).eval (r i) = 0
       rw [average_transform, basisTransform_X_pow]
-      exact hroot i
-    · obtain ⟨k, hkw, hks⟩ := hnot.exists_shift_lt hs
-      exact ⟨k, hkw, sub_lt_sub_left hks (r i)⟩
-  choose y hy using hy
-  have hymono : StrictMono y := by
-    exact fun i j hij => ((hy i).1.2.trans (grid_gap hh n i j hij)).trans_lt (hy j).1.1
-  have hysub : univ.val.map y ≤ q.roots := by
-    apply (Multiset.le_iff_subset (univ.nodup.map hymono.injective)).mpr
-    intro x hx
-    obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hx
-    exact (mem_roots hq).mpr (hy i).2
-  have hyroots : univ.val.map y = q.roots := by
-    apply Multiset.eq_of_le_of_card_le hysub
-    simpa only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin, ← hqdeg]
-      using card_roots' q
-  have hrange : Set.range z = Set.range y := by
-    apply Set.Subset.antisymm
-    · rintro x ⟨i, rfl⟩
-      have hx : z i ∈ q.roots := by rw [← hzroots]; simp
-      rw [← hyroots] at hx
-      obtain ⟨j, _, hj⟩ := Multiset.mem_map.mp hx
-      exact ⟨j, hj⟩
-    · rintro x ⟨i, rfl⟩
-      have hx : y i ∈ q.roots := by rw [← hyroots]; simp
-      rw [← hzroots] at hx
-      obtain ⟨j, _, hj⟩ := Multiset.mem_map.mp hx
-      exact ⟨j, hj⟩
-  have hzy : z = y := hzmono.eq_of_range_eq hymono hrange
-  refine ⟨hasSimpleRoots_transform_X_pow hw hsum hs hh hnot n,
-    z, hzmono, hzroots, ?_⟩
-  intro i
+      exact hroot i)
+    (let ⟨k, hkw, hks⟩ := hnot.exists_shift_lt hs; ⟨k, hkw, sub_lt_sub_left hks (r i)⟩)
+  have hymono : StrictMono y := fun i j hij =>
+    ((hy i).1.2.trans (grid_gap hh n i j hij)).trans_lt (hy j).1.1
+  have hyroots : univ.val.map y = q.roots :=
+    Multiset.eq_of_le_of_card_le
+      ((Multiset.le_iff_subset (univ.nodup.map hymono.injective)).mpr fun x hx => by
+        obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hx
+        exact (mem_roots hq).mpr (hy i).2)
+      (by
+        simpa only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin,
+          ← (by rw [natDegree_transform, natDegree_X_pow] : q.natDegree = n)]
+          using card_roots' q)
+  have key (f : Fin n → ℝ) : Set.range f = {x | x ∈ univ.val.map f} := by ext; simp
+  have hzy : z = y := hzmono.eq_of_range_eq hymono (by rw [key z, key y, hzroots, hyroots])
+  refine ⟨hasSimpleRoots_transform_X_pow hw hsum hs hh hnot n, z, hzmono, hzroots, fun i => ?_⟩
   exact ⟨by rw [congrFun hzy i]; exact (hy i).1.1, by simpa only [sub_zero] using (hzloc i).2⟩
 
 end RealRooted.PositiveInverseAverage

@@ -247,34 +247,17 @@ private theorem strictInterl_of_allComboRealRooted_of_no_common
     obtain ⟨qg, hqg⟩ := dvd_iff_isRoot.mpr hrg
     have hqf_ne : qf ≠ 0 := by simp_all
     have hqg_ne : qg ≠ 0 := by simp_all
-    have hqf_rr : (qf ≠ 0 ∧ qf.Splits) :=
-      isRealRooted_of_dvd hf.1 hf.2 hqf_ne ⟨X - C r, by grind⟩
-    have hqg_rr : (qg ≠ 0 ∧ qg.Splits) :=
-      isRealRooted_of_dvd hg.1 hg.2 hqg_ne ⟨X - C r, by grind⟩
-    have hqhall : AllComboRealRooted qf qg :=
-      hall.common_root_reduction hqf hqg
-    have hqdeg : qf.natDegree + 1 = qg.natDegree ∨ qf.natDegree = qg.natDegree := by
-      rcases hdeg with hsucc | hsame
-      · rw [hqf, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C,
-          hqg, natDegree_mul (X_sub_C_ne_zero r) hqg_ne, natDegree_X_sub_C] at hsucc
-        lia
-      · rw [hqf, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C,
-          hqg, natDegree_mul (X_sub_C_ne_zero r) hqg_ne, natDegree_X_sub_C] at hsame
-        lia
-    have hqf_deg_lt : qf.natDegree < n := by
-      rw [← hfdeg, hqf, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C]
-      lia
-    have hstrictInterl_q : StrictInterl qf qg ∨ StrictInterl qg qf :=
-      ih qf.natDegree hqf_deg_lt rfl hqf_rr hqg_rr hqhall hqdeg
-    rcases hstrictInterl_q with hstrictInterl_q | hstrictInterl_q
-    · have hstrictInterl_mul : StrictInterl ((X - C r) * qf) ((X - C r) * qg) :=
-        hstrictInterl_q.mul_common_factor
-          (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2
-      lia
-    · have hstrictInterl_mul : StrictInterl ((X - C r) * qg) ((X - C r) * qf) :=
-        hstrictInterl_q.mul_common_factor
-          (isRealRooted_X_sub_C r).1 (isRealRooted_X_sub_C r).2
-      lia
+    have hd (q : ℝ[X]) (hq : q ≠ 0) : ((X - C r) * q).natDegree = q.natDegree + 1 := by
+      rw [natDegree_mul (X_sub_C_ne_zero r) hq, natDegree_X_sub_C]; lia
+    have hr := isRealRooted_X_sub_C r
+    have := ih qf.natDegree (by rw [← hfdeg, hqf, hd _ hqf_ne]; lia) rfl
+      (isRealRooted_of_dvd hf.1 hf.2 hqf_ne ⟨X - C r, by grind⟩)
+      (isRealRooted_of_dvd hg.1 hg.2 hqg_ne ⟨X - C r, by grind⟩)
+      (hall.common_root_reduction hqf hqg)
+      (by rw [hqf, hqg, hd _ hqf_ne, hd _ hqg_ne] at hdeg; lia)
+    rcases this with h | h
+    · exact Or.inl (hqf ▸ hqg ▸ h.mul_common_factor hr.1 hr.2)
+    · exact Or.inr (hqf ▸ hqg ▸ h.mul_common_factor hr.1 hr.2)
 /-- **Obreschkoff's theorem** (Brändén, Theorem 7.7.3): `f` and `g` interlace
 if and only if every polynomial in the real linear span `{αf + βg : α, β ∈ ℝ}`
 is real-rooted (or zero).
