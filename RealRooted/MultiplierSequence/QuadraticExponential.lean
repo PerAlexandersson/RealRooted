@@ -158,33 +158,17 @@ theorem isPFMultiplierSequence_quadraticExponentialMultiplier
   let N : ℕ → ℕ := fun n => n + M + 1
   let gamma : ℕ → ℕ → ℝ := fun n k =>
     truncatedOneStep d (t / N n) k ^ N n
-  have hN_pos (n : ℕ) : 0 < N n := by simp [N]
-  have hstep_nonneg (n k : ℕ) : 0 ≤ truncatedOneStep d (t / N n) k := by
-    apply truncatedOneStep_nonneg (div_nonneg ht (Nat.cast_nonneg _))
-    have hMN : (M : ℝ) ≤ N n := by
-      dsimp [N]
-      push_cast
-      linarith [show (0 : ℝ) ≤ n from Nat.cast_nonneg n]
-    have hden : (0 : ℝ) < N n := by exact_mod_cast hN_pos n
-    apply (div_mul_eq_mul_div _ _ _).trans_le
-    exact (div_le_one hden).2 (hM.trans hMN)
-  have hgamma_pf (n : ℕ) :
-      IsPFPolynomial (jensenPolynomial d (gamma n)) := by
-    have hden : (0 : ℝ) < N n := by exact_mod_cast hN_pos n
-    have hMN : (M : ℝ) ≤ N n := by
-      dsimp [N]
-      push_cast
-      linarith [show (0 : ℝ) ≤ n from Nat.cast_nonneg n]
-    have hJ := isPFPolynomial_jensenPolynomial_truncatedOneStep
-      (d := d) (s := t / N n)
-      (mul_nonneg (div_nonneg ht hden.le) (by positivity))
-      ((div_mul_eq_mul_div _ _ _).trans_le ((div_le_one hden).2 (hM.trans hMN)))
-    have hfinite : IsFinitePFMultiplierSequence d
-        (truncatedOneStep d (t / N n)) :=
+  have hden (n : ℕ) : (0 : ℝ) < N n := Nat.cast_pos.2 (Nat.succ_pos _)
+  have hle (n : ℕ) : t / N n * fallingTwo d ≤ 1 := by
+    rw [div_mul_eq_mul_div, div_le_one (hden n)]
+    exact hM.trans (by dsimp [N]; push_cast; linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
+  have hgamma_pf (n : ℕ) : IsPFPolynomial (jensenPolynomial d (gamma n)) := by
+    have hfin : IsFinitePFMultiplierSequence d (truncatedOneStep d (t / N n)) :=
       (isFinitePFMultiplierSequence_iff_jensenPolynomial
-        (hstep_nonneg n)).2 hJ
-    exact isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence
-      (hfinite.pow (N n))
+        (truncatedOneStep_nonneg (div_nonneg ht (Nat.cast_nonneg _)) (hle n))).2
+        (isPFPolynomial_jensenPolynomial_truncatedOneStep (d := d) (s := t / N n)
+          (mul_nonneg (div_nonneg ht (hden n).le) (by positivity)) (hle n))
+    exact isPFPolynomial_jensenPolynomial_of_finitePFMultiplierSequence (hfin.pow (N n))
   apply IsPFPolynomial.of_coeff_tendsto hgamma_pf
   intro k
   simp only [coeff_jensenPolynomial]

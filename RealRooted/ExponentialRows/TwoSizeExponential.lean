@@ -81,15 +81,11 @@ theorem factorialCoeff_exp_two_size (p q : ℝ[X]) (n : ℕ) :
   let G : PowerSeries ℝ[X] := PowerSeries.C p * PowerSeries.X +
     PowerSeries.C q * PowerSeries.X ^ 2
   let H : PowerSeries ℝ[X] := (PowerSeries.exp ℝ[X]).subst G
-  have hG : PowerSeries.constantCoeff G = 0 := by
-    simp only [G, map_add, map_mul, map_pow, PowerSeries.constantCoeff_X,
-      zero_pow two_ne_zero, mul_zero, add_zero]
+  have hG : PowerSeries.constantCoeff G = 0 := by simp [G]
   have h0 : factorialCoeff H 0 = 1 := by
-    rw [factorialCoeff, Nat.factorial_zero, Nat.cast_one, map_one, one_mul,
-      PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.constantCoeff_eq,
+    simpa [factorialCoeff, H, PowerSeries.constantCoeff_eq,
       PowerSeries.constantCoeff_subst_of_constantCoeff_zero hG]
-    change (algebraMap ℝ[X] ℝ[X]) (PowerSeries.constantCoeff (PowerSeries.exp ℝ[X])) = 1
-    rw [PowerSeries.constantCoeff_exp, map_one]
+      using PowerSeries.constantCoeff_exp
   have hder : PowerSeries.derivative H =
       PowerSeries.C p * H + PowerSeries.C (2 * q) * (PowerSeries.X * H) := by
     dsimp only [H]
@@ -97,30 +93,23 @@ theorem factorialCoeff_exp_two_size (p q : ℝ[X]) (n : ℕ) :
       (PowerSeries.HasSubst.of_constantCoeff_zero' hG), PowerSeries.derivative_exp]
     have hDG : PowerSeries.derivative G =
         PowerSeries.C p + PowerSeries.C (2 * q) * PowerSeries.X := by
-      simp only [G, map_add, PowerSeries.derivative.leibniz, PowerSeries.derivative_C,
-        PowerSeries.derivative_X, PowerSeries.derivative_X_pow, Nat.cast_ofNat,
-        Nat.reduceSub, pow_one, smul_eq_mul, map_mul, map_ofNat]
+      simp [G, pow_two, map_ofNat PowerSeries.C 2]
       ring
     rw [hDG]
-    change H * _ = _
     ring
-  have h1 : factorialCoeff H 1 = p := by
+  induction n using Nat.twoStepInduction with
+  | zero => exact h0
+  | one =>
     have hh := congrArg (fun f => factorialCoeff f 0) hder
     rw [factorialCoeff_derivative, factorialCoeff_add, factorialCoeff_C_mul,
       factorialCoeff_C_mul, h0] at hh
-    have hz : factorialCoeff (PowerSeries.X * H) 0 = 0 := by
-      simp only [factorialCoeff, PowerSeries.coeff_zero_X_mul, mul_zero]
-    simpa only [hz, mul_zero, add_zero, mul_one] using hh
-  induction n using Nat.twoStepInduction with
-  | zero => exact h0
-  | one => exact h1
+    simpa [factorialCoeff] using hh
   | more n ih ih' =>
     have hh := congrArg (fun f => factorialCoeff f (n + 1)) hder
     rw [factorialCoeff_derivative, factorialCoeff_add, factorialCoeff_C_mul,
       factorialCoeff_C_mul, factorialCoeff_X_mul, ih, ih'] at hh
     rw [hermiteHomogeneous_add_two, hh]
-    simp only [map_add, map_one, map_natCast]
-    push_cast
+    push_cast [map_add, map_one, map_natCast]
     ring
 
 /-- The polynomial-weight two-size exponential has split rows whenever its

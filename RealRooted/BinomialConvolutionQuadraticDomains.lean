@@ -111,45 +111,28 @@ theorem forall_splits_quadratic_iff {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 < A)
       J ⊆ {r | 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D} := by
   refine ⟨source_subset_of_forall_splits hθ hA.le, fun h p hp => ?_⟩
   by_cases hdisc : 0 ≤ B ^ 2 - 4 * A * D
-  · let t := Real.sqrt (B ^ 2 - 4 * A * D)
-    let u := (-B - t) / (2 * A)
-    let v := (-B + t) / (2 * A)
-    have ht : 0 ≤ t := Real.sqrt_nonneg _
-    have ht2 : t ^ 2 = B ^ 2 - 4 * A * D := Real.sq_sqrt hdisc
-    have hu : 2 * A * u = -B - t := by dsimp [u]; field_simp
-    have hv : 2 * A * v = -B + t := by dsimp [v]; field_simp
-    have huv : u ≤ v := by nlinarith
-    have hW : {r | (C A * X ^ 2 + C B * X + C D : ℝ[X]).eval r ≤ 0} = Icc u v := by
-      ext r
-      simp only [mem_ofPred_eq, eval_add, eval_mul, eval_C, eval_pow, eval_X, mem_Icc]
-      have hid : 4 * A * (A * r ^ 2 + B * r + D) = (2 * A * r + B) ^ 2 - t ^ 2 := by
-        rw [ht2]
-        ring
+  · obtain ⟨t, ht, ht2⟩ : ∃ t : ℝ, 0 ≤ t ∧ t ^ 2 = B ^ 2 - 4 * A * D :=
+      ⟨_, Real.sqrt_nonneg _, Real.sq_sqrt hdisc⟩
+    have h2A : 0 < 2 * A := by positivity
+    obtain ⟨u, v, huv, hW⟩ : ∃ u v : ℝ, u ≤ v ∧
+        {r | (C A * X ^ 2 + C B * X + C D : ℝ[X]).eval r ≤ 0} = Icc u v := by
+      refine ⟨(-B - t) / (2 * A), (-B + t) / (2 * A), div_le_div_of_nonneg_right (by linarith)
+        h2A.le, Set.ext fun r => ?_⟩
+      simp only [mem_ofPred_eq, eval_add, eval_mul, eval_C, eval_pow, eval_X, mem_Icc,
+        div_le_iff₀ h2A, le_div_iff₀ h2A]
       constructor
       · intro hr
         have hsq : (2 * A * r + B) ^ 2 ≤ t ^ 2 := by nlinarith
-        have habs : -t ≤ 2 * A * r + B ∧ 2 * A * r + B ≤ t := by constructor <;> nlinarith
-        constructor <;> nlinarith [habs.1, habs.2]
+        constructor <;> nlinarith [abs_le_of_sq_le_sq' hsq ht]
       · intro hr
-        have hprod : 0 ≤ (2 * A * r + B + t) * (t - (2 * A * r + B)) :=
-          mul_nonneg (by nlinarith [hr.1]) (by nlinarith [hr.2])
-        nlinarith
+        nlinarith [mul_nonneg (sub_nonneg.2 hr.1) (sub_nonneg.2 hr.2)]
     exact (compact_source_suffices hθ hA.le huv hW (hp.mono h)).splits
-  · have hJ : J = ∅ := by
-      apply eq_empty_iff_forall_notMem.mpr
-      intro r hr
-      have hsr := h hr
-      change 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D at hsr
-      have hid : 4 * A * (A * r ^ 2 + B * r + D) =
-          (2 * A * r + B) ^ 2 - (B ^ 2 - 4 * A * D) := by ring
-      have hw : 0 < A * r ^ 2 + B * r + D := by nlinarith [sq_nonneg (2 * A * r + B)]
-      have := mul_pos (mul_pos (by norm_num : (0 : ℝ) < 4) hθ) hw
-      linarith
-    have hp0 : p.natDegree = 0 := by
+  · have hp0 : p.natDegree = 0 := by
       by_contra hn
       obtain ⟨r, hr⟩ := hp.splits.exists_eval_eq_zero (degree_ne_of_natDegree_ne hn)
-      have := hp.mem_of_isRoot hr
-      simp only [hJ, mem_empty_iff_false] at this
+      have hsr : 4 * θ * (A * r ^ 2 + B * r + D) ≤ B ^ 2 - 4 * A * D := h (hp.mem_of_isRoot hr)
+      have hw : 0 < A * r ^ 2 + B * r + D := by nlinarith [sq_nonneg (2 * A * r + B)]
+      nlinarith [mul_pos hθ hw]
     rw [eq_C_of_natDegree_eq_zero hp0, derivProductPowMap_C]
     exact Splits.C _
 

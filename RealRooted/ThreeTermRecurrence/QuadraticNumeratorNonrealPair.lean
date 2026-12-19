@@ -124,42 +124,25 @@ theorem exists_nonreal_roots_tendsto {s u v : ℝ} (hs : 0 < s) (hv : s < v)
       ∀ᶠ n in atTop, 0 < (z n).im ∧
         ((polynomial s u v n).map (algebraMap ℝ ℂ)).roots.filter
           (fun w => w.im ≠ 0) = {z n, starRingEnd ℂ (z n)} := by
-  classical
-  let P : ℕ → ℂ → Prop := fun n z => 0 < z.im ∧
-    ((polynomial s u v n).map (algebraMap ℝ ℂ)).roots.filter
-      (fun w => w.im ≠ 0) = {z, starRingEnd ℂ z}
-  let z : ℕ → ℂ := fun n => if h : ∃ w, P n w then Classical.choose h else 0
-  have hgood : ∀ᶠ n in atTop, P n (z n) := by
-    filter_upwards [eventually_nonreal_pair hs hv hD] with n hn
-    obtain ⟨w, hw, _, hpair⟩ := hn
-    have he : ∃ w, P n w := ⟨w, hw, hpair⟩
-    simp only [z, dite_eq_left he]
-    exact Classical.choose_spec he
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (eventually_nonreal_pair hs hv hD)
+  choose! z hz using hN
   let ζ : ℂ := (-u / 2 * (1 + s / v) : ℝ) +
     ((Real.sqrt (4 * v - u ^ 2) / 2 * (1 - s / v) : ℝ) : ℂ) * Complex.I
   have hζ : 0 < ζ.im := by
     obtain ⟨w, _, _, _, him, hJ⟩ := exists_exterior_numerator_root hs hv hD
-    have he : w + s / w = ζ := hJ
-    rwa [← he]
+    exact him.trans_eq (congrArg Complex.im hJ)
   have htend : Tendsto z atTop (𝓝 ζ) := by
     apply Metric.tendsto_nhds.2
     intro ε hε
-    have hnear : ∀ᶠ w in 𝓝 ζ, 0 < w.im :=
-      Complex.continuous_im.continuousAt.eventually (lt_mem_nhds hζ)
-    obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hnear
-    filter_upwards [hgood, isLimitOfZeros_upper hs hv hD (min ε δ) (lt_min hε hδ)]
-      with n hn hzero
-    obtain ⟨w, hwball, hwzero⟩ := hzero
-    have hwpos := hball (ball_subset_ball (min_le_right ε δ) hwball)
-    have he := upper_root_eq hn.1 hwpos hn.2 hwzero
-    rw [← he]
+    obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp
+      (Complex.continuous_im.continuousAt.eventually (lt_mem_nhds hζ) : ∀ᶠ w in 𝓝 ζ, 0 < w.im)
+    filter_upwards [eventually_ge_atTop N,
+      isLimitOfZeros_upper hs hv hD (min ε δ) (lt_min hε hδ)] with n hn ⟨w, hwball, hwzero⟩
+    rw [← upper_root_eq (hz n hn).1 (hball (ball_subset_ball (min_le_right ε δ) hwball))
+      (hz n hn).2.2 hwzero]
     exact ball_subset_ball (min_le_left ε δ) hwball
-  have hconj := Complex.continuous_conj.continuousAt.tendsto.comp htend
-  have he : starRingEnd ℂ ζ =
-      ((-u / 2 * (1 + s / v) : ℝ) -
-        ((Real.sqrt (4 * v - u ^ 2) / 2 * (1 - s / v) : ℝ) : ℂ) * Complex.I) := by
-    simp [ζ, sub_eq_add_neg, map_ofNat]
-  rw [he] at hconj
-  exact ⟨z, htend, hconj, hgood⟩
+  refine ⟨z, htend, ?_, eventually_atTop.2 ⟨N, fun n hn => ⟨(hz n hn).1, (hz n hn).2.2⟩⟩⟩
+  simpa [ζ, sub_eq_add_neg, map_ofNat, Function.comp_def] using
+    Complex.continuous_conj.continuousAt.tendsto.comp htend
 
 end RealRooted.QuadraticNumerator

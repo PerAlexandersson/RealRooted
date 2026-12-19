@@ -177,6 +177,18 @@ theorem hasCommonLeftInterleaverSeq_of_pairwiseHasCommonLeftInterleaver
   hasCommonLeftInterleaverSeq_of_pairwise_shiftedSlotIntersections
     (pairwise_shiftedSlotIntersections_of_pairwiseHasCommonLeftInterleaver hpair)
 
+/-- Two slot sets of root-splitting polynomials with a common interleaver intersect. -/
+private theorem slotSetAt_inter_nonempty {f g h : ℝ[X]} (j : ℕ) (hf : f.Splits) (hg : g.Splits)
+    (hfh : StrictInterl f h) (hgh : StrictInterl g h) :
+    (slotSetAt j f ∩ slotSetAt j g).Nonempty := by
+  by_cases hjf : j < (rootSeqDesc f).length + 1 <;>
+    by_cases hjg : j < (rootSeqDesc g).length + 1
+  · simpa [slotSetAt, hjf, hjg] using! rootSlotInterval_inter_nonempty_of_commonInterleaver hfh
+      hgh j (by simpa [hf] using hjf) (by simpa [rootSeqDesc_length hg] using hjg)
+  · simpa [slotSetAt, hjf, hjg] using slotSetAt_nonempty j f
+  · simpa [slotSetAt, hjf, hjg] using slotSetAt_nonempty j g
+  · simp [slotSetAt, hjf, hjg]
+
 /-- Chudnovsky--Seymour `3.6.2 → 3.6.3`, in the formulation needed for the
 product-sum theorem: pairwise common interleavers imply a global common
 interleaving sequence. The intended proof follows the reference in
@@ -188,46 +200,15 @@ theorem hasCommonInterleaverSeq_of_pairwiseHasCommonInterleaver
     (hpair : PairwiseHasCommonInterleaver fs) :
     HasCommonInterleaverSeq fs := by
   intro j
-  let ss : List (Set ℝ) := fs.map (slotSetAt j)
-  have hss_len : ss.length = fs.length := by simp [ss]
-  have hne : ∀ s ∈ ss, s.Nonempty := by
-    intro s hs
-    rcases List.mem_map.mp hs with ⟨f, hf, rfl⟩
-    exact slotSetAt_nonempty j f
-  have hconn : ∀ s ∈ ss, Set.OrdConnected s := by
-    intro s hs
-    rcases List.mem_map.mp hs with ⟨f, hf, rfl⟩
-    exact slotSetAt_ordConnected j f
-  have hpair_sets : ss.Pairwise (fun s t => (s ∩ t).Nonempty) := by
-    refine List.pairwise_iff_get.2 ?_
-    intro i k hik
-    let i' : Fin fs.length := ⟨i.1, by lia⟩
-    let k' : Fin fs.length := ⟨k.1, by lia⟩
-    have hik' : i' < k' := by simpa [i', k'] using hik
-    let fi : ℝ[X] := fs.get i'
-    let fk : ℝ[X] := fs.get k'
-    have hget_i : ss.get i = slotSetAt j fi := by simp [ss, i', fi, List.get_eq_getElem]
-    have hget_k : ss.get k = slotSetAt j fk := by simp [ss, k', fk, List.get_eq_getElem]
-    rw [hget_i, hget_k]
-    have hfi_rr : fi.Splits := hrr fi (List.get_mem _ _)
-    have hfk_rr : fk.Splits := hrr fk (List.get_mem _ _)
-    by_cases hjfi : j < (rootSeqDesc fi).length + 1
-    · by_cases hjfk : j < (rootSeqDesc fk).length + 1
-      · have hjfi' : j < fi.natDegree + 1 := by simpa [hfi_rr] using hjfi
-        have hjfk' : j < fk.natDegree + 1 := by simpa [rootSeqDesc_length hfk_rr] using hjfk
-        rcases hpair i' k' hik' with ⟨hh, hfi_h, hfk_h⟩
-        simpa [slotSetAt, hjfi, hjfk] using!
-          (rootSlotInterval_inter_nonempty_of_commonInterleaver hfi_h hfk_h j hjfi' hjfk')
-      · simpa [slotSetAt, hjfi, hjfk] using
-          (rootSlotInterval_nonempty (rs := rootSeqDesc fi) (rootSeqDesc_pairwise) ⟨j, hjfi⟩)
-    · by_cases hjfk : j < (rootSeqDesc fk).length + 1
-      · simpa [slotSetAt, hjfi, hjfk] using
-          (rootSlotInterval_nonempty (rs := rootSeqDesc fk) (rootSeqDesc_pairwise) ⟨j, hjfk⟩)
-      · simp [slotSetAt, hjfi, hjfk]
-  rcases listInter_nonempty_of_pairwise_ordConnected ss hne hconn hpair_sets with ⟨x, hx⟩
-  refine ⟨x, ?_⟩
-  intro f hf hjf
-  have hx_all := (mem_listInter.mp hx)
+  have hpair_sets : (fs.map (slotSetAt j)).Pairwise (fun s t => (s ∩ t).Nonempty) := by
+    rw [List.pairwise_map]
+    refine List.pairwise_iff_get.2 fun i k hik => ?_
+    obtain ⟨_, hi, hk⟩ := hpair i k hik
+    exact slotSetAt_inter_nonempty j (hrr _ (List.get_mem _ _)) (hrr _ (List.get_mem _ _)) hi hk
+  obtain ⟨x, hx⟩ := listInter_nonempty_of_pairwise_ordConnected (fs.map (slotSetAt j))
+    (by simp [slotSetAt_nonempty]) (by simp [slotSetAt_ordConnected]) hpair_sets
+  refine ⟨x, fun f hf hjf => ?_⟩
+  have hx_all := mem_listInter.mp hx
   have hmem_slot : x ∈ slotSetAt j f := by grind
   simpa [slotSetAt, hjf] using hmem_slot
 

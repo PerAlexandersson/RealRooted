@@ -74,54 +74,36 @@ private lemma dot_mulVec_comm {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.IsSymm) (
 
 /-- Stability of the quadratic form forces the reverse Cauchy–Schwarz inequality against every
 vector `a` with positive coordinates and `Q a > 0`. -/
-private lemma form_le_sq_of_stable {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.IsSymm)
+private theorem form_le_sq_of_stable {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.IsSymm)
     (hst : JumpSystem.Stable (quadPoly H)) {a : Fin n → ℝ} (ha : ∀ i, 0 < a i)
     (hQa : 0 < a ⬝ᵥ H *ᵥ a) (b : Fin n → ℝ) :
     (a ⬝ᵥ H *ᵥ a) * (b ⬝ᵥ H *ᵥ b) ≤ (a ⬝ᵥ H *ᵥ b) ^ 2 := by
   by_contra hlt
   push Not at hlt
+  have hc (x y : Fin n → ℝ) : ((x ⬝ᵥ H *ᵥ y : ℝ) : ℂ) = ∑ i, ∑ j, (H i j : ℂ) * (x i * y j) := by
+    rw [dot_mulVec_eq]; push_cast; rfl
+  have e1 (s : ℂ) : ∑ i, ∑ j, (H i j : ℂ) * (((b i : ℂ) + s * a i) * ((b j : ℂ) + s * a j)) =
+      ((b ⬝ᵥ H *ᵥ b : ℝ) : ℂ) + s * (((a ⬝ᵥ H *ᵥ b : ℝ) : ℂ) + ((b ⬝ᵥ H *ᵥ a : ℝ) : ℂ)) +
+        s ^ 2 * ((a ⬝ᵥ H *ᵥ a : ℝ) : ℂ) := by
+    simp only [hc, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  rw [dot_mulVec_comm hH b a] at e1
   set A := a ⬝ᵥ H *ᵥ a with hA
   set B := a ⬝ᵥ H *ᵥ b with hB
   set C := b ⬝ᵥ H *ᵥ b with hC
-  set r := Real.sqrt (A * C - B ^ 2) with hr
-  have hrpos : 0 < r := Real.sqrt_pos.mpr (by linarith)
-  have hr2 : r ^ 2 = A * C - B ^ 2 := Real.sq_sqrt (by linarith)
-  set s : ℂ := ⟨-B / A, r / A⟩ with hs
-  apply hst (fun i => (b i : ℂ) + s * a i)
+  have hr2 : Real.sqrt (A * C - B ^ 2) ^ 2 = A * C - B ^ 2 := Real.sq_sqrt (by linarith)
+  have hrpos : 0 < Real.sqrt (A * C - B ^ 2) := Real.sqrt_pos.mpr (by linarith)
+  set r := Real.sqrt (A * C - B ^ 2)
+  have hA0 : (A : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hQa.ne'
+  have hr2c : (r : ℂ) ^ 2 = A * C - B ^ 2 := by exact_mod_cast hr2
+  apply hst (fun i => (b i : ℂ) + (((-B + r * Complex.I) / A : ℂ)) * a i)
   · intro i
-    simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re, hs]
-    simp only [zero_add, mul_zero]
-    exact mul_pos (div_pos hrpos hQa) (ha i)
-  · rw [eval_quadPoly]
-    have hba : b ⬝ᵥ H *ᵥ a = B := by rw [dot_mulVec_comm hH, hB]
-    have e1 : ∑ i, ∑ j, (H i j : ℂ) * (((b i : ℂ) + s * a i) * ((b j : ℂ) + s * a j)) =
-        (C : ℂ) + s * ((B + B : ℝ) : ℂ) + s ^ 2 * A := by
-      have hAc : (A : ℂ) = ∑ i, ∑ j, (H i j : ℂ) * (a i * a j) := by
-        rw [hA, dot_mulVec_eq]; push_cast; rfl
-      have hBc : (B : ℂ) = ∑ i, ∑ j, (H i j : ℂ) * (a i * b j) := by
-        rw [hB, dot_mulVec_eq]; push_cast; rfl
-      have hBc' : (B : ℂ) = ∑ i, ∑ j, (H i j : ℂ) * (b i * a j) := by
-        rw [← hba, dot_mulVec_eq]; push_cast; rfl
-      have hCc : (C : ℂ) = ∑ i, ∑ j, (H i j : ℂ) * (b i * b j) := by
-        rw [hC, dot_mulVec_eq]; push_cast; rfl
-      rw [hAc, hCc, Complex.ofReal_add]
-      nth_rewrite 1 [hBc]
-      nth_rewrite 1 [hBc']
-      simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-      ring
-    rw [e1]
-    apply Complex.ext
-    · have hA0 : A ≠ 0 := hQa.ne'
-      simp only [hs, pow_two, Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.zero_re]
-      field_simp
-      nlinarith [hr2]
-    · have hA0 : A ≠ 0 := hQa.ne'
-      simp only [hs, pow_two, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.zero_im]
-      field_simp
-      ring
+    simpa [Complex.div_ofReal_im] using mul_pos (div_pos hrpos hQa) (ha i)
+  · rw [eval_quadPoly, e1]
+    refine mul_left_cancel₀ hA0 ?_
+    have hs : (A : ℂ) * ((-B + r * Complex.I) / A) = -B + r * Complex.I := mul_div_cancel₀ _ hA0
+    linear_combination (2 * B + A * ((-B + r * Complex.I) / A) + (-B + r * Complex.I)) * hs +
+      (r : ℂ) ^ 2 * Complex.I_sq - hr2c
 
 /-- **Quadratic core.**  A real symmetric matrix with nonnegative entries whose quadratic form
 `z ↦ ∑ H i j * z i * z j` is real stable has at most one positive eigenvalue. -/

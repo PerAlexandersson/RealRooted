@@ -242,6 +242,23 @@ theorem abs_rootCDF_betaProductList_sub_le {β : ℝ} (hβ : 0 < β) (hβ1 : β 
   rw [← sub_div, heq, abs_div, abs_neg, abs_of_pos hNr]
   exact (div_le_div_iff_of_pos_right hNr).mpr hcount
 
+/-- The roots of a diamond product of powers of a linear factor split at any threshold. -/
+private theorem card_roots_filter_add {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}
+    (hg : IsRealRootedIn (Icc (-1 : ℝ) 0) g) (hg1 : g.natDegree = 1) (ds : List ℕ) (t : ℝ) :
+    (((betaProductList β (ds.map fun d => g ^ d)).roots.filter (· ≤ t)).card : ℝ) +
+      ((betaProductList β (ds.map fun d => g ^ d)).roots.filter (t < ·)).card = ds.sum := by
+  have hp : ∀ p ∈ ds.map (fun d => g ^ d), IsRealRootedIn (Icc (-1 : ℝ) 0) p := by
+    intro p hmem
+    obtain ⟨d, _, rfl⟩ := List.mem_map.mp hmem
+    exact hg.pow d
+  have hn := natDegree_betaProductList hβ (fun p hmem => (hp p hmem).ne_zero)
+  simp only [List.map_map, Function.comp_def, natDegree_pow, hg1, mul_one, List.map_id'] at hn
+  have he := congrArg Multiset.card (Multiset.filter_add_not (fun r : ℝ => r ≤ t)
+    (betaProductList β (ds.map fun d => g ^ d)).roots)
+  simp only [Multiset.card_add, not_le] at he
+  rw [← (isRealRootedIn_betaProductList hβ hp).splits.natDegree_eq_card_roots, hn] at he
+  exact_mod_cast he
+
 /-- The normalized bound is attained for every prescribed list of factor degrees with
 positive total degree, at one threshold strictly below zero. -/
 theorem exists_rootCDF_betaProductList_endpoints {β : ℝ} (hβ : 0 < β)
@@ -252,46 +269,17 @@ theorem exists_rootCDF_betaProductList_endpoints {β : ℝ} (hβ : 0 < β)
         (((betaProductList β (ds.map fun d => (X : ℝ[X]) ^ d)).roots.filter
           (· ≤ t)).card : ℝ) / ds.sum| = ((ds.foldr max 0 : ℕ) : ℝ) / ds.sum := by
   obtain ⟨t, ht, hcount⟩ := exists_rootCountAbove_betaProductList_endpoints hβ ds
-  have hcard (a : ℝ) (ha : a ∈ Icc (0 : ℝ) 1) :
-      (((betaProductList β (ds.map fun d => (X + C a : ℝ[X]) ^ d)).roots.filter
-        (· ≤ t)).card : ℝ) +
-      ((betaProductList β (ds.map fun d => (X + C a : ℝ[X]) ^ d)).roots.filter
-        (t < ·)).card = ds.sum := by
-    have hlinear : IsRealRootedIn (Icc (-1 : ℝ) 0) (X + C a : ℝ[X]) := by
-      simpa only [map_neg, sub_neg_eq_add] using IsRealRootedIn.X_sub_C
-        (show -a ∈ Icc (-1 : ℝ) 0 from ⟨by linarith [ha.2], by linarith [ha.1]⟩)
-    have hp : ∀ p ∈ ds.map (fun d => (X + C a : ℝ[X]) ^ d),
-        IsRealRootedIn (Icc (-1 : ℝ) 0) p := by
-      intro p hmem
-      obtain ⟨d, _, rfl⟩ := List.mem_map.mp hmem
-      exact hlinear.pow d
-    have hd := natDegree_betaProductList hβ (fun p hmem => (hp p hmem).ne_zero)
-    have hsplit := (isRealRootedIn_betaProductList hβ hp).splits.natDegree_eq_card_roots
-    have hn : (betaProductList β (ds.map fun d => (X + C a : ℝ[X]) ^ d)).natDegree =
-        ds.sum := by
-      simpa only [List.map_map, Function.comp_def, natDegree_pow, natDegree_X_add_C,
-        mul_one, List.map_id'] using hd
-    have he := congrArg Multiset.card (Multiset.filter_add_not (fun r : ℝ => r ≤ t)
-      (betaProductList β (ds.map fun d => (X + C a : ℝ[X]) ^ d)).roots)
-    simp only [Multiset.card_add, not_le] at he
-    rw [← hsplit, hn] at he
-    exact_mod_cast he
-  have hL := hcard 1 (by norm_num)
-  have hU := hcard 0 (by norm_num)
-  simp only [C_1] at hL
-  simp only [C_0, add_zero] at hU
-  have hcr :
-      (((betaProductList β (ds.map fun d => (X : ℝ[X]) ^ d)).roots.filter (t < ·)).card : ℝ) -
-      ((betaProductList β (ds.map fun d => (X + 1 : ℝ[X]) ^ d)).roots.filter (t < ·)).card =
-        ds.foldr max 0 := by exact_mod_cast hcount
-  have heq :
-      (((betaProductList β (ds.map fun d => (X + 1 : ℝ[X]) ^ d)).roots.filter
-        (· ≤ t)).card : ℝ) -
-      ((betaProductList β (ds.map fun d => (X : ℝ[X]) ^ d)).roots.filter
-        (· ≤ t)).card = ds.foldr max 0 := by linarith
+  have hU := card_roots_filter_add hβ (IsRealRootedIn.X (by norm_num)) natDegree_X ds t
+  have hL := card_roots_filter_add hβ (g := (X + 1 : ℝ[X]))
+    (by simpa using IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1 : ℝ) 0 by norm_num))
+    (by simp) ds t
+  have hc := congrArg (Int.cast : ℤ → ℝ) hcount
+  push_cast at hc
   refine ⟨t, ht, ?_⟩
-  rw [← sub_div, heq, abs_div, abs_of_nonneg (Nat.cast_nonneg _),
-    abs_of_pos (show (0 : ℝ) < ds.sum by exact_mod_cast Nat.pos_of_ne_zero hds)]
+  rw [← sub_div, abs_div, abs_of_pos (by exact_mod_cast Nat.pos_of_ne_zero hds : (0 : ℝ) < ds.sum)]
+  congr 1
+  rw [abs_of_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) (ds.foldr max 0)])]
+  linarith
 
 /-- A finite diamond product of repeated copies is the canonical diamond power. -/
 theorem betaProductList_replicate (β : ℝ) (f : ℝ[X]) (n : ℕ) :

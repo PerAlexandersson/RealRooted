@@ -50,10 +50,8 @@ theorem isOpen_roots_im_neg {B : Type*} [TopologicalSpace B]
     exact ((Continuous.finset_sup_apply (fun i _ => (hf i).nnNorm)).div₀ (hf d).nnNorm
       (fun x => by simpa only [← hd x, coeff_natDegree, ne_eq, nnNorm_eq_zero] using
         leadingCoeff_ne_zero.mpr (hne x))).add continuous_const
-  have hpos (x : B) : 0 < M x := by
-    exact lt_of_lt_of_le zero_lt_one (by exact_mod_cast one_le_cauchyBound (F x))
+  have hpos (x : B) : 0 < M x := zero_lt_one.trans_le (by exact_mod_cast one_le_cauchyBound (F x))
   let K := Metric.closedBall (0 : ℂ) 1
-  let _ : CompactSpace K := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
   let Z (u : B × K) : ℂ := (M u.1 : ℂ) * (u.2 : ℂ)
   have hZ : Continuous Z := ((Complex.continuous_ofReal.comp hM).comp continuous_fst).mul
     (continuous_subtype_val.comp continuous_snd)
@@ -64,26 +62,17 @@ theorem isOpen_roots_im_neg {B : Type*} [TopologicalSpace B]
       (isClosed_le continuous_const (Complex.continuous_im.comp hZ))
   have he : {x | ∀ z : ℂ, (F x).IsRoot z → z.im < 0} = (Prod.fst '' S)ᶜ := by
     ext x
-    change (∀ z : ℂ, (F x).IsRoot z → z.im < 0) ↔ x ∉ Prod.fst '' S
-    constructor
-    · rintro hx ⟨⟨y, w⟩, hw, rfl⟩
+    refine ⟨fun hx => ?_, fun hx z hz => ?_⟩
+    · rintro ⟨⟨y, w⟩, hw, rfl⟩
       exact (hx _ hw.1).not_ge hw.2
-    · intro hx z hz
-      by_contra! him
-      have hM0 := (hpos x).ne'
-      have hw : z / (M x : ℂ) ∈ K := by
-        rw [Metric.mem_closedBall, dist_zero_right, norm_div, Complex.norm_real,
-          Real.norm_of_nonneg (hpos x).le, div_le_iff₀ (hpos x), one_mul]
-        exact_mod_cast (hz.norm_lt_cauchyBound (hne x)).le
-      let w : K := ⟨_, hw⟩
-      have he : Z (x, w) = z := by
-        change (M x : ℂ) * (z / (M x : ℂ)) = z
-        rw [← mul_div_assoc]
-        exact mul_div_cancel_left₀ z (Complex.ofReal_ne_zero.mpr hM0)
-      apply hx
-      refine ⟨(x, w), ?_, rfl⟩
-      change (F x).eval (Z (x, w)) = 0 ∧ 0 ≤ (Z (x, w)).im
-      exact he.symm ▸ And.intro hz.eq_zero him
+    by_contra! him
+    have hw : z / (M x : ℂ) ∈ K := by
+      rw [Metric.mem_closedBall, dist_zero_right, norm_div, Complex.norm_real,
+        Real.norm_of_nonneg (hpos x).le, div_le_iff₀ (hpos x), one_mul]
+      exact_mod_cast (hz.norm_lt_cauchyBound (hne x)).le
+    have hZw : Z (x, ⟨_, hw⟩) = z :=
+      mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr (hpos x).ne')
+    exact hx ⟨(x, ⟨_, hw⟩), by simpa [S, hZw] using ⟨hz.eq_zero, him⟩, rfl⟩
   rw [he]
   exact (isClosedMap_fst_of_compactSpace S hs).isOpen_compl
 

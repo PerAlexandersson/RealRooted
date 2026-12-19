@@ -40,48 +40,15 @@ theorem generalizedLaguerre_lowering (n : ℕ) (α : R) :
       C (n + 1 : R) * generalizedLaguerre (n + 1) α := by
   have hode := generalizedLaguerre_ode n α
   simp only [laguerreDifferentialOperator] at hode
-  have hxode := congrArg (fun p : R[X] => X * p) hode
-  have hxode' :
-      X * X * (generalizedLaguerre n α).derivative.derivative +
-          X * (C (α + 1) + X) *
-            (generalizedLaguerre n α).derivative =
-        C (n : R) * X * generalizedLaguerre n α := by
-    calc
-      X * X * (generalizedLaguerre n α).derivative.derivative +
-          X * (C (α + 1) + X) *
-            (generalizedLaguerre n α).derivative =
-        X * (X * (generalizedLaguerre n α).derivative.derivative +
-          (C (α + 1) + X) *
-            (generalizedLaguerre n α).derivative) := by ring
-      _ = X * (C (n : R) * generalizedLaguerre n α) := hxode
-      _ = C (n : R) * X * generalizedLaguerre n α := by ring
   rw [generalizedLaguerre_succ, laguerreRaisingStep]
-  calc
-    X * ((X + C ((n : R) + α + 1)) * generalizedLaguerre n α +
-          X * (generalizedLaguerre n α).derivative).derivative +
-        C ((n + 1 : R) * ((n : R) + α + 1)) *
-          generalizedLaguerre n α =
-      X * generalizedLaguerre n α +
-          C ((n + 1 : R) * ((n : R) + α + 1)) *
-            generalizedLaguerre n α +
-        C (n + 1 : R) * X * (generalizedLaguerre n α).derivative +
-        (X * X * (generalizedLaguerre n α).derivative.derivative +
-          X * (C (α + 1) + X) *
-            (generalizedLaguerre n α).derivative) := by
-        simp only [derivative_add, derivative_mul, derivative_X,
-          derivative_C, one_mul]
-        simp only [map_add, map_one]
-        ring
-    _ = X * generalizedLaguerre n α +
-          C ((n + 1 : R) * ((n : R) + α + 1)) *
-            generalizedLaguerre n α +
-        C (n + 1 : R) * X * (generalizedLaguerre n α).derivative +
-          C (n : R) * X * generalizedLaguerre n α := by rw [hxode']
-    _ = C (n + 1 : R) *
-        ((X + C ((n : R) + α + 1)) * generalizedLaguerre n α +
-          X * (generalizedLaguerre n α).derivative) := by
-      simp only [map_add, map_mul, map_one]
-      ring
+  generalize generalizedLaguerre n α = L at hode ⊢
+  simp only [derivative_mul, derivative_X, derivative_C, derivative_natCast, derivative_one,
+    map_add, map_mul, map_one, map_natCast] at hode ⊢
+  refine Eq.trans (b := X * L + ((n : R[X]) + 1) * ((n : R[X]) + C α + 1) * L +
+    ((n : R[X]) + 1) * X * L.derivative +
+    X * (X * L.derivative.derivative + (C α + 1 + X) * L.derivative)) (by ring) ?_
+  rw [hode]
+  ring
 
 /-- Additive, division-free three-term recurrence. -/
 theorem generalizedLaguerre_three_term_add (n : ℕ) (α : R) :

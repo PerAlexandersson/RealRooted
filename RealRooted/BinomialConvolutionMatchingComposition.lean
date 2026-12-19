@@ -81,18 +81,14 @@ theorem matchingDerivativeMap_eq_exponentialSubstitution {a : ℝ} (ha : a ≠ 0
       ((C a * X + C b * X ^ 2 : ℝ[X]) : PowerSeries ℝ) := by
   let T := ExponentialRows.exponentialSubstitution
     ((C a * X + C b * X ^ 2 : ℝ[X]) : PowerSeries ℝ)
-  have hzero : PowerSeries.constantCoeff
-      ((C a * X + C b * X ^ 2 : ℝ[X]) : PowerSeries ℝ) = 0 := by
-    change (C a * X + C b * X ^ 2 : ℝ[X]).coeff 0 = 0
-    simp
-  have hT1 : T 1 = 1 := ExponentialRows.exponentialSubstitution_one hzero
+  have hz : (C a * X + C b * X ^ 2 : ℝ[X]).coeff 0 = 0 := by simp
+  have hT1 : T 1 = 1 := ExponentialRows.exponentialSubstitution_one hz
   have hA1 : matchingDerivativeMap a b 1 = 1 := by
     rw [matchingDerivativeMap_eq_sum ha]
     simp
   have hstep (p : ℝ[X]) : T (X * p) = C a * X * T p + C (2 * b) * X * T p.derivative := by
     have h := ExponentialRows.exponentialSubstitution_X_mul_polynomial
       (P := C a * X + C b * X ^ 2) p
-    have hz : (C a * X + C b * X ^ 2 : ℝ[X]).coeff 0 = 0 := by simp
     have hd : (C a * X + C b * X ^ 2 : ℝ[X]).derivative = C a + C (2 * b) * X := by
       simp only [derivative_add, derivative_X, derivative_C_mul, derivative_X_pow,
         Nat.cast_ofNat, Nat.reduceSub, pow_one, map_mul, map_ofNat]
@@ -109,21 +105,14 @@ theorem matchingDerivativeMap_eq_exponentialSubstitution {a : ℝ} (ha : a ≠ 0
     ring
   have hrow : ∀ n : ℕ, matchingDerivativeMap a b (X ^ n) = T (X ^ n) := by
     intro n
-    induction n using Nat.twoStepInduction with
-    | zero => rw [pow_zero, hA1, hT1]
-    | one =>
-        rw [pow_one, show (X : ℝ[X]) = X * 1 by ring,
-          matchingDerivativeMap_X_mul ha, hstep, derivative_one, map_zero, map_zero, hA1, hT1]
-    | more n ih ih' =>
-        rw [show (X : ℝ[X]) ^ (n + 2) = X * X ^ (n + 1) by ring,
-          matchingDerivativeMap_X_mul ha, hstep, derivative_X_pow_succ,
-          linearMap_C_mul, linearMap_C_mul, ih, ih']
-  apply LinearMap.ext
-  intro p
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add, map_add, hp, hq]
-  | monomial n c =>
-      rw [← C_mul_X_pow_eq_monomial, linearMap_C_mul, linearMap_C_mul, hrow]
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      rcases n with _ | n
+      · rw [pow_zero, hA1, hT1]
+      · rw [pow_succ', matchingDerivativeMap_X_mul ha, hstep, derivative_X_pow, linearMap_C_mul,
+          linearMap_C_mul, ih n (by lia), ih (n - 1) (by lia)]
+  refine Polynomial.lhom_ext' fun n => LinearMap.ext_ring ?_
+  simpa only [LinearMap.comp_apply, ← X_pow_eq_monomial] using hrow n
 
 /-- Exponential composition for the matching map: `A_{a,b} T_h = T_{a h + b h²}`.
 The symbol is a formal power series with zero constant coefficient. -/

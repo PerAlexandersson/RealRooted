@@ -392,48 +392,36 @@ private theorem exists_normalized_Phi (j : ℕ) (H : ℝ[X]) (hHdeg : H.natDegre
     ∃ Q : ℝ[X], Q = C (H.eval 1)⁻¹ * Phi j H ∧ Q.Monic ∧ Q.natDegree = j ∧
       Q.eval 0 ≠ 0 ∧ Q.reverse = C ((-1 : ℝ) ^ j) * Q ∧
       (Odd j → Q.eval 1 = 0) := by
-  set Q₀ := Phi j H with hQ₀
-  have hQ₀d : Q₀.natDegree = j := natDegree_eq_of_le_of_coeff_ne_zero (Phi_natDegree_le j H)
-    (by rw [Phi_coeff_top j H hHdeg.le]; exact hH1)
-  set Q := C (H.eval 1)⁻¹ * Q₀ with hQ
-  have hQd : Q.natDegree = j := by rw [hQ, natDegree_C_mul (inv_ne_zero hH1), hQ₀d]
+  obtain ⟨Q, hQ⟩ : ∃ Q, Q = C (H.eval 1)⁻¹ * Phi j H := ⟨_, rfl⟩
+  have hQd : Q.natDegree = j := by
+    rw [hQ, natDegree_C_mul (inv_ne_zero hH1)]
+    exact natDegree_eq_of_le_of_coeff_ne_zero (Phi_natDegree_le j H)
+      (by rw [Phi_coeff_top j H hHdeg.le]; exact hH1)
   have hQmon : Q.Monic := by
     rw [Monic, leadingCoeff, hQd, hQ, coeff_C_mul, Phi_coeff_top j H hHdeg.le,
       inv_mul_cancel₀ hH1]
-  have hQ₀refl : reflect j Q₀ = C ((-1 : ℝ) ^ j) * Q₀ := by
-    refine eq_of_eval_eq_off _ _ {0, -1} fun x hx => ?_
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-    obtain ⟨hx0, hx1⟩ := hx
-    have hx1' : 1 + x ≠ 0 := by intro h; apply hx1; linarith
-    have hx2 : 1 / x ≠ -1 := by intro h; field_simp at h; apply hx1; linarith
-    rw [eval_reflect_eq Q₀ j hQ₀d.le x hx0, eval_mul, eval_C, Phi_eval j H hHdeg.le x hx1,
-      Phi_eval j H hHdeg.le (1 / x) hx2]
-    have key : H.eval ((1 / x) / (1 + 1 / x)) = (-1) ^ j * H.eval (x / (1 + x)) := by
-      have := congrArg (eval (x / (1 + x))) hHrefl
-      simp only [eval_comp, eval_sub, eval_one, eval_X, eval_mul, eval_C] at this
-      rw [← this]; congr 1
-      have h3 : 1 + 1 / x = (1 + x) / x := by field_simp; ring
-      rw [h3, div_div_div_cancel_right₀ hx0]
-      field_simp
-      ring
-    rw [key, show 1 + 1 / x = (1 + x) / x by field_simp; ring, div_pow]
-    field_simp
+  have hr (y : ℝ) : H.eval (1 - y) = (-1) ^ j * H.eval y := by
+    simpa using congrArg (eval y) hHrefl
   have hQrev : Q.reverse = C ((-1 : ℝ) ^ j) * Q := by
-    rw [reverse, hQd, hQ, reflect_C_mul, hQ₀refl]
+    have hrefl : reflect j (Phi j H) = C ((-1 : ℝ) ^ j) * Phi j H := by
+      refine eq_of_eval_eq_off _ _ {0, -1} fun x hx => ?_
+      obtain ⟨hx0, hx1⟩ : x ≠ 0 ∧ x ≠ -1 := by simpa [not_or] using hx
+      have hx1' : 1 + x ≠ 0 := fun h => hx1 (by linarith)
+      have hx2 : 1 / x ≠ -1 := fun h => hx1 (by field_simp at h; linarith)
+      have h3 : 1 + 1 / x = (1 + x) / x := by field_simp; ring
+      rw [eval_reflect_eq _ j (Phi_natDegree_le j H) x hx0, eval_mul, eval_C,
+        Phi_eval j H hHdeg.le x hx1, Phi_eval j H hHdeg.le (1 / x) hx2, h3,
+        div_div_div_cancel_right₀ hx0, show 1 / (1 + x) = 1 - x / (1 + x) by field_simp; ring, hr,
+        div_pow]
+      field_simp
+    rw [reverse, hQd, hQ, reflect_C_mul, hrefl]
     ring
-  clear_value Q
-  have hQ0 : Q.eval 0 ≠ 0 := by
-    have := congrArg (fun P => P.coeff 0) hQrev
-    simp only [coeff_zero_reverse, hQmon.leadingCoeff, coeff_C_mul] at this
-    rw [← coeff_zero_eq_eval_zero]
-    intro h; rw [h, mul_zero] at this
-    exact one_ne_zero this
-  have hQ1 : Odd j → Q.eval 1 = 0 := by
-    intro hodd; have := congrArg (eval 1) hQrev
-    rw [reverse, hQd, eval_reflect_eq Q j hQd.le 1 one_ne_zero, one_pow, one_mul, div_one,
-      eval_mul, eval_C, hodd.neg_one_pow] at this
-    linarith
-  exact ⟨Q, by simp [hQ₀, hQ], hQmon, hQd, hQ0, hQrev, hQ1⟩
+  refine ⟨Q, hQ, hQmon, hQd, ?_, hQrev, fun hodd => ?_⟩
+  · rw [← coeff_zero_eq_eval_zero]; intro h
+    simpa [h, hQmon.leadingCoeff] using congrArg (·.coeff 0) hQrev
+  · refine self_eq_neg.mp ?_
+    simpa [reverse, hQd, eval_reflect_eq Q j hQd.le 1 one_ne_zero, hodd.neg_one_pow] using
+      congrArg (eval 1) hQrev
 
 /-- Auxiliary construction of the reduced eigenpolynomials. -/
 theorem exists_reduced_eigenpolynomial (n j : ℕ) (hj : j + 3 ≤ n) :
