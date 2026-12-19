@@ -339,39 +339,30 @@ theorem forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
     ∀ h, MvRealStableOrZero (T h) := by
   let F := shiftedBoxRealPart κ W
   let G := shiftedBoxImagPart κ W
-  let A := shiftedBoxOutputReal κ T W
-  let B := shiftedBoxOutputImag κ T W
-  have hall := allCombo_shiftedBox_outputs_of_preserves hT W hW
-  have hz : ∀ i, 0 < (upperBasePoint σ i).im := by simp [upperBasePoint]
-  have horient' : mvPencilOrientationValue (upperBasePoint σ) A B = 0 := horient
   obtain ⟨r, s, hrs, hrelation⟩ :=
     exists_nontrivial_combo_eq_zero_of_orientationValue_eq_zero
-      hall hz horient'
+      (allCombo_shiftedBox_outputs_of_preserves hT W hW)
+      (fun i ↦ by simp [upperBasePoint]) horient
   let K : MvPolynomial.degreeOfLE σ ℝ κ := r • F + s • G
   let L : MvPolynomial.degreeOfLE σ ℝ κ := r • G - s • F
   let c : ℂ := (r : ℂ) - Complex.I * (s : ℂ)
   have hc : c ≠ 0 := by
-    intro hczero
-    have hre := congrArg Complex.re hczero
-    have him := congrArg Complex.im hczero
-    norm_num [c, Complex.mul_re, Complex.mul_im] at hre him
-    exact hrs.elim (fun hr ↦ hr hre) fun hs ↦ hs him
+    simp [c, Complex.ext_iff]
+    tauto
   have hK : T K = 0 := by
-    have hrelation' : r • A + s • B = 0 := by
-      simpa only [MvPolynomial.smul_eq_C_mul] using hrelation
-    simpa only [K, A, B, shiftedBoxOutputReal, shiftedBoxOutputImag,
-      map_add, map_smul] using hrelation'
+    simpa only [K, shiftedBoxOutputReal, shiftedBoxOutputImag, map_add, map_smul,
+      MvPolynomial.smul_eq_C_mul] using hrelation
   intro h
   obtain ⟨ε, hε, hstable⟩ :=
     exists_pos_stable_smul_shiftedBox_add_complexify κ W hW c hc h
   let H : MvPolynomial.degreeOfLE σ ℝ κ := K + ε • h
-  have hdecomp :
-      (c • shiftedBoxPolynomial κ W +
-          (ε : ℂ) • complexifyDegreeBox κ h).1 =
-        complexifyMv H.1 + MvPolynomial.C Complex.I * complexifyMv L.1 := by
+  have hH : MvRealStableOrZero H.1 := by
+    refine (show MvProperPosition L.1 H.1 from ?_).allComboMvRealStableOrZero.right
+    rw [MvProperPosition]
+    convert hstable using 2
+    symm
     rw [Submodule.coe_add, Submodule.coe_smul, Submodule.coe_smul,
-      MvPolynomial.smul_eq_C_mul,
-      ← complexifyMv_shiftedBox_parts κ W]
+      MvPolynomial.smul_eq_C_mul, ← complexifyMv_shiftedBox_parts κ W]
     simp only [H, K, L, F, G, Submodule.coe_add, Submodule.coe_sub,
       Submodule.coe_smul, coe_complexifyDegreeBox, complexifyMv, map_add,
       map_sub, MvPolynomial.smul_eq_C_mul]
@@ -380,19 +371,12 @@ theorem forall_realStableOrZero_of_shiftedBoxOrientationValue_eq_zero
     ring_nf
     rw [← map_pow, Complex.I_sq, map_neg, map_one]
     ring
-  have hproper : MvProperPosition L.1 H.1 := by rwa [MvProperPosition, ← hdecomp]
-  have hH : MvRealStableOrZero H.1 :=
-    hproper.allComboMvRealStableOrZero.right
-  have hTH : MvRealStableOrZero (T H) := by
-    rcases hH with hzero | hHstable
-    · left
-      have hHSubtype : H = 0 := Subtype.ext hzero
-      rw [hHSubtype, map_zero]
-    · exact hT H hHstable
-  have hscaled : MvRealStableOrZero (ε • T h) := by
-    have hTHvalue : T H = ε • T h := by simp only [H, map_add, map_smul, hK, zero_add]
-    rwa [hTHvalue] at hTH
-  exact mvRealStableOrZero_of_nonzero_smul hε.ne' hscaled
+  have hTHv : T H = ε • T h := by simp only [H, map_add, map_smul, hK, zero_add]
+  refine mvRealStableOrZero_of_nonzero_smul hε.ne' (hTHv ▸ ?_)
+  rcases hH with hzero | hHstable
+  · left
+    rw [show H = 0 from Subtype.ext hzero, map_zero]
+  · exact hT H hHstable
 
 /-- On the preconnected open upper-half-plane shift set, a nowhere-zero
 shifted-box orientation has constant sign, by continuity and preconnectedness. -/

@@ -255,13 +255,11 @@ private lemma A119308_choose_four_cast (m : ℕ) :
     push_cast at h ⊢
     linarith
 
-private lemma A119308Coeff_rec_high_of_le (n k : ℕ) (hnk : n ≤ k + 2) :
+private theorem A119308Coeff_rec_high_of_le (n k : ℕ) (hnk : n ≤ k + 2) :
     A119308Coeff (n + 3) (k + 3) = A119308CoeffRecRhs n k := by
   unfold A119308CoeffRecRhs
   rcases lt_trichotomy n k with hnk | rfl | hkn
-  · have h0 : ∀ a b : ℕ, a < b →
-        A119308Coeff a b = 0 := by
-      intro a b hab
+  · have h0 : ∀ a b : ℕ, a < b → A119308Coeff a b = 0 := fun a b hab ↦ by
       unfold A119308Coeff
       rw [Nat.choose_eq_zero_of_lt (by lia : a + 1 < b + 2),
         Nat.choose_eq_zero_of_lt (by lia : a + 1 < b + 1)]
@@ -277,14 +275,10 @@ private lemma A119308Coeff_rec_high_of_le (n k : ℕ) (hnk : n ≤ k + 2) :
         Nat.choose_succ_self_right, Nat.cast_add, Nat.cast_ofNat, one_div,
         Nat.choose_succ_self, CharP.cast_eq_zero, mul_zero, zero_add, add_zero,
         one_mul, zero_mul, zero_div, neg_mul, neg_add_rev]
-      rw [Nat.choose_symm_of_eq_add
-          (show k + 5 = (k + 3) + 2 by lia),
-        Nat.choose_symm_of_eq_add
-          (show k + 4 = (k + 2) + 2 by lia),
-        Nat.choose_symm_of_eq_add
-          (show k + 3 = (k + 1) + 2 by lia)]
-      rw [Nat.choose_eq_zero_of_lt
-          (by lia : k + 1 + 1 + 1 < k + 3 + 2),
+      rw [Nat.choose_symm_of_eq_add (by lia : k + 5 = k + 3 + 2),
+        Nat.choose_symm_of_eq_add (by lia : k + 4 = k + 2 + 2),
+        Nat.choose_symm_of_eq_add (by lia : k + 3 = k + 1 + 2),
+        Nat.choose_eq_zero_of_lt (by lia : k + 1 + 1 + 1 < k + 3 + 2),
         Nat.choose_eq_zero_of_lt (by lia : k + 1 + 1 < k + 2 + 2)]
       simp [Nat.choose]
       field_simp
@@ -297,22 +291,14 @@ private lemma A119308Coeff_rec_high_of_le (n k : ℕ) (hnk : n ≤ k + 2) :
           Nat.cast_one, one_div, Nat.choose_self, mul_one,
           Nat.choose_succ_self, CharP.cast_eq_zero, mul_zero, zero_add,
           add_zero, one_mul, neg_mul, neg_add_rev]
-        rw [Nat.choose_symm_of_eq_add
-            (show k + 6 = (k + 3) + 3 by lia),
-          Nat.choose_symm_of_eq_add
-            (show k + 6 = (k + 4) + 2 by lia),
-          Nat.choose_symm_of_eq_add
-            (show k + 5 = (k + 3) + 2 by lia),
-          Nat.choose_symm_of_eq_add
-            (show k + 5 = (k + 2) + 3 by lia),
-          Nat.choose_symm_of_eq_add
-            (show k + 4 = (k + 2) + 2 by lia),
-          Nat.choose_symm_of_eq_add
-            (show k + 4 = (k + 1) + 3 by lia),
-          Nat.choose_symm_of_eq_add
-            (show k + 3 = (k + 1) + 2 by lia)]
-        rw [Nat.choose_eq_zero_of_lt
-          (by lia : k + 2 + 1 < k + 3 + 2)]
+        rw [Nat.choose_symm_of_eq_add (by lia : k + 6 = k + 3 + 3),
+          Nat.choose_symm_of_eq_add (by lia : k + 6 = k + 4 + 2),
+          Nat.choose_symm_of_eq_add (by lia : k + 5 = k + 3 + 2),
+          Nat.choose_symm_of_eq_add (by lia : k + 5 = k + 2 + 3),
+          Nat.choose_symm_of_eq_add (by lia : k + 4 = k + 2 + 2),
+          Nat.choose_symm_of_eq_add (by lia : k + 4 = k + 1 + 3),
+          Nat.choose_symm_of_eq_add (by lia : k + 3 = k + 1 + 2),
+          Nat.choose_eq_zero_of_lt (by lia : k + 2 + 1 < k + 3 + 2)]
         simp [Nat.choose]
         field_simp
         rw [Nat.cast_choose_two ℝ k, Nat.cast_choose_three k]

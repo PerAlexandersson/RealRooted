@@ -276,40 +276,26 @@ private theorem grace_aux_lowerHalf {b : ℝ} :
   intro n
   refine Nat.strong_induction_on n ?_
   intro n ih f g hf hg hap hroots
-  by_cases hn : n = 0
-  · subst hn
-    by_cases h : g.coeff 0 = 0
-    · refine ⟨Complex.mk 0 b, ?_, ?_⟩ <;> simp_all [binomialLift]
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · by_cases h : g.coeff 0 = 0
+    · exact ⟨Complex.mk 0 b, by simp_all [binomialLift], by simp_all [binomialLift]⟩
     · have h_contra : f.coeff 0 = 0 := by
         unfold AreApolar at hap
         simp [apolarPairing] at hap
         simp_all
       contrapose hroots
-      unfold RootsIn
-      simp_all only [IsRoot.def, mem_lowerHalf, not_forall, not_le]
-      refine ⟨Complex.mk 0 (b + 1), ?_, ?_⟩
-      · simp [h_contra, binomialLift]
-      · simp
-  · obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, (binomialLift n g).IsRoot ζ := by
-      exact Complex.exists_root ( show Polynomial.degree (binomialLift n g) > 0 from
-        Polynomial.natDegree_pos_iff_degree_pos.mp (by grind) )
+      refine fun H => ?_
+      have := H (Complex.mk 0 (b + 1)) (by simp [h_contra, binomialLift])
+      norm_num at this
+  · obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, (binomialLift n g).IsRoot ζ :=
+      Complex.exists_root (Polynomial.natDegree_pos_iff_degree_pos.mp (by grind))
     by_cases hζ' : ζ ∈ lowerHalf b
     · exact ⟨ζ, hζ, hζ'⟩
-    · set f' := polarShift ζ f
-      have hf' : (binomialLift (n - 1) f').natDegree ≤ n - 1 := by
-        have hf' : (polarDeriv n ζ (binomialLift n f)).natDegree ≤ n - 1 := by
-          apply polarDeriv_natDegree_le
-          · grind
-          · exact hf
-        rw [polarDeriv_binomialLift (Nat.pos_of_ne_zero hn) ζ f] at hf'
-        rwa [Polynomial.natDegree_C_mul] at hf'
-        simp_all
-      have hf'_roots : (binomialLift (n - 1) f').RootsIn (lowerHalf b) := by
-        have := polarDeriv_rootsIn_lowerHalf_of_natDegree_le
-          (Nat.pos_of_ne_zero hn) hf hroots hζ'
-        have := polarDeriv_binomialLift (Nat.pos_of_ne_zero hn) ζ f
-        simp_all [RootsIn]
-        grind
+    · have hderiv := polarDeriv_binomialLift hn ζ f
+      have hf' : (binomialLift (n - 1) (polarShift ζ f)).natDegree ≤ n - 1 := by
+        have := polarDeriv_natDegree_le hn hf (ζ := ζ)
+        rw [hderiv] at this
+        rwa [Polynomial.natDegree_C_mul (by simpa using hn.ne')] at this
       obtain ⟨g', hg'⟩ :
           ∃ g' : ℂ[X], (X - C ζ) * binomialLift (n - 1) g' = binomialLift n g := by
         obtain ⟨g', hg'⟩ : ∃ g' : ℂ[X], binomialLift n g = (X - C ζ) * g' :=
@@ -317,19 +303,18 @@ private theorem grace_aux_lowerHalf {b : ℝ} :
         have : g'.natDegree = n - 1 := by rw [hg', Polynomial.natDegree_mul'] at hg <;> aesop
         obtain ⟨_, _⟩ := exists_binomialLift_eq g' (by linarith)
         grind
-      have hap' : AreApolar (n - 1) f' g' := by
-        convert apolarPairing_deflation (Nat.pos_of_ne_zero hn) hg' using 1
-        rw [hap]
-        rfl
-      obtain ⟨w, hw⟩ :
-          ∃ w : ℂ, (binomialLift (n - 1) g').IsRoot w ∧ w ∈ lowerHalf b := by
-        apply ih (n - 1) (Nat.sub_lt (Nat.pos_of_ne_zero hn) (by simp [*]))
-          f' g' hf' (by
-            replace hg' := congr_arg Polynomial.natDegree hg'
-            rw [Polynomial.natDegree_mul'] at hg' <;> norm_num at *
-            · lia
-            · intro H
-              simp_all) hap' hf'_roots
+      obtain ⟨w, hw⟩ := ih (n - 1) (by lia) (polarShift ζ f) g' hf'
+        (by
+          replace hg' := congr_arg Polynomial.natDegree hg'
+          rw [Polynomial.natDegree_mul'] at hg' <;> norm_num at *
+          · lia
+          · intro H
+            simp_all)
+        ((apolarPairing_deflation hn hg').trans hap)
+        (by
+          have := polarDeriv_rootsIn_lowerHalf_of_natDegree_le hn hf hroots hζ'
+          rw [hderiv] at this
+          simp_all [RootsIn])
       exact ⟨w, by replace hg' := congr_arg (Polynomial.eval w) hg'; simp_all⟩
 
 theorem grace_apolarity_lowerHalf {n : Nat} {b : ℝ} {f g : ℂ[X]}

@@ -179,7 +179,7 @@ The product of `|q - c|` over the roots equals
 `|f c + μ g c| / (μ |g.leadingCoeff|)`, which tends to `+∞` as `μ → 0⁺`, so some
 factor must be large.
 -/
-private lemma exists_mem_roots_abs_sub_gt (f g : ℝ[X]) (hlt : f.natDegree < g.natDegree)
+private theorem exists_mem_roots_abs_sub_gt (f g : ℝ[X]) (hlt : f.natDegree < g.natDegree)
     (c : ℝ) (hc : f.eval c ≠ 0) (A : ℝ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ μ : ℝ, 0 < μ → μ < δ → (f + C μ * g).Splits →
       ∃ q ∈ (f + C μ * g).roots, A < |q - c| := by
@@ -191,57 +191,38 @@ private lemma exists_mem_roots_abs_sub_gt (f g : ℝ[X]) (hlt : f.natDegree < g.
   have hfc : 0 < |f.eval c| := abs_pos.mpr hc
   set L := max A 1 with hLdef
   have hL0 : (0 : ℝ) ≤ L := le_trans zero_le_one (le_max_right _ _)
-  -- Product of `|c - r|` over any bounded root set is bounded by `L ^ card`.
-  have hpow_le (s : Multiset ℝ) (hs : ∀ r ∈ s, |c - r| ≤ L) :
-      (s.map (fun r ↦ |c - r|)).prod ≤ L ^ s.card :=
-    calc
-      _ ≤ (s.map (fun _ => L)).prod :=
-        Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ => abs_nonneg _) hs
-      _ = _ := by simp
   set δ := min (|f.eval c| / (2 * (|g.eval c| + 1)))
     (|f.eval c| / (2 * (L ^ g.natDegree + 1) * |g.leadingCoeff|)) with hδdef
-  have hδ0 : 0 < δ := lt_min (by positivity) (by positivity)
-  refine ⟨δ, hδ0, ?_⟩
-  intro μ hμ hμδ hsplit
+  refine ⟨δ, lt_min (by positivity) (by positivity), fun μ hμ hμδ hsplit ↦ ?_⟩
+  by_contra hcon
+  push Not at hcon
   have hμne : μ ≠ 0 := hμ.ne'
   have hpdeg : (f + C μ * g).natDegree = g.natDegree :=
     Polynomial.natDegree_add_C_mul_of_natDegree_lt hμne hlt
   have hplc : (f + C μ * g).leadingCoeff = μ * g.leadingCoeff :=
     Polynomial.leadingCoeff_add_C_mul_of_natDegree_lt hμne hlt
-  -- Product identity for the split member evaluated at `c`.
-  have habs_prod (s : Multiset ℝ) :
-      |(s.map (fun r => c - r)).prod| = (s.map (fun r => |c - r|)).prod := by
-    simpa only [Multiset.map_map, Function.comp_apply, absHom, MonoidWithZeroHom.coe_mk,
-      MonoidHom.coe_mk, ZeroHom.coe_mk] using
-      map_multiset_prod (absHom : ℝ →*₀ ℝ) (s.map (fun r => c - r))
-  have heval := hsplit.eval_eq_prod_roots c
-  set P := ((f + C μ * g).roots.map (fun r ↦ |c - r|)).prod with hPdef
-  have : |(f + C μ * g).eval c| = μ * |g.leadingCoeff| * P := by grind
-  -- Numerator stays away from `0`.
-  have hnum : |f.eval c| / 2 ≤ |(f + C μ * g).eval c| := by
-    have he : (f + C μ * g).eval c = f.eval c + μ * g.eval c := by simp
-    have hμsmall : μ * |g.eval c| < |f.eval c| / 2 := by
-      have hμlt1 : μ < |f.eval c| / (2 * (|g.eval c| + 1)) :=
-        lt_of_lt_of_le hμδ (min_le_left _ _)
-      rw [lt_div_iff₀ (by positivity)] at hμlt1
-      grind
-    have hμabs : |μ * g.eval c| = μ * |g.eval c| := by grind
-    grind
-  -- Hence the product exceeds `L ^ g.natDegree`.
-  have hLng : L ^ g.natDegree < P := by
-    have hμlt2 : μ < |f.eval c| / (2 * (L ^ g.natDegree + 1) * |g.leadingCoeff|) :=
-      lt_of_lt_of_le hμδ (min_le_right _ _)
-    rw [lt_div_iff₀ (by positivity)] at hμlt2
-    have h2 : |f.eval c| ≤ 2 * (μ * |g.leadingCoeff| * P) := by grind
-    have hmul : 0 < μ * |g.leadingCoeff| := by positivity
-    nlinarith [hμlt2, h2, hmul]
-  -- If every root were within `L` of `c`, the product would be `≤ L ^ card`.
-  by_contra hcon
-  push Not at hcon
   have hcard : Multiset.card (f + C μ * g).roots = g.natDegree := by
-    rw [← hsplit.natDegree_eq_card_roots]
-    simp_all
-  grind
+    rw [← hsplit.natDegree_eq_card_roots, hpdeg]
+  have hup : |((f + C μ * g).roots.map (c - ·)).prod| ≤ L ^ g.natDegree := by
+    have := Multiset.prod_map_le_pow_card (f := (absHom : ℝ →*₀ ℝ)) (r := L)
+      (t := (f + C μ * g).roots.map (c - ·)) (fun _ _ => abs_nonneg _) (by
+        simp only [Multiset.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+        exact fun q hq => (abs_sub_comm c q ▸ hcon q hq).trans (le_max_left _ _))
+    rw [Multiset.card_map, hcard] at this
+    exact (map_multiset_prod (absHom : ℝ →*₀ ℝ) _).trans_le (by simpa using this)
+  have hnum : |f.eval c| / 2 ≤ |(f + C μ * g).eval c| := by
+    have hμlt1 : μ < |f.eval c| / (2 * (|g.eval c| + 1)) :=
+      lt_of_lt_of_le hμδ (min_le_left _ _)
+    rw [lt_div_iff₀ (by positivity)] at hμlt1
+    have := abs_sub (f.eval c + μ * g.eval c) (μ * g.eval c)
+    simp only [add_sub_cancel_right, abs_mul, abs_of_pos hμ] at this
+    simp only [eval_add, eval_mul, eval_C]
+    grind
+  have hμlt2 : μ < |f.eval c| / (2 * (L ^ g.natDegree + 1) * |g.leadingCoeff|) :=
+    lt_of_lt_of_le hμδ (min_le_right _ _)
+  rw [lt_div_iff₀ (by positivity)] at hμlt2
+  rw [hsplit.eval_eq_prod_roots c, hplc, abs_mul, abs_mul, abs_of_pos hμ] at hnum
+  nlinarith [mul_le_mul_of_nonneg_left hup (mul_pos hμ hglc).le, mul_pos hμ hglc]
 
 /-- **Degree-increasing per-root multiplicity lower counts.**
 
