@@ -209,7 +209,6 @@ private theorem farRay_integral_norm_le {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : d
   have hmon : ∀ s ∈ Ioi (0 : ℝ), ‖rayIntegrand d n j s‖ ≤
       (A + A * B * s) * BetaMoments.rayWeight n s := by
     intro s hs
-    have hs0 : 0 < s := hs
     have hnorm : ‖rayPrefactor d j (cutPoint d j * (1 + (s : ℂ)))‖ =
         ‖rayPrefactor d 1 (farPoint d * (1 + (s : ℂ)))‖ := by
       obtain rfl | rfl := hj
@@ -217,31 +216,22 @@ private theorem farRay_integral_norm_le {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : d
       · change ‖rayPrefactor d 2 (conj (farPoint d) * (1 + (s : ℂ)))‖ = _
         rw [show conj (farPoint d) * (1 + (s : ℂ)) =
           conj (farPoint d * (1 + (s : ℂ))) by simp, norm_rayPrefactor_conjFar]
-    rw [norm_rayIntegrand hs0.le, hnorm]
-    calc
-      _ ≤ BetaMoments.rayWeight n s * (A * (1 + (1 + (n : ℝ) / 4) * s / 2)) :=
-        mul_le_mul_of_nonneg_left (farRay_prefactor_norm_le hd hD hnd hs0.le)
-          (BetaMoments.rayWeight_nonneg n hs0.le)
-      _ = _ := by dsimp [B]; ring
+    rw [norm_rayIntegrand hs.le, hnorm]
+    refine (mul_le_mul_of_nonneg_left (farRay_prefactor_norm_le hd hD hnd hs.le)
+      (BetaMoments.rayWeight_nonneg n hs.le)).trans_eq ?_
+    dsimp [B]; ring
+  have hB : B * BetaMoments.moment n 1 ≤ 1 / 5 := by
+    rw [BetaMoments.moment_one (by linarith), ← mul_div_assoc, div_le_iff₀ (by linarith)]
+    dsimp [B]
+    linarith
   calc
     _ ≤ ∫ s in Ioi (0 : ℝ), ‖rayIntegrand d n j s‖ := norm_integral_le_integral_norm _
     _ ≤ ∫ s in Ioi (0 : ℝ), (A + A * B * s) * BetaMoments.rayWeight n s :=
       setIntegral_mono_on (rayIntegrand_integrable hd hD hn0 j).norm henv measurableSet_Ioi hmon
     _ = BetaMoments.mass n * (A + A * B * BetaMoments.moment n 1) := hmoment
-    _ = BetaMoments.mass n * A * (1 + B * BetaMoments.moment n 1) := by ring
     _ ≤ _ := by
-      have hnum : 1 + B * BetaMoments.moment n 1 ≤ (6 / 5 : ℝ) := by
-        rw [BetaMoments.moment_one (by linarith)]
-        dsimp [B]
-        have hp : 0 < (n : ℝ) - 3 / 2 := by linarith
-        have hfrac : ((1 + (n : ℝ) / 4) / 2) * (3 / 2) / ((n : ℝ) - 3 / 2) ≤ 1 / 5 :=
-          (div_le_iff₀ hp).2 (by linarith)
-        rw [← mul_div_assoc]
-        linarith
-      rw [show (6 / 5 : ℝ) * BetaMoments.mass n * A =
-        BetaMoments.mass n * A * (6 / 5) by ring]
-      exact mul_le_mul_of_nonneg_left hnum
-        (mul_nonneg (BetaMoments.mass_pos hn0).le (norm_nonneg _))
+      nlinarith [mul_le_mul_of_nonneg_left hB
+        (mul_nonneg (BetaMoments.mass_pos hn0).le (norm_nonneg (rayPrefactor d 1 (farPoint d))))]
 
 private theorem norm_cutFactor_sq_distance {z x : ℂ} (hz : z ≠ 0) :
     ‖cutFactor z x‖ ^ 2 = ‖x - z‖ / ‖z‖ := by

@@ -177,38 +177,25 @@ theorem exists_node_data {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) :
     rw [← branchPolynomial_eq]; exact hurel
   have hppos : (0 : ℝ) < 2 * c * u := by positivity
   have hw1 : (1 : ℝ) < u ^ 2 := by nlinarith
-  have hp2 : 2 < 2 * c * u := by
-    by_contra hcon
-    rw [not_lt] at hcon
-    exact absurd hdom (ne_of_lt (coefficientPolynomial_neg hw1 hppos.le hcon))
-  have hp3 : 2 * c * u < 3 := lt_three_of_coefficientPolynomial_eq_zero hw1 hdom
+  have hp2 : 2 < 2 * c * u :=
+    lt_of_not_ge fun h => (coefficientPolynomial_neg hw1 hppos.le h).ne hdom
   have hsqrt : Real.sqrt (u ^ 2) = u := Real.sqrt_sq hu0.le
-  have hbq : 0 < boundaryPolynomial u := by
-    have hfac : coefficientPolynomial (u ^ 2) (2 * u) - coefficientPolynomial (u ^ 2) (2 * c * u)
-        = (2 * u - 2 * c * u)
-          * (u ^ 2 * (2 * u + 2 * c * u) + u ^ 4 - 2 * u ^ 2 - 1) := by
-      unfold coefficientPolynomial; ring
+  have hbq : 0 < boundaryPolynomial (Real.sqrt (u ^ 2)) := by
     have hd : 0 < 2 * u - 2 * c * u := by nlinarith
     have hb : 0 < u ^ 2 * (2 * u + 2 * c * u) + u ^ 4 - 2 * u ^ 2 - 1 := by
       nlinarith [hu1, hc0, hu0]
-    have hmono : coefficientPolynomial (u ^ 2) (2 * c * u) <
-        coefficientPolynomial (u ^ 2) (2 * u) := by
-      nlinarith [hfac, hd, hb]
-    rw [← coefficientPolynomial_two_mul u]
-    linarith [hdom, hmono]
-  have hw32 : 3 / 2 < u ^ 2 :=
-    three_halves_lt_of_boundaryPolynomial_pos hw1 (by rw [hsqrt]; exact hbq)
+    rw [hsqrt, ← coefficientPolynomial_two_mul]
+    unfold coefficientPolynomial at hdom ⊢
+    nlinarith [mul_pos hd hb]
+  have hw32 := three_halves_lt_of_boundaryPolynomial_pos hw1 hbq
+  have hkey : u ^ 2 * (2 * c * u - 1) ^ 2 - ((u ^ 2) ^ 2 + 1) < 0 := by
+    nlinarith [mul_sub_one_sq hdom, coordinate_numerator_neg hw32 hp2 hdom]
   refine ⟨u ^ 2, 2 * c * u, (2 * c * u - 1) ^ 2 - (u ^ 2 + 1 / u ^ 2),
-    hw32, hp2, hp3, ?_, hdom, rfl, resolventPolynomial_eq_zero (ne_of_gt hw0) hdom,
-    by rw [hsqrt], by rw [hsqrt]; exact hurel,
-    sqrt_gt_of_boundaryPolynomial_pos hw1 (by rw [hsqrt]; exact hbq)⟩
-  have hneg := coordinate_numerator_neg hw32 hp2 hdom
-  have hid := mul_sub_one_sq hdom
-  have hkey : u ^ 2 * (2 * c * u - 1) ^ 2 - ((u ^ 2) ^ 2 + 1) < 0 := by nlinarith [hid, hneg]
-  have hsplit : (2 * c * u - 1) ^ 2 - (u ^ 2 + 1 / u ^ 2)
-      = (u ^ 2 * (2 * c * u - 1) ^ 2 - ((u ^ 2) ^ 2 + 1)) / u ^ 2 := by
-    field_simp
-  rw [hsplit]
+    hw32, hp2, lt_three_of_coefficientPolynomial_eq_zero hw1 hdom, ?_, hdom, rfl,
+    resolventPolynomial_eq_zero hw0.ne' hdom, by rw [hsqrt],
+    by rw [hsqrt]; exact hurel, sqrt_gt_of_boundaryPolynomial_pos hw1 hbq⟩
+  rw [show (2 * c * u - 1) ^ 2 - (u ^ 2 + 1 / u ^ 2) =
+    (u ^ 2 * (2 * c * u - 1) ^ 2 - ((u ^ 2) ^ 2 + 1)) / u ^ 2 by field_simp]
   exact div_neg_of_neg_of_pos hkey hw0
 
 /-- The reciprocal pair product increases strictly with the radius above one. -/

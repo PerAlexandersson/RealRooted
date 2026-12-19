@@ -452,42 +452,28 @@ private theorem exists_positive_antitone_real_eigenvalues
     ∃ μr : Fin n → ℝ, (∀ i, 0 < μr i) ∧
       (∀ i, μ i = ((μr i : ℝ) : ℂ)) ∧ Antitone μr := by
   let R : ℕ → ℝ := fun q => if q = 0 then 1 else perronRoot (compound q A)
-  have hRpos : ∀ q, q ≤ n → 0 < R q := by
+  have hR : ∀ q, q ≤ n → 0 < R q ∧ ∏ i ∈ topFinset n q, μ i = ((R q : ℝ) : ℂ) := by
     intro q hqn
     rcases Nat.eq_zero_or_pos q with rfl | hq1
-    · simp [R]
+    · simp [R, topFinset_zero]
     · let _ : Nonempty (Set.powersetCard (Fin n) q) :=
         ⟨⟨topFinset n q, Set.powersetCard.mem_iff.mpr (topFinset_card hqn)⟩⟩
       simp only [R, ite_eq_right hq1.ne']
-      exact perronRoot_pos_of_irreducible
-        (hprim q hq1 hqn).isIrreducible (hprim q hq1 hqn).nonneg
-  have hprodR : ∀ q, q ≤ n → ∏ i ∈ topFinset n q, μ i = ((R q : ℝ) : ℂ) := by
-    intro q hqn
-    rcases Nat.eq_zero_or_pos q with rfl | hq1
-    · simp [topFinset_zero, R]
-    · rw [hkey q hq1 hqn]
-      simp only [R, ite_eq_right hq1.ne']
+      exact ⟨perronRoot_pos_of_irreducible
+        (hprim q hq1 hqn).isIrreducible (hprim q hq1 hqn).nonneg, hkey q hq1 hqn⟩
   set μr : Fin n → ℝ := fun i => R ((i : ℕ) + 1) / R (i : ℕ) with hμr
   have hμr_pos : ∀ i, 0 < μr i := fun i =>
-    div_pos (hRpos _ (Nat.succ_le_of_lt i.isLt)) (hRpos _ (le_of_lt i.isLt))
+    div_pos (hR _ (Nat.succ_le_of_lt i.isLt)).1 (hR _ i.isLt.le).1
   have hreal : ∀ i : Fin n, μ i = ((μr i : ℝ) : ℂ) := by
     intro i
     obtain ⟨hins, hnot⟩ := topFinset_succ i.isLt
-    have h1 := hprodR ((i : ℕ) + 1) (Nat.succ_le_of_lt i.isLt)
-    have h2 := hprodR (i : ℕ) (le_of_lt i.isLt)
-    rw [hins, Finset.prod_insert hnot, h2] at h1
-    have hR_ne : ((R (i : ℕ) : ℝ) : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (hRpos _ (le_of_lt i.isLt)).ne'
-    rw [show (⟨(i : ℕ), i.isLt⟩ : Fin n) = i by rfl] at h1
-    rw [hμr]
-    push_cast
-    exact (eq_div_iff hR_ne).mpr h1
-  refine ⟨μr, hμr_pos, hreal, fun i j hij => ?_⟩
-  have hj : ‖μ j‖ = μr j := by
-    rw [hreal j, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (hμr_pos j)]
-  have hi : ‖μ i‖ = μr i := by
+    have h1 := (hR _ (Nat.succ_le_of_lt i.isLt)).2
+    rw [hins, Finset.prod_insert hnot, (hR _ i.isLt.le).2] at h1
+    push_cast [hμr]
+    exact (eq_div_iff (Complex.ofReal_ne_zero.mpr (hR _ i.isLt.le).1.ne')).mpr h1
+  have hnorm : ∀ i, ‖μ i‖ = μr i := fun i => by
     rw [hreal i, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (hμr_pos i)]
-  simpa only [hj, hi] using hanti i j hij
+  exact ⟨μr, hμr_pos, hreal, fun i j hij => by simpa only [hnorm] using hanti i j hij⟩
 
 /-- Simplicity of every compound Perron root makes the ordered real eigenvalues injective. -/
 private theorem injective_real_eigenvalues_of_simple_perron
