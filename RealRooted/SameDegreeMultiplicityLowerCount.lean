@@ -92,48 +92,35 @@ lemma abs_coeff_le_of_mul {F N : ℝ[X]} {CF δ φ : ℝ}
     (hCF : ∀ j, |F.coeff j| ≤ CF)
     (hR : ∀ j, j ≤ N.natDegree → |(N * F).coeff j| ≤ δ) :
     ∀ k, k ≤ N.natDegree → |N.coeff k| ≤ (δ / φ) * (1 + CF / φ) ^ k := by
-  intro k
-  induction k using Nat.strongRecOn with | ind k ih => ?_
-  intro hk
-  -- Bound the `k`-th coefficient of `N` in terms of the lower coefficients.
-  have h_coeff : |N.coeff k * F.coeff 0| ≤ δ + CF * ∑ i ∈ Finset.range k, |N.coeff i| := by
-    have hbound : |N.coeff k * F.coeff 0| ≤
-        |(N * F).coeff k| + ∑ i ∈ Finset.range k, |N.coeff i| * |F.coeff (k - i)| := by
-      have hexpand : (N * F).coeff k =
-          N.coeff k * F.coeff 0 + ∑ i ∈ Finset.range k, N.coeff i * F.coeff (k - i) := by
-        rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-        simp [Finset.sum_range_succ]
-        ring
-      rw [hexpand, ← Finset.sum_congr rfl fun _ _ => abs_mul _ _]
-      cases abs_cases (N.coeff k * F.coeff 0
-            + ∑ i ∈ Finset.range k, N.coeff i * F.coeff (k - i)) <;>
-          cases abs_cases (N.coeff k * F.coeff 0) <;>
-        linarith [abs_le.mp (Finset.abs_sum_le_sum_abs
-          (fun i => N.coeff i * F.coeff (k - i)) (Finset.range k))]
-    refine hbound.trans (add_le_add (hR k hk) ?_)
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun i _ => by
-      nlinarith [abs_nonneg (N.coeff i), hCF (k - i)]
-  -- Bound the running sum of lower coefficients by a geometric series.
-  have h_sum : ∑ i ∈ Finset.range k, |N.coeff i| ≤
-      (δ / φ) * ((1 + CF / φ) ^ k - 1) / (CF / φ) := by
-    by_cases hCF_pos : CF > 0
-    · have hx : (1 + CF / φ) ≠ 1 := by
-        have : 0 < CF / φ := div_pos hCF_pos hφ
-        linarith
-      refine le_trans (Finset.sum_le_sum fun i hi =>
-        ih i (Finset.mem_range.mp hi) (by linarith [Finset.mem_range.mp hi])) (le_of_eq ?_)
-      rw [← Finset.mul_sum, geom_sum_eq hx]
-      ring
-    · -- If `CF ≤ 0` then `φ ≤ |F.coeff 0| ≤ CF ≤ 0` contradicts `0 < φ`.
-      exact absurd (le_trans hF0 (hCF 0)) (by linarith [not_lt.mp hCF_pos])
-  by_cases hCF0 : CF = 0 <;> simp_all [abs_mul]
-  · linarith
-  · rw [le_div_iff₀ (div_pos (lt_of_le_of_ne
-      (by linarith [abs_nonneg (F.coeff 0), hCF 0]) (Ne.symm hCF0)) hφ)] at h_sum
-    field_simp at *
-    nlinarith [abs_nonneg (N.coeff k), abs_nonneg (F.coeff 0),
-      mul_div_cancel₀ (φ + CF) hφ.ne']
+  have hCF0 : 0 ≤ CF := (hφ.trans_le (hF0.trans (hCF 0))).le
+  have hN : ∀ k, k ≤ N.natDegree →
+      φ * |N.coeff k| ≤ δ + CF * ∑ i ∈ Finset.range k, |N.coeff i| := by
+    intro k hk
+    have hexpand : (N * F).coeff k - ∑ i ∈ Finset.range k, N.coeff i * F.coeff (k - i) =
+        N.coeff k * F.coeff 0 := by
+      rw [Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+      simp [Finset.sum_range_succ]
+    have h3 : |N.coeff k * F.coeff 0| ≤ δ + CF * ∑ i ∈ Finset.range k, |N.coeff i| := by
+      rw [← hexpand, Finset.mul_sum]
+      refine (abs_sub _ _).trans (add_le_add (hR k hk) ?_)
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      rw [abs_mul, mul_comm]
+      exact mul_le_mul_of_nonneg_right (hCF _) (abs_nonneg _)
+    rw [abs_mul] at h3; nlinarith [abs_nonneg (N.coeff k)]
+  have hU : ∀ k, k ≤ N.natDegree →
+      δ + CF * ∑ i ∈ Finset.range k, |N.coeff i| ≤ δ * (1 + CF / φ) ^ k := by
+    intro k; induction k with
+    | zero => simp
+    | succ k ih =>
+      intro hk
+      have h2 : CF * |N.coeff k| ≤ CF / φ * (δ + CF * ∑ i ∈ Finset.range k, |N.coeff i|) := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ hφ]
+        nlinarith [hN k (by lia)]
+      rw [Finset.sum_range_succ, pow_succ]
+      nlinarith [mul_le_mul_of_nonneg_right (ih (by lia)) (by positivity : 0 ≤ 1 + CF / φ)]
+  intro k hk
+  rw [div_mul_eq_mul_div, le_div_iff₀ hφ]
+  nlinarith [hN k hk, hU k hk]
 
 lemma abs_coeff_zero_prod_X_sub_C (s : Multiset ℝ) :
     |((s.map (fun w => X - C w)).prod).coeff 0| = (s.map (fun w => |w|)).prod := by

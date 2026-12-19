@@ -58,43 +58,29 @@ theorem asano_contraction {α β γ δ : ℂ}
   have ht1 : t < 1 := by linarith
   have hzt : ‖z‖ < t := by linarith
   have htn : ‖(t : ℂ)‖ = t := by simp [abs_of_nonneg ht0]
-  have htn' : ‖-(t : ℂ)‖ = t := by rw [norm_neg, htn]
-  have H1 : ∀ v : ℂ, ‖v‖ < 1 → ‖β + δ * v‖ ≤ ‖α + γ * v‖ := fun v hv =>
+  have step : ∀ a b c d : ℂ, (∀ v : ℂ, ‖v‖ < 1 → ‖c + d * v‖ ≤ ‖a + b * v‖) →
+      ‖c‖ ^ 2 + t ^ 2 * ‖d‖ ^ 2 ≤ ‖a‖ ^ 2 + t ^ 2 * ‖b‖ ^ 2 := by
+    intro a b c d H
+    have e1 := pow_le_pow_left₀ (norm_nonneg _) (H t (by rwa [htn])) 2
+    have e2 := pow_le_pow_left₀ (norm_nonneg _) (H (-t) (by rwa [norm_neg, htn])) 2
+    have p1 := norm_add_sq_add_norm_sub_sq c (d * t)
+    have p2 := norm_add_sq_add_norm_sub_sq a (b * t)
+    simp only [norm_mul, htn, mul_neg, ← sub_eq_add_neg] at p1 p2 e2
+    nlinarith
+  have k1 := step α γ β δ fun v hv =>
     norm_le_of_forall_add_mul_ne_zero fun u hu h0 => h u v hu hv (by linear_combination h0)
-  have H2 : ∀ u : ℂ, ‖u‖ < 1 → ‖γ + δ * u‖ ≤ ‖α + β * u‖ := fun u hu =>
+  have k2 := step α β γ δ fun u hu =>
     norm_le_of_forall_add_mul_ne_zero fun v hv h0 => h u v hu hv (by linear_combination h0)
-  have e1 := H1 t (by rwa [htn])
-  have e2 := H1 (-t) (by rwa [htn'])
-  have e3 := H2 t (by rwa [htn])
-  have e4 := H2 (-t) (by rwa [htn'])
-  rw [show β + δ * -(t : ℂ) = β - δ * t by ring,
-    show α + γ * -(t : ℂ) = α - γ * t by ring] at e2
-  rw [show γ + δ * -(t : ℂ) = γ - δ * t by ring,
-    show α + β * -(t : ℂ) = α - β * t by ring] at e4
-  have p1 := norm_add_sq_add_norm_sub_sq β (δ * t)
-  have p2 := norm_add_sq_add_norm_sub_sq α (γ * t)
-  have p3 := norm_add_sq_add_norm_sub_sq γ (δ * t)
-  have p4 := norm_add_sq_add_norm_sub_sq α (β * t)
-  simp only [norm_mul, htn] at p1 p2 p3 p4
-  have s1 := pow_le_pow_left₀ (norm_nonneg _) e1 2
-  have s2 := pow_le_pow_left₀ (norm_nonneg _) e2 2
-  have s3 := pow_le_pow_left₀ (norm_nonneg _) e3 2
-  have s4 := pow_le_pow_left₀ (norm_nonneg _) e4 2
   have ht2 : 0 ≤ 1 - t ^ 2 := by nlinarith
-  have hb : 0 ≤ (1 - t ^ 2) * ‖β‖ ^ 2 := mul_nonneg ht2 (sq_nonneg _)
-  have hc : 0 ≤ (1 - t ^ 2) * ‖γ‖ ^ 2 := mul_nonneg ht2 (sq_nonneg _)
-  have key : t ^ 2 * ‖δ‖ ^ 2 ≤ ‖α‖ ^ 2 := by nlinarith
+  have key : t ^ 2 * ‖δ‖ ^ 2 ≤ ‖α‖ ^ 2 := by
+    nlinarith [mul_nonneg ht2 (sq_nonneg ‖β‖), mul_nonneg ht2 (sq_nonneg ‖γ‖)]
   intro h0
   have hαz : ‖α‖ = ‖δ‖ * ‖z‖ := by
     rw [← norm_mul, show α = -(δ * z) by linear_combination h0, norm_neg]
-  have hD : 0 < ‖δ‖ := by
-    rcases (norm_nonneg δ).lt_or_eq with hD | hD
-    · exact hD
-    · rw [← hD, zero_mul] at hαz
-      exact absurd (norm_eq_zero.mp hαz) hα
-  rw [hαz, mul_pow, mul_comm (t ^ 2)] at key
-  have := le_of_mul_le_mul_left key (pow_pos hD 2)
-  nlinarith
+  have hD : 0 < ‖δ‖ := norm_pos_iff.mpr fun hδ =>
+    hα (by simp [show α = -(δ * z) by linear_combination h0, hδ])
+  rw [hαz] at key
+  nlinarith [mul_pos (pow_pos hD 2) (show 0 < t ^ 2 - ‖z‖ ^ 2 by nlinarith)]
 
 /-- For real `|c| ≤ 1` and `‖v‖ ≤ 1` we have `‖c + v‖ ≤ ‖1 + c v‖`. -/
 theorem norm_ofReal_add_le_norm_one_add_mul {c : ℝ} (hc : |c| ≤ 1) {v : ℂ} (hv : ‖v‖ ≤ 1) :

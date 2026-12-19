@@ -71,44 +71,12 @@ theorem det_integral_rows_eq_integral_det
     (Matrix.of fun i j => ∫ x, f i x j ∂μ i).det =
       ∫ x : n → E,
         (Matrix.of fun i j => f i (x i) j).det ∂MeasureTheory.Measure.pi μ := by
-  have hdet (M : Matrix n n ℝ) :
-      M.det = ∑ σ : Equiv.Perm n, ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-        ∏ i, M i (σ i) := by
-    rw [Matrix.det_apply_row]
-    simp_rw [Units.smul_def, ← Int.cast_smul_eq_zsmul ℝ]
-    rfl
-  have hprod (σ : Equiv.Perm n) :
-      MeasureTheory.Integrable
-        (fun x : n → E => ∏ i, f i (x i) (σ i)) (MeasureTheory.Measure.pi μ) :=
-    MeasureTheory.Integrable.fintype_prod fun i => hf i (σ i)
-  calc
-    (Matrix.of fun i j => ∫ x, f i x j ∂μ i).det =
-        ∑ σ : Equiv.Perm n, ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-          ∏ i, ∫ x, f i x (σ i) ∂μ i :=
-      hdet _
-    _ = ∑ σ : Equiv.Perm n, ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-          ∫ x : n → E, ∏ i, f i (x i) (σ i) ∂MeasureTheory.Measure.pi μ := by
-      apply Finset.sum_congr rfl
-      intro σ _
-      apply congrArg (((Equiv.Perm.sign σ : ℤ) : ℝ) * ·)
-      exact (MeasureTheory.integral_fintype_prod_eq_prod
-        (fun i x => f i x (σ i))).symm
-    _ = ∑ σ : Equiv.Perm n,
-          ∫ x : n → E, ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-            ∏ i, f i (x i) (σ i) ∂MeasureTheory.Measure.pi μ := by
-      apply Finset.sum_congr rfl
-      intro σ _
-      rw [MeasureTheory.integral_const_mul]
-    _ = ∫ x : n → E, ∑ σ : Equiv.Perm n,
-          ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-            ∏ i, f i (x i) (σ i) ∂MeasureTheory.Measure.pi μ := by
-      symm
-      apply MeasureTheory.integral_finsetSum
-      exact fun σ _ => (hprod σ).const_mul _
-    _ = ∫ x : n → E,
-          (Matrix.of fun i j => f i (x i) j).det ∂MeasureTheory.Measure.pi μ := by
-      apply congrArg fun g : (n → E) → ℝ => ∫ x, g x ∂MeasureTheory.Measure.pi μ
-      funext x
-      exact (hdet _).symm
+  simp only [Matrix.det_apply_row, Matrix.of_apply, Units.smul_def,
+    ← Int.cast_smul_eq_zsmul ℝ, smul_eq_mul]
+  rw [MeasureTheory.integral_finsetSum _ fun σ _ =>
+    (MeasureTheory.Integrable.fintype_prod fun i => hf i (σ i)).const_mul _]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [MeasureTheory.integral_const_mul,
+    MeasureTheory.integral_fintype_prod_eq_prod fun i x => f i x (σ i)]
 
 end Matrix

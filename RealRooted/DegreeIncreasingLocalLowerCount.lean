@@ -67,7 +67,7 @@ noncomputable section
 `(1 + ρ⁻¹) ^ s.card`.  Because each `|w| ≥ ρ > 0`, the constant coefficient
 `∏ (-w)` is nonzero, so this is a genuine relative bound.
 -/
-private lemma abs_coeff_prod_X_sub_C_le (s : Multiset ℝ) (ρ : ℝ) (hρ : 0 < ρ)
+private theorem abs_coeff_prod_X_sub_C_le (s : Multiset ℝ) (ρ : ℝ) (hρ : 0 < ρ)
     (hs : ∀ w ∈ s, ρ ≤ |w|) (j : ℕ) :
     |((s.map (fun w => X - C w)).prod).coeff j|
       ≤ |((s.map (fun w => X - C w)).prod).coeff 0| * (1 + ρ⁻¹) ^ s.card := by
@@ -78,42 +78,26 @@ private lemma abs_coeff_prod_X_sub_C_le (s : Multiset ℝ) (ρ : ℝ) (hρ : 0 <
       | succ k => simp [Polynomial.coeff_one]
   | cons w t ih =>
       have hw : ρ ≤ |w| := hs w (Multiset.mem_cons_self w t)
-      have hinv : (0 : ℝ) ≤ ρ⁻¹ := le_of_lt (inv_pos.mpr hρ)
-      have hbase : (1 : ℝ) ≤ 1 + ρ⁻¹ := by linarith
-      have ihP : ∀ i, |((t.map (fun w => X - C w)).prod).coeff i|
-          ≤ |((t.map (fun w ↦ X - C w)).prod).coeff 0| * (1 + ρ⁻¹) ^ t.card :=
-        fun i ↦ ih (fun v hv ↦ hs v (Multiset.mem_cons_of_mem hv)) i
+      have ihP := fun i => ih (fun v hv ↦ hs v (Multiset.mem_cons_of_mem hv)) i
       set P := (t.map (fun w ↦ X - C w)).prod with hP
       have hprod : ((w ::ₘ t).map (fun w ↦ X - C w)).prod = (X - C w) * P := by simp_all
-      have hcoeff : ∀ k, ((X - C w) * P).coeff k
-          = (X * P).coeff k - w * P.coeff k := by
-        intro k; rw [sub_mul, coeff_sub, coeff_C_mul]
-      have hPnn : (0 : ℝ) ≤ |P.coeff 0| * (1 + ρ⁻¹) ^ t.card := by positivity
-      have hB : (1 : ℝ) ≤ (1 + ρ⁻¹) ^ t.card * (1 + ρ⁻¹) := by
-        nlinarith [one_le_pow₀ (n := t.card) hbase, hbase]
-      rw [hprod, Multiset.card_cons, pow_succ]
+      have h1w : (1 : ℝ) ≤ |w| * ρ⁻¹ := by
+        rw [← div_eq_mul_inv, le_div_iff₀ hρ]
+        simpa using hw
+      have hB : (1 : ℝ) ≤ (1 + ρ⁻¹) ^ t.card := one_le_pow₀ (by simp [hρ.le])
       have hP0 : |((X - C w) * P).coeff 0| = |w| * |P.coeff 0| := by simp
-      rw [hP0]
+      rw [hprod, Multiset.card_cons, pow_succ, hP0]
       cases j with
       | zero =>
-          rw [hcoeff, coeff_X_mul_zero, zero_sub, abs_neg, abs_mul]
-          exact le_mul_of_one_le_right
-            (mul_nonneg (abs_nonneg w) (abs_nonneg (P.coeff 0))) hB
+          rw [← hP0]
+          exact le_mul_of_one_le_right (abs_nonneg _)
+            (one_le_mul_of_one_le_of_one_le hB (by simp [hρ.le]))
       | succ k =>
-          rw [hcoeff, coeff_X_mul]
-          have htri : |P.coeff k - w * P.coeff (k + 1)|
-              ≤ |P.coeff k| + |w| * |P.coeff (k + 1)| := by
-            have h := abs_sub (P.coeff k) (w * P.coeff (k + 1))
-            simp_all
-          have h1w : (1 : ℝ) ≤ |w| * ρ⁻¹ := by
-            have := mul_le_mul_of_nonneg_right hw hinv
-            grind
-          have hwρ : 1 + |w| ≤ |w| * (1 + ρ⁻¹) := by grind
-          have hkey : |P.coeff k| + |w| * |P.coeff (k + 1)|
-              ≤ |w| * |P.coeff 0| * ((1 + ρ⁻¹) ^ t.card * (1 + ρ⁻¹)) := by
-            linarith [ihP k, ihP (k + 1), mul_le_mul_of_nonneg_left hwρ hPnn,
-              abs_nonneg w, mul_le_mul_of_nonneg_left (ihP (k + 1)) (abs_nonneg w)]
-          grind
+          rw [sub_mul, coeff_sub, coeff_X_mul, coeff_C_mul]
+          have := mul_nonneg (mul_nonneg (abs_nonneg (P.coeff 0)) (by positivity :
+            (0 : ℝ) ≤ (1 + ρ⁻¹) ^ t.card)) (sub_nonneg.mpr h1w)
+          nlinarith [abs_sub (P.coeff k) (w * P.coeff (k + 1)), abs_mul w (P.coeff (k + 1)),
+            ihP k, mul_le_mul_of_nonneg_left (ihP (k + 1)) (abs_nonneg w)]
 
 /-- **Analytic core (escaping form).**  A monic split real polynomial `R` of
 degree `n` whose low coefficients (below `m ≤ n`) are all `≤ D`, and which has a

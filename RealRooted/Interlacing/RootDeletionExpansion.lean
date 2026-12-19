@@ -22,45 +22,22 @@ private theorem exists_affine_root_deletion_remainder
       0 < α ∧ α = g.leadingCoeff / f.leadingCoeff ∧
       r.degree < (d : WithBot ℕ) ∧
       g = C α * X * f + C β * f + r := by
-  let α : ℝ := g.leadingCoeff / f.leadingCoeff
-  let u : ℝ[X] := g - C α * (X * f)
-  have hxf : X * f ≠ 0 := mul_ne_zero X_ne_zero hf
+  let u : ℝ[X] := g - C (g.leadingCoeff / f.leadingCoeff) * (X * f)
   have hxfdeg : (X * f).natDegree = d + 1 := by rw [natDegree_X_mul hf, hfd]
-  have hxfpos : 0 < (X * f).leadingCoeff := by simpa [leadingCoeff_mul] using hflc
-  have hu_deg : u.degree < ((d + 1 : ℕ) : WithBot ℕ) := by
-    have h := degree_sub_c₀_mul_lt hxf hg (hgd.trans hxfdeg.symm) hxfpos
-    simpa [u, α, hxfdeg, leadingCoeff_mul] using h
-  have hα : 0 < α := by
-    dsimp [α]
-    exact div_pos hglc hflc
-  have hα_eq : α = g.leadingCoeff / f.leadingCoeff := rfl
-  by_cases hu : u = 0
-  · refine ⟨α, 0, 0, hα, hα_eq, ?_, ?_⟩
-    · exact WithBot.bot_lt_coe d
-    · have hu' : g = C α * (X * f) := sub_eq_zero.mp hu
-      calc
-        g = C α * (X * f) := hu'
-        _ = C α * X * f + C 0 * f + 0 := by simp; ring
-  · have hu_nat_lt : u.natDegree < d + 1 := by
-      have h := hu_deg
-      rw [degree_eq_natDegree hu] at h
-      exact_mod_cast h
-    by_cases hud : u.natDegree < d
-    · refine ⟨α, 0, u, hα, hα_eq, ?_, ?_⟩
-      · rw [degree_eq_natDegree hu]
-        exact_mod_cast hud
-      · dsimp [u]
-        simp only [C_0, zero_mul, add_zero]
-        ring
-    · have hud_eq : u.natDegree = d := by lia
-      let β : ℝ := u.leadingCoeff / f.leadingCoeff
-      let r : ℝ[X] := u - C β * f
-      have hr_deg : r.degree < (d : WithBot ℕ) := by
-        have h := degree_sub_c₀_mul_lt hf hu (hud_eq.trans hfd.symm) hflc
-        simpa [r, β, hfd] using h
-      refine ⟨α, β, r, hα, hα_eq, hr_deg, ?_⟩
-      dsimp [u, r]
-      ring
+  have hu : u.degree < ((d + 1 : ℕ) : WithBot ℕ) := by
+    have h := degree_sub_c₀_mul_lt (mul_ne_zero X_ne_zero hf) hg (hgd.trans hxfdeg.symm)
+      (by simpa [leadingCoeff_mul] using hflc)
+    simpa [u, hxfdeg, leadingCoeff_mul] using h
+  refine ⟨_, u.coeff d / f.leadingCoeff, u - C (u.coeff d / f.leadingCoeff) * f,
+    div_pos hglc hflc, rfl, ?_, by simp only [u]; ring⟩
+  rw [degree_lt_iff_coeff_zero]
+  intro m hm
+  rw [coeff_sub, coeff_C_mul]
+  rcases hm.eq_or_lt with rfl | hlt
+  · rw [← hfd, coeff_natDegree, div_mul_cancel₀ _ hflc.ne', sub_self]
+  · rw [coeff_eq_zero_of_degree_lt (hu.trans_le (by exact_mod_cast hlt)),
+      coeff_eq_zero_of_natDegree_lt (p := f) (hfd ▸ hlt)]
+    simp
 
 /-- A coprime positive-leading successor interlacer has a positive root-deletion
 expansion. The no-common-root hypothesis is necessary because `StrictInterl`

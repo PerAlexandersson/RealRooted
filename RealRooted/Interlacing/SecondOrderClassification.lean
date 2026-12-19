@@ -485,44 +485,20 @@ private theorem derivative_sub_ratio_eq_weighted_rootDeletionSum {p g : ℝ[X]}
           (1 - (g.leadingCoeff / p.leadingCoeff) *
             (p.eval r / g.derivative.eval r), g /ₘ (X - C r))) =
       g.derivative - C (g.leadingCoeff / p.leadingCoeff) * p := by
-  let beta : ℝ := g.leadingCoeff / p.leadingCoeff
-  let weight : ℝ → ℝ := fun r ↦
-    1 - beta * (p.eval r / g.derivative.eval r)
-  let cofactor : ℝ → ℝ[X] := fun r ↦ g /ₘ (X - C r)
-  let l : List (ℝ × ℝ[X]) :=
-    g.roots.toFinset.toList.map fun r ↦ (weight r, cofactor r)
-  have hgdeg : 1 ≤ g.natDegree := by lia
-  have hlag_p : lagInterp g p = p := by
-    apply lagInterp_eq_g hpg.2.1.2 hg_simple.roots_nodup hgdeg
-    rw [degree_eq_natDegree hpg.1.1]
-    exact_mod_cast (by lia : p.natDegree < g.natDegree)
-  have hlag_der : lagInterp g g.derivative = g.derivative := by
-    apply lagInterp_eq_g hpg.2.1.2 hg_simple.roots_nodup hgdeg
-    rw [degree_eq_natDegree (Polynomial.derivative_ne_zero.mpr (by lia)),
-      g.natDegree_derivative]
-    exact_mod_cast (by lia : g.natDegree - 1 < g.natDegree)
-  have hder_eval : ∀ r ∈ g.roots.toFinset,
-      g.derivative.eval r / g.derivative.eval r = 1 := by
-    intro r hr
-    have hrroot : g.IsRoot r :=
-      isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)
-    exact div_self (hg_simple.eval_derivative_ne_zero hrroot)
-  have hl_sum : weightedSum l =
-      ∑ r ∈ g.roots.toFinset,
-        C (weight r) * cofactor r := by
-    simp [l, weightedSum_eq_sum_map]
-  have hl_eq : weightedSum l =
-      g.derivative - C beta * p := by
-    rw [hl_sum, ← hlag_der, ← hlag_p]
-    simp only [lagInterp]
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro r hr
-    rw [hder_eval r hr]
-    simp only [cofactor, weight, C_1]
-    rw [C_sub, C_1, C_mul]
-    ring
-  simpa [l, weight, cofactor, beta] using hl_eq
+  have hlag {q : ℝ[X]} (hq : q.natDegree < g.natDegree) : lagInterp g q = q :=
+    lagInterp_eq_g hpg.2.1.2 hg_simple.roots_nodup (by lia)
+      (degree_le_natDegree.trans_lt (by exact_mod_cast hq))
+  calc
+    _ = lagInterp g g.derivative - C (g.leadingCoeff / p.leadingCoeff) * lagInterp g p := by
+      simp only [weightedSum_eq_sum_map, lagInterp, List.map_map, Function.comp_def,
+        Finset.sum_map_toList, Finset.mul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun r hr => ?_
+      rw [div_self (hg_simple.eval_derivative_ne_zero
+        (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hr)))]
+      simp only [C_sub, C_1, C_mul]
+      ring
+    _ = _ := by
+      rw [hlag (natDegree_derivative_lt (by lia)), hlag (by lia)]
 
 /-- A nonzero nonnegative sum of root-deletion cofactors strictly interlaces
 the original split polynomial. -/

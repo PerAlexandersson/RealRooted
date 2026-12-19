@@ -90,42 +90,26 @@ theorem consecutive_or_exists_missing_between
     intro j
     induction j using Fin.induction with
     | zero => simp
-    | succ j ih =>
-      calc
-        (cols j.succ).val = (cols j.castSucc).val + 1 := hcon j
-        _ = ((cols 0).val + j.castSucc.val) + 1 := by rw [ih]
-        _ = (cols 0).val + j.succ.val := by simp [Nat.add_assoc]
+    | succ j ih => simp only [hcon j, ih, Fin.val_succ, Fin.val_castSucc]; lia
   · right
     push Not at hcon
     obtain ⟨i, hi⟩ := hcon
-    have hstep : (cols i.castSucc).val + 1 ≤ (cols i.succ).val :=
-      Nat.succ_le_iff.mpr (Fin.lt_def.mp (hcols i.castSucc_lt_succ))
-    have hgap : (cols i.castSucc).val + 1 < (cols i.succ).val :=
-      lt_of_le_of_ne hstep (Ne.symm hi)
-    let b : Fin N := ⟨(cols i.castSucc).val + 1, lt_trans hgap (cols i.succ).isLt⟩
-    have hleft : cols 0 < b := by
-      change (cols 0).val < (cols i.castSucc).val + 1
-      have hle := hcols.monotone (Fin.zero_le i.castSucc)
-      exact lt_of_le_of_lt (Fin.le_iff_val_le_val.mp hle) (by lia)
-    have hright : b < cols (Fin.last (q + 1)) := by
-      change (cols i.castSucc).val + 1 < (cols (Fin.last (q + 1))).val
-      exact hgap.trans_le
-        (Fin.le_iff_val_le_val.mp (hcols.monotone (Fin.le_last i.succ)))
-    refine ⟨b, hleft, hright, ?_⟩
-    rintro ⟨j, hj⟩
-    have hval : (cols j).val = (cols i.castSucc).val + 1 := by simpa [b] using congrArg Fin.val hj
-    by_cases hji : j.val ≤ i.val
-    · have hle : j ≤ i.castSucc := Fin.le_iff_val_le_val.mpr hji
-      have hcolsle := hcols.monotone hle
-      have hcolsle_val := Fin.le_iff_val_le_val.mp hcolsle
-      rw [hval] at hcolsle_val
+    have hgap : (cols i.castSucc).val + 1 < (cols i.succ).val := by
+      have := Fin.lt_def.mp (hcols i.castSucc_lt_succ)
       lia
-    · have hji : i.val + 1 ≤ j.val := by lia
-      have hle : i.succ ≤ j := Fin.le_iff_val_le_val.mpr hji
-      have hcolsle := hcols.monotone hle
-      have hcolsle_val := Fin.le_iff_val_le_val.mp hcolsle
-      rw [hval] at hcolsle_val
-      lia
+    have h0 := Fin.le_def.mp (hcols.monotone (Fin.zero_le i.castSucc))
+    have hl := Fin.le_def.mp (hcols.monotone (Fin.le_last i.succ))
+    have hN := (cols i.succ).isLt
+    refine ⟨⟨(cols i.castSucc).val + 1, by lia⟩, ?_, ?_, ?_⟩
+    · exact Fin.lt_def.mpr (by lia)
+    · exact Fin.lt_def.mpr (by lia)
+    · rintro ⟨j, hj⟩
+      have hval : (cols j).val = (cols i.castSucc).val + 1 := congrArg Fin.val hj
+      rcases le_or_gt j i.castSucc with h | h
+      · have := Fin.le_def.mp (hcols.monotone h)
+        lia
+      · have := Fin.le_def.mp (hcols.monotone (Fin.castSucc_lt_iff_succ_le.mp h))
+        lia
 
 /-- Removing the last entry of a strictly ordered tuple strictly decreases its value span. -/
 theorem span_castSucc_last_lt

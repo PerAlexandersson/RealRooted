@@ -463,47 +463,12 @@ theorem disjointSelectionWeight_eq_disjointSubsetWeight
     disjointSelectionWeight a b k =
       RankTwoMatchingModel.disjointSubsetWeight a b k := by
   classical
-  let : DecidableEq V := Classical.decEq V
-  simp only [disjointSelectionWeight,
-    RankTwoMatchingModel.disjointSubsetWeight,
-    Finset.powersetCard_eq_filter]
-  rw [Finset.powerset_univ]
-  have hsets (B : Finset V) :
-      ((Finset.univ \ B).powerset.filter fun A : Finset V ↦ A.card = k) =
-        (Finset.univ.filter fun A : Finset V ↦
-          A.card = k ∧ Disjoint A B) := by
-    ext A
-    simp only [Finset.mem_filter, Finset.mem_powerset, Finset.mem_univ,
-      true_and]
-    constructor
-    · intro h
-      exact ⟨h.2, Finset.disjoint_left.mpr fun x hxA hxB ↦
-        (Finset.mem_sdiff.mp (h.1 hxA)).2 hxB⟩
-    · intro h
-      refine ⟨?_, h.1⟩
-      intro x hxA
-      exact Finset.mem_sdiff.mpr
-        ⟨Finset.mem_univ x, Finset.disjoint_left.mp h.2 hxA⟩
-  simp_rw [hsets]
-  simp_rw [Finset.mul_sum]
-  simp only [Finset.sum_filter]
-  have hite (p : Prop) [Decidable p] (f : Finset V → ℝ) :
-      (if p then ∑ B, f B else 0) = ∑ B, if p then f B else 0 := by
-    by_cases hp : p <;> simp [hp]
-  simp_rw [hite]
-  rw [Finset.sum_comm]
-  apply Fintype.sum_congr
-  intro A
-  by_cases hA : A.card = k
-  · simp only [hA, ↓reduceIte]
-    apply Fintype.sum_congr
-    intro B
-    by_cases hB : B.card = k
-    · by_cases hAB : Disjoint A B
-      · simp [hB, hAB.symm, mul_comm]
-      · have hBA : ¬ Disjoint B A := by simpa [disjoint_comm] using hAB
-        simp [hB, hBA]
-    · simp [hB]
-  · simp [hA]
+  simp only [disjointSelectionWeight, RankTwoMatchingModel.disjointSubsetWeight, Finset.mul_sum]
+  refine (Finset.sum_comm' ?_).trans (Finset.sum_congr rfl fun B _ =>
+    Finset.sum_congr rfl fun A _ => mul_comm _ _)
+  intro A B
+  simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_univ, true_and,
+    Finset.subset_sdiff, Finset.subset_univ]
+  tauto
 
 end RealRooted.Graph.RankTwo

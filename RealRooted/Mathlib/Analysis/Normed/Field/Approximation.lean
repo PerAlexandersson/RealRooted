@@ -39,45 +39,19 @@ theorem exists_coeff_radius_root_near
       q.natDegree = p.natDegree →
       (∀ i : ℕ, ‖q.coeff i - p.coeff i‖ < δ) → q.Splits →
       ∃ w : K, q.IsRoot w ∧ ‖z - w‖ < η := by
-  let B : ℝ := max ‖z‖ 1
-  let ρ : ℝ := η / B
-  let δ : ℝ := ρ ^ p.natDegree /
-    (2 * ((p.natDegree + 1 : ℕ) : ℝ))
-  have hdegree_pos : 0 < p.natDegree := Nat.pos_of_ne_zero hdegree
-  have hB : 0 < B :=
-    lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  have hρ : 0 < ρ := div_pos hη hB
-  have hδ : 0 < δ := by
-    dsimp [δ]
-    positivity
-  refine ⟨δ, hδ, ?_⟩
+  have hB : 0 < max ‖z‖ 1 := lt_max_of_lt_right one_pos
+  obtain ⟨ρ, hρ, rfl⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ρ * max ‖z‖ 1 = η :=
+    ⟨η / max ‖z‖ 1, by positivity, div_mul_cancel₀ _ hB.ne'⟩
+  refine ⟨ρ ^ p.natDegree / (2 * ((p.natDegree : ℝ) + 1)), by positivity, ?_⟩
   intro q hq hqdegree hcoeff hsplits
-  obtain ⟨w, hwmem, hzw⟩ :=
-    Polynomial.exists_roots_norm_sub_lt_of_norm_coeff_sub_lt
-      (f := p) (g := q) hδ hz hp hq hqdegree hcoeff hsplits
-  have hfactor :
-      (((p.natDegree + 1 : ℕ) : ℝ) * δ) ^
-          ((p.natDegree : ℝ)⁻¹) < ρ := by
-    rw [Real.rpow_inv_lt_iff_of_pos (by positivity) hρ.le
-      (by exact_mod_cast hdegree_pos)]
-    rw [Real.rpow_natCast]
-    dsimp [δ]
-    have hpow : 0 < ρ ^ p.natDegree := pow_pos hρ _
-    field_simp
-    linarith
-  have hzw' :
-      ‖z - w‖ < (((p.natDegree + 1 : ℕ) : ℝ) * δ) ^
-          ((p.natDegree : ℝ)⁻¹) * max ‖z‖ 1 := by
-    simpa [Nat.cast_add, Nat.cast_one] using hzw
-  refine ⟨w, (Polynomial.mem_roots hq.ne_zero).mp hwmem, hzw'.trans ?_⟩
-  calc
-    (((p.natDegree + 1 : ℕ) : ℝ) * δ) ^
-          ((p.natDegree : ℝ)⁻¹) * max ‖z‖ 1 <
-        ρ * B :=
-      mul_lt_mul_of_pos_right hfactor hB
-    _ = η := by
-      dsimp [ρ]
-      field_simp
+  obtain ⟨w, hwmem, hzw⟩ := Polynomial.exists_roots_norm_sub_lt_of_norm_coeff_sub_lt
+    (f := p) (g := q) (by positivity) hz hp hq hqdegree hcoeff hsplits
+  refine ⟨w, (Polynomial.mem_roots hq.ne_zero).mp hwmem, hzw.trans ?_⟩
+  refine mul_lt_mul_of_pos_right ?_ hB
+  rw [Real.rpow_inv_lt_iff_of_pos (by positivity) hρ.le
+    (by exact_mod_cast Nat.pos_of_ne_zero hdegree), Real.rpow_natCast]
+  field_simp
+  linarith
 
 /-- Every root of a sufficiently close monic polynomial of the same degree is
 close to a root of a fixed positive-degree monic split polynomial. -/
