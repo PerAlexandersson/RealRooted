@@ -614,52 +614,34 @@ theorem eventually_not_splits_of_mul_X_const_two_step {p s : ℝ} (hp : p ≠ 0)
     (hrec : ∀ n, W (n + 2) = (C p * X) * W (n + 1) + C s * W n) :
     ∀ᶠ n in atTop, ¬(W n).Splits := by
   let z₀ : ℂ := (Real.sqrt s / p : ℝ) * Complex.I
-  have hz₀ : z₀.im ≠ 0 := by
-    dsimp [z₀]
-    simp only [Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one,
-      Complex.ofReal_im, Complex.I_re, zero_mul, add_zero]
-    exact div_ne_zero (Real.sqrt_ne_zero'.mpr hs) hp
+  have hs0 : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
+  have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp
+  have hz₀ : z₀.im ≠ 0 := by simp [z₀, hp, (Real.sqrt_pos.2 hs).ne']
   have hB0 : aeval z₀ (C s : ℝ[X]) ≠ 0 := by simp [hs.ne']
   have hq0 : aeval z₀ (C p * X : ℝ[X]) ^ 2 /
       (-4 * aeval z₀ (C s : ℝ[X])) = ((1 / 4 : ℝ) : ℂ) := by
-    simp only [map_mul, aeval_C, aeval_X]
-    have hs0 : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
-    have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp
     have hsqrt : ((Real.sqrt s : ℝ) : ℂ) ^ 2 = (s : ℂ) := by exact_mod_cast Real.sq_sqrt hs.le
-    have hquot : (((Real.sqrt s / p : ℝ) : ℂ) ^ 2) =
-        (s : ℂ) / (p : ℂ) ^ 2 := by
-      push_cast
-      rw [div_pow, hsqrt]
-    dsimp [z₀]
-    field_simp [hp0, hs0]
-    rw [hquot, Complex.I_sq]
-    field_simp [hp0]
-    norm_num
+    simp only [map_mul, aeval_C, aeval_X, z₀, Complex.coe_algebraMap]
+    push_cast
+    field_simp
+    rw [Complex.I_sq, hsqrt]
+    ring
   have hnconst : ¬∀ᶠ z in 𝓝 z₀,
       aeval z (C p * X : ℝ[X]) ^ 2 / (-4 * aeval z (C s : ℝ[X])) =
         aeval z₀ (C p * X : ℝ[X]) ^ 2 / (-4 * aeval z₀ (C s : ℝ[X])) := by
     intro hconst
-    let P : ℂ → ℂ := fun z => ((p : ℂ) * z) ^ 2 + s
-    have hP : AnalyticOnNhd ℂ P Set.univ := by
-      intro z _
-      dsimp [P]
-      fun_prop
-    have hzero : P =ᶠ[𝓝 z₀] 0 := by
-      filter_upwards [hconst] with z hz
-      rw [hq0] at hz
-      simp only [map_mul, aeval_C, aeval_X] at hz
-      have hs0 : (s : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
-      change P z = 0
-      dsimp [P]
-      field_simp [hs0] at hz
-      norm_num at hz
-      linear_combination -hz
-    have hglobal := hP.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-      isPreconnected_univ (Set.mem_univ z₀) hzero
-    have hs0 := hglobal (Set.mem_univ (0 : ℂ))
-    have hsC : (s : ℂ) = 0 := by
-      simpa only [P, mul_zero, pow_two, zero_mul, zero_add, Pi.zero_apply] using hs0
-    exact hs.ne' (by exact_mod_cast hsC)
+    have hP : AnalyticOnNhd ℂ (fun z : ℂ => ((p : ℂ) * z) ^ 2 + s) Set.univ :=
+      fun z _ => by fun_prop
+    have := hP.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
+      (Set.mem_univ z₀) (by
+        filter_upwards [hconst] with z hz
+        rw [hq0] at hz
+        simp only [map_mul, aeval_C, aeval_X] at hz
+        simp only [Pi.zero_apply]
+        field_simp [hs0] at hz
+        norm_num at hz
+        linear_combination -hz) (Set.mem_univ (0 : ℂ))
+    exact hs.ne' (by simpa using this)
   apply eventually_not_splits_chebyshev_two_step_of_ratio
     (A := C p * X) (B := C s) (z₀ := z₀) (q₀ := 1 / 4)
     (by rw [natDegree_C_mul_X p hp]; norm_num)

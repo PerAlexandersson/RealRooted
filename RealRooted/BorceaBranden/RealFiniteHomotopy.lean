@@ -273,51 +273,19 @@ theorem exists_pos_stable_smul_shiftedBox_add_complexify
           (ε : ℂ) • complexifyDegreeBox κ h).1 := by
   obtain ⟨C, hC, hbound⟩ :=
     uniformlyDominatedByShiftedBox κ W hW (complexifyDegreeBox κ h)
-  let ε : ℝ := ‖c‖ * (C + 1)⁻¹
-  have hC1 : 0 < C + 1 := by linarith
-  have hcnorm : 0 < ‖c‖ := norm_pos_iff.mpr hc
-  have hε : 0 < ε := mul_pos hcnorm (inv_pos.mpr hC1)
-  refine ⟨ε, hε, ?_⟩
-  intro z hz
-  have hS := mvUpperHalfPlaneStable_shiftedBoxPolynomial κ W hW z hz
-  have hSnorm : 0 < ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ :=
-    norm_pos_iff.mpr hS
-  have hfrac : (C + 1)⁻¹ * C < 1 := by
-    rw [inv_mul_eq_div]
-    exact (div_lt_one hC1).mpr (by linarith)
-  have hεC : ε * C < ‖c‖ := by
-    calc
-      ε * C = ‖c‖ * ((C + 1)⁻¹ * C) := by ring
-      _ < ‖c‖ * 1 := mul_lt_mul_of_pos_left hfrac hcnorm
-      _ = ‖c‖ := mul_one _
-  have hεnorm : ‖(ε : ℂ)‖ = ε := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε]
-  have hsmall :
-      ‖(ε : ℂ) *
-          MvPolynomial.eval z (complexifyDegreeBox κ h).1‖ <
-        ‖c * MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ := by
-    rw [norm_mul, norm_mul, hεnorm]
-    calc
-      ε * ‖MvPolynomial.eval z (complexifyDegreeBox κ h).1‖ ≤
-          ε * (C * ‖MvPolynomial.eval z
-            (shiftedBoxPolynomial κ W).1‖) :=
-        mul_le_mul_of_nonneg_left (hbound z hz) hε.le
-      _ = (ε * C) *
-          ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ := by ring
-      _ < ‖c‖ *
-          ‖MvPolynomial.eval z (shiftedBoxPolynomial κ W).1‖ :=
-        mul_lt_mul_of_pos_right hεC hSnorm
+  obtain ⟨ε, hε, hεc⟩ : ∃ ε : ℝ, 0 < ε ∧ ε * (C + 1) = ‖c‖ :=
+    ⟨‖c‖ / (C + 1), by have := norm_pos_iff.mpr hc; positivity, by field_simp⟩
+  refine ⟨ε, hε, fun z hz => ?_⟩
+  have hSnorm := norm_pos_iff.mpr (mvUpperHalfPlaneStable_shiftedBoxPolynomial κ W hW z hz)
   change MvPolynomial.eval z
-      (c • (shiftedBoxPolynomial κ W).1 +
-        (ε : ℂ) • (complexifyDegreeBox κ h).1) ≠ 0
+      (c • (shiftedBoxPolynomial κ W).1 + (ε : ℂ) • (complexifyDegreeBox κ h).1) ≠ 0
   simp only [MvPolynomial.smul_eq_C_mul, MvPolynomial.eval_add,
     MvPolynomial.eval_mul, MvPolynomial.eval_C]
   intro hzero
-  have heq : c * MvPolynomial.eval z (shiftedBoxPolynomial κ W).1 =
-      -((ε : ℂ) * MvPolynomial.eval z (complexifyDegreeBox κ h).1) := by
-    linear_combination hzero
-  have hnormeq := congrArg norm heq
-  rw [norm_neg] at hnormeq
-  exact (ne_of_lt hsmall) hnormeq.symm
+  have hnorm := congrArg norm (show c * MvPolynomial.eval z (shiftedBoxPolynomial κ W).1 =
+    -((ε : ℂ) * MvPolynomial.eval z (complexifyDegreeBox κ h).1) by linear_combination hzero)
+  rw [norm_neg, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε] at hnorm
+  nlinarith [mul_pos hε hSnorm, mul_le_mul_of_nonneg_left (hbound z hz) hε.le]
 
 private theorem mvRealStableOrZero_of_nonzero_smul
     {σ : Type*} {ε : ℝ} (hε : ε ≠ 0) {P : MvPolynomial σ ℝ}

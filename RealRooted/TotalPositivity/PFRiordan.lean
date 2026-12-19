@@ -164,56 +164,22 @@ theorem isLeftProductionArray (d K : ℕ → ℝ) :
   · intro n
     simp [array, production]
   · intro n k
-    rw [array_succ_succ]
-    rw [PowerSeries.coeff_mul,
+    rw [array_succ_succ, PowerSeries.coeff_mul,
       Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
     symm
-    let f : ℕ → ℝ := fun j =>
-      PowerSeries.coeff j
-          (PowerSeries.mk d ^ (k + 1) *
-            (PowerSeries.X * PowerSeries.mk K) ^ k) *
-        PowerSeries.coeff (n - j)
-          (PowerSeries.mk d * PowerSeries.mk K)
-    calc
-      (∑ j ∈ Finset.Icc k n,
-          production d K (n + 1) (j + 1) * array d K j k) =
-          ∑ j ∈ Finset.Icc k n, f j := by
-            apply Finset.sum_congr rfl
-            intro j hj
-            rw [production, ite_eq_right (Nat.succ_ne_zero j),
-              ite_eq_left (by
-                have := (Finset.mem_Icc.mp hj).2
-                lia)]
-            simp only [array, f]
-            have hjn := (Finset.mem_Icc.mp hj).2
-            have hsub : n + 1 - (j + 1) = n - j := by lia
-            rw [hsub]
-            ring
-      _ = ∑ j ∈ Finset.range (n + 1), f j := by
-        apply Finset.sum_subset
-        · intro j hj
-          exact Finset.mem_range.mpr (by
-            have := (Finset.mem_Icc.mp hj).2
-            lia)
-        · intro j hjRange hjIcc
-          have hjn : j ≤ n := by
-            have := Finset.mem_range.mp hjRange
-            lia
-          have hjk : j < k := by
-            by_contra h
-            exact hjIcc (Finset.mem_Icc.mpr ⟨Nat.le_of_not_gt h, hjn⟩)
-          change array d K j k *
-            PowerSeries.coeff (n - j)
-              (PowerSeries.mk d * PowerSeries.mk K) = 0
-          rw [array_isLowerTriangular d K hjk]
-          simp
-      _ = ∑ x ∈ Finset.range n.succ,
-          PowerSeries.coeff x
-              (PowerSeries.mk d ^ (k + 1) *
-                (PowerSeries.X * PowerSeries.mk K) ^ k) *
-            PowerSeries.coeff (n - x)
-              (PowerSeries.mk d * PowerSeries.mk K) := by
-        rfl
+    refine (Finset.sum_congr rfl fun j hj => ?_).trans
+      (Finset.sum_subset (fun j hj => ?_) fun j hjR hjI => ?_)
+    · have hjn := (Finset.mem_Icc.mp hj).2
+      rw [production, ite_eq_right (Nat.succ_ne_zero j), ite_eq_left (by lia),
+        show n + 1 - (j + 1) = n - j by lia]
+      simp only [array]
+      ring
+    · exact Finset.mem_range.mpr (by have := (Finset.mem_Icc.mp hj).2; lia)
+    · have hjk : j < k := by
+        simp only [Finset.mem_Icc, Finset.mem_range] at hjR hjI
+        lia
+      change array d K j k * _ = 0
+      rw [array_isLowerTriangular d K hjk, zero_mul]
 
 /-- The Riordan production matrix is lower triangular. -/
 theorem production_isLowerTriangular (d K : ℕ → ℝ) :

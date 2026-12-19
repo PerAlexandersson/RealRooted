@@ -601,28 +601,18 @@ theorem exists_isNegRoots_succ_column (ha : ∀ m, 0 < a m) (hu : ∀ m, 0 < u m
     ∃ Y : ℕ → ℝ, IsNegRoots (weightedTriangle a b u c w (m + 1) (k + 1)) n Y ∧
       ∀ i < n + 1, W i < Y i := by
   set Q := weightedTriangle a b u c w (m + 1) (k + 1) with hQ
-  have hWle : ∀ ⦃i j⦄, i ≤ j → j ≤ n → W i ≤ W j := fun i j hij hj => by
-    rcases eq_or_lt_of_le hij with rfl | h
-    · exact le_rfl
-    · exact (hW.mono h (by lia)).le
   have hQsign : ∀ i ≤ n, 0 < (-1 : ℝ) ^ (n + 2 - i) * Q.eval (W i) := by
     intro i hi
     have hsub := congrArg (eval (W i)) (weightedTriangle_sub_succ (a := a) (b := b) (u := u)
       (c := c) (w := w) (m := m) (j := k) hk0 hkm)
     simp only [eval_sub, eval_mul, eval_C, eval_X, eval_one] at hsub
-    rw [(hW.root i (by lia)).eq_zero] at hsub
-    have hWneg : W i < 0 := (hWle hi le_rfl).trans_lt hW.last_neg
-    have hcw : c m * W i ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (hc _) hWneg.le
-    have hfac : 0 < (1 - c m * W i) * w m k :=
-      mul_pos (by linarith) (hw _ _)
-    rw [show n + 2 - i = n + 1 - i + 1 by lia, pow_succ]
-    have hev : Q.eval (W i) = -((1 - c m * W i) * w m k *
-        (weightedTriangle a b u c w m k).eval (W i)) := by linarith
-    rw [hev]
-    calc 0 < (1 - c m * W i) * w m k *
-          ((-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w m k).eval (W i)) :=
-          mul_pos hfac (hsk i hi)
-      _ = _ := by ring
+    rw [(hW.root i (by lia)).eq_zero, ← hQ, zero_sub, neg_eq_iff_eq_neg] at hsub
+    have hWneg : W i < 0 := by
+      rcases eq_or_lt_of_le hi with rfl | h
+      exacts [hW.last_neg, (hW.mono h (by lia)).trans hW.last_neg]
+    have := mul_pos (mul_pos (by nlinarith [hc m] : 0 < 1 - c m * W i) (hw m k)) (hsk i hi)
+    rw [show n + 2 - i = n + 1 - i + 1 by lia, pow_succ, hsub]
+    linarith
   obtain ⟨ε, hεB, hε0, hεQ⟩ := exists_eval_neg_of_coeff_zero_of_coeff_one_pos
     (coeff_zero_weightedTriangle_of_ne_zero (j := k + 1) (by lia))
     (coeff_one_weightedTriangle_pos ha hu (fun m k => (hw m k).le)
@@ -632,22 +622,18 @@ theorem exists_isNegRoots_succ_column (ha : ∀ m, 0 < a m) (hu : ∀ m, 0 < u m
   have hxlast : x (n + 1) = ε := by simp [x]
   obtain ⟨Y, hY⟩ := exists_isRoot_between_of_alternating (f := Q) (N := n + 1) (e := n + 2)
     (x := x) (by lia)
-    (by
-      intro t ht
-      rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | hteq
+    (fun t ht => by
+      rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | rfl
       · rw [hxmid t (by lia), hxmid (t + 1) (by lia)]
         exact hW.mono (Nat.lt_succ_self t) (by lia)
-      · rw [hteq, hxmid n le_rfl, hxlast]
-        exact hεB)
-    (by
-      intro t ht
+      · rwa [hxmid t le_rfl, hxlast])
+    (fun t ht => by
       rcases lt_or_eq_of_le ht with ht' | rfl
       · rw [hxmid t (by lia)]
         exact hQsign t (by lia)
       · rw [hxlast, show n + 2 - (n + 1) = 1 by lia, pow_one]
         linarith)
   refine ⟨Y, isNegRoots_of_between hY (by rw [hxlast]; exact hε0.le), fun i hi => ?_⟩
-  have h := (hY i hi).1
-  rwa [hxmid i (by lia)] at h
+  simpa only [hxmid i (by lia)] using (hY i hi).1
 
 end RealRooted.WeightedTriangle

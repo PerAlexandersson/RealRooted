@@ -153,26 +153,12 @@ private theorem joukowskiPolynomial_stable {n : ℕ} {B : ℝ[X]}
     (hs : B.Splits) (hr : ∀ r ∈ B.roots, r ≤ 0) (h0 : B.coeff 0 ≠ 0)
     (hdeg : B.natDegree ≤ n / 2) : MvRealStable (joukowskiPolynomial n B) := by
   intro z hz
-  have hw : z (some ()) ≠ 0 := by
-    intro h
-    have hp : 0 < (z (some ())).im := hz (some ())
-    rw [h, Complex.zero_im] at hp
-    exact (lt_irrefl 0) hp
-  have hv : z none ≠ 0 := by
-    intro h
-    have hp : 0 < (z none).im := hz none
-    rw [h, Complex.zero_im] at hp
-    exact (lt_irrefl 0) hp
+  have hne (w : ℂ) (h : 0 < w.im) : w ≠ 0 := fun e => by simp [e] at h
+  have hw := hne _ (hz (some ()))
+  have hv := hne _ (hz none)
   have him (w : ℂ) (h : 0 < w.im) : 0 < (w - 1 / w).im := by
-    have hw0 : w ≠ 0 := by
-      intro he
-      rw [he, Complex.zero_im] at h
-      exact (lt_irrefl 0) h
-    rw [Complex.sub_im, one_div, Complex.inv_im]
-    have hp : 0 ≤ w.im / Complex.normSq w :=
-      div_nonneg h.le (Complex.normSq_pos.mpr hw0).le
-    rw [neg_div, sub_neg_eq_add]
-    exact add_pos_of_pos_of_nonneg h hp
+    rw [Complex.sub_im, one_div, Complex.inv_im, neg_div, sub_neg_eq_add]
+    exact add_pos h (div_pos h (Complex.normSq_pos.2 (hne w h)))
   have he : MvPolynomial.eval z (complexifyMv (joukowskiPolynomial n B)) =
       (z (some ()) * z none) ^ n * (complexify (signedLift n B)).eval
         (z (some ()) - 1 / z (some ()) + (z none - 1 / z none)) := by
@@ -182,22 +168,17 @@ private theorem joukowskiPolynomial_stable {n : ℕ} {B : ℝ[X]}
     simp only [signedLift, complexify, Polynomial.map_sum, Polynomial.map_mul,
       Polynomial.map_C, Polynomial.map_pow, Polynomial.map_X, eval_finsetSum,
       eval_mul, eval_C, eval_pow, eval_X, Finset.mul_sum]
-    apply sum_congr rfl
-    intro j hj
+    refine sum_congr rfl fun j hj => ?_
     have hjn : 2 * j ≤ n := by simp only [mem_range] at hj; lia
     have hid : (z (some ()) + z none) * (z (some ()) * z none - 1) =
         (z (some ()) * z none) *
           (z (some ()) - 1 / z (some ()) + (z none - 1 / z none)) := by
       field_simp
       ring
-    rw [hid]
-    have hexp : 2 * j + (n - 2 * j) = n := by lia
-    have hp : (z (some ()) * z none) ^ (2 * j) *
-        (z (some ()) * z none) ^ (n - 2 * j) = (z (some ()) * z none) ^ n := by
-      rw [← pow_add, hexp]
-    simp only [map_mul, map_pow] at *
-    rw [← hp]
-    simp only [mul_pow]
+    rw [hid, mul_pow (z (some ()) * z none),
+      show (z (some ()) * z none) ^ n = (z (some ()) * z none) ^ (2 * j) *
+        (z (some ()) * z none) ^ (n - 2 * j) by rw [← pow_add]; congr 1; lia]
+    simp only [map_mul, map_pow]
     ring
   rw [he]
   exact mul_ne_zero (pow_ne_zero n (mul_ne_zero hw hv))

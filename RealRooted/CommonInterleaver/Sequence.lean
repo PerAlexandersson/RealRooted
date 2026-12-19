@@ -98,51 +98,25 @@ theorem hasCommonLeftInterleaverSeq_of_pairwise_shiftedSlotIntersections
     HasCommonLeftInterleaverSeq fs := by
   intro j
   let ss : List (Set ℝ) := fs.map (leftSlotSetAt j)
-  have hss_len : ss.length = fs.length := by simp [ss]
   have hne : ∀ s ∈ ss, s.Nonempty := by
-    intro s hs
-    rcases List.mem_map.mp hs with ⟨f, _hf, rfl⟩
-    exact leftSlotSetAt_nonempty j f
+    simp only [ss, List.forall_mem_map]
+    exact fun f _ => leftSlotSetAt_nonempty j f
   have hconn : ∀ s ∈ ss, Set.OrdConnected s := by
-    intro s hs
-    rcases List.mem_map.mp hs with ⟨f, _hf, rfl⟩
-    exact leftSlotSetAt_ordConnected j f
+    simp only [ss, List.forall_mem_map]
+    exact fun f _ => leftSlotSetAt_ordConnected j f
   have hpair_sets : ss.Pairwise (fun s t => (s ∩ t).Nonempty) := by
-    refine List.pairwise_iff_get.2 ?_
-    intro i k hik
-    let i' : Fin fs.length := ⟨i.1, by rw [← hss_len]; exact i.2⟩
-    let k' : Fin fs.length := ⟨k.1, by rw [← hss_len]; exact k.2⟩
-    have hik' : i' < k' := by simpa [i', k'] using hik
-    let fi : ℝ[X] := fs.get i'
-    let fk : ℝ[X] := fs.get k'
-    have hget_i : ss.get i = leftSlotSetAt j fi := by simp [ss, i', fi, List.get_eq_getElem]
-    have hget_k : ss.get k = leftSlotSetAt j fk := by simp [ss, k', fk, List.get_eq_getElem]
-    rw [hget_i, hget_k]
-    by_cases hjfi : j < (rootSeqDesc fi).length
-    · by_cases hjfk : j < (rootSeqDesc fk).length
-      · rw [show leftSlotSetAt j fi =
-            rootSlotInterval (rootSeqDesc fi) ⟨j + 1, Nat.succ_lt_succ hjfi⟩ by
-              simp [leftSlotSetAt, hjfi],
-          show leftSlotSetAt j fk =
-            rootSlotInterval (rootSeqDesc fk) ⟨j + 1, Nat.succ_lt_succ hjfk⟩ by
-              simp [leftSlotSetAt, hjfk]]
-        simpa [fi, fk] using
-          hpair i' k' hik' j (Nat.succ_lt_succ hjfi) (Nat.succ_lt_succ hjfk)
+    refine List.pairwise_map.2 (List.pairwise_iff_get.2 fun i k hik => ?_)
+    by_cases hjfi : j < (rootSeqDesc fs[(i : ℕ)]).length
+    · by_cases hjfk : j < (rootSeqDesc fs[(k : ℕ)]).length
       · simpa [leftSlotSetAt, hjfi, hjfk] using
-          rootSlotInterval_nonempty (rs := rootSeqDesc fi) (rootSeqDesc_pairwise)
-            ⟨j + 1, Nat.succ_lt_succ hjfi⟩
-    · by_cases hjfk : j < (rootSeqDesc fk).length
-      · simpa [leftSlotSetAt, hjfi, hjfk] using
-          rootSlotInterval_nonempty (rs := rootSeqDesc fk) (rootSeqDesc_pairwise)
-            ⟨j + 1, Nat.succ_lt_succ hjfk⟩
-      · simp [leftSlotSetAt, hjfi, hjfk]
-  rcases listInter_nonempty_of_pairwise_ordConnected ss hne hconn hpair_sets with ⟨x, hx⟩
-  refine ⟨x, ?_⟩
-  intro f hf hjf
+          hpair i k hik j (Nat.succ_lt_succ hjfi) (Nat.succ_lt_succ hjfk)
+      · simpa [leftSlotSetAt, hjfk] using leftSlotSetAt_nonempty j (fs.get i)
+    · simpa [leftSlotSetAt, hjfi] using leftSlotSetAt_nonempty j (fs.get k)
+  obtain ⟨x, hx⟩ := listInter_nonempty_of_pairwise_ordConnected ss hne hconn hpair_sets
+  refine ⟨x, fun f hf hjf => ?_⟩
   have hx_all := mem_listInter.mp hx
   have hmem_slot : x ∈ leftSlotSetAt j f := by grind
-  have hj : j < (rootSeqDesc f).length := Nat.lt_of_succ_lt_succ hjf
-  simpa [leftSlotSetAt, hj] using hmem_slot
+  simpa [leftSlotSetAt, Nat.lt_of_succ_lt_succ hjf] using hmem_slot
 
 /-- If `h` is a common left interleaver of `f` and `g`, then the shifted root
 slots of `f` and `g` meet. -/

@@ -46,7 +46,7 @@ private lemma divisor_eq_of_le {f : ℂ → ℂ} (hf : Differentiable ℂ f) {r 
   rw [divisor_apply (ha.mono (Set.subset_univ _)).meromorphicOn hu,
     divisor_apply (ha.mono (Set.subset_univ _)).meromorphicOn (closedBall_subset_closedBall hrR hu)]
 
-private lemma jensen_count {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f 0 ≠ 0)
+private theorem jensen_count {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f 0 ≠ 0)
     {r : ℝ} (hr : 0 < r) :
     ((∑ᶠ u, divisor f (closedBall 0 r) u : ℤ) : ℝ) * Real.log 2 ≤
       Real.circleAverage (fun z => Real.log ‖f z‖) 0 (2 * r) - Real.log ‖f 0‖ := by
@@ -59,49 +59,35 @@ private lemma jensen_count {f : ℂ → ℂ} (hf : Differentiable ℂ f) (h0 : f
   set D := divisor f (closedBall (0 : ℂ) r)
   set E := divisor f (closedBall (0 : ℂ) R)
   have hE0 : E 0 = 0 := by
-    have : (0:ℂ) ∈ closedBall (0:ℂ) R := by simp [hR.le]
-    simp only [E, divisor_apply (ha.mono (Set.subset_univ _)).meromorphicOn this]
-    rw [(hf.analyticAt 0).meromorphicOrderAt_eq, (analyticOrderAt_eq_zero).2 (Or.inr h0)]
+    simp only [E, divisor_apply (ha.mono (Set.subset_univ _)).meromorphicOn
+      (by simp [hR.le] : (0:ℂ) ∈ closedBall (0:ℂ) R),
+      (hf.analyticAt 0).meromorphicOrderAt_eq, (analyticOrderAt_eq_zero).2 (Or.inr h0)]
     simp
-  have hEfin := E.finiteSupport (isCompact_closedBall 0 R)
-  have hEnn : ∀ u, 0 ≤ E u := fun u => (ha.mono (Set.subset_univ _)).divisor_nonneg u
   have hDE : ∀ u, ‖u‖ ≤ r → D u = E u := fun u hu =>
     divisor_eq_of_le hf (by linarith) (by simpa using hu)
-  have hsub : D.support ⊆ E.support := by
-    intro u hu
-    have hu' : u ∈ closedBall (0:ℂ) r := D.supportWithinDomain hu
-    simp only [Function.mem_support] at hu ⊢
-    rwa [← hDE u (by simpa using hu')]
+  have hEfin := E.finiteSupport (isCompact_closedBall 0 R)
   rw [hJ, hE0]
   simp only [Int.cast_zero, zero_mul, add_zero, add_sub_cancel_right]
-  rw [finsum_eq_sum_of_support_subset (s := hEfin.toFinset) _ (by simpa using hsub)]
-  rw [finsum_eq_sum_of_support_subset (s := hEfin.toFinset) _ (by
-    intro u hu
-    simp only [Function.mem_support, Set.Finite.coe_toFinset] at hu ⊢
-    intro h; apply hu; simp [h])]
+  rw [finsum_eq_sum_of_support_subset (s := hEfin.toFinset) _ (fun u hu => by
+    have hu' : u ∈ closedBall (0:ℂ) r := D.supportWithinDomain hu
+    simpa [← hDE u (by simpa using hu')] using hu),
+    finsum_eq_sum_of_support_subset (s := hEfin.toFinset) _ (fun u hu => by
+      simp_all)]
   push_cast
   rw [Finset.sum_mul]
-  apply Finset.sum_le_sum
-  intro u hu
+  refine Finset.sum_le_sum fun u hu => ?_
   simp only [Set.Finite.mem_toFinset, Function.mem_support] at hu
-  have hu0 : u ≠ 0 := by rintro rfl; exact hu hE0
+  have hpos : 0 < ‖u‖ := norm_pos_iff.2 (by rintro rfl; exact hu hE0)
+  have hEu : (0:ℝ) ≤ E u := by exact_mod_cast (ha.mono (Set.subset_univ _)).divisor_nonneg u
   have huR : ‖u‖ ≤ R := by simpa using E.supportWithinDomain hu
-  have hpos : 0 < ‖u‖ := norm_pos_iff.2 hu0
-  have hEu : (0:ℝ) ≤ E u := by exact_mod_cast hEnn u
-  rw [zero_sub, norm_neg]
+  rw [zero_sub, norm_neg, ← div_eq_mul_inv]
   by_cases hur : ‖u‖ ≤ r
   · rw [hDE u hur]
-    apply mul_le_mul_of_nonneg_left _ hEu
-    apply Real.log_le_log (by norm_num)
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    linarith
-  · have : D u = 0 := D.apply_eq_zero_of_notMem (by simpa using hur)
-    rw [this]
-    simp only [Int.cast_zero, zero_mul]
-    apply mul_nonneg hEu
-    apply Real.log_nonneg
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    linarith
+    exact mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num)
+      (by rw [le_div_iff₀ hpos]; linarith)) hEu
+  · rw [D.apply_eq_zero_of_notMem (by simpa using hur)]
+    exact (by simp : ((0:ℤ):ℝ) * Real.log 2 = 0) ▸ mul_nonneg hEu
+      (Real.log_nonneg (by rw [le_div_iff₀ hpos]; linarith))
 
 /-- **Jensen zero count for exponential type.**  An entire function `f` with `f 0 ≠ 0` and
 `‖f z‖ ≤ exp (C (1 + ‖z‖))` has at most `A * r` zeros, counted with multiplicity,
