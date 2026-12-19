@@ -66,37 +66,24 @@ private theorem eventually_variations_pair_eq
   let vx : List ℝ := l.map fun r ↦ r.eval x
   let vy : ℝ → List ℝ := fun y ↦ l.map fun r ↦ r.eval y
   by_cases hq : q = 0
-  · subst q
-    simp [Polynomial.signedRemainderSequence_zero_right]
-  · have htwo : 2 ≤ vx.length := by
-      have hlen' : 2 ≤ (Polynomial.signedRemainderSequence p q).length := by
-        have := Polynomial.one_lt_length_signedRemainderSequence (p := p) hq
-        lia
-      simpa [vx, l] using hlen'
+  · simp [hq, Polynomial.signedRemainderSequence_zero_right]
+  · have htwo : 1 < vx.length := by
+      simpa [vx, l] using Polynomial.one_lt_length_signedRemainderSequence (p := p) hq
     have hfirst : vx[0]'(by lia) ≠ 0 := by
       simp [vx, l, Polynomial.signedRemainderSequence_ne_zero_right p hq, hpx]
     have hlast : vx[vx.length - 1]'(by lia) ≠ 0 := by
-      have hlpos : 0 < l.length := by simp [l, Polynomial.signedRemainderSequence_length_pos]
-      have hlidx : l.length - 1 < l.length := by lia
-      have hlastl : (l[l.length - 1]'hlidx).eval x ≠ 0 := by
-        rw [List.getElem_length_sub_one_eq_getLast hlidx]
-        exact Polynomial.eval_getLast_signedRemainderSequence_ne_zero hcop x
-      simpa only [vx, List.length_map, List.getElem_map] using hlastl
-    have hrem :=
-      Polynomial.isSignedRemainderChain_signedRemainderSequence p q
-    have hchain :=
-      Polynomial.isChain_noCommonRoot_signedRemainderSequence hcop
+      simpa [vx, l, List.getElem_length_sub_one_eq_getLast] using
+        Polynomial.eval_getLast_signedRemainderSequence_ne_zero hcop x
     have hnodal : ∀ i (hi : i + 2 < vx.length), vx[i + 1] = 0 →
-        vx[i] * vx[i + 2] < 0 := by
-      intro i hi hz
+        vx[i] * vx[i + 2] < 0 := fun i hi hz => by
       simpa [vx, l] using
         Polynomial.eval_neighbors_mul_neg_of_isSignedRemainderChain_of_linearOrder
-          hrem hchain x i (by simpa [vx, l] using hi)
-            (by simpa [vx, l] using hz)
+          (Polynomial.isSignedRemainderChain_signedRemainderSequence p q)
+          (Polynomial.isChain_noCommonRoot_signedRemainderSequence hcop) x i
+          (by simpa [vx, l] using hi) (by simpa [vx, l] using hz)
     let f : ℝ → Fin l.length → ℝ := fun y i ↦ l[i].eval y
-    have hf : Tendsto f (nhds x) (nhds (f x)) := by
-      rw [tendsto_pi_nhds]
-      exact fun i => l[i].continuousAt
+    have hf : Tendsto f (nhds x) (nhds (f x)) :=
+      tendsto_pi_nhds.mpr fun i => l[i].continuousAt
     filter_upwards [Fin.eventually_sign_eq_of_tendsto hf] with y hy
     exact List.signVariations_eq_of_sign_eq_on_nonzero_of_interior_nodal
       (x := vx) (y := vy y) (by simp [vx, vy]) htwo hfirst hlast

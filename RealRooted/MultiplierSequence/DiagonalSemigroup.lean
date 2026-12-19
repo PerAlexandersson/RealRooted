@@ -81,14 +81,13 @@ private lemma eq_quadratic_of_third_difference {d : ℕ} (g : ℕ → ℝ)
 
 /-- The second-order term of the cubic Jensen discriminant forces the third
 forward difference of a generator to vanish at a repeated-root initial row. -/
-private lemma cubic_exp_third_difference (g : ℕ → ℝ) {τ : ℕ → ℝ}
+private theorem cubic_exp_third_difference (g : ℕ → ℝ) {τ : ℕ → ℝ}
     (hpos : ∀ n, 0 < τ n) (hτ : Tendsto τ atTop (𝓝 0))
     (hs : ∀ n, (jensenPolynomial 3 (fun k => Real.exp (τ n * g k))).Splits) :
     g 0 - 3 * g 1 + 3 * g 2 - g 3 = 0 := by
   let Z (n k : ℕ) := (Real.exp (τ n * g k) - 1) / τ n
-  have hne : Tendsto τ atTop (𝓝[≠] (0 : ℝ)) := by
-    refine tendsto_nhdsWithin_iff.mpr ⟨hτ, ?_⟩
-    exact Filter.Eventually.of_forall (fun n => (hpos n).ne')
+  have hne : Tendsto τ atTop (𝓝[≠] (0 : ℝ)) :=
+    tendsto_nhdsWithin_iff.mpr ⟨hτ, .of_forall fun n => (hpos n).ne'⟩
   have hZ (k : ℕ) : Tendsto (fun n => Z n k) atTop (𝓝 (g k)) := by
     have hd := ((hasDerivAt_id (0 : ℝ)).mul_const (g k)).exp
     simpa [Z, Function.comp_def, smul_eq_mul, div_eq_mul_inv, mul_comm] using
@@ -102,33 +101,21 @@ private lemma cubic_exp_third_difference (g : ℕ → ℝ) {τ : ℕ → ℝ}
       4 * z 3 * z 1 ^ 3 - z 3 ^ 2 * z 0 ^ 2
   let G (v : ℝ × (Fin 4 → ℝ)) :=
     -(v.2 0 - 3 * v.2 1 + 3 * v.2 2 - v.2 3) ^ 2 + v.1 * R₃ v.2 + v.1 ^ 2 * R₄ v.2
-  have hG : Continuous G := by dsimp [G, R₃, R₄]; fun_prop
   have hlim : Tendsto (fun n => G (τ n, fun k : Fin 4 => Z n k)) atTop
       (𝓝 (-(g 0 - 3 * g 1 + 3 * g 2 - g 3) ^ 2)) := by
-    simpa [G, Function.comp_def] using hG.continuousAt.tendsto.comp
-      (hτ.prodMk_nhds (tendsto_pi_nhds.mpr (fun k : Fin 4 => hZ k)))
+    simpa [G, Function.comp_def] using (show Continuous G by dsimp [G, R₃, R₄]; fun_prop
+      ).continuousAt.tendsto.comp (hτ.prodMk_nhds (tendsto_pi_nhds.mpr fun k : Fin 4 => hZ k))
   have hnonneg (n : ℕ) : 0 ≤ G (τ n, fun k : Fin 4 => Z n k) := by
     have heq (k : ℕ) : Real.exp (τ n * g k) = 1 + τ n * Z n k := by
-      dsimp [Z]
-      field_simp [(hpos n).ne']
-      ring
-    have hdisc := cubicDiscr_jensenPolynomial_three_nonneg_of_eq_zero_or_splits
-      (Or.inr (hs n))
-    rw [cubicDiscr_jensenPolynomial_three] at hdisc
-    have hid : 6 * Real.exp (τ n * g 3) * Real.exp (τ n * g 2) *
-          Real.exp (τ n * g 1) * Real.exp (τ n * g 0) -
-        4 * Real.exp (τ n * g 2) ^ 3 * Real.exp (τ n * g 0) +
-        3 * Real.exp (τ n * g 2) ^ 2 * Real.exp (τ n * g 1) ^ 2 -
-        4 * Real.exp (τ n * g 3) * Real.exp (τ n * g 1) ^ 3 -
-        Real.exp (τ n * g 3) ^ 2 * Real.exp (τ n * g 0) ^ 2 =
-          τ n ^ 2 * G (τ n, fun k : Fin 4 => Z n k) := by
-      rw [heq 0, heq 1, heq 2, heq 3]
-      dsimp [G, R₃, R₄]
-      ring
-    rw [hid, ← mul_assoc] at hdisc
-    exact nonneg_of_mul_nonneg_right hdisc (mul_pos (by norm_num) (sq_pos_of_pos (hpos n)))
-  have hlim_nonneg := ge_of_tendsto hlim (Filter.Eventually.of_forall hnonneg)
-  nlinarith [sq_nonneg (g 0 - 3 * g 1 + 3 * g 2 - g 3)]
+      dsimp [Z]; field_simp [(hpos n).ne']; ring
+    have hdisc := cubicDiscr_jensenPolynomial_three_nonneg_of_eq_zero_or_splits (Or.inr (hs n))
+    rw [cubicDiscr_jensenPolynomial_three, heq 0, heq 1, heq 2, heq 3] at hdisc
+    by_contra h
+    push Not at h
+    dsimp [G, R₃, R₄] at h
+    nlinarith [mul_pos (sq_pos_of_pos (hpos n)) (neg_pos.mpr h)]
+  nlinarith [ge_of_tendsto hlim (Filter.Eventually.of_forall hnonneg),
+    sq_nonneg (g 0 - 3 * g 1 + 3 * g 2 - g 3)]
 
 /-- A PF-preserving diagonal exponential semigroup has a quadratic generator on
 its finite degree range. Its coefficients are determined by the first three values. -/

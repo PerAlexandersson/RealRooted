@@ -205,35 +205,15 @@ theorem coeff_polynomialValueEulerNumerator_mul {p q : ℝ[X]} (hp : p ≠ 0) (h
     intro t
     rw [eval_mul, eval_nat_eq_sum_eulerNumerator_coeff_mul_choose p t,
       eval_nat_eq_sum_eulerNumerator_coeff_mul_choose q t, hN, sum_mul_sum]
-    have h2 : ∀ i ∈ range (p.natDegree + 1), ∀ j ∈ range (q.natDegree + 1),
-        (polynomialValueEulerNumerator p).coeff i *
-            ((t + p.natDegree - i).choose p.natDegree : ℝ) *
-          ((polynomialValueEulerNumerator q).coeff j *
-            ((t + q.natDegree - j).choose q.natDegree : ℝ)) =
-        ∑ k ∈ range (p.natDegree + q.natDegree + 1),
-          (polynomialValueEulerNumerator p).coeff i * (polynomialValueEulerNumerator q).coeff j *
-            (kern p.natDegree q.natDegree i j k : ℝ) *
-            ((t + (p.natDegree + q.natDegree) - k).choose (p.natDegree + q.natDegree) : ℝ) := by
-      intro i hi j hj
-      rw [mem_range] at hi hj
-      have := choose_mul_choose_eq_sum_kern (d₁ := p.natDegree) (d₂ := q.natDegree)
-        (by lia : i ≤ p.natDegree) (by lia : j ≤ q.natDegree) t
-      have hc := congr_arg (fun n : ℕ => (n : ℝ)) this
-      simp only [Nat.cast_mul, Nat.cast_sum] at hc
-      calc (polynomialValueEulerNumerator p).coeff i *
-            ((t + p.natDegree - i).choose p.natDegree : ℝ) *
-            ((polynomialValueEulerNumerator q).coeff j *
-              ((t + q.natDegree - j).choose q.natDegree : ℝ))
-          = (polynomialValueEulerNumerator p).coeff i *
-            (polynomialValueEulerNumerator q).coeff j *
-            (((t + p.natDegree - i).choose p.natDegree : ℝ) *
-              ((t + q.natDegree - j).choose q.natDegree : ℝ)) := by ring
-        _ = _ := by
-          rw [hc, mul_sum]
-          exact sum_congr rfl fun x _ => by ring
-    rw [sum_congr rfl (fun i hi => sum_congr rfl (h2 i hi)), sum_comm]
-    simp_rw [sum_comm (s := range (q.natDegree + 1)), sum_mul]
-    exact sum_comm
+    simp_rw [sum_mul, sum_comm (s := range (p.natDegree + q.natDegree + 1))]
+    refine sum_congr rfl fun i hi => sum_congr rfl fun j hj => ?_
+    rw [mem_range] at hi hj
+    have hc := congr_arg (fun n : ℕ => (n : ℝ)) (choose_mul_choose_eq_sum_kern
+      (d₁ := p.natDegree) (d₂ := q.natDegree) (by lia : i ≤ p.natDegree)
+      (by lia : j ≤ q.natDegree) t)
+    simp only [Nat.cast_mul, Nat.cast_sum] at hc
+    rw [mul_mul_mul_comm, hc, mul_sum]
+    exact sum_congr rfl fun x _ => by ring
   · rw [coeff_polynomialValueEulerNumerator_eq_zero_of_natDegree_lt _ hk]
     symm
     refine sum_eq_zero fun i hi => sum_eq_zero fun j hj => ?_

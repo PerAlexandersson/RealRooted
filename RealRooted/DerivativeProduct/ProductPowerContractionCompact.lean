@@ -155,39 +155,28 @@ theorem exists_bound_residual_cost {β : ℝ} (hβ : 0 < β) {g : ℝ[X]}
   intro q hqm hq hqk hqs
   let r := derivProductPowMap (X * (X + 1)) (betaCoeff β) g q
   have hr := natDegree_derivProductPowMap natDegree_X_mul_X_add_one_le
-    (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-    (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hq
+    (coeff_two_X_mul_X_add_one ▸ zero_le_one) (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hq
   change (β + r.natDegree - 1) *
     rootDistance r (generalizedGeometricPolynomial β r.natDegree) ≤ _
-  by_cases hd0 : r.natDegree = 0
+  rcases r.natDegree.eq_zero_or_pos with hd0 | hpos
   · have hroots : r.roots = 0 := by rw [eq_C_of_natDegree_eq_zero hd0, roots_C]
     simp only [rootDistance, hroots, Multiset.sort_zero, List.zipWith_nil_left,
       List.sum_nil, mul_zero]
     positivity
-  · have hloc : IsRealRootedIn (Icc (-B - 1) (B + 1)) r := by
-      refine ⟨hr.1, hqs, fun z hz => ?_⟩
-      have hzB := abs_le.mp (hB q hqm hq hqk z hz)
-      exact ⟨by linarith [hzB.1], by linarith [hzB.2]⟩
-    have hG := isRealRootedIn_generalizedGeometricPolynomial hβ r.natDegree
-    have hGd : (generalizedGeometricPolynomial β r.natDegree).natDegree = r.natDegree := by
-      rw [← betaTransform_X_pow, natDegree_betaTransform hβ (pow_ne_zero _ X_ne_zero),
-        natDegree_X_pow]
-    have hGloc : IsRealRootedIn (Icc (-B - 1) (B + 1))
-        (generalizedGeometricPolynomial β r.natDegree) := hG.mono
-      (fun z hz => ⟨by linarith [hz.1], by linarith [hz.2]⟩)
-    have hdist := rootDistance_le_degree_mul_sub hloc hGloc hGd.symm
-    have hdeg : (r.natDegree : ℝ) ≤ k * g.natDegree := by
-      exact_mod_cast hr.2.trans_le (Nat.mul_le_mul_right g.natDegree hqk)
-    have hpos : (1 : ℝ) ≤ r.natDegree := by exact_mod_cast Nat.pos_of_ne_zero hd0
-    have hweight : 0 ≤ β + r.natDegree - 1 := by linarith
-    calc
-      _ ≤ (β + r.natDegree - 1) * (r.natDegree * (2 * B + 2)) := by
-        apply mul_le_mul_of_nonneg_left _ hweight
-        nlinarith [hdist]
-      _ ≤ (β + k * g.natDegree) * (k * g.natDegree) * (2 * B + 2) := by
-        have hw : β + r.natDegree - 1 ≤ β + k * g.natDegree := by linarith
-        have hm := mul_le_mul hw hdeg (Nat.cast_nonneg (α := ℝ) r.natDegree)
-          (show 0 ≤ β + k * g.natDegree by positivity)
-        nlinarith [mul_le_mul_of_nonneg_right hm (show 0 ≤ 2 * B + 2 by positivity)]
+  · have hloc : IsRealRootedIn (Icc (-B - 1) (B + 1)) r :=
+      ⟨hr.1, hqs, fun z hz => let h := abs_le.mp (hB q hqm hq hqk z hz)
+        ⟨by linarith [h.1], by linarith [h.2]⟩⟩
+    have hdist := rootDistance_le_degree_mul_sub hloc
+      ((isRealRootedIn_generalizedGeometricPolynomial hβ r.natDegree).mono
+        (Icc_subset_Icc (by linarith) (by linarith)))
+      (by rw [← betaTransform_X_pow, natDegree_betaTransform hβ (pow_ne_zero _ X_ne_zero),
+        natDegree_X_pow])
+    have hdeg : (r.natDegree : ℝ) ≤ k * g.natDegree :=
+      mod_cast hr.2.trans_le (Nat.mul_le_mul_right _ hqk)
+    have hw : 0 ≤ β + r.natDegree - 1 := by linarith [(Nat.one_le_cast (α := ℝ)).mpr hpos]
+    have hm := mul_le_mul (show β + r.natDegree - 1 ≤ β + k * g.natDegree by linarith) hdeg
+      (Nat.cast_nonneg (α := ℝ) r.natDegree) (show 0 ≤ β + k * g.natDegree by positivity)
+    nlinarith [mul_le_mul_of_nonneg_left hdist hw,
+      mul_le_mul_of_nonneg_right hm (show 0 ≤ 2 * B + 2 by positivity)]
 
 end RealRooted
