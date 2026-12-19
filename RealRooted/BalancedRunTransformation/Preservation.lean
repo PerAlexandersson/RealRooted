@@ -81,47 +81,20 @@ theorem coeff_comp_balancedRunPolynomial
   simp only [Polynomial.coe_compRingHom_apply, Polynomial.finsetSum_coeff,
     monomial_comp, coeff_C_mul, coeff_X_add_one_pow]
   by_cases hk : k ≤ n
-  · have hdenm : (Nat.choose n m : ℝ) ≠ 0 := Nat.cast_choose_ne_zero hm
-    have hdenk : (Nat.choose n k : ℝ) ≠ 0 := Nat.cast_choose_ne_zero hk
-    have hsumNat := balancedRun_weighted_sum n m k hm
-    have hsumReal :
-        (∑ r ∈ Finset.range (n + 1),
-          (Nat.choose m r : ℝ) * (Nat.choose (n - m) r : ℝ) *
-            (Nat.choose r k : ℝ)) =
+  · have hsumReal : (∑ r ∈ Finset.range (n + 1),
+        (Nat.choose m r : ℝ) * (Nat.choose (n - m) r : ℝ) * (Nat.choose r k : ℝ)) =
           (Nat.choose m k : ℝ) * (Nat.choose (n - k) m : ℝ) := by
-      exact_mod_cast hsumNat
-    calc
-      (∑ x ∈ Finset.range (n + 1),
-          (Nat.choose m x : ℝ) * (Nat.choose (n - m) x : ℝ) /
-              (Nat.choose n m : ℝ) * (Nat.choose x k : ℝ)) =
-          (∑ x ∈ Finset.range (n + 1),
-            (Nat.choose m x : ℝ) * (Nat.choose (n - m) x : ℝ) *
-              (Nat.choose x k : ℝ)) / (Nat.choose n m : ℝ) := by
-            rw [Finset.sum_div]
-            apply Finset.sum_congr rfl
-            intro x hx
-            ring
-      _ = ((Nat.choose m k : ℝ) * (Nat.choose (n - m) k : ℝ)) /
-          (Nat.choose n k : ℝ) := by
-        rw [hsumReal]
-        field_simp [hdenm, hdenk]
-        have hchoose := congrArg (Nat.choose m k * ·)
-          (choose_mul_complement n m k)
-        have hchooseReal :
-            (Nat.choose m k : ℝ) *
-                ((Nat.choose n k : ℝ) * (Nat.choose (n - k) m : ℝ)) =
-              (Nat.choose m k : ℝ) *
-                ((Nat.choose n m : ℝ) * (Nat.choose (n - m) k : ℝ)) := by
-          exact_mod_cast hchoose
-        simpa [mul_assoc, mul_comm, mul_left_comm] using hchooseReal
-  · have hkn : n < k := Nat.lt_of_not_ge hk
-    have hmk : m < k := hm.trans_lt hkn
-    rw [Nat.choose_eq_zero_of_lt hmk]
+      exact_mod_cast balancedRun_weighted_sum n m k hm
+    have hchoose : (Nat.choose n k : ℝ) * (Nat.choose (n - k) m : ℝ) =
+        (Nat.choose n m : ℝ) * (Nat.choose (n - m) k : ℝ) := by
+      exact_mod_cast choose_mul_complement n m k
+    simp only [div_mul_eq_mul_div, ← Finset.sum_div]
+    rw [hsumReal, div_eq_div_iff (Nat.cast_choose_ne_zero hm) (Nat.cast_choose_ne_zero hk)]
+    linear_combination (Nat.choose m k : ℝ) * hchoose
+  · rw [Nat.choose_eq_zero_of_lt (hm.trans_lt (Nat.lt_of_not_ge hk))]
     simp only [Nat.cast_zero, zero_mul, zero_div]
-    apply Finset.sum_eq_zero
-    intro r hr
-    have hrn : r ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
-    rw [Nat.choose_eq_zero_of_lt (hrn.trans_lt hkn)]
+    refine Finset.sum_eq_zero fun r hr => ?_
+    rw [Nat.choose_eq_zero_of_lt (n := r) (k := k) (by have := Finset.mem_range.1 hr; lia)]
     simp
 
 /-- Fixed-range expansion of a shifted balanced transform. -/

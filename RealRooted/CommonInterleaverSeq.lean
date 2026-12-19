@@ -110,54 +110,26 @@ theorem shiftedSlotIntersections_of_commonInterleaver
         (rootSlotInterval (rootSeqDesc f) ⟨j + 1, hjf⟩ ∩
           rootSlotInterval (rootSeqDesc g) ⟨j + 1, hjg⟩).Nonempty := by
   intro j hjf hjg
-  let jf : Fin ((rootSeqDesc f).length + 1) := ⟨j + 1, hjf⟩
-  let jg : Fin ((rootSeqDesc g).length + 1) := ⟨j + 1, hjg⟩
-  change (rootSlotInterval (rootSeqDesc f) jf ∩
-    rootSlotInterval (rootSeqDesc g) jg).Nonempty
-  have hfh_lower := hfh.natDegree_le
-  have hfh_upper := hfh.natDegree_le_succ
-  have hgh_lower := hgh.natDegree_le
-  have hgh_upper := hgh.natDegree_le_succ
-  have hjf_nat : j < f.natDegree := by
-    have hjf' : j < (rootSeqDesc f).length := Nat.lt_of_succ_lt_succ hjf
-    simpa [rootSeqDesc_length hfh.1.2] using hjf'
-  have hjg_nat : j < g.natDegree := by
-    have hjg' : j < (rootSeqDesc g).length := Nat.lt_of_succ_lt_succ hjg
-    simpa [rootSeqDesc_length hgh.1.2] using hjg'
+  have key : ∀ {u : ℝ[X]} (hu : StrictInterl u h) (hj : j + 1 < (rootSeqDesc u).length + 1),
+      ¬ j + 1 < h.natDegree →
+        ∃ a, rootSlotInterval (rootSeqDesc u) ⟨j + 1, hj⟩ = Set.Iic a := by
+    intro u hu hj hjh
+    have hj' : j < u.natDegree := by simpa [rootSeqDesc_length hu.1.2] using hj
+    have h1 := hu.natDegree_le
+    have h2 := hu.natDegree_le_succ
+    have hne := CommonInterleaver.rootSeqDesc_reverse_ne_nil_of_natDegree_pos hu.1.2 (by lia)
+    exact ⟨_, by
+      simpa [show j + 1 = u.natDegree by lia, hu.1.2] using
+        CommonInterleaver.RootSlots.rootSlotInterval_last_eq_reverse_get_zero
+          (rs := rootSeqDesc u) (List.reverse_ne_nil_iff.mp hne)⟩
   by_cases hjh : j + 1 < h.natDegree
-  · let jh : Fin h.natDegree := ⟨j + 1, hjh⟩
-    let x : ℝ := (rootSeqDesc h).get ⟨j + 1, by
-      simpa [rootSeqDesc_length hfh.2.1.2] using hjh⟩
-    have hmem_f : x ∈ rootSlotInterval (rootSeqDesc f) jf := by
-      simpa [x, jf, jh] using
-        CommonInterleaver.RootSlots.mem_rootSlotInterval_of_strictInterl hfh jh
-    have hmem_g : x ∈ rootSlotInterval (rootSeqDesc g) jg := by
-      simpa [x, jg, jh] using
-        CommonInterleaver.RootSlots.mem_rootSlotInterval_of_strictInterl hgh jh
-    exact ⟨x, hmem_f, hmem_g⟩
-  · have hjh_le : h.natDegree ≤ j + 1 := Nat.le_of_not_gt hjh
-    have hjh_ge : j + 1 ≤ h.natDegree := (Nat.succ_le_iff.mpr hjf_nat).trans hfh_lower
-    have hjh_eq : j + 1 = h.natDegree := le_antisymm hjh_ge hjh_le
-    have hf_eq_h : f.natDegree = h.natDegree := by lia
-    have hg_eq_h : g.natDegree = h.natDegree := by lia
-    have hf_pos : 0 < f.natDegree := by lia
-    have hg_pos : 0 < g.natDegree := by lia
-    have hrevf_ne : (rootSeqDesc f).reverse ≠ [] :=
-      CommonInterleaver.rootSeqDesc_reverse_ne_nil_of_natDegree_pos hfh.1.2 hf_pos
-    have hrevg_ne : (rootSeqDesc g).reverse ≠ [] :=
-      CommonInterleaver.rootSeqDesc_reverse_ne_nil_of_natDegree_pos hgh.1.2 hg_pos
-    let af : ℝ := ((rootSeqDesc f).reverse).get ⟨0, by grind⟩
-    let ag : ℝ := ((rootSeqDesc g).reverse).get ⟨0, by grind⟩
-    have hslot_f : rootSlotInterval (rootSeqDesc f) jf = Set.Iic af := by
-      simpa [af, jf, hjh_eq, hf_eq_h, hfh.1.2] using
-        CommonInterleaver.RootSlots.rootSlotInterval_last_eq_reverse_get_zero
-          (rs := rootSeqDesc f) (List.reverse_ne_nil_iff.mp hrevf_ne)
-    have hslot_g : rootSlotInterval (rootSeqDesc g) jg = Set.Iic ag := by
-      simpa [ag, jg, hjh_eq, hg_eq_h, hgh.1.2] using
-        CommonInterleaver.RootSlots.rootSlotInterval_last_eq_reverse_get_zero
-          (rs := rootSeqDesc g) (List.reverse_ne_nil_iff.mp hrevg_ne)
-    rw [hslot_f, hslot_g]
-    exact ⟨min af ag, min_le_left af ag, min_le_right af ag⟩
+  · exact ⟨(rootSeqDesc h).get ⟨j + 1, by simpa [rootSeqDesc_length hfh.2.1.2] using hjh⟩,
+      CommonInterleaver.RootSlots.mem_rootSlotInterval_of_strictInterl hfh ⟨j + 1, hjh⟩,
+      CommonInterleaver.RootSlots.mem_rootSlotInterval_of_strictInterl hgh ⟨j + 1, hjh⟩⟩
+  obtain ⟨a, ha⟩ := key hfh hjf hjh
+  obtain ⟨b, hb⟩ := key hgh hjg hjh
+  rw [ha, hb]
+  exact ⟨min a b, min_le_left a b, min_le_right a b⟩
 
 private lemma strictInterl_rootPolynomial_of_ofFn_slots
     {f : ℝ[X]} {n : ℕ} {x : Fin n → ℝ}

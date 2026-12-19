@@ -198,51 +198,30 @@ private theorem root_limit_norm_max {κ : Type*} (s : Finset κ) (α β : κ →
       G n z ^ p n = ∑ k ∈ s, α k z * β k z ^ p n) :
     (∀ z ∈ ball z₀ r, ∀ k ∈ s, ‖β k z‖ ≤ ‖g z‖) ∧
       ∀ z ∈ ball z₀ r, ∃ i ∈ s, ‖g z‖ = ‖β i z‖ := by
-  have hd : Dense {z : ball z₀ r | ∃ i ∈ s, α i z ≠ 0 ∧ β i z ≠ 0 ∧
-      ∀ k ∈ s, k ≠ i → ‖β k z‖ < ‖β i z‖} :=
-    hdense.preimage (isOpen_ball.isOpenMap_inclusion hsub)
-  have hnorm : ∀ z : ball z₀ r, (∃ i ∈ s, α i z ≠ 0 ∧ β i z ≠ 0 ∧
-      ∀ k ∈ s, k ≠ i → ‖β k z‖ < ‖β i z‖) →
-      ∃ i ∈ s, ‖g z‖ = ‖β i z‖ ∧ ∀ k ∈ s, ‖β k z‖ ≤ ‖β i z‖ := by
-    rintro z ⟨i, hi, hai, hbi, hsmall⟩
-    have hv : Tendsto (fun n => G n z ^ p n / β i z ^ p n) atTop (𝓝 (α i z)) := by
-      apply ((tendsto_sum_div_pow s (fun k => α k z) (fun k => β k z) hi hbi hsmall).comp hp).congr
-      intro n
-      rw [hGeq n z z.2]
-      rfl
-    have heq := norm_eq_of_tendsto_pow_div hp hp0 (hconv.tendsto_at z.2) hai hbi hv
-    refine ⟨i, hi, heq, fun k hk => ?_⟩
-    by_cases hki : k = i
-    · rw [hki]
-    · exact (hsmall k hk hki).le
+  have hd := hdense.preimage (isOpen_ball.isOpenMap_inclusion hsub)
   have hgc : Continuous (fun z : ball z₀ r => ‖g z‖) := hgd.continuousOn.norm.domRestrict
   have hbc : ∀ k ∈ s, Continuous (fun z : ball z₀ r => ‖β k z‖) :=
     fun k hk => (((hβ k hk).continuousOn.mono hsub).norm).domRestrict
-  constructor
-  · intro z hz k hk
-    have hc : IsClosed {z : ball z₀ r | ‖β k z‖ ≤ ‖g z‖} := isClosed_le (hbc k hk) hgc
-    have hinc : {z : ball z₀ r | ∃ i ∈ s, α i z ≠ 0 ∧ β i z ≠ 0 ∧
-        ∀ k ∈ s, k ≠ i → ‖β k z‖ < ‖β i z‖} ⊆
-        {z : ball z₀ r | ‖β k z‖ ≤ ‖g z‖} := by
-      intro w hw
-      obtain ⟨i, _, heq, hmax⟩ := hnorm w hw
-      exact (hmax k hk).trans_eq heq.symm
-    have hcl := closure_mono hinc (hd ⟨z, hz⟩)
-    rwa [hc.closure_eq] at hcl
-  · intro z hz
-    have hset : {z : ball z₀ r | ∃ i ∈ s, ‖g z‖ = ‖β i z‖} =
-        ⋃ i ∈ s, {z : ball z₀ r | ‖g z‖ = ‖β i z‖} := by ext; simp
-    have hc : IsClosed {z : ball z₀ r | ∃ i ∈ s, ‖g z‖ = ‖β i z‖} := by
-      rw [hset]
-      exact isClosed_biUnion_finset fun i hi => isClosed_eq hgc (hbc i hi)
-    have hinc : {z : ball z₀ r | ∃ i ∈ s, α i z ≠ 0 ∧ β i z ≠ 0 ∧
-        ∀ k ∈ s, k ≠ i → ‖β k z‖ < ‖β i z‖} ⊆
-        {z : ball z₀ r | ∃ i ∈ s, ‖g z‖ = ‖β i z‖} := by
-      intro w hw
-      obtain ⟨i, hi, heq, _⟩ := hnorm w hw
-      exact ⟨i, hi, heq⟩
-    have hcl := closure_mono hinc (hd ⟨z, hz⟩)
-    rwa [hc.closure_eq] at hcl
+  have hc : IsClosed {z : ball z₀ r |
+      (∀ k ∈ s, ‖β k z‖ ≤ ‖g z‖) ∧ ∃ i ∈ s, ‖g z‖ = ‖β i z‖} := by
+    convert (isClosed_biInter fun k hk => isClosed_le (hbc k hk) hgc).inter
+      (isClosed_biUnion_finset fun i hi => isClosed_eq hgc (hbc i hi)) using 1
+    ext; simp
+  have hall : ∀ z : ball z₀ r, (∀ k ∈ s, ‖β k z‖ ≤ ‖g z‖) ∧ ∃ i ∈ s, ‖g z‖ = ‖β i z‖ :=
+    fun z => hc.closure_subset_iff.2 (by
+      rintro w ⟨i, hi, hai, hbi, hsmall⟩
+      have hv : Tendsto (fun n => G n w ^ p n / β i w ^ p n) atTop (𝓝 (α i w)) := by
+        apply ((tendsto_sum_div_pow s (fun k => α k w) (fun k => β k w) hi hbi hsmall).comp
+          hp).congr
+        intro n
+        rw [hGeq n w w.2]
+        rfl
+      have heq := norm_eq_of_tendsto_pow_div hp hp0 (hconv.tendsto_at w.2) hai hbi hv
+      refine ⟨fun k hk => ?_, i, hi, heq⟩
+      rcases eq_or_ne k i with rfl | hki
+      · exact heq.ge
+      · exact (hsmall k hk hki).le.trans heq.ge) (hd z)
+  exact ⟨fun z hz => (hall ⟨z, hz⟩).1, fun z hz => (hall ⟨z, hz⟩).2⟩
 
 
 /-- A holomorphic maximum-modulus envelope cannot have two nonzero tied bases in a

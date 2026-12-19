@@ -77,54 +77,37 @@ theorem mul_derivativeContraction_apply {m n : ℕ}
       if hj : j.val = 0 then 0
       else U i ⟨2 * j.val - 1, by have := j.isLt; lia⟩ * (j.val : ℝ) := by
   classical
-  let e : Fin (2 * n + 1) := ⟨2 * j.val, by have := j.isLt; lia⟩
-  have he : derivativeContractionBlock n e = j :=
-    (derivativeContractionBlock_eq_iff e j).mpr (Or.inl rfl)
-  have hwe : derivativeContractionWeight κ e = κ := by simp [derivativeContractionWeight, e]
+  have hlt := j.isLt
+  let e : Fin (2 * n + 1) := ⟨2 * j.val, by lia⟩
+  have hz (k : Fin (2 * n + 1)) (h1 : k.val ≠ 2 * j.val) (h2 : k.val + 1 ≠ 2 * j.val) :
+      weightedIncidence (derivativeContractionBlock n) (derivativeContractionWeight κ) k j = 0 := by
+    have : derivativeContractionBlock n k ≠ j := fun h => by
+      rcases (derivativeContractionBlock_eq_iff k j).mp h with h | h <;> lia
+    simp [weightedIncidence_apply, this]
+  have hwe : weightedIncidence (derivativeContractionBlock n)
+      (derivativeContractionWeight κ) e j = κ := by
+    have he := (derivativeContractionBlock_eq_iff e j).mpr (Or.inl rfl)
+    simp [weightedIncidence_apply, he, derivativeContractionWeight, e]
   rw [Matrix.mul_apply]
   change (∑ k, U i k * weightedIncidence (derivativeContractionBlock n)
     (derivativeContractionWeight κ) k j) = _
   by_cases hj : j.val = 0
-  · rw [dite_eq_left hj, Finset.sum_eq_single e]
-    · simp only [weightedIncidence_apply, he, ite_true, hwe, add_zero]
-      rfl
-    · intro k _ hke
-      have hk : derivativeContractionBlock n k ≠ j := fun h => hke (Fin.ext (by
-        have := (derivativeContractionBlock_eq_iff k j).mp h
-        simp only [e]
-        lia))
-      simp [weightedIncidence_apply, hk]
-    · simp
+  · rw [dite_eq_left hj, Finset.sum_eq_single e (fun k _ hke => by
+      rw [hz k (fun h => hke (Fin.ext h)) (by lia), mul_zero]) (by simp), hwe, add_zero]
   · rw [dite_eq_right hj]
-    let o : Fin (2 * n + 1) := ⟨2 * j.val - 1, by have := j.isLt; lia⟩
-    have ho : derivativeContractionBlock n o = j :=
-      (derivativeContractionBlock_eq_iff o j).mpr (Or.inr (by simp only [o]; lia))
-    have hwo : derivativeContractionWeight κ o = (j.val : ℝ) := by
+    let o : Fin (2 * n + 1) := ⟨2 * j.val - 1, by lia⟩
+    have hwo : weightedIncidence (derivativeContractionBlock n)
+        (derivativeContractionWeight κ) o j = (j.val : ℝ) := by
+      have ho := (derivativeContractionBlock_eq_iff o j).mpr (Or.inr (by simp only [o]; lia))
       have hp : (2 * j.val - 1) % 2 ≠ 0 := by lia
       have hq : (2 * j.val - 1 + 1) / 2 = j.val := by lia
-      simp [derivativeContractionWeight, o, hp, hq]
-    have hoe : o ≠ e := by
-      intro h
-      have hv := congrArg Fin.val h
-      simp only [o, e] at hv
-      lia
-    have hsum : (∑ k, U i k * weightedIncidence (derivativeContractionBlock n)
-        (derivativeContractionWeight κ) k j) =
-        ∑ k ∈ ({o, e} : Finset (Fin (2 * n + 1))),
-          U i k * weightedIncidence (derivativeContractionBlock n)
-            (derivativeContractionWeight κ) k j := by
-      symm
-      apply Finset.sum_subset (Finset.subset_univ _)
-      intro k _ hk
-      have hkblock : derivativeContractionBlock n k ≠ j := fun h => hk (by
-        have hkv := (derivativeContractionBlock_eq_iff k j).mp h
-        simp only [Finset.mem_insert, Finset.mem_singleton]
-        rcases hkv with hkv | hkv
-        · exact Or.inr (Fin.ext hkv)
-        · exact Or.inl (Fin.ext (by simp only [o]; lia)))
-      simp [weightedIncidence_apply, hkblock]
-    rw [hsum]
-    simp only [Finset.sum_pair hoe, weightedIncidence_apply, he, ho, ite_true, hwe, hwo]
+      simp [weightedIncidence_apply, ho, derivativeContractionWeight, o, hp, hq]
+    rw [Finset.sum_eq_add_of_mem o e (Finset.mem_univ _) (Finset.mem_univ _)
+      (fun h => by have := congrArg Fin.val h; simp only [o, e] at this; lia)
+      (fun k _ hk => by
+        rw [hz k (fun h => hk.2 (Fin.ext h)) fun h => hk.1 (Fin.ext (by simp only [o]; lia)),
+          mul_zero]),
+      hwe, hwo]
     exact add_comm _ _
 
 end RealRooted.BrandenLeite

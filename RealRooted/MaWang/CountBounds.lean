@@ -42,46 +42,24 @@ private theorem listInterlaces_of_drop_bounds :
       ListInterlaces ss ts
   | [], ts, _, _, hlen, _, _, _ => by
       cases ts <;> simp_all [ListInterlaces]
-  | s :: ss, ts, hss, hts, hlen, hleft, hge, hexists => by
-      cases ts with
-      | nil => simp at hlen
-      | cons t ts' =>
-          cases ts' with
-          | nil => simp at hlen
-          | cons u us =>
-              have ht_le_s : t ≤ s := by simp_all
-              have hs_le_u : s ≤ u := hge [] rfl u (by simp)
-              cases ss with
-              | nil =>
-                  have hus_nil : us = [] := by simp_all
-                  subst hus_nil
-                  simp [ListInterlaces, ht_le_s, hs_le_u]
-              | cons s₂ ss' =>
-                  have hu_le_s₂ : u ≤ s₂ := by
-                    obtain ⟨w, hw, hw_le⟩ := hexists [] rfl
-                    grind
-                  have hleft' :
-                      ∀ {s' : ℝ} {rest : List ℝ},
-                        s₂ :: ss' = s' :: rest →
-                        (u :: us).head! ≤ s' := by
-                    simp_all
-                  have hge' :
-                      ∀ (pre : List ℝ) {s' : ℝ} {rest : List ℝ},
-                        s₂ :: ss' = pre ++ s' :: rest →
-                        ∀ v ∈ (u :: us).drop (pre.length + 1), s' ≤ v := by
-                    intro pre s' rest hEq v hv
-                    have hEq' : s :: s₂ :: ss' = (s :: pre) ++ s' :: rest := by
-                      simp [List.cons_append, hEq]
-                    simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
-                      hge (s :: pre) hEq' v hv
-                  have hexists' :
-                      ∀ (pre : List ℝ) {s₁ s₂' : ℝ} {rest : List ℝ},
-                        s₂ :: ss' = pre ++ s₁ :: s₂' :: rest →
-                        ∃ v, v ∈ (u :: us).drop (pre.length + 1) ∧ v ≤ s₂' := by
-                    grind
-                  exact ⟨ht_le_s, hs_le_u, listInterlaces_of_drop_bounds
-                    (List.pairwise_cons.mp hss).2 (List.pairwise_cons.mp hts).2
-                    (by simp_all) hleft' hge' hexists'⟩
+  | _ :: _, [], _, _, hlen, _, _, _ | _ :: _, [_], _, _, hlen, _, _, _ => by simp at hlen
+  | s :: ss, t :: u :: us, hss, hts, hlen, hleft, hge, hexists => by
+      have ht_le_s : t ≤ s := by simp_all
+      have hs_le_u : s ≤ u := hge [] rfl u (by simp)
+      cases ss with
+      | nil =>
+          have hus_nil : us = [] := by simp_all
+          subst hus_nil
+          simp [ListInterlaces, ht_le_s, hs_le_u]
+      | cons s₂ ss' =>
+          have hu_le_s₂ : u ≤ s₂ := by
+            obtain ⟨w, hw, hw_le⟩ := hexists [] rfl
+            grind
+          exact ⟨ht_le_s, hs_le_u, listInterlaces_of_drop_bounds
+            (List.pairwise_cons.mp hss).2 (List.pairwise_cons.mp hts).2 (by simp_all)
+            (by simp_all)
+            (fun pre s' rest hEq v hv => hge (s :: pre) (congrArg (s :: ·) hEq) v hv)
+            (by grind)⟩
 
 /-- Greedy ordered-matching lemma for the same-degree case. The `drop` hypotheses
 say that after consuming the first `pre.length` right-hand points, all remaining

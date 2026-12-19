@@ -496,52 +496,39 @@ theorem affineEndpointSequence {P : ℕ → ℝ[X]} {c a : ℝ} {rho : ℕ → �
       (∀ z ∈ (P n).roots, -c ≤ z ∧ z < 0) ∧
       (P n).rootMultiplicity (-c) = affineEndpointMultiplicity L r n ∧
       StrictInterl (P n) (P (n + 1)) := by
-  have ha0 : 0 < a :=
-    lt_of_le_of_lt (div_nonneg (by positivity) (by positivity)) ha
-  have hb : ∀ n : ℕ, 0 < c * (a + (n : ℝ) / L - (r : ℝ) / L) := by
-    intro n
-    have hn : 0 ≤ (n : ℝ) / L := div_nonneg (by positivity) (by positivity)
-    apply mul_pos hc
-    linarith
+  have ha0 : 0 < a := lt_of_le_of_lt (by positivity) ha
+  have hb : ∀ n : ℕ, 0 < c * (a + (n : ℝ) / L - (r : ℝ) / L) := fun n =>
+    mul_pos hc (by linarith [show 0 ≤ (n : ℝ) / L by positivity])
+  have hstep := fun n h1 h2 h3 => endpointSequence_step (P := P) (c := c) (a := fun _ => a)
+    (b := fun k => c * (a + (k : ℝ) / L - (r : ℝ) / L)) (ρ := rho)
+    (hrec n) ha0 (hb n) (hrho n) h1 h2 h3
   have hcert : ∀ n, HasPosLeadingCoeff (P n) ∧ (P n).Splits ∧
       (∀ z ∈ (P n).roots, -c ≤ z ∧ z < 0) ∧
       (P n).rootMultiplicity (-c) = affineEndpointMultiplicity L r n := by
     intro n
     induction n with
     | zero =>
-        refine ⟨h0pos, h0s, fun z hz => ⟨(h0roots z hz).1.le, (h0roots z hz).2⟩, ?_⟩
-        rw [affineEndpointMultiplicity, Nat.zero_sub, zero_ceilDiv]
-        apply rootMultiplicity_eq_zero
-        intro hroot
-        have hz : -c ∈ (P 0).roots := (mem_roots h0pos.ne_zero).2 hroot
-        exact (lt_irrefl (-c)) (h0roots (-c) hz).1
+      refine ⟨h0pos, h0s, fun z hz => ⟨(h0roots z hz).1.le, (h0roots z hz).2⟩, ?_⟩
+      rw [affineEndpointMultiplicity, Nat.zero_sub, zero_ceilDiv]
+      exact rootMultiplicity_eq_zero fun hroot =>
+        lt_irrefl _ (h0roots _ ((mem_roots h0pos.ne_zero).2 hroot)).1
     | succ n ih =>
-        have hstep := endpointSequence_step (P := P) (c := c) (a := fun _ => a)
-          (b := fun k => c * (a + (k : ℝ) / L - (r : ℝ) / L)) (ρ := rho)
-          (hrec n) ha0 (hb n) (hrho n) ih.1 ih.2.1 ih.2.2.1
-        have hslope := affineEndpointMultiplicity_threshold L r n hL
-        have hthreshold :
-            c * (a + (n : ℝ) / L - (r : ℝ) / L) ≤
-              c * (a + (P n).rootMultiplicity (-c)) := by
-          rw [ih.2.2.2]
-          exact mul_le_mul_of_nonneg_left (by linarith) hc.le
-        have hmult := hstep.2.2.2.2
-        rw [ih.2.2.2] at hmult
-        have heq :
-            c * (a + (n : ℝ) / L - (r : ℝ) / L) =
-                c * (a + affineEndpointMultiplicity L r n) ↔
-              (n : ℝ) / L - (r : ℝ) / L =
-                affineEndpointMultiplicity L r n := by
-          constructor <;> intro h <;> nlinarith
-        simp only [heq] at hmult
-        refine ⟨hstep.1, hstep.2.1, hstep.2.2.2.1.mpr hthreshold, ?_⟩
-        exact hmult.trans (affineEndpointMultiplicity_succ L r n hL).symm
+      have h := hstep n ih.1 ih.2.1 ih.2.2.1
+      have hmult := h.2.2.2.2
+      rw [ih.2.2.2] at hmult
+      have heq : c * (a + (n : ℝ) / L - (r : ℝ) / L) =
+          c * (a + affineEndpointMultiplicity L r n) ↔
+            (n : ℝ) / L - (r : ℝ) / L = affineEndpointMultiplicity L r n := by
+        constructor <;> intro h <;> nlinarith
+      simp only [heq] at hmult
+      refine ⟨h.1, h.2.1, h.2.2.2.1.mpr ?_, hmult.trans
+        (affineEndpointMultiplicity_succ L r n hL).symm⟩
+      rw [ih.2.2.2]
+      exact mul_le_mul_of_nonneg_left
+        (by linarith [affineEndpointMultiplicity_threshold L r n hL]) hc.le
   intro n
-  have hn := hcert n
-  have hstep := endpointSequence_step (P := P) (c := c) (a := fun _ => a)
-    (b := fun k => c * (a + (k : ℝ) / L - (r : ℝ) / L)) (ρ := rho)
-    (hrec n) ha0 (hb n) (hrho n) hn.1 hn.2.1 hn.2.2.1
-  exact ⟨hn.1, hn.2.1, hn.2.2.1, hn.2.2.2, hstep.2.2.1⟩
+  obtain ⟨h1, h2, h3, h4⟩ := hcert n
+  exact ⟨h1, h2, h3, h4, (hstep n h1 h2 h3).2.2.1⟩
 
 /-- The ceiling-division formula is the number of indices `j` for which
 `r + jL < n`. -/

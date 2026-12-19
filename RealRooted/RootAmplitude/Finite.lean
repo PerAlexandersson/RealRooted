@@ -131,57 +131,40 @@ theorem amplitude_le_amplitude_of_core (hpositive : ∀ i, 0 < g i) (hstrict : S
       ≤ (1 + (g (k + 1) - g k) / g k)
           * ∏ j ∈ range k, (1 + (g (k + 1) - g k) / (g k - g j))) :
     amplitude g n k ≤ amplitude g n (k + 1) := by
-  have hindex : k < n := by lia
   set D : K := g (k + 1) - g k with hDdef
-  have hD_positive : 0 < D := sub_pos.mpr (hstrict (Nat.lt_succ_self k))
-  set Pbelow : K := ∏ j ∈ range k, (g k - g j) with hPbelow
-  set Pabove : K := ∏ j ∈ Ico (k + 2) n, (g j - g (k + 1)) with hPabove
-  set Rbelow : K := ∏ j ∈ range k, (1 + D / (g k - g j)) with hRbelow
-  set Rabove : K := ∏ j ∈ Ico (k + 2) n, (1 + D / (g j - g (k + 1))) with hRabove
-  have hbelow_positive : ∀ j ∈ range k, 0 < g k - g j :=
+  have key : ∀ (s : Finset ℕ) (u v : ℕ → K), (∀ j ∈ s, 0 < u j) →
+      (∀ j ∈ s, v j = u j + D) →
+      ∏ j ∈ s, v j = (∏ j ∈ s, u j) * ∏ j ∈ s, (1 + D / u j) := by
+    intro s u v hu hv
+    rw [← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun j hj => ?_
+    have := (hu j hj).ne'
+    rw [hv j hj]
+    field_simp
+  have hbelow : ∀ j ∈ range k, 0 < g k - g j :=
     fun _ hj => sub_pos.mpr (hstrict (Finset.mem_range.mp hj))
-  have habove_positive : ∀ j ∈ Ico (k + 2) n, 0 < g j - g (k + 1) := by
-    intro j hj
-    rw [Finset.mem_Ico] at hj
-    exact sub_pos.mpr (hstrict (by lia : k + 1 < j))
-  have hPbelow_positive : 0 < Pbelow := Finset.prod_pos hbelow_positive
-  have hPabove_positive : 0 < Pabove := Finset.prod_pos habove_positive
-  have hlow : ∏ j ∈ range k, (g (k + 1) - g j) = Pbelow * Rbelow := by
-    rw [hPbelow, hRbelow, ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl ?_
-    intro j hj
-    have hnonzero := hbelow_positive j hj
+  have habove : ∀ j ∈ Ico (k + 2) n, 0 < g j - g (k + 1) :=
+    fun j hj => sub_pos.mpr (hstrict (by have := (Finset.mem_Ico.mp hj).1; lia))
+  have hlow := key (range k) _ (fun j => g (k + 1) - g j) hbelow (fun j _ => by rw [hDdef]; ring)
+  have hhigh := key (Ico (k + 2) n) _ (fun j => g j - g k) habove
+    (fun j _ => by rw [hDdef]; ring)
+  have hmul := mul_le_mul_of_nonneg_left hcore
+    (by have := hpositive k; have := Finset.prod_pos hbelow; have := Finset.prod_pos habove
+        have : 0 < D := sub_pos.mpr (hstrict k.lt_succ_self)
+        positivity : 0 ≤ g k * (∏ j ∈ range k, (g k - g j)) * D *
+          ∏ j ∈ Ico (k + 2) n, (g j - g (k + 1)))
+  have hcurrent : g k * (1 + D / g k) = g (k + 1) := by
+    have := (hpositive k).ne'
     field_simp
     rw [hDdef]
     ring
-  have hhigh : ∏ j ∈ Ico (k + 2) n, (g j - g k) = Pabove * Rabove := by
-    rw [hPabove, hRabove, ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl ?_
-    intro j hj
-    have hnonzero := habove_positive j hj
-    field_simp
-    rw [hDdef]
-    ring
-  have hcurrent : g (k + 1) = g k * (1 + D / g k) := by
-    have hnonzero := hpositive k
-    field_simp
-    rw [hDdef]
-    ring
-  rw [amplitude_le_amplitude_iff g n k hindex hnext hpositive,
-    gapProd_split g hstrict n k hindex, gapProd_split g hstrict n (k + 1) hnext,
-    prod_Ico_split g n k hnext,
-    show Ico (k + 1 + 1) n = Ico (k + 2) n from rfl,
-    prod_range_succ_split g k, hlow, hhigh]
-  nth_rewrite 2 [hcurrent]
-  have hnonnegative : 0 ≤ g k * Pbelow * D * Pabove := by
-    have hpositive_k := hpositive k
-    positivity
-  have hmul := mul_le_mul_of_nonneg_left hcore hnonnegative
-  calc
-    g k * (Pbelow * (D * (Pabove * Rabove))) = g k * Pbelow * D * Pabove * Rabove := by
-      ring
-    _ ≤ g k * Pbelow * D * Pabove * ((1 + D / g k) * Rbelow) := hmul
-    _ = g k * (1 + D / g k) * (D * (Pbelow * Rbelow) * Pabove) := by ring
+  rw [amplitude_le_amplitude_iff g n k (by lia) hnext hpositive,
+    gapProd_split g hstrict n k (by lia), gapProd_split g hstrict n (k + 1) hnext,
+    prod_Ico_split g n k hnext, show Ico (k + 1 + 1) n = Ico (k + 2) n from rfl,
+    prod_range_succ_split g k, hlow, hhigh, ← hDdef]
+  refine (le_of_eq (by ring)).trans (hmul.trans (le_of_eq ?_))
+  rw [← hcurrent]
+  ring
 
 end
 

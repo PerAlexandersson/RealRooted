@@ -71,6 +71,7 @@ private theorem product_laguerre_bounds (c : ℝ) (s : Multiset ℝ) (t : ℝ) :
         rw [Multiset.map_cons, Multiset.prod_cons]
         ring
       set q : ℝ[X] := C c * (s.map fun r => X - C r).prod with hq
+      have h1 := sub_nonneg.2 ih.1
       constructor
       · rw [hrw]
         simp only [Multiset.card_cons, derivative_mul, derivative_sub,
@@ -78,32 +79,18 @@ private theorem product_laguerre_bounds (c : ℝ) (s : Multiset ℝ) (t : ℝ) :
           eval_add, eval_mul, eval_sub, eval_X, eval_C]
         push_cast
         rcases eq_or_ne s 0 with rfl | hsne
-        · simp only [Multiset.card_zero, Multiset.map_zero, Multiset.prod_zero,
-            mul_one] at *
-          simp only [hq]
-          simp
-        · have hcard : (0 : ℝ) < (s.card : ℝ) := by exact_mod_cast Multiset.card_pos.mpr hsne
-          nlinarith [ih.1,
-            sq_nonneg ((s.card : ℝ) * q.eval t -
-              (t - a) * q.derivative.eval t),
-            mul_nonneg
-              (mul_nonneg (by positivity : (0 : ℝ) ≤ (s.card : ℝ) + 1)
-                (sq_nonneg (t - a)))
-              (by
-                nlinarith [ih.1] :
-                  0 ≤ (s.card : ℝ) *
-                      (q.derivative.eval t ^ 2 -
-                        q.eval t * q.derivative.derivative.eval t) -
-                    q.derivative.eval t ^ 2)]
+        · simp [hq]
+        · have hcard : (0 : ℝ) < s.card := Nat.cast_pos.2 (Multiset.card_pos.2 hsne)
+          nlinarith [ih.1, sq_nonneg ((s.card : ℝ) * q.eval t - (t - a) * q.derivative.eval t),
+            mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ (s.card : ℝ) + 1)
+              (sq_nonneg (t - a))) h1]
       · intro hs
-        have ha : a ≤ 0 := hs a (by simp)
-        have htail : ∀ r ∈ s, r ≤ 0 := fun r hr => hs r (by simp [hr])
-        have ih' := ih.2 htail
+        have ih' := ih.2 fun r hr => hs r (by simp [hr])
         rw [hrw]
         simp only [derivative_mul, derivative_sub, derivative_X,
           derivative_C, derivative_add, sub_zero, one_mul, eval_add,
           eval_mul, eval_sub, eval_X, eval_C]
-        linarith [mul_nonneg (neg_nonneg.mpr ha) (sq_nonneg (q.eval t)),
+        linarith [mul_nonneg (neg_nonneg.mpr (hs a (by simp))) (sq_nonneg (q.eval t)),
           mul_nonneg (sq_nonneg (t - a)) ih']
 
 /-- Laguerre's inequality expressed through `laguerreForm`. -/

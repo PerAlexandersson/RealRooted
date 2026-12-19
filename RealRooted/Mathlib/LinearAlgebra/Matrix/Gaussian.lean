@@ -320,48 +320,29 @@ theorem det_adjacentRowDiff_exponentialKernelMatrix_pos {n : ℕ}
     volume.restrict (Set.Ioc (x i.castSucc) (x i.succ))
   let f : Fin n → ℝ → Fin n → ℝ := fun _ t j =>
     y j * Real.exp (t * y j)
-  have hf : ∀ i j, Integrable (fun t => f i t j) (μ i) := by
-    intro i j
-    change IntegrableOn (fun t => f i t j)
-      (Set.Ioc (x i.castSucc) (x i.succ)) volume
-    rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le
-      (hx i.castSucc_lt_succ).le]
-    exact
-      (continuous_const.mul
-        (Real.continuous_exp.comp (continuous_id.mul continuous_const))).intervalIntegrable _ _
+  have hf : ∀ i j, Integrable (fun t => f i t j) (μ i) := fun i j =>
+    (by fun_prop : Continuous fun t => f i t j).integrableOn_Ioc
   have hbox : ∀ᵐ t ∂Measure.pi μ,
       ∀ i, t i ∈ Set.Ioc (x i.castSucc) (x i.succ) := by
     rw [Filter.eventually_all]
-    intro i
-    exact Measure.tendsto_eval_ae_ae.eventually
+    exact fun i => Measure.tendsto_eval_ae_ae.eventually
       (ae_restrict_mem measurableSet_Ioc)
   have hpoint_pos : ∀ᵐ t ∂Measure.pi μ,
       0 < (Matrix.of fun i j => f i (t i) j).det := by
     filter_upwards [hbox] with t ht
-    have htmono : StrictMono t := by
-      intro i j hij
-      exact (ht i).2.trans_lt
+    have htmono : StrictMono t := fun i j hij =>
+      (ht i).2.trans_lt
         ((hx.monotone (Fin.mk_le_mk.mpr (Nat.succ_le_of_lt hij))).trans_lt (ht j).1)
     rw [show Matrix.of (fun i j => f i (t i) j) =
-        Matrix.of fun i j =>
-          y j * exponentialKernelMatrix t y i j by
-      ext i j
-      rfl,
+        Matrix.of fun i j => y j * exponentialKernelMatrix t y i j from rfl,
       Matrix.det_mul_row]
     exact mul_pos (Finset.prod_pos fun j _ => hy j) (hdet t htmono)
-  have hdetInt : Integrable
-      (fun t : Fin n → ℝ => (Matrix.of fun i j => f i (t i) j).det)
-      (Measure.pi μ) :=
-    integrable_det_rows μ f hf
   have hsupp : Function.support
       (fun t : Fin n → ℝ => (Matrix.of fun i j => f i (t i) j).det) =ᵐ[Measure.pi μ]
-      Set.univ := hpoint_pos.mono fun t ht => by
-    change ((Matrix.of fun i j => f i (t i) j).det ≠ 0) ↔ True
-    exact iff_true_intro ht.ne'
-  rw [integral_pos_iff_support_of_nonneg_ae
-    (hpoint_pos.mono fun _ h => h.le) hdetInt,
-    measure_congr hsupp, Measure.pi_univ]
-  rw [pos_iff_ne_zero, Finset.prod_ne_zero_iff]
+      Set.univ := Filter.eventuallyEqSet_iff.2 (hpoint_pos.mono fun t ht => by simpa using ht.ne')
+  rw [integral_pos_iff_support_of_nonneg_ae (hpoint_pos.mono fun _ h => h.le)
+    (integrable_det_rows μ f hf), measure_congr hsupp, Measure.pi_univ,
+    pos_iff_ne_zero, Finset.prod_ne_zero_iff]
   intro i _
   simpa [μ, Real.volume_Ioc] using hx i.castSucc_lt_succ
 
