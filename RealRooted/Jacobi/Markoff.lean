@@ -7,7 +7,7 @@ import RealRooted.Bezoutian.WronskianConverse
 import RealRooted.Mathlib.Analysis.SpecialFunctions.Integrals.RpowLog
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.ImplicitContDiff
+import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Data.List.GetD
 import RealRooted.Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import RealRooted.Bezoutian.RootEvaluation
