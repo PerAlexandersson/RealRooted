@@ -114,8 +114,16 @@ private lemma cubic_first_le_middle_of_no_common
   rw [hfroots, hgroots, card_filter_lt_triple, card_filter_lt_triple] at hcount
   grind
 
+/-- A point different from the three listed roots is not a root. -/
+private theorem not_isRoot_of_roots_triple {f : ℝ[X]} (hf : f ≠ 0) {a b c x : ℝ}
+    (h : f.roots = {a, b, c}) (ha : x ≠ a) (hb : x ≠ b) (hc : x ≠ c) : ¬ f.IsRoot x := fun hx => by
+  have hxmem := (Polynomial.mem_roots hf).mpr hx
+  rw [h] at hxmem
+  simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hxmem
+  grind
+
 /-- The no-common-root count bound puts the middle root below the other last root. -/
-private lemma cubic_middle_le_last_of_no_common
+private theorem cubic_middle_le_last_of_no_common
     {f g : ℝ[X]} (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hfdeg : f.natDegree = 3) (hgdeg : g.natDegree = 3)
     (hpc : PosComboRealRooted f g)
@@ -124,46 +132,16 @@ private lemma cubic_middle_le_last_of_no_common
     (hno : ∀ z, f.IsRoot z → ¬ g.IsRoot z) : b ≤ r := by
   by_contra hbr
   have hrb : r < b := lt_of_not_ge hbr
-  by_cases hra : r < a
-  · let x : ℝ := (r + a) / 2
-    have hrx : r < x := by grind
-    have hxa : x < a := by grind
-    have hxf : ¬ f.IsRoot x := by
-      intro hx
-      have hxmem : x ∈ f.roots := (Polynomial.mem_roots hf_pos.ne_zero).mpr hx
-      rw [hfroots] at hxmem
-      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hxmem
-      grind
-    have hxg : ¬ g.IsRoot x := by
-      intro hx
-      have hxmem : x ∈ g.roots := (Polynomial.mem_roots hg_pos.ne_zero).mpr hx
-      rw [hgroots] at hxmem
-      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hxmem
-      grind
-    have hcount := sameDegree_rootCountAbove_bounds_of_posCombo_noCommon
-      hf_pos hg_pos hpc (by simp [hfdeg, hgdeg]) hno x hxf hxg
-    rw [hfroots, hgroots, card_filter_lt_triple, card_filter_lt_triple] at hcount
-    grind
-  · have har : a ≤ r := le_of_not_gt hra
-    let x : ℝ := (r + b) / 2
-    have hrx : r < x := by grind
-    have hxb : x < b := by grind
-    have hxf : ¬ f.IsRoot x := by
-      intro hx
-      have hxmem : x ∈ f.roots := (Polynomial.mem_roots hf_pos.ne_zero).mpr hx
-      rw [hfroots] at hxmem
-      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hxmem
-      grind
-    have hxg : ¬ g.IsRoot x := by
-      intro hx
-      have hxmem : x ∈ g.roots := (Polynomial.mem_roots hg_pos.ne_zero).mpr hx
-      rw [hgroots] at hxmem
-      simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hxmem
-      grind
-    have hcount := sameDegree_rootCountAbove_bounds_of_posCombo_noCommon
-      hf_pos hg_pos hpc (by simp [hfdeg, hgdeg]) hno x hxf hxg
-    rw [hfroots, hgroots, card_filter_lt_triple, card_filter_lt_triple] at hcount
-    grind
+  obtain ⟨x, hrx, hxb, hxa⟩ : ∃ x, r < x ∧ x < b ∧ x ≠ a := by
+    by_cases hra : r < a
+    · exact ⟨(r + a) / 2, by grind, by grind, by grind⟩
+    · exact ⟨(r + b) / 2, by grind, by grind, by grind⟩
+  have hcount := sameDegree_rootCountAbove_bounds_of_posCombo_noCommon
+    hf_pos hg_pos hpc (by simp [hfdeg, hgdeg]) hno x
+    (not_isRoot_of_roots_triple hf_pos.ne_zero hfroots hxa (by grind) (by grind))
+    (not_isRoot_of_roots_triple hg_pos.ne_zero hgroots (by grind) (by grind) (by grind))
+  rw [hfroots, hgroots, card_filter_lt_triple, card_filter_lt_triple] at hcount
+  grind
 
 /-- Deleting a common root reduces a failed first-middle bound to separated quadratics. -/
 private lemma cubic_first_le_middle_of_common
@@ -207,7 +185,7 @@ private lemma cubic_first_le_middle_of_common
     hfq_pos hgq_pos hfq_deg hgq_deg hfq_split hgq_split q a hqa hgq_le hfq_ge hpcq
 
 /-- Deleting a common root reduces a failed middle-last bound to separated quadratics. -/
-private lemma cubic_middle_le_last_of_common
+private theorem cubic_middle_le_last_of_common
     {f g : ℝ[X]} (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     {z a b c p q r : ℝ} (hfz : f.IsRoot z) (hgz : g.IsRoot z)
     (hbc : b ≤ c) (hpq : p ≤ q) (hqr : q ≤ r)
@@ -223,39 +201,21 @@ private lemma cubic_middle_le_last_of_common
     b ≤ r := by
   by_contra hbr
   have hrb : r < b := lt_of_not_ge hbr
-  have hz_le_r : z ≤ r := by
-    rcases hz_g with rfl | rfl | rfl
-    · exact hpq.trans hqr
-    · exact hqr
-    · exact le_rfl
-  have hz_eq_a : z = a := by
-    rcases hz_f with hza | hzb | hzc
-    · exact hza
-    · exact absurd (by simpa [hzb] using hz_le_r) hbr
-    · have hc_le_r : c ≤ r := by simpa [hzc] using hz_le_r
-      exact absurd (hbc.trans hc_le_r) hbr
+  have hz_eq_a : z = a := by grind
   have hfq_roots : (deleteRootFactor f z).roots = {b, c} := by
     rw [roots_deleteRootFactor_eq_erase hf_pos.ne_zero hfz, hfroots, hz_eq_a]
     simp
-  have hfq_ge : ∀ s ∈ (deleteRootFactor f z).roots, b ≤ s := by
-    intro s hs
-    rw [hfq_roots] at hs
-    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hs
-    rcases hs with rfl | rfl
-    · exact le_rfl
-    · exact hbc
-  have hgq_le : ∀ s ∈ (deleteRootFactor g z).roots, s ≤ r := by
-    intro s hs
-    rw [roots_deleteRootFactor_eq_erase hg_pos.ne_zero hgz] at hs
+  refine not_posComboRealRooted_quadratic_separated
+    hfq_pos hgq_pos hfq_deg hgq_deg hfq_split hgq_split r b hrb (fun s hs => ?_) (fun s hs => ?_)
+    hpcq
+  · rw [roots_deleteRootFactor_eq_erase hg_pos.ne_zero hgz] at hs
     have hs_mem := Multiset.mem_of_mem_erase hs
     rw [hgroots] at hs_mem
     simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hs_mem
-    rcases hs_mem with rfl | rfl | rfl
-    · exact hpq.trans hqr
-    · exact hqr
-    · exact le_rfl
-  exact not_posComboRealRooted_quadratic_separated
-    hfq_pos hgq_pos hfq_deg hgq_deg hfq_split hgq_split r b hrb hgq_le hfq_ge hpcq
+    grind
+  · rw [hfq_roots] at hs
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hs
+    grind
 
 /-- **Cubic second-root bound.** Let `f` and `g` be split cubics with positive
 leading coefficients forming a positive-combination real-rooted pair, with

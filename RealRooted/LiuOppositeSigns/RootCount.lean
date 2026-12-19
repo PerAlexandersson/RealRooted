@@ -232,47 +232,22 @@ theorem OppositeLeadingSigns.odd_intCard_roots_gt_sub_iff_eval_pos_iff
     (Odd (((p.roots.filter (x < ·)).card : ℤ) -
         (q.roots.filter (x < ·)).card) ↔
       (0 < p.eval x ↔ 0 < q.eval x)) := by
-  let d : ℤ :=
-    ((p.roots.filter (x < ·)).card : ℤ) -
-      (q.roots.filter (x < ·)).card
-  have hp_eval_ne : p.eval x ≠ 0 :=
-    (Polynomial.not_isRoot_iff_eval_ne_zero p x).mp hxp
-  have hq_eval_ne : q.eval x ≠ 0 :=
-    (Polynomial.not_isRoot_iff_eval_ne_zero q x).mp hxq
-  have hneg_pos_iff_not_pos {y : ℝ} (hy : y ≠ 0) : 0 < -y ↔ ¬ 0 < y := by
-    rw [neg_pos]
-    exact Iff.intro (fun h hy_pos => by linarith)
-      (fun h => lt_of_le_of_ne (le_of_not_gt h) hy)
-  rcases h.pos_neg_or_neg_pos with ⟨hp_pos, hnegq_pos⟩ | ⟨hnegp_pos, hq_pos⟩
-  · have hxnegq : ¬ (-q).IsRoot x := by simpa using hxq
-    have hparity :
-        Even d ↔ ¬ (0 < p.eval x ↔ 0 < q.eval x) := by
-      have hpos :=
-        hp.even_intCard_roots_gt_sub_iff_eval_pos_iff
-          (q := -q) hq.neg hp_pos hnegq_pos hxp hxnegq
-      rw [Polynomial.roots_neg] at hpos
-      change Even d ↔ (0 < p.eval x ↔ 0 < (-q).eval x) at hpos
-      rw [hpos]
-      have hnegq_eval : 0 < (-q).eval x ↔ ¬ 0 < q.eval x := by
-        simpa using hneg_pos_iff_not_pos hq_eval_ne
-      rw [hnegq_eval]
-      tauto
-    rw [Int.not_even_iff_odd.symm, hparity]
+  have hneg {y : ℝ} (hy : y ≠ 0) : 0 < -y ↔ ¬ 0 < y := by
+    rw [neg_pos, not_lt]
+    exact ⟨fun h => h.le, fun h => h.lt_of_ne hy⟩
+  have hpe := (Polynomial.not_isRoot_iff_eval_ne_zero p x).mp hxp
+  have hqe := (Polynomial.not_isRoot_iff_eval_ne_zero q x).mp hxq
+  rw [← Int.not_even_iff_odd]
+  rcases h.pos_neg_or_neg_pos with ⟨hp_pos, hq_pos⟩ | ⟨hp_pos, hq_pos⟩
+  · have := hp.even_intCard_roots_gt_sub_iff_eval_pos_iff
+      (q := -q) hq.neg hp_pos hq_pos hxp (by simpa using hxq)
+    rw [Polynomial.roots_neg, Polynomial.eval_neg, hneg hqe] at this
+    rw [this]
     tauto
-  · have hxnegp : ¬ (-p).IsRoot x := by simpa using hxp
-    have hparity :
-        Even d ↔ ¬ (0 < p.eval x ↔ 0 < q.eval x) := by
-      have hpos :=
-        hp.neg.even_intCard_roots_gt_sub_iff_eval_pos_iff
-          (q := q) hq hnegp_pos hq_pos hxnegp hxq
-      rw [Polynomial.roots_neg] at hpos
-      change Even d ↔ (0 < (-p).eval x ↔ 0 < q.eval x) at hpos
-      rw [hpos]
-      have hnegp_eval : 0 < (-p).eval x ↔ ¬ 0 < p.eval x := by
-        simpa using hneg_pos_iff_not_pos hp_eval_ne
-      rw [hnegp_eval]
-      tauto
-    rw [Int.not_even_iff_odd.symm, hparity]
+  · have := hp.neg.even_intCard_roots_gt_sub_iff_eval_pos_iff
+      (q := q) hq hp_pos hq_pos (by simpa using hxp) hxq
+    rw [Polynomial.roots_neg, Polynomial.eval_neg, hneg hpe] at this
+    rw [this]
     tauto
 
 theorem natDegree_deleteRootFactor (p : ℝ[X]) (r : ℝ) :

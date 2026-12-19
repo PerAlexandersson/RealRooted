@@ -177,20 +177,17 @@ theorem cosecantPolynomial_eval_ne_one {n : ℕ} (hn : 2 ≤ n) {c : ℂ}
   have hc0 : c ≠ 0 := by intro h; subst c; norm_num at hc
   have hx0 : x ≠ 0 := div_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
     (mul_ne_zero (by norm_num) hc0)
-  have hw0 : 0 < Complex.normSq c := by linarith
   have hxnorm := norm_pi_div_two_mul_sq c
   change ‖x‖ ^ 2 = _ at hxnorm
   have hxhalf : ‖x‖ ≤ Real.pi / 2 := by
-    have h : ‖x‖ ^ 2 ≤ (Real.pi / 2) ^ 2 := by
-      rw [hxnorm, div_le_iff₀ (by positivity)]
-      nlinarith [Real.pi_pos, sq_nonneg Real.pi]
-    nlinarith [norm_nonneg x, Real.pi_pos]
-  have hxpi : ‖x‖ < Real.pi := hxhalf.trans_lt (by linarith [Real.pi_pos])
-  have hsin := sin_pi_mul_ne_zero (Complex.div_pi_mem_integerComplement hx0 hxpi)
-  have harg : (Real.pi : ℂ) * (x / Real.pi) = x := by field_simp
-  rw [harg] at hsin
-  have hX := mul_le_inv_norm_sin_sq hc x hxnorm hsin
-  have hdom := two_pow_sub_tail_gt_one (by lia : 3 ≤ n + 1) hc hX
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [hxnorm, div_le_iff₀ (by linarith)]
+    nlinarith [Real.pi_pos, sq_nonneg Real.pi]
+  have hsin := sin_pi_mul_ne_zero (Complex.div_pi_mem_integerComplement hx0
+    (hxhalf.trans_lt (by linarith [Real.pi_pos])))
+  rw [show (Real.pi : ℂ) * (x / Real.pi) = x by field_simp] at hsin
+  have hdom := two_pow_sub_tail_gt_one (by lia : 3 ≤ n + 1) hc
+    (mul_le_inv_norm_sin_sq hc x hxnorm hsin)
   have hrem := norm_inv_sin_even_pow_sub_principalPart_le_one n hx0 hxhalf
   have htail := norm_principalPart_tail_le hn c
   have hsum := (summable_principalPart_odd n c).tsum_eq_zero_add
@@ -198,26 +195,14 @@ theorem cosecantPolynomial_eval_ne_one {n : ℕ} (hn : 2 ≤ n) {c : ℂ}
   intro hvalue
   rw [cosecantPolynomial_eval_eq_tsum_principalPart n c, hsum] at hvalue
   simp only [Nat.cast_add, Nat.cast_one] at hvalue
-  change 2 * (principalPart n x + ∑' k : ℕ, principalPart n
-    ((2 * ((k : ℂ) + 1) + 1) * x)) = 1 at hvalue
-  have hfirst : 2 * ‖principalPart n x‖ ≤ 1 + 2 * ‖∑' k : ℕ,
-      principalPart n ((2 * ((k : ℂ) + 1) + 1) * x)‖ := by
-    have heq : (2 : ℂ) * principalPart n x = 1 - 2 * ∑' k : ℕ,
-        principalPart n ((2 * ((k : ℂ) + 1) + 1) * x) := by linear_combination hvalue
-    have h := norm_sub_le (1 : ℂ) (2 * ∑' k : ℕ,
-      principalPart n ((2 * ((k : ℂ) + 1) + 1) * x))
-    rw [← heq] at h
+  set T : ℂ := ∑' k : ℕ, principalPart n ((2 * ((k : ℂ) + 1) + 1) * x) with hT
+  have hfirst : 2 * ‖principalPart n x‖ ≤ 1 + 2 * ‖T‖ := by
+    have h := norm_sub_le (1 : ℂ) (2 * T)
+    rw [show (1 : ℂ) - 2 * T = 2 * principalPart n x by linear_combination -hvalue] at h
     simpa only [norm_mul, (show ‖(2 : ℂ)‖ = 2 by norm_num), norm_one] using h
   have hcsc := norm_add_le (principalPart n x)
     (1 / Complex.sin x ^ (2 * (n + 1)) - principalPart n x)
-  rw [show principalPart n x +
-      (1 / Complex.sin x ^ (2 * (n + 1)) - principalPart n x) =
-      1 / Complex.sin x ^ (2 * (n + 1)) by ring] at hcsc
-  have hnorm : ‖1 / Complex.sin x ^ (2 * (n + 1))‖ =
-      (‖Complex.sin x‖⁻¹ ^ 2) ^ (n + 1) := by
-    rw [norm_div, norm_one, norm_pow, one_div, ← inv_pow, pow_mul]
-  rw [hnorm] at hcsc
-  change ‖∑' k : ℕ, principalPart n ((2 * ((k : ℂ) + 1) + 1) * x)‖ ≤ _ at htail
+  rw [add_sub_cancel, norm_div, norm_one, norm_pow, one_div, ← inv_pow, pow_mul] at hcsc
   linarith
 
 /-- Every complex root of the centered trace polynomial lies in the required disk. -/

@@ -50,46 +50,35 @@ theorem IsHermitian.posDef_kernel_compression_iff {A V : Matrix ι ι ℂ}
       ∀ x : ι → ℂ, x ≠ 0 → A *ᵥ x = 0 → 0 < (star x ⬝ᵥ V *ᵥ x).re := by
   classical
   let K := {i : ι // hA.eigenvalues i = 0}
-  let U : Matrix ι ι ℂ := hA.eigenvectorUnitary
-  let S : Matrix ι K ℂ := fun i j => U i j.val
-  have hU : IsUnit U := Unitary.isUnit_coe
-  have hinj : Function.Injective S.mulVec := by
-    apply mulVec_injective_iff.mpr
-    exact (mulVec_injective_iff.mp (mulVec_injective_iff_isUnit.mpr hU)).comp
-      Subtype.val Subtype.val_injective
+  let S : Matrix ι K ℂ := fun i j => (hA.eigenvectorUnitary : Matrix ι ι ℂ) i j.val
+  have hinj : Function.Injective S.mulVec := mulVec_injective_iff.mpr
+    ((mulVec_injective_iff.mp (mulVec_injective_iff_isUnit.mpr Unitary.isUnit_coe)).comp
+      Subtype.val Subtype.val_injective)
   have hle : LinearMap.range S.mulVecLin ≤ LinearMap.ker A.mulVecLin := by
-    rw [range_mulVecLin]
-    apply Submodule.span_le.mpr
+    rw [range_mulVecLin, Submodule.span_le]
     rintro _ ⟨j, rfl⟩
-    change A *ᵥ U.col j.val = 0
+    change A *ᵥ (hA.eigenvectorUnitary : Matrix ι ι ℂ).col j.val = 0
     rw [hA.eigenvectorUnitary_col_eq, hA.mulVec_eigenvectorBasis, j.property, zero_smul]
-  have hrange : LinearMap.range S.mulVecLin = LinearMap.ker A.mulVecLin := by
-    apply Submodule.eq_of_le_of_finrank_eq hle
-    rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_fintype_fun_eq_card,
-      hA.finrank_ker_eq_card_zero_eigenvalues]
-  have hC : (Uᴴ * V * U).submatrix ((↑) : K → ι) ((↑) : K → ι) = Sᴴ * V * S := by
-    apply Matrix.ext
-    intro i j
-    rfl
-  change ((Uᴴ * V * U).submatrix ((↑) : K → ι) ((↑) : K → ι)).PosDef ↔ _
-  rw [hC]
+  have hrange : LinearMap.range S.mulVecLin = LinearMap.ker A.mulVecLin :=
+    Submodule.eq_of_le_of_finrank_eq hle (by
+      rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_fintype_fun_eq_card,
+        hA.finrank_ker_eq_card_zero_eigenvalues])
+  change (Sᴴ * V * S).PosDef ↔ _
   have hq (y : K → ℂ) :
       star y ⬝ᵥ (Sᴴ * V * S) *ᵥ y = star (S *ᵥ y) ⬝ᵥ V *ᵥ (S *ᵥ y) := by
     simp only [star_mulVec, dotProduct_mulVec, vecMul_vecMul]
   constructor
   · intro h x hx hk
-    have hmem : x ∈ LinearMap.range S.mulVecLin := by rwa [hrange]
-    obtain ⟨y, rfl⟩ := hmem
-    have hy : y ≠ 0 := by exact fun he => hx (by rw [he, map_zero])
-    simpa only [mulVecLin_apply, hq, RCLike.re_eq_complex_re] using h.re_dotProduct_pos hy
+    obtain ⟨y, rfl⟩ : x ∈ LinearMap.range S.mulVecLin := by rwa [hrange]
+    simpa only [mulVecLin_apply, hq, RCLike.re_eq_complex_re] using
+      h.re_dotProduct_pos fun he => hx (by rw [he, map_zero])
   · intro h
     have hc := isHermitian_conjTranspose_mul_mul S hV
-    apply PosDef.of_dotProduct_mulVec_pos hc
-    intro y hy
-    have hsy : S *ᵥ y ≠ 0 := by exact fun he => hy (hinj (he.trans (mulVec_zero S).symm))
-    have hk : A *ᵥ (S *ᵥ y) = 0 := hle (LinearMap.mem_range_self S.mulVecLin y)
-    apply RCLike.pos_iff.mpr
-    exact ⟨by rw [hq]; exact h _ hsy hk, hc.im_star_dotProduct_mulVec_self y⟩
+    refine PosDef.of_dotProduct_mulVec_pos hc fun y hy => ?_
+    have hsy : S *ᵥ y ≠ 0 := fun he => hy (hinj (he.trans (mulVec_zero S).symm))
+    refine RCLike.pos_iff.mpr ⟨?_, hc.im_star_dotProduct_mulVec_self y⟩
+    rw [hq]
+    exact h _ hsy (hle (LinearMap.mem_range_self S.mulVecLin y))
 
 private theorem isHermitian_derivative_eval_of_eventually_posDef
     {τ : Type*} [Finite τ] (G : Matrix τ τ ℂ[X]) (R : ℝ)

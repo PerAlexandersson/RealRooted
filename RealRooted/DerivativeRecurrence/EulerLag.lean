@@ -33,48 +33,32 @@ theorem HalfStepWindow.succ_of_euler_lag {H : ℕ → ℝ[X]} {k : ℕ} {c : ℕ
       H (2 * (q + k) - 1) + C (c q) * X * H (2 * q + 1))
     (hc : ∀ q, 0 < c q) (hnn : ∀ n, HasNonnegCoeffs (H n)) {n : ℕ}
     (h : HalfStepWindow H (k - 1) n) : HalfStepWindow H (k - 1) (n + 1) := by
-  have hpos (i : ℕ) (h1 : n ≤ i) (h2 : i ≤ n + 2 * (k - 1)) :
-      HasPosLeadingCoeff (H i) :=
-    (hnn i).pos_leadingCoeff (h i i h1 le_rfl h2).1.1
   have key : StrictInterl (H (n + 2 * (k - 1))) (H (n + 2 * (k - 1) + 1)) ∧
-      StrictInterl (H (n + 1)) (H (n + 1 + 2 * (k - 1))) := by
+      StrictInterl (H (n + 1)) (H (n + 2 * (k - 1) + 1)) := by
     obtain ⟨t, rfl | rfl⟩ := Nat.even_or_odd' n
-    · have hE : 2 * t + 2 * (k - 1) = 2 * (t + k - 1) := by lia
-      have hE' : 2 * t + 1 + 2 * (k - 1) = 2 * (t + k - 1) + 1 := by lia
-      have hend :=
-        (h (2 * t) (2 * (t + k - 1)) (by lia) (by lia) (by lia)).thetaPlusOne
-      have hself := h (2 * (t + k - 1)) (2 * (t + k - 1)) (by lia) le_rfl (by lia)
-      refine ⟨?_, ?_⟩
-      · rw [hE, hodd]
-        exact strictInterl_self_thetaPlusOne_of_nonneg hself.1.1 hself.1.2 (hnn _)
-      · rwa [hE', hodd, hodd]
+    · have hs := h (2 * (t + k - 1)) (2 * (t + k - 1)) (by lia) le_rfl (by lia)
+      rw [show 2 * t + 2 * (k - 1) = 2 * (t + k - 1) by lia, hodd, hodd]
+      exact ⟨strictInterl_self_thetaPlusOne_of_nonneg hs.1.1 hs.1.2 (hnn _),
+        (h _ _ (by lia) (by lia) (by lia)).thetaPlusOne⟩
     · have heq := heven t
-      rw [show 2 * (t + k) - 1 = 2 * t + 1 + 2 * (k - 1) by lia,
-        show 2 * (t + k) = 2 * t + 1 + 2 * (k - 1) + 1 by lia] at heq
-      have hvu := h (2 * t + 1) (2 * t + 1 + 2 * (k - 1)) (by lia) (by lia) le_rfl
-      have hvw := h (2 * t + 1) (2 * t + 1 + 1) (by lia) (by lia) (by lia)
-      have hwu := h (2 * t + 1 + 1) (2 * t + 1 + 2 * (k - 1))
-        (by lia) (by lia) le_rfl
-      have huu := h (2 * t + 1 + 2 * (k - 1)) (2 * t + 1 + 2 * (k - 1))
-        (by lia) le_rfl le_rfl
-      have huXv := strictInterl_mul_X_of_strictInterl_of_nonneg hvu (hnn _) (hnn _)
-      have hwXv := strictInterl_mul_X_of_strictInterl_of_nonneg hvw (hnn _) (hnn _)
-      have hupos := hpos (2 * t + 1 + 2 * (k - 1)) (by lia) le_rfl
-      have hvpos := (hpos (2 * t + 1) le_rfl (by lia)).X_mul
-      refine ⟨?_, ?_⟩
-      · rw [heq]
-        exact StrictInterl.add_mul_X_of_common_left (hc _) huu huXv hupos hvpos
-      · rw [show 2 * t + 1 + 1 + 2 * (k - 1) =
-            2 * t + 1 + 2 * (k - 1) + 1 by lia, heq]
-        exact StrictInterl.add_mul_X_of_common_left (hc _) hwu hwXv hupos hvpos
-  intro i j hi hij hj
-  refine strictInterl_chain_of_consecutive_of_endpoint H (n + 1)
-    (n + 1 + 2 * (k - 1)) ?_ key.2 i j hi hij hj
-  intro i h1 h2
-  by_cases hle : i + 1 ≤ n + 2 * (k - 1)
-  · exact h i (i + 1) (by lia) (by lia) hle
-  · obtain rfl : i = n + 2 * (k - 1) := by lia
-    exact key.1
+      rw [show 2 * (t + k) = 2 * t + 1 + 2 * (k - 1) + 1 by lia, Nat.add_sub_cancel] at heq
+      have hvv := h (2 * t + 1) (2 * t + 1) (by lia) le_rfl (by lia)
+      have huu := h (2 * t + 1 + 2 * (k - 1)) (2 * t + 1 + 2 * (k - 1)) (by lia) le_rfl le_rfl
+      have step {p : ℝ[X]} (hu : StrictInterl p (H (2 * t + 1 + 2 * (k - 1))))
+          (hv : StrictInterl p (X * H (2 * t + 1))) :
+          StrictInterl p (H (2 * t + 1 + 2 * (k - 1) + 1)) := by
+        rw [heq]
+        exact StrictInterl.add_mul_X_of_common_left (hc _) hu hv
+          ((hnn _).pos_leadingCoeff huu.1.1) ((hnn _).pos_leadingCoeff hvv.1.1).X_mul
+      exact ⟨step huu (strictInterl_mul_X_of_strictInterl_of_nonneg
+          (h _ _ (by lia) (by lia) (by lia)) (hnn _) (hnn _)),
+        step (h _ _ (by lia) (by lia) (by lia))
+          (strictInterl_mul_X_of_strictInterl_of_nonneg
+            (h _ _ (by lia) (by lia) (by lia)) (hnn _) (hnn _))⟩
+  refine strictInterl_chain_of_consecutive_of_endpoint H (n + 1) (n + 1 + 2 * (k - 1))
+    (fun i h1 h2 => (Nat.lt_or_eq_of_le (show i ≤ n + 2 * (k - 1) by lia)).elim
+      (h i (i + 1) (by lia) (by lia)) fun e => e ▸ key.1)
+    (add_right_comm n 1 (2 * (k - 1)) ▸ key.2)
 
 /-- A seeded positive recurrence whose delayed summand is an Euler image. -/
 structure EulerLagRows (A : ℕ → ℝ[X]) (k : ℕ) (c : ℕ → ℝ) : Prop where

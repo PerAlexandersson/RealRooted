@@ -367,41 +367,15 @@ protected lemma AffineFamily.allComboRealRooted_of_affine_family_succDegree
     (hno : ∀ r, g.IsRoot r → ¬ f.IsRoot r) :
     AllComboRealRooted g f := by
   by_cases hg_root0 : g.IsRoot 0
-  · have hf_root0_false : ¬ f.IsRoot 0 := hno 0 hg_root0
-    have hshift_nonneg : HasNonnegCoeffs (g + f) := hgnn.add hfnn
-    have hshift_ne : g + f ≠ 0 :=
-      add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hgnn hfnn hf0
-    have hshift_succ : (g + f).natDegree = f.natDegree + 1 := by
-      have hdeg_lt : f.natDegree < g.natDegree := by lia
-      calc
-        (g + f).natDegree = g.natDegree :=
-          Polynomial.natDegree_add_eq_left_of_natDegree_lt
-            hdeg_lt
-        _ = f.natDegree + 1 := hsucc
-    have hshift_aff :
-        ∀ {s t : ℝ}, 0 < s → 0 < t →
-          ((((C s * X + C t) * f) + (g + f)) ≠ 0 ∧
-            (((C s * X + C t) * f) + (g + f)).Splits) := by
-      intro s t hs ht
-      have hbase :
-          ((((C s * X + C (t + 1)) * f) + g) ≠ 0 ∧ (((C s * X + C (t + 1)) * f) + g).Splits) :=
-        haff hs (by grind)
-      grind
-    have hshift_no : ∀ r, (g + f).IsRoot r → ¬ f.IsRoot r :=
-      fun r hshift_root hfr => by simp_all
-    have hshift_root0_false : ¬ (g + f).IsRoot 0 := by simp_all
-    have hall_shift : AllComboRealRooted (g + f) f :=
-      allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero
-        hf0 hshift_ne hfnn hshift_nonneg hshift_aff hXf_rr
-          hshift_succ hshift_no hshift_root0_false
-    intro α β
-    have hEq :
-        C α * g + C β * f =
-          C α * (g + f) + C (β - α) * f := by
-      grind
-    simpa [hEq] using hall_shift α (β - α)
-  · exact
-      allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero
-        hf0 hg0 hfnn hgnn haff hXf_rr hsucc hno hg_root0
+  swap
+  · exact allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero
+      hf0 hg0 hfnn hgnn haff hXf_rr hsucc hno hg_root0
+  have hall := allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero (g := g + f)
+    hf0 (add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hgnn hfnn hf0) hfnn (hgnn.add hfnn)
+    (fun {s t} hs _ => by have := haff hs (show 0 < t + 1 by grind); grind) hXf_rr
+    ((natDegree_add_eq_left_of_natDegree_lt (by lia)).trans hsucc)
+    (fun r hr hfr => by simp_all) (by simp_all)
+  intro α β
+  simpa [show C α * g + C β * f = C α * (g + f) + C (β - α) * f by grind] using hall α (β - α)
 
 end RealRooted
