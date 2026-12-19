@@ -128,66 +128,41 @@ theorem isClosed_isPFPolynomial_and_criticalValueMargin
         ∀ x, (p t).derivative.IsRoot x → δ ≤ (p t).eval x ^ 2} := by
   let q : ℝ → ℝ[X] := fun t => monicDerivative (p t)
   have hD0 : D ≠ 0 := by lia
-  have hqmonic : ∀ t, (q t).Monic := by
-    exact fun t => monicDerivative_monic (by simpa [hdegree t] using hD0)
-  have hqdegree : ∀ t, (q t).natDegree = D - 1 := by
-    intro t
-    change (monicDerivative (p t)).natDegree = D - 1
-    rw [natDegree_monicDerivative (by simpa [hdegree t] using hD0),
-      hdegree t]
-  have hqcoeff : ∀ i : ℕ, Continuous fun t => (q t).coeff i := by
-    exact fun i => continuous_coeff_monicDerivative p hdegree hD0 hcoeff i
-  have heval : Continuous fun z : ℝ × ℝ => (p z.1).eval z.2 := by
-    apply Polynomial.continuous_eval_comp_of_continuous_coeff
-      (fun z : ℝ × ℝ => p z.1) (N := D)
-    · exact fun z => (hdegree z.1).le
-    · exact fun i => (hcoeff i).comp continuous_fst
-    · exact continuous_snd
+  have hne : ∀ t, (p t).natDegree ≠ 0 := fun t => by simpa [hdegree t] using hD0
+  have hqmonic : ∀ t, (q t).Monic := fun t => monicDerivative_monic (hne t)
+  have hqdegree : ∀ t, (q t).natDegree = D - 1 := fun t => by
+    rw [show q t = monicDerivative (p t) from rfl, natDegree_monicDerivative (hne t), hdegree t]
+  have heval : Continuous fun z : ℝ × ℝ => (p z.1).eval z.2 :=
+    Polynomial.continuous_eval_comp_of_continuous_coeff (fun z : ℝ × ℝ => p z.1) (N := D)
+      (fun z => (hdegree z.1).le) (fun i => (hcoeff i).comp continuous_fst) continuous_snd
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
   intro t ht
-  change ¬(IsPFPolynomial (p t) ∧
-    ∀ x, (p t).derivative.IsRoot x → δ ≤ (p t).eval x ^ 2) at ht
-  change {u | ¬(IsPFPolynomial (p u) ∧
-    ∀ x, (p u).derivative.IsRoot x → δ ≤ (p u).eval x ^ 2)} ∈ 𝓝 t
   by_cases htpf : IsPFPolynomial (p t)
-  · have hmargin : ¬∀ x,
-        (p t).derivative.IsRoot x → δ ≤ (p t).eval x ^ 2 := by
-      exact fun h => ht ⟨htpf, h⟩
-    push Not at hmargin
-    obtain ⟨x, hxroot, hxvalue⟩ := hmargin
-    have hxvalue' : (p t).eval x ^ 2 < δ := hxvalue
+  · obtain ⟨x, hxroot, hxvalue⟩ :
+        ∃ x, (p t).derivative.IsRoot x ∧ (p t).eval x ^ 2 < δ := by
+      by_contra h
+      push Not at h
+      exact ht ⟨htpf, h⟩
     have hevent : ∀ᶠ z in 𝓝 (t, x), (p z.1).eval z.2 ^ 2 < δ :=
-      (heval.pow 2).continuousAt.eventually_lt continuousAt_const hxvalue'
+      (heval.pow 2).continuousAt.eventually_lt continuousAt_const hxvalue
     rw [nhds_prod_eq] at hevent
-    obtain ⟨A, hA, η, hη, hsmall⟩ :=
-      Metric.eventually_prod_nhds_iff.mp hevent
+    obtain ⟨A, hA, η, hη, hsmall⟩ := Metric.eventually_prod_nhds_iff.mp hevent
     obtain ⟨ε, hε, hnear⟩ :=
-      Polynomial.exists_coeff_radius_root_near (hqmonic t)
-        (by rw [hqdegree t]; lia)
-        ((isRoot_monicDerivative_iff
-          (by simpa [hdegree t] using hD0) x).2 hxroot) hη
-    have hclose := Polynomial.eventually_forall_norm_coeff_sub_lt
-      q hqdegree hqcoeff t hε
+      Polynomial.exists_coeff_radius_root_near (hqmonic t) (by rw [hqdegree t]; lia)
+        ((isRoot_monicDerivative_iff (hne t) x).2 hxroot) hη
+    have hclose := Polynomial.eventually_forall_norm_coeff_sub_lt q hqdegree
+      (continuous_coeff_monicDerivative p hdegree hD0 hcoeff) t hε
     filter_upwards [hA, hclose] with u huA huclose
-    intro hu
-    rcases hu with ⟨hupf, humargin⟩
-    have huderiv0 : (p u).derivative ≠ 0 :=
-      Polynomial.derivative_ne_zero.mpr (by simpa [hdegree u] using hD0)
+    rintro ⟨hupf, humargin⟩
     have hqsplit : (q u).Splits :=
-      ((hupf.derivative.ne_zero_and_splits huderiv0).2).C_mul _
+      ((hupf.derivative.ne_zero_and_splits
+        (Polynomial.derivative_ne_zero.mpr (hne u))).2).C_mul _
     obtain ⟨y, hyroot, hxy⟩ := hnear (q u) (hqmonic u)
       ((hqdegree u).trans (hqdegree t).symm) huclose hqsplit
-    have hycritical : (p u).derivative.IsRoot y := by
-      exact (isRoot_monicDerivative_iff
-        (by simpa [hdegree u] using hD0) y).1 hyroot
-    have hyvalue : (p u).eval y ^ 2 < δ := by
-      apply hsmall huA
-      simpa [dist_eq_norm, norm_sub_rev] using hxy
-    exact (not_lt_of_ge (humargin y hycritical)) hyvalue
-  · have hopen : IsOpen {u | ¬IsPFPolynomial (p u)} :=
-      (isClosed_isPFPolynomial p hcoeff).isOpen_compl
-    apply Filter.mem_of_superset (hopen.mem_nhds htpf)
-    exact fun u hupf hu => hupf hu.1
+    exact (not_lt_of_ge (humargin y ((isRoot_monicDerivative_iff (hne u) y).1 hyroot)))
+      (hsmall huA (by simpa [dist_eq_norm, norm_sub_rev] using hxy))
+  · exact Filter.mem_of_superset
+      ((isClosed_isPFPolynomial p hcoeff).isOpen_compl.mem_nhds htpf) fun u hupf hu => hupf hu.1
 
 /-- A positive lower bound on all squared critical values excludes repeated
 roots. -/

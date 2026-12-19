@@ -48,16 +48,12 @@ lemma signVariations_le_roots (f : ℝ → ℝ) (hf : Continuous f) (x : ℕ →
   · have := sign_ne_zero.mpr (leadingCoeff_ne_zero.mpr hP0)
     exact ⟨∅, by simp_all, by simp⟩
   set E := P.eraseLead with hE_def
-  have hEd : E.natDegree < d := by
-    rcases eraseLead_natDegree_lt_or_eraseLead_eq_zero P with h | h <;> simp_all
-  have hEcoeff : ∀ k, E.coeff k ≠ 0 → k ≠ d ∧ E.coeff k = P.coeff k := by
-    intro k hk
-    rw [hE_def, eraseLead_coeff] at hk ⊢
-    by_cases hkd : k = d <;> simp_all
-  have hNpos : 0 < N := by
-    rw [← hN]
-    exact Finset.card_pos.mpr (support_nonempty.mpr hP0)
-  obtain ⟨s, hs1, hs2⟩ := ih (N - 1) (by lia) E E.natDegree
+  have hEd : E.natDegree < d :=
+    (eraseLead_natDegree_lt_or_eraseLead_eq_zero P).resolve_right hE
+  have hEcoeff : ∀ k, E.coeff k ≠ 0 → k ≠ d ∧ E.coeff k = P.coeff k := fun k hk => by
+    by_cases hkd : k = d <;> simp_all [eraseLead_coeff]
+  obtain ⟨s, hs1, hs2⟩ := ih (N - 1)
+    (by have := Finset.card_pos.mpr (support_nonempty.mpr hP0); lia) E E.natDegree
     (by rw [hE_def, card_support_eraseLead, hN]) (by
       intro k hk
       obtain ⟨-, hk'⟩ := hEcoeff k hk
@@ -68,35 +64,25 @@ lemma signVariations_le_roots (f : ℝ → ℝ) (hf : Continuous f) (x : ℕ →
   obtain ⟨-, hEe⟩ := hEcoeff e hle
   obtain ⟨hlo_e, -, hse⟩ := hP e (by rw [← hEe]; exact hle)
   have hxe : x e < x d := hx hEd
+  have hs3 : ∀ w ∈ s, f w = 0 ∧ x lo < w ∧ w < x hi := fun w hw =>
+    let ⟨h1, h2, h3⟩ := hs2 w hw
+    ⟨h1, h2, h3.trans (hxe.trans_le (hx.monotone hd_hi))⟩
   by_cases hcond : SignType.sign P.leadingCoeff = -SignType.sign E.leadingCoeff
-  · -- a genuine sign change: produce a new root between `x e` and `x d`
-    have hcond' : SignType.sign (f (x d)) = -SignType.sign (f (x e)) := by rwa [← hsd, ← hse, ← hEe]
-    have hfd : f (x d) ≠ 0 := by
-      intro h0; rw [h0, sign_zero] at hsd; exact hld (sign_eq_zero_iff.mp hsd)
-    have hz : ∃ z, x e < z ∧ z < x d ∧ f z = 0 := by
-      rcases opp_sign_cases hcond' hfd with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · obtain ⟨z, ⟨hz1, hz2⟩, hz3⟩ :=
-          intermediate_value_Ioo' hxe.le hf.continuousOn ⟨h1, h2⟩
-        exact ⟨z, hz1, hz2, hz3⟩
-      · obtain ⟨z, ⟨hz1, hz2⟩, hz3⟩ :=
-          intermediate_value_Ioo hxe.le hf.continuousOn ⟨h2, h1⟩
-        exact ⟨z, hz1, hz2, hz3⟩
-    obtain ⟨z, hz1, hz2, hz3⟩ := hz
-    have hzs : z ∉ s := fun h => by linarith [(hs2 z h).2.2]
-    refine ⟨insert z s, ?_, ?_⟩
-    · rw [hsv, ite_eq_left hcond, Finset.card_insert_of_notMem hzs]
-      lia
-    · intro w hw
-      rcases Finset.mem_insert.mp hw with rfl | hw
-      · exact ⟨hz3, lt_of_le_of_lt (hx.monotone hlo_e) hz1,
-          lt_of_lt_of_le hz2 (hx.monotone hd_hi)⟩
-      · obtain ⟨h1, h2, h3⟩ := hs2 w hw
-        exact ⟨h1, h2, h3.trans (hxe.trans_le (hx.monotone hd_hi))⟩
-  · refine ⟨s, ?_, ?_⟩
-    · rw [hsv, ite_eq_right hcond]; simpa using hs1
-    · intro w hw
-      obtain ⟨h1, h2, h3⟩ := hs2 w hw
-      exact ⟨h1, h2, h3.trans (hxe.trans_le (hx.monotone hd_hi))⟩
+  · -- a sign change gives a root between `x e` and `x d`
+    have hfd : f (x d) ≠ 0 := fun h0 =>
+      hld (sign_eq_zero_iff.mp (hsd.trans (by rw [h0, sign_zero])))
+    obtain ⟨z, hz, hz3⟩ : 0 ∈ f '' Set.Ioo (x e) (x d) := by
+      rcases opp_sign_cases (b := f (x e)) (by rwa [← hsd, ← hse, ← hEe]) hfd with
+        ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact intermediate_value_Ioo' hxe.le hf.continuousOn ⟨h1, h2⟩
+      · exact intermediate_value_Ioo hxe.le hf.continuousOn ⟨h2, h1⟩
+    have hzs : z ∉ s := fun h => by linarith [(hs2 z h).2.2, hz.1]
+    refine ⟨insert z s, by rw [hsv, ite_eq_left hcond, Finset.card_insert_of_notMem hzs]; lia,
+      fun w hw => ?_⟩
+    rcases Finset.mem_insert.mp hw with rfl | hw
+    · exact ⟨hz3, (hx.monotone hlo_e).trans_lt hz.1, hz.2.trans_le (hx.monotone hd_hi)⟩
+    · exact hs3 w hw
+  · exact ⟨s, by rw [hsv, ite_eq_right hcond]; simpa using hs1, hs3⟩
 
 /-- The polynomial `∑_k G(k/n) C(n,k) t^k`, so that `B_n G (y) = (1-y)^n p(y/(1-y))`. -/
 def coeffPoly (n : ℕ) (G : ℝ[X]) : ℝ[X] :=

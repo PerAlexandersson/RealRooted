@@ -202,60 +202,22 @@ theorem intervalBasisMap_maps_realRootedIn_iff
           kappa * (U - L) * g.rootMultiplicity U)) := by
   constructor
   · intro hmaps xi hxi
-    let p : ℝ[X] := X - C xi
-    have hp : IsRealRootedIn S p := by
-      refine ⟨(isRealRooted_X_sub_C xi).1, (isRealRooted_X_sub_C xi).2, ?_⟩
-      intro r hr
-      dsimp [p] at hr
-      rw [roots_X_sub_C, Multiset.mem_singleton] at hr
-      simpa [hr] using hxi
-    have himage := hmaps p hp
-    have hlinear : intervalBasisMap alpha beta rho kappa L U g p =
-        intervalDifferentialStep alpha beta rho kappa L U xi g := by
-      dsimp [p]
-      simpa only [mul_one, intervalBasisMap_one] using
-        intervalBasisMap_linear_mul alpha beta rho kappa L U xi g 1
-    have hpack := intervalDifferentialStep_closed (beta := beta) hrho
-      hkappa htop hgpos hg.2.1 (fun r hr => hg.2.2 r hr) (xi := xi)
-    have hroot :
-        ∀ r ∈ (intervalDifferentialStep alpha beta rho kappa L U xi g).roots,
-          r ∈ Icc L U := by
-      intro r hr
-      apply himage.2.2 r
-      simpa only [hlinear] using hr
-    exact hpack.2.2.2.2.1.mp hroot
+    have himage := hmaps _ (IsRealRootedIn.X_sub_C hxi)
+    have hlinear := intervalBasisMap_linear_mul alpha beta rho kappa L U xi g 1
+    simp only [mul_one, intervalBasisMap_one] at hlinear
+    rw [hlinear] at himage
+    exact (intervalDifferentialStep_closed (beta := beta) hrho hkappa htop hgpos hg.2.1 hg.2.2
+      (xi := xi)).2.2.2.2.1.mp himage.2.2
   · intro hS p hp
-    have hroots : ∀ xi ∈ p.roots,
-        xi ∈ Icc
-          (rho * (alpha * L + beta -
-            kappa * (U - L) * g.rootMultiplicity L))
-          (rho * (alpha * U + beta +
-            kappa * (U - L) * g.rootMultiplicity U)) := by
-      exact fun xi hxi => hS (hp.2.2 xi hxi)
-    have hprod := intervalBasisMap_prod_package hLU hrho hkappa htop hgpos hg
-      p.roots hroots
-    let q := (p.roots.map (X - C ·)).prod
+    have hprod := intervalBasisMap_prod_package hLU hrho hkappa htop hgpos hg p.roots
+      fun xi hxi => hS (hp.2.2 xi hxi)
     have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.1
-    have hfactor : p = C p.leadingCoeff * q := by
-      dsimp [q]
-      exact hp.2.1.eq_prod_roots
-    have himage : intervalBasisMap alpha beta rho kappa L U g p =
-        C p.leadingCoeff * intervalBasisMap alpha beta rho kappa L U g q := by
-      calc
-        intervalBasisMap alpha beta rho kappa L U g p =
-            intervalBasisMap alpha beta rho kappa L U g
-              (C p.leadingCoeff * q) :=
-          congrArg (intervalBasisMap alpha beta rho kappa L U g) hfactor
-        _ = _ := intervalBasisMap_C_mul alpha beta rho kappa L U
-          p.leadingCoeff g q
-    refine ⟨?_, ?_, ?_⟩
-    · rw [himage]
-      exact mul_ne_zero (C_ne_zero.mpr hlc) hprod.1.1
-    · rw [himage]
-      exact hprod.1.2.1.C_mul _
-    · intro r hr
-      rw [himage, roots_C_mul _ hlc] at hr
-      exact hprod.1.2.2 r hr
+    have himage := intervalBasisMap_C_mul alpha beta rho kappa L U p.leadingCoeff g
+      (p.roots.map (X - C ·)).prod
+    rw [← hp.2.1.eq_prod_roots] at himage
+    rw [himage]
+    exact ⟨mul_ne_zero (C_ne_zero.2 hlc) hprod.1.1, hprod.1.2.1.C_mul _,
+      fun r hr => hprod.1.2.2 r (by rwa [roots_C_mul _ hlc] at hr)⟩
 
 /-- For the normalized affine endpoint recurrence, confinement of every row
 to `[-1, 0]` is equivalent to the two sharp endpoint inequalities at every
