@@ -278,37 +278,22 @@ theorem snakeInterlacing_of_strictInterl_step
       ∀ {w : SnakeWord}, 1 ≤ w.length → w.IsConstant →
         (M w ≠ 0 ∧ (M w).Splits) ∧ Interlaces (M w.deleteFinal) (M w)) :
     NonNestingRookInterlacing M := by
-  have hmain :
-      ∀ n, ∀ w : SnakeWord, w.length = n → 1 ≤ w.length →
-        (M w ≠ 0 ∧ (M w).Splits) ∧ Interlaces (M w.deleteFinal) (M w) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-        intro w hlen hw
-        by_cases hconstw : w.IsConstant
-        · exact hconst hw hconstw
-        · rcases SnakeWord.exists_isLastChangeIndex_of_not_isConstant hconstw with ⟨k, hlast⟩
-          have hprefix_result :
-              (M (w.takePrefix (k + 1)) ≠ 0 ∧
-                  (M (w.takePrefix (k + 1))).Splits) ∧
-                Interlaces
-                  (M (w.takePrefix (k + 1)).deleteFinal)
-                  (M (w.takePrefix (k + 1))) := by
-            refine ih (w.takePrefix (k + 1)).length ?_ (w.takePrefix (k + 1)) rfl ?_
-            · rw [← hlen, hlast.takePrefix_succ_length]
-              exact hlast.succ_lt_length
-            · rw [hlast.takePrefix_succ_length]
-              lia
-          have hprefix_strictInterl :
-              StrictInterl (M (w.takePrefix k)) (M (w.takePrefix (k + 1))) := by
-            rw [← SnakeWord.deleteFinal_takePrefix_succ_of_lt hlast.index_lt_length]
-            exact hprefix_result.2.toStrictInterl
-          have hstrictInterl := hstep hconstw hlast hprefix_strictInterl
-          have hinter : Interlaces (M w.deleteFinal) (M w) :=
-            hstrictInterl.toInterlaces (hdeg hw)
-          exact ⟨hinter.1, hinter⟩
-  intro w hw
-  exact hmain w.length w rfl hw
+  intro w
+  induction hlen : w.length using Nat.strong_induction_on generalizing w with
+  | _ n ih =>
+    intro hw
+    rw [← hlen] at hw
+    by_cases hc : w.IsConstant
+    · exact hconst hw hc
+    obtain ⟨k, hlast⟩ := SnakeWord.exists_isLastChangeIndex_of_not_isConstant hc
+    have hlt : (w.takePrefix (k + 1)).length < n := by
+      rw [← hlen, hlast.takePrefix_succ_length]
+      exact hlast.succ_lt_length
+    have hpre := (ih _ hlt rfl
+      (by rw [hlast.takePrefix_succ_length]; lia)).2.toStrictInterl
+    rw [SnakeWord.deleteFinal_takePrefix_succ_of_lt hlast.index_lt_length] at hpre
+    have hinter := (hstep hc hlast hpre).toInterlaces (hdeg hw)
+    exact ⟨hinter.1, hinter⟩
 
 /-- Constant-word branch from a successor-length model identity.
 

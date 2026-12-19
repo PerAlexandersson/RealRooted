@@ -409,36 +409,18 @@ theorem secondOrder_upper_formula_certificate
       (a + 2 * z) / v =
         (a * d + Real.sqrt (delta * (a ^ 2 + 4 * b * f * j))) /
           (2 * b) := by
-  dsimp only
-  let L := a ^ 2 + 4 * b * f * j
-  have hL : 0 < L := by dsimp [L]; positivity
-  have hrad : 0 < delta * L := mul_pos hdelta hL
-  have hk : 0 < Real.sqrt (delta * L) := Real.sqrt_pos.2 hrad
-  have hdpos : 0 < d := by
-    have : 0 < d ^ 2 := by nlinarith [mul_pos hb hf]
-    nlinarith [sq_nonneg d]
-  have hden : 0 < d * L + a * Real.sqrt (delta * L) := by positivity
-  have hv : 0 < 2 * b * L / (d * L + a * Real.sqrt (delta * L)) := by positivity
-  have hz : 0 < 2 * b * f * j * Real.sqrt (delta * L) /
-      (d * L + a * Real.sqrt (delta * L)) := by positivity
-  have hksq : Real.sqrt (delta * L) ^ 2 = delta * L :=
-    Real.sq_sqrt hrad.le
-  have hzsq :
-      (2 * b * f * j * Real.sqrt (delta * L) /
-          (d * L + a * Real.sqrt (delta * L))) ^ 2 =
-        f * j *
-          (d * (2 * b * L / (d * L + a * Real.sqrt (delta * L))) - b -
-            f * (2 * b * L / (d * L + a * Real.sqrt (delta * L))) ^ 2) := by
-    field_simp
-    dsimp [L] at hksq ⊢
-    nlinarith [hksq]
-  have hH : 0 <
-      d * (2 * b * L / (d * L + a * Real.sqrt (delta * L))) - b -
-        f * (2 * b * L / (d * L + a * Real.sqrt (delta * L))) ^ 2 := by
-    nlinarith [sq_pos_of_pos hz, mul_pos hf hj]
-  refine ⟨hv, hz, hH, hzsq, ?_⟩
-  field_simp
-  ring
+  intro L k v z
+  have hL : 0 < L := by simp only [L]; positivity
+  have hk : 0 < k := Real.sqrt_pos.2 (mul_pos hdelta hL)
+  have hksq : k ^ 2 = delta * L := Real.sq_sqrt (mul_pos hdelta hL).le
+  have hd0 : 0 < d := by nlinarith [mul_pos hb hf, sq_nonneg d]
+  have hden : 0 < d * L + a * k := by positivity
+  have hv : 0 < v := by simp only [v]; positivity
+  have hz : 0 < z := by simp only [z]; positivity
+  have hzsq : z ^ 2 = f * j * (d * v - b - f * v ^ 2) := by
+    simp only [v, z]; field_simp; simp only [L] at hksq ⊢; nlinarith [hksq]
+  refine ⟨hv, hz, by nlinarith [mul_pos hf hj, sq_pos_of_pos hz], hzsq, ?_⟩
+  simp only [v, z, k, L]; field_simp; ring
 
 /-! ## Direct gap bounds and preservation -/
 

@@ -82,7 +82,7 @@ private lemma polynomialA108767_zero : polynomialA108767 0 = 1 := by
   · rw [Nat.choose_eq_zero_of_lt (by lia : 0 + 1 < k + 1 + 1)]
     simp
 
-private lemma polynomialA108767_recurrence (n : ℕ) :
+private theorem polynomialA108767_recurrence (n : ℕ) :
     C (denominator n) * polynomialA108767 (n + 1) =
       C (denominator n) * polynomialA108767 n +
         C (40 + 62 * (n : ℝ) + 22 * (n : ℝ) ^ 2) * (X * polynomialA108767 n) +
@@ -90,42 +90,20 @@ private lemma polynomialA108767_recurrence (n : ℕ) :
         C (14 + 8 * (n : ℝ)) * (X * (polynomialA108767 n).derivative) -
         C (13 + 7 * (n : ℝ)) * (X * (X * (polynomialA108767 n).derivative)) -
         C (1 + (n : ℝ)) * (X * (X * (X * (polynomialA108767 n).derivative))) := by
-  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-  have hn' : (n : ℝ) + 1 + 1 ≠ 0 := by positivity
+  have hA (j : ℕ) : ((n + 1 + 1).choose (j + 1) : ℝ) =
+      (n + 1).choose j + (n + 1).choose (j + 1) := by
+    exact_mod_cast Nat.choose_succ_succ' (n + 1) j
+  have hB (j : ℕ) : ((2 * (n + 1) + 2).choose (j + 2) : ℝ) = (2 * n + 2).choose j +
+      2 * (2 * n + 2).choose (j + 1) + (2 * n + 2).choose (j + 2) := by
+    rw [show 2 * (n + 1) + 2 = 2 * n + 2 + 2 by lia]
+    exact choose_add_two _ _
   ext k
-  rcases k with _ | _ | k
-  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul_zero, coeff_polynomialA108767,
-      Nat.zero_add, Nat.choose_one_right, Nat.choose_zero_right]
-    push_cast
-    field_simp
-    ring
-  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_X_mul_zero,
-      coeff_derivative, coeff_polynomialA108767, Nat.zero_add, Nat.choose_one_right,
-      Nat.choose_zero_right, choose_succ_eq _ 1, denominator]
-    push_cast
-    field_simp
-    ring
-  · have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-    have hk2 : (k : ℝ) + 1 + 1 ≠ 0 := by positivity
-    have hk3 : (k : ℝ) + 1 + 1 + 1 ≠ 0 := by positivity
-    have h1 : ((n + 1 + 1).choose (k + 1 + 1 + 1) : ℝ) =
-        (n + 1).choose (k + 1 + 1) + (n + 1).choose (k + 1 + 1 + 1) := by
-      rw [Nat.choose_succ_succ' (n + 1)]
-      push_cast
-      ring
-    have h2 : ((2 * (n + 1) + 2).choose (k + 1 + 1) : ℝ) =
-        (2 * n + 2).choose k + 2 * (2 * n + 2).choose (k + 1) +
-          (2 * n + 2).choose (k + 1 + 1) := by
-      rw [show 2 * (n + 1) + 2 = 2 * n + 2 + 2 by lia]
-      exact choose_add_two _ _
-    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
+  rcases k with _ | _ | k <;>
+    simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_X_mul_zero,
       Polynomial.coeff_X_mul_derivative, coeff_derivative, coeff_polynomialA108767, denominator,
-      h1, h2, choose_succ_eq (n + 1) (k + 1 + 1), choose_succ_eq (n + 1) (k + 1),
-      choose_succ_eq (2 * n + 2) (k + 1),
-      choose_succ_eq (2 * n + 2) k]
-    push_cast
-    field_simp
-    ring
+      hA, hB, Nat.zero_add, Nat.choose_zero_right, Nat.choose_one_right, choose_succ_eq (n + 1),
+      choose_succ_eq (2 * n + 2)] <;>
+    push_cast <;> field_simp <;> ring
 
 private lemma polynomialA108767_step (n : ℕ) :
     polynomialA108767 (n + 1) = nextRowA108767 n (polynomialA108767 n) := by

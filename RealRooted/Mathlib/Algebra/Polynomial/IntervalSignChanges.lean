@@ -74,35 +74,18 @@ theorem splits_nodup_ordered_roots_of_strict_sign_changes {p : ℝ[X]} {n : ℕ}
   classical
   obtain ⟨r, hrmono, hr⟩ :=
     exists_ordered_roots_of_strict_sign_changes x hx hsign
-  let s : Finset ℝ := univ.image r
-  have hs_card : s.card = n := by
-    simpa only [s, card_univ, Fintype.card_fin] using
-      (Finset.card_image_of_injective (s := (univ : Finset (Fin n))) hrmono.injective)
-  have hs_sub : s ⊆ p.roots.toFinset := by
-    intro z hz
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
-    exact Multiset.mem_toFinset.mpr ((mem_roots hp).mpr (hr i).2.2)
-  have hcount : p.roots.card = n := by
-    have h₁ : n ≤ p.roots.toFinset.card := by simpa only [hs_card] using Finset.card_le_card hs_sub
-    have h₂ : p.roots.toFinset.card ≤ p.roots.card :=
-      Multiset.toFinset_card_le _
-    have h₃ : p.roots.card ≤ p.natDegree := card_roots' p
-    lia
-  have hsetCard : p.roots.toFinset.card = p.roots.card := by
-    have h₁ : n ≤ p.roots.toFinset.card := by simpa only [hs_card] using Finset.card_le_card hs_sub
-    exact Nat.le_antisymm (Multiset.toFinset_card_le _) (by lia)
-  have hs_eq : s = p.roots.toFinset := by
-    apply Finset.eq_of_subset_of_card_le hs_sub
-    lia
-  have hroot_degree : p.roots.card ≤ p.natDegree := card_roots' p
-  have hcover : ∀ z ∈ p.roots, ∃ i, z = r i := by
-    intro z hz
-    have hzs : z ∈ s := by rw [hs_eq]; exact Multiset.mem_toFinset.mpr hz
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hzs
+  have hnd : (univ.val.map r).Nodup := univ.nodup.map hrmono.injective
+  have hle : univ.val.map r ≤ p.roots := (Multiset.le_iff_subset hnd).mpr fun z hz => by
+    obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp hz
+    exact (mem_roots hp).mpr (hr i).2.2
+  have hcard : (univ.val.map r).card = n := by simp
+  have hdeg := card_roots' p
+  have heq : univ.val.map r = p.roots := Multiset.eq_of_le_of_card_le hle (by lia)
+  have hcover : ∀ z ∈ p.roots, ∃ i, z = r i := fun z hz => by
+    obtain ⟨i, -, rfl⟩ := Multiset.mem_map.mp (heq ▸ hz)
     exact ⟨i, rfl⟩
-  refine ⟨⟨by lia, (splits_iff_card_roots).mpr (by lia),
-    Multiset.toFinset_card_eq_card_iff_nodup.mp hsetCard, ?_⟩, r, hrmono, hr, hcover⟩
-  intro z hz
+  refine ⟨⟨by lia, splits_iff_card_roots.mpr (by lia), heq ▸ hnd, fun z hz => ?_⟩,
+    r, hrmono, hr, hcover⟩
   obtain ⟨i, rfl⟩ := hcover z hz
   exact ⟨(hx.monotone (Fin.zero_le i.castSucc)).trans_lt (hr i).1,
     (hr i).2.1.trans_le (hx.monotone (Fin.le_last i.succ))⟩

@@ -831,43 +831,28 @@ theorem signVariations_le_add_two_of_sign_eq_on_nonzero_of_interior_nodal
     (hnodal : ∀ i : Fin n, x i.succ.castSucc = 0 →
       x i.castSucc.castSucc * x i.succ.succ < 0) :
     Fin.signVariations y ≤ Fin.signVariations x + 2 := by
-  let middle : List SignType :=
-    List.ofFn (fun i : Fin n =>
-      SignType.sign (y i.succ.castSucc))
-  let core := Fin.nodalPerturbationCoreSigns x y
-  have hchain :
-      Relation.ReflTransGen List.NodalInsertion
-        ((List.ofFn (SignType.sign ∘ x)).filter (· ≠ 0)) core :=
-    Fin.nodalInsertions_coreSigns hsign hnodal
-  have hcore : core.signVariations = Fin.signVariations x := by
+  have hchain := Fin.nodalInsertions_coreSigns hsign hnodal
+  have hcore : (Fin.nodalPerturbationCoreSigns x y).signVariations =
+      Fin.signVariations x := by
     rw [List.signVariations_eq_of_nodalInsertions hchain]
     exact Fin.filtered_signList_signVariations x
-  have hsplit :
-      List.ofFn (SignType.sign ∘ y) =
-        SignType.sign (y 0) ::
-          (middle ++ [SignType.sign (y (Fin.last (n + 1)))]) := by
-    simpa only [middle, Function.comp_apply] using
-      List.ofFn_two_endpoints (SignType.sign ∘ y)
-  rw [Fin.signVariations_eq_signList, hsplit]
-  by_cases hzero : x 0 = 0
-  · by_cases hlast : x (Fin.last (n + 1)) = 0
-    · have h := List.signVariations_endpoints_le_add_two_of_nodalInsertions hchain
-        (SignType.sign (y 0)) (SignType.sign (y (Fin.last (n + 1))))
-      rw [Fin.filtered_signList_signVariations] at h
-      simpa [core, middle, Fin.nodalPerturbationCoreSigns, hzero, hlast] using h
-    · have h : (SignType.sign (y 0) :: core).signVariations ≤
-          Fin.signVariations x + 2 :=
-        (List.signVariations_cons_le_succ (SignType.sign (y 0)) core).trans
-          (by rw [hcore]; lia)
-      simpa [core, middle, Fin.nodalPerturbationCoreSigns, hzero, hlast] using h
-  · by_cases hlast : x (Fin.last (n + 1)) = 0
-    · have h : (core ++ [SignType.sign (y (Fin.last (n + 1)))]).signVariations ≤
-          Fin.signVariations x + 2 :=
-        (List.signVariations_append_singleton_signType_le_succ core
-          (SignType.sign (y (Fin.last (n + 1))))).trans (by rw [hcore]; lia)
-      simpa [core, middle, Fin.nodalPerturbationCoreSigns, hzero, hlast] using h
-    · have h : core.signVariations ≤ Fin.signVariations x + 2 := by rw [hcore]; lia
-      simpa [core, middle, Fin.nodalPerturbationCoreSigns, hzero, hlast] using h
+  have hc : (Fin.nodalPerturbationCoreSigns x y).signVariations + 1 ≤
+      Fin.signVariations x + 2 := by lia
+  rw [Fin.signVariations_eq_signList, List.ofFn_two_endpoints]
+  by_cases hzero : x 0 = 0 <;> by_cases hlast : x (Fin.last (n + 1)) = 0
+  · have h := List.signVariations_endpoints_le_add_two_of_nodalInsertions hchain
+      (SignType.sign (y 0)) (SignType.sign (y (Fin.last (n + 1))))
+    rw [Fin.filtered_signList_signVariations] at h
+    simpa [Fin.nodalPerturbationCoreSigns, hzero, hlast] using h
+  · simpa [Fin.nodalPerturbationCoreSigns, hzero, hlast] using
+      (List.signVariations_cons_le_succ (SignType.sign (y 0)) _).trans
+        hc
+  · simpa [Fin.nodalPerturbationCoreSigns, hzero, hlast] using
+      (List.signVariations_append_singleton_signType_le_succ _
+        (SignType.sign (y (Fin.last (n + 1))))).trans
+        hc
+  · simpa [Fin.nodalPerturbationCoreSigns, hzero, hlast] using
+      hcore.le.trans (Nat.le_add_right _ 2)
 
 /-- If the first entry is zero, a finite vector has at most two fewer sign
 variations than its length. -/

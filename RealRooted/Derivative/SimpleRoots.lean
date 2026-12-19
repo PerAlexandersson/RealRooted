@@ -78,44 +78,21 @@ theorem roots_derivative_lt_of_roots_le_of_rootMultiplicity_eq_one
     (hbound : ∀ r ∈ f.roots, r ≤ B)
     (hBsimple : f.IsRoot B → f.rootMultiplicity B = 1) :
     ∀ r ∈ f.derivative.roots, r < B := by
-  have hf0 : f ≠ 0 := by
-    intro hf0
-    apply hdeg
-    simp [hf0]
-  have hfder0 : f.derivative ≠ 0 :=
-    Polynomial.derivative_ne_zero.mpr hdeg
+  have hf0 : f ≠ 0 := fun h => hdeg (by simp [h])
+  have hfder0 : f.derivative ≠ 0 := Polynomial.derivative_ne_zero.mpr hdeg
+  intro r hr
   by_cases hdeg1 : f.natDegree = 1
-  · have hfder_splits : f.derivative.Splits := by
-      rcases derivative_eq_zero_or_ne_zero_and_splits hf with hzero | hsplit
-      · exact (hfder0 hzero).elim
-      · exact hsplit.2
-    have hcard : f.derivative.roots.card = 0 := by
-      calc
-        f.derivative.roots.card = f.derivative.natDegree :=
-          Polynomial.splits_iff_card_roots.mp hfder_splits
-        _ = f.natDegree - 1 := f.natDegree_derivative
-        _ = 0 := by simp [hdeg1]
-    intro r hr
-    have hroots : f.derivative.roots = 0 := Multiset.card_eq_zero.mp hcard
-    simp [hroots] at hr
+  · have hcard := splits_iff_card_roots.mp
+      ((derivative_eq_zero_or_ne_zero_and_splits hf).resolve_left hfder0).2
+    rw [f.natDegree_derivative, hdeg1, Multiset.card_eq_zero] at hcard
+    simp [hcard] at hr
   have hdeg2 : 2 ≤ f.natDegree := by lia
   by_cases hBroot : f.IsRoot B
-  · intro r hr
-    have hrle : r ≤ B := roots_derivative_le_of_roots_le hf hdeg2 hbound r hr
-    apply lt_of_le_of_ne hrle
-    intro hrB
-    subst r
-    have hBder_root : f.derivative.IsRoot B :=
-      (mem_roots hfder0).mp hr
-    have hBder_ne : f.derivative.eval B ≠ 0 :=
-      eval_derivative_ne_zero_of_rootMultiplicity_eq_one hBroot (hBsimple hBroot)
-    exact hBder_ne (by simpa [Polynomial.IsRoot.def] using hBder_root)
-  · have hstrict : ∀ r ∈ f.roots, r < B := by
-      intro r hr
-      apply lt_of_le_of_ne (hbound r hr)
-      intro hrB
-      subst r
-      exact hBroot ((mem_roots hf0).mp hr)
-    exact roots_derivative_lt_of_roots_lt hf hdeg2 hstrict
+  · refine lt_of_le_of_ne (roots_derivative_le_of_roots_le hf hdeg2 hbound r hr) fun hrB => ?_
+    subst hrB
+    exact eval_derivative_ne_zero_of_rootMultiplicity_eq_one hBroot (hBsimple hBroot)
+      ((mem_roots hfder0).mp hr)
+  · exact roots_derivative_lt_of_roots_lt hf hdeg2 (fun s hs =>
+      lt_of_le_of_ne (hbound s hs) fun hsB => hBroot (hsB ▸ (mem_roots hf0).mp hs)) r hr
 
 end RealRooted

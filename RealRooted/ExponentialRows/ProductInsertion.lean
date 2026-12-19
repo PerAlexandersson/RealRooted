@@ -228,50 +228,32 @@ private noncomputable def productVector (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ)
     (fun k => c * newtonDerivativeCoeff (productNodes ρ) (d + 2) (d + 1 - k)) (d + 1) n
 
 /-- The next auxiliary coordinates are polynomial brackets whenever the preceding vector is. -/
-private lemma productVector_aux_eq_bracket (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ)
+private theorem productVector_aux_eq_bracket (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ)
     (f : PowerSeries ℝ[X])
     (hprev : ∀ i : Fin (d + 2), productVector c ρ d n i =
       polynomialBracket (prefixProduct ρ (d + 1 - i)) f n) :
     ∀ i : Fin (d + 1), productVector c ρ d (n + 1) i.castSucc =
       polynomialBracket (prefixProduct ρ (d + 1 - i)) f (n + 1) := by
-  have haux : ∀ j, j < d + 1 → productVector c ρ d (n + 1)
-      (⟨d - j, by lia⟩ : Fin (d + 1)).castSucc =
-      polynomialBracket (prefixProduct ρ (j + 1)) f (n + 1) := by
-    intro j
-    induction j with
-    | zero =>
-      intro hj
-      change partialProductVector _ _ (d + 1) (n + 1) (Fin.last d).castSucc = _
-      rw [partialProductVector_last_aux]
-      have hscalar := hprev (Fin.last (d + 1))
-      simp only [Fin.val_last, Nat.sub_self, prefixProduct, range_zero, prod_empty,
-        polynomialBracket_one] at hscalar
-      change C (n + 1 : ℝ) * productVector c ρ d n (Fin.last (d + 1)) = _
-      rw [hscalar, prefixProduct_succ, polynomialBracket_linear_mul]
-      simp [prefixProduct, productNodes]
-    | succ j ih =>
-      intro hj
-      have hi : d - (j + 1) + 1 < d + 1 := by lia
-      have hidx : d - (j + 1) + 1 = d - j := by lia
-      have hnode : d + 1 - (d - j) = j + 1 := by lia
-      have hlocal := partialProductVector_aux_succ
-        (fun k => productNodes ρ (d + 1 - k))
-        (fun k => c * newtonDerivativeCoeff (productNodes ρ) (d + 2) (d + 1 - k)) hi n
-      simp only [hidx] at hlocal
-      change productVector c ρ d (n + 1) (⟨d - (j + 1), by lia⟩ : Fin (d + 1)).castSucc = _
-      change productVector c ρ d (n + 1) (⟨d - (j + 1), by lia⟩ : Fin (d + 1)).castSucc =
-        C (productNodes ρ (d + 1 - (d - j))) * productVector c ρ d (n + 1)
-          (⟨d - j, by lia⟩ : Fin (d + 1)).castSucc +
-        C (n + 1 : ℝ) * productVector c ρ d n
-          (⟨d - j, by lia⟩ : Fin (d + 1)).castSucc at hlocal
-      rw [hlocal, ih (by lia), hprev]
-      simp only [Fin.val_castSucc, hnode]
-      rw [prefixProduct_succ ρ (j + 1), polynomialBracket_linear_mul]
   intro i
-  have hj : d - (i : ℕ) < d + 1 := by lia
-  have hidx : d - (d - (i : ℕ)) = (i : ℕ) := by have := i.isLt; lia
-  have hdegree : d - (i : ℕ) + 1 = d + 1 - (i : ℕ) := by have := i.isLt; lia
-  simpa only [hidx, Fin.eta, hdegree] using haux (d - i) hj
+  induction i using Fin.reverseInduction with
+  | last =>
+    refine (partialProductVector_last_aux _ _ d n).trans ?_
+    have hscalar := hprev (Fin.last (d + 1))
+    simp only [Fin.val_last, Nat.sub_self, prefixProduct, range_zero, prod_empty,
+      polynomialBracket_one] at hscalar
+    change C (n + 1 : ℝ) * productVector c ρ d n (Fin.last (d + 1)) = _
+    rw [hscalar, Fin.val_last, Nat.add_sub_cancel_left, prefixProduct_succ,
+      polynomialBracket_linear_mul]
+    simp [prefixProduct, productNodes]
+  | cast i ih =>
+    have hlocal : productVector c ρ d (n + 1) i.castSucc.castSucc =
+        C (productNodes ρ (d + 1 - ((i : ℕ) + 1))) * productVector c ρ d (n + 1) i.succ.castSucc +
+          C (n + 1 : ℝ) * productVector c ρ d n i.succ.castSucc :=
+      partialProductVector_aux_succ _ _ (by lia) n
+    rw [hlocal, ih, hprev]
+    simp only [Fin.val_castSucc, Fin.val_succ]
+    rw [show d + 1 - (i : ℕ) = (d + 1 - ((i : ℕ) + 1)) + 1 by lia, prefixProduct_succ,
+      polynomialBracket_linear_mul]
 
 /-- Every recurrence coordinate is the coefficient row of its partial product times the EGF. -/
 private lemma productVector_eq_bracket (c : ℝ) (ρ : ℕ → ℝ) (d n : ℕ) :

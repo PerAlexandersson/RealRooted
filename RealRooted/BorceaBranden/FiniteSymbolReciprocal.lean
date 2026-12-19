@@ -82,43 +82,20 @@ private theorem signedMultiaffineReciprocalRight_target_mul
     (hP : ∀ i : sigma, P.degreeOf (Sum.inr i) ≤ 1) :
     signedMultiaffineReciprocalRight (rename Sum.inl A * P) =
       rename Sum.inl A * signedMultiaffineReciprocalRight P := by
-  let s : Sum tau sigma → Set ℂ :=
-    Sum.elim (fun _ => Set.univ) (fun _ => {z | z ≠ 0})
-  apply MvPolynomial.funext_set s
-  · intro x
-    cases x with
-    | inl j => exact Set.infinite_univ
-    | inr i =>
-        exact Set.infinite_of_injective_forall_mem
-          UpperHalfPlane.coe_injective fun z => fun hzero => by
-            have hz := z.coe_im_pos
-            rw [hzero] at hz
-            simp at hz
+  apply MvPolynomial.funext_set (Sum.elim (fun _ => Set.univ) (fun _ => {z : ℂ | z ≠ 0}))
+  · rintro (j | i)
+    · exact Set.infinite_univ
+    · exact (Set.finite_singleton (0 : ℂ)).infinite_compl
   · intro z hz
-    have hz0 : ∀ i : sigma, z (Sum.inr i) ≠ 0 := by
-      intro i
-      simpa [s] using hz (Sum.inr i) (Set.mem_univ _)
-    have hprod : ∀ i : sigma,
-        (rename Sum.inl A * P).degreeOf (Sum.inr i) ≤ 1 := by
-      intro i
-      calc
-        (rename Sum.inl A * P).degreeOf (Sum.inr i) ≤
-            (rename Sum.inl A).degreeOf (Sum.inr i) +
-              P.degreeOf (Sum.inr i) :=
-          degreeOf_mul_le _ _ _
-        _ ≤ 0 + 1 := add_le_add (degreeOf_rename_inl_le_zero A i) (hP i)
-        _ = 1 := by simp
+    have hz0 : ∀ i : sigma, z (Sum.inr i) ≠ 0 := fun i => by
+      simpa using hz (Sum.inr i) (Set.mem_univ _)
+    have hprod : ∀ i : sigma, (rename Sum.inl A * P).degreeOf (Sum.inr i) ≤ 1 := fun i =>
+      (degreeOf_mul_le _ _ _).trans
+        ((add_le_add (degreeOf_rename_inl_le_zero A i) (hP i)).trans_eq (zero_add 1))
     rw [eval_signedMultiaffineReciprocalRight hprod z hz0]
     simp only [eval_mul, eval_rename]
     rw [eval_signedMultiaffineReciprocalRight hP z hz0]
-    have hcomp :
-        (Sum.elim
-          (fun i => z (Sum.inl i))
-          (fun i => -(z (Sum.inr i))⁻¹) ∘ Sum.inl) =
-          z ∘ Sum.inl := by
-      funext i
-      rfl
-    rw [hcomp]
+    simp only [Function.comp_def, Sum.elim_inl]
     ring
 
 private theorem normalized_reciprocal_rightComplementMonomial_one
