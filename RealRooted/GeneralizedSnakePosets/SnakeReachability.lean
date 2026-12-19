@@ -80,63 +80,25 @@ private lemma snakeReachableFuel_invariant {w : SnakeWord} {S : ℕ → Prop}
 theorem snakeReachableFuel_rowCode_colCode_eq_false_of_le
     {w : SnakeWord} {fuel r c : ℕ} (hcr : c ≤ r) :
     snakeReachableFuel w fuel (snakeRowCode r) (snakeColCode c) = false := by
-  induction fuel generalizing r hcr with
+  induction fuel generalizing r with
   | zero =>
-      exact Bool.eq_false_of_not_eq_true fun hreach => by
-        simp only [snakeReachableFuel, beq_iff_eq] at hreach
-        exact snakeRowCode_ne_colCode r c hreach
+    exact Bool.eq_false_of_not_eq_true fun h =>
+      snakeRowCode_ne_colCode r c (by simpa only [snakeReachableFuel, beq_iff_eq] using h)
   | succ fuel ih =>
-      apply Bool.eq_false_of_not_eq_true
-      intro hreach
-      change ((snakeRowCode r == snakeColCode c) ||
-        (List.range (snakeCodeBound w)).any fun x =>
-          snakeCoverEdge w (snakeRowCode r) x &&
-            snakeReachableFuel w fuel x (snakeColCode c)) = true at hreach
-      rw [Bool.or_eq_true] at hreach
-      rcases hreach with heq | hstep
-      · rw [beq_iff_eq] at heq
-        exact snakeRowCode_ne_colCode r c heq
-      · simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true] at hstep
-        rcases hstep with ⟨x, _hx, hcover, htail⟩
-        rw [snakeCoverEdge, Bool.or_eq_true] at hcover
-        rcases hcover with hchain | hcross
-        · rw [Bool.and_eq_true] at hchain
-          rcases hchain with ⟨hnext, _hbound⟩
-          rw [beq_iff_eq] at hnext
-          have hx : x = snakeRowCode (r + 1) := by
-            rw [← hnext]
-            simp [snakeRowCode]
-            lia
-          rw [hx] at htail
-          have hfalse := ih (r := r + 1) (hcr := by lia)
-          rw [hfalse] at htail
-          cases htail
-        · rw [snakeCrossCoverEdge] at hcross
-          simp only [List.any_eq_true, List.mem_range] at hcross
-          rcases hcross with ⟨idx, _hidx, hbool⟩
-          by_cases hletter : w.getD idx SnakeLetter.L = SnakeLetter.L
-          · simp only [hletter, Bool.and_eq_true, beq_iff_eq] at hbool
-            rcases hbool with ⟨hrow, hx⟩
-            have hgap_eq : w.length - (idx + 1) = r := by
-              have hrgap : r = w.length - (idx + 1) := by simpa [snakeRowCode] using hrow
-              exact hrgap.symm
-            have hx' : x = snakeColCode (r + 1) := by simpa [hgap_eq] using hx
-            rw [hx'] at htail
-            have hdrop : snakeColCode c < snakeColCode (r + 1) := by
-              simp [snakeColCode]
-              lia
-            have hfalse := snakeReachableFuel_eq_false_of_target_lt
-              (w := w) (fuel := fuel) (a := snakeColCode (r + 1))
-              (b := snakeColCode c) hdrop
-            rw [hfalse] at htail
-            cases htail
-          · have hletterR : w.getD idx SnakeLetter.L = SnakeLetter.R := by
-              cases hletter' : w.getD idx SnakeLetter.L with
-              | L => exact (hletter hletter').elim
-              | R => rfl
-            simp only [hletterR, Bool.and_eq_true, beq_iff_eq] at hbool
-            rcases hbool with ⟨hcol, _hx⟩
-            exact snakeRowCode_ne_colCode r (w.length - (idx + 1)) hcol
+    refine Bool.eq_false_of_not_eq_true fun hreach => ?_
+    simp only [snakeReachableFuel, snakeCoverEdge, snakeCrossCoverEdge, Bool.or_eq_true,
+      beq_iff_eq, List.any_eq_true, List.mem_range, Bool.and_eq_true] at hreach
+    rcases hreach with heq | ⟨x, _, ⟨hnext, _⟩ | ⟨idx, _, hbool⟩, htail⟩
+    · exact snakeRowCode_ne_colCode r c heq
+    · have := ih (r := r + 1) (by lia)
+      rw [snakeRowCode_add, Nat.mul_one, hnext] at this
+      simp [this] at htail
+    · split at hbool <;> simp only [Bool.and_eq_true, beq_iff_eq] at hbool
+      · obtain ⟨hrow, rfl⟩ := hbool
+        have := snakeReachableFuel_le htail
+        simp only [snakeRowCode, snakeColCode] at hrow this
+        lia
+      · exact snakeRowCode_ne_colCode r _ hbool.1
 
 /-- Prepend one cover edge to an already reachable path. -/
 theorem snakeReachableFuel_succ_of_coverEdge_of_reachable {w : SnakeWord}

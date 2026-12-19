@@ -181,41 +181,22 @@ theorem compatible_weighted_erase_X_mul_deleteClosedNeighborSupport_of_adjacent
     Compatible (weightedIndepPolyOn G (S.erase v) wt)
       (X * weightedIndepPolyOn G
         (deleteClosedNeighborSupport G S v) wt) := by
-  let A := weightedIndepPolyOn G ((S.erase v).erase u) wt
-  let B := X * weightedIndepPolyOn G
-    (deleteClosedNeighborSupport G S u) wt
-  let C := X * weightedIndepPolyOn G
-    (deleteClosedNeighborSupport G S v) wt
-  have hrec :
-      weightedIndepPolyOn G (S.erase v) wt =
-        A + Polynomial.C (wt u) * B := by
-    simpa [A, B, deleteClosedNeighborSupport_erase_eq_of_adj G huv, mul_assoc] using
-      weightedIndepPolyOn_erase (G := G) (wt := wt) (S := S.erase v) (v := u) huS
-  have hA : A ≠ 0 ∧ A.Splits :=
+  rw [weightedIndepPolyOn_erase G wt (S := S.erase v) (v := u) huS,
+    deleteClosedNeighborSupport_erase_eq_of_adj G huv, mul_assoc]
+  exact Compatible.add_C_mul_left_of_pairwise_three
+    (r := wt u) (hwt u (Finset.mem_of_mem_erase huS))
     ⟨weightedIndepPolyOn_ne_zero G ((S.erase v).erase u) wt, hBaseSplit⟩
-  have hB : B ≠ 0 ∧ B.Splits := isRealRooted_X_mul
-    (weightedIndepPolyOn_ne_zero G (deleteClosedNeighborSupport G S u) wt) hDelUSplit
-  have hC : C ≠ 0 ∧ C.Splits := isRealRooted_X_mul
-    (weightedIndepPolyOn_ne_zero G (deleteClosedNeighborSupport G S v) wt) hDelVSplit
-  have hApos : HasPosLeadingCoeff A :=
-    weightedIndepPolyOn_hasPosLeadingCoeff G fun w hw =>
-      hwt w (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hw))
-  have hBpos : HasPosLeadingCoeff B :=
+    (isRealRooted_X_mul (weightedIndepPolyOn_ne_zero G _ wt) hDelUSplit)
+    (isRealRooted_X_mul (weightedIndepPolyOn_ne_zero G _ wt) hDelVSplit)
+    (weightedIndepPolyOn_hasPosLeadingCoeff G fun w hw =>
+      hwt w (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hw)))
     (weightedIndepPolyOn_hasPosLeadingCoeff G fun w hw =>
       hwt w (deleteClosedNeighborSupport_subset G S u hw)).X_mul
-  have hCpos : HasPosLeadingCoeff C :=
     (weightedIndepPolyOn_hasPosLeadingCoeff G fun w hw =>
       hwt w (deleteClosedNeighborSupport_subset G S v hw)).X_mul
-  have hBC : Compatible B C :=
-    compatible_weighted_deleteClosedNeighborSupport_pair_of_commonClosedNeighbor
-      hG wt huv hPair
-  simpa only [hrec] using
-    Compatible.add_C_mul_left_of_pairwise_three
-      (r := wt u) (hwt u (Finset.mem_of_mem_erase huS))
-      hA hB hC hApos hBpos hCpos
-      (by simpa [A, B] using hBaseDelU)
-      (by simpa [A, C] using hBaseDelV)
-      hBC
+    hBaseDelU hBaseDelV
+    (compatible_weighted_deleteClosedNeighborSupport_pair_of_commonClosedNeighbor
+      hG wt huv hPair)
 
 /-- Weighted support-level vertex-deletion compatibility induction step. -/
 theorem weightedSupportVertexDeletionCompatible_of_smaller

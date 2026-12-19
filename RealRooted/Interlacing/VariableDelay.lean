@@ -156,53 +156,27 @@ theorem strictInterl_of_scaled_variableDelay_recurrence
     {n i : ℕ} (hpi : p n ≤ i) (hin : i ≤ n) :
     StrictInterl (F i) (F n) := by
   let A : ℕ → ℝ := fun m ↦ ∏ k ∈ range m, a (k + 1)
-  have hApos : ∀ m, 0 < A m := by
-    intro m
-    exact Finset.prod_pos fun k _ ↦ ha (k + 1)
+  have hApos (m : ℕ) : 0 < A m := Finset.prod_pos fun k _ ↦ ha (k + 1)
   have hAsucc (m : ℕ) : A (m + 1) = A m * a (m + 1) := by simp [A, Finset.prod_range_succ]
   let Q : ℕ → ℝ[X] := fun m ↦ C (A m)⁻¹ * F m
   let w : ℕ → ℝ := fun m ↦ b m * A (p m) / A m
-  have hw : ∀ m, 0 ≤ w m := by
-    intro m
-    exact div_nonneg (mul_nonneg (hb m) (hApos (p m)).le) (hApos m).le
-  have hQ0 : Q 0 = 1 := by simp [Q, A, hF0]
   have hQrec : ∀ m,
       Q (m + 1) = Q m + C (w (m + 1)) * X * Q (p (m + 1)) := by
     intro m
     dsimp [Q, w]
     rw [hrec m, hAsucc m]
-    have hAm : A m ≠ 0 := (hApos m).ne'
-    have ha_m : a (m + 1) ≠ 0 := (ha (m + 1)).ne'
-    have hAp : A (p (m + 1)) ≠ 0 := (hApos (p (m + 1))).ne'
-    have hscalar₁ : (A m * a (m + 1))⁻¹ * a (m + 1) = (A m)⁻¹ := by field_simp
-    have hscalar₂ :
-        (A m * a (m + 1))⁻¹ * b (m + 1) =
-          (b (m + 1) * A (p (m + 1)) / (A m * a (m + 1))) *
-            (A (p (m + 1)))⁻¹ := by
-      field_simp
-    rw [mul_add]
-    congr 1
-    · calc
-        C (A m * a (m + 1))⁻¹ * (C (a (m + 1)) * F m) =
-            C ((A m * a (m + 1))⁻¹ * a (m + 1)) * F m := by
-              rw [← mul_assoc, ← C_mul]
-        _ = C (A m)⁻¹ * F m := by rw [hscalar₁]
-    · calc
-        C (A m * a (m + 1))⁻¹ * (C (b (m + 1)) * X * F (p (m + 1))) =
-            (C (A m * a (m + 1))⁻¹ * C (b (m + 1))) * X *
-              F (p (m + 1)) := by ring
-        _ = C ((A m * a (m + 1))⁻¹ * b (m + 1)) * X * F (p (m + 1)) := by
-          rw [← C_mul]
-        _ = C ((b (m + 1) * A (p (m + 1)) / (A m * a (m + 1))) *
-              (A (p (m + 1)))⁻¹) * X * F (p (m + 1)) := by
-          rw [hscalar₂]
-        _ = C (b (m + 1) * A (p (m + 1)) / (A m * a (m + 1))) * X *
-              (C (A (p (m + 1)))⁻¹ * F (p (m + 1))) := by
-          rw [C_mul]
-          ring
-  have hinterl : StrictInterl (Q i) (Q n) :=
-    strictInterl_of_variableDelay_recurrence Q p w hpmono hplt hw hQ0 hQrec hpi hin
-  have hscaled := (hinterl.C_mul_left (hApos i).ne').C_mul_right (hApos n).ne'
+    have hAm := (hApos m).ne'
+    have ha_m := (ha (m + 1)).ne'
+    have hAp := (hApos (p (m + 1))).ne'
+    have h1 : C (A m * a (m + 1))⁻¹ * C (a (m + 1)) = C (A m)⁻¹ := by
+      rw [← C_mul]; congr 1; field_simp
+    have h2 : C (A m * a (m + 1))⁻¹ * C (b (m + 1)) =
+        C (b (m + 1) * A (p (m + 1)) / (A m * a (m + 1))) * C (A (p (m + 1)))⁻¹ := by
+      rw [← C_mul, ← C_mul]; congr 1; field_simp
+    linear_combination (F m) * h1 + (X * F (p (m + 1))) * h2
+  have hscaled := ((strictInterl_of_variableDelay_recurrence Q p w hpmono hplt
+    (fun m ↦ div_nonneg (mul_nonneg (hb m) (hApos _).le) (hApos m).le) (by simp [Q, A, hF0])
+    hQrec hpi hin).C_mul_left (hApos i).ne').C_mul_right (hApos n).ne'
   simpa [Q, ← mul_assoc, ← C_mul, (hApos i).ne', (hApos n).ne'] using hscaled
 
 /-- **Weighted fixed-delay window.**  A recurrence with predecessor `n - L`

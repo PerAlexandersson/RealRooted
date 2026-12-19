@@ -249,54 +249,34 @@ private theorem deletionComponents_next (a j : ℕ)
   have hPinfo := deletionFirst_degree_pos a j
   have hCinfo := deletionSecond_degree_pos a j
   have hXpos : HasPosLeadingCoeff Xp := (deletionFirst_degree_pos a (j + 1)).2
-  have hYstep := eulerInsertionStep_degree_pos (c := (0 : ℝ))
-    (d := a + j + 2) (p := deletionFirst a j)
-    (by rw [hPinfo.1]; lia) hPinfo.2
-  have hZstep := eulerInsertionStep_degree_pos (c := (0 : ℝ))
-    (d := a + j + 2) (p := deletionSecond a j)
-    (by rw [hCinfo.1]; lia) hCinfo.2
-  have hYpos : HasPosLeadingCoeff Yp := hYstep.2
-  have hZpos : HasPosLeadingCoeff Zp := hZstep.2
-  have hXrr : Xp ≠ 0 ∧ Xp.Splits := by
-    refine ⟨hXpos.ne_zero, ?_⟩
-    exact splits_eulerInsertionStep hQpf.hasNonnegCoeffs hQinfo.2.1
-      (hQpf.ne_zero_and_splits hQinfo.2.1.ne_zero).2
-      (by rw [hQinfo.1]; lia)
-  have hYrr : Yp ≠ 0 ∧ Yp.Splits := by
-    refine ⟨hYpos.ne_zero, ?_⟩
-    exact splits_eulerInsertionStep hPpf.hasNonnegCoeffs hPinfo.2
-      (hPpf.ne_zero_and_splits hPinfo.2.ne_zero).2
-      (by rw [hPinfo.1]; lia)
-  have hZrr : Zp ≠ 0 ∧ Zp.Splits := by
-    refine ⟨hZpos.ne_zero, ?_⟩
-    exact splits_eulerInsertionStep hCpf.hasNonnegCoeffs hCinfo.2
-      (hCpf.ne_zero_and_splits hCinfo.2.ne_zero).2
-      (by rw [hCinfo.1]; lia)
-  have hYZ : Compatible Yp Zp := by
-    exact hprev.map_eulerInsertionStep
-      (deletionFirst_nonneg a j) (deletionSecond_nonneg a j)
-      (by rw [hPinfo.1]; lia) (by rw [hCinfo.1]; lia)
-  have hQ_C : StrictInterl (deletionPolynomial a (j + 1))
-      (deletionSecond a j) := by
-    exact strictInterl_eulerInsertionStep hQinfo.2.2 hQinfo.2.1
-      (hQpf.ne_zero_and_splits hQinfo.2.1.ne_zero).2
-      (by rw [hQinfo.1]; lia)
-  have hXZ : Compatible Xp Zp := by
-    exact compatible_eulerInsertionStep_one_zero_succ hQ_C
-      (deletionSecond_nonneg a j) hQinfo.2.2 hCinfo.2 hQinfo.2.1
-      (by rw [hQinfo.1, hCinfo.1])
-      (by rw [hCinfo.1]; lia)
-  have hXY : Compatible Xp Yp := by
-    simpa [Xp, Yp] using deletionFirst_succ_compatible_first_zeroStep a j hQpf hPpf
-  have htriple : Compatible Xp (Yp + Zp) :=
-    deletionCompatible_first_sum_of_three hXrr hYrr hZrr
-      hXpos hYpos hZpos hXY hXZ hYZ
+  have hYpos : HasPosLeadingCoeff Yp := (eulerInsertionStep_degree_pos (c := (0 : ℝ))
+    (d := a + j + 2) (p := deletionFirst a j) (by rw [hPinfo.1]; lia) hPinfo.2).2
+  have hZpos : HasPosLeadingCoeff Zp := (eulerInsertionStep_degree_pos (c := (0 : ℝ))
+    (d := a + j + 2) (p := deletionSecond a j) (by rw [hCinfo.1]; lia) hCinfo.2).2
+  have hQ_C : StrictInterl (deletionPolynomial a (j + 1)) (deletionSecond a j) :=
+    strictInterl_eulerInsertionStep hQinfo.2.2 hQinfo.2.1
+      (hQpf.ne_zero_and_splits hQinfo.2.1.ne_zero).2 (by rw [hQinfo.1]; lia)
   have hsecond : deletionSecond a (j + 1) = Yp + Zp := by
     change eulerInsertionStep 0 (a + j + 2) (deletionPolynomial a (j + 2)) =
       eulerInsertionStep 0 (a + j + 2) (deletionFirst a j) +
         eulerInsertionStep 0 (a + j + 2) (deletionSecond a j)
     rw [← eulerInsertionStep_add, deletionFirst_add_second]
-  rwa [hsecond]
+  rw [hsecond]
+  exact deletionCompatible_first_sum_of_three
+    ⟨hXpos.ne_zero, splits_eulerInsertionStep hQpf.hasNonnegCoeffs hQinfo.2.1
+      (hQpf.ne_zero_and_splits hQinfo.2.1.ne_zero).2 (by rw [hQinfo.1]; lia)⟩
+    ⟨hYpos.ne_zero, splits_eulerInsertionStep hPpf.hasNonnegCoeffs hPinfo.2
+      (hPpf.ne_zero_and_splits hPinfo.2.ne_zero).2 (by rw [hPinfo.1]; lia)⟩
+    ⟨hZpos.ne_zero, splits_eulerInsertionStep hCpf.hasNonnegCoeffs hCinfo.2
+      (hCpf.ne_zero_and_splits hCinfo.2.ne_zero).2 (by rw [hCinfo.1]; lia)⟩
+    hXpos hYpos hZpos
+    (by simpa [Xp, Yp] using deletionFirst_succ_compatible_first_zeroStep a j hQpf hPpf)
+    (compatible_eulerInsertionStep_one_zero_succ hQ_C
+      (deletionSecond_nonneg a j) hQinfo.2.2 hCinfo.2 hQinfo.2.1
+      (by rw [hQinfo.1, hCinfo.1]) (by rw [hCinfo.1]; lia))
+    (hprev.map_eulerInsertionStep
+      (deletionFirst_nonneg a j) (deletionSecond_nonneg a j)
+      (by rw [hPinfo.1]; lia) (by rw [hCinfo.1]; lia))
 
 /-- Every adjacent pair of summands in the deletion-family recurrence is
 compatible. This is the induction behind paper `thm:largerFamily`. -/

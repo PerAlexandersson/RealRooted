@@ -82,66 +82,28 @@ private lemma mergeInter_separated_head (eps r : ℝ) (ss rs : List ℝ)
       (r - eps * (2 * rs.length + 1 : ℝ)) :: tail := by
   cases ss <;> cases rs <;> simp_all [separateEven, separateOdd, separateBy, mergeInter]
 
-private lemma separated_listInterlaces
+private theorem separated_listInterlaces
     {ss rs : List ℝ} {eps : ℝ} (heps : 0 < eps)
     (hlen : ss.length + 1 = rs.length) (hint : ListInterlaces ss rs) :
     ListInterlaces (separateEven eps ss) (separateOdd eps rs) ∧
       (mergeInter (separateEven eps ss) (separateOdd eps rs)).Pairwise (· < ·) := by
   induction ss generalizing rs with
   | nil =>
-      cases rs with
-      | nil => simp at hlen
-      | cons r rs =>
-        have hrs : rs = [] := by simpa using hlen
-        subst rs
-        simp [separateEven, separateOdd, separateBy, mergeInter, ListInterlaces]
+    rcases rs with _ | ⟨r, _ | ⟨_, _⟩⟩ <;>
+      simp_all [separateEven, separateOdd, separateBy, mergeInter, ListInterlaces]
   | cons s ss ih =>
-      cases rs with
-      | nil => simp at hlen
-      | cons r₁ rs =>
-        cases rs with
-        | nil => simp [ListInterlaces] at hint
-        | cons r₂ rs =>
-          have hlen' : ss.length + 1 = (r₂ :: rs).length := by simpa using hlen
-          rcases hint with ⟨hr₁s, hsr₂, htail⟩
-          obtain ⟨ihInter, ihPair⟩ := ih hlen' htail
-          have hlenTail : ss.length = rs.length := by simpa using hlen'
-          have hr₁s' :
-              r₁ - eps * (2 * (r₂ :: rs).length + 1 : ℝ) <
-                s - eps * (2 * (ss.length + 1) : ℝ) := by
-            rw [hlenTail]
-            simp only [List.length_cons]
-            push_cast
-            nlinarith
-          have hsr₂' :
-              s - eps * (2 * (ss.length + 1) : ℝ) <
-                r₂ - eps * (2 * rs.length + 1 : ℝ) := by
-            rw [hlenTail]
-            nlinarith
-          have htailAll : ∀ x ∈ mergeInter (separateEven eps ss)
-              (separateOdd eps (r₂ :: rs)),
-              s - eps * (2 * (ss.length + 1) : ℝ) < x := by
-            intro x hx
-            obtain ⟨tail, hmerge⟩ :=
-              mergeInter_separated_head eps r₂ ss rs hlenTail
-            rw [hmerge] at hx ihPair
-            simp only [List.mem_cons] at hx
-            rcases hx with rfl | hx
-            · exact hsr₂'
-            · exact lt_trans hsr₂' ((List.pairwise_cons.mp ihPair).1 x hx)
-          have hr₁All : ∀ x ∈
-              (s - eps * (2 * (ss.length + 1) : ℝ)) ::
-                mergeInter (separateEven eps ss) (separateOdd eps (r₂ :: rs)),
-              r₁ - eps * (2 * (r₂ :: rs).length + 1 : ℝ) < x := by
-            intro x hx
-            rcases List.mem_cons.mp hx with rfl | hx
-            · exact hr₁s'
-            · exact lt_trans hr₁s' (htailAll x hx)
-          refine ⟨?_, ?_⟩
-          · exact ⟨hr₁s'.le, hsr₂'.le, ihInter⟩
-          · simp only [separateEven_cons, separateOdd_cons, mergeInter]
-            exact List.pairwise_cons.mpr
-              ⟨hr₁All, List.pairwise_cons.mpr ⟨htailAll, ihPair⟩⟩
+    rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs⟩⟩
+    · simp at hlen
+    · simp [ListInterlaces] at hint
+    · rcases hint with ⟨hr₁s, hsr₂, htail⟩
+      have hlenTail : ss.length = rs.length := by simpa using hlen
+      obtain ⟨ihInter, ihPair⟩ := ih (by simpa using hlen) htail
+      obtain ⟨tail, hmerge⟩ := mergeInter_separated_head eps r₂ ss rs hlenTail
+      simp only [separateEven_cons, separateOdd_cons, mergeInter] at hmerge ihPair ⊢
+      rw [hmerge, ← List.isChain_iff_pairwise] at ihPair
+      rw [hmerge, ← List.isChain_iff_pairwise]
+      refine ⟨⟨?_, ?_, ihInter⟩, .cons_cons ?_ (.cons_cons ?_ ihPair)⟩ <;>
+        simp only [List.length_cons, hlenTail] <;> push_cast <;> nlinarith
 
 private lemma separated_listAlternates
     {ss rs : List ℝ} {eps : ℝ} (heps : 0 < eps)

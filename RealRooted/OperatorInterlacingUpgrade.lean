@@ -174,50 +174,29 @@ private theorem strictInterl_monomial_mul_factor_step
   obtain ⟨u, q, hu, hfactor, hq, hqdeg⟩ :=
     hp.exists_X_sub_C_factor_of_pos_natDegree hdeg_pos
   have hq0 : q ≠ 0 := by
-    intro hzero
-    rw [hzero, mul_zero] at hfactor
-    exact hp0 hfactor
+    rintro rfl
+    exact hp0 (by simpa using hfactor)
   have hpdeg_succ : p.natDegree = q.natDegree + 1 := by
     rw [hfactor, natDegree_mul (X_sub_C_ne_zero u) hq0, natDegree_X_sub_C]
     lia
   have htotal : m + 2 + q.natDegree ≤ D := by
-    rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hp0, natDegree_pow,
-      natDegree_X, hpdeg_succ] at hbound
-    simp only [mul_one] at hbound
+    rw [natDegree_X_pow_mul _ hp0, hpdeg_succ] at hbound
     lia
-  have hbound_q (j : ℕ) (hj : j + q.natDegree ≤ D) :
-      (X ^ j * q).natDegree ≤ D := by
-    rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hq0, natDegree_pow, natDegree_X]
-    simpa only [mul_one] using hj
-  have hqn : q.natDegree < n := by rw [← hpdeg]; exact hqdeg
-  have hFG := ih q.natDegree hqn hq hq0 rfl (hbound_q (m + 1) (by lia))
-  have hGH := ih q.natDegree hqn hq hq0 rfl (hbound_q (m + 2) (by lia))
-  let F : ℝ[X] := T (X ^ m * q)
-  let G : ℝ[X] := T (X ^ (m + 1) * q)
-  let H : ℝ[X] := T (X ^ (m + 2) * q)
-  have hFnn : HasNonnegCoeffs F :=
-    hTnn ((isPFPolynomial_X_pow m).mul hq).hasNonnegCoeffs
-  have hGnn : HasNonnegCoeffs G :=
-    hTnn ((isPFPolynomial_X_pow (m + 1)).mul hq).hasNonnegCoeffs
-  have hHnn : HasNonnegCoeffs H :=
-    hTnn ((isPFPolynomial_X_pow (m + 2)).mul hq).hasNonnegCoeffs
-  have hfamily : ∀ b : ℝ, 0 ≤ b →
-      (H + C (2 * b) * G + C (b ^ 2) * F).Splits := by
-    simpa only [F, G, H] using quadratic_monomial_family_splits hTrr hq hq0 htotal
-  have hstep := strictInterl_quadratic_affine_step hFnn hGnn hHnn
-    (by simpa [F, G] using hFG)
-    (by simpa only [G, H, show (m + 1) + 1 = m + 2 by lia] using hGH)
-    hfamily (neg_nonneg.mpr hu)
-  have hmap_factor (j : ℕ) :
-      T (X ^ j * p) = T (X ^ (j + 1) * q) + C (-u) * T (X ^ j * q) := by
-    have hpoly : X ^ j * p = X ^ (j + 1) * q + (-u) • (X ^ j * q) := by
-      rw [hfactor, show X ^ (j + 1) = X ^ j * X by rw [pow_succ]]
-      simp only [Polynomial.smul_eq_C_mul, map_neg]
-      ring
-    rw [hpoly, T.map_add, T.map_smul, Polynomial.smul_eq_C_mul]
-  rw [hmap_factor m, hmap_factor (m + 1)]
-  simpa only [quadraticInterlacingTangent, quadraticInterlacingRight,
-    F, G, H, show (m + 1) + 1 = m + 2 by lia] using hstep
+  have hFG := ih q.natDegree (by lia) hq hq0 rfl (j := m)
+    (by rw [natDegree_X_pow_mul _ hq0]; lia)
+  have hGH := ih q.natDegree (by lia) hq hq0 rfl (j := m + 1)
+    (by rw [natDegree_X_pow_mul _ hq0]; lia)
+  have hnn (j : ℕ) : HasNonnegCoeffs (T (X ^ j * q)) :=
+    hTnn ((isPFPolynomial_X_pow j).mul hq).hasNonnegCoeffs
+  have hstep := strictInterl_quadratic_affine_step (hnn m) (hnn (m + 1)) (hnn (m + 2))
+    hFG hGH (quadratic_monomial_family_splits hTrr hq hq0 htotal) (neg_nonneg.mpr hu)
+  have hmap (j : ℕ) : T (X ^ j * p) = T (X ^ (j + 1) * q) + C (-u) * T (X ^ j * q) := by
+    rw [← Polynomial.smul_eq_C_mul, ← T.map_smul, ← T.map_add, hfactor]
+    congr 1
+    simp only [Polynomial.smul_eq_C_mul, map_neg]
+    ring
+  rw [hmap m, hmap (m + 1)]
+  exact hstep
 
 /-- The monomial chain extends through every PF factor.  Quadratic tangent
 closure advances the two adjacent affine combinations; all remaining work is

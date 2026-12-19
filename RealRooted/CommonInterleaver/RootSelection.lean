@@ -134,7 +134,6 @@ theorem exists_largestRoot_le_of_common_left_pair
   have hsum_strictInterl : StrictInterl h (f + g) := by
     simpa using StrictInterl.sum_left_of_common_left_signed [f, g] h
       (by simp [hfh, hgh]) (by simp [hf_pos, hg_pos]) (by simp)
-  have hd_pos : 0 < d := by lia
   obtain ⟨rf, hrf⟩ :=
     LiuOppositeSigns.exists_isLargestRoot hfh.2.1.1 hfh.2.1.2 (by lia)
   obtain ⟨rg, hrg⟩ :=
@@ -143,38 +142,19 @@ theorem exists_largestRoot_le_of_common_left_pair
     LiuOppositeSigns.exists_isLargestRoot hsum_pos.ne_zero hsum_strictInterl.2.1.2 (by
       rw [natDegree_add_eq_of_same_natDegree_of_posLeadingCoeff hfg_deg hf_pos hg_pos,
         hf_deg]
-      exact hd_pos)
+      lia)
   refine ⟨r, hr, ?_⟩
-  by_cases hrf_le : rf ≤ r
-  · exact Or.inl ⟨rf, hrf, hrf_le⟩
-  by_cases hrg_le : rg ≤ r
-  · exact Or.inr ⟨rg, hrg, hrg_le⟩
-  exfalso
-  have hr_lt_rf : r < rf := lt_of_not_ge hrf_le
-  have hr_lt_rg : r < rg := lt_of_not_ge hrg_le
-  let x := (r + min rf rg) / 2
-  have hr_lt_x : r < x := by
-    dsimp [x]
-    have : r < min rf rg := lt_min hr_lt_rf hr_lt_rg
-    linarith
-  have hx_lt_rf : x < rf := by
-    dsimp [x]
-    have := min_le_left rf rg
-    linarith
-  have hx_lt_rg : x < rg := by
-    dsimp [x]
-    have := min_le_right rf rg
-    linarith
-  have hh_lt : ∀ s ∈ h.roots, s < x := by
-    intro s hs
-    have hs_le_r : s ≤ r := hsum_strictInterl.roots_le_of_right hr.roots_le s hs
-    exact hs_le_r.trans_lt hr_lt_x
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨x, hr_lt_x, hx⟩ := exists_between (lt_min (hcon.1 rf hrf) (hcon.2 rg hrg))
+  have hh_lt : ∀ s ∈ h.roots, s < x := fun s hs =>
+    (hsum_strictInterl.roots_le_of_right hr.roots_le s hs).trans_lt hr_lt_x
   have hf_neg : f.eval x < 0 :=
     hfh.eval_neg_of_left_top_gap (by lia) hf_pos hh_lt
-      ⟨rf, hrf.isRoot, hx_lt_rf⟩
+      ⟨rf, hrf.isRoot, hx.trans_le (min_le_left _ _)⟩
   have hg_neg : g.eval x < 0 :=
     hgh.eval_neg_of_left_top_gap (by lia) hg_pos hh_lt
-      ⟨rg, hrg.isRoot, hx_lt_rg⟩
+      ⟨rg, hrg.isRoot, hx.trans_le (min_le_right _ _)⟩
   have hsum_eval_pos : 0 < (f + g).eval x :=
     eval_pos_of_all_roots_lt hsum_pos.ne_zero hsum_strictInterl.2.1.2 hsum_pos fun s hs =>
       (hr.roots_le s hs).trans_lt hr_lt_x
