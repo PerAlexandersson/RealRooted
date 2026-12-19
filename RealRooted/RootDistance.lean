@@ -175,51 +175,35 @@ theorem exists_rootwiseLE_bracket {S : Set ℝ} {f g : ℝ[X]}
   have hlen : xs.length = ys.length := by
     simp only [xs, ys, Multiset.length_sort, ← hf.splits.natDegree_eq_card_roots,
       ← hg.splits.natDegree_eq_card_roots, hdeg]
-  have hsmin := pairwise_zipWith (Multiset.pairwise_sort f.roots (· ≤ ·))
-    (Multiset.pairwise_sort g.roots (· ≤ ·)) (op := min) (fun h₁ h₂ => min_le_min h₁ h₂)
-  have hsmax := pairwise_zipWith (Multiset.pairwise_sort f.roots (· ≤ ·))
-    (Multiset.pairwise_sort g.roots (· ≤ ·)) (op := max) (fun h₁ h₂ => max_le_max h₁ h₂)
-  have hmem {op : ℝ → ℝ → ℝ} (hop : ∀ a b, op a b = a ∨ op a b = b) :
-      ∀ r ∈ (xs.zipWith op ys), r ∈ S := by
-    intro r hr
-    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hr
-    have hix := List.lt_length_left_of_zipWith hi
-    have hiy := List.lt_length_right_of_zipWith hi
-    rw [List.getElem_zipWith]
-    rcases hop xs[i] ys[i] with h | h
-    · rw [h]
-      exact hf.mem_of_mem_roots (by simpa only [xs, Multiset.mem_sort] using List.getElem_mem hix)
-    · rw [h]
-      exact hg.mem_of_mem_roots (by
-        simpa only [ys, Multiset.mem_sort] using
-          List.getElem_mem (List.lt_length_right_of_zipWith hi))
-  let lo := rootPolynomial (↑(xs.zipWith min ys) : Multiset ℝ)
-  let hi := rootPolynomial (↑(xs.zipWith max ys) : Multiset ℝ)
-  have hlo : IsRealRootedIn S lo := IsRealRootedIn.multiset_prod_X_sub_C (by
-    simpa only [Multiset.mem_coe] using hmem (fun a b => by
-      rcases le_total a b with h | h
-      · exact Or.inl (min_eq_left h)
-      · exact Or.inr (min_eq_right h)))
-  have hhi : IsRealRootedIn S hi := IsRealRootedIn.multiset_prod_X_sub_C (by
-    simpa only [Multiset.mem_coe] using hmem (fun a b => by
-      rcases le_total a b with h | h
-      · exact Or.inr (max_eq_right h)
-      · exact Or.inl (max_eq_left h)))
-  have hlroots : lo.roots.sort (· ≤ ·) = xs.zipWith min ys := by
-    rw [roots_rootPolynomial, sort_coe_of_pairwise hsmin]
-  have hhroots : hi.roots.sort (· ≤ ·) = xs.zipWith max ys := by
-    rw [roots_rootPolynomial, sort_coe_of_pairwise hsmax]
+  have key (op : ℝ → ℝ → ℝ) (hop : ∀ a b, op a b = a ∨ op a b = b)
+      (hm : ∀ {a b c d}, a ≤ b → c ≤ d → op a c ≤ op b d) :
+      ∃ P : ℝ[X], IsRealRootedIn S P ∧ P.natDegree = f.natDegree ∧
+        P.roots.sort (· ≤ ·) = xs.zipWith op ys := by
+    refine ⟨rootPolynomial (↑(xs.zipWith op ys) : Multiset ℝ),
+      IsRealRootedIn.multiset_prod_X_sub_C fun r hr ↦ ?_, ?_, ?_⟩
+    · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp (Multiset.mem_coe.mp hr)
+      have hix := List.lt_length_left_of_zipWith hi
+      have hiy := List.lt_length_right_of_zipWith hi
+      rw [List.getElem_zipWith]
+      rcases hop xs[i] ys[i] with h | h <;> rw [h]
+      · exact hf.mem_of_mem_roots
+          (by simpa only [xs, Multiset.mem_sort] using List.getElem_mem hix)
+      · exact hg.mem_of_mem_roots
+          (by simpa only [ys, Multiset.mem_sort] using List.getElem_mem hiy)
+    · simp only [natDegree_rootPolynomial, Multiset.coe_card, List.length_zipWith,
+        hlen, min_self, ys, Multiset.length_sort, ← hg.splits.natDegree_eq_card_roots, hdeg]
+    · rw [roots_rootPolynomial, sort_coe_of_pairwise (pairwise_zipWith
+        (Multiset.pairwise_sort f.roots (· ≤ ·))
+        (Multiset.pairwise_sort g.roots (· ≤ ·)) hm)]
+  obtain ⟨lo, hlo, hld, hlr⟩ := key min min_choice min_le_min
+  obtain ⟨hi, hhi, hhd, hhr⟩ := key max max_choice max_le_max
   obtain ⟨h₁, h₂, h₃, h₄⟩ := forall₂_zipWith_bounds hlen
-  refine ⟨lo, hi, hlo, hhi, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [lo, natDegree_rootPolynomial, Multiset.coe_card, List.length_zipWith,
-      hlen, min_self, ys, Multiset.length_sort, ← hg.splits.natDegree_eq_card_roots, hdeg]
-  · simp only [hi, natDegree_rootPolynomial, Multiset.coe_card, List.length_zipWith,
-      hlen, min_self, ys, Multiset.length_sort, ← hg.splits.natDegree_eq_card_roots, hdeg]
-  · simpa only [RootwiseLE, hlroots] using h₁
-  · simpa only [RootwiseLE, hlroots] using h₂
-  · simpa only [RootwiseLE, hhroots] using h₃
-  · simpa only [RootwiseLE, hhroots] using h₄
-  · rw [← sum_sort hi.roots, ← sum_sort lo.roots, hhroots, hlroots]
+  refine ⟨lo, hi, hlo, hhi, hld, hhd, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa only [RootwiseLE, hlr] using h₁
+  · simpa only [RootwiseLE, hlr] using h₂
+  · simpa only [RootwiseLE, hhr] using h₃
+  · simpa only [RootwiseLE, hhr] using h₄
+  · rw [← sum_sort hi.roots, ← sum_sort lo.roots, hhr, hlr]
     exact sum_max_sub_min hlen
 
 /-- A nonnegative multiple of the output distance contracts with the corresponding affine

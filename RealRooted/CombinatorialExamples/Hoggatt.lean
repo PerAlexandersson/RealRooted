@@ -90,26 +90,14 @@ theorem StrictInterl.hadamardProduct_power_no_common_root {p q : ℝ[X]}
       ¬ (hadamardProduct ((X + 1) ^ (N + 1)) q).IsRoot r := by
   let f : ℝ[X] := (X + 1) ^ N
   have hf : IsPFPolynomial f := isPFPolynomial_X_add_one.pow N
-  have hg : IsPFPolynomial ((X + 1 : ℝ[X]) ^ (N + 1)) :=
-    isPFPolynomial_X_add_one.pow (N + 1)
   have hpPF := IsPFPolynomial.of_realRooted_nonneg hp hpq.1.2
   have hqPF := IsPFPolynomial.of_realRooted_nonneg hq hpq.2.1.2
-  have hlin : (X + 1 : ℝ[X]) ≠ 0 := by
-    intro heq
-    have h := congrArg (fun v : ℝ[X] => v.coeff 1) heq
-    norm_num [coeff_one] at h
-  have hA0 : hadamardProduct f p ≠ 0 := by
-    intro hzero
-    have hz := congrArg (fun v : ℝ[X] => v.coeff 0) hzero
-    simp [f, coeff_X_add_one_pow, hp0.ne'] at hz
-  have hB0 : hadamardProduct f q ≠ 0 := by
-    intro hzero
-    have hz := congrArg (fun v : ℝ[X] => v.coeff 0) hzero
-    simp [f, coeff_X_add_one_pow, hq0.ne'] at hz
-  have hT0 : hadamardProduct (X * f) q ≠ 0 := by
-    intro hzero
-    have hz := congrArg (fun v : ℝ[X] => v.coeff 1) hzero
-    simp [f, coeff_X_add_one_pow, hq1.ne'] at hz
+  have hlin : (X + 1 : ℝ[X]) ≠ 0 := by simpa using X_add_C_ne_zero (1 : ℝ)
+  have hne {g u : ℝ[X]} (k : ℕ) (h : g.coeff k * u.coeff k ≠ 0) : hadamardProduct g u ≠ 0 :=
+    fun hz ↦ h (by simpa [coeff_hadamardProduct] using congrArg (·.coeff k) hz)
+  have hA0 : hadamardProduct f p ≠ 0 := hne 0 (by simp [f, coeff_X_add_one_pow, hp0.ne'])
+  have hB0 : hadamardProduct f q ≠ 0 := hne 0 (by simp [f, coeff_X_add_one_pow, hq0.ne'])
+  have hT0 : hadamardProduct (X * f) q ≠ 0 := hne 1 (by simp [f, coeff_X_add_one_pow, hq1.ne'])
   have hAB : StrictInterl (hadamardProduct f p) (hadamardProduct f q) :=
     ((StrictInterl.refl (pow_ne_zero N hlin) hf.splits).interl_hadamardProduct_of_isPFPolynomial
       hf hf hpPF hqPF hpq).toStrictInterl_of_ne hA0 hB0
@@ -117,7 +105,7 @@ theorem StrictInterl.hadamardProduct_power_no_common_root {p q : ℝ[X]}
     (pow_ne_zero N hlin) hf.splits hf.hasNonnegCoeffs
   have hAT := (hfX.interl_hadamardProduct hf.hasNonnegCoeffs
     hf.X_mul.hasNonnegCoeffs hp hq hpq).toStrictInterl_of_ne hA0 hT0
-  have hsimple := hasSimpleRoots_hadamardProduct hg hqPF
+  have hsimple := hasSimpleRoots_hadamardProduct (isPFPolynomial_X_add_one.pow (N + 1)) hqPF
     (by simp [coeff_X_add_one_pow]) hq0.ne'
   intro r hr hrE
   have hsign := eval_mul_nonneg_of_common_left hAB hAT
