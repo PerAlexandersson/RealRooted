@@ -317,56 +317,18 @@ private theorem derivativeTransport_sum_succ {R : Type*} [CommRing R]
             H (j + 1)) =
       ∑ j ∈ Finset.range (r + 2),
         derivativeTransportCoeff N A B (r + 1) j * H j := by
-  let D : ℕ → R[X] := fun j ↦
-    B ^ 2 * (derivativeTransportCoeff N A B r j).derivative +
-      C ((N : R) - (2 * r : ℕ)) * B * B.derivative *
-        derivativeTransportCoeff N A B r j
-  have hDlast : D (r + 1) = 0 := by
-    dsimp only [D]
-    rw [derivativeTransportCoeff_eq_zero_of_lt N A B (Nat.lt_succ_self r)]
+  obtain ⟨D, hD⟩ : ∃ D : ℕ → R[X], ∀ j, D j =
+      B ^ 2 * (derivativeTransportCoeff N A B r j).derivative +
+        C ((N : R) - (2 * r : ℕ)) * B * B.derivative * derivativeTransportCoeff N A B r j :=
+    ⟨_, fun _ => rfl⟩
+  have hDl : D (r + 1) = 0 := by
+    rw [hD, derivativeTransportCoeff_eq_zero_of_lt N A B (Nat.lt_succ_self r)]
     simp
-  have hDsum :
-      (∑ j ∈ Finset.range (r + 1), D (j + 1) * H (j + 1)) =
-        ∑ j ∈ Finset.range r, D (j + 1) * H (j + 1) := by
-    rw [Finset.sum_range_succ, hDlast]
-    simp
-  have hnextSum :
-      (∑ j ∈ Finset.range (r + 2),
-          derivativeTransportCoeff N A B (r + 1) j * H j) =
-        derivativeTransportCoeff N A B (r + 1) 0 * H 0 +
-          ∑ j ∈ Finset.range (r + 1),
-            derivativeTransportCoeff N A B (r + 1) (j + 1) * H (j + 1) := by
-    rw [show r + 2 = (r + 1) + 1 by ring, Finset.sum_range_succ']
-    abel
-  change
-    ∑ j ∈ Finset.range (r + 1),
-        (D j * H j + substitutionWronskian A B *
-          derivativeTransportCoeff N A B r j * H (j + 1)) = _
-  calc
-    ∑ j ∈ Finset.range (r + 1),
-        (D j * H j + substitutionWronskian A B *
-          derivativeTransportCoeff N A B r j * H (j + 1)) =
-      (∑ j ∈ Finset.range (r + 1), D j * H j) +
-        ∑ j ∈ Finset.range (r + 1),
-          substitutionWronskian A B * derivativeTransportCoeff N A B r j *
-            H (j + 1) := by
-              rw [Finset.sum_add_distrib]
-    _ = D 0 * H 0 +
-        ∑ j ∈ Finset.range (r + 1),
-          (D (j + 1) * H (j + 1) + substitutionWronskian A B *
-            derivativeTransportCoeff N A B r j * H (j + 1)) := by
-              rw [Finset.sum_add_distrib, Finset.sum_range_succ', hDsum]
-              abel
-    _ = ∑ j ∈ Finset.range (r + 2),
-        derivativeTransportCoeff N A B (r + 1) j * H j := by
-      rw [hnextSum, derivativeTransportCoeff_succ_zero]
-      change D 0 * H 0 + _ = D 0 * H 0 + _
-      congr 1
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [derivativeTransportCoeff_succ_succ]
-      dsimp only [D]
-      ring
+  rw [Finset.sum_range_succ' _ (r + 1), derivativeTransportCoeff_succ_zero]
+  simp only [derivativeTransportCoeff_succ_succ, ← hD, add_mul, Finset.sum_add_distrib]
+  rw [Finset.sum_range_succ' (fun j => D j * H j),
+    Finset.sum_range_succ (fun j => D (j + 1) * H (j + 1)), hDl, zero_mul, add_zero]
+  abel
 
 /-- Every iterated derivative of homogeneous substitution is a triangular
 linear combination of substitutions of source derivatives. -/

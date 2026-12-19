@@ -768,67 +768,54 @@ private lemma consecutive_row_squares_pos (n : ℕ) (hn : 3 ≤ n)
   · exact add_pos_of_pos_of_nonneg (mul_pos hc1 (sq_pos_of_ne_zero h0))
       (mul_nonneg hc2.le (sq_nonneg _))
 
+private theorem wronskian_marked_mulX_nonneg (m : ℕ) (hm : 2 ≤ m) (hP : P_ind m) {j : ℕ}
+    (hj1 : 1 ≤ j) (hjm : j ≤ m) (t : ℝ) :
+    0 ≤ (wronskian (markedRefined m j) (X * polynomial m)).eval t := by
+  obtain ⟨rO, hO, _⟩ := hP.O_rr
+  obtain ⟨rj, hrj, _⟩ := hP.q_rr j hj1 hjm
+  rw [markedRefined, Polynomial.wronskian_mul_both, eval_mul, eval_pow, eval_X]
+  exact mul_nonneg (sq_nonneg t)
+    (lemma_1_1_necessity hrj hO (hP.qO_interlace hm j hj1 hjm rj rO hrj hO) t).le
+
+private theorem wronskian_polynomial_marked_nonneg (m : ℕ) (hm : 2 ≤ m) (hP : P_ind m) {k : ℕ}
+    (hk1 : 1 ≤ k) (hkm : k ≤ m) (t : ℝ) :
+    0 ≤ (wronskian (polynomial m) (markedRefined m k)).eval t := by
+  obtain ⟨rO, hO, hO_neg⟩ := hP.O_rr
+  obtain ⟨rk, hrk, hrk_neg⟩ := hP.q_rr k hk1 hkm
+  have hshift := (lemma_1_3_shift_iff hrk_neg hO_neg (by lia)).mp
+    (hP.qO_interlace hm k hk1 hkm rk rO hrk hO)
+  exact (lemma_1_1_necessity hO (realRooted_X_mul hrk hrk_neg) hshift t).le
+
 /-- marked last wronskian pos. -/
-private lemma marked_last_wronskian_pos (n : ℕ) (hn : 3 ≤ n)
+private theorem marked_last_wronskian_pos (n : ℕ) (hn : 3 ≤ n)
     (hprev : P_ind (n - 1)) (hcur : P_ind n) (t : ℝ) :
     0 < (wronskian (polynomial (n + 1)) (markedRefined (n + 1) (n + 1))).eval t := by
-  obtain ⟨rO_n, hO_n_rr, hO_n_neg⟩ := hcur.O_rr
   rw [wronskian_polynomial_markedRefined_last n (by lia)]
   simp only [eval_add, eval_mul, eval_C, eval_pow, eval_finsetSum]
-  -- Term 1 + Term 4: `(n+1) O_n(t)^2 + (n^2(n+3)/2) O_{n-1}(t)^2 > 0` because `O_{n-1} ≺_str
-  -- O_n`!
-  have hsq_pos := consecutive_row_squares_pos n hn hprev hcur t
-  -- Term 2: `∑ j, (n + 1 - j) W(X * O_n, q_{n, j}) ≥ 0`
   have hT2 : 0 ≤ ∑ j ∈ Ico 1 (n + 1),
-      (C ((n + 1 - j : ℕ) : ℝ) * wronskian (markedRefined n j) (X * polynomial n)).eval t := by
-    apply Finset.sum_nonneg; intro j hj
-    have hj1 : 1 ≤ j := (Finset.mem_Ico.mp hj).1
-    have hjn : j ≤ n := by have := (Finset.mem_Ico.mp hj).2; lia
-    rw [eval_mul, eval_C]
-    apply mul_nonneg (by positivity)
-    unfold markedRefined; rw [Polynomial.wronskian_mul_both, eval_mul, eval_pow, eval_X]
-    rcases hcur.q_rr j hj1 hjn with ⟨rj, hrj, _⟩
-    have hint_j := hcur.qO_interlace (by lia) j hj1 hjn rj rO_n hrj hO_n_rr
-    exact mul_nonneg (sq_nonneg t) (lemma_1_1_necessity hrj hO_n_rr hint_j t).le
-  -- Term 3: `∑ k, (k - 1) W(q_{n, k}, O_n) ≥ 0`
+      (C ((n + 1 - j : ℕ) : ℝ) * wronskian (markedRefined n j) (X * polynomial n)).eval t :=
+    Finset.sum_nonneg fun j hj ↦ by
+      obtain ⟨h1, h2⟩ := Finset.mem_Ico.mp hj; rw [eval_mul, eval_C]
+      exact mul_nonneg (by positivity) (wronskian_marked_mulX_nonneg n (by lia) hcur h1 (by lia) t)
   have hT3 : 0 ≤ ∑ k ∈ Ico 1 (n + 1),
-      (C ((k - 1 : ℕ) : ℝ) * wronskian (polynomial n) (markedRefined n k)).eval t := by
-    apply Finset.sum_nonneg; intro k hk
-    have hk1 : 1 ≤ k := (Finset.mem_Ico.mp hk).1
-    have hkn : k ≤ n := by have := (Finset.mem_Ico.mp hk).2; lia
-    rw [eval_mul, eval_C]
-    apply mul_nonneg (by positivity)
-    rcases hcur.q_rr k hk1 hkn with ⟨rk, hrk, hrk_neg⟩
-    have hint_k := hcur.qO_interlace (by lia) k hk1 hkn rk rO_n hrk hO_n_rr
-    have hshift := (lemma_1_3_shift_iff hrk_neg hO_n_neg (by lia)).mp hint_k
-    exact (lemma_1_1_necessity hO_n_rr (realRooted_X_mul hrk hrk_neg) hshift t).le
-  -- Term 5: `∑ a, n(n-a)(n-a+3)/2 * (W(q_{n-1, a}, O_{n-1}) + W(X * O_{n-1}, q_{n-1, a})) ≥ 0`
+      (C ((k - 1 : ℕ) : ℝ) * wronskian (polynomial n) (markedRefined n k)).eval t :=
+    Finset.sum_nonneg fun k hk ↦ by
+      obtain ⟨h1, h2⟩ := Finset.mem_Ico.mp hk; rw [eval_mul, eval_C]
+      exact mul_nonneg (by positivity)
+        (wronskian_polynomial_marked_nonneg n (by lia) hcur h1 (by lia) t)
   have hT5 : 0 ≤ ∑ a ∈ Ico 1 n,
       (C ((n : ℝ) * ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2) *
         (wronskian (polynomial (n - 1)) (markedRefined (n - 1) a) +
-          wronskian (markedRefined (n - 1) a) (X * polynomial (n - 1)))).eval t := by
-    apply Finset.sum_nonneg; intro a ha
-    have ha1 : 1 ≤ a := (Finset.mem_Ico.mp ha).1
-    have han : a ≤ n - 1 := by have := (Finset.mem_Ico.mp ha).2; lia
-    rw [eval_mul, eval_C, eval_add]
-    have hcoeff_nn : 0 ≤ (n : ℝ) * ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2 := by
-      have h1 : (a : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by lia : a ≤ n)
-      have hna : 0 ≤ (n : ℝ) - a := sub_nonneg.mpr h1
-      positivity
-    apply mul_nonneg hcoeff_nn
-    rcases hprev.O_rr with ⟨rO_prev, hO_prev_rr, hO_prev_neg⟩
-    rcases hprev.q_rr a ha1 han with ⟨ra, hra, hra_neg⟩
-    have hint_a := hprev.qO_interlace (by lia) a ha1 han ra rO_prev hra hO_prev_rr
-    have hshift := (lemma_1_3_shift_iff hra_neg hO_prev_neg (by lia)).mp hint_a
-    have h1 := (lemma_1_1_necessity hO_prev_rr (realRooted_X_mul hra hra_neg) hshift t).le
-    have h2 : 0 ≤ (wronskian (markedRefined (n - 1) a) (X * polynomial (n - 1))).eval t := by
-      unfold markedRefined; rw [Polynomial.wronskian_mul_both, eval_mul, eval_pow, eval_X]
-      exact mul_nonneg (sq_nonneg t) (lemma_1_1_necessity hra hO_prev_rr hint_a t).le
-    change 0 ≤ (wronskian (polynomial (n - 1)) (X * refined (n - 1) a)).eval t +
-      (wronskian (markedRefined (n - 1) a) (X * polynomial (n - 1))).eval t
-    linarith
+          wronskian (markedRefined (n - 1) a) (X * polynomial (n - 1)))).eval t :=
+    Finset.sum_nonneg fun a ha ↦ by
+      obtain ⟨ha1, ha2⟩ := Finset.mem_Ico.mp ha
+      have hna : 0 ≤ (n : ℝ) - a := sub_nonneg.mpr (by exact_mod_cast (by lia : a ≤ n))
+      rw [eval_mul, eval_C, eval_add]
+      exact mul_nonneg (by positivity) (add_nonneg
+        (wronskian_polynomial_marked_nonneg (n - 1) (by lia) hprev ha1 (by lia) t)
+        (wronskian_marked_mulX_nonneg (n - 1) (by lia) hprev ha1 (by lia) t))
   simp only [eval_mul, eval_C, eval_add] at hT2 hT3 hT5
-  linarith
+  linarith [consecutive_row_squares_pos n hn hprev hcur t]
 
 /-- refined last interlaces next. -/
 private lemma refined_last_interlaces_next (n : ℕ) (hn : 3 ≤ n)

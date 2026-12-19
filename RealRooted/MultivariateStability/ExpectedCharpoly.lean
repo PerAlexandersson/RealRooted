@@ -222,51 +222,38 @@ private theorem main_general {τ : Type*} [Fintype τ] [DecidableEq τ] {n : ℕ
   induction l with
   | nil =>
     intro B0 B e _ _
-    simp only [List.map_nil, List.sum_nil, sub_zero]
-    rw [← Finset.sum_smul, ← Fintype.prod_sum, Finset.prod_congr rfl fun i _ => hp1 i,
+    simp only [List.map_nil, List.sum_nil, sub_zero, ← Finset.sum_smul, ← Fintype.prod_sum, hp1,
       Finset.prod_const_one, one_smul]
     change MvPolynomial.aeval e (Qmat B0 B).det = _
     rw [AlgHom.map_det]
     congr 1
-    refine Matrix.ext fun a b => ?_
+    ext a b
     simp [Qmat, Polynomial.algebraMap_eq]
   | cons i l ih =>
     intro B0 B e he hB
     obtain ⟨hi, hl'⟩ := List.nodup_cons.mp hl
-    have he' : ∀ k ∈ l, e k = 0 := fun k hk => he k (List.mem_cons_of_mem _ hk)
-    have hB' : ∀ k ∈ l, Function.update B i 0 k = secondMoment (v k) (p k) := by
-      intro k hk
-      have hki : k ≠ i := fun h => hi (h ▸ hk)
-      rw [Function.update_of_ne hki]
-      exact hB k (List.mem_cons_of_mem _ hk)
+    have hne : ∀ k ∈ l, k ≠ i := fun k hk h => hi (h ▸ hk)
+    have hB' : ∀ k ∈ l, Function.update B i 0 k = secondMoment (v k) (p k) := fun k hk =>
+      (Function.update_of_ne (hne k hk) _ _).trans (hB k (List.mem_cons_of_mem _ hk))
     rw [oneSubPderivList_cons, ← aeval_zeroAt e i (he i List.mem_cons_self),
       zeroAt_oneSubPderivList i l hi,
       zeroAt_oneSubPderiv_Qdet i B0 B (v i) (p i) (hp1 i) (hB i List.mem_cons_self),
       oneSubPderivList_sum, map_sum]
-    simp only [map_smul, ih hl' _ _ e he' hB']
+    simp only [map_smul, ih hl' _ _ e (fun k hk => he k (List.mem_cons_of_mem _ hk)) hB']
     have hupd : ∀ a b, ∑ k, e k * Polynomial.C (Function.update B i 0 k a b) =
-        ∑ k, e k * Polynomial.C (B k a b) := by
-      intro a b
-      refine Finset.sum_congr rfl fun k _ => ?_
-      by_cases hk : k = i
-      · subst hk; simp [he k List.mem_cons_self]
-      · rw [Function.update_of_ne hk]
+        ∑ k, e k * Polynomial.C (B k a b) := fun a b =>
+      Finset.sum_congr rfl fun k _ => by
+        by_cases hk : k = i
+        · subst hk; simp [he k List.mem_cons_self]
+        · rw [Function.update_of_ne hk]
     simp only [hupd]
-    have key := indep_sum ι p i (hp1 i) (fun a s =>
+    refine (indep_sum ι p i (hp1 i) (fun a s =>
       (Matrix.of fun a' b' => Polynomial.C ((B0 - Matrix.vecMulVec (v i a) (v i a) -
         (l.map fun k => Matrix.vecMulVec (v k (s k)) (v k (s k))).sum) a' b') +
-          ∑ k, e k * Polynomial.C (B k a' b')).det) (by
-        intro a b s
-        have : (l.map fun k => Matrix.vecMulVec (v k (Function.update s i b k))
-            (v k (Function.update s i b k))) =
-            l.map fun k => Matrix.vecMulVec (v k (s k)) (v k (s k)) := by
-          refine List.map_congr_left fun k hk => ?_
-          have hki : k ≠ i := fun h => hi (h ▸ hk)
-          rw [Function.update_of_ne hki]
-        simp only [this])
-    refine key.trans ?_
-    refine Finset.sum_congr rfl fun s _ => ?_
-    simp only [List.map_cons, List.sum_cons, sub_sub]
+          ∑ k, e k * Polynomial.C (B k a' b')).det) (fun a b s => by
+        congr! 8
+        exact List.map_congr_left fun k hk => by rw [Function.update_of_ne (hne k hk)])).trans ?_
+    exact Finset.sum_congr rfl fun s _ => by simp only [List.map_cons, List.sum_cons, sub_sub]
 
 end MvAux
 

@@ -175,53 +175,28 @@ private theorem exists_upper_padded_root_enumeration {q : ℝ[X]} {n : ℕ}
       (q * (X - C M)).roots.Nodup := by
   have hqM_ne : q * (X - C M) ≠ 0 := mul_ne_zero hq_ne (X_sub_C_ne_zero M)
   have hroots : (q * (X - C M)).roots = q.roots + {M} := by rw [roots_mul hqM_ne, roots_X_sub_C]
-  have hM_not_root : M ∉ q.roots := by
-    intro hMr
-    obtain ⟨k, hk⟩ := hr_surj M hMr
-    exact (hrM k).ne hk
-  have hnodup : (q * (X - C M)).roots.Nodup := by
-    rw [hroots]
-    refine Multiset.nodup_add.mpr ⟨hq_nodup, Multiset.nodup_singleton M, ?_⟩
-    simpa using hM_not_root
   let rp : Fin (n + 1) → ℝ := fun i => if h : (i : ℕ) < n then r ⟨i, h⟩ else M
-  have hrp_lt : ∀ (i : Fin (n + 1)) (h : (i : ℕ) < n), rp i = r ⟨i, h⟩ := by
-    intro i h
-    simp [rp, h]
-  have hrp_last : ∀ i : Fin (n + 1), ¬ (i : ℕ) < n → rp i = M := by
-    intro i h
-    simp [rp, h]
-  have hrp_mono : StrictMono rp := by
-    intro i j hij
-    by_cases hjn : (j : ℕ) < n
-    · have hin : (i : ℕ) < n := lt_trans hij hjn
-      rw [hrp_lt i hin, hrp_lt j hjn]
+  have hrp_lt (i : Fin (n + 1)) (h : (i : ℕ) < n) : rp i = r ⟨i, h⟩ := by simp [rp, h]
+  have hrp_last (i : Fin (n + 1)) (h : ¬ (i : ℕ) < n) : rp i = M := by simp [rp, h]
+  refine ⟨rp, fun i j hij => ?_, hrp_lt, hrp_last, fun i => ?_, fun x hx => ?_, ?_⟩
+  · by_cases hjn : (j : ℕ) < n
+    · rw [hrp_lt i (Nat.lt_trans hij hjn), hrp_lt j hjn]
       exact hr_mono hij
-    · have hin : (i : ℕ) < n := by
-        have := j.isLt
-        have := Fin.lt_def.mp hij
-        lia
-      rw [hrp_lt i hin, hrp_last j hjn]
+    · rw [hrp_lt i (Nat.lt_of_lt_of_le hij (Nat.le_of_lt_succ j.isLt)), hrp_last j hjn]
       exact hrM _
-  have hrp_roots : ∀ i, (q * (X - C M)).IsRoot (rp i) := by
-    intro i
-    by_cases hin : (i : ℕ) < n
-    · rw [hrp_lt i hin]
-      have h0 : q.eval (r ⟨i, hin⟩) = 0 := hr_roots ⟨i, hin⟩
-      simp [IsRoot.def, eval_mul, h0]
-    · rw [hrp_last i hin]
-      simp [IsRoot.def, eval_mul]
-  have hrp_surj : ∀ x ∈ (q * (X - C M)).roots, ∃ i, rp i = x := by
-    intro x hx
-    rw [hroots, Multiset.mem_add] at hx
+  · by_cases hin : (i : ℕ) < n
+    · simp [IsRoot.def, eval_mul, hrp_lt i hin, (hr_roots ⟨i, hin⟩).eq_zero]
+    · simp [IsRoot.def, eval_mul, hrp_last i hin]
+  · rw [hroots, Multiset.mem_add] at hx
     rcases hx with hx | hx
     · obtain ⟨k, hk⟩ := hr_surj x hx
-      refine ⟨k.castSucc, ?_⟩
-      rw [hrp_lt k.castSucc (by simp)]
-      simpa using hk
+      exact ⟨k.castSucc, by rw [hrp_lt k.castSucc (by simp)]; simpa using hk⟩
     · refine ⟨Fin.last n, ?_⟩
       rw [hrp_last (Fin.last n) (by simp)]
-      exact (Multiset.mem_singleton.mp hx).symm
-  exact ⟨rp, hrp_mono, hrp_lt, hrp_last, hrp_roots, hrp_surj, hnodup⟩
+      simpa using (Multiset.mem_singleton.mp hx).symm
+  · rw [hroots]
+    refine Multiset.nodup_add.mpr ⟨hq_nodup, Multiset.nodup_singleton M, ?_⟩
+    simpa using fun hMr => (hrM (hr_surj M hMr).choose).ne (hr_surj M hMr).choose_spec
 
 /-- Prepending a lower root gives a strict enumeration of the padded polynomial. -/
 private theorem exists_lower_padded_root_enumeration {q : ℝ[X]} {n : ℕ}

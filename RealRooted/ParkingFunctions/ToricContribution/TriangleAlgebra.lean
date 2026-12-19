@@ -134,63 +134,38 @@ theorem iteratedDerivative_differentialEquation
 theorem jPolynomial_differentialEquation (m ε : ℕ) :
     C (((m - 1 : ℕ) : ℝ) * ((m - 1 : ℕ) + ε + 3)) * jPolynomial m ε +
       insertionOperator (ε + 2) (ε + 4) (jPolynomial m ε).derivative = 0 := by
-  cases m with
-  | zero => simp [jPolynomial, insertionOperator]
-  | succ m =>
-      cases m with
-      | zero => simp [jPolynomial, insertionOperator]
-      | succ n =>
-          simp only [Nat.add_sub_cancel]
-          apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
-          intro k
-          cases k with
-          | zero =>
-              rw [coeff_add, coeff_C_mul, coeff_zero]
-              have hM0 :
-                  (insertionOperator (ε + 2) (ε + 4)
-                    (jPolynomial (n + 1 + 1) ε).derivative).coeff 0 =
-                    (ε + 2) * (jPolynomial (n + 1 + 1) ε).coeff 1 := by
-                rw [coeff_zero_eq_eval_zero, insertionOperator_eval_zero,
-                  ← coeff_zero_eq_eval_zero, coeff_derivative]
-                ring
-              rw [hM0, coeff_jPolynomial, ite_eq_left (by lia : 0 < n + 1 + 1),
-                coeff_jPolynomial, ite_eq_left (by lia : 1 < n + 1 + 1)]
-              have hrec := jCoeff_succ_mul (n + 1 + 1) ε 0
-              simp only [jCoeff_zero] at hrec ⊢
-              push_cast at hrec ⊢
-              ring_nf at hrec ⊢
-              linear_combination hrec
-          | succ k =>
-              rw [coeff_add, coeff_C_mul, coeff_insertionOperator_succ,
-                coeff_derivative, coeff_derivative, coeff_zero]
-              by_cases hk : k + 1 < n + 1 + 1
-              · have hcur :
-                    (jPolynomial (n + 1 + 1) ε).coeff (k + 1) =
-                      jCoeff (n + 1 + 1) ε (k + 1) := by
-                  rw [coeff_jPolynomial, ite_eq_left hk]
-                have hnext :
-                    (jPolynomial (n + 1 + 1) ε).coeff (k + 1 + 1) =
-                      jCoeff (n + 1 + 1) ε (k + 1 + 1) := by
-                  rw [coeff_jPolynomial]
-                  by_cases hlt : k + 1 + 1 < n + 1 + 1
-                  · rw [ite_eq_left hlt]
-                  · have heq : k + 1 + 1 = n + 1 + 1 := by lia
-                    rw [ite_eq_right hlt, heq,
-                      jCoeff_self_eq_zero (n + 1 + 1) ε (by lia)]
-                rw [hcur, hnext]
-                have hrec := jCoeff_succ_mul (n + 1 + 1) ε (k + 1)
-                push_cast at hrec ⊢
-                ring_nf at hrec ⊢
-                linear_combination hrec
-              · have hcur :
-                    (jPolynomial (n + 1 + 1) ε).coeff (k + 1) = 0 := by
-                  rw [coeff_jPolynomial, ite_eq_right hk]
-                have hnext :
-                    (jPolynomial (n + 1 + 1) ε).coeff (k + 1 + 1) = 0 := by
-                  rw [coeff_jPolynomial,
-                    ite_eq_right (by lia : ¬k + 1 + 1 < n + 1 + 1)]
-                rw [hcur, hnext]
-                ring
+  obtain _ | _ | n := m
+  · simp [jPolynomial, insertionOperator]
+  · simp [jPolynomial, insertionOperator]
+  have hrec (k : ℕ) : ((ε : ℝ) + 2 + k) * (k + 1) * (jPolynomial (n + 2) ε).coeff (k + 1) =
+      (1 - ((n + 2 : ℕ) : ℝ) + k) * (((n + 2 : ℕ) : ℝ) + 2 + ε + k) *
+        (jPolynomial (n + 2) ε).coeff k := by
+    by_cases h : k + 1 < n + 2
+    · rw [coeff_jPolynomial, coeff_jPolynomial, ite_eq_left h,
+      ite_eq_left (by lia : k < n + 2)]
+      exact jCoeff_succ_mul _ _ _
+    · rw [coeff_jPolynomial, coeff_jPolynomial, ite_eq_right h]
+      split_ifs with h'
+      · obtain rfl : k = n + 1 := by lia
+        push_cast
+        ring
+      · simp
+  apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
+  intro k
+  simp only [Nat.add_sub_cancel]
+  cases k with
+  | zero =>
+    have h0 := hrec 0
+    rw [coeff_add, coeff_C_mul, coeff_zero, coeff_zero_eq_eval_zero (insertionOperator _ _ _),
+      insertionOperator_eval_zero, ← coeff_zero_eq_eval_zero, coeff_derivative]
+    push_cast at h0 ⊢
+    linear_combination h0
+  | succ k =>
+    have h1 := hrec (k + 1)
+    rw [coeff_add, coeff_C_mul, coeff_insertionOperator_succ, coeff_derivative,
+      coeff_derivative, coeff_zero]
+    push_cast at h1 ⊢
+    linear_combination h1
 
 /-- For positive `m`, the finite polynomial `J` is the shifted Jacobi
 polynomial of degree `m-1`, normalized to have constant coefficient one. -/

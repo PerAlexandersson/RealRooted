@@ -89,62 +89,34 @@ theorem eulerTransformedPolynomial_differentialEquation (m ε d : ℕ) :
     C ((m : ℝ) * (m + ε + 1)) * eulerTransformedPolynomial m ε d +
       insertionOperator (ε + d + 2) (ε + 2)
         (eulerTransformedPolynomial m ε d).derivative = 0 := by
+  have hrec (k : ℕ) : ((ε : ℝ) + d + 2 + k) * (k + 1) *
+      (eulerTransformedPolynomial m ε d).coeff (k + 1) =
+      (-(m : ℝ) + k) * ((m : ℝ) + 1 + ε + k) *
+        (eulerTransformedPolynomial m ε d).coeff k := by
+    by_cases h : k + 1 ≤ m
+    · rw [coeff_eulerTransformedPolynomial, coeff_eulerTransformedPolynomial, ite_eq_left h,
+        ite_eq_left (by lia : k ≤ m)]
+      exact eulerTransformedCoeff_succ_mul m ε d k
+    · rw [coeff_eulerTransformedPolynomial, coeff_eulerTransformedPolynomial, ite_eq_right h]
+      split_ifs with h'
+      · obtain rfl : k = m := by lia
+        ring
+      · simp
   apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)
   intro k
   cases k with
   | zero =>
-      rw [coeff_add, coeff_C_mul, coeff_zero]
-      have hM0 :
-          (insertionOperator (ε + d + 2) (ε + 2)
-            (eulerTransformedPolynomial m ε d).derivative).coeff 0 =
-            (ε + d + 2) * (eulerTransformedPolynomial m ε d).coeff 1 := by
-        rw [coeff_zero_eq_eval_zero, insertionOperator_eval_zero,
-          ← coeff_zero_eq_eval_zero, coeff_derivative]
-        ring
-      have hcoeff1 :
-          (eulerTransformedPolynomial m ε d).coeff 1 =
-            eulerTransformedCoeff m ε d 1 := by
-        rw [coeff_eulerTransformedPolynomial]
-        by_cases hm : 1 ≤ m
-        · rw [ite_eq_left hm]
-        · have hm0 : m = 0 := by lia
-          rw [ite_eq_right hm, hm0, eulerTransformedCoeff_succ_degree_eq_zero]
-      rw [hM0, coeff_eulerTransformedPolynomial, ite_eq_left (Nat.zero_le m),
-        eulerTransformedCoeff_zero, hcoeff1]
-      have hrec := eulerTransformedCoeff_succ_mul m ε d 0
-      simp only [eulerTransformedCoeff_zero] at hrec ⊢
-      push_cast at hrec ⊢
-      ring_nf at hrec ⊢
-      linear_combination hrec
+    have h0 := hrec 0
+    rw [coeff_add, coeff_C_mul, coeff_zero, coeff_zero_eq_eval_zero (insertionOperator _ _ _),
+      insertionOperator_eval_zero, ← coeff_zero_eq_eval_zero, coeff_derivative]
+    push_cast at h0 ⊢
+    linear_combination h0
   | succ k =>
-      rw [coeff_add, coeff_C_mul, coeff_insertionOperator_succ,
-        coeff_derivative, coeff_derivative, coeff_zero]
-      by_cases hk : k + 1 ≤ m
-      · have hcur :
-            (eulerTransformedPolynomial m ε d).coeff (k + 1) =
-              eulerTransformedCoeff m ε d (k + 1) := by
-          rw [coeff_eulerTransformedPolynomial, ite_eq_left hk]
-        have hnext :
-            (eulerTransformedPolynomial m ε d).coeff (k + 1 + 1) =
-              eulerTransformedCoeff m ε d (k + 1 + 1) := by
-          rw [coeff_eulerTransformedPolynomial]
-          by_cases hle : k + 1 + 1 ≤ m
-          · rw [ite_eq_left hle]
-          · have heq : k + 1 + 1 = m + 1 := by lia
-            rw [ite_eq_right hle, heq, eulerTransformedCoeff_succ_degree_eq_zero]
-        rw [hcur, hnext]
-        have hrec := eulerTransformedCoeff_succ_mul m ε d (k + 1)
-        push_cast at hrec ⊢
-        ring_nf at hrec ⊢
-        linear_combination hrec
-      · have hcur :
-            (eulerTransformedPolynomial m ε d).coeff (k + 1) = 0 := by
-          rw [coeff_eulerTransformedPolynomial, ite_eq_right hk]
-        have hnext :
-            (eulerTransformedPolynomial m ε d).coeff (k + 1 + 1) = 0 := by
-          rw [coeff_eulerTransformedPolynomial, ite_eq_right (by lia)]
-        rw [hcur, hnext]
-        ring
+    have h1 := hrec (k + 1)
+    rw [coeff_add, coeff_C_mul, coeff_insertionOperator_succ, coeff_derivative,
+      coeff_derivative, coeff_zero]
+    push_cast at h1 ⊢
+    linear_combination h1
 
 /-- Product rule for a power of `1-X`, normalized for later gauge calculations. -/
 theorem derivative_one_sub_X_pow_succ_mul (r : ℕ) (f : ℝ[X]) :
@@ -187,55 +159,24 @@ theorem one_sub_X_pow_succ_gauge_differentialEquation
           insertionOperator a (a + (r + 1) + 1) f.derivative) := by
   cases r with
   | zero =>
-      have hfirst := derivative_one_sub_X_pow_succ_mul 0 f
-      have hfirst' :
-          ((1 - X : ℝ[X]) * f).derivative =
-            (1 - X) * f.derivative - f := by
-        simpa using hfirst
-      have hsecond :
-          ((1 - X) * f).derivative.derivative =
-            (1 - X) * f.derivative.derivative - 2 * f.derivative := by
-        rw [hfirst', derivative_sub, derivative_mul]
+      have h1 : ((1 - X : ℝ[X]) * f).derivative = (1 - X) * f.derivative - f := by
+        simpa using derivative_one_sub_X_pow_succ_mul 0 f
+      have h2 : ((1 - X : ℝ[X]) * f).derivative.derivative =
+          (1 - X) * f.derivative.derivative - 2 * f.derivative := by
+        rw [h1, derivative_sub, derivative_mul]
         simp only [derivative_sub, derivative_one, derivative_X, zero_sub]
         ring
-      have hfirstPow :
-          ((1 - X : ℝ[X]) ^ (0 + 1) * f).derivative =
-            (1 - X) * f.derivative - f := by
-        simpa using hfirst'
-      have hsecondPow :
-          ((1 - X : ℝ[X]) ^ (0 + 1) * f).derivative.derivative =
-            (1 - X) * f.derivative.derivative - 2 * f.derivative := by
-        simpa using hsecond
-      simp only [insertionOperator, darbouxOperator]
-      rw [hsecondPow, hfirstPow]
-      simp only [Nat.cast_zero, zero_add, pow_one, map_add,
-        map_sub, map_one]
-      apply Polynomial.funext
-      intro x
-      simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_one,
-        eval_ofNat]
+      simp only [insertionOperator, darbouxOperator, zero_add, pow_one, Nat.cast_zero]
+      rw [h2, h1]
+      simp only [one_mul, map_add, map_sub, map_one]
       ring
   | succ r =>
       have hfirst := derivative_one_sub_X_pow_succ_mul (r + 1) f
       have hsecond := derivative_derivative_one_sub_X_pow_add_two_mul r f
-      have hsecond' :
-          ((1 - X : ℝ[X]) ^ (r + 1 + 1) * f).derivative.derivative =
-            (1 - X) ^ (r + 2) * f.derivative.derivative -
-              C (2 * ((r : ℝ) + 2)) * (1 - X) ^ (r + 1) * f.derivative +
-                C (((r : ℝ) + 2) * (r + 1)) * (1 - X) ^ r * f := by
-        rwa [show r + 1 + 1 = r + 2 by lia]
       simp only [insertionOperator, darbouxOperator]
-      rw [hsecond', hfirst]
-      simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub,
-        map_one]
-      have hpowOne : (1 - X : ℝ[X]) ^ (r + 1) = (1 - X) ^ r * (1 - X) := by rw [pow_succ]
-      have hpowTwo :
-          (1 - X : ℝ[X]) ^ (r + 2) = (1 - X) ^ r * (1 - X) * (1 - X) := by
-        rw [show r + 2 = (r + 1) + 1 by lia, pow_succ, pow_succ]
-      rw [hpowOne, hpowTwo]
-      apply Polynomial.funext
-      intro x
-      simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_one, eval_pow]
+      rw [hsecond, hfirst]
+      simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub, map_one, map_mul, map_natCast,
+        map_ofNat]
       ring
 
 /-- The gauged derivative row has the differential equation of the terminating

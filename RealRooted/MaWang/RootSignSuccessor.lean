@@ -307,7 +307,7 @@ private lemma exists_pos_sub_derivative_sign
 /-- The vanishing-top-coefficient branch of `rootSign_of_coeff_nonneg`, under weak critical
 signs: perturb `F` by a small multiple of `f'` to reduce to
 `rootSignSameDegree_of_coeff_eq_zero`. -/
-private lemma rootSign_of_coeff_eq_zero_of_nonpos_sign
+private theorem rootSign_of_coeff_eq_zero_of_nonpos_sign
     {f F : ℝ[X]} {m : ℕ}
     (hf_splits : f.Splits) (hf_pos : HasPosLeadingCoeff f)
     (hf_degree : f.natDegree = m) (hf_nodup : f.roots.Nodup)
@@ -318,35 +318,25 @@ private lemma rootSign_of_coeff_eq_zero_of_nonpos_sign
     F.natDegree = m ∧ HasPosLeadingCoeff F ∧ StrictInterl f F ∧ F.Splits ∧
       (∀ r ∈ F.roots, r < 0) ∧ ∀ k ≤ F.natDegree, 0 < F.coeff k := by
   have hsimple := HasSimpleRoots.of_roots_nodup hf_pos.ne_zero hf_nodup
-  have hF_ne : F ≠ 0 := by
-    rintro rfl
-    simp at hF_zero
+  have hF_ne : F ≠ 0 := fun h ↦ by simp [h] at hF_zero
   have hf_nonneg :=
     hasNonnegCoeffs_of_splits_of_pos_of_roots_neg hf_splits hf_pos hf_neg
   have hfder_nonneg := hf_nonneg.derivative
   obtain ⟨eps, heps, hG_zero, hG_sign⟩ := exists_pos_sub_derivative_sign hF_zero
     (hfder_nonneg.eval_nonneg (x := 0) (le_refl 0))
     (fun _ hr ↦ hsimple.eval_derivative_ne_zero hr) hsign
-  set G := F - C eps * f.derivative with hG
-  have hG_degree : G.natDegree ≤ m + 1 := by
-    apply (natDegree_sub_le _ _).trans
-    apply max_le hF_degree
-    exact (natDegree_C_mul_le eps f.derivative).trans <|
-      (natDegree_derivative_le f).trans (by lia)
-  have hG_top : G.coeff (m + 1) = 0 := by
-    have hcoeff : f.coeff (m + 2) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by rw [hf_degree]; lia)
-    simp [G, coeff_C_mul, coeff_derivative, htop_zero, hcoeff]
+  have hder : ∀ k, m ≤ k → (C eps * f.derivative).coeff k = 0 := fun k hk ↦ by
+    simp [coeff_C_mul, coeff_derivative,
+      coeff_eq_zero_of_natDegree_lt (show f.natDegree < k + 1 by lia)]
+  have hG_degree : (F - C eps * f.derivative).natDegree ≤ m + 1 :=
+    (natDegree_sub_le _ _).trans <| max_le hF_degree <| (natDegree_C_mul_le _ _).trans <|
+      (natDegree_derivative_le f).trans (show f.natDegree - 1 ≤ m + 1 by lia)
   obtain ⟨hG_deg, hG_pos, _, hG_splits, _, hG_neg, hG_coeff⟩ :=
-    rootSignSameDegree_of_coeff_eq_zero hf_splits hf_pos hf_degree hf_nodup
-      hf_neg hG_degree hG_zero hG_sign hG_top
-  have hder_coeff : (C eps * f.derivative).coeff m = 0 := by
-    have hcoeff : f.coeff (m + 1) = 0 :=
-      coeff_eq_zero_of_natDegree_lt (by rw [hf_degree]; lia)
-    simp [coeff_C_mul, coeff_derivative, hcoeff]
+    rootSignSameDegree_of_coeff_eq_zero hf_splits hf_pos hf_degree hf_nodup hf_neg
+      hG_degree hG_zero hG_sign
+      (by rw [coeff_sub, htop_zero, hder _ (by lia), sub_zero])
   have hF_coeff : 0 < F.coeff m := by
-    have h := hG_coeff m (by rw [hG_deg])
-    simpa [G, coeff_sub, hder_coeff] using h
+    simpa [coeff_sub, hder m le_rfl] using hG_coeff m (by rw [hG_deg])
   have hF_deg : F.natDegree = m :=
     natDegree_eq_of_le_of_coeff_ne_zero
       (natDegree_le_of_coeff_succ_eq_zero hF_ne hF_degree htop_zero) hF_coeff.ne'
@@ -356,15 +346,12 @@ private lemma rootSign_of_coeff_eq_zero_of_nonpos_sign
     strictInterl_of_eval_mul_derivative_nonpos hf_pos hf_splits hf_nodup hF_pos
       (by lia) (by lia) hsign
   have hF_nonneg : HasNonnegCoeffs F := by
-    have heq : F = G + C eps * f.derivative := by simp [G]
-    rw [heq]
-    exact (hasNonnegCoeffs_of_splits_of_pos_of_roots_neg hG_splits hG_pos hG_neg).add
+    simpa using (hasNonnegCoeffs_of_splits_of_pos_of_roots_neg hG_splits hG_pos hG_neg).add
       (hasNonnegCoeffs_C_mul heps.le hfder_nonneg)
-  have hF_neg : ∀ r ∈ F.roots, r < 0 := by
-    intro r hr
-    refine lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hF_nonneg r hr) ?_
-    rintro rfl
-    exact hF_zero.ne' ((mem_roots hF_pos.ne_zero).mp hr).eq_zero
+  have hF_neg : ∀ r ∈ F.roots, r < 0 := fun r hr ↦
+    lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hF_nonneg r hr) <| by
+      rintro rfl
+      exact hF_zero.ne' ((mem_roots hF_pos.ne_zero).mp hr).eq_zero
   exact ⟨hF_deg, hF_pos, hstrict, hstrict.2.1.2, hF_neg,
     positive_coeffs_of_splits_of_pos_of_roots_neg hstrict.2.1.2 hF_pos hF_neg⟩
 
