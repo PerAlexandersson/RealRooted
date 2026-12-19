@@ -1005,44 +1005,21 @@ lemma exists_strictMono_strictlyAlternates_of_le_signVariations
     simpa [signVariations, List.signVariations, d, nz, raw,
       List.map_ofFn] using h
   have hlen : q + 1 ≤ d.length := by lia
-  have hsub : d.Sublist raw :=
-    (List.destutter_sublist (R := fun a b : SignType => a ≠ b) nz).trans
-      List.filter_sublist
+  have hdn : d.Sublist nz := List.destutter_sublist (R := fun a b : SignType => a ≠ b) nz
   obtain ⟨e, he⟩ :=
-    List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp hsub
-  let rows : Fin (q + 1) → Fin m := fun i =>
-    ⟨e (Fin.castLE hlen i), by
-      simpa [raw] using (e (Fin.castLE hlen i)).isLt⟩
-  refine ⟨rows, ?_, ?_⟩
-  · intro i j hij
-    change (e (Fin.castLE hlen i) : ℕ) <
-      (e (Fin.castLE hlen j) : ℕ)
-    exact e.strictMono (Fin.strictMono_castLE hlen hij)
-  · intro i
-    let k0 : Fin d.length := Fin.castLE hlen i.castSucc
-    let k1 : Fin d.length := Fin.castLE hlen i.succ
-    have hklt : (i : ℕ) + 1 < d.length := by lia
-    have hchain : d.IsChain (· ≠ ·) :=
-      List.isChain_destutter (R := fun a b : SignType => a ≠ b) nz
-    have hkd : d.get k0 ≠ d.get k1 := by simpa [k0, k1] using hchain.getElem (i : ℕ) hklt
-    have hk (j : Fin d.length) : d.get j ≠ 0 := by
-      have hm : d.get j ∈ nz :=
-        (List.destutter_sublist
-          (R := fun a b : SignType => a ≠ b) nz).mem
-            (List.get_mem d j)
-      exact of_decide_eq_true (List.mem_filter.mp hm).2
-    have he0 :
-        d.get k0 = SignType.sign (y (rows i.castSucc)) := by
-      simpa [raw, rows, k0, Function.comp_apply] using he k0
-    have he1 :
-        d.get k1 = SignType.sign (y (rows i.succ)) := by
-      simpa [raw, rows, k1, Function.comp_apply] using he k1
-    apply mul_neg_of_sign_ne
-    · rw [← he0]
-      exact hk k0
-    · rw [← he1]
-      exact hk k1
-    · rwa [← he0, ← he1]
+    List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp (hdn.trans List.filter_sublist)
+  have hy (k : Fin d.length) :
+      d.get k = SignType.sign (y ⟨e k, by simpa [raw] using (e k).isLt⟩) := by
+    simpa [raw, Function.comp_apply] using he k
+  have hz (k : Fin d.length) : SignType.sign (y ⟨e k, by simpa [raw] using (e k).isLt⟩) ≠ 0 :=
+    hy k ▸ of_decide_eq_true (List.mem_filter.mp (hdn.mem (List.get_mem d k))).2
+  refine ⟨fun i => ⟨e (Fin.castLE hlen i), by simpa [raw] using (e _).isLt⟩,
+    fun i j hij => e.strictMono (Fin.strictMono_castLE hlen hij), fun i => ?_⟩
+  have hchain : d.IsChain (· ≠ ·) :=
+    List.isChain_destutter (R := fun a b : SignType => a ≠ b) nz
+  refine mul_neg_of_sign_ne (hz _) (hz _) ?_
+  have := hchain.getElem (i : ℕ) (by lia)
+  simpa [← hy] using this
 
 /-- A strictly alternating subsequence gives a lower bound on the sign
 variations of the ambient vector. -/

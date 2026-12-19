@@ -152,47 +152,32 @@ theorem exists_morrisBRootLift {q : ℕ} {t : ℝ} (ht : 0 ≤ t)
         (Finset.univ.val.map y).esymm ((k : ℕ) + 1) =
           morrisBScale q t k *
             (Finset.univ.val.map x).esymm ((k : ℕ) + 1) := by
-  let f : ℂ[X] := polarizationRootPolynomial x
   let a : ℝ := Real.exp (t * (q * (q - 1) : ℕ))
   let Tf : ℂ[X] := BorceaBranden.realDiagonalOperator
-    (quadraticExponentialMultiplier t) f
+    (quadraticExponentialMultiplier t) (polarizationRootPolynomial x)
   let g : ℂ[X] := Polynomial.C (a : ℂ) * Tf
-  have hfmonic : f.Monic := monic_polarizationRootPolynomial x
-  have hf0 : f ≠ 0 := hfmonic.ne_zero
-  have hfroots : ∀ z ∈ f.roots, 0 < z.im := by
-    intro z hz
-    obtain ⟨i, rfl⟩ := exists_eq_of_isRoot_polarizationRootPolynomial
-      (Polynomial.isRoot_of_mem_roots hz)
-    exact hx i
-  have hTfroots : ∀ z ∈ Tf.roots, 0 < z.im := by
-    exact BorceaBranden.IsPFMultiplierSequence.roots_im_pos_complexDiagonal
-      (isPFMultiplierSequence_quadraticExponentialMultiplier ht)
-      (fun _ => Real.exp_ne_zero _) hf0 hfroots
+  have hTfroots : ∀ z ∈ Tf.roots, 0 < z.im :=
+    BorceaBranden.IsPFMultiplierSequence.roots_im_pos_complexDiagonal
+      (isPFMultiplierSequence_quadraticExponentialMultiplier ht) (fun _ => Real.exp_ne_zero _)
+      (monic_polarizationRootPolynomial x).ne_zero fun z hz => by
+        obtain ⟨i, rfl⟩ := exists_eq_of_isRoot_polarizationRootPolynomial
+          (Polynomial.isRoot_of_mem_roots hz)
+        exact hx i
   obtain ⟨hgmonic, hgdeg⟩ := scaled_complexDiagonal_monic_and_natDegree x
-  have hgcard : g.roots.card = q := by rw [IsAlgClosed.card_roots_eq_natDegree, hgdeg]
-  obtain ⟨y, hyroots⟩ := exists_fin_map_eq_of_card_eq g.roots hgcard
-  refine ⟨y, ?_, ?_⟩
-  · intro i
-    have hyroot : y i ∈ g.roots := by
-      rw [← hyroots]
-      simp
-    have ha0 : (a : ℂ) ≠ 0 := by simp [a]
-    have : y i ∈ Tf.roots := by rwa [← Polynomial.roots_C_mul Tf ha0]
-    exact hTfroots (y i) this
+  obtain ⟨y, hyroots⟩ := exists_fin_map_eq_of_card_eq g.roots
+    (by rw [IsAlgClosed.card_roots_eq_natDegree, hgdeg])
+  refine ⟨y, fun i => hTfroots (y i) ?_, fun k => ?_⟩
+  · rw [← Polynomial.roots_C_mul Tf (Complex.ofReal_ne_zero.mpr (Real.exp_ne_zero _)),
+      ← hyroots]
+    simp
   · have hpoly : polarizationRootPolynomial y = g := by
       unfold polarizationRootPolynomial
       rw [hyroots]
       exact (IsAlgClosed.splits g).eq_prod_roots_of_monic hgmonic |>.symm
-    intro k
-    have hcoeff := congrArg
-      (fun p : ℂ[X] => p.coeff (q - ((k : ℕ) + 1))) hpoly
-    rw [coeff_polarizationRootPolynomial y
-      (Nat.succ_le_iff.mpr k.isLt)] at hcoeff
-    rw [scaledDiagonal_coeff t x k] at hcoeff
-    have hsign : (-1 : ℂ) ^ ((k : ℕ) + 1) ≠ 0 :=
-      pow_ne_zero _ (by norm_num)
-    apply mul_left_cancel₀ hsign
-    rw [Nat.succ_eq_add_one] at hcoeff
+    have hcoeff := congrArg (fun p : ℂ[X] => p.coeff (q - ((k : ℕ) + 1))) hpoly
+    rw [coeff_polarizationRootPolynomial y (Nat.succ_le_iff.mpr k.isLt),
+      scaledDiagonal_coeff t x k, Nat.succ_eq_add_one] at hcoeff
+    apply mul_left_cancel₀ (pow_ne_zero ((k : ℕ) + 1) (by norm_num : (-1 : ℂ) ≠ 0))
     rw [hcoeff]
     ring
 

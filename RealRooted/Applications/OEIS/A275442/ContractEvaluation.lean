@@ -102,45 +102,30 @@ private theorem exists_quadratic_decomposition {k g : ℝ} (hk : 1 < k) :
     C ((k + 1) * numeratorWeight k g) * X) * (dominantFactor k)⁻¹
   let S : PowerSeries ℝ := (C (residualInitial k g) +
     C (k * numeratorWeight k g) * X) * (residualFactor k)⁻¹
+  have hd : constantCoeff (dominantFactor k) ≠ 0 := by simp [dominantFactor]
+  have hr : constantCoeff (residualFactor k) ≠ 0 := by simp [residualFactor]
   have hD : dominantFactor k * D = C (amplitude k g) -
       C ((k + 1) * numeratorWeight k g) * X := by
-    dsimp [D]
-    rw [mul_left_comm, PowerSeries.mul_inv_cancel _ (by simp [dominantFactor]), mul_one]
+    rw [mul_left_comm, PowerSeries.mul_inv_cancel _ hd, mul_one]
   have hD' : (1 + C (-(k + 1)) * X + C (dominantCoeff k) * X ^ 2) * D =
       C (amplitude k g) + C (-((k + 1) * numeratorWeight k g)) * X := by
     simpa only [dominantFactor, map_neg, neg_mul, sub_eq_add_neg] using hD
   have hS : residualFactor k * S = C (residualInitial k g) +
       C (k * numeratorWeight k g) * X := by
-    dsimp [S]
-    rw [mul_left_comm, PowerSeries.mul_inv_cancel _ (by simp [residualFactor]), mul_one]
-  have hDrec : (LinearRecurrence.quadratic (k + 1) (-dominantCoeff k)).IsSolution
-      (fun i ↦ coeff i D) := by
-    simpa only [neg_neg] using coeff_isSolution_of_quadratic_mul_eq_linear hD'
-  have hSrec : (LinearRecurrence.quadratic (-k) (-residualCoeff k)).IsSolution
-      (fun i ↦ coeff i S) := coeff_isSolution_of_quadratic_mul_eq_linear hS
+    rw [mul_left_comm, PowerSeries.mul_inv_cancel _ hr, mul_one]
   have hDi := coeff_zero_one_of_quadratic_mul_eq_linear hD'
   have hSi := coeff_zero_one_of_quadratic_mul_eq_linear hS
   have hsum : C (weight k) * generatingSeries g (coordinate k) = D + S := by
-    apply mul_left_cancel₀ (a := dominantFactor k * residualFactor k) (by
-      intro hzero
-      have := congrArg constantCoeff hzero
-      simp [dominantFactor, residualFactor] at this)
-    calc
-      _ = C (weight k) * (1 - C g * X ^ 2) := by
-        rw [factorization hk]
-        calc
-          _ = C (weight k) * ((1 - X - X ^ 2 - C (coordinate k) * X ^ 4) *
-              generatingSeries g (coordinate k)) := by ring
-          _ = _ := by rw [denominator_mul_generatingSeries]
-      _ = _ := by
-        rw [partial_fractions hk, ← hD, ← hS]
-        ring
-  refine ⟨fun i ↦ coeff i D, fun i ↦ coeff i S, hDrec, hSrec, ?_, hDi.1, hSi.1, ?_⟩
-  · intro i
-    simpa only [coeff_C_mul, map_add, coeff_generatingSeries] using congrArg (coeff i) hsum
-  · change coeff 1 S = k * (numeratorWeight k g - residualInitial k g)
-    rw [hSi.2]
-    ring
+    refine mul_left_cancel₀ (a := dominantFactor k * residualFactor k)
+      (mul_ne_zero (fun h => hd (by simp [h])) (fun h => hr (by simp [h]))) ?_
+    linear_combination (C (weight k) * generatingSeries g (coordinate k)) * factorization hk +
+      C (weight k) * denominator_mul_generatingSeries g (coordinate k) + partial_fractions hk -
+      residualFactor k * hD - dominantFactor k * hS
+  refine ⟨fun i ↦ coeff i D, fun i ↦ coeff i S, ?_,
+    coeff_isSolution_of_quadratic_mul_eq_linear hS, fun i ↦ ?_, hDi.1, hSi.1,
+    hSi.2.trans (by ring)⟩
+  · simpa only [neg_neg] using coeff_isSolution_of_quadratic_mul_eq_linear hD'
+  · simpa only [coeff_C_mul, map_add, coeff_generatingSeries] using congrArg (coeff i) hsum
 
 /-- At every admissible trigonometric node, all rows of the numerator interval
 have their expected strict signs; no rank-dependent cutoff is needed. -/
