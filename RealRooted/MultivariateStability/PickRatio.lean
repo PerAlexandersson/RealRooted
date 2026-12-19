@@ -258,24 +258,20 @@ private lemma deriv_congr_open (f g : ℝ → ℝ) (U : Set ℝ) (hU : IsOpen U)
   exact ⟨key t ht, Filter.EventuallyEq.deriv_eq (Filter.eventually_of_mem (hU.mem_nhds ht) key)⟩
 
 /-- The explicit computation for `Q + Σ c_r/(x - r)`. -/
-private lemma explicit_derivs (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
+private theorem explicit_derivs (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
     (hQ : Q.natDegree ≤ 1) (hb : Q.coeff 1 ≤ 0) (hc : ∀ r ∈ S, 0 < c r) (t : ℝ)
     (ht : ∀ r ∈ S, r < t) :
     deriv (fun s => Q.eval s + ∑ r ∈ S, c r / (s - r)) t ≤ 0 ∧
       deriv (deriv (fun s => Q.eval s + ∑ r ∈ S, c r / (s - r))) t ≥ 0 := by
-  set U : Set ℝ := ⋂ r ∈ S, Set.Ioi r
-  have hU : IsOpen U := isOpen_biInter_finset fun r _ => isOpen_Ioi
-  have htU : t ∈ U := Set.mem_iInter₂.2 ht
   have hQe := eq_X_add_C_of_natDegree_le_one hQ
-  have d1 : ∀ x ∈ U, HasDerivAt (fun s => Q.eval s + ∑ r ∈ S, c r / (s - r))
-      (Q.coeff 1 + ∑ r ∈ S, c r * (-1 / (x - r) ^ 2)) x := by
-    intro x hx
-    have hx' : ∀ r ∈ S, x - r ≠ 0 := fun r hr =>
-      sub_ne_zero.2 (ne_of_gt (Set.mem_iInter₂.1 hx r hr))
+  have d1 : ∀ x, (∀ r ∈ S, r < x) → HasDerivAt (fun s => Q.eval s + ∑ r ∈ S, c r / (s - r))
+      (Q.coeff 1 + ∑ r ∈ S, c r * (-1 / (x - r) ^ 2)) x := fun x hx => by
     have hQd : HasDerivAt (fun s => Q.eval s) (Q.coeff 1) x := by
       rw [hQe]; simpa using ((hasDerivAt_id x).const_mul (Q.coeff 1)).add_const (Q.coeff 0)
     refine hQd.add (HasDerivAt.fun_sum fun r hr => ?_)
-    exact (((hasDerivAt_id x).sub_const r).inv (hx' r hr)).const_mul (c r)
+    exact (((hasDerivAt_id x).sub_const r).inv (sub_ne_zero.2 (hx r hr).ne')).const_mul (c r)
+  have hev : ∀ᶠ x in nhds t, ∀ r ∈ S, r < x :=
+    (Filter.eventually_all_finset S).2 fun r hr => eventually_gt_nhds (ht r hr)
   have d2 : HasDerivAt (fun x => Q.coeff 1 + ∑ r ∈ S, c r * (-1 / (x - r) ^ 2))
       (∑ r ∈ S, c r * (2 * (t - r) / ((t - r) ^ 2) ^ 2)) t := by
     have h := (hasDerivAt_const t (Q.coeff 1)).add (HasDerivAt.fun_sum (u := S) fun r hr =>
@@ -290,21 +286,13 @@ private lemma explicit_derivs (Q : ℝ[X]) (S : Finset ℝ) (c : ℝ → ℝ)
         neg_mul, Finset.sum_neg_distrib, zero_add]
       rw [← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun r _ => by ring
-  have hderiv : ∀ x ∈ U, deriv (fun s => Q.eval s + ∑ r ∈ S, c r / (s - r)) x =
-      Q.coeff 1 + ∑ r ∈ S, c r * (-1 / (x - r) ^ 2) := fun x hx => (d1 x hx).deriv
   refine ⟨?_, ?_⟩
-  · rw [hderiv t htU]
-    have hsum : ∑ r ∈ S, c r * (-1 / (t - r) ^ 2) ≤ 0 :=
-      Finset.sum_nonpos fun r hr => by
-        exact mul_nonpos_of_nonneg_of_nonpos (hc r hr).le
-          (div_nonpos_of_nonpos_of_nonneg (by norm_num) (sq_nonneg _))
-    linarith
-  · rw [Filter.EventuallyEq.deriv_eq (Filter.eventually_of_mem (hU.mem_nhds htU) hderiv),
-      d2.deriv]
-    exact Finset.sum_nonneg fun r hr => by
-      have hcr := hc r hr
-      have hpos : 0 < t - r := sub_pos.2 (ht r hr)
-      positivity
+  · rw [(d1 t ht).deriv]
+    exact add_nonpos hb (Finset.sum_nonpos fun r hr => mul_nonpos_of_nonneg_of_nonpos
+      (hc r hr).le (div_nonpos_of_nonpos_of_nonneg (by norm_num) (sq_nonneg _)))
+  · rw [Filter.EventuallyEq.deriv_eq (hev.mono fun x hx => (d1 x hx).deriv), d2.deriv]
+    exact Finset.sum_nonneg fun r hr => mul_nonneg (hc r hr).le
+      (by have := sub_pos.2 (ht r hr); positivity)
 
 /-- The case where `F` and `G` have no common real root. -/
 private lemma coprime_case (F G : ℝ[X]) (hF : F ≠ 0) (hs : F.Splits)

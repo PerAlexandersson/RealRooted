@@ -298,42 +298,20 @@ theorem normalizedDiagonalContraction_eq_diagonal_sum
             (binaryRunSourceIndex k k) := by
   classical
   rw [normalizedDiagonalContraction_eq_box_sum]
-  calc
-    _ = ∑ a : Fin (n + 1) × Fin (n + 1),
-        if a.1 = a.2 then
-          MvPolynomial.C
-              ((-1 : ℂ) ^ (a.1 : ℕ) *
-                (Nat.choose n a.1 : ℂ)⁻¹) *
-            sourceCoefficientGeneral P
-              (binaryRunSourceIndex a.1 a.2)
-        else 0 := by
-      apply Fintype.sum_equiv (binaryRunDegreeBoxEquiv n)
-      intro a
-      by_cases hdiag : a.1 0 = a.1 1
-      · have hindex :
-            a.1 = binaryRunSourceIndex (a.1 0) (a.1 1) := by
-          ext i
-          fin_cases i <;> simp [binaryRunSourceIndex]
-        have hchooseOne : (Nat.choose n (a.1 1) : ℂ) ≠ 0 := by
-          exact_mod_cast Nat.ne_of_gt (Nat.choose_pos (a.2 1))
-        have hscalar :
-            ((Nat.choose n (a.1 1) * Nat.choose n (a.1 1) : ℕ) : ℂ)⁻¹ *
-                ((-1 : ℂ) ^ (a.1 1) * Nat.choose n (a.1 1)) =
-              (-1 : ℂ) ^ (a.1 1) * (Nat.choose n (a.1 1) : ℂ)⁻¹ := by
-          push_cast
-          field_simp
-        rw [hindex, boxChoose_binaryRunSourceIndex, hdiag]
-        simp only [binaryRunSourceIndex_zero, binaryRunSourceIndex_one]
-        rw [hscalar]
-        simp [binaryRunDegreeBoxEquiv, hdiag]
-      · have hfin :
-            (⟨a.1 0, Nat.lt_succ_of_le (a.2 0)⟩ : Fin (n + 1)) ≠
-              ⟨a.1 1, Nat.lt_succ_of_le (a.2 1)⟩ := by
-          exact fun h => hdiag (Fin.ext_iff.mp h)
-        simp [binaryRunDegreeBoxEquiv, hdiag, hfin]
-    _ = _ := by
-      rw [Fintype.sum_prod_type]
-      simp
+  refine (Fintype.sum_of_injective (fun k : Fin (n + 1) => (binaryRunDegreeBoxEquiv n).symm (k, k))
+    ((binaryRunDegreeBoxEquiv n).symm.injective.comp fun a b h => (Prod.ext_iff.1 h).1) _ _
+    ?_ fun k => ?_).symm
+  · intro a ha
+    refine ite_eq_right fun h => ha ⟨⟨a.1 0, Nat.lt_succ_of_le (a.2 0)⟩, ?_⟩
+    apply Subtype.ext
+    ext i
+    fin_cases i <;> simp [binaryRunSourceIndex, h]
+  · have hne : (Nat.choose n k : ℂ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by lia)).ne'
+    simp only [binaryRunDegreeBoxEquiv_symm_apply, binaryRunSourceIndex_zero,
+      binaryRunSourceIndex_one, boxChoose_binaryRunSourceIndex, ite_true]
+    congr 2
+    push_cast
+    field_simp
 
 /-- The normalized diagonal contraction preserves upper-half-plane stability,
 up to the zero polynomial. -/

@@ -70,48 +70,21 @@ private theorem interl_hadamardProduct_of_kreinDeleted {g q f p : ℝ[X]} {u v :
     (hg : IsPFPolynomial g) (hq : IsPFPolynomial q) (hg0 : g ≠ 0) (hq0 : q ≠ 0)
     (hgfactor : g = (X - C u) * f) (hqfactor : q = (X - C v) * p) :
     Interl (hadamardProduct f p) (hadamardProduct g q) := by
-  have hfsummand : IsKreinSummand g f := Or.inr ⟨u, hgfactor⟩
-  have hpsummand : IsKreinSummand q p := Or.inr ⟨v, hqfactor⟩
-  have hf : IsPFPolynomial f := hfsummand.isPFPolynomial hg
-  have hp : IsPFPolynomial p := hpsummand.isPFPolynomial hq
-  have hu_root : g.IsRoot u := by
-    rw [hgfactor, Polynomial.IsRoot.def, eval_mul, eval_sub, eval_X, eval_C]
-    ring
-  have hv_root : q.IsRoot v := by
-    rw [hqfactor, Polynomial.IsRoot.def, eval_mul, eval_sub, eval_X, eval_C]
-    ring
-  have hu : u ≤ 0 :=
-    hg.roots_nonpos u ((mem_roots hg0).mpr hu_root)
-  have hv : v ≤ 0 :=
-    hq.roots_nonpos v ((mem_roots hq0).mpr hv_root)
-  let B : ℝ[X] := factorialHadamardProduct f (divFactorial p)
-  let S₁ : ℝ[X] :=
-    factorialHadamardProduct f (divFactorial p - C v * derivative (divFactorial p))
-  let S₂ : ℝ[X] :=
-    factorialHadamardProduct f (antiderivative (divFactorial p) - C v * divFactorial p)
-  have hfirst : Interl B (X * S₁) := by
-    change Interl (factorialHadamardProduct f (divFactorial p))
-      (X * factorialHadamardProduct f (divFactorial p - C v * derivative (divFactorial p)))
-    exact factorialHadamardProduct_firstDoubleDeletedTerm_interl hf hp hv
-  have hsecond : Interl B S₂ := by
-    change Interl (factorialHadamardProduct f (divFactorial p))
-      (factorialHadamardProduct f (antiderivative (divFactorial p) - C v * divFactorial p))
-    exact factorialHadamardProduct_secondDoubleDeletedTerm_interl hf hq hq0 hqfactor
-  have hS₁ : IsPFPolynomial S₁ := by
-    change IsPFPolynomial
-      (factorialHadamardProduct f (divFactorial p - C v * derivative (divFactorial p)))
-    exact hf.factorialHadamardProduct (divFactorial_sub_C_mul_derivative_pf hp hv)
-  have hS₂ : IsPFPolynomial S₂ := by
-    change IsPFPolynomial
-      (factorialHadamardProduct f (antiderivative (divFactorial p) - C v * divFactorial p))
-    simpa [hqfactor, divFactorial_X_sub_C_mul] using hf.factorialHadamardProduct hq.divFactorial
-  have hcombo :
-      Interl B (C (1 : ℝ) * (X * S₁) + C (-u) * S₂) :=
-    interl_nonneg_combo_right_of_common_left_of_nonneg hfirst hsecond
-      hS₁.X_mul.hasNonnegCoeffs hS₂.hasNonnegCoeffs zero_le_one (by linarith)
+  have hf : IsPFPolynomial f :=
+    (show IsKreinSummand g f from Or.inr ⟨u, hgfactor⟩).isPFPolynomial hg
+  have hp : IsPFPolynomial p :=
+    (show IsKreinSummand q p from Or.inr ⟨v, hqfactor⟩).isPFPolynomial hq
+  have hu : u ≤ 0 := hg.roots_nonpos u ((mem_roots hg0).mpr (by simp [hgfactor]))
+  have hv : v ≤ 0 := hq.roots_nonpos v ((mem_roots hq0).mpr (by simp [hqfactor]))
+  have hS₁ := hf.factorialHadamardProduct (divFactorial_sub_C_mul_derivative_pf hp hv)
+  have hS₂ := hf.factorialHadamardProduct hq.divFactorial
+  rw [hqfactor, divFactorial_X_sub_C_mul] at hS₂
+  have hcombo := interl_nonneg_combo_right_of_common_left_of_nonneg
+    (factorialHadamardProduct_firstDoubleDeletedTerm_interl hf hp hv)
+    (factorialHadamardProduct_secondDoubleDeletedTerm_interl hf hq hq0 hqfactor)
+    hS₁.X_mul.hasNonnegCoeffs hS₂.hasNonnegCoeffs zero_le_one (neg_nonneg.2 hu)
   rw [← factorialHadamardProduct_divFactorial_right f p, hgfactor, hqfactor,
     hadamardProduct_X_sub_C_mul_X_sub_C_mul_eq]
-  change Interl B (X * S₁ - C u * S₂)
   simpa [sub_eq_add_neg, C_neg, neg_mul] using hcombo
 
 namespace IsKreinSummand

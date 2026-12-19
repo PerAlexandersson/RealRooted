@@ -86,40 +86,26 @@ private theorem jointWeight_of_disjoint (w : ∀ i, A i → ℝ)
   refine prod_congr rfl fun i _ => ?_
   by_cases hex : ∃ v ∈ S, ∃ a, request v i = some a
   · obtain ⟨v, hv, a, ha⟩ := hex
-    have hnone (u : V) (hu : u ∈ S) (hne : u ≠ v) : request u i = none := by
-      cases hreq : request u i with
-      | none => rfl
-      | some b => exact (hsep u hu v hv hne i b a hreq ha).elim
     have hlocal (b : A i) :
         (∀ u ∈ S, ∀ c, request u i = some c → b = c) ↔ b = a := by
-      constructor
-      · exact fun h => h v hv a ha
-      · intro hb u hu c hc
-        by_cases huv : u = v
-        · subst u
-          have hac := Option.some.inj (ha.symm.trans hc)
-          exact hb.trans hac
-        · rw [hnone u hu huv] at hc
-          contradiction
+      refine ⟨fun h => h v hv a ha, ?_⟩
+      rintro rfl u hu c hc
+      by_cases huv : u = v
+      · subst huv
+        exact Option.some.inj (ha.symm.trans hc)
+      · exact (hsep u hu v hv huv i c b hc ha).elim
     simp only [hlocal]
     rw [Finset.sum_ite_eq', ite_eq_left (mem_univ a),
-      prod_eq_single_of_mem v hv (fun u hu huv => by rw [hnone u hu huv]; rfl)]
-    rw [ha]
-    rfl
-  · have hnone (v : V) (hv : v ∈ S) : request v i = none := by
-      cases hreq : request v i with
-      | none => rfl
-      | some a => exact (hex ⟨v, hv, a, hreq⟩).elim
-    have hlocal (a : A i) : ∀ v ∈ S, ∀ b, request v i = some b → a = b := by
-      intro v hv b hb
-      rw [hnone v hv] at hb
-      contradiction
+      prod_eq_single_of_mem v hv fun u hu huv => ?_, ha]
+    · rfl
+    · exact congrArg (Option.elim · 1 (w i)) (Option.eq_none_iff_forall_ne_some.2 fun b hb =>
+        hsep u hu v hv huv i b a hb ha)
+  · push Not at hex
+    have hlocal (a : A i) : ∀ v ∈ S, ∀ b, request v i = some b → a = b :=
+      fun v hv b hb => (hex v hv b hb).elim
     simp only [ite_eq_left (hlocal _), hw]
-    symm
-    apply prod_eq_one
-    intro v hv
-    rw [hnone v hv]
-    rfl
+    exact (prod_eq_one fun v hv => by
+      rw [Option.eq_none_iff_forall_ne_some.2 (hex v hv)]; rfl).symm
 
 /-- Independent requests have the joint probabilities of a weighted independence polynomial.
 The two graph hypotheses express disjoint resources and incompatible shared requests. -/

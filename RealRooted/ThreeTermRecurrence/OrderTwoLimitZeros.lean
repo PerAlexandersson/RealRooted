@@ -455,37 +455,16 @@ theorem isLimitOfZeros_two_step_of_analytic_sqrt
       ((A z + d z) / 2) / ((A z - d z) / 2) =
         ((A z₀ + d z₀) / 2) / ((A z₀ - d z₀) / 2)) :
     Complex.IsLimitOfZeros W z₀ := by
-  let u : ℂ → ℂ := fun z => (A z + d z) / 2
-  let v : ℂ → ℂ := fun z => (A z - d z) / 2
-  have hdev : ∀ᶠ z in 𝓝 z₀, d z ≠ 0 := hd.continuousAt.eventually_ne hd0
-  obtain ⟨δ, hδ, hdball⟩ := Metric.mem_nhds_iff.mp hdev
-  let η := min ρ δ
-  have hη : 0 < η := lt_min hρ hδ
-  have hηρ : ball z₀ η ⊆ ball z₀ ρ := ball_subset_ball (min_le_left _ _)
-  have hηδ : ball z₀ η ⊆ ball z₀ δ := ball_subset_ball (min_le_right _ _)
-  have hroots : ∀ z ∈ ball z₀ η,
-      u z + v z = A z ∧ u z * v z = -B z ∧ u z ≠ v z := by
-    intro z hz
-    have hdz : d z ≠ 0 := hdball (hηδ hz)
-    have hsq := hdsq z (hηρ hz)
-    refine ⟨?_, ?_, ?_⟩
-    · dsimp [u, v]
-      ring
-    · dsimp [u, v]
-      linear_combination (-1 / 4 : ℂ) * hsq
-    · intro heqz
-      apply hdz
-      dsimp [u, v] at heqz
-      linear_combination heqz
-  have hu : AnalyticAt ℂ u z₀ := (hA.add hd).div_const
-  have hv : AnalyticAt ℂ v z₀ := (hA.sub hd).div_const
-  have hunu : u z₀ ≠ v z₀ := by
-    intro heqz
-    apply hd0
-    dsimp [u, v] at heqz
-    linear_combination heqz
-  exact isLimitOfZeros_two_step_of_roots hη h0 h1 hrec hroots hU hV
-    hu hv hunu hv0 hcoeffu hcoeffv heq hnconst
+  obtain ⟨δ, hδ, hdball⟩ := Metric.mem_nhds_iff.mp (hd.continuousAt.eventually_ne hd0)
+  have hne : ∀ z, d z ≠ 0 → (A z + d z) / 2 ≠ (A z - d z) / 2 :=
+    fun z h e => h (by linear_combination e)
+  exact isLimitOfZeros_two_step_of_roots (u := fun z => (A z + d z) / 2)
+    (v := fun z => (A z - d z) / 2) (lt_min hρ hδ) h0 h1 hrec
+    (fun z hz => ⟨by ring, by
+      linear_combination (-1 / 4 : ℂ) * hdsq z (ball_subset_ball (min_le_left _ _) hz),
+      hne z (hdball (ball_subset_ball (min_le_right _ _) hz))⟩)
+    hU hV (hA.add hd).div_const (hA.sub hd).div_const (hne z₀ hd0) hv0 hcoeffu hcoeffv heq
+    hnconst
 
 end RealRooted
 

@@ -208,43 +208,31 @@ lemma jacobi_minor (A B : Matrix (Fin N) (Fin N) ℝ) (hAB : A * B = 1) {s t : F
   set et := sortEquiv t ht
   set Ap := A.submatrix et es with hAp
   set Bp := B.submatrix es et with hBp
-  have hP : Ap * Bp = 1 := by
+  have hP' : Ap * Bp = 1 := by
     rw [hAp, hBp, Matrix.submatrix_mul_equiv, hAB, Matrix.submatrix_one_equiv]
-  have hAb : Ap = Matrix.fromBlocks Ap.toBlocks₁₁ Ap.toBlocks₁₂ Ap.toBlocks₂₁ Ap.toBlocks₂₂ :=
-    Matrix.fromBlocks_toBlocks Ap |>.symm
-  have hBb : Bp = Matrix.fromBlocks Bp.toBlocks₁₁ Bp.toBlocks₁₂ Bp.toBlocks₂₁ Bp.toBlocks₂₂ :=
-    Matrix.fromBlocks_toBlocks Bp |>.symm
-  have hP' := hP
-  rw [hAb, hBb, Matrix.fromBlocks_multiply, ← Matrix.fromBlocks_one, Matrix.fromBlocks_inj] at hP'
+  rw [← Matrix.fromBlocks_toBlocks Ap, ← Matrix.fromBlocks_toBlocks Bp,
+    Matrix.fromBlocks_multiply, ← Matrix.fromBlocks_one, Matrix.fromBlocks_inj] at hP'
   obtain ⟨e11, -, e21, -⟩ := hP'
   have key : Ap * Matrix.fromBlocks Bp.toBlocks₁₁ 0 Bp.toBlocks₂₁ 1 =
       Matrix.fromBlocks 1 Ap.toBlocks₁₂ 0 Ap.toBlocks₂₂ := by
-    conv_lhs => rw [hAb]
+    conv_lhs => rw [← Matrix.fromBlocks_toBlocks Ap]
     rw [Matrix.fromBlocks_multiply]
     simp [e11, e21]
   have hdet := congrArg Matrix.det key
   rw [Matrix.det_mul, Matrix.det_fromBlocks_zero₁₂, Matrix.det_fromBlocks_zero₂₁] at hdet
   simp only [Matrix.det_one, mul_one, one_mul] at hdet
-  have hB11 : Bp.toBlocks₁₁ = B.submatrix (s.orderEmbOfFin hs) (t.orderEmbOfFin ht) := by
-    ext i j; simp [Bp, es, et, Matrix.toBlocks₁₁, sortEquiv, finSumEquivOfFinset_inl]
-  have hA22 : Ap.toBlocks₂₂ =
-      A.submatrix (tᶜ.orderEmbOfFin (Finset.card_compl_of_card_eq ht))
-        (sᶜ.orderEmbOfFin (Finset.card_compl_of_card_eq hs)) := by
-    ext i j; simp [Ap, es, et, Matrix.toBlocks₂₂, sortEquiv, finSumEquivOfFinset_inr]
-  have hApdet : Ap.det = (-1 : ℝ) ^ (∑ z ∈ s, (z : ℕ) + ∑ z ∈ t, (z : ℕ)) * A.det := by
+  have hApdet :
+      Ap.det = (-1 : ℝ) ^ (∑ z ∈ s, (z : ℕ) + ∑ z ∈ t, (z : ℕ)) * A.det := by
     have : Ap = (A.submatrix es es).submatrix (et.trans es.symm) id := by ext i j; simp [Ap]
     rw [this, Matrix.det_permute, Matrix.det_submatrix_equiv_self]
-    have hsg : Perm.sign (et.trans es.symm) = Perm.sign (es.symm.trans et) := by
-      rw [← Perm.sign_trans_trans_symm (es.symm.trans et) es]
-      congr 1
-      ext z; simp
-    rw [hsg]
-    have := sign_sortEquiv hs ht
-    have h2 : ((Perm.sign (es.symm.trans et) : ℤ) : ℝ) =
-        (-1 : ℝ) ^ (∑ z ∈ s, (z : ℕ) + ∑ z ∈ t, (z : ℕ)) := by
-      rw [this]; push_cast; rfl
-    rw [h2]
-  rw [← hB11, ← hA22, ← hdet, hApdet]
+    rw [show Perm.sign (et.trans es.symm) = Perm.sign (es.symm.trans et) by
+      rw [← Perm.sign_trans_trans_symm (es.symm.trans et) es]; congr 1; ext z; simp]
+    congr 1
+    exact_mod_cast sign_sortEquiv hs ht
+  rw [← hApdet]
+  convert hdet using 3 <;> ext i j <;>
+    simp [Bp, es, et, Ap, Matrix.toBlocks₁₁, Matrix.toBlocks₂₂, sortEquiv,
+      finSumEquivOfFinset_inl, finSumEquivOfFinset_inr]
 
 private lemma orderEmbOfFin_image {k : ℕ} {r : Fin k → Fin N} (hr : StrictMono r) :
     ∃ h : (Finset.univ.image r).card = k, ⇑((Finset.univ.image r).orderEmbOfFin h) = r := by

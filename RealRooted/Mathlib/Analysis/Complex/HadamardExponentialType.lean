@@ -132,6 +132,7 @@ private theorem log_norm_weierstrassFactorOne_ge {u : ℂ} (hu : u ≠ 1) :
     -(2 * ‖u‖ ^ (3 / 2 : ℝ)) +
         (if 1 / 2 ≤ ‖u‖ then min 0 (Real.log ‖1 - u‖) else 0) ≤
       Real.log ‖weierstrassFactorOne u‖ := by
+  have hu0 : 0 ≤ ‖u‖ := norm_nonneg u
   by_cases hs : 1 / 2 ≤ ‖u‖
   · rw [ite_eq_left hs]
     have hne : 1 - u ≠ 0 := sub_ne_zero.2 (Ne.symm hu)
@@ -139,42 +140,29 @@ private theorem log_norm_weierstrassFactorOne_ge {u : ℂ} (hu : u ≠ 1) :
       unfold weierstrassFactorOne
       rw [norm_mul, Complex.norm_exp, Real.log_mul (norm_ne_zero_iff.2 hne) (Real.exp_pos _).ne',
         Real.log_exp]
-    rw [e]
-    have h1 : -‖u‖ ≤ u.re := by linarith [Complex.abs_re_le_norm u, neg_abs_le u.re]
-    have hu0 : 0 ≤ ‖u‖ := norm_nonneg u
     have h2 : ‖u‖ ≤ 2 * ‖u‖ ^ (3 / 2 : ℝ) := by
-      have e2 : ‖u‖ ^ (3 / 2 : ℝ) = ‖u‖ * ‖u‖ ^ (1 / 2 : ℝ) := by
-        rw [← Real.rpow_one_add' hu0 (by norm_num)]; norm_num
-      have h3 : (1 / 2 : ℝ) ≤ (1 / 2 : ℝ) ^ (1 / 2 : ℝ) :=
-        Real.self_le_rpow_of_le_one (by norm_num) (by norm_num) (by norm_num)
-      have h4 : (1 / 2 : ℝ) ^ (1 / 2 : ℝ) ≤ ‖u‖ ^ (1 / 2 : ℝ) :=
-        Real.rpow_le_rpow (by norm_num) hs (by norm_num)
-      rw [e2]; nlinarith
-    have h5 := min_le_right 0 (Real.log ‖1 - u‖)
-    linarith
+      have h3 : (1 / 2 : ℝ) ≤ ‖u‖ ^ (1 / 2 : ℝ) :=
+        (Real.self_le_rpow_of_le_one (by norm_num) (by norm_num) (by norm_num)).trans
+          (Real.rpow_le_rpow (by norm_num) hs (by norm_num))
+      rw [show ‖u‖ ^ (3 / 2 : ℝ) = ‖u‖ * ‖u‖ ^ (1 / 2 : ℝ) by
+        rw [← Real.rpow_one_add' hu0 (by norm_num)]; norm_num]
+      nlinarith
+    linarith [Complex.abs_re_le_norm u, neg_abs_le u.re, min_le_right 0 (Real.log ‖1 - u‖)]
   · rw [ite_eq_right hs]
     push Not at hs
-    have hu0 : 0 ≤ ‖u‖ := norm_nonneg u
     have hle1 : ‖u‖ ≤ 1 := by linarith
     have hb := Complex.norm_weierstrassFactorOne_sub_one_le hle1
-    have hsq : ‖u‖ ^ 2 ≤ 1 / 4 := by nlinarith
+    have hpos : 0 < 1 - ‖u‖ ^ 2 := by nlinarith
     have hlow : 1 - ‖u‖ ^ 2 ≤ ‖weierstrassFactorOne u‖ := by
-      have := norm_sub_norm_le (1 : ℂ) (weierstrassFactorOne u)
-      rw [norm_one, norm_sub_rev] at this
-      linarith
-    have hpos : 0 < 1 - ‖u‖ ^ 2 := by linarith
-    have hlog : -(2 * ‖u‖ ^ 2) ≤ Real.log (1 - ‖u‖ ^ 2) := by
-      have := Real.one_sub_inv_le_log_of_pos hpos
-      have h6 : -(2 * ‖u‖ ^ 2) ≤ 1 - (1 - ‖u‖ ^ 2)⁻¹ := by
-        have h7 : 1 / (1 - ‖u‖ ^ 2) ≤ 1 + 2 * ‖u‖ ^ 2 := by rw [div_le_iff₀ hpos]; nlinarith
-        rw [one_div] at h7
-        linarith
-      linarith
-    have hmono := Real.log_le_log hpos hlow
+      linarith [norm_sub_norm_le (1 : ℂ) (weierstrassFactorOne u), norm_one (α := ℂ),
+        norm_sub_rev (1 : ℂ) (weierstrassFactorOne u)]
+    have hinv : (1 - ‖u‖ ^ 2)⁻¹ ≤ 1 + 2 * ‖u‖ ^ 2 := by
+      rw [← one_div, div_le_iff₀ hpos]
+      nlinarith [sq_nonneg ‖u‖, mul_le_mul hs.le hs.le hu0 (by norm_num)]
     have hpow : ‖u‖ ^ 2 ≤ ‖u‖ ^ (3 / 2 : ℝ) := by
       rw [← Real.rpow_natCast]
       exact Real.rpow_le_rpow_of_exponent_ge' hu0 hle1 (by norm_num) (by norm_num)
-    linarith
+    linarith [Real.one_sub_inv_le_log_of_pos hpos, Real.log_le_log hpos hlow]
 
 private theorem exists_gap (M : Finset ℝ) (a : ℝ) :
     ∃ R ∈ Set.Icc a (a + 1), ∀ m ∈ M, 1 / (4 * ((M.card : ℝ) + 1)) ≤ |R - m| := by

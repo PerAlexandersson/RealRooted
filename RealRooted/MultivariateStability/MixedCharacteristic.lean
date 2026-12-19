@@ -121,46 +121,19 @@ private theorem oneSubPderiv_sub_le
     (oneSubPderiv i P - H).totalDegree ≤ n - 1 := by
   classical
   have hderivH : (MvPolynomial.pderiv i H).totalDegree ≤ n - 1 := by
-    unfold MvPolynomial.totalDegree
-    apply Finset.sup_le
-    intro m hm
-    have hcoeff : (MvPolynomial.pderiv i H).coeff m ≠ 0 :=
-      MvPolynomial.mem_support_iff.mp hm
+    refine Finset.sup_le fun m hm => ?_
+    have hcoeff := MvPolynomial.mem_support_iff.mp hm
     rw [MvPolynomial.coeff_pderiv] at hcoeff
-    have hHcoeff : H.coeff (m + Finsupp.single i 1) ≠ 0 := by
-      intro hzero
-      simp [hzero] at hcoeff
-    have hmem : m + Finsupp.single i 1 ∈ H.support :=
-      MvPolynomial.mem_support_iff.mpr hHcoeff
-    have hhom := hH.degree_eq_sum_deg_support hmem
-    have hsum : (m + Finsupp.single i 1).sum (fun _ e => e) =
-        m.sum (fun _ e => e) + 1 := by
-      classical
-      rw [Finsupp.sum_add_index]
-      · rw [Finsupp.sum_single_index]
-        simp
-      · intro a ha
-        simp
-      · intro a ha b₁ b₂
-        simp
-    have hle : m.sum (fun _ e => e) + 1 ≤ n := by
-      rw [← hsum]
-      exact hhom.symm.le
-    change m.sum (fun _ e => e) ≤ n - 1
-    exact Nat.le_sub_of_add_le hle
+    have hhom := hH.degree_eq_sum_deg_support
+      (MvPolynomial.mem_support_iff.mpr (left_ne_zero_of_mul hcoeff))
+    have hsum : (m + Finsupp.single i 1).sum (fun _ e => e) = m.sum (fun _ e => e) + 1 := by
+      simp [Finsupp.sum_add_index]
+    exact Nat.le_sub_of_add_le (by rw [← hsum]; exact hhom.symm.le)
   have hderivP : (MvPolynomial.pderiv i P).totalDegree ≤ n - 1 := by
     rw [show P = H + (P - H) by ring, map_add]
-    calc
-      (MvPolynomial.pderiv i H + MvPolynomial.pderiv i (P - H)).totalDegree ≤
-          max (MvPolynomial.pderiv i H).totalDegree
-            (MvPolynomial.pderiv i (P - H)).totalDegree :=
-        MvPolynomial.totalDegree_add _ _
-      _ ≤ n - 1 := by
-        refine max_le hderivH ?_
-        exact (totalDegree_pderiv_le i).trans hP
-  rw [oneSubPderiv]
-  rw [show P - MvPolynomial.pderiv i P - H =
-      (P - H) - MvPolynomial.pderiv i P by ring]
+    exact (MvPolynomial.totalDegree_add _ _).trans
+      (max_le hderivH ((totalDegree_pderiv_le i).trans hP))
+  rw [oneSubPderiv, sub_right_comm]
   exact (MvPolynomial.totalDegree_sub _ _).trans (max_le hP hderivP)
 
 private theorem oneSubPderivList_sub_le

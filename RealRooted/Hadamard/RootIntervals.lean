@@ -65,44 +65,30 @@ theorem norm_le_mul_of_isRoot_map_schurSzegoComp {D : ℕ} {f g : ℝ[X]} {v b :
     ‖z‖ ≤ b * v := by
   by_cases hz0 : z = 0
   · simpa [hz0] using mul_nonneg hb hv
-  have hfmap : (f.map Complex.ofRealHom).natDegree = D := by
-    rw [natDegree_map_eq_of_injective Complex.ofReal_injective, hfdeg]
-  have hgmap : (g.map Complex.ofRealHom).natDegree = D := by
-    rw [natDegree_map_eq_of_injective Complex.ofReal_injective, hgdeg]
+  have hfmap : (f.map Complex.ofRealHom).natDegree = D := by rw [natDegree_map, hfdeg]
+  have hgmap : (g.map Complex.ofRealHom).natDegree = D := by rw [natDegree_map, hgdeg]
   obtain ⟨F₀, hF⟩ := exists_binomialLift_eq (f.map Complex.ofRealHom) hfmap.le
   obtain ⟨G₀, hG⟩ := exists_binomialLift_eq (g.map Complex.ofRealHom) hgmap.le
-  have hsum : ∑ k ∈ Finset.range (D + 1),
-      (Nat.choose D k : ℂ) * F₀.coeff k * G₀.coeff k * z ^ k = 0 := by
-    rwa [← eval_map_schurSzegoComp_eq_sum D f g hF hG z]
-  have hFdeg : (binomialLift D F₀).natDegree = D := by rw [hF, hfmap]
+  have hsum := (eval_map_schurSzegoComp_eq_sum D f g hF hG z).symm.trans hz
   have hg0c : (g.map Complex.ofRealHom).coeff 0 ≠ 0 := by simpa using hg0
-  have hTwdeg : (binomialLift D (apolarTwist D z G₀)).natDegree = D :=
-    natDegree_binomialLift_apolarTwist D z hG hg0c
   have hroots : (binomialLift D F₀).RootsIn (Metric.closedBall 0 v) := fun w hw => by
     rw [hF] at hw
     simpa using hf w hw
-  obtain ⟨w, hwroot, hwmem⟩ := exists_apolarTwist_root_of_grace hv hFdeg hTwdeg hsum hroots
+  obtain ⟨w, hwroot, hwmem⟩ := exists_apolarTwist_root_of_grace hv (by rw [hF, hfmap])
+    (natDegree_binomialLift_apolarTwist D z hG hg0c) hsum hroots
   have hGn : G₀.coeff D ≠ 0 := by
-    have h : (g.map Complex.ofRealHom).coeff D ≠ 0 := by
-      rw [← hgmap]
-      exact leadingCoeff_ne_zero.mpr (fun h0 => by simp [h0] at hg0c)
-    rwa [← hG, coeff_binomialLift, ite_eq_left le_rfl, Nat.choose_self, Nat.cast_one,
-      one_mul] at h
-  have hcoeff0 : (binomialLift D (apolarTwist D z G₀)).coeff 0 ≠ 0 := by
-    rw [coeff_binomialLift, ite_eq_left (Nat.zero_le D), coeff_apolarTwist,
-      ite_eq_left (Nat.zero_le D)]
-    simp [hGn, hz0]
+    have := leadingCoeff_ne_zero.2
+      (show g.map Complex.ofRealHom ≠ 0 from fun h => hg0c (by simp [h]))
+    rwa [← coeff_natDegree, hgmap, ← hG, coeff_binomialLift, ite_eq_left le_rfl, Nat.choose_self,
+      Nat.cast_one, one_mul] at this
   have hwne : w ≠ 0 := by
     rintro rfl
-    exact hcoeff0 (by simpa [Polynomial.coeff_zero_eq_eval_zero] using hwroot)
-  have hμ : (binomialLift D G₀).IsRoot (-z / w) :=
-    (isRoot_binomialLift_apolarTwist_iff D z G₀ hwne).mp hwroot
-  rw [hG] at hμ
-  have hμb := hg _ hμ
-  have hwv : ‖w‖ ≤ v := by simpa using hwmem
-  have hwpos : 0 < ‖w‖ := norm_pos_iff.mpr hwne
-  rw [norm_div, norm_neg, div_le_iff₀ hwpos] at hμb
-  exact hμb.trans (mul_le_mul_of_nonneg_left hwv hb)
+    rw [IsRoot.def, ← coeff_zero_eq_eval_zero, coeff_binomialLift, ite_eq_left (Nat.zero_le D),
+      coeff_apolarTwist, ite_eq_left (Nat.zero_le D)] at hwroot
+    simp [hGn, hz0] at hwroot
+  have hμ := hg _ (hG ▸ (isRoot_binomialLift_apolarTwist_iff D z G₀ hwne).mp hwroot)
+  rw [norm_div, norm_neg, div_le_iff₀ (norm_pos_iff.mpr hwne)] at hμ
+  exact hμ.trans (mul_le_mul_of_nonneg_left (by simpa using hwmem) hb)
 
 /-- A complex root of a splitting nonzero real polynomial is a real root. -/
 private theorem exists_eq_ofReal_of_isRoot_map {p : ℝ[X]} (hp0 : p ≠ 0) (hp : p.Splits) {w : ℂ}
