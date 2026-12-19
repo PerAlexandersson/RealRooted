@@ -160,34 +160,22 @@ theorem eq_smul_of_simple_eigenvalue {m : ℕ}
   choose wBase hwBase_norm hwBase_eig using exists_unit_eigenvector_eigenvaluesInc hM
   let w : Fin m → EuclideanSpace ℝ (Fin m) := fun j ↦ if j = i then w₀ else wBase j
   have hw_norm : ∀ j, ‖w j‖ = 1 := fun j ↦ by
-    dsimp [w]
-    split_ifs with h
-    · exact hw₀_norm
-    · exact hwBase_norm j
+    by_cases h : j = i <;> simp [w, h, hw₀_norm, hwBase_norm]
   have hw_eig : ∀ j, M *ᵥ (w j).ofLp =
       (hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm j)) • (w j).ofLp := fun j ↦ by
-    dsimp [w]
-    split_ifs with h
-    · subst h; exact hw₀_eig
-    · exact hwBase_eig j
+    by_cases h : j = i <;> simp [w, h, hw₀_eig, hwBase_eig]
   let b := orthonormalBasisOfSimpleEigenvectors hM hsimple hw_norm hw_eig
   have hbi : b i = w₀ := by simp [b, w]
-  have hsym : M.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM
   let μ : Fin m → ℝ := fun r ↦ hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm r)
-  have hu_lin : M.toEuclideanLin u = μ i • u :=
-    (toEuclideanLin_eq_smul_iff M u (μ i)).mpr hu_eig
-  have horth : ∀ j : Fin m, j ≠ i → ⟪b j, u⟫_ℝ = 0 := fun j hji ↦ by
-    have hμ_ne : μ j ≠ μ i := fun h ↦ hji (Fin.cast_injective _ (hsimple.injective h))
-    have hbj : M.toEuclideanLin (b j) = μ j • b j := by
-      rw [orthonormalBasisOfSimpleEigenvectors_apply]
-      exact (toEuclideanLin_eq_smul_iff M (w j) (μ j)).mpr (hw_eig j)
-    exact hsym.orthogonalFamily_eigenspaces hμ_ne
-      ⟨b j, Module.End.mem_eigenspace_iff.mpr hbj⟩
-      ⟨u, Module.End.mem_eigenspace_iff.mpr hu_lin⟩
-  calc u = ∑ j : Fin m, (b.repr u).ofLp j • b j := (b.sum_repr u).symm
-    _ = ∑ j : Fin m, ⟪b j, u⟫_ℝ • b j := by
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        rw [OrthonormalBasis.repr_apply_apply]
+  have horth : ∀ j : Fin m, j ≠ i → ⟪b j, u⟫_ℝ = 0 := fun j hji ↦
+    (isSymmetric_toEuclideanLin_iff.mpr hM).orthogonalFamily_eigenspaces
+      (fun h ↦ hji (Fin.cast_injective _ (hsimple.injective h)) : μ j ≠ μ i)
+      ⟨b j, Module.End.mem_eigenspace_iff.mpr (by
+        rw [orthonormalBasisOfSimpleEigenvectors_apply]
+        exact (toEuclideanLin_eq_smul_iff M (w j) (μ j)).mpr (hw_eig j))⟩
+      ⟨u, Module.End.mem_eigenspace_iff.mpr
+        ((toEuclideanLin_eq_smul_iff M u (μ i)).mpr hu_eig)⟩
+  calc u = ∑ j : Fin m, ⟪b j, u⟫_ℝ • b j := (b.sum_repr' u).symm
     _ = ⟪b i, u⟫_ℝ • b i := Finset.sum_eq_single i
         (fun j _ hji ↦ by rw [horth j hji, zero_smul])
         (fun hi ↦ absurd (Finset.mem_univ i) hi)

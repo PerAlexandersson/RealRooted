@@ -27,38 +27,27 @@ private lemma subset_union_image_succ_iff (c : Prop) [Decidable c] (D E : Finset
   split_ifs with h <;> grind
 
 /-- Peeling off the first letter of a permutation. -/
-private lemma desLeCount_succ_aux {n k : ℕ} (hk : k ≤ n + 1) (E : Finset ℕ) :
+private theorem desLeCount_succ_aux {n k : ℕ} (hk : k ≤ n + 1) (E : Finset ℕ) :
     desLeCount (n + 1) k E = ∑ j ∈ range (n + 1),
       if (j < k → 0 ∈ E) then desLeCount n j (shiftDown E) else 0 := by
   have hk' : k < n + 2 := by lia
-  have h1 : ∀ j ∈ range (n + 1), desLeCount n j (shiftDown E) =
+  have h2 : ∀ j ∈ range (n + 1),
+      (if (j < k → 0 ∈ E) then desLeCount n j (shiftDown E) else 0) =
       ∑ σ : Equiv.Perm (Fin (n + 1)),
-        if (σ 0 : ℕ) = j ∧ σ.descentSet ⊆ shiftDown E then 1 else 0 := by
+        if (σ 0 : ℕ) = j ∧ (j < k → 0 ∈ E) ∧ σ.descentSet ⊆ shiftDown E
+          then 1 else 0 := by
     intro j _
     unfold desLeCount
     rw [Finset.card_filter]
-  rw [Finset.sum_congr rfl fun j hj => by rw [h1 j hj]]
-  have h2 : ∀ j ∈ range (n + 1), (if (j < k → 0 ∈ E) then
-      ∑ σ : Equiv.Perm (Fin (n + 1)),
-        if (σ 0 : ℕ) = j ∧ σ.descentSet ⊆ shiftDown E then 1 else 0
-      else 0) = ∑ σ : Equiv.Perm (Fin (n + 1)),
-      if (σ 0 : ℕ) = j ∧ (j < k → 0 ∈ E) ∧ σ.descentSet ⊆ shiftDown E then 1 else 0 := by
-    intro j _
     by_cases h : j < k → 0 ∈ E
     · simp only [eq_true h, ↓reduceIte, true_and]
     · simp only [eq_false h, ↓reduceIte, false_and, and_false, Finset.sum_const_zero]
-  rw [Finset.sum_congr rfl h2, Finset.sum_comm]
   have h3 : ∀ σ : Equiv.Perm (Fin (n + 1)), (∑ j ∈ range (n + 1),
       if (σ 0 : ℕ) = j ∧ (j < k → 0 ∈ E) ∧ σ.descentSet ⊆ shiftDown E then 1 else 0) =
       if ((σ 0 : ℕ) < k → 0 ∈ E) ∧ σ.descentSet ⊆ shiftDown E then 1 else 0 := by
     intro σ
-    have : (σ 0 : ℕ) < n + 1 := (σ 0).2
-    rw [Finset.sum_eq_single (σ 0 : ℕ)]
-    · simp only [true_and]
-    · intro b _ hb
-      simp only [Ne.symm hb, false_and, ↓reduceIte]
-    · exact fun h => absurd (Finset.mem_range.mpr this) h
-  rw [Finset.sum_congr rfl fun σ _ => h3 σ]
+    simp [ite_and, Finset.sum_ite_eq, (σ 0).2]
+  rw [Finset.sum_congr rfl h2, Finset.sum_comm, Finset.sum_congr rfl fun σ _ => h3 σ]
   unfold desLeCount
   rw [Finset.card_filter, ← Equiv.sum_comp Equiv.Perm.decomposeFin'.symm, Fintype.sum_prod_type]
   simp only [Equiv.Perm.decomposeFin'_symm]
@@ -67,11 +56,8 @@ private lemma desLeCount_succ_aux {n k : ℕ} (hk : k ≤ n + 1) (E : Finset ℕ
     simp only [descentSet_decomposeFin'Symm, Equiv.Perm.decomposeFin'Symm_zero,
       subset_union_image_succ_iff, true_and]
   · intro i _ hne
-    refine Finset.sum_eq_zero fun σ _ => ?_
-    refine ite_eq_right_iff.mpr ?_
-    rw [Equiv.Perm.decomposeFin'Symm_zero]
-    rintro ⟨h, -⟩
-    exact absurd (Fin.ext h) hne
+    have hik : (i : ℕ) ≠ k := fun h => hne (Fin.ext h)
+    exact Finset.sum_eq_zero fun σ _ => by simp [Equiv.Perm.decomposeFin'Symm_zero, hik]
   · simp
 
 

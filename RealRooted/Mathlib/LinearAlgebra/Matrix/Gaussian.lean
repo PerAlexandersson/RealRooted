@@ -265,30 +265,12 @@ theorem det_gaussianMatrix_submatrix_eq {n q : ℕ} (a : ℝ)
     ext i j
     simp only [submatrix_apply, gaussianMatrix_apply, of_apply, rowFactor,
       colFactor, E, exponentialKernelMatrix_apply]
-    rw [show
-      -a * ((((rows i : Fin n) : ℕ) : ℝ) -
-          (((cols j : Fin n) : ℕ) : ℝ)) ^ 2 =
-        -a * (((rows i : Fin n) : ℕ) : ℝ) ^ 2 +
-          (-a * (((cols j : Fin n) : ℕ) : ℝ) ^ 2 +
-            (2 * a * (((rows i : Fin n) : ℕ) : ℝ)) *
-              (((cols j : Fin n) : ℕ) : ℝ)) by ring]
-    rw [Real.exp_add, Real.exp_add]
-  have hcol :
-      (of fun i j => colFactor j * E i j).det =
-        (∏ j, colFactor j) * E.det :=
-    det_mul_row colFactor E
-  have hrow :
-      (of fun i j => rowFactor i * (colFactor j * E i j)).det =
-        (∏ i, rowFactor i) * (of fun i j => colFactor j * E i j).det :=
-    det_mul_column rowFactor (of fun i j => colFactor j * E i j)
-  rw [hmatrix, hrow]
-  change
-    (∏ i, rowFactor i) *
-        (of fun i j => colFactor j * E i j).det =
-      _
-  rw [hcol]
-  dsimp only [rowFactor, colFactor, E]
-  ring
+    rw [← Real.exp_add, ← Real.exp_add]
+    congr 1
+    ring
+  rw [hmatrix]
+  exact ((det_mul_column rowFactor (of fun i j => colFactor j * E i j)).trans
+    (congrArg _ (det_mul_row colFactor E))).trans (mul_assoc _ _ _).symm
 
 /-- Transfer positivity from the exponential-kernel minor to the corresponding
 Gaussian minor.

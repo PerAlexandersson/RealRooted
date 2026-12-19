@@ -187,42 +187,25 @@ private theorem coeff_invertVariableAt_of_degree
   let a := Equiv.optionSubtypeNe i
   let n := m.mapDomain a.symm
   have hn : n.mapDomain a = m := by
-    ext j
-    rw [Finsupp.mapDomain_equiv_apply, Finsupp.mapDomain_equiv_apply]
-    simp
+    rw [← Finsupp.mapDomain_comp, Equiv.self_comp_symm, Finsupp.mapDomain_id]
   unfold invertVariableAt
   conv_lhs => rw [← hn]
-  rw [MvPolynomial.coeff_rename_mapDomain a a.injective]
-  have hisolated :
-      (MvPolynomial.rename a.symm p).degreeOf none ≤ d := by
+  have hisolated : (MvPolynomial.rename a.symm p).degreeOf none ≤ d := by
     simpa [a] using (MvPolynomial.degreeOf_rename_of_injective
       a.symm.injective i (p := p)).trans_le hdegree
-  rw [coeff_invertVariable_of_degree d hisolated n]
-  have hnone : n none = m i := by
-    rw [Finsupp.mapDomain_equiv_apply]
-    simp [a]
+  rw [MvPolynomial.coeff_rename_mapDomain a a.injective,
+    coeff_invertVariable_of_degree d hisolated n]
+  have hn' (o) : n o = m (a o) := Finsupp.mapDomain_equiv_apply _ _
+  have hnone : n none = m i := by rw [hn']; simp [a]
   rw [hnone]
   by_cases hle : m i ≤ d
-  · rw [ite_eq_left hle]
-    let u := m.update i (d - m i)
-    have hu : u.mapDomain a.symm = n.some.optionElim (d - m i) := by
-      ext o
-      cases o with
-      | none =>
-          rw [Finsupp.mapDomain_equiv_apply]
-          simp [u, n, a]
-      | some j =>
-          rw [Finsupp.mapDomain_equiv_apply, Equiv.symm_symm, Finsupp.optionElim_apply_some]
-          change u (a (some j)) = n.some j
-          simp only [a, Equiv.optionSubtypeNe_some]
-          dsimp only [n]
-          change u j.1 = (m.mapDomain a.symm) (some j)
-          rw [Finsupp.mapDomain_equiv_apply]
-          simp [u, a, j.property]
-    rw [← hu, MvPolynomial.coeff_rename_mapDomain a.symm a.symm.injective]
-    simp [u, hle]
-  · rw [ite_eq_right hle]
-    simp [hle]
+  · have hu : (m.update i (d - m i)).mapDomain a.symm = n.some.optionElim (d - m i) := by
+      ext (_ | j) <;> rw [Finsupp.mapDomain_equiv_apply]
+      · simp [a]
+      · simp [hn', a, j.property]
+    rw [ite_eq_left hle, ite_eq_left hle, ← hu,
+      MvPolynomial.coeff_rename_mapDomain a.symm a.symm.injective]
+  · simp [hle]
 
 private def complementOnList {υ : Type*} [Finite υ]
     (d : υ → ℕ) (s : List υ) (m : υ →₀ ℕ) : υ →₀ ℕ := by

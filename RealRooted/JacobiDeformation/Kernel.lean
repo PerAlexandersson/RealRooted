@@ -384,35 +384,18 @@ theorem eigenCoefficientCondition_of_action_eq {n : ℕ}
     have hsum : ∑ i,
         (∑ j, (eigenvalue i - eigenvalue j) * coefficient i j * (basis j).eval z) •
           basis i = 0 := by
-      apply Polynomial.funext
-      intro r
-      rw [eval_finsetSum]
-      simp only [eval_smul]
-      have hrewrite :
-          (∑ i, (∑ j,
-              (eigenvalue i - eigenvalue j) * coefficient i j * (basis j).eval z) *
-                (basis i).eval r) =
-            eigenKernelActionLeft coefficient basis operator r z -
-              eigenKernelActionRight coefficient basis operator r z := by
-        unfold eigenKernelActionLeft eigenKernelActionRight
-        simp_rw [hoperator]
-        simp only [eval_mul, eval_C]
-        rw [← Finset.sum_sub_distrib]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
-        apply Finset.sum_congr rfl
-        intro j _
-        ring
-      simpa only [smul_eq_mul, eval_zero] using
-        hrewrite.trans (sub_eq_zero.mpr (haction r z))
+      refine Polynomial.funext fun r => ?_
+      have h0 := sub_eq_zero.mpr (haction r z)
+      simp only [eigenKernelActionLeft, eigenKernelActionRight, hoperator, eval_mul, eval_C,
+        ← Finset.sum_sub_distrib] at h0
+      simp only [eval_finsetSum, eval_smul, smul_eq_mul, eval_zero, Finset.sum_mul]
+      rw [← h0]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
     exact Fintype.linearIndependent_iff.mp hbasis _ hsum i
   have hinner (i : Fin n) :
       ∑ j, ((eigenvalue i - eigenvalue j) * coefficient i j) • basis j = 0 := by
-    apply Polynomial.funext
-    intro z
-    rw [eval_finsetSum]
-    simpa only [eval_smul, smul_eq_mul, eval_zero] using houter z i
+    refine Polynomial.funext fun z => ?_
+    simpa only [eval_finsetSum, eval_smul, smul_eq_mul, eval_zero] using houter z i
   exact Fintype.linearIndependent_iff.mp hbasis _ (hinner i) j
 
 /-- With distinct eigenvalues, equality of the two finite eigenbasis actions

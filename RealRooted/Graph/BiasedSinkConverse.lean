@@ -325,48 +325,32 @@ theorem biasedSinkPolynomial_splits_of_interior
     (h : ∀ law : OrientationLaw G, (∀ d, law.prob d ∈ Set.Ioo 0 1) →
       (biasedSinkPolynomial G law (fun _ => 1)).Splits) (law : OrientationLaw G) :
     (biasedSinkPolynomial G law (fun _ => 1)).Splits := by
-  let ε (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
-  have hε (n : ℕ) : ε n ∈ Set.Icc 0 1 := by
-    dsimp only [ε]
-    constructor
-    · positivity
-    · apply (div_le_one (by positivity)).mpr
-      linarith [Nat.cast_nonneg (α := ℝ) n]
-  let laws (n : ℕ) := mixedOrientationLaw G law (ε n) (hε n)
+  obtain ⟨ε, -, hε, hlimε⟩ := exists_seq_strictAnti_tendsto' (zero_lt_one' ℝ)
+  let laws (n : ℕ) := mixedOrientationLaw G law (ε n) (Set.Ioo_subset_Icc_self (hε n))
   let p (n : ℕ) := biasedSinkPolynomial G (laws n) (fun _ => 1)
-  have hp (n : ℕ) : (p n).Splits := by
-    apply h
-    intro d
-    exact mixedOrientationLaw_prob_interior G law (hε n) (by dsimp only [ε]; positivity) d
   have hdeg (n : ℕ) : (p n).natDegree ≤ Fintype.card V := by
     dsimp only [p, biasedSinkPolynomial]
     rw [thinnedIndicatorPolynomial_one]
     exact indicatorPolynomial_natDegree_le _ _
-  have hlimε : Filter.Tendsto ε Filter.atTop (nhds 0) :=
-    tendsto_one_div_add_atTop_nhds_zero_nat
   have hprob (d : G.Dart) : Filter.Tendsto (fun n => (laws n).prob d) Filter.atTop
       (nhds (law.prob d)) := by
     dsimp only [laws, mixedOrientationLaw]
     have ht := (((tendsto_const_nhds (x := (1 : ℝ))).sub hlimε).mul_const (law.prob d)).add
       (hlimε.div_const 2)
     simpa only [zero_div, sub_zero, one_mul, add_zero] using ht
-  have hmass (f : ∀ e, EdgeDirection G e) : Filter.Tendsto
-      (fun n => choiceMass (fun e (d : EdgeDirection G e) => (laws n).prob d.1) f)
-      Filter.atTop (nhds (choiceMass (fun e (d : EdgeDirection G e) => law.prob d.1) f)) := by
-    exact tendsto_finsetProd univ (fun e _ => hprob (f e).1)
   have heval (z : ℂ) : Filter.Tendsto (fun n => ((p n).map Complex.ofRealHom).eval z)
       Filter.atTop (nhds ((biasedSinkPolynomial G law (fun _ => 1)).map
         Complex.ofRealHom |>.eval z)) := by
     dsimp only [p, biasedSinkPolynomial]
     simp only [thinnedIndicatorPolynomial_one, indicatorPolynomial_eval_map]
-    apply tendsto_finsetSum
-    exact fun f _ => ((Complex.continuous_ofReal.tendsto _).comp (hmass f)).mul_const _
-  rcases Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le hdeg
-    (fun n => Or.inr (hp n)) heval with hz | hs
-  · have h1 := biasedSinkPolynomial_eval_one G law (fun _ => 1)
-    rw [hz, eval_zero] at h1
-    norm_num at h1
-  · exact hs
+    exact tendsto_finsetSum _ fun f _ => ((Complex.continuous_ofReal.tendsto _).comp
+      (tendsto_finsetProd univ fun e _ => hprob (f e).1)).mul_const _
+  refine (Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le hdeg
+    (fun n => Or.inr (h _ fun d => mixedOrientationLaw_prob_interior G law _ (hε n).1 d))
+    heval).resolve_left fun hz => ?_
+  have h1 := biasedSinkPolynomial_eval_one G law (fun _ => 1)
+  rw [hz, eval_zero] at h1
+  norm_num at h1
 
 /-- The strictly interior-bias characterization completes all four equivalent conditions. -/
 theorem clawFree_iff_interior_biasedSinkPolynomial_splits :
