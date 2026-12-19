@@ -42,7 +42,7 @@ private lemma strictInterl_cancel_pow {f g : ℝ[X]} (e : ℝ) (m : ℕ)
 
 /-- Divide out the input's full endpoint multiplicity, and the same factor from its successor.
 The cofactor endpoint value is the Ma--Wang threshold times the input cofactor value. -/
-private lemma derivativeStep_endpoint_cofactor {f u v : ℝ[X]} {e : ℝ}
+private theorem derivativeStep_endpoint_cofactor {f u v : ℝ[X]} {e : ℝ}
     (hf : HasPosLeadingCoeff f) (hF : HasPosLeadingCoeff (u * f + v * f.derivative))
     (hdeg : (u * f + v * f.derivative).natDegree = f.natDegree + 1)
     (hinter : StrictInterl f (u * f + v * f.derivative)) (hv : v.eval e = 0) :
@@ -51,43 +51,26 @@ private lemma derivativeStep_endpoint_cofactor {f u v : ℝ[X]} {e : ℝ}
       H.natDegree = q.natDegree + 1 ∧
       u * f + v * f.derivative = (X - C e) ^ f.rootMultiplicity e * H ∧
       H.eval e = (u.eval e + f.rootMultiplicity e * v.derivative.eval e) * q.eval e := by
-  let q := f /ₘ (X - C e) ^ f.rootMultiplicity e
-  let w := v /ₘ (X - C e)
-  let H := (u + C (f.rootMultiplicity e : ℝ) * w) * q + v * q.derivative
-  have hfactor : (X - C e) ^ f.rootMultiplicity e * q = f :=
-    f.pow_mul_divByMonic_rootMultiplicity_eq e
-  have hqeval : q.eval e ≠ 0 := eval_divByMonic_pow_rootMultiplicity_ne_zero e hf.ne_zero
-  have hqpos : HasPosLeadingCoeff q :=
-    hasPosLeadingCoeff_of_pow_X_sub_C_mul (by rw [hfactor]; exact hf)
-  have hw : (X - C e) * w = v := mul_divByMonic_eq_iff_isRoot.mpr hv
-  have hwval : w.eval e = v.derivative.eval e := eval_divByMonic_at_root hv
-  have hFfactor : u * f + v * f.derivative = (X - C e) ^ f.rootMultiplicity e * H := by
-    dsimp [H]
-    nth_rw 1 [← hfactor]
-    nth_rw 2 [← hfactor]
-    generalize f.rootMultiplicity e = m
-    rw [← hw]
-    cases m with
-    | zero => simp
-    | succ m =>
-      rw [derivative_mul, derivative_X_sub_C_pow]
-      simp only [Nat.succ_sub_one]
-      ring
-  have hHpos : HasPosLeadingCoeff H :=
-    hasPosLeadingCoeff_of_pow_X_sub_C_mul (by rw [← hFfactor]; exact hF)
-  have hqH : StrictInterl q H := by
-    rw [hFfactor] at hinter
-    nth_rw 1 [← hfactor] at hinter
-    exact strictInterl_cancel_pow e _ hinter
-  have hqdeg := natDegree_mul (pow_ne_zero (f.rootMultiplicity e) (X_sub_C_ne_zero e))
-    hqpos.ne_zero
-  have hHdeg := natDegree_mul (pow_ne_zero (f.rootMultiplicity e) (X_sub_C_ne_zero e))
-    hHpos.ne_zero
-  rw [hfactor] at hqdeg
-  rw [← hFfactor, hdeg] at hHdeg
-  simp only [natDegree_pow, natDegree_X_sub_C, mul_one] at hqdeg hHdeg
-  refine ⟨q, H, hfactor, hqeval, hqpos, hHpos, hqH, by lia, hFfactor, ?_⟩
-  simp [H, hv, hwval]
+  obtain ⟨w, rfl⟩ := dvd_iff_isRoot.mpr hv
+  have hqeval := eval_divByMonic_pow_rootMultiplicity_ne_zero e hf.ne_zero
+  have hfactor := f.pow_mul_divByMonic_rootMultiplicity_eq e
+  generalize f /ₘ (X - C e) ^ f.rootMultiplicity e = q at hqeval hfactor
+  generalize f.rootMultiplicity e = m at hfactor ⊢
+  subst hfactor
+  have hne : (X - C e) ^ m ≠ 0 := pow_ne_zero _ (X_sub_C_ne_zero e)
+  have hqpos := hasPosLeadingCoeff_of_pow_X_sub_C_mul hf
+  have hFfactor : u * ((X - C e) ^ m * q) + (X - C e) * w * ((X - C e) ^ m * q).derivative =
+      (X - C e) ^ m * ((u + C (m : ℝ) * w) * q + (X - C e) * w * q.derivative) := by
+    cases m <;> simp [derivative_mul, derivative_X_sub_C_pow]
+    ring
+  rw [hFfactor] at hF hinter hdeg
+  have hHpos := hasPosLeadingCoeff_of_pow_X_sub_C_mul hF
+  have hqdeg := natDegree_mul hne hqpos.ne_zero
+  have hHdeg := natDegree_mul hne hHpos.ne_zero
+  rw [natDegree_pow, natDegree_X_sub_C, mul_one] at hqdeg hHdeg
+  refine ⟨q, _, rfl, hqeval, hqpos, hHpos, strictInterl_cancel_pow e m hinter, by lia,
+    hFfactor, ?_⟩
+  simp [derivative_mul]
 
 /-- At an endpoint where `v` vanishes, the multiplicity of `u*f+v*f'` is unchanged unless
 the Ma--Wang threshold vanishes, when it increases by exactly one. This includes multiplicity

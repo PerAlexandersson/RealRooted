@@ -70,39 +70,15 @@ private theorem coordinateRestriction_detPencil
   have hsum_update (s : ℝ) :
       ∑ k, Function.update (fun _ : Fin m => t) i (t + s) k • As k =
         t • (1 : Matrix (Fin n) (Fin n) ℝ) + s • As i := by
-    calc
-      ∑ k, Function.update (fun _ : Fin m => t) i (t + s) k • As k =
-          (∑ k ∈ Finset.univ.erase i,
-            Function.update (fun _ : Fin m => t) i (t + s) k • As k) +
-            (t + s) • As i := by
-        rw [← Finset.sum_erase_add (s := Finset.univ)
-          (f := fun k => Function.update (fun _ : Fin m => t) i (t + s) k • As k)
-          (Finset.mem_univ i)]
-        simp
-      _ = (∑ k ∈ Finset.univ.erase i, t • As k) + (t + s) • As i := by
-        congr 1
-        apply Finset.sum_congr rfl
-        intro k hk
-        simp only [Finset.mem_erase] at hk
-        simp [hk.1]
-      _ = t • ((∑ k ∈ Finset.univ.erase i, As k) + As i) + s • As i := by
-        rw [← Finset.smul_sum]
-        ext r c
-        simp only [Matrix.add_apply, Matrix.smul_apply]
-        ring
-      _ = t • (∑ k, As k) + s • As i := by
-        rw [Finset.sum_erase_add (s := Finset.univ)
-          (f := As) (Finset.mem_univ i)]
-      _ = t • (1 : Matrix (Fin n) (Fin n) ℝ) + s • As i := by rw [hsum]
+    have hu (k : Fin m) : Function.update (fun _ : Fin m => t) i (t + s) k =
+        t + if k = i then s else 0 := by
+      by_cases h : k = i <;> simp [h]
+    simp [hu, add_smul, Finset.sum_add_distrib, ← Finset.smul_sum, hsum, ite_smul]
   apply Polynomial.funext
   intro s
   rw [eval_coordinateRestriction, realDetPencil_eval, hsum_update]
   unfold coordinateDeterminant
-  change (t • (1 : Matrix (Fin n) (Fin n) ℝ) + s • As i).det =
-    (Polynomial.evalRingHom s) (Matrix.det
-      ((Polynomial.C t) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) +
-        (Polynomial.X : Polynomial ℝ) • (As i).map Polynomial.C))
-  rw [(Polynomial.evalRingHom s).map_det]
+  rw [← Polynomial.coe_evalRingHom, RingHom.map_det]
   congr 1
   ext r c
   by_cases hrc : r = c <;>

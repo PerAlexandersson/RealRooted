@@ -806,44 +806,30 @@ theorem binomialEulerianPolynomial_strictInterl_succ (n : ℕ) :
   have hf_eq : f = binomialEulerianPolynomial n := getElem_zero_binomialRefined_succ n
   have hdata := binomialRefined_interlacing_and_realRooted (n + 1)
   have hf_mem : f ∈ fs := List.get_mem fs _
-  have hf_ne : f ≠ 0 := by
-    rw [hf_eq]
-    exact binomialEulerianPolynomial_ne_zero n
-  have hf_splits : f.Splits := (hdata.2 f hf_mem hf_ne).2
-  have hpair : fs.Pairwise Interl :=
-    isInterlacingSeq0_iff_pairwise.mp hdata.1.1
+  have hf_ne : f ≠ 0 := hf_eq ▸ binomialEulerianPolynomial_ne_zero n
+  have hf_nonneg : HasNonnegCoeffs f := hdata.1.2 f hf_mem
+  have hpair : fs.Pairwise Interl := isInterlacingSeq0_iff_pairwise.mp hdata.1.1
   have hfs_eq : fs = f :: fs.drop 1 := by
     simpa [f] using
       (List.drop_eq_getElem_cons (l := fs) (i := 0) (h := by simp [fs]))
+  have hf_splits : f.Splits := (hdata.2 f hf_mem hf_ne).2
   have hcommon : ∀ p ∈ fs, Interl f p := by
     intro p hp
     rw [hfs_eq] at hp hpair
     rcases List.mem_cons.mp hp with rfl | hp
     · exact (StrictInterl.refl hf_ne hf_splits).toInterl
     · exact (List.pairwise_cons.mp hpair).1 p hp
-  have hf_total : Interl f fs.sum :=
-    Interl.sum_left_of_common_left_of_nonneg fs f hcommon hdata.1.2
-  have hf_nonneg : HasNonnegCoeffs f := hdata.1.2 f hf_mem
-  have htotal_nonneg : HasNonnegCoeffs fs.sum :=
-    hasNonnegCoeffs_sum fs hdata.1.2
-  have hf_X : StrictInterl f (X * f) :=
-    strictInterl_self_X_mul_of_nonneg hf_ne hf_splits hf_nonneg
   have hnext : Interl f (fs.sum + X * f) :=
-    interl_add_right_of_common_left_of_nonneg hf_total hf_X.toInterl
-      htotal_nonneg hf_nonneg.X_mul
-  have hterminal :
-      binomialEulerianPolynomial (n + 1) = fs.sum + X * f := by
+    interl_add_right_of_common_left_of_nonneg
+      (Interl.sum_left_of_common_left_of_nonneg fs f hcommon hdata.1.2)
+      (strictInterl_self_X_mul_of_nonneg hf_ne hf_splits hf_nonneg).toInterl
+      (hasNonnegCoeffs_sum fs hdata.1.2) hf_nonneg.X_mul
+  have hterminal : binomialEulerianPolynomial (n + 1) = fs.sum + X * f := by
     rw [binomialEulerianPolynomial]
-    change terminalPolynomial (n + 2) fs = fs.sum + X * f
-    have hlen : fs.length = n + 2 := by simp [fs]
-    rw [← hlen]
-    change terminalPolynomial fs.length fs = fs.sum + X * f
-    rw [hfs_eq, terminalPolynomial_cons]
-  have hnext_ne : fs.sum + X * f ≠ 0 := by
-    rw [← hterminal]
-    exact binomialEulerianPolynomial_ne_zero (n + 1)
+    change terminalPolynomial (n + 2) fs = _
+    rw [show n + 2 = fs.length by simp [fs], hfs_eq, terminalPolynomial_cons]
   rw [← hf_eq, hterminal]
-  exact hnext.toStrictInterl_of_ne hf_ne hnext_ne
+  exact hnext.toStrictInterl_of_ne hf_ne (hterminal ▸ binomialEulerianPolynomial_ne_zero (n + 1))
 
 end HaglundZhang
 

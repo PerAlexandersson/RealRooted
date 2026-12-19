@@ -90,39 +90,23 @@ theorem brandenE_rootPolynomial_roots_ge_neg_one :
   intro s
   induction s using Multiset.induction_on with
   | empty =>
-      intro hs r hr
-      have he : brandenE (rootPolynomial (0 : Multiset ℝ)) = 1 := by
-        rw [show rootPolynomial (0 : Multiset ℝ) = 1 by rfl]
-        rw [show (1 : ℝ[X]) = X ^ 0 by simp, brandenE_X_pow]
-        rfl
-      rw [he] at hr
+      intro _ r hr
+      obtain ⟨c, hc⟩ := natDegree_eq_zero.mp (brandenE_rootPolynomial_degree_pos 0).1
+      rw [← hc, roots_C] at hr
       simp at hr
   | @cons a s ih =>
       intro hs
-      let p := brandenE (rootPolynomial s)
-      have hs_box : ∀ r ∈ s, (-1 : ℝ) ≤ r ∧ r ≤ 0 := by
-        exact fun r hr => hs r (Multiset.mem_cons_of_mem hr)
-      have ha_box : (-1 : ℝ) ≤ a ∧ a ≤ 0 :=
-        hs a (Multiset.mem_cons_self a s)
-      have hp_pf : IsPFPolynomial p :=
-        brandenE_isPFPolynomial_of_roots_mem_Icc
-          (rootPolynomial_splits s)
-          (hasPosLeadingCoeff_of_monic (rootPolynomial_monic s)) (by
-            intro r hr
-            simpa using hs_box r (by simpa using hr))
-      have hp_ne : p ≠ 0 := brandenE_rootPolynomial_ne_zero s
-      have hp_splits : p.Splits := (hp_pf.ne_zero_and_splits hp_ne).2
-      have hp_pos : HasPosLeadingCoeff p :=
-        hp_pf.hasNonnegCoeffs.pos_leadingCoeff hp_ne
-      have hp_lo : ∀ r ∈ p.roots, (-1 : ℝ) ≤ r := ih hs_box
+      have hs_box : ∀ r ∈ s, (-1 : ℝ) ≤ r ∧ r ≤ 0 :=
+        fun r hr => hs r (Multiset.mem_cons_of_mem hr)
+      have ha_box := hs a (Multiset.mem_cons_self a s)
+      have hp_pf := brandenE_isPFPolynomial_of_roots_mem_Icc (rootPolynomial_splits s)
+        (hasPosLeadingCoeff_of_monic (rootPolynomial_monic s)) fun r hr => by
+          simpa using hs_box r (by simpa using hr)
+      have hp_ne := brandenE_rootPolynomial_ne_zero s
       rw [brandenE_rootPolynomial_cons]
-      apply derivativeRecurrence_roots_ge_step
-        (f := p) (A := X * (1 + X)) (B := X + C (-a))
-      · simp [brandenEulerStep]
-        ring
-      · exact hp_splits
-      · exact hp_pos
-      · exact hp_lo
+      refine derivativeRecurrence_roots_ge_step (A := X * (1 + X)) (B := X + C (-a))
+        (by simp [brandenEulerStep]; ring) (hp_pf.ne_zero_and_splits hp_ne).2
+        (hp_pf.hasNonnegCoeffs.pos_leadingCoeff hp_ne) (ih hs_box) ?_ ?_
       · intro x hx
         simp only [eval_mul, eval_X, eval_add, eval_one]
         nlinarith

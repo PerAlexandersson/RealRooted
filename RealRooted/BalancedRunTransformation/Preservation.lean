@@ -251,48 +251,19 @@ private theorem degreeOf_balancedRunHomogenizedSource_source_le
     (n : ℕ) (hn : 1 ≤ n) (p : ℝ[X]) (i : Fin 2) :
     (binaryRunHomogenizedSource (n - 1) p 1).degreeOf (Sum.inr i) ≤ n := by
   rw [binaryRunHomogenizedSource_eq_sum]
-  refine (MvPolynomial.degreeOf_sum_le (Sum.inr i)
-    (Finset.range (n - 1 + 2)) (fun m =>
-      MvPolynomial.C ((scalePolynomial 1 p).coeff m : ℂ) *
-        (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 0)) ^ m *
-          (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 1)) ^
-            (n - 1 + 1 - m))).trans ?_
-  apply Finset.sup_le
-  intro m hm
-  have hmle : m ≤ n := by
-    simp only [Finset.mem_range] at hm
-    lia
-  have hfirst :
-      (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 0) :
+  refine (MvPolynomial.degreeOf_sum_le _ _ _).trans (Finset.sup_le fun m hm => ?_)
+  have hpow (j : Fin 2) (k : ℕ) : ((MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr j)) ^ k :
+      MvPolynomial (Fin 2 ⊕ Fin 2) ℂ).degreeOf (Sum.inr i) ≤ k := by
+    refine (MvPolynomial.degreeOf_pow_le _ _ _).trans ?_
+    have : (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr j) :
         MvPolynomial (Fin 2 ⊕ Fin 2) ℂ).degreeOf (Sum.inr i) ≤ 1 :=
-    (MvPolynomial.degreeOf_add_le _ _ _).trans (by
-      simp only [MvPolynomial.degreeOf_X]
-      grind)
-  have hsecond :
-      (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 1) :
-        MvPolynomial (Fin 2 ⊕ Fin 2) ℂ).degreeOf (Sum.inr i) ≤ 1 :=
-    (MvPolynomial.degreeOf_add_le _ _ _).trans (by
-      simp only [MvPolynomial.degreeOf_X]
-      grind)
-  calc
-    _ ≤
-        (MvPolynomial.C ((scalePolynomial 1 p).coeff m : ℂ) *
-          (MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 0)) ^ m :
-            MvPolynomial (Fin 2 ⊕ Fin 2) ℂ).degreeOf (Sum.inr i) +
-          ((MvPolynomial.X (Sum.inl 0) + MvPolynomial.X (Sum.inr 1)) ^
-            (n - 1 + 1 - m) : MvPolynomial (Fin 2 ⊕ Fin 2) ℂ).degreeOf
-              (Sum.inr i) := MvPolynomial.degreeOf_mul_le _ _ _
-    _ ≤ (0 + m) + (n - m) := by
-      have hsub : n - 1 + 1 - m = n - m := by lia
-      rw [hsub]
-      exact Nat.add_le_add
-        ((MvPolynomial.degreeOf_mul_le _ _ _).trans <|
-          Nat.add_le_add (by simp)
-            ((MvPolynomial.degreeOf_pow_le _ _ _).trans <| by
-              simpa using Nat.mul_le_mul_left m hfirst))
-        ((MvPolynomial.degreeOf_pow_le _ _ _).trans <| by
-          simpa using Nat.mul_le_mul_left (n - m) hsecond)
-    _ = n := by lia
+      (MvPolynomial.degreeOf_add_le _ _ _).trans (by simp only [MvPolynomial.degreeOf_X]; grind)
+    simpa using Nat.mul_le_mul_left k this
+  have hm' := Finset.mem_range.mp hm
+  refine (MvPolynomial.degreeOf_mul_le _ _ _).trans
+    ((add_le_add ((MvPolynomial.degreeOf_mul_le _ _ _).trans
+      (add_le_add (by simp) (hpow 0 m) : _ ≤ 0 + m)) (hpow 1 _)).trans ?_)
+  lia
 
 /-- The contracted signed-parity lift of the balanced transform is stable or
 zero on the increasing-degree range. -/
