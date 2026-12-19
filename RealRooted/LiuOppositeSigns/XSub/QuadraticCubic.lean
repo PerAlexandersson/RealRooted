@@ -389,50 +389,13 @@ lemma quadraticSubQuadratic_splits_of_roots_le
   have hdisc :
       0 ≤ discrim (1 - μ) (-(a + b) + μ * (c + d))
         (a * b - μ * (c * d)) := by
-    by_cases hda : d ≤ a
-    · let u : ℝ := d - c
-      let v : ℝ := a - d
-      let w : ℝ := b - a
-      have hu : 0 ≤ u := by
-        dsimp [u]
-        linarith
-      have hv : 0 ≤ v := by
-        dsimp [v]
-        linarith
-      have hw : 0 ≤ w := by
-        dsimp [w]
-        linarith
-      have hdisc_eq :
-          discrim (1 - μ) (-(a + b) + μ * (c + d))
-              (a * b - μ * (c * d)) =
-            (μ * u + w) ^ 2 + 4 * μ * v * (u + v + w) := by
-        dsimp [u, v, w]
-        unfold discrim
-        ring_nf
-      rw [hdisc_eq]
-      positivity
-    · have had : a ≤ d := le_of_not_ge hda
-      let u : ℝ := a - c
-      let v : ℝ := d - a
-      let w : ℝ := b - d
-      have hu : 0 ≤ u := by
-        dsimp [u]
-        linarith
-      have hv : 0 ≤ v := by
-        dsimp [v]
-        linarith
-      have hw : 0 ≤ w := by
-        dsimp [w]
-        linarith
-      have hdisc_eq :
-          discrim (1 - μ) (-(a + b) + μ * (c + d))
-              (a * b - μ * (c * d)) =
-            (μ * (u + v) - (v + w)) ^ 2 + 4 * μ * u * w := by
-        dsimp [u, v, w]
-        unfold discrim
-        ring_nf
-      rw [hdisc_eq]
-      positivity
+    unfold discrim
+    rcases le_total d a with hda | had
+    · nlinarith [sq_nonneg (μ * (d - c) + (b - a)),
+        mul_nonneg (mul_nonneg hμ.le (sub_nonneg.2 hda))
+          (sub_nonneg.2 (hcd.trans (hda.trans hab)))]
+    · nlinarith [sq_nonneg (μ * (d - c) - (b - a)),
+        mul_nonneg (mul_nonneg hμ.le (sub_nonneg.2 hca)) (sub_nonneg.2 hdb)]
   simpa [hpoly] using quadraticPoly_splits_of_discrim_nonneg_or_linear hdisc
 
 /-- Boundary case where the upper cubic root is zero.  Factoring out `X`

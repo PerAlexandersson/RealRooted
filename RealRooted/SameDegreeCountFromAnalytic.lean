@@ -143,6 +143,19 @@ theorem rightFamily_card_roots_gt_eq_zero_one_of_constant_degree
     (rightFamily_card_roots_gt_eq_zero_param_of_constant_degree
       (f := f) (g := g) (x := x) (μ := 1) zero_lt_one hdeg hrr hne).symm
 
+private theorem sameDegree_family_count_aux {f g : ℝ[X]} {x : ℝ}
+    (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
+    (hdeg : g.natDegree = f.natDegree)
+    (hsplit : ∀ μ ∈ Set.Icc (0 : ℝ) 1, (f + C μ * g).Splits)
+    (hne : ∀ μ ∈ Set.Icc (0 : ℝ) 1, ¬ (f + C μ * g).IsRoot x) :
+    ((f + C (0 : ℝ) * g).roots.filter (x < ·)).card =
+      ((f + C (1 : ℝ) * g).roots.filter (x < ·)).card := by
+  refine rightFamily_card_roots_gt_eq_zero_one_of_constant_degree (fun μ hμ ↦ ?_) hsplit hne
+  rcases hμ.1.eq_or_lt with rfl | hμ_pos
+  · rfl
+  · simpa [hdeg] using PosComboRealRooted.family_natDegree_right
+      (f := f) (g := g) (by simp [hdeg]) hf_pos hg_pos hμ_pos
+
 /-- If an equal-degree positive-combination pair has no root at `x` anywhere in
 the nonnegative right pencil, then `f` and `g` have the same number of roots
 strictly above `x`.
@@ -162,53 +175,21 @@ theorem sameDegree_card_roots_gt_eq_of_no_rightFamily_isRoot
     (hfg.isRealRooted_left_of_sameDegree hf_pos hg_pos hdeg).2
   have hg_split : g.Splits :=
     (hfg.isRealRooted_right_of_sameDegree hf_pos hg_pos hdeg).2
-  have hsplit_fg : ∀ μ ∈ Set.Icc (0 : ℝ) 1, (f + C μ * g).Splits :=
-    fun μ hμ ↦ by
-    by_cases hμ0 : μ = 0
-    · simp_all
-    · have hμ_pos : 0 < μ := lt_of_le_of_ne hμ.1 (fun h ↦ hμ0 h.symm)
-      simpa using (hfg (lam := 1) (μ := μ) zero_lt_one hμ_pos).2
-  have hdeg_fg : ∀ μ ∈ Set.Icc (0 : ℝ) 1,
-      (f + C μ * g).natDegree = (f + C (0 : ℝ) * g).natDegree :=
-    fun μ hμ => by
-    by_cases hμ0 : μ = 0
-    · simp [hμ0]
-    · have hμ_pos : 0 < μ := lt_of_le_of_ne hμ.1 (fun h => hμ0 h.symm)
-      have hle : f.natDegree ≤ g.natDegree := by simp [hdeg]
-      simpa [hdeg] using
-        (PosComboRealRooted.family_natDegree_right
-          (f := f) (g := g) hle hf_pos hg_pos hμ_pos)
-  have hne_fg : ∀ μ ∈ Set.Icc (0 : ℝ) 1, ¬ (f + C μ * g).IsRoot x :=
-    fun μ hμ => hno hμ.1
-  have hfg_count :=
-    rightFamily_card_roots_gt_eq_zero_one_of_constant_degree
-      (f := f) (g := g) (x := x) hdeg_fg hsplit_fg hne_fg
-  have hsplit_gf : ∀ μ ∈ Set.Icc (0 : ℝ) 1, (g + C μ * f).Splits :=
-    fun μ hμ ↦ by
-    by_cases hμ0 : μ = 0
-    · simp_all
-    · have hμ_pos : 0 < μ := lt_of_le_of_ne hμ.1 (fun h ↦ hμ0 h.symm)
-      simpa [add_comm] using
-        (hfg (lam := μ) (μ := 1) hμ_pos zero_lt_one).2
-  have hdeg_gf : ∀ μ ∈ Set.Icc (0 : ℝ) 1,
-      (g + C μ * f).natDegree = (g + C (0 : ℝ) * f).natDegree :=
-    fun μ hμ => by
-    by_cases hμ0 : μ = 0
-    · simp [hμ0]
-    · have hμ_pos : 0 < μ := lt_of_le_of_ne hμ.1 (fun h => hμ0 h.symm)
-      have hle : g.natDegree ≤ f.natDegree := by simp [hdeg]
-      simpa [hdeg] using
-        (PosComboRealRooted.family_natDegree_right
-          (f := g) (g := f) hle hg_pos hf_pos hμ_pos)
-  have hne_gf : ∀ μ ∈ Set.Icc (0 : ℝ) 1, ¬ (g + C μ * f).IsRoot x :=
-    fun μ hμ ↦ by
-    by_cases hμ0 : μ = 0
-    · simp_all
-    · have hμ_pos : 0 < μ := lt_of_le_of_ne hμ.1 (fun h ↦ hμ0 h.symm)
-      exact rightFamily_not_isRoot_add_left_of_pos hμ_pos hno
-  have hgf_count :=
-    rightFamily_card_roots_gt_eq_zero_one_of_constant_degree
-      (f := g) (g := f) (x := x) hdeg_gf hsplit_gf hne_gf
+  have h1 := sameDegree_family_count_aux hf_pos hg_pos hdeg
+    (fun μ hμ ↦ by
+      rcases hμ.1.eq_or_lt with rfl | hμ_pos
+      · simpa using hf_split
+      · simpa using (hfg (lam := 1) (μ := μ) zero_lt_one hμ_pos).2)
+    (fun μ hμ ↦ hno hμ.1)
+  have h2 := sameDegree_family_count_aux hg_pos hf_pos hdeg.symm
+    (fun μ hμ ↦ by
+      rcases hμ.1.eq_or_lt with rfl | hμ_pos
+      · simpa using hg_split
+      · simpa [add_comm] using (hfg (lam := μ) (μ := 1) hμ_pos zero_lt_one).2)
+    (fun μ hμ ↦ by
+      rcases hμ.1.eq_or_lt with rfl | hμ_pos
+      · simpa using hxg
+      · exact rightFamily_not_isRoot_add_left_of_pos hμ_pos hno)
   grind
 
 /-- Pointwise same-degree upper root-count bound in the no-crossing case. -/

@@ -512,62 +512,41 @@ theorem mapsAffineNegativeSimple_step {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hab : 0 < a * b) :
     MapsAffineNegativeSimple (stepLinearMap a b) := by
   intro q ρ hq
-  by_cases hqd : q.natDegree = 0
-  · have hq' := hq.toSimpleNegRooted 0 hqd
-    have hq0 : 0 < q.coeff 0 := hq'.coeff_zero_pos
-    have hconst : q = C (q.coeff 0) := eq_C_of_natDegree_eq_zero hqd
-    let B : ℝ := (1 + a) * (1 + b) - ρ
-    let Q : ℝ[X] := X ^ 2 + C B * X + C (-a * b * ρ)
-    have hQ : step a b (X - C ρ) = Q := by
-      dsimp [Q, B]
-      simp only [step, theta, derivative_X, derivative_C,
-        mul_zero, sub_zero, add_zero, one_mul, derivative_mul, derivative_one, map_sub,
-        map_mul, map_add, map_neg, map_one]
-      ring
-    have hdisc : 0 < discrim 1 B (-a * b * ρ) := by
-      dsimp [B]
-      rw [discrim]
-      nlinarith [sq_nonneg (ρ + 2 * a * b - (1 + a) * (1 + b))]
-    have hQs : Q.Splits := by
-      simpa only [Q, C_1, one_mul] using
-        (quadraticPoly_splits_of_discrim_nonneg (a := (1 : ℝ)) (b := B)
-          (c := -a * b * ρ) one_ne_zero hdisc.le)
-    have hQne : Q ≠ 0 := by
-      intro hzero
-      have hcoeff := congrArg (fun p : ℝ[X] => p.coeff 2) hzero
-      simp [Q] at hcoeff
-    have hQsimple : HasSimpleRoots Q := by
-      apply HasSimpleRoots.of_roots_nodup hQne
-      dsimp [Q]
-      have hroots := roots_quadratic_posLead (b := B) (c := -a * b * ρ)
-        (by norm_num) hdisc.le
-      simp only [C_1, one_mul] at hroots
-      rw [hroots]
-      have hsqrt : 0 < Real.sqrt (discrim 1 B (-a * b * ρ)) := by positivity
-      simp only [Multiset.insert_eq_cons, Multiset.nodup_cons, Multiset.mem_singleton]
-      constructor
-      · intro heq
-        have hsqrt' : 0 < Real.sqrt (B ^ 2 - 4 * 1 * (-a * b * ρ)) := by
-          simpa only [discrim] using hsqrt
-        have heq' := (div_eq_div_iff (by norm_num) (by norm_num)).mp heq
-        nlinarith
-      · simp
-    have hstep : step a b ((X - C ρ) * q) = C (q.coeff 0) * Q := by
-      rw [hconst]
-      simp only [coeff_C, ite_true]
-      rw [mul_comm (X - C ρ), show step a b = stepLinearMap a b from rfl,
-        ← smul_eq_C_mul, (stepLinearMap a b).map_smul, stepLinearMap_apply, hQ,
-        smul_eq_C_mul]
-    rw [stepLinearMap_apply, hstep]
-    have hrr := isRealRooted_C_mul hQne hQs (ne_of_gt hq0)
-    have hs : HasSimpleRoots (C (q.coeff 0) * Q) := by
-      apply HasSimpleRoots.of_roots_nodup hrr.1
-      rw [Polynomial.roots_C_mul _ (ne_of_gt hq0)]
-      exact hQsimple.roots_nodup
-    exact ⟨hrr.1, hrr.2, hs⟩
-  · have h := isSimpleRealRooted_step_X_sub_C_mul q ha hb hab hq
-      (Nat.one_le_iff_ne_zero.mpr hqd) rfl ρ
-    exact h
+  rcases Nat.eq_zero_or_pos q.natDegree with hqd | hqd
+  swap
+  · exact isSimpleRealRooted_step_X_sub_C_mul q ha hb hab hq hqd rfl ρ
+  have hc0 := (hq.toSimpleNegRooted 0 hqd).coeff_zero_pos
+  let B : ℝ := (1 + a) * (1 + b) - ρ
+  let Q : ℝ[X] := X ^ 2 + C B * X + C (-a * b * ρ)
+  have hQ : step a b (X - C ρ) = Q := by
+    simp only [Q, B, step, theta, derivative_X, derivative_C, mul_zero, sub_zero, add_zero,
+      one_mul, derivative_mul, derivative_one, map_sub, map_mul, map_add, map_neg, map_one]
+    ring
+  have hdisc : 0 < discrim 1 B (-a * b * ρ) := by
+    simp only [B, discrim]
+    nlinarith [sq_nonneg (ρ + 2 * a * b - (1 + a) * (1 + b))]
+  have hQs : Q.Splits := by
+    simpa only [Q, C_1, one_mul] using
+      quadraticPoly_splits_of_discrim_nonneg (a := (1 : ℝ)) (b := B) (c := -a * b * ρ)
+        one_ne_zero hdisc.le
+  have hQne : Q ≠ 0 := fun h ↦ by simpa [Q] using congrArg (fun p : ℝ[X] => p.coeff 2) h
+  have hQsimple : HasSimpleRoots Q := by
+    refine HasSimpleRoots.of_roots_nodup hQne ?_
+    have hroots := roots_quadratic_posLead (b := B) (c := -a * b * ρ) one_pos hdisc.le
+    have hsqrt : 0 < Real.sqrt (B ^ 2 - 4 * (-a * b * ρ)) :=
+      Real.sqrt_pos.2 (by simpa [discrim] using hdisc)
+    simp only [C_1, one_mul] at hroots
+    dsimp only [Q]
+    rw [hroots]
+    simp only [Multiset.insert_eq_cons, Multiset.nodup_cons, Multiset.mem_singleton,
+      Multiset.nodup_singleton, and_true, mul_one]
+    intro heq
+    linarith
+  have hconst : (X - C ρ) * q = C (q.coeff 0) * (X - C ρ) := by
+    rw [← eq_C_of_natDegree_eq_zero hqd, mul_comm]
+  have hrr := isRealRooted_C_mul hQne hQs hc0.ne'
+  rw [hconst, ← smul_eq_C_mul, map_smul, stepLinearMap_apply, hQ, smul_eq_C_mul]
+  exact ⟨hrr.1, hrr.2, hQsimple.C_mul hc0.ne'⟩
 
 /-- The Euler step preserves strict successor-degree interlacing. -/
 theorem strictInterl_step_of_strictInterl {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)

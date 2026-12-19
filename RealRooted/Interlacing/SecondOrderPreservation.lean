@@ -366,53 +366,29 @@ theorem secondOrderRayOperator_eval_div_at_gapPoint
       a - c * v + (d * v - b - f * v ^ 2) * s / v +
         f * v / s * squareSum := by
   dsimp only
-  let terms := p.roots.map fun r ↦ x / (x - r)
-  let s := terms.sum
-  let squareSum := (terms.map fun y ↦ y ^ 2).sum
-  change (secondOrderRayOperator a b c d f p).eval x / p.eval x =
-    a - c * v + (d * v - b - f * v ^ 2) * s / v +
-      f * v / s * squareSum
   have heval : p.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hxroot
-  have hlog : (p.roots.map fun r ↦ 1 / (x - r)).sum = -v := by
-    have hder := hp.eval_derivative_eq_eval_mul_sum hxroot
-    have heq : p.derivative.eval x / p.eval x =
-        (p.roots.map fun r ↦ 1 / (x - r)).sum := by
-      rw [hder]
-      field_simp
-    linarith
-  have hs : s = -v * x := by
-    dsimp only [s, terms]
-    simp only [div_eq_mul_inv, Multiset.sum_map_mul_left]
-    have hlog' : (p.roots.map fun r ↦ (x - r)⁻¹).sum = -v := by simpa only [one_div] using hlog
-    rw [hlog']
-    ring
-  have hs0 : s ≠ 0 := by
-    rw [hs]
-    exact mul_ne_zero (neg_ne_zero.mpr hv) hx
-  let rootSq := (p.roots.map fun r ↦ (x - r)⁻¹ ^ 2).sum
-  have hsquare : squareSum = x ^ 2 * rootSq := by
-    dsimp only [squareSum, terms, rootSq]
-    rw [Multiset.map_map]
-    simp only [Function.comp_apply, div_eq_mul_inv, mul_pow,
-      Multiset.sum_map_mul_left]
   have hder : p.derivative.eval x = -v * p.eval x := by
-    apply (div_eq_iff heval).mp
-    exact hratio
+    rwa [div_eq_iff heval] at hratio
+  have hlog : (p.roots.map fun r ↦ (x - r)⁻¹).sum = -v := by
+    have h := hp.eval_derivative_eq_eval_mul_sum hxroot
+    simp only [one_div] at h
+    exact mul_left_cancel₀ heval (by linarith)
+  have hs : (p.roots.map fun r ↦ x / (x - r)).sum = -v * x := by
+    simp only [div_eq_mul_inv, Multiset.sum_map_mul_left, hlog]
+    ring
+  have hsq : ((p.roots.map fun r ↦ x / (x - r)).map fun y ↦ y ^ 2).sum =
+      x ^ 2 * (p.roots.map fun r ↦ (x - r)⁻¹ ^ 2).sum := by
+    simp only [Multiset.map_map, Function.comp_apply, div_eq_mul_inv, mul_pow,
+      Multiset.sum_map_mul_left]
   have hlag := laguerre_eval_eq_eval_sq_mul_rootSumSq_of_splits hp hxroot
-  change p.derivative.eval x ^ 2 -
-      p.eval x * p.derivative.derivative.eval x =
-        p.eval x ^ 2 * rootSq at hlag
-  have hsecond : p.derivative.derivative.eval x =
-      p.eval x * (v ^ 2 - rootSq) := by
-    have hzero : p.eval x *
-        (p.derivative.derivative.eval x - p.eval x * (v ^ 2 - rootSq)) = 0 := by
-      rw [hder] at hlag
-      nlinarith
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left heval)
-  rw [hs, hsquare, secondOrderRayOperator_eq_formula]
+  generalize (p.roots.map fun r ↦ (x - r)⁻¹ ^ 2).sum = R at hsq hlag
+  have hsecond : p.derivative.derivative.eval x = p.eval x * (v ^ 2 - R) :=
+    mul_left_cancel₀ heval (by rw [hder] at hlag; linarith)
+  have hs0 : -v * x ≠ 0 := mul_ne_zero (neg_ne_zero.mpr hv) hx
+  rw [hs, hsq, secondOrderRayOperator_eq_formula]
   simp only [eval_add, eval_mul, eval_C, eval_X]
   rw [hder, hsecond]
-  field_simp [heval, hx, hv]
+  field_simp [heval, hs0, hv]
   ring
 
 /-! ## Alternating-sign root count -/

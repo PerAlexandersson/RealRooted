@@ -187,55 +187,24 @@ theorem one_sub_X_pow_succ_gauge_differentialEquation
           insertionOperator a (a + (r + 1) + 1) f.derivative) := by
   cases r with
   | zero =>
-      have hfirst := derivative_one_sub_X_pow_succ_mul 0 f
-      have hfirst' :
-          ((1 - X : ℝ[X]) * f).derivative =
-            (1 - X) * f.derivative - f := by
-        simpa using hfirst
-      have hsecond :
-          ((1 - X) * f).derivative.derivative =
-            (1 - X) * f.derivative.derivative - 2 * f.derivative := by
-        rw [hfirst', derivative_sub, derivative_mul]
+      have h1 : ((1 - X : ℝ[X]) * f).derivative = (1 - X) * f.derivative - f := by
+        simpa using derivative_one_sub_X_pow_succ_mul 0 f
+      have h2 : ((1 - X : ℝ[X]) * f).derivative.derivative =
+          (1 - X) * f.derivative.derivative - 2 * f.derivative := by
+        rw [h1, derivative_sub, derivative_mul]
         simp only [derivative_sub, derivative_one, derivative_X, zero_sub]
         ring
-      have hfirstPow :
-          ((1 - X : ℝ[X]) ^ (0 + 1) * f).derivative =
-            (1 - X) * f.derivative - f := by
-        simpa using hfirst'
-      have hsecondPow :
-          ((1 - X : ℝ[X]) ^ (0 + 1) * f).derivative.derivative =
-            (1 - X) * f.derivative.derivative - 2 * f.derivative := by
-        simpa using hsecond
-      simp only [insertionOperator, darbouxOperator]
-      rw [hsecondPow, hfirstPow]
-      simp only [Nat.cast_zero, zero_add, pow_one, map_add,
-        map_sub, map_one]
-      apply Polynomial.funext
-      intro x
-      simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_one,
-        eval_ofNat]
+      simp only [insertionOperator, darbouxOperator, zero_add, pow_one, Nat.cast_zero]
+      rw [h2, h1]
+      simp only [one_mul, map_add, map_sub, map_one]
       ring
   | succ r =>
       have hfirst := derivative_one_sub_X_pow_succ_mul (r + 1) f
       have hsecond := derivative_derivative_one_sub_X_pow_add_two_mul r f
-      have hsecond' :
-          ((1 - X : ℝ[X]) ^ (r + 1 + 1) * f).derivative.derivative =
-            (1 - X) ^ (r + 2) * f.derivative.derivative -
-              C (2 * ((r : ℝ) + 2)) * (1 - X) ^ (r + 1) * f.derivative +
-                C (((r : ℝ) + 2) * (r + 1)) * (1 - X) ^ r * f := by
-        rwa [show r + 1 + 1 = r + 2 by lia]
       simp only [insertionOperator, darbouxOperator]
-      rw [hsecond', hfirst]
-      simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub,
-        map_one]
-      have hpowOne : (1 - X : ℝ[X]) ^ (r + 1) = (1 - X) ^ r * (1 - X) := by rw [pow_succ]
-      have hpowTwo :
-          (1 - X : ℝ[X]) ^ (r + 2) = (1 - X) ^ r * (1 - X) * (1 - X) := by
-        rw [show r + 2 = (r + 1) + 1 by lia, pow_succ, pow_succ]
-      rw [hpowOne, hpowTwo]
-      apply Polynomial.funext
-      intro x
-      simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_one, eval_pow]
+      rw [hsecond, hfirst]
+      simp only [Nat.cast_add, Nat.cast_one, map_add, map_sub, map_one, map_mul, map_natCast,
+        map_ofNat]
       ring
 
 /-- The gauged derivative row has the differential equation of the terminating

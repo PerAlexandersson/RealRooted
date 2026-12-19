@@ -236,66 +236,29 @@ private lemma jacobiCoefficient_succ_rank_mul {n k : ℕ} (a b : ℝ)
         Ring.choose (a + k) k := by rw [hnat, hring]
     _ = _ := by ring
 
-private lemma jacobiCoefficient_pred_rank_mul {n k : ℕ} {a b : ℝ}
+private theorem jacobiCoefficient_pred_rank_mul {n k : ℕ} {a b : ℝ}
     (ha : -1 < a) (hk0 : 1 ≤ k) (hk : k ≤ n) :
     (((n : ℝ) + 1 - k) * (n + b + 1 - k)) *
         jacobiCoefficient n (k - 1) a b =
       ((k : ℝ) * (a + k)) * jacobiCoefficient n k a b := by
-  have hkpred : k - 1 + 1 = k := by lia
-  have hnat0 := Nat.choose_succ_right_eq n (k - 1)
-  have hnat :
-      (((n : ℝ) + 1 - k) * (n.choose (k - 1) : ℝ)) =
-        (k : ℝ) * (n.choose k : ℝ) := by
-    have hcast := congrArg (fun m : ℕ ↦ (m : ℝ)) hnat0
-    rw [hkpred] at hcast
-    norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hcast ⊢
-    rw [Nat.cast_sub (show k - 1 ≤ n by lia), Nat.cast_sub hk0] at hcast
-    norm_num at hcast
-    ring_nf at hcast ⊢
-    exact hcast.symm
-  have hnum0 := Polynomial.succ_mul_ringChoose_same (n + b) (k - 1)
-  have hnum :
-      (n + b + 1 - k) * Ring.choose (n + b) (k - 1) =
-        (k : ℝ) * Ring.choose (n + b) k := by
-    rw [hkpred] at hnum0
-    norm_num only [Nat.cast_sub hk0, Nat.cast_one] at hnum0
-    nlinarith
-  have hden0 := Polynomial.succ_mul_choose_succ (a + (k - 1)) (k - 1)
-  have hden :
-      (k : ℝ) * Ring.choose (a + k) k =
-        (a + k) * Ring.choose (a + (k - 1)) (k - 1) := by
-    rw [hkpred] at hden0
-    norm_num only [Nat.cast_sub hk0, Nat.cast_one] at hden0 ⊢
-    convert hden0 using 1 <;> ring
-  have hdenPred : Ring.choose (a + (k - 1)) (k - 1) ≠ 0 :=
-    by
-      convert (ring_choose_den_pos (k - 1) ha).ne' using 1
-      rw [Nat.cast_sub hk0]
-      norm_num
-  have hdenK : Ring.choose (a + k) k ≠ 0 :=
-    (ring_choose_den_pos k ha).ne'
-  rw [jacobiCoefficient, jacobiCoefficient]
-  norm_num only [Nat.cast_sub hk0]
-  field_simp [hdenPred, hdenK]
-  have hprod :
-      ((((n : ℝ) + 1 - k) * (n.choose (k - 1) : ℝ)) *
-          ((n + b + 1 - k) * Ring.choose (n + b) (k - 1))) *
-          Ring.choose (a + k) k =
-        (((k : ℝ) * (n.choose k : ℝ)) *
-          ((k : ℝ) * Ring.choose (n + b) k)) *
-          Ring.choose (a + k) k := by rw [hnat, hnum]
-  calc
-    _ = ((((n : ℝ) + 1 - k) * (n.choose (k - 1) : ℝ)) *
-          ((n + b + 1 - k) * Ring.choose (n + b) (k - 1))) *
-          Ring.choose (a + k) k := by ring
-    _ = (((k : ℝ) * (n.choose k : ℝ)) *
-          ((k : ℝ) * Ring.choose (n + b) k)) *
-          Ring.choose (a + k) k := hprod
-    _ = (((k : ℝ) * (n.choose k : ℝ) * Ring.choose (n + b) k) *
-          ((k : ℝ) * Ring.choose (a + k) k)) := by ring
-    _ = (((k : ℝ) * (n.choose k : ℝ) * Ring.choose (n + b) k) *
-          ((a + k) * Ring.choose (a + (k - 1)) (k - 1))) := by rw [hden]
-    _ = _ := by ring
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by lia⟩
+  have hnat := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq n m)
+  push_cast [Nat.cast_sub (show m ≤ n by lia)] at hnat
+  have hnum := Polynomial.succ_mul_ringChoose_same (n + b) m
+  have hden := Polynomial.succ_mul_choose_succ (a + m) m
+  have hd0 := (ring_choose_den_pos m ha).ne'
+  have hd1 : Ring.choose (a + m + 1) (m + 1) ≠ 0 := by
+    have := (ring_choose_den_pos (m + 1) ha).ne'
+    push_cast at this
+    rwa [← add_assoc] at this
+  simp only [jacobiCoefficient, Nat.add_sub_cancel]
+  push_cast
+  simp only [← add_assoc]
+  field_simp [hd0, hd1]
+  linear_combination
+    (-((n : ℝ) + b - m) * Ring.choose (n + b) m * Ring.choose (a + m + 1) (m + 1)) * hnat -
+      ((n.choose (m + 1) : ℝ) * (m + 1) * Ring.choose (a + m + 1) (m + 1)) * hnum +
+    ((n.choose (m + 1) : ℝ) * (m + 1) * Ring.choose (n + b) (m + 1)) * hden
 
 /-- The coefficient-successor equation, including the terminal and zero-support cases.
 The second parameter is arbitrary; only the denominator parameter must exceed `-1`. -/
