@@ -251,47 +251,22 @@ theorem IsStrictlyHurwitzStable.wronskian_rotatedParts_pos_of_oddShape
           (hurwitzRotatedOddPart odd).eval x -
         (hurwitzRotatedEvenPart even).eval x *
           (hurwitzRotatedOddPart odd).derivative.eval x := by
-  let s : ℝ := (-1 : ℝ) ^ odd.natDegree
-  let t : ℝ := -s
-  have hs0 : s ≠ 0 := by simp [s]
-  have ht0 : t ≠ 0 := neg_ne_zero.mpr hs0
-  have hsquare : s * s = 1 := by
-    dsimp [s]
-    rw [← pow_add]
-    simp [← two_mul]
-  have hevenPos : HasPosLeadingCoeff
-      (Polynomial.C s * hurwitzRotatedEvenPart even) := by
-    simpa only [s, hdegree] using
-      hasPosLeadingCoeff_sign_mul_hurwitzRotatedEvenPart heven
-  have hoddPos : HasPosLeadingCoeff
-      (Polynomial.C t * hurwitzRotatedOddPart odd) := by
-    simpa only [t, s] using
-      hasPosLeadingCoeff_neg_sign_mul_hurwitzRotatedOddPart hodd
-  obtain ⟨hevenSimple, hoddSimple⟩ :=
-    h.hasSimpleRoots_rotatedParts_of_oddShape hodd heven hdegree
-  have hoddNodup :
-      (Polynomial.C t * hurwitzRotatedOddPart odd).roots.Nodup := by
-    simpa only [Polynomial.roots_C_mul _ ht0] using hoddSimple.roots_nodup
-  have hevenNodup :
-      (Polynomial.C s * hurwitzRotatedEvenPart even).roots.Nodup := by
-    simpa only [Polynomial.roots_C_mul _ hs0] using hevenSimple.roots_nodup
-  have hno (r : ℝ) :
-      (Polynomial.C t * hurwitzRotatedOddPart odd).IsRoot r →
-        ¬ (Polynomial.C s * hurwitzRotatedEvenPart even).IsRoot r := by
-    simpa only [Polynomial.IsRoot.def, Polynomial.eval_mul,
-      Polynomial.eval_C, mul_eq_zero, hs0, ht0, false_or, and_comm] using
-      fun ho he ↦ h.noCommonRoot_rotatedParts r ⟨he, ho⟩
-  have hW := wronskian_pos_of_strictInterl_succ hoddPos hevenPos
-    (by
-      rw [Polynomial.natDegree_C_mul ht0,
-        Polynomial.natDegree_C_mul hs0,
-        natDegree_hurwitzRotatedOddPart hodd.ne_zero,
-        natDegree_hurwitzRotatedEvenPart, hdegree])
-    (((h.strictInterl_rotatedParts_of_oddShape hodd heven hdegree).C_mul_left
-      hs0).C_mul_right ht0) hoddNodup hevenNodup hno x
-  simp only [Polynomial.derivative_C_mul, Polynomial.eval_mul,
-    Polynomial.eval_C] at hW
-  dsimp only [t] at hW
+  have hs0 : (-1 : ℝ) ^ odd.natDegree ≠ 0 := by simp
+  have hsquare : (-1 : ℝ) ^ odd.natDegree * (-1) ^ odd.natDegree = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]
+    simp
+  have hevenPos := hasPosLeadingCoeff_sign_mul_hurwitzRotatedEvenPart heven
+  have hoddPos := hasPosLeadingCoeff_neg_sign_mul_hurwitzRotatedOddPart hodd
+  rw [hdegree] at hevenPos
+  generalize (-1 : ℝ) ^ odd.natDegree = s at *
+  have hW := wronskian_eval_pos_of_strictInterl hevenPos hoddPos
+    (((h.strictInterl_rotatedParts_of_oddShape hodd heven hdegree).C_mul_left hs0).C_mul_right
+      (neg_ne_zero.2 hs0))
+    (fun r hf hg ↦ h.noCommonRoot_rotatedParts r
+      ⟨by simpa [hs0] using hf, by simpa [hs0] using hg⟩)
+    (by rw [natDegree_C_mul (neg_ne_zero.2 hs0), natDegree_hurwitzRotatedOddPart hodd.ne_zero]
+        lia) x
+  simp only [wronskian, derivative_C_mul, eval_mul, eval_sub, eval_C] at hW
   nlinarith
 
 /-- In the even-degree parity shape, strict stability descends from the

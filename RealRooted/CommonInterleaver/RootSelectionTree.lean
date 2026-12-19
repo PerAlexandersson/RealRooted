@@ -62,50 +62,19 @@ theorem Valid.polynomial_data {d : ℕ} {t : RootSelectionTree}
   induction ht with
   | leaf hdeg hsplits hpos => simpa [polynomial] using And.intro hdeg ⟨hpos, hsplits⟩
   | @node children hne hchildren hcommon ih =>
-      have hdeg : ∀ p ∈ children.map polynomial, p.natDegree = d := by
-        intro p hp
-        rcases List.mem_map.mp hp with ⟨child, hchild, rfl⟩
-        exact (ih child hchild).1
-      have hpos : ∀ p ∈ children.map polynomial, HasPosLeadingCoeff p := by
-        intro p hp
-        rcases List.mem_map.mp hp with ⟨child, hchild, rfl⟩
-        exact (ih child hchild).2.1
-      have hchildren_ne : children.map polynomial ≠ [] := by simpa using hne
-      have hw_nonneg :
-          ∀ ap ∈ (children.map polynomial).map (fun p => ((1 : ℝ), p)),
-            0 ≤ ap.1 := by simp
-      have hw_deg :
-          ∀ ap ∈ (children.map polynomial).map (fun p => ((1 : ℝ), p)),
-            ap.2.natDegree = d := by
-        intro ap hap
-        rcases List.mem_map.mp hap with ⟨p, hp, rfl⟩
-        exact hdeg p hp
-      have hw_pos :
-          ∀ ap ∈ (children.map polynomial).map (fun p => ((1 : ℝ), p)),
-            HasPosLeadingCoeff ap.2 := by
-        intro ap hap
-        rcases List.mem_map.mp hap with ⟨p, hp, rfl⟩
-        exact hpos p hp
-      have hw_exists :
-          ∃ ap ∈ (children.map polynomial).map (fun p => ((1 : ℝ), p)),
-            0 < ap.1 := by
-        rcases List.exists_mem_of_ne_nil (children.map polynomial) hchildren_ne with
-          ⟨p, hp⟩
-        exact ⟨(1, p), List.mem_map.mpr ⟨p, hp, rfl⟩, by norm_num⟩
-      have hsum_pos : HasPosLeadingCoeff (children.map polynomial).sum := by
-        rw [← weightedSum_map_one]
-        exact hasPosLeadingCoeff_weightedSum _ hw_nonneg hw_pos hw_exists
-      have hsum_deg : (children.map polynomial).sum.natDegree = d := by
-        rw [← weightedSum_map_one]
-        exact natDegree_weightedSum_eq_of_nonneg_of_sameDegree
-          hw_nonneg hw_deg hw_pos hw_exists
-      rcases hcommon with ⟨h, hh_deg, hhstrictInterl⟩
-      have hstrictInterl : StrictInterl h (children.map polynomial).sum :=
-        StrictInterl.sum_left_of_common_left_signed
-          (children.map polynomial) h hhstrictInterl hpos hchildren_ne
-      exact ⟨by simpa [polynomial] using hsum_deg,
-        by simpa [polynomial] using hsum_pos,
-        by simpa [polynomial] using hstrictInterl.2.1.2⟩
+      have hdeg : ∀ c ∈ children, (polynomial c).natDegree = d := fun c hc => (ih c hc).1
+      have hpos : ∀ c ∈ children, HasPosLeadingCoeff (polynomial c) := fun c hc => (ih c hc).2.1
+      have hne' : children.map polynomial ≠ [] := by simpa using hne
+      have hex : ∃ ap ∈ (children.map polynomial).map (fun p => ((1 : ℝ), p)), 0 < ap.1 := by
+        simpa using List.exists_mem_of_ne_nil _ hne
+      obtain ⟨h, -, hh⟩ := hcommon
+      have hsum := StrictInterl.sum_left_of_common_left_signed (children.map polynomial) h hh
+        (by simpa using hpos) hne'
+      simp only [polynomial]
+      refine ⟨?_, ?_, hsum.2.1.2⟩ <;> rw [← weightedSum_map_one]
+      · exact natDegree_weightedSum_eq_of_nonneg_of_sameDegree (by simp)
+          (by simpa using hdeg) (by simpa using hpos) hex
+      · exact hasPosLeadingCoeff_weightedSum _ (by simp) (by simpa using hpos) hex
 
 /-- MSS finite-tree selection: some leaf has largest root at most the largest
 root of the polynomial at the root node. -/

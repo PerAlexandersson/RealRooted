@@ -519,44 +519,32 @@ theorem SchurCertificate.abs_sine_correction {q : ℝ[X]}
   have hsin := Real.sin_nonneg_of_mem_Icc hθ
   have hb (j : ℕ) : |a j| ≤ quarticMajorant j := h.abs_coeff_inv_quartic hq hzero j
   have hnonneg (j : ℕ) : 0 ≤ quarticMajorant j := (abs_nonneg _).trans (hb j)
-  have hs : (∑ j ∈ Finset.range (n + 1), |a j|) ≤ 81 := by
-    calc
-      _ ≤ ∑ j ∈ Finset.range (n + 1), quarticMajorant j :=
-        Finset.sum_le_sum fun j _ => hb j
-      _ ≤ ∑' j, quarticMajorant j :=
-        hasSum_quarticMajorant.summable.sum_le_tsum _ (fun j _ => hnonneg j)
-      _ = 81 := hasSum_quarticMajorant.tsum_eq
+  have hs : (∑ j ∈ Finset.range (n + 1), quarticMajorant j) ≤ 81 :=
+    (hasSum_quarticMajorant.summable.sum_le_tsum _ fun j _ => hnonneg j).trans
+      hasSum_quarticMajorant.tsum_eq.le
   have ht (j : ℕ) (hj : j ∈ Finset.range (n + 1)) :
       |Real.sin (((j : ℝ) - n) * θ)| ≤ (n : ℝ) * Real.sin θ := by
-    have hjn : j ≤ n := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hj
-    have heq : ((j : ℝ) - n) * θ = -((n - j : ℕ) : ℝ) * θ := by
-      rw [Nat.cast_sub hjn]
-      ring
+    have hjn := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     calc
       _ = |ToeplitzPerturbation.chebUPred (Real.cos θ) (n - j)| * Real.sin θ := by
-        rw [heq, neg_mul, Real.sin_neg, abs_neg,
-          ← ToeplitzPerturbation.chebUPred_mul_sin, abs_mul, abs_of_nonneg hsin]
+        rw [show ((j : ℝ) - n) * θ = -((n - j : ℕ) : ℝ) * θ by rw [Nat.cast_sub hjn]; ring,
+          neg_mul, Real.sin_neg, abs_neg, ← ToeplitzPerturbation.chebUPred_mul_sin, abs_mul,
+          abs_of_nonneg hsin]
       _ ≤ ((n - j : ℕ) : ℝ) * Real.sin θ :=
         mul_le_mul_of_nonneg_right
           (ToeplitzPerturbation.abs_chebUPred_le (Real.abs_cos_le_one θ) _) hsin
-      _ ≤ (n : ℝ) * Real.sin θ := by gcongr; exact Nat.sub_le n j
+      _ ≤ (n : ℝ) * Real.sin θ :=
+        mul_le_mul_of_nonneg_right (by exact_mod_cast n.sub_le j) hsin
   have hc : |∑ j ∈ Finset.range (n + 1), a j * Real.sin (((j : ℝ) - n) * θ)| ≤
       81 * n * Real.sin θ := by
     calc
-      _ ≤ ∑ j ∈ Finset.range (n + 1), |a j * Real.sin (((j : ℝ) - n) * θ)| :=
-        Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ j ∈ Finset.range (n + 1), |a j| * ((n : ℝ) * Real.sin θ) := by
-        refine Finset.sum_le_sum fun j hj => ?_
-        rw [abs_mul]
-        exact mul_le_mul_of_nonneg_left (ht j hj) (abs_nonneg _)
-      _ = (∑ j ∈ Finset.range (n + 1), |a j|) * ((n : ℝ) * Real.sin θ) :=
-        (Finset.sum_mul ..).symm
-      _ ≤ 81 * n * Real.sin θ := by nlinarith [mul_nonneg (Nat.cast_nonneg n) hsin]
-  change |a (n + 1) * _| ≤ _
-  rw [abs_mul]
-  calc
-    _ ≤ quarticMajorant (n + 1) * (81 * n * Real.sin θ) :=
-      mul_le_mul (hb (n + 1)) hc (abs_nonneg _) (hnonneg _)
-    _ = _ := by ring
+      _ ≤ ∑ j ∈ Finset.range (n + 1), quarticMajorant j * ((n : ℝ) * Real.sin θ) :=
+        (Finset.abs_sum_le_sum_abs _ _).trans <| Finset.sum_le_sum fun j hj =>
+          (abs_mul _ _).le.trans (mul_le_mul (hb j) (ht j hj) (abs_nonneg _) (hnonneg j))
+      _ ≤ 81 * n * Real.sin θ := by
+        rw [← Finset.sum_mul]
+        nlinarith [mul_nonneg (Nat.cast_nonneg n) hsin]
+  exact (abs_mul _ _).le.trans
+    ((mul_le_mul (hb (n + 1)) hc (abs_nonneg _) (hnonneg _)).trans_eq (by ring))
 
 end RealRooted.CombClustering

@@ -139,46 +139,26 @@ theorem IsInterlacingSeqNonneg.basisTransform_eq_zero_or_splits_and_roots_nonpos
       (Polynomial.basisTransform B p ≠ 0 ∧
         (Polynomial.basisTransform B p).Splits ∧
           ∀ r ∈ (Polynomial.basisTransform B p).roots, r ≤ 0) := by
+  have aux (T : ℝ[X]) (hT : IsPFPolynomial T ∨ IsPFPolynomial (-T)) :
+      T = 0 ∨ (T ≠ 0 ∧ T.Splits ∧ ∀ r ∈ T.roots, r ≤ 0) := by
+    rcases eq_or_ne T 0 with rfl | h0
+    · simp
+    refine .inr ⟨h0, ?_, ?_⟩ <;> rcases hT with hT | hT
+    · exact (hT.ne_zero_and_splits h0).2
+    · simpa using (hT.ne_zero_and_splits (neg_ne_zero.2 h0)).2.neg
+    · exact hT.roots_nonpos
+    · exact fun r hr ↦ hT.roots_nonpos r (by simpa using hr)
   by_cases hp0 : p = 0
-  · left
-    simp [hp0]
-  rcases lt_trichotomy p.leadingCoeff 0 with hlead | hlead | hlead
-  · have hnegRoots : ∀ r ∈ (-p).roots, r ∈ Set.Icc (-1 : ℝ) 0 := by
-      intro r hr
-      apply hroots r
-      simpa only [Polynomial.roots_neg] using hr
-    have hnegRow : IsInterlacingSeqNonneg
-        (bernsteinBasisImageRow B (-p).natDegree) := by
-      simpa only [Polynomial.natDegree_neg] using hrow
-    have hnegPF : IsPFPolynomial (Polynomial.basisTransform B (-p)) :=
-      hnegRow.basisTransform_isPF_of_roots_mem_Icc hp.neg
-        (show HasPosLeadingCoeff (-p) by
-          rw [HasPosLeadingCoeff, Polynomial.leadingCoeff_neg]
-          exact neg_pos.mpr hlead)
-        hnegRoots
-    have htransform :
-        Polynomial.basisTransform B (-p) =
-          -Polynomial.basisTransform B p := by
-      rw [show -p = (-1 : ℝ) • p by simp,
-        Polynomial.basisTransform_smul]
-      simp
-    rw [htransform] at hnegPF
-    by_cases hzero : Polynomial.basisTransform B p = 0
-    · exact Or.inl hzero
-    · have hnegZero : -Polynomial.basisTransform B p ≠ 0 :=
-        neg_ne_zero.mpr hzero
-      have hnegSplits := (hnegPF.ne_zero_and_splits hnegZero).2
-      refine Or.inr ⟨hzero, ?_, ?_⟩
-      · simpa using hnegSplits.neg
-      · intro r hr
-        apply hnegPF.roots_nonpos r
-        simpa only [Polynomial.roots_neg] using hr
-  · exact (hp0 (Polynomial.leadingCoeff_eq_zero.mp hlead)).elim
-  · have hpf : IsPFPolynomial (Polynomial.basisTransform B p) :=
-      hrow.basisTransform_isPF_of_roots_mem_Icc hp hlead hroots
-    by_cases hzero : Polynomial.basisTransform B p = 0
-    · exact Or.inl hzero
-    · exact Or.inr ⟨hzero, (hpf.ne_zero_and_splits hzero).2,
-        hpf.roots_nonpos⟩
+  · simp [hp0]
+  refine aux _ ?_
+  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.2 hp0) with hlead | hlead
+  · right
+    have hneg : Polynomial.basisTransform B (-p) = -Polynomial.basisTransform B p := by
+      simpa using (Polynomial.basisTransformₗ B).map_neg p
+    rw [← hneg]
+    exact (show IsInterlacingSeqNonneg (bernsteinBasisImageRow B (-p).natDegree) by
+      simpa using hrow).basisTransform_isPF_of_roots_mem_Icc hp.neg
+      (by simpa [HasPosLeadingCoeff] using hlead) (by simpa using hroots)
+  · exact .inl (hrow.basisTransform_isPF_of_roots_mem_Icc hp hlead hroots)
 
 end RealRooted

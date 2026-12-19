@@ -53,48 +53,12 @@ theorem sylvester_eq_coefficient_blocks {K : Type*} [Field K]
         (toeplitzFin (fun k => p.coeff (n + 1 - k)) n)ᵀ).submatrix
         finSumFinEquiv.symm finSumFinEquiv.symm := by
   ext i j
-  induction i using Fin.addCases with
-  | left i =>
-    induction j using Fin.addCases with
-    | left j =>
-      simp only [sylvester, Matrix.of_apply, Fin.addCases_left, Fin.val_castAdd,
-        Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_castAdd, fromBlocks_apply₁₁,
-        toeplitzFin_apply]
-      congr 1
-      exact propext ⟨fun h => h.1, fun h => ⟨h, by lia⟩⟩
-    | right j =>
-      simp only [sylvester, Matrix.of_apply, Fin.addCases_right, Fin.val_castAdd,
-        Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_castAdd,
-        finSumFinEquiv_symm_apply_natAdd, fromBlocks_apply₁₂,
-        toeplitzFin_apply]
-      congr 1
-      exact propext ⟨fun h => h.1, fun h => ⟨h, by lia⟩⟩
-  | right i =>
-    induction j using Fin.addCases with
-    | left j =>
-      simp only [sylvester, Matrix.of_apply, Fin.addCases_left, Fin.val_natAdd,
-        Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_natAdd,
-        finSumFinEquiv_symm_apply_castAdd, fromBlocks_apply₂₁, transpose_apply, toeplitzFin_apply]
-      split_ifs with h h'
-      · congr 1
-        lia
-      · exfalso
-        exact h' (by lia)
-      · exfalso
-        exact h ⟨by lia, by lia⟩
-      · rfl
-    | right j =>
-      simp only [sylvester, Matrix.of_apply, Fin.addCases_right, Fin.val_natAdd,
-        Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_natAdd,
-        fromBlocks_apply₂₂, transpose_apply, toeplitzFin_apply]
-      split_ifs with h h'
-      · congr 1
-        lia
-      · exfalso
-        exact h' (by lia)
-      · exfalso
-        exact h ⟨by lia, by lia⟩
-      · rfl
+  induction i using Fin.addCases <;> induction j using Fin.addCases <;>
+  simp only [sylvester, Matrix.of_apply, Fin.addCases_left, Fin.addCases_right, Fin.val_castAdd,
+    Fin.val_natAdd, Set.mem_Icc, submatrix_apply, finSumFinEquiv_symm_apply_castAdd,
+    finSumFinEquiv_symm_apply_natAdd, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
+    fromBlocks_apply₂₁, fromBlocks_apply₂₂, transpose_apply, toeplitzFin_apply] <;>
+  split_ifs <;> first | rfl | (congr 1; lia)
 
 /-- The fixed-degree resultant is the determinant of the difference of the
 lower/upper coefficient products. Only the leading coefficient of the first

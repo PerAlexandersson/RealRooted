@@ -42,50 +42,36 @@ theorem alternating_inverse_rising_convolution {b : ℝ} (hb : 0 < b) (n : ℕ) 
         ((j.factorial : ℝ) * ((2 * n - j).factorial : ℝ) *
           rising b j * rising b (2 * n - j))) =
       (-1 : ℝ) ^ n / ((n.factorial : ℝ) * rising b n * rising b (2 * n)) := by
-  let d := 1 - b - (2 * n : ℕ)
-  have hterms (j : ℕ) (hj : j ≤ 2 * n) :
-      rising b (2 * n) ^ 2 *
-          ((-1 : ℝ) ^ j / ((j.factorial : ℝ) * ((2 * n - j).factorial : ℝ) *
-            rising b j * rising b (2 * n - j))) =
-        (-1 : ℝ) ^ j * (rising d j / (j.factorial : ℝ)) *
-          (rising d (2 * n - j) / ((2 * n - j).factorial : ℝ)) := by
+  have hB := (rising_pos hb (2 * n)).ne'
+  have hterms (j : ℕ) (hj : j ∈ Finset.range (2 * n + 1)) :
+      (-1 : ℝ) ^ j / ((j.factorial : ℝ) * ((2 * n - j).factorial : ℝ) *
+          rising b j * rising b (2 * n - j)) =
+        (rising b (2 * n) ^ 2)⁻¹ * ((-1 : ℝ) ^ j *
+          (rising (1 - b - (2 * n : ℕ)) j / (j.factorial : ℝ)) *
+          (rising (1 - b - (2 * n : ℕ)) (2 * n - j) / ((2 * n - j).factorial : ℝ))) := by
+    have hj := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
     have h₁ := rising_reverse_mul b hj
     have h₂ := rising_reverse_mul b (Nat.sub_le (2 * n) j)
     rw [Nat.sub_sub_self hj] at h₂
     have hsign : (-1 : ℝ) ^ j * (-1 : ℝ) ^ (2 * n - j) = 1 := by
-      rw [← pow_add, Nat.add_sub_of_le hj]
-      simp [pow_mul]
-    have hprod : rising d j * rising d (2 * n - j) *
+      rw [← pow_add, Nat.add_sub_of_le hj, pow_mul]
+      simp
+    have hprod : rising (1 - b - (2 * n : ℕ)) j * rising (1 - b - (2 * n : ℕ)) (2 * n - j) *
         (rising b j * rising b (2 * n - j)) = rising b (2 * n) ^ 2 := by
-      calc
-        _ = (rising d j * rising b (2 * n - j)) *
-            (rising d (2 * n - j) * rising b j) := by ring
-        _ = ((-1 : ℝ) ^ j * rising b (2 * n)) *
-            ((-1 : ℝ) ^ (2 * n - j) * rising b (2 * n)) := by rw [h₁, h₂]
-        _ = _ := by nlinarith [hsign]
-    have hfj : (j.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-    have hfk : ((2 * n - j).factorial : ℝ) ≠ 0 := by
-      exact_mod_cast Nat.factorial_ne_zero (2 * n - j)
-    field_simp [(rising_pos hb j).ne', (rising_pos hb (2 * n - j)).ne']
+      linear_combination (rising (1 - b - (2 * n : ℕ)) (2 * n - j) * rising b j) * h₁ +
+        ((-1 : ℝ) ^ j * rising b (2 * n)) * h₂ + rising b (2 * n) ^ 2 * hsign
+    have := (rising_pos hb j).ne'
+    have := (rising_pos hb (2 * n - j)).ne'
+    have := Nat.factorial_ne_zero j
+    have := Nat.factorial_ne_zero (2 * n - j)
+    field_simp
     linear_combination -hprod
-  have hsum : rising b (2 * n) ^ 2 *
-      (∑ j ∈ Finset.range (2 * n + 1),
-        (-1 : ℝ) ^ j / ((j.factorial : ℝ) * ((2 * n - j).factorial : ℝ) *
-          rising b j * rising b (2 * n - j))) = rising d n / (n.factorial : ℝ) := by
-    rw [Finset.mul_sum, ← alternating_rising_convolution d n]
-    apply Finset.sum_congr rfl
-    exact fun j hj => hterms j (by simpa using Finset.mem_range.mp hj)
-  have hn := rising_reverse_mul b (by lia : n ≤ 2 * n)
-  have hsub : 2 * n - n = n := by lia
-  rw [hsub] at hn
-  have hfn : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have hbn := (rising_pos hb n).ne'
-  have hb2n := (rising_pos hb (2 * n)).ne'
-  apply (eq_div_iff (mul_ne_zero (mul_ne_zero hfn hbn) hb2n)).mpr
-  apply (mul_left_cancel₀ hb2n)
-  have h := congrArg (fun r : ℝ => r * (n.factorial : ℝ)) hsum
-  rw [div_mul_cancel₀ _ hfn] at h
-  dsimp [d] at h
-  linear_combination rising b n * h + hn
+  have hn := rising_reverse_mul b (Nat.le_mul_of_pos_left n two_pos)
+  rw [show 2 * n - n = n by lia] at hn
+  rw [Finset.sum_congr rfl hterms, ← Finset.mul_sum, alternating_rising_convolution]
+  have := (rising_pos hb n).ne'
+  have := Nat.factorial_ne_zero n
+  field_simp
+  linear_combination hn
 
 end RealRooted.TuranHurwitz

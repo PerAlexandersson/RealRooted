@@ -117,47 +117,34 @@ theorem sum_range_shifted_choose_reindex
       ∑ i ∈ Finset.Icc (max k l) (min (a + l) (b + k)),
         (Nat.choose (a - k + l) (i - k) : R) *
           (Nat.choose (b - l + k) (i - l) : R) * F i := by
+  have hs {j : ℕ} (hne : (Nat.choose (b - l + k) j : R) *
+      (Nat.choose (a - k + l) (b - j) : R) * F (b + k - j) ≠ 0) :
+      j ≤ b - l + k ∧ b - j ≤ a - k + l := by
+    by_contra h
+    apply hne
+    rcases not_and_or.mp h with h | h <;>
+      simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge h)]
+  have hterm {i j : ℕ} (hij : j + i = b + k) (hjB : j ≤ b - l + k) :
+      (Nat.choose (b - l + k) j : R) * (Nat.choose (a - k + l) (b - j) : R) * F (b + k - j) =
+        (Nat.choose (a - k + l) (i - k) : R) * (Nat.choose (b - l + k) (i - l) : R) * F i := by
+    obtain rfl : i = b + k - j := by lia
+    rw [show b + k - j - k = b - j by lia, show b + k - j - l = b - l + k - j by lia,
+      Nat.choose_symm hjB]
+    ring
   apply Finset.sum_bij_ne_zero (fun j _ _ => b + k - j)
   · intro j hj hne
-    have hjb : j ≤ b := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-    have hjB : j ≤ b - l + k := by
-      by_contra h
-      apply hne
-      simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge h)]
-    have hbjA : b - j ≤ a - k + l := by
-      by_contra h
-      apply hne
-      simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge h)]
-    simp only [Finset.mem_Icc, max_le_iff, le_min_iff]
-    constructor <;> constructor <;> lia
+    have := hs hne
+    have := Finset.mem_range.mp hj
+    rw [Finset.mem_Icc]
+    lia
   · grind
   · intro i hi hne
-    simp only [Finset.mem_Icc, max_le_iff, le_min_iff] at hi
-    let j := b + k - i
-    have hjb : j ≤ b := by dsimp [j]; lia
-    have hjB : j ≤ b - l + k := by dsimp [j]; lia
-    have hmap : b + k - j = i := by dsimp [j]; lia
-    have hterm :
-        (Nat.choose (b - l + k) j : R) *
-              (Nat.choose (a - k + l) (b - j) : R) * F (b + k - j) =
-          (Nat.choose (a - k + l) (i - k) : R) *
-            (Nat.choose (b - l + k) (i - l) : R) * F i := by
-      rw [show i - k = b - j by dsimp [j]; lia,
-        show i - l = b - l + k - j by dsimp [j]; lia, hmap, Nat.choose_symm hjB]
-      ring
-    refine ⟨j, Finset.mem_range.mpr (Nat.lt_succ_of_le hjb), ?_, hmap⟩
-    intro hz
-    apply hne
-    rwa [← hterm]
+    rw [Finset.mem_Icc] at hi
+    exact ⟨b + k - i, Finset.mem_range.mpr (by lia),
+      fun hz => hne (by rw [← hterm (j := b + k - i) (by lia) (by lia)]; exact hz), by lia⟩
   · intro j hj hne
-    have hjb : j ≤ b := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-    have hjB : j ≤ b - l + k := by
-      by_contra h
-      apply hne
-      simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge h)]
-    rw [show b + k - j - k = b - j by lia,
-      show b + k - j - l = b - l + k - j by lia, Nat.choose_symm hjB]
-    ring
+    have := Finset.mem_range.mp hj
+    exact hterm (by lia) (hs hne).1
 
 private theorem reindex_shifted_choose_sum
     (a b k l t : ℕ) (hk : k ≤ a) (hl : l ≤ b) :
