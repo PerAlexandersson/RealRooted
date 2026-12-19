@@ -87,11 +87,8 @@ theorem interl_map_differential_chain
     (hend : Interl (T (Q m)) (T (Q 0)))
     (hdeg : T (Q m) = 0 → (T (Q 0)).natDegree = 0) :
     ∀ j ≤ m, Interl (T (Q j)) (T (Q 0)) := by
-  have hne (j : ℕ) (hj : j ≤ m) (hq : Q j ≠ 0) : T (Q j) ≠ 0 := by
-    intro hz
-    have h := hpos j hj hq
-    rw [← hTc, hz, coeff_zero] at h
-    exact (lt_irrefl 0) h
+  have hne (j : ℕ) (hj : j ≤ m) (hq : Q j ≠ 0) : T (Q j) ≠ 0 := fun hz =>
+    (hpos j hj hq).ne' (by rw [← hTc, hz, coeff_zero])
   by_cases hz : T (Q m) = 0
   · have hzero := hdeg hz
     have hb : ∀ j ≤ m, (T (Q j)).natDegree = 0 := by
@@ -102,31 +99,22 @@ theorem interl_map_differential_chain
         intro hj
         by_cases hq : Q (j + 1) = 0
         · simp only [hq, map_zero, natDegree_zero]
-        have hqprev : Q j ≠ 0 := by
-          intro he
-          rw [hstep j (by lia), he, derivative_zero, mul_zero, add_zero] at hq
-          exact hq rfl
-        have h := (hedge j (by lia)).toStrictInterl_of_ne
-          (hne _ hj hq) (hne _ (by lia) hqprev)
-        have := h.natDegree_le
-        have := ih (by lia)
-        lia
+        have h := (hedge j (by lia)).toStrictInterl_of_ne (hne _ hj hq) (hne _ (by lia)
+          (ne_zero_of_differential_chain_endpoint Q c (j + 1) (fun i hi => hstep i (by lia))
+            hq j (by lia)))
+        exact Nat.le_zero.1 (h.natDegree_le.trans (ih (by lia)).le)
     exact fun j hj => interl_of_natDegree_eq_zero (hb j hj) hzero
-  · have hqm : Q m ≠ 0 := by intro h; exact hz (by rw [h, map_zero])
-    have hq := ne_zero_of_differential_chain_endpoint Q c m hstep hqm
-    have hh : StrictInterl (T (Q m)) (T (Q 0)) :=
-      hend.toStrictInterl_of_ne hz (hne 0 (Nat.zero_le _) (hq 0 (Nat.zero_le _)))
-    have hc : ∀ k, 0 ≤ k → k < m →
-        StrictInterl (T (Q (m - k))) (T (Q (m - (k + 1)))) := by
-      intro k _ hk
-      have hi : m - (k + 1) + 1 = m - k := by lia
-      have h := (hedge (m - (k + 1)) (by lia)).toStrictInterl_of_ne
-        (hne _ (by lia) (hq _ (by lia))) (hne _ (by lia) (hq _ (by lia)))
-      simpa only [hi] using h
+  · have hq := ne_zero_of_differential_chain_endpoint Q c m hstep
+      (fun h => hz (by rw [h, map_zero]))
     intro j hj
-    have h := strictInterl_chain_of_consecutive_of_endpoint
-      (fun k => T (Q (m - k))) 0 m hc (by simpa only [Nat.sub_zero, Nat.sub_self] using hh)
-      (m - j) m (Nat.zero_le _) (Nat.sub_le _ _) le_rfl
+    have hh := hend.toStrictInterl_of_ne hz (hne 0 (Nat.zero_le _) (hq 0 (Nat.zero_le _)))
+    have h := strictInterl_chain_of_consecutive_of_endpoint (fun k => T (Q (m - k))) 0 m
+      (fun k _ hk => by
+        have h := (hedge (m - (k + 1)) (by lia)).toStrictInterl_of_ne
+          (hne _ (by lia) (hq _ (by lia))) (hne _ (by lia) (hq _ (by lia)))
+        simpa only [show m - (k + 1) + 1 = m - k by lia] using h)
+      (by simpa only [Nat.sub_zero, Nat.sub_self] using hh) (m - j) m (Nat.zero_le _)
+      (Nat.sub_le _ _) le_rfl
     simpa only [Nat.sub_sub_self hj, Nat.sub_self] using h.toInterl
 
 end RealRooted.ExponentialRows

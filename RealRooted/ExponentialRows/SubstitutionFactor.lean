@@ -87,42 +87,28 @@ theorem interl_map_of_pos_constant_factor
     (hfg : Interl f g) : Interl (T f) (T g) := by
   classical
   by_cases hf0 : f = 0
-  · simp only [hf0, map_zero]
-    exact interl_zero_left _
+  · simpa [hf0] using interl_zero_left _
   by_cases hg0 : g = 0
-  · simp only [hg0, map_zero]
-    exact interl_zero_right _
-  have hstrict := hfg.toStrictInterl_of_ne hf0 hg0
+  · simpa [hg0] using interl_zero_right _
   have heps := strictInterl_map_comp_X_add_C T hTnn hTc hmap hfactor
-    hstrict hf hg hgdeg
-  let eps : ℕ → ℝ := fun n => 1 / (n + 1 : ℝ)
-  have hepspos (n : ℕ) : 0 < eps n := by dsimp [eps]; positivity
-  have hepslim : Filter.Tendsto eps Filter.atTop (nhds 0) := by
-    simpa only [eps, one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-  have hlim (p : ℝ[X]) : ∀ j, Filter.Tendsto
-      (fun n => (T (p.comp (X + C (eps n)))).coeff j) Filter.atTop
-      (nhds ((T p).coeff j)) := by
-    apply tendsto_coeff_linearMap_apply_of_coeff_tendsto T (d := p.natDegree)
-    · intro n
-      simp only [natDegree_comp, natDegree_X_add_C, mul_one, le_refl]
-    · intro j
+    (hfg.toStrictInterl_of_ne hf0 hg0) hf hg hgdeg
+  obtain ⟨eps, hepspos, hepslim⟩ : ∃ eps : ℕ → ℝ, (∀ n, 0 < eps n) ∧
+      Filter.Tendsto eps Filter.atTop (nhds 0) :=
+    ⟨fun n => 1 / (n + 1 : ℝ), fun n => by positivity, tendsto_one_div_add_atTop_nhds_zero_nat⟩
+  have hcd (p : ℝ[X]) (e : ℝ) : (p.comp (X + C e)).natDegree = p.natDegree := by
+    simp only [natDegree_comp, natDegree_X_add_C, mul_one]
+  have hlim (p : ℝ[X]) := tendsto_coeff_linearMap_apply_of_coeff_tendsto T
+    (p := fun n => p.comp (X + C (eps n))) (p₀ := p) (d := p.natDegree) (fun n => (hcd p _).le)
+    fun j => by
       simpa only [Function.comp_def, C_0, add_zero, comp_X] using
-        (p.continuous_coeff_comp_X_add_C j).tendsto 0 |>.comp hepslim
-  apply interl_of_pf_coeff_tendsto_of_natDegree_le (N := max f.natDegree g.natDegree)
+        ((p.continuous_coeff_comp_X_add_C j).tendsto 0).comp hepslim
+  exact interl_of_pf_coeff_tendsto_of_natDegree_le (N := max f.natDegree g.natDegree)
     (fun n => hmap (hf.comp_X_add_C_and_coeff_zero_pos hf0 (hepspos n)).1
-      (by simpa only [natDegree_comp, natDegree_X_add_C, mul_one] using hfdeg))
+      ((hcd f _).trans_le hfdeg))
     (fun n => hmap (hg.comp_X_add_C_and_coeff_zero_pos hg0 (hepspos n)).1
-      (by simpa only [natDegree_comp, natDegree_X_add_C, mul_one] using hgdeg))
+      ((hcd g _).trans_le hgdeg))
     (fun n => (heps _ (hepspos n)).toInterl)
-  · intro n
-    apply (hTdeg _).trans
-    simpa only [natDegree_comp, natDegree_X_add_C, mul_one] using
-      (le_max_left f.natDegree g.natDegree)
-  · intro n
-    apply (hTdeg _).trans
-    simpa only [natDegree_comp, natDegree_X_add_C, mul_one] using
-      (le_max_right f.natDegree g.natDegree)
-  · exact hlim f
-  · exact hlim g
+    (fun _ => (hTdeg _).trans ((hcd f _).trans_le (le_max_left _ _)))
+    (fun _ => (hTdeg _).trans ((hcd g _).trans_le (le_max_right _ _))) (hlim f) (hlim g)
 
 end RealRooted.ExponentialRows

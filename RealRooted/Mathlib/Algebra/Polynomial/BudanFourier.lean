@@ -356,16 +356,13 @@ lemma exists_rootsIoc_derivative_add_crossTerm {p : ℝ[X]} (hp : p.natDegree �
     {a b : ℝ} (hab : a < b) :
     ∃ j, rootsIoc (derivative p) a b + crossTerm p a = crossTerm p b + rootsIoc p a b + 2 * j := by
   have hpq : p * derivative p ≠ 0 :=
-    mul_ne_zero (fun h => hp (by rw [h, natDegree_zero]))
+    mul_ne_zero (ne_zero_of_natDegree_gt (Nat.pos_of_ne_zero hp))
       (derivative_ne_zero_of_natDegree_ne_zero hp)
   let S : ℝ → ℝ → Finset ℝ := fun u v =>
     (p * derivative p).roots.toFinset.filter fun r => u < r ∧ r < v
   have hmem : ∀ u v r, r ∈ S u v ↔ (u < r ∧ r < v) ∧
-      (p.eval r = 0 ∨ (derivative p).eval r = 0) := by
-    intro u v r
-    simp only [S, Finset.mem_filter, Multiset.mem_toFinset, mem_roots hpq, IsRoot.def, eval_mul,
-      mul_eq_zero]
-    exact and_comm
+      (p.eval r = 0 ∨ (derivative p).eval r = 0) := fun u v r => by
+    simp [S, mem_roots hpq, and_comm]
   suffices h : ∀ n : ℕ, ∀ u v : ℝ, u < v → (S u v).card = n → ∃ j,
       rootsIoc (derivative p) u v + crossTerm p u = crossTerm p v + rootsIoc p u v + 2 * j from
     h _ a b hab rfl
@@ -373,35 +370,26 @@ lemma exists_rootsIoc_derivative_add_crossTerm {p : ℝ[X]} (hp : p.natDegree �
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     intro u v huv hn
-    by_cases hc : ∃ c, c ∈ S u v
-    · obtain ⟨c, hc⟩ := hc
-      have hc' := (hmem u v c).mp hc
-      have hlt1 : (S u c).card < n := by
-        rw [← hn]
-        refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset ?_).mpr ⟨c, hc, ?_⟩)
-        · intro r hr
-          rw [hmem] at hr ⊢
-          exact ⟨⟨hr.1.1, hr.1.2.trans hc'.1.2⟩, hr.2⟩
-        · rw [hmem]
-          exact fun h => lt_irrefl c h.1.2
-      have hlt2 : (S c v).card < n := by
-        rw [← hn]
-        refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset ?_).mpr ⟨c, hc, ?_⟩)
-        · intro r hr
-          rw [hmem] at hr ⊢
-          exact ⟨⟨hc'.1.1.trans hr.1.1, hr.1.2⟩, hr.2⟩
-        · rw [hmem]
-          exact fun h => lt_irrefl c h.1.1
-      obtain ⟨j₁, hj₁⟩ := ih _ hlt1 u c hc'.1.1 rfl
-      obtain ⟨j₂, hj₂⟩ := ih _ hlt2 c v hc'.1.2 rfl
-      refine ⟨j₁ + j₂, ?_⟩
-      rw [← rootsIoc_add_rootsIoc hc'.1.1.le hc'.1.2.le,
-        ← rootsIoc_add_rootsIoc (f := p) hc'.1.1.le hc'.1.2.le]
-      lia
+    rcases (S u v).eq_empty_or_nonempty with hc | ⟨c, hc⟩
     · refine exists_rootsIoc_derivative_add_crossTerm_of_forall hp huv fun z hz => ?_
-      have hz' : z ∉ S u v := fun h => hc ⟨z, h⟩
+      have hz' := Finset.eq_empty_iff_forall_notMem.mp hc z
       rw [hmem, not_and, not_or] at hz'
       exact hz' hz
+    · have hc' := (hmem u v c).mp hc
+      have hlt (u' v' : ℝ) (h : u ≤ u' ∧ v' ≤ v) (hcc : ¬(u' < c ∧ c < v')) :
+          (S u' v').card < n := by
+        rw [← hn]
+        refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset fun r hr => ?_).mpr
+          ⟨c, hc, by rw [hmem]; exact fun h => hcc h.1⟩)
+        rw [hmem] at hr ⊢
+        exact ⟨⟨h.1.trans_lt hr.1.1, hr.1.2.trans_le h.2⟩, hr.2⟩
+      obtain ⟨j₁, hj₁⟩ :=
+        ih _ (hlt u c ⟨le_rfl, hc'.1.2.le⟩ fun h => lt_irrefl c h.2) u c hc'.1.1 rfl
+      obtain ⟨j₂, hj₂⟩ :=
+        ih _ (hlt c v ⟨hc'.1.1.le, le_rfl⟩ fun h => lt_irrefl c h.1) c v hc'.1.2 rfl
+      rw [← rootsIoc_add_rootsIoc hc'.1.1.le hc'.1.2.le,
+        ← rootsIoc_add_rootsIoc (f := p) hc'.1.1.le hc'.1.2.le]
+      exact ⟨j₁ + j₂, by lia⟩
 
 /-! ### The Budan–Fourier theorem -/
 

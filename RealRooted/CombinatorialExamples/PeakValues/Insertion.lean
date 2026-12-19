@@ -116,52 +116,18 @@ theorem last_mem_peakValues_insertMaximum_iff {n : ℕ}
     (slot : Fin (n + 1)) (π : Equiv.Perm (Fin n)) :
     Fin.last n ∈ peakValues (insertMaximum slot π) ↔
       slot ≠ 0 ∧ slot ≠ Fin.last n := by
+  have key (j : Fin (n + 1)) : insertMaximum slot π j < Fin.last n ↔ j ≠ slot :=
+    Fin.lt_last_iff_ne_last.trans
+      ((insertMaximum slot π).injective.ne_iff' (insertMaximum_apply_slot slot π))
   rw [mem_peakValues_iff, insertMaximum_symm_apply_last, Equiv.Perm.mem_peakSet]
+  simp only [insertMaximum_apply_slot, key, Ne, Fin.ext_iff, Fin.val_last, Fin.val_zero]
   constructor
-  · rintro ⟨i, k, hij, hjk, hi, hk⟩
-    constructor
-    · intro h
-      have hval : slot.val = 0 := by simpa using congrArg Fin.val h
-      lia
-    · intro h
-      have hval : slot.val = n := by simpa using congrArg Fin.val h
-      have hklt := k.isLt
-      lia
-  · rintro ⟨hzero, hlast⟩
-    let i : Fin (n + 1) :=
-      ⟨slot.val - 1, by
-        have hslot := slot.isLt
-        lia⟩
-    let k : Fin (n + 1) :=
-      ⟨slot.val + 1, by
-        have hslt : slot < Fin.last n :=
-          Fin.lt_last_iff_ne_last.mpr hlast
-        have hsltval : slot.val < n := hslt
-        lia⟩
-    refine ⟨i, k, ?_, ?_, ?_, ?_⟩
-    · dsimp [i]
-      have hpos : 0 < slot.val := Fin.pos_iff_ne_zero.mpr hzero
-      lia
-    · rfl
-    · have hi_ne : i ≠ slot := by
-        intro heq
-        have hval := congrArg Fin.val heq
-        dsimp [i] at hval
-        have hpos : 0 < slot.val := Fin.pos_iff_ne_zero.mpr hzero
-        lia
-      have himage_ne := (insertMaximum slot π).injective.ne hi_ne
-      have himage_lt : insertMaximum slot π i < Fin.last n :=
-        Fin.lt_last_iff_ne_last.mpr (by simpa using himage_ne)
-      simpa using himage_lt
-    · have hk_ne : k ≠ slot := by
-        intro heq
-        have hval := congrArg Fin.val heq
-        dsimp [k] at hval
-        lia
-      have hkimage_ne := (insertMaximum slot π).injective.ne hk_ne
-      have hkimage_lt : insertMaximum slot π k < Fin.last n :=
-        Fin.lt_last_iff_ne_last.mpr (by simpa using hkimage_ne)
-      simpa using hkimage_lt
+  · rintro ⟨i, k, hi, hk, -, -⟩
+    have := k.isLt
+    constructor <;> lia
+  · rintro ⟨h0, hl⟩
+    have := slot.isLt
+    exact ⟨⟨slot - 1, by lia⟩, ⟨slot + 1, by lia⟩, by simp; lia, rfl, by simp; lia, by simp⟩
 
 theorem castSucc_mem_peakValues_insertMaximum_iff {n : ℕ}
     (slot : Fin (n + 1)) (π : Equiv.Perm (Fin n)) (v : Fin n) :
