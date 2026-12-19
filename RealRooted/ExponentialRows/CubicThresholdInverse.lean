@@ -167,73 +167,53 @@ private theorem inverse_recurrence_not_nonnegative {u : ℕ → ℝ} {d ρ : ℝ
         + (9 * (n : ℝ) ^ 2 - 1) * u n = 0) :
     ¬ ∀ n, 0 ≤ u n := by
   intro hnn
-  have ρpos : 0 < ρ := lt_of_le_of_lt (sq_nonneg d) hρ
+  have ρpos := (sq_nonneg d).trans_lt hρ
   let b := 2 * d / ρ
   let c := (d ^ 2 + ρ) / (2 * ρ ^ 2)
-  have cpos : 0 < c := by dsimp [c]; positivity
-  have bpos : 0 ≤ b := by dsimp [b]; positivity
-  have hbc : b ^ 2 < 4 * c := by
-    dsimp [b, c]
+  have cpos : 0 < c := by unfold c; positivity
+  have hb : b < 2 * Real.sqrt c := by
+    have hbc : b ^ 2 < 4 * c := by unfold b c; field_simp; nlinarith
+    nlinarith [Real.sq_sqrt cpos.le, Real.sqrt_nonneg c]
+  have hδ : 0 < 1 - ρ * c := by
+    apply sub_pos.mpr
+    unfold c
     field_simp
     nlinarith
-  have hb : b < 2 * Real.sqrt c := by nlinarith [Real.sq_sqrt cpos.le, Real.sqrt_nonneg c]
-  have hqc : ρ * c < 1 := by
-    dsimp [c]
-    field_simp
-    nlinarith [mul_pos ρpos (sub_pos.mpr hρ)]
-  have hrb : ρ * b = 2 * d := by dsimp [b]; field_simp
-  have hpos : ∀ m : ℕ, 0 < u (m + 1) := by
-    intro m
+  have hpos (m : ℕ) : 0 < u (m + 1) := by
     induction m with
     | zero => exact hu₁
     | succ m ih =>
-      by_contra! hz
-      have hzero : u ((m + 1) + 1) = 0 := le_antisymm hz (hnn _)
+      apply (hnn _).lt_of_ne
+      intro hz
       have hh := hrec (m + 1) (Nat.succ_ne_zero m)
-      rw [hzero, mul_zero, sub_zero] at hh
-      have hn : (1 : ℝ) ≤ (m + 1 : ℕ) := by exact_mod_cast Nat.succ_le_succ (Nat.zero_le m)
+      rw [← hz, mul_zero, sub_zero] at hh
       have hpc : 0 < 9 * ((m + 1 : ℕ) : ℝ) ^ 2 - 1 := by
-        nlinarith [sq_nonneg (((m + 1 : ℕ) : ℝ) - 1)]
-      have hA : 0 ≤ 9 * ρ * (((m + 1 : ℕ) : ℝ) + 1) * (((m + 1 : ℕ) : ℝ) + 2) *
-          u ((m + 1) + 2) := mul_nonneg (by positivity) (hnn _)
-      linarith [mul_pos hpc ih]
+        push_cast
+        nlinarith [Nat.cast_nonneg (α := ℝ) m]
+      exact (add_pos_of_nonneg_of_pos (mul_nonneg (by positivity) (hnn _))
+        (mul_pos hpc ih)).ne' hh
   obtain ⟨N, hN⟩ := exists_nat_gt (8 / (1 - ρ * c))
-  have hδ : 0 < 1 - ρ * c := sub_pos.mpr hqc
-  have hN' : 8 < (N : ℝ) * (1 - ρ * c) := (div_lt_iff₀ hδ).mp hN
-  have hNpos : 0 < N := by
-    by_contra! h
-    have hzero : N = 0 := Nat.eq_zero_of_le_zero h
-    norm_num [hzero] at hN'
-  apply impossible_positive_three_term (u := fun n => u (N + n)) cpos hb
-  · intro n
-    obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (show N + n ≠ 0 by lia)
-    simpa only [hk] using hpos k
-  · intro n
-    let m := N + n
-    have hm : N ≤ m := Nat.le_add_right _ _
-    have hm₁ : (1 : ℝ) ≤ m := by exact_mod_cast (show 1 ≤ m by lia)
-    have hmc : 8 ≤ (m : ℝ) * (1 - ρ * c) :=
-      hN'.le.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hm) hδ.le)
-    have hm_square : 8 * (m : ℝ) ≤ (m : ℝ) ^ 2 * (1 - ρ * c) := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hmc) (show 0 ≤ (m : ℝ) by positivity)]
-    have hqm : (ρ * c) * (m : ℝ) ≤ m :=
-      by nlinarith [mul_nonneg hδ.le (show 0 ≤ (m : ℝ) by positivity)]
-    let A := 9 * ρ * ((m : ℝ) + 1) * ((m : ℝ) + 2)
-    have hA : 0 < A := by dsimp [A]; positivity
-    have hlow : A * c ≤ 9 * (m : ℝ) ^ 2 - 1 := by dsimp [A]; nlinarith
-    have hmid : 9 * d * ((m : ℝ) + 1) * (2 * (m : ℝ) + 1) ≤ A * b := by
-      change _ ≤ 9 * ρ * ((m : ℝ) + 1) * ((m : ℝ) + 2) * b
-      calc
-        _ ≤ 9 * d * ((m : ℝ) + 1) * (2 * ((m : ℝ) + 2)) := by gcongr; linarith
-        _ = _ := by linear_combination -9 * ((m : ℝ) + 1) * ((m : ℝ) + 2) * hrb
-    have h := hrec m (by lia)
-    change u (m + 2) ≤ b * u (m + 1) - c * u m
-    apply (mul_le_mul_iff_right₀ hA).mp
-    change A * u (m + 2) - 9 * d * ((m : ℝ) + 1) * (2 * (m : ℝ) + 1) * u (m + 1) +
-      (9 * (m : ℝ) ^ 2 - 1) * u m = 0 at h
-    linarith only [h, mul_le_mul_of_nonneg_right hlow (hnn m),
-      mul_le_mul_of_nonneg_right hmid (hnn (m + 1)),
-      show A * (b * u (m + 1) - c * u m) = (A * b) * u (m + 1) - (A * c) * u m by ring]
+  apply impossible_positive_three_term (u := fun n => u (N + n + 1)) cpos hb (fun _ => hpos _)
+  intro n
+  let m := N + n + 1
+  have hm : (1 : ℝ) ≤ m := by exact_mod_cast (show 1 ≤ m by lia)
+  have hmc : 8 ≤ (m : ℝ) * (1 - ρ * c) :=
+    ((div_lt_iff₀ hδ).mp hN).le.trans
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast (show N ≤ m by lia)) hδ.le)
+  let A := 9 * ρ * ((m : ℝ) + 1) * ((m : ℝ) + 2)
+  have hA : 0 < A := by unfold A; positivity
+  have hlow : A * c ≤ 9 * (m : ℝ) ^ 2 - 1 := by
+    unfold A
+    nlinarith [mul_le_mul_of_nonneg_right hmc (Nat.cast_nonneg m)]
+  have hmid : 9 * d * ((m : ℝ) + 1) * (2 * (m : ℝ) + 1) ≤ A * b := by
+    unfold A b
+    field_simp
+    nlinarith
+  change u (m + 2) ≤ b * u (m + 1) - c * u m
+  apply (mul_le_mul_iff_right₀ hA).mp
+  unfold A at hlow hmid ⊢
+  linarith only [hrec m (by lia), mul_le_mul_of_nonneg_right hlow (hnn m),
+    mul_le_mul_of_nonneg_right hmid (hnn (m + 1))]
 
 
 /-- Let `0 ≤ s` and `4 s ^ 2 < 9`. If `D - 2 s D ^ 2 + 3 D ^ 3 = X` and the linear coefficient

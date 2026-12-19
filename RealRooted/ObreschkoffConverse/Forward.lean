@@ -154,63 +154,38 @@ private theorem isRealRooted_of_right_factor_combo_posβ
   have hf : (f ≠ 0 ∧ f.Splits) := hqf.1
   have hq : (q ≠ 0 ∧ q.Splits) := hqf.2.1
   have hF_ne' : F ≠ 0 := by lia
-  have hdeg_le : F.natDegree ≤ f.natDegree := by
-    have hsum_le :
-        F.natDegree ≤ max (C α * f).natDegree (C β * ((X - C uR) * q)).natDegree := by
-      simpa [F] using natDegree_add_le (C α * f) (C β * ((X - C uR) * q))
-    have hleft_le : (C α * f).natDegree ≤ f.natDegree := natDegree_C_mul_le α f
-    have hright_eq : (C β * ((X - C uR) * q)).natDegree = f.natDegree := by
+  have hdeg_le : F.natDegree ≤ f.natDegree :=
+    natDegree_add_le_of_degree_le (natDegree_C_mul_le α f) (by
       rw [natDegree_C_mul hβ.ne', natDegree_mul (X_sub_C_ne_zero uR) hq.1, natDegree_X_sub_C]
-      simpa [Nat.add_comm] using hqf.2.2.1
-    simp_all
-  have hroot_sign :
-      ∀ r, f.IsRoot r → F.eval r * q.eval r < 0 := by
+      simpa [Nat.add_comm] using hqf.2.2.1.le)
+  have hroot_sign : ∀ r, f.IsRoot r → F.eval r * q.eval r < 0 := by
     intro r hr
-    have hf_eval : f.eval r = 0 := by simp_all
-    have hq_eval_ne : q.eval r ≠ 0 := by simp_all
-    have hru : r - uR < 0 := sub_neg.mpr (hroot_lt r hr)
-    have hsq : 0 < (q.eval r) ^ 2 := sq_pos_iff.mpr hq_eval_ne
+    have hf_eval : f.eval r = 0 := hr
+    have hsq : 0 < (q.eval r) ^ 2 := sq_pos_iff.mpr fun h => hq_no r hr h
     have hcalc : F.eval r * q.eval r = β * (r - uR) * (q.eval r) ^ 2 := by
-      dsimp [F]
-      rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, hf_eval,
-        Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_sub,
-        Polynomial.eval_X, Polynomial.eval_C]
+      simp only [F, eval_add, eval_mul, eval_C, eval_sub, eval_X, hf_eval]
       ring
-    have hprod_neg : β * (r - uR) * (q.eval r) ^ 2 < 0 :=
-      mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hβ hru) hsq
-    lia
+    rw [hcalc]
+    exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hβ (sub_neg.mpr (hroot_lt r hr))) hsq
   have hsign_core :
       ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
         f.roots.sort (· ≤ ·) = pre ++ r₁ :: r₂ :: rest →
         F.eval r₁ * F.eval r₂ < 0 := by
     intro pre r₁ r₂ rest hEq
-    have hrs_eq : (↑(f.roots.sort (· ≤ ·)) : Multiset ℝ) = f.roots := Multiset.sort_eq ..
-    have hr₁_root : f.IsRoot r₁ := by
-      apply (mem_roots hf.1).mp
-      simpa [hrs_eq] using
-        Multiset.mem_coe.mpr (by simp_all : r₁ ∈ f.roots.sort (· ≤ ·))
-    have hr₂_root : f.IsRoot r₂ := by
-      apply (mem_roots hf.1).mp
-      simpa [hrs_eq] using
-        Multiset.mem_coe.mpr (by simp_all : r₂ ∈ f.roots.sort (· ≤ ·))
-    have hFq₁ : F.eval r₁ * q.eval r₁ < 0 := hroot_sign r₁ hr₁_root
-    have hFq₂ : F.eval r₂ * q.eval r₂ < 0 := hroot_sign r₂ hr₂_root
-    have hqq : q.eval r₁ * q.eval r₂ < 0 :=
-      ObreschkoffConverse.eval_mul_eval_neg_of_interlaces_consecutive_of_no_common
-        hqf hq_no pre hEq
-    exact mul_neg_of_mul_neg_of_mul_neg hFq₁ hFq₂ hqq
+    have hmem : ∀ r, r ∈ f.roots.sort (· ≤ ·) → f.IsRoot r := fun r hr =>
+      (mem_roots hf.1).mp ((Multiset.mem_sort _).mp hr)
+    exact mul_neg_of_mul_neg_of_mul_neg (hroot_sign r₁ (hmem r₁ (by simp [hEq])))
+      (hroot_sign r₂ (hmem r₂ (by simp [hEq])))
+      (ObreschkoffConverse.eval_mul_eval_neg_of_interlaces_consecutive_of_no_common
+        hqf hq_no pre hEq)
   by_cases hdeg_lt : F.natDegree < f.natDegree
   · exact
       (interlaces_of_consecutive_signs_of_natDegree_lt
         hf.1 hf.2 hF_ne' hdeg_lt hsign_core).2.1
-  · have hdeg_eq : F.natDegree = f.natDegree := by lia
-    by_cases hdeg_one : f.natDegree = 1
-    · have hF_deg_one : F.natDegree = 1 := by lia
-      exact isRealRooted_of_degree_one hF_deg_one
-    · have hdeg_two : 2 ≤ f.natDegree := by lia
-      exact
-        ObreschkoffConverse.isRealRooted_of_interlaces_eval_mul_neg_same_any_lc
-          hqf hq_pos hdeg_eq hdeg_two hroot_sign
+  · by_cases hdeg_one : f.natDegree = 1
+    · exact isRealRooted_of_degree_one (by lia)
+    · exact ObreschkoffConverse.isRealRooted_of_interlaces_eval_mul_neg_same_any_lc
+        hqf hq_pos (by lia) (by lia) hroot_sign
 
 /-- Positive-leading, no-common-roots equal-degree forward Obreschkoff. This is
 the honest same-degree core: same-sign combinations are covered by Wagner

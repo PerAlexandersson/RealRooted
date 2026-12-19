@@ -269,74 +269,55 @@ theorem abs_sub_lt_one_of_isMode {p : ℝ[X]} (hp : p ≠ 0) (hsplit : p.Splits)
   classical
   have hlc : 0 < p.leadingCoeff :=
     lt_of_le_of_ne (hcoeff _) (leadingCoeff_ne_zero.2 hp).symm
-  -- all roots are nonpositive
   have hroot : ∀ a ∈ p.roots, a ≤ 0 := by
     intro a ha
-    by_contra h
-    push Not at h
+    by_contra! h
     have hev : p.eval a = 0 := (mem_roots hp).1 ha
     rw [eval_eq_sum_range] at hev
-    have hpos : 0 < ∑ i ∈ range (p.natDegree + 1), p.coeff i * a ^ i :=
-      sum_pos' (fun i _ => mul_nonneg (hcoeff i) (pow_pos h i).le)
-        ⟨p.natDegree, self_mem_range_succ _, mul_pos hlc (pow_pos h _)⟩
-    linarith
+    exact (sum_pos' (fun i _ => mul_nonneg (hcoeff i) (pow_pos h i).le)
+      ⟨p.natDegree, self_mem_range_succ _, mul_pos hlc (pow_pos h _)⟩).ne' hev
   set m := p.roots with hm
   set T := m.toEnumFinset
-  set w : ℝ × ℕ → ℝ := fun x => (1 - x.1)⁻¹
+  let w : ℝ × ℕ → ℝ := fun x => (1 - x.1)⁻¹
   have hw : ∀ x ∈ T, 0 ≤ w x ∧ w x ≤ 1 := by
     intro x hx
     have hx0 := hroot x.1 (Multiset.mem_of_mem_toEnumFinset hx)
     exact ⟨inv_nonneg.2 (by linarith), inv_le_one_of_one_le₀ (by linarith)⟩
-  set K := p.leadingCoeff * (m.map fun a => 1 - a).prod
+  let K := p.leadingCoeff * (m.map fun a => 1 - a).prod
   have hK : 0 < K := by
     refine mul_pos hlc (Multiset.prod_pos fun b hb => ?_)
     obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.1 hb
     linarith [hroot a ha]
-  set A := bernPoly w T with hA_def
-  have hfac : p = C K * A := by
-    have hT' : A = (m.map fun a => C (1 - (1 - a)⁻¹) + C (1 - a)⁻¹ * X).prod := by
-      rw [hA_def, bernPoly, prod_eq_multiset_prod, ← Multiset.map_toEnumFinset_fst m,
-        Multiset.map_map]
+  have hfac : p = C K * bernPoly w T := by
+    have hT : bernPoly w T = (m.map fun a => C (1 - (1 - a)⁻¹) + C (1 - a)⁻¹ * X).prod := by
+      rw [bernPoly, prod_eq_multiset_prod, ← Multiset.map_toEnumFinset_fst m, Multiset.map_map]
       rfl
-    have hprod : (m.map fun a => X - C a).prod =
-        C (m.map fun a => 1 - a).prod * A := by
-      rw [hT', map_multiset_prod, Multiset.map_map, ← Multiset.prod_map_mul]
-      exact congrArg Multiset.prod
-        (Multiset.map_congr rfl fun a ha => X_sub_C_eq_C_mul_bernFactor (hroot a ha))
-    conv_lhs => rw [hsplit.eq_prod_roots, ← hm, hprod]
-    rw [← mul_assoc, ← C_mul]
-  have hcoeffA : ∀ j, p.coeff j = K * A.coeff j := fun j => by rw [hfac, coeff_C_mul]
-  have hmode : ∀ j, A.coeff j ≤ A.coeff k := fun j =>
-    le_of_mul_le_mul_left (by rw [← hcoeffA, ← hcoeffA]; exact hk j) hK
-  have hAk : 0 < A.coeff k := by
-    have h1 : 0 < p.coeff k := hlc.trans_le (hk _)
-    rw [hcoeffA] at h1
-    exact pos_of_mul_pos_right h1 hK.le
-  -- the mean
-  set μ := ∑ x ∈ T, w x
-  have hmean : (derivative p).eval 1 / p.eval 1 = μ := by
-    have hid := congrArg (eval 1) (derivative_bernPoly_sub w T)
-    simp only [eval_sub, eval_mul, eval_C, eval_one, eval_X, sub_self, zero_mul,
-      eval_one_bernPoly, mul_one] at hid
-    rw [hfac, derivative_C_mul, eval_mul, eval_mul, eval_C, hA_def, eval_one_bernPoly, mul_one,
-      mul_div_cancel_left₀ _ hK.ne']
-    linarith
-  have hμ0 : 0 ≤ μ := sum_nonneg fun x hx => (hw x hx).1
-  rw [hmean, abs_sub_lt_iff]
+    conv_lhs => rw [hsplit.eq_prod_roots, ← hm]
+    unfold K
+    rw [map_mul, mul_assoc, hT, map_multiset_prod, Multiset.map_map, ← Multiset.prod_map_mul]
+    exact congrArg (C p.leadingCoeff * ·) (congrArg Multiset.prod
+      (Multiset.map_congr rfl fun a ha => X_sub_C_eq_C_mul_bernFactor (hroot a ha)))
+  have hAk : 0 < p.coeff k := hlc.trans_le (hk _)
+  rw [hfac, coeff_C_mul] at hAk
+  have hpos := pos_of_mul_pos_right hAk hK.le
+  rw [hfac] at hk
+  simp only [coeff_C_mul, mul_le_mul_iff_right₀ hK] at hk
+  have hmean := congrArg (eval 1) (derivative_bernPoly_sub w T)
+  simp only [eval_sub, eval_mul, eval_C, eval_one, eval_X, sub_self, zero_mul,
+    eval_one_bernPoly, mul_one, sub_eq_zero] at hmean
+  rw [hfac, derivative_C_mul, eval_mul, eval_mul, eval_C, eval_one_bernPoly, mul_one,
+    mul_div_cancel_left₀ _ hK.ne', hmean, abs_sub_lt_iff]
   constructor
-  · by_contra h
-    push Not at h
-    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := Nat.exists_eq_succ_of_ne_zero (by
-      rintro rfl
-      push_cast at h
-      linarith)
-    have hj : μ ≤ j := by
-      push_cast at h
+  · cases k with
+    | zero =>
+      have hμ := sum_nonneg fun x hx => (hw x hx).1
+      push_cast
       linarith
-    exact absurd (hmode j) (not_le.2 (coeff_succ_lt_coeff_bernPoly w T hw j hj hAk))
-  · by_contra h
-    push Not at h
-    exact absurd (hmode (k + 1))
-      (not_le.2 (coeff_lt_coeff_succ_bernPoly w T hw k (by linarith) hAk))
+    | succ j =>
+      by_contra! h
+      push_cast at h
+      exact (hk j).not_gt (coeff_succ_lt_coeff_bernPoly w T hw j (by linarith) hpos)
+  · by_contra! h
+    exact (hk _).not_gt (coeff_lt_coeff_succ_bernPoly w T hw k (by linarith) hpos)
 
 end Polynomial

@@ -848,75 +848,42 @@ private theorem grace_aux {c : ℂ} {r : ℝ} (hr : 0 ≤ r) :
       AreApolar n f g → (binomialLift n f).RootsIn (Metric.closedBall c r) →
       (binomialLift n g).HasRootIn (Metric.closedBall c r) := by
   intro n
-  refine Nat.strong_induction_on n ?_
-  intro n ih f g hf hg hap hroots
-  by_cases hn : n = 0
-  · subst n
+  induction n with
+  | zero =>
+    intro f g _ _ hap hroots
     by_cases h : g.coeff 0 = 0
-    · refine ⟨c, ?_, ?_⟩
-      · simp [binomialLift, h, IsRoot.def]
-      · simpa [Metric.mem_closedBall] using hr
-    · have h_contra : f.coeff 0 = 0 := by
-        unfold AreApolar at hap
-        simp_all [apolarPairing]
-      contrapose hroots;
-      unfold RootsIn;
-      simp_all only [binomialLift, zero_add, Finset.range_one,
-        Finset.sum_singleton, Nat.choose_self, Nat.cast_one, mul_zero,
-        monomial_zero_right, natDegree_zero, one_mul, monomial_zero_left,
-        natDegree_C, IsRoot.def, eval_zero, Metric.mem_closedBall,
-        forall_const, not_forall, not_le]
-      rcases exists_nat_gt r with ⟨ n, hn ⟩;
-      exact ⟨ c + n, by simpa [ abs_of_nonneg hr ] using hn ⟩;
-  · obtain ⟨ζ, hζ⟩ : ∃ ζ : ℂ, (binomialLift n g).IsRoot ζ :=
-      Complex.exists_root ( show Polynomial.degree ( binomialLift n g ) > 0 from
-        Polynomial.natDegree_pos_iff_degree_pos.mp ( by rw [ hg ]; positivity ) )
-    by_cases hζ' : ζ ∈ Metric.closedBall c r;
-    · exact ⟨ ζ, hζ, hζ' ⟩;
-    · -- Let `f' := polarShift ζ f`; then `polarDeriv n ζ A` equals
-      -- `C (n : ℂ) * binomialLift (n - 1) f'` (`polarDeriv_binomialLift`).
-      set f' := polarShift ζ f
-      have hf' : (binomialLift (n - 1) f').natDegree = n - 1 := by
-        have hf' : (polarDeriv n ζ (binomialLift n f)).natDegree = n - 1 :=
-          polarDeriv_natDegree (Nat.pos_of_ne_zero hn) hf hroots hζ'
-        rw [ polarDeriv_binomialLift ( Nat.pos_of_ne_zero hn ) ζ f ] at hf';
-        rwa [ Polynomial.natDegree_C_mul ] at hf'; aesop
-      have hf'_roots : (binomialLift (n - 1) f').RootsIn (Metric.closedBall c r) := by
-        have hderiv_roots :=
-          polarDeriv_rootsIn hr ( Nat.pos_of_ne_zero hn ) hf hroots hζ'
-        have hpolar := polarDeriv_binomialLift ( Nat.pos_of_ne_zero hn ) ζ f
-        intro z hz
-        exact hderiv_roots z (by
-          rw [hpolar]
-          rw [Polynomial.IsRoot.def] at hz ⊢
-          simp only [Polynomial.eval_mul, Polynomial.eval_C, mul_eq_zero]
-          exact Or.inr (by simpa [f'] using hz))
-      -- Let `B₁ := B /ₘ (X - C ζ)`.  Since `B.IsRoot ζ` we have
-      -- `(X - C ζ) * B₁ = B` (`mul_divByMonic_eq_iff_isRoot`).
-      obtain ⟨g', hg'⟩ :
-          ∃ g' : ℂ[X], (X - C ζ) * binomialLift (n - 1) g' = binomialLift n g := by
-        obtain ⟨g', hg'⟩ : ∃ g' : ℂ[X], binomialLift n g = (X - C ζ) * g' :=
-          Polynomial.dvd_iff_isRoot.mpr hζ
-        have hg'_deg : g'.natDegree = n - 1 := by
-          rw [ hg', Polynomial.natDegree_mul' ] at hg <;> aesop;
-        obtain ⟨ g'', hg'' ⟩ := exists_binomialLift_eq g' ( by linarith ); use g''; aesop;
-      -- Apolarity: `apolarPairing (n-1) f' g' = apolarPairing n f g = 0`
-      -- (`apolarPairing_deflation hn hdefl`, then `hap`); so `AreApolar (n-1) f' g'`.
-      have hap' : AreApolar (n - 1) f' g' := by
-        convert apolarPairing_deflation (Nat.pos_of_ne_zero hn) hg' using 1
-        rw [hap]
-        rfl
-      -- Apply the induction hypothesis to `f'` and `g'`.
-      obtain ⟨w, hw⟩ :
-          ∃ w : ℂ, (binomialLift (n - 1) g').IsRoot w ∧ w ∈ Metric.closedBall c r := by
-        apply ih (n - 1) (Nat.sub_lt (Nat.pos_of_ne_zero hn) (by linarith))
-          f' g' hf' (by
-            replace hg' := congr_arg Polynomial.natDegree hg';
-            rw [ Polynomial.natDegree_mul' ] at hg' <;> norm_num at *
-            · lia
-            · intro H
-              simp_all) hap' hf'_roots;
-      exact ⟨ w, by replace hg' := congr_arg ( Polynomial.eval w ) hg'; aesop ⟩
+    · exact ⟨c, by simp [binomialLift, h, IsRoot.def], Metric.mem_closedBall_self hr⟩
+    have hf : f.coeff 0 = 0 := by simpa [AreApolar, apolarPairing, h] using hap
+    obtain ⟨m, hm⟩ := exists_nat_gt r
+    have hmem := hroots (c + m) (by simp [binomialLift, hf, IsRoot.def])
+    exact False.elim (hm.not_ge (by simpa [Metric.mem_closedBall] using hmem))
+  | succ n ih =>
+    intro f g hf hg hap hroots
+    have hn : 1 ≤ n + 1 := Nat.succ_pos _
+    obtain ⟨ζ, hζ⟩ := Complex.exists_root (natDegree_pos_iff_degree_pos.mp (hg.symm ▸ hn :
+      0 < (binomialLift (n + 1) g).natDegree))
+    by_cases hmem : ζ ∈ Metric.closedBall c r
+    · exact ⟨ζ, hζ, hmem⟩
+    have hdeg := polarDeriv_natDegree hn hf hroots hmem
+    have hball := polarDeriv_rootsIn hr hn hf hroots hmem
+    rw [polarDeriv_binomialLift hn ζ f] at hdeg hball
+    rw [natDegree_C_mul (by exact_mod_cast Nat.succ_ne_zero n)] at hdeg
+    obtain ⟨Q, hQ⟩ := Polynomial.dvd_iff_isRoot.mpr hζ
+    have hdegQ : Q.natDegree = n := by
+      rw [hQ, Polynomial.natDegree_mul', natDegree_X_sub_C] at hg
+      · lia
+      · intro he
+        have hzero : Q = 0 := by simpa using he
+        rw [hzero, mul_zero, natDegree_zero] at hg
+        lia
+    obtain ⟨g', hg'⟩ := exists_binomialLift_eq Q hdegQ.le
+    have hdefl : (X - C ζ) * binomialLift n g' = binomialLift (n + 1) g := by rw [hg', hQ]
+    have hap' : AreApolar n (polarShift ζ f) g' :=
+      (apolarPairing_deflation (f := f) hn hdefl).trans hap
+    obtain ⟨w, hw, hwmem⟩ := ih _ _ hdeg (by rw [hg', hdegQ]) hap' (fun z hz =>
+      hball z (by simp [IsRoot.def, show eval z (binomialLift n (polarShift ζ f)) = 0 from hz]))
+    rw [← hdefl]
+    exact ⟨w, by simp [IsRoot.def, show eval w (binomialLift n g') = 0 from hw], hwmem⟩
 
 /-- **Grace's apolarity theorem** (closed-disk case), phrased for the binomial
 lifts.  If `0 ≤ r`, the degree-`n` binomial lifts of `f` and `g` are apolar, and

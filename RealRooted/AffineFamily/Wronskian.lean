@@ -301,7 +301,7 @@ The key observation is that for `x₀ < 0`, the affine substitution
 `y = s x₀ + t` sweeps all of `ℝ` as `(s, t)` ranges over `(0,∞)²`,
 so the affine family pins every fibre `g(x₀) + y f(x₀)`.  Combined with
 the completed Obreschkoff converse this gives `StrictInterl g f ∨ StrictInterl f g`. -/
-private lemma allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero
+private theorem allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero
     {f g : ℝ[X]}
     (hf0 : f ≠ 0) (hg0 : g ≠ 0)
     (hfnn : HasNonnegCoeffs f)
@@ -314,8 +314,7 @@ private lemma allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero
     (hno : ∀ r, g.IsRoot r → ¬ f.IsRoot r)
     (hg_root0 : ¬ g.IsRoot 0) :
     AllComboRealRooted g f := by
-  have hf_rr : (f ≠ 0 ∧ f.Splits) :=
-    isRealRooted_of_X_mul hXf_rr.1 hXf_rr.2
+  have hf_rr : (f ≠ 0 ∧ f.Splits) := isRealRooted_of_X_mul hXf_rr.1 hXf_rr.2
   have hg_rr : (g ≠ 0 ∧ g.Splits) :=
     AffineFamily.isRealRooted_right_of_affine_family_succDegree hf0 hg0 hfnn hgnn haff hsucc.symm
   have hsimple_g : HasSimpleRoots g :=
@@ -326,32 +325,20 @@ private lemma allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero
   have hrs_sortedLT : rs.Pairwise (· < ·) := by
     simpa [rs] using hsimple_g.roots_sort_sortedLT.pairwise
   have hrs_eq : (↑rs : Multiset ℝ) = g.roots := by simp [rs]
-  have hgap_rs : ConsecNoRoots g rs :=
-    consecNoRoots_of_sorted_eq hrs_eq hrs_sorted
+  have hgap_rs : ConsecNoRoots g rs := consecNoRoots_of_sorted_eq hrs_eq hrs_sorted
+  have hroot_of_mem : ∀ x ∈ rs, g.IsRoot x := fun x hx =>
+    (mem_roots hg0).1 (hrs_eq ▸ Multiset.mem_coe.mpr hx)
   have hroot_between :
       ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
         rs = pre ++ r₁ :: r₂ :: rest →
         ∃ u, r₁ < u ∧ u < r₂ ∧ f.IsRoot u := by
     intro pre r₁ r₂ rest hEq
-    have hpair_full : (pre ++ r₁ :: r₂ :: rest).Pairwise (· < ·) := by lia
-    have hsuf_sortedLT : (r₁ :: r₂ :: rest).Pairwise (· < ·) :=
-      hpair_full.sublist (List.sublist_append_right pre (r₁ :: r₂ :: rest))
-    have hgap_full : ConsecNoRoots g (pre ++ r₁ :: r₂ :: rest) := by lia
-    have hsuf_gap : ConsecNoRoots g (r₁ :: r₂ :: rest) :=
-      consecNoRoots_suffix pre (r₁ :: r₂ :: rest) hgap_full
-    have hr₁r₂ : r₁ < r₂ := List.rel_of_pairwise_cons hsuf_sortedLT (.head _)
-    have hr₁_mem_rs : r₁ ∈ rs := by simp_all
-    have hr₂_mem_rs : r₂ ∈ rs := by simp_all
-    have hr₁_root : g.IsRoot r₁ := by
-      have : r₁ ∈ (↑rs : Multiset ℝ) := Multiset.mem_coe.mpr hr₁_mem_rs
-      simp_all
-    have hr₂_root : g.IsRoot r₂ := by
-      have : r₂ ∈ (↑rs : Multiset ℝ) := Multiset.mem_coe.mpr hr₂_mem_rs
-      simp_all
-    exact
-      exists_f_root_between_consecutive_g_roots_of_affine_family_succDegree_not_isRoot_zero
-        hf0 hg0 hfnn hgnn haff hsucc hno hg_root0
-        hr₁_root hr₂_root hr₁r₂ hsuf_gap.1
+    rw [hEq] at hrs_sortedLT hgap_rs
+    exact exists_f_root_between_consecutive_g_roots_of_affine_family_succDegree_not_isRoot_zero
+      hf0 hg0 hfnn hgnn haff hsucc hno hg_root0
+      (hroot_of_mem _ (by simp [hEq])) (hroot_of_mem _ (by simp [hEq]))
+      (List.rel_of_pairwise_cons (List.pairwise_append.1 hrs_sortedLT).2.1 (.head _))
+      (consecNoRoots_suffix pre _ hgap_rs).1
   obtain ⟨us, hus_len, hus_int, hus_roots, hus_pw⟩ :=
     exists_roots_strictly_interlacing_of_consecutive_exists (F := f) rs hrs_sorted hroot_between
   have hus_sub : (↑us : Multiset ℝ) ≤ f.roots := by
@@ -359,23 +346,13 @@ private lemma allComboRealRooted_of_affine_family_succDegree_not_isRoot_zero
     intro x hx
     simp_all
   have hrs_len : rs.length = g.natDegree := by
-    rw [show rs = g.roots.sort (· ≤ ·) by lia, Multiset.length_sort,
-      Polynomial.splits_iff_card_roots.mp hg_rr.2]
+    simp [rs, Polynomial.splits_iff_card_roots.mp hg_rr.2]
   have hus_eq : (↑us : Multiset ℝ) = f.roots := by
-    apply Multiset.eq_of_le_of_card_le hus_sub
-    calc
-      f.roots.card = f.natDegree := Polynomial.splits_iff_card_roots.mp hf_rr.2
-      _ = g.natDegree - 1 := by lia
-      _ = rs.length - 1 := by lia
-      _ = us.length := hus_len.symm
-      _ = (↑us : Multiset ℝ).card := (Multiset.coe_card us).symm
-      _ ≤ (↑us : Multiset ℝ).card := le_rfl
-  have hstrictInterl_fg : StrictInterl f g := by
-    refine ⟨hf_rr, hg_rr, us, rs, hus_pw.imp le_of_lt, hrs_sorted, hus_eq, hrs_eq, ?_⟩
+    refine Multiset.eq_of_le_of_card_le hus_sub ?_
+    rw [Polynomial.splits_iff_card_roots.mp hf_rr.2, Multiset.coe_card]
     lia
-  have hall_fg : AllComboRealRooted f g :=
-    allComboRealRooted_of_strictInterl hstrictInterl_fg
-  exact hall_fg.comm
+  exact (allComboRealRooted_of_strictInterl ⟨hf_rr, hg_rr, us, rs, hus_pw.imp le_of_lt,
+    hrs_sorted, hus_eq, hrs_eq, by lia⟩).comm
 
 protected lemma AffineFamily.allComboRealRooted_of_affine_family_succDegree
     {f g : ℝ[X]}

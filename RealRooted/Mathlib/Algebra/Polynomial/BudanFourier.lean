@@ -301,24 +301,16 @@ lemma exists_rootsIoc_derivative_add_crossTerm_of_forall {p : ℝ[X]} (hp : p.na
   have hp0 : p ≠ 0 := fun h => hp (by rw [h, natDegree_zero])
   rw [rootsIoc_eq_rootMultiplicity hab fun z hz => (hroots z hz).2,
     rootsIoc_eq_rootMultiplicity hab fun z hz => (hroots z hz).1]
-  set y := (a + b) / 2 with hy
-  have hay : a < y := by rw [hy]; linarith
-  have hyb : y < b := by rw [hy]; linarith
-  have hpy := (hroots y ⟨hay, hyb⟩).1
-  have hqy := (hroots y ⟨hay, hyb⟩).2
-  -- sign of the first nonzero derivative of `q` at `a` and `b`
-  have hA := firstNonzero_mul_eval_pos_right hq0 hay
-    (fun z hz => (hroots z ⟨hz.1, hz.2.trans_lt hyb⟩).2)
-  have hB := firstNonzero_mul_eval_pos_left hq0 hyb
-    (fun z hz => (hroots z ⟨hay.trans_le hz.1, hz.2⟩).2)
-  set Fa := (derivEvalList q a q.natDegree).firstNonzero
-  set Fb := (derivEvalList q b q.natDegree).firstNonzero
-  -- the cross term at `a`
+  obtain ⟨y, hay, hyb⟩ := exists_between hab
+  obtain ⟨hpy, hqy⟩ := hroots y ⟨hay, hyb⟩
+  have ha (z) (hz : z ∈ Ioc a y) := (hroots z ⟨hz.1, hz.2.trans_lt hyb⟩).2
+  have hb (z) (hz : z ∈ Ico y b) := (hroots z ⟨hay.trans_le hz.1, hz.2⟩).2
+  have hA := firstNonzero_mul_eval_pos_right hq0 hay ha
+  have hB := firstNonzero_mul_eval_pos_left hq0 hyb hb
   have hea : crossTerm p a = if p.eval y * q.eval y < 0 then 1 else 0 := by
     rw [crossTerm]
     by_cases hpa : p.eval a = 0
-    · have h := eval_mul_eval_derivative_pos hay hpa
-        (fun z hz => (hroots z ⟨hz.1, hz.2.trans_lt hyb⟩).2)
+    · have h := eval_mul_eval_derivative_pos hay hpa ha
       rw [hpa, zero_mul, ite_eq_right (lt_irrefl 0), ite_eq_right (not_lt.mpr h.le)]
     · have h1 := eval_mul_eval_pos_of_forall_ne_zero hay.le (f := p) fun z hz => by
         rcases hz.1.eq_or_lt with h | h
@@ -327,23 +319,17 @@ lemma exists_rootsIoc_derivative_add_crossTerm_of_forall {p : ℝ[X]} (hp : p.na
       exact if_congr (lt_zero_iff_lt_zero_of_mul_pos (by nlinarith [mul_pos h1 hA])) rfl rfl
   rw [hea]
   by_cases hpb : p.eval b = 0
-  · -- `b` is a root of `p`
-    have h := eval_mul_eval_derivative_neg hyb hpb
-      (fun z hz => (hroots z ⟨hay.trans_le hz.1, hz.2⟩).2)
+  · have h := eval_mul_eval_derivative_neg hyb hpb hb
     have hm : 0 < p.rootMultiplicity b := (rootMultiplicity_pos hp0).mpr hpb
-    have hk : q.rootMultiplicity b = p.rootMultiplicity b - 1 :=
-      derivative_rootMultiplicity_of_root hpb
-    have heb : crossTerm p b = 0 := by rw [crossTerm, hpb, zero_mul, ite_eq_right (lt_irrefl 0)]
     refine ⟨0, ?_⟩
-    rw [heb, ite_eq_left h, hk]
+    rw [crossTerm, hpb, zero_mul, ite_eq_right (lt_irrefl 0), ite_eq_left h,
+      derivative_rootMultiplicity_of_root hpb]
     lia
-  · -- `b` is not a root of `p`
-    have hm : p.rootMultiplicity b = 0 := rootMultiplicity_eq_zero hpb
-    have h1 := eval_mul_eval_pos_of_forall_ne_zero hyb.le (f := p) fun z hz => by
+  · have h1 := eval_mul_eval_pos_of_forall_ne_zero hyb.le (f := p) fun z hz => by
       rcases hz.2.eq_or_lt with h | h
       · exact h ▸ hpb
       · exact (hroots z ⟨hay.trans_le hz.1, h⟩).1
-    rw [hm]
+    rw [rootMultiplicity_eq_zero hpb]
     rcases Nat.even_or_odd (q.rootMultiplicity b) with ⟨j, hj⟩ | ⟨j, hj⟩
     · rw [hj, Even.neg_one_pow ⟨j, rfl⟩, one_mul] at hB
       have heb : crossTerm p b = if p.eval y * q.eval y < 0 then 1 else 0 := by
@@ -358,15 +344,10 @@ lemma exists_rootsIoc_derivative_add_crossTerm_of_forall {p : ℝ[X]} (hp : p.na
         refine if_congr ?_ rfl rfl
         rw [lt_zero_iff_lt_zero_of_mul_pos (y := -(p.eval y * q.eval y))
           (by nlinarith [mul_pos h1 hB]), neg_lt_zero]
-      by_cases hs : p.eval y * q.eval y < 0
-      · refine ⟨j + 1, ?_⟩
-        rw [heb, hj, ite_eq_left hs, ite_eq_right (not_lt.mpr hs.le)]
-        lia
-      · have hs' : 0 < p.eval y * q.eval y :=
-          lt_of_le_of_ne (not_lt.mp hs) (mul_ne_zero hpy hqy).symm
-        refine ⟨j, ?_⟩
-        rw [heb, hj, ite_eq_right hs, ite_eq_left hs']
-        lia
+      rw [heb, hj]
+      rcases lt_or_gt_of_ne (mul_ne_zero hpy hqy) with hs | hs
+      · exact ⟨j + 1, by rw [ite_eq_left hs, ite_eq_right hs.not_gt]; lia⟩
+      · exact ⟨j, by rw [ite_eq_right hs.not_gt, ite_eq_left hs]; lia⟩
 
 /-- The Rolle-type step of the Budan–Fourier theorem: on `(a, b]`, the roots of `p'`
 together with the cross terms at the endpoints account for the roots of `p`, up to an even

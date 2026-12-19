@@ -247,70 +247,45 @@ theorem tendstoLocallyUniformly_of_bounded_of_coeff_tendsto {τ : Type*} [Fintyp
     (∀ z : τ → ℂ, Summable fun m : τ →₀ ℕ => ‖c m * ∏ i, z i ^ (m i)‖) ∧
       TendstoLocallyUniformly (fun k (z : τ → ℂ) => MvPolynomial.eval z (p k))
         (fun z => ∑' m : τ →₀ ℕ, c m * ∏ i, z i ^ (m i)) atTop := by
-  have hG : ∀ z : τ → ℂ,
-      Summable fun m : τ →₀ ℕ => ‖c m * ∏ i, z i ^ (m i)‖ := by
-    intro z
-    have hz : ∀ i, ‖z i‖ ≤ ‖z‖ + 1 := fun i =>
-      (norm_le_pi_norm z i).trans (by linarith)
+  have hG (z : τ → ℂ) : Summable fun m : τ →₀ ℕ => ‖c m * ∏ i, z i ^ m i‖ := by
+    have hz : ∀ i, ‖z i‖ ≤ ‖z‖ + 1 := fun i => (norm_le_pi_norm z i).trans (lt_add_one _).le
     obtain ⟨K, hK⟩ := hbound (2 * (‖z‖ + 1)) (by positivity)
-    exact Summable.of_nonneg_of_le (fun m => norm_nonneg _)
-      (fun m => term_bound z hz m ((coeff_bound p c hcoef (by positivity) hK m).2))
+    exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+      (fun m => term_bound z hz m (coeff_bound p c hcoef (by positivity) hK m).2)
       (summable_half.mul_left K)
   refine ⟨hG, ?_⟩
-  have heval : ∀ k (z : τ → ℂ),
-      HasSum (fun m => (p k).coeff m * ∏ i, z i ^ m i) (MvPolynomial.eval z (p k)) := by
-    intro k z
-    rw [MvPolynomial.eval_eq']
-    apply hasSum_sum_of_ne_finset_zero
-    intro m hm
-    rw [MvPolynomial.notMem_support_iff.mp hm, zero_mul]
   rw [tendstoLocallyUniformly_iff_filter]
   intro x
-  rw [tendstoUniformlyOnFilter_iff_tendsto]
-  set R := ‖x‖ + 1
+  rw [tendstoUniformlyOnFilter_iff_tendsto, tendsto_uniformity_iff_dist_tendsto_zero]
+  let R := ‖x‖ + 1
   obtain ⟨K, hK⟩ := hbound (2 * R) (by positivity)
-  have hnear : ∀ᶠ z in 𝓝 x, ∀ i, ‖z i‖ ≤ R := by
-    have h : ∀ᶠ z in 𝓝 x, ‖z‖ < R :=
-      (continuous_norm.tendsto x).eventually (gt_mem_nhds (by linarith))
-    filter_upwards [h] with z hz i using (norm_le_pi_norm z i).trans hz.le
-  have key : Tendsto (fun q : ℕ × (τ → ℂ) => ∑' m : τ →₀ ℕ,
-      ((p q.1).coeff m * ∏ i, q.2 i ^ m i - c m * ∏ i, q.2 i ^ m i))
-      (atTop ×ˢ 𝓝 x) (𝓝 0) := by
-    have ht := tendsto_tsum_of_dominated_convergence (𝓕 := (atTop : Filter ℕ) ×ˢ 𝓝 x)
-      (f := fun (q : ℕ × (τ → ℂ)) (m : τ →₀ ℕ) =>
-        (p q.1).coeff m * ∏ i, q.2 i ^ m i - c m * ∏ i, q.2 i ^ m i)
-      (g := fun _ => (0 : ℂ))
-      (bound := fun m : τ →₀ ℕ => 2 * K * (1 / 2 : ℝ) ^ (∑ i, m i))
-      (summable_half.mul_left _) ?_ ?_
-    · simpa using ht
-    · intro m
-      have h1 : Tendsto (fun q : ℕ × (τ → ℂ) => (p q.1).coeff m - c m)
-          (atTop ×ˢ 𝓝 x) (𝓝 0) := by
-        have h := ((hcoef m).sub_const (c m)).comp (tendsto_fst (g := 𝓝 x))
-        simpa [Function.comp_def] using h
-      have h2 : Tendsto (fun q : ℕ × (τ → ℂ) => ∏ i, q.2 i ^ m i) (atTop ×ˢ 𝓝 x)
-          (𝓝 (∏ i, x i ^ m i)) := by
-        have hc : Continuous fun z : τ → ℂ => ∏ i, z i ^ m i := by fun_prop
-        exact (hc.tendsto x).comp tendsto_snd
-      have hmul := h1.mul h2
-      simp only [zero_mul] at hmul
-      refine hmul.congr (fun q => ?_)
-      ring
-    · have h : ∀ᶠ q : ℕ × (τ → ℂ) in atTop ×ˢ 𝓝 x, ∀ i, ‖q.2 i‖ ≤ R :=
-        tendsto_snd.eventually hnear
-      filter_upwards [h] with q hq m
-      have b1 := term_bound q.2 hq m ((coeff_bound p c hcoef (by positivity) hK m).1 q.1)
-      have b2 := term_bound q.2 hq m ((coeff_bound p c hcoef (by positivity) hK m).2)
-      calc
-        _ ≤ _ := norm_sub_le _ _
-        _ ≤ _ := add_le_add b1 b2
-        _ = _ := by ring
-  rw [tendsto_uniformity_iff_dist_tendsto_zero]
-  have hnorm := key.norm
-  rw [norm_zero] at hnorm
-  refine hnorm.congr (fun q => ?_)
-  dsimp only
-  rw [Summable.tsum_sub (heval q.1 q.2).summable (hG q.2).of_norm,
-    (heval q.1 q.2).tsum_eq, dist_comm, dist_eq_norm]
+  have ht := tendsto_tsum_of_dominated_convergence (𝓕 := (atTop : Filter ℕ) ×ˢ 𝓝 x)
+    (f := fun (q : ℕ × (τ → ℂ)) (m : τ →₀ ℕ) =>
+      (p q.1).coeff m * ∏ i, q.2 i ^ m i - c m * ∏ i, q.2 i ^ m i)
+    (g := fun _ => (0 : ℂ))
+    (bound := fun m : τ →₀ ℕ => 2 * K * (1 / 2 : ℝ) ^ (∑ i, m i))
+    (summable_half.mul_left _) ?_ ?_
+  · have hn := ht.norm
+    simp only [tsum_zero, norm_zero] at hn
+    refine hn.congr fun q => ?_
+    have he : HasSum (fun m => (p q.1).coeff m * ∏ i, q.2 i ^ m i)
+        (MvPolynomial.eval q.2 (p q.1)) := by
+      rw [MvPolynomial.eval_eq']
+      exact hasSum_sum_of_ne_finset_zero fun m hm => by
+        rw [MvPolynomial.notMem_support_iff.mp hm, zero_mul]
+    dsimp only
+    rw [Summable.tsum_sub he.summable (hG q.2).of_norm, he.tsum_eq, dist_comm, dist_eq_norm]
+  · intro m
+    have hc : Continuous fun z : τ → ℂ => ∏ i, z i ^ m i := by fun_prop
+    have h := ((hcoef m).sub_const (c m)).comp (tendsto_fst (g := 𝓝 x))
+    simpa [Function.comp_def, sub_mul] using (h.mul ((hc.tendsto x).comp tendsto_snd))
+  · have h : ∀ᶠ z in 𝓝 x, ‖z‖ < R :=
+      (continuous_norm.tendsto x).eventually (gt_mem_nhds (lt_add_one _))
+    filter_upwards [tendsto_snd.eventually h] with q hq m
+    have hz (i : τ) := (norm_le_pi_norm q.2 i).trans hq.le
+    have hb := coeff_bound p c hcoef (by positivity) hK m
+    refine (norm_sub_le _ _).trans ((add_le_add (term_bound q.2 hz m (hb.1 q.1))
+      (term_bound q.2 hz m hb.2)).trans_eq ?_)
+    ring
 
 end MvPolynomial

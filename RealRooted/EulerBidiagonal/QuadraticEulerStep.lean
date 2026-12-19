@@ -819,41 +819,24 @@ theorem isNegativeSimple_generalStep_of_pos
   have hqlc : 0 < q.leadingCoeff := hq.2.2.2.1
   have hq0 := eval_zero_pos_of_isNegativeSimple hq
   have hT0 : 0 < (generalStep κ a b u v q).eval 0 := by
-    have hq0c : 0 < q.coeff 0 := by simpa [coeff_zero_eq_eval_zero] using hq0
-    calc
-      0 < κ * a * b * q.coeff 0 := mul_pos (mul_pos (mul_pos hκ ha) hb) hq0c
-      _ = (generalStep κ a b u v q).coeff 0 := by rw [coeff_zero_generalStep]
-      _ = (generalStep κ a b u v q).eval 0 := by simp [coeff_zero_eq_eval_zero]
+    rw [← coeff_zero_eq_eval_zero, coeff_zero_generalStep, coeff_zero_eq_eval_zero]; positivity
   obtain ⟨_, A, _, _, _, hA_len, hA_lt, hA_neg, _, _, _, hAsign⟩ :=
     exists_comparison_data κ a b u v q m hm hq hqdeg hκ ha hb hQ
   set P : List ℝ := A ++ [0] with hP
-  have hP_len : P.length = m + 1 := by
-    simp only [hP, List.length_append, List.length_singleton, hA_len]
-  have hP_lt : P.Pairwise (· < ·) := by
-    apply List.pairwise_append.mpr
-    refine ⟨hA_lt, by simp, ?_⟩
-    intro x hx y hy
-    simp only [List.mem_singleton] at hy
-    rw [hy]
-    exact hA_neg x hx
-  have hP_A : ∀ (i : ℕ) (hi : i < m), P[i]'(by lia) = A[i]'(by lia) := by
-    intro i hi
-    simp only [hP]
-    exact List.getElem_append_left _
-  have hP_m : P[m]'(by lia) = 0 := by
-    simp only [hP]
-    rw [List.getElem_append_right (by lia)]
-    simp [hA_len]
+  have hP_len : P.length = m + 1 := by simp [hP, hA_len]
+  have hP_lt : P.Pairwise (· < ·) :=
+    List.pairwise_append.mpr ⟨hA_lt, by simp, by simpa using hA_neg⟩
+  have hP_A : ∀ (i : ℕ) (hi : i < m), P[i]'(by lia) = A[i]'(by lia) := fun i hi =>
+    List.getElem_append_left _
+  have hP_m : P[m]'(by lia) = 0 := by simp [hP, hA_len]
   have hTsign : ∀ (i : ℕ) (hi : i < m + 1),
       0 < (-1 : ℝ) ^ (m - i) * (generalStep κ a b u v q).eval (P[i]'(by lia)) := by
     intro i hi
     rcases Nat.lt_or_ge i m with him | him
     · rw [hP_A i him]
-      exact hAsign i (by rw [hA_len]; exact him)
-    · have him' : i = m := by lia
-      subst him'
-      rw [hP_m]
-      simpa using hT0
+      exact hAsign i (by lia)
+    · obtain rfl : i = m := by lia
+      simpa [hP_m] using hT0
   have hcert : ∃ r : Fin (m + 1) → ℝ,
       (∀ i j, i < j → r i < r j) ∧
       (-1 : ℝ) ^ (m + 1) *
@@ -873,9 +856,7 @@ theorem isNegativeSimple_generalStep_of_pos
       have hmk : m - k = (m - (k + 1)) + 1 := by lia
       rw [hmk, pow_succ] at h1
       set e : ℝ := (-1 : ℝ) ^ (m - (k + 1)) with he
-      have hee : e * e = 1 := by
-        rw [he, ← pow_add]
-        exact Even.neg_one_pow ⟨_, rfl⟩
+      have hee : e * e = 1 := by rw [he, ← pow_add]; exact Even.neg_one_pow ⟨_, rfl⟩
       nlinarith [mul_pos h2 (by
         nlinarith [h1] : 0 < -(e * (generalStep κ a b u v q).eval (P[k]'(by lia))))]
   exact isNegativeSimple_generalStep_of_certificate κ a b u v q m hqdeg hqlc hκ ha hb hell hqcoeff

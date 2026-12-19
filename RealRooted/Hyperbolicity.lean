@@ -182,70 +182,40 @@ theorem MvPolynomial.HyperbolicAt.affineLineRestriction_isRoot_neg_of_joinedIn
   let c : ℝ := (MvPolynomial.eval e P)⁻¹
   let q : unitInterval → ℝ[X] := fun t => Polynomial.C c *
     MvPolynomial.affineLineRestriction (γ t) e P
-  have hrestrictionDegree (t : unitInterval) :
-      (MvPolynomial.affineLineRestriction (γ t) e P).natDegree = d :=
-    hhom.natDegree_affineLineRestriction_eq (γ t) e he.1
-  have hdegree (t : unitInterval) : (q t).natDegree = d := by
-    rw [show q t = Polynomial.C c *
-      MvPolynomial.affineLineRestriction (γ t) e P by rfl,
-      Polynomial.natDegree_C_mul (inv_ne_zero he.1),
-      hrestrictionDegree]
+  have hdegree (t : unitInterval) : (q t).natDegree = d :=
+    (Polynomial.natDegree_C_mul (inv_ne_zero he.1)).trans
+      (hhom.natDegree_affineLineRestriction_eq (γ t) e he.1)
   have hmonic (t : unitInterval) : (q t).Monic := by
     apply Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one
-    rw [Polynomial.leadingCoeff, hrestrictionDegree,
+    rw [Polynomial.leadingCoeff, hhom.natDegree_affineLineRestriction_eq (γ t) e he.1,
       hhom.coeff_affineLineRestriction]
     exact inv_mul_cancel₀ he.1
-  have hsplits (t : unitInterval) : (q t).Splits :=
-    (he.2 (γ t)).C_mul c
   have hcoeff (k : ℕ) : Continuous fun t => (q t).coeff k := by
     have hγi (i : σ) : Continuous fun t => γ t i :=
       (continuous_apply i).comp γ.continuous
-    have hrestriction := continuous_coeff_affineLineRestriction_comp
-      P γ hγi e k
     simpa [q, c, Polynomial.coeff_C_mul] using
-      hrestriction.const_mul c
+      (continuous_coeff_affineLineRestriction_comp P γ hγi e k).const_mul c
   have hcover (t : unitInterval) (r : ℝ) (hr : (q t).IsRoot r) :
       r ∈ Set.Iio 0 ∪ Set.Ioi 0 := by
     have hqzero : (q t).eval 0 ≠ 0 := by
-      have hpath : MvPolynomial.eval (γ t) P ≠ 0 := hjoin.somePath_mem t
-      dsimp only [q]
-      rw [Polynomial.eval_mul, Polynomial.eval_C,
-        MvPolynomial.eval_affineLineRestriction]
-      simpa [c] using mul_ne_zero (inv_ne_zero he.1) hpath
-    have hr0 : r ≠ 0 := fun hrzero => hqzero (by simpa [hrzero] using hr)
-    exact lt_or_gt_of_ne hr0
+      simpa [q, c, MvPolynomial.eval_affineLineRestriction] using
+        mul_ne_zero (inv_ne_zero he.1) (hjoin.somePath_mem t)
+    exact lt_or_gt_of_ne (show r ≠ 0 from fun hrz => hqzero (by subst hrz; exact hr))
   have hstart : ∀ r, (q (0 : unitInterval)).IsRoot r → r ∈ Set.Iio 0 := by
     intro r hr
-    have hγ0 : γ (0 : unitInterval) = e := γ.source'
-    have hrpow : (1 + r) ^ d = 0 := by
-      have hreval :
-          MvPolynomial.eval (fun i => e i + e i * r) P = 0 := by
-        simpa [q, c, hγ0, Polynomial.IsRoot, he.1] using hr
-      have hvec : (fun i => e i + e i * r) = (1 + r) • e := by
-        funext i
-        change e i + e i * r = (1 + r) * e i
-        ring
-      rw [hvec, hhom.eval_smul] at hreval
-      exact (mul_eq_zero.mp hreval).resolve_right he.1
-    have hrneg : r = -1 := by
-      have : 1 + r = 0 := (pow_eq_zero_iff hd).mp hrpow
-      linarith
-    rw [hrneg]
-    norm_num
-  have htransport : ∀ r, (q (1 : unitInterval)).IsRoot r → r ∈ Set.Iio 0 := by
-    apply Polynomial.forall_isRoot_mem_of_isPreconnected
-      q hmonic hdegree hd hcoeff hsplits isOpen_Iio isOpen_Ioi
-    · exact Set.Ioi_disjoint_Iio_same.symm
-    · exact hcover
-    · exact isPreconnected_univ
-    · exact Set.mem_univ (0 : unitInterval)
-    · exact Set.mem_univ (1 : unitInterval)
-    · exact hstart
+    have hreval : MvPolynomial.eval (fun i => e i + e i * r) P = 0 := by
+      simpa [q, c, γ.source', Polynomial.IsRoot, he.1] using hr
+    rw [show (fun i => e i + e i * r) = (1 + r) • e by funext i; simp [add_mul]; ring,
+      hhom.eval_smul] at hreval
+    have : 1 + r = 0 := (pow_eq_zero_iff hd).mp ((mul_eq_zero.mp hreval).resolve_right he.1)
+    exact show r < 0 by linarith
   intro r hr
-  apply htransport r
-  have hγ1 : γ (1 : unitInterval) = u := γ.target'
+  refine Polynomial.forall_isRoot_mem_of_isPreconnected q hmonic hdegree hd hcoeff
+    (fun t => (he.2 (γ t)).C_mul c) isOpen_Iio isOpen_Ioi Set.Ioi_disjoint_Iio_same.symm hcover
+    isPreconnected_univ (Set.mem_univ (0 : unitInterval)) (Set.mem_univ (1 : unitInterval))
+    hstart r ?_
   dsimp only [q]
-  rw [hγ1, Polynomial.IsRoot, Polynomial.eval_mul,
+  rw [show γ 1 = u from γ.target', Polynomial.IsRoot, Polynomial.eval_mul,
     Polynomial.eval_C, hr, mul_zero]
 
 /-- If the roots seen from one hyperbolic direction are nonpositive, then the

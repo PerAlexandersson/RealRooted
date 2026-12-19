@@ -125,47 +125,34 @@ theorem strictInterl_polarTheta_adjacent
   have hrev : StrictInterl p.reverse q.reverse :=
     strictInterl_reverse_of_pf_of_natDegree_add_one hp hq hpq
       (by simp_all) hpconst hqconst
-  have hprevPF : IsPFPolynomial p.reverse := hp.reverse
-  have hqrevPF : IsPFPolynomial q.reverse := hq.reverse
   have hXrev : StrictInterl (X * p.reverse) (X * q.reverse) :=
     by simpa using hrev.mul_X_sub_C_both 0
   let P := X * p.reverse
   let Q := X * q.reverse
   have hPdeg : P.natDegree = N + 1 := by
-    dsimp [P]
-    rw [natDegree_mul X_ne_zero (by simp [hpq.1.1]),
-      natDegree_X, Polynomial.reverse_natDegree,
+    rw [natDegree_mul X_ne_zero (by simp [hpq.1.1]), natDegree_X, Polynomial.reverse_natDegree,
       Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr hpconst), hpdeg]
     lia
   have hQdeg : Q.natDegree = N + 2 := by
-    dsimp [Q]
-    rw [natDegree_mul X_ne_zero (by simp [hpq.2.1.1]),
-      natDegree_X, Polynomial.reverse_natDegree,
+    rw [natDegree_mul X_ne_zero (by simp [hpq.2.1.1]), natDegree_X, Polynomial.reverse_natDegree,
       Polynomial.natTrailingDegree_eq_zero.mpr (Or.inr hqconst), hqdeg]
     lia
   have hPderdeg : P.derivative.natDegree = N := by simp_all
   have hQderdeg : Q.derivative.natDegree = N + 1 := by simp_all
   have hPderconst : P.derivative.coeff 0 ≠ 0 := by
-    dsimp [P]
     rw [coeff_derivative, coeff_X_mul]
-    simpa [leadingCoeff, hpdeg] using
-      Polynomial.leadingCoeff_ne_zero.mpr hpq.1.1
+    simpa [leadingCoeff, hpdeg] using Polynomial.leadingCoeff_ne_zero.mpr hpq.1.1
   have hQderconst : Q.derivative.coeff 0 ≠ 0 := by
-    dsimp [Q]
     rw [coeff_derivative, coeff_X_mul]
-    simpa [leadingCoeff, hqdeg] using
-      Polynomial.leadingCoeff_ne_zero.mpr hpq.2.1.1
+    simpa [leadingCoeff, hqdeg] using Polynomial.leadingCoeff_ne_zero.mpr hpq.2.1.1
   have hPder0 : P.derivative ≠ 0 := by simp_all
   have hQder0 : Q.derivative ≠ 0 := by simp_all
   have hder0 : Interl P.derivative Q.derivative :=
     Interl.derivative hXrev.toInterl
   have hder : StrictInterl P.derivative Q.derivative := by
-    rcases hder0 with hzero | hzero | hstrict
-    · simp_all
-    · simp_all
-    · exact hstrict
-  have hPderpf : IsPFPolynomial P.derivative := hprevPF.X_mul.derivative
-  have hQderpf : IsPFPolynomial Q.derivative := hqrevPF.X_mul.derivative
+    rcases hder0 with hzero | hzero | hstrict <;> simp_all
+  have hPderpf : IsPFPolynomial P.derivative := hp.reverse.X_mul.derivative
+  have hQderpf : IsPFPolynomial Q.derivative := hq.reverse.X_mul.derivative
   have hrevder : StrictInterl P.derivative.reverse Q.derivative.reverse :=
     strictInterl_reverse_of_pf_of_natDegree_add_one
       hPderpf hQderpf hder (by simp_all) hPderconst hQderconst
@@ -175,17 +162,11 @@ theorem strictInterl_polarTheta_adjacent
   have hQin : reciprocalShift (N + 2) q = Q := by
     rw [reciprocalShift_eq_X_pow_mul_reverse (by simp_all)]
     simp [Q, hqdeg]
-  rw [polarTheta_eq_reciprocalShift_derivative_reciprocalShift
-      (N + 1) p (by simp_all),
-    polarTheta_eq_reciprocalShift_derivative_reciprocalShift
-      (N + 2) q (by simp_all), hPin, hQin]
-  change StrictInterl (reflect N P.derivative)
-    (reflect (N + 1) Q.derivative)
-  rw [Polynomial.reflect_eq_X_pow_mul_reverse
-      P.derivative hPderdeg.le,
-    Polynomial.reflect_eq_X_pow_mul_reverse
-      Q.derivative hQderdeg.le,
-    hPderdeg, hQderdeg]
+  rw [polarTheta_eq_reciprocalShift_derivative_reciprocalShift (N + 1) p (by simp_all),
+    polarTheta_eq_reciprocalShift_derivative_reciprocalShift (N + 2) q (by simp_all), hPin, hQin]
+  change StrictInterl (reflect N P.derivative) (reflect (N + 1) Q.derivative)
+  rw [Polynomial.reflect_eq_X_pow_mul_reverse P.derivative hPderdeg.le,
+    Polynomial.reflect_eq_X_pow_mul_reverse Q.derivative hQderdeg.le, hPderdeg, hQderdeg]
   simpa using hrevder
 
 end RealRooted

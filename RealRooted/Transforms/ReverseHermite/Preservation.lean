@@ -82,7 +82,7 @@ private lemma reverseHermiteTransform_isPF_of_lower_degree
     linearFactorStep_isPF (r := -u) (by linarith) hinterl hqderT hqT
 
 /-- Interlacing preservation at one degree follows from PF and lower-degree hypotheses. -/
-private lemma reverseHermiteTransform_interl_of_lower_degree
+private theorem reverseHermiteTransform_interl_of_lower_degree
     {n : ℕ} {f g : ℝ[X]} (hf : IsPFPolynomial f) (hg : IsPFPolynomial g)
     (hfg : Interl f g) (hgdeg : g.natDegree = n)
     (hPF : ∀ {p : ℝ[X]}, IsPFPolynomial p → p.natDegree = n →
@@ -95,66 +95,38 @@ private lemma reverseHermiteTransform_interl_of_lower_degree
     Interl (reverseHermiteTransform f) (reverseHermiteTransform g) := by
   classical
   rcases hfg with hf0 | hg0 | hstrict
-  · rw [hf0, reverseHermiteTransform_zero]
-    exact interl_zero_left _
-  · rw [hg0, reverseHermiteTransform_zero]
-    exact interl_zero_right _
+  · simpa [hf0] using interl_zero_left (reverseHermiteTransform g)
+  · simpa [hg0] using interl_zero_right (reverseHermiteTransform f)
   by_cases hgdeg0 : g.natDegree = 0
-  · have hfdeg0 : f.natDegree = 0 := by
-      have := hstrict.natDegree_le
-      lia
-    have hfC := Polynomial.eq_C_of_natDegree_eq_zero hfdeg0
-    have hgC := Polynomial.eq_C_of_natDegree_eq_zero hgdeg0
-    rw [hfC, hgC] at hstrict ⊢
+  · have hfC := eq_C_of_natDegree_eq_zero (Nat.le_zero.1 (hstrict.natDegree_le.trans hgdeg0.le))
+    rw [hfC, eq_C_of_natDegree_eq_zero hgdeg0] at hstrict ⊢
     simpa [reverseHermiteTransform, reverseHermiteBasis] using hstrict.toInterl
-  have hfpos : HasPosLeadingCoeff f :=
-    hf.hasNonnegCoeffs.pos_leadingCoeff hstrict.1.1
-  have hgpos : HasPosLeadingCoeff g :=
-    hg.hasNonnegCoeffs.pos_leadingCoeff hstrict.2.1.1
-  rcases hstrict.exists_kreinSummandExpansion hfpos hgpos with
-    ⟨l, hfexp, hnonneg, hsummand, _⟩
-  apply reverseHermiteTransform_interl_of_weightedSum_right hfexp hnonneg
-  · intro ap hap
+  rcases hstrict.exists_kreinSummandExpansion (hf.hasNonnegCoeffs.pos_leadingCoeff hstrict.1.1)
+    (hg.hasNonnegCoeffs.pos_leadingCoeff hstrict.2.1.1) with ⟨l, hfexp, hnonneg, hsummand, _⟩
+  have key : ∀ ap ∈ l, Interl (reverseHermiteTransform ap.2) (reverseHermiteTransform g) ∧
+      HasNonnegCoeffs (reverseHermiteTransform ap.2) := by
+    intro ap hap
     have hs := hsummand ap hap
+    have hq := hs.isPFPolynomial hg
     rcases hs with hself | ⟨u, hfactor⟩
-    · simpa [hself] using (hPF hg hgdeg).interl_self
-    · have hq : IsPFPolynomial ap.2 := hg.of_X_sub_C_mul_factor hfactor
-      have hq0 : ap.2 ≠ 0 := by
-        intro hzero
-        simp_all
+    · simpa [hself] using ⟨(hPF hg hgdeg).interl_self, (hPF hg hgdeg).hasNonnegCoeffs⟩
+    · have hq0 : ap.2 ≠ 0 := right_ne_zero_of_mul (hfactor ▸ hstrict.2.1.1)
       have hqdeg : ap.2.natDegree < g.natDegree := by
         rw [hfactor, natDegree_mul (X_sub_C_ne_zero u) hq0, natDegree_X_sub_C]
         lia
-      have hqder : IsPFPolynomial ap.2.derivative := hq.derivative
-      have hqT : IsPFPolynomial (reverseHermiteTransform ap.2) := hPF_lt hq (by lia)
-      have hqderT : IsPFPolynomial (reverseHermiteTransform ap.2.derivative) := by
-        apply hPF_lt hqder
-        have := natDegree_derivative_le ap.2
-        lia
-      have hder :
-          Interl (reverseHermiteTransform ap.2.derivative)
-            (reverseHermiteTransform ap.2) :=
-        hInterl_lt hqder hq hq.derivative_interl_self (by lia)
-      rw [hfactor, show X - C u = X + C (-u) by grind,
-        reverseHermiteTransform_mul_X_add_C]
+      have hqT := hPF_lt hq (by lia)
+      refine ⟨?_, hqT.hasNonnegCoeffs⟩
+      have hqderT : IsPFPolynomial (reverseHermiteTransform ap.2.derivative) :=
+        hPF_lt hq.derivative (by have := natDegree_derivative_le ap.2; lia)
+      rw [hfactor, show X - C u = X + C (-u) by grind, reverseHermiteTransform_mul_X_add_C]
       simpa [linearFactorStep] using
         interl_linearFactorStep (r := -u) (by
           have huRoot : g.IsRoot u := by simp_all
           exact neg_nonneg.mpr
             (hg.roots_nonpos u ((mem_roots hstrict.2.1.1).mpr huRoot)))
-          hder hqderT hqT
-  · intro ap hap
-    have hs := hsummand ap hap
-    have hp := hs.isPFPolynomial hg
-    rcases hs with hself | ⟨u, hfactor⟩
-    · simpa [hself] using (hPF hg hgdeg).hasNonnegCoeffs
-    · have hp0 : ap.2 ≠ 0 := by
-        intro hzero
-        simp_all
-      have hpdeg : ap.2.natDegree < g.natDegree := by
-        rw [hfactor, natDegree_mul (X_sub_C_ne_zero u) hp0, natDegree_X_sub_C]
-        lia
-      exact (hPF_lt hp (by lia)).hasNonnegCoeffs
+          (hInterl_lt hq.derivative hq hq.derivative_interl_self (by lia)) hqderT hqT
+  exact reverseHermiteTransform_interl_of_weightedSum_right hfexp hnonneg
+    (fun ap hap => (key ap hap).1) fun ap hap => (key ap hap).2
 
 private theorem reverseHermiteTransform_preserves_pf_and_interl :
     (∀ {p : ℝ[X]}, IsPFPolynomial p →

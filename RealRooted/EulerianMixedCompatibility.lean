@@ -79,69 +79,27 @@ private theorem residue_div_sub_le_eval_ratio
     {r x : ℝ} (hr : r ∈ h.roots) (hx : 0 ≤ x) (hheval : 0 < h.eval x) :
     (g.eval r / h.derivative.eval r) / (x - r) ≤ g.eval x / h.eval x := by
   have hxroot : ¬h.IsRoot x := by simpa [Polynomial.IsRoot.def] using hheval.ne'
-  have hroots_nonpos : ∀ s ∈ h.roots, s ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs hh
-  have hdenom_pos : ∀ s ∈ h.roots, 0 < x - s := by
-    intro s hs
-    have hs_nonpos := hroots_nonpos s hs
-    have hne : x ≠ s := fun hxs => hxroot (hxs ▸ isRoot_of_mem_roots hs)
-    exact lt_of_le_of_ne (sub_nonneg.mpr (hs_nonpos.trans hx))
-      (Ne.symm (sub_ne_zero.mpr hne))
-  have hres_nonneg : ∀ s ∈ h.roots,
-      0 ≤ g.eval s / h.derivative.eval s := by
-    exact fun s hs => residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup s hs (hno s hs)
-  by_cases hdeg : g.natDegree = h.natDegree
-  · let c₀ : ℝ := g.leadingCoeff / h.leadingCoeff
-    let q : ℝ[X] := g - C c₀ * h
-    have hc₀_nonneg : 0 ≤ c₀ := (div_pos hg_pos hh_pos).le
-    have hqdeg : q.degree < h.natDegree :=
-      degree_sub_c₀_mul_lt hh_pos.ne_zero hg_pos.ne_zero hdeg hh_pos
-    have hqroot : ∀ s, h.IsRoot s → q.eval s = g.eval s := by
-      intro s hs
-      simp [q, Polynomial.IsRoot.def.mp hs]
-    have hratio :=
-      eval_ratio_eq_sum_residues hgh.2.1.2 hh_nodup hhdeg hqdeg hxroot
-    have hsum_le :
-        (q.eval r / h.derivative.eval r) / (x - r) ≤
-          ∑ s ∈ h.roots.toFinset,
-            (q.eval s / h.derivative.eval s) / (x - s) := by
-      refine Finset.single_le_sum
-        (s := h.roots.toFinset)
-        (f := fun s => (q.eval s / h.derivative.eval s) / (x - s)) ?_ ?_
-      · intro s hs
-        have hsroots : s ∈ h.roots := Multiset.mem_toFinset.mp hs
-        rw [hqroot s (isRoot_of_mem_roots hsroots)]
-        exact div_nonneg (hres_nonneg s hsroots) (hdenom_pos s hsroots).le
-      · exact Multiset.mem_toFinset.mpr hr
-    rw [hqroot r (isRoot_of_mem_roots hr), ← hratio] at hsum_le
-    have hqeval : q.eval x = g.eval x - c₀ * h.eval x := by simp [q]
-    rw [hqeval] at hsum_le
-    have hheval_ne : h.eval x ≠ 0 := hheval.ne'
-    have hrewrite :
-        (g.eval x - c₀ * h.eval x) / h.eval x =
-          g.eval x / h.eval x - c₀ := by
-      field_simp
-    rw [hrewrite] at hsum_le
-    linarith
-  · have hdeg_lt : g.natDegree < h.natDegree :=
-      lt_of_le_of_ne hgh.natDegree_le hdeg
-    have hgdeg : g.degree < h.natDegree := by
+  have hterm : ∀ s ∈ h.roots, 0 ≤ (g.eval s / h.derivative.eval s) / (x - s) := fun s hs =>
+    div_nonneg (residue_nonneg hgh hh_pos hg_pos hh_nodup hg_nodup s hs (hno s hs))
+      (sub_pos.2 (lt_of_le_of_ne ((roots_nonpos_of_hasNonnegCoeffs hh s hs).trans hx)
+        fun hxs => hxroot (hxs ▸ isRoot_of_mem_roots hs))).le
+  obtain ⟨c₀, q, hc₀, hqdeg, hqroot, hqx⟩ : ∃ (c : ℝ) (q : ℝ[X]), 0 ≤ c ∧
+      q.degree < h.natDegree ∧ (∀ s, h.IsRoot s → q.eval s = g.eval s) ∧
+      q.eval x = g.eval x - c * h.eval x := by
+    by_cases hdeg : g.natDegree = h.natDegree
+    · exact ⟨_, g - C (g.leadingCoeff / h.leadingCoeff) * h, (div_pos hg_pos hh_pos).le,
+        degree_sub_c₀_mul_lt hh_pos.ne_zero hg_pos.ne_zero hdeg hh_pos,
+        fun s hs => by simp [Polynomial.IsRoot.def.mp hs], by simp⟩
+    · refine ⟨0, g, le_rfl, ?_, fun _ _ => rfl, by simp⟩
       rw [degree_eq_natDegree hg_pos.ne_zero]
-      exact_mod_cast hdeg_lt
-    have hratio :=
-      eval_ratio_eq_sum_residues hgh.2.1.2 hh_nodup hhdeg hgdeg hxroot
-    have hsum_le :
-        (g.eval r / h.derivative.eval r) / (x - r) ≤
-          ∑ s ∈ h.roots.toFinset,
-            (g.eval s / h.derivative.eval s) / (x - s) := by
-      refine Finset.single_le_sum
-        (s := h.roots.toFinset)
-        (f := fun s => (g.eval s / h.derivative.eval s) / (x - s)) ?_ ?_
-      · intro s hs
-        have hsroots : s ∈ h.roots := Multiset.mem_toFinset.mp hs
-        exact div_nonneg (hres_nonneg s hsroots) (hdenom_pos s hsroots).le
-      · exact Multiset.mem_toFinset.mpr hr
-    simpa [hratio] using hsum_le
+      exact_mod_cast lt_of_le_of_ne hgh.natDegree_le hdeg
+  have hle := Finset.single_le_sum (f := fun s => (q.eval s / h.derivative.eval s) / (x - s))
+    (fun s hs => by
+      rw [hqroot s (isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs))]
+      exact hterm s (Multiset.mem_toFinset.mp hs)) (Multiset.mem_toFinset.mpr hr)
+  rw [← eval_ratio_eq_sum_residues hgh.2.1.2 hh_nodup hhdeg hqdeg hxroot,
+    hqroot r (isRoot_of_mem_roots hr), hqx, sub_div, mul_div_cancel_right₀ _ hheval.ne'] at hle
+  linarith
 
 /-- If the right polynomial has at least two roots, every individual residue
 term is strictly smaller than the full ratio at zero. -/
@@ -364,59 +322,42 @@ private theorem mixedEulerStep_root_residue_bound
   let residue : ℝ := g.eval r / h.derivative.eval r
   change r < 0 ∧ r + lam * residue < 0
   have hrmem : r ∈ h.roots := (mem_roots hh_simple.ne_zero).mpr hroot
-  have hr_nonpos := roots_nonpos_of_hasNonnegCoeffs hh r hrmem
-  have hhzero : 0 < h.eval 0 := by
-    have hfeval : 0 ≤ f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hf 0
-    have hgeval : 0 ≤ g.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hg 0
-    have hsum_ne : f.eval 0 + lam * g.eval 0 ≠ 0 := by
-      intro hsum
-      have hf0 : f.eval 0 = 0 := by nlinarith
-      have hg0 : g.eval 0 = 0 := by nlinarith
-      exact hno 0 (by simpa [Polynomial.IsRoot.def] using hf0)
-        (by simpa [Polynomial.IsRoot.def] using hg0)
-    rw [hdef]
-    simp only [eval_add, eval_mul, eval_C]
-    exact lt_of_le_of_ne (add_nonneg hfeval (mul_nonneg hlam.le hgeval))
-      (Ne.symm hsum_ne)
-  have hr_neg : r < 0 := by
-    have hr_ne : r ≠ 0 := by
-      intro hr0
-      apply hhzero.ne'
-      simpa only [hr0] using Polynomial.IsRoot.def.mp hroot
-    exact lt_of_le_of_ne hr_nonpos hr_ne
-  have hres_nonneg : 0 ≤ residue := by
-    exact residue_nonneg hgh hh_pos hg_pos hh_simple.roots_nodup
-      hg_simple.roots_nodup r hrmem (fun hrg =>
-        hno_hg r hroot (isRoot_of_mem_roots hrg))
-  have hno_roots : ∀ s ∈ h.roots, s ∉ g.roots := fun s hs hsg =>
-    hno_hg s (isRoot_of_mem_roots hs) (isRoot_of_mem_roots hsg)
   have hf_eval_zero : 0 ≤ f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hf 0
   have hg_eval_zero : 0 ≤ g.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hg 0
   have hh_eval_zero : h.eval 0 = f.eval 0 + lam * g.eval 0 := by
     rw [hdef]
     simp
-  have hhdeg_pos : 1 ≤ h.natDegree := by
-    rw [hh_deg, ← hdeg]
-    exact Nat.succ_le_succ (Nat.zero_le _)
+  have hhzero : 0 < h.eval 0 := by
+    refine lt_of_le_of_ne (hh_eval_zero ▸ by positivity) fun hsum => ?_
+    have hf0 : f.eval 0 = 0 := by nlinarith
+    have hg0 : g.eval 0 = 0 := by nlinarith
+    exact hno 0 (by simpa [Polynomial.IsRoot.def] using hf0)
+      (by simpa [Polynomial.IsRoot.def] using hg0)
+  have hr_neg : r < 0 := lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hh r hrmem)
+    fun hr0 => hhzero.ne' (by simpa only [hr0] using hroot.eq_zero)
+  have hres_nonneg : 0 ≤ residue :=
+    residue_nonneg hgh hh_pos hg_pos hh_simple.roots_nodup
+      hg_simple.roots_nodup r hrmem (fun hrg =>
+        hno_hg r hroot (isRoot_of_mem_roots hrg))
+  have hno_roots : ∀ s ∈ h.roots, s ∉ g.roots := fun s hs hsg =>
+    hno_hg s (isRoot_of_mem_roots hs) (isRoot_of_mem_roots hsg)
+  have hhdeg_pos : 1 ≤ h.natDegree := by lia
+  have hnegpos : 0 < -r := by linarith
   refine ⟨hr_neg, ?_⟩
   rcases hfboundary with hfzero | hfdeg2
   · have hratio := residue_div_sub_le_eval_ratio hgh hh hh_pos hg_pos
       hh_simple.roots_nodup hg_simple.roots_nodup hno_roots
       hhdeg_pos hrmem (le_refl 0) hhzero
-    have hcross : residue * h.eval 0 ≤ g.eval 0 * (-r) := by
-      have hnegpos : 0 < -r := by linarith
-      exact (div_le_div_iff₀ hnegpos hhzero).mp
-        (by simpa [residue] using hratio)
+    have hcross : residue * h.eval 0 ≤ g.eval 0 * (-r) :=
+      (div_le_div_iff₀ hnegpos hhzero).mp (by simpa [residue] using hratio)
     have hf_eval_pos : 0 < f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hfzero
     nlinarith
   · have hratio := residue_div_neg_lt_eval_ratio_of_natDegree_ge_two
       hgh hh hh_pos hg_pos hh_simple.roots_nodup hg_simple.roots_nodup
       hno_roots (by rw [hh_deg]; exact hfdeg2) (by rw [hh_deg]; lia)
       hrmem hhzero
-    have hcross : residue * h.eval 0 < g.eval 0 * (-r) := by
-      have hnegpos : 0 < -r := by linarith
-      exact (div_lt_div_iff₀ hnegpos hhzero).mp
-        (by simpa only [residue] using hratio)
+    have hcross : residue * h.eval 0 < g.eval 0 * (-r) :=
+      (div_lt_div_iff₀ hnegpos hhzero).mp (by simpa only [residue] using hratio)
     nlinarith
 
 /-- Strict core of the mixed adjacent Euler lemma.  The right input has one

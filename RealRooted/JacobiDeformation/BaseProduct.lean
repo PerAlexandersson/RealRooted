@@ -72,65 +72,29 @@ private theorem polynomial_zero_eval_eq_scalar_imageProduct
     exists_interior_coordinates_of_lt_neg_sqrt_threshold hU hV hxi
   have hp0 : (shiftedJacobiMonic m (c - 1) (d - 1)).eval 0 ≠ 0 :=
     shiftedJacobiMonic_eval_zero_ne_zero hc hd m
-  have hbridge := C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc m
-  have hreval := congrArg (fun p : ℝ[X] => p.eval r) hbridge
-  have hzeval := congrArg (fun p : ℝ[X] => p.eval z) hbridge
-  have hrnorm : (normalizedShiftedJacobi m c d).eval r =
-      (shiftedJacobiMonic m (c - 1) (d - 1)).eval r /
-        (shiftedJacobiMonic m (c - 1) (d - 1)).eval 0 := by
-    simp only [eval_mul, eval_C] at hreval
-    exact (eq_div_iff hp0).2 (by simpa [mul_comm] using hreval)
-  have hznorm : (normalizedShiftedJacobi m c d).eval z =
-      (shiftedJacobiMonic m (c - 1) (d - 1)).eval z /
-        (shiftedJacobiMonic m (c - 1) (d - 1)).eval 0 := by
-    simp only [eval_mul, eval_C] at hzeval
-    exact (eq_div_iff hp0).2 (by simpa [mul_comm] using hzeval)
+  have hnorm : ∀ x, (normalizedShiftedJacobi m c d).eval x =
+      (shiftedJacobiMonic m (c - 1) (d - 1)).eval x /
+        (shiftedJacobiMonic m (c - 1) (d - 1)).eval 0 := fun x =>
+    (eq_div_iff hp0).2 (by
+      simpa [mul_comm] using congrArg (Polynomial.eval x)
+        (C_eval_zero_mul_normalizedShiftedJacobi (d := d) hc m))
+  have hpe : ∀ x, (shiftedJacobiMonic m (c - 1) (d - 1)).eval x =
+      Finset.univ.prod (fun i : Fin m => x - t i) := fun x => by
+    rw [hnodes, Polynomial.eval_prod]
+    simp
   have hcoord := imageProduct_coordinate_identity t ht hprod hcomp
-  have hpr : (shiftedJacobiMonic m (c - 1) (d - 1)).eval r =
-      Finset.univ.prod (fun i : Fin m => r - t i) := by
-    rw [hnodes, Polynomial.eval_prod]
-    apply Finset.prod_congr rfl
-    intro i _
-    simp
-  have hpz : (shiftedJacobiMonic m (c - 1) (d - 1)).eval z =
-      Finset.univ.prod (fun i : Fin m => z - t i) := by
-    rw [hnodes, Polynomial.eval_prod]
-    apply Finset.prod_congr rfl
-    intro i _
-    simp
-  rw [polynomial_eval_eq_appellJacobiKernel_coordinates m 0 c d U V xi r z
-      hprod hcomp,
+  rw [polynomial_eval_eq_appellJacobiKernel_coordinates m 0 c d U V xi r z hprod hcomp,
     show (m : ℝ) + c + d - 1 + 0 = (m : ℝ) + c + d - 1 by ring,
     appellJacobiKernel_delta_zero_eq_top m hc hd z]
   simp only [eval_mul, eval_C]
-  rw [hrnorm, hznorm, hpr, hpz]
+  rw [hnorm, hnorm, hpe r, hpe z]
   unfold baseProductScalar
-  have hnorm : normalizedJacobiNorm c d m ≠ 0 :=
-    (normalizedJacobiNorm_pos hc hd m).ne'
-  have hsign : (-1 : ℝ) ^ m * (-1 : ℝ) ^ m = 1 := by
-    rw [← pow_add, show m + m = 2 * m by lia, pow_mul]
-    norm_num
-  have hcoord' :
-      (-1 : ℝ) ^ m * xi ^ m * Finset.univ.prod (fun i : Fin m => z - t i) *
-          Finset.univ.prod (fun i : Fin m => r - t i) =
-        Finset.univ.prod (fun i : Fin m => t i * (1 - t i)) *
-          (imageProduct U V t).eval xi := by
-    calc
-      _ = (-1 : ℝ) ^ m *
-          ((xi ^ m * Finset.univ.prod (fun i : Fin m => r - t i)) *
-            Finset.univ.prod (fun i : Fin m => z - t i)) := by ring
-      _ = (-1 : ℝ) ^ m *
-          (((-1 : ℝ) ^ m *
-              Finset.univ.prod (fun i : Fin m => t i * (1 - t i))) *
-            (imageProduct U V t).eval xi) := by rw [hcoord]
-      _ = _ := by
-        calc
-          _ = ((-1 : ℝ) ^ m * (-1 : ℝ) ^ m) *
-              Finset.univ.prod (fun i : Fin m => t i * (1 - t i)) *
-                (imageProduct U V t).eval xi := by ring
-          _ = _ := by rw [hsign]; ring
-  field_simp [hp0, hnorm]
-  linear_combination kernelWeight m 0 (c + d) m * hcoord'
+  have hn : normalizedJacobiNorm c d m ≠ 0 := (normalizedJacobiNorm_pos hc hd m).ne'
+  have hsign : (-1 : ℝ) ^ m * (-1 : ℝ) ^ m = 1 := by rw [← mul_pow]; simp
+  field_simp [hp0, hn]
+  linear_combination (kernelWeight m 0 (c + d) m * (-1) ^ m) * hcoord +
+    kernelWeight m 0 (c + d) m * (∏ i : Fin m, t i * (1 - t i)) *
+      (imageProduct U V t).eval xi * hsign
 
 private theorem imageProduct_monic {m : ℕ} (U V : ℝ) (t : Fin m → ℝ) :
     (imageProduct U V t).Monic := by

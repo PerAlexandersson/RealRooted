@@ -408,54 +408,34 @@ theorem motzkinWeightedRow_inv_ascPochhammer_succ_strictInterl {α : ℝ} (hα :
   have hγpos : ∀ m, 0 < γ m := fun m => inv_pos.mpr (ascPochhammer_pos m α hα)
   have hδpos : ∀ m, 0 < δ m := fun m => inv_pos.mpr (ascPochhammer_pos m (α + 1) hα1)
   rcases lt_or_ge n 4 with hn | hn
-  · have hc1 : completeMatchingCount 1 1 = 0 := completeMatchingCount_eq_zero (by norm_num)
-    have hc2 : completeMatchingCount 2 1 = 1 := by norm_num [completeMatchingCount, Nat.factorial]
-    have hc3 : completeMatchingCount 3 1 = 3 := by norm_num [completeMatchingCount, Nat.factorial]
-    have hγ0 : γ 0 = 1 := by simp [hγ]
+  · have hγ0 : γ 0 = 1 := by simp [hγ]
     have hδ0 : δ 0 = 1 := by simp [hδ]
-    have hγ1 : γ 1 = α⁻¹ := by simp [hγ]
-    have hδ1 : δ 1 = (α + 1)⁻¹ := by simp [hδ]
-    have hconst : ∀ ε : ℕ → ℝ, ε 0 = 1 → motzkinWeightedRow ε 0 = 1 := by
-      intro ε hε
-      rw [motzkinWeightedRow, motzkinWeightedInput_of_le_three ε (by norm_num),
-        completeMatchingCount_eq_zero (by norm_num), hε]
-      simp
-    have hone := StrictInterl.refl (one_ne_zero : (1 : ℝ[X]) ≠ 0) (Splits.C 1)
-    have hinv : (α + 1)⁻¹ < α⁻¹ := (inv_lt_inv₀ hα1 hα).mpr (lt_add_one α)
-    -- Linear rows: `1 + c X` with root `-1/c`.
-    have hlin : ∀ {a b : ℝ}, 0 < a → a < b →
-        StrictInterl (C 1 + C a * X) (C 1 + C b * X) := by
-      intro a b ha hab
-      have hb : 0 < b := ha.trans hab
-      have hf : (C 1 + C a * X : ℝ[X]).natDegree = 1 := by
-        rw [add_comm]; exact natDegree_linear ha.ne'
-      have hg : (C 1 + C b * X : ℝ[X]).natDegree = 1 := by
-        rw [add_comm]; exact natDegree_linear hb.ne'
-      refine PosComboRealRooted.strictInterl_of_strictInterl_or_reverse_of_root_asymmetry
-        (PosComboRealRooted.strictInterl_or_reverse_of_same_degree_one (hf.trans hg.symm) hg)
-        (c := -1 / a) (r := -1 / b) ?_ ?_ ?_
-      · intro x hx
-        have hf0 : (C 1 + C a * X : ℝ[X]) ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
-        have hroot := (mem_roots hf0).mp hx
-        simp only [IsRoot, eval_add, eval_C, eval_mul, eval_X] at hroot
-        field_simp
-        linarith
-      · simp only [IsRoot, eval_add, eval_C, eval_mul, eval_X]
-        field_simp
-        ring
-      · rw [div_lt_div_iff₀ ha hb]
-        linarith
-    interval_cases n
-    · rwa [hconst δ hδ0, hconst γ hγ0]
-    · rw [motzkinWeightedRow_of_le_three δ (by norm_num) (by norm_num),
-        motzkinWeightedRow_of_le_three γ (by norm_num) (by norm_num), hc1]
-      simpa [hγ0, hδ0] using hone
-    · rw [motzkinWeightedRow_of_le_three δ (by norm_num) (by norm_num),
-        motzkinWeightedRow_of_le_three γ (by norm_num) (by norm_num), hc2, hγ0, hδ0, hγ1, hδ1]
-      exact hlin (by positivity) (by nlinarith)
-    · rw [motzkinWeightedRow_of_le_three δ (by norm_num) (by norm_num),
-        motzkinWeightedRow_of_le_three γ (by norm_num) (by norm_num), hc3, hγ0, hδ0, hγ1, hδ1]
-      exact hlin (by positivity) (by nlinarith)
+    have hlt : δ 1 < γ 1 := by
+      simpa [hγ, hδ] using (inv_lt_inv₀ hα1 hα).mpr (lt_add_one α)
+    -- Linear rows: `1 + a X ≪ 1 + b X` for `0 < a ≤ b`.
+    have hlin : ∀ {a b : ℝ}, 0 < a → a ≤ b →
+        StrictInterl (C 1 + C a * X) (C 1 + C b * X) := fun {a b} ha hab => by
+      have e : ∀ c : ℝ, 0 < c → C c * (X + C c⁻¹) = C 1 + C c * X := fun c hc => by
+        rw [mul_add, ← C_mul, mul_inv_cancel₀ hc.ne']; ring
+      have h := ((StrictInterl.X_add_C_iff (a := b⁻¹) (b := a⁻¹)).2
+        (inv_anti₀ ha hab)).C_mul_left ha.ne' |>.C_mul_right (ha.trans_le hab).ne'
+      rwa [e a ha, e b (ha.trans_le hab)] at h
+    rcases Nat.eq_zero_or_pos n with rfl | hn0
+    · have hconst : ∀ ε : ℕ → ℝ, ε 0 = 1 → motzkinWeightedRow ε 0 = 1 := by
+        intro ε hε
+        rw [motzkinWeightedRow, motzkinWeightedInput_of_le_three ε (by norm_num),
+          completeMatchingCount_eq_zero (by norm_num), hε]
+        simp
+      rw [hconst δ hδ0, hconst γ hγ0]
+      exact StrictInterl.refl (one_ne_zero : (1 : ℝ[X]) ≠ 0) (Splits.C 1)
+    · rw [motzkinWeightedRow_of_le_three δ hn0 (by lia),
+        motzkinWeightedRow_of_le_three γ hn0 (by lia), hγ0, hδ0]
+      rcases le_or_gt 2 n with h2 | h2
+      · have hc := completeMatchingCount_pos (n := n) (m := 1) (by lia)
+        have := hδpos 1
+        exact hlin (by positivity) (by gcongr)
+      · simpa [completeMatchingCount_eq_zero (n := n) (m := 1) (by lia)] using
+          StrictInterl.refl (one_ne_zero : (1 : ℝ[X]) ≠ 0) (Splits.C 1)
   · have hδPF := isPFMultiplierSequence_inv_ascPochhammer hα1
     have hγPF := isPFMultiplierSequence_inv_ascPochhammer hα
     have hg := motzkinWeightedInput_isPFPolynomial hδPF n

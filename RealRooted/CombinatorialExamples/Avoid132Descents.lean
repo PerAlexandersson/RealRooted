@@ -375,7 +375,7 @@ private lemma right_block_lt_length {m : ℕ} {s t : List ℕ}
   lia
 
 /-- Every avoider splits uniquely into an admissible pair of normalized blocks. -/
-private lemma exists_decompPiece {m k : ℕ} {L : List ℕ} (hL : L ∈ Xs (m + 1) k) :
+private theorem exists_decompPiece {m k : ℕ} {L : List ℕ} (hL : L ∈ Xs (m + 1) k) :
     ∃ a, ∃ _ : a ∈ decompPieces m k, combineBlocks m a = L := by
   simp only [Xs, Finset.mem_filter, mem_S] at hL
   obtain ⟨hp, hav, hdes⟩ := hL
@@ -387,14 +387,10 @@ private lemma exists_decompPiece {m k : ℕ} {L : List ℕ} (hL : L ∈ Xs (m + 
   rw [List.nodup_append, List.nodup_cons] at hnd'
   obtain ⟨hnds, ⟨hmt, hndt⟩, hdisj⟩ := hnd'
   have hms : m ∉ s := fun h => hdisj m h m (by simp) rfl
-  have hs : ∀ x ∈ s, x < m := fun x hx => by
-    have := hlt x (by simp [hx])
-    have : x ≠ m := fun e => hms (e ▸ hx)
-    lia
-  have ht : ∀ x ∈ t, x < m := fun x hx => by
-    have := hlt x (by simp [hx])
-    have : x ≠ m := fun e => hmt (e ▸ hx)
-    lia
+  have hs : ∀ x ∈ s, x < m := fun x hx =>
+    lt_of_le_of_ne (Nat.lt_succ_iff.1 (hlt x (by simp [hx]))) fun e => hms (e ▸ hx)
+  have ht : ∀ x ∈ t, x < m := fun x hx =>
+    lt_of_le_of_ne (Nat.lt_succ_iff.1 (hlt x (by simp [hx]))) fun e => hmt (e ▸ hx)
   rw [lavoid_append_top hs ht] at hav
   obtain ⟨havs, havt, hst⟩ := hav
   have hst' : ∀ x ∈ s, ∀ y ∈ t, y < x := fun x hx y hy =>
@@ -405,34 +401,20 @@ private lemma exists_decompPiece {m k : ℕ} {L : List ℕ} (hL : L ∈ Xs (m + 
     lia
   have htp : t.Perm (List.range t.length) :=
     perm_range_of_lt hndt (right_block_lt_length hmem hst' ht hndt)
-  have hsl : ∀ x ∈ s, t.length ≤ x := by
-    intro x hx
-    by_contra hlt'
-    push Not at hlt'
-    have : x ∈ t := htp.symm.subset (by simpa using hlt')
-    exact hdisj x hx x (by simp [this]) rfl
+  have hsl : ∀ x ∈ s, t.length ≤ x := fun x hx => by_contra fun h =>
+    hdisj x hx x (List.mem_cons_of_mem _ (htp.symm.subset (List.mem_range.2 (not_le.1 h)))) rfl
   have hss : (s.map (· - t.length)).map (· + t.length) = s := by
     rw [List.map_map]
-    conv_rhs => rw [← List.map_id s]
-    apply List.map_congr_left
-    intro x hx
-    simp only [Function.comp_apply, id]
-    have := hsl x hx
-    lia
+    exact (List.map_congr_left fun x hx => by simp [Nat.sub_add_cancel (hsl x hx)]).trans
+      (List.map_id s)
   have hnds' : (s.map (· - t.length)).Nodup := hnds.map_on (fun x hx y hy e => by
-    have := hsl x hx
-    have := hsl y hy
-    lia)
+    have := hsl x hx; have := hsl y hy; lia)
   have hs'p : (s.map (· - t.length)).Perm (List.range s.length) := by
-    have := perm_range_of_lt hnds' (by
-      intro x hx
-      simp only [List.mem_map] at hx
-      obtain ⟨y, hy, rfl⟩ := hx
-      have := hs y hy
-      have := hsl y hy
+    simpa using perm_range_of_lt hnds' fun x hx => by
+      obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
+      have := hs y hy; have := hsl y hy
       simp only [List.length_map]
-      lia)
-    simpa using this
+      lia
   refine ⟨⟨((s.length, t.length), (ldes (s.map (· - t.length)),
     ldes t + (if t.length = 0 then 0 else 1))), (s.map (· - t.length), t)⟩, ?_, ?_⟩
   · simp only [decompPieces, Finset.mem_sigma, Finset.mem_product,

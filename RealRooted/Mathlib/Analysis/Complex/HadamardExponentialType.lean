@@ -88,25 +88,15 @@ private theorem eq_exp_mul_of_lower_bound {f P : ℂ → ℂ} (hf : Differentiab
     obtain ⟨R, hxR, hRD, hw⟩ := hBD x hx
     refine ⟨R, hxR, hRD, fun w hwR => ?_⟩
     have hR0 : 0 ≤ R := hx.trans hxR
-    have hPw := hw w hwR
     have hfw := h w
     rw [hfG w, norm_mul, hwR] at hfw
-    have h1 : ‖G w‖ * Real.exp (-(B * (1 + R) ^ (3 / 2 : ℝ))) ≤ Real.exp (C * (1 + R)) :=
-      (mul_le_mul_of_nonneg_left hPw (norm_nonneg _)).trans hfw
-    have h2 : ‖G w‖ ≤ Real.exp (C * (1 + R) + B * (1 + R) ^ (3 / 2 : ℝ)) := by
-      rw [Real.exp_add]
-      have := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (B * (1 + R) ^ (3 / 2 : ℝ))).le
-      rwa [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one] at this
-    refine h2.trans (Real.exp_le_exp.2 ?_)
-    have hp1 : (1 + R) ≤ (1 + R) ^ (3 / 2 : ℝ) :=
-      Real.self_le_rpow_of_one_le (by linarith) (by norm_num)
-    have hpos : 0 ≤ (1 + R) ^ (3 / 2 : ℝ) := by positivity
-    have e1 : C * (1 + R) ≤ |C| * (1 + R) ^ (3 / 2 : ℝ) :=
-      (mul_le_mul_of_nonneg_right (le_abs_self C) (by linarith)).trans
-        (mul_le_mul_of_nonneg_left hp1 (abs_nonneg C))
-    have e2 : B * (1 + R) ^ (3 / 2 : ℝ) ≤ |B| * (1 + R) ^ (3 / 2 : ℝ) :=
-      mul_le_mul_of_nonneg_right (le_abs_self B) hpos
-    rw [hK]; linarith
+    refine le_trans (b := Real.exp (C * (1 + R) + B * (1 + R) ^ (3 / 2 : ℝ))) ?_ ?_
+    · rw [Real.exp_add, ← div_inv_eq_mul, ← Real.exp_neg, le_div_iff₀ (Real.exp_pos _)]
+      exact (mul_le_mul_of_nonneg_left (hw w hwR) (norm_nonneg _)).trans hfw
+    · rw [Real.exp_le_exp, hK, add_mul]
+      exact add_le_add (mul_le_mul (le_abs_self C)
+        (Real.self_le_rpow_of_one_le (by linarith) (by norm_num)) (by positivity) (abs_nonneg _))
+        (mul_le_mul_of_nonneg_right (le_abs_self B) (by positivity))
   set K' := K * (1 + |D|) ^ (3 / 2 : ℝ) with hK'
   have hglob : ∀ w : ℂ, ‖G w‖ ≤ Real.exp (K' * (1 + ‖w‖) ^ (3 / 2 : ℝ)) := by
     intro w
@@ -115,34 +105,23 @@ private theorem eq_exp_mul_of_lower_bound {f P : ℂ → ℂ} (hf : Differentiab
     have hGR : ‖G w‖ ≤ Real.exp (K * (1 + R) ^ (3 / 2 : ℝ)) := by
       rcases eq_or_lt_of_le hxR with hEq | hlt
       · exact hw w hEq
-      · have hRpos : 0 < R := lt_of_le_of_lt (norm_nonneg w) hlt
+      · have hRpos := (norm_nonneg w).trans_lt hlt
         apply Complex.norm_le_of_forall_mem_frontier_norm_le (U := Metric.ball (0 : ℂ) R)
           Metric.isBounded_ball hG.diffContOnCl
         · intro y hy
-          rw [frontier_ball (0 : ℂ) hRpos.ne'] at hy
-          exact hw y (by simpa using hy)
-        · rw [closure_ball (0 : ℂ) hRpos.ne']
-          simpa using hxR
+          exact hw y (by simpa [frontier_ball _ hRpos.ne'] using hy)
+        · exact subset_closure (by simpa using hlt)
     refine hGR.trans (Real.exp_le_exp.2 ?_)
-    have hK0 : 0 ≤ K := by positivity
-    have hD : R ≤ ‖w‖ + |D| := hRD.trans (by linarith [le_abs_self D])
-    have : (1 + R) ^ (3 / 2 : ℝ) ≤
-        (1 + |D|) ^ (3 / 2 : ℝ) * (1 + ‖w‖) ^ (3 / 2 : ℝ) := by
-      rw [← Real.mul_rpow (by positivity) (by positivity)]
-      apply Real.rpow_le_rpow (by positivity) _ (by norm_num)
-      nlinarith [abs_nonneg D, norm_nonneg w]
-    rw [hK', mul_assoc]
-    exact mul_le_mul_of_nonneg_left this hK0
+    rw [hK', mul_assoc, ← Real.mul_rpow (by positivity) (by positivity)]
+    apply mul_le_mul_of_nonneg_left _ (show 0 ≤ K by positivity)
+    apply Real.rpow_le_rpow (by positivity) _ (by norm_num)
+    nlinarith [le_abs_self D, abs_nonneg D, norm_nonneg w]
   obtain ⟨L, hL, hLG⟩ := hG.exists_log_of_ne_zero hGne
   have hre : ∀ z, (L z).re ≤ K' * (1 + ‖z‖) ^ (3 / 2 : ℝ) := by
     intro z
-    have hz := hglob z
-    rw [← hLG z, Complex.norm_exp] at hz
-    exact Real.exp_le_exp.mp hz
+    simpa only [← hLG z, Complex.norm_exp, Real.exp_le_exp] using hglob z
   obtain ⟨a, b, hab⟩ := exists_affine_of_re_le_rpow hL hre
-  have hG0 : G 0 = 1 := by
-    have := hfG 0
-    simpa [h0, hP0] using this.symm
+  have hG0 : G 0 = 1 := by simpa [h0, hP0] using (hfG 0).symm
   have hb : Complex.exp b = 1 := by rw [← hG0, ← hLG 0, hab 0]; simp
   refine ⟨a, fun w => ?_⟩
   rw [hfG w, ← hLG w, hab w, Complex.exp_add, hb, mul_one]
@@ -352,7 +331,7 @@ private theorem lower_bound_prod {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 0) {A : 
       ∀ w : ℂ, ‖w‖ = R → Real.exp (-(B * (1 + R) ^ (3 / 2 : ℝ))) ≤ ‖F w‖ := by
   classical
   have hA : 0 ≤ A := by simpa using hcount ∅ 1 le_rfl
-  set S := ∑' k, ‖z k‖ ^ (-(3 / 2 : ℝ)) with hSdef
+  set S := ∑' k, ‖z k‖ ^ (-(3 / 2 : ℝ))
   have hS0 : 0 ≤ S := tsum_nonneg (fun k => Real.rpow_nonneg (norm_nonneg _) _)
   refine ⟨2 * S + 3 * A * (Real.log (8 * (3 * A + 1)) + 4), 2, fun x hx => ?_⟩
   set T := (finite_of_count hcount (2 * x + 5)).toFinset with hTdef
@@ -368,52 +347,35 @@ private theorem lower_bound_prod {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 0) {A : 
     apply one_div_le_one_div_of_le (by positivity); linarith
   have hε14 : ε ≤ 1 / 4 := by apply one_div_le_one_div_of_le (by norm_num); linarith
   have hR0 : 0 < R := by linarith
-  have hgap : ∀ k, ε ≤ |R - ‖z k‖| := by
-    intro k
+  have hgap : ∀ k, ε ≤ |R - ‖z k‖| := fun k => by
     by_cases hk : ‖z k‖ ≤ 2 * x + 5
     · exact hεle.trans (hgapM _ (Finset.mem_image_of_mem _ ((hmemT k).2 hk)))
-    · push Not at hk
-      rw [abs_sub_comm, abs_of_pos (by linarith)]
+    · rw [abs_sub_comm, abs_of_pos (by linarith)]
       linarith
   have hT : ∀ k, ‖z k‖ ≤ 2 * R → k ∈ T := fun k hk => (hmemT k).2 (by linarith)
   refine ⟨R, by linarith, by linarith, fun w hw => ?_⟩
   have hpp := log_norm_partial_prod_ge hz hS hR0 hε0 (by linarith) hT hgap hw
-  have hne1 : ∀ k, w / z k ≠ 1 := by
-    intro k hk
-    rw [div_eq_one_iff_eq (hz k)] at hk
+  have hne1 : ∀ k, w / z k ≠ 1 := fun k hk => by
     have := hgap k
-    rw [← hk, hw, sub_self, abs_zero] at this
+    rw [← (div_eq_one_iff_eq (hz k)).1 hk, hw, sub_self, abs_zero] at this
     linarith
-  have hlim := ((hF w).tendsto_prod_nat).norm
-  have hbd : ∀ n, Real.exp (-(2 * R ^ (3 / 2 : ℝ) * S) + N * Real.log (ε / (2 * R))) ≤
-      ‖∏ i ∈ Finset.range n, weierstrassFactorOne (w / z i)‖ := by
-    intro n
-    have hne : ∏ i ∈ Finset.range n, weierstrassFactorOne (w / z i) ≠ 0 :=
-      Finset.prod_ne_zero_iff.2 (fun k _ => weierstrassFactorOne_ne_zero (hne1 k))
-    rw [← Real.exp_log (norm_pos_iff.2 hne)]
-    exact Real.exp_le_exp.2 (hpp _)
-  have hF' := ge_of_tendsto' hlim hbd
+  have hF' := ge_of_tendsto' ((hF w).tendsto_prod_nat).norm fun n =>
+    (Real.exp_le_exp.2 (hpp (Finset.range n))).trans_eq (Real.exp_log (norm_pos_iff.2
+      (Finset.prod_ne_zero_iff.2 fun k _ => weierstrassFactorOne_ne_zero (hne1 k))))
   refine le_trans (Real.exp_le_exp.2 ?_) hF'
   have hN : (N : ℝ) ≤ 3 * A * (1 + R) := by
     have := hcount T (2 * x + 5) (by linarith)
     rw [Finset.filter_true_of_mem (fun k hk => (hmemT k).1 hk)] at this
     nlinarith
   have hlog : Real.log (ε / (2 * R)) = -Real.log (8 * R * (N + 1)) := by
-    rw [← Real.log_inv]
+    rw [← Real.log_inv, hε]
     congr 1
-    rw [hε]
     field_simp
     ring
   have hD := numeric_bound hA (t := 1 + R) (by linarith) hR0 (by linarith) hN0 hN
-  have hRp : R ^ (3 / 2 : ℝ) ≤ (1 + R) ^ (3 / 2 : ℝ) :=
-    Real.rpow_le_rpow hR0.le (by linarith) (by norm_num)
   have h1 : R ^ (3 / 2 : ℝ) * S ≤ (1 + R) ^ (3 / 2 : ℝ) * S :=
-    mul_le_mul_of_nonneg_right hRp hS0
+    mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hR0.le (by linarith) (by norm_num)) hS0
   rw [hlog]
-  have e : (2 * S + 3 * A * (Real.log (8 * (3 * A + 1)) + 4)) * (1 + R) ^ (3 / 2 : ℝ) =
-      2 * ((1 + R) ^ (3 / 2 : ℝ) * S) +
-        3 * A * (Real.log (8 * (3 * A + 1)) + 4) * (1 + R) ^ (3 / 2 : ℝ) := by ring
-  rw [e]
   nlinarith
 
 private lemma analyticOrderAt_one_sub_div {ι : Type*} (z : ι → ℂ)

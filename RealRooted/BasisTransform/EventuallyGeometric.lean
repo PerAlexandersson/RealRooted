@@ -187,68 +187,31 @@ theorem eq_zero_of_add_scaled_linear_pow_splits
   let F := q * (C d * (X - C z)) ^ N + c
   let m := D + 1
   have hmN : m ≤ N := by dsimp [m]; lia
-  have hcder : (derivative^[m]) c = 0 := by
-    apply iterate_derivative_eq_zero
-    dsimp [m]
+  have hcder : (derivative^[m]) c = 0 := iterate_derivative_eq_zero (by unfold m; lia)
+  have hpow := pow_ne_zero N (mul_ne_zero (C_ne_zero.mpr hd) (X_sub_C_ne_zero z))
+  have hFder : (derivative^[m]) F = (derivative^[m]) (q * (C d * (X - C z)) ^ N) := by
+    unfold F
+    rw [iterate_map_add, hcder, add_zero]
+  have hFder0 : (derivative^[m]) F ≠ 0 := by
+    rw [hFder]
+    apply iterate_derivative_ne_zero_of_le_natDegree (mul_ne_zero hq hpow)
+    rw [natDegree_mul hq hpow, natDegree_pow, natDegree_C_mul hd, natDegree_X_sub_C]
     lia
-  have hlin : X - C z ≠ 0 := by
-    intro hzero
-    have := congrArg (fun p : ℝ[X] ↦ p.coeff 1) hzero
-    simp at this
-  have hmain0 : q * (C d * (X - C z)) ^ N ≠ 0 :=
-    mul_ne_zero hq (pow_ne_zero N (mul_ne_zero (C_ne_zero.mpr hd) hlin))
-  have hmaindeg : (q * (C d * (X - C z)) ^ N).natDegree = q.natDegree + N := by
-    rw [natDegree_mul hq
-      (pow_ne_zero N (mul_ne_zero (C_ne_zero.mpr hd) hlin))]
-    rw [natDegree_pow, natDegree_mul (C_ne_zero.mpr hd) hlin]
-    simp
-  have hmain_der0 :
-      (derivative^[m]) (q * (C d * (X - C z)) ^ N) ≠ 0 := by
-    apply iterate_derivative_ne_zero_of_le_natDegree hmain0
-    rw [hmaindeg]
-    exact hmN.trans (Nat.le_add_left N q.natDegree)
-  have hFder :
-      (derivative^[m]) F = (derivative^[m]) (q * (C d * (X - C z)) ^ N) := by
-    dsimp [F]
-    have hadd : ∀ n : ℕ, ∀ p r : ℝ[X],
-        (derivative^[n]) (p + r) = (derivative^[n]) p + (derivative^[n]) r := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih =>
-          intro p r
-          rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-            Function.iterate_succ_apply', ih, map_add]
-    rw [hadd, hcder, add_zero]
-  have hFder0 : (derivative^[m]) F ≠ 0 := hFder.symm ▸ hmain_der0
-  have hfactor :
-      (X - C z) ^ N ∣ q * (C d * (X - C z)) ^ N := by
-    refine ⟨q * C d ^ N, ?_⟩
+  have hfactor : (X - C z) ^ N ∣ q * (C d * (X - C z)) ^ N := by
     rw [mul_pow]
-    ring
-  have hfactor_der : (X - C z) ^ (N - m) ∣ (derivative^[m]) F := by
+    exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _
+  have hmult : N - m ≤ ((derivative^[m]) F).rootMultiplicity z := by
+    apply (le_rootMultiplicity_iff hFder0).mpr
     rw [hFder]
     exact pow_sub_dvd_iterate_derivative_of_pow_dvd m hfactor
-  have hmult_der : N - m ≤ ((derivative^[m]) F).rootMultiplicity z :=
-    (le_rootMultiplicity_iff hFder0).mpr hfactor_der
-  have htwo : 2 ≤ ((derivative^[m]) F).rootMultiplicity z := by
-    have : 2 ≤ N - m := by dsimp [m]; lia
-    exact this.trans hmult_der
-  have hmult :=
-    rootMultiplicity_eq_add_of_iterate_derivative_ge_two hsplit m htwo
+  have htwo : 2 ≤ ((derivative^[m]) F).rootMultiplicity z :=
+    (show 2 ≤ N - m by unfold m; lia).trans hmult
   have hNF : N ≤ F.rootMultiplicity z := by
-    rw [hmult]
+    rw [rootMultiplicity_eq_add_of_iterate_derivative_ge_two hsplit m htwo]
     lia
-  have hF0 : F ≠ 0 := by
-    intro hzero
-    rw [hzero] at hFder0
-    simp at hFder0
-  have hfactorF : (X - C z) ^ N ∣ F :=
-    (le_rootMultiplicity_iff hF0).mp hNF
-  have hfactorc : (X - C z) ^ N ∣ c := by
-    dsimp [F] at hfactorF
-    convert dvd_add (dvd_neg.mpr hfactor) hfactorF using 1
-    ring
+  have hF0 : F ≠ 0 := fun hzero => hFder0 (by simp [hzero])
+  have hfactorc : (X - C z) ^ N ∣ c :=
+    (dvd_add_right hfactor).mp ((le_rootMultiplicity_iff hF0).mp hNF)
   by_contra hc0
   have hdegfactor : ((X - C z) ^ N).natDegree ≤ c.natDegree :=
     natDegree_le_of_dvd hfactorc hc0
@@ -331,68 +294,29 @@ theorem exists_not_splits_binomialShiftImage_of_eventually_geometric
     let N₀ := max k (D + 3)
     ∃ N, N₀ ≤ N ∧ N ≤ N₀ + k - 1 ∧
       ¬(binomialShiftImage P r N).Splits := by
-  let y : ℝ[X] := C a + C d * X
-  let D := geometricDiscrepancyDegree P y k
-  let N₀ := max k (D + 3)
-  change ∃ N, N₀ ≤ N ∧ N ≤ N₀ + k - 1 ∧
-    ¬(binomialShiftImage P r N).Splits
-  by_contra hw
-  have hall : ∀ N, N₀ ≤ N → N ≤ N₀ + k - 1 →
-      (binomialShiftImage P r N).Splits := by
-    intro N hlow hhigh
-    by_contra hsplit
-    exact hw ⟨N, hlow, hhigh, hsplit⟩
-  have hN₀k : k ≤ N₀ := le_max_left _ _
-  have hwindow : ∀ t < k,
-      ∑ j ∈ Finset.range k,
-        C (((N₀ + t).choose j : ℝ) * r ^ (N₀ + t - j)) *
-          geometricDiscrepancy P y k j = 0 := by
-    intro t ht
-    let N := N₀ + t
-    let c : ℝ[X] := ∑ j ∈ Finset.range k,
-      C ((N.choose j : ℝ) * r ^ (N - j)) *
-        geometricDiscrepancy P y k j
-    have hNlow : N₀ ≤ N := by dsimp [N]; lia
-    have hNhigh : N ≤ N₀ + k - 1 := by dsimp [N]; lia
-    have hNge : k ≤ N := hN₀k.trans hNlow
-    have himage := hall N hNlow hNhigh
-    have hyrepr : y = C d * (X - C (-a / d)) := by
-      dsimp [y]
-      ext n
-      simp [div_eq_mul_inv]
-      field_simp
-      ring
-    have hysplit : y.Splits := by
-      rw [hyrepr]
-      exact (Polynomial.Splits.C d).mul (Polynomial.Splits.X_sub_C _)
-    have hleft : (y ^ k * binomialShiftImage P r N).Splits :=
-      (hysplit.pow k).mul himage
-    have hidentity := pow_mul_binomialShiftImage_eq_add_discrepancies
-      (P := P) (y := y) (r := r) hNge (by
-        intro n hn
-        simpa [y] using htail n hn)
-    have hsum : (P k * (y + C r) ^ N + c).Splits := by rwa [← hidentity]
-    have haffine : y + C r = C d * (X - C (-(a + r) / d)) := by
-      dsimp [y]
-      ext n
-      simp [div_eq_mul_inv]
-      field_simp
-      ring
-    rw [haffine] at hsum
-    have hcdeg : c.natDegree ≤ D := by
-      apply natDegree_sum_le_of_forall_le
-      intro j hj
-      refine (natDegree_C_mul_le _ _).trans ?_
-      simpa [D, geometricDiscrepancyDegree] using
-        (Finset.le_sup
-          (f := fun i ↦ (geometricDiscrepancy P y k i).natDegree) hj)
-    have hc0 : c = 0 := eq_zero_of_add_scaled_linear_pow_splits
-      hPk hd hcdeg (by dsimp [N, N₀]; lia) hsum
-    simpa [c, N] using hc0
-  have hallzero := eq_zero_of_sum_choose_mul_pow_eq_zero_on_window
-    (fun j ↦ geometricDiscrepancy P y k j) hr hN₀k hwindow
+  intro D N₀
+  by_contra! hall
   obtain ⟨j, hj, hj0⟩ := hexists
-  exact hj0 (by simpa [y] using hallzero j hj)
+  let y := C a + C d * X
+  have hk : k ≤ N₀ := le_max_left _ _
+  apply hj0
+  refine eq_zero_of_sum_choose_mul_pow_eq_zero_on_window
+    (fun i ↦ geometricDiscrepancy P y k i) hr hk ?_ j hj
+  intro t ht
+  have affine (b : ℝ) : C b + C d * X = C d * (X - C (-b / d)) := by
+    rw [mul_sub, ← map_mul, mul_div_cancel₀ _ hd, map_neg, sub_neg_eq_add, add_comm]
+  have hy : y.Splits := by
+    rw [show y = _ from affine a]
+    exact (Polynomial.Splits.C d).mul (Polynomial.Splits.X_sub_C _)
+  have hsum := (hy.pow k).mul (hall (N₀ + t) (by lia) (by lia))
+  have hshift : y + C r = C d * (X - C (-(a + r) / d)) := by
+    rw [← affine, map_add, add_right_comm]
+  rw [pow_mul_binomialShiftImage_eq_add_discrepancies (hk.trans (Nat.le_add_right _ _))
+    htail, hshift] at hsum
+  refine eq_zero_of_add_scaled_linear_pow_splits (D := D) hPk hd ?_
+    ((le_max_right k (D + 3)).trans (Nat.le_add_right N₀ t)) hsum
+  refine natDegree_sum_le_of_forall_le _ _ fun i hi ↦ (natDegree_C_mul_le _ _).trans ?_
+  exact Finset.le_sup (f := fun i ↦ (geometricDiscrepancy P y k i).natDegree) ‹_›
 
 /-- The shifted-power image is the value of the linear map determined by the
 row family on the corresponding shifted monomial. -/

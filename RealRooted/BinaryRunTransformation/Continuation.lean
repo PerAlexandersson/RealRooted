@@ -249,52 +249,33 @@ private theorem eventually_shiftedBinaryRunDeformation_critical_branches_nondecr
         HasDerivAt
           (fun s => (shiftedBinaryRunDeformation n p s).eval (ξ i s) ^ 2) v u ∧
           0 ≤ v := by
-  have hξlocal_t := hξlocal.self_of_nhds
-  have hξroot_t (i) :
-      (shiftedBinaryRunDeformation n p t).derivative.IsRoot (ξ i t) :=
-    (hξlocal_t.2.2.2 (ξ i t)).2 ⟨i, rfl⟩
-  have hξneg : ∀ᶠ u in 𝓝 t, ∀ i, ξ i u < 0 := by
-    rw [Filter.eventually_all]
-    intro i
-    apply (hξlocal_t.2.2.1 i).continuousAt.eventually_lt continuousAt_const
-    exact hcriticalNeg (ξ i t) (hξroot_t i)
-  have hξvalue0 (i) :
-      (shiftedBinaryRunDeformation n p t).eval (ξ i t) ≠ 0 := by
-    intro hzero
-    have h := hmargin (ξ i t) (hξroot_t i)
-    rw [hzero] at h
-    norm_num at h
-    linarith
+  have hξt := hξlocal.self_of_nhds
+  have hroot (i) : (shiftedBinaryRunDeformation n p t).derivative.IsRoot (ξ i t) :=
+    (hξt.2.2.2 (ξ i t)).2 ⟨i, rfl⟩
+  have hξneg : ∀ᶠ u in 𝓝 t, ∀ i, ξ i u < 0 :=
+    Filter.eventually_all.2 fun i => (hξt.2.2.1 i).continuousAt.eventually_lt
+      continuousAt_const (hcriticalNeg _ (hroot i))
   have hξvalue : ∀ᶠ u in 𝓝 t, ∀ i,
       (shiftedBinaryRunDeformation n p u).eval (ξ i u) ≠ 0 := by
-    rw [Filter.eventually_all]
-    intro i
+    refine Filter.eventually_all.2 fun i => ?_
+    have h0 : (shiftedBinaryRunDeformation n p t).eval (ξ i t) ≠ 0 := fun hz =>
+      not_le.2 hδ (by simpa [hz] using hmargin _ (hroot i))
     have hcont : ContinuousAt
         (fun u => (shiftedBinaryRunDeformation n p u).eval (ξ i u)) t :=
-      (contDiff_shiftedBinaryRunDeformation_eval_prod
-        hdegree).continuous.continuousAt.comp
-          (continuousAt_id.prodMk (hξlocal_t.2.2.1 i).continuousAt)
-    exact hcont.eventually_ne (hξvalue0 i)
-  have hpos : ∀ᶠ u in 𝓝 t, 0 < u :=
-    continuousAt_const.eventually_lt continuousAt_id ht
+      ContinuousAt.comp (g := fun z : ℝ × ℝ => (shiftedBinaryRunDeformation n p z.1).eval z.2)
+        (f := fun u => (u, ξ i u)) (x := t)
+        (contDiff_shiftedBinaryRunDeformation_eval_prod hdegree).continuous.continuousAt
+        (continuousAt_id.prodMk (hξt.2.2.1 i).continuousAt)
+    exact hcont.eventually_ne h0
+  have hpos : ∀ᶠ u in 𝓝 t, 0 < u := continuousAt_const.eventually_lt continuousAt_id ht
   filter_upwards [hξlocal, hQdegreeEvent, hQlocal, hξneg, hξvalue, hpos]
     with u hRu hQdegreeu hQu hξnegu hξvalueu hupos
-  constructor
-  · exact fun x hx => (hRu.2.2.2 x).1 hx
-  · intro i
-    have hcritical :
-        (shiftedBinaryRunDeformation n p u).derivative.eval (ξ i u) = 0 :=
-      (hRu.2.2.2 (ξ i u)).2 ⟨i, rfl⟩
-    have hξderiv : HasDerivAt (ξ i) (deriv (ξ i) u) u :=
-      (hRu.2.2.1 i).differentiableAt (by norm_num) |>.hasDerivAt
-    let v := 2 * (shiftedBinaryRunDeformation n p u).eval (ξ i u) *
-      ((shiftedBinaryRunPointing n p u).eval (ξ i u) / u)
-    refine ⟨v, ?_, ?_⟩
-    · exact hasDerivAt_sq_shiftedBinaryRunDeformation_criticalValue
-        hdegree hupos.ne' hξderiv rfl hcritical
-    · exact shiftedBinaryRunDeformation_sqCriticalValue_deriv_nonneg
-        hn hp hp0 hdegree hupos (hξnegu i) hcritical hQu.1
-        (by rw [hQdegreeu]; exact hDpos) (hξvalueu i)
+  refine ⟨fun x => (hRu.2.2.2 x).1, fun i => ?_⟩
+  have hcritical := (hRu.2.2.2 (ξ i u)).2 ⟨i, rfl⟩
+  exact ⟨_, hasDerivAt_sq_shiftedBinaryRunDeformation_criticalValue hdegree hupos.ne'
+    ((hRu.2.2.1 i).differentiableAt (by norm_num) |>.hasDerivAt) rfl hcritical,
+    shiftedBinaryRunDeformation_sqCriticalValue_deriv_nonneg hn hp hp0 hdegree hupos
+      (hξnegu i) hcritical hQu.1 (by rw [hQdegreeu]; exact hDpos) (hξvalueu i)⟩
 
 /-- Nearby deformations remain split and simple while retaining the critical-value margin. -/
 private theorem eventually_shiftedBinaryRunDeformation_root_margin_package
@@ -463,10 +444,8 @@ theorem exists_pos_shiftedBinaryRunDeformation_anchor
   let D := (n + 1) / 2
   let P : ℝ → ℝ[X] := fun t ↦ rescaledBinaryRunDeformation n p t
   have hPdegree0 : (P 0).natDegree = D :=
-    natDegree_rescaledBinaryRunDeformation_eq (by lia)
-      hp.hasNonnegCoeffs hpTop le_rfl
-  have hPanchor : P 0 = binaryRunAnchor n p :=
-    rescaledBinaryRunDeformation_zero n p
+    natDegree_rescaledBinaryRunDeformation_eq (by lia) hp.hasNonnegCoeffs hpTop le_rfl
+  have hPanchor : P 0 = binaryRunAnchor n p := rescaledBinaryRunDeformation_zero n p
   have hPsimple : HasSimpleRoots (P 0) := by
     rw [hPanchor]
     exact binaryRunAnchor_hasSimpleRoots (by lia) hp hpdeg hp0
@@ -474,55 +453,41 @@ theorem exists_pos_shiftedBinaryRunDeformation_anchor
     rw [hPanchor]
     exact ((isPFPolynomial_binaryRunAnchor hp hpdeg).ne_zero_and_splits
       (by rw [← hPanchor]; exact hPsimple.ne_zero)).2
-  have hPdegree : ∀ᶠ t in nhds (0 : ℝ), (P t).natDegree = D := by
-    apply Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff
-      P hPdegree0 hPsimple.ne_zero
-    · exact fun t => natDegree_rescaledBinaryRunDeformation_le n p t
-    · exact fun k => (contDiff_coeff_rescaledBinaryRunDeformation n p k).continuous
+  have hPdegree : ∀ᶠ t in nhds (0 : ℝ), (P t).natDegree = D :=
+    Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff P hPdegree0 hPsimple.ne_zero
+      (natDegree_rescaledBinaryRunDeformation_le n p)
+      fun k => (contDiff_coeff_rescaledBinaryRunDeformation n p k).continuous
   obtain ⟨ξ, _hξbase, hlocal⟩ :=
     exists_eventually_polynomial_root_branches P (by dsimp [D]; lia)
       hPdegree hPsplit hPsimple fun x _ ↦ by
         simpa only [P] using
-          (contDiff_rescaledBinaryRunDeformation_eval_prod n p).contDiffAt.of_le
-            (by norm_num)
-  have hgood : ∀ᶠ t in nhds (0 : ℝ),
-      (P t).Splits ∧ HasSimpleRoots (P t) :=
-    hlocal.mono fun t ht ↦ ⟨ht.1, ht.2.1⟩
-  rcases Metric.mem_nhds_iff.mp hgood with ⟨ρ, hρ, hball⟩
+          (contDiff_rescaledBinaryRunDeformation_eval_prod n p).contDiffAt.of_le (by norm_num)
+  rcases Metric.mem_nhds_iff.mp (hlocal.mono fun t ht ↦
+    (⟨ht.1, ht.2.1⟩ : (P t).Splits ∧ HasSimpleRoots (P t))) with ⟨ρ, hρ, hball⟩
   let a : ℝ := min (ρ / 2) (1 / 2)
   have ha : 0 < a := by dsimp [a]; positivity
-  have haρ : a < ρ :=
-    (min_le_left (ρ / 2) (1 / 2 : ℝ)).trans_lt (half_lt_self hρ)
-  have ha1 : a ≤ 1 := by dsimp [a]; linarith [min_le_right (ρ / 2) (1 / 2 : ℝ)]
+  have haρ : a < ρ := (min_le_left (ρ / 2) (1 / 2 : ℝ)).trans_lt (half_lt_self hρ)
+  have ha1 : a ≤ 1 := (min_le_right (ρ / 2) (1 / 2 : ℝ)).trans (by norm_num)
   have hPa : (P a).Splits ∧ HasSimpleRoots (P a) :=
     hball (by simpa [Real.dist_eq, abs_of_pos ha] using haρ)
   have hPaPF : IsPFPolynomial (P a) :=
     IsPFPolynomial.of_realRooted_nonneg
       (hp.hasNonnegCoeffs.rescaledBinaryRunDeformation ha.le) hPa.1
-  have hordPF :
-      IsPFPolynomial (binaryRunTransform n (scalePolynomial a p)) := by
-    rw [← rescaledBinaryRunDeformation_comp_scale hpdeg a]
-    simpa using hPaPF.comp_C_mul_X_add_C
-      (a := a) (d := 0) ha (by norm_num)
-  have hordSimple :
-      HasSimpleRoots (binaryRunTransform n (scalePolynomial a p)) := by
-    rw [← rescaledBinaryRunDeformation_comp_scale hpdeg a]
-    simpa using hPa.2.comp_C_mul_X_add_C
-      (a := a) (b := 0) ha.ne'
-  have hshiftPF :
-      IsPFPolynomial (shiftedBinaryRunDeformation n p a) := by
-    simpa [shiftedBinaryRunDeformation] using
-      hordPF.comp_C_mul_X_add_C (a := 1) (d := 1) (by norm_num) (by norm_num)
-  have hshiftSimple :
-      HasSimpleRoots (shiftedBinaryRunDeformation n p a) := by
-    simpa [shiftedBinaryRunDeformation] using
-      hordSimple.comp_C_mul_X_add_C (a := 1) (b := 1) (by norm_num)
+  have hs : shiftedBinaryRunDeformation n p a = ((P a).comp (C a * X)).comp (X + 1) := by
+    rw [rescaledBinaryRunDeformation_comp_scale hpdeg a]; rfl
+  have hshiftPF : IsPFPolynomial (shiftedBinaryRunDeformation n p a) := by
+    rw [hs]
+    simpa using (hPaPF.comp_C_mul_X_add_C (a := a) (d := 0) ha (by norm_num)).comp_C_mul_X_add_C
+      (a := 1) (d := 1) (by norm_num) (by norm_num)
+  have hshiftSimple : HasSimpleRoots (shiftedBinaryRunDeformation n p a) := by
+    rw [hs]
+    simpa using (hPa.2.comp_C_mul_X_add_C (a := a) (b := 0) ha.ne').comp_C_mul_X_add_C
+      (a := 1) (b := 1) (by norm_num)
+  have hdeg := natDegree_shiftedBinaryRunDeformation_eq (by lia)
+    hp.hasNonnegCoeffs hpdeg hpTop ha
   obtain ⟨δ, hδ, hmargin⟩ := hshiftSimple.exists_pos_criticalValueMargin
-    (by rw [natDegree_shiftedBinaryRunDeformation_eq (by lia)
-      hp.hasNonnegCoeffs hpdeg hpTop ha]; dsimp [D]; lia)
-  refine ⟨a, δ, ha, ha1, hδ,
-    natDegree_shiftedBinaryRunDeformation_eq (by lia)
-      hp.hasNonnegCoeffs hpdeg hpTop ha, hshiftPF, hmargin⟩
+    (by rw [hdeg]; dsimp [D]; lia)
+  exact ⟨a, δ, ha, ha1, hδ, hdeg, hshiftPF, hmargin⟩
 
 /-- The binary-run transform preserves PF polynomials satisfying the two
 strict coefficient conditions needed by the constant-degree continuation. -/

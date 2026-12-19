@@ -71,71 +71,43 @@ theorem finiteAlgebraicSymbol_gammaOperator_factorization
           MvPolynomial.X 1 * BorceaBranden.polynomialInFirstMv (gammaSymbolQ n)) := by
   let x : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0
   let y : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 1
-  let S : MvPolynomial (Fin 2) ℝ := (x + y) ^ m
+  let S := (x + y) ^ m
   have hS : S = ∑ k ∈ Finset.range (m + 1),
       MvPolynomial.C (m.choose k : ℝ) * x ^ k * y ^ (m - k) := by
-    dsimp [S]
+    unfold S
     rw [add_pow]
-    apply Finset.sum_congr rfl
-    intro k hk
-    simp
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [map_natCast]
     ring
   have hder : MvPolynomial.pderiv 0 S =
       MvPolynomial.C (m : ℝ) * (x + y) ^ (m - 1) := by
-    dsimp [S]
     rw [MvPolynomial.pderiv_pow]
     simp [x, y]
-  have hxder : x * MvPolynomial.pderiv 0 S =
-      ∑ k ∈ Finset.range (m + 1),
-        MvPolynomial.C (m.choose k : ℝ) *
-          (MvPolynomial.C (k : ℝ) * x ^ k) * y ^ (m - k) := by
-    rw [hS]
-    simp only [map_sum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_mul,
-      MvPolynomial.pderiv_C, MvPolynomial.pderiv_pow,
-      MvPolynomial.pderiv_pow]
-    simp only [Fin.isValue, zero_mul, map_natCast, MvPolynomial.pderiv_X,
-      Pi.single_eq_same, mul_one, zero_add, ne_eq, one_ne_zero,
-      not_false_eq_true, Pi.single_eq_of_ne, mul_zero, add_zero, x, y]
-    cases k with
-    | zero => simp
-    | succ k =>
-        rw [show k + 1 - 1 = k by lia, pow_succ]
-        push_cast
-        ring
   rw [BorceaBranden.finiteAlgebraicSymbol]
   simp only [polynomialInFirstMv_gammaOperator_X_pow]
-  rw [show (∑ k ∈ Finset.range (m + 1),
-      MvPolynomial.C (m.choose k : ℝ) *
-        (MvPolynomial.C ((k : ℝ) + 1) * x ^ k +
-          MvPolynomial.C ((2 : ℝ) * (n : ℝ) - (4 : ℝ) * (k : ℝ)) *
-            x ^ (k + 1)) * y ^ (m - k)) =
-      (1 + MvPolynomial.C ((2 : ℝ) * (n : ℝ)) * x) * S +
-        (x - MvPolynomial.C (4 : ℝ) * x * x) * MvPolynomial.pderiv 0 S by
-    rw [show (x - MvPolynomial.C (4 : ℝ) * x * x) *
-        MvPolynomial.pderiv 0 S =
-        (1 - MvPolynomial.C (4 : ℝ) * x) *
-          (x * MvPolynomial.pderiv 0 S) by ring]
-    rw [hxder, hS, Finset.mul_sum, Finset.mul_sum,
-      ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    simp only [map_add, map_sub, map_mul, map_one]
-    ring]
-  rw [hder]
-  dsimp [S, x, y]
-  have hpow :
-      (MvPolynomial.X 0 + MvPolynomial.X 1 : MvPolynomial (Fin 2) ℝ) ^ m =
-        (MvPolynomial.X 0 + MvPolynomial.X 1) ^ (m - 1) *
-          (MvPolynomial.X 0 + MvPolynomial.X 1) := by
-    conv_lhs => rw [show m = (m - 1) + 1 by lia, pow_succ]
-  rw [hpow]
-  simp only [gammaSymbolP, gammaSymbolQ, BorceaBranden.polynomialInFirstMv,
-    Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_C,
-    Polynomial.eval₂_X, Polynomial.eval₂_one]
-  simp only [map_add, map_sub, map_mul, map_one]
-  ring
+  calc
+    _ = (1 + MvPolynomial.C ((2 : ℝ) * n) * x) * S +
+        (x - MvPolynomial.C (4 : ℝ) * x * x) * MvPolynomial.pderiv 0 S := by
+      rw [hS, map_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      dsimp only [x, y]
+      rw [MvPolynomial.pderiv_mul, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_C,
+        MvPolynomial.pderiv_pow, MvPolynomial.pderiv_pow]
+      cases k with
+      | zero => simp
+      | succ k =>
+        simp only [map_natCast, MvPolynomial.pderiv_X, Pi.single_eq_same,
+          Pi.single_eq_of_ne one_ne_zero, Nat.add_sub_cancel, pow_succ, map_add,
+          map_one, map_mul, map_sub, Nat.cast_add, Nat.cast_one]
+        ring
+    _ = _ := by
+      have hpow : S = (x + y) ^ (m - 1) * (x + y) := by
+        rw [← pow_succ, Nat.sub_add_cancel hm]
+      rw [hder, hpow]
+      simp only [x, y, gammaSymbolP, gammaSymbolQ, BorceaBranden.polynomialInFirstMv,
+        Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_C,
+        Polynomial.eval₂_X, Polynomial.eval₂_one, Polynomial.eval₂_sub, map_add, map_sub,
+        map_mul, map_one]
+      ring
 
 end RealRooted
