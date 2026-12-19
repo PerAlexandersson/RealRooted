@@ -496,62 +496,47 @@ private theorem posCoeffs_O2_and_qtilde2 : ∀ n ≥ 1,
     · lia
     · refine ⟨⟨by simp [polynomial_one], fun i hi => by
         simp [show i = 0 by lia, polynomial_one]⟩, fun k hk1 hk2 => ?_⟩
-      have hk : k = 1 := by lia
-      subst hk
+      obtain rfl : k = 1 := by lia
       exact ⟨by simp [refined_one_one], fun i hi => by simp [show i = 0 by lia, refined_one_one]⟩
     · have hprev := ih (m + 1) (by lia) (by lia)
       have hq : ∀ k, 1 ≤ k → k ≤ m + 2 → PosCoeffs (refined (m + 2) k) ((m + 1) / 2) := by
         intro k hk1 hkm
         rw [refined_succ (m + 1) k (by lia) hk1 hkm]
         by_cases hk : 1 < k
-        · have hsum := PosCoeffs.sum_Ico hk (fun j hj =>
-            hprev.2 j (Finset.mem_Ico.mp hj).1 (by have := (Finset.mem_Ico.mp hj).2; lia))
-          have hadd := hprev.1.add hsum
-          have hmax : max ((m + 1) / 2) (m / 2) = (m + 1) / 2 := by lia
-          simpa [hmax] using hadd
-        · have hk1' : k = 1 := by lia
-          subst hk1'; simpa using hprev.1
-      have hO : PosCoeffs (polynomial (m + 2)) ((m + 2) / 2) := by
-        rw [polynomial_succ (m + 1) (by lia)]
-        set S : Polynomial ℝ := ∑ j ∈ Ico 1 (m + 2), C ((m + 2 - j : ℕ) : ℝ) * refined (m + 1) j
-        have hS : PosCoeffs S (m / 2) := by
-          apply PosCoeffs.sum_Ico (by lia)
-          intro j hj
-          have hj1 : 1 ≤ j := (Finset.mem_Ico.mp hj).1
-          have hjm : j ≤ m + 1 := by have := (Finset.mem_Ico.mp hj).2; lia
-          exact (hprev.2 j hj1 hjm).C_mul (by exact_mod_cast (by lia : 0 < m + 2 - j))
-        have h1 : PosCoeffs (C ((m + 2 : ℕ) : ℝ) * polynomial (m + 1)) ((m + 1) / 2) :=
-          hprev.1.C_mul (by positivity)
-        have hsum_eq : ∑ j ∈ Ico 1 (m + 2), C ((m + 2 - j : ℕ) : ℝ) * markedRefined (m + 1) j
-            = X * S := by
-          dsimp only [S]; rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl; intro j _; unfold markedRefined; ring
-        rw [hsum_eq]
-        have hdeg_eq : (m + 2) / 2 = m / 2 + 1 := by lia
-        have hpos : ∀ i ≤ (m + 2) / 2, 0 < (C ((m + 2 : ℕ) : ℝ) * polynomial (m + 1) + X *
-            S).coeff i := by
-          intro i hi
-          cases i with
-          | zero =>
-            have hX0 : (X * S).coeff 0 = 0 := by simp
-            rw [coeff_add, hX0, add_zero]
-            exact h1.pos 0 (Nat.zero_le _)
-          | succ r =>
-            rw [coeff_add, coeff_X_mul]
-            have hS_pos : 0 < S.coeff r := hS.pos r (by lia)
-            by_cases hr : r + 1 ≤ (m + 1) / 2
-            · linarith [h1.pos (r + 1) hr]
-            · have : (C ((m + 2 : ℕ) : ℝ) * polynomial (m + 1)).coeff (r + 1) = 0 :=
-                coeff_eq_zero_of_natDegree_lt (by rw [h1.deg]; lia)
-              linarith
-        have hle : (C ((m + 2 : ℕ) : ℝ) * polynomial (m + 1) + X * S).natDegree ≤ (m + 2) / 2 := by
-          refine le_trans (natDegree_add_le _ _) (max_le (by rw [h1.deg]; lia) ?_)
-          have hSne : S ≠ 0 := by intro h; have := hS.lc_pos; rw [h] at this; simp at this
-          rw [natDegree_X_mul hSne, hS.deg]; lia
-        have hge : (m + 2) / 2 ≤ (C ((m + 2 : ℕ) : ℝ) * polynomial (m + 1) + X * S).natDegree :=
-          le_natDegree_of_ne_zero (ne_of_gt (hpos _ le_rfl))
-        exact ⟨le_antisymm hle hge, hpos⟩
-      exact ⟨hO, hq⟩
+        · have hsum := PosCoeffs.sum_Ico hk fun j hj =>
+            hprev.2 j (by simp at hj; lia) (by simp at hj; lia)
+          simpa [show max ((m + 1) / 2) (m / 2) = (m + 1) / 2 by lia] using hprev.1.add hsum
+        · obtain rfl : k = 1 := by lia
+          simpa using hprev.1
+      refine ⟨?_, hq⟩
+      rw [polynomial_succ (m + 1) (by lia)]
+      set S : Polynomial ℝ := ∑ j ∈ Ico 1 (m + 2), C ((m + 2 - j : ℕ) : ℝ) * refined (m + 1) j
+      have hS : PosCoeffs S (m / 2) := PosCoeffs.sum_Ico (by lia) fun j hj => by
+        obtain ⟨hj1, hj2⟩ := Finset.mem_Ico.mp hj
+        exact (hprev.2 j hj1 (by lia)).C_mul (by exact_mod_cast (by lia : 0 < m + 2 - j))
+      have hXS (i : ℕ) : 0 ≤ (X * S).coeff i := by
+        rcases i with _ | r
+        · simp
+        · rw [coeff_X_mul]; exact hS.hasNonnegCoeffs r
+      have h1 : PosCoeffs (C ((m + 2 : ℕ) : ℝ) * polynomial (m + 1)) ((m + 1) / 2) :=
+        hprev.1.C_mul (by positivity)
+      have hsum_eq : ∑ j ∈ Ico 1 (m + 2), C ((m + 2 - j : ℕ) : ℝ) * markedRefined (m + 1) j
+          = X * S := by
+        dsimp only [S]; rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl; intro j _; unfold markedRefined; ring
+      rw [hsum_eq]
+      have hpos : ∀ i ≤ (m + 2) / 2, 0 < (C ((m + 2 : ℕ) : ℝ) * polynomial (m + 1) +
+          X * S).coeff i := by
+        intro i hi
+        rw [coeff_add]
+        by_cases h : i ≤ (m + 1) / 2
+        · exact add_pos_of_pos_of_nonneg (h1.pos i h) (hXS i)
+        · obtain ⟨r, rfl⟩ : ∃ r, i = r + 1 := ⟨i - 1, by lia⟩
+          exact add_pos_of_nonneg_of_pos (h1.hasNonnegCoeffs _)
+            (by rw [coeff_X_mul]; exact hS.pos r (by lia))
+      refine ⟨le_antisymm ((natDegree_add_le _ _).trans (max_le (by rw [h1.deg]; lia) ?_))
+        (le_natDegree_of_ne_zero (hpos _ le_rfl).ne'), hpos⟩
+      exact natDegree_mul_le.trans (by rw [natDegree_X, hS.deg]; lia)
 
 /-! ## Root induction and final theorems -/
 

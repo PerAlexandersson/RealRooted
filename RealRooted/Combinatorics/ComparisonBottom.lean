@@ -119,63 +119,39 @@ theorem succ_mem_comparisonBottomSupport_step_imp {w : List Nat}
       cases w with
       | nil => simp [step, raise, comparisonBottomSupport] at hmem
       | cons a w =>
-          have ha := hpos a (by simp)
-          rw [step_zero] at hmem
-          simp only [raise, List.map_cons] at hmem
-          rw [comparisonBottomSupport, ite_eq_left (by lia)] at hmem
-          apply (succ_mem_comparisonBottomSupport_raise_iff (a :: w) x).mp
-          simpa [raise] using hmem
+          refine (succ_mem_comparisonBottomSupport_raise_iff (a :: w) x).mp ?_
+          simpa [raise, comparisonBottomSupport, hpos a (by simp)] using hmem
   | succ r ih =>
       cases w with
       | nil => simp at hr
       | cons a w =>
-          have ha := hpos a (by simp)
-          have hposTail : IsPositive w := by exact fun y hy => hpos y (by simp [hy])
+          have hposTail : IsPositive w := fun y hy => hpos y (by simp [hy])
           have hrTail : r ≤ w.length := by simpa using hr
           cases r with
           | zero =>
               cases w with
               | nil =>
                   simp [step, raise, comparisonBottomSupport] at hmem
-                  exfalso
                   lia
               | cons b w =>
                   have hb := hposTail b (by simp)
-                  rw [step_succ, step_zero] at hmem
-                  simp only [raise, List.map_cons] at hmem
-                  rw [comparisonBottomSupport, ite_eq_right (by lia),
-                    comparisonBottomSupport, ite_eq_left (by lia),
-                    Finset.mem_insert] at hmem
-                  rcases hmem with hOne | hmem
-                  · lia
-                  · have htail :=
-                      (succ_mem_comparisonBottomSupport_raise_iff
-                        (b :: w) x).mp hmem
-                    rw [comparisonBottomSupport]
-                    split
-                    · exact htail
-                    · exact Finset.mem_insert_of_mem htail
+                  simp [step_succ, raise, comparisonBottomSupport, hb] at hmem
+                  refine hmem.elim (fun h => by lia) fun h => ?_
+                  have := (succ_mem_comparisonBottomSupport_raise_iff (b :: w) x).mp
+                    (by simpa [raise] using h)
+                  rw [comparisonBottomSupport]
+                  split_ifs <;> simp [this]
           | succ r =>
               cases w with
               | nil => simp at hrTail
               | cons b w =>
                   rw [step_succ, step_succ] at hmem
-                  rw [comparisonBottomSupport] at hmem ⊢
-                  by_cases hab : a < b
-                  · rw [ite_eq_left (by lia)] at hmem
-                    rw [ite_eq_left hab]
-                    apply ih hposTail hrTail
-                    simpa [step_succ] using hmem
-                  · rw [ite_eq_right (by lia)] at hmem
-                    rw [ite_eq_right hab]
-                    rw [Finset.mem_insert] at hmem ⊢
-                    rcases hmem with hxb | hmem
-                    · left
-                      change x + 1 = b + 1 at hxb
-                      lia
-                    · right
-                      apply ih hposTail hrTail
-                      simpa [step_succ] using hmem
+                  simp only [comparisonBottomSupport, Nat.add_lt_add_iff_right] at hmem ⊢
+                  split_ifs at hmem ⊢
+                  · exact ih hposTail hrTail (by simpa [step_succ] using hmem)
+                  · rw [Finset.mem_insert] at hmem ⊢
+                    exact hmem.imp (by lia) fun h =>
+                      ih hposTail hrTail (by simpa [step_succ] using h)
 
 theorem zero_not_mem_comparisonBottomSupport {w : List Nat}
     (hpos : IsPositive w) : 0 ∉ comparisonBottomSupport w := by

@@ -302,68 +302,36 @@ private theorem IsReflectionInterlacingSeq.chowSExtension_filter_ne_zero
     IsInterlacingSeqNonneg
       ([chowS n f, f, g, X * chowS n g + g, X * chowS n g + g,
         g.reflect n, f.reflect n, X * chowS n f].filter (· ≠ 0)) := by
-  let S := chowS n f
-  let T := chowS n g
-  let fr := f.reflect n
-  let gr := g.reflect n
-  let q := X * T + g
-  let XS := X * S
-  have hfdegree : f.natDegree ≤ n := h.natDegree_le (by simp)
   have hgdegree : g.natDegree ≤ n := h.natDegree_le (by simp)
   have hfnn := h.closedSequence.nonnegCoeffs f (by simp [reflectionClosure])
   have hgnn := h.closedSequence.nonnegCoeffs g (by simp [reflectionClosure])
-  have hfrnn : HasNonnegCoeffs fr := by simpa [fr] using hfnn.reflect n
-  have hgrnn : HasNonnegCoeffs gr := by simpa [gr] using hgnn.reflect n
   obtain ⟨hfg0, hggr0, hgrfr0, hffr0⟩ := h.extension_pair_relations
-  have hSpack := IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect
-    (h.sublist (by simp) : IsReflectionInterlacingSeq n [f])
-  have hTpack := IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect
-    (h.sublist (by simp) : IsReflectionInterlacingSeq n [g])
-  have hSnn : HasNonnegCoeffs S := by simpa [S] using hSpack.1
-  have hTnn : HasNonnegCoeffs T := by simpa [T] using hTpack.1
-  have hSf0 : Interl S f := by simpa [S] using hSpack.2.1
-  have hSfr0 : Interl S fr := by simpa [S, fr] using hSpack.2.2
-  have hTg0 : Interl T g := by simpa [T] using hTpack.2.1
-  have hTgr0 : Interl T gr := by simpa [T, gr] using hTpack.2.2
-  have hXTnn := hTnn.X_mul
-  have hXSnn : HasNonnegCoeffs XS := by simpa [XS] using hSnn.X_mul
-  have hqnn : HasNonnegCoeffs q := by simpa [q] using hXTnn.add hgnn
-  have hq_alt : q = T + gr := by
-    have hfactor := X_sub_one_mul_chowS n g hgdegree
-    dsimp [q, T, gr]
-    rw [show X * chowS n g + g =
-      chowS n g + ((X - 1) * chowS n g + g) by ring, hfactor]
+  obtain ⟨hSnn, hSf0, hSfr0⟩ :=
+    IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect
+      (h.sublist (by simp) : IsReflectionInterlacingSeq n [f])
+  obtain ⟨hTnn, hTg0, hTgr0⟩ :=
+    IsReflectionInterlacingSeq.chowS_nonnegCoeffs_and_interl_self_reflect
+      (h.sublist (by simp) : IsReflectionInterlacingSeq n [g])
+  have hq_alt : X * chowS n g + g = chowS n g + g.reflect n := by
+    rw [show X * chowS n g + g = chowS n g + ((X - 1) * chowS n g + g) by ring,
+      X_sub_one_mul_chowS n g hgdegree]
     ring
-  have hgq0 : Interl g q := by
-    simpa [q] using interl_add_right_of_common_left_of_nonneg
-      (interl_mul_X_of_interl hTg0 hTnn hgnn) (Interl.refl fun hg ↦
-        h.closedSequence.splits (by simp [reflectionClosure]) hg) hXTnn hgnn
-  have hqgr0 : Interl q gr := by
-    rw [hq_alt]
-    exact interl_add_left_of_common_right_of_nonneg hTgr0
-      (Interl.refl fun hgr ↦ h.closedSequence.splits
-        (by simp [gr, reflectionClosure]) hgr) hTnn hgrnn
-  have hfrXS0 : Interl fr XS := by simpa [XS] using interl_mul_X_of_interl hSfr0 hSnn hfrnn
-  have hSreal : S ≠ 0 → S.Splits := fun hS ↦
-    (hSf0.toStrictInterl_of_ne hS fun hf ↦ hS (by simp [S, hf, chowS])).1.2
-  have hSXS0 : Interl S XS := by
-    simpa [XS] using interl_mul_X_of_interl (Interl.refl hSreal) hSnn hSnn
-  apply filter_chow_chain_isInterlacingSeqNonneg hSnn hfnn hgnn hqnn hgrnn hfrnn
-    hXSnn hSf0 hfg0 hgq0 hqgr0 hgrfr0 hffr0 hfrXS0 hSXS0 hggr0
-  · exact fun hf hfr ↦ hf ((reflect_eq_zero_iff (N := n) (f := f)).mp
-      (by simpa [fr] using hfr))
-  · exact fun hg hgr ↦ hg ((reflect_eq_zero_iff (N := n) (f := g)).mp
-      (by simpa [gr] using hgr))
-  · exact fun hg ↦ add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hXTnn hgnn hg
-  · simp [XS]
-  · intro hf
-    subst f
-    simp [S, fr, XS, chowS]
-  · intro hg
-    subst g
-    simp [q, T, gr, chowS]
-  · intro hS
-    simp [XS, hS]
+  refine filter_chow_chain_isInterlacingSeqNonneg hSnn hfnn hgnn (hTnn.X_mul.add hgnn)
+    (hgnn.reflect n) (hfnn.reflect n) hSnn.X_mul hSf0 hfg0
+    (interl_add_right_of_common_left_of_nonneg (interl_mul_X_of_interl hTg0 hTnn hgnn)
+      (Interl.refl fun hg ↦ h.closedSequence.splits (by simp [reflectionClosure]) hg)
+      hTnn.X_mul hgnn)
+    (hq_alt ▸ interl_add_left_of_common_right_of_nonneg hTgr0
+      (Interl.refl fun hgr ↦ h.closedSequence.splits (by simp [reflectionClosure]) hgr)
+      hTnn (hgnn.reflect n))
+    hgrfr0 hffr0 (interl_mul_X_of_interl hSfr0 hSnn (hfnn.reflect n))
+    (interl_mul_X_of_interl (Interl.refl fun hS ↦
+      (hSf0.toStrictInterl_of_ne hS fun hf ↦ hS (by simp [hf, chowS])).1.2) hSnn hSnn) hggr0
+    (fun hf hfr ↦ hf (reflect_eq_zero_iff.mp hfr))
+    (fun hg hgr ↦ hg (reflect_eq_zero_iff.mp hgr))
+    (fun hg ↦ add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hTnn.X_mul hgnn hg)
+    (by simp) (fun hf ↦ by subst hf; simp [chowS]) (fun hg ↦ by subst hg; simp [chowS])
+    (fun hS ↦ by simp [hS])
 
 /-- Every term of the explicit Chow extension has nonnegative coefficients. -/
 private theorem IsReflectionInterlacingSeq.chowSExtension_nonnegCoeffs

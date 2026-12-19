@@ -83,64 +83,32 @@ protected theorem IsTotallyNonneg.prependFirstBasisColumn
   cases q with
   | zero => simp
   | succ q =>
-      by_cases hc0 : cols 0 = 0
-      · by_cases hr0 : rows 0 = 0
-        · have hcols_tail_ne : ∀ j : Fin q, cols j.succ ≠ 0 := by
-            intro j hj
-            simpa [hc0, hj] using hcols (by simp : (0 : Fin (q + 1)) < j.succ)
-          have hrows_tail_ne : ∀ i : Fin q, rows i.succ ≠ 0 := by
-            intro i hi
-            simpa [hr0, hi] using hrows (by simp : (0 : Fin (q + 1)) < i.succ)
-          let rows' : Fin q → Fin (N + 1) := fun i => rows i.succ
-          let cols' : Fin q → Fin (N + 1) := fun j =>
-            (cols j.succ).pred (hcols_tail_ne j)
-          have hrows' : StrictMono rows' := by
-            exact fun i j hij => hrows (Fin.succ_lt_succ_iff.mpr hij)
-          have hcols' : StrictMono cols' := by
-            intro i j hij
-            exact Fin.pred_lt_pred_iff.mpr
-              (hcols (Fin.succ_lt_succ_iff.mpr hij))
-          let M := (prependFirstBasisColumn H).submatrix rows cols
-          have hcolM : ∀ i : Fin q, M i.succ 0 = 0 := fun i => by
-            simp [M, hc0, hrows_tail_ne i]
-          have hfactor : M.det = M 0 0 * (M.submatrix Fin.succ Fin.succ).det := by
-            rw [det_succ_column_zero, Fin.sum_univ_succ]
-            simp [hcolM]
-          have htail : M.submatrix Fin.succ Fin.succ =
-              H.submatrix rows' cols' := by
-            ext i j
-            change prependFirstBasisColumn H (rows i.succ) (cols j.succ) =
-              H (rows' i) (cols' j)
-            have hj : (cols' j).succ = cols j.succ := by simp [cols']
-            rw [← hj]
-            simp [rows']
-          rw [show ((prependFirstBasisColumn H).submatrix rows cols).det = M.det from rfl]
-          rw [hfactor, htail]
-          simpa [M, hr0, hc0] using hH hrows' hcols'
-        · have hrows_ne_zero : ∀ i : Fin (q + 1), rows i ≠ 0 := by
-            intro i hi
-            exact hr0 (Fin.le_zero_iff.mp (by simpa [hi] using hrows.monotone (Fin.zero_le i)))
-          have hminor_col : ∀ i : Fin (q + 1),
-              ((prependFirstBasisColumn H).submatrix rows cols) i 0 = 0 := fun i => by
-            simp [hc0, hrows_ne_zero i]
-          rw [det_eq_zero_of_column_eq_zero (0 : Fin (q + 1)) hminor_col]
-      · have hcols_ne_zero : ∀ j : Fin (q + 1), cols j ≠ 0 := by
-          intro j hj
-          exact hc0 (Fin.le_zero_iff.mp (by simpa [hj] using hcols.monotone (Fin.zero_le j)))
-        let cols' : Fin (q + 1) → Fin (N + 1) := fun j =>
-          (cols j).pred (hcols_ne_zero j)
-        have hcols' : StrictMono cols' := by
-          exact fun i j hij => Fin.pred_lt_pred_iff.mpr (hcols hij)
-        have heq : (prependFirstBasisColumn H).submatrix rows cols =
-            H.submatrix rows cols' := by
+    by_cases hc0 : cols 0 = 0
+    · by_cases hr0 : rows 0 = 0
+      · have hne (j : Fin q) : cols j.succ ≠ 0 := (hc0 ▸ hcols (Fin.succ_pos j)).ne'
+        have hrne (i : Fin q) : rows i.succ ≠ 0 := (hr0 ▸ hrows (Fin.succ_pos i)).ne'
+        choose cols' hcols' using fun j => Fin.exists_succ_eq.2 (hne j)
+        have hmono : StrictMono cols' := fun i j hij =>
+          Fin.succ_lt_succ_iff.1 (by rw [hcols', hcols']; exact hcols (Fin.succ_lt_succ_iff.2 hij))
+        have htail : ((prependFirstBasisColumn H).submatrix rows cols).submatrix Fin.succ
+            Fin.succ = H.submatrix (fun i => rows i.succ) cols' := by
           ext i j
-          change prependFirstBasisColumn H (rows i) (cols j) =
-            H (rows i) (cols' j)
-          have hj : (cols' j).succ = cols j := by simp [cols']
-          rw [← hj]
-          rfl
-        rw [heq]
-        exact hH hrows hcols'
+          simp [← hcols' j]
+        rw [det_succ_column_zero, Fin.sum_univ_succ]
+        simpa [hc0, hr0, hrne, htail] using
+          hH (fun i j hij => hrows (Fin.succ_lt_succ_iff.2 hij)) hmono
+      · rw [det_eq_zero_of_column_eq_zero 0 fun i => ?_]
+        have : rows i ≠ 0 := fun hi =>
+          hr0 (Fin.le_zero_iff.1 (hi ▸ hrows.monotone (Fin.zero_le i)))
+        simp [hc0, this]
+    · have hne (j) : cols j ≠ 0 := fun hj =>
+        hc0 (Fin.le_zero_iff.1 (hj ▸ hcols.monotone (Fin.zero_le j)))
+      choose cols' hcols' using fun j => Fin.exists_succ_eq.2 (hne j)
+      have : (prependFirstBasisColumn H).submatrix rows cols = H.submatrix rows cols' := by
+        ext i j
+        simp [← hcols' j]
+      rw [this]
+      exact hH hrows fun i j hij => Fin.succ_lt_succ_iff.1 (by rw [hcols', hcols']; exact hcols hij)
 
 /-- Adjoin a scalar first row above a matrix with a prepended first
 standard-basis column. -/
