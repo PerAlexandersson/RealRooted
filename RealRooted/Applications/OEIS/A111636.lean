@@ -59,50 +59,36 @@ theorem four_mul_coeff_lt_sq {q : ℝ} (hq : 2 ≤ q) (a b : ℕ) :
     4 * (((a + b + 2).choose a : ℝ) * q ^ (a * (a + b + 2 - a))) *
         (((a + b + 2).choose (a + 2) : ℝ) * q ^ ((a + 2) * (a + b + 2 - (a + 2)))) <
       (((a + b + 2).choose (a + 1) : ℝ) * q ^ ((a + 1) * (a + b + 2 - (a + 1)))) ^ 2 := by
-  set n := a + b + 2 with hn
-  have e0 : n - a = b + 2 := by lia
-  have e1 : n - (a + 1) = b + 1 := by lia
-  have e2 : n - (a + 2) = b := by lia
-  rw [e0, e1, e2]
-  -- ratios of consecutive binomial coefficients
-  have h1 : ((n.choose (a + 1) : ℕ) : ℝ) * (a + 1) = (n.choose a : ℝ) * (b + 2) := by
-    have := Nat.choose_succ_right_eq n a
-    rw [e0] at this
-    exact_mod_cast this
-  have h2 : ((n.choose (a + 2) : ℕ) : ℝ) * (a + 2) = (n.choose (a + 1) : ℝ) * (b + 1) := by
-    have := Nat.choose_succ_right_eq n (a + 1)
-    rw [e1] at this
-    exact_mod_cast this
-  have hc1 : (0 : ℝ) < n.choose (a + 1) := by exact_mod_cast Nat.choose_pos (by lia)
-  have hc0 : (0 : ℝ) ≤ n.choose a := by positivity
-  have hc2 : (0 : ℝ) ≤ n.choose (a + 2) := by positivity
-  -- the binomial part: `c0 * c2 < c1 ^ 2`
-  have hbin : (n.choose a : ℝ) * n.choose (a + 2) < (n.choose (a + 1) : ℝ) ^ 2 := by
+  have h1 := Nat.choose_succ_right_eq (a + b + 2) a
+  have h2 := Nat.choose_succ_right_eq (a + b + 2) (a + 1)
+  rw [show a + b + 2 - a = b + 2 by lia] at h1 ⊢
+  rw [show a + b + 2 - (a + 1) = b + 1 by lia] at h2 ⊢
+  rw [show a + b + 2 - (a + 2) = b by lia]
+  have hc1 : (0 : ℝ) < (a + b + 2).choose (a + 1) := by exact_mod_cast Nat.choose_pos (by lia)
+  have hc0 : (0 : ℝ) ≤ (a + b + 2).choose a := by positivity
+  have hc2 : (0 : ℝ) ≤ (a + b + 2).choose (a + 2) := by positivity
+  replace h1 := congrArg (Nat.cast : ℕ → ℝ) h1
+  replace h2 := congrArg (Nat.cast : ℕ → ℝ) h2
+  push_cast at h1 h2
+  generalize ((a + b + 2).choose a : ℝ) = c0 at *
+  generalize ((a + b + 2).choose (a + 1) : ℝ) = c1 at *
+  generalize ((a + b + 2).choose (a + 2) : ℝ) = c2 at *
+  have hbin : c0 * c2 < c1 ^ 2 := by
     have ha : (0 : ℝ) ≤ a := by positivity
     have hb : (0 : ℝ) ≤ b := by positivity
-    have key : (n.choose a : ℝ) * n.choose (a + 2) * ((b + 2) * (a + 2)) =
-        (n.choose (a + 1) : ℝ) ^ 2 * ((a + 1) * (b + 1)) := by
-      linear_combination (-((n.choose (a + 2) : ℝ) * (a + 2))) * h1 +
-        ((n.choose (a + 1) : ℝ) * (a + 1)) * h2
+    have key : c0 * c2 * ((b + 2) * (a + 2)) = c1 ^ 2 * ((a + 1) * (b + 1)) := by
+      linear_combination (-(c2 * (a + 2))) * h1 + (c1 * (a + 1)) * h2
     nlinarith [mul_pos hc1 hc1]
-  -- the powers of `q`
-  have hq0 : 0 < q := by linarith
-  set u := q ^ (a * (b + 2)) with hu
-  set v := q ^ ((a + 2) * b) with hv
-  have hpow : (q ^ ((a + 1) * (b + 1))) ^ 2 = u * v * q ^ 2 := by
-    rw [hu, hv, ← pow_mul, ← pow_add, ← pow_add]
+  have hpow : (q ^ ((a + 1) * (b + 1))) ^ 2 = q ^ (a * (b + 2)) * q ^ ((a + 2) * b) * q ^ 2 := by
+    rw [← pow_mul, ← pow_add, ← pow_add]
     congr 1
     ring
-  have huv : 0 < u * v := by positivity
-  have hq2 : 4 ≤ q ^ 2 := by nlinarith
+  have huv : 0 < q ^ (a * (b + 2)) * q ^ ((a + 2) * b) := by positivity
+  have h3 : 4 * (c0 * c2) < q ^ 2 * c1 ^ 2 := by
+    have hq2 : 4 ≤ q ^ 2 := by nlinarith
+    nlinarith [mul_nonneg hc0 hc2, mul_lt_mul_of_pos_left hbin (by positivity : 0 < q ^ 2)]
   rw [mul_pow, hpow]
-  have : 4 * ((n.choose a : ℝ) * n.choose (a + 2)) ≤
-      q ^ 2 * ((n.choose a : ℝ) * n.choose (a + 2)) :=
-    mul_le_mul_of_nonneg_right hq2 (mul_nonneg hc0 hc2)
-  have h' : q ^ 2 * ((n.choose a : ℝ) * n.choose (a + 2)) <
-      q ^ 2 * (n.choose (a + 1) : ℝ) ^ 2 :=
-    mul_lt_mul_of_pos_left hbin (by positivity)
-  nlinarith [mul_lt_mul_of_pos_right (this.trans_lt h') huv]
+  nlinarith [mul_lt_mul_of_pos_right h3 huv]
 
 /-- For real `q ≥ 2` every row `∑ binomial(n, k) * q ^ (k * (n - k)) * X ^ k` is real-rooted. -/
 theorem bicoloredRow_splits {q : ℝ} (hq : 2 ≤ q) (n : ℕ) : (bicoloredRow q n).Splits := by

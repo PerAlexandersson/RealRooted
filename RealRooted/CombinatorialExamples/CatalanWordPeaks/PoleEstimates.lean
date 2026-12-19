@@ -130,50 +130,22 @@ private theorem geo_residue_error {P : S} (hp : SmallCoeffs P) {g L : ℝ}
     (hg : β < g) (hM : 5 * β / (g - β) ≤ 15) (hL : EvalSeries P g⁻¹ L) (n : ℕ) :
     |cf n (P * geo g) - L * g ^ n| ≤ 15 * β ^ n := by
   have hg0 : 0 < g := lt_trans (by norm_num) hg
-  let q := β / g
-  let f := fun k : ℕ => cf k P * (g⁻¹) ^ k
-  have hq₀ : 0 ≤ q := by dsimp [q]; positivity
-  have hq₁ : q < 1 := (div_lt_one hg0).2 hg
-  have hLs : HasSum f L := hL
-  have hs : HasSum (fun k : ℕ => 5 * q ^ (n+1) * q ^ k) (5 * q ^ (n+1) / (1-q)) := by
-    simpa only [div_eq_mul_inv] using (hasSum_geometric_of_lt_one hq₀ hq₁).mul_left (5 * q ^ (n+1))
-  have hh (k : ℕ) : |f (k + (n+1))| ≤ 5 * q ^ (n+1) * q ^ k := by
-    calc
-      _ ≤ 5 * q ^ (k + (n+1)) := norm_coeff_geo_term hp hg0 _
-      _ = _ := by rw [pow_add]; ring
-  have hsum : Summable (fun k : ℕ => |f (k + (n+1))|) :=
-    Summable.of_nonneg_of_le (fun k => abs_nonneg (f (k + (n+1)))) hh hs.summable
-  have habs : |∑' k, f (k + (n+1))| ≤ 5 * q ^ (n+1) / (1-q) := by
-    have hnormSum : Summable (fun k : ℕ => ‖f (k + (n+1))‖) := by
-      simpa only [Real.norm_eq_abs] using hsum
-    have hnorm : |∑' k, f (k + (n+1))| ≤ ∑' k, |f (k + (n+1))| := by
-      simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hnormSum
-    apply hnorm.trans
-    exact (hsum.tsum_le_tsum hh hs.summable).trans_eq hs.tsum_eq
-  have hsplit := hLs.summable.sum_add_tsum_nat_add (n+1)
+  have hq : β / g < 1 := (div_lt_one hg0).2 hg
+  have hs := (hasSum_geometric_of_lt_one (by positivity) hq).mul_left (5 * (β / g) ^ (n + 1))
+  have habs := tsum_of_norm_bounded (f := fun k => cf (k + (n + 1)) P * (g⁻¹) ^ (k + (n + 1))) hs
+    fun k => (norm_coeff_geo_term hp hg0 _).trans_eq (by ring)
+  have hLs : HasSum (fun k => cf k P * (g⁻¹) ^ k) L := hL
+  have hsplit := hLs.summable.sum_add_tsum_nat_add (n + 1)
   rw [hLs.tsum_eq] at hsplit
-  rw [coeff_mul_geo hg0, show g ^ n * (∑ k ∈ Finset.range (n+1), cf k P * (g⁻¹)^k) -
-    L * g ^ n = -(g ^ n * ∑' k, f (k + (n+1))) by
-      change g ^ n * (∑ k ∈ Finset.range (n+1), f k) - L * g ^ n = _
-      rw [← hsplit]; ring,
-    abs_neg, abs_mul, abs_of_nonneg (by positivity)]
-  calc
-    _ ≤ g ^ n * (5 * q ^ (n+1) / (1-q)) := mul_le_mul_of_nonneg_left habs (by positivity)
-    _ = (5 * β / (g - β)) * β ^ n := by
-      have hpow : g ^ n * q ^ n = β ^ n := by
-        dsimp only [q]
-        rw [div_pow]
-        field_simp [pow_ne_zero n hg0.ne']
-      have hq : 5 * q / (1-q) = 5 * β / (g-β) := by
-        have hden : 1-q ≠ 0 := sub_ne_zero.mpr hq₁.ne'
-        apply (div_eq_div_iff hden (sub_pos.mpr hg).ne').mpr
-        dsimp only [q]
-        field_simp [hg0.ne']
-      rw [pow_succ]
-      calc
-        _ = (g ^ n * q ^ n) * (5 * q / (1 - q)) := by ring
-        _ = _ := by rw [hpow, hq, mul_comm]
-    _ ≤ _ := mul_le_mul_of_nonneg_right hM (by positivity)
+  rw [coeff_mul_geo hg0, show g ^ n * (∑ k ∈ Finset.range (n + 1), cf k P * (g⁻¹) ^ k) - L * g ^ n =
+    -(g ^ n * ∑' k, cf (k + (n + 1)) P * (g⁻¹) ^ (k + (n + 1))) by rw [← hsplit]; ring, abs_neg,
+    abs_mul, abs_of_nonneg (by positivity)]
+  refine (mul_le_mul_of_nonneg_left habs (by positivity)).trans ?_
+  have hpow : g ^ n * (β / g) ^ n = β ^ n := by rw [div_pow, mul_div_cancel₀ _ (by positivity)]
+  have hq' : 5 * (β / g) * (1 - β / g)⁻¹ = 5 * β / (g - β) := by
+    field_simp [(sub_pos.2 hg).ne']
+  calc _ = (g ^ n * (β / g) ^ n) * (5 * (β / g) * (1 - β / g)⁻¹) := by ring
+    _ ≤ _ := by rw [hpow, hq']; nlinarith [pow_pos (by norm_num : (0 : ℝ) < β) n]
 
 private theorem coeff_geo_square (g : ℝ) (n : ℕ) :
     cf n ((geo g)^2) = ((n : ℝ) + 1) * g ^ n := by

@@ -188,46 +188,26 @@ private theorem exists_first_last_passages {f : ℝ → ℝ} {a b L U : ℝ}
       IsGreatest {t | t ∈ Set.Icc a y ∧ f t = L} x ∧
       (∀ t ∈ Set.Ioo x y, f t ∈ Set.Ioo L U) ∧
       ∀ t ∈ Set.Icc a b, t < y → f t < U := by
-  let upper := Set.Icc a b ∩ f ⁻¹' {U}
-  have huc : IsCompact upper := isCompact_Icc.of_isClosed_subset
-    (hf.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton) Set.inter_subset_left
-  have hun : upper.Nonempty := by
-    obtain ⟨t, ht, he⟩ := intermediate_value_Icc hab hf ⟨ha.trans hLU.le, hb⟩
-    exact ⟨t, ht, he⟩
-  obtain ⟨y, hy⟩ := huc.exists_isLeast hun
-  have hyab : y ∈ Set.Icc a b := hy.1.1
-  have hfy : f y = U := hy.1.2
-  have hbelow {t : ℝ} (ht : t ∈ Set.Icc a b) (hty : t < y) : f t < U := by
+  have hcpt {c d e : ℝ} (hg : ContinuousOn f (Set.Icc c d)) :
+      IsCompact {t | t ∈ Set.Icc c d ∧ f t = e} :=
+    (show IsCompact (Set.Icc c d ∩ f ⁻¹' {e}) from isCompact_Icc.of_isClosed_subset
+      (hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton) Set.inter_subset_left)
+  obtain ⟨y, hy⟩ := (hcpt hf).exists_isLeast (intermediate_value_Icc hab hf ⟨ha.trans hLU.le, hb⟩)
+  have hbelow (t : ℝ) (ht : t ∈ Set.Icc a b) (hty : t < y) : f t < U := by
     by_contra hn
     obtain ⟨z, hz, he⟩ := intermediate_value_Icc ht.1
       (hf.mono (Set.Icc_subset_Icc le_rfl ht.2)) ⟨ha.trans hLU.le, le_of_not_gt hn⟩
-    have hyz := hy.2 (show z ∈ upper from ⟨⟨hz.1, hz.2.trans ht.2⟩, he⟩)
-    linarith [hz.2]
-  let lower := Set.Icc a y ∩ f ⁻¹' {L}
-  have hfl : ContinuousOn f (Set.Icc a y) :=
-    hf.mono (Set.Icc_subset_Icc le_rfl hyab.2)
-  have hlc : IsCompact lower := isCompact_Icc.of_isClosed_subset
-    (hfl.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton)
-    Set.inter_subset_left
-  have hln : lower.Nonempty := by
-    obtain ⟨t, ht, he⟩ := intermediate_value_Icc hyab.1 hfl
-      ⟨ha, by rw [hfy]; exact hLU.le⟩
-    exact ⟨t, ht, he⟩
-  obtain ⟨x, hx⟩ := hlc.exists_isGreatest hln
-  have hxay : x ∈ Set.Icc a y := hx.1.1
-  have hfx : f x = L := hx.1.2
-  have hxy : x < y := hxay.2.lt_of_ne (by intro h; rw [h, hfy] at hfx; linarith)
-  refine ⟨x, y, hxy, Set.Icc_subset_Icc hxay.1 hyab.2, hy, hx, ?_,
-    fun t ht hty => hbelow ht hty⟩
-  intro t ht
-  refine ⟨?_, hbelow ⟨hxay.1.trans ht.1.le, ht.2.le.trans hyab.2⟩ ht.2⟩
+    linarith [hz.2, hy.2 ⟨⟨hz.1, hz.2.trans ht.2⟩, he⟩]
+  have hfl : ContinuousOn f (Set.Icc a y) := hf.mono (Set.Icc_subset_Icc le_rfl hy.1.1.2)
+  have hLy : L ≤ f y := hLU.le.trans_eq hy.1.2.symm
+  obtain ⟨x, hx⟩ := (hcpt hfl).exists_isGreatest (intermediate_value_Icc hy.1.1.1 hfl ⟨ha, hLy⟩)
+  have hxy : x < y := hx.1.1.2.lt_of_ne (by rintro rfl; linarith [hx.1.2, hy.1.2])
+  refine ⟨x, y, hxy, Set.Icc_subset_Icc hx.1.1.1 hy.1.1.2, hy, hx, fun t ht => ⟨?_,
+    hbelow t ⟨hx.1.1.1.trans ht.1.le, ht.2.le.trans hy.1.1.2⟩ ht.2⟩, hbelow⟩
   by_contra hn
   obtain ⟨z, hz, he⟩ := intermediate_value_Icc ht.2.le
-    (hfl.mono (Set.Icc_subset_Icc (hxay.1.trans ht.1.le) le_rfl))
-    ⟨le_of_not_gt hn, by rw [hfy]; exact hLU.le⟩
-  have hzx := hx.2 (show z ∈ lower from
-    ⟨⟨(hxay.1.trans ht.1.le).trans hz.1, hz.2⟩, he⟩)
-  linarith [hz.1, ht.1]
+    (hfl.mono (Set.Icc_subset_Icc (hx.1.1.1.trans ht.1.le) le_rfl)) ⟨le_of_not_gt hn, hLy⟩
+  linarith [hz.1, ht.1, hx.2 ⟨⟨(hx.1.1.1.trans ht.1.le).trans hz.1, hz.2⟩, he⟩]
 
 /-- First passage through `(j+1) pi` and the preceding last passage through
 `j pi` enclose an open phase band. This includes the terminal even-row band
