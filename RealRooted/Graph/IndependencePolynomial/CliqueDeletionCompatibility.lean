@@ -258,45 +258,33 @@ theorem compatible_weightedIndepPolyOn_X_mul_sdiff_of_cliqueDeletion_pairwiseCom
     Compatible (weightedIndepPolyOn G S wt)
       (X * weightedIndepPolyOn G (S \ K) wt) := by
   let fs := weightedCliqueDeletionCompatibilityFamily G wt S K
-  have hbase_ne : weightedIndepPolyOn G (S \ K) wt ≠ 0 :=
-    weightedIndepPolyOn_ne_zero G (S \ K) wt
   have hwt_sdiff : ∀ v ∈ S \ K, 0 ≤ wt v := fun v hv => hwt v (Finset.mem_sdiff.mp hv).1
-  have hgood : ∀ f ∈ fs,
-      (f ≠ 0 ∧ f.Splits) ∧ HasPosLeadingCoeff f ∧ HasNonnegCoeffs f := by
-    intro f hf
+  let good (f : ℝ[X]) : Prop := (f ≠ 0 ∧ f.Splits) ∧ HasPosLeadingCoeff f ∧ HasNonnegCoeffs f
+  have hX : ∀ T : Finset V, (∀ v ∈ T, 0 ≤ wt v) → (weightedIndepPolyOn G T wt).Splits →
+      good (X * weightedIndepPolyOn G T wt) := fun T hT hs =>
+    ⟨isRealRooted_X_mul (weightedIndepPolyOn_ne_zero G T wt) hs,
+      (weightedIndepPolyOn_hasPosLeadingCoeff G hT).X_mul,
+      (weightedIndepPolyOn_hasNonnegCoeffs G hT).X_mul⟩
+  have hgood : ∀ f ∈ fs, good f := by
     simp only [fs, weightedCliqueDeletionCompatibilityFamily, weightedCliqueDeletionFamily,
-      List.mem_cons, List.mem_map, Finset.mem_toList] at hf
-    rcases hf with rfl | rfl | ⟨v, hv, rfl⟩
-    · exact ⟨isRealRooted_X_mul hbase_ne hbase,
-        (weightedIndepPolyOn_hasPosLeadingCoeff G hwt_sdiff).X_mul,
-        (weightedIndepPolyOn_hasNonnegCoeffs G hwt_sdiff).X_mul⟩
-    · exact ⟨⟨hbase_ne, hbase⟩, weightedIndepPolyOn_hasPosLeadingCoeff G hwt_sdiff,
-        weightedIndepPolyOn_hasNonnegCoeffs G hwt_sdiff⟩
-    · have hsub : ∀ w ∈ deleteClosedNeighborSupport G S v, 0 ≤ wt w := fun w hw =>
-        hwt w (deleteClosedNeighborSupport_subset G S v hw)
-      exact ⟨isRealRooted_X_mul (weightedIndepPolyOn_ne_zero G _ wt) (hdel v hv),
-        (weightedIndepPolyOn_hasPosLeadingCoeff G hsub).X_mul,
-        (weightedIndepPolyOn_hasNonnegCoeffs G hsub).X_mul⟩
-  have hfam : FamilyCompatible fs :=
-    (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible (fs := fs)
-      (fun f hf => (hgood f hf).1) (fun f hf => (hgood f hf).2.1)).1 hpair
+      List.forall_mem_cons, List.forall_mem_map, Finset.mem_toList]
+    exact ⟨hX _ hwt_sdiff hbase, ⟨⟨weightedIndepPolyOn_ne_zero G _ wt, hbase⟩,
+      weightedIndepPolyOn_hasPosLeadingCoeff G hwt_sdiff,
+      weightedIndepPolyOn_hasNonnegCoeffs G hwt_sdiff⟩, fun v hv =>
+      hX _ (fun w hw => hwt w (deleteClosedNeighborSupport_subset G S v hw)) (hdel v hv)⟩
+  have hfam : FamilyCompatible fs := (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible
+    (fun f hf => (hgood f hf).1) (fun f hf => (hgood f hf).2.1)).1 hpair
   intro α β hα hβ
   let ws : List (ℝ × ℝ[X]) :=
     (β, X * weightedIndepPolyOn G (S \ K) wt) ::
       (weightedCliqueDeletionExpansion G wt S K).map fun ap => (α * ap.1, ap.2)
   have hws : ∀ ap ∈ ws, ap.2 ∈ fs ∧ 0 ≤ ap.1 := by
-    intro ap hap
-    simp only [ws, weightedCliqueDeletionExpansion, List.mem_cons, List.mem_map,
-      Finset.mem_toList] at hap
-    rcases hap with rfl | ⟨bp, hbp, rfl⟩
-    · exact ⟨by simp [fs, weightedCliqueDeletionCompatibilityFamily], hβ⟩
-    · rcases hbp with rfl | ⟨v, hv, rfl⟩
-      · refine ⟨?_, by simpa using hα⟩
-        simp [fs, weightedCliqueDeletionCompatibilityFamily, weightedCliqueDeletionFamily]
-      · refine ⟨?_, mul_nonneg hα (hwt v (hKS hv))⟩
-        simp only [fs, weightedCliqueDeletionCompatibilityFamily,
-          weightedCliqueDeletionFamily, List.mem_cons, List.mem_map, Finset.mem_toList]
-        exact Or.inr (Or.inr ⟨v, hv, rfl⟩)
+    simp only [ws, weightedCliqueDeletionExpansion, List.forall_mem_cons, List.forall_mem_map,
+      Finset.mem_toList]
+    exact ⟨⟨List.mem_cons_self .., hβ⟩, ⟨List.mem_cons_of_mem _ (List.mem_cons_self ..),
+      by simpa using hα⟩, fun v hv => ⟨List.mem_cons_of_mem _ (List.mem_cons_of_mem _
+        (List.mem_map.2 ⟨v, Finset.mem_toList.2 hv, rfl⟩)),
+        mul_nonneg hα (hwt v (hKS hv))⟩⟩
   have hsum : weightedSum ws = C α * weightedIndepPolyOn G S wt +
       C β * (X * weightedIndepPolyOn G (S \ K) wt) := by
     simp only [ws, weightedSum_cons, weightedSum_map_mul_left,

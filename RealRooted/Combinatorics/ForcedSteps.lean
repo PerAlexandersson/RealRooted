@@ -175,46 +175,32 @@ theorem card_compat {n : ℕ} (N : ℕ) (S : Finset (Fin n)) (hS : ∀ j ∈ S, 
       have := ecount_le_card S i
       lia⟩) ?_ ?_ ?_ ?_
   · intro f hf
-    simp only [mem_filter, mem_univ, true_and] at hf ⊢
-    rw [strictMono_iff_adj]
+    simp only [mem_filter, mem_univ, true_and, strictMono_iff_adj, Fin.mk_lt_mk] at hf ⊢
     intro i h
-    rw [Fin.mk_lt_mk]
     have hm := (monotone_iff_adj f).1 hf.1 i h
-    rw [Fin.le_def] at hm
     have h1 := ecount_succ S i h
     have h2 := ecount_le S i
     split_ifs at h1 with hi
     · have := hf.2 i hi h
-      rw [Fin.lt_def] at this
+      rw [Fin.le_def, Fin.lt_def] at *
       lia
-    · lia
+    · rw [Fin.le_def] at hm
+      lia
   · intro g hg
     simp only [mem_filter, mem_univ, true_and] at hg ⊢
     have hadj := (strictMono_iff_adj g).1 hg
-    refine ⟨(monotone_iff_adj _).2 fun i h => ?_, fun i hi h => ?_⟩
-    · rw [Fin.mk_le_mk]
-      have := hadj i h
-      rw [Fin.lt_def] at this
+    refine ⟨(monotone_iff_adj _).2 fun i h => ?_, fun i hi h => ?_⟩ <;>
+    · have := hadj i h
       have h1 := ecount_succ S i h
       have h2 := (strictMono_bounds g hg i).1
-      split_ifs at h1 <;> simp only <;> lia
-    · rw [Fin.mk_lt_mk]
-      have := hadj i h
       rw [Fin.lt_def] at this
-      have h1 := ecount_succ S i h
-      have h2 := (strictMono_bounds g hg i).1
-      rw [ite_eq_left hi] at h1
-      lia
+      split_ifs at h1 <;> simp only [Fin.le_def, Fin.lt_def] <;> lia
   · intro f hf
     funext i
-    apply Fin.ext
-    have := ecount_le S i
-    lia
+    exact Fin.ext (by have := ecount_le S i; lia)
   · intro g hg
     funext i
-    apply Fin.ext
     simp only [mem_filter, mem_univ, true_and] at hg
-    have := (strictMono_bounds g hg i).1
-    lia
+    exact Fin.ext (by have := (strictMono_bounds g hg i).1; lia)
 
 end RealRooted.FiniteWords
