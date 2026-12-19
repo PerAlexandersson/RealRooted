@@ -245,66 +245,36 @@ private theorem hasNonnegCoeffs_cayleyTransform_negativeLagInput (r s : ℕ → 
     HasNonnegCoeffs (Polynomial.cayleyTransform n (negativeLagInput r s n)) := by
   intro k
   by_cases hk : k ≤ n
-  · rw [coeff_cayleyTransform_negativeLagInput r s n k hk]
+  · have hnn (m : ℕ) : 0 ≤ negativeLagRatioProduct r s m :=
+      negativeLagRatioProduct_nonneg r s hr hs m
+    rw [coeff_cayleyTransform_negativeLagInput r s n k hk]
     simpa only [mul_assoc] using Finset.alternating_sum_range_nonneg (k + 1)
       (fun l ↦ (Nat.choose (n - k + l) l : ℝ) *
         negativeLagRatioProduct r s (n - k + l)) (by
       intro l
-      let a := n - k
-      have hscaled := negativeLagRatioProduct_scaled_succ_le r s hr hs hrs (a + l)
-      have hchoose :
-          ((l : ℝ) + 1) * (Nat.choose (a + l + 1) (l + 1) : ℝ) =
-            ((a : ℝ) + l + 1) * (Nat.choose (a + l) l : ℝ) := by
-        have hnat : Nat.choose (a + l + 1) (l + 1) * (l + 1) =
-            Nat.choose (a + l) l * (a + l + 1) :=
-          (Nat.choose_succ_right_eq (a + l + 1) l).trans
-            (Nat.choose_mul_succ_eq (a + l) l).symm
-        have hnatR : (Nat.choose (a + l + 1) (l + 1) : ℝ) * (l + 1) =
-            (Nat.choose (a + l) l : ℝ) * (a + l + 1) := by
-          exact_mod_cast hnat
-        linear_combination hnatR
-      have hnext := negativeLagRatioProduct_nonneg r s hr hs (a + l + 1)
-      have hchoose_nonneg : 0 ≤ (Nat.choose (a + l) l : ℝ) := by positivity
-      dsimp [a] at hscaled hchoose hnext ⊢
-      push_cast at hscaled hchoose ⊢
-      have hscaledmul := mul_le_mul_of_nonneg_left hscaled hchoose_nonneg
-      have hnextTerm : 0 ≤ (Nat.choose (n - k + l + 1) (l + 1) : ℝ) *
-          negativeLagRatioProduct r s (n - k + l + 1) := mul_nonneg (by positivity) hnext
-      have hlreal : 1 ≤ (l : ℝ) + 1 := by norm_num
-      calc
-        (Nat.choose (n - k + (l + 1)) (l + 1) : ℝ) *
-              negativeLagRatioProduct r s (n - k + (l + 1)) ≤
-            ((l : ℝ) + 1) *
-              ((Nat.choose (n - k + l + 1) (l + 1) : ℝ) *
-                negativeLagRatioProduct r s (n - k + l + 1)) := by
-                  simpa only [Nat.add_assoc] using
-                    le_mul_of_one_le_left hnextTerm hlreal
-        _ = (Nat.choose (n - k + l) l : ℝ) *
-              (((n - k : ℕ) : ℝ) + l + 1) *
-                negativeLagRatioProduct r s (n - k + l + 1) := by
-                  calc
-                    ((l : ℝ) + 1) *
-                        ((Nat.choose (n - k + l + 1) (l + 1) : ℝ) *
-                          negativeLagRatioProduct r s (n - k + l + 1)) =
-                      (((l : ℝ) + 1) *
-                        (Nat.choose (n - k + l + 1) (l + 1) : ℝ)) *
-                          negativeLagRatioProduct r s (n - k + l + 1) := by ring
-                    _ = (((n - k : ℕ) : ℝ) + l + 1) *
-                        (Nat.choose (n - k + l) l : ℝ) *
-                          negativeLagRatioProduct r s (n - k + l + 1) := by rw [hchoose]
-                    _ = _ := by ring
-        _ ≤ (Nat.choose (n - k + l) l : ℝ) *
-              negativeLagRatioProduct r s (n - k + l) := by
-                simpa only [mul_assoc] using hscaledmul) (by
-      intro l
-      exact mul_nonneg (by positivity)
-        (negativeLagRatioProduct_nonneg r s hr hs (n - k + l)))
-  · have hdeg : (Polynomial.cayleyTransform n (negativeLagInput r s n)).natDegree ≤ n := by
-      rw [Polynomial.cayleyTransform_eq_mobiusTransform]
-      exact Polynomial.natDegree_mobiusTransform_le (n := n) (a := 1) (b := 0)
-        (c := -1) (d := 1)
-        (negativeLagInput_degree_pos r s n).1.le
-    rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hdeg (lt_of_not_ge hk))]
+      generalize n - k = a
+      have hs' := negativeLagRatioProduct_scaled_succ_le r s hr hs hrs (a + l)
+      push_cast at hs'
+      have hnat : (Nat.choose (a + l + 1) (l + 1) : ℝ) * (l + 1) =
+          Nat.choose (a + l) l * (a + l + 1) := by
+        exact_mod_cast (Nat.choose_succ_right_eq (a + l + 1) l).trans
+          (Nat.choose_mul_succ_eq (a + l) l).symm
+      have h1 : 0 ≤ (Nat.choose (a + l + 1) (l + 1) : ℝ) *
+          negativeLagRatioProduct r s (a + l + 1) := mul_nonneg (Nat.cast_nonneg _) (hnn _)
+      rw [← add_assoc]
+      calc (Nat.choose (a + l + 1) (l + 1) : ℝ) * negativeLagRatioProduct r s (a + l + 1)
+          ≤ ((l : ℝ) + 1) * ((Nat.choose (a + l + 1) (l + 1) : ℝ) *
+            negativeLagRatioProduct r s (a + l + 1)) :=
+            le_mul_of_one_le_left h1 (by linarith [(l.cast_nonneg : (0 : ℝ) ≤ l)])
+        _ = (Nat.choose (a + l) l : ℝ) *
+            (((a : ℝ) + l + 1) * negativeLagRatioProduct r s (a + l + 1)) := by
+          linear_combination negativeLagRatioProduct r s (a + l + 1) * hnat
+        _ ≤ _ := mul_le_mul_of_nonneg_left hs' (Nat.cast_nonneg _))
+      (fun l => mul_nonneg (Nat.cast_nonneg _) (hnn _))
+  · rw [coeff_eq_zero_of_natDegree_lt]
+    rw [Polynomial.cayleyTransform_eq_mobiusTransform]
+    exact lt_of_le_of_lt (Polynomial.natDegree_mobiusTransform_le (n := n) (a := 1) (b := 0)
+      (c := -1) (d := 1) (negativeLagInput_degree_pos r s n).1.le) (lt_of_not_ge hk)
 
 private def negativeLagClosedRow (r s : ℕ → ℝ) (n : ℕ) : ℝ[X] :=
   C (negativeLagProduct s n) * brandenE (negativeLagInput r s n)

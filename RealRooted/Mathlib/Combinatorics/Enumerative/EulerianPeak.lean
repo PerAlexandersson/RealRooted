@@ -339,72 +339,23 @@ private lemma count_des (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (m : 
     (range (L + 1)) (fun j => (l.insertIdx j N).descentSet.card) d (d + 1) m hval hKc
 
 /-- The insertions preserving the peak count are the endpoints and positions by a peak. -/
-private lemma filter_peak_insertion_card_eq (N : ℕ) (l : List ℕ)
+private theorem filter_peak_insertion_card_eq (N : ℕ) (l : List ℕ)
     (hN : ∀ x ∈ l, x < N) :
     (range (l.length + 1)).filter
         (fun j => (l.insertIdx j N).peakSet.card = l.peakSet.card) =
       insert 0 (insert l.length (l.peakSet ∪ l.peakSet.image Nat.succ)) := by
-  set p := l.peakSet.card with hp
-  set L := l.length with hL
-  have key := fun j (hj : j ∈ range (L + 1)) =>
-    pk_insert N l hN j (by simp at hj; lia)
   ext j
-  simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_union,
+  simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_union, Finset.mem_range,
     Finset.mem_image, mem_peakSet_iff_isPk]
   constructor
   · rintro ⟨hj, hv⟩
-    have hkey := key j hj
-    simp only [Finset.mem_range] at hj
-    by_cases hj0 : j = 0
-    · exact Or.inl hj0
-    by_cases hjL : j = L
-    · exact Or.inr (Or.inl hjL)
-    right
-    right
-    by_cases hB : IsPk l j
-    · exact Or.inl hB
-    · right
-      refine ⟨j - 1, ?_, by lia⟩
-      split_ifs at hkey with h1 h2 <;> lia
-  · rintro (rfl | rfl | h | ⟨i, hi, rfl⟩)
-    · refine ⟨by simp, ?_⟩
-      have hkey := key 0 (by simp)
-      have h0 : ¬IsPk l 0 := by simp [IsPk]
-      simp only [Nat.not_lt_zero, false_and, h0, ite_false] at hkey
-      lia
-    · refine ⟨by simp, ?_⟩
-      have hkey := key L (by simp)
-      have hprev : ¬(0 < L ∧ IsPk l (L - 1)) := by grind [IsPk]
-      have hcurr : ¬IsPk l L := by grind [IsPk]
-      have hright : ¬(0 < L ∧ L < l.length) := by lia
-      simp only [hprev, hcurr, hright, ite_false] at hkey
-      lia
-    · have h' := h
-      unfold IsPk at h'
-      refine ⟨by simp; lia, ?_⟩
-      have hkey := key j (by simp; lia)
-      have hn : ¬(0 < j ∧ IsPk l (j - 1)) := by
-        rintro ⟨hj0, hj1⟩
-        have hnot := IsPk_not_succ hj1
-        rw [Nat.sub_add_cancel hj0] at hnot
-        exact hnot h
-      have hright : 0 < j ∧ j < l.length := ⟨h'.1, by lia⟩
-      simp only [hn, h] at hkey
-      simp only [hright] at hkey
-      simp only [ite_false] at hkey
-      simpa [hp] using Nat.add_right_cancel hkey
-    · have hi' := hi
-      unfold IsPk at hi'
-      refine ⟨by simp; lia, ?_⟩
-      have hkey := key (i + 1) (by simp; lia)
-      simp only [add_tsub_cancel_right] at hkey
-      have hnot := IsPk_not_succ hi
-      have hprev : 0 < i + 1 ∧ IsPk l i := ⟨by lia, hi⟩
-      have hright : 0 < i + 1 ∧ i + 1 < l.length := ⟨by lia, hi'.2.1⟩
-      simp only [hprev, hnot] at hkey
-      simp only [hright] at hkey
-      simp only [ite_false] at hkey
-      simpa [hp] using Nat.add_right_cancel hkey
+    have hkey := pk_insert N l hN j (by lia)
+    grind [IsPk]
+  · intro h
+    have hj : j ≤ l.length := by grind [IsPk]
+    have hkey := pk_insert N l hN j hj
+    have := @IsPk_not_succ l
+    grind [IsPk]
 
 /-- Exactly twice the peak count plus two insertion positions preserve that count. -/
 private lemma card_filter_peak_insertion_eq (N : ℕ) (l : List ℕ)

@@ -484,10 +484,8 @@ private theorem exists_comparison_harmonic {n : ℕ} (hn : 0 < n) {y μ t₀ σ 
       HasDerivAt (fun t ↦ c * Real.cos (n * t) + s * Real.sin (n * t)) S' t₀ ∧
       σ * (μ - S') < 0 := by
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
-  have hq : y ^ 2 + μ ^ 2 / n ^ 2 < 1 := by
-    have : μ ^ 2 / n ^ 2 < 1 - y ^ 2 := by
-      rw [div_lt_iff₀ (by positivity)]
-      linarith
+  have hq : μ ^ 2 / n ^ 2 < 1 - y ^ 2 := by
+    rw [div_lt_iff₀ (by positivity)]
     linarith
   set a := Real.sqrt ((1 + (y ^ 2 + μ ^ 2 / n ^ 2)) / 2) with ha
   have ha2 : a ^ 2 = (1 + (y ^ 2 + μ ^ 2 / n ^ 2)) / 2 := Real.sq_sqrt (by positivity)
@@ -495,11 +493,8 @@ private theorem exists_comparison_harmonic {n : ℕ} (hn : 0 < n) {y μ t₀ σ 
   have hμn : 0 ≤ μ ^ 2 / n ^ 2 := by positivity
   have ha1 : a < 1 := by nlinarith
   have hya : |y| < a := abs_lt_of_sq_lt_sq (by nlinarith) ha0.le
-  have hyaI : y / a ∈ Icc (-1 : ℝ) 1 := by
-    have := abs_lt.mp hya
-    constructor
-    · rw [le_div_iff₀ ha0]; linarith
-    · rw [div_le_iff₀ ha0]; linarith
+  have hyaI := abs_le.mp (by rw [abs_div, abs_of_pos ha0, div_le_one ha0]; exact hya.le :
+    |y / a| ≤ 1)
   set u := Real.arccos (y / a) with hu
   have hcosu : Real.cos u = y / a := Real.cos_arccos hyaI.1 hyaI.2
   have hsinu0 : 0 ≤ Real.sin u :=
@@ -514,35 +509,21 @@ private theorem exists_comparison_harmonic {n : ℕ} (hn : 0 < n) {y μ t₀ σ 
   have hK2 : K ^ 2 = n ^ 2 * (a ^ 2 - y ^ 2) := by
     rw [hK, mul_pow, mul_pow, hsinu2]
     field_simp
-  have hμK : |μ| < K := by
-    refine abs_lt_of_sq_lt_sq ?_ hK0
-    rw [hK2]
-    have : μ ^ 2 / n ^ 2 < a ^ 2 - y ^ 2 := by nlinarith
-    rwa [div_lt_iff₀ (by positivity), mul_comm] at this
-  have hfun : (fun t ↦ a * Real.cos (θ - n * t₀) * Real.cos (n * t) +
-      -a * Real.sin (θ - n * t₀) * Real.sin (n * t)) =
-      fun t ↦ a * Real.cos (n * (t - t₀) + θ) :=
-    _root_.funext fun t ↦ (harmonic_eq a θ t₀ t n).symm
+  have hμK : |μ| < K :=
+    abs_lt_of_sq_lt_sq (by rw [hK2, ← div_lt_iff₀' (by positivity)]; nlinarith) hK0
   refine ⟨a, a * Real.cos (θ - n * t₀), -a * Real.sin (θ - n * t₀), σ * K, ha1, ?_, ?_, ?_, ?_⟩
   · intro t
     rw [← harmonic_eq, abs_mul, abs_of_pos ha0]
     exact mul_le_of_le_one_right ha0.le (Real.abs_cos_le_one _)
   · rw [← harmonic_eq, sub_self, mul_zero, zero_add, hcosθ]
     field_simp
-  · rw [hfun]
-    have h1 : HasDerivAt (fun t : ℝ ↦ (n : ℝ) * (t - t₀) + θ) n t₀ := by
+  · have h1 : HasDerivAt (fun t : ℝ ↦ (n : ℝ) * (t - t₀) + θ) n t₀ := by
       simpa using (((hasDerivAt_id t₀).sub_const t₀).const_mul (n : ℝ)).add_const θ
-    have h3 := ((Real.hasDerivAt_cos _).comp t₀ h1).const_mul a
-    convert h3 using 1
-    · rfl
+    convert ((Real.hasDerivAt_cos _).comp t₀ h1).const_mul a using 1
+    · exact _root_.funext fun t ↦ harmonic_eq a θ t₀ t n |>.symm
     · rw [sub_self, mul_zero, zero_add, hsinθ, hK]
       ring
-  · have hσ2 : σ * σ = 1 := by rcases hσ with rfl | rfl <;> norm_num
-    have hσμle : σ * μ ≤ |μ| := by
-      rcases hσ with rfl | rfl
-      · simpa using le_abs_self μ
-      · simpa using neg_le_abs μ
-    nlinarith
+  · rcases hσ with rfl | rfl <;> linarith [(abs_lt.1 hμK).1, (abs_lt.1 hμK).2]
 
 /-- The contradiction in angle coordinates: alternation angles for `p (cos t)` together with a point
 `t₀` strictly inside one of the `2 n` intervals where `μ² < n² (1 - p (cos t₀)²)`, `μ` being the

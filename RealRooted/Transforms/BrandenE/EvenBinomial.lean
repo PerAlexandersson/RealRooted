@@ -64,67 +64,23 @@ private theorem fPolynomial_generalizedEulerian_two_succ (n : ℕ) :
       (1 + C 2 * X) * fPolynomial n (generalizedEulerian 2 n) +
         C 2 * X * (1 + X) *
           (fPolynomial n (generalizedEulerian 2 n)).derivative := by
-  cases n with
-  | zero =>
-      rw [show generalizedEulerian 2 1 = 1 + X by
-        rw [generalizedEulerian, show generalizedEulerian 2 0 = 1 by rfl]
-        simp]
-      rw [show generalizedEulerian 2 0 = 1 by rfl]
-      rw [show (1 + X : ℝ[X]) = monomial 0 1 + monomial 1 1 by
-        rw [monomial_one_one_eq_X]
-        simp,
-        fPolynomial_add, fPolynomial_monomial, fPolynomial_monomial]
-      rw [show (1 : ℝ[X]) = monomial 0 1 by simp, fPolynomial_monomial]
-      norm_num [map_one, map_ofNat]
-      ring
-  | succ n =>
-      let p := generalizedEulerian 2 (n + 1)
-      have hpdeg : p.natDegree = n + 1 :=
-        (generalizedEulerian_invariants (c := 2) (by norm_num) (n + 1)).1
-      have hpderdeg : p.derivative.natDegree ≤ n := by simp_all
-      have hrec :
-          generalizedEulerian 2 (n + 2) =
-            p + C (2 * (n + 1 : ℝ) + 1) * (X * p) +
-              C 2 * (X * p.derivative) +
-                C (-2) * (X * (X * p.derivative)) := by
-        rw [generalizedEulerian_succ]
-        grind
-      rw [hrec]
-      simp only [fPolynomial_add, fPolynomial_C_mul]
-      rw [fPolynomial_succ_of_natDegree_le (by grind)]
-      rw [fPolynomial_X_mul_succ, fPolynomial_X_mul_succ,
-        fPolynomial_X_mul_succ]
-      rw [fPolynomial_X_mul_succ n p.derivative]
-      have hpad :
-          fPolynomial (n + 1) p.derivative =
-            (X + 1) * fPolynomial n p.derivative :=
-        fPolynomial_succ_of_natDegree_le hpderdeg
-      have hder := fPolynomial_derivative
-        (d := n + 1) (p := p) hpdeg.le
-      rw [hpad] at hder
-      rw [hpad]
-      change
-        (X + 1) * fPolynomial (n + 1) p +
-            C (2 * (n + 1 : ℝ) + 1) * (X * fPolynomial (n + 1) p) +
-              C 2 * (X * ((X + 1) * fPolynomial n p.derivative)) +
-                C (-2) * (X * (X * fPolynomial n p.derivative)) =
-          (1 + C 2 * X) * fPolynomial (n + 1) p +
-            C 2 * X * (1 + X) * (fPolynomial (n + 1) p).derivative
-      push_cast at hder ⊢
-      norm_num [map_one, map_ofNat, map_add, map_mul, map_neg] at hder ⊢
-      have hfac :
-          (X + 1) *
-              ((X + 1) * (fPolynomial (n + 1) p).derivative -
-                ((n : ℝ[X]) + 1) * fPolynomial (n + 1) p -
-                  fPolynomial n p.derivative) = 0 := by
-        grind
-      have hx1 : (X + 1 : ℝ[X]) ≠ 0 := by simpa using Polynomial.X_add_C_ne_zero (1 : ℝ)
-      have hcore :
-          (X + 1) * (fPolynomial (n + 1) p).derivative -
-              ((n : ℝ[X]) + 1) * fPolynomial (n + 1) p -
-                fPolynomial n p.derivative = 0 :=
-        (mul_eq_zero.mp hfac).resolve_left hx1
-      grind
+  have hs : C 2 * X * (1 - X) * (generalizedEulerian 2 n).derivative +
+      (1 + C (2 * (n : ℝ) + 1) * X) * generalizedEulerian 2 n =
+        generalizedEulerian 2 (n + 1) := by
+    rw [generalizedEulerian_succ, add_comm]
+  have h := fPolynomial_derivativeRecurrence_step (a := C 2 * X * (1 - X))
+    (b := 1 + C (2 * (n : ℝ) + 1) * X) (by compute_degree)
+    (by compute_degree) (generalizedEulerian_degree_and_monic 2 n).1.le
+    (by rw [hs]; exact (generalizedEulerian_degree_and_monic 2 (n + 1)).1.le)
+  rw [hs] at h
+  have ha : fPolynomial 2 (C 2 * X * (1 - X)) = C 2 * X := by
+    simp [fPolynomial, Finset.sum_range_succ, mul_sub, coeff_X]
+    ring
+  have hb : fPolynomial 1 (1 + C (2 * (n : ℝ) + 1) * X) = X + 1 + C (2 * (n : ℝ) + 1) * X := by
+    simp [fPolynomial, Finset.sum_range_succ, coeff_one]
+  rw [h, ha, hb]
+  simp only [map_add, map_mul, map_natCast, map_one, C_ofNat]
+  ring
 
 /-- The f-polynomial transform of the type-B Eulerian row is the E-image of
 the doubled Pascal power. -/
