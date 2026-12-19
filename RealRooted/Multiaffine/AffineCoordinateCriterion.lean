@@ -95,32 +95,17 @@ theorem isRayleigh_add_X_mul_iff_of_fresh
         (∀ i j x, i ≠ k → j ≠ k →
           eval x (affineRayleighDiscriminant P Q i j) ≤ 0) := by
   classical
-  let F := P + X k * Q
-  have hFma : IsMultiaffine F :=
-    hPma.add (hQma.X_mul_of_notMem_vars hkQ)
   constructor
   · intro hF
-    have hPspec : specializeAt k 0 F = P := by
-      dsimp only [F]
-      have hPfixed : specializeAt k 0 P = P := by
-        apply MvPolynomial.funext
-        intro x
-        rw [eval_specializeAt, eval_update_eq_of_notMem_vars hkP]
-      rw [specializeAt_add, specializeAt_mul, specializeAt_X, hPfixed]
-      simp
-    have hP : IsRayleigh P := by
-      have h := hF.specializeAt k 0
-      rwa [hPspec] at h
     have hPk : pderiv k P = 0 := pderiv_eq_zero_of_notMem_vars hkP
     have hQk : pderiv k Q = 0 := pderiv_eq_zero_of_notMem_vars hkQ
-    have hFderiv : pderiv k F = Q := by
-      dsimp only [F]
-      simp only [map_add, pderiv_mul, pderiv_X_self, hPk, hQk,
-        zero_add, mul_zero, one_mul, add_zero]
-    have hQ : IsRayleigh Q := by
-      have h := hF.pderiv_of_isMultiaffine hFma k
-      rwa [hFderiv] at h
-    refine ⟨hP, hQ, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · have hPfixed : specializeAt k 0 P = P := MvPolynomial.funext fun x => by
+        rw [eval_specializeAt, eval_update_eq_of_notMem_vars hkP]
+      simpa [specializeAt_add, specializeAt_mul, specializeAt_X, hPfixed] using
+        hF.specializeAt k 0
+    · have h := hF.pderiv_of_isMultiaffine (hPma.add (hQma.X_mul_of_notMem_vars hkQ)) k
+      simpa [pderiv_mul, hPk, hQk] using h
     · intro i x
       by_cases hik : i = k
       · subst i
@@ -129,26 +114,20 @@ theorem isRayleigh_add_X_mul_iff_of_fresh
       · rw [← rayleighDifference_add_X_mul_fresh P Q k i hik hkP hkQ]
         exact hF k i x
     · intro i j x hik hjk
-      have hPdiff : k ∉ (rayleighDifference P i j).vars :=
-        notMem_vars_rayleighDifference_of_notMem_vars hkP i j
-      have hQdiff : k ∉ (rayleighDifference Q i j).vars :=
-        notMem_vars_rayleighDifference_of_notMem_vars hkQ i j
-      have hmixed : k ∉ (mixedRayleighDifference P Q i j).vars :=
-        notMem_vars_mixedRayleighDifference_of_notMem_vars hkP hkQ i j
       have hquad (t : ℝ) :
           0 ≤ eval x (rayleighDifference Q i j) * (t * t) +
             eval x (mixedRayleighDifference P Q i j) * t +
             eval x (rayleighDifference P i j) := by
         have h := hF i j (Function.update x k t)
         rw [rayleighDifference_add_X_mul_of_ne P Q k i j hik hjk] at h
-        simp only [map_add, map_mul, map_pow, eval_X,
-          Function.update_self] at h
-        rw [eval_update_eq_of_notMem_vars hPdiff,
-          eval_update_eq_of_notMem_vars hmixed,
-          eval_update_eq_of_notMem_vars hQdiff] at h
+        simp only [map_add, map_mul, map_pow, eval_X, Function.update_self,
+          eval_update_eq_of_notMem_vars (notMem_vars_rayleighDifference_of_notMem_vars hkP i j),
+          eval_update_eq_of_notMem_vars
+            (notMem_vars_mixedRayleighDifference_of_notMem_vars hkP hkQ i j),
+          eval_update_eq_of_notMem_vars (notMem_vars_rayleighDifference_of_notMem_vars hkQ i j)]
+          at h
         linarith
-      simpa [affineRayleighDiscriminant, discrim] using
-        (discrim_le_zero hquad)
+      simpa [affineRayleighDiscriminant, discrim] using (discrim_le_zero hquad)
   · rintro ⟨hP, hQ, hcross, hdisc⟩
     exact hP.add_X_mul_of_fresh hQ hPma hQma hkP hkQ hcross hdisc
 

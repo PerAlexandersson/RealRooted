@@ -276,7 +276,7 @@ private lemma im_eq_zero_of_affine {h : ℂ → ℂ} {a : ℂ}
   exact (mul_eq_zero.1 h4).resolve_right hrpos.ne'
 
 /-- Step 5: the (real) linear coefficient is nonnegative. -/
-private lemma nonneg_of_affine {h : ℂ → ℂ} {γ : ℝ}
+private theorem nonneg_of_affine {h : ℂ → ℂ} {γ : ℝ}
     (ha : ∀ z, h z = h 0 + γ * z) {α β : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i)
     (hβ : ∀ i, 0 ≤ β i) (sα : Summable α) (sβ : Summable β)
     (h1 : ∀ ε : ℝ, 0 < ε → ∃ p : ℕ → ℝ, (∀ n, 0 ≤ p n) ∧ ∀ z : ℂ,
@@ -296,49 +296,35 @@ private lemma nonneg_of_affine {h : ℂ → ℂ} {γ : ℝ}
     ∏' i, (1 + (α i : ℂ) * z)
   set F2 : ℂ → ℂ := fun z => Complex.exp (((-γ / 2 : ℝ) : ℂ) * z - h (-z)) *
     ∏' i, (1 + (β i : ℂ) * z)
-  have hp0 : p 0 = Real.exp ((h 0).re) := by
-    have := congrArg norm ((nonneg_series_zero hu1).symm.trans (show F1 0 = _ by rfl))
-    rw [Complex.norm_real, Real.norm_of_nonneg (hp 0)] at this
-    simpa [F1, Complex.norm_exp] using this
-  have hq0 : q 0 = Real.exp (-(h 0).re) := by
-    have := congrArg norm ((nonneg_series_zero hu2).symm.trans (show F2 0 = _ by rfl))
-    rw [Complex.norm_real, Real.norm_of_nonneg (hq 0)] at this
-    simpa [F2, Complex.norm_exp] using this
+  have key : ∀ {p : ℕ → ℝ} {F : ℂ → ℂ}, (∀ n, 0 ≤ p n) →
+      (∀ z : ℂ, HasSum (fun n => (p n : ℂ) * z ^ n) (F z)) → ∀ r : ℝ, 0 ≤ r →
+      ‖F 0‖ ≤ ‖F r‖ := by
+    intro p F hp hF r hr
+    rw [nonneg_series_zero hF, Complex.norm_real, Real.norm_of_nonneg (hp 0)]
+    exact nonneg_series_ge hp hF hr
   have hbound : ∀ r : ℝ, 0 ≤ r → 1 ≤ K1 * K2 * Real.exp (γ / 2 * r) := by
     intro r hr
-    have l1 : Real.exp ((h 0).re) ≤ ‖F1 r‖ := hp0 ▸ nonneg_series_ge hp hu1 hr
-    have l2 : Real.exp (-(h 0).re) ≤ ‖F2 r‖ := hq0 ▸ nonneg_series_ge hq hu2 hr
-    have hlow : 1 ≤ ‖F1 r‖ * ‖F2 r‖ := by
-      have := mul_le_mul l1 l2 (Real.exp_pos _).le (norm_nonneg _)
-      rwa [← Real.exp_add, add_neg_cancel, Real.exp_zero] at this
+    have h0 : ‖F1 0‖ * ‖F2 0‖ = 1 := by
+      rw [← norm_mul]; simp [F1, F2, ← Complex.exp_add]
     have e : F1 r * F2 r = Complex.exp ((γ * r : ℝ) : ℂ) *
         ((∏' i, (1 + (α i : ℂ) * r)) * ∏' i, (1 + (β i : ℂ) * r)) := by
-      have e : Complex.exp ((γ * r : ℝ) : ℂ) =
-          Complex.exp (h r + ((-γ / 2 : ℝ) : ℂ) * r) *
-            Complex.exp (((-γ / 2 : ℝ) : ℂ) * r - h (-r)) := by
-        rw [← Complex.exp_add]; congr 1; rw [ha r, ha (-r)]; push_cast; ring
       simp only [F1, F2]
-      rw [e]; ring
-    have hup : ‖F1 r‖ * ‖F2 r‖ ≤ K1 * K2 * Real.exp (γ / 2 * r) := by
-      rw [← norm_mul, e, norm_mul, norm_mul, Complex.norm_exp, Complex.ofReal_re]
-      calc
-        Real.exp (γ * r) *
-              (‖∏' i, (1 + (α i : ℂ) * r)‖ * ‖∏' i, (1 + (β i : ℂ) * r)‖) ≤
-            Real.exp (γ * r) *
-              ((K1 * Real.exp (-γ / 4 * r)) * (K2 * Real.exp (-γ / 4 * r))) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul (hK1b r hr) (hK2b r hr) (norm_nonneg _)
-              (by positivity)) (Real.exp_pos _).le
-        _ = K1 * K2 * Real.exp (γ / 2 * r) := by
-          rw [show γ / 2 * r = γ * r + -γ / 4 * r + -γ / 4 * r by ring, Real.exp_add,
-            Real.exp_add]; ring
-    linarith
+      rw [mul_mul_mul_comm, ← Complex.exp_add]
+      congr 2; rw [ha r, ha (-r)]; push_cast; ring
+    have := mul_le_mul (key hp hu1 r hr) (key hq hu2 r hr) (norm_nonneg _) (norm_nonneg _)
+    rw [h0, ← norm_mul, e, norm_mul, norm_mul, Complex.norm_exp, Complex.ofReal_re] at this
+    have h3 := mul_le_mul (hK1b r hr) (hK2b r hr) (norm_nonneg _) (by positivity)
+    calc 1 ≤ _ := this
+      _ ≤ _ := mul_le_mul_of_nonneg_left h3 (Real.exp_pos _).le
+      _ = _ := by
+        rw [show γ / 2 * r = γ * r + -γ / 4 * r + -γ / 4 * r by ring, Real.exp_add,
+          Real.exp_add]; ring
   set L := Real.log (K1 * K2)
   have hKpos : 0 < K1 * K2 := by positivity
   set r : ℝ := 2 * (|L| + 1) / (-γ) with hr
   have hrpos : 0 < r := by apply div_pos (by positivity) (by linarith)
   have hγr : γ / 2 * r = -(|L| + 1) := by
-    have hγ0 : γ ≠ 0 := hneg.ne
-    rw [hr]; field_simp
+    rw [hr]; field_simp [hneg.ne]
   have := hbound r hrpos.le
   rw [hγr, ← Real.exp_log hKpos, ← Real.exp_add] at this
   linarith [Real.one_le_exp_iff.1 this, le_abs_self L]

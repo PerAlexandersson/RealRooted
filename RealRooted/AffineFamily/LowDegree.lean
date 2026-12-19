@@ -65,63 +65,35 @@ private theorem not_degree_gap_ge_two_of_add_left_family_nonneg
       ∀ {μ : ℝ}, 0 < μ → ((C μ * f + g) ≠ 0 ∧ (C μ * f + g).Splits))
     (hgap : f.natDegree + 2 ≤ g.natDegree) :
     False := by
-  let n := f.natDegree
-  let fN := (derivative^[n]) f
-  let gN := (derivative^[n]) g
-  have hg_pos := hgnn.pos_leadingCoeff hg0
-  have hfamilyN :
-      ∀ {μ : ℝ}, 0 < μ → ((gN + C μ * fN) ≠ 0 ∧ (gN + C μ * fN).Splits) := by
+  set n := f.natDegree
+  have hfN_ne : (derivative^[n]) f ≠ 0 := iterate_derivative_ne_zero_of_le_natDegree hf0 le_rfl
+  have hfN_deg : ((derivative^[n]) f).natDegree = 0 :=
+    (natDegree_iterate_derivative_eq_sub hf0 le_rfl).trans (Nat.sub_self _)
+  have hgN_deg : ((derivative^[n]) g).natDegree = g.natDegree - n :=
+    natDegree_iterate_derivative_eq_sub hg0 (by lia)
+  have hfamilyN : ∀ {μ : ℝ}, 0 < μ →
+      (((derivative^[n]) g + C μ * (derivative^[n]) f) ≠ 0 ∧
+        ((derivative^[n]) g + C μ * (derivative^[n]) f).Splits) := by
     intro μ hμ
     have hbase := hfamily hμ
-    have hbase_deg : (C μ * f + g).natDegree = g.natDegree := by
-      apply Polynomial.natDegree_add_eq_right_of_natDegree_lt
-      rw [natDegree_C_mul hμ.ne']
-      lia
-    have hn_lt : n < (C μ * f + g).natDegree := by lia
-    have hder :
-        (((derivative^[n]) (C μ * f + g)) ≠ 0 ∧ ((derivative^[n]) (C μ * f + g)).Splits) :=
-      AffineFamily.isRealRooted_iterate_derivative_of_lt_natDegree hbase.1 hbase.2 hn_lt
-    have hEq :
-        (derivative^[n]) (C μ * f + g) = gN + C μ * fN := by
-      calc
-        (derivative^[n]) (C μ * f + g) =
-            (derivative^[n]) (C μ * f) + (derivative^[n]) g := by simp
-        _ = C μ * (derivative^[n]) f + (derivative^[n]) g := by simp
-        _ = gN + C μ * fN := by grind
-    lia
-  have hfN_deg : fN.natDegree = 0 := by
-    dsimp [fN, n]; simpa using
-      natDegree_iterate_derivative_eq_sub hf0 (le_rfl : f.natDegree ≤ f.natDegree)
-  have hfN_ne : fN ≠ 0 := by
-    dsimp [fN, n]; exact
-      iterate_derivative_ne_zero_of_le_natDegree hf0 (le_rfl : f.natDegree ≤ f.natDegree)
-  have hfN_nonneg : HasNonnegCoeffs fN := by simpa [fN] using hfnn.iterate_derivative n
-  have hfN_C : fN = C (fN.coeff 0) := eq_C_of_natDegree_eq_zero hfN_deg
-  have hfN_coeff_pos : 0 < fN.coeff 0 := by
-    have hfN_pos : 0 < fN.leadingCoeff := hfN_nonneg.pos_leadingCoeff hfN_ne
-    rw [hfN_C] at hfN_pos
-    simpa using hfN_pos
-  have hgN_nonneg : HasNonnegCoeffs gN := by simpa [gN] using hgnn.iterate_derivative n
-  have hgN_deg : gN.natDegree = g.natDegree - n := by
-    dsimp [gN, n]; exact natDegree_iterate_derivative_eq_sub hg0 (by lia)
-  have hgN_deg_ge2 : 2 ≤ gN.natDegree := by lia
-  have hgN_ne : gN ≠ 0 := by
-    dsimp [gN, n]; exact iterate_derivative_ne_zero_of_le_natDegree hg0 (by lia)
-  have hgN_pos : HasPosLeadingCoeff gN := hgN_nonneg.pos_leadingCoeff hgN_ne
-  have hgN_rr : gN ≠ 0 ∧ gN.Splits := by
-    have hdegN : fN.natDegree < gN.natDegree := by lia
-    apply AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_lt
-    · intro μ hμ
-      simpa [add_comm] using hfamilyN hμ
-    · exact hfN_nonneg.pos_leadingCoeff hfN_ne
-    · lia
-    · lia
-  have hposComboC : PosComboRealRooted gN (C (fN.coeff 0)) := by
-    rw [← hfN_C]; exact PosComboRealRooted.of_add_right hfamilyN
-  exact
-    not_posComboRealRooted_right_const_of_natDegree_ge_two
-      (p := gN) (c := fN.coeff 0) hfN_coeff_pos hgN_rr.1 hgN_rr.2 hgN_nonneg hgN_deg_ge2
-      hposComboC
+    have := AffineFamily.isRealRooted_iterate_derivative_of_lt_natDegree hbase.1 hbase.2
+      (n := n) (by
+        rw [natDegree_add_eq_right_of_natDegree_lt (by rw [natDegree_C_mul hμ.ne']; lia)]; lia)
+    simpa [add_comm] using this
+  have hfN_nonneg := hfnn.iterate_derivative n
+  have hgN_nonneg := hgnn.iterate_derivative n
+  have hgN_rr : (derivative^[n]) g ≠ 0 ∧ ((derivative^[n]) g).Splits :=
+    AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegree_lt
+      (fun hμ => by simpa [add_comm] using hfamilyN hμ)
+      (hfN_nonneg.pos_leadingCoeff hfN_ne)
+      (hgN_nonneg.pos_leadingCoeff (iterate_derivative_ne_zero_of_le_natDegree hg0 (by lia)))
+      (by lia)
+  have hfN_C : (derivative^[n]) f = C (((derivative^[n]) f).coeff 0) :=
+    eq_C_of_natDegree_eq_zero hfN_deg
+  have hc : 0 < ((derivative^[n]) f).coeff 0 := by
+    simpa [HasPosLeadingCoeff, leadingCoeff, hfN_deg] using hfN_nonneg.pos_leadingCoeff hfN_ne
+  exact not_posComboRealRooted_right_const_of_natDegree_ge_two hc hgN_rr.1 hgN_rr.2 hgN_nonneg
+    (by lia) (by rw [← hfN_C]; exact PosComboRealRooted.of_add_right hfamilyN)
 
 /-- Affine-family corollary of the positive-family degree-gap obstruction. -/
 private theorem not_degree_gap_ge_two_of_affine_family

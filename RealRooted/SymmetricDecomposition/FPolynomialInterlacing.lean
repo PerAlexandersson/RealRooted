@@ -200,65 +200,33 @@ private theorem not_strictInterl_fPolynomial_of_right_degree_lt_of_sameDegree_le
     (hv_rr_ne : v ≠ 0) (hv_rr_splits : v.Splits)
     (hu_nonneg : HasNonnegCoeffs u) (hv_nonneg : HasNonnegCoeffs v) :
     ¬ StrictInterl (fPolynomial d u) (fPolynomial d v) := by
-  let φ := fun r : ℝ => r / (1 - r)
-  intro h
-  rcases h with ⟨hfu_rr, hfv_rr, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq, hshape⟩
-  have hud_le : u.natDegree ≤ d := by lia
-  have hvd_le : v.natDegree ≤ d := le_of_lt hvd
-  have hd_pos : 0 < d := by lia
-  have hfu_deg : (fPolynomial d u).natDegree = d :=
-    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hud_le hu_nonneg hu_rr_ne
-  have hfv_deg : (fPolynomial d v).natDegree = d :=
-    fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hvd_le hv_nonneg hv_rr_ne
-  have hss_len : ss.length = d :=
-    (hfu_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq).trans hfu_deg
-  have hrs_len : rs.length = d :=
-    (hfv_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq).trans hfv_deg
-  have hud_pad : d - u.natDegree = 0 := by lia
-  have hfu_roots :
-      (fPolynomial d u).roots = u.roots.map φ :=
-    roots_fPolynomial_eq_map_of_natDegree_eq hud hu_rr_ne hu_rr_splits hu_nonneg
-  have hss_gt_neg_one := all_neg_one_lt_of_coe_eq_roots_map hu_nonneg (hss_eq.trans hfu_roots)
+  rintro ⟨hfu_rr, hfv_rr, ss, rs, -, hrs_sorted, hss_eq, hrs_eq, hshape⟩
+  have hss_len := (hfu_rr.2.length_eq_natDegree_of_coe_eq_roots hss_eq).trans
+    (fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hud.le hu_nonneg hu_rr_ne)
+  have hrs_len := (hfv_rr.2.length_eq_natDegree_of_coe_eq_roots hrs_eq).trans
+    (fPolynomial_natDegree_eq_of_hasNonnegCoeffs_of_ne_zero hvd.le hv_nonneg hv_rr_ne)
+  have hss_gt_neg_one := all_neg_one_lt_of_coe_eq_roots_map hu_nonneg
+    (hss_eq.trans (roots_fPolynomial_eq_map_of_natDegree_eq hud hu_rr_ne hu_rr_splits hu_nonneg))
   have hminus_mem : (-1 : ℝ) ∈ rs := by
-    have hminus_mem' : (-1 : ℝ) ∈ (fPolynomial d v).roots :=
-      (mem_roots hfv_rr.1).2 (isRoot_neg_one_fPolynomial_of_natDegree_lt hvd)
-    rw [← hrs_eq] at hminus_mem'; simpa using hminus_mem'
-  cases rs with
-  | nil =>
-      simp_all
-  | cons r rs' =>
-      have hfv_roots :
-          (fPolynomial d v).roots =
-            Multiset.replicate (d - v.natDegree) (-1) + v.roots.map φ := by
-        simpa [φ] using
-          roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs
-            hvd_le hv_rr_ne hv_rr_splits hv_nonneg
-      have hr_ge_neg_one : -1 ≤ r := by
-        have hr_mem : r ∈ (fPolynomial d v).roots := by
-          simpa [hrs_eq] using Multiset.mem_coe.mpr (by simp : r ∈ r :: rs')
-        rw [hfv_roots] at hr_mem
-        rcases Multiset.mem_add.mp hr_mem with hr | hr
-        · have hr' : r = -1 := (Multiset.mem_replicate.mp hr).2
-          simp_all
-        · rcases Multiset.mem_map.mp hr with ⟨s, hs, rfl⟩
-          exact le_of_lt <|
-            neg_one_lt_transformedRoot (roots_nonpos_of_hasNonnegCoeffs hv_nonneg s hs)
-      have hr_eq : r = -1 := by
-        rcases List.mem_cons.mp hminus_mem with hr | hr_tail
-        · lia
-        · have hr_le_neg_one : r ≤ -1 := List.rel_of_pairwise_cons hrs_sorted hr_tail
-          linarith
-      cases ss with
-      | nil =>
-          simp_all
-      | cons s ss' =>
-          rcases hshape with ⟨hlen, _⟩ | ⟨hlen, halt⟩
-          · lia
-          · have hs_le_r : s ≤ r := by
-              have hhalt : s ≤ r ∧ ListInterlaces ss' (r :: rs') := by
-                simpa [ListAlternates] using halt
-              lia
-            have hs_gt_neg_one : -1 < s := hss_gt_neg_one s (by simp); linarith
+    have h : (-1 : ℝ) ∈ (fPolynomial d v).roots := by
+      rw [roots_fPolynomial_eq_padding_map_of_isRealRooted_of_hasNonnegCoeffs hvd.le hv_rr_ne
+        hv_rr_splits hv_nonneg, Multiset.mem_add]
+      exact Or.inl (Multiset.mem_replicate.2 ⟨by lia, rfl⟩)
+    rw [← hrs_eq] at h
+    simpa using h
+  obtain _ | ⟨s, ss'⟩ := ss
+  · simp at hss_len
+    lia
+  obtain _ | ⟨r, rs'⟩ := rs
+  · simp at hminus_mem
+  rcases hshape with ⟨hlen, _⟩ | ⟨_, halt⟩
+  · lia
+  have hs_le_r : s ≤ r := by simpa [ListAlternates] using halt.1
+  have hr_le : r ≤ -1 := by
+    rcases List.mem_cons.mp hminus_mem with h | h
+    · exact h.ge
+    · exact List.rel_of_pairwise_cons hrs_sorted h
+  linarith [hss_gt_neg_one s (by simp)]
 
 private theorem not_strictInterl_fPolynomial_of_left_degree_le_sub_two_of_right_full
     {d : ℕ} {u v : ℝ[X]}

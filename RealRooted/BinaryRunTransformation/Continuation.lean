@@ -63,63 +63,24 @@ theorem hasDerivAt_shiftedBinaryRunDeformation_criticalValue
     HasDerivAt
       (fun u => (shiftedBinaryRunDeformation n p u).eval (ξ u))
       ((shiftedBinaryRunPointing n p t).eval x / t) t := by
-  let B : ℕ → ℝ[X] := fun m =>
-    (binaryRunPolynomial n m).comp (X + 1)
-  have hsum : HasDerivAt
-      (fun u => ∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * u ^ m) * (B m).eval (ξ u))
-      (∑ m ∈ Finset.range (n + 1),
-        ((p.coeff m * ((m : ℝ) * t ^ (m - 1))) * (B m).eval x +
-          (p.coeff m * t ^ m) * ((B m).derivative.eval x * ξ'))) t := by
-    apply HasDerivAt.fun_sum
-    intro m hm
-    convert
-      ((hasDerivAt_pow m t).const_mul (p.coeff m)).mul
-        (((B m).hasDerivAt (ξ t)).comp t hξ) using 1 <;>
-      first
-        | rfl
-        | simp [Function.comp_apply, hξbase]
-  have hfixed : HasDerivAt
-      (fun u => ∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * u ^ m) * (B m).eval x)
-      (∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * ((m : ℝ) * t ^ (m - 1))) * (B m).eval x) t := by
-    apply HasDerivAt.fun_sum
-    exact fun m hm => ((hasDerivAt_pow m t).const_mul (p.coeff m)).mul_const _
-  have hfixed_eq :
-      (∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * ((m : ℝ) * t ^ (m - 1))) * (B m).eval x) =
-        (shiftedBinaryRunPointing n p t).eval x / t := by
-    apply HasDerivAt.unique hfixed
-    convert hasDerivAt_shiftedBinaryRunDeformation_eval hp ht x using 1
-    funext u
-    rw [shiftedBinaryRunDeformation_eq_sum_range hp,
-      Polynomial.eval_finsetSum]
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, B]
-  have hspace_eq :
-      (∑ m ∈ Finset.range (n + 1),
-        (p.coeff m * t ^ m) * ((B m).derivative.eval x * ξ')) = 0 := by
-    have hderiv :
-        (shiftedBinaryRunDeformation n p t).derivative.eval x =
-          ∑ m ∈ Finset.range (n + 1),
-            (p.coeff m * t ^ m) * (B m).derivative.eval x := by
-      rw [shiftedBinaryRunDeformation_eq_sum_range hp]
-      simp only [Polynomial.derivative_sum, Polynomial.derivative_C_mul,
-        Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C, B]
-    calc
-      _ = (∑ m ∈ Finset.range (n + 1),
-          (p.coeff m * t ^ m) * (B m).derivative.eval x) * ξ' := by
-        rw [Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro m hm
-        ring
-      _ = 0 := by rw [← hderiv, hcritical, zero_mul]
-  convert hsum using 1
-  · funext u
-    rw [shiftedBinaryRunDeformation_eq_sum_range hp,
-      Polynomial.eval_finsetSum]
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, B]
-  · rw [Finset.sum_add_distrib, hfixed_eq, hspace_eq, add_zero]
+  subst hξbase
+  obtain ⟨L, hG⟩ : ∃ L, HasFDerivAt
+      (fun z : ℝ × ℝ => (shiftedBinaryRunDeformation n p z.1).eval z.2) L (t, ξ t) :=
+    ⟨_, ((contDiff_shiftedBinaryRunDeformation_eval_prod hp).differentiable
+      (by simp) (t, ξ t)).hasFDerivAt⟩
+  have h1 : L (1, 0) = (shiftedBinaryRunPointing n p t).eval (ξ t) / t := by
+    refine (hG.comp_hasDerivAt t ((hasDerivAt_id t).prodMk (hasDerivAt_const t (ξ t)))).unique ?_
+    exact hasDerivAt_shiftedBinaryRunDeformation_eval hp ht (ξ t)
+  have h2 : L (0, 1) = 0 := by
+    refine Eq.trans ?_ hcritical
+    refine (hG.comp_hasDerivAt (ξ t)
+      ((hasDerivAt_const (ξ t) t).prodMk (hasDerivAt_id _))).unique ?_
+    exact (shiftedBinaryRunDeformation n p t).hasDerivAt (ξ t)
+  have h3 := hG.comp_hasDerivAt t ((hasDerivAt_id t).prodMk hξ)
+  rw [show ((1 : ℝ), ξ') = (1, 0) + ξ' • ((0 : ℝ), (1 : ℝ)) by simp, map_add, map_smul, h1,
+    h2] at h3
+  rw [smul_zero, add_zero] at h3
+  exact h3
 
 /-- The squared critical value has derivative `2 Q Qₜ` along any
 differentiable critical-point branch. -/

@@ -113,68 +113,39 @@ theorem terminalPairMixReal_orderedCutCompatible_zero (m : ℕ) :
     OrderedCutCompatible (terminalPairMixReal m 0)
       (terminalXPairMixReal m 0) := by
   have hm_pos (i : Fin m) : 0 < (m : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt i.isLt
-  have hP_pos (i : Fin m) :
-      HasPosLeadingCoeff (terminalPairMixReal m 0 i) := by
+  have hP_pos (i : Fin m) : HasPosLeadingCoeff (terminalPairMixReal m 0 i) := by
     rw [terminalPairMixReal_zero_closed]
-    exact (hasNonnegCoeffs_C (hm_pos i).le).pos_leadingCoeff
-      (C_ne_zero.mpr (hm_pos i).ne')
-  have hP_nonneg (i : Fin m) :
-      HasNonnegCoeffs (terminalPairMixReal m 0 i) := by
-    rw [terminalPairMixReal_zero_closed]
-    exact hasNonnegCoeffs_C (by positivity)
-  have hP_deg (i : Fin m) :
-      (terminalPairMixReal m 0 i).natDegree ≤ 1 := by
-    rw [terminalPairMixReal_zero_closed]
-    simp
-  have hXP_pos (i : Fin m) :
-      HasPosLeadingCoeff (X * terminalPairMixReal m 0 i) :=
-    (hP_pos i).X_mul
-  have hXP_deg (i : Fin m) :
-      (X * terminalPairMixReal m 0 i).natDegree ≤ 1 := by
+    exact (hasNonnegCoeffs_C (hm_pos i).le).pos_leadingCoeff (C_ne_zero.mpr (hm_pos i).ne')
+  have hP_deg (i : Fin m) : (terminalPairMixReal m 0 i).natDegree ≤ 1 := by
+    simp [terminalPairMixReal_zero_closed]
+  have hXP_deg (i : Fin m) : (X * terminalPairMixReal m 0 i).natDegree ≤ 1 := by
     rw [terminalPairMixReal_zero_closed, natDegree_mul X_ne_zero (C_ne_zero.mpr (hm_pos i).ne')]
     simp
-  have hQ_nonneg (i : Fin m) :
-      HasNonnegCoeffs (terminalXPairMixReal m 0 i) := by
+  have hQ_nonneg (i : Fin m) : HasNonnegCoeffs (terminalXPairMixReal m 0 i) := by
     rw [terminalXPairMixReal_zero_closed]
-    exact
-      (hasNonnegCoeffs_C_mul (by positivity) hasNonnegCoeffs_X).add
-        (hasNonnegCoeffs_C (by positivity))
-  have hQ_pos (i : Fin m) :
-      HasPosLeadingCoeff (terminalXPairMixReal m 0 i) := by
-    apply (hQ_nonneg i).pos_leadingCoeff
+    exact (hasNonnegCoeffs_C_mul (by positivity) hasNonnegCoeffs_X).add
+      (hasNonnegCoeffs_C (by positivity))
+  have hQ_pos (i : Fin m) : HasPosLeadingCoeff (terminalXPairMixReal m 0 i) :=
+    (hQ_nonneg i).pos_leadingCoeff (by
+      rw [terminalXPairMixReal_zero_closed]
+      exact (isRealRooted_affine_factor (s := ((i.val + 1 : ℕ) : ℝ))
+        (t := ((m - (i.val + 1) : ℕ) : ℝ)) (by positivity)).1)
+  have hQ_deg (i : Fin m) : (terminalXPairMixReal m 0 i).natDegree ≤ 1 := by
     rw [terminalXPairMixReal_zero_closed]
-    exact (isRealRooted_affine_factor
-      (s := (((i.val + 1 : ℕ) : ℝ)))
-      (t := (((m - (i.val + 1) : ℕ) : ℝ))) (by positivity)).1
-  have hQ_deg (i : Fin m) :
-      (terminalXPairMixReal m 0 i).natDegree ≤ 1 := by
-    rw [terminalXPairMixReal_zero_closed]
-    simpa using
-      (Polynomial.natDegree_linear
-        (a := (((i.val + 1 : ℕ) : ℝ)))
-        (b := (((m - (i.val + 1) : ℕ) : ℝ))) (by positivity)).le
-  refine ⟨hP_pos, hP_nonneg, hQ_pos, hQ_nonneg, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro i j _
-    exact Compatible.of_posLeadingCoeff_natDegree_le_one
-      (hP_pos j) (hP_pos i) (hP_deg j) (hP_deg i)
-  · intro i j _
-    exact Compatible.of_posLeadingCoeff_natDegree_le_one
-      (hXP_pos j) (hP_pos i) (hXP_deg j) (hP_deg i)
-  · intro i j
-    exact Compatible.of_posLeadingCoeff_natDegree_le_one
-      (hP_pos i) (hQ_pos j) (hP_deg i) (hQ_deg j)
-  · intro i j
-    exact Compatible.of_posLeadingCoeff_natDegree_le_one
-      (hXP_pos i) (hQ_pos j) (hXP_deg i) (hQ_deg j)
-  · intro i j _
-    exact Compatible.of_posLeadingCoeff_natDegree_le_one
-      (hQ_pos i) (hQ_pos j) (hQ_deg i) (hQ_deg j)
-  · intro i j hij
-    rw [terminalXPairMixReal_zero_closed,
-      terminalXPairMixReal_zero_closed]
-    exact compatible_X_mul_affine_affine_of_cross
-      (by positivity) (by positivity) (by positivity) (by positivity)
-      (base_cross hij)
+    simpa using (Polynomial.natDegree_linear (a := ((i.val + 1 : ℕ) : ℝ))
+      (b := ((m - (i.val + 1) : ℕ) : ℝ)) (by positivity)).le
+  refine ⟨hP_pos, fun i ↦ ?_, hQ_pos, hQ_nonneg, fun i j _ ↦ ?_, fun i j _ ↦ ?_,
+    fun i j ↦ ?_, fun i j ↦ ?_, fun i j _ ↦ ?_, fun i j hij ↦ ?_⟩
+  · rw [terminalPairMixReal_zero_closed]
+    exact hasNonnegCoeffs_C (hm_pos i).le
+  · exact .of_posLeadingCoeff_natDegree_le_one (hP_pos j) (hP_pos i) (hP_deg j) (hP_deg i)
+  · exact .of_posLeadingCoeff_natDegree_le_one (hP_pos j).X_mul (hP_pos i) (hXP_deg j) (hP_deg i)
+  · exact .of_posLeadingCoeff_natDegree_le_one (hP_pos i) (hQ_pos j) (hP_deg i) (hQ_deg j)
+  · exact .of_posLeadingCoeff_natDegree_le_one (hP_pos i).X_mul (hQ_pos j) (hXP_deg i) (hQ_deg j)
+  · exact .of_posLeadingCoeff_natDegree_le_one (hQ_pos i) (hQ_pos j) (hQ_deg i) (hQ_deg j)
+  · rw [terminalXPairMixReal_zero_closed, terminalXPairMixReal_zero_closed]
+    exact compatible_X_mul_affine_affine_of_cross (by positivity) (by positivity)
+      (by positivity) (by positivity) (base_cross hij)
 
 /-- The rank-zero N/D states satisfy the structural cut invariant.  The final
 descent coordinate is allowed to be zero by the zero-aware state order. -/

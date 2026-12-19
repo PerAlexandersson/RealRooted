@@ -706,70 +706,48 @@ private lemma LLTData.lower (h : LLTData b μ σ) {ε : ℝ} (hε : 0 < ε) :
     nlinarith
   linarith
 
-private lemma LLTData.upper (h : LLTData b μ σ) {ε : ℝ} (hε : 0 < ε)
+private theorem LLTData.upper (h : LLTData b μ σ) {ε : ℝ} (hε : 0 < ε)
     (hε1 : ε ≤ 1) {T : ℝ} (hT : 0 ≤ T) :
     ∀ᶠ n in atTop, ∀ j, |xs (μ n) (σ n) j| ≤ T →
       σ n * b n j < φ (xs (μ n) (σ n) j) + ε := by
+  have hφ : ∀ y, |y| ≤ T + 1 → φ (T + 1) ≤ φ y := fun y hy =>
+    gpdf_le_of_sq_le (sq_le_sq.2 (by rwa [abs_of_nonneg (add_nonneg hT zero_le_one)]))
   set c := φ (T + 1) / 2 with hc
   have hc0 : 0 < c := by have := gpdf_pos (T + 1); positivity
-  set K : ℕ := ⌈2 / (c * ε)⌉₊ + 2
-  have hK1 : 1 ≤ K := by lia
+  obtain ⟨K, hK⟩ := exists_nat_gt (2 / (c * ε))
+  have hKpos : (0 : ℝ) < K := lt_trans (by positivity) hK
+  have hK1 : 1 ≤ K := by exact_mod_cast hKpos
   have hKbig : 1 < (1 + ((K : ℝ) - 1) * (ε / 2)) * c := by
-    have h1 : 2 / (c * ε) ≤ (⌈2 / (c * ε)⌉₊ : ℝ) := Nat.le_ceil _
-    have : 1 ≤ (⌈2 / (c * ε)⌉₊ : ℝ) * (ε / 2) * c := by
-      calc (1 : ℝ) = 2 / (c * ε) * (ε / 2) * c := by field_simp
-        _ ≤ _ := by gcongr
-    simp only [K]; push_cast
+    rw [div_lt_iff₀ (by positivity)] at hK
     nlinarith
-  have hKpos : (0 : ℝ) < K := by exact_mod_cast hK1
-  set δ := min (ε / 8) (1 / (K : ℝ))
-  have hδ0 : 0 < δ := lt_min (by positivity) (by positivity)
-  set η := δ * ε / 8
-  filter_upwards [h.win η (by positivity), h.lower hc0,
+  obtain ⟨δ, hδ0, hδε, hδK⟩ : ∃ δ : ℝ, 0 < δ ∧ δ ≤ ε / 8 ∧ K * δ ≤ 1 :=
+    ⟨min (ε / 8) (1 / K), lt_min (by positivity) (by positivity), min_le_left _ _,
+      (le_div_iff₀' hKpos).1 (min_le_right _ _)⟩
+  filter_upwards [h.win (δ * ε / 8) (by positivity), h.lower hc0,
     h.sigma.eventually_gt_atTop (1 / δ)] with n hW hlow hσn
   intro j hj
+  obtain ⟨hj1, hj2⟩ := abs_le.1 hj
   have hσ0 : 0 < σ n := lt_trans (by positivity) hσn
-  set M : ℕ := ⌊δ * σ n⌋₊
+  obtain ⟨M, hMa, hMb⟩ : ∃ M : ℕ, (M : ℝ) ≤ δ * σ n ∧ δ * σ n < M + 1 :=
+    ⟨_, Nat.floor_le (by positivity), Nat.lt_floor_add_one _⟩
   have hδσ1 : 1 < δ * σ n := by rwa [div_lt_iff₀ hδ0, mul_comm] at hσn
-  have hMa : (M : ℝ) ≤ δ * σ n := Nat.floor_le (by positivity)
-  have hMb : δ * σ n < M + 1 := Nat.lt_floor_add_one _
-  have hM1 : 1 ≤ M := by
-    have : (1 : ℕ) < M + 1 := by exact_mod_cast (show (1 : ℝ) < M + 1 by linarith)
-    lia
+  have hM1 : 1 ≤ M := by exact_mod_cast (show (0 : ℝ) < M by linarith)
   have hjc : c ≤ φ (xs (μ n) (σ n) j) := by
-    have : φ (T + 1) ≤ φ (xs (μ n) (σ n) j) := gpdf_le_of_sq_le (by
-      have := sq_abs (xs (μ n) (σ n) j)
-      have : |xs (μ n) (σ n) j| ^ 2 ≤ (T + 1) ^ 2 := by
-        have := abs_nonneg (xs (μ n) (σ n) j)
-        nlinarith
-      linarith)
-    have := gpdf_pos (T + 1)
-    linarith
+    linarith [hφ _ (hj.trans (by linarith)), gpdf_pos (T + 1)]
   have hB : c ≤ σ n * b n (j + (K * M : ℕ)) := by
-    have hl := hlow (j + (K * M : ℕ))
     have hx : xs (μ n) (σ n) (j + (K * M : ℕ)) = xs (μ n) (σ n) j + (K * M : ℕ) / σ n := by
       rw [xs_add _ _ hσ0]; norm_cast
-    have hKM : ((K * M : ℕ) : ℝ) / σ n ≤ 1 := by
+    have h1 : ((K * M : ℕ) : ℝ) / σ n ≤ 1 := by
       rw [div_le_one hσ0]; push_cast
-      have : (K : ℝ) * δ ≤ 1 := by
-        have : δ ≤ 1 / K := min_le_right _ _
-        rw [le_div_iff₀ hKpos] at this; linarith
-      nlinarith
-    have hKM0 : (0 : ℝ) ≤ ((K * M : ℕ) : ℝ) / σ n := by positivity
-    have : φ (T + 1) ≤ φ (xs (μ n) (σ n) (j + (K * M : ℕ))) := gpdf_le_of_sq_le (by
-      rw [hx]
-      have h1 := abs_le.1 hj
-      nlinarith)
-    linarith
-  have hsmall : (M : ℝ) / σ n + η * σ n / (M + 1) ≤ ε / 2 := by
-    have t1 : (M : ℝ) / σ n ≤ ε / 8 := by
-      rw [div_le_iff₀ hσ0]
-      have : δ ≤ ε / 8 := min_le_left _ _
-      nlinarith
-    have t2 : η * σ n / ((M : ℝ) + 1) ≤ ε / 8 := by
+      nlinarith [mul_le_mul_of_nonneg_left hMa hKpos.le, mul_le_mul_of_nonneg_right hδK hσ0.le]
+    have h2 : (0 : ℝ) ≤ ((K * M : ℕ) : ℝ) / σ n := by positivity
+    linarith [hφ (xs (μ n) (σ n) (j + (K * M : ℕ))) (abs_le.2 ⟨by rw [hx]; linarith,
+      by rw [hx]; linarith⟩), hlow (j + (K * M : ℕ)), gpdf_pos (T + 1)]
+  have hsmall : (M : ℝ) / σ n + δ * ε / 8 * σ n / (M + 1) ≤ ε / 2 := by
+    have t1 : (M : ℝ) / σ n ≤ ε / 8 := by rw [div_le_iff₀ hσ0]; nlinarith
+    have t2 : δ * ε / 8 * σ n / ((M : ℝ) + 1) ≤ ε / 8 := by
       rw [div_le_iff₀ (by positivity)]
-      have : η * σ n = ε / 8 * (δ * σ n) := by ring
-      rw [this]; gcongr
+      nlinarith [mul_le_mul_of_nonneg_left hMb.le hε.le]
     linarith
   exact upper_det (h.nonneg n) (h.logconc n) (h.nozero n) hσ0 hW hc0 hjc hK1 hM1 hε hε1 hB
     hKbig hsmall

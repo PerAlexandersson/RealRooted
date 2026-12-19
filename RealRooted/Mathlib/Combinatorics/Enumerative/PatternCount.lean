@@ -94,22 +94,6 @@ theorem patternCount_map_of_strictAnti [LinearOrder α] [LinearOrder β]
   rw [hfilter]
   simp only [List.length_map]
 
-private theorem patternCount_block_perm {γ : Type} (a b c d : List γ) :
-    (a ++ b ++ c ++ d).Perm (b ++ d ++ a ++ c) := by
-  have h₁ : (a ++ b ++ c ++ d).Perm (b ++ a ++ c ++ d) := by
-    simpa only [List.append_assoc] using
-      (List.Perm.append_right (c ++ d) (List.perm_append_comm : (a ++ b).Perm (b ++ a)))
-  have h₂ : (b ++ a ++ c ++ d).Perm (b ++ a ++ d ++ c) := by
-    simpa only [List.append_assoc] using
-      (List.Perm.append_left (b ++ a)
-        (List.perm_append_comm : (c ++ d).Perm (d ++ c)))
-  have h₃ : (b ++ a ++ d ++ c).Perm (b ++ d ++ a ++ c) := by
-    simpa only [List.append_assoc] using
-      (List.Perm.append_left b
-        (List.Perm.append_right c
-          (List.perm_append_comm : (a ++ d).Perm (d ++ a))))
-  exact h₁.trans (h₂.trans h₃)
-
 private theorem sublistsLen_append_one_perm (n : ℕ) (l : List α) (a : α) :
     (List.sublistsLen n (l ++ [a])).Perm
       (match n with
@@ -133,49 +117,9 @@ private theorem sublistsLen_append_one_perm (n : ℕ) (l : List α) (a : α) :
         simp [List.sublistsLen_one, List.reverse_append]
       | succ n =>
         simp only [List.cons_append, List.sublistsLen_succ_cons]
+        refine ((ih (n + 2)).append ((ih (n + 1)).map (List.cons b))).trans ?_
         simp only [List.map_append, List.map_map, List.append_assoc]
-        have hleft₀ := (ih (n + 2)).append
-          ((ih (n + 1)).map (List.cons b))
-        have hleft :
-            (List.sublistsLen (n + 2) (l ++ [a]) ++
-              List.map (List.cons b) (List.sublistsLen (n + 1) (l ++ [a]))).Perm
-            ((List.sublistsLen (n + 1) l).map (fun s => s ++ [a]) ++
-              List.sublistsLen (n + 2) l ++
-              List.map (List.cons b)
-                ((List.sublistsLen n l).map (fun s => s ++ [a]) ++
-                  List.sublistsLen (n + 1) l)) := by
-          simpa using hleft₀
-        have hright :
-            ((List.sublistsLen (n + 1) l).map (fun s => s ++ [a]) ++
-              List.sublistsLen (n + 2) l ++
-              List.map (List.cons b)
-                ((List.sublistsLen n l).map (fun s => s ++ [a]) ++
-                  List.sublistsLen (n + 1) l)).Perm
-            ((List.sublistsLen (n + 1) (b :: l)).map (fun s => s ++ [a]) ++
-              List.sublistsLen (n + 2) (b :: l)) := by
-          rw [List.sublistsLen_succ_cons, List.sublistsLen_succ_cons]
-          have hright₀ := List.Perm.append_left
-            ((List.sublistsLen (n + 1) l).map (fun s => s ++ [a]))
-            (List.Perm.append_right
-              (List.map (List.cons b) (List.sublistsLen (n + 1) l))
-              (List.perm_append_comm :
-                (List.sublistsLen (n + 2) l ++
-                  List.map (List.cons b)
-                    ((List.sublistsLen n l).map (fun s => s ++ [a]))).Perm
-                (List.map (List.cons b)
-                    ((List.sublistsLen n l).map (fun s => s ++ [a])) ++
-                  List.sublistsLen (n + 2) l)))
-          have hmap :
-              List.map (List.cons b)
-                  (List.map (fun s => s ++ [a]) (List.sublistsLen n l)) =
-                List.map (fun s => s ++ [a])
-                  (List.map (List.cons b) (List.sublistsLen n l)) := by
-            rw [List.map_map, List.map_map]
-            congr 1
-          nth_rewrite 2 [hmap] at hright₀
-          simpa only [Nat.add_assoc, List.map_append, List.append_assoc] using hright₀
-        simpa [List.map_map, Function.comp_apply, List.append_assoc] using
-          hleft.trans hright
+        exact (List.perm_append_comm_assoc _ _ _).append_left _
 
 private theorem reverse_sublistsLen_perm (n : ℕ) (l : List α) :
     (List.sublistsLen n l.reverse).Perm

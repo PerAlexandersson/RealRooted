@@ -82,40 +82,25 @@ theorem sum_eval_mul_neg_pow_ne_zero {γ : ℕ → ℝ} (hγ : IsPFMultiplierSeq
   set P : ℂ[X] := (taylor x F).comp (C Wx * X) with hP
   have hFx : F.eval x ≠ 0 :=
     eval_complexify_ne_zero_of_splits_of_im_pos hf.splits hf.ne_zero hx
-  have hP0 : P ≠ 0 := by
-    intro h
-    have h0 : P.eval 0 = F.eval x := by simp [hP, taylor_eval]
-    rw [h, eval_zero] at h0
-    exact hFx h0.symm
-  have hFnat : F.natDegree = f.natDegree :=
-    natDegree_map_eq_of_injective Complex.ofRealHom.injective f
+  have hP0 : P ≠ 0 := fun h ↦ hFx (by simpa [hP, taylor_eval] using congrArg (eval 0) h)
   have hPnat : P.natDegree ≤ f.natDegree := by
-    have h1 : (C Wx * X).natDegree ≤ 1 := (natDegree_C_mul_le _ _).trans natDegree_X_le
-    calc P.natDegree ≤ (taylor x F).natDegree * (C Wx * X).natDegree := natDegree_comp_le
-      _ ≤ f.natDegree * 1 := by rw [natDegree_taylor, hFnat]; exact Nat.mul_le_mul_left _ h1
-      _ = f.natDegree := mul_one _
-  have hroots : ∀ z ∈ P.roots, 0 ≤ z.im := by
-    intro z hz
+    refine natDegree_comp_le.trans ?_
+    rw [natDegree_taylor, hF, complexify, natDegree_map_eq_of_injective Complex.ofRealHom.injective]
+    simpa using Nat.mul_le_mul_left f.natDegree ((natDegree_C_mul_le Wx X).trans natDegree_X_le)
+  have hD := IsPFMultiplierSequence.roots_im_nonneg_complexDiagonal hγ hγne hP0 (fun z hz ↦ by
     have hroot : P.eval z = 0 := (mem_roots hP0).mp hz
     rw [hP, eval_comp, eval_mul, eval_C, eval_X, taylor_eval, hF,
       eval_complexify_eq_prod hf.splits] at hroot
     rcases mul_eq_zero.mp hroot with h | h
     · exact absurd (by simpa using h) (leadingCoeff_ne_zero.mpr hf.ne_zero)
     · obtain ⟨r, hr, hrz⟩ := Multiset.mem_map.mp (Multiset.prod_eq_zero_iff.mp h)
-      refine im_nonneg_of_weight_mul_eq hW hA (hf.mem_of_mem_roots hr) hx ?_
-      linear_combination hrz
-  have hD := IsPFMultiplierSequence.roots_im_nonneg_complexDiagonal hγ hγne hP0 hroots
-  have hD0 := realDiagonalOperator_ne_zero hγne hP0
-  have hDnat : (realDiagonalOperator γ P).natDegree < f.natDegree + 1 :=
-    Nat.lt_succ_of_le ((natDegree_realDiagonalOperator_le γ P).trans hPnat)
-  have hterm : ∀ j : ℕ,
+      exact im_nonneg_of_weight_mul_eq hW hA (hf.mem_of_mem_roots hr) hx
+        (by linear_combination hrz))
+  have hterm (j : ℕ) :
       (complexify (C (γ j / (j.factorial : ℝ)) * W ^ j * (derivative^[j]) f)).eval x *
         (-y) ^ j = (realDiagonalOperator γ P).coeff j * (-y) ^ j := by
-    intro j
     have hd : (derivative^[j]) F = C (j.factorial : ℂ) * hasseDeriv j F := by
-      have := congrFun (factorial_smul_hasseDeriv (R := ℂ) (k := j)) F
-      rw [LinearMap.smul_apply, nsmul_eq_mul] at this
-      rw [← this]
+      rw [← factorial_smul_hasseDeriv]
       simp
     have hfact : (j.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
     have hc : complexify (C (γ j / (j.factorial : ℝ)) * W ^ j * (derivative^[j]) f) =
@@ -125,13 +110,12 @@ theorem sum_eval_mul_neg_pow_ne_zero {γ : ℕ → ℝ} (hγ : IsPFMultiplierSeq
     rw [hc, coeff_realDiagonalOperator, hP, comp_C_mul_X_coeff, taylor_coeff, hd]
     simp only [eval_mul, eval_C, eval_pow, hWx]
     field_simp
-  rw [Fin.sum_univ_eq_sum_range (fun j ↦ (complexify (C (γ j / (j.factorial : ℝ)) * W ^ j *
-    (derivative^[j]) f)).eval x * (-y) ^ j) (f.natDegree + 1)]
   simp only [hterm]
-  rw [← eval_eq_sum_range' hDnat]
+  rw [Fin.sum_univ_eq_sum_range (fun j ↦ (realDiagonalOperator γ P).coeff j * (-y) ^ j),
+    ← eval_eq_sum_range'
+      (Nat.lt_succ_of_le ((natDegree_realDiagonalOperator_le γ P).trans hPnat))]
   intro h
-  have hmem : -y ∈ (realDiagonalOperator γ P).roots := (mem_roots hD0).mpr h
-  have := hD _ hmem
+  have := hD _ ((mem_roots (realDiagonalOperator_ne_zero hγne hP0)).mpr h)
   simp only [Complex.neg_im] at this
   linarith
 

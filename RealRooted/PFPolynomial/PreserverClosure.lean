@@ -66,60 +66,28 @@ theorem isPFPolynomial_map_of_isNegativeSimple_of_natDegree_le
   by_cases hp₀ : p = 0
   · simpa [hp₀] using IsPFPolynomial.zero
   have hp_splits : p.Splits := hp.ne_zero_and_splits hp₀ |>.2
-  let n : ℕ := p.natDegree
   let eps : ℕ → ℝ := fun n => 1 / (n + 1 : ℝ)
-  let q : ℕ → ℝ[X] := fun k => iterateTDeriv (-(eps k)) n p
-  have heps_pos (n : ℕ) : 0 < eps n := by
-    dsimp [eps]
-    positivity
+  let q : ℕ → ℝ[X] := fun k => iterateTDeriv (-(eps k)) p.natDegree p
+  have heps_pos (n : ℕ) : 0 < eps n := Nat.one_div_pos_of_nat
   have hq_negative (n : ℕ) : IsNegativeSimple (q n) := by
-    have hq_nonneg : HasNonnegCoeffs (q n) := by
-      dsimp [q]
-      exact hp.hasNonnegCoeffs.iterateTDeriv_neg (heps_pos n).le _
-    have hq_ne : q n ≠ 0 := by
-      dsimp [q]
-      exact iterateTDeriv_ne_zero hp₀
-    have hq_splits : (q n).Splits := by
-      dsimp [q]
-      exact splits_iterateTDeriv_all hp_splits _
-    have hq_simple : HasSimpleRoots (q n) := by
-      dsimp [q]
-      exact hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le
-        (heps_pos n) hp₀ hp_splits le_rfl
-    have hq_pos : HasPosLeadingCoeff (q n) := by
-      dsimp [q]
-      exact hasPosLeadingCoeff_iterateTDeriv.mpr
-        (hp.hasNonnegCoeffs.pos_leadingCoeff hp₀)
-    have hq_coeff_zero : 0 < (q n).coeff 0 := by
-      dsimp [q]
-      exact coeff_zero_iterateTDeriv_neg_pos_of_natDegree_le
+    have hq_coeff_zero : 0 < (q n).coeff 0 :=
+      coeff_zero_iterateTDeriv_neg_pos_of_natDegree_le
         (heps_pos n) hp.hasNonnegCoeffs hp₀ le_rfl
-    refine ⟨hq_ne, hq_splits, hq_simple, hq_pos, ?_⟩
-    intro r hr
-    have hr_nonpos : r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hq_nonneg r hr
-    have hr_ne : r ≠ 0 := by
-      intro hr_zero
-      have hr_root : (q n).IsRoot 0 := by
-        rw [← hr_zero]
-        exact isRoot_of_mem_roots hr
-      have hcoeff_zero : (q n).coeff 0 = 0 := by
-        simpa [Polynomial.IsRoot.def, Polynomial.coeff_zero_eq_eval_zero] using hr_root
-      linarith
-    exact lt_of_le_of_ne hr_nonpos hr_ne
-  have hq_degree : ∀ n, (q n).natDegree ≤ d := by
-    intro n
-    simpa [q] using hpdeg
+    refine ⟨iterateTDeriv_ne_zero hp₀, splits_iterateTDeriv_all hp_splits _,
+      hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le (heps_pos n) hp₀ hp_splits le_rfl,
+      hasPosLeadingCoeff_iterateTDeriv.mpr (hp.hasNonnegCoeffs.pos_leadingCoeff hp₀),
+      fun r hr => lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs
+        (hp.hasNonnegCoeffs.iterateTDeriv_neg (heps_pos n).le _) r hr) ?_⟩
+    rintro rfl
+    have := isRoot_of_mem_roots hr
+    rw [IsRoot.def, ← coeff_zero_eq_eval_zero] at this
+    exact hq_coeff_zero.ne' this
+  have hq_degree : ∀ n, (q n).natDegree ≤ d := fun n => by simpa [q] using hpdeg
   have hneg_eps : Tendsto (fun n => -(eps n)) atTop (𝓝 0) := by
-    have heps : Tendsto eps atTop (𝓝 0) := by
-      simpa [eps, one_div] using
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-    simpa using heps.neg
-  have hq_coeff : ∀ i, Tendsto (fun n => (q n).coeff i) atTop
-      (𝓝 (p.coeff i)) := by
-    intro i
-    dsimp [q]
-    simpa [Function.comp_def, iterateTDeriv_zero_eps] using
-      (continuousAt_coeff_iterateTDeriv_zero n p i).tendsto.comp hneg_eps
+    simpa [eps, one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg
+  have hq_coeff : ∀ i, Tendsto (fun n => (q n).coeff i) atTop (𝓝 (p.coeff i)) := fun i => by
+    simpa [Function.comp_def, iterateTDeriv_zero_eps, q] using
+      (continuousAt_coeff_iterateTDeriv_zero p.natDegree p i).tendsto.comp hneg_eps
   apply IsPFPolynomial.of_coeff_tendsto (fun n => hT (hq_negative n) (hq_degree n))
   exact tendsto_coeff_linearMap_apply_of_coeff_tendsto T hq_degree hq_coeff
 

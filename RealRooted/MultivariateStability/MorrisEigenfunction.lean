@@ -758,56 +758,38 @@ private theorem tendsto_coeff_normalizedMorrisDExp_of_downset_tendsto {N q : ℕ
       (𝓝 ((((morrisDownsetFinBasis lambda hlambda).equivFun.symm y :
         MorrisDownsetSpace q lambda) : MvPolynomial (Fin q) ℝ).coeff m)) := by
   let e := (morrisDownsetFinBasis lambda hlambda).equivFun
-  let Tlin := e.conj (morrisDOnDownset q lambda)
-  let T := LinearMap.toContinuousLinearMap Tlin
+  let T := LinearMap.toContinuousLinearMap (e.conj (morrisDOnDownset q lambda))
   let Jlin := morrisDownsetCoordsToDegree lambda hlambda
   let J := LinearMap.toContinuousLinearMap Jlin
   let x := e (morrisElementaryDownset lambda hlambda)
-  let P := e.symm y
-  change Tendsto (fun t : ℝ =>
-    Real.exp (-t * morrisEigenvalue q lambda) •
-      NormedSpace.exp (t • T) x) atTop (𝓝 y) at hlim
+  dsimp only at hlim
   intro m
   have hJ (z) : J (T z) = morrisDContinuous q N (J z) := by
-    simpa [J, Jlin, T, Tlin, e] using
-      morrisDownsetCoords_intertwines lambda hlambda z
+    simpa [J, Jlin, T, e] using morrisDownsetCoords_intertwines lambda hlambda z
   have hflow (t : ℝ) :
       morrisDegreePolynomial q N
           (J (Real.exp (-t * morrisEigenvalue q lambda) •
             NormedSpace.exp (t • T) x)) =
         normalizedMorrisDExp lambda hlambda t := by
-    rw [map_smul]
-    have hexp := ContinuousLinearMap.map_exp_apply_of_intertwines
+    rw [map_smul, ContinuousLinearMap.map_exp_apply_of_intertwines
       (t • T) (t • morrisDContinuous q N) J (fun z => by
         simp only [smul_apply, map_smul]
-        exact congrArg (t • ·) (hJ z)) x
-    rw [hexp]
-    have hseed : J x = morrisElementaryPoint lambda hlambda := by
-      simpa [J, Jlin, x, e] using
-        morrisDownsetCoords_elementary lambda hlambda
-    rw [hseed]
-    simp only [normalizedMorrisDExp, morrisDExp,
-      morrisDegreePolynomial, map_smul]
+        exact congrArg (t • ·) (hJ z)) x,
+      show J x = morrisElementaryPoint lambda hlambda by
+        simpa [J, Jlin, x, e] using morrisDownsetCoords_elementary lambda hlambda]
+    simp only [normalizedMorrisDExp, morrisDExp, morrisDegreePolynomial, map_smul]
     exact MvPolynomial.smul_eq_C_mul _ _
-  let Llin :
-      (Fin (Fintype.card (MorrisDownsetIndex q lambda) - 1 + 1) → ℝ) →ₗ[ℝ] ℝ :=
-    (MvPolynomial.lcoeff ℝ m).comp
-      ((morrisDegreeSubmodule q N).subtype.comp
-        ((morrisDegreeEquiv q N).symm.toLinearMap.comp Jlin))
-  let L := LinearMap.toContinuousLinearMap Llin
-  have hreal := (L.continuous.tendsto y).comp hlim
-  have hlimit : L y = (P : MvPolynomial (Fin q) ℝ).coeff m := by
+  let L := LinearMap.toContinuousLinearMap
+    ((MvPolynomial.lcoeff ℝ m).comp ((morrisDegreeSubmodule q N).subtype.comp
+      ((morrisDegreeEquiv q N).symm.toLinearMap.comp Jlin)))
+  have hlimit : L y =
+      ((e.symm y : MorrisDownsetSpace q lambda) : MvPolynomial (Fin q) ℝ).coeff m := by
     change (morrisDegreePolynomial q N
       (morrisDownsetCoordsToDegree lambda hlambda y)).coeff m = _
     rw [morrisDownsetCoords_polynomial lambda hlambda]
   rw [← hlimit]
-  apply hreal.congr
-  intro t
-  change (morrisDegreePolynomial q N
-    (J (Real.exp (-t * morrisEigenvalue q lambda) •
-      NormedSpace.exp (t • T) x))).coeff m =
-    (normalizedMorrisDExp lambda hlambda t).coeff m
-  exact congrArg (fun Q : MvPolynomial (Fin q) ℝ => Q.coeff m) (hflow t)
+  exact (L.continuous.tendsto y).comp hlim |>.congr fun t =>
+    congrArg (fun Q : MvPolynomial (Fin q) ℝ => Q.coeff m) (hflow t)
 
 /-- A normalized Morris eigenfunction equals the attracting top eigenvector. -/
 private theorem eq_morrisDownset_of_eigen_topCoeff_of_tendsto {N q : ℕ}

@@ -404,63 +404,35 @@ private theorem exists_bounded_rootMove_chain {xs ys : List ℝ} {n : ℕ}
       ms.getLast? = some (List.replicate n (0 : ℝ) : Multiset ℝ) ∧
       i ≤ j ∧ j ≤ ms.length - 1 ∧ ms.getD i 0 = (xs : Multiset ℝ) ∧
       ms.getD j 0 = (ys : Multiset ℝ) := by
-  let lo := List.replicate n (-1 : ℝ)
-  let hi := List.replicate n (0 : ℝ)
-  have hlo_box : rootsInUnitBox (lo : Multiset ℝ) := by
+  have hlo_box : rootsInUnitBox ((List.replicate n (-1 : ℝ) : List ℝ) : Multiset ℝ) := by
     intro r hr
-    have hr' : r = -1 := (by simpa [lo] using hr : n ≠ 0 ∧ r = -1).2
-    subst r
+    obtain rfl := (by simpa using hr : n ≠ 0 ∧ r = -1).2
     norm_num
-  have hhi_box : rootsInUnitBox (hi : Multiset ℝ) := by
+  have hhi_box : rootsInUnitBox ((List.replicate n (0 : ℝ) : List ℝ) : Multiset ℝ) := by
     intro r hr
-    have hr' : r = 0 := (by simpa [hi] using hr : n ≠ 0 ∧ r = 0).2
-    subst r
+    obtain rfl := (by simpa using hr : n ≠ 0 ∧ r = 0).2
     norm_num
-  have hlo_xs : List.Forall₂ (· ≤ ·) lo xs := by
-    apply List.forall₂_of_length_eq_of_get
-    · simp [lo, hxs_length]
-    · intro i hlo_i hxs_i
-      have hmem : xs[i] ∈ (xs : Multiset ℝ) :=
-        Multiset.mem_coe.mpr (List.getElem_mem hxs_i)
-      simpa [lo] using (hxs_box xs[i] hmem).1
-  have hys_hi : List.Forall₂ (· ≤ ·) ys hi := by
-    apply List.forall₂_of_length_eq_of_get
-    · simp [hi, hys_length]
-    · intro i hys_i hhi_i
-      have hmem : ys[i] ∈ (ys : Multiset ℝ) :=
-        Multiset.mem_coe.mpr (List.getElem_mem hys_i)
-      simpa [hi] using (hys_box ys[i] hmem).2
+  have hlo_xs : List.Forall₂ (· ≤ ·) (List.replicate n (-1 : ℝ)) xs :=
+    List.forall₂_of_length_eq_of_get (by simp [hxs_length]) fun i _ hxs_i => by
+      simpa using (hxs_box xs[i] (Multiset.mem_coe.mpr (List.getElem_mem hxs_i))).1
+  have hys_hi : List.Forall₂ (· ≤ ·) ys (List.replicate n (0 : ℝ)) :=
+    List.forall₂_of_length_eq_of_get (by simp [hys_length]) fun i hys_i _ => by
+      simpa using (hys_box ys[i] (Multiset.mem_coe.mpr (List.getElem_mem hys_i))).2
   obtain ⟨left, _, hleft_head, hleft_last, _, hleft_chain⟩ :=
     exists_rootMove_chain_of_forall₂ hlo_xs hlo_box hxs_box
   obtain ⟨middle, hmiddle0, hmiddle_head, hmiddle_last, _, hmiddle_chain⟩ :=
     exists_rootMove_chain_of_forall₂ hxs_ys hxs_box hys_box
   obtain ⟨right, hright0, hright_head, hright_last, _, hright_chain⟩ :=
     exists_rootMove_chain_of_forall₂ hys_hi hys_box hhi_box
-  have hxs0 : (xs : Multiset ℝ) ≠ 0 := by
-    intro hzero
-    have : xs.length = 0 := by simpa using congrArg Multiset.card hzero
-    lia
-  have hys0 : (ys : Multiset ℝ) ≠ 0 := by
-    intro hzero
-    have : ys.length = 0 := by simpa using congrArg Multiset.card hzero
-    lia
   have hleft_middle := rootMove_chain_append hleft_chain hmiddle_chain
-    hleft_last hmiddle_head hxs0 hxs_box
-  have hleft_middle_last : (left ++ middle).getLast? = some (ys : Multiset ℝ) := by
-    rw [List.getLast?_append, hmiddle_last]
-    rfl
-  have hms_chain := rootMove_chain_append hleft_middle hright_chain
-    hleft_middle_last hright_head hys0 hys_box
-  have hms_head : ((left ++ middle) ++ right).head? = some (lo : Multiset ℝ) := by
-    rw [List.head?_append, List.head?_append, hleft_head]
-    rfl
-  have hms_last : ((left ++ middle) ++ right).getLast? = some (hi : Multiset ℝ) := by
-    rw [List.getLast?_append, hright_last]
-    rfl
+    hleft_last hmiddle_head (Multiset.card_pos.1 (by simp [hxs_length]; lia)) hxs_box
   obtain ⟨i, j, hij, hj, hi_eq, hj_eq⟩ := rootMove_chain_middle_indices
     left middle right hmiddle0 hright0 hmiddle_head hmiddle_last
-  exact ⟨(left ++ middle) ++ right, i, j, hms_chain, hms_head, hms_last,
-    hij, hj, hi_eq, hj_eq⟩
+  exact ⟨(left ++ middle) ++ right, i, j, rootMove_chain_append hleft_middle hright_chain
+    (by rw [List.getLast?_append, hmiddle_last]; rfl) hright_head
+    (Multiset.card_pos.1 (by simp [hys_length]; lia)) hys_box,
+    by rw [List.head?_append, List.head?_append, hleft_head]; rfl,
+    by rw [List.getLast?_append, hright_last]; rfl, hij, hj, hi_eq, hj_eq⟩
 
 /-- The extreme endpoint relation orients every pair along a root-move chain. -/
 private theorem strictInterl_brandenE_of_bounded_rootMove_chain

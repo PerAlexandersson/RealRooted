@@ -51,64 +51,42 @@ private theorem exists_pos_posDef_add_smul {G L : Matrix ι ι 𝕜}
       0 < RCLike.re (star x ⬝ᵥ L *ᵥ x)) :
     ∃ ε : ℝ, 0 < ε ∧ (G + ε • L).PosDef := by
   classical
-  let S : Set (ι → 𝕜) := {x | ‖x‖ = 1}
-  have hSc : IsCompact S := by
-    simpa only [Metric.sphere, dist_zero_right] using isCompact_sphere (0 : ι → 𝕜) 1
+  let S : Set (ι → 𝕜) := Metric.sphere 0 1
   have hqG : Continuous fun x : ι → 𝕜 => RCLike.re (star x ⬝ᵥ G *ᵥ x) := by fun_prop
   have hqL : Continuous fun x : ι → 𝕜 => RCLike.re (star x ⬝ᵥ L *ᵥ x) := by fun_prop
-  obtain ⟨M, hM⟩ := hSc.exists_bound_of_continuousOn hqL.continuousOn
-  let T : Set (ι → 𝕜) := S ∩ {x | RCLike.re (star x ⬝ᵥ L *ᵥ x) ≤ 0}
-  have hTc : IsCompact T := hSc.inter_right (isClosed_le hqL continuous_const)
+  obtain ⟨M, hM⟩ := (isCompact_sphere (0 : ι → 𝕜) 1).exists_bound_of_continuousOn hqL.continuousOn
+  have hTc : IsCompact (S ∩ {x | RCLike.re (star x ⬝ᵥ L *ᵥ x) ≤ 0}) :=
+    (isCompact_sphere (0 : ι → 𝕜) 1).inter_right (isClosed_le hqL continuous_const)
   have hkey : ∃ ε : ℝ, 0 < ε ∧ ∀ x ∈ S,
       0 < RCLike.re (star x ⬝ᵥ G *ᵥ x) + ε * RCLike.re (star x ⬝ᵥ L *ᵥ x) := by
-    rcases T.eq_empty_or_nonempty with hT | hT
+    rcases (S ∩ {x | RCLike.re (star x ⬝ᵥ L *ᵥ x) ≤ 0}).eq_empty_or_nonempty with hT | hT
     · refine ⟨1, one_pos, fun x hx => ?_⟩
       have hp : 0 < RCLike.re (star x ⬝ᵥ L *ᵥ x) := by
         by_contra! hn
-        have hxT : x ∈ T := ⟨hx, hn⟩
-        rwa [hT] at hxT
+        exact Set.eq_empty_iff_forall_notMem.1 hT x ⟨hx, hn⟩
       linarith [hG.re_dotProduct_nonneg x]
     · obtain ⟨x₀, hx₀, hmin⟩ := hTc.exists_isMinOn hT hqG.continuousOn
       have hm : 0 < RCLike.re (star x₀ ⬝ᵥ G *ᵥ x₀) := by
-        apply lt_of_le_of_ne (hG.re_dotProduct_nonneg x₀)
-        intro hz
-        have hquad : star x₀ ⬝ᵥ G *ᵥ x₀ = 0 := by
-          apply RCLike.ext
-          · simpa only [map_zero] using hz.symm
-          · simpa only [map_zero] using hG.isHermitian.im_star_dotProduct_mulVec_self x₀
-        have hk := (hG.dotProduct_mulVec_zero_iff).mp hquad
-        have hxne : x₀ ≠ 0 := by
-          intro he
-          have := hx₀.1
-          simp only [S, Set.mem_ofPred_eq, he, norm_zero, zero_ne_one] at this
-        exact (not_lt_of_ge hx₀.2) (hker x₀ hxne hk)
-      have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM x₀ hx₀.1)
-      let m := RCLike.re (star x₀ ⬝ᵥ G *ᵥ x₀)
-      have hε : 0 < m / (M + 1) := by positivity
-      refine ⟨m / (M + 1), hε, fun x hx => ?_⟩
+        refine lt_of_le_of_ne (hG.re_dotProduct_nonneg x₀) fun hz => ?_
+        have hk := (hG.dotProduct_mulVec_zero_iff).mp (RCLike.ext
+          (by simpa only [map_zero] using hz.symm)
+          (by simpa only [map_zero] using hG.isHermitian.im_star_dotProduct_mulVec_self x₀))
+        exact (not_lt_of_ge hx₀.2) (hker x₀ (by rintro rfl; simp [S] at hx₀) hk)
+      set m := RCLike.re (star x₀ ⬝ᵥ G *ᵥ x₀)
+      have hε : 0 < m / (|M| + 1) := by positivity
+      refine ⟨_, hε, fun x hx => ?_⟩
       by_cases hp : 0 < RCLike.re (star x ⬝ᵥ L *ᵥ x)
       · exact add_pos_of_nonneg_of_pos (hG.re_dotProduct_nonneg x) (mul_pos hε hp)
-      · have hxT : x ∈ T := ⟨hx, le_of_not_gt hp⟩
-        have hlow : m ≤ RCLike.re (star x ⬝ᵥ G *ᵥ x) := hmin hxT
-        have hbound : |RCLike.re (star x ⬝ᵥ L *ᵥ x)| ≤ M := by
-          simpa only [Real.norm_eq_abs] using hM x hx
-        have hprod := mul_le_mul_of_nonneg_left (abs_le.mp hbound).1 hε.le
-        have hstrict : m / (M + 1) * M < m := by
-          rw [div_mul_eq_mul_div, div_lt_iff₀ (by linarith : 0 < M + 1)]
-          nlinarith
-        linarith
+      · have hlow : m ≤ _ := hmin ⟨hx, le_of_not_gt hp⟩
+        have hb := (abs_le.mp (by simpa using (hM x hx).trans (le_abs_self M))).1
+        have he := div_mul_cancel₀ m (by positivity : |M| + 1 ≠ 0)
+        nlinarith [mul_le_mul_of_nonneg_left hb hε.le]
   obtain ⟨ε, hε, hkey⟩ := hkey
-  refine ⟨ε, hε, PosDef.of_dotProduct_mulVec_pos
-    (hG.isHermitian.add (hL.smul (show IsSelfAdjoint ε from star_trivial ε))) ?_⟩
-  intro x hx
-  apply RCLike.pos_iff.mpr
   have hherm := hG.isHermitian.add (hL.smul (show IsSelfAdjoint ε from star_trivial ε))
-  refine ⟨?_, hherm.im_star_dotProduct_mulVec_self x⟩
+  refine ⟨ε, hε, PosDef.of_dotProduct_mulVec_pos hherm fun x hx => ?_⟩
+  refine RCLike.pos_iff.mpr ⟨?_, hherm.im_star_dotProduct_mulVec_self x⟩
   have hxnorm : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  have hs : ‖x‖⁻¹ • x ∈ S := by
-    change ‖‖x‖⁻¹ • x‖ = 1
-    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hxnorm.ne']
-  have hp := hkey _ hs
+  have hp := hkey (‖x‖⁻¹ • x) (by simp [S, norm_smul, hxnorm.ne'])
   rw [← re_quadratic_add_smul, re_quadratic_smul] at hp
   exact pos_of_mul_pos_right hp (sq_nonneg _)
 

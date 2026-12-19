@@ -507,49 +507,31 @@ private theorem jacobiCoefficientPolynomial_step
   have hupos : 0 < u := by
     dsimp only [u, jacobiCoefficientDerivativeWeight]
     nlinarith
-  have hraw := jacobiCoefficientPolynomial_derivative_recurrence m ha hb
-  have hrec : F = A * f + B * f.derivative := by
-    calc
-      F = C (r⁻¹) * (C r * F) := by
-        rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hrpos.ne', C_1, one_mul]
-      _ = C (r⁻¹) * ((C r + C v * X) * f +
-          (C u * X * (1 - X)) * f.derivative) := by
-        rw [hraw]
-      _ = A * f + B * f.derivative := by
-        dsimp only [A, B]
-        ring
   have hfpos := jacobiCoefficientPolynomial_hasPosLeadingCoeff m ha hb
-  have hFpos := jacobiCoefficientPolynomial_hasPosLeadingCoeff (m + 1) ha hb
+  have hrec : F = A * f + B * f.derivative := by
+    apply mul_left_cancel₀ (C_ne_zero.2 hrpos.ne')
+    rw [jacobiCoefficientPolynomial_derivative_recurrence m ha hb]
+    have hinv : C r * C r⁻¹ = 1 := by rw [← C_mul, mul_inv_cancel₀ hrpos.ne', C_1]
+    linear_combination (-((C r + C v * X) * f + (C u * X * (1 - X)) * f.derivative)) * hinv
   have hBneg : ∀ x, f.IsRoot x → B.eval x < 0 := by
     intro x hx
-    have hxle : x ≤ 0 := roots_nonpos_of_realrooted_of_nonneg_coeffs
-      ⟨hfpos.ne_zero, hsplits⟩
+    have hxle := roots_nonpos_of_realrooted_of_nonneg_coeffs ⟨hfpos.ne_zero, hsplits⟩
       (jacobiCoefficientPolynomial_hasNonnegCoeffs m ha hb) x hx
-    have hxne : x ≠ 0 := by
-      intro hx0
-      subst x
+    have hxneg : x < 0 := lt_of_le_of_ne hxle (by
+      rintro rfl
       rw [Polynomial.IsRoot.def, ← coeff_zero_eq_eval_zero,
         jacobiCoefficientPolynomial_coeff_zero] at hx
-      exact one_ne_zero hx
-    have hxneg : x < 0 := lt_of_le_of_ne hxle hxne
-    dsimp only [B]
-    simp only [eval_mul, eval_C, eval_X, eval_sub, eval_one]
-    have hone : 0 < 1 - x := by linarith
-    have hrinv : 0 < r⁻¹ := inv_pos.mpr hrpos
-    have hux : u * x < 0 := mul_neg_of_pos_of_neg hupos hxneg
-    have huxone : u * x * (1 - x) < 0 := mul_neg_of_neg_of_pos hux hone
-    exact mul_neg_of_pos_of_neg hrinv huxone
-  have hpair := strictInterl_and_hasSimpleRoots_of_interlaces_eval_mul_neg_succ
-    hsplits hfpos hFpos (by
-      rw [natDegree_jacobiCoefficientPolynomial m ha hb]
-      exact hm) (by
-      rw [natDegree_jacobiCoefficientPolynomial m ha hb,
-        natDegree_jacobiCoefficientPolynomial (m + 1) ha hb])
-    hsimple hrec hBneg
-  refine ⟨hpair.1, hpair.2, ?_⟩
-  apply noCommonRoot_of_auxiliary_sign hrec
-  · exact fun x hx => mul_self_pos.mpr (hsimple.eval_derivative_ne_zero hx)
-  · exact hBneg
+      exact one_ne_zero hx)
+    simp only [B, eval_mul, eval_C, eval_X, eval_sub, eval_one]
+    exact mul_neg_of_pos_of_neg (inv_pos.2 hrpos)
+      (mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hupos hxneg) (by linarith))
+  obtain ⟨h1, h2⟩ := strictInterl_and_hasSimpleRoots_of_interlaces_eval_mul_neg_succ
+    hsplits hfpos (jacobiCoefficientPolynomial_hasPosLeadingCoeff (m + 1) ha hb)
+    (by rw [natDegree_jacobiCoefficientPolynomial m ha hb]; exact hm)
+    (by rw [natDegree_jacobiCoefficientPolynomial m ha hb,
+      natDegree_jacobiCoefficientPolynomial (m + 1) ha hb]) hsimple hrec hBneg
+  exact ⟨h1, h2, noCommonRoot_of_auxiliary_sign hrec
+    (fun x hx => mul_self_pos.mpr (hsimple.eval_derivative_ne_zero hx)) hBneg⟩
 
 private theorem jacobiCoefficientPolynomial_succ_package
     (n : ℕ) {a b : ℝ} (ha : -1 < a) (hb : -1 < b) :

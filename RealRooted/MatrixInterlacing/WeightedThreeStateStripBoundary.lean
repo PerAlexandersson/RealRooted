@@ -70,6 +70,7 @@ theorem weightedStripRow_no_common_root_zero {e : ℝ} (he : 0 ≤ e)
   have hs : 0 < s := neg_pos.mpr hxneg
   have hv : 0 < v := Real.sqrt_pos.mpr hs
   have hv2 : v ^ 2 = s := Real.sq_sqrt hs.le
+  have hd : 0 < 1 - e := by linarith
   have hres : ((0 : ℝ) ^ 2 + e * s) / (3 * 0 ^ 2 + s) = e := by
     field_simp [hs.ne']
     ring
@@ -84,47 +85,30 @@ theorem weightedStripRow_no_common_root_zero {e : ℝ} (he : 0 ≤ e)
       Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, z,
       Complex.ofReal_zero, zero_div, add_zero] at h
     nlinarith [h]
-  have hn : n ≠ 0 := by
-    intro h
-    subst n
-    have h0 := (weightedStripRow_initial 0 e).1
-    rw [h0] at hx
-    simp [Polynomial.IsRoot.def] at hx
   intro hnext
-  have hnzero : e + (1 - e) * (z ^ n).re = 0 := (heval n).symm.trans hx
-  have hnextzero : e + (1 - e) * (z ^ n * z).re = 0 := by
-    rw [← pow_succ]
-    exact (heval (n + 1)).symm.trans hnext
+  have h0 := (heval n).symm.trans hx
+  have h1 := (heval (n + 1)).symm.trans hnext
+  rw [pow_succ, Complex.mul_re] at h1
+  have hzre : z.re = 1 := by simp [z]
+  have hzim : z.im = v := by simp [z]
+  rw [hzre, hzim] at h1
   have him : (z ^ n).im = 0 := by
-    have hreal : z.re = 1 := by simp [z]
-    have himag : z.im = v := by simp [z]
-    rw [Complex.mul_re, hreal, himag] at hnextzero
-    have hzero : (1 - e) * ((z ^ n).im * v) = 0 := by nlinarith [hnzero, hnextzero]
-    have hp : (z ^ n).im * v = 0 :=
-      (mul_eq_zero.mp hzero).resolve_left (by linarith)
-    exact (mul_eq_zero.mp hp).resolve_right hv.ne'
-  have hre : |(z ^ n).re| ≤ 1 := by
-    have hd : 0 < 1 - e := by linarith
-    have heq : (z ^ n).re = -e / (1 - e) :=
-      (eq_div_iff hd.ne').mpr (by nlinarith [hnzero])
-    rw [heq, abs_div, abs_neg, abs_of_nonneg he, abs_of_pos hd]
-    exact (div_le_iff₀ hd).mpr (by linarith)
-  have hnorm : ‖z ^ n‖ ≤ 1 := by
-    have heq : z ^ n = ((z ^ n).re : ℝ) := by apply Complex.ext <;> simp [him]
-    rwa [heq, Complex.norm_real]
-  have hz : 1 < ‖z‖ := by
-    have hz2 : ‖z‖ ^ 2 = 1 + s := by
-      rw [Complex.sq_norm]
-      simp only [Complex.normSq_apply, z, Complex.add_re, Complex.one_re,
-        Complex.mul_re, Complex.ofReal_re, Complex.I_re, mul_zero, Complex.ofReal_im,
-        Complex.I_im, sub_zero, add_zero, Complex.add_im, Complex.one_im,
-        Complex.mul_im, mul_one]
-      nlinarith [hv2]
-    nlinarith [norm_nonneg z]
-  have hstrict : 1 < ‖z ^ n‖ := by
-    rw [norm_pow]
-    exact one_lt_pow₀ hz hn
-  exact (not_lt_of_ge hnorm) hstrict
+    have : (1 - e) * v * (z ^ n).im = 0 := by linear_combination h0 - h1
+    exact (mul_eq_zero.1 this).resolve_left (mul_pos hd hv).ne'
+  have hn : n ≠ 0 := by
+    rintro rfl
+    simp at h0
+  have hz2 : ‖z‖ ^ 2 = 1 + s := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp [z]
+    nlinarith [hv2]
+  have hz : 1 < ‖z‖ := by nlinarith [norm_nonneg z]
+  have h2 := Complex.abs_re_eq_norm.2 him
+  have h3 := one_lt_pow₀ hz hn
+  rw [← norm_pow] at h3
+  have h4 : (z ^ n).re ≤ 0 := by nlinarith [he]
+  have : |(z ^ n).re| ≤ 1 := abs_le.2 ⟨by nlinarith, h4.trans zero_le_one⟩
+  linarith
 
 /-- Weak adjacent interlacing extends continuously to `rho=0`. -/
 theorem weightedStripRow_interl_succ {rho e : ℝ} (hrho : 0 ≤ rho)
