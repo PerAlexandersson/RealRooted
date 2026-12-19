@@ -472,41 +472,20 @@ lemma interlace_of_interlaced_roots {n : ℕ} {p : ℝ[X]} (hp_ne : p ≠ 0)
     (hu_lo : ∀ i : Fin n, s i < u i.succ)
     (k : Fin n) : t k.castSucc < s k ∧ s k < t k.succ := by
   have h_le : k.val + 1 ≤ n + 1 := by lia
-  let g_low : Fin (k.val + 1) → ℝ := fun j ↦ u (Fin.castLE h_le j)
-  have hg_low_lt (j : Fin (k.val + 1)) : g_low j < s k := by
-    simp only [g_low]
-    have h_lt' : (Fin.castLE h_le j).val < n := by
-      simp [Fin.castLE]
-      lia
-    refine (hu_hi ⟨(Fin.castLE h_le j).val, h_lt'⟩).trans_le
-      (hs_mono.monotone ?_)
-    simp only [Fin.le_def, Fin.val_castLE]
-    lia
-  have hg_low_mono : StrictMono g_low :=
-    fun a b hab ↦ hu_mono (Fin.strictMono_castLE h_le hab)
   have h_card_l : k.val + 1 ≤ (Finset.univ.filter (fun i ↦ t i < s k)).card :=
-    card_lt_le_of_inj_roots ht_surj hp_ne g_low hg_low_mono.injective
-      (fun j ↦ hu_root _) hg_low_lt
-  have h_lt_high (j : Fin (n - k.val)) : k.val + j.val + 1 < n + 1 := by lia
-  let g_high : Fin (n - k.val) → ℝ := fun j => u ⟨k.val + j.val + 1, h_lt_high j⟩
-  have hg_high_gt (j : Fin (n - k.val)) : s k < g_high j := by
-    simp only [g_high]
-    have h_pos' : k.val + j.val < n := by lia
-    refine (hs_mono.monotone ?_).trans_lt (hu_lo ⟨k.val + j.val, h_pos'⟩)
-    simp only [Fin.le_def]
-    lia
-  have hg_high_mono : StrictMono g_high := fun a b hab ↦ hu_mono (by simpa using hab)
+    card_lt_le_of_inj_roots ht_surj hp_ne (fun j : Fin (k.val + 1) ↦ u (Fin.castLE h_le j))
+      (hu_mono.comp (Fin.strictMono_castLE h_le)).injective (fun j ↦ hu_root _)
+      fun j ↦ (hu_hi ⟨j, by lia⟩).trans_le
+        (hs_mono.monotone (Fin.le_def.2 (show (j : ℕ) ≤ k by lia)))
   have h_card_h : n - k.val ≤ (Finset.univ.filter (fun i ↦ s k < t i)).card :=
-    card_gt_le_of_inj_roots ht_surj hp_ne g_high hg_high_mono.injective
-      (fun j ↦ hu_root _) hg_high_gt
+    card_gt_le_of_inj_roots ht_surj hp_ne
+      (fun j : Fin (n - k.val) ↦ u ⟨k.val + j.val + 1, by lia⟩)
+      (fun a b hab ↦ Fin.ext (by simpa using congrArg Fin.val (hu_mono.injective hab)))
+      (fun j ↦ hu_root _)
+      fun j ↦ (hu_lo k).trans_le (hu_mono.monotone (Fin.le_def.2 (by simp)))
   refine ⟨apply_lt_of_card_lt_le ht_mono h_card_l, lt_apply_of_card_le_le ht_mono ?_⟩
-  have h_part : (Finset.univ.filter (fun i ↦ t i ≤ s k)).card +
-      (Finset.univ.filter (fun i ↦ s k < t i)).card = n + 1 := by
-    have h_eq : (Finset.univ.filter (fun i : Fin (n + 1) ↦ s k < t i)) =
-        (Finset.univ.filter (fun i => ¬ t i ≤ s k)) := by
-      simp
-    rw [h_eq, Finset.card_filter_add_card_filter_not]
-    simp
+  have h_part := Finset.univ.card_filter_add_card_filter_not (fun i : Fin (n + 1) ↦ t i ≤ s k)
+  simp only [not_le, Finset.card_univ, Fintype.card_fin] at h_part
   simp only [Fin.val_succ]
   lia
 

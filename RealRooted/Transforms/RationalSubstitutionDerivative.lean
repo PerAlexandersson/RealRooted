@@ -115,43 +115,15 @@ private theorem homogenizedSubstitution_firstDerivative_monomial
           homogenizedSubstitution N A B (C c * X ^ k) +
         substitutionWronskian A B *
           homogenizedSubstitution N A B (C c * X ^ k).derivative := by
-  cases k with
-  | zero =>
-      rw [homogenizedSubstitution_C_mul_X_pow A B c hk,
-        derivative_C_mul_X_pow]
-      simp only [pow_zero, mul_one, Nat.sub_zero, Nat.cast_zero, mul_zero,
-        C_0, zero_mul, homogenizedSubstitution_zero, add_zero]
-      cases N with
-      | zero => simp
-      | succ N =>
-          rw [derivative_mul, derivative_C, derivative_pow]
-          simp only [zero_mul, zero_add, Nat.succ_sub_one, Nat.cast_succ]
-          rw [pow_succ]
-          ring
-  | succ k =>
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
-      rw [homogenizedSubstitution_C_mul_X_pow A B c
-          (Nat.le_add_right (k + 1) m),
-        derivative_C_mul_X_pow]
-      simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
-      rw [homogenizedSubstitution_C_mul_X_pow A B (c * (k + 1))]
-      · rw [Nat.add_sub_cancel_left]
-        have hsub : k + 1 + m - k = m + 1 := by
-          rw [Nat.add_assoc, Nat.add_sub_cancel_left, Nat.add_comm]
-        rw [hsub]
-        cases m with
-        | zero =>
-            simp [substitutionWronskian, derivative_mul, derivative_pow]
-            ring
-        | succ m =>
-            simp only [derivative_mul, derivative_C, zero_mul, zero_add,
-              derivative_pow, Nat.cast_add, Nat.cast_one,
-              Nat.succ_sub_one]
-            simp only [pow_succ]
-            simp [substitutionWronskian]
-            ring
-      · rw [Nat.add_assoc]
-        exact Nat.le_add_right k (1 + m)
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+  rw [homogenizedSubstitution_C_mul_X_pow A B c hk, derivative_C_mul_X_pow]
+  rcases k with _ | k
+  · cases m <;> simp [derivative_pow]
+    ring
+  · rw [homogenizedSubstitution_C_mul_X_pow A B _ (by lia), Nat.add_sub_cancel,
+      show k + 1 + m - k = m + 1 by lia]
+    rcases m with _ | m <;>
+      simp [substitutionWronskian, derivative_mul, derivative_pow] <;> ring
 
 /-- First derivatives pass through homogeneous substitution according to the
 polynomial chain rule, without division by the denominator. -/

@@ -549,41 +549,26 @@ theorem interiorNodal_succAbove
         x (k.succ.castSucc.succAbove i.castSucc.castSucc) *
           x (k.succ.castSucc.succAbove i.succ.succ) < 0 := by
   intro i hi
-  by_cases hki : (k : ℕ) < (i : ℕ)
-  · have hp : k.succ.castSucc ≤ i.castSucc.castSucc.castSucc := by
-      change (k : ℕ) + 1 ≤ (i : ℕ)
-      lia
-    rcases Fin.succAbove_triple_eq_succ_of_le_left k.succ.castSucc i hp with
-      ⟨hleft, hcenter, hright⟩
-    rw [hcenter] at hi
-    rw [hleft, hright]
+  rcases lt_trichotomy (k : ℕ) i with hki | hki | hki
+  · obtain ⟨hl, hc, hr⟩ := Fin.succAbove_triple_eq_succ_of_le_left k.succ.castSucc i
+      (Fin.le_def.2 (by simp; lia))
+    rw [hc] at hi
+    rw [hl, hr]
     simpa using hnodal i.succ (by simpa using hi)
-  · by_cases hik : (i : ℕ) < (k : ℕ)
-    · by_cases hnext : (k : ℕ) = (i : ℕ) + 1
-      · have hkeq : k = i.succ :=
-          Fin.ext hnext
-        subst k
-        have hn := hnodal i.succ (by simpa using hk)
-        have hne := Fin.succAbove_center_ne_zero_of_omit_right_mul_neg x i
-          (by simpa using hn)
-        exact (hne (by simpa using hi)).elim
-      · have hp : i.succ.succ.castSucc < k.succ.castSucc := by
-          change (i : ℕ) + 2 < (k : ℕ) + 1
-          lia
-        rcases Fin.succAbove_triple_eq_castSucc_of_right_lt k.succ.castSucc i hp with
-          ⟨hleft, hcenter, hright⟩
-        rw [hcenter] at hi
-        rw [hleft, hright]
-        simpa using hnodal i.castSucc (by simpa using hi)
-    · have hkeq : k = i.castSucc := by
-        apply Fin.ext
-        change (k : ℕ) = (i : ℕ)
-        lia
-      subst k
-      have hn := hnodal i.castSucc (by simpa using hk)
-      have hne := Fin.succAbove_center_ne_zero_of_mul_neg x i
-        (by simpa using hn)
-      exact (hne (by simpa using hi)).elim
+  · obtain rfl : k = i.castSucc := Fin.ext hki
+    have hn := hnodal i.castSucc (by simpa using hk)
+    exact (Fin.succAbove_center_ne_zero_of_mul_neg x i (by simpa using hn)
+      (by simpa using hi)).elim
+  · by_cases hnext : (k : ℕ) = (i : ℕ) + 1
+    · obtain rfl : k = i.succ := Fin.ext hnext
+      have hn := hnodal i.succ (by simpa using hk)
+      exact (Fin.succAbove_center_ne_zero_of_omit_right_mul_neg x i (by simpa using hn)
+        (by simpa using hi)).elim
+    · obtain ⟨hl, hc, hr⟩ := Fin.succAbove_triple_eq_castSucc_of_right_lt k.succ.castSucc i
+        (Fin.lt_def.2 (by simp; lia))
+      rw [hc] at hi
+      rw [hl, hr]
+      simpa using hnodal i.castSucc (by simpa using hi)
 
 /-- Removing a zero coordinate does not change the filtered sign list. -/
 private theorem filter_sign_remove_nodal_zero

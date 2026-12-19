@@ -30,39 +30,22 @@ theorem hurwitz_submatrix_det_eq_routhExpand_of_predecessor_closed
     ((hurwitz a).submatrix rows cols).det =
       ((routhExpand c (hurwitz a)).submatrix
         (fun i => rows i + 1) (fun j => cols j + 1)).det := by
-  let A : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
-    (hurwitz a).submatrix (fun i => rows i + 2) (fun j => cols j + 1)
-  let B : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
-    (routhExpand c (hurwitz a)).submatrix
-      (fun i => rows i + 1) (fun j => cols j + 1)
-  have horiginal : (hurwitz a).submatrix rows cols = A := by
-    ext i j
-    exact (hurwitz_add_two_add_one a (rows i) (cols j)).symm
-  rw [horiginal]
-  apply det_eq_of_forall_row_eq_smul_add_pred
-    (fun i : Fin n => if Odd (rows i.succ) then -c else 0)
-  · intro j
-    rcases hfirst with ⟨k, hk⟩
-    simp only [A, submatrix_apply]
-    rw [hk]
-    simpa only [Nat.two_mul] using
+  rw [show (hurwitz a).submatrix rows cols =
+    (hurwitz a).submatrix (fun i => rows i + 2) (fun j => cols j + 1) from
+      Matrix.ext fun i j => (hurwitz_add_two_add_one a (rows i) (cols j)).symm]
+  refine det_eq_of_forall_row_eq_smul_add_pred
+    (fun i : Fin n => if Odd (rows i.succ) then -c else 0) (fun j => ?_) fun i j => ?_
+  · obtain ⟨k, hk⟩ := hfirst
+    simpa only [submatrix_apply, hk, Nat.two_mul] using
       (routhExpand_odd_apply c (hurwitz a) k (cols j + 1)).symm
-  · intro i j
-    simp only [A, submatrix_apply]
+  · simp only [submatrix_apply]
     rcases Nat.even_or_odd (rows i.succ) with ⟨k, hk⟩ | ⟨k, hk⟩
-    · have hnot : ¬Odd (rows i.succ) := by
-        intro hodd
-        rcases hodd with ⟨m, hm⟩
-        lia
-      rw [ite_eq_right hnot]
-      rw [hk, show k + k + 1 = 2 * k + 1 by lia,
+    · rw [ite_eq_right (Nat.not_odd_iff_even.2 ⟨k, hk⟩), hk, show k + k + 1 = 2 * k + 1 by lia,
         show k + k + 2 = 2 * k + 2 by lia]
       simp
     · have hodd : Odd (rows i.succ) := ⟨k, hk⟩
-      rw [ite_eq_left hodd]
-      have hp := hpred i hodd
-      have hprev : rows i.castSucc = 2 * k := by lia
-      rw [show rows i.succ + 2 = 2 * (k + 1) + 1 by lia,
+      have hprev : rows i.castSucc = 2 * k := by have := hpred i hodd; lia
+      rw [ite_eq_left hodd, show rows i.succ + 2 = 2 * (k + 1) + 1 by lia,
         show rows i.succ + 1 = 2 * (k + 1) by lia, hprev]
       simp only [routhExpand_even_apply]
       ring_nf

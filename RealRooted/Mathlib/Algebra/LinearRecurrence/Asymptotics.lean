@@ -263,30 +263,18 @@ theorem forced_quadratic_two_mode_solution {S T U : ℕ → ℝ}
       (ζ * (n : ℝ) ^ 2 + ξ * (n : ℝ) + χ) * s ^ n := by
   have hr : r ^ 2 = p * r + q := by linear_combination r * hsum - hprod
   have hs : s ^ 2 = p * s + q := by linear_combination s * hsum - hprod
-  let C : ℕ → ℝ := fun n =>
-    (η * (n : ℝ) ^ 2 + θ * (n : ℝ) + κ) * r ^ n +
-      (ζ * (n : ℝ) ^ 2 + ξ * (n : ℝ) + χ) * s ^ n
-  have hC : ∀ n : ℕ, C (n + 2) =
-      p * C (n + 1) + q * C n + u₂ * S (n + 1) + 2 * u * T (n + 1) +
-        v₂ * S n + 2 * v * T n := by
-    intro n
-    dsimp [C]
-    simp only [pow_succ]
-    rw [hSform n, hSform (n + 1), hTform n, hTform (n + 1)]
+  intro n
+  induction n using Nat.twoStepInduction with
+  | zero => simpa using h0
+  | one => simpa using h1
+  | more n ih0 ih1 =>
+    rw [hU n, ih0, ih1, hSform n, hSform (n + 1), hTform n, hTform (n + 1)]
     push_cast
-    ring_nf
-    linear_combination
+    linear_combination -(
       r ^ n * ((η * (n : ℝ) ^ 2 + θ * (n : ℝ) + κ) * hr +
         2 * (n : ℝ) * hη + hθ) +
       s ^ n * ((ζ * (n : ℝ) ^ 2 + ξ * (n : ℝ) + χ) * hs +
-        2 * (n : ℝ) * hζ + hξ)
-  intro n
-  induction n using Nat.twoStepInduction with
-  | zero => change U 0 = C 0; simpa [C] using h0
-  | one => change U 1 = C 1; simpa [C] using h1
-  | more n ih0 ih1 =>
-      change U (n + 2) = C (n + 2)
-      rw [hU n, hC n, ih0, ih1]
+        2 * (n : ℝ) * hζ + hξ))
 
 /-- The constants `β, δ` of a linear two-mode form are fixed by the first two values. -/
 theorem two_mode_linear_initial_values {r s α β γ δ T0 T1 : ℝ}
