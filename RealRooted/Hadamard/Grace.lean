@@ -147,53 +147,38 @@ theorem core_squeeze {n : Nat} {f p : ℝ[X]}
   have hf00c : (f.map Complex.ofRealHom).coeff 0 ≠ 0 := by simp [*]
   have hTwdeg : (binomialLift n (apolarTwist n z F₀)).natDegree = n :=
     natDegree_binomialLift_apolarTwist n z hF hf00c
-  have hRootsLower : (binomialLift n P₀).RootsIn (lowerHalf 0) := fun w hw => by
+  have hP0 : ∀ w, (binomialLift n P₀).IsRoot w → w.im = 0 := fun w hw => by
     rw [hP] at hw
-    simpa only [mem_lowerHalf] using (splits_complex_root_im_zero hp0 hsplit hw).le
-  have hRootsUpper : (binomialLift n P₀).RootsIn (upperHalf 0) := fun w hw => by
-    rw [hP] at hw
-    simpa only [mem_upperHalf] using (splits_complex_root_im_zero hp0 hsplit hw).ge
+    exact splits_complex_root_im_zero hp0 hsplit hw
   have hsum' : ∑ k ∈ Finset.range (n + 1),
       (Nat.choose n k : ℂ) * P₀.coeff k * F₀.coeff k * z ^ k = 0 := by grind
-  obtain ⟨w, hwroot, hwmem⟩ :=
-    exists_apolarTwist_root_of_grace_lowerHalf hPdeg hTwdeg hsum' hRootsLower
-  obtain ⟨w', hw'root, hw'mem⟩ :=
-    exists_apolarTwist_root_of_grace_upperHalf hPdeg hTwdeg hsum' hRootsUpper
-  rw [mem_lowerHalf] at hwmem
-  rw [mem_upperHalf] at hw'mem
-  have hfn : f.coeff n ≠ 0 := hfdeg ▸ Polynomial.leadingCoeff_ne_zero.mpr hf0
-  have hFn : F₀.coeff n = (f.map Complex.ofRealHom).coeff n := by
-    simpa [coeff_binomialLift] using congrArg (fun q => q.coeff n) hF
   have hcoeff0 : (binomialLift n (apolarTwist n z F₀)).coeff 0 ≠ 0 := by
+    have hfn : f.coeff n ≠ 0 := hfdeg ▸ Polynomial.leadingCoeff_ne_zero.mpr hf0
+    have hFn : F₀.coeff n = (f.map Complex.ofRealHom).coeff n := by
+      simpa [coeff_binomialLift] using congrArg (fun q => q.coeff n) hF
     rw [coeff_binomialLift, ite_eq_left (Nat.zero_le n), coeff_apolarTwist,
       ite_eq_left (Nat.zero_le n)]
     simp [*]
-  have root_ne_zero {u : ℂ} (hu : (binomialLift n (apolarTwist n z F₀)).IsRoot u) :
-      u ≠ 0 := by
-    rintro rfl
-    exact hcoeff0 (by simpa [Polynomial.coeff_zero_eq_eval_zero] using hu)
-  have hwne := root_ne_zero hwroot
-  have hw'ne := root_ne_zero hw'root
-  have hμ : (binomialLift n F₀).IsRoot (-z / w) :=
-    (isRoot_binomialLift_apolarTwist_iff n z F₀ hwne).mp hwroot
-  have hμ' : (binomialLift n F₀).IsRoot (-z / w') :=
-    (isRoot_binomialLift_apolarTwist_iff n z F₀ hw'ne).mp hw'root
-  rw [hF] at hμ hμ'
-  obtain ⟨hμim, hμre⟩ := pf_complex_root_nonpos_real hf hf0 hμ
-  obtain ⟨hμ'im, hμ're⟩ := pf_complex_root_nonpos_real hf hf0 hμ'
-  set μ := -z / w with hμdef
-  set μ' := -z / w' with hμ'def
-  have hzμ : z = -(μ * w) := by simp [*]
-  have hzμ' : z = -(μ' * w') := by grind
-  have re_neg {u : ℂ} (huim : u.im = 0) (hure : u.re ≤ 0) (hu : u ≠ 0) : u.re < 0 :=
-    lt_of_le_of_ne hure fun h => hu <| Complex.ext
-      (by simpa only [Complex.zero_re] using h) (by simpa only [Complex.zero_im] using huim)
-  have hμre0 := re_neg hμim hμre (fun h => hz0 (by simp [hzμ, h]))
-  have hμ're0 := re_neg hμ'im hμ're (fun h => hz0 (by simp [hzμ', h]))
-  have hzim : z.im = -(μ.re * w.im) := by simp [hzμ, Complex.mul_im, hμim]
-  have hzim' : z.im = -(μ'.re * w'.im) := by simp [hzμ', Complex.mul_im, hμ'im]
-  have : z.im ≤ 0 := by rw [hzim]; nlinarith [hwmem, hμre0]
-  have : 0 ≤ z.im := by rw [hzim']; nlinarith [hw'mem, hμ're0]
+  have key : ∀ w, (binomialLift n (apolarTwist n z F₀)).IsRoot w →
+      ∃ r : ℝ, r < 0 ∧ z.im = -(r * w.im) := fun w hw => by
+    have hwne : w ≠ 0 := by
+      rintro rfl
+      exact hcoeff0 (by simpa [Polynomial.coeff_zero_eq_eval_zero] using hw)
+    have hμ := (isRoot_binomialLift_apolarTwist_iff n z F₀ hwne).mp hw
+    rw [hF] at hμ
+    obtain ⟨him, hre⟩ := pf_complex_root_nonpos_real hf hf0 hμ
+    generalize hμdef : -z / w = μ at hμ him hre
+    have hzμ : z = -(μ * w) := by rw [← hμdef]; field_simp
+    refine ⟨μ.re, lt_of_le_of_ne hre fun h => hz0 ?_, by simp [hzμ, Complex.mul_im, him]⟩
+    simp [hzμ, Complex.ext_iff, h, him]
+  obtain ⟨w, hwroot, hwmem⟩ := exists_apolarTwist_root_of_grace_lowerHalf hPdeg hTwdeg hsum'
+    fun w hw => mem_lowerHalf.mpr (hP0 w hw).le
+  obtain ⟨w', hw'root, hw'mem⟩ := exists_apolarTwist_root_of_grace_upperHalf hPdeg hTwdeg hsum'
+    fun w hw => mem_upperHalf.mpr (hP0 w hw).ge
+  obtain ⟨r, hr, h⟩ := key w hwroot
+  obtain ⟨r', hr', h'⟩ := key w' hw'root
+  have : z.im ≤ 0 := by rw [h]; nlinarith [mem_lowerHalf.mp hwmem]
+  have : 0 ≤ z.im := by rw [h']; nlinarith [mem_upperHalf.mp hw'mem]
   linarith
 
 theorem schurSzegoComp_X_mul_left (n : Nat) (hn : 1 ≤ n) (f₁ p : ℝ[X]) :

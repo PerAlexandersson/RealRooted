@@ -170,74 +170,32 @@ lemma isRoot_of_mem_sorted_roots_eq
 
 /-- In a sorted interlacing layout, the polynomial-factor product has
 opposite-or-zero signs at any consecutive pair on the right-hand list. -/
-private lemma listInterlaces_prod_mul_prod_nonpos_of_consecutive :
+private theorem listInterlaces_prod_mul_prod_nonpos_of_consecutive :
     ∀ {ss rs pre : List ℝ} {r₁ r₂ : ℝ} {rest : List ℝ},
       rs.Pairwise (· ≤ ·) →
       ListInterlaces ss rs →
       rs = pre ++ r₁ :: r₂ :: rest →
-      (ss.map (fun x => r₁ - x)).prod * (ss.map (fun x => r₂ - x)).prod ≤ 0
-  | ss, rs, [], r₁, r₂, rest, _, hint, hEq => by
-      subst hEq
-      exact listInterlaces_prod_mul_prod_nonpos_at_heads hint
-  | ss, rs, a :: pre, r₁, r₂, rest, hrs_sorted, hint, hEq => by
-      obtain ⟨s, ss', rfl⟩ : ∃ s ss', ss = s :: ss' := by
-        cases ss with
-        | nil =>
-            cases rs with
-            | nil => simp at hEq
-            | cons b rs' =>
-                cases rs' with
-                | nil => simp at hEq
-                | cons c rs'' => simp [ListInterlaces] at hint
-        | cons s ss' => lia
-      cases rs with
-      | nil => simp at hEq
-      | cons b rs' =>
-          have hbEq : b :: rs' = (a :: pre) ++ r₁ :: r₂ :: rest := hEq
-          cases pre with
-          | nil =>
-              simp only [List.cons_append, List.nil_append, List.cons.injEq] at hbEq
-              rcases hbEq with ⟨rfl, rfl⟩
-              have hint' : b ≤ s ∧ s ≤ r₁ ∧
-                ListInterlaces ss' (r₁ :: r₂ :: rest) := by simpa [ListInterlaces] using hint
-              obtain ⟨har₁, hs_r₁, htail⟩ := hint'
-              have hrs_tail : (r₁ :: r₂ :: rest).Pairwise (· ≤ ·) :=
-                (List.pairwise_cons.mp hrs_sorted).2
-              have hr₁r₂ : r₁ ≤ r₂ := List.rel_of_pairwise_cons hrs_tail (by simp)
-              have hs_factor_nonneg : 0 ≤ (r₁ - s) * (r₂ - s) := by nlinarith
-              have htail_nonpos :
-                  (ss'.map (fun x => r₁ - x)).prod *
-                    (ss'.map (fun x => r₂ - x)).prod ≤
-                  0 :=
-                listInterlaces_prod_mul_prod_nonpos_at_heads htail
-              simpa [mul_assoc, mul_left_comm, mul_comm] using
-                mul_nonpos_of_nonneg_of_nonpos hs_factor_nonneg htail_nonpos
-          | cons a' pre' =>
-              simp only [List.cons_append, List.cons.injEq] at hbEq
-              rcases hbEq with ⟨rfl, htailEq⟩
-              have hint_rs :
-                  ListInterlaces (s :: ss') (b :: a' :: pre' ++ r₁ :: r₂ :: rest) := by
-                lia
-              have hint' : b ≤ s ∧ s ≤ a' ∧
-                  ListInterlaces ss' (a' :: pre' ++ r₁ :: r₂ :: rest) := by
-                simpa [ListInterlaces] using hint_rs
-              obtain ⟨_, hs_le_a', hint_tail⟩ := hint'
-              have hrs_tail : (a' :: pre' ++ r₁ :: r₂ :: rest).Pairwise (· ≤ ·) :=
-                by simp_all
-              have ha'_le_r₁ : a' ≤ r₁ := List.Pairwise.rel_head hrs_tail (by simp)
-              have hs_factor_nonneg : 0 ≤ (r₁ - s) * (r₂ - s) := by
-                have hs_le_r₁ : s ≤ r₁ := le_trans hs_le_a' ha'_le_r₁
-                have hr₁r₂ : r₁ ≤ r₂ := by grind
-                nlinarith
-              have htail_nonpos :
-                  (ss'.map (fun x => r₁ - x)).prod *
-                    (ss'.map (fun x => r₂ - x)).prod ≤
-                  0 :=
-                listInterlaces_prod_mul_prod_nonpos_of_consecutive
-                  (ss := ss') (rs := a' :: pre' ++ r₁ :: r₂ :: rest)
-                  (pre := a' :: pre') (rest := rest) hrs_tail hint_tail (by lia)
-              simpa [mul_assoc, mul_left_comm, mul_comm] using
-                mul_nonpos_of_nonneg_of_nonpos hs_factor_nonneg htail_nonpos
+      (ss.map (fun x => r₁ - x)).prod * (ss.map (fun x => r₂ - x)).prod ≤ 0 := by
+  intro ss rs pre r₁ r₂ rest hsort hint hEq
+  induction pre generalizing ss rs with
+  | nil =>
+    subst hEq
+    exact listInterlaces_prod_mul_prod_nonpos_at_heads hint
+  | cons a pre ih =>
+    subst hEq
+    obtain ⟨x, tl, htl⟩ : ∃ x tl, pre ++ r₁ :: r₂ :: rest = x :: tl := by cases pre <;> simp
+    rw [List.cons_append, htl] at hint hsort
+    cases ss with
+    | nil => simp [ListInterlaces] at hint
+    | cons s ss' =>
+      obtain ⟨-, hsx, hint⟩ := hint
+      have hsort' := (List.pairwise_cons.mp hsort).2
+      have hr₁ : r₁ ∈ x :: tl := by rw [← htl]; simp
+      have hxr : x ≤ r₁ := List.Pairwise.rel_head hsort' hr₁
+      have hr₁r₂ : r₁ ≤ r₂ := by grind
+      have := ih hsort' hint htl.symm
+      simpa [mul_assoc, mul_left_comm, mul_comm] using
+        mul_nonpos_of_nonneg_of_nonpos (by nlinarith : 0 ≤ (r₁ - s) * (r₂ - s)) this
 
 /-- At any consecutive pair in a sorted interlacing layout, the interlacing
 polynomial has opposite-or-zero signs. -/

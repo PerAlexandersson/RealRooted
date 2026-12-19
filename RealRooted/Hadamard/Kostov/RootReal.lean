@@ -147,7 +147,6 @@ lemma eigPoly_eq_prod_closed (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     ∃ z : Fin (m - 2) → ℝ,
       (∀ i, z i ∈ Set.Icc (1 / (n : ℝ)) (((n - 1 : ℕ) : ℝ) / n)) ∧
       eigPoly n m = X * (X - C 1) * ∏ i, (X - C (z i)) := by
-  have hn : 2 ≤ n := by lia
   set z : ℕ → ℝ := fun i => ((i : ℝ) + 3 / 2) / n with hz
   set F : ℝ[X] := X * (X - C 1) * ∏ i ∈ Finset.range (m - 2), (X - C (z i)) with hF
   have hFmon : F.Monic :=
@@ -156,59 +155,46 @@ lemma eigPoly_eq_prod_closed (n m : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) :
     rw [hF, (monic_X.mul (monic_X_sub_C 1)).natDegree_mul
       (monic_prod_of_monic _ _ fun i _ => monic_X_sub_C _), monic_X.natDegree_mul
       (monic_X_sub_C 1), natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C _]
-    simp only [natDegree_X, natDegree_X_sub_C, Finset.sum_const, Finset.card_range, smul_eq_mul,
-      mul_one]
-    lia
-  have hF0 : F.eval 0 = 0 := by simp [hF]
-  have hF1 : F.eval 1 = 0 := by simp [hF]
-  obtain ⟨a, hFa, ham⟩ := eig_expand n m hmn F hFdeg.le hF0 hF1
+    simp [-map_one]; lia
+  obtain ⟨a, hFa, ham⟩ := eig_expand n m hmn F hFdeg.le (by simp [hF]) (by simp [hF])
   have ham1 : a m = 1 := by rw [ham, ← hFdeg]; exact hFmon.leadingCoeff
-  have hmud : ∀ d ∈ Finset.Icc 2 m, mu n d ≠ 0 := fun d hd =>
-    (mu_pos n d (by simp at hd; lia)).ne'
+  have hdn : ∀ d ∈ Finset.Icc 2 m, 2 ≤ d ∧ d ≤ n := fun d hd => by simp at hd; lia
+  have hspec : ∀ d ∈ Finset.Icc 2 m, (eigPoly n d).natDegree = d := fun d hd =>
+    (eigPoly_spec n d (hdn d hd).1 (hdn d hd).2).2.1
   set Fr : ℕ → ℝ[X] := fun r =>
     ∑ d ∈ Finset.Icc 2 m, (a d * (mu n m / mu n d) ^ r) • eigPoly n d with hFr
-  have hBFr : ∀ r, ((bernOp n) ^ r) (Fr r) = (mu n m) ^ r • F := by
-    intro r
-    rw [hFr, map_sum, hFa, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun d hd => ?_
-    rw [map_smul, bernOp_pow_eigPoly n d (by simp at hd; lia) (by simp at hd; lia),
-      smul_smul, smul_smul, div_pow]
-    congr 1
-    field_simp [pow_ne_zero r (hmud d hd)]
-  have hFr0 : ∀ r, (Fr r).eval 0 = 0 := fun r => by
-    rw [hFr, eval_finsetSum]
-    refine Finset.sum_eq_zero fun d hd => ?_
-    simp [eigPoly_eval_zero n d (by simp at hd; lia) (by simp at hd; lia)]
-  have hFr1 : ∀ r, (Fr r).eval 1 = 0 := fun r => by
-    rw [hFr, eval_finsetSum]
-    refine Finset.sum_eq_zero fun d hd => ?_
-    simp [eigPoly_eval_one n d (by simp at hd; lia) (by simp at hd; lia)]
+  have hFrev : ∀ r x, (∀ d ∈ Finset.Icc 2 m, (eigPoly n d).eval x = 0) → (Fr r).eval x = 0 :=
+    fun r x h => by
+      rw [hFr, eval_finsetSum]
+      exact Finset.sum_eq_zero fun d hd => by simp [h d hd]
   have hFrc : ∀ r k, (Fr r).coeff k =
       ∑ d ∈ Finset.Icc 2 m, a d * (mu n m / mu n d) ^ r * (eigPoly n d).coeff k :=
     fun r k => by simp [hFr]
-  have hFrdeg : ∀ r, (Fr r).natDegree ≤ m := fun r =>
-    natDegree_sum_le_of_forall_le _ _ fun d hd => (natDegree_smul_le _ _).trans (by
-      rw [(eigPoly_spec n d (by simp at hd; lia) (by simp at hd; lia)).2.1]
-      simp at hd; lia)
   have hFrm : ∀ r, (Fr r).coeff m = 1 := by
     intro r
     rw [hFrc, Finset.sum_eq_single m]
     · rw [div_self (mu_pos n m hmn).ne', one_pow, eigPoly_coeff_self n m hm hmn, ham1]; ring
     · intro d hd hdm
-      rw [coeff_eq_zero_of_natDegree_lt]
-      · ring
-      rw [(eigPoly_spec n d (by simp at hd; lia) (by simp at hd; lia)).2.1]
-      simp at hd; lia
+      rw [coeff_eq_zero_of_natDegree_lt (by rw [hspec d hd]; simp at hd; lia), mul_zero]
     · intro h; simp at h; lia
   have hFrd : ∀ r, (Fr r).natDegree = m := fun r =>
-    natDegree_eq_of_le_of_coeff_ne_zero (hFrdeg r) (by rw [hFrm r]; exact one_ne_zero)
-  have hFrmon : ∀ r, (Fr r).Monic := fun r => by
-    rw [Monic, leadingCoeff, hFrd r, hFrm r]
+    natDegree_eq_of_le_of_coeff_ne_zero
+      (natDegree_sum_le_of_forall_le _ _ fun d hd => (natDegree_smul_le _ _).trans
+        (by rw [hspec d hd]; simp at hd; lia)) (by rw [hFrm r]; exact one_ne_zero)
   have happrox : ∀ r, ∃ w : Fin (m - 2) → ℝ,
       (∀ i, w i ∈ Set.Icc (1 / (n : ℝ)) (((n - 1 : ℕ) : ℝ) / n)) ∧
       Fr r = X * (X - C 1) * ∏ i, (X - C (w i)) := fun r =>
-    bernOp_preimage_factorization n m r hn hm hmn z hz F hF hFmon Fr
-      (hBFr r) (hFr0 r) (hFr1 r) (hFrd r) (hFrmon r)
+    bernOp_preimage_factorization n m r (by lia) hm hmn z hz F hF hFmon Fr
+      (by
+        rw [hFr, map_sum, hFa, Finset.smul_sum]
+        refine Finset.sum_congr rfl fun d hd => ?_
+        rw [map_smul, bernOp_pow_eigPoly n d (hdn d hd).1 (hdn d hd).2, smul_smul, smul_smul,
+          div_pow]
+        congr 1
+        field_simp [pow_ne_zero r (mu_pos n d (hdn d hd).2).ne'])
+      (hFrev r 0 fun d hd => eigPoly_eval_zero n d (hdn d hd).1 (hdn d hd).2)
+      (hFrev r 1 fun d hd => eigPoly_eval_one n d (hdn d hd).1 (hdn d hd).2) (hFrd r)
+      (by rw [Monic, leadingCoeff, hFrd r, hFrm r])
   exact exists_limit_root_factorization (eigPoly n m) Fr happrox fun y => by
     simpa only [hFr] using tendsto_eval_eigen_combo n m hm hmn a ham1 y
 

@@ -446,17 +446,12 @@ theorem exists_hasDerivAt_quadraticInterlacingPencil_root
   let Φ : ℝ × ℝ → ℝ := fun z => (p z.1).eval z.2
   have hcont : ContDiffAt ℝ ∞ Φ (a, r) :=
     (contDiff_quadraticInterlacingPencil_eval_prod F G H).contDiffAt
-  let A : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ Φ (a, r) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ
-  let B : ℝ →L[ℝ] ℝ :=
-    fderiv ℝ Φ (a, r) ∘L ContinuousLinearMap.inl ℝ ℝ ℝ
+  let A : ℝ →L[ℝ] ℝ := fderiv ℝ Φ (a, r) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ
+  let B : ℝ →L[ℝ] ℝ := fderiv ℝ Φ (a, r) ∘L ContinuousLinearMap.inl ℝ ℝ ℝ
   have hfull : HasFDerivAt Φ (fderiv ℝ Φ (a, r)) (a, r) :=
     (hcont.differentiableAt (by simp)).hasFDerivAt
-  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ
-      ((p a).derivative.eval r) := by
-    apply HasFDerivAt.unique
-    · exact hfull.comp r (hasFDerivAt_prodMk_right a r)
-    · exact (p a).hasFDerivAt r
+  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ ((p a).derivative.eval r) :=
+    (hfull.comp r (hasFDerivAt_prodMk_right a r)).unique ((p a).hasFDerivAt r)
   have hparam : HasDerivAt (fun b => (p b).eval r)
       (2 * (quadraticInterlacingTangent F G a).eval r) a := by
     simp only [p, quadraticInterlacingPencil, quadraticInterlacingTangent,
@@ -464,40 +459,27 @@ theorem exists_hasDerivAt_quadraticInterlacingPencil_root
     convert (((hasDerivAt_const a (H.eval r)).add
       ((hasDerivAt_id a).const_mul (2 * G.eval r))).add
       ((hasDerivAt_pow 2 a).mul_const (F.eval r))) using 1
-    · funext b
-      dsimp
-      ring
+    · funext b; dsimp; ring
     · ring
   have hB : B = ContinuousLinearMap.toSpanSingleton ℝ
       (2 * (quadraticInterlacingTangent F G a).eval r) := by
     apply HasFDerivAt.unique
     · exact hfull.comp a (hasFDerivAt_prodMk_left a r)
     · exact hparam.hasFDerivAt
-  have hAinv : A.IsInvertible := by
-    rw [hA]
-    exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular
+  have hAinv : A.IsInvertible := hA ▸ ContinuousLinearMap.toSpanSingleton_isInvertible hregular
   let ρ : ℝ → ℝ := hcont.implicitFunction (by simp) hAinv
-  have hρbase : ρ a = r :=
-    hcont.implicitFunction_apply_self (by simp) hAinv
+  have hρbase : ρ a = r := hcont.implicitFunction_apply_self (by simp) hAinv
   have hρroot : ∀ᶠ b in 𝓝 a, (p b).IsRoot (ρ b) := by
-    have heq := hcont.eventually_apply_implicitFunction (by simp) hAinv
-    filter_upwards [heq] with b hb
-    rw [Polynomial.IsRoot.def]
-    change Φ (b, ρ b) = 0
+    filter_upwards [hcont.eventually_apply_implicitFunction (by simp) hAinv] with b hb
     simpa only [Φ, Polynomial.IsRoot.def] using hb.trans (by simpa [p] using hr)
-  have hρstrict := hcont.hasStrictFDerivAt_implicitFunction (by simp) hAinv
   have hρderiv : HasDerivAt ρ ((-(A.inverse ∘L B)) 1) a := by
-    simpa only [ρ, A, B] using hρstrict.hasFDerivAt.hasDerivAt
-  have hquotient : (-(A.inverse ∘L B)) 1 =
-      -2 * (quadraticInterlacingTangent F G a).eval r /
-        (quadraticInterlacingPencil F G H a).derivative.eval r := by
-    rw [neg_apply, ContinuousLinearMap.comp_apply, hB,
-      ContinuousLinearMap.toSpanSingleton_apply, one_smul, hA]
-    rw [ContinuousLinearMap.inverse_toSpanSingleton_apply hregular]
-    ring
-  refine ⟨ρ, ?_, hρbase, ?_⟩
-  · rwa [hquotient] at hρderiv
-  · simpa only [p] using hρroot
+    simpa only [ρ, A, B] using
+      (hcont.hasStrictFDerivAt_implicitFunction (by simp) hAinv).hasFDerivAt.hasDerivAt
+  refine ⟨ρ, ?_, hρbase, hρroot⟩
+  convert hρderiv using 1
+  rw [neg_apply, ContinuousLinearMap.comp_apply, hB, ContinuousLinearMap.toSpanSingleton_apply,
+    one_smul, hA, ContinuousLinearMap.inverse_toSpanSingleton_apply hregular]
+  ring
 
 /-- Local multiplicity preservation for a simple member of a quadratic
 interlacing pencil. -/

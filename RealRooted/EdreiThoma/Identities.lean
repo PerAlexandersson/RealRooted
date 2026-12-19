@@ -563,16 +563,14 @@ theorem coeff_S_antitone_and_exists_limit {a : ℕ → ℝ} (hpf : IsPolyaFreqSe
       (∀ n, Sinf (n + 1) = (1 + C (β n) * X) * Sinf n) ∧
       Summable β ∧ ∑' n, β n ≤ a 1 := by
   have hA : ∀ n m, A a n m ≠ 0 := fun n m => (hP n m).ne'
-  have mono : ∀ n k m, (S a (m + 1) (n + 1)).coeff k ≤ (S a m (n + 1)).coeff k := by
-    intro n k m
-    cases k with
-    | zero => rw [coeff_S_zero hA, coeff_S_zero hA]
-    | succ k =>
-      rw [coeff_S_succ_shift_sub_eq hA]
-      exact sub_le_self _
-        (mul_nonneg (gam_pos_of_A_pos hP m n).le (coeff_S_nonneg hpf hP m n k))
-  have anti : ∀ n k, Antitone fun m => (S a m (n + 1)).coeff k :=
-    fun n k => antitone_nat_of_succ_le (mono n k)
+  have anti : ∀ n k, Antitone fun m => (S a m (n + 1)).coeff k := fun n k =>
+    antitone_nat_of_succ_le fun m => by
+      cases k with
+      | zero => rw [coeff_S_zero hA, coeff_S_zero hA]
+      | succ k =>
+        rw [coeff_S_succ_shift_sub_eq hA]
+        exact sub_le_self _
+          (mul_nonneg (gam_pos_of_A_pos hP m n).le (coeff_S_nonneg hpf hP m n k))
   have conv : ∀ n k, ∃ L, Tendsto (fun m => (S a m n).coeff k) atTop (𝓝 L) := by
     intro n k
     cases n with
@@ -588,39 +586,27 @@ theorem coeff_S_antitone_and_exists_limit {a : ℕ → ℝ} (hpf : IsPolyaFreqSe
     simp only [hSinf, finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
     split_ifs with hk
     · exact hL n k
-    · have : (fun m => (S a m n).coeff k) = fun _ => 0 := by
-        funext m; exact coeff_S_big a m n k (by lia)
-      rw [this]; exact tendsto_const_nhds
+    · exact tendsto_const_nhds.congr fun m => (coeff_S_big a m n k (by lia)).symm
   have hS0 : Sinf 0 = 1 := by
     ext k
-    exact tendsto_nhds_unique (hT 0 k) <| by
-      simpa only [S_size_zero] using tendsto_const_nhds
+    exact tendsto_nhds_unique (hT 0 k) (by simpa only [S_size_zero] using tendsto_const_nhds)
   set β : ℕ → ℝ := fun n => (Sinf (n + 1)).coeff 1 - (Sinf n).coeff 1 with hβdef
-  have hβ : ∀ n, Tendsto (fun m => rr a m n) atTop (𝓝 (β n)) := by
-    intro n
-    have hrr : (fun m => rr a m n) =
-        fun m => (S a m (n + 1)).coeff 1 - (S a (m + 1) n).coeff 1 := by
-      funext m
+  have hβ : ∀ n, Tendsto (fun m => rr a m n) atTop (𝓝 (β n)) := fun n =>
+    ((hT (n + 1) 1).sub ((hT n 1).comp (tendsto_add_atTop_nat 1))).congr fun m => by
+      simp only [Function.comp_apply]
       rw [coeff_S_succ_eq hA m n 0, coeff_S_zero hA]
       ring
-    rw [hrr]
-    exact (hT (n + 1) 1).sub ((hT n 1).comp (tendsto_add_atTop_nat 1))
   have hβ0 : ∀ n, 0 ≤ β n := fun n =>
     ge_of_tendsto' (hβ n) (fun m => (rr_pos_of_A_pos hP m n).le)
-  have ha1 : 0 ≤ a 1 := hpf.nonneg 1
   have hpart : ∀ N, ∑ n ∈ Finset.range N, β n ≤ a 1 := by
     intro N
     rw [hβdef, Finset.sum_range_sub (fun n => (Sinf n).coeff 1), hS0, coeff_one]
-    cases N with
-    | zero => simpa [hS0, coeff_one] using ha1
-    | succ N =>
-      have := (anti N 1).le_of_tendsto (hT (N + 1) 1) 0
-      rw [coeff1_S_zero_shift h0 hA] at this
-      simpa using this
-  refine ⟨mono, ?_, Sinf, β, hS0, hT, hβ0, hβ, ?_, summable_of_sum_range_le hβ0 hpart,
+    rcases N with _ | N
+    · simpa [hS0, coeff_one] using hpf.nonneg 1
+    · simpa [coeff1_S_zero_shift h0 hA] using (anti N 1).le_of_tendsto (hT (N + 1) 1) 0
+  exact ⟨fun n k m => anti n k m.le_succ, summable_gam_of_A_pos hpf hP, Sinf, β, hS0, hT, hβ0, hβ,
+    Sinf_succ_eq_mul hA Sinf β hT hβ, summable_of_sum_range_le hβ0 hpart,
     Real.tsum_le_of_sum_range_le hβ0 hpart⟩
-  · exact summable_gam_of_A_pos hpf hP
-  · exact Sinf_succ_eq_mul hA Sinf β hT hβ
 
 end RealRooted.EdreiThoma
 

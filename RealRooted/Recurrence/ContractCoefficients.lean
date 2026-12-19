@@ -74,34 +74,19 @@ theorem coeff_sign_pos_of_quadratic_contract
   let Q : PowerSeries ℝ := 1 - C (2 * c) * X + X ^ 2
   let R : PowerSeries ℝ := 1 + C a * X + C b * X ^ 2
   let D := (C A + C B * X) * Q⁻¹
-  let S := (-C A - C (b * B) * X) * R⁻¹
-  have hQ : constantCoeff Q ≠ 0 := by simp [Q]
-  have hR : constantCoeff R ≠ 0 := by simp [R]
-  have hD : Q * D = C A + C B * X := by
-    dsimp [D]
-    rw [mul_left_comm, PowerSeries.mul_inv_cancel _ hQ, mul_one]
-  have hS : R * S = C (-A) + C (-(b * B)) * X := by
-    dsimp [S]
-    rw [mul_left_comm, PowerSeries.mul_inv_cancel _ hR, mul_one]
-    simp only [map_neg, neg_mul, sub_eq_add_neg]
+  let S := (C (-A) + C (-(b * B)) * X) * R⁻¹
+  have hinv (T P : PowerSeries ℝ) (h : constantCoeff T ≠ 0) : T * (P * T⁻¹) = P := by
+    rw [mul_left_comm, PowerSeries.mul_inv_cancel _ h, mul_one]
+  have hD : Q * D = C A + C B * X := hinv Q _ (by simp [Q])
+  have hS : R * S = C (-A) + C (-(b * B)) * X := hinv R _ (by simp [R])
   have hD' : (1 + C (-(2 * c)) * X + C 1 * X ^ 2) * D = C A + C B * X := by
     simpa only [Q, map_neg, map_one, neg_mul, one_mul, sub_eq_add_neg] using hD
+  clear_value D S
   have hsum : C K * F = D + S := by
-    apply mul_left_cancel₀ (a := Q * R) (by
-      intro hz
-      have := congrArg constantCoeff hz
-      simp [Q, R] at this)
-    calc
-      Q * R * (C K * F) = C K * (X * (1 - C q * X)) := by
-        calc
-          _ = C K * (Q * R * F) := by ring
-          _ = _ := congrArg (C K * ·) hF
-      _ = (C A + C B * X) * R +
-          (C (-A) + C (-(b * B)) * X) * Q := by
-        dsimp [A, B, K, d, s, h, Q, R]
-        simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_one, map_ofNat]
-        ring
-      _ = Q * R * (D + S) := by rw [← hD, ← hS]; ring
+    refine mul_left_cancel₀ (a := Q * R) (fun hz => by
+      simpa [Q, R] using congrArg constantCoeff hz) ?_
+    linear_combination (norm := (simp only [Q, R, c, A, B, K, d, s, h, map_add, map_sub, map_mul,
+      map_pow, map_neg, map_one, map_ofNat]; ring1)) (C K) * hF - R * hD - Q * hS
   have hinitD := coeff_zero_one_of_quadratic_mul_eq_linear hD'
   have hinitS := coeff_zero_one_of_quadratic_mul_eq_linear hS
   have hbounds := partial_fraction_bounds ha hb hc0.le hc1.le hab hbq hq1 hq0
@@ -117,8 +102,7 @@ theorem coeff_sign_pos_of_quadratic_contract
     hθ0 hθπ hN hnode
   have hK : 0 < K := by
     have hb1 : b < 1 := by linarith
-    dsimp [K, d, s, h]
-    positivity
+    dsimp [K, d, s, h]; positivity
   have heq := congrArg (coeff N) hsum
   simp only [coeff_C_mul, map_add] at heq
   rw [← heq] at hpos

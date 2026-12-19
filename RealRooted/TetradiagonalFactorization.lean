@@ -81,67 +81,27 @@ private theorem canonicalSecondFactor_properties_of_split
       b n ≤ canonicalSecondFactor ell m n ∧
         (canonicalSecondFactor ell m n = 0 → m (n + 1) = 0) := by
   rcases h with ⟨ha, hb, hsum, hprod⟩
+  have hell : ∀ k, 0 ≤ ell k ∧ b k ≤ ell k ∧ (ell k = 0 → m (k + 1) = 0) := fun k => by
+    refine ⟨by linarith [ha k, hb k, hsum k], by linarith [ha k, hsum k], fun hz => ?_⟩
+    rw [← hprod k, (by linarith [ha k, hb k, hsum k] : b k = 0), mul_zero]
   induction n with
-  | zero =>
-      rw [canonicalSecondFactor_zero, ← hsum 0]
-      refine ⟨add_nonneg (ha 0) (hb 0), le_add_of_nonneg_left (ha 0), ?_⟩
-      intro hz
-      have hb0 : b 0 = 0 := by nlinarith [ha 0, hb 0]
-      rw [← hprod 0, hb0, mul_zero]
+  | zero => exact hell 0
   | succ n ih =>
-      rcases ih with ⟨hcanon, hmax, hcompat⟩
-      rw [canonicalSecondFactor_succ]
-      by_cases hzero : canonicalSecondFactor ell m n = 0
-      · simp only [hzero, ↓reduceIte]
-        have hmzero : m (n + 1) = 0 := hcompat hzero
-        have hbzero : b n = 0 := by
-          have := hb n
-          nlinarith
-        refine ⟨?_, ?_, ?_⟩
-        · rw [← hsum (n + 1)]
-          exact add_nonneg (ha (n + 1)) (hb (n + 1))
-        · rw [← hsum (n + 1)]
-          exact le_add_of_nonneg_left (ha (n + 1))
-        · intro hell
-          have hbnext : b (n + 1) = 0 := by
-            rw [← hsum (n + 1)] at hell
-            nlinarith [ha (n + 1), hb (n + 1)]
-          rw [← hprod (n + 1), hbnext, mul_zero]
-      · simp only [hzero, ↓reduceIte]
-        have hcanonpos : 0 < canonicalSecondFactor ell m n :=
-          lt_of_le_of_ne hcanon (Ne.symm hzero)
-        by_cases hbzero : b n = 0
-        · have hmzero : m (n + 1) = 0 := by rw [← hprod n, hbzero, mul_zero]
-          rw [hmzero, zero_div, sub_zero]
-          refine ⟨?_, ?_, ?_⟩
-          · rw [← hsum (n + 1)]
-            exact add_nonneg (ha (n + 1)) (hb (n + 1))
-          · rw [← hsum (n + 1)]
-            exact le_add_of_nonneg_left (ha (n + 1))
-          · intro hell
-            have hbnext : b (n + 1) = 0 := by
-              rw [← hsum (n + 1)] at hell
-              nlinarith [ha (n + 1), hb (n + 1)]
-            rw [← hprod (n + 1), hbnext, mul_zero]
-        · have hbpos : 0 < b n := lt_of_le_of_ne (hb n) (Ne.symm hbzero)
-          have haeq : a (n + 1) = m (n + 1) / b n := by
-            apply (eq_div_iff hbzero).2
-            exact hprod n
-          have hdiv :
-              m (n + 1) / canonicalSecondFactor ell m n ≤ m (n + 1) / b n :=
-            div_le_div_of_nonneg_left (hm (n + 1)) hbpos hmax
-          have hbform : b (n + 1) = ell (n + 1) - m (n + 1) / b n := by
-            rw [← haeq, ← hsum (n + 1)]
-            ring
-          have hnextmax :
-              b (n + 1) ≤
-                ell (n + 1) - m (n + 1) / canonicalSecondFactor ell m n := by
-            rw [hbform]
-            linarith
-          refine ⟨le_trans (hb (n + 1)) hnextmax, hnextmax, ?_⟩
-          intro hnextzero
-          have hbnext : b (n + 1) = 0 := by nlinarith [hb (n + 1)]
-          rw [← hprod (n + 1), hbnext, mul_zero]
+    rw [canonicalSecondFactor_succ]
+    split_ifs with hzero
+    · exact hell (n + 1)
+    · by_cases hbzero : b n = 0
+      · rw [(by rw [← hprod n, hbzero, mul_zero] : m (n + 1) = 0), zero_div, sub_zero]
+        exact hell (n + 1)
+      · have hbpos : 0 < b n := lt_of_le_of_ne (hb n) (Ne.symm hbzero)
+        have hbform : b (n + 1) = ell (n + 1) - m (n + 1) / b n := by
+          have := (eq_div_iff hbzero).2 (hprod n)
+          linarith [hsum (n + 1)]
+        have hnextmax : b (n + 1) ≤ ell (n + 1) - m (n + 1) / canonicalSecondFactor ell m n := by
+          rw [hbform]
+          linarith [div_le_div_of_nonneg_left (hm (n + 1)) hbpos ih.2.1]
+        refine ⟨(hb _).trans hnextmax, hnextmax, fun hz => ?_⟩
+        rw [← hprod (n + 1), (by nlinarith [hb (n + 1)] : b (n + 1) = 0), mul_zero]
 
 /-- Whenever any nonnegative lower split exists, the canonical second factor
 is coordinatewise maximal.  This includes all zero-denominator branches. -/

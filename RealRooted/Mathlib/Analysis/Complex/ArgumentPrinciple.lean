@@ -229,63 +229,41 @@ theorem circleIntegral_logDeriv_eq_sum_zeros
     (hg : AnalyticOnNhd ℂ g U) (hg0 : ∀ z ∈ U, g z ≠ 0)
     (hf_eq : f = fun z ↦ (∏ i ∈ s, (z - w i) ^ n i) * g z) :
     (∮ z in C(c, R), logDeriv f z) = (2 * π * I) * (∑ i ∈ s, (n i : ℂ)) := by
-  -- On the boundary circle `z ≠ w i` for every `i ∈ s` (each `w i` is strictly interior).
   have hsphere_ne : ∀ z ∈ sphere c R, ∀ i ∈ s, z - w i ≠ 0 := fun z hz i hi =>
     sub_ne_zero_of_mem_sphere_of_mem_ball hz (hw i hi)
-  -- Pointwise identity on the sphere:
-  -- `logDeriv f z = (∑ i ∈ s, n i · (z - w i)⁻¹) + logDeriv g z`.
   have hEq : EqOn (logDeriv f)
       (fun z ↦ (∑ i ∈ s, (n i : ℂ) * (z - w i)⁻¹) + logDeriv g z) (sphere c R) := by
     intro z hz
     have hzU : z ∈ U := hsub (Metric.sphere_subset_closedBall hz)
-    have hgz : g z ≠ 0 := hg0 z hzU
-    -- The finite product `P z = ∏ i ∈ s, (z - w i) ^ n i`.
+    have hne : ∀ i ∈ s, (z - w i) ^ n i ≠ 0 := fun i hi => pow_ne_zero _ (hsphere_ne z hz i hi)
     set P : ℂ → ℂ := fun x ↦ ∏ i ∈ s, (x - w i) ^ n i with hPdef
-    have hPz : P z ≠ 0 := by
-      rw [hPdef]
-      refine Finset.prod_ne_zero_iff.2 (fun i hi => pow_ne_zero _ (hsphere_ne z hz i hi))
     have hdP : DifferentiableAt ℂ P z := by
-      have heq : P = (∏ i ∈ s, fun x : ℂ ↦ (x - w i) ^ n i) := by
-        rw [hPdef]; funext x; rw [Finset.prod_apply]
-      rw [heq]
+      rw [show P = ∏ i ∈ s, fun x : ℂ ↦ (x - w i) ^ n i by
+        funext x; rw [hPdef, Finset.prod_apply]]
       exact DifferentiableAt.finsetProd (u := s) (f := fun i x ↦ (x - w i) ^ n i)
         (fun i _ => DifferentiableAt.pow (by fun_prop) (n i))
-    have hdg : DifferentiableAt ℂ g z := (hg z hzU).differentiableAt
-    -- logDeriv (P * g) = logDeriv P + logDeriv g.
-    have hmul := logDeriv_mul (f := P) (g := g) z hPz hgz hdP hdg
-    -- The logarithmic derivative of `P` is the sum of those of its factors.
     have hlP : logDeriv P z = ∑ i ∈ s, (n i : ℂ) * (z - w i)⁻¹ := by
-      have hprod := logDeriv_fun_prod (s := s)
-        (f := fun i x ↦ (x - w i) ^ n i) (x := z)
-        (fun i hi => pow_ne_zero _ (hsphere_ne z hz i hi))
-        (fun i _ => by fun_prop)
-      rw [hPdef, hprod]
-      refine Finset.sum_congr rfl (fun i hi => ?_)
-      exact logDeriv_sub_pow (w i) z (n i)
+      rw [hPdef, logDeriv_fun_prod (s := s) (f := fun i x ↦ (x - w i) ^ n i) (x := z) hne
+        (fun i _ => by fun_prop)]
+      exact Finset.sum_congr rfl fun i _ => logDeriv_sub_pow (w i) z (n i)
     rw [hf_eq]
     change logDeriv (P * g) z = _
-    rw [hmul, hlP]
+    rw [logDeriv_mul (f := P) (g := g) z (Finset.prod_ne_zero_iff.2 hne) (hg0 z hzU) hdP
+      (hg z hzU).differentiableAt, hlP]
   rw [circleIntegral.integral_congr hR.le hEq]
-  -- Circle-integrability of the two pieces.
   have hint_i : ∀ i ∈ s, CircleIntegrable (fun z ↦ (n i : ℂ) * (z - w i)⁻¹) c R := by
     intro i hi
-    apply ContinuousOn.circleIntegrable hR.le
-    apply ContinuousOn.mul continuousOn_const
+    refine ContinuousOn.circleIntegrable hR.le (continuousOn_const.mul ?_)
     exact (continuousOn_id.sub continuousOn_const).inv₀ (fun z hz => hsphere_ne z hz i hi)
   have hint1 : CircleIntegrable (fun z ↦ ∑ i ∈ s, (n i : ℂ) * (z - w i)⁻¹) c R := by
     convert CircleIntegrable.sum (c := c) (R := R) s
       (f := fun i z ↦ (n i : ℂ) * (z - w i)⁻¹) hint_i using 1
     ext z
     simp
-  have hint2 := circleIntegrable_logDeriv hR.le hsub hg hg0
-  rw [circleIntegral.integral_add hint1 hint2]
-  -- The `g`-term vanishes (nonvanishing corollary).
-  have hg_zero : (∮ z in C(c, R), logDeriv g z) = 0 :=
+  rw [circleIntegral.integral_add hint1 (circleIntegrable_logDeriv hR.le hsub hg hg0),
     circleIntegral_logDeriv_eq_zero_of_nonvanishing hR.le hU hsub hg
-      (fun z hz => hg0 z (hsub hz))
-  rw [hg_zero, add_zero]
-  -- Split the finite sum termwise, then each term is `n i · 2πi`.
-  rw [circleIntegral.integral_fun_sum hint_i, Finset.mul_sum]
+      (fun z hz => hg0 z (hsub hz)), add_zero, circleIntegral.integral_fun_sum hint_i,
+    Finset.mul_sum]
   refine Finset.sum_congr rfl (fun i hi => ?_)
   rw [circleIntegral.integral_const_mul,
     circleIntegral.integral_sub_inv_of_mem_ball (hw i hi)]
