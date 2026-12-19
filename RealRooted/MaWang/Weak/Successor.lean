@@ -128,10 +128,10 @@ private theorem strictInterl_of_interlaces_eval_mul_nonpos_of_no_common_aux
   have hts_sorted : ts.Pairwise (· ≤ ·) := Multiset.pairwise_sort ..
   have hrs_len : rs.length = f.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hf.2]
-  have hts_len : ts.length = F.natDegree := by
+  have hoff : ts.length = rs.length + off := by
     rw [show ts = F.roots.sort (· ≤ ·) by lia, Multiset.length_sort,
       Polynomial.splits_iff_card_roots.mp hF_splits]
-  have hoff : ts.length = rs.length + off := by lia
+    lia
   have hstrict :
       ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
         rs = pre ++ r₁ :: r₂ :: rest → r₁ < r₂ :=
@@ -143,47 +143,25 @@ private theorem strictInterl_of_interlaces_eval_mul_nonpos_of_no_common_aux
       ∀ (pre : List ℝ) {r : ℝ} {rest : List ℝ},
         rs = pre ++ r :: rest →
         ts.countP (· ≤ r) = pre.length + off + 1 →
-        F.IsRoot r := by
-    intro pre r rest hEq hcount
-    have hr_root : f.IsRoot r := isRoot_of_mem_sorted_roots_eq hrs_eq hEq
-    exact isRoot_of_eq_max_countP_le_of_sign hF_splits hF_pos hts_eq hoff
-      (hroot_nonpos r hr_root) (hgsign pre hEq).1 (hgsign pre hEq).2 hEq hcount
-  have hcount_le :
-      ∀ (pre : List ℝ) {r : ℝ} {rest : List ℝ},
-        rs = pre ++ r :: rest →
-        ts.countP (· ≤ r) ≤ pre.length + off + 1 :=
-    countP_le_of_eq_max_isRoot hF_ne hts_eq hoff hstrict hroot_on_max
-  have hlt :
-      ∀ (pre : List ℝ) {r : ℝ} {rest : List ℝ},
-        rs = pre ++ r :: rest →
-        ts.countP (· < r) ≤ pre.length + off :=
-    countP_lt_of_eq_max_isRoot (rs := rs) hF_ne hts_eq hcount_le hroot_on_max
+        F.IsRoot r :=
+    fun pre r rest hEq hcount ↦ isRoot_of_eq_max_countP_le_of_sign hF_splits hF_pos hts_eq
+      hoff (hroot_nonpos r (isRoot_of_mem_sorted_roots_eq hrs_eq hEq))
+      (hgsign pre hEq).1 (hgsign pre hEq).2 hEq hcount
+  have hcount_le := countP_le_of_eq_max_isRoot hF_ne hts_eq hoff hstrict hroot_on_max
+  have hlt := countP_lt_of_eq_max_isRoot (rs := rs) hF_ne hts_eq hcount_le hroot_on_max
   have hroot_of_count_gt :=
-    isRoot_of_countP_gt_eq_rest_add_two hF_splits hF_pos hrs_eq hts_eq
-      hroot_nonpos hgsign
-  have hfirst :
-      ∀ {r : ℝ} {rest : List ℝ},
-        rs = r :: rest → off ≤ ts.countP (· ≤ r) := by
-    exact offset_le_countP_le_of_first hF_ne hts_eq hoff_le hoff hroot_of_count_gt
-  have hle :
-      ∀ (pre : List ℝ) {r₁ r₂ : ℝ} {rest : List ℝ},
-        rs = pre ++ r₁ :: r₂ :: rest →
-        pre.length + off < ts.countP (· ≤ r₂) := by
-    exact add_offset_lt_countP_le_of_consecutive hF_ne hts_eq hoff hstrict hfirst
-      hroot_of_count_gt
+    isRoot_of_countP_gt_eq_rest_add_two hF_splits hF_pos hrs_eq hts_eq hroot_nonpos hgsign
+  have hfirst : ∀ {r : ℝ} {rest : List ℝ}, rs = r :: rest → off ≤ ts.countP (· ≤ r) :=
+    offset_le_countP_le_of_first hF_ne hts_eq hoff_le hoff hroot_of_count_gt
+  have hle :=
+    add_offset_lt_countP_le_of_consecutive hF_ne hts_eq hoff hstrict hfirst hroot_of_count_gt
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hoff_le with rfl | rfl
-  · apply strictInterl_of_count_bounds_same hf.1 hf.2 hF_ne hF_splits hrs_sorted
-      hts_sorted hrs_eq hts_eq (by simpa using hdeg)
-    · intro pre r rest hEq
-      simpa using hlt pre hEq
-    · intro pre r₁ r₂ rest hEq
-      simpa using hle pre hEq
-  · apply strictInterl_of_count_bounds_succ hf.1 hf.2 hF_ne hF_splits hrs_sorted
-      hts_sorted hrs_eq hts_eq hdeg
-    · intro r rest hEq
-      simpa using hfirst hEq
-    · exact hlt
-    · exact hle
+  · refine strictInterl_of_count_bounds_same hf.1 hf.2 hF_ne hF_splits hrs_sorted
+      hts_sorted hrs_eq hts_eq (by simpa using hdeg) ?_ ?_
+    · exact fun pre r rest hEq ↦ by simpa using hlt pre hEq
+    · exact fun pre r₁ r₂ rest hEq ↦ by simpa using hle pre hEq
+  · exact strictInterl_of_count_bounds_succ hf.1 hf.2 hF_ne hF_splits hrs_sorted
+      hts_sorted hrs_eq hts_eq hdeg (fun hEq ↦ by simpa using hfirst hEq) hlt hle
 
 /-- Generic weak-sign same-degree theorem: if `g ⊳ f`, `F` is real-rooted with
 the same degree as `f`, and at every root of `f` the value `F(r)` has

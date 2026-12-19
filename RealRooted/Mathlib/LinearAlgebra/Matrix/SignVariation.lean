@@ -763,54 +763,16 @@ theorem nodalInsertions_coreSigns_remove
     Relation.ReflTransGen List.NodalInsertion
       ((List.ofFn (SignType.sign ∘ x)).filter (· ≠ 0))
       (Fin.nodalPerturbationCoreSigns x y) := by
-  let p : Fin (n + 3) := k.succ.castSucc
-  let x' : Fin (n + 2) → ℝ := fun i => x (p.succAbove i)
-  let y' : Fin (n + 2) → ℝ := fun i => y (p.succAbove i)
-  have hsign' :
-      ∀ i, x' i ≠ 0 →
-        SignType.sign (y' i) = SignType.sign (x' i) := by
-    intro i hi
-    simpa only [x', y'] using
-      hsign (p.succAbove i) (by simpa only [x'] using hi)
-  have hnodal' :
-      ∀ i : Fin n, x' i.succ.castSucc = 0 →
-        x' i.castSucc.castSucc * x' i.succ.succ < 0 := by
-    simpa only [x', p] using
-      Fin.interiorNodal_succAbove x k hk hnodal
-  have hrec :
-      Relation.ReflTransGen List.NodalInsertion
-        ((List.ofFn (SignType.sign ∘ x')).filter (· ≠ 0))
-        (Fin.nodalPerturbationCoreSigns x' y') :=
-    ih hsign' hnodal'
-  have hsource :
-      (List.ofFn (fun i => SignType.sign (x' i))).filter (· ≠ 0) =
-        (List.ofFn (fun i => SignType.sign (x i))).filter (· ≠ 0) := by
-    simpa only [x', p] using filter_sign_remove_nodal_zero x k hk
-  let left : List SignType :=
-    if x 0 = 0 then [] else [SignType.sign (y 0)]
-  let middle : List SignType :=
-    List.ofFn
-      (fun i : Fin (n + 1) =>
-        SignType.sign (y i.succ.castSucc))
-  let right : List SignType :=
-    if x (Fin.last (n + 2)) = 0 then []
-    else [SignType.sign (y (Fin.last (n + 2)))]
-  let full : List SignType := left ++ middle ++ right
-  let reduced : List SignType :=
-    left ++ middle.eraseIdx k ++ right
-  have hfull : Fin.nodalPerturbationCoreSigns x y = full := rfl
-  have hreduced :
-      Fin.nodalPerturbationCoreSigns x' y' = reduced := by
-    simpa only [x', y', p, reduced, left, middle, right] using
-      nodalPerturbationCoreSigns_remove_eq x y k
-  have hstep : List.NodalInsertion reduced full := by
-    simpa only [reduced, full, left, middle, right] using
-      nodalInsertion_coreSigns_remove x y hsign hnodal k hk
-  rw [← hreduced, ← hfull] at hstep
-  have htail := hrec.tail hstep
-  change Relation.ReflTransGen List.NodalInsertion
-    ((List.ofFn (fun i => SignType.sign (x' i))).filter (· ≠ 0)) _ at htail
-  rwa [hsource] at htail
+  have hrec := ih (u := fun i => x (k.succ.castSucc.succAbove i))
+    (v := fun i => y (k.succ.castSucc.succAbove i)) (fun i hi => hsign _ hi)
+    (by simpa only using Fin.interiorNodal_succAbove x k hk hnodal)
+  have hred := nodalPerturbationCoreSigns_remove_eq x y k
+  have hsource := filter_sign_remove_nodal_zero x k hk
+  dsimp only at hred hsource
+  have hstep := nodalInsertion_coreSigns_remove x y hsign hnodal k hk
+  rw [← hred] at hstep
+  simp only [Function.comp_def, hsource] at hrec
+  exact hrec.tail hstep
 
 /-- If there is no interior zero, filtering the original signs already gives
 the perturbed core signs. -/

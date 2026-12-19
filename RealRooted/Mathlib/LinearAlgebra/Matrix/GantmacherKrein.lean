@@ -534,61 +534,45 @@ private theorem injective_real_eigenvalues_of_simple_perron
   have hne_of_lt : ∀ {i j : Fin n}, i < j → μr i ≠ μr j := by
     intro i j hij hμij
     let q := (i : ℕ) + 1
-    have hq1 : 1 ≤ q := by simp only [q, le_add_iff_nonneg_left, zero_le]
+    have hq1 : 1 ≤ q := Nat.le_add_left 1 _
     have hqn : q ≤ n := Nat.succ_le_of_lt i.isLt
-    have hi_top : i ∈ topFinset n q := by simp only [topFinset, Finset.mem_filter,
-      Finset.mem_univ, true_and, q, Nat.lt_add_one]
-    have hj_not : j ∉ topFinset n q := by
-      simp only [topFinset, Finset.mem_filter, Finset.mem_univ, true_and, q]
-      exact Nat.not_lt.mpr (Nat.succ_le_of_lt hij)
-    have hμijC : μ i = μ j := by rw [hreal i, hreal j, hμij]
-    have hswap := card_prod_insert_erase_eq_of_eq μ hi_top hj_not hμijC
+    have hi_top : i ∈ topFinset n q := by simp [topFinset, q]
+    have hj_not : j ∉ topFinset n q := by simpa [topFinset, q] using hij
+    have hswap := card_prod_insert_erase_eq_of_eq μ hi_top hj_not
+      (by rw [hreal i, hreal j, hμij])
     let sTop : Set.powersetCard (Fin n) q :=
       ⟨topFinset n q, Set.powersetCard.mem_iff.mpr (topFinset_card hqn)⟩
     let sAlt : Set.powersetCard (Fin n) q :=
       ⟨insert j ((topFinset n q).erase i),
         Set.powersetCard.mem_iff.mpr (hswap.1.trans (topFinset_card hqn))⟩
-    have hs_ne : sTop ≠ sAlt := by
-      intro h
-      exact hswap.2.2 ((congrArg Subtype.val h).symm)
     let g : Set.powersetCard (Fin n) q → ℂ :=
       fun s => ∏ k, μ (powersetEnum s k)
     have hg_eq : g sTop = g sAlt := by
-      dsimp only [g]
-      rw [prod_powersetEnum, prod_powersetEnum]
+      simp only [g, prod_powersetEnum]
       exact hswap.2.1.symm
     have hg_top : g sTop = ((perronRoot (compound q A) : ℝ) : ℂ) := by
-      dsimp only [g]
-      rw [prod_powersetEnum]
+      simp only [g, prod_powersetEnum]
       exact hkey q hq1 hqn
     have hroots : ((compound q A).charpoly.map (algebraMap ℝ ℂ)).roots =
         Finset.univ.val.map g := by
-      rw [hcomp q, Finset.prod]
-      rw [show (fun s => (X : ℂ[X]) - C (∏ k, μ (powersetEnum s k))) =
-          (fun y => (X : ℂ[X]) - C y) ∘ g by rfl]
-      rw [← Multiset.map_map]
+      rw [hcomp q, Finset.prod, show (fun s => (X : ℂ[X]) - C (∏ k, μ (powersetEnum s k))) =
+          (fun y => (X : ℂ[X]) - C y) ∘ g by rfl, ← Multiset.map_map]
       exact Polynomial.roots_multiset_prod_X_sub_C _
     have htwo : 2 ≤ ((compound q A).charpoly.map (algebraMap ℝ ℂ)).roots.count
         (((perronRoot (compound q A) : ℝ) : ℂ)) := by
       rw [hroots, ← hg_top]
-      exact two_le_count_map_univ_of_eq g hs_ne hg_eq
+      exact two_le_count_map_univ_of_eq g (fun h => hswap.2.2 (congrArg Subtype.val h).symm) hg_eq
     let _ : Nonempty (Set.powersetCard (Fin n) q) := ⟨sTop⟩
     have hsimpleC :
         ((compound q A).charpoly.map (algebraMap ℝ ℂ)).rootMultiplicity
-          (((perronRoot (compound q A) : ℝ) : ℂ)) = 1 := by
-      change ((compound q A).charpoly.map (algebraMap ℝ ℂ)).rootMultiplicity
-        ((algebraMap ℝ ℂ) (perronRoot (compound q A))) = 1
-      rw [← Polynomial.eq_rootMultiplicity_map (p := (compound q A).charpoly)
-        (f := algebraMap ℝ ℂ) (algebraMap ℝ ℂ).injective
-          (perronRoot (compound q A))]
-      exact perronRoot_rootMultiplicity_eq_one_of_primitive (hprim q hq1 hqn)
+          (((perronRoot (compound q A) : ℝ) : ℂ)) = 1 :=
+      (Polynomial.eq_rootMultiplicity_map (algebraMap ℝ ℂ).injective _).symm.trans
+        (perronRoot_rootMultiplicity_eq_one_of_primitive (hprim q hq1 hqn))
     rw [Polynomial.count_roots, hsimpleC] at htwo
     lia
   intro i j hμij
   by_contra hij
-  rcases lt_or_gt_of_ne hij with hij | hji
-  · exact hne_of_lt hij hμij
-  · exact hne_of_lt hji hμij.symm
+  exact (lt_or_gt_of_ne hij).elim (fun h => hne_of_lt h hμij) fun h => hne_of_lt h hμij.symm
 
 /-- **Gantmacher-Krein for matrices with primitive compounds.**  If every
 compound of `A` is primitive, the characteristic polynomial of `A` splits over

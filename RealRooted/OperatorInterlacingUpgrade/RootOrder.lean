@@ -66,67 +66,37 @@ theorem orderedRoot_sub_C_mul_of_interlaces
       orderedRoot f f.natDegree i ≤
         orderedRoot (f - C c * g) f.natDegree i := by
   let q : ℝ[X] := f - C c * g
-  have hdeg : f.natDegree ≤ f.natDegree := le_rfl
-  have hqdeg : q.natDegree = f.natDegree := by
-    dsimp [q]
-    exact natDegree_sub_C_mul_eq_of_interlaces_degree_lower_bound hgf hdeg c
-  have hq_pos : HasPosLeadingCoeff q := by
-    exact hasPosLeadingCoeff_sub_C_mul_of_interlaces_degree_lower_bound
-      hgf hdeg hf_pos c
-  have hq_ne : q ≠ 0 := hq_pos.ne_zero
+  have h := hgf.2.2.1
+  have hqdeg : q.natDegree = f.natDegree :=
+    natDegree_sub_C_mul_eq_of_interlaces_degree_lower_bound hgf le_rfl c
+  have hq_pos : HasPosLeadingCoeff q :=
+    hasPosLeadingCoeff_sub_C_mul_of_interlaces_degree_lower_bound hgf le_rfl hf_pos c
   have hall : AllComboRealRooted g f :=
     allComboRealRooted_of_strictInterl hgf.toStrictInterl
   have hq_eq : q = C (-c) * g + C 1 * f := by
-    dsimp [q]
-    simp only [C_1, one_mul, sub_eq_add_neg]
-    rw [add_comm (C (-c) * g) f]
-    have hC : C (-c) = -(C c) := by simp
-    rw [hC]
+    simp only [q, map_neg, C_1]
     ring
+  have hq_splits : q.Splits := hq_eq ▸ hall (-c) 1
   have hf_eq : f = C 0 * g + C 1 * f := by simp
-  have hq_splits : q.Splits := by
-    rw [hq_eq]
-    exact hall (-c) 1
-  have hall_qf : AllComboRealRooted q f :=
-    hall.linear_recombination hq_eq hf_eq
   have horient : StrictInterl q f ∨ StrictInterl f q :=
-    strictInterl_of_allComboRealRooted hq_ne hq_splits hgf.1.1 hgf.1.2
-      hall_qf (Or.inr hqdeg)
-  have hidx : f.natDegree - 1 = g.natDegree := by
-    have h := hgf.2.2.1
-    lia
-  have hf_degree_pos : 0 < f.natDegree := by
-    have h := hgf.2.2.1
-    lia
+    strictInterl_of_allComboRealRooted hq_pos.ne_zero hq_splits hgf.1.1 hgf.1.2
+      (hall.linear_recombination hq_eq hf_eq) (Or.inr hqdeg)
+  have hf_degree_pos : 0 < f.natDegree := by lia
   have hnext : q.nextCoeff = f.nextCoeff - c * g.leadingCoeff := by
-    dsimp [q]
     rw [nextCoeff_of_natDegree_pos hf_degree_pos,
       nextCoeff_of_natDegree_pos (hqdeg ▸ hf_degree_pos), hqdeg,
-      coeff_sub, coeff_C_mul, hidx, coeff_natDegree]
-  have hq_lc : q.leadingCoeff = f.leadingCoeff := by
-    dsimp [q]
-    apply leadingCoeff_sub_of_degree_lt
-    exact degree_lt_degree <|
-      (natDegree_C_mul_le c g).trans_lt
-        (by
-          have h := hgf.2.2.1
-          lia)
-  have hf_sum := hgf.1.2.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
-    (ne_of_gt hf_pos)
-  have hq_sum := hq_splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff
-    (ne_of_gt hq_pos)
+      coeff_sub, coeff_C_mul, show f.natDegree - 1 = g.natDegree by lia, coeff_natDegree]
+  have hq_lc : q.leadingCoeff = f.leadingCoeff :=
+    leadingCoeff_sub_of_degree_lt (degree_lt_degree <|
+      (natDegree_C_mul_le c g).trans_lt (by lia))
   have hsum : f.roots.sum ≤ q.roots.sum := by
-    rw [hf_sum, hq_sum, hnext, hq_lc, div_le_div_iff₀ hf_pos hf_pos]
-    have hcg : 0 ≤ c * g.leadingCoeff := mul_nonneg hc (le_of_lt hg_pos)
-    have hprod : 0 ≤ c * g.leadingCoeff * f.leadingCoeff :=
-      mul_nonneg hcg (le_of_lt hf_pos)
-    nlinarith [hprod]
-  have hstrict : StrictInterl f q := by
-    rcases horient with hqf | hfq
-    · exact hqf.of_reverse_of_roots_sum_le hqdeg.symm hsum
-    · exact hfq
+    rw [hgf.1.2.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (ne_of_gt hf_pos),
+      hq_splits.sum_roots_eq_neg_nextCoeff_div_leadingCoeff (ne_of_gt hq_pos),
+      hnext, hq_lc, div_le_div_iff₀ hf_pos hf_pos]
+    nlinarith [mul_nonneg (mul_nonneg hc hg_pos.le) hf_pos.le]
   intro i
-  simpa [q] using hstrict.orderedRoot_le rfl hqdeg i
+  simpa [q] using
+    (horient.elim (·.of_reverse_of_roots_sum_le hqdeg.symm hsum) id).orderedRoot_le rfl hqdeg i
 
 /-- The preceding one-root move in list/index form. -/
 theorem strictInterl_rootPolynomial_list_set
@@ -320,48 +290,25 @@ theorem rootwiseLE_monomialChain_component_bounds
       RootwiseLE (T p) (T ((X + C a) ^ D)) := by
   let ps := p.roots.sort (· ≤ ·)
   have hps_len : ps.length = D := by simp [ps, Polynomial.splits_iff_card_roots.mp hsplits, hdeg]
-  have hps_sort : (↑ps : Multiset ℝ) = p.roots :=
-    Multiset.sort_eq p.roots (· ≤ ·)
-  have hlo_list : List.Forall₂ (· ≤ ·) (List.replicate D (-b)) ps := by
-    apply List.forall₂_of_length_eq_of_get
-    · simp [hps_len]
-    intro i hi_left hi_right
-    have hroot : ps[i] ∈ p.roots := by
-      rw [← hps_sort]
-      exact Multiset.mem_coe.mpr (List.get_mem _ _)
-    simpa using hlo _ hroot
-  have hhi_list : List.Forall₂ (· ≤ ·) ps (List.replicate D (-a)) := by
-    apply List.forall₂_of_length_eq_of_get
-    · simp [hps_len]
-    intro i hi_left hi_right
-    have hroot : ps[i] ∈ p.roots := by
-      rw [← hps_sort]
-      exact Multiset.mem_coe.mpr (List.get_mem _ _)
-    simpa using hhi _ hroot
-  have hps_nonpos : ∀ r ∈ ps, r ≤ 0 := by
-    intro r hr
-    have hroot : r ∈ p.roots := by
-      rw [← hps_sort]
-      exact Multiset.mem_coe.mpr hr
-    exact (hhi r hroot).trans (by linarith)
-  have hlo_nonpos : ∀ r ∈ List.replicate D (-b), r ≤ 0 := by
-    intro r hr
-    have hmem : ¬ D = 0 ∧ r = -b := by simpa using hr
-    have hr_eq : r = -b := hmem.2
-    rw [hr_eq]
+  have hps_sort : (↑ps : Multiset ℝ) = p.roots := Multiset.sort_eq p.roots (· ≤ ·)
+  have hmem : ∀ r ∈ ps, r ∈ p.roots := fun r hr ↦ hps_sort ▸ Multiset.mem_coe.mpr hr
+  have hlo_list : List.Forall₂ (· ≤ ·) (List.replicate D (-b)) ps :=
+    List.forall₂_of_length_eq_of_get (by simp [hps_len]) fun i _ hi ↦ by
+      simpa using hlo ps[i] (hmem _ (List.getElem_mem hi))
+  have hhi_list : List.Forall₂ (· ≤ ·) ps (List.replicate D (-a)) :=
+    List.forall₂_of_length_eq_of_get (by simp [hps_len]) fun i hi _ ↦ by
+      simpa using hhi ps[i] (hmem _ (List.getElem_mem hi))
+  have hps_nonpos : ∀ r ∈ ps, r ≤ 0 := fun r hr ↦ (hhi r (hmem r hr)).trans (by linarith)
+  have hlo_nonpos : ∀ r ∈ List.replicate D (-b), r ≤ 0 := fun r hr ↦ by
+    rw [List.eq_of_mem_replicate hr]
     linarith
-  have hhi_nonpos : ∀ r ∈ List.replicate D (-a), r ≤ 0 := by
-    intro r hr
-    have hmem : ¬ D = 0 ∧ r = -a := by simpa using hr
-    have hr_eq : r = -a := hmem.2
-    rw [hr_eq]
-    exact neg_nonpos.mpr ha
+  have hhi_nonpos : ∀ r ∈ List.replicate D (-a), r ≤ 0 := fun r hr ↦ by
+    rw [List.eq_of_mem_replicate hr]
+    linarith
   have hTpres : ∀ {f g : ℝ[X]}, f.natDegree = D → g.natDegree = D →
       HasNonnegCoeffs f → HasNonnegCoeffs g → StrictInterl f g →
-      StrictInterl (T f) (T g) := by
-    intro f g hfdeg hgdeg hf hg hfg
-    exact strictInterl_map_of_monomialChain hfg hf hg
-      (by rw [hgdeg]) hTnn hTrr hmono
+      StrictInterl (T f) (T g) := fun _ hgdeg hf hg hfg ↦
+    strictInterl_map_of_monomialChain hfg hf hg (by rw [hgdeg]) hTnn hTrr hmono
   have hlo := rootwiseLE_monomial_forall₂ hTdegree hTpres hlo_list 0
     (by simp) (by simp) hlo_nonpos hps_nonpos
   have hhi' := rootwiseLE_monomial_forall₂ hTdegree hTpres hhi_list 0

@@ -276,6 +276,33 @@ theorem comp_C_mul_X {p : ℝ[X]} {α a : ℝ} (h : p.MeshGE α) (ha : 0 < a) :
       field_simp
     rwa [hcomp] at hscaled
 
+/-- Sign-normalized equivalence between strict interlacing and stable pencils. -/
+private theorem stablePencil_strictInterl_aux {p : ℝ[X]} (α : ℝ) (hp0 : p ≠ 0) :
+    (RealRooted.StrictInterl p (p.comp (X - C α)) →
+      RealRooted.IsUpperHalfPlaneStablePencil (p.comp (X - C α)) p) ∧
+    ((p.comp (X - C α)).natDegree ≠ 0 →
+      RealRooted.IsUpperHalfPlaneStablePencil (p.comp (X - C α)) p →
+      RealRooted.StrictInterl p (p.comp (X - C α))) := by
+  have hlead : (p.comp (X - C α)).leadingCoeff = p.leadingCoeff := by
+    rw [Polynomial.leadingCoeff_comp (by simp), leadingCoeff_X_sub_C, one_pow, mul_one]
+  rcases lt_or_gt_of_ne (leadingCoeff_ne_zero.mpr hp0) with hlc | hlc
+  · have hp_pos : RealRooted.HasPosLeadingCoeff (-p) := by
+      simpa [RealRooted.HasPosLeadingCoeff] using neg_pos.mpr hlc
+    have hq_pos : RealRooted.HasPosLeadingCoeff (-(p.comp (X - C α))) := by
+      simpa [RealRooted.HasPosLeadingCoeff, hlead] using neg_pos.mpr hlc
+    have hflip {f g : ℝ[X]} (h : RealRooted.StrictInterl f g) :
+        RealRooted.StrictInterl (-f) (-g) := by
+      simpa using (h.C_mul_left (a := -1) (by norm_num)).C_mul_right (a := -1) (by norm_num)
+    refine ⟨fun h => ?_, fun hq h => ?_⟩
+    · simpa using (RealRooted.isUpperHalfPlaneStablePencil_of_strictInterl hq_pos hp_pos
+        (hflip h)).neg_neg
+    · simpa using hflip ((RealRooted.isUpperHalfPlaneStablePencil_iff_strictInterl hq_pos
+        hp_pos (by simpa using hq)).1 h.neg_neg)
+  · have hq_pos : RealRooted.HasPosLeadingCoeff (p.comp (X - C α)) := by
+      simpa [RealRooted.HasPosLeadingCoeff, hlead]
+    exact ⟨RealRooted.isUpperHalfPlaneStablePencil_of_strictInterl hq_pos hlc,
+      fun hq h => (RealRooted.isUpperHalfPlaneStablePencil_iff_strictInterl hq_pos hlc hq).1 h⟩
+
 /-- The coefficient-sensitive form of the BKS mesh criterion.  The repository's
 stable-pencil predicate is the paper's proper-position orientation: the base is
 `p(x - α)` and the pencil direction is `p(x)`.  The disjunction records the
@@ -288,67 +315,24 @@ theorem iff_eq_zero_or_stablePencil {p : ℝ[X]} {α : ℝ} (hα : 0 < α) :
   · intro hmesh
     by_cases hp0 : p = 0
     · exact Or.inl hp0
-    · right
-      have hstrict := ((iff_interl_comp_sub hα).1 hmesh).toStrictInterl_of_ne
-        hp0 ((comp_shift_ne_zero_iff p α).2 hp0)
-      have hlc0 : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
-      have hlead : (p.comp (X - C α)).leadingCoeff = p.leadingCoeff := by
-        rw [Polynomial.leadingCoeff_comp (by simp), leadingCoeff_X_sub_C, one_pow, mul_one]
-      rcases lt_or_gt_of_ne hlc0 with hlc | hlc
-      · have hp_pos : RealRooted.HasPosLeadingCoeff (-p) := by
-          simpa [RealRooted.HasPosLeadingCoeff] using neg_pos.mpr hlc
-        have hq_pos : RealRooted.HasPosLeadingCoeff (-(p.comp (X - C α))) := by
-          simpa [RealRooted.HasPosLeadingCoeff, hlead] using neg_pos.mpr hlc
-        have hneg : RealRooted.StrictInterl (-p) (-(p.comp (X - C α))) := by
-          simpa using (hstrict.C_mul_left (a := -1) (by norm_num)).C_mul_right
-            (a := -1) (by norm_num)
-        simpa using
-          (RealRooted.isUpperHalfPlaneStablePencil_of_strictInterl
-            hq_pos hp_pos hneg).neg_neg
-      · have hp_pos : RealRooted.HasPosLeadingCoeff p := hlc
-        have hq_pos : RealRooted.HasPosLeadingCoeff (p.comp (X - C α)) := by
-          simpa [RealRooted.HasPosLeadingCoeff, hlead]
-        exact RealRooted.isUpperHalfPlaneStablePencil_of_strictInterl
-          hq_pos hp_pos hstrict
+    · exact Or.inr ((stablePencil_strictInterl_aux α hp0).1
+        (((iff_interl_comp_sub hα).1 hmesh).toStrictInterl_of_ne
+          hp0 ((comp_shift_ne_zero_iff p α).2 hp0)))
   · rintro (rfl | hstable)
     · simp [MeshGE, hα.le]
     · by_cases hp0 : p = 0
       · simp [hp0, MeshGE, hα.le]
       · rw [iff_interl_comp_sub hα]
-        have hq0 : p.comp (X - C α) ≠ 0 := (comp_shift_ne_zero_iff p α).2 hp0
-        have hlc0 : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp0
         by_cases hdeg : p.natDegree = 0
-        · have hp : p.Splits := Polynomial.Splits.of_natDegree_eq_zero hdeg
-          have hqp : p.comp (X - C α) = p := by
+        · have hqp : p.comp (X - C α) = p := by
             rw [eq_C_of_natDegree_eq_zero hdeg]
             simp
           rw [hqp]
-          exact (RealRooted.StrictInterl.refl hp0 hp).toInterl
-        · have hqdeg : (p.comp (X - C α)).natDegree ≠ 0 := by
-            rw [natDegree_comp_eq_of_mul_ne_zero (by simp [hp0])]
-            simpa using hdeg
-          have hlead : (p.comp (X - C α)).leadingCoeff = p.leadingCoeff := by
-            rw [Polynomial.leadingCoeff_comp (by simp), leadingCoeff_X_sub_C, one_pow, mul_one]
-          rcases lt_or_gt_of_ne hlc0 with hlc | hlc
-          · have hp_pos : RealRooted.HasPosLeadingCoeff (-p) := by
-              simpa [RealRooted.HasPosLeadingCoeff] using neg_pos.mpr hlc
-            have hq_pos : RealRooted.HasPosLeadingCoeff (-(p.comp (X - C α))) := by
-              simpa [RealRooted.HasPosLeadingCoeff, hlead] using neg_pos.mpr hlc
-            have hnegstable :
-                RealRooted.IsUpperHalfPlaneStablePencil
-                  (-(p.comp (X - C α))) (-p) := hstable.neg_neg
-            have hnegdeg : (-(p.comp (X - C α))).natDegree ≠ 0 := by simpa using hqdeg
-            have hneg := (RealRooted.isUpperHalfPlaneStablePencil_iff_strictInterl
-              hq_pos hp_pos hnegdeg).1 hnegstable
-            have hstrict : RealRooted.StrictInterl p (p.comp (X - C α)) := by
-              simpa using (hneg.C_mul_left (a := -1) (by norm_num)).C_mul_right
-                (a := -1) (by norm_num)
-            exact hstrict.toInterl
-          · have hp_pos : RealRooted.HasPosLeadingCoeff p := hlc
-            have hq_pos : RealRooted.HasPosLeadingCoeff (p.comp (X - C α)) := by
-              simpa [RealRooted.HasPosLeadingCoeff, hlead]
-            exact ((RealRooted.isUpperHalfPlaneStablePencil_iff_strictInterl
-              hq_pos hp_pos hqdeg).1 hstable).toInterl
+          exact (RealRooted.StrictInterl.refl hp0
+            (Polynomial.Splits.of_natDegree_eq_zero hdeg)).toInterl
+        · refine ((stablePencil_strictInterl_aux α hp0).2 ?_ hstable).toInterl
+          rw [natDegree_comp_eq_of_mul_ne_zero (by simp [hp0])]
+          simpa using hdeg
 
 end MeshGE
 

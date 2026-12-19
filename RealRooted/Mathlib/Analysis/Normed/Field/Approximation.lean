@@ -155,64 +155,44 @@ theorem isClopen_forall_isRoot_mem_of_partition
     (hcover : ∀ t z, (p t).IsRoot z → z ∈ U ∪ V) :
     IsClopen {t | ∀ z, (p t).IsRoot z → z ∈ U} := by
   classical
-  let L : Set T := {t | ∀ z, (p t).IsRoot z → z ∈ U}
-  change IsClopen L
-  have hopen : IsOpen L := by
+  have hopen : IsOpen {t | ∀ z, (p t).IsRoot z → z ∈ U} := by
     rw [isOpen_iff_mem_nhds]
     intro t ht
-    let R : Set K := ↑(p t).roots.toFinset
-    have hRcompact : IsCompact R :=
-      (p t).roots.toFinset.finite_toSet.isCompact
-    have hRU : R ⊆ U := by
-      intro z hz
-      apply ht z
-      apply (Polynomial.mem_roots (hmonic t).ne_zero).mp
-      simpa [R] using hz
+    have hRU : ((p t).roots.toFinset : Set K) ⊆ U := fun z hz =>
+      ht z ((Polynomial.mem_roots (hmonic t).ne_zero).mp (by simpa using hz))
     obtain ⟨η, hη, hthick⟩ :=
-      hRcompact.exists_thickening_subset_open hU hRU
+      (p t).roots.toFinset.finite_toSet.isCompact.exists_thickening_subset_open hU hRU
     obtain ⟨δ, hδ, hnear⟩ :=
       Polynomial.exists_coeff_radius_forall_root_near
         (hmonic t) (by simpa [hdegree t] using hd)
         (hsplits t) hη
-    have hclose := Polynomial.eventually_forall_norm_coeff_sub_lt
-      p hdegree hcoeff t hδ
-    filter_upwards [hclose] with u hu
+    filter_upwards [Polynomial.eventually_forall_norm_coeff_sub_lt p hdegree hcoeff t hδ]
+      with u hu
     intro z hz
     obtain ⟨w, hw, hzw⟩ := hnear (p u) (hmonic u)
       ((hdegree u).trans (hdegree t).symm) hu z hz
     apply hthick
     rw [Metric.mem_thickening_iff]
-    refine ⟨w, ?_, ?_⟩
-    · apply Multiset.mem_toFinset.mpr
-      exact (Polynomial.mem_roots (hmonic t).ne_zero).mpr hw
-    · simpa [dist_eq_norm] using hzw
+    exact ⟨w, by simpa using (Polynomial.mem_roots (hmonic t).ne_zero).mpr hw,
+      by simpa [dist_eq_norm] using hzw⟩
   refine ⟨?_, hopen⟩
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
   intro t ht
-  change ¬(∀ z, (p t).IsRoot z → z ∈ U) at ht
-  push Not at ht
-  obtain ⟨z, hz, hznotU⟩ := ht
-  have hzV : z ∈ V := (hcover t z hz).resolve_left hznotU
+  obtain ⟨z, hz, hznotU⟩ : ∃ z, (p t).IsRoot z ∧ z ∉ U := by simpa using ht
   obtain ⟨η, hη, hthick⟩ :=
     (isCompact_singleton (x := z)).exists_thickening_subset_open hV
-      (Set.singleton_subset_iff.mpr hzV)
+      (Set.singleton_subset_iff.mpr ((hcover t z hz).resolve_left hznotU))
   obtain ⟨δ, hδ, hnear⟩ :=
     Polynomial.exists_coeff_radius_root_near
       (hmonic t) (by simpa [hdegree t] using hd) hz hη
-  have hclose := Polynomial.eventually_forall_norm_coeff_sub_lt
-    p hdegree hcoeff t hδ
-  filter_upwards [hclose] with u hu
-  change ¬(∀ w, (p u).IsRoot w → w ∈ U)
+  filter_upwards [Polynomial.eventually_forall_norm_coeff_sub_lt p hdegree hcoeff t hδ]
+    with u hu
   obtain ⟨w, hw, hzw⟩ := hnear (p u) (hmonic u)
-    ((hdegree u).trans (hdegree t).symm) hu
-    (hsplits u)
+    ((hdegree u).trans (hdegree t).symm) hu (hsplits u)
   intro hallU
-  have hwV : w ∈ V := by
-    apply hthick
-    rw [Metric.mem_thickening_iff]
-    refine ⟨z, Set.mem_singleton z, ?_⟩
-    simpa [dist_eq_norm, norm_sub_rev] using hzw
-  exact Set.disjoint_left.mp hUV (hallU w hw) hwV
+  refine Set.disjoint_left.mp hUV (hallU w hw) (hthick ?_)
+  rw [Metric.mem_thickening_iff]
+  exact ⟨z, Set.mem_singleton z, by simpa [dist_eq_norm, norm_sub_rev] using hzw⟩
 
 /-- Root membership in one side of an open partition propagates along a
 preconnected parameter set. -/
