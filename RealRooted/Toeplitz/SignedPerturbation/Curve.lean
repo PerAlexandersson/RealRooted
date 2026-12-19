@@ -323,55 +323,42 @@ theorem exists_hasDerivAt_reB_rho (hR : 0 < R) (hA : perturbationA s c R ≤ R ^
     (hRR1 : R < R₁) (hR1 : ∀ ρ, 0 < ρ → ρ < R₁ → phiW s c ρ < 2) {θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Set.Ioo 0 Real.pi) :
     ∃ d : ℝ, d < 0 ∧ HasDerivAt (fun θ => reB s c θ (rho s c R θ)) d θ₀ := by
-  have hsin0 : 0 < Real.sin θ₀ := Real.sin_pos_of_pos_of_lt_pi hθ₀.1 hθ₀.2
   obtain ⟨hρ0, hρR, hphi0⟩ := rho_spec (s := s) (c := c) (θ := θ₀) hR.le hA
   set ρ₀ := rho s c R θ₀ with hρ₀
   have hne0 : ρ₀ ≠ 0 := hρ0.ne'
-  have hFρ : 0 < trigFamilyρ s c (-1) Real.sin θ₀ ρ₀ :=
-    trigFamilyρ_sin_pos hR1 hsin0 hρ0 (hρR.trans_lt hRR1) hphi0
-  have hev : ∀ᶠ v : ℝ × ℝ in 𝓝 (θ₀, ρ₀), v.2 ≠ 0 :=
-    continuousAt_snd.eventually_ne hne0
+  have hFρ := trigFamilyρ_sin_pos hR1 (Real.sin_pos_of_pos_of_lt_pi hθ₀.1 hθ₀.2) hρ0
+    (hρR.trans_lt hRR1) hphi0
+  have hev : ∀ᶠ v : ℝ × ℝ in 𝓝 (θ₀, ρ₀), v.2 ≠ 0 := continuousAt_snd.eventually_ne hne0
   obtain ⟨ψ, hψd, hψt, hψe⟩ := exists_differentiableAt_implicit (F := imB s c)
     (Fθ := trigFamilyθ s c (-1) Real.cos) (Fρ := trigFamilyρ s c (-1) Real.sin)
     (hev.mono fun v hv => hasDerivAt_trigFamily_left Real.hasDerivAt_sin hv v.1)
     (hev.mono fun v hv => hasDerivAt_trigFamily_right Real.hasDerivAt_sin v.1 hv)
     (continuousAt_trigFamilyθ Real.continuous_cos hne0)
     (continuousAt_trigFamilyρ Real.continuous_sin hne0) hFρ.ne'
-  have hF0 : imB s c θ₀ ρ₀ = 0 := imB_eq_zero_of_phi hne0 hphi0
   have heq : ψ =ᶠ[𝓝 θ₀] rho s c R := by
-    have h1 : ∀ᶠ θ in 𝓝 θ₀, θ ∈ Set.Ioo 0 Real.pi := Ioo_mem_nhds hθ₀.1 hθ₀.2
-    have h2 : ∀ᶠ θ in 𝓝 θ₀, ψ θ ∈ Set.Ioo 0 R₁ :=
-      hψt.eventually (Ioo_mem_nhds hρ0 (hρR.trans_lt hRR1))
-    filter_upwards [h1, h2, hψe] with θ hθ hψmem hψθ
-    have hsin : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
+    filter_upwards [Ioo_mem_nhds hθ₀.1 hθ₀.2,
+      hψt.eventually (Ioo_mem_nhds hρ0 (hρR.trans_lt hRR1)), hψe] with θ hθ hm hψ
     obtain ⟨hr0, hrR, hphi⟩ := rho_spec (s := s) (c := c) (θ := θ) hR.le hA
-    have hphiψ : phi s c θ (ψ θ) = 0 := phi_eq_zero_of_imB hsin hψmem.1.ne' (hψθ.trans hF0)
-    exact (strictMonoOn_phi hR1).injOn ⟨hψmem.1.le, hψmem.2.le⟩
-      ⟨hr0.le, hrR.trans hRR1.le⟩ (hphiψ.trans hphi.symm)
-  have hρd : DifferentiableAt ℝ (rho s c R) θ₀ := hψd.congr_of_eventuallyEq heq.symm
-  obtain ⟨ρ', hρ⟩ : ∃ ρ', HasDerivAt (rho s c R) ρ' θ₀ := ⟨_, hρd.hasDerivAt⟩
-  have hi := hasDerivAt_trigFamily (s := s) (c := c) (σ := -1) Real.hasDerivAt_sin
-    (hasDerivAt_id' θ₀) hρ hne0
-  have hi0 : HasDerivAt (fun θ => imB s c θ (rho s c R θ)) 0 θ₀ := by
-    refine (hasDerivAt_const θ₀ (0 : ℝ)).congr_of_eventuallyEq ?_
-    filter_upwards [Ioo_mem_nhds hθ₀.1 hθ₀.2] with θ hθ
-    obtain ⟨hr0, _, hphi⟩ := rho_spec (s := s) (c := c) (θ := θ) hR.le hA
-    exact imB_eq_zero_of_phi hr0.ne' hphi
-  have key1 := hi.unique hi0
-  have hii := hasDerivAt_trigFamily (s := s) (c := c) (σ := 1) (T := Real.cos)
-    (T' := fun t => -Real.sin t) Real.hasDerivAt_cos (hasDerivAt_id' θ₀) hρ hne0
-  have cr1 := trigFamilyθ_sin_eq (s := s) (c := c) θ₀ ρ₀ hne0
-  have cr2 := trigFamilyθ_cos_eq (s := s) (c := c) θ₀ ρ₀ hne0
-  refine ⟨_, ?_, hii⟩
+    refine (strictMonoOn_phi hR1).injOn ⟨hm.1.le, hm.2.le⟩ ⟨hr0.le, hrR.trans hRR1.le⟩
+      ((phi_eq_zero_of_imB (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2) hm.1.ne'
+        (hψ.trans (imB_eq_zero_of_phi hne0 hphi0))).trans hphi.symm)
+  obtain ⟨ρ', hρ⟩ : ∃ ρ', HasDerivAt (rho s c R) ρ' θ₀ :=
+    ⟨_, (hψd.congr_of_eventuallyEq heq.symm).hasDerivAt⟩
+  have key1 := (hasDerivAt_trigFamily (s := s) (c := c) (σ := -1) Real.hasDerivAt_sin
+    (hasDerivAt_id' θ₀) hρ hne0).unique
+    ((hasDerivAt_const θ₀ (0 : ℝ)).congr_of_eventuallyEq (by
+      filter_upwards [Ioo_mem_nhds hθ₀.1 hθ₀.2] with θ hθ
+      obtain ⟨hr0, _, hphi⟩ := rho_spec (s := s) (c := c) (θ := θ) hR.le hA
+      exact imB_eq_zero_of_phi hr0.ne' hphi))
+  refine ⟨_, ?_, hasDerivAt_trigFamily (s := s) (c := c) (σ := 1) (T := Real.cos)
+    (T' := fun t => -Real.sin t) Real.hasDerivAt_cos (hasDerivAt_id' θ₀) hρ hne0⟩
   rw [← hρ₀] at key1 ⊢
-  simp only [cr1, cr2] at key1 ⊢
+  simp only [trigFamilyθ_sin_eq θ₀ ρ₀ hne0, trigFamilyθ_cos_eq θ₀ ρ₀ hne0] at key1 ⊢
   set a := trigFamilyρ s c 1 Real.cos θ₀ ρ₀
   set b := trigFamilyρ s c (-1) Real.sin θ₀ ρ₀
-  have h3 : b * (-ρ₀ * b * 1 + a * ρ') = -ρ₀ * (a ^ 2 + b ^ 2) := by linear_combination a * key1
-  by_contra h
-  push Not at h
-  nlinarith [mul_nonneg hFρ.le h, mul_pos hρ0 (add_pos_of_nonneg_of_pos (sq_nonneg a)
-    (pow_pos hFρ 2))]
+  refine neg_of_mul_neg_right (a := b) ?_ hFρ.le
+  nlinarith [mul_eq_zero_of_right a key1,
+    mul_pos hρ0 (add_pos_of_nonneg_of_pos (sq_nonneg a) (pow_pos hFρ 2))]
 
 theorem continuousOn_reB_rho (hR : 0 < R) (hA : perturbationA s c R ≤ R ^ 2 - 1)
     (hB : perturbationB s c R ≤ 1) :

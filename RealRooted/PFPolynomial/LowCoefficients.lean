@@ -336,54 +336,36 @@ private theorem exists_largest_root_count_eq_one {p : ℝ[X]} (hp : IsPFPolynomi
     (hε : 2 * p.coeff 2 = ε * p.coeff 1 ^ 2) (hε2 : ε < 1 / 2) :
     ∃ s ∈ p.roots, (∀ r ∈ p.roots, r ≤ s) ∧ p.roots.count s = 1 ∧
       (1 - ε) * p.coeff 1 ≤ -s⁻¹ ∧ -s⁻¹ ≤ p.coeff 1 := by
-  have h0' : 0 < p.coeff 0 := by rw [h0]; exact one_pos
+  have h0' : 0 < p.coeff 0 := h0 ▸ one_pos
   have hneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hp.hasNonnegCoeffs h0'.ne'
-  have hL : ∀ x ∈ p.roots.map (fun r => -r⁻¹), 0 < x := by
-    intro x hx
+  have hL : ∀ x ∈ p.roots.map (fun r => -r⁻¹), 0 < x := fun x hx => by
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
     exact neg_inv_pos_of_mem_roots hp h0' hr
   have hSa := sum_neg_inv_roots_eq hp h0
   have hQeq := sum_sq_neg_inv_roots_eq hp h0 hε
   rw [← hSa] at hQeq
-  have hroots_ne : p.roots ≠ 0 := by
-    intro h
-    simp only [h, Multiset.map_zero, Multiset.sum_zero] at hSa
-    exact ha.ne' hSa.symm
-  obtain ⟨s, hsmem, hsmax⟩ := Multiset.exists_max_image id hroots_ne
+  obtain ⟨s, hsmem, hsmax⟩ := Multiset.exists_max_image id
+    (fun h => ha.ne' (by simpa [h] using hSa.symm) : p.roots ≠ 0)
   simp only [id] at hsmax
   have hmmem : -s⁻¹ ∈ p.roots.map (fun r => -r⁻¹) := Multiset.mem_map_of_mem _ hsmem
-  have hmmax : ∀ x ∈ p.roots.map (fun r => -r⁻¹), x ≤ -s⁻¹ := by
-    intro x hx
-    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
-    rw [neg_le_neg_iff]
-    exact (inv_le_inv_of_neg (hneg s hsmem) (hneg r hr)).2 (hsmax r hr)
-  have hc : 1 / 2 < 1 - ε := by linarith
   have hmge : (1 - ε) * (p.roots.map fun r => -r⁻¹).sum ≤ -s⁻¹ :=
-    RootAmplitude.mul_sum_le_max_of_sq_sum_ge hL hmmem hmmax hQeq.ge
+    RootAmplitude.mul_sum_le_max_of_sq_sum_ge hL hmmem (fun x hx => by
+      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
+      exact neg_le_neg_iff.2 ((inv_le_inv_of_neg (hneg s hsmem) (hneg r hr)).2 (hsmax r hr)))
+      hQeq.ge
   have hmle : -s⁻¹ ≤ (p.roots.map fun r => -r⁻¹).sum :=
     Multiset.single_le_sum (fun x hx => (hL x hx).le) _ hmmem
-  have hcount : p.roots.count s = 1 := by
-    by_contra hne
-    obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem hsmem
-    have hst : s ∈ t := by
-      rw [← Multiset.count_pos]
-      have := Multiset.count_cons_self s t
-      rw [← ht] at this
-      have hpos : 0 < p.roots.count s := Multiset.count_pos.2 hsmem
-      lia
-    obtain ⟨u, hu⟩ := Multiset.exists_cons_of_mem hst
-    have hsum : (p.roots.map fun r => -r⁻¹).sum = -s⁻¹ + (-s⁻¹ + (u.map fun r => -r⁻¹).sum) := by
-      rw [ht, hu]
-      simp
-    have hu0 : 0 ≤ (u.map fun r => -r⁻¹).sum := by
-      refine Multiset.sum_nonneg fun x hx => ?_
-      obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
-      refine (neg_inv_pos_of_mem_roots hp h0' ?_).le
-      rw [ht, hu]
-      simp [hr]
-    nlinarith
-  rw [hSa] at hmge hmle
-  exact ⟨s, hsmem, hsmax, hcount, hmge, hmle⟩
+  refine ⟨s, hsmem, hsmax, ?_, hSa ▸ hmge, hSa ▸ hmle⟩
+  by_contra hne
+  obtain ⟨u, hu⟩ := Multiset.le_iff_exists_add.1 (Multiset.le_count_iff_replicate_le.1
+    (show 2 ≤ p.roots.count s from by have := Multiset.count_pos.2 hsmem; lia))
+  have hu0 : 0 ≤ (u.map fun r => -r⁻¹).sum := Multiset.sum_nonneg fun x hx => by
+    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
+    exact (neg_inv_pos_of_mem_roots hp h0' (by rw [hu]; simp [hr])).le
+  rw [hu] at hmge
+  simp only [Multiset.map_add, Multiset.sum_add, Multiset.map_replicate,
+    Multiset.sum_replicate, nsmul_eq_mul] at hmge
+  nlinarith [hL _ hmmem]
 
 /-- **Bounds for `c₁ v`.**  If `-1 / s` lies between `(1 - ε) c₁` and `c₁` for a negative `s`,
 then `v = -s` satisfies `1 ≤ c₁ v ≤ 1 / (1 - ε)` and `|c₁ v - 1| ≤ ε / (1 - ε)`. -/

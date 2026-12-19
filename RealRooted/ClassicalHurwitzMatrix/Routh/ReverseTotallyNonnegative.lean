@@ -147,36 +147,16 @@ private theorem routhEliminatePrefix_hurwitz_isTotallyNonneg {N : ℕ}
         change 0 < routhExpand c (hurwitz a) (2 * t + 1) (t + 1)
         rw [routhExpand_odd_apply, hurwitz_apply, ite_eq_left (by lia)]
         rwa [show 2 * (t + 1) - (2 * t + 2) = 0 by lia]
-      have htail : ∀ i, s.succ < i → A i p = 0 := by
-        intro i hi
-        have hiVal : 2 * t + 2 < i.val := by
-          have hi' := Fin.lt_def.mp hi
-          change 2 * t + 1 + 1 < i.val at hi'
-          lia
+      have hzero : ∀ i j : Fin (2 * N + 1), 2 * t < i.val → 2 * j.val < i.val → A i j = 0 := by
+        intro i j hi hij
         dsimp only [A]
-        rw [routhEliminatePrefix_hurwitz_apply c a ha0.ne' t htN.le]
-        rw [ite_eq_right (by intro hcond; lia)]
-        apply routhExpand_hurwitz_eq_zero_of_two_mul_lt
-        change 2 * (t + 1) < i.val
-        lia
-      have hleft : ∀ i, s.castSucc ≤ i → ∀ j, j < p → A i j = 0 := by
-        intro i hi j hj
-        have hiVal : 2 * t + 1 ≤ i.val := by
-          have hi' := Fin.le_def.mp hi
-          change 2 * t + 1 ≤ i.val at hi'
-          exact hi'
-        have hjVal : j.val < t + 1 := by
-          have hj' := Fin.lt_def.mp hj
-          change j.val < t + 1 at hj'
-          exact hj'
-        dsimp only [A]
-        rw [routhEliminatePrefix_hurwitz_apply c a ha0.ne' t htN.le]
-        rw [ite_eq_right (by intro hcond; lia)]
-        apply routhExpand_hurwitz_eq_zero_of_two_mul_lt
-        lia
+        rw [routhEliminatePrefix_hurwitz_apply c a ha0.ne' t htN.le, ite_eq_right (by lia)]
+        exact routhExpand_hurwitz_eq_zero_of_two_mul_lt c a hij
       rw [routhEliminatePrefix_succ _ htN]
-      exact ((ih htN.le).toRect.whitneyEliminateAt_nonneg
-        s p hpivot htail hleft).toSquare
+      exact ((ih htN.le).toRect.whitneyEliminateAt_nonneg s p hpivot
+        (fun i (hi : 2 * t + 2 < i.val) => hzero i p (by lia) (by change 2 * (t + 1) < i.val; lia))
+        (fun i (hi : 2 * t + 1 ≤ i.val) j (hj : j.val < t + 1) =>
+          hzero i j (by lia) (by lia))).toSquare
 
 /-- Total nonnegativity of a Routh-expanded Hurwitz matrix descends through the
 Routh row operation when the initial pivot is nonzero. -/

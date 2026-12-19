@@ -121,49 +121,19 @@ theorem binaryRunPolynomial_differential_recurrence_normalized (n m : ℕ)
             (((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ))) *
           X * (1 - X)) * (binaryRunPolynomial n m).derivative := by
   have hnm_nat : 0 < n - m := by lia
-  have hnmp_nat : 0 < n + 1 - m := by lia
-  have hnm : (0 : ℝ) < ((n - m : ℕ) : ℝ) := by exact_mod_cast hnm_nat
-  have hnmp : (0 : ℝ) < ((n + 1 - m : ℕ) : ℝ) := by exact_mod_cast hnmp_nat
+  have hnm : ((n - m : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by lia)
+  have hnmp : ((n + 1 - m : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by lia)
   have hraw := binaryRunPolynomial_differential_recurrence n m hm0 hmid
-  let d : ℝ := ((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ)
-  let b : ℝ := ((n - 2 * m : ℕ) : ℝ)
-  let c : ℝ := b / d
-  let A : ℝ[X] :=
-    (C ((m : ℝ) / ((n - m : ℕ) : ℝ)) +
-      C (((n - 2 * m : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) * X) *
-        binaryRunPolynomial n m
-  let Q : ℝ[X] := X * (1 - X) * (binaryRunPolynomial n m).derivative
-  have hd : d ≠ 0 := mul_ne_zero hnm.ne' hnmp.ne'
-  have hbc : d⁻¹ * b = c := by
-    dsimp [d, b, c]
-    field_simp [hnm.ne', hnmp.ne']
-  have hsplit :
-      C d * binaryRunPolynomial n (m + 1) = C d * A + C b * Q := by
-    have hconst :
-        d * ((m : ℝ) / ((n - m : ℕ) : ℝ)) =
-          (m : ℝ) * ((n + 1 - m : ℕ) : ℝ) := by
-      dsimp [d]
-      field_simp [hnm.ne']
-    have hlinear :
-        d * (((n - 2 * m : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) =
-          ((n - 2 * m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ) := by
-      dsimp [d]
-      field_simp [hnm.ne']
-    have hCconst :
-        C d * C ((m : ℝ) / ((n - m : ℕ) : ℝ)) =
-          C ((m : ℝ) * ((n + 1 - m : ℕ) : ℝ)) := by
-      rw [← C_mul]
-      exact congrArg C hconst
-    have hClinear :
-        C d * C (((n - 2 * m : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) =
-          C (((n - 2 * m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ)) := by
-      rw [← C_mul]
-      exact congrArg C hlinear
-    dsimp only [A, Q]
-    rw [hraw, ← hCconst, ← hClinear]
-    ring
-  simpa [d, b, c, A, Q, mul_assoc] using
-    eq_add_C_mul_of_C_mul_eq_C_mul_add_C_mul hd hbc hsplit
+  generalize ((n - m : ℕ) : ℝ) = a at hnm hraw ⊢
+  generalize ((n + 1 - m : ℕ) : ℝ) = a' at hnmp hraw ⊢
+  generalize ((n - 2 * m : ℕ) : ℝ) = b at hraw ⊢
+  generalize binaryRunPolynomial n m = R at hraw ⊢
+  generalize binaryRunPolynomial n (m + 1) = P at hraw ⊢
+  have hia : C a * C a⁻¹ = 1 := by rw [← C_mul, mul_inv_cancel₀ hnm, C_1]
+  have hia' : C a' * C a'⁻¹ = 1 := by rw [← C_mul, mul_inv_cancel₀ hnmp, C_1]
+  simp only [div_eq_mul_inv, mul_inv, map_mul] at hraw ⊢
+  linear_combination (C a⁻¹ * C a'⁻¹) * hraw - P * C a'⁻¹ * C a' * hia +
+    (-P + C (m : ℝ) * C a⁻¹ * R + C b * C a⁻¹ * X * R) * hia'
 
 /-- Before the midpoint, the `m`th binary-run basis image has exact degree
 `m`. -/

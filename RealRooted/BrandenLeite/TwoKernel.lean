@@ -43,48 +43,21 @@ theorem finiteToeplitz_kernelRows_pf_and_interl
           (kernelRow (finiteToeplitz g N) (finiteToeplitz h N) i.succ) := by
   obtain ⟨a, ha_pf, ha0pos, halim⟩ :=
     exists_pf_pos_zero_approximation_of_pf hh
-  let G : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ := finiteToeplitz g N
-  let H : ℕ → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
-    fun m => finiteToeplitz (a m) N
-  let K : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ := finiteToeplitz h N
-  have hG : G.IsTotallyNonneg := finiteToeplitz_isTotallyNonneg hg N
-  have hH : ∀ m, (H m).IsTotallyNonneg :=
-    fun m => finiteToeplitz_isTotallyNonneg (ha_pf m) N
-  have hGlower : ∀ i j, i < j → G i j = 0 := by
-    intro i j hij
-    change finiteToeplitz g N i j = 0
-    rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)]
-  have hHlower : ∀ m i j, i < j → H m i j = 0 := by
-    intro m i j hij
-    change finiteToeplitz (a m) N i j = 0
-    rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)]
-  have hKstrict : ∀ i j, i.val ≤ j.val → K i j = 0 := by
-    intro i j hij
-    change finiteToeplitz h N i j = 0
+  have low : ∀ (c : ℕ → ℝ) (i j : Fin (N + 1)), i < j → finiteToeplitz c N i j = 0 :=
+    fun c i j hij => by rw [finiteToeplitz_apply, ite_eq_right (not_le_of_gt hij)]
+  refine kernelRows_pf_and_interl_of_tendsto (H := fun m => finiteToeplitz (a m) N) hg0 ha0pos
+    (finiteToeplitz_isTotallyNonneg hg N) (fun m => finiteToeplitz_isTotallyNonneg (ha_pf m) N)
+    (low g) (fun m => low (a m)) ?_ (fun i => by simp) (fun m i => by simp) ?_
+  · intro i j hij
     rw [finiteToeplitz_apply]
     by_cases hji : j ≤ i
-    · have hEq : i = j := le_antisymm (Fin.mk_le_mk.mpr hij) hji
-      subst j
+    · obtain rfl : i = j := le_antisymm (Fin.mk_le_mk.mpr hij) hji
       simp [hh0]
     · simp [hji]
-  have hGdiag : ∀ i, G i i = g 0 := by
-    intro i
-    simp [G]
-  have hHdiag : ∀ m i, H m i i = a m 0 := by
-    intro m i
-    simp [H]
-  have hlim : ∀ i j, Tendsto (fun m => H m i j) atTop (𝓝 (K i j)) := by
-    intro i j
+  · intro i j
     by_cases hji : j ≤ i
-    · simpa [H, K, finiteToeplitz_apply, hji] using
-        halim (i.val - j.val)
-    · simp [H, K, hji]
-  change
-    (∀ i : Fin (N + 1), IsPFPolynomial (kernelRow G K i)) ∧
-      ∀ i : Fin N, Interl (kernelRow G K i.castSucc)
-        (kernelRow G K i.succ)
-  exact kernelRows_pf_and_interl_of_tendsto hg0 ha0pos hG hH
-    hGlower hHlower hKstrict hGdiag hHdiag hlim
+    · simpa [finiteToeplitz_apply, hji] using halim (i.val - j.val)
+    · simp [hji]
 
 /-- Literal two-kernel specialization of the Brändén--Saud Leite theorem.
 For PF coefficient sequences `g,h`, with positive `g(0)` and zero `h(0)`,

@@ -143,37 +143,25 @@ theorem eventually_hessenberg_root_gap (Q : ℂ[X]) (hdeg : 2 ≤ Q.natDegree)
       z ≠ u t → ‖u t‖ < ‖z‖ := by
   classical
   let G (t : ℂ) := (Q - C t * X) /ₘ (X - C (u t))
-  have hfac : (X - C (u t₀)) * G t₀ = Q - C t₀ * X := by
-    apply mul_divByMonic_eq_iff_isRoot.mpr
-    simpa only [IsRoot.def, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero]
-      using hroot.self_of_nhds
+  have hfac : (X - C (u t₀)) * G t₀ = Q - C t₀ * X :=
+    mul_divByMonic_eq_iff_isRoot.mpr (by
+      simpa only [IsRoot.def, eval_sub, eval_mul, eval_C, eval_X, sub_eq_zero]
+        using hroot.self_of_nhds)
   have hGder : (G t₀).eval (u t₀) = (Q - C t₀ * X).derivative.eval (u t₀) := by
     rw [← hfac, derivative_mul]
     simp
-  have hGn : G t₀ ≠ 0 := by
-    intro h
-    apply hd
-    rw [← hGder, h, eval_zero]
+  have hGn : G t₀ ≠ 0 := fun h => hd (by rw [← hGder, h, eval_zero])
   have hgap (z : ℂ) (hz : z ∈ (G t₀).roots.toFinset) : ‖u t₀‖ < ‖z‖ := by
     have hz0 := (mem_roots hGn).mp (Multiset.mem_toFinset.mp hz)
-    apply hmin z
-    · rw [← hfac]
-      simp only [eval_mul, hz0.eq_zero, mul_zero]
-    · intro he
-      subst z
-      exact hd (hGder.symm.trans hz0.eq_zero)
-  obtain ⟨R, hR, hRroots⟩ : ∃ R, ‖u t₀‖ < R ∧
-      ∀ z ∈ (G t₀).roots.toFinset, R < ‖z‖ := by
-    by_cases hs : (G t₀).roots.toFinset.Nonempty
-    · obtain ⟨z, hz, hzm⟩ := (G t₀).roots.toFinset.exists_min_image norm hs
-      obtain ⟨R, hR, hRz⟩ := exists_between (hgap z hz)
-      exact ⟨R, hR, fun w hw => hRz.trans_le (hzm w hw)⟩
-    · exact ⟨‖u t₀‖ + 1, by linarith, fun z hz => (hs ⟨z, hz⟩).elim⟩
-  have hRne (z : ℂ) (hz : z ∈ closedBall (0 : ℂ) R) : (G t₀).eval z ≠ 0 := by
-    intro h
-    have hm := hRroots z (Multiset.mem_toFinset.mpr ((mem_roots hGn).mpr h))
-    have hb : ‖z‖ ≤ R := mem_closedBall_zero_iff.mp hz
-    linarith
+    refine hmin z (by rw [← hfac]; simp only [eval_mul, hz0.eq_zero, mul_zero]) fun he => ?_
+    subst he
+    exact hd (hGder.symm.trans hz0.eq_zero)
+  obtain ⟨R, hRroots, hR⟩ : ∃ R, (∀ z ∈ (G t₀).roots.toFinset, R < ‖z‖) ∧ ‖u t₀‖ < R :=
+    ((eventually_nhdsWithin_of_eventually_nhds ((Filter.eventually_all_finset _).2 fun z hz =>
+      gt_mem_nhds (hgap z hz))).and (self_mem_nhdsWithin (s := Set.Ioi ‖u t₀‖))).exists
+  have hRne (z : ℂ) (hz : z ∈ closedBall (0 : ℂ) R) : (G t₀).eval z ≠ 0 := fun h => by
+    have := hRroots z (Multiset.mem_toFinset.mpr ((mem_roots hGn).mpr h))
+    linarith [mem_closedBall_zero_iff.mp hz]
   filter_upwards [eventually_hessenberg_cofactor_ne_zero Q hdeg hu hRne,
     hu.continuousAt.norm.eventually (gt_mem_nhds hR), hroot] with t ht huR hzr z hz hzu
   have hzG : (G t).eval z = 0 := by
@@ -182,10 +170,7 @@ theorem eventually_hessenberg_root_gap (Q : ℂ[X]) (hdeg : 2 ≤ Q.natDegree)
     have hv := congrArg (fun p : ℂ[X] => p.eval z) hf
     simp only [eval_mul, eval_sub, eval_X, eval_C, hz] at hv
     exact (mul_eq_zero.mp hv).resolve_left (sub_ne_zero.mpr hzu)
-  have hzR : R < ‖z‖ := by
-    by_contra hn
-    exact ht z (mem_closedBall_zero_iff.mpr (not_lt.mp hn)) hzG
-  exact huR.trans hzR
+  exact huR.trans (lt_of_not_ge fun hn => ht z (mem_closedBall_zero_iff.mpr hn) hzG)
 
 /-- Off the finite collision set, a locally unique smallest branch has the residue asymptotic. -/
 private theorem tendstoLocallyUniformlyOn_hessenberg_residue (Q : ℂ[X])

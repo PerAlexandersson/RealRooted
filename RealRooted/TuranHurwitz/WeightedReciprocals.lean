@@ -112,47 +112,23 @@ theorem eval_diskStep_ne_zero {p : ℂ[X]} (hp : p ≠ 0)
   classical
   have hpz : p.eval z ≠ 0 := fun heq =>
     (not_le_of_gt hz) (hr z ((Polynomial.mem_roots hp).mpr heq))
-  have hze : z - eta ≠ 0 := by
-    intro heq
-    have hnorm := congrArg norm (sub_eq_zero.mp heq)
-    linarith
+  have hze : z - eta ≠ 0 := fun heq => by linarith [congrArg norm (sub_eq_zero.mp heq)]
   have hlog : ∑ w ∈ p.roots.toFinset,
       (p.rootMultiplicity w : ℂ) / (z - w) = p.derivative.eval z / p.eval z := by
-    rw [(IsAlgClosed.splits p).eval_derivative_div_eval_of_ne_zero hpz]
-    calc
-      _ = ∑ w ∈ p.roots.toFinset, p.rootMultiplicity w • (1 / (z - w)) := by
-        simp [nsmul_eq_mul, div_eq_mul_inv]
-      _ = (p.roots.map (fun w => 1 / (z - w))).sum := by
-        simp only [Finset.sum_multiset_map_count, p.count_roots]
+    rw [(IsAlgClosed.splits p).eval_derivative_div_eval_of_ne_zero hpz,
+      Finset.sum_multiset_map_count]
+    simp [div_eq_mul_inv]
   let s := insert (none : Option ℂ) (p.roots.toFinset.image some)
   let r : Option ℂ → ℂ := fun o => o.getD eta
   let rho : Option ℂ → ℝ := fun o => o.elim a (fun w => p.rootMultiplicity w)
-  have hsum (f : Option ℂ → ℂ) :
-      ∑ o ∈ s, f o = f none + ∑ w ∈ p.roots.toFinset, f (some w) := by
-    simp [s, Finset.sum_image]
-  have hnn : ∀ o ∈ s, 0 ≤ rho o := by
-    intro o _
-    cases o with
-    | none => exact ha.le
-    | some w => exact Nat.cast_nonneg _
-  have hpos : 0 < ∑ o ∈ s, rho o := by
-    have hsumR : ∑ o ∈ s, rho o = a + ∑ w ∈ p.roots.toFinset,
-        (p.rootMultiplicity w : ℝ) := by simp [s, rho, Finset.sum_image]
-    rw [hsumR]
-    exact add_pos_of_pos_of_nonneg ha (Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _)
-  have hbound : ∀ o ∈ s, ‖r o‖ ≤ 1 := by
-    intro o ho
-    rcases o with _ | w
-    · exact heta
-    · have hw : w ∈ p.roots := by simpa [s] using ho
-      exact hr w hw
-  have hnonzero := sum_div_ne_zero_of_one_lt_norm s r rho z hnn hpos hbound hz
-  intro heq
-  apply hnonzero
-  rw [hsum]
-  change (a : ℂ) / (z - eta) +
-    (∑ w ∈ p.roots.toFinset, (p.rootMultiplicity w : ℂ) / (z - w)) = 0
-  rw [hlog]
+  have hnn : ∀ o ∈ s, 0 ≤ rho o := fun o _ => by rcases o with _ | w <;> simp [rho, ha.le]
+  have hsum : ∑ o ∈ s, (rho o : ℂ) / (z - r o) =
+      a / (z - eta) + ∑ w ∈ p.roots.toFinset, (p.rootMultiplicity w : ℂ) / (z - w) := by
+    simp [s, Finset.sum_image, rho, r]
+  refine fun heq => sum_div_ne_zero_of_one_lt_norm s r rho z hnn
+    (Finset.sum_pos' hnn ⟨none, by simp [s], by simpa [rho] using ha⟩)
+    (fun | none, _ => heta | some w, ho => hr w (by simpa [s] using ho)) hz ?_
+  rw [hsum, hlog]
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
     Polynomial.eval_sub, Polynomial.eval_X] at heq
   field_simp

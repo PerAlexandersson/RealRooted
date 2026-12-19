@@ -95,52 +95,20 @@ theorem whitneyClearFirstAux_apply_succ {N : ℕ}
     whitneyClearFirstAux A N i.succ j.succ =
       A i.succ j.succ -
         (A i.succ 0 / A i.castSucc 0) * A i.castSucc j.succ := by
-  let t := N - (i.val + 1)
-  have htN : t < N := by
-    dsimp [t]
-    lia
-  have ht1N : t + 1 ≤ N := htN
-  let s : Fin N := ⟨N - (t + 1), by lia⟩
-  have hs : s = i := by
-    apply Fin.ext
-    dsimp [s, t]
-    lia
-  have htarget : whitneyClearFirstAux A t i.succ 0 = A i.succ 0 :=
-    whitneyClearFirstAux_apply_of_le A t htN.le i.succ 0 (by
-      dsimp [t]
-      lia)
-  have hpivot : whitneyClearFirstAux A t i.castSucc 0 = A i.castSucc 0 :=
-    whitneyClearFirstAux_apply_of_le A t htN.le i.castSucc 0 (by
-      dsimp [t]
-      lia)
-  have htargetj : whitneyClearFirstAux A t i.succ j.succ = A i.succ j.succ :=
-    whitneyClearFirstAux_apply_of_le A t htN.le i.succ j.succ (by
-      dsimp [t]
-      lia)
-  have hpivotj : whitneyClearFirstAux A t i.castSucc j.succ =
-      A i.castSucc j.succ :=
-    whitneyClearFirstAux_apply_of_le A t htN.le i.castSucc j.succ (by
-      dsimp [t]
-      lia)
-  have hstage : whitneyClearFirstAux A (t + 1) i.succ j.succ =
-      A i.succ j.succ -
-        (A i.succ 0 / A i.castSucc 0) * A i.castSucc j.succ := by
-    rw [whitneyClearFirstAux, dite_eq_left htN]
-    by_cases hzero : whitneyClearFirstAux A t s.succ 0 = 0
-    · rw [ite_eq_left hzero]
-      rw [hs, htarget] at hzero
-      rw [htargetj]
-      simp [hzero]
-    · rw [ite_eq_right hzero]
-      have hs' : (⟨N - (t + 1), by lia⟩ : Fin N) = i := by simpa only [s] using hs
-      simp only [whitneyEliminateFirst, whitneyEliminateAt,
-        Matrix.updateRow_apply, hs', ite_eq_left]
-      rw [htargetj, htarget, hpivot, hpivotj]
-  have hstable := whitneyClearFirstAux_apply_eq_final_of_lt
-    A (t + 1) ht1N i.succ j.succ (by
-      dsimp [t]
-      lia)
-  exact hstable.symm.trans hstage
+  obtain ⟨t, ht⟩ : ∃ t, t = N - (i.val + 1) := ⟨_, rfl⟩
+  have htN : t < N := by lia
+  have hle : ∀ a b : Fin (N + 1), a.val ≤ i.val + 1 → whitneyClearFirstAux A t a b = A a b :=
+    fun a b h => whitneyClearFirstAux_apply_of_le A t htN.le a b (by lia)
+  have hs : (⟨N - (t + 1), by lia⟩ : Fin N) = i := Fin.ext (by simp; lia)
+  rw [← whitneyClearFirstAux_apply_eq_final_of_lt A (t + 1) htN i.succ j.succ (by simp; lia),
+    whitneyClearFirstAux, dite_eq_left htN, hs]
+  by_cases hzero : whitneyClearFirstAux A t i.succ 0 = 0
+  · rw [ite_eq_left hzero, hle _ _ (by simp)]
+    rw [hle _ _ (by simp)] at hzero
+    simp [hzero]
+  · rw [ite_eq_right hzero]
+    simp only [whitneyEliminateFirst, whitneyEliminateAt, Matrix.updateRow_apply, ite_true]
+    rw [hle _ _ (by simp), hle _ _ (by simp), hle _ _ (by simp), hle _ _ (by simp)]
 
 end Matrix
 

@@ -49,46 +49,26 @@ theorem exists_eps_card_roots_gt_bounds_near_simple_root
         ((f + C ν * g).roots.filter (x < ·)).card ≤
           ((f + C μ * g).roots.filter (x < ·)).card + 1) := by
   classical
-  set p : ℝ[X] := f + C μ * g
-  have hp_def : p = f + C μ * g := rfl
-  have hx_count : p.roots.count x = 1 :=
-    hsimple.roots_count_eq_one (by simpa [hp_def] using hroot)
-  have hx_not_erase : x ∉ p.roots.erase x := by
-    rw [← Multiset.count_eq_zero, Multiset.count_erase_self, hx_count]
-  obtain ⟨η, hη_pos, hη⟩ :=
-    Multiset.exists_pos_le_abs_sub_of_not_mem (p.roots.erase x) hx_not_erase
+  have hx_count : (f + C μ * g).roots.count x = 1 := hsimple.roots_count_eq_one hroot
+  obtain ⟨η, hη_pos, hη⟩ := Multiset.exists_pos_le_abs_sub_of_not_mem
+    ((f + C μ * g).roots.erase x)
+    (by rw [← Multiset.count_eq_zero, Multiset.count_erase_self, hx_count])
   obtain ⟨ρ, hρ_pos, hρ_lt_η, hsep_centers⟩ :=
-    Multiset.exists_pos_lt_and_two_mul_le_abs_sub_toFinset p.roots hη_pos
-  obtain ⟨ε, hε_pos, hε⟩ :=
-    exists_eps_forall_root_count_le_card_filter_near (f := f) (g := g)
-      (μ0 := μ) hp_split ρ hρ_pos
-  refine ⟨ε, hε_pos, ?_⟩
-  intro ν hν hν_split hν_deg
+    Multiset.exists_pos_lt_and_two_mul_le_abs_sub_toFinset (f + C μ * g).roots hη_pos
+  obtain ⟨ε, hε_pos, hε⟩ := exists_eps_forall_root_count_le_card_filter_near (f := f) (g := g)
+    (μ0 := μ) hp_split ρ hρ_pos
+  refine ⟨ε, hε_pos, fun ν hν hν_split hν_deg => ?_⟩
   have hcount := hε ν hν hν_split hν_deg
-  have hcount_local : ∀ a ∈ p.roots.toFinset,
-      p.roots.count a ≤
-        ((f + C ν * g).roots.filter (fun q ↦ |q - a| < ρ)).card :=
-    fun a ha ↦ by
-    simp_all
-  have hcard : (f + C ν * g).roots.card = p.roots.card := by
+  have hcard : (f + C ν * g).roots.card = (f + C μ * g).roots.card := by
     simpa [hν_split.natDegree_eq_card_roots.symm,
       hp_split.natDegree_eq_card_roots.symm] using hν_deg
-  have hrel :=
-    Multiset.rel_of_forall_le_count_of_card_eq
-      hsep_centers hcount_local hcard
-  have hsep_gt : ∀ r ∈ p.roots, x < r → ρ ≤ |r - x| := fun r hr hxr => by
-    have hr_ne : r ≠ x := ne_of_gt hxr
-    exact le_trans (le_of_lt hρ_lt_η)
-      (hη r ((Multiset.mem_erase_of_ne hr_ne).2 hr))
-  have hsep_ne : ∀ r ∈ p.roots, r ≠ x → ρ ≤ |r - x| := fun r hr hrx => by
-    exact le_trans (le_of_lt hρ_lt_η)
-      (hη r ((Multiset.mem_erase_of_ne hrx).2 hr))
-  constructor
-  · simpa [p, hp_def] using
-      Multiset.card_filter_gt_le_of_rel_abs_sub_lt_of_gt_sep hsep_gt hrel
-  · simpa [p, hp_def] using
-      Multiset.card_filter_gt_le_add_one_of_rel_abs_sub_lt_of_count_eq_one
-        hsep_ne hx_count hrel
+  have hrel := Multiset.rel_of_forall_le_count_of_card_eq hsep_centers
+    (fun a ha ↦ by simp_all) hcard
+  have hsep : ∀ r ∈ (f + C μ * g).roots, r ≠ x → ρ ≤ |r - x| := fun r hr hrx =>
+    hρ_lt_η.le.trans (hη r ((Multiset.mem_erase_of_ne hrx).2 hr))
+  exact ⟨Multiset.card_filter_gt_le_of_rel_abs_sub_lt_of_gt_sep
+      (fun r hr h => hsep r hr h.ne') hrel,
+    Multiset.card_filter_gt_le_add_one_of_rel_abs_sub_lt_of_count_eq_one hsep hx_count hrel⟩
 
 /-- On a nonnegative same-degree right-family interval with no root at the
 threshold, the strict-upper root count is constant. -/

@@ -176,17 +176,10 @@ private theorem signedRow_ratio {a b l c x : ℝ} (hb : 0 < b) (hl : 0 < l)
     {m : ℕ} (hm : 1 ≤ m) (hx : x ≤ lowerBound a b l c m) :
     ∀ k, k < m → 0 < signedRow a b l x k ∧
       c * (k + 1) * signedRow a b l x k < signedRow a b l x (k + 1) := by
+  simp only [lowerBound] at hx
+  rw [mul_div_assoc] at he
   have hfirst : c < a * l - x := by
-    have hm' : (0 : ℝ) ≤ (m : ℝ) - 1 := by
-      have : (1 : ℝ) ≤ m := by exact_mod_cast hm
-      linarith
-    have hid : a * l - lowerBound a b l c m - c =
-        (c - a + b / c) * (m - 1) + (c - a + 2 * l * b / c) := by
-      dsimp only [lowerBound]
-      field_simp
-      ring
-    have hp := mul_nonneg hk hm'
-    linarith
+    nlinarith [mul_nonneg hk (sub_nonneg.2 (Nat.one_le_cast.2 hm : (1 : ℝ) ≤ m))]
   intro k
   induction k with
   | zero =>
@@ -197,28 +190,13 @@ private theorem signedRow_ratio {a b l c x : ℝ} (hb : 0 < b) (hl : 0 < l)
   | succ k ih =>
       intro hkm
       obtain ⟨hpos, hratio⟩ := ih (by lia)
-      have hn : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-      have hnext : 0 < signedRow a b l x (k + 1) :=
-        lt_trans (by positivity) hratio
-      have hβ : 0 < b * (k + 2 * l) := by positivity
+      have hnext : 0 < signedRow a b l x (k + 1) := lt_trans (by positivity) hratio
       have hstep : b * (k + 1) * (k + 2 * l) * signedRow a b l x k <
           (b / c) * (k + 2 * l) * signedRow a b l x (k + 1) := by
-        have hprod := mul_lt_mul_of_pos_left hratio (mul_pos (div_pos hb hc)
-          (by positivity : 0 < (k : ℝ) + 2 * l))
-        convert hprod using 1
+        convert mul_lt_mul_of_pos_left hratio (by positivity : 0 < b / c * (k + 2 * l)) using 1
         field_simp
-      have hkm' : (0 : ℝ) ≤ (m : ℝ) - (k + 1) := by
-        have : k + 1 ≤ m := by lia
-        exact sub_nonneg.mpr (by exact_mod_cast this)
-      have hid : a * (k + 1 + l) - lowerBound a b l c m -
-          c * (k + 2) - (b / c) * (k + 2 * l) =
-          (c - a + b / c) * (m - (k + 1)) := by
-        dsimp only [lowerBound]
-        ring
-      have hcoef : c * (k + 2) + (b / c) * (k + 2 * l) ≤
-          a * (k + 1 + l) - x := by
-        have := mul_nonneg hk hkm'
-        linarith
+      have hcoef : c * (k + 2) + (b / c) * (k + 2 * l) ≤ a * (k + 1 + l) - x := by
+        nlinarith [mul_nonneg hk (sub_nonneg.2 (by exact_mod_cast hkm.le : (k + 1 : ℝ) ≤ m))]
       refine ⟨hnext, ?_⟩
       rw [signedRow_recurrence]
       push_cast

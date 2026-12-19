@@ -40,42 +40,22 @@ theorem cubic_recursion_unique
   intro n
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-      by_cases hn0 : n = 0
-      · simpa [hn0] using hS0.trans hT0.symm
-      by_cases hn1 : n = 1
-      · simpa [hn1] using h1
-      have hn2 : 2 ≤ n := by lia
-      have hquad :
-          (∑ i ∈ Finset.range n, S i * S (n - 1 - i)) =
-            ∑ i ∈ Finset.range n, T i * T (n - 1 - i) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        have hi_lt : i < n := Finset.mem_range.mp hi
-        rw [ih i hi_lt, ih (n - 1 - i) (by lia)]
-      have htriple :
-          (∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1 - i),
-            S i * S j * S (n - i - j)) =
-            ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1 - i),
-              T i * T j * T (n - i - j) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        apply Finset.sum_congr rfl
-        intro j hj
-        have hi_le : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-        have hj_le : j ≤ n - i := by
-          have hj_lt := Finset.mem_range.mp hj
-          lia
-        by_cases hi0 : i = 0
-        · simp only [hi0, hS0, hT0, zero_mul]
-        by_cases hj0 : j = 0
-        · simp only [hj0, hS0, hT0, mul_zero, zero_mul]
-        by_cases hk0 : n - i - j = 0
-        · simp only [hk0, hS0, hT0, mul_zero]
-        have hi_lt : i < n := by lia
-        have hj_lt : j < n := by lia
-        have hk_lt : n - i - j < n := by lia
-        rw [ih i hi_lt, ih j hj_lt, ih (n - i - j) hk_lt]
-      rw [hS hn2, hT hn2, ih (n - 1) (by lia), hquad, htriple]
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    rcases Nat.lt_or_ge n 2 with hn | hn2
+    · interval_cases n
+      exacts [hS0.trans hT0.symm, h1]
+    · rw [hS hn2, hT hn2, ih (n - 1) (by lia)]
+      congr 2
+      · exact congrArg _ (Finset.sum_congr rfl fun i hi => by
+          rw [ih i (by simpa using hi), ih (n - 1 - i) (by lia)])
+      · refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun j hj => ?_
+        rcases eq_or_ne i 0 with rfl | hi0
+        · simp [hS0, hT0]
+        rcases eq_or_ne j 0 with rfl | hj0
+        · simp [hS0, hT0]
+        simp only [Finset.mem_range] at hi hj
+        rw [ih i (by lia), ih j (by lia), ih (n - i - j) (by lia)]
 
 private theorem shiftedSeparableEnumerator_zero :
     Equiv.Perm.shiftedSeparableEnumerator ℝ 0 = 0 := by
