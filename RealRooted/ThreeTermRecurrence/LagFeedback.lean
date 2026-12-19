@@ -34,48 +34,36 @@ theorem strictInterl_of_lagFeedback {P : ℕ → ℝ[X]} {p : ℕ} {α : ℝ} {c
     (hnn0 : ∀ i, i < p → HasNonnegCoeffs (P i)) :
     ∀ n i j, i < j → j < p → StrictInterl (P (n + i)) (P (n + j)) := by
   have key : ∀ n, (∀ i j, i < j → j < p → StrictInterl (P (n + i)) (P (n + j))) ∧
-      ∀ i, i < p → HasNonnegCoeffs (P (n + i)) := by
-    intro n
+      ∀ i, i < p → HasNonnegCoeffs (P (n + i)) := fun n => by
     induction n with
     | zero => exact ⟨by simpa using h0, by simpa using hnn0⟩
     | succ n ih =>
       obtain ⟨hI, hN⟩ := ih
-      have hPn0 : P n ≠ 0 := (hI 0 1 (by lia) (by lia)).1.1
       have hNn : HasNonnegCoeffs (P n) := by simpa using hN 0 (by lia)
-      have hlast : HasNonnegCoeffs (P (n + p)) := by
-        rw [hrec n]
-        exact (hasNonnegCoeffs_C_mul hα.le (hN (p - 1) (by lia))).add
-          ((hasNonnegCoeffs_C_mul (hc n).le hasNonnegCoeffs_X).mul hNn)
-      -- the new pairs `P (n + 1 + i) ≺ P (n + p)`
-      have hnew : ∀ i, i + 1 < p → StrictInterl (P (n + (i + 1))) (P (n + p)) := by
-        intro i hi
-        have hA : HasNonnegCoeffs (P (n + (i + 1))) := hN (i + 1) hi
+      have hα' := hasNonnegCoeffs_C_mul hα.le (hN (p - 1) (by lia))
+      have hβ := hasNonnegCoeffs_C_mul (hc n).le (hasNonnegCoeffs_X.mul hNn)
+      have hlast : HasNonnegCoeffs (P (n + p)) := by rw [hrec n, mul_assoc]; exact hα'.add hβ
+      have hnew : ∀ i, i + 1 < p → StrictInterl (P (n + (i + 1))) (P (n + p)) := fun i hi => by
         have h1 : StrictInterl (P (n + (i + 1))) (P (n + (p - 1))) := by
           rcases Nat.lt_or_ge (i + 1) (p - 1) with h | h
           · exact hI (i + 1) (p - 1) h (by lia)
           · rw [show i + 1 = p - 1 by lia]
             have hs := hI 0 (p - 1) (by lia) (by lia)
             exact StrictInterl.refl hs.2.1.1 hs.2.1.2
-        have h2 : StrictInterl (P (n + (i + 1))) (X * P n) :=
-          strictInterl_mul_X_of_strictInterl_of_nonneg (by simpa using hI 0 (i + 1) (by lia) hi)
-            hNn hA
         have hf := h1.C_mul_right hα.ne'
-        have hg := h2.C_mul_right (hc n).ne'
+        have hg := (strictInterl_mul_X_of_strictInterl_of_nonneg
+          (by simpa using hI 0 (i + 1) (by lia) hi) hNn (hN (i + 1) hi)).C_mul_right (hc n).ne'
         rw [hrec n, mul_assoc (C (c n))]
-        exact hf.add_of_left hg
-          ((hasNonnegCoeffs_C_mul hα.le (hN (p - 1) (by lia))).pos_leadingCoeff hf.2.1.1)
-          ((hasNonnegCoeffs_C_mul (hc n).le (hasNonnegCoeffs_X.mul hNn)).pos_leadingCoeff
-            hg.2.1.1)
+        exact hf.add_of_left hg (hα'.pos_leadingCoeff hf.2.1.1) (hβ.pos_leadingCoeff hg.2.1.1)
       refine ⟨fun i j hij hj => ?_, fun i hi => ?_⟩
-      · rcases Nat.lt_or_ge (j + 1) p with h | h
-        · rw [show n + 1 + i = n + (i + 1) by lia, show n + 1 + j = n + (j + 1) by lia]
-          exact hI (i + 1) (j + 1) (by lia) h
-        · rw [show n + 1 + i = n + (i + 1) by lia, show n + 1 + j = n + p by lia]
-          exact hnew i (by lia)
-      · rcases Nat.lt_or_ge (i + 1) p with h | h
-        · rw [show n + 1 + i = n + (i + 1) by lia]
-          exact hN (i + 1) h
-        · rwa [show n + 1 + i = n + p by lia]
+      · rw [show n + 1 + i = n + (i + 1) by lia]
+        rcases Nat.lt_or_ge (j + 1) p with h | h
+        · rw [show n + 1 + j = n + (j + 1) by lia]; exact hI (i + 1) (j + 1) (by lia) h
+        · rw [show n + 1 + j = n + p by lia]; exact hnew i (by lia)
+      · rw [show n + 1 + i = n + (i + 1) by lia]
+        rcases Nat.lt_or_ge (i + 1) p with h | h
+        · exact hN (i + 1) h
+        · rwa [show i + 1 = p by lia]
   exact fun n => (key n).1
 
 /-- Rows of a lag recurrence with a feedback term split, from positive constant first rows. -/

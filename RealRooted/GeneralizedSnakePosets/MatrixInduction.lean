@@ -120,8 +120,7 @@ theorem snakeInterlacingStep_difference_strictInterl_of_differenceInterlacing
     StrictInterl (f * P (m - 1) + X * g * G (m - 1))
       (f * narayanaDifference P m + X * g * auxiliaryDifference G m) := by
   have hQ_ne : narayanaDifference P m ≠ 0 := by
-    have hzero := hclaim (m := m) (lam := 0) (mu := 0) hm (by norm_num) (by norm_num)
-    simpa using hzero.2.1.1
+    simpa using (hclaim (m := m) (lam := 0) (mu := 0) hm (by norm_num) (by norm_num)).2.1.1
   have hpair := strictInterl_zipWith_sum_pair_of_2x2
     (n := 2) (row₁ := [P (m - 1), G (m - 1)])
     (row₂ := [narayanaDifference P m, auxiliaryDifference G m])
@@ -131,18 +130,8 @@ theorem snakeInterlacingStep_difference_strictInterl_of_differenceInterlacing
     (hrow₂_len := by simp)
     (hrow₁_head_ne := by simpa using hP_ne)
     (hrow₂_head_ne := by simpa using hQ_ne)
-    (hrow₁_nonneg := by
-      intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hP_nonneg (m - 1)
-      · exact hG_nonneg (m - 1))
-    (hrow₂_nonneg := by
-      intro p hp
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl
-      · exact hQ_nonneg
-      · exact hH_nonneg)
+    (hrow₁_nonneg := by simp [hP_nonneg, hG_nonneg])
+    (hrow₂_nonneg := by simp [hQ_nonneg, hH_nonneg])
     (h2x2 := by
       intro j₁ j₂ hj
       fin_cases j₁ <;> fin_cases j₂

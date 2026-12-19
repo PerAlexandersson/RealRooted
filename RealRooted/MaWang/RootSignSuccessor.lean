@@ -249,33 +249,18 @@ theorem rootSignSuccessor_of_coeff_neg
   obtain ⟨rs, hrs_len, hrs_sorted, hrs_root, hrs_neg⟩ :=
     exists_negative_root_list_of_endpoint_sign hf_splits hf_pos hf_degree hf_nodup
       hf_neg hF_zero hsign
-  have hdegree_pos : 0 < F.degree := natDegree_pos_iff_degree_pos.mp (by lia)
   obtain ⟨u, hu_nonneg, hu_root⟩ :=
     MaWang.exists_isRoot_ge_of_eval_nonneg_of_tendsto_atTop_atBot hF_zero.le
-      (F.tendsto_atBot_of_leadingCoeff_nonpos hdegree_pos hF_lead.le)
+      (F.tendsto_atBot_of_leadingCoeff_nonpos
+        (natDegree_pos_iff_degree_pos.mp (by lia)) hF_lead.le)
   have hu_pos : 0 < u := lt_of_le_of_ne hu_nonneg fun hu ↦ by
-    subst u
+    subst hu
     exact hF_zero.ne' hu_root.eq_zero
-  have hrs_lt_u : ∀ r ∈ rs, r < u := fun r hr ↦ (hrs_neg r hr).trans hu_pos
-  have hcombined_sorted : (rs ++ [u]).Pairwise (fun x y ↦ x < y) := by
-    rw [List.pairwise_append]
-    refine ⟨hrs_sorted, by simp, ?_⟩
-    intro r hr s hs
-    simp only [List.mem_singleton] at hs
-    subst s
-    exact hrs_lt_u r hr
-  have hcombined_len : (rs ++ [u]).length = F.natDegree := by
-    simp only [List.length_append, List.length_singleton]
-    lia
-  have hcombined_root : ∀ r ∈ rs ++ [u], F.IsRoot r := by
-    intro r hr
-    rcases List.mem_append.mp hr with hr | hr
-    · exact hrs_root r hr
-    · simp only [List.mem_singleton] at hr
-      subst r
-      exact hu_root
   obtain ⟨hF_splits, hF_nodup, hroots_eq⟩ :=
-    roots_eq_of_strict_root_list hF_ne hcombined_len hcombined_sorted hcombined_root
+    roots_eq_of_strict_root_list (rs := rs ++ [u]) hF_ne (by simp [hrs_len, hF_deg])
+      (List.pairwise_append.mpr ⟨hrs_sorted, by simp,
+        by simpa using fun r hr ↦ (hrs_neg r hr).trans hu_pos⟩)
+      (List.forall_mem_append.mpr ⟨hrs_root, by simpa using hu_root⟩)
   exact ⟨hF_deg, hF_lead, hF_splits,
     HasSimpleRoots.of_roots_nodup hF_ne hF_nodup, rs, u, hrs_len, hrs_sorted,
     hrs_neg, hu_pos, hroots_eq.symm⟩

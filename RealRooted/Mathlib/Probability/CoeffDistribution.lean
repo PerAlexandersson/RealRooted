@@ -375,31 +375,21 @@ theorem norm_charFun_standardizedCoeffDistribution_sub_le {p : ℝ[X]} (hs : p.S
     (ht : |t| ≤ p.coeffStdDev) :
     ‖charFun (p.standardizedCoeffDistribution : Measure ℝ) t - cexp ((-(t ^ 2 / 2) : ℝ))‖ ≤
       2 * |t| ^ 3 / p.coeffStdDev := by
-  have hp : p ≠ 0 := by
-    rintro rfl
-    simp [coeffVariance, coeffMean] at hvar
+  have hp : p ≠ 0 := fun h => by simp [h, coeffVariance, coeffMean] at hvar
   have hσ : 0 < p.coeffStdDev := Real.sqrt_pos.mpr hvar
   have hσ2 : p.coeffStdDev ^ 2 = p.coeffVariance := Real.sq_sqrt hvar.le
-  have hs1 : |t / p.coeffStdDev| ≤ 1 := by
-    rw [abs_div, abs_of_pos hσ]
-    exact (div_le_one hσ).mpr ht
+  have hs1 : |t / p.coeffStdDev| ≤ 1 := by rwa [abs_div, abs_of_pos hσ, div_le_one hσ]
   have hq : ∀ a ∈ p.roots, 0 ≤ (1 - a)⁻¹ ∧ (1 - a)⁻¹ ≤ 1 := fun a ha => by
     have := roots_nonpos_of_coeff_nonneg hnn ha
     exact ⟨inv_nonneg.mpr (by linarith), inv_le_one_of_one_le₀ (by linarith)⟩
-  have hsum : (p.roots.map fun a =>
-      -((1 - a)⁻¹ * (1 - (1 - a)⁻¹) * (t / p.coeffStdDev) ^ 2 / 2)).sum = -(t ^ 2 / 2) := by
-    have h := Multiset.sum_map_mul_right (s := p.roots)
-      (f := fun a => (1 - a)⁻¹ * (1 - (1 - a)⁻¹)) (a := -((t / p.coeffStdDev) ^ 2 / 2))
-    rw [← coeffVariance_eq_sum hs hnn hp, ← hσ2] at h
-    rw [Multiset.map_congr rfl fun a _ => (show
-        -((1 - a)⁻¹ * (1 - (1 - a)⁻¹) * (t / p.coeffStdDev) ^ 2 / 2) =
-          (1 - a)⁻¹ * (1 - (1 - a)⁻¹) * -((t / p.coeffStdDev) ^ 2 / 2) by ring), h]
-    field_simp
   have hgauss : cexp ((-(t ^ 2 / 2) : ℝ)) = (p.roots.map fun a =>
       cexp ((-((1 - a)⁻¹ * (1 - (1 - a)⁻¹) * (t / p.coeffStdDev) ^ 2 / 2) : ℝ))).prod := by
     have h := cexp_multiset_sum_mul p.roots
-      (fun a => -((1 - a)⁻¹ * (1 - (1 - a)⁻¹) * (t / p.coeffStdDev) ^ 2 / 2)) 1
-    simpa only [mul_one, hsum] using h
+      (fun a => (1 - a)⁻¹ * (1 - (1 - a)⁻¹) * -((t / p.coeffStdDev) ^ 2 / 2)) 1
+    simp only [Multiset.sum_map_mul_right, mul_one, ← coeffVariance_eq_sum hs hnn hp, ← hσ2] at h
+    convert h using 4
+    · field_simp
+    · ring
   rw [charFun_standardizedCoeffDistribution_eq_prod hs hnn hp, hgauss]
   refine (norm_multiset_prod_sub_prod_le _ _ _ (fun a ha => ?_) (fun a ha => ?_)).trans ?_
   · obtain ⟨h0, h1⟩ := hq a ha
@@ -409,17 +399,16 @@ theorem norm_charFun_standardizedCoeffDistribution_sub_le {p : ℝ[X]} (hs : p.S
       Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0, abs_of_nonneg (by linarith)]
     linarith
   · obtain ⟨h0, h1⟩ := hq a ha
-    have : 0 ≤ 1 - (1 - a)⁻¹ := by linarith
+    have := sub_nonneg.2 h1
     rw [Complex.norm_exp_ofReal, Real.exp_le_one_iff, neg_nonpos]
     positivity
-  · calc _ ≤ (p.roots.map fun a =>
-          2 * |t / p.coeffStdDev| ^ 3 * ((1 - a)⁻¹ * (1 - (1 - a)⁻¹))).sum :=
-          Multiset.sum_map_le_sum_map _ _ fun a ha =>
-            (norm_bernoulli_charFun_sub_le (hq a ha).1 (hq a ha).2 hs1).trans_eq (by ring)
-      _ = 2 * |t| ^ 3 / p.coeffStdDev := by
-        rw [Multiset.sum_map_mul_left, ← coeffVariance_eq_sum hs hnn hp, ← hσ2, abs_div,
-          abs_of_pos hσ]
-        field_simp
+  · refine (Multiset.sum_map_le_sum_map _
+      (fun a => 2 * |t / p.coeffStdDev| ^ 3 * ((1 - a)⁻¹ * (1 - (1 - a)⁻¹))) fun a ha =>
+        (norm_bernoulli_charFun_sub_le (hq a ha).1 (hq a ha).2 hs1).trans_eq
+          (by ring)).trans_eq ?_
+    rw [Multiset.sum_map_mul_left, ← coeffVariance_eq_sum hs hnn hp, ← hσ2, abs_div,
+      abs_of_pos hσ]
+    field_simp
 
 /-! ### Harper's central limit theorem -/
 

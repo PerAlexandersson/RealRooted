@@ -55,41 +55,29 @@ private theorem strictInterl_of_wronskian_eval_nonneg_of_forall_not_isRoot {f g 
   have hf₀ := hf_pos.ne_zero
   rcases Nat.eq_zero_or_pos f.natDegree with hf_deg₀ | hf_deg_pos
   · have hg_deg₀ : g.natDegree = 0 := by lia
-    have hf_eq := eq_C_of_natDegree_eq_zero hf_deg₀
-    have hg_eq := eq_C_of_natDegree_eq_zero hg_deg₀
-    have hf_c : f.coeff 0 ≠ 0 := by
-      have := hf_pos.ne'
-      rwa [leadingCoeff, hf_deg₀] at this
-    have hg_c : g.coeff 0 ≠ 0 := by
-      have := hg_pos.ne'
-      rwa [leadingCoeff, hg_deg₀] at this
+    have hf_c : f.coeff 0 ≠ 0 := by simpa [leadingCoeff, hf_deg₀] using hf_pos.ne'
+    have hg_c : g.coeff 0 ≠ 0 := by simpa [leadingCoeff, hg_deg₀] using hg_pos.ne'
     have hg_eq' : C (g.coeff 0 / f.coeff 0) * f = g := by
-      conv_lhs => arg 2; rw [hf_eq]
-      rw [← C_mul, div_mul_cancel₀ _ hf_c, ← hg_eq]
+      conv_lhs => arg 2; rw [eq_C_of_natDegree_eq_zero hf_deg₀]
+      rw [← C_mul, div_mul_cancel₀ _ hf_c, ← eq_C_of_natDegree_eq_zero hg_deg₀]
     rw [← hg_eq']
     exact (StrictInterl.refl hf₀ hf_splits).C_mul_left (div_ne_zero hg_c hf_c)
   · have hroot : ∀ r, f.IsRoot r →
         0 < (-g).derivative.eval r * f.eval r - (-g).eval r * f.derivative.eval r := by
       intro r hr
-      have hg_r : g.eval r ≠ 0 := hcommon r hr
-      have hf'_r : f.derivative.eval r ≠ 0 := by
-        intro hd
-        have h₁ := (one_lt_rootMultiplicity_iff_isRoot hf₀).mpr ⟨hr, hd⟩
-        have h₂ := rootMultiplicity_eq_zero (hcommon r hr)
-        have := hmult r
-        lia
+      have hf'_r : f.derivative.eval r ≠ 0 := fun hd => by
+        have := (one_lt_rootMultiplicity_iff_isRoot hf₀).mpr ⟨hr, hd⟩
+        have := rootMultiplicity_eq_zero (hcommon r hr)
+        have := hmult r; lia
       have hWr := hW r
       rw [Polynomial.wronskian_eval_right_root g hr] at hWr
-      rw [hr.eq_zero, derivative_neg, eval_neg, eval_neg]
-      have := mul_ne_zero hg_r hf'_r
-      have : 0 < g.eval r * f.derivative.eval r := lt_of_le_of_ne hWr this.symm
-      linarith
-    obtain ⟨d, hd⟩ : ∃ d, f.natDegree = d + 1 := ⟨f.natDegree - 1, by lia⟩
-    have hWpos : ∀ t, 0 < f.derivative.eval t * g.eval t - f.eval t * g.derivative.eval t := by
-      intro t
-      have := wronskian_pos_of_pos_at_roots hf_splits hd (by rw [natDegree_neg]; lia) hroot t
-      rw [derivative_neg, eval_neg, eval_neg] at this
-      linarith
+      have := lt_of_le_of_ne hWr (mul_ne_zero (hcommon r hr) hf'_r).symm
+      simpa [hr.eq_zero] using this
+    have hWpos : ∀ t, 0 < f.derivative.eval t * g.eval t - f.eval t * g.derivative.eval t :=
+      fun t => by
+      have := wronskian_pos_of_pos_at_roots hf_splits (d := f.natDegree - 1) (by lia)
+        (by rw [natDegree_neg]; lia) hroot t
+      simp only [derivative_neg, eval_neg] at this; linarith
     rcases eq_or_lt_of_le hdeg_le with hsame | hsucc
     · exact (StrictInterlSameDegree.of_wronskian_pos hg_pos hf_pos rfl hsame.symm
         hg_splits hf_splits hWpos).toStrictInterl

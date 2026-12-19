@@ -125,17 +125,9 @@ private theorem routhApprox_stability_degree_leadingCoeff {q : ℝ[X]} {c : ℝ}
     (∀ k, IsStrictlyHurwitzStable (pe k)) ∧
       ∀ k, (pe k).natDegree = q.natDegree + 1 ∧
         (pe k).leadingCoeff = q.leadingCoeff := by
-  dsimp only
-  let ε : ℕ → ℝ := fun k ↦ 1 / (k + 1)
-  let qe : ℕ → ℝ[X] := fun k ↦ q.comp (X + C (ε k))
-  let oe : ℕ → ℝ[X] := fun k ↦ Polynomial.contract 2 (qe k)
-  let re : ℕ → ℝ[X] := fun k ↦ Polynomial.contract 2 (qe k).divX
-  let ee : ℕ → ℝ[X] := fun k ↦ C c * oe k + X * re k
-  let pe : ℕ → ℝ[X] := fun k ↦ oddEvenPolynomial (oe k) (ee k)
-  have hεpos (k : ℕ) : 0 < ε k := by dsimp only [ε]; positivity
-  have hqestable (k : ℕ) : IsStrictlyHurwitzStable (qe k) := by
-    exact hq.strictlyStable_comp_X_add_C (hεpos k)
-  have hqelead (k : ℕ) : HasPosLeadingCoeff (qe k) := hqlead.comp_X_add_C (ε k)
+  intro ε qe oe re ee pe
+  have hqestable (k : ℕ) : IsStrictlyHurwitzStable (qe k) :=
+    hq.strictlyStable_comp_X_add_C (by dsimp only [ε]; positivity)
   have hqedegree (k : ℕ) : (qe k).natDegree = q.natDegree := by simp [qe, Polynomial.natDegree_comp]
   have hred (k : ℕ) : routhReducedOddPart c (oe k) (ee k) = re k := by
     unfold routhReducedOddPart
@@ -146,23 +138,18 @@ private theorem routhApprox_stability_degree_leadingCoeff {q : ℝ[X]} {c : ℝ}
   have hreduced (k : ℕ) : routhReducedPolynomial c (oe k) (ee k) = qe k := by
     rw [routhReducedPolynomial, hred]
     exact oddEvenPolynomial_contract_divX_contract (qe k)
-  have hee0 (k : ℕ) : (ee k).coeff 0 = c * (oe k).coeff 0 := by simp [ee]
-  have hpestable (k : ℕ) : IsStrictlyHurwitzStable (pe k) := by
-    obtain ⟨hrelead, hoelead, hshape⟩ :=
-      (hqestable k).canonicalParityData (hqelead k) (by rw [hqedegree]; exact hqdegree)
-    have hredstable :
-        IsStrictlyHurwitzStable (routhReducedPolynomial c (oe k) (ee k)) := by
-      simpa only [hreduced k] using hqestable k
-    apply hredstable.oddEvenPolynomial_of_routhReducedPolynomial hc (hee0 k)
-      hoelead (by rw [hred]; exact hrelead)
+  refine ⟨fun k ↦ ?_, fun k ↦ ?_⟩
+  · obtain ⟨hrelead, hoelead, hshape⟩ := (hqestable k).canonicalParityData
+      (hqlead.comp_X_add_C (ε k)) (by rw [hqedegree]; exact hqdegree)
+    apply (hreduced k ▸ hqestable k).oddEvenPolynomial_of_routhReducedPolynomial hc
+      (by simp [ee]) hoelead (by rw [hred]; exact hrelead)
     rwa [hred]
-  refine ⟨hpestable, fun k ↦ ?_⟩
-  have hdata := routhApproxSource_degree_leadingCoeff c (hqestable k).ne_zero
-  have hqelc : (qe k).leadingCoeff = q.leadingCoeff := by
-    dsimp only [qe]
-    rw [Polynomial.leadingCoeff_comp (by simp),
-      Polynomial.leadingCoeff_X_add_C, one_pow, mul_one]
-  simpa only [pe, oe, ee, re, hqedegree k, hqelc] using hdata
+  · have hqelc : (qe k).leadingCoeff = q.leadingCoeff := by
+      dsimp only [qe]
+      rw [Polynomial.leadingCoeff_comp (by simp), Polynomial.leadingCoeff_X_add_C, one_pow,
+        mul_one]
+    simpa only [pe, oe, ee, re, hqedegree k, hqelc] using
+      routhApproxSource_degree_leadingCoeff c (hqestable k).ne_zero
 
 /-- The unshifted Routh approximant reconstructs the original source polynomial. -/
 private theorem routhApproxSource_routhReducedPolynomial (c : ℝ) (odd even : ℝ[X])

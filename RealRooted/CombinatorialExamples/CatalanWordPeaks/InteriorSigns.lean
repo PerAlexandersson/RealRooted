@@ -133,49 +133,37 @@ private theorem phase_step_error_lt {d : ℝ} {n : ℕ} (hd : 0 < d) (hD : d < 1
     (herr : |err| ≤ |farRayError d n| + |farRayError d (n + 1)| +
       ‖nearMean d (n + 1) - nearMean d n‖) :
     |err| < Real.sqrt (1 - d ^ 2) * |(nearPhaseUnit d n * nearMean d n).im| := by
-  let σ := Real.sqrt (1 - d ^ 2)
-  let Z := nearPhaseUnit d n * nearMean d n
   have hnR : (150 : ℝ) ≤ n := by exact_mod_cast hn
-  have hS' : 2 ≤ ((n + 1 : ℕ) : ℝ) * σ :=
-    hS.trans (mul_le_mul_of_nonneg_right (by push_cast; linarith) (Real.sqrt_nonneg _))
-  have hL' : 29 / 10 ≤ ((n + 1 : ℕ) : ℝ) * d :=
-    hL.trans (mul_le_mul_of_nonneg_right (by push_cast; linarith) hd.le)
-  have hL0 : 2 ≤ (n : ℝ) * d := by linarith
-  have hr := farRayError_interior hd hD hn hL hS
-  have hRe' : |Z.re| < 1 / 25 := hRe
+  have hs0 := Real.sqrt_nonneg (1 - d ^ 2)
   by_cases hdHalf : 1 / 2 ≤ d
-  · have hJ := nearMean_re_gt_seventeen_twentieths hd hD hn hdHalf hS
-    have him : 4 / 5 < |Z.im| := abs_im_lower (by norm_num : 0 ≤ (17 / 20 : ℝ))
-      hRe'.le (hJ.trans_le (near_norm_at_least_mean_re hd hD)) (by norm_num)
-    have hsmall := farRayError_smallAngle hd hD hn hdHalf hS
+  · have him : 4 / 5 < |(nearPhaseUnit d n * nearMean d n).im| :=
+      abs_im_lower (by norm_num : 0 ≤ (17 / 20 : ℝ)) hRe.le
+        ((nearMean_re_gt_seventeen_twentieths hd hD hn hdHalf hS).trans_le
+          (near_norm_at_least_mean_re hd hD)) (by norm_num)
     have hsmall' : |farRayError d (n + 1)| < 1 / (100 * (n : ℝ)) :=
-      (farRayError_smallAngle (n := n + 1) hd hD (by lia) hdHalf hS').trans_le
+      (farRayError_smallAngle (n := n + 1) hd hD (by lia) hdHalf
+        (hS.trans (mul_le_mul_of_nonneg_right (by push_cast; linarith) hs0))).trans_le
         (one_div_le_one_div_of_le (by positivity) (by push_cast; linarith))
-    have hΔ := nearMean_step_lt_one_div hd hD hn hdHalf hS
-    have hnPos : 0 < (n : ℝ) := by linarith
-    have hσ : 2 / (n : ℝ) ≤ σ := (div_le_iff₀ hnPos).2 (by simpa [mul_comm] using hS)
-    have hlower := mul_lt_mul_of_le_of_lt_of_nonneg_of_pos hσ him (by norm_num)
-      ((by positivity : 0 < 2 / (n : ℝ)).trans_le hσ)
-    apply (herr.trans_lt (add_lt_add (add_lt_add hsmall hsmall') hΔ)).trans
-    apply lt_of_le_of_lt _ hlower
-    rw [show 1 / (100 * (n : ℝ)) = (1 / 100) * (1 / (n : ℝ)) by ring,
-      show 2 / (n : ℝ) = 2 * (1 / (n : ℝ)) by ring]
-    linarith [one_div_pos.mpr hnPos]
-  · have hσ2 : σ ^ 2 = 1 - d ^ 2 := Real.sq_sqrt (by nlinarith)
-    have hσ : 7 / 10 ≤ σ := by
-      apply (sq_le_sq₀ (by norm_num) (Real.sqrt_nonneg _)).mp
-      rw [hσ2]
+    have hσ : 2 / (n : ℝ) ≤ Real.sqrt (1 - d ^ 2) :=
+      (div_le_iff₀ (by linarith)).2 (by simpa [mul_comm] using hS)
+    have h1 := farRayError_smallAngle hd hD hn hdHalf hS
+    have h2 := nearMean_step_lt_one_div hd hD hn hdHalf hS
+    simp only [div_eq_mul_inv, mul_inv] at hsmall' h1 h2 hσ
+    nlinarith [mul_nonneg (sub_nonneg.2 hσ) (sub_nonneg.2 him.le),
+      mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg n)) (sub_nonneg.2 him.le)]
+  · have hσ : 7 / 10 ≤ Real.sqrt (1 - d ^ 2) := by
+      apply (sq_le_sq₀ (by norm_num) hs0).mp
+      rw [Real.sq_sqrt (by nlinarith)]
       nlinarith [mul_nonneg hd.le (sub_nonneg.mpr (le_of_not_ge hdHalf))]
-    have him : 1 / 4 < |Z.im| := abs_im_lower (by norm_num : 0 ≤ (27 / 100 : ℝ))
-      hRe'.le (near_norm_gt_twenty_seven_hundredths hd hD hn hS hL0) (by norm_num)
-    have hlarge' := farRayError_largeAngle hd hD (by lia) hL' hσ
-    have hΔ := nearMean_step_lt_four_div hd hD hn hS hL0
-    have hΔ' : ‖nearMean d (n + 1) - nearMean d n‖ < 4 / 150 :=
-      hΔ.trans_le (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hnR)
-    have hlower := mul_lt_mul_of_le_of_lt_of_nonneg_of_pos hσ him (by norm_num)
-      ((by norm_num : (0 : ℝ) < 7 / 10).trans_le hσ)
-    exact (herr.trans_lt (add_lt_add (add_lt_add hr hlarge') hΔ')).trans
-      (lt_of_le_of_lt (by norm_num) hlower)
+    have him : 1 / 4 < |(nearPhaseUnit d n * nearMean d n).im| :=
+      abs_im_lower (by norm_num : 0 ≤ (27 / 100 : ℝ)) hRe.le
+        (near_norm_gt_twenty_seven_hundredths hd hD hn hS (by linarith)) (by norm_num)
+    nlinarith [mul_nonneg (sub_nonneg.2 hσ) (sub_nonneg.2 him.le),
+      farRayError_interior hd hD hn hL hS,
+      farRayError_largeAngle (n := n + 1) hd hD (by lia)
+        (hL.trans (mul_le_mul_of_nonneg_right (by push_cast; linarith) hd.le)) hσ,
+      nearMean_step_lt_four_div hd hD hn hS (by linarith),
+      div_le_div_of_nonneg_left (show (0 : ℝ) ≤ 4 by norm_num) (by norm_num) hnR]
 
 /-- The sign at an old zero agrees with the signed imaginary part of the unit
    phase. The radial conditions are those used for the interior checkpoints. -/

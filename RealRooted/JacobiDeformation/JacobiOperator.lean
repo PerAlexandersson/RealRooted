@@ -71,42 +71,17 @@ theorem shiftedJacobiInner_X_pow_succ_positiveJacobiOperator_X_pow_succ
     push_cast
     ring_nf
   have hrec := shiftedJacobiMoment_succ hα hβ (m + n + 1)
-  have hbeta := shiftedJacobiMoment_sub_succ_eq_shift_beta
-    hα hβ (m + n + 1)
-  have halpha := shiftedJacobiMoment_succ_eq_shift_alpha
-    α (β + 1) (m + n)
-  have hshift :
-      shiftedJacobiMoment (α + 1) (β + 1) (m + n) =
-        shiftedJacobiMoment α β (m + n + 1) -
-          shiftedJacobiMoment α β (m + n + 2) := by
-    rw [← halpha, hbeta]
-  rw [hop, shiftedJacobiInner_sub_right,
-    shiftedJacobiInner_C_mul_right, shiftedJacobiInner_C_mul_right]
-  have hinnerpow (a b : ℕ) :
-      shiftedJacobiInner α β (X ^ a) (X ^ b) =
-        shiftedJacobiMoment α β (a + b) := by
+  have hbeta := shiftedJacobiMoment_sub_succ_eq_shift_beta hα hβ (m + n + 1)
+  have halpha := shiftedJacobiMoment_succ_eq_shift_alpha α (β + 1) (m + n)
+  have hinner (a b : ℝ) (i j : ℕ) :
+      shiftedJacobiInner a b (X ^ i) (X ^ j) = shiftedJacobiMoment a b (i + j) := by
     simp [shiftedJacobiInner, Polynomial.momentPairing, ← pow_add]
-  rw [hinnerpow, hinnerpow]
-  have hderivinner :
-      shiftedJacobiInner (α + 1) (β + 1)
-          (derivative (X ^ (m + 1))) (derivative (X ^ (n + 1))) =
-        (m + 1 : ℝ) * (n + 1 : ℝ) *
-          shiftedJacobiMoment (α + 1) (β + 1) (m + n) := by
-    have hinnerpow' (a b : ℕ) :
-        shiftedJacobiInner (α + 1) (β + 1) (X ^ a) (X ^ b) =
-          shiftedJacobiMoment (α + 1) (β + 1) (a + b) := by
-      simp [shiftedJacobiInner, Polynomial.momentPairing, ← pow_add]
-    rw [derivative_X_pow_succ, derivative_X_pow_succ,
-      shiftedJacobiInner_C_mul_left, shiftedJacobiInner_C_mul_right,
-      hinnerpow']
-    ring
-  rw [hderivinner]
-  rw [show m + 1 + (n + 1) = m + n + 2 by lia,
-    show m + 1 + n = m + n + 1 by lia]
-  rw [show m + n + 1 + 1 = m + n + 2 by lia] at hrec
-  rw [hshift]
+  rw [hop, shiftedJacobiInner_sub_right, shiftedJacobiInner_C_mul_right,
+    shiftedJacobiInner_C_mul_right, hinner, hinner, derivative_X_pow_succ, derivative_X_pow_succ,
+    shiftedJacobiInner_C_mul_left, shiftedJacobiInner_C_mul_right, hinner,
+    show m + 1 + (n + 1) = m + n + 1 + 1 by lia, show m + 1 + n = m + n + 1 by lia]
   push_cast at hrec ⊢
-  linear_combination -(n + 1) * hrec
+  linear_combination -(n + 1) * hrec + (m + 1) * (n + 1) * (halpha + hbeta)
 
 theorem positiveJacobiOperator_natDegree_lt {q : ℕ} (α β : ℝ)
     (p : ℝ[X]) (hp : p.natDegree < q) :
