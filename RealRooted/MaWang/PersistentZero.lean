@@ -364,44 +364,31 @@ theorem rootSign_sequence {P Q U W L : ℕ → ℝ[X]} (s : ℕ)
       (Q (n + 2)).natDegree =
         (if (Q (n + 2)).coeff ((Q (n + 1)).natDegree + 1) = 0
           then (Q (n + 1)).natDegree else (Q (n + 1)).natDegree + 1) := by
-  have hfactor := sequence_eq_mul_X_pow s hP hQ h0 h1
+  obtain rfl : P = fun n ↦ X ^ s * Q n := funext (sequence_eq_mul_X_pow s hP hQ h0 h1)
+  have hstep : ∀ n, IsPFPolynomial (Q n) ∧ IsPFPolynomial (Q (n + 1)) ∧
+      Interl (Q n) (Q (n + 1)) ∧ HasSimpleRoots (Q (n + 1)) → _ := fun n h ↦
+    rootSign_step h.2.1 h.2.2.2 (hzero n) (hcap n) (hzero (n + 1))
+      (eval_mul_derivative_neg (hQ n) h.1 h.2.1 h.2.2.2 h.2.2.1 (hV n) (hL n) (hstrict n))
+      (htop n)
   have hstate : ∀ n, IsPFPolynomial (Q n) ∧ IsPFPolynomial (Q (n + 1)) ∧
       Interl (Q n) (Q (n + 1)) ∧ HasSimpleRoots (Q (n + 1)) := by
     intro n
     induction n with
     | zero => exact ⟨hpf0, hpf1, h01, hsimple1⟩
     | succ n ih =>
-        have hsign := eval_mul_derivative_neg (hQ n) ih.1 ih.2.1 ih.2.2.2 ih.2.2.1
-          (hV n) (hL n) (hstrict n)
-        obtain ⟨_, _, hqr, hr, hrsimple, _, _, _⟩ := rootSign_step ih.2.1 ih.2.2.2
-          (hzero n) (hcap n) (hzero (n + 1)) hsign (htop n)
+        obtain ⟨_, _, hqr, hr, hrsimple, _, _, _⟩ := hstep n ih
         exact ⟨ih.2.1, hr, hqr.toInterl, hrsimple⟩
-  constructor
-  · intro n
-    refine ⟨hfactor n, ?_, ?_, ?_⟩
-    · rw [hfactor n]
-      exact isPFPolynomial_mul_X_pow (hstate n).1 s
-    · rw [hfactor n, hfactor (n + 1)]
-      exact interl_mul_X_pow (hstate n).2.2.1 s
-    · intro hne
-      rw [hfactor n]
-      cases n with
-      | zero =>
-          rcases hz0 with hz0 | hz0
-          · exact (hne (by rw [hfactor 0, hz0, mul_zero])).elim
-          · exact rootMultiplicity_zero_mul_X_pow hz0.ne' s
-      | succ n => exact rootMultiplicity_zero_mul_X_pow (hzero n).ne' s
-  · intro n
-    have h := hstate n
-    have hsign := eval_mul_derivative_neg (hQ n) h.1 h.2.1 h.2.2.2 h.2.2.1
-      (hV n) (hL n) (hstrict n)
-    obtain ⟨hdeg, _, hqr, _, hrsimple, hrneg, hno, _⟩ := rootSign_step h.2.1 h.2.2.2
-      (hzero n) (hcap n) (hzero (n + 1)) hsign (htop n)
-    refine ⟨hqr, hrsimple, hrneg, ?_, ?_, hdeg⟩
-    · rw [hfactor (n + 2)]
-      exact hasSimpleRootsExcept_mul_X_pow hrsimple s
-    · rw [hfactor (n + 1), hfactor (n + 2)]
-      exact no_common_root_mul_X_pow hno s
+  refine ⟨fun n ↦ ⟨rfl, isPFPolynomial_mul_X_pow (hstate n).1 s,
+    interl_mul_X_pow (hstate n).2.2.1 s, fun hne ↦ ?_⟩, fun n ↦ ?_⟩
+  · cases n with
+    | zero =>
+        rcases hz0 with hz0 | hz0
+        · exact (hne (by simp [hz0])).elim
+        · exact rootMultiplicity_zero_mul_X_pow hz0.ne' s
+    | succ n => exact rootMultiplicity_zero_mul_X_pow (hzero n).ne' s
+  · obtain ⟨hdeg, _, hqr, _, hrsimple, hrneg, hno, _⟩ := hstep n (hstate n)
+    exact ⟨hqr, hrsimple, hrneg, hasSimpleRootsExcept_mul_X_pow hrsimple s,
+      no_common_root_mul_X_pow hno s, hdeg⟩
 
 /-! Boundary examples: no zeros added, a constant quotient, a zero predecessor,
 and equal- and successor-degree quotient pairs. -/

@@ -125,60 +125,29 @@ theorem reflectedNarayanaGamma_derivative_recurrence
         C 2 * X * (C 4 - X) * (reflectedNarayanaGamma theta n).derivative := by
   rcases n with _ | n
   · simp [reflectedNarayanaGamma]
-  let G := continuousNarayanaGamma theta (n + 1)
-  have hG : G.natDegree ≤ n + 1 := by
+  have hG : (continuousNarayanaGamma theta (n + 1)).natDegree ≤ n + 1 := by
     rw [natDegree_continuousNarayanaGamma htheta]
     exact Nat.div_le_self (n + 1) 2
-  have hG' : G.derivative.natDegree ≤ n := (natDegree_derivative_le G).trans (by lia)
+  have hG' : (continuousNarayanaGamma theta (n + 1)).derivative.natDegree ≤ n :=
+    (natDegree_derivative_le _).trans (by lia)
   have hlin :
       (C ((n : ℝ) + 1 + 2 * theta + 1) + C (4 * ((n : ℝ) + 1)) * X).natDegree ≤ 1 := by
     compute_degree!
   have hquad : (C 2 * X * (1 - C 4 * X) : ℝ[X]).natDegree ≤ 2 := by compute_degree!
   have hrec := congrArg (reflect (n + 2))
     (continuousNarayanaGamma_deriv_rec htheta (n + 1))
-  dsimp only [G] at hG hG'
   norm_num only [Nat.cast_add, Nat.cast_one] at hrec
-  rw [reflect_C_mul, reflect_add] at hrec
-  have hfirst : reflect (n + 2)
-      ((C ((n : ℝ) + 1 + 2 * theta + 1) + C (4 * ((n : ℝ) + 1)) * X) *
-        continuousNarayanaGamma theta (n + 1)) =
-      reflect 1 (C ((n : ℝ) + 1 + 2 * theta + 1) +
-          C (4 * ((n : ℝ) + 1)) * X) *
-        reflect (n + 1) (continuousNarayanaGamma theta (n + 1)) := by
-    simpa only [show 1 + (n + 1) = n + 2 by lia] using
-      (reflect_mul _ _ hlin hG)
-  have hsecond : reflect (n + 2)
-      (C 2 * X * (1 - C 4 * X) *
-        (continuousNarayanaGamma theta (n + 1)).derivative) =
-      reflect 2 (C 2 * X * (1 - C 4 * X)) *
-        reflect n (continuousNarayanaGamma theta (n + 1)).derivative := by
-    simpa only [show 2 + n = n + 2 by lia] using
-      (reflect_mul _ _ hquad hG')
-  have hderivative :
-      reflect n (continuousNarayanaGamma theta (n + 1)).derivative =
-        C ((n + 1 : ℕ) : ℝ) *
-            reflect (n + 1) (continuousNarayanaGamma theta (n + 1)) -
-          X * (reflect (n + 1)
-            (continuousNarayanaGamma theta (n + 1))).derivative := by
-    simpa only [show n + 1 - 1 = n by lia] using reflect_derivative_eq hG
-  rw [hfirst, hsecond, reflect_linear, reflect_gamma_derivative_multiplier,
-    hderivative] at hrec
-  change C ((n : ℝ) + 1 + 2 * theta + 1) *
-      reflectedNarayanaGamma theta (n + 2) =
-    (C (4 * ((n : ℝ) + 1)) + C ((n : ℝ) + 1 + 2 * theta + 1) * X) *
-        reflectedNarayanaGamma theta (n + 1) +
-      C 2 * (X - C 4) *
-        (C ((n + 1 : ℕ) : ℝ) * reflectedNarayanaGamma theta (n + 1) -
-          X * (reflectedNarayanaGamma theta (n + 1)).derivative) at hrec
-  norm_num only [Nat.cast_add, Nat.cast_one]
-  change C ((n : ℝ) + 1 + 2 * theta + 1) *
-      reflectedNarayanaGamma theta (n + 2) = _
-  rw [hrec]
-  apply Polynomial.funext
-  intro x
-  simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X,
-    Nat.cast_add, Nat.cast_one]
-  ring
+  have hfirst := reflect_mul _ _ hlin hG
+  have hsecond := reflect_mul _ _ hquad hG'
+  have hderivative := reflect_derivative_eq hG
+  rw [show 1 + (n + 1) = n + 2 by lia] at hfirst
+  rw [show 2 + n = n + 2 by lia] at hsecond
+  rw [Nat.add_sub_cancel] at hderivative
+  rw [reflect_C_mul, reflect_add, hfirst, hsecond, reflect_linear,
+    reflect_gamma_derivative_multiplier, hderivative] at hrec
+  simp only [reflectedNarayanaGamma, Nat.cast_add, Nat.cast_one, map_add, map_mul, map_neg,
+    map_natCast, map_one, map_ofNat] at hrec ⊢
+  linear_combination hrec
 
 private theorem reflect_pure_recurrence_multiplier (a : ℝ) :
     reflect 2 (C a * (1 - C 4 * X) : ℝ[X]) =

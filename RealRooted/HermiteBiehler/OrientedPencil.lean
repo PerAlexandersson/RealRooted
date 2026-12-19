@@ -34,55 +34,30 @@ theorem strictInterl_of_allComboRealRooted_of_wronskian_nonneg
   have hgrr : g ≠ 0 ∧ g.Splits := hall.isRealRooted_right hg.ne_zero
   rcases natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted
       hall hf.ne_zero hg.ne_zero with hsame | hfsucc | hgsucc
-  · have horient : StrictInterl g f ∨ StrictInterl f g :=
-      strictInterl_of_allComboRealRooted hgrr.1 hgrr.2 hfrr.1 hfrr.2
-        (hall.comm) (Or.inr hsame.symm)
-    rcases horient with hgf | hfg
+  · rcases strictInterl_of_allComboRealRooted hgrr.1 hgrr.2 hfrr.1 hfrr.2
+        (hall.comm) (Or.inr hsame.symm) with hgf | hfg
     · exact hgf
     · apply hfg.of_reverse_of_roots_sum_le hsame.symm
       by_cases hdeg0 : f.natDegree = 0
-      · have hfroots : f.roots = 0 := by
-          apply Multiset.card_eq_zero.mp
-          rw [Polynomial.splits_iff_card_roots.mp hfrr.2, hdeg0]
-        have hgroots : g.roots = 0 := by
-          apply Multiset.card_eq_zero.mp
-          rw [Polynomial.splits_iff_card_roots.mp hgrr.2, ← hsame, hdeg0]
-        simp [hfroots, hgroots]
-      · let n := f.natDegree
-        have hn : 1 ≤ n := by simp only [n]; lia
-        have hgdeg : g.natDegree = n := by simp only [n]; exact hsame.symm
-        have hWdeg : (wronskian g f).natDegree ≤ 2 * n - 2 :=
-          natDegree_wronskian_le_two_mul_sub_two_of_sameDegree
-            g f n hn hgdeg rfl
-        have hcoeff : 0 ≤ (wronskian g f).coeff (2 * n - 2) :=
-          Polynomial.coeff_nonneg_of_forall_eval_nonneg_of_natDegree_le hW hWdeg
-        rw [coeff_wronskian_two_mul_sub_two_of_sameDegree
-          g f n hn hgdeg rfl] at hcoeff
-        have hgnext : g.nextCoeff =
-            -g.leadingCoeff * g.roots.sum :=
-          hgrr.2.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-        have hfnext : f.nextCoeff =
-            -f.leadingCoeff * f.roots.sum :=
-          hfrr.2.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-        rw [hgnext, hfnext] at hcoeff
+      · rw [eq_C_of_natDegree_eq_zero hdeg0, eq_C_of_natDegree_eq_zero (hsame.symm.trans hdeg0)]
+        simp
+      · have hn : 1 ≤ f.natDegree := Nat.pos_of_ne_zero hdeg0
+        have hc := Polynomial.coeff_nonneg_of_forall_eval_nonneg_of_natDegree_le hW
+          (natDegree_wronskian_le_two_mul_sub_two_of_sameDegree g f _ hn hsame.symm rfl)
+        rw [coeff_wronskian_two_mul_sub_two_of_sameDegree g f _ hn hsame.symm rfl,
+          hgrr.2.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff,
+          hfrr.2.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff] at hc
         nlinarith [mul_pos hg hf]
-  · have hWcoeff : (wronskian g f).coeff (2 * f.natDegree) =
-        -(g.leadingCoeff * f.leadingCoeff) :=
-      coeff_wronskian_two_mul_of_natDegree_eq_succ
-        g f f.natDegree hfsucc.symm rfl
+  · have hWcoeff := coeff_wronskian_two_mul_of_natDegree_eq_succ
+      g f f.natDegree hfsucc.symm rfl
     have hW0 : wronskian g f ≠ 0 := by
       intro hzero
-      have := congrArg (fun p : ℝ[X] ↦ p.coeff (2 * f.natDegree)) hzero
-      rw [hWcoeff] at this
-      simp only [coeff_zero] at this
+      rw [hzero, coeff_zero] at hWcoeff
       linarith [mul_pos hg hf]
-    have hWdeg : (wronskian g f).natDegree ≤ 2 * f.natDegree := by
-      have hlt := natDegree_wronskian_lt_add hW0
-      rw [← hfsucc] at hlt
-      lia
-    have hcoeff : 0 ≤ (wronskian g f).coeff (2 * f.natDegree) :=
-      Polynomial.coeff_nonneg_of_forall_eval_nonneg_of_natDegree_le hW hWdeg
-    rw [hWcoeff] at hcoeff
+    have hlt := natDegree_wronskian_lt_add hW0
+    have hc := Polynomial.coeff_nonneg_of_forall_eval_nonneg_of_natDegree_le hW
+      (show (wronskian g f).natDegree ≤ 2 * f.natDegree by lia)
+    rw [hWcoeff] at hc
     linarith [mul_pos hg hf]
   · apply StrictInterl.forward_of_orientation_of_succDegree hgsucc.symm
     exact strictInterl_of_allComboRealRooted hgrr.1 hgrr.2 hfrr.1 hfrr.2

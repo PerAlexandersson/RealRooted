@@ -680,55 +680,32 @@ theorem signedTriangleFamily_eval_mul_jPolynomial_derivative_pos
   have hS_data : IntervalRootData S (m - 1) := by
     simpa only [S] using signedTriangleFamily_self_intervalRootData m ε d hm hd
   have hJ_data := jPolynomial_intervalRootData m ε hm
-  have hS_ne := hS_data.ne_zero
-  have hJ_ne := hJ_data.ne_zero
-  have hS_eq : S = C S.leadingCoeff *
-      ∏ j : Fin (m - 1), (X - C (s j)) := by
-    exact Polynomial.splits_eq_C_mul_prod hS_ne hS_data.natDegree_eq s
-      (fun j => hS_data.orderedRoot_isRoot j)
-      hS_data.strictMono_orderedRoot.injective
-  have hJ_eq : jPolynomial m ε = C (jPolynomial m ε).leadingCoeff *
-      ∏ j : Fin (m - 1), (X - C (r j)) := by
-    exact Polynomial.splits_eq_C_mul_prod hJ_ne hJ_data.natDegree_eq r
-      (fun j => hJ_data.orderedRoot_isRoot j)
-      hJ_data.strictMono_orderedRoot.injective
   obtain ⟨hleft, hright⟩ :=
     signedDiagonalRoot_interlacing_jPolynomialRoot m ε d hm hd_pos hd
   have hprod := StrictMono.prod_sub_mul_prod_sub_pos_of_interlacing
     s r hJ_data.strictMono_orderedRoot hleft hright i
-  let sign : ℝ := (-1 : ℝ) ^ (m - 1)
-  have hS_zero : 0 < S.eval 0 :=
-    signedTriangleFamily_diagonal_eval_zero_pos m ε d hm hd
-  have hJ_zero : 0 < (jPolynomial m ε).eval 0 := by
-    rw [jPolynomial_eval_zero m ε hm]
-    norm_num
-  have hS_lead : 0 < sign * S.leadingCoeff :=
-    hS_data.negOnePow_mul_leadingCoeff_pos hS_zero
-  have hJ_lead : 0 < sign * (jPolynomial m ε).leadingCoeff :=
-    hJ_data.negOnePow_mul_leadingCoeff_pos hJ_zero
-  have hsign_sq : sign * sign = 1 := by
-    dsimp only [sign]
+  have hS_eq := Polynomial.splits_eq_C_mul_prod hS_data.ne_zero hS_data.natDegree_eq s
+    (fun j => hS_data.orderedRoot_isRoot j) hS_data.strictMono_orderedRoot.injective
+  have hJ_eq := Polynomial.splits_eq_C_mul_prod hJ_data.ne_zero hJ_data.natDegree_eq r
+    (fun j => hJ_data.orderedRoot_isRoot j) hJ_data.strictMono_orderedRoot.injective
+  have hS_lead := hS_data.negOnePow_mul_leadingCoeff_pos
+    (signedTriangleFamily_diagonal_eval_zero_pos m ε d hm hd)
+  have hJ_lead := hJ_data.negOnePow_mul_leadingCoeff_pos
+    (by rw [jPolynomial_eval_zero m ε hm]; norm_num : 0 < (jPolynomial m ε).eval 0)
+  have hsign_sq : (-1 : ℝ) ^ (m - 1) * (-1) ^ (m - 1) = 1 := by
     rw [← pow_two, ← pow_mul]
     simp
   have hleading : 0 < S.leadingCoeff * (jPolynomial m ε).leadingCoeff := by
     nlinarith [mul_pos hS_lead hJ_lead]
-  have hevalS : S.eval (r i) =
-      S.leadingCoeff * ∏ j : Fin (m - 1), (r i - s j) := by
-    conv_lhs => rw [hS_eq]
-    simp only [eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+  have hevalS := congrArg (Polynomial.eval (r i)) hS_eq
+  simp only [eval_mul, eval_C, eval_prod, eval_sub, eval_X] at hevalS
   have hevalJ : (jPolynomial m ε).derivative.eval (r i) =
-      (jPolynomial m ε).leadingCoeff *
-        ∏ j ∈ Finset.univ.erase i, (r i - r j) := by
+      (jPolynomial m ε).leadingCoeff * ∏ j ∈ Finset.univ.erase i, (r i - r j) := by
     conv_lhs => rw [hJ_eq]
-    exact Polynomial.eval_derivative_C_mul_prod_X_sub_C_univ_at_root
-      (jPolynomial m ε).leadingCoeff r i
+    exact Polynomial.eval_derivative_C_mul_prod_X_sub_C_univ_at_root _ r i
   change 0 < S.eval (r i) * (jPolynomial m ε).derivative.eval (r i)
   rw [hevalS, hevalJ]
-  calc
-    _ = (S.leadingCoeff * (jPolynomial m ε).leadingCoeff) *
-        ((∏ j : Fin (m - 1), (r i - s j)) *
-          ∏ j ∈ Finset.univ.erase i, (r i - r j)) := by ring
-    _ > 0 := mul_pos hleading hprod
+  linarith [mul_pos hleading hprod]
 
 /-- The finite toric-contribution polynomial has the desired positive node
 sign at every root of `J`, for every nonexceptional offset. -/

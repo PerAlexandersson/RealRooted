@@ -239,7 +239,6 @@ theorem roots_from_150 {n : ℕ} (hn : 150 ≤ n) :
   have hd : rowDegree n = m + 1 := by dsimp [m]; unfold rowDegree; lia
   obtain ⟨θ, hθ, hmem, heval⟩ := phase_nodes hn
   let q (i : Fin m) := modulus (θ i)
-  have hq : StrictMono q := fun i j hij => strictMonoOn_modulus (hmem i) (hmem j) (hθ hij)
   have hfirst (i : Fin m) : π ≤ checkpointPhase n (θ i) := by
     rw [heval]
     nlinarith [pi_pos, Nat.cast_nonneg (α := ℝ) i.val]
@@ -249,7 +248,8 @@ theorem roots_from_150 {n : ℕ} (hn : 150 ≤ n) :
     linarith [show 0 ≤ 1 / (n : ℝ) ^ 2 by positivity]
   have hp : polynomial n ≠ 0 := leadingCoeff_ne_zero.mp (leadingCoeff_polynomial_pos n).ne'
   obtain ⟨r, hr, ht, heq, hs, hlo, hhi⟩ := signed_grid_roots hp
-    ((natDegree_polynomial n).trans hd) (leadingCoeff_polynomial_pos n) q hq hqt
+    ((natDegree_polynomial n).trans hd) (leadingCoeff_polynomial_pos n) q
+      (fun i j hij => strictMonoOn_modulus (hmem i) (hmem j) (hθ hij)) hqt
     (by simpa only [neg_div] using (RightEdge.transition_bounds hn).1) (fun i => by
       simpa only [Nat.cast_add, Nat.cast_one] using eval_sign_at_checkpoint hn (hmem i)
         (Nat.succ_pos i.val) (by have := i.isLt; dsimp [m] at this; lia)
@@ -257,36 +257,23 @@ theorem roots_from_150 {n : ℕ} (hn : 150 ≤ n) :
   rw [hd]
   refine ⟨r, hr, ht, heq, hs, ?_, ?_⟩
   · intro i hi hi'
-    let prev : Fin m := ⟨i.val - 1, by have := i.isLt; lia⟩
-    let curr : Fin m := ⟨i.val, by lia⟩
-    have hl : q prev < r i := by
-      simpa only [show prev.succ = i from Fin.ext (by dsimp [prev]; lia)] using hlo prev
-    have hu : r i < q curr := by simpa only [show curr.castSucc = i from Fin.ext rfl] using hhi curr
-    have horder : θ prev < θ curr := hθ (show prev < curr by dsimp [prev, curr]; lia)
-    have hc := continuousOn_modulus.mono (show Icc (θ prev) (θ curr) ⊆ Ioo 0 (π / 2) from
-      fun _ hx => ⟨(hmem prev).1.trans_le hx.1, hx.2.trans_lt (hmem curr).2⟩)
-    obtain ⟨u, huI, hv⟩ := intermediate_value_Icc horder.le hc ⟨hl.le, hu.le⟩
-    have hu' : u ∈ Ioo (θ prev) (θ curr) :=
-      ⟨lt_of_le_of_ne huI.1 (by rintro rfl; exact hl.ne hv),
-        lt_of_le_of_ne huI.2 (by rintro rfl; exact hu.ne' hv)⟩
-    have huO : u ∈ Ioo (0 : ℝ) (π / 2) :=
-      ⟨(hmem prev).1.trans hu'.1, hu'.2.trans (hmem curr).2⟩
-    have hprev : checkpointPhase n (θ prev) = (i.val : ℝ) * π := by
-      rw [heval]
-      congr 1
-      exact_mod_cast (show prev.val + 1 = i.val by dsimp [prev]; lia)
-    have hcurr : checkpointPhase n (θ curr) = ((i.val : ℝ) + 1) * π := heval curr
+    obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr (Fin.pos_iff_ne_zero.mp hi)
+    let c : Fin m := ⟨j.val + 1, by have := Fin.val_succ j; lia⟩
+    have hc := continuousOn_modulus.mono (show Icc (θ j) (θ c) ⊆ Ioo 0 (π / 2) from
+      fun _ hx => ⟨(hmem j).1.trans_le hx.1, hx.2.trans_lt (hmem c).2⟩)
+    obtain ⟨u, hu, hv⟩ := intermediate_value_Ioo
+      (hθ (show j < c from Nat.lt_succ_self _)).le hc ⟨hlo j, hhi c⟩
+    have huO : u ∈ Ioo (0 : ℝ) (π / 2) := ⟨(hmem j).1.trans hu.1, hu.2.trans (hmem c).2⟩
     have hPhase := checkpointPhase_strictMonoOn (n := n) (by lia)
     refine ⟨u, huO, hv.symm, ?_, ?_⟩
-    · rw [← hprev]
-      exact hPhase ⟨(hmem prev).1.le, (hmem prev).2.le⟩ ⟨huO.1.le, huO.2.le⟩ hu'.1
-    · rw [← hcurr]
-      exact hPhase ⟨huO.1.le, huO.2.le⟩ ⟨(hmem curr).1.le, (hmem curr).2.le⟩ hu'.2
+    · have := hPhase ⟨(hmem j).1.le, (hmem j).2.le⟩ ⟨huO.1.le, huO.2.le⟩ hu.1
+      rw [heval j] at this
+      simpa using this
+    · exact (hPhase ⟨huO.1.le, huO.2.le⟩ ⟨(hmem c).1.le, (hmem c).2.le⟩ hu.2).trans_eq
+        (heval c)
   · intro i hi
-    let prev : Fin m := ⟨i.val - 1, by have := i.isLt; lia⟩
-    have hl : q prev < r i := by
-      simpa only [show prev.succ = i from Fin.ext (by dsimp [prev]; lia)] using hlo prev
-    exact (checkpoint_modulus_gap hn (hmem prev) (hfirst prev)).trans hl
+    obtain ⟨j, rfl⟩ := Fin.exists_succ_eq.mpr (Fin.pos_iff_ne_zero.mp hi)
+    exact (checkpoint_modulus_gap hn (hmem j) (hfirst j)).trans (hlo j)
 
 end RealRooted.CatalanWordPeaks.CutGeometry
 

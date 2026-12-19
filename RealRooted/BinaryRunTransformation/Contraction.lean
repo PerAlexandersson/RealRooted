@@ -214,34 +214,19 @@ private theorem normalizedDiagonalContraction_polarizedTerm
             (blockElementarySymmetric (fun _ : Fin 2 => n) a) = _
     rw [← MvPolynomial.rename_rename,
       rename_blockElementarySymmetric_binaryRunSourceEquiv]
-  rw [hrename,
-    BorceaBranden.contractMappedVariablePairs_targetMul_rename,
-    contractVariablePairs_pairedProduct _ _
-      (MvPolynomial.IsMultiaffine.esymm (a 0))]
-  have hlift :
-      MvPolynomial.rename BorceaBranden.paperTargetEmbedding
-          (MvPolynomial.C c * A) *
-        MvPolynomial.rename Sum.inr
-          (MvPolynomial.rename Sum.inr
-            (applyNegDifferential (MvPolynomial.esymm (Fin n) ℂ (a 0))
-              (MvPolynomial.esymm (Fin n) ℂ (a 1)))) =
+  have hlift : ∀ (X : MvPolynomial τ ℂ) (E : MvPolynomial (Fin n) ℂ),
+      MvPolynomial.rename BorceaBranden.paperTargetEmbedding X *
+        MvPolynomial.rename Sum.inr (MvPolynomial.rename Sum.inr E) =
       MvPolynomial.rename BorceaBranden.paperTargetInputEmbedding
-        (MvPolynomial.rename Sum.inl (MvPolynomial.C c * A) *
-          MvPolynomial.rename Sum.inr
-            (applyNegDifferential (MvPolynomial.esymm (Fin n) ℂ (a 0))
-              (MvPolynomial.esymm (Fin n) ℂ (a 1)))) := by
-    simp [BorceaBranden.paperTargetInputEmbedding,
-      BorceaBranden.paperTargetEmbedding, Function.comp_def]
-  rw [hlift,
+        (MvPolynomial.rename Sum.inl X * MvPolynomial.rename Sum.inr E) := fun X E => by
+    simp [BorceaBranden.paperTargetInputEmbedding, BorceaBranden.paperTargetEmbedding,
+      Function.comp_def]
+  rw [hrename, BorceaBranden.contractMappedVariablePairs_targetMul_rename,
+    contractVariablePairs_pairedProduct _ _ (MvPolynomial.IsMultiaffine.esymm (a 0)), hlift,
     BorceaBranden.specializeRight_zero_rename_paperTargetInputEmbedding,
     BorceaBranden.specializeRight_zero_targetMul_input,
     eval_zero_applyNegDifferential_esymm]
-  by_cases h : a 0 = a 1
-  · simp only [h, ↓reduceIte]
-    rw [mul_comm (MvPolynomial.C c) A, mul_assoc,
-      ← MvPolynomial.C_mul]
-    exact mul_comm _ _
-  · simp [h]
+  split_ifs <;> simp [mul_assoc, mul_comm, mul_left_comm]
 
 /-- Polarize two source variables, contract corresponding clone pairs, and
 set every remaining clone variable to zero. -/

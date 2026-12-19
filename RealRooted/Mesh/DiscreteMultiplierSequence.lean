@@ -562,13 +562,11 @@ private theorem not_meshClass_const_add_descPochhammer {A B : ℝ} {d : ℕ} (hd
   have hW1 := (Polynomial.MeshGE.C_mul_iff _ 1 hB).1 h1
   have hW2 := (HasOnlyNonnegRoots.C_mul_iff hB _).1 h2
   set W := descPochhammer ℝ d + C (A / B) with hW
-  have hWdeg : W.natDegree = d := by
-    rw [hW, natDegree_add_eq_left_of_natDegree_lt (by rw [natDegree_C, hdegP]; lia), hdegP]
+  have hWdeg : W.natDegree = d := by rw [hW, natDegree_add_C, hdegP]
   have hWmonic : W.Monic := hPd.add_of_left (by
     rw [degree_eq_natDegree hPd.ne_zero, hdegP]
     exact lt_of_le_of_lt degree_C_le (by exact_mod_cast (by lia : 0 < d)))
   have hW0 := hWmonic.ne_zero
-  have hWroots : ∀ r ∈ W.roots, 0 ≤ r := (hW2.resolve_left hW0).2
   have hPs : (descPochhammer ℝ d).Splits := by
     rw [splits_iff_card_roots, roots_descPochhammer, hdegP]
     simp
@@ -582,35 +580,24 @@ private theorem not_meshClass_const_add_descPochhammer {A B : ℝ} {d : ℕ} (hd
     rw [hnext, e2, neg_inj] at e1
     rw [← e1, roots_descPochhammer]
     rfl
-  -- the sorted roots
   have hgap := hW1.pairwise_sort_roots
   have hsort := Multiset.pairwise_sort W.roots (· ≤ ·)
   have hlen : (W.roots.sort (· ≤ ·)).length = d := by
     rw [Multiset.length_sort, splits_iff_card_roots.mp hW1.1, hWdeg]
-  obtain ⟨r₀, rs, hrs⟩ : ∃ r₀ rs, W.roots.sort (· ≤ ·) = r₀ :: rs := by
-    cases h : W.roots.sort (· ≤ ·) with
-    | nil => rw [h] at hlen; simp at hlen; lia
-    | cons r₀ rs => exact ⟨r₀, rs, rfl⟩
+  obtain ⟨r₀, rs, hrs⟩ := List.exists_cons_of_length_pos (hlen ▸ (by lia : 0 < d))
   rw [hrs] at hgap hsort hlen
-  have hmin : ∀ x ∈ r₀ :: rs, r₀ ≤ x := fun x hx => by
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact le_rfl
-    · exact (List.pairwise_cons.mp hsort).1 x hx
-  have hbound := sum_ge_of_pairwise_gap (r₀ :: rs) r₀ hgap hmin
+  have hbound := sum_ge_of_pairwise_gap (r₀ :: rs) r₀ hgap
+    (List.forall_mem_cons.2 ⟨le_rfl, (List.pairwise_cons.mp hsort).1⟩)
   have hsumlist : (r₀ :: rs).sum = W.roots.sum := by
     rw [← hrs, ← Multiset.sum_coe, Multiset.sort_eq]
   rw [hsumlist, hsum, sum_range_cast, hlen] at hbound
-  have hr₀mem : r₀ ∈ W.roots := by
-    rw [← Multiset.mem_sort (· ≤ ·), hrs]
-    simp
-  have hr₀ : 0 ≤ r₀ := hWroots r₀ hr₀mem
+  have hr₀mem : r₀ ∈ W.roots := by simp [← Multiset.mem_sort (· ≤ ·), hrs]
+  have hr₀ := (hW2.resolve_left hW0).2 r₀ hr₀mem
   have hdpos : (0 : ℝ) < d := by exact_mod_cast (by lia : 0 < d)
   have hr₀0 : r₀ = 0 := by nlinarith
-  have hroot : W.eval 0 = 0 := by
-    have := (mem_roots hW0).1 hr₀mem
-    rwa [hr₀0, IsRoot.def] at this
-  have h0 : (descPochhammer ℝ d).eval 0 = 0 := descPochhammer_ne_zero_eval_zero ℝ (by lia)
-  rw [hW, eval_add, eval_C, h0, zero_add] at hroot
+  have hroot := (mem_roots hW0).1 hr₀mem
+  rw [hr₀0, IsRoot.def, hW, eval_add, eval_C, descPochhammer_ne_zero_eval_zero ℝ (by lia),
+    zero_add] at hroot
   exact hA ((div_eq_zero_iff.mp hroot).resolve_right hB)
 
 /-- If `a` is a discrete multiplier sequence with `a i ≠ 0` and `a j ≠ 0` and no other nonzero

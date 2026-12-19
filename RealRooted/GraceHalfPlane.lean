@@ -210,63 +210,29 @@ theorem polarDeriv_natDegree_lowerHalf {n : Nat} {b : ℝ} {ζ : ℂ}
     (hAroots : A.RootsIn (lowerHalf b))
     (hζ : ζ ∉ lowerHalf b) :
     (polarDeriv n ζ A).natDegree = n - 1 := by
-  refine le_antisymm ?_ ?_
-  · rw [Polynomial.natDegree_le_iff_degree_le, Polynomial.degree_le_iff_coeff_zero]
-    unfold polarDeriv
-    simp_all only [Nat.cast_lt, map_natCast, coeff_add,
-      coeff_natCast_mul]
-    intro m hm
-    rcases m with (_ | m) <;>
-      simp_all [ Polynomial.coeff_eq_zero_of_natDegree_lt, Polynomial.coeff_derivative,
-        sub_mul ]
-    cases hm.eq_or_lt <;> simp_all [Polynomial.coeff_eq_zero_of_natDegree_lt]
-    grind
-  · refine Polynomial.le_natDegree_of_ne_zero ?_
-    have : (polarDeriv n ζ A).coeff (n - 1)
-        = A.coeff n * ((n : ℂ) * ζ - Multiset.sum A.roots) := by
-      have : (polarDeriv n ζ A).coeff (n - 1)
-          = ((n : ℂ) - (n - 1)) * A.coeff (n - 1) + ζ * (n : ℂ) * A.coeff n := by
-        unfold polarDeriv
-        simp only [mul_assoc, sub_mul, map_natCast, coeff_add, coeff_natCast_mul,
-          sub_sub_cancel, one_mul]
-        rcases n with (_ | _ | n) <;>
-          simp_all [Polynomial.coeff_derivative, mul_comm]
-        grind
-      have : A.coeff (n - 1)
-          = A.leadingCoeff * (-1) ^ (n - (n - 1)) * Multiset.esymm A.roots (n - (n - 1)) := by
-        have h_eq := Polynomial.coeff_eq_esymm_roots_of_card
-          (splits_iff_card_roots.mp (IsAlgClosed.splits A))
-          (show n - 1 ≤ A.natDegree by lia)
-        rwa [hA] at h_eq
-      rcases n with (_ | _ | n) <;> simp_all [Multiset.esymm]
-      · simp_all [Multiset.powersetCard_one, mul_sub]; ring_nf
-        rw [Polynomial.leadingCoeff, hA]
-        grind
-      · simp_all [Multiset.powersetCard_one, Polynomial.leadingCoeff]; grind
-    simp_all only [ne_eq]
-    refine mul_ne_zero ?_ ?_
-    · rw [← hA, Polynomial.coeff_natDegree]; aesop
-    · intro h
-      rw [sub_eq_zero] at h
-      have h_avg : A.roots.sum / (A.roots.card : ℂ) ∈ lowerHalf b := by
-        apply multiset_avg_mem_lowerHalf
-        · rw [← Multiset.card_pos, Polynomial.splits_iff_card_roots.mp <| IsAlgClosed.splits A, hA]
-          linarith
-        · exact fun z hz ↦ hAroots z <| Polynomial.isRoot_of_mem_roots hz
-      rw [← h, mul_div_assoc] at h_avg
-      rw [ show A.roots.card = n by
-        rw [ ← hA, Polynomial.natDegree_eq_of_degree_eq_some
-          ( Polynomial.degree_eq_natDegree <| by
-            subst hA
-            simp_all only [mem_lowerHalf, not_le, coeff_natDegree, sub_self, mul_zero,
-              mul_im, natCast_re, div_natCast_im, natCast_im, div_natCast_re, zero_mul,
-              add_zero, ne_eq]
-            apply Aesop.BuiltinRules.not_intro
-            intro a
-            simp_all ) ]
-        exact Polynomial.splits_iff_card_roots.mp <| IsAlgClosed.splits _ ] at h_avg
-      simp_all [mul_div_cancel₀, ne_of_gt (zero_lt_one.trans_le hn)]
-      linarith
+  refine le_antisymm (polarDeriv_natDegree_le hn hA.le) (Polynomial.le_natDegree_of_ne_zero ?_)
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by lia⟩
+  have hsplit := IsAlgClosed.splits A
+  have hcard : A.roots.card = k + 1 := (splits_iff_card_roots.mp hsplit).trans hA
+  have hA0 : A.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hA)
+  have hnext := hsplit.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
+  rw [nextCoeff_of_natDegree_pos (by lia), hA, Nat.add_sub_cancel] at hnext
+  have havg := multiset_avg_mem_lowerHalf A.roots
+    (by rw [← Multiset.card_pos, hcard]; lia) fun z hz ↦ hAroots z (isRoot_of_mem_roots hz)
+  have hlc : A.coeff (k + 1) = A.leadingCoeff := by rw [leadingCoeff, hA]
+  have hX : (X * derivative A).coeff k = k * A.coeff k := by
+    rcases k with _ | k <;> simp [coeff_derivative, coeff_X_mul, mul_comm]
+  unfold polarDeriv
+  rw [Nat.add_sub_cancel, sub_mul]
+  simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_derivative, hX, hnext, hlc]
+  intro h0
+  have h1 : A.roots.sum = ((k : ℂ) + 1) * ζ := by
+    apply mul_left_cancel₀ hA0
+    push_cast at h0
+    linear_combination -h0
+  rw [hcard, h1] at havg
+  push_cast at havg
+  exact hζ (by rwa [mul_div_cancel_left₀ _ (Nat.cast_add_one_ne_zero k)] at havg)
 
 private theorem grace_aux_lowerHalf {b : ℝ} :
     ∀ (n : Nat) (f g : ℂ[X]),
