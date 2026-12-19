@@ -39,43 +39,31 @@ theorem eval_radialSchurMatrix {p : ℂ[X]} {n : ℕ} (hp : p.natDegree = n + 1)
   apply Matrix.ext
   intro i j
   simp only [RingHom.mapMatrix_apply, Matrix.map_apply, coe_evalRingHom, radialSchurMatrix,
-    eval_finsetSum,
-    eval_sub, eval_mul, eval_C, eval_pow, eval_X, Matrix.sub_apply, Matrix.mul_apply,
-    transpose_apply, toeplitzFin_apply, Fin.le_iff_val_le_val, ← Finset.sum_sub_distrib]
+    eval_finsetSum, eval_sub, eval_mul, eval_C, eval_pow, eval_X, Matrix.sub_apply,
+    Matrix.mul_apply, transpose_apply, toeplitzFin_apply, Fin.le_iff_val_le_val,
+    ← Finset.sum_sub_distrib]
   let F (l : ℕ) : ℂ :=
     (if l ≤ i.val then (p.reciprocalConjugate r).coeff (i.val - l) else 0) *
         (if l ≤ j.val then p.coeff (n + 1 - (j.val - l)) else 0) -
       (if l ≤ i.val then p.coeff (i.val - l) else 0) *
         (if l ≤ j.val then (p.reciprocalConjugate r).coeff (n + 1 - (j.val - l)) else 0)
-  change _ = ∑ l : Fin (n + 1), F l.val
-  rw [Fin.sum_univ_eq_sum_range F (n + 1)]
-  dsimp only [F]
-  symm
-  apply (Finset.sum_subset (s₁ := Finset.range (min i.val j.val + 1))
-    (s₂ := Finset.range (n + 1)) (by
-    intro l hl
-    have := Finset.mem_range.1 hl
-    exact Finset.mem_range.2 (by lia : l < n + 1)) (by
-      intro l hl hn
-      have h : ¬ (l ≤ i.val ∧ l ≤ j.val) := by
-        simpa only [Finset.mem_range, Nat.lt_succ_iff, le_min_iff] using hn
-      by_cases hli : l ≤ i.val
-      · have hlj : ¬ l ≤ j.val := fun hj => h ⟨hli, hj⟩
-        simp only [hli, hlj, ↓reduceIte, mul_zero, sub_self]
-      · simp only [hli, ↓reduceIte, zero_mul, sub_self])).symm.trans
-  refine Finset.sum_congr rfl fun l hl => ?_
-  have hlij : l ≤ i.val ∧ l ≤ j.val := by
-    simpa only [Finset.mem_range, Nat.lt_succ_iff, le_min_iff] using hl
-  simp only [hlij.1, hlij.2, ↓reduceIte]
-  rw [coeff_reciprocalConjugate p r (i.val - l) (by lia),
-    coeff_reciprocalConjugate p r (n + 1 - (j.val - l)) (by lia)]
-  rw [hp]
-  have hi : n + 1 - (i.val - l) = n + 1 - i.val + l := by lia
-  have hj : n + 1 - (j.val - l) = n + 1 - j.val + l := by lia
-  have hj' : n + 1 - (n + 1 - (j.val - l)) = j.val - l := by lia
-  have hi' : n + 1 + l - i.val = n + 1 - i.val + l := by lia
-  rw [hi, hj', hj, hi']
-  ring
+  refine ((Finset.sum_congr rfl (g := F) ?_).trans
+    (Finset.sum_subset (s₂ := Finset.range (n + 1)) ?_ ?_)).trans (Finset.sum_range F)
+  · intro l hl
+    have hlij : l ≤ i.val ∧ l ≤ j.val := by
+      simpa only [Finset.mem_range, Nat.lt_succ_iff, le_min_iff] using hl
+    simp only [F, hlij.1, hlij.2, ↓reduceIte]
+    rw [coeff_reciprocalConjugate p r (i.val - l) (by lia),
+      coeff_reciprocalConjugate p r (n + 1 - (j.val - l)) (by lia), hp,
+      show n + 1 - (i.val - l) = n + 1 - i.val + l by lia,
+      show n + 1 - (n + 1 - (j.val - l)) = j.val - l by lia,
+      show n + 1 - (j.val - l) = n + 1 - j.val + l by lia,
+      show n + 1 + l - i.val = n + 1 - i.val + l by lia]
+    ring
+  · exact fun l hl => Finset.mem_range.2 (by have := Finset.mem_range.1 hl; lia)
+  · intro l _ hn
+    rcases not_and_or.1 (by simpa only [Finset.mem_range, Nat.lt_succ_iff, le_min_iff] using hn)
+      with h | h <;> simp [h]
 
 /-- The full normalized Schur determinant is the fixed-degree resultant with
 the reciprocal-conjugate polynomial, with the original coefficient scale. -/

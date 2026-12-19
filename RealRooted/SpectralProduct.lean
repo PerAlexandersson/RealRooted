@@ -419,38 +419,21 @@ theorem dividedDifference_principalSubmatrix_charpoly_nonneg {N d : ℕ}
   let r := N - (k : ℕ)
   have hv : StrictMono v :=
     spectralTailNodes_strictMono (increasingEigenvalues_strictMono A hA hsimple) k
-  have hchar : B.charpoly = rootsProduct (List.ofFn ν) :=
-    charpoly_eq_rootsProduct_increasingEigenvalues B hB
-  rw [show A.submatrix f f = B from rfl, hchar, rootsProduct_eq_map_prod,
-    List.map_ofFn, List.prod_ofFn]
+  rw [show A.submatrix f f = B from rfl, charpoly_eq_rootsProduct_increasingEigenvalues B hB,
+    rootsProduct_eq_map_prod, List.map_ofFn, List.prod_ofFn]
   change 0 ≤ Polynomial.dividedDifference r v (∏ i, (X - C (ν i)))
-  rcases lt_trichotomy d r with hdr | hdr | hdr
+  rcases lt_trichotomy d r with hdr | rfl | hdr
   · rw [Polynomial.dividedDifference_prod_X_sub_C_eq_zero_of_lt ν v hv.injective hdr]
-  · subst d
-    rw [Polynomial.dividedDifference_prod_X_sub_C_eq_one ν v hv.injective]
+  · rw [Polynomial.dividedDifference_prod_X_sub_C_eq_one ν v hv.injective]
     norm_num
-  · let b := d - r - 1
-    have hcard : d = b + r + 1 := by
-      dsimp only [b]
-      lia
-    apply Polynomial.dividedDifference_prod_fin_X_sub_C_nonneg_of_card
-      r b ν v hcard (increasingEigenvalues_monotone B hB) hv
-    intro i
-    have hroot : b + (i : ℕ) < d := by
-      rw [hcard]
-      lia
-    have hbound := increasingEigenvalues_submatrix_le A hA f hf
-      (⟨b + (i : ℕ), hroot⟩ : Fin d)
-    have hdN : d ≤ N + 1 := by simpa using Fintype.card_le_of_injective f hf
-    have hkN : (k : ℕ) ≤ N := Nat.le_of_lt_succ k.isLt
-    have hindex :
-        (⟨N + 1 - d + (b + (i : ℕ)), by
-          lia⟩ : Fin (N + 1)) =
-          ⟨(k : ℕ) + (i : ℕ), by lia⟩ := by
-      ext
-      dsimp only [b, r]
-      lia
-    simpa only [ν, v, spectralTailNodes, hindex] using hbound
+  · obtain ⟨b, rfl⟩ : ∃ b, d = b + r + 1 := ⟨d - r - 1, by lia⟩
+    have hr : r = N - (k : ℕ) := rfl
+    have hdN := Fintype.card_le_of_injective f hf
+    simp only [Fintype.card_fin] at hdN
+    refine Polynomial.dividedDifference_prod_fin_X_sub_C_nonneg_of_card r b ν v rfl
+      (increasingEigenvalues_monotone B hB) hv fun i => ?_
+    exact (increasingEigenvalues_submatrix_le A hA f hf ⟨b + i, by lia⟩).trans_eq
+      (congrArg _ (Fin.ext (by simp only; lia)))
 
 /-- Entrywise nonnegativity of the terminal divided difference of the
 characteristic adjugate.  The proof combines the recursive simple-path

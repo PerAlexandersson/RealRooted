@@ -252,43 +252,19 @@ theorem det_border_plucker {q : ℕ}
           (Fin.snoc x alpha)).det =
       (A.updateRow r0 x).det * (border A b y beta).det -
         (A.updateRow r0 y).det * (border A b x alpha).det := by
-  let r : Fin (q + 1) := r0.castSucc
-  let u : Fin (q + 1) → R := Fin.snoc c 0
-  let e : Fin (q + 1) → R := Fin.snoc 0 1
-  let By := border A b y beta
-  have hlinear : ∑ k, u k • By k = Fin.snoc x (dotProduct c b) := by
+  have hrow : (Fin.snoc x alpha : Fin (q + 1) → R) =
+      (∑ k, (Fin.snoc c 0 : Fin (q + 1) → R) k • border A b y beta k) +
+        (alpha - dotProduct c b) • (Fin.snoc 0 1 : Fin (q + 1) → R) := by
     funext j
-    refine Fin.lastCases ?_ (fun j ↦ ?_) j
-    · rw [Fin.sum_univ_castSucc]
-      simp [u, By, dotProduct]
-    · rw [Fin.sum_univ_castSucc]
-      simpa [u, By, Matrix.vecMul, dotProduct] using congrFun hx j
-  have hrow : (∑ k, u k • By k) +
-      (alpha - dotProduct c b) • e = Fin.snoc x alpha := by
-    rw [hlinear]
-    ext j
-    refine Fin.lastCases ?_ (fun j ↦ ?_) j <;>
-      simp [e]
-  have hupdate : By.updateRow r ((∑ k, u k • By k) +
-      (alpha - dotProduct c b) • e) =
-      By.updateRow r (Fin.snoc x alpha) := by
-    rw [hrow]
-  have hfirst : (By.updateRow r (∑ k, u k • By k)).det =
-      c r0 * By.det := by
-    rw [Matrix.det_updateRow_sum, smul_eq_mul]
-    simp [u, r]
-  have hsecond : (By.updateRow r e).det =
-      -d r0 * A.det :=
-    det_border_update_old_row A r0 b y d beta hy
-  have hAx : (A.updateRow r0 x).det = c r0 * A.det := by
-    have hsum : ∑ k, c k • A k = x := by rwa [← Matrix.vecMul_eq_sum]
-    rw [← hsum, Matrix.det_updateRow_sum, smul_eq_mul]
-  have hAy : (A.updateRow r0 y).det = d r0 * A.det := by
-    have hsum : ∑ k, d k • A k = y := by rwa [← Matrix.vecMul_eq_sum]
-    rw [← hsum, Matrix.det_updateRow_sum, smul_eq_mul]
-  have hBx := det_border_of_vecMul_eq A b x c alpha hx
-  rw [← hupdate, Matrix.det_updateRow_add, Matrix.det_updateRow_smul,
-    hfirst, hsecond, hAx, hAy, hBx]
+    refine Fin.lastCases ?_ (fun j ↦ ?_) j <;> rw [Fin.sum_univ_castSucc]
+    · simp [dotProduct]
+    · simpa [Matrix.vecMul, dotProduct] using (congrFun hx j).symm
+  have hA (c x : Fin q → R) (hx : c ᵥ* A = x) : (A.updateRow r0 x).det = c r0 * A.det := by
+    rw [← hx, Matrix.vecMul_eq_sum, Matrix.det_updateRow_sum, smul_eq_mul]
+  rw [hrow, Matrix.det_updateRow_add, Matrix.det_updateRow_smul, Matrix.det_updateRow_sum,
+    det_border_update_old_row A r0 b y d beta hy, hA c x hx, hA d y hy,
+    det_border_of_vecMul_eq A b x c alpha hx]
+  simp only [Fin.snoc_castSucc, smul_eq_mul]
   ring
 
 end BorderedDeterminants
