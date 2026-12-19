@@ -280,40 +280,25 @@ private theorem strictInterlSameDegree_lower_pad {p q : ℝ[X]} {n : ℕ}
   obtain ⟨rm, hrm_mono, hrm_zero, hrm_pos, hrm_roots, hrm_surj, hqm_nodup⟩ :=
     exists_lower_padded_root_enumeration hstrictInterl.1.1 hq_nodup hr_mono hr_roots
       hr_surj hmr
-  have hqm_ne : q * (X - C m) ≠ 0 := mul_ne_zero hstrictInterl.1.1 (X_sub_C_ne_zero m)
-  have hqm_splits : (q * (X - C m)).Splits :=
-    hstrictInterl.1.2.mul (Splits.X_sub_C m)
   have hqm_deg : (q * (X - C m)).natDegree = n + 1 := by
     rw [natDegree_mul hstrictInterl.1.1 (X_sub_C_ne_zero m), natDegree_X_sub_C, hq_deg]
   refine StrictInterlSameDegree.of_fin_interlacing rm s hrm_mono hs_mono ?_ ?_
-    (q * (X - C m)) p hqm_ne hstrictInterl.2.1.1 hqm_splits hstrictInterl.2.1.2
+    (q * (X - C m)) p (mul_ne_zero hstrictInterl.1.1 (X_sub_C_ne_zero m))
+    hstrictInterl.2.1.1 (hstrictInterl.1.2.mul (Splits.X_sub_C m)) hstrictInterl.2.1.2
     hqm_deg hp_deg hqm_nodup hp_nodup hrm_surj hs_surj
   · intro k
     by_cases hk0 : (k : ℕ) = 0
-    · have : k = 0 := Fin.ext hk0
-      subst k
+    · obtain rfl : k = 0 := Fin.ext hk0
       rw [hrm_zero]
       exact hms 0
     · rw [hrm_pos k hk0]
       have hlt : (k : ℕ) - 1 < n := by have := k.isLt; lia
-      calc
-        r ⟨(k : ℕ) - 1, hlt⟩ < s ⟨((k : ℕ) - 1) + 1, by lia⟩ :=
-          (hchain ((k : ℕ) - 1) hlt).2
-        _ = s k := by congr 1; apply Fin.ext; simp; lia
+      exact (hchain _ hlt).2.trans_eq (congrArg s (Fin.ext (by dsimp only; lia)))
   · intro i j hij
-    have hj0 : (j : ℕ) ≠ 0 := by have := Fin.lt_def.mp hij; lia
-    rw [hrm_pos j hj0]
-    have hin : (i : ℕ) < n := by
-      have := j.isLt
-      have := Fin.lt_def.mp hij
-      lia
-    calc
-      s i < r ⟨(i : ℕ), hin⟩ := (hchain i.val hin).1
-      _ ≤ r ⟨(j : ℕ) - 1, by have := j.isLt; lia⟩ := by
-        apply hr_mono.monotone
-        simp only [Fin.le_def]
-        have := Fin.lt_def.mp hij
-        lia
+    have hij' := Fin.lt_def.mp hij
+    rw [hrm_pos j (by lia)]
+    have hin : (i : ℕ) < n := by have := j.isLt; lia
+    exact (hchain i hin).1.trans_le (hr_mono.monotone (Fin.mk_le_mk.mpr (by lia)))
 
 /-- **Global forward Wronskian bridge, degree gap one.**  If `q` strictly
 interlaces `p` in the differ-by-one sense (`StrictInterl q p` with

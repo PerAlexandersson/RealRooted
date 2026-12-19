@@ -28,7 +28,7 @@ noncomputable section
 
 /-- Affine restrictions converge pointwise when one base coordinate tends to
 zero, with the limiting polynomial specialized in that coordinate. -/
-private lemma tendsto_eval_affineLineRestriction_update_specializeZero
+private theorem tendsto_eval_affineLineRestriction_update_specializeZero
     {alpha : Type*} [DecidableEq alpha]
     (P : MvPolynomial alpha ℂ) (i : alpha)
     (z v : alpha → ℂ) {δ : ℕ → ℂ}
@@ -39,44 +39,15 @@ private lemma tendsto_eval_affineLineRestriction_update_specializeZero
       Filter.atTop
       (nhds ((MvPolynomial.affineLineRestriction z v
         (MvPolynomial.specializeZero i P)).eval t)) := by
-  classical
-  let base : ℕ → alpha → ℂ := fun k => Function.update z i (δ k)
-  let direction : alpha → ℂ := Function.update v i 0
-  let Q := MvPolynomial.specializeZero i P
-  let A := MvPolynomial.affineLineRestriction z v Q
-  have hbase : Filter.Tendsto base Filter.atTop
-      (nhds (Function.update z i 0)) := by
-    rw [tendsto_pi_nhds]
-    intro j
-    by_cases hji : j = i
-    · subst j
-      simpa [base] using hδ
-    · simp [base, hji]
-  have hassign : Filter.Tendsto
-      (fun k j => base k j + direction j * t) Filter.atTop
-      (nhds fun j => Function.update z i 0 j + direction j * t) := by
-    rw [tendsto_pi_nhds]
-    exact fun j => (tendsto_pi_nhds.mp hbase j).add_const _
-  have heval := (MvPolynomial.continuous_eval P).continuousAt.tendsto.comp hassign
-  have hsource :
-      (fun k => (MvPolynomial.affineLineRestriction (base k) direction P).eval t) =
-        (fun k => MvPolynomial.eval (fun j => base k j + direction j * t) P) := by
-    funext k
-    rw [MvPolynomial.eval_affineLineRestriction]
-  have htarget : A.eval t = MvPolynomial.eval
-      (fun j => Function.update z i 0 j + direction j * t) P := by
-    dsimp [A, Q]
-    rw [MvPolynomial.eval_affineLineRestriction, MvPolynomial.eval_specializeZero]
-    apply congrArg (fun w : alpha → ℂ => MvPolynomial.eval w P)
+  have hw (s : ℂ) : (fun j => Function.update z i s j + Function.update v i 0 j * t) =
+      Function.update (fun j => z j + v j * t) i s := by
     funext j
     by_cases hji : j = i
-    · subst j
-      simp [direction]
-    · simp [direction, hji]
-  change Filter.Tendsto
-    (fun k => (MvPolynomial.affineLineRestriction (base k) direction P).eval t)
-    Filter.atTop (nhds (A.eval t))
-  rwa [hsource, htarget]
+    · subst hji
+      simp
+    · simp [hji]
+  simp only [MvPolynomial.eval_affineLineRestriction, MvPolynomial.eval_specializeZero, hw]
+  exact ((MvPolynomial.continuous_eval P).tendsto _).comp (tendsto_const_nhds.update i hδ)
 
 /-- Specializing one coordinate to zero preserves upper-half-plane stability
 up to the zero polynomial, with no coordinate-degree restriction. -/
