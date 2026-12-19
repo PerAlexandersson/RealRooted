@@ -606,26 +606,13 @@ theorem hasFDerivAt_eigenvaluesInc_of_hasFDerivAt {E : Type*}
   let μ₀ := hM₀.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i)
   obtain ⟨wMap, lamMap, hw_diff, hlam_diff, hwM₀, hlamM₀, heig_rel, hev_eq⟩ :=
     exists_smooth_local_eigenpair hM₀ hsimple i hw_norm hw_eig
-  have hw_fderiv : HasFDerivAt wMap (fderiv ℝ wMap M₀) M₀ :=
-    (hw_diff.differentiableAt (by simp)).hasFDerivAt
-  have hlam_fderiv : HasFDerivAt lamMap (fderiv ℝ lamMap M₀) M₀ :=
-    (hlam_diff.differentiableAt (by simp)).hasFDerivAt
+  have hw_fderiv := (hw_diff.differentiableAt (by simp)).hasFDerivAt
+  have hlam_fderiv := (hlam_diff.differentiableAt (by simp)).hasFDerivAt
   have hLHS := ((applyMatCLM m).hasFDerivAt.comp M₀ (hasFDerivAt_id M₀)).clm_apply hw_fderiv
-  have hRHS := hlam_fderiv.smul hw_fderiv
-  have hev_prod : (fun M : Matrix (Fin m) (Fin m) ℝ ↦ applyMatCLM m M (wMap M)) =ᶠ[𝓝 M₀]
-      (fun M : Matrix (Fin m) (Fin m) ℝ ↦ lamMap M • wMap M) := by
-    filter_upwards [heig_rel] with M hM
-    exact hM.1
-  have hderiv_eq := (hLHS.congr_of_eventuallyEq hev_prod.symm).unique hRHS
-  have hsym : M₀.toEuclideanLin.IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hM₀
-  have hw_lin : M₀.toEuclideanLin w = μ₀ • w :=
-    (toEuclideanLin_eq_smul_iff M₀ w μ₀).mpr hw_eig
-  have hnorm1 : ⟪w, w⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hw_norm, one_pow]
-  have hlam_M₀ :
-      HasFDerivAt lamMap
-        (hellmannFeynmanCLM w (ContinuousLinearMap.id ℝ (Matrix (Fin m) (Fin m) ℝ))) M₀ := by
-    convert hlam_fderiv using 1
-    ext dM
+  have hderiv_eq := (hLHS.congr_of_eventuallyEq (f₁ := fun M => lamMap M • wMap M)
+    (heig_rel.mono fun M hM => hM.1.symm)).unique (hlam_fderiv.smul hw_fderiv)
+  have hlamD (dM : Matrix (Fin m) (Fin m) ℝ) :
+      fderiv ℝ lamMap M₀ dM = ⟪w, dM.toEuclideanLin w⟫_ℝ := by
     have hpt := congrArg
       (fun L : Matrix (Fin m) (Fin m) ℝ →L[ℝ] EuclideanSpace ℝ (Fin m) ↦ ⟪w, L dM⟫_ℝ)
       hderiv_eq
@@ -634,31 +621,15 @@ theorem hasFDerivAt_eigenvaluesInc_of_hasFDerivAt {E : Type*}
       smul_apply, ContinuousLinearMap.smulRight_apply,
       Function.comp_apply, id_eq, applyMatCLM_apply] at hpt
     rw [hwM₀, hlamM₀] at hpt
-    rw [inner_add_right, inner_add_right, ← hsym w (fderiv ℝ wMap M₀ dM), hw_lin,
-      inner_smul_left, conj_trivial, inner_smul_right, inner_smul_right, hnorm1] at hpt
+    rw [inner_add_right, inner_add_right, ← isSymmetric_toEuclideanLin_iff.mpr hM₀ w _,
+      (toEuclideanLin_eq_smul_iff M₀ w μ₀).mpr hw_eig, inner_smul_left, conj_trivial,
+      inner_smul_right, inner_smul_right, real_inner_self_eq_norm_sq, hw_norm, one_pow] at hpt
     change μ₀ * ⟪w, fderiv ℝ wMap M₀ dM⟫_ℝ + ⟪w, dM.toEuclideanLin w⟫_ℝ =
       μ₀ * ⟪w, fderiv ℝ wMap M₀ dM⟫_ℝ + fderiv ℝ lamMap M₀ dM * 1 at hpt
-    simp only [hellmannFeynmanCLM_apply, ContinuousLinearMap.id_apply]
     linarith
-  have hcomp : HasFDerivAt (lamMap ∘ A)
-      ((hellmannFeynmanCLM w (ContinuousLinearMap.id ℝ (Matrix (Fin m) (Fin m) ℝ))).comp A') x₀ :=
-    hlam_M₀.comp x₀ hA_fderiv
-  have hev_x : (fun x ↦ (hA x).eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i)) =ᶠ[𝓝 x₀]
-      lamMap ∘ A := by
-    have hpre : ∀ᶠ x in 𝓝 x₀, ∀ hM : (A x).IsHermitian,
-        hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i) = lamMap (A x) :=
-      hA_diff.continuousAt.eventually
-        (p := fun M : Matrix (Fin m) (Fin m) ℝ ↦ ∀ hM : M.IsHermitian,
-          hM.eigenvaluesInc (Fin.cast (Fintype.card_fin m).symm i) = lamMap M) hev_eq
-    filter_upwards [hpre] with x hx
-    exact hx (hA x)
-  have hclm_eq :
-      (hellmannFeynmanCLM w (ContinuousLinearMap.id ℝ (Matrix (Fin m) (Fin m) ℝ))).comp A' =
-      hellmannFeynmanCLM w A' := by
-    ext dx
-    rfl
-  rw [← hclm_eq]
-  exact hcomp.congr_of_eventuallyEq hev_x
+  exact ((hlam_fderiv.comp x₀ hA_fderiv).congr_of_eventuallyEq
+    ((hA_diff.continuousAt.eventually hev_eq).mono fun x hx => hx (hA x))).congr_fderiv
+    (by ext dx; exact hlamD (A' dx))
 
 end PublicCalculusAPI
 

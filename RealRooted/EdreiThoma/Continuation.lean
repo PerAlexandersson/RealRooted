@@ -556,7 +556,7 @@ theorem exists_entire_series_mul_tprod {a : ℕ → ℝ} (hpf : IsPolyaFreqSeq a
   have pn_le_a : ∀ n k, pn n k ≤ a k := fun n k =>
     (pn_anti k (Nat.zero_le n)).trans (le_of_eq (E7.pn_zero hS0 k))
   have hbdd : ∀ k, BddBelow (Set.range fun n => pn n k) := fun k =>
-    ⟨0, by rintro _ ⟨n, rfl⟩; exact pn_nn n k⟩
+    ⟨0, Set.forall_mem_range.2 fun n => pn_nn n k⟩
   set p : ℕ → ℝ := fun k => ⨅ n, pn n k with hp
   have hp_le : ∀ n k, p k ≤ pn n k := fun n k => ciInf_le (hbdd k) n
   have hp_nn : ∀ k, 0 ≤ p k := fun k => le_ciInf fun n => pn_nn n k
@@ -571,47 +571,31 @@ theorem exists_entire_series_mul_tprod {a : ℕ → ℝ} (hpf : IsPolyaFreqSeq a
     set ρ := (β n + δ) * ‖z‖ with hρ
     have hρ0 : 0 ≤ ρ := mul_nonneg (by linarith [hβ n]) (norm_nonneg _)
     have hρ1 : ρ < 1 := by
-      have h1 : β n + δ < 2 * δ := by linarith
-      have h2 : 2 * δ * ‖z‖ < 1 := by rw [hδ]; field_simp; linarith [norm_nonneg z]
-      calc ρ ≤ 2 * δ * ‖z‖ := mul_le_mul_of_nonneg_right h1.le (norm_nonneg _)
-        _ < 1 := h2
+      have : δ * (2 * (‖z‖ + 1)) = 1 := by rw [hδ]; field_simp
+      nlinarith [mul_nonneg (sub_nonneg.2 hn.le) (norm_nonneg z)]
     refine Summable.of_norm_bounded ((summable_geometric_of_lt_one hρ0 hρ1).mul_left C)
       fun k => ?_
     rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (hp_nn k)]
-    calc p k * ‖z‖ ^ k ≤ pn n k * ‖z‖ ^ k :=
-          mul_le_mul_of_nonneg_right (hp_le n k) (by positivity)
-      _ ≤ C * (β n + δ) ^ k * ‖z‖ ^ k := mul_le_mul_of_nonneg_right (hC k) (by positivity)
-      _ = C * ρ ^ k := by rw [hρ, mul_pow]; ring
+    refine (mul_le_mul_of_nonneg_right ((hp_le n k).trans (hC k)) (by positivity)).trans_eq ?_
+    rw [hρ, mul_pow]
+    ring
   · filter_upwards [eventually_disc (a 1)] with z hz
-    have hf := (IsPolyaFreqSeq.summable_genFun hpf h0 hz).hasSum
     have hpoly : ∀ n, HasSum (fun k => (pn n k : ℂ) * z ^ k)
-        ((∑' n, (a n : ℂ) * z ^ n) * ∏ j ∈ Finset.range n, (1 - (β j : ℂ) * z)) := by
-      intro n
-      have := E7.hasSum_cp a hf ((Sinf n).comp (-X))
+        ((∑' n, (a n : ℂ) * z ^ n) * ∏ j ∈ Finset.range n, (1 - (β j : ℂ) * z)) := fun n => by
+      have := E7.hasSum_cp a (IsPolyaFreqSeq.summable_genFun hpf h0 hz).hasSum ((Sinf n).comp (-X))
       rwa [E7.aeval_Qinf hSrec z n, hS0, one_comp, map_one, one_mul] at this
-    have hdom := hpf.summable_norm_genFun h0 hz
     have h1 : Tendsto (fun n => ∑' k, (pn n k : ℂ) * z ^ k) atTop
         (𝓝 (∑' k, (p k : ℂ) * z ^ k)) := by
-      refine tendsto_tsum_of_dominated_convergence hdom (fun k => ?_)
-        (Eventually.of_forall fun n k => ?_)
+      refine tendsto_tsum_of_dominated_convergence (hpf.summable_norm_genFun h0 hz)
+        (fun k => ?_) (Eventually.of_forall fun n k => ?_)
       · exact ((Complex.continuous_ofReal.tendsto _).comp (hp_t k)).mul_const _
-      · rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
-          Real.norm_of_nonneg (pn_nn n k), Real.norm_of_nonneg (IsPolyaFreqSeq.nonneg hpf k)]
-        exact mul_le_mul_of_nonneg_right (pn_le_a n k) (norm_nonneg _)
-    have hmult : Multipliable fun j => (1 - (β j : ℂ) * z) := by
-      have hs : Summable fun j => ‖((-β j : ℝ) : ℂ) * z‖ := by
-        simpa [norm_mul, Complex.norm_real] using sβ.neg.norm.mul_right ‖z‖
-      have := multipliable_one_add_of_summable hs
-      convert this using 2 with j
-      push_cast; ring
-    have h2 : Tendsto (fun n => ∑' k, (pn n k : ℂ) * z ^ k) atTop
-        (𝓝 ((∑' n, (a n : ℂ) * z ^ n) * ∏' j, (1 - (β j : ℂ) * z))) := by
-      have e : (fun n => ∑' k, (pn n k : ℂ) * z ^ k) = fun n =>
-          (∑' n, (a n : ℂ) * z ^ n) * ∏ j ∈ Finset.range n, (1 - (β j : ℂ) * z) :=
-        funext fun n => (hpoly n).tsum_eq
-      rw [e]
-      exact hmult.hasProd.tendsto_prod_nat.const_mul _
-    exact tendsto_nhds_unique h1 h2
+      · simpa [norm_mul, abs_of_nonneg (pn_nn n k), abs_of_nonneg (hpf.nonneg k)] using
+          mul_le_mul_of_nonneg_right (pn_le_a n k) (norm_nonneg (z ^ k))
+    have hmult : Multipliable fun j => (1 - (β j : ℂ) * z) :=
+      (multipliable_one_add_of_summable (f := fun j => -(β j : ℂ) * z)
+        (by simpa [norm_mul] using sβ.norm.mul_right ‖z‖)).congr fun j => by ring
+    exact tendsto_nhds_unique h1 ((hmult.hasProd.tendsto_prod_nat.const_mul _).congr
+      fun n => (hpoly n).tsum_eq.symm)
 
 /-- **Abstract quotient lemma (E8).** If `F, G, Q, N` are entire with
 `F(z) G(-z) = Q(z) N(z)`, every zero of `N` is a non-zero of `G(-·)`, and every zero of `Q`

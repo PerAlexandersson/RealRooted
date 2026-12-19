@@ -161,28 +161,23 @@ private theorem signed_grid_roots {p : ℝ[X]} {m : ℕ} (hp : p ≠ 0)
       (↑(List.ofFn (fun i => -r i)) : Multiset ℝ) = p.roots ∧ p.Splits ∧
       (∀ i : Fin m, q i < r i.succ) ∧ (∀ i : Fin m, r i.castSucc < q i) := by
   classical
-  let bound := max t (if hm : m = 0 then t else q ⟨m - 1, by lia⟩)
-  obtain ⟨L, hL, hLs⟩ := RealRooted.exists_left_endpoint_sign hdeg hlc (-bound)
-  have hqL (i : Fin m) : q i < -L := by
-    have hm : m ≠ 0 := by have := i.isLt; lia
-    have hi : i ≤ (⟨m - 1, by lia⟩ : Fin m) := by have := i.isLt; change i.val ≤ m - 1; lia
-    have hmax : q i ≤ bound := (hq.monotone hi).trans (by simp [bound, hm])
-    linarith
-  have htL : t < -L := by
-    have : t ≤ bound := le_max_left _ _
-    linarith
+  obtain ⟨b, hb⟩ := (Set.finite_range q).bddAbove
+  obtain ⟨L, hL, hLs⟩ := RealRooted.exists_left_endpoint_sign hdeg hlc (-(max t b))
+  have hqL (i : Fin m) : q i < -L := by linarith [hb (Set.mem_range_self i), le_max_right t b]
+  have htL : t < -L := by linarith [le_max_left t b]
   let y : Fin (m + 1) → ℝ := Fin.snoc q (-L)
   have hy : StrictMono y := by
-    apply Fin.strictMono_iff_lt_succ.mpr
-    intro i
+    refine Fin.strictMono_iff_lt_succ.mpr fun i => ?_
     dsimp only [y]
     rw [Fin.snoc_castSucc]
-    by_cases hi : i.val + 1 = m
-    · rw [show i.succ = Fin.last m from Fin.ext hi, Fin.snoc_last]
+    rcases Fin.eq_castSucc_or_eq_last i.succ with ⟨j, hj⟩ | hj
+    · rw [hj, Fin.snoc_castSucc]
+      exact hq (Fin.lt_def.2 (by
+        have := congrArg Fin.val hj
+        simp only [Fin.val_succ, Fin.val_castSucc] at this
+        lia))
+    · rw [hj, Fin.snoc_last]
       exact hqL i
-    · let j : Fin m := ⟨i.val + 1, by have := i.isLt; lia⟩
-      rw [show i.succ = j.castSucc from Fin.ext rfl, Fin.snoc_castSucc]
-      exact hq (show i < j from Nat.lt_succ_self _)
   let x : Fin (m + 2) → ℝ := Fin.cons t y
   have hx : StrictMono x := Fin.strictMono_cons.mpr ⟨(fun j => by
     refine Fin.lastCases ?_ (fun j => ?_) j
@@ -194,34 +189,20 @@ private theorem signed_grid_roots {p : ℝ[X]} {m : ℕ} (hp : p ≠ 0)
     · refine Fin.lastCases ?_ (fun i => ?_) i
       · simpa [x, y, hdeg] using hLs
       · simpa [x, y] using hsign i
-  let P := p.comp (-X)
-  have hp0 : P ≠ 0 := by simpa [P] using hp
-  have hPd : P.natDegree ≤ m + 1 := by simpa [P, hdeg] using (natDegree_comp_le (p := p) (q := -X))
-  obtain ⟨r, hr, hb, heq, hs, _⟩ := roots_of_intervals hp0 hPd
-    (fun i => x i.castSucc) (fun i => x i.succ)
+  obtain ⟨r, hr, hb, heq, hs, _⟩ := roots_of_intervals (p := p.comp (-X)) (by simpa using hp)
+    (natDegree_comp_le.trans (by simp [hdeg])) (fun i => x i.castSucc) (fun i => x i.succ)
     (fun i => hx i.castSucc_lt_succ)
-    (fun i j hij => hx.monotone (show i.succ ≤ j.castSucc from hij)) (by
-      intro i
-      have ha := hxs i.castSucc
-      have hb := hxs i.succ
-      simp only [Fin.val_castSucc, Fin.val_succ, pow_succ] at ha hb
-      rcases neg_one_pow_eq_or ℝ i.val with h | h <;>
-        simp only [h, one_mul, neg_mul, neg_neg] at ha hb <;>
-        simpa only [P, eval_comp, eval_neg, eval_X] using
-          (by nlinarith : p.eval (-x i.castSucc) * p.eval (-x i.succ) < 0))
-  have hmapped := congrArg (Multiset.map (fun a : ℝ => -a)) heq
-  simp only [P, roots_comp_neg_X, Multiset.map_map] at hmapped
-  have hrmap : (↑(List.ofFn (fun i => -r i)) : Multiset ℝ) = p.roots := by
-    simpa only [Multiset.map_coe, List.map_ofFn, Function.comp_def, neg_neg,
-      Multiset.map_id'] using hmapped
-  have hcard : p.roots.card = p.natDegree := by
-    rw [← hrmap, Multiset.coe_card, List.length_ofFn, hdeg]
-  refine ⟨r, hr, (fun i => (hx.monotone (Fin.zero_le _)).trans_lt (hb i).1),
-    hrmap, splits_iff_card_roots.mpr hcard, ?_, ?_⟩
-  · intro i
-    simpa [x, y] using (hb i.succ).1
-  · intro i
-    simpa [x, y] using (hb i.castSucc).2
+    (fun i j hij => hx.monotone (show i.succ ≤ j.castSucc from hij)) (fun i => by
+      have h := mul_pos (hxs i.castSucc) (hxs i.succ)
+      rcases neg_one_pow_eq_or ℝ i.val with e | e <;>
+        simp [pow_succ, e] at h ⊢ <;> nlinarith [h])
+  have hpP : (p.comp (-X)).comp (-X) = p := by simp [comp_assoc]
+  refine ⟨r, hr, fun i => (hx.monotone (Fin.zero_le _)).trans_lt (hb i).1, ?_,
+    hpP ▸ hs.comp_neg_X, fun i => by simpa [x, y] using (hb i.succ).1,
+    fun i => by simpa [x, y] using (hb i.castSucc).2⟩
+  rw [← hpP, roots_comp_neg_X, ← heq]
+  rw [Multiset.map_coe, List.map_ofFn]
+  rfl
 
 private theorem continuousOn_modulus : ContinuousOn modulus (Ioo (0 : ℝ) (π / 2)) := by
   have hcos : ContinuousOn cos (Ioo (0 : ℝ) (π / 2)) := continuous_cos.continuousOn

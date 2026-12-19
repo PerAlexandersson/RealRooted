@@ -173,7 +173,7 @@ private lemma tendsto_exp_of_norm_exp_lt_one (M : Matrix m m ℝ) (h : ℝ)
 
 end General
 
-private lemma tendsto_exp_of_upperTriangular {k : ℕ} (M : Matrix (Fin k) (Fin k) ℝ)
+private theorem tendsto_exp_of_upperTriangular {k : ℕ} (M : Matrix (Fin k) (Fin k) ℝ)
     (hM : M.IsUpperTriangular) (hdiag : ∀ i, M i i < 0) :
     Tendsto (fun t : ℝ => NormedSpace.exp (t • M)) atTop (𝓝 0) := by
   obtain ⟨c, hc, hci⟩ : ∃ c > (0 : ℝ), ∀ i, M i i ≤ -c := by
@@ -181,68 +181,54 @@ private lemma tendsto_exp_of_upperTriangular {k : ℕ} (M : Matrix (Fin k) (Fin 
     · exact ⟨1, one_pos, fun i => hk.elim i⟩
     · obtain ⟨i0, hi0⟩ := Finite.exists_max (fun i => M i i)
       exact ⟨-M i0 i0, by linarith [hdiag i0], fun i => by linarith [hi0 i]⟩
-  set R : ℝ := ∑ i, ∑ j, |M i j| with hR
-  have hR0 : 0 ≤ R := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _
-  set K : ℝ := 1 + 2 * R / c with hK
-  have hK1 : 1 ≤ K := by
-    rw [hK]
-    exact le_add_of_nonneg_right (by positivity)
+  set R : ℝ := ∑ i, ∑ j, |M i j|
+  have hR0 : 0 ≤ R := by positivity
+  obtain ⟨K, hK1, hRK⟩ : ∃ K : ℝ, 1 ≤ K ∧ R / K ≤ c / 2 :=
+    ⟨1 + 2 * R / c, le_add_of_nonneg_right (by positivity), by
+      rw [div_le_iff₀ (by positivity)]
+      field_simp
+      nlinarith⟩
   have hKpos : 0 < K := by linarith
-  have hRK : R / K ≤ c / 2 := by
-    rw [div_le_iff₀ hKpos, hK]
-    field_simp
-    nlinarith
-  let d : Fin k → ℝ := fun i => K ^ (i : ℕ)
-  have hd : ∀ i, d i ≠ 0 := fun i => pow_ne_zero _ hKpos.ne'
-  let u : (Matrix (Fin k) (Fin k) ℝ)ˣ :=
-    ⟨Matrix.diagonal d, Matrix.diagonal d⁻¹, by
-      rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-      congr 1; funext i; simp [hd i], by
-      rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-      congr 1; funext i; simp [hd i]⟩
-  set M' : Matrix (Fin k) (Fin k) ℝ := u.val * M * (u⁻¹).val with hM'
+  set d : Fin k → ℝ := fun i => K ^ (i : ℕ)
+  have hd : ∀ i, 0 < d i := fun i => pow_pos hKpos _
+  have hDE : Matrix.diagonal d * Matrix.diagonal (fun i => (d i)⁻¹) = 1 := by
+    simp [Matrix.diagonal_mul_diagonal, (hd _).ne']
+  have hinv := Matrix.inv_eq_right_inv hDE
+  have hdet := Matrix.isUnit_det_of_right_inverse hDE
+  set M' : Matrix (Fin k) (Fin k) ℝ := Matrix.diagonal d * M * (Matrix.diagonal d)⁻¹ with hM'
   have hentry : ∀ i j, M' i j = d i * M i j * (d j)⁻¹ := by
-    intro i j
-    simp [hM', u, Matrix.diagonal_mul, Matrix.mul_diagonal]
+    simp [hM', hinv, Matrix.diagonal_mul, Matrix.mul_diagonal]
   have hoff : ∀ i j, i ≠ j → |M' i j| ≤ |M i j| / K := by
     intro i j hij
     rw [hentry]
     rcases lt_or_gt_of_ne hij with h | h
-    · have hdj : d j = d i * K ^ ((j : ℕ) - i) := by simp only [d, ← pow_add]; congr 1; lia
-      have hpow : K ≤ K ^ ((j : ℕ) - i) := by
-        simpa using pow_le_pow_right₀ hK1 (show 1 ≤ (j : ℕ) - i by lia)
-      have hKp : 0 < K ^ ((j : ℕ) - i) := pow_pos hKpos _
-      have heq : d i * M i j * (d j)⁻¹ = M i j / K ^ ((j : ℕ) - i) := by rw [hdj]; field_simp [hd i]
-      rw [heq, abs_div, abs_of_pos hKp]
-      exact div_le_div_of_nonneg_left (abs_nonneg _) hKpos hpow
+    · have hp : K * d i ≤ d j := by
+        simpa [d, pow_succ, mul_comm] using
+          pow_le_pow_right₀ hK1 (show (i : ℕ) + 1 ≤ j from h)
+      rw [abs_mul, abs_mul, abs_inv, abs_of_pos (hd i), abs_of_pos (hd j), mul_right_comm,
+        ← div_eq_mul_inv, div_mul_eq_mul_div, div_le_div_iff₀ (hd j) hKpos]
+      nlinarith [mul_le_mul_of_nonneg_left hp (abs_nonneg (M i j))]
     · rw [hM h]; simp
   have hrow : ∀ i, M' i i + ∑ j ∈ Finset.univ.erase i, |M' i j| ≤ -(c / 2) := by
     intro i
-    have hii : M' i i = M i i := by rw [hentry]; field_simp [hd i]
-    have h1 : ∑ j ∈ Finset.univ.erase i, |M' i j| ≤
-        ∑ j ∈ Finset.univ.erase i, |M i j| / K :=
-      Finset.sum_le_sum fun j hj => hoff i j (Finset.ne_of_mem_erase hj).symm
+    have h1 := Finset.sum_le_sum fun j (hj : j ∈ Finset.univ.erase i) =>
+      hoff i j (Finset.ne_of_mem_erase hj).symm
     have h2 : ∑ j ∈ Finset.univ.erase i, |M i j| ≤ R :=
-      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
-        fun j _ _ => abs_nonneg _).trans <|
-          Finset.single_le_sum (f := fun i => ∑ j, |M i j|)
-            (fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _) (Finset.mem_univ i)
+      (Finset.sum_le_univ_sum_of_nonneg fun j => abs_nonneg _).trans <|
+        Finset.single_le_sum (f := fun i => ∑ j, |M i j|)
+          (fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _) (Finset.mem_univ i)
+    have hii : M' i i = M i i := by rw [hentry]; field_simp [(hd i).ne']
     rw [← Finset.sum_div] at h1
-    have h4 : (∑ j ∈ Finset.univ.erase i, |M i j|) / K ≤ R / K :=
-      div_le_div_of_nonneg_right h2 hKpos.le
-    linarith [hci i]
+    linarith [hci i, div_le_div_of_nonneg_right h2 hKpos.le]
   obtain ⟨h, hh, hq⟩ := exists_norm_exp_lt_one M' (c / 2) (half_pos hc) hrow
-  have hlim := tendsto_exp_of_norm_exp_lt_one M' h hh hq
-  have hconj : ∀ t : ℝ, NormedSpace.exp (t • M) =
-      (u⁻¹).val * NormedSpace.exp (t • M') * u.val := by
-    intro t
-    have : t • M' = u.val * (t • M) * (u⁻¹).val := by rw [hM', Matrix.mul_smul, Matrix.smul_mul]
-    rw [this, Matrix.exp_units_conj]
-    simp only [← mul_assoc, Units.inv_mul, one_mul]
-    simp only [mul_assoc, Units.inv_mul, mul_one]
-  have := (hlim.const_mul (u⁻¹).val).mul_const u.val
+  have := ((tendsto_exp_of_norm_exp_lt_one M' h hh hq).const_mul
+    (Matrix.diagonal d)⁻¹).mul_const (Matrix.diagonal d)
   rw [mul_zero, zero_mul] at this
-  exact this.congr fun t => (hconj t).symm
+  refine this.congr fun t => ?_
+  rw [show t • M' = Matrix.diagonal d * (t • M) * (Matrix.diagonal d)⁻¹ by
+    rw [hM', Matrix.mul_smul, Matrix.smul_mul],
+    Matrix.exp_conj _ _ ((Matrix.isUnit_iff_isUnit_det _).2 hdet)]
+  simp [mul_assoc, Matrix.nonsing_inv_mul _ hdet, Matrix.nonsing_inv_mul_cancel_left _ _ hdet]
 
 private lemma exists_kernel_vec {n : ℕ} (S : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (hS : S.IsUpperTriangular) (hlast : S (Fin.last n) (Fin.last n) = 0)

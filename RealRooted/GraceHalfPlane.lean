@@ -27,70 +27,46 @@ theorem mem_lowerHalf_of_recip_avg {b : ℝ} {w ζ : ℂ}
     (hz : ∀ z ∈ S, z ∈ lowerHalf b)
     (hζ : (S.card : ℂ) / (w - ζ) = (S.map (fun z ↦ 1 / (w - z))).sum) :
     ζ ∈ lowerHalf b := by
-  have hA_pos : 0 < w.im - b := by simp_all
-  set A : ℝ := w.im - b with hA
-  set K : Set ℂ := {u : ℂ | A * Complex.normSq u + u.im ≤ 0} with hK
-  have : 0 < 2 * A := by linarith
-  have hrad : (0 : ℝ) ≤ 1 / (2 * A) := by positivity
-  have hKeq : K = Metric.closedBall (Complex.mk 0 (-(1 / (2 * A)))) (1 / (2 * A)) := by
-    ext u
-    simp only [hK, Set.mem_ofPred_eq, Metric.mem_closedBall, dist_eq_norm,
-      Complex.norm_def, Real.sqrt_le_left hrad, Complex.normSq_apply, Complex.sub_re,
-      Complex.sub_im]
-    rw [show (u.re - 0) * (u.re - 0)
-          + (u.im - -(1 / (2 * A))) * (u.im - -(1 / (2 * A)))
-        = (A * (u.re * u.re + u.im * u.im) + u.im) / A + (1 / (2 * A)) ^ 2 by
-      grind]
-    have : (0:ℝ) < 1 / A := by positivity
-    constructor
-    · intro h
-      have hle : (A * (u.re * u.re + u.im * u.im) + u.im) / A ≤ 0 :=
-        div_nonpos_of_nonpos_of_nonneg h (le_of_lt hA_pos)
-      simp_all
-    · intro h
-      have hle : (A * (u.re * u.re + u.im * u.im) + u.im) / A ≤ 0 := by simp_all
-      have := (div_nonpos_iff.mp hle)
-      grind
-  have hK_convex : Convex ℝ K := by rw [hKeq]; exact convex_closedBall _ _
-  have : ∀ z : ℂ, w - z ≠ 0 → (z ∈ lowerHalf b ↔ (1 / (w - z)) ∈ K) := by
-    intro z hwz
-    have hnsq : 0 < Complex.normSq (w - z) := Complex.normSq_pos.mpr hwz
-    have himeq : (1 / (w - z)).im = -(w.im - z.im) / Complex.normSq (w - z) := by simp
-    have hnsq_mk : Complex.normSq (1 / (w - z)) = 1 / Complex.normSq (w - z) := by simp
-    simp only [mem_lowerHalf, hK, Set.mem_ofPred_eq]
-    rw [himeq, hnsq_mk, mul_one_div, ← add_div, div_nonpos_iff]
-    grind
-  have : ∀ z ∈ S, (1 / (w - z)) ∈ K := by grind
-  set T : Multiset ℂ := S.map (fun z ↦ 1 / (w - z)) with hT
-  have hT_ne : T ≠ 0 := by simp [*]
-  have : ∀ u ∈ T, u ∈ K := by simp_all
-  have : T.card = S.card := by simp [*]
-  have : T.sum / (T.card : ℂ) ∈ K := by
-    rw [hKeq]
-    exact multiset_avg_mem_closedBall T hT_ne (by simp_all)
-  have hrecip_im_neg : ∀ u ∈ T, u.im < 0 := by
-    intro u hu
-    rw [hT, Multiset.mem_map] at hu
-    obtain ⟨z, hzS, rfl⟩ := hu
-    have hwz : w - z ≠ 0 := by grind
-    have hnsq : 0 < Complex.normSq (w - z) := Complex.normSq_pos.mpr hwz
-    have : z.im ≤ b := hz z hzS
-    have : b < w.im := by simp_all
-    rw [one_div, Complex.inv_im, Complex.sub_im]
-    apply div_neg_of_neg_of_pos _ hnsq
-    grind
-  have : T.sum.im < 0 := by
-    have hmap : T.sum.im = (T.map (fun u ↦ u.im)).sum := by
-      have := map_multiset_sum Complex.imAddGroupHom T
-      simp_all
-    rw [hmap]
-    have hlt : (T.map (fun u ↦ u.im)).sum < (T.map (fun _ : ℂ ↦ (0:ℝ))).sum :=
-      Multiset.sum_lt_sum_of_nonempty hT_ne hrecip_im_neg
-    simpa using hlt
-  have : T.sum ≠ 0 := by
-    intro h
-    simp_all
-  grind
+  have hA : 0 < w.im - b := by simp_all
+  have hrad : (0 : ℝ) ≤ 1 / (2 * (w.im - b)) := by positivity
+  have hmem : ∀ z : ℂ, w - z ≠ 0 → (z ∈ lowerHalf b ↔ 1 / (w - z) ∈
+      Metric.closedBall (Complex.mk 0 (-(1 / (2 * (w.im - b))))) (1 / (2 * (w.im - b)))) := by
+    intro z hz
+    have hN : 0 < normSq (w - z) := normSq_pos.2 hz
+    rw [mem_lowerHalf, Metric.mem_closedBall, Complex.dist_eq_re_im, Real.sqrt_le_left hrad,
+      one_div, Complex.inv_re, Complex.inv_im]
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im] at hN ⊢
+    generalize hc : w.im - z.im = c at hN ⊢
+    generalize ha : w.re - z.re = a at hN ⊢
+    have hbc : z.im ≤ b ↔ w.im - b ≤ c := by rw [← hc]; constructor <;> intro h <;> linarith
+    rw [hbc]
+    generalize w.im - b = A at hA hrad ⊢
+    have key : (a / (a * a + c * c) - 0) ^ 2 + (-c / (a * a + c * c) - -(1 / (2 * A))) ^ 2 -
+        (1 / (2 * A)) ^ 2 = (A - c) / ((a * a + c * c) * A) := by
+      have : a ^ 2 + c ^ 2 ≠ 0 := by nlinarith
+      have := hA.ne'
+      field_simp
+      ring
+    rw [← sub_nonpos (b := (1 / (2 * A)) ^ 2), key, div_le_iff₀ (by positivity), zero_mul,
+      sub_nonpos]
+  have hzw : ∀ z ∈ S, w - z ≠ 0 := fun z hz' h => hw (by rw [sub_eq_zero.1 h]; exact hz z hz')
+  have havg := multiset_avg_mem_closedBall (S.map fun z ↦ 1 / (w - z)) (by simpa using hS)
+    (fun u hu => by
+      obtain ⟨z, hzS, rfl⟩ := Multiset.mem_map.1 hu
+      exact (hmem z (hzw z hzS)).1 (hz z hzS))
+  have hc : (S.card : ℂ) ≠ 0 := by exact_mod_cast (Multiset.card_pos.mpr hS).ne'
+  rw [Multiset.card_map, ← hζ, div_div_cancel_left₀ hc, ← one_div] at havg
+  refine (hmem ζ fun h => ?_).2 havg
+  rw [h, div_zero] at hζ
+  have h1 : (S.map fun z ↦ 1 / (w - z)).sum.im = (S.map fun z ↦ (1 / (w - z)).im).sum :=
+    (map_multiset_sum Complex.imAddGroupHom _).trans (by rw [Multiset.map_map]; rfl)
+  have h2 := Multiset.sum_lt_sum_of_nonempty hS (s := S) (f := fun z ↦ (1 / (w - z)).im)
+    (g := fun _ ↦ (0 : ℝ)) fun z hz' ↦ by
+      have := mem_lowerHalf.1 (hz z hz')
+      rw [one_div, Complex.inv_im, Complex.sub_im]
+      exact div_neg_of_neg_of_pos (by linarith) (normSq_pos.2 (hzw z hz'))
+  rw [← h1, ← hζ] at h2
+  simp at h2
 
 /-- The reciprocal-average conclusion remains valid when the numerator is an
 ambient cardinality at least as large as the multiset cardinality. This is the

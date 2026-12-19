@@ -80,67 +80,38 @@ theorem tildeF_eq_lambda_iff {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono 
   constructor
   · rintro ⟨j, hj⟩
     obtain ⟨y, hy_norm, hy_eig⟩ := exists_unit_eigenvector_eigenvaluesInc hT j
-    have hy_ne : y ≠ 0 := by
-      intro hy0
-      rw [hy0, norm_zero] at hy_norm
-      exact zero_ne_one hy_norm
     rw [tildeF_def, mapF_apply] at hj
-    have hy_eig' : T *ᵥ y.ofLp = lam i • y.ofLp := by rwa [hj] at hy_eig
-    have hcoord_i := congrFun hy_eig' i
-    change (T *ᵥ y.ofLp) i = lam i * y i at hcoord_i
-    rw [mulVec_rankOnePerturb_real] at hcoord_i
-    simp only [D, Pi.add_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul] at hcoord_i
-    have hprod : (p.ofLp ⬝ᵥ y.ofLp) * p i = 0 := by linarith
-    rcases mul_eq_zero.mp hprod with hdot | hpi
-    · have hDeig : D *ᵥ y.ofLp = lam i • y.ofLp := by
-        have hT' := hy_eig'
-        rwa [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hT'
-      have hy_zero : ∀ r : Fin n, r ≠ i → y r = 0 := fun r hri ↦ by
-        have hr := congrFun hDeig r
-        simp only [D, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul] at hr
-        have hne : lam r - lam i ≠ 0 := sub_ne_zero.mpr (hlam.injective.ne hri)
-        have hfac : (lam r - lam i) * y r = 0 := by linarith
-        exact (mul_eq_zero.mp hfac).resolve_left hne
-      have hyi_ne : y i ≠ 0 := by
-        intro hyi0
-        apply hy_ne
-        ext r
-        by_cases hri : r = i
-        · subst hri; exact hyi0
-        · exact hy_zero r hri
-      have hdot_eq : p.ofLp ⬝ᵥ y.ofLp = p i * y i := by
-        simp only [dotProduct]
-        rw [Finset.sum_eq_single i]
-        · intro r _ hri
-          rw [hy_zero r hri, mul_zero]
-        · intro hi; exact absurd (Finset.mem_univ i) hi
-      rw [hdot_eq] at hdot
-      exact (mul_eq_zero.mp hdot).resolve_right hyi_ne
-    · exact hpi
+    have hc : ∀ r, lam r * y r + (p.ofLp ⬝ᵥ y.ofLp) * p r = lam i * y r := fun r => by
+      have := congrFun (hj ▸ hy_eig) r
+      change (T *ᵥ y.ofLp) r = lam i * y r at this
+      rw [mulVec_rankOnePerturb_real] at this
+      simpa [D, Matrix.mulVec_diagonal, mul_comm] using this
+    by_contra hpi
+    have hdot : p.ofLp ⬝ᵥ y.ofLp = 0 := by simpa [hpi] using hc i
+    have hy_zero : ∀ r, r ≠ i → y r = 0 := fun r hri =>
+      (mul_eq_zero.1 (by have := hc r; rw [hdot] at this; linarith :
+        (lam r - lam i) * y r = 0)).resolve_left (sub_ne_zero.2 (hlam.injective.ne hri))
+    have hdot_eq : p.ofLp ⬝ᵥ y.ofLp = p i * y i :=
+      Finset.sum_eq_single_of_mem i (Finset.mem_univ _) fun r _ hri => by
+        rw [hy_zero r hri, mul_zero]
+    have hyi : y i = 0 := (mul_eq_zero.1 (hdot_eq ▸ hdot)).resolve_left hpi
+    have : y = 0 := by
+      ext r
+      by_cases hri : r = i
+      · subst hri; exact hyi
+      · exact hy_zero r hri
+    simp [this] at hy_norm
   · intro hpi
     let e : EuclideanSpace ℝ (Fin n) := EuclideanSpace.single i 1
-    have he_ne : e ≠ 0 := by
-      intro he0
-      have h1 : e i = (0 : EuclideanSpace ℝ (Fin n)) i :=
-        congrFun (congrArg WithLp.ofLp he0) i
-      simp [e] at h1
-    have hdot : p.ofLp ⬝ᵥ e.ofLp = 0 := by
-      simp only [dotProduct, e, PiLp.ofLp_single, Pi.single_apply]
-      rw [Finset.sum_eq_single i]
-      · simp [hpi]
-      · intro r _ hri
-        simp [hri]
-      · intro hi; exact absurd (Finset.mem_univ i) hi
+    have he_ne : e ≠ 0 := by simp [e]
+    have hdot : p.ofLp ⬝ᵥ e.ofLp = 0 := by simp [e, dotProduct, hpi]
     have he_eig : T *ᵥ e.ofLp = lam i • e.ofLp := by
       rw [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero]
       ext r
-      simp only [D, Matrix.mulVec_diagonal, e, PiLp.ofLp_single, Pi.single_apply,
-        Pi.smul_apply, smul_eq_mul]
       by_cases hri : r = i
-      · subst hri; simp
-      · simp [hri]
-    obtain ⟨j, hj⟩ := exists_eigenvaluesInc_eq_of_eigenvector hT he_ne he_eig
-    exact ⟨j, hj⟩
+      · subst hri; simp [D, e, Matrix.mulVec_diagonal]
+      · simp [D, e, Matrix.mulVec_diagonal, hri]
+    exact exists_eigenvaluesInc_eq_of_eigenvector hT he_ne he_eig
 
 end EigenvalueCoincidence
 

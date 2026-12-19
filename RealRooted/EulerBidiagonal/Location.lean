@@ -292,52 +292,30 @@ theorem generalComparison_sign_at_generalStep_root_of_natDegree_eq_zero
     simp only [generalComparison, theta, derivative_C, mul_zero, eval_add, eval_mul, eval_C,
       eval_X, eval_zero, coeff_C_zero]
     ring
-  intro x hx
-  have hxroot : κ * a * b + u * x = 0 := by
-    have h := (isRoot_of_mem_roots hx).eq_zero
+  have hroot : ∀ y ∈ (generalStep κ a b u v q).roots, κ * a * b + u * y = 0 := fun y hy => by
+    have h := (isRoot_of_mem_roots hy).eq_zero
     rw [hTeval] at h
     exact (mul_eq_zero.mp h).resolve_left hc0.ne'
-  have hx0 : x < 0 := by
-    apply neg_of_mul_neg_right (b := x) (by nlinarith [mul_pos (mul_pos hκ ha) hb]) hu.le
-  have hcnt : (generalStep κ a b u v q).roots.countP (fun r => x < r) = 0 := by
-    apply Multiset.countP_eq_zero.mpr
-    intro y hy hxy
-    have hyroot : κ * a * b + u * y = 0 := by
-      have h := (isRoot_of_mem_roots hy).eq_zero
-      rw [hTeval] at h
-      exact (mul_eq_zero.mp h).resolve_left hc0.ne'
-    nlinarith [mul_pos hu (sub_pos.mpr hxy)]
-  rw [hcnt, pow_zero, mul_one, hGeval]
-  have hc : 0 < κ * (a + b + 1) := by positivity
-  apply mul_pos hc0
+  intro x hx
+  have hxroot := hroot x hx
+  have hx0 : x < 0 := by nlinarith [mul_pos (mul_pos hκ ha) hb]
+  rw [Multiset.countP_eq_zero.mpr fun y hy hxy => by
+    nlinarith [hroot y hy, mul_pos hu (sub_pos.mpr hxy)], pow_zero, mul_one, hGeval]
+  refine mul_pos hc0 ?_
   rcases le_or_gt v 0 with hv | hv
   · nlinarith [mul_nonneg (neg_nonneg.mpr hv) (neg_nonneg.mpr hx0.le)]
-  · set σ : ℝ := -(κ * (a + b + 1)) / v with hσ
-    have hσneg : σ < 0 := by
-      rw [hσ]
-      exact div_neg_of_neg_of_pos (by linarith) hv
-    have hσroot : (generalComparison κ a b v q).IsRoot σ := by
-      rw [IsRoot.def, hGeval, hσ]
+  · have hc : 0 < κ * (a + b + 1) := by positivity
+    set σ : ℝ := -(κ * (a + b + 1)) / v with hσ
+    have e : v * σ = -(κ * (a + b + 1)) := by rw [hσ]; field_simp
+    have hdef := hQ σ (div_neg_of_neg_of_pos (by linarith) hv).le
+    have h1 : v ^ 2 / (4 * κ) * σ ^ 2 = κ * (a + b + 1) ^ 2 / 4 := by
       field_simp
-      ring
-    have hprod := generalStep_eval_mul_neg_of_generalComparison_root κ a b u v q σ hκ hq hQ
-      hσroot hσneg
-    rw [hTeval] at hprod
-    have hqσ : q.eval σ = q.coeff 0 := by
-      rw [hqC]
-      simp
-    rw [hqσ] at hprod
-    have hneg : κ * a * b + u * σ < 0 := by
-      exact neg_of_mul_neg_right (neg_of_mul_neg_right hprod hc0.le) hc0.le
-    have hσx : σ < x := by
-      have : u * (σ - x) < 0 := by linarith
-      exact sub_neg.mp (neg_of_mul_neg_right this hu.le)
-    have hvx : 0 < v * (x - σ) := mul_pos hv (by linarith)
-    have : κ * (a + b + 1) + v * x = v * (x - σ) := by
-      rw [hσ]
-      field_simp
-      ring
-    rwa [this]
+      linear_combination (v * σ - κ * (a + b + 1)) * e
+    unfold comparisonDefect at hdef
+    have e2 : (a + b + 1) * (v * σ) = -(κ * (a + b + 1) * (a + b + 1)) := by rw [e]; ring
+    have hux : u * σ < u * x := by linear_combination hdef + h1 + e2 / 2 - hxroot
+    have hσx : σ < x := lt_of_mul_lt_mul_left hux hu.le
+    linarith [mul_pos hv (sub_pos.mpr hσx)]
 
 /-- **(A1)**: for a negative-simple `q` of degree `m`, at every root `x` of `T q` the comparison
 polynomial has the sign `(-1)^(number of roots of T q to the right of x)`. -/

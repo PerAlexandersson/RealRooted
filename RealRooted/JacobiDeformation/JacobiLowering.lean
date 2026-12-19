@@ -115,65 +115,8 @@ theorem shiftedJacobiMonic_lowering_succ (n : ℕ) {α β : ℝ}
           shiftedJacobiSubdiag (n + 1) α β) *
           shiftedJacobiMonic n α β := by
   have hclear := two_mul_shiftedJacobiMonic_lowering_succ n hα hβ
-  let A : ℝ := ((2 * (n + 1) + (α + β + 2)) *
-    shiftedJacobiDiag (n + 1) α β - (α + 1)) / 2
-  let B : ℝ := (2 * (n + 1) + (α + β + 2) - 1) *
-    shiftedJacobiSubdiag (n + 1) α β
-  change (X : ℝ[X]) * (1 - X) * (shiftedJacobiMonic (n + 1) α β).derivative =
-    (-C ((n + 1 : ℕ) : ℝ) * X + C A) * shiftedJacobiMonic (n + 1) α β +
-      C B * shiftedJacobiMonic n α β
-  have htwo : (C (2 : ℝ) : ℝ[X]) ≠ 0 := by norm_num
-  apply (mul_left_cancel₀ htwo)
-  have hA : C (2 : ℝ) * C A =
-      C ((2 * (n + 1) + (α + β + 2)) *
-        shiftedJacobiDiag (n + 1) α β - (α + 1)) := by
-    rw [← C_mul]
-    dsimp only [A]
-    congr 1
-    ring
-  have hB : C (2 : ℝ) * C B =
-      C (2 * (2 * (n + 1) + (α + β + 2) - 1) *
-        shiftedJacobiSubdiag (n + 1) α β) := by
-    rw [← C_mul]
-    dsimp only [B]
-    congr 1
-    ring
-  have hscale :
-      C (2 : ℝ) *
-          ((-C ((n + 1 : ℕ) : ℝ) * X + C A) * shiftedJacobiMonic (n + 1) α β +
-            C B * shiftedJacobiMonic n α β) =
-        (-C (2 * ((n + 1 : ℕ) : ℝ)) * X +
-          C ((2 * (n + 1) + (α + β + 2)) *
-            shiftedJacobiDiag (n + 1) α β - (α + 1))) *
-          shiftedJacobiMonic (n + 1) α β +
-        C (2 * (2 * (n + 1) + (α + β + 2) - 1) *
-          shiftedJacobiSubdiag (n + 1) α β) *
-          shiftedJacobiMonic n α β := by
-    have hN : C (2 : ℝ) * C ((n + 1 : ℕ) : ℝ) =
-        C (2 * ((n + 1 : ℕ) : ℝ)) := by
-      rw [← C_mul]
-    calc
-      _ = (C (2 : ℝ) * (-C ((n + 1 : ℕ) : ℝ) * X + C A)) *
-            shiftedJacobiMonic (n + 1) α β +
-          (C (2 : ℝ) * C B) * shiftedJacobiMonic n α β := by ring
-      _ = (-C (2 * ((n + 1 : ℕ) : ℝ)) * X +
-            C ((2 * (n + 1) + (α + β + 2)) *
-              shiftedJacobiDiag (n + 1) α β - (α + 1))) *
-            shiftedJacobiMonic (n + 1) α β +
-          C (2 * (2 * (n + 1) + (α + β + 2) - 1) *
-            shiftedJacobiSubdiag (n + 1) α β) *
-            shiftedJacobiMonic n α β := by
-        rw [show C (2 : ℝ) * (-C ((n + 1 : ℕ) : ℝ) * X + C A) =
-            -C (2 * ((n + 1 : ℕ) : ℝ)) * X +
-              C ((2 * (n + 1) + (α + β + 2)) *
-                shiftedJacobiDiag (n + 1) α β - (α + 1)) by
-          calc
-            C (2 : ℝ) * (-C ((n + 1 : ℕ) : ℝ) * X + C A) =
-                -(C (2 : ℝ) * C ((n + 1 : ℕ) : ℝ)) * X +
-                  C (2 : ℝ) * C A := by
-              ring
-            _ = _ := by rw [hN, hA], hB]
-  rwa [hscale]
+  simp only [neg_mul, add_mul, C_mul', smul_mul_assoc] at hclear ⊢
+  linear_combination (norm := module) (1 / 2 : ℝ) • hclear
 
 /-- The lower coefficient in `shiftedJacobiMonic_lowering_succ` is positive.
 This includes degree one, with no restriction such as `α + β + 1 ≠ 0`. -/

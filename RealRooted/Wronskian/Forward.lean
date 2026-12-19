@@ -399,26 +399,12 @@ theorem wronskian_pos_of_strictInterl_succ {p q : ℝ[X]}
       hp_nodup hq_nodup hdisj
   set M : ℝ := max t (s (Fin.last n)) + 1 with hM_def
   set m : ℝ := min t (s 0) - 1 with hm_def
-  have htM : t < M := by
-    have := le_max_left t (s (Fin.last n))
-    simp only [hM_def]
-    linarith
-  have hmt : m < t := by
-    have := min_le_left t (s 0)
-    simp only [hm_def]
-    linarith
-  have hsM : ∀ k : Fin (n + 1), s k < M := by
-    intro k
-    have h1 : s k ≤ s (Fin.last n) := hs_mono.monotone (Fin.le_last k)
-    have h2 := le_max_right t (s (Fin.last n))
-    simp only [hM_def]
-    linarith
-  have hms : ∀ k : Fin (n + 1), m < s k := by
-    intro k
-    have h1 : s 0 ≤ s k := hs_mono.monotone (Fin.zero_le k)
-    have h2 := min_le_right t (s 0)
-    simp only [hm_def]
-    linarith
+  have htM : t < M := (le_max_left _ _).trans_lt (lt_add_one _)
+  have hmt : m < t := (sub_one_lt _).trans_le (min_le_left _ _)
+  have hsM : ∀ k : Fin (n + 1), s k < M := fun k =>
+    (hs_mono.monotone (Fin.le_last k)).trans_lt ((le_max_right _ _).trans_lt (lt_add_one _))
+  have hms : ∀ k : Fin (n + 1), m < s k := fun k =>
+    (sub_one_lt _).trans_le ((min_le_right _ _).trans (hs_mono.monotone (Fin.zero_le k)))
   have hrM : ∀ k : Fin n, r k < M :=
     fun k ↦ lt_trans (hchain k.val k.isLt).2 (hsM _)
   have hmr : ∀ k : Fin n, m < r k :=
@@ -429,31 +415,17 @@ theorem wronskian_pos_of_strictInterl_succ {p q : ℝ[X]}
   have hstrictInterl_lo :=
     strictInterlSameDegree_lower_pad hstrictInterl hp_deg hq_deg hp_nodup hq_nodup
       hs_mono hr_mono hr_roots hs_surj hr_surj hchain hms hmr
-  have hqp_pos : HasPosLeadingCoeff (q * (X - C M)) :=
-    hq_pos.mul (hasPosLeadingCoeff_of_monic (monic_X_sub_C M))
-  have hqm_pos : HasPosLeadingCoeff (q * (X - C m)) :=
-    hq_pos.mul (hasPosLeadingCoeff_of_monic (monic_X_sub_C m))
-  have hW_up := wronskian_pos_of_strictInterlSameDegree hp_pos hqp_pos
+  have hW_up := wronskian_pos_of_strictInterlSameDegree hp_pos
+    (hq_pos.mul (hasPosLeadingCoeff_of_monic (monic_X_sub_C M)))
     (by
       rw [natDegree_mul hq_pos.ne_zero (X_sub_C_ne_zero M), natDegree_X_sub_C,
         hq_deg]
       lia) hstrictInterl_up t
-  have hW_lo := wronskian_pos_of_strictInterlSameDegree hqm_pos hp_pos
+  have hW_lo := wronskian_pos_of_strictInterlSameDegree
+    (hq_pos.mul (hasPosLeadingCoeff_of_monic (monic_X_sub_C m))) hp_pos
     (by rw [hp_deg]; lia) hstrictInterl_lo t
-  have e1 : (q * (X - C M)).derivative.eval t =
-      q.derivative.eval t * (t - M) + q.eval t := by
-    simp only [derivative_mul, derivative_X_sub_C, mul_one, eval_add, eval_mul,
-      eval_sub, eval_X, eval_C]
-  have e2 : (q * (X - C M)).eval t = q.eval t * (t - M) := by
-    simp only [eval_mul, eval_sub, eval_X, eval_C]
-  have e3 : (q * (X - C m)).derivative.eval t =
-      q.derivative.eval t * (t - m) + q.eval t := by
-    simp only [derivative_mul, derivative_X_sub_C, mul_one, eval_add, eval_mul,
-      eval_sub, eval_X, eval_C]
-  have e4 : (q * (X - C m)).eval t = q.eval t * (t - m) := by
-    simp only [eval_mul, eval_sub, eval_X, eval_C]
-  rw [e1, e2] at hW_up
-  rw [e3, e4] at hW_lo
+  simp only [derivative_mul, derivative_X_sub_C, mul_one, eval_add, eval_mul, eval_sub, eval_X,
+    eval_C] at hW_up hW_lo
   nlinarith [hW_up, hW_lo, htM, hmt]
 
 /-- The Wronskian of a positive-leading interlacing pair without common roots

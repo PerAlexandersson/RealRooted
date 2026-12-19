@@ -242,7 +242,7 @@ private lemma isProperMap_interior {D : Set E} {P : Set F}
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F] in
 /-- Interior and frontier homeomorphisms assemble into the closed-domain homeomorphism. -/
-private lemma exists_homeomorph_of_interior_frontier {D : Set E} {P : Set F}
+private theorem exists_homeomorph_of_interior_frontier {D : Set E} {P : Set F}
     (hD_closed : IsClosed D) (hP_closed : IsClosed P) {H : E → F}
     (h1_cont : ContinuousOn H D) (h1_prop : IsProperMap (D.domRestrict H))
     (hmaps_int : MapsTo H (interior D) (interior P)) (hmaps_D : MapsTo H D P)
@@ -250,69 +250,39 @@ private lemma exists_homeomorph_of_interior_frontier {D : Set E} {P : Set F}
     (heInt : ∀ x : interior D, (eInt x : F) = H x.1)
     (eB : frontier D ≃ₜ frontier P) (heB : ∀ x : frontier D, (eB x : F) = H x.1) :
     ∃ e : D ≃ₜ P, ∀ x : D, (e x : F) = H x.1 := by
-  let hInt : interior D → interior P := fun x ↦ ⟨H x.1, hmaps_int x.2⟩
-  have hInt_eq : hInt = eInt := funext fun x ↦ Subtype.ext (heInt x).symm
-  have hInt_inj : Function.Injective hInt := hInt_eq.symm ▸ eInt.injective
-  have hInt_surj : Function.Surjective hInt := hInt_eq.symm ▸ eInt.surjective
   have hD_split : D = interior D ∪ frontier D := by
     rw [← closure_eq_interior_union_frontier, hD_closed.closure_eq]
   have hP_split : P = interior P ∪ frontier P := by
     rw [← closure_eq_interior_union_frontier, hP_closed.closure_eq]
-  have hfr_sub_D : frontier D ⊆ D := hD_closed.frontier_eq ▸ Set.sdiff_subset
-  have hint_disj_fr : Disjoint (interior P) (frontier P) := disjoint_interior_frontier
+  have hmix : ∀ x ∈ interior D, ∀ x' ∈ frontier D, H x ≠ H x' := fun x hx x' hx' h =>
+    disjoint_interior_frontier.notMem_of_mem_left (hmaps_int hx)
+      (h ▸ (heB ⟨x', hx'⟩ ▸ (eB ⟨x', hx'⟩).2 : H x' ∈ frontier P))
   let fD : D → P := fun x ↦ ⟨H x.1, hmaps_D x.2⟩
   have hfD_cont : Continuous fD := h1_cont.domRestrict.subtype_mk fun x ↦ hmaps_D x.2
   have hfD_inj : Function.Injective fD := by
     intro x₁ x₂ heq
     have hH : H x₁.1 = H x₂.1 := congrArg Subtype.val heq
-    have hx₁ : x₁.1 ∈ interior D ∪ frontier D := hD_split ▸ x₁.2
-    have hx₂ : x₂.1 ∈ interior D ∪ frontier D := hD_split ▸ x₂.2
-    rcases hx₁ with hx₁ | hx₁ <;> rcases hx₂ with hx₂ | hx₂
-    · have hinj := congrArg (Subtype.val : interior D → E)
-        (hInt_inj (a₁ := ⟨x₁.1, hx₁⟩) (a₂ := ⟨x₂.1, hx₂⟩) (Subtype.ext hH))
-      exact Subtype.ext hinj
-    · exfalso
-      have h1 : H x₁.1 ∈ interior P := hmaps_int hx₁
-      have h2 : H x₂.1 ∈ frontier P := by rw [← heB ⟨x₂.1, hx₂⟩]; exact (eB ⟨x₂.1, hx₂⟩).2
-      exact hint_disj_fr.notMem_of_mem_left h1 (hH ▸ h2)
-    · exfalso
-      have h1 : H x₁.1 ∈ frontier P := by rw [← heB ⟨x₁.1, hx₁⟩]; exact (eB ⟨x₁.1, hx₁⟩).2
-      have h2 : H x₂.1 ∈ interior P := hmaps_int hx₂
-      exact hint_disj_fr.notMem_of_mem_left h2 (hH ▸ h1)
-    · have hbe : eB ⟨x₁.1, hx₁⟩ = eB ⟨x₂.1, hx₂⟩ :=
-        Subtype.ext (by rw [heB ⟨x₁.1, hx₁⟩, heB ⟨x₂.1, hx₂⟩, hH])
-      have hb := congrArg Subtype.val (eB.injective hbe)
-      exact Subtype.ext hb
+    rcases (hD_split ▸ x₁.2 : x₁.1 ∈ interior D ∪ frontier D) with hx₁ | hx₁ <;>
+      rcases (hD_split ▸ x₂.2 : x₂.1 ∈ interior D ∪ frontier D) with hx₂ | hx₂
+    · exact Subtype.ext (Subtype.mk.inj
+        (eInt.injective (a₁ := ⟨x₁.1, hx₁⟩) (a₂ := ⟨x₂.1, hx₂⟩)
+          (Subtype.ext (by rw [heInt, heInt, hH]))))
+    · exact (hmix _ hx₁ _ hx₂ hH).elim
+    · exact (hmix _ hx₂ _ hx₁ hH.symm).elim
+    · exact Subtype.ext (Subtype.mk.inj
+        (eB.injective (a₁ := ⟨x₁.1, hx₁⟩) (a₂ := ⟨x₂.1, hx₂⟩)
+          (Subtype.ext (by rw [heB, heB, hH]))))
   have hfD_surj : Function.Surjective fD := by
     intro y
-    have hy : y.1 ∈ interior P ∪ frontier P := hP_split ▸ y.2
-    rcases hy with hy | hy
-    · obtain ⟨x, hx⟩ := hInt_surj ⟨y.1, hy⟩
-      refine ⟨⟨x.1, interior_subset x.2⟩, Subtype.ext ?_⟩
-      change H x.1 = y.1
-      exact congrArg Subtype.val hx
-    · let x := eB.symm ⟨y.1, hy⟩
-      refine ⟨⟨x.1, hfr_sub_D x.2⟩, Subtype.ext ?_⟩
-      change H x.1 = y.1
-      rw [← heB x]
-      exact congrArg Subtype.val (eB.apply_symm_apply ⟨y.1, hy⟩)
-  have hfD_proper : IsProperMap fD := by
-    refine isProperMap_iff_isCompact_preimage.mpr ⟨hfD_cont, fun K hK ↦ ?_⟩
-    have hK' : IsCompact (Subtype.val '' K) := hK.image continuous_subtype_val
-    have hpre := h1_prop.isCompact_preimage hK'
-    have hpre_eq : fD ⁻¹' K = (D.domRestrict H) ⁻¹' (Subtype.val '' K) := by
-      ext x
-      simp only [mem_preimage, mem_image, Subtype.exists, Set.domRestrict_apply, fD]
-      constructor
-      · exact fun hxK => ⟨H x.1, hmaps_D x.2, hxK, rfl⟩
-      · rintro ⟨y, hyP, hyK, hyx⟩
-        have hy_sub : (⟨H x.1, hmaps_D x.2⟩ : P) = ⟨y, hyP⟩ := Subtype.ext hyx.symm
-        rwa [hy_sub]
-    rwa [hpre_eq]
-  let e : D ≃ₜ P :=
-    (Equiv.ofBijective fD ⟨hfD_inj, hfD_surj⟩).toHomeomorphOfContinuousClosed
-      hfD_cont hfD_proper.isClosedMap
-  exact ⟨e, fun _ ↦ rfl⟩
+    rcases (hP_split ▸ y.2 : y.1 ∈ interior P ∪ frontier P) with hy | hy
+    · obtain ⟨x, hx⟩ := eInt.surjective ⟨y.1, hy⟩
+      exact ⟨⟨x.1, interior_subset x.2⟩, Subtype.ext ((heInt x).symm.trans (congrArg _ hx))⟩
+    · obtain ⟨x, hx⟩ := eB.surjective ⟨y.1, hy⟩
+      exact ⟨⟨x.1, hD_closed.frontier_subset x.2⟩,
+        Subtype.ext ((heB x).symm.trans (congrArg _ hx))⟩
+  exact ⟨(Equiv.ofBijective fD ⟨hfD_inj, hfD_surj⟩).toHomeomorphOfContinuousClosed hfD_cont
+    (isProperMap_of_comp_of_t2 hfD_cont continuous_subtype_val h1_prop).isClosedMap,
+    fun _ ↦ rfl⟩
 
 open Classical in
 /-- The inverse function theorem makes the global interior inverse smooth. -/

@@ -342,29 +342,25 @@ theorem GLCN.elev {n : ℕ} {u : ℕ → ℝ} (h : GLCN n u) : GLCN (n + 1) (Eop
   · intro p hp
     by_cases hpn : n + 1 ≤ p
     · rw [Eop_zero_of_gt (j := p + 1) hz (by lia), mul_zero]; exact sq_nonneg _
-    have hpc : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by rw [Nat.cast_sub (by lia)]; simp
     have hnp : (p : ℝ) ≤ n := by exact_mod_cast (show p ≤ n by lia)
     have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp
     set x₀ : ℝ := if p = 1 then 0 else u (p - 2) with hx₀
     have hE1 : Eop n u (p - 1) =
         (((p : ℝ) - 1) * x₀ + (((n : ℝ) + 1 - p) + 1) * u (p - 1)) / ((n : ℝ) + 1) := by
       unfold Eop
-      rw [hpc]
+      rw [Nat.cast_pred hp]
       congr 1
       by_cases h1 : p = 1
       · subst h1; rw [hx₀, ite_eq_left rfl]; simp
       · rw [hx₀, ite_eq_right h1, show p - 1 - 1 = p - 2 by lia]; ring
     have hE2 : Eop n u (p + 1) =
         (((p : ℝ) + 1) * u p + (((n : ℝ) + 1 - p) - 1) * u (p + 1)) / ((n : ℝ) + 1) := by
-      unfold Eop
-      push_cast
-      ring
-    have hE0 : Eop n u p = ((p : ℝ) * u (p - 1) + ((n : ℝ) + 1 - p) * u p) / ((n : ℝ) + 1) := rfl
+      unfold Eop; push_cast; ring
     have l₁ : x₀ * u p ≤ u (p - 1) ^ 2 := by
       rw [hx₀]; split_ifs with h1
       · rw [zero_mul]; exact sq_nonneg _
-      · have := hg.lc (p - 1) (by lia)
-        rwa [show p - 1 - 1 = p - 2 by lia, show p - 1 + 1 = p by lia] at this
+      · simpa [show p - 1 - 1 = p - 2 by lia, show p - 1 + 1 = p by lia] using
+          hg.lc (p - 1) (by lia)
     have l₂ : u (p - 1) * u (p + 1) ≤ u p ^ 2 := hg.lc p hp
     have l₃ : x₀ * u (p + 1) ≤ u (p - 1) * u p := by
       rw [hx₀]; split_ifs with h1
@@ -372,41 +368,30 @@ theorem GLCN.elev {n : ℕ} {u : ℕ → ℝ} (h : GLCN n u) : GLCN (n + 1) (Eop
       · exact hg.inner_outer (by lia) (by lia) (by lia)
     have core := two_term_core (p : ℝ) ((n : ℝ) + 1 - p) 1 x₀ (u (p - 1)) (u p) (u (p + 1))
       (by linarith) (by linarith) (by linarith) (by linarith) l₁ l₂ l₃
-    rw [hE1, hE2, hE0, div_mul_div_comm, div_pow, ← pow_two]
+    rw [hE1, hE2, Eop, div_mul_div_comm, div_pow, ← pow_two]
     exact div_le_div_of_nonneg_right core (by positivity)
   · intro i j k hij hjk hi hk
     have wit : ∀ q, q ≤ n + 1 → Eop n u q ≠ 0 →
         ∃ α, α ≤ q ∧ q ≤ α + 1 ∧ α ≤ n ∧ u α ≠ 0 := by
       intro q hq hne
-      by_cases h1 : 1 ≤ q ∧ u (q - 1) ≠ 0
-      · exact ⟨q - 1, by lia, by lia, by lia, h1.2⟩
-      · refine ⟨q, le_refl _, by lia, ?_, ?_⟩
-        · by_contra hqn
-          have hq' : q = n + 1 := by lia
-          subst hq'
-          apply hne
-          have h5 : u n = 0 := by by_contra h4; exact h1 ⟨by lia, by simpa using h4⟩
-          unfold Eop; simp [h5]
-        · intro h2
-          apply hne
-          unfold Eop
-          rw [h2]
-          by_cases h3 : q = 0
-          · subst h3; simp
-          · have : u (q - 1) = 0 := by by_contra h4; exact h1 ⟨by lia, h4⟩
-            rw [this]; simp
+      by_contra! hno
+      refine hne ?_
+      unfold Eop
+      rcases Nat.eq_zero_or_pos q with rfl | hq0
+      · simp [hno 0 (by lia) (by lia) (by lia)]
+      · rcases Nat.lt_or_ge n q with h | h
+        · obtain rfl : q = n + 1 := by lia
+          simp [hno n (by lia) (by lia) (by lia)]
+        · simp [hno (q - 1) (by lia) (by lia) (by lia), hno q (by lia) (by lia) h]
     have hk' : k ≤ n + 1 := by by_contra hkn; exact hk (Eop_zero_of_gt hz (by lia))
     obtain ⟨α, hα1, hα2, hα3, hα4⟩ := wit i (by lia) hi
     obtain ⟨β, hβ1, hβ2, hβ3, hβ4⟩ := wit k hk' hk
     have hv : u (j - 1) ≠ 0 := hg.ne_zero_between hα4 hβ4 (by lia) (by lia)
-    have hpos : 0 < u (j - 1) := lt_of_le_of_ne (hg.nonneg _) (Ne.symm hv)
     have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast (show 1 ≤ j by lia)
     have hjn : (j : ℝ) ≤ n + 1 := by exact_mod_cast (show j ≤ n + 1 by lia)
-    unfold Eop
-    apply ne_of_gt
-    apply div_pos _ (by positivity)
-    have := mul_nonneg (show (0 : ℝ) ≤ (n : ℝ) + 1 - j by linarith) (hg.nonneg j)
-    nlinarith
+    refine (div_pos (add_pos_of_pos_of_nonneg (mul_pos (by linarith)
+      (lt_of_le_of_ne (hg.nonneg _) (Ne.symm hv))) (mul_nonneg (by linarith) (hg.nonneg j)))
+      (by positivity)).ne'
 
 private theorem Dop_zero_of_gt {n : ℕ} {u : ℕ → ℝ} (hz : ∀ k, n + 1 < k → u k = 0) {j : ℕ}
     (hj : n < j) : Dop (n + 1) u j = 0 := by

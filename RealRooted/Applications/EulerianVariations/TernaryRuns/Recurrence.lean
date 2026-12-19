@@ -177,71 +177,43 @@ theorem ternaryRunPolynomial_coeff_nonneg_and_support (n k : ℕ) :
       (3 * k < n → (ternaryRunPolynomial n).coeff k = 0) := by
   induction n generalizing k with
   | zero =>
-      constructor
-      · cases k with
-        | zero => simp [ternaryRunPolynomial]
-        | succ k =>
-            change 0 ≤ (1 : ℝ[X]).coeff (k + 1)
-            rw [Polynomial.coeff_one]
-            simp
-      · intro h
-        lia
+      rw [ternaryRunPolynomial_zero, Polynomial.coeff_one]
+      exact ⟨by split_ifs <;> norm_num, fun h => by lia⟩
   | succ n ih =>
       cases k with
       | zero =>
           have hzero : (ternaryRunPolynomial (n + 1)).coeff 0 = 0 := by
             rw [coeff_zero_ternaryRunPolynomial_succ]
-            by_cases hn : n = 0
-            · simp [hn]
-            · rw [(ih 0).2 (by lia)]
-              ring
-          exact ⟨by rw [hzero], fun _ => hzero⟩
+            rcases Nat.eq_zero_or_pos n with rfl | hn
+            · simp
+            · rw [(ih 0).2 (by lia), mul_zero]
+          exact ⟨hzero.ge, fun _ => hzero⟩
       | succ k =>
           rw [coeff_succ_ternaryRunPolynomial_succ]
-          have hcurr := ih (k + 1)
-          have hprev := ih k
-          constructor
-          · apply add_nonneg
-            · by_cases hbelow : 3 * (k + 1) < n
-              · rw [hcurr.2 hbelow]
-                simp
-              · apply mul_nonneg
-                · apply div_nonneg
-                  · apply sub_nonneg.mpr
-                    have hnat : n ≤ 3 * (k + 1) := by lia
-                    exact_mod_cast hnat
-                  · positivity
-                · exact hcurr.1
-            · by_cases habove : n < k
-              · have hzero : (ternaryRunPolynomial n).coeff k = 0 := by
-                  apply Polynomial.coeff_eq_zero_of_natDegree_lt
-                  rwa [natDegree_ternaryRunPolynomial]
-                rw [hzero]
-                simp
-              · apply mul_nonneg
-                · apply div_nonneg
-                  · apply sub_nonneg.mpr
-                    have hnat : 3 * k ≤ 4 * n + 3 := by lia
-                    exact_mod_cast hnat
-                  · positivity
-                · exact hprev.1
-          · intro hbelow
-            have hprevZero : (ternaryRunPolynomial n).coeff k = 0 :=
-              hprev.2 (by lia)
-            have hcurrTerm :
-                ((3 * ((k : ℝ) + 1) - (n : ℝ)) / ((n : ℝ) + 1)) *
-                  (ternaryRunPolynomial n).coeff (k + 1) = 0 := by
-              by_cases hstrict : 3 * (k + 1) < n
-              · rw [hcurr.2 hstrict]
-                simp
-              · have heq : 3 * (k + 1) = n := by lia
-                have heqReal : 3 * ((k : ℝ) + 1) - (n : ℝ) = 0 := by
-                  have hcast : 3 * ((k : ℝ) + 1) = (n : ℝ) := by exact_mod_cast heq
-                  linarith
-                rw [heqReal]
-                simp
-            rw [hcurrTerm, hprevZero]
-            ring
+          obtain ⟨a0, a1⟩ := ih (k + 1)
+          obtain ⟨b0, b1⟩ := ih k
+          have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+          have hz1 : 3 * (k + 1) ≤ n →
+              ((3 * ((k : ℝ) + 1) - (n : ℝ)) / ((n : ℝ) + 1)) *
+                (ternaryRunPolynomial n).coeff (k + 1) = 0 := by
+            intro h
+            rcases h.lt_or_eq with h | h
+            · rw [a1 h, mul_zero]
+            · have : 3 * ((k : ℝ) + 1) = n := by exact_mod_cast h
+              rw [this, sub_self, zero_div, zero_mul]
+          refine ⟨add_nonneg ?_ ?_, fun h => ?_⟩
+          · by_cases h : 3 * (k + 1) ≤ n
+            · rw [hz1 h]
+            · have : (n : ℝ) ≤ 3 * ((k : ℝ) + 1) := by
+                exact_mod_cast (by lia : n ≤ 3 * (k + 1))
+              exact mul_nonneg (div_nonneg (by linarith) hn.le) a0
+          · by_cases h : n < k
+            · rw [Polynomial.coeff_eq_zero_of_natDegree_lt
+                (by rwa [natDegree_ternaryRunPolynomial]), mul_zero]
+            · have : 3 * (k : ℝ) ≤ 4 * (n : ℝ) + 3 := by
+                exact_mod_cast (by lia : 3 * k ≤ 4 * n + 3)
+              exact mul_nonneg (div_nonneg (by linarith) hn.le) b0
+          · rw [hz1 (by lia), b1 (by lia), mul_zero, add_zero]
 
 /-- Every ternary-run recurrence polynomial has nonnegative coefficients. -/
 theorem ternaryRunPolynomial_hasNonnegCoeffs (n : ℕ) :

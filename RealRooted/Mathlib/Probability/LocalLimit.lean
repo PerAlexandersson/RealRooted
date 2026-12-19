@@ -502,7 +502,7 @@ private lemma bernoulli_mul_le_of_pow_mul_le {A m c e : ℝ} {k : ℕ}
       mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith) hr k) hc
     _ ≤ m := hp
 
-private lemma upper_det {b : ℤ → ℝ} {μ σ η c ε : ℝ} (hnn : ∀ j, 0 ≤ b j)
+private theorem upper_det {b : ℤ → ℝ} {μ σ η c ε : ℝ} (hnn : ∀ j, 0 ≤ b j)
     (hlc : ∀ j, b (j - 1) * b (j + 1) ≤ b j ^ 2)
     (hnz : ∀ i j k, i < j → j < k → b i ≠ 0 → b k ≠ 0 → b j ≠ 0)
     (hσ : 0 < σ) (hH : WinApprox b μ σ η) {k : ℤ} (hc : 0 < c) (hc1 : c ≤ φ (xs μ σ k))
@@ -523,54 +523,40 @@ private lemma upper_det {b : ℤ → ℝ} {μ σ η c ε : ℝ} (hnn : ∀ j, 0 
   have hI : ∫ t in xs μ σ k..xs μ σ (k + M), φ t ≤
       M / σ * (φ (xs μ σ k) + M / σ) := by
     have := int_gpdf_upper (u := xs μ σ k) (v := xs μ σ (k + M))
-      (s := xs μ σ k) (w := M / σ)
-      (by rw [hxr]; linarith) (fun t ht => by
-        rw [hxr] at ht; rw [abs_le]; constructor <;> linarith [ht.1, ht.2])
+      (s := xs μ σ k) (w := M / σ) (by linarith)
+      (fun t ht => abs_le.2 ⟨by linarith [ht.1], by linarith [ht.2]⟩)
     simp only [hxr] at this ⊢; convert this using 1; ring
   have hM1 : (0 : ℝ) < M + 1 := by positivity
   obtain ⟨j, hj, hbj⟩ : ∃ j ∈ Finset.Icc k (k + M),
-      b j ≤ (∑ j ∈ Finset.Icc k (k + M), b j) / (M + 1) := by
-    by_contra hc'
-    push Not at hc'
-    have := Finset.sum_lt_sum_of_nonempty (Finset.nonempty_Icc.2 (by lia)) hc'
-    rw [Finset.sum_const, nsmul_eq_mul, card_Icc_add] at this
-    field_simp at this
-    linarith
+      b j ≤ (∑ j ∈ Finset.Icc k (k + M), b j) / (M + 1) :=
+    Finset.exists_le_of_sum_le (Finset.nonempty_Icc.2 (by lia))
+      (by rw [Finset.sum_const, nsmul_eq_mul, card_Icc_add]; exact (mul_div_cancel₀ _ hM1.ne').ge)
   rw [Finset.mem_Icc] at hj
   obtain ⟨i, rfl⟩ : ∃ i : ℕ, j = k + i := ⟨(j - k).toNat, by lia⟩
   have hi : i ≤ M := by lia
   set m := σ * b (k + i)
   have hmpow : A ^ (K - 1) * c ≤ m ^ K := hpow i hi
   have hm0 : 0 ≤ m := mul_nonneg hσ.le (hnn _)
-  have hApos : 0 < A := lt_of_lt_of_le hc hA
-  have hmpos : 0 < m := by
-    rcases eq_or_lt_of_le hm0 with hm | hm
-    · rw [← hm, zero_pow (by lia)] at hmpow
-      have : 0 < A ^ (K - 1) * c := by positivity
-      linarith
-    · exact hm
+  have hmpos : 0 < m := lt_of_le_of_ne hm0 fun hm => by
+    rw [← hm, zero_pow (by lia)] at hmpow
+    exact absurd hmpow (not_le.2 (mul_pos (pow_pos (hc.trans_le hA) _) hc))
   -- `m ≤ φ + ε / 2`
   have hm_le : m ≤ φ (xs μ σ k) + ε / 2 := by
-    have h1 : m ≤ σ * ((M / σ * (φ (xs μ σ k) + M / σ) + η) / (M + 1)) := by
-      apply mul_le_mul_of_nonneg_left _ hσ.le
-      refine hbj.trans ?_
-      gcongr
-      linarith
+    have h1 : m ≤ σ * ((M / σ * (φ (xs μ σ k) + M / σ) + η) / (M + 1)) :=
+      mul_le_mul_of_nonneg_left (hbj.trans (div_le_div_of_nonneg_right (by linarith) hM1.le))
+        hσ.le
     have h2 : σ * ((M / σ * (φ (xs μ σ k) + M / σ) + η) / (M + 1)) =
         (M / (M + 1)) * (φ (xs μ σ k) + M / σ) + η * σ / (M + 1) := by
       field_simp
-    have h3 : (M / (M + 1)) * (φ (xs μ σ k) + M / σ) ≤ φ (xs μ σ k) + M / σ := by
-      have : (M : ℝ) / (M + 1) ≤ 1 := by rw [div_le_one hM1]; linarith
-      have : 0 ≤ φ (xs μ σ k) + M / σ := by linarith [gpdf_pos (xs μ σ k)]
-      nlinarith
+    have h3 : (M / (M + 1)) * (φ (xs μ σ k) + M / σ) ≤ φ (xs μ σ k) + M / σ :=
+      mul_le_of_le_one_left (by linarith [gpdf_pos (xs μ σ k)]) ((div_le_one hM1).2 (by linarith))
     linarith
   have hm1 : m ≤ 1 := by linarith [gpdf_le_half (xs μ σ k)]
   have hAm : m * (1 + ε / 2) ≤ A := by nlinarith
   have hmpow' : A ^ (K - 1) * c ≤ m ^ ((K - 1) + 1) := by
     simpa only [Nat.sub_add_cancel hK] using hmpow
   have hbern := bernoulli_mul_le_of_pow_mul_le hmpos hc.le (by positivity) hAm hmpow'
-  rw [Nat.cast_sub hK] at hbern
-  push_cast at hbern
+  push_cast [Nat.cast_sub hK] at hbern
   linarith only [hbern, hKbig, hm1]
 
 /-! ### Right tail -/
