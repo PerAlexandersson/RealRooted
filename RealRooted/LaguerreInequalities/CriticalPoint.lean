@@ -119,49 +119,33 @@ theorem eval_mul_eval_derivative_derivative_neg_of_forms_nonneg {f : ℝ[X]}
     f.eval ρ * (derivative (derivative f)).eval ρ < 0 := by
   obtain ⟨h, hfd, hdvd⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd (derivative f) hf' ρ
   have hh : h.eval ρ ≠ 0 := fun h0 => hdvd (dvd_iff_isRoot.mpr h0)
-  have hm : rootMultiplicity ρ (derivative f) ≠ 0 :=
-    ((rootMultiplicity_pos hf').mpr hρ).ne'
-  obtain ⟨j, hj⟩ : ∃ j, rootMultiplicity ρ (derivative f) = j + 1 :=
-    ⟨_, (Nat.succ_pred_eq_of_ne_zero hm).symm⟩
+  obtain ⟨j, hj⟩ := Nat.exists_eq_add_one_of_ne_zero ((rootMultiplicity_pos hf').mpr hρ).ne'
   rw [hj] at hfd
   obtain ⟨P₁, hf2, hP₁⟩ := exists_derivative_X_sub_C_pow_succ_mul ρ j h
   have hf2' : derivative (derivative f) = (X - C ρ) ^ j * P₁ := by rw [hfd]; exact hf2
   obtain ⟨K, hK, hKρ⟩ := exists_laguerreForm_eq_pow_mul hfd hf2'
-  have hP₁ρ : Even j ∧ f.eval ρ * P₁.eval ρ < 0 := by
-    have hKne : K.eval ρ ≠ 0 := by
-      rw [hKρ, hP₁]
-      have : (j : ℝ) + 1 ≠ 0 := by positivity
-      simp [hfρ, hh, this]
-    obtain ⟨hev, hpos⟩ := even_and_pos_of_pow_mul_nonneg hKne fun t => by
-      have := h₁ t
-      rwa [hK, eval_mul, eval_pow, eval_sub, eval_X, eval_C] at this
-    rw [hKρ] at hpos
-    exact ⟨hev, by linarith⟩
-  obtain ⟨hev, hneg⟩ := hP₁ρ
+  have hKne : K.eval ρ ≠ 0 := by
+    rw [hKρ, hP₁]
+    simp [hfρ, hh, j.cast_add_one_ne_zero]
+  obtain ⟨hev, hpos⟩ := even_and_pos_of_pow_mul_nonneg hKne fun t => by simpa [hK] using h₁ t
+  rw [hKρ] at hpos
   rcases Nat.eq_zero_or_pos j with rfl | hjpos
-  · have : (derivative (derivative f)).eval ρ = P₁.eval ρ := by simp [hf2']
-    rwa [this]
+  · rw [hf2']
+    simp only [pow_zero, one_mul]
+    linarith
   · exfalso
-    obtain ⟨k, rfl⟩ : ∃ k, j = k + 2 := by
-      obtain ⟨r, hr⟩ := hev
-      exact ⟨j - 2, by lia⟩
+    obtain ⟨k, rfl⟩ : ∃ k, j = k + 2 := ⟨j - 2, by rcases hev with ⟨r, hr⟩; lia⟩
     obtain ⟨K₂, hK₂, hK₂ρ⟩ := exists_secondLaguerreForm_eq_pow_mul (h := h) hfd
-    have hpos : (0 : ℝ) < ((k : ℝ) + 1) * ((k : ℝ) + 2) * ((k : ℝ) + 3) := by positivity
+    have hpos' : (0 : ℝ) < ((k : ℝ) + 1) * ((k : ℝ) + 2) * ((k : ℝ) + 3) := by positivity
     have hah : f.eval ρ * h.eval ρ < 0 := by
-      rw [hP₁] at hneg
+      rw [hP₁] at hpos
       have hj1 : (0 : ℝ) < ((k + 2 : ℕ) : ℝ) + 1 := by positivity
       nlinarith
-    have hK₂ne : K₂.eval ρ ≠ 0 := by
+    have hK₂neg : K₂.eval ρ < 0 := by
       rw [hK₂ρ]
-      have : f.eval ρ * ((k : ℝ) + 1) * ((k : ℝ) + 2) * ((k : ℝ) + 3) * h.eval ρ =
-          (f.eval ρ * h.eval ρ) * (((k : ℝ) + 1) * ((k : ℝ) + 2) * ((k : ℝ) + 3)) := by ring
-      rw [this]
-      exact (mul_neg_of_neg_of_pos hah hpos).ne
-    obtain ⟨-, hK₂pos⟩ := even_and_pos_of_pow_mul_nonneg hK₂ne fun t => by
-      have := h₂ t
-      rw [hK₂, eval_mul, eval_C, eval_mul, eval_pow, eval_sub, eval_X, eval_C] at this
-      linarith
-    rw [hK₂ρ] at hK₂pos
-    nlinarith
+      linarith [mul_neg_of_neg_of_pos hah hpos']
+    obtain ⟨-, hK₂pos⟩ := even_and_pos_of_pow_mul_nonneg hK₂neg.ne fun t => by
+      simpa [hK₂] using h₂ t
+    linarith
 
 end RealRooted

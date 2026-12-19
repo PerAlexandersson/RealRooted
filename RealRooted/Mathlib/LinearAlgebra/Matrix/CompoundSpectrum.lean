@@ -61,39 +61,19 @@ theorem exists_charpoly_compound_eq_prod [IsAlgClosed K] {n : ℕ}
   have hT'tri : T'.BlockTriangular id := fun i j hij => hbtri (hmono hij)
   -- the sorted triangular form is a conjugate of `T` by a permutation matrix
   set U : (Matrix (Fin n) (Fin n) K)ˣ := Matrix.permMatrixHom.toHomUnits σ⁻¹ with hUdef
-  have hUval : U.val = σ.permMatrix K := by
-    rw [hUdef]
-    change Matrix.permMatrixHom σ⁻¹ = σ.permMatrix K
-    rw [permMatrixHom_apply, inv_inv]
-  have hUinv : (U⁻¹).val = σ⁻¹.permMatrix K := by
-    rw [hUdef, ← map_inv, inv_inv]
-    change Matrix.permMatrixHom σ = σ⁻¹.permMatrix K
-    rw [permMatrixHom_apply]
   have hT'conj : T' = U.val * T * (U⁻¹).val := by
-    rw [hUval, hUinv, hT'def, Equiv.Perm.permMatrix, Equiv.Perm.permMatrix,
-      PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv, submatrix_submatrix]
-    simp [Equiv.Perm.inv_def]
-  -- characteristic polynomials of all compounds transport along both conjugations
-  have hchar : ∀ q, (compound q T').charpoly = (compound q A).charpoly := by
-    intro q
-    have h1 : (compound q T').charpoly = (compound q T).charpoly := by
-      rw [hT'conj]
-      exact charpoly_compound_conj U T
-    have h2 : (compound q T).charpoly = (compound q A).charpoly := by
-      have h3 := charpoly_compound_conj (q := q) P⁻¹ A
-      rw [inv_inv] at h3
-      rwa [hTdef]
-    rw [h1, h2]
-  refine ⟨fun i => T' i i, ?_, ?_⟩
+    rw [hUdef, ← map_inv]
+    simp [hT'def, Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_mul,
+      PEquiv.mul_toMatrix_toPEquiv, Equiv.Perm.inv_def]
+  refine ⟨fun i => T' i i, ?_, fun q => ?_⟩
   · have hA_T : T.charpoly = A.charpoly := by
       rw [hTdef, Matrix.coe_units_inv]
       exact charpoly_units_conj' P A
-    have hT'_T : T'.charpoly = T.charpoly := by
-      rw [hT'conj, Matrix.coe_units_inv]
-      exact charpoly_units_conj U T
-    rw [← hA_T, ← hT'_T]
-    exact charpoly_of_isUpperTriangular T' hT'tri
-  · intro q
-    rw [← hchar q, charpoly_compound_of_blockTriangular hT'tri q]
+    rw [← hA_T, ← charpoly_of_isUpperTriangular T' hT'tri, hT'conj, Matrix.coe_units_inv]
+    exact (charpoly_units_conj U T).symm
+  · have h3 := charpoly_compound_conj (q := q) P⁻¹ A
+    rw [inv_inv] at h3
+    rw [← charpoly_compound_of_blockTriangular hT'tri q, hT'conj, charpoly_compound_conj U T]
+    exact h3.symm
 
 end Matrix

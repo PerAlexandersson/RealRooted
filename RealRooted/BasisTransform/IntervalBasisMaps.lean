@@ -91,40 +91,15 @@ private theorem intervalDifferentialStep_package
     IntervalBasisMapPackage g
       (intervalDifferentialStep alpha beta rho kappa L U xi q) L U := by
   have hqtop : 0 < alpha + kappa * q.natDegree := by
-    have hqdeg' : (g.natDegree : ℝ) ≤ q.natDegree := by exact_mod_cast hq.2.2.1
-    nlinarith
+    nlinarith [show (g.natDegree : ℝ) ≤ q.natDegree by exact_mod_cast hq.2.2.1]
   have hweight : 0 ≤ rho * kappa * (U - L) := by positivity
-  have hxiL : rho * (alpha * L + beta -
-      kappa * (U - L) * q.rootMultiplicity L) ≤ xi := by
-    have hmult : (g.rootMultiplicity L : ℝ) ≤ q.rootMultiplicity L := by exact_mod_cast hq.2.2.2.1
-    have hmul := mul_le_mul_of_nonneg_left hmult hweight
-    calc
-      rho * (alpha * L + beta - kappa * (U - L) * q.rootMultiplicity L) =
-          rho * (alpha * L + beta) -
-            (rho * kappa * (U - L)) * q.rootMultiplicity L := by ring
-      _ ≤ rho * (alpha * L + beta) -
-            (rho * kappa * (U - L)) * g.rootMultiplicity L :=
-        sub_le_sub_left hmul _
-      _ = rho * (alpha * L + beta -
-          kappa * (U - L) * g.rootMultiplicity L) := by ring
-      _ ≤ xi := hxi.1
-  have hxiU : xi ≤ rho * (alpha * U + beta +
-      kappa * (U - L) * q.rootMultiplicity U) := by
-    have hmult : (g.rootMultiplicity U : ℝ) ≤ q.rootMultiplicity U := by exact_mod_cast hq.2.2.2.2
-    have hmul := mul_le_mul_of_nonneg_left hmult hweight
-    calc
-      xi ≤ rho * (alpha * U + beta +
-          kappa * (U - L) * g.rootMultiplicity U) := hxi.2
-      _ = rho * (alpha * U + beta) +
-            (rho * kappa * (U - L)) * g.rootMultiplicity U := by ring
-      _ ≤ rho * (alpha * U + beta) +
-            (rho * kappa * (U - L)) * q.rootMultiplicity U :=
-        add_le_add le_rfl hmul
-      _ = rho * (alpha * U + beta +
-          kappa * (U - L) * q.rootMultiplicity U) := by ring
   have hpack := intervalDifferentialStep_closed (beta := beta) hrho
     hkappa hqtop hq.2.1 hq.1.2.1 (fun r hr => hq.1.2.2 r hr) (xi := xi)
-  have hstepRoots := hpack.2.2.2.2.1.mpr ⟨hxiL, hxiU⟩
+  have hmL := mul_le_mul_of_nonneg_left
+    (show (g.rootMultiplicity L : ℝ) ≤ q.rootMultiplicity L by exact_mod_cast hq.2.2.2.1) hweight
+  have hmU := mul_le_mul_of_nonneg_left
+    (show (g.rootMultiplicity U : ℝ) ≤ q.rootMultiplicity U by exact_mod_cast hq.2.2.2.2) hweight
+  have hstepRoots := hpack.2.2.2.2.1.mpr ⟨by nlinarith [hxi.1], by nlinarith [hxi.2]⟩
   exact ⟨⟨hpack.2.1.ne_zero, hpack.2.2.1, hstepRoots⟩, hpack.2.1,
     hq.2.2.1.trans (by rw [hpack.1]; exact Nat.le_add_right _ _),
     hq.2.2.2.1.trans hpack.2.2.2.2.2.1,

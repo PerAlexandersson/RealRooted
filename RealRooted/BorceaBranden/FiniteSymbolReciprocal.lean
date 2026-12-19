@@ -132,46 +132,24 @@ private theorem normalized_reciprocal_rightComplementMonomial_one
   let s : Sum tau sigma → Set ℂ :=
     Sum.elim (fun _ => Set.univ) (fun _ => {z | z ≠ 0})
   apply MvPolynomial.funext_set s
-  · intro x
-    cases x with
-    | inl j => exact Set.infinite_univ
-    | inr i =>
-        exact Set.infinite_of_injective_forall_mem
-          UpperHalfPlane.coe_injective fun z => fun hzero => by
-            have hz := z.coe_im_pos
-            rw [hzero] at hz
-            simp at hz
+  · rintro (j | i)
+    · exact Set.infinite_univ
+    · exact Set.infinite_of_injective_forall_mem UpperHalfPlane.coe_injective fun z hzero => by
+        simpa [hzero] using z.coe_im_pos
   · intro z hz
-    have hz0 : ∀ i : sigma, z (Sum.inr i) ≠ 0 := by
-      intro i
+    have hz0 : ∀ i : sigma, z (Sum.inr i) ≠ 0 := fun i => by
       simpa [s] using hz (Sum.inr i) (Set.mem_univ _)
     rw [eval_mul, eval_C,
       eval_signedMultiaffineReciprocalRight
         (degreeOf_rightComplementMonomial_one_le m) z hz0]
     unfold rightComplementMonomial
     simp only [map_prod, map_pow, map_neg, eval_X]
-    have hpoint (i : sigma) :
-        (-1 : ℂ) * z (Sum.inr i) *
-            (-(z (Sum.inr i))⁻¹) ^ (1 - m.1 i) =
-          (-z (Sum.inr i)) ^ m.1 i := by
-      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (m.2 i) with hzero | hone
-      · simp [hzero, hz0 i]
-      · simp [hone]
-    calc
-      (-1 : ℂ) ^ Fintype.card sigma *
-          ((∏ i : sigma, z (Sum.inr i)) *
-            ∏ i : sigma,
-              (-(z (Sum.inr i))⁻¹) ^ (1 - m.1 i)) =
-          ∏ i : sigma,
-            ((-1 : ℂ) * z (Sum.inr i) *
-              (-(z (Sum.inr i))⁻¹) ^ (1 - m.1 i)) := by
-        rw [show (-1 : ℂ) ^ Fintype.card sigma =
-            ∏ _i : sigma, (-1 : ℂ) by simp]
-        rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-        simp only [mul_assoc]
-      _ = ∏ i : sigma, (-z (Sum.inr i)) ^ m.1 i := by
-        apply Finset.prod_congr rfl
-        exact fun i hi => hpoint i
+    rw [show (-1 : ℂ) ^ Fintype.card sigma = ∏ _i : sigma, (-1 : ℂ) by simp,
+      ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun i _ => ?_
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (m.2 i) with hzero | hone
+    · simp [hzero, hz0 i]
+    · simp [hone]
 
 /-- The paper-normalized signed reciprocal of the finite algebraic symbol in
 the source block.  The factor `(-1) ^ card sigma` is the global sign needed to

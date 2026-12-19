@@ -210,48 +210,16 @@ theorem balancedRunPolynomial_differential_recurrence_normalized
         (C (((n - 2 * m - 1 : ℕ) : ℝ) /
             (((n - m : ℕ) : ℝ) ^ 2)) * X * (1 - X)) *
           (balancedRunPolynomial n m).derivative := by
-  have hnm_nat : 0 < n - m := by lia
-  have hnm : (0 : ℝ) < ((n - m : ℕ) : ℝ) := by exact_mod_cast hnm_nat
+  have hnm : ((n - m : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (show n - m ≠ 0 by lia)
   have hraw := balancedRunPolynomial_differential_recurrence n m hmid
-  let d : ℝ := ((n - m : ℕ) : ℝ) ^ 2
-  let b : ℝ := ((n - 2 * m - 1 : ℕ) : ℝ)
-  let c : ℝ := b / d
-  let A : ℝ[X] :=
-    (C ((m + 1 : ℝ) / ((n - m : ℕ) : ℝ)) +
-      C (((n - 2 * m - 1 : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) * X) *
-        balancedRunPolynomial n m
-  let Q : ℝ[X] := X * (1 - X) * (balancedRunPolynomial n m).derivative
-  have hd : d ≠ 0 := pow_ne_zero 2 hnm.ne'
-  have hbc : d⁻¹ * b = c := by
-    dsimp [d, b, c]
-    field_simp [hnm.ne']
-  have hsplit :
-      C d * balancedRunPolynomial n (m + 1) = C d * A + C b * Q := by
-    have hconst :
-        d * ((m + 1 : ℝ) / ((n - m : ℕ) : ℝ)) =
-          ((n - m : ℕ) : ℝ) * (m + 1 : ℝ) := by
-      dsimp [d]
-      field_simp [hnm.ne']
-    have hlinear :
-        d * (((n - 2 * m - 1 : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) =
-          ((n - m : ℕ) : ℝ) * ((n - 2 * m - 1 : ℕ) : ℝ) := by
-      dsimp [d]
-      field_simp [hnm.ne']
-    have hCconst :
-        C d * C ((m + 1 : ℝ) / ((n - m : ℕ) : ℝ)) =
-          C (((n - m : ℕ) : ℝ) * (m + 1 : ℝ)) := by
-      rw [← C_mul]
-      exact congrArg C hconst
-    have hClinear :
-        C d * C (((n - 2 * m - 1 : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) =
-          C (((n - m : ℕ) : ℝ) * ((n - 2 * m - 1 : ℕ) : ℝ)) := by
-      rw [← C_mul]
-      exact congrArg C hlinear
-    dsimp only [A, Q]
-    rw [hraw, ← hCconst, ← hClinear]
-    ring
-  simpa [d, b, c, A, Q, mul_assoc] using
-    eq_add_C_mul_of_C_mul_eq_C_mul_add_C_mul hd hbc hsplit
+  set N : ℝ := ((n - m : ℕ) : ℝ)
+  set B : ℝ := ((n - 2 * m - 1 : ℕ) : ℝ)
+  set P := balancedRunPolynomial n m
+  have hU : C N * C N⁻¹ = 1 := by rw [← C_mul, mul_inv_cancel₀ hnm, C_1]
+  simp only [div_eq_mul_inv, ← inv_pow, C_mul, C_pow] at hraw ⊢
+  linear_combination (C N⁻¹ ^ 2) * hraw +
+    (C (m + 1 : ℝ) * C N⁻¹ * P + C B * C N⁻¹ * X * P
+      - balancedRunPolynomial n (m + 1) * (1 + C N * C N⁻¹)) * hU
 
 /-- Consecutive balanced run kernels strictly interlace before the midpoint. -/
 theorem strictInterl_balancedRunPolynomial_succ

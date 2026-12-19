@@ -215,48 +215,36 @@ private theorem eventually_eq_hessenberg_minimal_ratio (Q : ℂ[X])
     (hw : Q.eval w = t₀ * w)
     (hminw : ∀ z, Q.eval z = t₀ * z → ‖w‖ ≤ ‖z‖) :
     ∀ᶠ z in 𝓝 w, z / u (Q.eval z / z) = w / u t₀ := by
-  have hwn : w ≠ 0 := by
-    intro he
-    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at hw
-    exact one_ne_zero hw
-  have hun : u t₀ ≠ 0 := by
-    intro he
-    have hr := hroot t₀ (mem_ball_self hR)
-    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at hr
-    exact one_ne_zero hr
+  have hne : ∀ {t z : ℂ}, Q.eval z = t * z → z ≠ 0 := fun {t z} h hz ↦ by
+    simp [hz, ← coeff_zero_eq_eval_zero, hQ] at h
+  have hwn := hne hw
+  have hun := hne (hroot t₀ (mem_ball_self hR))
   let b (z : ℂ) := Q.eval z / z
   have hbw : b w = t₀ := by simp only [b, hw, mul_div_cancel_right₀ _ hwn]
   have hb : AnalyticAt ℂ b w :=
     ((AnalyticOnNhd.eval_polynomial Q) w (mem_univ _)).div analyticAt_id hwn
-  have huc : AnalyticAt ℂ (fun z => u (b z)) w := by
-    apply AnalyticAt.comp ?_ hb
-    rw [hbw]
-    exact hu t₀ (mem_ball_self hR)
+  have huc : AnalyticAt ℂ (fun z => u (b z)) w :=
+    AnalyticAt.comp (by rw [hbw]; exact hu t₀ (mem_ball_self hR)) hb
   have hucn : u (b w) ≠ 0 := by rwa [hbw]
   let f (z : ℂ) := z / u (b z)
-  have hf : AnalyticAt ℂ f w := analyticAt_id.div huc hucn
-  have hf0 : f w ≠ 0 := div_ne_zero hwn hucn
   have hfsmall : ‖f w‖ ≤ 1 := by
-    rw [show f w = w / u t₀ by simp only [f, hbw], norm_div]
-    exact (div_le_one (norm_pos_iff.mpr hun)).mpr
-      (hminw (u t₀) (hroot t₀ (mem_ball_self hR)))
+    simpa [f, hbw, norm_div, div_le_one (norm_pos_iff.mpr hun)] using
+      hminw (u t₀) (hroot t₀ (mem_ball_self hR))
   have hlocal : IsLocalMin (norm ∘ f) w := by
     filter_upwards [hb.continuousAt.eventually (by rw [hbw]; exact ball_mem_nhds t₀ hR),
       huc.continuousAt.eventually_ne hucn,
-      (continuousAt_id : ContinuousAt (fun z : ℂ => z) w).eventually_ne hwn]
-      with z hz hzn hz0
-    change ‖f w‖ ≤ ‖f z‖
+      continuousAt_id.eventually_ne hwn] with z hz hzn hz0
     have heval : Q.eval z = b z * z := (div_eq_iff hz0).mp rfl
     by_cases hbt : b z = t₀
-    · have hnorm := hminw z (by simpa only [hbt] using heval)
-      simp only [f, hbt, hbw, norm_div]
-      exact (div_le_div_iff_of_pos_right (norm_pos_iff.mpr hun)).mpr hnorm
-    · apply hfsmall.trans
-      change 1 ≤ ‖z / u (b z)‖
-      rw [norm_div]
+    · simp only [Function.comp_apply, f, hbt, hbw, norm_div]
+      exact (div_le_div_iff_of_pos_right (norm_pos_iff.mpr hun)).mpr
+        (hminw z (by simpa only [hbt] using heval))
+    · refine hfsmall.trans ?_
+      rw [Function.comp_apply, show ‖f z‖ = ‖z‖ / ‖u (b z)‖ from norm_div ..]
       exact (one_le_div (norm_pos_iff.mpr hzn)).mpr (hminu (b z) ⟨hz, hbt⟩ z heval)
-  have hc := (Complex.eventually_eq_or_eq_zero_of_isLocalMin_norm
-    (hf.eventually_analyticAt.mono fun _ h => h.differentiableAt) hlocal).resolve_right hf0
+  have hc := (Complex.eventually_eq_or_eq_zero_of_isLocalMin_norm (f := f)
+    ((analyticAt_id.div huc hucn).eventually_analyticAt.mono
+      fun _ h => h.differentiableAt) hlocal).resolve_right (div_ne_zero hwn hucn)
   simpa only [f, hbw] using hc
 
 /-- A constant inverse-root ratio forces the central roots to coincide by the constant

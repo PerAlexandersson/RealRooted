@@ -129,50 +129,39 @@ lemma bernOp_roots_le (n : ℕ) (hn : 2 ≤ n) (G : ℝ[X]) (h0 : G.eval 0 = 0) 
       ∀ z ∈ s', G.eval z = 0 ∧ (1 : ℝ) / n < z ∧ z < ((n - 1 : ℕ) : ℝ) / n := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
   set p := coeffPoly n G with hp_def
-  have hp0 : p ≠ 0 := by
-    intro hp
-    apply hB
+  have hp0 : p ≠ 0 := fun hp => hB (by
     rw [bernOp_apply]
     refine Finset.sum_eq_zero fun k hk => ?_
-    rw [Finset.mem_range] at hk
     have := coeffPoly_coeff n G k
-    rw [← hp_def, hp, coeff_zero, ite_eq_left (by lia)] at this
-    rw [← this]; simp
-  set s₁ := s.image (fun y => y / (1 - y)) with hs₁
+    rw [← hp_def, hp, coeff_zero, ite_eq_left (Finset.mem_range_succ_iff.mp hk)] at this
+    simp [← this])
   have hinj : Set.InjOn (fun y : ℝ => y / (1 - y)) s := by
     intro y hy y' hy' h
-    simp only at h
     field_simp [show 1 - y ≠ 0 by linarith [(hs y hy).2.2],
       show 1 - y' ≠ 0 by linarith [(hs y' hy').2.2]] at h
     linarith
-  have hcard : s₁.card = s.card := Finset.card_image_of_injOn hinj
-  have hroots : ∀ t ∈ s₁, p.IsRoot t ∧ 0 < t := by
+  have hc1 := card_le_countP_roots p hp0 (s.image fun y => y / (1 - y)) (by
     intro t ht
     obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp ht
     obtain ⟨e1, e2, e3⟩ := hs y hy
     have a1 : 0 < 1 - y := by linarith
-    refine ⟨?_, div_pos e2 a1⟩
     rw [bernOp_eval_eq n G y (by linarith)] at e1
-    exact (mul_eq_zero.mp e1).resolve_left (pow_ne_zero _ a1.ne')
-  have hc1 := card_le_countP_roots p hp0 s₁ hroots
+    exact ⟨(mul_eq_zero.mp e1).resolve_left (pow_ne_zero _ a1.ne'), div_pos e2 a1⟩)
+  rw [Finset.card_image_of_injOn hinj] at hc1
   have hc2 := roots_countP_pos_le_signVariations p
-  have hx : StrictMono (fun k : ℕ => (k : ℝ) / n) := by
-    exact fun a b hab => div_lt_div_of_pos_right (by exact_mod_cast hab) hn0
   obtain ⟨s', hs'1, hs'2⟩ := signVariations_le_roots (fun z => G.eval z)
-    (Polynomial.continuous G) _ hx 1 p.support.card p (n - 1) rfl (by
+    (Polynomial.continuous G) (fun k : ℕ => (k : ℝ) / n)
+    (fun a b hab => div_lt_div_of_pos_right (by exact_mod_cast hab) hn0) 1 p.support.card p
+    (n - 1) rfl (by
       intro k hk
       rw [hp_def, coeffPoly_coeff] at hk ⊢
       by_cases hkn : k ≤ n
       · rw [ite_eq_left hkn] at hk ⊢
         have hk0 : k ≠ 0 := by rintro rfl; simp [h0] at hk
         have hkn' : k ≠ n := by rintro rfl; simp [div_self hn0.ne', h1] at hk
-        refine ⟨by lia, by lia, ?_⟩
-        rw [sign_mul, sign_pos (show (0 : ℝ) < n.choose k by
-          exact_mod_cast Nat.choose_pos hkn), mul_one]
-      · rw [ite_eq_right hkn] at hk; exact absurd rfl hk)
-  refine ⟨s', by lia, fun z hz => ?_⟩
-  obtain ⟨e1, e2, e3⟩ := hs'2 z hz
-  exact ⟨e1, by simpa using e2, e3⟩
+        exact ⟨by lia, by lia, by simp [sign_mul, Nat.choose_pos hkn]⟩
+      · simp [hkn] at hk)
+  exact ⟨s', by lia, fun z hz => let ⟨e1, e2, e3⟩ := hs'2 z hz; ⟨e1, by simpa using e2, e3⟩⟩
 
 lemma bernOp_pow_eval_zero (n r : ℕ) (G : ℝ[X]) :
     (((bernOp n) ^ r) G).eval 0 = G.eval 0 := by

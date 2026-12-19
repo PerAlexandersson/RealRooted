@@ -97,51 +97,21 @@ private theorem pairwise_insertAdjacentAdd_of_nonneg
       (left ++ f :: g :: right).Pairwise Interl →
       (∀ p ∈ left ++ f :: g :: right, HasNonnegCoeffs p) →
       (∀ p ∈ left ++ f :: g :: right, p ≠ 0 → p.Splits) →
-      (left ++ f :: (f + g) :: g :: right).Pairwise Interl
-  | [], hpair, hnonneg, hreal => by
-      have hfnn : HasNonnegCoeffs f := hnonneg f (by simp)
-      have hgnn : HasNonnegCoeffs g := hnonneg g (by simp)
-      have hff : Interl f f :=
-        Interl.refl fun hf => hreal f (by simp) hf
-      have hgg : Interl g g :=
-        Interl.refl fun hg => hreal g (by simp) hg
-      rw [List.nil_append, List.pairwise_cons] at hpair ⊢
-      rcases hpair with ⟨hf_tail, hg_pair⟩
-      rw [List.pairwise_cons] at hg_pair
-      rcases hg_pair with ⟨hg_right, hright⟩
-      have hfg : Interl f g := hf_tail g (by simp)
-      refine ⟨?_, ?_⟩
-      · intro p hp
-        simp only [List.mem_cons] at hp
-        rcases hp with rfl | hp
-        · exact interl_add_right_of_common_left_of_nonneg hff hfg hfnn hgnn
-        · exact hf_tail p (by simpa using hp)
-      · rw [List.pairwise_cons]
-        refine ⟨?_, List.pairwise_cons.mpr ⟨hg_right, hright⟩⟩
-        intro p hp
-        simp only [List.mem_cons] at hp
-        rcases hp with rfl | hp
-        · exact interl_add_left_of_common_right_of_nonneg hfg hgg hfnn hgnn
-        · exact interl_add_left_of_common_right_of_nonneg
-            (hf_tail p (by simp [hp])) (hg_right p hp) hfnn hgnn
-  | a :: left, hpair, hnonneg, hreal => by
-      rw [List.cons_append, List.pairwise_cons] at hpair ⊢
-      refine ⟨?_, pairwise_insertAdjacentAdd_of_nonneg left hpair.2
-        (fun p hp => hnonneg p (by simp [hp]))
-        (fun p hp => hreal p (by simp [hp]))⟩
-      intro p hp
-      simp only [List.mem_append, List.mem_cons] at hp
-      rcases hp with hp_left | hp_f | hp_sum | hp_g | hp_right
-      · exact hpair.1 p (by simp [hp_left])
-      · subst p
-        exact hpair.1 f (by simp)
-      · subst p
-        exact interl_add_right_of_common_left_of_nonneg
-          (hpair.1 f (by simp)) (hpair.1 g (by simp))
-          (hnonneg f (by simp)) (hnonneg g (by simp))
-      · subst p
-        exact hpair.1 g (by simp)
-      · exact hpair.1 p (by simp [hp_right])
+      (left ++ f :: (f + g) :: g :: right).Pairwise Interl := by
+  intro left hpair hnonneg hreal
+  have hfnn : HasNonnegCoeffs f := hnonneg f (by simp)
+  have hgnn : HasNonnegCoeffs g := hnonneg g (by simp)
+  have hff : Interl f f := Interl.refl fun hf => hreal f (by simp) hf
+  have hgg : Interl g g := Interl.refl fun hg => hreal g (by simp) hg
+  simp only [List.pairwise_append, List.pairwise_cons, List.mem_cons,
+    forall_eq_or_imp] at hpair ⊢
+  obtain ⟨hl, ⟨⟨hfg, hfr⟩, hgr, hrr⟩, hlf⟩ := hpair
+  refine ⟨hl, ⟨⟨interl_add_right_of_common_left_of_nonneg hff hfg hfnn hgnn, hfg, hfr⟩,
+    ⟨interl_add_left_of_common_right_of_nonneg hfg hgg hfnn hgnn, fun a ha =>
+      interl_add_left_of_common_right_of_nonneg (hfr a ha) (hgr a ha) hfnn hgnn⟩, hgr, hrr⟩,
+    fun a ha => ?_⟩
+  obtain ⟨h1, h2, h3⟩ := hlf a ha
+  exact ⟨h1, interl_add_right_of_common_left_of_nonneg h1 h2 hfnn hgnn, h2, h3⟩
 
 /-- Inserting the sum of two adjacent members preserves a zero-aware
 nonnegative real-rooted interlacing sequence. -/
