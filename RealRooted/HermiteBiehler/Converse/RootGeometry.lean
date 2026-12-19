@@ -90,47 +90,31 @@ lemma no_upper_root_left_of_stable_of_ne_zero {f g : ℝ[X]}
     (hf : f ≠ 0)
     {z : ℂ} (hz : 0 < z.im) (hroot : (complexify f).eval z = 0) : False := by
   set h := hermiteBiehlerPolynomial f g with hh
-  have hzim : z.im ≠ 0 := hz.ne'
-  have : (complexify g).eval z ≠ 0 := fun hg₀ ↦
-    no_common_nonreal_root_of_stable hstab hzim hroot hg₀
-  have : h.eval z = Complex.I * (complexify g).eval z := by simp [*]
-  have hhz : h.eval z ≠ 0 := by simp [*]
-  have hne : h ≠ 0 := fun h_zero ↦ hhz (by rw [h_zero, eval_zero])
-  have : h.eval ((starRingEnd ℂ) z) =
+  have hgz : (complexify g).eval z ≠ 0 := fun hg₀ ↦
+    no_common_nonreal_root_of_stable hstab hz.ne' hroot hg₀
+  have hhz : h.eval z ≠ 0 := by simp [hh, hroot, hgz]
+  have hconj : h.eval ((starRingEnd ℂ) z) =
       Complex.I * (starRingEnd ℂ) ((complexify g).eval z) := by
     rw [hh, eval_hermiteBiehlerPolynomial, eval_complexify_conj, eval_complexify_conj,
       hroot, map_zero, zero_add]
-  have heq : ‖h.eval ((starRingEnd ℂ) z)‖ = ‖h.eval z‖ := by simp_all
-  have hroots : ∀ w ∈ h.roots, w.im = 0 :=
-    roots_real_of_stable_norm_eq hne hstab hz heq
-  set P : ℂ[X] := (h.roots.map fun r ↦ X - C r).prod with hP
-  have hfac : h = C h.leadingCoeff * P := (IsAlgClosed.splits (k := ℂ) h).eq_prod_roots
-  have hevalh : h.eval z = h.leadingCoeff * P.eval z := by
-    conv_lhs => rw [hfac]
+  have hroots := roots_real_of_stable_norm_eq (fun h0 ↦ hhz (by rw [h0, eval_zero])) hstab hz
+    (by simp_all)
+  have hR : (h.map (starRingEnd ℂ)).eval z =
+      (starRingEnd ℂ) h.leadingCoeff * (h.roots.map fun a ↦ z - a).prod := by
+    rw [map_conj_of_roots_real hroots, eval_mul, eval_C, eval_multiset_prod, Multiset.map_map]
     simp
-  have hevalhc : (h.map (starRingEnd ℂ)).eval z =
-      (starRingEnd ℂ) h.leadingCoeff * P.eval z := by
-    rw [map_conj_of_roots_real hroots, eval_mul, eval_C]
   have hsum : h + h.map (starRingEnd ℂ) = 2 * complexify f := by
     rw [hh, hermiteBiehler_map_conj, hermiteBiehlerPolynomial]
     ring
-  have hzero : (h.leadingCoeff + (starRingEnd ℂ) h.leadingCoeff) * P.eval z = 0 := by
-    have hev := congrArg (fun q : ℂ[X] ↦ q.eval z) hsum
-    simp only [eval_add, eval_mul, eval_ofNat] at hev
-    rw [hroot, mul_zero, hevalh, hevalhc] at hev
-    rwa [add_mul]
-  have hPz : P.eval z ≠ 0 := by
-    intro hP₀
-    apply hhz
-    rw [hevalh, hP₀, mul_zero]
-  have hlceq : (starRingEnd ℂ) h.leadingCoeff = -h.leadingCoeff := by
-    rcases mul_eq_zero.mp hzero with hc | hc
-    · exact eq_neg_of_add_eq_zero_right hc
-    · exact absurd hc hPz
-  have hmapneg := map_conj_neg_of_roots_real hlceq hroots
-  rw [hh] at hmapneg
-  have hf₀ : f = 0 := f_eq_zero_of_hermiteBiehler_map_conj_neg hmapneg
-  simp_all
+  have hev := congrArg (eval z) hsum
+  simp only [eval_add, eval_mul, eval_ofNat, hroot, mul_zero, eval_eq_prod_roots_complex h z,
+    hR] at hev
+  have hR0 : (h.roots.map fun a ↦ z - a).prod ≠ 0 := fun h0 ↦
+    hhz (by rw [eval_eq_prod_roots_complex, h0, mul_zero])
+  have hlc : (starRingEnd ℂ) h.leadingCoeff = -h.leadingCoeff := eq_neg_of_add_eq_zero_right
+    ((mul_eq_zero.1 (show (h.leadingCoeff + (starRingEnd ℂ) h.leadingCoeff) *
+      (h.roots.map fun a ↦ z - a).prod = 0 by linear_combination hev)).resolve_right hR0)
+  exact hf (f_eq_zero_of_hermiteBiehler_map_conj_neg (map_conj_neg_of_roots_real hlc hroots))
 
 /-- Backward-compatible positive-leading form of
 `no_upper_root_left_of_stable_of_ne_zero`. -/

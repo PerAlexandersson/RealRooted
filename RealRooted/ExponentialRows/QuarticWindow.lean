@@ -44,37 +44,26 @@ private theorem quartic_add_two_step {a b c : ℝ}
       (insertionRow (markedBlockWeights (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) (n + 2))
       (insertionRow (markedBlockWeights (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4)) (n + 4)) := by
   let R := insertionRow (markedBlockWeights (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4))
-  have hnn := hasNonnegCoeffs_insertionRow_quartic ha hb hc
-  have hs := strictInterl_self_X_mul_of_nonneg hnext.1.1 hnext.1.2 (hnn (n + 2))
-  have hp := strictInterl_mul_X_of_strictInterl_of_nonneg hprev (hnn (n + 1)) (hnn (n + 2))
-  have ho := strictInterl_mul_X_of_strictInterl_of_nonneg hold (hnn n) (hnn (n + 2))
+  have hnn : ∀ k, HasNonnegCoeffs (R k) := hasNonnegCoeffs_insertionRow_quartic ha hb hc
+  have hs := (strictInterl_self_X_mul_of_nonneg hnext.1.1 hnext.1.2 (hnn (n + 2))).toInterl
+  have hp := (strictInterl_mul_X_of_strictInterl_of_nonneg hprev (hnn (n + 1))
+    (hnn (n + 2))).toInterl
+  have ho := (strictInterl_mul_X_of_strictInterl_of_nonneg hold (hnn n) (hnn (n + 2))).toInterl
   have h := Interl.sum_left_of_common_left_of_nonneg
     [R (n + 3), C (2 * a * (n + 3)) * (X * R (n + 2)),
       C (3 * b * (n + 3) * (n + 2)) * (X * R (n + 1)),
-      C (4 * c * (n + 3) * (n + 2) * (n + 1)) * (X * R n)] (R (n + 2)) (by
-      intro p hp'
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp'
-      rcases hp' with rfl | rfl | rfl | rfl
-      · exact hnext.toInterl
-      · exact hs.toInterl.C_mul_right_of_nonneg (by positivity)
-      · exact hp.toInterl.C_mul_right_of_nonneg (by positivity)
-      · exact ho.toInterl.C_mul_right_of_nonneg (by positivity)) (by
-      intro p hp'
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp'
-      rcases hp' with rfl | rfl | rfl | rfl
-      · exact hnn (n + 3)
-      · exact hasNonnegCoeffs_C_mul (by positivity) (hnn (n + 2)).X_mul
-      · exact hasNonnegCoeffs_C_mul (by positivity) (hnn (n + 1)).X_mul
-      · exact hasNonnegCoeffs_C_mul (by positivity) (hnn n).X_mul)
-  simp only [List.sum_cons, List.sum_nil, add_zero] at h
-  have hrec := insertionRow_quartic_add_four a b c n
-  change R (n + 4) = _ at hrec
-  rw [← add_assoc, ← add_assoc, ← mul_assoc, ← mul_assoc, ← mul_assoc, ← hrec] at h
-  exact h.toStrictInterl_of_ne hnext.1.1 (by
-    intro hz
-    have h0 := insertionRow_quartic_coeff_zero a b c (n + 4)
-    change (R (n + 4)).coeff 0 = 1 at h0
-    simp [hz] at h0)
+      C (4 * c * (n + 3) * (n + 2) * (n + 1)) * (X * R n)] (R (n + 2))
+    (by simp only [List.forall_mem_cons]
+        refine ⟨hnext.toInterl, ?_, ?_, ?_, by simp⟩ <;>
+          exact Interl.C_mul_right_of_nonneg (by assumption) (by positivity))
+    (by simp only [List.forall_mem_cons]
+        refine ⟨hnn _, ?_, ?_, ?_, by simp⟩ <;>
+          exact hasNonnegCoeffs_C_mul (by positivity) (hnn _).X_mul)
+  simp only [List.sum_cons, List.sum_nil, add_zero, ← add_assoc, ← mul_assoc] at h
+  rw [← insertionRow_quartic_add_four a b c n] at h
+  exact h.toStrictInterl_of_ne hnext.1.1 fun hz => by
+    simpa using (insertionRow_quartic_coeff_zero a b c (n + 4)).symm.trans
+      (congrArg (·.coeff 0) hz)
 
 /-- At a pivot root, the nonzero adjacent summand prevents cancellation. -/
 private theorem quartic_add_two_no_common_root {a b c : ℝ}

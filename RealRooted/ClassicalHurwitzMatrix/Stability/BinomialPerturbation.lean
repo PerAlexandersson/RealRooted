@@ -564,45 +564,23 @@ theorem oddEvenPolynomial_binomialPerturbationFamily_strictlyStable
       (oddBinomialSection n) (binomialPerturbationFamily n a)) := by
   intro z hroot
   have hrhp := oddEvenPolynomial_binomialPerturbationFamily_rhp ha
-  have hz_nonpos : z.re ≤ 0 := by
-    by_contra hz
-    exact hrhp z (lt_of_not_ge hz) hroot
   by_contra hz_neg
-  have hzre : z.re = 0 := le_antisymm hz_nonpos (le_of_not_gt hz_neg)
+  have hzre : z.re = 0 :=
+    le_antisymm (not_lt.1 fun hz => hrhp z hz hroot) (not_lt.1 hz_neg)
   have hz0 : z ≠ 0 := by
-    intro hz
-    subst z
+    rintro rfl
     have hcoeff : (oddEvenPolynomial
         (oddBinomialSection n) (binomialPerturbationFamily n a)).coeff 0 = 1 := by
       rw [show 0 = 2 * 0 by norm_num, coeff_oddEvenPolynomial_even,
         binomialPerturbationFamily_coeff_zero]
-    have hroot' : (complexify (oddEvenPolynomial
-        (oddBinomialSection n) (binomialPerturbationFamily n a))).coeff 0 = 0 := by
-      simpa only [coeff_zero_eq_eval_zero] using hroot
-    change (Polynomial.map Complex.ofRealHom (oddEvenPolynomial
-      (oddBinomialSection n) (binomialPerturbationFamily n a))).coeff 0 = 0 at hroot'
-    rw [coeff_map, hcoeff] at hroot'
-    norm_num at hroot'
-  let w := (z + z⁻¹) / 2
-  have hwre : w.re = 0 := by
-    dsimp only [w]
-    rw [Complex.div_re, Complex.add_re, Complex.inv_re, hzre]
-    norm_num
-  have hqzero :
-      (binomialCoefficientPerturbation n
-        (normalizedPerturbationCoefficient n a)).eval w = 0 := by
-    have hid := eval_joukowski_binomialPerturbationFamily n a hz0
-    have hmul : (2 : ℂ) ^ n * z ^ n *
-        (binomialCoefficientPerturbation n
-          (normalizedPerturbationCoefficient n a)).eval w = 0 := by
-      rwa [← hid]
-    exact (mul_eq_zero.mp hmul).resolve_left
-      (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hz0))
+    simp [← coeff_zero_eq_eval_zero, complexify, coeff_map, hcoeff] at hroot
+  have hid := eval_joukowski_binomialPerturbationFamily n a hz0
   have hboundary := binomialCoefficientPerturbation_boundary
     (n := n) (c := normalizedPerturbationCoefficient n a) hn.ne'
-    (normalizedPerturbationCoefficient_bound ha) (z := w) hwre.ge hqzero
-  exact hexception
-    (isExceptionalBinomialPerturbation_of_boundary hn a hboundary.2)
+    (normalizedPerturbationCoefficient_bound ha) (z := (z + z⁻¹) / 2)
+    (by simp [hzre]) ((mul_eq_zero.1 (hid.symm.trans hroot)).resolve_left
+      (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hz0)))
+  exact hexception (isExceptionalBinomialPerturbation_of_boundary hn a hboundary.2)
 
 /-- At the exceptional vector, the auxiliary odd/even polynomial has the
 imaginary-axis zero `I` (and hence is not strictly Hurwitz stable). -/

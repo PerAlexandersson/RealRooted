@@ -48,50 +48,32 @@ def weierstrassFactorOne (w : ℂ) : ℂ := (1 - w) * Complex.exp w
 /-- Elementary factor estimate: `‖E₁(w) - 1‖ ≤ ‖w‖²` for `‖w‖ ≤ 1`. -/
 theorem norm_weierstrassFactorOne_sub_one_le {w : ℂ} (hw : ‖w‖ ≤ 1) :
     ‖weierstrassFactorOne w - 1‖ ≤ ‖w‖ ^ 2 := by
-  have hexp : HasSum (fun n => w^n / n.factorial) (Complex.exp w) := by
-    have := NormedSpace.expSeries_div_hasSum_exp w
-    rwa [← Complex.exp_eq_exp_ℂ] at this
-  have h1 : HasSum (fun n => w^(n+1) / (n+1).factorial) (Complex.exp w - 1) := by
-    have := (hasSum_nat_add_iff' 1).mpr hexp
-    simpa using this
-  have h2 := (h1.sub (hexp.mul_left w))
-  have hE : Complex.exp w - 1 - w * Complex.exp w = weierstrassFactorOne w - 1 := by
-    unfold weierstrassFactorOne
-    ring
-  rw [hE] at h2
-  have rexp : HasSum (fun n : ℕ => (1:ℝ) / n.factorial) (Real.exp 1) := by
-    have := NormedSpace.expSeries_div_hasSum_exp (1:ℝ)
-    rw [← Real.exp_eq_exp_ℝ] at this
-    simpa using this
-  have rexp1 : HasSum (fun n : ℕ => (1:ℝ) / (n+1).factorial) (Real.exp 1 - 1) := by
-    have := (hasSum_nat_add_iff' 1).mpr rexp
-    simpa using this
-  have hc : HasSum
-      (fun n : ℕ =>
-        ‖w‖ ^ 2 * ((1 : ℝ) / n.factorial - 1 / (n + 1).factorial)) (‖w‖ ^ 2) := by
-    have := (rexp.sub rexp1).mul_left (‖w‖ ^ 2)
-    simpa using this
-  refine h2.norm_le_of_bounded hc ?_
-  intro n
-  have hfac : (n+1).factorial = (n+1) * n.factorial := Nat.factorial_succ n
-  have hnf : (0:ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
-  have eq1 : w^(n+1) / ((n+1).factorial : ℂ) - w * (w^n / n.factorial) =
-      - (w^(n+1) * (((1:ℝ) / (n.factorial) - 1 / ((n+1).factorial) : ℝ) : ℂ)) := by
-    rw [hfac]
+  have H : ∀ {𝕜 : Type} [RCLike 𝕜] (x : 𝕜),
+      HasSum (fun n : ℕ => x ^ (n + 1) / (n + 1).factorial) (NormedSpace.exp x - 1) :=
+    fun x => by simpa using (hasSum_nat_add_iff' 1).mpr (NormedSpace.expSeries_div_hasSum_exp x)
+  have hc : HasSum (fun n : ℕ => ‖w‖ ^ 2 * (1 / n.factorial - 1 / (n + 1).factorial))
+      (‖w‖ ^ 2) := by
+    simpa using ((NormedSpace.expSeries_div_hasSum_exp (1 : ℝ)).sub (H (1 : ℝ))).mul_left
+      (‖w‖ ^ 2)
+  have h2 := (H w).sub ((NormedSpace.expSeries_div_hasSum_exp w).mul_left w)
+  rw [show NormedSpace.exp w - 1 - w * NormedSpace.exp w = weierstrassFactorOne w - 1 by
+    rw [← Complex.exp_eq_exp_ℂ, weierstrassFactorOne]; ring] at h2
+  refine h2.norm_le_of_bounded hc fun n => ?_
+  have hn : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+  have hcoef : 0 ≤ (1 : ℝ) / n.factorial - 1 / (n + 1).factorial := by
+    rw [sub_nonneg]
+    exact one_div_le_one_div_of_le (Nat.cast_pos.2 n.factorial_pos)
+      (mod_cast Nat.factorial_le n.le_succ)
+  have eq1 : w ^ (n + 1) / ((n + 1).factorial : ℂ) - w * (w ^ n / n.factorial) =
+      -(w ^ (n + 1) * (((1 : ℝ) / n.factorial - 1 / (n + 1).factorial : ℝ) : ℂ)) := by
+    rw [Nat.factorial_succ]
     push_cast
-    have : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos n).ne'
     field_simp
     ring
-  rw [eq1, norm_neg, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs]
-  have hcoef : 0 ≤ (1:ℝ) / (n.factorial) - 1 / ((n+1).factorial) := by
-    rw [sub_nonneg]
-    apply one_div_le_one_div_of_le hnf
-    exact_mod_cast Nat.factorial_le (Nat.le_succ n)
-  rw [abs_of_nonneg hcoef]
-  rcases Nat.eq_zero_or_pos n with rfl | hn
+  rw [eq1, norm_neg, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hcoef]
+  rcases n.eq_zero_or_pos with rfl | hpos
   · simp
-  · apply mul_le_mul_of_nonneg_right _ hcoef
-    exact pow_le_pow_of_le_one (norm_nonneg _) hw (by lia)
+  · exact mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one (norm_nonneg _) hw (by lia)) hcoef
 
 
 private lemma hasProd_aux (f : ℕ → ℂ → ℂ) (hf : ∀ k, Differentiable ℂ (f k))

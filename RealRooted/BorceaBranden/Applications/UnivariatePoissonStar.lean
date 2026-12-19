@@ -305,47 +305,25 @@ theorem poissonSignedSymbol_stable {c : ℝ} {f : ℝ[X]} (hf : f ≠ 0)
     MvUpperHalfPlaneStable (poissonSignedSymbol c f) := by
   intro z hz
   rw [eval_poissonSignedSymbol, eval_complexify_eq_prod hfs]
-  apply mul_ne_zero
-  · simp [hf]
-  · apply Multiset.prod_ne_zero
-    simp only [Multiset.mem_map, not_exists, not_and]
-    intro r hr
-    have hden : 1 - (c : ℂ) * z 1 ≠ 0 := by
-      intro hden_zero
-      by_cases hc : c = 0
-      · simp [hc] at hden_zero
-      · have him := congrArg Complex.im hden_zero
-        simp only [Complex.sub_im, Complex.one_im, Complex.mul_im,
-          Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
-          zero_sub, Complex.zero_im] at him
-        exact hc ((mul_eq_zero.mp (neg_eq_zero.mp him)).resolve_right (ne_of_gt (hz 1)))
-    intro hzero
-    have hmul : z 0 * (1 - (c : ℂ) * z 1) = (r : ℂ) :=
-      sub_eq_zero.mp hzero
-    have hzdiv : z 0 = (r : ℂ) / (1 - (c : ℂ) * z 1) :=
-      (eq_div_iff hden).2 hmul
-    have himag :
-        ((r : ℂ) / (1 - (c : ℂ) * z 1)).im =
-          r * c * (z 1).im /
-            Complex.normSq (1 - (c : ℂ) * z 1) := by
-      rw [Complex.div_im]
-      simp only [Complex.ofReal_im, zero_mul, Complex.ofReal_re,
-        Complex.sub_im, Complex.one_im, Complex.mul_im,
-        Complex.sub_re, Complex.one_re, Complex.mul_re]
-      ring
-    have hnorm : 0 < Complex.normSq (1 - (c : ℂ) * z 1) :=
-      Complex.normSq_pos.mpr hden
-    have hnum : r * c * (z 1).im ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg (by simpa [mul_comm] using hroot r hr) (hz 1).le
-    have hnonpos :
-        ((r : ℂ) / (1 - (c : ℂ) * z 1)).im ≤ 0 := by
-      rw [himag]
-      exact div_nonpos_of_nonpos_of_nonneg hnum hnorm.le
-    have hzpos :
-        0 < ((r : ℂ) / (1 - (c : ℂ) * z 1)).im := by
-      rw [← hzdiv]
-      exact hz 0
-    exact (not_lt_of_ge hnonpos) hzpos
+  refine mul_ne_zero (by simp [hf]) (Multiset.prod_ne_zero ?_)
+  simp only [Multiset.mem_map, not_exists, not_and]
+  intro r hr hzero
+  have hden : 1 - (c : ℂ) * z 1 ≠ 0 := fun h => by
+    simp only [Complex.ext_iff, Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im, Complex.zero_re,
+      Complex.zero_im, zero_mul, sub_zero, add_zero, zero_sub, neg_eq_zero] at h
+    rcases mul_eq_zero.1 h.2 with rfl | h3
+    · simp at h
+    · exact (hz 1).ne' h3
+  have h0 : 0 < (z 0).im := hz 0
+  rw [(eq_div_iff hden).2 (sub_eq_zero.mp hzero), Complex.div_im] at h0
+  simp only [Complex.ofReal_im, Complex.ofReal_re, zero_mul, zero_div, zero_sub, Complex.sub_im,
+    Complex.mul_im, Complex.one_im, add_zero] at h0
+  have := hroot r hr
+  have : 0 < (z 1).im := hz 1
+  have hn := Complex.normSq_pos.mpr hden
+  rw [← neg_div, div_pos_iff_of_pos_right hn] at h0
+  nlinarith
 
 /-- Admissibility packages exactly the hypotheses needed for signed-symbol
 stability. -/
