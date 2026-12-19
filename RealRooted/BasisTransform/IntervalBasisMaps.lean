@@ -381,56 +381,42 @@ theorem normalizedAffineEndpointSequence_parameter_trichotomy
   have hthreshold :=
     (normalizedAffineEndpointSequence_roots_mem_Icc_iff ha hrec hzero).mp hall
   have hba := hthreshold 0
-  have hmone (e : ℝ) : (1 : ℝ[X]).rootMultiplicity e = 0 := by
-    rw [show (1 : ℝ[X]) = C 1 by simp, rootMultiplicity_C]
-  rw [hzero, hmone, hmone] at hba
-  norm_num at hba
+  have hmone (e : ℝ) : (1 : ℝ[X]).rootMultiplicity e = 0 := by simp
+  norm_num [hzero, hmone] at hba
   refine ⟨hba.1, by linarith [hba.2], ?_⟩
+  have hcert := normalizedAffineEndpointSequence_certificates ha hrec hzero hall
+  have hpack (n : ℕ) := affineEndpointStep_closed (c := b - d * n) ha
+    (hcert n).1 (hcert n).2 (fun z hz => hall n z hz)
+  have hc (n : ℕ) : ((n : ℝ) + 1)⁻¹ ≠ 0 := by positivity
   rcases lt_trichotomy d 0 with hd | hd | hd
-  · right
-    right
+  · refine Or.inr (Or.inr ?_)
     let m : ℕ → ℕ := fun n => (P n).rootMultiplicity (-1)
     have hmzero : m 0 = 0 := by simp [m, hzero]
-    have hcert := normalizedAffineEndpointSequence_certificates ha hrec hzero hall
-    have hbound : ∀ n : ℕ, (-d) * (n : ℝ) - (a - b) ≤ m n := by
-      intro n
+    have hbound : ∀ n : ℕ, (-d) * (n : ℝ) - (a - b) ≤ m n := fun n => by
       dsimp [m]
       nlinarith [(hthreshold n).2]
     have hstep : ∀ n, m (n + 1) =
-        if (-d) * (n : ℝ) - (a - b) = m n then m n + 1 else m n := by
-      intro n
-      have hpack := affineEndpointStep_closed (c := b - d * n) ha
-        (hcert n).1 (hcert n).2 (fun z hz => hall n z hz)
-      have hc : ((n : ℝ) + 1)⁻¹ ≠ 0 := by positivity
+        if (-d) * (n : ℝ) - (a - b) = m n then m n + 1 else m n := fun n => by
       dsimp [m]
-      rw [hrec n, rootMultiplicity_C_mul hc, hpack.2.2.2.2.2.2]
+      rw [hrec n, rootMultiplicity_C_mul (hc n), (hpack n).2.2.2.2.2.2]
       congr 1
-      apply propext
-      constructor <;> intro h <;> nlinarith
+      exact propext ⟨fun h => by nlinarith, fun h => by nlinarith⟩
     obtain ⟨r, s, hr, hslope, hintercept⟩ :=
       affine_threshold_parameters (neg_pos.mpr hd) hmzero hstep hbound
     exact ⟨r, s, hr, by linarith, hintercept⟩
   · exact Or.inl hd
-  · right
-    left
+  · refine Or.inr (Or.inl ?_)
     let m : ℕ → ℕ := fun n => (P n).rootMultiplicity 0
     have hmzero : m 0 = 0 := by simp [m, hzero]
-    have hcert := normalizedAffineEndpointSequence_certificates ha hrec hzero hall
-    have hbound : ∀ n : ℕ, d * (n : ℝ) - b ≤ m n := by
-      intro n
+    have hbound : ∀ n : ℕ, d * (n : ℝ) - b ≤ m n := fun n => by
       dsimp [m]
       nlinarith [(hthreshold n).1]
     have hstep : ∀ n, m (n + 1) =
-        if d * (n : ℝ) - b = m n then m n + 1 else m n := by
-      intro n
-      have hpack := affineEndpointStep_closed (c := b - d * n) ha
-        (hcert n).1 (hcert n).2 (fun z hz => hall n z hz)
-      have hc : ((n : ℝ) + 1)⁻¹ ≠ 0 := by positivity
+        if d * (n : ℝ) - b = m n then m n + 1 else m n := fun n => by
       dsimp [m]
-      rw [hrec n, rootMultiplicity_C_mul hc, hpack.2.2.2.2.2.1]
+      rw [hrec n, rootMultiplicity_C_mul (hc n), (hpack n).2.2.2.2.2.1]
       congr 1
-      apply propext
-      constructor <;> intro h <;> nlinarith
+      exact propext ⟨fun h => by nlinarith, fun h => by nlinarith⟩
     exact affine_threshold_parameters hd hmzero hstep hbound
 
 /-- A reduced rational generating function whose numerator reaches the full

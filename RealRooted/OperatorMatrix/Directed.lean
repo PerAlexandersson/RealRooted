@@ -102,54 +102,34 @@ private theorem eval_sub_X_mul_derivative_eq_residue_sum
         ∑ s ∈ f.roots.toFinset,
           (g.eval s / f.derivative.eval s) * r ^ 2 /
             (s * (r - s) ^ 2)) := by
-  have ha_zero :
-      a = g.eval 0 / f.eval 0 +
-        ∑ s ∈ f.roots.toFinset, (g.eval s / f.derivative.eval s) / s := by
-    have hform : g.eval 0 = a * f.eval 0 + u.eval 0 := by simp [hu]
-    calc
-      a = (a * f.eval 0) / f.eval 0 := by
-        rw [mul_div_cancel_right₀ a hf_zero.ne']
-      _ = (g.eval 0 - u.eval 0) / f.eval 0 := by rw [hform]; ring
-      _ = g.eval 0 / f.eval 0 - u.eval 0 / f.eval 0 := by rw [sub_div]
-      _ = g.eval 0 / f.eval 0 +
-          ∑ s ∈ f.roots.toFinset,
-            (g.eval s / f.derivative.eval s) / s := by
-        rw [hu_zero, Finset.sum_div, sub_eq_add_neg, ← Finset.sum_neg_distrib]
-        congr 1
-        apply Finset.sum_congr rfl; intro s hs
-        have hs_ne : s ≠ 0 := by linarith [(hroot_data s hs).1]
-        field_simp
-        ring
-  have hform_eval : g.eval r = a * f.eval r + u.eval r := by simp [hu]
-  have hform_der_eval : g.derivative.eval r =
-      a * f.derivative.eval r + u.derivative.eval r := by simp [hu]
-  rw [hform_eval, hform_der_eval, hfr_der, mul_zero, zero_add,
-    hu_eval, hu_derivative_eval, ha_zero]
-  have hsum :
-      (∑ s ∈ f.roots.toFinset,
-          (g.eval s / f.derivative.eval s) / s * f.eval r) +
-        (∑ s ∈ f.roots.toFinset,
-          (g.eval s / f.derivative.eval s) * (f.eval r / (r - s))) -
-        (∑ s ∈ f.roots.toFinset,
-          r * ((g.eval s / f.derivative.eval s) * (-f.eval r / (r - s) ^ 2))) =
-        ∑ s ∈ f.roots.toFinset,
-          f.eval r * ((g.eval s / f.derivative.eval s) * r ^ 2 /
-            (s * (r - s) ^ 2)) := by
-    calc
-      _ = ∑ s ∈ f.roots.toFinset,
-          ((g.eval s / f.derivative.eval s) / s * f.eval r +
-            (g.eval s / f.derivative.eval s) * (f.eval r / (r - s)) -
-            r * ((g.eval s / f.derivative.eval s) *
-              (-f.eval r / (r - s) ^ 2))) := by
-        rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro s hs
-        have hs_ne : s ≠ 0 := by linarith [(hroot_data s hs).1]
-        have hrs := (hroot_data s hs).2
-        field_simp
-        ring
-  rw [add_mul, Finset.sum_mul, Finset.mul_sum, mul_add, Finset.mul_sum]
+  have hs0 (s : ℝ) (hs : s ∈ f.roots.toFinset) : s ≠ 0 := (hroot_data s hs).1.ne
+  have hform (x : ℝ) : g.eval x = a * f.eval x + u.eval x := by simp [hu]
+  have hform' : g.derivative.eval r = a * f.derivative.eval r + u.derivative.eval r := by
+    simp [hu]
+  have ha : a = g.eval 0 / f.eval 0 +
+      ∑ s ∈ f.roots.toFinset, (g.eval s / f.derivative.eval s) / s := by
+    have hu0 : u.eval 0 = -∑ s ∈ f.roots.toFinset,
+        (g.eval s / f.derivative.eval s) / s * f.eval 0 := by
+      rw [hu_zero, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun s hs => ?_
+      have := hs0 s hs
+      field_simp
+      ring
+    refine mul_right_cancel₀ hf_zero.ne' ?_
+    rw [add_mul, div_mul_cancel₀ _ hf_zero.ne', Finset.sum_mul]
+    linarith [hform 0]
+  have hsum := Finset.sum_congr (s₁ := f.roots.toFinset) rfl (g := fun s =>
+      f.eval r * ((g.eval s / f.derivative.eval s) * r ^ 2 / (s * (r - s) ^ 2)))
+    (f := fun s => (g.eval s / f.derivative.eval s) / s * f.eval r +
+      (g.eval s / f.derivative.eval s) * (f.eval r / (r - s)) -
+      r * ((g.eval s / f.derivative.eval s) * (-f.eval r / (r - s) ^ 2))) fun s hs => by
+    have := hs0 s hs
+    have := (hroot_data s hs).2
+    field_simp
+    ring
+  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib] at hsum
+  rw [hform r, hform', hfr_der, mul_zero, zero_add, hu_eval, hu_derivative_eval, ha,
+    add_mul, Finset.sum_mul, Finset.mul_sum _ _ r, mul_add, Finset.mul_sum _ _ (f.eval r)]
   linear_combination hsum
 
 private theorem eval_sub_X_mul_derivative_mul_eval_pos

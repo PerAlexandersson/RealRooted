@@ -41,9 +41,8 @@ theorem eventually_forall_ne_zero_of_unique_dominant {κ : Type*}
     ∃ r > 0, ∀ᶠ n in atTop, ∀ z ∈ ball z₀ r,
       (∑ k ∈ s, α k z * β k z ^ n) ≠ 0 := by
   classical
-  let t := s.erase i
   obtain ⟨r₁, hr₁, htail⟩ :=
-    exists_ball_tendstoUniformlyOn_sum_mul_pow_zero t α
+    exists_ball_tendstoUniformlyOn_sum_mul_pow_zero (s.erase i) α
       (fun k z => β k z / β i z)
       (fun k hk => hα k (Finset.mem_of_mem_erase hk))
       (fun k hk => (hβ k (Finset.mem_of_mem_erase hk)).div (hβ i hi) hβi0)
@@ -60,42 +59,25 @@ theorem eventually_forall_ne_zero_of_unique_dominant {κ : Type*}
     simpa using (((hα i hi).sub continuousAt_const).norm.eventually
       (eventually_lt_nhds hzero))
   obtain ⟨r₂, hr₂, hball⟩ := Metric.mem_nhds_iff.mp hnear
-  let r := min r₁ r₂
-  have hr : 0 < r := lt_min hr₁ hr₂
-  have htail' := Metric.tendstoUniformlyOn_iff.mp
-    (htail.mono (ball_subset_ball (min_le_left r₁ r₂)))
-      (‖α i z₀‖ / 4) hquarter
-  refine ⟨r, hr, ?_⟩
-  filter_upwards [htail'] with n hn z hz
-  have hz₂ : z ∈ ball z₀ r₂ := ball_subset_ball (min_le_right r₁ r₂) hz
-  have hβiz : β i z ≠ 0 := (hball hz₂).1
-  have hclose : ‖α i z - α i z₀‖ < ‖α i z₀‖ / 4 := (hball hz₂).2
-  have htailsmall : ‖∑ k ∈ t, α k z * (β k z / β i z) ^ n‖ <
-      ‖α i z₀‖ / 4 := by
-    simpa [dist_zero_right] using hn z hz
+  refine ⟨min r₁ r₂, lt_min hr₁ hr₂, ?_⟩
+  filter_upwards [Metric.tendstoUniformlyOn_iff.mp
+    (htail.mono (ball_subset_ball (min_le_left r₁ r₂))) (‖α i z₀‖ / 4) hquarter]
+    with n hn z hz
+  obtain ⟨hβiz, hclose⟩ := hball (ball_subset_ball (min_le_right r₁ r₂) hz)
+  have htailsmall := hn z hz
+  rw [dist_zero_left] at htailsmall
   have hfac : ∑ k ∈ s, α k z * β k z ^ n = β i z ^ n *
-      (α i z + ∑ k ∈ t, α k z * (β k z / β i z) ^ n) := by
-    have h0 := Finset.sum_erase_add s (fun k => α k z * β k z ^ n) hi
-    have h1 : β i z ^ n * ∑ k ∈ t, α k z * (β k z / β i z) ^ n =
-        ∑ k ∈ t, α k z * β k z ^ n := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      rw [div_pow]
-      field_simp
-    dsimp [t] at h1 ⊢
-    rw [mul_add, h1]
-    linear_combination (-1 : ℂ) * h0
+      (α i z + ∑ k ∈ s.erase i, α k z * (β k z / β i z) ^ n) := by
+    rw [← Finset.add_sum_erase s _ hi, mul_add, Finset.mul_sum]
+    congr 1
+    · ring
+    · exact Finset.sum_congr rfl fun k _ => by rw [div_pow]; field_simp
   rw [hfac]
-  refine mul_ne_zero (pow_ne_zero n hβiz) ?_
-  intro hzero
-  have hαeq : α i z = -(∑ k ∈ t, α k z * (β k z / β i z) ^ n) := by linear_combination hzero
-  have hle : ‖α i z₀‖ ≤ ‖α i z₀ - α i z‖ + ‖α i z‖ := by
-    calc
-      ‖α i z₀‖ = ‖(α i z₀ - α i z) + α i z‖ := by ring_nf
-      _ ≤ ‖α i z₀ - α i z‖ + ‖α i z‖ := norm_add_le _ _
-  have hclose' : ‖α i z₀ - α i z‖ < ‖α i z₀‖ / 4 := by rwa [norm_sub_rev]
-  have hαnormz : ‖α i z‖ = ‖∑ k ∈ t, α k z * (β k z / β i z) ^ n‖ := by rw [hαeq, norm_neg]
-  rw [hαnormz] at hle
+  refine mul_ne_zero (pow_ne_zero n hβiz) fun hzero => ?_
+  have h1 := norm_sub_norm_le (α i z₀) (α i z)
+  have h2 : ‖α i z‖ = ‖∑ k ∈ s.erase i, α k z * (β k z / β i z) ^ n‖ := by
+    rw [eq_neg_of_add_eq_zero_left hzero, norm_neg]
+  rw [norm_sub_rev] at h1
   linarith
 
 /-- Under unique dominance and nonvanishing of the dominant base and coefficient, the center is

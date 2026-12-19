@@ -79,28 +79,16 @@ theorem largestRoot_convolution_pinching_difference_lt
   let q := (X - C μ) ^ 2 * h
   let k := (X - C μ) * h
   let d := p - q
-  have hkpos : HasPosLeadingCoeff k := by
-    simpa only [k, HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul] using hh
-  have hqpos : HasPosLeadingCoeff q := by
-    simpa only [q, HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_pow,
-      leadingCoeff_X_sub_C, one_pow, one_mul] using hh
-  have hppos : HasPosLeadingCoeff p := by
-    simpa only [p, HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul] using hh
-  have hpdeg : p.natDegree ≤ n := by
-    dsimp [p]
-    rw [natDegree_mul (mul_ne_zero (X_sub_C_ne_zero a) (X_sub_C_ne_zero b)) hh.ne_zero,
-      natDegree_mul (X_sub_C_ne_zero a) (X_sub_C_ne_zero b), natDegree_X_sub_C,
-      natDegree_X_sub_C]
-    lia
+  have hkpos : HasPosLeadingCoeff k := by simpa [k, HasPosLeadingCoeff] using hh
+  have hqpos : HasPosLeadingCoeff q := by simpa [q, HasPosLeadingCoeff] using hh
+  have hppos : HasPosLeadingCoeff p := by simpa [p, HasPosLeadingCoeff] using hh
+  have hpdeg : p.natDegree ≤ n :=
+    (natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_X_sub_C_le a)
+      (natDegree_X_sub_C_le b)) le_rfl).trans (by lia)
   have hqdeg : q.natDegree = h.natDegree + 2 := by
-    dsimp [q]
-    rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero _)) hh.ne_zero,
-      natDegree_pow, natDegree_X_sub_C]
-    lia
-  have hkdeg : k.natDegree ≤ n := by
-    dsimp [k]
-    rw [natDegree_mul (X_sub_C_ne_zero _) hh.ne_zero, natDegree_X_sub_C]
-    lia
+    simp [q, natDegree_mul, hh.ne_zero, X_sub_C_ne_zero, add_comm]
+  have hkdeg : k.natDegree ≤ n :=
+    (natDegree_mul_le_of_le (natDegree_X_sub_C_le μ) le_rfl).trans (by lia)
   have hdprops := pinching_difference_ne_zero_splits_natDegree hh.ne_zero hhs hμ
   have hdpos : HasPosLeadingCoeff d := hasPosLeadingCoeff_pinching_difference hh hμ
   have hddeg : d.natDegree ≤ n := by rw [hdprops.2.2]; lia
@@ -115,16 +103,14 @@ theorem largestRoot_convolution_pinching_difference_lt
     lia
   have hQroot := (isRoot_of_mem_roots (largestRoot_mem_roots hKQ.2.1.2 hQposdeg)).eq_zero
   have hPeval : 0 < (finiteFreeAdditiveConvolution n p r).eval
-      (largestRoot (finiteFreeAdditiveConvolution n q r)) := by
-    apply eval_pos_of_largestRoot_lt _ _ hlt
-    · exact splits_finiteFreeAdditiveConvolution n
-        (((Splits.X_sub_C a).mul (Splits.X_sub_C b)).mul hhs) hrs hpdeg hrn.le
-    · change 0 < _
-      rwa [leadingCoeff_finiteFreeAdditiveConvolution_right hpdeg hppos.ne_zero hr hrn]
+      (largestRoot (finiteFreeAdditiveConvolution n q r)) :=
+    eval_pos_of_largestRoot_lt (splits_finiteFreeAdditiveConvolution n
+      (((Splits.X_sub_C a).mul (Splits.X_sub_C b)).mul hhs) hrs hpdeg hrn.le)
+      (by rw [HasPosLeadingCoeff, leadingCoeff_finiteFreeAdditiveConvolution_right hpdeg
+        hppos.ne_zero hr hrn]; exact hppos) hlt
   have hDprops := convolution_pinching_difference_properties hh hhs hr hrs hrn hhn hμ
   have hDsign : 0 < (finiteFreeAdditiveConvolution n d r).eval
       (largestRoot (finiteFreeAdditiveConvolution n q r)) := by
-    dsimp only [d]
     rwa [finiteFreeAdditiveConvolution_sub_left, eval_sub, hQroot, sub_zero]
   have hDroots := hKD.roots_lt_of_eval_pos hDprops.1
     (hKQ.roots_le_of_right fun _ ht => le_largestRoot ht) hDsign

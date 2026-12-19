@@ -350,61 +350,40 @@ theorem courantFischer_of_eigenbasis {N : ℕ}
     (∀ W : Submodule 𝕜 (EuclideanSpace 𝕜 (Fin N)),
         Module.finrank 𝕜 W = (k : ℕ) + 1 →
         ∃ x ∈ W, x ≠ 0 ∧ rayleigh A (WithLp.ofLp x) ≤ μ k) := by
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, fun W hW => ?_⟩
   · have hk : (k : ℕ) + 1 ≤ N := k.isLt
     refine ⟨Submodule.span 𝕜 (Set.range fun j : Fin ((k : ℕ) + 1) =>
-        (b (Fin.castLE hk j) : EuclideanSpace 𝕜 (Fin N))), ?_, ?_⟩
-    · exact finrank_span_range_eigen b (Fin.castLE hk) (Fin.castLE_injective hk)
-    · intro x hx hx0
-      refine rayleigh_ge_of_support A b μ hb x hx0 (μ k) fun i hi => ?_
-      have hmem : i ∈ Set.range (Fin.castLE hk) := by
-        by_contra hcon
-        exact hi (inner_eq_zero_of_mem_span_range b (Fin.castLE hk) x hx i hcon)
-      obtain ⟨j, rfl⟩ := hmem
-      refine hμ ?_
-      grind
-  · intro W hW
-    have hkN : (k : ℕ) < N := k.isLt
-    set g : Fin (N - (k : ℕ)) → Fin N :=
-      fun j ↦ ⟨(k : ℕ) + (j : ℕ), by grind⟩ with hg
-    have hgval : ∀ j, ((g j : Fin N) : ℕ) = (k : ℕ) + (j : ℕ) := fun _ ↦ rfl
-    have hg_inj : Function.Injective g :=
-      fun _ _ hac ↦ Fin.ext <| by
-        simpa [hgval, Nat.add_left_cancel_iff] using congrArg Fin.val hac
+        (b (Fin.castLE hk j) : EuclideanSpace 𝕜 (Fin N))),
+      finrank_span_range_eigen b (Fin.castLE hk) (Fin.castLE_injective hk), ?_⟩
+    intro x hx hx0
+    refine rayleigh_ge_of_support A b μ hb x hx0 (μ k) fun i hi => ?_
+    obtain ⟨j, rfl⟩ : i ∈ Set.range (Fin.castLE hk) := by
+      by_contra hcon
+      exact hi (inner_eq_zero_of_mem_span_range b (Fin.castLE hk) x hx i hcon)
+    exact hμ (by grind)
+  · obtain ⟨g, hg⟩ :
+        ∃ g : Fin (N - (k : ℕ)) → Fin N, ∀ j, (g j : ℕ) = (k : ℕ) + (j : ℕ) :=
+      ⟨fun j ↦ ⟨(k : ℕ) + (j : ℕ), by grind⟩, fun _ ↦ rfl⟩
+    have hU_dim := finrank_span_range_eigen b g fun _ _ h ↦ Fin.ext (by
+      have := congrArg Fin.val h
+      rw [hg, hg] at this
+      lia)
     set U : Submodule 𝕜 (EuclideanSpace 𝕜 (Fin N)) :=
       Submodule.span 𝕜 (Set.range fun j => (b (g j) : EuclideanSpace 𝕜 (Fin N)))
-      with hU
-    have hU_dim : Module.finrank 𝕜 U = N - (k : ℕ) :=
-      finrank_span_range_eigen b g hg_inj
-    have hU_zero : ∀ x ∈ U, ∀ i : Fin N, (i : ℕ) < (k : ℕ) →
-        (inner 𝕜 (b i) x : 𝕜) = 0 := by
-      intro x hx i hi
-      refine inner_eq_zero_of_mem_span_range b g x hx i ?_
-      rintro ⟨j, rfl⟩
-      rw [hgval] at hi
+    have hadd := Submodule.finrank_sup_add_finrank_inf_eq W U
+    have hsum : Module.finrank 𝕜 (W ⊔ U : Submodule 𝕜 _) ≤ N :=
+      (Submodule.finrank_le _).trans_eq finrank_euclideanSpace_fin
+    obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := W ⊓ U) fun h => by
+      rw [h, hW, hU_dim, finrank_bot] at hadd
       lia
-    obtain ⟨x, hxW, hxU, hx0⟩ : ∃ x ∈ W, x ∈ U ∧ x ≠ 0 := by
-      have hpos : 0 < Module.finrank 𝕜 (W ⊓ U : Submodule 𝕜 _) := by
-        have hadd := Submodule.finrank_sup_add_finrank_inf_eq W U
-        have hsum : Module.finrank 𝕜 (W ⊔ U : Submodule 𝕜 _) ≤ N :=
-          le_trans (Submodule.finrank_le _) (le_of_eq finrank_euclideanSpace_fin)
-        rw [hW, hU_dim] at hadd
-        have hk_le : (k : ℕ) ≤ N := Nat.le_of_lt k.isLt
-        have hk_sum : (k : ℕ) + 1 + (N - (k : ℕ)) = N + 1 := by
-          rw [Nat.add_comm (k : ℕ) 1, Nat.add_assoc, Nat.add_sub_of_le hk_le,
-            Nat.add_comm 1 N]
-        rw [hk_sum] at hadd
-        lia
-      have hne : (W ⊓ U : Submodule 𝕜 _) ≠ ⊥ := fun h => by
-        rw [h] at hpos; simp at hpos
-      obtain ⟨x, hxmem, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-      exact ⟨x, (Submodule.mem_inf.mp hxmem).1, (Submodule.mem_inf.mp hxmem).2, hx0⟩
-    refine ⟨x, hxW, hx0,
-      rayleigh_le_of_support A b μ hb x hx0 (μ k) fun i hi => ?_⟩
-    refine hμ ?_
+    obtain ⟨hxW, hxU⟩ := Submodule.mem_inf.mp hx
+    refine ⟨x, hxW, hx0, rayleigh_le_of_support A b μ hb x hx0 (μ k) fun i hi => hμ ?_⟩
     by_contra hcon
-    rw [not_le, Fin.lt_def] at hcon
-    exact hi (hU_zero x hxU i hcon)
+    refine hi (inner_eq_zero_of_mem_span_range b g x hxU i ?_)
+    rintro ⟨j, rfl⟩
+    have := hg j
+    rw [Fin.not_le, Fin.lt_def] at hcon
+    lia
 
 /--
 The Courant-Fischer min-max characterization of the sorted eigenvalues of a

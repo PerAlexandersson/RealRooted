@@ -336,63 +336,42 @@ private theorem sub_C_mul_derivative_of_pos (p : ℝ[X]) (hp : p.Splits)
       (p - C c * derivative p).roots.Nodup ∧
         ∀ r ∈ (p - C c * derivative p).roots,
           ∀ s ∈ (p - C c * derivative p).roots, r ≠ s → δ ≤ |r - s| := by
-  by_cases hp0 : p = 0
-  · subst hp0
-    simp
-  by_cases hc : c = 0
-  · subst hc
-    simp only [map_zero, zero_mul, sub_zero]
-    exact ⟨hp, hnd, hgap⟩
+  rcases eq_or_ne p 0 with rfl | hp0
+  · simp
+  rcases eq_or_ne c 0 with rfl | hc
+  · simpa only [map_zero, zero_mul, sub_zero] using ⟨hp, hnd, hgap⟩
   set q := p - C c * derivative p with hq
   set S := p.roots.toFinset with hSdef
-  have hmemS : ∀ u, u ∈ S ↔ p.IsRoot u := by
-    intro u
-    simp [S, mem_roots hp0]
-  have hsimple : ∀ s, p.IsRoot s → eval s (derivative p) ≠ 0 := by
-    intro s hs
+  have hmemS : ∀ u, u ∈ S ↔ p.IsRoot u := fun u => by simp [S, mem_roots hp0]
+  have hsimple : ∀ s, p.IsRoot s → eval s (derivative p) ≠ 0 := fun s hs => by
     have hsep := (nodup_roots_iff_of_splits hp0 hp).mp hnd
     simpa using hsep.aeval_derivative_ne_zero (x := s) (by simpa using hs)
   have hF : ∀ t, ¬p.IsRoot t →
-      eval t (derivative p) = eval t p * ∑ s ∈ S, 1 / (t - s) := by
-    intro t ht
+      eval t (derivative p) = eval t p * ∑ s ∈ S, 1 / (t - s) := fun t ht => by
     rw [hp.eval_derivative_eq_eval_mul_sum ht]
     congr 1
     rw [Finset.sum_eq_multiset_sum, hSdef, Multiset.toFinset_val,
       Multiset.dedup_eq_self.mpr hnd]
-  have hqeval : ∀ u, eval u q = eval u p - c * eval u (derivative p) := by
-    intro u
-    simp [q]
-  have hq0 : ∀ y, q.IsRoot y → ¬p.IsRoot y := by
-    intro y hy hpy
-    apply hsimple y hpy
+  have hqeval : ∀ u, eval u q = eval u p - c * eval u (derivative p) := fun u => by simp [q]
+  have hq0 : ∀ y, q.IsRoot y → ¬p.IsRoot y := fun y hy hpy => hsimple y hpy <| by
     have h1 := hy.eq_zero
     rw [hqeval, hpy.eq_zero] at h1
-    have h3 : c * eval y (derivative p) = 0 := by linarith
-    exact (mul_eq_zero.mp h3).resolve_left hc
-  have hqF : ∀ y, q.IsRoot y → c * ∑ s ∈ S, 1 / (y - s) = 1 := by
-    intro y hy
-    have hpy := hq0 y hy
+    exact (mul_eq_zero.mp (by linarith : c * eval y (derivative p) = 0)).resolve_left hc
+  have hqF : ∀ y, q.IsRoot y → c * ∑ s ∈ S, 1 / (y - s) = 1 := fun y hy => by
     have h1 : eval y q = 0 := hy
-    rw [hqeval, hF y hpy] at h1
-    have h2 : eval y p * (1 - c * ∑ s ∈ S, 1 / (y - s)) = 0 := by linarith
-    have := (mul_eq_zero.mp h2).resolve_left hpy
-    linarith
+    rw [hqeval, hF y (hq0 y hy)] at h1
+    exact mul_left_cancel₀ (hq0 y hy) (by linarith)
   have hdeg : q.natDegree ≤ S.card := by
     rw [hSdef, Multiset.toFinset_card_of_nodup hnd, splits_iff_card_roots.mp hp]
     refine (natDegree_sub_le _ _).trans (max_le le_rfl ?_)
-    exact ((natDegree_C_mul_le _ _).trans (natDegree_derivative_le p)).trans
-      (Nat.sub_le _ _)
-  have hcount : S.card ≤ q.roots.toFinset.card := by
-    exact card_roots_toFinset_sub_C_mul_derivative_ge
-      p q S hmemS hsimple hF c hq hqeval hc
+    exact ((natDegree_C_mul_le _ _).trans (natDegree_derivative_le p)).trans (Nat.sub_le _ _)
+  have hcount := card_roots_toFinset_sub_C_mul_derivative_ge
+    p q S hmemS hsimple hF c hq hqeval hc
   have h1 := Multiset.toFinset_card_le q.roots
   have h2 := card_roots' q
-  have hsplit : q.Splits := splits_iff_card_roots.mpr (by lia)
-  have hnodup : q.roots.Nodup :=
-    Multiset.toFinset_card_eq_card_iff_nodup.mp (by lia)
-  exact ⟨hsplit, hnodup,
-    roots_pairwise_gap_of_reciprocal_sum
-      p q hp0 S hmemS δ hgap c hc hqF hq0⟩
+  exact ⟨splits_iff_card_roots.mpr (by lia),
+    Multiset.toFinset_card_eq_card_iff_nodup.mp (by lia),
+    roots_pairwise_gap_of_reciprocal_sum p q hp0 S hmemS δ hgap c hc hqF hq0⟩
 
 namespace MeshGE
 

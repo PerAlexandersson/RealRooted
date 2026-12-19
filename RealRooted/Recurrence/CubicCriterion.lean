@@ -88,57 +88,43 @@ theorem roots_add_of_bounded (P : ℕ → ℝ[X]) (hzero : P 0 = 1)
     (P n + H).Splits ∧ (P n + H).roots.Nodup ∧
       ∀ z ∈ (P n + H).roots, z < 0 := by
   have hnpos : 0 < n := by lia
-  have hnreal : (0 : ℝ) < n := by positivity
   let θ : Fin n → ℝ := fun i => (i : ℝ) * π / n
   let x : Fin n → ℝ := fun i => coordinate (parameter (θ i))
   have hθ (i : Fin n) (hi : 0 < (i : ℕ)) : θ i ∈ Ioo (0 : ℝ) π := by
     have hi' : (0 : ℝ) < i := by exact_mod_cast hi
     have hin : (i : ℝ) < n := by exact_mod_cast i.isLt
-    dsimp [θ]
-    constructor
-    · positivity
-    · exact (div_lt_iff₀ hnreal).mpr (by nlinarith [pi_pos])
-  have hxzero : x ⟨0, hnpos⟩ = 0 := by simp [x, θ, parameter, radius_zero, coordinate]
+    exact ⟨by positivity, (div_lt_iff₀ (by positivity)).mpr (by nlinarith [pi_pos])⟩
+  have hx0 (i : Fin n) (hi : (i : ℕ) = 0) : x i = 0 := by
+    simp [x, θ, hi, parameter, radius_zero, coordinate]
   have hxneg (i : Fin n) : x i ≤ 0 := by
     by_cases hi : (i : ℕ) = 0
-    · have heq : i = ⟨0, hnpos⟩ := Fin.ext hi
-      rw [heq, hxzero]
+    · exact (hx0 i hi).le
     · exact (coordinate_mem (parameter_mem (hθ i (Nat.pos_of_ne_zero hi)))).2.le
   have hx : StrictAnti x := by
     intro i j hij
-    have hθj := hθ j (by have := i.isLt; change i.val < j.val at hij; lia)
-    have hθij : θ i < θ j := by
-      dsimp [θ]
-      apply div_lt_div_of_pos_right _ hnreal
-      apply mul_lt_mul_of_pos_right _ pi_pos
-      exact_mod_cast hij
+    have hθj := hθ j (Nat.zero_lt_of_lt hij)
+    have hθij : θ i < θ j := by dsimp [θ]; gcongr; exact_mod_cast hij
     by_cases hi : (i : ℕ) = 0
-    · have heq : i = ⟨0, hnpos⟩ := Fin.ext hi
-      rw [heq, hxzero]
-      exact (coordinate_mem (parameter_mem hθj)).2
+    · rw [hx0 i hi]; exact (coordinate_mem (parameter_mem hθj)).2
     · have hθi := hθ i (Nat.pos_of_ne_zero hi)
       apply coordinate_strictAntiOn (parameter_mem hθi).1 (parameter_mem hθj).1
-      dsimp [parameter]
-      have hr := radius_strictMonoOn ⟨hθi.1.le, hθi.2.le⟩ ⟨hθj.1.le, hθj.2.le⟩ hθij
-      nlinarith [(radius_mem hθi).1]
+      exact pow_lt_pow_left₀
+        (radius_strictMonoOn ⟨hθi.1.le, hθi.2.le⟩ ⟨hθj.1.le, hθj.2.le⟩ hθij)
+        (zero_le_one.trans (radius_mem hθi).1.le) two_ne_zero
   apply roots_of_phase_signs hnpos hdegree hlc x hx hxneg
   intro i
   by_cases hi : (i : ℕ) = 0
-  · have heq : i = ⟨0, hnpos⟩ := Fin.ext hi
-    simpa only [heq, hxzero, Fin.val_mk, pow_zero, one_mul] using hpos
+  · simpa only [hx0 i hi, hi, pow_zero, one_mul] using hpos
   · have hit := hθ i (Nat.pos_of_ne_zero hi)
-    have hs : (n : ℝ) * θ i = (i : ℝ) * π := by
-      dsimp [θ]
-      field_simp
-    have hp := signed_eval_gt P hzero hrec hA hn (Nat.pos_of_ne_zero hi) hit hs
-    have ht := coordinate_mem (parameter_mem hit)
-    have hpert := abs_le.mp (hH (x i) ⟨ht.1.le, ht.2.le⟩)
+    have hp := signed_eval_gt P hzero hrec hA hn (Nat.pos_of_ne_zero hi) hit
+      (by dsimp [θ]; field_simp)
+    have hpert := abs_le.mp
+      (hH (x i) (Ioo_subset_Icc_self (coordinate_mem (parameter_mem hit))))
     have hsH : -c ≤ (-1 : ℝ) ^ (i : ℕ) * H.eval (x i) := by
       by_cases h : 0 ≤ (-1 : ℝ) ^ (i : ℕ) * H.eval (x i)
       · exact (neg_nonpos.mpr hc).trans h
       · rcases neg_one_pow_eq_or ℝ (i : ℕ) with h | h <;> rw [h] <;> nlinarith
     simp only [eval_add, mul_add]
-    exact lt_of_lt_of_le (by linarith [hp] : 0 <
-      (-1 : ℝ) ^ (i : ℕ) * (P n).eval (x i) - c) (by linarith [hsH])
+    linarith [hp, hsH]
 
 end RealRooted.CubicRecurrence

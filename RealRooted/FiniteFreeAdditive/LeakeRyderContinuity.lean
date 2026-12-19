@@ -95,47 +95,34 @@ theorem continuousAt_largestRoot_of_roots_le {B : Type*} [TopologicalSpace B]
     (hU : ∀ᶠ x in 𝓝 x₀, ∀ t ∈ (F x).roots, t ≤ U)
     (hd : 0 < (F x₀).natDegree) :
     ContinuousAt (fun x => largestRoot (F x)) x₀ := by
-  have hp : F x₀ ≠ 0 := by
-    intro h
-    simp only [h, natDegree_zero, lt_self_iff_false] at hd
-  have hroot := largestRoot_mem_roots hs.self_of_nhds hd
+  have hp : F x₀ ≠ 0 := ne_zero_of_natDegree_gt hd
   have hG : ∀ i ≤ N,
-      ContinuousAt (fun x => ((F x).map Complex.ofRealHom).coeff i) x₀ := by
-    intro i hi
+      ContinuousAt (fun x => ((F x).map Complex.ofRealHom).coeff i) x₀ := fun i hi => by
     simp only [coeff_map]
-    change ContinuousAt (fun x => ((F x).coeff i : ℂ)) x₀
     exact Complex.continuous_ofReal.continuousAt.comp (hF i hi)
   have hGdeg : ∀ᶠ x in 𝓝 x₀, ((F x).map Complex.ofRealHom).natDegree ≤ N :=
     hdeg.mono fun x hx => by rwa [natDegree_map]
-  have hGzero : (F x₀).map Complex.ofRealHom ≠ 0 :=
-    (Polynomial.map_ne_zero_iff Complex.ofRealHom.injective).mpr hp
-  have hGroot : ((F x₀).map Complex.ofRealHom).IsRoot (largestRoot (F x₀) : ℂ) := by
-    apply isRoot_of_mem_roots
-    rw [hs.self_of_nhds.roots_map Complex.ofRealHom]
-    exact Multiset.mem_map.mpr ⟨largestRoot (F x₀), hroot, rfl⟩
+  have hGzero := (Polynomial.map_ne_zero_iff Complex.ofRealHom.injective).mpr hp
+  have hGroot : ((F x₀).map Complex.ofRealHom).IsRoot (largestRoot (F x₀) : ℂ) :=
+    isRoot_of_mem_roots (by
+      rw [hs.self_of_nhds.roots_map Complex.ofRealHom]
+      exact Multiset.mem_map_of_mem _ (largestRoot_mem_roots hs.self_of_nhds hd))
   have hn : ∀ᶠ x in 𝓝 x₀, F x ≠ 0 := by
-    have hlc : (F x₀).coeff (F x₀).natDegree ≠ 0 := leadingCoeff_ne_zero.mpr hp
-    filter_upwards [(hF _ hdeg.self_of_nhds).eventually_ne hlc] with x hx hzero
-    exact hx (by simp only [hzero, coeff_zero])
+    filter_upwards [(hF _ hdeg.self_of_nhds).eventually_ne (leadingCoeff_ne_zero.mpr hp)]
+      with x hx hzero
+    exact hx (by simp [hzero])
   refine Metric.continuousAt_iff'.mpr fun ε hε => ?_
   have hfinite := TauCeti.eventually_exists_isRoot_norm_sub_lt hG hGdeg hGzero hGroot hε
   have hupper : ∀ᶠ x in 𝓝 x₀,
       ∀ y ∈ Set.Icc (largestRoot (F x₀) + ε) U, (F x).eval y ≠ 0 := by
-    apply isCompact_Icc.eventually_forall_of_forall_eventually
-    intro y hy
-    have hyne : (F x₀).eval y ≠ 0 := by
-      intro hyzero
-      have hyroot : y ∈ (F x₀).roots := (mem_roots hp).mpr hyzero
-      have := le_largestRoot hyroot
+    refine isCompact_Icc.eventually_forall_of_forall_eventually fun y hy => ?_
+    have hyne : (F x₀).eval y ≠ 0 := fun hyzero => by
+      have := le_largestRoot ((mem_roots hp).mpr hyzero)
       linarith [hy.1]
-    have heval : ContinuousAt (fun z : B × ℝ => (F z.1).eval z.2) (x₀, y) :=
-      Polynomial.continuousAt_eval (f := fun z : B × ℝ => F z.1)
-        (r := fun z => z.2) (x₀ := (x₀, y)) (d := N)
-        (fun i hi => (hF i hi).comp'
-          (continuous_fst.continuousAt : ContinuousAt (fun z : B × ℝ => z.1) (x₀, y)))
-        ((continuous_fst.continuousAt : ContinuousAt (fun z : B × ℝ => z.1)
-          (x₀, y)).tendsto.eventually hdeg) continuousAt_snd
-    exact heval.eventually_ne hyne
+    have hfst : ContinuousAt (fun z : B × ℝ => z.1) (x₀, y) := continuous_fst.continuousAt
+    exact (Polynomial.continuousAt_eval (f := fun z : B × ℝ => F z.1)
+      (r := fun z => z.2) (x₀ := (x₀, y)) (d := N) (fun i hi => (hF i hi).comp' hfst)
+      (hfst.tendsto.eventually hdeg) continuousAt_snd).eventually_ne hyne
   filter_upwards [hfinite, hupper, hs, hU, hn] with x hx hupperx hsx hUx hnx
   obtain ⟨w, hw, hwdist⟩ := hx
   have hwmem : w ∈ ((F x).map Complex.ofRealHom).roots :=
@@ -146,10 +133,9 @@ theorem continuousAt_largestRoot_of_roots_le {B : Type*} [TopologicalSpace B]
     change ‖(largestRoot (F x₀) : ℂ) - (v : ℂ)‖ < ε at hwdist
     simpa only [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs] using hwdist
   have hmem : largestRoot (F x) ∈ (F x).roots :=
-    (isGreatest_largestRoot (by intro h; simp only [h, Multiset.notMem_zero] at hv)).1
-  have hlt : largestRoot (F x) < largestRoot (F x₀) + ε := by
-    by_contra h
-    exact hupperx _ ⟨le_of_not_gt h, hUx _ hmem⟩ (isRoot_of_mem_roots hmem).eq_zero
+    (isGreatest_largestRoot fun h => by simp [h] at hv).1
+  have hlt : largestRoot (F x) < largestRoot (F x₀) + ε :=
+    lt_of_not_ge fun h => hupperx _ ⟨h, hUx _ hmem⟩ (isRoot_of_mem_roots hmem).eq_zero
   have hvle := le_largestRoot hv
   rw [Real.dist_eq]
   exact abs_lt.mpr ⟨by linarith [(abs_lt.mp hvdist).2], by linarith⟩

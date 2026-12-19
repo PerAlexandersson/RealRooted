@@ -39,11 +39,6 @@ private lemma transform_add (p q : ℝ[X]) :
     transform (p + q) = transform p + transform q := by
   simp only [transform, add_comp, reverseHermiteTransform_add]
 
-private lemma transform_C_mul (a : ℝ) (p : ℝ[X]) :
-    transform (C a * p) = C a * transform p := by
-  unfold transform
-  rw [mul_comp, C_comp, reverseHermiteTransform_C_mul, mul_comp, C_comp]
-
 private lemma transform_X_mul (p : ℝ[X]) :
     transform (X * p) = 2 * X * transform p + X * transform p.derivative := by
   unfold transform
@@ -142,8 +137,7 @@ theorem polynomial_step (n : ℕ) :
       derivative_ofNat]
     rw [transform_derivative, transform_derivative, transform_derivative]
     norm_num [map_ofNat]
-    apply Polynomial.funext
-    intro x
+    refine Polynomial.funext fun x => ?_
     simp only [eval_add, eval_mul, eval_C, eval_X, eval_ofNat, eval_one]
     ring
   have hpder : (polynomial n).derivative =
@@ -160,32 +154,16 @@ theorem polynomial_step (n : ℕ) :
       zero_mul, zero_add]
     rw [transform_derivative, transform_derivative]
     norm_num [map_ofNat]
-    apply Polynomial.funext
-    intro x
+    refine Polynomial.funext fun x => ?_
     simp only [eval_add, eval_mul, eval_C, eval_ofNat]
     ring
-  have htwo : polynomial (n + 2) =
-      2 * X * polynomial (n + 1) +
-        3 * X * (transform p + transform p.derivative +
-          2 * X * transform p.derivative +
-          3 * X * transform p.derivative.derivative +
-          X * transform p.derivative.derivative.derivative) +
-        X * (2 * transform p.derivative +
-          2 * transform p.derivative.derivative +
-          2 * X * transform p.derivative.derivative +
-          3 * X * transform p.derivative.derivative.derivative +
-          X * transform p.derivative.derivative.derivative.derivative) := by
-    rw [show n + 2 = (n + 1) + 1 by lia, polynomial_succ]
-    rw [show touchard (n + 1) = X * p + X * p.derivative by
-      simpa [p] using touchard_succ n]
-    rw [transform_touchard_step, transform_touchard_step_derivative,
-      transform_touchard_step_secondDerivative]
-    simp_all
   unfold nextRow
-  rw [htwo, hnext_der, hpder2, hpder, hnext]
+  rw [show n + 2 = (n + 1) + 1 by lia, polynomial_succ (n + 1),
+    show touchard (n + 1) = X * p + X * p.derivative by simpa [p] using touchard_succ n,
+    transform_touchard_step, transform_touchard_step_derivative,
+    transform_touchard_step_secondDerivative, hnext_der, hpder2, hpder, hnext]
   change _ = _ + (-12 * X ^ 2 - 3 * X) * transform p
-  apply Polynomial.funext
-  intro x
+  refine Polynomial.funext fun x => ?_
   simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow,
     eval_ofNat, eval_neg, eval_one]
   ring

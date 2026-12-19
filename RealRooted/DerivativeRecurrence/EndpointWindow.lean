@@ -107,50 +107,30 @@ theorem roots_gt_iff_neg_one_pow_mul_eval_pos_of_interlaces (hinter : Interlaces
       simpa [qf, qF, sub_eq_add_neg] using interlaces_comp_neg_X_sub_C hinter (-L)
     have hqFpos : 0 < (C ((-1 : ℝ) ^ F.natDegree) * qF).leadingCoeff := by
       have hlin : (-X + C L : ℝ[X]).leadingCoeff = -1 := by
-        rw [show -X + C L = -(X + C (-L)) by
-          simp only [map_neg]
-          ring]
-        simp only [leadingCoeff_neg, leadingCoeff_X_add_C]
-      rw [leadingCoeff_mul, leadingCoeff_C, leadingCoeff_comp (by simp), hlin]
-      have hpow : (-1 : ℝ) ^ F.natDegree * (-1) ^ F.natDegree = 1 := by
-        rw [← mul_pow]
-        norm_num
-      have hcalc : (-1 : ℝ) ^ F.natDegree *
-          (F.leadingCoeff * (-1 : ℝ) ^ F.natDegree) = F.leadingCoeff := by
-        calc
-          _ = F.leadingCoeff * ((-1 : ℝ) ^ F.natDegree * (-1 : ℝ) ^ F.natDegree) := by ring
-          _ = F.leadingCoeff := by rw [hpow, mul_one]
-      rwa [hcalc]
+        rw [show -X + C L = -(X - C L) by ring, leadingCoeff_neg, leadingCoeff_X_sub_C]
+      rw [leadingCoeff_mul, leadingCoeff_C, leadingCoeff_comp (by simp), hlin,
+        mul_left_comm, ← mul_pow]
+      simpa using hFpos
+    have h1 (n : ℕ) : ((-1 : ℝ) ^ n) ≠ 0 := by simp
     have hscaled : Interlaces (C ((-1 : ℝ) ^ f.natDegree) * qf)
-        (C ((-1 : ℝ) ^ F.natDegree) * qF) := by
-      exact (hinter'.toStrictInterl.C_mul_left
-        (pow_ne_zero f.natDegree (by norm_num : (-1 : ℝ) ≠ 0))).C_mul_right
-        (pow_ne_zero F.natDegree (by norm_num : (-1 : ℝ) ≠ 0)) |>.toInterlaces
+        (C ((-1 : ℝ) ^ F.natDegree) * qF) :=
+      ((hinter'.toStrictInterl.C_mul_left (h1 _)).C_mul_right (h1 _)).toInterlaces
         (by
-          rw [natDegree_mul (C_ne_zero.mpr (pow_ne_zero f.natDegree (by norm_num)))
-            hinter'.2.1.1,
-            natDegree_mul (C_ne_zero.mpr (pow_ne_zero F.natDegree (by norm_num)))
-              hinter'.1.1]
+          rw [natDegree_C_mul (h1 _), natDegree_C_mul (h1 _)]
           simpa [qf, qF, natDegree_comp] using hinter.2.2.1)
     have hqFzero : 0 < (C ((-1 : ℝ) ^ F.natDegree) * qF).eval 0 := by
-      simpa [qF, Polynomial.eval_comp, eval_mul, eval_C, mul_assoc] using hFL
+      simpa [qF, eval_comp, mul_assoc] using hFL
     have hqfneg : ∀ r, (C ((-1 : ℝ) ^ f.natDegree) * qf).IsRoot r → r < 0 := by
       intro r hr
-      have hr' : f.IsRoot (L - r) := by
-        simpa [qf, Polynomial.IsRoot.def, Polynomial.eval_comp, eval_mul, eval_C,
-          sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using hr
-      have hrmem : L - r ∈ f.roots := (mem_roots hinter.2.1.1).mpr hr'
-      have := hfL (L - r) hrmem
+      have := hfL (L - r) ((mem_roots hinter.2.1.1).mpr (by
+        simpa [qf, Polynomial.IsRoot.def, eval_comp, eval_mul, eval_C,
+          sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using hr))
       linarith
     have hqFneg := roots_neg_of_interlaces_of_eval_zero_pos hscaled hqFpos hqFzero hqfneg
     intro t ht
-    have htF : F.IsRoot t := (mem_roots hinter.1.1).mp ht
-    have ht' : qF.IsRoot (L - t) := by
-      simpa [qF, Polynomial.IsRoot.def, Polynomial.eval_comp, sub_eq_add_neg,
-        add_comm, add_left_comm, add_assoc] using htF
-    have := hqFneg (L - t) ((by
-      simpa [qF, Polynomial.IsRoot.def, eval_mul, eval_C] using ht') :
-        (C ((-1 : ℝ) ^ F.natDegree) * qF).IsRoot (L - t))
+    have := hqFneg (L - t) (by
+      simpa [qF, Polynomial.IsRoot.def, eval_comp, eval_mul, eval_C, sub_eq_add_neg,
+        add_comm, add_left_comm, add_assoc] using (mem_roots hinter.1.1).mp ht)
     linarith
 
 /-- For an interlacing successor, the lower endpoint sign is equivalent to a weak

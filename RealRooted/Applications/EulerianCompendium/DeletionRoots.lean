@@ -216,54 +216,24 @@ private theorem deletionFirst_succ_compatible_first_zeroStep (a j : ℕ)
       (eulerInsertionStep_degree_pos (c := (0 : ℝ))
         (d := a + j + 2) (p := deletionFirst a j)
         (by rw [hPinfo.1]; lia) hPinfo.2).2
-    have hj : 1 ≤ j := by lia
-    have hMtwo : a + j + 3 - 2 = a + j + 1 := by lia
-    have hMone : a + j + 3 - 1 = a + j + 2 := by lia
     have hcompletion := deletionFirst_completion a j
     rcases neg_one_pow_eq_or ℝ (j + 1) with hsign | hsign
     · have hQeq : deletionPolynomial a (j + 1) = deletionFirst a j + 1 := by
-        rw [hsign] at hcompletion
-        simp only [map_one] at hcompletion
-        rw [hcompletion]
-        ring
-      obtain ⟨w, hw⟩ :=
-        crossedEulerCompletion_commonLeftInterleaver
-          (D := j + 1) (M := a + j + 3) (by lia) (by lia) hPpf
-          (by simpa [← hQeq] using hQpf) hPinfo.1
-      apply Compatible.of_commonLeftInterleaver
-        (h := w) (hf_pos := hXpos) (hg_pos := hYpos)
-      · apply hw Xp
-        simp only [List.mem_cons, List.mem_nil_iff, or_false]
-        right; left
-        change eulerInsertionStep 1 (a + (j + 1))
-          (deletionPolynomial a (j + 1)) =
-          eulerInsertionStep 1 (a + j + 3 - 2) (deletionFirst a j + 1)
-        rw [hMtwo, hQeq]
-        congr 1
-      · apply hw Yp
-        simp only [List.mem_cons, List.mem_nil_iff, or_false]
-        right; right; left
-        simp [Yp, hMone]
+        rw [hsign, map_one] at hcompletion
+        linear_combination -hcompletion
+      obtain ⟨w, hw⟩ := crossedEulerCompletion_commonLeftInterleaver
+        (D := j + 1) (M := a + j + 3) (by lia) (by lia) hPpf
+        (by simpa [← hQeq] using hQpf) hPinfo.1
+      exact Compatible.of_commonLeftInterleaver (h := w) (hf_pos := hXpos) (hg_pos := hYpos)
+        (hw Xp (by simp [Xp, deletionFirst, hQeq, ← add_assoc])) (hw Yp (by simp [Yp]))
     · have hPeq : deletionFirst a j = deletionPolynomial a (j + 1) + 1 := by
-        rw [hsign] at hcompletion
-        simpa using hcompletion
-      obtain ⟨w, hw⟩ :=
-        crossedEulerCompletion_commonLeftInterleaver
-          (D := j + 1) (M := a + j + 3) (by lia) (by lia) hQpf
-          (by simpa [← hPeq] using hPpf) hQinfo.1
-      apply Compatible.of_commonLeftInterleaver
-        (h := w) (hf_pos := hXpos) (hg_pos := hYpos)
-      · apply hw Xp
-        simp only [List.mem_cons, List.mem_nil_iff, or_false]
-        left
-        dsimp only [Xp, deletionFirst]
-        congr 1
-      · apply hw Yp
-        simp only [List.mem_cons, List.mem_nil_iff, or_false]
-        right; right; right
-        rw [← hPeq]
-        dsimp only [Yp]
-        congr 1
+        rw [hsign, map_neg, map_one] at hcompletion
+        linear_combination hcompletion
+      obtain ⟨w, hw⟩ := crossedEulerCompletion_commonLeftInterleaver
+        (D := j + 1) (M := a + j + 3) (by lia) (by lia) hQpf
+        (by simpa [← hPeq] using hPpf) hQinfo.1
+      exact Compatible.of_commonLeftInterleaver (h := w) (hf_pos := hXpos) (hg_pos := hYpos)
+        (hw Xp (by simp [Xp, deletionFirst, ← add_assoc])) (hw Yp (by simp [Yp, ← hPeq]))
 
 /-- One pairwise-compatibility step for the two-part deletion recurrence. -/
 private theorem deletionComponents_next (a j : ℕ)
