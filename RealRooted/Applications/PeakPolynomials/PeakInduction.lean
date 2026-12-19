@@ -595,55 +595,42 @@ theorem interl_next_U_U_of_le (hC : F.Conditions) (hι : Monotone ι) (j l : Fin
     F.hasNonnegCoeffs_W
 
 /-- The next `A` at a lower cut interlaces the next `W` at a higher cut. -/
-private lemma interl_next_A_W_of_le (hC : F.Conditions) (j l : Fin m')
+private theorem interl_next_A_W_of_le (hC : F.Conditions) (j l : Fin m')
     (hjl : ι j ≤ ι l) :
     Interl ((F.next m' ι).A j) ((F.next m' ι).W l) := by
   let band := Finset.univ.filter (fun i : Fin m => ι j ≤ i ∧ i < ι l)
   let bandXD : ℝ[X] := band.sum (fun i => X * F.D i)
   let H : ℝ[X] := F.S (ι j) + band.sum F.U
-  let K : ℝ[X] := bandXD + F.T (ι l)
+  have hb : ∀ {i}, i ∈ band → ι j ≤ i ∧ i < ι l := fun hi => (Finset.mem_filter.mp hi).2
+  have hD : ∀ i, HasNonnegCoeffs (X * F.D i) := fun i => (F.hasNonnegCoeffs_D i).X_mul
   have hT_eq : F.T (ι j) = band.sum F.W + F.T (ι l) := by
     simpa [T, band] using sum_filter_tail_eq_add (f := F.W) hjl
-  have hbandW : band.sum F.W = bandXD + band.sum F.U :=
-    F.sum_W_eq_sum_X_mul_D_add_sum_U band
-  have hA_eq : (F.next m' ι).A j = H + K := by
-    simp [next_A, H, K, hT_eq, hbandW]
+  have hA_eq : (F.next m' ι).A j = H + (bandXD + F.T (ι l)) := by
+    simp [next_A, H, hT_eq, F.sum_W_eq_sum_X_mul_D_add_sum_U band]
     ring
-  have hWA : (F.next m' ι).W j - (F.next m' ι).A j =
-      (X - C 1) * F.S (ι j) := by
-    simpa [next_D] using (F.next m' ι).W_sub_A j
   have hdiff : (F.next m' ι).W l - (F.next m' ι).A j = (X - C 1) * H := by
-    have hWW := F.next_W_sub_next_W (ι := ι) j l hjl
-    linear_combination hWW + hWA
-  have hbandXD_nn : HasNonnegCoeffs bandXD :=
-    hasNonnegCoeffs_finsetSum _ _ (fun i _ => (F.hasNonnegCoeffs_D i).X_mul)
-  have hbandU_nn : HasNonnegCoeffs (band.sum F.U) :=
-    hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i)
-  have hH_nn : HasNonnegCoeffs H := (F.hasNonnegCoeffs_S (ι j)).add hbandU_nn
-  have hK_nn : HasNonnegCoeffs K := hbandXD_nn.add (F.hasNonnegCoeffs_T (ι l))
-  have hS_bandXD : Interl (F.S (ι j)) bandXD :=
-    Interl.finsetSum_pairwise_of_nonneg _ band F.A (fun r => X * F.D r)
-      (fun i hi r hr => hC.interl_A_X_mul_D_of_lt
-        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2.1))
-      (fun i _ => F.hasNonnegCoeffs_A i) (fun r _ => (F.hasNonnegCoeffs_D r).X_mul)
-  have hbandU_bandXD : Interl (band.sum F.U) bandXD :=
-    Interl.finsetSum_pairwise_of_nonneg band band F.U (fun r => X * F.D r)
-      (fun i _ r _ => hC.interl_U_X_mul_D i r)
-      (fun i _ => F.hasNonnegCoeffs_U i) (fun r _ => (F.hasNonnegCoeffs_D r).X_mul)
-  have hbandU_Tl : Interl (band.sum F.U) (F.T (ι l)) :=
-    Interl.finsetSum_pairwise_of_nonneg band _ F.U F.W
-      (fun i hi r hr => hC.interl_U_W_of_lt
-        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2.2 (Finset.mem_filter.mp hr).2))
-      (fun i _ => F.hasNonnegCoeffs_U i) (fun r _ => F.hasNonnegCoeffs_W r)
-  have hHK : Interl H K :=
-    interl_add_right
-      (interl_add_left hS_bandXD (hC.interl_next_D_U j l) hbandXD_nn
-        (F.hasNonnegCoeffs_T (ι l)))
-      (interl_add_left hbandU_bandXD hbandU_Tl hbandXD_nn
-        (F.hasNonnegCoeffs_T (ι l)))
-      (F.hasNonnegCoeffs_S (ι j)) hbandU_nn
-  exact interl_of_shift_difference hdiff
-    (interl_left_of_eq_add hA_eq hHK hH_nn hK_nn (hC.splits_next_A j))
+    have hWA := (F.next m' ι).W_sub_A j
+    simp only [next_D] at hWA
+    linear_combination F.next_W_sub_next_W (ι := ι) j l hjl + hWA
+  have hbandXD_nn : HasNonnegCoeffs bandXD := hasNonnegCoeffs_finsetSum _ _ fun i _ => hD i
+  have hH_nn : HasNonnegCoeffs H :=
+    (F.hasNonnegCoeffs_S (ι j)).add (hasNonnegCoeffs_finsetSum _ _ fun _ _ => F.hasNonnegCoeffs_U _)
+  exact interl_of_shift_difference hdiff (interl_left_of_eq_add hA_eq (interl_add_right
+      (interl_add_left (Interl.finsetSum_pairwise_of_nonneg _ band F.A (fun r => X * F.D r)
+          (fun i hi r hr => hC.interl_A_X_mul_D_of_lt
+            ((Finset.mem_filter.mp hi).2.trans_le (hb hr).1))
+          (fun i _ => F.hasNonnegCoeffs_A i) (fun r _ => hD r))
+        (hC.interl_next_D_U j l) hbandXD_nn (F.hasNonnegCoeffs_T (ι l)))
+      (interl_add_left (Interl.finsetSum_pairwise_of_nonneg band band F.U (fun r => X * F.D r)
+          (fun i _ r _ => hC.interl_U_X_mul_D i r)
+          (fun i _ => F.hasNonnegCoeffs_U i) (fun r _ => hD r))
+        (Interl.finsetSum_pairwise_of_nonneg band _ F.U F.W
+          (fun i hi r hr => hC.interl_U_W_of_lt ((hb hi).2.trans_le (Finset.mem_filter.mp hr).2))
+          (fun i _ => F.hasNonnegCoeffs_U i) (fun r _ => F.hasNonnegCoeffs_W r))
+        hbandXD_nn (F.hasNonnegCoeffs_T (ι l)))
+      (F.hasNonnegCoeffs_S (ι j))
+      (hasNonnegCoeffs_finsetSum _ _ fun _ _ => F.hasNonnegCoeffs_U _))
+      hH_nn (hbandXD_nn.add (F.hasNonnegCoeffs_T (ι l))) (hC.splits_next_A j))
     ((F.next m' ι).hasNonnegCoeffs_A j) hH_nn (hC.splits_next_A j)
     ((F.next m' ι).hasNonnegCoeffs_W l)
 

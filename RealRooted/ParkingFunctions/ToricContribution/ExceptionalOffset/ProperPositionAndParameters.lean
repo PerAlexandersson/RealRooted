@@ -189,50 +189,24 @@ theorem exceptionalEulerInverse_strictInterl
     (hγ : γ₁ < γ₂) :
     StrictInterl (exceptionalEulerInverse m ε γ₂)
       (exceptionalEulerInverse m ε γ₁) := by
-  let R₁ := exceptionalEulerInverse m ε γ₁
-  let R₂ := exceptionalEulerInverse m ε γ₂
-  have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hε : 0 ≤ (ε : ℝ) := by positivity
-  have hγ₁pos : 0 < γ₁ := by linarith
-  have hγ₂pos : 0 < γ₂ := by linarith
-  have hdeg₁ : R₁.natDegree = m := by
-    simpa only [R₁] using natDegree_exceptionalEulerInverse m ε hγ₁pos
-  have hdeg₂ : R₂.natDegree = m := by
-    simpa only [R₂] using natDegree_exceptionalEulerInverse m ε hγ₂pos
-  have hR₁ : R₁ ≠ 0 :=
-    Polynomial.ne_zero_of_natDegree_gt (by rw [hdeg₁]; exact hm)
-  have hR₂ : R₂ ≠ 0 :=
-    Polynomial.ne_zero_of_natDegree_gt (by rw [hdeg₂]; exact hm)
-  have hall : AllComboRealRooted R₁ R₂ := by
-    simpa only [R₁, R₂] using
-      exceptionalEulerInverse_allComboRealRooted
-        m ε hm hγ₁ hγ₂ hγ
-  have hsplit₁ : R₁.Splits := hall.left_splits
-  have hsplit₂ : R₂.Splits := hall.right_splits
-  have horient : StrictInterl R₁ R₂ ∨ StrictInterl R₂ R₁ :=
-    strictInterl_of_allComboRealRooted hR₁ hsplit₁ hR₂ hsplit₂ hall
-      (Or.inr (hdeg₁.trans hdeg₂.symm))
-  rcases horient with hforward | hreverse
-  · have hzero₁ : R₁.coeff 0 = 1 := by
-      simpa only [coeff_zero_eq_eval_zero, R₁] using
-        exceptionalEulerInverse_eval_zero m ε hγ₁pos.ne'
-    have hzero₂ : R₂.coeff 0 = 1 := by
-      simpa only [coeff_zero_eq_eval_zero, R₂] using
-        exceptionalEulerInverse_eval_zero m ε hγ₂pos.ne'
-    have hrecipLe :=
-      neg_coeff_one_le_of_strictInterl_sameDegree_of_roots_pos
-        hforward (hdeg₁.trans hdeg₂.symm) hzero₁ hzero₂
-          (by rw [hdeg₁]; exact hm)
-          (by
-            intro r hr
-            exact exceptionalEulerInverse_roots_pos
-              m ε hm hγ₁ r (by simpa only [R₁] using hr))
-    have hrecipLt :=
-      neg_coeff_one_exceptionalEulerInverse_strictMono
-        m ε hm hγ₁pos hγ
-    dsimp only [R₁, R₂] at hrecipLe
-    linarith
-  · exact hreverse
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hε : (0 : ℝ) ≤ ε := Nat.cast_nonneg ε
+  have h1 : 0 < γ₁ := by linarith
+  have h2 : 0 < γ₂ := by linarith
+  have hd1 := natDegree_exceptionalEulerInverse m ε h1
+  have hd2 := natDegree_exceptionalEulerInverse m ε h2
+  have hall := exceptionalEulerInverse_allComboRealRooted m ε hm hγ₁ hγ₂ hγ
+  rcases strictInterl_of_allComboRealRooted
+    (Polynomial.ne_zero_of_natDegree_gt (n := 0) (by lia)) hall.left_splits
+    (Polynomial.ne_zero_of_natDegree_gt (n := 0) (by lia)) hall.right_splits hall
+    (Or.inr (hd1.trans hd2.symm)) with hf | hr
+  · have hle := neg_coeff_one_le_of_strictInterl_sameDegree_of_roots_pos
+      hf (hd1.trans hd2.symm)
+      ((coeff_zero_eq_eval_zero _).trans (exceptionalEulerInverse_eval_zero m ε h1.ne'))
+      ((coeff_zero_eq_eval_zero _).trans (exceptionalEulerInverse_eval_zero m ε h2.ne'))
+      (by lia) fun r hr => exceptionalEulerInverse_roots_pos m ε hm hγ₁ r hr
+    linarith [neg_coeff_one_exceptionalEulerInverse_strictMono m ε hm h1 hγ]
+  · exact hr
 
 /-- The defining Euler equation `(X D + γ) R_γ = γ F`. -/
 theorem eulerShiftOperator_exceptionalEulerInverse

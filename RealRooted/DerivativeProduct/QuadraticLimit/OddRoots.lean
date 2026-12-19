@@ -94,50 +94,30 @@ private theorem exists_limit_interior_samples {c : ℝ}
       (row (2 * c - 1) 2).eval b < 0 ∧
       0 < (row (2 * c - 1) 2).eval d := by
   let p := (row (2 * c - 1) 1).derivative
-  let R : ℝ → ℝ := fun x => 2 * (x + c) * p.eval x + x * (x + 1) * p.derivative.eval x
   obtain ⟨a, b, d, hai, hab, hbd, hdi, hfact⟩ :=
     exists_derivative_row_one_factor hc h1
   change p = C 24 * ((X - C a) * (X - C b) * (X - C d)) at hfact
-  have habd : a < b ∧ b < d := ⟨hab, hbd⟩
-  have heval (x : ℝ) : (row (2 * c - 1) 2).eval x = x * (x + 1) * R x := by
-    change (differential (2 * c - 1) (row (2 * c - 1) 1)).eval x = _
-    norm_num [differential, R, p]
+  have hder (x : ℝ) : p.derivative.eval x =
+      24 * ((x - b) * (x - d) + (x - a) * (x - d) + (x - a) * (x - b)) := by
+    rw [hfact]
+    norm_num [derivative_mul]
     ring
   have hsign (x : ℝ) (hx : p.eval x = 0) :
       (row (2 * c - 1) 2).eval x = (x * (x + 1)) ^ 2 * p.derivative.eval x := by
-    rw [heval]
-    simp only [R, hx, mul_zero, zero_add]
-    ring
-  have hda : 0 < p.derivative.eval a := by
-    have hm : 0 < (a - b) * (a - d) :=
-      mul_pos_of_neg_of_neg (sub_neg.mpr habd.1) (by linarith [habd.1, habd.2])
-    rw [hfact]
-    norm_num [derivative_mul]
-    nlinarith only [hm]
-  have hdb : p.derivative.eval b < 0 := by
-    have hm : (b - a) * (b - d) < 0 :=
-      mul_neg_of_pos_of_neg (sub_pos.mpr habd.1) (sub_neg.mpr habd.2)
-    rw [hfact]
-    norm_num [derivative_mul]
-    nlinarith only [hm]
-  have hdd : 0 < p.derivative.eval d := by
-    have hm : 0 < (d - a) * (d - b) :=
-      mul_pos (by linarith [habd.1, habd.2]) (sub_pos.mpr habd.2)
-    rw [hfact]
-    norm_num [derivative_mul]
-    nlinarith only [hm]
-  have hRa : 0 < (row (2 * c - 1) 2).eval a := by
-    rw [hsign a (by rw [hfact]; simp)]
-    exact mul_pos (sq_pos_of_ne_zero (mul_ne_zero (by linarith [habd.1, habd.2])
-      (by linarith))) hda
-  have hRb : (row (2 * c - 1) 2).eval b < 0 := by
-    rw [hsign b (by rw [hfact]; simp)]
-    exact mul_neg_of_pos_of_neg (sq_pos_of_ne_zero (mul_ne_zero
-      (by linarith [habd.2]) (by linarith [habd.1]))) hdb
-  have hRd : 0 < (row (2 * c - 1) 2).eval d := by
-    rw [hsign d (by rw [hfact]; simp)]
-    exact mul_pos (sq_pos_of_ne_zero (mul_ne_zero (ne_of_lt hdi) (by linarith))) hdd
-  exact ⟨a, b, d, hai, hab, hbd, hdi, hRa, hRb, hRd⟩
+    change (differential (2 * c - 1) (row (2 * c - 1) 1)).eval x = _
+    have hx' : (row (2 * c - 1) 1).derivative.eval x = 0 := hx
+    norm_num [differential]
+    linear_combination (2 * x * (x + 1) * (x + c)) * hx'
+  have hne : ∀ x : ℝ, -1 < x → x < 0 → x * (x + 1) ≠ 0 := fun x h h' =>
+    mul_ne_zero h'.ne (by linarith)
+  refine ⟨a, b, d, hai, hab, hbd, hdi, ?_, ?_, ?_⟩
+  · rw [hsign a (by rw [hfact]; simp), hder]
+    exact mul_pos (by have := hne a hai (by linarith); positivity) (by nlinarith)
+  · rw [hsign b (by rw [hfact]; simp), hder]
+    exact mul_neg_of_pos_of_neg (by have := hne b (by linarith) (by linarith); positivity)
+      (by nlinarith)
+  · rw [hsign d (by rw [hfact]; simp), hder]
+    exact mul_pos (by have := hne d (by linarith) hdi; positivity) (by nlinarith)
 
 /-- Endpoint signs extend the three interior samples on both sides. -/
 private theorem exists_limit_sign_samples {c : ℝ} (hc : (2 * c - 1) ^ 2 < 3 / 2)

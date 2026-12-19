@@ -661,33 +661,20 @@ private theorem nodalInsertion_coreSigns_interior
     else [SignType.sign (y (Fin.last (n + 2)))]
   change List.NodalInsertion (left ++ middle.eraseIdx k ++ right)
     (left ++ middle ++ right)
-  have hpred : (k : ℕ) - 1 + 1 = (k : ℕ) := by lia
-  have hrightBound : (k : ℕ) - 1 + 2 < middle.length := by
-    simp only [middle, List.length_ofFn]
-    lia
-  have hleftBound : (k : ℕ) - 1 < middle.length := by lia
-  have hleftMiddle : middle[(k : ℕ) - 1]'hleftBound =
-      SignType.sign (y k.castSucc.castSucc) := by
-    rw [List.getElem_ofFn hleftBound]
+  have hlen : middle.length = n + 1 := List.length_ofFn
+  have hget : ∀ (j : ℕ) (hj : j < middle.length) (i : Fin (n + 3)), (i : ℕ) = j + 1 →
+      middle[j] = SignType.sign (y i) := fun j hj i hi => by
+    rw [List.getElem_ofFn]
     congr 2
-    apply Fin.ext
-    simp only [Fin.val_castSucc, Fin.val_succ]
-    lia
-  have hrightMiddle : middle[(k : ℕ) - 1 + 2]'hrightBound =
-      SignType.sign (y k.succ.succ) := by
-    rw [List.getElem_ofFn hrightBound]
-    congr 2
-    apply Fin.ext
-    simp only [Fin.val_castSucc, Fin.val_succ]
-    lia
-  have hlocal := List.NodalInsertion.eraseIdx_append_middle
-    left middle right ((k : ℕ) - 1) hrightBound
-    (by simpa only [hleftMiddle] using hopposite.1)
-    (by simpa only [hrightMiddle] using hopposite.2.1)
-    (by simpa only [hleftMiddle, hrightMiddle] using hopposite.2.2)
-  have hkMiddle : (k : ℕ) < middle.length := by simpa only [middle, List.length_ofFn] using k.isLt
-  rw [hpred] at hlocal
-  rwa [List.eraseIdx_append_middle left middle right (k : ℕ) hkMiddle] at hlocal
+    exact Fin.ext (by simpa using hi.symm)
+  have hb : (k : ℕ) - 1 + 2 < middle.length := by lia
+  have hL := hget ((k : ℕ) - 1) (by lia) k.castSucc.castSucc (by simp; lia)
+  have hR := hget ((k : ℕ) - 1 + 2) hb k.succ.succ (by simp; lia)
+  have hlocal := List.NodalInsertion.eraseIdx_append_middle left middle right ((k : ℕ) - 1) hb
+    (by simpa only [hL] using hopposite.1) (by simpa only [hR] using hopposite.2.1)
+    (by simpa only [hL, hR] using hopposite.2.2)
+  rw [Nat.sub_add_cancel hkpos] at hlocal
+  rwa [List.eraseIdx_append_middle left middle right (k : ℕ) (by lia)] at hlocal
 
 /-- A deleted nodal zero can be reinserted in the perturbed core sign list. -/
 private theorem nodalInsertion_coreSigns_remove

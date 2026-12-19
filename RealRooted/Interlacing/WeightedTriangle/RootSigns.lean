@@ -549,47 +549,36 @@ theorem exists_isNegRoots_interlacing_of_rootChain (ha : ∀ m, 0 < a m) (hu : �
       0 < (-1 : ℝ) ^ (n + 1 - i) * (weightedTriangle a b u c w (m + 1) k).eval (R k i)) :
     ∃ W : ℕ → ℝ, IsNegRoots (weightedTriangle a b u c w (m + 1) k) n W ∧
       ∀ i < n, W i < R k i ∧ R k i < W (i + 1) := by
-  set P := weightedTriangle a b u c w (m + 1) k with hP
+  set P := weightedTriangle a b u c w (m + 1) k
   obtain ⟨ε, hεB, hε0, hεP⟩ := exists_eval_neg_of_coeff_zero_of_coeff_one_pos
     (coeff_zero_weightedTriangle_of_ne_zero hk0)
     (coeff_one_weightedTriangle_pos ha hu (fun m k => (hw m k).le) hk0 hkm) L.last_neg
   obtain ⟨L0, hL0, hL0sign⟩ := exists_neg_eval_sign_of_leadingCoeff hlc (R 0 0)
-  rw [hdeg] at hL0sign
-  let x : ℕ → ℝ := fun t => if t = 0 then L0 else if t ≤ n then R k (t - 1) else ε
-  have hx0 : x 0 = L0 := by simp [x]
-  have hxmid : ∀ t, t ≠ 0 → t ≤ n → x t = R k (t - 1) := fun t h0 h1 => by
-    simp only [x, h0, h1, ↓reduceIte]
-  have hxlast : x (n + 1) = ε := by simp [x]
-  have hL0ε : L0 < ε :=
-    hL0.trans_le ((L.mono_le (k := 0) (by lia) (Nat.zero_le n) le_rfl).trans hεB.le)
+  let x : ℕ → ℝ := fun t => Nat.casesOn t L0 fun s => if s < n then R k s else ε
+  have hxm (s : ℕ) (hs : s < n) : x (s + 1) = R k s := ite_eq_left hs
+  have hxl : x (n + 1) = ε := ite_eq_right (lt_irrefl n)
   obtain ⟨W, hW⟩ := exists_isRoot_between_of_alternating (f := P) (N := n + 1) (e := n + 2)
     (x := x) (by lia)
     (by
-      intro t ht
-      rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rcases Nat.eq_zero_or_pos n with hn | hn
-        · rwa [hx0, show (0 : ℕ) + 1 = n + 1 by lia, hxlast]
-        · rw [hx0, hxmid 1 one_ne_zero (by lia)]
+      rintro (_ | t) ht
+      · rcases Nat.eq_zero_or_pos n with rfl | hn
+        · exact hL0.trans_le ((L.mono_le (k := 0) (by lia) le_rfl le_rfl).trans hεB.le)
+        · rw [hxm 0 hn]
           exact hL0.trans_le (L.le_of_le (Nat.zero_le k) hk (Nat.zero_le n))
-      rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with ht' | hteq
-      · rw [hxmid t ht0.ne' (by lia), hxmid (t + 1) (by lia) (by lia)]
-        exact L.mono k hk (by lia) (by lia)
-      · rw [hteq, hxmid n (by lia) le_rfl, hxlast]
-        exact (hlast (by lia)).trans hεB)
+      · rcases lt_or_eq_of_le (Nat.lt_succ_iff.mp ht) with h | rfl
+        · rw [hxm t (by lia), hxm (t + 1) h]
+          exact L.mono k hk (by lia) (by lia)
+        · rw [hxm t (by lia), hxl]
+          exact (hlast (by lia)).trans hεB)
     (by
-      intro t ht
-      rcases Nat.eq_zero_or_pos t with rfl | ht0
-      · rwa [hx0]
-      rcases lt_or_eq_of_le ht with ht' | rfl
-      · rw [hxmid t ht0.ne' (by lia), show n + 2 - t = n + 1 - (t - 1) by lia]
-        exact hsign (t - 1) (by lia)
-      · rw [hxlast, show n + 2 - (n + 1) = 1 by lia, pow_one]
-        linarith)
-  refine ⟨W, isNegRoots_of_between hW (by rw [hxlast]; exact hε0.le), fun i hi => ⟨?_, ?_⟩⟩
-  · have h := (hW i (by lia)).2.1
-    rwa [hxmid (i + 1) (by lia) (by lia), Nat.add_sub_cancel] at h
-  · have h := (hW (i + 1) (by lia)).1
-    rwa [hxmid (i + 1) (by lia) (by lia), Nat.add_sub_cancel] at h
+      rintro (_ | t) ht
+      · exact hdeg ▸ hL0sign
+      · rcases lt_or_eq_of_le (Nat.le_of_succ_le_succ ht) with h | h
+        · rw [hxm t h, show n + 2 - (t + 1) = n + 1 - t by lia]
+          exact hsign t h
+        · simpa [h, hxl] using hεP)
+  exact ⟨W, isNegRoots_of_between hW (hxl ▸ hε0.le), fun i hi =>
+    ⟨hxm i hi ▸ (hW i (by lia)).2.1, hxm i hi ▸ (hW (i + 1) (by lia)).1⟩⟩
 
 /-- Step 4: the negative roots of column `k + 1` of row `m + 1` lie right of those of
 column `k`, given the signs of column `k` of row `m` at the latter. -/

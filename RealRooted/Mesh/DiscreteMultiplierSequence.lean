@@ -654,16 +654,14 @@ private theorem good_descPochhammer (m : ℕ) :
 private theorem good_descPochhammer_mul {m : ℕ} {r : ℝ} (hr : (m : ℝ) ≤ r) :
     (descPochhammer ℝ m * (X - C r)).MeshGE 1 ∧
       HasOnlyNonnegRoots (descPochhammer ℝ m * (X - C r)) := by
-  have hne : descPochhammer ℝ m * (X - C r) ≠ 0 :=
-    mul_ne_zero (monic_descPochhammer ℝ m).ne_zero (X_sub_C_ne_zero r)
   have hroots : (descPochhammer ℝ m * (X - C r)).roots =
       (Multiset.range m).map (fun j : ℕ => (j : ℝ)) + {r} := by
-    rw [roots_mul hne, roots_descPochhammer, roots_X_sub_C]
+    rw [roots_mul (mul_ne_zero (monic_descPochhammer ℝ m).ne_zero (X_sub_C_ne_zero r)),
+      roots_descPochhammer, roots_X_sub_C]
   have hs : (descPochhammer ℝ m * (X - C r)).Splits :=
     (meshGE_descPochhammer m).1.mul (Polynomial.Splits.X_sub_C r)
   have hmem : ∀ x, x ∈ (descPochhammer ℝ m * (X - C r)).roots ↔
-      (∃ j : ℕ, j < m ∧ (j : ℝ) = x) ∨ x = r := by
-    intro x
+      (∃ j : ℕ, j < m ∧ (j : ℝ) = x) ∨ x = r := fun x => by
     simp [hroots, Multiset.mem_add]
   refine ⟨?_, Or.inr ⟨hs, fun x hx => ?_⟩⟩
   · rw [Polynomial.MeshGE.iff_roots_nodup_pairwise_gap one_pos]
@@ -672,31 +670,19 @@ private theorem good_descPochhammer_mul {m : ℕ} {r : ℝ} (hr : (m : ℝ) ≤ 
       refine ⟨(Multiset.nodup_range m).map Nat.cast_injective, Multiset.nodup_singleton r, ?_⟩
       rw [Multiset.disjoint_left]
       intro x hx
-      simp only [Multiset.mem_map, Multiset.mem_range] at hx
+      simp only [Multiset.mem_map, Multiset.mem_range, Multiset.mem_singleton] at hx ⊢
       obtain ⟨j, hj, rfl⟩ := hx
       have : (j : ℝ) + 1 ≤ m := by exact_mod_cast hj
-      simp only [Multiset.mem_singleton]
       intro h
       linarith
     · rw [hmem] at hx hy
-      rw [le_abs]
       rcases hx with ⟨j, hj, rfl⟩ | rfl <;> rcases hy with ⟨k, hk, rfl⟩ | rfl
       · have hjk : j ≠ k := fun h => hxy (by rw [h])
-        rcases lt_or_gt_of_ne hjk with h | h
-        · right
-          have : j + 1 ≤ k := h
-          have : (j : ℝ) + 1 ≤ k := by exact_mod_cast this
-          linarith
-        · left
-          have : k + 1 ≤ j := h
-          have : (k : ℝ) + 1 ≤ j := by exact_mod_cast this
-          linarith
+        exact_mod_cast Int.one_le_abs (z := (j : ℤ) - k) (by lia)
       · have : (j : ℝ) + 1 ≤ m := by exact_mod_cast hj
-        right
-        linarith
+        exact le_abs.2 (Or.inr (by linarith))
       · have : (k : ℝ) + 1 ≤ m := by exact_mod_cast hk
-        left
-        linarith
+        exact le_abs.2 (Or.inl (by linarith))
       · exact absurd rfl hxy
   · rw [hmem] at hx
     rcases hx with ⟨j, -, rfl⟩ | rfl
@@ -745,53 +731,40 @@ theorem isDiscreteMultiplierSequence_of_adjacent {a : ℕ → ℝ} {m : ℕ}
     (hm : 0 ≤ a m * a (m + 1)) (hz : ∀ i, i ≠ m → i ≠ m + 1 → a i = 0) :
     IsDiscreteMultiplierSequence a := by
   intro T hT p hp hpnn
-  have e : ∀ k, descPochhammerBasis ℝ k = descPochhammer ℝ k := fun k =>
-    descPochhammerBasis_apply k
   set A := a m * (descPochhammerBasis ℝ).repr p m with hA
   set B := a (m + 1) * (descPochhammerBasis ℝ).repr p (m + 1) with hB
   have hTp : T p = A • descPochhammer ℝ m + B • descPochhammer ℝ (m + 1) := by
     apply (descPochhammerBasis ℝ).repr.injective
     ext k
-    rw [descPochhammerBasis_repr_apply_eq_mul_repr hT, ← e m, ← e (m + 1)]
+    rw [descPochhammerBasis_repr_apply_eq_mul_repr hT, ← descPochhammerBasis_apply m,
+      ← descPochhammerBasis_apply (m + 1)]
     simp only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, Basis.repr_self,
       Finsupp.single_apply, smul_eq_mul]
-    by_cases hkm : k = m
-    · subst hkm
-      simp [hA]
-    · by_cases hkm1 : k = m + 1
-      · subst hkm1
-        simp [hB]
-      · simp [hz k hkm hkm1, Ne.symm hkm, Ne.symm hkm1]
-  have hAB : A * B ≤ 0 := by
-    have h := repr_mul_repr_succ_nonpos hp hpnn m
-    have : A * B = (a m * a (m + 1)) * ((descPochhammerBasis ℝ).repr p m *
-        (descPochhammerBasis ℝ).repr p (m + 1)) := by rw [hA, hB]; ring
-    rw [this]
-    exact mul_nonpos_of_nonneg_of_nonpos hm h
+    by_cases hkm : k = m <;> by_cases hkm1 : k = m + 1 <;> simp_all [hz k]
+  have hgood : ∀ {c : ℝ} {q : ℝ[X]}, c ≠ 0 → q.MeshGE 1 ∧ HasOnlyNonnegRoots q →
+      (c • q).MeshGE 1 ∧ HasOnlyNonnegRoots (c • q) := fun hc h => by
+    rw [smul_eq_C_mul]
+    exact ⟨(Polynomial.MeshGE.C_mul_iff _ 1 hc).2 h.1, (HasOnlyNonnegRoots.C_mul_iff hc _).2 h.2⟩
   rw [hTp]
   by_cases hB0 : B = 0
   · rw [hB0, zero_smul, add_zero]
     by_cases hA0 : A = 0
     · rw [hA0, zero_smul]
       exact good_zero
-    · rw [smul_eq_C_mul]
-      exact ⟨(Polynomial.MeshGE.C_mul_iff _ 1 hA0).2 (good_descPochhammer m).1,
-        (HasOnlyNonnegRoots.C_mul_iff hA0 _).2 (good_descPochhammer m).2⟩
+    · exact hgood hA0 (good_descPochhammer m)
   · have hAB' : A / B ≤ 0 := by
-      by_contra h
-      push Not at h
-      have : A * B = (A / B) * (B * B) := by field_simp
-      nlinarith [mul_pos h (mul_self_pos.2 hB0)]
+      rw [show A / B = A * B / (B * B) by field_simp]
+      refine div_nonpos_of_nonpos_of_nonneg ?_ (mul_self_nonneg B)
+      rw [hA, hB]
+      linarith [mul_nonpos_of_nonneg_of_nonpos hm (repr_mul_repr_succ_nonpos hp hpnn m)]
     have hCA : C A = C B * C (A / B) := by rw [← C_mul, mul_div_cancel₀ _ hB0]
     have hform : A • descPochhammer ℝ m + B • descPochhammer ℝ (m + 1) =
-        C B * (descPochhammer ℝ m * (X - C ((m : ℝ) - A / B))) := by
+        B • (descPochhammer ℝ m * (X - C ((m : ℝ) - A / B))) := by
       rw [descPochhammer_succ_right]
       simp only [smul_eq_C_mul, map_sub, map_natCast, hCA]
       ring
     rw [hform]
-    obtain ⟨h1, h2⟩ := good_descPochhammer_mul (m := m) (r := (m : ℝ) - A / B) (by linarith)
-    exact ⟨(Polynomial.MeshGE.C_mul_iff _ 1 hB0).2 h1,
-      (HasOnlyNonnegRoots.C_mul_iff hB0 _).2 h2⟩
+    exact hgood hB0 (good_descPochhammer_mul (by linarith))
 
 /-- BKS 2016, Proposition 7: a sequence with at most two nonzero entries is a discrete
 multiplier sequence if and only if its nonzero entries are adjacent and have the same sign.  The

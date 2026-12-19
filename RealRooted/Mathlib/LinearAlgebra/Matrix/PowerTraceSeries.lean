@@ -98,49 +98,30 @@ theorem det_mul_powerTraceSeries (M : Matrix ι ι R) :
       PowerSeries.mk (fun r => if r = 0 then 0 else Matrix.trace (M ^ r)) =
       -PowerSeries.X * PowerSeries.derivative
         (((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).det : R[X]) : PowerSeries R) := by
+  let P : Matrix ι ι R[X] := 1 - (Polynomial.X : R[X]) • M.map Polynomial.C
   let A : Matrix ι ι (PowerSeries R) := 1 - (PowerSeries.X : PowerSeries R) • M.map PowerSeries.C
   let G := powerResolvent M
   have hAG : A * G = 1 := one_sub_X_mul_powerResolvent M
-  have hGA : G * A = 1 := mul_eq_one_comm.mp hAG
   have hadj : A.adjugate = A.det • G := by
-    calc
-      _ = (G * A) * A.adjugate := by rw [hGA, Matrix.one_mul]
-      _ = G * (A.det • 1) := by rw [Matrix.mul_assoc, Matrix.mul_adjugate]
-      _ = _ := by rw [Matrix.mul_smul, Matrix.mul_one]
+    rw [← Matrix.one_mul A.adjugate, ← mul_eq_one_comm.mp hAG, Matrix.mul_assoc,
+      Matrix.mul_adjugate, Matrix.mul_smul, Matrix.mul_one]
   let f : R[X] →+* PowerSeries R := Polynomial.coeToPowerSeries.ringHom
-  have hA : (1 - (Polynomial.X : R[X]) • M.map Polynomial.C).map f = A := by
-    apply Matrix.ext
-    intro i j
-    simp [A, f, Matrix.one_apply, apply_ite]
+  have hA : P.map f = A := by
+    ext i j
+    simp [A, P, f, Matrix.one_apply, apply_ite]
     ring
-  have hdet : (((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).det : R[X]) :
-      PowerSeries R) = A.det := by
-    have h := f.map_det (1 - (Polynomial.X : R[X]) • M.map Polynomial.C)
-    change _ = ((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).map f).det at h
-    rwa [hA] at h
-  have hderiv := congrArg f (derivative_det_one_sub_X_smul M)
-  have hadjmap : ((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).adjugate).map f =
-      A.adjugate := by
-    have h := f.map_adjugate (1 - (Polynomial.X : R[X]) • M.map Polynomial.C)
-    change _ = ((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).map f).adjugate at h
-    rwa [hA] at h
-  have hderiv' : PowerSeries.derivative
-      (((1 - (Polynomial.X : R[X]) • M.map Polynomial.C).det : R[X]) : PowerSeries R) =
+  have hdet : ((P.det : R[X]) : PowerSeries R) = A.det := by
+    rw [← hA]; exact f.map_det P
+  have hderiv' : PowerSeries.derivative ((P.det : R[X]) : PowerSeries R) =
       -(A.adjugate * M.map PowerSeries.C).trace := by
     rw [PowerSeries.derivative_coe]
     change f _ = _
-    rw [hderiv, map_neg]
+    rw [derivative_det_one_sub_X_smul, map_neg, AddMonoidHom.map_trace]
+    congr 2
+    rw [Matrix.map_mul, ← hA]
     congr 1
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, map_sum, map_mul,
-      Matrix.map_apply]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    have ha := congrFun (congrFun hadjmap i) j
-    simp only [Matrix.map_apply] at ha
-    rw [ha]
-    simp [f]
+    · exact f.map_adjugate P
+    · ext; simp [f]
   rw [hderiv', hdet, ← X_mul_trace_powerResolvent M, hadj, Matrix.smul_mul,
     Matrix.trace_smul, smul_eq_mul]
   ring

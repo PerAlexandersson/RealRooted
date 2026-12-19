@@ -379,30 +379,16 @@ theorem det_collocationMatrix_hasSum_of_hasSum {j : ℕ} (g : Fin j → ℝ → 
       ((partitionFactorialProd j μ : ℝ)⁻¹ *
         infinitePartitionMinor (infiniteWronskianAt g a)ᵀ j j le_rfl le_rfl μ *
         schurEval μ (fun r ↦ y r - a))
-  have hsum6 : HasSum (fun μ : {μ : YoungDiagram // μ.colLen 0 ≤ j} ↦ termY μ.1)
-      (collocationMatrix g y).det := by
-    simpa only [Function.comp_def, det_collocationMatrix_term_eq] using hsum5
-  have habs6 : Summable (fun μ : {μ : YoungDiagram // μ.colLen 0 ≤ j} ↦ ‖termY μ.1‖) := by
-    simpa only [Function.comp_def, det_collocationMatrix_term_eq] using habs5
   have hsuppY : ∀ μ ∉ Set.range (Subtype.val :
-      {μ : YoungDiagram // μ.colLen 0 ≤ j} → YoungDiagram), termY μ = 0 := by
-    intro μ hμ
+      {μ : YoungDiagram // μ.colLen 0 ≤ j} → YoungDiagram), termY μ = 0 := fun μ hμ ↦ by
     by_contra hne0
-    apply hμ
-    refine ⟨⟨μ, ?_⟩, rfl⟩
-    by_contra hlt
-    have hschur0 : schurEval μ (fun r ↦ y r - a) = 0 :=
-      schurEval_eq_zero_of_lt_colLen (not_le.mp hlt) _
-    exact hne0 (by simp [termY, hschur0])
-  have hsum7 : HasSum termY (collocationMatrix g y).det :=
-    (Subtype.val_injective.hasSum_iff hsuppY).mp hsum6
-  have hsuppYnorm : ∀ μ ∉ Set.range (Subtype.val :
-      {μ : YoungDiagram // μ.colLen 0 ≤ j} → YoungDiagram), ‖termY μ‖ = 0 := by
-    intro μ hμ
-    rw [hsuppY μ hμ, norm_zero]
-  have habs7 : Summable (fun μ ↦ ‖termY μ‖) :=
-    (Subtype.val_injective.summable_iff hsuppYnorm).mp habs6
-  exact ⟨hsum7, habs7⟩
+    exact hμ ⟨⟨μ, by_contra fun hlt ↦ hne0 (by
+      simp [termY, schurEval_eq_zero_of_lt_colLen (not_le.mp hlt) _])⟩, rfl⟩
+  exact ⟨(Subtype.val_injective.hasSum_iff hsuppY).mp (by
+      simpa only [Function.comp_def, det_collocationMatrix_term_eq] using hsum5),
+    (Subtype.val_injective.summable_iff (f := fun μ ↦ ‖termY μ‖)
+      fun μ hμ ↦ norm_eq_zero.mpr (hsuppY μ hμ)).mp (by
+      simpa only [Function.comp_def, det_collocationMatrix_term_eq] using habs5)⟩
 
 /-- Master collocation determinant expansion under `HasFPowerSeriesOnBall` around `a`. -/
 theorem det_collocationMatrix_hasSum {j : ℕ} {g : Fin j → ℝ → ℝ} {y : Fin j → ℝ} {a : ℝ}

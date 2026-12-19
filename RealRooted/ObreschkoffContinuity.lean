@@ -151,18 +151,10 @@ theorem im_eq_zero_of_aeval_zero_of_monic_sameDegree
   have hf_deg_pos : 0 < f.natDegree := by
     by_contra hnot
     simp_all
-  have hdeg_nat_ne : f.natDegree ≠ 0 := Nat.ne_of_gt hf_deg_pos
   let u : ℝ := δ / (2 * R)
   let ε : ℝ := (u ^ f.natDegree) / (f.natDegree + 1)
-  have hu_nonneg : 0 ≤ u := by
-    unfold u
-    positivity
-  have hu_pos : 0 < u := by
-    unfold u
-    positivity
-  have hε_pos : 0 < ε := by
-    unfold ε
-    positivity
+  have hu_pos : 0 < u := by unfold u; positivity
+  have hε_pos : 0 < ε := by unfold ε; positivity
   obtain ⟨μ, hμ, hcoeff_bound⟩ :=
     exists_mu_pos_with_normalized_right_family_bound (f := f) (g := g) hε_pos
   obtain ⟨w, hw_root, hw_dist⟩ :=
@@ -175,14 +167,9 @@ theorem im_eq_zero_of_aeval_zero_of_monic_sameDegree
     simp
   have hbound_eq :
       ((f.natDegree + 1) * ε) ^ ((f.natDegree : ℝ)⁻¹) * R = δ / 2 := by
-    have hmul :
-        ((f.natDegree + 1 : ℝ) * ε) = u ^ f.natDegree := by
-      grind
-    calc
-      ((f.natDegree + 1) * ε) ^ ((f.natDegree : ℝ)⁻¹) * R
-          = (u ^ f.natDegree) ^ ((f.natDegree : ℝ)⁻¹) * R := by lia
-      _ = u * R := by rw [Real.pow_rpow_inv_natCast hu_nonneg hdeg_nat_ne]
-      _ = δ / 2 := by grind
+    rw [show ((f.natDegree + 1 : ℝ) * ε) = u ^ f.natDegree by grind,
+      Real.pow_rpow_inv_natCast hu_pos.le hf_deg_pos.ne']
+    grind
   have hdist_lt_delta : ‖z - w‖ < δ := by grind
   have him_le : |z.im| ≤ ‖z - w‖ := by
     simpa [Complex.sub_im, hw_im_zero] using (Complex.abs_im_le_norm (z - w))
