@@ -735,10 +735,8 @@ private theorem secondOrderRayOperator_exists_ordered_gap_signs
       ha hb hd hf hdelta hdisc hp.2.1 hp.2.2.2.1 hp.2.2.1 hp.2.2.2.2
         hj hjdeg (hthreshold _ hj hjdeg)
   choose x hxneg hxroot hcount hquot using hpoints
-  have hxmono : StrictMono x := by
-    intro i k hik
-    apply lt_of_not_ge
-    intro hbad
+  have hxmono : StrictMono x := fun i k hik => by
+    refine lt_of_not_ge fun hbad => ?_
     have hle := countP_lt_anti (s := p.roots) hbad
     rw [hcount i, hcount k] at hle
     have hik' : i.1 < k.1 := hik
@@ -752,23 +750,11 @@ private theorem secondOrderRayOperator_exists_ordered_gap_signs
     rw [← Multiset.countP_eq_card_filter, hcount i] at hpsign
     have hsame : 0 < F.eval (x i) * p.eval (x i) := by
       rcases (div_pos_iff.mp (hquot i)) with hpos | hneg <;> nlinarith
-    rcases neg_one_pow_eq_or ℝ (n - i.1) with he | he
-    · rw [he] at hpsign ⊢
-      have hpval : 0 < p.eval (x i) := by
-        have hpProd : 0 < p.eval (x i) * p.leadingCoeff := by simpa using hpsign
-        rcases mul_pos_iff.mp hpProd with hpos | hneg
-        · exact hpos.1
-        · exact (not_lt_of_ge hp.2.2.2.1.le hneg.2).elim
-      rcases mul_pos_iff.mp hsame with hpos | hneg
-      · simpa using hpos.1
-      · exact (not_lt_of_ge hpval.le hneg.2).elim
-    · rw [he] at hpsign ⊢
-      have hpval : p.eval (x i) < 0 := by
-        apply neg_of_mul_neg_left (b := p.leadingCoeff)
-          (show p.eval (x i) * p.leadingCoeff < 0 by nlinarith)
-          hp.2.2.2.1.le
-      have hFval : F.eval (x i) < 0 := neg_of_mul_pos_left hsame hpval.le
-      nlinarith
+    have hne : p.eval (x i) ≠ 0 := hxroot i
+    have hlc : 0 < p.leadingCoeff := hp.2.2.2.1
+    refine (pos_iff_pos_of_mul_pos (b := p.eval (x i) ^ 2 * p.leadingCoeff) ?_).2 (by positivity)
+    convert mul_pos hsame hpsign using 1
+    ring
   exact ⟨x, hxmono, hxneg, by simpa only [F, n] using hgapSign⟩
 
 /-- Ordered alternating signs in all negative gaps, together with a positive

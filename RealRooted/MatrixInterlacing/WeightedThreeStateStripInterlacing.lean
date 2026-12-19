@@ -186,29 +186,16 @@ theorem weightedStripRow_strictInterl_succ_of_pos {rho e : ℝ} (hrho : 0 < rho)
     (he : 0 ≤ e) (hehalf : e ≤ 1 / 2) (n : ℕ) :
     StrictInterl (weightedStripRow rho e n) (weightedStripRow rho e (n + 1)) := by
   classical
-  let p := weightedStripRow rho e n
-  let q := weightedStripRow rho e (n + 1)
   have hp := weightedStripRow_hasPosLeadingCoeff hrho.le hehalf n
   have hq := weightedStripRow_hasPosLeadingCoeff hrho.le hehalf (n + 1)
   have hpdeg := weightedStripRow_natDegree hrho.le hehalf n
   have hqdeg := weightedStripRow_natDegree hrho.le hehalf (n + 1)
   obtain ⟨hs, hnd, r, hr, hroot, hcover⟩ := weightedStripRow_roots_of_pos hrho he hehalf n
+  set p := weightedStripRow rho e n
+  set q := weightedStripRow rho e (n + 1)
   by_cases hn : p.natDegree = 0
-  · apply StrictInterl.of_natDegree_eq_zero_left hp.ne_zero hn hq.ne_zero
-    change q.natDegree ≤ 1
-    change p.natDegree = n / 2 at hpdeg
-    change q.natDegree = (n + 1) / 2 at hqdeg
-    lia
-  · apply strictInterl_of_eval_mul_derivative_neg hs hp hq hn
-    · change p.natDegree ≤ q.natDegree
-      change p.natDegree = n / 2 at hpdeg
-      change q.natDegree = (n + 1) / 2 at hqdeg
-      lia
-    · change q.natDegree ≤ p.natDegree + 1
-      change p.natDegree = n / 2 at hpdeg
-      change q.natDegree = (n + 1) / 2 at hqdeg
-      lia
-    intro z hz
+  · exact StrictInterl.of_natDegree_eq_zero_left hp.ne_zero hn hq.ne_zero (by lia)
+  · refine strictInterl_of_eval_mul_derivative_neg hs hp hq hn (by lia) (by lia) fun z hz => ?_
     obtain ⟨i, rfl⟩ := hcover z ((Polynomial.mem_roots hp.ne_zero).mpr hz)
     let x := fun i => -characteristicScale rho (r i)
     have hx : StrictAnti x := fun i j hij =>
@@ -227,11 +214,8 @@ theorem weightedStripRow_strictInterl_succ_of_pos {rho e : ℝ} (hrho : 0 < rho)
     have hcount : p.roots.countP (fun z => x i < z) = i.val := by
       rw [← hmapeq, Multiset.countP_map]
       change (Finset.univ.filter (fun j => x i < x j)).card = i.val
-      have heq : Finset.univ.filter (fun j => x i < x j) = Finset.Iio i := by
-        ext j
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, hx.lt_iff_gt,
-          Finset.mem_Iio]
-      rw [heq, Fin.card_Iio]
+      rw [show Finset.univ.filter (fun j => x i < x j) = Finset.Iio i by
+        ext j; simp [hx.lt_iff_gt], Fin.card_Iio]
     have hmem : x i ∈ p.roots := (Polynomial.mem_roots hp.ne_zero).mpr (hroot i).2.1
     have hder := deriv_at_root_sign hs hp (x i) hmem
       (Multiset.count_eq_one_of_mem hnd hmem)

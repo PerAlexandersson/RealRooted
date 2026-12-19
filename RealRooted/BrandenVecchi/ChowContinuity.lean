@@ -139,6 +139,13 @@ theorem tendsto_coeff_chowS
   simp_rw [coeff_chowS_eq_sum n _ (hdeg _), coeff_chowS_eq_sum n p₀ hdeg₀]
   exact tendsto_finsetSum _ fun i _ => (hcoeff _).sub (hcoeff i)
 
+/-- Degree bound for the row-`n + 1` combination in the Chow-derangement recursion. -/
+private theorem natDegree_sum_chowDerangement_le (B : LowerTriangularMatrix ℝ) (n : ℕ) :
+    (∑ k : Fin (n + 1), C (B (n + 1) k) * chowDerangement B k).natDegree ≤ n :=
+  Polynomial.natDegree_sum_le_of_forall_le _ _ fun k _ =>
+    (Polynomial.natDegree_C_mul_le _ _).trans
+      ((natDegree_chowDerangement_le B k).trans (Nat.lt_succ_iff.mp k.isLt))
+
 /-- Entrywise convergence on the finite block through row `n` gives
 coefficientwise convergence of the rank-`n` Chow-derangement polynomial. -/
 theorem tendsto_coeff_chowDerangement_of_block
@@ -158,48 +165,24 @@ theorem tendsto_coeff_chowDerangement_of_block
           simp only [chowDerangement_zero]
           exact tendsto_const_nhds
       | succ n =>
-          let P : ι → ℝ[X] := fun a => ∑ k : Fin (n + 1),
-            C (A a (n + 1) k) * chowDerangement (A a) k
-          let P₀ : ℝ[X] := ∑ k : Fin (n + 1),
-            C (A₀ (n + 1) k) * chowDerangement A₀ k
-          have hPdegree : ∀ a, (P a).natDegree ≤ n := by
-            intro a
-            refine Polynomial.natDegree_sum_le_of_forall_le Finset.univ
-              (fun k : Fin (n + 1) =>
-                C (A a (n + 1) k) * chowDerangement (A a) k) ?_
-            intro k _
-            exact (Polynomial.natDegree_C_mul_le _ _).trans
-              ((natDegree_chowDerangement_le (A a) k).trans
-                (Nat.lt_succ_iff.mp k.isLt))
-          have hP₀degree : P₀.natDegree ≤ n := by
-            refine Polynomial.natDegree_sum_le_of_forall_le Finset.univ
-              (fun k : Fin (n + 1) =>
-                C (A₀ (n + 1) k) * chowDerangement A₀ k) ?_
-            intro k _
-            exact (Polynomial.natDegree_C_mul_le _ _).trans
-              ((natDegree_chowDerangement_le A₀ k).trans
-                (Nat.lt_succ_iff.mp k.isLt))
-          have hPcoeff : ∀ e, Tendsto (fun a => (P a).coeff e) l
-              (𝓝 (P₀.coeff e)) := by
-            intro e
-            simp only [P, P₀, Polynomial.finsetSum_coeff,
-              Polynomial.coeff_C_mul]
-            refine tendsto_finsetSum _ fun k _ => ?_
-            exact (hA (n + 1) le_rfl k (Nat.le_of_lt k.isLt)).mul
-              (ih k k.isLt
-                (fun i hi j hj =>
-                  hA i (hi.trans (Nat.le_of_lt k.isLt)) j hj) e)
           simp only [chowDerangement_succ]
-          change Tendsto
-            (fun a => (X * Polynomial.chowS n (P a)).coeff d) l
-            (𝓝 ((X * Polynomial.chowS n P₀).coeff d))
+          change Tendsto (fun a => (X * Polynomial.chowS n (∑ k : Fin (n + 1),
+            C (A a (n + 1) k) * chowDerangement (A a) k)).coeff d) l
+            (𝓝 ((X * Polynomial.chowS n (∑ k : Fin (n + 1),
+              C (A₀ (n + 1) k) * chowDerangement A₀ k)).coeff d))
           cases d with
           | zero =>
               simp only [Polynomial.coeff_X_mul_zero]
               exact tendsto_const_nhds
           | succ d =>
               simp only [Polynomial.coeff_X_mul]
-              exact tendsto_coeff_chowS n hPdegree hP₀degree hPcoeff d
+              refine tendsto_coeff_chowS n (fun a => natDegree_sum_chowDerangement_le _ n)
+                (natDegree_sum_chowDerangement_le _ n) (fun e => ?_) d
+              simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul]
+              exact tendsto_finsetSum _ fun k _ =>
+                (hA (n + 1) le_rfl k (Nat.le_of_lt k.isLt)).mul
+                  (ih k k.isLt (fun i hi j hj =>
+                    hA i (hi.trans (Nat.le_of_lt k.isLt)) j hj) e)
 
 /-- Entrywise convergence on the finite block through row `n` gives
 coefficientwise convergence of the rank-`n` Chow polynomial. -/

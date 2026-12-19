@@ -305,59 +305,15 @@ private theorem A119308Coeff_rec_high_of_le (n k : ℕ) (hnk : n ≤ k + 2) :
         grind
       · lia
 
-private lemma A119308Coeff_rec_low (n k : ℕ) (hnk : k + 3 < n) :
+private theorem A119308Coeff_rec_low (n k : ℕ) (hnk : k + 3 < n) :
     A119308Coeff (n + 3) (k + 3) = A119308CoeffRecRhs n k := by
-  have hn2k2 :
-      A119308Coeff (n + 2) (k + 2) =
-        A119308Coeff n (k + 1) *
-          A119308CoeffV n (k + 1) *
-          A119308CoeffH (n + 1) (k + 1) *
-          A119308CoeffV (n + 1) (k + 2) := by
-    rw [A119308Coeff_vertical_eq (n + 1) (k + 2) (by lia),
-      A119308Coeff_horizontal_eq (n + 1) (k + 1) (by lia),
-      A119308Coeff_vertical_eq n (k + 1) (by lia)]
-  have hn2k3 :
-      A119308Coeff (n + 2) (k + 3) =
-        A119308Coeff n (k + 1) *
-          A119308CoeffV n (k + 1) *
-          A119308CoeffH (n + 1) (k + 1) *
-          A119308CoeffV (n + 1) (k + 2) *
-          A119308CoeffH (n + 2) (k + 2) := by
-    rw [A119308Coeff_horizontal_eq (n + 2) (k + 2) (by lia),
-      hn2k2]
-  have hn1k1 :
-      A119308Coeff (n + 1) (k + 1) =
-        A119308Coeff n (k + 1) * A119308CoeffV n (k + 1) :=
-    A119308Coeff_vertical_eq n (k + 1) (by lia)
-  have hn1k2 :
-      A119308Coeff (n + 1) (k + 2) =
-        A119308Coeff n (k + 1) *
-          A119308CoeffV n (k + 1) *
-          A119308CoeffH (n + 1) (k + 1) := by
-    rw [A119308Coeff_horizontal_eq (n + 1) (k + 1) (by lia),
-      hn1k1]
-  have hn1k3 :
-      A119308Coeff (n + 1) (k + 3) =
-        A119308Coeff n (k + 1) *
-          A119308CoeffH n (k + 1) *
-          A119308CoeffH n (k + 2) *
-          A119308CoeffV n (k + 3) := by
-    rw [A119308Coeff_vertical_eq n (k + 3) (by assumption),
-      A119308Coeff_horizontal_eq n (k + 2) (by assumption),
-      A119308Coeff_horizontal_eq n (k + 1) (by lia)]
-  have hnk2 :
-      A119308Coeff n (k + 2) =
-        A119308Coeff n (k + 1) * A119308CoeffH n (k + 1) :=
-    A119308Coeff_horizontal_eq n (k + 1) (by lia)
-  have hnk3 :
-      A119308Coeff n (k + 3) =
-        A119308Coeff n (k + 1) *
-          A119308CoeffH n (k + 1) *
-          A119308CoeffH n (k + 2) := by
-    rw [A119308Coeff_horizontal_eq n (k + 2) (by assumption), hnk2]
   unfold A119308CoeffRecRhs
-  rw [hn2k3, hn2k2, hn1k3, hn1k2, hn1k1, hnk3, hnk2,
-    A119308Coeff_vertical_eq (n + 2) (k + 3) (by lia), hn2k3]
+  rw [A119308Coeff_vertical_eq (n + 2) (k + 3) (by lia),
+    A119308Coeff_horizontal_eq (n + 2) (k + 2) (by lia),
+    A119308Coeff_vertical_eq (n + 1) (k + 2) (by lia),
+    A119308Coeff_horizontal_eq (n + 1) (k + 1) (by lia),
+    A119308Coeff_vertical_eq n (k + 1) (by lia), A119308Coeff_vertical_eq n (k + 3) (by lia),
+    A119308Coeff_horizontal_eq n (k + 2) (by lia), A119308Coeff_horizontal_eq n (k + 1) (by lia)]
   unfold A119308CoeffH A119308CoeffV
   push_cast
   have hkn : (k : ℝ) + 3 < n := by exact_mod_cast hnk

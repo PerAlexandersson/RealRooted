@@ -330,41 +330,7 @@ theorem polynomial_recurrence (n : ℕ) :
     polynomial (n + 6) =
       nextRow n (polynomial (n + 5)) (polynomial (n + 4))
         (polynomial (n + 3)) (polynomial (n + 2)) := by
-  let q2 := polynomial (n + 2)
-  let q3 := polynomial (n + 3)
-  let q4 := polynomial (n + 4)
-  let q5 := polynomial (n + 5)
-  have h5 :
-      (C ((13 + (5 / 2) * (n : ℝ)) / (6 + (n : ℝ))) +
-          C ((26 + 5 * (n : ℝ)) / (6 + (n : ℝ))) * X) * q5 =
-        C ((13 + (5 / 2) * (n : ℝ)) / (6 + (n : ℝ))) * q5 +
-          C ((26 + 5 * (n : ℝ)) / (6 + (n : ℝ))) * (X * q5) := by
-    ring
-  have h4 :
-      (C ((-19 / 2 - (5 / 2) * (n : ℝ)) / (6 + (n : ℝ))) +
-          C ((-14 - 4 * (n : ℝ)) / (6 + (n : ℝ))) * X +
-          C ((-14 - 4 * (n : ℝ)) / (6 + (n : ℝ))) * X ^ 2) * q4 =
-        C ((-19 / 2 - (5 / 2) * (n : ℝ)) / (6 + (n : ℝ))) * q4 +
-          C ((-14 - 4 * (n : ℝ)) / (6 + (n : ℝ))) * (X * q4) +
-          C ((-14 - 4 * (n : ℝ)) / (6 + (n : ℝ))) * (X ^ 2 * q4) := by
-    ring
-  have h3 :
-      (C ((3 + (3 / 2) * (n : ℝ)) / (6 + (n : ℝ))) +
-          C ((6 + 3 * (n : ℝ)) / (6 + (n : ℝ))) * X) * q3 =
-        C ((3 + (3 / 2) * (n : ℝ)) / (6 + (n : ℝ))) * q3 +
-          C ((6 + 3 * (n : ℝ)) / (6 + (n : ℝ))) * (X * q3) := by
-    ring
-  change polynomial (n + 6) =
-    (C ((13 + (5 / 2) * (n : ℝ)) / (6 + (n : ℝ))) +
-      C ((26 + 5 * (n : ℝ)) / (6 + (n : ℝ))) * X) * q5 +
-    (C ((-19 / 2 - (5 / 2) * (n : ℝ)) / (6 + (n : ℝ))) +
-      C ((-14 - 4 * (n : ℝ)) / (6 + (n : ℝ))) * X +
-      C ((-14 - 4 * (n : ℝ)) / (6 + (n : ℝ))) * X ^ 2) * q4 +
-    (C ((3 + (3 / 2) * (n : ℝ)) / (6 + (n : ℝ))) +
-      C ((6 + 3 * (n : ℝ)) / (6 + (n : ℝ))) * X) * q3 +
-    C ((-1 / 2 - (1 / 2) * (n : ℝ)) / (6 + (n : ℝ))) * q2
-  rw [h5, h4, h3]
-  dsimp [q2, q3, q4, q5]
+  simp only [nextRow, add_mul, mul_assoc]
   rw [X_mul_polynomial_succ_three (n + 2),
     X_mul_polynomial_succ_three (n + 1),
     X_sq_mul_polynomial_succ_four n,

@@ -19,7 +19,6 @@ namespace Kostov
 `m - 2` strict sign changes in `(0,1)`. -/
 lemma alt_comb_gen (n m d : ℕ) (hm : 2 ≤ m) (hmd : m < d) (hdn : d ≤ n) (c : ℝ) :
     Alt (eigPoly n d - c • eigPoly n m) (m - 2) := by
-  have hn : 2 ≤ n := by lia
   by_cases hc : c = 0
   · simpa [hc] using (eigPoly_alt n d (by lia) hdn).mono (by lia)
   rcases Nat.eq_zero_or_pos (m - 2) with hk | hk
@@ -33,50 +32,38 @@ lemma alt_comb_gen (n m d : ℕ) (hm : 2 ≤ m) (hmd : m < d) (hdn : d ≤ n) (c
   have hH1 : H.eval 1 = 0 := by
     simp [hH, hf, hg, eigPoly_eval_one n m hm (by lia), eigPoly_eval_one n d (by lia) hdn]
   obtain ⟨q, hq0, hq1, hqinc, hqalt⟩ := eigPoly_alt n m hm (by lia)
-  have hfq : ∀ i ≤ k, f.eval (q i) ≠ 0 := by
-    intro i hi
-    rcases lt_or_eq_of_le hi with h | h
+  have hfq : ∀ i ≤ k, f.eval (q i) ≠ 0 := fun i hi => by
+    rcases hi.lt_or_eq with h | h
     · exact left_ne_zero_of_mul (hqalt i h).ne
-    · have := hqalt (k - 1) (by lia)
-      rw [show k - 1 + 1 = k by lia] at this; rw [h]; exact right_ne_zero_of_mul this.ne
+    · rw [h]
+      simpa [Nat.sub_add_cancel hk] using right_ne_zero_of_mul (hqalt (k - 1) (by lia)).ne
   have hμ : 0 < mu n m := mu_pos n m (by lia)
-  have hratio0 : 0 ≤ mu n d / mu n m := div_nonneg (mu_pos n d hdn).le hμ.le
-  have hratio1 : mu n d / mu n m < 1 := (div_lt_one hμ).2 (mu_lt_of_lt n m d (by lia) hmd hdn)
-  have hBr : ∀ r : ℕ, ((bernOp n) ^ r) H =
-      (mu n d) ^ r • g - (c * (mu n m) ^ r) • f := by
-    intro r; rw [hH, map_sub, map_smul, hg, hf, bernOp_pow_eigPoly n m hm (by lia),
-      bernOp_pow_eigPoly n d (by lia) hdn, smul_smul]
   set D : ℕ → ℝ := fun r => -(c * (mu n m) ^ r) with hD
   have hD0 : ∀ r, D r ≠ 0 := fun r => neg_ne_zero.mpr (mul_ne_zero hc (pow_ne_zero _ hμ.ne'))
   have hS : ∀ (r : ℕ) (y : ℝ), (((bernOp n) ^ r) H).eval y / D r =
-      f.eval y - (mu n d / mu n m) ^ r * (g.eval y / c) := by
-    intro r y; rw [hBr]
+      f.eval y - (mu n d / mu n m) ^ r * (g.eval y / c) := fun r y => by
+    rw [hH, map_sub, map_smul, hg, hf, bernOp_pow_eigPoly n m hm (by lia),
+      bernOp_pow_eigPoly n d (by lia) hdn, smul_smul]
     simp only [eval_sub, eval_smul, smul_eq_mul, hD, div_pow]
     field_simp; ring
   have hT : ∀ y : ℝ, Filter.Tendsto (fun r : ℕ => (((bernOp n) ^ r) H).eval y / D r)
-      Filter.atTop (nhds (f.eval y)) := by
-    intro y; simp_rw [hS]
-    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one hratio0 hratio1).mul_const
+      Filter.atTop (nhds (f.eval y)) := fun y => by
+    simp_rw [hS]
+    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg (mu_pos n d hdn).le hμ.le)
+      ((div_lt_one hμ).2 (mu_lt_of_lt n m d (by lia) hmd hdn))).mul_const
       (g.eval y / c)).const_sub (f.eval y)
   have hev : ∀ i ∈ Finset.range (k + 1), ∀ᶠ r in Filter.atTop,
-      0 < (((bernOp n) ^ r) H).eval (q i) / D r * f.eval (q i) := by
-    intro i hi; rw [Finset.mem_range] at hi
-    have hpos : 0 < f.eval (q i) * f.eval (q i) := mul_self_pos.mpr (hfq i (by lia))
-    exact ((hT (q i)).mul_const (f.eval (q i))).eventually_const_lt hpos
+      0 < (((bernOp n) ^ r) H).eval (q i) / D r * f.eval (q i) := fun i hi =>
+    ((hT (q i)).mul_const _).eventually_const_lt
+      (mul_self_pos.2 (hfq i (by simpa [Nat.lt_succ_iff] using hi)))
   obtain ⟨r, hr⟩ := ((Filter.eventually_all_finset _).mpr hev).exists
-  refine Alt.of_bernOp_pow hn r H hH0 hH1 k ⟨q, hq0, hq1, hqinc, fun i hi => ?_⟩
-  have e1 := hr i (Finset.mem_range.mpr (by lia))
-  have e2 := hr (i + 1) (Finset.mem_range.mpr (by lia))
-  have e3 := hqalt i hi
-  set a := (((bernOp n) ^ r) H).eval (q i)
-  set b := (((bernOp n) ^ r) H).eval (q (i + 1))
-  have hab : a / D r * (b / D r) < 0 := by
-    have : 0 < (a / D r * (b / D r)) * (f.eval (q i) * f.eval (q (i + 1))) := by
-      calc (0 : ℝ) < _ := mul_pos e1 e2
-        _ = _ := by ring
-    exact neg_of_mul_pos_left this e3.le
-  have : a * b = (a / D r * (b / D r)) * (D r) ^ 2 := by field_simp [hD0 r]
-  rw [this]; exact mul_neg_of_neg_of_pos hab (sq_pos_of_ne_zero (hD0 r))
+  refine Alt.of_bernOp_pow (n := n) (by lia) r H hH0 hH1 k ⟨q, hq0, hq1, hqinc, fun i hi => ?_⟩
+  have h12 := mul_pos (hr i (Finset.mem_range.mpr (by lia)))
+    (hr (i + 1) (Finset.mem_range.mpr (by lia)))
+  refine neg_of_mul_pos_left ?_ (hqalt i hi).le
+  convert mul_pos h12 (sq_pos_of_ne_zero (hD0 r)) using 1
+  field_simp [hD0 r]
+  rfl
 
 /-- If `p(s) = p'(s) = 0` then `(X - s)^2 ∣ p`. -/
 lemma sq_dvd_of_eval_deriv (p : ℝ[X]) (s : ℝ) (h : p.eval s = 0)

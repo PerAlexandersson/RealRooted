@@ -127,7 +127,7 @@ private lemma natDegree_sq_sub_and_hasPosLeadingCoeff {a b u : ℝ} (ha : 0 < a)
     (by simp)
 
 /-- The degrees and leading coefficients of `A` and `B`, proved by induction. -/
-private lemma natDegree_and_hasPosLeadingCoeff (h : CoupledQuadraticRecurrence a b u v A B)
+private theorem natDegree_and_hasPosLeadingCoeff (h : CoupledQuadraticRecurrence a b u v A B)
     (n : ℕ) :
     (A n).natDegree ≤ 2 * n ∧ (A (n + 1)).natDegree = 2 * n + 2 ∧ HasPosLeadingCoeff (A (n + 1)) ∧
       (B (n + 1)).natDegree = 2 * n + 1 ∧ HasPosLeadingCoeff (B (n + 1)) := by
@@ -143,49 +143,33 @@ private lemma natDegree_and_hasPosLeadingCoeff (h : CoupledQuadraticRecurrence a
   | succ n ih =>
     obtain ⟨hAn, hA, hApos, hB, hBpos⟩ := ih
     have ha := h.a_pos (n + 1)
+    have hAs := h.A_succ n
+    have hBs := h.B_succ n
     obtain ⟨hdB, hposB⟩ := natDegree_linear_mul (b := b (n + 1)) ha hA hApos
-    have hq : (C (v (n + 1)) * B (n + 1)).natDegree < 2 * n + 2 + 1 :=
-      lt_of_le_of_lt (natDegree_C_mul_le _ _) (by lia)
-    obtain ⟨hdB', hposB'⟩ := natDegree_add_and_hasPosLeadingCoeff
-      (q := -(C (v (n + 1)) * B (n + 1))) hdB hposB (by rwa [natDegree_neg])
     obtain ⟨hdsq, hpossq⟩ := natDegree_sq_sub_and_hasPosLeadingCoeff (b := b (n + 1))
       (u := u (n + 1)) ha
-    have hmul : (((C (a (n + 1)) * X + C (b (n + 1))) ^ 2 - C (u (n + 1))) *
-        A (n + 1)).natDegree = 2 * n + 4 := by
-      rw [natDegree_mul hpossq.ne_zero hApos.ne_zero, hdsq, hA]
-      lia
-    have hmulpos : HasPosLeadingCoeff (((C (a (n + 1)) * X + C (b (n + 1))) ^ 2 -
-        C (u (n + 1))) * A (n + 1)) := by
-      unfold HasPosLeadingCoeff
-      rw [leadingCoeff_mul]
-      exact mul_pos hpossq hApos
-    have hq1 : (2 * C (v (n + 1)) * (C (a (n + 1)) * X + C (b (n + 1))) *
-        B (n + 1)).natDegree ≤ 2 * n + 2 := by
-      have e : (2 * C (v (n + 1)) * (C (a (n + 1)) * X + C (b (n + 1))) * B (n + 1) : ℝ[X]) =
-          C (2 * v (n + 1)) * ((C (a (n + 1)) * X + C (b (n + 1))) * B (n + 1)) := by
-        simp only [map_mul, map_ofNat]
-        ring
-      have hl := natDegree_linear_le (a := a (n + 1)) (b := b (n + 1))
-      rw [e]
-      refine (natDegree_C_mul_le _ _).trans (natDegree_mul_le.trans ?_)
-      lia
+    have hl := natDegree_linear_le (a := a (n + 1)) (b := b (n + 1))
+    generalize C (a (n + 1)) * X + C (b (n + 1)) = ℓ at hdB hposB hdsq hpossq hl hAs hBs
+    have hq1 : (2 * C (v (n + 1)) * ℓ * B (n + 1)).natDegree ≤ 2 * n + 2 := by
+      rw [show 2 * C (v (n + 1)) * ℓ * B (n + 1) = C (2 * v (n + 1)) * (ℓ * B (n + 1)) by
+        simp only [map_mul, map_ofNat]; ring]
+      exact (natDegree_C_mul_le _ _).trans (natDegree_mul_le.trans (by lia))
     have hq2 : (C (v (n + 1)) ^ 2 * A n).natDegree ≤ 2 * n :=
       natDegree_mul_le.trans (by simpa using hAn)
+    obtain ⟨hdB', hposB'⟩ := natDegree_add_and_hasPosLeadingCoeff
+      (q := -(C (v (n + 1)) * B (n + 1))) hdB hposB
+      (by rw [natDegree_neg]; exact lt_of_le_of_lt (natDegree_C_mul_le _ _) (by lia))
     obtain ⟨hdA', hposA'⟩ := natDegree_add_and_hasPosLeadingCoeff
-      (q := C (v (n + 1)) ^ 2 * A n - 2 * C (v (n + 1)) * (C (a (n + 1)) * X + C (b (n + 1))) *
-        B (n + 1)) hmul hmulpos (lt_of_le_of_lt (natDegree_sub_le _ _) (by lia))
-    have hAeq : A (n + 2) = ((C (a (n + 1)) * X + C (b (n + 1))) ^ 2 - C (u (n + 1))) *
-        A (n + 1) + (C (v (n + 1)) ^ 2 * A n - 2 * C (v (n + 1)) *
-          (C (a (n + 1)) * X + C (b (n + 1))) * B (n + 1)) := by
-      rw [h.A_succ n]
+      (q := C (v (n + 1)) ^ 2 * A n - 2 * C (v (n + 1)) * ℓ * B (n + 1))
+      (by rw [natDegree_mul hpossq.ne_zero hApos.ne_zero, hdsq, hA]; lia : (((ℓ) ^ 2 -
+        C (u (n + 1))) * A (n + 1)).natDegree = 2 * n + 4) (hpossq.mul hApos)
+      (lt_of_le_of_lt (natDegree_sub_le _ _) (by lia))
+    have hAeq : A (n + 2) = (ℓ ^ 2 - C (u (n + 1))) * A (n + 1) + (C (v (n + 1)) ^ 2 * A n -
+        2 * C (v (n + 1)) * ℓ * B (n + 1)) := by
+      rw [hAs]
       ring
-    refine ⟨by lia, ?_, ?_, ?_, ?_⟩
-    · rw [hAeq]
-      lia
-    · rwa [hAeq]
-    · rw [h.B_succ n, sub_eq_add_neg]
-      lia
-    · rwa [h.B_succ n, sub_eq_add_neg]
+    exact ⟨by lia, by rw [hAeq]; lia, by rwa [hAeq], by rw [hBs, sub_eq_add_neg]; lia,
+      by rwa [hBs, sub_eq_add_neg]⟩
 
 /-- `deg Aₙ = 2n` for `n ≥ 1`. -/
 theorem natDegree_A_succ (h : CoupledQuadraticRecurrence a b u v A B) (n : ℕ) :

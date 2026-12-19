@@ -951,8 +951,6 @@ boundary-aware next family `F.nextBoundary`, whose extra top index carries
 `D⁺_{m+1} = P` and `U⁺_{m+1} = 0`. -/
 theorem nextBoundary (hC : F.Conditions) : (F.nextBoundary).Conditions := by
   have hN := hC.next (ι := id) monotone_id
-  have hXP : Interl (X * F.P) (X * F.P) :=
-    Interl.refl fun _ => Splits.X.mul hC.splits_P
   have hAW_last (k : Fin m) :
       Interl ((F.nextBoundary).A k.castSucc) ((F.nextBoundary).W (Fin.last m)) := by
     simpa using interl_mul_X_of_interl (hC.interl_nextBoundary_A_last_A_castSucc k)
@@ -963,51 +961,41 @@ theorem nextBoundary (hC : F.Conditions) : (F.nextBoundary).Conditions := by
       ((F.nextBoundary).hasNonnegCoeffs_A _) ((F.nextBoundary).hasNonnegCoeffs_W k.castSucc)
   refine ⟨fun j l => ?_, fun j l hjl => ?_, fun j l => ?_, fun j j' hjj' => ?_,
     fun j j' hjj' => ?_, fun j l hjl => ?_⟩
-  · induction j using Fin.lastCases with
-    | last =>
-      induction l using Fin.lastCases with
-      | last => simpa using interl_zero_right F.P
-      | cast l => exact hC.interl_nextBoundary_D_last_U_castSucc l
-    | cast j =>
-      induction l using Fin.lastCases with
-      | last => simpa using interl_zero_right (F.S j)
-      | cast l => simpa using hN.interl_D_U j l
-  · induction l using Fin.lastCases with
-    | last => simpa using interl_zero_right ((F.nextBoundary).U j)
-    | cast l =>
-      induction j using Fin.lastCases with
-      | last => exact absurd hjl (Fin.castSucc_lt_last l).not_ge
-      | cast j => simpa using hN.interl_U_U_of_le j l (by simpa using hjl)
-  · induction j using Fin.lastCases with
-    | last =>
-      induction l using Fin.lastCases with
-      | last => exact hC.interl_nextBoundary_A_last_W_last
-      | cast l => exact hC.interl_nextBoundary_A_last_W_castSucc l
-    | cast j =>
-      induction l using Fin.lastCases with
-      | last => exact hAW_last j
-      | cast l => simpa using hN.interl_A_W j l
-  · induction j' using Fin.lastCases with
-    | last => exact absurd hjj' (not_lt.mpr (Fin.le_last j))
-    | cast j' =>
-      induction j using Fin.lastCases with
-      | last => exact hC.interl_nextBoundary_D_last_D_castSucc j'
-      | cast j => simpa using hN.interl_D_D_of_lt j j' (by simpa using hjj')
-  · induction j' using Fin.lastCases with
-    | last => exact absurd hjj' (not_lt.mpr (Fin.le_last j))
-    | cast j' =>
-      induction j using Fin.lastCases with
-      | last => exact hC.interl_nextBoundary_A_last_A_castSucc j'
-      | cast j => simpa using hN.interl_A_A_of_lt j j' (by simpa using hjj')
-  · induction l using Fin.lastCases with
-    | last =>
-      induction j using Fin.lastCases with
-      | last => simpa using hXP
-      | cast j => exact hWW_last j
-    | cast l =>
-      induction j using Fin.lastCases with
-      | last => exact absurd hjl (Fin.castSucc_lt_last l).not_ge
-      | cast j => simpa using hN.interl_W_W_of_le j l (by simpa using hjl)
+  · rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl <;>
+      rcases Fin.eq_castSucc_or_eq_last l with ⟨l, rfl⟩ | rfl
+    · simpa using hN.interl_D_U j l
+    · simpa using interl_zero_right (F.S j)
+    · exact hC.interl_nextBoundary_D_last_U_castSucc l
+    · simpa using interl_zero_right F.P
+  · rcases Fin.eq_castSucc_or_eq_last l with ⟨l, rfl⟩ | rfl
+    · rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl
+      · simpa using hN.interl_U_U_of_le j l (by simpa using hjl)
+      · exact absurd hjl (Fin.castSucc_lt_last l).not_ge
+    · simpa using interl_zero_right ((F.nextBoundary).U j)
+  · rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl <;>
+      rcases Fin.eq_castSucc_or_eq_last l with ⟨l, rfl⟩ | rfl
+    · simpa using hN.interl_A_W j l
+    · exact hAW_last j
+    · exact hC.interl_nextBoundary_A_last_W_castSucc l
+    · exact hC.interl_nextBoundary_A_last_W_last
+  · rcases Fin.eq_castSucc_or_eq_last j' with ⟨j', rfl⟩ | rfl
+    · rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl
+      · simpa using hN.interl_D_D_of_lt j j' (by simpa using hjj')
+      · exact hC.interl_nextBoundary_D_last_D_castSucc j'
+    · exact absurd hjj' (not_lt.mpr (Fin.le_last j))
+  · rcases Fin.eq_castSucc_or_eq_last j' with ⟨j', rfl⟩ | rfl
+    · rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl
+      · simpa using hN.interl_A_A_of_lt j j' (by simpa using hjj')
+      · exact hC.interl_nextBoundary_A_last_A_castSucc j'
+    · exact absurd hjj' (not_lt.mpr (Fin.le_last j))
+  · rcases Fin.eq_castSucc_or_eq_last l with ⟨l, rfl⟩ | rfl
+    · rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl
+      · simpa using hN.interl_W_W_of_le j l (by simpa using hjl)
+      · exact absurd hjl (Fin.castSucc_lt_last l).not_ge
+    · rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl
+      · exact hWW_last j
+      · simpa using (Interl.refl fun _ => Splits.X.mul hC.splits_P :
+          Interl (X * F.P) (X * F.P))
 
 end Conditions
 

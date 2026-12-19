@@ -231,58 +231,22 @@ private theorem binaryRun_weighted_sum_zero (n m : ℕ) (hm0 : 0 < m)
   let f := fun r => Nat.choose r 0 * Nat.choose (m - 1) (r - 1) *
     Nat.choose (n + 1 - m) r
   have hrestrict :
-      (∑ r ∈ Finset.Icc 1 n, f r) = ∑ r ∈ Finset.Icc 1 m, f r := by
-    symm
-    apply Finset.sum_subset
-    · intro r hr
-      exact Finset.mem_Icc.mpr
-        ⟨(Finset.mem_Icc.mp hr).1, (Finset.mem_Icc.mp hr).2.trans hm⟩
-    · intro r hrn hrm
-      have hmr : m < r := by
-        have hr1 := (Finset.mem_Icc.mp hrn).1
-        simp only [Finset.mem_Icc, hr1, true_and] at hrm
-        lia
-      have hlt : m - 1 < r - 1 := by lia
-      dsimp [f]
-      rw [Nat.choose_eq_zero_of_lt hlt]
-      simp
-  rw [show (∑ r ∈ Finset.Icc 1 n,
-      Nat.choose r 0 * Nat.choose (m - 1) (r - 1) *
-        Nat.choose (n + 1 - m) r) = ∑ r ∈ Finset.Icc 1 n, f r by rfl,
-    hrestrict]
-  calc
-    (∑ r ∈ Finset.Icc 1 m, f r) =
-        ∑ j ∈ Finset.range m,
-          Nat.choose (m - 1) j * Nat.choose (n + 1 - m) (j + 1) := by
-      have hIcc : Finset.Icc 1 m = Finset.Ico 1 (m + 1) := by
-        ext r
-        simp only [Finset.mem_Icc, Finset.mem_Ico]
-        lia
-      rw [hIcc, Finset.sum_Ico_eq_sum_range]
-      apply Finset.sum_congr rfl
-      intro j hj
-      dsimp [f]
-      simp [Nat.add_comm 1 j]
-    _ = ∑ r ∈ Finset.range (m + 1),
-          Nat.choose (n + 1 - m) r *
-            Nat.choose (m - 1) (m - r) := by
-      rw [Finset.sum_range_succ']
-      have hzero : Nat.choose (m - 1) m = 0 :=
-        Nat.choose_eq_zero_of_lt (by lia)
-      simp only [Nat.sub_zero, Nat.choose_zero_right, hzero, mul_zero,
-        add_zero]
-      apply Finset.sum_congr rfl
-      intro j hj
-      simp only [Finset.mem_range] at hj
-      have hcomp : m - (j + 1) = m - 1 - j := by lia
-      rw [hcomp, Nat.choose_symm (by lia : j ≤ m - 1)]
-      ring
-    _ = Nat.choose ((n + 1 - m) + (m - 1)) m := by
-      rw [Nat.add_choose_eq,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    _ = Nat.choose n m := by
-      have htop : n + 1 - m + (m - 1) = n := by lia
-      rw [htop]
+      (∑ r ∈ Finset.Icc 1 n, f r) = ∑ r ∈ Finset.Icc 1 m, f r :=
+    (Finset.sum_subset (Finset.Icc_subset_Icc_right hm) fun r hrn hrm => by
+      simp only [Finset.mem_Icc] at hrn hrm
+      simp [f, Nat.choose_eq_zero_of_lt (by lia : m - 1 < r - 1)]).symm
+  have hvan := Nat.add_choose_eq (n + 1 - m) (m - 1) m
+  rw [show n + 1 - m + (m - 1) = n by lia,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range_succ',
+    Nat.choose_eq_zero_of_lt (by lia : m - 1 < m - 0), mul_zero, add_zero] at hvan
+  change (∑ r ∈ Finset.Icc 1 n, f r) = _
+  rw [hrestrict, hvan, ← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
+    Nat.add_sub_cancel]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [Finset.mem_range] at hj
+  simp only [f, Nat.choose_zero_right, one_mul, Nat.add_sub_cancel_left]
+  rw [Nat.add_comm 1 j, show m - (j + 1) = m - 1 - j by lia, Nat.choose_symm (by lia)]
+  ring
 
 private theorem coeff_comp_binaryRunPolynomial_pos
     (n m k : ℕ) (hm0 : 0 < m) (hm : m ≤ n) (hk : k ≤ m)

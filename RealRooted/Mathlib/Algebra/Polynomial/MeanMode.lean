@@ -191,21 +191,21 @@ private lemma coeff_lt_coeff_succ_bernPoly (w : ι → ℝ) (s : Finset ι)
 omit [DecidableEq ι] in
 /-- If the mean is at most `k` and the `(k + 1)`-st coefficient is positive, then the
 coefficients strictly decrease from `k` to `k + 1`. -/
-private lemma coeff_succ_lt_coeff_bernPoly (w : ι → ℝ) (s : Finset ι)
+private theorem coeff_succ_lt_coeff_bernPoly (w : ι → ℝ) (s : Finset ι)
     (hw : ∀ i ∈ s, 0 ≤ w i ∧ w i ≤ 1) (k : ℕ) (hμ : ∑ i ∈ s, w i ≤ k)
     (hk : 0 < (bernPoly w s).coeff (k + 1)) :
     (bernPoly w s).coeff (k + 1) < (bernPoly w s).coeff k := by
   classical
   induction s using Finset.strongInduction generalizing k with
   | H s ih =>
-  have hn : k + 1 ≤ s.card := by
-    by_contra hc
-    push Not at hc
-    rw [coeff_eq_zero_of_natDegree_lt ((natDegree_bernPoly_le w s).trans_lt hc)] at hk
-    exact lt_irrefl _ hk
-  have hE : ∀ i ∈ s, 0 < 1 - w i →
-      0 < (bernPoly w (s.erase i)).coeff k - (bernPoly w (s.erase i)).coeff (k + 1) := by
+  have hn : ((k + 1 : ℕ) : ℝ) ≤ s.card := by
+    refine Nat.cast_le.2 (not_lt.1 fun hc => hk.ne' ?_)
+    exact coeff_eq_zero_of_natDegree_lt ((natDegree_bernPoly_le w s).trans_lt hc)
+  have hE : ∀ i ∈ s, w i < 1 →
+      0 < (1 - w i) ^ 2 *
+        ((bernPoly w (s.erase i)).coeff k - (bernPoly w (s.erase i)).coeff (k + 1)) := by
     intro i hi hwi
+    refine mul_pos (pow_pos (sub_pos.2 hwi) 2) ?_
     have hw' : ∀ j ∈ s.erase i, 0 ≤ w j ∧ w j ≤ 1 := fun j hj => hw j (mem_of_mem_erase hj)
     have hB := coeff_bernPoly_nonneg w (s.erase i) hw'
     have hA := hk
@@ -217,39 +217,25 @@ private lemma coeff_succ_lt_coeff_bernPoly (w : ι → ℝ) (s : Finset ι)
         rw [sum_erase_eq_sub hi]
         linarith
       linarith [ih (s.erase i) (erase_ssubset hi) hw' k hμ' hj]
-  have hex : ∃ i ∈ s, 0 < 1 - w i := by
-    by_contra hne
-    push Not at hne
-    have h1 : (s.card : ℝ) ≤ ∑ i ∈ s, w i := by
-      rw [card_eq_sum_ones, Nat.cast_sum, Nat.cast_one]
-      exact sum_le_sum fun i hi => by linarith [hne i hi]
-    have h2 : ((k + 1 : ℕ) : ℝ) ≤ s.card := by exact_mod_cast hn
-    push_cast at h2
+  obtain ⟨i₀, hi₀, h₀⟩ : ∃ i ∈ s, w i < 1 := by
+    refine exists_lt_of_sum_lt (g := fun _ => (1 : ℝ)) ?_
+    rw [sum_const, nsmul_eq_mul, mul_one]
+    push_cast at hn
     linarith
   have hS : 0 < ∑ i ∈ s, (1 - w i) ^ 2 *
       ((bernPoly w (s.erase i)).coeff k - (bernPoly w (s.erase i)).coeff (k + 1)) := by
-    refine sum_pos' (fun i hi => ?_) ?_
-    · rcases (sub_nonneg.2 (hw i hi).2).eq_or_lt with h | h
-      · rw [← h]
-        simp
-      · exact (mul_pos (pow_pos h 2) (hE i hi h)).le
-    · obtain ⟨i, hi, h⟩ := hex
-      exact ⟨i, hi, mul_pos (pow_pos h 2) (hE i hi h)⟩
-  have h2 := coeff_card_mul_bernPoly_sub w s k
-  have h3 : ((s.card : ℝ) - ∑ i ∈ s, w i) * (bernPoly w s).coeff (k + 1) =
-      ∑ i ∈ s, (1 - w i) * ((1 - w i) * (bernPoly w (s.erase i)).coeff (k + 1) +
-        w i * (bernPoly w (s.erase i)).coeff k) := by
-    have hc : (s.card : ℝ) - ∑ i ∈ s, w i = ∑ i ∈ s, (1 - w i) := by simp [sum_sub_distrib]
-    rw [hc, sum_mul]
-    exact sum_congr rfl fun i hi => by rw [bernPoly_erase w hi, coeff_bernFactor_mul_succ]
+    refine sum_pos' (fun i hi => ?_) ⟨i₀, hi₀, hE i₀ hi₀ h₀⟩
+    rcases (hw i hi).2.lt_or_eq with h | h
+    · exact (hE i hi h).le
+    · simp [h]
   have h4 : ((s.card : ℝ) - k) * (bernPoly w s).coeff k -
       ((s.card : ℝ) - ∑ i ∈ s, w i) * (bernPoly w s).coeff (k + 1) =
       ∑ i ∈ s, (1 - w i) ^ 2 *
         ((bernPoly w (s.erase i)).coeff k - (bernPoly w (s.erase i)).coeff (k + 1)) := by
-    rw [h2, h3, ← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => by ring
-  have hn' : ((k + 1 : ℕ) : ℝ) ≤ s.card := by exact_mod_cast hn
-  push_cast at hn'
+    have hc : (s.card : ℝ) - ∑ i ∈ s, w i = ∑ i ∈ s, (1 - w i) := by simp [sum_sub_distrib]
+    rw [coeff_card_mul_bernPoly_sub, hc, sum_mul, ← sum_sub_distrib]
+    exact sum_congr rfl fun i hi => by rw [bernPoly_erase w hi, coeff_bernFactor_mul_succ]; ring
+  push_cast at hn
   nlinarith [mul_le_mul_of_nonneg_right hμ hk.le]
 
 private lemma X_sub_C_eq_C_mul_bernFactor {a : ℝ} (ha : a ≤ 0) :

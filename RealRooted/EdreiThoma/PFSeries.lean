@@ -104,61 +104,47 @@ theorem IsPolyaFreqSeq.exists_inverse {a : ℕ → ℝ} (h : IsPolyaFreqSeq a) (
       a k * ((-1) ^ (n - k) * b (n - k)) = if n = 0 then 1 else 0 := by
   set c : ℕ → ℝ := fun n => PowerSeries.coeff n (PowerSeries.mk a)⁻¹ with hc
   have hcc : PowerSeries.constantCoeff (PowerSeries.mk a) ≠ 0 := by simp [h0]
+  have hconv : ∀ (n : ℕ) (x y : PowerSeries ℝ), x * y = 1 →
+      ∑ k ∈ Finset.range (n + 1), PowerSeries.coeff k x * PowerSeries.coeff (n - k) y =
+        if n = 0 then 1 else 0 := by
+    intro n x y hxy
+    have := congrArg (PowerSeries.coeff n) hxy
+    rwa [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+      (fun p q => PowerSeries.coeff p x * PowerSeries.coeff q y), PowerSeries.coeff_one] at this
   have hconv1 : ∀ n, ∑ k ∈ Finset.range (n + 1), a k * c (n - k) =
-      if n = 0 then 1 else 0 := by
-    intro n
-    have := congrArg (PowerSeries.coeff n) (PowerSeries.mul_inv_cancel _ hcc)
-    rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun p q => PowerSeries.coeff p (PowerSeries.mk a) *
-        PowerSeries.coeff q (PowerSeries.mk a)⁻¹),
-      PowerSeries.coeff_one] at this
-    simpa [hc] using this
+      if n = 0 then 1 else 0 := fun n => by
+    simpa [hc] using hconv n _ _ (PowerSeries.mul_inv_cancel _ hcc)
   have hconv2 : ∀ n, ∑ k ∈ Finset.range (n + 1), c k * a (n - k) =
-      if n = 0 then 1 else 0 := by
-    intro n
-    have := congrArg (PowerSeries.coeff n) (PowerSeries.inv_mul_cancel _ hcc)
-    rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun p q => PowerSeries.coeff p (PowerSeries.mk a)⁻¹ *
-        PowerSeries.coeff q (PowerSeries.mk a)),
-      PowerSeries.coeff_one] at this
-    simpa [hc] using this
-  refine ⟨fun n => (-1) ^ n * c n, ?_, ?_, ?_⟩
+      if n = 0 then 1 else 0 := fun n => by
+    simpa [hc] using hconv n _ _ (PowerSeries.inv_mul_cancel _ hcc)
+  have hsq (m : ℕ) : ((-1 : ℝ) ^ m) * (-1) ^ m = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]; simp
+  refine ⟨fun n => (-1) ^ n * c n, ?_, by simp [hc, h0], fun n => ?_⟩
   · intro k r cc hr hcc'
     set N := (∑ i, (r i + cc i)) + 1 with hN
-    have hrN : ∀ i, r i < N := fun i => by
+    have hrN : ∀ i, r i < N ∧ cc i < N := fun i => by
       have := Finset.single_le_sum (f := fun i => r i + cc i) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ i)
       lia
-    have hcN : ∀ i, cc i < N := fun i => by
-      have := Finset.single_le_sum (f := fun i => r i + cc i) (fun _ _ => Nat.zero_le _)
-        (Finset.mem_univ i)
-      lia
-    have htrunc : (toepMat a N).IsTotallyNonneg := by
-      intro m f g hf hg
-      convert h (rows := fun i => (f i : ℕ)) (cols := fun i => (g i : ℕ))
-        (fun _ _ hij => hf hij) (fun _ _ hij => hg hij) using 1
-      congr 1
-    have hinv := Matrix.tn_inverse (toepMat a N) (toepMat c N) (toepMat_mul hconv2 N)
-      (toepMat_det h0 N) htrunc
-    have hminor := hinv (rows := fun i => (⟨r i, hrN i⟩ : Fin N))
-      (cols := fun i => (⟨cc i, hcN i⟩ : Fin N))
+    have htrunc : (toepMat a N).IsTotallyNonneg := fun m f g hf hg =>
+      h (rows := fun i => (f i : ℕ)) (cols := fun i => (g i : ℕ))
+        (fun _ _ hij => hf hij) (fun _ _ hij => hg hij)
+    have hminor := Matrix.tn_inverse (toepMat a N) (toepMat c N) (toepMat_mul hconv2 N)
+      (toepMat_det h0 N) htrunc (rows := fun i => (⟨r i, (hrN i).1⟩ : Fin N))
+      (cols := fun i => (⟨cc i, (hrN i).2⟩ : Fin N))
       (fun _ _ hij => hr hij) (fun _ _ hij => hcc' hij)
     convert hminor using 2
     ext i j
     simp only [Matrix.submatrix_apply, Matrix.of_apply, toepMat, toeplitz_apply]
     split_ifs with hle
-    · have : (-1 : ℝ) ^ r i = (-1) ^ (r i - cc j) * (-1) ^ cc j := by rw [← pow_add]; congr 1; lia
-      rw [this]
-      have h2 : ((-1 : ℝ) ^ cc j) * (-1) ^ cc j = 1 := by rw [← pow_add, ← two_mul, pow_mul]; simp
-      linear_combination (-(-1) ^ (r i - cc j) * c (r i - cc j)) * h2
+    · rw [show (-1 : ℝ) ^ r i = (-1) ^ (r i - cc j) * (-1) ^ cc j by
+        rw [← pow_add, Nat.sub_add_cancel hle]]
+      linear_combination (-(-1) ^ (r i - cc j) * c (r i - cc j)) * hsq (cc j)
     · simp
-  · simp [hc, h0]
-  · intro n
-    rw [← hconv1 n]
-    apply Finset.sum_congr rfl
-    intro k _
-    change a k * ((-1) ^ (n - k) * ((-1) ^ (n - k) * c (n - k))) = _
-    rw [← mul_assoc ((-1 : ℝ) ^ (n - k)), ← pow_add, ← two_mul, pow_mul]; simp
+  rw [← hconv1 n]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  change a k * ((-1) ^ (n - k) * ((-1) ^ (n - k) * c (n - k))) = _
+  rw [← mul_assoc ((-1 : ℝ) ^ (n - k)), hsq, one_mul]
 
 /-! ## Auxiliary results toward (v)/(vi) -/
 
