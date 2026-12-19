@@ -77,34 +77,15 @@ private theorem strictInterl_rational_sum
   let W : Option ι → ℝ[X] := fun j => j.elim
     (if U.natDegree = 0 then 0 else C l * X)
     (fun j => C b * X - C (d * r j))
-  let v := insert none (s.image some)
-  have hv (H : Option ι → ℝ[X]) :
-      ∑ j ∈ v, H j = H none + ∑ j ∈ s, H (some j) := by
-    rw [sum_insert (by simp only [mem_image, Option.some_ne_none, and_false,
-      exists_false, not_false_eq_true]), sum_image]
-    exact fun _ _ _ _ h => Option.some.inj h
-  have hmem (j : ι) (hj : some j ∈ v) : j ∈ s := by
-    simpa only [v, mem_insert, Option.some_ne_none, mem_image,
-      Option.some.injEq, exists_eq_right, false_or] using hj
-  have hG : ∀ j ∈ v, StrictInterl (G j) U := by
-    intro j hj
-    cases j with
-    | none =>
-      dsimp only [G, Option.elim_none]
+  have hG : ∀ j ∈ s.insertNone, StrictInterl (G j) U ∧ HasNonnegCoeffs (G j) := by
+    rintro (_ | j) hj
+    · dsimp only [G, Option.elim_none]
       split_ifs with hz
-      · exact StrictInterl.refl hUne hU.splits
-      · exact (derivative_interlaces_of_natDegree_ne_zero hU.splits hz).toStrictInterl
-    | some j => exact hV j (hmem j hj)
-  have hGnn : ∀ j ∈ v, HasNonnegCoeffs (G j) := by
-    intro j hj
-    cases j with
-    | none =>
-      dsimp only [G, Option.elim_none]
-      split_ifs
-      · exact hU.hasNonnegCoeffs
-      · exact hU.hasNonnegCoeffs.derivative
-    | some j => exact hVnn j (hmem j hj)
-  have hW : ∀ j ∈ v, ∀ x, U.IsRoot x → (W j).eval x ≤ 0 := by
+      · exact ⟨StrictInterl.refl hUne hU.splits, hU.hasNonnegCoeffs⟩
+      · exact ⟨(derivative_interlaces_of_natDegree_ne_zero hU.splits hz).toStrictInterl,
+          hU.hasNonnegCoeffs.derivative⟩
+    · exact ⟨hV j (Finset.some_mem_insertNone.1 hj), hVnn j (Finset.some_mem_insertNone.1 hj)⟩
+  have hW : ∀ j ∈ s.insertNone, ∀ x, U.IsRoot x → (W j).eval x ≤ 0 := by
     intro j hj x hx
     have hx0 := hU.roots_nonpos x ((Polynomial.mem_roots hUne).mpr hx)
     cases j with
@@ -116,18 +97,17 @@ private theorem strictInterl_rational_sum
     | some j =>
       simp only [W, Option.elim_some, eval_sub, eval_mul, eval_C, eval_X]
       exact sub_nonpos.mpr ((mul_nonpos_of_nonneg_of_nonpos hb hx0).trans
-        (mul_nonneg hd (hr j (hmem j hj))))
-  have hform : A * U + ∑ j ∈ v, W j * G j = F := by
-    rw [hv, hrec]
+        (mul_nonneg hd (hr j (Finset.some_mem_insertNone.1 hj))))
+  have hform : A * U + ∑ j ∈ s.insertNone, W j * G j = F := by
+    rw [Finset.sum_insertNone, hrec]
     dsimp only [W, G, Option.elim_none, Option.elim_some]
     split_ifs with hz
     · rw [Polynomial.derivative_eq_zero.mpr hz, mul_zero, zero_mul, add_zero, zero_add]
     · ring
-  have H := LiuWang.strictInterl_mul_add_sum_mul_of_eval_nonpos_of_pos
-    (hU.hasNonnegCoeffs.pos_leadingCoeff hUne) hU.splits hG
-    (fun j hj => (hGnn j hj).pos_leadingCoeff (hG j hj).1.1) hW
+  exact hform ▸ LiuWang.strictInterl_mul_add_sum_mul_of_eval_nonpos_of_pos
+    (hU.hasNonnegCoeffs.pos_leadingCoeff hUne) hU.splits (fun j hj => (hG j hj).1)
+    (fun j hj => (hG j hj).2.pos_leadingCoeff (hG j hj).1.1.1) hW
     (hform.symm ▸ hFpos) (hform.symm ▸ hlo) (hform.symm ▸ hhi)
-  exact hform ▸ H
 
 /-- Degree control for the rational-ODE deletion expansion. -/
 private theorem natDegree_rational_sum_le

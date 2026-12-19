@@ -208,67 +208,37 @@ theorem aswKarlinSectorThreshold_le_abs_arg_of_im_ne_zero {p : ℝ[X]} {z : ℂ}
     (him : z.im ≠ 0) :
     aswSectorThreshold p.natDegree order ≤ |z.arg| := by
   by_contra hnot
-  have hθlt :
-      |z.arg| < aswSectorThreshold p.natDegree order :=
-    lt_of_not_ge hnot
-  have hden_pos :=
-    aswSectorThreshold_denom_pos p.natDegree order hdegree horder
-  have hspan_cast :
-      ((p.natDegree + order - 1 : ℕ) : ℝ) =
-        (order : ℝ) + p.natDegree - 1 := by
+  have hden_pos := aswSectorThreshold_denom_pos p.natDegree order hdegree horder
+  have hspan_cast : ((p.natDegree + order - 1 : ℕ) : ℝ) = (order : ℝ) + p.natDegree - 1 := by
     rw [Nat.cast_sub (by lia)]
     push_cast
     ring
-  have hmul := mul_lt_mul_of_pos_left hθlt hden_pos
-  have hnormalize :
-      ((order : ℝ) + p.natDegree - 1) *
-          aswSectorThreshold p.natDegree order =
-        (order : ℝ) * Real.pi := by
-    rw [aswSectorThreshold]
-    field_simp [hden_pos.ne']
-  rw [hnormalize] at hmul
-  have hslope_lt :
-      (((p.natDegree + order - 1 : ℕ) : ℝ) * |z.arg|) /
-          Real.pi < (order : ℝ) := by
-    apply (div_lt_iff₀ Real.pi_pos).2
-    rwa [hspan_cast]
-  let gap : ℝ :=
-    (order : ℝ) -
-      (((p.natDegree + order - 1 : ℕ) : ℝ) * |z.arg|) / Real.pi
-  have hgap : 0 < gap := by
-    dsimp [gap]
-    linarith
-  obtain ⟨blocks, hblocks⟩ := exists_nat_gt (3 / gap)
+  have hmul := mul_lt_mul_of_pos_left (lt_of_not_ge hnot) hden_pos
+  rw [show ((order : ℝ) + p.natDegree - 1) * aswSectorThreshold p.natDegree order =
+    (order : ℝ) * Real.pi by rw [aswSectorThreshold]; field_simp [hden_pos.ne']] at hmul
+  set r : ℝ := (((p.natDegree + order - 1 : ℕ) : ℝ) * |z.arg|) / Real.pi with hr
+  have hgap : 0 < (order : ℝ) - r := by
+    rw [sub_pos, hr, div_lt_iff₀ Real.pi_pos, hspan_cast]
+    exact hmul
+  obtain ⟨blocks, hblocks⟩ := exists_nat_gt (3 / ((order : ℝ) - r))
   have hblocks_pos : 0 < blocks := by
-    have hfrac : (0 : ℝ) < 3 / gap := by positivity
-    exact_mod_cast hfrac.trans hblocks
-  have hlarge : (3 : ℝ) < (blocks : ℝ) * gap := by
-    have hmulGap := mul_lt_mul_of_pos_right hblocks hgap
-    rwa [div_mul_cancel₀ _ hgap.ne'] at hmulGap
+    exact_mod_cast (div_pos three_pos hgap).trans hblocks
+  have hlarge : (3 : ℝ) < (blocks : ℝ) * ((order : ℝ) - r) := (div_lt_iff₀ hgap).1 hblocks
   have hlower :=
-    aswKarlinRepeatedSineVariationLowerBound
-      hz hdegree hconst hpf horder hblocks_pos him
+    aswKarlinRepeatedSineVariationLowerBound hz hdegree hconst hpf horder hblocks_pos him
   have hupper :=
-    signVariations_aswKarlinSineVector_le_floor_div_pi_abs
-      z.arg p.natDegree order blocks
-  let x : ℝ :=
-    (((blocks * (p.natDegree + order - 1) : ℕ) : ℝ) * |z.arg|) /
-      Real.pi
+    signVariations_aswKarlinSineVector_le_floor_div_pi_abs z.arg p.natDegree order blocks
+  let x : ℝ := (((blocks * (p.natDegree + order - 1) : ℕ) : ℝ) * |z.arg|) / Real.pi
   have hnat : blocks * order ≤ ⌊x⌋₊ + 3 := by
     dsimp [x]
     lia
   have hcast : ((blocks * order : ℕ) : ℝ) ≤ (⌊x⌋₊ : ℝ) + 3 := by exact_mod_cast hnat
   have hfloor : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le (by dsimp [x]; positivity)
-  have hx_eq :
-      x =
-        (blocks : ℝ) *
-          ((((p.natDegree + order - 1 : ℕ) : ℝ) * |z.arg|) /
-            Real.pi) := by
-    dsimp [x]
+  have hx_eq : x = (blocks : ℝ) * r := by
+    dsimp [x, r]
     push_cast
     ring
   rw [hx_eq] at hcast hfloor
-  dsimp [gap] at hlarge
   push_cast at hcast
   linarith
 

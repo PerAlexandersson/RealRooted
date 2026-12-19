@@ -73,55 +73,23 @@ private theorem strict_gap_of_smaller_minors
   let M := A.submatrix rows u
   have hrowsSmall : StrictMono (rows ∘ Fin.castSucc) :=
     hrows.comp Fin.strictMono_castSucc
-  have hmiddle : StrictMono (fun j : Fin (q + 1) => j.castSucc.succ) :=
-    Fin.strictMono_succ.comp Fin.strictMono_castSucc
-  have hABcols : StrictMono (fun j : Fin (q + 1) =>
-      (r.castSucc.succAbove j).succ) :=
-    Fin.strictMono_succ.comp (Fin.strictMono_succAbove r.castSucc)
-  have hBCcols : StrictMono (fun j : Fin (q + 1) =>
-      (r.succ.succAbove j).castSucc) :=
-    Fin.strictMono_castSucc.comp (Fin.strictMono_succAbove r.succ)
-  have hpivot : 0 < (M.submatrix Fin.castSucc
-      (fun j : Fin (q + 1) => j.castSucc.succ)).det := by
-    change 0 < (A.submatrix (rows ∘ Fin.castSucc)
-      (u ∘ fun j : Fin (q + 1) => j.castSucc.succ)).det
-    exact hsmall _ _ hrowsSmall (hu.comp hmiddle)
-  have hAB : 0 < (M.submatrix Fin.castSucc
-      (fun j : Fin (q + 1) => (r.castSucc.succAbove j).succ)).det := by
-    change 0 < (A.submatrix (rows ∘ Fin.castSucc)
-      (u ∘ fun j : Fin (q + 1) => (r.castSucc.succAbove j).succ)).det
-    exact hsmall _ _ hrowsSmall (hu.comp hABcols)
-  have hBC : 0 < (M.submatrix Fin.castSucc
-      (fun j : Fin (q + 1) => (r.succ.succAbove j).castSucc)).det := by
-    change 0 < (A.submatrix (rows ∘ Fin.castSucc)
-      (u ∘ fun j : Fin (q + 1) => (r.succ.succAbove j).castSucc)).det
-    exact hsmall _ _ hrowsSmall (hu.comp hBCcols)
+  have hsm (f : Fin (q + 1) → Fin (q + 3)) (hf : StrictMono f) :
+      0 < (M.submatrix Fin.castSucc f).det := hsmall _ _ hrowsSmall (hu.comp hf)
   have hu0 : u 0 = cols 0 := by
     simpa only [Function.comp_apply, Fin.succ_castSucc, Fin.succAbove_zero_of_interior] using
       congrFun hdel 0
   have hulast : u (Fin.last (q + 2)) = cols (Fin.last (q + 1)) := by
     simpa only [Function.comp_apply, Fin.succ_castSucc, Fin.succAbove_last_of_interior] using
       congrFun hdel (Fin.last (q + 1))
-  have hdeleteLastCols : StrictMono (u ∘ Fin.castSucc) := hu.comp Fin.strictMono_castSucc
-  have hdeleteZeroCols : StrictMono (u ∘ Fin.succ) := hu.comp Fin.strictMono_succ
-  have hdeleteLastSpan :
-      ((u ∘ Fin.castSucc) (Fin.last (q + 1))).val - ((u ∘ Fin.castSucc) 0).val <
-        (cols (Fin.last (q + 1))).val - (cols 0).val := by
-    rw [← hu0, ← hulast]
-    exact hu.span_castSucc_last_lt
-  have hdeleteZeroSpan :
-      ((u ∘ Fin.succ) (Fin.last (q + 1))).val - ((u ∘ Fin.succ) 0).val <
-        (cols (Fin.last (q + 1))).val - (cols 0).val := by
-    rw [← hu0, ← hulast]
-    simpa only [Function.comp_apply, Fin.succ_last] using hu.span_succ_zero_lt
-  have hdeleteLast : 0 < (M.submatrix id Fin.castSucc).det := by
-    change 0 < (A.submatrix rows (u ∘ Fin.castSucc)).det
-    exact hspan _ hdeleteLastCols hdeleteLastSpan
-  have hdeleteZero : 0 < (M.submatrix id Fin.succ).det := by
-    change 0 < (A.submatrix rows (u ∘ Fin.succ)).det
-    exact hspan _ hdeleteZeroCols hdeleteZeroSpan
-  have hgap := det_delete_interior_pos_of_ordered_plucker M r hpivot
-    hdeleteLast hdeleteZero hAB hBC
+  have hgap := det_delete_interior_pos_of_ordered_plucker M r
+    (hsm _ (Fin.strictMono_succ.comp Fin.strictMono_castSucc))
+    (hspan _ (hu.comp Fin.strictMono_castSucc)
+      (by rw [← hu0, ← hulast]; exact hu.span_castSucc_last_lt))
+    (hspan _ (hu.comp Fin.strictMono_succ) (by
+      rw [← hu0, ← hulast]
+      simpa only [Function.comp_apply, Fin.succ_last] using hu.span_succ_zero_lt))
+    (hsm _ (Fin.strictMono_succ.comp (Fin.strictMono_succAbove _)))
+    (hsm _ (Fin.strictMono_castSucc.comp (Fin.strictMono_succAbove _)))
   change (A.submatrix rows (u ∘ r.castSucc.succ.succAbove)).det > 0 at hgap
   rwa [hdel] at hgap
 

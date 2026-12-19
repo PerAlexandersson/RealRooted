@@ -582,74 +582,57 @@ private lemma mem_K_S {n : ℕ} (x y : Fin n → ℝ) : ptS x y ∈ K n := by
     rw [this]; exact vecMulVec_psd _
   · ext i j; erw [Matrix.of_apply]; simp [vecMulVec_apply, mul_comm]
 
-private lemma forward {n : ℕ} (H₀ H₁ H₂ : Matrix (Fin n) (Fin n) ℝ)
+private theorem forward {n : ℕ} (H₀ H₁ H₂ : Matrix (Fin n) (Fin n) ℝ)
     (h₀ : H₀.IsHermitian) (h₁ : H₁.IsHermitian) (h₂ : H₂.IsHermitian)
     (hP : ∀ t : ℝ, 0 ≤ t → (H₀ + t • H₁ + t ^ 2 • H₂).PosSemidef) :
     ∃ S Z : Matrix (Fin n) (Fin n) ℝ, Z.PosSemidef ∧
       (Matrix.fromBlocks H₀ S Sᵀ H₂).PosSemidef ∧ H₁ = S + Sᵀ + Z := by
-  have hPq : ∀ t : ℝ, 0 ≤ t →
-      ∀ x, 0 ≤ x ⬝ᵥ ((H₀ + t • H₁ + t ^ 2 • H₂) *ᵥ x) :=
+  have hPq : ∀ t : ℝ, 0 ≤ t → ∀ x, 0 ≤ x ⬝ᵥ ((H₀ + t • H₁ + t ^ 2 • H₂) *ᵥ x) :=
     fun t ht x => psd_quad (hP t ht) x
   have hH2 : H₂.PosSemidef := by
-    apply PosSemidef.of_dotProduct_mulVec_nonneg h₂
-    intro x
+    refine PosSemidef.of_dotProduct_mulVec_nonneg h₂ fun x => ?_
     rw [star_trivial]
-    apply scalar_lead_nonneg (x ⬝ᵥ (H₀ *ᵥ x)) (x ⬝ᵥ (H₁ *ᵥ x))
-    intro t ht
-    have := hPq t ht x
-    simpa [add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul] using this
-  let H : E n := (H₀, H₁, H₂)
+    refine scalar_lead_nonneg (x ⬝ᵥ (H₀ *ᵥ x)) (x ⬝ᵥ (H₁ *ᵥ x)) _ fun t ht => ?_
+    simpa [add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul] using hPq t ht x
   by_contra hcon
-  have hH : H ∉ K n := hcon
-  obtain ⟨f, u, hfK, hfH⟩ := geometric_hahn_banach_closed_point (K_convex n) (K_closed n) hH
+  obtain ⟨f, u, hfK, hfH⟩ := geometric_hahn_banach_closed_point (K_convex n) (K_closed n)
+    (show ((H₀, H₁, H₂) : E n) ∉ K n from hcon)
   have hu : 0 < u := by simpa using hfK 0 (zero_mem_K n)
-  have hfK' : ∀ a ∈ K n, f a ≤ 0 := by
-    intro a ha
-    by_contra hpos
-    rw [not_le] at hpos
-    have := hfK ((u / f a + 1) • a) (K_smul ha (by positivity))
-    rw [map_smul, smul_eq_mul, add_mul, div_mul_cancel₀ _ hpos.ne'] at this
-    linarith
   obtain ⟨Y₀, Y₁, Y₂, hY⟩ := functional_repr (-f)
   have hYK : ∀ a ∈ K n, 0 ≤ pair Y₀ (Matrix.of a.1) + pair Y₁ (Matrix.of a.2.1) +
-      pair Y₂ (Matrix.of a.2.2) := by
-    intro a ha
-    rw [← hY]; simp only [_root_.neg_apply]; linarith [hfK' a ha]
+      pair Y₂ (Matrix.of a.2.2) := fun a ha => by
+    rw [← hY]
+    by_contra hpos
+    have := hfK ((u / f a + 1) • a) (K_smul ha (by simp at hpos; positivity))
+    simp only [neg_apply, Left.nonneg_neg_iff, not_le] at hpos
+    rw [map_smul, smul_eq_mul, add_mul, div_mul_cancel₀ _ hpos.ne'] at this
+    linarith
   have hYH : pair Y₀ H₀ + pair Y₁ H₁ + pair Y₂ H₂ < 0 := by
-    have := hY H
+    have := hY (H₀, H₁, H₂)
     simp only [_root_.neg_apply] at this
-    change -f H = pair Y₀ H₀ + pair Y₁ H₁ + pair Y₂ H₂ at this
+    change -f (H₀, H₁, H₂) = pair Y₀ H₀ + pair Y₁ H₁ + pair Y₂ H₂ at this
     linarith
   have hZq : ∀ x, 0 ≤ x ⬝ᵥ (Y₁ *ᵥ x) := by
     intro x
     have := hYK _ (mem_K_Z x)
-    have e0 : pair Y₀ (Matrix.of (0 : Fin n → Fin n → ℝ)) = 0 := by simp [pair]
-    have e2 : pair Y₂ (Matrix.of (0 : Fin n → Fin n → ℝ)) = 0 := by simp [pair]
-    simp only [e0, e2] at this
+    simp only [show ∀ Y, pair Y (Matrix.of (0 : Fin n → Fin n → ℝ)) = 0 by simp [pair]] at this
     change 0 ≤ 0 + pair Y₁ (vecMulVec x x) + 0 at this
     rw [pair_vecMulVec] at this
     linarith
-  have hSq : ∀ x y,
-      0 ≤ x ⬝ᵥ (Y₀ *ᵥ x) + (x ⬝ᵥ (Y₁ *ᵥ y) + y ⬝ᵥ (Y₁ *ᵥ x)) +
-      y ⬝ᵥ (Y₂ *ᵥ y) := by
-    intro x y
-    have h := hYK _ (mem_K_S x y)
-    have e0 : pair Y₀ (Matrix.of (ptS x y).1) = x ⬝ᵥ (Y₀ *ᵥ x) := pair_vecMulVec _ _ _
-    have e1 : pair Y₁ (Matrix.of (ptS x y).2.1) =
-        x ⬝ᵥ (Y₁ *ᵥ y) + y ⬝ᵥ (Y₁ *ᵥ x) := by
-      rw [← pair_vecMulVec, ← pair_vecMulVec]
-      simp only [pair, ← Finset.sum_add_distrib, ← mul_add]
-      rfl
-    have e2 : pair Y₂ (Matrix.of (ptS x y).2.2) = y ⬝ᵥ (Y₂ *ᵥ y) := pair_vecMulVec _ _ _
-    rw [e0, e1, e2] at h
-    linarith
-  have hd := dual H₀ H₁ H₂ ((1 / 2 : ℝ) • (Y₀ + Y₀ᵀ))
-    ((1 / 2 : ℝ) • (Y₁ + Y₁ᵀ))
+  have hd := dual H₀ H₁ H₂ ((1 / 2 : ℝ) • (Y₀ + Y₀ᵀ)) ((1 / 2 : ℝ) • (Y₁ + Y₁ᵀ))
     ((1 / 2 : ℝ) • (Y₂ + Y₂ᵀ)) hPq hH2 (sym_herm Y₀)
     (PosSemidef.of_dotProduct_mulVec_nonneg (sym_herm Y₁) (fun x => by
       rw [star_trivial, quad_sym]; linarith [hZq x]))
     (sym_herm Y₂) (fun x y => by
-      rw [quad_sym, quad_sym, quad_sym]; linarith [hSq x y])
+      rw [quad_sym, quad_sym, quad_sym]
+      have h := hYK _ (mem_K_S x y)
+      change 0 ≤ pair Y₀ (vecMulVec x x) + pair Y₁ (vecMulVec x y + vecMulVec y x) +
+        pair Y₂ (vecMulVec y y) at h
+      have e : ∀ Y : Matrix (Fin n) (Fin n) ℝ, pair Y (vecMulVec x y + vecMulVec y x) =
+          pair Y (vecMulVec x y) + pair Y (vecMulVec y x) := fun Y => by
+        simp [pair, ← Finset.sum_add_distrib, mul_add]
+      simp only [e, pair_vecMulVec] at h
+      linarith)
   rw [pair_sym _ _ (herm_T h₀), pair_sym _ _ (herm_T h₁), pair_sym _ _ (herm_T h₂)] at hd
   linarith
 

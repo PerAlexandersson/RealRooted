@@ -114,66 +114,39 @@ theorem exists_comparison_root_lt_roots_of_pos
     (hrs : rs.Pairwise (· < ·)) (hrs_eq : (↑rs : Multiset ℝ) = q.roots)
     (hrs_len : rs.length = m) (hm : 1 ≤ m) :
     ∃ e, (generalComparison κ a b v q).IsRoot e ∧ ∀ r ∈ q.roots, e < r := by
-  obtain ⟨r0, tl, rfl⟩ : ∃ r0 tl, rs = r0 :: tl := by
-    cases rs with
-    | nil =>
-        simp only [List.length_nil] at hrs_len
-        lia
-    | cons r0 tl => exact ⟨r0, tl, rfl⟩
-  have hr0_roots : r0 ∈ q.roots := by
-    rw [← hrs_eq]
-    simp
+  obtain ⟨r0, tl, rfl⟩ := List.exists_cons_of_length_pos (by lia : 0 < rs.length)
+  have hr0_roots : r0 ∈ q.roots := by simp [← hrs_eq]
   have hr0root : q.IsRoot r0 := isRoot_of_mem_roots hr0_roots
   have hr0neg : r0 < 0 := hq.2.2.2.2 r0 hr0_roots
   have hall : ∀ r ∈ tl, r0 < r := fun r hr => List.rel_of_pairwise_cons hrs hr
   have hcnt : q.roots.countP (fun r => r0 < r) = m - 1 := by
-    rw [← hrs_eq, Multiset.coe_countP, List.countP_cons]
-    have hall' : tl.countP (fun r => decide (r0 < r)) = tl.length :=
-      List.countP_eq_length.mpr (fun x hx => by simpa using hall x hx)
-    simp only [hall', lt_self_iff_false, decide_false, Bool.false_eq_true, ite_false]
+    rw [← hrs_eq, Multiset.coe_countP, List.countP_cons,
+      List.countP_eq_length.mpr (fun x hx => by simpa using hall x hx)]
     simp only [List.length_cons] at hrs_len
-    lia
+    simpa using (by lia : tl.length = m - 1)
   have hder := deriv_at_root_sign hq.2.1 hq.2.2.2.1 r0 hr0_roots
     (hq.2.2.1.roots_count_eq_one hr0root)
   rw [hcnt] at hder
   obtain ⟨hGdeg, hGlc⟩ := generalComparison_natDegree_of_v_ne_zero κ a b v q m hv.ne' hqdeg
     hq.2.2.2.1
-  have hGpos : 0 < (generalComparison κ a b v q).leadingCoeff := by
-    rw [hGlc]
-    exact mul_pos hv hq.2.2.2.1
-  obtain ⟨R, hR, hRsign⟩ := exists_left_endpoint_sign hGdeg hGpos r0
+  obtain ⟨R, hR, hRsign⟩ := exists_left_endpoint_sign hGdeg (hGlc ▸ mul_pos hv hq.2.2.2.1) r0
   have hG0 : (generalComparison κ a b v q).eval r0 = 2 * κ * r0 * q.derivative.eval r0 := by
     rw [generalComparison]
     simp only [eval_add, eval_mul, eval_C, eval_X, theta, hr0root.eq_zero]
     ring
-  have hsq : (-1 : ℝ) ^ (m - 1) * (-1 : ℝ) ^ (m - 1) = 1 := by
-    rw [← pow_add]
-    exact Even.neg_one_pow ⟨m - 1, rfl⟩
   have hpow : (-1 : ℝ) ^ (m + 1) = (-1 : ℝ) ^ (m - 1) := by
-    have : m + 1 = (m - 1) + 2 := by lia
-    rw [this, pow_add]
+    rw [show m + 1 = (m - 1) + 2 by lia, pow_add]
     norm_num
   rw [hpow] at hRsign
   have hprod : 0 < (generalComparison κ a b v q).eval R * q.derivative.eval r0 := by
-    have h := mul_pos hRsign hder
-    have : (-1 : ℝ) ^ (m - 1) * (generalComparison κ a b v q).eval R *
-        (q.derivative.eval r0 * (-1 : ℝ) ^ (m - 1)) =
-        (generalComparison κ a b v q).eval R * q.derivative.eval r0 *
-          ((-1 : ℝ) ^ (m - 1) * (-1 : ℝ) ^ (m - 1)) := by ring
-    rwa [this, hsq, mul_one] at h
+    rcases neg_one_pow_eq_or ℝ (m - 1) with h | h <;> rw [h] at hRsign hder <;> nlinarith
   have hmul : (generalComparison κ a b v q).eval R *
       (generalComparison κ a b v q).eval r0 < 0 := by
     rw [hG0]
-    have h2κ : 2 * κ * r0 < 0 := mul_neg_of_pos_of_neg (by linarith) hr0neg
-    calc
-      _ = (2 * κ * r0) * ((generalComparison κ a b v q).eval R * q.derivative.eval r0) := by
-        ring
-      _ < 0 := mul_neg_of_neg_of_pos h2κ hprod
-  obtain ⟨e, he1, he2, heroot⟩ :=
-    MaWang.exists_isRoot_between_of_eval_mul_neg (p := generalComparison κ a b v q)
-      hR hmul
-  refine ⟨e, heroot, ?_⟩
-  intro r hr
+    nlinarith [mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by linarith : 0 < 2 * κ) hr0neg) hprod]
+  obtain ⟨e, -, he2, heroot⟩ :=
+    MaWang.exists_isRoot_between_of_eval_mul_neg (p := generalComparison κ a b v q) hR hmul
+  refine ⟨e, heroot, fun r hr => ?_⟩
   rw [← hrs_eq] at hr
   rcases List.mem_cons.mp (Multiset.mem_coe.mp hr) with rfl | hr
   · exact he2
