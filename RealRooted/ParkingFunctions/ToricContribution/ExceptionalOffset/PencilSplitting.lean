@@ -604,48 +604,27 @@ theorem exceptionalEulerInverse_pencil_card_roots_Ioo_ge_sub_one
       ((C a * exceptionalEulerInverse m ε γ₁ +
         C b * exceptionalEulerInverse m ε γ₂).roots.filter
           fun r => 0 < r ∧ r < 1).card := by
-  let Q := C a * exceptionalEulerInverse m ε γ₁ +
+  set Q := C a * exceptionalEulerInverse m ε γ₁ +
     C b * exceptionalEulerInverse m ε γ₂
-  let P := interiorRootProduct Q
-  have hQOne : Q.eval 1 ≠ 0 := by simpa only [Q] using hOne
-  have hQ : Q ≠ 0 := fun hzero => hQOne (by simp [hzero])
-  have hR₁One := exceptionalEulerInverse_eval_one_ne_zero m ε hm hγ₁
-  have hR₂One := exceptionalEulerInverse_eval_one_ne_zero m ε hm hγ₂
-  have hcoeff :
-      a * (exceptionalEulerInverse m ε γ₁).eval 1 ≠ 0 ∨
-        b * (exceptionalEulerInverse m ε γ₂).eval 1 ≠ 0 := by
-    rcases hab with ha | hb
-    · exact Or.inl (mul_ne_zero ha hR₁One)
-    · exact Or.inr (mul_ne_zero hb hR₂One)
+  have hQ : Q ≠ 0 := fun hzero => hOne (by simp [hzero])
+  have hcoeff : a * (exceptionalEulerInverse m ε γ₁).eval 1 ≠ 0 ∨
+      b * (exceptionalEulerInverse m ε γ₂).eval 1 ≠ 0 :=
+    hab.imp (mul_ne_zero · (exceptionalEulerInverse_eval_one_ne_zero m ε hm hγ₁))
+      (mul_ne_zero · (exceptionalEulerInverse_eval_one_ne_zero m ε hm hγ₂))
   have hα : -1 < (ε : ℝ) - 1 / 2 := by
-    have hε : 0 ≤ (ε : ℝ) := by positivity
+    have : (0 : ℝ) ≤ ε := by positivity
     linarith
   by_contra hcount
-  have hcard :
-      (Q.roots.filter fun r => 0 < r ∧ r < 1).card < m - 1 := by
-    simpa only [Q] using Nat.lt_of_not_ge hcount
-  have hPdeg : P.natDegree < m := by
-    rw [show P = interiorRootProduct Q by rfl,
-      natDegree_interiorRootProduct]
-    lia
-  have hPdegSucc : P.natDegree + 1 < m := by
-    rw [show P = interiorRootProduct Q by rfl,
-      natDegree_interiorRootProduct]
+  have hPdeg : (interiorRootProduct Q).natDegree + 1 < m := by
+    rw [natDegree_interiorRootProduct]
     lia
   by_cases hzero : ∃ κ : ℝ, 1 < κ ∧
       exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b κ = 0
   · obtain ⟨κ, hκ, hκzero⟩ := hzero
     exact exceptionalPencil_count_false_of_density_zero
-      m ε hγ₁ hγ₂ hγ hcoeff (by simpa only [Q] using hQ)
-        (by simpa only [Q] using hQOne) hα
-        (by simpa only [P, Q] using hPdegSucc) hκ hκzero
-  · have hKNo : ∀ x : ℝ, 1 < x →
-        exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x ≠ 0 :=
-      fun x hx hKx => hzero ⟨x, hx, hKx⟩
-    exact exceptionalPencil_count_false_of_density_ne_zero
-      m ε hγ₁ hγ₂ (by simpa only [Q] using hQ)
-        (by simpa only [Q] using hQOne) hα
-        (by simpa only [P, Q] using hPdeg) hKNo
+      m ε hγ₁ hγ₂ hγ hcoeff hQ hOne hα hPdeg hκ hκzero
+  · exact exceptionalPencil_count_false_of_density_ne_zero
+      m ε hγ₁ hγ₂ hQ hOne hα (Nat.lt_of_succ_lt hPdeg) fun x hx hKx => hzero ⟨x, hx, hKx⟩
 
 /-- A generic exceptional pencil member splits over `ℝ`.  The interior-root
 product leaves a quotient of degree at most one. -/

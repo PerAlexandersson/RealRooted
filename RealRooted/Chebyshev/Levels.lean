@@ -116,52 +116,36 @@ theorem roots_sub_C_mem_Icc_of_endpoint_roots_mem_Icc {f : ℝ[X]} {a b s L U : 
     (ha_roots : ∀ r ∈ (f - C a).roots, r ∈ Icc L U)
     (hb_roots : ∀ r ∈ (f - C b).roots, r ∈ Icc L U) :
     ∀ r ∈ (f - C s).roots, r ∈ Icc L U := by
-  have ha_pos : HasPosLeadingCoeff (f - C a) := hasPosLeadingCoeff_sub_C hf_pos hdeg a
-  have hb_pos : HasPosLeadingCoeff (f - C b) := hasPosLeadingCoeff_sub_C hf_pos hdeg b
+  have hpos : ∀ c, HasPosLeadingCoeff (f - C c) := hasPosLeadingCoeff_sub_C hf_pos hdeg
   intro r hr
-  have hs_pos : HasPosLeadingCoeff (f - C s) := hasPosLeadingCoeff_sub_C hf_pos hdeg s
-  have hroot : f.eval r = s := by
-    have hroot0 := (Polynomial.mem_roots hs_pos.ne_zero).mp hr
-    have : f.eval r - s = 0 := by simpa [Polynomial.IsRoot.def] using hroot0
-    exact sub_eq_zero.mp this
-  have ha_eval : (f - C a).eval r = s - a := by simp [hroot]
-  have hb_eval : (f - C b).eval r = s - b := by simp [hroot]
+  have hroot : f.eval r = s :=
+    sub_eq_zero.mp (by simpa using (Polynomial.mem_roots (hpos s).ne_zero).mp hr)
+  have hev : ∀ c, (f - C c).eval r = s - c := fun c ↦ by simp [hroot]
   constructor
   · by_contra hL
-    have hrL : r < L := lt_of_not_ge hL
-    have hroot_gt_a : ∀ t ∈ (f - C a).roots, r < t := fun t ht ↦
-      lt_of_lt_of_le hrL (ha_roots t ht).1
-    have hroot_gt_b : ∀ t ∈ (f - C b).roots, r < t := fun t ht ↦
-      lt_of_lt_of_le hrL (hb_roots t ht).1
-    rcases f.natDegree.even_or_odd with heven | hodd
-    · have heven_a : Even (f - C a).natDegree := by
-        simpa only [Polynomial.natDegree_sub_C] using heven
-      have heven_b : Even (f - C b).natDegree := by
-        simpa only [Polynomial.natDegree_sub_C] using heven
-      have ha_eval_pos := eval_pos_of_all_roots_gt_of_even
-        ha_pos.ne_zero ha_pos heven_a hroot_gt_a
-      have hb_eval_pos := eval_pos_of_all_roots_gt_of_even
-        hb_pos.ne_zero hb_pos heven_b hroot_gt_b
-      rw [ha_eval] at ha_eval_pos
-      rw [hb_eval] at hb_eval_pos
+    have hlow : ∀ c, (∀ r ∈ (f - C c).roots, r ∈ Icc L U) →
+        ∀ t ∈ (f - C c).roots, r < t :=
+      fun c h t ht ↦ lt_of_lt_of_le (lt_of_not_ge hL) (h t ht).1
+    rcases f.natDegree.even_or_odd with he | ho
+    · have h1 := eval_pos_of_all_roots_gt_of_even (hpos a).ne_zero (hpos a)
+        (by simpa using he) (hlow a ha_roots)
+      have h2 := eval_pos_of_all_roots_gt_of_even (hpos b).ne_zero (hpos b)
+        (by simpa using he) (hlow b hb_roots)
+      rw [hev] at h1 h2
       nlinarith [hs.1, hs.2]
-    · have hodd_a : Odd (f - C a).natDegree := by simpa only [Polynomial.natDegree_sub_C] using hodd
-      have hodd_b : Odd (f - C b).natDegree := by simpa only [Polynomial.natDegree_sub_C] using hodd
-      have ha_eval_neg := eval_neg_of_all_roots_gt_of_odd
-        ha_pos.ne_zero ha_pos hodd_a hroot_gt_a
-      have hb_eval_neg := eval_neg_of_all_roots_gt_of_odd
-        hb_pos.ne_zero hb_pos hodd_b hroot_gt_b
-      rw [ha_eval] at ha_eval_neg
-      rw [hb_eval] at hb_eval_neg
+    · have h1 := eval_neg_of_all_roots_gt_of_odd (hpos a).ne_zero (hpos a)
+        (by simpa using ho) (hlow a ha_roots)
+      have h2 := eval_neg_of_all_roots_gt_of_odd (hpos b).ne_zero (hpos b)
+        (by simpa using ho) (hlow b hb_roots)
+      rw [hev] at h1 h2
       nlinarith [hs.1, hs.2]
   · by_contra hU
-    have hUr : U < r := lt_of_not_ge hU
-    have ha_eval_pos := eval_pos_of_all_roots_lt ha_pos.ne_zero ha_splits ha_pos
-      (fun t ht ↦ lt_of_le_of_lt (ha_roots t ht).2 hUr)
-    have hb_eval_pos := eval_pos_of_all_roots_lt hb_pos.ne_zero hb_splits hb_pos
-      (fun t ht ↦ lt_of_le_of_lt (hb_roots t ht).2 hUr)
-    rw [ha_eval] at ha_eval_pos
-    rw [hb_eval] at hb_eval_pos
+    have hup : ∀ c, (f - C c).Splits → (∀ r ∈ (f - C c).roots, r ∈ Icc L U) →
+        0 < s - c :=
+      fun c hc h ↦ hev c ▸ eval_pos_of_all_roots_lt (hpos c).ne_zero hc (hpos c)
+        fun t ht ↦ lt_of_le_of_lt (h t ht).2 (lt_of_not_ge hU)
+    have h1 := hup a ha_splits ha_roots
+    have h2 := hup b hb_splits hb_roots
     nlinarith [hs.1, hs.2]
 
 /-- A constant level of a polynomial with simple real critical points is real-rooted exactly

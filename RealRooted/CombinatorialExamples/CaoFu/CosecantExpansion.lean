@@ -101,31 +101,6 @@ private theorem expansion_recurrence (n : ℕ) {z : ℂ}
       (2 * (n + 1 : ℂ) * (2 * (n + 1) + 1)) * (Real.pi : ℂ) ^ 2 *
         expansion (n + 1) z := by
   rw [expansion_second n hz hnorm]
-  have hrec : (2 * (n + 1 : ℂ) * (2 * (n + 1) + 1)) * (Real.pi : ℂ) ^ 2 *
-      expansion (n + 1) z =
-      (Real.pi : ℂ) ^ 2 *
-        ∑ j ∈ range (n + 2),
-          ((2 * (j : ℂ)) * (2 * j + 1) * principalCoeff n (j - 1) +
-            4 * (n + 1 : ℂ) ^ 2 * principalCoeff n j) * poleWeight j * poleSum j z := by
-    simp only [expansion, mul_sum]
-    apply sum_congr rfl
-    intro j _
-    have h := principalCoeff_mul n j
-    linear_combination (Real.pi : ℂ) ^ 2 * poleWeight j * poleSum j z * h
-  rw [hrec]
-  have hsplit : (∑ j ∈ range (n + 2),
-      ((2 * (j : ℂ)) * (2 * j + 1) * principalCoeff n (j - 1) +
-        4 * (n + 1 : ℂ) ^ 2 * principalCoeff n j) * poleWeight j * poleSum j z) =
-      (∑ j ∈ range (n + 2),
-        ((2 * (j : ℂ)) * (2 * j + 1) * principalCoeff n (j - 1)) *
-          poleWeight j * poleSum j z) +
-      ∑ j ∈ range (n + 2), (4 * (n + 1 : ℂ) ^ 2 * principalCoeff n j) *
-        poleWeight j * poleSum j z := by
-    rw [← sum_add_distrib]
-    apply sum_congr rfl
-    intro j _
-    ring
-  rw [hsplit, mul_add]
   have hleft : (Real.pi : ℂ) ^ 2 *
       (∑ j ∈ range (n + 2),
         ((2 * (j : ℂ)) * (2 * j + 1) * principalCoeff n (j - 1)) * poleWeight j * poleSum j z) =
@@ -140,14 +115,15 @@ private theorem expansion_recurrence (n : ℕ) {z : ℂ}
     push_cast
     linear_combination (principalCoeff n j : ℂ) *
       (2 * (j + 1)) * (2 * (j + 1) + 1) * poleSum (j + 1) z * hw
-  rw [hleft]
-  congr 1
-  rw [show n + 2 = (n + 1) + 1 by lia, sum_range_succ,
-    principalCoeff_eq_zero_of_lt (show n < n + 1 by lia)]
-  simp only [Complex.ofReal_zero, mul_zero, zero_mul, add_zero, expansion, mul_sum]
-  apply sum_congr rfl
-  intro j _
-  ring
+  have hext : expansion n z = ∑ j ∈ range (n + 2),
+      (principalCoeff n j : ℂ) * poleWeight j * poleSum j z := by
+    rw [show n + 2 = (n + 1) + 1 by lia, sum_range_succ,
+      principalCoeff_eq_zero_of_lt (show n < n + 1 by lia)]
+    simp [expansion]
+  rw [← hleft, hext]
+  simp only [expansion, mul_sum, ← sum_add_distrib]
+  refine sum_congr rfl fun j _ => ?_
+  linear_combination (-(Real.pi : ℂ) ^ 2 * poleWeight j * poleSum j z) * principalCoeff_mul n j
 
 /-- Cao--Fu, Lemma 3.2: the principal-part expansion at noninteger points of the unit disk.
 The recurrence indices are reduced by one, and the variable is scaled by `π`. -/

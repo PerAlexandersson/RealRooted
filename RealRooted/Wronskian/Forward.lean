@@ -121,13 +121,6 @@ private theorem exists_strict_root_enumerations_of_strictInterl_succ {p q : ℝ[
     hstrictInterl.toInterlaces hp_deg_succ.symm
   set n := q.natDegree with hn
   have hp_deg : p.natDegree = n + 1 := hp_deg_succ
-  have hss_len : ss.length = n := by
-    have hcard : (↑ss : Multiset ℝ).card = q.roots.card := congrArg Multiset.card hss_coe
-    rwa [Multiset.coe_card, Polynomial.splits_iff_card_roots.mp hq_splits] at hcard
-  have hrs_len : rs.length = n + 1 := by
-    have hcard : (↑rs : Multiset ℝ).card = p.roots.card := congrArg Multiset.card hrs_coe
-    rwa [Multiset.coe_card, Polynomial.splits_iff_card_roots.mp hp_splits, hp_deg] at hcard
-  have hlen : ss.length + 1 = rs.length := by lia
   obtain ⟨s, hs_mono, hs_roots⟩ :=
     Polynomial.exists_strictMono_roots hp_splits hp_deg hp_nodup
   obtain ⟨r, hr_mono, hr_roots⟩ :=
@@ -138,28 +131,20 @@ private theorem exists_strict_root_enumerations_of_strictInterl_succ {p q : ℝ[
     fun x hx ↦ exists_index_eq_of_mem_roots r hr_mono hr_roots hq_ne
       (le_of_eq hn.symm) x hx
   have hrs_eq : rs = List.ofFn s := by
-    have hperm : List.Perm rs (p.roots.sort (· ≤ ·)) :=
-      Multiset.coe_eq_coe.mp (by rw [hrs_coe, Multiset.sort_eq])
-    have hsorted : (p.roots.sort (· ≤ ·)).Pairwise (· ≤ ·) := by simp
-    rw [List.Perm.eq_of_sortedLE hrs_sorted.sortedLE hsorted.sortedLE hperm,
-      Polynomial.roots_sort_eq_ofFn hp_ne hp_splits hp_deg hp_nodup s hs_mono hs_surj]
+    rw [← Polynomial.roots_sort_eq_ofFn hp_ne hp_splits hp_deg hp_nodup s hs_mono hs_surj,
+      ← hrs_coe]
+    exact (List.mergeSort_eq_self _ hrs_sorted).symm
   have hss_eq : ss = List.ofFn r := by
-    have hperm : List.Perm ss (q.roots.sort (· ≤ ·)) :=
-      Multiset.coe_eq_coe.mp (by rw [hss_coe, Multiset.sort_eq])
-    have hsorted : (q.roots.sort (· ≤ ·)).Pairwise (· ≤ ·) := by simp
-    rw [List.Perm.eq_of_sortedLE hss_sorted.sortedLE hsorted.sortedLE hperm,
-      Polynomial.roots_sort_eq_ofFn hq_ne hq_splits hn.symm hq_nodup r hr_mono hr_surj]
-  subst hss_eq
-  subst hrs_eq
+    rw [← Polynomial.roots_sort_eq_ofFn hq_ne hq_splits hn.symm hq_nodup r hr_mono hr_surj,
+      ← hss_coe]
+    exact (List.mergeSort_eq_self _ hss_sorted).symm
+  subst hss_eq hrs_eq
   refine ⟨n, s, r, hn.symm, hp_deg, hs_mono, hr_mono, hs_roots, hr_roots,
-    hs_surj, hr_surj, ?_⟩
-  intro j hj
-  have hk : j < (List.ofFn r).length := by simpa using hj
-  obtain ⟨hle1, hle2⟩ := listInterlaces_getElem_le hinter hlen j hk
+    hs_surj, hr_surj, fun j hj ↦ ?_⟩
+  obtain ⟨hle1, hle2⟩ := listInterlaces_getElem_le hinter (by simp) j (by simpa using hj)
   simp only [List.getElem_ofFn] at hle1 hle2
-  refine ⟨lt_of_le_of_ne hle1 ?_, lt_of_le_of_ne hle2 ?_⟩
-  · exact fun he => hdisj _ (hs_roots _) (he ▸ hr_roots _)
-  · exact fun he => hdisj _ (hs_roots _) (he ▸ hr_roots _)
+  exact ⟨lt_of_le_of_ne hle1 fun he => hdisj _ (hs_roots _) (he ▸ hr_roots _),
+    lt_of_le_of_ne hle2 fun he => hdisj _ (hs_roots _) (he ▸ hr_roots _)⟩
 
 /-- Appending an upper root gives a strict enumeration of the padded polynomial. -/
 private theorem exists_upper_padded_root_enumeration {q : ℝ[X]} {n : ℕ}

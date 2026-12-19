@@ -227,51 +227,20 @@ theorem rayDifferentialStep_package
         rho ≤ a + b * h + kappa * p.rootMultiplicity h) ∧
       p.rootMultiplicity h ≤
         (rayDifferentialStep a b kappa h rho p).rootMultiplicity h := by
-  let c := p.leadingCoeff
-  let P := C c * p
-  have hc : c ≠ 0 := by
-    dsimp [c]
-    exact leadingCoeff_ne_zero.mpr hp
-  have hPpos : HasPosLeadingCoeff P := by
-    dsimp [P, HasPosLeadingCoeff]
-    rw [leadingCoeff_mul, leadingCoeff_C]
+  have hc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp
+  have hPpos : HasPosLeadingCoeff (C p.leadingCoeff * p) := by
+    rw [HasPosLeadingCoeff, leadingCoeff_mul, leadingCoeff_C]
     exact mul_self_pos.mpr hc
-  have hPs : P.Splits := hs.C_mul c
-  have hProots : ∀ r ∈ P.roots, r ≤ h := by
-    intro r hr
-    dsimp [P] at hr
-    rw [roots_C_mul p hc] at hr
-    exact hroots r hr
-  have hstep : rayDifferentialStep a b kappa h rho P =
-      C c * rayDifferentialStep a b kappa h rho p := by
-    dsimp [P, rayDifferentialStep]
-    simp only [derivative_C_mul]
+  have hstep : rayDifferentialStep a b kappa h rho (C p.leadingCoeff * p) =
+      C p.leadingCoeff * rayDifferentialStep a b kappa h rho p := by
+    simp only [rayDifferentialStep, derivative_C_mul]
     ring
-  have hmultP : P.rootMultiplicity h = p.rootMultiplicity h := by
-    dsimp [P]
-    exact rootMultiplicity_C_mul hc
-  have hpack := rayDifferentialStep_package_of_pos
-    (a := a) (rho := rho) hb hkappa hPpos hPs hProots
-  have hstep_ne : rayDifferentialStep a b kappa h rho p ≠ 0 := by
-    intro hzero
-    apply hpack.1
-    rw [hstep, hzero, mul_zero]
-  have hstep_splits : (rayDifferentialStep a b kappa h rho p).Splits := by
-    exact (isRealRooted_of_dvd hpack.1 hpack.2.1 hstep_ne
-      ⟨C c, by rw [mul_comm]; exact hstep⟩).2
-  have hroot_transfer :
-      (∀ r ∈ (rayDifferentialStep a b kappa h rho P).roots, r ≤ h) ↔
-        ∀ r ∈ (rayDifferentialStep a b kappa h rho p).roots, r ≤ h := by
-    rw [hstep, roots_C_mul _ hc]
-  have houtmult :
-      (rayDifferentialStep a b kappa h rho P).rootMultiplicity h =
-        (rayDifferentialStep a b kappa h rho p).rootMultiplicity h := by
-    rw [hstep]
-    exact rootMultiplicity_C_mul hc
-  refine ⟨hstep_ne, hstep_splits, ?_, ?_⟩
-  · rw [← hroot_transfer, hpack.2.2.1, hmultP]
-  · rw [← hmultP, ← houtmult]
-    exact hpack.2.2.2
+  have hpack := rayDifferentialStep_package_of_pos (a := a) (rho := rho) hb hkappa hPpos
+    (hs.C_mul _) fun r hr ↦ hroots r (by rwa [roots_C_mul p hc] at hr)
+  rw [hstep, roots_C_mul _ hc, rootMultiplicity_C_mul hc, rootMultiplicity_C_mul hc] at hpack
+  have hne := right_ne_zero_of_mul hpack.1
+  exact ⟨hne, (isRealRooted_of_dvd hpack.1 hpack.2.1 hne ⟨C p.leadingCoeff, mul_comm _ _⟩).2,
+    hpack.2.2⟩
 
 /-! ## Interval differential operators -/
 

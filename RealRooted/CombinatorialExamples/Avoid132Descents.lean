@@ -260,56 +260,43 @@ private def combineBlocks (m : ℕ)
   a.2.1.map (· + a.1.1.2) ++ m :: a.2.2
 
 /-- Combining an admissible pair of blocks gives the required avoider. -/
-private lemma combineBlocks_mem_Xs {m k : ℕ} {a}
+private theorem combineBlocks_mem_Xs {m k : ℕ} {a}
     (ha : a ∈ decompPieces m k) : combineBlocks m a ∈ Xs (m + 1) k := by
   rcases a with ⟨⟨⟨j, l⟩, ⟨i, i'⟩⟩, ⟨L1, L2⟩⟩
   simp only [decompPieces, Finset.mem_sigma, Finset.mem_product,
     Finset.HasAntidiagonal.mem_antidiagonal, Xs, Xs', Finset.mem_filter] at ha
   obtain ⟨⟨hjl, hii⟩, ⟨hL1, hav1, hd1⟩, ⟨hL2, hav2, hd2⟩⟩ := ha
-  have h1 : ∀ x ∈ L1, x < j := fun x hx => lt_of_mem_S hL1 hx
   have h2 : ∀ x ∈ L2, x < l := fun x hx => lt_of_mem_S hL2 hx
   have hmap : ∀ x ∈ L1.map (· + l), l ≤ x ∧ x < m := by
     intro x hx
-    simp only [List.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    have := h1 y hy
+    obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
+    have := lt_of_mem_S hL1 hy
     lia
   have hs : ∀ x ∈ L1.map (· + l), x < m := fun x hx => (hmap x hx).2
-  have ht : ∀ x ∈ L2, x < m := fun x hx => by
-    have := h2 x hx
-    lia
+  have ht : ∀ x ∈ L2, x < m := fun x hx => (h2 x hx).trans_le (by lia)
   simp only [combineBlocks, Xs, Finset.mem_filter, mem_S]
   refine ⟨?_, ?_, ?_⟩
   · have hlen : (L1.map (· + l) ++ m :: L2).length = m + 1 := by
       simp only [List.length_append, List.length_map, List.length_cons,
-        length_of_mem_S hL1, length_of_mem_S hL2]
-      lia
+        length_of_mem_S hL1, length_of_mem_S hL2]; lia
     rw [← hlen]
     apply perm_range_of_lt
     · rw [List.nodup_append, List.nodup_cons]
       refine ⟨(nodup_of_mem_S hL1).map (add_left_injective l),
         ⟨fun h => lt_irrefl _ (ht m h), nodup_of_mem_S hL2⟩, ?_⟩
       intro a ha b hb
-      have := hmap a ha
-      simp only [List.mem_cons] at hb
-      rcases hb with rfl | hb
-      · lia
-      · have := h2 b hb
-        lia
+      rcases List.mem_cons.1 hb with rfl | hb
+      · exact (hmap a ha).2.ne
+      · exact ((h2 b hb).trans_le (hmap a ha).1).ne'
     · rw [hlen]
       intro x hx
-      simp only [List.mem_append, List.mem_cons] at hx
-      rcases hx with hx | rfl | hx
-      · have := hs x hx
-        lia
-      · lia
-      · have := ht x hx
-        lia
+      rcases List.mem_append.1 hx with hx | hx
+      · exact (hs x hx).trans m.lt_succ_self
+      · rcases List.mem_cons.1 hx with rfl | hx
+        · exact x.lt_succ_self
+        · exact (ht x hx).trans m.lt_succ_self
   · rw [lavoid_append_top hs ht, lavoid_map_add]
-    refine ⟨hav1, hav2, fun x hx y hy => ?_⟩
-    have := (hmap x hx).1
-    have := h2 y hy
-    lia
+    exact ⟨hav1, hav2, fun x hx y hy => ((h2 y hy).trans_le (hmap x hx).1).le⟩
   · rw [ldes_append_cons hs, ldes_map_add, ldes_cons_top ht]
     have : (L2 = []) ↔ l = 0 := by rw [← List.length_eq_zero_iff, length_of_mem_S hL2]
     simp only [this]

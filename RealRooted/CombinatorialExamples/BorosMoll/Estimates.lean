@@ -1468,14 +1468,21 @@ private lemma coeff_Gpoly (n k s : ℕ) : (Gpoly n k).coeff s = gc n k s := by
   · rfl
   · simp at h; rw [gc_eq_zero]; lia
 
+/-- Real-cast form of `Nat.choose_succ_right_eq`, valid for all `j`. -/
+private theorem gc_choose_aux (N j : ℕ) :
+    (N.choose (j + 1) : ℝ) * (j + 1) = (N.choose j : ℝ) * ((N : ℝ) - j) := by
+  rcases le_or_gt j N with h | h
+  · have := congrArg (fun t : ℕ => (t : ℝ)) (Nat.choose_succ_right_eq N j)
+    push_cast [Nat.cast_sub h] at this
+    linarith
+  · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by lia)]; simp
+
 /-- The key binomial identity behind the three-term recurrence. -/
-private lemma gc_rec (n k s : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
+private theorem gc_rec (n k s : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
     ((n : ℝ) - k + 1) * (gc n (k + 1) (s + 1) - gc n (k + 1) s) =
       (2 * (n : ℝ) - 2 * k + 1) * gc n k (s + 1) + ((k : ℝ) + 2) * gc n k s
         - ((n : ℝ) - k) * gc n (k-1) (s + 1) := by
-  -- notation: `a = n - k + 1`, `m = a - 1 = n - k`
   obtain ⟨m, hm⟩ : ∃ m, n - k = m := ⟨_, rfl⟩
-  have hm1 : 1 ≤ m := by lia
   have e1 : n - (k+1) + 1 = m := by lia
   have e2 : n - k + 1 = m + 1 := by lia
   have e3 : n - (k-1) + 1 = m + 2 := by lia
@@ -1495,34 +1502,15 @@ private lemma gc_rec (n k s : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
       ((m+1).choose (s+2) : ℝ) + ((m+1).choose (s+3) : ℝ) := by
     rw [show m + 2 = (m+1) + 1 by ring, Nat.choose_succ_succ]; push_cast; ring
   have A1 : ((s:ℝ) + 2) * y = ((m:ℝ) - (s + 1)) * x := by
-    simp only [x, y]
-    have := Nat.choose_succ_right_eq m (s+1)
-    rcases le_or_gt (s+1) m with h | h
-    · have := congrArg (fun t : ℕ => (t:ℝ)) this
-      push_cast [Nat.cast_sub h] at this
-      linarith
-    · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by lia)]; simp
+    have := gc_choose_aux m (s + 1); push_cast at this
+    simp only [x, y]; linear_combination this
   have A2 : ((s:ℝ) + 1) * p = ((n:ℝ) + 1 - s) * p' := by
-    simp only [p, p']
-    have := Nat.choose_succ_right_eq (n+1) s
-    rcases le_or_gt s (n+1) with h | h
-    · have := congrArg (fun t : ℕ => (t:ℝ)) this
-      push_cast [Nat.cast_sub h] at this
-      linarith
-    · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (by lia)]; simp
+    have := gc_choose_aux (n + 1) s; push_cast at this
+    simp only [p, p']; linear_combination this
   rw [P3, P1, P2, ← hmr]
-  have hs2 : (0:ℝ) < (s:ℝ) + 2 := by positivity
-  have key : ((s:ℝ) + 2) * ((((m:ℝ) + 1) * (p * z - p' * y)) -
-      ((2 * (m:ℝ) + 1) * (p * (y + z)) + (((n:ℝ) + 3 - ((m:ℝ) + 1)) * (p' * (x + y)))
-        - (m:ℝ) * (p * (x + y + (y + z))))) = 0 := by
-    linear_combination (-(p + ((n:ℝ) + 3) * p')) * A1 + ((m:ℝ) + 1) * x * A2
-  have : (((m:ℝ) + 1) * (p * z - p' * y)) -
-      ((2 * (m:ℝ) + 1) * (p * (y + z)) + (((n:ℝ) + 3 - ((m:ℝ) + 1)) * (p' * (x + y)))
-        - (m:ℝ) * (p * (x + y + (y + z)))) = 0 := by
-    rcases mul_eq_zero.1 key with h | h <;> linarith
-  have hk : (k:ℝ) = (n:ℝ) - m := by rw [hmr]; ring
-  rw [hk]
-  linear_combination this
+  rw [show (k:ℝ) = (n:ℝ) - m by rw [hmr]; ring]
+  refine mul_left_cancel₀ (by positivity : (s:ℝ) + 2 ≠ 0) ?_
+  linear_combination (-(p + ((n:ℝ) + 3) * p')) * A1 + ((m:ℝ) + 1) * x * A2
 
 private lemma gc_rec0 (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
     ((n : ℝ) - k + 1) * gc n (k + 1) 0 =
@@ -1983,7 +1971,7 @@ private lemma gauss_prefactor_lt {a b N K : ℝ} (ha : 0 < a) (hb : 2 ≤ b)
       (by positivity : 0 ≤ (a + 2 * b - 1) * b ^ 2)]
 
 /-- The estimate used with the Gaussian bound when `k > (n+3)u - 2`. -/
-private lemma gauss_small (n k : ℕ) (hk3 : 3 ≤ k) (hkn : k < n) (hn : 36 ≤ n)
+private theorem gauss_small (n k : ℕ) (hk3 : 3 ≤ k) (hkn : k < n) (hn : 36 ≤ n)
     (u : ℝ) (hu0 : 0 < u)
     (hu : ((n : ℝ) + 3) * u - 2 < k) :
     (((n : ℝ) + 3) / ((n : ℝ) + 1)) *
@@ -1997,31 +1985,20 @@ private lemma gauss_small (n k : ℕ) (hk3 : 3 ≤ k) (hkn : k < n) (hn : 36 ≤
   have ha0 : 0 < a := by linarith
   have hb2 : 2 ≤ b := by linarith
   have hN : (n:ℝ) + 3 = a + b := by rw [ha, hb]; ring
-  have hua : u ≤ a / (a + b) := by rw [le_div_iff₀ (by linarith)]; rw [← hN]; linarith
-  -- `u^k ≤ (a/(a+b))^k ≤ 2 a^2 / (k(k-1) b^2)`
-  have hpow : u ^ k ≤ (a / (a + b)) ^ k := pow_le_pow_left₀ hu0.le hua k
   have hbin := one_add_pow_ge (b / a) (by positivity) k
-  have hprod : (a / (a + b)) ^ k * (1 + b / a) ^ k = 1 := by
-    rw [← mul_pow]
-    have : a / (a + b) * (1 + b / a) = 1 := by field_simp
-    rw [this, one_pow]
-  have hkk : 0 < (k:ℝ) * ((k:ℝ) - 1) / 2 := by
-    have : 0 < (k:ℝ) - 1 := by linarith
-    positivity
-  have hq : (a / (a + b)) ^ k * (((k:ℝ) * ((k:ℝ) - 1) / 2) * (b / a) ^ 2) ≤ 1 := by
-    have : 0 ≤ (k:ℝ) * (b / a) := by positivity
-    have h1 : ((k:ℝ) * ((k:ℝ) - 1) / 2) * (b / a) ^ 2 ≤ (1 + b / a) ^ k := by linarith
-    have := mul_le_mul_of_nonneg_left h1 (show 0 ≤ (a / (a + b)) ^ k by positivity)
+  have hu1 : (1 + b / a) * u ≤ 1 := by
+    rw [show (1 + b / a) * u = u * (a + b) / a by field_simp, div_le_one ha0]
     linarith
   have hubound : u ^ k * (((k:ℝ) * ((k:ℝ) - 1) / 2) * (b / a) ^ 2) ≤ 1 :=
-    le_trans (mul_le_mul_of_nonneg_right hpow (by positivity)) hq
-  -- rewrite the target in terms of `a, b`
+    calc _ ≤ u ^ k * (1 + b / a) ^ k := by
+          have : 0 ≤ (k:ℝ) * (b / a) := by positivity
+          exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ = ((1 + b / a) * u) ^ k := by rw [mul_pow, mul_comm]
+      _ ≤ 1 := pow_le_one₀ (by positivity) hu1
   have e1 : ((n:ℝ) - k) = b - 1 := by rw [hb]; ring
   have e2 : (2 * (n:ℝ) - k + 3) = a + 2 * b - 1 := by rw [ha, hb]; ring
   rw [e1, e2, hN]
-  have hn1 : (0:ℝ) < (n:ℝ) + 1 := by positivity
   have hD : 0 < a + 2 * b - 1 := by linarith
-  -- key inequality `8 a^2 ≤ (n+1) k (k-1)`
   have hkey : 8 * a ^ 2 ≤ ((n : ℝ) + 1) * ((k : ℝ) * ((k : ℝ) - 1)) := by
     simpa only [ha] using gauss_index_bound hn' hk3'
   have hub' : u ^ k ≤ 2 * a ^ 2 / ((k:ℝ) * ((k:ℝ) - 1) * b ^ 2) := by
@@ -2030,13 +2007,10 @@ private lemma gauss_small (n k : ℕ) (hk3 : 3 ≤ k) (hkn : k < n) (hn : 36 ≤
     have : u ^ k * (((k:ℝ) * ((k:ℝ) - 1) / 2) * (b / a) ^ 2) * (2 * a ^ 2) =
         u ^ k * ((k:ℝ) * ((k:ℝ) - 1) * b ^ 2) := by field_simp
     nlinarith [pow_pos hu0 k]
-  calc (a + b) / ((n:ℝ) + 1) * (b * (b - 1) / (a + 2 * b - 1)) * u ^ k
-      ≤ (a + b) / ((n:ℝ) + 1) * (b * (b - 1) / (a + 2 * b - 1)) *
-          (2 * a ^ 2 / ((k:ℝ) * ((k:ℝ) - 1) * b ^ 2)) := by
-        apply mul_le_mul_of_nonneg_left hub'
-        have : 0 ≤ b - 1 := by linarith
-        positivity
-    _ < 1 / 4 := gauss_prefactor_lt ha0 hb2 hn1 (by linarith only [hk3']) hkey
+  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left hub' ?_)
+    (gauss_prefactor_lt ha0 hb2 (by positivity) (by linarith only [hk3']) hkey)
+  have : 0 ≤ b - 1 := by linarith
+  positivity
 
 /-- Hypotheses on the set `U` of zeros of `J_n` used throughout. -/
 def ZeroSet (n : ℕ) (U : Finset ℝ) : Prop :=

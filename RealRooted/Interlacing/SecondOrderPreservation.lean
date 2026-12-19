@@ -222,44 +222,27 @@ theorem secondOrder_gap_squareSum_bound {p : ℝ[X]} {x v : ℝ} {j : ℕ}
       (negative.map fun y ↦ y ^ 2).sum
     positive.length = j ∧ s = -v * x ∧
       (j : ℝ) ≤ q ∧ s ^ 2 ≤ (j : ℝ) * q := by
-  dsimp only
-  let roots := p.roots.sort (· ≤ ·)
-  let positive := (roots.filter fun r ↦ x < r).map fun r ↦ x / (x - r)
-  let negative := (roots.filter fun r ↦ ¬x < r).map fun r ↦ x / (x - r)
-  change positive.length = j ∧
-    positive.sum + negative.sum = -v * x ∧
-      (j : ℝ) ≤ (positive.map fun y ↦ y ^ 2).sum +
-        (negative.map fun y ↦ y ^ 2).sum ∧
-      (positive.sum + negative.sum) ^ 2 ≤
-        (j : ℝ) * ((positive.map fun y ↦ y ^ 2).sum +
-          (negative.map fun y ↦ y ^ 2).sum)
+  intro roots positive negative s q
   have hroots : (↑roots : Multiset ℝ) = p.roots := Multiset.sort_eq ..
   have hpositive : ∀ y ∈ positive, 1 ≤ y := by
     intro y hy
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hy
-    have hrmem : r ∈ p.roots := by
-      rw [← hroots]
-      exact Multiset.mem_coe.mpr (List.mem_of_mem_filter hr)
-    exact one_le_div_sub_of_lt (hp_neg r hrmem) (by simpa using (List.mem_filter.mp hr).2)
+    rw [List.mem_filter] at hr
+    exact one_le_div_sub_of_lt (hp_neg r (by rw [← hroots]; exact hr.1)) (by simpa using hr.2)
   have hnegative : ∀ y ∈ negative, y ≤ 0 := by
     intro y hy
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hy
-    have hrle : r ≤ x := not_lt.mp (by simpa using (List.mem_filter.mp hr).2)
-    exact div_nonpos_of_nonpos_of_nonneg hx.le (sub_nonneg.mpr hrle)
+    exact div_nonpos_of_nonpos_of_nonneg hx.le
+      (sub_nonneg.mpr (not_lt.mp (by simpa using (List.mem_filter.mp hr).2)))
   have hpos_len : positive.length = j := by
-    dsimp only [positive]
-    rw [List.length_map, ← List.countP_eq_length_filter, ← Multiset.coe_countP,
-      hroots, hcount]
+    rw [List.length_map, ← List.countP_eq_length_filter, ← Multiset.coe_countP, hroots, hcount]
   have hlog : (p.roots.map fun r ↦ 1 / (x - r)).sum = -v := by
-    have hder := hp.eval_derivative_eq_eval_mul_sum hxroot
     have heval : p.eval x ≠ 0 := by simpa [Polynomial.IsRoot.def] using hxroot
-    have heq : p.derivative.eval x / p.eval x = (p.roots.map fun r ↦ 1 / (x - r)).sum := by
-      rw [hder]
-      field_simp
-    linarith
-  have hsum : positive.sum + negative.sum = -v * x := sum_filter_div_sub_eq hroots hlog
+    rw [← hratio, hp.eval_derivative_eq_eval_mul_sum hxroot]
+    field_simp
+  have hsum : s = -v * x := sum_filter_div_sub_eq hroots hlog
   obtain ⟨hcard, hsquare⟩ := sum_sq_ge_card_and_sum_sq positive negative hpositive hnegative
-    (by rw [hsum]; exact mul_pos_of_neg_of_neg (neg_neg_of_pos hv) hx)
+    (lt_of_lt_of_eq (mul_pos_of_neg_of_neg (neg_neg_of_pos hv) hx) hsum.symm)
   rw [hpos_len] at hcard hsquare
   exact ⟨hpos_len, hsum, hcard, hsquare⟩
 

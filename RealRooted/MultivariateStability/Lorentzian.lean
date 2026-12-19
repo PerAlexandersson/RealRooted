@@ -135,47 +135,26 @@ theorem hasAtMostOnePositiveEigenvalue_of_stable {H : Matrix (Fin n) (Fin n) ℝ
   have ha : ∀ i, 0 < a i := fun i => by simp only [ha_def]; positivity
   have hxa : x ⬝ᵥ H *ᵥ x ≤ a ⬝ᵥ H *ᵥ a := by
     rw [dot_mulVec_eq, dot_mulVec_eq]
-    refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-    refine mul_le_mul_of_nonneg_left ?_ (hnn i j)
+    refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+      mul_le_mul_of_nonneg_left ?_ (hnn i j)
     have h1 := le_abs_self (x i * x j)
     rw [abs_mul] at h1
     simp only [ha_def]
     nlinarith [abs_nonneg (x i), abs_nonneg (x j)]
   have hQa : 0 < a ⬝ᵥ H *ᵥ a := lt_of_lt_of_le hx hxa
   have hrev := form_le_sq_of_stable hH hst ha hQa
-  set c1 : ℝ := a ⬝ᵥ H *ᵥ y with hc1
-  set c2 : ℝ := -(a ⬝ᵥ H *ᵥ x) with hc2
   have hyx : y ⬝ᵥ H *ᵥ x = x ⬝ᵥ H *ᵥ y := dot_mulVec_comm hH y x
-  have hw : ∃ w : Fin n → ℝ, a ⬝ᵥ H *ᵥ w = 0 ∧ 0 < w ⬝ᵥ H *ᵥ w := by
-    by_cases h0 : c1 = 0 ∧ c2 = 0
-    · refine ⟨x, ?_, hx⟩
-      have := h0.2
-      rw [hc2] at this
-      linarith
-    · refine ⟨c1 • x + c2 • y, ?_, ?_⟩
-      · simp only [mulVec_add, mulVec_smul, dotProduct_add, dotProduct_smul, smul_eq_mul, hc1,
-          hc2]
+  obtain ⟨w, hw0, hwpos⟩ : ∃ w : Fin n → ℝ, a ⬝ᵥ H *ᵥ w = 0 ∧ 0 < w ⬝ᵥ H *ᵥ w := by
+    by_cases h0 : a ⬝ᵥ H *ᵥ x = 0
+    · exact ⟨x, h0, hx⟩
+    · refine ⟨(a ⬝ᵥ H *ᵥ y) • x - (a ⬝ᵥ H *ᵥ x) • y, ?_, ?_⟩
+      · simp only [mulVec_sub, mulVec_smul, dotProduct_sub, dotProduct_smul, smul_eq_mul]
         ring
-      · simp only [mulVec_add, mulVec_smul, dotProduct_add, dotProduct_smul, add_dotProduct,
+      · simp only [mulVec_sub, mulVec_smul, dotProduct_sub, dotProduct_smul, sub_dotProduct,
           smul_dotProduct, smul_eq_mul, hyx]
-        set X := x ⬝ᵥ H *ᵥ x
-        set Y := y ⬝ᵥ H *ᵥ y
-        set Z := x ⬝ᵥ H *ᵥ y
-        have hid : X * (c1 * (c1 * X + c2 * Z) + c2 * (c1 * Z + c2 * Y)) =
-            (c1 * X + c2 * Z) ^ 2 + c2 ^ 2 * (X * Y - Z ^ 2) := by ring
-        have hpos : 0 < X * (c1 * (c1 * X + c2 * Z) + c2 * (c1 * Z + c2 * Y)) := by
-          rw [hid]
-          by_cases hc : c2 = 0
-          · have hc1' : c1 ≠ 0 := fun h => h0 ⟨h, hc⟩
-            have : 0 < (c1 * X + c2 * Z) ^ 2 := by
-              rw [hc]; simp only [zero_mul, add_zero]; positivity
-            have : 0 ≤ c2 ^ 2 * (X * Y - Z ^ 2) := by rw [hc]; simp
-            linarith
-          · have : 0 < c2 ^ 2 * (X * Y - Z ^ 2) := mul_pos (by positivity) (by linarith)
-            have := sq_nonneg (c1 * X + c2 * Z)
-            linarith
-        exact pos_of_mul_pos_right hpos hx.le
-  obtain ⟨w, hw0, hwpos⟩ := hw
+        refine pos_of_mul_pos_right ?_ hx.le
+        nlinarith [sq_nonneg ((a ⬝ᵥ H *ᵥ y) * (x ⬝ᵥ H *ᵥ x) - (a ⬝ᵥ H *ᵥ x) * (x ⬝ᵥ H *ᵥ y)),
+          mul_pos (by positivity : 0 < (a ⬝ᵥ H *ᵥ x) ^ 2) (sub_pos.2 hlt)]
   have := hrev w
   rw [hw0] at this
   nlinarith [mul_pos hQa hwpos]

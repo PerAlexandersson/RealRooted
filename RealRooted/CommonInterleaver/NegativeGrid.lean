@@ -74,43 +74,30 @@ theorem exists_negative_root_grid {ι : Type*} [Finite ι] [Nonempty ι]
   have hlen i : (rootSeqDesc (f i)).length = m + 1 := (rootSeqDesc_length (hs i)).trans (hd i)
   have hr i j (hj : j < m + 1) : r i j ∈ (f i).roots :=
     rootSeqDesc_getD_mem_roots (by rw [hlen i]; exact hj)
-  have hnonpos i j hj : r i j ≤ 0 := hneg i _ (hr i j hj)
   choose c hcn hcupper hclower using fun j : Fin (m + 1) =>
-    exists_descending_separator r hnonpos hcross j
-  have hcanti : StrictAnti c := by
-    apply Fin.strictAnti_iff_succ_lt.mpr
-    intro j
-    let i : ι := Classical.ofNonempty
-    exact (hcupper j.succ i).trans (hclower j.castSucc i (Nat.succ_lt_succ j.isLt))
-  refine ⟨c, hcanti, hcn, ?_⟩
-  intro i j
-  let l := rootSeqDesc (f i)
-  have hleni : l.length = m + 1 := hlen i
-  have hsorted : Antitone l.get :=
-    (List.sortedGE_iff_pairwise.mpr rootSeqDesc_pairwise).antitone_get
-  have hconv (a : Fin l.length) : l.get a = r i a.val := by simp [r, l, a.isLt]
-  have hlocation (x : ℝ) (hx : x ∈ (f i).roots) : x ≠ c j := by
-    have hxl : x ∈ l := by simpa only [l, rootSeqDesc, List.mem_reverse, Multiset.mem_sort] using hx
-    obtain ⟨a, ha⟩ := List.get_of_mem hxl
-    have haz : r i a.val = x := (hconv a).symm.trans ha
-    by_cases haj : a.val ≤ j.val
-    · have hh := hsorted (show a ≤ ⟨j.val, j.isLt.trans_eq hleni.symm⟩ from haj)
-      rw [hconv, hconv, haz] at hh
-      exact ((hcupper j i).trans_le hh).ne'
-    · have haj' : j.val + 1 < m + 1 := by have := a.isLt.trans_eq hleni; lia
-      have hh := hsorted (show (⟨j.val + 1, haj'.trans_eq hleni.symm⟩ : Fin l.length) ≤ a
-        from by change j.val + 1 ≤ a.val; lia)
-      rw [hconv, hconv, haz] at hh
-      exact (hh.trans_lt (hclower j i haj')).ne
-  constructor
-  · intro hx
-    have hfn : f i ≠ 0 := ne_zero_of_mem_roots (hr i j.val j.isLt)
-    exact hlocation _ ((mem_roots hfn).mpr hx) rfl
-  · apply card_roots_gt_of_rootSeqDesc_gap (hn i) ⟨j.val, j.isLt.trans_eq hleni.symm⟩ (c j)
-    · rw [hconv]
-      exact hcupper j i
-    · intro hnext
-      rw [hconv]
-      exact hclower j i (hnext.trans_eq hleni)
+    exists_descending_separator r (fun i j hj => hneg i _ (hr i j hj)) hcross j
+  refine ⟨c, Fin.strictAnti_iff_succ_lt.mpr fun j =>
+    (hcupper j.succ Classical.ofNonempty).trans
+      (hclower j.castSucc Classical.ofNonempty (Nat.succ_lt_succ j.isLt)), hcn, fun i j => ?_⟩
+  have hleni := hlen i
+  have hconv a (ha : a < (rootSeqDesc (f i)).length) : (rootSeqDesc (f i))[a] = r i a := by
+    simp [r, ha]
+  have hmono a b (hab : a ≤ b) (hb : b < m + 1) : r i b ≤ r i a := by
+    rcases hab.eq_or_lt with rfl | h
+    · exact le_rfl
+    · rw [← hconv a (by lia), ← hconv b (by lia)]
+      exact List.pairwise_iff_getElem.mp rootSeqDesc_pairwise a b _ _ h
+  have hlocation x (hx : x ∈ (f i).roots) : x ≠ c j := by
+    obtain ⟨a, ha, rfl⟩ := List.getElem_of_mem (l := rootSeqDesc (f i))
+      (by simpa only [rootSeqDesc, List.mem_reverse, Multiset.mem_sort] using hx)
+    rw [hconv a ha]
+    rcases le_or_gt a j.val with haj | haj
+    · exact ((hcupper j i).trans_le (hmono _ _ haj j.isLt)).ne'
+    · exact ((hmono _ _ (Nat.succ_le_of_lt haj) (by lia)).trans_lt (hclower j i (by lia))).ne
+  refine ⟨fun hx => hlocation _ ((mem_roots (ne_zero_of_mem_roots (hr i j.val j.isLt))).mpr hx)
+    rfl, card_roots_gt_of_rootSeqDesc_gap (hn i) ⟨j.val, j.isLt.trans_eq hleni.symm⟩ (c j) ?_ ?_⟩
+  · simpa [r, j.isLt, hleni] using hcupper j i
+  · intro hnext
+    simpa [r, hnext] using hclower j i (hnext.trans_eq hleni)
 
 end RealRooted

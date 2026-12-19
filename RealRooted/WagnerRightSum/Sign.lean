@@ -111,7 +111,7 @@ private lemma prod_mul_prod_nonneg_of_forall_nonpos_of_eq_length
 
 /-- At every root of the common right-hand list, two interlacing left-hand lists
 have the same sign pattern. -/
-private lemma listInterlaces_prod_mul_prod_nonneg_at_mem :
+private theorem listInterlaces_prod_mul_prod_nonneg_at_mem :
     ∀ {ss_f ss_g rs : List ℝ},
       ss_f.length = ss_g.length →
       ListInterlaces ss_f rs →
@@ -124,47 +124,29 @@ private lemma listInterlaces_prod_mul_prod_nonneg_at_mem :
       obtain ⟨ha_sf, hsf_b, hint_f_tail⟩ := hint_f
       obtain ⟨ha_sg, hsg_b, hint_g_tail⟩ := hint_g
       rcases List.mem_cons.mp hr with rfl | hr_tail
-      · have hall_f : ∀ x ∈ (sf :: rest_f).map (r - ·), x ≤ 0 := by
-          intro x hx
-          rcases List.mem_map.mp hx with ⟨y, hy, rfl⟩
-          have hay : r ≤ y :=
-            listInterlaces_all_ge (sf :: rest_f) (b :: rest_rs) r
-              ⟨ha_sf, hsf_b, hint_f_tail⟩ y hy
-          linarith
-        have hall_g : ∀ x ∈ (sg :: rest_g).map (r - ·), x ≤ 0 := by
-          intro x hx
-          rcases List.mem_map.mp hx with ⟨y, hy, rfl⟩
-          have hay : r ≤ y :=
-            listInterlaces_all_ge (sg :: rest_g) (b :: rest_rs) r
-              ⟨ha_sg, hsg_b, hint_g_tail⟩ y hy
-          linarith
-        exact prod_mul_prod_nonneg_of_forall_nonpos_of_eq_length
-          (by grind) hall_f hall_g
+      · have hall : ∀ {s : ℝ} {l : List ℝ}, ListInterlaces (s :: l) (r :: b :: rest_rs) →
+            ∀ x ∈ (s :: l).map (r - ·), x ≤ 0 := fun hint x hx ↦ by
+          obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
+          linarith [listInterlaces_all_ge _ _ _ hint y hy]
+        exact prod_mul_prod_nonneg_of_forall_nonpos_of_eq_length (by grind)
+          (hall ⟨ha_sf, hsf_b, hint_f_tail⟩) (hall ⟨ha_sg, hsg_b, hint_g_tail⟩)
       · have hr_ge_b : b ≤ r := by
           rcases List.mem_cons.mp hr_tail with rfl | hr_tail'
           · simp
           · exact listInterlaces_rs_all_ge rest_f rest_rs b hint_f_tail r hr_tail'
-        have hsf_nonneg : 0 ≤ r - sf := by linarith
-        have hsg_nonneg : 0 ≤ r - sg := by linarith
         have htail :
             0 ≤ (rest_f.map (r - ·)).prod * (rest_g.map (r - ·)).prod :=
           listInterlaces_prod_mul_prod_nonneg_at_mem
             (ss_f := rest_f) (ss_g := rest_g) (rs := b :: rest_rs)
             (by grind) hint_f_tail hint_g_tail r (by lia)
         simpa [List.map, List.prod_cons, mul_assoc, mul_left_comm, mul_comm] using
-          mul_nonneg (mul_nonneg hsf_nonneg hsg_nonneg) htail
-  | [], [], [], hlen, hint_f, _, _, hr => by
-      simp
-  | [], [], _ :: _ :: _, hlen, hint_f, _, _, hr => by
-      simp
-  | [], _ :: _, _, hlen, _, _, _, _ => by
-      simp at hlen
-  | _ :: _, [], _, hlen, _, _, _, _ => by
-      simp at hlen
-  | _ :: _, _ :: _, [], _, hint_f, _, _, _ => by
-      simp [ListInterlaces] at hint_f
-  | _ :: _, _ :: _, [_], _, hint_f, _, _, _ => by
-      simp [ListInterlaces] at hint_f
+          mul_nonneg (mul_nonneg (by linarith : 0 ≤ r - sf) (by linarith : 0 ≤ r - sg)) htail
+  | [], [], [], hlen, hint_f, _, _, hr => by simp
+  | [], [], _ :: _ :: _, hlen, hint_f, _, _, hr => by simp
+  | [], _ :: _, _, hlen, _, _, _, _ => by simp at hlen
+  | _ :: _, [], _, hlen, _, _, _, _ => by simp at hlen
+  | _ :: _, _ :: _, [], _, hint_f, _, _, _ => by simp [ListInterlaces] at hint_f
+  | _ :: _, _ :: _, [_], _, hint_f, _, _, _ => by simp [ListInterlaces] at hint_f
 
 /-- Same-sign version for the same-degree `ListAlternates` case. -/
 private lemma listAlternates_prod_mul_prod_nonneg_at_mem :

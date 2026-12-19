@@ -197,44 +197,22 @@ theorem peakHomogeneousStable (n : ℕ) : PeakHomogeneousStable n := by
       have hc : ((n.factorial : ℝ) : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
       obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' n
       · subst n
-        have hkpos : 0 < k := by lia
         have hhom' : Q.IsHomogeneous (k - 1) := by simpa [even_degree] using hhom
-        have htop' :
-            (optionEquivLeft ℂ (Fin (2 * k)) Q).coeff (k - 1) =
-              C (((2 * k).factorial : ℝ) : ℂ) := by
-          simpa [even_degree] using htop
-        let Qid := homogeneousOddStep Q
-        refine ⟨unidentifyHomogeneous (2 * k) Qid, ?_, ?_, ?_⟩
-        · have hQid := homogeneousOddStep_isHomogeneous hhom'
-          have hdegree : k - 1 + 1 = k := by lia
-          rw [unidentifyHomogeneous]
-          simpa [hdegree] using hQid.rename_isHomogeneous
-        · apply MvUpperHalfPlaneStable.rename
-          exact hstable.homogeneousOddStep hhom' htop' hc
-        · apply dehomogenize_unidentifyHomogeneous
-          apply dehomogenize_oddStep_eq_recurrence (2 * k) (k - 1) hn
-          · lia
-          · exact hhom'
-          · exact hdehom
+        refine ⟨unidentifyHomogeneous (2 * k) (homogeneousOddStep Q), ?_, ?_, ?_⟩
+        · rw [unidentifyHomogeneous]
+          simpa [show k - 1 + 1 = k by lia] using
+            (homogeneousOddStep_isHomogeneous hhom').rename_isHomogeneous
+        · exact .rename (hstable.homogeneousOddStep hhom' (by simpa [even_degree] using htop) hc)
+        · exact dehomogenize_unidentifyHomogeneous _
+            (dehomogenize_oddStep_eq_recurrence (2 * k) (k - 1) hn (by lia) Q hhom' hdehom)
       · subst n
         have hhom' : Q.IsHomogeneous k := by simpa using hhom
-        have htop' :
-            (optionEquivLeft ℂ (Fin (2 * k + 1)) Q).coeff k =
-              C ((((2 * k + 1).factorial : ℝ) : ℂ)) := by
-          simpa using htop
-        let Qid := homogeneousEvenStep Q
-        refine ⟨unidentifyHomogeneous (2 * k + 1) Qid, ?_, ?_, ?_⟩
-        · rw [unidentifyHomogeneous]
-          have htarget : (2 * k + 1 + 1 - 1) / 2 = k := by
-            rw [show 2 * k + 1 + 1 - 1 = 2 * k + 1 by lia,
-              show (2 * k + 1) / 2 = k by lia]
-          rw [htarget]
+        refine ⟨unidentifyHomogeneous (2 * k + 1) (homogeneousEvenStep Q), ?_, ?_, ?_⟩
+        · rw [unidentifyHomogeneous, show (2 * k + 1 + 1 - 1) / 2 = k by lia]
           exact (homogeneousEvenStep_isHomogeneous hhom').rename_isHomogeneous
-        · apply MvUpperHalfPlaneStable.rename
-          exact hstable.homogeneousEvenStep hhom' htop' hc
-        · apply dehomogenize_unidentifyHomogeneous
-          exact dehomogenize_evenStep_eq_recurrence
-            (2 * k + 1) k hn (by rfl) Q hhom' hdehom
+        · exact .rename (hstable.homogeneousEvenStep hhom' (by simpa using htop) hc)
+        · exact dehomogenize_unidentifyHomogeneous _
+            (dehomogenize_evenStep_eq_recurrence (2 * k + 1) k hn rfl Q hhom' hdehom)
 
 /-- The translated peak-value enumerator is multivariate real stable. -/
 theorem peakValueTranslated_mvRealStable (n : ℕ) :
