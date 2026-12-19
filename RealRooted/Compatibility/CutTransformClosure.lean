@@ -34,48 +34,18 @@ theorem familyCompatible_ofFn_append_of_pairwise
     (hPQ : ∀ i j, Compatible (P i) (Q j))
     (hQQ : ∀ i j, Compatible (Q i) (Q j)) :
     FamilyCompatible (List.ofFn P ++ List.ofFn Q) := by
-  let fs := List.ofFn P ++ List.ofFn Q
-  have hrr : ∀ p ∈ fs, p ≠ 0 ∧ p.Splits := by
-    intro p hp
-    rcases List.mem_append.mp hp with hp | hp
-    · simp only [List.mem_ofFn] at hp
-      rcases hp with ⟨i, rfl⟩
-      exact hP_rr i
-    · simp only [List.mem_ofFn] at hp
-      rcases hp with ⟨i, rfl⟩
-      exact hQ_rr i
-  have hpos : ∀ p ∈ fs, HasPosLeadingCoeff p := by
-    intro p hp
-    rcases List.mem_append.mp hp with hp | hp
-    · simp only [List.mem_ofFn] at hp
-      rcases hp with ⟨i, rfl⟩
-      exact hP_pos i
-    · simp only [List.mem_ofFn] at hp
-      rcases hp with ⟨i, rfl⟩
-      exact hQ_pos i
-  have hpair : PairwiseCompatible fs := by
-    apply pairwiseCompatible_of_forall_mem
-    intro p hp q hq
-    rcases List.mem_append.mp hp with hp | hp <;>
-      rcases List.mem_append.mp hq with hq | hq
-    · simp only [List.mem_ofFn] at hp hq
-      rcases hp with ⟨i, rfl⟩
-      rcases hq with ⟨j, rfl⟩
-      exact hPP i j
-    · simp only [List.mem_ofFn] at hp hq
-      rcases hp with ⟨i, rfl⟩
-      rcases hq with ⟨j, rfl⟩
-      exact hPQ i j
-    · simp only [List.mem_ofFn] at hp hq
-      rcases hp with ⟨i, rfl⟩
-      rcases hq with ⟨j, rfl⟩
-      exact (hPQ j i).comm
-    · simp only [List.mem_ofFn] at hp hq
-      rcases hp with ⟨i, rfl⟩
-      rcases hq with ⟨j, rfl⟩
-      exact hQQ i j
-  exact
-    (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible hrr hpos).1 hpair
+  have key : ∀ p ∈ List.ofFn P ++ List.ofFn Q, (∃ i, P i = p) ∨ ∃ j, Q j = p := by
+    simp
+  have hrr : ∀ p ∈ List.ofFn P ++ List.ofFn Q, p ≠ 0 ∧ p.Splits := fun p hp => by
+    rcases key p hp with ⟨i, rfl⟩ | ⟨i, rfl⟩
+    exacts [hP_rr i, hQ_rr i]
+  have hpos : ∀ p ∈ List.ofFn P ++ List.ofFn Q, HasPosLeadingCoeff p := fun p hp => by
+    rcases key p hp with ⟨i, rfl⟩ | ⟨i, rfl⟩
+    exacts [hP_pos i, hQ_pos i]
+  refine (chudnovskySeymour_pairwiseCompatible_iff_familyCompatible hrr hpos).1 ?_
+  refine pairwiseCompatible_of_forall_mem fun p hp q hq => ?_
+  rcases key p hp with ⟨i, rfl⟩ | ⟨i, rfl⟩ <;> rcases key q hq with ⟨j, rfl⟩ | ⟨j, rfl⟩
+  exacts [hPP i j, hPQ i j, (hPQ j i).comm, hQQ i j]
 
 namespace OrderedCutCompatible
 

@@ -25,30 +25,15 @@ theorem narayanaZeroGammaPolynomial_pure_rec (n : ℕ) :
   let γ₂ := C ((n : ℝ) + 2) * narayanaZeroGammaPolynomial (n + 2)
   let γ₁ := C ((2 * n : ℝ) + 3) * narayanaZeroGammaPolynomial (n + 1)
   let γ₀ := C ((n : ℝ) + 1) * (1 - C 4 * X) * narayanaZeroGammaPolynomial n
-  have hγ₂ : γ₂.natDegree ≤ (n + 2) / 2 := by
-    dsimp [γ₂]
-    rw [natDegree_C_mul (by positivity)]
-    exact natDegree_narayanaZeroGammaPolynomial_le (n + 2)
-  have hγ₁ : γ₁.natDegree ≤ (n + 2) / 2 := by
-    dsimp [γ₁]
-    rw [natDegree_C_mul (by positivity)]
-    exact (natDegree_narayanaZeroGammaPolynomial_le (n + 1)).trans (by lia)
-  have hγ₀ : γ₀.natDegree ≤ (n + 2) / 2 := by
-    dsimp [γ₀]
-    calc
-      (C ((n : ℝ) + 1) * (1 - C 4 * X) *
-          narayanaZeroGammaPolynomial n).natDegree ≤
-          (C ((n : ℝ) + 1) * (1 - C 4 * X)).natDegree +
-            (narayanaZeroGammaPolynomial n).natDegree := natDegree_mul_le
-      _ ≤ 1 + n / 2 := by
-        gcongr
-        · compute_degree!
-        · exact natDegree_narayanaZeroGammaPolynomial_le n
-      _ ≤ (n + 2) / 2 := by lia
-  have hγsub : (γ₁ - γ₀).natDegree ≤ (n + 2) / 2 :=
-    (natDegree_sub_le γ₁ γ₀).trans
-      (max_le hγ₁ hγ₀)
-  apply gammaTransform_injective_of_natDegree_le hγ₂ hγsub
+  have hγ₂ : γ₂.natDegree ≤ (n + 2) / 2 :=
+    (natDegree_C_mul_le _ _).trans (natDegree_narayanaZeroGammaPolynomial_le _)
+  have hγ₁ : γ₁.natDegree ≤ (n + 2) / 2 :=
+    (natDegree_C_mul_le _ _).trans ((natDegree_narayanaZeroGammaPolynomial_le _).trans (by lia))
+  have hlin : (C ((n : ℝ) + 1) * (1 - C 4 * X)).natDegree ≤ 1 := by compute_degree!
+  have hγ₀ : γ₀.natDegree ≤ (n + 2) / 2 :=
+    (natDegree_mul_le.trans (add_le_add hlin (natDegree_narayanaZeroGammaPolynomial_le n))).trans
+      (by lia)
+  apply gammaTransform_injective_of_natDegree_le hγ₂ ((natDegree_sub_le _ _).trans (max_le hγ₁ hγ₀))
   dsimp [γ₂, γ₁, γ₀]
   rw [gammaTransform_C_mul, gammaTransform_narayanaZeroGammaPolynomial]
   rw [show C ((2 * n : ℝ) + 3) * narayanaZeroGammaPolynomial (n + 1) -

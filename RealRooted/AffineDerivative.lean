@@ -376,42 +376,26 @@ lemma mkAffineInterleaving_spec (f : ℝ[X]) (c : ℝ) (hdeg : 2 ≤ f.natDegree
     refine ⟨?_, ?_⟩ <;> simp [mkAffineInterleaving, ListInterlaces]
   | r₁ :: r₂ :: rest, hrs, hsorted, hsub, hgap => by
     have hr₁r₂ : r₁ ≤ r₂ := List.rel_of_pairwise_cons hsorted (.head _)
-    have hrest : ∀ r ∈ r₂ :: rest, f.IsRoot r :=
-      List.forall_mem_of_forall_mem_cons hrs
-    have hsorted_tail := (List.pairwise_cons.mp hsorted).2
     have hsub_tail : (↑(r₂ :: rest) : Multiset ℝ) ≤ f.roots := by
       apply le_trans _ hsub
       simp [Multiset.le_iff_count, Multiset.coe_count, List.count_cons]
-    have ih := mkAffineInterleaving_spec f c hdeg hc hroots_nonpos
-      (r₂ :: rest) hrest hsorted_tail hsub_tail hgap.2
+    have ih := mkAffineInterleaving_spec f c hdeg hc hroots_nonpos (r₂ :: rest)
+      (List.forall_mem_of_forall_mem_cons hrs) (List.pairwise_cons.mp hsorted).2 hsub_tail hgap.2
     simp only [mkAffineInterleaving]
-    have hsub_pair : (↑[r₁, r₂] : Multiset ℝ) ≤ f.roots := by
-      apply le_trans _ hsub
-      simp [Multiset.le_iff_count, Multiset.coe_count, List.count_cons]
     by_cases hlt : r₁ < r₂
-    · -- Distinct roots: use IVT root
-      simp only [dite_eq_left hlt]
+    · simp only [dite_eq_left hlt]
       have hspec := (exists_affineDeriv_root_between_strict hc
-        (hrs r₁ (.head _)) (hrs r₂ (.tail _ (.head _)))
-        hlt
+        (hrs r₁ (.head _)) (hrs r₂ (.tail _ (.head _))) hlt
         (hroots_nonpos r₂ (Multiset.subset_of_le hsub
           (Multiset.mem_coe.mpr (.tail _ (.head _)))))).choose_spec
-      constructor
-      · simp_all
-      · exact ⟨hspec.1.le, hspec.2.1.le, ih.2⟩
-    · -- Repeated root: s = r₁ = r₂
-      have hr_eq : r₁ = r₂ := le_antisymm hr₁r₂ (not_lt.mp hlt)
+      exact ⟨by simp_all, hspec.1.le, hspec.2.1.le, ih.2⟩
+    · obtain rfl : r₁ = r₂ := le_antisymm hr₁r₂ (not_lt.mp hlt)
       simp only [dite_eq_right hlt]
-      have hcount : 2 ≤ Multiset.count r₁ f.roots := by
-        have : 2 ≤ Multiset.count r₁ (↑[r₁, r₁] : Multiset ℝ) := by simp
-        exact le_trans this (Multiset.count_le_of_le r₁ (hr_eq ▸ hsub_pair))
-      rw [count_roots] at hcount
-      have hf'_root : f.derivative.IsRoot r₁ :=
-        isRoot_derivative_of_rootMultiplicity_ge_two hcount
-      have hg_root : (C c * f + (1 - X) * f.derivative).IsRoot r₁ := by simp_all
-      constructor
-      · simp_all
-      · exact ⟨le_refl _, hr_eq ▸ le_refl _, ih.2⟩
+      have hcount := Multiset.count_le_of_le r₁ hsub
+      simp only [Multiset.coe_count, List.count_cons, count_roots] at hcount
+      have hf' := isRoot_derivative_of_rootMultiplicity_ge_two (p := f) (r := r₁)
+        (by simp at hcount; lia)
+      exact ⟨by simp_all [(hrs r₁ (.head _)).eq_zero], le_rfl, le_rfl, ih.2⟩
 
 /-! ## Submultiset and real-rootedness of `g`
 

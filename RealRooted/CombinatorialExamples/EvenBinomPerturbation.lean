@@ -206,42 +206,29 @@ theorem isSimpleRealRooted_evenBinomPolyReal_add
   let p := C alpha * BigDescents.evenBinomPolyReal (2 * d) + h
   let grid : Fin d → ℝ := fun k =>
     -(Real.tan (((k : ℕ) : ℝ) * Real.pi / (2 * (d : ℝ)))) ^ 2
-  let r : Fin d → ℝ := fun i =>
-    grid ⟨d - 1 - i.1, by lia⟩
-  have hpdata := evenBinomPolyReal_add_natDegree_and_coeff_pos
-    halpha hMalpha hdegree hcoeff
-  have hpdegree : p.natDegree = d := by simpa [p] using hpdata.1
-  have hpcoeff : ∀ k ≤ d, 0 < p.coeff k := by simpa [p] using hpdata.2
-  have hplead : 0 < p.leadingCoeff := by
-    rw [leadingCoeff, hpdegree]
-    exact hpcoeff d le_rfl
+  let r : Fin d → ℝ := fun i => grid ⟨d - 1 - i.1, by lia⟩
+  obtain ⟨hpdegree, hpcoeff⟩ : p.natDegree = d ∧ ∀ k ≤ d, 0 < p.coeff k := by
+    simpa [p] using evenBinomPolyReal_add_natDegree_and_coeff_pos halpha hMalpha hdegree hcoeff
+  have hplead : 0 < p.leadingCoeff := by simpa [leadingCoeff, hpdegree] using hpcoeff d le_rfl
   have hp0 : p ≠ 0 := leadingCoeff_ne_zero.mp hplead.ne'
   have hgridAnti : StrictAnti grid := by simpa [grid] using neg_tan_sq_grid_strictAnti d hd
-  have hr : ∀ i j, i < j → r i < r j := by
-    intro i j hij
-    apply hgridAnti
-    simp
-    lia
+  have hr : ∀ i j, i < j → r i < r j := fun i j hij => hgridAnti (by simp; lia)
   have hgridSign (k : ℕ) (hk : k < d) :
       0 < (-1 : ℝ) ^ k * p.eval
         (-(Real.tan (((k : ℝ) * Real.pi) / (2 * (d : ℝ)))) ^ 2) := by
     simpa [p] using evenBinomPolyReal_add_grid_sign
       hd hdegree hMalpha hcoeff k hk
   have hfirst : (-1 : ℝ) ^ d * p.eval (r ⟨0, hd⟩) < 0 := by
-    have hs := hgridSign (d - 1) (by lia)
-    have hpow : (-1 : ℝ) ^ d = -((-1 : ℝ) ^ (d - 1)) := by
-      calc
-        (-1 : ℝ) ^ d = (-1 : ℝ) ^ (d - 1 + 1) := by congr 1; lia
-        _ = -((-1 : ℝ) ^ (d - 1)) := by rw [pow_succ]; ring
-    rw [hpow]
-    simpa [r, grid] using neg_lt_zero.mpr hs
+    have hpow : (-1 : ℝ) ^ d = -(-1) ^ (d - 1) := by
+      conv_lhs => rw [(by lia : d = d - 1 + 1), pow_succ]
+      ring
+    simpa [hpow, r, grid] using hgridSign (d - 1) (by lia)
   have hsign : ∀ (k : ℕ) (hk : k + 1 < d),
       p.eval (r ⟨k, by lia⟩) * p.eval (r ⟨k + 1, hk⟩) < 0 := by
     intro k hk
-    have ha := hgridSign (d - 1 - k) (by lia)
-    have hb := hgridSign (d - 1 - (k + 1)) (by lia)
     have hodd : Odd ((d - 1 - k) + (d - 1 - (k + 1))) := ⟨d - k - 2, by lia⟩
-    simpa [r, grid] using mul_neg_of_signed_pos ha hb hodd
+    simpa [r, grid] using mul_neg_of_signed_pos (hgridSign (d - 1 - k) (by lia))
+      (hgridSign (d - 1 - (k + 1)) (by lia)) hodd
   exact ⟨
     splits_of_sign_changes_with_left_endpoint
       hd hp0 hpdegree hplead r hr hfirst hsign,

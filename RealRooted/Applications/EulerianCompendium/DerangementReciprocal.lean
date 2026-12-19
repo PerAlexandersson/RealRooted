@@ -103,52 +103,33 @@ theorem reflect_eulerInsertionStep_one (m : ℕ) (p : ℝ[X])
       eulerInsertionStep 1 m (p.reflect m) := by
   have hqdeg : (p.reflect m).natDegree ≤ m := by
     exact (natDegree_reflect_le).trans (by simp [max_eq_left hp])
-  have houtdeg : (eulerInsertionStep 1 m p).natDegree ≤ m + 1 :=
-    (natDegree_eulerInsertionStep_le 1 m p).trans (by lia)
-  have hroutdeg : (eulerInsertionStep 1 m (p.reflect m)).natDegree ≤ m + 1 :=
-    (natDegree_eulerInsertionStep_le 1 m (p.reflect m)).trans (by lia)
+  have hzero : p.coeff (m + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
   ext k
   by_cases hk : k ≤ m + 1
   · cases k with
     | zero =>
       rw [coeff_reflect, revAt_zero, coeff_eulerInsertionStep_succ,
-        coeff_eulerInsertionStep_zero, coeff_reflect, revAt_zero]
-      have hzero : p.coeff (m + 1) = 0 :=
-        coeff_eq_zero_of_natDegree_lt (by lia)
-      rw [hzero]
+        coeff_eulerInsertionStep_zero, coeff_reflect, revAt_zero, hzero]
       ring
     | succ i =>
       by_cases hi : i = m
       · subst i
         rw [coeff_reflect, revAt_le (by lia : m + 1 ≤ m + 1), Nat.sub_self,
           coeff_eulerInsertionStep_zero, coeff_eulerInsertionStep_succ,
-          coeff_reflect, coeff_reflect,
-          revAt_eq_self_of_lt (by lia : m < m + 1),
+          coeff_reflect, coeff_reflect, revAt_eq_self_of_lt (by lia : m < m + 1),
           revAt_le (by lia : m ≤ m)]
-        have hzero : p.coeff (m + 1) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by lia)
         simp [hzero]
-      · have him : i < m := by lia
-        have hindex : m + 1 - (i + 1) = (m - i - 1) + 1 := by lia
-        rw [coeff_reflect, revAt_le hk, hindex,
-          coeff_eulerInsertionStep_succ, coeff_eulerInsertionStep_succ,
-          coeff_reflect, coeff_reflect,
-          revAt_le (by lia : i + 1 ≤ m),
-          revAt_le (by lia : i ≤ m)]
-        have hsub : ((m - i - 1 : ℕ) : ℝ) = (m : ℝ) - (i : ℝ) - 1 := by
-          have h : m - i - 1 + i + 1 = m := by lia
-          have hcast := congrArg (fun z : ℕ => (z : ℝ)) h
-          push_cast at hcast
-          linarith
-        rw [hsub]
-        have hidxA : (m - i - 1) + 1 = m - i := by lia
-        have hidxB : m - (i + 1) = m - i - 1 := by lia
-        rw [hidxA, hidxB]
+      · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt (show i < m by lia)
+        rw [coeff_reflect, revAt_le hk, show i + j + 1 + 1 - (i + 1) = j + 1 by lia,
+          coeff_eulerInsertionStep_succ, coeff_eulerInsertionStep_succ, coeff_reflect,
+          coeff_reflect, revAt_le (by lia : i + 1 ≤ i + j + 1), revAt_le (by lia : i ≤ i + j + 1),
+          show i + j + 1 - (i + 1) = j by lia, show i + j + 1 - i = j + 1 by lia]
+        push_cast
         ring
-  · have hkm : m + 1 < k := by lia
-    rw [coeff_reflect, revAt_eq_self_of_lt hkm,
-      coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt houtdeg hkm),
-      coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hroutdeg hkm)]
+  · rw [coeff_reflect, revAt_eq_self_of_lt (by lia : m + 1 < k),
+      coeff_eq_zero_of_natDegree_lt ((natDegree_eulerInsertionStep_le 1 m p).trans_lt (by lia)),
+      coeff_eq_zero_of_natDegree_lt
+        ((natDegree_eulerInsertionStep_le 1 m (p.reflect m)).trans_lt (by lia))]
 
 /-- Ambient-degree reciprocal of the actual derangement descent enumerator. -/
 def reciprocalDerangementPolynomial (n : ℕ) : ℝ[X] :=

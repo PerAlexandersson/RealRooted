@@ -206,24 +206,21 @@ private lemma differentialStep_no_common_root {p q d s : ℕ} {f : ℝ[X]}
   exact mul_ne_zero hpos.ne' (hsimple.eval_derivative_ne_zero hx.2) heval
 
 /-- The branch with positive first remainder follows the strict Ma--Wang criterion. -/
-private lemma positiveStep_interl_and_simple {p q d r s : ℕ} {f : ℝ[X]}
+private theorem positiveStep_interl_and_simple {p q d r s : ℕ} {f : ℝ[X]}
     (hp : 0 < p) (hr : r ≠ 0) (hd : f.natDegree = d)
     (hf : HasNonnegCoeffs f) (hf0 : 0 < f.coeff 0)
     (hfs : f.Splits) (hsimple : HasSimpleRoots f) :
     StrictInterl f (C (r : ℝ) * f + X * differentialStep p q d s f) ∧
       HasSimpleRoots (C (r : ℝ) * f + X * differentialStep p q d s f) := by
   let F := C (r : ℝ) * f + X * differentialStep p q d s f
-  have hnn : HasNonnegCoeffs F :=
-    (hasNonnegCoeffs_C_mul (Nat.cast_nonneg r) hf).add
-      (hasNonnegCoeffs_X.mul (differentialStep_nonneg hd hf))
   have hF0 : 0 < F.coeff 0 := by
-    simpa only [F, coeff_add, coeff_C_mul, coeff_X_mul_zero, add_zero] using
-      mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr)) hf0
-  have hFne : F ≠ 0 := by intro hz; simp [hz] at hF0
-  have hFpos := hnn.pos_leadingCoeff hFne
+    simpa [F] using mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr)) hf0
+  have hFne : F ≠ 0 := fun hz => by simp [hz] at hF0
+  have hFpos := ((hasNonnegCoeffs_C_mul (Nat.cast_nonneg r) hf).add
+    (hasNonnegCoeffs_X.mul (differentialStep_nonneg hd hf))).pos_leadingCoeff hFne
   have hfpos := hf.pos_leadingCoeff hsimple.ne_zero
-  have hdeg := positiveStep_degree (p := p) (q := q) (s := s) hr hd hf hsimple.ne_zero
-  change F.natDegree = _ at hdeg
+  have hdeg : F.natDegree = if s = 0 then d else d + 1 :=
+    positiveStep_degree hr hd hf hfpos.ne_zero
   by_cases hd0 : d = 0
   · have hcap : F.natDegree ≤ 1 := by split_ifs at hdeg <;> lia
     exact ⟨StrictInterl.of_natDegree_eq_zero_left hsimple.ne_zero (hd.trans hd0) hFne hcap,
@@ -232,32 +229,23 @@ private lemma positiveStep_interl_and_simple {p q d r s : ℕ} {f : ℝ[X]}
         (X * (C (p : ℝ) - C (q : ℝ) * X)) * f.derivative := by
       dsimp [F, differentialStep]
       ring
-    have hv : ∀ x, f.IsRoot x → (X * (C (p : ℝ) - C (q : ℝ) * X)).eval x < 0 := by
-      intro x hx
+    have hv : ∀ x, f.IsRoot x → (X * (C (p : ℝ) - C (q : ℝ) * X)).eval x < 0 := fun x hx => by
       have hxneg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hf hf0.ne' x
         ((mem_roots hsimple.ne_zero).mpr hx)
       simp only [eval_mul, eval_X, eval_sub, eval_C]
-      apply mul_neg_of_neg_of_pos hxneg
-      have hp' : (0 : ℝ) < p := Nat.cast_pos.mpr hp
-      have hqx : (q : ℝ) * x ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg q) hxneg.le
-      linarith
-    by_cases hs : s = 0
-    · have hsign : ∀ x, f.IsRoot x → F.eval x * f.derivative.eval x < 0 := by
-        intro x hx
+      nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) q) (sq_nonneg x),
+        mul_neg_of_neg_of_pos hxneg (Nat.cast_pos.mpr hp)]
+    split_ifs at hdeg with hs
+    · have hsign : ∀ x, f.IsRoot x → F.eval x * f.derivative.eval x < 0 := fun x hx => by
         rw [hrec, eval_add, eval_mul, hx.eq_zero, mul_zero, zero_add, eval_mul, mul_assoc]
         exact mul_neg_of_neg_of_pos (hv x hx)
           (mul_self_pos.mpr (hsimple.eval_derivative_ne_zero hx))
       have hinter := strictInterl_of_eval_mul_derivative_neg hfs hfpos hFpos
-        (by lia) (by simp only [hs, ↓reduceIte] at hdeg; lia)
-        (by simp only [hs, ↓reduceIte] at hdeg; lia) hsign
-      refine ⟨hinter, (hinter.hasSimpleRoots_of_no_common_root ?_).2⟩
-      intro x hx
-      have h := hsign x hx.1
-      rw [hx.2.eq_zero, zero_mul] at h
-      exact (lt_irrefl 0) h
+        (by lia) (by lia) (by lia) hsign
+      exact ⟨hinter, (hinter.hasSimpleRoots_of_no_common_root fun x hx =>
+        (hsign x hx.1).ne (by rw [hx.2.eq_zero, zero_mul])).2⟩
     · exact MaWang.strictInterl_and_hasSimpleRoots_of_eval_neg hfs hfpos hFpos
-        (by lia) (by simp only [hs, ↓reduceIte] at hdeg; lia) hsimple hrec hv
+        (by lia) (by lia) hsimple hrec hv
 
 /-- Simultaneous all-index induction, including the constant boundary rows. -/
 private theorem polynomial_data {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (n : ℕ) :

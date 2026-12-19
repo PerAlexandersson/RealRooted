@@ -274,49 +274,23 @@ lemma lowerOneThenTwoFin_apply (N : ℕ) (i j : Fin (N + 1)) :
     bidiagonalOneFin, submatrix_apply, bidiagonal_apply]
   rcases Nat.lt_trichotomy j.val i.val with hji | hji | hji
   · rw [ite_eq_right hji.ne, ite_eq_left hji]
-    let js : Fin (N + 1) := ⟨j.val + 1, by lia⟩
-    have hjmem : j ∈ Finset.Iic i := Finset.mem_Iic.mpr (Fin.le_def.mpr hji.le)
-    have hjsmem : js ∈ Finset.Iic i := Finset.mem_Iic.mpr (Fin.le_def.mpr (by
-      dsimp only [js]
-      lia))
-    have hterm (k : Fin (N + 1)) :
-        (if k.val = j.val then (1 : ℝ) else if k.val = j.val + 1 then 1 else 0) =
-          (if k = j then 1 else 0) + (if k = js then 1 else 0) := by
-      by_cases hkj : k = j
-      · subst k
-        have hjne : j ≠ js := by
-          intro h
-          have := congrArg Fin.val h
-          simp [js] at this
-        norm_num [js, hjne]
-      · have hvalj : k.val ≠ j.val := fun h => hkj (Fin.ext h)
-        by_cases hkjs : k = js
-        · subst k
-          norm_num [js, hkj]
-        · have hvaljs : k.val ≠ j.val + 1 :=
-            fun h => hkjs (Fin.ext (by simpa [js] using h))
-          simp [hkj, hkjs, hvalj, hvaljs]
-    simp_rw [hterm, Finset.sum_add_distrib]
-    rw [Finset.sum_ite_eq', Finset.sum_ite_eq']
-    norm_num [hjmem, hjsmem]
-  · rw [hji, ite_eq_left rfl]
-    have hs := Finset.sum_eq_single i
-      (s := Finset.Iic i)
-      (f := fun k : Fin (N + 1) =>
-        if k.val = i.val then (1 : ℝ) else if k.val = i.val + 1 then 1 else 0)
-      (by
-        intro k hk hki
-        rw [ite_eq_right (fun h => hki (Fin.ext h))]
-        rw [ite_eq_right (by
-          intro h
-          have hki' := Fin.le_def.mp (Finset.mem_Iic.mp hk)
-          lia)])
-      (by simp)
-    simpa using hs
+    rw [Finset.sum_eq_add_of_mem j ⟨j.val + 1, by lia⟩ (Finset.mem_Iic.2 (Fin.le_def.2 hji.le))
+      (Finset.mem_Iic.2 (Fin.le_def.2 hji)) (by simp [Fin.ext_iff])]
+    · norm_num
+    · intro k _ hk
+      simp only [Fin.ext_iff, ne_eq] at hk
+      simp [hk.1, hk.2]
+  · rw [hji, ite_eq_left rfl, Finset.sum_eq_single i]
+    · simp
+    · intro k hk hki
+      have := Fin.le_def.mp (Finset.mem_Iic.mp hk)
+      have hne : k.val ≠ i.val := fun h => hki (Fin.ext h)
+      simp [hne]
+      lia
+    · simp
   · rw [ite_eq_right hji.ne', ite_eq_right (not_lt_of_ge hji.le)]
-    apply Finset.sum_eq_zero
-    intro k hk
-    have hki : k.val ≤ i.val := Fin.le_def.mp (Finset.mem_Iic.mp hk)
+    refine Finset.sum_eq_zero fun k hk => ?_
+    have := Fin.le_def.mp (Finset.mem_Iic.mp hk)
     rw [ite_eq_right (by lia), ite_eq_right (by lia)]
 
 /-- The sequence `1, 2, 2, ...` is Pólya-frequency. -/

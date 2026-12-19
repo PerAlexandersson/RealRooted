@@ -326,53 +326,37 @@ private theorem reciprocal_majorants {b : ℂ} {s q : ℝ} (hs : 0 ≤ s)
     (hb : ‖b‖ ≤ 3) (hq : 0 < q) (hqs : q ≤ 1 - 3 * s) :
     ‖shortReciprocal b s‖ ≤ 1 / q ∧
       ‖shortReciprocal b s - 1‖ ≤ (3 / q + 1) * s := by
-  let u := b * (s : ℂ)
-  let v := (s : ℂ)
-  have hu : ‖u‖ ≤ 3 * s := by
-    simpa only [u, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs] using
-      mul_le_mul_of_nonneg_right hb hs
-  have huNorm : q ≤ ‖1 + u‖ := (show q ≤ 1 - ‖u‖ by linarith).trans
-    (norm_one_add_lower u)
-  have huPos : 0 < ‖1 + u‖ := hq.trans_le huNorm
-  have huNe : 1 + u ≠ 0 := norm_pos_iff.mp huPos
-  have hvNorm : ‖1 + v‖ = 1 + s := by
-    rw [show 1 + v = ((1 + s : ℝ) : ℂ) by simp [v], Complex.norm_real,
-      Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-  have hvPos : 0 < ‖1 + v‖ := hvNorm ▸ (by positivity : 0 < 1 + s)
-  have hvNe : 1 + v ≠ 0 := norm_pos_iff.mp hvPos
-  have huInv : ‖(1 + u)⁻¹‖ ≤ 1 / q := by
-    rw [norm_inv, inv_eq_one_div, div_le_iff₀ huPos, one_div_mul_eq_div]
-    exact (one_le_div hq).mpr huNorm
-  have hvInv : ‖(1 + v)⁻¹‖ ≤ 1 := by
-    rw [norm_inv, hvNorm, inv_eq_one_div, div_le_one (by positivity)]
-    linarith
-  constructor
-  · change ‖(1 + v)⁻¹ * (1 + u)⁻¹‖ ≤ 1 / q
-    rw [norm_mul]
-    simpa using mul_le_mul hvInv huInv (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
-  · have hInv (z : ℂ) (hz : 1 + z ≠ 0) : (1 + z)⁻¹ - 1 = -z / (1 + z) := by
+  have key (z : ℂ) (t c : ℝ) (hc : 0 < c) (hz : ‖z‖ ≤ t) (hzc : c ≤ ‖1 + z‖) :
+      ‖(1 + z)⁻¹‖ ≤ 1 / c ∧ ‖(1 + z)⁻¹ - 1‖ ≤ t / c := by
+    have hne : 1 + z ≠ 0 := norm_pos_iff.mp (hc.trans_le hzc)
+    have e : (1 + z)⁻¹ - 1 = -z / (1 + z) := by
       field_simp
       ring
-    have hU : ‖(1 + u)⁻¹ - 1‖ ≤ (3 / q) * s := by
-      rw [hInv u huNe, norm_div, norm_neg, div_le_iff₀ huPos]
-      calc
-        _ ≤ 3 * s := hu
-        _ = ((3 / q) * s) * q := by field_simp [hq.ne']
-        _ ≤ _ := mul_le_mul_of_nonneg_left huNorm (by positivity)
-    have hV : ‖(1 + v)⁻¹ - 1‖ ≤ s := by
-      rw [hInv v hvNe, norm_div, norm_neg, hvNorm, div_le_iff₀ (by positivity)]
-      simp only [v, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs]
-      nlinarith
-    change ‖(1 + v)⁻¹ * (1 + u)⁻¹ - 1‖ ≤ (3 / q + 1) * s
-    have hdec :
-        (1 + v)⁻¹ * (1 + u)⁻¹ - 1 =
-          (1 + v)⁻¹ * ((1 + u)⁻¹ - 1) + ((1 + v)⁻¹ - 1) := by ring
-    calc
-      _ ≤ ‖(1 + v)⁻¹‖ * ‖(1 + u)⁻¹ - 1‖ + ‖(1 + v)⁻¹ - 1‖ := by
-        rw [hdec, ← norm_mul]
-        exact norm_add_le _ _
-      _ ≤ 1 * ((3 / q) * s) + s :=
-        add_le_add (mul_le_mul hvInv hU (norm_nonneg _) (by norm_num)) hV
+    rw [e, norm_div, norm_neg, norm_inv, one_div]
+    exact ⟨inv_anti₀ hc hzc, div_le_div₀ ((norm_nonneg _).trans hz) hz hc hzc⟩
+  have hu : ‖b * (s : ℂ)‖ ≤ 3 * s := by
+    simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs] using
+      mul_le_mul_of_nonneg_right hb hs
+  obtain ⟨hu1, hu2⟩ := key _ _ q hq hu
+    ((show q ≤ 1 - ‖b * (s : ℂ)‖ by linarith).trans (norm_one_add_lower _))
+  obtain ⟨hv1, hv2⟩ := key (s : ℂ) s 1 one_pos (by simp [abs_of_nonneg hs])
+    (by
+      rw [← Complex.ofReal_one, ← Complex.ofReal_add, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (by positivity)]
+      linarith)
+  rw [div_one] at hv2
+  rw [one_div_one] at hv1
+  constructor
+  · change ‖(1 + (s : ℂ))⁻¹ * (1 + b * (s : ℂ))⁻¹‖ ≤ 1 / q
+    rw [norm_mul]
+    simpa using mul_le_mul hv1 hu1 (norm_nonneg _) zero_le_one
+  · change ‖(1 + (s : ℂ))⁻¹ * (1 + b * (s : ℂ))⁻¹ - 1‖ ≤ (3 / q + 1) * s
+    calc _ = ‖(1 + (s : ℂ))⁻¹ * ((1 + b * (s : ℂ))⁻¹ - 1) + ((1 + (s : ℂ))⁻¹ - 1)‖ := by
+          congr 1
+          ring
+      _ ≤ 1 * (3 * s / q) + s :=
+          (norm_add_le _ _).trans <| add_le_add ((norm_mul_le _ _).trans
+            (mul_le_mul hv1 hu2 (norm_nonneg _) zero_le_one)) hv2
       _ = _ := by ring
 
 /-- Bounds for the reciprocal up to displacement one eighth. -/
