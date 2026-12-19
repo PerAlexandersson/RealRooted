@@ -259,58 +259,27 @@ theorem exceptionalEulerInverse_lower_eq_rPolynomial
     exceptionalEulerInverse m ε
         ((ε : ℝ) + 1 / 2 + m - 1) =
       rPolynomial m ε (m - 1) := by
-  let c : ℝ := ε + 1 / 2
-  let A : ℝ := c + m - 1
-  have hc : 0 < c := by
-    dsimp only [c]
-    positivity
-  have hA : 0 < A := by
-    dsimp only [A]
-    have hm_cast : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hm1 : ((m - 1 : ℕ) : ℝ) = m - 1 := by rw [Nat.cast_sub hm]; norm_num
+  have hA : 0 < (ε : ℝ) + 1 / 2 + m - 1 := by
+    have : (1 : ℝ) ≤ m := by exact_mod_cast hm
     linarith
   ext k
   rw [coeff_exceptionalEulerInverse, coeff_rPolynomial]
   split_ifs with hk
-  · have hC : 0 < realRisingFactorial c k :=
-      realRisingFactorial_pos k hc
-    have hD : 0 < realRisingFactorial (c + m + 1 / 2) k := by
-      apply realRisingFactorial_pos
-      positivity
-    have hF : 0 < (k.factorial : ℝ) := by positivity
-    have hAk : A + (k : ℝ) ≠ 0 := by positivity
-    have hratio := realRisingFactorial_mul_shift A k
-    simp only [exceptionalBaseCoeff, rCoeff]
-    change
-      (realRisingFactorial (-(m : ℝ)) k *
-            realRisingFactorial (c + m) k /
-          (realRisingFactorial c k * k.factorial)) * A / (A + k) =
-        realRisingFactorial (-(m : ℝ)) k *
-            realRisingFactorial ((m : ℝ) + 1 + ε) k *
-            realRisingFactorial (c + (m - 1 : ℕ)) k /
-          (realRisingFactorial c k *
-            realRisingFactorial (c + (m - 1 : ℕ) + 3 / 2) k *
-            k.factorial)
-    have hm_sub_cast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
-      rw [Nat.cast_sub (by lia : 1 ≤ m)]
-      norm_num
-    rw [hm_sub_cast]
-    have hfirst : (m : ℝ) + 1 + ε = c + m + 1 / 2 := by
-      dsimp only [c]
-      ring
-    have hsecond : c + ((m : ℝ) - 1) = A := by
-      dsimp only [A]
-      ring
-    have hthird : A + 3 / 2 = c + m + 1 / 2 := by
-      dsimp only [A]
-      ring
-    rw [hfirst, hsecond, hthird]
-    have hAone : A + 1 = c + m := by dsimp only [A]; ring
-    rw [hAone] at hratio
-    have hDnorm : 0 < realRisingFactorial (((c + m) * 2 + 1) / 2) k := by
-      apply realRisingFactorial_pos
-      positivity
-    field_simp [hC.ne', hD.ne', hDnorm.ne', hF.ne', hAk]
-    linear_combination (realRisingFactorial (-(m : ℝ)) k) * hratio
+  · simp only [exceptionalBaseCoeff, rCoeff, hm1]
+    have hratio := realRisingFactorial_mul_shift ((ε : ℝ) + 1 / 2 + m - 1) k
+    rw [show (ε : ℝ) + 1 / 2 + m - 1 + 1 = ε + 1 / 2 + m by ring] at hratio
+    rw [show (m : ℝ) + 1 + ε = ε + 1 / 2 + m + 1 / 2 by ring,
+      show (ε : ℝ) + 1 / 2 + (m - 1) = ε + 1 / 2 + m - 1 by ring,
+      show (ε : ℝ) + 1 / 2 + m - 1 + 3 / 2 = ε + 1 / 2 + m + 1 / 2 by ring]
+    have hC := realRisingFactorial_pos k (by positivity : (0 : ℝ) < ε + 1 / 2)
+    have hD := realRisingFactorial_pos k (by positivity : (0 : ℝ) < ε + 1 / 2 + m + 1 / 2)
+    have hF : (k.factorial : ℝ) ≠ 0 := by positivity
+    have hAk : (ε : ℝ) + 1 / 2 + m - 1 + k ≠ 0 := by positivity
+    rw [div_mul_eq_mul_div, div_div, div_eq_div_iff (by positivity) (by positivity)]
+    linear_combination (realRisingFactorial (-(m : ℝ)) k *
+      realRisingFactorial (ε + 1 / 2 + m + 1 / 2) k *
+        realRisingFactorial (ε + 1 / 2) k * k.factorial) * hratio
   · rfl
 
 /-- The upper distinguished Euler parameter is exactly the exceptional

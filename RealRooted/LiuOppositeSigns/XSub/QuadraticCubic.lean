@@ -505,58 +505,37 @@ lemma xSubQuadraticCubicSplits_of_left_root_zero
     (xSubQuadraticCubic a 0 c d e μ).Splits := by
   let P : ℝ[X] := xSubQuadraticCubic a 0 c d e μ
   have hd0 : d < 0 := lt_of_le_of_lt hde he0
-  have ha0 : a < 0 := lt_trans hae he0
-  have hc0 : c < 0 := lt_trans hca ha0
-  have hP_c_neg : P.eval c < 0 := by
-    simpa [P, eval_xSubQuadraticCubic] using
-      mul_neg_of_neg_of_pos hc0
-        (mul_pos_of_neg_of_neg (sub_neg.mpr hca) hc0)
-  have hP_zero_neg : P.eval 0 < 0 := by
-    dsimp [P]
-    exact xSubQuadraticCubic_eval_zero_neg a 0 c d e μ hc0 hd0 he0 hμ
-  have hP_e_pos : 0 < P.eval e := by
-    simpa [P, eval_xSubQuadraticCubic] using
-      mul_pos_of_neg_of_neg he0
-        (mul_neg_of_pos_of_neg (sub_pos.mpr hae) he0)
-  rcases lt_or_gt_of_ne had_ne with had | hda
-  · have hP_a_neg : P.eval a < 0 := by
-      simpa [P, eval_xSubQuadraticCubic, mul_assoc] using
-        neg_lt_zero.mpr
-          (mul_pos hμ (mul_pos (sub_pos.mpr hca)
-            (mul_pos_of_neg_of_neg (sub_neg.mpr had) (sub_neg.mpr hae))))
-    have hP_d_pos : 0 < P.eval d := by
-      simpa [P, eval_xSubQuadraticCubic] using
-        mul_pos_of_neg_of_neg hd0
-          (mul_neg_of_pos_of_neg (sub_pos.mpr had) hd0)
-    obtain ⟨r₁, ha_r₁, hr₁_d, hr₁_root⟩ :=
-      exists_isRoot_between_of_eval_mul_neg had
-        (mul_neg_of_neg_of_pos hP_a_neg hP_d_pos)
-    obtain ⟨r₂, he_r₂, hr₂_zero, hr₂_root⟩ :=
-      exists_isRoot_between_of_eval_mul_neg he0
-        (mul_neg_of_pos_of_neg hP_e_pos hP_zero_neg)
-    have hleft_r₁ : c < r₁ := lt_trans hca ha_r₁
-    have h12 : r₁ < r₂ := lt_trans hr₁_d (lt_of_le_of_lt hde he_r₂)
-    exact xSubQuadraticCubic_splits_of_two_ordered_roots_and_eval_neg
-      hP_c_neg hP_zero_neg hleft_r₁ h12 hr₂_zero hr₁_root hr₂_root
-  · have hP_d_neg : P.eval d < 0 := by
-      simpa [P, eval_xSubQuadraticCubic] using
-        mul_neg_of_neg_of_pos hd0
-          (mul_pos_of_neg_of_neg (sub_neg.mpr hda) hd0)
-    have hP_a_pos : 0 < P.eval a := by
-      simpa [P, eval_xSubQuadraticCubic, mul_assoc] using
-        neg_pos.mpr
-          (mul_neg_of_pos_of_neg hμ (mul_neg_of_pos_of_neg
-            (mul_pos (sub_pos.mpr hca) (sub_pos.mpr hda)) (sub_neg.mpr hae)))
-    obtain ⟨r₁, hd_r₁, hr₁_a, hr₁_root⟩ :=
-      exists_isRoot_between_of_eval_mul_neg hda
-        (mul_neg_of_neg_of_pos hP_d_neg hP_a_pos)
-    obtain ⟨r₂, he_r₂, hr₂_zero, hr₂_root⟩ :=
-      exists_isRoot_between_of_eval_mul_neg he0
-        (mul_neg_of_pos_of_neg hP_e_pos hP_zero_neg)
-    have hleft_r₁ : c < r₁ := lt_of_le_of_lt hcd hd_r₁
-    have h12 : r₁ < r₂ := lt_trans hr₁_a (lt_trans hae he_r₂)
-    exact xSubQuadraticCubic_splits_of_two_ordered_roots_and_eval_neg
-      hP_c_neg hP_zero_neg hleft_r₁ h12 hr₂_zero hr₁_root hr₂_root
+  have hc0 : c < 0 := hca.trans (hae.trans he0)
+  have hev : ∀ t, P.eval t = t * ((t - a) * (t - 0)) - μ * ((t - c) * (t - d) * (t - e)) :=
+    eval_xSubQuadraticCubic a 0 c d e μ
+  have hP_c : P.eval c < 0 := by
+    rw [hev]; nlinarith [mul_pos (mul_self_pos.2 hc0.ne) (sub_pos.2 hca)]
+  have hP_0 : P.eval 0 < 0 := xSubQuadraticCubic_eval_zero_neg a 0 c d e μ hc0 hd0 he0 hμ
+  have hP_e : 0 < P.eval e := by
+    rw [hev]; nlinarith [mul_pos (mul_self_pos.2 he0.ne) (sub_pos.2 hae)]
+  obtain ⟨r₁, h1, h2, h3⟩ : ∃ r, c < r ∧ r < e ∧ P.IsRoot r := by
+    have hac := sub_pos.2 hca
+    have hmu := mul_pos hμ hac
+    rcases lt_or_gt_of_ne had_ne with had | hda
+    · have hPa : P.eval a < 0 := by
+        rw [hev]
+        nlinarith [mul_pos hmu (mul_pos_of_neg_of_neg (sub_neg.2 had) (sub_neg.2 hae))]
+      have hPd : 0 < P.eval d := by
+        rw [hev]; nlinarith [mul_pos (mul_self_pos.2 hd0.ne) (sub_pos.2 had)]
+      obtain ⟨r, h1, h2, h3⟩ := exists_isRoot_between_of_eval_mul_neg (p := P) had
+        (mul_neg_of_neg_of_pos hPa hPd)
+      exact ⟨r, by linarith, by linarith, h3⟩
+    · have hPd : P.eval d < 0 := by
+        rw [hev]; nlinarith [mul_pos (mul_self_pos.2 hd0.ne) (sub_pos.2 hda)]
+      have hPa : 0 < P.eval a := by
+        rw [hev]; nlinarith [mul_pos (mul_pos hmu (sub_pos.2 hda)) (sub_pos.2 hae)]
+      obtain ⟨r, h1, h2, h3⟩ := exists_isRoot_between_of_eval_mul_neg (p := P) hda
+        (mul_neg_of_neg_of_pos hPd hPa)
+      exact ⟨r, by linarith, by linarith, h3⟩
+  obtain ⟨r₂, h4, h5, h6⟩ := exists_isRoot_between_of_eval_mul_neg he0
+    (mul_neg_of_pos_of_neg hP_e hP_0)
+  exact xSubQuadraticCubic_splits_of_two_ordered_roots_and_eval_neg
+    hP_c hP_0 h1 (h2.trans h4) h5 h3 h6
 
 /-- The normalized monic quadratic/cubic x-subtraction pencil splits. -/
 theorem xSubQuadraticCubicSplits {a b c d e μ : ℝ}

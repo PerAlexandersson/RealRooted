@@ -43,8 +43,7 @@ private theorem isRealRootedIn_level_of_critical_points {g : ℝ[X]} {u v r : �
     (hpar : (Even g.natDegree ∧ r ≤ g.eval u ∧ r ≤ g.eval v) ∨
       (Odd g.natDegree ∧ g.eval u ≤ r ∧ r ≤ g.eval v)) :
     IsRealRootedIn (Icc u v) (g - C r) := by
-  have hne : g - C r ≠ 0 := by
-    intro h
+  have hne : g - C r ≠ 0 := fun h => by
     have he := congrArg natDegree h
     rw [natDegree_sub_C, natDegree_zero] at he
     lia
@@ -57,43 +56,28 @@ private theorem isRealRootedIn_level_of_critical_points {g : ℝ[X]} {u v r : �
   have hv : r ≤ g.eval v := hpar.elim (fun h ↦ h.2.2) (fun h ↦ h.2.2)
   refine ⟨hne, hs, fun x hx ↦ ?_⟩
   have heval : g.eval x = r := by
-    have he := (mem_roots hne).mp hx
-    simpa only [IsRoot.def, eval_sub, eval_C, sub_eq_zero] using he
-  constructor
-  · by_contra hxlow
-    have hxu : x < u := lt_of_not_ge hxlow
-    rcases hpar with ⟨heven, hu, _⟩ | ⟨hodd, hu, _⟩
-    · have hp : Odd g.derivative.natDegree := by
-        obtain ⟨k, hk⟩ := heven
-        refine ⟨k - 1, ?_⟩
-        rw [g.natDegree_derivative]
-        lia
-      have hanti : StrictAntiOn (fun x ↦ g.eval x) (Iic u) := by
-        apply strictAntiOn_of_deriv_neg (convex_Iic u) g.continuous.continuousOn
-        intro y hy
-        have hyu : y < u := by simpa only [interior_Iic, mem_Iio] using hy
-        rw [g.deriv]
-        exact eval_neg_of_all_roots_gt_of_odd hg' hlc' hp
-          (fun z hz ↦ hyu.trans_le (hcrit z hz).1)
-      have := hanti (le_of_lt hxu) le_rfl hxu
+    simpa only [IsRoot.def, eval_sub, eval_C, sub_eq_zero] using (mem_roots hne).mp hx
+  refine ⟨not_lt.mp fun hxu => ?_, not_lt.mp fun hvx => ?_⟩
+  · rcases hpar with ⟨⟨k, hk⟩, hu, _⟩ | ⟨⟨k, hk⟩, hu, _⟩
+    · have := strictAntiOn_of_deriv_neg (convex_Iic u) g.continuous.continuousOn
+        (fun y hy ↦ by
+          rw [interior_Iic, mem_Iio] at hy
+          rw [g.deriv]
+          exact eval_neg_of_all_roots_gt_of_odd hg' hlc'
+            ⟨k - 1, by rw [g.natDegree_derivative]; lia⟩
+            (fun z hz ↦ hy.trans_le (hcrit z hz).1))
+        (mem_Iic.2 hxu.le) (mem_Iic.2 le_rfl) hxu
       linarith
-    · have hp : Even g.derivative.natDegree := by
-        obtain ⟨k, hk⟩ := hodd
-        refine ⟨k, ?_⟩
-        rw [g.natDegree_derivative]
-        lia
-      have hleft : StrictMonoOn (fun x ↦ g.eval x) (Iic u) := by
-        apply strictMonoOn_of_deriv_pos (convex_Iic u) g.continuous.continuousOn
-        intro y hy
-        have hyu : y < u := by simpa only [interior_Iic, mem_Iio] using hy
-        rw [g.deriv]
-        exact eval_pos_of_all_roots_gt_of_even hg' hlc' hp
-          (fun z hz ↦ hyu.trans_le (hcrit z hz).1)
-      have := hleft (le_of_lt hxu) le_rfl hxu
+    · have := strictMonoOn_of_deriv_pos (convex_Iic u) g.continuous.continuousOn
+        (fun y hy ↦ by
+          rw [interior_Iic, mem_Iio] at hy
+          rw [g.deriv]
+          exact eval_pos_of_all_roots_gt_of_even hg' hlc'
+            ⟨k, by rw [g.natDegree_derivative]; lia⟩
+            (fun z hz ↦ hy.trans_le (hcrit z hz).1))
+        (mem_Iic.2 hxu.le) (mem_Iic.2 le_rfl) hxu
       linarith
-  · by_contra hxhigh
-    have hvx : v < x := lt_of_not_ge hxhigh
-    have := hmono le_rfl (le_of_lt hvx) hvx
+  · have := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hvx.le) hvx
     linarith
 
 private theorem not_between_of_same_side {r s e : ℝ}

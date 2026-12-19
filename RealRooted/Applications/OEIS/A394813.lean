@@ -105,7 +105,7 @@ private lemma coeff_zero_succ (n : ℕ) :
   simp
   ring
 
-private lemma coeff_invariant :
+private theorem coeff_invariant :
     ∀ n : ℕ,
       (polynomial n).coeff 0 = (n : ℝ) + 1 ∧
         (polynomial n).coeff n = 1 ∧
@@ -122,47 +122,34 @@ private lemma coeff_invariant :
         rw [show polynomial 0 = 1 from rfl, coeff_one]
         grind
       · grind
-  | n + 1 => by
-      rcases coeff_invariant n with ⟨hc0, htop, habove, hstep⟩
-      have hc0_succ : (polynomial (n + 1)).coeff 0 = (n : ℝ) + 2 := by
-        cases n with
-        | zero => simp [polynomial]
-        | succ n =>
-            have hprev := (coeff_invariant n).1
-            rw [coeff_zero_succ n, hc0, hprev]
-            grind
-      have htop_succ : (polynomial (n + 1)).coeff (n + 1) = 1 := by
-        cases n with
-        | zero => simp [polynomial]
-        | succ n =>
-            rw [coeff_succ n (n + 2) (by lia), habove (n + 2) (by lia),
-              (coeff_invariant n).2.2.1 (n + 2) (by lia),
-              show n + 2 - 1 = n + 1 by lia, htop]
-            grind
-      have habove_succ : ∀ k > n + 1, (polynomial (n + 1)).coeff k = 0 := by
-        intro k hk
-        cases n with
-        | zero =>
-            rw [show polynomial 1 = 2 + X from rfl]
-            apply coeff_eq_zero_of_natDegree_lt
-            rwa [show (2 + X : ℝ[X]).natDegree = 1 by compute_degree!]
-        | succ n =>
-            rw [coeff_succ n k (by lia), habove k (by lia),
-              (coeff_invariant n).2.2.1 k (by lia), habove (k - 1) (by lia),
-              (coeff_invariant n).2.2.1 (k - 1) (by lia)]
-            ring
-      refine ⟨?_, htop_succ, habove_succ, ?_⟩
-      · grind
-      intro k hk hkn
-      by_cases hkn1 : k = n + 1
-      · subst k
-        rw [coeff_succ n (n + 1) (by assumption), habove (n + 1) (by lia),
-          show n + 1 - 1 = n by lia, htop, htop_succ]
+  | 1 => by
+      have h : (polynomial 2).coeff 1 = _ := coeff_succ 0 1 le_rfl
+      have h0 : polynomial 0 = 1 := rfl
+      have h1 : polynomial 1 = 2 + X := rfl
+      refine ⟨by norm_num [h1], by norm_num [h1], fun k hk ↦ ?_, fun k hk hk1 ↦ ?_⟩
+      · rw [h1]
+        exact coeff_eq_zero_of_natDegree_lt
+          (by rwa [show (2 + X : ℝ[X]).natDegree = 1 by compute_degree!])
+      · obtain rfl : k = 1 := by lia
+        norm_num [h0, h1, coeff_X, coeff_one] at h ⊢
+        exact h
+  | n + 2 => by
+      obtain ⟨hc0, htop, habove, hstep⟩ := coeff_invariant n
+      obtain ⟨hc0', htop', habove', hstep'⟩ := coeff_invariant (n + 1)
+      have htop2 : (polynomial (n + 2)).coeff (n + 2) = 1 := by
+        rw [coeff_succ n (n + 2) (by lia)]
         grind
-      · have hkn' : k ≤ n := by lia
-        have ih := hstep k hk hkn'
-        rw [coeff_succ n k hk]
+      refine ⟨?_, htop2, fun k hk ↦ ?_, fun k hk hkn ↦ ?_⟩
+      · rw [coeff_zero_succ n]
         grind
+      · rw [coeff_succ n k (by lia)]
+        grind
+      · rw [coeff_succ (n + 1) k hk]
+        by_cases hk2 : k = n + 2
+        · subst hk2
+          grind
+        · have := hstep' k hk (by lia)
+          grind
 
 /-- The recurrence row indexed by `n` has degree `n`. -/
 theorem polynomial_natDegree (n : ℕ) : (polynomial n).natDegree = n := by

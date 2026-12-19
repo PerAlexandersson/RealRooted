@@ -247,10 +247,7 @@ theorem eulerianPowerSum_mul_one_sub_pow (k : ℕ) : ∀ {q : ℂ}, ‖q‖ < 1 
   | zero =>
       intro q hq
       have h1 : eulerianPowerSum 1 q = q / (1 - q) ^ 2 := by
-        rw [eulerianPowerSum,
-          show (fun m : ℕ => (m : ℂ) ^ 1 * q ^ m) = (fun m : ℕ => (m : ℂ) * q ^ m) from
-            funext (fun m => by rw [pow_one])]
-        exact tsum_coe_mul_geometric_of_norm_lt_one hq
+        simpa [eulerianPowerSum] using tsum_coe_mul_geometric_of_norm_lt_one hq
       rw [h1]
       simp only [complexEulerian, generalizedEulerian, Polynomial.map_one, Polynomial.eval_one]
       have h2 : (1 : ℂ) - q ≠ 0 := one_sub_ne_zero hq
@@ -265,12 +262,7 @@ theorem eulerianPowerSum_mul_one_sub_pow (k : ℕ) : ∀ {q : ℂ}, ‖q‖ < 1 
         fun _ hz => ih (lt_trans (by simpa [Complex.dist_eq] using hz) hr1)
       have hpow : HasDerivAt (fun z : ℂ => (1 - z) ^ (j + 2))
           (((j : ℂ) + 2) * (1 - q) ^ (j + 1) * (0 - 1)) q := by
-        have hb : HasDerivAt (fun z : ℂ => 1 - z) (0 - 1) q :=
-          (hasDerivAt_const q (1 : ℂ)).sub (hasDerivAt_id q)
-        have h2 := hb.pow (j + 2)
-        have hc : ((j + 2 : ℕ) : ℂ) = (j : ℂ) + 2 := by push_cast; ring
-        have hn : j + 2 - 1 = j + 1 := by lia
-        rwa [hc, hn] at h2
+        simpa using ((hasDerivAt_id q).const_sub 1).fun_pow (j + 2)
       have hDG : HasDerivAt (fun z : ℂ => eulerianPowerSum (j + 1) z * (1 - z) ^ (j + 2))
           ((∑' m : ℕ, (m : ℂ) ^ (j + 2) * q ^ (m - 1)) * (1 - q) ^ (j + 2) +
             eulerianPowerSum (j + 1) q * (((j : ℂ) + 2) * (1 - q) ^ (j + 1) * (0 - 1))) q :=
@@ -290,12 +282,7 @@ theorem eulerianPowerSum_mul_one_sub_pow (k : ℕ) : ∀ {q : ℂ}, ‖q‖ < 1 
             q * (1 - q) * (complexEulerian j).derivative.eval q := by
         rw [complexEulerian_succ]
         simp
-      have hA2 : (1 - q) ^ (j + 2) = (1 - q) ^ (j + 1) * (1 - q) := by
-        rw [show j + 2 = j + 1 + 1 from rfl, pow_succ]
-      have hA3 : (1 - q) ^ (j + 1 + 2) = (1 - q) ^ (j + 1) * (1 - q) * (1 - q) := by
-        rw [show j + 1 + 2 = j + 1 + 1 + 1 from rfl, pow_succ, pow_succ]
-      rw [hrec, hA3, ← hshift]
-      rw [hA2] at hkey hIH
+      rw [hrec, ← hshift]
       linear_combination (q * (1 - q)) * hkey + ((j : ℂ) + 2) * q * hIH
 
 end Analytic

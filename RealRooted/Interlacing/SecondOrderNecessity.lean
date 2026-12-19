@@ -51,54 +51,12 @@ theorem secondOrderRayOperator_upper_test_factor
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm
   cases k with
   | zero =>
-      let e : ℝ := t / (n + 2 : ℝ)
-      let h : ℝ[X] := 1 + C e * X
-      have hp₁ : (X * h ^ (n + 2)).derivative =
-          h ^ (n + 2) + C ((n + 2 : ℝ) * e) * X * h ^ (n + 1) := by
-        simp [h, derivative_mul, derivative_pow]
-        ring
-      have hp₂ : (X * h ^ (n + 2)).derivative.derivative =
-          C (2 * (n + 2 : ℝ) * e) * h ^ (n + 1) +
-            C ((n + 2 : ℝ) * (n + 1) * e ^ 2) * X * h ^ n := by
-        rw [hp₁]
-        simp [h, derivative_mul, derivative_pow]
-        simp only [map_ofNat]
-        ring
-      simp only [Nat.add_zero, pow_one, Nat.sub_self, pow_zero, one_mul]
-      change secondOrderRayOperator a b c d f (X * h ^ (n + 2)) = _
-      rw [secondOrderRayOperator_eq_formula, hp₂, hp₁]
-      simp only [secondOrderUpperResidual]
-      rw [show t / (n + 2 : ℝ) = e by rfl, show 1 + C e * X = h by rfl]
-      simp
+      simp [secondOrderRayOperator, secondOrderUpperResidual, derivative_mul, derivative_pow]
       simp only [map_ofNat]
       ring
   | succ k =>
-      let e : ℝ := t / (n + 2 : ℝ)
-      let h : ℝ[X] := 1 + C e * X
-      let M : ℝ := k + 2
-      let N : ℝ := n + 2
-      have hp₁ : (X ^ (k + 2) * h ^ (n + 2)).derivative =
-          C M * X ^ (k + 1) * h ^ (n + 2) +
-            C (N * e) * X ^ (k + 2) * h ^ (n + 1) := by
-        simp [h, M, N, derivative_mul, derivative_pow]
-        ring
-      have hp₂ : (X ^ (k + 2) * h ^ (n + 2)).derivative.derivative =
-          C (M * (M - 1)) * X ^ k * h ^ (n + 2) +
-            C (2 * M * N * e) * X ^ (k + 1) * h ^ (n + 1) +
-              C (N * (N - 1) * e ^ 2) * X ^ (k + 2) * h ^ n := by
-        rw [hp₁]
-        simp [h, M, N, derivative_mul, derivative_pow]
-        simp only [map_ofNat]
-        ring
-      simp only [Nat.one_add, Nat.succ_sub_one]
-      change secondOrderRayOperator a b c d f (X ^ (k + 2) * h ^ (n + 2)) = _
-      rw [secondOrderRayOperator_eq_formula, hp₂, hp₁]
-      simp only [secondOrderUpperResidual]
-      rw [show (n + 2 : ℝ) = N by rfl, show t / N = e by rfl, show 1 + C e * X = h by rfl]
-      rw [show ((k + 1).succ : ℝ) = M by dsimp [M]; norm_cast]
-      simp
-      simp only [pow_succ]
-      simp only [map_ofNat]
+      simp [secondOrderRayOperator, secondOrderUpperResidual, derivative_mul, derivative_pow]
+      simp only [map_ofNat, pow_succ]
       ring
 
 /-- A fixed-degree deformation of the limiting quadratic, with deformation

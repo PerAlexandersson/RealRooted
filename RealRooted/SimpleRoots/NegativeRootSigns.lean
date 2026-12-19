@@ -278,53 +278,37 @@ theorem strictInterlaces_and_simpleNeg_of_root_signs {f g : Polynomial ℝ}
   have hs := hsigns rf hrf (fun i => (hfroot i).2)
   let x : Fin (f.natDegree + 1) → ℝ := Fin.snoc rf 0
   obtain ⟨hx, hxsign⟩ := root_sign_grid rf hrf (fun i => (hfroot i).1) hg0 hs
+  have key : ∀ (n : ℕ) (w : Fin (n + 1) → ℝ), StrictMono w → w (Fin.last n) = 0 →
+      (∀ i, 0 < (-1 : ℝ) ^ (n - i.val) * g.eval (w i)) → ∀ hn : g.natDegree = n,
+      ∃ rg : Fin g.natDegree → ℝ, StrictMono rg ∧ (∀ i, rg i < 0 ∧ g.eval (rg i) = 0) ∧
+        ∀ i : Fin n, w i.castSucc < rg (i.cast hn.symm) ∧ rg (i.cast hn.symm) < w i.succ := by
+    intro n w hw hlast hsg hn
+    obtain ⟨pick, hpick, hroot⟩ := roots_between_signed_points w hw hsg
+    subst hn
+    exact ⟨pick, hpick, fun i => ⟨(hroot i).2.1.trans_le
+      ((hw.monotone (Fin.le_last _)).trans_eq hlast), (hroot i).2.2⟩,
+      fun i => ⟨(hroot i).1, (hroot i).2.1⟩⟩
   rcases hdeg with hd | hd
-  · obtain ⟨L, hL⟩ := Finite.bddBelow_range rf
-    obtain ⟨M, hM, hMsign⟩ := exists_neg_eval_sign_of_leadingCoeff hglc (min L 0)
+  · obtain ⟨L, hL⟩ := Finite.bddBelow_range x
+    obtain ⟨M, hM, hMsign⟩ := exists_neg_eval_sign_of_leadingCoeff hglc L
     let y : Fin (f.natDegree + 1 + 1) → ℝ := Fin.cons M x
-    have hy : StrictMono y := by
-      refine Fin.strictMono_cons.mpr ⟨?_, hx⟩
-      intro i
-      cases i using Fin.lastCases with
-      | last => simpa only [x, Fin.snoc_last] using hM.trans_le (min_le_right L 0)
-      | cast i =>
-        have hri : L ≤ rf i := hL (Set.mem_range_self i)
-        simpa only [x, Fin.snoc_castSucc] using
-          (hM.trans_le (min_le_left L 0)).trans_le hri
+    have hy : StrictMono y := Fin.strictMono_cons.mpr ⟨fun i => hM.trans_le (hL ⟨i, rfl⟩), hx⟩
     have hysign : ∀ i, 0 < (-1 : ℝ) ^ (f.natDegree + 1 - i.val) * g.eval (y i) := by
       intro i
       cases i using Fin.cases with
       | zero => simpa only [y, Fin.cons_zero, Fin.val_zero, Nat.sub_zero, ← hd] using hMsign
       | succ i =>
         simpa only [y, Fin.cons_succ, Fin.val_succ, Nat.add_sub_add_right] using hxsign i
-    obtain ⟨pick, hpick, hroot⟩ := roots_between_signed_points y hy hysign
-    let rg : Fin g.natDegree → ℝ := fun i => pick (i.cast hd)
-    have hrg : StrictMono rg := hpick.comp (Fin.cast_strictMono hd)
-    have hneg : ∀ i, pick i < 0 := by
-      intro i
-      have h := (hroot i).2.1.trans_le (hy.monotone (Fin.le_last _))
-      simpa only [y, Fin.cons_last, x, Fin.snoc_last] using h
-    refine ⟨⟨hglc, rg, hrg, fun i => ⟨hneg _, (hroot _).2.2⟩⟩,
-      hflc, hglc, rf, rg, hrf, hrg, fun i => (hfroot i).2, fun i => (hroot _).2.2,
-      Or.inl ⟨hd, ?_, ?_⟩⟩
-    · intro i
-      simpa [rg, y, x] using (hroot i.castSucc).2.1
-    · intro i
-      simpa [rg, y, x, ← Fin.succ_castSucc] using (hroot i.succ).1
-  · obtain ⟨pick, hpick, hroot⟩ := roots_between_signed_points x hx hxsign
-    let rg : Fin g.natDegree → ℝ := fun i => pick (i.cast hd)
-    have hrg : StrictMono rg := hpick.comp (Fin.cast_strictMono hd)
-    have hneg : ∀ i, pick i < 0 := by
-      intro i
-      have h := (hroot i).2.1.trans_le (hx.monotone (Fin.le_last _))
-      simpa only [x, Fin.snoc_last] using h
-    refine ⟨⟨hglc, rg, hrg, fun i => ⟨hneg _, (hroot _).2.2⟩⟩,
-      hflc, hglc, rf, rg, hrf, hrg, fun i => (hfroot i).2, fun i => (hroot _).2.2,
-      Or.inr ⟨hd, ?_, ?_⟩⟩
-    · intro i
-      simpa [rg, x] using (hroot i).1
-    · intro i j hij
-      have heq : i.succ = j.castSucc := Fin.ext hij
-      simpa [rg, x, heq] using (hroot i).2.1
+    obtain ⟨rg, hrg, hneg, hbt⟩ := key _ y hy (by simp [y, x]) hysign hd
+    refine ⟨⟨hglc, rg, hrg, hneg⟩, hflc, hglc, rf, rg, hrf, hrg, fun i => (hfroot i).2,
+      fun i => (hneg i).2, Or.inl ⟨hd, fun i => ?_, fun i => ?_⟩⟩
+    · simpa [y, x] using (hbt i.castSucc).2
+    · simpa [y, x, ← Fin.succ_castSucc] using (hbt i.succ).1
+  · obtain ⟨rg, hrg, hneg, hbt⟩ := key _ x hx (by simp [x]) hxsign hd
+    refine ⟨⟨hglc, rg, hrg, hneg⟩, hflc, hglc, rf, rg, hrf, hrg, fun i => (hfroot i).2,
+      fun i => (hneg i).2, Or.inr ⟨hd, fun i => ?_, fun i j hij => ?_⟩⟩
+    · simpa [x] using (hbt i).1
+    · have heq : i.succ = j.castSucc := Fin.ext hij
+      simpa [x, heq] using (hbt i).2
 
 end RealRooted
