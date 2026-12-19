@@ -228,44 +228,26 @@ theorem sourceBorderReducedChain_eq
       X * ∑ j : Fin (N + 1),
         C (Matrix.strictLowerPart (G * H) i j) *
           sourceBorderReducedChain δ G H j := by
-  rw [sourceBorderReducedChain, Fin.sum_univ_succ]
   have hirow : i.val + 1 < N + 2 := by lia
-  rw [show sourceBorderLowerTriangularMatrix δ G H (i.val + 1)
-      ((0 : Fin (i.val + 1)).val) =
-      G i 0 by
-    simp [sourceBorderLowerTriangularMatrix, hirow, sourceBorder,
-      Matrix.toLowerTriangularMatrix]]
+  rw [sourceBorderReducedChain, Fin.sum_univ_succ,
+    show sourceBorderLowerTriangularMatrix δ G H (i.val + 1) ((0 : Fin (i.val + 1)).val) =
+      G i 0 by simp [sourceBorderLowerTriangularMatrix, hirow, sourceBorder,
+        Matrix.toLowerTriangularMatrix]]
   simp only [Fin.val_zero, chainPolynomial_zero, mul_one]
   rw [Matrix.sum_strictLowerPart_mul_eq_sum_below _ C (by simp)]
   congr 1
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  let j' : Fin (N + 1) := Matrix.castBelow i j
-  have hjcol : j.val + 1 < N + 2 := by
-    have hjlt := j'.isLt
-    simp only [j', Matrix.castBelow_val] at hjlt
-    lia
-  have hentry : sourceBorderLowerTriangularMatrix δ G H (i.val + 1)
-      (j.succ.val) = (G * H) i j' := by
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have hjcol : j.val + 1 < N + 2 := by have := j.isLt; lia
+  have hentry : sourceBorderLowerTriangularMatrix δ G H (i.val + 1) j.succ.val =
+      (G * H) i (Matrix.castBelow i j) := by
     unfold sourceBorderLowerTriangularMatrix Matrix.toLowerTriangularMatrix
-    have hjcols : j.succ.val < N + 2 := by simpa using hjcol
-    rw [dite_eq_left hirow, dite_eq_left hjcols]
-    change sourceBorder δ G H ⟨i.val + 1, hirow⟩
-      ⟨j.val + 1, hjcol⟩ = (G * H) i j'
-    rw [show (⟨i.val + 1, hirow⟩ : Fin (N + 2)) = i.succ by
-      exact Fin.ext rfl]
-    rw [show (⟨j.val + 1, hjcol⟩ : Fin (N + 2)) = j'.succ by
-      exact Fin.ext rfl]
+    rw [dite_eq_left hirow, dite_eq_left (by simpa using hjcol)]
     rfl
-  rw [hentry]
-  have hchain :
-      chainPolynomial (sourceBorderLowerTriangularMatrix δ G H) j.succ.val =
-        X * sourceBorderReducedChain δ G H j' := by
-    simpa [j'] using
-      chainPolynomial_sourceBorder_eq_X_mul_reduced δ G H j'
-  rw [hchain]
-  simp [j', mul_left_comm]
+  rw [hentry, show chainPolynomial (sourceBorderLowerTriangularMatrix δ G H) j.succ.val =
+    X * sourceBorderReducedChain δ G H (Matrix.castBelow i j) by
+      simpa using chainPolynomial_sourceBorder_eq_X_mul_reduced δ G H (Matrix.castBelow i j)]
+  simp [mul_left_comm]
 
 /-- A strict-lower recurrence has at most one finite row family. -/
 theorem eq_regularizedKernelRow_of_recurrence

@@ -114,35 +114,16 @@ private theorem trace_values_of_centered_coordinates (n : ℕ) (Q : Polynomial �
   have hterm (i : Fin (2 * (n + 1) + 1)) :
       ((X ^ 2 - 1) * (C (g i) * zigzagBasis i.val (2 * (n + 1) - i.val))).eval
         (2 * (q : ℝ) + 3) =
-      ((4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ)) * g i *
-        (Nat.choose (q + (2 * (n + 1) - i.val) + 2) (2 * (n + 2)) : ℝ) := by
-    have hb := zigzagBasis_mul_eval_odd i.val (2 * (n + 1) - i.val) (q + 1)
-    have hidx : i.val + (2 * (n + 1) - i.val) + 2 = 2 * (n + 2) := by have := i.isLt; lia
-    rw [hidx] at hb
-    have hc : ((2 * (q + 1) + 1 : ℕ) : ℝ) = 2 * (q : ℝ) + 3 := by push_cast; ring
-    rw [hc] at hb
-    have hpow : (2 : ℝ) ^ (2 * (n + 2)) = (4 : ℝ) ^ (n + 2) := by rw [pow_mul]; norm_num
-    rw [hpow] at hb
-    rw [show (q + 1) + (2 * (n + 1) - i.val) + 1 =
-      q + (2 * (n + 1) - i.val) + 2 by lia] at hb
-    rw [show (X ^ 2 - 1) * (C (g i) * zigzagBasis i.val (2 * (n + 1) - i.val)) =
-      C (g i) * ((X ^ 2 - 1) * zigzagBasis i.val (2 * (n + 1) - i.val)) by ring,
-      eval_mul, eval_C, hb]
-    ring
-  simp only [hterm] at h
-  have hsum : (∑ i : Fin (2 * (n + 1) + 1),
-      ((4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ)) * g i *
-        (Nat.choose (q + (2 * (n + 1) - i.val) + 2) (2 * (n + 2)) : ℝ)) =
       ((4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ)) *
-        ∑ i : Fin (2 * (n + 1) + 1), g i *
-          (Nat.choose (q + (2 * (n + 1) - i.val) + 2) (2 * (n + 2)) : ℝ) := by
-    rw [mul_sum]
-    apply sum_congr rfl
-    intro i _
+        (g i * (Nat.choose (q + (2 * (n + 1) - i.val) + 2) (2 * (n + 2)) : ℝ)) := by
+    have hb := zigzagBasis_mul_eval_odd i.val (2 * (n + 1) - i.val) (q + 1)
+    rw [show i.val + (2 * (n + 1) - i.val) + 2 = 2 * (n + 2) by have := i.isLt; lia,
+      show (q + 1) + (2 * (n + 1) - i.val) + 1 = q + (2 * (n + 1) - i.val) + 2 by lia,
+      show ((2 * (q + 1) + 1 : ℕ) : ℝ) = 2 * (q : ℝ) + 3 by push_cast; ring, pow_mul] at hb
+    rw [mul_left_comm, eval_mul, eval_C, hb, show (2 : ℝ) ^ 2 = 4 by norm_num]
     ring
-  rw [hsum] at h
-  have hs : (4 : ℝ) ^ (n + 2) * ((2 * (n + 2)).factorial : ℝ) ≠ 0 := by positivity
-  exact mul_left_cancel₀ hs h.symm
+  simp only [hterm, ← mul_sum] at h
+  exact (mul_left_cancel₀ (by positivity) h).symm
 
 private theorem coordinates_rev_eq (D : ℕ) (hD : Even D) (Q : Polynomial ℝ)
     (g : Fin (D + 1) → ℝ)

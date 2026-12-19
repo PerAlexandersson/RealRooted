@@ -227,20 +227,8 @@ theorem strictInterl_chain_of_consecutive_of_endpoint (F : ℕ → ℝ[X]) (a b 
     (hext : StrictInterl (F a) (F b)) :
     ∀ i j, a ≤ i → i ≤ j → j ≤ b → StrictInterl (F i) (F j) := by
   obtain ⟨-, -, hdab, -, hextD⟩ := strictInterl_iff_rootSeqDesc.1 hext
-  have hdab' : (F b).natDegree ≤ (F a).natDegree + 1 := by rcases hdab with h | h <;> lia
-  have hrr : ∀ k, a ≤ k → k ≤ b → (F k ≠ 0 ∧ (F k).Splits) := by
-    intro k hak hkb
-    rcases Nat.lt_or_ge k b with h | h
-    · exact (hcons k hak h).1
-    · rw [show k = b by lia]
-      exact hext.2.1
-  have hstep : ∀ k, a ≤ k → k < b →
-      (F k).natDegree ≤ (F (k + 1)).natDegree ∧
-        (∀ l, l < (F k).natDegree →
-          (rootSeqDesc (F k)).getD l 0 ≤ (rootSeqDesc (F (k + 1))).getD l 0) := by
-    intro k hak hkb
-    obtain ⟨-, -, hd, hr, -⟩ := strictInterl_iff_rootSeqDesc.1 (hcons k hak hkb)
-    exact ⟨by rcases hd with h | h <;> lia, hr⟩
+  have hrr : ∀ k, a ≤ k → k ≤ b → (F k ≠ 0 ∧ (F k).Splits) := fun k hak hkb =>
+    hkb.lt_or_eq.elim (fun h => (hcons k hak h).1) fun h => h ▸ hext.2.1
   have hmono : ∀ i j, a ≤ i → i ≤ j → j ≤ b →
       (F i).natDegree ≤ (F j).natDegree ∧
         (∀ l, l < (F i).natDegree →
@@ -253,21 +241,18 @@ theorem strictInterl_chain_of_consecutive_of_endpoint (F : ℕ → ℝ[X]) (a b 
     | succ d ihd =>
         intro hkb
         obtain ⟨hd1, hr1⟩ := ihd (by lia)
-        obtain ⟨hd2, hr2⟩ := hstep (i + d) (by lia) (by lia)
-        exact ⟨le_trans hd1 hd2, fun l hl => le_trans (hr1 l hl) (hr2 l (by lia))⟩
+        obtain ⟨-, -, hd2, hr2, -⟩ :=
+          strictInterl_iff_rootSeqDesc.1 (hcons (i + d) (by lia) (by lia))
+        exact ⟨le_trans hd1 (by lia), fun l hl => le_trans (hr1 l hl) (hr2 l (by lia))⟩
   intro i j hai hij hjb
   have hib : i ≤ b := by lia
   obtain ⟨hdij, hrij⟩ := hmono i j hai hij hjb
   obtain ⟨hdai, hrai⟩ := hmono a i le_rfl hai hib
   obtain ⟨hdjb, hrjb⟩ := hmono j b (by lia) hjb le_rfl
   refine strictInterl_iff_rootSeqDesc.2
-    ⟨hrr i hai hib, hrr j (by lia) hjb, by lia, hrij, ?_⟩
-  intro l hl hl2
+    ⟨hrr i hai hib, hrr j (by lia) hjb, by lia, hrij, fun l hl hl2 => ?_⟩
   have hla : l < (F a).natDegree := by lia
-  calc (rootSeqDesc (F j)).getD (l + 1) 0
-      ≤ (rootSeqDesc (F b)).getD (l + 1) 0 := hrjb (l + 1) hl2
-    _ ≤ (rootSeqDesc (F a)).getD l 0 := hextD l hla (by lia)
-    _ ≤ (rootSeqDesc (F i)).getD l 0 := hrai l hla
+  exact (hrjb (l + 1) hl2).trans ((hextD l hla (by lia)).trans (hrai l hla))
 
 end
 end RealRooted

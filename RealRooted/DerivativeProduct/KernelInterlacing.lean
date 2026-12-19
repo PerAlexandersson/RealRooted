@@ -40,46 +40,34 @@ private theorem strictInterl_assocProduct_of_posLeadingCoeff {a : ℝ} (ha : 0 <
     (hhpos : HasPosLeadingCoeff h) (hg : IsRealRootedIn {r | w.eval r ≤ 0} g)
     (hgpos : HasPosLeadingCoeff g) :
     StrictInterl (RealRooted.assocProduct a w g f) (RealRooted.assocProduct a w g h) := by
-  have hpos {p : ℝ[X]} (hp : HasPosLeadingCoeff p) :
-      HasPosLeadingCoeff (RealRooted.assocProduct a w g p) :=
-    leadingCoeff_derivProduct_pos hw hA (assocCoeff_zero _ _) (assocCoeff_nonneg ha.le hA)
-      hg.ne_zero hp.ne_zero hgpos hp
-  have hb := hermiteBiehlerForwardPos hhpos hfpos hfh
+  have hpos {p} : HasPosLeadingCoeff p → HasPosLeadingCoeff (RealRooted.assocProduct a w g p) :=
+    fun hp => leadingCoeff_derivProduct_pos hw hA (assocCoeff_zero _ _)
+      (assocCoeff_nonneg ha.le hA) hg.ne_zero hp.ne_zero hgpos hp
   have hmv : MvUpperHalfPlaneStable ((hermiteBiehlerPolynomial h f).toMvPolynomial ()) := by
     intro z hz
     rw [MvPolynomial.eval_toMvPolynomial]
-    exact hb (z ()) (hz ())
+    exact hermiteBiehlerForwardPos hhpos hfpos hfh (z ()) (hz ())
   have hout := hmv.assocProductAt_or_zero () ha hw hA hg
-  rw [assocProductAt, derivProductAt_toMvPolynomial] at hout
-  rw [complexificationLinearMap_hermiteBiehler] at hout
+  rw [assocProductAt, derivProductAt_toMvPolynomial, complexificationLinearMap_hermiteBiehler]
+    at hout
   have hstable : IsUpperHalfPlaneStable
       (hermiteBiehlerPolynomial (RealRooted.assocProduct a w g h)
         (RealRooted.assocProduct a w g f)) := by
     rcases hout with hz | hs
-    · have hz' : hermiteBiehlerPolynomial
-          (RealRooted.assocProduct a w g h)
-          (RealRooted.assocProduct a w g f) = 0 := by
-        apply Polynomial.toMvPolynomial_injective ()
-        simpa only [map_zero, derivProductLinearMap_apply, RealRooted.assocProduct] using hz
-      have hcoeff := congrArg
-        (fun p : ℂ[X] => (p.coeff (RealRooted.assocProduct a w g h).natDegree).re) hz'
-      have hzero : (RealRooted.assocProduct a w g h).leadingCoeff = 0 := by
-        simpa [hermiteBiehlerPolynomial, complexify, coeff_natDegree,
-          derivProductLinearMap_apply, RealRooted.assocProduct] using hcoeff
-      exact False.elim ((hpos hhpos).ne_zero (leadingCoeff_eq_zero.mp hzero))
+    · have hz' := Polynomial.toMvPolynomial_injective () (hz.trans (map_zero _).symm)
+      refine False.elim ((hpos hhpos).ne_zero (leadingCoeff_eq_zero.mp ?_))
+      simpa [hermiteBiehlerPolynomial, complexify, coeff_natDegree, derivProductLinearMap_apply,
+        RealRooted.assocProduct] using
+        congrArg (fun p : ℂ[X] => (p.coeff (RealRooted.assocProduct a w g h).natDegree).re) hz'
     · intro z hz
       simpa only [MvPolynomial.eval_toMvPolynomial, derivProductLinearMap_apply,
-        RealRooted.assocProduct]
-        using hs (fun _ => z) (fun _ => hz)
+        RealRooted.assocProduct] using hs (fun _ => z) (fun _ => hz)
   by_cases hd : 1 ≤ (RealRooted.assocProduct a w g h).natDegree
   · exact strictInterl_of_stable_general (hpos hhpos) (hpos hfpos) hstable hd
-  · have hh0 : (RealRooted.assocProduct a w g h).natDegree = 0 := by lia
-    have hf0 : (RealRooted.assocProduct a w g f).natDegree = 0 := by
-      have := (natDegree_shape_of_stable (hpos hhpos) (hpos hfpos) hstable).1
-      lia
+  · have := (natDegree_shape_of_stable (hpos hhpos) (hpos hfpos) hstable).1
     exact StrictInterl.of_degree_zero_degree_zero (hpos hfpos).ne_zero
       (Splits.of_natDegree_le_one (by lia)) (hpos hhpos).ne_zero
-      (Splits.of_natDegree_le_one (by lia)) hf0 hh0
+      (Splits.of_natDegree_le_one (by lia)) (by lia) (by lia)
 
 /-- Every associative derivative product with an admissible kernel preserves directed interlacing,
 including common and repeated roots. -/

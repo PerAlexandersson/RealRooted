@@ -256,7 +256,7 @@ private lemma sum_sub_single_add_one (α : σ →₀ ℕ) (i : σ) (hi : α i �
   congr 1
   simp [Finsupp.single_apply]
 
-private lemma uniformBound_of_nvars :
+private theorem uniformBound_of_nvars :
     ∀ n, ∀ a : (σ →₀ ℕ) → ℂ, nvars a = n → UniformBound a := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -267,41 +267,27 @@ private lemma uniformBound_of_nvars :
     induction d with
     | zero =>
       rintro a - ⟨α, hα, hd⟩
-      have : α = 0 := by
-        ext j
-        have := Finset.single_le_sum (f := fun j => α j) (fun j _ => Nat.zero_le _)
-          (Finset.mem_univ j)
-        simp only [Finsupp.coe_zero, Pi.zero_apply]
-        lia
-      subst this
+      obtain rfl : α = 0 := Finsupp.ext fun j =>
+        Finset.sum_eq_zero_iff.mp (Nat.le_zero.mp hd) j (Finset.mem_univ j)
       exact uniformBound_const a hα
     | succ d ihd =>
       rintro a hn ⟨α, hα, hd⟩
       by_cases hlow : ∃ α', a α' ≠ 0 ∧ ∑ j, α' j ≤ d
       · exact ihd a hn hlow
       push Not at hlow
-      have hdeg : ∑ j, α j = d + 1 := by have := hlow α hα; lia
-      obtain ⟨i, hi⟩ : ∃ i, α i ≠ 0 := by
-        by_contra h
-        push Not at h
-        simp [h] at hdeg
+      have hdeg : ∑ j, α j = d + 1 := le_antisymm hd (hlow α hα)
+      obtain ⟨i, hi⟩ : ∃ i, α i ≠ 0 := by by_contra! h; simp [h] at hdeg
       classical
+      have hle : Finsupp.single i 1 ≤ α := by rw [Finsupp.single_le_iff]; lia
       apply uniformBound_step a i
       · exact ih _ (lt_of_lt_of_le (nvars_slice_lt a i α hα hi) hn) _ rfl
-      · apply ihd _ (le_trans (nvars_pderiv_le a i) hn)
-        have hle : Finsupp.single i 1 ≤ α := by rw [Finsupp.single_le_iff]; lia
-        refine ⟨(α - Finsupp.single i 1 : σ →₀ ℕ), ?_, ?_⟩
-        · rw [tsub_add_cancel_of_le hle]
-          refine mul_ne_zero ?_ hα
-          norm_cast
-        · have := sum_sub_single_add_one α i hi
-          lia
+      · refine ihd _ (le_trans (nvars_pderiv_le a i) hn) ⟨α - Finsupp.single i 1, ?_, ?_⟩
+        · rw [tsub_add_cancel_of_le hle]; exact mul_ne_zero (by norm_cast) hα
+        · have := sum_sub_single_add_one α i hi; lia
   intro a ha
   by_cases h : ∃ α, a α ≠ 0
-  · obtain ⟨α, hα⟩ := h
-    exact inner _ a ha.le ⟨α, hα, le_rfl⟩
-  · push Not at h
-    exact uniformBound_zero a h
+  · obtain ⟨α, hα⟩ := h; exact inner _ a ha.le ⟨α, hα, le_rfl⟩
+  · exact uniformBound_zero a (not_exists_not.mp h)
 
 
 /-! ## Target -/
