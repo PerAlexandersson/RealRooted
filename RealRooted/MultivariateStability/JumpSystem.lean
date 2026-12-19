@@ -649,64 +649,45 @@ private lemma eq_zero_or_eq_stats_of_weight_eq_zero
     exact (Nat.eq_of_mul_eq_mul_right hγsi heq).symm
 
 /-- An exponent of total degree below three and positive in one coordinate has a basic shape. -/
-private lemma eq_single_or_double_or_pair_of_degree_lt_three
+private theorem eq_single_or_double_or_pair_of_degree_lt_three
     (i : Fin n) {γ : Fin n →₀ ℕ} (hγi : 1 ≤ γ i)
     (hdeg : γ i + ∑ j ∈ Finset.univ.erase i, γ j < 3) :
     γ = Finsupp.single i 1 ∨ γ = Finsupp.single i 2 ∨
       ∃ j, j ≠ i ∧ γ = Finsupp.single i 1 + Finsupp.single j 1 := by
   classical
-  let b := ∑ j ∈ Finset.univ.erase i, γ j
-  have hle_b : ∀ j, j ≠ i → γ j ≤ b := fun j hj ↦
-    Finset.single_le_sum (f := fun j ↦ γ j) (fun _ _ ↦ Nat.zero_le _)
-      (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩)
-  rcases Nat.lt_or_ge b 1 with hb0 | hb1
-  · have hz : ∀ j, j ≠ i → γ j = 0 := fun j hj ↦ by
-      have := hle_b j hj
-      lia
-    have hi : γ i = 1 ∨ γ i = 2 := by dsimp [b] at hb0; lia
+  have hle (s : Finset (Fin n)) (hs : i ∉ s) : γ i + ∑ j ∈ s, γ j < 3 :=
+    lt_of_le_of_lt (add_le_add_right (Finset.sum_le_sum_of_subset fun x hx ↦
+      Finset.mem_erase.2 ⟨fun h ↦ hs (by rwa [h] at hx), Finset.mem_univ x⟩) _) hdeg
+  by_cases hz : ∀ j, j ≠ i → γ j = 0
+  · have h3 : γ i < 3 := by
+      simpa [Finset.sum_eq_zero fun j hj ↦ hz j (Finset.ne_of_mem_erase hj)] using hdeg
     have heq : γ = Finsupp.single i (γ i) := by
       ext j
       by_cases hj : j = i
-      · subst j
+      · subst hj
         simp
       · simp [Finsupp.single_eq_of_ne hj, hz j hj]
-    rcases hi with hi | hi
-    · left
-      simpa only [hi] using heq
-    · right; left
-      simpa only [hi] using heq
-  · have hi : γ i = 1 := by dsimp [b] at hb1; lia
-    have hb : b = 1 := by
-      change γ i + b < 3 at hdeg
-      lia
-    right; right
-    have hb0 : b ≠ 0 := by lia
-    have hne : ∑ j ∈ Finset.univ.erase i, γ j ≠ 0 := by simpa [b] using hb0
-    obtain ⟨j, hj, hγj⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
-    have hji : j ≠ i := Finset.ne_of_mem_erase hj
-    refine ⟨j, hji, ?_⟩
-    have hγj1 : γ j = 1 := by have := hle_b j hji; lia
-    have hothers : ∀ k, k ≠ i → k ≠ j → γ k = 0 := by
-      intro k hki hkj
-      have hsub : ({j, k} : Finset (Fin n)) ⊆ Finset.univ.erase i := by
-        intro x hx
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-        rcases hx with rfl | rfl
-        · exact Finset.mem_erase.mpr ⟨hji, Finset.mem_univ _⟩
-        · exact Finset.mem_erase.mpr ⟨hki, Finset.mem_univ _⟩
-      have hle := Finset.sum_le_sum_of_subset (f := fun j ↦ γ j) hsub
-      rw [Finset.sum_pair (Ne.symm hkj)] at hle
-      change γ j + γ k ≤ b at hle
-      lia
+    rcases (by lia : γ i = 1 ∨ γ i = 2) with hi | hi
+    · exact Or.inl (hi ▸ heq)
+    · exact Or.inr (Or.inl (hi ▸ heq))
+  · push Not at hz
+    obtain ⟨j, hji, hj⟩ := hz
+    have h2 := hle {j} (by simpa using hji.symm)
+    rw [Finset.sum_singleton] at h2
+    refine Or.inr (Or.inr ⟨j, hji, ?_⟩)
     ext k
-    by_cases hk : k = i
-    · subst k
-      simp [Finsupp.single_eq_of_ne hji.symm, hi]
+    by_cases hki : k = i
+    · subst hki
+      simp [hji.symm]
+      lia
     · by_cases hkj : k = j
-      · subst k
-        simp [Finsupp.single_eq_of_ne hk, hγj1]
-      · simp [Finsupp.single_eq_of_ne hk, Finsupp.single_eq_of_ne hkj,
-          hothers k hk hkj]
+      · subst hkj
+        simp [hji]
+        lia
+      · have h3 := hle {j, k} (by simp [hji.symm, Ne.symm hki])
+        rw [Finset.sum_pair (Ne.symm hkj)] at h3
+        simp [Ne.symm hki, Ne.symm hkj]
+        lia
 
 theorem base_case {q : MvPolynomial (Fin n) ℝ} (hq : Stable q) (i : Fin n)
     (h0 : (0 : Fin n →₀ ℕ) ∈ q.support) (hγ : ∃ γ ∈ q.support, 1 ≤ γ i) :

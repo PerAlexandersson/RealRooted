@@ -478,9 +478,7 @@ private theorem ordered_recurrence_splits_of_le {a b c d : ℝ}
         induction n using Nat.twoStepInduction with
         | zero => simpa only [pow_zero] using h0
         | one => simpa only [pow_one] using h1
-        | more n _ ih =>
-          simp only [hrec, hd0, hc0, C_0, zero_mul, add_zero, ih]
-          exact (pow_succ' _ (n + 1)).symm
+        | more n _ ih => simp [hrec, hd0, hc0, ih, pow_succ']
       intro n
       rw [hpow]
       exact (Splits.of_natDegree_le_one (by compute_degree)).pow n
@@ -495,35 +493,24 @@ private theorem ordered_recurrence_splits_of_le {a b c d : ℝ}
         | one => simp only [h1, hb0, C_0, zero_mul, add_zero, natDegree_C]
         | more n ih ih' =>
           simp only [hrec, hb0, hd0, C_0, zero_mul, add_zero]
-          have hleft := (natDegree_C_mul_le a (R (n + 1))).trans (le_of_eq ih')
-          have hright := (natDegree_C_mul_le c (R n)).trans (le_of_eq ih)
-          exact Nat.eq_zero_of_le_zero (natDegree_add_le_of_degree_le hleft hright)
+          exact Nat.eq_zero_of_le_zero (natDegree_add_le_of_degree_le
+            ((natDegree_C_mul_le a _).trans ih'.le) ((natDegree_C_mul_le c _).trans ih.le))
       exact fun n => Splits.of_natDegree_eq_zero (hdeg n)
   · have hdpos : 0 < d := lt_of_le_of_ne hd (Ne.symm hd0)
-    let s := a - b * c / d
-    have hs : 0 ≤ s := by
-      dsimp only [s]
-      rwa [sub_nonneg, div_le_iff₀ hdpos]
+    have hs : 0 ≤ a - b * c / d := sub_nonneg.2 ((div_le_iff₀ hdpos).2 hdet)
     let S (n : ℕ) := (R n).comp (X - C (c / d))
-    have hp : (C a + C b * X).comp (X - C (c / d)) = C s + C b * X := by
-      simp only [add_comp, mul_comp, C_comp, X_comp, s, map_sub, div_eq_mul_inv, map_mul]
+    have hp : (C a + C b * X).comp (X - C (c / d)) = C (a - b * c / d) + C b * X := by
+      simp only [add_comp, mul_comp, C_comp, X_comp, map_sub, div_eq_mul_inv, map_mul]
       ring
     have hq : (C c + C d * X).comp (X - C (c / d)) = C d * X := by
-      simp only [add_comp, mul_comp, C_comp, X_comp]
-      have hh : d * (c / d) = c := mul_div_cancel₀ c hd0
-      have HH := congrArg C hh
-      simp only [map_mul] at HH
-      linear_combination -HH
-    have hS : ∀ n, IsPFPolynomial (S n) ∧ IsPFPolynomial (S (n + 1)) ∧
-        Interl (S n) (S (n + 1)) := by
-      apply ordered_shifted_pf hs hb hd S
-      · simp only [S, h0, one_comp]
-      · simp only [S, h1, hp]
-      · intro n
-        simp only [S, hrec, add_comp, mul_comp, hp, hq, mul_assoc]
-    intro n
-    have H := (hS n).1.splits.comp_X_add_C (c / d)
-    simpa only [S, comp_assoc, sub_comp, X_comp, C_comp, add_sub_cancel_right, comp_X] using H
+      simp only [add_comp, mul_comp, C_comp, X_comp, mul_sub, ← C_mul, mul_div_cancel₀ c hd0]
+      ring
+    have hS := ordered_shifted_pf hs hb hd S (by simp only [S, h0, one_comp])
+      (by simp only [S, h1, hp])
+      (fun n => by simp only [S, hrec, add_comp, mul_comp, hp, hq, mul_assoc])
+    exact fun n => by
+      simpa only [S, comp_assoc, sub_comp, X_comp, C_comp, add_sub_cancel_right, comp_X] using
+        (hS n).1.splits.comp_X_add_C (c / d)
 
 /-- A reciprocal path-matching root becomes a zero of any two-size ordered
 recurrence on the corresponding quadratic pencil locus. -/

@@ -186,57 +186,17 @@ private theorem coeff_cayleyTransform_negativeLagInput (r s : ℕ → ℝ)
       ∑ l ∈ Finset.range (k + 1),
         (-1 : ℝ) ^ l * (Nat.choose (n - k + l) l : ℝ) *
           negativeLagRatioProduct r s (n - k + l) := by
-  have hdeg : (negativeLagInput r s n).natDegree ≤ n :=
-    (negativeLagInput_degree_pos r s n).1.le
-  rw [Polynomial.cayleyTransform_eq_sum hdeg, Polynomial.finsetSum_coeff]
-  have hrestrict :
-      ∑ j ∈ Finset.range (n + 1),
-          (C ((negativeLagInput r s n).coeff j) * X ^ j * (1 - X) ^ (n - j)).coeff k =
-        ∑ j ∈ Finset.range (k + 1),
-          (C ((negativeLagInput r s n).coeff j) * X ^ j * (1 - X) ^ (n - j)).coeff k := by
-    symm
-    apply Finset.sum_subset
-    · intro j hj
-      simp only [Finset.mem_range] at hj ⊢
-      lia
-    · intro j hjn hjk
-      rw [show C ((negativeLagInput r s n).coeff j) * X ^ j * (1 - X) ^ (n - j) =
-          C ((negativeLagInput r s n).coeff j) * (X ^ j * (1 - X) ^ (n - j)) by ring,
-        coeff_C_mul, coeff_X_pow_mul']
-      have hnot : ¬j ≤ k := fun hjle ↦ hjk (Finset.mem_range.mpr (by lia))
-      simp only [hnot, ite_false, mul_zero]
-  rw [hrestrict]
-  have href :
-      ∑ j ∈ Finset.range (k + 1),
-          (C ((negativeLagInput r s n).coeff j) * X ^ j * (1 - X) ^ (n - j)).coeff k =
-        ∑ l ∈ Finset.range (k + 1),
-          (C ((negativeLagInput r s n).coeff (k - l)) * X ^ (k - l) *
-            (1 - X) ^ (n - (k - l))).coeff k := by
-    let f := fun j ↦ (C ((negativeLagInput r s n).coeff j) * X ^ j *
-      (1 - X) ^ (n - j)).coeff k
-    calc
-      ∑ j ∈ Finset.range (k + 1), f j =
-          ∑ l ∈ Finset.range (k + 1), f (k + 1 - 1 - l) :=
-        (Finset.sum_range_reflect f (k + 1)).symm
-      _ = ∑ l ∈ Finset.range (k + 1), f (k - l) := by
-        apply Finset.sum_congr rfl
-        intro l hl
-        congr 1
-  rw [href]
-  apply Finset.sum_congr rfl
-  intro l hl
+  rw [Polynomial.cayleyTransform_eq_sum (negativeLagInput_degree_pos r s n).1.le,
+    Polynomial.finsetSum_coeff]
+  simp_rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul', mul_ite, mul_zero]
+  rw [← Finset.sum_filter, show (Finset.range (n + 1)).filter (· ≤ k) = Finset.range (k + 1) by
+    ext; simp; lia, ← Finset.sum_range_reflect]
+  refine Finset.sum_congr rfl fun l hl ↦ ?_
   have hlk : l ≤ k := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hl
-  rw [show C ((negativeLagInput r s n).coeff (k - l)) * X ^ (k - l) *
-      (1 - X) ^ (n - (k - l)) =
-        C ((negativeLagInput r s n).coeff (k - l)) *
-          (X ^ (k - l) * (1 - X) ^ (n - (k - l))) by ring,
-    coeff_C_mul, coeff_X_pow_mul']
-  simp only [show k - l ≤ k by lia, ite_true]
+  simp only [Nat.add_sub_cancel]
   rw [Polynomial.coeff_one_sub_X_pow, coeff_negativeLagInput]
   simp only [show k - l ≤ n by lia, ite_true]
-  have h₁ : k - (k - l) = l := by lia
-  have h₂ : n - (k - l) = n - k + l := by lia
-  rw [h₁, h₂]
+  rw [show k - (k - l) = l by lia, show n - (k - l) = n - k + l by lia]
   ring
 
 private theorem hasNonnegCoeffs_cayleyTransform_negativeLagInput (r s : ℕ → ℝ)

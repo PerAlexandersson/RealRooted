@@ -138,57 +138,26 @@ theorem laguerreCombinationOne_splits_simple_roots_pos
       HasSimpleRoots (laguerreCombinationOne n α γ) ∧
       ∀ r ∈ (laguerreCombinationOne n α γ).roots, 0 < r := by
   rcases hn.eq_or_lt with rfl | hnlt
-  · have hcomb : laguerreCombinationOne 1 α γ =
-        X - C (α + 1 - γ) := by
+  · have hcomb : laguerreCombinationOne 1 α γ = X - C (α + 1 - γ) := by
       simp [laguerreCombinationOne]
       ring
     rw [hcomb]
-    refine ⟨Polynomial.Splits.of_degree_le_one
-      (degree_X_sub_C_le (α + 1 - γ)), ?_, ?_⟩
-    · apply HasSimpleRoots.of_roots_nodup (X_sub_C_ne_zero _)
-      rw [roots_X_sub_C]
-      simp
-    · intro r hr
-      rw [roots_X_sub_C] at hr
-      simp only [Multiset.mem_singleton] at hr
-      subst r
-      linarith
-  · have hn2 : 2 ≤ n := by lia
-    let F := generalizedLaguerre n α -
-      C γ * generalizedLaguerre (n - 1) α
-    have hpack := generalizedLaguerre_sub_prev_strict_package hn2 hα hγ
-    have href := laguerreCombinationOne_comp_neg_X hn α γ
+    refine ⟨.of_degree_le_one (degree_X_sub_C_le _),
+      .of_roots_nodup (X_sub_C_ne_zero _) (by rw [roots_X_sub_C]; simp), fun r hr => ?_⟩
+    rw [roots_X_sub_C, Multiset.mem_singleton] at hr
+    linarith
+  · have hpack := generalizedLaguerre_sub_prev_strict_package (by lia : 2 ≤ n) hα hγ
     have hsign : (-1 : ℝ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
-    have hcompSplits :
-        ((laguerreCombinationOne n α γ).comp (-X)).Splits := by
-      rw [href]
-      exact hpack.1.2.1.2.C_mul _
-    have hsplits : (laguerreCombinationOne n α γ).Splits := by
-      have h := hcompSplits.comp_neg_X
-      simpa [comp_neg_X_comp_neg_X] using h
-    have hcompSimple :
-        HasSimpleRoots ((laguerreCombinationOne n α γ).comp (-X)) := by
-      rw [href]
-      exact hpack.2.1.C_mul hsign
-    have hsimple : HasSimpleRoots (laguerreCombinationOne n α γ) := by
-      have h := hcompSimple.comp_C_mul_X_add_C
-        (a := (-1 : ℝ)) (b := 0) (by norm_num)
-      simpa [comp_neg_X_comp_neg_X] using h
-    refine ⟨hsplits, hsimple, ?_⟩
-    intro r hr
-    have hrroot : (laguerreCombinationOne n α γ).IsRoot r :=
-      (Polynomial.mem_roots hsimple.ne_zero).mp hr
-    have hcompRoot :
-        ((laguerreCombinationOne n α γ).comp (-X)).IsRoot (-r) := by
-      rw [Polynomial.IsRoot.def] at hrroot ⊢
-      simpa [eval_comp] using hrroot
-    have hFroot : F.IsRoot (-r) := by
-      rw [href] at hcompRoot
-      rw [Polynomial.IsRoot.def] at hcompRoot ⊢
-      simpa [F, hsign] using hcompRoot
-    have hFmem : -r ∈ F.roots :=
-      (Polynomial.mem_roots hpack.2.1.ne_zero).mpr hFroot
-    linarith [hpack.2.2 (-r) hFmem]
+    have hL := congrArg (·.comp (-X)) (laguerreCombinationOne_comp_neg_X hn α γ)
+    simp only [comp_neg_X_comp_neg_X, mul_comp, C_comp] at hL
+    rw [hL]
+    refine ⟨hpack.1.2.1.2.comp_neg_X.C_mul _, ?_, fun r hr => ?_⟩
+    · have h := hpack.2.1.comp_C_mul_X_add_C (a := (-1 : ℝ)) (b := 0) (by norm_num)
+      simpa using h.C_mul hsign
+    · have h := (mem_roots'.mp hr).2
+      simp only [IsRoot.def, eval_mul, eval_C, eval_comp, eval_neg, eval_X, mul_eq_zero,
+        hsign, false_or] at h
+      linarith [hpack.2.2 (-r) ((mem_roots hpack.2.1.ne_zero).mpr h)]
 
 /-- Auxiliary-polynomial form of the bandwidth-one criterion. -/
 theorem laguerreCombinationOne_splits_simple_roots_pos_of_auxiliary

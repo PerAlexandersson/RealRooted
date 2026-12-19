@@ -90,57 +90,22 @@ theorem matchingOf_orientationVertexEquiv
     (ho : ∀ e (he : e ∈ M), o e he ∈ e.1) :
     matchingOfDisjointEquiv (orientationVertices_disjoint hM o ho)
         (orientationVertexEquiv hM o ho) = M := by
-  ext e
-  constructor
-  · intro he
-    rw [matchingOfDisjointEquiv, Finset.mem_image] at he
-    obtain ⟨i, hi, hei⟩ := he
-    let m : M := (orientationLeftEquiv hM o ho).symm i
-    have hmleft : (orientationLeftEquiv hM o ho) m = i := by simp [m]
-    have heval : e.1 = m.1.1 := by
-      rw [← hei]
-      apply Sym2.ext
-      intro x
-      simp only [edgeOfDisjointEquiv, Sym2.mem_iff]
-      have hright :
-          (orientationVertexEquiv hM o ho i).1 =
-            Sym2.Mem.other' (ho m.1 m.2) := by
-        change ((orientationRightEquiv hM o ho)
-          ((orientationLeftEquiv hM o ho).symm i)).1 = _
-        rfl
-      have hleft : i.1 = o m.1 m.2 := by
-        rw [← hmleft]
-        rfl
-      rw [hleft, hright]
-      have hspec :
-          s(o m.1 m.2, Sym2.Mem.other' (ho m.1 m.2)) = m.1.1 :=
-        Sym2.other_spec' (ho m.1 m.2)
-      constructor
-      · intro hx
-        rw [← hspec]
-        simpa only [Sym2.mem_iff] using hx
-      · intro hx
-        rw [← hspec] at hx
-        simpa only [Sym2.mem_iff] using hx
-    have : e = m.1 := Subtype.ext heval
-    rw [this]
-    exact m.2
-  · intro he
-    rw [matchingOfDisjointEquiv, Finset.mem_image]
-    let m : M := ⟨e, he⟩
-    let i : orientationLeftVertices o := (orientationLeftEquiv hM o ho) m
-    refine ⟨i, by simp, ?_⟩
+  have hedge (m : M) : edgeOfDisjointEquiv (orientationVertices_disjoint hM o ho)
+      (orientationVertexEquiv hM o ho) (orientationLeftEquiv hM o ho m) = m.1 := by
     apply Subtype.ext
-    change s(i.1, ((orientationVertexEquiv hM o ho) i).1) = e.1
-    have hleft : i.1 = o e he := rfl
-    have hright : ((orientationVertexEquiv hM o ho) i).1 =
-        Sym2.Mem.other' (ho e he) := by
-      change ((orientationRightEquiv hM o ho)
-        ((orientationLeftEquiv hM o ho).symm
-          ((orientationLeftEquiv hM o ho) m))).1 = _
-      rw [Equiv.symm_apply_apply]
-      rfl
-    rw [hleft, hright, Sym2.other_spec' (ho e he)]
+    change s(_, ((orientationRightEquiv hM o ho)
+      ((orientationLeftEquiv hM o ho).symm (orientationLeftEquiv hM o ho m))).1) = _
+    rw [Equiv.symm_apply_apply]
+    exact Sym2.other_spec' (ho m.1 m.2)
+  ext e
+  rw [matchingOfDisjointEquiv, Finset.mem_image]
+  constructor
+  · rintro ⟨i, -, rfl⟩
+    obtain ⟨m, rfl⟩ := (orientationLeftEquiv hM o ho).surjective i
+    rw [hedge m]
+    exact m.2
+  · exact fun he =>
+      ⟨orientationLeftEquiv hM o ho ⟨e, he⟩, Finset.mem_univ _, hedge ⟨e, he⟩⟩
 
 /-- The bijection between `A` and the edges of the matching `matchingOfDisjointEquiv hAB f`, sending
 `i` to `s(i, f i)`. -/

@@ -466,45 +466,27 @@ private theorem whitneyClearFirstAux_spec {N : ℕ}
       let B := whitneyClearFirstAux A t
       have hsval : s.succ.val = N - t := by simp [s]; lia
       have hBdetne : B.det ≠ 0 := by rw [hBdet]; exact hdet
+      have htail : ∀ i : Fin (N + 1), N - (t + 1) < i.val → i ≠ s.succ → B i 0 = 0 :=
+        fun i hi his ↦ hBtail i (by have := Fin.val_ne_iff.2 his; lia)
       rw [whitneyClearFirstAux, dite_eq_left htN]
       dsimp only
       by_cases hzero : B s.succ 0 = 0
       · rw [ite_eq_left hzero]
-        refine ⟨hB, hBdet, ?_⟩
-        intro i hi
-        by_cases his : i = s.succ
-        · simpa [his] using hzero
-        · apply hBtail i
-          rw [← hsval]
-          have hv : i.val ≠ s.succ.val := fun h ↦ his (Fin.ext h)
-          lia
+        exact ⟨hB, hBdet, fun i hi ↦ if his : i = s.succ then his ▸ hzero else htail i hi his⟩
       · rw [ite_eq_right hzero]
-        have htarget : 0 < B s.succ 0 :=
-          lt_of_le_of_ne (hB.nonneg s.succ 0) (Ne.symm hzero)
+        have htarget : 0 < B s.succ 0 := lt_of_le_of_ne (hB.nonneg s.succ 0) (Ne.symm hzero)
         have hpivot : 0 < B s.castSucc 0 := by
-          have hpred := hB.firstColumn_pred_pos_of_det_ne_zero
-            hBdetne s.succ (by simp) htarget
-          simpa using hpred
-        have htail : ∀ i, s.succ < i → B i 0 = 0 := by
-          intro i hi
-          apply hBtail i
-          rwa [← hsval]
-        have hTN := hB.toRect.whitneyEliminateFirst s hpivot htail
-        have hdetEq : (whitneyEliminateFirst B s).det = A.det := by
-          rw [det_whitneyEliminateFirst, hBdet]
-        refine ⟨hTN.toSquare, hdetEq, ?_⟩
-        intro i hi
+          simpa using hB.firstColumn_pred_pos_of_det_ne_zero hBdetne s.succ (by simp) htarget
+        have htail' : ∀ i, s.succ < i → B i 0 = 0 :=
+          fun i hi ↦ htail i (by have := Fin.lt_def.1 hi; lia) hi.ne'
+        refine ⟨(hB.toRect.whitneyEliminateFirst s hpivot htail').toSquare,
+          by rw [det_whitneyEliminateFirst, hBdet], fun i hi ↦ ?_⟩
+        change (whitneyEliminateFirst B s) i 0 = 0
         by_cases his : i = s.succ
         · subst i
-          change (whitneyEliminateFirst B s) s.succ 0 = 0
           simp [whitneyEliminateFirst, whitneyEliminateAt, hpivot.ne']
-        · have hit : s.succ < i := by
-            apply Fin.lt_def.2
-            rw [hsval]
-            have hv : i.val ≠ s.succ.val := fun h ↦ his (Fin.ext h)
-            lia
-          change (whitneyEliminateFirst B s) i 0 = 0
-          simp [whitneyEliminateFirst, whitneyEliminateAt, his, htail i hit]
+        · simp [whitneyEliminateFirst, whitneyEliminateAt, his, htail' i (by
+            exact Fin.lt_def.2 (by have := Fin.val_ne_iff.2 his; lia))]
 
 private theorem whitneyClearLowerAux_spec {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
@@ -619,52 +601,24 @@ theorem exists_whitneyClearBelowSubdiagonal {n : ℕ}
   let B := whitneyClearFirstAux A n
   let C := B * L
   have hnlt : n < n + 1 := Nat.lt_succ_self n
-  obtain ⟨hB, hBdet, hBzero⟩ :=
-    whitneyClearFirstAux_spec A hA hdet n hnlt.le
-  obtain ⟨hL, hfactor⟩ :=
-    whitneyClearLowerAux_spec A hA hdet n hnlt.le
+  obtain ⟨hB, hBdet, hBzero⟩ := whitneyClearFirstAux_spec A hA hdet n hnlt.le
+  obtain ⟨hL, hfactor⟩ := whitneyClearLowerAux_spec A hA hdet n hnlt.le
   obtain ⟨hLcol, hLrow⟩ := whitneyClearLowerAux_first_block A n hnlt
-  have hC : C.IsTotallyNonneg := (hB.toRect.mul hL.toRect).toSquare
-  have hCdet : C.det ≠ 0 := by
-    intro hzero
-    apply hdet
-    rw [hfactor, Matrix.det_mul]
-    simp only [C, Matrix.det_mul] at hzero
-    simpa only [mul_comm] using hzero
-  have hCchar : C.charpoly = A.charpoly := by
-    calc
-      C.charpoly = (B * L).charpoly := rfl
-      _ = (L * B).charpoly := Matrix.charpoly_mul_comm B L
-      _ = A.charpoly := congrArg Matrix.charpoly hfactor.symm
-  have hLcolZero : ∀ i : Fin (n + 1), L i.succ 0 = 0 := fun i ↦ by
-    simpa [L] using hLcol i
-  have hLrowZero : ∀ j : Fin (n + 1), L 0 j.succ = 0 := fun j ↦ by
-    simpa [L] using hLrow j
-  have hAtrailing : A.submatrix Fin.succ Fin.succ =
-      L.submatrix Fin.succ Fin.succ * B.submatrix Fin.succ Fin.succ := by
-    rw [hfactor,
-      trailing_submatrix_mul_of_first_product_zero L B
-        (fun i _ ↦ by rw [hLcolZero i, zero_mul])]
-  have hCtrailing : C.submatrix Fin.succ Fin.succ =
-      B.submatrix Fin.succ Fin.succ * L.submatrix Fin.succ Fin.succ := by
-    change (B * L).submatrix Fin.succ Fin.succ = _
-    exact trailing_submatrix_mul_of_first_product_zero B L
-      (fun _ j ↦ by rw [hLrowZero j, mul_zero])
-  have htrailingChar : (C.submatrix Fin.succ Fin.succ).charpoly =
-      (A.submatrix Fin.succ Fin.succ).charpoly := by
-    rw [hAtrailing, hCtrailing, Matrix.charpoly_mul_comm]
-  refine ⟨C, hC, hCdet, hCchar, htrailingChar, ?_⟩
-  intro i hi
-  change (B * L) i 0 = 0
-  simp only [Matrix.mul_apply]
-  rw [Fin.sum_univ_succ]
-  have hi' : 1 < i.val := hi
-  have hiB : B i 0 = 0 := hBzero i (by simpa using hi')
-  have hLcol' : ∀ j : Fin (n + 1), L j.succ 0 = 0 := hLcol
-  rw [hiB, zero_mul, zero_add]
-  apply Finset.sum_eq_zero
-  intro j _
-  rw [hLcol' j, mul_zero]
+  have hLcolZero : ∀ i : Fin (n + 1), L i.succ 0 = 0 := hLcol
+  have hLrowZero : ∀ j : Fin (n + 1), L 0 j.succ = 0 := hLrow
+  refine ⟨C, (hB.toRect.mul hL.toRect).toSquare, fun hzero => hdet ?_,
+    (Matrix.charpoly_mul_comm B L).trans (congrArg Matrix.charpoly hfactor.symm), ?_,
+    fun i hi => ?_⟩
+  · rw [hfactor, Matrix.det_mul_comm]
+    exact hzero
+  · change ((B * L).submatrix Fin.succ Fin.succ).charpoly = _
+    rw [hfactor, trailing_submatrix_mul_of_first_product_zero B L
+      (fun _ j ↦ by rw [hLrowZero j, mul_zero]), trailing_submatrix_mul_of_first_product_zero L B
+      (fun i _ ↦ by rw [hLcolZero i, zero_mul]), Matrix.charpoly_mul_comm]
+  · change (B * L) i 0 = 0
+    have hiB : B i 0 = 0 := hBzero i (by simpa using show 1 < i.val from hi)
+    rw [Matrix.mul_apply, Fin.sum_univ_succ, hiB, zero_mul, zero_add]
+    exact Finset.sum_eq_zero fun j _ ↦ by rw [hLcolZero j, mul_zero]
 
 /-- The completed bottom-up sweep clears every first-column entry below the
 top pivot while preserving TN and determinant. -/

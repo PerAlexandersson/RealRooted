@@ -191,37 +191,17 @@ private theorem tendsto_eval_routhApproxSource (q odd even : ℝ[X]) (c L : ℝ)
     let pe : ℕ → ℝ[X] := fun k ↦ oddEvenPolynomial (oe k) (ee k)
     Tendsto (fun k ↦ (complexify (C L⁻¹ * pe k)).eval z) atTop
       (𝓝 ((complexify (C L⁻¹ * oddEvenPolynomial odd even)).eval z)) := by
-  dsimp only
-  let ε : ℕ → ℝ := fun k ↦ 1 / (k + 1)
-  let qe : ℕ → ℝ[X] := fun k ↦ q.comp (X + C (ε k))
-  let oe : ℕ → ℝ[X] := fun k ↦ Polynomial.contract 2 (qe k)
-  let re : ℕ → ℝ[X] := fun k ↦ Polynomial.contract 2 (qe k).divX
-  let ee : ℕ → ℝ[X] := fun k ↦ C c * oe k + X * re k
-  let pe : ℕ → ℝ[X] := fun k ↦ oddEvenPolynomial (oe k) (ee k)
+  intro ε qe oe re ee pe
   have hεzero : Tendsto ε atTop (𝓝 0) := by
     simpa only [ε] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
   have hεcomplex : Tendsto (fun k ↦ (ε k : ℂ)) atTop (𝓝 0) :=
     (Complex.continuous_ofReal.tendsto 0).comp hεzero
-  have hplus : Tendsto (fun k ↦ (complexify (qe k)).eval z) atTop
-      (𝓝 ((complexify q).eval z)) := by
-    have harg : Tendsto (fun k ↦ z + (ε k : ℂ)) atTop (𝓝 (z + 0)) :=
-      tendsto_const_nhds.add hεcomplex
-    have ht := (complexify q).continuous.continuousAt.tendsto.comp harg
-    change Tendsto (fun k ↦ (complexify q).eval (z + (ε k : ℂ)))
-      atTop (𝓝 ((complexify q).eval (z + 0))) at ht
-    simpa [qe, complexify, Polynomial.map_comp, Polynomial.eval_comp] using
-      (show Tendsto (fun k ↦ (complexify q).eval (z + (ε k : ℂ))) atTop
-        (𝓝 ((complexify q).eval z)) by simpa only [add_zero] using ht)
-  have hminus : Tendsto (fun k ↦ (complexify (qe k)).eval (-z)) atTop
-      (𝓝 ((complexify q).eval (-z))) := by
-    have harg : Tendsto (fun k ↦ -z + (ε k : ℂ)) atTop (𝓝 (-z + 0)) :=
-      tendsto_const_nhds.add hεcomplex
-    have ht := (complexify q).continuous.continuousAt.tendsto.comp harg
-    change Tendsto (fun k ↦ (complexify q).eval (-z + (ε k : ℂ)))
-      atTop (𝓝 ((complexify q).eval (-z + 0))) at ht
-    simpa [qe, complexify, Polynomial.map_comp, Polynomial.eval_comp] using
-      (show Tendsto (fun k ↦ (complexify q).eval (-z + (ε k : ℂ))) atTop
-        (𝓝 ((complexify q).eval (-z))) by simpa only [add_zero] using ht)
+  have hshift (w : ℂ) : Tendsto (fun k ↦ (complexify (qe k)).eval w) atTop
+      (𝓝 ((complexify q).eval w)) := by
+    have ht := (complexify q).continuous.continuousAt.tendsto.comp
+      ((tendsto_const_nhds (x := w)).add hεcomplex)
+    simpa [qe, complexify, Polynomial.map_comp, Polynomial.eval_comp,
+      Function.comp_def] using ht
   have hraw : Tendsto
       (fun k ↦ z * (complexify (qe k)).eval z +
         (c / 2 : ℂ) * ((complexify (qe k)).eval z +
@@ -229,8 +209,8 @@ private theorem tendsto_eval_routhApproxSource (q odd even : ℝ[X]) (c L : ℝ)
       atTop
       (𝓝 (z * (complexify q).eval z +
         (c / 2 : ℂ) * ((complexify q).eval z + (complexify q).eval (-z)))) :=
-    (tendsto_const_nhds.mul hplus).add
-      (tendsto_const_nhds.mul (hplus.add hminus))
+    (tendsto_const_nhds.mul (hshift z)).add
+      (tendsto_const_nhds.mul ((hshift z).add (hshift (-z))))
   have hraw' : Tendsto (fun k ↦ (complexify (pe k)).eval z) atTop
       (𝓝 ((complexify (oddEvenPolynomial odd even)).eval z)) := by
     rw [← hsource]

@@ -67,61 +67,23 @@ private def differencePencil (n : ℕ) : Matrix (Fin n) (Fin n) ℝ[X] :=
 private theorem backwardRowDiff_minimumPencil (n : ℕ) :
     backwardRowDiff (backwardRowDiff (minimumPencil (n + 1))).transpose =
       differencePencil (n + 1) := by
-  apply Matrix.ext
-  intro i j
-  induction i using Fin.cases with
-  | zero =>
-    induction j using Fin.cases with
-    | zero => simp [backwardRowDiff, minimumPencil, differencePencil, Matrix.one_apply]
-    | succ j =>
-      by_cases hj : j.val = 0
-      · simp [backwardRowDiff, minimumPencil, differencePencil, Matrix.one_apply,
-          Fin.ext_iff, hj]
-        ring
-      · simp [backwardRowDiff, minimumPencil, differencePencil, Matrix.one_apply,
-          Fin.ext_iff, hj]
-  | succ i =>
-    induction j using Fin.cases with
-    | zero =>
-      by_cases hi : i.val = 0
-      · simp [backwardRowDiff, minimumPencil, differencePencil, Matrix.one_apply,
-          Fin.ext_iff, hi]
-        ring
-      · simp [backwardRowDiff, minimumPencil, differencePencil, Matrix.one_apply,
-          Fin.ext_iff, hi, Ne.symm hi]
-    | succ j =>
-      simp only [backwardRowDiff, Matrix.transpose_apply, Fin.cases_succ, minimumPencil,
-        Matrix.sub_apply, Matrix.one_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
-        Fin.ext_iff, Fin.val_succ, Fin.val_castSucc, differencePencil,
-        Matrix.bandedLowerHessenberg_apply]
-      have hmin := min_second_difference (R := ℝ[X]) j.val i.val
-      simp only [Nat.add_right_cancel_iff, Nat.add_eq_zero_iff, Nat.one_ne_zero,
-        and_false, ite_false]
-      by_cases hij : i.val = j.val
-      · have heq : i = j := Fin.ext hij
-        subst j
-        simp
-        ring
-      · have hji : j.val ≠ i.val := Ne.symm hij
-        simp only [hij, hji, ite_false] at hmin ⊢
-        by_cases hleft : i.val = j.val + 1
-        · have hright : j.val ≠ i.val + 1 := by lia
-          have hleft' : j.val + 1 = i.val := hleft.symm
-          simp only [ite_eq_left hleft, ite_eq_left hleft', ite_eq_right hright,
-            ite_self]
-          push_cast at hmin ⊢
-          linear_combination -X * hmin
-        · by_cases hright : j.val = i.val + 1
-          · have hleft' : j.val + 1 ≠ i.val := Ne.symm hleft
-            simp only [ite_eq_right hleft, ite_eq_right hleft', ite_eq_left hright,
-              ite_self]
-            push_cast at hmin ⊢
-            linear_combination -X * hmin
-          · have hleft' : j.val + 1 ≠ i.val := Ne.symm hleft
-            simp only [ite_eq_right hleft, ite_eq_right hleft', ite_eq_right hright,
-              ite_self]
-            push_cast at hmin ⊢
-            linear_combination -X * hmin
+  refine Matrix.ext fun i j => ?_
+  induction i using Fin.cases <;> induction j using Fin.cases <;>
+    simp only [backwardRowDiff, minimumPencil, Nat.cast_add, Nat.cast_one, smul_of,
+      transpose_apply, Matrix.sub_apply, one_apply_eq, of_apply, Pi.smul_apply,
+      Fin.coe_ofNat_eq_mod, Nat.zero_mod, zero_le, inf_of_le_left, CharP.cast_eq_zero, zero_add,
+      smul_eq_mul, mul_one, ne_eq, Fin.ext_iff, Fin.val_succ, Nat.add_eq_zero_iff, one_ne_zero,
+      and_false, not_false_eq_true, one_apply_ne, le_add_iff_nonneg_left, inf_of_le_right,
+      zero_sub, Matrix.one_apply, Fin.val_castSucc, Fin.cases_zero, Fin.cases_succ,
+      Nat.right_eq_add,
+      Nat.add_right_cancel_iff, Nat.add_min_add_right, differencePencil,
+      bandedLowerHessenberg_apply, ↓reduceIte]
+  · split_ifs <;> first | lia | ring1
+  · split_ifs <;> first | lia | ring1
+  · rename_i a b
+    have hmin := min_second_difference (R := ℝ[X]) (b : ℕ) a
+    simp only [Nat.add_min_add_right, Nat.cast_add, Nat.cast_one] at hmin
+    split_ifs at hmin ⊢ <;> first | lia | linear_combination (-X) * hmin
 
 private theorem det_minimumPencil_eq_differencePencil (n : ℕ) :
     (minimumPencil n).det = (differencePencil n).det := by

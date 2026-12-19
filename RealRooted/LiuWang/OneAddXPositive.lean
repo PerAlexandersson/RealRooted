@@ -93,48 +93,34 @@ theorem interlaces_of_one_add_X_positive_coeff_with_base
     Interlaces (P n) (P (n + 1)) := by
   have hnn_oneX : HasNonnegCoeffs (1 + X : ℝ[X]) :=
     hasNonnegCoeffs_one.add hasNonnegCoeffs_X
-  have hinv : ∀ n, (P n).eval 0 = 1 ∧ HasNonnegCoeffs (P n) := by
-    intro n
+  have hinv : ∀ n, (P n).eval 0 = 1 ∧ HasNonnegCoeffs (P n) := fun n => by
     induction n using Nat.strong_induction_on with
     | ind n ih =>
-        match n with
-        | 0 =>
-            rw [h0]
-            exact ⟨by simp, hasNonnegCoeffs_one⟩
-        | 1 =>
-            simp_all
-        | k + 2 =>
-            obtain ⟨he, hnn⟩ := ih k (by lia)
-            obtain ⟨he1, hnn1⟩ := ih (k + 1) (by lia)
-            have hc_nn : HasNonnegCoeffs (C (c k) * X : ℝ[X]) :=
-              (hasNonnegCoeffs_C (le_of_lt (hc_pos k))).mul hasNonnegCoeffs_X
-            rw [hrec k]
-            exact ⟨by simp [he, he1], (hnn_oneX.mul hnn1).add (hc_nn.mul hnn)⟩
-  have heval0 (n : ℕ) : (P n).eval 0 = 1 := (hinv n).1
-  have hnn (n : ℕ) : HasNonnegCoeffs (P n) := (hinv n).2
+      rcases n with _ | _ | k
+      · simp [h0, hasNonnegCoeffs_one]
+      · exact ⟨hbase_eval0, hbase_nn⟩
+      · obtain ⟨he, hnn⟩ := ih k (by lia)
+        obtain ⟨he1, hnn1⟩ := ih (k + 1) (by lia)
+        rw [hrec k]
+        exact ⟨by simp [he, he1], (hnn_oneX.mul hnn1).add
+          (((hasNonnegCoeffs_C (hc_pos k).le).mul hasNonnegCoeffs_X).mul hnn)⟩
+  obtain ⟨heval0, hnn⟩ := forall_and.mp hinv
   have hpos (n : ℕ) : HasPosLeadingCoeff (P n) :=
-    (hnn n).pos_leadingCoeff
-      (by intro h; have := heval0 n; simp_all)
+    (hnn n).pos_leadingCoeff fun h => by simpa [h] using heval0 n
   have hdeg_succ (n : ℕ) : (P n).natDegree + 1 = (P (n + 1)).natDegree := by simp_all
   have hno : ∀ n, ∀ r, (P (n + 1)).IsRoot r → ¬ (P n).IsRoot r := by
     intro n
     induction n with
-    | zero =>
-        simp_all
+    | zero => simp_all
     | succ n ih =>
-        intro r hr1 hr0
-        have hev : (P (n + 2)).eval r =
-            (1 + r) * (P (n + 1)).eval r + (c n * r) * (P n).eval r := by simp_all
-        rw [IsRoot] at hr1 hr0
-        rw [hr1, hr0] at hev
-        have hprod : (c n * r) * (P n).eval r = 0 := by
-          simpa only [mul_zero, zero_mul, zero_add] using Eq.symm hev
-        rcases mul_eq_zero.mp hprod with hcr | hev0
-        · rcases mul_eq_zero.mp hcr with hc | hr
-          · exact ((ne_of_gt (hc_pos n)) hc).elim
-          · rw [hr, heval0] at hr0
-            norm_num at hr0
-        · exact ih r (by rw [IsRoot]; exact hr0) (by rw [IsRoot]; exact hev0)
+      intro r hr1 hr0
+      have hev : (P (n + 2)).eval r =
+          (1 + r) * (P (n + 1)).eval r + (c n * r) * (P n).eval r := by simp_all
+      rw [IsRoot] at hr1 hr0
+      rcases (by simpa [hr0, hr1, (hc_pos n).ne'] using hev : r = 0 ∨ (P n).eval r = 0)
+        with rfl | hev
+      · simp [heval0] at hr0
+      · exact ih r hr0 hev
   exact (RealRooted.LiuWang.strictInterl_current_one_add_X_positive_t_lag_sequence
     (c := c) hbase hpos hnn (fun n => le_of_lt (hc_pos n)) hrec hdeg_succ hno n).toInterlaces
       (hdeg_succ n)

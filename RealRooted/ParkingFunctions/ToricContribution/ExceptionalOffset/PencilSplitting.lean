@@ -437,41 +437,26 @@ private theorem exceptionalPencilExteriorIntegral_pos_of_zero
       C b * exceptionalEulerInverse m ε γ₂).eval 1 *
         ((P * (C κ - X)).eval x *
           exceptionalPencilExteriorDensity m ε γ₁ γ₂ a b x)
-  have hKOne := exceptionalPencilExteriorDensity_one m ε γ₁ γ₂ a b
-  have hfNonneg : 0 ≤ᵐ[volume.restrict (Ioi 1)] f := by
-    rw [Filter.EventuallyLE,
-      MeasureTheory.ae_restrict_iff' measurableSet_Ioi]
-    filter_upwards with x hx
-    by_cases hxκ : x = κ
-    · subst x
-      simp [f, hκzero]
-    · have hcross := exceptionalPencilExteriorDensity_crossing_pos
-        m ε hγ hκ hx hxκ hcoeff hκzero
-      have hP := hPpos x hx
-      dsimp only [f]
-      simp only [eval_mul, eval_sub, eval_C, eval_X]
-      rw [← hKOne]
-      have hprod := mul_pos hP hcross
-      ring_nf at hprod ⊢
-      exact hprod.le
-  have hsubset : Ioo (1 : ℝ) κ ⊆ Function.support f ∩ Ioi 1 := by
-    intro x hx
-    have hxκ : x ≠ κ := ne_of_lt hx.2
-    have hcross := exceptionalPencilExteriorDensity_crossing_pos
-      m ε hγ hκ hx.1 hxκ hcoeff hκzero
-    have hP := hPpos x hx.1
-    refine ⟨Function.mem_support.mpr ?_, hx.1⟩
+  have hpos : ∀ x : ℝ, 1 < x → x ≠ κ → 0 < f x := fun x hx hxκ ↦ by
+    have hprod := mul_pos (hPpos x hx) (exceptionalPencilExteriorDensity_crossing_pos
+      m ε hγ hκ hx hxκ hcoeff hκzero)
     dsimp only [f]
     simp only [eval_mul, eval_sub, eval_C, eval_X]
-    rw [← hKOne]
-    have hprod := mul_pos hP hcross
+    rw [← exceptionalPencilExteriorDensity_one m ε γ₁ γ₂ a b]
     ring_nf at hprod ⊢
-    exact hprod.ne'
+    exact hprod
+  have hfNonneg : 0 ≤ᵐ[volume.restrict (Ioi 1)] f := by
+    rw [Filter.EventuallyLE, MeasureTheory.ae_restrict_iff' measurableSet_Ioi]
+    filter_upwards with x hx
+    by_cases hxκ : x = κ
+    · simp [f, hxκ, hκzero]
+    · exact (hpos x hx hxκ).le
   rw [← MeasureTheory.integral_const_mul]
   apply (MeasureTheory.setIntegral_pos_iff_support_of_nonneg_ae
     hfNonneg (hInt.const_mul _)).mpr
   exact ((MeasureTheory.Measure.measure_Ioo_pos _).mpr hκ).trans_le
-    (MeasureTheory.measure_mono hsubset)
+    (MeasureTheory.measure_mono fun x hx ↦
+      ⟨Function.mem_support.mpr (hpos x hx.1 (ne_of_lt hx.2)).ne', hx.1⟩)
 
 /-- A nonvanishing exterior density has a positive signed exterior integral. -/
 private theorem exceptionalPencilExteriorIntegral_pos_of_ne_zero

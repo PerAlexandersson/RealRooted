@@ -87,41 +87,30 @@ theorem strictInterl_betaProduct_endpoints {β : ℝ} (hβ : 0 < β) (hβ1 : β 
   have hKpos : HasPosLeadingCoeff K := hupos.betaProduct (by positivity) hvpos
   let R := MaWang.endpointStep 1 (β + 1) 1 K
   let S := MaWang.endpointStep 1 (β + 1) β K
-  have hR := affineEndpointStep_closed (c := 1) (by positivity : 0 < β + 1)
+  have hcl (c : ℝ) := affineEndpointStep_closed (c := c) (by positivity : 0 < β + 1)
     hKpos hK.splits (fun r hr => hK.mem_of_mem_roots hr)
-  have hS := affineEndpointStep_closed (c := β) (by positivity : 0 < β + 1)
-    hKpos hK.splits (fun r hr => hK.mem_of_mem_roots hr)
-  have hRloc : IsRealRootedIn (Icc (-1 : ℝ) 0) R := by
-    refine ⟨hR.2.1.ne_zero, hR.2.2.1, ?_⟩
-    exact hR.2.2.2.2.1.mpr ⟨by positivity, by
-      have hm : (0 : ℝ) ≤ K.rootMultiplicity (-1) := Nat.cast_nonneg _
-      linarith⟩
-  have hSloc : IsRealRootedIn (Icc (-1 : ℝ) 0) S := by
-    refine ⟨hS.2.1.ne_zero, hS.2.2.1, ?_⟩
-    exact hS.2.2.2.2.1.mpr ⟨by positivity, by
-      have hm : (0 : ℝ) ≤ K.rootMultiplicity (-1) := Nat.cast_nonneg _
-      linarith⟩
+  have hloc (c : ℝ) (hc : 0 < c) (hc1 : c ≤ β + 1) :
+      IsRealRootedIn (Icc (-1 : ℝ) 0) (MaWang.endpointStep 1 (β + 1) c K) := by
+    have hm : (0 : ℝ) ≤ K.rootMultiplicity (-1) := Nat.cast_nonneg _
+    exact ⟨(hcl c).2.1.ne_zero, (hcl c).2.2.1, (hcl c).2.2.2.2.1.mpr ⟨by positivity, by linarith⟩⟩
+  have hR := hcl 1
+  have hS := hcl β
+  have hRloc : IsRealRootedIn (Icc (-1 : ℝ) 0) R := hloc 1 one_pos (by linarith)
+  have hSloc : IsRealRootedIn (Icc (-1 : ℝ) 0) S := hloc β hβ (by linarith)
   have hsub : R - C (1 - β) * K = S := by
-    dsimp [R, S, MaWang.endpointStep]
-    rw [map_sub, C_1]
+    simp only [R, S, MaWang.endpointStep, map_sub, C_1]
     ring
   have hRS : StrictInterl R S := by
     by_cases he : β = 1
-    · have hSR : S = R := by dsimp [S, R]; rw [he]
-      rw [hSR]
+    · subst he
       exact StrictInterl.refl hRloc.ne_zero hRloc.splits
     · have hδ : 0 < 1 - β := sub_pos.mpr (lt_of_le_of_ne hβ1 he)
-      have hKR := (affineEndpointStep_strictInterl (c := 1)
+      have hδKR := (affineEndpointStep_strictInterl (c := 1)
         (by positivity : 0 < β + 1) hKpos hK.splits
-        (fun r hr => hK.mem_of_mem_roots hr)).2.2
-      have hδKR := hKR.C_mul_left hδ.ne'
-      have hδKpos : HasPosLeadingCoeff (C (1 - β) * K) := by
-        change 0 < (C (1 - β) * K).leadingCoeff
-        rw [leadingCoeff_mul, leadingCoeff_C]
-        exact mul_pos hδ hKpos
+        (fun r hr => hK.mem_of_mem_roots hr)).2.2.C_mul_left hδ.ne'
       have hout := hδKR.sub_of_triple_of_posLeadingCoeff
-        (StrictInterl.refl hRloc.ne_zero hRloc.splits) hδKR hδKpos hR.2.1 hR.2.1
-        (hsub.symm ▸ hS.2.1)
+        (StrictInterl.refl hRloc.ne_zero hRloc.splits) hδKR
+        (hasPosLeadingCoeff_C_mul hδ hKpos) hR.2.1 hR.2.1 (hsub.symm ▸ hS.2.1)
       rwa [hsub] at hout
   have hout := strictInterl_endpoint_mul hRS (hR.1.trans hS.1.symm) hRloc hSloc
   have he0 := betaProduct_endpoint_mul hβ (Or.inl rfl : (0 : ℝ) = 0 ∨ (0 : ℝ) = 1) u v
@@ -129,9 +118,8 @@ theorem strictInterl_betaProduct_endpoints {β : ℝ} (hβ : 0 < β) (hβ1 : β 
   simp only [C_0, add_zero, sub_zero, mul_zero, C_1, sub_self, mul_one, zero_add] at he0 he1
   change StrictInterl ((X + 1) * S) (X * R) at hout
   rw [← he1, ← he0] at hout
-  have hc : β⁻¹ ≠ 0 := inv_ne_zero hβ.ne'
   have hcancel (p : ℝ[X]) : C β⁻¹ * (C β * p) = p := by
     rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hβ.ne', C_1, one_mul]
-  simpa only [hcancel] using (hout.C_mul_left hc).C_mul_right hc
+  simpa only [hcancel] using (hout.C_mul_left (inv_ne_zero hβ.ne')).C_mul_right (inv_ne_zero hβ.ne')
 
 end RealRooted

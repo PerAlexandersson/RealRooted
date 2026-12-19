@@ -107,58 +107,37 @@ private theorem exists_parameter_block {n : ℕ} (h : Fin n → ℕ) (hh : IsFer
       ∀ c ∈ parameters h, 1 - (m : ℤ) ≤ c ∧ c ≤ b := by
   classical
   let s := (parameters h).toFinset
-  have hne : s.Nonempty := by
-    refine ⟨(h ⟨0, Nat.pos_of_ne_zero hn⟩ : ℤ), ?_⟩
-    simpa [s, mem_parameters] using
-      (show ∃ i : Fin n, (h i : ℤ) - (i : ℕ) = h ⟨0, Nat.pos_of_ne_zero hn⟩ from
-        ⟨⟨0, Nat.pos_of_ne_zero hn⟩, by simp⟩)
+  have hmem (i : Fin n) : (h i : ℤ) - (i : ℕ) ∈ s := by
+    simpa only [s, Multiset.mem_toFinset, mem_parameters] using ⟨i, rfl⟩
+  let z : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
+  let w : Fin n := ⟨n - 1, by lia⟩
+  have hne : s.Nonempty := ⟨_, hmem z⟩
   let l := s.min' hne
   let u := s.max' hne
-  have hl : l ∈ parameters h := by simpa [s, l] using s.min'_mem hne
-  have hu : u ∈ parameters h := by simpa [s, u] using s.max'_mem hne
+  have hl : l ∈ parameters h := Multiset.mem_toFinset.mp (s.min'_mem hne)
+  have hu : u ∈ parameters h := Multiset.mem_toFinset.mp (s.max'_mem hne)
   have hl_one : l ≤ 1 := by
-    have hm : (h ⟨n - 1, by lia⟩ : ℤ) - (n - 1 : ℕ) ∈ s := by
-      simp only [s, Multiset.mem_toFinset, mem_parameters]
-      exact ⟨⟨n - 1, by lia⟩, rfl⟩
-    have hmin := s.min'_le _ hm
-    have hb := hh.2 ⟨n - 1, by lia⟩
-    have hb' : (h ⟨n - 1, by lia⟩ : ℤ) ≤ (n : ℤ) := by exact_mod_cast hb
-    have hn' : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by lia
-    dsimp [l]
+    have := s.min'_le _ (hmem w)
+    have hb := hh.2 w
+    simp only [w] at this hb
     lia
-  have hu_zero : 0 ≤ u := by
-    have hm : (h ⟨0, Nat.pos_of_ne_zero hn⟩ : ℤ) ∈ s := by
-      simp only [s, Multiset.mem_toFinset, mem_parameters]
-      exact ⟨⟨0, Nat.pos_of_ne_zero hn⟩, by simp⟩
-    exact le_trans (by positivity) (s.le_max' _ hm)
-  let m := (1 - l).toNat
-  let b := u.toNat
-  have hm : (m : ℤ) = 1 - l := Int.toNat_of_nonneg (by lia)
-  have hb : (b : ℤ) = u := Int.toNat_of_nonneg hu_zero
-  refine ⟨m, b, ?_, ?_⟩
-  · apply (Multiset.le_iff_subset (integerFactorInterval_nodup m b)).mpr
-    intro c hc
+  have hu_zero : 0 ≤ u := le_trans (by simp [z]) (s.le_max' _ (hmem z))
+  have hm : (((1 - l).toNat : ℕ) : ℤ) = 1 - l := Int.toNat_of_nonneg (by lia)
+  have hb : ((u.toNat : ℕ) : ℤ) = u := Int.toNat_of_nonneg hu_zero
+  refine ⟨(1 - l).toNat, u.toNat, ?_, fun c hc ↦ ?_⟩
+  · refine (Multiset.le_iff_subset (integerFactorInterval_nodup _ _)).mpr fun c hc ↦ ?_
     have hc_bounds : l ≤ c ∧ c ≤ u := by
       rw [integerFactorInterval, Multiset.mem_add] at hc
-      rcases hc with hc | hc
-      · obtain ⟨i, hi, rfl⟩ := Multiset.mem_map.mp hc
-        have hi' : i < m := Multiset.mem_range.mp hi
-        have hi'' : (i : ℤ) < m := by exact_mod_cast hi'
-        constructor <;> lia
-      · obtain ⟨i, hi, rfl⟩ := Multiset.mem_map.mp hc
-        have hi' : i < b := Multiset.mem_range.mp hi
-        have hi'' : (i : ℤ) < b := by exact_mod_cast hi'
-        constructor <;> lia
-    apply parameters_no_gaps h hh hn c
-    · obtain ⟨i, hi⟩ := (mem_parameters h l).mp hl
-      exact ⟨i, hi.symm ▸ hc_bounds.1⟩
-    · obtain ⟨i, hi⟩ := (mem_parameters h u).mp hu
-      exact ⟨i, hi.symm ▸ hc_bounds.2⟩
-  · intro c hc
-    have hc' : c ∈ s := Multiset.mem_toFinset.mpr hc
-    have hlo := s.min'_le c hc'
-    have hhi := s.le_max' c hc'
-    constructor <;> dsimp [l, u] at * <;> lia
+      rcases hc with hc | hc <;> obtain ⟨i, hi, rfl⟩ := Multiset.mem_map.mp hc <;>
+        have := Multiset.mem_range.mp hi <;> constructor <;> lia
+    obtain ⟨i, hi⟩ := (mem_parameters h l).mp hl
+    obtain ⟨j, hj⟩ := (mem_parameters h u).mp hu
+    exact parameters_no_gaps h hh hn c ⟨i, hi.le.trans hc_bounds.1⟩
+      ⟨j, hc_bounds.2.trans hj.ge⟩
+  · have hc' := Multiset.mem_toFinset.mpr hc
+    have := s.min'_le c hc'
+    have := s.le_max' c hc'
+    constructor <;> lia
 
 /-- The E transform of the GJW product of a square Ferrers board is nonzero,
 splits over the reals, and has all roots in `[-1, 0]`. -/

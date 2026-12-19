@@ -167,22 +167,17 @@ private theorem det_collocationMatrix_hasSum_multiIndex {j : ℕ} (g : Fin j →
         (fun k : Fin j → ℕ ↦
           ‖(∏ m : Fin j, iteratedDeriv (k m) (g m) a / (k m).factorial) *
             (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (k m)).det‖) := by
-  have hσ_hasSum (σ : Equiv.Perm (Fin j)) :
-      HasSum
-        (fun k : Fin j → ℕ ↦ ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-          ∏ m : Fin j, iteratedDeriv (k m) (g m) a / (k m).factorial * (y (σ m) - a) ^ (k m))
-        (((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ m : Fin j, g m (y (σ m))) := by
-    have hprod := TauCeti.hasSum_prod_of_summable_norm (f := fun m k ↦
-        iteratedDeriv k (g m) a / k.factorial * (y (σ m) - a) ^ k)
-      (fun m ↦ hsum m (σ m)) (fun m ↦ habs m (σ m))
-    exact hprod.mul_left ((Equiv.Perm.sign σ : ℤ) : ℝ)
-  have hσ_abs (σ : Equiv.Perm (Fin j)) :
-      Summable (fun k : Fin j → ℕ ↦ ‖((Equiv.Perm.sign σ : ℤ) : ℝ) *
-        ∏ m : Fin j, iteratedDeriv (k m) (g m) a / (k m).factorial * (y (σ m) - a) ^ (k m)‖) := by
-    have hnorm := TauCeti.summable_norm_prod_of_summable_norm (f := fun m k ↦
-        iteratedDeriv k (g m) a / k.factorial * (y (σ m) - a) ^ k)
-      (fun m ↦ habs m (σ m))
-    simpa only [norm_mul] using hnorm.mul_left ‖((Equiv.Perm.sign σ : ℤ) : ℝ)‖
+  let f (σ : Equiv.Perm (Fin j)) (m : Fin j) (k : ℕ) : ℝ :=
+    iteratedDeriv k (g m) a / k.factorial * (y (σ m) - a) ^ k
+  have heq (k : Fin j → ℕ) :
+      (∑ σ : Equiv.Perm (Fin j),
+          ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ m : Fin j, f σ m (k m)) =
+        (∏ m : Fin j, iteratedDeriv (k m) (g m) a / (k m).factorial) *
+          (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (k m)).det := by
+    rw [Matrix.det_apply', Finset.mul_sum]
+    refine Finset.sum_congr rfl fun σ _ ↦ ?_
+    simp only [f, Matrix.of_apply, Finset.prod_mul_distrib]
+    rw [← mul_assoc, mul_left_comm ((∏ m : Fin j, _)), mul_assoc]
   have hdet :
       (∑ σ : Equiv.Perm (Fin j),
           ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ m : Fin j, g m (y (σ m))) =
@@ -190,26 +185,18 @@ private theorem det_collocationMatrix_hasSum_multiIndex {j : ℕ} (g : Fin j →
     rw [Matrix.det_apply']
     refine Finset.sum_congr rfl fun σ _ ↦ ?_
     simp [collocationMatrix_apply]
-  have heq (k : Fin j → ℕ) :
-      (∑ σ : Equiv.Perm (Fin j), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-          ∏ m : Fin j, iteratedDeriv (k m) (g m) a / (k m).factorial * (y (σ m) - a) ^ (k m)) =
-        (∏ m : Fin j, iteratedDeriv (k m) (g m) a / (k m).factorial) *
-          (Matrix.of fun r m : Fin j ↦ (y r - a) ^ (k m)).det := by
-    rw [Matrix.det_apply', Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    simp only [Matrix.of_apply, Finset.prod_mul_distrib]
-    rw [← mul_assoc, mul_left_comm ((∏ m : Fin j, _)), mul_assoc]
-  have hsum_all := hasSum_sum (s := (Finset.univ : Finset (Equiv.Perm (Fin j))))
-    fun σ _ ↦ hσ_hasSum σ
-  rw [hdet] at hsum_all
-  have habs_all :
-      Summable (fun k : Fin j → ℕ ↦ ‖∑ σ : Equiv.Perm (Fin j), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-        ∏ m : Fin j, iteratedDeriv (k m) (g m) a / (k m).factorial * (y (σ m) - a) ^ (k m)‖) :=
-    Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
-      (fun k ↦ norm_sum_le Finset.univ _)
-      (summable_sum fun σ _ ↦ hσ_abs σ)
-  exact ⟨hsum_all.congr_fun (fun k ↦ (heq k).symm),
-    habs_all.congr (fun k ↦ congrArg norm (heq k))⟩
+  constructor
+  · rw [← hdet]
+    exact (hasSum_sum (s := (Finset.univ : Finset (Equiv.Perm (Fin j)))) fun σ _ ↦
+      (TauCeti.hasSum_prod_of_summable_norm (f := f σ) (fun m ↦ hsum m (σ m))
+        (fun m ↦ habs m (σ m))).mul_left ((Equiv.Perm.sign σ : ℤ) : ℝ)).congr_fun
+      (fun k ↦ (heq k).symm)
+  · simp only [← heq]
+    exact Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun k ↦ norm_sum_le Finset.univ _)
+      (summable_sum fun σ _ ↦ by
+        simpa only [norm_mul] using
+          (TauCeti.summable_norm_prod_of_summable_norm (f := f σ)
+            (fun m ↦ habs m (σ m))).mul_left ‖((Equiv.Perm.sign σ : ℤ) : ℝ)‖)
 
 /-- Helper identifying the `StrictAnti` beta-number summand with the `YoungDiagram` term
 `V(y) * (C_μ⁻¹ * W_{g, a}^t[j, μ] * s_μ(y - a))`. -/

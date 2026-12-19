@@ -226,29 +226,22 @@ theorem mixture_roots_of_coefficientNorm_lt {m : ℕ} (hm : 15 ≤ m) {s : Finse
       p.natDegree = m + 1 ∧ ∀ r ∈ p.roots, r ≤ 0 := by
   classical
   choose Q hQ using fun k : ℕ => exists_interval_transform m (le_max_left 3 k)
-  have hmax k (hk : k ∈ s) : max 3 k = k := max_eq_right (hs k hk).1
+  have hQ' k (hk : k ∈ s) := max_eq_right (hs k hk).1 ▸ hQ k
   let f := ∑ k ∈ s, C (w k) * descentAlphabetPolynomial (m + 3) k
   let R := ∑ k ∈ s, C (w k) * Q k
   have hf : f = X * (X ^ 2 - 1) * R := by
     dsimp [f, R]
     rw [mul_sum]
-    apply sum_congr rfl
-    intro k hk
-    have hh := hQ k
-    rw [hmax k hk] at hh
-    rw [hh.2.1]
-    ring
+    exact sum_congr rfl fun k hk => by rw [(hQ' k hk).2.1]; ring
   have hlead := sum_descentAlphabetPolynomial_leading_signs hs hw hp
-  have hfn : f ≠ 0 := by
-    intro hz
+  have hfn : f ≠ 0 := fun hz => by
     have hh : 0 < f.coeff (m + 3) := hlead.2.1
     simp [hz] at hh
-  have hR : R ≠ 0 := by intro hz; simp only [hz, mul_zero] at hf; exact hfn hf
+  have hR : R ≠ 0 := fun hz => hfn (by simp [hf, hz])
   have hb : (X * (X ^ 2 - 1) : ℝ[X]).natDegree = 3 := by compute_degree <;> norm_num
-  have hbn : (X * (X ^ 2 - 1) : ℝ[X]) ≠ 0 := by intro hz; simp [hz] at hb
+  have hbn : (X * (X ^ 2 - 1) : ℝ[X]) ≠ 0 := fun hz => by simp [hz] at hb
   have hd : R.natDegree = m := by
-    have hh := hlead.1
-    change f.natDegree = m + 3 at hh
+    have hh : f.natDegree = m + 3 := hlead.1
     rw [hf, natDegree_mul hbn hR, hb] at hh
     lia
   have hroot (z : ℂ) (hz : (R.map (algebraMap ℝ ℂ)).eval z = 0) :
@@ -264,12 +257,7 @@ theorem mixture_roots_of_coefficientNorm_lt {m : ℕ} (hm : 15 ≤ m) {s : Finse
   have he : (∑ k ∈ s, C (w k) * realDescentPolynomial (m + 3) k) =
       C 6 * X * mobiusTransform R.natDegree 1 1 (-1) 1 (intervalSpectralApply 4 R 1) := by
     rw [hd, spectral_sum, mobiusTransform_finset_sum, mul_sum]
-    apply sum_congr rfl
-    intro k hk
-    have hh := hQ k
-    rw [hmax k hk] at hh
-    rw [mobiusTransform_C_mul, hh.2.2]
-    ring
+    exact sum_congr rfl fun k hk => by rw [mobiusTransform_C_mul, (hQ' k hk).2.2]; ring
   rw [he]
   simpa only [hd] using ht
 

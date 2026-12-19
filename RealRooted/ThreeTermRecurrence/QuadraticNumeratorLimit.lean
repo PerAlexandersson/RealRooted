@@ -69,49 +69,29 @@ theorem isLimitOfZeros_of_numerator_root {s u v : ℝ} {w : ℂ}
   let α : Bool → ℂ → ℂ := fun k z =>
     if k then A z / d z else -A (t z) / d z
   let β : Bool → ℂ → ℂ := fun k z => if k then z else t z
-  have hd : d w ≠ 0 := by
-    intro h
-    have he : w = t w := sub_eq_zero.mp h
-    exact (ne_of_lt hsmall) (congrArg norm he).symm
+  have hd : d w ≠ 0 := fun h => hsmall.ne (congrArg norm (sub_eq_zero.mp h)).symm
   have ht : AnalyticAt ℂ t w := analyticAt_const.div analyticAt_id hw
   have hA : ∀ z, AnalyticAt ℂ A z := by intro z; dsimp [A]; fun_prop
   have hdA : AnalyticAt ℂ d w := analyticAt_id.sub ht
-  have hα : ∀ k ∈ (Finset.univ : Finset Bool), AnalyticAt ℂ (α k) w := by
-    intro k _
-    cases k with
-    | false => exact ((hA (t w)).comp ht).neg.div hdA hd
-    | true => exact (hA w).div hdA hd
-  have hβ : ∀ k ∈ (Finset.univ : Finset Bool), AnalyticAt ℂ (β k) w := by
-    intro k _
-    cases k with
-    | false => exact ht
-    | true => exact analyticAt_id
   have hgerm : ¬∀ᶠ z in 𝓝 w, α true z = 0 := by
     intro hzero
-    have hden := hdA.continuousAt.eventually_ne hd
     have hAzero : A =ᶠ[𝓝 w] 0 := by
-      filter_upwards [hzero, hden] with z hz hdz
+      filter_upwards [hzero, hdA.continuousAt.eventually_ne hd] with z hz hdz
       exact (div_eq_zero_iff.mp hz).resolve_right hdz
-    have hAon : AnalyticOnNhd ℂ A Set.univ := fun z _ => hA z
-    have hglobal := hAon.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-      isPreconnected_univ (Set.mem_univ w) hAzero
-    have h := hglobal (Set.mem_univ (0 : ℂ))
-    apply hv
-    have : (v : ℂ) = 0 := by simpa [A] using h
-    exact_mod_cast this
+    have h := AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero (fun z _ => hA z)
+      isPreconnected_univ (Set.mem_univ w) hAzero (Set.mem_univ (0 : ℂ))
+    exact hv (by exact_mod_cast (by simpa [A] using h : (v : ℂ) = 0))
   have hlim := Complex.isLimitOfZeros_finset_unique_dominant
-    (Finset.univ : Finset Bool) α β true (by simp) hα hβ hw
-    (by intro k _ hk; cases k with
-        | false => exact hsmall
-        | true => exact False.elim (hk rfl))
-    (by simp [α, A, hroot]) hgerm
-  have hnear : ∀ᶠ z in 𝓝 w, z ≠ 0 ∧ d z ≠ 0 :=
-    (continuousAt_id.eventually_ne hw).and (hdA.continuousAt.eventually_ne hd)
-  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.mp hnear
+    (Finset.univ : Finset Bool) α β true (by simp)
+    (fun k _ => by cases k; exacts [((hA (t w)).comp ht).neg.div hdA hd, (hA w).div hdA hd])
+    (fun k _ => by cases k; exacts [ht, analyticAt_id]) hw
+    (fun k _ hk => by cases k; exacts [hsmall, absurd rfl hk]) (by simp [α, A, hroot]) hgerm
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.mp
+    ((continuousAt_id.eventually_ne hw).and (hdA.continuousAt.eventually_ne hd))
   apply Complex.isLimitOfZeros_of_eventually_zero_imp hρ hlim
   refine Eventually.of_forall fun n z hz he => ?_
   obtain ⟨hz0, hdz⟩ := hball hz
-  rw [closed_form s u v hz0 hdz n]
+  rw [closed_form s u v (w := z) hz0 hdz n]
   simp only [Fintype.sum_bool] at he
   change (z ^ 2 + u * z + v) / (z - s / z) * z ^ n +
     -((s / z) ^ 2 + u * (s / z) + v) / (z - s / z) * (s / z) ^ n = 0 at he
