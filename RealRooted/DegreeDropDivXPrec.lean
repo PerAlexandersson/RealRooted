@@ -106,49 +106,19 @@ lemma listInterlaces_append_singleton_iff {m : ℝ} :
         ListAlternates ts ss ∧ ∀ s ∈ ss, s ≤ m) := by
   intro ss
   induction ss with
-  | nil =>
-      intro ts hlen
-      cases ts with
-      | nil => simp [ListInterlaces, ListAlternates]
-      | cons _ _ => simp at hlen
-  | cons s ss' ih =>
-      intro ts hlen
-      cases ts with
-      | nil => simp at hlen
-      | cons t ts' =>
-          cases ts' with
-          | nil =>
-              cases ss' with
-              | nil =>
-                  simp only [List.nil_append, List.cons_append, List.mem_singleton]
-                  constructor
-                  · rintro ⟨hts, hsm, _⟩
-                    exact ⟨⟨hts, by simp [ListInterlaces]⟩, by
-                      simp_all⟩
-                  · rintro ⟨⟨hts, _⟩, hsm⟩
-                    exact ⟨hts, hsm s rfl, by simp [ListInterlaces]⟩
-              | cons _ _ => simp at hlen
-          | cons t₂ ts'' =>
-              cases ss' with
-              | nil => simp at hlen
-              | cons s' ss'' =>
-                  have hlen' : (s' :: ss'').length = (t₂ :: ts'').length := by grind
-                  have hstep := ih (ts := t₂ :: ts'') hlen'
-                  rw [List.cons_append, List.cons_append] at *
-                  constructor
-                  · rintro ⟨hts, hst₂, htail⟩
-                    obtain ⟨halt_tail, hbound_tail⟩ := hstep.mp htail
-                    refine ⟨⟨hts, hst₂, halt_tail⟩, ?_⟩
-                    intro x hx
-                    rcases List.mem_cons.mp hx with rfl | hx'
-                    · have ht₂s' : t₂ ≤ s' := halt_tail.1
-                      exact le_trans hst₂
-                        (le_trans ht₂s' (hbound_tail s' (by simp)))
-                    · grind
-                  · rintro ⟨⟨hts, hst₂, halt_tail⟩, hbound⟩
-                    refine ⟨hts, hst₂, ?_⟩
-                    exact hstep.mpr
-                      ⟨halt_tail, fun x hx => hbound x (by simp [hx])⟩
+  | nil => rintro (_ | ⟨t, ts⟩) hlen <;> simp_all [ListInterlaces, ListAlternates]
+  | cons s ss ih =>
+    rintro (_ | ⟨t, _ | ⟨t₂, ts⟩⟩) hlen
+    · simp at hlen
+    · rcases ss with _ | ⟨s', ss⟩
+      · simp [ListInterlaces, ListAlternates]
+      · simp at hlen
+    · rcases ss with _ | ⟨s', ss⟩
+      · simp at hlen
+      · have := @ih (t₂ :: ts) (by simpa using hlen)
+        simp only [List.cons_append, ListInterlaces, ListAlternates, List.mem_cons,
+          forall_eq_or_imp] at this ⊢
+        grind
 
 /-- Reconstruction wrapper for `listInterlaces_append_singleton_iff`.
 

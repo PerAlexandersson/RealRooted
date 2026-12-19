@@ -130,47 +130,30 @@ protected lemma interlaced_of_interleaves_reverse_left {ss rs : List ℝ}
     (∀ (i : Fin rs.length) (j : Fin ss.length), i.val < j.val + 1 →
       rs[i.val] < ss[j.val]) := by
   induction ss generalizing rs with
-  | nil =>
-    simp
+  | nil => simp
   | cons s ss ih =>
     rcases rs with _ | ⟨r₁, _ | ⟨r₂, rs⟩⟩
     · simp
     · simp at h
-    have h_len : ss.length + 1 = (r₂ :: rs).length := by simp_all
-    have h_eq_len₁ : ss.reverse.length + 1 = (rs.reverse ++ [r₂]).length := by simp_all
-    have h_eq_len₂ : ss.reverse.length = rs.reverse.length := by simp_all
     rw [List.reverse_cons, List.reverse_cons, List.reverse_cons,
-      List.interleaves_append_singleton_append_singleton_of_length_eq_length_add_one h_eq_len₁,
-      List.interleaves_append_singleton_append_singleton_of_length_eq_length h_eq_len₂,
+      List.interleaves_append_singleton_append_singleton_of_length_eq_length_add_one
+        (by simp_all),
+      List.interleaves_append_singleton_append_singleton_of_length_eq_length (by simp_all),
       ← List.reverse_cons] at h_inter
     obtain ⟨hr₁s, hsr₂, h_inter_tail⟩ := h_inter
-    have h_tail :
-        (∀ (i : Fin ss.length) (j : Fin (r₂ :: rs).length),
-          i.val + 1 = j.val → ss[i.val] < (r₂ :: rs)[j.val]) ∧
-        (∀ (i : Fin (r₂ :: rs).length) (j : Fin ss.length),
-          i.val < j.val + 1 → (r₂ :: rs)[i.val] < ss[j.val]) :=
-      ih h_len h_inter_tail
+    obtain ⟨h1, h2⟩ := ih (by simp_all) h_inter_tail
     constructor
-    · intro i j hij
-      rcases i with ⟨_ | i_val, hi⟩
-      · rcases j with ⟨_ | _ | j_val, hj⟩
-        · contradiction
-        · exact hsr₂
-        · lia
-      · rcases j with ⟨_ | j_val, hj⟩
-        · contradiction
-        · exact h_tail.1 ⟨i_val, Nat.lt_of_succ_lt_succ hi⟩
-            ⟨j_val, Nat.lt_of_succ_lt_succ hj⟩ (Nat.succ.inj hij)
-    · intro i j hij
-      rcases i with ⟨_ | i_val, hi⟩
-      · rcases j with ⟨_ | j_val, hj⟩
-        · exact hr₁s
-        · exact hr₁s.trans (hsr₂.trans (h_tail.2 ⟨0, Nat.zero_lt_succ _⟩
-            ⟨j_val, Nat.lt_of_succ_lt_succ hj⟩ (Nat.zero_lt_succ _)))
-      · rcases j with ⟨_ | j_val, hj⟩
-        · contradiction
-        · exact h_tail.2 ⟨i_val, Nat.lt_of_succ_lt_succ hi⟩
-            ⟨j_val, Nat.lt_of_succ_lt_succ hj⟩ (Nat.succ_lt_succ_iff.mp hij)
+    · rintro ⟨_ | i, hi⟩ ⟨_ | j, hj⟩ hij
+      · contradiction
+      · obtain rfl : j = 0 := by lia
+        exact hsr₂
+      · contradiction
+      · exact h1 ⟨i, Nat.lt_of_succ_lt_succ hi⟩ ⟨j, Nat.lt_of_succ_lt_succ hj⟩ (by lia)
+    · rintro ⟨_ | i, hi⟩ ⟨_ | j, hj⟩ hij
+      · exact hr₁s
+      · exact hr₁s.trans (hsr₂.trans (h2 ⟨0, by simp⟩ ⟨j, Nat.lt_of_succ_lt_succ hj⟩ (by lia)))
+      · contradiction
+      · exact h2 ⟨i, Nat.lt_of_succ_lt_succ hi⟩ ⟨j, Nat.lt_of_succ_lt_succ hj⟩ (by lia)
 
 protected lemma interlaced_of_interleaves_reverse {ss rs : List ℝ}
     (h : ss.length = rs.length)

@@ -107,45 +107,22 @@ theorem mulVec_eq_zero_of_pencil_mulVec_eq_zero
     (hv : (A + ∑ k : sigma, z k • B k) *ᵥ v = 0) :
     A *ᵥ v = 0 ∧ ∀ k, B k *ᵥ v = 0 := by
   classical
-  set q : sigma → ℂ := fun k => star v ⬝ᵥ (B k *ᵥ v) with hq
-  -- each `q k` is a nonnegative real
-  have hq_nonneg : ∀ k, 0 ≤ q k := fun k => (hB k).dotProduct_mulVec_nonneg v
-  have hq_im : ∀ k, (q k).im = 0 := by
-    intro k
-    have := (Complex.le_def.mp (hq_nonneg k)).2
-    simpa using this.symm
-  have hq_re : ∀ k, 0 ≤ (q k).re := fun k => (Complex.le_def.mp (hq_nonneg k)).1
-  -- pair the kernel relation with `star v`
-  have hdot : star v ⬝ᵥ ((A + ∑ k : sigma, z k • B k) *ᵥ v) = 0 := by rw [hv, dotProduct_zero]
-  rw [pencil_mulVec, dotProduct_add] at hdot
-  have hsum : star v ⬝ᵥ (∑ k : sigma, z k • (B k *ᵥ v)) = ∑ k : sigma, z k * q k := by
-    rw [dotProduct_sum]
-    exact Finset.sum_congr rfl fun k _ => by rw [dotProduct_smul]; rfl
-  rw [hsum] at hdot
-  -- imaginary parts: the Hermitian part contributes nothing
-  have hAim : (star v ⬝ᵥ (A *ᵥ v)).im = 0 := by simpa using hA.im_star_dotProduct_mulVec_self v
-  have himsum : ∑ k : sigma, (z k).im * (q k).re = 0 := by
-    have h := congrArg Complex.im hdot
-    simp only [Complex.add_im, Complex.zero_im, hAim, zero_add, Complex.im_sum] at h
-    rw [← h]
-    exact Finset.sum_congr rfl fun k _ => by
-      rw [Complex.mul_im, hq_im k, mul_zero, zero_add]
-  -- every summand is nonnegative, hence zero
-  have hterm : ∀ k ∈ Finset.univ, (0 : ℝ) ≤ (z k).im * (q k).re := fun k _ =>
-    mul_nonneg (hz k).le (hq_re k)
-  have hzero : ∀ k ∈ Finset.univ, (z k).im * (q k).re = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg hterm).mp himsum
-  have hq_eq_zero : ∀ k, q k = 0 := by
-    intro k
-    have hk := hzero k (Finset.mem_univ k)
-    have hre : (q k).re = 0 := by
-      rcases mul_eq_zero.mp hk with h | h
-      · exact absurd h (ne_of_gt (hz k))
-      · exact h
-    exact Complex.ext hre (hq_im k)
-  -- semidefiniteness upgrades this to the kernel
+  have hq : ∀ k, 0 ≤ star v ⬝ᵥ (B k *ᵥ v) := fun k => (hB k).dotProduct_mulVec_nonneg v
+  have hq_im : ∀ k, (star v ⬝ᵥ (B k *ᵥ v)).im = 0 := fun k => by
+    simpa using ((Complex.le_def.mp (hq k)).2).symm
+  have hdot : star v ⬝ᵥ ((A + ∑ k : sigma, z k • B k) *ᵥ v) = 0 := by
+    rw [hv, dotProduct_zero]
+  rw [pencil_mulVec, dotProduct_add, dotProduct_sum] at hdot
+  have hAim : (star v ⬝ᵥ (A *ᵥ v)).im = 0 := by
+    simpa using hA.im_star_dotProduct_mulVec_self v
+  have himsum := congrArg Complex.im hdot
+  simp only [dotProduct_smul, smul_eq_mul, Complex.add_im, Complex.im_sum, Complex.mul_im,
+    hq_im, mul_zero, zero_add, Complex.zero_im, hAim] at himsum
+  have hzero := (Finset.sum_eq_zero_iff_of_nonneg fun k _ =>
+    mul_nonneg (hz k).le (Complex.le_def.mp (hq k)).1).mp himsum
   have hBv : ∀ k, B k *ᵥ v = 0 := fun k =>
-    ((hB k).dotProduct_mulVec_zero_iff (x := v)).mp (hq_eq_zero k)
+    ((hB k).dotProduct_mulVec_zero_iff (x := v)).mp <| Complex.ext
+      ((mul_eq_zero.mp (hzero k (Finset.mem_univ k))).resolve_left (hz k).ne') (hq_im k)
   refine ⟨?_, hBv⟩
   have : A *ᵥ v + ∑ k : sigma, z k • (B k *ᵥ v) = 0 := by rw [← pencil_mulVec]; exact hv
   simpa [hBv] using this

@@ -371,40 +371,28 @@ theorem isInvertible_fderiv_tildeF {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
     strictMono_eigenvaluesInc_of_mem_interior hlam hp
   choose w hw_norm hw_eig using exists_unit_eigenvector_eigenvaluesInc hT
   have hw_eig' : ∀ i : Fin n, T *ᵥ (w i).ofLp = tildeF lam p i • (w i).ofLp := hw_eig
-  have hp_pos : ∀ i : Fin n, 0 < p i := by
-    have hp' := hp
-    rwa [interior_stdOrthant] at hp'
+  have hp_pos : ∀ i : Fin n, 0 < p i := by rwa [interior_stdOrthant] at hp
   have hinner_ne : ∀ i : Fin n, ⟪w i, p⟫_ℝ ≠ 0 := by
     intro i hi0
     have hw_ne : w i ≠ 0 := by
       intro hw0
-      have hn := hw_norm i
-      rw [hw0, norm_zero] at hn
-      exact zero_ne_one hn
+      simpa [hw0] using hw_norm i
     have hdot : p.ofLp ⬝ᵥ (w i).ofLp = 0 := by
-      have hpw : ⟪p, w i⟫_ℝ = 0 := by rw [real_inner_comm]; exact hi0
       simpa only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, dotProduct, mul_comm] using
-        hpw
+        (real_inner_comm (w i) p).trans hi0
     have hDeig : D *ᵥ (w i).ofLp = tildeF lam p i • (w i).ofLp := by
-      have hTeig := hw_eig' i
-      rwa [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at hTeig
+      have h := hw_eig' i
+      rwa [mulVec_rankOnePerturb_real, hdot, zero_smul, add_zero] at h
     obtain ⟨j, hj⟩ := exists_eigenvaluesInc_eq_of_eigenvector (Matrix.isHermitian_diagonal lam)
       hw_ne hDeig
-    have hlamj : (Matrix.isHermitian_diagonal lam).eigenvaluesInc
-        (Fin.cast (Fintype.card_fin n).symm j) = lam j := by
-      rw [(Matrix.isHermitian_diagonal lam).eigenvaluesInc_diagonal hlam.monotone]
-      rfl
-    rw [hlamj] at hj
-    have hpj0 : p j = 0 := (tildeF_eq_lambda_iff hlam p j).mp ⟨i, hj.symm⟩
-    exact (hp_pos j).ne' hpj0
-  have hscale_ne : ∀ i : Fin n, 2 * ⟪w i, p⟫_ℝ ≠ 0 := fun i ↦
-    mul_ne_zero two_ne_zero (hinner_ne i)
+    rw [(Matrix.isHermitian_diagonal lam).eigenvaluesInc_diagonal hlam.monotone] at hj
+    exact (hp_pos j).ne' ((tildeF_eq_lambda_iff hlam p j).mp ⟨i, hj.symm⟩)
   let e₁ : EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n) :=
     (eigenvectorCoordEquivOfSimple hT hsimple hw_norm hw_eig).toContinuousLinearEquiv
   let e₂ : EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n) :=
-    (diagScaleLin (fun i ↦ 2 * ⟪w i, p⟫_ℝ) hscale_ne).toContinuousLinearEquiv
-  let eTotal : EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n) := e₁.trans e₂
-  refine ⟨eTotal, ContinuousLinearMap.ext fun dp ↦ ?_⟩
+    (diagScaleLin (fun i ↦ 2 * ⟪w i, p⟫_ℝ)
+      fun i ↦ mul_ne_zero two_ne_zero (hinner_ne i)).toContinuousLinearEquiv
+  refine ⟨e₁.trans e₂, ContinuousLinearMap.ext fun dp ↦ ?_⟩
   ext i
   rw [fderiv_tildeF_apply hlam hp hw_norm hw_eig' dp i]
   change (2 * ⟪w i, p⟫_ℝ) * (e₁ dp).ofLp i = _
