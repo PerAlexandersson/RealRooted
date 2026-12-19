@@ -180,61 +180,39 @@ theorem natDegree_binomial_le_and_reflect (N : ℕ) :
         (binomial (N + 1)).reflect (N + 1) = binomial (N + 1)) := by
   induction N with
   | zero =>
-    refine ⟨⟨by simp, by simp⟩, ?_, ?_⟩
-    · rw [binomial_one]
-      exact natDegree_one_add_X_le
-    · rw [binomial_one]
-      exact reflect_one_one_add_X
+    rw [zero_add, binomial_one]
+    exact ⟨⟨by simp, by simp⟩, natDegree_one_add_X_le, reflect_one_one_add_X⟩
   | succ N ih =>
     obtain ⟨⟨hHd, hHr⟩, ⟨hGd, hGr⟩⟩ := ih
     refine ⟨⟨hGd, hGr⟩, ?_, ?_⟩
     · rw [binomial_succ_succ]
-      have h1 : ((1 + X) * binomial (N + 1)).natDegree ≤ N + 2 :=
-        natDegree_mul_le.trans (by have := natDegree_one_add_X_le; lia)
-      have h2 : (X * (1 - X) * (binomial (N + 1)).derivative).natDegree ≤ N + 2 := by
-        refine natDegree_mul_le.trans ?_
-        have := natDegree_derivative_le (binomial (N + 1))
-        have := natDegree_X_mul_one_sub_X_le
-        lia
-      have h3 : (C ((N + 1 : ℕ) : ℝ) * X * (binomial (N + 1) - binomial N)).natDegree ≤
-          N + 2 := by
-        refine natDegree_mul_le.trans ?_
-        have h4 : (binomial (N + 1) - binomial N).natDegree ≤ N + 1 :=
-          (natDegree_sub_le _ _).trans (max_le hGd (by lia))
-        have h5 : (C ((N + 1 : ℕ) : ℝ) * X).natDegree ≤ 1 := by compute_degree
-        lia
-      exact (natDegree_add_le _ _).trans (max_le ((natDegree_add_le _ _).trans
-        (max_le h1 h2)) h3)
+      have h1 := natDegree_one_add_X_le
+      have h2 := natDegree_X_mul_one_sub_X_le
+      have h3 := natDegree_derivative_le (binomial (N + 1))
+      have h4 : (C ((N + 1 : ℕ) : ℝ) * X).natDegree ≤ 1 := by compute_degree
+      have h5 : (binomial (N + 1) - binomial N).natDegree ≤ N + 1 :=
+        (natDegree_sub_le _ _).trans (max_le hGd (by lia))
+      refine natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le ?_ ?_) ?_ <;>
+        exact natDegree_mul_le.trans (by lia)
     · rw [binomial_succ_succ]
       generalize binomial (N + 1) = g at *
       generalize binomial N = h at *
-      have hg' : g.derivative.reflect N =
-          C ((N + 1 : ℕ) : ℝ) * g - X * g.derivative :=
-        reflect_derivative_of_reflect_eq hGd hGr
-      have hdg' : g.derivative.natDegree ≤ N := by
-        have := natDegree_derivative_le g
-        lia
+      have hr : ∀ (p q : ℝ[X]) (F G : ℕ), p.natDegree ≤ F → q.natDegree ≤ G → F + G = N + 2 →
+          reflect (N + 2) (p * q) = reflect F p * reflect G q :=
+        fun p q F G hF hG hFG => hFG ▸ reflect_mul p q hF hG
       have e1 : reflect (N + 2) ((1 + X) * g) = (1 + X) * g := by
-        have := reflect_mul (1 + X) g (F := 1) (G := N + 1) natDegree_one_add_X_le hGd
-        rwa [show 1 + (N + 1) = N + 2 by lia, reflect_one_one_add_X, hGr] at this
+        rw [hr _ _ 1 (N + 1) natDegree_one_add_X_le hGd (by lia), reflect_one_one_add_X, hGr]
       have e2 : reflect (N + 2) (X * (1 - X) * g.derivative) =
           (X - 1) * (C ((N + 1 : ℕ) : ℝ) * g - X * g.derivative) := by
-        have := reflect_mul (X * (1 - X)) g.derivative (F := 2) (G := N)
-          natDegree_X_mul_one_sub_X_le hdg'
-        rwa [show 2 + N = N + 2 by lia, reflect_two_X_mul_one_sub_X, hg'] at this
-      have e3a : reflect (N + 2) (X * g) = g := by
-        have := reflect_mul X g (F := 1) (G := N + 1) natDegree_X_le hGd
-        rwa [show 1 + (N + 1) = N + 2 by lia, reflect_one_X, hGr, one_mul] at this
-      have e3b : reflect (N + 2) (X * h) = X * h := by
-        have := reflect_mul X h (F := 1) (G := N + 1) natDegree_X_le (hHd.trans (by lia))
-        rw [show 1 + (N + 1) = N + 2 by lia, reflect_one_X, one_mul,
-          reflect_add_right_of_reflect 1 hHd hHr] at this
-        rw [this]
-        ring
+        rw [hr _ _ 2 N natDegree_X_mul_one_sub_X_le
+          ((natDegree_derivative_le g).trans (by lia)) (by lia),
+          reflect_two_X_mul_one_sub_X, reflect_derivative_of_reflect_eq hGd hGr]
       have e3 : reflect (N + 2) (C ((N + 1 : ℕ) : ℝ) * X * (g - h)) =
           C ((N + 1 : ℕ) : ℝ) * (g - X * h) := by
-        rw [show C ((N + 1 : ℕ) : ℝ) * X * (g - h) =
-          C ((N + 1 : ℕ) : ℝ) * (X * g - X * h) by ring, reflect_C_mul, reflect_sub, e3a, e3b]
+        rw [mul_assoc, reflect_C_mul, hr X (g - h) 1 (N + 1) natDegree_X_le
+          ((natDegree_sub_le _ _).trans (max_le hGd (hHd.trans (by lia)))) (by lia),
+          reflect_one_X, one_mul, reflect_sub, hGr, reflect_add_right_of_reflect 1 hHd hHr]
+        ring
       rw [reflect_add, reflect_add, e1, e2, e3]
       ring
 

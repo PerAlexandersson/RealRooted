@@ -85,14 +85,11 @@ theorem roots_im_pos_of_coeff_near {f : ℂ[X]} (hf : f ≠ 0)
       ∀ z ∈ g.roots, 0 < z.im := by
   set q := f.natDegree
   set K := (f.roots.map fun r => r.im / (2 * (1 + ‖r‖))).prod
-  have hK : 0 < K := by
-    apply Multiset.prod_pos
-    intro x hx
+  have hK : 0 < K := Multiset.prod_pos fun x hx => by
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.1 hx
     have := hroots r hr
     positivity
-  have ha : 0 < ‖f.leadingCoeff‖ :=
-    norm_pos_iff.2 (leadingCoeff_ne_zero.2 hf)
+  have ha : 0 < ‖f.leadingCoeff‖ := norm_pos_iff.2 (leadingCoeff_ne_zero.2 hf)
   refine ⟨‖f.leadingCoeff‖ * K / (q + 1), by positivity, ?_⟩
   intro g hg hc z hz
   by_contra hneg
@@ -100,42 +97,31 @@ theorem roots_im_pos_of_coeff_near {f : ℂ[X]} (hf : f ≠ 0)
   have hroot : g.eval z = 0 := (mem_roots'.1 hz).2
   have hcard := IsAlgClosed.card_roots_eq_natDegree (k := ℂ) (p := f)
   have hfz : ‖f.leadingCoeff‖ * K * (1 + ‖z‖) ^ q ≤ ‖f.eval z‖ := by
+    conv_rhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C hcard]
     have hn : ∀ s : Multiset ℂ, ‖s.prod‖ = (s.map norm).prod :=
       fun s => map_multiset_prod normHom s
-    conv_rhs => rw [← C_leadingCoeff_mul_prod_multiset_X_sub_C hcard]
-    rw [eval_mul, eval_C, eval_multiset_prod, norm_mul, Multiset.map_map,
-      hn, Multiset.map_map, mul_assoc]
-    apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
+    rw [eval_mul, eval_C, eval_multiset_prod, norm_mul, Multiset.map_map, hn,
+      Multiset.map_map, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
     have h := prod_bound z hneg f.roots hroots
     rw [hcard] at h
     convert h using 3
     simp
-  have hd : (g - f).natDegree < q + 1 :=
-    lt_of_le_of_lt (natDegree_sub_le _ _) (by lia)
-  have hgf : ‖(g - f).eval z‖ <
-      ‖f.leadingCoeff‖ * K * (1 + ‖z‖) ^ q := by
+  have hd : (g - f).natDegree < q + 1 := (natDegree_sub_le _ _).trans_lt (by lia)
+  have hgf : ‖(g - f).eval z‖ < ‖f.leadingCoeff‖ * K * (1 + ‖z‖) ^ q := by
     rw [eval_eq_sum_range' hd]
     calc
-      ‖∑ i ∈ Finset.range (q + 1), (g - f).coeff i * z ^ i‖ ≤
-          ∑ i ∈ Finset.range (q + 1), ‖(g - f).coeff i * z ^ i‖ :=
-        norm_sum_le _ _
-      _ < ∑ i ∈ Finset.range (q + 1),
-          ‖f.leadingCoeff‖ * K / (q + 1) * (1 + ‖z‖) ^ q := by
-        apply Finset.sum_lt_sum_of_nonempty (by simp)
-        intro i hi
+      _ ≤ ∑ i ∈ Finset.range (q + 1), ‖(g - f).coeff i * z ^ i‖ := norm_sum_le _ _
+      _ < ∑ i ∈ Finset.range (q + 1), ‖f.leadingCoeff‖ * K / (q + 1) * (1 + ‖z‖) ^ q := by
+        refine Finset.sum_lt_sum_of_nonempty (by simp) fun i hi => ?_
         rw [Finset.mem_range] at hi
         rw [norm_mul, norm_pow, coeff_sub]
-        have h1 := hc i (by lia)
         have h2 : ‖z‖ ^ i ≤ (1 + ‖z‖) ^ q :=
-          le_trans (pow_le_pow_left₀ (norm_nonneg _) (by linarith) i)
+          (pow_le_pow_left₀ (norm_nonneg _) (by linarith) i).trans
             (pow_le_pow_right₀ (by linarith [norm_nonneg z]) (by lia))
-        have h3 : 0 < (1 + ‖z‖) ^ q := by positivity
-        calc
-          ‖g.coeff i - f.coeff i‖ * ‖z‖ ^ i ≤
-              ‖g.coeff i - f.coeff i‖ * (1 + ‖z‖) ^ q :=
-            mul_le_mul_of_nonneg_left h2 (norm_nonneg _)
-          _ < _ := mul_lt_mul_of_pos_right h1 h3
-      _ = ‖f.leadingCoeff‖ * K * (1 + ‖z‖) ^ q := by
+        exact (mul_le_mul_of_nonneg_left h2 (norm_nonneg _)).trans_lt
+          (mul_lt_mul_of_pos_right (hc i (by lia)) (by positivity))
+      _ = _ := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         push_cast
         field_simp

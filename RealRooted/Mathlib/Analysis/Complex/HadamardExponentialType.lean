@@ -235,59 +235,44 @@ private theorem log_norm_partial_prod_ge {z : ℕ → ℂ} (hz : ∀ k, z k ≠ 
         T.card * Real.log (ε / (2 * R)) ≤
       Real.log ‖∏ k ∈ s, weierstrassFactorOne (w / z k)‖ := by
   classical
-  have hne1 : ∀ k, w / z k ≠ 1 := by
-    intro k hk
-    rw [div_eq_one_iff_eq (hz k)] at hk
+  have hne1 : ∀ k, w / z k ≠ 1 := fun k hk => by
     have := hgap k
+    rw [div_eq_one_iff_eq (hz k)] at hk
     rw [← hk, hw, sub_self, abs_zero] at this
     linarith
-  set c := Real.log (ε / (2 * R)) with hc
-  have hc0 : c ≤ 0 := Real.log_nonpos (by positivity) (by rw [div_le_one (by positivity)]; exact
-    hε1)
+  set c := Real.log (ε / (2 * R))
+  have hc0 : c ≤ 0 := Real.log_nonpos (by positivity) (div_le_one_of_le₀ hε1 (by positivity))
   rw [norm_prod, Real.log_prod (fun k _ => norm_ne_zero_iff.2 (weierstrassFactorOne_ne_zero
     (hne1 k)))]
   have hterm : ∀ k ∈ s, -(2 * (R ^ (3 / 2 : ℝ) * ‖z k‖ ^ (-(3 / 2 : ℝ)))) +
       (if k ∈ T then c else 0) ≤ Real.log ‖weierstrassFactorOne (w / z k)‖ := by
     intro k _
     have hzk : 0 < ‖z k‖ := norm_pos_iff.2 (hz k)
-    have hb := log_norm_weierstrassFactorOne_ge (hne1 k)
     have hnorm : ‖w / z k‖ = R / ‖z k‖ := by rw [norm_div, hw]
-    have hpow : ‖w / z k‖ ^ (3 / 2 : ℝ) =
-        R ^ (3 / 2 : ℝ) * ‖z k‖ ^ (-(3 / 2 : ℝ)) := by
-      rw [hnorm, Real.div_rpow hR.le hzk.le, Real.rpow_neg hzk.le, div_eq_mul_inv]
-    rw [hpow] at hb
+    have hb := log_norm_weierstrassFactorOne_ge (hne1 k)
+    rw [hnorm, Real.div_rpow hR.le hzk.le] at hb
+    rw [Real.rpow_neg hzk.le, ← div_eq_mul_inv]
     refine le_trans ?_ hb
     apply add_le_add_right
-    by_cases hh : 1 / 2 ≤ ‖w / z k‖
-    · rw [ite_eq_left hh]
-      have hk2 : ‖z k‖ ≤ 2 * R := by rw [hnorm, le_div_iff₀ hzk] at hh; linarith
-      rw [ite_eq_left (hT k hk2)]
-      apply le_min hc0
-      have hlow : ε / (2 * R) ≤ ‖1 - w / z k‖ := by
-        have e : 1 - w / z k = (z k - w) / z k := by rw [sub_div, div_self (hz k)]
-        rw [e, norm_div]
-        have h1 : ε ≤ ‖z k - w‖ := by
-          have := hgap k
-          have h2 : |R - ‖z k‖| ≤ ‖z k - w‖ := by
-            rw [← hw, abs_sub_comm]; exact abs_norm_sub_norm_le _ _
-          linarith
-        calc ε / (2 * R) ≤ ε / ‖z k‖ := div_le_div_of_nonneg_left hε.le hzk hk2
-          _ ≤ ‖z k - w‖ / ‖z k‖ := div_le_div_of_nonneg_right h1 hzk.le
-      exact Real.log_le_log (by positivity) hlow
+    by_cases hh : 1 / 2 ≤ R / ‖z k‖
+    · have hk2 : ‖z k‖ ≤ 2 * R := by rw [le_div_iff₀ hzk] at hh; linarith
+      rw [ite_eq_left hh, ite_eq_left (hT k hk2)]
+      refine le_min hc0 (Real.log_le_log (by positivity) ?_)
+      have h1 : ε ≤ ‖z k - w‖ := (hgap k).trans (by
+        rw [← hw, abs_sub_comm]; exact abs_norm_sub_norm_le _ _)
+      rw [show 1 - w / z k = (z k - w) / z k by rw [sub_div, div_self (hz k)], norm_div]
+      exact (div_le_div_of_nonneg_left hε.le hzk hk2).trans
+        (div_le_div_of_nonneg_right h1 hzk.le)
     · rw [ite_eq_right hh]
       split_ifs <;> linarith
   have hsum := Finset.sum_le_sum hterm
   rw [Finset.sum_add_distrib, Finset.sum_ite_mem, Finset.sum_const, nsmul_eq_mul,
     Finset.sum_neg_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at hsum
-  have hS1 : ∑ k ∈ s, ‖z k‖ ^ (-(3 / 2 : ℝ)) ≤ ∑' k, ‖z k‖ ^ (-(3 / 2 : ℝ)) :=
-    hS.sum_le_tsum s (fun k _ => Real.rpow_nonneg (norm_nonneg _) _)
   have hcard : ((s ∩ T).card : ℝ) ≤ T.card := by
     exact_mod_cast Finset.card_le_card Finset.inter_subset_right
-  have hRp : 0 ≤ R ^ (3 / 2 : ℝ) := by positivity
-  have h1 : (T.card : ℝ) * c ≤ (s ∩ T).card * c := mul_le_mul_of_nonpos_right hcard hc0
-  have h2 : R ^ (3 / 2 : ℝ) * ∑ k ∈ s, ‖z k‖ ^ (-(3 / 2 : ℝ)) ≤
-      R ^ (3 / 2 : ℝ) * ∑' k, ‖z k‖ ^ (-(3 / 2 : ℝ)) := mul_le_mul_of_nonneg_left hS1 hRp
-  linarith
+  linarith [mul_le_mul_of_nonpos_right hcard hc0, mul_le_mul_of_nonneg_left
+    (hS.sum_le_tsum s fun k _ => Real.rpow_nonneg (norm_nonneg _) _) (by positivity :
+      0 ≤ R ^ (3 / 2 : ℝ))]
 
 private theorem numeric_bound {A t R N : ℝ} (hA : 0 ≤ A) (ht : 1 ≤ t)
     (hR : 0 < R) (hRt : R ≤ t)

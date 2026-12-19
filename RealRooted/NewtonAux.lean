@@ -150,7 +150,7 @@ private lemma newton_transform_natDegree_eq_two
   lia
 
 /-- The quadratic transform's three coefficients are scaled adjacent coefficients of `g`. -/
-private lemma newton_transform_coeffs
+private theorem newton_transform_coeffs
     {g q₁ q₂ q : ℝ[X]} (hg : Multiset.card g.roots = g.natDegree)
     {j : ℕ} (hj0 : 0 < j) (hj : j < g.natDegree)
     (hq₁ : q₁ = derivative^[j - 1] g) (hq₂ : q₂ = q₁.reverse)
@@ -164,55 +164,24 @@ private lemma newton_transform_coeffs
       q.coeff 2 =
         ((g.natDegree - j - 1 + 2).descFactorial (g.natDegree - j - 1)) *
           ((j - 1).descFactorial (j - 1)) * g.coeff (j - 1) := by
-  have hq₁_deg : q₁.natDegree = g.natDegree - (j - 1) := by
-    rw [hq₁]
-    exact (iterate_derivative_rr hg (j - 1)).2
-  have hq_coeff0 : q.coeff 0 =
-      ((g.natDegree - j - 1).descFactorial (g.natDegree - j - 1)) *
-        ((j + 1).descFactorial (j - 1)) * g.coeff (j + 1) := by
-    have h0 : q.coeff 0 =
-        ((g.natDegree - j - 1).descFactorial (g.natDegree - j - 1)) *
-          q₂.coeff (g.natDegree - j - 1) := by
-      rw [hq, Polynomial.coeff_iterate_derivative]
-      aesop
-    have h2 : q₂.coeff (g.natDegree - j - 1) = q₁.coeff 2 := by
-      rw [hq₂, Polynomial.coeff_reverse, hq₁_deg, ← revAtFun_eq, revAtFun, ite_eq_left (by lia)]
-      rw [show g.natDegree - (j - 1) - (g.natDegree - j - 1) = 2 by lia]
-    have h1 : q₁.coeff 2 =
-        ((j + 1).descFactorial (j - 1)) * g.coeff (j + 1) := by
-      rw [hq₁, Polynomial.coeff_iterate_derivative,
-        show 2 + (j - 1) = j + 1 by lia, nsmul_eq_mul]
-    grind
-  have hq_coeff1 : q.coeff 1 =
-      ((g.natDegree - j - 1 + 1).descFactorial (g.natDegree - j - 1)) *
-        (j.descFactorial (j - 1)) * g.coeff j := by
-    rw [hq, Polynomial.coeff_iterate_derivative, hq₂, Polynomial.coeff_reverse,
-      hq₁_deg, hq₁, Polynomial.coeff_iterate_derivative]
-    rcases j with _ | j
-    · contradiction
-    · have h_deg : g.natDegree - (j + 1 - 1) =
-          (g.natDegree - (1 + (j + 1))) + 2 := by lia
-      rw [h_deg]
-      simp_all [add_comm]
-      simp [← revAtFun_eq, revAtFun]
-      ring_nf
-      grind
-  have hq_coeff2 : q.coeff 2 =
-      ((g.natDegree - j - 1 + 2).descFactorial (g.natDegree - j - 1)) *
-        ((j - 1).descFactorial (j - 1)) * g.coeff (j - 1) := by
-    have h2 : q.coeff 2 =
-        ((g.natDegree - j - 1 + 2).descFactorial (g.natDegree - j - 1)) *
-          q₂.coeff (g.natDegree - j - 1 + 2) := by
-      rw [hq, Polynomial.coeff_iterate_derivative]
-      norm_num [add_comm, add_left_comm, add_assoc]
-    have h2' : q₂.coeff (g.natDegree - j - 1 + 2) = q₁.coeff 0 := by
-      rw [hq₂, Polynomial.coeff_reverse, hq₁_deg,
-        Polynomial.revAt_le
-          (by lia : g.natDegree - j - 1 + 2 ≤ g.natDegree - (j - 1)),
-        show g.natDegree - (j - 1) - (g.natDegree - j - 1 + 2) = 0 by lia]
-    rw [h2, h2', hq₁, Polynomial.coeff_iterate_derivative, nsmul_eq_mul]
-    simp only [zero_add, mul_assoc]
-  exact ⟨hq_coeff0, hq_coeff1, hq_coeff2⟩
+  set N := g.natDegree - j - 1 with hN
+  have hq₁_deg : q₁.natDegree = N + 2 := by
+    rw [hq₁, (iterate_derivative_rr hg (j - 1)).2]
+    lia
+  have key : ∀ t u : ℕ, t + u = 2 → q.coeff t = (N + t).descFactorial N *
+      ((u + (j - 1)).descFactorial (j - 1)) * g.coeff (u + (j - 1)) := by
+    intro t u htu
+    have h2 : q₂.coeff (t + N) = q₁.coeff u := by
+      rw [hq₂, coeff_reverse, hq₁_deg, revAt_le (by lia)]
+      congr 1
+      lia
+    rw [hq, coeff_iterate_derivative, h2, hq₁, coeff_iterate_derivative, add_comm t N]
+    simp only [nsmul_eq_mul]
+    ring
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [show 2 + (j - 1) = j + 1 by lia] using key 0 2 rfl
+  · simpa [show 1 + (j - 1) = j by lia] using key 1 1 rfl
+  · simpa using key 2 0 rfl
 
 /-- The transformed quadratic discriminant contradicts failure of Newton's inequality. -/
 private lemma false_of_newton_transform_discrim

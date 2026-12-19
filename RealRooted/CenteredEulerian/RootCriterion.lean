@@ -71,69 +71,49 @@ lemma pC_three (c : ℂ) : pC 3 c = c * (c ^ 2 - 1) / 3 := by
   ring
 
 /-- Restricting a recurrence to the parity of its terminal index preserves it below that index. -/
-private lemma parity_restriction_relation {N : ℕ} {c : ℂ} (v v' : ℕ → ℂ)
+private theorem parity_restriction_relation {N : ℕ} {c : ℂ} (v v' : ℕ → ℂ)
     (hv' : ∀ j, v' j = if (Even j ↔ Even N) then v j else 0)
     (hvN : v N = 0)
     (hrel : ∀ i, c ^ 2 * v i =
       ∑ j ∈ Finset.range (i + 3), (rMat i j : ℂ) * v j) :
     ∀ i, i < N → c ^ 2 * v' i =
       ∑ j ∈ Finset.range N, (rMat i j : ℂ) * v' j := by
-  have hv'N : v' N = 0 := by
-    rw [hv' N]
-    simp only [iff_self, ite_true, hvN]
+  have hy (j : ℕ) (hj : Even j ↔ Even N) : v' j = v j := by simp only [hv' j, hj, ite_true]
+  have hz (j : ℕ) (hj : ¬ (Even j ↔ Even N)) : v' j = 0 := by simp only [hv' j, hj, ite_false]
+  have hv'N : v' N = 0 := by rw [hy N Iff.rfl, hvN]
   intro i hi
   by_cases hpar : Even i ↔ Even N
-  · have hv'i : v' i = v i := by rw [hv' i]; simp only [hpar, ite_true]
-    rw [hv'i, hrel i]
-    have hterm : ∀ j, (rMat i j : ℂ) * v j = (rMat i j : ℂ) * v' j := by
+  · have hterm : ∀ j, (rMat i j : ℂ) * v j = (rMat i j : ℂ) * v' j := by
       intro j
       by_cases hj : Even j ↔ Even N
-      · rw [hv' j]
-        simp only [hj, ite_true]
+      · rw [hy j hj]
       · rw [rMat_parity (by tauto)]
         simp
-    simp_rw [hterm]
-    set L := N + i + 3
-    have e1 : ∑ j ∈ Finset.range (i + 3), (rMat i j : ℂ) * v' j =
-        ∑ j ∈ Finset.range L, (rMat i j : ℂ) * v' j := by
-      apply Finset.sum_subset
-      · intro j hj
-        simp at hj ⊢
-        lia
-      · intro j hj hj'
-        simp at hj hj'
-        rw [rMat_eq_zero_of_lt (by lia)]
-        simp
-    have e2 : ∑ j ∈ Finset.range N, (rMat i j : ℂ) * v' j =
-        ∑ j ∈ Finset.range L, (rMat i j : ℂ) * v' j := by
-      apply Finset.sum_subset
-      · intro j hj
-        simp at hj ⊢
-        lia
-      · intro j hj hj'
-        simp at hj hj'
-        by_cases hjN : j = N
-        · rw [hjN, hv'N, mul_zero]
-        · have hpi : i % 2 = N % 2 := by
-            rcases Nat.even_or_odd i with h1 | h1
-            · have := hpar.mp h1
-              rw [Nat.even_iff.mp h1, Nat.even_iff.mp this]
-            · have : ¬ Even N := fun h2 => (Nat.not_even_iff_odd.mpr h1) (hpar.mpr h2)
-              rw [Nat.odd_iff.mp h1, Nat.odd_iff.mp (Nat.not_even_iff_odd.mp this)]
-          have : N ≥ i + 2 := by lia
-          rw [rMat_eq_zero_of_lt (by lia)]
+    have hg : ∀ j, N ≤ j → (rMat i j : ℂ) * v' j = 0 := by
+      intro j hj
+      rcases eq_or_lt_of_le hj with rfl | hlt
+      · rw [hv'N, mul_zero]
+      · by_cases hji : i + 2 < j
+        · rw [rMat_eq_zero_of_lt hji]
           simp
-    rw [e1, e2]
-  · rw [hv' i]
-    simp only [hpar, ite_false, mul_zero]
-    symm
-    apply Finset.sum_eq_zero
-    intro j _
+        · have hN : N = i + 1 := by lia
+          subst hN
+          exact absurd hpar (by rw [Nat.even_add_one]; tauto)
+    rw [hy i hpar, hrel i]
+    simp_rw [hterm]
+    rcases le_total (i + 3) N with h | h
+    · refine Finset.sum_subset (Finset.range_mono h) fun j hj hj' => ?_
+      simp only [Finset.mem_range, not_lt] at hj'
+      rw [rMat_eq_zero_of_lt (by lia)]
+      simp
+    · exact (Finset.sum_subset (Finset.range_mono h) fun j hj hj' => hg j
+        (by simpa using hj')).symm
+  · rw [hz i hpar, mul_zero]
+    refine (Finset.sum_eq_zero fun j _ => ?_).symm
     by_cases hj : Even j ↔ Even N
     · rw [rMat_parity (by tauto)]
       simp
-    · rw [hv' j]
-      simp only [hj, ite_false, mul_zero]
+    · rw [hz j hj, mul_zero]
 
 /-- The parity-restricted normalized values before a terminal root are not all zero. -/
 private lemma exists_ne_zero_parity_normalized_pC {N : ℕ} {c : ℂ}

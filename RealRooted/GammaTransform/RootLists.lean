@@ -429,62 +429,27 @@ theorem roots_eq_map_filter_roots_gammaTransform
       ((gammaTransform d γ).roots.filter
         (fun x => x ∈ Set.Ioo (-1 : ℝ) 0)).map gammaRootMap := by
   classical
-  let s := (gammaTransform d γ).roots.filter
-    (fun x => x ∈ Set.Ioo (-1 : ℝ) 0)
-  have hs_Ioo {x : ℝ} (hx : x ∈ s) : x ∈ Set.Ioo (-1 : ℝ) 0 := by
-    change x ∈ (gammaTransform d γ).roots.filter
-      (fun z => z ∈ Set.Ioo (-1 : ℝ) 0) at hx
-    exact (Multiset.mem_filter.mp hx).2
+  set s := (gammaTransform d γ).roots.filter (fun x => x ∈ Set.Ioo (-1 : ℝ) 0)
+  have hs_Ioo {x : ℝ} (hx : x ∈ s) : x ∈ Set.Ioo (-1 : ℝ) 0 := (Multiset.mem_filter.mp hx).2
   refine Multiset.ext.mpr fun y => ?_
   by_cases hy : y < 0
-  · obtain ⟨x, hx, hxy⟩ := exists_mem_Ioo_gammaRootMap_eq hy
-    have hcount_map : (s.map gammaRootMap).count y = s.count x := by
-      rw [← hxy]
-      calc
-        (s.map gammaRootMap).count (gammaRootMap x) =
-            (s.filter
-              (fun z => gammaRootMap x = gammaRootMap z)).card :=
-          Multiset.count_map gammaRootMap s (gammaRootMap x)
-        _ = (s.filter (fun z => x = z)).card :=
-          congrArg Multiset.card <|
-            Multiset.filter_congr fun z hz =>
-              strictMonoOn_gammaRootMap.injOn.eq_iff hx (hs_Ioo hz)
-        _ = s.count x :=
-          (Multiset.count_eq_card_filter_eq s x).symm
+  · obtain ⟨x, hx, rfl⟩ := exists_mem_Ioo_gammaRootMap_eq hy
     calc
-      γ.roots.count y = γ.rootMultiplicity y :=
-        Polynomial.count_roots γ
-      _ = γ.rootMultiplicity (gammaRootMap x) := by rw [hxy]
-      _ = (gammaTransform d γ).rootMultiplicity x :=
-        (rootMultiplicity_gammaTransform_of_mem_Ioo hγdeg hγ hx).symm
-      _ = (gammaTransform d γ).roots.count x :=
-        (Polynomial.count_roots (gammaTransform d γ)).symm
-      _ = s.count x := by
-        simpa [s] using
-          (Multiset.count_filter_of_pos
-            (s := (gammaTransform d γ).roots) (a := x)
-            (p := fun z : ℝ => z ∈ Set.Ioo (-1) 0) hx).symm
-      _ = (s.map gammaRootMap).count y := hcount_map.symm
-      _ = (((gammaTransform d γ).roots.filter
-          (fun x => x ∈ Set.Ioo (-1 : ℝ) 0)).map gammaRootMap).count y := by
-        rfl
-  · have hy_not_mem : y ∉ γ.roots := by exact fun hyroot => hy (hγneg y hyroot)
-    have hy_not_map : y ∉ s.map gammaRootMap := by
-      rw [Multiset.mem_map]
-      rintro ⟨x, hxs, hxy⟩
-      apply hy
-      rw [← hxy]
-      unfold gammaRootMap
-      exact div_neg_of_neg_of_pos (hs_Ioo hxs).2
-        (sq_pos_of_pos (by linarith [(hs_Ioo hxs).1]))
-    calc
-      γ.roots.count y = 0 :=
-        Multiset.count_eq_zero_of_notMem hy_not_mem
-      _ = (s.map gammaRootMap).count y :=
-        (Multiset.count_eq_zero_of_notMem hy_not_map).symm
-      _ = (((gammaTransform d γ).roots.filter
-          (fun x => x ∈ Set.Ioo (-1 : ℝ) 0)).map gammaRootMap).count y := by
-        rfl
+      γ.roots.count (gammaRootMap x) = (gammaTransform d γ).roots.count x := by
+        rw [Polynomial.count_roots, Polynomial.count_roots,
+          rootMultiplicity_gammaTransform_of_mem_Ioo hγdeg hγ hx]
+      _ = s.count x := (Multiset.count_filter_of_pos hx).symm
+      _ = (s.map gammaRootMap).count (gammaRootMap x) := by
+        rw [Multiset.count_map, Multiset.count_eq_card_filter_eq]
+        exact congrArg Multiset.card <| Multiset.filter_congr fun z hz =>
+          (strictMonoOn_gammaRootMap.injOn.eq_iff hx (hs_Ioo hz)).symm
+  · rw [Multiset.count_eq_zero_of_notMem fun h => hy (hγneg y h),
+      Multiset.count_eq_zero_of_notMem]
+    rw [Multiset.mem_map]
+    rintro ⟨x, hxs, rfl⟩
+    apply hy
+    unfold gammaRootMap
+    exact div_neg_of_neg_of_pos (hs_Ioo hxs).2 (sq_pos_of_pos (by linarith [(hs_Ioo hxs).1]))
 
 
 
