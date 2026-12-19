@@ -79,44 +79,22 @@ private theorem rootCountAbove_betaProductList_shift {β : ℝ} (hβ : 0 < β) (
         ((betaProductList β fs).roots.filter (t < ·)).card + n := by
   induction n with
   | zero =>
-    have heq : fs.map (fun f => polynomialShiftStage f 0) = fs := by
-      calc
-        _ = fs.map id := List.map_congr_left
-          (fun f hmem => polynomialShiftStage_zero (hf f hmem).1.splits)
-        _ = fs := List.map_id fs
-    rw [heq]
+    rw [show fs.map (fun f => polynomialShiftStage f 0) = fs from
+      (List.map_congr_left (g := id) fun f hm =>
+        polynomialShiftStage_zero (hf f hm).1.splits).trans (List.map_id fs)]
     exact ⟨le_rfl, by lia⟩
   | succ n ih =>
-    have hstep : StrictInterl
-        (betaProductList β (fs.map fun f => polynomialShiftStage f n))
-        (betaProductList β (fs.map fun f => polynomialShiftStage f (n + 1))) := by
-      apply strictInterl_betaProductList_of_interval hβ hβ1
-      · rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-        apply List.forall₂_same.mpr
-        intro f hmem
-        exact ⟨strictInterl_polynomialShiftStage (hf f hmem).1 n,
-          (polynomialShiftStage_spec (hf f hmem).1 (hf f hmem).2 n).2.2.trans
-            (polynomialShiftStage_spec (hf f hmem).1 (hf f hmem).2 (n + 1)).2.2.symm⟩
-      · intro p hp
-        obtain ⟨f, hmem, rfl⟩ := List.mem_map.mp hp
-        exact ⟨(polynomialShiftStage_spec (hf f hmem).1 (hf f hmem).2 n).1,
-          (polynomialShiftStage_spec (hf f hmem).1 (hf f hmem).2 n).2.1⟩
-      · intro p hp
-        obtain ⟨f, hmem, rfl⟩ := List.mem_map.mp hp
-        exact ⟨(polynomialShiftStage_spec (hf f hmem).1 (hf f hmem).2 (n + 1)).1,
-          (polynomialShiftStage_spec (hf f hmem).1 (hf f hmem).2 (n + 1)).2.1⟩
-    have hcounts := rootCountAboveOriented_of_strictInterl hstep t
-    have hle :
-        ((betaProductList β (fs.map fun f => polynomialShiftStage f n)).roots.filter
-          (t < ·)).card ≤
-        ((betaProductList β (fs.map fun f => polynomialShiftStage f (n + 1))).roots.filter
-          (t < ·)).card := by exact_mod_cast hcounts.1
-    have hle' :
-        ((betaProductList β (fs.map fun f => polynomialShiftStage f (n + 1))).roots.filter
-          (t < ·)).card ≤
-        ((betaProductList β (fs.map fun f => polynomialShiftStage f n)).roots.filter
-          (t < ·)).card + 1 := by exact_mod_cast hcounts.2
-    exact ⟨ih.1.trans hle, by lia⟩
+    have hs := fun f (hm : f ∈ fs) k => polynomialShiftStage_spec (hf f hm).1 (hf f hm).2 k
+    have hcounts := rootCountAboveOriented_of_strictInterl
+      (strictInterl_betaProductList_of_interval hβ hβ1
+        (by
+          rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+          exact List.forall₂_same.mpr fun f hm => ⟨strictInterl_polynomialShiftStage (hf f hm).1 n,
+            (hs f hm n).2.2.trans (hs f hm (n + 1)).2.2.symm⟩)
+        (fun _ hp => let ⟨f, hm, h⟩ := List.mem_map.mp hp; h ▸ ⟨(hs f hm n).1, (hs f hm n).2.1⟩)
+        (fun _ hp => let ⟨f, hm, h⟩ := List.mem_map.mp hp
+          h ▸ ⟨(hs f hm (n + 1)).1, (hs f hm (n + 1)).2.1⟩)) t
+    exact ⟨ih.1.trans (by exact_mod_cast hcounts.1), by have := ih.2; have := hcounts.2; lia⟩
 
 /-- The uniform finite root-count bound: for fixed factor degrees, two arbitrary interval
 products differ by at most the largest factor degree at every threshold. Dividing by the

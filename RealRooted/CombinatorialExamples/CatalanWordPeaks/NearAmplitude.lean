@@ -315,47 +315,33 @@ private theorem reciprocal_global {d s : ℝ} {n : ℕ} (hd : 0 < d) (hD : d < 1
   let c := scale d
   let a := radius d
   let k := Real.sqrt (1 - d ^ 2)
-  let x := z * (1 + (s : ℂ))
-  have ha : 0 < a := radius_pos hd.le
-  have hc : 0 < c := scale_pos hd
-  have hk : 0 < k := sine_pos hd hD
+  let x := z * ((1 + s : ℝ) : ℂ)
+  obtain ⟨ha, hc, hk⟩ : 0 < a ∧ 0 < c ∧ 0 < k := ⟨radius_pos hd.le, scale_pos hd, sine_pos hd hD⟩
   have hs1 : 0 < 1 + s := by positivity
-  have hx : x - (c : ℂ) ≠ 0 := by simpa [x, z, c] using near_sub_scale_ne hd hD hs1
+  have hx : x - (c : ℂ) ≠ 0 := near_sub_scale_ne hd hD hs1
   have hz : z - (c : ℂ) ≠ 0 := by simpa [z, c] using near_sub_scale_ne hd hD (t := 1) zero_lt_one
-  have heq : 1 + denominatorCoefficient d * (s : ℂ) =
-      (x - (c : ℂ)) / (z - (c : ℂ)) := by
+  have heq : 1 + denominatorCoefficient d * (s : ℂ) = (x - (c : ℂ)) / (z - (c : ℂ)) := by
     change 1 + z / (z - (c : ℂ)) * (s : ℂ) = _
     field_simp [hz]
     simp only [x]
+    push_cast
     ring
   have hzBound : ‖z - (c : ℂ)‖ ≤ a + c := by
     simpa [sub_eq_add_neg, norm_neg, norm_real, abs_of_pos hc, z, a,
       nearPoint_norm hd hD] using norm_add_le z (-(c : ℂ))
-  have hlowC : c * k ≤ ‖x - (c : ℂ)‖ := by
-    simpa only [x, z, c, k, ofReal_add, ofReal_one] using
-      near_distance_sine hd hD (1 + s)
-  have him : (x - (c : ℂ)).im = a * k * (1 + s) := by
-    simp [x, z, a, k, Complex.mul_im, nearPoint_im_eq hd]
+  have hlowC : c * k ≤ ‖x - (c : ℂ)‖ := near_distance_sine hd hD (1 + s)
   have hlowA : a * k ≤ ‖x - (c : ℂ)‖ := by
-    calc
-      a * k ≤ a * k * (1 + s) := by nlinarith [mul_nonneg (mul_nonneg ha.le hk.le) hs]
-      _ = (x - (c : ℂ)).im := him.symm
-      _ ≤ _ := Complex.im_le_norm _
-  have hratio : ‖z - (c : ℂ)‖ ≤ (n : ℝ) * ‖x - (c : ℂ)‖ := by
-    apply (mul_le_mul_iff_left₀ hk).mp
-    calc
-      _ ≤ (a + c) * k := mul_le_mul_of_nonneg_right hzBound hk.le
-      _ ≤ 2 * ‖x - (c : ℂ)‖ := by nlinarith only [hlowA, hlowC]
-      _ ≤ ((n : ℝ) * k) * ‖x - (c : ℂ)‖ :=
-        mul_le_mul_of_nonneg_right hS (norm_nonneg _)
-      _ = _ := by ring
+    nlinarith [Complex.im_le_norm (x - (c : ℂ)), mul_nonneg (mul_nonneg ha.le hk.le) hs,
+      show (x - (c : ℂ)).im = a * k * (1 + s) by
+        simp [x, z, a, k, Complex.mul_im, nearPoint_im_eq hd]]
   rw [CutBounds.shortReciprocal, heq, inv_div, norm_mul, norm_inv, norm_div,
     show 1 + (s : ℂ) = ((1 + s : ℝ) : ℂ) by push_cast; rfl,
     norm_real, Real.norm_eq_abs, abs_of_pos hs1, mul_comm, ← div_eq_mul_inv]
-  apply div_le_div_of_nonneg_right _ hs1.le
-  apply (div_le_iff₀ (norm_pos_iff.mpr hx)).mpr
-  exact hratio.trans (by
-    nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (norm_nonneg (x - (c : ℂ)))])
+  refine div_le_div_of_nonneg_right ((div_le_iff₀ (norm_pos_iff.mpr hx)).mpr
+    ((mul_le_mul_iff_left₀ hk).mp ?_)) hs1.le
+  nlinarith [mul_le_mul_of_nonneg_right hzBound hk.le,
+    mul_le_mul_of_nonneg_right hS (norm_nonneg (x - (c : ℂ))),
+    mul_nonneg (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hk.le) (norm_nonneg (x - (c : ℂ)))]
 
 /-- The local error envelope (5) for the actual near-ray amplitude. -/
 theorem nearAmplitude_local_error {d s : ℝ} {n : ℕ} (hd : 0 < d) (hD : d < 1)
