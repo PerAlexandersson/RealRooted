@@ -133,8 +133,7 @@ theorem isLaguerrePolya_tsum
   have hgt : Tendsto g (𝓝[<] 1) (𝓝 0) := by
     have hc : Continuous g := by fun_prop
     have h1 : g 1 = 0 := by simp [g]
-    rw [← h1]
-    exact (hc.tendsto 1).mono_left nhdsWithin_le_nhds
+    exact h1 ▸ (hc.tendsto 1).mono_left nhdsWithin_le_nhds
   obtain ⟨q, hgq, hq⟩ := ((hgt.eventually (gt_mem_nhds (half_pos hε))).and
     (Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num))).exists
   set b : ℕ → ℝ := fun k => a k * q ^ (k ^ 2)
@@ -143,44 +142,31 @@ theorem isLaguerrePolya_tsum
     intro k
     have hlt : q ^ (k ^ 2 + (k + 2) ^ 2) < q ^ (2 * (k + 1) ^ 2) :=
       pow_lt_pow_right_of_lt_one₀ hq.1 hq.2 (by nlinarith)
-    have hq0 := hq.1
-    have hk1 := ha (k + 1)
     calc 4 * b k * b (k + 2) = (4 * a k * a (k + 2)) * q ^ (k ^ 2 + (k + 2) ^ 2) := by
-          simp only [b]
-          ring
+          simp only [b]; ring
       _ ≤ a (k + 1) ^ 2 * q ^ (k ^ 2 + (k + 2) ^ 2) :=
-          mul_le_mul_of_nonneg_right (h k) (by positivity)
-      _ < a (k + 1) ^ 2 * q ^ (2 * (k + 1) ^ 2) := mul_lt_mul_of_pos_left hlt (by positivity)
-      _ = b (k + 1) ^ 2 := by
-          simp only [b]
-          ring
+          mul_le_mul_of_nonneg_right (h k) (pow_nonneg hq.1.le _)
+      _ < a (k + 1) ^ 2 * q ^ (2 * (k + 1) ^ 2) := mul_lt_mul_of_pos_left hlt (pow_pos (ha _) 2)
+      _ = b (k + 1) ^ 2 := by simp only [b]; ring
   refine ⟨∑ k ∈ Finset.range N, C (b k) * X ^ k,
     sum_range_C_mul_X_pow_eq_zero_or_splits hbpos hs N, fun z hz => ?_⟩
   have heval : ((∑ k ∈ Finset.range N, C (b k) * X ^ k).map Complex.ofRealHom).eval z =
       ∑ k ∈ Finset.range N, (b k : ℂ) * z ^ k := by
-    rw [Polynomial.map_sum, eval_finsetSum]
-    simp
+    rw [Polynomial.map_sum, eval_finsetSum]; simp
   rw [heval]
   have hfin : dist (∑ k ∈ Finset.range N, (a k : ℂ) * z ^ k)
       (∑ k ∈ Finset.range N, (b k : ℂ) * z ^ k) ≤ g q := by
     rw [dist_eq_norm, ← Finset.sum_sub_distrib]
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
-    have hqk : q ^ (k ^ 2) ≤ 1 := pow_le_one₀ hq.1.le hq.2.le
-    have hnn : 0 ≤ a k - a k * q ^ (k ^ 2) := by nlinarith [ha k]
+    have hnn : 0 ≤ a k - a k * q ^ (k ^ 2) := by
+      nlinarith [ha k, pow_le_one₀ hq.1.le hq.2.le (n := k ^ 2)]
     have hcast : (a k : ℂ) * z ^ k - (b k : ℂ) * z ^ k =
-        ((a k - a k * q ^ (k ^ 2) : ℝ) : ℂ) * z ^ k := by
-      simp only [b]
-      push_cast
-      ring
+        ((a k - a k * q ^ (k ^ 2) : ℝ) : ℂ) * z ^ k := by simp only [b]; push_cast; ring
     rw [hcast, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hnn]
     exact mul_le_mul_of_nonneg_left (hzρ z hz k) hnn
-  calc dist (∑' k, (a k : ℂ) * z ^ k) (∑ k ∈ Finset.range N, (b k : ℂ) * z ^ k)
-      ≤ dist (∑' k, (a k : ℂ) * z ^ k) (∑ k ∈ Finset.range N, (a k : ℂ) * z ^ k) +
-        dist (∑ k ∈ Finset.range N, (a k : ℂ) * z ^ k)
-          (∑ k ∈ Finset.range N, (b k : ℂ) * z ^ k) := dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 :=
-        add_lt_add_of_lt_of_le (hN z (mem_closedBall_zero_iff.mpr hz)) (hfin.trans hgq.le)
-    _ = ε := add_halves ε
+  have := dist_triangle (∑' k, (a k : ℂ) * z ^ k) (∑ k ∈ Finset.range N, (a k : ℂ) * z ^ k)
+    (∑ k ∈ Finset.range N, (b k : ℂ) * z ^ k)
+  linarith [hN z (mem_closedBall_zero_iff.mpr hz)]
 
 end Hutchinson
 

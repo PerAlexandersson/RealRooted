@@ -78,16 +78,11 @@ theorem hasSimpleRoots_diagonalOperator_inv_ascPochhammer
   let Q := jensenPolynomial n γ
   let L := generalizedLaguerre n (α - 1)
   let c := (ascPochhammer ℝ n).eval α
-  have hp0 : p ≠ 0 := by
-    intro hpzero
-    simp [hpzero] at h0
+  have hp0 : p ≠ 0 := by rintro rfl; simp at h0
   have hc : c ≠ 0 := (ascPochhammer_pos n α hα).ne'
   have hscaled : C c * Q = L := C_mul_jensenPolynomial_inv_ascPochhammer hα n
   have hQeq : Q = C c⁻¹ * L := by
-    calc
-      Q = C c⁻¹ * (C c * Q) := by
-        rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul]
-      _ = C c⁻¹ * L := by rw [hscaled]
+    rw [← hscaled, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul]
   have hQ0 : Q ≠ 0 := by
     rw [hQeq]
     exact mul_ne_zero (C_ne_zero.mpr (inv_ne_zero hc))
@@ -100,14 +95,10 @@ theorem hasSimpleRoots_diagonalOperator_inv_ascPochhammer
     rw [hQeq]
     exact (generalizedLaguerre_splits n (by linarith)).C_mul _
   have hQroots : Q.roots = L.roots := by rw [hQeq, Polynomial.roots_C_mul _ (inv_ne_zero hc)]
-  have hQneg : ∀ b ∈ Q.roots, b < 0 := by
-    intro b hb
-    apply generalizedLaguerre_roots_neg n (α := α - 1) (by linarith) b
-    rwa [← hQroots]
-  have hQsimple : HasSimpleRoots Q := by
-    apply HasSimpleRoots.of_roots_nodup hQ0
-    rw [hQroots]
-    exact generalizedLaguerre_roots_nodup n (α := α - 1) (by linarith)
+  have hQneg : ∀ b ∈ Q.roots, b < 0 := fun b hb =>
+    generalizedLaguerre_roots_neg n (α := α - 1) (by linarith) b (hQroots ▸ hb)
+  have hQsimple : HasSimpleRoots Q := HasSimpleRoots.of_roots_nodup hQ0
+    (hQroots ▸ generalizedLaguerre_roots_nodup n (α := α - 1) (by linarith))
   have hcomp : schurSzegoComp n p Q = diagonalOperator γ p := by
     rw [schurSzegoComp_comm]
     exact schurSzegoComp_jensenPolynomial_eq_diagonalOperator_of_natDegree_le le_rfl
@@ -115,13 +106,8 @@ theorem hasSimpleRoots_diagonalOperator_inv_ascPochhammer
     diagonalOperator_inv_ascPochhammer_ne_zero hα hp0
   intro r hr
   have hr0 : r ≠ 0 := by
-    intro hrzero
-    subst r
-    have hcoeff : (diagonalOperator γ p).coeff 0 = 0 := by
-      simpa [Polynomial.IsRoot.def, Polynomial.coeff_zero_eq_eval_zero] using hr
-    rw [coeff_diagonalOperator] at hcoeff
-    simp only [γ, ascPochhammer_zero, eval_one, inv_one, one_mul] at hcoeff
-    exact h0 (by simpa [Polynomial.coeff_zero_eq_eval_zero] using hcoeff)
+    rintro rfl
+    exact h0 (by simpa [γ, IsRoot.def, ← coeff_zero_eq_eval_zero, coeff_diagonalOperator] using hr)
   have hpos : 0 < (diagonalOperator γ p).rootMultiplicity r :=
     (Polynomial.rootMultiplicity_pos hout0).mpr hr
   by_contra hne

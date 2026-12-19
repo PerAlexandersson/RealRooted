@@ -101,11 +101,8 @@ theorem deform {m : ℕ} {a b : ℝ} (hab : a ≤ b)
           sector j ((x : ℂ) + (angle (j + 1) : ℂ) * I)) := by
   let bottom (j : ℕ) := sideIntegral (sector j) a b (angle j)
   let top (j : ℕ) := sideIntegral (sector j) a b (angle (j + 1))
-  have hPeriod' : bottom 0 = top m := by
-    apply intervalIntegral.integral_congr
-    intro x hx
-    rw [uIcc_of_le hab] at hx
-    exact hPeriod x hx
+  have hPeriod' : bottom 0 = top m :=
+    intervalIntegral.integral_congr fun x hx => hPeriod x (uIcc_of_le hab ▸ hx)
   have hAdj : ∀ j, angle j ≤ angle (j + 1) := fun j => hAngle (Nat.le_succ j)
   have hSideInt (j : ℕ) (hj : j ≤ m) (y : ℝ) (hy : y ∈ Icc (angle j) (angle (j + 1))) :
       IntervalIntegrable (fun x : ℝ => sector j ((x : ℂ) + (y : ℂ) * I)) volume a b := by
@@ -114,15 +111,12 @@ theorem deform {m : ℕ} {a b : ℝ} (hab : a ≤ b)
     intro x hx
     simpa only [mem_reProdIm, add_re, ofReal_re, mul_I_re, ofReal_im, neg_zero, add_zero,
       add_im, mul_I_im, zero_add] using And.intro hx hy
-  have hArc (j : ℕ) (hj : j < m + 1) :
+  have hArc (j : ℕ) (hj : j ≤ m) :
       I • (∫ y in angle j..angle (j + 1), inner y) =
-        arcIntegral (sector j) b (angle j) (angle (j + 1)) + (bottom j - top j) := by
-    have hEq : arcIntegral (sector j) a (angle j) (angle (j + 1)) =
-        I • (∫ y in angle j..angle (j + 1), inner y) :=
-      congrArg (fun x : ℂ => I • x) <| intervalIntegral.integral_congr <|
-        fun y hy => hInner j (Nat.le_of_lt_succ hj) y (uIcc_of_le (hAdj j) ▸ hy)
-    rw [← hEq]
-    exact rectangle hab (hAdj j) (hc j (Nat.le_of_lt_succ hj)) (hd j (Nat.le_of_lt_succ hj))
+        arcIntegral (sector j) b (angle j) (angle (j + 1)) + (bottom j - top j) :=
+    (congrArg (I • ·) (intervalIntegral.integral_congr fun y hy =>
+      (hInner j hj y (uIcc_of_le (hAdj j) ▸ hy)).symm)).trans
+      (rectangle hab (hAdj j) (hc j hj) (hd j hj))
   have hJumps :
       (∑ j ∈ Finset.range (m + 1), (bottom j - top j)) =
         ∑ j ∈ Finset.range m, (∫ x in a..b,
@@ -130,23 +124,14 @@ theorem deform {m : ℕ} {a b : ℝ} (hab : a ≤ b)
             sector j ((x : ℂ) + (angle (j + 1) : ℂ) * I)) := by
     rw [Finset.sum_sub_distrib, Finset.sum_range_succ' bottom, Finset.sum_range_succ top,
       hPeriod', add_sub_add_right_eq_sub, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hj' : j < m := Finset.mem_range.mp hj
-    symm
-    exact intervalIntegral.integral_sub
-      (hSideInt (j + 1) (Nat.succ_le_of_lt hj') _ ⟨le_rfl, hAdj _⟩)
-      (hSideInt j hj'.le _ ⟨hAdj _, le_rfl⟩)
-  calc
-    _ = ∑ j ∈ Finset.range (m + 1), I • (∫ y in angle j..angle (j + 1), inner y) := by
-      rw [← intervalIntegral.sum_integral_adjacent_intervals
-        (fun j hj => hIntegrable j (Nat.le_of_lt_succ hj)), Finset.smul_sum]
-    _ = ∑ j ∈ Finset.range (m + 1),
-        (arcIntegral (sector j) b (angle j) (angle (j + 1)) + (bottom j - top j)) :=
-      Finset.sum_congr rfl fun j hj => hArc j (Finset.mem_range.mp hj)
-    _ = _ := by
-      rw [Finset.sum_add_distrib, hJumps]
-      rfl
+    refine Finset.sum_congr rfl fun j hj => (intervalIntegral.integral_sub
+      (hSideInt (j + 1) (Finset.mem_range.mp hj) _ ⟨le_rfl, hAdj _⟩)
+      (hSideInt j (Finset.mem_range.mp hj).le _ ⟨hAdj _, le_rfl⟩)).symm
+  rw [← intervalIntegral.sum_integral_adjacent_intervals
+    (fun j hj => hIntegrable j (Nat.le_of_lt_succ hj)), Finset.smul_sum,
+    Finset.sum_congr rfl fun j hj => hArc j (Finset.mem_range_succ_iff.mp hj),
+    Finset.sum_add_distrib, hJumps]
+  rfl
 
 private lemma logRadius_image {R : ℝ} (hR : 0 < R) :
     (fun s : ℝ ↦ Real.log (R * (1 + s))) '' Ioi 0 = Ioi (Real.log R) := by

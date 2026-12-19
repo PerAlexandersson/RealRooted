@@ -53,51 +53,24 @@ private theorem isRealRooted_of_consecutive_signs_of_natDegree_eq_of_outer_root
     rw [show rs = f.roots.sort (· ≤ ·) by lia, Multiset.length_sort,
       Polynomial.splits_iff_card_roots.mp hf_splits]
   have hrs_ne : rs ≠ [] := by grind
-  have hus_sub : (↑us : Multiset ℝ) ≤ F.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hus_pw.imp ne_of_lt))]
-    intro x hx
-    simp_all
-  have hus_len_deg : us.length = F.natDegree - 1 := by lia
-  have hsplits {ws : List ℝ} (hsub : (↑ws : Multiset ℝ) ≤ F.roots)
-      (hlen : ws.length = F.natDegree) : F.Splits := by
-    apply Polynomial.splits_iff_card_roots.mpr
-    exact le_antisymm (card_roots' F) (by
-      simpa [hlen] using Multiset.card_le_card hsub)
+  have key {ws : List ℝ} (hpw : ws.Pairwise (· < ·)) (hr : ∀ x ∈ ws, F.IsRoot x)
+      (hlen : ws.length = F.natDegree) : F ≠ 0 ∧ F.Splits := by
+    refine ⟨hF_ne, Polynomial.splits_iff_card_roots.mpr (le_antisymm (card_roots' F) ?_)⟩
+    simpa [hlen] using Multiset.card_le_card
+      ((Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hpw.imp ne_of_lt))).2 fun x hx =>
+        (mem_roots hF_ne).2 (hr x hx))
   rcases houter with ⟨uL, huL_root, huL_lt⟩ | ⟨uR, huR_root, huR_lt⟩
   · obtain ⟨r₀, rs', hrs_cons⟩ := List.exists_cons_of_ne_nil hrs_ne
-    have hr₀_root : f.IsRoot r₀ := by
-      apply (mem_roots hf_ne).mp
-      rw [← hrs_eq, hrs_cons]
-      simp
-    have hus_int' : ListInterlaces us (r₀ :: rs') := by lia
-    have huL_lt_all_us : ∀ u ∈ us, uL < u :=
-      fun u hu =>
-        lt_of_lt_of_le (huL_lt r₀ hr₀_root)
-          (listInterlaces_all_ge us rs' r₀ hus_int' u hu)
-    have hws_pw : (uL :: us).Pairwise (· < ·) := by simp_all
-    have hws_sub : (↑(uL :: us) : Multiset ℝ) ≤ F.roots := by
-      rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hws_pw.imp ne_of_lt))]
-      intro x hx
-      rcases List.mem_cons.mp (Multiset.mem_coe.mp hx) with rfl | hx' <;> simp_all
-    have hws_len : (uL :: us).length = F.natDegree := by simp_all
-    exact ⟨hF_ne, hsplits hws_sub hws_len⟩
-  · have hu_mem : rs.getLast hrs_ne ∈ rs := List.getLast_mem hrs_ne
-    have hu_root : f.IsRoot (rs.getLast hrs_ne) := by
-      apply (mem_roots hf_ne).mp
-      rw [← hrs_eq]
-      simp
-    have hus_lt_all_uR : ∀ u ∈ us, u < uR :=
-      fun u hu =>
-        lt_of_le_of_lt
-          (listInterlaces_all_le_getLast hrs_ne hrs_sorted hus_int u hu)
-          (huR_lt _ hu_root)
-    have hws_pw : (us ++ [uR]).Pairwise (· < ·) := by grind
-    have hws_sub : (↑(us ++ [uR]) : Multiset ℝ) ≤ F.roots := by
-      rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hws_pw.imp ne_of_lt))]
-      intro x hx
-      rcases List.mem_append.mp (Multiset.mem_coe.mp hx) with hx_us | hx_uR <;> simp_all
-    have hws_len : (us ++ [uR]).length = F.natDegree := by simp_all
-    exact ⟨hF_ne, hsplits hws_sub hws_len⟩
+    have hr₀ : f.IsRoot r₀ := (mem_roots hf_ne).mp (by rw [← hrs_eq, hrs_cons]; simp)
+    have hlt : ∀ u ∈ us, uL < u := fun u hu =>
+      (huL_lt r₀ hr₀).trans_le (listInterlaces_all_ge us rs' r₀ (by lia) u hu)
+    exact key (ws := uL :: us) (by simp_all) (by simp_all) (by simp_all)
+  · have hu_root : f.IsRoot (rs.getLast hrs_ne) :=
+      (mem_roots hf_ne).mp (by rw [← hrs_eq]; simp)
+    have hlt : ∀ u ∈ us, u < uR := fun u hu =>
+      (listInterlaces_all_le_getLast hrs_ne hrs_sorted hus_int u hu).trans_lt
+        (huR_lt _ hu_root)
+    exact key (ws := us ++ [uR]) (by grind) (by grind) (by simp_all)
 
 /-- A degree-one interlacing has a leftmost right-hand root below every left root. -/
 private theorem exists_leftmost_root_lt_roots_of_interlaces {f g : ℝ[X]}

@@ -447,6 +447,7 @@ theorem isInvertible_fderiv_tildeG {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
     {pc : EuclideanSpace ℝ (Fin n) × ℝ} (hpc : pc ∈ interior (domainG n)) :
     (fderiv ℝ (tildeG lam) pc).IsInvertible := by
   let D := Matrix.diagonal lam
+  let D := Matrix.diagonal lam
   let T := borderedMatrix D pc.1 pc.2
   have hT : T.IsHermitian := isHermitian_borderedMatrix (Matrix.isHermitian_diagonal lam) pc.1 pc.2
   have hsimple : StrictMono hT.eigenvaluesInc :=
@@ -454,16 +455,11 @@ theorem isInvertible_fderiv_tildeG {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
   choose w hw_norm hw_eig using exists_unit_eigenvector_eigenvaluesInc hT
   have hw_eig' : ∀ j : Fin (n + 1), T *ᵥ (w j).ofLp = tildeG lam pc j • (w j).ofLp := hw_eig
   have hpc_pos : ∀ i : Fin n, 0 < pc.1 i := by
-    have hpc' := hpc
-    rw [interior_domainG, Set.mem_prod, interior_stdOrthant] at hpc'
-    exact hpc'.1
+    rw [interior_domainG, Set.mem_prod, interior_stdOrthant] at hpc
+    exact hpc.1
   have hlast_ne : ∀ j : Fin (n + 1), w j (Fin.last n) ≠ 0 := by
     intro j hj_last
-    have hw_ne : w j ≠ 0 := by
-      intro hw0
-      have hn := hw_norm j
-      rw [hw0, norm_zero] at hn
-      exact zero_ne_one hn
+    have hw_ne : w j ≠ 0 := fun hw0 => by simpa [hw0] using hw_norm j
     let μj : ℝ := tildeG lam pc j
     have hrow_top : ∀ r : Fin n, (lam r - μj) * w j r.castSucc = 0 := fun r ↦ by
       have hr := congrFun (hw_eig' j) r.castSucc
@@ -473,41 +469,29 @@ theorem isInvertible_fderiv_tildeG {n : ℕ} {lam : Fin n → ℝ} (hlam : Stric
         simp [D, Matrix.diagonal_apply]
       rw [hdiag, hj_last, mul_zero, add_zero] at hr
       linarith
-    have hex_i : ∃ i : Fin n, w j i.castSucc ≠ 0 := by
+    obtain ⟨i, hwi_ne⟩ : ∃ i : Fin n, w j i.castSucc ≠ 0 := by
       by_contra hall
       push Not at hall
-      apply hw_ne
-      ext a
-      refine Fin.lastCases hj_last hall a
-    obtain ⟨i, hwi_ne⟩ := hex_i
+      exact hw_ne (by ext a; exact Fin.lastCases hj_last hall a)
     have hμj_eq : lam i = μj := sub_eq_zero.mp ((mul_eq_zero.mp (hrow_top i)).resolve_right hwi_ne)
-    have hzero_ne : ∀ r : Fin n, r ≠ i → w j r.castSucc = 0 := fun r hri ↦ by
-      have hne : lam r - μj ≠ 0 := by
-        rw [← hμj_eq]
-        exact sub_ne_zero.mpr (hlam.injective.ne hri)
-      exact (mul_eq_zero.mp (hrow_top r)).resolve_left hne
+    have hzero_ne : ∀ r : Fin n, r ≠ i → w j r.castSucc = 0 := fun r hri ↦
+      (mul_eq_zero.mp (hrow_top r)).resolve_left
+        (by rw [← hμj_eq]; exact sub_ne_zero.mpr (hlam.injective.ne hri))
     have hrow_last := congrFun (hw_eig' j) (Fin.last n)
     change (T *ᵥ (w j).ofLp) (Fin.last n) = μj * w j (Fin.last n) at hrow_last
-    rw [mulVec_borderedMatrix_last, hj_last, mul_zero, add_zero, mul_zero] at hrow_last
-    rw [Finset.sum_eq_single i] at hrow_last
-    · have hpi0 : pc.1 i = 0 := (mul_eq_zero.mp hrow_last).resolve_right hwi_ne
-      exact (hpc_pos i).ne' hpi0
-    · intro r _ hri
-      rw [hzero_ne r hri, mul_zero]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  let e₁ : (EuclideanSpace ℝ (Fin n) × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
-    (snocTwoLin n).toContinuousLinearEquiv
+    rw [mulVec_borderedMatrix_last, hj_last, mul_zero, add_zero, mul_zero,
+      Finset.sum_eq_single i (fun r _ hri => by rw [hzero_ne r hri, mul_zero])
+        (by simp)] at hrow_last
+    exact (hpc_pos i).ne' ((mul_eq_zero.mp hrow_last).resolve_right hwi_ne)
   let e₂ : EuclideanSpace ℝ (Fin (n + 1)) ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
     (eigenvectorCoordEquivOfSimple hT hsimple hw_norm hw_eig).toContinuousLinearEquiv
-  let e₃ : EuclideanSpace ℝ (Fin (n + 1)) ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
-    (diagScaleLin (fun j ↦ w j (Fin.last n)) hlast_ne).toContinuousLinearEquiv
-  let eTotal : (EuclideanSpace ℝ (Fin n) × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
-    (e₁.trans e₂).trans e₃
-  refine ⟨eTotal, ContinuousLinearMap.ext fun dpc ↦ ?_⟩
+  refine ⟨((snocTwoLin n).toContinuousLinearEquiv.trans e₂).trans
+    (diagScaleLin (fun j ↦ w j (Fin.last n)) hlast_ne).toContinuousLinearEquiv,
+    ContinuousLinearMap.ext fun dpc ↦ ?_⟩
   ext j
   rw [fderiv_tildeG_apply hlam hpc hw_norm hw_eig' dpc j]
-  change (w j (Fin.last n)) * (e₂ (e₁ dpc)).ofLp j = _
-  dsimp only [e₂, e₁]
+  change (w j (Fin.last n)) * (e₂ (snocTwoLin n dpc)).ofLp j = _
+  dsimp only [e₂]
   rw [LinearIsometryEquiv.coe_toContinuousLinearEquiv, eigenvectorCoordEquivOfSimple_apply]
   rfl
 
