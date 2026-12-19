@@ -36,19 +36,14 @@ private theorem factorial_inv_mul_descFactorial (n k : ℕ) (hk : k ≤ n) :
   field_simp
   nlinarith
 
-private theorem appell_series_mul_exp
-    {P : ℕ → ℝ[X]} (hdeg : ∀ n, (P n).natDegree = n)
-    (hmonic : ∀ n, (P n).Monic)
-    (hpres : ∀ p : ℝ[X], p.Splits →
-      (∀ r ∈ p.roots, r ≤ 0) → (basisTransform P p).Splits) :
+private theorem appell_series_mul_exp (P : ℕ → ℝ[X]) :
     PowerSeries.mk (appellCoefficient P) * PowerSeries.rescale X (PowerSeries.exp ℝ[X]) =
       polynomialRowEGF P := by
   apply PowerSeries.ext
   intro n
   rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  have hexpand := eq_sum_of_isAppellExpansion_of_natDegree_le
-    (isAppellExpansion_appellCoefficient P) hdeg
-    (appellCoefficient_natDegree_le hdeg hmonic hpres) (le_refl n)
+  have hexpand := eq_sum_range_of_isAppellExpansion_of_le
+    (isAppellExpansion_appellCoefficient P) (le_refl n)
   rw [coeff_polynomialRowEGF, hexpand, mul_sum]
   apply sum_congr rfl
   intro k hk
@@ -65,13 +60,10 @@ private theorem appell_series_mul_exp
   conv_rhs => rw [← mul_assoc, ← C_mul, hscalar]
   ring
 
-/-- The differential-coefficient symbol of a normalized preserving Sheffer
-basis is its row EGF with the linear term removed from the substitution. -/
+/-- The differential-coefficient symbol of a Sheffer basis is its row EGF
+with the linear term removed from the substitution. -/
 theorem appell_series_eq_sheffer_symbol
     {P : ℕ → ℝ[X]} {A B : PowerSeries ℝ}
-    (hdeg : ∀ n, (P n).natDegree = n) (hmonic : ∀ n, (P n).Monic)
-    (hpres : ∀ p : ℝ[X], p.Splits →
-      (∀ r ∈ p.roots, r ≤ 0) → (basisTransform P p).Splits)
     (hB : PowerSeries.constantCoeff B = 0)
     (hEGF : polynomialRowEGF P = A.map C *
       (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C)) :
@@ -79,7 +71,7 @@ theorem appell_series_eq_sheffer_symbol
       (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * (B - PowerSeries.X).map C) := by
   have heq := congrArg
     (fun S : PowerSeries ℝ[X] => S * PowerSeries.rescale (-X) (PowerSeries.exp ℝ[X]))
-    (appell_series_mul_exp hdeg hmonic hpres)
+    (appell_series_mul_exp P)
   have hcancel : PowerSeries.rescale X (PowerSeries.exp ℝ[X]) *
       PowerSeries.rescale (-X) (PowerSeries.exp ℝ[X]) = 1 := by
     rw [PowerSeries.exp_mul_exp_eq_exp_add]
@@ -168,20 +160,17 @@ private theorem coeff_even_prefactor_pow {A F : PowerSeries ℝ}
   rw [hG, mul_left_comm]
   simpa [hA] using PowerSeries.coeff_X_pow_mul (A * G ^ j) (2 * j) 0
 
-/-- The even top differential coefficients of a normalized preserving
-Sheffer basis are exponential coefficients with parameter `[z²] B`. -/
+/-- The even top differential coefficients of a Sheffer basis are
+exponential coefficients with parameter `[z²] B`. -/
 theorem coeff_appellCoefficient_even_of_sheffer
     {P : ℕ → ℝ[X]} {A B : PowerSeries ℝ}
-    (hdeg : ∀ n, (P n).natDegree = n) (hmonic : ∀ n, (P n).Monic)
-    (hpres : ∀ p : ℝ[X], p.Splits →
-      (∀ r ∈ p.roots, r ≤ 0) → (basisTransform P p).Splits)
     (hA : PowerSeries.constantCoeff A = 1)
     (hB : PowerSeries.constantCoeff B = 0) (hB₁ : PowerSeries.coeff 1 B = 1)
     (hEGF : polynomialRowEGF P = A.map C *
       (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C)) (j : ℕ) :
     (appellCoefficient P (2 * j)).coeff j =
       PowerSeries.coeff 2 B ^ j / (j.factorial : ℝ) := by
-  have hsym := appell_series_eq_sheffer_symbol hdeg hmonic hpres hB hEGF
+  have hsym := appell_series_eq_sheffer_symbol hB hEGF
   have h := congrArg (fun S : PowerSeries ℝ[X] => (PowerSeries.coeff (2 * j) S).coeff j) hsym
   have hF : PowerSeries.constantCoeff (B - PowerSeries.X) = 0 := by simp [hB]
   rw [PowerSeries.coeff_mk, coeff_coeff_prefactor_exp A _ hF] at h
@@ -201,18 +190,15 @@ theorem coeff_two_sheffer_nonneg
       (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C)) :
     0 ≤ PowerSeries.coeff 2 B := by
   have h := two_mul_coeff_one_appellCoefficient_two_nonneg hdeg hmonic hpres
-  have heq := coeff_appellCoefficient_even_of_sheffer hdeg hmonic hpres hA hB hB₁ hEGF 1
+  have heq := coeff_appellCoefficient_even_of_sheffer hA hB hB₁ hEGF 1
   norm_num at heq
   rw [heq] at h
   linarith
 
-/-- The limiting Appell family of a normalized preserving Sheffer basis is
-the Gaussian (Hermite) family with parameter `[z²] B = B''(0)/2`. -/
+/-- The limiting Appell family of a Sheffer basis is the Gaussian (Hermite)
+family with parameter `[z²] B = B''(0)/2`. -/
 theorem limitingAppellPolynomial_eq_hermite_of_sheffer
     {P : ℕ → ℝ[X]} {A B : PowerSeries ℝ}
-    (hdeg : ∀ n, (P n).natDegree = n) (hmonic : ∀ n, (P n).Monic)
-    (hpres : ∀ p : ℝ[X], p.Splits →
-      (∀ r ∈ p.roots, r ≤ 0) → (basisTransform P p).Splits)
     (hA : PowerSeries.constantCoeff A = 1)
     (hB : PowerSeries.constantCoeff B = 0) (hB₁ : PowerSeries.coeff 1 B = 1)
     (hEGF : polynomialRowEGF P = A.map C *
@@ -222,7 +208,7 @@ theorem limitingAppellPolynomial_eq_hermite_of_sheffer
         (fun j => PowerSeries.coeff 2 B ^ j / (j.factorial : ℝ)) N := by
   congr 1
   funext j
-  exact coeff_appellCoefficient_even_of_sheffer hdeg hmonic hpres hA hB hB₁ hEGF j
+  exact coeff_appellCoefficient_even_of_sheffer hA hB hB₁ hEGF j
 
 /-- Vanishing quadratic coefficient forces the substitution series of a
 normalized preserving Sheffer basis to be the identity. -/
@@ -236,11 +222,11 @@ theorem sheffer_eq_X_of_coeff_two_eq_zero
     (hEGF : polynomialRowEGF P = A.map C *
       (PowerSeries.exp ℝ[X]).subst (PowerSeries.C X * B.map C))
     (hB₂ : PowerSeries.coeff 2 B = 0) : B = PowerSeries.X := by
-  have heq := coeff_appellCoefficient_even_of_sheffer hdeg hmonic hpres hA hB hB₁ hEGF 1
+  have heq := coeff_appellCoefficient_even_of_sheffer hA hB hB₁ hEGF 1
   norm_num [hB₂] at heq
   have hQ := (two_mul_coeff_one_appellCoefficient_two_eq_zero_iff hdeg hmonic hpres).mp
     (by rw [heq, mul_zero])
-  have hsym := appell_series_eq_sheffer_symbol hdeg hmonic hpres hB hEGF
+  have hsym := appell_series_eq_sheffer_symbol hB hEGF
   have hF : PowerSeries.constantCoeff (B - PowerSeries.X) = 0 := by simp [hB]
   have hAF : A * (B - PowerSeries.X) = 0 := by
     apply PowerSeries.ext
