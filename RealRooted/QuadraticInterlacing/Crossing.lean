@@ -709,16 +709,6 @@ theorem quadraticInterlacingPencil_two_positive_crossings_exact_drop
       (quadraticParameterEvaluation F G H r).roots.count a = 1 ∧
       (quadraticParameterEvaluation F G H r).roots.count b = 1 := by
   dsimp only
-  let q := quadraticParameterEvaluation F G H r
-  let m := (a + b) / 2
-  change
-    ((quadraticInterlacingPencil F G H 0).roots.filter (r < ·)).card =
-        ((quadraticInterlacingPencil F G H m).roots.filter (r < ·)).card +
-          q.roots.count a ∧
-      ((quadraticInterlacingPencil F G H m).roots.filter (r < ·)).card =
-        ((quadraticInterlacingPencil F G H R).roots.filter (r < ·)).card +
-          q.roots.count b ∧
-      q.roots.count a = 1 ∧ q.roots.count b = 1
   obtain ⟨hjumpA, hjumpB, hmultA, hmultB⟩ :=
     quadraticInterlacingPencil_two_crossing_bounds hrF hrH hrs hbR hD
       hdegree hdegree_local hsplits hsimple
@@ -727,24 +717,11 @@ theorem quadraticInterlacingPencil_two_positive_crossings_exact_drop
   rw [hrs] at hsum
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     add_zero] at hsum
-  have hbudget0 := quadraticParameterEvaluation_positiveRootCount_le
+  have hbudget := quadraticParameterEvaluation_positiveRootCount_le
     hFpos hGpos hHpos hFG hGH hrF hrG hrH
-  have hbudget : q.roots.count a + q.roots.count b ≤
-      (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    rwa [hsum]
-  have hFleH : (F.roots.filter (r < ·)).card ≤
-      (H.roots.filter (r < ·)).card := by
-    have hFGcount := (rootCountAboveOriented_of_strictInterl hFG r).1
-    have hGHcount := (rootCountAboveOriented_of_strictInterl hGH r).1
-    exact_mod_cast hFGcount.trans hGHcount
-  have hdrop := Nat.sub_add_cancel hFleH
   have hQ0 : quadraticInterlacingPencil F G H 0 = H := by simp [quadraticInterlacingPencil]
   rw [hQ0] at hjumpA ⊢
   rw [hR] at hjumpB ⊢
-  change q.roots.count a + q.roots.count b ≤ _ at hbudget
-  have hmult_eq_drop : q.roots.count a + q.roots.count b =
-      (H.roots.filter (r < ·)).card - (F.roots.filter (r < ·)).card := by
-    lia
-  exact ⟨by lia, by lia, by lia, by lia⟩
+  lia
 
 end RealRooted

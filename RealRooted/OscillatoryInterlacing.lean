@@ -43,53 +43,29 @@ theorem IsTotallyNonneg.trailing_charpoly_strictInterlaces {N : ℕ}
     exists_whitneyTridiagonal_adjacent_pos A hA hdet hsuper hsub
   obtain ⟨S, hS, hSchar, hStrailing, hNoCommonT⟩ :=
     exists_hermitianModel_of_tridiagonal T hTlower hTupper hTsuper hTsub
-  have hInterS : RealRooted.Interlaces
-      (S.submatrix Fin.succ Fin.succ).charpoly S.charpoly := by
-    simpa only [Fin.succAbove_zero] using
-      RealRooted.principalSubmatrix_charpoly_interlaces S hS 0
   have hInter : RealRooted.Interlaces
       (A.submatrix Fin.succ Fin.succ).charpoly A.charpoly := by
-    rwa [← hTchar, ← hTtrailing, ← hSchar, ← hStrailing]
+    rw [← hTchar, ← hTtrailing, ← hSchar, ← hStrailing]
+    simpa only [Fin.succAbove_zero] using
+      RealRooted.principalSubmatrix_charpoly_interlaces S hS 0
   have hNoCommon : ∀ x : ℝ, ¬(A.charpoly.IsRoot x ∧
       (A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x) := by
     intro x hroots
-    apply hNoCommonT x
-    constructor
-    · rw [hTchar]
-      exact hroots.1
-    · rw [hTtrailing]
-      exact hroots.2
-  have hStrictInterl : RealRooted.StrictInterl
-      (A.submatrix Fin.succ Fin.succ).charpoly A.charpoly :=
-    hInter.toStrictInterl
-  have hFullSimple : ∀ x : ℝ, A.charpoly.IsRoot x →
-      A.charpoly.rootMultiplicity x = 1 := by
-    intro x hx
-    have hTrailingNotRoot :
-        ¬(A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x := by
-      exact fun hxTrailing => hNoCommon x ⟨hx, hxTrailing⟩
-    have hTrailingMult :
-        (A.submatrix Fin.succ Fin.succ).charpoly.rootMultiplicity x = 0 :=
-      Polynomial.rootMultiplicity_eq_zero hTrailingNotRoot
-    have hbound := (hStrictInterl.rootMultiplicity_bounds x).2
+    rw [← hTchar, ← hTtrailing] at hroots
+    exact hNoCommonT x hroots
+  have hbounds := fun x => hInter.toStrictInterl.rootMultiplicity_bounds x
+  refine ⟨hInter, fun x hx => ?_, fun x hx => ?_, hNoCommon, fun x hx => ?_⟩
+  · have h0 := Polynomial.rootMultiplicity_eq_zero fun h => hNoCommon x ⟨hx, h⟩
     have hpos := (Polynomial.rootMultiplicity_pos A.charpoly_monic.ne_zero).2 hx
+    have := (hbounds x).2
     lia
-  have hTrailingSimple : ∀ x : ℝ,
-      (A.submatrix Fin.succ Fin.succ).charpoly.IsRoot x →
-        (A.submatrix Fin.succ Fin.succ).charpoly.rootMultiplicity x = 1 := by
-    intro x hx
-    have hFullNotRoot : ¬A.charpoly.IsRoot x := by exact fun hxFull => hNoCommon x ⟨hxFull, hx⟩
-    have hFullMult : A.charpoly.rootMultiplicity x = 0 :=
-      Polynomial.rootMultiplicity_eq_zero hFullNotRoot
-    have hbound := (hStrictInterl.rootMultiplicity_bounds x).1
+  · have h0 := Polynomial.rootMultiplicity_eq_zero fun h => hNoCommon x ⟨h, hx⟩
     have hpos := (Polynomial.rootMultiplicity_pos
       (A.submatrix Fin.succ Fin.succ).charpoly_monic.ne_zero).2 hx
+    have := (hbounds x).1
     lia
-  refine ⟨hInter, hFullSimple, hTrailingSimple, hNoCommon, ?_⟩
-  intro x hx
-  have hxRoot : A.charpoly.IsRoot x :=
-    (Polynomial.mem_roots A.charpoly_monic.ne_zero).mp hx
-  exact hA.pos_of_isRoot_charpoly_of_det_ne_zero hdet hxRoot
+  · exact hA.pos_of_isRoot_charpoly_of_det_ne_zero hdet
+      ((Polynomial.mem_roots A.charpoly_monic.ne_zero).mp hx)
 
 /-- Strict leading-principal interlacing for the classical oscillatory
 criterion. This is the leading-section orientation of

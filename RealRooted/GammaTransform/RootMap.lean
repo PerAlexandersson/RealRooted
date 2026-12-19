@@ -294,61 +294,34 @@ theorem rootMultiplicity_gammaTransform_of_neg
   obtain ⟨q, hγq, hq_not_dvd⟩ :=
     γ.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hγ r
   change γ = (X - C r) ^ m * q at hγq
-  have hq : q ≠ 0 := by
-    intro hzero
-    apply hγ
-    rw [hγq, hzero, mul_zero]
+  have hq : q ≠ 0 := fun hzero => hγ (by rw [hγq, hzero, mul_zero])
   have hdeg_eq : γ.natDegree = m + q.natDegree := by
     rw [hγq, natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero r)) hq,
       natDegree_pow, natDegree_X_sub_C, mul_one]
   have hbound : m + q.natDegree ≤ d / 2 := hdeg_eq ▸ hγdeg
-  have hm : 2 * m ≤ d := by lia
   have hqdeg : q.natDegree ≤ (d - 2 * m) / 2 := by lia
-  have hx0 : x ≠ 0 := ne_of_lt hx
-  have htransform :=
-    gammaTransform_X_sub_C_pow_gammaRootMap_of_ne
-      (d := d - 2 * m) (m := m) hqdeg hx0 hx1
-  have hambient : d - 2 * m + 2 * m = d := by lia
-  have hfull := htransform
-  rw [hambient, ← hγq] at hfull
-  have h1x : 1 + x ≠ 0 := by grind
-  have hr0 : r ≠ 0 := by
-    dsimp [r, gammaRootMap]
-    exact div_ne_zero hx0 (pow_ne_zero _ h1x)
-  have hxxinv : x ≠ x⁻¹ := by
-    intro heq
-    have hmul : x * x⁻¹ = 1 := mul_inv_cancel₀ hx0
-    rw [← heq] at hmul
-    rcases lt_or_gt_of_ne hx1 with hlt | hgt <;> nlinarith
-  have hcore_not_root :
-      ¬(gammaTransform (d - 2 * m) q).IsRoot x := by
-    intro hroot
-    apply hq_not_dvd
-    rw [dvd_iff_isRoot]
-    simpa [r, gammaRootMap] using
-      isRoot_gamma_of_isRoot_gammaTransform hqdeg hx1 hroot
-  have hcore_eval : (gammaTransform (d - 2 * m) q).eval x ≠ 0 := by
-    simpa [Polynomial.IsRoot.def] using hcore_not_root
-  let p :=
-    (C (-r) * (X - C x⁻¹)) ^ m * gammaTransform (d - 2 * m) q
+  have hx0 : x ≠ 0 := hx.ne
+  have hfull := gammaTransform_X_sub_C_pow_gammaRootMap_of_ne
+    (d := d - 2 * m) (m := m) hqdeg hx0 hx1
+  rw [show d - 2 * m + 2 * m = d by lia, ← hγq] at hfull
+  have hr0 : r ≠ 0 := div_ne_zero hx0 (pow_ne_zero _ (by grind))
+  have hxxinv : x ≠ x⁻¹ := fun h => hx1 (by field_simp at h; nlinarith)
+  have hcore_eval : (gammaTransform (d - 2 * m) q).eval x ≠ 0 := fun hroot =>
+    hq_not_dvd (by
+      rw [dvd_iff_isRoot]
+      simpa [r, gammaRootMap] using isRoot_gamma_of_isRoot_gammaTransform hqdeg hx1 hroot)
+  let p := (C (-r) * (X - C x⁻¹)) ^ m * gammaTransform (d - 2 * m) q
   have hp_eval : p.eval x ≠ 0 := by
-    dsimp [p]
-    simp only [eval_mul, eval_pow, eval_C, eval_sub, eval_X]
-    exact mul_ne_zero
-      (pow_ne_zero _ (mul_ne_zero (neg_ne_zero.mpr hr0)
-        (sub_ne_zero.mpr hxxinv)))
-      hcore_eval
+    simp [p, hr0, hxxinv, hcore_eval, sub_eq_zero]
   have hp : p ≠ 0 := fun hzero => hp_eval (by simp [hzero])
-  have hp_not_root : ¬p.IsRoot x := by simpa [Polynomial.IsRoot.def]
-  have hfactor :
-      gammaTransform d γ = p * (X - C x) ^ m := by
+  have hfactor : gammaTransform d γ = p * (X - C x) ^ m := by
     rw [hfull]
     dsimp [p, r]
     simp only [mul_pow]
     ring
   change (gammaTransform d γ).rootMultiplicity x = m
   rw [hfactor, rootMultiplicity_mul_X_sub_C_pow hp,
-    rootMultiplicity_eq_zero hp_not_root, zero_add]
+    rootMultiplicity_eq_zero hp_eval, zero_add]
 
 /-- Multiplicity form of Hoster--Stump equation (2.1) on the preferred branch
 `(-1, 0)`. -/

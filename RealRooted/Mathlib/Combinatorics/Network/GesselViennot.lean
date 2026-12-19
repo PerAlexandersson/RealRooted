@@ -614,35 +614,24 @@ theorem IsFirstCollision.swapPathTails (hacyc : @Quiver.IsAcyclic V ⟨Q⟩) {A 
   intro hvi hvj hij
   obtain ⟨_, _, hmin_i, hmin_v, hmin_j⟩ := hcol.choose_spec
   set P' := TauCeti.swapPathTails P hij.ne hvi hvj
-  have hvi' : v ∈ (P' i).vertices := by
-    simp only [P', swapPathTails_apply_left, ArrowWalk.vertices_castTarget]
-    exact (mem_vertices_comp_iff _ _).mpr
-      (Or.inr (@_root_.Quiver.Path.start_mem_vertices V ⟨Q⟩ v _ _))
-  have hvj' : v ∈ (P' j).vertices := by
-    simp only [P', swapPathTails_apply_right, ArrowWalk.vertices_castTarget]
-    exact (mem_vertices_comp_iff _ _).mpr
-      (Or.inr (@_root_.Quiver.Path.start_mem_vertices V ⟨Q⟩ v _ _))
+  have hs : ∀ {k : Fin r} (h : v ∈ (P k).vertices), v ∈ (splitSuffix (P k) h).vertices :=
+    fun _ => @_root_.Quiver.Path.start_mem_vertices V ⟨Q⟩ v _ _
+  obtain ⟨hvi', hvj'⟩ : v ∈ (P' i).vertices ∧ v ∈ (P' j).vertices := by
+    constructor <;> simp only [P', swapPathTails_apply_left, swapPathTails_apply_right,
+      ArrowWalk.vertices_castTarget, mem_vertices_comp_iff, hs, or_true]
   have hsub_ij : ∀ {k : Fin r} {w : V}, (k = i ∨ k = j) → w ∈ (P' k).vertices →
       w ∈ (P i).vertices ∨ w ∈ (P j).vertices := by
-    rintro k w (rfl | rfl) hw
-    · simp only [P', swapPathTails_apply_left, ArrowWalk.vertices_castTarget,
-        mem_vertices_comp_iff] at hw
-      exact hw.imp (mem_vertices_splitPrefix_of_mem hvi) (mem_vertices_splitSuffix_of_mem hvj)
-    · simp only [P', swapPathTails_apply_right, ArrowWalk.vertices_castTarget,
-        mem_vertices_comp_iff] at hw
-      exact (hw.imp (mem_vertices_splitPrefix_of_mem hvj)
-        (mem_vertices_splitSuffix_of_mem hvi)).symm
+    rintro k w (rfl | rfl) hw <;> simp only [P', swapPathTails_apply_left,
+      swapPathTails_apply_right, ArrowWalk.vertices_castTarget, mem_vertices_comp_iff] at hw
+    · exact hw.imp (mem_vertices_splitPrefix_of_mem hvi) (mem_vertices_splitSuffix_of_mem hvj)
+    · exact hw.symm.imp (mem_vertices_splitSuffix_of_mem hvi) (mem_vertices_splitPrefix_of_mem hvj)
   have hver_ne : ∀ {k : Fin r}, k ≠ i → k ≠ j → (P' k).vertices = (P k).vertices := by
     intro k hki hkj
-    change (TauCeti.swapPathTails P hij.ne hvi hvj k).vertices = (P k).vertices
-    rw [swapPathTails_apply_of_ne P hij.ne hki hkj hvi hvj, ArrowWalk.vertices_castTarget]
-  have hPi' : P' i = (splitPrefix (P i) hvi).comp
-      (ArrowWalk.castTarget (congrArg B ((Equiv.Perm.mul_apply σ (Equiv.swap i j) i).trans
-        (congrArg σ (Equiv.swap_apply_left i j)))).symm (splitSuffix (P j) hvj)) := by
-    change TauCeti.swapPathTails P hij.ne hvi hvj i = _
-    rw [swapPathTails_apply_left, castTarget_comp_right]
+    rw [show P' k = _ from swapPathTails_apply_of_ne P hij.ne hki hkj hvi hvj,
+      ArrowWalk.vertices_castTarget]
   have hpre_eq : splitPrefix (P' i) hvi' = splitPrefix (P i) hvi :=
-    (splitPrefix_splitSuffix_eq_of_comp hacyc hvi' _ _ hPi').1
+    (splitPrefix_splitSuffix_eq_of_comp hacyc hvi' _ _
+      ((swapPathTails_apply_left P hij.ne hvi hvj).trans (castTarget_comp_right _ _ _))).1
   refine ⟨hvi', hvj', hij, ?_, ?_, ?_⟩
   · intro i' hi' j' hj'
     rw [areVertexDisjoint_iff, hver_ne hi'.ne (hi'.trans hij).ne]
@@ -659,13 +648,10 @@ theorem IsFirstCollision.swapPathTails (hacyc : @Quiver.IsAcyclic V ⟨Q⟩) {A 
     · subst hj'j
       simp only [P', swapPathTails_apply_right, ArrowWalk.vertices_castTarget,
         mem_vertices_comp_iff] at hwj'
-      rcases hwj' with hw_prej | hw_sufi
-      · exact hmin_v w hw hwv j' hij (mem_vertices_splitPrefix_of_mem hvj hw_prej)
-      · obtain ⟨_, q₂, _⟩ :=
-          @_root_.Quiver.Path.exists_eq_comp_of_mem_vertices V ⟨Q⟩ _ _ (splitPrefix (P i) hvi) w hw
-        obtain ⟨r₁, _, _⟩ :=
-          @_root_.Quiver.Path.exists_eq_comp_of_mem_vertices V ⟨Q⟩ _ _ (splitSuffix (P i) hvi) w
-            hw_sufi
+      rcases hwj' with h₁ | h₂
+      · exact hmin_v w hw hwv j' hij (mem_vertices_splitPrefix_of_mem hvj h₁)
+      · obtain ⟨_, q₂, _⟩ := @_root_.Quiver.Path.exists_eq_comp_of_mem_vertices V ⟨Q⟩ _ _ _ _ hw
+        obtain ⟨r₁, _, _⟩ := @_root_.Quiver.Path.exists_eq_comp_of_mem_vertices V ⟨Q⟩ _ _ _ _ h₂
         exact hwv (@Quiver.IsAcyclic.eq_of_paths V ⟨Q⟩ hacyc w v q₂ r₁)
     · rw [hver_ne hj'.ne' hj'j] at hwj'; exact hmin_v w hw hwv j' hj' hwj'
   · intro j' hij' hj'j; rw [hver_ne hij'.ne' hj'j.ne]; exact hmin_j j' hij' hj'j

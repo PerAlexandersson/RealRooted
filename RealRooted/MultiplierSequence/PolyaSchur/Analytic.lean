@@ -184,47 +184,32 @@ theorem tendstoUniformlyOn_eval_complex_rescaledJensenPolynomial_of_summable
   rw [Metric.tendstoUniformlyOn_iff] at hfinite
   filter_upwards [hfinite (ε / 3) (by positivity)] with n hn z hz
   have hzR : ‖z‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hz
-  have hbound (k : ℕ) :
-      ‖((rescaledJensenPolynomial n gamma).coeff k : ℂ) * z ^ k‖ ≤
-        ‖gamma k‖ * R ^ k / k.factorial := by
-    calc
-      _ = ‖(rescaledJensenPolynomial n gamma).coeff k‖ * ‖z‖ ^ k := by
-        rw [norm_mul, Complex.norm_real, norm_pow]
-      _ ≤ (‖gamma k‖ / k.factorial) * ‖z‖ ^ k :=
-        mul_le_mul_of_nonneg_right
-          (norm_coeff_rescaledJensenPolynomial_le n k gamma) (pow_nonneg (norm_nonneg _) _)
+  have hb (k : ℕ) (c : ℂ) (hc : ‖c‖ ≤ ‖gamma k‖ / k.factorial) :
+      ‖c * z ^ k‖ ≤ ‖gamma k‖ * R ^ k / k.factorial :=
+    calc _ = ‖c‖ * ‖z‖ ^ k := by rw [norm_mul, norm_pow]
       _ ≤ (‖gamma k‖ / k.factorial) * R ^ k :=
-        mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ (norm_nonneg z) hzR _) (by positivity)
+        mul_le_mul hc (pow_le_pow_left₀ (norm_nonneg z) hzR _) (by positivity)
+          ((norm_nonneg _).trans hc)
       _ = _ := by ring
-  have hlimbound (k : ℕ) : ‖((gamma k / k.factorial : ℝ) : ℂ) * z ^ k‖ ≤
-      ‖gamma k‖ * R ^ k / k.factorial := by
-    calc
-      _ = (‖gamma k‖ / k.factorial) * ‖z‖ ^ k := by
-        rw [norm_mul, Complex.norm_real, norm_div, Real.norm_natCast, norm_pow]
-      _ ≤ (‖gamma k‖ / k.factorial) * R ^ k :=
-        mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ (norm_nonneg z) hzR _) (by positivity)
-      _ = _ := by ring
-  have hsuma : Summable (fun k =>
-      ‖((rescaledJensenPolynomial n gamma).coeff k : ℂ) * z ^ k‖) :=
-    hsum.of_norm_bounded (by simpa only [norm_norm] using hbound)
-  have hsumb : Summable (fun k => ‖((gamma k / k.factorial : ℝ) : ℂ) * z ^ k‖) :=
-    hsum.of_norm_bounded (by simpa only [norm_norm] using hlimbound)
+  have key (f : ℕ → ℂ) (hf : ∀ k, ‖f k‖ ≤ ‖gamma k‖ * R ^ k / k.factorial) :
+      Summable f ∧ ‖∑' k : (Tᶜ : Set ℕ), f k‖ < ε / 3 := by
+    have hs : Summable f := hsum.of_norm_bounded hf
+    exact ⟨hs, ((norm_tsum_le_tsum_norm (hs.norm.subtype _)).trans
+      ((hs.norm.subtype _).tsum_le_tsum (fun k => hf k.1) (hsum.subtype _))).trans_lt htail⟩
+  obtain ⟨hA, hA'⟩ := key (fun k => ((rescaledJensenPolynomial n gamma).coeff k : ℂ) * z ^ k)
+    fun k => hb k _
+      ((Complex.norm_real _).trans_le (norm_coeff_rescaledJensenPolynomial_le n k gamma))
+  obtain ⟨hB, hB'⟩ := key (fun k => ((gamma k / k.factorial : ℝ) : ℂ) * z ^ k)
+    fun k => hb k _ (by rw [Complex.norm_real, norm_div, Real.norm_natCast])
   rw [← tsum_coeff_mul_pow_eq_eval_complex (rescaledJensenPolynomial n gamma) z,
-    dist_eq_norm, norm_sub_rev,
-    ← hsuma.of_norm.tsum_sub hsumb.of_norm,
-    ← (hsuma.of_norm.sub hsumb.of_norm).sum_add_tsum_subtype_compl (s := T),
+    dist_eq_norm, norm_sub_rev, ← hA.tsum_sub hB,
+    ← (hA.sub hB).sum_add_tsum_subtype_compl (s := T),
     (by ring : ε = ε / 3 + (ε / 3 + ε / 3))]
   refine (norm_add_le _ _).trans_lt (add_lt_add ?_ ?_)
   · rw [Finset.sum_sub_distrib, norm_sub_rev]
     simpa only [dist_eq_norm] using hn z hz
-  · rw [(hsuma.subtype _).of_norm.tsum_sub (hsumb.subtype _).of_norm]
-    refine (norm_sub_le _ _).trans_lt (add_lt_add ?_ ?_)
-    · refine ((norm_tsum_le_tsum_norm (hsuma.subtype _)).trans ?_).trans_lt htail
-      exact (hsuma.subtype _).tsum_le_tsum (fun k => hbound k) (hsum.subtype _)
-    · refine ((norm_tsum_le_tsum_norm (hsumb.subtype _)).trans ?_).trans_lt htail
-      exact (hsumb.subtype _).tsum_le_tsum (fun k => hlimbound k) (hsum.subtype _)
+  · exact (congrArg norm ((hA.subtype _).tsum_sub (hB.subtype _))).trans_lt
+      ((norm_sub_le _ _).trans_lt (add_lt_add hA' hB'))
 
 /-- On every closed ball with a summable exponential-generating majorant, the
 rescaled Jensen polynomials converge uniformly to their limiting series. -/

@@ -290,7 +290,7 @@ theorem separatedCharacteristicFinMatrix_hasNonnegCoeffs {h m : ℕ}
   · exact hasNonnegCoeffs_X
   · exact hasNonnegCoeffs_zero
 
-private lemma separatedCharacteristicFinMatrix_has2x2 {h m : ℕ}
+private theorem separatedCharacteristicFinMatrix_has2x2 {h m : ℕ}
     {a : Fin (h + m) → ℝ} {b : Fin m → ℝ}
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, b j ≤ 0)
     (i₁ i₂ j₁ j₂ : Fin (h + m)) (hi : i₁ ≤ i₂) (hj : j₁ ≤ j₂) :
@@ -299,62 +299,46 @@ private lemma separatedCharacteristicFinMatrix_has2x2 {h m : ℕ}
       (separatedCharacteristicFinMatrix a b i₁ j₂)
       (separatedCharacteristicFinMatrix a b i₂ j₁)
       (separatedCharacteristicFinMatrix a b i₂ j₂) := by
-  rw [separatedCharacteristicFinMatrix_eq_constantEntry,
-    separatedCharacteristicFinMatrix_eq_constantEntry,
-    separatedCharacteristicFinMatrix_eq_constantEntry,
-    separatedCharacteristicFinMatrix_eq_constantEntry]
+  simp only [separatedCharacteristicFinMatrix_eq_constantEntry]
   intro s t hs ht
   have hnonneg (i j : Fin (h + m)) :
       0 ≤ separatedCharacteristicConstantEntry a b i j :=
     separatedCharacteristicConstantEntry_nonneg ha hb i j
-  have hdet := separatedCharacteristicConstantEntry_det_nonneg
-    ha hb i₁ i₂ j₁ j₂ hi hj
+  have haff := interl_const_entries_affine_of_det_nonneg (t := t)
+    (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₁) (hnonneg i₂ j₂) hs
+    (separatedCharacteristicConstantEntry_det_nonneg ha hb i₁ i₂ j₁ j₂ hi hj)
   by_cases hi₁ : (i₁ : ℕ) + 1 < h
   · by_cases hi₂ : (i₂ : ℕ) + 1 < h
-    · simpa [hi₁, hi₂] using interl_const_entries_affine_of_det_nonneg
-        (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₁)
-        (hnonneg i₂ j₂) hs hdet
+    · simpa [hi₁, hi₂] using haff
     · by_cases hj10 : (j₁ : ℕ) = 0
       · by_cases hj20 : (j₂ : ℕ) = 0
-        · have hj_eq : j₁ = j₂ := Fin.ext (by lia)
-          subst j₂
+        · obtain rfl : j₁ = j₂ := Fin.ext (by lia)
           simpa [hi₁, hi₂, hj10] using interl_separatedCharacteristicAffineX_self
             (hnonneg i₁ j₁) hs
-        · have hj1i2 : j₁ < i₂ := by lia
-          have hzero : separatedCharacteristicConstantEntry a b i₂ j₁ = 0 := by
-            unfold separatedCharacteristicConstantEntry
-            simp only [hi₂, ite_false]
-            exact separatedCharacteristicScalarEntry_eq_zero_of_lt hj1i2
+        · have hzero : separatedCharacteristicConstantEntry a b i₂ j₁ = 0 := by
+            simpa [separatedCharacteristicConstantEntry, hi₂] using
+              separatedCharacteristicScalarEntry_eq_zero_of_lt (show j₁ < i₂ by lia)
           simpa [hi₁, hi₂, hj10, hj20, hzero] using
             interl_separatedCharacteristicConstant_X
               (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₂) hs ht
-      · have hj20 : (j₂ : ℕ) ≠ 0 := by lia
-        simpa [hi₁, hi₂, hj10, hj20] using
-          interl_const_entries_affine_of_det_nonneg
-            (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₁)
-            (hnonneg i₂ j₂) hs hdet
+      · simpa [hi₁, hi₂, hj10, show (j₂ : ℕ) ≠ 0 by lia] using haff
   · have hi₂ : ¬(i₂ : ℕ) + 1 < h := by lia
     have hanti (j : Fin (h + m)) :
         separatedCharacteristicConstantEntry a b i₂ j ≤
           separatedCharacteristicConstantEntry a b i₁ j := by
-      unfold separatedCharacteristicConstantEntry
-      simp only [hi₁, hi₂, ite_false]
-      exact separatedCharacteristicScalarEntry_antitone_row ha hb i₁ i₂ j hi
+      simpa [separatedCharacteristicConstantEntry, hi₁, hi₂] using
+        separatedCharacteristicScalarEntry_antitone_row ha hb i₁ i₂ j hi
     by_cases hj10 : (j₁ : ℕ) = 0
     · by_cases hj20 : (j₂ : ℕ) = 0
-      · have hj_eq : j₁ = j₂ := Fin.ext (by lia)
-        subst j₂
+      · obtain rfl : j₁ = j₂ := Fin.ext (by lia)
         simpa [hi₁, hi₂, hj10, separatedCharacteristicConstantEntry] using
           interl_separatedCharacteristicQuadratic_self (hanti j₁) hs
       · simpa [hi₁, hi₂, hj10, hj20, separatedCharacteristicConstantEntry] using
           interl_separatedCharacteristicLinear_quadratic
             (hanti j₁) (hnonneg i₂ j₂) (hanti j₂)
-            (by simpa [mul_comm] using hdet) hs ht
-    · have hj20 : (j₂ : ℕ) ≠ 0 := by lia
-      simpa [hi₁, hi₂, hj10, hj20] using
-        interl_const_entries_affine_of_det_nonneg
-          (hnonneg i₁ j₁) (hnonneg i₁ j₂) (hnonneg i₂ j₁)
-          (hnonneg i₂ j₂) hs hdet
+            (by simpa [mul_comm] using
+              separatedCharacteristicConstantEntry_det_nonneg ha hb i₁ i₂ j₁ j₂ hi hj) hs ht
+    · simpa [hi₁, hi₂, hj10, show (j₂ : ℕ) ≠ 0 by lia] using haff
 
 /-- The row-major list form used by the matrix-interlacing API. -/
 def separatedCharacteristicMatrix {h m : ℕ}
