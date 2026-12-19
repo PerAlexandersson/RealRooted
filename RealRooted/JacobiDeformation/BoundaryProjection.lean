@@ -74,54 +74,26 @@ private theorem diagonal_weight_summand_factorization
         ((-1 : ℝ) ^ l * (n.choose l : ℝ) *
           risingFactorial (b + (j : ℝ)) l *
           risingFactorial ((s + ((2 * j : ℕ) : ℝ)) + (l : ℝ)) (n - l)) := by
-  have h1 : fallingFactorial ((j + l : ℕ) : ℝ) j =
-      ((j + l).descFactorial j : ℝ) := fallingFactorial_natCast _ _
-  have h2 : (((j + n).choose (j + l) : ℕ) : ℝ) *
-      (((j + l).descFactorial j : ℕ) : ℝ) =
+  have h2 : (((j + n).choose (j + l) : ℕ) : ℝ) * (((j + l).descFactorial j : ℕ) : ℝ) =
       (((j + n).descFactorial j : ℕ) : ℝ) * ((n.choose l : ℕ) : ℝ) := by
-    have hchoose := Nat.choose_mul (n := j + n) (k := j + l) (s := j)
-      (Nat.le_add_right j l)
-    have h1' : j + n - j = n := by lia
-    have h2' : j + l - j = l := by lia
-    rw [h1', h2'] at hchoose
-    calc
-      (((j + n).choose (j + l) : ℕ) : ℝ) *
-          (((j + l).descFactorial j : ℕ) : ℝ) =
-          ((j.factorial : ℝ) * ((j + n).choose (j + l) : ℝ)) *
-            ((j + l).choose j : ℝ) := by
-            rw [Nat.descFactorial_eq_factorial_mul_choose]
-            norm_num only [Nat.cast_mul]
-            ring
-      _ = (j.factorial : ℝ) *
-          (((j + n).choose (j + l) : ℝ) * ((j + l).choose j : ℝ)) := by ring
-      _ = (j.factorial : ℝ) * ((j + n).choose j : ℝ) * (n.choose l : ℝ) := by
-            rw [show ((j + n).choose (j + l) : ℝ) * ((j + l).choose j : ℝ) =
-              ((j + n).choose j : ℝ) * (n.choose l : ℝ) by
-                exact_mod_cast hchoose]
-            ring
-      _ = (((j + n).descFactorial j : ℕ) : ℝ) * (n.choose l : ℝ) := by
-            rw [Nat.descFactorial_eq_factorial_mul_choose]
-            norm_num only [Nat.cast_mul]
-  have h3 : risingFactorial b (j + l) =
-      risingFactorial b j * risingFactorial (b + (j : ℝ)) l := by
-    simpa using risingFactorial_add b j l
+    have hchoose : (((j + n).choose (j + l) : ℕ) : ℝ) * ((j + l).choose j : ℝ) =
+        ((j + n).choose j : ℝ) * (n.choose l : ℝ) := by
+      exact_mod_cast by
+        simpa using Nat.choose_mul (n := j + n) (k := j + l) (s := j) (Nat.le_add_right j l)
+    rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose]
+    push_cast
+    linear_combination (j.factorial : ℝ) * hchoose
   have h4 : risingFactorial s (j + n + j) =
       risingFactorial s ((j + l) + j) *
         risingFactorial ((s + ((2 * j : ℕ) : ℝ)) + (l : ℝ)) (n - l) := by
-    have he : j + n + j = ((j + l) + j) + (n - l) := by lia
-    rw [he, risingFactorial_add]
-    have hcast : (((j + l) + j : ℕ) : ℝ) = ((2 * j : ℕ) : ℝ) + (l : ℝ) := by
-      push_cast
-      ring
-    rw [hcast]
+    rw [show j + n + j = ((j + l) + j) + (n - l) by lia, risingFactorial_add]
+    push_cast
     ring_nf
-  have hden1 : risingFactorial s ((j + l) + j) ≠ 0 :=
-    (risingFactorial_pos _ hs).ne'
-  have hden2 : risingFactorial s (j + n + j) ≠ 0 :=
-    (risingFactorial_pos _ hs).ne'
-  have hpow : (-1 : ℝ) ^ (j + l) = (-1 : ℝ) ^ j * (-1 : ℝ) ^ l :=
-    pow_add _ _ _
-  rw [h1, hpow, h3, div_mul_eq_mul_div, div_eq_div_iff hden1 hden2, h4]
+  have h3 : risingFactorial b (j + l) =
+      risingFactorial b j * risingFactorial (b + (j : ℝ)) l := by
+    simpa using risingFactorial_add b j l
+  rw [fallingFactorial_natCast, pow_add, h3, div_mul_eq_mul_div,
+    div_eq_div_iff (risingFactorial_pos _ hs).ne' (risingFactorial_pos _ hs).ne', h4]
   linear_combination ((-1 : ℝ) ^ j * (-1 : ℝ) ^ l * risingFactorial b j *
     risingFactorial (b + (j : ℝ)) l *
     risingFactorial ((s + ((2 * j : ℕ) : ℝ)) + (l : ℝ)) (n - l) *

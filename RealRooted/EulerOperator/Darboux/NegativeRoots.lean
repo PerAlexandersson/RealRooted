@@ -73,60 +73,47 @@ theorem darbouxOperator (hf : SimpleNegRooted f d) {a b : ℝ} (ha : 0 < a) (hb 
   have hcoeff_gt : ∀ k, d < k → f.coeff k = 0 := fun k hk =>
     coeff_eq_zero_of_natDegree_lt (hf.natDegree_eq ▸ hk)
   have hcoeff : ∀ k : ℕ,
-      F.coeff (k + 1) = (k + 1 + a) * f.coeff (k + 1) + (b - k) * f.coeff k := by
-    intro k
+      F.coeff (k + 1) = (k + 1 + a) * f.coeff (k + 1) + (b - k) * f.coeff k := fun k => by
     rw [hF, coeff_darbouxOperator_succ]
     ring
   have hcoeff0 : F.coeff 0 = a * f.coeff 0 := by
     rw [coeff_zero_eq_eval_zero, coeff_zero_eq_eval_zero, hF, darbouxOperator_eval_zero]
   have htop_pos : 0 < F.coeff (d + 1) := by
     rw [hcoeff, hcoeff_gt (d + 1) (by lia), mul_zero, zero_add]
-    have := hf.pos
-    rw [HasPosLeadingCoeff, leadingCoeff, hf.natDegree_eq] at this
-    exact mul_pos (by linarith) this
+    refine mul_pos (by linarith) ?_
+    simpa [HasPosLeadingCoeff, leadingCoeff, hf.natDegree_eq] using hf.pos
   have hdeg : F.natDegree = d + 1 := by
     refine natDegree_eq_of_le_of_coeff_ne_zero
       ((natDegree_le_iff_coeff_eq_zero).mpr fun j hj => ?_) htop_pos.ne'
     obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by lia⟩
-    rw [hcoeff, hcoeff_gt (k + 1) (by lia), hcoeff_gt k (by lia)]
-    ring
+    simp [hcoeff, hcoeff_gt (k + 1) (by lia), hcoeff_gt k (by lia)]
   have hpos : HasPosLeadingCoeff F := by rwa [HasPosLeadingCoeff, leadingCoeff, hdeg]
   have hrec : F = (C a + C b * X) * f + X * (1 - X) * f.derivative := by
     rw [hF, RealRooted.darbouxOperator, map_neg]
     ring
-  have hv : ∀ r, f.IsRoot r → (X * (1 - X) : ℝ[X]).eval r < 0 := by
-    intro r hr
-    have := hf.isRoot_neg hr
-    simp only [eval_mul, eval_X, eval_sub, eval_one]
-    nlinarith
+  have hv : ∀ r, f.IsRoot r → (X * (1 - X) : ℝ[X]).eval r < 0 := fun r hr => by
+    simpa using mul_neg_of_neg_of_pos (hf.isRoot_neg hr)
+      (sub_pos.2 ((hf.isRoot_neg hr).trans one_pos))
   have hinterl : StrictInterl f F := by
     rw [hrec]
     exact MaWang.strictInterl_derivative_of_nonpos_of_splits hf.splits
       (by rw [← hrec, hdeg, hf.natDegree_eq]; lia) (by rw [← hrec, hdeg, hf.natDegree_eq])
       (hrec ▸ hpos) hf.pos fun r hr => (hv r hr).le
-  have hno : ∀ r : ℝ, ¬ (f.IsRoot r ∧ F.IsRoot r) := by
-    rintro r ⟨hr, hFr⟩
+  have hno : ∀ r : ℝ, ¬ (f.IsRoot r ∧ F.IsRoot r) := fun r ⟨hr, hFr⟩ => by
     have hval : F.eval r = (X * (1 - X) : ℝ[X]).eval r * f.derivative.eval r := by
-      rw [hF, darbouxOperator_eval_isRoot _ _ hr]
-      simp
-    rw [hFr.eq_zero] at hval
-    exact mul_ne_zero (hv r hr).ne (hf.simple.eval_derivative_ne_zero hr) hval.symm
+      rw [hF, darbouxOperator_eval_isRoot _ _ hr]; simp
+    exact mul_ne_zero (hv r hr).ne (hf.simple.eval_derivative_ne_zero hr)
+      (hval.symm.trans hFr.eq_zero)
   refine ⟨⟨hdeg, hpos, fun k => ?_, by rw [hcoeff0]; exact mul_pos ha hf.coeff_zero_pos,
     hinterl.2.1.2, (hinterl.hasSimpleRoots_of_no_common_root hno).2⟩, hinterl,
     fun r hr hFr => hno r ⟨hr, hFr⟩⟩
   rcases k with _ | k
-  · rw [hcoeff0]
-    exact mul_nonneg ha.le (hf.nonneg 0)
+  · exact hcoeff0 ▸ mul_nonneg ha.le (hf.nonneg 0)
   rw [hcoeff]
   rcases le_or_gt k d with hk | hk
-  · have : (k : ℝ) ≤ d := by exact_mod_cast hk
-    have h1 := hf.nonneg (k + 1)
-    have h2 := hf.nonneg k
-    have : (0 : ℝ) ≤ b - k := by linarith
-    positivity
-  · rw [hcoeff_gt (k + 1) (by lia), hcoeff_gt k hk]
-    ring_nf
-    rfl
+  · exact add_nonneg (mul_nonneg (by positivity) (hf.nonneg _))
+      (mul_nonneg (sub_nonneg.2 (hb.le.trans' (by exact_mod_cast hk))) (hf.nonneg _))
+  · simp [hcoeff_gt (k + 1) (by lia), hcoeff_gt k hk]
 
 end SimpleNegRooted
 

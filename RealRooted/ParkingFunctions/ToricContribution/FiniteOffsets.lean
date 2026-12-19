@@ -450,49 +450,35 @@ theorem consecutive_signedTriangleFamily_strictInterlSameDegree
     (jPolynomial m ε) d d
   let B := signedTriangleFamily ((ε : ℝ) + 1 / 2)
     (jPolynomial m ε) (d + 1) (d + 1)
-  have hm_pos : 0 < m := by lia
-  have hd_row : d ≤ m - 1 := by lia
-  have hd_next : d + 1 ≤ m - 1 := by lia
-  have hH_data : IntervalRootData H (m - 2) := by
-    simpa only [H] using upperOffDiagonal_intervalRootData m ε d hm hd
-  have hA_data : IntervalRootData A (m - 1) := by
-    simpa only [A] using signedTriangleFamily_self_intervalRootData m ε d hm_pos hd_row
-  have hB_data : IntervalRootData B (m - 1) := by
-    simpa only [B] using signedTriangleFamily_self_intervalRootData m ε (d + 1) hm_pos hd_next
-  have heigenvalue : 0 < eigenvalue := by
-    simpa only [eigenvalue] using diagonalEigenvalue_pos m ε d hm hd
-  have hhorizontal : B = insertionOperator a b H := by
-    simpa only [B, H, a, b] using signedTriangleFamily_succ_eq_insertionOperator m ε d
+  have hH_data : IntervalRootData H (m - 2) := upperOffDiagonal_intervalRootData m ε d hm hd
+  have hA_data : IntervalRootData A (m - 1) :=
+    signedTriangleFamily_self_intervalRootData m ε d (by lia) (by lia)
+  have hB_data : IntervalRootData B (m - 1) :=
+    signedTriangleFamily_self_intervalRootData m ε (d + 1) (by lia) (by lia)
+  have heigenvalue : 0 < eigenvalue := diagonalEigenvalue_pos m ε d hm hd
+  have hhorizontal : B = insertionOperator a b H :=
+    signedTriangleFamily_succ_eq_insertionOperator m ε d
   apply StrictInterlSameDegree.of_strictInterl_of_no_common
     (consecutive_signedTriangleFamily_strictInterl m ε d hm hd)
   · change B.natDegree = (C eigenvalue * A).natDegree
-    rw [hB_data.natDegree_eq, natDegree_C_mul heigenvalue.ne',
-      hA_data.natDegree_eq]
+    rw [hB_data.natDegree_eq, natDegree_C_mul heigenvalue.ne', hA_data.natDegree_eq]
   · intro r hrB hr_scaledA
-    have hrA : A.IsRoot r := by
-      rw [Polynomial.IsRoot.def] at hr_scaledA ⊢
-      simp only [eval_mul, eval_C] at hr_scaledA
-      exact (mul_eq_zero.mp hr_scaledA).resolve_left heigenvalue.ne'
-    have hrI := hB_data.roots_mem_Ioo r
-      ((mem_roots (hB_data.ne_zero)).mpr hrB)
+    have hrI := hB_data.roots_mem_Ioo r ((mem_roots hB_data.ne_zero).mpr hrB)
     have hrelation := congrArg (Polynomial.eval r)
       (signedTriangleFamily_diagonal_relation m ε d)
-    have hAeval : A.eval r = 0 := hrA
+    change (C eigenvalue * A - B).eval r = (C (3 / 2 : ℝ) * (1 - X) * H).eval r at hrelation
+    have hrA : A.eval r = 0 := (mul_eq_zero.1 (by
+      simpa only [IsRoot.def, eval_mul, eval_C] using hr_scaledA :
+        eigenvalue * A.eval r = 0)).resolve_left heigenvalue.ne'
     have hBeval : B.eval r = 0 := hrB
-    change (C eigenvalue * A - B).eval r =
-      (C (3 / 2 : ℝ) * (1 - X) * H).eval r at hrelation
-    simp only [eval_sub, eval_mul, eval_C, hAeval, hBeval, mul_zero,
-      sub_self, eval_one, eval_X] at hrelation
-    have hfactor : (3 / 2 : ℝ) * (1 - r) ≠ 0 :=
-      mul_ne_zero (by norm_num) (sub_ne_zero.mpr hrI.2.ne')
     have hrH : H.IsRoot r := by
-      rw [Polynomial.IsRoot.def]
-      exact (mul_eq_zero.mp hrelation.symm).resolve_left hfactor
-    have hr_insert : (insertionOperator a b H).IsRoot r := by rwa [← hhorizontal]
+      simp only [eval_mul, eval_C, eval_sub, eval_one, eval_X, hrA, hBeval, mul_zero,
+        sub_self] at hrelation
+      exact (mul_eq_zero.mp hrelation.symm).resolve_left
+        (mul_ne_zero (by norm_num) (sub_ne_zero.mpr hrI.2.ne'))
     exact insertionOperator_no_common_root a b
-      (fun x hx => hH_data.roots_mem_Ioo x
-        ((mem_roots (hH_data.ne_zero)).mpr hx))
-      hH_data.eval_derivative_ne_zero r hrH hr_insert
+      (fun x hx => hH_data.roots_mem_Ioo x ((mem_roots hH_data.ne_zero).mpr hx))
+      hH_data.eval_derivative_ne_zero r hrH (hhorizontal ▸ hrB)
 
 /-- The strict adjacent-diagonal comparison written as increasing indexed
 root inequalities. -/

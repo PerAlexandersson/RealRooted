@@ -132,30 +132,27 @@ lemma summable_inv_factorial_mul_pow (r : ℝ) :
 /-- The formal coefficients of `sec + tan` agree with the analytic ones. -/
 theorem eulerCoeff_eq_eulerG (k : ℕ) : eulerCoeff k = eulerG k := by
   -- Cauchy product identity on `(0, 1/2]`
-  set ser : ℕ → ℝ := fun n => ∑ kl ∈ Finset.antidiagonal n, eulerG kl.1 * coeff kl.2 cosS
-    with hser
+  set ser : ℕ → ℝ := fun n => coeff n (PowerSeries.mk eulerG * cosS) with hser
   have hprod : ∀ z : ℝ, |z| ≤ 1 / 2 →
       HasSum (fun n => ser n * z ^ n) (1 + Real.sin z) ∧
       Summable (fun n => ‖ser n * z ^ n‖) := by
     intro z hz
     have hf := summable_abs_eulerG z hz
-    have hg : Summable (fun n => ‖coeff n cosS * z ^ n‖) := by
-      refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
-        (Real.summable_pow_div_factorial |z|)
-      rw [Real.norm_eq_abs, abs_mul, abs_pow]
-      have := abs_coeff_cosS_le n
-      calc |coeff n cosS| * |z| ^ n ≤ 1 / (n.factorial : ℝ) * |z| ^ n :=
-            mul_le_mul_of_nonneg_right this (by positivity)
-        _ = |z| ^ n / n.factorial := by ring
+    have hg : Summable (fun n => ‖coeff n cosS * z ^ n‖) :=
+      Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => by
+        rw [Real.norm_eq_abs, abs_mul, abs_pow]
+        exact (mul_le_mul_of_nonneg_right (abs_coeff_cosS_le n) (by positivity)).trans_eq
+          (by ring)) (Real.summable_pow_div_factorial |z|)
     have heq := tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hf hg
     have hsn := summable_norm_sum_mul_antidiagonal_of_summable_norm hf hg
-    have hterm : ∀ n, ∑ kl ∈ Finset.antidiagonal n, eulerG kl.1 * z ^ kl.1 *
-        (coeff kl.2 cosS * z ^ kl.2) = ser n * z ^ n := by
-      intro n
-      rw [hser, Finset.sum_mul]; apply Finset.sum_congr rfl
-      intro kl hkl
-      rw [Finset.mem_antidiagonal] at hkl
-      rw [← hkl, pow_add]; ring
+    have hterm : ∀ n, ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n, eulerG kl.1 * z ^ kl.1 *
+        (coeff kl.2 cosS * z ^ kl.2) = ser n * z ^ n := fun n => by
+      rw [hser]
+      dsimp only
+      rw [coeff_mul, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun kl hkl => ?_
+      rw [coeff_mk, ← Finset.HasAntidiagonal.mem_antidiagonal.1 hkl, pow_add]
+      ring
     simp_rw [hterm] at heq hsn
     refine ⟨?_, hsn⟩
     rw [(hasSum_eulerG z hz).tsum_eq, (hasSum_coeff_cosS z).tsum_eq,
@@ -165,33 +162,18 @@ theorem eulerCoeff_eq_eulerG (k : ℕ) : eulerCoeff k = eulerG k := by
   -- uniqueness
   have hd : ∀ n, ser n - coeff n (1 + sinS) = 0 := by
     apply powerSeries_coeff_eq_zero _ (1 / 2) (by norm_num)
-    · have h1 := (hprod (1 / 2) (by rw [abs_of_pos (by norm_num)])).2
-      have h2 := summable_inv_factorial_mul_pow (1 / 2)
-      refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) (h1.add h2)
+    · refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
+        ((hprod (1 / 2) (by rw [abs_of_pos (by norm_num)])).2.add
+          (summable_inv_factorial_mul_pow (1 / 2)))
       rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      have := abs_coeff_one_add_sinS_le n
-      have e := abs_sub (ser n) (coeff n (1 + sinS))
-      have hp : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
-      nlinarith
+      nlinarith [abs_coeff_one_add_sinS_le n, abs_sub (ser n) (coeff n (1 + sinS)),
+        pow_pos (by norm_num : (0 : ℝ) < 1 / 2) n]
     · intro z hz hzr
-      have h1 := (hprod z (by rw [abs_of_pos hz]; exact hzr)).1
-      have h2 := hasSum_coeff_one_add_sinS z
-      have := h1.sub h2
-      rw [sub_self] at this
-      convert this using 1
-      funext n; ring
-  have hmul : (PowerSeries.mk eulerG) * cosS = eulerS * cosS := by
-    rw [eulerS_mul_cosS]
-    ext n
-    rw [coeff_mul]
-    have := hd n
-    rw [hser] at this
-    simp only [coeff_mk]
-    linarith
-  have hcos : cosS ≠ 0 := by
-    intro h0
-    simpa [h0] using constantCoeff_cosS
-  rw [eulerCoeff, ← mul_right_cancel₀ hcos hmul, coeff_mk]
+      simpa [sub_mul] using (hprod z (by rwa [abs_of_pos hz])).1.sub (hasSum_coeff_one_add_sinS z)
+  have hmul : (PowerSeries.mk eulerG) * cosS = eulerS * cosS :=
+    PowerSeries.ext fun n => by rw [eulerS_mul_cosS]; exact sub_eq_zero.1 (hd n)
+  rw [eulerCoeff, ← mul_right_cancel₀ (fun h0 => by simpa [h0] using constantCoeff_cosS) hmul,
+    coeff_mk]
 
 /-! ### The alternating and absolute sums `T_s`, `S_s` over odd `m ≥ 3` -/
 

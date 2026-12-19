@@ -399,61 +399,40 @@ theorem bottomRookExtension_isNonNestingPlacement
     (truncatedStaircase n (i + 1)).IsNonNestingPlacement
       (bottomRookExtension i c Q) := by
   classical
+  have hmem : ∀ x ∈ bottomRookExtension i c Q,
+      x = (i, c) ∨ ∃ a ∈ Q, x = (a.1, a.2 + (c + 1)) := fun x hx => by
+    simpa [bottomRookExtension, unshiftColumnsAfter, eq_comm] using hx
+  have hcell : ∀ a ∈ Q, a.1 < i ∧ a.2 < n - c - 1 - a.1 := fun ⟨r, k⟩ ha => by
+    simpa using hQ.1 ha
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
-    rw [bottomRookExtension] at hx
-    rcases Finset.mem_insert.mp hx with rfl | hx
+    rcases hmem x hx with rfl | ⟨a, ha, rfl⟩
     · exact hbottom
-    · rw [unshiftColumnsAfter] at hx
-      rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-      rcases a with ⟨row, col⟩
-      have ha_cell := hQ.1 ha
-      rw [mem_truncatedStaircase_cells] at ha_cell ⊢
-      have hcol_row : col + row < n - c - 1 := Nat.add_lt_of_lt_sub ha_cell.2
-      refine ⟨Nat.lt_trans ha_cell.1 (Nat.lt_succ_self i), ?_⟩
-      exact Nat.lt_sub_iff_add_lt.mpr (by lia)
+    · have := hcell a ha
+      rw [mem_truncatedStaircase_cells]
+      lia
   · intro x hx y hy hxy
-    rw [bottomRookExtension] at hx hy
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · exact (hxy rfl).elim
-      · rw [unshiftColumnsAfter] at hy
-        rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-        have hb_cell := hQ.1 hb
-        rw [mem_truncatedStaircase_cells] at hb_cell
-        exact ne_of_gt hb_cell.1
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · rw [unshiftColumnsAfter] at hx
-        rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-        have ha_cell := hQ.1 ha
-        rw [mem_truncatedStaircase_cells] at ha_cell
-        exact ne_of_lt ha_cell.1
-      · rw [unshiftColumnsAfter] at hx hy
-        rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-        rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-        have hab : a ≠ b := by
-          intro hab
-          subst b
-          exact hxy rfl
-        exact hQ.2.1 a ha b hb hab
+    rcases hmem x hx with rfl | ⟨a, ha, rfl⟩ <;> rcases hmem y hy with rfl | ⟨b, hb, rfl⟩
+    · exact (hxy rfl).elim
+    · have := hcell b hb
+      dsimp only
+      lia
+    · have := hcell a ha
+      dsimp only
+      lia
+    · exact hQ.2.1 a ha b hb fun h => hxy (h ▸ rfl)
   · intro x hx y hy hrow
-    rw [bottomRookExtension] at hx hy
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · exact (Nat.lt_irrefl i hrow).elim
-      · rw [unshiftColumnsAfter] at hy
-        rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-        have hb_cell := hQ.1 hb
-        rw [mem_truncatedStaircase_cells] at hb_cell
-        exact (not_lt_of_ge (Nat.le_of_lt hb_cell.1) hrow).elim
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · rw [unshiftColumnsAfter] at hx
-        rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-        lia
-      · rw [unshiftColumnsAfter] at hx hy
-        rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-        rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-        exact Nat.add_lt_add_right (hQ.2.2 a ha b hb hrow) (c + 1)
+    rcases hmem x hx with rfl | ⟨a, ha, rfl⟩ <;> rcases hmem y hy with rfl | ⟨b, hb, rfl⟩
+    · exact (Nat.lt_irrefl i hrow).elim
+    · have := hcell b hb
+      dsimp only at hrow ⊢
+      lia
+    · have := hcell a ha
+      dsimp only at hrow ⊢
+      lia
+    · have := hQ.2.2 a ha b hb hrow
+      dsimp only at hrow ⊢
+      lia
 
 /-- Shifting a valid remainder back right and reinserting the bottom-row rook
 increases cardinality by one. -/

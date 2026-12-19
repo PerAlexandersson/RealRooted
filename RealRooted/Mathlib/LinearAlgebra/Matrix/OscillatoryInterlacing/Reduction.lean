@@ -136,9 +136,8 @@ private theorem whitneyClearColumnLowerAux_spec {N : ℕ}
   intro t ht
   induction t with
   | zero =>
-      have hone :
-          (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ).IsTotallyNonneg := by simp
-      exact ⟨hone, by simp [whitneyClearColumnLowerAux, whitneyClearColumnAux]⟩
+      exact ⟨by simp [whitneyClearColumnLowerAux],
+        by simp [whitneyClearColumnLowerAux, whitneyClearColumnAux]⟩
   | succ t ih =>
       have htActive : t < N - (c.val + 1) := by lia
       obtain ⟨hL, hfactor⟩ := ih htActive.le
@@ -147,45 +146,22 @@ private theorem whitneyClearColumnLowerAux_spec {N : ℕ}
       let s : Fin N := ⟨N - (t + 1), by lia⟩
       let B := whitneyClearColumnAux A c t
       let L := whitneyClearColumnLowerAux A c t
-      have hsval : s.succ.val = N - t := by simp [s]; lia
-      have hsc : c.val + 1 < s.succ.val := by rw [hsval]; lia
-      have hBdetne : B.det ≠ 0 := by rw [hBdet]; exact hdet
-      have hclear : whitneyClearColumnAux A c (t + 1) =
-          if B s.succ c = 0 then B else whitneyEliminateAt B s c := by
-        rw [whitneyClearColumnAux, dite_eq_left htActive]
-      have hlower : whitneyClearColumnLowerAux A c (t + 1) =
-          if B s.succ c = 0 then L
-          else L * Matrix.transvection s.succ s.castSucc
-            (B s.succ c / B s.castSucc c) := by
-        rw [whitneyClearColumnLowerAux, dite_eq_left htActive]
-      rw [hclear, hlower]
+      have hsc : c.val + 1 < s.succ.val := by simp [s]; lia
+      rw [whitneyClearColumnAux, whitneyClearColumnLowerAux, dite_eq_left htActive,
+        dite_eq_left htActive]
       by_cases hzero : B s.succ c = 0
       · rw [ite_eq_left hzero, ite_eq_left hzero]
         exact ⟨hL, hfactor⟩
       · rw [ite_eq_right hzero, ite_eq_right hzero]
-        have htarget : 0 < B s.succ c :=
-          lt_of_le_of_ne (hB.nonneg s.succ c) (Ne.symm hzero)
+        have htarget : 0 < B s.succ c := lt_of_le_of_ne (hB.nonneg s.succ c) (Ne.symm hzero)
         have hpivot : 0 < B s.castSucc c := by
-          have hpred := hB.column_pred_pos_of_det_ne_zero hBdetne c s.succ
+          simpa using hB.column_pred_pos_of_det_ne_zero (hBdet ▸ hdet) c s.succ
             (by simpa using hsc) hBprefix htarget
-          simpa using hpred
-        have hratio : 0 ≤ B s.succ c / B s.castSucc c :=
-          div_nonneg htarget.le hpivot.le
-        have hE := isTotallyNonneg_transvection_succ_castSucc s _ hratio
-        have hLE : (L * Matrix.transvection s.succ s.castSucc
-            (B s.succ c / B s.castSucc c)).IsTotallyNonneg :=
-          (hL.toRect.mul hE.toRect).toSquare
-        refine ⟨hLE, ?_⟩
-        calc
-          A = L * B := hfactor
-          _ = L * (Matrix.transvection s.succ s.castSucc
-              (B s.succ c / B s.castSucc c) *
-                whitneyEliminateAt B s c) := by
-            rw [← whitneyRestoreFirst_eq_transvection_mul,
-              whitneyRestoreFirst_eliminateAt]
-          _ = (L * Matrix.transvection s.succ s.castSucc
-              (B s.succ c / B s.castSucc c)) *
-                whitneyEliminateAt B s c := by rw [Matrix.mul_assoc]
+        refine ⟨(hL.toRect.mul (isTotallyNonneg_transvection_succ_castSucc s _
+          (div_nonneg htarget.le hpivot.le)).toRect).toSquare, ?_⟩
+        rw [Matrix.mul_assoc, ← whitneyRestoreFirst_eq_transvection_mul,
+          whitneyRestoreFirst_eliminateAt]
+        exact hfactor
 
 private theorem whitneyClearColumnLowerAux_prefix_block {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (c : Fin (N + 1)) :

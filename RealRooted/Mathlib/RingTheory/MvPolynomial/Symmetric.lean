@@ -56,16 +56,13 @@ theorem IsSymmetric.eq_sum_C_mul_esymm {R : Type*} [CommRing R] {n : ℕ}
         esymm (Fin n) R k := by
   classical
   have ind_apply : ∀ (s : Finset (Fin n)) j,
-      (∑ i ∈ s, Finsupp.single i 1 : Fin n →₀ ℕ) j = if j ∈ s then 1 else 0 := by
-    intro s j
+      (∑ i ∈ s, Finsupp.single i 1 : Fin n →₀ ℕ) j = if j ∈ s then 1 else 0 := fun s j => by
     simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
   have ind_inj : ∀ s t : Finset (Fin n),
       (∑ i ∈ s, Finsupp.single i 1 : Fin n →₀ ℕ) = ∑ i ∈ t, Finsupp.single i 1 ↔ s = t := by
-    refine fun s t => ⟨fun h => ?_, fun h => h ▸ rfl⟩
-    ext j
-    have := congrArg (· j) h
-    simp only [ind_apply] at this
-    split_ifs at this <;> simp_all
+    exact fun s t => ⟨fun h => Finset.ext fun j => by
+      have := congrArg (· j) h; simp only [ind_apply] at this; split_ifs at this <;> simp_all,
+      fun h => h ▸ rfl⟩
   have symm : ∀ s t : Finset (Fin n), s.card = t.card →
       P.coeff (∑ i ∈ s, Finsupp.single i 1) = P.coeff (∑ i ∈ t, Finsupp.single i 1) := by
     intro s t hst
@@ -73,28 +70,21 @@ theorem IsSymmetric.eq_sum_C_mul_esymm {R : Type*} [CommRing R] {n : ℕ}
     let σ : Equiv.Perm (Fin n) := Equiv.extendSubtype e
     have key := coeff_rename_mapDomain σ σ.injective P (∑ i ∈ s, Finsupp.single i 1)
     rw [hs σ] at key
-    rw [← key]
-    congr 1
-    ext j
+    refine key.symm.trans (congrArg _ (Finsupp.ext fun j => ?_))
     obtain ⟨j, rfl⟩ := σ.surjective j
     rw [Finsupp.mapDomain_apply_of_injective σ.injective, ind_apply, ind_apply]
-    by_cases hj : j ∈ s
-    · simp [hj, σ, Equiv.extendSubtype_mem e j hj]
-    · simp [hj, σ, Equiv.extendSubtype_not_mem e j hj]
+    by_cases hj : j ∈ s <;>
+      simp [hj, σ, Equiv.extendSubtype_mem e j, Equiv.extendSubtype_not_mem e j]
   ext m
   simp only [coeff_sum, coeff_C_mul, esymm_eq_sum_monomial, coeff_monomial]
   by_cases hm : ∀ i, m i ≤ 1
-  · set t := Finset.univ.filter (fun i => m i = 1)
-    have hmt : m = ∑ i ∈ t, Finsupp.single i 1 := by
-      ext j
-      rw [ind_apply]
-      have := hm j
-      by_cases h : m j = 1
-      · simp [t, h]
-      · simp only [t, Finset.mem_filter, Finset.mem_univ, h, and_false, ite_false]
-        lia
+  · obtain ⟨t, rfl⟩ : ∃ t : Finset (Fin n), m = ∑ i ∈ t, Finsupp.single i 1 :=
+      ⟨m.support, by
+        conv_lhs => rw [← Finsupp.sum_single m]
+        exact Finset.sum_congr rfl fun i hi => by
+          rw [Nat.le_antisymm (hm i) (Nat.pos_of_ne_zero (Finsupp.mem_support_iff.1 hi))]⟩
     have htn : t.card ≤ n := by simpa using Finset.card_le_univ t
-    simp_rw [hmt, ind_inj, Finset.sum_ite_eq', Finset.mem_powersetCard, Finset.subset_univ,
+    simp_rw [ind_inj, Finset.sum_ite_eq', Finset.mem_powersetCard, Finset.subset_univ,
       true_and, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_range,
       Nat.lt_succ_of_le htn, ite_true]
     rw [← Finset.sum_filter]
@@ -104,13 +94,10 @@ theorem IsSymmetric.eq_sum_C_mul_esymm {R : Type*} [CommRing R] {n : ℕ}
     obtain ⟨i, hi⟩ := hm
     rw [notMem_support_iff.1 fun (h : m ∈ P.support) =>
       absurd (monomial_le_degreeOf i h) (by have := hma i; lia)]
-    symm
-    refine Finset.sum_eq_zero fun k _ => ?_
-    refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun s _ => ?_)
-    rw [ite_eq_right_iff]
+    refine (Finset.sum_eq_zero fun k _ => mul_eq_zero_of_right _ (Finset.sum_eq_zero fun s _ =>
+      ite_eq_right_iff.2 ?_)).symm
     rintro rfl
-    rw [ind_apply] at hi
-    split_ifs at hi <;> lia
+    rw [ind_apply] at hi; split_ifs at hi <;> lia
 
 /-- Sum all variable permutations of a multivariate polynomial. -/
 noncomputable def symmetrizationSum

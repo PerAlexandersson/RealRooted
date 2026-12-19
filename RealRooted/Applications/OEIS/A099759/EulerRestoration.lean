@@ -33,35 +33,25 @@ private theorem endpointRow_flux_on_domain {n : ℕ} (hn : 8 ≤ n) {c : ℝ}
       (interiorRow (n + 1)).derivative.eval (-t) := by
   have ht0 : 0 < t := (amplitudeDomain_nonempty hn).1.trans_le ht.1
   have hmargin := interiorRow_root_margin hn ht hr
-  have he : |2 * ((n : ℝ) + 1) * (1 + (-t) ^ n)| ≤ 4 * ((n : ℝ) + 1) := by
-    have hpow := pow_le_one₀ ht0.le ht.2 (n := n)
-    have hb := abs_add_le (1 : ℝ) ((-t) ^ n)
-    rw [abs_one, abs_pow, abs_neg, abs_of_pos ht0] at hb
-    rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2),
-      abs_of_pos (by positivity : 0 < (n : ℝ) + 1)]
-    nlinarith
-  have hendpoint : |c * (1 + (-t) ^ (n + 2))| ≤ 2 := by
-    have hpow := pow_le_one₀ ht0.le ht.2 (n := n + 2)
-    have hb := abs_add_le (1 : ℝ) ((-t) ^ (n + 2))
-    rw [abs_one, abs_pow, abs_neg, abs_of_pos ht0] at hb
-    rw [abs_mul, abs_of_pos hc]
-    nlinarith [abs_nonneg (1 + (-t) ^ (n + 2))]
+  have h2 : ∀ k : ℕ, |1 + (-t) ^ k| ≤ 2 := fun k => by
+    have := pow_le_one₀ ht0.le ht.2 (n := k)
+    exact (abs_add_le _ _).trans (by rw [abs_one, abs_pow, abs_neg, abs_of_pos ht0]; linarith)
   let v := 2 * t * (1 + t) * (interiorRow (n + 1)).derivative.eval (-t)
   let q := c * (1 + (-t) ^ (n + 2)) -
     t * (2 * ((n : ℝ) + 1) * (1 + (-t) ^ n))
   have hq : |q| < t * |v| := by
     have hb := abs_sub (c * (1 + (-t) ^ (n + 2)))
       (t * (2 * ((n : ℝ) + 1) * (1 + (-t) ^ n)))
-    rw [abs_mul t _, abs_of_pos ht0] at hb
-    have he' := mul_le_mul_of_nonneg_left he ht0.le
+    rw [abs_mul c, abs_mul t, abs_mul, abs_mul, abs_of_pos hc, abs_of_pos ht0,
+      abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos (by positivity : 0 < (n : ℝ) + 1)] at hb
     have hm := mul_lt_mul_of_pos_left hmargin ht0
     change t * (2 * amplitudeBudget n t) < t * |v| at hm
     have hD : t * (2 * amplitudeBudget n t) = 2 * t * (4 * (n : ℝ) + 5) + 2 := by
       dsimp only [amplitudeBudget]
       linear_combination 2 * (mul_inv_cancel₀ ht0.ne')
-    rw [hD] at hm
     dsimp only [q]
-    nlinarith [Nat.cast_nonneg (α := ℝ) n]
+    nlinarith [Nat.cast_nonneg (α := ℝ) n, mul_le_mul_of_nonneg_left (h2 (n + 2)) hc.le,
+      mul_le_mul_of_nonneg_left (h2 n) (by positivity : 0 ≤ t * (2 * ((n : ℝ) + 1)))]
   have hval : (endpointRow (n + 2) c).eval (-t) = t * v + q := by
     have hrec := interiorRow_succ (n := n + 1) (by lia)
     simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right, Nat.add_sub_cancel] at hrec
@@ -70,24 +60,14 @@ private theorem endpointRow_flux_on_domain {n : ℕ} (hn : 8 ≤ n) {c : ℝ}
     simp only [eval_add, eval_mul, eval_C, eval_X, eval_one, eval_pow, eval_sub, hr.eq_zero]
     dsimp only [v, q]
     ring
+  have hv : 0 < |v| := by nlinarith [abs_nonneg q, abs_nonneg v]
   have hprod : 0 < (t * v + q) * v := by
-    rcases le_total 0 v with hv | hv
-    · rw [abs_of_nonneg hv] at hq
-      have hqlo := (abs_lt.mp hq).1
-      have hvpos : 0 < v := by nlinarith [abs_nonneg q]
-      exact mul_pos (by linarith) hvpos
-    · rw [abs_of_nonpos hv] at hq
-      have hqhi := (abs_lt.mp hq).2
-      have hvneg : v < 0 := by nlinarith [abs_nonneg q]
-      exact mul_pos_of_neg_of_neg (by linarith) hvneg
-  have hflux : 0 < ((t * v + q) *
-      (interiorRow (n + 1)).derivative.eval (-t)) * (2 * t * (1 + t)) := by
-    convert hprod using 1
-    dsimp only [v]
-    ring
-  have hfactor : 0 < 2 * t * (1 + t) := by positivity
+    nlinarith [neg_abs_le (q * v), abs_mul q v, sq_abs v, mul_lt_mul_of_pos_right hq hv]
   rw [hval]
-  exact ((mul_pos_iff.mp hflux).resolve_right (by intro hp; linarith [hp.2])).1
+  refine (mul_pos_iff_of_pos_left (by positivity : 0 < 2 * t * (1 + t))).1 ?_
+  convert hprod using 1
+  dsimp only [v]
+  ring
 
 /-- The endpoint flux has the same positive sign at every comparison root. -/
 private theorem endpointRow_flux {n : ℕ} (hn : 8 ≤ n) {c : ℝ}

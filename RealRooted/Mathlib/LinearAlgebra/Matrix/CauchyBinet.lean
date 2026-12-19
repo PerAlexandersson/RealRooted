@@ -107,45 +107,30 @@ theorem det_mul_eq_sum_minors [Fintype n] (A : Matrix m n R) (B : Matrix n m R)
         (B.submatrix (fun i => (e S i : n)) id).det := by
   classical
   rw [det_mul_eq_sum_fun]
-  set F : (m → n) → R := fun p => (A.submatrix id p).det * ∏ i, B (p i) i with hF
-  have hzero : ∀ p : m → n, ¬ Function.Injective p → F p = 0 := by
-    intro p hp
+  rw [← sum_filter_of_ne (p := Function.Injective) fun p _ h => by_contra fun hp => h <| by
     simp only [Function.Injective, not_forall] at hp
     obtain ⟨i, j, hij, hne⟩ := hp
-    simp only [hF]
-    rw [det_zero_of_column_eq hne (fun k => by simp [hij]), zero_mul]
-  rw [← sum_filter_of_ne (p := Function.Injective)
-    (fun p _ h => by_contra fun hp => h (hzero p hp))]
-  have hperm : ∀ (S : {S : Finset n // S.card = Fintype.card m}) (τ : Equiv.Perm m),
-      F (fun i => (e S (τ i) : n)) =
-        (A.submatrix id (fun i => (e S i : n))).det *
-          (Equiv.Perm.sign τ * ∏ i, B (e S (τ i)) i) := by
-    intro S τ
-    simp only [hF]
-    have : A.submatrix id (fun i => (e S (τ i) : n)) =
-        (A.submatrix id (fun i => (e S i : n))).submatrix id τ := by
-      ext; simp
-    rw [this, det_permute']
-    ring
+    rw [det_zero_of_column_eq hne (fun k => by simp [hij]), zero_mul]]
   have hS : ∀ S : {S : Finset n // S.card = Fintype.card m},
       (A.submatrix id (fun i => (e S i : n))).det * (B.submatrix (fun i => (e S i : n)) id).det
-        = ∑ τ : Equiv.Perm m, F (fun i => (e S (τ i) : n)) := by
+        = ∑ τ : Equiv.Perm m, (A.submatrix id (fun i => (e S (τ i) : n))).det *
+          ∏ i, B (e S (τ i)) i := by
     intro S
     rw [det_apply' (B.submatrix _ id), mul_sum]
-    exact sum_congr rfl fun τ _ => (hperm S τ).symm
+    refine sum_congr rfl fun τ _ => ?_
+    rw [show A.submatrix id (fun i => (e S (τ i) : n)) =
+      (A.submatrix id (fun i => (e S i : n))).submatrix id τ from rfl, det_permute']
+    simp only [submatrix_apply, id]
+    ring
   rw [sum_congr rfl fun S _ => hS S, ← Fintype.sum_prod_type']
   refine (sum_bij (fun x _ => fun i => (e x.1 (x.2 i) : n)) ?_ ?_ ?_ ?_).symm
   · intro x _
     simp only [mem_filter, mem_univ, true_and]
     exact fun i j hij => x.2.injective ((e x.1).injective (Subtype.ext hij))
-  · intro x _ y _ hxy
-    have hS : x.1 = y.1 := by
-      apply Subtype.ext
-      rw [← image_equiv_perm x.1.1 (e x.1) x.2, ← image_equiv_perm y.1.1 (e y.1) y.2]
+  · rintro ⟨S, τ⟩ _ ⟨S', τ'⟩ _ hxy
+    have hS : S = S' := Subtype.ext <| by
+      rw [← image_equiv_perm S.1 (e S) τ, ← image_equiv_perm S'.1 (e S') τ']
       exact congrArg (fun p => univ.image p) hxy
-    obtain ⟨S, τ⟩ := x
-    obtain ⟨S', τ'⟩ := y
-    simp only at hS
     subst hS
     simp only [Prod.mk.injEq, true_and]
     ext i
@@ -156,9 +141,8 @@ theorem det_mul_eq_sum_minors [Fintype n] (A : Matrix m n R) (B : Matrix n m R)
       rw [card_image_of_injective _ hp, card_univ]
     let S : {S : Finset n // S.card = Fintype.card m} := ⟨univ.image p, hcard⟩
     let g : m → m := fun i => (e S).symm ⟨p i, mem_image_of_mem p (mem_univ i)⟩
-    have hg : Function.Injective g := by
-      exact fun i j hij => hp (congrArg Subtype.val ((e S).symm.injective hij))
-    refine ⟨(S, Equiv.ofBijective g (Finite.injective_iff_bijective.mp hg)), mem_univ _, ?_⟩
+    refine ⟨(S, Equiv.ofBijective g (Finite.injective_iff_bijective.mp fun i j hij =>
+      hp (congrArg Subtype.val ((e S).symm.injective hij)))), mem_univ _, ?_⟩
     funext i
     simp [g]
   · exact fun _ _ => rfl

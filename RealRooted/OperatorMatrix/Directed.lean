@@ -146,17 +146,12 @@ private theorem eval_sub_X_mul_derivative_mul_eval_pos
     0 < (g - X * g.derivative).eval r * f.eval r := by
   have hf_ne : f ≠ 0 := hf_pos.ne_zero
   have hg_ne : g ≠ 0 := hg_pos.ne_zero
-  have hf_nodup : f.roots.Nodup := hf_simple.roots_nodup
   let a : ℝ := g.leadingCoeff / f.leadingCoeff
   let u : ℝ[X] := g - C a * f
-  have hu_degree : u.degree < f.natDegree := by
-    dsimp [u, a]
-    exact degree_sub_c₀_mul_lt hf_ne hg_ne hdeg.symm hf_pos
   have hu_lagrange : lagInterp f u = u :=
-    lagInterp_eq_g hfg.1.2 hf_nodup (by lia) hu_degree
-  have hr_not_root : ¬ f.IsRoot r := by exact fun hfr => (hf_simple.eval_derivative_ne_zero hfr) hr
-  have hfr_ne : f.eval r ≠ 0 := by simpa [Polynomial.IsRoot.def] using hr_not_root
-  have hfr_der : f.derivative.eval r = 0 := hr
+    lagInterp_eq_g hfg.1.2 hf_simple.roots_nodup (by lia)
+      (degree_sub_c₀_mul_lt hf_ne hg_ne hdeg.symm hf_pos)
+  have hfr_ne : f.eval r ≠ 0 := fun hfr => (hf_simple.eval_derivative_ne_zero hfr) hr
   have hroot (s : ℝ) (hs : s ∈ f.roots.toFinset) : f.IsRoot s :=
     isRoot_of_mem_roots (Multiset.mem_toFinset.mp hs)
   have hroot_data (s : ℝ) (hs : s ∈ f.roots.toFinset) :
@@ -164,36 +159,26 @@ private theorem eval_sub_X_mul_derivative_mul_eval_pos
         u.eval s / f.derivative.eval s = g.eval s / f.derivative.eval s := by
     refine ⟨hf_roots_neg s (hroot s hs), sub_ne_zero.mpr ?_, ?_⟩
     · intro hrs
-      subst r
-      exact hr_not_root (hroot s hs)
+      subst hrs
+      exact hfr_ne (hroot _ hs)
     · simp [u, Polynomial.IsRoot.def.mp (hroot s hs)]
   obtain ⟨hu_eval, hu_derivative_eval, hu_zero⟩ :=
-    lagrange_remainder_evaluations hu_lagrange hfr_der hroot hroot_data
+    lagrange_remainder_evaluations hu_lagrange hr hroot hroot_data
   have hmain := eval_sub_X_mul_derivative_eq_residue_sum
-    (u := u) (a := a) (r := r) rfl hf_zero hfr_der
+    (u := u) (a := a) (r := r) rfl hf_zero hr
     (fun s hs ↦ ⟨(hroot_data s hs).1, (hroot_data s hs).2.1⟩)
     hu_eval hu_derivative_eval hu_zero
-  have hconstant : 0 < g.eval 0 / f.eval 0 := div_pos hg_zero hf_zero
   have hterms : 0 ≤ ∑ s ∈ f.roots.toFinset,
-      (g.eval s / f.derivative.eval s) * r ^ 2 /
-        (s * (r - s) ^ 2) := by
-    apply Finset.sum_nonneg
-    intro s hs
-    have hres_neg : g.eval s / f.derivative.eval s < 0 := by
-      have hprod := hfg.eval_mul_derivative_neg_of_left_root_of_no_common
-        hf_pos hg_pos hno (hroot s hs)
-      exact (div_neg_iff.mpr (mul_neg_iff.mp hprod))
-    have hden_neg : s * (r - s) ^ 2 < 0 :=
-      mul_neg_of_neg_of_pos (hroot_data s hs).1
-        (sq_pos_of_ne_zero (hroot_data s hs).2.1)
-    exact div_nonneg_of_nonpos
-      (mul_nonpos_of_nonpos_of_nonneg hres_neg.le (sq_nonneg r)) hden_neg.le
-  have hratio : 0 < g.eval 0 / f.eval 0 +
-      ∑ s ∈ f.roots.toFinset,
-        (g.eval s / f.derivative.eval s) * r ^ 2 /
-          (s * (r - s) ^ 2) := add_pos_of_pos_of_nonneg hconstant hterms
+      (g.eval s / f.derivative.eval s) * r ^ 2 / (s * (r - s) ^ 2) := by
+    refine Finset.sum_nonneg fun s hs => div_nonneg_of_nonpos
+      (mul_nonpos_of_nonpos_of_nonneg
+        (div_neg_iff.mpr (mul_neg_iff.mp (hfg.eval_mul_derivative_neg_of_left_root_of_no_common
+          hf_pos hg_pos hno (hroot s hs)))).le (sq_nonneg r))
+      (mul_neg_of_neg_of_pos (hroot_data s hs).1
+        (sq_pos_of_ne_zero (hroot_data s hs).2.1)).le
   rw [eval_sub, eval_mul, eval_X, hmain]
-  nlinarith [sq_pos_of_ne_zero hfr_ne]
+  nlinarith [mul_pos (sq_pos_of_ne_zero hfr_ne)
+    (add_pos_of_pos_of_nonneg (div_pos hg_zero hf_zero) hterms)]
 
 /-- Every PF polynomial precedes its Euler derivative, including zero and constants. -/
 theorem IsPFPolynomial.interl_theta {p : ℝ[X]} (hp : IsPFPolynomial p) :
