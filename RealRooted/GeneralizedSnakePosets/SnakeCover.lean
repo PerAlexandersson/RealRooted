@@ -209,70 +209,21 @@ private theorem snakeCrossCoverEdge_takePrefix_succ_shift_forward
     simp only [he, Bool.and_eq_true, beq_iff_eq, snakeRowCode, snakeColCode] at h ⊢ <;> lia
 
 /-- A cross cover of the last-change prefix extends to the shifted full word. -/
-private lemma snakeCrossCoverEdge_takePrefix_succ_shift_reverse
+private theorem snakeCrossCoverEdge_takePrefix_succ_shift_reverse
     {w : SnakeWord} {last a b : ℕ} (hlast : w.IsLastChangeIndex last) :
     snakeCrossCoverEdge (w.takePrefix (last + 1)) a b = true →
       snakeCrossCoverEdge w
         (a + 2 * (w.length - (last + 1)))
         (b + 2 * (w.length - (last + 1))) = true := by
-  let m := w.length - (last + 1)
-  have hprefix_len : (w.takePrefix (last + 1)).length = last + 1 :=
-    hlast.takePrefix_succ_length
-  have hlast_lt : last < w.length := hlast.index_lt_length
-  change snakeCrossCoverEdge (w.takePrefix (last + 1)) a b = true →
-    snakeCrossCoverEdge w (a + 2 * m) (b + 2 * m) = true
-  intro hcover
-  rw [snakeCrossCoverEdge] at hcover
-  simp only [List.any_eq_true, List.mem_range] at hcover
-  rcases hcover with ⟨idx, hidx, hbool⟩
-  have hidx_prefix : idx < last + 1 := by simpa [hprefix_len] using hidx
-  have hidx_full : idx < w.length := by lia
-  cases hletter_prefixD : (w.takePrefix (last + 1)).getD idx SnakeLetter.L with
-  | L =>
-      simp only [hletter_prefixD, Bool.and_eq_true, beq_iff_eq] at hbool
-      rcases hbool with ⟨ha, hb⟩
-      have hletterD : w.getD idx SnakeLetter.L = SnakeLetter.L := by
-        rwa [SnakeWord.getD_takePrefix_of_lt hidx_prefix] at hletter_prefixD
-      have hletter? : w[idx]?.getD SnakeLetter.L = SnakeLetter.L := by
-        simpa [List.getD_eq_getElem?_getD] using hletterD
-      have ha' : a + 2 * m = snakeRowCode (w.length - (idx + 1)) := by
-        have ha0 : a = 2 * ((last + 1) - (idx + 1)) := by simpa [hprefix_len, snakeRowCode] using ha
-        change a + 2 * m = 2 * (w.length - (idx + 1))
-        dsimp [m]
-        lia
-      have hb' : b + 2 * m = snakeColCode (w.length - (idx + 1) + 1) := by
-        have hb0 : b = 2 * ((last + 1) - (idx + 1) + 1) + 1 := by
-          simpa [hprefix_len, snakeColCode] using hb
-        change b + 2 * m = 2 * (w.length - (idx + 1) + 1) + 1
-        dsimp [m]
-        lia
-      rw [snakeCrossCoverEdge]
-      simp only [List.any_eq_true, List.mem_range]
-      refine ⟨idx, hidx_full, ?_⟩
-      simp [List.getD_eq_getElem?_getD, hletter?, ha', hb']
-  | R =>
-      simp only [hletter_prefixD, Bool.and_eq_true, beq_iff_eq] at hbool
-      rcases hbool with ⟨ha, hb⟩
-      have hletterD : w.getD idx SnakeLetter.L = SnakeLetter.R := by
-        rwa [SnakeWord.getD_takePrefix_of_lt hidx_prefix] at hletter_prefixD
-      have hletter? : w[idx]?.getD SnakeLetter.L = SnakeLetter.R := by
-        simpa [List.getD_eq_getElem?_getD] using hletterD
-      have ha' : a + 2 * m = snakeColCode (w.length - (idx + 1)) := by
-        have ha0 : a = 2 * ((last + 1) - (idx + 1)) + 1 := by
-          simpa [hprefix_len, snakeColCode] using ha
-        change a + 2 * m = 2 * (w.length - (idx + 1)) + 1
-        dsimp [m]
-        lia
-      have hb' : b + 2 * m = snakeRowCode (w.length - (idx + 1) + 1) := by
-        have hb0 : b = 2 * ((last + 1) - (idx + 1) + 1) := by
-          simpa [hprefix_len, snakeRowCode] using hb
-        change b + 2 * m = 2 * (w.length - (idx + 1) + 1)
-        dsimp [m]
-        lia
-      rw [snakeCrossCoverEdge]
-      simp only [List.any_eq_true, List.mem_range]
-      refine ⟨idx, hidx_full, ?_⟩
-      simp [List.getD_eq_getElem?_getD, hletter?, ha', hb']
+  have hlen := hlast.takePrefix_succ_length
+  have hlt := hlast.index_lt_length
+  simp only [snakeCrossCoverEdge, List.any_eq_true, List.mem_range]
+  rintro ⟨i, hi, h⟩
+  rw [hlen] at hi
+  refine ⟨i, by lia, ?_⟩
+  rw [SnakeWord.getD_takePrefix_of_lt hi, hlen] at h
+  cases he : w.getD i SnakeLetter.L <;>
+    simp only [he, Bool.and_eq_true, beq_iff_eq, snakeRowCode, snakeColCode] at h ⊢ <;> lia
 
 /-- Cross covers in the prefix ending at the last-change index are exactly the
 cross covers of the full word after shifting codes by the final-suffix length. -/

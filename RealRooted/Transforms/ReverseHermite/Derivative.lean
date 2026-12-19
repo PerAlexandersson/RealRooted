@@ -86,63 +86,24 @@ theorem reverseHermiteTransform_derivative_cleared
         reverseHermiteTransform p.derivative.derivative := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq =>
-      rw [reverseHermiteTransform_add, derivative_add, mul_add, hp, hq,
-        derivative_add, reverseHermiteTransform_add,
-        derivative_add, reverseHermiteTransform_add]
+      simp only [reverseHermiteTransform_add, derivative_add, mul_add, hp, hq]
       ring
   | monomial n a =>
       rw [← C_mul_X_pow_eq_monomial]
-      rw [reverseHermiteTransform_C_mul,
-        reverseHermiteTransform_X_pow]
-      cases n with
-      | zero =>
-          simp
-      | succ n =>
-          cases n with
-          | zero =>
-              simp [reverseHermiteTransform]
-          | succ n =>
-              have hder1 :
-                  (C a * X ^ (n + 2)).derivative =
-                    C (a * ((n : R) + 2)) * X ^ (n + 1) := by
-                simp only [derivative_mul, derivative_C, zero_mul, zero_add,
-                  derivative_pow, derivative_X]
-                push_cast
-                simp only [map_add, map_ofNat, map_mul]
-                ring
-              have hder2 :
-                  (C (a * ((n : R) + 2)) * X ^ (n + 1)).derivative =
-                    C (a * ((n : R) + 2) * ((n : R) + 1)) *
-                      X ^ n := by
-                simp only [derivative_mul, derivative_C, zero_mul, zero_add,
-                  derivative_pow, derivative_X]
-                push_cast
-                simp only [map_add, map_one, map_mul]
-                ring
-              rw [hder1, hder2,
-                reverseHermiteTransform_C_mul,
-                reverseHermiteTransform_X_pow,
-                reverseHermiteTransform_C_mul,
-                reverseHermiteTransform_X_pow]
-              simp only [derivative_mul, derivative_C, zero_mul, zero_add]
-              rw [reverseHermiteBasis_derivative_succ_succ]
-              simp only [map_add, map_one, map_mul, map_natCast, map_ofNat]
-              have hchooseNat :
-                  2 * (2 + n).choose 2 = (n + 2) * (n + 1) := by
-                rw [Nat.choose_two_right, Nat.mul_comm 2,
-                  Nat.div_two_mul_two_of_even
-                    (Nat.even_mul_pred_self (2 + n))]
-                simp [Nat.add_comm]
-              have hchoose :=
-                congrArg (fun k : ℕ => (k : R[X])) hchooseNat
-              push_cast at hchoose
-              have hchooseScaled :=
-                congrArg (fun q : R[X] =>
-                  C a * q * reverseHermiteBasis n) hchoose
-              ring_nf at hchooseScaled
-              ring_nf
-              rw [hchooseScaled]
-              ring
+      rcases n with _ | _ | n
+      · simp
+      · simp [reverseHermiteTransform_C_mul]
+      · have hch : (n + 1 + 1) * (n + 1) = 2 * (n + 2).choose 2 := by
+          rw [Nat.choose_two_right, Nat.mul_comm 2, Nat.div_two_mul_two_of_even
+            (Nat.even_mul_pred_self (n + 2))]
+          rfl
+        simp only [reverseHermiteTransform_C_mul, reverseHermiteTransform_X_pow,
+          derivative_mul, derivative_C, zero_mul, zero_add, derivative_X_pow,
+          reverseHermiteBasis_derivative_succ_succ, Nat.add_sub_cancel]
+        simp only [map_natCast, map_add, map_ofNat]
+        rw [← mul_assoc ((n + 1 + 1 : ℕ) : R[X]), ← Nat.cast_mul, hch]
+        push_cast
+        ring
 
 /-- The reverse-Hermite transform intertwines differentiation with the heat
 operator `p' + (1 / 2) p''`. -/

@@ -638,67 +638,23 @@ binomial lift of the polar shift.
 theorem polarDeriv_binomialLift {n : Nat} (hn : 1 ≤ n) (ζ : ℂ) (f : ℂ[X]) :
     polarDeriv n ζ (binomialLift n f)
       = C (n : ℂ) * binomialLift (n - 1) (polarShift ζ f) := by
-  refine (AddMonoidAlgebra.ext ∘ Finsupp.ext) fun k => ?_
-  rcases k with _ | k
-  · unfold polarDeriv binomialLift polarShift
-    simp only [Polynomial.coeff_C_mul]
-    simp [ Polynomial.coeff_derivative, Polynomial.coeff_C, Polynomial.coeff_X,
-      mul_comm ]
-    rcases n <;> simp_all [Finsupp.single_apply] ; ring
-  · simp only [Polynomial.coeff_C_mul]
-    by_cases hk : k + 1 ≤ n
-    · simp_all only [Order.add_one_le_iff, polarDeriv, map_natCast,
-        binomialLift, map_sum, coeff_add, coeff_natCast_mul, finsetSum_coeff,
-        Nat.sub_add_cancel, coeff_polarShift]
-      simp only [coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range,
-        Order.lt_add_one_iff, Order.add_one_le_iff, mul_ite, mul_zero,
-        Finset.sum_range_succ, Nat.choose_self, Nat.cast_one, one_mul, sub_mul,
-        coeff_sub, coeff_C_mul, coeff_add, finsetSum_coeff, coeff_derivative,
-        Nat.cast_add, ite_mul, mul_assoc, zero_mul, coeff_X_mul]
-      have hk' : k + 1 ≤ n := by lia
-      rcases eq_or_lt_of_le hk' with heq1 | hlt1
-      · subst n
-        simp; ring
-      · have hlt1_le : k + 2 ≤ n := hlt1
-        rcases eq_or_lt_of_le hlt1_le with heq2 | hlt2
-        · subst n
-          simp; ring
-        · simp only [show ¬n = k + 1 by lia, ↓reduceIte, show ¬n = k + 1 + 1 by lia]
-          rcases n with _ | n
-          · simp_all
-          · simp_all only [le_add_iff_nonneg_left, zero_le,
-              Order.lt_add_one_iff, Order.add_one_le_iff,
-              Nat.cast_add, Nat.cast_one,
-              Nat.choose_succ_succ, Nat.succ_eq_add_one, add_mul, mul_add,
-              mul_left_comm, one_mul, add_tsub_cancel_right]
-            have hChooseK :
-                ((n + 1 : ℕ) : ℂ) * (n.choose k : ℂ) =
-                  ((k + 1 : ℕ) : ℂ) *
-                    ((n.choose k : ℂ) + (n.choose (k + 1) : ℂ)) :=
-              Nat.cast_add_one_mul_choose_eq (R := ℂ) n k
-            have hChooseSucc :
-                ((n + 1 : ℕ) : ℂ) * (n.choose (k + 1) : ℂ) =
-                  ((k + 1 + 1 : ℕ) : ℂ) *
-                    ((n.choose (k + 1) : ℂ) + (n.choose (k + 1 + 1) : ℂ)) :=
-              Nat.cast_add_one_mul_choose_eq (R := ℂ) n (k + 1)
-            rw [show k + 1 = 1 + k by lia, show 1 + k + 1 = 2 + k by lia]
-            simp only [Nat.add_comm, Nat.add_left_comm] at *
-            push_cast at hChooseK hChooseSucc ⊢
-            ring_nf at hChooseK hChooseSucc ⊢
-            linear_combination (f.coeff (1 + k)) * hChooseK +
-              (-(ζ * f.coeff (2 + k))) * hChooseSucc
-    · simp_all only [Order.add_one_le_iff, not_lt, polarDeriv,
-        map_natCast, binomialLift, map_sum, coeff_add, coeff_natCast_mul,
-        finsetSum_coeff, Nat.sub_add_cancel, coeff_polarShift]
-      simp only [coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_range,
-        Order.lt_add_one_iff, Order.add_one_le_iff, mul_ite, mul_zero,
-        Finset.sum_range_succ', derivative_monomial_succ, mul_assoc,
-        Nat.choose_zero_right, Nat.cast_one, one_mul, monomial_zero_left,
-        derivative_C, add_zero, Finset.mul_sum _ _ _, sub_mul, C_mul_monomial,
-        X_mul_monomial, Finset.sum_sub_distrib, coeff_sub, finsetSum_coeff,
-        Nat.cast_add, Nat.add_right_cancel_iff]
-      simp only [show ¬ k + 1 < n by lia, ↓reduceIte, show ¬ k < n by lia]
-      simp
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  ext k
+  have hX (A : ℂ[X]) : (X * derivative A).coeff k = k * A.coeff k := by
+    rcases k with _ | k <;> simp [coeff_X_mul, coeff_derivative]
+    ring
+  simp only [polarDeriv, add_tsub_cancel_right, sub_mul, coeff_add, coeff_sub, coeff_C_mul,
+    coeff_derivative, hX, coeff_binomialLift, coeff_polarShift]
+  by_cases hk : k ≤ m
+  · have h1 := congrArg (Nat.cast : ℕ → ℂ) (Nat.choose_mul_succ_eq m k)
+    have h2 := congrArg (Nat.cast : ℕ → ℂ) (Nat.add_one_mul_choose_eq m k)
+    push_cast [Nat.cast_sub (by lia : k ≤ m + 1)] at h1 h2
+    simp only [hk, show k ≤ m + 1 by lia, show k + 1 ≤ m + 1 by lia, ↓reduceIte]
+    push_cast
+    linear_combination (-f.coeff k) * h1 + (-ζ * f.coeff (k + 1)) * h2
+  · rcases (by lia : k = m + 1 ∨ m + 1 < k) with rfl | h
+    · simp
+    · simp [hk, h.not_ge]
 
 /-- **Laguerre's theorem** (closed-disk case): if all zeros of `A` (of degree
 `n`) lie in the closed disk and the pole `ζ` lies outside it, then all zeros of
