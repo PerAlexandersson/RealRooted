@@ -320,8 +320,6 @@ lemma alt_comb (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (c : ℝ) :
   by_cases hc : c = 0
   · rw [hc, zero_smul, sub_zero]
     exact (eigPoly_alt n (m + 1) (by lia) hmn).mono (by lia)
-  rcases Nat.eq_zero_or_pos (m - 2) with hk | hk
-  · rw [hk]; exact alt_zero _
   set k := m - 2 with hkdef
   set f := eigPoly n m with hf
   set g := eigPoly n (m + 1) with hg
@@ -331,18 +329,7 @@ lemma alt_comb (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (c : ℝ) :
   have hH1 : H.eval 1 = 0 := by
     simp [hH, hf, hg, eigPoly_eval_one n m hm (by lia), eigPoly_eval_one n (m + 1) (by lia) hmn]
   obtain ⟨q, hq0, hq1, hqinc, hqalt⟩ := eigPoly_alt n m hm (by lia)
-  have hfq : ∀ i ≤ k, f.eval (q i) ≠ 0 := by
-    intro i hi
-    rcases lt_or_eq_of_le hi with h | h
-    · exact left_ne_zero_of_mul (hqalt i h).ne
-    · have := hqalt (k - 1) (by lia)
-      rw [show k - 1 + 1 = k by lia] at this
-      rw [h]; exact right_ne_zero_of_mul this.ne
   have hμ : 0 < mu n m := mu_pos n m (by lia)
-  have hμ1 : 0 ≤ mu n (m + 1) := (mu_pos n (m + 1) hmn).le
-  have hratio0 : 0 ≤ mu n (m + 1) / mu n m := div_nonneg hμ1 hμ.le
-  have hratio1 : mu n (m + 1) / mu n m < 1 := by
-    rw [div_lt_one hμ]; exact mu_succ_lt n m (by lia) (by lia)
   have hBr : ∀ r : ℕ, ((bernOp n) ^ r) H =
       (mu n (m + 1)) ^ r • g - (c * (mu n m) ^ r) • f := by
     intro r
@@ -350,42 +337,31 @@ lemma alt_comb (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 1 ≤ n) (c : ℝ) :
       bernOp_pow_eigPoly n (m + 1) (by lia) hmn, smul_smul]
   set D : ℕ → ℝ := fun r => -(c * (mu n m) ^ r) with hD
   have hD0 : ∀ r, D r ≠ 0 := fun r => neg_ne_zero.mpr (mul_ne_zero hc (pow_ne_zero _ hμ.ne'))
-  have hS : ∀ (r : ℕ) (y : ℝ), (((bernOp n) ^ r) H).eval y / D r =
-      f.eval y - (mu n (m + 1) / mu n m) ^ r * (g.eval y / c) := by
-    intro r y
-    rw [hBr]
-    simp only [eval_sub, eval_smul, smul_eq_mul, hD, div_pow]
-    field_simp
-    ring
   have hT : ∀ y : ℝ, Filter.Tendsto (fun r : ℕ => (((bernOp n) ^ r) H).eval y / D r)
       Filter.atTop (nhds (f.eval y)) := by
     intro y
+    have hS : ∀ r : ℕ, (((bernOp n) ^ r) H).eval y / D r =
+        f.eval y - (mu n (m + 1) / mu n m) ^ r * (g.eval y / c) := by
+      intro r
+      rw [hBr]
+      simp only [eval_sub, eval_smul, smul_eq_mul, hD, div_pow]
+      field_simp
+      ring
     simp_rw [hS]
-    have := ((tendsto_pow_atTop_nhds_zero_of_lt_one hratio0 hratio1).mul_const
+    simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one
+      (div_nonneg (mu_pos n (m + 1) hmn).le hμ.le)
+      ((div_lt_one hμ).2 (mu_succ_lt n m (by lia) (by lia)))).mul_const
       (g.eval y / c)).const_sub (f.eval y)
-    simpa using this
-  have hev : ∀ i ∈ Finset.range (k + 1), ∀ᶠ r in Filter.atTop,
-      0 < (((bernOp n) ^ r) H).eval (q i) / D r * f.eval (q i) := by
-    intro i hi
-    rw [Finset.mem_range] at hi
-    have hpos : 0 < f.eval (q i) * f.eval (q i) := mul_self_pos.mpr (hfq i (by lia))
-    exact ((hT (q i)).mul_const (f.eval (q i))).eventually_const_lt hpos
+  have hev : ∀ i ∈ Finset.range k, ∀ᶠ r in Filter.atTop,
+      (((bernOp n) ^ r) H).eval (q i) / D r * ((((bernOp n) ^ r) H).eval (q (i + 1)) / D r) < 0 :=
+    fun i hi => ((hT (q i)).mul (hT (q (i + 1)))).eventually_lt_const
+      (hqalt i (Finset.mem_range.mp hi))
   obtain ⟨r, hr⟩ := ((Filter.eventually_all_finset _).mpr hev).exists
   refine Alt.of_bernOp_pow hn r H hH0 hH1 k ⟨q, hq0, hq1, hqinc, fun i hi => ?_⟩
-  have e1 := hr i (Finset.mem_range.mpr (by lia))
-  have e2 := hr (i + 1) (Finset.mem_range.mpr (by lia))
-  have e3 := hqalt i hi
-  set a := (((bernOp n) ^ r) H).eval (q i)
-  set b := (((bernOp n) ^ r) H).eval (q (i + 1))
-  have hab : a / D r * (b / D r) < 0 := by
-    have : 0 < (a / D r * (b / D r)) * (f.eval (q i) * f.eval (q (i + 1))) := by
-      have := mul_pos e1 e2
-      calc (0 : ℝ) < _ := this
-        _ = _ := by ring
-    exact neg_of_mul_pos_left this e3.le
-  have : a * b = (a / D r * (b / D r)) * (D r) ^ 2 := by field_simp [hD0 r]
-  rw [this]
-  exact mul_neg_of_neg_of_pos hab (by have := hD0 r; positivity)
+  have e := hr i (Finset.mem_range.mpr hi)
+  rw [div_mul_div_comm] at e
+  by_contra h
+  exact e.not_ge (div_nonneg (not_lt.1 h) (mul_self_nonneg _))
 
 /-- A polynomial vanishing at `0`, `1` and doubly at an interior point `t`, with `k` strict sign
 changes in `(0,1)`, has degree at least `k + 4`. -/

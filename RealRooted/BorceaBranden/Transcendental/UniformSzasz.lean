@@ -169,7 +169,7 @@ private lemma uniformBound_step [Finite σ] (a : (σ →₀ ℕ) → ℂ) (i : �
   linarith
 
 omit [Fintype σ] in
-private lemma uniformBound_const [Finite σ] (a : (σ →₀ ℕ) → ℂ) (ha : a 0 ≠ 0) :
+private theorem uniformBound_const [Finite σ] (a : (σ →₀ ℕ) → ℂ) (ha : a 0 ≠ 0) :
     UniformBound a := by
   let _ := Fintype.ofFinite σ
   intro κ f hcoef hκ hst
@@ -178,9 +178,9 @@ private lemma uniformBound_const [Finite σ] (a : (σ →₀ ℕ) → ℂ) (ha :
     4 * Real.exp 1 ^ 2 * ∑ i, ∑ j, K (Finsupp.single i 1 + Finsupp.single j 1) with hCst
   set B0 : ℝ := (2 : ℝ) ^ (Fintype.card σ) *
     (Real.sqrt (2 * Real.exp 1 ^ 2 - Real.exp 1) / (Real.exp 1 - 1)) with hB0
-  have hB0nn : 0 ≤ B0 := by
-    have : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-    exact mul_nonneg (by positivity) (div_nonneg (Real.sqrt_nonneg _) (by linarith))
+  have hB0nn : 0 ≤ B0 :=
+    mul_nonneg (by positivity) (div_nonneg (Real.sqrt_nonneg _)
+      (by linarith [Real.add_one_le_exp (1 : ℝ)]))
   have hb : ∀ α, ∀ᶠ m in atTop, κ m α ∈ Set.Ioo (1 / 2 : ℝ) 2 := fun α =>
     (hκ α).eventually (Ioo_mem_nhds (by norm_num) (by norm_num))
   have ev1 := Filter.eventually_all.2 fun i => hb (Finsupp.single i 1)
@@ -189,20 +189,17 @@ private lemma uniformBound_const [Finite σ] (a : (σ →₀ ℕ) → ℂ) (ha :
   obtain ⟨m₀, hm₀⟩ := Filter.eventually_atTop.1 ((hb 0).and (ev1.and ev2))
   refine ⟨2 * ‖a 0‖ * B0, Cst, m₀, fun m hm r hr z hz => ?_⟩
   obtain ⟨h0, h1, h2⟩ := hm₀ m hm
+  have hκ0 : 0 < κ m 0 := by linarith [h0.1]
+  have ha0 : 0 < ‖a 0‖ := norm_pos_iff.2 ha
   set c := (f m).coeff 0 with hcdef
   have hc : c = (κ m 0 : ℂ) * a 0 := hcoef m 0
-  have hκ0 : (κ m 0 : ℂ) ≠ 0 := by have := h0.1; exact_mod_cast (show κ m 0 ≠ 0 by linarith)
-  have hc0 : c ≠ 0 := by rw [hc]; exact mul_ne_zero hκ0 ha
-  have hfm : f m ≠ 0 := fun h => hc0 (by simp [hcdef, h])
-  have hstab : MvUpperHalfPlaneStable (f m) := (hst m).resolve_right hfm
+  have hc0 : c ≠ 0 := by rw [hc]; exact mul_ne_zero (by exact_mod_cast hκ0.ne') ha
+  have hstab : MvUpperHalfPlaneStable (f m) :=
+    (hst m).resolve_right fun h => hc0 (by simp [hcdef, h])
   set g := MvPolynomial.C c⁻¹ * f m with hgdef
-  have hgcoeff : ∀ α, g.coeff α = c⁻¹ * (f m).coeff α := fun α =>
-    MvPolynomial.coeff_C_mul _ _ _
-  have hg0 : g.coeff 0 = 1 := by rw [hgcoeff, ← hcdef, inv_mul_cancel₀ hc0]
-  have hgstab : MvUpperHalfPlaneStable g := by
-    intro w hw
-    rw [hgdef, map_mul, MvPolynomial.eval_C]
-    exact mul_ne_zero (inv_ne_zero hc0) (hstab w hw)
+  have hg0 : g.coeff 0 = 1 := by
+    rw [hgdef, MvPolynomial.coeff_C_mul, ← hcdef, inv_mul_cancel₀ hc0]
+  have hgstab : MvUpperHalfPlaneStable g := fun w hw => by simpa [hgdef, hc0] using hstab w hw
   have hJ : ∀ β, MvUpperHalfPlaneStable (MvPolynomial.jensenOp β g) := fun β =>
     (jensenOp_stableOrZero β hgstab).resolve_left (fun h => by
       have hcoeff := congrArg (fun p => p.coeff 0) h
@@ -210,36 +207,24 @@ private lemma uniformBound_const [Finite σ] (a : (σ →₀ ℕ) → ℂ) (ha :
   have hsz := MvPolynomial.norm_eval_le_of_forall_jensenOp_stable g hg0 hJ hr z hz
   have hK : ∀ α, κ m α ∈ Set.Ioo (1 / 2 : ℝ) 2 → ‖g.coeff α‖ ≤ K α := by
     intro α hα
-    rw [hgcoeff, hcoef, hc, norm_mul, norm_inv, norm_mul, norm_mul, Complex.norm_real,
-      Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (by linarith [h0.1]),
-      abs_of_pos (by linarith [hα.1])]
-    have ha0 : 0 < ‖a 0‖ := norm_pos_iff.2 ha
-    have e : (κ m 0 * ‖a 0‖)⁻¹ * (κ m α * ‖a α‖) =
-        (κ m α / κ m 0) * (‖a α‖ / ‖a 0‖) := by
-      field_simp
-    rw [e, hKdef]
-    have hq : κ m α / κ m 0 ≤ 4 := by rw [div_le_iff₀ (by linarith [h0.1])]; nlinarith [hα.2, h0.1]
-    calc κ m α / κ m 0 * (‖a α‖ / ‖a 0‖) ≤ 4 * (‖a α‖ / ‖a 0‖) :=
-          mul_le_mul_of_nonneg_right hq (by positivity)
-      _ = 4 * ‖a α‖ / ‖a 0‖ := by ring
+    rw [hgdef, MvPolynomial.coeff_C_mul, hcoef, hc, norm_mul, norm_inv, norm_mul, norm_mul,
+      Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hκ0,
+      abs_of_pos (by linarith [hα.1]), hKdef, inv_mul_eq_div,
+      div_le_div_iff₀ (mul_pos hκ0 ha0) ha0]
+    linarith [mul_nonneg (mul_nonneg (norm_nonneg (a α)) ha0.le)
+      (by linarith [hα.2, h0.1] : 0 ≤ 4 * κ m 0 - κ m α)]
   have hC : MvPolynomial.szaszC g ≤ Cst := by
-    unfold MvPolynomial.szaszC
-    rw [hCst]
+    rw [MvPolynomial.szaszC, hCst]
     gcongr with i _ i _ j _
     · exact hK _ (h1 i)
     · exact hK _ (h2 i j)
   have hfeq : MvPolynomial.eval z (f m) = c * MvPolynomial.eval z g := by
     rw [hgdef, map_mul, MvPolynomial.eval_C, ← mul_assoc, mul_inv_cancel₀ hc0, one_mul]
   have hcn : ‖c‖ ≤ 2 * ‖a 0‖ := by
-    rw [hc, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith [h0.1])]
+    rw [hc, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hκ0]
     exact mul_le_mul_of_nonneg_right h0.2.le (norm_nonneg _)
-  rw [hfeq, norm_mul]
-  calc ‖c‖ * ‖MvPolynomial.eval z g‖
-      ≤ (2 * ‖a 0‖) * (B0 * Real.exp (MvPolynomial.szaszC g * r ^ 2)) :=
-        mul_le_mul hcn hsz (norm_nonneg _) (by positivity)
-    _ ≤ (2 * ‖a 0‖) * (B0 * Real.exp (Cst * r ^ 2)) := by
-        gcongr
-    _ = 2 * ‖a 0‖ * B0 * Real.exp (Cst * r ^ 2) := by ring
+  rw [hfeq, norm_mul, mul_assoc]
+  exact (mul_le_mul hcn hsz (norm_nonneg _) (by positivity)).trans (by gcongr)
 
 open Classical in
 private def nvars (a : (σ →₀ ℕ) → ℂ) : ℕ :=

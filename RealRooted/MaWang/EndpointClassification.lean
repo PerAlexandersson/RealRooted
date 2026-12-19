@@ -65,26 +65,19 @@ theorem affineEndpointParameters_of_roots_mem_Ico
     (hall : ∀ n z, z ∈ (P n).roots → -c ≤ z ∧ z < 0) :
     ∃ L r : ℕ, 0 < L ∧ lambda = 1 / (L : ℝ) ∧ mu = (r : ℝ) / L := by
   have ha0 : 0 < a := hmu.trans_lt ha
-  have hb : ∀ n : ℕ, 0 < c * (a + lambda * (n : ℝ) - mu) := by
-    intro n
-    apply mul_pos hc
-    have hn : 0 ≤ lambda * (n : ℝ) := mul_nonneg hlambda.le (by positivity)
-    linarith
-  have h0roots' : ∀ z ∈ (P 0).roots, -c ≤ z ∧ z < 0 := by
-    exact fun z hz => ⟨(h0roots z hz).1.le, (h0roots z hz).2⟩
+  have hb : ∀ n : ℕ, 0 < c * (a + lambda * (n : ℝ) - mu) := fun n =>
+    mul_pos hc (by linarith [mul_nonneg hlambda.le (Nat.cast_nonneg (α := ℝ) n)])
+  have h0roots' : ∀ z ∈ (P 0).roots, -c ≤ z ∧ z < 0 :=
+    fun z hz => ⟨(h0roots z hz).1.le, (h0roots z hz).2⟩
   have hthreshold := (endpointSequence_roots_mem_Ico_iff
     (P := P) (c := c) (a := fun _ => a)
     (b := fun n => c * (a + lambda * (n : ℝ) - mu)) (ρ := rho)
     hrec (fun _ => ha0) hb hrho h0pos h0s h0roots').mp hall
   let m : ℕ → ℕ := fun n => (P n).rootMultiplicity (-c)
-  have hmzero : m 0 = 0 := by
-    dsimp [m]
-    apply rootMultiplicity_eq_zero
-    intro hroot
-    have hz : -c ∈ (P 0).roots := (mem_roots h0pos.ne_zero).2 hroot
-    exact (lt_irrefl (-c)) (h0roots (-c) hz).1
-  have hbound : ∀ n : ℕ, lambda * (n : ℝ) - mu ≤ m n := by
-    intro n
+  have hmzero : m 0 = 0 :=
+    rootMultiplicity_eq_zero fun hroot =>
+      (lt_irrefl (-c)) (h0roots (-c) ((mem_roots h0pos.ne_zero).2 hroot)).1
+  have hbound : ∀ n : ℕ, lambda * (n : ℝ) - mu ≤ m n := fun n => by
     have hn := hthreshold n
     dsimp [m]
     nlinarith
@@ -95,37 +88,25 @@ theorem affineEndpointParameters_of_roots_mem_Ico
       (P := P) (c := c) (a := fun _ => a)
       (b := fun j => c * (a + lambda * (j : ℝ) - mu)) (ρ := rho)
       hrec (fun _ => ha0) hb hrho h0pos h0s h0roots' hthreshold n
-    have heq :
-        c * (a + lambda * (n : ℝ) - mu) =
-            c * (a + (P n).rootMultiplicity (-c)) ↔
-          lambda * (n : ℝ) - mu = (P n).rootMultiplicity (-c) := by
+    have heq : c * (a + lambda * (n : ℝ) - mu) = c * (a + (P n).rootMultiplicity (-c)) ↔
+        lambda * (n : ℝ) - mu = (P n).rootMultiplicity (-c) := by
       constructor <;> intro h <;> nlinarith
     dsimp [m]
     simpa only [heq] using hn
-  obtain ⟨r, -, hr⟩ :=
-    exists_affine_hit hlambda hmzero hstep hbound 0
-  obtain ⟨s, -, hs⟩ :=
-    exists_affine_hit hlambda hmzero hstep hbound 1
+  obtain ⟨r, -, hr⟩ := exists_affine_hit hlambda hmzero hstep hbound 0
+  obtain ⟨s, -, hs⟩ := exists_affine_hit hlambda hmzero hstep hbound 1
   norm_num at hr hs
-  have hrsReal : (r : ℝ) < s := by
-    apply lt_of_mul_lt_mul_left (a := lambda) (by linarith [hr, hs]) hlambda.le
-  have hrs : r < s := by exact_mod_cast hrsReal
-  let L := s - r
-  have hL : 0 < L := Nat.sub_pos_of_lt hrs
-  have hLcast : (L : ℝ) = (s : ℝ) - r := by
-    dsimp [L]
-    exact Nat.cast_sub hrs.le
-  have hprod : lambda * (L : ℝ) = 1 := by
-    rw [hLcast]
-    calc
-      lambda * ((s : ℝ) - r) =
-          (lambda * (s : ℝ) - mu) - (lambda * (r : ℝ) - mu) := by ring
-      _ = 1 := by rw [hs, hr]; norm_num
-  have hlambdaL : lambda = 1 / (L : ℝ) := (eq_div_iff (by positivity : (L : ℝ) ≠ 0)).2 hprod
-  refine ⟨L, r, hL, hlambdaL, ?_⟩
-  calc
-    mu = lambda * (r : ℝ) := (sub_eq_zero.mp hr).symm
-    _ = (r : ℝ) / L := by rw [hlambdaL, one_div, inv_mul_eq_div]
+  have hrs : r < s := by
+    by_contra h
+    have : (s : ℝ) ≤ r := by exact_mod_cast not_lt.1 h
+    nlinarith
+  obtain ⟨L, rfl⟩ := Nat.exists_eq_add_of_lt hrs
+  push_cast at hs
+  have hprod : lambda * ((L : ℝ) + 1) = 1 := by linear_combination hs - hr
+  exact ⟨L + 1, r, L.succ_pos, eq_one_div_of_mul_eq_one_left (by push_cast; exact hprod), by
+    rw [eq_div_iff (Nat.cast_ne_zero.2 L.succ_ne_zero)]
+    push_cast
+    linear_combination (-(L + 1 : ℝ)) * hr + r * hprod⟩
 
 /-- An affine Ma--Wang sequence stays in `[-c, 0)` at every index exactly when its slope is the
 reciprocal of a positive integer and its intercept is an integer multiple of that slope.

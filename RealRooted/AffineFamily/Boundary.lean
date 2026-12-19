@@ -26,6 +26,7 @@ import RealRooted.Derivative.FamilyClosure
 import RealRooted.Linear
 public import RealRooted.Basic.ProperPosition
 import RealRooted.Basic.PolynomialFacts
+import RealRooted.Mathlib.Analysis.Complex.Polynomial.ClosedRoots.Real
 
 public section
 
@@ -74,72 +75,18 @@ protected theorem AffineFamily.isRealRooted_of_add_C_mul_right_family_of_natDegr
     (hf_pos : HasPosLeadingCoeff f)
     (hg_pos : HasPosLeadingCoeff g)
     (hdeg : f.natDegree < g.natDegree) : (g ≠ 0 ∧ g.Splits) := by
-  let f₀ : ℝ[X] := C f.leadingCoeff⁻¹ * f
-  let g₀ : ℝ[X] := C g.leadingCoeff⁻¹ * g
-  have hf_lc_ne : f.leadingCoeff ≠ 0 := ne_of_gt hf_pos
-  have hg_lc_ne : g.leadingCoeff ≠ 0 := ne_of_gt hg_pos
-  have hf₀_monic : f₀.Monic := by
-    unfold f₀
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp_all
-  have hg₀_monic : g₀.Monic := by
-    unfold g₀
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp_all
-  have hg₀_pos : HasPosLeadingCoeff g₀ := hasPosLeadingCoeff_of_monic hg₀_monic
-  have hdeg₀ : f₀.natDegree < g₀.natDegree := by
-    simp [f₀, g₀, natDegree_C_mul, hf_lc_ne, hg_lc_ne, hdeg]
-  have hfamily₀ :
-      ∀ {μ : ℝ}, 0 < μ → ((g₀ + C μ * f₀) ≠ 0 ∧ (g₀ + C μ * f₀).Splits) := by
-    intro μ hμ
-    have hμ' : 0 < μ * g.leadingCoeff / f.leadingCoeff :=
-      div_pos (mul_pos hμ hg_pos) hf_pos
-    have hbase : ((g + C (μ * g.leadingCoeff / f.leadingCoeff) * f) ≠ 0 ∧
-      (g + C (μ * g.leadingCoeff / f.leadingCoeff) * f).Splits) :=
-      hfamily hμ'
-    have hscaled :
-        ((C g.leadingCoeff⁻¹ *
-            (g + C (μ * g.leadingCoeff / f.leadingCoeff) * f)) ≠ 0 ∧
-          (C g.leadingCoeff⁻¹ *
-              (g + C (μ * g.leadingCoeff / f.leadingCoeff) * f)).Splits) :=
-      isRealRooted_C_mul hbase.1 hbase.2 (inv_ne_zero hg_lc_ne)
-    have hEq :
-        C g.leadingCoeff⁻¹ *
-            (g + C (μ * g.leadingCoeff / f.leadingCoeff) * f) =
-          g₀ + C μ * f₀ := by
-      ext n
-      simp [g₀, f₀]
-      grind
-    lia
-  let δ : ℕ → ℝ := fun M => ((M : ℝ) + 1)⁻¹
-  have hδ_pos (M : ℕ) : 0 < δ M := by positivity
-  have hδ : Filter.Tendsto δ Filter.atTop (nhds 0) := by
-    simpa [δ, one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-  let p : ℕ → ℝ[X] := fun M => g₀ + C (δ M) * f₀
-  have hp_deg (M : ℕ) : (p M).natDegree = g₀.natDegree :=
-    Polynomial.natDegree_add_eq_left_of_natDegree_lt
-      (by simpa [p, natDegree_C_mul (hδ_pos M).ne'] using hdeg₀)
-  have hp_monic (M : ℕ) : (p M).Monic := by
-    unfold Polynomial.Monic Polynomial.leadingCoeff
-    rw [hp_deg]
-    dsimp only [p]
-    rw [coeff_add, hg₀_monic.coeff_natDegree,
-      coeff_eq_zero_of_natDegree_lt
-        (p := C (δ M) * f₀) (by simpa [natDegree_C_mul (hδ_pos M).ne'] using hdeg₀),
-      add_zero]
-  have hp_coeff (i : ℕ) : Filter.Tendsto (fun M => (p M).coeff i) Filter.atTop
-      (nhds (g₀.coeff i)) := by
-    simp only [p, coeff_add, coeff_C_mul]
-    simpa using tendsto_const_nhds.add (hδ.mul_const (f₀.coeff i))
-  have hg₀_rr : g₀ ≠ 0 ∧ g₀.Splits := ⟨hg₀_monic.ne_zero,
-    splits_of_monic_of_coeff_tendsto hg₀_monic hp_monic hp_deg
-      (fun M => (hfamily₀ (hδ_pos M)).2) hp_coeff⟩
-  have hg_scale : C g.leadingCoeff * g₀ = g := by
-    unfold g₀
-    ext n
-    simp_all
-  rw [← hg_scale]
-  exact isRealRooted_C_mul hg₀_rr.1 hg₀_rr.2 hg_lc_ne
+  have hδ : Filter.Tendsto (fun M : ℕ => (1 : ℝ) / (M + 1)) Filter.atTop (nhds 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  refine ⟨hg_pos.ne_zero, (Polynomial.eq_zero_or_splits_of_tendsto_eval_of_natDegree_le
+    (p := fun M : ℕ => g + C (1 / ((M : ℝ) + 1)) * f) (p₀ := g) (N := g.natDegree)
+    (fun M => (natDegree_add_le _ _).trans
+      (max_le le_rfl ((natDegree_C_mul_le _ _).trans hdeg.le)))
+    (fun M => Or.inr (hfamily (by positivity)).2)
+    (fun z => by
+      simp only [Polynomial.map_add, Polynomial.map_mul, map_C, eval_add, eval_mul, eval_C]
+      simpa using tendsto_const_nhds.add
+        (((Complex.continuous_ofReal.tendsto 0).comp hδ).mul_const _))).resolve_left
+    hg_pos.ne_zero⟩
 
 /-- Boundary closure for a right family `g + μ f` when the perturbation has no
 higher degree than the base polynomial. The equal-degree case is exactly the
