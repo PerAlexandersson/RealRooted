@@ -268,48 +268,32 @@ theorem snakeReachableFuel_suffix_R_rowCode_colCode_eq_false
     (hc : c ≤ w.length - (last + 1))
     (hfinal : w.getD (w.length - 1) SnakeLetter.L = SnakeLetter.R) :
     snakeReachableFuel w fuel (snakeRowCode r) (snakeColCode c) = false := by
-  let M := w.length - (last + 1)
-  let S := fun x => (∃ i, i ≤ M ∧ x = snakeRowCode i) ∨ snakeColCode M < x
-  have hclosed : ∀ x y, S x → snakeCoverEdge w x y = true → S y := by
-    rintro x y (⟨i, hi, rfl⟩ | hlarge) hcover
-    · simp only [snakeCoverEdge, Bool.or_eq_true, Bool.and_eq_true,
-        beq_iff_eq, decide_eq_true_eq] at hcover
-      rcases hcover with ⟨hnext, _⟩ | hcross
-      · by_cases hbound : i + 1 ≤ M
-        · exact Or.inl ⟨i + 1, hbound, by dsimp [snakeRowCode] at hnext ⊢; lia⟩
-        · right
-          dsimp [snakeRowCode, snakeColCode] at hnext ⊢
-          lia
-      · simp only [snakeCrossCoverEdge, List.any_eq_true, List.mem_range] at hcross
-        obtain ⟨idx, hidx, hbool⟩ := hcross
-        cases hletter : w.getD idx SnakeLetter.L with
-        | L =>
-            simp only [hletter, Bool.and_eq_true, beq_iff_eq] at hbool
-            obtain ⟨hrow, rfl⟩ := hbool
-            have hgap : i = w.length - (idx + 1) := by
-              dsimp [snakeRowCode] at hrow
-              lia
-            have hcut : M ≤ i := by
-              by_contra hlt
-              have hidxlast : last < idx := by dsimp [M] at *; lia
-              have h := hlast.getD_eq_final_of_lt hidxlast hidx SnakeLetter.L
-              rw [hletter, hfinal] at h
-              cases h
-            right
-            dsimp [snakeColCode]
-            lia
-        | R =>
-            simp only [hletter, Bool.and_eq_true, beq_iff_eq] at hbool
-            exact (snakeRowCode_ne_colCode i _ hbool.1).elim
-    · exact Or.inr (hlarge.trans (snakeCoverEdge_lt hcover))
+  obtain ⟨M, hM⟩ : ∃ M, M = w.length - (last + 1) := ⟨_, rfl⟩
+  have hclosed : ∀ x y, (x % 2 = 0 ∧ x ≤ 2 * M ∨ 2 * M + 1 < x) →
+      snakeCoverEdge w x y = true → (y % 2 = 0 ∧ y ≤ 2 * M ∨ 2 * M + 1 < y) := by
+    intro x y hx hcover
+    have hlt := snakeCoverEdge_lt hcover
+    simp only [snakeCoverEdge, snakeCrossCoverEdge, List.any_eq_true, List.mem_range,
+      Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hcover
+    rcases hcover with ⟨hnext, _⟩ | ⟨idx, hidx, hbool⟩
+    · lia
+    · cases hletter : w.getD idx SnakeLetter.L with
+      | L =>
+        have hcut : idx ≤ last := not_lt.1 fun hlt => by
+          have h := hlast.getD_eq_final_of_lt hlt hidx SnakeLetter.L
+          rw [hletter, hfinal] at h
+          cases h
+        simp only [hletter, Bool.and_eq_true, beq_iff_eq, snakeRowCode, snakeColCode] at hbool
+        lia
+      | R =>
+        simp only [hletter, Bool.and_eq_true, beq_iff_eq, snakeRowCode, snakeColCode] at hbool
+        lia
   apply Bool.eq_false_of_not_eq_true
   intro hreach
-  rcases snakeReachableFuel_invariant hclosed (Or.inl ⟨r, hr, rfl⟩) hreach with
-    ⟨i, _, heq⟩ | hlarge
-  · exact snakeColCode_ne_rowCode c i heq
-  · dsimp [snakeColCode] at hlarge
-    dsimp [M] at hlarge
-    lia
+  have := snakeReachableFuel_invariant hclosed (Or.inl ⟨by simp [snakeRowCode], by
+    simp only [snakeRowCode]; lia⟩) hreach
+  simp only [snakeColCode] at this
+  lia
 
 /-- In a final `L` suffix after a last-change index, suffix columns never reach
 suffix rows. -/
@@ -319,48 +303,32 @@ theorem snakeReachableFuel_suffix_L_colCode_rowCode_eq_false
     (hr : r ≤ w.length - (last + 1))
     (hfinal : w.getD (w.length - 1) SnakeLetter.L = SnakeLetter.L) :
     snakeReachableFuel w fuel (snakeColCode c) (snakeRowCode r) = false := by
-  let M := w.length - (last + 1)
-  let S := fun x => (∃ i, i ≤ M ∧ x = snakeColCode i) ∨ snakeRowCode M < x
-  have hclosed : ∀ x y, S x → snakeCoverEdge w x y = true → S y := by
-    rintro x y (⟨i, hi, rfl⟩ | hlarge) hcover
-    · simp only [snakeCoverEdge, Bool.or_eq_true, Bool.and_eq_true,
-        beq_iff_eq, decide_eq_true_eq] at hcover
-      rcases hcover with ⟨hnext, _⟩ | hcross
-      · by_cases hbound : i + 1 ≤ M
-        · exact Or.inl ⟨i + 1, hbound, by dsimp [snakeColCode] at hnext ⊢; lia⟩
-        · right
-          dsimp [snakeColCode, snakeRowCode] at hnext ⊢
-          lia
-      · simp only [snakeCrossCoverEdge, List.any_eq_true, List.mem_range] at hcross
-        obtain ⟨idx, hidx, hbool⟩ := hcross
-        cases hletter : w.getD idx SnakeLetter.L with
-        | R =>
-            simp only [hletter, Bool.and_eq_true, beq_iff_eq] at hbool
-            obtain ⟨hrow, rfl⟩ := hbool
-            have hgap : i = w.length - (idx + 1) := by
-              dsimp [snakeColCode] at hrow
-              lia
-            have hcut : M ≤ i := by
-              by_contra hlt
-              have hidxlast : last < idx := by dsimp [M] at *; lia
-              have h := hlast.getD_eq_final_of_lt hidxlast hidx SnakeLetter.L
-              rw [hletter, hfinal] at h
-              cases h
-            right
-            dsimp [snakeRowCode]
-            lia
-        | L =>
-            simp only [hletter, Bool.and_eq_true, beq_iff_eq] at hbool
-            exact (snakeColCode_ne_rowCode i _ hbool.1).elim
-    · exact Or.inr (hlarge.trans (snakeCoverEdge_lt hcover))
+  obtain ⟨M, hM⟩ : ∃ M, M = w.length - (last + 1) := ⟨_, rfl⟩
+  have hclosed : ∀ x y, (x % 2 = 1 ∧ x ≤ 2 * M + 1 ∨ 2 * M < x) →
+      snakeCoverEdge w x y = true → (y % 2 = 1 ∧ y ≤ 2 * M + 1 ∨ 2 * M < y) := by
+    intro x y hx hcover
+    have hlt := snakeCoverEdge_lt hcover
+    simp only [snakeCoverEdge, snakeCrossCoverEdge, List.any_eq_true, List.mem_range,
+      Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hcover
+    rcases hcover with ⟨hnext, _⟩ | ⟨idx, hidx, hbool⟩
+    · lia
+    · cases hletter : w.getD idx SnakeLetter.L with
+      | R =>
+        have hcut : idx ≤ last := not_lt.1 fun hlt => by
+          have h := hlast.getD_eq_final_of_lt hlt hidx SnakeLetter.L
+          rw [hletter, hfinal] at h
+          cases h
+        simp only [hletter, Bool.and_eq_true, beq_iff_eq, snakeRowCode, snakeColCode] at hbool
+        lia
+      | L =>
+        simp only [hletter, Bool.and_eq_true, beq_iff_eq, snakeRowCode, snakeColCode] at hbool
+        lia
   apply Bool.eq_false_of_not_eq_true
   intro hreach
-  rcases snakeReachableFuel_invariant hclosed (Or.inl ⟨c, hc, rfl⟩) hreach with
-    ⟨i, _, heq⟩ | hlarge
-  · exact snakeRowCode_ne_colCode r i heq
-  · dsimp [snakeRowCode] at hlarge
-    dsimp [M] at hlarge
-    lia
+  have := snakeReachableFuel_invariant hclosed (Or.inl ⟨by simp [snakeColCode], by
+    simp only [snakeColCode]; lia⟩) hreach
+  simp only [snakeRowCode] at this
+  lia
 
 /-- In an all-`R` snake word, a column reaches exactly the higher rows in exact
 path fuel. -/

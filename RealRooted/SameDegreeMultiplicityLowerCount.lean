@@ -355,7 +355,7 @@ private lemma abs_inv_mul_lt_of_abs_lt_mul {c c0 x δ : ℝ}
     _ = δ := by field_simp
 
 /-- A scaled Taylor bound transfers the core near-zero count back to the original roots. -/
-private lemma root_count_le_card_filter_near_of_scaled_taylor_coeff_lt
+private theorem root_count_le_card_filter_near_of_scaled_taylor_coeff_lt
     {p p0 : ℝ[X]} {n : ℕ} {a ρ δ B c : ℝ}
     (hp_split : p.Splits) (hp_degree : p.natDegree = n)
     (hp0_split : p0.Splits) (hp0_degree : p0.natDegree = n)
@@ -366,43 +366,27 @@ private lemma root_count_le_card_filter_near_of_scaled_taylor_coeff_lt
       (∀ r ∈ R.roots, |r| ≤ B) → (∀ j, j < m → |R.coeff j| < δ) →
         m ≤ (R.roots.filter (fun r => |r| < ρ)).card) :
     p0.roots.count a ≤ (p.roots.filter (fun q => |q - a| < ρ)).card := by
-  have hp_lc : p.leadingCoeff = c := by rw [hc, leadingCoeff, hp_degree]
-  set ptil := C c⁻¹ * p with hptil
-  have hptil_monic : ptil.Monic := by
-    rw [Monic.def, hptil, leadingCoeff_mul, leadingCoeff_C, hp_lc]
-    exact inv_mul_cancel₀ hcne
-  have hptil_degree : ptil.natDegree = n := by
-    rw [hptil, natDegree_C_mul (inv_ne_zero hcne), hp_degree]
-  have hptil_roots : ptil.roots = p.roots := by
-    rw [hptil]
-    exact roots_C_mul p (inv_ne_zero hcne)
-  set R := taylor a ptil with hR
-  have hR_monic : R.Monic := by
-    rw [hR, taylor_apply]
-    exact hptil_monic.comp (monic_X_add_C a) (by simp)
-  have hR_degree : R.natDegree = n := by rw [hR, natDegree_taylor, hptil_degree]
-  have hR_roots : R.roots = p.roots.map (fun r => r - a) := by rw [hR, roots_taylor, hptil_roots]
-  have hR_splits : R.Splits := by
-    rw [splits_iff_card_roots, hR_roots, Multiset.card_map, hR_degree,
-      ← hp_degree, hp_split.natDegree_eq_card_roots]
-  have hR_bound : ∀ r ∈ R.roots, |r| ≤ B := by
-    intro r hr
-    rw [hR_roots, Multiset.mem_map] at hr
-    obtain ⟨q, hq, rfl⟩ := hr
-    exact hroot q hq
-  have hR_low : ∀ j, j < p0.roots.count a → |R.coeff j| < δ := by
-    intro j hj
-    have hcoeff : R.coeff j = c⁻¹ * (taylor a p).coeff j := by
-      rw [hR, hptil, taylor_apply, taylor_apply, mul_comp, C_comp, coeff_C_mul]
-    rw [hcoeff]
-    exact hlow j hj
+  have hci := inv_ne_zero hcne
+  have hmon : (C c⁻¹ * p).Monic := monic_C_mul_of_mul_leadingCoeff_eq_one (by
+    rw [hc, leadingCoeff, hp_degree]
+    exact inv_mul_cancel₀ (hc ▸ hcne))
+  have hroots : (C c⁻¹ * p).roots = p.roots := roots_C_mul p hci
+  have hdeg : (C c⁻¹ * p).natDegree = n := by rw [natDegree_C_mul hci, hp_degree]
   have hm : p0.roots.count a ≤ n := by
-    rw [← hp0_degree]
-    exact (Multiset.count_le_card a p0.roots).trans_eq
-      hp0_split.natDegree_eq_card_roots.symm
-  have hcount := hδ (p0.roots.count a) hm R hR_monic hR_splits hR_degree
-    hR_bound hR_low
-  rwa [hR, card_filter_roots_near_eq_taylor a ρ ptil, hptil_roots] at hcount
+    rw [← hp0_degree, hp0_split.natDegree_eq_card_roots]
+    exact Multiset.count_le_card a p0.roots
+  have hcount := hδ _ hm (taylor a (C c⁻¹ * p))
+    (by rw [taylor_apply]; exact hmon.comp (monic_X_add_C a) (by simp))
+    ((hp_split.C_mul c⁻¹).taylor a)
+    (by rw [natDegree_taylor, hdeg])
+    (fun r hr => by
+      rw [roots_taylor, hroots, Multiset.mem_map] at hr
+      obtain ⟨q, hq, rfl⟩ := hr
+      exact hroot q hq)
+    (fun j hj => by
+      rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul, coeff_C_mul]
+      exact hlow j hj)
+  rwa [card_filter_roots_near_eq_taylor, hroots] at hcount
 
 /-- Nearby leading and Taylor coefficients preserve each base-root multiplicity locally. -/
 private lemma root_count_le_card_filter_near_of_coeff_and_taylor_near

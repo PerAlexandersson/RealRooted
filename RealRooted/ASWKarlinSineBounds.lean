@@ -210,7 +210,7 @@ private lemma signVariations_sin_add_mul_eq_zero_of_between_nat_mul_pi
 
 /-- Appending samples from the next sine-sign interval adds at most one sign
 variation. -/
-private lemma signVariations_sin_add_mul_le_succ_of_tail_between_nat_mul_pi
+private theorem signVariations_sin_add_mul_le_succ_of_tail_between_nat_mul_pi
     {N q k : ℕ} {phase θ : ℝ} (hcut : q + 1 ≤ N + 1) (hθpos : 0 < θ)
     (hbase : (k : ℝ) * Real.pi < phase + ((q + 1 : ℕ) : ℝ) * θ)
     (hlast : phase + (N : ℝ) * θ ≤ ((k + 1 : ℕ) : ℝ) * Real.pi) :
@@ -218,46 +218,22 @@ private lemma signVariations_sin_add_mul_le_succ_of_tail_between_nat_mul_pi
         (fun j : Fin (N + 1) => Real.sin (phase + (j : ℕ) * θ)) ≤
       Fin.signVariations
           (fun j : Fin (q + 1) => Real.sin (phase + (j : ℕ) * θ)) + 1 := by
-  have hlow (i : Fin (N + 1 - (q + 1))) :
-      (k : ℝ) * Real.pi ≤
-        phase + ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ := by
-    have hbase_le :
-        ((q + 1 : ℕ) : ℝ) ≤ ((q + 1 + (i : ℕ) : ℕ) : ℝ) := by
-      exact_mod_cast Nat.le_add_right (q + 1) (i : ℕ)
-    have hangle_ge :
-        phase + ((q + 1 : ℕ) : ℝ) * θ ≤
-          phase + ((q + 1 + (i : ℕ) : ℕ) : ℝ) * θ := by
-      nlinarith [mul_le_mul_of_nonneg_right hbase_le hθpos.le]
-    simpa [Fin.natAdd] using hbase.le.trans hangle_ge
-  have hhigh (i : Fin (N + 1 - (q + 1))) :
-      phase + ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ ≤
-        ((k + 1 : ℕ) : ℝ) * Real.pi := by
-    have hindex : (Fin.natAdd (q + 1) i : ℕ) ≤ N := by
-      have hi := i.isLt
-      dsimp [Fin.natAdd]
-      lia
-    have hindex_cast : ((Fin.natAdd (q + 1) i : ℕ) : ℝ) ≤ N := by exact_mod_cast hindex
-    have hangle_le_last :
-        phase + ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ ≤
-          phase + (N : ℝ) * θ := by
-      nlinarith [mul_le_mul_of_nonneg_right hindex_cast hθpos.le]
-    exact hangle_le_last.trans hlast
-  have happend :
-      Fin.signVariations
-          (fun j : Fin (q + 1 + (N + 1 - (q + 1))) =>
-            Real.sin (phase + (j : ℕ) * θ)) ≤
-        Fin.signVariations
-            (fun j : Fin (q + 1) => Real.sin (phase + (j : ℕ) * θ)) + 1 := by
-    rcases Nat.even_or_odd k with hk_even | hk_odd
-    · apply Fin.signVariations_le_succ_of_natAdd_nonneg
-      intro i
-      exact Real.sin_nonneg_of_even_nat_mul_pi_le_of_le_succ_nat_mul_pi
-        hk_even (hlow i) (hhigh i)
-    · apply Fin.signVariations_le_succ_of_natAdd_nonpos
-      intro i
-      exact Real.sin_nonpos_of_odd_nat_mul_pi_le_of_le_succ_nat_mul_pi
-        hk_odd (hlow i) (hhigh i)
-  rwa [Nat.add_sub_of_le hcut] at happend
+  have hb (i : Fin (N + 1 - (q + 1))) :
+      (k : ℝ) * Real.pi ≤ phase + ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ ∧
+        phase + ((Fin.natAdd (q + 1) i : ℕ) : ℝ) * θ ≤ ((k + 1 : ℕ) : ℝ) * Real.pi := by
+    have hi := i.isLt
+    have hm : (Fin.natAdd (q + 1) i : ℕ) = q + 1 + i := rfl
+    have h1 : ((q + 1 : ℕ) : ℝ) ≤ ((Fin.natAdd (q + 1) i : ℕ) : ℝ) := by
+      exact_mod_cast (by lia)
+    have h2 : ((Fin.natAdd (q + 1) i : ℕ) : ℝ) ≤ N := by exact_mod_cast (by lia)
+    constructor <;> nlinarith [mul_le_mul_of_nonneg_right h1 hθpos.le,
+      mul_le_mul_of_nonneg_right h2 hθpos.le]
+  rw [← Nat.add_sub_of_le hcut]
+  rcases Nat.even_or_odd k with he | ho
+  · apply Fin.signVariations_le_succ_of_natAdd_nonneg
+    exact fun i => Real.sin_nonneg_of_even_nat_mul_pi_le_of_le_succ_nat_mul_pi he (hb i).1 (hb i).2
+  · apply Fin.signVariations_le_succ_of_natAdd_nonpos
+    exact fun i => Real.sin_nonpos_of_odd_nat_mul_pi_le_of_le_succ_nat_mul_pi ho (hb i).1 (hb i).2
 
 /-- Positive-step phased form of the sampled-sine sign-variation bound. -/
 private theorem signVariations_sin_add_mul_lt_of_last_le_nat_mul_pi_of_theta_pos

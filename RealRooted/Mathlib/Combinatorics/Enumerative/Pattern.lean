@@ -108,6 +108,19 @@ theorem sameOrderType_map_of_strictMono [LT α] [LT β]
     (hf (a := l.get (Fin.cast (List.length_map (as := l) f) i))
       (b := l.get (Fin.cast (List.length_map (as := l) f) j))).symm
 
+/-- Same order type, stated with indices below the length. -/
+private theorem sameOrderType_iff_getElem [LT α] [LT β]
+    [DecidableRel (· < · : α → α → Prop)] [DecidableRel (· < · : β → β → Prop)]
+    {l : List α} {m : List β} :
+    l.SameOrderType m ↔ ∃ h : l.length = m.length, ∀ (i j : ℕ) (hi : i < l.length)
+      (hj : j < l.length), l[i] < l[j] ↔ m[i]'(h ▸ hi) < m[j]'(h ▸ hj) := by
+  unfold SameOrderType sameOrderTypeBool
+  by_cases h : l.length = m.length
+  · simp only [h, dite_true, decide_eq_true_eq, exists_true_left]
+    exact ⟨fun H i j hi hj => by simpa using H ⟨i, by lia⟩ ⟨j, by lia⟩,
+      fun H i j => by simpa using H i j (by lia) (by lia)⟩
+  · simp [h]
+
 /-- Strictly antitone relabellings preserve the order type after reversing both
 order relations. -/
 theorem sameOrderType_map_of_strictAnti_iff [LinearOrder α] [LinearOrder β]
@@ -115,49 +128,10 @@ theorem sameOrderType_map_of_strictAnti_iff [LinearOrder α] [LinearOrder β]
     (hf : StrictAnti f) (hg : StrictAnti g)
     {l : List α} {m : List γ} :
     l.SameOrderType m ↔ (l.map f).SameOrderType (m.map g) := by
-  constructor
-  · intro h
-    have hlen := sameOrderType_length h
-    have hmap : (l.map f).length = (m.map g).length := by simpa only [List.length_map] using hlen
-    unfold SameOrderType sameOrderTypeBool at h ⊢
-    simp only [dite_eq_left hlen, dite_eq_left hmap] at h ⊢
-    apply decide_eq_true
-    intro i j
-    have hi : (i : ℕ) < l.length := by simpa using i.isLt
-    have hj : (j : ℕ) < l.length := by simpa using j.isLt
-    let i' : Fin l.length := ⟨i, hi⟩
-    let j' : Fin l.length := ⟨j, hj⟩
-    let mi' : Fin m.length := Fin.cast hlen i'
-    let mj' : Fin m.length := Fin.cast hlen j'
-    have hgi : (l.map f).get i = f (l.get i') := by simp [i']
-    have hgj : (l.map f).get j = f (l.get j') := by simp [j']
-    have hmi : (m.map g).get (Fin.cast hmap i) = g (m.get mi') := by simp [mi', i']
-    have hmj : (m.map g).get (Fin.cast hmap j) = g (m.get mj') := by simp [mj', j']
-    rw [hgi, hgj, hmi, hmj, hf.lt_iff_gt, hg.lt_iff_gt]
-    have hh' := of_decide_eq_true h j' i'
-    simpa [mi', mj'] using hh'
-  · intro h
-    have hmap : (l.map f).length = (m.map g).length := sameOrderType_length h
-    have hlen : l.length = m.length := by simpa only [List.length_map] using hmap
-    unfold SameOrderType sameOrderTypeBool at h ⊢
-    simp only [dite_eq_left hmap, dite_eq_left hlen] at h ⊢
-    apply decide_eq_true
-    intro i j
-    have hi : (i : ℕ) < l.length := i.isLt
-    have hj : (j : ℕ) < l.length := j.isLt
-    let i' : Fin l.length := ⟨i, hi⟩
-    let j' : Fin l.length := ⟨j, hj⟩
-    let iF : Fin (l.map f).length := ⟨i, by simpa only [List.length_map] using hi⟩
-    let jF : Fin (l.map f).length := ⟨j, by simpa only [List.length_map] using hj⟩
-    let mi' : Fin m.length := Fin.cast hlen i'
-    let mj' : Fin m.length := Fin.cast hlen j'
-    have hgi : (l.map f).get iF = f (l.get i') := by simp [iF, i']
-    have hgj : (l.map f).get jF = f (l.get j') := by simp [jF, j']
-    have hmi : (m.map g).get (Fin.cast hmap iF) = g (m.get mi') := by simp [mi', iF, i']
-    have hmj : (m.map g).get (Fin.cast hmap jF) = g (m.get mj') := by simp [mj', jF, j']
-    have hh := of_decide_eq_true h jF iF
-    rw [hgj, hgi, hmj, hmi, hf.lt_iff_gt, hg.lt_iff_gt] at hh
-    simpa only [List.get_eq_getElem, i', j', mi', mj'] using hh
+  simp only [sameOrderType_iff_getElem, List.length_map, List.getElem_map, hf.lt_iff_gt,
+    hg.lt_iff_gt]
+  exact exists_congr fun _ =>
+    ⟨fun H i j hi hj => H j i hj hi, fun H i j hi hj => H j i hj hi⟩
 
 /-- Reversing both lists preserves their order type. -/
 theorem sameOrderType_reverse [LT α] [LT β]

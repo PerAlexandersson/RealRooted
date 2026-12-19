@@ -57,47 +57,28 @@ theorem splits_and_rootSeq_eq_of_exhibited {p : ℝ[X]} {n : ℕ}
     p.Splits ∧ ∀ i, i < n → rootSeq p i = x i := by
   classical
   have hcard := card_roots_eq_natDegree_of_exhibited hdeg hp hmono hroot
-  have hsp : p.Splits := Polynomial.splits_iff_card_roots.mpr (by lia)
-  refine ⟨hsp, ?_⟩
+  refine ⟨Polynomial.splits_iff_card_roots.mpr (by lia), ?_⟩
   have hlen : (rootMags p).length = n := by rw [rootMags_length, hcard, hdeg]
-  have hnd : p.roots.Nodup := by
-    refine RootCounting.roots_nodup_of_card_roots hcard
-      (s := (Finset.range n).image fun i => -(x i)) ?_ hp ?_
-    · intro y hy
-      rw [Finset.mem_image] at hy
-      obtain ⟨i, hi, rfl⟩ := hy
-      rw [Finset.mem_range] at hi
-      exact hroot i hi
-    · rw [Finset.card_image_of_injOn, Finset.card_range, hdeg]
-      intro i hi j hj hij
-      simp only [Finset.coe_range, Set.mem_Iio] at hi hj
-      simp only [neg_inj] at hij
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with h | h
-      · exact absurd hij (ne_of_lt (hmono i j h hj))
-      · exact absurd hij.symm (ne_of_lt (hmono j i h hi))
+  have hxmono : StrictMono fun i : Fin n => x (i : ℕ) := fun i j hij => hmono i j hij j.isLt
+  have hinj : Function.Injective fun i : Fin n => -(x (i : ℕ)) :=
+    neg_injective.comp hxmono.injective
+  have hnd : p.roots.Nodup := RootCounting.roots_nodup_of_card_roots hcard
+    (s := Finset.univ.image fun i : Fin n => -(x (i : ℕ)))
+    (fun y hy => by obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hy; exact hroot i i.isLt) hp
+    (by rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin, hdeg])
   set T : Finset ℝ := (rootMags p).toFinset with hT
   have hTcard : T.card = n := by rw [hT, List.toFinset_card_of_nodup (rootMags_nodup p hnd), hlen]
-  have hxmem : ∀ i : Fin n, x (i : ℕ) ∈ T := by
-    intro i
+  have hxmem : ∀ i : Fin n, x (i : ℕ) ∈ T := fun i => by
     rw [hT, List.mem_toFinset, rootMags, Multiset.mem_sort, Multiset.mem_map]
     exact ⟨-(x (i : ℕ)), (mem_roots hp).mpr (hroot i i.isLt), by ring⟩
-  have hrmem : ∀ i : Fin n, rootSeq p (i : ℕ) ∈ T := by
-    intro i
-    rw [hT, List.mem_toFinset]
-    have hrootSeq := rootSeq_eq_getElem p (by rw [hlen]; exact i.isLt)
-    rw [hrootSeq]
+  have hrmem : ∀ i : Fin n, rootSeq p (i : ℕ) ∈ T := fun i => by
+    rw [hT, List.mem_toFinset, rootSeq_eq_getElem p (by rw [hlen]; exact i.isLt)]
     exact List.getElem_mem _
-  have hxmono : StrictMono fun i : Fin n => x (i : ℕ) := by
-    exact fun i j hij => hmono i j hij j.isLt
-  have hrmono : StrictMono fun i : Fin n => rootSeq p (i : ℕ) := by
-    intro i j hij
-    exact rootSeq_lt p hnd hij (by rw [hlen]; exact j.isLt)
-  have h1 := Finset.orderEmbOfFin_unique (s := T) hTcard hxmem hxmono
-  have h2 := Finset.orderEmbOfFin_unique (s := T) hTcard hrmem hrmono
+  have hrmono : StrictMono fun i : Fin n => rootSeq p (i : ℕ) := fun i j hij =>
+    rootSeq_lt p hnd hij (by rw [hlen]; exact j.isLt)
   intro i hi
-  have h := congrFun (h2.trans h1.symm) ⟨i, hi⟩
-  simpa using h
+  simpa using congrFun ((Finset.orderEmbOfFin_unique (s := T) hTcard hrmem hrmono).trans
+    (Finset.orderEmbOfFin_unique (s := T) hTcard hxmem hxmono).symm) ⟨i, hi⟩
 
 end
 end RealRooted.SortedRoots

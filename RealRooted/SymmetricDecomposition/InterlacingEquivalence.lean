@@ -78,44 +78,14 @@ private theorem strictInterl_b_component_of_strictInterl_sum_of_leadingCoeff_eq
     (hbp : StrictInterl b p)
     (hlc : p.leadingCoeff = b.leadingCoeff) :
     StrictInterl b a := by
-  have hp0 : p ≠ 0 := hbp.2.1.1
   have hp_nonneg : HasNonnegCoeffs p := by simpa [hp_eq] using ha_nonneg.add hb_nonneg.X_mul
-  have hdeg : b.natDegree + 1 = p.natDegree :=
-    natDegree_right_of_strictInterl_to_sum hp_eq ha_nonneg hb_nonneg hb0 hbp
-  let c : ℝ := p.leadingCoeff⁻¹
-  have hc_ne : c ≠ 0 := inv_ne_zero (ne_of_gt (hp_nonneg.pos_leadingCoeff hp0))
-  have hlc_ne : p.leadingCoeff ≠ 0 := ne_of_gt (hp_nonneg.pos_leadingCoeff hp0)
-  have hp_monic : (C c * p).Monic := by
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp [c, hlc_ne]
-  have hblc_ne : b.leadingCoeff ≠ 0 := by simpa [hlc] using hlc_ne
-  have hb_monic : (C c * b).Monic := by
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    simp [c, hlc, hblc_ne]
-  have hscaled : StrictInterl (C c * b) (C c * p) :=
-    StrictInterl.C_mul_right (StrictInterl.C_mul_left hbp hc_ne) hc_ne
-  have hp_nonpos : ∀ r ∈ p.roots, r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hp_nonneg
-  have hb_nonpos : ∀ r ∈ b.roots, r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hb_nonneg
-  have hdeg_scaled : (C c * b).natDegree + 1 = (C c * p).natDegree := by
-    rw [Polynomial.natDegree_C_mul hc_ne, Polynomial.natDegree_C_mul hc_ne, hdeg]
-  have hinterl : Interl (C c * b) (C c * p - X * (C c * b)) := by
-    simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm, mul_assoc] using
-      strictInterl_sub_X_mul_right
-        (f := C c * p) (g := C c * b)
-        hscaled hp_monic hb_monic hdeg_scaled
-        (by simp_all) (by simp_all)
-  have hsub_eq : C c * p - X * (C c * b) = C c * a := by grind
-  rw [hsub_eq] at hinterl
-  have hscaled_strictInterl : StrictInterl (C c * b) (C c * a) :=
-    hinterl.toStrictInterl_of_ne
-      (mul_ne_zero (Polynomial.C_ne_zero.mpr hc_ne) hb0)
-      (mul_ne_zero (Polynomial.C_ne_zero.mpr hc_ne) ha0)
-  have hback :
-      StrictInterl (C c⁻¹ * (C c * b)) (C c⁻¹ * (C c * a)) :=
-    StrictInterl.C_mul_right
-      (StrictInterl.C_mul_left hscaled_strictInterl (inv_ne_zero hc_ne))
-      (inv_ne_zero hc_ne)
-  simpa [← mul_assoc, ← map_mul, hc_ne] using hback
+  have hsub : p - X * b = a := by rw [hp_eq]; ring
+  have := strictInterl_sub_X_mul_pair_of_eq_posLeadingCoeff hbp
+    (hp_nonneg.pos_leadingCoeff hbp.2.1.1) hlc
+    (natDegree_right_of_strictInterl_to_sum hp_eq ha_nonneg hb_nonneg hb0 hbp)
+    (roots_nonpos_of_hasNonnegCoeffs hp_nonneg) (roots_nonpos_of_hasNonnegCoeffs hb_nonneg)
+    (hsub ▸ ha_nonneg.pos_leadingCoeff ha0)
+  exact hsub ▸ this.1
 
 theorem BrandenSolus.forward_of_strictInterl_b_a {d : ℕ} {p a b : ℝ[X]}
     (hd : p.natDegree ≤ d)

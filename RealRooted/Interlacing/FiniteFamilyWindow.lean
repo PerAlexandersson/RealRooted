@@ -75,36 +75,24 @@ private theorem succ_of_strictInterl_next
         (P (n + 1 + i)).natDegree = degreeLaw (n + 1 + i) ∧
           HasPosLeadingCoeff (P (n + 1 + i)) := by
     intro i hi
-    by_cases hlast : i + 1 = w
-    · have heq : n + 1 + i = n + w := by lia
-      rw [heq]
-      exact ⟨hpos.ne_zero, hnext.2.1.2, hdegree, hpos⟩
-    · have hlt : i + 1 < w := by lia
-      have heq : n + 1 + i = n + (i + 1) := by lia
-      rw [heq]
-      exact ⟨h.ne_zero _ hlt, h.splits _ hlt, h.natDegree_eq _ hlt,
-        h.posLeadingCoeff _ hlt⟩
-  refine ⟨fun i hi ↦ (hrow i hi).1, fun i hi ↦ (hrow i hi).2.1,
-    fun i hi ↦ (hrow i hi).2.2.1, fun i hi ↦ (hrow i hi).2.2.2,
-    h.source_lt, h.target_lt, ?_⟩
-  intro e he
+    rw [show n + 1 + i = n + (i + 1) by lia]
+    rcases eq_or_ne (i + 1) w with rfl | hlast
+    · exact ⟨hpos.ne_zero, hnext.2.1.2, hdegree, hpos⟩
+    · exact ⟨h.ne_zero _ (by lia), h.splits _ (by lia), h.natDegree_eq _ (by lia),
+        h.posLeadingCoeff _ (by lia)⟩
+  refine ⟨fun i hi ↦ (hrow i hi).1, fun i hi ↦ (hrow i hi).2.1, fun i hi ↦ (hrow i hi).2.2.1,
+    fun i hi ↦ (hrow i hi).2.2.2, h.source_lt, h.target_lt, fun e he ↦ ?_⟩
+  have ht : n + 1 + e.target = n + (e.target + 1) := by lia
   by_cases hlast : e.target + 1 = w
-  · have hs : n + 1 + e.source = n + pivot := by
-      have := hnew e he hlast
-      lia
-    have ht : n + 1 + e.target = n + w := by lia
+  · have hs : n + 1 + e.source = n + pivot := by rw [← hnew e he hlast]; lia
+    rw [hlast] at ht
     cases hk : e.kind with
     | strictInterl => simpa only [WindowEdge.Holds, hk, hs, ht] using hnext
     | interlaces =>
-        have hdeg : (P (n + w)).natDegree = (P (n + pivot)).natDegree + 1 := by
-          rw [hdegree, h.natDegree_eq pivot hpivot]
-          exact hsucc e he hlast hk
-        simpa only [WindowEdge.Holds, hk, hs, ht] using hnext.toInterlaces hdeg.symm
-  · have hlt : e.target + 1 < w := by have := h.target_lt e he; lia
-    have hedge := h.edge _ (hshift e he hlt)
-    have hs : n + 1 + e.source = n + (e.source + 1) := by lia
-    have ht : n + 1 + e.target = n + (e.target + 1) := by lia
-    simpa only [WindowEdge.Holds, hs, ht] using hedge
+      simpa only [WindowEdge.Holds, hk, hs, ht] using hnext.toInterlaces
+        (by rw [hdegree, h.natDegree_eq pivot hpivot, hsucc e he hlast hk])
+  · have hedge := h.edge _ (hshift e he (by have := h.target_lt e he; lia))
+    simpa only [WindowEdge.Holds, show n + 1 + e.source = n + (e.source + 1) by lia, ht] using hedge
 
 /-- A finite-family Liu--Wang step preserves a finite interlacing window.
 The graph conditions describe only the shifting of offsets. All family
