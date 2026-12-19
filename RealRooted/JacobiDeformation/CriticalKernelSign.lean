@@ -101,38 +101,23 @@ theorem ordinaryJacobi_kernelWeight_sum_div_eval_top_pos
   let K := (shiftedJacobiMonic (m - 1) α β).eval r /
     (shiftedJacobiMonic m α β).eval r
   have hK : K ≠ 0 := hratio_ne
-  have hroot (x : ℝ) (hx : (shiftedJacobiMonic m α β).eval x ≠ 0)
-      (hratio_x : (shiftedJacobiMonic (m - 1) α β).eval x /
-        (shiftedJacobiMonic m α β).eval x = K) :
-      (quasiJacobiPolynomial m α β K⁻¹).IsRoot x := by
-    rw [div_eq_iff hx] at hratio_x
-    simp only [IsRoot.def, quasiJacobiPolynomial, eval_sub, eval_mul, eval_C, hratio_x]
-    field_simp [hK]
-    ring
-  have hlower := quasiJacobi_kernelWeight_sum_div_eval_prev_pos hm le_rfl
-    hα hβ hδ hδ1 (hroot r hpr rfl) (hroot z hpz hratio.symm)
-  have hden :
-      (shiftedJacobiMonic (m - 1) α β).eval r *
-          (shiftedJacobiMonic (m - 1) α β).eval z =
-        K ^ 2 * ((shiftedJacobiMonic m α β).eval r *
-          (shiftedJacobiMonic m α β).eval z) := by
-    have hr := (div_eq_iff hpr).mp (show
-      (shiftedJacobiMonic (m - 1) α β).eval r /
-        (shiftedJacobiMonic m α β).eval r = K from rfl)
-    have hz := (div_eq_iff hpz).mp hratio.symm
-    rw [hr, hz]
-    ring
-  rw [hden, mul_comm (K ^ 2), ← div_div] at hlower
-  have hbase := (div_pos_iff_of_pos_right (sq_pos_of_ne_zero hK)).mp hlower
-  have htop : 0 < kernelWeight m δ (α + β + 2) m /
-      shiftedJacobiMonicNorm m α β :=
-    div_pos (kernelWeight_pos (j := m) le_rfl hδ (by linarith))
-      (shiftedJacobiMonicNorm_pos hα hβ m)
+  have hr := (div_eq_iff hpr).mp (rfl : _ = K)
+  have hz : _ = K * _ := (div_eq_iff hpz).mp hratio.symm
+  have hlower := quasiJacobi_kernelWeight_sum_div_eval_prev_pos hm le_rfl hα hβ hδ hδ1
+    (τ := K⁻¹) (r := r) (z := z) (by simp [IsRoot, quasiJacobiPolynomial, hK, hr])
+    (by simp [IsRoot, quasiJacobiPolynomial, hK, hz])
+  clear_value K
   rw [Fin.sum_univ_castSucc, add_div]
   simp only [Fin.val_castSucc, Fin.val_last]
-  refine add_pos hbase ?_
-  convert htop using 1
-  field_simp [hpr, hpz]
+  refine add_pos ?_ ?_
+  · rw [hr, hz] at hlower
+    convert mul_pos (sq_pos_of_ne_zero hK) hlower using 1
+    field_simp
+  · have htop : 0 < kernelWeight m δ (α + β + 2) m / shiftedJacobiMonicNorm m α β :=
+      div_pos (kernelWeight_pos (j := m) le_rfl hδ (by linarith))
+        (shiftedJacobiMonicNorm_pos hα hβ m)
+    convert htop using 1
+    field_simp [hpr, hpz]
 
 /-! ## Root critical-kernel sign
 

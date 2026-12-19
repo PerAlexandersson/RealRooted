@@ -469,7 +469,7 @@ private theorem key_GI_of_forall_wM_eq_zero
     mul_le_mul_of_nonneg_left hsq (abs_nonneg C₀), le_abs_self C₀]
 
 /-- In the nondegenerate Wronskian case, derivative bounds give the growth inequality. -/
-private lemma key_GI_of_wM_ne_zero
+private theorem key_GI_of_wM_ne_zero
     {g F P Q : ℂ → ℂ} (hg : Differentiable ℂ g)
     (hF : Differentiable ℂ F) (hP : Differentiable ℂ P) (hQ : Differentiable ℂ Q)
     {C C₁ : ℝ} (hC : 0 ≤ C) (hC₁ : 0 ≤ C₁)
@@ -482,49 +482,34 @@ private lemma key_GI_of_wM_ne_zero
     ∃ C', 0 ≤ C' ∧ ∀ r ρ, 1 ≤ r → r < ρ →
       posMean g r ≤ 2 * Real.log (2 + 2 * ρ / (ρ - r) ^ 2 *
         (4 * posMean g ρ + C' * (1 + ρ) ^ 2)) + C' * (1 + r) ^ 2 := by
-  have hg' := hg.deriv
-  have hF' := hF.deriv
-  have hP' := hP.deriv
-  have hQ' := hQ.deriv
-  have hK : Differentiable ℂ (wK g F P Q) := by unfold wK; fun_prop
-  have hM : Differentiable ℂ (wM g F P Q) := by unfold wM; fun_prop
+  obtain ⟨hK, hM⟩ : Differentiable ℂ (wK g F P Q) ∧ Differentiable ℂ (wM g F P Q) := by
+    have := hg.deriv
+    have := hF.deriv
+    have := hP.deriv
+    have := hQ.deriv
+    unfold wK wM
+    exact ⟨by fun_prop, by fun_prop⟩
   obtain ⟨C₀, hC₀⟩ := posMean_le_of_exp_mul_eq (G := g) hK hM hx₀
     (wronskian_identity hg hF hP hQ heq)
   let C₂ := 2 * C₁ + |(g 0).re| + |(F 0).re|
-  have hC₂0 : 0 ≤ C₂ := by positivity
   let C' := C₂ + 16 * C + |C₀|
   refine ⟨C', by positivity, fun r ρ hr hrρ => ?_⟩
-  have hr0 : 0 < r := by linarith
   have hρ1 : 1 ≤ ρ := by linarith
   let D := 2 * ρ / (ρ - r) ^ 2 * (4 * posMean g ρ + C₂ * (1 + ρ) ^ 2)
-  have hD0 : 0 ≤ D := by
-    have := posMean_nonneg g ρ
-    positivity
-  have hder : ∀ z : ℂ, ‖z‖ = r → ‖deriv g z‖ + ‖deriv F z‖ ≤ D := by
-    exact norm_deriv_add_le_of_posMean_F_le hg hF hF₁ rfl hrρ hρ1
+  have hD0 : 0 ≤ D := by have := posMean_nonneg g ρ; positivity
+  have hder : ∀ z : ℂ, ‖z‖ = r → ‖deriv g z‖ + ‖deriv F z‖ ≤ D :=
+    norm_deriv_add_le_of_posMean_F_le hg hF hF₁ rfl hrρ hρ1
   obtain ⟨hKb, hMb⟩ :=
-    circleAverage_posLog_wK_and_wM_le hg hF hP hQ hC hr0 hD0 hPb hQb hder
-  have h := hC₀ r hr
-  have hDle : D + 2 ≤ 2 + 2 * ρ / (ρ - r) ^ 2 *
-      (4 * posMean g ρ + C' * (1 + ρ) ^ 2) := by
-    have : C₂ * (1 + ρ) ^ 2 ≤ C' * (1 + ρ) ^ 2 := by
-      dsimp only [C']
-      gcongr
-      have := abs_nonneg C₀
-      linarith
-    have : D ≤ 2 * ρ / (ρ - r) ^ 2 *
-        (4 * posMean g ρ + C' * (1 + ρ) ^ 2) := by
-      dsimp only [D]
-      gcongr
-    linarith
+    circleAverage_posLog_wK_and_wM_le hg hF hP hQ hC (by linarith) hD0 hPb hQb hder
+  have hDle : D + 2 ≤ 2 + 2 * ρ / (ρ - r) ^ 2 * (4 * posMean g ρ + C' * (1 + ρ) ^ 2) := by
+    rw [add_comm D 2]
+    dsimp only [C', D]
+    gcongr
+    linarith [abs_nonneg C₀]
   have hlog := Real.log_le_log (by linarith) hDle
-  have hsq : 1 ≤ (1 + r) ^ 2 := by nlinarith
-  have h2r : (2 + r) ^ 2 ≤ 4 * (1 + r) ^ 2 := by nlinarith
-  have a1 := mul_le_mul_of_nonneg_left h2r hC
-  have a3 := mul_le_mul_of_nonneg_left hsq (abs_nonneg C₀)
-  have a4 := le_abs_self C₀
-  have a5 : 0 ≤ C₂ * (1 + r) ^ 2 := by positivity
-  linarith
+  nlinarith [hC₀ r hr, hlog, (by positivity : 0 ≤ C₂ * (1 + r) ^ 2),
+    mul_le_mul_of_nonneg_left (by nlinarith : (2 + r) ^ 2 ≤ 4 * (1 + r) ^ 2) hC,
+    mul_le_mul_of_nonneg_left (by nlinarith : 1 ≤ (1 + r) ^ 2) (abs_nonneg C₀), le_abs_self C₀]
 
 /-- The growth inequality for `posMean g` (an elementary substitute for the second main
 private theorem in this situation). -/

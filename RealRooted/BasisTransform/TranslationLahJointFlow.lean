@@ -63,52 +63,37 @@ private theorem translationLahEGFSeries_joint_ode (a b : ℝ) {L : PowerSeries �
           (translationLahEGFSeries b L) +
         PowerSeries.C (C b) * (PowerSeries.X *
           PowerSeries.derivative (translationLahEGFSeries b L)) := by
-  let A : PowerSeries ℝ[X] := PowerSeries.map C ((PowerSeries.exp ℝ).subst L)
+  let S : PowerSeries ℝ := (PowerSeries.exp ℝ).subst L
+  let A : PowerSeries ℝ[X] := PowerSeries.map C S
   let K : PowerSeries ℝ[X] := exponentialKernel (translationLahSubstitutionSeries b)
-  let F : PowerSeries ℝ[X] := A * K
   let D := Polynomial.derivative' (R := ℝ)
-  have hAd : PowerSeries.derivative A =
-      (PowerSeries.derivative ((PowerSeries.exp ℝ).subst L)).map C := by
-    ext n
-    simp only [A, PowerSeries.coeff_derivative, PowerSeries.coeff_map, map_mul,
-      map_natCast, map_add, map_one]
   have hA : PowerSeries.derivative A = PowerSeries.C (C a) * A +
       PowerSeries.C (C b) * (PowerSeries.X * PowerSeries.derivative A) := by
-    have hs : PowerSeries.derivative ((PowerSeries.exp ℝ).subst L) =
-        PowerSeries.C a * (PowerSeries.exp ℝ).subst L +
-          PowerSeries.C b * (PowerSeries.X *
-            PowerSeries.derivative ((PowerSeries.exp ℝ).subst L)) := by
-      simp only [PowerSeries.derivative_subst
+    have hs : PowerSeries.derivative S =
+        PowerSeries.C a * S + PowerSeries.C b * (PowerSeries.X * PowerSeries.derivative S) := by
+      simp only [S, PowerSeries.derivative_subst
         (PowerSeries.HasSubst.of_constantCoeff_zero' hL), PowerSeries.derivative_exp]
       linear_combination ((PowerSeries.exp ℝ).subst L) * hode
     have hm := congrArg (PowerSeries.map C) hs
     simp only [map_add, map_mul, PowerSeries.map_C, PowerSeries.map_X] at hm
-    rwa [← hAd] at hm
+    have hd : PowerSeries.derivative (S.map C) = (PowerSeries.derivative S).map C := by
+      ext n; simp [PowerSeries.coeff_derivative, PowerSeries.coeff_map]
+    rwa [← hd] at hm
   have hK : PowerSeries.derivative K = PowerSeries.C X * K +
       PowerSeries.C (C b * X) * PowerSeries.mapDerivation D K +
       PowerSeries.C (C b) * (PowerSeries.X * PowerSeries.derivative K) := by
-    have h := derivative_exponentialKernel_of_rational_ode
-      (constantCoeff_translationLahSubstitutionSeries b)
-      (show (1 - PowerSeries.C b * PowerSeries.X) *
-        PowerSeries.derivative (translationLahSubstitutionSeries b) =
-        PowerSeries.C 1 + PowerSeries.C 0 * PowerSeries.X +
-          PowerSeries.C b * translationLahSubstitutionSeries b by
-        simpa using translationLahSubstitutionSeries_rational_ode b)
-    simpa only [map_one, one_mul, map_zero, zero_mul, add_zero] using h
+    simpa only [map_one, one_mul, map_zero, zero_mul, add_zero] using
+      derivative_exponentialKernel_of_rational_ode (a := 1) (b := 0) (l := b) (d := b)
+        (constantCoeff_translationLahSubstitutionSeries b)
+        (by simpa using translationLahSubstitutionSeries_rational_ode b)
   have hDA : PowerSeries.mapDerivation D A = 0 := by
     ext n
     simp [A, D, PowerSeries.coeff_mapDerivation]
-  have hF : PowerSeries.derivative F =
-      PowerSeries.C (X + C a) * F +
-        PowerSeries.C (C b * X) * PowerSeries.mapDerivation D F +
-        PowerSeries.C (C b) * (PowerSeries.X * PowerSeries.derivative F) := by
-    let _ : Algebra ℝ[X] (PowerSeries ℝ[X]) := MvPowerSeries.instAlgebra
-    dsimp only [F]
-    rw [PowerSeries.derivative.leibniz, PowerSeries.mapDerivation_mul,
-      hDA, zero_mul, zero_add]
-    simp only [map_add]
-    linear_combination K * hA + A * hK
-  exact hF
+  let _ : Algebra ℝ[X] (PowerSeries ℝ[X]) := MvPowerSeries.instAlgebra
+  rw [show translationLahEGFSeries b L = A * K from rfl, PowerSeries.derivative.leibniz,
+    PowerSeries.mapDerivation_mul, hDA, zero_mul, zero_add]
+  simp only [map_add]
+  linear_combination K * hA + A * hK
 
 /-- Factorial coefficients of a joint-flow EGF satisfy the ray recurrence. -/
 private theorem factorialCoeff_joint_ode {a b : ℝ} {F : PowerSeries ℝ[X]}

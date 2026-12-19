@@ -77,55 +77,15 @@ lemma roots_overlap_of_positiveSplitRootCountPair_two_two
     a ≤ d ∧ c ≤ b := by
   constructor
   · by_contra had
-    have hda : d < a := lt_of_not_ge had
-    let x : ℝ := (a + d) / 2
-    have hdx : d < x := by
-      dsimp [x]
-      linarith
-    have hxa : x ≤ a := by
-      dsimp [x]
-      linarith
-    have hxb : x ≤ b := hxa.trans hab
-    have hcx : c < x := lt_of_le_of_lt hcd hdx
-    have hcount := h.count.left_sub_le_one x
-    have hf_count : rootCountAtOrAbove f x = 2 := by
-      rw [rootCountAtOrAbove, hfroots]
-      simp only [Multiset.insert_eq_cons]
-      rw [Multiset.filter_cons_of_pos ({b} : Multiset ℝ) hxa,
-        Multiset.filter_singleton, ite_eq_left hxb]
-      simp
-    have hg_count : rootCountAtOrAbove g x = 0 := by
-      rw [rootCountAtOrAbove, hgroots]
-      simp only [Multiset.insert_eq_cons, Multiset.filter_cons,
-        Multiset.filter_singleton]
-      simp [not_le.mpr hcx, not_le.mpr hdx]
-    rw [hf_count, hg_count] at hcount
-    norm_num at hcount
+    have hcount := h.count.left_sub_le_one ((a + d) / 2)
+    simp [rootCountAtOrAbove, hfroots, hgroots, Multiset.filter_singleton,
+      show (a + d) / 2 ≤ a by linarith, show (a + d) / 2 ≤ b by linarith,
+      show ¬ (a + d) / 2 ≤ c by linarith, show ¬ (a + d) / 2 ≤ d by linarith] at hcount
   · by_contra hcb
-    have hbc : b < c := lt_of_not_ge hcb
-    let x : ℝ := (b + c) / 2
-    have hbx : b < x := by
-      dsimp [x]
-      linarith
-    have hxc : x ≤ c := by
-      dsimp [x]
-      linarith
-    have hxd : x ≤ d := hxc.trans hcd
-    have hax : a < x := lt_of_le_of_lt hab hbx
-    have hcount := h.count.right_sub_le_one x
-    have hf_count : rootCountAtOrAbove f x = 0 := by
-      rw [rootCountAtOrAbove, hfroots]
-      simp only [Multiset.insert_eq_cons, Multiset.filter_cons,
-        Multiset.filter_singleton]
-      simp [not_le.mpr hax, not_le.mpr hbx]
-    have hg_count : rootCountAtOrAbove g x = 2 := by
-      rw [rootCountAtOrAbove, hgroots]
-      simp only [Multiset.insert_eq_cons]
-      rw [Multiset.filter_cons_of_pos ({d} : Multiset ℝ) hxc,
-        Multiset.filter_singleton, ite_eq_left hxd]
-      simp
-    rw [hf_count, hg_count] at hcount
-    norm_num at hcount
+    have hcount := h.count.right_sub_le_one ((b + c) / 2)
+    simp [rootCountAtOrAbove, hfroots, hgroots, Multiset.filter_singleton,
+      show ¬ (b + c) / 2 ≤ a by linarith, show ¬ (b + c) / 2 ≤ b by linarith,
+      show (b + c) / 2 ≤ c by linarith, show (b + c) / 2 ≤ d by linarith] at hcount
 
 /-- A monic quadratic minus a positive multiple of a linear factor splits
 whenever the linear root lies weakly below the upper quadratic root. -/

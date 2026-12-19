@@ -150,42 +150,29 @@ theorem rootSeqDesc_getD_lt_of_simple_posCombo {f g : ℝ[X]}
     simpa only [Nat.sub_add_cancel hj] using hgr (j - 1) (by lia) (by lia))
   apply lt_of_le_of_ne hweak
   intro he
-  let c := (rootSeqDesc f).getD j 0
   have hflength := rootSeqDesc_length hfdata.2
   have hglength := rootSeqDesc_length hgdata.2
-  have hfi : (rootSeqDesc f).get ⟨j, by lia⟩ = c := by
-    simp [c, show j < (rootSeqDesc f).length by lia]
-  have hgi : (rootSeqDesc g).get ⟨j - 1, by lia⟩ = c := by
-    simp only [List.get_eq_getElem] at he ⊢
-    simpa [c, List.getD_eq_getElem, show j < (rootSeqDesc f).length by lia,
-      show j - 1 < (rootSeqDesc g).length by lia] using he.symm
-  have hfroot : f.IsRoot c := (mem_roots hf.ne_zero).mp (by
-    rw [← hfi]
-    have hh := List.get_mem (rootSeqDesc f) ⟨j, by lia⟩
-    simpa only [rootSeqDesc, List.mem_reverse, Multiset.mem_sort] using hh)
-  have hgroot : g.IsRoot c := (mem_roots hg.ne_zero).mp (by
-    rw [← hgi]
-    have hh := List.get_mem (rootSeqDesc g) ⟨j - 1, by lia⟩
-    simpa only [rootSeqDesc, List.mem_reverse, Multiset.mem_sort] using hh)
+  have hfroot := (mem_roots hf.ne_zero).mp (rootSeqDesc_getD_mem_roots (j := j) (by lia))
+  have hgroot := (mem_roots hg.ne_zero).mp (rootSeqDesc_getD_mem_roots (j := j - 1) (by lia))
+  rw [List.getD_eq_getElem _ _ (by lia), List.getD_eq_getElem _ _ (by lia)] at he
+  rw [List.getD_eq_getElem _ _ (by lia)] at hfroot hgroot
+  have hfc := card_roots_gt_rootSeqDesc_get hfn ⟨j, by lia⟩
+  have hgc := card_roots_gt_rootSeqDesc_get hgn ⟨j - 1, by lia⟩
+  simp only [List.get_eq_getElem] at hfc hgc
+  rw [← he] at hgroot hgc
+  generalize (rootSeqDesc f)[j]'(by lia) = c at hfroot hgroot hfc hgc
   obtain ⟨q, hq, hqs, hqlc, hqc, hqcount⟩ :=
     quotient_at_simple_root hfdata.2 hf hfn hfroot
   obtain ⟨r, hr, hrs, hrlc, hrc, hrcount⟩ :=
     quotient_at_simple_root hgdata.2 hg hgn hgroot
-  have hfc : (f.roots.filter (c < ·)).card = j := by
-    simpa only [hfi] using card_roots_gt_rootSeqDesc_get hfn ⟨j, by lia⟩
-  have hgc : (g.roots.filter (c < ·)).card = j - 1 := by
-    simpa only [hgi] using card_roots_gt_rootSeqDesc_get hgn ⟨j - 1, by lia⟩
-  have hodd : Odd ((q.roots.filter (c < ·)).card + (r.roots.filter (c < ·)).card) := by
-    rw [hqcount, hrcount, hfc, hgc]
-    exact ⟨j - 1, by lia⟩
   obtain ⟨u, hμ, hμroot⟩ :=
     (sameDegree_odd_card_roots_gt_add_iff_exists_pos_isRoot_add_right
-      hqs hrs hqlc hrlc hqc hrc).mp hodd
+      hqs hrs hqlc hrlc hqc hrc).mp (by
+        rw [hqcount, hrcount, hfc, hgc]
+        exact ⟨j - 1, by lia⟩)
   have hcomb : f + C u * g = (X - C c) * (q + C u * r) := by rw [hq, hr]; ring
-  have hcombne : q + C u * r ≠ 0 := by
-    intro hz
-    have hn := (hfg (by positivity : (0 : ℝ) < 1) hμ).1
-    simp [hcomb, hz] at hn
+  have hcombne : q + C u * r ≠ 0 := fun hz => by
+    simpa [hcomb, hz] using (hfg one_pos hμ).1
   have hnodup := hsimple u hμ
   rw [hcomb, roots_mul (mul_ne_zero (X_sub_C_ne_zero _) hcombne), roots_X_sub_C,
     Multiset.singleton_add, Multiset.nodup_cons] at hnodup

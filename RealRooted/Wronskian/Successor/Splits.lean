@@ -45,7 +45,7 @@ private lemma exists_root_between_of_alternating_signs {n : ℕ} {g : ℝ[X]}
     grind
 
 /-- Roots before, between, and after an ordered tuple account for the full degree. -/
-private lemma splits_of_roots_around_strictMono {n : ℕ} {g : ℝ[X]}
+private theorem splits_of_roots_around_strictMono {n : ℕ} {g : ℝ[X]}
     (hg_deg : g.natDegree = n + 2) (s : Fin (n + 1) → ℝ) (hs_mono : StrictMono s)
     (hbelow : ∃ x, x < s 0 ∧ g.IsRoot x)
     (habove : ∃ x, s (Fin.last n) < x ∧ g.IsRoot x)
@@ -54,53 +54,23 @@ private lemma splits_of_roots_around_strictMono {n : ℕ} {g : ℝ[X]}
   obtain ⟨xb, hxb_lt, hxb_root⟩ := hbelow
   obtain ⟨xa, hxa_gt, hxa_root⟩ := habove
   choose xi hxi_lo hxi_hi hxi_root using hinternal
-  let gr : Fin (n + 2) → ℝ := Fin.cons xb (Fin.snoc xi xa)
-  have hgr_root : ∀ j, g.IsRoot (gr j) := by
-    intro j
-    refine Fin.cases hxb_root (fun i ↦ ?_) j
-    simp only [gr, Fin.cons_succ]
-    refine Fin.lastCases ?_ (fun k ↦ ?_) i
-    · simpa only [Fin.snoc_last] using hxa_root
-    · simpa only [Fin.snoc_castSucc] using hxi_root k
-  have hxi_mono : StrictMono xi := by
-    intro a b hab
-    have hs_le : s a.succ ≤ s b.castSucc := hs_mono.monotone (by simp_all)
-    linarith [hxi_hi a, hxi_lo b]
-  have hxi_xa : ∀ j : Fin n, xi j < xa := by
-    intro j
-    have hs_le : s j.succ ≤ s (Fin.last n) := hs_mono.monotone (by grind)
-    linarith [hxi_hi j, hxa_gt]
-  have hsnoc : StrictMono (Fin.snoc xi xa) := by
-    rw [← Fin.insertNth_last' xa xi]
-    apply (Fin.strictMono_insertNth_iff (Fin.last n) xa xi).mpr
-    refine ⟨hxi_mono, fun i _ ↦ hxi_xa i, ?_⟩
-    exact fun i hi => (not_le_of_gt i.castSucc_lt_last hi).elim
-  have hgr_mono : StrictMono gr := by
-    apply Fin.strictMono_cons.mpr
-    refine ⟨?_, hsnoc⟩
-    intro j
-    refine Fin.lastCases ?_ (fun k ↦ ?_) j
-    · have hs_le : s 0 ≤ s (Fin.last n) := hs_mono.monotone (by simp)
-      simpa only [Fin.snoc_last] using (hxb_lt.trans_le hs_le |>.trans hxa_gt)
-    · have hs_le : s 0 ≤ s k.castSucc := hs_mono.monotone (by simp)
-      simpa only [Fin.snoc_castSucc] using (hxb_lt.trans_le hs_le |>.trans (hxi_lo k))
-  have hg_ne : g ≠ 0 := by
-    intro hg
-    rw [hg, natDegree_zero] at hg_deg
-    lia
-  have hsub : Finset.image gr Finset.univ ⊆ g.roots.toFinset := by
-    rw [Finset.image_subset_iff]
-    simp_all
-  have hcard : n + 2 ≤ g.roots.toFinset.card := by
-    calc
-      n + 2 = (Finset.image gr Finset.univ).card := by
-        rw [Finset.card_image_of_injective _ hgr_mono.injective, Finset.card_univ,
-          Fintype.card_fin]
-      _ ≤ g.roots.toFinset.card := Finset.card_le_card hsub
-  apply Polynomial.splits_iff_card_roots.mpr
-  refine le_antisymm (card_roots' g) ?_
-  rw [hg_deg]
-  exact hcard.trans (Multiset.toFinset_card_le _)
+  have hxi_mono : StrictMono xi := fun a b hab => by
+    linarith [hxi_hi a, hxi_lo b, hs_mono.monotone (Fin.succ_le_castSucc_iff.mpr hab)]
+  have hb : ∀ k, xb < xi k := fun k =>
+    (hxb_lt.trans_le (hs_mono.monotone (Fin.zero_le _))).trans (hxi_lo k)
+  have ha : ∀ k, xi k < xa := fun k =>
+    ((hxi_hi k).trans_le (hs_mono.monotone (Fin.le_last _))).trans hxa_gt
+  refine Polynomial.splits_of_finset_roots_of_natDegree_le_card
+    (s := insert xb (insert xa (Finset.univ.image xi))) ?_ ?_
+  · simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_univ, true_and]
+    rintro x (rfl | rfl | ⟨k, rfl⟩)
+    exacts [hxb_root, hxa_root, hxi_root k]
+  · have hab : xb ≠ xa := (hxb_lt.trans_le (hs_mono.monotone (Fin.zero_le _))).trans hxa_gt |>.ne
+    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+      Finset.card_image_of_injective _ hxi_mono.injective]
+    · simp [hg_deg]
+    · simpa using fun k => (ha k).ne
+    · simpa [hab] using fun k => (hb k).ne'
 
 /-- Splitness transfers from `f` to its positive-leading one-degree-higher companion `g` when
 `f' g < 0` at every root of `f` (the Wronskian of `f` and `g` is negative there). -/

@@ -233,57 +233,35 @@ theorem strictInterl_binaryRunPolynomial_succ (n m : ℕ)
     StrictInterl (binaryRunPolynomial n m) (binaryRunPolynomial n (m + 1)) := by
   induction m using Nat.strong_induction_on with
   | ind m ih =>
-      have hmdeg :
-          (binaryRunPolynomial n m).natDegree = m :=
-        natDegree_binaryRunPolynomial_eq n m hm0 (by lia)
-      have hsuccdeg :
-          (binaryRunPolynomial n (m + 1)).natDegree = m + 1 :=
-        natDegree_binaryRunPolynomial_eq n (m + 1) (by lia) (by lia)
-      have hmpos : HasPosLeadingCoeff (binaryRunPolynomial n m) :=
-        hasPosLeadingCoeff_binaryRunPolynomial n m hm0 (by lia)
-      have hsuccpos : HasPosLeadingCoeff (binaryRunPolynomial n (m + 1)) :=
-        hasPosLeadingCoeff_binaryRunPolynomial n (m + 1) (by lia) (by lia)
-      have hmsplits : (binaryRunPolynomial n m).Splits := by
-        by_cases hm1 : m = 1
-        · subst m
-          simp [binaryRunPolynomial_one n (by lia)]
-        · have hm_pred_pos : 0 < m - 1 := by lia
-          have hprev := ih (m - 1) (by lia) hm_pred_pos (by lia)
-          simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using hprev.2.1.2
-      let u : ℝ[X] :=
-        C ((m : ℝ) / ((n - m : ℕ) : ℝ)) +
-          C (((n - 2 * m : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) * X
-      let c : ℝ :=
-        ((n - 2 * m : ℕ) : ℝ) /
-          (((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ))
-      let v : ℝ[X] := C c * X * (1 - X)
-      have hrec :
-          binaryRunPolynomial n (m + 1) =
-            u * binaryRunPolynomial n m +
-              v * (binaryRunPolynomial n m).derivative := by
-        simpa [u, c, v, mul_assoc] using
-          binaryRunPolynomial_differential_recurrence_normalized n m hm0 hmid
-      have hc : 0 ≤ c := by
-        dsimp [c]
-        positivity
-      have hv : ∀ r, (binaryRunPolynomial n m).IsRoot r → v.eval r ≤ 0 := by
-        intro r hr
-        have hr_nonpos : r ≤ 0 :=
-          roots_nonpos_of_realrooted_of_nonneg_coeffs
-            ⟨hmpos.ne_zero, hmsplits⟩
-            (hasNonnegCoeffs_binaryRunPolynomial n m) r hr
-        dsimp [v]
-        exact eval_C_mul_X_mul_one_sub_X_nonpos_of_nonneg_of_nonpos hc hr_nonpos
-      have hstep :
-          StrictInterl (binaryRunPolynomial n m)
-            (u * binaryRunPolynomial n m +
-              v * (binaryRunPolynomial n m).derivative) :=
-        MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree
-          hmsplits (by rw [hmdeg]; exact hm0)
-          (by rw [← hrec, hmdeg, hsuccdeg]; lia)
-          (by rw [← hrec, hmdeg, hsuccdeg])
-          (by rw [← hrec]; exact hsuccpos) hmpos hv
-      rwa [← hrec] at hstep
+    have hmdeg : (binaryRunPolynomial n m).natDegree = m :=
+      natDegree_binaryRunPolynomial_eq n m hm0 (by lia)
+    have hsuccdeg : (binaryRunPolynomial n (m + 1)).natDegree = m + 1 :=
+      natDegree_binaryRunPolynomial_eq n (m + 1) (by lia) (by lia)
+    have hmpos : HasPosLeadingCoeff (binaryRunPolynomial n m) :=
+      hasPosLeadingCoeff_binaryRunPolynomial n m hm0 (by lia)
+    have hmsplits : (binaryRunPolynomial n m).Splits := by
+      obtain rfl | hm1 := eq_or_ne m 1
+      · simp [binaryRunPolynomial_one n (by lia)]
+      · simpa [Nat.sub_add_cancel (by lia : 1 ≤ m)] using
+          (ih (m - 1) (by lia) (by lia) (by lia)).2.1.2
+    let u : ℝ[X] := C ((m : ℝ) / ((n - m : ℕ) : ℝ)) +
+      C (((n - 2 * m : ℕ) : ℝ) / ((n - m : ℕ) : ℝ)) * X
+    let c : ℝ := ((n - 2 * m : ℕ) : ℝ) / (((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ))
+    let v : ℝ[X] := C c * X * (1 - X)
+    have hrec : binaryRunPolynomial n (m + 1) =
+        u * binaryRunPolynomial n m + v * (binaryRunPolynomial n m).derivative := by
+      simpa [u, c, v, mul_assoc] using
+        binaryRunPolynomial_differential_recurrence_normalized n m hm0 hmid
+    have hv : ∀ r, (binaryRunPolynomial n m).IsRoot r → v.eval r ≤ 0 := fun r hr =>
+      eval_C_mul_X_mul_one_sub_X_nonpos_of_nonneg_of_nonpos (by dsimp [c]; positivity)
+        (roots_nonpos_of_realrooted_of_nonneg_coeffs ⟨hmpos.ne_zero, hmsplits⟩
+          (hasNonnegCoeffs_binaryRunPolynomial n m) r hr)
+    rw [hrec]
+    exact MaWang.strictInterl_derivative_of_nonpos_of_pos_natDegree
+      hmsplits (by rw [hmdeg]; exact hm0)
+      (by rw [← hrec, hmdeg, hsuccdeg]; lia) (by rw [← hrec, hmdeg, hsuccdeg])
+      (by rw [← hrec]; exact hasPosLeadingCoeff_binaryRunPolynomial n (m + 1) (by lia) (by lia))
+      hmpos hv
 
 /-- The constant and linear endpoint begins the binary-run Sturm chain. -/
 theorem strictInterl_binaryRunPolynomial_zero_one (n : ℕ) (hn : 0 < n) :
