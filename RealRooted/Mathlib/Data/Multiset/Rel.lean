@@ -60,77 +60,37 @@ private theorem rel_uncross_min_cons {α : Type*} [LinearOrder α]
     obtain ⟨hab, hdc⟩ := huncross had hbc hac hdb
     exact ⟨hab, Multiset.Rel.cons hdc hct⟩
 
+/-- A sorted multiset with head `a` and tail `as` decomposes accordingly. -/
+private theorem sort_eq_cons_aux {α : Type*} [LinearOrder α] {s : Multiset α} {a : α}
+    {as : List α} (hs : s.sort (· ≤ ·) = a :: as) :
+    s = a ::ₘ (as : Multiset α) ∧ (∀ c ∈ (as : Multiset α), a ≤ c) ∧
+      (as : Multiset α).sort (· ≤ ·) = as := by
+  have hord : (a :: as).Pairwise (· ≤ ·) := hs ▸ Multiset.pairwise_sort s (· ≤ ·)
+  have ha : ∀ c ∈ (as : Multiset α), a ≤ c :=
+    fun c hc => (List.pairwise_cons.mp hord).1 c (by simpa using hc)
+  have hsr : s = a ::ₘ (as : Multiset α) :=
+    (Multiset.sort_eq s (· ≤ ·)).symm.trans (congrArg _ hs)
+  refine ⟨hsr, ha, ?_⟩
+  rw [hsr, Multiset.sort_cons a _ _ ha] at hs
+  exact (List.cons.inj hs).2
+
 /-- An uncrossable multiset relation pairs the corresponding sorted elements. -/
 theorem Rel.forall₂_sort {α : Type*} [LinearOrder α] {R : α → α → Prop}
     (huncross : ∀ {a c b d}, a ≤ c → b ≤ d → R a d → R c b →
       R a b ∧ R c d)
     {s t : Multiset α} (hrel : Multiset.Rel R s t) :
     List.Forall₂ R (s.sort (· ≤ ·)) (t.sort (· ≤ ·)) := by
-  revert t
-  apply Multiset.strongInductionOn s
-    (p := fun s => ∀ t, Multiset.Rel R s t →
-      List.Forall₂ R (s.sort (· ≤ ·)) (t.sort (· ≤ ·)))
-  intro s ih t hrel
-  cases hs : s.sort (· ≤ ·) with
-  | nil =>
-      have hs0 : s = 0 := by
-        calc
-          s = ↑(s.sort (· ≤ ·)) :=
-            (Multiset.sort_eq (s := s) (r := (· ≤ ·))).symm
-          _ = 0 := by simp [hs]
-      subst s
-      have ht0 : t = 0 := Multiset.rel_zero_left.mp hrel
-      subst t
-      simp
-  | cons a as =>
-      have hsrepr : s = a ::ₘ (as : Multiset α) := by
-        calc
-          s = ↑(s.sort (· ≤ ·)) :=
-            (Multiset.sort_eq (s := s) (r := (· ≤ ·))).symm
-          _ = a ::ₘ (as : Multiset α) := by simp [hs]
-      have hsord : (a :: as).Pairwise (· ≤ ·) := by
-        simpa [hs] using
-          (Multiset.pairwise_sort (s := s) (r := (· ≤ ·)))
-      have ha : ∀ c ∈ (as : Multiset α), a ≤ c :=
-        fun c hc => (List.pairwise_cons.mp hsord).1 c (by simpa using hc)
-      cases ht : t.sort (· ≤ ·) with
-      | nil =>
-          have ht0 : t = 0 := by
-            calc
-              t = ↑(t.sort (· ≤ ·)) :=
-                (Multiset.sort_eq (s := t) (r := (· ≤ ·))).symm
-              _ = 0 := by simp [ht]
-          subst t
-          have hs0 : s = 0 := Multiset.rel_zero_right.mp hrel
-          rw [hsrepr] at hs0
-          simp at hs0
-      | cons b bs =>
-          have htrepr : t = b ::ₘ (bs : Multiset α) := by
-            calc
-              t = ↑(t.sort (· ≤ ·)) :=
-                (Multiset.sort_eq (s := t) (r := (· ≤ ·))).symm
-              _ = b ::ₘ (bs : Multiset α) := by simp [ht]
-          have htord : (b :: bs).Pairwise (· ≤ ·) := by
-            simpa [ht] using
-              (Multiset.pairwise_sort (s := t) (r := (· ≤ ·)))
-          have hb : ∀ d ∈ (bs : Multiset α), b ≤ d :=
-            fun d hd => (List.pairwise_cons.mp htord).1 d (by simpa using hd)
-          rw [hsrepr, htrepr] at hrel
-          obtain ⟨hab, htail⟩ := rel_uncross_min_cons huncross ha hb hrel
-          have hsmall : (as : Multiset α) < s := by
-            rw [hsrepr]
-            exact Multiset.lt_cons_self _ _
-          have ih_tail := ih (as : Multiset α) hsmall (bs : Multiset α) htail
-          have hasort : (as : Multiset α).sort (· ≤ ·) = as := by
-            have h := hs
-            rw [hsrepr,
-              Multiset.sort_cons a (as : Multiset α) (· ≤ ·) ha] at h
-            exact List.cons.inj h |>.2
-          have hbsort : (bs : Multiset α).sort (· ≤ ·) = bs := by
-            have h := ht
-            rw [htrepr,
-              Multiset.sort_cons b (bs : Multiset α) (· ≤ ·) hb] at h
-            exact List.cons.inj h |>.2
-          exact List.Forall₂.cons hab (by simpa [hasort, hbsort] using ih_tail)
+  induction s using Multiset.strongInductionOn generalizing t with | _ s ih =>
+  rcases hs : s.sort (· ≤ ·) with _ | ⟨a, as⟩
+  · obtain rfl : s = 0 := (Multiset.sort_eq s _).symm.trans (congrArg _ hs)
+    obtain rfl := Multiset.rel_zero_left.mp hrel
+    simp
+  · obtain ⟨rfl, ha, hasort⟩ := sort_eq_cons_aux hs
+    rcases ht : t.sort (· ≤ ·) with _ | ⟨b, bs⟩
+    · obtain rfl : t = 0 := (Multiset.sort_eq t _).symm.trans (congrArg _ ht)
+      simpa using Multiset.rel_zero_right.mp hrel
+    · obtain ⟨rfl, hb, hbsort⟩ := sort_eq_cons_aux ht
+      obtain ⟨hab, htail⟩ := rel_uncross_min_cons huncross ha hb hrel
+      exact .cons hab (by simpa [hasort, hbsort] using ih _ (Multiset.lt_cons_self _ _) htail)
 
 end Multiset

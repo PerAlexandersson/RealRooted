@@ -144,21 +144,14 @@ theorem auxiliaryGPencil_splits_of_combinatorial
     simpa [W] using
       affineModifiedNarayana_right_posLeadingCoeff (m := m) (nu := nu) hlam
   have hWU_lc : W.leadingCoeff = U.leadingCoeff := by
-    calc
-      W.leadingCoeff = lam + 1 := by
-        simpa [W] using modifiedNarayanaPencil_leadingCoeff
-          (m := m + 1) (nu := nu) (by lia) hlam
-      _ = U.leadingCoeff := by
-        symm
-        simpa [U] using modifiedNarayanaPencil_leadingCoeff
-          (m := m) (nu := nu) (by lia) hlam
+    simpa [U, W] using
+      (modifiedNarayanaPencil_leadingCoeff (m := m + 1) (nu := nu) (by lia) hlam).trans
+        (modifiedNarayanaPencil_leadingCoeff (m := m) (nu := nu) (by lia) hlam).symm
   have hdeg_UW : U.natDegree + 1 = W.natDegree := by
-    rw [show U.natDegree = m by
-        simpa [U] using modifiedNarayanaPencil_natDegree
-          (m := m) (nu := nu) (by lia) hlam,
-      show W.natDegree = m + 1 by
-        simpa [W] using modifiedNarayanaPencil_natDegree
-          (m := m + 1) (nu := nu) (by lia) hlam]
+    simpa [U, W] using
+      (congrArg (· + 1) (modifiedNarayanaPencil_natDegree
+        (m := m) (nu := nu) (by lia) hlam)).trans
+        (modifiedNarayanaPencil_natDegree (m := m + 1) (nu := nu) (by lia) hlam).symm
   have hW_nonpos : ∀ r ∈ W.roots, r ≤ 0 := by
     simpa [W] using
       affineModifiedNarayana_right_roots_nonpos (m := m) hlam hnu
@@ -168,24 +161,13 @@ theorem auxiliaryGPencil_splits_of_combinatorial
   have hmid_pos : HasPosLeadingCoeff (U + X * V) := by
     simpa [U, V] using
       shiftedDifferenceInterlacing_modified_middle_hasPosLeadingCoeff (nu := nu) hrec2 hm hlam
-  have hmid_eq : W - X * U = U + X * V := by
-    rw [hW_eq]
-    ring
+  have hmid_eq : W - X * U = U + X * V := by rw [hW_eq]; ring
   have hpair : StrictInterl U (W - X * U) ∧ StrictInterl (W - X * U) W :=
     strictInterl_sub_X_mul_pair_of_eq_posLeadingCoeff hUW hW_pos hWU_lc hdeg_UW
       hW_nonpos hU_nonpos (by simpa [hmid_eq] using hmid_pos)
   have hU_mid : StrictInterl U (U + X * V) := by simpa [hmid_eq] using hpair.left
   have hall_U_mid := allComboRealRooted_of_strictInterl hU_mid
-  have hall_U_XV : AllComboRealRooted U (X * V) := by
-    intro alpha beta
-    have hsplit := hall_U_mid (alpha - beta) beta
-    rw [show
-        C alpha * U + C beta * (X * V) =
-          C (alpha - beta) * U + C beta * (U + X * V) by
-      rw [map_sub]
-      ring]
-    exact hsplit
-  have hXV_split : (X * V).Splits := by simpa using hall_U_XV 0 1
+  have hXV_split : (X * V).Splits := by simpa using hall_U_mid (-1) 1
   simpa [V] using Polynomial.splits_X_mul.mp hXV_split
 
 /-- Convert the combinatorial nonnegativity of the auxiliary difference into

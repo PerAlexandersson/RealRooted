@@ -419,24 +419,18 @@ theorem exists_eval_const_eq_of_lt_dist {n : ℕ} {P : MvPolynomial (Fin n) ℂ}
     {ζ : Fin n → ℂ} (hζ : ∀ i, r < dist (ζ i) c) :
     ∃ w, r < dist w c ∧ MvPolynomial.eval (fun _ => w) P = MvPolynomial.eval ζ P := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · refine ⟨c + ((2 * r : ℝ) : ℂ), ?_,
+  · exact ⟨c + ((2 * r : ℝ) : ℂ), by simp [abs_of_pos hr, hr],
       congrArg (fun z => MvPolynomial.eval z P) (Subsingleton.elim _ _)⟩
-    rw [dist_eq_norm, add_sub_cancel_left, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-    linarith
   set w : Fin n → ℂ := fun i => I * ((ζ i - c + r) / (ζ i - c - r))
-  have hne : ∀ i, ζ i - c - (r : ℂ) ≠ 0 := fun i h => by
-    have := hζ i
-    rw [dist_eq_norm, sub_eq_zero.1 h, Complex.norm_real, Real.norm_of_nonneg hr.le] at this
-    exact lt_irrefl _ this
   have hw : ∀ i, 0 < (w i).im := fun i => im_cayleyInv_pos_of_lt_dist hr (hζ i)
+  have hne : ∀ i, ζ i - c - (r : ℂ) ≠ 0 := fun i h => by simpa [w, h] using hw i
   have hd : ∀ i, 1 * w i + -I ≠ 0 := fun i => by
-    have hr0 : (2 * r : ℂ) ≠ 0 := mul_ne_zero two_ne_zero (by exact_mod_cast hr.ne')
     have : 1 * w i + -I = I * (2 * r) / (ζ i - c - r) := by
       simp only [w]
       field_simp [hne i]
       ring
     rw [this]
-    exact div_ne_zero (mul_ne_zero I_ne_zero hr0) (hne i)
+    simp [hne i, hr.ne']
   have hζ' : (fun i => ((c + r) * w i + I * (r - c)) / (1 * w i + -I)) = ζ := by
     ext i
     rw [div_eq_iff (hd i)]
@@ -448,41 +442,32 @@ theorem exists_eval_const_eq_of_lt_dist {n : ℕ} {P : MvPolynomial (Fin n) ℂ}
   rw [hζ'] at h
   have hmaQ := hma.sub (MvPolynomial.IsMultiaffine.C (MvPolynomial.eval ζ P))
   by_cases huI : u = I
-  · exfalso
-    subst huI
+  · subst huI
     rw [eval_multiaffineMobius_of_forall_eq_zero _ _ _ _ hmaQ _ (fun _ => by ring)] at h
     have hone : (∑ i : Fin n, Finsupp.single i 1 : Fin n →₀ ℕ) ≠ 0 := fun h0 => by
-      have := congrArg (fun f => f ⟨0, hn⟩) h0
-      simp [Finsupp.finsetSum_apply, Finsupp.single_apply] at this
+      simpa [Finsupp.finsetSum_apply, Finsupp.single_apply] using DFunLike.congr_fun h0 ⟨0, hn⟩
     have hlc : P.coeff (∑ i, Finsupp.single i 1) ≠ 0 := by
-      have h0 : diagonalProjection n P ≠ 0 := fun h0 => by
-        rw [h0, Polynomial.natDegree_zero] at hdeg
-        lia
-      have := Polynomial.leadingCoeff_ne_zero.2 h0
+      have := Polynomial.leadingCoeff_ne_zero.2
+        (Polynomial.ne_zero_of_natDegree_gt (n := 0) (hdeg ▸ hn))
       rwa [Polynomial.leadingCoeff, hdeg, coeff_diagonalProjection_self hsym hma] at this
     have hfac : (c + r) * I + I * (r - c) ≠ 0 := by
-      have : (c + r) * I + I * (r - c) = 2 * r * I := by ring
-      rw [this]
-      exact mul_ne_zero (mul_ne_zero two_ne_zero (by exact_mod_cast hr.ne')) I_ne_zero
+      rw [show (c + r) * I + I * (r - c) = 2 * r * I by ring]
+      simp [hr.ne']
     simp only [MvPolynomial.coeff_sub, MvPolynomial.coeff_C, Ne.symm hone, ↓reduceIte,
       sub_zero, Finset.prod_const] at h
-    exact mul_ne_zero hlc (pow_ne_zero _ hfac) h
-  have hu' : 1 * u + -I ≠ 0 := by simpa [sub_eq_add_neg] using sub_ne_zero.2 huI
-  rw [eval_multiaffineMobius _ _ _ _ hmaQ _ (fun _ => hu')] at h
+    exact absurd h (mul_ne_zero hlc (pow_ne_zero _ hfac))
+  have hu2 : u + -I ≠ 0 := by simpa [sub_eq_add_neg] using sub_ne_zero.2 huI
+  rw [eval_multiaffineMobius _ _ _ _ hmaQ _ (fun _ => by rwa [one_mul])] at h
   have hcay : ((c + r) * u + I * (r - c)) / (1 * u + -I) = c + r * ((u + I) / (u - I)) := by
-    have : u - I ≠ 0 := sub_ne_zero.2 huI
     rw [one_mul, ← sub_eq_add_neg]
-    field_simp
+    field_simp [sub_ne_zero.2 huI]
     ring
   refine ⟨c + r * ((u + I) / (u - I)), ?_, ?_⟩
   · rw [dist_eq_norm, add_sub_cancel_left, norm_mul, norm_div, Complex.norm_real,
       Real.norm_of_nonneg hr.le]
-    have h1 := norm_sub_I_lt_norm_add_I hu
-    have h2 : 0 < ‖u - I‖ := norm_pos_iff.2 (sub_ne_zero.2 huI)
-    calc r = r * 1 := (mul_one r).symm
-      _ < r * (‖u + I‖ / ‖u - I‖) := by gcongr; exact (one_lt_div h2).2 h1
+    exact lt_mul_of_one_lt_right hr ((one_lt_div (norm_pos_iff.2 (sub_ne_zero.2 huI))).2
+      (norm_sub_I_lt_norm_add_I hu))
   · rw [← hcay]
-    have hu2 : u + -I ≠ 0 := by simpa using hu'
     simpa [sub_eq_zero, hu2] using h
 
 /-- **Grace–Walsh–Szegő coincidence theorem**, closed exterior of a disk. -/

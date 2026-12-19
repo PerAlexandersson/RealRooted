@@ -533,63 +533,35 @@ theorem contractVariablePairs_pairedProduct_monomial
   classical
   induction l generalizing d c G with
   | nil =>
-      have hd : d = 0 := by
-        apply Finsupp.support_eq_empty.mp
-        exact Finset.eq_empty_iff_forall_notMem.mpr fun i hi => by simpa using hsupport hi
-      subst d
+      obtain rfl : d = 0 := Finsupp.support_eq_empty.1 (Finset.subset_empty.1 hsupport)
       simp [contractVariablePairs, pairedProduct, listExponentSum,
         applyMonomialDifferentialAlong]
   | cons i l ih =>
       have hil : i ∉ l := List.nodup_cons.mp hl |>.1
       have hlnodup : l.Nodup := List.nodup_cons.mp hl |>.2
-      have hcases : d i = 0 ∨ d i = 1 := by
-        have := hdegree i
-        lia
-      rcases hcases with hdi | hdi
-      · have hsupportTail : d.support ⊆ l.toFinset := by
-          intro j hj
-          have hjcons := hsupport hj
-          rw [List.toFinset_cons, Finset.mem_insert] at hjcons
-          rcases hjcons with rfl | hjl <;> simp_all
-        change contractVariablePairs l
-            (contractVariables (Sum.inl i) (Sum.inr i)
-              (pairedProduct (MvPolynomial.monomial d c) G)) = _
-        rw [contractVariables_pairedProduct_monomial i d c G (hdegree i), ite_eq_left hdi]
-        simpa [listExponentSum, applyMonomialDifferentialAlong, hdi,
-          iteratedPDerivAt] using
-          ih hlnodup d hsupportTail hdegree c G
+      have hsub : ∀ e : sigma →₀ ℕ, e.support ⊆ (i :: l).toFinset → e i = 0 →
+          e.support ⊆ l.toFinset := fun e he hei j hj => by
+        have := he hj
+        rw [List.toFinset_cons, Finset.mem_insert] at this
+        rcases this with rfl | h
+        · exact (Finsupp.mem_support_iff.mp hj hei).elim
+        · simpa using h
+      change contractVariablePairs l
+          (contractVariables (Sum.inl i) (Sum.inr i)
+            (pairedProduct (MvPolynomial.monomial d c) G)) = _
+      rw [contractVariables_pairedProduct_monomial i d c G (hdegree i)]
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.1 (hdegree i) with hdi | hdi
+      · rw [ite_eq_left hdi]
+        simpa [listExponentSum, applyMonomialDifferentialAlong, hdi, iteratedPDerivAt] using
+          ih hlnodup d (hsub d hsupport hdi) hdegree c G
       · let e := d - Finsupp.single i 1
         have hei : e i = 0 := by simp [e, hdi]
-        have hsupportTail : e.support ⊆ l.toFinset := by
-          intro j hj
-          have hji : j ≠ i := fun hji => by
-            subst j
-            exact (Finsupp.mem_support_iff.mp hj hei).elim
-          have hdj : d j ≠ 0 := by
-            simpa [e, Finsupp.single_eq_of_ne hji] using
-              (Finsupp.mem_support_iff.mp hj)
-          simpa [List.toFinset_cons, hji] using hsupport (Finsupp.mem_support_iff.mpr hdj)
-        have hedegree : ∀ j, e j ≤ 1 := fun j => (Nat.sub_le _ _).trans (hdegree j)
-        have heq : ∀ j ∈ l, e j = d j := by
-          intro j hj
-          have hji : j ≠ i := by
-            rintro rfl
-            exact hil hj
-          simp [e, Finsupp.single_eq_of_ne hji]
-        have hsum : listExponentSum l e = listExponentSum l d :=
-          listExponentSum_congr heq
-        have hfold (H : MvPolynomial sigma R) :
-            applyMonomialDifferentialAlong l e H =
-              applyMonomialDifferentialAlong l d H :=
-          applyMonomialDifferentialAlong_congr heq H
-        change contractVariablePairs l
-            (contractVariables (Sum.inl i) (Sum.inr i)
-              (pairedProduct (MvPolynomial.monomial d c) G)) = _
-        rw [contractVariables_pairedProduct_monomial i d c G (hdegree i),
-          ite_eq_right (by simp [hdi])]
-        have hrec := ih hlnodup e hsupportTail hedegree (-c)
-          (MvPolynomial.pderiv i G)
-        rw [hsum, hfold] at hrec
+        have heq : ∀ j ∈ l, e j = d j := fun j hj => by
+          simp [e, Finsupp.single_eq_of_ne (ne_of_mem_of_not_mem hj hil)]
+        rw [ite_eq_right (by simp [hdi])]
+        have hrec := ih hlnodup e (hsub e ((Finsupp.support_mono tsub_le_self).trans hsupport) hei)
+          (fun j => (Nat.sub_le _ _).trans (hdegree j)) (-c) (MvPolynomial.pderiv i G)
+        rw [listExponentSum_congr heq, applyMonomialDifferentialAlong_congr heq] at hrec
         simp only [e] at hrec
         simpa [listExponentSum, applyMonomialDifferentialAlong, hdi,
           iteratedPDerivAt, pow_add] using hrec
