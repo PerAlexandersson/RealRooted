@@ -155,42 +155,23 @@ theorem weightedThreeStateRow_series {a b c eta : ℝ} (hc : c ≠ 0) :
         PowerSeries.invOfUnit
           (1 - PowerSeries.C (X : ℝ[X]) * u ^ 2 *
             (PowerSeries.C (C a) + PowerSeries.C (C b) * u)) 1 := by
+  intro v u
   let H : PowerSeries ℝ[X] := 1 - PowerSeries.C (C c) * PowerSeries.X
-  let v := PowerSeries.invOfUnit H 1
-  let u := PowerSeries.X * v
-  let D := H ^ 3 - PowerSeries.C (X : ℝ[X]) * PowerSeries.X ^ 2 *
-    (PowerSeries.C (C a) * H + PowerSeries.C (C b) * PowerSeries.X)
-  let N := H ^ 2 - PowerSeries.C (C eta * X) * PowerSeries.X ^ 2
   let d := 1 - PowerSeries.C (X : ℝ[X]) * u ^ 2 *
     (PowerSeries.C (C a) + PowerSeries.C (C b) * u)
-  let p := 1 - PowerSeries.C (C eta * X) * u ^ 2
   let F := PowerSeries.mk (weightedThreeStateRow a b c eta)
   have hv : H * v = 1 := PowerSeries.mul_invOfUnit H 1 (by simp [H])
-  have hv2 : (H * v) ^ 2 = 1 := by rw [hv, one_pow]
-  have hv3 : (H * v) ^ 3 = 1 := by rw [hv, one_pow]
-  have hD : H ^ 3 * d = D := by
-    dsimp [d, D, u]
-    linear_combination -PowerSeries.C (X : ℝ[X]) * PowerSeries.X ^ 2 *
-      PowerSeries.C (C a) * H * hv2 -
-      PowerSeries.C (X : ℝ[X]) * PowerSeries.X ^ 3 * PowerSeries.C (C b) * hv3
-  have hN : H ^ 2 * p = N := by
-    dsimp [p, N, u]
-    linear_combination -PowerSeries.C (C eta * X) * PowerSeries.X ^ 2 * hv2
-  have hunit : IsUnit H :=
-    PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [H])
-  have hred : d * (H * F) = p := by
-    apply (hunit.pow 2).mul_left_cancel
-    calc
-      H ^ 2 * (d * (H * F)) = D * F := by rw [← hD]; ring
-      _ = N := weightedThreeStateRow_series_mul hc
-      _ = H ^ 2 * p := hN.symm
   have hd : d * PowerSeries.invOfUnit d 1 = 1 :=
     PowerSeries.mul_invOfUnit d 1 (by simp [d, u])
-  change F = v * p * PowerSeries.invOfUnit d 1
-  calc
-    F = v * (d * (H * F)) * PowerSeries.invOfUnit d 1 := by
-      rw [show v * (d * (H * F)) * PowerSeries.invOfUnit d 1 =
-        (H * v) * (d * PowerSeries.invOfUnit d 1) * F by ring, hv, hd, one_mul, one_mul]
-    _ = _ := by rw [hred]
+  have hred : H ^ 2 * (d * (H * F)) =
+      H ^ 2 * (1 - PowerSeries.C (C eta * X) * u ^ 2) := by
+    linear_combination weightedThreeStateRow_series_mul (a := a) (b := b) (eta := eta) hc +
+      (F * -(PowerSeries.C (X : ℝ[X]) * PowerSeries.X ^ 2 * PowerSeries.C (C a) * H *
+          (H * v + 1) + PowerSeries.C (X : ℝ[X]) * PowerSeries.X ^ 3 * PowerSeries.C (C b) *
+          ((H * v) ^ 2 + H * v + 1)) +
+        PowerSeries.C (C eta * X) * PowerSeries.X ^ 2 * (H * v + 1)) * hv
+  have hunit : IsUnit H := PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [H])
+  have hred' := (hunit.pow 2).mul_left_cancel hred
+  linear_combination (-F) * hv - (F * H * v) * hd + (v * PowerSeries.invOfUnit d 1) * hred'
 
 end RealRooted

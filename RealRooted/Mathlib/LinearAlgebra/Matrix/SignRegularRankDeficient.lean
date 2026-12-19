@@ -344,38 +344,21 @@ theorem Matrix.exists_supportedColumnRelation_of_minor_ne_zero
         Function.extend selected d 0 - Pi.single j0 1
       A.mulVec z = 0 ∧ z j0 = -1 ∧
         (A.submatrix id j0.succAbove).rank = r := by
-  let selected : Fin r → Fin (m + 1) := j0.succAbove ∘ cols
-  let B : Matrix (Fin n) (Fin r) R := A.submatrix id selected
+  let B : Matrix (Fin n) (Fin r) R := A.submatrix id (j0.succAbove ∘ cols)
   have hunit : IsUnit (B.submatrix rows id) := by
-    simpa only [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, B, selected,
-      Matrix.submatrix_submatrix,
-      Function.id_comp, Function.comp_id] using hminor
-  have hBge : r ≤ B.rank := by
-    calc
-      r = (B.submatrix rows id).rank :=
-        by simpa using (Matrix.rank_of_isUnit _ hunit).symm
-      _ ≤ B.rank := Matrix.rank_submatrix_le B rows id
-  have hBle : B.rank ≤ r := hrank ▸ Matrix.rank_submatrix_le A id selected
-  have hBrank : B.rank = r := le_antisymm hBle hBge
-  have hrange_le :
-      LinearMap.range B.mulVecLin ≤ LinearMap.range A.mulVecLin := by
-    rw [Matrix.range_mulVecLin, Matrix.range_mulVecLin]
-    apply Submodule.span_mono
-    rintro _ ⟨j, rfl⟩
-    exact ⟨selected j, rfl⟩
-  have hrange :
-      LinearMap.range B.mulVecLin = LinearMap.range A.mulVecLin :=
-    Submodule.eq_of_le_of_finrank_le hrange_le (by
-      change A.rank ≤ B.rank
-      simp [hrank, hBrank])
-  have hcol : A.col j0 ∈ LinearMap.range B.mulVecLin := by
+    simpa only [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, B,
+      Matrix.submatrix_submatrix, Function.id_comp, Function.comp_id] using hminor
+  have hBrank : B.rank = r := le_antisymm ((Matrix.rank_submatrix_le A id _).trans_eq hrank) (by
+    simpa [Matrix.rank_of_isUnit _ hunit] using Matrix.rank_submatrix_le B rows id)
+  have hrange : LinearMap.range B.mulVecLin = LinearMap.range A.mulVecLin :=
+    Submodule.eq_of_le_of_finrank_le (by
+      rw [Matrix.range_mulVecLin, Matrix.range_mulVecLin]
+      exact Submodule.span_mono (by rintro _ ⟨j, rfl⟩; exact ⟨_, rfl⟩))
+      (by change A.rank ≤ B.rank; simp [hrank, hBrank])
+  obtain ⟨d, hd⟩ : A.col j0 ∈ LinearMap.range B.mulVecLin := by
     rw [hrange]
-    exact ⟨Pi.single j0 1, by
-      simpa only [Matrix.mulVecLin_apply] using A.mulVec_single_one j0⟩
-  obtain ⟨d, hd⟩ := hcol
-  refine ⟨d, ?_⟩
-  exact A.supportedColumnRelation_spec j0 rows cols hcols hrank
-    hminor d (by simpa only [B, selected, Matrix.mulVecLin_apply] using hd)
+    exact ⟨Pi.single j0 1, by simpa only [Matrix.mulVecLin_apply] using A.mulVec_single_one j0⟩
+  exact ⟨d, A.supportedColumnRelation_spec j0 rows cols hcols hrank hminor d hd⟩
 
 /-- Karlin's deficient-rank induction adapter. The printed proof's claim that
 an arbitrary kernel coordinate can be prescribed is false in general. Instead,

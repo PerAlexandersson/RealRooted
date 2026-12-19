@@ -34,44 +34,14 @@ theorem MvRealStable.positive_C_mul_add_fresh_mul_directionalPDeriv
         MvPolynomial.X none *
           MvPolynomial.rename some (directionalPDeriv c P)) := by
   let d : σ → ℝ := fun i => c i / k
-  have hd : ∀ i, 0 ≤ d i := by exact fun i => div_nonneg (hc i) hk.le
-  have hscale :
-      MvPolynomial.C k * directionalPDeriv d P =
-        directionalPDeriv c P := by
-    unfold directionalPDeriv
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [← mul_assoc, ← MvPolynomial.C_mul]
-    have hcoeff : k * (c i / k) = c i := by
-      calc
-        k * (c i / k) = (c i / k) * k := mul_comm _ _
-        _ = c i := div_mul_cancel₀ _ hk.ne'
-    rw [hcoeff]
-  have hstable := (hP.directionalPDeriv_pencil d hd).C_mul hk.ne'
-  have hrewrite :
-      MvPolynomial.C k *
-          (MvPolynomial.rename some P +
-            MvPolynomial.X none *
-              MvPolynomial.rename some (directionalPDeriv d P)) =
-        MvPolynomial.C k * MvPolynomial.rename some P +
-          MvPolynomial.X none *
-            MvPolynomial.rename some (directionalPDeriv c P) := by
-    rw [mul_add]
-    congr 1
-    calc
-      MvPolynomial.C k *
-            (MvPolynomial.X none *
-              MvPolynomial.rename some (directionalPDeriv d P)) =
-          MvPolynomial.X none *
-            MvPolynomial.rename some
-              (MvPolynomial.C k * directionalPDeriv d P) := by
-        simp only [map_mul, MvPolynomial.rename_C]
-        ac_rfl
-      _ = MvPolynomial.X none *
-            MvPolynomial.rename some (directionalPDeriv c P) := by
-        rw [hscale]
-  rwa [hrewrite] at hstable
+  have hscale : directionalPDeriv c P = MvPolynomial.C k * directionalPDeriv d P := by
+    simp only [directionalPDeriv, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← mul_assoc, ← MvPolynomial.C_mul, show k * d i = c i from mul_div_cancel₀ _ hk.ne']
+  have hstable := (hP.directionalPDeriv_pencil d fun i => div_nonneg (hc i) hk.le).C_mul hk.ne'
+  convert hstable using 1
+  rw [hscale, map_mul, MvPolynomial.rename_C]
+  ring
 
 end
 

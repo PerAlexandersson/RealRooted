@@ -144,21 +144,13 @@ private theorem IsDiscreteMultiplierSequence.isPFPolynomial_jensenPolynomial {a 
     IsPFPolynomial (jensenPolynomial n a) := by
   have hX1 : (X + 1 : ℝ[X]).Splits := by
     simpa [sub_eq_add_neg] using Polynomial.Splits.X_sub_C (-1 : ℝ)
-  have hsp : ((X + 1 : ℝ[X]) ^ n).Splits := hX1.pow n
+  have hne : ((X + 1 : ℝ[X]) ^ n) ≠ 0 := pow_ne_zero n (X_add_C_ne_zero (1 : ℝ))
   set p : ℝ[X] := ((X + 1 : ℝ[X]) ^ n).comp (-X) with hp
-  have hp0 : p ≠ 0 := by
-    intro h
-    have := congrArg (fun q => q.comp (-X)) h
-    simp only [hp, comp_neg_X_comp_neg_X, zero_comp] at this
-    exact pow_ne_zero n (X_add_C_ne_zero (1 : ℝ)) (by simpa using this)
   have hpnn : HasOnlyNonnegRoots p := by
-    refine Or.inr ⟨hsp.comp_neg_X, fun r hr => ?_⟩
+    refine Or.inr ⟨(hX1.pow n).comp_neg_X, fun r hr => ?_⟩
     rw [hp, roots_comp_neg_X, Multiset.mem_map] at hr
     obtain ⟨x, hx, rfl⟩ := hr
-    have hne : ((X + 1 : ℝ[X]) ^ n) ≠ 0 := pow_ne_zero n (X_add_C_ne_zero (1 : ℝ))
-    have hroot := (mem_roots hne).1 hx
-    simp only [IsRoot.def, eval_pow, eval_add, eval_X, eval_one] at hroot
-    have : x + 1 = 0 := pow_eq_zero_iff'.mp hroot |>.1
+    have : x + 1 = 0 := pow_eq_zero_iff'.mp (by simpa using (mem_roots hne).1 hx) |>.1
     linarith
   have hJ : (jensenPolynomial n a).comp (-X) = diagonalOperator a p := by
     ext k
@@ -170,22 +162,17 @@ private theorem IsDiscreteMultiplierSequence.isPFPolynomial_jensenPolynomial {a 
   have hcoef : ∀ k, 0 ≤ (jensenPolynomial n a).coeff k := fun k => by
     rw [coeff_jensenPolynomial]
     split_ifs
-    · exact mul_nonneg (Nat.cast_nonneg _) (h0 k)
-    · exact le_rfl
+    exacts [mul_nonneg (Nat.cast_nonneg _) (h0 k), le_rfl]
   have hsplit : jensenPolynomial n a = 0 ∨ (jensenPolynomial n a).Splits := by
+    rw [hJ']
     rcases ha.diagonalOperator_eq_zero_or_splits hpnn with h | h
-    · left
-      rw [hJ', h, zero_comp]
-    · right
-      rw [hJ']
-      exact h.comp_neg_X
+    · exact .inl (by rw [h, zero_comp])
+    · exact .inr h.comp_neg_X
   refine ⟨hcoef, hsplit, fun r hr => ?_⟩
   by_cases hJ0 : jensenPolynomial n a = 0
   · simp [hJ0] at hr
-  by_contra hpos
-  push Not at hpos
-  have hroot := (mem_roots hJ0).1 hr
-  exact (eval_pos_of_nonneg_coeff hcoef hJ0 hpos).ne' hroot
+  by_contra! hpos
+  exact (eval_pos_of_nonneg_coeff hcoef hJ0 hpos).ne' ((mem_roots hJ0).1 hr)
 
 /-- BKS 2016, Proposition 6: every discrete multiplier sequence is a multiplier sequence.  The
 converse fails: see `not_isDiscreteMultiplierSequence_geometric` (BKS 2016, Remark 2). -/

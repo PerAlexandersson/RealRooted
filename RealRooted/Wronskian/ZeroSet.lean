@@ -65,36 +65,20 @@ theorem StrictInterl.wronskian_eval_pos_of_ne_zero {f g : ℝ[X]}
       · obtain ⟨r, hfr, hgr⟩ := hcommon
         let f₁ := f /ₘ (X - C r)
         let g₁ := g /ₘ (X - C r)
-        have hf₁pos : HasPosLeadingCoeff f₁ := hfpos.divByMonic_X_sub_C hfr
-        have hg₁pos : HasPosLeadingCoeff g₁ := hgpos.divByMonic_X_sub_C hgr
-        have hfg₁ : StrictInterl f₁ g₁ := hfg.cofactor_of_common_root hgr hfr
-        have hg₁deg : g₁.natDegree < g.natDegree := by
-          simp only [g₁]
-          rw [natDegree_divByMonic_X_sub_C]
-          have hgdeg : 0 < g.natDegree := by
-            simpa [degree_eq_natDegree hgpos.ne_zero] using
-              degree_pos_of_root hgpos.ne_zero hgr
-          lia
         have hffactor : (X - C r) * f₁ = f := mul_divByMonic_eq_iff_isRoot.mpr hfr
         have hgfactor : (X - C r) * g₁ = g := mul_divByMonic_eq_iff_isRoot.mpr hgr
         have hfactor : wronskian f g = (X - C r) ^ 2 * wronskian f₁ g₁ := by
           rw [← hffactor, ← hgfactor, wronskian_mul_both]
-        have hW₁ : wronskian f₁ g₁ ≠ 0 := by
-          intro hzero
-          apply hW
-          rw [hfactor, hzero, mul_zero]
-        have hx₁ : ¬ (f₁.IsRoot x ∧ g₁.IsRoot x) := by
-          rintro ⟨hfroot, hgroot⟩
-          apply hx
-          constructor
-          · rw [IsRoot.def, ← hffactor, eval_mul, hfroot.eq_zero, mul_zero]
-          · rw [IsRoot.def, ← hgfactor, eval_mul, hgroot.eq_zero, mul_zero]
-        have hxr : x - r ≠ 0 := by
-          intro hzero
-          have hxr : x = r := sub_eq_zero.mp hzero
-          apply hx
-          simpa only [hxr] using (show f.IsRoot r ∧ g.IsRoot r from ⟨hfr, hgr⟩)
-        have hrec := ih g₁.natDegree hg₁deg hfg₁ hf₁pos hg₁pos hW₁ hx₁ rfl
+        have hg₁deg : g₁.natDegree < g.natDegree := by
+          rw [natDegree_divByMonic_X_sub_C]
+          have := natDegree_pos_iff_degree_pos.2 (degree_pos_of_root hgpos.ne_zero hgr)
+          lia
+        have hxr : x - r ≠ 0 := sub_ne_zero.2 fun h => hx (h ▸ ⟨hfr, hgr⟩)
+        have hrec := ih g₁.natDegree hg₁deg (hfg.cofactor_of_common_root hgr hfr)
+          (hfpos.divByMonic_X_sub_C hfr) (hgpos.divByMonic_X_sub_C hgr)
+          (fun hz => hW (by rw [hfactor, hz, mul_zero]))
+          (fun ⟨h1, h2⟩ => hx ⟨by rw [IsRoot.def, ← hffactor, eval_mul, h1.eq_zero, mul_zero],
+            by rw [IsRoot.def, ← hgfactor, eval_mul, h2.eq_zero, mul_zero]⟩) rfl
         rw [hfactor, eval_mul, eval_pow, eval_sub, eval_X, eval_C]
         exact mul_pos (sq_pos_of_ne_zero hxr) hrec
       · exact wronskian_eval_pos_of_no_common_root hfg hfpos hgpos hW
