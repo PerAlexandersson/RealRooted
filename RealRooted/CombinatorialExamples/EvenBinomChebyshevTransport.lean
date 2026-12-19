@@ -150,42 +150,17 @@ theorem all_evenBinomPolyReal_add_eq_zero_or_splits_iff_le
   constructor
   · intro hall
     by_contra hnot
-    have hMalpha : alpha < M := lt_of_not_ge hnot
-    let h : ℝ[X] := C M * (1 - X) ^ d
-    have hdegree : h.natDegree ≤ d := by
-      dsimp [h]
-      calc
-        _ ≤ ((1 - X : ℝ[X]) ^ d).natDegree := natDegree_C_mul_le M _
-        _ ≤ d := by compute_degree
-    have hcoeff : ∀ k ≤ d, |h.coeff k| ≤ M * d.choose k := by
-      intro k hk
-      dsimp [h]
-      rw [coeff_C_mul, Polynomial.coeff_one_sub_X_pow]
-      simp [abs_mul, abs_of_nonneg hM]
-    have hpSplits := (hall h hdegree hcoeff).elim (fun hzero ↦ hzero ▸ Splits.zero) id
-    let q : ℝ[X] := BigDescents.evenBinomPolyReal (2 * d) +
-      C (M / alpha) * (1 - X) ^ d
-    have hc : 1 < M / alpha := (one_lt_div halpha).mpr hMalpha
-    have hqNotSplits : ¬q.Splits := evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits hd hc
-    have hq : q ≠ 0 := by
-      intro hzero
-      apply hqNotSplits
-      rw [hzero]
-      exact Splits.zero
-    have hscalar : alpha * (M / alpha) = M := by field_simp
-    have hpEq : C alpha * BigDescents.evenBinomPolyReal (2 * d) + h =
-        C alpha * q := by
-      dsimp [h, q]
-      calc
-        _ = C alpha * BigDescents.evenBinomPolyReal (2 * d) +
-            C (alpha * (M / alpha)) * (1 - X) ^ d := by rw [hscalar]
-        _ = _ := by rw [map_mul]; ring_nf
-    apply hqNotSplits
-    apply hpSplits.of_dvd
-    · rw [hpEq]
-      exact mul_ne_zero (C_ne_zero.mpr halpha.ne') hq
-    · rw [hpEq]
-      exact ⟨C alpha, by ring_nf⟩
+    have hc : 1 < M / alpha := (one_lt_div halpha).mpr (not_le.mp hnot)
+    have hqn := evenBinomPolyReal_add_C_mul_one_sub_X_pow_not_splits hd hc
+    have hsp := (hall (C M * (1 - X) ^ d) ((natDegree_C_mul_le M _).trans (by compute_degree))
+      fun k _ => by
+        rw [coeff_C_mul, Polynomial.coeff_one_sub_X_pow]
+        simp [abs_mul, abs_of_nonneg hM]).elim (fun hz ↦ hz ▸ Splits.zero) id
+    rw [show C alpha * BigDescents.evenBinomPolyReal (2 * d) + C M * (1 - X) ^ d =
+      C alpha * (BigDescents.evenBinomPolyReal (2 * d) + C (M / alpha) * (1 - X) ^ d) by
+        rw [mul_add, ← mul_assoc, ← map_mul, mul_div_cancel₀ M halpha.ne']] at hsp
+    exact hqn (hsp.of_dvd (mul_ne_zero (C_ne_zero.mpr halpha.ne')
+      fun h0 => hqn (h0 ▸ Splits.zero)) (dvd_mul_left _ _))
   · intro hMalpha h hdegree hcoeff
     exact (evenBinomPolyReal_add_isPFPolynomial_of_coeff_bound
       (by lia) halpha hM hMalpha hdegree hcoeff).eq_zero_or_splits

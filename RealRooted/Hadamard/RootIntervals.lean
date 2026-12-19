@@ -364,49 +364,31 @@ theorem IsRealRootedIn.schurSzegoComp_Icc {D : ℕ} {f G : ℝ[X]} {a b u v : �
     (hf : IsRealRootedIn (Icc (-v) (-u)) f) (hG : IsRealRootedIn (Icc (-b) (-a)) G)
     (hfdeg : f.natDegree = D) (hGdeg : G.natDegree = D) :
     IsRealRootedIn (Icc (-(b * v)) (-(a * u))) (schurSzegoComp D f G) := by
-  have hGneg : ∀ r ∈ G.roots, r < 0 := fun r hr => by
-    have := (hG.mem_of_mem_roots hr).2
-    linarith
+  have hfr : ∀ s ∈ f.roots, -v ≤ s ∧ s ≤ -u := fun s hs => hf.mem_of_mem_roots hs
+  have hGr : ∀ s ∈ G.roots, -b ≤ s ∧ s ≤ -a := fun s hs => hG.mem_of_mem_roots hs
+  have hGneg : ∀ r ∈ G.roots, r < 0 := fun r hr => by linarith [(hGr r hr).2]
+  have hG0 := coeff_zero_ne_zero_of_isRealRootedIn hG fun h0 => by
+    simp only [mem_Icc] at h0; linarith
   have hS0 := schurSzegoComp_ne_zero_of_natDegree_eq hf.ne_zero hG.ne_zero hfdeg hGdeg
   have hSs := splits_schurSzegoComp_of_roots_neg hfdeg.le hf.splits hGdeg.le hG.splits hGneg
   have hpos : (schurSzegoComp D f G).roots.countP (0 < ·) = 0 := by
     rw [(schurSzegoComp_roots_sign_counts_of_roots_neg hfdeg hf.splits hGdeg hG.splits hGneg).1,
       Multiset.countP_eq_zero]
-    intro r hr
-    have := (hf.mem_of_mem_roots hr).2
-    simp only [not_lt]
-    linarith
+    exact fun r hr => by simp only [not_lt]; linarith [(hfr r hr).2]
   refine ⟨hS0, hSs, fun r hr => ?_⟩
-  have hr0 : r ≤ 0 := by
-    have := Multiset.countP_eq_zero.1 hpos r hr
-    simpa using this
-  have hup : |r| ≤ b * v := by
-    refine abs_le_mul_of_mem_roots_schurSzegoComp (hu.trans huv) (ha.le.trans hab) hf.ne_zero
-      hf.splits hG.splits hfdeg hGdeg
-      (coeff_zero_ne_zero_of_isRealRootedIn hG fun h0 => by simp only [mem_Icc] at h0; linarith)
-      (fun s hs => ?_) (fun s hs => ?_) hr
-    · have := hf.mem_of_mem_roots hs
-      rw [abs_le]
-      constructor <;> linarith [this.1, this.2]
-    · have := hG.mem_of_mem_roots hs
-      rw [abs_le]
-      constructor <;> linarith [this.1, this.2]
-  refine ⟨by linarith [abs_le.1 hup |>.1], ?_⟩
+  have hr0 : r ≤ 0 := by simpa using Multiset.countP_eq_zero.1 hpos r hr
+  have hup := abs_le_mul_of_mem_roots_schurSzegoComp (hu.trans huv) (ha.le.trans hab) hf.ne_zero
+    hf.splits hG.splits hfdeg hGdeg hG0
+    (fun s hs => abs_le.2 ⟨by linarith [(hfr s hs).1], by linarith [(hfr s hs).2]⟩)
+    (fun s hs => abs_le.2 ⟨by linarith [(hGr s hs).1], by linarith [(hGr s hs).2]⟩) hr
+  refine ⟨by linarith [(abs_le.1 hup).1], ?_⟩
   rcases hu.eq_or_lt with rfl | hu'
   · simpa using hr0
-  · have hlow := le_abs_mul_of_mem_roots_schurSzegoComp hu' ha hf.splits hG.splits hfdeg hGdeg
-      (coeff_zero_ne_zero_of_isRealRootedIn hf fun h0 => by
-        simp only [mem_Icc] at h0; linarith)
-      (coeff_zero_ne_zero_of_isRealRootedIn hG fun h0 => by simp only [mem_Icc] at h0; linarith)
-      (fun s hs => by
-        have := (hf.mem_of_mem_roots hs).2
-        rw [abs_of_nonpos (by linarith)]
-        linarith)
-      (fun s hs => by
-        have := (hG.mem_of_mem_roots hs).2
-        rw [abs_of_nonpos (by linarith)]
-        linarith) hr
-    rw [abs_of_nonpos hr0] at hlow
+  · have := le_abs_mul_of_mem_roots_schurSzegoComp hu' ha hf.splits hG.splits hfdeg hGdeg
+      (coeff_zero_ne_zero_of_isRealRootedIn hf fun h0 => by simp only [mem_Icc] at h0; linarith)
+      hG0 (fun s hs => le_abs.2 (.inr (by linarith [(hfr s hs).2])))
+      (fun s hs => le_abs.2 (.inr (by linarith [(hGr s hs).2]))) hr
+    rw [abs_of_nonpos hr0] at this
     linarith
 
 /-- **Root intervals of Schur--Szegő compositions for lower-degree inputs.** Let `G` have exact

@@ -377,7 +377,7 @@ private lemma marked_indexed_sum (n : ℕ) (hn : 2 ≤ n) :
   rw [sum_Ico_one_id_tail n a (Finset.mem_Ico.mp ha).2.le, Polynomial.smul_eq_C_mul]
 
 /-- wronskian expand weighted. -/
-private lemma wronskian_expand_weighted (n : ℕ) (hn : 2 ≤ n) :
+private theorem wronskian_expand_weighted (n : ℕ) (hn : 2 ≤ n) :
     let O1 := polynomial (n - 1)
     let tO1 := X * O1
     let q := markedRefined (n - 1)
@@ -389,42 +389,19 @@ private lemma wronskian_expand_weighted (n : ℕ) (hn : 2 ≤ n) :
           + ∑ a ∈ Ico 1 n, C (((n : ℝ) * ((n : ℝ) + 3) / 2) * β a) * W tO1 (q a)
           + ∑ p ∈ (Ico 1 n ×ˢ Ico 1 n).filter (fun p => p.1 < p.2),
               C (α p.1 * β p.2 - α p.2 * β p.1) * W (q p.1) (q p.2) := by
-  dsimp only
-  set O1 := polynomial (n - 1)
-  set tO1 := X * O1
-  set q : ℕ → Polynomial ℝ := markedRefined (n - 1)
-  set α : ℕ → ℝ := fun a => ((n : ℝ) - a) * ((n : ℝ) - a + 3) / 2
-  set β : ℕ → ℝ := fun a => (n : ℝ) - a
-  have hQ1 := marked_weighted_sum n hn
-  have hOn := row_expand_previous n hn
-  have hcomb : ∑ k ∈ Ico 1 (n + 1), C ((n + 2 - k : ℕ) : ℝ) * W (markedRefined n k)
-      (polynomial n) =
-      W (∑ k ∈ Ico 1 (n + 1), C ((n + 2 - k : ℕ) : ℝ) * markedRefined n k) (polynomial n) := by
-    rw [W_sum_left]; apply Finset.sum_congr rfl; intro k _; rw [W_C_mul_left]
-  rw [hcomb, hQ1, hOn]
-  simp only [W_add_left, W_add_right, W_C_mul_left, W_C_mul_right, W_sum_left, W_sum_right]
-  have htO1_self : W tO1 O1 = O1 ^ 2 := W_X_mul_self O1
-  rw [htO1_self]
-  have h1 : C (n : ℝ) * (C ((n : ℝ) * ((n : ℝ) + 3) / 2) * O1 ^ 2) =
-      C ((n : ℝ) ^ 2 * ((n : ℝ) + 3) / 2) * O1 ^ 2 := by
-    rw [← mul_assoc, ← map_mul]; congr 2; ring
-  have h2 : C (n : ℝ) * ∑ a ∈ Ico 1 n, C (α a) * W (q a) O1 =
-      ∑ a ∈ Ico 1 n, C ((n : ℝ) * α a) * W (q a) O1 := by
-    rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro a _
-    rw [← mul_assoc, ← map_mul]
-  have h3 : ∑ b ∈ Ico 1 n, C (β b) * (C ((n : ℝ) * ((n : ℝ) + 3) / 2) * W tO1 (q b) +
-        ∑ a ∈ Ico 1 n, C (α a) * W (q a) (q b)) =
-      (∑ a ∈ Ico 1 n, C (((n : ℝ) * ((n : ℝ) + 3) / 2) * β a) * W tO1 (q a))
-        + ∑ p ∈ (Ico 1 n ×ˢ Ico 1 n).filter (fun p => p.1 < p.2),
-            C (α p.1 * β p.2 - α p.2 * β p.1) * W (q p.1) (q p.2) := by
-    simp only [mul_add, Finset.sum_add_distrib]
-    congr 1
-    · apply Finset.sum_congr rfl; intro a _; rw [← mul_assoc, ← map_mul]; congr 2; ring
-    · rw [← double_sum_W_antisym (Ico 1 n) (fun a b => α a * β b) q, Finset.sum_comm]
-      apply Finset.sum_congr rfl; intro b _
-      rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro a _
-      rw [← mul_assoc, ← map_mul]; congr 2; ring
-  linear_combination h1 + h2 + h3
+  intro O1 tO1 q α β
+  have hcomb := congrArg (W · (polynomial n)) (marked_weighted_sum n hn)
+  simp only [W_sum_left, W_C_mul_left] at hcomb
+  rw [hcomb, row_expand_previous n hn]
+  simp only [W_add_left, W_add_right, W_C_mul_left, W_C_mul_right, W_sum_left, W_sum_right,
+    W_X_mul_self]
+  rw [← double_sum_W_antisym (Ico 1 n) (fun a b => α a * β b) q]
+  simp only [O1, tO1, q, α, β, mul_add, Finset.mul_sum, Finset.sum_add_distrib, ← mul_assoc,
+    ← map_mul]
+  rw [Finset.sum_comm]
+  ring_nf
+  refine (add_right_inj _).2 (Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_)
+  ring_nf
 
 /-- wronskian expand pairs. -/
 private theorem wronskian_expand_pairs (n : ℕ) (hn : 2 ≤ n) :

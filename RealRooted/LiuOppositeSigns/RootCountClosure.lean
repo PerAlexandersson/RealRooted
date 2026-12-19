@@ -244,30 +244,18 @@ private theorem LeftRootCountBranch.of_forall_pos_exists_close_of_count_closed
           g.roots g'.roots ∧
         LeftRootCountBranch f' g' r' s') :
     LeftRootCountBranch f g r s := by
-  have hlargest : s ≤ r := by
-    apply le_of_forall_pos_exists_close_le
-    intro ρ hρ
-    obtain ⟨f', g', r', s', hf'_ne, hg'_ne, hf'_split, hg'_split,
-        hff', hgg', hbranch'⟩ := hclose ρ hρ
-    exact ⟨s', r',
-      _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel
-        hg_ne hg'_ne hs hbranch'.g_largest hgg',
-      _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel
-        hf_ne hf'_ne hr hbranch'.f_largest hff',
-      hbranch'.largest_ge⟩
-  refine ⟨hr, hs, hlargest, hcount_closed fun ρ hρ => ?_⟩
-  obtain ⟨f', g', r', s', hf'_ne, hg'_ne, hf'_split, hg'_split,
-      hff', hgg', hbranch'⟩ := hclose ρ hρ
-  refine ⟨deleteRootFactor f' r', g',
-    hbranch'.f_largest.deleteRootFactor_ne_zero hf'_ne,
-    hg'_ne,
-    hbranch'.f_largest.deleteRootFactor_splits hf'_split,
-    hg'_split, ?_, ?_, hbranch'.count⟩
-  · simpa only [rootSeqDesc_eq_sort_ge] using
-      (forall₂_sort_ge_deleteRootFactor_of_roots_rel
-        hf_ne hf'_ne hr hbranch'.f_largest hff')
-  · simpa only [rootSeqDesc_eq_sort_ge] using
-      (forall₂_sort_ge_of_rel_abs_sub_lt hgg')
+  choose! F G R S hF hG hFs hGs hFF hGG hB using hclose
+  refine ⟨hr, hs, ?_, hcount_closed fun ρ hρ => ?_⟩
+  · exact le_of_forall_pos_exists_close_le fun ρ hρ => ⟨S ρ, R ρ,
+      _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel hg_ne (hG ρ hρ) hs
+        (hB ρ hρ).g_largest (hGG ρ hρ), _root_.RealRooted.IsLargestRoot.abs_sub_lt_of_roots_rel
+        hf_ne (hF ρ hρ) hr (hB ρ hρ).f_largest (hFF ρ hρ), (hB ρ hρ).largest_ge⟩
+  · have := (hB ρ hρ).f_largest
+    refine ⟨deleteRootFactor (F ρ) (R ρ), G ρ, this.deleteRootFactor_ne_zero (hF ρ hρ),
+      hG ρ hρ, this.deleteRootFactor_splits (hFs ρ hρ), hGs ρ hρ, ?_, ?_, (hB ρ hρ).count⟩
+    · simpa only [rootSeqDesc_eq_sort_ge] using
+        forall₂_sort_ge_deleteRootFactor_of_roots_rel hf_ne (hF ρ hρ) hr this (hFF ρ hρ)
+    · simpa only [rootSeqDesc_eq_sort_ge] using forall₂_sort_ge_of_rel_abs_sub_lt (hGG ρ hρ)
 
 /-- A fixed left branch is closed under close same-degree approximations. -/
 theorem LeftRootCountBranch.of_forall_pos_exists_close_of_sameDegree

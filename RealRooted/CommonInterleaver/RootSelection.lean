@@ -47,49 +47,29 @@ theorem StrictInterl.eval_neg_of_left_top_gap {h p : ℝ[X]} {x : ℝ}
     (hh_lt : ∀ r ∈ h.roots, r < x)
     (hp_above : ∃ r, p.IsRoot r ∧ x < r) :
     p.eval x < 0 := by
-  obtain ⟨hh, hp, ss, rs, hss_sorted, hrs_sorted, hss_eq, hrs_eq, hshape⟩ := hhp
+  obtain ⟨hh, hp, ss, rs, -, hrs_sorted, hss_eq, hrs_eq, hshape⟩ := hhp
   have hss_length : ss.length = h.natDegree := by
     rw [← Multiset.coe_card, hss_eq, Polynomial.splits_iff_card_roots.mp hh.2]
   have hrs_length : rs.length = p.natDegree := by
     rw [← Multiset.coe_card, hrs_eq, Polynomial.splits_iff_card_roots.mp hp.2]
   rcases hshape with ⟨hlen, hinter⟩ | ⟨hlen, _⟩
-  · have hrs_ne : rs ≠ [] := by
-      intro hrs_nil
-      rw [hrs_nil] at hlen
-      simp at hlen
-    have hpaired : List.Forall₂ (· ≤ ·) rs.dropLast ss :=
-      listInterlaces_dropLast_forall₂_le hinter hlen
-    have hss_lt : ∀ r ∈ ss, r < x :=
-      fun r hr => hh_lt r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)
-    have hdrop_lt : ∀ r ∈ rs.dropLast, r < x :=
-      forall_lt_of_forall₂_le hpaired hss_lt
-    obtain ⟨r, hr_root, hxr⟩ := hp_above
-    have hr_mem : r ∈ rs := by
-      apply Multiset.mem_coe.mp
-      rw [hrs_eq]
-      exact (Polynomial.mem_roots hp.1).mpr hr_root
-    have hlast_gt : x < rs.getLast hrs_ne :=
-      hxr.trans_le (List.Pairwise.rel_getLast hrs_sorted hr_mem)
-    have hprod_pos : 0 < (rs.dropLast.map (x - ·)).prod := by
-      apply List.prod_pos
-      intro y hy
-      simp only [List.mem_map] at hy
-      rcases hy with ⟨z, hz, rfl⟩
-      exact sub_pos.mpr (hdrop_lt z hz)
-    calc
-      p.eval x = p.leadingCoeff * (rs.map (x - ·)).prod := by
-        rw [Polynomial.Splits.eval_eq_prod_roots hp.2 x, ← hrs_eq]
-        rfl
-      _ = p.leadingCoeff *
-          ((rs.dropLast.map (x - ·)).prod * (x - rs.getLast hrs_ne)) := by
-        conv_lhs =>
-          rw [← List.dropLast_append_getLast hrs_ne, List.map_append,
-            List.prod_append]
-        simp
-      _ < 0 :=
-        mul_neg_of_pos_of_neg hp_pos
-          (mul_neg_of_pos_of_neg hprod_pos (sub_neg.mpr hlast_gt))
+  swap
   · lia
+  obtain ⟨r, hr_root, hxr⟩ := hp_above
+  rw [Polynomial.Splits.eval_eq_prod_roots hp.2 x, ← hrs_eq]
+  rcases List.eq_nil_or_concat rs with rfl | ⟨L, b, rfl⟩
+  · simp at hlen
+  have hxb : x < b := hxr.trans_le (by
+    simpa using List.Pairwise.rel_getLast hrs_sorted (a := r) (by
+      rw [← Multiset.mem_coe, hrs_eq]
+      exact (Polynomial.mem_roots hp.1).mpr hr_root))
+  have hpaired := listInterlaces_dropLast_forall₂_le hinter hlen
+  have hprod : 0 < (L.map (x - ·)).prod := by
+    refine List.prod_pos fun y hy => ?_
+    obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hy
+    exact sub_pos.mpr (forall_lt_of_forall₂_le (by simpa using hpaired)
+      (fun r hr => hh_lt r (by simpa [hss_eq] using Multiset.mem_coe.mpr hr)) z hz)
+  simpa using mul_neg_of_pos_of_neg hp_pos (mul_neg_of_pos_of_neg hprod (sub_neg.mpr hxb))
 
 namespace LiuOppositeSigns.IsLargestRoot
 

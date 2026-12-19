@@ -52,50 +52,26 @@ private theorem zigzagBasis_zero_eval_odd (b k : ℕ) :
     ((X ^ 2 - 1) * zigzagBasis 0 b).eval ((2 * k + 1 : ℕ) : ℝ) =
       (2 : ℝ) ^ (0 + b + 2) * ((0 + b + 2).factorial : ℝ) *
         (Nat.choose (k + b + 1) (0 + b + 2) : ℝ) := by
+  simp only [zero_add]
   induction b with
   | zero =>
     have hc : Nat.choose (k + 1) 2 * 2 = (k + 1) * k := by
       simpa using Nat.choose_succ_right_eq (k + 1) 1
     have hcReal : (Nat.choose (k + 1) 2 : ℝ) * 2 = (k + 1 : ℝ) * k := by exact_mod_cast hc
-    simp only [zero_add, zigzagBasis_zero_zero, mul_one, eval_sub,
-      eval_pow, eval_X, eval_one]
+    simp only [zigzagBasis_zero_zero, mul_one, eval_sub, eval_pow, eval_X, eval_one]
     norm_num only [Nat.factorial]
     push_cast
     nlinarith [hcReal]
   | succ b ih =>
-    have h := ih
-    have hchoose := Nat.add_one_mul_choose_eq (k + b + 1) (b + 2)
-    have hchooseReal :
-        ((k + b + 2 : ℕ) : ℝ) *
-            (Nat.choose (k + b + 1) (b + 2) : ℝ) =
-          (Nat.choose (k + b + 2) (b + 3) : ℝ) * (b + 3 : ℝ) := by
-      exact_mod_cast hchoose
-    have hfactor :
-        ((X ^ 2 - 1) * zigzagBasis 0 (b + 1)).eval ((2 * k + 1 : ℕ) : ℝ) =
-          (2 * ((k + b + 2 : ℕ) : ℝ)) *
-            ((X ^ 2 - 1) * zigzagBasis 0 b).eval ((2 * k + 1 : ℕ) : ℝ) := by
-      rw [zigzagBasis_succ_right]
-      simp only [eval_mul, eval_add, eval_X, eval_C]
-      push_cast
-      ring
-    rw [hfactor, h]
-    have hindex : 0 + (b + 1) + 2 = (0 + b + 2) + 1 := by lia
-    calc
-      2 * ((k + b + 2 : ℕ) : ℝ) *
-          (2 ^ (0 + b + 2) * ((0 + b + 2).factorial : ℝ) *
-            (Nat.choose (k + b + 1) (0 + b + 2) : ℝ)) =
-        2 ^ (0 + b + 2) * ((0 + b + 2).factorial : ℝ) *
-          (2 * (((k + b + 2 : ℕ) : ℝ) *
-            (Nat.choose (k + b + 1) (b + 2) : ℝ))) := by simp only [zero_add]; ring
-      _ = 2 ^ (0 + b + 2) * ((0 + b + 2).factorial : ℝ) *
-          (2 * ((Nat.choose (k + b + 2) (b + 3) : ℝ) * (b + 3 : ℝ))) := by
-            rw [hchooseReal]
-      _ = 2 ^ (0 + (b + 1) + 2) *
-          ((0 + (b + 1) + 2).factorial : ℝ) *
-            (Nat.choose (k + (b + 1) + 1) (0 + (b + 1) + 2) : ℝ) := by
-              conv_rhs => rw [hindex, pow_succ, Nat.factorial_succ]
-              push_cast
-              ring_nf
+    have hR : ((k + b + 2 : ℕ) : ℝ) * (Nat.choose (k + b + 1) (b + 2) : ℝ) =
+        (Nat.choose (k + b + 2) (b + 3) : ℝ) * (b + 3 : ℝ) := by
+      exact_mod_cast Nat.add_one_mul_choose_eq (k + b + 1) (b + 2)
+    rw [zigzagBasis_succ_right, mul_left_comm, eval_mul, ih]
+    simp only [eval_add, eval_X, eval_C]
+    push_cast at hR ⊢
+    rw [show b + 1 + 2 = b + 2 + 1 from rfl, pow_succ, Nat.factorial_succ (b + 2)]
+    push_cast
+    linear_combination (2 * 2 ^ (b + 2) * ((b + 2).factorial : ℝ)) * hR
 
 /-- The positive-index evaluation before adding the vanishing cases. -/
 private theorem zigzagBasis_eval_odd_of_le (a b k : ℕ) (hk : a + 1 ≤ k) :
@@ -105,47 +81,20 @@ private theorem zigzagBasis_eval_odd_of_le (a b k : ℕ) (hk : a + 1 ≤ k) :
   induction a with
   | zero => exact zigzagBasis_zero_eval_odd b k
   | succ a ih =>
-    have hk' : a + 1 ≤ k := by lia
-    have h := ih hk'
-    have hchoose := Nat.choose_succ_right_eq (k + b + 1) (a + b + 2)
-    have hsub : k + b + 1 - (a + b + 2) = k - a - 1 := by lia
-    rw [hsub] at hchoose
-    have hchooseReal :
-        (Nat.choose (k + b + 1) (a + b + 3) : ℝ) * (a + b + 3 : ℝ) =
-          (Nat.choose (k + b + 1) (a + b + 2) : ℝ) *
-            ((k - a - 1 : ℕ) : ℝ) := by
-      exact_mod_cast hchoose
+    have h := ih (by lia)
     have hcast : ((k - a - 1 : ℕ) : ℝ) = (k : ℝ) - a - 1 := by
-      rw [Nat.cast_sub (by lia : 1 ≤ k - a), Nat.cast_sub (by lia : a ≤ k)]
-      push_cast
-      ring
-    have hfactor :
-        ((X ^ 2 - 1) * zigzagBasis (a + 1) b).eval ((2 * k + 1 : ℕ) : ℝ) =
-          (2 * ((k - a - 1 : ℕ) : ℝ)) *
-            ((X ^ 2 - 1) * zigzagBasis a b).eval ((2 * k + 1 : ℕ) : ℝ) := by
-      rw [zigzagBasis_succ_left]
-      simp only [eval_mul, eval_sub, eval_X, eval_C]
-      rw [hcast]
-      push_cast
-      ring
-    rw [hfactor, h]
-    have hindex : (a + 1) + b + 2 = (a + b + 2) + 1 := by lia
-    calc
-      2 * ((k - a - 1 : ℕ) : ℝ) *
-          (2 ^ (a + b + 2) * ((a + b + 2).factorial : ℝ) *
-            (Nat.choose (k + b + 1) (a + b + 2) : ℝ)) =
-        2 ^ (a + b + 2) * ((a + b + 2).factorial : ℝ) *
-          (2 * ((Nat.choose (k + b + 1) (a + b + 2) : ℝ) *
-            ((k - a - 1 : ℕ) : ℝ))) := by ring
-      _ = 2 ^ (a + b + 2) * ((a + b + 2).factorial : ℝ) *
-          (2 * ((Nat.choose (k + b + 1) (a + b + 3) : ℝ) *
-            (a + b + 3 : ℝ))) := by rw [← hchooseReal]
-      _ = 2 ^ ((a + 1) + b + 2) *
-          (((a + 1) + b + 2).factorial : ℝ) *
-            (Nat.choose (k + b + 1) ((a + 1) + b + 2) : ℝ) := by
-              conv_rhs => rw [hindex, pow_succ, Nat.factorial_succ]
-              push_cast
-              ring
+      rw [Nat.cast_sub (by lia : 1 ≤ k - a), Nat.cast_sub (by lia : a ≤ k), Nat.cast_one]
+    have hR : (Nat.choose (k + b + 1) (a + b + 2 + 1) : ℝ) * (a + b + 2 + 1 : ℝ) =
+        (Nat.choose (k + b + 1) (a + b + 2) : ℝ) * ((k - a - 1 : ℕ) : ℝ) := by
+      have := Nat.choose_succ_right_eq (k + b + 1) (a + b + 2)
+      rw [show k + b + 1 - (a + b + 2) = k - a - 1 by lia] at this
+      exact_mod_cast this
+    rw [zigzagBasis_succ_left, mul_left_comm, eval_mul, h]
+    simp only [eval_sub, eval_X, eval_C]
+    rw [hcast] at hR
+    rw [show a + 1 + b + 2 = a + b + 2 + 1 by lia, pow_succ, Nat.factorial_succ (a + b + 2)]
+    push_cast at hR ⊢
+    linear_combination (-(2 * 2 ^ (a + b + 2) * ((a + b + 2).factorial : ℝ))) * hR
 
 
 /-- The odd grid points before the first nonzero entry are roots of the centered basis. -/
