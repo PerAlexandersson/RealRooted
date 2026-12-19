@@ -710,7 +710,7 @@ private lemma coeff_UVX2 (n : ℕ) (a : ℕ → ℂ) (s : ℂ) (m : ℕ) :
   rw [coeff_C_mul_X_pow]
 
 /-- Evaluate `kappa` on the product of the two coefficient polynomials. -/
-private lemma kappa_UV (n : ℕ) (a : ℕ → ℂ) (ha : ∀ k, n < k → a k = 0) (s : ℂ) :
+private theorem kappa_UV (n : ℕ) (a : ℕ → ℂ) (ha : ∀ k, n < k → a k = 0) (s : ℂ) :
     kappa n (Upol n a s * Vpol n a s * X ^ 2) =
       ∑ k ∈ range (n + 1), (a k ^ 2 - (if k = 0 then 0 else a (k - 1)) * a (k + 1)) *
         (-s ^ 2) ^ k := by
@@ -720,48 +720,33 @@ private lemma kappa_UV (n : ℕ) (a : ℕ → ℂ) (ha : ∀ k, n < k → a k = 
       if n + 2 = i + (n - l) + 2 then (a i * s ^ i) * (a l * (-s) ^ l) else 0) =
       ∑ i ∈ range (n + 1), a i ^ 2 * (-s ^ 2) ^ i := by
     refine sum_congr rfl fun i hi => ?_
-    rw [sum_congr rfl fun l hl => if_congr (by
-      simp at hl hi
-      lia : n + 2 = i + (n - l) + 2 ↔ l = i) rfl rfl, sum_ite_eq',
-      ite_eq_left hi]
-    rw [(by ring : -s ^ 2 = s * (-s)), mul_pow]
+    rw [sum_eq_single i (fun l hl hne => ite_eq_right (by simp at hl hi; lia)) (absurd hi),
+      ite_eq_left (by simp at hi; lia)]
     ring
   have T4 : (∑ i ∈ range (n + 1), ∑ l ∈ range (n + 1),
       if n + 4 = i + (n - l) + 2 then (a i * s ^ i) * (a l * (-s) ^ l) else 0) =
       ∑ l ∈ range (n + 1), a l * a (l + 2) * (-s ^ 2) ^ l * s ^ 2 := by
     rw [sum_comm]
     refine sum_congr rfl fun l hl => ?_
-    rw [sum_congr rfl fun i hi => if_congr (by
-      simp at hl hi
-      lia : n + 4 = i + (n - l) + 2 ↔ i = l + 2) rfl rfl, sum_ite_eq']
-    split_ifs with h
-    · rw [(by ring : -s ^ 2 = s * (-s)), mul_pow, pow_add]
-      ring
-    · rw [ha (l + 2) (by simp at h; lia)]; ring
+    rw [sum_eq_single (l + 2) (fun i hi hne => ite_eq_right (by simp at hl hi; lia))
+      fun h => by simp [ha (l + 2) (by simp at h; lia)], ite_eq_left (by simp at hl; lia)]
+    ring
   have Tm : (∑ i ∈ range (n + 1), ∑ l ∈ range (n + 1),
       if n = i + (n - l) + 2 then (a i * s ^ i) * (a l * (-s) ^ l) else 0) =
       ∑ i ∈ range (n + 1), a i * a (i + 2) * (-s ^ 2) ^ i * s ^ 2 := by
     refine sum_congr rfl fun i hi => ?_
-    rw [sum_congr rfl fun l hl => if_congr (by
-      simp at hl hi
-      lia : n = i + (n - l) + 2 ↔ l = i + 2) rfl rfl, sum_ite_eq']
+    rw [sum_eq_single (i + 2) (fun l hl hne => ite_eq_right (by simp at hl hi; lia))
+      fun h => by simp [ha (i + 2) (by simp at h; lia)]]
     split_ifs with h
-    · rw [(by ring : -s ^ 2 = s * (-s)), mul_pow, pow_add]
-      ring
-    · rw [ha (i + 2) (by simp at h; lia)]; ring
+    · ring
+    · simp [ha (i + 2) (by simp at hi; lia)]
   rw [T0, T4, Tm, add_self_div_two]
   simp only [sub_mul, sum_sub_distrib]
   rw [sub_eq_add_neg]
   congr 1
-  conv_lhs => rw [sum_range_succ]
-  conv_rhs => rw [sum_range_succ']
-  rw [ha (n + 2) (by lia)]
-  simp only [zero_mul, add_zero, mul_zero, Nat.add_sub_cancel,
-    ite_eq_right (Nat.succ_ne_zero _), ite_true]
-  rw [← sum_neg_distrib]
-  refine sum_congr rfl fun i _ => ?_
-  rw [pow_succ]
-  ring
+  rw [sum_range_succ, sum_range_succ', ha (n + 2) (by lia)]
+  simp only [zero_mul, add_zero, mul_zero, ite_true, ← sum_neg_distrib]
+  exact sum_congr rfl fun i _ => by simp [pow_succ]; ring
 
 end RealRooted.Branden
 

@@ -95,26 +95,18 @@ private theorem induction_on_realFactors {S : Set ℂ} {motive : ℝ[X] → Prop
   induction hn : p.natDegree using Nat.strong_induction_on generalizing p with
   | _ n ih =>
   intro hlc hS
-  have hp0 : p ≠ 0 := by
-    rintro rfl
-    simp at hlc
+  have hp0 : p ≠ 0 := leadingCoeff_ne_zero.mp hlc.ne'
   by_cases hdeg : n = 0
   · rw [eq_C_of_natDegree_eq_zero (hn.trans hdeg)]
     apply hC
     simpa [leadingCoeff, hn, hdeg] using hlc
   have step : ∀ Q q : ℝ[X], Q.Monic → Q.natDegree ≠ 0 → p = Q * q → motive q := by
-    intro Q q hQ hQdeg hpQ
-    have hq0 : q ≠ 0 := by
-      rintro rfl
-      exact hp0 (by simp [hpQ])
-    refine ih q.natDegree ?_ rfl ?_ ?_
-    · rw [← hn, hpQ, natDegree_mul hQ.ne_zero hq0]
+    rintro Q q hQ hQdeg rfl
+    have hq0 : q ≠ 0 := right_ne_zero_of_mul hp0
+    refine ih q.natDegree ?_ rfl ?_ fun w hw => hS w (by simp_all [complexify])
+    · rw [← hn, natDegree_mul hQ.ne_zero hq0]
       lia
-    · rwa [hpQ, leadingCoeff_mul, hQ.leadingCoeff, one_mul] at hlc
-    · intro w hw
-      apply hS w
-      simp only [complexify, hpQ, Polynomial.map_mul, eval_mul, mul_eq_zero] at hw ⊢
-      exact .inr hw
+    · rwa [leadingCoeff_mul, hQ.leadingCoeff, one_mul] at hlc
   have hdeg_pos : 0 < (complexify p).degree := by
     rw [complexify, degree_map_eq_of_injective Complex.ofRealHom.injective]
     exact natDegree_pos_iff_degree_pos.mp (by lia)
@@ -122,12 +114,9 @@ private theorem induction_on_realFactors {S : Set ℂ} {motive : ℝ[X] → Prop
   by_cases him : z.im = 0
   · have hzr : z = (z.re : ℂ) := Complex.ext rfl (by simp [him])
     have hroot : p.IsRoot z.re := by
-      have h := hz
-      rw [IsRoot.def, hzr] at h
-      have h' : (((p.eval z.re : ℝ)) : ℂ) = 0 := by
-        simpa [complexify] using
-          (Polynomial.eval_map_apply (f := Complex.ofRealHom) (p := p) z.re).symm.trans h
-      exact_mod_cast h'
+      rw [hzr] at hz
+      exact Complex.ofReal_eq_zero.mp
+        ((Polynomial.eval_map_apply (f := Complex.ofRealHom) z.re).symm.trans hz)
     have hp := (mul_divByMonic_eq_iff_isRoot.mpr hroot).symm
     rw [hp]
     exact hlin z.re _ (hzr ▸ hS z hz)

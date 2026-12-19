@@ -785,37 +785,26 @@ theorem interl_next_W_W_of_le (hC : F.Conditions) (hι : Monotone ι) (j l : Fin
     ring
   have hH_nn : HasNonnegCoeffs H :=
     hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_U i)
-  have hH_interl : Interl H ((F.next m' ι).W j) := by
-    have hS_H : Interl (F.S (ι j)) H := by
-      refine Interl.finsetSum_right_of_nonneg _ F.A H (fun i hi => ?_)
-        (fun i _ => F.hasNonnegCoeffs_A i)
-      refine Interl.finsetSum_left_of_nonneg (F.A i) band F.U (fun r hr => ?_)
-        (fun r _ => F.hasNonnegCoeffs_U r)
-      exact hC.interl_A_U_of_lt
-        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2.1)
-    have hbandD_H : Interl (band.sum F.D) H :=
-      Interl.finsetSum_right_of_nonneg band F.D H
-        (fun i _ => Interl.finsetSum_left_of_nonneg (F.D i) band F.U
-          (fun r _ => hC.interl_D_U i r) (fun r _ => F.hasNonnegCoeffs_U r))
-        (fun i _ => F.hasNonnegCoeffs_D i)
-    have hbandD_nn : HasNonnegCoeffs (band.sum F.D) :=
-      hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i)
-    have hXi_H : Interl Xi H :=
-      interl_add_right hS_H hbandD_H (F.hasNonnegCoeffs_S (ι j)) hbandD_nn
-    have hXi_nn : HasNonnegCoeffs Xi := (F.hasNonnegCoeffs_S (ι j)).add hbandD_nn
-    have hH_Tl : Interl H (F.T (ι l)) := by
-      refine Interl.finsetSum_right_of_nonneg band F.U (F.T (ι l)) (fun i hi => ?_)
-        (fun i _ => F.hasNonnegCoeffs_U i)
-      refine Interl.finsetSum_left_of_nonneg (F.U i) _ F.W (fun r hr => ?_)
-        (fun r _ => F.hasNonnegCoeffs_W r)
-      exact hC.interl_U_W_of_lt
-        (lt_of_lt_of_le (Finset.mem_filter.mp hi).2.2 (Finset.mem_filter.mp hr).2)
-    have hK_nn : HasNonnegCoeffs K := hXi_nn.X_mul.add (F.hasNonnegCoeffs_T (ι l))
-    have hHK : Interl H K :=
-      interl_add_left (interl_mul_X_of_interl hXi_H hXi_nn hH_nn) hH_Tl hXi_nn.X_mul
-        (F.hasNonnegCoeffs_T (ι l))
-    exact interl_left_of_eq_add hWj_eq hHK hH_nn hK_nn (hC.splits_next_W j)
-  exact interl_of_shift_difference hident hH_interl
+  have hbandD_nn : HasNonnegCoeffs (band.sum F.D) :=
+    hasNonnegCoeffs_finsetSum _ _ (fun i _ => F.hasNonnegCoeffs_D i)
+  have hXi_nn : HasNonnegCoeffs Xi := (F.hasNonnegCoeffs_S (ι j)).add hbandD_nn
+  have hXi_H : Interl Xi H := interl_add_right
+    (Interl.finsetSum_pairwise_of_nonneg _ _ F.A F.U (fun i hi r hr => hC.interl_A_U_of_lt
+      (lt_of_lt_of_le (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hr).2.1))
+      (fun i _ => F.hasNonnegCoeffs_A i) fun r _ => F.hasNonnegCoeffs_U r)
+    (Interl.finsetSum_pairwise_of_nonneg _ _ F.D F.U (fun i _ r _ => hC.interl_D_U i r)
+      (fun i _ => F.hasNonnegCoeffs_D i) fun r _ => F.hasNonnegCoeffs_U r)
+    (F.hasNonnegCoeffs_S (ι j)) hbandD_nn
+  have hH_Tl : Interl H (F.T (ι l)) :=
+    Interl.finsetSum_pairwise_of_nonneg _ _ F.U F.W (fun i hi r hr => hC.interl_U_W_of_lt
+      (lt_of_lt_of_le (Finset.mem_filter.mp hi).2.2 (Finset.mem_filter.mp hr).2))
+      (fun i _ => F.hasNonnegCoeffs_U i) fun r _ => F.hasNonnegCoeffs_W r
+  have hK_nn : HasNonnegCoeffs K := hXi_nn.X_mul.add (F.hasNonnegCoeffs_T (ι l))
+  have hHK : Interl H K :=
+    interl_add_left (interl_mul_X_of_interl hXi_H hXi_nn hH_nn) hH_Tl hXi_nn.X_mul
+      (F.hasNonnegCoeffs_T (ι l))
+  exact interl_of_shift_difference hident
+    (interl_left_of_eq_add hWj_eq hHK hH_nn hK_nn (hC.splits_next_W j))
     ((F.next m' ι).hasNonnegCoeffs_W j) hH_nn (hC.splits_next_W j)
     ((F.next m' ι).hasNonnegCoeffs_W l)
 
