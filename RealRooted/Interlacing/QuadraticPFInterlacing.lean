@@ -224,58 +224,46 @@ theorem IsPFPolynomial.hasSimpleRoots_quadraticPFOperator {p : ℝ[X]}
     {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     HasSimpleRoots (quadraticPFOperator a b c p) := by
   let g := affineDerivative a p
+  let g := affineDerivative a p
   have hgp := hp.interl_affineDerivative_self ha.le
   have hgpf : IsPFPolynomial g := hp.affineDerivative_of_nonneg ha.le
-  have hg0 : g ≠ 0 := by
-    apply add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hp.derivative.hasNonnegCoeffs
+  have hg0 : g ≠ 0 :=
+    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero hp.derivative.hasNonnegCoeffs
       (hasNonnegCoeffs_C_mul ha.le hp.hasNonnegCoeffs)
-    exact mul_ne_zero (C_ne_zero.mpr ha.ne') hs.ne_zero
+      (mul_ne_zero (C_ne_zero.mpr ha.ne') hs.ne_zero)
   have hgstrict : StrictInterl g p := hgp.toStrictInterl_of_ne hg0 hs.ne_zero
   have hgsimple : HasSimpleRoots g :=
     (hgstrict.hasSimpleRoots_of_no_common_root (affineDerivative_no_common_root hs a)).1
   have hhpf := hgpf.affineDerivative_of_nonneg hb.le
-  have hhg := hgpf.interl_affineDerivative_self hb.le
-  have hgXh : Interl g (X * affineDerivative b g) :=
-    (interl_iff_interl_X_mul hhpf hgpf).mp hhg
   have hgout : Interl g (quadraticPFOperator a b c p) := by
     rw [quadraticPFOperator_eq]
-    exact interl_add_right_of_common_left_of_nonneg hgXh
+    exact interl_add_right_of_common_left_of_nonneg
+      ((interl_iff_interl_X_mul hhpf hgpf).mp (hgpf.interl_affineDerivative_self hb.le))
       (hgp.C_mul_right_of_nonneg hc.le) hhpf.X_mul.hasNonnegCoeffs
       (hasNonnegCoeffs_C_mul hc.le hp.hasNonnegCoeffs)
-  have hout0 : quadraticPFOperator a b c p ≠ 0 := by
-    have hdeg := natDegree_quadraticPFOperator (c := c) hs.ne_zero ha hb
-    intro hz
-    rw [hz, natDegree_zero] at hdeg
-    lia
-  have hgoutstrict := hgout.toStrictInterl_of_ne hg0 hout0
-  apply (hgoutstrict.hasSimpleRoots_of_no_common_root ?_).2
+  have hout0 : quadraticPFOperator a b c p ≠ 0 :=
+    ne_zero_of_natDegree_gt (n := 0) (by rw [natDegree_quadraticPFOperator hs.ne_zero ha hb]; lia)
+  apply ((hgout.toStrictInterl_of_ne hg0 hout0).hasSimpleRoots_of_no_common_root ?_).2
   rintro r ⟨hgr, hout⟩
   have hrle : r ≤ 0 := hgpf.roots_nonpos r ((mem_roots hg0).mpr hgr)
   have hgzero : 0 < g.eval 0 := by
-    simp only [g, affineDerivative, eval_add, eval_mul, eval_C,
-      ← coeff_zero_eq_eval_zero]
-    exact add_pos_of_nonneg_of_pos (hp.derivative.hasNonnegCoeffs 0) (mul_pos ha hp0)
-  have hrneg : r < 0 := lt_of_le_of_ne hrle (by
-    intro hr0
-    subst r
-    exact hgzero.ne' hgr)
-  have hgval : g.eval r = 0 := hgr
+    simpa [g, affineDerivative, ← coeff_zero_eq_eval_zero] using
+      add_pos_of_nonneg_of_pos (hp.derivative.hasNonnegCoeffs 0) (mul_pos ha hp0)
+  have hrneg : r < 0 := lt_of_le_of_ne hrle (by rintro rfl; exact hgzero.ne' hgr)
   have hder := hgsimple.eval_derivative_ne_zero hgr
-  have hw := wronskian_eval_nonneg_of_strictInterl
-    (hp.hasNonnegCoeffs.pos_leadingCoeff hs.ne_zero)
-    (hgpf.hasNonnegCoeffs.pos_leadingCoeff hg0) hgstrict r
   have hsign : p.eval r * g.derivative.eval r ≤ 0 := by
-    simpa only [wronskian, eval_sub, eval_mul, hgval, zero_mul, zero_sub, neg_nonneg, mul_comm]
-      using hw
+    simpa only [wronskian, eval_sub, eval_mul, hgr.eq_zero, zero_mul, zero_sub, neg_nonneg,
+      mul_comm] using wronskian_eval_nonneg_of_strictInterl
+        (hp.hasNonnegCoeffs.pos_leadingCoeff hs.ne_zero)
+        (hgpf.hasNonnegCoeffs.pos_leadingCoeff hg0) hgstrict r
   have heout : r * g.derivative.eval r + c * p.eval r = 0 := by
     rw [quadraticPFOperator_eq] at hout
     change (X * affineDerivative b g + C c * p).IsRoot r at hout
     simpa only [Polynomial.IsRoot.def, eval_add, eval_mul, eval_X, eval_C,
-      affineDerivative, hgval, mul_zero, add_zero] using hout
-  have hnegative : r * g.derivative.eval r ^ 2 < 0 :=
-    mul_neg_of_neg_of_pos hrneg (sq_pos_of_ne_zero hder)
+      affineDerivative, hgr.eq_zero, mul_zero, add_zero] using hout
   have hmul := congrArg (fun z : ℝ => z * g.derivative.eval r) heout
-  nlinarith [mul_nonpos_of_nonneg_of_nonpos hc.le hsign]
+  nlinarith [mul_neg_of_neg_of_pos hrneg (sq_pos_of_ne_zero hder),
+    mul_nonpos_of_nonneg_of_nonpos hc.le hsign]
 
 /-- Positive `γ` preserves simplicity of PF inputs with positive constant coefficient. -/
 theorem IsPFPolynomial.hasSimpleRoots_rhoGammaOperator {p : ℝ[X]}

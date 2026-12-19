@@ -61,57 +61,27 @@ theorem norm_eval_le_pow_mul_norm_eval_of_forall_le_norm_sub
     (hε : 0 < ε) (hdeg : p.natDegree ≤ N)
     (hfar : ∀ r ∈ p.roots, ε ≤ ‖μ - r‖) :
     ‖p.eval t‖ ≤ (1 + ‖t - μ‖ / ε) ^ N * ‖p.eval μ‖ := by
-  let C : ℝ := 1 + ‖t - μ‖ / ε
-  have hC : 1 ≤ C := by
-    dsimp [C]
-    exact le_add_of_nonneg_right (div_nonneg (norm_nonneg _) hε.le)
-  have hfactor (r : ℂ) (hr : r ∈ p.roots) :
-      ‖t - r‖ ≤ C * ‖μ - r‖ := by
-    calc
-      ‖t - r‖ = ‖(t - μ) + (μ - r)‖ := by ring_nf
-      _ ≤ ‖t - μ‖ + ‖μ - r‖ := norm_add_le _ _
-      _ = (‖t - μ‖ / ε) * ε + ‖μ - r‖ := by
-        rw [div_mul_cancel₀ _ hε.ne']
-      _ ≤ (‖t - μ‖ / ε) * ‖μ - r‖ + ‖μ - r‖ := by
-        gcongr
-        exact hfar r hr
-      _ = C * ‖μ - r‖ := by ring
-  have hprod_const (s : Multiset ℂ) :
-      (s.map fun r => C * ‖μ - r‖).prod =
-        C ^ s.card * (s.map fun r => ‖μ - r‖).prod := by
-    induction s using Multiset.induction_on with
-    | empty => simp
-    | cons r s ih => simp [pow_succ, mul_assoc, mul_left_comm, mul_comm]
+  generalize hCdef : 1 + ‖t - μ‖ / ε = C
+  have hC : 1 ≤ C := hCdef ▸ le_add_of_nonneg_right (by positivity)
+  have hfactor (r : ℂ) (hr : r ∈ p.roots) : ‖t - r‖ ≤ C * ‖μ - r‖ := by
+    have h := mul_le_mul_of_nonneg_left (hfar r hr) (div_nonneg (norm_nonneg (t - μ)) hε.le)
+    rw [div_mul_cancel₀ _ hε.ne'] at h
+    have := norm_sub_le_norm_sub_add_norm_sub t μ r
+    rw [← hCdef]
+    linarith
   have hsplits : p.Splits := IsAlgClosed.splits p
   have hcard : p.roots.card ≤ N := by rwa [← hsplits.natDegree_eq_card_roots]
-  rw [hsplits.eval_eq_prod_roots, hsplits.eval_eq_prod_roots, norm_mul, norm_mul]
-  have hprod : ‖(p.roots.map (t - ·)).prod‖ ≤
-      C ^ N * ‖(p.roots.map (μ - ·)).prod‖ := by
-    calc
-      ‖(p.roots.map (t - ·)).prod‖ =
-        (p.roots.map fun r => ‖t - r‖).prod := by
-          simp
-      _ ≤ (p.roots.map fun r => C * ‖μ - r‖).prod :=
-        Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ => norm_nonneg _)
-          (fun r hr => hfactor r hr)
-      _ = C ^ p.roots.card * (p.roots.map fun r => ‖μ - r‖).prod :=
-        hprod_const p.roots
-      _ ≤ C ^ N * (p.roots.map fun r => ‖μ - r‖).prod :=
-        mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hC hcard)
+  have hnorm (x : ℂ) :
+      ‖(p.roots.map (x - ·)).prod‖ = (p.roots.map fun r => ‖x - r‖).prod := by simp
+  have hprod : (p.roots.map fun r => ‖t - r‖).prod ≤ C ^ N * (p.roots.map fun r => ‖μ - r‖).prod :=
+    calc _ ≤ (p.roots.map fun r => C * ‖μ - r‖).prod :=
+          Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ => norm_nonneg _) hfactor
+      _ = C ^ p.roots.card * _ := by simp [Multiset.prod_map_mul]
+      _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hC hcard)
           (Multiset.prod_map_nonneg fun _ _ => norm_nonneg _)
-      _ = C ^ N * ‖(p.roots.map (μ - ·)).prod‖ := by
-        congr 1
-        symm
-        simp
-  calc
-    ‖p.leadingCoeff‖ * ‖(p.roots.map (t - ·)).prod‖ ≤
-        ‖p.leadingCoeff‖ *
-          (C ^ N * ‖(p.roots.map (μ - ·)).prod‖) :=
-      mul_le_mul_of_nonneg_left hprod (norm_nonneg _)
-    _ = (1 + ‖t - μ‖ / ε) ^ N *
-        (‖p.leadingCoeff‖ * ‖(p.roots.map (μ - ·)).prod‖) := by
-      dsimp [C]
-      ring
+  rw [hsplits.eval_eq_prod_roots, hsplits.eval_eq_prod_roots, norm_mul, norm_mul, hnorm, hnorm]
+  calc _ ≤ ‖p.leadingCoeff‖ * (C ^ N * _) := mul_le_mul_of_nonneg_left hprod (norm_nonneg _)
+    _ = _ := by ring
 
 /-- Roots of a limit polynomial stay in any closed set that contains the roots
 along a sequence of uniformly bounded degree, provided evaluations converge

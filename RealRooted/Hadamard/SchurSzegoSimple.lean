@@ -1176,8 +1176,8 @@ private theorem main_ssc : ∀ (n : ℕ) (P Q : ℝ[X]),
   induction n with
   | zero =>
     intro P Q _ _ _ _ _ r _ hK
-    have h1 := Polynomial.rootMultiplicity_le_natDegree (ssc 0 P Q) r
-    have h2 := RealRooted.natDegree_schurSzegoComp_le 0 P Q
+    have := (rootMultiplicity_le_natDegree (ssc 0 P Q) r).trans
+      (RealRooted.natDegree_schurSzegoComp_le 0 P Q)
     lia
   | succ N ih =>
     intro P Q hP hPs hQ hQs hneg r hr hK
@@ -1188,38 +1188,26 @@ private theorem main_ssc : ∀ (n : ℕ) (P Q : ℝ[X]),
     have hrm1 := rootMultiplicity_ssc_derivative N P Q hroot
     by_cases hK3 : 2 < (ssc (N + 1) P Q).rootMultiplicity r
     · obtain ⟨a, b, ha, hb, -, -, hlt, hrab, hmult⟩ :=
-        ih P.derivative Q.derivative (natDegree_derivative_eq' hP)
-          (Polynomial.Splits.derivative hPs) (natDegree_derivative_eq' hQ)
-          (Polynomial.Splits.derivative hQs)
-          (derivative_roots_neg hQ hQs hneg) r hr (by lia)
-      have hm := Polynomial.rootMultiplicity_le_natDegree P.derivative a
-      have hl := Polynomial.rootMultiplicity_le_natDegree Q.derivative b
-      rw [natDegree_derivative_eq' hP] at hm
-      rw [natDegree_derivative_eq' hQ] at hl
+        ih P.derivative Q.derivative (natDegree_derivative_eq' hP) hPs.derivative
+          (natDegree_derivative_eq' hQ) hQs.derivative (derivative_roots_neg hQ hQs hneg) r hr
+          (by lia)
+      have hm := (rootMultiplicity_le_natDegree _ a).trans_eq (natDegree_derivative_eq' hP)
+      have hl := (rootMultiplicity_le_natDegree _ b).trans_eq (natDegree_derivative_eq' hQ)
       obtain ⟨hPa, hma⟩ := lift_root hP hPs (a := a) (by lia)
       obtain ⟨hQb, hlb⟩ := lift_root hQ hQs (a := b) (by lia)
       exact ⟨a, b, ha, hb, hPa, hQb, by lia, hrab, by lia⟩
-    · have hK2 : (ssc (N + 1) P Q).rootMultiplicity r = 2 := by lia
-      set S := ssc (N + 1) P Q with hS
+    · set S := ssc (N + 1) P Q with hS
       have hd1 := derivative_rootMultiplicity_of_root hroot
-      obtain ⟨hd0, h1⟩ := rootMultiplicity_pos'.mp (show 0 < S.derivative.rootMultiplicity r by
-        lia)
+      obtain ⟨hd0, h1⟩ := rootMultiplicity_pos'.mp (by lia : 0 < S.derivative.rootMultiplicity r)
       have hdd := derivative_rootMultiplicity_of_root h1
-      have h2 : S.derivative.derivative.eval r ≠ 0 := by
-        intro h
-        by_cases hdd0 : S.derivative.derivative = 0
-        · have hc := Polynomial.derivative_eq_zero.mp hdd0
-          rw [eq_C_of_natDegree_eq_zero hc] at h1 hd0
-          simp only [IsRoot, eval_C] at h1
-          rw [h1, C_0] at hd0
-          exact hd0 rfl
-        · have := (rootMultiplicity_pos hdd0).mpr h
-          lia
+      have hdd0 : S.derivative.derivative ≠ 0 := fun hz => (degree_pos_of_root hd0 h1).not_ge
+        (natDegree_eq_zero_iff_degree_le_zero.mp (derivative_eq_zero.mp hz))
+      have h2 : S.derivative.derivative.eval r ≠ 0 := fun h =>
+        absurd ((rootMultiplicity_pos hdd0).mpr h) (by lia)
       obtain ⟨a, b, ha, hb, hPa, hQb, hge, hrab⟩ :=
         double_root_forced hP hPs hQ hQs hneg hP0 hQ0 hr hroot h1 h2
-      have hlow := forced_lower (N + 1) P Q hP hQ hP0 hQ0 a b hb (by lia)
-      rw [← hrab] at hlow
-      change _ ≤ S.rootMultiplicity r at hlow
+      have hlow : _ ≤ S.rootMultiplicity r :=
+        hrab ▸ forced_lower (N + 1) P Q hP hQ hP0 hQ0 a b hb (by lia)
       exact ⟨a, b, ha, hb, hPa, hQb, by lia, hrab, by lia⟩
 
 end SchurSzegoAristotle

@@ -660,53 +660,18 @@ theorem rayBasisMap_maps_realRootedIn_iff
       S ⊆ Set.Iic (a + b * h + kappa * g.rootMultiplicity h) := by
   constructor
   · intro hmaps rho hrho
-    let p : ℝ[X] := X - C rho
-    have hp : IsRealRootedIn S p := by
-      refine ⟨(isRealRooted_X_sub_C rho).1, (isRealRooted_X_sub_C rho).2, ?_⟩
-      intro r hr
-      dsimp [p] at hr
-      rw [roots_X_sub_C, Multiset.mem_singleton] at hr
-      simpa [hr] using hrho
-    have himage := hmaps p hp
-    have hlinear : rayBasisMap a b kappa h g p =
-        rayDifferentialStep a b kappa h rho g := by
-      dsimp [p]
-      simpa only [mul_one, rayBasisMap_one] using
-        rayBasisMap_linear_mul a b kappa h rho g 1
     have hpack := rayDifferentialStep_package (a := a) (rho := rho)
-      hb hkappa hg.1 hg.2.1
-      (fun r hr => hg.2.2 r hr)
-    have hroot : ∀ r ∈ (rayDifferentialStep a b kappa h rho g).roots, r ≤ h := by
-      intro r hr
-      have hr' : r ∈ (rayBasisMap a b kappa h g p).roots := by simpa only [hlinear] using hr
-      have hh := himage.2.2 r hr'
-      change r ≤ h at hh
-      exact hh
-    exact hpack.2.2.1.mp hroot
+      hb hkappa hg.1 hg.2.1 (fun r hr => hg.2.2 r hr)
+    have hlinear := rayBasisMap_linear_mul a b kappa h rho g 1
+    simp only [mul_one, rayBasisMap_one] at hlinear
+    refine hpack.2.2.1.mp fun r hr => ?_
+    exact (hmaps _ (IsRealRootedIn.X_sub_C hrho)).2.2 r (by rwa [hlinear])
   · intro hS p hp
-    have hroots : ∀ rho ∈ p.roots,
-        rho ≤ a + b * h + kappa * g.rootMultiplicity h := by
-      exact fun rho hrho => hS (hp.2.2 rho hrho)
-    have hprod := rayBasisMap_prod_package hb hkappa hg p.roots hroots
-    let q := (p.roots.map (X - C ·)).prod
-    have hlc : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.1
-    have hfactor : p = C p.leadingCoeff * q := by
-      dsimp [q]
-      exact hp.2.1.eq_prod_roots
-    have himage : rayBasisMap a b kappa h g p =
-        C p.leadingCoeff * rayBasisMap a b kappa h g q := by
-      calc
-        rayBasisMap a b kappa h g p =
-            rayBasisMap a b kappa h g (C p.leadingCoeff * q) :=
-          congrArg (rayBasisMap a b kappa h g) hfactor
-        _ = _ := rayBasisMap_C_mul a b kappa h p.leadingCoeff g q
-    refine ⟨?_, ?_, ?_⟩
-    · rw [himage]
-      exact mul_ne_zero (C_ne_zero.mpr hlc) hprod.1.1
-    · rw [himage]
-      exact hprod.1.2.1.C_mul _
-    · intro r hr
-      rw [himage, roots_C_mul _ hlc] at hr
-      exact hprod.1.2.2 r hr
+    have hprod := rayBasisMap_prod_package hb hkappa hg p.roots
+      fun rho hrho => hS (hp.2.2 rho hrho)
+    have hfactor : p = C p.leadingCoeff * (p.roots.map (X - C ·)).prod :=
+      hp.2.1.eq_prod_roots
+    rw [hfactor, rayBasisMap_C_mul]
+    exact hprod.1.C_mul (leadingCoeff_ne_zero.mpr hp.1)
 
 end RealRooted

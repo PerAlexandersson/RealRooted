@@ -503,33 +503,17 @@ private theorem strictInterl_of_eq_zero_or_simple_combo_succDegree
   have hW_ne x : (wronskianPoly f g).eval x ≠ 0 :=
     wronskian_eval_ne_zero_of_eq_zero_or_simple_combo hf_ne hg_ne hg_splits
       hcombo (by simp_all) hno
-  have hW_prod {x y : ℝ} :
-      x ≤ y → 0 < (wronskianPoly f g).eval x * (wronskianPoly f g).eval y :=
-    wronskian_eval_mul_pos_of_le_of_eq_zero_or_simple_combo hf_ne hg_ne hg_splits
-      hcombo (by simp_all) hno
   have hq_pos : HasPosLeadingCoeff (-wronskianPoly f g) := by
     refine hasPosLeadingCoeff_neg ?_
     rw [leadingCoeff_wronskian_succ hdeg hf_pos hg_pos hf_deg_pos]
     linarith [mul_pos hf_pos hg_pos]
-  have hq_deg_pos : 0 < (-wronskianPoly f g).degree := by
-    have hnat : 0 < (-wronskianPoly f g).natDegree := by
-      rw [natDegree_neg, wronskian_natDegree_succ hdeg hf_pos hg_pos hf_deg_pos]
-      lia
-    exact natDegree_pos_iff_degree_pos.mp hnat
   have hq_even : Even (-wronskianPoly f g).natDegree := by
     rw [natDegree_neg, wronskian_natDegree_succ hdeg hf_pos hg_pos hf_deg_pos]
     simp
-  have ht : Filter.Tendsto (fun x => (-wronskianPoly f g).eval x) Filter.atBot Filter.atTop :=
-    tendsto_eval_atBot_atTop_of_posLeadingCoeff_even hq_pos hq_deg_pos hq_even
-  have hq_event : ∀ᶠ x : ℝ in Filter.atBot, 0 < (-wronskianPoly f g).eval x :=
-    ht.eventually (Filter.Ioi_mem_atTop 0)
-  obtain ⟨x₀, hx₀⟩ := hq_event.exists
-  have hWneg₀ : (wronskianPoly f g).eval x₀ < 0 := by simp_all
-  have hWneg : ∀ x : ℝ, (wronskianPoly f g).eval x < 0 := by
-    intro x
-    rcases le_total x x₀ with hxx₀ | hx₀x
-    · nlinarith [hW_prod hxx₀]
-    · nlinarith [hW_prod hx₀x]
+  have hWneg (x : ℝ) : (wronskianPoly f g).eval x < 0 := by
+    have := eval_pos_of_all_roots_gt_of_even (r := x) hq_pos.ne_zero hq_pos hq_even
+      fun t ht => (hW_ne t (by simpa [IsRoot.def] using isRoot_of_mem_roots ht)).elim
+    rwa [eval_neg, Left.neg_pos_iff] at this
   have hf'_pos : HasPosLeadingCoeff f.derivative := hf_pos.derivative (by lia)
   have hder : Interlaces f.derivative f :=
     interlaces_derivative_of_pos_natDegree hf_ne hf_splits hf_pos hf_deg_pos

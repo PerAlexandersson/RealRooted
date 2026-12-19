@@ -295,43 +295,24 @@ private theorem whitney_submatrix_plucker {m n q : ℕ}
           (A.submatrix qrows cols).det +
         (A.submatrix (r.castSucc.removeNth rows) baseCols).det *
           (A.submatrix replaced cols).det := by
-  let M0 := A.submatrix baseRows baseCols
+  subst hbaseCols hQ hDC
   let b : Fin q → ℝ := fun i ↦ A (baseRows i) (cols j)
-  let x : Fin q → ℝ := fun a ↦ A (rows r.castSucc) (baseCols a)
-  let y : Fin q → ℝ := fun a ↦ A s.succ (baseCols a)
-  let alpha := A (rows r.castSucc) (cols j)
-  let beta := A s.succ (cols j)
-  have hsurj : Function.Surjective M0.vecMul := by
-    apply Matrix.vecMul_surjective_iff_isUnit.2
-    exact (Matrix.isUnit_iff_isUnit_det M0).2 (isUnit_iff_ne_zero.2 hM0.ne')
+  let x : Fin q → ℝ := fun a ↦ A (rows r.castSucc) (j.removeNth cols a)
+  let y : Fin q → ℝ := fun a ↦ A s.succ (j.removeNth cols a)
+  have hsurj := Matrix.vecMul_surjective_iff_isUnit.2
+    ((Matrix.isUnit_iff_isUnit_det (A.submatrix baseRows (j.removeNth cols))).2
+      (isUnit_iff_ne_zero.2 hM0.ne'))
   obtain ⟨u, hu⟩ := hsurj x
   obtain ⟨v, hv⟩ := hsurj y
-  have hPdet : (M0.updateRow r x).det =
-      (A.submatrix (r.succ.removeNth rows) baseCols).det := by
-    rw [updateRow_submatrix, hP]
-  have hEdet : (M0.updateRow r y).det =
-      (A.submatrix (r.castSucc.removeNth rows) baseCols).det := by
-    rw [updateRow_submatrix, hE]
-  have hDAdet : (borderAt (M0.updateRow r x) r.succ j
-      (Function.update b r alpha) y beta).det = (A.submatrix rows cols).det := by
-    rw [updateRow_submatrix]
-    have hb : Function.update b r alpha =
-        fun i ↦ A ((Function.update baseRows r (rows r.castSucc)) i) (cols j) := by
-      ext i
-      by_cases hi : i = r <;> simp [b, alpha, Function.update, hi]
-    rw [hb, borderAt_submatrix, hDA, hbaseCols, j.insertNth_self_removeNth cols]
-  have hQdet : (borderAt M0 r.succ j b y beta).det =
-      (A.submatrix qrows cols).det := by
-    rw [borderAt_submatrix, hQ, hbaseCols, j.insertNth_self_removeNth cols]
-  have hDCdet : (borderAt M0 r.castSucc j b x alpha).det =
-      (A.submatrix replaced cols).det := by
-    rw [borderAt_submatrix, hDC, hbaseCols, j.insertNth_self_removeNth cols]
-  have hswap : (borderAt M0 r.succ j b x alpha).det =
-      -(A.submatrix replaced cols).det := by
-    rw [det_borderAt_pred_insert M0 r.succ (by simp) j b x alpha,
-      Fin.pred_succ, hDCdet]
-  have hplucker := det_borderAt_plucker M0 r r.succ j b x y u v alpha beta hu hv
-  rw [hDAdet, hPdet, hQdet, hEdet, hswap] at hplucker
+  have hb : Function.update b r (A (rows r.castSucc) (cols j)) =
+      fun i ↦ A (Function.update baseRows r (rows r.castSucc) i) (cols j) := by
+    ext i; by_cases hi : i = r <;> simp [b, Function.update, hi]
+  have hplucker := det_borderAt_plucker (A.submatrix baseRows (j.removeNth cols)) r r.succ j b x y
+    u v (A (rows r.castSucc) (cols j)) (A s.succ (cols j)) hu hv
+  rw [det_borderAt_pred_insert (A.submatrix baseRows (j.removeNth cols)) r.succ (by simp) j b x
+    (A (rows r.castSucc) (cols j)), Fin.pred_succ, hb, updateRow_submatrix,
+    updateRow_submatrix, borderAt_submatrix, borderAt_submatrix, borderAt_submatrix, hDA, hP, hE,
+    j.insertNth_self_removeNth] at hplucker
   linarith
 
 /-- Removing the changed row and restoring the pivot selector recovers the base rows. -/

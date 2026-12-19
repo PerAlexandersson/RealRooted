@@ -502,48 +502,31 @@ private theorem whitneyClearLowerAux_spec {N : ℕ}
   | succ t ih =>
       have htN : t < N := by lia
       obtain ⟨hL, hfactor⟩ := ih htN.le
-      obtain ⟨hB, hBdet, _⟩ :=
-        whitneyClearFirstAux_spec A hA hdet t htN.le
+      obtain ⟨hB, hBdet, _⟩ := whitneyClearFirstAux_spec A hA hdet t htN.le
       let s : Fin N := ⟨N - (t + 1), by lia⟩
       let B := whitneyClearFirstAux A t
       let L := whitneyClearLowerAux A t
-      have hBdetne : B.det ≠ 0 := by rw [hBdet]; exact hdet
       have hclear : whitneyClearFirstAux A (t + 1) =
           if B s.succ 0 = 0 then B else whitneyEliminateFirst B s := by
         rw [whitneyClearFirstAux, dite_eq_left htN]
       have hlower : whitneyClearLowerAux A (t + 1) =
           if B s.succ 0 = 0 then L
-          else L * Matrix.transvection s.succ s.castSucc
-            (B s.succ 0 / B s.castSucc 0) := by
+          else L * Matrix.transvection s.succ s.castSucc (B s.succ 0 / B s.castSucc 0) := by
         rw [whitneyClearLowerAux, dite_eq_left htN]
       rw [hclear, hlower]
       by_cases hzero : B s.succ 0 = 0
       · rw [ite_eq_left hzero, ite_eq_left hzero]
         exact ⟨hL, hfactor⟩
       · rw [ite_eq_right hzero, ite_eq_right hzero]
-        have htarget : 0 < B s.succ 0 :=
-          lt_of_le_of_ne (hB.nonneg s.succ 0) (Ne.symm hzero)
+        have htarget : 0 < B s.succ 0 := lt_of_le_of_ne (hB.nonneg s.succ 0) (Ne.symm hzero)
         have hpivot : 0 < B s.castSucc 0 := by
-          have hpred := hB.firstColumn_pred_pos_of_det_ne_zero
-            hBdetne s.succ (by simp) htarget
-          simpa using hpred
-        have hratio : 0 ≤ B s.succ 0 / B s.castSucc 0 :=
-          div_nonneg htarget.le hpivot.le
-        have hE := isTotallyNonneg_transvection_succ_castSucc s _ hratio
-        have hLE : (L * Matrix.transvection s.succ s.castSucc
-            (B s.succ 0 / B s.castSucc 0)).IsTotallyNonneg :=
-          (hL.toRect.mul hE.toRect).toSquare
-        refine ⟨hLE, ?_⟩
-        calc
-          A = L * B := hfactor
-          _ = L * (Matrix.transvection s.succ s.castSucc
-              (B s.succ 0 / B s.castSucc 0) *
-                whitneyEliminateFirst B s) := by
-            rw [← whitneyRestoreFirst_eq_transvection_mul,
-              whitneyRestoreFirst_eliminate]
-          _ = (L * Matrix.transvection s.succ s.castSucc
-              (B s.succ 0 / B s.castSucc 0)) *
-                whitneyEliminateFirst B s := by rw [Matrix.mul_assoc]
+          simpa using hB.firstColumn_pred_pos_of_det_ne_zero
+            (by rw [hBdet]; exact hdet) s.succ (by simp) htarget
+        have hE := isTotallyNonneg_transvection_succ_castSucc s _
+          (div_nonneg htarget.le hpivot.le)
+        refine ⟨(hL.toRect.mul hE.toRect).toSquare, ?_⟩
+        rw [mul_assoc, ← whitneyRestoreFirst_eq_transvection_mul, whitneyRestoreFirst_eliminate]
+        exact hfactor
 
 private theorem whitneyClearLowerAux_first_block {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :

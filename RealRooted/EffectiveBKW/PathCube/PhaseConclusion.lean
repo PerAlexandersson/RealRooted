@@ -46,47 +46,35 @@ theorem row_splits_nodup_of_sine_error {l u : ℝ} (hlu : l < u)
   | succ n =>
     let φ : ℝ → ℝ := fun t ↦ ((n + 1 : ℕ) + 1 : ℝ) * θ t + δ t
     let levels : Fin (n + 1) → ℝ := fun j ↦ ((j.val : ℝ) + 1 / 2) * Real.pi
-    have hφ : ContinuousOn φ (Icc l u) := (hθ.const_mul _).add hδ
-    have hlevels : StrictMono levels := by
-      intro i j hij
-      apply mul_lt_mul_of_pos_right _ Real.pi_pos
-      have hval : (i.val : ℝ) < j.val := by exact_mod_cast hij
-      linarith
-    have hlow (j : Fin (n + 1)) : φ u < levels j := by
-      dsimp [φ, levels]
-      rw [hθu]
-      have hj : 0 ≤ (j.val : ℝ) := Nat.cast_nonneg _
+    have hlevels : StrictMono levels := fun i j hij => by
+      have : (i.val : ℝ) < j.val := by exact_mod_cast hij
       nlinarith [Real.pi_pos]
-    have hhigh (j : Fin (n + 1)) : levels j < φ l := by
-      dsimp [φ, levels]
-      rw [hθl]
-      have hj : (j.val : ℝ) ≤ n := by exact_mod_cast (Nat.le_of_lt_succ j.isLt)
-      push_cast
-      nlinarith [Real.pi_pos, mul_le_mul_of_nonneg_right hj Real.pi_pos.le]
-    obtain ⟨s, hs, hspec⟩ := exists_strictAnti_eq_of_continuousOn hlu hφ levels hlevels
-      hlow hhigh
-    apply row_splits_nodup_of_alternating s hs
-    intro j
+    have hj (j : Fin (n + 1)) : (0 : ℝ) ≤ j.val ∧ (j.val : ℝ) ≤ n :=
+      ⟨Nat.cast_nonneg _, by exact_mod_cast Nat.le_of_lt_succ j.isLt⟩
+    obtain ⟨s, hs, hspec⟩ := exists_strictAnti_eq_of_continuousOn hlu
+      (show ContinuousOn φ (Icc l u) from (hθ.const_mul _).add hδ) levels hlevels
+      (fun j => by dsimp [φ, levels]; rw [hθu]; nlinarith [Real.pi_pos, hj j])
+      (fun j => by
+        dsimp [φ, levels]; rw [hθl]; push_cast
+        nlinarith [Real.pi_pos, mul_le_mul_of_nonneg_right (hj j).2 Real.pi_pos.le])
+    refine row_splits_nodup_of_alternating s hs fun j => ?_
     have ht := (hspec j).1
     have he := herr (n + 1) (s j) ht
-    have hphase := (hspec j).2
-    change (((n + 1 : ℕ) + 1 : ℝ) * θ (s j) + δ (s j)) =
-      ((j.val : ℝ) + 1 / 2) * Real.pi at hphase
+    have hphase : (((n + 1 : ℕ) + 1 : ℝ) * θ (s j) + δ (s j)) =
+      ((j.val : ℝ) + 1 / 2) * Real.pi := (hspec j).2
     rw [hphase] at he
     have hcos : Real.sin (((j.val : ℝ) + 1 / 2) * Real.pi) =
         (-1 : ℝ) ^ (j.val : ℤ) := by
       rw [add_mul, show (1 / 2 : ℝ) * Real.pi = Real.pi / 2 by ring,
         Real.sin_add_pi_div_two, Real.cos_nat_mul_pi]
       simp
-    rw [hcos] at he
+    rw [hcos, zpow_natCast] at he
+    rw [zpow_natCast]
     have hscale : 0 < Real.sin (θ (s j)) * (R (s j))⁻¹ ^ (n + 1) :=
       mul_pos (hsin _ ht) (pow_pos (inv_pos.mpr (hR _ ht)) _)
-    have he' := abs_lt.mp he
-    rw [neg_one_zpow_eq_ite] at he' ⊢
-    simp only [inv_pow] at hscale
-    split_ifs at he' ⊢ <;> norm_num at he' ⊢
-    · exact (mul_pos_iff_of_pos_left hscale).mp (by linarith)
-    · exact neg_of_mul_neg_right he'.2 hscale.le
+    rcases neg_one_pow_eq_or ℝ j.val with h | h <;> rw [h] at he ⊢
+    · nlinarith [(abs_lt.1 he).1, hscale]
+    · nlinarith [(abs_lt.1 he).2, hscale]
 
 private theorem continuousOn_phaseAmplitude {S : Set ℝ} {B : ℝ → ℝ}
     (hB : ContinuousOn B S) (hpos : ∀ t ∈ S, 0 < B t)

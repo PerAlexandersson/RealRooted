@@ -66,12 +66,7 @@ theorem IsLaguerrePolya.im_eq_zero_of_eq_zero {f : ℂ → ℂ} (hf : IsLaguerre
   have hana : AnalyticOnNhd ℂ f Set.univ := IsLaguerrePolya.analyticOnNhd hf
   obtain ⟨p, hp, hconv⟩ := hf
   have hconv' := tendstoLocallyUniformlyOn_univ.mpr hconv
-  have hsplit : ∀ n, (p n).Splits := by
-    intro n
-    rcases hp n with hzero | hsplit
-    · rw [hzero]
-      exact Splits.zero
-    · exact hsplit
+  have hsplit : ∀ n, (p n).Splits := fun n => (hp n).elim (fun h => h ▸ Splits.zero) id
   have hmono : ∀ x y y' : ℝ, |y'| ≤ |y| →
       ‖f ((x : ℂ) + y' * I)‖ ≤ ‖f ((x : ℂ) + y * I)‖ := fun x y y' h =>
     le_of_tendsto_of_tendsto'
@@ -81,40 +76,20 @@ theorem IsLaguerrePolya.im_eq_zero_of_eq_zero {f : ℂ → ℂ} (hf : IsLaguerre
         simpa only [Polynomial.eval_map_ofRealHom] using
           Polynomial.norm_aeval_mono_im_of_splits (hsplit n) x y y' h)
   by_contra him
-  set x := z.re with hx
-  set y₀ := z.im with hy
-  have hzeq : ((x : ℂ) + y₀ * I) = z := by apply Complex.ext <;> simp [hx, hy]
-  have hseg : ∀ y : ℝ, |y| ≤ |y₀| → f ((x : ℂ) + y * I) = 0 := by
-    intro y hy'
-    have hle := hmono x y₀ y hy'
-    rw [hzeq, hz] at hle
+  have hfreq : ∃ᶠ w in 𝓝[≠] (z.re : ℂ), f w = 0 := by
+    have hφ : Tendsto (fun t : ℝ => (z.re : ℂ) + t * I) (𝓝[≠] 0) (𝓝[≠] (z.re : ℂ)) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+      · have hc : Continuous fun t : ℝ => (z.re : ℂ) + t * I := by fun_prop
+        simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+      · filter_upwards [self_mem_nhdsWithin] with t ht h
+        exact ht (by simpa using h)
+    have hpos : 0 < |z.im| := abs_pos.2 him
+    refine hφ.frequently (Eventually.frequently ?_)
+    filter_upwards [eventually_nhdsWithin_of_eventually_nhds
+      (Ioo_mem_nhds (neg_lt_zero.2 hpos) hpos)] with t ht
+    have hle := hmono z.re z.im t (abs_le.2 ⟨ht.1.le, ht.2.le⟩)
+    rw [Complex.re_add_im, hz] at hle
     simpa using hle
-  have hfreq : ∃ᶠ w in 𝓝[≠] (x : ℂ), f w = 0 := by
-    have htend : Tendsto
-        (fun n : ℕ => (x : ℂ) + ((y₀ / (n + 1) : ℝ) : ℂ) * I) atTop
-        (𝓝[≠] (x : ℂ)) := by
-      rw [tendsto_nhdsWithin_iff]
-      refine ⟨?_, ?_⟩
-      · have hzero : Tendsto (fun n : ℕ => (y₀ / (n + 1) : ℝ)) atTop (𝓝 0) := by
-          simpa using tendsto_const_nhds.div_atTop
-            (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-        have hmap := (Complex.continuous_ofReal.tendsto 0).comp hzero
-        simpa using (tendsto_const_nhds (x := (x : ℂ)) (f := atTop)).add (hmap.mul_const I)
-      · filter_upwards with n
-        simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-        intro hcon
-        have himag := congrArg Complex.im hcon
-        simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_I_im,
-          Complex.ofReal_re, zero_add] at himag
-        rcases div_eq_zero_iff.mp himag with hzero | hdenom
-        · exact him hzero
-        · exact absurd hdenom (by positivity)
-    refine htend.frequently (Eventually.frequently ?_)
-    filter_upwards with n
-    refine hseg _ ?_
-    rw [abs_div, div_le_iff₀ (by positivity)]
-    nlinarith [abs_nonneg y₀, Nat.cast_nonneg (α := ℝ) n,
-      abs_of_nonneg (show (0 : ℝ) ≤ (n : ℝ) + 1 by positivity)]
   exact hne (funext fun w => hana.eqOn_zero_of_preconnected_of_frequently_eq_zero
     isPreconnected_univ (Set.mem_univ _) hfreq (Set.mem_univ w))
 

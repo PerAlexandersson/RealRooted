@@ -56,51 +56,28 @@ theorem natDegree_generalStep_add_C_mul_X_mul (κ a b u v s : ℝ) (f g : ℝ[X]
       s * (u + v * (d : ℝ)) * f.leadingCoeff) :
     (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).natDegree = d + 2 ∧
       0 < (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).leadingCoeff := by
-  have hTgle : (generalStep κ a b u v g).natDegree ≤ d + 2 := by
+  have key (h : ℝ[X]) (m : ℕ) (hm : h.natDegree ≤ m) :
+      (generalStep κ a b u v h).natDegree ≤ m + 1 := by
     rw [natDegree_le_iff_coeff_eq_zero]
     intro k hk
     cases k with
     | zero => lia
     | succ k =>
-        rw [coeff_generalStep]
-        have h1 : g.coeff (k + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-        have h2 : g.coeff k = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-        rw [h1, h2]
+        rw [coeff_generalStep, coeff_eq_zero_of_natDegree_lt (by lia : h.natDegree < k + 1),
+          coeff_eq_zero_of_natDegree_lt (by lia : h.natDegree < k)]
         ring
-  have hTfle : (generalStep κ a b u v f).natDegree ≤ d + 1 := by
-    rw [natDegree_le_iff_coeff_eq_zero]
-    intro k hk
-    cases k with
-    | zero => lia
-    | succ k =>
-        rw [coeff_generalStep]
-        have h1 : f.coeff (k + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-        have h2 : f.coeff k = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-        rw [h1, h2]
-        ring
-  have hXle : (C s * (X * generalStep κ a b u v f)).natDegree ≤ d + 2 := by
-    refine (natDegree_C_mul_le _ _).trans ?_
-    refine (natDegree_mul_le (p := X)).trans ?_
-    rw [natDegree_X]
-    lia
   have hle : (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).natDegree ≤ d + 2 :=
-    (natDegree_add_le _ _).trans (max_le hTgle hXle)
+    (natDegree_add_le _ _).trans (max_le (key g _ hgd.le) ((natDegree_C_mul_le _ _).trans
+      ((natDegree_mul_le (p := X)).trans (by rw [natDegree_X]; have := key f _ hfd.le; lia))))
   have htop : (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).coeff (d + 2) =
       (u + v * ((d : ℝ) + 1)) * g.leadingCoeff +
         s * (u + v * (d : ℝ)) * f.leadingCoeff := by
-    rw [coeff_add, coeff_C_mul, coeff_X_mul]
-    have h1 := coeff_generalStep κ a b u v g (d + 1)
-    have h2 := coeff_generalStep κ a b u v f d
-    have hg0 : g.coeff (d + 1 + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-    have hf0 : f.coeff (d + 1) = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-    rw [hg0] at h1
-    rw [hf0] at h2
     have hglc : g.coeff (d + 1) = g.leadingCoeff := by simp [leadingCoeff, hgd]
     have hflc : f.coeff d = f.leadingCoeff := by simp [leadingCoeff, hfd]
-    rw [hglc] at h1
-    rw [hflc] at h2
-    push_cast at h1 h2
-    rw [h1, h2]
+    rw [coeff_add, coeff_C_mul, coeff_X_mul, coeff_generalStep κ a b u v g (d + 1),
+      coeff_generalStep κ a b u v f d, coeff_eq_zero_of_natDegree_lt (p := g) (by lia),
+      coeff_eq_zero_of_natDegree_lt (p := f) (n := d + 1) (by lia), hglc, hflc]
+    push_cast
     ring
   have hdeg : (generalStep κ a b u v g + C s * (X * generalStep κ a b u v f)).natDegree = d + 2 :=
     natDegree_eq_of_le_of_coeff_ne_zero hle (by rw [htop]; exact hlead.ne')

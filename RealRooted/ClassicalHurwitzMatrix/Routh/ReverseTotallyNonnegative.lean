@@ -102,9 +102,7 @@ private theorem routhEliminatePrefix_hurwitz_apply {N : ℕ} (c : ℝ)
       intro i j
       rw [routhEliminatePrefix_succ _ htN]
       by_cases hi : i.val = 2 * t + 2
-      · have hiFin : i = (⟨2 * t + 2, by lia⟩ : Fin (2 * N + 1)) :=
-          Fin.ext hi
-        subst i
+      · obtain rfl : i = (⟨2 * t + 2, by lia⟩ : Fin (2 * N + 1)) := Fin.ext hi
         rw [whitneyEliminateAt]
         rw [show (⟨2 * t + 2, by lia⟩ : Fin (2 * N + 1)) =
             (⟨2 * t + 1, by lia⟩ : Fin (2 * N)).succ by rfl,
@@ -116,27 +114,16 @@ private theorem routhEliminatePrefix_hurwitz_apply {N : ℕ} (c : ℝ)
         simpa only [show 2 * t + 1 + 1 = 2 * t + 2 by lia,
           show 2 * t + 1 + 1 + 1 = 2 * t + 3 by lia] using
           routhExpand_hurwitz_eliminate_pair c a ha0 t j.val
-      · have hiFin : i ≠ (⟨2 * t + 2, by lia⟩ : Fin (2 * N + 1)) := by
-          exact fun h => hi (Fin.ext_iff.mp h)
-        have hiSucc : i ≠ (⟨2 * t + 1, by lia⟩ : Fin (2 * N)).succ := by
+      · have hiSucc : i ≠ (⟨2 * t + 1, by lia⟩ : Fin (2 * N)).succ := by
           intro h
           apply hi
           simpa using congrArg Fin.val h
         rw [whitneyEliminateAt, updateRow_ne hiSucc, ih htN.le]
         by_cases hisource : i.val = 2 * t + 1
-        · have hiodd : i.val = 2 * t + 1 := hisource
-          rw [ite_eq_right (by lia), ite_eq_left (by lia), hiodd, routhExpand_odd_apply]
-        · have hiff :
-              (0 < i.val ∧ i.val ≤ 2 * (t + 1)) ↔
-                (0 < i.val ∧ i.val ≤ 2 * t) := by
-            constructor <;> intro h
-            · constructor
-              · exact h.1
-              · lia
-            · exact ⟨h.1, by lia⟩
-          by_cases hold : 0 < i.val ∧ i.val ≤ 2 * t
-          · rw [ite_eq_left hold, ite_eq_left (hiff.mpr hold)]
-          · rw [ite_eq_right hold, ite_eq_right (fun hnew => hold (hiff.mp hnew))]
+        · rw [ite_eq_right (by lia), ite_eq_left (by lia), hisource, routhExpand_odd_apply]
+        · have hiff : (0 < i.val ∧ i.val ≤ 2 * (t + 1)) ↔ (0 < i.val ∧ i.val ≤ 2 * t) := by
+            lia
+          rw [if_congr hiff rfl rfl]
 
 private theorem routhEliminatePrefix_hurwitz_isTotallyNonneg {N : ℕ}
     (c : ℝ) (a : ℕ → ℝ) (ha0 : 0 < a 0)
