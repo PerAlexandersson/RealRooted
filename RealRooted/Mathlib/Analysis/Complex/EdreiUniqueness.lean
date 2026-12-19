@@ -490,52 +490,36 @@ theorem params_eq_of_edreiFunction_eq {C₁ C₂ γ₁ γ₂ : ℝ} {k₁ k₂ :
     rw [h1, h2] at hx; exact_mod_cast hx
   have P1 := expo_hasFPowerSeriesAt (γ := γ₁) hα₁ hβ₁ sα₁ sβ₁
   have P2 := expo_hasFPowerSeriesAt (γ := γ₂) hα₂ hβ₂ sα₂ sβ₂
-  have z1 : expo γ₁ α₁ β₁ 0 = 0 := by simp [expo, logSum]
-  have z2 : expo γ₂ α₂ β₂ 0 = 0 := by simp [expo, logSum]
-  obtain ⟨hC, hk, hE⟩ := step1 hC₁ hC₂ P1.continuousAt P2.continuousAt z1 z2 hreal
+  obtain ⟨hC, hk, hE⟩ := step1 hC₁ hC₂ P1.continuousAt P2.continuousAt
+    (by simp [expo, logSum]) (by simp [expo, logSum]) hreal
   have hp := P1.eq_formalMultilinearSeries (P2.congr hE.symm)
-  have hcoef : ∀ n, coef γ₁ α₁ β₁ n = coef γ₂ α₂ β₂ n := by
-    intro n
-    simpa [FormalMultilinearSeries.ofScalars_apply_eq] using
-      congrArg (fun p => p n (fun _ => (1 : ℝ))) hp
-  have heven : ∀ j, psum β₁ (2 * j + 2) + psum α₂ (2 * j + 2) =
-      psum β₂ (2 * j + 2) + psum α₁ (2 * j + 2) := by
-    intro j; have := hcoef (2 * j + 1 + 1)
-    simp only [coef] at this
-    rw [ite_eq_right (by lia), ite_eq_right (by lia)] at this
-    have hpow : (-1 : ℝ) ^ (2 * j + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num
-    rw [hpow, add_zero, add_zero, div_left_inj₀ (by positivity),
-      show 2 * j + 1 + 1 = 2 * j + 2 by ring] at this
-    linarith
-  have hodd : ∀ j, psum α₁ (2 * j + 3) + psum β₁ (2 * j + 3) =
-      psum α₂ (2 * j + 3) + psum β₂ (2 * j + 3) := by
-    intro j; have := hcoef (2 * j + 2 + 1)
-    simp only [coef] at this
-    rw [ite_eq_right (by lia), ite_eq_right (by lia)] at this
-    have hpow : (-1 : ℝ) ^ (2 * j + 2) = 1 := by rw [pow_add, pow_mul]; norm_num
-    rw [hpow, add_zero, add_zero, div_left_inj₀ (by positivity),
-      show 2 * j + 2 + 1 = 2 * j + 3 by ring] at this
-    linarith
-  have ME := moment_unique hβ₁ hα₂ hβ₂ hα₁ sβ₁ sα₂ sβ₂ sα₁
-    (fun j => 2 * j + 2)
-    (fun a b hab => by simp only; lia) (fun j => by lia) heven
-  have MO := moment_unique hα₁ hβ₁ hα₂ hβ₂ sα₁ sβ₁ sα₂ sβ₂
-    (fun j => 2 * j + 3)
-    (fun a b hab => by simp only; lia) (fun j => by lia) hodd
+  have hcoef := congrFun (FormalMultilinearSeries.ofScalars_series_injective ℝ ℝ hp)
+  have moments (n : ℕ) :
+      (-1) ^ (n + 1) * psum α₁ (n + 2) + psum β₁ (n + 2) =
+      (-1) ^ (n + 1) * psum α₂ (n + 2) + psum β₂ (n + 2) := by
+    have h' := hcoef (n + 1 + 1)
+    simp only [coef, Nat.succ_ne_zero, ↓reduceIte, add_zero] at h'
+    exact (div_left_inj₀ (by positivity)).mp h'
+  have ME := moment_unique hβ₁ hα₂ hβ₂ hα₁ sβ₁ sα₂ sβ₂ sα₁ (fun j => 2 * j + 2)
+    (fun a b hab => by simp only; lia) (fun j => by lia) (by
+      intro j
+      have hm := moments (2 * j)
+      norm_num [pow_succ, pow_mul] at hm
+      linarith)
+  have MO := moment_unique hα₁ hβ₁ hα₂ hβ₂ sα₁ sβ₁ sα₂ sβ₂ (fun j => 2 * j + 3)
+    (fun a b hab => by simp only; lia) (fun j => by lia) (by
+      intro j
+      simpa [pow_succ, pow_mul] using moments (2 * j + 1))
   have hcnt : ∀ t, 0 < t → cnt α₁ t = cnt α₂ t ∧ cnt β₁ t = cnt β₂ t := by
     intro t ht; lia [ME t ht, MO t ht]
-  have hsum : ∀ {u v : ℕ → ℝ}, (∀ i, 0 ≤ u i) → (∀ i, 0 ≤ v i) →
-      Summable u → Summable v →
-      (∀ t, 0 < t → cnt u t = cnt v t) → psum u 1 = psum v 1 := by
-    intro u v hu hv su sv huv
-    have A : HasSum (fun t => (cnt u t : ℝ) * t ^ 1) (psum u 1) :=
-      hasSum_cnt (u := u) (fun t => t ^ 1) (summable_pow_of_nonneg (m := 1) hu su le_rfl)
-    have hfun : (fun t => (cnt u t : ℝ) * t ^ 1) = (fun t => (cnt v t : ℝ) * t ^ 1) := by
-      funext t
-      rcases lt_trichotomy t 0 with ht | ht | ht <;> simp_all [cnt_neg]
-    rw [hfun] at A
-    exact A.unique <| hasSum_cnt (u := v) (fun t => t ^ 1)
-      (summable_pow_of_nonneg (m := 1) hv sv le_rfl)
+  have hsum {u v : ℕ → ℝ} (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
+      (su : Summable u) (sv : Summable v) (huv : ∀ t, 0 < t → cnt u t = cnt v t) :
+      psum u 1 = psum v 1 := by
+    simp only [psum, pow_one]
+    rw [← (hasSum_cnt (u := u) (fun t => t) su).tsum_eq,
+      ← (hasSum_cnt (u := v) (fun t => t) sv).tsum_eq]
+    refine tsum_congr fun t => ?_
+    rcases lt_trichotomy t 0 with ht | ht | ht <;> simp_all [cnt_neg]
   have hγ : γ₁ = γ₂ := by
     have := hcoef 1; simp only [coef] at this
     rw [hsum hα₁ hα₂ sα₁ sα₂ (fun t ht => (hcnt t ht).1),

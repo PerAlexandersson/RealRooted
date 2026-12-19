@@ -581,7 +581,6 @@ theorem kernelWeight_quasiJacobi_sum_div_eval_prev_pos
           (shiftedJacobiMonic N α β).eval (x j)) := by
   have hq : 2 ≤ N + 1 := by lia
   have hs : 0 < α + β + 2 := by linarith
-  let A := quasiJacobiCollocationMatrix (N + 1) α β τ x
   let H := shiftedJacobiMonicNorm N α β
   let wi := kernelWeight m δ (α + β + 2) 0
   let ηi := quasiJacobiEta (N + 1) α β τ x i
@@ -593,53 +592,23 @@ theorem kernelWeight_quasiJacobi_sum_div_eval_prev_pos
       (shiftedJacobiMonic l α β).eval (x i) *
       (shiftedJacobiMonic l α β).eval (x j) /
         shiftedJacobiMonicNorm l α β
-  let T := ∑ l : Fin (N + 1),
-    (weightNewtonPolynomial m δ (α + β + 2)).eval
-        (eigenvalue (α + β + 2) l) *
-      (shiftedJacobiMonic l α β).eval (x i) *
-      (shiftedJacobiMonic l α β).eval (x j) /
-        shiftedJacobiMonicNorm l α β
-  have hentry : 0 <
-      (aeval A (weightNewtonPolynomial m δ (α + β + 2))) i j := by
-    simpa only [A] using
-      aeval_weightNewtonPolynomial_quasiJacobiCollocationMatrix_entry_pos_of_le
-        hN hm hα hβ hδ hδ1 x hx hroot i j
-  have hηi : 0 < ηi :=
-    quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i
-  have hηj : 0 < ηj :=
-    quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot j
-  have hpi : pi ≠ 0 :=
-    shiftedJacobiMonic_eval_prev_ne_zero_of_roots hq hα hβ x hx hroot i
-  have hpj : pj ≠ 0 :=
-    shiftedJacobiMonic_eval_prev_ne_zero_of_roots hq hα hβ x hx hroot j
+  have hentry :=
+    aeval_weightNewtonPolynomial_quasiJacobiCollocationMatrix_entry_pos_of_le
+      hN hm hα hβ hδ hδ1 x hx hroot i j
+  rw [aeval_quasiJacobiCollocationMatrix_apply_eq_kernel_sum hq hα hβ x hx hroot,
+    quasiJacobiCollocationScale, quasiJacobiCollocationScale, Nat.add_sub_cancel] at hentry
+  have hηi : 0 < ηi := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot i
+  have hηj : 0 < ηj := quasiJacobiEta_pos_of_roots hq hα hβ x hx hroot j
   have hH : 0 < H := shiftedJacobiMonicNorm_pos hα hβ N
   have hwi : 0 < wi := kernelWeight_pos (j := 0) (by simp) hδ hs
-  have hsum : T = S / wi := by
-    dsimp only [T, S]
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro l _
-    rw [eval_weightNewtonPolynomial_eq_kernelWeight_div_zero hm hδ hs l]
-    ring
-  have hspectral := aeval_quasiJacobiCollocationMatrix_apply_eq_kernel_sum
-    hq hα hβ x hx hroot (weightNewtonPolynomial m δ (α + β + 2)) i j
-  change (aeval A (weightNewtonPolynomial m δ (α + β + 2))) i j = H /
-      (quasiJacobiCollocationScale (N + 1) α β τ x i *
-        quasiJacobiCollocationScale (N + 1) α β τ x j) * T at hspectral
-  rw [hsum, quasiJacobiCollocationScale, quasiJacobiCollocationScale] at hspectral
-  change (aeval A (weightNewtonPolynomial m δ (α + β + 2))) i j =
-      H / ((Real.sqrt ηi * pi) * (Real.sqrt ηj * pj)) * (S / wi) at hspectral
-  have hformula : S / (pi * pj) =
-      (aeval A (weightNewtonPolynomial m δ (α + β + 2))) i j * wi *
-        Real.sqrt ηi * Real.sqrt ηj / H := by
-    field_simp [hpi, hpj, hwi.ne', hH.ne', (Real.sqrt_pos.2 hηi).ne',
-      (Real.sqrt_pos.2 hηj).ne'] at hspectral ⊢
-    ring_nf at hspectral ⊢
-    nlinarith [hspectral]
-  change 0 < S / (pi * pj)
-  rw [hformula]
-  exact div_pos
-    (mul_pos (mul_pos (mul_pos hentry hwi) (Real.sqrt_pos.2 hηi))
-      (Real.sqrt_pos.2 hηj)) hH
+  suffices 0 < H / (Real.sqrt ηi * Real.sqrt ηj * wi) * (S / (pi * pj)) from
+    pos_of_mul_pos_right this (by positivity)
+  convert hentry using 1
+  dsimp only [H, ηi, ηj, pi, pj, S, wi]
+  rw [Finset.sum_div, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [eval_weightNewtonPolynomial_eq_kernelWeight_div_zero hm hδ hs l]
+  simp only [div_eq_mul_inv, _root_.mul_inv_rev]
+  ring
 
 end RealRooted.JacobiDeformation

@@ -277,7 +277,7 @@ private lemma polynomial_succ_normalized (n : ℕ) :
     eval_one, eval_ofNat]
   grind
 
-private lemma schurModel_succ (n : ℕ) :
+private theorem schurModel_succ (n : ℕ) :
     schurModel (n + 2) =
       C (3 * (3 * (n : ℝ) + 10) / (((n : ℝ) + 5) * ((n : ℝ) + 6))) *
           ((X - X ^ 2) * (schurModel (n + 1)).derivative)
@@ -289,71 +289,37 @@ private lemma schurModel_succ (n : ℕ) :
         + C (2 * ((n : ℝ) + 1) * ((n : ℝ) + 2) /
               (((n : ℝ) + 5) * ((n : ℝ) + 6))) *
             ((1 + 2 * X + X ^ 2) * schurModel n) := by
+  have h₁ : (n : ℝ) + 5 ≠ 0 := by positivity
+  have h₂ : (n : ℝ) + 6 ≠ 0 := by positivity
   simp only [sub_mul, add_mul, mul_add, pow_two, one_mul, mul_assoc]
   ext k
   rcases k with _ | _ | k
   · simp
-    have h₁ : (n : ℝ) + 5 ≠ 0 := by positivity
-    have h₂ : (n : ℝ) + 6 ≠ 0 := by positivity
     grind
   · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
       coeff_X_mul_zero, coeff_derivative, coeff_ofNat_mul]
     cases n with
     | zero =>
-        simp [coeff_one_schurModel, coeff_schurModel_eq_zero_of_lt]
-        norm_num
+      simp [coeff_one_schurModel, coeff_schurModel_eq_zero_of_lt]
+      norm_num
     | succ n =>
-        rw [coeff_one_schurModel (n + 3) (by lia),
-          coeff_one_schurModel (n + 2) (by lia),
-          coeff_one_schurModel (n + 1) (by lia)]
-        simp only [coeff_zero_schurModel]
-        have h₁ : ((n : ℝ) + 1) + 5 ≠ 0 := by positivity
-        have h₂ : ((n : ℝ) + 1) + 6 ≠ 0 := by positivity
-        grind
-  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul,
-      coeff_derivative, coeff_ofNat_mul]
+      rw [coeff_one_schurModel (n + 3) (by lia), coeff_one_schurModel (n + 2) (by lia),
+        coeff_one_schurModel (n + 1) (by lia)]
+      simp only [coeff_zero_schurModel]
+      grind
+  · simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_mul, coeff_derivative, coeff_ofNat_mul]
     by_cases hk : k + 2 ≤ n
-    · rw [coeff_schurModel_eq_coeff (by lia : k + 2 ≤ n + 2),
-        coeff_schurModel_eq_coeff (by lia : k + 2 ≤ n + 1),
-        coeff_schurModel_eq_coeff (by lia : k + 1 ≤ n + 1),
-        coeff_schurModel_eq_coeff hk,
-        coeff_schurModel_eq_coeff (by lia : k + 1 ≤ n),
-        coeff_schurModel_eq_coeff (by lia : k ≤ n)]
-      have hrec := modelCoeff_rec_interior
-        (n := n) (k := k + 2) (by lia) hk
-      have h₁ : (n : ℝ) + 5 ≠ 0 := by positivity
-      have h₂ : (n : ℝ) + 6 ≠ 0 := by positivity
+    · simp (disch := lia) only [coeff_schurModel_eq_coeff]
+      have hrec := modelCoeff_rec_interior (n := n) (k := k + 2) (by lia) hk
       field_simp [h₁, h₂]
       grind
-    · have hcases :
-          k + 2 = n + 1 ∨ k + 2 = n + 2 ∨ n + 2 < k + 2 := by lia
-      rcases hcases with hnext | htop | habove
-      · have hn : n = k + 1 := by lia
-        subst n
-        rw [coeff_pred_schurModel, coeff_self_schurModel, coeff_pred_schurModel,
-          coeff_schurModel_eq_zero_of_lt (by lia : k + 1 < k + 2),
-          coeff_self_schurModel, coeff_pred_schurModel]
-        have h₁ : ((k : ℝ) + 1) + 5 ≠ 0 := by positivity
-        have h₂ : ((k : ℝ) + 1) + 6 ≠ 0 := by positivity
-        grind
-      · have hn : n = k := by lia
-        subst n
-        rw [coeff_self_schurModel,
-          coeff_schurModel_eq_zero_of_lt (by lia : k + 1 < k + 2),
-          coeff_self_schurModel,
-          coeff_schurModel_eq_zero_of_lt (by lia : k < k + 2),
-          coeff_schurModel_eq_zero_of_lt (by lia : k < k + 1),
-          coeff_self_schurModel]
-        have h₁ : (k : ℝ) + 5 ≠ 0 := by positivity
-        have h₂ : (k : ℝ) + 6 ≠ 0 := by positivity
-        grind
-      · rw [coeff_schurModel_eq_zero_of_lt (by assumption : n + 2 < k + 2),
-          coeff_schurModel_eq_zero_of_lt (by lia : n + 1 < k + 2),
-          coeff_schurModel_eq_zero_of_lt (by lia : n + 1 < k + 1),
-          coeff_schurModel_eq_zero_of_lt (by lia : n < k + 2),
-          coeff_schurModel_eq_zero_of_lt (by lia : n < k + 1),
-          coeff_schurModel_eq_zero_of_lt (by lia : n < k)]
-        ring
+    rcases (show n = k + 1 ∨ n = k ∨ n < k by lia) with rfl | rfl | h
+    · simp (disch := lia) only [coeff_schurModel_eq_zero_of_lt, coeff_self_schurModel,
+        coeff_pred_schurModel]
+      grind
+    · simp (disch := lia) only [coeff_schurModel_eq_zero_of_lt, coeff_self_schurModel]
+      grind
+    · simp (disch := lia) [coeff_schurModel_eq_zero_of_lt]
 
 private lemma schurModel_zero : schurModel 0 = 1 := by
   apply (AddMonoidAlgebra.ext ∘ Finsupp.ext)

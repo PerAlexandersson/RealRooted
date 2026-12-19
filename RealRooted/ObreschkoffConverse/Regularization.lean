@@ -399,28 +399,6 @@ private lemma wronskian_eval_mul_pos_of_le_of_eq_zero_or_simple_combo
   exact (wronskian_eval_ne_zero_of_eq_zero_or_simple_combo
     hf_ne hg_ne hg_splits hcombo hdeg_pos hno (x := z)) (by simp_all)
 
-private lemma hasSimpleRoots_of_eq_zero_or_isRealRooted_and_hasSimpleRoots_left
-    {f g : ℝ[X]}
-    (hf_ne : f ≠ 0)
-    (hcombo :
-      ∀ α β : ℝ,
-        C α * f + C β * g = 0 ∨
-          (((C α * f + C β * g) ≠ 0 ∧ (C α * f + C β * g).Splits) ∧
-            HasSimpleRoots (C α * f + C β * g))) :
-    HasSimpleRoots f := by
-  rcases hcombo 1 0 with hzero | ⟨_, hsimple⟩ <;> simp_all
-
-private lemma hasSimpleRoots_of_eq_zero_or_isRealRooted_and_hasSimpleRoots_right
-    {f g : ℝ[X]}
-    (hg_ne : g ≠ 0)
-    (hcombo :
-      ∀ α β : ℝ,
-        C α * f + C β * g = 0 ∨
-          (((C α * f + C β * g) ≠ 0 ∧ (C α * f + C β * g).Splits) ∧
-            HasSimpleRoots (C α * f + C β * g))) :
-    HasSimpleRoots g := by
-  rcases hcombo 0 1 with hzero | ⟨_, hsimple⟩ <;> simp_all
-
 private theorem strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
     {f g : ℝ[X]}
     (hf_ne : f ≠ 0) (hf_splits : f.Splits) (hg_ne : g ≠ 0) (hg_splits : g.Splits)
@@ -433,71 +411,35 @@ private theorem strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
     (hf_pos : HasPosLeadingCoeff f) (hg_pos : HasPosLeadingCoeff g)
     (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r) :
     StrictInterl f g ∨ StrictInterl g f := by
-  have hf_simple :
-      HasSimpleRoots f :=
-    hasSimpleRoots_of_eq_zero_or_isRealRooted_and_hasSimpleRoots_left hf_ne hcombo
-  have hg_simple :
-      HasSimpleRoots g :=
-    hasSimpleRoots_of_eq_zero_or_isRealRooted_and_hasSimpleRoots_right hg_ne hcombo
-  by_cases hdeg0 : f.natDegree = 0
-  · have hgdeg0 : g.natDegree = 0 := by lia
-    have hroots_f : f.roots = 0 := by
-      apply Multiset.card_eq_zero.mp
-      rw [Polynomial.splits_iff_card_roots.mp hf_splits, hdeg0]
-    have hroots_g : g.roots = 0 := by
-      apply Multiset.card_eq_zero.mp
-      rw [Polynomial.splits_iff_card_roots.mp hg_splits, hgdeg0]
+  by_cases h0 : f.natDegree = 0
+  · have hf0 := Multiset.card_eq_zero.mp
+      ((Polynomial.splits_iff_card_roots.mp hf_splits).trans h0)
+    have hg0 := Multiset.card_eq_zero.mp
+      ((Polynomial.splits_iff_card_roots.mp hg_splits).trans (hdeg.trans h0))
     left
-    refine
-      ⟨⟨hf_ne, hf_splits⟩, ⟨hg_ne, hg_splits⟩, [], [], by simp, by simp,
-        ?_, ?_, ?_⟩
-    · simp [hroots_f]
-    · simp [hroots_g]
-    · exact Or.inr ⟨by lia, by simp [ListAlternates]⟩
-  by_cases hdeg1 : f.natDegree = 1
-  · exact PosComboRealRooted.strictInterl_or_reverse_of_same_degree_one hdeg hdeg1
-  have hdeg_ge2 : 2 ≤ f.natDegree := by lia
-  have hgdeg_ge2 : 2 ≤ g.natDegree := by lia
-  have hW_ne x : (wronskianPoly f g).eval x ≠ 0 :=
-    wronskian_eval_ne_zero_of_eq_zero_or_simple_combo hf_ne hg_ne hg_splits
-      hcombo (by grind) hno (x := x)
-  have hW_prod {x y : ℝ} :
-      x ≤ y → 0 < (wronskianPoly f g).eval x * (wronskianPoly f g).eval y :=
-    wronskian_eval_mul_pos_of_le_of_eq_zero_or_simple_combo hf_ne hg_ne hg_splits
-      hcombo (by grind) hno
-  have hf'_pos : HasPosLeadingCoeff f.derivative :=
-    hf_pos.derivative (by lia)
-  have hg'_pos :
-      HasPosLeadingCoeff g.derivative :=
-    hg_pos.derivative (by lia)
-  by_cases hWneg0 : (wronskianPoly f g).eval 0 < 0
-  · have hWneg : ∀ x : ℝ, (wronskianPoly f g).eval x < 0 := by
-      intro x
-      rcases le_total x 0 with hx | hx <;> nlinarith [hW_prod hx]
-    have hder : Interlaces f.derivative f :=
-      derivative_interlaces_of_natDegree_ne_zero hf_splits (by lia)
-    have hroot_sign :
-        ∀ r, f.IsRoot r → g.eval r * f.derivative.eval r < 0 := by
-      intro r hr
-      have hf_eval : f.eval r = 0 := by simp_all
-      simpa [wronskian_eval, hf_eval] using hWneg r
-    left
-    exact strictInterl_of_interlaces_eval_mul_neg_same hder hf'_pos hg_pos hdeg hroot_sign
-  · have hWpos0 : 0 < (wronskianPoly f g).eval 0 := by grind
-    have hWpos : ∀ x : ℝ, 0 < (wronskianPoly f g).eval x := by
-      intro x
-      rcases le_total x 0 with hx | hx <;> nlinarith [hW_prod hx]
-    have hder : Interlaces g.derivative g :=
-      derivative_interlaces_of_natDegree_ne_zero hg_splits (by lia)
-    have hroot_sign :
-        ∀ r, g.IsRoot r → f.eval r * g.derivative.eval r < 0 := by
-      intro r hr
-      have hg_eval : g.eval r = 0 := by simp_all
-      have hw : 0 < -(f.eval r * g.derivative.eval r) := by
-        simpa [wronskian_eval, hg_eval] using hWpos r
-      linarith
-    right
-    exact strictInterl_of_interlaces_eval_mul_neg_same hder hg'_pos hf_pos hdeg.symm hroot_sign
+    exact ⟨⟨hf_ne, hf_splits⟩, ⟨hg_ne, hg_splits⟩, [], [], by simp, by simp,
+      by simp [hf0], by simp [hg0], Or.inr ⟨by lia, by simp [ListAlternates]⟩⟩
+  have hW {x y : ℝ} (h : x ≤ y) :=
+    wronskian_eval_mul_pos_of_le_of_eq_zero_or_simple_combo
+      hf_ne hg_ne hg_splits hcombo (by grind) hno h
+  have hprod (x : ℝ) :
+      0 < (wronskianPoly f g).eval 0 * (wronskianPoly f g).eval x := by
+    rcases le_total 0 x with hx | hx
+    · exact hW hx
+    · rw [mul_comm]; exact hW hx
+  by_cases hw : (wronskianPoly f g).eval 0 < 0
+  · left
+    refine strictInterl_of_interlaces_eval_mul_neg_same
+      (derivative_interlaces_of_natDegree_ne_zero hf_splits h0)
+      (hf_pos.derivative (by lia)) hg_pos hdeg fun r hr => ?_
+    have h := neg_of_mul_pos_right (hprod r) hw.le
+    simpa [wronskian_eval, hr.eq_zero] using h
+  · right
+    refine strictInterl_of_interlaces_eval_mul_neg_same
+      (derivative_interlaces_of_natDegree_ne_zero hg_splits (by lia))
+      (hg_pos.derivative (by lia)) hf_pos hdeg.symm fun r hr => ?_
+    have h := pos_of_mul_pos_right (hprod r) (le_of_not_gt hw)
+    simpa [wronskian_eval, hr.eq_zero] using h
 
 private lemma wronskian_coeff_top_succ
     {f g : ℝ[X]}
@@ -645,32 +587,18 @@ theorem ObreschkoffConverse.strictInterl_of_eq_zero_or_simple_combo_of_no_common
     (hdeg : f.natDegree + 1 = g.natDegree ∨ f.natDegree = g.natDegree)
     (hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r) :
     StrictInterl f g ∨ StrictInterl g f := by
-  have hf_lc_ne : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf_ne
-  have hg_lc_ne : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hg_ne
-  let sf : ℝ := if 0 < f.leadingCoeff then 1 else -1
-  let sg : ℝ := if 0 < g.leadingCoeff then 1 else -1
-  have hsf_ne : sf ≠ 0 := by grind
-  have hsg_ne : sg ≠ 0 := by grind
-  have hsf_pos : 0 < sf * f.leadingCoeff := by
-    dsimp [sf]
-    split_ifs with hpos
-    · lia
-    · grind
-  have hsg_pos : 0 < sg * g.leadingCoeff := by
-    dsimp [sg]
-    split_ifs with hpos
-    · lia
-    · grind
+  let sf := f.leadingCoeff
+  let sg := g.leadingCoeff
+  have hsf_ne : sf ≠ 0 := leadingCoeff_ne_zero.mpr hf_ne
+  have hsg_ne : sg ≠ 0 := leadingCoeff_ne_zero.mpr hg_ne
   let f₀ : ℝ[X] := C sf * f
   let g₀ : ℝ[X] := C sg * g
   have hf₀ : (f₀ ≠ 0 ∧ f₀.Splits) := isRealRooted_C_mul hf_ne hf_splits hsf_ne
   have hg₀ : (g₀ ≠ 0 ∧ g₀.Splits) := isRealRooted_C_mul hg_ne hg_splits hsg_ne
   have hf₀_pos : HasPosLeadingCoeff f₀ := by
-    unfold HasPosLeadingCoeff f₀
-    simp_all
+    simpa [HasPosLeadingCoeff, f₀, sf, ← pow_two] using sq_pos_of_ne_zero hsf_ne
   have hg₀_pos : HasPosLeadingCoeff g₀ := by
-    unfold HasPosLeadingCoeff g₀
-    simp_all
+    simpa [HasPosLeadingCoeff, g₀, sg, ← pow_two] using sq_pos_of_ne_zero hsg_ne
   have hcombo₀ :
       ∀ α β : ℝ,
         C α * f₀ + C β * g₀ = 0 ∨
@@ -683,34 +611,22 @@ theorem ObreschkoffConverse.strictInterl_of_eq_zero_or_simple_combo_of_no_common
       f₀.natDegree + 1 = g₀.natDegree ∨ f₀.natDegree = g₀.natDegree := by
     simpa [f₀, g₀, natDegree_C_mul hsf_ne, natDegree_C_mul hsg_ne] using hdeg
   have hno₀ : ∀ r, f₀.IsRoot r → ¬ g₀.IsRoot r := by
-    intro r hrf₀ hrg₀
-    have hrf : f.IsRoot r := by
-      have hrf₀_eval : (C sf * f).eval r = 0 := by simpa [f₀, Polynomial.IsRoot.def] using hrf₀
-      simp_all
-    have hrg : g.IsRoot r := by
-      have hrg₀_eval : (C sg * g).eval r = 0 := by simpa [g₀, Polynomial.IsRoot.def] using hrg₀
-      simp_all
-    simp_all
+    simpa [f₀, g₀, Polynomial.IsRoot.def, hsf_ne, hsg_ne] using hno
   have hstrictInterl₀ : StrictInterl f₀ g₀ ∨ StrictInterl g₀ f₀ := by
     rcases hdeg₀ with hsucc | hsame
-    · left
-      exact
-        strictInterl_of_eq_zero_or_simple_combo_succDegree
-          hf₀.1 hf₀.2 hg₀.1 hg₀.2 hcombo₀ hsucc.symm hf₀_pos hg₀_pos hno₀
-    · exact
-        strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
-          hf₀.1 hf₀.2 hg₀.1 hg₀.2 hcombo₀ hsame.symm hf₀_pos hg₀_pos hno₀
-  have hsf_inv_ne : sf⁻¹ ≠ 0 := inv_ne_zero hsf_ne
-  have hsg_inv_ne : sg⁻¹ ≠ 0 := inv_ne_zero hsg_ne
-  have hf_scale : C sf⁻¹ * f₀ = f := by grind
-  have hg_scale : C sg⁻¹ * g₀ = g := by grind
-  rcases hstrictInterl₀ with hfg₀ | hgf₀
-  · left
-    simpa only [hf_scale, hg_scale] using
-      StrictInterl.C_mul_right (StrictInterl.C_mul_left hfg₀ hsf_inv_ne) hsg_inv_ne
-  · right
-    simpa only [hf_scale, hg_scale] using
-      StrictInterl.C_mul_right (StrictInterl.C_mul_left hgf₀ hsg_inv_ne) hsf_inv_ne
+    · exact Or.inl (strictInterl_of_eq_zero_or_simple_combo_succDegree
+        hf₀.1 hf₀.2 hg₀.1 hg₀.2 hcombo₀ hsucc.symm hf₀_pos hg₀_pos hno₀)
+    · exact strictInterl_or_reverse_of_eq_zero_or_simple_combo_sameDegree
+        hf₀.1 hf₀.2 hg₀.1 hg₀.2 hcombo₀ hsame.symm hf₀_pos hg₀_pos hno₀
+  have hf_scale : C sf⁻¹ * f₀ = f := by
+    unfold f₀
+    rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hsf_ne, C_1, one_mul]
+  have hg_scale : C sg⁻¹ * g₀ = g := by
+    unfold g₀
+    rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hsg_ne, C_1, one_mul]
+  simpa only [hf_scale, hg_scale] using hstrictInterl₀.imp
+    (fun h => (h.C_mul_left (inv_ne_zero hsf_ne)).C_mul_right (inv_ne_zero hsg_ne))
+    (fun h => (h.C_mul_left (inv_ne_zero hsg_ne)).C_mul_right (inv_ne_zero hsf_ne))
 /-- Regularized no-common-root converse step for the `iterateTDeriv` pair.
 
 This packages the exact simple-pair/Wronskian endgame that the main converse

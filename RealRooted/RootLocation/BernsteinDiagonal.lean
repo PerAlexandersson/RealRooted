@@ -295,69 +295,51 @@ theorem bernsteinDiagonal_ne_zero_iff (D : ℕ) (γ : ℕ → ℝ)
   have heval : g.eval 0 = (jensenPolynomial D γ).coeff 0 := by
     rw [hgdef, bernsteinDiagonalSymbol_eq_mobiusTransform,
       eval_zero_mobiusTransform_one_zero_one_one (natDegree_jensenPolynomial_le D γ)]
-  have hc0 : (jensenPolynomial D γ).coeff 0 = γ 0 := by simp
-  have hcD : (jensenPolynomial D γ).coeff D = γ D := by simp
   constructor
   · intro hall
+    have hg0 : g ≠ 0 := hall _ (isBernsteinRooted_one_add_two_mul_X_pow D)
     have hγ0 : γ 0 ≠ 0 := by
       intro h0
-      refine hall _ (isBernsteinRooted_one_add_X_pow D) ?_
-      have := bernsteinDiagonal_basis D γ (Nat.zero_le D)
-      rwa [binomialBernsteinBasis_zero, h0, map_zero, zero_mul] at this
+      apply hall _ (isBernsteinRooted_one_add_X_pow D)
+      simpa [h0] using bernsteinDiagonal_basis D γ (Nat.zero_le D)
     have hγD : γ D ≠ 0 := by
       intro h0
-      refine hall _ (isBernsteinRooted_X_pow D) ?_
-      have := bernsteinDiagonal_basis D γ le_rfl
-      rwa [binomialBernsteinBasis_self, h0, map_zero, zero_mul] at this
+      apply hall _ (isBernsteinRooted_X_pow D)
+      simpa [h0] using bernsteinDiagonal_basis D γ le_rfl
     have hjdeg : (jensenPolynomial D γ).natDegree = D :=
-      le_antisymm (natDegree_jensenPolynomial_le D γ)
-        (le_natDegree_of_ne_zero (by rw [hcD]; exact hγD))
-    have hg0 : g ≠ 0 := by
-      intro h0
-      have : (jensenPolynomial D γ).coeff 0 = 0 := by rw [← heval, h0, eval_zero]
-      exact hγ0 (by rwa [hc0] at this)
+      natDegree_eq_of_le_of_coeff_ne_zero (natDegree_jensenPolynomial_le D γ)
+        (by simpa using hγD)
     have hgc : IsBernsteinRooted D g := hg.resolve_left hg0
     have hIoc : IsRealRootedIn (Ioc (-1) 0) g := by
       refine (isRealRootedIn_Ioc_iff_cayleyTransform hgc.1).2 ⟨?_, by rw [hJg, hjdeg]⟩
       rw [hJg]
-      exact ⟨fun h => hγ0 (by simpa [hc0] using congrArg (fun q => q.coeff 0) h),
+      exact ⟨fun h => hγ0 (by simpa using congrArg (fun q => q.coeff 0) h),
         hj.splits, fun r hr => hj.roots_nonpos r hr⟩
     refine ⟨hIoc.ne_zero, hIoc.splits, fun r hr => ?_⟩
     have hr' := hIoc.mem_of_mem_roots hr
     refine ⟨hr'.1, lt_of_le_of_ne hr'.2 ?_⟩
     rintro rfl
-    have := (mem_roots hg0).1 hr
-    rw [IsRoot.def, heval, hc0] at this
-    exact hγ0 this
+    exact hγ0 (by simpa [IsRoot.def, heval] using isRoot_of_mem_roots hr)
   · intro hI f hf
-    have hg0 : g ≠ 0 := hI.ne_zero
-    have hgc : IsBernsteinRooted D g := hg.resolve_left hg0
-    have hIoc : IsRealRootedIn (Ioc (-1) 0) g := hI.mono Ioo_subset_Ioc_self
+    have hgc : IsBernsteinRooted D g := hg.resolve_left hI.ne_zero
     have hjdeg : (jensenPolynomial D γ).natDegree = D := by
-      rw [← hJg]; exact ((isRealRootedIn_Ioc_iff_cayleyTransform hgc.1).1 hIoc).2
+      rw [← hJg]
+      exact ((isRealRootedIn_Ioc_iff_cayleyTransform hgc.1).1 (hI.mono Ioo_subset_Ioc_self)).2
     have hj0 : (jensenPolynomial D γ).coeff 0 ≠ 0 := by
       rw [← heval]
-      intro h0
-      have := hI.mem_of_isRoot (IsRoot.def.2 h0)
-      exact absurd this.2 (lt_irrefl 0)
-    have hF := hf.isPFPolynomial_cayleyTransform
-    set F := cayleyTransform D f with hFdef
-    have hk : 0 < F.coeff F.natDegree := by
-      rw [← leadingCoeff]
-      exact lt_of_le_of_ne (hF.hasNonnegCoeffs _)
-        (Ne.symm (leadingCoeff_ne_zero.2 hf.cayleyTransform_ne_zero))
+      exact fun h => (lt_irrefl 0) (hI.mem_of_isRoot (IsRoot.def.2 h)).2
+    let F := cayleyTransform D f
     have hkD : F.natDegree ≤ D := hf.natDegree_cayleyTransform_le
     have hjk := hj.coeff_pos hj0 (le_of_le_of_eq hkD hjdeg.symm)
-    have hγk : 0 < γ F.natDegree := by
-      simp only [coeff_jensenPolynomial, hkD] at hjk
-      exact (mul_pos_iff_of_pos_left (Nat.cast_pos.2 (Nat.choose_pos hkD))).1 hjk
-    have hne : diagonalOperator γ F ≠ 0 := by
+    have hγk : γ F.natDegree ≠ 0 := by
       intro h0
-      have := congrArg (fun q => q.coeff F.natDegree) h0
-      simp only [coeff_diagonalOperator, coeff_zero] at this
-      exact (mul_pos hγk hk).ne' this
+      simp [h0] at hjk
     rw [bernsteinDiagonal_apply]
-    exact mobiusTransform_ne_zero D 1 0 1 1 hne
+    refine mobiusTransform_ne_zero D 1 0 1 1 ?_
       ((natDegree_diagonalOperator_le _ _).trans hkD) (Ne.isUnit (by simp))
+    intro h0
+    have h := congrArg (fun q => q.coeff F.natDegree) h0
+    rw [coeff_diagonalOperator, coeff_zero] at h
+    exact mul_ne_zero hγk (leadingCoeff_ne_zero.2 hf.cayleyTransform_ne_zero) h
 
 end RealRooted

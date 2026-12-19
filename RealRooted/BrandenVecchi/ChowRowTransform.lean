@@ -570,69 +570,47 @@ private theorem interl_get_reflectedReverse {n : ℕ} {out : List ℝ[X]}
     (j : Fin ((out.map fun p => p.reflect (n + 1)).reverse).length) :
     Interl (out.get i) ((out.map fun p => p.reflect (n + 1)).reverse.get j) := by
   let refs := (out.map fun p => p.reflect (n + 1)).reverse
-  have hrefs_len : refs.length = out.length := by simp [refs]
-  have hdir_le : ∀ (a b : Fin out.length), a ≤ b → StrictInterl (out.get a) (out.get b) := by
-    intro a b hab
-    rcases hab.eq_or_lt with rfl | hab
-    · exact hout_self _ (List.get_mem _ _)
-    · exact hdirect.rel_get_of_lt hab
-  have href_le : ∀ (a b : Fin refs.length), a ≤ b →
-      StrictInterl (refs.get a) (refs.get b) := by
-    intro a b hab
-    rcases hab.eq_or_lt with rfl | hab
-    · have ha_out : refs.get a ∈ out.map (fun r => r.reflect (n + 1)) := by
-        simpa [refs] using List.get_mem refs a
-      rcases List.mem_map.mp ha_out with ⟨r, hr, hr_eq⟩
-      rw [← hr_eq]
-      have hpf := RealRooted.IsPFPolynomial.reciprocalShift (hout_pf r hr) (hout_deg r hr)
-      exact StrictInterl.refl
-        (fun hz => (hout_ne r hr) (reflect_eq_zero_iff.mp hz))
-        (hpf.ne_zero_and_splits
-          (fun hz => (hout_ne r hr) (reflect_eq_zero_iff.mp hz))).2
-    · exact hrefs.rel_get_of_lt hab
-  have hbridge : StrictInterl (out.get ⟨out.length - 1, by lia⟩)
-      ((out.get ⟨out.length - 1, by lia⟩).reflect (n + 1)) := by
-    rw [hlast]
-    exact hout_self _ (List.get_mem _ _)
-  let F : ℕ → ℝ[X] := fun t =>
-    if t = 0 then out.get ⟨0, hout_pos⟩
-    else if t = 1 then out.get i
-    else if t = 2 then out.get ⟨out.length - 1, by lia⟩
-    else if t = 3 then refs.get ⟨0, by simp [refs, hout_pos]⟩
-    else if t = 4 then refs.get j
-    else refs.get ⟨refs.length - 1, by simp [refs, hout_pos]⟩
-  have hchain := strictInterl_chain_of_consecutive_of_endpoint F 0 5 (by
-    intro t _ ht
-    interval_cases t
-    · simpa [F] using hdir_le ⟨0, hout_pos⟩ i (Fin.mk_le_mk.mpr (Nat.zero_le _))
-    · simpa [F] using hdir_le i ⟨out.length - 1, by lia⟩ (Fin.mk_le_mk.mpr (by lia))
-    · have hrefzero : refs.get ⟨0, by simp [refs, hout_pos]⟩ =
-          (out.get ⟨out.length - 1, by lia⟩).reflect (n + 1) := by
-        change ((out.map fun p => p.reflect (n + 1)).reverse)[0] =
-          (out[out.length - 1]).reflect (n + 1)
-        rw [List.getElem_reverse]
-        simp
-      change StrictInterl (F 2) (F 3)
-      rw [show F 2 = out.get ⟨out.length - 1, by lia⟩ by simp [F],
-        show F 3 = refs.get ⟨0, by simp [refs, hout_pos]⟩ by simp [F], hrefzero]
-      exact hbridge
-    · simpa [F] using href_le ⟨0, by simp [refs, hout_pos]⟩ j
-        (Fin.mk_le_mk.mpr (Nat.zero_le _))
-    · simpa [F] using href_le j ⟨refs.length - 1, by simp [refs, hout_pos]⟩
-        (Fin.mk_le_mk.mpr (by lia))) (by
-      have hreflast : refs.get ⟨refs.length - 1, by simp [refs, hout_pos]⟩ =
-          (out.get ⟨0, hout_pos⟩).reflect (n + 1) := by
-        change ((out.map fun p => p.reflect (n + 1)).reverse)[refs.length - 1] =
-          (out[0]).reflect (n + 1)
-        rw [List.getElem_reverse]
-        simp [hrefs_len]
-      change StrictInterl (F 0) (F 5)
-      rw [show F 0 = out.get ⟨0, hout_pos⟩ by simp [F],
-        show F 5 = refs.get ⟨refs.length - 1, by simp [refs, hout_pos]⟩ by simp [F],
-        hreflast]
-      exact hfirst)
-  have hpq := hchain 1 4 (by simp) (by simp) (by simp)
-  simpa [F, refs] using hpq.toInterl
+  have hr : 0 < refs.length := by simp [refs, hout_pos]
+  have endpoints (l : List ℝ[X]) (hl : 0 < l.length) (h : l.Pairwise StrictInterl)
+      (k : Fin l.length) (hk : StrictInterl (l.get k) (l.get k)) :
+      StrictInterl (l.get ⟨0, hl⟩) (l.get k) ∧
+        StrictInterl (l.get k) (l.get ⟨l.length - 1, by lia⟩) := by
+    constructor
+    · rcases (show (⟨0, hl⟩ : Fin l.length) ≤ k by exact Fin.mk_le_mk.mpr (by lia)).eq_or_lt
+        with he | he
+      · rwa [he]
+      · exact h.rel_get_of_lt he
+    · rcases (show k ≤ (⟨l.length - 1, by lia⟩ : Fin l.length) from
+        Fin.mk_le_mk.mpr (by lia)).eq_or_lt with he | he
+      · rwa [← he]
+      · exact h.rel_get_of_lt he
+  obtain ⟨ha, hb⟩ := endpoints out hout_pos hdirect i (hout_self _ (List.get_mem _ _))
+  have hj : StrictInterl (refs.get j) (refs.get j) := by
+    have hm : refs.get j ∈ out.map (fun p => p.reflect (n + 1)) := by
+      simpa [refs] using List.get_mem refs j
+    obtain ⟨p, hp, he⟩ := List.mem_map.mp hm
+    rw [← he]
+    have hn : p.reflect (n + 1) ≠ 0 := mt reflect_eq_zero_iff.mp (hout_ne p hp)
+    exact StrictInterl.refl hn
+      (((hout_pf p hp).reciprocalShift (hout_deg p hp)).ne_zero_and_splits hn).2
+  obtain ⟨hc, hd⟩ := endpoints refs hr hrefs j hj
+  have hzero : refs.get ⟨0, hr⟩ = out.get ⟨out.length - 1, by lia⟩ := by
+    rw [← hlast]
+    simp [refs, List.getElem_reverse]
+  have hend : refs.get ⟨refs.length - 1, by lia⟩ = (out.get ⟨0, hout_pos⟩).reflect (n + 1) := by
+    simp [refs, List.getElem_reverse]
+  rw [hzero] at hc
+  rw [hend] at hd
+  let F := [out.get ⟨0, hout_pos⟩, out.get i, out.get ⟨out.length - 1, by lia⟩,
+    refs.get j, (out.get ⟨0, hout_pos⟩).reflect (n + 1)]
+  have chain := strictInterl_chain_of_consecutive_of_endpoint (fun k => F.getD k 0) 0 4 (by
+    intro k _ hk
+    interval_cases k
+    · exact ha
+    · exact hb
+    · exact hc
+    · exact hd) hfirst
+  exact (chain 1 3 (by decide) (by decide) (by decide)).toInterl
 
 /-- The nonvanishing-total-quotient branch of Branden--Vecchi, Theorem 4.13. -/
 theorem IsReflectionInterlacingSeq.chowRowTransform_of_chowS_ne_zero

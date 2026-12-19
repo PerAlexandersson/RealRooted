@@ -83,59 +83,29 @@ private theorem regularized_quadraticInterlacingPencil_forward_data
       HasSimpleRoots (quadraticInterlacingPencil Fε Gε Hε b)) ∧
     ∀ b : ℝ, 0 ≤ b → ∀ q ∈
       (quadraticInterlacingPencil Fε Gε Hε b).roots, q < 0 := by
-  let D := H.natDegree
-  let Fε := iterateTDeriv (-eps) D F
-  let Gε := iterateTDeriv (-eps) D G
-  let Hε := iterateTDeriv (-eps) D H
-  have hFdeg : F.natDegree ≤ D := hFG.natDegree_le.trans hGH.natDegree_le
-  have hGdeg : G.natDegree ≤ D := hGH.natDegree_le
-  have hHne : H ≠ 0 := hGH.2.1.1
-  have hQnn : ∀ b : ℝ, 0 ≤ b →
-      HasNonnegCoeffs (quadraticInterlacingPencil F G H b) :=
-    fun _ hb => hasNonnegCoeffs_quadraticInterlacingPencil hF hG hH hb
-  have hQdegree : ∀ b : ℝ, 0 ≤ b →
-      (quadraticInterlacingPencil F G H b).natDegree = D :=
-    fun _ hb => natDegree_quadraticInterlacingPencil_eq
-      hF hG hH hHne hFdeg hGdeg hb
-  have hQne : ∀ b : ℝ, 0 ≤ b →
-      quadraticInterlacingPencil F G H b ≠ 0 := fun b hb hzero =>
-    hHdeg (by simpa [D, hzero] using (hQdegree b hb).symm)
-  have hFεnn : HasNonnegCoeffs Fε := hF.iterateTDeriv_neg heps.le D
-  have hGεnn : HasNonnegCoeffs Gε := hG.iterateTDeriv_neg heps.le D
-  have hHεnn : HasNonnegCoeffs Hε := hH.iterateTDeriv_neg heps.le D
-  have hFεdeg : Fε.natDegree ≤ D := by simpa [Fε, D] using hFdeg
-  have hGεdeg : Gε.natDegree ≤ D := by simpa [Gε, D] using hGdeg
-  have hHεdeg : Hε.natDegree ≤ D := by simp [Hε, D]
-  have hQεdegree : ∀ b : ℝ, 0 ≤ b →
-      (quadraticInterlacingPencil Fε Gε Hε b).natDegree = D := fun b hb => by
-    rw [← iterateTDeriv_quadraticInterlacingPencil, natDegree_iterateTDeriv]
-    exact hQdegree b hb
-  have hQεdegreeLocal : ∀ b : ℝ, 0 ≤ b → ∀ᶠ c in nhds b,
-      (quadraticInterlacingPencil Fε Gε Hε c).natDegree = D := fun b hb =>
-    Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff
-      (fun c => quadraticInterlacingPencil Fε Gε Hε c) (hQεdegree b hb)
-      (fun hzero => hHdeg (by simpa [D, hzero] using (hQεdegree b hb).symm))
-      (natDegree_quadraticInterlacingPencil_le hFεdeg hGεdeg hHεdeg)
-      fun i => (contDiff_coeff_quadraticInterlacingPencil Fε Gε Hε i).continuous
-  have hQεnn : ∀ b : ℝ, 0 ≤ b →
-      HasNonnegCoeffs (quadraticInterlacingPencil Fε Gε Hε b) :=
-    fun _ hb => hasNonnegCoeffs_quadraticInterlacingPencil hFεnn hGεnn hHεnn hb
-  have hQεne : ∀ b : ℝ, 0 ≤ b →
-      quadraticInterlacingPencil Fε Gε Hε b ≠ 0 := fun b hb hzero =>
-    hHdeg (by simpa [D, hzero] using (hQεdegree b hb).symm)
-  refine ⟨hQεdegree, hQεdegreeLocal,
-    fun b hb => (hQεnn b hb).pos_leadingCoeff (hQεne b hb), ?_, ?_, ?_⟩
-  · intro b hb
-    rw [← iterateTDeriv_quadraticInterlacingPencil]
-    exact splits_iterateTDeriv_all (hsplits b hb) D
-  · exact fun _ hb => hasSimpleRoots_regularized_quadraticInterlacingPencil
-      heps hQne hsplits (fun c hc => (hQdegree c hc).le) hb
-  · intro b hb
-    apply roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne (hQεnn b hb)
-    have hpos := coeff_zero_iterateTDeriv_neg_pos_of_natDegree_le
-      heps (hQnn b hb) (hQne b hb) (k := D) (hQdegree b hb).le
-    rw [iterateTDeriv_quadraticInterlacingPencil] at hpos
-    exact hpos.ne'
+  dsimp only
+  simp only [← iterateTDeriv_quadraticInterlacingPencil, natDegree_iterateTDeriv]
+  have hdeg := hFG.natDegree_le.trans hGH.natDegree_le
+  have hQ (b : ℝ) (hb : 0 ≤ b) :=
+    natDegree_quadraticInterlacingPencil_eq hF hG hH hGH.2.1.1 hdeg hGH.natDegree_le hb
+  have hnn (b : ℝ) (hb : 0 ≤ b) :=
+    hasNonnegCoeffs_quadraticInterlacingPencil hF hG hH hb
+  have hne (b : ℝ) (hb : 0 ≤ b) : quadraticInterlacingPencil F G H b ≠ 0 :=
+    fun hz => hHdeg (by simpa [hz] using (hQ b hb).symm)
+  refine ⟨hQ, fun b hb => ?_, fun b hb => ?_, fun b hb => ?_, fun b hb => ?_, fun b hb => ?_⟩
+  · exact Polynomial.eventually_natDegree_eq_of_le_of_continuous_coeff
+      (quadraticInterlacingPencil F G H) (hQ b hb) (hne b hb)
+      (natDegree_quadraticInterlacingPencil_le hdeg hGH.natDegree_le le_rfl)
+      fun i => (contDiff_coeff_quadraticInterlacingPencil F G H i).continuous
+  · rw [HasPosLeadingCoeff, leadingCoeff_iterateTDeriv]
+    exact (hnn b hb).pos_leadingCoeff (hne b hb)
+  · exact splits_iterateTDeriv_all (hsplits b hb) _
+  · exact hasSimpleRoots_iterateTDeriv_neg_of_natDegree_le heps (hne b hb)
+      (hsplits b hb) (hQ b hb).le
+  · exact roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+      ((hnn b hb).iterateTDeriv_neg heps.le _)
+      (coeff_zero_iterateTDeriv_neg_pos_of_natDegree_le heps (hnn b hb)
+        (hne b hb) (hQ b hb).le).ne'
 
 /-- A negative derivative shift gives the reciprocal pencil its root-location package. -/
 private theorem regularized_quadraticInterlacingPencil_reciprocal_data

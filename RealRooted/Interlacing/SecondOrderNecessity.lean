@@ -359,65 +359,37 @@ private theorem secondOrder_upper_obstruction_signs
   have hmreal : (0 : ℝ) < m := by positivity
   have hinside : 0 < delta * (a ^ 2 + 4 * b * f * m) := by positivity
   have hK : 0 < K := Real.sqrt_pos.2 hinside
-  have hKsq : K ^ 2 = delta * (a ^ 2 + 4 * b * f * m) :=
-    Real.sq_sqrt hinside.le
+  have hKsq : K ^ 2 = delta * (a ^ 2 + 4 * b * f * m) := Real.sq_sqrt hinside.le
   have h2bc : a * d + K < 2 * b * c := by
-    have hraw := (div_lt_iff₀ (by positivity : 0 < 2 * b)).mp habove
-    dsimp only [K]
-    nlinarith only [hraw]
-  have hc : 0 < c := by nlinarith [mul_nonneg ha hd]
-  have hconstant : 0 < c + f * (m - 1) := by
+    rw [mul_comm (2 * b)]
+    exact (div_lt_iff₀ (by positivity : 0 < 2 * b)).mp habove
+  refine ⟨?_, ?_, secondOrder_upper_expression_pos hb hdisc hK hKsq h2bc⟩
+  · have hc : 0 < c := by nlinarith [mul_nonneg ha hd]
     have : (0 : ℝ) ≤ m - 1 := by norm_cast; lia
     positivity
+  have hdpos : 0 < d := by
+    rw [hdisc] at hdelta
+    nlinarith [mul_pos hb hf]
   have hq : 0 < d * m - a := by
-    have hdm : a ^ 2 < (d * m) ^ 2 := by
-      rw [hdisc] at hupperBranch
-      nlinarith [mul_pos (mul_pos hb hf) hmreal]
-    by_contra hnot
-    have hnonpos := le_of_not_gt hnot
-    have hle : d * m ≤ a := by linarith only [hnonpos]
-    have h₁ : 0 ≤ a - d * m := sub_nonneg.mpr hle
-    have h₂ : 0 ≤ a + d * m := by positivity
-    have hprod := mul_nonneg h₁ h₂
-    nlinarith only [hdm, hprod]
+    apply sub_pos.mpr
+    apply (sq_lt_sq₀ ha (by positivity : 0 ≤ d * m)).mp
+    rw [hdisc] at hupperBranch
+    have hterm : 0 < 4 * b * f * m * (m + 1) := by positivity
+    linear_combination hupperBranch + hterm
   let R := 4 * b * f * m * (a + d) - (d * m - a) * a * d
   have hsquares : R ^ 2 < ((d * m - a) * K) ^ 2 := by
-    have hfactor :
-        ((d * m - a) * K) ^ 2 - R ^ 2 =
-          -4 * b * f * (a ^ 2 + d ^ 2 * m) *
-            (a ^ 2 + 4 * b * f * m ^ 2 + 4 * b * f * m - d ^ 2 * m ^ 2) := by
-      dsimp [R]
-      rw [mul_pow, hKsq, hdisc]
-      ring
-    have hlast :
-        a ^ 2 + 4 * b * f * m ^ 2 + 4 * b * f * m - d ^ 2 * m ^ 2 < 0 := by
-      rw [hdisc] at hupperBranch
-      nlinarith
-    have hapos : 0 < a ^ 2 + d ^ 2 * m := by
-      have hdpos : 0 < d := by
-        rw [hdisc] at hdelta
-        nlinarith [mul_pos hb hf]
-      positivity
-    rw [← sub_pos, hfactor]
-    have hcoef : -4 * b * f * (a ^ 2 + d ^ 2 * m) < 0 := by
-      have hp : 0 < 4 * b * f * (a ^ 2 + d ^ 2 * m) := by positivity
-      nlinarith only [hp]
-    exact mul_pos_of_neg_of_neg hcoef hlast
-  have hR : R < (d * m - a) * K := by
-    nlinarith only [hsquares, mul_pos hq hK,
-      sq_nonneg (R + (d * m - a) * K)]
-  have hproduct :
-      4 * b * f * m * (a + d) < (d * m - a) * (a * d + K) := by
-    dsimp [R] at hR
-    nlinarith
+    rw [← sub_pos, mul_pow, hKsq]
+    have hgap := sub_pos.mpr hupperBranch
+    convert mul_pos (show 0 < 4 * b * f * (a ^ 2 + d ^ 2 * m) by positivity) hgap using 1
+    dsimp [R]
+    rw [hdisc]
+    ring
+  have hR := (abs_lt_of_sq_lt_sq' hsquares (mul_pos hq hK).le).2
   have hscaled := mul_lt_mul_of_pos_left h2bc hq
-  have hlinear :
-      (a + d * m) * (c + 2 * f * m) -
-        2 * d * m * (c + f * (m - 1)) < 0 := by
-    have : 2 * f * m * (a + d) < c * (d * m - a) := by nlinarith [mul_pos hb (mul_pos hq hc)]
-    nlinarith
-  have hupper := secondOrder_upper_expression_pos hb hdisc hK hKsq h2bc
-  exact ⟨hconstant, hlinear, hupper⟩
+  apply (mul_lt_mul_iff_right₀ (show 0 < 2 * b by positivity)).mp
+  rw [mul_zero]
+  dsimp [R] at hR
+  linear_combination hR + hscaled
 
 /-- In the upper scalar branch, exceeding the explicit threshold gives a
 finite PF counterexample, hence universal preservation is impossible. -/
