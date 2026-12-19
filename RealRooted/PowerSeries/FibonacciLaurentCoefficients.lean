@@ -47,39 +47,27 @@ theorem coeff_neg_logOf_one_sub_X_mul (a b : R) (N : ℕ) :
   have hc (m : ℕ) : coeff m (-logOf (1 - X : PowerSeries R)) =
       algebraMap ℚ R (1 / (m : ℚ)) := by
     by_cases hm : m = 0
-    · subst m
-      rw [map_neg, coeff_zero_eq_constantCoeff_apply,
-        constantCoeff_logOf (by simp), neg_zero]
+    · rw [hm, map_neg, coeff_zero_eq_constantCoeff_apply, constantCoeff_logOf (by simp),
+        neg_zero]
       simp
     · simpa only [map_one, one_mul, one_pow, mul_one] using
         coeff_neg_logOf_one_sub_mul_X (1 : R) hm
-  have hpow (m : ℕ) (hm : m ≤ N) : coeff N (s ^ m) =
-      (m.choose (N - m) : R) * a ^ (m - (N - m)) * b ^ (N - m) := by
-    have hp : (C a + C b * X : PowerSeries R) =
-        (Polynomial.C a + Polynomial.C b * Polynomial.X : Polynomial R) := by simp
+  have hpow (m : ℕ) : coeff N (s ^ m) = if m ≤ N then
+      (m.choose (N - m) : R) * a ^ (m - (N - m)) * b ^ (N - m) else 0 := by
+    have hp : (C a + C b * X : PowerSeries R) = ((Polynomial.X + Polynomial.C a).comp
+        (Polynomial.C b * Polynomial.X) : Polynomial R) := by simp [add_comm]
     change coeff N ((X * (C a + C b * X)) ^ m) = _
-    rw [mul_pow, coeff_X_pow_mul', ite_eq_left hm, hp, ← Polynomial.coe_pow,
-      Polynomial.coeff_coe]
-    have hp' : Polynomial.C a + Polynomial.C b * Polynomial.X =
-        (Polynomial.X + Polynomial.C a).comp (Polynomial.C b * Polynomial.X) := by
-      simp only [Polynomial.add_comp, Polynomial.X_comp, Polynomial.C_comp, add_comm]
-    rw [hp', ← Polynomial.pow_comp, Polynomial.comp_C_mul_X_coeff,
-      Polynomial.coeff_X_add_C_pow]
-    ring
+    rw [mul_pow, coeff_X_pow_mul', hp, ← Polynomial.coe_pow, Polynomial.coeff_coe]
+    split_ifs with hm
+    · rw [← Polynomial.pow_comp, Polynomial.comp_C_mul_X_coeff, Polynomial.coeff_X_add_C_pow]
+      ring
+    · rfl
   rw [he, coeff_subst' hs, finsum_eq_sum_of_support_subset _ (s := Finset.range (N + 1))]
-  · apply Finset.sum_congr rfl
-    intro m hm
-    rw [hc, smul_eq_mul, hpow m (by have := Finset.mem_range.mp hm; lia)]
+  · refine Finset.sum_congr rfl fun m hm => ?_
+    rw [hc, smul_eq_mul, hpow, ite_eq_left (by simpa [Nat.lt_succ_iff] using hm)]
     ring
-  · intro m hm
-    by_contra hmem
-    apply hm
-    have hNm : N < m := by
-      have : N + 1 ≤ m := by simpa only [Finset.mem_coe, Finset.mem_range, not_lt] using hmem
-      lia
-    change coeff m (-logOf (1 - X : PowerSeries R)) •
-      coeff N ((X * (C a + C b * X)) ^ m) = 0
-    rw [mul_pow, coeff_X_pow_mul', ite_eq_right (by lia : ¬m ≤ N), smul_zero]
+  · refine Function.support_subset_iff'.2 fun m hm => ?_
+    rw [smul_eq_mul, hpow, ite_eq_right (by simpa using hm), mul_zero]
 
 end PowerSeries
 

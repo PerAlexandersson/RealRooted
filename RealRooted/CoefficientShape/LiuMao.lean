@@ -98,47 +98,34 @@ private theorem choose_mul_choose_core (u d1 d2 A B : ℕ) (hAB : A + B = d1 + d
       ∑ j ∈ range (d2 + 1),
         B.choose j * (u + d1).choose (d1 + d2 - j) * (d1 + d2 - j).choose d1 := by
     rw [← vandermonde_range u B d2, mul_sum, ← sum_range_reflect]
-    apply sum_congr rfl
-    intro j hj
+    refine sum_congr rfl fun j hj => ?_
     rw [mem_range] at hj
     rw [show d2 + 1 - 1 - j = d2 - j by lia, show d2 - (d2 - j) = j by lia]
     have := Nat.choose_mul (n := u + d1) (k := d1 + (d2 - j)) (s := d1) (by lia)
     rw [show u + d1 - d1 = u by lia, show d1 + (d2 - j) - d1 = d2 - j by lia] at this
-    rw [show d1 + d2 - j = d1 + (d2 - j) by lia]
-    calc (u + d1).choose d1 * (u.choose (d2 - j) * B.choose j)
-        = B.choose j * ((u + d1).choose d1 * u.choose (d2 - j)) := by ring
-      _ = _ := by rw [← this]; ring
-  have hR : ∑ s ∈ range (d2 + 1),
-        B.choose s * A.choose (d2 - s) * (u + d1 + s).choose (d1 + d2) =
-      ∑ j ∈ range (d2 + 1),
-        B.choose j * (u + d1).choose (d1 + d2 - j) * (d1 + d2 - j).choose d1 := by
-    have h1 : ∀ s ∈ range (d2 + 1),
-        B.choose s * A.choose (d2 - s) * (u + d1 + s).choose (d1 + d2) =
-        ∑ j ∈ range (d2 + 1), (u + d1).choose (d1 + d2 - j) *
-          (B.choose s * s.choose j * A.choose (d2 - s)) := by
-      intro s hs
-      rw [mem_range] at hs
-      have hv : (u + d1 + s).choose (d1 + d2) =
-          ∑ j ∈ range (d2 + 1), s.choose j * (u + d1).choose (d1 + d2 - j) := by
-        rw [add_comm (u + d1) s, ← vandermonde_range s (u + d1) (d1 + d2)]
-        symm
-        apply sum_subset
-        · intro x; simp only [mem_range]; lia
-        · intro x hx hx2
-          simp only [mem_range] at hx hx2
-          rw [Nat.choose_eq_zero_of_lt (n := s) (k := x) (by lia)]; simp
-      rw [hv, mul_sum]
-      apply sum_congr rfl
-      intro j _
-      ring
-    rw [sum_congr rfl h1, sum_comm]
-    apply sum_congr rfl
-    intro j hj
-    rw [mem_range] at hj
-    rw [← mul_sum, sum_choose_mul_choose_mul_choose A B d2 j (by lia), hAB]
-    rw [Nat.choose_symm_of_eq_add (show d1 + d2 - j = d1 + (d2 - j) by lia)]
+    rw [show d1 + d2 - j = d1 + (d2 - j) by lia, mul_assoc, this]
     ring
-  rw [hL, hR]
+  have h1 : ∀ s ∈ range (d2 + 1),
+      B.choose s * A.choose (d2 - s) * (u + d1 + s).choose (d1 + d2) =
+      ∑ j ∈ range (d2 + 1), (u + d1).choose (d1 + d2 - j) *
+        (B.choose s * s.choose j * A.choose (d2 - s)) := by
+    intro s hs
+    rw [mem_range] at hs
+    have hv : (u + d1 + s).choose (d1 + d2) =
+        ∑ j ∈ range (d2 + 1), s.choose j * (u + d1).choose (d1 + d2 - j) := by
+      rw [add_comm (u + d1) s, ← vandermonde_range s (u + d1) (d1 + d2)]
+      symm
+      refine sum_subset (fun x => by simp only [mem_range]; lia) fun x hx hx2 => ?_
+      simp only [mem_range] at hx hx2
+      rw [Nat.choose_eq_zero_of_lt (n := s) (k := x) (by lia), zero_mul]
+    rw [hv, mul_sum]
+    exact sum_congr rfl fun j _ => by ring
+  rw [hL, sum_congr rfl h1, sum_comm]
+  refine sum_congr rfl fun j hj => ?_
+  rw [mem_range] at hj
+  rw [← mul_sum, sum_choose_mul_choose_mul_choose A B d2 j (by lia), hAB,
+    Nat.choose_symm_of_eq_add (show d1 + d2 - j = d1 + (d2 - j) by lia)]
+  ring
 
 /-- The binomial product identity behind the kernel (Brändén–Ferroni–Jochemko, Lemma 2.3). -/
 theorem choose_mul_choose_eq_sum_kern {d₁ d₂ i j : ℕ}
