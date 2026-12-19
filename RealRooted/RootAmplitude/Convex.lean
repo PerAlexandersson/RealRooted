@@ -78,46 +78,18 @@ theorem prod_one_add_div_le_of_inj {ι κ : Type*}
     (hdominates : ∀ x ∈ A, b (φ x) ≤ a x) :
     ∏ x ∈ A, (1 + D / a x) ≤ ∏ y ∈ B, (1 + D / b y) := by
   classical
-  have hstep : ∏ x ∈ A, (1 + D / a x) ≤ ∏ x ∈ A, (1 + D / b (φ x)) := by
-    refine Finset.prod_le_prod₀ ?_ ?_
-    · intro x hx
-      have hone := one_le_one_add_div hD (ha x hx)
-      linarith
-    · intro x hx
-      have hbx : 0 < b (φ x) := hb _ (hmaps x hx)
-      have hax : 0 < a x := ha x hx
-      have hdivision : D / a x ≤ D / b (φ x) := by
-        apply div_le_div_of_nonneg_left hD hbx (hdominates x hx)
-      linarith
-  have himage : ∏ x ∈ A, (1 + D / b (φ x)) = ∏ y ∈ A.image φ, (1 + D / b y) :=
-    (Finset.prod_image (f := fun y => 1 + D / b y) hinjective).symm
-  have hsubset : A.image φ ⊆ B := by
-    intro y hy
+  have h1 : ∀ y ∈ B, 1 ≤ 1 + D / b y := fun y hy => one_le_one_add_div hD (hb y hy)
+  have hsubset : A.image φ ⊆ B := fun y hy => by
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
     exact hmaps x hx
-  have hrest : ∏ y ∈ A.image φ, (1 + D / b y) ≤ ∏ y ∈ B, (1 + D / b y) := by
-    have hone : (1 : K) ≤ ∏ y ∈ B \ A.image φ, (1 + D / b y) := by
-      calc
-        (1 : K) = ∏ _y ∈ B \ A.image φ, (1 : K) := by simp
-        _ ≤ ∏ y ∈ B \ A.image φ, (1 + D / b y) := by
-            refine Finset.prod_le_prod₀ (fun _ _ => zero_le_one) ?_
-            exact fun y hy => one_le_one_add_div hD (hb y (Finset.mem_sdiff.mp hy).1)
-    have hnonnegative : (0 : K) ≤ ∏ y ∈ A.image φ, (1 + D / b y) := by
-      refine Finset.prod_nonneg ?_
-      intro y hy
-      have hone := one_le_one_add_div hD (hb y (hsubset hy))
-      linarith
-    rw [← Finset.prod_sdiff hsubset]
-    calc
-      ∏ y ∈ A.image φ, (1 + D / b y) =
-          (∏ y ∈ A.image φ, (1 + D / b y)) * 1 := (mul_one _).symm
-      _ ≤ (∏ y ∈ A.image φ, (1 + D / b y)) *
-          ∏ y ∈ B \ A.image φ, (1 + D / b y) :=
-        mul_le_mul_of_nonneg_left hone hnonnegative
-      _ = (∏ y ∈ B \ A.image φ, (1 + D / b y)) *
-          ∏ y ∈ A.image φ, (1 + D / b y) := by ring
-  rw [himage] at hstep
-  exact le_trans hstep hrest
+  refine (Finset.prod_le_prod₀ (fun x hx => by linarith [one_le_one_add_div hD (ha x hx)])
+    fun x hx => by
+      linarith [div_le_div_of_nonneg_left hD (hb _ (hmaps x hx)) (hdominates x hx)]).trans_eq
+    (Finset.prod_image (f := fun y => 1 + D / b y) hinjective).symm |>.trans ?_
+  rw [← Finset.prod_sdiff hsubset]
+  refine le_mul_of_one_le_left (Finset.prod_nonneg fun y hy => by linarith [h1 y (hsubset hy)]) ?_
+  simpa using Finset.prod_le_prod₀ (f := fun _ => (1 : K)) (fun _ _ => zero_le_one)
+    fun y hy => h1 y (Finset.mem_sdiff.mp hy).1
 
 /-- Amplitude monotonicity from convexity when there are enough lower indices
 to pair every upper index. -/

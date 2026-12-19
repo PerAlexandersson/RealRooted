@@ -122,39 +122,19 @@ theorem reversedPolynomial_succ (j : ℕ) :
   rw [hX, coeff_reversedPolynomial, coeff_reversedPolynomial, coeff_reversedPolynomial]
   cases k with
   | zero =>
-    simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero, show ¬ (1 ≤ 0) by lia,
-      mul_zero, Nat.cast_zero, zero_mul, sub_zero, add_zero]
-    rw [eulerianNumber_eq_zero_of_ge (Nat.succ_pos j) (le_refl _)]
-    cases j with
-    | zero => simp [eulerianNumber]
-    | succ m =>
-      rw [eulerianNumber_eq_zero_of_ge (Nat.succ_pos m) (le_refl _)]
-      ring
+    rcases j with _ | j <;> simp [eulerianNumber_eq_zero_of_ge]
   | succ k =>
     simp only [show 1 ≤ k + 1 by lia, ↓reduceIte, Nat.add_sub_cancel]
-    by_cases hk : k ≤ j
-    · by_cases hkj : k + 1 ≤ j
-      · simp only [show k + 1 ≤ j + 1 by lia, hkj, hk, ↓reduceIte]
-        have hm : j + 1 - (k + 1) = (j - (k + 1)) + 1 := by lia
-        have hm2 : j - k = (j - (k + 1)) + 1 := by lia
-        rw [hm, eulerianNumber]
-        have hcast1 : (((j - (k + 1)) + 2 : ℕ) : ℤ) = (j : ℤ) - (k : ℤ) + 1 := by lia
-        have hcast2 : (2 * ((j + 1 : ℕ) : ℤ) - 1 - (((j - (k + 1)) + 1 : ℕ) : ℤ)) = (j : ℤ) + (k :
-          ℤ) + 1 := by lia
-        rw [hcast1, hcast2, ← hm2]
-        push_cast
-        ring
-      · have hkeq : k = j := by lia
-        subst hkeq
-        simp only [show k + 1 ≤ k + 1 by lia, show ¬ k + 1 ≤ k by lia, le_refl,
-          ↓reduceIte, Nat.sub_self, eulerianNumber_succ_zero]
-        cases k with
-        | zero => simp [eulerianNumber]
-        | succ m =>
-          rw [eulerianNumber_succ_zero]
-          push_cast; ring
-    · simp only [show ¬ k + 1 ≤ j + 1 by lia, show ¬ k + 1 ≤ j by lia, hk, ↓reduceIte]
+    rcases lt_trichotomy k j with hk | rfl | hk
+    · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_lt hk
+      simp only [show k + i + 1 - k = i + 1 by lia, show k + i + 1 - (k + 1) = i by lia,
+        show k + i + 1 + 1 - (k + 1) = i + 1 by lia, show k + 1 ≤ k + i + 1 + 1 by lia,
+        show k + 1 ≤ k + i + 1 by lia, show k ≤ k + i + 1 by lia, ↓reduceIte]
+      rw [eulerianNumber]
+      push_cast
       ring
+    · cases k <;> simp
+    · simp [show ¬ k + 1 ≤ j + 1 by lia, show ¬ k + 1 ≤ j by lia, hk.not_ge]
 
 /-! ### Section 2: Parametric Triangle `triangle` and Master 2-Step Differential Recurrence -/
 

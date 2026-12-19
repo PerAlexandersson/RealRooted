@@ -539,49 +539,35 @@ theorem ordered_recurrence_splits_iff {a b c d : ℝ}
     (R : ℕ → ℝ[X]) (h0 : R 0 = 1) (h1 : R 1 = C a + C b * X)
     (hrec : ∀ n, R (n + 2) = (C a + C b * X) * R (n + 1) + (C c + C d * X) * R n) :
     (∀ n, (R n).Splits) ↔ b * c ≤ a * d := by
-  constructor
-  · intro hsplit
-    by_contra hdet
-    have hdet' : a * d < b * c := lt_of_not_ge hdet
-    have hbpos : 0 < b := by
-      by_contra h
-      have hbzero : b = 0 := le_antisymm (le_of_not_gt h) hb
-      rw [hbzero, zero_mul] at hdet'
-      exact (not_lt_of_ge (mul_nonneg ha hd)) hdet'
-    obtain ⟨M, hM, hbadM⟩ := exists_bad_affine_interval ha hb hd hdet'
-    obtain ⟨m, hm⟩ := exists_nat_gt (2 / M)
-    have hbound : 2 / (m + 2 : ℝ) < M := by
-      rw [div_lt_iff₀ (by positivity)]
-      have hcancel : 2 / M * M = 2 := div_mul_cancel₀ _ hM.ne'
-      nlinarith
-    obtain ⟨v, hv, hvm, hroot⟩ := path_exists_small_inverse_root m
-    let F : ℝ[X] := (C a + C b * X) ^ 2 + C v * (C c + C d * X)
-    have hbad : ¬ F.Splits := hbadM v hv (hvm.trans hbound)
-    obtain ⟨z, hz, hzim⟩ : ∃ z : ℂ, (F.map Complex.ofRealHom).eval z = 0 ∧ z.im ≠ 0 := by
-      by_contra! h
-      exact hbad (Polynomial.splits_of_all_roots_real h)
-    have hpos (n : ℕ) : 0 < (R n).eval 1 := by
-      induction n using Nat.twoStepInduction with
-      | zero => simp only [h0, eval_one, zero_lt_one]
-      | one =>
-        simp only [h1, eval_add, eval_mul, eval_C, eval_X, mul_one]
-        linarith
-      | more n ih ih' =>
-        rw [hrec, eval_add, eval_mul, eval_mul]
-        simp only [eval_add, eval_mul, eval_C, eval_X, mul_one]
-        exact add_pos_of_pos_of_nonneg (mul_pos (by linarith) ih') (by positivity)
-    have hne : R (2 * (m + 2)) ≠ 0 := by
-      intro he
-      have h := hpos (2 * (m + 2))
-      rw [he, eval_zero] at h
-      exact (lt_irrefl 0) h
-    have hzR : ((R (2 * (m + 2))).map Complex.ofRealHom).IsRoot z := by
-      rw [Polynomial.IsRoot.def, Polynomial.eval_map]
-      rw [ordered_eval_eq_of_pencil_root R h0 h1 hrec hv (by
-        simpa only [F, eval_map] using hz), hroot, Complex.ofReal_zero, mul_zero]
-    obtain ⟨r, hr⟩ := (hsplit (2 * (m + 2))).mem_range_of_isRoot hne hzR
-    exact hzim (by rw [← hr]; exact Complex.ofReal_im r)
-  · exact fun hdet => ordered_recurrence_splits_of_le hb hc hd hdet R h0 h1 hrec
+  refine ⟨fun hsplit => ?_, fun hdet => ordered_recurrence_splits_of_le hb hc hd hdet R h0 h1 hrec⟩
+  by_contra hdet
+  have hdet' : a * d < b * c := lt_of_not_ge hdet
+  have hbpos : 0 < b := lt_of_le_of_ne hb (by rintro rfl; nlinarith [mul_nonneg ha hd])
+  obtain ⟨M, hM, hbadM⟩ := exists_bad_affine_interval ha hb hd hdet'
+  obtain ⟨m, hm⟩ := exists_nat_gt (2 / M)
+  obtain ⟨v, hv, hvm, hroot⟩ := path_exists_small_inverse_root m
+  have hbad := hbadM v hv (hvm.trans ((div_lt_comm₀ (by positivity) hM).2 (by linarith)))
+  obtain ⟨z, hz, hzim⟩ : ∃ z : ℂ, (((C a + C b * X) ^ 2 + C v * (C c + C d * X)).map
+      Complex.ofRealHom).eval z = 0 ∧ z.im ≠ 0 := by
+    by_contra! h
+    exact hbad (Polynomial.splits_of_all_roots_real h)
+  have hpos (n : ℕ) : 0 < (R n).eval 1 := by
+    induction n using Nat.twoStepInduction with
+    | zero => simp only [h0, eval_one, zero_lt_one]
+    | one =>
+      simp only [h1, eval_add, eval_mul, eval_C, eval_X, mul_one]
+      linarith
+    | more n ih ih' =>
+      rw [hrec]
+      simp only [eval_add, eval_mul, eval_C, eval_X, mul_one]
+      exact add_pos_of_pos_of_nonneg (mul_pos (by linarith) ih') (by positivity)
+  have hzR : ((R (2 * (m + 2))).map Complex.ofRealHom).IsRoot z := by
+    rw [Polynomial.IsRoot.def, Polynomial.eval_map,
+      ordered_eval_eq_of_pencil_root R h0 h1 hrec hv (by simpa only [eval_map] using hz), hroot,
+      Complex.ofReal_zero, mul_zero]
+  obtain ⟨r, hr⟩ := (hsplit (2 * (m + 2))).mem_range_of_isRoot
+    (fun he => by simpa [he] using hpos (2 * (m + 2))) hzR
+  exact hzim (by rw [← hr]; exact Complex.ofReal_im r)
 
 /-- The canonical factorial-scaled ordered block rows for two affine sizes
 are real-rooted in every rank exactly on the same boundary as exponential rows. -/

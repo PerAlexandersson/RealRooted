@@ -147,42 +147,30 @@ lemma wronskian2_ne_zero (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 2 ≤ n) (t : ℝ
   have hf1 := eigPoly_eval_one n m hm (by lia)
   have hg0 := eigPoly_eval_zero n (m + 2) (by lia) hmn
   have hg1 := eigPoly_eval_one n (m + 2) (by lia) hmn
-  have hsimple : f.eval t = 0 → (derivative f).eval t ≠ 0 := by
-    intro h h'; have :=
-      double_root_degree f hfmon.ne_zero hf0 hf1 t ht0 (by linarith) h h' (m - 2)
-      (eigPoly_alt n m hm (by lia)); lia
-  have hH : ∀ c : ℝ, (g - c • f).eval t = 0 →
-      (derivative (g - c • f)).eval t = 0 → False := by
-    intro c h h'
-    have hdeg : (g - c • f).natDegree ≤ m + 2 :=
-      (natDegree_sub_le _ _).trans (max_le hgdeg.le ((natDegree_smul_le _ _).trans (by lia)))
-    have hne : g - c • f ≠ 0 := by
-      intro h0; have := congrArg (fun P => P.coeff (m + 2)) h0
-      simp only [coeff_sub, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_zero] at this
-      rw [coeff_eq_zero_of_natDegree_lt (by lia : f.natDegree < m + 2), ← hgdeg,
-        hgmon.coeff_natDegree] at this
-      norm_num at this
+  have hH : ∀ c : ℝ, g.eval t = c * f.eval t →
+      (derivative g).eval t = c * (derivative f).eval t → False := by
+    intro c h1 h2
+    have h : (g - c • f).eval t = 0 := by simp [h1]
+    have h' : (derivative (g - c • f)).eval t = 0 := by simp [h2]
+    have hd : (g - c • f).natDegree = m + 2 := by
+      rw [natDegree_sub_eq_left_of_natDegree_lt ((natDegree_smul_le _ _).trans_lt (by lia)), hgdeg]
     obtain ⟨r1, r2⟩ := reflect_double_root _ _ (eigPoly_comb_reflect n m hm hmn c) t h h'
-    have := two_double_root_degree (g - c • f) hne (by simp [hf, hg, hg0, hf0])
-      (by simp [hf, hg, hg1, hf1]) t (1 - t) (by intro h; linarith) ht0 (by linarith)
-      (by linarith) (by linarith) h h' r1 r2 (m - 2) (alt_comb_gen n m (m + 2) hm (by lia) hmn c)
+    have := two_double_root_degree (g - c • f) (ne_zero_of_natDegree_gt (n := 0) (by lia))
+      (by simp [hf, hg, hg0, hf0]) (by simp [hf, hg, hg1, hf1]) t (1 - t)
+      (by intro h; linarith) ht0 (by linarith) (by linarith) (by linarith) h h' r1 r2 (m - 2)
+      (alt_comb_gen n m (m + 2) hm (by lia) hmn c)
     lia
   intro hW
   simp only [eval_sub, eval_mul] at hW
   by_cases hft : f.eval t = 0
-  · have hf't := hsimple hft
+  · have hf't : (derivative f).eval t ≠ 0 := fun h' => by
+      have := double_root_degree f hfmon.ne_zero hf0 hf1 t ht0 (by linarith) hft h' (m - 2)
+        (eigPoly_alt n m hm (by lia))
+      lia
     rw [hft, zero_mul, zero_sub, neg_eq_zero] at hW
-    have hgt : g.eval t = 0 := (mul_eq_zero.mp hW).resolve_left hf't
-    apply hH ((derivative g).eval t / (derivative f).eval t)
-    · simp [hgt, hft]
-    · simp only [derivative_sub, derivative_smul, eval_sub, eval_smul, smul_eq_mul]
-      field_simp; ring
-  · apply hH (g.eval t / f.eval t)
-    · simp only [eval_sub, eval_smul, smul_eq_mul]
-      field_simp; ring
-    · simp only [derivative_sub, derivative_smul, eval_sub, eval_smul, smul_eq_mul]
-      field_simp
-      linear_combination hW
+    exact hH ((derivative g).eval t / (derivative f).eval t)
+      (by simp [(mul_eq_zero.mp hW).resolve_left hf't, hft]) (by field_simp)
+  · exact hH (g.eval t / f.eval t) (by field_simp) (by field_simp; linear_combination hW)
 
 /-- Between two zeros of `G_{m+2}` in `(0,1/2)` there is a zero of `G_m`. -/
 lemma zero_between2 (n m : ℕ) (hm : 2 ≤ m) (hmn : m + 2 ≤ n) (a b : ℝ) (ha0 : 0 < a)

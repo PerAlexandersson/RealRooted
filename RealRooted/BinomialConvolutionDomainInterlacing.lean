@@ -77,24 +77,15 @@ theorem strictInterl {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A)
   let T := derivProductPowMap (C A * X ^ 2 + C B * X + C D) (assocCoeff θ⁻¹ A) X
   have hw : (C A * X ^ 2 + C B * X + C D : ℝ[X]).natDegree ≤ 2 := by compute_degree
   have hc : (C A * X ^ 2 + C B * X + C D : ℝ[X]).coeff 2 = A := by simp
-  have hpos : ∀ q : ℝ[X], HasPosLeadingCoeff q → HasPosLeadingCoeff (T q) := by
-    exact fun q hq => hasPosLeadingCoeff_map hθ hA hq
   have hsum : ∀ q : ℝ[X], IsKreinSummand g q → StrictInterl (T q) (T g) := by
-    intro q hq
-    rcases hq with rfl | ⟨u, hq⟩
+    rintro q (rfl | ⟨u, hq⟩)
     · have h := isRealRootedIn_nonpos hθ hA hg
       exact StrictInterl.refl h.ne_zero h.splits
-    · have hqroot : IsRealRootedIn {r | A * r ^ 2 + B * r + D ≤ 0} q := by
-        rw [hq] at hg
-        exact (IsRealRootedIn.mul_iff.mp hg).2
-      have hqimage := isRealRootedIn_nonpos hθ hA hqroot
-      have hset : {r | (C A * X ^ 2 + C B * X + C D : ℝ[X]).eval r ≤ 0} =
-          {r | A * r ^ 2 + B * r + D ≤ 0} := by
-        ext r
-        simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X]
+    · have hset : {r | (C A * X ^ 2 + C B * X + C D : ℝ[X]).eval r ≤ 0} =
+          {r | A * r ^ 2 + B * r + D ≤ 0} := by simp
       have hi := (interlaces_one_linear (p := X - C u) (by simp)).toStrictInterl.assocProduct
-        (inv_pos.mpr hθ) hw (hc.symm ▸ hA) (hset.symm ▸ hqimage)
-      change StrictInterl (T q) (T g)
+        (inv_pos.mpr hθ) hw (hc.symm ▸ hA)
+        (hset.symm ▸ isRealRootedIn_nonpos hθ hA (hq ▸ hg |> IsRealRootedIn.mul_iff.mp |>.2))
       dsimp only [T]
       rw [hq, derivProductPowMap_X_sub_C_mul (assocCoeff_zero _ _)]
       rw [assocProduct, assocProduct, derivProduct_one_right_of_zero_eq_one (assocCoeff_zero _ _),
@@ -104,15 +95,10 @@ theorem strictInterl {θ A B D : ℝ} (hθ : 0 < θ) (hA : 0 ≤ A)
   change StrictInterl (T f) (T g)
   rw [hfl, map_weightedSum]
   apply StrictInterl.weightedSum_right_of_nonneg
-  · intro ap hap
-    obtain ⟨bp, hbp, rfl⟩ := List.mem_map.mp hap
-    exact hnonneg bp hbp
-  · intro ap hap
-    obtain ⟨bp, hbp, rfl⟩ := List.mem_map.mp hap
-    exact hsum bp.2 (hsummand bp hbp)
-  · intro ap hap
-    obtain ⟨bp, hbp, rfl⟩ := List.mem_map.mp hap
-    exact hpos bp.2 ((hsummand bp hbp).hasPosLeadingCoeff hgpos)
+  · exact List.forall_mem_map.2 hnonneg
+  · exact List.forall_mem_map.2 fun bp hbp ↦ hsum bp.2 (hsummand bp hbp)
+  · exact List.forall_mem_map.2 fun bp hbp ↦
+      hasPosLeadingCoeff_map hθ hA ((hsummand bp hbp).hasPosLeadingCoeff hgpos)
   · obtain ⟨ap, hap, hapos⟩ := hex
     exact ⟨(ap.1, T ap.2), List.mem_map.mpr ⟨ap, hap, rfl⟩, hapos⟩
 

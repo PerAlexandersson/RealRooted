@@ -377,48 +377,36 @@ private theorem splits_step_X_sub_C_mul_of_simpleNegRooted {a b c : ℝ} {d : �
     ∀ ρ : ℝ, (step a b ((X - C ρ) * q)).Splits ∧
       HasSimpleRoots (step a b ((X - C ρ) * q)) := by
   have hA := step_simpleNegRooted_and_strictInterl q ha hb hab hc hq hd
-  have hF_pos : HasPosLeadingCoeff (step a b q) := hA.1.pos
-  have hno_UF : ∀ r : ℝ, ¬ ((comparison c q).IsRoot r ∧ (step a b q).IsRoot r) := by
-    intro s hs
-    have hqF := eval_mul_step_neg_of_comparison_isRoot q ha hb hc hq hs.1
-    rw [hs.2.eq_zero] at hqF
-    linarith
-  obtain ⟨hstepX, hFG⟩ :=
-    step_X_mul_eq_weightedSum_and_strictInterl q ha hb hc hq hA
+  have hno_UF : ∀ r : ℝ, ¬ ((comparison c q).IsRoot r ∧ (step a b q).IsRoot r) :=
+    fun s hs ↦ by
+      simpa [hs.2.eq_zero] using eval_mul_step_neg_of_comparison_isRoot q ha hb hc hq hs.1
+  obtain ⟨hstepX, hFG⟩ := step_X_mul_eq_weightedSum_and_strictInterl q ha hb hc hq hA
   have hXq_deg : (X * q).natDegree = d + 1 := by
-    rw [natDegree_mul X_ne_zero hq.pos.ne_zero, natDegree_X, hq.natDegree_eq]
-    lia
-  have hXq_pos : HasPosLeadingCoeff (X * q) := hq.pos.X_mul
-  have hG_data := step_natDegree_and_leadingCoeff a b (X * q) (d + 1) hXq_deg hXq_pos
-  have hG_pos : HasPosLeadingCoeff (step a b (X * q)) := by rwa [HasPosLeadingCoeff, hG_data.2]
-  have hno_FG :=
-    no_common_root_step_step_X_mul q hA.1.coeff_zero_pos hstepX hno_UF
+    rw [natDegree_X_mul hq.pos.ne_zero, hq.natDegree_eq]
+  have hG_data := step_natDegree_and_leadingCoeff a b (X * q) (d + 1) hXq_deg hq.pos.X_mul
+  have hG_pos : HasPosLeadingCoeff (step a b (X * q)) := by
+    rw [HasPosLeadingCoeff, hG_data.2]; exact hq.pos.X_mul
+  have hno_FG := no_common_root_step_step_X_mul q hA.1.coeff_zero_pos hstepX hno_UF
   have hFG_simple := hFG.hasSimpleRoots_of_no_common_root hno_FG
-  have hWne : ∀ t : ℝ,
-      (ObreschkoffConverse.wronskianPoly
-        (step a b q) (step a b (X * q))).eval t ≠ 0 := by
+  have hWne : ∀ t : ℝ, (ObreschkoffConverse.wronskianPoly
+      (step a b q) (step a b (X * q))).eval t ≠ 0 := by
     intro t hz
-    have hw := wronskian_pos_of_strictInterl_succ hG_pos hF_pos
+    have hw := wronskian_pos_of_strictInterl_succ hG_pos hA.1.pos
       (by rw [hG_data.1, hA.1.natDegree_eq]) hFG
-      hFG_simple.2.roots_nodup hFG_simple.1.roots_nodup (by
-        exact fun r hGr hFr => hno_FG r ⟨hFr, hGr⟩) t
+      hFG_simple.2.roots_nodup hFG_simple.1.roots_nodup
+      (fun r hGr hFr => hno_FG r ⟨hFr, hGr⟩) t
     simp only [ObreschkoffConverse.wronskianPoly, eval_sub, eval_mul] at hz
     nlinarith
-  have hall := allComboRealRooted_of_strictInterl hFG
   intro ρ
-  have hcombo :=
-    ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
-      hall hWne (-ρ) 1
-  have htarget_ne :=
-    step_X_sub_C_mul_ne_zero (q := q) (ρ := ρ) hA.1.natDegree_eq hG_data.1 hG_pos
+  have hcombo := ObreschkoffConverse.combo_eq_zero_or_realRooted_simple_of_wronskian_eval_ne_zero
+    (allComboRealRooted_of_strictInterl hFG) hWne (-ρ) 1
   have htarget : step a b ((X - C ρ) * q) =
       C (-ρ) * step a b q + C 1 * step a b (X * q) := by
-    rw [step_sub]
-    simp only [C_1, one_mul, C_neg, neg_mul]
-    ring
-  rcases hcombo with hz | ⟨⟨hne, hsplits⟩, hsimple⟩
-  · exact False.elim (htarget_ne (by rw [htarget, hz]))
-  · exact ⟨by rw [htarget]; exact hsplits, by rw [htarget]; exact hsimple⟩
+    rw [step_sub, C_neg, C_1]; ring
+  have h := hcombo.resolve_left (htarget ▸ step_X_sub_C_mul_ne_zero (q := q) (ρ := ρ)
+    hA.1.natDegree_eq hG_data.1 hG_pos)
+  rw [htarget]
+  exact ⟨h.1.2, h.2⟩
 
 end RealRooted.EulerBidiagonal
 
