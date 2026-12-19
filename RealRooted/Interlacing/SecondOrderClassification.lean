@@ -356,52 +356,25 @@ theorem isPFPolynomial_basisTransform_iterate_of_shift_preservers
     IsPFPolynomial
       (basisTransform (fun n ↦ ((L : ℝ[X] → ℝ[X])^[n])
         (((L : ℝ[X] → ℝ[X])^[k]) g)) q) := by
-  let seed : ℝ[X] := ((L : ℝ[X] → ℝ[X])^[k]) g
-  let B : ℕ → ℝ[X] := fun n ↦ ((L : ℝ[X] → ℝ[X])^[n]) seed
-  have hsucc : ∀ n, B (n + 1) = L (B n) := by
-    intro n
-    simp [B, Function.iterate_succ_apply']
-  have hfactor_step (rho : ℝ) (p : ℝ[X]) :
-      basisTransform B ((X - C rho) * p) =
-        L (basisTransform B p) - C rho * basisTransform B p := by
-    calc
-      basisTransform B ((X - C rho) * p) =
-          basisTransformₗ B ((X - C rho) * p) := rfl
-      _ = basisTransformₗ B (X * p - C rho * p) := by
-        congr 1
-        ring
-      _ = basisTransformₗ B (X * p) - basisTransformₗ B (C rho * p) :=
-        LinearMap.map_sub _ _ _
-      _ = L (basisTransform B p) - C rho * basisTransform B p := by
-        rw [basisTransformₗ_apply, basisTransform_X_mul_of_succ B L hsucc,
-          basisTransformₗ_apply]
-        have hscalar := basisTransform_smul B rho p
-        rw [Polynomial.smul_eq_C_mul] at hscalar
-        rw [hscalar]
-  have hproducts : ∀ roots : Multiset ℝ,
-      (∀ rho ∈ roots, rho ≤ eta) →
-      IsPFPolynomial
-        (basisTransform B ((roots.map fun rho ↦ X - C rho).prod)) := by
+  let B : ℕ → ℝ[X] := fun n ↦ ((L : ℝ[X] → ℝ[X])^[n]) (((L : ℝ[X] → ℝ[X])^[k]) g)
+  have hsucc : ∀ n, B (n + 1) = L (B n) := fun n ↦ Function.iterate_succ_apply' _ _ _
+  have hfactor_step (rho : ℝ) (p : ℝ[X]) : basisTransform B ((X - C rho) * p) =
+      L (basisTransform B p) - C rho * basisTransform B p := by
+    rw [sub_mul, ← basisTransformₗ_apply, map_sub, basisTransformₗ_apply,
+      basisTransformₗ_apply, basisTransform_X_mul_of_succ B L hsucc, ← smul_eq_C_mul,
+      basisTransform_smul]
+  have hproducts : ∀ roots : Multiset ℝ, (∀ rho ∈ roots, rho ≤ eta) →
+      IsPFPolynomial (basisTransform B ((roots.map fun rho ↦ X - C rho).prod)) := by
     intro roots hroots
     induction roots using Multiset.induction_on with
     | empty =>
-        rw [Multiset.map_zero, Multiset.prod_zero,
-          show (1 : ℝ[X]) = C 1 by simp, basisTransform_C]
-        simpa [B, seed] using hbase
+        rw [Multiset.map_zero, Multiset.prod_zero, ← C_1, basisTransform_C]
+        simpa [B] using hbase
     | @cons rho roots ih =>
-        have hrho : rho ≤ eta := hroots rho (by simp)
-        have htail : ∀ r ∈ roots, r ≤ eta :=
-          fun r hr ↦ hroots r (by simp [hr])
         rw [Multiset.map_cons, Multiset.prod_cons, hfactor_step]
-        exact hshift rho hrho (ih htail)
-  rw [hq_splits.eq_prod_roots]
-  change IsPFPolynomial
-    (basisTransform B (C q.leadingCoeff *
-      (q.roots.map fun rho ↦ X - C rho).prod))
-  rw [show C q.leadingCoeff * (q.roots.map fun rho ↦ X - C rho).prod =
-      q.leadingCoeff • (q.roots.map fun rho ↦ X - C rho).prod by
-        rw [Polynomial.smul_eq_C_mul],
-    basisTransform_smul]
+        exact hshift rho (hroots rho (by simp)) (ih fun r hr ↦ hroots r (by simp [hr]))
+  change IsPFPolynomial (basisTransform B q)
+  rw [hq_splits.eq_prod_roots, ← smul_eq_C_mul, basisTransform_smul]
   exact (hproducts q.roots hq_roots).const_mul hq_pos
 
 /-- Every tail of a second-order orbit gives a PF-preserving basis map once

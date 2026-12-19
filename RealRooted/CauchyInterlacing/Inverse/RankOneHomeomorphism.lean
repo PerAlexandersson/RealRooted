@@ -273,7 +273,7 @@ private theorem surjOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hl
     simpa only [hk_pred] using hrec
 
 /-- Boundary injectivity follows from the lower-dimensional inverse. -/
-private lemma injOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
+private theorem injOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (hbij_sub : ∀ i : Fin (n + 1),
       Set.BijOn (tildeF (lam ∘ i.succAbove)) (stdOrthant n) (polytopeF (lam ∘ i.succAbove)))
     : InjOn (tildeF lam) (frontier (stdOrthant (n + 1))) := by
@@ -291,23 +291,15 @@ private lemma injOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam 
   have hq'_eq : insertZero i q' = p' := insertZero_removeIdx_of_apply_eq_zero i hpi'0
   have hqD : q ∈ stdOrthant n := fun r ↦ hp_orth (i.succAbove r)
   have hq'D : q' ∈ stdOrthant n := fun r ↦ hp'_orth (i.succAbove r)
+  rw [← hq_eq, ← hq'_eq] at heq ⊢
+  refine congrArg _ ((hbij_sub i).2.1 hqD hq'D ?_)
   by_cases hi0 : i = 0
   · subst hi0
-    have h0 := heq
-    rw [← hq_eq, ← hq'_eq, tildeF_insertZero_zero hlam q, tildeF_insertZero_zero hlam q'] at h0
-    have htail : tildeF (lam ∘ Fin.succ) q = tildeF (lam ∘ Fin.succ) q' := by
-      ext r
-      have hr := congrFun (congrArg WithLp.ofLp h0) r.succ
-      simpa using hr
-    have hsucc_eq : (0 : Fin (n + 1)).succAbove = Fin.succ := Fin.succAbove_zero
-    have htilde_hat_eq : tildeF (lam ∘ (0 : Fin (n + 1)).succAbove) q =
-        tildeF (lam ∘ (0 : Fin (n + 1)).succAbove) q' := by
-      simpa only [hsucc_eq] using htail
-    rw [← hq_eq, ← hq'_eq, (hbij_sub 0).2.1 hqD hq'D htilde_hat_eq]
+    rw [tildeF_insertZero_zero hlam q, tildeF_insertZero_zero hlam q'] at heq
+    ext r
+    simpa [Fin.succAbove_zero] using congrFun (congrArg WithLp.ofLp heq) r.succ
   · have hipos : 0 < i.1 := Nat.pos_of_ne_zero (fun h ↦ hi0 (Fin.ext h))
     let k₀ : Fin n := ⟨i.1 - 1, by lia⟩
-    have hk₀_cast : k₀.castSucc = ⟨i.1 - 1, by lia⟩ := Fin.ext rfl
-    have hk₀_succ : k₀.succ = i := Fin.ext (by dsimp [k₀]; lia)
     have hbranch : ∀ r : EuclideanSpace ℝ (Fin n),
         ∃ k : Fin (n + 1), (k = k₀.castSucc ∨ k = k₀.succ) ∧
           (tildeF lam (insertZero i r)).ofLp =
@@ -315,21 +307,14 @@ private lemma injOn_frontier_tildeF {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam 
       intro r
       rcases le_total (tildeF (lam ∘ i.succAbove) r ⟨i.1 - 1, by lia⟩) (lam i) with
         hle | hge
-      · refine ⟨k₀.succ, Or.inr rfl, ?_⟩
-        rw [tildeF_insertZero_succ_of_le hlam i hipos r hle, hk₀_succ]
-      · refine ⟨k₀.castSucc, Or.inl rfl, ?_⟩
-        rw [tildeF_insertZero_succ_of_ge hlam i hipos r hge, hk₀_cast]
+      · exact ⟨i, Or.inr (Fin.ext (by dsimp [k₀]; lia)),
+          by rw [tildeF_insertZero_succ_of_le hlam i hipos r hle]⟩
+      · exact ⟨⟨i.1 - 1, by lia⟩, Or.inl rfl,
+          by rw [tildeF_insertZero_succ_of_ge hlam i hipos r hge]⟩
     obtain ⟨k, hk, hrepr⟩ := hbranch q
     obtain ⟨k', hk', hrepr'⟩ := hbranch q'
-    have hins_eq : k.insertNth (α := fun _ ↦ ℝ) (lam i)
-        (tildeF (lam ∘ i.succAbove) q).ofLp =
-        k'.insertNth (α := fun _ ↦ ℝ) (lam i)
-          (tildeF (lam ∘ i.succAbove) q').ofLp := by
-      rw [← hrepr, ← hrepr', hq_eq, hq'_eq]
-      exact congrArg WithLp.ofLp heq
-    have htilde_hat_eq : tildeF (lam ∘ i.succAbove) q = tildeF (lam ∘ i.succAbove) q' :=
-      WithLp.ofLp_injective 2 (eq_of_insertNth_pair_eq k₀ (lam i) hk hk' hins_eq)
-    rw [← hq_eq, ← hq'_eq, (hbij_sub i).2.1 hqD hq'D htilde_hat_eq]
+    exact WithLp.ofLp_injective 2 (eq_of_insertNth_pair_eq k₀ (lam i) hk hk'
+      (by rw [← hrepr, ← hrepr']; exact congrArg WithLp.ofLp heq))
 
 private lemma tildeF_frontier_homeomorph {n : ℕ} {lam : Fin (n + 1) → ℝ} (hlam : StrictMono lam)
     (hbij_sub : ∀ i : Fin (n + 1),

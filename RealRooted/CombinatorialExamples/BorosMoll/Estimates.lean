@@ -363,7 +363,7 @@ private lemma antitone_to_one (E : ℕ → ℝ) {k : ℕ}
   | succ i ih => grind
 
 /-- Small `λ = (n+3)(1-u) ≤ 1`. -/
-private lemma energy_small {n : ℕ} {u : ℝ} {R : ℕ → ℝ} (h : RRec n u R)
+private theorem energy_small {n : ℕ} {u : ℝ} {R : ℕ → ℝ} (h : RRec n u R)
     (hu0 : 0 < u) (hu1 : u < 1)
     (hlam : ((n : ℝ) + 3) * (1 - u) ≤ 1) (k : ℕ) (hk1 : 1 ≤ k) (hkn : k ≤ n) :
     R k ^ 2 < u := by
@@ -372,13 +372,10 @@ private lemma energy_small {n : ℕ} {u : ℝ} {R : ℕ → ℝ} (h : RRec n u R
   rw [← hl] at hlam
   let Es : ℕ → ℝ := fun j =>
     R j ^ 2 + (((n:ℝ) - j + 1 + 1 - lam) / lam) * (R j - R (j-1)) ^ 2
-  have hEs_ge : ∀ j, j ≤ n → R j ^ 2 ≤ Es j := by
-    intro j hj
-    have : (0:ℝ) ≤ ((n:ℝ) - j + 1 + 1 - lam) / lam := by
-      apply div_nonneg _ hlam0.le
-      have : (j:ℝ) ≤ n := by exact_mod_cast hj
-      linarith
-    have := mul_nonneg this (sq_nonneg (R j - R (j-1)))
+  have hEs_ge : ∀ j, j ≤ n → R j ^ 2 ≤ Es j := fun j hj => by
+    have : (j:ℝ) ≤ n := by exact_mod_cast hj
+    have := mul_nonneg (div_nonneg (by linarith : (0:ℝ) ≤ (n:ℝ) - j + 1 + 1 - lam) hlam0.le)
+      (sq_nonneg (R j - R (j-1)))
     simp only [Es]; linarith
   have hstep : ∀ j, 1 ≤ j → j < n → Es (j+1) ≤ Es j := by
     intro j hj1 hjn
@@ -388,24 +385,15 @@ private lemma energy_small {n : ℕ} {u : ℝ} {R : ℕ → ℝ} (h : RRec n u R
     have hj1r : (1:ℝ) ≤ j := by exact_mod_cast hj1
     have hm1 : (1:ℝ) ≤ (n:ℝ) - j + 1 := by linarith
     have hc1 : 1 - lam / ((n:ℝ) - j + 1) ≤ u := by
-      rw [sub_le_iff_le_add, ← sub_le_iff_le_add', le_div_iff₀ (by linarith)]
-      rw [hl]; nlinarith
+      rw [sub_le_comm, le_div_iff₀ (by linarith), hl]; nlinarith
     have key := small_step ((n:ℝ) - j + 1) lam u (R j) (R j - R (j-1)) hm1 hlam0 hlam hu0 hu1 hc1
-    have hEj1 : Es (j+1) = (R j + ((((n:ℝ) - j + 1)-1)*u/((n:ℝ) - j + 1)*(R j - R (j-1))
-        - lam/((n:ℝ) - j + 1)*R j))^2 + ((((n:ℝ) - j + 1) - 1 + 1 - lam)/lam) *
-        ((((n:ℝ) - j + 1)-1)*u/((n:ℝ) - j + 1)*(R j - R (j-1)) -
-          lam/((n:ℝ) - j + 1)*R j)^2 := by
-      simp only [Es]
-      rw [show j + 1 - 1 = j by lia]
-      have e2 : ((n:ℝ) - ((j+1:ℕ):ℝ) + 1 + 1 - lam) = ((n:ℝ) - j + 1) - 1 + 1 - lam := by
-        push_cast; ring
-      rw [e2, hD]; ring
-    have hEnn : 0 ≤ Es j := (sq_nonneg _).trans (hEs_ge j hjn.le)
-    rw [hEj1]
-    calc _ ≤ u * Es j := key
-      _ ≤ Es j := by nlinarith
-  have hmono : ∀ j, 1 ≤ j → j ≤ k → Es j ≤ Es 1 :=
-    antitone_to_one Es fun j hj1 hjk ↦ hstep j hj1 (hjk.trans_le hkn)
+    have hle : u * Es j ≤ Es j := by nlinarith [(sq_nonneg _).trans (hEs_ge j hjn.le)]
+    refine le_trans (le_of_eq ?_) (key.trans hle)
+    simp only [Es]
+    rw [show j + 1 - 1 = j by lia, hD]
+    push_cast
+    ring
+  have hmono := antitone_to_one Es (k := k) fun j hj1 hjk ↦ hstep j hj1 (hjk.trans_le hkn)
   have hn : (0:ℝ) < (n:ℝ) + 1 := by positivity
   have hE1 : Es 1 = 1 - lam / ((n:ℝ) + 1) := by
     simp only [Es]
@@ -417,9 +405,7 @@ private lemma energy_small {n : ℕ} {u : ℝ} {R : ℕ → ℝ} (h : RRec n u R
   have hE1u : Es 1 < u := by
     rw [hE1, sub_lt_iff_lt_add, ← sub_lt_iff_lt_add', lt_div_iff₀ hn]
     rw [hl]; nlinarith
-  calc R k ^ 2 ≤ Es k := hEs_ge k hkn
-    _ ≤ Es 1 := hmono k hk1 le_rfl
-    _ < u := hE1u
+  exact (hEs_ge k hkn).trans_lt ((hmono k hk1 le_rfl).trans_lt hE1u)
 
 /-- The energy used for large `λ` (with `m = n - j + 1`). -/
 private noncomputable def Ef (nn m u r d : ℝ) : ℝ :=
