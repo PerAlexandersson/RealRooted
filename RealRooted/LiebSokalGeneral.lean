@@ -584,6 +584,7 @@ private theorem diagonal_polarized_apply
             (descFactorialScaleDegreeBox kappa P)).1
           (BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa Q).1) =
       applyNegDifferential P.1 Q.1 := by
+  let b := MvPolynomial.basisDegreeOfLE (R := ℂ) kappa
   let inc := Submodule.subtype (MvPolynomial.degreeOfLE sigma ℂ kappa)
   let pol := (Submodule.subtype
       (MvPolynomial.degreeOfLE
@@ -592,35 +593,15 @@ private theorem diagonal_polarized_apply
   let diag : MvPolynomial (BorceaBranden.PolarizedSource kappa) ℂ →ₗ[ℂ]
       MvPolynomial sigma ℂ := (MvPolynomial.rename Sigma.fst).toLinearMap
   let spol := pol.comp (descFactorialScaleDegreeBox kappa)
-  let L := diag.comp ((applyNegDifferentialLeftLinearMap (pol Q)).comp spol)
-  let R := (applyNegDifferentialLeftLinearMap (inc Q)).comp inc
-  change L P = R P
-  apply LinearMap.congr_fun ?_ P
-  apply (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa).ext
-  intro m
-  let Lm := diag.comp
-    ((applyNegDifferentialRightLinearMap (spol
-      (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m))).comp pol)
-  let Rm := (applyNegDifferentialRightLinearMap
-    (inc (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m))).comp inc
-  change Lm Q = Rm Q
-  apply LinearMap.congr_fun ?_ Q
-  apply (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa).ext
-  intro n
-  change MvPolynomial.rename Sigma.fst
-      (applyNegDifferential
-        (BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa
-          ⟨descFactorialScale kappa
-              (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m).1,
-            descFactorialScale_mem_degreeOfLE kappa _⟩).1
-        (BorceaBranden.blockwisePolarizationDegreeBoxGeneral kappa
-          (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa n)).1) =
-      applyNegDifferential
-        (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa m).1
-        (MvPolynomial.basisDegreeOfLE (R := ℂ) kappa n).1
-  rw [scaled_blockwisePolarization_basis,
-    blockwisePolarization_basis]
-  exact diagonal_polarized_apply_basis kappa m n
+  change (diag.comp ((applyNegDifferentialLeftLinearMap (pol Q)).comp spol)) P =
+    ((applyNegDifferentialLeftLinearMap (inc Q)).comp inc) P
+  refine LinearMap.congr_fun (b.ext fun m => ?_) P
+  change (diag.comp ((applyNegDifferentialRightLinearMap (spol (b m))).comp pol)) Q =
+    ((applyNegDifferentialRightLinearMap (inc (b m))).comp inc) Q
+  refine LinearMap.congr_fun (b.ext fun n => ?_) Q
+  exact (congrArg₂ (fun a c => MvPolynomial.rename Sigma.fst (applyNegDifferential a c))
+    (scaled_blockwisePolarization_basis kappa m) (blockwisePolarization_basis kappa n)).trans
+    (diagonal_polarized_apply_basis kappa m n)
 
 /-- The constant-coefficient differential action `F(-∂){G}` of two stable
 polynomials is zero or stable. -/

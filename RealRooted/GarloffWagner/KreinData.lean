@@ -357,45 +357,30 @@ theorem exists_kreinRootDeletedSub_dvd_right {f g : ℝ[X]}
         (∀ ap ∈ l, IsKreinSummand g ap.2) ∧
         g ∣ f - C c * g - weightedSum l := by
   classical
-  let roots : List ℝ := g.roots.toFinset.toList
-  have hroots_nodup : roots.Nodup := Finset.nodup_toList _
-  have hroot : ∀ u ∈ roots, g.IsRoot u :=
-    fun _ hu => (mem_roots hfg.2.1.1).mp
-      (Multiset.mem_toFinset.mp (Finset.mem_toList.mp hu))
-  have hdata : ∀ u ∈ roots, ∃ a : ℝ, ∃ q : ℝ[X],
-      g = (X - C u) * q ∧
-        IsKreinSummand g q ∧
-        (X - C u) ^ (g.rootMultiplicity u) ∣
-          f - C c * g - C a * q :=
-    fun u hu => exists_kreinCoefficientData_of_right_isRoot hfg hfg.2.1.2 c (hroot u hu)
-  choose a q hfactor hsummand hgain using hdata
-  let a' : ℝ → ℝ := fun u => if hu : u ∈ roots then a u hu else 0
-  let q' : ℝ → ℝ[X] := fun u => if hu : u ∈ roots then q u hu else 0
-  let l : List (ℝ × ℝ[X]) := roots.map fun u => (a' u, q' u)
-  have hfactor' : ∀ u ∈ roots, g = (X - C u) * q' u := by
-    intro u hu
-    simp [q', hu, hfactor u hu]
-  have hgain' : ∀ u ∈ roots,
-      (X - C u) ^ (g.rootMultiplicity u) ∣ f - C c * g - C (a' u) * q' u := by
-    intro u hu
-    simp [a', q', hu, hgain u hu]
-  have hdiv_roots : ∀ u ∈ roots,
-      (X - C u) ^ (g.rootMultiplicity u) ∣ f - C c * g - weightedSum l := by
-    simpa [l] using
-      fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted
-        hfg.2.1.1 roots hroots_nodup a' q' hfactor' hgain'
-  have hdiv_all_roots : ∀ u ∈ g.roots,
-      (X - C u) ^ (g.rootMultiplicity u) ∣ f - C c * g - weightedSum l :=
-    fun u hu => hdiv_roots u (by
-      rw [Finset.mem_toList, Multiset.mem_toFinset]
-      exact hu)
-  refine ⟨l, ?_, ?_, dvd_of_roots_fullRootMultiplicity_dvd hfg.2.1.1 hfg.2.1.2 hdiv_all_roots⟩
+  have hmem : ∀ u, u ∈ g.roots.toFinset.toList ↔ u ∈ g.roots := fun u => by
+    rw [Finset.mem_toList, Multiset.mem_toFinset]
+  have hdata : ∀ u : ℝ, ∃ a : ℝ, ∃ q : ℝ[X], u ∈ g.roots →
+      g = (X - C u) * q ∧ IsKreinSummand g q ∧
+        (X - C u) ^ (g.rootMultiplicity u) ∣ f - C c * g - C a * q := by
+    intro u
+    by_cases hu : u ∈ g.roots
+    · obtain ⟨a, q, h⟩ := exists_kreinCoefficientData_of_right_isRoot hfg hfg.2.1.2 c
+        ((mem_roots hfg.2.1.1).mp hu)
+      exact ⟨a, q, fun _ => h⟩
+    · exact ⟨0, 0, fun h => absurd h hu⟩
+  choose a q h using hdata
+  refine ⟨g.roots.toFinset.toList.map fun u => (a u, q u), ?_, ?_,
+    dvd_of_roots_fullRootMultiplicity_dvd hfg.2.1.1 hfg.2.1.2 fun u hu => ?_⟩
   · intro ap hap
     rcases List.mem_map.mp hap with ⟨u, hu, rfl⟩
-    exact ⟨u, hfactor' u hu⟩
+    exact ⟨u, (h u ((hmem u).mp hu)).1⟩
   · intro ap hap
     rcases List.mem_map.mp hap with ⟨u, hu, rfl⟩
-    simp [q', hu, hsummand u hu]
+    exact (h u ((hmem u).mp hu)).2.1
+  · exact fullRootMultiplicity_dvd_sub_weightedSum_rootDeleted hfg.2.1.1
+      g.roots.toFinset.toList (Finset.nodup_toList _) a q
+      (fun v hv => (h v ((hmem v).mp hv)).1)
+      (fun v hv => (h v ((hmem v).mp hv)).2.2) u ((hmem u).mpr hu)
 
 /-- Degree bound for a finite weighted sum, assuming every summand has degree
 at most the same bound. -/

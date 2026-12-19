@@ -359,42 +359,27 @@ theorem crossedEulerCompletion_commonLeftInterleaver
         eulerInsertionStep 1 (M - 2) (p + 1),
         eulerInsertionStep 0 (M - 1) p,
         eulerInsertionStep 0 (M - 1) (p + 1)] := by
-  have hp1deg : (p + 1).natDegree = D := by
-    rw [natDegree_add_eq_left_of_natDegree_lt]
-    · exact hpdeg
-    · rw [natDegree_one, hpdeg]
-      lia
-  have hp_splits : p.Splits := hp.splits
-  have hp1_splits : (p + 1).Splits := hp1.splits
-  have hderPF : IsPFPolynomial p.derivative := hp.derivative
+  have hp1deg : (p + 1).natDegree = D :=
+    (natDegree_add_eq_left_of_natDegree_lt (by rw [natDegree_one, hpdeg]; lia)).trans hpdeg
   have hder_p : StrictInterl p.derivative p :=
-    (derivative_interlaces_of_natDegree_ne_zero hp_splits
+    (derivative_interlaces_of_natDegree_ne_zero hp.splits
       (by rw [hpdeg]; lia)).toStrictInterl
   have hder_p1 : StrictInterl p.derivative (p + 1) := by
-    simpa using (derivative_interlaces_of_natDegree_ne_zero hp1_splits
+    simpa using (derivative_interlaces_of_natDegree_ne_zero hp1.splits
       (by rw [hp1deg]; lia)).toStrictInterl
   have hderdeg : p.derivative.natDegree ≤ M - 2 := by
     rw [p.natDegree_derivative, hpdeg]
     lia
-  have hpM : p.natDegree ≤ M - 2 := by rw [hpdeg]; lia
-  have hp1M : (p + 1).natDegree ≤ M - 2 := by rw [hp1deg]; lia
-  have hT_p : StrictInterl (eulerInsertionStep 1 (M - 2) p.derivative)
-      (eulerInsertionStep 1 (M - 2) p) :=
-    eulerInsertionStep_one_strictInterl (by lia) hp hderPF hpM hderdeg hder_p
-  have hT_p1 : StrictInterl (eulerInsertionStep 1 (M - 2) p.derivative)
-      (eulerInsertionStep 1 (M - 2) (p + 1)) :=
-    eulerInsertionStep_one_strictInterl (by lia) hp1 hderPF hp1M hderdeg hder_p1
-  have hU_p : StrictInterl (eulerInsertionStep 1 (M - 2) p.derivative)
-      (eulerInsertionStep 0 (M - 1) p) :=
-    eulerInsertionStep_derivative_strictInterl_zeroStep hD (by lia) hp hpdeg
-  have hU_p1 : StrictInterl (eulerInsertionStep 1 (M - 2) p.derivative)
-      (eulerInsertionStep 0 (M - 1) (p + 1)) := by
-    have h := eulerInsertionStep_derivative_strictInterl_zeroStep
-      hD (by lia : D + 1 ≤ M) hp1 hp1deg
-    simpa using h
   refine ⟨eulerInsertionStep 1 (M - 2) p.derivative, ?_⟩
   intro q hq
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl <;> assumption
+  rcases hq with rfl | rfl | rfl | rfl
+  · exact eulerInsertionStep_one_strictInterl (by lia) hp hp.derivative
+      (by rw [hpdeg]; lia) hderdeg hder_p
+  · exact eulerInsertionStep_one_strictInterl (by lia) hp1 hp.derivative
+      (by rw [hp1deg]; lia) hderdeg hder_p1
+  · exact eulerInsertionStep_derivative_strictInterl_zeroStep hD (by lia) hp hpdeg
+  · simpa using eulerInsertionStep_derivative_strictInterl_zeroStep
+      hD (by lia : D + 1 ≤ M) hp1 hp1deg
 
 end RealRooted

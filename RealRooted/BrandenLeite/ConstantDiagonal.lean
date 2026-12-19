@@ -68,42 +68,15 @@ theorem chainPolynomial_comp_C_mul_X_normalizeConstantDiagonal
       cases n with
       | zero => simp
       | succ n =>
-          rw [chainPolynomial_succ, chainPolynomial_succ, mul_comp, X_comp]
-          have hcomp :
-              ((∑ k : Fin (n + 1),
-                  C (normalizeConstantDiagonal δ A (n + 1) k) *
-                    chainPolynomial (normalizeConstantDiagonal δ A) k).comp
-                    (C δ * X)) =
-                ∑ k : Fin (n + 1),
-                  (C (normalizeConstantDiagonal δ A (n + 1) k) *
-                    chainPolynomial (normalizeConstantDiagonal δ A) k).comp
-                    (C δ * X) := by
-            change Polynomial.compRingHom (C δ * X) (∑ k : Fin (n + 1),
-                C (normalizeConstantDiagonal δ A (n + 1) k) *
-                  chainPolynomial (normalizeConstantDiagonal δ A) k) = _
-            exact map_sum (Polynomial.compRingHom (C δ * X)) _ _
-          rw [hcomp]
-          simp_rw [mul_comp, C_comp, ih _ (Fin.isLt _)]
-          rw [Finset.mul_sum, Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro k _
-          simp only [normalizeConstantDiagonal]
-          rw [map_mul]
+          rw [chainPolynomial_succ, chainPolynomial_succ, mul_comp, X_comp, sum_comp,
+            Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun k _ => ?_
           have hcancel : C δ * C δ⁻¹ = (1 : ℝ[X]) := by
             rw [← C_mul]
             simp [hδ]
-          calc
-            X * (C (A (n + 1) k) *
-                (chainPolynomial (normalizeConstantDiagonal δ A) k).comp
-                  (C δ * X)) =
-                (C δ * C δ⁻¹) *
-                  (X * (C (A (n + 1) k) *
-                    (chainPolynomial (normalizeConstantDiagonal δ A) k).comp
-                      (C δ * X))) := by rw [hcancel, one_mul]
-            _ = C δ * X *
-                (C δ⁻¹ * C (A (n + 1) k) *
-                  (chainPolynomial (normalizeConstantDiagonal δ A) k).comp
-                    (C δ * X)) := by ring
+          rw [mul_comp, C_comp, ← ih _ (Fin.isLt k)]
+          simp only [normalizeConstantDiagonal, C_mul]
+          linear_combination (-(X * C (A (n + 1) k) * chainPolynomial A k)) * hcancel
 
 /-- The chain polynomials of a totally nonnegative lower-triangular matrix
 with positive constant diagonal are Pólya-frequency polynomials. -/

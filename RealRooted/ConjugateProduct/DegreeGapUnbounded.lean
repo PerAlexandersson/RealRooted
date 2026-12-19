@@ -70,31 +70,20 @@ theorem exists_nonreal_distinct_dominant_norm_gt_of_even_gap
     simpa only [hB.leadingCoeff, norm_one, one_mul] using hBtail
   let s : ℝ := max ((φ.map Complex.ofRealHom).derivative.cauchyBound : ℝ) 2
   let Cφ := coefficientMagnitudeBound (φ.map Complex.ofRealHom) s
+  obtain ⟨R, hMR, hR⟩ : ∃ R : ℝ, M < R ∧ 0 < R := ⟨max M 0 + 1, by grind, by grind⟩
+  let V := coefficientMagnitudeBound (φ.map Complex.ofRealHom) R
   let U := coefficientMagnitudeBound A n /
     ((n : ℝ) ^ B.natDegree - coefficientMagnitudeBound B.eraseLead n)
-  let R := max M 0 + 1
-  let V := coefficientMagnitudeBound (φ.map Complex.ofRealHom) R
-  let T := max U (max Cφ V) + 1
-  have hU : U < T := by dsimp only [T]; linarith [le_max_left U (max Cφ V)]
-  have hC : Cφ < T := by
-    dsimp only [T]
-    linarith [(le_max_left Cφ V).trans (le_max_right U (max Cφ V))]
-  have hV : V < T := by
-    dsimp only [T]
-    linarith [(le_max_right Cφ V).trans (le_max_right U (max Cφ V))]
-  have hR : 0 < R := by dsimp only [R]; linarith [le_max_right M 0]
-  have hT : 0 < T := (coefficientMagnitudeBound_nonneg _ hR.le).trans_lt hV
+  obtain ⟨T, hU, hC, hV⟩ : ∃ T : ℝ, U < T ∧ Cφ < T ∧ V < T :=
+    ⟨max U (max Cφ V) + 1, by grind, by grind, by grind⟩
   obtain ⟨x, hx, hlevel, hroots⟩ := exists_distinct_dominant_at_opposite_level_of_even_gap
     hB hdeg hgap hφ (zero_lt_one.trans hn) hAtail' hBtail' hU (le_max_left _ _) hC
   have hmod : ‖(φ.map Complex.ofRealHom).eval x‖ = T := by
     rw [hlevel]
     split_ifs <;> simp only [Complex.ofReal_neg, norm_neg, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_pos hT]
-  have hxR : R < ‖x‖ := by
-    by_contra! hle
-    have hb := norm_eval_le_coefficientMagnitudeBound (φ.map Complex.ofRealHom) hle
-    rw [hmod] at hb
-    exact (not_lt_of_ge hb) hV
-  exact ⟨x, (by dsimp only [R] at hxR; linarith [le_max_left M 0]), hx, hroots⟩
+      Real.norm_eq_abs,
+      abs_of_pos ((coefficientMagnitudeBound_nonneg _ hR.le).trans_lt hV)]
+  refine ⟨x, hMR.trans (by_contra fun hle => ?_), hx, hroots⟩
+  exact hV.not_ge (hmod ▸ norm_eval_le_coefficientMagnitudeBound _ (not_lt.mp hle))
 
 end Polynomial

@@ -64,34 +64,26 @@ theorem comparisonDefect_nonpos_iff {κ a b u v : ℝ} (hκ : 0 < κ) (ha : 0 �
     (∀ t ≤ 0, comparisonDefect κ a b u v t ≤ 0) ↔
       0 ≤ 2 * u - (a + b + 1) * v ∨
         (2 * u - (a + b + 1) * v) ^ 2 ≤ ((a - b) ^ 2 + 2 * (a + b) + 1) * v ^ 2 := by
-  have hH : 0 ≤ (a - b) ^ 2 + 2 * (a + b) + 1 := by positivity
-  generalize hB : 2 * u - (a + b + 1) * v = B
-  generalize hHd : (a - b) ^ 2 + 2 * (a + b) + 1 = H at hH
-  have key : ∀ t, -4 * κ * comparisonDefect κ a b u v t =
-      κ ^ 2 * H - 2 * κ * B * t + v ^ 2 * t ^ 2 := by
-    intro t
-    rw [comparisonDefect_eq κ a b u v t hκ.ne', hB, hHd]
-  have hnonpos : ∀ t, comparisonDefect κ a b u v t ≤ 0 ↔
-      0 ≤ κ ^ 2 * H - 2 * κ * B * t + v ^ 2 * t ^ 2 := by
-    intro t
-    rw [← key]
+  have hnonpos (t : ℝ) : comparisonDefect κ a b u v t ≤ 0 ↔
+      0 ≤ -4 * κ * comparisonDefect κ a b u v t := by
     constructor <;> intro h <;> nlinarith
-  simp only [hnonpos]
+  have hH : 0 ≤ (a - b) ^ 2 + 2 * (a + b) + 1 := by positivity
+  simp only [hnonpos, comparisonDefect_eq _ _ _ _ _ _ hκ.ne']
+  generalize 2 * u - (a + b + 1) * v = B
+  generalize (a - b) ^ 2 + 2 * (a + b) + 1 = H at hH ⊢
   constructor
   · intro h
     by_contra hcon
-    push Not at hcon
-    obtain ⟨hB0, hlt⟩ := hcon
+    obtain ⟨hB0, hlt⟩ := not_or.mp hcon
+    rw [not_le] at hB0 hlt
     by_cases hv : v = 0
-    · have := h (κ * (H + 1) / (2 * B)) (by
-        have : 0 < κ * (H + 1) := by positivity
-        exact (div_neg_of_pos_of_neg this (by linarith)).le)
+    · have := h (κ * (H + 1) / (2 * B))
+        (div_nonpos_of_nonneg_of_nonpos (mul_nonneg hκ.le (by linarith)) (by linarith))
       subst hv
       have h2 : κ * (H + 1) / (2 * B) * (2 * B) = κ * (H + 1) := div_mul_cancel₀ _ (by linarith)
       nlinarith
     · have hv2 : 0 < v ^ 2 := by positivity
-      have := h (κ * B / v ^ 2) (by
-        exact (div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hκ hB0) hv2).le)
+      have := h (κ * B / v ^ 2) (div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hκ hB0) hv2).le
       have h2 : κ * B / v ^ 2 * v ^ 2 = κ * B := div_mul_cancel₀ _ hv2.ne'
       nlinarith [mul_pos hκ hκ, sq_nonneg (v ^ 2 * (κ * B / v ^ 2) - κ * B)]
   · rintro (hB0 | hle) t ht
@@ -99,13 +91,11 @@ theorem comparisonDefect_nonpos_iff {κ a b u v : ℝ} (hκ : 0 < κ) (ha : 0 �
         mul_nonneg (mul_nonneg hκ.le hB0) (neg_nonneg.mpr ht)]
     · by_cases hv : v = 0
       · subst hv
-        have : B = 0 := by nlinarith [sq_nonneg B]
-        subst this
+        obtain rfl : B = 0 := by nlinarith [sq_nonneg B]
         nlinarith [mul_nonneg (sq_nonneg κ) hH]
       · have hv2 : 0 < v ^ 2 := by positivity
-        have h1 : 0 ≤ v ^ 2 * (κ ^ 2 * H - 2 * κ * B * t + v ^ 2 * t ^ 2) := by
+        exact (mul_nonneg_iff_of_pos_left hv2).mp <| by
           nlinarith [sq_nonneg (v ^ 2 * t - κ * B), mul_nonneg (sq_nonneg κ) (sub_nonneg.mpr hle)]
-        exact nonneg_of_mul_nonneg_right h1 hv2 |> fun h => by simpa using h
 
 end EulerBidiagonal
 
