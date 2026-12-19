@@ -52,54 +52,29 @@ theorem homogenizedSubstitution_chebyshev_T_eq_evenBinomPolyReal (d : ℕ) :
       norm_num [Polynomial.Chebyshev.T_one, homogenizedSubstitution_eq_sum,
         BigDescents.evenBinomPolyReal, Finset.sum_range_succ]
   | more d ih₀ ih₁ =>
-      let T₀ := Polynomial.Chebyshev.T ℝ (d : ℤ)
-      let T₁ := Polynomial.Chebyshev.T ℝ ((d + 1 : ℕ) : ℤ)
-      have hT₀degree : T₀.natDegree = d := by
-        dsimp [T₀]
-        rw [Polynomial.Chebyshev.natDegree_T]
-        simp
-      have hT₁degree : T₁.natDegree = d + 1 := by
-        dsimp [T₁]
-        rw [Polynomial.Chebyshev.natDegree_T]
-        rw [show (d : ℤ) + 1 = ((d + 1 : ℕ) : ℤ) by norm_num,
-          Int.natAbs_natCast]
+      set T₀ := Polynomial.Chebyshev.T ℝ (d : ℤ)
+      set T₁ := Polynomial.Chebyshev.T ℝ ((d + 1 : ℕ) : ℤ)
+      have h₀ : T₀.natDegree = d :=
+        (Polynomial.Chebyshev.natDegree_T _ _).trans (Int.natAbs_natCast _)
+      have h₁ : T₁.natDegree = d + 1 :=
+        (Polynomial.Chebyshev.natDegree_T _ _).trans (Int.natAbs_natCast _)
       have hrec : Polynomial.Chebyshev.T ℝ ((d + 2 : ℕ) : ℤ) =
           C 2 * (X * T₁) + C (-1) * T₀ := by
         rw [show ((d + 2 : ℕ) : ℤ) = (d : ℤ) + 2 by norm_num, Polynomial.Chebyshev.T_add_two]
         dsimp [T₀, T₁]
         simp only [Polynomial.C_ofNat, map_neg, map_one]
         ring_nf
-      have hXdegree : (X * T₁).natDegree ≤ d + 2 := by
-        calc
-          _ ≤ X.natDegree + T₁.natDegree := natDegree_mul_le
-          _ = d + 2 := by rw [hT₁degree, natDegree_X]; lia
-      have hfirst : homogenizedSubstitution (d + 2) (1 + X) (1 - X)
-          (C 2 * (X * T₁)) =
-          C 2 * (1 + X) * homogenizedSubstitution (d + 1) (1 + X) (1 - X) T₁ := by
-        rw [homogenizedSubstitution_C_mul 2 hXdegree]
-        rw [show d + 2 = (d + 1) + 1 by lia,
-          homogenizedSubstitution_X_mul hT₁degree.le]
-        ring_nf
-      have hsecond : homogenizedSubstitution (d + 2) (1 + X) (1 - X)
-          (C (-1) * T₀) =
-          C (-1) * (1 - X) ^ 2 * homogenizedSubstitution d (1 + X) (1 - X) T₀ := by
-        rw [homogenizedSubstitution_C_mul (-1) (hT₀degree.le.trans (by lia))]
-        rw [show d + 2 = (d + 1) + 1 by lia,
-          homogenizedSubstitution_succ (hT₀degree.le.trans (by lia))]
-        rw [homogenizedSubstitution_succ hT₀degree.le]
-        ring_nf
-      rw [hrec, homogenizedSubstitution_add
-        ((natDegree_C_mul_le 2 _).trans hXdegree)
-        ((natDegree_C_mul_le (-1) _).trans (hT₀degree.le.trans (by lia)))]
-      rw [hfirst, hsecond]
-      change _ * homogenizedSubstitution (d + 1) (1 + X) (1 - X)
-          (Polynomial.Chebyshev.T ℝ ((d + 1 : ℕ) : ℤ)) +
-        _ * homogenizedSubstitution d (1 + X) (1 - X)
-          (Polynomial.Chebyshev.T ℝ (d : ℤ)) = _
-      rw [ih₀, ih₁]
-      rw [show 2 * (d + 2) = 2 * d + 4 by lia,
-        evenBinomPolyReal_two_step]
-      rw [show (C (-1) : ℝ[X]) = -1 by norm_num]
+      have hX : (X * T₁).natDegree ≤ d + 2 :=
+        natDegree_mul_le.trans (by rw [natDegree_X, h₁]; lia)
+      have hT₀ : T₀.natDegree ≤ d + 2 := by lia
+      rw [hrec, homogenizedSubstitution_add ((natDegree_C_mul_le 2 _).trans hX)
+        ((natDegree_C_mul_le (-1) _).trans hT₀), homogenizedSubstitution_C_mul 2 hX,
+        homogenizedSubstitution_C_mul (-1) hT₀, show d + 2 = (d + 1) + 1 from rfl,
+        homogenizedSubstitution_X_mul h₁.le,
+        homogenizedSubstitution_succ (h₀.le.trans (Nat.le_succ d)),
+        homogenizedSubstitution_succ h₀.le, ih₀, ih₁,
+        show 2 * (d + 1 + 1) = 2 * d + 4 by lia, evenBinomPolyReal_two_step, map_neg,
+        map_one]
       ring_nf
 
 /-- The natural-degree cleared Mobius substitution sends a constant shift of

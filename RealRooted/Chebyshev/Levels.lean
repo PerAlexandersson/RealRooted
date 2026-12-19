@@ -432,12 +432,7 @@ theorem isRealRootedIn_Ioo_T_sub_C_and_hasSimpleRoots {n : ℕ} (hn : n ≠ 0) {
           hU] at hpell
         norm_num at hpell
         have hne : (T ℝ n).eval r - h ≠ 0 := by
-          intro heq
-          rcases hpell with hT | hT
-          · rw [hT] at heq
-            linarith [hh.2]
-          · rw [hT] at heq
-            linarith [hh.1]
+          rcases hpell with hT | hT <;> rw [hT] <;> intro heq <;> linarith [hh.1, hh.2]
         have hder_simple : HasSimpleRoots (T ℝ n).derivative :=
           HasSimpleRoots.of_roots_nodup
             (Polynomial.derivative_ne_zero.mpr (by simp; lia))
@@ -447,25 +442,13 @@ theorem isRealRootedIn_Ioo_T_sub_C_and_hasSimpleRoots {n : ℕ} (hn : n ≠ 0) {
     exact hstrict.2.2
   refine ⟨hsplits, hsimple, ?_⟩
   intro r hr
-  have hlevel_ne : T ℝ n - C h ≠ 0 := by
-    intro hzero
-    have hdegree := natDegree_T_sub_C (n := n) h
-    rw [hzero] at hdegree
-    exact hn hdegree.symm
-  have hroot : (T ℝ n).eval r = h := by
-    have hroot0 := (Polynomial.mem_roots hlevel_ne).mp hr
-    rw [Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_C,
-      sub_eq_zero] at hroot0
-    exact hroot0
+  obtain ⟨-, hroot0⟩ := Polynomial.mem_roots'.mp hr
+  have hroot : (T ℝ n).eval r = h := by simpa [sub_eq_zero] using hroot0
   have hr_closed := T_sub_C_roots_mem_Icc hn hh_closed r hr
-  have hstrict_abs : |r| < 1 := by
-    apply lt_of_le_of_ne (abs_le.mpr hr_closed)
-    intro habs
-    have hT_ge := one_le_abs_eval_T_real (n : ℤ) (le_of_eq habs.symm)
-    have hh_abs : |h| < 1 := abs_lt.mpr hh
-    rw [hroot] at hT_ge
-    linarith
-  exact abs_lt.mp hstrict_abs
+  refine abs_lt.mp (lt_of_le_of_ne (abs_le.mpr hr_closed) fun habs => ?_)
+  have hT_ge := one_le_abs_eval_T_real (n : ℤ) (le_of_eq habs.symm)
+  rw [hroot] at hT_ge
+  linarith [abs_lt.mpr hh]
 
 /-- Affine substitution and scalar multiplication preserve splitting of an
 admissible positive-index Chebyshev level. -/

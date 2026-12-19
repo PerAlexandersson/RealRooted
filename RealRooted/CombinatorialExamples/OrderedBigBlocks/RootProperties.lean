@@ -359,67 +359,36 @@ private lemma realRooted_X_mul {f : Polynomial ℝ} {d : ℕ} {α : Fin d → �
     dsimp only [α']; simp [i.isLt]
   rw [hprod]; ring
 
-private lemma lemma_1_3_shift_iff {d e : ℕ} {α : Fin d → ℝ} {β : Fin e → ℝ}
+private theorem lemma_1_3_shift_iff {d e : ℕ} {α : Fin d → ℝ} {β : Fin e → ℝ}
     (hneg_α : ∀ k : Fin d, α k < 0) (hneg_β : ∀ k : Fin e, β k < 0)
     (hdeg : (e = d ∧ 0 < d) ∨ e = d + 1) :
     TupleStrictInterlace α β ↔
       TupleStrictInterlace β (fun i : Fin (d + 1) => if hi : i.val < d then α ⟨i.val, hi⟩ else
           0) := by
-  set α' : Fin (d + 1) → ℝ := fun i => if hi : i.val < d then α ⟨i.val, hi⟩ else 0
-  have hα'_lt : ∀ (k : Fin d), α' ⟨k.val, by lia⟩ = α k := by
-    intro k; dsimp only [α']; simp [k.isLt]
-  have hα'_last : α' ⟨d, by lia⟩ = 0 := by dsimp only [α']; simp
   rcases hdeg with ⟨rfl, hdpos⟩ | rfl
-  · -- `e = d`, `0 < d`: `d + 1 = e + 1`
+  · simp only [TupleStrictInterlace, hdpos, Fin.cast_eq_self, Fin.forall_iff, true_and,
+      exists_const, Fin.eta, Nat.left_eq_add, one_ne_zero, IsEmpty.exists_iff, or_false,
+      Fin.val_cast, Fin.is_lt, ↓reduceDIte, Nat.add_eq_left,
+      exists_and_left, exists_true_left, false_or, and_congr_right_iff]
+    intro _
+    refine forall₂_congr fun i h => ?_
+    by_cases hk : i + 1 < e <;> simp [hk, hneg_β ⟨i, h⟩]
+  · simp only [TupleStrictInterlace, Fin.forall_iff, Fin.cast_mk, Nat.add_eq_left,
+      one_ne_zero, IsEmpty.exists_iff, exists_true_left, false_or,
+      lt_add_iff_pos_left, Order.lt_add_one_iff, zero_le, Fin.cast_eq_self,
+      Order.add_one_le_iff, true_and, Nat.left_eq_add, or_false]
     constructor
-    · intro h
-      rcases h with ⟨_, _, h1, h2⟩ | ⟨heq, _, _⟩
-      · refine Or.inr ⟨rfl, ?_, ?_⟩
-        · intro k; rw [hα'_lt k]; exact h1 k
-        · intro k
-          by_cases hk : k.val + 1 < e
-          · have : α' ⟨k.val + 1, by lia⟩ = α ⟨k.val + 1, hk⟩ := hα'_lt ⟨k.val + 1, hk⟩
-            rw [this]; exact h2 k hk
-          · have hkeq : k.val + 1 = e := by have := k.isLt; lia
-            have : (⟨k.val + 1, by lia⟩ : Fin (e + 1)) = ⟨e, by lia⟩ := Fin.ext hkeq
-            rw [this, hα'_last]; exact hneg_β k
-      · lia
-    · intro h
-      rcases h with ⟨heq, _, _, _⟩ | ⟨_, h1, h2⟩
-      · lia
-      · refine Or.inl ⟨rfl, hdpos, ?_, ?_⟩
-        · intro k; have := h1 k; rwa [hα'_lt k] at this
-        · intro k hk; have := h2 k; rwa [hα'_lt ⟨k.val + 1, hk⟩] at this
-  · -- `e = d + 1`: `d + 1 = e`
-    constructor
-    · intro h
-      rcases h with ⟨heq, _, _, _⟩ | ⟨_, h1, h2⟩
-      · lia
-      · refine Or.inl ⟨rfl, by lia, ?_, ?_⟩
-        · intro k
-          simp only [Fin.cast_refl, id_eq]
-          by_cases hk : k.val < d
-          · have : α' k = α ⟨k.val, hk⟩ := hα'_lt ⟨k.val, hk⟩
-            rw [this]; exact h1 ⟨k.val, hk⟩
-          · have hkeq : k = ⟨d, by lia⟩ := Fin.ext (by dsimp; have := k.isLt; lia)
-            rw [hkeq, hα'_last]; exact hneg_β ⟨d, by lia⟩
-        · intro k hk
-          simp only [Fin.cast_refl, id_eq]
-          have hk' : k.val < d := by lia
-          have : α' k = α ⟨k.val, hk'⟩ := hα'_lt ⟨k.val, hk'⟩
-          rw [this]; exact h2 ⟨k.val, hk'⟩
-    · intro h
-      rcases h with ⟨_, _, h1, h2⟩ | ⟨heq, _, _⟩
-      · refine Or.inr ⟨rfl, ?_, ?_⟩
-        · intro k
-          have := h1 ⟨k.val, by lia⟩
-          simp only [Fin.cast_refl, id_eq] at this
-          rwa [hα'_lt k] at this
-        · intro k
-          have := h2 ⟨k.val, by lia⟩ (by dsimp; lia)
-          simp only [Fin.cast_refl, id_eq] at this
-          rwa [hα'_lt k] at this
-      · lia
+    · rintro ⟨h1, h2⟩
+      refine ⟨fun i hi => ?_, fun i hi hk => ?_⟩
+      · by_cases hk : i < d
+        · simp [hk, h1 i hk]
+        · obtain rfl : i = d := by lia
+          simpa using hneg_β _
+      · simp [hk, h2 i hk]
+    · rintro ⟨h1, h2⟩
+      refine ⟨fun i hi => ?_, fun i hi => ?_⟩
+      · simpa [hi] using h1 i (by lia)
+      · simpa [hi] using h2 i hi.le hi
 
 /-- **Lemma 1.4 (Sandwich Lemma):**
     If `f₁, f₂, f₃` have the same degree `d`, `f₁ ≺ f₂ ≺ f₃`, `f₁ ≺_str g`, and `f₃ ≺_str g`,

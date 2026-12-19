@@ -109,59 +109,24 @@ theorem isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg_o
   have hflc0 : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf0
   have hglc0 : g.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hg0
   rcases lt_or_gt_of_ne hflc0 with hfneg | hfpos
+  · have hall_left : AllComboRealRooted (-f) g := by simpa using hall.C_mul_left (c := -1)
+    have hnfp : HasPosLeadingCoeff (-f) := by simpa [HasPosLeadingCoeff] using hfneg
+    rcases lt_or_gt_of_ne hglc0 with hgneg | hgpos
+    · have hall' : AllComboRealRooted (-f) (-g) := by
+        simpa using hall_left.C_mul_right (c := -1)
+      simpa using (isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
+        hnfp (by simpa [HasPosLeadingCoeff] using hgneg) hall'
+        (fun x => by rw [wronskian_neg_left, wronskian_neg_right, neg_neg]; exact hW x)).neg_neg
+    · simpa using (isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
+        hgpos hnfp hall_left.comm
+        (fun x => by rw [wronskian_neg_left, wronskian_neg_eq]; exact hW x)).swap_neg.neg_neg
   · rcases lt_or_gt_of_ne hglc0 with hgneg | hgpos
-    · have hnfp : HasPosLeadingCoeff (-f) := by
-        unfold HasPosLeadingCoeff
-        simp only [leadingCoeff_neg]
-        linarith
-      have hngp : HasPosLeadingCoeff (-g) := by
-        unfold HasPosLeadingCoeff
-        simp only [leadingCoeff_neg]
-        linarith
-      have hall_left : AllComboRealRooted (-f) g := by simpa using hall.C_mul_left (c := -1)
-      have hall' : AllComboRealRooted (-f) (-g) := by simpa using hall_left.C_mul_right (c := -1)
-      have hW' : ∀ x : ℝ, 0 ≤ (wronskian (-g) (-f)).eval x := by
-        intro x
-        rw [wronskian_neg_left, wronskian_neg_right, neg_neg]
-        exact hW x
-      have hstable :=
-        isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
-          hnfp hngp hall' hW'
-      simpa using hstable.neg_neg
-    · have hnfp : HasPosLeadingCoeff (-f) := by
-        unfold HasPosLeadingCoeff
-        simp only [leadingCoeff_neg]
-        linarith
-      have hall_left : AllComboRealRooted (-f) g := by simpa using hall.C_mul_left (c := -1)
-      have hall' : AllComboRealRooted g (-f) :=
-        hall_left.comm
-      have hW' : ∀ x : ℝ, 0 ≤ (wronskian (-f) g).eval x := by
-        intro x
-        rw [wronskian_neg_left, wronskian_neg_eq]
-        exact hW x
-      have hstable :=
-        isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
-          hgpos hnfp hall' hW'
-      simpa using hstable.swap_neg.neg_neg
-  · rcases lt_or_gt_of_ne hglc0 with hgneg | hgpos
-    · have hngp : HasPosLeadingCoeff (-g) := by
-        unfold HasPosLeadingCoeff
-        simp only [leadingCoeff_neg]
-        linarith
-      have hall_right : AllComboRealRooted f (-g) := by simpa using hall.C_mul_right (c := -1)
-      have hall' : AllComboRealRooted (-g) f :=
-        hall_right.comm
-      have hW' : ∀ x : ℝ, 0 ≤ (wronskian f (-g)).eval x := by
-        intro x
-        rw [wronskian_neg_right, wronskian_neg_eq]
-        exact hW x
-      have hstable :=
-        isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
-          hngp hfpos hall' hW'
-      simpa using hstable.swap_neg
-    · exact
-        isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
-          hfpos hgpos hall hW
+    · have hall_right : AllComboRealRooted f (-g) := by simpa using hall.C_mul_right (c := -1)
+      simpa using (isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
+        (by simpa [HasPosLeadingCoeff] using hgneg) hfpos hall_right.comm
+        (fun x => by rw [wronskian_neg_right, wronskian_neg_eq]; exact hW x)).swap_neg
+    · exact isUpperHalfPlaneStablePencil_of_allComboRealRooted_of_wronskian_nonneg
+        hfpos hgpos hall hW
 
 /-- Zero-aware oriented Obreschkoff criterion: either both endpoints vanish,
 or their two-parameter pencil is upper-half-plane stable. -/

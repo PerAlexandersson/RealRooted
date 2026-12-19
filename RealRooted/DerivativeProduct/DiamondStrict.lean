@@ -44,34 +44,19 @@ theorem isRoot_of_splits_segment_of_one_lt_rootMultiplicity {f h : ℝ[X]} {ε r
   have hB := hseg ε ⟨by linarith, le_rfl⟩
   have hcompat : Compatible A B := by
     intro a b ha hb
-    by_cases hab : a + b = 0
-    · have ha0 : a = 0 := by linarith
-      have hb0 : b = 0 := by linarith
-      left
-      simp [ha0, hb0]
-    have habpos : 0 < a + b := lt_of_le_of_ne (add_nonneg ha hb) (Ne.symm hab)
+    rcases (add_nonneg ha hb).eq_or_lt with hab | habpos
+    · left
+      simp [show a = 0 by linarith, show b = 0 by linarith]
     let s := ε * (b - a) / (a + b)
-    have hs : s ∈ Icc (-ε) ε := by
-      constructor
-      · apply (le_div_iff₀ habpos).mpr
-        nlinarith
-      · apply (div_le_iff₀ habpos).mpr
-        nlinarith
+    have hs : s ∈ Icc (-ε) ε :=
+      ⟨(le_div_iff₀ habpos).mpr (by nlinarith), (div_le_iff₀ habpos).mpr (by nlinarith)⟩
     have heq : C a * A + C b * B = C (a + b) * (f + C s * h) := by
-      have hmul : (a + b) * s = ε * (b - a) := by
-        dsimp [s]
-        field_simp
-      dsimp [A, B]
-      calc
-        C a * (f + C (-ε) * h) + C b * (f + C ε * h) =
-            C (a + b) * f + C (ε * (b - a)) * h := by
-          simp only [map_add, map_sub, map_mul, map_neg]
-          ring
-        _ = C (a + b) * (f + C s * h) := by
-          rw [mul_add, ← mul_assoc, ← C_mul, hmul]
+      have hmul := congrArg C (show (a + b) * s = ε * (b - a) by dsimp [s]; field_simp)
+      simp only [map_add, map_mul, map_sub, map_neg, A, B] at hmul ⊢
+      linear_combination (-h) * hmul
     right
     rw [heq]
-    exact ⟨mul_ne_zero (C_ne_zero.mpr hab) (hseg s hs).1.ne_zero,
+    exact ⟨mul_ne_zero (C_ne_zero.mpr habpos.ne') (hseg s hs).1.ne_zero,
       (hseg s hs).2.C_mul _⟩
   obtain ⟨q, hAq, hBq⟩ :=
     chudnovskySeymour_compatiblePairHasCommonInterleaver hA.1 hB.1 hcompat

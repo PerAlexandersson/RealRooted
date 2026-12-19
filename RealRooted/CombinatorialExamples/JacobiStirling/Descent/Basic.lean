@@ -103,26 +103,16 @@ theorem isGood_descentPoly {k : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 k
     have hT : S ∩ Finset.Icc 1 k ⊆ Finset.Icc 1 k := Finset.inter_subset_right
     have hTcard : (S ∩ Finset.Icc 1 k).card ≤ k := by simpa using Finset.card_le_card hT
     have hcard : S.card = (S ∩ Finset.Icc 1 k).card + if k + 1 ∈ S then 1 else 0 := by
-      have hsplit : S = (S ∩ Finset.Icc 1 k) ∪ (S ∩ {k + 1}) := by
+      have hE : S ∩ Finset.Icc 1 k = S.erase (k + 1) := by
         ext x
-        constructor
-        · intro hx
-          have := Finset.mem_Icc.mp (hS hx)
-          rcases lt_or_eq_of_le this.2 with h | h
-          · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hx, Finset.mem_Icc.mpr
-              ⟨this.1, by lia⟩⟩)
-          · exact Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨hx, by simp [h]⟩)
-        · intro hx
-          rcases Finset.mem_union.mp hx with h | h <;> exact (Finset.mem_inter.mp h).1
-      conv_lhs => rw [hsplit]
-      rw [Finset.card_union_of_disjoint]
-      · split_ifs with h
-        · simp [Finset.inter_singleton_of_mem h]
-        · simp [Finset.inter_singleton_of_notMem h]
-      · refine Finset.disjoint_left.mpr fun x hx hx' => ?_
-        have h1 := Finset.mem_Icc.mp (Finset.mem_inter.mp hx).2
-        have h2 := Finset.mem_singleton.mp (Finset.mem_inter.mp hx').2
+        simp only [Finset.mem_inter, Finset.mem_erase, Finset.mem_Icc]
+        refine ⟨fun h => ⟨by lia, h.1⟩, fun h => ⟨h.2, (Finset.mem_Icc.mp (hS h.2)).1, ?_⟩⟩
+        have := (Finset.mem_Icc.mp (hS h.2)).2
         lia
+      split_ifs with h
+      · rw [hE, Finset.card_erase_add_one h]
+      · rw [hE, Finset.erase_eq_of_notMem h]
+        rfl
     rcases Nat.eq_zero_or_pos k with rfl | hkpos
     · -- `k + 1 = 1`: the base cases `A_{1,∅} = 1 + x` and `A_{1,{1}} = 1`.
       have hT0 : S ∩ Finset.Icc 1 0 = ∅ := by simp
@@ -144,17 +134,11 @@ theorem isGood_descentPoly {k : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 k
     obtain ⟨h1, -⟩ := hgood.insertion_and_strictInterl hL
     by_cases hmem : k + 1 ∈ S
     · rw [descentPoly_succ_of_mem hmem]
-      have : 2 * (k + 1) - S.card - 1 = 2 * k - T.card - 1 + 1 := by
-        rw [hcard]
-        simp only [hmem, ↓reduceIte]
-        lia
-      rwa [this]
+      simp only [hmem, ↓reduceIte] at hcard
+      rwa [show 2 * (k + 1) - S.card - 1 = 2 * k - T.card - 1 + 1 by lia]
     · rw [descentPoly_succ_of_not_mem hmem]
-      have : 2 * (k + 1) - S.card - 1 = 2 * k - T.card - 1 + 1 + 1 := by
-        rw [hcard]
-        simp only [hmem, ↓reduceIte]
-        lia
-      rw [this]
+      simp only [hmem, ↓reduceIte] at hcard
+      rw [show 2 * (k + 1) - S.card - 1 = 2 * k - T.card - 1 + 1 + 1 by lia]
       exact (h1.insertion_and_strictInterl (by lia)).1
 
 /-- The roots of `A_{k,S}` are negative. -/

@@ -37,57 +37,40 @@ theorem isOrderedPFTriple_threeState_step {F B C : ℝ[X]} (h : IsOrderedPFTripl
   let K := C + Polynomial.C w * B
   have hD : IsPFPolynomial D := hB.add_of_interl hF hBF
   have hwB := hB.const_mul hw
-  have hwF := hF.const_mul hw
-  have hK : IsPFPolynomial K :=
-    hC.add_of_interl hwB (hCB.C_mul_right_of_nonneg hw.le)
-  have hKB : Interl K B :=
-    interl_add_left_of_common_right_of_nonneg hCB
-      (hB.interl_self.C_mul_left_of_nonneg hw.le)
-      hC.hasNonnegCoeffs hwB.hasNonnegCoeffs
+  have hwD := hD.const_mul hw
+  have hK : IsPFPolynomial K := hC.add_of_interl hwB (hCB.C_mul_right_of_nonneg hw.le)
+  have nC := hC.hasNonnegCoeffs
+  have nB := hB.hasNonnegCoeffs
+  have nF := hF.hasNonnegCoeffs
+  have nK := hK.hasNonnegCoeffs
+  have nXK := hK.X_mul.hasNonnegCoeffs
   have hKF : Interl K F :=
-    interl_add_left_of_common_right_of_nonneg hCF
-      (hBF.C_mul_left_of_nonneg hw.le)
-      hC.hasNonnegCoeffs hwB.hasNonnegCoeffs
-  have hKD : Interl K D :=
-    interl_add_right_of_common_left_of_nonneg hKB hKF
-      hB.hasNonnegCoeffs hF.hasNonnegCoeffs
-  have hDF : Interl D F :=
-    interl_add_left_of_common_right_of_nonneg hBF hF.interl_self
-      hB.hasNonnegCoeffs hF.hasNonnegCoeffs
-  have hCD : Interl C D :=
-    interl_add_right_of_common_left_of_nonneg hCB hCF
-      hB.hasNonnegCoeffs hF.hasNonnegCoeffs
+    interl_add_left_of_common_right_of_nonneg hCF (hBF.C_mul_left_of_nonneg hw.le) nC
+      hwB.hasNonnegCoeffs
+  have hDF : Interl D F := interl_add_left_of_common_right_of_nonneg hBF hF.interl_self nB nF
+  have hCD : Interl C D := interl_add_right_of_common_left_of_nonneg hCB hCF nB nF
+  have hFXK : Interl F (X * K) := interl_mul_X_of_interl hKF nK nF
   have hnextC : IsPFPolynomial (C + Polynomial.C w * D) :=
-    hC.add_of_interl (hD.const_mul hw) (hCD.C_mul_right_of_nonneg hw.le)
-  have hnextCD : Interl (C + Polynomial.C w * D) D :=
-    interl_add_left_of_common_right_of_nonneg hCD
-      (hD.interl_self.C_mul_left_of_nonneg hw.le)
-      hC.hasNonnegCoeffs (hD.const_mul hw).hasNonnegCoeffs
-  have hnextCF : Interl (C + Polynomial.C w * D) F :=
-    interl_add_left_of_common_right_of_nonneg hCF
-      (hDF.C_mul_left_of_nonneg hw.le)
-      hC.hasNonnegCoeffs (hD.const_mul hw).hasNonnegCoeffs
-  have hform : C + Polynomial.C w * D = K + Polynomial.C w * F := by
-    dsimp [D, K]
-    ring
-  have hKnextC : Interl K (C + Polynomial.C w * D) := by
+    hC.add_of_interl hwD (hCD.C_mul_right_of_nonneg hw.le)
+  refine ⟨⟨hnextC, hD, hF.add_of_interl hK.X_mul hFXK, ?_, ?_, ?_⟩, ?_⟩
+  · exact interl_add_left_of_common_right_of_nonneg hCD
+      (hD.interl_self.C_mul_left_of_nonneg hw.le) nC hwD.hasNonnegCoeffs
+  · refine interl_add_right_of_common_left_of_nonneg
+      (interl_add_left_of_common_right_of_nonneg hCF (hDF.C_mul_left_of_nonneg hw.le) nC
+        hwD.hasNonnegCoeffs)
+      (interl_mul_X_of_interl ?_ nK hnextC.hasNonnegCoeffs) nF nXK
+    have hform : C + Polynomial.C w * D = K + Polynomial.C w * F := by
+      dsimp [D, K]
+      ring
     rw [hform]
     exact interl_add_right_of_common_left_of_nonneg hK.interl_self
-      (hKF.C_mul_right_of_nonneg hw.le) hK.hasNonnegCoeffs hwF.hasNonnegCoeffs
-  have hDXK : Interl D (X * K) :=
-    interl_mul_X_of_interl hKD hK.hasNonnegCoeffs hD.hasNonnegCoeffs
-  have hnextCXK : Interl (C + Polynomial.C w * D) (X * K) :=
-    interl_mul_X_of_interl hKnextC hK.hasNonnegCoeffs hnextC.hasNonnegCoeffs
-  have hFXK : Interl F (X * K) :=
-    interl_mul_X_of_interl hKF hK.hasNonnegCoeffs hF.hasNonnegCoeffs
-  have hnextF := hF.add_of_interl hK.X_mul hFXK
-  refine ⟨⟨hnextC, hD, hnextF, hnextCD, ?_, ?_⟩, ?_⟩
-  · exact interl_add_right_of_common_left_of_nonneg hnextCF hnextCXK
-      hF.hasNonnegCoeffs hK.X_mul.hasNonnegCoeffs
-  · exact interl_add_right_of_common_left_of_nonneg hDF hDXK
-      hF.hasNonnegCoeffs hK.X_mul.hasNonnegCoeffs
-  · exact interl_add_right_of_common_left_of_nonneg hF.interl_self hFXK
-      hF.hasNonnegCoeffs hK.X_mul.hasNonnegCoeffs
+      (hKF.C_mul_right_of_nonneg hw.le) nK (hF.const_mul hw).hasNonnegCoeffs
+  · exact interl_add_right_of_common_left_of_nonneg hDF
+      (interl_mul_X_of_interl (interl_add_right_of_common_left_of_nonneg
+        (interl_add_left_of_common_right_of_nonneg hCB
+          (hB.interl_self.C_mul_left_of_nonneg hw.le) nC hwB.hasNonnegCoeffs)
+        hKF nB nF) nK hD.hasNonnegCoeffs) nF nXK
+  · exact interl_add_right_of_common_left_of_nonneg hF.interl_self hFXK nF nXK
 
 /-- A three-state recurrence with rank-zero data `(1, 0, 0)`.
 The arbitrary weights are required to be positive by the theorems below. -/

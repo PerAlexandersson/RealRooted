@@ -27,7 +27,7 @@ noncomputable section
 namespace RealRooted.JacobiDeformation
 
 /-- A Newton summand equals its normalized Pfaff--Saalschütz summand. -/
-private lemma newton_summand_eq_pfaffSaalschutz (m j k : ℕ) (hjm : j ≤ m) (hkj : k ≤ j)
+private theorem newton_summand_eq_pfaffSaalschutz (m j k : ℕ) (hjm : j ≤ m) (hkj : k ≤ j)
     (s delta a b c : ℝ) (ha : a = (j : ℝ) + s - 1) (hb : b = 1 - delta)
     (hc : c = 1 - (m : ℝ) - delta)
     (hposR : ∀ l : ℕ, 0 < risingFactorial ((m : ℝ) + s) l)
@@ -41,52 +41,33 @@ private lemma newton_summand_eq_pfaffSaalschutz (m j k : ℕ) (hjm : j ≤ m) (h
         risingFactorial (c + (k : ℝ)) (j - k) *
         risingFactorial (c - a - b) (j - k))) /
         (risingFactorial c j * risingFactorial (c - a - b) j) := by
-  have hkm : k ≤ m := le_trans hkj hjm
-  have hFne := ne_of_gt (hposF k hkm)
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hkj
+  rw [Nat.add_sub_cancel_left]
+  have hFne := ne_of_gt (hposF k (by lia))
   have hRne := ne_of_gt (hposR k)
   have hfacne : (k.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
-  have e1 : risingFactorial c k * risingFactorial (c + (k : ℝ)) (j - k) =
-      risingFactorial c j := by
-    rw [← risingFactorial_add]
-    congr 1
-    lia
-  have e2 : risingFactorial (c - a - b) (j - k) *
-      ((-1) ^ k * risingFactorial ((m : ℝ) + s) k) =
-      risingFactorial (c - a - b) j := by
-    have harg : (c - a - b) + ((j - k : ℕ) : ℝ) =
-        1 - ((m : ℝ) + s) - (k : ℝ) := by
-      have hcast : ((j - k : ℕ) : ℝ) = (j : ℝ) - (k : ℝ) := by
-        push_cast [Nat.cast_sub hkj]
-        ring
-      rw [hc, ha, hb, hcast]
-      ring
-    have hsplit : risingFactorial (c - a - b) ((j - k) + k) =
-        risingFactorial (c - a - b) (j - k) *
-          risingFactorial ((c - a - b) + ((j - k : ℕ) : ℝ)) k :=
-      risingFactorial_add _ _ _
-    rw [harg, risingFactorial_one_sub] at hsplit
-    rw [← hsplit]
-    congr 1
-    lia
-  have e3 : risingFactorial c k =
-      (-1) ^ k * fallingFactorial ((m : ℝ) + delta - 1) k := by
-    have : c = -((m : ℝ) + delta - 1) := by rw [hc]; ring
-    rw [this, risingFactorial_neg]
-  have e4 : (j.choose k : ℝ) * (k.factorial : ℝ) = fallingFactorial (j : ℝ) k :=
-    choose_mul_factorial_eq_fallingFactorial j k
-  have e23 : risingFactorial c j * risingFactorial (c - a - b) j =
+  have e1 := risingFactorial_add c k d
+  have e2 : risingFactorial (c - a - b) d * ((-1) ^ k * risingFactorial ((m : ℝ) + s) k) =
+      risingFactorial (c - a - b) (k + d) := by
+    rw [add_comm k d, risingFactorial_add, ← risingFactorial_one_sub]
+    congr 2
+    rw [hc, ha, hb]
+    push_cast
+    ring
+  have e3 : risingFactorial c k = (-1) ^ k * fallingFactorial ((m : ℝ) + delta - 1) k := by
+    rw [← risingFactorial_neg, hc]
+    ring_nf
+  have e23 : risingFactorial c (k + d) * risingFactorial (c - a - b) (k + d) =
       (fallingFactorial ((m : ℝ) + delta - 1) k * risingFactorial ((m : ℝ) + s) k) *
-        (risingFactorial (c + (k : ℝ)) (j - k) *
-          risingFactorial (c - a - b) (j - k)) := by
-    rw [← e1, ← e2, e3]
+        (risingFactorial (c + (k : ℝ)) d * risingFactorial (c - a - b) d) := by
+    rw [e1, ← e2, e3]
     have hsq : ((-1 : ℝ)) ^ k * ((-1 : ℝ)) ^ k = 1 := by
       rw [← mul_pow]
       norm_num
     linear_combination
       (fallingFactorial ((m : ℝ) + delta - 1) k * risingFactorial ((m : ℝ) + s) k *
-        risingFactorial (c + (k : ℝ)) (j - k) *
-        risingFactorial (c - a - b) (j - k)) * hsq
-  rw [eq_div_iff (mul_ne_zero hCjne hDjne), e23, ← e4]
+        risingFactorial (c + (k : ℝ)) d * risingFactorial (c - a - b) d) * hsq
+  rw [eq_div_iff (mul_ne_zero hCjne hDjne), e23, ← choose_mul_factorial_eq_fallingFactorial]
   field_simp
 
 /-- The Pochhammer form of the Newton expansion: for `j ≤ m`, `s > 0` and

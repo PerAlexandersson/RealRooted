@@ -465,54 +465,34 @@ theorem hasDerivAt_jacobiBetaOneInner_shiftedJacobiMonic_alpha (n : ℕ)
       (jacobiBetaOneInner α (shiftedJacobiMonicAlphaDeriv n α 1) q +
         jacobiBetaOneLogFunctional α
           (shiftedJacobiMonic n α 1 * q)) α := by
-  have hp_repr : ∀ a : ℝ,
-      shiftedJacobiMonic n a 1 =
-        ∑ k ∈ Finset.range (n + 1),
-          C ((shiftedJacobiMonic n a 1).coeff k) * X ^ k :=
+  have hp_repr : ∀ a : ℝ, shiftedJacobiMonic n a 1 =
+      ∑ k ∈ Finset.range (n + 1), C ((shiftedJacobiMonic n a 1).coeff k) * X ^ k :=
     fun a => (shiftedJacobiMonic n a 1).as_sum_range_C_mul_X_pow'
       (Nat.lt_succ_of_le (natDegree_shiftedJacobiMonic_le n a 1))
-  have hfun :
-      (fun a => jacobiBetaOneInner a (shiftedJacobiMonic n a 1) q) =
-        fun a => ∑ k ∈ Finset.range (n + 1),
-          (shiftedJacobiMonic n a 1).coeff k *
-            jacobiBetaOneInner a (X ^ k) q := by
+  have hfun : (fun a => jacobiBetaOneInner a (shiftedJacobiMonic n a 1) q) = fun a =>
+      ∑ k ∈ Finset.range (n + 1),
+        (shiftedJacobiMonic n a 1).coeff k * jacobiBetaOneInner a (X ^ k) q := by
     funext a
     nth_rewrite 1 [hp_repr a]
     rw [jacobiBetaOneInner_sum_left]
     simp only [jacobiBetaOneInner_C_mul_left]
-  have hterm : ∀ k ∈ Finset.range (n + 1),
-      HasDerivAt
-        (fun a => (shiftedJacobiMonic n a 1).coeff k *
-          jacobiBetaOneInner a (X ^ k) q)
-        (deriv (fun a => (shiftedJacobiMonic n a 1).coeff k) α *
-            jacobiBetaOneInner α (X ^ k) q +
-          (shiftedJacobiMonic n α 1).coeff k *
-            jacobiBetaOneLogFunctional α (X ^ k * q)) α := by
-    intro k hk
-    have hc :=
-      (differentiableAt_shiftedJacobiMonic_coeff_alpha n k
-        (α := α) (β := 1) hα (by norm_num)).hasDerivAt
-    exact hc.mul (by
-      simpa only [jacobiBetaOneInner, Polynomial.momentPairing, jacobiBetaOneFunctional] using
-        hasDerivAt_jacobiBetaOneFunctional hα (X ^ k * q))
-  have hsum := HasDerivAt.fun_sum hterm
-  have hfirst :
-      (∑ k ∈ Finset.range (n + 1),
-        deriv (fun a => (shiftedJacobiMonic n a 1).coeff k) α *
-          jacobiBetaOneInner α (X ^ k) q) =
+  have hd : ∀ k : ℕ, HasDerivAt (fun a => jacobiBetaOneInner a (X ^ k) q)
+      (jacobiBetaOneLogFunctional α (X ^ k * q)) α := fun k => by
+    simpa only [jacobiBetaOneInner, Polynomial.momentPairing, jacobiBetaOneFunctional] using
+      hasDerivAt_jacobiBetaOneFunctional hα (X ^ k * q)
+  have hsum := HasDerivAt.fun_sum (u := Finset.range (n + 1)) fun k _ =>
+    (differentiableAt_shiftedJacobiMonic_coeff_alpha n k (α := α) (β := 1) hα
+      (by norm_num)).hasDerivAt.mul (hd k)
+  have hfirst : (∑ k ∈ Finset.range (n + 1),
+      deriv (fun a => (shiftedJacobiMonic n a 1).coeff k) α * jacobiBetaOneInner α (X ^ k) q) =
         jacobiBetaOneInner α (shiftedJacobiMonicAlphaDeriv n α 1) q := by
     rw [Finset.sum_range_succ,
-      (hasDerivAt_shiftedJacobiMonic_coeff_natDegree_alpha n hα
-        (by norm_num)).deriv,
-      zero_mul, add_zero, shiftedJacobiMonicAlphaDeriv,
-      jacobiBetaOneInner_sum_left]
+      (hasDerivAt_shiftedJacobiMonic_coeff_natDegree_alpha n hα (by norm_num)).deriv,
+      zero_mul, add_zero, shiftedJacobiMonicAlphaDeriv, jacobiBetaOneInner_sum_left]
     simp only [jacobiBetaOneInner_C_mul_left]
-  have hsecond :
-      (∑ k ∈ Finset.range (n + 1),
-        (shiftedJacobiMonic n α 1).coeff k *
-          jacobiBetaOneLogFunctional α (X ^ k * q)) =
-        jacobiBetaOneLogFunctional α
-          (shiftedJacobiMonic n α 1 * q) := by
+  have hsecond : (∑ k ∈ Finset.range (n + 1),
+      (shiftedJacobiMonic n α 1).coeff k * jacobiBetaOneLogFunctional α (X ^ k * q)) =
+        jacobiBetaOneLogFunctional α (shiftedJacobiMonic n α 1 * q) := by
     conv_rhs => rw [hp_repr α]
     rw [Finset.sum_mul, jacobiBetaOneLogFunctional_sum]
     simp only [mul_assoc, jacobiBetaOneLogFunctional_C_mul]
