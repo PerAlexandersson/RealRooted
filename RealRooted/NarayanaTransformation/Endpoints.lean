@@ -99,53 +99,28 @@ theorem IsPFPolynomial.narayanaTransform :
   · left
     simp [hp0, RealRooted.narayanaTransform]
   · right
-    set n := p.natDegree with hn
-    have hpdeg : p.natDegree ≤ n := by rw [hn]
-    have hqdeg : (RealRooted.narayanaTransform m p).natDegree ≤ n := by
-      simpa [hn] using natDegree_narayanaTransform_le m p
-    have hpcoeff : p.coeff n ≠ 0 := by
-      rw [hn, Polynomial.coeff_natDegree]
-      exact Polynomial.leadingCoeff_ne_zero.mpr hp0
-    have hfdeg : (degreeSignFlip n p).natDegree = n :=
-      natDegree_degreeSignFlip_eq_of_coeff_ne_zero hpcoeff
-    have hflead : 0 < (degreeSignFlip n p).leadingCoeff := by
-      rw [leadingCoeff_degreeSignFlip_of_coeff_ne_zero hpcoeff, hn,
-        Polynomial.coeff_natDegree]
-      exact hp.hasNonnegCoeffs.pos_leadingCoeff hp0
-    have hNdeg : (narayanaPolynomial m n).natDegree ≤ n := by rw [natDegree_narayanaPolynomial]
+    set n := p.natDegree
+    have hpcoeff : p.coeff n ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hp0
     have hNcoeff : (narayanaPolynomial m n).coeff n ≠ 0 := by simp
-    have hgdeg : (degreeSignFlip n (narayanaPolynomial m n)).natDegree = n :=
-      natDegree_degreeSignFlip_eq_of_coeff_ne_zero hNcoeff
-    have hglead : 0 < (degreeSignFlip n (narayanaPolynomial m n)).leadingCoeff := by
-      rw [leadingCoeff_degreeSignFlip_of_coeff_ne_zero hNcoeff,
-        coeff_narayanaPolynomial_of_le le_rfl]
-      simp
-    have hfroots : HasOnlyNonnegRoots (degreeSignFlip n p) :=
-      hp.hasOnlyNonposRoots.degreeSignFlip_hasOnlyNonnegRoots hpdeg
-    have hgroots : HasOnlyNonnegRoots (degreeSignFlip n (narayanaPolynomial m n)) :=
-      (narayanaPolynomialRootLocation m n).hasOnlyNonposRoots
-        |>.degreeSignFlip_hasOnlyNonnegRoots hNdeg
-    have hconv :
-        HasOnlyNonnegRoots
-          (rectangularAdditiveConvolution m n (degreeSignFlip n p)
-            (degreeSignFlip n (narayanaPolynomial m n))) :=
-      rectangularAdditiveConvolutionPreservesNonnegRoots
-        (m := m) (n := n)
-        (f := degreeSignFlip n p)
-        (g := degreeSignFlip n (narayanaPolynomial m n))
-        hfdeg hgdeg hflead hglead hfroots hgroots
-    have hconv_eq :
-        rectangularAdditiveConvolution m n (degreeSignFlip n p)
-            (degreeSignFlip n (narayanaPolynomial m n)) =
-          degreeSignFlip n (RealRooted.narayanaTransform m p) :=
-      rectangularAdditiveConvolution_degreeSignFlip_narayanaPolynomial_eq m n p hpdeg
-    have hsign : HasOnlyNonnegRoots (degreeSignFlip n (RealRooted.narayanaTransform m p)) := by
-      simpa [hconv_eq] using hconv
-    have hsign_splits : (degreeSignFlip n (RealRooted.narayanaTransform m p)).Splits := by
-      rcases hsign with hzero | ⟨hsplits, _⟩
-      · simp [hzero]
-      · exact hsplits
-    exact splits_of_degreeSignFlip_splits hqdeg hsign_splits
+    have hconv := rectangularAdditiveConvolutionPreservesNonnegRoots (m := m)
+      (natDegree_degreeSignFlip_eq_of_coeff_ne_zero hpcoeff)
+      (natDegree_degreeSignFlip_eq_of_coeff_ne_zero hNcoeff)
+      (by rw [leadingCoeff_degreeSignFlip_of_coeff_ne_zero hpcoeff]
+          exact hp.hasNonnegCoeffs.pos_leadingCoeff hp0)
+      (by rw [leadingCoeff_degreeSignFlip_of_coeff_ne_zero hNcoeff,
+            coeff_narayanaPolynomial_of_le le_rfl]
+          simp)
+      (hp.hasOnlyNonposRoots.degreeSignFlip_hasOnlyNonnegRoots le_rfl)
+      ((narayanaPolynomialRootLocation m n).hasOnlyNonposRoots
+        |>.degreeSignFlip_hasOnlyNonnegRoots (by rw [natDegree_narayanaPolynomial]))
+    rw [rectangularAdditiveConvolution_degreeSignFlip_narayanaPolynomial_eq m n p le_rfl]
+      at hconv
+    refine splits_of_degreeSignFlip_splits
+      (show (RealRooted.narayanaTransform m p).natDegree ≤ n from
+        natDegree_narayanaTransform_le m p) ?_
+    rcases hconv with hzero | ⟨hsplits, _⟩
+    · simp [hzero]
+    · exact hsplits
 
 /-- Paper-facing nonpositive-root form of the Narayana transform theorem. -/
 theorem narayanaTransformPreservesNonposRoots :

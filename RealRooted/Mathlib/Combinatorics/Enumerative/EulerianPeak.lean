@@ -280,7 +280,7 @@ private lemma card_filter_eq_of_eq_or_eq_succ {α : Type*}
       intro x hx hv
       rcases hval x hx with h | h <;> lia
 
-private lemma count_des (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (m : ℕ) :
+private theorem count_des (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (m : ℕ) :
     ((range (l.length + 1)).filter
         (fun j => (l.insertIdx j N).descentSet.card = m)).card =
       (if l.descentSet.card = m then l.descentSet.card + 1 else 0) +
@@ -293,29 +293,14 @@ private lemma count_des (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (m : 
       (fun j => (l.insertIdx j N).descentSet.card = d) =
       insert L (l.descentSet.image Nat.succ) := by
     ext j
-    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_image, mem_descentSet_iff_isDes]
-    constructor
-    · rintro ⟨hj, hv⟩
-      have hkey := key j hj
-      simp only [Finset.mem_range] at hj
-      by_cases hjL : j = L
-      · exact Or.inl hjL
-      · right
-        refine ⟨j - 1, ?_, by split_ifs at hkey <;> lia⟩
-        split_ifs at hkey with h1 h2 <;> lia
-    · rintro (rfl | ⟨i, hi, rfl⟩)
-      · refine ⟨by simp, ?_⟩
-        have hkey := key L (by simp)
-        rw [← hL] at hkey
-        have hnot : ¬(0 < L ∧ IsDes l (L - 1)) := by grind [IsDes]
-        simp only [hnot, Nat.lt_irrefl, ite_false] at hkey
-        lia
-      · have hi' := hi
-        unfold IsDes at hi'
-        refine ⟨by simp; lia, ?_⟩
-        have hkey := key (i + 1) (by simp; lia)
-        simp only [add_tsub_cancel_right] at hkey
-        split_ifs at hkey <;> simp_all
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_image, mem_descentSet_iff_isDes,
+      Finset.mem_range]
+    refine ⟨fun ⟨hj, hv⟩ => ?_, fun h => ?_⟩
+    · have hkey := key j (Finset.mem_range.2 hj)
+      split_ifs at hkey <;> grind [IsDes]
+    · have hj : j < L + 1 := by grind [IsDes]
+      have hkey := key j (Finset.mem_range.2 hj)
+      exact ⟨hj, by grind [IsDes]⟩
   have hKc : ((range (L + 1)).filter
       (fun j => (l.insertIdx j N).descentSet.card = d)).card = d + 1 := by
     rw [hK, Finset.card_insert_of_notMem, Finset.card_image_of_injective _
@@ -327,13 +312,7 @@ private lemma count_des (N : ℕ) (l : List ℕ) (hN : ∀ x ∈ l, x < N) (m : 
         (l.insertIdx j N).descentSet.card = d + 1 := by
     intro j hj
     have hkey := key j hj
-    rw [← hL] at hkey
-    have e1 : (if 0 < j ∧ IsDes l (j - 1) then 1 else 0) ≤
-        (if j < L then 1 else 0) := by
-      split_ifs with h1 h2 <;> simp_all [IsDes]
-      lia
-    have e2 : (if j < L then 1 else 0) ≤ 1 := by split_ifs <;> lia
-    lia
+    split_ifs at hkey <;> grind [IsDes]
   have hsub : L + 1 - (d + 1) = L - d := by lia
   simpa only [Finset.card_range, hsub] using card_filter_eq_of_eq_or_eq_succ
     (range (L + 1)) (fun j => (l.insertIdx j N).descentSet.card) d (d + 1) m hval hKc

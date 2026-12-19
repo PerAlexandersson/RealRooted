@@ -590,49 +590,16 @@ theorem Matrix.det_submatrix_monotoneWeightedIncidence
         ∏ i, weight (rows i)
       else 0 := by
   classical
-  let W := Matrix.weightedIncidence block weight
-  change (W.submatrix rows cols).det =
-    if ∀ i, block (rows i) = cols i then
-      ∏ i, weight (rows i)
-    else 0
-  by_cases hdiag : ∀ i, block (rows i) = cols i
-  · rw [ite_eq_left hdiag]
-    have hmatrix :
-        W.submatrix rows cols =
-          Matrix.diagonal (fun i => weight (rows i)) := by
-      ext i j
-      simp only [Matrix.submatrix_apply, W,
-        Matrix.weightedIncidence_apply]
-      rw [hdiag i]
-      by_cases hij : i = j
-      · subst j; simp
-      · simp [hij, hcols.injective.ne hij]
-    rw [hmatrix, Matrix.det_diagonal]
-  · rw [ite_eq_right hdiag, Matrix.det_apply']
-    apply Finset.sum_eq_zero
-    intro sigma hsigma
-    by_cases hterm : ∀ i, block (rows (sigma i)) = cols i
-    · have hsigma_mono : StrictMono sigma := by
-        intro i j hij
-        by_contra hnot
-        have hf := (hblock.comp hrows.monotone) (le_of_not_gt hnot)
-        change block (rows (sigma j)) ≤ block (rows (sigma i)) at hf
-        rw [hterm j, hterm i] at hf
-        exact (not_le_of_gt (hcols hij)) hf
-      have hsigma_eq := congrFun hsigma_mono.eq_id
-      exfalso
-      apply hdiag
-      intro i
-      simpa only [hsigma_eq i, id_eq] using hterm i
-    · simp only [not_forall] at hterm
-      obtain ⟨i, hi⟩ := hterm
-      have hprod :
-          (∏ j, (W.submatrix rows cols) (sigma j) j) = 0 := by
-        apply Finset.prod_eq_zero (Finset.mem_univ i)
-        simp only [Matrix.submatrix_apply, W,
-          Matrix.weightedIncidence_apply]
-        rw [ite_eq_right hi]
-      rw [hprod, mul_zero]
+  rw [Matrix.det_apply', Finset.sum_eq_single 1]
+  · simp [Finset.prod_ite_zero]
+  · intro σ _ hσ
+    by_cases hterm : ∀ i, block (rows (σ i)) = cols i
+    · refine absurd (Equiv.ext (congrFun (StrictMono.eq_id (f := σ) fun i j hij => ?_))) hσ
+      refine lt_of_not_ge fun hnot => (hcols hij).not_ge ?_
+      simpa only [Function.comp_apply, hterm] using (hblock.comp hrows.monotone) hnot
+    · obtain ⟨i, hi⟩ := not_forall.1 hterm
+      exact mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi]))
+  · simp
 
 /-- A monotone weighted incidence matrix is totally nonnegative when its weights are
 nonnegative. -/

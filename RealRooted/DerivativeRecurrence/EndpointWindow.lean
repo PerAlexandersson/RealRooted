@@ -258,44 +258,29 @@ theorem derivativeRecurrence_interlaces_of_endpoint_evaluations
     (hW0 : ∀ t ∈ (P 0).roots, L 0 < t ∧ t < U 0)
     (h01 : D₀ = 0 → Interlaces (P 0) (P 1)) :
     ∀ n, Interlaces (P n) (P (n + 1)) := by
-  let W := fun n x => L n < x ∧ x < U n
-  apply derivativeRecurrence_interlaces_of_endpoint_windows W hrec hdeg hpos
+  apply derivativeRecurrence_interlaces_of_endpoint_windows
+    (fun n x => L n < x ∧ x < U n) hrec hdeg hpos
   · exact fun n x hx => hA n x hx.1 hx.2
   · intro n hs hw hi t ht
     have holdL : ∀ s ∈ (P n).roots, L n < s := fun s hsroot => (hw s hsroot).1
     have holdU : ∀ s ∈ (P n).roots, s < U n := fun s hsroot => (hw s hsroot).2
-    have hsignL : 0 < (-1 : ℝ) ^ (P n).natDegree * (P n).eval (L n) :=
-      neg_one_pow_mul_eval_pos_at_lower_of_roots_gt hs (hpos n) holdL
+    have hsignL := neg_one_pow_mul_eval_pos_at_lower_of_roots_gt hs (hpos n) holdL
     have hsignU : 0 < (P n).eval (U n) :=
       eval_pos_of_all_roots_lt (leadingCoeff_ne_zero.mp (hpos n).ne') hs (hpos n) holdU
-    have hsignL' : 0 < (-1 : ℝ) ^ (D₀ + n) * (P n).eval (L n) := by simpa only [hdeg n] using hsignL
     have hnextL : 0 < (-1 : ℝ) ^ (P (n + 1)).natDegree *
         (P (n + 1)).eval (L n) := by
-      have heval : (P (n + 1)).eval (L n) =
-          (B n).eval (L n) * (P n).eval (L n) := by
-        rw [hrec n, eval_add, eval_mul, eval_mul, hAL n, zero_mul, zero_add]
-      have hindex : D₀ + (n + 1) = (D₀ + n) + 1 := by grind
-      rw [hdeg (n + 1), hindex, heval]
-      have hid :
-          (-1 : ℝ) ^ ((D₀ + n) + 1) *
-              ((B n).eval (L n) * (P n).eval (L n)) =
-            (-(B n).eval (L n)) *
-              ((-1 : ℝ) ^ (D₀ + n) * (P n).eval (L n)) := by
-        rw [pow_succ]
-        ring
-      rw [hid]
-      exact mul_pos (neg_pos.mpr (hBL n)) hsignL'
+      have := mul_pos (neg_pos.mpr (hBL n)) (hdeg n ▸ hsignL)
+      rw [hdeg (n + 1), hrec n, eval_add, eval_mul, eval_mul, hAL n, zero_mul, zero_add,
+        ← add_assoc, pow_succ]
+      linarith
     have hnextU : 0 < (P (n + 1)).eval (U n) := by
       rw [hrec n, eval_add, eval_mul, eval_mul, hAU n, zero_mul, zero_add]
       exact mul_pos (hBU n) hsignU
-    have hrootL : L n < t :=
-      (roots_gt_iff_neg_one_pow_mul_eval_pos_of_interlaces
-        hi (hpos (n + 1)) holdL).mpr hnextL t ht
-    have hrootU : t < U n :=
-      (roots_lt_iff_eval_pos_of_interlaces hi (hpos (n + 1)) holdU).mpr
-        hnextU t ht
-    exact ⟨lt_of_le_of_lt (hLmono n) hrootL,
-      lt_of_lt_of_le hrootU (hUmono n)⟩
+    exact ⟨(hLmono n).trans_lt
+        ((roots_gt_iff_neg_one_pow_mul_eval_pos_of_interlaces
+          hi (hpos (n + 1)) holdL).mpr hnextL t ht),
+      ((roots_lt_iff_eval_pos_of_interlaces hi (hpos (n + 1)) holdU).mpr
+        hnextU t ht).trans_le (hUmono n)⟩
   · assumption
   · assumption
   · assumption

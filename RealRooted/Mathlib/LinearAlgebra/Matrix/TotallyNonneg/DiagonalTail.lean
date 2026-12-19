@@ -68,57 +68,31 @@ theorem IsTotallyNonneg.diagonalTail_fin
     (hδ : 0 ≤ δ) (hA : A.IsTotallyNonneg) (M : ℕ) :
     ((diagonalTail δ A).submatrix (fun i : Fin M => i.val)
       (fun j : Fin M => j.val)).IsTotallyNonneg := by
+  have hle : ∀ M, M ≤ N → ((diagonalTail δ A).submatrix (fun i : Fin M => i.val)
+      (fun j : Fin M => j.val)).IsTotallyNonneg := fun M hMN => by
+    have heq : (diagonalTail δ A).submatrix (fun i : Fin M => i.val) (fun j : Fin M => j.val) =
+        A.submatrix (Fin.castLE hMN) (Fin.castLE hMN) := by
+      ext i j
+      simp only [Matrix.submatrix_apply, diagonalTail, dite_eq_left (i.isLt.trans_le hMN),
+        dite_eq_left (j.isLt.trans_le hMN)]
+      rfl
+    rw [heq]
+    exact hA.submatrix (Fin.strictMono_castLE hMN) (Fin.strictMono_castLE hMN)
   induction M with
-  | zero =>
-      have heq :
-          (diagonalTail δ A).submatrix (fun i : Fin 0 => i.val)
-              (fun j : Fin 0 => j.val) =
-            (0 : Matrix (Fin 0) (Fin 0) R) := by
-        ext i
-        exact Fin.elim0 i
-      rw [heq]
-      intro n rows cols hrows hcols
-      have hn : n = 0 := by
-        have hcard := Fintype.card_le_of_injective rows hrows.injective
-        simpa using Nat.eq_zero_of_le_zero hcard
-      subst n
-      simp
+  | zero => exact hle 0 (Nat.zero_le _)
   | succ M ih =>
-      by_cases hMN : M + 1 ≤ N
-      · have heq :
-            (diagonalTail δ A).submatrix (fun i : Fin (M + 1) => i.val)
-                (fun j : Fin (M + 1) => j.val) =
-              A.submatrix (Fin.castLE hMN) (Fin.castLE hMN) := by
-          ext i j
-          have hiN : i.val < N := i.isLt.trans_le hMN
-          have hjN : j.val < N := j.isLt.trans_le hMN
-          simp only [Matrix.submatrix_apply, diagonalTail, dite_eq_left hiN,
-            dite_eq_left hjN]
-          rfl
-        rw [heq]
-        exact hA.submatrix (Fin.strictMono_castLE hMN)
-          (Fin.strictMono_castLE hMN)
-      · have hNM : N ≤ M := by lia
-        have hMnot : ¬M < N := not_lt_of_ge hNM
-        let B := (diagonalTail δ A).submatrix
-          (fun i : Fin (M + 1) => i.val) (fun j : Fin (M + 1) => j.val)
-        apply IsTotallyNonneg.of_zero_last_border B
-        · intro j
-          have hjM : j.val < M := j.isLt
-          simp [B, diagonalTail, hMnot, Nat.ne_of_gt hjM]
-        · intro i
-          have hiM : i.val < M := i.isLt
-          by_cases hiN : i.val < N
-          · simp [B, diagonalTail, hiN, hMnot]
-          · simp [B, diagonalTail, hiN, Nat.ne_of_lt hiM]
-        · simpa [B, diagonalTail, hMnot] using hδ
-        · have hlead : B.submatrix Fin.castSucc Fin.castSucc =
-              (diagonalTail δ A).submatrix (fun i : Fin M => i.val)
-                (fun j : Fin M => j.val) := by
-            ext i j
-            rfl
-          rw [hlead]
-          exact ih
+    by_cases hMN : M + 1 ≤ N
+    · exact hle _ hMN
+    · have hMnot : ¬M < N := by lia
+      apply IsTotallyNonneg.of_zero_last_border
+      · intro j
+        simp [diagonalTail, hMnot, Nat.ne_of_gt j.isLt]
+      · intro i
+        by_cases hiN : i.val < N
+        · simp [diagonalTail, hiN, hMnot]
+        · simp [diagonalTail, hiN, Nat.ne_of_lt i.isLt]
+      · simpa [diagonalTail, hMnot] using hδ
+      · exact ih
 
 /-- A finite totally nonnegative matrix remains totally nonnegative after
 adjoining a nonnegative constant diagonal tail. -/
