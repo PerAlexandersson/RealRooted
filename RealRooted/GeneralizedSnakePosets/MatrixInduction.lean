@@ -181,50 +181,36 @@ theorem snakeInterlacingNonconstantStep_strictInterl_of_differenceInterlacing
   let g : ℝ[X] := M (w.takePrefix k)
   let m : ℕ := w.length - (k + 1)
   have hm : 2 ≤ m := by
-    dsimp [m]
     rw [SnakeWord.length_deleteFinal] at hk
     lia
-  have hkp1_le : k + 1 ≤ w.deleteFinal.length := le_of_lt hk
-  have hk_le : k ≤ w.deleteFinal.length := by lia
-  have hrec_w : M w = f * P m + X * g * G m := by
-    dsimp [f, g, m]
-    exact hrec hlast.not_isConstant hlast
-  have hlast_del : w.deleteFinal.IsLastChangeIndex k := hlast.deleteFinal hk
-  have hrec_del :
-      M w.deleteFinal = f * P (m - 1) + X * g * G (m - 1) := by
-    have hbase := hrec hlast_del.not_isConstant hlast_del
-    dsimp [f, g, m]
-    rw [hbase, SnakeWord.takePrefix_deleteFinal_eq_takePrefix_of_le hkp1_le]
-    rw [SnakeWord.takePrefix_deleteFinal_eq_takePrefix_of_le hk_le]
-    rw [SnakeWord.length_deleteFinal_sub_eq]
-  have hrec_diff :
-      M w - M w.deleteFinal =
-        f * narayanaDifference P m + X * g * auxiliaryDifference G m := by
+  have hrec_w : M w = f * P m + X * g * G m := hrec hlast.not_isConstant hlast
+  have hrec_del : M w.deleteFinal = f * P (m - 1) + X * g * G (m - 1) := by
+    have hlast_del := hlast.deleteFinal hk
+    dsimp only [f, g, m]
+    rw [hrec hlast_del.not_isConstant hlast_del,
+      SnakeWord.takePrefix_deleteFinal_eq_takePrefix_of_le hk.le,
+      SnakeWord.takePrefix_deleteFinal_eq_takePrefix_of_le (by lia),
+      SnakeWord.length_deleteFinal_sub_eq]
+  have hrec_diff : M w - M w.deleteFinal =
+      f * narayanaDifference P m + X * g * auxiliaryDifference G m := by
     rw [hrec_w, hrec_del]
     unfold narayanaDifference auxiliaryDifference
     ring
   have hf_nonneg : HasNonnegCoeffs f := hM_nonneg _
   have hg_nonneg : HasNonnegCoeffs g := hM_nonneg _
-  have hdiff_nonneg : HasNonnegCoeffs (M w - M w.deleteFinal) := by
-    rw [hrec_diff]
-    exact (hf_nonneg.mul (hQ_nonneg hm)).add
-      (hg_nonneg.X_mul.mul (hH_nonneg hm))
+  have hdiff_nonneg : HasNonnegCoeffs (M w - M w.deleteFinal) :=
+    hrec_diff ▸ (hf_nonneg.mul (hQ_nonneg hm)).add (hg_nonneg.X_mul.mul (hH_nonneg hm))
   have hstep : StrictInterl (M w.deleteFinal) (M w - M w.deleteFinal) := by
     have hstep_raw := snakeInterlacingStep_difference_strictInterl_of_differenceInterlacing
       hclaim hm (hP_ne (m - 1)) hP_nonneg hG_nonneg
       (hQ_nonneg hm) (hH_nonneg hm) hprefix hf_nonneg hg_nonneg
     rwa [← hrec_del, ← hrec_diff] at hstep_raw
-  have hsum0 : Interl (M w.deleteFinal)
-      (M w.deleteFinal + (M w - M w.deleteFinal)) :=
-    interl_add_right_of_common_left_of_nonneg
-      (Interl.refl fun _ => hstep.1.2) hstep.toInterl
-      (hM_nonneg w.deleteFinal) hdiff_nonneg
-  have hsum_ne : M w.deleteFinal + (M w - M w.deleteFinal) ≠ 0 :=
-    add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-      (hM_nonneg w.deleteFinal) hdiff_nonneg hstep.2.1.1
-  have hfinal := hsum0.toStrictInterl_of_ne hstep.1.1 hsum_ne
-  have hsum_eq : M w.deleteFinal + (M w - M w.deleteFinal) = M w := by ring
-  rwa [hsum_eq] at hfinal
+  have hfinal := (interl_add_right_of_common_left_of_nonneg
+    (Interl.refl fun _ => hstep.1.2) hstep.toInterl
+    (hM_nonneg w.deleteFinal) hdiff_nonneg).toStrictInterl_of_ne hstep.1.1
+    (add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
+      (hM_nonneg w.deleteFinal) hdiff_nonneg hstep.2.1.1)
+  rwa [add_sub_cancel] at hfinal
 
 /-- Polynomial form of the exceptional `m = 1` Braun-Jal step.
 

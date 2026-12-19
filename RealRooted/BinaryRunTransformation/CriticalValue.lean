@@ -199,10 +199,8 @@ theorem criticalValue_sign_of_stablePencil {n : ℕ} (hn : 4 ≤ n)
   let a := signedParityLift n E
   let b := signedParityLift (n - 1) q.derivative
   have hr0 : r ≠ 0 := ne_of_gt hr
-  have hb0 : b.eval r = 0 := by
-    rw [show b = signedParityLift (n - 1) q.derivative by rfl,
-      eval_signedParityLift hq' hr0, show -(r ^ 2)⁻¹ = η by rfl,
-      hcritical, mul_zero]
+  have hb0 : b.eval r = 0 :=
+    (eval_signedParityLift hq' hr0).trans (by rw [hcritical, mul_zero])
   have hsign : b.derivative.eval r * a.eval r ≤ 0 :=
     hstable.derivative_mul_nonpos_at_root hb0
   have ha : a.eval r = r ^ n * E.eval η :=
@@ -219,35 +217,20 @@ theorem criticalValue_sign_of_stablePencil {n : ℕ} (hn : 4 ≤ n)
       r * b.derivative.eval r =
         2 * r ^ (n - 3) * q.derivative.derivative.eval η := by
     simp only [eval_mul, eval_X, eval_C, eval_sub] at heuler
+    have hpow : r ^ (n - 1) = r ^ (n - 3) * r ^ 2 := by rw [← pow_add]; congr 1; lia
     rw [show signedParityLift (n - 1) q.derivative = b by rfl,
-      hb0, mul_zero, zero_sub, hlift] at heuler
-    have hpow : r ^ (n - 1) = r ^ (n - 3) * r ^ 2 := by
-      rw [← pow_add]
-      congr 1
-      lia
-    rw [hpow] at heuler
+      hb0, mul_zero, zero_sub, hlift, hpow] at heuler
     dsimp [η] at heuler
     field_simp at heuler
     simpa [η] using heuler
-  have hrsign : r * (b.derivative.eval r * a.eval r) ≤ 0 :=
-    mul_nonpos_of_nonneg_of_nonpos hr.le hsign
   have hfactor :
       r * (b.derivative.eval r * a.eval r) =
         (2 * r ^ (2 * n - 3)) *
           (E.eval η * q.derivative.derivative.eval η) := by
-    rw [← mul_assoc, hrb, ha]
-    have hexp : (n - 3) + n = 2 * n - 3 := by lia
-    calc
-      2 * r ^ (n - 3) * q.derivative.derivative.eval η *
-          (r ^ n * E.eval η) =
-          (2 * (r ^ (n - 3) * r ^ n)) *
-            (E.eval η * q.derivative.derivative.eval η) := by ring
-      _ = (2 * r ^ (2 * n - 3)) *
-            (E.eval η * q.derivative.derivative.eval η) := by
-        rw [← pow_add, hexp]
-  rw [hfactor] at hrsign
-  have hpos : 0 < 2 * r ^ (2 * n - 3) := by positivity
-  exact nonpos_of_mul_nonpos_right hrsign hpos
+    rw [← mul_assoc, hrb, ha, show 2 * n - 3 = (n - 3) + n by lia, pow_add]
+    ring
+  exact nonpos_of_mul_nonpos_right
+    (hfactor ▸ mul_nonpos_of_nonneg_of_nonpos hr.le hsign) (by positivity)
 
 end
 

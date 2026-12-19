@@ -173,7 +173,7 @@ private lemma sort_roots_gammaTransform_eq_reciprocalCenterRoots
       (coe_reciprocalCenterRoots_eq_roots hγdeg hγ hneg).symm)
 
 /-- Transformed interlacing restricts to the corresponding preferred-root shape. -/
-private lemma preferredRoots_shape_of_strictInterl_gammaTransform
+private theorem preferredRoots_shape_of_strictInterl_gammaTransform
     {d : ℕ} {γ δ : ℝ[X]}
     (hγdeg : γ.natDegree ≤ d / 2) (hδdeg : δ.natDegree ≤ (d + 1) / 2)
     (hγ : γ ≠ 0) (hδ : δ ≠ 0)
@@ -186,57 +186,33 @@ private lemma preferredRoots_shape_of_strictInterl_gammaTransform
           ListInterlaces (preferredRoots d γ) (preferredRoots (d + 1) δ)) ∨
         ((preferredRoots d γ).length = (preferredRoots (d + 1) δ).length ∧
           ListAlternates (preferredRoots d γ) (preferredRoots (d + 1) δ))) := by
-  let ss := preferredRoots d γ
-  let rs := preferredRoots (d + 1) δ
   have hγrr :=
     isRealRooted_and_hasRootsNonpos_of_isRealRooted_gammaTransform_of_natDegree_le
-      hγdeg hTstrictInterl.1.1 hTstrictInterl.1.2
-      (fun x hx ↦ (hTγneg x hx).le)
+      hγdeg hTstrictInterl.1.1 hTstrictInterl.1.2 (fun x hx ↦ (hTγneg x hx).le)
   have hδrr :=
     isRealRooted_and_hasRootsNonpos_of_isRealRooted_gammaTransform_of_natDegree_le
-      hδdeg hTstrictInterl.2.1.1 hTstrictInterl.2.1.2
-      (fun x hx ↦ (hTδneg x hx).le)
-  have hsslen : ss.length = γ.natDegree :=
-    length_preferredRoots hγdeg hγ hγrr.1.2 hγneg
-  have hrslen : rs.length = δ.natDegree :=
-    length_preferredRoots hδdeg hδ hδrr.1.2 hδneg
+      hδdeg hTstrictInterl.2.1.1 hTstrictInterl.2.1.2 (fun x hx ↦ (hTδneg x hx).le)
+  have hsslen := length_preferredRoots hγdeg hγ hγrr.1.2 hγneg
+  have hrslen := length_preferredRoots hδdeg hδ hδrr.1.2 hδneg
   have hmult := hTstrictInterl.rootMultiplicity_bounds (-1)
   rw [rootMultiplicity_neg_one_gammaTransform hγdeg hγ,
     rootMultiplicity_neg_one_gammaTransform hδdeg hδ] at hmult
-  have hdegcases : γ.natDegree = δ.natDegree ∨
-      γ.natDegree + 1 = δ.natDegree := by
-    have hγmul : γ.natDegree * 2 ≤ d := Nat.mul_le_of_le_div 2 _ _ hγdeg
-    have hδmul : δ.natDegree * 2 ≤ d + 1 := Nat.mul_le_of_le_div 2 _ _ hδdeg
-    lia
   have hsorted := hTstrictInterl.sorted_roots_shape
   rw [sort_roots_gammaTransform_eq_reciprocalCenterRoots hγdeg hγ hTγneg,
     sort_roots_gammaTransform_eq_reciprocalCenterRoots hδdeg hδ hTδneg] at hsorted
-  have hfull :
-      ListInterlaces (reciprocalCenterRoots (d - 2 * γ.natDegree) ss)
-        (reciprocalCenterRoots (d + 1 - 2 * δ.natDegree) rs) := by
-    rcases hsorted with hsorted | hsorted
-    · exact hsorted.2
-    · exfalso
-      simp [reciprocalCenterRoots] at hsorted
-      lia
-  refine ⟨hγrr.1, hδrr.1, ?_⟩
-  rcases hdegcases with hsame | hsucc
-  · right
-    have hlen : ss.length = rs.length := by lia
-    refine ⟨hlen, ?_⟩
-    have hcenter : d + 1 - 2 * δ.natDegree = (d - 2 * γ.natDegree) + 1 := by lia
-    rw [hcenter] at hfull
-    exact (listInterlaces_reciprocalCenterRoots_same_iff
-      (d - 2 * γ.natDegree) (fun _ hx ↦ mem_preferredRoots hx)
-      (fun _ hx ↦ mem_preferredRoots hx) hlen).1 hfull
-  · left
-    have hlen : ss.length + 1 = rs.length := by lia
-    refine ⟨hlen, ?_⟩
-    have hcenter : d - 2 * γ.natDegree = (d + 1 - 2 * δ.natDegree) + 1 := by lia
-    rw [hcenter] at hfull
-    exact (listInterlaces_reciprocalCenterRoots_succ_iff
-      (d + 1 - 2 * δ.natDegree) (fun _ hx ↦ mem_preferredRoots hx)
-      (fun _ hx ↦ mem_preferredRoots hx) hlen).1 hfull
+  rcases hsorted with ⟨-, hfull⟩ | hsorted
+  · refine ⟨hγrr.1, hδrr.1, ?_⟩
+    rcases (by lia : γ.natDegree = δ.natDegree ∨ γ.natDegree + 1 = δ.natDegree) with h | h
+    · rw [show d + 1 - 2 * δ.natDegree = (d - 2 * γ.natDegree) + 1 by lia] at hfull
+      exact Or.inr ⟨by lia, (listInterlaces_reciprocalCenterRoots_same_iff _
+        (fun _ hx ↦ mem_preferredRoots hx) (fun _ hx ↦ mem_preferredRoots hx)
+        (by lia)).1 hfull⟩
+    · rw [show d - 2 * γ.natDegree = (d + 1 - 2 * δ.natDegree) + 1 by lia] at hfull
+      exact Or.inl ⟨by lia, (listInterlaces_reciprocalCenterRoots_succ_iff _
+        (fun _ hx ↦ mem_preferredRoots hx) (fun _ hx ↦ mem_preferredRoots hx)
+        (by lia)).1 hfull⟩
+  · simp [reciprocalCenterRoots] at hsorted
+    lia
 
 /-- A preferred-root shape assembles the original gamma polynomials' interlacing. -/
 private lemma strictInterl_of_preferredRoots_shape {d : ℕ} {γ δ : ℝ[X]}

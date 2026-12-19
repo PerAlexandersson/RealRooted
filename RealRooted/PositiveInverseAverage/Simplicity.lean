@@ -98,16 +98,12 @@ theorem hasSimpleRoots_of_average_roots {w s : ι → ℝ} {a b : ℝ} {q : ℝ[
     (r : Fin n → ℝ) (hr : ∀ i, (average w s q).IsRoot (r i))
     (hgap : ∀ i j, i < j → r i - a ≤ r j - b)
     (hdegree : q.natDegree ≤ n + 1) : HasSimpleRoots q := by
-  classical
   intro x hx
-  have hxpos : 0 < q.rootMultiplicity x := (rootMultiplicity_pos hq).mpr hx
   by_contra hsimple
-  have hx2 : 2 ≤ q.rootMultiplicity x := by lia
+  have hx2 : 2 ≤ q.rootMultiplicity x := by have := (rootMultiplicity_pos hq).mpr hx; lia
   obtain ⟨v, hqv⟩ := (le_rootMultiplicity_iff hq).mp hx2
-  have hv : v ≠ 0 := by exact fun hv0 => hq (by rw [hqv, hv0, mul_zero])
-  have hdeg : 2 + v.natDegree = q.natDegree := by
-    rw [hqv, natDegree_mul (pow_ne_zero 2 (X_sub_C_ne_zero x)) hv,
-      natDegree_pow, natDegree_X_sub_C]
+  have hv : v ≠ 0 := right_ne_zero_of_mul (hqv ▸ hq)
+  have hdeg : 2 + v.natDegree = q.natDegree := by simp [hqv, natDegree_mul, hv, X_sub_C_ne_zero]
   have hroot (i : Fin n) :
       ∃ z, z ∈ Set.Icc (r i - b) (r i - a) ∧ v.IsRoot z ∧
         (r i - a ≤ x → z < r i - a) ∧ (x ≤ r i - b → r i - b < z) := by
@@ -117,44 +113,35 @@ theorem hasSimpleRoots_of_average_roots {w s : ι → ℝ} {a b : ℝ} {q : ℝ[
     have hsample : ∀ j, r i - s j ∈ Set.Icc (r i - b) (r i - a) :=
       fun j => ⟨sub_le_sub_left (hs j).2 _, sub_le_sub_left (hs j).1 _⟩
     have hzero : ∑ j, weights j * v.eval (r i - s j) = 0 := by
-      have hi := hr i
-      rw [Polynomial.IsRoot.def, eval_average] at hi
-      simpa only [weights, hqv, eval_mul, eval_pow, eval_sub, eval_X, eval_C, mul_assoc] using hi
+      simpa only [weights, hqv, Polynomial.IsRoot.def, eval_average, eval_mul, eval_pow, eval_sub,
+        eval_X, eval_C, mul_assoc] using hr i
     by_cases hleft : r i - a ≤ x
     · obtain ⟨k, hkw, hks⟩ := hnot.exists_shift_gt hs
-      have hkt : r i - s k < r i - a := sub_lt_sub_left hks _
-      have hwk : 0 < weights k := mul_pos hkw (sq_pos_of_ne_zero (by linarith))
       obtain ⟨z, hz, hvz⟩ := exists_zero_of_sum_eq_zero_Ico hwn hsample
-        v.continuous.continuousOn hzero ⟨k, hwk, hkt⟩
-      refine ⟨z, ⟨hz.1, hz.2.le⟩, hvz, fun _ => hz.2, ?_⟩
-      intro hright
-      have hab : a < b := lt_of_lt_of_le hks (hs k).2
-      linarith
+        v.continuous.continuousOn hzero
+        ⟨k, mul_pos hkw (sq_pos_of_ne_zero (by linarith)), sub_lt_sub_left hks _⟩
+      exact ⟨z, ⟨hz.1, hz.2.le⟩, hvz, fun _ => hz.2,
+        fun h => by linarith [lt_of_lt_of_le hks (hs k).2]⟩
     · by_cases hright : x ≤ r i - b
       · obtain ⟨k, hkw, hks⟩ := hnot.exists_shift_lt hs
-        have hkt : r i - b < r i - s k := sub_lt_sub_left hks _
-        have hwk : 0 < weights k := mul_pos hkw (sq_pos_of_ne_zero (by linarith))
         obtain ⟨z, hz, hvz⟩ := exists_zero_of_sum_eq_zero_Ioc hwn hsample
-          v.continuous.continuousOn hzero ⟨k, hwk, hkt⟩
+          v.continuous.continuousOn hzero
+          ⟨k, mul_pos hkw (sq_pos_of_ne_zero (by linarith)), sub_lt_sub_left hks _⟩
         exact ⟨z, ⟨hz.1.le, hz.2⟩, hvz, fun h => (hleft h).elim, fun _ => hz.1⟩
       · obtain ⟨z, hz, hvz⟩ := exists_zero_of_positive_mass hwn hmass hsample
           v.continuous.continuousOn hzero
         exact ⟨z, hz, hvz, fun h => (hleft h).elim, fun h => (hright h).elim⟩
   choose z hz using hroot
-  have hzmono : StrictMono z := by
-    intro i j hij
+  have hzmono : StrictMono z := fun i j hij => by
     by_cases hleft : r i - a ≤ x
     · exact ((hz i).2.2.1 hleft).trans_le ((hgap i j hij).trans (hz j).1.1)
-    · have hright : x ≤ r j - b := (le_of_not_ge hleft).trans (hgap i j hij)
-      exact ((hz i).1.2.trans (hgap i j hij)).trans_lt ((hz j).2.2.2 hright)
-  have hsub : univ.val.map z ≤ v.roots := by
-    apply (Multiset.le_iff_subset (univ.nodup.map hzmono.injective)).mpr
-    intro y hy
-    obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hy
-    exact (mem_roots hv).mpr (hz i).2.1
-  have hn : n ≤ v.natDegree := by
-    have hcard := (Multiset.card_le_card hsub).trans (card_roots' v)
-    simpa only [Multiset.card_map, Finset.card_val, card_univ, Fintype.card_fin] using hcard
+    · exact ((hz i).1.2.trans (hgap i j hij)).trans_lt
+        ((hz j).2.2.2 ((le_of_not_ge hleft).trans (hgap i j hij)))
+  have hsub : univ.val.map z ≤ v.roots :=
+    (Multiset.le_iff_subset (univ.nodup.map hzmono.injective)).mpr fun y hy => by
+      obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hy
+      exact (mem_roots hv).mpr (hz i).2.1
+  have hn : n ≤ v.natDegree := by simpa using (Multiset.card_le_card hsub).trans (card_roots' v)
   lia
 
 end RealRooted.PositiveInverseAverage

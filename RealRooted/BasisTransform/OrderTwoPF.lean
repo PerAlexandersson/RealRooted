@@ -238,7 +238,7 @@ private lemma orderTwoFactorMatrix_nonneg {r a : ℝ} (hr : 0 ≤ r) (ha : 0 ≤
     · exact hasNonnegCoeffs_X
     · exact hasNonnegCoeffs_C (by positivity)
 
-private lemma orderTwoFactorMatrix_affine {r a : ℝ} (hr : 0 ≤ r) (ha : 0 ≤ a) :
+private theorem orderTwoFactorMatrix_affine {r a : ℝ} (hr : 0 ≤ r) (ha : 0 ≤ a) :
     ∀ (i₁ i₂ : Fin (orderTwoFactorMatrix r a).length) (j₁ j₂ : Fin 2),
       i₁ ≤ i₂ → j₁ ≤ j₂ →
       Has2x2InterlacingProperty0
@@ -260,48 +260,35 @@ private lemma orderTwoFactorMatrix_affine {r a : ℝ} (hr : 0 ≤ r) (ha : 0 ≤
             exact j₂.isLt⟩) := by
   intro i₁ i₂ j₁ j₂ hi hj
   change Fin 2 at i₁ i₂
-  fin_cases i₁ <;> fin_cases i₂ <;> norm_num at hi
-  · fin_cases j₁ <;> fin_cases j₂ <;> norm_num at hj <;>
-      simp only [orderTwoFactorMatrix, List.get_eq_getElem,
-        List.getElem_cons_zero, List.getElem_cons_succ] <;>
-      intro u v hu hv
-    · exact interl_const_entries_affine_of_det_nonneg hr hr hr hr hu le_rfl
-    · exact interl_const_entries_affine_of_det_nonneg hr zero_le_one hr zero_le_one
-        hu (by norm_num)
-    · exact interl_const_entries_affine_of_det_nonneg zero_le_one zero_le_one
-        zero_le_one zero_le_one hu le_rfl
-  · fin_cases j₁ <;> fin_cases j₂ <;> norm_num at hj <;>
-      simp only [orderTwoFactorMatrix, List.get_eq_getElem,
-        List.getElem_cons_zero, List.getElem_cons_succ] <;>
-      intro u v hu hv
-    · convert Interl.refl (fun _ =>
-          (isRealRooted_affine_factor (s := u * r + 1) (t := v * r) (by positivity)).2)
+  fin_cases i₁ <;> fin_cases i₂ <;> norm_num at hi <;> fin_cases j₁ <;> fin_cases j₂ <;>
+    norm_num at hj <;> simp only [orderTwoFactorMatrix, List.get_eq_getElem, List.getElem_cons_zero,
+      List.getElem_cons_succ] <;> intro u v hu hv
+  · exact interl_const_entries_affine_of_det_nonneg hr hr hr hr hu le_rfl
+  · exact interl_const_entries_affine_of_det_nonneg hr zero_le_one hr zero_le_one hu (by norm_num)
+  · exact interl_const_entries_affine_of_det_nonneg zero_le_one zero_le_one zero_le_one
+      zero_le_one hu le_rfl
+  · convert Interl.refl (fun _ =>
+      (isRealRooted_affine_factor (s := u * r + 1) (t := v * r) (by positivity)).2) using 1 <;>
+      grind
+  · convert interl_affine_linear_affine_linear_of_cross
+        (u := u) (v := v + r + a) (U := u * r + 1) (V := v * r)
+        hu (by positivity) (by
+          have : 0 ≤ u * r * (r + a) + v + r + a := by positivity
+          nlinarith)
+      using 1 <;> grind
+  · convert Interl.refl (fun _ => (isRealRooted_affine_factor (s := u) (t := v + r + a) hu).2)
+      using 1 <;> grind
+  · exact interl_affine_mul_X_add_X_self hu
+  · by_cases hra : r + a = 0
+    · convert interl_zero_left (X * (C u * X + C (v + 1))) using 1 <;> grind
+    · have hra_pos : 0 < r + a := lt_of_le_of_ne (by positivity) (Ne.symm hra)
+      convert interl_affine_to_X_mul_affine
+          (u := u) (v := v + 1) (U := u * (r + a))
+          (V := (v + 1) * (r + a)) hu (by positivity) (by nlinarith)
+          (by positivity) (by positivity)
         using 1 <;> grind
-    · convert interl_affine_linear_affine_linear_of_cross
-          (u := u) (v := v + r + a) (U := u * r + 1) (V := v * r)
-          hu (by positivity) (by
-            have : 0 ≤ u * r * (r + a) + v + r + a := by positivity
-            nlinarith)
-        using 1 <;> grind
-    · convert Interl.refl (fun _ =>
-          (isRealRooted_affine_factor (s := u) (t := v + r + a) hu).2)
-        using 1 <;> grind
-  · fin_cases j₁ <;> fin_cases j₂ <;> norm_num at hj <;>
-      simp only [orderTwoFactorMatrix, List.get_eq_getElem,
-        List.getElem_cons_zero, List.getElem_cons_succ] <;>
-      intro u v hu hv
-    · exact interl_affine_mul_X_add_X_self hu
-    · by_cases hra : r + a = 0
-      · convert interl_zero_left (X * (C u * X + C (v + 1))) using 1 <;>
-          grind
-      · have hra_pos : 0 < r + a := lt_of_le_of_ne (by positivity) (Ne.symm hra)
-        convert interl_affine_to_X_mul_affine
-            (u := u) (v := v + 1) (U := u * (r + a))
-            (V := (v + 1) * (r + a)) hu (by positivity) (by nlinarith)
-            (by positivity) (by positivity)
-          using 1 <;> grind
-    · exact interl_const_entries_affine_of_det_nonneg
-        (by positivity) (by positivity) (by positivity) (by positivity) hu le_rfl
+  · exact interl_const_entries_affine_of_det_nonneg
+      (by positivity) (by positivity) (by positivity) (by positivity) hu le_rfl
 
 private lemma basisTransform_X_mul_shift (B : ℕ → ℝ[X]) (p : ℝ[X]) :
     basisTransform B (X * p) = basisTransform (fun n => B (n + 1)) p := by

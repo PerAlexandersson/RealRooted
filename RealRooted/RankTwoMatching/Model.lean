@@ -152,54 +152,20 @@ private theorem diagonal_coeff_rawFactor_prod_eq_subset_sum
     ring
   rw [Finset.prod_congr rfl fun i _ => hfactor i, Fintype.prod_add]
   simp only [Finset.sum_mul, Polynomial.finsetSum_coeff]
-  apply Finset.sum_congr rfl
-  intro S _hS
-  have hselected :
-      (∏ i ∈ S, embedReal (g i) * B) =
-        embedReal (∏ i ∈ S, g i) * B ^ S.card := by
-    rw [Finset.prod_mul_distrib]
-    change
-      (∏ i ∈ S, embedRealHom (g i)) * (∏ _i ∈ S, B) =
-        embedRealHom (∏ i ∈ S, g i) * B ^ S.card
-    rw [← map_prod]
-    simp
-  have hunselected : (∏ _i ∈ Sᶜ, A) = A ^ (Fintype.card I - S.card) := by
-    rw [Finset.prod_const, Finset.card_compl]
-  have hS_card : S.card ≤ Fintype.card I := Finset.card_le_univ S
-  have hexponent :
-      (Fintype.card I - S.card) + (M - Fintype.card I) = M - S.card := by
-    lia
-  rw [hselected, hunselected]
-  change
-    ((embedReal (∏ i ∈ S, g i) * B ^ S.card * A ^ (Fintype.card I - S.card) *
-      A ^ (M - Fintype.card I)).coeff k).coeff k = _
-  rw [show
-      embedReal (∏ i ∈ S, g i) * B ^ S.card * A ^ (Fintype.card I - S.card) *
-          A ^ (M - Fintype.card I) =
-        (embedReal (∏ i ∈ S, g i) * B ^ S.card) *
-          (A ^ (Fintype.card I - S.card) * A ^ (M - Fintype.card I)) by ring,
-    ← pow_add, hexponent]
-  change
-    ((Polynomial.C (Polynomial.C (∏ i ∈ S, g i)) *
-          (1 + Polynomial.C Polynomial.X) ^ S.card *
-          (1 + Polynomial.X) ^ (M - S.card)).coeff k).coeff k = _
-  rw [show
-      Polynomial.C (Polynomial.C (∏ i ∈ S, g i)) *
-          (1 + Polynomial.C Polynomial.X) ^ S.card *
-          (1 + Polynomial.X) ^ (M - S.card) =
-        Polynomial.C
-            (Polynomial.C (∏ i ∈ S, g i) *
-              (1 + Polynomial.X) ^ S.card) *
-          (1 + Polynomial.X) ^ (M - S.card) by
-      rw [show (1 + Polynomial.C Polynomial.X : Bivariate) =
-          Polynomial.C (1 + Polynomial.X) by simp,
-        ← map_pow, ← Polynomial.C_mul]]
-  rw [Polynomial.coeff_C_mul, Polynomial.coeff_one_add_X_pow]
-  change
-    (Polynomial.C (∏ i ∈ S, g i) * (1 + Polynomial.X) ^ S.card *
-      Polynomial.C (Nat.choose (M - S.card) k : ℝ)).coeff k = _
-  rw [Polynomial.coeff_mul_C, Polynomial.coeff_C_mul,
-    Polynomial.coeff_one_add_X_pow]
+  refine Finset.sum_congr rfl fun S _ => ?_
+  have hS := Finset.card_le_univ S
+  have hB : B = Polynomial.C (1 + Polynomial.X) := by simp [B, leftVariable]
+  have h1 : (∏ i ∈ S, embedReal (g i) * B) * (∏ _i ∈ Sᶜ, A) * A ^ (M - Fintype.card I) =
+      Polynomial.C (Polynomial.C (∏ i ∈ S, g i) * (1 + Polynomial.X) ^ S.card) *
+        (1 + Polynomial.X) ^ (M - S.card) := by
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.prod_const, Finset.card_compl,
+      mul_assoc, mul_assoc, ← pow_add,
+      show Fintype.card I - S.card + (M - Fintype.card I) = M - S.card by lia, hB,
+      Polynomial.C_mul, map_pow]
+    simp [embedReal, embedRealHom, map_prod, A, rightVariable]
+    ring
+  rw [h1, Polynomial.coeff_C_mul, Polynomial.coeff_one_add_X_pow, ← Polynomial.C_eq_natCast,
+    Polynomial.coeff_mul_C, Polynomial.coeff_C_mul, Polynomial.coeff_one_add_X_pow]
 
 /-- The diagonal coefficient of a padded product of raw factors depends only
 on the coefficients of its corresponding univariate factor product. -/

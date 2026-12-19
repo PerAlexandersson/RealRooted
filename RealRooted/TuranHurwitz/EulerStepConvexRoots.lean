@@ -54,9 +54,8 @@ theorem eulerStep_roots_mem_convex {S : Set ℂ} (hS : Convex ℝ S) (hzero : 0 
   by_cases hpz : p.eval z = 0
   · exact hp z ((mem_roots hpne).mpr hpz)
   have hz0 : z ≠ 0 := by
-    intro h
-    rw [h, zero_mul, add_zero] at heq
-    exact mul_ne_zero (Complex.ofReal_ne_zero.mpr ha.ne') hpzero heq
+    rintro rfl
+    exact mul_ne_zero (Complex.ofReal_ne_zero.mpr ha.ne') hpzero (by simpa using heq)
   have hlog : ∑ w ∈ p.roots.toFinset,
       (p.rootMultiplicity w : ℂ) / (z - w) = p.derivative.eval z / p.eval z := by
     rw [(IsAlgClosed.splits p).eval_derivative_div_eval_of_ne_zero hpz]
@@ -71,27 +70,14 @@ theorem eulerStep_roots_mem_convex {S : Set ℂ} (hS : Convex ℝ S) (hzero : 0 
   have hsum (f : Option ℂ → ℂ) :
       ∑ o ∈ poles, f o = f none + ∑ w ∈ p.roots.toFinset, f (some w) := by
     simp [poles, Finset.sum_image]
-  have hnn : ∀ o ∈ poles, 0 ≤ rho o := by
-    intro o _
-    cases o with
-    | none => exact ha.le
-    | some w => exact Nat.cast_nonneg _
-  have hpos : 0 < ∑ o ∈ poles, rho o := by
-    have hsumR : ∑ o ∈ poles, rho o = a + ∑ w ∈ p.roots.toFinset,
-        (p.rootMultiplicity w : ℝ) := by simp [poles, rho, Finset.sum_image]
-    rw [hsumR]
-    exact add_pos_of_pos_of_nonneg ha (Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _)
+  have hnn : ∀ o ∈ poles, 0 ≤ rho o := fun o _ => by cases o <;> simp [rho, ha.le]
+  have hpos : 0 < ∑ o ∈ poles, rho o :=
+    Finset.sum_pos' hnn ⟨none, by simp [poles], by simpa [rho] using ha⟩
   have havoid : ∀ o ∈ poles, z ≠ r o := by
-    intro o ho
-    cases o with
-    | none => exact hz0
-    | some w =>
-        have hw : w ∈ p.roots := by simpa [poles] using ho
-        intro heq
-        change z = w at heq
-        apply hpz
-        rw [heq]
-        exact (mem_roots hpne).mp hw
+    rintro (_ | w) ho
+    · exact hz0
+    · have hw : w ∈ p.roots := by simpa [poles] using ho
+      exact fun h => hpz (by rw [show z = w from h]; exact (mem_roots hpne).mp hw)
   have hrecip : ∑ o ∈ poles, (rho o : ℂ) / (z - r o) = 0 := by
     rw [hsum]
     dsimp [r, rho]
@@ -100,11 +86,8 @@ theorem eulerStep_roots_mem_convex {S : Set ℂ} (hS : Convex ℝ S) (hzero : 0 
     simpa only [mul_zero] using heq
   have hmem := mem_convexHull_of_sum_div_eq_zero poles r rho z hnn hpos havoid hrecip
   apply (convexHull_min _ hS) hmem
-  rintro _ ⟨o, ho, rfl⟩
-  cases o with
-  | none => exact hzero
-  | some w =>
-      apply hp w
-      simpa [poles] using ho
+  rintro _ ⟨_ | w, ho, rfl⟩
+  · exact hzero
+  · exact hp w (by simpa [poles] using ho)
 
 end RealRooted.TuranHurwitz

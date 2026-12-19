@@ -78,45 +78,32 @@ theorem quadraticParameterEvaluation_positive_root_count_eq_one
     (hrG : ¬G.IsRoot r) (hrH : ¬H.IsRoot r)
     (ha : 0 < a) (haroot : (quadraticParameterEvaluation F G H r).IsRoot a) :
     (quadraticParameterEvaluation F G H r).roots.count a = 1 := by
-  let q := quadraticParameterEvaluation F G H r
-  have hqdeg : q.natDegree = 2 := quadraticParameterEvaluation_natDegree hrF
-  have hqne : q ≠ 0 := by grind
-  have hamem : a ∈ positiveQuadraticParameterRoots F G H r := by
-    rw [mem_positiveQuadraticParameterRoots_iff]
-    exact ⟨(Polynomial.mem_roots hqne).2 haroot, ha⟩
+  have hqne : quadraticParameterEvaluation F G H r ≠ 0 := by
+    have := quadraticParameterEvaluation_natDegree (G := G) (H := H) hrF
+    grind
+  have hamem : a ∈ positiveQuadraticParameterRoots F G H r :=
+    mem_positiveQuadraticParameterRoots_iff.2 ⟨(Polynomial.mem_roots hqne).2 haroot, ha⟩
   have hlen := positiveQuadraticParameterRoots_length_le_two
     (F := F) (G := G) (H := H) (r := r) hrF
-  generalize hrs : positiveQuadraticParameterRoots F G H r = xs at hamem hlen
   have hend := eventually_quadraticInterlacingPencil_card_roots_gt_eq_atTop
     hFdeg hGdeg hHdeg hsplits_recip hcoeff0_recip hneg_recip hr hrF
-  rcases xs with _ | ⟨c, xs⟩
+  have hd := fun R μ (hμ : μ ∈ Set.Icc (0 : ℝ) R) => hdegree μ hμ.1
+  have hl := fun R μ (hμ : μ ∈ Set.Icc (0 : ℝ) R) => hdegree_local μ hμ.1
+  have hs := fun R μ (hμ : μ ∈ Set.Icc (0 : ℝ) R) => hsplits μ hμ.1
+  have hi := fun R μ (hμ : μ ∈ Set.Icc (0 : ℝ) R) => hsimple μ hμ.1
+  generalize hrs : positiveQuadraticParameterRoots F G H r = xs at hamem hlen
+  rcases xs with _ | ⟨c, _ | ⟨d, _ | ⟨e, xs⟩⟩⟩
   · simp at hamem
-  · rcases xs with _ | ⟨d, xs⟩
-    · have hac : a = c := by simpa using hamem
-      subst a
-      obtain ⟨R, hRcount, hcR⟩ :=
-        (hend.and (Filter.eventually_gt_atTop c)).exists
-      have hexact := quadraticInterlacingPencil_one_positive_crossing_exact_drop
-        hFpos hGpos hHpos hFG hGH hrF hrG hrH hrs hcR hD
-        (fun μ hμ => hdegree μ hμ.1)
-        (fun μ hμ => hdegree_local μ hμ.1)
-        (fun μ hμ => hsplits μ hμ.1)
-        (fun μ hμ => hsimple μ hμ.1) hRcount
-      simpa only [q] using hexact.2
-    · have hxsNil : xs = [] := by simpa using hlen
-      subst xs
-      have haCases : a = c ∨ a = d := by simpa using hamem
-      obtain ⟨R, hRcount, hdR⟩ :=
-        (hend.and (Filter.eventually_gt_atTop d)).exists
-      have hexact := quadraticInterlacingPencil_two_positive_crossings_exact_drop
-        hFpos hGpos hHpos hFG hGH hrF hrG hrH hrs hdR hD
-        (fun μ hμ => hdegree μ hμ.1)
-        (fun μ hμ => hdegree_local μ hμ.1)
-        (fun μ hμ => hsplits μ hμ.1)
-        (fun μ hμ => hsimple μ hμ.1) hRcount
-      rcases haCases with rfl | rfl
-      · simpa only [q] using hexact.2.2.1
-      · simpa only [q] using hexact.2.2.2
+  · obtain rfl : a = c := by simpa using hamem
+    obtain ⟨R, hR, hcR⟩ := (hend.and (Filter.eventually_gt_atTop a)).exists
+    exact (quadraticInterlacingPencil_one_positive_crossing_exact_drop hFpos hGpos hHpos
+      hFG hGH hrF hrG hrH hrs hcR hD (hd R) (hl R) (hs R) (hi R) hR).2
+  · obtain ⟨R, hR, hdR⟩ := (hend.and (Filter.eventually_gt_atTop d)).exists
+    have hexact := quadraticInterlacingPencil_two_positive_crossings_exact_drop hFpos hGpos
+      hHpos hFG hGH hrF hrG hrH hrs hdR hD (hd R) (hl R) (hs R) (hi R) hR
+    rcases (by simpa using hamem : a = c ∨ a = d) with rfl | rfl
+    exacts [hexact.2.2.1, hexact.2.2.2]
+  · simp at hlen
 
 /-- The two positive crossings give a nonnegative residue at either crossing. -/
 private theorem quadraticInterlacingTangent_residue_nonneg_of_two_crossings
