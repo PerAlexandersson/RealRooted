@@ -118,57 +118,22 @@ theorem compatibleSuccDegree_rootCountAbove_diff_le_one_of_nonRoot
     ∀ x : ℝ, ¬ f.IsRoot x → ¬ g.IsRoot x →
       ((f.roots.filter (x < ·)).card : ℤ) - (g.roots.filter (x < ·)).card ≤ 1 ∧
       ((g.roots.filter (x < ·)).card : ℤ) - (f.roots.filter (x < ·)).card ≤ 1 := by
-  have hmain :
-      ∀ n : ℕ, ∀ {f g : ℝ[X]},
-        f.natDegree = n →
-        Compatible f g →
-        HasPosLeadingCoeff f →
-        HasPosLeadingCoeff g →
-        g.natDegree = f.natDegree + 1 →
-        f.Splits →
-        ∀ x : ℝ, ¬ f.IsRoot x → ¬ g.IsRoot x →
-          ((f.roots.filter (x < ·)).card : ℤ) -
-              (g.roots.filter (x < ·)).card ≤ 1 ∧
-          ((g.roots.filter (x < ·)).card : ℤ) -
-              (f.roots.filter (x < ·)).card ≤ 1 := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      intro f g hfdeg_eq hcomp hf_pos hg_pos hdeg hf_split x hxf hxg
-      by_cases hfdeg : 2 ≤ f.natDegree
-      · have hf'_pos : HasPosLeadingCoeff f.derivative :=
-          hf_pos.derivative (by lia)
-        have hg'_pos : HasPosLeadingCoeff g.derivative :=
-          hg_pos.derivative (by rw [hdeg]; lia)
-        have hdeg' : g.derivative.natDegree = f.derivative.natDegree + 1 :=
-          succDegree_derivative_natDegree_eq hdeg (by lia)
-        have hf'_split : f.derivative.Splits :=
-          (derivative_interlaces_of_natDegree_ne_zero hf_split (by lia)).2.1.2
-        have hfder_lt_self : f.derivative.natDegree < f.natDegree := by
-          rw [f.natDegree_derivative]
-          lia
-        have hfder_lt : f.derivative.natDegree < n := by rwa [hfdeg_eq] at hfder_lt_self
-        have hder_bound :
-            ∀ y : ℝ,
-              ¬ f.derivative.IsRoot y → ¬ g.derivative.IsRoot y →
-                ((f.derivative.roots.filter (y < ·)).card : ℤ) -
-                    (g.derivative.roots.filter (y < ·)).card ≤ 1 ∧
-                ((g.derivative.roots.filter (y < ·)).card : ℤ) -
-                    (f.derivative.roots.filter (y < ·)).card ≤ 1 :=
-          fun y hyf hyg => ih f.derivative.natDegree hfder_lt rfl hcomp.derivative
-            hf'_pos hg'_pos hdeg' hf'_split y hyf hyg
-        obtain ⟨hfg_le2, hgf_le2⟩ :=
-          compatibleSuccDegreeRootCountAbove_le_two_of_derivative_bound
-            hcomp hg_pos hdeg hf_split hfdeg hder_bound x
-        obtain ⟨hfg_ne2, hgf_ne2⟩ :=
-          hcomp.succDegree_rootCountAbove_sub_ne_two hf_pos hg_pos hdeg hf_split hxf hxg
-        exact ⟨int_le_one_of_le_two_ne_two hfg_le2 hfg_ne2,
-          int_le_one_of_le_two_ne_two hgf_le2 hgf_ne2⟩
-      · have hfdeg_le_one : f.natDegree ≤ 1 :=
-          Nat.lt_succ_iff.mp (Nat.lt_of_not_ge hfdeg)
-        exact compatibleSuccDegreeRootCountAbove_of_natDegree_le_one
-          hcomp hf_pos hg_pos hdeg hf_split hfdeg_le_one x
+  induction hn : f.natDegree using Nat.strong_induction_on generalizing f g with
+  | _ n ih =>
   intro x hxf hxg
-  exact hmain f.natDegree rfl hcomp hf_pos hg_pos hdeg hf_split x hxf hxg
+  by_cases hfdeg : 2 ≤ f.natDegree
+  · have hlt : f.derivative.natDegree < n := by rw [natDegree_derivative, ← hn]; lia
+    obtain ⟨hfg_le2, hgf_le2⟩ :=
+      compatibleSuccDegreeRootCountAbove_le_two_of_derivative_bound hcomp hg_pos hdeg hf_split
+        hfdeg (fun y hyf hyg => ih _ hlt hcomp.derivative (hf_pos.derivative (by lia))
+          (hg_pos.derivative (by rw [hdeg]; lia))
+          (succDegree_derivative_natDegree_eq hdeg (by lia))
+          (derivative_interlaces_of_natDegree_ne_zero hf_split (by lia)).2.1.2 rfl y hyf hyg) x
+    obtain ⟨hfg_ne2, hgf_ne2⟩ :=
+      hcomp.succDegree_rootCountAbove_sub_ne_two hf_pos hg_pos hdeg hf_split hxf hxg
+    exact ⟨int_le_one_of_le_two_ne_two hfg_le2 hfg_ne2,
+      int_le_one_of_le_two_ne_two hgf_le2 hgf_ne2⟩
+  · exact compatibleSuccDegreeRootCountAbove_of_natDegree_le_one hcomp hf_pos hg_pos hdeg
+      hf_split (by lia) x
 
 end RealRooted

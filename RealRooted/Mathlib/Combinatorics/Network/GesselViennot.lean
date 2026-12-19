@@ -549,59 +549,29 @@ theorem exists_isFirstCollision_of_not_isNonIntersecting (hacyc : @Quiver.IsAcyc
     ∃ i j v, IsFirstCollision P i j v := by
   classical
   let _ : _root_.Quiver V := ⟨Q⟩
-  have hex_i := exists_hasLaterIntersection_of_not_isNonIntersecting hnot
-  let S_i : Finset (Fin r) := Finset.univ.filter (hasLaterIntersection P)
-  have hS_i : S_i.Nonempty := by
-    obtain ⟨i, hi⟩ := hex_i
-    exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
-  let i := S_i.min' hS_i
-  have hi_prop : hasLaterIntersection P i := (Finset.mem_filter.mp (Finset.min'_mem S_i hS_i)).2
-  have hi_min : ∀ i' < i, ∀ j' > i', AreVertexDisjoint (P i') (P j') := by
-    intro i' hi' j' hj'
-    by_contra hcol
-    exact not_le_of_gt hi'
-      (Finset.min'_le S_i i' (Finset.mem_filter.mpr ⟨Finset.mem_univ i', j', hj', hcol⟩))
-  let S_k : Finset (Fin (P i).vertices.length) :=
-    Finset.univ.filter fun k ↦ ∃ j' > i, (P i).vertices[k.1]'k.2 ∈ (P j').vertices
-  have hS_k : S_k.Nonempty := by
-    obtain ⟨j', hj', hndisj⟩ := hi_prop
-    rw [areVertexDisjoint_iff] at hndisj
-    push Not at hndisj
-    obtain ⟨w, hwi, hwj⟩ := hndisj
-    obtain ⟨k, hk, rfl⟩ := List.exists_mem_iff_getElem.mp ⟨w, hwi, rfl⟩
-    exact ⟨⟨k, hk⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, j', hj', hwj⟩⟩
-  let k₀ := S_k.min' hS_k
+  obtain ⟨i, hi_prop, hi_le⟩ := wellFounded_lt.has_min {i | hasLaterIntersection P i}
+    (exists_hasLaterIntersection_of_not_isNonIntersecting hnot)
+  have hi_min : ∀ i' < i, ∀ j' > i', AreVertexDisjoint (P i') (P j') := fun i' hi' j' hj' ↦
+    by_contra fun hcol ↦ hi_le i' ⟨j', hj', hcol⟩ hi'
+  obtain ⟨k₀, hk₀, hk_le⟩ := wellFounded_lt.has_min
+    {k : Fin (P i).vertices.length | ∃ j' > i, (P i).vertices[k.1]'k.2 ∈ (P j').vertices} (by
+      obtain ⟨j', hj', hndisj⟩ := hi_prop
+      rw [areVertexDisjoint_iff] at hndisj
+      push Not at hndisj
+      obtain ⟨w, hwi, hwj⟩ := hndisj
+      obtain ⟨k, hk, rfl⟩ := List.exists_mem_iff_getElem.mp ⟨w, hwi, rfl⟩
+      exact ⟨⟨k, hk⟩, j', hj', hwj⟩)
   let v : V := (P i).vertices[k₀.1]'k₀.2
   have hvi : v ∈ (P i).vertices := List.getElem_mem k₀.2
-  have hk₀_prop : ∃ j' > i, v ∈ (P j').vertices :=
-    (Finset.mem_filter.mp (Finset.min'_mem S_k hS_k)).2
-  let S_j : Finset (Fin r) := Finset.univ.filter fun j' ↦ i < j' ∧ v ∈ (P j').vertices
-  have hS_j : S_j.Nonempty := by
-    obtain ⟨j', hj', hvj'⟩ := hk₀_prop
-    exact ⟨j', Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj', hvj'⟩⟩
-  let j := S_j.min' hS_j
-  obtain ⟨hij, hvj⟩ := (Finset.mem_filter.mp (Finset.min'_mem S_j hS_j)).2
-  have hj_min : ∀ j', i < j' → j' < j → v ∉ (P j').vertices := by
-    intro j' hij' hj'j hvj'
-    exact not_le_of_gt hj'j (Finset.min'_le S_j j'
-      (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij', hvj'⟩))
+  obtain ⟨j, ⟨hij, hvj⟩, hj_le⟩ := wellFounded_lt.has_min {j' | i < j' ∧ v ∈ (P j').vertices} hk₀
   have hnd : (P i).vertices.Nodup := @Quiver.IsAcyclic.vertices_nodup V ⟨Q⟩ hacyc _ _ (P i)
-  have hlen_eq : (splitPrefix (P i) hvi).length = k₀.1 := by
-    have hg_pre := getElem_vertices_length_splitPrefix (P i) hvi
-    have hinj := (List.nodup_iff_injective_getElem.mp hnd)
-      (a₁ := ⟨(splitPrefix (P i) hvi).length, length_splitPrefix_lt_vertices_length (P i) hvi⟩)
-      (a₂ := k₀) hg_pre
-    exact congrArg Fin.val hinj
-  refine ⟨i, j, v, hvi, hvj, hij, hi_min, ?_, hj_min⟩
-  intro w hw hwv j' hj' hwj'
+  have hlen_eq : (splitPrefix (P i) hvi).length = k₀.1 :=
+    hnd.getElem_inj_iff.mp (getElem_vertices_length_splitPrefix (P i) hvi)
+  refine ⟨i, j, v, hvi, hvj, hij, hi_min, fun w hw hwv j' hj' hwj' ↦ ?_,
+    fun j' hij' hj'j hvj' ↦ hj_le j' ⟨hij', hvj'⟩ hj'j⟩
   obtain ⟨k, hk_lt, hgk⟩ := exists_lt_length_of_mem_splitPrefix_ne hvi hw hwv
-  have hk_lt_k₀ : k < k₀.1 := hlen_eq ▸ hk_lt
-  have hk_lt_len : k < (P i).vertices.length := hk_lt_k₀.trans k₀.2
-  have hmem_Sk : (⟨k, hk_lt_len⟩ : Fin (P i).vertices.length) ∈ S_k := by
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, j', hj', ?_⟩
-    simpa [hgk] using hwj'
-  have hle : k₀.1 ≤ k := Fin.le_def.mp (Finset.min'_le S_k ⟨k, hk_lt_len⟩ hmem_Sk)
-  exact not_lt_of_ge hle hk_lt_k₀
+  have hk : k < k₀.1 := hlen_eq ▸ hk_lt
+  exact hk_le ⟨k, hk.trans k₀.2⟩ ⟨j', hj', by simpa [hgk] using hwj'⟩ hk
 
 theorem IsFirstCollision.swapPathTails (hacyc : @Quiver.IsAcyclic V ⟨Q⟩) {A B : Fin r → V}
     {σ : Equiv.Perm (Fin r)} {P : PathTuple Q A B σ} {i j : Fin r} {v : V}

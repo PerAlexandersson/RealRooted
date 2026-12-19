@@ -404,50 +404,24 @@ private theorem mixedEulerStep_strictInterl_of_no_common
   by_cases hfzero_pos : 0 < f.coeff 0
   · exact mixedEulerStep_strictInterl_of_no_common_of_nontrivial_boundary
       hlam hgf hf hg hf_pos hg_pos hdeg hfdeg hno (Or.inl hfzero_pos)
-  have hfzero_nonneg : 0 ≤ f.coeff 0 := hf 0
-  have hfzero : f.coeff 0 = 0 := by linarith
+  have hfzero : f.coeff 0 = 0 := le_antisymm (not_lt.mp hfzero_pos) (hf 0)
   by_cases hfdeg2 : 2 ≤ f.natDegree
   · exact mixedEulerStep_strictInterl_of_no_common_of_nontrivial_boundary
       hlam hgf hf hg hf_pos hg_pos hdeg hfdeg hno (Or.inr hfdeg2)
-  have hfdeg1 : f.natDegree = 1 := by lia
-  have hgdeg0 : g.natDegree = 0 := by lia
-  have hfform : f = C f.leadingCoeff * X := by
-    have hcoeff : f.coeff 1 = f.leadingCoeff := by rw [Polynomial.leadingCoeff, hfdeg1]
-    have hform := eq_X_add_C_of_natDegree_le_one hfdeg1.le
-    rwa [hfzero, C_0, add_zero, hcoeff] at hform
-  have hgform : g = C g.leadingCoeff := by
-    simpa [Polynomial.leadingCoeff, hgdeg0] using eq_C_of_natDegree_eq_zero hgdeg0
-  let h : ℝ[X] := f + C lam * g
-  let P : ℝ[X] := eulerInsertionStep 0 (n + 1) f +
-    C lam * eulerInsertionStep 1 n g
-  have hrr := StrictInterl.isRealRooted_pos_combo
-    hgf hg_pos hf_pos hlam zero_lt_one
-  have hh_ne : h ≠ 0 := by simpa [h, add_comm] using hrr.1
-  have hh_splits : h.Splits := by simpa [h, add_comm] using hrr.2
-  let c : ℝ := (n : ℝ) + 1
-  let u : ℝ := -c⁻¹
-  have hc_pos : 0 < c := by
-    dsimp [c]
-    positivity
-  have hc_ne : c ≠ 0 := hc_pos.ne'
-  have hPfactor0 : P = (1 + C c * X) * h := by
-    dsimp [P, h, c]
-    rw [hfform, hgform]
-    simp [eulerInsertionStep]
+  have hfform : f = C (f.coeff 1) * X := by
+    simpa [hfzero] using eq_X_add_C_of_natDegree_le_one (by lia : f.natDegree ≤ 1)
+  have hgform : g = C (g.coeff 0) := eq_C_of_natDegree_eq_zero (by lia)
+  have hrr := StrictInterl.isRealRooted_pos_combo hgf hg_pos hf_pos hlam zero_lt_one
+  have hc : (n : ℝ) + 1 ≠ 0 := by positivity
+  have hlin : C ((n : ℝ) + 1) * (X - C (-((n : ℝ) + 1)⁻¹)) = 1 + C ((n : ℝ) + 1) * X := by
+    rw [mul_sub, map_neg, mul_neg, sub_neg_eq_add, ← C_mul, mul_inv_cancel₀ hc, C_1]
     ring
-  have hlinear : (1 + C c * X : ℝ[X]) = C c * (X - C u) := by
-    dsimp [u]
-    rw [mul_sub, show C (-c⁻¹) = -(C c⁻¹ : ℝ[X]) by simp,
-      mul_neg, ← C_mul]
-    simp [hc_ne]
-    ring
-  have hPfactor : P = C c * ((X - C u) * h) := by
-    rw [hPfactor0, hlinear]
-    ring
-  change StrictInterl h P
-  rw [hPfactor]
-  exact StrictInterl.C_mul_right
-    (strictInterl_self_X_sub_C_mul hh_ne hh_splits u) hc_pos.ne'
+  convert StrictInterl.C_mul_right (strictInterl_self_X_sub_C_mul (r := f + C lam * g)
+    (by simpa [add_comm] using hrr.1) (by simpa [add_comm] using hrr.2)
+    (-((n : ℝ) + 1)⁻¹)) hc using 1
+  rw [← mul_assoc, hlin, hfform, hgform]
+  simp [eulerInsertionStep]
+  ring
 
 /-! ## The common-root-safe mixed step -/
 

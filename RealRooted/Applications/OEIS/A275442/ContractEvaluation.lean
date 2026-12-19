@@ -149,59 +149,41 @@ theorem eval_sign_pos_of_parameter {g k θ : ℝ} (hg0 : 0 ≤ g) (hg1 : g ≤ 1
     (hθ0 : 0 < θ) (hθπ : θ < Real.pi) {n j : ℕ} (hn : 4 ≤ n)
     (hnode : (n : ℝ) * θ = j * Real.pi) :
     0 < (-1 : ℝ) ^ j * (polynomial g n).eval (coordinate k) := by
-  let r := Real.sqrt (dominantCoeff k)
   have hq := dominantCoeff_pos hk
-  have hr : 0 < r := Real.sqrt_pos.mpr hq
-  have hrsq : r ^ 2 = dominantCoeff k := Real.sq_sqrt hq.le
-  have hk0 : 0 < k := by linarith
+  obtain ⟨r, hr, hrsq⟩ : ∃ r : ℝ, 0 < r ∧ r ^ 2 = dominantCoeff k :=
+    ⟨Real.sqrt _, Real.sqrt_pos.mpr hq, Real.sq_sqrt hq.le⟩
   obtain ⟨D, S, hDrec, hSrec, hsum, hDi, hSi, hS1⟩ :=
     exists_quadratic_decomposition (g := g) hk
-  have hcosSq := mul_sq_cosine_eq hk hrel
   have hcos : (k + 1) / r = 2 * Real.cos θ := by
-    have hs : (2 * Real.cos θ * r) ^ 2 = (k + 1) ^ 2 := by
-      rw [mul_pow, mul_pow, hrsq]
-      nlinarith
-    have he := (sq_eq_sq₀ (by positivity) (by linarith : 0 ≤ k + 1)).mp hs
-    apply (div_eq_iff hr.ne').mpr
-    linarith
+    rw [div_eq_iff hr.ne']
+    refine (sq_eq_sq₀ (by linarith) (by positivity)).1 ?_
+    rw [mul_pow, mul_pow, hrsq]
+    linarith [mul_sq_cosine_eq hk hrel]
   have hDn := LinearRecurrence.quadraticRescale_isSolution hr.ne' hDrec
   rw [hcos, neg_div, hrsq, div_self hq.ne'] at hDn
   have hSn := LinearRecurrence.quadraticRescale_isSolution hr.ne' hSrec
-  rw [hrsq] at hSn
-  have hU : (-k / r) ^ 2 + 2 * (-residualCoeff k / dominantCoeff k) =
-      (k ^ 2 - 2 * residualCoeff k) / dominantCoeff k := by
-    rw [div_pow, neg_sq, hrsq]
-    field_simp
-    ring
-  have hgap (i : ℕ) : LinearRecurrence.quadraticRescale r S (i + 2 * 2) =
-      ((k ^ 2 - 2 * residualCoeff k) / dominantCoeff k) *
-        LinearRecurrence.quadraticRescale r S (i + 2) +
-      (-((residualCoeff k / dominantCoeff k) ^ 2)) *
-        LinearRecurrence.quadraticRescale r S i := by
-    have h := LinearRecurrence.quadratic_gap_two hSn i
-    rw [hU] at h
-    simpa only [neg_div, neg_sq, neg_mul, sub_eq_add_neg] using h
   have hD0 : LinearRecurrence.quadraticRescale r D 0 = amplitude k g := by
     simpa only [LinearRecurrence.quadraticRescale, pow_zero, div_one] using hDi
-  have hpos := LinearRecurrence.sign_add_pos_of_quadratic_cos_of_gap_contract hDn
-    (by decide : (2 : ℕ) ≠ 0) hgap
+  have hres := residual_gap_contract hk
+  rw [← hrsq] at hres
+  have hpos := LinearRecurrence.sign_add_pos_of_quadratic_cos_of_gap_contract
+    (S := LinearRecurrence.quadraticRescale r S) (s := 2)
+    (u := (k ^ 2 - 2 * residualCoeff k) / r ^ 2) (v := -(residualCoeff k / r ^ 2) ^ 2) hDn
+    (by decide) (fun i => (LinearRecurrence.quadratic_gap_two hSn i).trans (by field_simp; ring))
     (by rw [hD0]; exact amplitude_pos hk hg0)
     (by rw [hD0]; exact normalized_residual_initial_bound hk hg0 hg1 hr hrsq hSrec hSi hS1)
-    (by simpa only [abs_neg, abs_of_nonneg (sq_nonneg (residualCoeff k / dominantCoeff k))]
-      using residual_gap_contract hk)
+    (by simpa only [abs_neg, abs_of_nonneg (sq_nonneg (residualCoeff k / r ^ 2))] using hres)
     hθ0 hθπ hn hnode
-  have heq := hsum n
-  have heval : LinearRecurrence.quadraticRescale r D n +
-      LinearRecurrence.quadraticRescale r S n =
-        (weight k / r ^ n) * (polynomial g n).eval (coordinate k) := by
+  have hw := weight_pos hk
+  have hev : weight k * (polynomial g n).eval (coordinate k) =
+      r ^ n * (LinearRecurrence.quadraticRescale r D n +
+        LinearRecurrence.quadraticRescale r S n) := by
+    rw [hsum n]
+    have := (pow_pos hr n).ne'
     dsimp [LinearRecurrence.quadraticRescale]
-    rw [← add_div, ← heq]
-    ring
-  rw [heval] at hpos
-  have hw : 0 < weight k / r ^ n := div_pos (weight_pos hk) (pow_pos hr n)
-  have hm : 0 < (weight k / r ^ n) *
-      ((-1 : ℝ) ^ j * (polynomial g n).eval (coordinate k)) := by
-    convert hpos using 1; ring
-  exact (mul_pos_iff_of_pos_left hw).mp hm
+    field_simp
+  refine (mul_pos_iff_of_pos_left hw).mp ?_
+  convert mul_pos (pow_pos hr n) hpos using 1
+  linear_combination (-1 : ℝ) ^ j * hev
 
 end RealRooted.Applications.OEIS.A275442

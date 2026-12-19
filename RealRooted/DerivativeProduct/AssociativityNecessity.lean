@@ -42,18 +42,13 @@ theorem derivProduct_associator_X_left {w : ℝ[X]} {c : ℕ → ℝ}
       w * derivProduct w
         (fun j => ((j : ℝ) + 1) * (1 + c 1 * w.coeff 2 * j) * c (j + 1) - c 1 * c j)
         f g.derivative := by
-  let M := f.natDegree + 2
-  have hlt : (X * f + C (c 1) * w * f.derivative).natDegree < M + 1 := by
-    have h1 : (X * f).natDegree ≤ 1 + f.natDegree :=
-      natDegree_mul_le_of_le natDegree_X_le le_rfl
-    have h2 : (C (c 1) * w * f.derivative).natDegree ≤ 2 + f.natDegree :=
-      natDegree_mul_le_of_le ((natDegree_C_mul_le _ _).trans hw)
-        ((natDegree_derivative_le f).trans (Nat.sub_le _ _))
-    have h3 := natDegree_add_le_of_degree_le
-      (h1.trans (by lia : 1 + f.natDegree ≤ 2 + f.natDegree)) h2
-    dsimp [M]
-    lia
-  have hf : f.natDegree < M + 1 := by dsimp [M]; lia
+  obtain ⟨M, hM⟩ : ∃ M, M = f.natDegree + 2 := ⟨_, rfl⟩
+  have hlt : (X * f + C (c 1) * w * f.derivative).natDegree < M + 1 :=
+    Nat.lt_succ_of_le (natDegree_add_le_of_degree_le
+      ((natDegree_mul_le_of_le natDegree_X_le le_rfl).trans (by lia))
+      (natDegree_mul_le_of_le ((natDegree_C_mul_le _ _).trans hw)
+        ((natDegree_derivative_le f).trans (Nat.sub_le _ _)) |>.trans (by lia)))
+  have hf : f.natDegree < M + 1 := by lia
   have hshift :
       (∑ k ∈ range (M + 1),
         C (c k * (k : ℝ) * (1 + c 1 * ((k : ℝ) - 1) * w.coeff 2)) *
@@ -62,13 +57,10 @@ theorem derivProduct_associator_X_left {w : ℝ[X]} {c : ℕ → ℝ}
         C (((k : ℝ) + 1) * (1 + c 1 * w.coeff 2 * k) * c (k + 1)) *
           w ^ (k + 1) * (derivative^[k]) f * (derivative^[k + 1]) g := by
     refine Finset.sum_range_shift M (by simp) ?_ fun j => ?_
-    · rw [iterate_derivative_eq_zero (by dsimp [M]; lia : f.natDegree < M),
-        mul_zero, zero_mul]
+    · rw [iterate_derivative_eq_zero (by lia : f.natDegree < M), mul_zero, zero_mul]
     · rw [Nat.add_sub_cancel]
       push_cast
-      congr 3
-      congr 1
-      ring
+      ring_nf
   rw [derivProduct_X_left hc0, derivProduct_X_left hc0,
     derivProduct_eq_sum_range hlt, derivProduct_eq_sum_range hf,
     derivative_sum, derivProduct_eq_sum_range hf, Finset.mul_sum, Finset.mul_sum,
@@ -82,18 +74,14 @@ theorem derivProduct_associator_X_left {w : ℝ[X]} {c : ℕ → ℝ}
       C (c k * (k : ℝ) * (1 + c 1 * ((k : ℝ) - 1) * w.coeff 2)) * w ^ k *
           (derivative^[k - 1]) f * (derivative^[k]) g -
         C (c 1 * c k) * w ^ (k + 1) * (derivative^[k]) f *
-          (derivative^[k + 1]) g := by
-    intro k _
+          (derivative^[k + 1]) g := fun k _ ↦ by
     rw [iterate_derivative_X_mul_add (c 1) (w.coeff 2)
       (derivative_derivative_eq_C_of_natDegree_le_two hw)]
     linear_combination derivProduct_associator_term (w := w) (c := c)
       (c 1) (w.coeff 2) f g k
   rw [Finset.sum_congr rfl hterm, Finset.sum_sub_distrib, hshift,
     ← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [Function.iterate_succ_apply, C_sub]
-  ring
+  exact Finset.sum_congr rfl fun k _ ↦ by rw [Function.iterate_succ_apply, C_sub]; ring
 
 /-- Commuting a derivative product past multiplication by `X` shifts its coefficients.
 This identity needs no degree restriction on the weight. -/

@@ -169,28 +169,14 @@ private theorem det_submatrix_whitneyEliminateAt_nonneg_of_first_row
   let x : Fin (q + 1) → ℝ := fun j ↦ A s.castSucc (cols j)
   let augRows : Fin (q + 2) → Fin (m + 1) := Fin.cons s.castSucc rows
   let augCols : Fin (q + 2) → Fin (n + 1) := Fin.cons c cols
-  have haugRows : StrictMono augRows := by
-    rw [Fin.strictMono_iff_lt_succ]
-    intro i
-    refine Fin.cases ?_ (fun k ↦ ?_) i
-    · simp [augRows, hrow0]
-    · simpa [augRows] using
-        (Fin.strictMono_iff_lt_succ.mp hrows k)
-  have haugCols : StrictMono augCols := by
-    rw [Fin.strictMono_iff_lt_succ]
-    intro i
-    refine Fin.cases ?_ (fun k ↦ ?_) i
-    · simpa [augCols] using hcol
-    · simpa [augCols] using
-        (Fin.strictMono_iff_lt_succ.mp hcols k)
-  have hborder : borderAt M 0 0 b x (A s.castSucc c) =
-      A.submatrix augRows augCols := by
+  have haugRows : StrictMono augRows := Fin.strictMono_cons.2
+    ⟨fun j ↦ Fin.castSucc_lt_succ.trans_le (hrow0 ▸ hrows.monotone (Fin.zero_le j)), hrows⟩
+  have haugCols : StrictMono augCols :=
+    Fin.strictMono_cons.2 ⟨fun j ↦ hcol.trans_le (hcols.monotone (Fin.zero_le j)), hcols⟩
+  have hborder : borderAt M 0 0 b x (A s.castSucc c) = A.submatrix augRows augCols := by
     ext i j
-    refine Fin.cases ?_ (fun i ↦ ?_) i
-    · refine Fin.cases ?_ (fun j ↦ ?_) j <;>
-        simp [M, b, x, augRows, augCols, borderAt]
-    · refine Fin.cases ?_ (fun j ↦ ?_) j <;>
-        simp [M, b, x, augRows, augCols, borderAt]
+    refine Fin.cases ?_ (fun i ↦ ?_) i <;> refine Fin.cases ?_ (fun j ↦ ?_) j <;>
+      simp [M, b, x, augRows, augCols, borderAt]
   have hb : ∀ i, 0 < i → b i = 0 := by
     intro i hi
     have hgt : s.succ < rows i := by
@@ -399,53 +385,35 @@ private theorem det_submatrix_whitneyEliminateAt_nonneg_of_later_row {m n q : �
     0 ≤ ((whitneyEliminateAt A s c).submatrix rows cols).det := by
   let r : Fin q := p.pred hp0
   have hrp : r.succ = p := Fin.succ_pred p hp0
-  have hp' : rows r.succ = s.succ := by rw [hrp]; exact hp
+  have hp' : rows r.succ = s.succ := hrp ▸ hp
   let prior := rows r.castSucc
   let replaced := Function.update rows r.succ s.castSucc
   let qrows := Function.update rows r.castSucc s.castSucc
   let baseRows := r.castSucc.removeNth replaced
   have hreplaced : StrictMono replaced := whitney_replaced_rows_strictMono rows r s hrows hp' hs
   have hqrows : StrictMono qrows := whitney_prior_rows_strictMono rows r s hrows hp' hs
-  have hbaseRows : StrictMono baseRows :=
-    hreplaced.comp (Fin.strictMono_succAbove r.castSucc)
   obtain ⟨hProws, hErows, hDArows, hQrows, hDCrows⟩ :=
     whitney_adjacent_selector_identities rows r s.castSucc prior s.succ hp' rfl
   have hDCnonneg : 0 ≤ (A.submatrix replaced cols).det := hA hreplaced hcols
-  by_cases hDCzero : (A.submatrix replaced cols).det = 0
-  · rw [det_submatrix_whitneyEliminateAt A s c rows cols hrows p hp,
-      show Function.update rows p s.castSucc = replaced by rw [← hrp],
-      hDCzero, mul_zero, sub_zero]
+  rw [det_submatrix_whitneyEliminateAt A s c rows cols hrows p hp,
+    show Function.update rows p s.castSucc = replaced by rw [← hrp]]
+  rcases hDCnonneg.eq_or_lt with hDCzero | hDCpos
+  · rw [← hDCzero, mul_zero, sub_zero]
     exact hA hrows hcols
-  · have hDCpos : 0 < (A.submatrix replaced cols).det :=
-      lt_of_le_of_ne hDCnonneg (Ne.symm hDCzero)
-    let MC := A.submatrix replaced cols
-    have hdeleted : ∀ j : Fin (q + 1),
-        0 ≤ (MC.submatrix r.castSucc.succAbove j.succAbove).det := by
-      intro j
+  · let MC := A.submatrix replaced cols
+    obtain ⟨j, hD0pos⟩ := exists_pos_deleted_minor_of_det_pos MC r.castSucc (fun j ↦ by
       rw [Matrix.submatrix_submatrix]
       exact hA (hreplaced.comp (Fin.strictMono_succAbove r.castSucc))
-        (hcols.comp (Fin.strictMono_succAbove j))
-    obtain ⟨j, hD0pos⟩ :=
-      exists_pos_deleted_minor_of_det_pos MC r.castSucc hdeleted hDCpos
-    let baseCols := j.removeNth cols
-    let M0 := A.submatrix baseRows baseCols
-    have hM0det : 0 < M0.det := by exact hD0pos
-    have hplucker := whitney_submatrix_plucker A rows cols r s baseRows baseCols
-      replaced qrows j rfl hM0det hProws hErows hDArows hQrows hDCrows
-    have hPnonneg : 0 ≤ (A.submatrix (r.succ.removeNth rows) baseCols).det :=
-      hA (hrows.comp (Fin.strictMono_succAbove r.succ))
-        (hcols.comp (Fin.strictMono_succAbove j))
-    have hQnonneg : 0 ≤ (A.submatrix qrows cols).det := hA hqrows hcols
-    have hsmall : 0 ≤ ((whitneyEliminateAt A s c).submatrix
-        (r.castSucc.removeNth rows) baseCols).det :=
-      ih _ _ (hrows.comp (Fin.strictMono_succAbove r.castSucc))
-        (hcols.comp (Fin.strictMono_succAbove j))
-    have hsmallEq :=
-      whitney_smaller_minor_identity A s c rows baseCols r hrows hp' hpivot.ne'
-    rw [det_submatrix_whitneyEliminateAt A s c rows cols hrows p hp,
-      show Function.update rows p s.castSucc = replaced by rw [← hrp]]
-    exact whitney_hard_minor_nonneg hpivot hM0det hPnonneg hQnonneg hDCnonneg
-      hsmall hplucker hsmallEq
+        (hcols.comp (Fin.strictMono_succAbove j))) hDCpos
+    exact whitney_hard_minor_nonneg hpivot hD0pos
+      (hA (hrows.comp (Fin.strictMono_succAbove r.succ))
+        (hcols.comp (Fin.strictMono_succAbove j)))
+      (hA hqrows hcols) hDCnonneg
+      (ih _ _ (hrows.comp (Fin.strictMono_succAbove r.castSucc))
+        (hcols.comp (Fin.strictMono_succAbove j)))
+      (whitney_submatrix_plucker A rows cols r s baseRows (j.removeNth cols) replaced qrows j
+        rfl hD0pos hProws hErows hDArows hQrows hDCrows)
+      (whitney_smaller_minor_identity A s c rows (j.removeNth cols) r hrows hp' hpivot.ne')
 
 /-- Whitney elimination in a later column preserves total nonnegativity once
 all earlier entries in the pivot row and its tail have already been cleared. -/

@@ -274,60 +274,21 @@ theorem coeff_wronskian_two_mul_sub_two_of_sameDegree
     (hp : p.natDegree = n) (hq : q.natDegree = n) :
     (wronskian p q).coeff (2 * n - 2) =
       p.nextCoeff * q.leadingCoeff - p.leadingCoeff * q.nextCoeff := by
-  rw [coeff_wronskian, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  let F : ℕ → ℝ := fun i =>
-    (((2 * n - 1 - i : ℕ) : ℝ) - (i : ℝ)) *
-      p.coeff i * q.coeff (2 * n - 1 - i)
-  have htop : 2 * n - 2 + 1 = 2 * n - 1 := by lia
-  have hrange : (2 * n - 1).succ = 2 * n := by lia
-  rw [htop, hrange]
-  change ∑ i ∈ Finset.range (2 * n), F i = _
-  have hsubset : ({n - 1, n} : Finset ℕ) ⊆ Finset.range (2 * n) := by
-    intro i hi
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-    rcases hi with rfl | rfl
-    · simp only [Finset.mem_range]
-      lia
-    · simp only [Finset.mem_range]
-      lia
-  have hzero : ∀ i ∈ Finset.range (2 * n),
-      i ∉ ({n - 1, n} : Finset ℕ) → F i = 0 := by
-    intro i hi hnot
-    simp only [Finset.mem_range] at hi
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-    by_cases hin : i < n
-    · have hi' : i < n - 1 := by lia
-      have hqn : n < 2 * n - 1 - i := by lia
-      dsimp [F]
-      rw [show q.coeff (2 * n - 1 - i) = 0 by
-        apply coeff_eq_zero_of_natDegree_lt
-        rw [hq]
-        exact hqn]
-      simp
-    · have hpn : n < i := by lia
-      dsimp [F]
-      rw [show p.coeff i = 0 by
-        apply coeff_eq_zero_of_natDegree_lt
-        rw [hp]
-        exact hpn]
-      simp
-  have hsum := Finset.sum_subset hsubset hzero
-  rw [← hsum]
-  have hp_pos : 0 < p.natDegree := by rw [hp]; exact hn
-  have hq_pos : 0 < q.natDegree := by rw [hq]; exact hn
-  have hp_next : p.coeff (n - 1) = p.nextCoeff := by rw [nextCoeff_of_natDegree_pos hp_pos, hp]
-  have hq_next : q.coeff (n - 1) = q.nextCoeff := by rw [nextCoeff_of_natDegree_pos hq_pos, hq]
-  have hp_lead : p.coeff n = p.leadingCoeff := by simp [leadingCoeff, hp]
-  have hq_lead : q.coeff n = q.leadingCoeff := by simp [leadingCoeff, hq]
-  have hleft : 2 * n - 1 - (n - 1) = n := by lia
-  have hright : 2 * n - 1 - n = n - 1 := by lia
-  have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-    rw [Nat.cast_sub hn]
-    norm_num
-  rw [Finset.sum_insert (by simp; lia), Finset.sum_singleton]
-  simp only [F, hleft, hright, hp_next, hq_next, hp_lead, hq_lead]
-  rw [hcast]
-  ring
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  rw [coeff_wronskian, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    show 2 * (m + 1) - 2 + 1 = 2 * m + 1 by lia,
+    Finset.sum_eq_add m (m + 1) (by lia) ?_ (fun h ↦ absurd (Finset.mem_range.2 (by lia)) h)
+      (fun h ↦ absurd (Finset.mem_range.2 (by lia)) h),
+    nextCoeff_of_natDegree_pos (by lia), nextCoeff_of_natDegree_pos (by lia), leadingCoeff,
+    leadingCoeff, hp, hq, show 2 * m + 1 - m = m + 1 by lia,
+    show 2 * m + 1 - (m + 1) = m by lia]
+  · simp only [Nat.add_sub_cancel]
+    push_cast
+    ring
+  · intro i _ hi
+    rcases lt_or_gt_of_ne hi.1 with h | h
+    · simp [coeff_eq_zero_of_natDegree_lt (show q.natDegree < 2 * m + 1 - i by lia)]
+    · simp [coeff_eq_zero_of_natDegree_lt (show p.natDegree < i by lia)]
 
 /-- The Wronskian of two positive equal-degree polynomials has degree at most
 `2n-2`; the apparent degree-`2n-1` terms cancel. -/

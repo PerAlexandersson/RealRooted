@@ -691,57 +691,33 @@ theorem exists_orderTwoBasis_finite_cap_counterexample (N : ℕ) :
       ¬(∀ p : ℝ[X], IsPFPolynomial p →
         IsPFPolynomial (basisTransform (orderTwoBasis 1 1 c 1) p)) := by
   let c₀ : ℝ := -(1 / 4 : ℝ)
-  have hnear : ∀ᶠ c in nhds c₀, ∀ n ∈ Finset.range (N + 1),
-      ∀ k ∈ Finset.range (n / 2 + 1),
-        0 < (orderTwoBasis 1 1 c 1 n).coeff k := by
-    rw [Filter.eventually_all_finset]
-    intro n hn
-    rw [Filter.eventually_all_finset]
-    intro k hk
+  have hnear : ∀ᶠ c in nhdsWithin c₀ (Set.Iio c₀), ∀ n ∈ Finset.range (N + 1),
+      ∀ k ∈ Finset.range (n / 2 + 1), 0 < (orderTwoBasis 1 1 c 1 n).coeff k := by
+    refine Filter.Eventually.filter_mono nhdsWithin_le_nhds ?_
+    simp only [Filter.eventually_all_finset]
+    intro n _ k hk
     apply (continuous_orderTwoBasis_one_coeff n k).continuousAt.eventually
     apply lt_mem_nhds
-    simpa [c₀] using orderTwoBasis_critical_coeff_pos
-      (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
-  have hnearLeft : ∀ᶠ c in nhdsWithin c₀ (Set.Iio c₀),
-      ∀ n ∈ Finset.range (N + 1), ∀ k ∈ Finset.range (n / 2 + 1),
-        0 < (orderTwoBasis 1 1 c 1 n).coeff k :=
-    hnear.filter_mono nhdsWithin_le_nhds
+    simpa [c₀] using orderTwoBasis_critical_coeff_pos (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
   obtain ⟨c, hcrows, hcinterval⟩ :=
-    (hnearLeft.and (Ioo_mem_nhdsLT (show (-(1 / 2 : ℝ)) < c₀ by
-      norm_num [c₀]))).exists
+    (hnear.and (Ioo_mem_nhdsLT (show (-(1 / 2 : ℝ)) < c₀ by norm_num [c₀]))).exists
   have hc : c < -(1 / 4 : ℝ) := by simpa [c₀] using hcinterval.2
-  have hrows {n : ℕ} (hn : n ≤ N) : HasNonnegCoeffs (orderTwoBasis 1 1 c 1 n) := by
-    intro k
-    by_cases hk : k ≤ n / 2
-    · exact (hcrows n (Finset.mem_range.mpr (by lia)) k
-        (Finset.mem_range.mpr (by lia))).le
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt]
-      rw [orderTwoBasis_one_natDegree]
-      exact lt_of_not_ge hk
-  refine ⟨c, hc, ?_, ?_⟩
-  · intro p hp hpdeg
-    apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-    · intro j
-      rw [Polynomial.coeff_basisTransform]
-      simpa only [Polynomial.sum] using Finset.sum_nonneg fun n hn ↦
-        mul_nonneg (hp.hasNonnegCoeffs n)
-          (hrows ((Polynomial.le_natDegree_of_ne_zero
-            (Polynomial.mem_support_iff.mp hn)).trans hpdeg) j)
-    · exact basisTransform_orderTwoBasis_eq_zero_or_splits
-        (by norm_num) (by norm_num) (by norm_num) hp
-  · intro hall
-    have hrowsPF :=
-      (RealRooted.OrderTwoBasis.forall_isPFPolynomial_iff_rows
-        (a := (1 : ℝ)) (b := 1) (c := c) (s := 1)
-        (by norm_num) (by norm_num) (by norm_num)).1 hall
-    have heval :=
-      (forall_orderTwoBasis_isPFPolynomial_iff_eval_zero_nonneg
-        (a := (1 : ℝ)) (b := 1) (c := c) (s := 1)
-        (by norm_num) (by norm_num) (by norm_num)).1 hrowsPF
-    have hcondition :=
-      (forall_orderTwoBasis_eval_zero_nonneg_iff
-        (a := (1 : ℝ)) (b := 1) (c := c) (s := 1)
-        (by norm_num) (by norm_num)).1 heval
+  have hrows {n : ℕ} (hn : n ≤ N) : HasNonnegCoeffs (orderTwoBasis 1 1 c 1 n) := fun k ↦ by
+    rcases le_or_gt k (n / 2) with hk | hk
+    · exact (hcrows n (Finset.mem_range.mpr (by lia)) k (Finset.mem_range.mpr (by lia))).le
+    · exact (Polynomial.coeff_eq_zero_of_natDegree_lt (by rwa [orderTwoBasis_one_natDegree])).ge
+  refine ⟨c, hc, fun p hp hpdeg ↦ ?_, fun hall ↦ ?_⟩
+  · refine IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits (fun j ↦ ?_)
+      (basisTransform_orderTwoBasis_eq_zero_or_splits (by norm_num) (by norm_num) (by norm_num) hp)
+    rw [Polynomial.coeff_basisTransform]
+    simpa only [Polynomial.sum] using Finset.sum_nonneg fun n hn ↦
+      mul_nonneg (hp.hasNonnegCoeffs n) (hrows ((Polynomial.le_natDegree_of_ne_zero
+        (Polynomial.mem_support_iff.mp hn)).trans hpdeg) j)
+  · have hrowsPF := (RealRooted.OrderTwoBasis.forall_isPFPolynomial_iff_rows
+      (by norm_num) (by norm_num) (by norm_num)).1 hall
+    have hcondition := (forall_orderTwoBasis_eval_zero_nonneg_iff (by norm_num) (by norm_num)).1
+      ((forall_orderTwoBasis_isPFPolynomial_iff_eval_zero_nonneg
+        (by norm_num) (by norm_num) (by norm_num)).1 hrowsPF)
     nlinarith [hcondition.1]
 
 end RealRooted

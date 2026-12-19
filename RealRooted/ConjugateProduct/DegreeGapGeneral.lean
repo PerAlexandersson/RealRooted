@@ -63,17 +63,11 @@ theorem exists_nonreal_distinct_dominant_norm_gt_of_degree_gap
   let Cφ := coefficientMagnitudeBound (φ.map Complex.ofRealHom) s
   let U := coefficientMagnitudeBound A n /
     (‖B.leadingCoeff‖ * (n : ℝ) ^ B.natDegree - coefficientMagnitudeBound B.eraseLead n)
-  let R := max M 0 + 1
+  obtain ⟨R, hMR, hR⟩ : ∃ R : ℝ, M < R ∧ 0 < R :=
+    ⟨|M| + 1, by linarith [le_abs_self M], by positivity⟩
   let V := coefficientMagnitudeBound (φ.map Complex.ofRealHom) R
-  let T := max U (max Cφ V) + 1
-  have hU : U < T := by dsimp only [T]; linarith [le_max_left U (max Cφ V)]
-  have hC : Cφ < T := by
-    dsimp only [T]
-    linarith [(le_max_left Cφ V).trans (le_max_right U (max Cφ V))]
-  have hV : V < T := by
-    dsimp only [T]
-    linarith [(le_max_right Cφ V).trans (le_max_right U (max Cφ V))]
-  have hR : 0 < R := by dsimp only [R]; linarith [le_max_right M 0]
+  obtain ⟨T, hU, hC, hV⟩ : ∃ T, U < T ∧ Cφ < T ∧ V < T := by
+    simpa only [max_lt_iff] using exists_gt (max U (max Cφ V))
   have hmaptail (p : ℝ[X]) :
       coefficientMagnitudeBound (p.map Complex.ofRealHom).eraseLead n =
         coefficientMagnitudeBound p.eraseLead n := by
@@ -82,28 +76,22 @@ theorem exists_nonreal_distinct_dominant_norm_gt_of_degree_gap
   have hmaplc (p : ℝ[X]) : ‖(p.map Complex.ofRealHom).leadingCoeff‖ = ‖p.leadingCoeff‖ := by
     rw [leadingCoeff_map_of_injective Complex.ofRealHom.injective,
       Complex.ofRealHom_eq_coe, Complex.norm_real, Real.norm_eq_abs]
+  have hdeg (p : ℝ[X]) := natDegree_map_eq_of_injective Complex.ofRealHom.injective p
   obtain ⟨y, hy, z, hz, w, hw, hne, hnorm, hmax⟩ :=
     exists_distinct_dominant_on_level_circle
       ((Polynomial.map_ne_zero_iff Complex.ofRealHom.injective).mpr hA)
       ((Polynomial.map_ne_zero_iff Complex.ofRealHom.injective).mpr hB)
-      (by simpa only [natDegree_map_eq_of_injective Complex.ofRealHom.injective] using hgap)
+      (by simpa only [hdeg] using hgap)
       (zero_lt_one.trans hn)
-      (by simpa only [hmaptail, hmaplc,
-        natDegree_map_eq_of_injective Complex.ofRealHom.injective] using hAtail)
-      (by simpa only [hmaptail, hmaplc,
-        natDegree_map_eq_of_injective Complex.ofRealHom.injective] using hBtail)
-      (by simpa only [coefficientMagnitudeBound_map_ofReal, hmaplc, hmaptail,
-        natDegree_map_eq_of_injective Complex.ofRealHom.injective]
-        using hU)
+      (by simpa only [hmaptail, hmaplc, hdeg] using hAtail)
+      (by simpa only [hmaptail, hmaplc, hdeg] using hBtail)
+      (by simpa only [coefficientMagnitudeBound_map_ofReal, hmaplc, hmaptail, hdeg] using hU)
   obtain ⟨x, hx, hlevel⟩ := exists_nonreal_preimage_of_coefficientMagnitudeBound hφ
-    (le_max_left _ _) (y := y) (by rwa [hy])
+    (le_max_left _ _) (s := s) (y := y) (by rw [hy]; exact hC)
   have hxR : R < ‖x‖ := by
-    by_contra! hle
+    refine lt_of_not_ge fun hle => hV.not_ge ?_
     have hb := norm_eval_le_coefficientMagnitudeBound (φ.map Complex.ofRealHom) hle
-    rw [hlevel, hy] at hb
-    exact (not_lt_of_ge hb) hV
-  refine ⟨x, (by dsimp only [R] at hxR; linarith [le_max_left M 0]), hx, ?_⟩
-  rw [hlevel]
-  exact ⟨z, hz, w, hw, hne, hnorm, hmax⟩
+    rwa [hlevel, hy] at hb
+  exact ⟨x, hMR.trans hxR, hx, by rw [hlevel]; exact ⟨z, hz, w, hw, hne, hnorm, hmax⟩⟩
 
 end Polynomial

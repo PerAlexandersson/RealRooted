@@ -40,55 +40,37 @@ private theorem euler_polynomial_residue_estimate
     2 * D < |v| ∧ 3 * |u| ≤ |v| ∧
       ∀ e a : ℝ, |e| ≤ D → |a| ≤ 3 / 2 →
         (e - v + a * (u / (1 + t))) * v < 0 := by
-  have hu : u ≠ 0 := fun h => by simp [h] at huv
-  have hv : v ≠ 0 := fun h => by simp [h] at huv
+  have hau : 0 < |u| := abs_pos.mpr fun h => by simp [h] at huv
+  have hav : 0 < |v| := abs_pos.mpr fun h => by simp [h] at huv
   have habs : |u| * |v| = u * v := by rw [← abs_mul, abs_of_pos huv]
-  have hau : 0 < |u| := abs_pos.mpr hu
-  have hav : 0 < |v| := abs_pos.mpr hv
   have hs : κ * m * |u| ≤ |v| := by
-    apply (mul_le_mul_iff_right₀ hau).mp
-    calc
-      |u| * (κ * m * |u|) = κ * m * u ^ 2 := by
-        calc
-          _ = κ * m * |u| ^ 2 := by ring
-          _ = _ := by rw [sq_abs]
+    refine (mul_le_mul_iff_right₀ hau).mp ?_
+    rw [habs]
+    calc |u| * (κ * m * |u|) = κ * m * u ^ 2 := by rw [← sq_abs u]; ring
       _ ≤ u * v := hslope
-      _ = |u| * |v| := habs.symm
   have hsq : κ ^ 2 * m * E ≤ |v| ^ 2 := by
-    calc
-      κ ^ 2 * m * E = κ * m * (u * v) := by rw [heq]; ring
-      _ = κ * m * |u| * |v| := by rw [← habs]; ring
-      _ ≤ |v| * |v| := mul_le_mul_of_nonneg_right hs hav.le
-      _ = |v| ^ 2 := (sq _).symm
-  have hs3 : 3 * |u| ≤ |v| :=
-    (mul_le_mul_of_nonneg_right hκm hau.le).trans hs
+    have h1 : κ ^ 2 * m * E = κ * m * (|u| * |v|) := by rw [habs, heq]; ring
+    nlinarith [mul_le_mul_of_nonneg_right hs hav.le]
+  have hs3 : 3 * |u| ≤ |v| := (mul_le_mul_of_nonneg_right hκm hau.le).trans hs
   have hlarge : 2 * D < |v| := by
     rcases hbudget with hb | hb
-    · have hDu : D < |u| := hb.trans_le (le_abs_self u)
-      linarith
-    · have hfac : 0 < κ ^ 2 * m :=
-        (mul_pos_iff_of_pos_right hβ).mp (mul_pos (mul_pos (sq_pos_of_pos hκ) hm) hβ)
-      have hfour : 4 * D ^ 2 < |v| ^ 2 := calc
-        _ ≤ κ ^ 2 * m * β * D ^ 2 :=
-          mul_le_mul_of_nonneg_right hκmβ (sq_nonneg D)
-        _ < κ ^ 2 * m * E := by
-          simpa only [mul_assoc] using mul_lt_mul_of_pos_left hb hfac
-        _ ≤ |v| ^ 2 := hsq
+    · linarith [le_abs_self u]
+    · have hfac : 0 < κ ^ 2 * m := (mul_pos_iff_of_pos_right hβ).mp (by positivity)
+      have hfour : 4 * D ^ 2 < |v| ^ 2 := by
+        nlinarith [mul_lt_mul_of_pos_left hb hfac, mul_le_mul_of_nonneg_right hκmβ (sq_nonneg D)]
       nlinarith only [hfour, hav]
-  refine ⟨hlarge, hs3, ?_⟩
-  intro e a he ha
+  refine ⟨hlarge, hs3, fun e a he ha => ?_⟩
   have ht1 : 0 < 1 + t := by linarith
   have hdiv : |u / (1 + t)| ≤ |u| := by
     rw [abs_div, abs_of_pos ht1]
-    exact (div_le_iff₀ ht1).mpr (by nlinarith)
+    exact div_le_self (abs_nonneg u) (by linarith)
   have herr : |e + a * (u / (1 + t))| < |v| := by
-    calc
-      _ ≤ |e| + |a * (u / (1 + t))| := abs_add_le _ _
-      _ = |e| + |a| * |u / (1 + t)| := by rw [abs_mul]
-      _ ≤ D + (3 / 2 : ℝ) * |u| := by gcongr
-      _ < |v| := by linarith
-  have hsqerr := sq_lt_sq.mpr herr
-  nlinarith [sq_abs v, sq_abs (e + a * (u / (1 + t)))]
+    refine (abs_add_le _ _).trans_lt ?_
+    rw [abs_mul]
+    nlinarith [mul_le_mul ha hdiv (abs_nonneg _) (by norm_num)]
+  have hw : (e + a * (u / (1 + t))) * v ≤ |e + a * (u / (1 + t))| * |v| := by
+    rw [← abs_mul]; exact le_abs_self _
+  nlinarith [mul_lt_mul_of_pos_right herr hav, sq_abs v]
 
 /-- The value branch propagates when the gap between the constant-term ratio
 and the Wronskian threshold is at least three halves. -/
