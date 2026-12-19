@@ -24,54 +24,22 @@ theorem favardInterlacing :
       (∀ n : Nat, 0 < β (n + 1)) →
       ∀ n : Nat, StrictInterl (P n) (P (n + 1)) :=
   fun {P α β} hrec hβ => by
-  rcases hrec with ⟨hP0, hP1, hstep⟩
-  let Q : Nat → Prop := fun n =>
-    Interlaces (P n) (P (n + 1)) ∧
-      HasPosLeadingCoeff (P n) ∧
-      HasPosLeadingCoeff (P (n + 1))
-  have hQ : ∀ n : Nat, Q n := by
+  have hpos : ∀ n, HasPosLeadingCoeff (P n) := fun n => hasPosLeadingCoeff_of_monic (hrec.monic n)
+  have hdeg := hrec.natDegree_eq
+  have hQ : ∀ n : Nat, Interlaces (P n) (P (n + 1)) := by
     intro n
     induction n with
-    | zero =>
-        refine ⟨?_, ?_, ?_⟩
-        · simp [Interlaces, ListInterlaces, sub_eq_zero, hP0, hP1]
-        · simpa [hP0] using hasPosLeadingCoeff_one
-        · simpa [hP1] using hasPosLeadingCoeff_X_sub_C (α 0)
+    | zero => simp [Interlaces, ListInterlaces, sub_eq_zero, hrec.1, hrec.2.1]
     | succ n ih =>
-        rcases ih with ⟨hInter, hPos_n, hPos_n1⟩
-        let f : ℝ[X] := P (n + 1)
-        let g : ℝ[X] := P n
-        let aPoly : ℝ[X] := X - C (α (n + 1))
-        let bPoly : ℝ[X] := C (-β (n + 1))
-        have hdeg_gf : g.natDegree + 1 = f.natDegree := by simpa [f, g] using hInter.2.2.1
-        have hf_ne : f ≠ 0 := by simpa [f] using hInter.1.1
-        have hAf_deg : (aPoly * f).natDegree = f.natDegree + 1 := by
-          simpa [aPoly, natDegree_X_sub_C, Nat.add_comm] using
-            natDegree_mul (X_sub_C_ne_zero (α (n + 1))) hf_ne
-        have hAf_pos : HasPosLeadingCoeff (aPoly * f) := by
-          simpa [aPoly] using hasPosLeadingCoeff_X_sub_C_mul hPos_n1
-        have hBg_lt_Af : (bPoly * g).natDegree < (aPoly * f).natDegree := by
-          have hBg_le : (bPoly * g).natDegree ≤ g.natDegree := by
-            simpa [bPoly] using Polynomial.natDegree_C_mul_le (-β (n + 1)) g
-          lia
-        have hF_pos : HasPosLeadingCoeff (aPoly * f + bPoly * g) := by
-          simpa [add_comm] using
-            hasPosLeadingCoeff_add_of_natDegree_lt_right hBg_lt_Af hAf_pos
-        have hF_deg :
-            (aPoly * f + bPoly * g).natDegree = f.natDegree + 1 := by
-          simpa [add_comm, hAf_deg] using
-            Polynomial.natDegree_add_eq_right_of_natDegree_lt hBg_lt_Af
-        have hb_nonpos : ∀ r, f.IsRoot r → bPoly.eval r ≤ 0 :=
-          fun _ _ => by simpa [bPoly] using neg_nonpos.mpr (hβ n).le
-        have hStrictInterl_step : StrictInterl f (aPoly * f + bPoly * g) :=
-          strictInterl_of_interlaces_evalCoeff_nonpos
-            (f := f) (g := g) (a := aPoly) (b := bPoly)
-            hInter hPos_n hF_pos (by lia) (by lia) hb_nonpos
-        refine ⟨?_, hPos_n1, ?_⟩
-        · simpa [f, g, aPoly, bPoly, sub_eq_add_neg, hstep n] using
-            hStrictInterl_step.toInterlaces (by lia)
-        · grind
-  exact fun n ↦ (hQ n).1.toStrictInterl
+        have hF : P (n + 2) = (X - C (α (n + 1))) * P (n + 1) + C (-β (n + 1)) * P n := by
+          rw [hrec.2.2 n, C_neg]; ring
+        have hstep := strictInterl_of_interlaces_evalCoeff_nonpos ih (hpos n)
+          (by rw [← hF]; exact hpos (n + 2)) (by rw [← hF, hdeg, hdeg]; lia)
+          (by rw [← hF, hdeg, hdeg])
+          (fun _ _ => by simpa using (hβ n).le)
+        rw [← hF] at hstep
+        exact hstep.toInterlaces (by simp [hdeg])
+  exact fun n ↦ (hQ n).toStrictInterl
 
 theorem isRealRooted_of_favard
     {P : Nat → ℝ[X]} {α β : Nat → ℝ}

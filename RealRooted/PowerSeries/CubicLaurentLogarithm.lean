@@ -195,21 +195,13 @@ theorem laurentCoeff_neg_logOf_eq_of_quadratic (c a b h : PowerSeries R)
   have hp : constantCoeff p = 0 := by simp [p, ha]
   have heh : e * h = b := by dsimp [e]; linear_combination -hq
   have hep : e * p = a := by
-    change e * (a * e.invOfUnit 1) = a
-    rw [show e * (a * e.invOfUnit 1) = (e * e.invOfUnit 1) * a by ring,
-      mul_invOfUnit e 1 he, one_mul]
-  have hpos : map LaurentPolynomial.C e * laurentMonomial p 1 =
-      laurentMonomial a 1 := by
-    calc
-      _ = laurentMonomial (e * p) 1 := by
-        simp only [laurentMonomial, map_mul]; ring
-      _ = _ := by rw [hep]
-  have hneg : map LaurentPolynomial.C e * laurentMonomial h (-1) =
-      laurentMonomial b (-1) := by
-    calc
-      _ = laurentMonomial (e * h) (-1) := by
-        simp only [laurentMonomial, map_mul]; ring
-      _ = _ := by rw [heh]
+    rw [show e * p = (e * e.invOfUnit 1) * a by simp only [p]; ring, mul_invOfUnit e 1 he, one_mul]
+  have hmono : ∀ (x : PowerSeries R) (m : ℤ), map LaurentPolynomial.C e * laurentMonomial x m =
+      laurentMonomial (e * x) m := fun x m ↦ by simp only [laurentMonomial, map_mul]; ring
+  have hpos := hmono p 1
+  have hneg := hmono h (-1)
+  rw [hep] at hpos
+  rw [heh] at hneg
   have hcross : map LaurentPolynomial.C e * laurentMonomial p 1 *
       laurentMonomial h (-1) = map LaurentPolynomial.C (a * h) := by
     rw [hpos, laurentMonomial_mul]
@@ -219,20 +211,16 @@ theorem laurentCoeff_neg_logOf_eq_of_quadratic (c a b h : PowerSeries R)
         ((1 - laurentMonomial p 1) * (1 - laurentMonomial h (-1))) := by
     have hsum : map LaurentPolynomial.C c =
         map LaurentPolynomial.C e + map LaurentPolynomial.C (a * h) := by
-      rw [← map_add]
-      congr 1
-      dsimp [e]
-      ring
+      rw [← map_add, sub_add_cancel]
     linear_combination hsum + hpos + hneg - hcross
-  have hpos0 : constantCoeff (1 - laurentMonomial p 1) = 1 := by
-    rw [map_sub, map_one, constantCoeff_laurentMonomial, hp, map_zero, mul_zero, sub_zero]
-  have hneg0 : constantCoeff (1 - laurentMonomial h (-1)) = 1 := by
-    rw [map_sub, map_one, constantCoeff_laurentMonomial, hh, map_zero, mul_zero, sub_zero]
+  have h1 : ∀ (x : PowerSeries R) (m : ℤ), constantCoeff x = 0 →
+      constantCoeff (1 - laurentMonomial x m) = 1 := fun x m hx ↦ by
+    rw [map_sub, map_one, constantCoeff_laurentMonomial, hx, map_zero, mul_zero, sub_zero]
   have he0 : constantCoeff (map LaurentPolynomial.C e) = 1 := by
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply,
       he, map_one]
-  rw [hfac, logOf_mul _ _ he0 (by rw [map_mul, hpos0, hneg0, mul_one]),
-    logOf_mul _ _ hpos0 hneg0, neg_add, neg_add, map_add, map_add,
+  rw [hfac, logOf_mul _ _ he0 (by rw [map_mul, h1 p 1 hp, h1 h (-1) hh, mul_one]),
+    logOf_mul _ _ (h1 p 1 hp) (h1 h (-1) hh), neg_add, neg_add, map_add, map_add,
     ← map_logOf LaurentPolynomial.C e he, ← map_neg,
     laurentCoeff_map_C, laurentCoeff_neg_logOf_pos p hp,
     laurentCoeff_neg_logOf_neg h hh, zero_add, zero_add]

@@ -351,7 +351,7 @@ private lemma colVal_add (p r ell s j : ℕ) :
         (r.descFactorial s : ℝ) := by
   simp [colVal]
 
-private lemma colVal_step (p r ell s k : ℕ) (hs : s < r) (hp : ell ≤ p) :
+private theorem colVal_step (p r ell s k : ℕ) (hs : s < r) (hp : ell ≤ p) :
     colVal p r ell (s + 1) k * ((r - s : ℕ) : ℝ) =
       ((k : ℝ) + ((r - s : ℕ) : ℝ)) * colVal p r ell s k +
         (if 1 ≤ k then
@@ -363,25 +363,19 @@ private lemma colVal_step (p r ell s k : ℕ) (hs : s < r) (hp : ell ≤ p) :
   have hrs : ((r - s : ℕ) : ℝ) = r - s := by rw [Nat.cast_sub hs.le]
   have hdf : (r.descFactorial (s + 1) : ℝ) = r.descFactorial s * ((r : ℝ) - s) :=
     cast_descFactorial_succ r s
-  have hpos : (r.descFactorial s : ℝ) ≠ 0 := by
-    have := (Nat.descFactorial_eq_zero_iff_lt (n := r) (k := s)).not.2 (by lia)
-    exact_mod_cast this
-  have hrs0 : (r : ℝ) - s ≠ 0 := by
-    have : (s : ℝ) < r := by exact_mod_cast hs
-    linarith
+  have hpos : (r.descFactorial s : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.2 (mt Nat.descFactorial_eq_zero_iff_lt.1 (by lia))
+  have hrs0 : (r : ℝ) - s ≠ 0 := sub_ne_zero.2 (Nat.cast_lt.2 hs).ne'
   have hqr : ((q + r - 1 : ℕ) : ℝ) = q + r - 1 := by
-    rw [Nat.cast_sub (by lia : 1 ≤ q + r)]; push_cast; ring
+    push_cast [Nat.cast_sub (by lia : 1 ≤ q + r)]; ring
   rcases lt_trichotomy k ell with h | h | h
-  · have h1 : ¬ ell ≤ k := by lia
-    have h2 : ¬ ell ≤ k - 1 := by lia
-    simp [colVal, h1, h2]
+  · simp [colVal, show ¬ ell ≤ k by lia, show ¬ ell ≤ k - 1 by lia]
   · subst h
     have h0 : (if 1 ≤ k then
           (((k + q + s : ℕ) : ℝ) + ((r - s : ℕ) : ℝ) - ((k - 1 : ℕ) : ℝ)) *
             colVal (k + q) r k s (k - 1) else 0) = 0 := by
-      split_ifs with hk
-      · simp [colVal, show ¬ k ≤ k - 1 by lia]
-      · rfl
+      rw [ite_eq_right_iff]
+      exact fun hk => by simp [colVal, show ¬ k ≤ k - 1 by lia]
     have e1 := colVal_add (k + q) r k (s + 1) 0
     have e2 := colVal_add (k + q) r k s 0
     simp only [Nat.add_zero] at e1 e2
@@ -396,15 +390,9 @@ private lemma colVal_step (p r ell s k : ℕ) (hs : s < r) (hp : ell ≤ p) :
     rw [ite_eq_left (by lia), hk1, colVal_add, colVal_add, colVal_add]
     simp only [Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel, hq]
     rw [gTerm_succ_succ, hdf, hrs]
-    rcases m with _ | m
-    · simp only [ite_true, gTerm_succ_zero]
-      field_simp
-      push_cast [hqr]
-      ring
-    · simp only [Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel, gTerm_succ_succ]
-      field_simp
-      push_cast [hqr]
-      ring
+    rcases m with _ | m <;>
+      simp only [ite_true, Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel, gTerm_succ_zero,
+        gTerm_succ_succ] <;> field_simp <;> push_cast [hqr] <;> ring
 
 private lemma coefficientFactor_mul_apply {N N' : ℕ} (d : ℕ) (a : ℝ)
     (M : Matrix (Fin N) (Fin N') ℝ)
