@@ -226,49 +226,29 @@ theorem meshDifference_properPosition_root_move
       IsUpperHalfPlaneStablePencil
         (meshDifference α lam ((X - C b) * r))
         (meshDifference α lam ((X - C a) * r)) := by
-  let t := meshDifference α lam r
-  let u := meshDifference α lam (X * r)
-  have hform (c : ℝ) :
-      meshDifference α lam ((X - C c) * r) = u - C c * t := by
-    exact meshDifference_X_sub_C_mul α lam c r
+  rw [meshDifference_X_sub_C_mul, meshDifference_X_sub_C_mul]
   rcases meshDifference_properPosition_X_mul hα hlam hr with ht0 | hproper
-  · have hu : u = C α * r := by
-      dsimp only [u]
+  · have hu : meshDifference α lam (X * r) = C α * r := by
       rw [meshDifference_X_mul, ht0]
       ring
-    have ht : t = 0 := ht0
-    have hsame (c : ℝ) :
-        meshDifference α lam ((X - C c) * r) = C α * r := by
-      rw [hform, ht, mul_zero, sub_zero, hu]
-    rw [hsame a, hsame b]
+    simp only [ht0, mul_zero, sub_zero, hu]
     by_cases hr0 : r = 0
-    · exact Or.inl (by simp [hr0])
-    · right
-      have hnonzero : C α * r ≠ 0 :=
-        mul_ne_zero (C_ne_zero.mpr hα.ne') hr0
-      exact stablePencil_self hnonzero (hr.1.C_mul α)
-  have hbase : IsUpperHalfPlaneStablePencil (u - C b * t) t := by
-    simpa [u, t, sub_eq_add_neg] using
-      hproper.add_real_direction_to_base (-b)
-  by_cases heq : a = b
-  · subst b
-    rw [hform a]
-    rcases hbase.hermiteBiehler.left_eq_zero_or_splits with hzero | hsplit
-    · exact Or.inl hzero
-    · by_cases hzero : u - C a * t = 0
-      · exact Or.inl hzero
-      · exact Or.inr (stablePencil_self hzero hsplit)
-  have hlt : a < b := lt_of_le_of_ne hab heq
-  have hscaled : IsUpperHalfPlaneStablePencil
-      (u - C b * t) (C (b - a) * t) :=
-    hbase.positive_scale_direction (sub_pos.mpr hlt)
-  have hshear := hscaled.add_real_base_to_direction 1
-  have hrew : C (b - a) * t + (u - C b * t) = u - C a * t := by
-    rw [map_sub]
-    ring
-  right
-  rw [hform a, hform b]
-  simpa only [C_1, one_mul, hrew] using hshear
+    · simp [hr0]
+    · exact Or.inr (stablePencil_self (mul_ne_zero (C_ne_zero.mpr hα.ne') hr0) (hr.1.C_mul α))
+  have hbase : IsUpperHalfPlaneStablePencil
+      (meshDifference α lam (X * r) - C b * meshDifference α lam r) (meshDifference α lam r) := by
+    simpa [sub_eq_add_neg] using hproper.add_real_direction_to_base (-b)
+  rcases hab.eq_or_lt with rfl | hlt
+  · by_cases hz : meshDifference α lam (X * r) - C a * meshDifference α lam r = 0
+    · exact Or.inl hz
+    · exact Or.inr (stablePencil_self hz
+        (hbase.hermiteBiehler.left_eq_zero_or_splits.resolve_left hz))
+  · refine Or.inr ?_
+    simpa only [C_1, one_mul, show C (b - a) * meshDifference α lam r +
+        (meshDifference α lam (X * r) - C b * meshDifference α lam r) =
+        meshDifference α lam (X * r) - C a * meshDifference α lam r by
+      rw [map_sub]; ring] using
+      (hbase.positive_scale_direction (sub_pos.mpr hlt)).add_real_base_to_direction 1
 
 /-- A finite difference with positive step and positive weight is real-rooted on
 the mesh cone.  This is the real-rootedness part of BKS Theorem 2. -/

@@ -250,42 +250,28 @@ theorem isLimitOfZeros_bandedSymbol_of_simple_modulus_tie {r s : ℕ} (Q : ℂ[X
   obtain ⟨d, q, P, hd, hq, hrq, hQP, hprim⟩ := exists_coprime_bandedSymbol_expand Q hr
   have hdeg : r + s = d * P.natDegree := by rw [← hN, hQP, natDegree_expand, Nat.mul_comm]
   have hqP : q < P.natDegree := Nat.lt_of_mul_lt_mul_left (by rw [← hrq, ← hdeg]; lia)
-  let k := P.natDegree - q
-  have hk : 0 < k := Nat.sub_pos_of_lt hqP
-  have hNP : P.natDegree = q + k := by dsimp only [k]; lia
-  have hP : P.coeff 0 ≠ 0 := by
-    have he := coeff_expand_mul hd P 0
-    rw [zero_mul, ← hQP] at he
-    exact he ▸ hQ
-  have ha : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by
-    intro h; apply hQ; rw [h]; rfl)
-  have hPa : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by
-    intro h; apply hP; rw [h]; rfl)
+  obtain ⟨k, hk, hNP⟩ : ∃ k, 0 < k ∧ P.natDegree = q + k := ⟨P.natDegree - q, by lia, by lia⟩
+  have hP : P.coeff 0 ≠ 0 := fun h => hQ (by simpa [hQP, h] using coeff_expand_mul hd P 0)
+  have ha : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 fun h => hQ (by simp [h])
+  have hPa : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 fun h => hP (by simp [h])
   let D := P - C t₀ * X ^ q
   have hexpand : expand ℂ d D = Q - C t₀ * X ^ r := by
     simp only [D, map_sub, map_mul, expand_C, map_pow, expand_X]
     rw [← pow_mul, ← hrq, ← hQP]
-  have hsep : D.Separable := by
-    apply separable_of_expand hd
+  have hsep : D.Separable := separable_of_expand hd (by
     rw [hexpand, hf]
     exact (separable_prod_X_sub_C_iff.mpr hinj).unit_mul
-      (isUnit_C.mpr (isUnit_iff_ne_zero.mpr ha))
+      (isUnit_C.mpr (isUnit_iff_ne_zero.mpr ha)))
   have hND : D.natDegree = q + k := (natDegree_banded_denominator P hqP t₀).trans hNP
-  have hLD : D.leadingCoeff = P.leadingCoeff := by
-    apply leadingCoeff_sub_of_degree_lt
-    apply degree_lt_degree
-    exact (natDegree_C_mul_le t₀ (X ^ q)).trans_lt (by rwa [natDegree_X_pow])
+  have hLD : D.leadingCoeff = P.leadingCoeff :=
+    leadingCoeff_sub_of_degree_lt (degree_lt_degree
+      ((natDegree_C_mul_le t₀ (X ^ q)).trans_lt (by rwa [natDegree_X_pow])))
   obtain ⟨v, hv, hmv, hfv⟩ := exists_sorted_roots hND hsep
   have hfv' : P - C t₀ * X ^ q = C P.leadingCoeff * ∏ i, (X - C (v i)) := by
     simpa only [hLD] using hfv
-  have hvtie : ‖v ⟨q - 1, by lia⟩‖ = ‖v ⟨q, by lia⟩‖ := by
-    apply modulus_tie_of_expand hd (hdeg.trans (congrArg (d * ·) hNP)) hrq hq
-      (by lia) (by lia) D Q.leadingCoeff P.leadingCoeff hPa w hinj hmono v hmv
-    · rwa [hexpand]
-    · exact hfv'
-    · exact htie
-  have hlim := isLimitOfZeros_bandedSymbol_of_modulus_tie P hNP hq hk hP hprim t₀
-    v hv hfv' hmv hvtie
+  have hlim := isLimitOfZeros_bandedSymbol_of_modulus_tie P hNP hq hk hP hprim t₀ v hv hfv' hmv
+    (modulus_tie_of_expand hd (hdeg.trans (congrArg (d * ·) hNP)) hrq hq (by lia) (by lia) D
+      Q.leadingCoeff P.leadingCoeff hPa w hinj hmono v hmv (hexpand.trans hf) hfv' htie)
   rw [hQP, hrq]
   exact isLimitOfZeros_bandedSymbol_expand P q hd hlim
 

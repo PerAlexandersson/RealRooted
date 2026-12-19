@@ -32,47 +32,20 @@ theorem isRegular_of_isRegular_constantCoeff {f : PowerSeries R}
     intro n
     induction n using Nat.strong_induction_on with
     | ind n ih =>
-      have hcoeff := congrArg (PowerSeries.coeff n) hfg
-      rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hcoeff
-      have hreflectg :
-          (∑ k ∈ Finset.range (n + 1),
-              PowerSeries.coeff k f * PowerSeries.coeff (n - k) g) =
-            ∑ k ∈ Finset.range (n + 1),
-              PowerSeries.coeff (n - k) f * PowerSeries.coeff k g := by
-        rw [← Finset.sum_range_reflect
-          (fun k => PowerSeries.coeff k f *
-            PowerSeries.coeff (n - k) g) (n + 1)]
-        apply Finset.sum_congr rfl
-        intro k hk
-        have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-        simp [hkn, Nat.sub_sub_self]
-      have hreflecth :
-          (∑ k ∈ Finset.range (n + 1),
-              PowerSeries.coeff k f * PowerSeries.coeff (n - k) h) =
-            ∑ k ∈ Finset.range (n + 1),
-              PowerSeries.coeff (n - k) f * PowerSeries.coeff k h := by
-        rw [← Finset.sum_range_reflect
-          (fun k => PowerSeries.coeff k f *
-            PowerSeries.coeff (n - k) h) (n + 1)]
-        apply Finset.sum_congr rfl
-        intro k hk
-        have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-        simp [hkn, Nat.sub_sub_self]
-      rw [hreflectg, hreflecth,
-        Finset.sum_range_succ, Finset.sum_range_succ] at hcoeff
-      have hprevious :
-          (∑ k ∈ Finset.range n,
-              PowerSeries.coeff (n - k) f * PowerSeries.coeff k g) =
-            ∑ k ∈ Finset.range n,
-              PowerSeries.coeff (n - k) f * PowerSeries.coeff k h := by
-        apply Finset.sum_congr rfl
-        intro k hk
-        rw [ih k (Finset.mem_range.mp hk)]
-      rw [hprevious] at hcoeff
-      apply hf.left
-      simpa [PowerSeries.coeff_zero_eq_constantCoeff_apply] using hcoeff
+      have hsum : ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n,
+          coeff p.1 f * (coeff p.2 g - coeff p.2 h) =
+            constantCoeff f * (coeff n g - coeff n h) := by
+        rw [Finset.sum_eq_single (0, n)]
+        · simp
+        · rintro ⟨i, j⟩ hp hne
+          have hij := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
+          rw [ih j (by grind), sub_self, mul_zero]
+        · simp
+      have h1 := congrArg (coeff n) hfg
+      rw [coeff_mul, coeff_mul, ← sub_eq_zero, ← Finset.sum_sub_distrib] at h1
+      simp only [← mul_sub] at h1
+      rw [hsum] at h1
+      exact sub_eq_zero.1 (hf.left (by simpa using h1))
   exact ⟨hleft, fun g h hgf => hleft (by simpa [mul_comm] using hgf)⟩
 
 end PowerSeries

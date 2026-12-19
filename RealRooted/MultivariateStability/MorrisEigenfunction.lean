@@ -487,47 +487,26 @@ private theorem morrisElementary_remainder_mem_finLower {N q : ℕ}
         (Fin.last (Fintype.card (MorrisDownsetIndex q lambda) - 1)) := by
   let top : MorrisDownsetIndex q lambda := ⟨lambda, le_rfl, hlambda⟩
   let e := morrisDownsetFinEquiv lambda hlambda
-  have hrem := morrisElementary_sub_msymm_mem_downsetLower lambda hlambda
-  have hlift {x : MvPolynomial (Fin q) ℝ}
-      (hx : x ∈ LinearMap.lowerSpan (R := ℝ)
-        (morrisDownsetMsymm q lambda) top) :
-      ∃ y : MorrisDownsetSpace q lambda,
-        y ∈ LinearMap.lowerSpan (R := ℝ)
-          (morrisDownsetFinBasis lambda hlambda)
-            (Fin.last (Fintype.card (MorrisDownsetIndex q lambda) - 1)) ∧
-        (y : MvPolynomial (Fin q) ℝ) = x := by
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-        rcases hx with ⟨k, hktop, rfl⟩
-        let l := e.symm k
-        refine ⟨morrisDownsetFinBasis lambda hlambda l, ?_, ?_⟩
-        · apply Submodule.subset_span
-          refine ⟨l, ?_, rfl⟩
-          have hlt := finEquiv_symm_lt lambda hlambda hktop
-          rw [show e.symm top = Fin.last _ by
-            apply e.injective
-            rw [e.apply_symm_apply, finEquiv_last]] at hlt
-          exact hlt
-        · rw [morrisDownsetFinBasis, Module.Basis.reindex_apply,
-            coe_morrisDownsetBasis]
-          exact congrArg (morrisDownsetMsymm q lambda)
-            (e.apply_symm_apply k)
-    | zero => exact ⟨0, Submodule.zero_mem _, rfl⟩
-    | add x y _ _ hx hy =>
-        obtain ⟨x', hx', hxc⟩ := hx
-        obtain ⟨y', hy', hyc⟩ := hy
-        exact ⟨x' + y', Submodule.add_mem _ hx' hy', by simp [hxc, hyc]⟩
-    | smul r x _ hx =>
-        obtain ⟨x', hx', hxc⟩ := hx
-        exact ⟨r • x', Submodule.smul_mem _ r hx', by simp [hxc]⟩
-  obtain ⟨y, hy, hcy⟩ := hlift hrem
-  rw [show morrisElementaryDownset lambda hlambda -
+  have hle : LinearMap.lowerSpan (R := ℝ) (morrisDownsetMsymm q lambda) top ≤
+      (LinearMap.lowerSpan (R := ℝ) (morrisDownsetFinBasis lambda hlambda)
+        (Fin.last (Fintype.card (MorrisDownsetIndex q lambda) - 1))).map (Submodule.subtype _) := by
+    refine Submodule.span_le.2 ?_
+    rintro _ ⟨k, hk, rfl⟩
+    refine ⟨morrisDownsetFinBasis lambda hlambda (e.symm k),
+      Submodule.subset_span ⟨_, ?_, rfl⟩, ?_⟩
+    · have hlt := finEquiv_symm_lt lambda hlambda hk
+      rwa [show e.symm top = Fin.last _ by
+        apply e.injective
+        rw [e.apply_symm_apply, finEquiv_last]] at hlt
+    · rw [morrisDownsetFinBasis, Module.Basis.reindex_apply, Submodule.subtype_apply,
+        coe_morrisDownsetBasis]
+      exact congrArg (morrisDownsetMsymm q lambda) (e.apply_symm_apply k)
+  obtain ⟨y, hy, hcy⟩ := hle (morrisElementary_sub_msymm_mem_downsetLower lambda hlambda)
+  rwa [show morrisElementaryDownset lambda hlambda -
       morrisDownsetFinBasis lambda hlambda (Fin.last _) = y by
     apply Subtype.ext
-    simpa [morrisElementaryDownset, morrisDownsetFinBasis,
-      Module.Basis.reindex_apply, finEquiv_last, top,
-      coe_morrisDownsetBasis] using hcy.symm]
-  exact hy
+    simpa [morrisElementaryDownset, morrisDownsetFinBasis, Module.Basis.reindex_apply,
+      finEquiv_last, top, coe_morrisDownsetBasis] using hcy.symm]
 
 private theorem morrisElementaryDownset_last_repr {N q : ℕ}
     (lambda : N.Partition) (hlambda : lambda.parts.card ≤ q) :
