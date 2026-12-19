@@ -133,43 +133,26 @@ private theorem derivativeLagFamily_monic_natDegree (beta : ℝ) : ∀ (n : ℕ)
       · simp [derivativeLagFamily_succ]
   | n + 2, a => by
       rw [derivativeLagFamily_succ, add_assoc]
-      have hmain := derivativeLagFamily_monic_natDegree beta (n + 1) (a + 2)
-      have hderivative := derivativeLagFamily_monic_natDegree beta (n + 1) (a + 1)
-      have hlast := derivativeLagFamily_monic_natDegree beta (n + 1) (a + 1)
-      have hderivative_ne :
-          (derivativeLagFamily beta (n + 1) (a + 1)).derivative ≠ 0 :=
-        Polynomial.derivative_ne_zero.mpr (by rw [hderivative.2]; lia)
-      have hfirst_le :
-          (C beta *
-              (X * (derivativeLagFamily beta (n + 1) (a + 1)).derivative)).natDegree ≤
-            n + 1 := by
-        calc
-          _ ≤ (X * (derivativeLagFamily beta (n + 1) (a + 1)).derivative).natDegree :=
-            natDegree_C_mul_le _ _
-          _ = n + 1 := by
-            rw [natDegree_mul X_ne_zero hderivative_ne, natDegree_X,
-              (derivativeLagFamily beta (n + 1) (a + 1)).natDegree_derivative,
-              hderivative.2]
-            lia
-      have hlast_le :
-          (C a * derivativeLagFamily beta (n + 1) (a + 1)).natDegree ≤ n + 1 :=
-        (natDegree_C_mul_le _ _).trans hlast.2.le
-      have hlower_le :
-          (C beta * (X * (derivativeLagFamily beta (n + 1) (a + 1)).derivative) +
-              C a * derivativeLagFamily beta (n + 1) (a + 1)).natDegree ≤ n + 1 :=
-        (natDegree_add_le _ _).trans (max_le hfirst_le hlast_le)
-      have hmain_degree :
-          (X * derivativeLagFamily beta (n + 1) (a + 2)).natDegree = n + 2 := by
-        rw [monic_X.natDegree_mul hmain.1, natDegree_X, hmain.2]
+      obtain ⟨hm, hmd⟩ := derivativeLagFamily_monic_natDegree beta (n + 1) (a + 2)
+      obtain ⟨-, hd⟩ := derivativeLagFamily_monic_natDegree beta (n + 1) (a + 1)
+      have hmain : (X * derivativeLagFamily beta (n + 1) (a + 2)).natDegree = n + 2 := by
+        rw [monic_X.natDegree_mul hm, natDegree_X, hmd]
         lia
-      have hlower_lt :
-          (C beta * (X * (derivativeLagFamily beta (n + 1) (a + 1)).derivative) +
-              C a * derivativeLagFamily beta (n + 1) (a + 1)).natDegree <
-            (X * derivativeLagFamily beta (n + 1) (a + 2)).natDegree := by
-        rw [hmain_degree]
+      have hlt : (C beta * (X * (derivativeLagFamily beta (n + 1) (a + 1)).derivative) +
+          C a * derivativeLagFamily beta (n + 1) (a + 1)).natDegree < n + 2 := by
+        have h1 := natDegree_mul_le (p := X)
+          (q := (derivativeLagFamily beta (n + 1) (a + 1)).derivative)
+        have h2 := natDegree_derivative_le (derivativeLagFamily beta (n + 1) (a + 1))
+        have h3 := natDegree_C_mul_le beta
+          (X * (derivativeLagFamily beta (n + 1) (a + 1)).derivative)
+        have h4 := natDegree_C_mul_le a (derivativeLagFamily beta (n + 1) (a + 1))
+        have h5 := natDegree_add_le (C beta *
+          (X * (derivativeLagFamily beta (n + 1) (a + 1)).derivative))
+          (C a * derivativeLagFamily beta (n + 1) (a + 1))
+        have h6 := natDegree_X_le (R := ℝ)
         lia
-      exact ⟨(monic_X.mul hmain.1).add_of_left (degree_lt_degree hlower_lt),
-        natDegree_add_eq_left_of_natDegree_lt hlower_lt |>.trans hmain_degree⟩
+      exact ⟨(monic_X.mul hm).add_of_left (degree_lt_degree (hmain ▸ hlt)),
+        (natDegree_add_eq_left_of_natDegree_lt (hmain ▸ hlt)).trans hmain⟩
 
 /-- Every derivative-lag row is monic. -/
 theorem monic_derivativeLagFamily (beta a : ℝ) (n : ℕ) :

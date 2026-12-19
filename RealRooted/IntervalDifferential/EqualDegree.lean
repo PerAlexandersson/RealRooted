@@ -76,42 +76,25 @@ private theorem eq_endpoint_root_deletion_sum {F E : ℝ[X]}
   classical
   let P := E - C (E.eval 1 / F.eval 1) * F
   let H := P /ₘ (X - C 1)
-  have hP1 : P.IsRoot 1 := by simp [P, Polynomial.IsRoot.def, hF1]
-  have hfactor : (X - 1) * H = P := by simpa [H] using mul_divByMonic_eq_iff_isRoot.mpr hP1
-  have hPdeg : P.natDegree ≤ F.natDegree := by
-    exact (natDegree_sub_le _ _).trans
-      (max_le hdeg (natDegree_C_mul_le _ _))
+  have hfactor : (X - 1) * H = P := by
+    simpa [H] using mul_divByMonic_eq_iff_isRoot.mpr (show P.IsRoot 1 by simp [P, hF1])
   have hHdeg : H.degree < F.natDegree := by
-    apply degree_le_natDegree.trans_lt
-    have hHnat : H.natDegree < F.natDegree := by
-      rw [show H = P /ₘ (X - C 1) by rfl, natDegree_divByMonic_X_sub_C]
-      lia
-    exact_mod_cast hHnat
+    have h1 := natDegree_sub_le E (C (E.eval 1 / F.eval 1) * F)
+    have h2 := natDegree_C_mul_le (E.eval 1 / F.eval 1) F
+    refine degree_le_natDegree.trans_lt (Nat.cast_lt.2 ?_)
+    rw [show H = P /ₘ (X - C 1) from rfl, natDegree_divByMonic_X_sub_C]
+    lia
   have hlag := lagInterp_eq_g hF hnd hn hHdeg
   have heval (r : ℝ) (hr : r ∈ F.roots) : H.eval r = E.eval r / (r - 1) := by
-    have hFr : F.IsRoot r := isRoot_of_mem_roots hr
-    have hr1 : r - 1 ≠ 0 := by
-      intro hz
-      have heq : r = 1 := sub_eq_zero.mp hz
-      exact hF1 (heq ▸ hFr)
-    have hid := congrArg (Polynomial.eval r) hfactor
-    simp only [eval_mul, eval_sub, eval_X, eval_one, P, eval_C, hFr.eq_zero,
-      mul_zero, sub_zero] at hid
-    exact (eq_div_iff hr1).mpr (by simpa [mul_comm] using hid)
+    have hFr := isRoot_of_mem_roots hr
+    rw [eq_div_iff (sub_ne_zero.2 fun h => hF1 (by simpa [h] using hFr))]
+    simpa [P, hFr.eq_zero, mul_comm] using congrArg (eval r) hfactor
   calc
-    E = C (E.eval 1 / F.eval 1) * F + (X - 1) * H := by
-      rw [hfactor]
-      dsimp [P]
-      ring
+    E = C (E.eval 1 / F.eval 1) * F + (X - 1) * H := by rw [hfactor]; simp [P]
     _ = _ := by
       rw [← hlag, lagInterp, Finset.mul_sum]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro r hr
-      rw [heval r (Multiset.mem_toFinset.mp hr)]
-      have hcoeff : (E.eval r / (r - 1)) / F.derivative.eval r =
-          (E.eval r / F.derivative.eval r) / (r - 1) := by ring
-      rw [hcoeff]
+      refine congrArg _ (Finset.sum_congr rfl fun r hr => ?_)
+      rw [heval r (Multiset.mem_toFinset.mp hr), div_right_comm]
       ring
 
 /-- The equal-degree residue numerator is positive even at either budget boundary. -/

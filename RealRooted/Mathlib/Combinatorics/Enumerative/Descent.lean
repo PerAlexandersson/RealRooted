@@ -267,50 +267,17 @@ theorem descentCount_add_ascentCount_of_nodup (l : List α) (hnodup : l.Nodup) :
 theorem descentSet_reverse (l : List α) :
     l.reverse.descentSet = l.ascentSet.image (fun i => l.length - 2 - i) := by
   ext i
+  simp only [mem_descentSet, mem_ascentSet, Finset.mem_image, List.getElem_reverse,
+    List.length_reverse]
   constructor
-  · intro hi
-    obtain ⟨h, hlt⟩ := mem_descentSet.mp hi
-    have h' : i + 1 < l.length := by simpa using h
-    let j := l.length - 2 - i
-    have hj : j + 1 < l.length := by
-      dsimp [j]
-      rw [Nat.sub_sub]
-      have hile : i + 2 ≤ l.length := by lia
-      have hsub : l.length - (i + 2) + (i + 2) = l.length :=
-        Nat.sub_add_cancel hile
-      have hcalc : l.length - (i + 2) + 1 < l.length := by
-        calc
-          l.length - (i + 2) + 1 < l.length - (i + 2) + (i + 2) := by lia
-          _ = l.length := hsub
-      simpa [Nat.add_comm] using hcalc
-    have hleft : j = l.length - 1 - (i + 1) := by
-      dsimp [j]
-      rw [Nat.sub_sub]
-      lia
-    have hright : j + 1 = l.length - 1 - i := by
-      dsimp [j]
-      rw [Nat.sub_sub]
-      lia
-    have hright' : l.length - 1 - (i + 1) + 1 = l.length - 1 - i := by simpa [hleft] using hright
-    have hlt' := hlt
-    simp only [List.getElem_reverse] at hlt'
-    refine Finset.mem_image.mpr ⟨j, mem_ascentSet.mpr ⟨hj, ?_⟩, ?_⟩
-    · simpa [hleft, hright'] using hlt'
-    · dsimp [j]
-      lia
-  · intro hi
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hi
-    obtain ⟨hjlen, hjlt⟩ := mem_ascentSet.mp hj
-    have hi : l.length - 2 - j + 1 < l.reverse.length := by
-      rw [List.length_reverse]
-      have hjle : j + 1 ≤ l.length := by lia
-      have hsub : l.length - j + j = l.length := Nat.sub_add_cancel (by lia)
-      grind
-    have hleft : l.length - 1 - (l.length - 2 - j) = j + 1 := by lia
-    have hright : l.length - 1 - (l.length - 2 - j + 1) = j := by lia
-    refine mem_descentSet.mpr ⟨hi, ?_⟩
-    simp only [List.getElem_reverse]
-    simpa [hleft, hright] using hjlt
+  · rintro ⟨h, hlt⟩
+    refine ⟨l.length - 2 - i, ⟨by lia, ?_⟩, by lia⟩
+    simpa [show l.length - 1 - (i + 1) = l.length - 2 - i by lia,
+      show l.length - 1 - i = l.length - 2 - i + 1 by lia] using hlt
+  · rintro ⟨j, ⟨hj, hjlt⟩, rfl⟩
+    refine ⟨by lia, ?_⟩
+    simpa [show l.length - 1 - (l.length - 2 - j + 1) = j by lia,
+      show l.length - 1 - (l.length - 2 - j) = j + 1 by lia] using hjlt
 
 /-! Small executable regression checks for the fixed convention. -/
 

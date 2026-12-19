@@ -284,44 +284,31 @@ lemma bernOp_surj (n : ℕ) (hn : n ≠ 0) (μ : ℝ) :
     intro _ S hS
     have : S = 0 := by
       ext k
-      rw [degree_lt_iff_coeff_zero] at hS
-      simpa using hS k (Nat.zero_le k)
+      simpa using (degree_lt_iff_coeff_zero _ _).mp hS k k.zero_le
     exact ⟨0, by simp, by simp [this]⟩
   | succ m ih =>
     intro hmu S hS
-    set μ' : ℝ := mu n m - μ with hμ'
-    have hμ'0 : μ' ≠ 0 := sub_ne_zero.mpr (hmu m (Nat.lt_succ_self m))
-    set P : ℝ[X] := bernOp n (X ^ m) - μ • X ^ m with hP
+    have hμ' : mu n m - μ ≠ 0 := sub_ne_zero.mpr (hmu m (Nat.lt_succ_self m))
     obtain ⟨hPd, hPc⟩ := bernOp_deg n hn m (X ^ m) (by simp)
-    set c : ℝ := S.coeff m with hc
-    set S' : ℝ[X] := S - (c / μ') • P with hS'
-    have hS'd : S'.degree < m := by
-      rw [degree_lt_iff_coeff_zero] at hS ⊢
+    set c : ℝ := S.coeff m / (mu n m - μ) with hc
+    obtain ⟨R', hR'd, hR'⟩ := ih (fun d hd => hmu d (by lia))
+      (S - c • (bernOp n (X ^ m) - μ • X ^ m)) (by
+        rw [degree_lt_iff_coeff_zero] at hS ⊢
+        intro k hk
+        rcases eq_or_lt_of_le hk with rfl | hk'
+        · simp only [coeff_sub, AddMonoidAlgebra.coeff_smul_apply, hPc, coeff_X_pow_self,
+            smul_eq_mul, mul_one]
+          rw [hc]
+          field_simp
+          ring
+        · simp [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hPd hk'), coeff_X_pow,
+            hk'.ne', hS k (by lia)])
+    refine ⟨R' + c • X ^ m, ?_, ?_⟩
+    · rw [degree_lt_iff_coeff_zero] at hR'd ⊢
       intro k hk
-      rcases eq_or_lt_of_le hk with rfl | hk'
-      · rw [hS', coeff_sub, AddMonoidAlgebra.coeff_smul_apply, hP, coeff_sub, hPc,
-        AddMonoidAlgebra.coeff_smul_apply]
-        simp only [coeff_X_pow_self, mul_one, smul_eq_mul]
-        rw [← hc]
-        field_simp
-        ring
-      · rw [hS', coeff_sub, AddMonoidAlgebra.coeff_smul_apply, hP, coeff_sub,
-        AddMonoidAlgebra.coeff_smul_apply,
-          coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hPd hk'), coeff_X_pow,
-          ite_eq_right (by lia), hS k (by lia)]
-        simp
-    obtain ⟨R', hR'd, hR'⟩ := ih (fun d hd => hmu d (by lia)) S' hS'd
-    refine ⟨R' + (c / μ') • X ^ m, ?_, ?_⟩
-    · rw [degree_lt_iff_coeff_zero]
-      intro k hk
-      rw [degree_lt_iff_coeff_zero] at hR'd
-      rw [coeff_add, AddMonoidAlgebra.coeff_smul_apply, hR'd k (by lia), coeff_X_pow,
-        ite_eq_right (by lia)]
-      simp
+      simp [hR'd k (by lia), coeff_X_pow, show k ≠ m by lia]
     · rw [map_add, map_smul]
-      calc bernOp n R' + (c / μ') • bernOp n (X ^ m) - μ • (R' + (c / μ') • X ^ m)
-          = (bernOp n R' - μ • R') + (c / μ') • P := by rw [hP]; module
-        _ = S := by rw [hR', hS']; module
+      linear_combination (norm := module) hR'
 
 /-- **Existence of eigenpolynomials.** For `2 ≤ m ≤ n` there is a monic polynomial of degree
 `m` which is an eigenvector of the Bernstein operator with eigenvalue `μ_m`. -/
