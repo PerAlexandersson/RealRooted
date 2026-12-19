@@ -322,59 +322,42 @@ private theorem mixedEulerStep_root_residue_bound
   let residue : ℝ := g.eval r / h.derivative.eval r
   change r < 0 ∧ r + lam * residue < 0
   have hrmem : r ∈ h.roots := (mem_roots hh_simple.ne_zero).mpr hroot
-  have hr_nonpos := roots_nonpos_of_hasNonnegCoeffs hh r hrmem
-  have hhzero : 0 < h.eval 0 := by
-    have hfeval : 0 ≤ f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hf 0
-    have hgeval : 0 ≤ g.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hg 0
-    have hsum_ne : f.eval 0 + lam * g.eval 0 ≠ 0 := by
-      intro hsum
-      have hf0 : f.eval 0 = 0 := by nlinarith
-      have hg0 : g.eval 0 = 0 := by nlinarith
-      exact hno 0 (by simpa [Polynomial.IsRoot.def] using hf0)
-        (by simpa [Polynomial.IsRoot.def] using hg0)
-    rw [hdef]
-    simp only [eval_add, eval_mul, eval_C]
-    exact lt_of_le_of_ne (add_nonneg hfeval (mul_nonneg hlam.le hgeval))
-      (Ne.symm hsum_ne)
-  have hr_neg : r < 0 := by
-    have hr_ne : r ≠ 0 := by
-      intro hr0
-      apply hhzero.ne'
-      simpa only [hr0] using Polynomial.IsRoot.def.mp hroot
-    exact lt_of_le_of_ne hr_nonpos hr_ne
-  have hres_nonneg : 0 ≤ residue := by
-    exact residue_nonneg hgh hh_pos hg_pos hh_simple.roots_nodup
-      hg_simple.roots_nodup r hrmem (fun hrg =>
-        hno_hg r hroot (isRoot_of_mem_roots hrg))
-  have hno_roots : ∀ s ∈ h.roots, s ∉ g.roots := fun s hs hsg =>
-    hno_hg s (isRoot_of_mem_roots hs) (isRoot_of_mem_roots hsg)
   have hf_eval_zero : 0 ≤ f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hf 0
   have hg_eval_zero : 0 ≤ g.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hg 0
   have hh_eval_zero : h.eval 0 = f.eval 0 + lam * g.eval 0 := by
     rw [hdef]
     simp
-  have hhdeg_pos : 1 ≤ h.natDegree := by
-    rw [hh_deg, ← hdeg]
-    exact Nat.succ_le_succ (Nat.zero_le _)
+  have hhzero : 0 < h.eval 0 := by
+    refine lt_of_le_of_ne (hh_eval_zero ▸ by positivity) fun hsum => ?_
+    have hf0 : f.eval 0 = 0 := by nlinarith
+    have hg0 : g.eval 0 = 0 := by nlinarith
+    exact hno 0 (by simpa [Polynomial.IsRoot.def] using hf0)
+      (by simpa [Polynomial.IsRoot.def] using hg0)
+  have hr_neg : r < 0 := lt_of_le_of_ne (roots_nonpos_of_hasNonnegCoeffs hh r hrmem)
+    fun hr0 => hhzero.ne' (by simpa only [hr0] using hroot.eq_zero)
+  have hres_nonneg : 0 ≤ residue :=
+    residue_nonneg hgh hh_pos hg_pos hh_simple.roots_nodup
+      hg_simple.roots_nodup r hrmem (fun hrg =>
+        hno_hg r hroot (isRoot_of_mem_roots hrg))
+  have hno_roots : ∀ s ∈ h.roots, s ∉ g.roots := fun s hs hsg =>
+    hno_hg s (isRoot_of_mem_roots hs) (isRoot_of_mem_roots hsg)
+  have hhdeg_pos : 1 ≤ h.natDegree := by lia
+  have hnegpos : 0 < -r := by linarith
   refine ⟨hr_neg, ?_⟩
   rcases hfboundary with hfzero | hfdeg2
   · have hratio := residue_div_sub_le_eval_ratio hgh hh hh_pos hg_pos
       hh_simple.roots_nodup hg_simple.roots_nodup hno_roots
       hhdeg_pos hrmem (le_refl 0) hhzero
-    have hcross : residue * h.eval 0 ≤ g.eval 0 * (-r) := by
-      have hnegpos : 0 < -r := by linarith
-      exact (div_le_div_iff₀ hnegpos hhzero).mp
-        (by simpa [residue] using hratio)
+    have hcross : residue * h.eval 0 ≤ g.eval 0 * (-r) :=
+      (div_le_div_iff₀ hnegpos hhzero).mp (by simpa [residue] using hratio)
     have hf_eval_pos : 0 < f.eval 0 := by simpa [coeff_zero_eq_eval_zero] using hfzero
     nlinarith
   · have hratio := residue_div_neg_lt_eval_ratio_of_natDegree_ge_two
       hgh hh hh_pos hg_pos hh_simple.roots_nodup hg_simple.roots_nodup
       hno_roots (by rw [hh_deg]; exact hfdeg2) (by rw [hh_deg]; lia)
       hrmem hhzero
-    have hcross : residue * h.eval 0 < g.eval 0 * (-r) := by
-      have hnegpos : 0 < -r := by linarith
-      exact (div_lt_div_iff₀ hnegpos hhzero).mp
-        (by simpa only [residue] using hratio)
+    have hcross : residue * h.eval 0 < g.eval 0 * (-r) :=
+      (div_lt_div_iff₀ hnegpos hhzero).mp (by simpa only [residue] using hratio)
     nlinarith
 
 /-- Strict core of the mixed adjacent Euler lemma.  The right input has one

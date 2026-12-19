@@ -517,21 +517,16 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative {p q : ℝ[X]}
   · simp only [derivative_zero, add_zero, zero_add]
     apply (interl_iff_interl_X_mul hp.derivative hp.derivative).mp
     exact Interl.refl fun hne => (hp.derivative.ne_zero_and_splits hne).2
-  have hpqStrict := hpq.toStrictInterl_of_ne hp0 hq0
-  rcases hpqStrict with
+  rcases hpq.toStrictInterl_of_ne hp0 hq0 with
     ⟨hpReal, hqReal, ss, rs, hss, hrs, hssRoots, hrsRoots, hshape⟩
-  have hpLeading : 0 < p.leadingCoeff :=
-    hp.hasNonnegCoeffs.pos_leadingCoeff hp0
-  have hqLeading : 0 < q.leadingCoeff :=
-    hq.hasNonnegCoeffs.pos_leadingCoeff hq0
-  have hssNonpos : ∀ r ∈ ss, r ≤ 0 := by
-    exact fun r hr => hp.roots_nonpos r (by simpa only [hssRoots] using Multiset.mem_coe.mpr hr)
-  have hrsNonpos : ∀ r ∈ rs, r ≤ 0 := by
-    exact fun r hr => hq.roots_nonpos r (by simpa only [hrsRoots] using Multiset.mem_coe.mpr hr)
+  have hpLeading : 0 < p.leadingCoeff := hp.hasNonnegCoeffs.pos_leadingCoeff hp0
+  have hqLeading : 0 < q.leadingCoeff := hq.hasNonnegCoeffs.pos_leadingCoeff hq0
+  have hssNonpos : ∀ r ∈ ss, r ≤ 0 := fun r hr =>
+    hp.roots_nonpos r (by simpa only [hssRoots] using Multiset.mem_coe.mpr hr)
+  have hrsNonpos : ∀ r ∈ rs, r ≤ 0 := fun r hr =>
+    hq.roots_nonpos r (by simpa only [hrsRoots] using Multiset.mem_coe.mpr hr)
   let delta : ℕ → ℝ := fun M => ((M : ℝ) + 1)⁻¹
-  have hdeltaPos (M : ℕ) : 0 < delta M := by
-    simp only [delta]
-    positivity
+  have hdeltaPos (M : ℕ) : 0 < delta M := inv_pos.mpr (by positivity)
   have hdelta : Tendsto delta atTop (nhds 0) := by
     simpa only [delta, one_div] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
@@ -544,40 +539,28 @@ theorem interl_derivative_add_derivative_add_X_mul_derivative {p q : ℝ[X]}
           (qM M + X * (pM M).derivative) := by
     simpa only [pM, qM] using rootApproximations_directed_package
       hpLeading hqLeading (hdeltaPos M) hssNonpos hrsNonpos hshape
-  have hpMPF (M : ℕ) : IsPFPolynomial (pM M) := (happrox M).1
-  have hqMPF (M : ℕ) : IsPFPolynomial (qM M) := (happrox M).2.1
-  have hpair (M : ℕ) : StrictInterl (pM M) (qM M) := (happrox M).2.2.1
-  have hinterl (M : ℕ) :
-      Interl ((pM M).derivative + (qM M).derivative)
-        (qM M + X * (pM M).derivative) := (happrox M).2.2.2
   obtain ⟨hpMDegree, hqMDegree, hpCoeff, hqCoeff⟩ := by
     simpa only [pM, qM] using rootApproximations_degree_coeff_tendsto
       hpReal hqReal hssRoots hrsRoots hpLeading.ne' hqLeading.ne' hdelta
-  let leftM : ℕ → ℝ[X] := fun M =>
-    (pM M).derivative + (qM M).derivative
-  let rightM : ℕ → ℝ[X] := fun M =>
-    qM M + X * (pM M).derivative
-  have hleftPF (M : ℕ) : IsPFPolynomial (leftM M) :=
-    isPFPolynomial_derivative_add_derivative_of_interl
-      (hpMPF M) (hqMPF M) (hpair M).toInterl
-  have hrightPF (M : ℕ) : IsPFPolynomial (rightM M) :=
-    isPFPolynomial_add_X_mul_derivative_of_interl
-      (hpMPF M) (hqMPF M) (hpair M).toInterl
-  have hdegrees (M : ℕ) :=
-    mixedDerivativeOutputs_natDegree_le (hpMDegree M) (hqMDegree M)
-  have hleftDegree (M : ℕ) := by simpa only [leftM] using (hdegrees M).1
-  have hrightDegree (M : ℕ) := by simpa only [rightM] using (hdegrees M).2
-  have hleftCoeff (i : ℕ) : Tendsto (fun M => (leftM M).coeff i) atTop
-      (nhds ((p.derivative + q.derivative).coeff i)) := by
-    simpa only [leftM, coeff_add, coeff_derivative] using
+  have hleftCoeff (i : ℕ) :
+      Tendsto (fun M => ((pM M).derivative + (qM M).derivative).coeff i) atTop
+        (nhds ((p.derivative + q.derivative).coeff i)) := by
+    simpa only [coeff_add, coeff_derivative] using
       ((hpCoeff (i + 1)).mul_const (i + 1 : ℝ)).add
         ((hqCoeff (i + 1)).mul_const (i + 1 : ℝ))
-  have hrightCoeff (i : ℕ) : Tendsto (fun M => (rightM M).coeff i) atTop
-      (nhds ((q + X * p.derivative).coeff i)) := by
-    simpa only [rightM, coeff_add, coeff_X_mul_derivative] using
+  have hrightCoeff (i : ℕ) :
+      Tendsto (fun M => (qM M + X * (pM M).derivative).coeff i) atTop
+        (nhds ((q + X * p.derivative).coeff i)) := by
+    simpa only [coeff_add, coeff_X_mul_derivative] using
       (hqCoeff i).add ((hpCoeff i).const_mul (i : ℝ))
-  apply interl_of_pf_coeff_tendsto_of_natDegree_le hleftPF hrightPF
-    (fun M => by exact hinterl M)
-    hleftDegree hrightDegree hleftCoeff hrightCoeff
+  exact interl_of_pf_coeff_tendsto_of_natDegree_le
+    (fun M => isPFPolynomial_derivative_add_derivative_of_interl
+      (happrox M).1 (happrox M).2.1 (happrox M).2.2.1.toInterl)
+    (fun M => isPFPolynomial_add_X_mul_derivative_of_interl
+      (happrox M).1 (happrox M).2.1 (happrox M).2.2.1.toInterl)
+    (fun M => (happrox M).2.2.2)
+    (fun M => (mixedDerivativeOutputs_natDegree_le (hpMDegree M) (hqMDegree M)).1)
+    (fun M => (mixedDerivativeOutputs_natDegree_le (hpMDegree M) (hqMDegree M)).2)
+    hleftCoeff hrightCoeff
 
 end RealRooted

@@ -374,19 +374,14 @@ private theorem isLimitOfZeros_pow_sub_varying_of_closedBall_one
   let L : ℂ → ℂ := fun z => log (r z / r z₀)
   let G : ℕ → ℂ → ℂ := fun n z => L z -
     log ((r z₀)⁻¹ ^ n * h₀) / (n : ℂ) - log (K n z) / (n : ℂ)
+  have hslit : ∀ {w : ℂ}, w ∈ closedBall (1 : ℂ) (1 / 2) → w ∈ slitPlane := fun hw =>
+    ball_one_subset_slitPlane (mem_ball.mpr ((mem_closedBall.mp hw).trans_lt (by norm_num)))
   have hkcont : ContinuousOn (fun z => log (k z)) (ball z₀ δ) := by
     have hcont : ContinuousOn k (ball z₀ ρ) :=
       hKconv.continuousOn (Frequently.of_forall fun n z hz =>
         (hKanalytic n z hz).continuousAt.continuousWithinAt)
-    intro z hz
-    have hkz : k z ∈ slitPlane := by
-      apply ball_one_subset_slitPlane
-      have hkz' := hkmap (hsubK hz)
-      rw [mem_ball]
-      have := mem_closedBall.mp hkz'
-      linarith
-    exact ((analyticAt_id.clog hkz).continuousAt.comp_continuousWithinAt
-      (hcont.mono hsubK z hz))
+    exact fun z hz => (analyticAt_id.clog (hslit (hkmap (hsubK hz)))).continuousAt
+      |>.comp_continuousWithinAt (hcont.mono hsubK z hz)
   have hlogconv : TendstoLocallyUniformlyOn
       (fun n z => log (K n z)) (fun z => log (k z)) atTop (ball z₀ δ) :=
     tendstoLocallyUniformlyOn_log_of_closedBall_one
@@ -394,27 +389,12 @@ private theorem isLimitOfZeros_pow_sub_varying_of_closedBall_one
       (Eventually.of_forall fun n z hz => hKmap n (hsubK hz))
   have hconv : TendstoLocallyUniformlyOn G L atTop (ball z₀ δ) :=
     tendstoLocallyUniformlyOn_varying_log_auxiliary hrunit hlogconv hkcont
-  have hKexp : ∀ n, ∀ z ∈ ball z₀ δ, exp (log (K n z)) = K n z := by
-    intro n z hz
-    apply exp_log
-    apply slitPlane_ne_zero
-    apply ball_one_subset_slitPlane
-    have hmap := hKmap n (hsubK hz)
-    rw [mem_ball]
-    have := mem_closedBall.mp hmap
-    linarith
-  have hGanalytic : ∀ n, DifferentiableOn ℂ (G n) (ball z₀ δ) := by
-    intro n z hz
-    have hKslit : K n z ∈ slitPlane := by
-      apply ball_one_subset_slitPlane
-      have hmap := hKmap n (hsubK hz)
-      rw [mem_ball]
-      have := mem_closedBall.mp hmap
-      linarith
-    exact ((hRanalytic z (hsubR hz)).differentiableAt.sub
-      (differentiableAt_const _)).sub
-      (((hKanalytic n z (hsubK hz)).clog hKslit).differentiableAt.div_const _)
-      |>.differentiableWithinAt
+  have hKexp : ∀ n, ∀ z ∈ ball z₀ δ, exp (log (K n z)) = K n z := fun n z hz =>
+    exp_log (slitPlane_ne_zero (hslit (hKmap n (hsubK hz))))
+  have hGanalytic : ∀ n, DifferentiableOn ℂ (G n) (ball z₀ δ) := fun n z hz =>
+    (((hRanalytic z (hsubR hz)).differentiableAt.sub (differentiableAt_const _)).sub
+      (((hKanalytic n z (hsubK hz)).clog (hslit (hKmap n (hsubK hz)))).differentiableAt.div_const
+        _)).differentiableWithinAt
   have hL0 : L z₀ = 0 := by simp [L]
   have hLnonconst : ¬∀ᶠ z in 𝓝 z₀, L z = L z₀ := by
     rw [hL0]
@@ -423,8 +403,7 @@ private theorem isLimitOfZeros_pow_sub_varying_of_closedBall_one
   have himp : ∀ᶠ n in atTop, ∀ z ∈ ball z₀ δ,
       G n z = 0 → r z ^ n - h₀ * K n z = 0 := by
     filter_upwards [eventually_ne_atTop 0] with n hn z hz hzero
-    apply sub_eq_zero.mpr
-    exact varying_log_auxiliary_zero_imp_pow_eq hr0 hh₀ hz
+    exact sub_eq_zero.mpr <| varying_log_auxiliary_zero_imp_pow_eq hr0 hh₀ hz
       (fun w hw => hRexp w (hsubR hw)) (hKexp n) hn hzero
   exact isLimitOfZeros_of_auxiliary hδ hGanalytic hconv hL0 hLnonconst himp
 
