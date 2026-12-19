@@ -210,52 +210,23 @@ private lemma A100898_spoke_not_mem_extendedSupport (n : ℕ) (_hn : 1 ≤ n) :
   simp [A100898FanSupport, A100898SpokeSupport, A100898PathSupport,
     A100898PathEdge, A100898Spoke]
 
-private lemma A100898_filter_path_fanSupport (n : ℕ) (hn : 1 ≤ n) :
+private theorem A100898_filter_path_fanSupport (n : ℕ) (hn : 1 ≤ n) :
     (A100898FanSupport n).filter
         (fun e => ¬ A100898FanGraph.lineGraph.Adj (A100898PathEdge (n - 1)) e) =
       A100898FanSupport (n - 1) := by
   classical
   ext e
-  rw [Finset.mem_filter]
+  simp only [Finset.mem_filter, A100898FanSupport, A100898SpokeSupport, A100898PathSupport,
+    Finset.mem_union, Finset.mem_image, Finset.mem_range]
   constructor
-  · rintro ⟨he, hnon⟩
-    rw [A100898FanSupport, Finset.mem_union] at he
-    rcases he with hs | hp
-    · rcases Finset.mem_image.mp hs with ⟨i, hi, rfl⟩
-      have hin : i < n := Finset.mem_range.mp hi
-      have hnon' : ¬ (i = n - 1 ∨ i = n - 1 + 1) := by
-        simpa [A100898_line_adj_path_spoke] using hnon
-      rw [A100898FanSupport, Finset.mem_union]
-      left
-      apply Finset.mem_image.mpr
-      grind
-    · rcases Finset.mem_image.mp hp with ⟨i, hi, rfl⟩
-      have hin : i < n - 1 := Finset.mem_range.mp hi
-      have hnon' : ¬ (n - 1 + 1 = i ∨ i + 1 = n - 1) := by
-        simpa [A100898_line_adj_path_path] using hnon
-      rw [A100898FanSupport, Finset.mem_union]
-      right
-      apply Finset.mem_image.mpr
-      grind
-  · intro he
-    rw [A100898FanSupport, Finset.mem_union] at he
-    rcases he with hs | hp
-    · rcases Finset.mem_image.mp hs with ⟨i, hi, rfl⟩
-      have hin : i < n - 1 := Finset.mem_range.mp hi
-      constructor
-      · rw [A100898FanSupport, Finset.mem_union]
-        left
-        exact Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (by lia), rfl⟩
-      · rw [A100898_line_adj_path_spoke]
-        lia
-    · rcases Finset.mem_image.mp hp with ⟨i, hi, rfl⟩
-      have hin : i < n - 1 - 1 := Finset.mem_range.mp hi
-      constructor
-      · rw [A100898FanSupport, Finset.mem_union]
-        right
-        exact Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (by lia), rfl⟩
-      · rw [A100898_line_adj_path_path]
-        lia
+  · rintro ⟨⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩, hnon⟩
+    · rw [A100898_line_adj_path_spoke] at hnon
+      exact Or.inl ⟨i, by lia, rfl⟩
+    · rw [A100898_line_adj_path_path] at hnon
+      exact Or.inr ⟨i, by lia, rfl⟩
+  · rintro (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩)
+    · exact ⟨Or.inl ⟨i, by lia, rfl⟩, by rw [A100898_line_adj_path_spoke]; lia⟩
+    · exact ⟨Or.inr ⟨i, by lia, rfl⟩, by rw [A100898_line_adj_path_path]; lia⟩
 
 private lemma A100898_filter_path_pathSupport (n : ℕ) (hn : 1 ≤ n) :
     (A100898PathSupport n).filter

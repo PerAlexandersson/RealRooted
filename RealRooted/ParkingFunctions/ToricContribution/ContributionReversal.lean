@@ -368,45 +368,28 @@ theorem toricContribution_strictInterl_of_lt
     StrictInterl (toricContribution m ε e) (toricContribution m ε d) := by
   have hrev := normalizedReversedContribution_strictInterl_of_lt
     m ε d e hm hε hde he
-  have hdegree :
-      (normalizedReversedContribution m ε e).natDegree =
-        (normalizedReversedContribution m ε d).natDegree := by
-    rw [normalizedReversedContribution_natDegree m ε e hε,
-      normalizedReversedContribution_natDegree m ε d hε]
-  have hreflected := hrev.comp_neg_X_of_natDegree_eq hdegree
   have hsign : (-1 : ℝ) ^ m ≠ 0 := pow_ne_zero m (by norm_num)
   have hreciprocal :
       StrictInterl (reciprocalShift m (shiftedToricContribution m ε d))
         (reciprocalShift m (shiftedToricContribution m ε e)) := by
     rw [reciprocalShift_shiftedToricContribution,
       reciprocalShift_shiftedToricContribution]
-    exact StrictInterl.C_mul_right (StrictInterl.C_mul_left hreflected hsign) hsign
-  have hdPF : IsPFPolynomial
-      (reciprocalShift m (shiftedToricContribution m ε d)) :=
-    IsPFPolynomial.of_realRooted_nonneg
-      (shiftedToricContribution_hasNonnegCoeffs m ε d).reciprocalShift
-      hreciprocal.1.2
-  have hePF : IsPFPolynomial
-      (reciprocalShift m (shiftedToricContribution m ε e)) :=
-    IsPFPolynomial.of_realRooted_nonneg
-      (shiftedToricContribution_hasNonnegCoeffs m ε e).reciprocalShift
-      hreciprocal.2.1.2
-  have hdDegree :
-      (reciprocalShift m (shiftedToricContribution m ε d)).natDegree ≤ m :=
+    exact StrictInterl.C_mul_right (StrictInterl.C_mul_left
+      (hrev.comp_neg_X_of_natDegree_eq
+        (by rw [normalizedReversedContribution_natDegree m ε e hε,
+          normalizedReversedContribution_natDegree m ε d hε])) hsign) hsign
+  have hdegree (k : ℕ) : (reciprocalShift m (shiftedToricContribution m ε k)).natDegree ≤ m :=
     Polynomial.natDegree_reflect_le.trans (max_le le_rfl
-      (natDegree_shiftedToricContribution_le m ε d))
-  have heDegree :
-      (reciprocalShift m (shiftedToricContribution m ε e)).natDegree ≤ m :=
-    Polynomial.natDegree_reflect_le.trans (max_le le_rfl
-      (natDegree_shiftedToricContribution_le m ε e))
-  have hshifted := reciprocalShift_reverses_strictInterl
-    hdPF hePF hdDegree heDegree hreciprocal
-  have hshifted' :
-      StrictInterl (shiftedToricContribution m ε e)
-        (shiftedToricContribution m ε d) := by
-    simpa [reciprocalShift] using hshifted
-  simpa [toricContribution, sub_eq_add_neg] using
-    hshifted'.comp_X_add_C (-1)
+      (natDegree_shiftedToricContribution_le m ε k))
+  have hshifted : StrictInterl (shiftedToricContribution m ε e)
+      (shiftedToricContribution m ε d) := by
+    simpa [reciprocalShift] using reciprocalShift_reverses_strictInterl
+      (IsPFPolynomial.of_realRooted_nonneg
+        (shiftedToricContribution_hasNonnegCoeffs m ε d).reciprocalShift hreciprocal.1.2)
+      (IsPFPolynomial.of_realRooted_nonneg
+        (shiftedToricContribution_hasNonnegCoeffs m ε e).reciprocalShift hreciprocal.2.1.2)
+      (hdegree d) (hdegree e) hreciprocal
+  simpa [toricContribution, sub_eq_add_neg] using hshifted.comp_X_add_C (-1)
 
 /-- The fixed row `(g_(n,0), ..., g_(n,floor (n/2)))`, parametrized by
 `n = 2m+ε`. -/

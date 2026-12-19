@@ -46,44 +46,21 @@ theorem sum_weight_exactLength_eq_edgeSumMatrix_pow
   classical
   induction n generalizing b with
   | zero =>
-      by_cases hab : a = b
-      · subst b
-        let _ : Unique (ExactLength a a 0) :=
-          { default := ⟨Path.nil, rfl⟩
-            uniq := fun p ↦ by
-              apply Subtype.ext
-              exact p.1.eq_nil_of_length_zero p.2 }
-        rw [Fintype.sum_unique]
-        have hdefault : (default : ExactLength a a 0) = ⟨Path.nil, rfl⟩ :=
-          Subsingleton.elim _ _
-        rw [hdefault]
-        simp
-      · let _ : IsEmpty (ExactLength a b 0) :=
-          ⟨fun p ↦ hab (p.1.eq_of_length_zero p.2)⟩
-        simp [hab]
+    rw [pow_zero, Matrix.one_apply]
+    split_ifs with hab
+    · subst hab
+      rw [Fintype.sum_eq_single (⟨Path.nil, rfl⟩ : ExactLength a a 0) fun p hp ↦
+        absurd (Subtype.ext (p.1.eq_nil_of_length_zero p.2)) hp]
+      simp
+    · exact Finset.sum_eq_zero fun p _ ↦ absurd (p.1.eq_of_length_zero p.2) hab
   | succ n ih =>
-      calc
-        ∑ p : ExactLength a b (n + 1), p.1.weight w =
-            ∑ q : Σ c : V, ExactLength a c n × (c ⟶ b),
-              q.2.1.1.weight w * w q.2.2 := by
-          symm
-          refine Fintype.sum_equiv (exactLengthSuccEquiv a b n).symm _ _ ?_
-          rintro ⟨c, ⟨⟨p, hp⟩, e⟩⟩
-          simp [exactLengthSuccEquiv, weight_cons]
-        _ = ∑ c : V,
-            (∑ p : ExactLength a c n, p.1.weight w) *
-              (∑ e : c ⟶ b, w e) := by
-          rw [Fintype.sum_sigma]
-          simp_rw [Fintype.sum_prod_type]
-          simp_rw [Finset.sum_mul, Finset.mul_sum]
-        _ = ∑ c : V,
-            (edgeSumMatrix w ^ n) a c * edgeSumMatrix w c b := by
-          simp_rw [ih]
-          rfl
-        _ = (edgeSumMatrix w ^ n * edgeSumMatrix w) a b := by
-          rw [Matrix.mul_apply]
-        _ = (edgeSumMatrix w ^ (n + 1)) a b := by
-          rw [pow_succ]
+    rw [pow_succ, Matrix.mul_apply, ← (exactLengthSuccEquiv a b n).symm.sum_comp,
+      Fintype.sum_sigma]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [← ih, edgeSumMatrix, Matrix.of_apply, Finset.sum_mul, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun e _ ↦ by simp [exactLengthSuccEquiv, weight_cons]
 
 end
 
