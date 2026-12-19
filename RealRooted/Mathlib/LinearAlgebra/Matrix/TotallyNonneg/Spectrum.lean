@@ -318,6 +318,22 @@ theorem IsTotallyNonneg.gaussianSandwich_isTotallyNonneg
     gaussianMatrix_isTotallyNonneg ha
   exact (hG.mul hA).mul hG
 
+/-- A positive middle-index product of minors makes a minor of a product of totally nonnegative
+matrices positive. -/
+private theorem det_submatrix_mul_pos_of_mid {X Y : Matrix (Fin n) (Fin n) ℝ}
+    (hX : X.IsTotallyNonneg) (hY : Y.IsTotallyNonneg) {q : ℕ} {rows mid cols : Fin q → Fin n}
+    (hrows : StrictMono rows) (hmid : StrictMono mid) (hcols : StrictMono cols)
+    (h₁ : 0 < (X.submatrix rows mid).det) (h₂ : 0 < (Y.submatrix mid cols).det) :
+    0 < ((X * Y).submatrix rows cols).det := by
+  classical
+  rw [det_submatrix_mul_eq_sum_powersetCard]
+  apply Finset.sum_pos'
+  · intro s _
+    exact mul_nonneg (hX hrows (strictMono_powersetEnum s)) (hY (strictMono_powersetEnum s) hcols)
+  · let e := OrderEmbedding.ofStrictMono mid hmid
+    refine ⟨Set.powersetCard.ofFinEmbEquiv e, Finset.mem_univ _, ?_⟩
+    simpa [e] using mul_pos h₁ h₂
+
 /-- Two-sided Gaussian smoothing makes every ordered minor through the rank
 strictly positive. -/
 theorem IsTotallyNonneg.det_gaussianSandwich_pos_of_le_rank
@@ -326,45 +342,15 @@ theorem IsTotallyNonneg.det_gaussianSandwich_pos_of_le_rank
     {rows cols : Fin q → Fin n} (hrows : StrictMono rows)
     (hcols : StrictMono cols) :
     0 < ((Matrix.gaussianSandwich A a).submatrix rows cols).det := by
-  classical
   obtain ⟨sourceRows, sourceCols, hsourceRows, hsourceCols, hminorNe⟩ :=
     exists_ordered_minor_ne_zero_of_le_rank A hq
-  have hminorPos : 0 < (A.submatrix sourceRows sourceCols).det :=
-    lt_of_le_of_ne (hA hsourceRows hsourceCols) hminorNe.symm
-  let rowEmbedding : Fin q ↪o Fin n :=
-    OrderEmbedding.ofStrictMono sourceRows hsourceRows
-  let colEmbedding : Fin q ↪o Fin n :=
-    OrderEmbedding.ofStrictMono sourceCols hsourceCols
-  let rowSet : Set.powersetCard (Fin n) q :=
-    Set.powersetCard.ofFinEmbEquiv rowEmbedding
-  let colSet : Set.powersetCard (Fin n) q :=
-    Set.powersetCard.ofFinEmbEquiv colEmbedding
-  rw [Matrix.gaussianSandwich, det_submatrix_mul_eq_sum_powersetCard]
-  apply Finset.sum_pos'
-  · intro s _
-    exact mul_nonneg
-      (((gaussianMatrix_isTotallyNonneg ha).mul hA)
-        hrows (strictMono_powersetEnum s))
-      ((gaussianMatrix_isTotallyNonneg ha)
-        (strictMono_powersetEnum s) hcols)
-  · refine ⟨colSet, Finset.mem_univ _, ?_⟩
-    apply mul_pos
-    · rw [det_submatrix_mul_eq_sum_powersetCard]
-      apply Finset.sum_pos'
-      · intro s _
-        exact mul_nonneg
-          ((gaussianMatrix_isTotallyNonneg ha)
-            hrows (strictMono_powersetEnum s))
-          (hA (strictMono_powersetEnum s)
-            (strictMono_powersetEnum colSet))
-      · refine ⟨rowSet, Finset.mem_univ _, ?_⟩
-        simpa [rowSet, colSet, rowEmbedding, colEmbedding] using
-          mul_pos
-            (det_gaussianMatrix_submatrix_pos a rows sourceRows ha
-              hrows hsourceRows)
-            hminorPos
-    · exact det_gaussianMatrix_submatrix_pos a
-        (powersetEnum colSet) cols ha (strictMono_powersetEnum colSet) hcols
+  have hG := gaussianMatrix_isTotallyNonneg (n := n) ha
+  rw [Matrix.gaussianSandwich]
+  exact det_submatrix_mul_pos_of_mid (hG.mul hA) hG hrows hsourceCols hcols
+    (det_submatrix_mul_pos_of_mid hG hA hrows hsourceRows hsourceCols
+      (det_gaussianMatrix_submatrix_pos a rows sourceRows ha hrows hsourceRows)
+      (lt_of_le_of_ne (hA hsourceRows hsourceCols) hminorNe.symm))
+    (det_gaussianMatrix_submatrix_pos a sourceCols cols ha hsourceCols hcols)
 
 /-- Gaussian smoothing followed by a positive northwest-corner update strictly
 raises the rank of a rank-deficient totally nonnegative square matrix. -/

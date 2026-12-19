@@ -132,36 +132,19 @@ theorem eq_reflect_touchard_of_recurrence
       (A₂ := fun _ ↦ 0) (A₁ := fun _ ↦ -X ^ 2)
       (A₀ := fun m ↦ 1 + C (m : ℝ) * X)
       (B₂ := fun _ ↦ 0) (B₁ := fun _ ↦ X) (B₀ := fun _ ↦ X)
+    · intro m; rw [hrec]; ring
+    · intro m; rw [touchard_succ]; ring
+    · intro m; simp
+    · intro m; compute_degree!
+    · intro m; compute_degree!
+    · intro m; simp
+    · intro m; simp [Polynomial.reflect_neg]
     · intro m
-      rw [hrec]
-      ring
-    · intro m
-      rw [touchard_succ]
-      ring
-    · intro m
-      simp
-    · intro m
-      compute_degree!
-    · intro m
-      compute_degree!
-    · intro m
-      simp
-    · intro m
-      simp [Polynomial.reflect_neg]
-    · intro m
-      have hlinear : reflect 1 (1 + C (m : ℝ) * X) = C (m : ℝ) + X := by
-        rw [Polynomial.reflect_add]
-        have hm : reflect 1 (C (m : ℝ) * X) = C (m : ℝ) := by
-          rw [show X = X ^ 1 by simp, Polynomial.reflect_C_mul_X_pow]
-          norm_num
-        rw [hm]
-        simp
-        ring
-      rw [hlinear]
-      simp [Polynomial.reflect_neg]
-    · intro m
-      rw [natDegree_touchard]
-      simp
+      rw [show 1 + C (m : ℝ) * X = C 1 * X ^ 0 + C (m : ℝ) * X ^ 1 by simp,
+        Polynomial.reflect_add, Polynomial.reflect_C_mul_X_pow,
+        Polynomial.reflect_C_mul_X_pow]
+      simp [Polynomial.reflect_neg, add_comm]
+    · intro m; rw [natDegree_touchard]; simp
     · simpa [touchard_zero] using hzero
   simpa using hmodel n
 

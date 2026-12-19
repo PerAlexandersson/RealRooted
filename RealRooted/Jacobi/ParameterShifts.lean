@@ -156,38 +156,14 @@ theorem _root_.RealRooted.JacobiCoefficientPolynomial.eulerShiftRange_diagonal_e
   · rw [ite_eq_left hk, ite_eq_left hk,
       jacobiCoefficient_eq_fallingFactorial_div_risingFactorial,
       jacobiCoefficient_eq_fallingFactorial_div_risingFactorial]
-    have hden₁ : risingFactorial (a + 1) k ≠ 0 :=
-      (risingFactorial_pos k (by linarith)).ne'
-    have hden₂ : risingFactorial (a + (r : ℝ) + 1) k ≠ 0 :=
-      (risingFactorial_pos k (by
-        have hr : 0 ≤ (r : ℝ) := by positivity
-        linarith)).ne'
+    have h₁ := (risingFactorial_pos k (by linarith : 0 < a + 1)).ne'
+    have h₂ := (risingFactorial_pos k
+      (by linarith [r.cast_nonneg (α := ℝ)] : 0 < a + r + 1)).ne'
     have hcross := risingFactorial_cross_mul a k r
-    have hcross' :
-        risingFactorial ((k : ℝ) + a + 1) r * risingFactorial (a + 1) k =
-          risingFactorial (a + 1) r *
-            risingFactorial (a + (r : ℝ) + 1) k := by
-      rw [mul_comm]
-      simpa only [add_assoc, add_comm, add_left_comm] using hcross
-    field_simp
-    calc
-      risingFactorial ((k : ℝ) + (a + 1)) r * (n.choose k : ℝ) *
-            fallingFactorial ((n : ℝ) + (a + r)) k *
-              risingFactorial (a + 1) k =
-          ((n.choose k : ℝ) *
-              fallingFactorial ((n : ℝ) + (a + r)) k) *
-            (risingFactorial ((k : ℝ) + a + 1) r *
-              risingFactorial (a + 1) k) := by ring_nf
-      _ = ((n.choose k : ℝ) *
-              fallingFactorial ((n : ℝ) + (a + r)) k) *
-            (risingFactorial (a + 1) r *
-              risingFactorial (a + (r : ℝ) + 1) k) := by rw [hcross']
-      _ = (n.choose k : ℝ) *
-            fallingFactorial ((n : ℝ) + (a + r)) k *
-              risingFactorial (a + (r : ℝ) + 1) k *
-                risingFactorial (a + 1) r := by ring_nf
-  · rw [ite_eq_right hk, ite_eq_right hk]
-    simp
+    rw [show (k : ℝ) + (a + 1) = a + k + 1 by ring, mul_div_assoc', mul_div_assoc',
+      div_eq_div_iff h₂ h₁]
+    linear_combination (n.choose k : ℝ) * fallingFactorial ((n : ℝ) + (a + r)) k * hcross
+  · simp [hk]
 
 /-- The upper-parameter Euler factorization in quotient form. -/
 theorem jacobiCoefficientPolynomial_eq_C_mul_eulerShiftRange

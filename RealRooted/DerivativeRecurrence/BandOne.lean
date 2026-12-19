@@ -324,39 +324,25 @@ theorem eulerLag_natDegree {P : ℕ → ℝ[X]} {lam : ℕ → ℝ}
   | zero => exact h0
   | one => exact h1
   | more n ih0 ih1 =>
-      have hle : (P n).natDegree ≤ (n + 1) / 2 := by lia
       obtain ⟨hcap, ht, hc⟩ := eulerLag_endpoints (P n) (P (n + 1)) (lam n)
-        hle ih1.1.le
+        (show (P n).natDegree ≤ (n + 1) / 2 by lia) ih1.1.le
       rw [← hrec n] at hcap ht hc
+      have hp : 0 < (P n).coeff (n / 2) := by simpa [leadingCoeff, ih0.1] using ih0.2
+      have hq : 0 < (P (n + 1)).coeff ((n + 1) / 2) := by simpa [leadingCoeff, ih1.1] using ih1.2
       by_cases heven : n % 2 = 0
-      · have heq : n / 2 = (n + 1) / 2 := by lia
-        have hnext : (n + 2) / 2 = (n + 1) / 2 + 1 := by lia
-        have hp : 0 < (P n).coeff ((n + 1) / 2) := by simpa [leadingCoeff, ih0.1, heq] using ih0.2
-        have htop : 0 < (P (n + 2)).coeff ((n + 1) / 2 + 1) := by
-          rw [ht]
+      · have htop : 0 < (P (n + 2)).coeff ((n + 1) / 2 + 1) := by
+          rw [ht, show (n + 1) / 2 = n / 2 by lia]
           exact mul_pos (hlam n) hp
         have hdeg := natDegree_eq_of_le_of_coeff_ne_zero hcap htop.ne'
-        exact ⟨hdeg.trans hnext.symm, by simpa [leadingCoeff, hdeg] using htop⟩
-      · have hgap : n / 2 + 1 = (n + 1) / 2 := by lia
-        have hnext : (n + 2) / 2 = (n + 1) / 2 := by lia
-        have hm : (n + 1) / 2 ≠ 0 := by lia
-        have hpzero : (P n).coeff ((n + 1) / 2) = 0 :=
-          coeff_eq_zero_of_natDegree_lt (by lia)
-        have hp : 0 < (P n).coeff ((n + 1) / 2 - 1) := by
-          have heq : (n + 1) / 2 - 1 = n / 2 := by lia
-          simpa [leadingCoeff, ih0.1, heq] using ih0.2
-        have hq : 0 < (P (n + 1)).coeff ((n + 1) / 2) := by simpa [leadingCoeff, ih1.1] using ih1.2
-        have hz : (P (n + 2)).coeff ((n + 1) / 2 + 1) = 0 := by simp [ht, hpzero]
+        exact ⟨by lia, by simpa [leadingCoeff, hdeg] using htop⟩
+      · have hz : (P (n + 2)).coeff ((n + 1) / 2 + 1) = 0 := by
+          rw [ht, coeff_eq_zero_of_natDegree_lt (p := P n) (by lia), mul_zero]
         have hpos : 0 < (P (n + 2)).coeff ((n + 1) / 2) := by
-          rw [hc, ite_eq_right hm]
+          rw [hc, ite_eq_right (by lia), show (n + 1) / 2 - 1 = n / 2 by lia]
           exact add_pos (mul_pos (by positivity) hq) (mul_pos (hlam n) hp)
-        have hout := (Polynomial.natDegree_endpoints_leadingCoeff_pos_iff hcap).mpr
-          (Or.inr ⟨hz, hpos⟩)
-        rcases hout with ⟨hdeg, hlead⟩ | ⟨hdeg, hlead⟩
-        · have : 0 < (P (n + 2)).coeff ((n + 1) / 2 + 1) := by
-            simpa [leadingCoeff, hdeg] using hlead
-          simp [hz] at this
-        · exact ⟨hdeg.trans hnext.symm, hlead⟩
+        have hdeg := natDegree_eq_of_le_of_coeff_ne_zero
+          (by simpa using natDegree_le_pred hcap hz) hpos.ne'
+        exact ⟨by lia, by simpa [leadingCoeff, hdeg] using hpos⟩
 
 /-- For the Eulerian current with drift `m + 1`, a lower-degree linear lag
 does not contribute at the top, whose coefficient is exactly `q_m`. -/

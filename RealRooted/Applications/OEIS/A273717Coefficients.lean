@@ -377,48 +377,34 @@ private lemma A273717_coeff_eq_Pc_small (m : ℕ) (hm : m ≤ 3) (k : ℕ) :
 /-- The native recurrence agrees with its factorial coefficient sum. -/
 lemma A273717_coeff_eq_Pc : ∀ (m k : ℕ),
     (A273717 m).coeff k = a273717Coeff m (k : ℤ) := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    match m with
-    | 0 => exact A273717_coeff_eq_Pc_small 0 (by lia)
-    | 1 => exact A273717_coeff_eq_Pc_small 1 (by lia)
-    | 2 => exact A273717_coeff_eq_Pc_small 2 (by lia)
-    | 3 => exact A273717_coeff_eq_Pc_small 3 (by lia)
-    | (n + 4) =>
-        intro k
-        by_cases hk : k ≤ n + 2
-        · have hrec := A273717_coeff_succ (n + 2) k
-          have hPrec := a273717Coeff_rec (n + 2) (k : ℤ) (by exact_mod_cast hk)
-          have h1 : (A273717 (n + 3)).coeff k = a273717Coeff (n + 3) (k : ℤ) :=
-            ih (n + 3) (by lia) k
-          have h2 : (A273717 (n + 2)).coeff k = a273717Coeff (n + 2) (k : ℤ) :=
-            ih (n + 2) (by lia) k
-          have h5 : ((n : ℝ) + 2 + 5) ≠ 0 := by positivity
-          simp only [show n + 2 + 2 = n + 4 by lia, show n + 2 + 1 = n + 3 by lia] at hrec hPrec
-          refine mul_left_cancel₀ h5 ?_
-          rcases Nat.eq_zero_or_pos k with rfl | hk0
-          · rw [ite_eq_right (by lia), ite_eq_right (by lia)] at hrec
-            push_cast at hrec hPrec h1 h2 ⊢
-            rw [a273717Coeff_zero_of_neg (n + 2) (show (-1 : ℤ) < 0 by norm_num)] at hPrec
-            rw [hrec, hPrec, h1, h2]
-            ring
-          · obtain ⟨t, rfl⟩ : ∃ t, k = t + 1 := ⟨k - 1, by lia⟩
-            have h3 : (A273717 (n + 2)).coeff t = a273717Coeff (n + 2) (t : ℤ) :=
-              ih (n + 2) (by lia) t
-            rw [ite_eq_left (by lia : 1 ≤ t + 1)] at hrec
-            rw [show ((t + 1 : ℕ) : ℤ) - 1 = (t : ℤ) by push_cast; ring] at hPrec
-            rw [show t + 1 - 1 = t by lia] at hrec
-            rcases Nat.eq_zero_or_pos t with rfl | ht0
-            · rw [ite_eq_right (by lia)] at hrec
-              push_cast at hrec hPrec h1 h2 h3 ⊢
-              rw [hrec, hPrec, h1, h2, h3]
-              ring
-            · rw [ite_eq_left (by lia : 2 ≤ t + 1)] at hrec
-              push_cast at hrec hPrec h1 h2 h3 ⊢
-              rw [hrec, hPrec, h1, h2, h3]
-              ring
-        · rw [A273717_above (n + 4) k (by lia),
-            a273717Coeff_zero_of_two_lt (n + 4) (by push_cast; lia)]
+  refine fun m => Nat.strong_induction_on m fun m ih k => ?_
+  by_cases hm : m ≤ 3
+  · exact A273717_coeff_eq_Pc_small m hm k
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 4 := ⟨m - 4, by lia⟩
+  by_cases hk : n + 2 < k
+  · exact (A273717_above _ _ (by lia)).trans
+      (a273717Coeff_zero_of_two_lt _ (by push_cast; lia)).symm
+  have hrec := A273717_coeff_succ (n + 2) k
+  have hPrec := a273717Coeff_rec (n + 2) (k : ℤ) (by exact_mod_cast not_lt.mp hk)
+  have h1 := ih (n + 3) (by lia) k
+  have h2 := ih (n + 2) (by lia) k
+  simp only [show n + 2 + 2 = n + 4 by lia, show n + 2 + 1 = n + 3 by lia] at hrec hPrec
+  refine mul_left_cancel₀ (by positivity : ((n : ℝ) + 2 + 5) ≠ 0) ?_
+  rcases Nat.eq_zero_or_pos k with rfl | hk0
+  · rw [ite_eq_right (by lia), ite_eq_right (by lia)] at hrec
+    push_cast at hrec hPrec h1 h2 ⊢
+    rw [hrec, hPrec, h1, h2, a273717Coeff_zero_of_neg (n + 2) (show (-1 : ℤ) < 0 by norm_num)]
+    ring
+  · obtain ⟨t, rfl⟩ : ∃ t, k = t + 1 := ⟨k - 1, by lia⟩
+    have h3 := ih (n + 2) (by lia) t
+    rw [ite_eq_left (by lia : 1 ≤ t + 1), show t + 1 - 1 = t by lia] at hrec
+    rw [show ((t + 1 : ℕ) : ℤ) - 1 = (t : ℤ) by push_cast; ring] at hPrec
+    push_cast at hrec hPrec h1 h2 h3 ⊢
+    split_ifs at hrec with h
+    · rw [hrec, hPrec, h1, h2, h3]
+      ring
+    · obtain rfl : t = 0 := by lia
+      rw [hrec, hPrec, h1, h2, h3]
+      ring
 
 end RealRooted.Applications.OEIS

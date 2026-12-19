@@ -40,7 +40,7 @@ noncomputable section
 
 namespace RealRooted
 
-private lemma affine_family_common_root_reduction_data
+private theorem affine_family_common_root_reduction_data
     {f g : ℝ[X]} {r : ℝ}
     (hf_ne : f ≠ 0) (hf_splits : f.Splits) (hg_ne : g ≠ 0) (hg_splits : g.Splits)
     (hfnn : HasNonnegCoeffs f)
@@ -58,33 +58,19 @@ private lemma affine_family_common_root_reduction_data
       qg ≠ 0 ∧
       ∀ {s t : ℝ}, 0 < s → 0 < t →
         ((((C s * X + C t) * qf) + qg) ≠ 0 ∧ (((C s * X + C t) * qf) + qg).Splits) := by
-  obtain ⟨qf, hqf⟩ := dvd_iff_isRoot.mpr hrf
-  obtain ⟨qg, hqg⟩ := dvd_iff_isRoot.mpr hrg
-  have hqf_ne : qf ≠ 0 := by grind
-  have hqg_ne : qg ≠ 0 := by grind
-  have hqf_rr : (qf ≠ 0 ∧ qf.Splits) :=
-    isRealRooted_of_dvd hf_ne hf_splits hqf_ne ⟨X - C r, by grind⟩
-  have hqg_rr : (qg ≠ 0 ∧ qg.Splits) :=
-    isRealRooted_of_dvd hg_ne hg_splits hqg_ne ⟨X - C r, by grind⟩
-  have hqf_pos : HasPosLeadingCoeff qf :=
-    hasPosLeadingCoeff_of_X_sub_C_mul (by simpa [hqf] using hfnn.pos_leadingCoeff hf_ne)
-  have hqg_pos : HasPosLeadingCoeff qg :=
-    hasPosLeadingCoeff_of_X_sub_C_mul (by simpa [hqg] using hgnn.pos_leadingCoeff hg_ne)
-  have hqf_nonneg : HasNonnegCoeffs qf :=
-    hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff
-      hf_ne hfnn hqf_ne hqf_rr.2 hqf_pos ⟨X - C r, by grind⟩
-  have hqg_nonneg : HasNonnegCoeffs qg :=
-    hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff
-      hg_ne hgnn hqg_ne hqg_rr.2 hqg_pos ⟨X - C r, by grind⟩
-  refine ⟨qf, qg, hqf, hqg, hqf_nonneg, hqg_nonneg, hqf_ne, hqg_ne, ?_⟩
-  intro s t hs ht
-  have hbase := haff hs ht
-  have hfactor : (C s * X + C t) * f + g =
-      (X - C r) * ((C s * X + C t) * qf + qg) := by
-    rw [hqf, hqg]
-    ring
-  rw [hfactor] at hbase
-  exact ⟨right_ne_zero_of_mul hbase.1, splits_X_sub_C_mul_iff.mp hbase.2⟩
+  have key : ∀ p : ℝ[X], p ≠ 0 → p.Splits → HasNonnegCoeffs p → p.IsRoot r →
+      ∃ q, p = (X - C r) * q ∧ HasNonnegCoeffs q ∧ q ≠ 0 := fun p hp_ne hp hpnn hrp ↦ by
+    obtain ⟨q, rfl⟩ := dvd_iff_isRoot.mpr hrp
+    refine ⟨q, rfl, ?_, right_ne_zero_of_mul hp_ne⟩
+    exact hasNonnegCoeffs_of_dvd_of_hasPosLeadingCoeff hp_ne hpnn (right_ne_zero_of_mul hp_ne)
+      (hp.of_dvd hp_ne (dvd_mul_left _ _))
+      (hasPosLeadingCoeff_of_X_sub_C_mul (hpnn.pos_leadingCoeff hp_ne)) (dvd_mul_left _ _)
+  obtain ⟨qf, rfl, hqf_nn, hqf_ne⟩ := key f hf_ne hf_splits hfnn hrf
+  obtain ⟨qg, rfl, hqg_nn, hqg_ne⟩ := key g hg_ne hg_splits hgnn hrg
+  refine ⟨qf, qg, rfl, rfl, hqf_nn, hqg_nn, hqf_ne, hqg_ne, fun hs ht ↦ ?_⟩
+  obtain ⟨h1, h2⟩ := haff hs ht
+  rw [mul_left_comm, ← mul_add] at h1 h2
+  exact ⟨right_ne_zero_of_mul h1, splits_X_sub_C_mul_iff.mp h2⟩
 
 private lemma natDegree_shifted_pair_eq_succ_of_affine_family
     {f g : ℝ[X]}

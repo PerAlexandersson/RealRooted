@@ -159,51 +159,23 @@ private lemma cubePoly_coeff_rec_interior (n k : ℕ) (hk2 : 2 ≤ k) (hkn : k �
   ring
 
 /-- The penultimate coefficient satisfies the model recurrence. -/
-private lemma cubePoly_coeff_rec_succ (n k : ℕ) (hk : k = n + 1) (hn1 : 1 ≤ n) :
+private theorem cubePoly_coeff_rec_succ (n k : ℕ) (hk : k = n + 1) (hn1 : 1 ≤ n) :
     (cubePoly (n + 2)).coeff k = (cubeNext n).coeff k := by
-  unfold cubeNext
-  ring_nf
-  simp only [mul_assoc]
-  simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow_mul',
-    coeff_X_mul_all, coeff_derivative]
-  subst k
-  simp only [show 1 ≤ n + 1 by lia, ite_true]
-  by_cases htwo : 2 ≤ n + 1
-  · simp only [htwo, ite_true]
-    have hs1 : n + 1 - 1 = n := by lia
-    have hs2 : n + 1 - 2 = n - 1 := by lia
-    have hs4 : n - 1 + 1 = n := by lia
-    simp only [hs1, hs2, hs4]
-    simp_rw [coeff_cubePoly_of_le (n := 2 + n) (k := n + 1) (by lia)]
-    simp_rw [coeff_cubePoly_of_le (n := 1 + n) (k := n + 1) (by lia)]
-    simp_rw [coeff_cubePoly_of_le (n := 1 + n) (k := n) (by lia)]
-    simp_rw [coeff_cubePoly_of_le (n := n) (k := n) (by lia)]
-    simp_rw [coeff_cubePoly_of_le (n := n) (k := n - 1) (by lia)]
-    simp_rw [coeff_cubePoly_of_lt (n := n) (k := n + 1) (by lia)]
-    have hcomm : n + 1 = 1 + n := by lia
-    simp only [hcomm, Nat.choose_self, Nat.cast_one, one_pow]
-    rw [choose_ratio (2 + n) (1 + n) (by lia),
-      choose_ratio (1 + n) n (by lia),
-      choose_ratio n (n - 1) (by lia)]
-    have hd1 : 1 + n - n = 1 := by lia
-    have hd2 : n - (n - 1) = 1 := by lia
-    have hd3 : 2 + n - (1 + n) = 1 := by lia
-    simp only [hd1, hd2, hd3, Nat.factorial_one, Nat.cast_one]
-    rw [show (2 + n).factorial = (2 + n) * (1 + n).factorial by
-          rw [show 2 + n = (1 + n) + 1 by lia, Nat.factorial_succ],
-      show (1 + n).factorial = (1 + n) * n.factorial by
-          rw [show 1 + n = n + 1 by lia, Nat.factorial_succ],
-      show n.factorial = n * (n - 1).factorial by
-          calc
-            n.factorial = ((n - 1) + 1).factorial := by simp_all
-            _ = ((n - 1) + 1) * (n - 1).factorial := Nat.factorial_succ _
-            _ = n * (n - 1).factorial := by simp_all]
-    push_cast
-    have : ((n - 1 : ℕ) : ℝ) + 1 = n := by simp_all
-    have hncast' : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by linarith
-    field_simp
-    grind
-  · lia
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn1
+  subst hk
+  simp only [cubeNext, add_mul, sub_mul, mul_assoc, coeff_add, coeff_sub, coeff_C_mul,
+    coeff_X_pow_mul', coeff_X_mul_all, coeff_derivative, show 1 ≤ m + 1 + 1 by lia,
+    show 2 ≤ m + 1 + 1 by lia, ite_true, Nat.add_sub_cancel, show m + 1 + 1 - 2 = m from rfl,
+    coeff_cubePoly_of_le (n := m + 1 + 2) (k := m + 1 + 1) (by lia),
+    coeff_cubePoly_of_le (n := m + 1 + 1) (k := m + 1 + 1) (by lia),
+    coeff_cubePoly_of_le (n := m + 1 + 1) (k := m + 1) (by lia),
+    coeff_cubePoly_of_le (n := m + 1) (k := m + 1) (by lia),
+    coeff_cubePoly_of_le (n := m + 1) (k := m) (by lia),
+    coeff_cubePoly_of_lt (n := m + 1) (k := m + 1 + 1) (by lia), Nat.choose_self,
+    Nat.choose_succ_self_right, Nat.cast_one, one_pow]
+  push_cast
+  field_simp
+  ring
 
 /-- The leading coefficient satisfies the model recurrence. -/
 private lemma cubePoly_coeff_rec_succ_succ (n k : ℕ) (hk : k = n + 2) :

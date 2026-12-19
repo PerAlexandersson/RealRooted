@@ -91,46 +91,14 @@ theorem xSubLinearQuadraticDiscrimNonneg {a b c μ : ℝ} (hab : a ≤ b) (hac :
     (hc0 : c ≤ 0) (hμ : 0 < μ) :
     0 ≤ discrim (1 - μ) (-c + μ * (a + b)) (-μ * (a * b)) := by
   by_cases hcb : c ≤ b
-  · let u : ℝ := c - a
-    let v : ℝ := b - c
-    let w : ℝ := -b
-    have hu : 0 ≤ u := by
-      dsimp [u]
-      linarith
-    have hw : 0 ≤ w := by
-      dsimp [w]
-      linarith
-    have hdisc :
-        discrim (1 - μ) (-c + μ * (a + b)) (-μ * (a * b)) =
-          discrim (1 - μ) (v + w - μ * (u + v + 2 * w))
-            (-μ * ((u + v + w) * w)) := by
-      dsimp [u, v, w]
-      unfold discrim
-      ring_nf
-    rw [hdisc]
-    exact xSubLinearQuadraticDiscrimNonneg_between hu hw hμ
-  · have hbc : b ≤ c := le_of_not_ge hcb
-    let u : ℝ := b - a
-    let v : ℝ := c - b
-    let w : ℝ := -c
-    have hu : 0 ≤ u := by
-      dsimp [u]
-      linarith
-    have hv : 0 ≤ v := by
-      dsimp [v]
-      linarith
-    have hw : 0 ≤ w := by
-      dsimp [w]
-      linarith
-    have hdisc :
-        discrim (1 - μ) (-c + μ * (a + b)) (-μ * (a * b)) =
-          discrim (1 - μ) (w - μ * (u + 2 * v + 2 * w))
-            (-μ * ((u + v + w) * (v + w))) := by
-      dsimp [u, v, w]
-      unfold discrim
-      ring_nf
-    rw [hdisc]
-    exact xSubLinearQuadraticDiscrimNonneg_right hu hv hw hμ
+  · refine le_of_le_of_eq (xSubLinearQuadraticDiscrimNonneg_between (u := c - a) (v := b - c)
+      (w := -b) (by linarith) (by linarith) hμ) ?_
+    unfold discrim
+    ring
+  · refine le_of_le_of_eq (xSubLinearQuadraticDiscrimNonneg_right (u := b - a) (v := c - b)
+      (w := -c) (by linarith) (by linarith) (by linarith) hμ) ?_
+    unfold discrim
+    ring
 
 /-- The normalized monic degree-one/degree-two x-subtraction pencil splits. -/
 theorem xSubLinearQuadraticSplits {a b c μ : ℝ} (hab : a ≤ b) (hac : a ≤ c)

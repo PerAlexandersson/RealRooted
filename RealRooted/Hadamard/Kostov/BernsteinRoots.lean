@@ -305,7 +305,7 @@ lemma bernOp_pow_eigPoly (n d : ℕ) (hd : 2 ≤ d) (hdn : d ≤ n) (r : ℕ) :
     map_smul, smul_smul, mul_comm]
 
 /-- A Bernstein inverse iterate with prescribed interior roots has a bounded linear coefficient. -/
-private lemma coeff_one_lower_bound_of_bernOp_iterate
+private theorem coeff_one_lower_bound_of_bernOp_iterate
     (n m r : ℕ) (hm : 2 ≤ m) (hmn : m ≤ n) (z : ℕ → ℝ) (F P : ℝ[X])
     (hz : z = fun (i : ℕ) => ((i : ℝ) + 3 / 2) / n)
     (hF : F = X * (X - C 1) * ∏ i ∈ Finset.range (m - 2), (X - C (z i)))
@@ -314,42 +314,29 @@ private lemma coeff_one_lower_bound_of_bernOp_iterate
     (hP0 : P.eval 0 = 0) (hP1 : P.eval 1 = 0) (hPmon : P.Monic)
     (hPdeg : P.natDegree = m) :
     (1 / (n : ℝ)) ^ (m - 2) ≤ |P.coeff 1| := by
-  have hn : 2 ≤ n := by lia
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by lia)
-  let s₀ := (Finset.range (m - 2)).image z
-  have hzinj : Set.InjOn z (Finset.range (m - 2)) := by
-    intro i _ j _ hij
-    simp only [hz] at hij
-    field_simp at hij
-    exact_mod_cast (show (i : ℝ) = j by linarith)
-  have hs₀c : s₀.card = m - 2 := by
-    rw [show s₀ = (Finset.range (m - 2)).image z from rfl,
-      Finset.card_image_of_injOn hzinj, Finset.card_range]
-  have hne : ((bernOp n) ^ r) P ≠ 0 := by
-    rw [hBP]
-    exact smul_ne_zero (pow_ne_zero _ (mu_pos n m hmn).ne') hFmon.ne_zero
-  obtain ⟨s, hs, hs'⟩ := bernOp_pow_roots_le n hn r P hP0 hP1 hne s₀ (by
-    intro y hy
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-    rw [Finset.mem_range] at hi
-    refine ⟨?_, ?_, ?_⟩
-    · rw [hBP, eval_smul, hF, eval_mul, eval_prod,
-        Finset.prod_eq_zero (Finset.mem_range.mpr hi) (by simp)]
-      simp
-    · simp only [hz]
-      exact div_lt_div_of_pos_right (by linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)]) hn0
-    · simp only [hz]
-      refine div_lt_div_of_pos_right ?_ hn0
-      have : (i : ℝ) + 3 ≤ n := by exact_mod_cast (show i + 3 ≤ n by lia)
-      rw [Nat.cast_sub (by lia)]
-      push_cast
-      linarith)
+  have hzinj : Function.Injective z := fun i j hij ↦ by
+    simpa [hz, hn0.ne'] using hij
+  obtain ⟨s, hs, hs'⟩ := bernOp_pow_roots_le n (by lia) r P hP0 hP1
+    (by rw [hBP]; exact smul_ne_zero (pow_ne_zero _ (mu_pos n m hmn).ne') hFmon.ne_zero)
+    ((Finset.range (m - 2)).image z) (by
+      refine Finset.forall_mem_image.2 fun i hi ↦ ?_
+      rw [Finset.mem_range] at hi
+      refine ⟨?_, ?_, ?_⟩
+      · rw [hBP, eval_smul, hF, eval_mul, eval_prod,
+          Finset.prod_eq_zero (Finset.mem_range.mpr hi) (by simp)]
+        simp
+      · simp only [hz]
+        exact div_lt_div_of_pos_right (by linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)]) hn0
+      · simp only [hz]
+        refine div_lt_div_of_pos_right ?_ hn0
+        have : (i : ℝ) + 3 ≤ n := by exact_mod_cast (show i + 3 ≤ n by lia)
+        rw [Nat.cast_pred (by lia)]
+        linarith)
   refine coeff_one_bound P m hm hPmon hPdeg hP0 hP1 (1 / n)
-    (by positivity) s (by lia) fun y hy => ?_
+    (by positivity) s (by simpa [Finset.card_image_of_injective _ hzinj] using hs) fun y hy => ?_
   obtain ⟨e1, e2, e3⟩ := hs' y hy
-  refine ⟨e1, e2, e3.trans ?_⟩
-  rw [div_lt_one hn0, Nat.cast_sub (by lia)]
-  simp
+  exact ⟨e1, e2, e3.trans (by rw [div_lt_one hn0, Nat.cast_sub (by lia)]; simp)⟩
 
 /-- The linear coefficients of the normalized eigen-expansions converge to that of `G_m`. -/
 private lemma tendsto_coeff_one_eigen_combo

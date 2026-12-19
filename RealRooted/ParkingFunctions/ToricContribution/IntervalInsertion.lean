@@ -121,25 +121,17 @@ theorem strictInterl_neg_insertionOperator
     (hsimple : ∀ r, f.IsRoot r → f.derivative.eval r ≠ 0)
     (hb : 0 < b) :
     StrictInterl f (-insertionOperator a b f) := by
-  let u := -(C a - C b * X)
-  let v := -intervalWeight
-  have hform : u * f + v * f.derivative = -insertionOperator a b f := by
-    simp only [u, v, insertionOperator, darbouxOperator, intervalWeight]
+  have hform : -(C a - C b * X) * f + -intervalWeight * f.derivative =
+      -insertionOperator a b f := by
+    simp only [insertionOperator, darbouxOperator, intervalWeight]
     ring
-  rw [← hform]
-  apply MaWang.strictInterl_of_step_succ hf hdeg
-  · rw [hform]
-    exact natDegree_neg_insertionOperator a b hf_pos.ne_zero (by lia) hb
-  · rw [hform]
-    exact hasPosLeadingCoeff_neg_insertionOperator a b hf_pos.ne_zero (by lia) hb hf_pos
-  · exact hf_pos
-  · intro r hr
-    have hrI := hroots r hr
-    have hd := hsimple r hr
-    simp only [v, intervalWeight, eval_neg, eval_mul, eval_X, eval_sub, eval_one]
-    exact mul_neg_of_neg_of_pos
-      (neg_neg_of_pos (mul_pos hrI.1 (sub_pos.mpr hrI.2)))
-      (sq_pos_of_ne_zero hd)
+  refine hform ▸ MaWang.strictInterl_of_step_succ hf hdeg
+    (hform ▸ natDegree_neg_insertionOperator a b hf_pos.ne_zero hdeg hb)
+    (hform ▸ hasPosLeadingCoeff_neg_insertionOperator a b hf_pos.ne_zero hdeg hb hf_pos)
+    hf_pos fun r hr => ?_
+  obtain ⟨h0, h1⟩ := hroots r hr
+  simp only [intervalWeight, eval_neg, eval_mul, eval_X, eval_sub, eval_one]
+  nlinarith [mul_pos (mul_pos h0 (sub_pos.2 h1)) (sq_pos_of_ne_zero (hsimple r hr))]
 
 theorem insertionOperator_no_common_root
     (a b : ℝ) {f : ℝ[X]}
