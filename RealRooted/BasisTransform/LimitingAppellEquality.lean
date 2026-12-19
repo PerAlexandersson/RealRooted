@@ -133,7 +133,7 @@ theorem appellCoefficient_eq_pow_div_factorial_of_coeff_two_eq_half_square
       (appellCoefficient P 2).coeff 1 ^ j / (j.factorial : ℝ) := by
   exact coeff_eq_pow_div_factorial_of_coeff_two_eq_half_square
     (d := fun k => (appellCoefficient P (2 * k)).coeff k)
-    (coeff_zero_appellCoefficient_zero_eq_one hdeg hmonic hpres)
+    (coeff_zero_appellCoefficient_zero_eq_one hdeg hmonic)
     (limitingAppellPolynomial_splits_of_basisTransform hdeg hmonic hpres) heq j
 
 end RealRooted.LimitingAppell

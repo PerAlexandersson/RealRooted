@@ -171,7 +171,7 @@ private theorem rescaledBasisPower_eq_sum_scaled
   have hinputdeg : ((X + C (s ^ 2)) ^ N : ℝ[X]).natDegree ≤ N := by
     rw [natDegree_pow, natDegree_X_add_C, mul_one]
   have hexpand := RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-    (isAppellExpansion_appellCoefficient P) hPdeg hQdeg hinputdeg
+    (isAppellExpansion_appellCoefficient P) hinputdeg
   rw [rescaledBasisPower]
   change C ((s ^ N)⁻¹) *
       (basisTransform P ((X + C (s ^ 2)) ^ N)).comp
@@ -288,17 +288,14 @@ theorem tendsto_coeff_rescaledBasisPower
       exact tendsto_const_nhds
   rwa [sum_scaledAppellCoefficient_zero_eq_limiting] at hsum
 
-/-- The normalized zeroth differential coefficient of a preserving monic
-basis has constant coefficient one. -/
+/-- The normalized zeroth differential coefficient of a monic basis with
+`(P n).natDegree = n` has constant coefficient one. -/
 theorem coeff_zero_appellCoefficient_zero_eq_one
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)
-    (hPmonic : ∀ n, (P n).Monic)
-    (hpres : ∀ p : ℝ[X], p.Splits →
-      (∀ r ∈ p.roots, r ≤ 0) → (basisTransform P p).Splits) :
+    (hPmonic : ∀ n, (P n).Monic) :
     (appellCoefficient P 0).coeff 0 = 1 := by
-  have hQdeg := appellCoefficient_natDegree_le hPdeg hPmonic hpres
-  have hexpand := eq_sum_of_isAppellExpansion_of_natDegree_le
-    (isAppellExpansion_appellCoefficient P) hPdeg hQdeg (Nat.le_refl 0)
+  have hexpand := eq_sum_range_of_isAppellExpansion_of_le
+    (isAppellExpansion_appellCoefficient P) (Nat.le_refl 0)
   have hPzero : P 0 = 1 :=
     eq_one_of_monic_natDegree_zero (hPmonic 0) (hPdeg 0)
   norm_num [Finset.sum_range_succ] at hexpand
@@ -843,7 +840,7 @@ theorem limitingAppellPolynomial_splits_of_basisTransform
       (fun j => (appellCoefficient P (2 * j)).coeff j) N).Splits := by
   apply limitingAppellPolynomial_splits_of_coeff_tendsto
     (d := fun j => (appellCoefficient P (2 * j)).coeff j) (N := N)
-    (coeff_zero_appellCoefficient_zero_eq_one hPdeg hPmonic hpres)
+    (coeff_zero_appellCoefficient_zero_eq_one hPdeg hPmonic)
     (p := rescaledBasisPower P N)
   · exact rescaledBasisPower_monic hPdeg hPmonic N
   · exact rescaledBasisPower_natDegree hPdeg hPmonic N
@@ -862,7 +859,7 @@ theorem coeff_appellCoefficient_even_bounds
         (appellCoefficient P 2).coeff 1 ^ j / (j.factorial : ℝ) := by
   apply limitingAppellCoefficient_bounds
     (d := fun k => (appellCoefficient P (2 * k)).coeff k)
-    (coeff_zero_appellCoefficient_zero_eq_one hPdeg hPmonic hpres)
+    (coeff_zero_appellCoefficient_zero_eq_one hPdeg hPmonic)
   exact limitingAppellPolynomial_splits_of_basisTransform hPdeg hPmonic hpres
 
 /-- Exponential coefficient data attain equality in the second coefficient

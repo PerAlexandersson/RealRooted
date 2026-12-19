@@ -245,7 +245,7 @@ theorem posSemidef_signed_coeff_logOf_appellCoefficient
         (PowerSeries.logOf (PowerSeries.mk
           (fun j => (appellCoefficient P (2 * j)).coeff j)))) := by
   apply posSemidef_signed_coeff_logOf_limitingAppell
-  · exact coeff_zero_appellCoefficient_zero_eq_one hdeg hmonic hpres
+  · exact coeff_zero_appellCoefficient_zero_eq_one hdeg hmonic
   · exact limitingAppellPolynomial_splits_of_basisTransform hdeg hmonic hpres
 
 end RealRooted

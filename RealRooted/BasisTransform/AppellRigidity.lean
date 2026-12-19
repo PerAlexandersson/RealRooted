@@ -364,6 +364,17 @@ theorem isAppellExpansion_appellCoefficient (P : ℕ → ℝ[X]) :
       rw [show (n.choose k : ℝ[X]) = C (n.choose k : ℝ) by rfl]
       ring
 
+/-- An Appell expansion can be extended to any larger finite differential
+sum: the extra terms vanish because their descending factorials do. -/
+theorem eq_sum_range_of_isAppellExpansion_of_le
+    {P Q : ℕ → ℝ[X]} (hPQ : IsAppellExpansion P Q) {n N : ℕ} (hn : n ≤ N) :
+    P n = ∑ k ∈ range (N + 1),
+      C (n.descFactorial k : ℝ) * (X ^ (n - k) * Q k) := by
+  rw [hPQ n]
+  exact sum_subset (range_subset_range.2 (by lia)) fun k _ hkn => by
+    rw [Nat.descFactorial_eq_zero_iff_lt.mpr (by simp only [mem_range] at hkn; lia),
+      Nat.cast_zero, map_zero, zero_mul]
+
 /-- Coefficients on a fixed diagonal of an Appell expansion are finite sums
 of descending factorials. -/
 theorem coeff_eq_sum_descFactorial_of_isAppellExpansion

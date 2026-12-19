@@ -22,67 +22,10 @@ noncomputable section
 
 namespace RealRooted
 
-/-- An Appell expansion can be extended to any larger finite differential
-sum when the basis and differential coefficients have the expected degrees. -/
-theorem eq_sum_of_isAppellExpansion_of_natDegree_le
-    {P Q : ℕ → ℝ[X]} (hPQ : IsAppellExpansion P Q)
-    (hPdeg : ∀ n, (P n).natDegree = n)
-    (hQdeg : ∀ k, (Q k).natDegree ≤ k / 2) {n N : ℕ} (hn : n ≤ N) :
-    P n = ∑ k ∈ range (N + 1),
-      C (n.descFactorial k : ℝ) * (X ^ (n - k) * Q k) := by
-  ext i
-  by_cases hi : i ≤ n
-  · have hcoeff := coeff_eq_sum_descFactorial_of_isAppellExpansion hPQ
-      (j := n - i) (Nat.sub_le n i)
-    rw [Nat.sub_sub_self hi] at hcoeff
-    rw [hcoeff, finsetSum_coeff]
-    have hsubset : Icc (n - i) n ⊆ range (N + 1) := by
-      intro k hk
-      exact Finset.mem_range.mpr (Nat.lt_succ_of_le
-        ((Finset.mem_Icc.mp hk).2.trans hn))
-    rw [← Finset.sum_subset hsubset]
-    · apply Finset.sum_congr rfl
-      intro k hk
-      have hbounds := Finset.mem_Icc.mp hk
-      rw [coeff_C_mul, coeff_X_pow_mul', ite_eq_left]
-      · congr 2
-        lia
-      · lia
-    · intro k hkrange hkIcc
-      by_cases hkn : k ≤ n
-      · have hklt : k < n - i := lt_of_not_ge fun hkge =>
-          hkIcc (Finset.mem_Icc.mpr ⟨hkge, hkn⟩)
-        rw [coeff_C_mul, coeff_X_pow_mul', ite_eq_right]
-        · simp
-        · lia
-      · rw [Nat.descFactorial_eq_zero_iff_lt.mpr (by lia)]
-        simp
-  · have hni : n < i := lt_of_not_ge hi
-    rw [coeff_eq_zero_of_natDegree_lt (by simpa [hPdeg n] using hni),
-      finsetSum_coeff]
-    symm
-    apply Finset.sum_eq_zero
-    intro k hk
-    by_cases hkn : k ≤ n
-    · apply coeff_eq_zero_of_natDegree_lt
-      calc
-        (C (n.descFactorial k : ℝ) * (X ^ (n - k) * Q k)).natDegree ≤
-            (X ^ (n - k) * Q k).natDegree := natDegree_C_mul_le _ _
-        _ ≤ (X ^ (n - k)).natDegree + (Q k).natDegree := natDegree_mul_le
-        _ ≤ (n - k) + k / 2 := by
-          rw [natDegree_X_pow]
-          exact Nat.add_le_add_left (hQdeg k) (n - k)
-        _ ≤ n := by lia
-        _ < i := hni
-    · rw [Nat.descFactorial_eq_zero_iff_lt.mpr (by lia)]
-      simp
-
 /-- An Appell expansion evaluates the associated basis transform as the
 locally finite differential operator with coefficients `Q`. -/
 theorem _root_.RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
     {P Q : ℕ → ℝ[X]} (hPQ : IsAppellExpansion P Q)
-    (hPdeg : ∀ n, (P n).natDegree = n)
-    (hQdeg : ∀ k, (Q k).natDegree ≤ k / 2)
     {p : ℝ[X]} {N : ℕ} (hp : p.natDegree ≤ N) :
     basisTransform P p =
       ∑ k ∈ range (N + 1), Q k * derivative^[k] p := by
@@ -96,7 +39,7 @@ theorem _root_.RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_deriva
           (C (n.descFactorial k : ℝ) * (X ^ (n - k) * Q k)) := by
       apply Finset.sum_congr rfl
       intro n hn
-      rw [eq_sum_of_isAppellExpansion_of_natDegree_le hPQ hPdeg hQdeg
+      rw [eq_sum_range_of_isAppellExpansion_of_le hPQ
         (Nat.le_of_lt_succ (Finset.mem_range.mp hn)), Finset.mul_sum]
     _ = ∑ k ∈ range (N + 1), Q k * derivative^[k] p := by
       rw [Finset.sum_comm]
@@ -139,8 +82,7 @@ private theorem shiftedPowerImage_eq_of_commutes_translation
 /-- The canonical Appell coefficients are constant exactly when the basis
 transform commutes with every translation. -/
 theorem _root_.RealRooted.AppellCoefficient.forall_natDegree_eq_zero_iff_commutes_translation
-    (P : ℕ → ℝ[X]) (hPdeg : ∀ n, (P n).natDegree = n)
-    (hQdeg : ∀ k, (appellCoefficient P k).natDegree ≤ k / 2) :
+    (P : ℕ → ℝ[X]) :
     (∀ k, (appellCoefficient P k).natDegree = 0) ↔
       ∀ (r : ℝ) (p : ℝ[X]),
         basisTransform P (p.comp (X + C r)) =
@@ -148,11 +90,11 @@ theorem _root_.RealRooted.AppellCoefficient.forall_natDegree_eq_zero_iff_commute
   constructor
   · intro hconstant r p
     rw [RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-        (isAppellExpansion_appellCoefficient P) hPdeg hQdeg
+        (isAppellExpansion_appellCoefficient P)
         (p := p.comp (X + C r)) (N := p.natDegree) (by
           rw [← taylor_apply, natDegree_taylor]),
       RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-        (isAppellExpansion_appellCoefficient P) hPdeg hQdeg (p := p)
+        (isAppellExpansion_appellCoefficient P) (p := p)
         (N := p.natDegree) le_rfl]
     rw [Polynomial.sum_comp]
     apply Finset.sum_congr rfl
@@ -206,8 +148,6 @@ private theorem basisTransform_derivative_commutes_of_basis_derivative
 
 private theorem derivative_appellCoefficient_eq_zero_of_basis_derivative
     {P : ℕ → ℝ[X]}
-    (hPdeg : ∀ n, (P n).natDegree = n)
-    (hQdeg : ∀ k, (appellCoefficient P k).natDegree ≤ k / 2)
     (hP : ∀ n, (P n).derivative = C (n : ℝ) * P (n - 1)) :
     ∀ n, (appellCoefficient P n).derivative = 0 := by
   let Q := appellCoefficient P
@@ -217,11 +157,11 @@ private theorem derivative_appellCoefficient_eq_zero_of_basis_derivative
   | ind n ih =>
       have hexpand :=
         RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-          (isAppellExpansion_appellCoefficient P) hPdeg hQdeg
+          (isAppellExpansion_appellCoefficient P)
           (p := X ^ n) (N := n) (by simp)
       have hexpandDer :=
         RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-          (isAppellExpansion_appellCoefficient P) hPdeg hQdeg
+          (isAppellExpansion_appellCoefficient P)
           (p := (X ^ n).derivative) (N := n) ((natDegree_derivative_le _).trans (by simp))
       have hiter (k : ℕ) : derivative (derivative^[k] (X ^ n : ℝ[X])) =
           derivative^[k] ((X ^ n : ℝ[X]).derivative) :=
@@ -251,8 +191,7 @@ private theorem derivative_appellCoefficient_eq_zero_of_basis_derivative
 /-- The canonical Appell coefficients are constant exactly when the basis
 polynomials satisfy the Appell derivative recurrence. -/
 theorem forall_appellCoefficient_natDegree_eq_zero_iff_derivative
-    (P : ℕ → ℝ[X]) (hPdeg : ∀ n, (P n).natDegree = n)
-    (hQdeg : ∀ k, (appellCoefficient P k).natDegree ≤ k / 2) :
+    (P : ℕ → ℝ[X]) :
     (∀ k, (appellCoefficient P k).natDegree = 0) ↔
       ∀ n, (P n).derivative = C (n : ℝ) * P (n - 1) := by
   constructor
@@ -260,10 +199,10 @@ theorem forall_appellCoefficient_natDegree_eq_zero_iff_derivative
     have hcomm (p : ℝ[X]) :
         (basisTransform P p).derivative = basisTransform P p.derivative := by
       rw [RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-          (isAppellExpansion_appellCoefficient P) hPdeg hQdeg (p := p)
+          (isAppellExpansion_appellCoefficient P) (p := p)
           (N := p.natDegree) le_rfl,
         RealRooted.IsAppellExpansion.basisTransform_eq_sum_iterate_derivative
-          (isAppellExpansion_appellCoefficient P) hPdeg hQdeg
+          (isAppellExpansion_appellCoefficient P)
           (p := p.derivative) (N := p.natDegree)
           ((natDegree_derivative_le (p := p)).trans (Nat.sub_le _ _))]
       rw [derivative_sum]
@@ -277,7 +216,7 @@ theorem forall_appellCoefficient_natDegree_eq_zero_iff_derivative
     rwa [basisTransform_C_mul_X_pow] at hmonomial
   · intro hP n
     exact derivative_eq_zero.mp
-      (derivative_appellCoefficient_eq_zero_of_basis_derivative hPdeg hQdeg hP n)
+      (derivative_appellCoefficient_eq_zero_of_basis_derivative hP n)
 
 private theorem appellCoefficient_natDegree_eq_zero_of_quadraticCoefficient_eq_zero
     {P : ℕ → ℝ[X]} (hPdeg : ∀ n, (P n).natDegree = n)
@@ -366,9 +305,9 @@ theorem appellTranslationRigidity_equivalences
     hPdeg hPmonic hpres
   exact ⟨hbeta,
     hbeta.trans (RealRooted.AppellCoefficient.forall_natDegree_eq_zero_iff_commutes_translation
-      P hPdeg (appellCoefficient_natDegree_le hPdeg hPmonic hpres)),
+      P),
     hbeta.trans (forall_appellCoefficient_natDegree_eq_zero_iff_derivative
-      P hPdeg (appellCoefficient_natDegree_le hPdeg hPmonic hpres))⟩
+      P)⟩
 
 /-- In the zero-quadratic-coefficient case, a monic basis transform that
 preserves split inputs with nonpositive roots preserves every split input. -/
@@ -385,7 +324,7 @@ theorem basisTransform_splits_of_quadraticCoefficient_eq_zero
       hPdeg hPmonic hpres hbeta
   have hcomm :=
     (RealRooted.AppellCoefficient.forall_natDegree_eq_zero_iff_commutes_translation
-      P hPdeg (appellCoefficient_natDegree_le hPdeg hPmonic hpres)).mp hconstant
+      P).mp hconstant
   obtain ⟨r, hr⟩ := exists_root_upper_bound p
   have hshiftSplits : (p.comp (X + C r)).Splits := hp.comp_X_add_C r
   have hshiftRoots : ∀ x ∈ (p.comp (X + C r)).roots, x ≤ 0 := by
