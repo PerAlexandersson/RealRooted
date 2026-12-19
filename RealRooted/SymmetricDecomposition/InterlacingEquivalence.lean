@@ -127,60 +127,24 @@ theorem BrandenSolus.forward_of_strictInterl_b_a {d : ℕ} {p a b : ℝ[X]}
   have hp_eq : p = a + X * b := hid.1
   have hId_eq : idTransform d p = a + b :=
     idTransform_eq_add_of_isIdDecomposition hd hid
-  have hb_rr : (b ≠ 0 ∧ b.Splits) := hba.1
-  have ha_rr : (a ≠ 0 ∧ a.Splits) := hba.2.1
-  have hb_pos : HasPosLeadingCoeff b := hb_nonneg.pos_leadingCoeff hb_rr.1
-  have ha_pos : HasPosLeadingCoeff a := ha_nonneg.pos_leadingCoeff ha_rr.1
-  have hXb_nonneg : HasNonnegCoeffs (X * b) := hb_nonneg.X_mul
+  have ha_pos : HasPosLeadingCoeff a := ha_nonneg.pos_leadingCoeff hba.2.1.1
+  have hb_pos : HasPosLeadingCoeff b := hb_nonneg.pos_leadingCoeff hba.1.1
   have hXb_pos : HasPosLeadingCoeff (X * b) := hb_pos.X_mul
   have haxb : StrictInterl a (X * b) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg hba hb_nonneg ha_nonneg
-  have hp_right : StrictInterl (a + X * b) (X * b) := by
-    simpa using
-      (haxb.nonneg_combo_right ha_pos hXb_pos
-        (a := (1 : ℝ)) (b := (1 : ℝ)) (by simp) (by simp)
-        (Or.inl (by simp)))
-  have hp0 : p ≠ 0 := by simpa [hp_eq] using hp_right.1.1
-  have hap : StrictInterl a p := by
-    have hinterl : Interl a ([a, X * b].sum) := by
-      refine Interl.sum_left_of_common_left_of_nonneg [a, X * b] a ?_ ?_
-      · intro q hq
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-        rcases hq with rfl | rfl
-        · exact Interl.refl fun _ ↦ ha_rr.2
-        · exact haxb.toInterl
-      · simp_all
-    exact (show Interl a p by simp_all).toStrictInterl_of_ne ha_rr.1 hp0
   have hbXb : StrictInterl b (X * b) :=
     strictInterl_mul_X_of_strictInterl_of_nonneg
-      (StrictInterl.refl hb_rr.1 hb_rr.2) hb_nonneg hb_nonneg
+      (StrictInterl.refl hba.1.1 hba.1.2) hb_nonneg hb_nonneg
+  have hap : StrictInterl a p := by
+    rw [hp_eq]
+    exact StrictInterl.add_of_left (StrictInterl.refl hba.2.1.1 hba.2.1.2) haxb ha_pos hXb_pos
   have hbp : StrictInterl b p := by
-    have hinterl : Interl b ([a, X * b].sum) := by
-      refine Interl.sum_left_of_common_left_of_nonneg [a, X * b] b ?_ ?_
-      · intro q hq
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-        rcases hq with rfl | rfl
-        · exact hba.toInterl
-        · exact hbXb.toInterl
-      · simp_all
-    exact (show Interl b p by simp_all).toStrictInterl_of_ne hb_rr.1 hp0
-  have hIda : StrictInterl (a + b) a := by
-    simpa [add_comm, add_left_comm, add_assoc] using
-      (hba.nonneg_combo_right hb_pos ha_pos
-        (a := (1 : ℝ)) (b := (1 : ℝ)) (by simp) (by simp)
-        (Or.inl (by simp)))
-  have hIdp : StrictInterl (idTransform d p) p := by
-    have hinterl : Interl (∑ t ∈ (Finset.univ : Finset Bool), cond t b a) p := by
-      refine Interl.finsetSum_right_of_nonneg (s := (Finset.univ : Finset Bool))
-        (f := fun t => cond t b a) (h := p) ?_ ?_
-      · intro t ht
-        cases t <;> simp [hap.toInterl, hbp.toInterl]
-      · lia
-    have hId0 : idTransform d p ≠ 0 := by simpa [hId_eq] using hIda.1.1
-    exact (by
-      simpa [hId_eq, add_comm, add_left_comm, add_assoc] using hinterl :
-        Interl (idTransform d p) p).toStrictInterl_of_ne hId0 hp0
-  lia
+    rw [hp_eq]
+    exact StrictInterl.add_of_left hba hbXb ha_pos hXb_pos
+  rw [hId_eq]
+  refine ⟨hap, hbp, ?_⟩
+  simpa using StrictInterl.sum_right [a, b] p (by simp [hap, hbp]) (by simp [ha_pos, hb_pos])
+    (by simp)
 
 theorem BrandenSolus.third_equiv_of_natDegree_le
     {d : ℕ} {p a b : ℝ[X]}
@@ -608,53 +572,28 @@ theorem BrandenSolus.third_converse_of_top_degree
   have hp_eq : p = a + X * b := hid.1
   have hId_eq : h = a + b := by simpa [h] using idTransform_eq_add_of_isIdDecomposition hd hid
   have hh_nonneg : HasNonnegCoeffs h := by simpa [hId_eq] using ha_nonneg.add hb_nonneg
-  have ha_pos : HasPosLeadingCoeff a := ha_nonneg.pos_leadingCoeff ha0
   have hdeg_lo : b.natDegree + 1 ≤ p.natDegree := by
     simpa [hp_eq] using
       natDegree_add_X_mul_ge_of_hasNonnegCoeffs ha_nonneg hb_nonneg hb0
-  have hdeg_lt : b.natDegree < a.natDegree := by lia
   have hh_deg : h.natDegree = d := by
-    rw [hId_eq]
-    calc
-      (a + b).natDegree = a.natDegree :=
-        Polynomial.natDegree_add_eq_left_of_natDegree_lt hdeg_lt
-      _ = d := ha_top
-  have hh_nonpos : ∀ r ∈ h.roots, r ≤ 0 :=
-    roots_nonpos_of_hasNonnegCoeffs hh_nonneg
-  have hp_split : p = h + t := by grind
+    rw [hId_eq, natDegree_add_eq_left_of_natDegree_lt (by lia), ha_top]
+  have ht_deg : t.natDegree = b.natDegree + 1 := by
+    rw [natDegree_mul (X_sub_C_ne_zero (1 : ℝ)) hb0, natDegree_X_sub_C]
+    lia
+  have hh_nonpos : ∀ r ∈ h.roots, r ≤ 0 := roots_nonpos_of_hasNonnegCoeffs hh_nonneg
   have hall_ht : AllComboRealRooted h t :=
-    allComboRealRooted_addend_of_strictInterl_left hp_split hIdp
-  have ht_ne : t ≠ 0 :=
-    mul_ne_zero (X_sub_C_ne_zero (1 : ℝ)) hb0
-  have ht_rr : (t ≠ 0 ∧ t.Splits) :=
-    ⟨ht_ne, hall_ht.right_splits⟩
-  have ht_root1 : t.IsRoot 1 := by simp [t]
+    allComboRealRooted_addend_of_strictInterl_left (by grind) hIdp
+  have ht_ne : t ≠ 0 := mul_ne_zero (X_sub_C_ne_zero (1 : ℝ)) hb0
   rcases natDegree_eq_or_succ_or_revSucc_of_allComboRealRooted hall_ht hIdp.1.1 ht_ne with
     hsame | htoo_big | hgap
-  · have hb_top : b.natDegree = d - 1 := by
-      dsimp [t] at hsame
-      rw [hh_deg, natDegree_mul (X_sub_C_ne_zero (1 : ℝ)) hb0, natDegree_X_sub_C] at hsame
-      lia
-    exact
-      BrandenSolus.third_converse_of_top_degree_of_right_top
-        hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top hb_top hIdp
-  · dsimp [t] at htoo_big
-    rw [hh_deg, natDegree_mul (X_sub_C_ne_zero (1 : ℝ)) hb0, natDegree_X_sub_C] at htoo_big
-    lia
-  · have hall_th : AllComboRealRooted t h := by
-      intro α β
-      simpa [add_comm, add_left_comm, add_assoc] using hall_ht β α
-    have hstrictInterl_or : StrictInterl t h ∨ StrictInterl h t :=
-      strictInterl_of_allComboRealRooted ht_rr.1 ht_rr.2 hIdp.1.1 hIdp.1.2 hall_th
-        (Or.inl hgap)
-    have hnot_th : ¬ StrictInterl t h := by
-      intro hth
-      have h1_le : (1 : ℝ) ≤ 0 :=
-        hth.roots_le_of_right hh_nonpos 1 ((mem_roots hth.1.1).mpr ht_root1)
-      linarith
-    rcases hstrictInterl_or with hth | hht
-    · lia
-    · have hbound : h.natDegree ≤ t.natDegree := hht.natDegree_le
+  · exact BrandenSolus.third_converse_of_top_degree_of_right_top
+      hd hid ha_nonneg hb_nonneg ha0 hb0 ha_top (by lia) hIdp
+  · lia
+  · rcases strictInterl_of_allComboRealRooted ht_ne hall_ht.right_splits hIdp.1.1 hIdp.1.2
+      hall_ht.comm (Or.inl hgap) with hth | hht
+    · refine absurd (hth.roots_le_of_right hh_nonpos 1 ((mem_roots hth.1.1).mpr ?_)) (by norm_num)
+      simp [t]
+    · have := hht.natDegree_le
       lia
 
 theorem BrandenSolus.third_equiv_of_top_degree

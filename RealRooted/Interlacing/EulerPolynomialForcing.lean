@@ -140,46 +140,32 @@ theorem EulerAmplitudeBound.root_estimate
     simpa only [mul_comm] using
       hfg.eval_mul_derivative_pos_of_right_root_of_isCoprime hf hg hc hr
   have huv : 0 < u * v := by
-    have heq : u * v = κ * t * (1 + t) ^ 2 *
-        (g.derivative.eval (-t) * f.eval (-t)) := by dsimp only [u, v]; ring
-    rw [heq]
-    exact mul_pos (mul_pos (mul_pos hκ ht) (sq_pos_of_pos (by linarith))) hW
+    have := mul_pos (by positivity : 0 < κ * t * (1 + t) ^ 2) hW
+    dsimp only [u, v]; linarith
   have heq : u * v = κ * E := by dsimp only [u, v, E]; rw [hr.eq_zero]; ring
   have hs : m * f.eval (-t) ^ 2 ≤ t * (g.derivative.eval (-t) * f.eval (-t)) := by
     have hclear := hfg.eval_mul_sub_mul_wronskian_ge hf hg hd hc hfneg hf0 (-t)
-    have hk : m ≤ g.eval 0 / f.eval 0 := (le_div_iff₀ hf0).mpr hg0
-    have hmul := mul_le_mul_of_nonneg_right hk (sq_nonneg (f.eval (-t)))
+    have hmul := mul_le_mul_of_nonneg_right ((le_div_iff₀ hf0).mpr hg0) (sq_nonneg (f.eval (-t)))
     rw [hr.eq_zero] at hclear
     nlinarith only [hclear, hmul]
   have hslope : κ * m * u ^ 2 ≤ u * v := by
-    have hmul := mul_le_mul_of_nonneg_left hs
-      (mul_nonneg hκ.le (sq_nonneg (1 + t)))
     dsimp only [u, v]
-    nlinarith only [hmul]
+    linear_combination (κ * (1 + t) ^ 2) * hs
   have hscalar := euler_polynomial_residue_estimate ht hκ hm hβ hκm hκmβ
     huv heq hslope (hbound t hIt)
-  refine ⟨hscalar.1, ?_⟩
-  intro a ha
+  refine ⟨hscalar.1, fun a ha => ?_⟩
   have hsign := hscalar.2.2 (e.eval (-t)) a (he t hIt) ha
   have heval : (h + C a * f).eval (-t) = e.eval (-t) - v + a * f.eval (-t) := by
     rw [hrec]
     simp only [eval_add, eval_mul, eval_C, eval_X, eval_sub, eval_one,
-      hr.eq_zero, mul_zero, zero_add]
-    dsimp only [v]
+      hr.eq_zero, mul_zero, zero_add, v]
     ring
-  have hquot : u / (1 + t) = f.eval (-t) := by
-    dsimp only [u]
-    exact mul_div_cancel_left₀ _ (by linarith : 1 + t ≠ 0)
+  have hquot : u / (1 + t) = f.eval (-t) := mul_div_cancel_left₀ _ (by positivity)
   rw [hquot] at hsign
   rw [heval]
-  have hfactor : 0 < κ * t * (1 + t) := mul_pos (mul_pos hκ ht) (by linarith)
-  have hmul : (e.eval (-t) - v + a * f.eval (-t)) * v =
-      (κ * t * (1 + t)) *
-        ((e.eval (-t) - v + a * f.eval (-t)) * g.derivative.eval (-t)) := by
-    dsimp only [v]
-    ring
-  rw [hmul] at hsign
-  nlinarith only [hsign, hfactor]
+  by_contra hcon
+  dsimp only [v] at hsign ⊢
+  nlinarith only [hsign, mul_nonneg (by positivity : 0 ≤ κ * t * (1 + t)) (not_lt.mp hcon)]
 
 /-- Strict root signs for all small pencils give the new interlacing pair,
 Wronskian growth, and propagation of a point-dependent budget on any domain. -/

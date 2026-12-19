@@ -60,6 +60,9 @@ theorem coeff_turan_laguerreFamily_top {c : LaguerreParameters} (hc : c.Admissib
   let b := 1 / c.sigma
   let v := c.b₂ / c.sigma
   have hb : 0 < b := one_div_pos.mpr hc.sigma_pos
+  have hlc (k : ℕ) : (laguerreFamily c k).coeff k = v ^ k / rising b k := by
+    have := leadingCoeff_laguerreFamily hc k
+    rwa [leadingCoeff, (laguerreFamily_natDegree_and_leadingCoeff_pos hc k).1] at this
   have hterm (j : ℕ) (hj : j ≤ 2 * n) :
       (C ((-1 : ℝ) ^ (n + j) /
           ((j.factorial : ℝ) * ((2 * n - j).factorial : ℝ))) *
@@ -68,25 +71,12 @@ theorem coeff_turan_laguerreFamily_top {c : LaguerreParameters} (hc : c.Admissib
         ((-1 : ℝ) ^ n * v ^ (2 * m + 2 * n) / rising b m ^ 2) *
           ((-1 : ℝ) ^ j / ((j.factorial : ℝ) * ((2 * n - j).factorial : ℝ) *
             rising (b + m) j * rising (b + m) (2 * n - j))) := by
-    have hd₁ := (laguerreFamily_natDegree_and_leadingCoeff_pos hc (m + j)).1
-    have hd₂ := (laguerreFamily_natDegree_and_leadingCoeff_pos hc (m + 2 * n - j)).1
-    have hadd : (m + j) + (m + 2 * n - j) = 2 * m + 2 * n := by lia
-    have hc₁ : (laguerreFamily c (m + j)).coeff (m + j) =
-        (laguerreFamily c (m + j)).leadingCoeff := by
-      simpa only [hd₁] using (coeff_natDegree (p := laguerreFamily c (m + j)))
-    have hc₂ : (laguerreFamily c (m + 2 * n - j)).coeff (m + 2 * n - j) =
-        (laguerreFamily c (m + 2 * n - j)).leadingCoeff := by
-      simpa only [hd₂] using (coeff_natDegree (p := laguerreFamily c (m + 2 * n - j)))
-    have hmul :
-        (laguerreFamily c (m + j) * laguerreFamily c (m + 2 * n - j)).coeff
-          (2 * m + 2 * n) =
-        (laguerreFamily c (m + j)).leadingCoeff *
-          (laguerreFamily c (m + 2 * n - j)).leadingCoeff := by
-      rw [← hadd, coeff_mul_add_eq_of_natDegree_le hd₁.le hd₂.le, hc₁, hc₂]
-    rw [coeff_C_mul, hmul, leadingCoeff_laguerreFamily hc, leadingCoeff_laguerreFamily hc]
-    rw [show m + 2 * n - j = m + (2 * n - j) by lia,
+    have hmul := coeff_mul_add_eq_of_natDegree_le
+      (laguerreFamily_natDegree_and_leadingCoeff_pos hc (m + j)).1.le
+      (laguerreFamily_natDegree_and_leadingCoeff_pos hc (m + 2 * n - j)).1.le
+    rw [show (m + j) + (m + 2 * n - j) = 2 * m + 2 * n by lia] at hmul
+    rw [coeff_C_mul, hmul, hlc, hlc, show m + 2 * n - j = m + (2 * n - j) by lia,
       rising_add, rising_add, pow_add]
-    change _ = _
     have hvpow : v ^ (m + j) * v ^ (m + (2 * n - j)) =
         v ^ (2 * m + 2 * n) := by rw [← pow_add]; congr 1; lia
     have hfj : (j.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
@@ -97,24 +87,16 @@ theorem coeff_turan_laguerreFamily_top {c : LaguerreParameters} (hc : c.Admissib
       (rising_pos (add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg m)) j).ne',
       (rising_pos (add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg m)) (2 * n - j)).ne']
     rw [hvpow]
-  rw [turan, finsetSum_coeff]
-  calc
-    _ = ((-1 : ℝ) ^ n * v ^ (2 * m + 2 * n) / rising b m ^ 2) *
-        ∑ j ∈ Finset.range (2 * n + 1),
-          (-1 : ℝ) ^ j / ((j.factorial : ℝ) * ((2 * n - j).factorial : ℝ) *
-            rising (b + m) j * rising (b + m) (2 * n - j)) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      exact fun j hj => hterm j (by simpa using Finset.mem_range.mp hj)
-    _ = _ := by
-      rw [alternating_inverse_rising_convolution
-        (add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg m))]
-      have hsign : ((-1 : ℝ) ^ n) ^ 2 = 1 := by
-        rw [pow_two, ← mul_pow]
-        norm_num
-      dsimp [b, v]
-      field_simp
-      rw [hsign, one_mul]
+  rw [turan, finsetSum_coeff,
+    Finset.sum_congr rfl fun j hj => hterm j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)),
+    ← Finset.mul_sum,
+    alternating_inverse_rising_convolution (add_pos_of_pos_of_nonneg hb (Nat.cast_nonneg m))]
+  have hsign : ((-1 : ℝ) ^ n) ^ 2 = 1 := by
+    rw [pow_two, ← mul_pow]
+    norm_num
+  dsimp [b, v]
+  field_simp
+  rw [hsign, one_mul]
 
 /-- The top coefficient is strictly positive, so the limiting polynomial cannot vanish. -/
 theorem coeff_turan_laguerreFamily_top_pos {c : LaguerreParameters} (hc : c.Admissible)
