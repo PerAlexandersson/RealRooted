@@ -49,52 +49,31 @@ theorem rename_finSumFinEquiv_symm_hsymmInt_eq_sum_fin (d e K : ℕ) (a b s : �
       ∑ t : Fin K,
         rename Sum.inr (hsymmInt (Fin e) R (a - ((t : ℤ) - s))) *
           rename Sum.inl (hsymmInt (Fin d) R (((t : ℤ) - s) + b)) := by
+  let g : ℕ → MvPolynomial (Fin d ⊕ Fin e) R := fun t ↦
+    rename Sum.inr (hsymmInt (Fin e) R (a - ((t : ℤ) - s))) *
+      rename Sum.inl (hsymmInt (Fin d) R (((t : ℤ) - s) + b))
+  have hz : ∀ t : ℕ, ¬(0 ≤ ((t : ℤ) - s) + b ∧ 0 ≤ a - ((t : ℤ) - s)) → g t = 0 := by
+    intro t ht
+    rw [not_and_or, not_le, not_le] at ht
+    rcases ht with h | h <;> simp [g, hsymmInt_of_neg h]
   by_cases hab : 0 ≤ a + b
-  · rw [rename_finSumFinEquiv_symm_hsymmInt d e hab]
-    have hlow : (s - b).toNat + (a + b).toNat < K := by lia
-    let g : ℕ → MvPolynomial (Fin d ⊕ Fin e) R := fun t ↦
-      rename Sum.inr (hsymmInt (Fin e) R (a - ((t : ℤ) - s))) *
-        rename Sum.inl (hsymmInt (Fin d) R (((t : ℤ) - s) + b))
-    rw [Fin.sum_univ_eq_sum_range g K]
-    have hzero :
-        ∀ t ∈ range K, t ∉ Icc (s - b).toNat ((s - b).toNat + (a + b).toNat) → g t = 0 := by
-      intro t _ ht
-      simp only [mem_Icc, not_and_or, not_le] at ht
-      rcases ht with hlt | hgt
-      · have hneg : ((t : ℤ) - s) + b < 0 := by lia
-        simp [g, hsymmInt_of_neg hneg]
-      · have hneg : a - ((t : ℤ) - s) < 0 := by lia
-        simp [g, hsymmInt_of_neg hneg]
-    have hsub : Icc (s - b).toNat ((s - b).toNat + (a + b).toNat) ⊆ range K := by
+  · have hsub : Ico (s - b).toNat ((s - b).toNat + ((a + b).toNat + 1)) ⊆ range K := by
       intro t ht
-      rw [mem_Icc] at ht
+      rw [mem_Ico] at ht
       rw [mem_range]
       lia
-    rw [← sum_subset hsub hzero]
-    refine sum_bij (fun k _ ↦ (s - b).toNat + k) ?_ ?_ ?_ ?_
-    · intro k hk
-      rw [mem_range] at hk
-      rw [mem_Icc]
-      lia
-    · intro k₁ _ k₂ _ h
-      lia
-    · intro t ht
-      rw [mem_Icc] at ht
-      exact ⟨t - (s - b).toNat, mem_range.mpr (by lia), by lia⟩
-    · intro k hk
-      rw [mem_range] at hk
-      have hk1 : (((((s - b).toNat + k : ℕ) : ℤ) - s) + b) = (k : ℤ) := by lia
-      have hk2 : a - ((((s - b).toNat + k : ℕ) : ℤ) - s) = (((a + b).toNat - k : ℕ) : ℤ) := by lia
-      simp only [g, hk1, hk2, hsymmInt_natCast]
-      rw [mul_comm]
-  · have hneg : a + b < 0 := not_le.mp hab
-    rw [hsymmInt_of_neg hneg, map_zero]
-    symm
-    refine sum_eq_zero fun t _ ↦ ?_
-    by_cases h1 : a - ((t : ℤ) - s) < 0
-    · rw [hsymmInt_of_neg h1, map_zero, zero_mul]
-    · have h2 : ((t : ℤ) - s) + b < 0 := by lia
-      rw [hsymmInt_of_neg h2, map_zero, mul_zero]
+    rw [rename_finSumFinEquiv_symm_hsymmInt d e hab, Fin.sum_univ_eq_sum_range g K,
+      ← sum_subset hsub fun t _ ht ↦ hz t (by rw [mem_Ico] at ht; lia), sum_Ico_eq_sum_range,
+      Nat.add_sub_cancel_left]
+    refine sum_congr rfl fun k hk ↦ ?_
+    rw [mem_range] at hk
+    have hk1 : (((((s - b).toNat + k : ℕ) : ℤ) - s) + b) = (k : ℤ) := by lia
+    have hk2 : a - ((((s - b).toNat + k : ℕ) : ℤ) - s) = (((a + b).toNat - k : ℕ) : ℤ) := by lia
+    simp only [g, hk1, hk2, hsymmInt_natCast]
+    rw [mul_comm]
+  · rw [hsymmInt_of_neg (not_le.mp hab), map_zero]
+    refine (sum_eq_zero fun (t : Fin K) _ ↦ hz t ?_).symm
+    lia
 
 end SplitAlphabet
 

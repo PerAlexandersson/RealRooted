@@ -290,17 +290,13 @@ theorem not_vertexDisjoint_of_nested_top_bottom
     (hleft : stage c ≤ stage a) (hright : stage b ≤ stage d)
     (hatop : level a = N) (habottom : level b = 0) :
     ¬_root_.LGV.RankedQuiverNetwork.VertexDisjoint p q := by
-  let offset := stage a - stage c
-  have hqbound (r : Fin (p.length + 1)) : offset + r.val < q.length + 1 := by
-    have hpstage := stage_add_length p
-    have hqstage := stage_add_length q
-    have hoffset : stage c + offset = stage a :=
-      Nat.add_sub_of_le hleft
-    have hrle : r.val ≤ p.length := Nat.le_of_lt_succ r.isLt
-    dsimp only [offset]
+  have hqbound (r : Fin (p.length + 1)) : stage a - stage c + r.val < q.length + 1 := by
+    have := stage_add_length p
+    have := stage_add_length q
+    have := r.isLt
     lia
   let qIndex (r : Fin (p.length + 1)) : Fin (q.length + 1) :=
-    ⟨offset + r.val, hqbound r⟩
+    ⟨stage a - stage c + r.val, hqbound r⟩
   let u (r : Fin (p.length + 1)) := level (vertexAt p r)
   let z (r : Fin (p.length + 1)) := level (vertexAt q (qIndex r))
   have hstart : z 0 ≤ u 0 := by
@@ -309,33 +305,17 @@ theorem not_vertexDisjoint_of_nested_top_bottom
   have hend : u (Fin.last p.length) ≤ z (Fin.last p.length) := by
     rw [show u (Fin.last p.length) = level b by simp [u], habottom]
     exact Nat.zero_le _
-  have hu : ∀ r : Fin p.length, u r.castSucc ≤ u r.succ + 1 :=
-    fun r => level_vertexAt_le_succ_add_one p r
-  have hz : ∀ r : Fin p.length, z r.succ ≤ z r.castSucc := by
-    intro r
-    let s : Fin q.length := ⟨offset + r.val, by
-      have h := hqbound r.succ
-      simp only [Fin.val_succ] at h
-      lia⟩
-    have hcast : qIndex r.castSucc = s.castSucc := Fin.ext rfl
-    have hsucc : qIndex r.succ = s.succ := Fin.ext rfl
-    change level (vertexAt q (qIndex r.succ)) ≤
-      level (vertexAt q (qIndex r.castSucc))
-    rw [hcast, hsucc]
-    exact level_vertexAt_succ_le q s
-  obtain ⟨r, hr⟩ := Fin.exists_eq_of_unit_down_crossing u z hstart hend hu hz
+  have hz : ∀ r : Fin p.length, z r.succ ≤ z r.castSucc := fun r =>
+    level_vertexAt_succ_le q ⟨stage a - stage c + r.val, Nat.lt_of_succ_lt_succ (hqbound r.succ)⟩
+  obtain ⟨r, hr⟩ := Fin.exists_eq_of_unit_down_crossing u z hstart hend
+    (fun r => level_vertexAt_le_succ_add_one p r) hz
   apply (_root_.LGV.RankedQuiverNetwork.not_vertexDisjoint_iff p q).mpr
   refine ⟨vertexAt p r, vertexAt_mem_vertices p r, ?_⟩
   have hstage : stage (vertexAt p r) = stage (vertexAt q (qIndex r)) := by
     rw [stage_vertexAt, stage_vertexAt]
-    have hoffset : stage c + offset = stage a := Nat.add_sub_of_le hleft
-    change stage a + r.val = stage c + (offset + r.val)
+    change stage a + r.val = stage c + (stage a - stage c + r.val)
     lia
-  have hvertex : vertexAt p r = vertexAt q (qIndex r) := by
-    apply Prod.ext
-    · exact Fin.ext hstage
-    · exact Fin.ext hr
-  rw [hvertex]
+  rw [Prod.ext (Fin.ext hstage) (Fin.ext hr)]
   exact vertexAt_mem_vertices q (qIndex r)
 
 end ChipNetwork

@@ -67,58 +67,24 @@ private lemma interleave_replicate_succ (m : ℕ) (a : α) :
       rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 2 by lia]
       rfl
 
-private lemma isChain_reverse_inv_center_iff
+private theorem isChain_reverse_inv_center_iff
     {l : List ℝ} (m : ℕ)
     (hlmem : ∀ x ∈ l, x ∈ Set.Ioo (-1 : ℝ) 0) :
     ((l.reverse.map fun x => x⁻¹) ++
         (List.replicate (2 * m + 1) (-1) ++ l)).IsChain (· ≤ ·) ↔
       l.IsChain (· ≤ ·) := by
-  let a := l.reverse.map fun x => x⁻¹
-  let c := List.replicate (2 * m + 1) (-1 : ℝ)
-  constructor
-  · intro h
-    have hp := h.pairwise
-    rw [List.pairwise_append, List.pairwise_append] at hp
-    exact hp.2.1.2.1.isChain
-  · intro hl
-    have ha : a.Pairwise (· ≤ ·) := by
-      dsimp [a]
-      rw [List.pairwise_map, List.pairwise_reverse]
-      exact hl.pairwise.imp_of_mem fun hx hy hxy =>
-        inv_antitoneOn_Iio (hlmem _ hx).2 (hlmem _ hy).2 hxy
-    have hc : c.Pairwise (· ≤ ·) := by simp [c]
-    have hac : (a ++ c).Pairwise (· ≤ ·) := by
-      rw [List.pairwise_append]
-      refine ⟨ha, hc, ?_⟩
-      intro x hx y hy
-      dsimp [a] at hx
-      rw [List.mem_map] at hx
-      rcases hx with ⟨z, hz, rfl⟩
-      have hzmem : z ∈ l := List.mem_reverse.mp hz
-      have hzlt : z⁻¹ < -1 := by
-        rw [inv_eq_one_div]
-        exact (div_lt_iff_of_neg (hlmem z hzmem).2).2
-          (by linarith [(hlmem z hzmem).1])
-      have hy' : y = -1 := by simpa [c] using hy
-      linarith
-    have hacl : ((a ++ c) ++ l).Pairwise (· ≤ ·) := by
-      rw [List.pairwise_append]
-      refine ⟨hac, hl.pairwise, ?_⟩
-      intro x hx y hy
-      rw [List.mem_append] at hx
-      rcases hx with hx | hx
-      · dsimp [a] at hx
-        rw [List.mem_map] at hx
-        rcases hx with ⟨z, hz, rfl⟩
-        have hzmem : z ∈ l := List.mem_reverse.mp hz
-        have hzlt : z⁻¹ < -1 := by
-          rw [inv_eq_one_div]
-          exact (div_lt_iff_of_neg (hlmem z hzmem).2).2
-            (by linarith [(hlmem z hzmem).1])
-        linarith [(hlmem y hy).1]
-      · have hx' : x = -1 := by simpa [c] using hx
-        linarith [(hlmem y hy).1]
-    simpa [a, c, List.append_assoc] using hacl.isChain
+  have hinv : ∀ z ∈ l, z⁻¹ < -1 := fun z hz => by
+    simpa using (inv_lt_inv_of_neg (hlmem z hz).2 (by norm_num)).2 (hlmem z hz).1
+  rw [List.isChain_iff_pairwise, List.isChain_iff_pairwise]
+  simp only [List.pairwise_append, List.pairwise_map, List.pairwise_reverse, List.mem_append,
+    List.mem_map, List.mem_reverse, List.mem_replicate, forall_exists_index, and_imp]
+  refine ⟨fun h => h.2.1.2.1, fun hl => ⟨hl.imp_of_mem fun hx hy hxy =>
+    inv_antitoneOn_Iio (hlmem _ hx).2 (hlmem _ hy).2 hxy, ⟨by simp, hl, ?_⟩, ?_⟩⟩
+  · rintro a - rfl b hb
+    exact (hlmem b hb).1.le
+  · rintro a x hx rfl b (⟨-, rfl⟩ | hb)
+    · exact (hinv x hx).le
+    · exact ((hinv x hx).trans (hlmem b hb).1).le
 
 private lemma interleave_reciprocalCenterRoots_same
     {ss rs : List ℝ} (m : ℕ) (hlen : ss.length = rs.length) :

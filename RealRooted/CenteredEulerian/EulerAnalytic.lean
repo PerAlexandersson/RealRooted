@@ -158,53 +158,35 @@ lemma hasSum_pi_cot (y : ℝ) (hy : |y| ≤ 1 / 12) :
       (π * Real.cot (π * (1 / 4 - y))) := by
   set x := 1 / 4 - y with hxdef
   have hyb := abs_le.mp hy
-  have hx : ∀ n : ℤ, (n : ℝ) ≠ x := by
-    intro n hn
-    have h1 : (n : ℝ) < 1 := by rw [hn]; linarith
-    have h2 : (0 : ℝ) < n := by rw [hn]; linarith
-    have h1' : n < 1 := by exact_mod_cast h1
-    have h2' : 0 < n := by exact_mod_cast h2
+  have hx : ∀ n : ℤ, (n : ℝ) ≠ x := fun n hn => by
+    have h1 : n < 1 := by exact_mod_cast (show (n : ℝ) < 1 by linarith)
+    have h2 : 0 < n := by exact_mod_cast (show (0 : ℝ) < n by linarith)
     lia
-  have hcot := real_cot_series x hx
-  have hS := (summable_cotTau y hy).hasSum
-  -- fibre over n
+  have hS := summable_cotTau y hy
   have hfib1 : ∀ n : ℕ, HasSum (fun k => cotTau y (n, k))
-      (1 / (x - (n + 1)) + 1 / (x + (n + 1))) := by
-    intro n
+      (1 / (x - (n + 1)) + 1 / (x + (n + 1))) := fun n => by
     have hnn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    have e1 := hasSum_inv_sub (1 / 4 - ((n : ℝ) + 1)) y (by intro h; linarith) (by
-      rw [abs_of_neg (a := 1 / 4 - ((n : ℝ) + 1)) (by linarith)]; linarith)
-    have e2 := hasSum_inv_sub (1 / 4 + ((n : ℝ) + 1)) y (by intro h; linarith) (by
-      rw [abs_of_pos (a := 1 / 4 + ((n : ℝ) + 1)) (by linarith)]; linarith)
+    have e1 := hasSum_inv_sub (1 / 4 - ((n : ℝ) + 1)) y (ne_of_lt (by linarith))
+      (hy.trans_lt (lt_abs.2 (.inr (by linarith))))
+    have e2 := hasSum_inv_sub (1 / 4 + ((n : ℝ) + 1)) y (ne_of_gt (by linarith))
+      (hy.trans_lt (lt_abs.2 (.inl (by linarith))))
     convert e1.add e2 using 1
     · funext k; simp only [cotTau]; ring
     · rw [hxdef]; congr 1 <;> congr 1 <;> ring
-  have hA := hS.prod_fiberwise hfib1
-  have hsumeq := hA.unique hcot
-  -- fibre over k
-  have hS' : HasSum (fun p : ℕ × ℕ => cotTau y (p.2, p.1)) (∑' p, cotTau y p) := by
-    convert (Equiv.prodComm ℕ ℕ).hasSum_iff.mpr hS using 1
-    funext p
-    cases p
-    rfl
-  have hfib2 : ∀ k : ℕ, HasSum (fun n => cotTau y (n, k)) (y ^ k * cotPairSum k) := by
-    intro k
-    have hsk : Summable (fun n => cotTau y (n, k)) := by
-      simpa [Function.comp] using
-        ((Equiv.prodComm ℕ ℕ).summable_iff.mpr (summable_cotTau y hy)).prod_factor k
-    convert hsk.hasSum using 1
-    rw [cotPairSum, ← tsum_mul_left]
-    rfl
-  have hB := hS'.prod_fiberwise hfib2
+  have hsumeq := (hS.hasSum.prod_fiberwise hfib1).unique (real_cot_series x hx)
+  have hsw := hS.prod_symm
+  have hfib2 : ∀ k : ℕ, HasSum (fun n => cotTau y (n, k)) (y ^ k * cotPairSum k) := fun k => by
+    have h := (hsw.prod_factor k).hasSum
+    rwa [show ∑' c, cotTau y (k, c).swap = y ^ k * cotPairSum k by
+      rw [cotPairSum, ← tsum_mul_left]; rfl] at h
   have hgeom : HasSum (fun k : ℕ => y ^ k * 4 ^ (k + 1)) (1 / x) := by
-    have := hasSum_inv_sub (1 / 4) y (by norm_num) (by
-      rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
-      linarith)
-    convert this using 1
+    convert hasSum_inv_sub (1 / 4) y (by norm_num) (hy.trans_lt (by norm_num)) using 1
     funext k; norm_num
-  convert hgeom.add hB using 1
+  convert hgeom.add (hsw.hasSum.prod_fiberwise hfib2) using 1
   · funext k; ring
-  · rw [hsumeq]; ring
+  · rw [show ∑' b : ℕ × ℕ, cotTau y b.swap = ∑' b, cotTau y b from
+      (Equiv.prodComm ℕ ℕ).tsum_eq (cotTau y), hsumeq]
+    ring
 
 /-- Trigonometric identity: `cot (π/4 - z/2) * cos z = 1 + sin z`. -/
 lemma cot_quarter_mul_cos (z : ℝ) (hz : |z| ≤ 1 / 2) :

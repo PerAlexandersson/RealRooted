@@ -58,43 +58,30 @@ private theorem padded_inverse_shapes {ss rs : List ℝ} (k : ℕ)
   set rsneg := rs.filter (fun r ↦ decide (r ≠ 0))
   set Mss := ssneg.reverse.map (fun r ↦ 1 / r)
   set Mrs := rsneg.reverse.map (fun r ↦ 1 / r)
-  obtain ⟨hss_decomp, hssneg_neg, _, hMss_neg⟩ :=
-    filtered_inverse_data ss hss_sorted hss_nonpos
-  obtain ⟨hrs_decomp, hrsneg_neg, _, hMrs_neg⟩ :=
-    filtered_inverse_data rs hrs_sorted hrs_nonpos
-  rw [hss_decomp, hrs_decomp] at h
+  obtain ⟨hsd, hssneg_neg, _, hMss_neg⟩ := filtered_inverse_data ss hss_sorted hss_nonpos
+  obtain ⟨hrd, hrsneg_neg, _, hMrs_neg⟩ := filtered_inverse_data rs hrs_sorted hrs_nonpos
+  rw [hsd, hrd] at h
   have hcore : List.Interleaves (· ≤ ·) ssneg rsneg :=
     h.drop_replicate_of_lt hssneg_neg hrsneg_neg
   have hcore_length := (List.interleaves_iff_length_isChain_interleave.mp hcore).1
   simp only [wcovBy_iff_eq_or_covBy, Nat.covBy_iff_add_one_eq] at hcore_length
   rcases hcore_length with hsame | hsucc
-  · have hmap : List.Interleaves (· ≤ ·) Mrs Mss :=
-      interleaves_reverse_map_one_div_of_length_eq ssneg rsneg
-        hssneg_neg hrsneg_neg hsame hcore
+  · have hmap := interleaves_reverse_map_one_div_of_length_eq ssneg rsneg
+      hssneg_neg hrsneg_neg hsame hcore
     have hlen : Mrs.length = Mss.length := by simp [Mrs, Mss, hsame]
     obtain ⟨heq, hplus⟩ := hmap.append_replicate_right_of_length_eq hlen (le_refl 0)
       (fun x hx ↦ hx.elim (hMrs_neg x) (hMss_neg x)) k
-    have he : (Mss ++ List.replicate k 0).length = (Mrs ++ List.replicate k 0).length := by
-      simp [hlen]
-    have hp : (Mrs ++ List.replicate k 0).length + 1 =
-        (Mss ++ List.replicate (k + 1) 0).length := by simp [hlen, Nat.add_assoc]
-    exact ⟨.inr ⟨he, listAlternates_of_interleaves_of_length he heq⟩,
-      .inl ⟨hp, listInterlaces_of_interleaves_of_length hp hplus⟩⟩
-  · have hmap : List.Interleaves (· ≤ ·) Mss Mrs :=
-      interleaves_reverse_map_one_div_of_length_add_one_eq ssneg rsneg
-        hssneg_neg hrsneg_neg hsucc hcore
+    refine ⟨.inr ⟨?_, listAlternates_of_interleaves_of_length ?_ heq⟩,
+      .inl ⟨?_, listInterlaces_of_interleaves_of_length ?_ hplus⟩⟩ <;>
+      simp only [List.length_append, List.length_replicate] <;> lia
+  · have hmap := interleaves_reverse_map_one_div_of_length_add_one_eq ssneg rsneg
+      hssneg_neg hrsneg_neg hsucc hcore
     have hlen : Mss.length + 1 = Mrs.length := by simp [Mrs, Mss, hsucc]
     obtain ⟨heq, hplus⟩ := hmap.append_replicate_left_of_length_add_one_eq hlen (le_refl 0)
       (fun x hx ↦ hx.elim (hMss_neg x) (hMrs_neg x)) k
-    have he : (Mss ++ List.replicate k 0).length + 1 = (Mrs ++ List.replicate k 0).length := by
-      simp only [List.length_append, List.length_replicate]
-      lia
-    have hp : (Mrs ++ List.replicate k 0).length =
-        (Mss ++ List.replicate (k + 1) 0).length := by
-      simp only [List.length_append, List.length_replicate]
-      lia
-    exact ⟨.inl ⟨he, listInterlaces_of_interleaves_of_length he heq⟩,
-      .inr ⟨hp, listAlternates_of_interleaves_of_length hp hplus⟩⟩
+    refine ⟨.inl ⟨?_, listInterlaces_of_interleaves_of_length ?_ heq⟩,
+      .inr ⟨?_, listAlternates_of_interleaves_of_length ?_ hplus⟩⟩ <;>
+      simp only [List.length_append, List.length_replicate] <;> lia
 
 /-- A bounded PF reciprocal shift is nonzero and split when its input is nonzero. -/
 private theorem reciprocalShift_ne_zero_and_splits {D : ℕ} {p : ℝ[X]}

@@ -324,40 +324,22 @@ private theorem fallingFactorialMap_pos (n : ℕ) : ∀ p : ℝ[X], p.natDegree 
     intro p hp hpos hnn
     have hp0 := hpos.ne_zero
     have hpnn : p.Splits ∧ ∀ r ∈ p.roots, 0 ≤ r := hnn.resolve_left hp0
-    have hcard : p.roots.card = n + 1 := by rw [splits_iff_card_roots.mp hpnn.1, hp]
-    obtain ⟨α, hα⟩ : ∃ α, α ∈ p.roots := Multiset.card_pos_iff_exists_mem.mp (by lia)
-    have hαroot : p.IsRoot α := (mem_roots hp0).mp hα
-    have hpq : (X - C α) * (p /ₘ (X - C α)) = p := mul_divByMonic_eq_iff_isRoot.mpr hαroot
-    set q := p /ₘ (X - C α)
-    have hq0 : q ≠ 0 := by
-      intro h
-      rw [h, mul_zero] at hpq
-      exact hp0 hpq.symm
-    have hqdeg : q.natDegree = n := by
-      have := congrArg natDegree hpq
-      rw [natDegree_mul (X_sub_C_ne_zero α) hq0, natDegree_X_sub_C] at this
-      lia
-    have hqlc : q.leadingCoeff = p.leadingCoeff := by
-      rw [← hpq, leadingCoeff_mul, leadingCoeff_X_sub_C, one_mul]
+    obtain ⟨α, hα⟩ : ∃ α, α ∈ p.roots := Multiset.card_pos_iff_exists_mem.mp (by
+      rw [splits_iff_card_roots.mp hpnn.1, hp]
+      lia)
+    obtain ⟨q, rfl⟩ := dvd_iff_isRoot.mpr ((mem_roots hp0).mp hα)
+    have hq0 : q ≠ 0 := right_ne_zero_of_mul hp0
     have hqpos : HasPosLeadingCoeff q := by
-      unfold HasPosLeadingCoeff at hpos ⊢
-      rwa [hqlc]
-    have hqnn : HasOnlyNonnegRoots q := by
-      refine Or.inr ⟨hpnn.1.of_dvd hp0 (Dvd.intro_left _ hpq), fun r hr => ?_⟩
-      · apply hpnn.2
-        rw [mem_roots hp0]
-        have hqr := (mem_roots hq0).mp hr
-        rw [← hpq]
-        simp [Polynomial.IsRoot.def.mp hqr]
-    obtain ⟨hQdeg, hQpos, hQmesh, hQnn⟩ := ih q hqdeg hqpos hqnn
-    have hQroots : ∀ r ∈ (fallingFactorialMap q).roots, 0 ≤ r :=
-      (hQnn.resolve_left hQpos.ne_zero).2
-    have hTp : fallingFactorialMap p =
+      simpa [HasPosLeadingCoeff, leadingCoeff_mul] using hpos
+    obtain ⟨hQdeg, hQpos, hQmesh, hQnn⟩ := ih q
+      (by rw [natDegree_mul (X_sub_C_ne_zero α) hq0, natDegree_X_sub_C] at hp; lia) hqpos
+      (Or.inr ⟨hpnn.1.of_dvd hp0 (dvd_mul_left _ _),
+        fun r hr => hpnn.2 r (by simp [roots_mul hp0, hr])⟩)
+    have hTp : fallingFactorialMap ((X - C α) * q) =
         X * (fallingFactorialMap q).comp (X - C 1) - C α * fallingFactorialMap q := by
-      conv_lhs => rw [← hpq]
       rw [sub_mul, map_sub, fallingFactorialMap_X_mul, fallingFactorialMap_C_mul]
     rw [hTp]
-    have := step (hpnn.2 α hα) hQpos hQmesh hQroots
+    have := step (hpnn.2 α hα) hQpos hQmesh (hQnn.resolve_left hQpos.ne_zero).2
     rwa [hQdeg] at this
 
 /-- BKS 2016, Lemma 10 (Brenti): the linear map `T (x ^ i) = [x]_i` sends a polynomial with only

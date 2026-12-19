@@ -199,39 +199,28 @@ theorem mul_le_coeff_one_of_splits {q : ℝ[X]} (hs : q.Splits) (hq : ∀ n, 0 �
     c * (((d : ℝ) - 1) / d) ^ (d - 1) ≤ q.coeff 1 := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hg0 : 0 ≤ ((d : ℝ) - 1) / d := div_nonneg (by linarith) (by linarith)
-  have hg1 : ((d : ℝ) - 1) / d ≤ 1 := by
-    rw [div_le_one (by linarith)]
-    linarith
-  have hgp0 := pow_nonneg hg0 (d - 1)
-  have hgp1 := pow_le_one₀ (n := d - 1) hg0 hg1
   rcases (hq 0).eq_or_lt with h0 | h0
   · obtain ⟨r, rfl⟩ := X_dvd_iff.2 h0.symm
     have h1 : (X * r).coeff 1 = r.eval 0 := by
       rw [show (1 : ℕ) = 0 + 1 from rfl, coeff_X_mul, coeff_zero_eq_eval_zero]
-    have hk : 0 ≤ r.eval 0 := h1 ▸ hq 1
-    have hle : c ≤ r.eval 0 := by
-      have hlim : Tendsto (fun t => r.eval t) (𝓝[>] 0) (𝓝 (r.eval 0)) :=
-        (r.continuous.tendsto 0).mono_left nhdsWithin_le_nhds
-      refine ge_of_tendsto hlim (eventually_of_mem self_mem_nhdsWithin fun t ht => ?_)
-      have ht : (0 : ℝ) < t := ht
-      have := h t ht
-      rw [eval_mul, eval_X, mul_comm t] at this
-      exact le_of_mul_le_mul_right this ht
+    have hle : c ≤ r.eval 0 :=
+      ge_of_tendsto ((r.continuous.tendsto 0).mono_left nhdsWithin_le_nhds)
+        (eventually_nhdsWithin_of_forall fun t (ht : t ∈ Set.Ioi 0) =>
+          le_of_mul_le_mul_left (by simpa [mul_comm] using h t ht) ht)
     rw [h1]
-    nlinarith
+    nlinarith [h1 ▸ hq 1, pow_nonneg hg0 (d - 1),
+      pow_le_one₀ (n := d - 1) hg0 (div_le_one_of_le₀ (by linarith) (by linarith))]
   · obtain ⟨hcs, hfac⟩ := eq_C_mul_prod_of_splits hs hq h0
-    have hcard : (q.roots.map fun r => -r⁻¹).card ≤ d := by
-      rw [Multiset.card_map]
-      exact (card_roots' q).trans hdeg
+    have hcard : (q.roots.map fun r => -r⁻¹).card ≤ d :=
+      (Multiset.card_map _ _).trans_le ((card_roots' q).trans hdeg)
     generalize q.roots.map (fun r => -r⁻¹) = cs at hcs hfac hcard
     have hcoeff1 : q.coeff 1 = q.coeff 0 * cs.sum := by
       conv_lhs => rw [hfac]
       rw [coeff_C_mul, (coeff_prod_one_add_C_mul_X cs).2]
     have heval : ∀ t > 0, c * t ≤ q.coeff 0 * (1 + cs.sum * t / d) ^ d := by
       intro t ht
-      have hm : ∀ x ∈ cs.map (· * t), 0 ≤ x := by
-        simp only [Multiset.mem_map]
-        rintro x ⟨y, hy, rfl⟩
+      have hm : ∀ x ∈ cs.map (· * t), 0 ≤ x := fun x hx => by
+        obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.1 hx
         exact mul_nonneg (hcs y hy) ht.le
       calc c * t ≤ q.eval t := h t ht
         _ = q.coeff 0 * ((cs.map (· * t)).map (1 + ·)).prod := by

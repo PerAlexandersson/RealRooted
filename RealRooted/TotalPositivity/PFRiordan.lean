@@ -341,44 +341,15 @@ theorem recurrence_splits_and_roots_nonpos
         PowerSeries.mk L)
     (hd : IsPolyaFreqSeq d) (hK : IsPolyaFreqSeq K) (n : ℕ) :
     (P n).Splits ∧ ∀ r ∈ (P n).roots, r ≤ 0 := by
-  let Dcoeff : ℕ → ℝ[X] := fun j => C (D₀ j) - X * C (L j)
-  let Ecoeff : ℕ → ℝ[X] := fun j => C (N j)
-  let Q : ℕ → ℝ[X] := rowPolynomial d K
-  let Dseries : PowerSeries ℝ[X] :=
-    BrandenLeite.polynomialLift (PowerSeries.mk D₀) -
-      PowerSeries.C X * BrandenLeite.polynomialLift (PowerSeries.mk L)
-  let F : PowerSeries ℝ[X] :=
-    BrandenLeite.twoKernelGeneratingSeries (PowerSeries.mk d)
-      (PowerSeries.X * PowerSeries.mk K)
   have hLzero : L 0 = 0 := by
-    have h := congrArg (PowerSeries.coeff 0) hKIdentity
-    simpa using h.symm
-  have hDcoeff : PowerSeries.mk Dcoeff = Dseries := by
-    apply PowerSeries.ext
-    intro m
-    simp [Dcoeff, Dseries, BrandenLeite.polynomialLift]
-  have hEcoeff : PowerSeries.mk Ecoeff =
-      BrandenLeite.polynomialLift (PowerSeries.mk N) := by
-    apply PowerSeries.ext
-    intro m
-    simp [Ecoeff, BrandenLeite.polynomialLift]
-  have hQseries : PowerSeries.mk Q = F := by
-    apply PowerSeries.ext
-    intro m
-    simp [Q, F, rowPolynomial_eq_twoKernelRow]
-  have hcandidate : Dseries * F =
-      BrandenLeite.polynomialLift (PowerSeries.mk N) := by
-    simpa [Dseries, F, rowGeneratingSeries_eq_twoKernelGeneratingSeries] using
-      denominator_mul_rowGeneratingSeries hdIdentity hKIdentity
-  have hQrec : ∀ m,
-      ∑ j ∈ Finset.range (m + 1), Dcoeff j * Q (m - j) = Ecoeff m := by
-    apply (BrandenLeite.mk_mul_mk_eq_mk_iff Dcoeff Q Ecoeff).mp
-    rwa [hDcoeff, hQseries, hEcoeff]
-  have hDcoeffZero : Dcoeff 0 = 1 := by simp [Dcoeff, hD₀zero, hLzero]
-  have hPQ : P = Q :=
-    BrandenLeite.eq_of_finite_denominator_numerator hDcoeffZero
-      (by simpa [Dcoeff, Ecoeff] using hrec) hQrec
-  rw [hPQ]
+    simpa using (congrArg (PowerSeries.coeff 0) hKIdentity).symm
+  have hQrec := (BrandenLeite.mk_mul_mk_eq_mk_iff (fun j => C (D₀ j) - X * C (L j))
+    (rowPolynomial d K) fun j => C (N j)).mp (by
+      convert denominator_mul_rowGeneratingSeries hdIdentity hKIdentity using 2 <;> ext m <;>
+        simp [BrandenLeite.polynomialLift, rowGeneratingSeries])
+  rw [BrandenLeite.eq_of_finite_denominator_numerator
+    (D := fun j => C (D₀ j) - X * C (L j)) (E := fun j => C (N j))
+    (by simp [hD₀zero, hLzero]) hrec hQrec]
   exact ⟨(rowPolynomial_isPFPolynomial hd hK n).splits,
     (rowPolynomial_isPFPolynomial hd hK n).roots_nonpos⟩
 

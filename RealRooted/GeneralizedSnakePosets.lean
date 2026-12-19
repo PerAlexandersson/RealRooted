@@ -535,14 +535,13 @@ theorem firstColumnExtension_isNonNestingPlacement
     (hfirst_cell : (i, 1) ∈ (ferrers lam).cells) :
     (ferrers lam).IsNonNestingPlacement (firstColumnExtension i Q) := by
   classical
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    rw [firstColumnExtension] at hx
-    rcases Finset.mem_insert.mp hx with rfl | hx
+  classical
+  have hmem : ∀ x ∈ firstColumnExtension i Q, x = (i, 1) ∨ ∃ a ∈ Q, (a.1, a.2 + 1) = x := by
+    simp [firstColumnExtension]
+  refine ⟨fun x hx => ?_, fun x hx y hy hxy => ?_, fun x hx y hy hxy => ?_⟩
+  · rcases hmem x hx with rfl | ⟨⟨row, col⟩, ha, rfl⟩
     · exact hfirst_cell
-    · rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-      rcases a with ⟨row, col⟩
-      have ha_cell := hQ.1 ha
+    · have ha_cell := hQ.1 ha
       rw [mem_ferrers_cells] at ha_cell ⊢
       have hrow_pair : row < i ∧ row < lam.length :=
         ⟨row_lt_of_mem_partitionPrefix_subOne hQ ha,
@@ -550,36 +549,15 @@ theorem firstColumnExtension_isNonNestingPlacement
       refine ⟨hrow_pair.2, by lia, ?_⟩
       rw [partitionPrefix_getD_of_lt hrow_pair.1, partitionSubOne_getD] at ha_cell
       lia
-  · intro x hx y hy hxy
-    rw [firstColumnExtension] at hx hy
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · exact (hxy rfl).elim
-      · rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-        exact ne_of_gt (row_lt_of_mem_partitionPrefix_subOne hQ (a := b) hb)
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-        exact ne_of_lt (row_lt_of_mem_partitionPrefix_subOne hQ (a := a) ha)
-      · rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-        rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-        have hab : a ≠ b := by grind
-        exact hQ.2.1 a ha b hb hab
-  · intro x hx y hy hxy
-    rw [firstColumnExtension] at hx hy
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · exact (Nat.lt_irrefl i hxy).elim
-      · rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-        exact (not_lt_of_ge
-          (Nat.le_of_lt (row_lt_of_mem_partitionPrefix_subOne hQ hb)) hxy).elim
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-        have ha_cell := hQ.1 ha
-        rw [mem_ferrers_cells] at ha_cell
-        exact Nat.succ_lt_succ ha_cell.2.1
-      · rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
-        rcases Finset.mem_image.mp hy with ⟨b, hb, rfl⟩
-        exact Nat.add_lt_add_right (hQ.2.2 a ha b hb hxy) 1
+  · rcases hmem x hx with rfl | ⟨a, ha, rfl⟩ <;> rcases hmem y hy with rfl | ⟨b, hb, rfl⟩
+    exacts [(hxy rfl).elim, (row_lt_of_mem_partitionPrefix_subOne hQ hb).ne',
+      (row_lt_of_mem_partitionPrefix_subOne hQ ha).ne,
+      hQ.2.1 a ha b hb fun h => hxy (h ▸ rfl)]
+  · rcases hmem x hx with rfl | ⟨a, ha, rfl⟩ <;> rcases hmem y hy with rfl | ⟨b, hb, rfl⟩
+    exacts [(lt_irrefl _ hxy).elim,
+      absurd hxy (not_lt.2 (row_lt_of_mem_partitionPrefix_subOne hQ hb).le),
+      Nat.succ_lt_succ (mem_ferrers_cells.mp (hQ.1 ha)).2.1,
+      Nat.add_lt_add_right (hQ.2.2 a ha b hb hxy) 1]
 
 /-- Removing a first-column rook and shifting columns preserves the cardinality
 of the remaining placement. -/

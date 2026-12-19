@@ -171,13 +171,8 @@ lemma natDegree_le_two_of_compatible_C_left
     p.natDegree ≤ 2 := by
   by_contra hnot
   have hthree : 3 ≤ p.natDegree := by lia
-  have shift_ne {q : ℝ[X]} (t : ℝ) (hqdeg : 3 ≤ q.natDegree) :
-      q - C t ≠ 0 := by
-    intro hzero
-    have hdegree := natDegree_sub_eq_left_of_natDegree_lt (p := q) (q := C t) (by
-      simp only [natDegree_C]
-      lia)
-    rw [hzero, natDegree_zero] at hdegree
+  have shift_ne {q : ℝ[X]} (t : ℝ) (hqdeg : 3 ≤ q.natDegree) : q - C t ≠ 0 := fun hz => by
+    rw [sub_eq_zero.mp hz, natDegree_C] at hqdeg
     lia
   rcases hsgn.pos_neg_or_neg_pos with hpos | hneg
   · have hc_pos : 0 < c := by simpa [HasPosLeadingCoeff] using hpos.1
@@ -185,38 +180,25 @@ lemma natDegree_le_two_of_compatible_C_left
     obtain ⟨t, ht, hshift⟩ :=
       exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_natDegree_ge_three
         hp.neg hpos.2 hneg_three
-    have hc_ne : c ≠ 0 := ne_of_gt hc_pos
     have hq_ne : (-p) - C t ≠ 0 := shift_ne t hneg_three
     have hcomb := hcompat (t / c) 1 (div_nonneg ht.le hc_pos.le) zero_le_one
-    have hpoly :
-        C (t / c) * C c + C 1 * p = -((-p) - C t) := by
-      calc
-        C (t / c) * C c + C 1 * p = C ((t / c) * c) + p := by rw [C_mul, C_1, one_mul]
-        _ = C t + p := by rw [div_mul_cancel₀ t hc_ne]
-        _ = -((-p) - C t) := by ring
+    have hpoly : C (t / c) * C c + C 1 * p = -((-p) - C t) := by
+      rw [← C_mul, div_mul_cancel₀ t hc_pos.ne', C_1]
+      ring
     rw [hpoly] at hcomb
-    rcases hcomb with hzero | hreal
-    · exact hq_ne (neg_eq_zero.mp hzero)
-    · exact hshift ⟨hq_ne, by simpa only [neg_neg] using hreal.2.neg⟩
+    exact hcomb.elim (fun h => hq_ne (neg_eq_zero.mp h))
+      fun h => hshift ⟨hq_ne, by simpa only [neg_neg] using h.2.neg⟩
   · have hc_pos : 0 < -c := by simpa [HasPosLeadingCoeff] using hneg.1
     obtain ⟨t, ht, hshift⟩ :=
       exists_pos_shift_down_not_isRealRooted_of_isRealRooted_of_natDegree_ge_three
         hp hneg.2 hthree
-    have hc_ne : -c ≠ 0 := ne_of_gt hc_pos
     have hq_ne : p - C t ≠ 0 := shift_ne t hthree
     have hcomb := hcompat (t / (-c)) 1 (div_nonneg ht.le hc_pos.le) zero_le_one
     have hpoly : C (t / (-c)) * C c + C 1 * p = p - C t := by
-      have hc' : c ≠ 0 := neg_ne_zero.mp hc_ne
-      calc
-        C (t / (-c)) * C c + C 1 * p = C ((t / (-c)) * c) + p := by rw [C_mul, C_1, one_mul]
-        _ = C (-t) + p := by
-          congr 2
-          field_simp
-        _ = p - C t := by simp only [map_neg]; ring
+      rw [← C_mul, div_neg, neg_mul, div_mul_cancel₀ t (neg_pos.mp hc_pos).ne, C_neg, C_1]
+      ring
     rw [hpoly] at hcomb
-    rcases hcomb with hzero | hreal
-    · exact hq_ne hzero
-    · exact hshift hreal
+    exact hcomb.elim (fun h => hq_ne h) hshift
 
 /-- The right polynomial has degree at most two when the left polynomial is constant. -/
 lemma natDegree_right_le_two_of_compatible_of_left_natDegree_eq_zero
