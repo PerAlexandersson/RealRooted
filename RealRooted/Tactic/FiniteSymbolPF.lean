@@ -417,52 +417,24 @@ theorem finiteSymbol_quadratic_eq_factor_homogenize_three
   · intro i
     fin_cases i
     · exact Set.infinite_univ
-    · have hinf : (Set.univ \ ({0} : Set ℝ)).Infinite :=
-        Set.infinite_univ.sdiff (Set.finite_singleton (0 : ℝ))
-      convert hinf using 1
-      ext y
-      simp [s]
+    · exact (Set.finite_singleton (0 : ℝ)).infinite_compl
   · intro z hz
-    have hy : z 1 ≠ 0 := by
-      have hz1 := hz 1 (Set.mem_univ 1)
-      simpa [s] using hz1
-    set x : ℝ := z 0
-    set y : ℝ := z 1
-    have hzvec : ![x, y] = z := by
-      funext i
-      fin_cases i <;> simp [x, y]
-    have hfin := finiteSymbol_eval_eq_y_pow_dehomog
-      (quadraticJensenWeight aa ab ac)
+    obtain ⟨x, y, rfl⟩ : ∃ x y, z = ![x, y] := ⟨z 0, z 1, by ext i; fin_cases i <;> rfl⟩
+    have hy : y ≠ 0 := by simpa [s] using hz 1 (Set.mem_univ 1)
+    have hfin := finiteSymbol_eval_eq_y_pow_dehomog (quadraticJensenWeight aa ab ac)
       (quadraticJensenWeight ba bb bc) d x y hy
     have hquad := congrArg (Polynomial.eval (x / y))
-      (quadraticBidiagonalJensenPencil_eq_factor_residual_one
-        aa ab ac ba bb bc hd)
+      (quadraticBidiagonalJensenPencil_eq_factor_residual_one aa ab ac ba bb bc hd)
     have hhom := homogenizeBivariate_eval_eq_y_pow_eval
-      (quadraticBidiagonalResidual aa ab ac ba bb bc d)
-      (n := 3)
-      (quadraticBidiagonalResidual_natDegree_le_three aa ab ac ba bb bc d)
-      x y hy
-    rw [hzvec] at hfin hhom
+      (quadraticBidiagonalResidual aa ab ac ba bb bc d) (n := 3)
+      (quadraticBidiagonalResidual_natDegree_le_three aa ab ac ba bb bc d) x y hy
+    obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by lia⟩
     rw [hfin, hquad]
-    simp only [hhom, Polynomial.eval_mul, Polynomial.eval_pow,
-      Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one,
-      Fin.isValue, map_mul, map_pow, map_add, MvPolynomial.eval_X]
-    have hxy : x / y + 1 = (x + y) / y := by field_simp [hy]
-    rw [hxy]
-    have hsplit : y ^ (d + 1) = y ^ 3 * y ^ (d - 2) := by
-      have hdadd : d + 1 = 3 + (d - 2) := by lia
-      rw [hdadd, pow_add]
-    rw [hsplit, show z 0 + z 1 = x + y by simp [x, y]]
-    rw [mul_assoc (y ^ 3) (y ^ (d - 2))
-      (((x + y) / y) ^ (d - 2) *
-        Polynomial.eval (x / y)
-          (quadraticBidiagonalResidual aa ab ac ba bb bc d))]
-    rw [← mul_assoc (y ^ (d - 2)) (((x + y) / y) ^ (d - 2))]
-    have hscale := scale_pow_div (x + y) y (d - 2) (d - 2) hy le_rfl
-    have hscale' :
-        y ^ (d - 2) * ((x + y) / y) ^ (d - 2) = (x + y) ^ (d - 2) := by
-      simpa only [tsub_self, pow_zero, mul_one] using hscale
-    rw [hscale']
+    simp only [hhom, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one, Fin.isValue, map_mul, map_pow, map_add,
+      MvPolynomial.eval_X, Nat.add_sub_cancel, Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [show x / y + 1 = (x + y) / y by field_simp, div_pow]
+    field_simp
     ring
 
 /-- Complexified form of the quadratic bivariate finite-symbol factorization,

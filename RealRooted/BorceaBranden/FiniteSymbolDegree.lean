@@ -38,59 +38,26 @@ theorem degreeOf_algebraicSymbol_inr_le
     (algebraicSymbol κ T).degreeOf (Sum.inr i) ≤ κ i := by
   classical
   rcases subsingleton_or_nontrivial R with hR | hR
-  · let := hR
-    rw [Subsingleton.elim (algebraicSymbol κ T) 0]
+  · rw [Subsingleton.elim (algebraicSymbol κ T) 0]
     simp
-  · let := hR
-    rw [algebraicSymbol_eq_sum]
-    refine (degreeOf_sum_le (Sum.inr i) Finset.univ fun m =>
-      C (boxChoose κ m.1 : R) *
-        rename (Sum.inl : tau → tau ⊕ sigma)
-          (T (basisDegreeOfLE κ m)) *
-            rightComplementMonomial κ m.1).trans ?_
-    apply Finset.sup_le
-    intro m _
-    have hrename :
-        (rename (Sum.inl : tau → tau ⊕ sigma)
-          (T (basisDegreeOfLE κ m))).degreeOf (Sum.inr i) = 0 := by
-      apply Nat.le_zero.mp
-      rw [degreeOf_le_iff]
-      intro d hd
-      apply Nat.le_zero.mpr
-      by_contra hdi
-      have hmem : Sum.inr i ∈
-          (rename (Sum.inl : tau → tau ⊕ sigma)
-            (T (basisDegreeOfLE κ m))).vars := by
-        rw [mem_vars_iff_mem_support]
-        exact ⟨d, hd, Finsupp.mem_support_iff.mpr hdi⟩
-      obtain ⟨j, _hj, hji⟩ := mem_vars_rename Sum.inl _ hmem
+  · rw [algebraicSymbol_eq_sum]
+    refine (degreeOf_sum_le _ _ _).trans (Finset.sup_le fun m _ => ?_)
+    have hrename : (rename (Sum.inl : tau → tau ⊕ sigma)
+        (T (basisDegreeOfLE κ m))).degreeOf (Sum.inr i) = 0 := by
+      by_contra h
+      obtain ⟨j, _, hji⟩ := mem_vars_rename Sum.inl _ (mem_vars_iff_degreeOf_ne_zero.mpr h)
       exact Sum.inl_ne_inr hji
-    have hleft :
-        (C (boxChoose κ m.1 : R) *
-          rename (Sum.inl : tau → tau ⊕ sigma)
-            (T (basisDegreeOfLE κ m))).degreeOf (Sum.inr i) ≤ 0 :=
-      (degreeOf_C_mul_le _ _ _).trans_eq hrename
-    have hright :
-        (rightComplementMonomial (R := R) (τ := tau)
-          κ m.1).degreeOf (Sum.inr i) ≤ κ i := by
+    have hright : (rightComplementMonomial (R := R) (τ := tau) κ m.1).degreeOf (Sum.inr i) ≤
+        κ i := by
       rw [rightComplementMonomial_eq_prod]
-      refine (degreeOf_prod_le (Sum.inr i) Finset.univ fun j =>
-        X (Sum.inr j) ^ (κ j - m.1 j)).trans ?_
-      calc
-        ∑ j : sigma,
-            (X (Sum.inr j) ^ (κ j - m.1 j) :
-              MvPolynomial (tau ⊕ sigma) R).degreeOf (Sum.inr i) =
-            κ i - m.1 i := by
-              rw [Finset.sum_eq_single i]
-              · simp
-              · intro j hj hji
-                rw [degreeOf_X_pow_of_ne]
-                exact fun hij => hji (Sum.inr_injective hij).symm
-              · simp
-        _ ≤ κ i := Nat.sub_le _ _
+      refine (degreeOf_prod_le _ _ _).trans ?_
+      rw [Finset.sum_eq_single i (fun j _ hji => ?_) (by simp)]
+      · simp
+      · rw [degreeOf_X_pow_of_ne]
+        exact fun hij => hji (Sum.inr_injective hij).symm
     exact (degreeOf_mul_le _ _ _).trans
-      ((Nat.add_le_add hleft hright).trans_eq
-        (Nat.zero_add (κ i)))
+      ((Nat.add_le_add ((degreeOf_C_mul_le _ _ _).trans_eq hrename) hright).trans_eq
+        (Nat.zero_add _))
 
 theorem degreeOf_algebraicSymbol_one_inr_le
     (T : degreeOfLE sigma R (fun _ => 1) →ₗ[R] MvPolynomial tau R)

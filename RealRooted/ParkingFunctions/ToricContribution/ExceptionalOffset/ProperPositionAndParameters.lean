@@ -607,54 +607,28 @@ theorem exceptionalEulerInverse_upper_strictInterl_lower
   let L := exceptionalEulerInverse m ε A
   let U := exceptionalEulerInverse m ε B
   have hmCast : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hA : 0 < A := by
-    dsimp only [A]
-    have hε : 0 ≤ (ε : ℝ) := by positivity
-    linarith
-  have hB : 0 < B := by
-    dsimp only [B]
-    positivity
-  have hAB : A < B := by
-    dsimp only [A, B]
-    linarith
-  have hLdegree : L.natDegree = m := by
-    simpa only [L] using natDegree_exceptionalEulerInverse m ε hA
-  have hUdegree : U.natDegree = m := by
-    simpa only [U] using natDegree_exceptionalEulerInverse m ε hB
-  have hL : L ≠ 0 :=
-    Polynomial.ne_zero_of_natDegree_gt (by rw [hLdegree]; exact hm)
-  have hU : U ≠ 0 :=
-    Polynomial.ne_zero_of_natDegree_gt (by rw [hUdegree]; exact hm)
-  have hall : AllComboRealRooted L U := by
-    simpa only [L, U, A, B] using
-      exceptionalEulerInverse_lower_allComboRealRooted
-        m ε hm (γ := B) (by dsimp only [B]; linarith)
-  have horient : StrictInterl L U ∨ StrictInterl U L :=
-    strictInterl_of_allComboRealRooted hL hall.left_splits hU hall.right_splits
-      hall (Or.inr (hLdegree.trans hUdegree.symm))
-  rcases horient with hwrong | hright
-  · have hLzero : L.coeff 0 = 1 := by
-      simpa only [coeff_zero_eq_eval_zero, L] using
-        exceptionalEulerInverse_eval_zero m ε hA.ne'
-    have hUzero : U.coeff 0 = 1 := by
-      simpa only [coeff_zero_eq_eval_zero, U] using
-        exceptionalEulerInverse_eval_zero m ε hB.ne'
-    have hwrongCoeff :=
-      neg_coeff_one_le_of_strictInterl_sameDegree_of_roots_pos
-        hwrong (hLdegree.trans hUdegree.symm) hLzero hUzero
-          (by rw [hLdegree]; exact hm)
-          (by
-            intro r hr
-            rw [show L = rPolynomial m ε (m - 1) by
-              simpa only [L, A] using
-                exceptionalEulerInverse_lower_eq_rPolynomial m ε hm] at hr
-            exact (rPolynomial_rightClosedIntervalRootData
-              m ε (m - 1) hm (by lia)).roots_mem_Ioc r hr |>.1)
-    have hstrict := neg_coeff_one_exceptionalEulerInverse_strictMono
-      m ε hm hA hAB
-    dsimp only [L, U, A, B] at hwrongCoeff
-    linarith
-  · simpa only [U, L, B, A] using hright
+  have hε : (0 : ℝ) ≤ ε := ε.cast_nonneg
+  have hA : 0 < A := by dsimp only [A]; linarith
+  have hAB : A < B := by dsimp only [A, B]; linarith
+  have hB : 0 < B := hA.trans hAB
+  have hLdegree : L.natDegree = m := natDegree_exceptionalEulerInverse m ε hA
+  have hUdegree : U.natDegree = m := natDegree_exceptionalEulerInverse m ε hB
+  have hL : L ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rwa [hLdegree])
+  have hU : U ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by rwa [hUdegree])
+  have hall : AllComboRealRooted L U :=
+    exceptionalEulerInverse_lower_allComboRealRooted m ε hm (γ := B) hAB
+  rcases strictInterl_of_allComboRealRooted hL hall.left_splits hU hall.right_splits
+      hall (Or.inr (hLdegree.trans hUdegree.symm)) with hwrong | hright
+  · refine absurd (neg_coeff_one_le_of_strictInterl_sameDegree_of_roots_pos
+      hwrong (hLdegree.trans hUdegree.symm)
+      ((coeff_zero_eq_eval_zero _).trans (exceptionalEulerInverse_eval_zero m ε hA.ne'))
+      ((coeff_zero_eq_eval_zero _).trans (exceptionalEulerInverse_eval_zero m ε hB.ne'))
+      (by rwa [hLdegree]) fun r hr => ?_)
+      (not_le.mpr (neg_coeff_one_exceptionalEulerInverse_strictMono m ε hm hA hAB))
+    rw [show L = rPolynomial m ε (m - 1) from
+      exceptionalEulerInverse_lower_eq_rPolynomial m ε hm] at hr
+    exact (rPolynomial_rightClosedIntervalRootData m ε (m - 1) hm (by lia)).roots_mem_Ioc r hr |>.1
+  · exact hright
 
 /-- The two exceptional toric-contribution polynomials have the required
 weak interlacing orientation. -/

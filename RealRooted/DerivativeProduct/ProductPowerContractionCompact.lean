@@ -70,22 +70,21 @@ private theorem exists_bound_source_degree {β : ℝ} (hβ : 0 < β) {g : ℝ[X]
   let T := derivProductPowMap (X * (X + 1)) (betaCoeff β) g
   let P := fun r : Fin n → ℝ => ∏ i, (X - C (r i) : ℝ[X])
   let L := (derivProductPow (X * (X + 1)) (betaCoeff β) g n).leadingCoeff
+  have hw : (X * (X + 1) : ℝ[X]).natDegree ≤ 2 := natDegree_X_mul_X_add_one_le
+  have hA : 0 ≤ (X * (X + 1) : ℝ[X]).coeff 2 := coeff_two_X_mul_X_add_one.symm ▸ zero_le_one
   have hg0 : g ≠ 0 := fun h => hg (h ▸ natDegree_zero)
-  have hL : L ≠ 0 := leadingCoeff_ne_zero.mpr
-    (derivProductPow_ne_zero natDegree_X_mul_X_add_one_le
-      (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-      (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg0 n)
-  have hTP (r : Fin n → ℝ) : (T (P r)).leadingCoeff = L ∧
-      (T (P r)).natDegree = n * g.natDegree := by
+  have hL : L ≠ 0 := leadingCoeff_ne_zero.mpr (derivProductPow_ne_zero hw hA (betaCoeff_zero β)
+    (betaCoeff_nonneg hβ) hg0 n)
+  have hQ (r : Fin n → ℝ) : (C L⁻¹ * T (P r)).Monic ∧
+      (C L⁻¹ * T (P r)).natDegree = n * g.natDegree := by
     have hs := source_product_data r
-    constructor
-    · rw [leadingCoeff_derivProductPowMap_eq_mul natDegree_X_mul_X_add_one_le
-        (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-        (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hs.2.2, hs.1.leadingCoeff, one_mul, hs.2.1]
-    · exact (natDegree_derivProductPowMap natDegree_X_mul_X_add_one_le
-        (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one)
-        (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hs.2.2).2.trans
-          (congrArg (· * g.natDegree) hs.2.1)
+    have hd := natDegree_derivProductPowMap hw hA (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg
+      hs.2.2
+    rw [natDegree_C_mul (inv_ne_zero hL), hd.2, hs.2.1]
+    refine ⟨?_, rfl⟩
+    rw [Monic, leadingCoeff_mul, leadingCoeff_C, leadingCoeff_derivProductPowMap_eq_mul hw hA
+      (betaCoeff_zero β) (betaCoeff_nonneg hβ) hg hs.2.2, hs.1.leadingCoeff, one_mul, hs.2.1,
+      inv_mul_cancel₀ hL]
   have hc (j : ℕ) : Continuous (fun r : Fin n → ℝ => (T (P r)).coeff j) := by
     have he (r : Fin n → ℝ) : (T (P r)).coeff j =
         ∑ k ∈ Finset.range (n + 1), (P r).coeff k *
@@ -96,31 +95,18 @@ private theorem exists_bound_source_degree {β : ℝ} (hβ : 0 < β) {g : ℝ[X]
     simp_rw [he]
     apply continuous_finsetSum
     exact fun k _ => (continuous_coeff_source_product Finset.univ k).mul continuous_const
-  let Q := fun r => C L⁻¹ * T (P r)
-  have hQ (r : Fin n → ℝ) : (Q r).Monic ∧ (Q r).natDegree = n * g.natDegree := by
-    constructor
-    · change (C L⁻¹ * T (P r)).leadingCoeff = 1
-      rw [leadingCoeff_mul, leadingCoeff_C, (hTP r).1, inv_mul_cancel₀ hL]
-    · rw [natDegree_C_mul (inv_ne_zero hL), (hTP r).2]
-  have hQc (j : ℕ) : Continuous (fun r : Fin n → ℝ => (Q r).coeff j) := by
-    simp only [Q, coeff_C_mul]
+  have hQc (j : ℕ) : Continuous (fun r : Fin n → ℝ => (C L⁻¹ * T (P r)).coeff j) := by
+    simp only [coeff_C_mul]
     exact continuous_const.mul (hc j)
-  let s : Set (Fin n → ℝ) := Set.pi univ (fun _ => Icc a b)
-  have hs : IsCompact s := isCompact_univ_pi (fun _ => isCompact_Icc)
-  have hgraph := Polynomial.isCompact_rootGraph hs
-    (fun r _ => hQ r) (fun j _ => (hQc j).continuousOn)
-  obtain ⟨B, hB⟩ := hgraph.exists_bound_of_continuousOn continuous_snd.continuousOn
-  refine ⟨max B 0, le_max_right _ _, ?_⟩
-  intro r hr z hz
-  have hrS : r ∈ s := fun i _ => hr i
-  have hzQ : (Q r).IsRoot z := by
-    have hzT : (T (P r)).IsRoot z :=
-      (mem_roots (leadingCoeff_ne_zero.mp ((hTP r).1 ▸ hL))).mp hz
-    change (T (P r)).eval z = 0 at hzT
-    change (C L⁻¹ * T (P r)).eval z = 0
-    rw [eval_mul, hzT, mul_zero]
-  have hb := hB (r, z) (Polynomial.mem_rootGraph.mpr ⟨hrS, hzQ⟩)
-  simpa only [Real.norm_eq_abs] using hb.trans (le_max_left B 0)
+  have hs : IsCompact (Set.pi univ (fun _ : Fin n => Icc a b)) :=
+    isCompact_univ_pi fun _ => isCompact_Icc
+  obtain ⟨B, hB⟩ := (Polynomial.isCompact_rootGraph hs (fun r _ => hQ r)
+    (fun j _ => (hQc j).continuousOn)).exists_bound_of_continuousOn
+      continuous_snd.continuousOn
+  refine ⟨max B 0, le_max_right _ _, fun r hr z hz => ?_⟩
+  have hzQ := (mem_roots (hQ r).1.ne_zero).mp (by rwa [roots_C_mul _ (inv_ne_zero hL)])
+  simpa only [Real.norm_eq_abs] using
+    (hB (r, z) (Polynomial.mem_rootGraph.mpr ⟨fun i _ => hr i, hzQ⟩)).trans (le_max_left B 0)
 
 /-- The images of all monic source polynomials of bounded degree with roots in a fixed
 compact interval have a common bound on the absolute values of their real roots.

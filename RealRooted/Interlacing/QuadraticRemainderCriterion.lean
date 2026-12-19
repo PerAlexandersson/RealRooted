@@ -529,66 +529,33 @@ private theorem normalizedQuadraticFamily_strictInterl_of_lt
   · simpa only [normalizedQuadraticFamily, b_y, cy, bz, cz] using hpackage.toStrictInterl
   · simpa only [normalizedQuadraticFamily, b_y, cy, bz, cz] using hordered
 
-private lemma normalizedQuadraticFamily_one_third_strictInterl
+private theorem normalizedQuadraticFamily_one_third_strictInterl
     {z : ℝ} (hz₀ : 0 ≤ z) (hz₁ : z < 1 / 3) :
     StrictInterl (normalizedQuadraticFamily (1 / 3)) (normalizedQuadraticFamily z) := by
-  let f := normalizedQuadraticFamily (1 / 3)
-  let g := normalizedQuadraticFamily z
-  have hf_eq : f = (X + C 1) * (X + C (1 / 3)) := by
-    dsimp [f, normalizedQuadraticFamily]
-    norm_num
-    rw [show (4 / 3 : ℝ) = 1 + 1 / 3 by norm_num, map_add]
-    simp only [C_1]
+  have hf_eq : normalizedQuadraticFamily (1 / 3) = (X + C 1) * (X + C (1 / 3)) := by
+    refine Polynomial.funext fun x ↦ ?_
+    simp [normalizedQuadraticFamily]
     ring
-  have hfs : f.Splits := by
-    rw [hf_eq]
+  have hfdeg := normalizedQuadraticFamily_natDegree (1 / 3)
+  have hgdeg := normalizedQuadraticFamily_natDegree z
+  refine strictInterl_of_eval_mul_derivative_neg ?_ ?_
+    (hasPosLeadingCoeff_of_monic (normalizedQuadraticFamily_monic z)) (by lia) (by lia)
+    (by lia) fun r hr ↦ ?_
+  · rw [hf_eq]
     exact (Splits.X_add_C 1).mul (Splits.X_add_C (1 / 3))
-  have hfpos : HasPosLeadingCoeff f := by
-    rw [hf_eq]
+  · rw [hf_eq]
     exact (hasPosLeadingCoeff_of_monic (monic_X_add_C 1)).mul
       (hasPosLeadingCoeff_of_monic (monic_X_add_C (1 / 3)))
-  have hgpos : HasPosLeadingCoeff g := by
-    exact hasPosLeadingCoeff_of_monic (normalizedQuadraticFamily_monic z)
-  have hfdeg : f.natDegree = 2 := by
-    dsimp [f]
-    exact normalizedQuadraticFamily_natDegree _
-  have hgdeg : g.natDegree = 2 := by
-    dsimp [g]
-    exact normalizedQuadraticFamily_natDegree _
-  apply strictInterl_of_eval_mul_derivative_neg hfs hfpos hgpos
-    (by rw [hfdeg]; norm_num)
-    (by rw [hfdeg, hgdeg])
-    (by rw [hfdeg, hgdeg]; norm_num)
-  intro r hr
-  have hr' : (r + 1) * (r + 1 / 3) = 0 := by
-    rw [hf_eq, Polynomial.IsRoot.def] at hr
-    simpa using hr
-  rcases mul_eq_zero.mp hr' with hr | hr
-  · have hre : r = -1 := by linarith
-    subst r
-    have hge : 0 < g.eval (-1) := by
-      dsimp [g, normalizedQuadraticFamily]
-      simp only [map_one, one_mul, eval_add, eval_pow, eval_X, even_two, Even.neg_pow,
-        one_pow, eval_mul, eval_C, mul_neg, mul_one]
-      have : 0 < (1 - z) * (1 - 3 * z) := mul_pos (by linarith) (by linarith)
-      nlinarith
-    have hfder : f.derivative.eval (-1) < 0 := by
-      rw [hf_eq]
-      norm_num [derivative_mul, derivative_add]
-    exact mul_neg_of_pos_of_neg hge hfder
-  · have hre : r = -(1 / 3) := by linarith
-    subst r
-    have hge : g.eval (-(1 / 3)) < 0 := by
-      dsimp [g, normalizedQuadraticFamily]
-      simp only [one_div, map_one, one_mul, eval_add, eval_pow, eval_X, even_two,
-        Even.neg_pow, inv_pow, eval_mul, eval_C, mul_neg]
-      have : (3 * z - 1) * (6 * z + 1) < 0 :=
-        mul_neg_of_neg_of_pos (by linarith) (by positivity)
-      nlinarith
-    have hfder : 0 < f.derivative.eval (-(1 / 3)) := by
-      rw [hf_eq]
-      norm_num [derivative_mul, derivative_add]
-    exact mul_neg_of_neg_of_pos hge hfder
+  rw [hf_eq, Polynomial.IsRoot.def] at hr
+  rcases mul_eq_zero.mp (by simpa using hr : (r + 1) * (r + 1 / 3) = 0) with hr | hr
+  · obtain rfl : r = -1 := by linarith
+    refine mul_neg_of_pos_of_neg ?_ (by rw [hf_eq]; norm_num [derivative_mul, derivative_add])
+    simp [normalizedQuadraticFamily]
+    nlinarith [mul_pos (by linarith : (0 : ℝ) < 1 - z) (by linarith : (0 : ℝ) < 1 - 3 * z)]
+  · obtain rfl : r = -(1 / 3) := by linarith
+    refine mul_neg_of_neg_of_pos ?_ (by rw [hf_eq]; norm_num [derivative_mul, derivative_add])
+    simp [normalizedQuadraticFamily]
+    nlinarith [mul_neg_of_neg_of_pos (by linarith : 3 * z - 1 < 0) (by positivity : 0 < 6 * z + 1)]
 
 /-- Every member of the normalized family on `[0, 1/3]` splits with two distinct roots, and all
 of its roots belong to `[-1, 0)`. -/

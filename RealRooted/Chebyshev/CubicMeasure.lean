@@ -184,10 +184,7 @@ theorem momentRow_grid_sign {μ : Measure ℝ} [IsProbabilityMeasure μ]
   have hρ : ∀ᵐ s ∂ρ, s ∈ Icc (0 : ℝ) 1 := ae_mono Measure.sub_le hμ
   have hr : |∫ s, f s ∂ρ| ≤ 1 - a - h * b := by
     have ht := norm_integral_le_of_norm_le_const (μ := ρ) (f := f) (C := 1)
-      (hρ.mono fun s hs => by
-        rw [Real.norm_eq_abs]
-        exact abs_cos_mul_row_le n hw.1 hw.2 hs)
-    change |∫ s, f s ∂ρ| ≤ _
+      (hρ.mono fun s hs => abs_cos_mul_row_le n hw.1 hw.2 hs)
     rw [← residual_mass hμ ha hh hb0 hle]
     simpa only [Real.norm_eq_abs, one_mul] using ht
   have hu : |∫ s in (0 : ℝ)..b, f s| ≤ 1 / Real.pi := by
@@ -207,25 +204,15 @@ theorem momentRow_grid_sign {μ : Measure ℝ} [IsProbabilityMeasure μ]
     apply integral_congr_ae
     exact Filter.Eventually.of_forall fun s => by dsimp [f, grid, w]; congr 2; ring
   rw [hmain, hvalue] at htotal
-  have hsquare : (-1 : ℝ) ^ j * (-1 : ℝ) ^ j = 1 := by
-    rw [← pow_two, ← pow_mul, mul_comm j 2, pow_mul, neg_one_sq, one_pow]
   have herror : |h * (∫ s in (0 : ℝ)..b, f s) + ∫ s, f s ∂ρ| < a := by
-    calc |h * (∫ s in (0 : ℝ)..b, f s) + ∫ s, f s ∂ρ|
-        ≤ h * |∫ s in (0 : ℝ)..b, f s| + |∫ s, f s ∂ρ| := by
-          simpa only [abs_mul, abs_of_nonneg hh] using abs_add_le
-            (h * ∫ s in (0 : ℝ)..b, f s) (∫ s, f s ∂ρ)
-      _ ≤ h * (1 / Real.pi) + (1 - a - h * b) :=
-        add_le_add (mul_le_mul_of_nonneg_left hu hh) hr
-      _ < a := by linarith
+    refine (abs_add_le _ _).trans_lt ?_
+    rw [abs_mul, abs_of_nonneg hh]
+    linarith [mul_le_mul_of_nonneg_left hu hh]
   have hsign : 0 < (-1 : ℝ) ^ j * (Real.cos w * (momentRow μ n).eval (grid n j)) := by
     rw [htotal]
-    have hbnd : |(-1 : ℝ) ^ j *
-        (h * (∫ s in (0 : ℝ)..b, f s) + ∫ s, f s ∂ρ)| < a := by
-      simpa only [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul] using herror
-    have hl := neg_abs_le ((-1 : ℝ) ^ j *
-      (h * (∫ s in (0 : ℝ)..b, f s) + ∫ s, f s ∂ρ))
-    nlinarith [hsquare]
-  exact (mul_pos_iff_of_pos_left hc).mp (by convert hsign using 1; ring)
+    rcases neg_one_pow_eq_or ℝ j with hs | hs <;> rw [hs] <;>
+      linarith [(abs_lt.mp herror).1, (abs_lt.mp herror).2]
+  exact (mul_pos_iff_of_pos_left hc).mp (by rwa [mul_left_comm] at hsign)
 
 /-- The probability-measure criterion: the transform has full degree, only simple
 real roots, and one root in each open Chebyshev gap. The hypotheses allow an

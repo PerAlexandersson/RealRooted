@@ -361,60 +361,33 @@ private theorem noCommonRoot_binaryRunPolynomial_divX_succ_of_simple
     ∀ r : ℝ, ¬ ((binaryRunPolynomial n m).divX.IsRoot r ∧
       (binaryRunPolynomial n (m + 1)).divX.IsRoot r) := by
   intro r hr
-  have hmle : m ≤ n := by lia
   have hr_nonpos : r ≤ 0 :=
     roots_nonpos_of_realrooted_of_nonneg_coeffs
       ⟨hsimple.ne_zero,
         (strictInterl_binaryRunPolynomial_divX_succ n m hm0 hmid).1.2⟩
       (hasNonnegCoeffs_binaryRunPolynomial n m).divX r hr.1
   have hr0 : r ≠ 0 := by
-    intro hrzero
-    subst r
-    exact (ne_of_gt (eval_zero_binaryRunPolynomial_divX_pos n m hm0 hmle)) hr.1
-  have hr_neg : r < 0 := lt_of_le_of_ne hr_nonpos hr0
+    rintro rfl
+    exact (eval_zero_binaryRunPolynomial_divX_pos n m hm0 (by lia)).ne' hr.1.eq_zero
   have hmfac := X_mul_divX_binaryRunPolynomial n m hm0
-  have hsuccfac := X_mul_divX_binaryRunPolynomial n (m + 1) (by lia)
-  have hrJ : (binaryRunPolynomial n m).IsRoot r := by
-    rw [← hmfac, Polynomial.IsRoot, eval_mul, eval_X, hr.1, mul_zero]
-  have hrJsucc : (binaryRunPolynomial n (m + 1)).IsRoot r := by
-    rw [← hsuccfac, Polynomial.IsRoot, eval_mul, eval_X, hr.2, mul_zero]
+  have hPr : (binaryRunPolynomial n m).eval r = 0 := by
+    rw [← hmfac, eval_mul, hr.1.eq_zero, mul_zero]
+  have hQr : (binaryRunPolynomial n (m + 1)).eval r = 0 := by
+    rw [← X_mul_divX_binaryRunPolynomial n (m + 1) (by lia), eval_mul, hr.2.eq_zero, mul_zero]
   have hder_ne : (binaryRunPolynomial n m).derivative.eval r ≠ 0 := by
-    have hfactor_deriv := congrArg
-      (fun q : ℝ[X] => q.derivative.eval r) hmfac
-    have hrF : (binaryRunPolynomial n m).divX.eval r = 0 := hr.1
-    simp only [derivative_mul, derivative_X, one_mul, eval_add, eval_mul,
-      eval_X] at hfactor_deriv
-    rw [hrF, zero_add] at hfactor_deriv
-    rw [← hfactor_deriv]
+    rw [← hmfac, derivative_mul, derivative_X, one_mul, eval_add, eval_mul, eval_X,
+      hr.1.eq_zero, zero_add]
     exact mul_ne_zero hr0 (hsimple.eval_derivative_ne_zero hr.1)
-  have hrec := binaryRunPolynomial_differential_recurrence_normalized
-    n m hm0 hmid
-  have heval := congrArg (fun q : ℝ[X] => q.eval r) hrec
-  have hrJeval : (binaryRunPolynomial n m).eval r = 0 := hrJ
-  have hrJsuccEval : (binaryRunPolynomial n (m + 1)).eval r = 0 := hrJsucc
-  simp only [eval_add, eval_mul, eval_C, eval_X, eval_one, eval_sub] at heval
-  rw [hrJeval, hrJsuccEval] at heval
-  simp only [mul_zero, zero_add] at heval
-  have hc : 0 < ((n - 2 * m : ℕ) : ℝ) /
-      (((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ)) := by
-    apply div_pos
-    · exact_mod_cast (by lia : 0 < n - 2 * m)
-    · exact mul_pos (by exact_mod_cast (by lia : 0 < n - m))
-        (by exact_mod_cast (by lia : 0 < n + 1 - m))
-  have hfactor : r * (1 - r) ≠ 0 :=
-    mul_ne_zero hr0 (by linarith)
-  have hnonzero :
-      (((n - 2 * m : ℕ) : ℝ) /
-        (((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ))) *
-          (r * (1 - r)) *
-            (binaryRunPolynomial n m).derivative.eval r ≠ 0 :=
-    mul_ne_zero (mul_ne_zero hc.ne' hfactor) hder_ne
-  apply hnonzero
-  calc
-    _ = ((n - 2 * m : ℕ) : ℝ) /
-        (((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ)) * r *
-          (1 - r) * (binaryRunPolynomial n m).derivative.eval r := by ring
-    _ = 0 := heval.symm
+  have heval := congrArg (fun q : ℝ[X] => q.eval r)
+    (binaryRunPolynomial_differential_recurrence_normalized n m hm0 hmid)
+  simp only [eval_add, eval_mul, eval_C, eval_X, eval_one, eval_sub, hPr, hQr, mul_zero,
+    zero_add] at heval
+  have hc : ((n - 2 * m : ℕ) : ℝ) / (((n - m : ℕ) : ℝ) * ((n + 1 - m : ℕ) : ℝ)) ≠ 0 :=
+    div_ne_zero (by exact_mod_cast (by lia : n - 2 * m ≠ 0))
+      (mul_ne_zero (by exact_mod_cast (by lia : n - m ≠ 0))
+        (by exact_mod_cast (by lia : n + 1 - m ≠ 0)))
+  exact mul_ne_zero (mul_ne_zero (mul_ne_zero hc hr0) (by linarith : 0 < 1 - r).ne') hder_ne
+    heval.symm
 
 /-- Before and at the top of the forward half, removing the common factor
 `X` leaves a polynomial with simple roots. -/
