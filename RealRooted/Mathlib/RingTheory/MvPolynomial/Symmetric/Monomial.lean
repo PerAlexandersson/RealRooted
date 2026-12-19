@@ -55,34 +55,16 @@ theorem exists_perm_map_eq_of_ofSym_eq [Finite σ] [DecidableEq σ]
     rw [Fintype.card_subtype, Fintype.card_subtype]
     by_cases hk : k = 0
     · subst k
-      have hspos : #{i : σ | s.1.count i ≠ 0} = s.1.dedup.card := by
-        let ssupp : Finset σ := ⟨s.1.dedup, s.1.nodup_dedup⟩
-        change #(Finset.univ.filter fun i => s.1.count i ≠ 0) = #ssupp
-        apply congrArg Finset.card
+      have key (u : Sym σ n) :
+          #{i : σ | u.1.count i = 0} = Fintype.card σ - u.1.toFinset.card := by
+        rw [← Finset.card_univ_sdiff]
+        congr 1
         ext i
-        simp [ssupp]
-      have htpos : #{i : σ | t.1.count i ≠ 0} = t.1.dedup.card := by
-        let tsupp : Finset σ := ⟨t.1.dedup, t.1.nodup_dedup⟩
-        change #(Finset.univ.filter fun i => t.1.count i ≠ 0) = #tsupp
-        apply congrArg Finset.card
-        ext i
-        simp [tsupp]
-      have hcard : s.1.dedup.card = t.1.dedup.card := by
+        simp [Multiset.count_eq_zero]
+      have hcard : s.1.toFinset.card = t.1.toFinset.card := by
         have := congrArg (fun p : n.Partition => p.parts.card) hst
-        simpa [Nat.Partition.ofSym] using this
-      have hssplit := Finset.card_filter_add_card_filter_not
-        (s := Finset.univ) (fun i => s.1.count i = 0)
-      have htsplit := Finset.card_filter_add_card_filter_not
-        (s := Finset.univ) (fun i => t.1.count i = 0)
-      change #{i | s.1.count i = 0} + #{i | ¬s.1.count i = 0} =
-        Fintype.card σ at hssplit
-      change #{i | t.1.count i = 0} + #{i | ¬t.1.count i = 0} =
-        Fintype.card σ at htsplit
-      have hspos' : #{i : σ | ¬s.1.count i = 0} = s.1.dedup.card := by
-        simpa only [ne_eq] using hspos
-      have htpos' : #{i : σ | ¬t.1.count i = 0} = t.1.dedup.card := by
-        simpa only [ne_eq] using htpos
-      lia
+        simpa [Nat.Partition.ofSym, Multiset.card_toFinset] using this
+      rw [key, key, hcard]
     · rw [card_filter_count_eq_count_parts s hk,
         card_filter_count_eq_count_parts t hk, hst]
   let fibers (k : ℕ) : {i // s.1.count i = k} ≃

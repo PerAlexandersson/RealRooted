@@ -332,13 +332,11 @@ theorem eventually_reciprocalQuadraticInterlacingPencil_card_roots_gt_eq
       ((quadraticInterlacingPencil H G F b).roots.filter (r < ·)).card =
         (F.roots.filter (r < ·)).card := by
   have hFsplit : F.Splits := by simpa [quadraticInterlacingPencil] using hsplits 0 le_rfl
+  have hFsplit : F.Splits := by simpa [quadraticInterlacingPencil] using hsplits 0 le_rfl
   have hF0 : F.coeff 0 ≠ 0 := by simpa [quadraticInterlacingPencil] using hcoeff0 0 le_rfl
   have hFneg : ∀ q ∈ F.roots, q < 0 := by simpa [quadraticInterlacingPencil] using hneg 0 le_rfl
-  have hs : r⁻¹ ∉ (reflect D F).roots := by
-    intro hmem
-    apply hrF
-    exact (DegreeDropReversal.isRoot_reflect_inv_iff (ne_of_lt hr) hF).1
-      (Polynomial.isRoot_of_mem_roots hmem)
+  have hs : r⁻¹ ∉ (reflect D F).roots := fun hmem =>
+    hrF ((DegreeDropReversal.isRoot_reflect_inv_iff hr.ne hF).1 (isRoot_of_mem_roots hmem))
   have hreflect :=
     eventually_compactifiedQuadraticInterlacingPencil_card_roots_gt_eq
       hF hG hH hF0 hFsplit hs
@@ -346,29 +344,19 @@ theorem eventually_reciprocalQuadraticInterlacingPencil_card_roots_gt_eq
       (quadraticInterlacingPencil H G F b).eval r := by
     simp only [quadraticInterlacingPencil, eval_add, eval_mul, eval_C]
     fun_prop
-  have hFeval : F.eval r ≠ 0 :=
-    (Polynomial.not_isRoot_iff_eval_ne_zero F r).mp hrF
   have hbaseeval : (quadraticInterlacingPencil H G F 0).eval r ≠ 0 := by
-    simpa [quadraticInterlacingPencil] using hFeval
+    simpa [quadraticInterlacingPencil, IsRoot.def] using hrF
   have hrootfree : ∀ᶠ b in 𝓝 0,
       ¬(quadraticInterlacingPencil H G F b).IsRoot r := by
-    have hne := heval_cont.continuousAt.eventually_ne hbaseeval
-    simpa [quadraticInterlacingPencil, Polynomial.IsRoot.def] using hne
-  filter_upwards [hreflect, hrootfree] with b hbreflect hbroot
-  intro hbpos
+    simpa [quadraticInterlacingPencil, Polynomial.IsRoot.def] using
+      heval_cont.continuousAt.eventually_ne hbaseeval
+  filter_upwards [hreflect, hrootfree] with b hbreflect hbroot hbpos
   have hbsplit := hsplits b hbpos.le
-  have hb0 := hcoeff0 b hbpos.le
-  have hbneg := hneg b hbpos.le
   have hbdegree := natDegree_quadraticInterlacingPencil_le hH hG hF b
-  have hbcount := DegreeDropReversal.card_roots_filter_gt_eq_reflect_compl
-    hbsplit hb0 hbdegree hr hbroot hbneg
-  have hFcount := DegreeDropReversal.card_roots_filter_gt_eq_reflect_compl
-    hFsplit hF0 hF hr hrF hFneg
-  have hreflect_eq := hbreflect
-    (Polynomial.Splits.reflect hbsplit hbdegree)
-  change ((reflect D (quadraticInterlacingPencil H G F b)).roots.filter
-      (r⁻¹ < ·)).card = ((reflect D F).roots.filter (r⁻¹ < ·)).card at hreflect_eq
-  lia
+  rw [DegreeDropReversal.card_roots_filter_gt_eq_reflect_compl hbsplit (hcoeff0 b hbpos.le)
+      hbdegree hr hbroot (hneg b hbpos.le),
+    DegreeDropReversal.card_roots_filter_gt_eq_reflect_compl hFsplit hF0 hF hr hrF hFneg]
+  exact congrArg (D - ·) (hbreflect (Polynomial.Splits.reflect hbsplit hbdegree))
 
 /-- Original-parameter form of the root-count endpoint at `a → ∞`. -/
 theorem eventually_quadraticInterlacingPencil_card_roots_gt_eq_atTop

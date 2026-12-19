@@ -42,48 +42,23 @@ theorem eval_nat_eq_sum_eulerNumerator_coeff_mul_choose (p : ℝ[X]) (t : ℕ) :
   change p.eval (t : ℝ) = _ at hconv
   rw [hconv]
   unfold natCauchyConvolution invOneSubPowCoeff
-  have hreindex :
-      (∑ i ∈ Finset.range (t + 1),
-        (polynomialValueEulerNumerator p).coeff i *
-          (Nat.choose (p.natDegree + (t - i)) p.natDegree : ℝ)) =
-        ∑ i ∈ Finset.range (t + 1),
-          (polynomialValueEulerNumerator p).coeff i *
-            (Nat.choose (t + p.natDegree - i) p.natDegree : ℝ) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    congr 2
-    have hit : i ≤ t := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-    rw [Nat.add_comm t p.natDegree, Nat.add_sub_assoc hit]
-  rw [hreindex]
-  by_cases hdt : p.natDegree ≤ t
-  · symm
-    apply Finset.sum_subset
-    · intro i hi
-      rw [Finset.mem_range] at hi ⊢
-      lia
-    · intro i hi _hiSmall
-      have hdi : p.natDegree < i := by
-        rw [Finset.mem_range] at hi
-        simp only [Finset.mem_range, not_lt] at _hiSmall
-        lia
-      rw [Polynomial.coeff_eq_zero_of_natDegree_lt
-        (natDegree_polynomialValueEulerNumerator_le p |>.trans_lt hdi)]
-      simp
-  · have htd : t < p.natDegree := Nat.lt_of_not_ge hdt
-    apply Finset.sum_subset
-    · intro i hi
-      rw [Finset.mem_range] at hi ⊢
-      lia
-    · intro i hi _hiSmall
-      have hti : t < i := by
-        rw [Finset.mem_range] at hi
-        simp only [Finset.mem_range, not_lt] at _hiSmall
-        lia
-      rw [Nat.choose_eq_zero_of_lt (by
-        have hid : i ≤ p.natDegree :=
-          Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-        lia)]
-      simp
+  let f (i : ℕ) : ℝ :=
+    (polynomialValueEulerNumerator p).coeff i * (Nat.choose (t + p.natDegree - i) p.natDegree : ℝ)
+  have hz (i : ℕ) (h : p.natDegree < i ∨ t < i) : f i = 0 := by
+    by_cases hD : p.natDegree < i
+    · exact mul_eq_zero_of_left (coeff_eq_zero_of_natDegree_lt
+        ((natDegree_polynomialValueEulerNumerator_le p).trans_lt hD)) _
+    · have : t + p.natDegree - i < p.natDegree := by have := h.resolve_left hD; lia
+      simp [f, Nat.choose_eq_zero_of_lt this]
+  have hS (k : ℕ) (hk : k ≤ p.natDegree + t) (hk0 : ∀ i, k < i → f i = 0) :
+      ∑ i ∈ Finset.range (k + 1), f i = ∑ i ∈ Finset.range (p.natDegree + t + 1), f i :=
+    Finset.sum_subset (Finset.range_subset_range.2 (by lia)) fun i _ hi =>
+      hk0 i (by simpa using hi)
+  calc _ = ∑ i ∈ Finset.range (t + 1), f i := Finset.sum_congr rfl fun i hi => by
+        rw [show p.natDegree + (t - i) = t + p.natDegree - i by
+          have := Finset.mem_range.mp hi; lia]
+    _ = ∑ i ∈ Finset.range (p.natDegree + t + 1), f i := hS t (by lia) fun i hi => hz i (.inr hi)
+    _ = _ := (hS p.natDegree (by lia) fun i hi => hz i (.inl hi)).symm
 
 /-- A PF canonical Euler numerator certifies that the associated
 polynomial-value sequence is PF. -/

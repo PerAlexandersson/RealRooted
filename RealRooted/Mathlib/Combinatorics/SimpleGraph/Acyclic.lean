@@ -24,7 +24,7 @@ public section
 
 namespace SimpleGraph
 
-private lemma exists_potential_of_isAcyclic {V : Type*} [Finite V] (b : V → V → ℝ)
+private theorem exists_potential_of_isAcyclic {V : Type*} [Finite V] (b : V → V → ℝ)
     (hb : ∀ u v, b u v = -b v u) :
     ∀ (k : ℕ) (G : SimpleGraph V), G.edgeSet.ncard = k → G.IsAcyclic →
       ∃ q : V → ℝ, ∀ u v, G.Adj u v → q u - q v = b u v := by
@@ -34,48 +34,35 @@ private lemma exists_potential_of_isAcyclic {V : Type*} [Finite V] (b : V → V 
   | _ k ih =>
       intro G hk hG
       by_cases he : G.edgeSet = ∅
-      · refine ⟨0, fun u v huv => ?_⟩
-        exact absurd (show s(u, v) ∈ G.edgeSet from huv) (by simp [he])
+      · exact ⟨0, fun u v huv => absurd (show s(u, v) ∈ G.edgeSet from huv) (by simp [he])⟩
       obtain ⟨e, he⟩ := Set.nonempty_iff_ne_empty.mpr he
       induction e using Sym2.ind with
       | _ u v =>
           have hbr := isAcyclic_iff_forall_isBridge.mp hG he
           rw [isBridge_iff] at hbr
-          have huv : G.Adj u v := he
           set G' := G \ fromEdgeSet {s(u, v)} with hG'
           have hnr : ¬G'.Reachable u v := by simpa [hG', deleteEdges] using hbr
           have hle : G' ≤ G := sdiff_le
-          have hss : G'.edgeSet ⊂ G.edgeSet := by
-            refine ⟨edgeSet_mono hle, fun h => ?_⟩
-            have hmem := h he
-            simp [hG', mem_edgeSet] at hmem
-          have hlt : G'.edgeSet.ncard < k :=
-            hk ▸ Set.ncard_lt_ncard hss (Set.toFinite _)
-          obtain ⟨q', hq'⟩ := ih _ hlt G' rfl (hG.anti hle)
-          let δ := b u v - (q' u - q' v)
-          refine ⟨fun x => q' x + if G'.Reachable u x then δ else 0, fun x y hxy => ?_⟩
+          have hss : G'.edgeSet ⊂ G.edgeSet :=
+            ⟨edgeSet_mono hle, fun h => by simpa [hG', mem_edgeSet] using h he⟩
+          obtain ⟨q', hq'⟩ := ih _ (hk ▸ Set.ncard_lt_ncard hss (Set.toFinite _)) G' rfl
+            (hG.anti hle)
+          refine ⟨fun x => q' x + if G'.Reachable u x then b u v - (q' u - q' v) else 0,
+            fun x y hxy => ?_⟩
           by_cases h' : G'.Adj x y
           · have hr : G'.Reachable u x ↔ G'.Reachable u y :=
               ⟨fun h => h.trans h'.reachable, fun h => h.trans h'.reachable.symm⟩
             have hq := hq' x y h'
-            by_cases hx : G'.Reachable u x
-            · simp [hx, hr.mp hx]
-              linarith
-            · simp [hx, mt hr.mpr hx]
-              linarith
+            simp only [hr]
+            split_ifs <;> linarith
           · have hxy' : s(x, y) = s(u, v) := by
               by_contra hne
               exact h' (by simp [hG', hxy, hne, hxy.ne])
             rcases Sym2.eq_iff.mp hxy' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · have hv : ¬G'.Reachable x y := hnr
-              simp only [Reachable.rfl, hv, ↓reduceIte]
-              dsimp only [δ]
+            · simp only [Reachable.rfl, show ¬G'.Reachable x y from hnr, ↓reduceIte]
               ring
-            · have hv : ¬G'.Reachable y x := hnr
-              simp only [Reachable.rfl, hv, ↓reduceIte]
-              dsimp only [δ]
-              rw [hb x y]
-              ring
+            · simp only [Reachable.rfl, show ¬G'.Reachable y x from hnr, ↓reduceIte]
+              linarith [hb x y]
 
 /-- Positive edge weights on an acyclic bipartite graph can be scaled to one by positive
 vertex weights on the two parts. -/

@@ -298,7 +298,7 @@ private lemma hasPosLeadingCoeff_comp_C_mul_X {p : ℝ[X]} {a : ℝ}
 
 /-- At every critical point of `Tₙ`, a level `h ∈ [-1, 1]` has the weak sign required
 by the critical-value criterion. -/
-private lemma eval_secondDerivative_mul_sub_nonpos {n : ℕ} (hn : 2 ≤ n)
+private theorem eval_secondDerivative_mul_sub_nonpos {n : ℕ} (hn : 2 ≤ n)
     {h r : ℝ} (hh : h ∈ Icc (-1 : ℝ) 1) (hr : (T ℝ n).derivative.IsRoot r) :
     (T ℝ n).derivative.derivative.eval r * ((T ℝ n).eval r - h) ≤ 0 := by
   have hn0 : (n : ℤ) ≠ 0 := by exact_mod_cast (by lia : n ≠ 0)
@@ -323,33 +323,13 @@ private lemma eval_secondDerivative_mul_sub_nonpos {n : ℕ} (hn : 2 ≤ n)
   have hr_mem := derivative_T_roots_mem_Ioo (by lia : n ≠ 0) r
     ((Polynomial.mem_roots (Polynomial.derivative_ne_zero.mpr (by simp; lia))).mpr hr)
   have hden : 0 < 1 - r ^ 2 := by nlinarith [hr_mem.1, hr_mem.2]
-  have hn_sq : 0 < ((n : ℝ) ^ 2) := sq_pos_of_pos (by positivity)
   have hheight : 0 ≤ 1 - h * (T ℝ n).eval r := by
-    rcases hpell with hT | hT
-    · rw [hT]
-      linarith [hh.2]
-    · rw [hT]
-      linarith [hh.1]
-  have hmul : (1 - r ^ 2) *
-      ((T ℝ n).derivative.derivative.eval r * ((T ℝ n).eval r - h)) ≤ 0 := by
-    have heq : (1 - r ^ 2) *
-        ((T ℝ n).derivative.derivative.eval r * ((T ℝ n).eval r - h)) =
-        -((n : ℝ) ^ 2) * (1 - h * (T ℝ n).eval r) := by
-      calc
-        (1 - r ^ 2) *
-            ((T ℝ n).derivative.derivative.eval r * ((T ℝ n).eval r - h)) =
-            ((1 - r ^ 2) * (T ℝ n).derivative.derivative.eval r) *
-              ((T ℝ n).eval r - h) := by ring
-        _ = (-((n : ℝ) ^ 2) * (T ℝ n).eval r) * ((T ℝ n).eval r - h) := by
-          rw [hode]
-          ring
-        _ = -((n : ℝ) ^ 2) * (1 - h * (T ℝ n).eval r) := by
-          rw [← hTsq]
-          ring
-    rw [heq]
-    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hn_sq.le) hheight
-  by_contra hpositive
-  exact (not_lt_of_ge hmul) (mul_pos hden (lt_of_not_ge hpositive))
+    rcases hpell with hT | hT <;> rw [hT] <;> linarith [hh.1, hh.2]
+  by_contra hpos
+  have heq : (1 - r ^ 2) * ((T ℝ n).derivative.derivative.eval r * ((T ℝ n).eval r - h)) =
+      -((n : ℝ) ^ 2) * (1 - h * (T ℝ n).eval r) := by
+    linear_combination ((T ℝ n).eval r - h) * hode - (n : ℝ) ^ 2 * hTsq
+  nlinarith [mul_pos hden (lt_of_not_ge hpos), mul_nonneg (sq_nonneg (n : ℝ)) hheight]
 
 /-- For `n ≥ 1`, the level polynomial `Tₙ - h` has degree `n`. -/
 theorem natDegree_T_sub_C {n : ℕ} (h : ℝ) :
