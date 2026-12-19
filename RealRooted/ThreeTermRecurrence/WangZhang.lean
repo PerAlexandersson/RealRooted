@@ -493,49 +493,29 @@ private theorem exists_local_equimodular_branches {A B : ℂ → ℂ} {z₀ : �
       ‖(A z₀ + droot z₀) / 2‖ = ‖(A z₀ - droot z₀) / 2‖ := by
   let D : ℂ → ℂ := fun z ↦ A z ^ 2 + 4 * B z
   have hqeq : A z₀ ^ 2 = -4 * (t : ℂ) * B z₀ := by
-    have hden : (-4 : ℂ) * B z₀ ≠ 0 := mul_ne_zero (by norm_num) hBz
-    have heq := (div_eq_iff hden).mp hqz
-    linear_combination heq
+    have := (div_eq_iff (mul_ne_zero (by norm_num : (-4 : ℂ) ≠ 0) hBz)).mp hqz
+    linear_combination this
   have hD0 : D z₀ ≠ 0 := by
-    intro heq
-    have heq' : 4 * (1 - (t : ℂ)) * B z₀ = 0 := by
-      dsimp [D] at heq
-      linear_combination heq - hqeq
-    have h1t : (1 - (t : ℂ)) ≠ 0 := fun h ↦ by
-      have : t = 1 := by exact_mod_cast (sub_eq_zero.mp h).symm
-      linarith
-    exact (mul_ne_zero (mul_ne_zero (by norm_num) h1t) hBz) heq'
+    have h1t : (1 - (t : ℂ)) ≠ 0 := by exact_mod_cast (sub_pos.mpr ht1).ne'
+    rw [show D z₀ = 4 * (1 - (t : ℂ)) * B z₀ by dsimp [D]; linear_combination hqeq]
+    exact mul_ne_zero (mul_ne_zero (by norm_num) h1t) hBz
   have hD : AnalyticAt ℂ D z₀ := by dsimp [D]; fun_prop (disch := assumption)
   obtain ⟨ρD, hρD, droot, hdanalytic, hdsq, hd0⟩ :=
     Complex.exists_ball_analytic_square_root hD hD0
   have hdan : AnalyticAt ℂ droot z₀ := hdanalytic z₀ (mem_ball_self hρD)
-  have hdev : ∀ᶠ z in 𝓝 z₀, droot z ≠ 0 := hdan.continuousAt.eventually_ne hd0
-  obtain ⟨ρd, hρd, hdnear⟩ := Metric.mem_nhds_iff.mp hdev
-  let η := min ρD ρd
-  have hη : 0 < η := lt_min hρD hρd
-  have hηD : ball z₀ η ⊆ ball z₀ ρD := ball_subset_ball (min_le_left _ _)
-  have hηd : ball z₀ η ⊆ ball z₀ ρd := ball_subset_ball (min_le_right _ _)
-  have hsq (z : ℂ) (hz : z ∈ ball z₀ η) : droot z ^ 2 = A z ^ 2 + 4 * B z := by
-    simpa only [D] using hdsq z (hηD hz)
+  obtain ⟨η, hη, hηs⟩ := Metric.eventually_nhds_iff_ball.mp
+    ((hdan.continuousAt.eventually_ne hd0).and
+      ((Metric.isOpen_ball.eventually_mem (mem_ball_self hρD)).mono fun z hz ↦ hdsq z hz))
   have hrootdata (z : ℂ) (hz : z ∈ ball z₀ η) :
       (A z + droot z) / 2 + (A z - droot z) / 2 = A z ∧
       (A z + droot z) / 2 * ((A z - droot z) / 2) = -B z ∧
-      (A z + droot z) / 2 ≠ (A z - droot z) / 2 := by
-    have hdz : droot z ≠ 0 := hdnear (hηd hz)
-    refine ⟨by ring, ?_, ?_⟩
-    · linear_combination (-1 / 4 : ℂ) * hsq z hz
-    · intro heq
-      apply hdz
-      linear_combination heq
+      (A z + droot z) / 2 ≠ (A z - droot z) / 2 :=
+    ⟨by ring, by linear_combination (-1 / 4 : ℂ) * (hηs z hz).2,
+      fun heq ↦ (hηs z hz).1 (by linear_combination heq)⟩
   have hroots0 := hrootdata z₀ (mem_ball_self hη)
-  have hv0 : (A z₀ - droot z₀) / 2 ≠ 0 := by
-    intro hzero
-    apply hBz
-    simpa [hzero] using hroots0.2.1.symm
-  have heq : ‖(A z₀ + droot z₀) / 2‖ = ‖(A z₀ - droot z₀) / 2‖ :=
-    equimodular_quadratic_roots ht0 ht1 hd0 hqeq
-      (by simpa [D] using hdsq z₀ (mem_ball_self hρD))
-  exact ⟨η, droot, hη, hdan, hd0, hsq, hrootdata, hroots0.2.2, hv0, heq⟩
+  exact ⟨η, droot, hη, hdan, hd0, fun z hz ↦ (hηs z hz).2, hrootdata, hroots0.2.2,
+    fun hzero ↦ hBz (by simpa [hzero] using hroots0.2.1.symm),
+    equimodular_quadratic_roots ht0 ht1 hd0 hqeq (hηs z₀ (mem_ball_self hη)).2⟩
 
 /-- Neither characteristic-root branch agrees locally with the initial evaluation map. -/
 private theorem quadratic_branch_initial_germs {A B u v : ℂ → ℂ} {z₀ : ℂ} {η : ℝ}

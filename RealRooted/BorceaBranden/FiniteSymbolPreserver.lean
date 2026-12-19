@@ -38,55 +38,25 @@ theorem finiteSymbol_preserves_stability
     (hf : MvUpperHalfPlaneStable f.1) :
     MvUpperHalfPlaneStableOrZero (T f) := by
   classical
-  have hSymbolDegree (i : sigma) :
-      (MvPolynomial.algebraicSymbol (fun _ : sigma => 1) T).degreeOf
-          (Sum.inr i) ≤ 1 :=
-    MvPolynomial.degreeOf_algebraicSymbol_one_inr_le T i
-  have hReciprocal : MvUpperHalfPlaneStable
-      (signedMultiaffineReciprocalRight
-        (MvPolynomial.algebraicSymbol (fun _ : sigma => 1) T)) :=
-    hSymbol.signedMultiaffineReciprocalRight hSymbolDegree
-  have hNormalized : MvUpperHalfPlaneStable
-      (MvPolynomial.C ((-1 : ℂ) ^ Fintype.card sigma) *
-        signedMultiaffineReciprocalRight
-          (MvPolynomial.algebraicSymbol (fun _ : sigma => 1) T)) :=
-    hReciprocal.C_mul (pow_ne_zero _ (by norm_num : (-1 : ℂ) ≠ 0))
   have hThreeBlock : MvUpperHalfPlaneStable (paperThreeBlock T f) := by
     rw [paperThreeBlock_eq_normalizedReciprocal_mul_input]
-    exact hNormalized.rename.mul hf.rename
-  have hPairedDegree (i : sigma) :
-      (paperThreeBlock T f).degreeOf (paperSourceEmbedding i) ≤ 1 ∧
-        (paperThreeBlock T f).degreeOf (paperInputEmbedding i) ≤ 1 :=
-    paperThreeBlock_paired_degree_le_one T f i
-  let Q : MvPolynomial (PaperThreeBlock tau sigma) ℂ :=
-    contractMappedVariablePairs paperSourceEmbedding paperInputEmbedding
-      (differentialVariableOrder sigma) (paperThreeBlock T f)
-  have hQStableOrZero : Q = 0 ∨ MvUpperHalfPlaneStable Q := by
-    unfold Q
-    apply hThreeBlock.contractMappedVariablePairs_zero_or_of_degreeOf_le_one
-    exact fun i _hi => hPairedDegree i
-  have hQDegree (k : sigma ⊕ sigma) :
-      Q.degreeOf (Sum.inr k) ≤ 1 := by
-    unfold Q
-    apply degreeOf_contractMappedVariablePairs_le_one
+    exact ((hSymbol.signedMultiaffineReciprocalRight
+      fun i ↦ MvPolynomial.degreeOf_algebraicSymbol_one_inr_le T i).C_mul
+        (pow_ne_zero _ (by norm_num))).rename.mul hf.rename
+  have hPaired (k : sigma ⊕ sigma) : (paperThreeBlock T f).degreeOf (Sum.inr k) ≤ 1 := by
     rcases k with i | i
-    · exact (hPairedDegree i).1
-    · exact (hPairedDegree i).2
-  have hQSpecialized : MvUpperHalfPlaneStableOrZero
-      (specializeRight (fun _ : sigma ⊕ sigma => 0) Q) := by
-    rcases hQStableOrZero with hzero | hstable
-    · left
-      simp [hzero, specializeRight]
-    · exact hstable.specializeRight_zero_or_of_degreeOf_le_one hQDegree
-  have hQeq :
-      Q = MvPolynomial.rename paperTargetInputEmbedding
-        (paperDifferentialSum T f) :=
-    contractMappedVariablePairs_paperThreeBlock T f
-  have hReconstruct :
-      specializeRight (fun _ : sigma ⊕ sigma => 0) Q = T f := by
-    rw [hQeq, specializeRight_zero_rename_paperTargetInputEmbedding,
-      specializeRight_zero_paperDifferentialSum]
-  rwa [hReconstruct] at hQSpecialized
+    · exact (paperThreeBlock_paired_degree_le_one T f i).1
+    · exact (paperThreeBlock_paired_degree_le_one T f i).2
+  rw [← specializeRight_zero_paperDifferentialSum T f,
+    ← specializeRight_zero_rename_paperTargetInputEmbedding,
+    ← contractMappedVariablePairs_paperThreeBlock T f]
+  rcases hThreeBlock.contractMappedVariablePairs_zero_or_of_degreeOf_le_one _ _
+    (differentialVariableOrder sigma) fun i _ ↦ paperThreeBlock_paired_degree_le_one T f i
+    with h | h
+  · left
+    simp [h, specializeRight]
+  · exact h.specializeRight_zero_or_of_degreeOf_le_one fun k ↦
+      degreeOf_contractMappedVariablePairs_le_one _ _ _ _ _ (hPaired k)
 
 end
 

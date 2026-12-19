@@ -90,9 +90,6 @@ theorem eulerAffineBidiagonalResidualWithConstant_stable
   intro hzero
   have hb : 0 < (z 0).im := hz 0
   have he : 0 < (z 1).im := hz 1
-  have hdreal : 1 ≤ (d : ℝ) := by exact_mod_cast hd
-  have hD : 0 < (d : ℝ) + 1 := by positivity
-  have hcpos : 0 < c := lt_of_lt_of_le (by norm_num) hc
   have hre := congrArg Complex.re hzero
   have him := congrArg Complex.im hzero
   simp only [Fin.isValue, pow_two, map_add, map_mul, MvPolynomial.map_X,
@@ -101,41 +98,19 @@ theorem eulerAffineBidiagonalResidualWithConstant_stable
     Complex.natCast_re, Complex.one_re, Complex.add_im, Complex.natCast_im,
     Complex.one_im, add_zero, zero_mul, sub_zero, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, Complex.zero_re, Complex.zero_im] at hre him
-  have hbracket :
-      0 < ((d : ℝ) + 1) * ((z 0).re ^ 2 + (z 0).im ^ 2) +
-        2 * c * (z 0).re + ((d : ℝ) + 1) * c + c ^ 2 - c := by
-    have hid :
-        ((d : ℝ) + 1) *
-            (((d : ℝ) + 1) * ((z 0).re ^ 2 + (z 0).im ^ 2) +
-              2 * c * (z 0).re + ((d : ℝ) + 1) * c + c ^ 2 - c) =
-          (((d : ℝ) + 1) * (z 0).re + c) ^ 2 +
-            (((d : ℝ) + 1) * (z 0).im) ^ 2 +
-            c * ((d : ℝ) + 1 - 1) * ((d : ℝ) + 1 + c) := by ring
-    have hrem :
-        0 < c * ((d : ℝ) + 1 - 1) * ((d : ℝ) + 1 + c) := by
-      have hdpos : 0 < (d : ℝ) := by exact_mod_cast (lt_of_lt_of_le (by lia) hd)
-      have hmiddle : 0 < (d : ℝ) + 1 - 1 := by linarith
-      have hlast : 0 < (d : ℝ) + 1 + c := by linarith
-      exact mul_pos (mul_pos hcpos hmiddle) hlast
-    nlinarith [sq_nonneg (((d : ℝ) + 1) * (z 0).re + c),
-      sq_nonneg (((d : ℝ) + 1) * (z 0).im)]
-  have hcombo :
-      (z 1).im *
-          ((((d : ℝ) + 1) * (z 0).re + c) ^ 2 +
-            (((d : ℝ) + 1) * (z 0).im) ^ 2) +
-        (z 0).im *
-          (((d : ℝ) + 1) * ((z 0).re ^ 2 + (z 0).im ^ 2) +
-            2 * c * (z 0).re + ((d : ℝ) + 1) * c + c ^ 2 - c) = 0 := by
-    linear_combination
-      (((d : ℝ) + 1) * (z 0).re + c) * him -
-        (((d : ℝ) + 1) * (z 0).im) * hre
-  have hdenpos :
-      0 < (((d : ℝ) + 1) * (z 0).re + c) ^ 2 +
-        (((d : ℝ) + 1) * (z 0).im) ^ 2 := by
-    have himul : 0 < ((d : ℝ) + 1) * (z 0).im := mul_pos hD hb
-    linarith [sq_nonneg (((d : ℝ) + 1) * (z 0).re + c),
-      sq_pos_of_pos himul]
-  linarith [mul_pos he hdenpos, mul_pos hb hbracket]
+  have hdpos : 0 < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hc0 : 0 < c := by linarith
+  have hbracket : 0 < ((d : ℝ) + 1) * ((z 0).re ^ 2 + (z 0).im ^ 2) +
+      2 * c * (z 0).re + ((d : ℝ) + 1) * c + c ^ 2 - c := by
+    nlinarith [sq_nonneg (((d : ℝ) + 1) * (z 0).re + c), sq_nonneg (((d : ℝ) + 1) * (z 0).im),
+      mul_pos (mul_pos hc0 hdpos) (by linarith : 0 < (d : ℝ) + 1 + c)]
+  have hcombo : (z 1).im * ((((d : ℝ) + 1) * (z 0).re + c) ^ 2 +
+        (((d : ℝ) + 1) * (z 0).im) ^ 2) + (z 0).im * (((d : ℝ) + 1) * ((z 0).re ^ 2 +
+        (z 0).im ^ 2) + 2 * c * (z 0).re + ((d : ℝ) + 1) * c + c ^ 2 - c) = 0 := by
+    linear_combination (((d : ℝ) + 1) * (z 0).re + c) * him - (((d : ℝ) + 1) * (z 0).im) * hre
+  have hX : 0 < (((d : ℝ) + 1) * (z 0).re + c) ^ 2 + (((d : ℝ) + 1) * (z 0).im) ^ 2 := by
+    positivity
+  linarith [mul_pos he hX, mul_pos hb hbracket]
 
 theorem eulerAffineBidiagonalResidual_stable (d : ℕ) (hd : 1 ≤ d) :
     MvUpperHalfPlaneStable (complexifyMv

@@ -144,49 +144,37 @@ theorem exists_stableOrZero_tendstoLocallyUniformly_of_eventually_constExp_glue
   set f : ℕ → MvPolynomial (τ ⊕ σ) ℂ := fun m =>
     glue P (fun α => MvPolynomial.jensen α (constExp σ (m + N + 1)))
       (constExp σ (m + N + 1)) with hf
+  set f : ℕ → MvPolynomial (τ ⊕ σ) ℂ := fun m =>
+    glue P (fun α => MvPolynomial.jensen α (constExp σ (m + N + 1)))
+      (constExp σ (m + N + 1)) with hf
   set κ : ℕ → (τ ⊕ σ →₀ ℕ) → ℝ := fun m e =>
     MvPolynomial.jensen (Finsupp.sumFinsuppEquivProdFinsupp e).2
       (constExp σ (m + N + 1)) with hκ
-  have hcoef : ∀ m e, (f m).coeff e = (κ m e : ℂ) * seriesCoeff P e := by
-    intro m e
+  have hcoef : ∀ m e, (f m).coeff e = (κ m e : ℂ) * seriesCoeff P e := fun m e => by
     simp only [hf, hκ, coeff_glue]
     split_ifs with hle
-    · rfl
-    · rw [MvPolynomial.jensen_eq_zero_of_not_le hle, Complex.ofReal_zero]
-  have hκt : ∀ e, Tendsto (fun m => κ m e) atTop (𝓝 1) := by
-    intro e
-    have ht := (tendsto_jensen_constExp
-      (Finsupp.sumFinsuppEquivProdFinsupp e).2).comp (tendsto_add_atTop_nat N)
-    convert ht using 1
-    simp [hκ, Function.comp_def, Nat.add_assoc]
-  have hst : ∀ m, MvUpperHalfPlaneStable (f m) ∨ f m = 0 := by
-    intro m
-    rcases h (m + N) (Nat.le_add_left N m) with hs | hz
-    · left
-      intro x hx
+    exacts [rfl, by rw [MvPolynomial.jensen_eq_zero_of_not_le hle, Complex.ofReal_zero]]
+  have hκt : ∀ e, Tendsto (fun m => κ m e) atTop (𝓝 1) := fun e => by
+    simpa [hκ, Function.comp_def, Nat.add_assoc] using
+      (tendsto_jensen_constExp (Finsupp.sumFinsuppEquivProdFinsupp e).2).comp
+        (tendsto_add_atTop_nat N)
+  have hst : ∀ m, MvUpperHalfPlaneStable (f m) ∨ f m = 0 := fun m =>
+    (h (m + N) (Nat.le_add_left N m)).imp (fun hs x hx => by
       rw [hf, eval_glue_jensen]
-      apply hs
+      refine hs _ ?_
       rintro (t | j)
       · simpa using hx (Sum.inl t)
-      · simp only [Sum.elim_inr, Set.mem_ofPred_eq]
-        rw [Complex.div_natCast_im]
-        exact div_pos (hx (Sum.inr j)) (by positivity)
-    · right
-      apply MvPolynomial.funext
-      intro x
-      rw [hf, eval_glue_jensen, hz]
-      simp
-  obtain ⟨B, C, m₀, hB⟩ :=
-    exists_norm_eval_le_exp_sq (seriesCoeff P) κ f hcoef hκt hst
-  obtain ⟨h1, h2⟩ := MvPolynomial.tendstoLocallyUniformly_of_bounded_of_coeff_tendsto
-    (fun k => f (k + m₀)) (seriesCoeff P)
-    (fun r hr => ⟨B * Real.exp (C * r ^ 2), fun k z hz => hB (k + m₀) (by lia) r hr.le z hz⟩)
-    (fun e => by
-      simp only [hcoef]
-      have ht := (hκt e).comp (tendsto_add_atTop_nat m₀)
-      have ht' := (Complex.continuous_ofReal.tendsto 1).comp ht
-      simpa [Function.comp] using ht'.mul_const (seriesCoeff P e))
-  exact ⟨fun k => f (k + m₀), fun k => hst _, h1, h2⟩
+      · simp only [Sum.elim_inr, Set.mem_ofPred_eq, Complex.div_natCast_im]
+        exact div_pos (hx (Sum.inr j)) (by positivity))
+      fun hz => MvPolynomial.funext fun x => by rw [hf, eval_glue_jensen, hz]; simp
+  obtain ⟨B, C, m₀, hB⟩ := exists_norm_eval_le_exp_sq (seriesCoeff P) κ f hcoef hκt hst
+  exact ⟨fun k => f (k + m₀), fun k => hst _,
+    MvPolynomial.tendstoLocallyUniformly_of_bounded_of_coeff_tendsto
+      (fun k => f (k + m₀)) (seriesCoeff P)
+      (fun r hr => ⟨B * Real.exp (C * r ^ 2), fun k z hz => hB (k + m₀) (by lia) r hr.le z hz⟩)
+      (fun e => by
+        simpa [hcoef, Function.comp_def] using ((Complex.continuous_ofReal.tendsto 1).comp
+          ((hκt e).comp (tendsto_add_atTop_nat m₀))).mul_const (seriesCoeff P e))⟩
 
 /-- **Borcea--Brändén, arXiv:0809.0401, Theorem 5.1, sufficiency (⇐).**
 Let `P α ∈ ℂ[z]` (`α ∈ ℕ^σ`) be
