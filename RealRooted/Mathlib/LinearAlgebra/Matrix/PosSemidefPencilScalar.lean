@@ -38,42 +38,28 @@ theorem posSemidef_quadratic_pencil_fin_one_iff (α β γ : ℝ) :
       by ext i j; rfl
     obtain ⟨S, Z, hZ, hB, heq⟩ :=
       (posSemidef_quadratic_pencil_iff _ _ _ (herm γ) (herm β) (herm α)).mp h
-    have hα : 0 ≤ α := hB.diag_nonneg (i := Sum.inr 0)
-    have hγ : 0 ≤ γ := hB.diag_nonneg (i := Sum.inl 0)
     have hz : 0 ≤ Z 0 0 := hZ.diag_nonneg
     have hb : β = S 0 0 + S 0 0 + Z 0 0 := congrArg (fun M => M 0 0) heq
-    have hquad (x : ℝ) : 0 ≤ γ * (x * x) + (2 * S 0 0) * x + α := by
+    have hd : (2 * S 0 0) ^ 2 - 4 * γ * α ≤ 0 := discrim_le_zero fun x => by
       have hx := hB.dotProduct_mulVec_nonneg
         (Sum.elim (fun _ : Fin 1 => x) (fun _ : Fin 1 => 1))
       simp only [star_trivial] at hx
       rw [fromBlocks_mulVec, sumElim_dotProduct_sumElim] at hx
       norm_num [dotProduct, mulVec, Fin.sum_univ_one] at hx
       nlinarith [hx]
-    have hs' : S 0 0 ^ 2 ≤ γ * α := by
-      have hd := discrim_le_zero hquad
-      rw [discrim] at hd
-      nlinarith
-    refine ⟨hα, hγ, ?_⟩
-    by_cases hβ : 0 ≤ β
-    · exact Or.inl hβ
-    · right
-      have hβ' : β < 0 := lt_of_not_ge hβ
-      have hsneg : S 0 0 ≤ 0 := by linarith
-      nlinarith [mul_nonneg hz (neg_nonneg.mpr hsneg), sq_nonneg (Z 0 0)]
+    refine ⟨hB.diag_nonneg (i := Sum.inr 0), hB.diag_nonneg (i := Sum.inl 0),
+      (le_or_gt 0 β).imp_right fun hβ => ?_⟩
+    nlinarith [mul_nonneg hz (by linarith : 0 ≤ -S 0 0), sq_nonneg (Z 0 0)]
   · rintro ⟨hα, hγ, hβ⟩ t ht
     have hq : 0 ≤ γ + t * β + t ^ 2 * α := by
       rcases hβ with hβ | hβ
       · positivity
-      · have hdisc : discrim α β γ ≤ 0 := by rw [discrim]; linarith
-        have hq := Quadratic.nonneg_of_nonneg_of_discrim_nonpos hα hγ hdisc t
-        nlinarith [hq]
-    refine PosSemidef.of_dotProduct_mulVec_nonneg ?_ (fun x => ?_)
-    · ext i j
-      rfl
-    · simp only [star_trivial]
-      simp only [dotProduct, mulVec, Fin.sum_univ_one, Matrix.add_apply, Matrix.smul_apply,
-        Matrix.of_apply, smul_eq_mul]
-      nlinarith [mul_nonneg hq (sq_nonneg (x 0))]
+      · nlinarith [Quadratic.nonneg_of_nonneg_of_discrim_nonpos hα hγ
+          (show discrim α β γ ≤ 0 by rw [discrim]; linarith) t]
+    refine PosSemidef.of_dotProduct_mulVec_nonneg (by ext i j; rfl) fun x => ?_
+    simp only [star_trivial, dotProduct, mulVec, Fin.sum_univ_one, Matrix.add_apply,
+      Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+    nlinarith [mul_nonneg hq (sq_nonneg (x 0))]
 
 /-- In dimension one the existential Gram LMI is exactly the scalar quadratic criterion. -/
 theorem exists_posSemidef_fromBlocks_fin_one_iff (α β γ : ℝ) :

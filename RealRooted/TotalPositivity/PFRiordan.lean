@@ -82,49 +82,33 @@ theorem production_eq_toeplitz_mul_oneToeplitz (d K : ℕ → ℝ) :
     production d K =
       LowerTriangularMatrix.mul (lowerToeplitz d) (oneToeplitz K) := by
   funext n k
-  by_cases hkn : k ≤ n
-  · cases k with
-    | zero =>
-        rw [production, ite_eq_left rfl, LowerTriangularMatrix.mul_apply, Finset.sum_eq_single 0]
-        · simp [lowerToeplitz, oneToeplitz, toeplitz_apply]
-        · intro b hb hb0
-          simp [lowerToeplitz, oneToeplitz,
-            LeftProductionMatrix.prefixIdentity, hb0]
-        · simp [hkn]
-    | succ k =>
-        rw [production, ite_eq_right (Nat.succ_ne_zero k), ite_eq_left hkn,
-          LowerTriangularMatrix.mul_apply]
-        simp only [lowerToeplitz, toeplitz_apply]
-        rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
-        have hsize : n + 1 - (k + 1) = n - (k + 1) + 1 := by lia
-        rw [hsize]
-        rw [PowerSeries.coeff_mul,
-          Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-        simp only [PowerSeries.coeff_mk]
-        rw [← Finset.sum_range_reflect]
-        apply Finset.sum_congr rfl
-        intro t ht
-        have ht' : t ≤ n - (k + 1) := by
-          have := Finset.mem_range.mp ht
-          lia
-        rw [oneToeplitz,
-          LeftProductionMatrix.prefixIdentity_apply_ge _ (by lia) (by lia)]
-        rw [toeplitz_apply, ite_eq_left (by lia)]
-        simp only [Nat.succ_sub_one]
-        have hleft :
-            n - (k + 1) - (n - (k + 1) - t) = t :=
-          Nat.sub_sub_self ht'
-        rw [hleft, ite_eq_left (by lia)]
-        congr 2 <;> lia
-  · have hnk : n < k := Nat.lt_of_not_ge hkn
-    rw [production, ite_eq_right (by lia), ite_eq_right hkn,
-      LowerTriangularMatrix.mul_apply]
-    have hempty : Finset.Icc k n = ∅ := by
-      ext x
+  rw [production, LowerTriangularMatrix.mul_apply]
+  rcases k with _ | k
+  · rw [ite_eq_left rfl, Finset.sum_eq_single 0]
+    · simp [lowerToeplitz, oneToeplitz, toeplitz_apply]
+    · intro b _ hb0
+      simp [lowerToeplitz, oneToeplitz, LeftProductionMatrix.prefixIdentity, hb0]
+    · simp
+  · rw [ite_eq_right k.succ_ne_zero]
+    split_ifs with hkn
+    · rw [PowerSeries.coeff_mul]
+      symm
+      refine Finset.sum_nbij' (fun j => (n - j, j - (k + 1))) (fun p => n - p.1) ?_ ?_ ?_ ?_ ?_
+      · exact fun j hj => by
+          simp only [Finset.mem_Icc, Finset.HasAntidiagonal.mem_antidiagonal] at hj ⊢; lia
+      · rintro ⟨a, b⟩ hp
+        simp only [Finset.mem_Icc, Finset.HasAntidiagonal.mem_antidiagonal] at hp ⊢; lia
+      · exact fun j hj => by simp only [Finset.mem_Icc] at hj ⊢; lia
+      · rintro ⟨a, b⟩ hp
+        simp only [Finset.HasAntidiagonal.mem_antidiagonal, Prod.mk.injEq] at hp ⊢; lia
+      · intro j hj
+        rw [Finset.mem_Icc] at hj
+        rw [oneToeplitz, LeftProductionMatrix.prefixIdentity_apply_ge _ (by lia) (by lia)]
+        simp only [lowerToeplitz, toeplitz_apply, PowerSeries.coeff_mk]
+        rw [ite_eq_left (by lia), ite_eq_left (by lia)]
+        congr 2; lia
+    · rw [Finset.Icc_eq_empty (by lia)]
       simp
-      lia
-    rw [hempty]
-    simp
 
 /-- The Riordan array is lower triangular. -/
 theorem array_isLowerTriangular (d K : ℕ → ℝ) :

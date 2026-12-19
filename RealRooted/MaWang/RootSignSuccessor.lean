@@ -190,41 +190,28 @@ theorem rootSignSameDegree_of_coeff_eq_zero
     F.natDegree = m ∧ HasPosLeadingCoeff F ∧ StrictInterl f F ∧
       F.Splits ∧ HasSimpleRoots F ∧ (∀ r ∈ F.roots, r < 0) ∧
       ∀ k ≤ F.natDegree, 0 < F.coeff k := by
-  have hF_ne : F ≠ 0 := by
-    intro hzero
-    subst F
-    simp at hF_zero
-  have hF_le : F.natDegree ≤ m := natDegree_le_of_coeff_succ_eq_zero hF_ne hF_degree htop
+  have hF_ne : F ≠ 0 := by rintro rfl; simp at hF_zero
   obtain ⟨rs, hrs_len, hrs_sorted, hrs_root, hrs_neg⟩ :=
     exists_negative_root_list_of_endpoint_sign hf_splits hf_pos hf_degree hf_nodup
       hf_neg hF_zero hsign
-  have hrs_sub : (↑rs : Multiset ℝ) ≤ F.roots := by
-    rw [Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hrs_sorted.imp ne_of_lt))]
-    exact fun r hr => (mem_roots hF_ne).mpr (hrs_root r (Multiset.mem_coe.mp hr))
-  have hm_le : m ≤ F.natDegree := by
-    have hcard := Multiset.card_le_card hrs_sub
-    have hroot_card := card_roots' F
-    simpa [Multiset.coe_card, hrs_len] using hcard.trans hroot_card
-  have hF_deg : F.natDegree = m := by lia
+  have hrs_sub : (↑rs : Multiset ℝ) ≤ F.roots :=
+    (Multiset.le_iff_subset (Multiset.coe_nodup.mpr (hrs_sorted.imp ne_of_lt))).mpr
+      fun r hr => (mem_roots hF_ne).mpr (hrs_root r (Multiset.mem_coe.mp hr))
+  have hF_deg : F.natDegree = m :=
+    le_antisymm (natDegree_le_of_coeff_succ_eq_zero hF_ne hF_degree htop)
+      (by simpa [hrs_len] using (Multiset.card_le_card hrs_sub).trans (card_roots' F))
   obtain ⟨hF_splits, hF_nodup, hrs_eq⟩ :=
     roots_eq_of_strict_root_list hF_ne (hrs_len.trans hF_deg.symm) hrs_sorted hrs_root
-  have hF_neg : ∀ r ∈ F.roots, r < 0 := by
-    intro r hr
-    apply hrs_neg r
-    exact Multiset.mem_coe.mp (hrs_eq.symm ▸ hr)
-  have hprod := leadingCoeff_mul_coeff_pos_of_roots_neg
-    hF_splits hF_ne hF_neg (k := 0) (Nat.zero_le _)
-  have hcoeff_zero : F.coeff 0 = F.eval 0 := Polynomial.coeff_zero_eq_eval_zero F
+  have hF_neg : ∀ r ∈ F.roots, r < 0 := fun r hr =>
+    hrs_neg r (Multiset.mem_coe.mp (hrs_eq.symm ▸ hr))
   have hF_pos : HasPosLeadingCoeff F := by
-    rw [hcoeff_zero] at hprod
-    rcases mul_pos_iff.mp hprod with ⟨hpos, _⟩ | ⟨_, hneg⟩
-    · exact hpos
-    · exact (not_lt_of_ge hF_zero.le hneg).elim
-  have hstrict : StrictInterl f F :=
+    have := leadingCoeff_mul_coeff_pos_of_roots_neg
+      hF_splits hF_ne hF_neg (k := 0) (Nat.zero_le _)
+    rwa [Polynomial.coeff_zero_eq_eval_zero, mul_pos_iff_of_pos_right hF_zero] at this
+  exact ⟨hF_deg, hF_pos,
     strictInterl_of_eval_mul_derivative_nonpos hf_pos hf_splits hf_nodup hF_pos
-      (by lia) (by lia) fun r hr ↦ (hsign r hr).le
-  exact ⟨hF_deg, hF_pos, hstrict, hF_splits,
-    HasSimpleRoots.of_roots_nodup hF_ne hF_nodup, hF_neg,
+      (by lia) (by lia) fun r hr ↦ (hsign r hr).le,
+    hF_splits, HasSimpleRoots.of_roots_nodup hF_ne hF_nodup, hF_neg,
     positive_coeffs_of_splits_of_pos_of_roots_neg hF_splits hF_pos hF_neg⟩
 
 /-- A negative prospective coefficient forces one positive root in addition

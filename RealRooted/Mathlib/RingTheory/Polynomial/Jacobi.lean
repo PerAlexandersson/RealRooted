@@ -436,28 +436,16 @@ theorem shiftedJacobi_alpha_add_two (n : ℕ) (α β : ℝ) (hα : -1 < α) :
       C (n + α + β + 2) * X * shiftedJacobi n (α + 2) β -
         (C (α + 1) + C (α + β + 2 * n + 2) * X) *
           shiftedJacobi n (α + 1) β := by
-  rw [show C (n + α + β + 2) * X * shiftedJacobi n (α + 2) β =
-    C (n + α + β + 2) * (X * shiftedJacobi n (α + 2) β) by ring]
-  rw [show (C (α + 1) + C (α + β + 2 * n + 2) * X) *
-      shiftedJacobi n (α + 1) β =
-    C (α + 1) * shiftedJacobi n (α + 1) β +
-      C (α + β + 2 * n + 2) * (X * shiftedJacobi n (α + 1) β) by ring]
+  simp only [add_mul, mul_assoc]
   ext k
   cases k with
   | zero =>
       have hleft := succ_mul_ringChoose (n + α + 1) n
       have hright := succ_mul_choose_add (α + 1) n
-      rw [show (n : ℝ) + α + 1 - 1 = n + α by ring] at hleft
-      rw [show α + 1 + n = n + α + 1 by ring] at hright
       simp only [coeff_C_mul, coeff_sub, coeff_add, coeff_X_mul_zero]
       simp only [coeff_shiftedJacobi, ite_eq_left (Nat.zero_le n), pow_zero,
         Ring.choose_zero_right, Nat.sub_zero, one_mul]
-      have hchoose :
-          (n + α + 1) * Ring.choose (n + α) n =
-            (α + 1) * Ring.choose (n + α + 1) n := hleft.symm.trans hright
-      simp only [mul_zero, mul_one, add_zero, zero_sub]
-      rw [show (n : ℝ) + (α + 1) = n + α + 1 by ring]
-      simpa only [neg_mul] using congrArg Neg.neg hchoose
+      linear_combination (norm := ring_nf) hleft - hright
   | succ k =>
       rcases lt_trichotomy k n with hk | rfl | hk
       · exact coeff_shiftedJacobi_alpha_add_two_of_lt n k α β hα hk

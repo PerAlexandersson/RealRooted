@@ -58,32 +58,10 @@ theorem specializeRight_zero_paperDifferentialSum
             (applyMonomialDifferential m.1 f.1))) = T f
   simp_rw [specializeRight_zero_targetMul_input,
     eval_zero_applyMonomialDifferential_oneBox]
-  calc
-    ∑ m : OneBox sigma,
-        T (MvPolynomial.basisDegreeOfLE
-            (R := ℂ) (fun _ : sigma => 1) m) *
-          MvPolynomial.C (f.1.coeff m.1) =
-      ∑ m : OneBox sigma,
-        ((MvPolynomial.basisDegreeOfLE (R := ℂ)
-            (fun _ : sigma => 1)).repr f m) •
-          T (MvPolynomial.basisDegreeOfLE
-            (R := ℂ) (fun _ : sigma => 1) m) := by
-      apply Finset.sum_congr rfl
-      intro m _hm
-      rw [MvPolynomial.basisDegreeOfLE_repr_apply,
-        MvPolynomial.smul_eq_C_mul]
-      exact mul_comm _ _
-    _ = T
-        (∑ m : OneBox sigma,
-          ((MvPolynomial.basisDegreeOfLE (R := ℂ)
-              (fun _ : sigma => 1)).repr f m) •
-            MvPolynomial.basisDegreeOfLE
-              (R := ℂ) (fun _ : sigma => 1) m) := by
-      rw [map_sum]
-      apply Finset.sum_congr rfl
-      intro m _hm
-      rw [map_smul]
-    _ = T f := by rw [Module.Basis.sum_repr]
+  conv_rhs => rw [← (MvPolynomial.basisDegreeOfLE (R := ℂ) (fun _ : sigma => 1)).sum_repr f]
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [map_smul, MvPolynomial.basisDegreeOfLE_repr_apply, MvPolynomial.smul_eq_C_mul, mul_comm]
 
 end
 

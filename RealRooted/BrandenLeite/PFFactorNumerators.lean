@@ -188,38 +188,17 @@ theorem roots_regularizedKernelRow_mem_Icc
   let A := Matrix.diagonalTail (g * η) S
   have hcert := sourceBorder_certificate hg hη hG hH hGlower hHlower
     hGdiag hHdiag
-  have hlower : LowerTriangularMatrix.IsLowerTriangular A :=
-    diagonalTail_isLowerTriangular hcert.2.1
-  have hdiag : ∀ n, A n n = g * η :=
-    fun _ ↦ Matrix.diagonalTail_apply_diagonal (g * η) S hcert.2.2
-  have hA : Matrix.IsTotallyNonneg A :=
-    hcert.1.diagonalTail (mul_pos hg hη).le
   have hchain : chainPolynomial A (i.val + 1) =
-      X * regularizedKernelRow G H i := by
-    calc
-      chainPolynomial A (i.val + 1) =
-          chainPolynomial (Matrix.toLowerTriangularMatrix S)
-            (i.val + 1) := by
-        exact chainPolynomial_diagonalTail_eq_toLowerTriangularMatrix
-          (g * η) S (by lia)
-      _ = X * regularizedKernelRow G H i :=
-        chainPolynomial_sourceBorder_eq_X_mul_regularizedKernelRow
-          (g * η) G H i
+      X * regularizedKernelRow G H i :=
+    (chainPolynomial_diagonalTail_eq_toLowerTriangularMatrix (g * η) S (by lia)).trans
+      (chainPolynomial_sourceBorder_eq_X_mul_regularizedKernelRow (g * η) G H i)
   intro x hx
-  have hrowne : regularizedKernelRow G H i ≠ 0 := by
-    intro hzero
-    simp [hzero] at hx
-  have hchainne : chainPolynomial A (i.val + 1) ≠ 0 := by
-    rw [hchain]
-    exact mul_ne_zero X_ne_zero hrowne
-  have hxroot : (chainPolynomial A (i.val + 1)).IsRoot x := by
-    rw [hchain, Polynomial.IsRoot.def, Polynomial.eval_mul]
-    have hxrow := (Polynomial.mem_roots hrowne).mp hx
-    simp only [Polynomial.eval_X, mul_eq_zero]
-    exact Or.inr hxrow
-  exact roots_chainPolynomial_mem_Icc_of_pos_constantDiagonal
-    (mul_pos hg hη) hlower hdiag hA (i.val + 1) x
-      ((Polynomial.mem_roots hchainne).mpr hxroot)
+  refine roots_chainPolynomial_mem_Icc_of_pos_constantDiagonal
+    (mul_pos hg hη) (diagonalTail_isLowerTriangular hcert.2.1)
+    (fun _ ↦ Matrix.diagonalTail_apply_diagonal (g * η) S hcert.2.2)
+    (hcert.1.diagonalTail (mul_pos hg hη).le) (i.val + 1) x ?_
+  rw [hchain, Polynomial.roots_mul (mul_ne_zero X_ne_zero (ne_zero_of_mem_roots hx))]
+  exact Multiset.mem_add.2 (Or.inr hx)
 
 /-- Entrywise convergence of both finite factors gives coefficientwise
 convergence of their regularized kernel rows. -/

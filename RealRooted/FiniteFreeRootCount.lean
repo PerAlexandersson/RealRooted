@@ -559,6 +559,15 @@ private theorem le_listMax {x : ℝ} :
       · exact le_max_left _ _
       · exact (le_listMax hx).trans (le_max_right _ _)
 
+/-- A monic split polynomial of degree `d` is the root polynomial of a sorted list. -/
+private theorem exists_sorted_root_list {P : ℝ[X]} {d : ℕ} (hM : P.Monic) (hS : P.Splits)
+    (hdeg : P.natDegree = d) : ∃ ps : List ℝ, ps.Pairwise (· ≤ ·) ∧ ps.length = d ∧
+      (↑ps : Multiset ℝ) = P.roots ∧ rootPolynomial (↑ps : Multiset ℝ) = P := by
+  have hs : (↑(P.roots.sort (· ≤ ·)) : Multiset ℝ) = P.roots := Multiset.sort_eq _ _
+  refine ⟨P.roots.sort (· ≤ ·), Multiset.pairwise_sort _ _, ?_, hs, ?_⟩
+  · simp [Polynomial.splits_iff_card_roots.mp hS, hdeg]
+  · simpa [hs, rootPolynomial] using (hS.eq_prod_roots_of_monic hM).symm
+
 /-- Strict-upper root-count contraction for Schur--Szegő composition with a
 reflected PF factor.  The hypothesis uses closed upper counts so repeated roots
 at the threshold are handled without a genericity assumption. -/
@@ -577,38 +586,15 @@ theorem rootCountAbove_schurSzegoComp_reflect_le_add
       ((schurSzegoComp d Q (reflect d p)).roots.filter (t < ·)).card ≤
         ((schurSzegoComp d P (reflect d p)).roots.filter
           (t < ·)).card + ell := by
-  let ps := P.roots.sort (· ≤ ·)
-  let qs := Q.roots.sort (· ≤ ·)
-  let M := max (listMax ps) (listMax qs)
-  have hps_pair : ps.Pairwise (· ≤ ·) := Multiset.pairwise_sort _ _
-  have hqs_pair : qs.Pairwise (· ≤ ·) := Multiset.pairwise_sort _ _
-  have hps_len : ps.length = d := by simp [ps, Polynomial.splits_iff_card_roots.mp hPsplit, hPdeg]
-  have hqs_len : qs.length = d := by simp [qs, Polynomial.splits_iff_card_roots.mp hQsplit, hQdeg]
-  have hlen : ps.length = qs.length := hps_len.trans hqs_len.symm
-  have hMps : ∀ r ∈ ps, r ≤ M :=
-    fun _ hr => (le_listMax hr).trans (le_max_left _ _)
-  have hMqs : ∀ r ∈ qs, r ≤ M :=
-    fun _ hr => (le_listMax hr).trans (le_max_right _ _)
-  have hcount_lists : ∀ x : ℝ,
-      (qs.filter (x ≤ ·)).length ≤ (ps.filter (x ≤ ·)).length + ell := by
-    intro x
-    have hx := hcount x
-    have hPsort : (↑ps : Multiset ℝ) = P.roots := Multiset.sort_eq P.roots (· ≤ ·)
-    have hQsort : (↑qs : Multiset ℝ) = Q.roots := Multiset.sort_eq Q.roots (· ≤ ·)
-    rwa [← hPsort, ← hQsort, Multiset.filter_coe, Multiset.filter_coe] at hx
-  have hcontract := rootCountAbove_map_le_add_of_input_offset
+  obtain ⟨ps, hps_pair, hps_len, hPs, hPpoly⟩ := exists_sorted_root_list hPmonic hPsplit hPdeg
+  obtain ⟨qs, hqs_pair, hqs_len, hQs, hQpoly⟩ := exists_sorted_root_list hQmonic hQsplit hQdeg
+  simpa [hPpoly, hQpoly] using rootCountAbove_map_le_add_of_input_offset
     (T := fun f => schurSzegoComp d f (reflect d p))
-    (schurSzegoComp_reflect_preservesFullDegreeRootMoves
-      hd hp hpdeg hp0 hp1)
-    hps_pair hqs_pair hlen hps_len (by simpa [hps_len] using hell)
-    hMps hMqs hcount_lists
-  have hPpoly : rootPolynomial (ps : Multiset ℝ) = P := by
-    rw [show (↑ps : Multiset ℝ) = P.roots by simp [ps]]
-    simpa [rootPolynomial] using (hPsplit.eq_prod_roots_of_monic hPmonic).symm
-  have hQpoly : rootPolynomial (qs : Multiset ℝ) = Q := by
-    rw [show (↑qs : Multiset ℝ) = Q.roots by simp [qs]]
-    simpa [rootPolynomial] using (hQsplit.eq_prod_roots_of_monic hQmonic).symm
-  simpa [hPpoly, hQpoly] using hcontract
+    (schurSzegoComp_reflect_preservesFullDegreeRootMoves hd hp hpdeg hp0 hp1)
+    hps_pair hqs_pair (hps_len.trans hqs_len.symm) hps_len (by simpa [hps_len] using hell)
+    (fun _ hr => (le_listMax hr).trans (le_max_left _ _))
+    (fun _ hr => (le_listMax hr).trans (le_max_right _ _))
+    fun x => by simpa [← hPs, ← hQs, Multiset.filter_coe] using hcount x
 
 /-! ## Signed reciprocal root counts -/
 

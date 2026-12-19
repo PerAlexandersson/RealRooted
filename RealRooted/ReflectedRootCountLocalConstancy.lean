@@ -92,40 +92,19 @@ theorem rightFamily_card_roots_Ioo_eq_zero_param_of_degree_bound
   have hfamily_comp (eta : ℝ) :
       f' + C eta * g' = (f + C eta * g).comp (X + C a) := by
     simp [f', g', Polynomial.add_comp, Polynomial.mul_comp]
-  have hN' : ∀ eta ∈ Set.Icc (0 : ℝ) μ, (f' + C eta * g').natDegree ≤ N := by
-    intro eta heta
-    rw [hfamily_comp, Polynomial.natDegree_comp]
-    simpa using hN eta heta
-  have hzero' : ∀ eta ∈ Set.Icc (0 : ℝ) μ, (f' + C eta * g').coeff 0 ≠ 0 := by
-    intro eta heta
-    rw [hfamily_comp]
-    simpa [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_comp] using
-      haroot eta heta
-  have hsplit' : ∀ eta ∈ Set.Icc (0 : ℝ) μ, (f' + C eta * g').Splits := by
-    intro eta heta
-    rw [hfamily_comp]
-    exact (hsplit eta heta).comp_X_add_C a
-  have hbroot' : ∀ eta ∈ Set.Icc (0 : ℝ) μ,
-      ¬ (f' + C eta * g').IsRoot (b - a) := by
-    intro eta heta
-    rw [hfamily_comp]
-    intro hroot
-    apply hbroot eta heta
-    change eval b (f + C eta * g) = 0
-    change eval (b - a) ((f + C eta * g).comp (X + C a)) = 0 at hroot
-    simpa [Polynomial.eval_comp] using hroot
   have hshifted := rightFamily_card_roots_Ioo_zero_eq_zero_param_of_degree_bound
     (f := f') (g := g') (b := b - a) (sub_pos.mpr hab) hμ
-    hN' hzero' hsplit' hbroot'
-  have htop := card_roots_comp_X_add_C_Ioo (f + C μ * g) a b
-  have hbase := card_roots_comp_X_add_C_Ioo f a b
-  calc
-    ((f + C μ * g).roots.filter (fun r ↦ a < r ∧ r < b)).card =
-        (((f + C μ * g).comp (X + C a)).roots.filter
-          (fun r ↦ 0 < r ∧ r < b - a)).card := htop.symm
-    _ = ((f' + C μ * g').roots.filter (fun r ↦ 0 < r ∧ r < b - a)).card := by rw [hfamily_comp]
-    _ = (f'.roots.filter (fun r ↦ 0 < r ∧ r < b - a)).card := hshifted
-    _ = (f.roots.filter (fun r ↦ a < r ∧ r < b)).card := hbase
+    (fun eta h => by rw [hfamily_comp, Polynomial.natDegree_comp]; simpa using hN eta h)
+    (fun eta h => by
+      rw [hfamily_comp]
+      simpa [Polynomial.coeff_zero_eq_eval_zero, Polynomial.eval_comp] using haroot eta h)
+    (fun eta h => by rw [hfamily_comp]; exact (hsplit eta h).comp_X_add_C a)
+    fun eta h hroot => hbroot eta h (by
+      rw [hfamily_comp] at hroot
+      simpa [Polynomial.eval_comp] using hroot)
+  rw [← card_roots_comp_X_add_C_Ioo (f + C μ * g) a b, ← hfamily_comp,
+    ← card_roots_comp_X_add_C_Ioo f a b]
+  exact hshifted
 
 /-- Root counts in a bounded open interval are constant along a split affine
 family whose endpoints stay root-free, with the common degree bound inferred

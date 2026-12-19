@@ -265,7 +265,7 @@ private theorem card_roots_toFinset_sub_C_mul_derivative_ge (p q : ℝ[X])
 
 /-- Equal reciprocal-root sums at two roots force those roots to be separated
 by the original root gap. -/
-private lemma roots_pairwise_gap_of_reciprocal_sum (p q : ℝ[X]) (hp0 : p ≠ 0)
+private theorem roots_pairwise_gap_of_reciprocal_sum (p q : ℝ[X]) (hp0 : p ≠ 0)
     (S : Finset ℝ) (hmemS : ∀ u, u ∈ S ↔ p.IsRoot u) (δ : ℝ)
     (hgap : ∀ r ∈ p.roots, ∀ s ∈ p.roots, r ≠ s → δ ≤ |r - s|)
     (c : ℝ) (hc : c ≠ 0)
@@ -277,41 +277,28 @@ private lemma roots_pairwise_gap_of_reciprocal_sum (p q : ℝ[X]) (hp0 : p ≠ 0
     by_contra hlt
     push Not at hlt
     have hFy := hqF y hy
-    have hFy' := hqF y' hy'
     have hSne : S.card ≠ 0 := by
       intro h0
       simp [Finset.card_eq_zero.mp h0] at hFy
-    have heq : ∑ s ∈ S, 1 / (y - s) = ∑ s ∈ S, 1 / (y' - s) := by
-      have hzero :
-          c * (∑ s ∈ S, 1 / (y - s) - ∑ s ∈ S, 1 / (y' - s)) = 0 := by
-        rw [mul_sub]
-        linarith
-      have := (mul_eq_zero.mp hzero).resolve_left hc
-      linarith
-    set x := S.orderEmbOfFin rfl with hxdef
-    have hxroot : ∀ i, p.IsRoot (x i) :=
+    have heq := mul_left_cancel₀ hc (hFy.trans (hqF y' hy').symm)
+    have hxroot : ∀ i, p.IsRoot (S.orderEmbOfFin rfl i) :=
       fun i => (hmemS _).mp (S.orderEmbOfFin_mem rfl i)
-    have hx : StrictMono x := (S.orderEmbOfFin rfl).strictMono
     rw [← sum_orderEmbOfFin S rfl (fun s => 1 / (y - s)),
       ← sum_orderEmbOfFin S rfl (fun s => 1 / (y' - s))] at heq
-    refine key x hx δ ?_ y y' hyy (by linarith) ?_ ?_ hSne heq
+    refine key (S.orderEmbOfFin rfl) (S.orderEmbOfFin rfl).strictMono δ ?_ y y' hyy
+      (by linarith) ?_ ?_ hSne heq
     · intro i j hij
-      have hlt' := hx hij
-      have hr := hgap (x i) ((mem_roots hp0).mpr (hxroot i)) (x j)
-        ((mem_roots hp0).mpr (hxroot j)) hlt'.ne
-      rw [abs_sub_comm, abs_of_pos (by linarith)] at hr
+      have hr := hgap _ ((mem_roots hp0).mpr (hxroot i)) _
+        ((mem_roots hp0).mpr (hxroot j)) ((S.orderEmbOfFin rfl).strictMono hij).ne
+      rw [abs_sub_comm, abs_of_pos (sub_pos.2 ((S.orderEmbOfFin rfl).strictMono hij))] at hr
       linarith
     · exact fun i h => hq0 y hy (h ▸ hxroot i)
     · exact fun i h => hq0 y' hy' (h ▸ hxroot i)
   intro r hr s hs hrs
-  have hqne : q ≠ 0 := ne_zero_of_mem_roots hr
-  have hr' := (mem_roots hqne).mp hr
-  have hs' := (mem_roots hqne).mp hs
+  simp only [mem_roots (ne_zero_of_mem_roots hr)] at hr hs
   rcases lt_or_gt_of_ne hrs with h | h
-  · rw [abs_sub_comm, abs_of_pos (by linarith)]
-    exact hmesh r s h hr' hs'
-  · rw [abs_of_pos (by linarith)]
-    exact hmesh s r h hs' hr'
+  · exact (hmesh r s h hr hs).trans (le_abs.2 (Or.inr (by linarith)))
+  · exact (hmesh s r h hs hr).trans (le_abs.2 (Or.inl le_rfl))
 
 private theorem sub_C_mul_derivative_of_pos (p : ℝ[X]) (hp : p.Splits)
     (hnd : p.roots.Nodup) (δ : ℝ)
