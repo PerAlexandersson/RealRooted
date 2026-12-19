@@ -204,7 +204,7 @@ theorem PositiveSplitRootCountPair.xSub_splits_of_roots_sort_of_right_successor_
 
 /-- The exterior-tail credits close the right-successor endpoint
 when the left root list has a single distinct location. -/
-private lemma splits_of_extremal_left_root_right_successor {p q : ℝ[X]}
+private theorem splits_of_extremal_left_root_right_successor {p q : ℝ[X]}
     (hpair : PositiveSplitRootCountPair p q)
     (hp_nonneg : HasNonnegCoeffs p) (hq_nonneg : HasNonnegCoeffs q)
     (hno : NoCommonRoots p q) {a μ : ℝ}
@@ -215,45 +215,27 @@ private lemma splits_of_extremal_left_root_right_successor {p q : ℝ[X]}
     (hL_le : (q.roots.filter (fun x => x < a)).card ≤ 2) :
     (X * p - C μ * q).Splits := by
   let L := (q.roots.filter (fun x => x < a)).card
-  let U := (q.roots.filter (a < ·)).card
-  let P := X * p - C μ * q
-  let lowerTail := (P.roots.filter (fun x => x ≤ a)).card
-  let upperTail := (P.roots.filter (fun x => a ≤ x)).card
   refine hno.xSub_splits_of_natDegree_le_card_tails hhead.1 hμ ?_
-  change P.natDegree ≤ lowerTail + upperTail
-  have hupper_nonpos : ∀ y ∈ q.roots, a < y → y ≤ 0 :=
+  have hnp : ∀ y ∈ q.roots, a < y → y ≤ 0 :=
     fun y hy _ => roots_nonpos_of_hasNonnegCoeffs hq_nonneg y hy
-  have hlo : L - 1 ≤ lowerTail := by
-    by_cases hL : L = 2
-    · have hcredit := hpair.one_le_card_xSub_le_of_card_right_roots_lt_head_eq_two
-        hq_nonneg hno hhead.1 hhead.2 hdeg hL hμ
-      simpa only [hL, Nat.reduceSub] using hcredit
-    · have : L ≤ 1 := by lia
-      exact (by simp only [Nat.sub_eq_zero_of_le this]; exact Nat.zero_le _)
-  have hup : U ≤ upperTail :=
-    hpair.card_right_roots_gt_le_card_xSub_ge_of_left_largest_root_nonpos
-      hno ha_largest hμ hupper_nonpos
-  rcases lt_trichotomy (p.leadingCoeff - μ * q.leadingCoeff) 0 with
-    hneg | hzero | hpos
-  · have hdegree : P.natDegree = q.natDegree :=
-      hpair.natDegree_X_mul_sub_C_mul_eq_right_natDegree_of_right_natDegree_eq_left_add_one
-        hdeg hneg.ne
-    have hlo' : L ≤ lowerTail :=
-      hpair.card_right_roots_lt_head_le_card_xSub_le_of_top_coeff_neg
-        hp_nonneg hno hhead.1 hhead.2 hdeg hneg hμ
-    rw [hdegree]
+  have hlo := fun hL : (q.roots.filter (fun x => x < a)).card = 2 =>
+    hpair.one_le_card_xSub_le_of_card_right_roots_lt_head_eq_two
+      hq_nonneg hno hhead.1 hhead.2 hdeg hL hμ
+  have hup := hpair.card_right_roots_gt_le_card_xSub_ge_of_left_largest_root_nonpos
+    hno ha_largest hμ hnp
+  rcases lt_trichotomy (p.leadingCoeff - μ * q.leadingCoeff) 0 with hneg | hzero | hpos
+  · have := hpair.natDegree_X_mul_sub_C_mul_eq_right_natDegree_of_right_natDegree_eq_left_add_one
+      hdeg hneg.ne
+    have := hpair.card_right_roots_lt_head_le_card_xSub_le_of_top_coeff_neg
+      hp_nonneg hno hhead.1 hhead.2 hdeg hneg hμ
     lia
-  · have hdegree : P.natDegree < q.natDegree :=
-      hpair.natDegree_X_mul_sub_C_mul_lt_right_natDegree_of_right_natDegree_eq_left_add_one
-        hdeg hzero
+  · have := hpair.natDegree_X_mul_sub_C_mul_lt_right_natDegree_of_right_natDegree_eq_left_add_one
+      hdeg hzero
     lia
-  · have hdegree : P.natDegree = q.natDegree :=
-      hpair.natDegree_X_mul_sub_C_mul_eq_right_natDegree_of_right_natDegree_eq_left_add_one
-        hdeg hpos.ne'
-    have hup' : U + 1 ≤ upperTail :=
-      hpair.upper_nonpos_tail_add_one_le_card_xSub_ge_of_top_coeff_pos
-        hno ha_largest hμ hdeg hpos hupper_nonpos
-    rw [hdegree]
+  · have := hpair.natDegree_X_mul_sub_C_mul_eq_right_natDegree_of_right_natDegree_eq_left_add_one
+      hdeg hpos.ne'
+    have := hpair.upper_nonpos_tail_add_one_le_card_xSub_ge_of_top_coeff_pos
+      hno ha_largest hμ hdeg hpos hnp
     lia
 
 /-- No-common-root branch of the right-successor x-subtraction family, in the

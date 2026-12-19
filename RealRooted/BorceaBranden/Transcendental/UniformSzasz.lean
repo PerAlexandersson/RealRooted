@@ -116,55 +116,38 @@ private lemma le_exp_sq (r : ℝ) : r ≤ Real.exp (r ^ 2) := by
   nlinarith [sq_nonneg (r - 1)]
 
 omit [Fintype σ] in
-private lemma uniformBound_step [Finite σ] (a : (σ →₀ ℕ) → ℂ) (i : σ)
+private theorem uniformBound_step [Finite σ] (a : (σ →₀ ℕ) → ℂ) (i : σ)
     (h1 : UniformBound (fun α => if α i = 0 then a α else 0))
     (h2 : UniformBound (fun α => ((α i : ℂ) + 1) * a (α + Finsupp.single i 1))) :
     UniformBound a := by
   classical
   let := Fintype.ofFinite σ
   intro κ f hcoef hκ hst
-  obtain ⟨B1, C1, m1, hb1⟩ := h1 κ
-    (fun m => MvPolynomial.specializeZero i (f m))
+  obtain ⟨B1, C1, m1, hb1⟩ := h1 κ (fun m => MvPolynomial.specializeZero i (f m))
     (fun m α => by
       rw [MvPolynomial.coeff_specializeZero, hcoef]
       by_cases h : α i = 0 <;> simp [h])
-    hκ
-    (fun m => by
-      rcases hst m with h | h
-      · exact Or.symm (h.specializeZero_zero_or_general i)
-      · right; simp [h])
+    hκ (fun m => (hst m).elim (fun h => (h.specializeZero_zero_or_general i).symm)
+      fun h => Or.inr (by simp [h]))
   obtain ⟨B2, C2, m2, hb2⟩ := h2 (fun m α => κ m (α + Finsupp.single i 1))
     (fun m => MvPolynomial.pderiv i (f m))
     (fun m α => by rw [MvPolynomial.coeff_pderiv, hcoef]; ring)
-    (fun α => hκ _)
-    (fun m => by
-      rcases hst m with h | h
-      · exact Or.symm (h.pderiv_zero_or_of_finite i)
-      · right; simp [h])
+    (fun α => hκ _) (fun m => (hst m).elim (fun h => (h.pderiv_zero_or_of_finite i).symm)
+      fun h => Or.inr (by simp [h]))
   refine ⟨max B1 0 + max B2 0, max C1 (C2 + 1), max m1 m2, fun m hm r hr z hz => ?_⟩
-  have hm1 : m ≥ m1 := le_trans (le_max_left _ _) hm
-  have hm2 : m ≥ m2 := le_trans (le_max_right _ _) hm
-  have key := norm_eval_le_specializeZero_add i (f m) (hb2 m hm2 r hr) z hz
-  have e1 := hb1 m hm1 r hr z hz
-  have hr2 : 0 ≤ r ^ 2 := sq_nonneg r
+  have key := norm_eval_le_specializeZero_add i (f m)
+    (hb2 m ((le_max_right _ _).trans hm) r hr) z hz
+  have e1 := hb1 m ((le_max_left _ _).trans hm) r hr z hz
   have x1 : B1 * Real.exp (C1 * r ^ 2) ≤ max B1 0 * Real.exp (max C1 (C2 + 1) * r ^ 2) := by
-    apply mul_le_mul (le_max_left _ _) _ (Real.exp_pos _).le (le_max_right _ _)
-    exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right (le_max_left _ _) hr2)
+    gcongr <;> apply le_max_left
   have x2 : r * (B2 * Real.exp (C2 * r ^ 2)) ≤
-      max B2 0 * Real.exp (max C1 (C2 + 1) * r ^ 2) := by
+      max B2 0 * Real.exp (max C1 (C2 + 1) * r ^ 2) :=
     calc
-      _ ≤ r * (max B2 0 * Real.exp (C2 * r ^ 2)) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le) hr
-      _ ≤ Real.exp (r ^ 2) * (max B2 0 * Real.exp (C2 * r ^ 2)) :=
-        mul_le_mul_of_nonneg_right (le_exp_sq r)
-          (mul_nonneg (le_max_right _ _) (Real.exp_pos _).le)
+      _ ≤ r * (max B2 0 * Real.exp (C2 * r ^ 2)) := by gcongr; apply le_max_left
+      _ ≤ Real.exp (r ^ 2) * (max B2 0 * Real.exp (C2 * r ^ 2)) := by gcongr; exact le_exp_sq r
       _ = max B2 0 * Real.exp ((C2 + 1) * r ^ 2) := by
         rw [add_mul, one_mul, Real.exp_add]; ring
-      _ ≤ max B2 0 * Real.exp (max C1 (C2 + 1) * r ^ 2) :=
-        mul_le_mul_of_nonneg_left
-          (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right (le_max_right _ _) hr2))
-          (le_max_right _ _)
+      _ ≤ _ := by gcongr; apply le_max_right
   rw [add_mul]
   linarith
 

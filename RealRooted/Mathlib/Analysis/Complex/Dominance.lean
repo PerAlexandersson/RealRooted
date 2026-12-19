@@ -148,46 +148,33 @@ theorem HasNondegenerateDominance.dense_unique_dominant {κ : Type*}
     Dense {z : D | ∃ i ∈ s, α i z ≠ 0 ∧ β i z ≠ 0 ∧
       ∀ k ∈ s, k ≠ i → ‖β k z‖ < ‖β i z‖} := by
   classical
-  let t := (s.product s).filter fun ij => ij.1 ≠ ij.2
   let T : κ × κ → Set D := fun ij =>
     {z | (∀ k ∈ s, ‖β k z‖ ≤ ‖β ij.1 z‖) ∧
       (∀ k ∈ s, ‖β k z‖ ≤ ‖β ij.2 z‖)}
   let Z : κ → Set D := fun k => {z | α k z = 0} ∪ {z | β k z = 0}
-  have hT : ∀ ij ∈ t, IsNowhereDense (T ij) := by
-    intro ij hij
-    obtain ⟨hmem, hne⟩ := Finset.mem_filter.mp hij
-    obtain ⟨hi, hj⟩ := Finset.mem_product.mp hmem
+  have hT : ∀ ij ∈ s.offDiag, IsNowhereDense (T ij) := fun ij hij => by
+    obtain ⟨hi, hj, hne⟩ := Finset.mem_offDiag.mp hij
     exact nowhereDense_two_dominant s β hDo hDc hβ hβne hnd hi hj hne
-  have hZ : ∀ k ∈ s, IsNowhereDense (Z k) := by
-    intro k hk
-    have hzero : ∀ (f : ℂ → ℂ), AnalyticOnNhd ℂ f D → (∃ z ∈ D, f z ≠ 0) →
-        IsNowhereDense {z : D | f z = 0} := by
-      intro f hf hne
-      have hfc : Continuous (fun z : D => f z) := hf.continuousOn.domRestrict
-      apply (isClosed_eq hfc continuous_const).isNowhereDense_iff.mpr
-      apply interior_eq_empty_iff_dense_compl.mpr
-      simpa only [compl_ofPred] using dense_ne_zero hDo hDc hf hne
-    exact (hzero (α k) (hα k hk) (hαne k hk)).union
-      (hzero (β k) (hβ k hk) (hβne k hk))
+  have hzero (f : ℂ → ℂ) (hf : AnalyticOnNhd ℂ f D) (hne : ∃ z ∈ D, f z ≠ 0) :
+      IsNowhereDense {z : D | f z = 0} := by
+    apply (isClosed_eq (show Continuous fun z : D => f z from hf.continuousOn.domRestrict)
+      continuous_const).isNowhereDense_iff.mpr
+    apply interior_eq_empty_iff_dense_compl.mpr
+    simpa only [compl_ofPred] using dense_ne_zero hDo hDc hf hne
+  have hZ : ∀ k ∈ s, IsNowhereDense (Z k) := fun k hk =>
+    (hzero (α k) (hα k hk) (hαne k hk)).union (hzero (β k) (hβ k hk) (hβne k hk))
   have hbad := (IsNowhereDense.biUnion hT).union (IsNowhereDense.biUnion hZ)
-  have hdense : Dense ((⋃ ij ∈ t, T ij) ∪ (⋃ k ∈ s, Z k))ᶜ :=
+  have hdense : Dense ((⋃ ij ∈ s.offDiag, T ij) ∪ (⋃ k ∈ s, Z k))ᶜ :=
     interior_eq_empty_iff_dense_compl.mp
       (Set.eq_empty_of_subset_empty (hbad ▸ interior_mono subset_closure))
-  apply hdense.mono
-  intro z hz
+  refine hdense.mono fun z hz => ?_
   obtain ⟨i, hi, himax⟩ := s.exists_max_image (fun k => ‖β k z‖) hs
-  have hnz : ∀ k ∈ s, α k z ≠ 0 ∧ β k z ≠ 0 := by
-    intro k hk
-    constructor
-    · exact fun h => hz (Or.inr (mem_iUnion₂.mpr ⟨k, hk, Or.inl h⟩))
-    · exact fun h => hz (Or.inr (mem_iUnion₂.mpr ⟨k, hk, Or.inr h⟩))
+  have hnz (k : κ) (hk : k ∈ s) : α k z ≠ 0 ∧ β k z ≠ 0 :=
+    ⟨fun h => hz (Or.inr (mem_iUnion₂.mpr ⟨k, hk, Or.inl h⟩)),
+      fun h => hz (Or.inr (mem_iUnion₂.mpr ⟨k, hk, Or.inr h⟩))⟩
   refine ⟨i, hi, (hnz i hi).1, (hnz i hi).2, fun k hk hki => ?_⟩
-  apply lt_of_le_of_ne (himax k hk)
-  intro heq
-  apply hz
-  left
-  refine mem_iUnion₂.mpr ⟨(k, i), Finset.mem_filter.mpr
-    ⟨Finset.mem_product.mpr ⟨hk, hi⟩, hki⟩, ?_⟩
-  exact ⟨fun l hl => (himax l hl).trans_eq heq.symm, himax⟩
+  refine lt_of_le_of_ne (himax k hk) fun heq => hz (Or.inl (mem_iUnion₂.mpr ?_))
+  exact ⟨(k, i), Finset.mem_offDiag.mpr ⟨hk, hi, hki⟩,
+    fun l hl => (himax l hl).trans_eq heq.symm, himax⟩
 
 end Complex

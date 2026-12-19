@@ -112,20 +112,12 @@ theorem strictInterl_of_wronskian_eval_nonneg {f g : ℝ[X]}
     subst hn
     by_cases hcommon : ∃ r, f.IsRoot r ∧ g.IsRoot r
     · obtain ⟨r, hrf, hrg⟩ := hcommon
-      have hf_factor : (X - C r) * (f /ₘ (X - C r)) = f :=
-        mul_divByMonic_eq_iff_isRoot.mpr hrf
-      have hg_factor : (X - C r) * (g /ₘ (X - C r)) = g :=
-        mul_divByMonic_eq_iff_isRoot.mpr hrg
-      have hf₁_pos := hf_pos.divByMonic_X_sub_C hrf
-      have hg₁_pos := hg_pos.divByMonic_X_sub_C hrg
-      have hf_deg_pos : 0 < f.natDegree :=
-        natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hf_pos.ne_zero hrf)
-      have hg_deg_pos : 0 < g.natDegree :=
-        natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hg_pos.ne_zero hrg)
-      have hf₁_splits : (f /ₘ (X - C r)).Splits := by
-        rwa [← splits_X_sub_C_mul_iff (a := r), hf_factor]
-      have hg₁_splits : (g /ₘ (X - C r)).Splits := by
-        rwa [← splits_X_sub_C_mul_iff (a := r), hg_factor]
+      have hf_factor : (X - C r) * (f /ₘ (X - C r)) = f := mul_divByMonic_eq_iff_isRoot.mpr hrf
+      have hg_factor : (X - C r) * (g /ₘ (X - C r)) = g := mul_divByMonic_eq_iff_isRoot.mpr hrg
+      have hdf := natDegree_divByMonic_X_sub_C f r
+      have hdg := natDegree_divByMonic_X_sub_C g r
+      have hf_deg_pos := natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hf_pos.ne_zero hrf)
+      have hg_deg_pos := natDegree_pos_iff_degree_pos.mpr (degree_pos_of_root hg_pos.ne_zero hrg)
       have hmult₁ : ∀ s, (f /ₘ (X - C r)).rootMultiplicity s ≤
           (g /ₘ (X - C r)).rootMultiplicity s + 1 := by
         intro s
@@ -138,16 +130,11 @@ theorem strictInterl_of_wronskian_eval_nonneg {f g : ℝ[X]}
         refine eval_nonneg_of_forall_ne (r := r) fun t ht ↦ ?_
         have h := hW t
         rw [← hf_factor, ← hg_factor, wronskian_mul_both, eval_mul, eval_pow] at h
-        have hpos : 0 < ((X - C r).eval t) ^ 2 := by
-          rw [eval_sub, eval_X, eval_C]
-          exact lt_of_le_of_ne (sq_nonneg _) (pow_ne_zero 2 (sub_ne_zero.mpr ht)).symm
-        exact (mul_nonneg_iff_of_pos_left hpos).mp h
-      have hrec := ih (f /ₘ (X - C r)).natDegree
-        (by rw [natDegree_divByMonic_X_sub_C]; lia) hf₁_pos hg₁_pos hf₁_splits hg₁_splits
-        (by rw [natDegree_divByMonic_X_sub_C, natDegree_divByMonic_X_sub_C]; lia)
-        (by rw [natDegree_divByMonic_X_sub_C, natDegree_divByMonic_X_sub_C]; lia)
-        hmult₁ hW₁ rfl
-      exact hrec.of_cofactor_of_common_root hrf hrg
+        exact (mul_nonneg_iff_of_pos_left (by simpa using sq_pos_iff.mpr (sub_ne_zero.mpr ht))).mp h
+      exact (ih (f /ₘ (X - C r)).natDegree (by lia) (hf_pos.divByMonic_X_sub_C hrf)
+        (hg_pos.divByMonic_X_sub_C hrg) (by rwa [← splits_X_sub_C_mul_iff (a := r), hf_factor])
+        (by rwa [← splits_X_sub_C_mul_iff (a := r), hg_factor]) (by lia) (by lia) hmult₁ hW₁
+        rfl).of_cofactor_of_common_root hrf hrg
     · push Not at hcommon
       exact strictInterl_of_wronskian_eval_nonneg_of_forall_not_isRoot hf_pos hg_pos
         hf_splits hg_splits hdeg_le hdeg hmult hW hcommon

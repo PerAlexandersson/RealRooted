@@ -217,46 +217,27 @@ theorem IsStrictlyHurwitzStable.wronskian_rotatedParts_pos_of_evenShape
           (hurwitzRotatedOddPart odd).derivative.eval x := by
   let s : ℝ := (-1 : ℝ) ^ even.natDegree
   have hs0 : s ≠ 0 := by simp [s]
-  have hsquare : s * s = 1 := by
-    dsimp [s]
-    rw [← pow_add]
-    simp [← two_mul]
+  have hsquare : s * s = 1 := by simp [s, ← pow_add, ← two_mul]
   have hsign : s = -((-1 : ℝ) ^ odd.natDegree) := by
     simp only [s, hdegree, pow_succ]
     ring
-  have hevenPos : HasPosLeadingCoeff
-      (Polynomial.C s * hurwitzRotatedEvenPart even) :=
-    by simpa only [s] using
-      hasPosLeadingCoeff_sign_mul_hurwitzRotatedEvenPart heven
-  have hoddPos : HasPosLeadingCoeff
-      (Polynomial.C s * hurwitzRotatedOddPart odd) := by
-    rw [hsign]
-    exact hasPosLeadingCoeff_neg_sign_mul_hurwitzRotatedOddPart hodd
   obtain ⟨hoddSimple, hevenSimple⟩ :=
     h.hasSimpleRoots_rotatedParts_of_evenShape hodd heven hdegree
-  have hevenNodup :
-      (Polynomial.C s * hurwitzRotatedEvenPart even).roots.Nodup := by
-    simpa only [Polynomial.roots_C_mul _ hs0] using hevenSimple.roots_nodup
-  have hoddNodup :
-      (Polynomial.C s * hurwitzRotatedOddPart odd).roots.Nodup := by
-    simpa only [Polynomial.roots_C_mul _ hs0] using hoddSimple.roots_nodup
-  have hno (r : ℝ) :
-      (Polynomial.C s * hurwitzRotatedEvenPart even).IsRoot r →
-        ¬ (Polynomial.C s * hurwitzRotatedOddPart odd).IsRoot r := by
-    simpa only [Polynomial.IsRoot.def, Polynomial.eval_mul,
-      Polynomial.eval_C, mul_eq_zero, hs0, false_or] using
-      fun he ho ↦ h.noCommonRoot_rotatedParts r ⟨he, ho⟩
-  have hW := wronskian_pos_of_strictInterl_succ hevenPos hoddPos
+  have hW := wronskian_pos_of_strictInterl_succ
+    (by simpa only [s] using hasPosLeadingCoeff_sign_mul_hurwitzRotatedEvenPart heven)
+    (by rw [hsign]; exact hasPosLeadingCoeff_neg_sign_mul_hurwitzRotatedOddPart hodd)
     (by
-      rw [Polynomial.natDegree_C_mul hs0,
-        Polynomial.natDegree_C_mul hs0,
-        natDegree_hurwitzRotatedEvenPart,
-        natDegree_hurwitzRotatedOddPart hodd.ne_zero]
+      rw [Polynomial.natDegree_C_mul hs0, Polynomial.natDegree_C_mul hs0,
+        natDegree_hurwitzRotatedEvenPart, natDegree_hurwitzRotatedOddPart hodd.ne_zero]
       lia)
     (((h.strictInterl_rotatedParts_of_evenShape hodd heven hdegree).C_mul_left
-      hs0).C_mul_right hs0) hevenNodup hoddNodup hno x
-  simp only [Polynomial.derivative_C_mul, Polynomial.eval_mul,
-    Polynomial.eval_C] at hW
+      hs0).C_mul_right hs0)
+    (by simpa only [Polynomial.roots_C_mul _ hs0] using hevenSimple.roots_nodup)
+    (by simpa only [Polynomial.roots_C_mul _ hs0] using hoddSimple.roots_nodup)
+    (fun r => by
+      simpa only [Polynomial.IsRoot.def, Polynomial.eval_mul, Polynomial.eval_C, mul_eq_zero,
+        hs0, false_or] using fun he ho ↦ h.noCommonRoot_rotatedParts r ⟨he, ho⟩) x
+  simp only [Polynomial.derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C] at hW
   nlinarith
 
 /-- In the odd-degree parity shape, opposite sign normalizations again give a

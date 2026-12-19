@@ -63,49 +63,34 @@ private theorem reduced_degree_data (n : ℕ) :
       | 0 => simp [reduced]
       | 1 =>
           have hd : (reduced 1).natDegree = 1 := by rw [reduced]; compute_degree!
-          refine ⟨hd, ?_⟩
-          rw [← coeff_natDegree, hd]
-          norm_num [reduced, coeff_one, coeff_X]
+          exact ⟨hd, by rw [leadingCoeff, hd]; norm_num [reduced, coeff_one, coeff_X]⟩
       | 2 =>
           have hd : (reduced 2).natDegree = 2 := by rw [reduced]; compute_degree!
-          refine ⟨hd, ?_⟩
-          rw [← coeff_natDegree, hd]
-          norm_num [reduced, coeff_one, coeff_X]
+          exact ⟨hd, by rw [leadingCoeff, hd]; norm_num [reduced, coeff_one, coeff_X]⟩
       | n + 3 =>
-          have h₀ := ih n (by lia)
-          have h₁ := ih (n + 1) (by lia)
-          have h₂ := ih (n + 2) (by lia)
-          have hne : reduced (n + 2) ≠ 0 := by
-            intro h
-            rw [h, natDegree_zero] at h₂
-            lia
+          obtain ⟨d₀, -⟩ := ih n (by lia)
+          obtain ⟨d₁, -⟩ := ih (n + 1) (by lia)
+          obtain ⟨d₂, c₂⟩ := ih (n + 2) (by lia)
+          have hxm : (X + 3 : ℝ[X]).Monic := by monicity!
           have hx : (X + 3 : ℝ[X]).natDegree = 1 := by compute_degree!
-          have hxlc : (X + 3 : ℝ[X]).leadingCoeff = 1 := by
-            rw [← coeff_natDegree, hx]
-            norm_num
-          have hxne : (X + 3 : ℝ[X]) ≠ 0 := by
-            intro h
-            rw [h, natDegree_zero] at hx
-            contradiction
           have hm : ((X + 3) * reduced (n + 2)).natDegree = n + 3 := by
-            rw [natDegree_mul hxne hne, hx, h₂.1]
+            rw [natDegree_mul hxm.ne_zero (by rintro h; simp [h] at d₂), hx, d₂]
             lia
-          have ht : (-3 * reduced (n + 1) + reduced n).natDegree ≤ n + 1 := by
-            refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-            · exact (natDegree_mul_le.trans (by simp [h₁.1]))
-            · exact h₀.1.le.trans (by lia)
           have hlt : (-3 * reduced (n + 1) + reduced n).degree <
               ((X + 3) * reduced (n + 2)).degree :=
-            degree_lt_degree (by rw [hm]; lia)
+            degree_lt_degree (by
+              rw [hm]
+              refine (natDegree_add_le _ _).trans_lt (max_lt ?_ ?_)
+              · exact natDegree_mul_le.trans_lt (by simp [d₁])
+              · lia)
           have heq : reduced (n + 3) =
               (X + 3) * reduced (n + 2) + (-3 * reduced (n + 1) + reduced n) := by
             rw [reduced_add_three]
             ring
           rw [heq]
-          constructor
-          · exact (natDegree_add_eq_left_of_degree_lt hlt).trans hm
-          · rw [leadingCoeff_add_of_degree_lt' hlt, leadingCoeff_mul, hxlc, h₂.2]
-            norm_num
+          exact ⟨(natDegree_add_eq_left_of_degree_lt hlt).trans hm, by
+            rw [leadingCoeff_add_of_degree_lt' hlt, leadingCoeff_mul, hxm.leadingCoeff, c₂]
+            norm_num⟩
 
 /-- The reduced row has degree equal to its index. -/
 theorem reduced_natDegree (n : ℕ) : (reduced n).natDegree = n :=
