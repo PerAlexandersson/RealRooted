@@ -290,47 +290,25 @@ theorem exceptionalEulerInverse_pencil_signedMomentIdentity
   let c : ℝ := ε + 1 / 2
   let A := a * (exceptionalEulerInverse m ε γ₁).eval 1
   let B := b * (exceptionalEulerInverse m ε γ₂).eval 1
-  have hε : 0 ≤ (ε : ℝ) := by positivity
-  have hα : -1 < (ε : ℝ) - 1 / 2 := by linarith
-  have hpCast : (p.natDegree : ℝ) ≤ m - 1 := by
-    have hpOne : p.natDegree + 1 ≤ m := by lia
-    have hpOneCast : (p.natDegree : ℝ) + 1 ≤ m := by exact_mod_cast hpOne
-    linarith
-  have hγ₁p : c + p.natDegree < γ₁ := by
+  have hα : -1 < (ε : ℝ) - 1 / 2 := by linarith [(Nat.cast_nonneg ε : (0 : ℝ) ≤ ε)]
+  have hpC : (p.natDegree : ℝ) + 1 ≤ m := by exact_mod_cast hp
+  obtain ⟨hγ₁p, hγ₂p⟩ : c + p.natDegree < γ₁ ∧ c + p.natDegree < γ₂ := by
     dsimp only [c]
-    linarith
-  have hγ₂p : c + p.natDegree < γ₂ := by
-    dsimp only [c]
-    linarith
-  have hint₁ := integrableOn_exceptionalExteriorIntegrand
-    c γ₁ p hγ₁p
-  have hint₂ := integrableOn_exceptionalExteriorIntegrand
-    c γ₂ p hγ₂p
-  have hfun : ∀ q : ℝ[X], (∫ x : ℝ in 0..1, q.eval x * x ^ ((ε : ℝ) - 1 / 2)) =
-      shiftedJacobiFunctional ((ε : ℝ) - 1 / 2) 0 q := fun q => by
+    constructor <;> linarith
+  have h₁ := integrableOn_exceptionalExteriorIntegrand c γ₁ p hγ₁p
+  have h₂ := integrableOn_exceptionalExteriorIntegrand c γ₂ p hγ₂p
+  have hfun (q : ℝ[X]) : (∫ x : ℝ in 0..1, q.eval x * x ^ ((ε : ℝ) - 1 / 2)) =
+      shiftedJacobiFunctional ((ε : ℝ) - 1 / 2) 0 q := by
     rw [shiftedJacobiFunctional_eq_integral hα (by norm_num)]
     simp [shiftedJacobiIntegrand, shiftedJacobiWeight]
-  rw [hfun]
-  rw [shiftedJacobiFunctional_exceptionalPencil_mul_eq
-    m ε p hγ₁ hγ₂ hp]
-  rw [exceptionalExteriorFunctional_eq_integral c γ₁ p hγ₁p,
+  rw [hfun, shiftedJacobiFunctional_exceptionalPencil_mul_eq m ε p hγ₁ hγ₂ hp,
+    exceptionalExteriorFunctional_eq_integral c γ₁ p hγ₁p,
     exceptionalExteriorFunctional_eq_integral c γ₂ p hγ₂p]
-  change
-    -A * (∫ x in Ioi (1 : ℝ), p.eval x * x ^ (c - γ₁ - 1)) -
-        B * (∫ x in Ioi (1 : ℝ), p.eval x * x ^ (c - γ₂ - 1)) = _
-  rw [show -A * (∫ x in Ioi (1 : ℝ),
-          p.eval x * x ^ (c - γ₁ - 1)) -
-        B * (∫ x in Ioi (1 : ℝ),
-          p.eval x * x ^ (c - γ₂ - 1)) =
-      -(A * (∫ x in Ioi (1 : ℝ),
-          p.eval x * x ^ (c - γ₁ - 1)) +
-        B * (∫ x in Ioi (1 : ℝ),
-          p.eval x * x ^ (c - γ₂ - 1))) by ring]
-  congr 1
+  change -A * (∫ x in Ioi (1 : ℝ), p.eval x * x ^ (c - γ₁ - 1)) -
+      B * (∫ x in Ioi (1 : ℝ), p.eval x * x ^ (c - γ₂ - 1)) = _
   rw [← integral_const_mul, ← integral_const_mul,
-    ← integral_add (hint₁.const_mul A) (hint₂.const_mul B)]
-  apply setIntegral_congr_fun measurableSet_Ioi
-  intro x hx
+    ← integral_sub (h₁.const_mul (-A)) (h₂.const_mul B), ← integral_neg]
+  refine setIntegral_congr_fun measurableSet_Ioi fun x _ ↦ ?_
   unfold exceptionalPencilExteriorDensity
   dsimp only [A, B, c]
   ring

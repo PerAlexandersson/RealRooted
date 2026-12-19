@@ -217,36 +217,23 @@ private theorem exists_hasDerivAt_isRoot_add_C_mul {P Q : ℝ[X]} {ρ : ℝ}
       HasDerivAt branch (-Q.eval ρ / P.derivative.eval ρ) 0 ∧ branch 0 = ρ ∧
         ∀ᶠ s in 𝓝 0, (P + C s * Q).IsRoot (branch s) := by
   let F : ℝ × ℝ → ℝ := fun z => P.eval z.2 + z.1 * Q.eval z.2
-  have hglobal : ContDiff ℝ ∞ F := by
-    dsimp [F]
-    exact (((Polynomial.contDiff_aeval P ∞).comp contDiff_snd).add
-      (contDiff_fst.mul ((Polynomial.contDiff_aeval Q ∞).comp contDiff_snd)))
-  have hcont : ContDiffAt ℝ ∞ F (0, ρ) := hglobal.contDiffAt
+  have hcont : ContDiffAt ℝ ∞ F (0, ρ) :=
+    (((Polynomial.contDiff_aeval P ∞).comp contDiff_snd).add
+      (contDiff_fst.mul ((Polynomial.contDiff_aeval Q ∞).comp contDiff_snd))).contDiffAt
   let A : ℝ →L[ℝ] ℝ :=
     fderiv ℝ F (0, ρ) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ
   let B : ℝ →L[ℝ] ℝ :=
     fderiv ℝ F (0, ρ) ∘L ContinuousLinearMap.inl ℝ ℝ ℝ
   have hfull : HasFDerivAt F (fderiv ℝ F (0, ρ)) (0, ρ) :=
     (hcont.differentiableAt (by simp)).hasFDerivAt
-  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ (P.derivative.eval ρ) := by
-    apply HasFDerivAt.unique
-    · exact hfull.comp ρ (hasFDerivAt_prodMk_right 0 ρ)
-    · convert P.hasFDerivAt ρ using 1
-      · funext x
-        simp [F]
-      · apply ContinuousLinearMap.ext
-        intro x
-        simp
-  have hparam : HasDerivAt (fun s => F (s, ρ)) (Q.eval ρ) 0 := by
-    convert ((hasDerivAt_const 0 (P.eval ρ)).add
-      ((hasDerivAt_id 0).mul_const (Q.eval ρ))) using 1
-    · funext s
-      simp [F]
-    · simp
-  have hB : B = ContinuousLinearMap.toSpanSingleton ℝ (Q.eval ρ) := by
-    apply HasFDerivAt.unique
-    · exact hfull.comp 0 (hasFDerivAt_prodMk_left 0 ρ)
-    · exact hparam.hasFDerivAt
+  have hA : A = ContinuousLinearMap.toSpanSingleton ℝ (P.derivative.eval ρ) :=
+    (hfull.comp ρ (hasFDerivAt_prodMk_right 0 ρ)).unique
+      ((P.hasDerivAt ρ).hasFDerivAt.congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun x => by simp [F]))
+  have hparam : HasDerivAt (fun s => F (s, ρ)) (Q.eval ρ) 0 :=
+    (((hasDerivAt_id 0).mul_const (Q.eval ρ)).const_add (P.eval ρ)).congr_deriv (by simp)
+  have hB : B = ContinuousLinearMap.toSpanSingleton ℝ (Q.eval ρ) :=
+    (hfull.comp (0 : ℝ) (hasFDerivAt_prodMk_left (0 : ℝ) ρ)).unique (by exact hparam.hasFDerivAt)
   have hAinv : A.IsInvertible := by
     rw [hA]
     exact ContinuousLinearMap.toSpanSingleton_isInvertible hregular

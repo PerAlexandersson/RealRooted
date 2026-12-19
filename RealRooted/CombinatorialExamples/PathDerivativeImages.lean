@@ -51,57 +51,41 @@ theorem _root_.RealRooted.IsPFPolynomial.degreeControlledDerivativeImage_and_str
       StrictInterl f (degreeControlledDerivativeImage N c f) := by
   let Q := degreeControlledDerivativeImage N c f
   have hfpos : HasPosLeadingCoeff f := hf.hasNonnegCoeffs.pos_leadingCoeff hf0
-  have hQnn : HasNonnegCoeffs Q := by
-    intro k
+  have hnn := hf.hasNonnegCoeffs
+  have hco : ∀ k : ℕ, 0 ≤ (N - c * k) * f.coeff k := fun k => by
+    rcases le_or_gt k f.natDegree with hk | hk
+    · exact mul_nonneg (by nlinarith [(Nat.cast_le (α := ℝ)).2 hk]) (hnn k)
+    · simp [coeff_eq_zero_of_natDegree_lt hk]
+  have h0 : Q.coeff 0 = f.coeff 0 := by
+    simp [Q, degreeControlledDerivativeImage, mul_coeff_zero]
+  have hQnn : HasNonnegCoeffs Q := fun k => by
     rcases k with _ | k
-    · change 0 ≤ (degreeControlledDerivativeImage N c f).coeff 0
-      rw [coeff_zero_eq_eval_zero]
-      simp only [degreeControlledDerivativeImage, eval_sub, eval_mul, eval_add, eval_one,
-        eval_C, eval_X, mul_zero, add_zero, one_mul, eval_pow]
-      norm_num
-      simpa [coeff_zero_eq_eval_zero] using hf.hasNonnegCoeffs 0
-    · rw [show Q.coeff (k + 1) =
-          f.coeff (k + 1) + (N - c * (k : ℝ)) * f.coeff k by
-        exact coeff_degreeControlledDerivativeImage_succ N c f k]
-      by_cases hk : k ≤ f.natDegree
-      · have hcast : (k : ℝ) ≤ f.natDegree := by exact_mod_cast hk
-        exact add_nonneg (hf.hasNonnegCoeffs (k + 1))
-          (mul_nonneg (by nlinarith) (hf.hasNonnegCoeffs k))
-      · have hz : f.coeff k = 0 := coeff_eq_zero_of_natDegree_lt (by lia)
-        rw [hz, mul_zero, add_zero]
-        exact hf.hasNonnegCoeffs (k + 1)
+    · rw [h0]
+      exact hnn 0
+    · rw [show Q.coeff (k + 1) = _ from coeff_degreeControlledDerivativeImage_succ N c f k]
+      exact add_nonneg (hnn _) (hco k)
   have htop : 0 < Q.coeff f.natDegree := by
     cases hd : f.natDegree with
     | zero =>
-      simpa [Q, degreeControlledDerivativeImage, HasPosLeadingCoeff,
-        leadingCoeff, hd, ← coeff_zero_eq_eval_zero]
-        using hfpos
+      rw [h0]
+      simpa [HasPosLeadingCoeff, leadingCoeff, hd] using hfpos
     | succ k =>
-      change 0 < (degreeControlledDerivativeImage N c f).coeff (k + 1)
-      rw [coeff_degreeControlledDerivativeImage_succ]
-      have hk : (k : ℝ) ≤ f.natDegree := by rw [hd]; norm_cast; lia
-      have hlast : 0 < f.coeff (k + 1) := by simpa [HasPosLeadingCoeff, leadingCoeff, hd]
-        using hfpos
-      exact add_pos_of_pos_of_nonneg hlast
-        (mul_nonneg (by nlinarith) (hf.hasNonnegCoeffs k))
+      rw [show Q.coeff (k + 1) = _ from coeff_degreeControlledDerivativeImage_succ N c f k]
+      exact add_pos_of_pos_of_nonneg (by simpa [HasPosLeadingCoeff, leadingCoeff, hd] using hfpos)
+        (hco k)
   have hlo : f.natDegree ≤ Q.natDegree := le_natDegree_of_ne_zero htop.ne'
-  have hhi : Q.natDegree ≤ f.natDegree + 1 := by
-    simpa [Q, degreeControlledDerivativeImage, sub_eq_add_neg, add_comm] using
-      natDegree_quadratic_derivative_add_linear_mul_add_le f 0 0 (-c) 1 N (by simp)
   have hQpos : HasPosLeadingCoeff Q :=
     hQnn.pos_leadingCoeff (fun hz => htop.ne' (by simp [hz]))
   have hrec : Q = (1 + C N * X) * f + (-C c * X ^ 2) * f.derivative := by
     dsimp [Q, degreeControlledDerivativeImage]
     ring
+  have hhi : Q.natDegree ≤ f.natDegree + 1 := by
+    simpa [Q, degreeControlledDerivativeImage, sub_eq_add_neg, add_comm] using
+      natDegree_quadratic_derivative_add_linear_mul_add_le f 0 0 (-c) 1 N (by simp)
   have hinter : StrictInterl f Q := by
     rw [hrec]
-    apply MaWang.strictInterl_derivative_neg_C_mul_X_sq_of_splits
-      (hf.ne_zero_and_splits hf0).2
-    · rwa [← hrec]
-    · rwa [← hrec]
-    · rwa [← hrec]
-    · exact hfpos
-    · exact hc
+    refine MaWang.strictInterl_derivative_neg_C_mul_X_sq_of_splits
+      (hf.ne_zero_and_splits hf0).2 ?_ ?_ ?_ hfpos hc <;> rwa [← hrec]
   exact ⟨IsPFPolynomial.of_realRooted_nonneg hQnn hinter.2.1.2, hinter⟩
 
 /-- The weighted path-matching polynomial

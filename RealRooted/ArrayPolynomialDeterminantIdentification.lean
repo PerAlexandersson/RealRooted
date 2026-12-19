@@ -230,48 +230,17 @@ lemma arrayBandBaseFin_apply (N : ℕ) (i j : Fin (N + 1)) :
     rw [arrayUScale_succ_div N r hir,
       scaledLowerShiftFin_arrayUScale_apply_succ N r hir,
       scaledLowerShiftFin_arrayVScale_apply_succ N r hir]
-    by_cases hsub : r = j.val
-    · have hij : (⟨r + 1, hir⟩ : Fin (N + 1)) ≠ j := by
-        intro h
-        have hv : r + 1 = j.val := by simpa using congrArg Fin.val h
-        lia
-      have hrow1 : r + 1 = j.val + 1 := by lia
-      have hinner : r ≠ j.val + 1 := by lia
-      simp only [ite_eq_right hij, ite_eq_left hsub, ite_eq_left hrow1, ite_eq_right hinner,
-        mul_zero, sub_zero]
-      rw [show 0 - arrayUWeight (r + 2) - arrayVWeight (r + 2) =
-        -(arrayUWeight (r + 2) + arrayVWeight (r + 2)) by ring]
-      rw [arrayUWeight_add_arrayVWeight (r + 2) (by lia)]
-    · by_cases hsub2 : r = j.val + 1
-      · have hij : (⟨r + 1, hir⟩ : Fin (N + 1)) ≠ j := by
-          intro h
-          have hv : r + 1 = j.val := by simpa using congrArg Fin.val h
-          lia
-        have hnot1 : r + 1 ≠ j.val + 1 := by lia
-        have hrow2 : r + 1 = j.val + 2 := by lia
-        have hratio :
-            arrayVScale (N := N) ⟨r, by lia⟩ / arrayVScale (N := N) j =
-              arrayVWeight (r + 1) := by
-          subst r
-          simpa using arrayVScale_succ_div N j.val (by lia)
-        have hprod :
-            arrayUWeight (r + 2) * arrayVWeight (r + 1) = betaC (r + 2) := by
-          simpa using arrayUWeight_mul_arrayVWeight_pred (r + 2) (by lia)
-        simp only [ite_eq_right hij, ite_eq_right hsub, ite_eq_left hsub2, ite_eq_right hnot1,
-          ite_eq_left hrow2, sub_zero, zero_sub]
-        rw [hratio, hprod]
-        ring
-      · by_cases hdiag : r + 1 = j.val
-        · have hij : (⟨r + 1, hir⟩ : Fin (N + 1)) = j := Fin.ext hdiag
-          simp only [ite_eq_left hij, ite_eq_right hsub, ite_eq_right hsub2, sub_zero]
-          ring
-        · have hnot1 : r + 1 ≠ j.val + 1 := by lia
-          have hnot2 : r + 1 ≠ j.val + 2 := by lia
-          have hij : (⟨r + 1, hir⟩ : Fin (N + 1)) ≠ j := by
-            exact fun h => hdiag (by simpa using congrArg Fin.val h)
-          simp only [ite_eq_right hij, ite_eq_right hsub, ite_eq_right hsub2, ite_eq_right hnot1,
-            ite_eq_right hnot2, sub_zero, zero_sub]
-          ring
+    rcases j with ⟨j, hj⟩
+    simp only [Fin.mk.injEq]
+    have hα := arrayUWeight_add_arrayVWeight (r + 2) (by lia)
+    rcases (by lia : r + 1 = j ∨ r = j ∨ r = j + 1 ∨
+        (r + 1 ≠ j ∧ r ≠ j ∧ r ≠ j + 1)) with rfl | rfl | rfl | ⟨h1, h2, h3⟩
+    · simp [show r ≠ r + 1 + 1 by lia]
+    · simp
+      linarith
+    · simpa [show j + 1 + 1 ≠ j by lia, arrayVScale_succ_div N j (by lia)] using
+        arrayUWeight_mul_arrayVWeight_pred (j + 3) (by lia)
+    · simp [h1, h2, h3]
 
 lemma arrayBandBaseFin_det (N : ℕ) : (arrayBandBaseFin N).det = 1 := by
   have hdet := congrArg Matrix.det (arrayBandBaseFin_mul_arrayKernelFin N)

@@ -205,43 +205,24 @@ private theorem compatible_jensen_output_of_translate_core
     · intro k
       simp [out]
     · intro eps heps
-      have hTA : IsPFPolynomial (A.comp (X + C eps)) := by
-        simpa using
-          hA.comp_C_mul_X_add_C (a := 1) (d := eps) zero_lt_one heps.le
-      have hTB : IsPFPolynomial (B.comp (X + C eps)) := by
-        simpa using
-          hB.comp_C_mul_X_add_C (a := 1) (d := eps) zero_lt_one heps.le
-      have hTp : IsPFPolynomial (p.comp (X + C eps)) := by
-        simpa using
-          hp.comp_C_mul_X_add_C (a := 1) (d := eps) zero_lt_one heps.le
-      have hUA := hTA.schurSzegoComp hTp
-        (by simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C]
-          using hAdeg)
-        (by simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C]
-          using hpdeg)
-      have hVB := (hTB.schurSzegoComp hTp
-        (by simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C]
-          using hBdeg)
-        (by simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C]
-          using hpdeg)).X_mul
-      have htranslated : IsPFPolynomial
-          (C a * schurSzegoComp d (A.comp (X + C eps))
-              (p.comp (X + C eps)) +
-            C b * (X * schurSzegoComp d (B.comp (X + C eps))
-              (p.comp (X + C eps)))) := by
-        apply IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
-          ((hasNonnegCoeffs_C_mul ha hUA.hasNonnegCoeffs).add
-            (hasNonnegCoeffs_C_mul hb hVB.hasNonnegCoeffs))
-        rcases hcore heps a b ha hb with hzero | hsplits
-        · exact Or.inl hzero
-        · exact Or.inr hsplits.2
+      have hT : ∀ {P : ℝ[X]}, IsPFPolynomial P → P.natDegree ≤ d →
+          IsPFPolynomial (P.comp (X + C eps)) ∧ (P.comp (X + C eps)).natDegree ≤ d :=
+        fun hP hd ↦
+          ⟨by simpa using hP.comp_C_mul_X_add_C (a := 1) (d := eps) zero_lt_one heps.le,
+            by simpa [Polynomial.natDegree_comp, Polynomial.natDegree_X_add_C] using hd⟩
+      obtain ⟨hTA, hAd⟩ := hT hA hAdeg
+      obtain ⟨hTB, hBd⟩ := hT hB hBdeg
+      obtain ⟨hTp, hpd⟩ := hT hp hpdeg
+      have hUA := hTA.schurSzegoComp hTp hAd hpd
+      have hVB := (hTB.schurSzegoComp hTp hBd hpd).X_mul
+      have htranslated := IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+        ((hasNonnegCoeffs_C_mul ha hUA.hasNonnegCoeffs).add
+          (hasNonnegCoeffs_C_mul hb hVB.hasNonnegCoeffs))
+        ((hcore heps a b ha hb).imp_right (·.2))
       simpa [jensenTranslateCombination] using htranslated.to_sequence
   by_cases hzero : out = 0
-  · left
-    simpa [out] using hzero
-  · right
-    refine ⟨?_, hout_pf.splits⟩
-    simpa [out] using hzero
+  · exact Or.inl hzero
+  · exact Or.inr ⟨hzero, hout_pf.splits⟩
 
 /-- Simultaneous Schur--Szegő composition by a PF polynomial preserves
 Jensen-pencil compatibility. -/
