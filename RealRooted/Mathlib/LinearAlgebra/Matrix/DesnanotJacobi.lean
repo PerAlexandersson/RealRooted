@@ -197,36 +197,24 @@ theorem det_mul_det_interior {R : Type*} [CommRing R] {n : ℕ}
         (M.submatrix Fin.succ Fin.castSucc).det *
           (M.submatrix Fin.castSucc Fin.succ).det := by
   change M.det * (M.submatrix (interior n) (interior n)).det = _
-  suffices h : desnanotJacobiDefect M = 0 by
-    unfold desnanotJacobiDefect at h
-    exact sub_eq_zero.mp h
+  suffices h : desnanotJacobiDefect M = 0 from sub_eq_zero.mp h
   set X := mvPolynomialX (Fin (n + 2)) (Fin (n + 2)) ℤ
   let K := FractionRing (MvPolynomial (Fin (n + 2) × Fin (n + 2)) ℤ)
   let ι : MvPolynomial (Fin (n + 2) × Fin (n + 2)) ℤ →+* K := algebraMap _ K
   have hι : Function.Injective ι := IsFractionRing.injective _ _
-  have hX : desnanotJacobiDefect X = 0 := by
-    apply hι
+  have hcore : (X.submatrix (interior n) (interior n)).det ≠ 0 := fun hone => by
+    let ev := MvPolynomial.eval fun p : Fin (n + 2) × Fin (n + 2) =>
+      (1 : Matrix (Fin (n + 2)) (Fin (n + 2)) ℤ) p.1 p.2
+    have heval : ev.mapMatrix (X.submatrix (interior n) (interior n)) = 1 := by
+      ext i j
+      simp [ev, X, interior, Matrix.one_apply, Fin.ext_iff]
+    have := congrArg ev hone
+    rw [RingHom.map_det, map_zero, heval, det_one] at this
+    exact one_ne_zero this
+  have hX : desnanotJacobiDefect X = 0 := hι (by
     rw [map_zero, desnanotJacobiDefect_map]
-    unfold desnanotJacobiDefect
-    rw [sub_eq_zero]
-    apply desnanotJacobi_field
-    intro hzero
-    have hcore : (X.submatrix (interior n) (interior n)).det ≠ 0 := by
-      intro hone
-      have := congrArg (MvPolynomial.eval fun p : Fin (n + 2) × Fin (n + 2) =>
-        (1 : Matrix (Fin (n + 2)) (Fin (n + 2)) ℤ) p.1 p.2) hone
-      rw [RingHom.map_det, map_zero] at this
-      have heval :
-          (MvPolynomial.eval fun p : Fin (n + 2) × Fin (n + 2) =>
-            (1 : Matrix (Fin (n + 2)) (Fin (n + 2)) ℤ) p.1 p.2).mapMatrix
-              (X.submatrix (interior n) (interior n)) = 1 := by
-        ext i j
-        simp [X, interior, Matrix.one_apply, Fin.ext_iff]
-      rw [heval, det_one] at this
-      exact one_ne_zero this
-    apply hcore
-    apply hι
-    rwa [map_zero, RingHom.map_det]
+    exact sub_eq_zero.mpr (desnanotJacobi_field _ fun hzero =>
+      hcore (hι (by rwa [map_zero, RingHom.map_det]))))
   have hmap := desnanotJacobiDefect_map
     (MvPolynomial.aeval fun p : Fin (n + 2) × Fin (n + 2) => M p.1 p.2 :
       MvPolynomial _ ℤ →ₐ[ℤ] R).toRingHom X

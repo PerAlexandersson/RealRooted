@@ -332,49 +332,28 @@ theorem hasLogConcaveCoeffs_of_isPolyaFreqSeq_coeff {p : ℝ[X]}
 lemma esymm_pos_mono_of_forall_nonneg {s : Multiset ℝ} (hs : ∀ x ∈ s, 0 ≤ x)
     {a b : ℕ} (hb : b ≤ a) (ha : 0 < s.esymm a) :
     0 < s.esymm b := by
-  rw [Multiset.esymm] at ha
-  obtain ⟨P, hP_mem, hP_pos⟩ : ∃ P ∈ s.powersetCard a, 0 < P.prod := by
-    by_contra hcon
-    push Not at hcon
-    have hzero : ((s.powersetCard a).map Multiset.prod).sum = 0 := by
-      apply Multiset.sum_eq_zero
-      intro y hy
-      rw [Multiset.mem_map] at hy
-      obtain ⟨P, hPmem, rfl⟩ := hy
-      have hge : 0 ≤ P.prod := by
-        rw [Multiset.mem_powersetCard] at hPmem
-        exact Multiset.prod_nonneg (fun x hx ↦ hs x (Multiset.mem_of_le hPmem.1 hx))
-      grind
-    simp_all
-  rw [Multiset.mem_powersetCard] at hP_mem
-  obtain ⟨hPle, hPcard⟩ := hP_mem
-  have hP_all_pos : ∀ x ∈ P, 0 < x := by
-    intro x hx
-    refine lt_of_le_of_ne (hs x (Multiset.mem_of_le hPle hx)) ?_
-    intro h
-    rw [← h] at hx
-    exact (ne_of_gt hP_pos) (Multiset.prod_eq_zero hx)
-  have hne : P.powersetCard b ≠ 0 := by
+  have hnn (n : ℕ) : ∀ y ∈ (s.powersetCard n).map Multiset.prod, 0 ≤ y := by
+    intro y hy
+    obtain ⟨P, hP, rfl⟩ := Multiset.mem_map.mp hy
+    exact Multiset.prod_nonneg fun x hx =>
+      hs x (Multiset.mem_of_le (Multiset.mem_powersetCard.mp hP).1 hx)
+  rw [Multiset.esymm] at ha ⊢
+  obtain ⟨y, hy, hypos⟩ : ∃ y ∈ (s.powersetCard a).map Multiset.prod, 0 < y := by
+    by_contra! hcon
+    exact ha.ne' (Multiset.sum_eq_zero fun y hy => (hcon y hy).antisymm (hnn a y hy))
+  obtain ⟨P, hP, rfl⟩ := Multiset.mem_map.mp hy
+  obtain ⟨hPle, hPcard⟩ := Multiset.mem_powersetCard.mp hP
+  obtain ⟨Q, hQ⟩ := Multiset.exists_mem_of_ne_zero (s := P.powersetCard b) (by
     rw [← Multiset.card_pos, Multiset.card_powersetCard, hPcard]
-    exact Nat.choose_pos hb
-  obtain ⟨Q, hQ_mem⟩ := Multiset.exists_mem_of_ne_zero hne
-  rw [Multiset.mem_powersetCard] at hQ_mem
-  obtain ⟨hQle, hQcard⟩ := hQ_mem
-  have hQ_le_s : Q ≤ s := le_trans hQle hPle
-  have hQ_pos : 0 < Q.prod :=
-    Multiset.prod_pos (fun x hx => hP_all_pos x (Multiset.mem_of_le hQle hx))
-  rw [Multiset.esymm]
-  calc
-    0 < Q.prod := hQ_pos
-    _ ≤ ((s.powersetCard b).map Multiset.prod).sum := by
-      apply Multiset.single_le_sum
-      · intro y hy
-        rw [Multiset.mem_map] at hy
-        obtain ⟨R, hR, rfl⟩ := hy
-        rw [Multiset.mem_powersetCard] at hR
-        exact Multiset.prod_nonneg (fun x hx => hs x (Multiset.mem_of_le hR.1 hx))
-      · rw [Multiset.mem_map]
-        exact ⟨Q, Multiset.mem_powersetCard.mpr ⟨hQ_le_s, hQcard⟩, rfl⟩
+    exact Nat.choose_pos hb)
+  obtain ⟨hQle, hQcard⟩ := Multiset.mem_powersetCard.mp hQ
+  have hQpos : 0 < Q.prod := lt_of_le_of_ne
+    (Multiset.prod_nonneg fun x hx => hs x (Multiset.mem_of_le (hQle.trans hPle) hx))
+    fun h0 => hypos.ne' (by
+      obtain ⟨c, hc⟩ := Multiset.prod_dvd_prod_of_le hQle
+      rw [hc, ← h0, zero_mul])
+  exact hQpos.trans_le (Multiset.single_le_sum (hnn b) _
+    (Multiset.mem_map_of_mem _ (Multiset.mem_powersetCard.mpr ⟨hQle.trans hPle, hQcard⟩)))
 
 /-- Vieta-type formula rewriting a coefficient of a split polynomial in terms of
 the elementary symmetric function of the negated roots. -/

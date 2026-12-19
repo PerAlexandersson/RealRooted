@@ -73,32 +73,18 @@ private theorem exists_coordinateJensenTransform_stableOrZero
       simp
   | @insert q s hqs ih =>
       obtain ⟨g, hg, hcoeff⟩ := ih
-      rcases hg with hzero | hg
-      · subst g
-        refine ⟨0, Or.inl rfl, ?_⟩
-        intro α
-        have hz :
-            ((∏ i ∈ s,
-              ((β i).descFactorial (α i) : ℝ) / (β i : ℝ) ^ (α i) : ℝ) : ℂ) *
-                f.coeff α = 0 := (hcoeff α).symm
-        push_cast at hz
+      rcases hg with rfl | hg
+      · refine ⟨0, Or.inl rfl, fun α => ?_⟩
         rw [Finset.prod_insert hqs]
-        push_cast
-        rw [mul_assoc, hz, mul_zero]
-        simp only [AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
-      · let gamma : ℕ → ℝ := fun k =>
-          ((β q).descFactorial k : ℝ) / (β q : ℝ) ^ k
-        let g' := coordinateDiagonalOperator gamma q g
-        have hg' : MvUpperHalfPlaneStableOrZero g' :=
+        push_cast at hcoeff ⊢
+        rw [mul_assoc, ← hcoeff α]
+        simp
+      · refine ⟨coordinateDiagonalOperator
+          (fun k => ((β q).descFactorial k : ℝ) / (β q : ℝ) ^ k) q g,
           IsPFMultiplierSequence.coordinateDiagonalOperator_preserves_stability
             (isPFMultiplierSequence_normalizedDescFactorial (β q))
-              (g.degreeOf q) q le_rfl hg
-        refine ⟨g', hg', ?_⟩
-        intro α
-        rw [show g' = coordinateDiagonalOperator gamma q g from rfl,
-          coeff_coordinateDiagonalOperator, hcoeff]
-        simp only [gamma]
-        rw [Finset.prod_insert hqs]
+              (g.degreeOf q) q le_rfl hg, fun α => ?_⟩
+        rw [coeff_coordinateDiagonalOperator, hcoeff, Finset.prod_insert hqs]
         push_cast
         ring
 

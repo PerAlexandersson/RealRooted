@@ -254,25 +254,19 @@ private theorem eq_of_eventually_eq_hessenberg_ratio (Q : ℂ[X]) (hQ : Q.coeff 
     (hu : ContinuousAt u t₀) (hroot : ∀ t ∈ ball t₀ R, Q.eval (u t) = t * u t)
     (hw : Q.eval w = t₀ * w)
     (heq : ∀ᶠ z in 𝓝 w, z / u (Q.eval z / z) = w / u t₀) : w = u t₀ := by
-  have hwn : w ≠ 0 := by
-    intro he
-    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at hw
-    exact one_ne_zero hw
-  have hun : u t₀ ≠ 0 := by
-    intro he
-    have hr := hroot t₀ (mem_ball_self hR)
-    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at hr
-    exact one_ne_zero hr
+  have hne : ∀ x s : ℂ, Q.eval x = s * x → x ≠ 0 := fun x s h he => by
+    simp only [he, ← coeff_zero_eq_eval_zero, hQ, mul_zero] at h
+    exact one_ne_zero h
+  have hwn := hne w t₀ hw
+  have hun := hne _ t₀ (hroot t₀ (mem_ball_self hR))
   let c := u t₀ / w
   let b (z : ℂ) := Q.eval z / z
   have hbw : b w = t₀ := by simp only [b, hw, mul_div_cancel_right₀ _ hwn]
   have hb : ContinuousAt b w := Q.continuousAt.div continuousAt_id hwn
   have hnear : ∀ᶠ z in 𝓝 w, b z ∈ ball t₀ R ∧ u (b z) ≠ 0 ∧ z ≠ 0 := by
-    have hu' : ContinuousAt u (b w) := by rwa [hbw]
-    have hcomp := hu'.comp hb
-    have hcompn : (u ∘ b) w ≠ 0 := by change u (b w) ≠ 0; rwa [hbw]
     exact (hb.eventually (by rw [hbw]; exact ball_mem_nhds t₀ hR)).and
-      ((hcomp.eventually_ne hcompn).and
+      (((ContinuousAt.comp (g := u) (by rwa [hbw]) hb).eventually_ne
+        (by change u (b w) ≠ 0; rwa [hbw])).and
         ((continuousAt_id : ContinuousAt (fun z : ℂ => z) w).eventually_ne hwn))
   let p := Q.comp (C c * X) - C c * Q
   have hzero : ∀ᶠ z in 𝓝 w, p.IsRoot z := by
@@ -282,19 +276,15 @@ private theorem eq_of_eventually_eq_hessenberg_ratio (Q : ℂ[X]) (hQ : Q.coeff 
       dsimp only [c]
       field_simp [hz.2.1, hun, hwn] at he ⊢
       linear_combination -he
-    have hv := hroot (b z) hz.1
     have hzroot : Q.eval z = b z * z := (div_eq_iff hz.2.2).mp rfl
-    change p.eval z = 0
-    simp only [p, eval_sub, eval_comp, eval_mul, eval_C, eval_X]
-    rw [← hscale, hv, hzroot, hscale]
-    ring
-  have hp : p = 0 := Polynomial.eq_zero_of_infinite_isRoot p
-    (infinite_of_mem_nhds w hzero)
-  have hc := congrArg (fun q : ℂ[X] => q.eval 0) hp
+    simp only [p, IsRoot.def, eval_sub, eval_comp, eval_mul, eval_C, eval_X]
+    rw [← hscale]
+    linear_combination hroot (b z) hz.1 - c * hzroot + b z * hscale
+  have hc := congrArg (fun q : ℂ[X] => q.eval 0)
+    (eq_zero_of_infinite_isRoot p (infinite_of_mem_nhds w hzero))
   simp only [p, eval_sub, eval_comp, eval_mul, eval_C, eval_X, mul_zero,
     ← coeff_zero_eq_eval_zero, hQ, mul_one, eval_zero, sub_eq_zero] at hc
-  have hc1 : c = 1 := hc.symm
-  exact ((div_eq_one_iff_eq hwn).mp hc1).symm
+  exact ((div_eq_one_iff_eq hwn).mp hc.symm).symm
 
 /-- A smallest-modulus tie cannot be isolated, even when some inverse roots collide. -/
 theorem HessenbergModulusTie.frequently (Q : ℂ[X]) (hQ : Q.coeff 0 = 1)
