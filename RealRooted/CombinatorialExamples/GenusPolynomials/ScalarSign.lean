@@ -94,10 +94,8 @@ theorem eval_mul_eval_neg_of_recurrence {F : ℕ → ℝ[X]} {s : ℝ} {n : ℕ}
   let c := -162 * s * (1 - 11 * s)
   have ht : 0 < -6 * s := by linarith
   have ht0 : -6 * s ≠ 0 := ne_of_gt ht
-  have hu : ∀ j, (F j).eval s = (-6 * s) ^ j * u j := by
-    intro j
-    dsimp [u]
-    exact (mul_div_cancel₀ _ (pow_ne_zero j ht0)).symm
+  have hu : ∀ j, (F j).eval s = (-6 * s) ^ j * u j := fun j =>
+    (mul_div_cancel₀ _ (pow_ne_zero j ht0)).symm
   have hscaled : ∀ j, b * u (j + 1) =
       (1 + 144 * s) * u (j + 2) + (6 * s) * u (j + 3) + c * u j := by
     intro j
@@ -105,15 +103,9 @@ theorem eval_mul_eval_neg_of_recurrence {F : ℕ → ℝ[X]} {s : ℝ} {n : ℕ}
     simp only [eval_sub, eval_add, eval_mul, eval_pow, eval_ofNat, eval_one, eval_X] at hv
     rw [hu (j + 3), hu (j + 2), hu (j + 1), hu j] at hv
     simp only [pow_add, pow_one] at hv
-    have hz : (-6 * s) ^ j * (36 * s ^ 2) *
-        (b * u (j + 1) - ((1 + 144 * s) * u (j + 2) +
-          6 * s * u (j + 3) + c * u j)) = 0 := by
-      dsimp [b, c]
-      linear_combination hv
     have hnz : (-6 * s) ^ j * (36 * s ^ 2) ≠ 0 :=
-      mul_ne_zero (pow_ne_zero j ht0) (mul_ne_zero (by norm_num)
-        (pow_ne_zero 2 (ne_of_lt hs)))
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left hnz)
+      mul_ne_zero (pow_ne_zero j ht0) (mul_ne_zero (by norm_num) (pow_ne_zero 2 hs.ne))
+    exact mul_left_cancel₀ hnz (by dsimp [b, c]; linear_combination hv)
   have hun : u n = 0 := by simp [u, hroot.eq_zero]
   have hu0 : 0 < u 0 := by simpa [u] using h0
   have hui : u 0 < max |u 1| |u 2| := by
@@ -122,9 +114,7 @@ theorem eval_mul_eval_neg_of_recurrence {F : ℕ → ℝ[X]} {s : ℝ} {n : ℕ}
       abs_of_pos (show 0 < 36 * s ^ 2 from mul_pos (by norm_num) (sq_pos_of_neg hs))] using hinit
   obtain ⟨hpos, hbound⟩ := max_before_zero hn hu0 hui hun
     (scalar_diagonal_dominance hs) hscaled
-  have hc : 0 < c := by
-    dsimp [c]
-    exact mul_pos (by linarith) (by linarith)
+  have hc : 0 < c := mul_pos (by linarith) (by linarith)
   have hbc : c < b := by
     have := scalar_diagonal_dominance hs
     rw [abs_of_pos hc] at this
@@ -135,20 +125,15 @@ theorem eval_mul_eval_neg_of_recurrence {F : ℕ → ℝ[X]} {s : ℝ} {n : ℕ}
     simpa only [show n - 2 + 1 = n - 1 by lia, Nat.sub_add_cancel hn,
       show n - 2 + 3 = n + 1 by lia, hun, mul_zero, zero_add] using hr
   have hsq : 0 < (u (n - 1)) ^ 2 := sq_pos_of_ne_zero (abs_pos.mp hpos)
-  have hprod : u (n - 2) * u (n - 1) ≤ (u (n - 1)) ^ 2 := by
-    calc
-      _ ≤ |u (n - 2) * u (n - 1)| := le_abs_self _
-      _ = |u (n - 2)| * |u (n - 1)| := abs_mul _ _
-      _ ≤ |u (n - 1)| * |u (n - 1)| :=
-        mul_le_mul_of_nonneg_right hbound (abs_nonneg _)
-      _ = _ := by rw [← sq, sq_abs]
+  have hprod : u (n - 2) * u (n - 1) ≤ (u (n - 1)) ^ 2 :=
+    (le_abs_self _).trans ((abs_mul _ _).trans_le (by
+      rw [← sq_abs (u (n - 1)), sq]; exact mul_le_mul_of_nonneg_right hbound (abs_nonneg _)))
   have hstrict := mul_lt_mul_of_pos_right hbc hsq
   have hle := mul_le_mul_of_nonneg_left hprod hc.le
   have hm := congrArg (fun x => x * u (n - 1)) hr
-  have hop : u (n - 1) * u (n + 1) < 0 := by
-    have hneg : 6 * s < 0 := by linarith
-    have hpositive : 0 < (6 * s) * (u (n - 1) * u (n + 1)) := by nlinarith only [hstrict, hle, hm]
-    exact neg_of_mul_pos_right hpositive hneg.le
+  have hop : u (n - 1) * u (n + 1) < 0 := neg_of_mul_pos_right
+    (by nlinarith only [hstrict, hle, hm] : 0 < (6 * s) * (u (n - 1) * u (n + 1)))
+    (by linarith)
   rw [hu (n - 1), hu (n + 1)]
   have := mul_neg_of_pos_of_neg (mul_pos (pow_pos ht (n - 1)) (pow_pos ht (n + 1))) hop
   nlinarith only [this]

@@ -383,71 +383,22 @@ lemma coeff_narayanaPolynomial_pure_rec_boundary (m n : ℕ) (hn : n ≠ 0) :
       ((narayanaPolynomial m n).coeff (n + 1) -
         2 * (narayanaPolynomial m n).coeff n +
         (narayanaPolynomial m n).coeff (n - 1)) := by
-  rw [coeff_narayanaPolynomial_of_le (Nat.le_succ (n + 1)),
-    coeff_narayanaPolynomial_of_le le_rfl,
-    coeff_narayanaPolynomial_of_le (Nat.le_succ n),
-    coeff_narayanaPolynomial_of_lt (Nat.lt_succ_self n),
-    coeff_narayanaPolynomial_of_le le_rfl,
-    coeff_narayanaPolynomial_of_le (Nat.sub_le n 1)]
-  rw [narayanaTransformCoeff_self (m := m) (n := n + 1),
-        narayanaTransformCoeff_self (m := m) (n := n),
-    narayanaTransformCoeff_eq_factorial m (n + 2) (n + 1) (Nat.le_succ (n + 1)),
-    narayanaTransformCoeff_eq_factorial m (n + 1) n (Nat.le_succ n),
-    narayanaTransformCoeff_eq_factorial m n (n - 1) (Nat.sub_le n 1)]
-  have heq₃ : n + 2 - (n + 1) = 1 := by lia
-  have heq₄ : n + 2 + m - (n + 1) = m + 1 := by lia
-  have heq₅ : n + 1 - n = 1 := by lia
-  have heq₆ : n + 1 + m - n = m + 1 := by lia
-  have heq₇ : n - (n - 1) = 1 := by lia
-  have heq₈ : n + m - (n - 1) = m + 1 := by lia
-  rw [heq₃, heq₄, heq₅, heq₆, heq₇, heq₈, Nat.factorial_one]
-  have hn₂_fac := factorial_succ_succ_cast n
-  have hn₁_fac := factorial_succ_cast n
-  have hn₂m_fac : ((n + 2 + m).factorial : ℝ) =
-      (n + 2 + m) * (n + 1 + m) * (n + m).factorial := by
-    rw [show n + 2 + m = n + m + 2 by ring, factorial_succ_succ_cast]
+  have sublead (k : ℕ) :
+      (narayanaPolynomial m (k + 1)).coeff k = (k + 1 : ℝ) * (m + k + 1) / (m + 1) := by
+    rw [coeff_narayanaPolynomial_of_le (Nat.le_succ k),
+      narayanaTransformCoeff_eq_factorial m (k + 1) k (Nat.le_succ k),
+      show k + 1 + m = m + k + 1 by lia, show k + 1 - k = 1 by lia,
+      show m + k + 1 - k = m + 1 by lia, Nat.factorial_one,
+      factorial_succ_cast, factorial_succ_cast, factorial_succ_cast]
     push_cast
-    ring
-  have hn₁m_fac : ((n + 1 + m).factorial : ℝ) =
-      (n + 1 + m) * (n + m).factorial := by
-    rw [show n + 1 + m = n + m + 1 by ring, factorial_succ_cast (n + m)]
-    push_cast
-    ring
-  have hn_fac := factorial_cast_pred hn
-  have hnm_fac : ((n + m).factorial : ℝ) =
-      (n + m) * (m + (n - 1)).factorial := by
-    rw [show n + m = m + (n - 1) + 1 by lia, factorial_succ_cast (m + (n - 1))]
-    push_cast
-    rw [Nat.cast_sub (by lia : 1 ≤ n)]
-    ring
-  have hmn_fac : ((m + n).factorial : ℝ) =
-      (m + n) * (m + (n - 1)).factorial := by
-    rw [show m + n = m + (n - 1) + 1 by lia, factorial_succ_cast (m + (n - 1))]
-    push_cast
-    rw [Nat.cast_sub (by lia : 1 ≤ n)]
-    ring
-  have hm_fac := factorial_succ_cast m
-  have hmn₁_fac : ((m + (n + 1)).factorial : ℝ) =
-      (m + n + 1) * (n + m).factorial := by
-    rw [show m + (n + 1) = m + n + 1 by ring, show n + m = m + n by ring,
-      factorial_succ_cast (m + n)]
-    push_cast
-    ring
-  simp only [hn₂_fac, hn₁_fac, hn₂m_fac, hn₁m_fac, hmn₁_fac, hn_fac,
-    hnm_fac, hmn_fac, hm_fac]
-  have : (Nat.factorial m : ℝ) ≠ 0 := factorial_cast_ne_zero m
-  have : (Nat.factorial (n - 1) : ℝ) ≠ 0 := factorial_cast_ne_zero (n - 1)
-  have : (Nat.factorial (m + (n - 1)) : ℝ) ≠ 0 :=
-    factorial_cast_ne_zero (m + (n - 1))
-  have : (n : ℝ) ≠ 0 := by positivity
-  have : (m : ℝ) + 1 ≠ 0 := by positivity
-  have : (m : ℝ) + n ≠ 0 := by positivity
-  have : (n : ℝ) + m ≠ 0 := by positivity
-  generalize (Nat.factorial m : ℝ) = Fm at *
-  generalize (Nat.factorial (n - 1) : ℝ) = Fn₁ at *
-  generalize (Nat.factorial (m + (n - 1)) : ℝ) = Fmn₁ at *
-  field_simp
+    field_simp [factorial_cast_ne_zero]
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+  rw [sublead (k + 2), coeff_narayanaPolynomial_of_le le_rfl,
+    narayanaTransformCoeff_self, sublead (k + 1),
+    coeff_narayanaPolynomial_of_lt (Nat.lt_succ_self _),
+    coeff_narayanaPolynomial_of_le le_rfl, narayanaTransformCoeff_self, Nat.succ_sub_one, sublead k]
   push_cast
+  field_simp
   ring
 
 theorem coeff_narayanaPolynomial_pure_rec (m n k : ℕ) (hk : 2 ≤ k) :

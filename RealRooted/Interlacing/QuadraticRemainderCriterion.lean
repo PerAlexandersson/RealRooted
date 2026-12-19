@@ -486,7 +486,7 @@ private lemma normalizedQuadraticFamily_splits {y : ℝ}
   simpa only [normalizedQuadraticFamily] using
     quadraticPoly_splits_of_discrim_nonneg one_ne_zero hdisc.le
 
-private lemma normalizedQuadraticFamily_strictInterl_of_lt
+private theorem normalizedQuadraticFamily_strictInterl_of_lt
     {y z : ℝ} (hy₀ : 0 ≤ y) (hy₁ : y < 1 / 3) (hz₀ : 0 ≤ z) (hzy : z < y) :
     StrictInterl (normalizedQuadraticFamily y) (normalizedQuadraticFamily z) ∧
       ∃ r₁ r₂ s₁ s₂ : ℝ,
@@ -499,55 +499,24 @@ private lemma normalizedQuadraticFamily_strictInterl_of_lt
   let cy := (1 + 3 * y + 3 * y ^ 2) / 7
   let bz := (6 + 11 * z - 3 * z ^ 2) / 7
   let cz := (1 + 3 * z + 3 * z ^ 2) / 7
-  let s := y + z
-  let m := 11 - 3 * s
-  let k := 3 * (1 + s)
-  let q := -1 - 6 * s + 9 * s ^ 2 - (33 - 9 * s) * y * z
-  have hs₀ : 0 ≤ s := by dsimp [s]; positivity
-  have hs₁ : s < 2 / 3 := by dsimp [s]; nlinarith
-  have hm : 0 < m := by dsimp [m]; nlinarith
-  have hq : q < 0 := by
-    have hsquare : 9 * s ^ 2 ≤ 6 * s := by nlinarith [mul_nonneg hs₀ (by nlinarith)]
-    have hlast : 0 ≤ (33 - 9 * s) * y * z :=
-      mul_nonneg (mul_nonneg (by nlinarith) hy₀) hz₀
-    dsimp [q]
-    nlinarith
-  have hu_eq : bz - b_y = (z - y) * m / 7 := by
-    dsimp [b_y, bz, m, s]
-    ring
-  have hv_eq : cz - cy = (z - y) * k / 7 := by
-    dsimp [cy, cz, k, s]
-    ring
+  have hs : y + z < 2 / 3 := by linarith
+  have hq : -1 - 6 * (y + z) + 9 * (y + z) ^ 2 - (33 - 9 * (y + z)) * y * z < 0 := by
+    nlinarith [mul_nonneg (add_nonneg hy₀ hz₀) (by linarith : 0 ≤ 2 / 3 - (y + z)),
+      mul_nonneg (mul_nonneg (by linarith : 0 ≤ 33 - 9 * (y + z)) hy₀) hz₀]
   have hu : bz - b_y < 0 := by
-    rw [hu_eq]
-    exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (sub_neg.mpr hzy) hm) (by norm_num)
-  have hN_eq : (cz - cy) ^ 2 - b_y * (bz - b_y) * (cz - cy) +
-      cy * (bz - b_y) ^ 2 = 2 * (z - y) ^ 2 / 49 * q := by
-    rw [hu_eq, hv_eq]
-    dsimp [b_y, cy, m, k, q, s]
-    ring
-  have hN : (cz - cy) ^ 2 - b_y * (bz - b_y) * (cz - cy) +
-      cy * (bz - b_y) ^ 2 < 0 := by
-    rw [hN_eq]
-    exact mul_neg_of_pos_of_neg
-      (div_pos (mul_pos (by norm_num) (sq_pos_of_ne_zero (sub_ne_zero.mpr hzy.ne))) (by norm_num))
-      hq
-  have hfL_eq : (C 1 * X ^ 2 + C b_y * X + C cy : ℝ[X]).eval (-1) =
-      2 * (1 - y) * (1 - 3 * y) / 7 := by
-    simp [b_y, cy]
-    ring
+    dsimp only [b_y, bz]
+    nlinarith [mul_pos (sub_pos.2 hzy) (by linarith : 0 < 11 - 3 * (y + z))]
+  have hN : (cz - cy) ^ 2 - b_y * (bz - b_y) * (cz - cy) + cy * (bz - b_y) ^ 2 < 0 := by
+    dsimp only [b_y, bz, cy, cz]
+    nlinarith [mul_pos (sq_pos_of_ne_zero (sub_ne_zero.2 hzy.ne)) (neg_pos.2 hq)]
   have hfL : 0 < (C 1 * X ^ 2 + C b_y * X + C cy : ℝ[X]).eval (-1) := by
-    rw [hfL_eq]
-    exact div_pos (mul_pos (mul_pos (by norm_num) (by nlinarith)) (by nlinarith)) (by norm_num)
-  have hfL'_eq : (C 1 * X ^ 2 + C b_y * X + C cy : ℝ[X]).derivative.eval (-1) =
-      -(1 - y) * (8 - 3 * y) / 7 := by
-    rw [quadratic_derivative_eval]
-    dsimp [b_y]
-    ring
+    simp only [eval_add, eval_mul, eval_C, eval_pow, eval_X]
+    dsimp only [b_y, cy]
+    nlinarith [mul_pos (by linarith : 0 < 1 - y) (by linarith : 0 < 1 - 3 * y)]
   have hfL' : (C 1 * X ^ 2 + C b_y * X + C cy : ℝ[X]).derivative.eval (-1) < 0 := by
-    rw [hfL'_eq]
-    exact div_neg_of_neg_of_pos
-      (mul_neg_of_neg_of_pos (neg_neg_of_pos (by nlinarith)) (by nlinarith)) (by norm_num)
+    rw [quadratic_derivative_eval]
+    dsimp only [b_y]
+    nlinarith [mul_pos (by linarith : 0 < 1 - y) (by linarith : 0 < 8 - 3 * y)]
   have hpackage :=
     strictInterlSameDegree_quadratics_of_remainder_signs (a := 1) (b := b_y) (c := cy)
       (A := 1) (B := bz) (d := cz) (L := -1) (by norm_num) (by norm_num)

@@ -32,65 +32,40 @@ protected theorem Matrix.IsTotallyNonneg.addPreviousRow {N : ℕ}
   by_cases hk : ∃ i, rows i = k.succ
   · obtain ⟨i, hi⟩ := hk
     let S := M.submatrix rows cols
-    let prev : Fin (N + 1) := k.castSucc
-    have htarget_ne_prev : k.succ ≠ prev := by
-      intro h
-      have := congrArg Fin.val h
-      simp [prev] at this
     have hsub : (addPreviousRow M k).submatrix rows cols =
-        S.updateRow i (S i + fun j => M prev (cols j)) := by
+        S.updateRow i (S i + fun j => M k.castSucc (cols j)) := by
       ext x j
       by_cases hxi : x = i
       · subst x
-        simp [addPreviousRow, S, prev, hi]
-      · have hrow_ne : rows x ≠ k.succ := by
-          exact fun hx => hxi (hrows.injective (hx.trans hi.symm))
-        simp [addPreviousRow, S, prev, hxi, hrow_ne]
-    rw [hsub, det_updateRow_add]
-    have hfirst : (S.updateRow i (S i)).det = S.det := by rw [updateRow_eq_self]
-    rw [hfirst]
+        simp [addPreviousRow, S, hi]
+      · have hrow_ne : rows x ≠ k.succ := fun hx => hxi (hrows.injective (hx.trans hi.symm))
+        simp [addPreviousRow, S, hxi, hrow_ne]
+    rw [hsub, det_updateRow_add, updateRow_eq_self]
     have hS : 0 ≤ S.det := hM hrows hcols
-    by_cases hprev : ∃ l, rows l = prev
+    by_cases hprev : ∃ l, rows l = k.castSucc
     · obtain ⟨l, hl⟩ := hprev
       have hli : l ≠ i := by
-        intro h
-        subst l
-        exact htarget_ne_prev (hi.symm.trans hl)
-      have hzero : (S.updateRow i (fun j => M prev (cols j))).det = 0 := by
-        apply det_zero_of_row_eq hli
-        funext j
-        simp [S, hli, hl]
-      rw [hzero]
-      simpa using hS
-    · let rows' : Fin n → Fin (N + 1) := Function.update rows i prev
-      have hrows' : StrictMono rows' := by
+        rintro rfl
+        exact k.castSucc_lt_succ.ne (hl.symm.trans hi)
+      have hzero : (S.updateRow i fun j => M k.castSucc (cols j)).det = 0 :=
+        det_zero_of_row_eq hli (by funext j; simp [S, hli, hl])
+      simpa [hzero] using hS
+    · have hrows' : StrictMono (Function.update rows i k.castSucc) := by
         intro x y hxy
-        by_cases hx : x = i
-        · subst x
-          have hy : y ≠ i := ne_of_gt hxy
-          have hprev_target : prev < rows i := by
-            rw [hi]
-            exact k.castSucc_lt_succ
-          simpa [rows', hy] using lt_trans hprev_target (hrows hxy)
-        · by_cases hy : y = i
-          · subst y
-            have hxprev : rows x ≠ prev := fun h => hprev ⟨x, h⟩
-            have hlt := hrows hxy
-            simp only [rows', Function.update_of_ne hx]
-            apply Fin.lt_def.mpr
-            have hlt_val := Fin.lt_def.mp hlt
-            have hi_val := congrArg Fin.val hi
-            have hxprev_val : (rows x).val ≠ prev.val := fun h => hxprev (Fin.ext h)
-            simp [prev] at hi_val hxprev_val ⊢
-            lia
-          · simpa [rows', hx, hy] using hrows hxy
-      have hreplace : S.updateRow i (fun j => M prev (cols j)) =
-          M.submatrix rows' cols := by
+        have h := hrows hxy
+        by_cases hx : x = i <;> by_cases hy : y = i
+        · subst hx hy
+          exact absurd hxy (lt_irrefl _)
+        · subst hx
+          simpa [hy] using k.castSucc_lt_succ.trans (hi ▸ h)
+        · subst hy
+          simpa [hx] using lt_of_le_of_ne (Fin.le_castSucc_iff.mpr (hi ▸ h))
+            fun e => hprev ⟨x, e⟩
+        · simpa [hx, hy] using h
+      have hreplace : S.updateRow i (fun j => M k.castSucc (cols j)) =
+          M.submatrix (Function.update rows i k.castSucc) cols := by
         ext x j
-        by_cases hxi : x = i
-        · subst x
-          simp [S, rows', prev]
-        · simp [S, rows', prev, hxi]
+        by_cases hxi : x = i <;> simp [S, hxi]
       rw [hreplace]
       exact add_nonneg hS (hM hrows' hcols)
   · have hsub : (addPreviousRow M k).submatrix rows cols = M.submatrix rows cols := by

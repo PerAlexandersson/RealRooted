@@ -666,69 +666,42 @@ theorem shiftedJacobiMonicAlphaDeriv_eval_mul_derivative_eval_neg
   let p := shiftedJacobiMonic n α 1
   let d := shiftedJacobiMonicAlphaDeriv n α 1
   let q := p /ₘ (X - C r)
-  have hp_factor : (X - C r) * q = p :=
-    Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hr
-  have hq_ne : q ≠ 0 := by
-    intro hqzero
-    have hp_ne : p ≠ 0 :=
-      shiftedJacobiMonic_ne_zero n (α := α) (β := 1) hα (by norm_num)
-    apply hp_ne
-    rw [← hp_factor, hqzero, mul_zero]
+  have hp_factor : (X - C r) * q = p := Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hr
+  have hq_ne : q ≠ 0 := fun h =>
+    shiftedJacobiMonic_ne_zero n (α := α) (β := 1) hα (by norm_num)
+      (hp_factor.symm.trans (by rw [h, mul_zero]))
   have hqdeg : q.natDegree < n := by
     dsimp only [q, p]
-    rw [natDegree_divByMonic_X_sub_C,
-      natDegree_shiftedJacobiMonic n hα (by norm_num)]
+    rw [natDegree_divByMonic_X_sub_C, natDegree_shiftedJacobiMonic n hα (by norm_num)]
     lia
-  have hrIoo : r ∈ Set.Ioo (0 : ℝ) 1 :=
-    shiftedJacobiMonic_isRoot_mem_Ioo n hα (by norm_num) hr
-  have hpoly : (X - C r) * q ^ 2 = p * q := by
-    rw [← hp_factor]
-    ring
-  have horth :
-      jacobiBetaOneFunctional α ((X - C r) * q ^ 2) = 0 := by
+  have hpoly : (X - C r) * q ^ 2 = p * q := by rw [← hp_factor]; ring
+  have horth : jacobiBetaOneFunctional α ((X - C r) * q ^ 2) = 0 := by
     rw [hpoly]
     exact shiftedJacobiMonic_betaOneInner_eq_zero hα q hqdeg
-  have hlogpos :
-      0 < jacobiBetaOneLogFunctional α ((X - C r) * q ^ 2) :=
-    jacobiBetaOneLogFunctional_X_sub_C_mul_sq_pos hα hrIoo hq_ne horth
+  have hlogpos := jacobiBetaOneLogFunctional_X_sub_C_mul_sq_pos hα
+    (shiftedJacobiMonic_isRoot_mem_Ioo n hα (by norm_num) hr) hq_ne horth
   have hmarkoff :=
     jacobiBetaOneInner_alphaDeriv_add_logFunctional_eq_zero n hα q hqdeg
   change jacobiBetaOneInner α d q +
     jacobiBetaOneLogFunctional α (p * q) = 0 at hmarkoff
   rw [← hpoly] at hmarkoff
-  have hinner_neg : jacobiBetaOneInner α d q < 0 := by linarith
   have hqeval : q.eval r = p.derivative.eval r := by
     have hid := congrArg (Polynomial.eval r)
-      (Polynomial.divByMonic_add_X_sub_C_mul_derivative_divByMonic_eq_derivative
-        p r)
-    simpa only [q, eval_add, eval_mul, eval_sub, eval_X, eval_C,
-      sub_self, zero_mul, add_zero] using hid
-  have hqeval_ne : q.eval r ≠ 0 := by
-    rw [hqeval]
-    exact shiftedJacobiMonic_derivative_eval_ne_zero n hα (by norm_num) hr
-  have hddeg : d.natDegree < n :=
-    natDegree_shiftedJacobiMonicAlphaDeriv_lt n α 1 hn
-  have hdrep : jacobiBetaOneInner α d q =
-      d.eval r * jacobiBetaOneInner α 1 q :=
-    jacobiBetaOneInner_rootQuotient_eq_eval_mul hα hr d hddeg
-  have hqrep : jacobiBetaOneInner α q q =
-      q.eval r * jacobiBetaOneInner α 1 q :=
+      (Polynomial.divByMonic_add_X_sub_C_mul_derivative_divByMonic_eq_derivative p r)
+    simpa only [q, eval_add, eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul,
+      add_zero] using hid
+  have hdrep : jacobiBetaOneInner α d q = d.eval r * jacobiBetaOneInner α 1 q :=
+    jacobiBetaOneInner_rootQuotient_eq_eval_mul hα hr d
+      (natDegree_shiftedJacobiMonicAlphaDeriv_lt n α 1 hn)
+  have hqrep : jacobiBetaOneInner α q q = q.eval r * jacobiBetaOneInner α 1 q :=
     jacobiBetaOneInner_rootQuotient_eq_eval_mul hα hr q hqdeg
   have hqq_pos : 0 < jacobiBetaOneInner α q q := by
     simpa only [jacobiBetaOneInner, Polynomial.momentPairing,
-      jacobiBetaOneFunctional, pow_two] using
-      jacobiBetaOneFunctional_sq_pos hα hq_ne
-  have hidentity :
-      jacobiBetaOneInner α d q * (q.eval r) ^ 2 =
-        (d.eval r * q.eval r) * jacobiBetaOneInner α q q := by
-    rw [hdrep, hqrep]
-    ring
-  have hneg :
-      (d.eval r * q.eval r) * jacobiBetaOneInner α q q < 0 := by
-    rw [← hidentity]
-    exact mul_neg_of_neg_of_pos hinner_neg (sq_pos_of_ne_zero hqeval_ne)
-  have hdq_neg : d.eval r * q.eval r < 0 :=
-    neg_of_mul_neg_left hneg hqq_pos.le
+      jacobiBetaOneFunctional, pow_two] using jacobiBetaOneFunctional_sq_pos hα hq_ne
+  have hneg := mul_neg_of_neg_of_pos (by linarith : jacobiBetaOneInner α d q < 0) hqq_pos
+  rw [hdrep, hqrep] at hneg
+  have := neg_of_mul_neg_left (by linarith : (d.eval r * q.eval r) *
+    jacobiBetaOneInner α 1 q ^ 2 < 0) (sq_nonneg _)
   change d.eval r * p.derivative.eval r < 0
   rwa [← hqeval]
 

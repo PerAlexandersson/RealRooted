@@ -294,69 +294,18 @@ theorem denominator_mul_rowGeneratingSeries
         PowerSeries.C X * BrandenLeite.polynomialLift (PowerSeries.mk L)) *
       rowGeneratingSeries d K =
         BrandenLeite.polynomialLift (PowerSeries.mk N) := by
-  have hscalar :
-      PowerSeries.mk D₀ *
-          (PowerSeries.mk d *
-            (PowerSeries.X * PowerSeries.mk K)) =
-        PowerSeries.mk L := by
-    calc
-      PowerSeries.mk D₀ *
-          (PowerSeries.mk d *
-            (PowerSeries.X * PowerSeries.mk K)) =
-          (PowerSeries.mk D₀ * PowerSeries.mk d) *
-            (PowerSeries.X * PowerSeries.mk K) := by rw [mul_assoc]
-      _ = PowerSeries.mk N *
-            (PowerSeries.X * PowerSeries.mk K) := by rw [hdIdentity]
-      _ = PowerSeries.X * PowerSeries.mk N *
-            PowerSeries.mk K := by ring
-      _ = PowerSeries.mk L := hKIdentity
+  have hscalar : PowerSeries.mk D₀ * (PowerSeries.mk d * (PowerSeries.X * PowerSeries.mk K)) =
+      PowerSeries.mk L := by
+    rw [← hKIdentity, ← hdIdentity]; ring
   rw [rowGeneratingSeries_eq_twoKernelGeneratingSeries]
   have hbase := BrandenLeite.one_sub_mul_twoKernelGeneratingSeries
-    (g := PowerSeries.mk d)
-    (h := PowerSeries.X * PowerSeries.mk K) (by simp)
-  calc
-    (BrandenLeite.polynomialLift (PowerSeries.mk D₀) -
-          PowerSeries.C X * BrandenLeite.polynomialLift (PowerSeries.mk L)) *
-        BrandenLeite.twoKernelGeneratingSeries (PowerSeries.mk d)
-          (PowerSeries.X * PowerSeries.mk K) =
-      BrandenLeite.polynomialLift (PowerSeries.mk D₀) *
-        ((1 - PowerSeries.C X *
-            BrandenLeite.polynomialLift
-              (PowerSeries.mk d *
-                (PowerSeries.X * PowerSeries.mk K))) *
-          BrandenLeite.twoKernelGeneratingSeries (PowerSeries.mk d)
-            (PowerSeries.X * PowerSeries.mk K)) := by
-      rw [← mul_assoc]
-      congr 1
-      symm
-      calc
-        BrandenLeite.polynomialLift (PowerSeries.mk D₀) *
-            (1 - PowerSeries.C X *
-              BrandenLeite.polynomialLift
-                (PowerSeries.mk d *
-                  (PowerSeries.X * PowerSeries.mk K))) =
-          BrandenLeite.polynomialLift (PowerSeries.mk D₀) -
-            PowerSeries.C X *
-              (BrandenLeite.polynomialLift (PowerSeries.mk D₀) *
-                BrandenLeite.polynomialLift
-                  (PowerSeries.mk d *
-                    (PowerSeries.X * PowerSeries.mk K))) := by ring
-        _ = BrandenLeite.polynomialLift (PowerSeries.mk D₀) -
-            PowerSeries.C X *
-              BrandenLeite.polynomialLift
-                (PowerSeries.mk D₀ *
-                  (PowerSeries.mk d *
-                    (PowerSeries.X * PowerSeries.mk K))) := by
-          rw [← BrandenLeite.polynomialLift_mul]
-        _ = BrandenLeite.polynomialLift (PowerSeries.mk D₀) -
-            PowerSeries.C X *
-              BrandenLeite.polynomialLift (PowerSeries.mk L) := by rw [hscalar]
-    _ = BrandenLeite.polynomialLift (PowerSeries.mk D₀) *
-        BrandenLeite.polynomialLift (PowerSeries.mk d) := by rw [hbase]
-    _ = BrandenLeite.polynomialLift
-        (PowerSeries.mk D₀ * PowerSeries.mk d) := by
-          rw [BrandenLeite.polynomialLift_mul]
-    _ = BrandenLeite.polynomialLift (PowerSeries.mk N) := by rw [hdIdentity]
+    (g := PowerSeries.mk d) (h := PowerSeries.X * PowerSeries.mk K) (by simp)
+  have hL := congrArg BrandenLeite.polynomialLift hscalar
+  have hN := congrArg BrandenLeite.polynomialLift hdIdentity
+  rw [BrandenLeite.polynomialLift_mul] at hL hN
+  linear_combination BrandenLeite.polynomialLift (PowerSeries.mk D₀) * hbase +
+    (PowerSeries.C X * BrandenLeite.twoKernelGeneratingSeries (PowerSeries.mk d)
+      (PowerSeries.X * PowerSeries.mk K)) * hL + hN
 
 /-- If `d` and `K` are PF, every row of the Riordan array of
 `(d, z d K)` is a PF polynomial. -/

@@ -63,12 +63,11 @@ theorem strictInterl_betaProduct_affine_mul_X_mul {β : ℝ}
     simpa using IsRealRootedIn.X_sub_C (show (-1 : ℝ) ∈ Icc (-1 : ℝ) 0 by norm_num)
   have hXu := hX.mul hu
   have hXv := hX.mul hv
-  have h1u := h1.mul hu
-  have h1v := h1.mul hv
   have h00 := betaProduct_isRealRootedIn_Icc hβ hXu hXv
   have hlinear : StrictInterl (X + 1 : ℝ[X]) X := by
     simpa using (StrictInterl.X_add_C_iff (a := 0) (b := 1)).mpr zero_le_one
-  have h11 := strictInterl_betaProduct_endpoints hβ hβ1 hu hv hupos hvpos
+  have h1pos : HasPosLeadingCoeff (X + 1 : ℝ[X]) :=
+    hasPosLeadingCoeff_of_monic (by simpa using monic_X_add_C (1 : ℝ))
   have h10 : StrictInterl (betaProduct β ((X + 1) * u) (X * v))
       (betaProduct β (X * u) (X * v)) := by
     simpa only [betaProduct_comm, mul_comm u] using
@@ -77,51 +76,24 @@ theorem strictInterl_betaProduct_affine_mul_X_mul {β : ℝ}
       (betaProduct β (X * u) (X * v)) := by
     simpa only [mul_comm v] using
       (hlinear.mul_common_factor hv.ne_zero hv.splits).betaProduct hβ hXu
-  have hpos (c : ℝ) (p : ℝ[X]) (hp : HasPosLeadingCoeff p) :
-      HasPosLeadingCoeff ((X + C c) * p) := by
-    change 0 < ((X + C c) * p).leadingCoeff
-    simpa only [leadingCoeff_mul, leadingCoeff_X_add_C, one_mul] using
-      (show 0 < p.leadingCoeff from hp)
-  have hXupos : HasPosLeadingCoeff (X * u) := by simpa using hpos 0 u hupos
-  have hXvpos : HasPosLeadingCoeff (X * v) := by simpa using hpos 0 v hvpos
-  have h1upos : HasPosLeadingCoeff ((X + 1) * u) := by simpa using hpos 1 u hupos
-  have h1vpos : HasPosLeadingCoeff ((X + 1) * v) := by simpa using hpos 1 v hvpos
+  have h1a : 0 ≤ 1 - a := sub_nonneg.mpr ha.2
+  have h1b : 0 ≤ 1 - b := sub_nonneg.mpr hb.2
   rw [betaProduct_affine_corners]
   apply StrictInterl.weightedSum_right_of_nonneg
-  · intro ap hap
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hap
-    rcases hap with rfl | rfl | rfl | rfl
-    · exact mul_nonneg (sub_nonneg.mpr ha.2) (sub_nonneg.mpr hb.2)
-    · exact mul_nonneg ha.1 (sub_nonneg.mpr hb.2)
-    · exact mul_nonneg (sub_nonneg.mpr ha.2) hb.1
-    · exact mul_nonneg ha.1 hb.1
-  · intro ap hap
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hap
-    rcases hap with rfl | rfl | rfl | rfl
-    · exact StrictInterl.refl h00.ne_zero h00.splits
-    · exact h10
-    · exact h01
-    · exact h11
-  · intro ap hap
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hap
-    rcases hap with rfl | rfl | rfl | rfl
-    · exact HasPosLeadingCoeff.betaProduct hβ hXupos hXvpos
-    · exact HasPosLeadingCoeff.betaProduct hβ h1upos hXvpos
-    · exact HasPosLeadingCoeff.betaProduct hβ hXupos h1vpos
-    · exact HasPosLeadingCoeff.betaProduct hβ h1upos h1vpos
-  · by_cases ha1 : a = 1
-    · by_cases hb1 : b = 1
-      · exact ⟨(a * b, betaProduct β ((X + 1) * u) ((X + 1) * v)), by simp,
-          by simp [ha1, hb1]⟩
-      · exact ⟨(a * (1 - b), betaProduct β ((X + 1) * u) (X * v)), by simp,
-          mul_pos (by rw [ha1]; exact one_pos)
-            (sub_pos.mpr (lt_of_le_of_ne hb.2 hb1))⟩
-    · by_cases hb1 : b = 1
-      · exact ⟨((1 - a) * b, betaProduct β (X * u) ((X + 1) * v)), by simp,
-          mul_pos (sub_pos.mpr (lt_of_le_of_ne ha.2 ha1))
-            (by rw [hb1]; exact one_pos)⟩
-      · exact ⟨((1 - a) * (1 - b), betaProduct β (X * u) (X * v)), by simp,
-          mul_pos (sub_pos.mpr (lt_of_le_of_ne ha.2 ha1))
-            (sub_pos.mpr (lt_of_le_of_ne hb.2 hb1))⟩
+  · simp only [List.forall_mem_cons]
+    exact ⟨mul_nonneg h1a h1b, mul_nonneg ha.1 h1b, mul_nonneg h1a hb.1, mul_nonneg ha.1 hb.1,
+      nofun⟩
+  · simp only [List.forall_mem_cons]
+    exact ⟨.refl h00.ne_zero h00.splits, h10, h01,
+      strictInterl_betaProduct_endpoints hβ hβ1 hu hv hupos hvpos, nofun⟩
+  · simp only [List.forall_mem_cons]
+    exact ⟨.betaProduct hβ hupos.X_mul hvpos.X_mul, .betaProduct hβ (h1pos.mul hupos) hvpos.X_mul,
+      .betaProduct hβ hupos.X_mul (h1pos.mul hvpos),
+      .betaProduct hβ (h1pos.mul hupos) (h1pos.mul hvpos), nofun⟩
+  · rcases ha.2.lt_or_eq with ha1 | ha1 <;> rcases hb.2.lt_or_eq with hb1 | hb1
+    · exact ⟨_, .head _, mul_pos (sub_pos.2 ha1) (sub_pos.2 hb1)⟩
+    · exact ⟨_, .tail _ (.tail _ (.head _)), mul_pos (sub_pos.2 ha1) (by linarith)⟩
+    · exact ⟨_, .tail _ (.head _), mul_pos (by linarith) (sub_pos.2 hb1)⟩
+    · exact ⟨_, .tail _ (.tail _ (.tail _ (.head _))), mul_pos (by linarith) (by linarith)⟩
 
 end RealRooted

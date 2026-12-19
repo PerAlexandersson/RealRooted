@@ -144,67 +144,32 @@ theorem orderedRoot_finiteFreeAdditiveConvolution_bounds
       orderedRoot (finiteFreeAdditiveConvolution d p q) d i ≤
         orderedRoot p d i + b := by
   have hd : d ≠ 0 := by lia [i.isLt]
-  have hqlc : q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hq.ne_zero
-  let qMonic : ℝ[X] := C q.leadingCoeff⁻¹ * q
-  have hqMonic : qMonic.Monic := by
-    dsimp [qMonic]
-    apply monic_C_mul_of_mul_leadingCoeff_eq_one
-    exact inv_mul_cancel₀ hqlc
-  have hqMonic_splits : qMonic.Splits := hq.splits.C_mul q.leadingCoeff⁻¹
-  have hqMonic_deg : qMonic.natDegree = d := by
-    dsimp [qMonic]
-    rw [natDegree_C_mul (inv_ne_zero hqlc), hqd]
-  have hqMonic_roots : qMonic.roots = q.roots := by
-    dsimp [qMonic]
-    exact roots_C_mul q (inv_ne_zero hqlc)
+  have hq0 := hq.ne_zero
+  have hqlc : q.leadingCoeff⁻¹ ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hq0)
+  have hqn : normalize q = C q.leadingCoeff⁻¹ * q := by
+    rw [normalize_apply, Polynomial.coe_normUnit_of_ne_zero hq0, mul_comm]
+  have hmem : ∀ r ∈ (normalize q).roots, a ≤ r ∧ r ≤ b := fun r hr =>
+    hq.mem_of_mem_roots (roots_normalize (p := q) ▸ hr)
   have hbounds :=
     (finiteFreeAdditiveConvolution_preservesFullDegreeRootMoves hd hpd hp.2).rootwiseLE_bounds
-      hqMonic hqMonic_splits hqMonic_deg
-      (a := -b) (b := -a)
-      (by
-        intro r hr
-        rw [hqMonic_roots] at hr
-        linarith [hq.mem_of_mem_roots hr |>.1])
-      (by
-        intro r hr
-        rw [hqMonic_roots] at hr
-        linarith [hq.mem_of_mem_roots hr |>.2])
-  have hscale : finiteFreeAdditiveConvolution d p qMonic =
-      C q.leadingCoeff⁻¹ * finiteFreeAdditiveConvolution d p q := by
-    dsimp [qMonic]
-    exact finiteFreeAdditiveConvolution_C_mul_right d _ p q
-  have hconv_deg := natDegree_finiteFreeAdditiveConvolution_eq
-    d hpd hqd hp.1 hq.ne_zero
-  have hconv_splits := splits_finiteFreeAdditiveConvolution
-    d hp.2 hq.splits hpd.le hqd.le
+      (monic_normalize hq0) (by rw [hqn]; exact hq.splits.C_mul _)
+      (by rw [natDegree_normalize, hqd]) (a := -b) (b := -a)
+      (fun r hr => by linarith [(hmem r hr).1]) (fun r hr => by linarith [(hmem r hr).2])
+  have hroots : (finiteFreeAdditiveConvolution d p (normalize q)).roots =
+      (finiteFreeAdditiveConvolution d p q).roots := by
+    rw [hqn, finiteFreeAdditiveConvolution_C_mul_right, roots_C_mul _ hqlc]
   have hp_card : p.roots.card = d := by rw [Polynomial.splits_iff_card_roots.mp hp.2, hpd]
   have hconv_card : (finiteFreeAdditiveConvolution d p q).roots.card = d := by
-    rw [Polynomial.splits_iff_card_roots.mp hconv_splits, hconv_deg]
-  have hscale_roots :
-      (finiteFreeAdditiveConvolution d p qMonic).roots =
-        (finiteFreeAdditiveConvolution d p q).roots := by
-    rw [hscale, roots_C_mul _ (inv_ne_zero hqlc)]
-  have hleft := hbounds.1
-  have hright := hbounds.2
-  rw [show X + C (-a) = X - C a by simp [sub_eq_add_neg],
-    finiteFreeAdditiveConvolution_pow_X_sub_C_right d hpd.le] at hleft
-  rw [
-    show X + C (-b) = X - C b by simp [sub_eq_add_neg],
-    finiteFreeAdditiveConvolution_pow_X_sub_C_right d hpd.le] at hright
-  have hleft' : RootwiseLE (p.comp (X - C a))
-      (finiteFreeAdditiveConvolution d p q) := by
-    unfold RootwiseLE at hleft ⊢
-    rwa [hscale_roots] at hleft
-  have hright' : RootwiseLE (finiteFreeAdditiveConvolution d p q)
-      (p.comp (X - C b)) := by
-    unfold RootwiseLE at hright ⊢
-    rwa [hscale_roots] at hright
-  constructor
-  · rw [← orderedRoot_comp_X_sub_C p hp_card a i]
-    exact hleft'.orderedRoot_le
-      (by simp [roots_comp_X_sub_C, hp_card]) hconv_card i
-  · rw [← orderedRoot_comp_X_sub_C p hp_card b i]
-    exact hright'.orderedRoot_le hconv_card
-      (by simp [roots_comp_X_sub_C, hp_card]) i
+    rw [Polynomial.splits_iff_card_roots.mp (splits_finiteFreeAdditiveConvolution
+      d hp.2 hq.splits hpd.le hqd.le), natDegree_finiteFreeAdditiveConvolution_eq
+      d hpd hqd hp.1 hq0]
+  simp only [C_neg, ← sub_eq_add_neg, finiteFreeAdditiveConvolution_pow_X_sub_C_right d hpd.le,
+    RootwiseLE, hroots] at hbounds
+  exact ⟨(orderedRoot_comp_X_sub_C p hp_card a i).symm.trans_le
+      (RootwiseLE.orderedRoot_le hbounds.1 (by simp [roots_comp_X_sub_C, hp_card])
+        hconv_card i),
+    (RootwiseLE.orderedRoot_le hbounds.2 hconv_card
+      (by simp [roots_comp_X_sub_C, hp_card]) i).trans_eq
+      (orderedRoot_comp_X_sub_C p hp_card b i)⟩
 
 end RealRooted

@@ -196,26 +196,21 @@ theorem eval_sign_at_oldRoot_of_phaseSign {d : ℝ} {n j : ℕ}
   let r' := farRayError d (n + 1)
   let err := -d * r + r' + (u' * (J' - J)).re
   have hn0 : 0 < n := by lia
-  have hL0 : 2 ≤ (n : ℝ) * d := by linarith
   have he : e ^ 2 = 1 := by
     dsimp [e]
     rw [← pow_mul, Nat.mul_comm j 2, pow_mul]
     norm_num
   have habsE : |e| = 1 := by simp [e, abs_pow]
   have hr : |r| < 1 / 25 := farRayError_interior hd hD hn hL hS
-  have hRe : Z.re = -r := by
-    have hnz : normalizedCoefficient d n = 0 := by
-      rw [normalizedCoefficient, hzero, mul_zero, zero_div]
-    rw [normalizedCoefficient_eq_near_add_far hd hD hn0] at hnz
-    exact eq_neg_of_add_eq_zero_left hnz
-  have hRe' : |Z.re| < 1 / 25 := by rw [hRe, abs_neg]; exact hr
+  have hRe : Z.re = -r := eq_neg_of_add_eq_zero_left
+    ((normalizedCoefficient_eq_near_add_far hd hD hn0).symm.trans
+      (by rw [normalizedCoefficient, hzero, mul_zero, zero_div]))
   have hclose : ‖Z - u‖ < 73 / 100 := by
-    rw [show Z - u = u * (J - 1) by dsimp [Z]; ring, norm_mul,
-      norm_nearPhaseUnit hd hD, one_mul]
-    exact nearMean_close_to_one hd hD hn hS hL0
-  have hImpos : 0 < e * Z.im :=
-    im_sign_of_near_unit (norm_nearPhaseUnit hd hD n) he hphase hclose hRe'
-  have hIm : e * Z.im = |Z.im| := by rw [← one_mul |Z.im|, ← habsE, ← abs_mul, abs_of_pos hImpos]
+    rw [show Z - u = u * (J - 1) by dsimp [Z]; ring, norm_mul, norm_nearPhaseUnit hd hD, one_mul]
+    exact nearMean_close_to_one hd hD hn hS (by linarith)
+  have hImpos : 0 < e * Z.im := im_sign_of_near_unit (norm_nearPhaseUnit hd hD n) he hphase
+    hclose (by rwa [hRe, abs_neg])
+  have hIm : e * Z.im = |Z.im| := by rw [← abs_of_pos hImpos, abs_mul, habsE, one_mul]
   have hnext : normalizedCoefficient d (n + 1) = σ * Z.im + err := by
     rw [normalizedCoefficient_eq_near_add_far hd hD (Nat.succ_pos n)]
     change (u' * J').re + r' = _
@@ -223,31 +218,21 @@ theorem eval_sign_at_oldRoot_of_phaseSign {d : ℝ} {n j : ℕ}
       dsimp only [Z]
       rw [← mul_assoc, ← phase_step hd hD n]
       ring]
-    have hrotRe : (((d : ℂ) - (σ : ℂ) * I) * Z).re =
-        d * Z.re + σ * Z.im := by
-      simp only [mul_re, mul_im, sub_re, sub_im, ofReal_re, ofReal_im, I_re, I_im,
-        mul_zero, mul_one, add_zero, sub_zero, zero_sub]
-      ring
-    rw [add_re, hrotRe, hRe]
-    unfold err
+    simp only [add_re, mul_re, mul_im, sub_re, sub_im, ofReal_re, ofReal_im, I_re, I_im, mul_zero,
+      mul_one, sub_zero, zero_sub, hRe, err]
     ring
   have herr : |err| ≤ |r| + |r'| + ‖J' - J‖ := by
-    unfold err
-    calc
-      _ ≤ |-d * r + r'| + |(u' * (J' - J)).re| := abs_add_le _ _
-      _ ≤ (|-d * r| + |r'|) + ‖u' * (J' - J)‖ :=
-        add_le_add (abs_add_le _ _) (abs_re_le_norm _)
-      _ ≤ _ := by
-        rw [abs_mul, abs_neg, abs_of_nonneg hd.le, norm_mul, norm_nearPhaseUnit hd hD,
-          one_mul]
-        exact add_le_add (add_le_add
-          (mul_le_of_le_one_left (abs_nonneg _) hD.le) le_rfl) le_rfl
-  have hstrict : |err| < σ * |Z.im| := phase_step_error_lt hd hD hn hL hS hRe' herr
+    have h1 := abs_add_le (-d * r + r') (u' * (J' - J)).re
+    have h2 := abs_add_le (-d * r) r'
+    have h3 := abs_re_le_norm (u' * (J' - J))
+    rw [norm_mul, norm_nearPhaseUnit hd hD, one_mul] at h3
+    rw [abs_mul, abs_neg, abs_of_pos hd] at h2
+    nlinarith [mul_nonneg (sub_nonneg.2 hD.le) (abs_nonneg r)]
+  have hstrict : |err| < σ * |Z.im| :=
+    phase_step_error_lt hd hD hn hL hS (by rwa [hRe, abs_neg]) herr
   have hN : 0 < e * normalizedCoefficient d (n + 1) := by
-    have herr' : -|err| ≤ e * err := by
-      have hneg := neg_le_abs (e * err)
-      rw [abs_mul, habsE, one_mul] at hneg
-      linarith
+    have hneg := neg_le_abs (e * err)
+    rw [abs_mul, habsE, one_mul] at hneg
     rw [hnext, mul_add, show e * (σ * Z.im) = σ * (e * Z.im) by ring, hIm]
     linarith
   rw [normalizedCoefficient, ← mul_div_assoc, ← mul_left_comm] at hN

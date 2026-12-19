@@ -269,16 +269,9 @@ theorem strictInterl_package_starC_affine_of_pos {c a b : ℝ}
   dsimp only
   let L : ℝ[X] := C a + C b * X
   have hf0 : f ≠ 0 := hsimple.ne_zero
-  have hL_eq : L = C b * X + C a := by
-    dsimp [L]
-    ring
+  have hL_eq : L = C b * X + C a := add_comm _ _
   have hLdeg : L.natDegree = 1 := by rw [hL_eq, natDegree_linear hb.ne']
-  have hLlc : L.leadingCoeff = b := by rw [hL_eq, leadingCoeff_linear hb.ne']
-  have hL0 : L ≠ 0 := by
-    intro hzero
-    have := congrArg natDegree hzero
-    simp only [hLdeg, natDegree_zero] at this
-    lia
+  have hL0 : L ≠ 0 := fun h => by simp [h] at hLdeg
   have hLpf : IsPFPolynomial L := by
     have hscaled := (isPFPolynomial_X_add_C (div_nonneg ha.le hb.le)).const_mul hb
     rw [hL_eq]
@@ -289,51 +282,34 @@ theorem strictInterl_package_starC_affine_of_pos {c a b : ℝ}
     RealRooted.Poisson.IsPFPolynomial.preservesPF hc.le hLpf f hf
   have hF0 : starC c L f ≠ 0 := starC_ne_zero hL0 hf0
   have hF_const : 0 < (starC c L f).coeff 0 := by
-    rw [hL_eq, add_comm, starC_linear_factor_left, coeff_zero_eq_eval_zero]
+    rw [starC_linear_factor_left, coeff_zero_eq_eval_zero]
     simp only [eval_add, eval_mul, eval_C, eval_X, zero_mul, mul_zero, add_zero]
     rw [← coeff_zero_eq_eval_zero]
     exact mul_pos ha hf_const
   have hf_pos : HasPosLeadingCoeff f :=
     hf.hasNonnegCoeffs.pos_leadingCoeff hf0
-  have hF_pos : HasPosLeadingCoeff (starC c L f) := by
-    rw [HasPosLeadingCoeff, leadingCoeff_starC hL0 hf0, hLlc]
-    exact mul_pos hb hf_pos
+  have hF_pos := hFpf.hasNonnegCoeffs.pos_leadingCoeff hF0
   have hFdeg : (starC c L f).natDegree = f.natDegree + 1 := by
     rw [natDegree_starC hL0 hf0, hLdeg, add_comm]
   have hsign : ∀ r, f.IsRoot r →
       (starC c L f).eval r * f.derivative.eval r < 0 := by
     intro r hr
-    have hr_mem : r ∈ f.roots := (mem_roots hf0).mpr hr
-    have hr_nonpos : r ≤ 0 := hf.roots_nonpos r hr_mem
-    have hr_ne : r ≠ 0 := by
-      intro hr0
-      subst r
-      rw [IsRoot.def, ← coeff_zero_eq_eval_zero] at hr
-      linarith
-    have hr_neg : r < 0 := lt_of_le_of_ne hr_nonpos hr_ne
+    have hr_neg := roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hf.hasNonnegCoeffs
+      hf_const.ne' r ((mem_roots hf0).mpr hr)
     have hder_ne : f.derivative.eval r ≠ 0 := hsimple.eval_derivative_ne_zero hr
-    rw [hL_eq, add_comm, starC_linear_factor_left]
+    rw [starC_linear_factor_left]
     rw [IsRoot.def] at hr
     simp only [eval_add, eval_mul, eval_C, eval_X, hr, mul_zero, zero_add]
-    calc
-      c * b * r * f.derivative.eval r * f.derivative.eval r =
-          (c * b * r) * (f.derivative.eval r) ^ 2 := by ring
-      _ < 0 := mul_neg_of_neg_of_pos
-        (mul_neg_of_pos_of_neg (mul_pos hc hb) hr_neg)
-        (sq_pos_of_ne_zero hder_ne)
+    rw [mul_assoc _ (f.derivative.eval r), ← sq]
+    exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (mul_pos hc hb) hr_neg)
+      (sq_pos_of_ne_zero hder_ne)
   obtain ⟨hstrict, _, _, _, hFsimple, hno⟩ :=
     strictInterl_package_of_eval_mul_derivative_neg_succ
       (hf.ne_zero_and_splits hf0).2 hf_pos hF_pos rfl hFdeg hsign
   refine ⟨hFpf, hF_const, hstrict, hFsimple, hno, ?_⟩
   intro r hr
-  have hr_mem : r ∈ (starC c L f).roots := (mem_roots hF0).mpr hr
-  have hr_nonpos : r ≤ 0 := hFpf.roots_nonpos r hr_mem
-  have hr_ne : r ≠ 0 := by
-    intro hr0
-    subst r
-    rw [IsRoot.def, ← coeff_zero_eq_eval_zero] at hr
-    linarith
-  exact lt_of_le_of_ne hr_nonpos hr_ne
+  exact roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne hFpf.hasNonnegCoeffs
+    hF_const.ne' r ((mem_roots hF0).mpr hr)
 
 /-- In a positive affine Poisson recurrence from `1`, every row is PF with simple strictly
 negative roots, and each consecutive pair is in directed proper position with no common root. -/

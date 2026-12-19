@@ -305,75 +305,25 @@ theorem shiftedJacobi_beta_add_one (n : ℕ) (α β : ℝ) (hn : 0 < n) :
       C (n + α + β + 1) * shiftedJacobi n α (β + 1) +
         C (n + α) * shiftedJacobi (n - 1) α (β + 1) := by
   ext k
-  simp only [coeff_C_mul, coeff_add]
-  rw [coeff_shiftedJacobi n k α β, coeff_shiftedJacobi n k α (β + 1),
-    coeff_shiftedJacobi (n - 1) k α (β + 1)]
+  simp only [coeff_C_mul, coeff_add, coeff_shiftedJacobi]
   by_cases hk : k ≤ n
   · rw [ite_eq_left hk, ite_eq_left hk]
-    by_cases hkn : k = n
-    · subst k
-      rw [ite_eq_right (by lia : ¬n ≤ n - 1)]
-      cases n with
-      | zero => contradiction
-      | succ d =>
-          let t : ℝ := 2 * d + α + β + 2
-          let b : ℝ := d + α + β + 2
-          have hchoose :
-              Ring.choose (t + 1) (d + 1) =
-                Ring.choose t d + Ring.choose t (d + 1) := by
-            exact Ring.choose_succ_succ t d
-          have hratio :
-              (d + 1 : ℝ) * Ring.choose t (d + 1) =
-                b * Ring.choose t d := by
-            have h := succ_mul_choose_add b d
-            rwa [show b + d = t by simp [t, b]; ring] at h
-          norm_num only [Nat.cast_add, Nat.cast_one, Nat.sub_self,
-            Ring.choose_zero_right, mul_one, mul_zero, add_zero]
-          rw [show (d : ℝ) + 1 + α + β + (d + 1) = t by simp [t]; ring,
-            show (d : ℝ) + 1 + α + (β + 1) + (d + 1) = t + 1 by
-              simp [t]
-              ring,
-            hchoose]
-          simp only [t, b] at hratio ⊢
-          linear_combination
-            ((-1 : ℝ) ^ (d + 1)) * hratio
-    · have hk_pred : k ≤ n - 1 := by lia
-      rw [ite_eq_left hk_pred]
-      have hleft := succ_mul_ringChoose (n + α) (n - 1 - k)
-      rw [show n - 1 - k + 1 = n - k by lia] at hleft
-      have hn_one : 1 ≤ n := by lia
-      have hindex : ((n - 1 - k : ℕ) : ℝ) + 1 = (n - k : ℕ) := by
-        exact_mod_cast (show n - 1 - k + 1 = n - k by lia)
-      rw [hindex, Nat.cast_sub hk] at hleft
-      rw [show ((n - 1 : ℕ) : ℝ) + α = n + α - 1 by
-        rw [Nat.cast_sub hn_one, Nat.cast_one]
-        ring]
-      rw [show n + α - 1 + (β + 1) + k = n + α + β + k by ring]
-      rw [show n + α + (β + 1) + k = (n + α + β + k) + 1 by ring]
-      cases k with
-      | zero =>
-          norm_num only [Nat.cast_zero, pow_zero, Ring.choose_zero_right, mul_one]
-          linear_combination
-            hleft
-      | succ d =>
-          have hright :
-              (d + 1 : ℝ) *
-                  Ring.choose (n + α + β + (d + 1)) (d + 1) =
-                (n + α + β + 1) *
-                  Ring.choose (n + α + β + (d + 1)) d := by
-            convert succ_mul_choose_add (n + α + β + 1) d using 1 <;>
-              ring_nf
-          rw [Ring.choose_succ_succ]
-          norm_num only [Nat.cast_add, Nat.cast_one] at hleft hright ⊢
-          linear_combination
-            ((-1 : ℝ) ^ (d + 1) * Ring.choose (n + α + β + (d + 1)) (d + 1)) *
-                hleft +
-              ((-1 : ℝ) ^ (d + 1) * Ring.choose (n + α) (n - (d + 1))) *
-                hright
-  · rw [ite_eq_right hk]
-    have hk_pred : ¬k ≤ n - 1 := by lia
-    rw [ite_eq_right hk_pred, ite_eq_right hk]
-    simp
+    have hr := sub_mul_ringChoose (n + α + (β + 1) + k) k
+    rw [show (n : ℝ) + α + (β + 1) + k - 1 = n + α + β + k by ring] at hr
+    by_cases h : k ≤ n - 1
+    · have hl := succ_mul_ringChoose (n + α) (n - 1 - k)
+      rw [show n - 1 - k + 1 = n - k by lia,
+        ← Nat.cast_succ, show (n - 1 - k).succ = n - k by lia, Nat.cast_sub hk] at hl
+      rw [ite_eq_left h, Nat.cast_sub hn, Nat.cast_one,
+        show (n : ℝ) - 1 + α = n + α - 1 by ring,
+        show (n : ℝ) + α - 1 + (β + 1) + k = n + α + β + k by ring]
+      linear_combination
+        (-1 : ℝ) ^ k * Ring.choose (n + α + β + k) k * hl -
+          (-1 : ℝ) ^ k * Ring.choose (n + α) (n - k) * hr
+    · rw [ite_eq_right h]
+      obtain rfl : k = n := by lia
+      linear_combination -((-1 : ℝ) ^ k * Ring.choose (k + α) (k - k)) * hr
+  · simp [hk, show ¬k ≤ n - 1 by lia]
 
 /-- The unit shift in the first Jacobi parameter, obtained from the second
 parameter identity by reflection. -/
@@ -1051,7 +1001,7 @@ theorem shiftedJacobi_recurrence_raw (n : ℕ) (α β : ℝ)
     show ¬j + 1 ≤ n by lia]
 
 /-- The raw upper and current recurrence coefficients have the monic normalization ratios. -/
-private lemma shiftedJacobi_recurrence_up_normalization
+private theorem shiftedJacobi_recurrence_up_normalization
     (n : ℕ) (α β : ℝ) (hn : 2 ≤ n) (hα : -1 < α) (hβ : -1 < β) :
     let d : ℝ := 2 * (n + 1) * (n + α + β + 1) * (2 * n + α + β)
     let u : ℝ := -2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) *
@@ -1066,68 +1016,35 @@ private lemma shiftedJacobi_recurrence_up_normalization
     let t : ℝ := lUp⁻¹ / d
     d ≠ 0 ∧ lUp ≠ 0 ∧ l ≠ 0 ∧ u ≠ 0 ∧ d * lUp = u * l ∧
       t * d = lUp⁻¹ ∧ t * u = l⁻¹ ∧ t * v = -(a * l⁻¹) := by
-  let d : ℝ := 2 * (n + 1) * (n + α + β + 1) * (2 * n + α + β)
-  let u : ℝ := -2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) *
-    (2 * n + α + β)
-  let v : ℝ := (2 * n + α + β + 1) *
-    ((2 * n + α + β) * (2 * n + α + β + 2) - β ^ 2 + α ^ 2)
-  let lUp : ℝ := (-1 : ℝ) ^ (n + 1) *
-    Ring.choose (((n + 1 : ℕ) : ℝ) + α + β + ((n + 1 : ℕ) : ℝ)) (n + 1)
-  let l : ℝ := (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n
-  let a : ℝ := (1 - (β ^ 2 - α ^ 2) /
-    ((2 * n + α + β) * (2 * n + α + β + 2))) / 2
-  let t : ℝ := lUp⁻¹ / d
-  change d ≠ 0 ∧ lUp ≠ 0 ∧ l ≠ 0 ∧ u ≠ 0 ∧ d * lUp = u * l ∧
-    t * d = lUp⁻¹ ∧ t * u = l⁻¹ ∧ t * v = -(a * l⁻¹)
+  intro d u v lUp l a t
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hE : 0 < (2 * n + α + β : ℝ) := by linarith
   have hd : d ≠ 0 := by
-    have hsum1 : 0 < (n + α + β + 1 : ℝ) := by linarith
-    have hsum2 : 0 < (2 * n + α + β : ℝ) := by linarith
-    dsimp [d]
+    have : 0 < (n + α + β + 1 : ℝ) := by linarith
+    unfold d
     positivity
-  have hlUp : lUp ≠ 0 := by
-    dsimp [lUp]
-    exact mul_ne_zero (pow_ne_zero _ (by norm_num))
-      (by simpa only [Nat.cast_add, Nat.cast_one] using
-        (leading_choose_pos (n + 1) hα hβ).ne')
-  have hl : l ≠ 0 := by
-    dsimp [l]
-    exact mul_ne_zero (pow_ne_zero _ (by norm_num))
-      (leading_choose_pos n hα hβ).ne'
-  have hleadUp :
-      (n + 1) * (n + α + β + 1) * lUp =
-        -(2 * n + α + β + 2) * (2 * n + α + β + 1) * l := by
-    simpa [lUp, l] using leading_scale_succ_degree n α β
+  have hlUp : lUp ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ (by norm_num)) (leading_choose_pos (n + 1) hα hβ).ne'
+  have hl : l ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ (by norm_num)) (leading_choose_pos n hα hβ).ne'
   have hdu : d * lUp = u * l := by
-    dsimp [d, u]
-    linear_combination 2 * (2 * n + α + β) * hleadUp
-  have hu : u ≠ 0 := by
-    dsimp [u]
-    have hE : (2 * n + α + β : ℝ) ≠ 0 := by linarith
-    have hE1 : (2 * n + α + β + 1 : ℝ) ≠ 0 := by linarith
-    have hE2 : (2 * n + α + β + 2 : ℝ) ≠ 0 := by linarith
-    positivity
-  have htD : t * d = lUp⁻¹ := by
-    dsimp [t]
-    field_simp [hd]
+    simp only [d, lUp, u, l, Nat.cast_add, Nat.cast_one]
+    linear_combination 2 * (2 * n + α + β) * leading_scale_succ_degree n α β
+  have hu : u ≠ 0 := left_ne_zero_of_mul (hdu ▸ mul_ne_zero hd hlUp : u * l ≠ 0)
   have htU : t * u = l⁻¹ := by
     change lUp⁻¹ / d * u = l⁻¹
-    calc
-      _ = u / (d * lUp) := by field_simp [hlUp, hd]
-      _ = u / (u * l) := by rw [hdu]
-      _ = 1 / l := (div_eq_div_iff (mul_ne_zero hu hl) hl).2 (by ring)
-      _ = l⁻¹ := by simp only [one_div]
+    field_simp
+    linear_combination -hdu
+  refine ⟨hd, hlUp, hl, hu, hdu, div_mul_cancel₀ _ hd, htU, ?_⟩
   have hvu : v = -a * u := by
     dsimp [v, a, u]
-    have hE : (2 * n + α + β : ℝ) ≠ 0 := by linarith
-    have hE2 : (2 * n + α + β + 2 : ℝ) ≠ 0 := by linarith
-    field_simp [hE, hE2]
+    field_simp
     ring
-  have htV : t * v = -(a * l⁻¹) := by rw [hvu, ← htU]; ring
-  exact ⟨hd, hlUp, hl, hu, hdu, htD, htU, htV⟩
+  rw [hvu, ← htU]
+  ring
 
 /-- The raw lower recurrence coefficient has the monic normalization ratio. -/
-private lemma shiftedJacobi_recurrence_down_normalization
+private theorem shiftedJacobi_recurrence_down_normalization
     (n : ℕ) (α β : ℝ) (hn : 2 ≤ n) (hα : -1 < α) (hβ : -1 < β) :
     let d : ℝ := 2 * (n + 1) * (n + α + β + 1) * (2 * n + α + β)
     let w : ℝ := 2 * (2 * n + α + β + 2) * (n + α) * (n + β)
@@ -1139,68 +1056,33 @@ private lemma shiftedJacobi_recurrence_down_normalization
       ((2 * n + α + β) ^ 2 * (2 * n + α + β - 1) * (2 * n + α + β + 1))
     let t : ℝ := lUp⁻¹ / d
     t * (-w) = -(b * lDown⁻¹) := by
-  let d : ℝ := 2 * (n + 1) * (n + α + β + 1) * (2 * n + α + β)
-  let u : ℝ := -2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) *
-    (2 * n + α + β)
-  let w : ℝ := 2 * (2 * n + α + β + 2) * (n + α) * (n + β)
-  let lUp : ℝ := (-1 : ℝ) ^ (n + 1) *
-    Ring.choose (((n + 1 : ℕ) : ℝ) + α + β + ((n + 1 : ℕ) : ℝ)) (n + 1)
-  let l : ℝ := (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n
-  let lDown : ℝ := (-1 : ℝ) ^ (n - 1) *
-    Ring.choose (((n - 1 : ℕ) : ℝ) + α + β + ((n - 1 : ℕ) : ℝ)) (n - 1)
-  let b : ℝ := n * (n + α) * (n + β) * (n + α + β) /
-    ((2 * n + α + β) ^ 2 * (2 * n + α + β - 1) * (2 * n + α + β + 1))
-  let t : ℝ := lUp⁻¹ / d
-  change t * (-w) = -(b * lDown⁻¹)
+  intro d w lUp lDown b t
+  let l := (-1 : ℝ) ^ n * Ring.choose (n + α + β + n) n
+  let u : ℝ := -2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) * (2 * n + α + β)
   obtain ⟨hd, hlUp, hl, hu, hdu, -, -, -⟩ :=
     shiftedJacobi_recurrence_up_normalization n α β hn hα hβ
   have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hlDown : lDown ≠ 0 := by
-    dsimp [lDown]
-    exact mul_ne_zero (pow_ne_zero _ (by norm_num))
-      (leading_choose_pos (n - 1) hα hβ).ne'
-  have hleadDown :
-      n * (n + α + β) * l =
-        -(2 * n + α + β) * (2 * n + α + β - 1) * lDown := by
+  have hlDown : lDown ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ (by norm_num)) (leading_choose_pos (n - 1) hα hβ).ne'
+  have hlead : n * (n + α + β) * l =
+      -(2 * n + α + β) * (2 * n + α + β - 1) * lDown := by
     have h := leading_scale_succ_degree (n - 1) α β
     simp only [Nat.sub_add_cancel (by lia : 1 ≤ n)] at h
-    norm_num only [Nat.cast_sub (by lia : 1 ≤ n), Nat.cast_one] at h
-    dsimp [l, lDown]
-    have harg :
-        (((n - 1 : ℕ) : ℝ) + α + β + ((n - 1 : ℕ) : ℝ)) =
-          -2 + 2 * n + α + β := by
-      rw [Nat.cast_sub (by lia : 1 ≤ n)]
-      ring
-    rw [harg]
+    dsimp only [l, lDown]
+    rw [Nat.cast_sub (by lia : 1 ≤ n), Nat.cast_one] at h ⊢
     convert h using 1 <;> ring_nf
-  have hwRelation : (-w) * lDown = -(b * u * l) := by
-    dsimp only [b]
-    have hE : (2 * n + α + β : ℝ) ≠ 0 := by linarith
-    have hE1 : (2 * n + α + β - 1 : ℝ) ≠ 0 := by linarith
-    have hE2 : (2 * n + α + β + 1 : ℝ) ≠ 0 := by linarith
-    have hDen :
-        (2 * n + α + β) ^ 2 * (2 * n + α + β - 1) *
-            (2 * n + α + β + 1) ≠ 0 := by
-      positivity
-    rw [show
-      -(n * (n + α) * (n + β) * (n + α + β) /
-          ((2 * n + α + β) ^ 2 * (2 * n + α + β - 1) *
-            (2 * n + α + β + 1)) * u * l) =
-        (-(n * (n + α) * (n + β) * (n + α + β) * u * l)) /
-          ((2 * n + α + β) ^ 2 * (2 * n + α + β - 1) *
-            (2 * n + α + β + 1)) by ring]
-    apply (eq_div_iff hDen).2
-    dsimp [w, u]
-    linear_combination
-      (-2 * (2 * n + α + β + 2) * (2 * n + α + β + 1) *
-        (2 * n + α + β) * (n + α) * (n + β)) * hleadDown
-  change lUp⁻¹ / d * (-w) = -(b * lDown⁻¹)
   calc
-    _ = (-w) / (d * lUp) := by field_simp [hlUp, hd]
+    _ = (-w) / (d * lUp) := by dsimp only [t]; field_simp [hlUp, hd]
     _ = (-w) / (u * l) := by rw [hdu]
-    _ = (-b) / lDown :=
-      (div_eq_div_iff (mul_ne_zero hu hl) hlDown).2 (by linear_combination hwRelation)
-    _ = -(b * lDown⁻¹) := by rw [div_eq_mul_inv]; ring
+    _ = (-b) / lDown := by
+      apply (div_eq_div_iff (mul_ne_zero hu hl) hlDown).2
+      have hE : (2 * n + α + β : ℝ) ≠ 0 := by linarith
+      have hE1 : (2 * n + α + β - 1 : ℝ) ≠ 0 := by linarith
+      have hE2 : (2 * n + α + β + 1 : ℝ) ≠ 0 := by linarith
+      dsimp only [w, b, u]
+      field_simp
+      linear_combination -(n + α) * (n + β) * (2 * n + α + β + 2) * hlead
+    _ = -(b * lDown⁻¹) := by rw [div_eq_mul_inv, neg_mul]
 
 /-- The monic shifted Jacobi polynomials satisfy their standard Favard
 recurrence from degree two onward. -/

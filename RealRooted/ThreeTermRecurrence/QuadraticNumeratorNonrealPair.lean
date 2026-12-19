@@ -29,73 +29,47 @@ theorem nonreal_pair_of_root {s u v : ℝ} (hs : 0 < s) (hv : v ≠ s) (n : ℕ)
     p.roots.Nodup ∧
       p.roots.filter (fun w => w.im ≠ 0) = {z, starRingEnd ℂ z} := by
   classical
+  intro p
   let q := polynomial s u v (n + 2)
-  let p := q.map (algebraMap ℝ ℂ)
-  let S : Finset ℂ := q.roots.toFinset.image (fun r : ℝ => (r : ℂ))
+  let S := q.roots.toFinset.image (fun r : ℝ => (r : ℂ))
   let T := insert z (insert (starRingEnd ℂ z) S)
-  have hp0 : p ≠ 0 := (isMonicOfDegree s u v (n + 2)).monic.map _ |>.ne_zero
-  have hpdeg : p.natDegree = n + 2 := by
-    rw [natDegree_map_eq_of_injective (algebraMap ℝ ℂ).injective]
-    exact (isMonicOfDegree s u v (n + 2)).natDegree_eq
-  have hzne : z ≠ starRingEnd ℂ z := by
-    intro he
-    have hi := congrArg Complex.im he
-    simp only [Complex.conj_im] at hi
-    linarith
-  have hzS : z ∉ S := by
+  have hq := isMonicOfDegree s u v (n + 2)
+  have real (w : ℂ) (hw : w ∈ S) : w.im = 0 := by
+    obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp hw
+    exact Complex.ofReal_im r
+  have hcS : starRingEnd ℂ z ∉ S := fun h ↦
+    (neg_ne_zero.mpr hzim.ne') ((Complex.conj_im z).symm.trans (real _ h))
+  have hzT : z ∉ insert (starRingEnd ℂ z) S := by
     intro h
-    obtain ⟨r, _, he⟩ := Finset.mem_image.1 h
-    have hi := congrArg Complex.im he
-    simp only [Complex.ofReal_im] at hi
-    linarith
-  have hcS : starRingEnd ℂ z ∉ S := by
-    intro h
-    obtain ⟨r, _, he⟩ := Finset.mem_image.1 h
-    have hi := congrArg Complex.im he
-    simp only [Complex.ofReal_im, Complex.conj_im] at hi
-    linarith
-  have hzT : z ∉ insert (starRingEnd ℂ z) S := by simp [hzne, hzS]
-  have hScard : S.card = q.roots.toFinset.card :=
-    Finset.card_image_of_injective _ Complex.ofReal_injective
-  have hTcard : T.card = q.roots.toFinset.card + 2 := by
-    simp only [T, Finset.card_insert_of_notMem hzT, Finset.card_insert_of_notMem hcS,
-      hScard]
-  have hTroot : ∀ w ∈ T, p.IsRoot w := by
+    rcases Finset.mem_insert.mp h with he | hw
+    · have hi := congrArg Complex.im he
+      rw [Complex.conj_im] at hi
+      linarith
+    · exact hzim.ne' (real _ hw)
+  have hcard : p.natDegree ≤ T.card := by
+    have hScard : S.card = q.roots.toFinset.card :=
+      Finset.card_image_of_injective _ Complex.ofReal_injective
+    dsimp only [T, p]
+    rw [natDegree_map_eq_of_injective (algebraMap ℝ ℂ).injective, hq.natDegree_eq,
+      Finset.card_insert_of_notMem hzT, Finset.card_insert_of_notMem hcS, hScard]
+    exact Nat.add_le_add_right (le_card_real_roots hs hv u n) 2
+  have heq : p.roots = T.val := by
+    refine p.roots_eq_of_natDegree_le_card_of_ne_zero ?_ hcard (hq.monic.map _).ne_zero
     intro w hw
-    rcases Finset.mem_insert.1 hw with rfl | hw
-    · simpa only [p, q, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using hz
-    · rcases Finset.mem_insert.1 hw with rfl | hw
-      · have hc : aeval (starRingEnd ℂ z) q = 0 := by rw [Polynomial.aeval_conj, hz, map_zero]
-        simpa only [p, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using hc
-      · obtain ⟨r, hr, rfl⟩ := Finset.mem_image.1 hw
-        have hrroot := (mem_roots (isMonicOfDegree s u v (n + 2)).monic.ne_zero).1
-          (Multiset.mem_toFinset.1 hr)
-        have he : aeval (r : ℂ) q = 0 := by
-          change aeval ((algebraMap ℝ ℂ) r) q = 0
-          rw [aeval_def, eval₂_at_apply, hrroot.eq_zero, map_zero]
-        simpa only [p, Polynomial.IsRoot.def, aeval_def, eval₂_eq_eval_map] using he
-  have hsub : T.val ≤ p.roots := by
-    rw [Multiset.le_iff_subset T.nodup]
-    exact fun w hw => (mem_roots hp0).2 (hTroot w hw)
-  have hreal := le_card_real_roots hs hv u n
-  have hdegree := card_roots' p
-  have heq : T.val = p.roots := by
-    apply Multiset.eq_of_le_of_card_le hsub
-    change p.roots.card ≤ T.card
-    rw [hTcard]
-    rw [hpdeg] at hdegree
-    lia
-  have hSfilter : S.val.filter (fun w => w.im ≠ 0) = 0 := by
-    apply Multiset.filter_eq_nil.2
-    intro w hw
-    obtain ⟨r, _, rfl⟩ := Finset.mem_image.1 hw
-    simp
-  change p.roots.Nodup ∧ _
-  rw [← heq]
+    simp only [T, Finset.mem_insert] at hw
+    rcases hw with rfl | rfl | hw
+    · rw [eval_map_algebraMap, hz]
+    · rw [eval_map_algebraMap, Polynomial.aeval_conj, hz, map_zero]
+    · obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hw
+      exact ((mem_roots hq.monic.ne_zero).mp (Multiset.mem_toFinset.mp hr)).map
+        (algebraMap ℝ ℂ)
+  have hS : S.val.filter (fun w => w.im ≠ 0) = 0 :=
+    Multiset.filter_eq_nil.mpr fun w hw h ↦ h (real w hw)
+  rw [heq]
   refine ⟨T.nodup, ?_⟩
-  change (insert z (insert (starRingEnd ℂ z) S)).val.filter (fun w => w.im ≠ 0) = _
+  unfold T
   rw [Finset.insert_val_of_notMem hzT, Finset.insert_val_of_notMem hcS]
-  simp [hzim.ne', Complex.conj_im, hSfilter]
+  simp [hzim.ne', Complex.conj_im, hS]
 
 /-- Every sufficiently late excluded-region row has exactly one nonreal conjugate
 pair and all its complex roots are simple. -/

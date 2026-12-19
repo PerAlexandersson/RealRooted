@@ -322,20 +322,6 @@ private theorem variance_from_modes
           ((P n).derivative.eval 1 / (P n).eval 1) ^ 2) / (n : ℝ)) atTop
       (𝓝 (varianceSlope a b lam)) := by
   have hlam : lam ≠ 0 := ne_of_gt hDominant
-  have hratio : |nu / lam| < 1 := by
-    simpa only [abs_div, abs_of_pos hDominant, div_lt_one hDominant] using hModulus
-  have hquad : secondDominantCoeff P a b lam nu /
-      dominantCoeff P lam nu = meanSlope a b lam ^ 2 := by
-    unfold secondDominantCoeff meanSlope
-    field_simp [hA]
-  have hsigma : varianceSlope a b lam =
-      secondDominantLinear P a b lam nu / dominantCoeff P lam nu +
-        meanSlope a b lam - 2 * meanSlope a b lam *
-          (derivativeDominantConstant P a b lam nu /
-            dominantCoeff P lam nu) := by
-    unfold varianceSlope secondDominantLinear meanSlope
-    field_simp [hA]
-    ring
   have hvar := LinearRecurrence.variance_ratio_tendsto
     (A := dominantCoeff P lam nu) (B := companionCoeff P lam nu)
     (α := derivativeDominantCoeff P a b lam nu)
@@ -349,28 +335,16 @@ private theorem variance_from_modes
     (ξ := secondCompanionLinear P a b lam nu)
     (χ := secondCompanionConstant P a b lam nu)
     (r := nu / lam) (m := meanSlope a b lam)
-    (c := derivativeDominantConstant P a b lam nu /
-      dominantCoeff P lam nu) (σ := varianceSlope a b lam)
-    hA hratio (by
-      unfold meanSlope derivativeDominantCoeff
-      field_simp [hA]) (by rfl) hquad hsigma
-  have hvar' : Tendsto (fun n : ℕ =>
-      ((P n).derivative.derivative.eval 1 / (P n).eval 1 +
-          (P n).derivative.eval 1 / (P n).eval 1 -
-          ((P n).derivative.eval 1 / (P n).eval 1) ^ 2) -
-        varianceSlope a b lam * (n : ℝ)) atTop
-      (𝓝 (secondDominantConstant P a b lam nu /
-        dominantCoeff P lam nu +
-        derivativeDominantConstant P a b lam nu /
-          dominantCoeff P lam nu -
-        (derivativeDominantConstant P a b lam nu /
-          dominantCoeff P lam nu) ^ 2)) := by
-    convert hvar using 1
-    funext n
-    rw [hSecond n, hDerivative n, hValue n, add_modes_eq_factor hlam,
-      add_modes_eq_factor hlam, add_modes_eq_factor hlam]
-    simp only [mul_div_mul_left _ _ (pow_ne_zero n hlam)]
-  exact LinearRecurrence.tendsto_div_nat_of_tendsto_sub_linear hvar'
+    (c := derivativeDominantConstant P a b lam nu / dominantCoeff P lam nu)
+    (σ := varianceSlope a b lam) hA
+    (by simpa only [abs_div, abs_of_pos hDominant, div_lt_one hDominant] using hModulus)
+    (by unfold meanSlope derivativeDominantCoeff; field_simp [hA]) (by rfl)
+    (by unfold secondDominantCoeff meanSlope; field_simp [hA])
+    (by unfold varianceSlope secondDominantLinear meanSlope; field_simp [hA]; ring)
+  refine LinearRecurrence.tendsto_div_nat_of_tendsto_sub_linear (hvar.congr fun n => ?_)
+  rw [hSecond n, hDerivative n, hValue n, add_modes_eq_factor hlam,
+    add_modes_eq_factor hlam, add_modes_eq_factor hlam]
+  simp only [mul_div_mul_left _ _ (pow_ne_zero n hlam)]
 
 /-- Two distinct roots of `t² = A t + B` sum to `A`, so the dominant root is simple. -/
 private theorem two_mul_sub_ne_zero_of_roots {A B lam nu : ℝ}
