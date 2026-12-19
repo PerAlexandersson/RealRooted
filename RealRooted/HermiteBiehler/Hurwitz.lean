@@ -45,38 +45,19 @@ theorem hermiteBiehlerStableToHurwitzOddEven_upperHalfSubstitution ⦃p q : ℝ[
     field_simp; linear_combination heq
   have h_q_ne : q ≠ 0 := by
     rintro rfl
-    simp only [complexify, Polynomial.map_zero, eval_zero, zero_add] at heq
-    have h_z₀ : z ≠ 0 := fun h => by rw [h] at hzre; simp at hzre
-    refine hpw ?_
-    rcases mul_eq_zero.mp heq with h | h
-    · exact absurd h h_z₀
-    · exact h
-  have h_q_pos : HasPosLeadingCoeff q := HasNonnegCoeffs.pos_leadingCoeff h_q h_q_ne
+    simp [complexify] at h_z_eq
+    simp [h_z_eq] at hzre
+  have h_p_ne : p ≠ 0 := by rintro rfl; simp [complexify] at hpw
+  have h_q_pos := HasNonnegCoeffs.pos_leadingCoeff h_q h_q_ne
+  have h_p_pos := HasNonnegCoeffs.pos_leadingCoeff h_p h_p_ne
   by_cases h_q_deg : 1 ≤ q.natDegree
-  · have h_p_ne : p ≠ 0 := by rintro rfl; simp [complexify] at hpw
-    have h_p_pos : HasPosLeadingCoeff p := HasNonnegCoeffs.pos_leadingCoeff h_p h_p_ne
-    have h_strictInterl : StrictInterl p q :=
-      strictInterl_of_stable_general h_q_pos h_p_pos h_stable h_q_deg
-    have h_ratio : ((complexify p).eval w / (complexify q).eval w).im ≤ 0 :=
-      im_ratio_nonpos_general h_q_pos h_p_pos h_strictInterl h_q_deg hwim
-    have h_qw : (complexify q).eval w ≠ 0 := by
-      obtain ⟨-, ⟨-, hqs⟩, -⟩ := id h_strictInterl
-      exact eval_complexify_ne_zero_of_splits_of_im_pos hqs h_q_ne hwim
-    have h_qp_im : 0 ≤ ((complexify q).eval w / (complexify p).eval w).im := by
-      have h_recip : ((complexify q).eval w / (complexify p).eval w)
-          = ((complexify p).eval w / (complexify q).eval w)⁻¹ := by simp
-      rw [h_recip, Complex.inv_im]
-      have h_normsq : 0 < Complex.normSq ((complexify p).eval w / (complexify q).eval w) :=
-        Complex.normSq_pos.mpr (div_ne_zero hpw h_qw)
-      have h_num : 0 ≤ -((complexify p).eval w / (complexify q).eval w).im := by simp [*]
-      exact div_nonneg h_num h_normsq.le
-    have h_zim_le : z.im ≤ 0 := by simp [*]
-    linarith [h_zim, h_zim_le]
-  · push Not at h_q_deg
+  · have h_ratio := im_ratio_nonpos_general h_q_pos h_p_pos
+      (strictInterl_of_stable_general h_q_pos h_p_pos h_stable h_q_deg) h_q_deg hwim
+    rw [h_z_eq, Complex.neg_im, ← inv_div, Complex.inv_im, neg_div, neg_neg] at h_zim
+    exact absurd h_zim
+      (not_lt.mpr (div_nonpos_of_nonpos_of_nonneg h_ratio (Complex.normSq_nonneg _)))
+  · obtain ⟨hgle, hfle⟩ := natDegree_shape_of_stable h_q_pos h_p_pos h_stable
     have h_q_deg₀ : q.natDegree = 0 := by lia
-    have h_p_ne : p ≠ 0 := by rintro rfl; simp [complexify] at hpw
-    have h_p_pos : HasPosLeadingCoeff p := HasNonnegCoeffs.pos_leadingCoeff h_p h_p_ne
-    obtain ⟨hgle, hfle⟩ := natDegree_shape_of_stable h_q_pos h_p_pos h_stable
     have h_p_deg₀ : p.natDegree = 0 := by lia
     have h_qc : (complexify q).eval w = ((q.coeff 0 : ℝ) : ℂ) := by
       rw [complexify, eq_C_of_natDegree_eq_zero h_q_deg₀]; simp

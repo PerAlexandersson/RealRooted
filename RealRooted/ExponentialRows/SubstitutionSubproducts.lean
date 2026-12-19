@@ -39,22 +39,15 @@ theorem interl_map_differential_prefix_of_endpoint
       (T p).natDegree = 0) :
     ∀ j ≤ l.length, Interl (T (applyAsDifferentialOperator
       ((l.take j).map (fun c => X + C c)).prod p)) (T p) := by
-  let Q (j : ℕ) := applyAsDifferentialOperator
-    ((l.take j).map (fun c => X + C c)).prod p
+  let Q (j : ℕ) := applyAsDifferentialOperator ((l.take j).map (fun c => X + C c)).prod p
   let c (j : ℕ) := l[j]?.getD 0
   have hstep (j : ℕ) (hj : j < l.length) :
       Q (j + 1) = (Q j).derivative + C (c j) * Q j := by
-    simp only [Q, c, List.take_succ_eq_append_getElem hj, List.map_append,
-      List.prod_append, List.map_singleton, List.prod_singleton,
-      List.getElem?_eq_getElem hj, Option.getD_some]
-    rw [mul_comm _ (X + C l[j]), applyAsDifferentialOperator_mul,
-      applyAsDifferentialOperator_X_add_C]
+    simp [Q, c, hj, mul_comm _ (X + C l[j]),
+      applyAsDifferentialOperator_mul, applyAsDifferentialOperator_X_add_C]
   have hc (j : ℕ) (hj : j < l.length) : 0 ≤ c j := by
-    simpa only [c, List.getElem?_eq_getElem hj, Option.getD_some] using
-      hl _ (List.getElem_mem hj)
-  have hq0 : Q 0 = p := by
-    simp only [Q, List.take_zero, List.map_nil, List.prod_nil,
-      applyAsDifferentialOperator_one]
+    simpa [c, hj] using hl _ (List.getElem_mem hj)
+  have hq0 : Q 0 = p := by simp [Q]
   have hpfpos : ∀ j ≤ l.length,
       IsPFPolynomial (Q j) ∧ (Q j ≠ 0 → 0 < (Q j).coeff 0) := by
     intro j
@@ -64,19 +57,14 @@ theorem interl_map_differential_prefix_of_endpoint
       intro hj
       have hprev := ih (by lia)
       rw [hstep j (by lia)]
-      refine ⟨(interl_derivative_add_C_mul hprev.1 (hc j (by lia))).1, ?_⟩
-      intro hne
-      have hprevne : Q j ≠ 0 := by
-        intro hz
-        simp only [hz, derivative_zero, mul_zero, add_zero, ne_eq, not_true_eq_false] at hne
-      exact Or.resolve_left
+      exact ⟨(interl_derivative_add_C_mul hprev.1 (hc j (by lia))).1, fun hne =>
         (eq_zero_or_coeff_zero_pos_derivative_add_C_mul hprev.1
-          (hprev.2 hprevne) (hc j (by lia))) hne
-  have hqdeg (j : ℕ) : (Q j).natDegree ≤ D :=
-    (natDegree_applyAsDifferentialOperator_le _ _).trans hpdeg
+          (hprev.2 fun hz => hne (by simp [hz])) (hc j (by lia))).resolve_left hne⟩
   have h := interl_map_differential_chain T Q c l.length hstep
     (fun j hj => (hpfpos j hj).2) hTc
-    (fun j hj => hinterl (hpfpos _ (by lia)).1 (hpfpos _ (by lia)).1 (hqdeg _) (hqdeg _)
+    (fun j hj => hinterl (hpfpos _ (by lia)).1 (hpfpos _ (by lia)).1
+      ((natDegree_applyAsDifferentialOperator_le _ _).trans hpdeg)
+      ((natDegree_applyAsDifferentialOperator_le _ _).trans hpdeg)
       (by rw [hstep j hj]; exact (interl_derivative_add_C_mul
         (hpfpos _ (by lia)).1 (hc j hj)).2))
     (by simpa only [Q, List.take_length, hq0] using hend)

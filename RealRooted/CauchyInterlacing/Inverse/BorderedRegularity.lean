@@ -378,39 +378,19 @@ theorem fderiv_tildeG_apply {n : ℕ} {lam : Fin n → ℝ} (hlam : StrictMono l
       hasFDerivAt_eigenvaluesInc_of_hasFDerivAt hA
         (contDiff_borderedMatrix_diagonal lam).contDiffAt
         (hasFDerivAt_borderedMatrix_diagonal lam pc) hsimple r (hw_norm r) (hw_eig r)
-  let toLpCLE := (WithLp.linearEquiv 2 ℝ (Fin (n + 1) → ℝ)).symm.toContinuousLinearEquiv
-  have hfderiv_all : HasFDerivAt (tildeG lam)
-      (toLpCLE.toContinuousLinearMap.comp
-        (ContinuousLinearMap.pi fun r ↦ hellmannFeynmanCLM (w r) (borderDiagCLM n))) pc :=
-    toLpCLE.hasFDerivAt.comp pc hfderiv_pi
+  have hfderiv_all : HasFDerivAt (tildeG lam) _ pc :=
+    (EuclideanSpace.equiv (Fin (n + 1)) ℝ).symm.hasFDerivAt.comp pc hfderiv_pi
   rw [hfderiv_all.fderiv]
   change hellmannFeynmanCLM (w j) (borderDiagCLM n) dpc = _
   rw [hellmannFeynmanCLM_apply_eq_dotProduct, borderDiagCLM_apply]
-  have hdot : (w j).ofLp ⬝ᵥ (borderedMatrix 0 dpc.1 dpc.2 *ᵥ (w j).ofLp) =
-      (∑ r : Fin n, w j r.castSucc * (dpc.1 r * w j (Fin.last n))) +
-        w j (Fin.last n) *
-          ((∑ s : Fin n, dpc.1 s * w j s.castSucc) + dpc.2 * w j (Fin.last n)) := by
-    simp only [dotProduct, Fin.sum_univ_castSucc, mulVec_borderedMatrix_castSucc,
-      mulVec_borderedMatrix_last, Matrix.zero_apply, zero_mul, Finset.sum_const_zero, zero_add]
-  have hinner : ⟪w j, WithLp.toLp 2 (Fin.snoc (2 * dpc.1.ofLp) dpc.2)⟫_ℝ =
-      (∑ r : Fin n, w j r.castSucc * (2 * dpc.1 r)) + w j (Fin.last n) * dpc.2 := by
-    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_castSucc,
-      Fin.snoc_castSucc, Fin.snoc_last, Pi.mul_apply, Pi.ofNat_apply]
-    refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun r _ ↦ mul_comm _ _) (mul_comm _ _)
-  rw [hdot, hinner]
-  have hsum_eq : (∑ r : Fin n, w j r.castSucc * (2 * dpc.1 r)) =
-      2 * ∑ r : Fin n, w j r.castSucc * dpc.1 r := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun r _ ↦ by ring
-  have hsum_comm : (∑ s : Fin n, dpc.1 s * w j s.castSucc) =
-      ∑ r : Fin n, w j r.castSucc * dpc.1 r :=
-    Finset.sum_congr rfl fun r _ ↦ mul_comm _ _
-  have hsum_left : (∑ r : Fin n, w j r.castSucc * (dpc.1 r * w j (Fin.last n))) =
-      w j (Fin.last n) * ∑ r : Fin n, w j r.castSucc * dpc.1 r := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun r _ ↦ by ring
-  rw [hsum_eq, hsum_comm, hsum_left]
-  ring
+  simp only [dotProduct, Fin.sum_univ_castSucc, mulVec_borderedMatrix_castSucc,
+    mulVec_borderedMatrix_last, Matrix.zero_apply, zero_mul, Finset.sum_const_zero, zero_add,
+    PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.snoc_castSucc, Fin.snoc_last,
+    Pi.mul_apply, Pi.ofNat_apply]
+  simp only [mul_add, Finset.mul_sum]
+  rw [← add_assoc, ← Finset.sum_add_distrib]
+  congr 1
+  exact Finset.sum_congr rfl fun r _ ↦ by ring
 
 private def snocTwoLin (n : ℕ) :
     (EuclideanSpace ℝ (Fin n) × ℝ) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin (n + 1)) where
