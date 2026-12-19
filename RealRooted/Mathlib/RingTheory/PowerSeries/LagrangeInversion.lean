@@ -170,50 +170,32 @@ theorem exists_constantCoeff_eq_zero_apply_eq_self (T : A⟦X⟧ → A⟦X⟧)
       X ^ (j + 1) ∣ T a - T b) :
     ∃ V, constantCoeff V = 0 ∧ T V = V := by
   let v : ℕ → A⟦X⟧ := fun k ↦ T^[k] 0
-  have hv0 : ∀ k, constantCoeff (v k) = 0 := by
-    intro k
+  have hs (k : ℕ) : v (k + 1) = T (v k) := Function.iterate_succ_apply' ..
+  have hv0 : ∀ k, constantCoeff (v k) = 0 := fun k ↦ by
     induction k with
     | zero => simp [v]
-    | succ k ih =>
-      simp only [v, Function.iterate_succ_apply'] at ih ⊢
-      exact hT0 _ ih
-  have hstep : ∀ k, X ^ k ∣ v (k + 1) - v k := by
-    intro k
+    | succ k ih => rw [hs]; exact hT0 _ ih
+  have hstep : ∀ k, X ^ k ∣ v (k + 1) - v k := fun k ↦ by
     induction k with
     | zero => simp
-    | succ k ih =>
-      have := hT _ _ k (hv0 _) (hv0 _) ih
-      simpa only [v, Function.iterate_succ_apply'] using this
-  have hfar : ∀ k l, X ^ k ∣ v (k + l) - v k := by
-    intro k l
-    induction l with
-    | zero => simp
-    | succ l ih =>
-      have h1 : X ^ k ∣ v (k + l + 1) - v (k + l) :=
-        (pow_dvd_pow X (by lia)).trans (hstep (k + l))
-      have := dvd_add h1 ih
-      rwa [sub_add_sub_cancel] at this
+    | succ k ih => simpa only [hs] using hT _ _ k (hv0 _) (hv0 _) ih
+  have hstab (i m : ℕ) (him : i < m) : coeff i (v m) = coeff i (v (i + 1)) := by
+    induction m, him using Nat.le_induction with
+    | base => rfl
+    | succ m hm ih =>
+      rw [← ih, ← sub_eq_zero, ← map_sub]
+      exact X_pow_dvd_iff.1 (hstep m) i (by lia)
   let V : A⟦X⟧ := mk fun n ↦ coeff n (v (n + 1))
-  have hV : ∀ n, X ^ (n + 1) ∣ V - v (n + 1) := by
-    intro n
-    rw [X_pow_dvd_iff]
-    intro i hi
+  have hV (n : ℕ) : X ^ (n + 1) ∣ V - v (n + 1) := X_pow_dvd_iff.2 fun i hi ↦ by
     rw [map_sub, coeff_mk, sub_eq_zero]
-    obtain ⟨l, hl⟩ : ∃ l, n + 1 = (i + 1) + l := ⟨n - i, by lia⟩
-    have := X_pow_dvd_iff.1 (hfar (i + 1) l) i (by lia)
-    rw [← hl, map_sub, sub_eq_zero] at this
-    exact this.symm
+    exact (hstab i (n + 1) hi).symm
   have hV0 : constantCoeff V = 0 := by
-    have := X_pow_dvd_iff.1 (hV 0) 0 (by lia)
-    rw [map_sub, sub_eq_zero, coeff_zero_eq_constantCoeff_apply,
-      coeff_zero_eq_constantCoeff_apply] at this
-    rw [this, hv0]
+    simpa [V, coeff_zero_eq_constantCoeff_apply] using hv0 1
   refine ⟨V, hV0, ?_⟩
   ext n
   have h1 := X_pow_dvd_iff.1 (hT _ _ _ hV0 (hv0 _) (hV n)) n (by lia)
-  have h2 := X_pow_dvd_iff.1 (hstep (n + 1)) n (by lia)
-  rw [map_sub, sub_eq_zero] at h1 h2
-  have h3 : v (n + 2) = T (v (n + 1)) := by simp only [v, Function.iterate_succ_apply']
-  rw [h1, ← h3, h2, coeff_mk]
+  rw [map_sub, sub_eq_zero, ← hs] at h1
+  rw [h1, coeff_mk]
+  exact hstab n _ (by lia)
 
 end PowerSeries
