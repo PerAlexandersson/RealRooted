@@ -319,7 +319,7 @@ lemma ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
         (not_isUnit_of_natDegree_pos f hf_deg_pos)).ne'
   simp_all
 
-private lemma no_common_root_iterateTDeriv_of_allComboRealRooted
+private theorem no_common_root_iterateTDeriv_of_allComboRealRooted
     {f g : ℝ[X]} (hf₀ : f ≠ 0) (hg₀ : g ≠ 0) (hf : f.Splits) (hg : g.Splits)
     (hall : AllComboRealRooted f g)
     (hdeg : f.natDegree + 1 = g.natDegree ∨ f.natDegree = g.natDegree)
@@ -333,52 +333,29 @@ private lemma no_common_root_iterateTDeriv_of_allComboRealRooted
     simple_pair_of_allComboRealRooted_iterateTDeriv hf₀ hg₀ hf hg hall hdeg heps
   have hcombo :=
     allComboRealRooted_eq_zero_or_isRealRooted_and_hasSimpleRoots_iterateTDeriv hall heps
-  let α : ℝ := (iterateTDeriv eps (max f.natDegree g.natDegree) g).derivative.eval r
-  let β : ℝ := -((iterateTDeriv eps (max f.natDegree g.natDegree) f).derivative.eval r)
-  have hα_ne : α ≠ 0 :=
-    eval_derivative_ne_zero_of_hasSimpleRoots hg_simple hgr
-  have hβ_ne : β ≠ 0 :=
-    neg_ne_zero.mpr <|
-      eval_derivative_ne_zero_of_hasSimpleRoots hf_simple hfr
-  have hp_root :
-      (C α * iterateTDeriv eps (max f.natDegree g.natDegree) f +
-        C β * iterateTDeriv eps (max f.natDegree g.natDegree) g).IsRoot r := by
-    simp_all
-  have hp_der_root :
-      (C α * iterateTDeriv eps (max f.natDegree g.natDegree) f +
-        C β * iterateTDeriv eps (max f.natDegree g.natDegree) g).derivative.IsRoot r := by
+  set N := max f.natDegree g.natDegree
+  set F := iterateTDeriv eps N f
+  set G := iterateTDeriv eps N g
+  have hα_ne : G.derivative.eval r ≠ 0 := eval_derivative_ne_zero_of_hasSimpleRoots hg_simple hgr
+  have hβ_ne : -(F.derivative.eval r) ≠ 0 :=
+    neg_ne_zero.mpr (eval_derivative_ne_zero_of_hasSimpleRoots hf_simple hfr)
+  set α := G.derivative.eval r
+  set β := -(F.derivative.eval r)
+  have hp_root : (C α * F + C β * G).IsRoot r := by simp_all
+  have hp_der_root : (C α * F + C β * G).derivative.IsRoot r := by
     simp [Polynomial.IsRoot.def, α, β]
     ring
-  by_cases hp0 :
-      C α * iterateTDeriv eps (max f.natDegree g.natDegree) f +
-        C β * iterateTDeriv eps (max f.natDegree g.natDegree) g = 0
-  · have hlin :
-        C α * f + C β * g = 0 := by
-        have hiter_eq :
-            iterateTDeriv eps (max f.natDegree g.natDegree) (C α * f + C β * g) =
-              iterateTDeriv eps (max f.natDegree g.natDegree) 0 := by
-          simpa [iterateTDeriv_linear_combo, iterateTDeriv_zero_poly] using hp0
-        exact (iterateTDeriv_injective eps (max f.natDegree g.natDegree)) hiter_eq
-    have hdeg_iter_pos : 0 < (iterateTDeriv eps (max f.natDegree g.natDegree) f).natDegree := by
-      have hr_mem :
-          r ∈ (iterateTDeriv eps (max f.natDegree g.natDegree) f).roots :=
-        (mem_roots hf'.1).2 hfr
-      have hcard :
-          0 < (iterateTDeriv eps (max f.natDegree g.natDegree) f).roots.card :=
-        Multiset.card_pos_iff_exists_mem.mpr ⟨r, hr_mem⟩
-      rw [Polynomial.splits_iff_card_roots.mp hf'.2] at hcard
-      lia
-    have hf_deg_pos : 0 < f.natDegree := by simp_all
+  by_cases hp0 : C α * F + C β * G = 0
+  · have hlin : C α * f + C β * g = 0 := by
+      apply iterateTDeriv_injective eps N
+      simpa [iterateTDeriv_linear_combo, iterateTDeriv_zero_poly] using hp0
+    have hf_deg_pos : 0 < f.natDegree := by
+      rw [← natDegree_iterateTDeriv eps f N]
+      exact natDegree_pos_iff_degree_pos.2 (degree_pos_of_root hf'.1 hfr)
     exact ObreschkoffConverse.no_nontrivial_linear_relation_of_no_common_root
       hf₀ hf hno hf_deg_pos hα_ne hβ_ne hlin
-  · have hp_simple :=
-      (hcombo α β).2 hp0
-    have hmult :
-        1 <
-          (C α * iterateTDeriv eps (max f.natDegree g.natDegree) f +
-            C β * iterateTDeriv eps (max f.natDegree g.natDegree) g).rootMultiplicity r :=
-      (one_lt_rootMultiplicity_iff_isRoot hp0).2 ⟨hp_root, hp_der_root⟩
-    rw [hp_simple r hp_root] at hmult
+  · have hmult := (one_lt_rootMultiplicity_iff_isRoot hp0).2 ⟨hp_root, hp_der_root⟩
+    rw [(hcombo α β).2 hp0 r hp_root] at hmult
     lia
 
 private lemma wronskian_eval_mul_pos_of_le_of_eq_zero_or_simple_combo

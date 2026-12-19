@@ -109,52 +109,33 @@ theorem pos_minor_of_pos_consecutive_column_minors
   cases k with
   | zero => simp
   | succ k =>
-    cases k with
-    | zero =>
-      have hkc : (cols 0).val + 1 ≤ N := Nat.succ_le_of_lt (cols 0).isLt
-      have hcols_eq : cols = fun j => Fin.castLE hkc (Fin.natAdd (cols 0).val j) := by
-        funext j
-        apply Fin.ext
-        fin_cases j
-        simp [Fin.natAdd]
+    have key (cols : Fin (k + 1) → Fin N)
+        (hcon : ∀ j, (cols j).val = (cols 0).val + j.val) :
+        0 < (A.submatrix rows cols).det := by
+      have hkc : (cols 0).val + (k + 1) ≤ N := by
+        have := hcon (Fin.last k)
+        have := (cols (Fin.last k)).isLt
+        rw [Fin.val_last] at *
+        lia
+      have hcols_eq : cols = fun j => Fin.castLE hkc (Fin.natAdd (cols 0).val j) :=
+        funext fun j => Fin.ext (hcon j)
       rw [hcols_eq]
       exact hconsecutive hkc rows hrows
+    cases k with
+    | zero => exact key cols fun j => by fin_cases j; simp
     | succ q =>
-      let initialSpan := (cols (Fin.last (q + 1))).val - (cols 0).val
-      refine Nat.strongRecOn initialSpan
+      refine Nat.strongRecOn ((cols (Fin.last (q + 1))).val - (cols 0).val)
         (motive := fun span =>
           ∀ cols : Fin (q + 2) → Fin N, StrictMono cols →
             (cols (Fin.last (q + 1))).val - (cols 0).val = span →
               0 < (A.submatrix rows cols).det) ?_ cols hcols rfl
       intro span ihspan cols hcols hspan
       rcases hcols.consecutive_or_exists_missing_between with hcon | hgap
-      · let c := (cols 0).val
-        have hlast : c + (q + 1) < N := by
-          calc
-            c + (q + 1) = (cols (Fin.last (q + 1))).val := by
-              simpa [c] using (hcon (Fin.last (q + 1))).symm
-            _ < N := (cols (Fin.last (q + 1))).isLt
-        have hkc : c + (q + 2) ≤ N := by
-          simpa [Nat.succ_eq_add_one, Nat.add_assoc] using Nat.succ_le_of_lt hlast
-        have hcols_eq : cols = fun j => Fin.castLE hkc (Fin.natAdd c j) := by
-          funext j
-          apply Fin.ext
-          change (cols j).val = c + j.val
-          exact hcon j
-        rw [hcols_eq]
-        exact hconsecutive hkc rows hrows
+      · exact key cols hcon
       · obtain ⟨b, hleft, hright, hb⟩ := hgap
-        obtain ⟨u, r, hu, _hrb, hdel⟩ :=
-          hcols.exists_ordered_interior_insert hb hleft hright
-        have hsmall : ∀ (rows' : Fin (q + 1) → Fin n) (cols' : Fin (q + 1) → Fin N),
-            StrictMono rows' → StrictMono cols' → 0 < (A.submatrix rows' cols').det :=
-          fun rows' cols' hrows' hcols' => ih (q + 1) (by lia) rows' cols' hrows' hcols'
-        have hspan' : ∀ (cols' : Fin (q + 2) → Fin N), StrictMono cols' →
-            (cols' (Fin.last (q + 1))).val - (cols' 0).val <
-              (cols (Fin.last (q + 1))).val - (cols 0).val →
-            0 < (A.submatrix rows cols').det := by
-          intro cols' hcols' hspan'
-          refine ihspan _ (by simpa [hspan] using hspan') cols' hcols' rfl
-        exact strict_gap_of_smaller_minors A rows cols hrows u r hu hdel hsmall hspan'
+        obtain ⟨u, r, hu, _, hdel⟩ := hcols.exists_ordered_interior_insert hb hleft hright
+        exact strict_gap_of_smaller_minors A rows cols hrows u r hu hdel
+          (ih (q + 1) (by lia))
+          fun cols' hcols' hspan' => ihspan _ (by simpa [hspan] using hspan') cols' hcols' rfl
 
 end Matrix

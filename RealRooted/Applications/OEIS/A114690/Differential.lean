@@ -53,18 +53,8 @@ theorem ode_of_quadratic (F : PowerSeries ℝ[X])
           (seriesX - 1) * seriesZ ^ 3) * F +
         (2 + 2 * (1 - seriesX) * seriesZ ^ 2) := by
   let A : PowerSeries ℝ[X] := seriesX * seriesZ ^ 2
-  let B : PowerSeries ℝ[X] :=
-    seriesZ + seriesZ ^ 2 * (1 - seriesX) - 1
-  let D : PowerSeries ℝ[X] := B ^ 2 - 4 * A
-  let Q : PowerSeries ℝ[X] :=
-    seriesX * seriesZ ^ 3 +
-      2 * seriesX * seriesZ ^ 2 -
-      seriesZ ^ 3 + seriesZ ^ 2 +
-      3 * seriesZ - 2
-  let R : PowerSeries ℝ[X] :=
-    -2 * seriesX * seriesZ ^ 2 +
-      2 * seriesZ ^ 2 + 2
-  have hq : A * F ^ 2 - (-B) * F + 1 = 0 := by
+  let B : PowerSeries ℝ[X] := seriesZ + seriesZ ^ 2 * (1 - seriesX) - 1
+  have hq : A * F ^ 2 + B * F + 1 = 0 := by
     dsimp [A, B]
     linear_combination -hquad
   have hq' :
@@ -78,26 +68,18 @@ theorem ode_of_quadratic (F : PowerSeries ℝ[X])
     dsimp [A, B, seriesX, seriesZ] at h ⊢
     ring_nf at h ⊢
     exact h
-  have he := Derivation.quadratic_linear_identity A (-B) F
-    (2 * seriesX * seriesZ) (-(1 + 2 * seriesZ * (1 - seriesX)))
-    (PowerSeries.derivative F) 0 0 0 (seriesZ * D) (-Q) 0 R hq
-    (by linear_combination hq') (by ring)
-  have ha : -(seriesZ * D) * (2 * seriesX * seriesZ) + 2 * A * -Q = A * R * -B := by
-    dsimp [A, B, D, Q, R]
-    ring
-  have hc : seriesZ * D * -(1 + 2 * seriesZ * (1 - seriesX)) - (-Q) * (-B) - 2 * A * R =
-      -R * (-B) ^ 2 := by
-    dsimp [A, B, D, Q, R]
-    ring
-  have hf : IsUnit (2 * A * F - -B) := by
+  have hf : IsUnit (2 * A * F + B) := by
     apply PowerSeries.isUnit_iff_constantCoeff.mpr
-    have he : PowerSeries.constantCoeff (2 * A * F - -B) = -1 := by simp [A, B, seriesX, seriesZ]
+    have he : PowerSeries.constantCoeff (2 * A * F + B) = -1 := by
+      simp [A, B, seriesX, seriesZ]
     rw [he]
     exact isUnit_one.neg
-  have hout := he (by simpa only [zero_mul, sub_zero, add_zero] using ha)
-    (by simpa only [zero_mul, add_zero] using hc) hf
-  dsimp [A, B, D, Q, R] at hout
-  linear_combination hout
+  refine hf.mul_left_cancel ?_
+  dsimp only [A, B] at hq hq' ⊢
+  linear_combination
+    (seriesZ * ((seriesZ + seriesZ ^ 2 * (1 - seriesX) - 1) ^ 2 -
+      4 * (seriesX * seriesZ ^ 2))) * hq' -
+      (2 + 2 * (1 - seriesX) * seriesZ ^ 2) * (seriesZ + seriesZ ^ 2 * (1 - seriesX) - 1) * hq
 
 /-- Extracting coefficient `z^(n+5)` from the Motzkin-series differential
 equation gives the denominator-free recurrence used by `A114690`. -/

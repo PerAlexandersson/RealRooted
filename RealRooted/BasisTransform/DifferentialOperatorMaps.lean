@@ -187,47 +187,31 @@ private theorem rayDifferentialStep_package_of_pos
   have hqroots : ∀ r ∈ q.roots, r < h := fun r hr =>
     let hr' := roots_cofactor_mem_and_ne (S := Set.Iic h) hqpos.ne_zero hfactor hqeval hroots r hr
     lt_of_le_of_ne hr'.1 hr'.2
-  have hHpack := rayDifferentialStep_degree_eq_and_leadingCoeff_pos
-    (a := a + kappa * m) (kappa := kappa) (h := h) (rho := rho) hb hqpos
-  have hqH : StrictInterl q H := by
-    dsimp [H]
-    apply MaWang.strictInterl_derivative_of_nonpos_of_splits hqs
-    · change q.natDegree ≤
-        (rayDifferentialStep (a + kappa * m) b kappa h rho q).natDegree
-      rw [hHpack.1]
-      lia
-    · change (rayDifferentialStep (a + kappa * m) b kappa h rho q).natDegree ≤
-        q.natDegree + 1
-      rw [hHpack.1]
-    · exact hHpack.2
-    · exact hqpos
-    · intro r hr
-      have hrmem : r ∈ q.roots := (mem_roots hqpos.ne_zero).mpr hr
-      simp only [eval_mul, eval_C, eval_sub, eval_X]
-      exact mul_nonpos_of_nonneg_of_nonpos hkappa (sub_nonpos.mpr (hqroots r hrmem).le)
-  have hinter : Interlaces q H := hqH.toInterlaces hHpack.1.symm
+  have hHpack : H.natDegree = q.natDegree + 1 ∧ HasPosLeadingCoeff H :=
+    rayDifferentialStep_degree_eq_and_leadingCoeff_pos hb hqpos
+  have hqH : StrictInterl q H :=
+    MaWang.strictInterl_derivative_of_nonpos_of_splits hqs
+      (by change q.natDegree ≤ H.natDegree; lia) (by change H.natDegree ≤ _; lia)
+      hHpack.2 hqpos fun r hr => by
+        simp only [eval_mul, eval_C, eval_sub, eval_X]
+        exact mul_nonpos_of_nonneg_of_nonpos hkappa
+          (sub_nonpos.mpr (hqroots r ((mem_roots hqpos.ne_zero).mpr hr)).le)
   have hqevalpos : 0 < q.eval h :=
     eval_pos_of_all_roots_lt hqpos.ne_zero hqs hqpos hqroots
-  have hHeval : H.eval h =
-      (a + kappa * m - rho + b * h) * q.eval h := by
+  have hHeval : H.eval h = (a + kappa * m - rho + b * h) * q.eval h := by
     dsimp [H, rayDifferentialStep]
-    simp only [eval_add, eval_mul, eval_C, eval_X, eval_sub, sub_self, mul_zero,
-      ]
+    simp only [eval_add, eval_mul, eval_C, eval_X, eval_sub, sub_self, mul_zero]
     ring
-  have hHroots : (∀ r ∈ H.roots, r ≤ h) ↔
-      rho ≤ a + b * h + kappa * m := by
-    rw [roots_le_iff_eval_nonneg_of_interlaces hinter hHpack.2 hqroots, hHeval]
-    constructor
-    · intro hnonneg
-      nlinarith
-    · exact fun hrho => mul_nonneg (by nlinarith) hqevalpos.le
-  have hH : H ≠ 0 := hHpack.2.ne_zero
+  have hHroots : (∀ r ∈ H.roots, r ≤ h) ↔ rho ≤ a + b * h + kappa * m := by
+    rw [roots_le_iff_eval_nonneg_of_interlaces (hqH.toInterlaces hHpack.1.symm) hHpack.2
+      hqroots, hHeval]
+    exact ⟨fun hnonneg => by nlinarith, fun hrho => mul_nonneg (by nlinarith) hqevalpos.le⟩
   have hprod : (X - C h) ^ m * H ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero h)) hH
-  refine ⟨by rw [hFfactor]; exact hprod,
-    by rw [hFfactor]; exact ((isRealRooted_X_sub_C h).2.pow m).mul hqH.2.1.2,
-    (forall_mem_roots_iff_of_pow_X_sub_C_mul (S := Set.Iic h) (Set.mem_Iic.mpr le_rfl) hH
-      hFfactor).trans hHroots, ?_⟩
+    mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero h)) hHpack.2.ne_zero
+  refine ⟨hFfactor ▸ hprod,
+    hFfactor ▸ ((isRealRooted_X_sub_C h).2.pow m).mul hqH.2.1.2,
+    (forall_mem_roots_iff_of_pow_X_sub_C_mul (S := Set.Iic h) (Set.mem_Iic.mpr le_rfl)
+      hHpack.2.ne_zero hFfactor).trans hHroots, ?_⟩
   rw [hFfactor, rootMultiplicity_mul hprod, rootMultiplicity_X_sub_C_pow]
   exact Nat.le_add_right m _
 

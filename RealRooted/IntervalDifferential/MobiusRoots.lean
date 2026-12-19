@@ -48,54 +48,32 @@ theorem splits_roots_nodup_neg_of_mobius_eval
     H.natDegree = G.natDegree ∧ H.Splits ∧ H.roots.Nodup ∧
       ∀ r ∈ H.roots, r < 0 := by
   classical
-  let rootsImage : Finset ℝ := G.roots.toFinset.image mobiusIntervalRoot
-  have hden (z : ℝ) (hz : -1 < z) : z + 1 > 0 := by linarith
-  have hinj : Set.InjOn mobiusIntervalRoot G.roots.toFinset := by
-    intro x hx y hy hxy
-    have hxI := hGbounds x (Multiset.mem_toFinset.mp hx)
-    have hyI := hGbounds y (Multiset.mem_toFinset.mp hy)
-    have hxden : x + 1 ≠ 0 := ne_of_gt (hden x hxI.1)
-    have hyden : y + 1 ≠ 0 := ne_of_gt (hden y hyI.1)
-    dsimp [mobiusIntervalRoot] at hxy
-    field_simp at hxy
-    nlinarith
-  have hcard : rootsImage.card = G.natDegree := by
-    calc
-      rootsImage.card = G.roots.toFinset.card := Finset.card_image_of_injOn hinj
-      _ = G.roots.card := Multiset.toFinset_card_of_nodup hGsimple
-      _ = G.natDegree := hGsplit.natDegree_eq_card_roots.symm
-  have hzero : ∀ x ∈ rootsImage, H.eval x = 0 := by
-    intro x hx
-    rcases Finset.mem_image.mp hx with ⟨z, hz, rfl⟩
-    have hz' : z ∈ G.roots := Multiset.mem_toFinset.mp hz
-    have hzI := hGbounds z hz'
-    have hGroot : G.eval z = 0 := by
-      have hroot' : Polynomial.IsRoot G z :=
-        (Polynomial.mem_roots hGne).mp hz'
-      exact Polynomial.IsRoot.def.mp hroot'
-    exact hroot z hzI.1 hzI.2 hGroot
-  have hroots : H.roots = rootsImage.val :=
-    Polynomial.roots_eq_of_natDegree_le_card_of_ne_zero hzero
-      (hHdeg.trans_eq hcard.symm) hHne
-  have hGdeg_le : G.natDegree ≤ H.natDegree := by
-    calc
-      G.natDegree = rootsImage.card := hcard.symm
-      _ = H.roots.card := by rw [hroots]; simp
-      _ ≤ H.natDegree := Polynomial.card_roots' H
-  have hdeg : H.natDegree = G.natDegree := by lia
-  refine ⟨hdeg, ?_, ?_, ?_⟩
-  · apply Polynomial.splits_iff_card_roots.mpr
-    rw [hroots]
-    simp [hcard, hdeg]
-  · rw [hroots]
-    exact rootsImage.nodup
-  · intro r hr
-    rw [hroots] at hr
-    have hr' : r ∈ rootsImage := by simpa using hr
-    rcases Finset.mem_image.mp hr' with ⟨x, hx, rfl⟩
-    have hxI := hGbounds x (Multiset.mem_toFinset.mp hx)
-    dsimp [mobiusIntervalRoot]
-    exact div_neg_of_neg_of_pos (by linarith) (hden x hxI.1)
+  have hnd : (G.roots.map mobiusIntervalRoot).Nodup := by
+    refine hGsimple.map_on fun x hx y hy hxy => ?_
+    have hxI := hGbounds x hx
+    have hyI := hGbounds y hy
+    unfold mobiusIntervalRoot at hxy
+    rw [div_eq_div_iff (by linarith) (by linarith)] at hxy
+    linarith
+  have hle : G.roots.map mobiusIntervalRoot ≤ H.roots :=
+    (Multiset.le_iff_subset hnd).2 fun x hx => by
+      obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.1 hx
+      exact (mem_roots hHne).2 (hroot z (hGbounds z hz).1 (hGbounds z hz).2
+        ((mem_roots hGne).1 hz))
+  have hcard : (G.roots.map mobiusIntervalRoot).card = G.natDegree := by
+    rw [Multiset.card_map]; exact hGsplit.natDegree_eq_card_roots.symm
+  have hroots : H.roots = G.roots.map mobiusIntervalRoot :=
+    (Multiset.eq_of_le_of_card_le hle
+      ((card_roots' H).trans (hHdeg.trans_eq hcard.symm))).symm
+  have hdeg : H.natDegree = G.natDegree := by
+    have := card_roots' H
+    rw [hroots, hcard] at this
+    lia
+  refine ⟨hdeg, splits_iff_card_roots.2 (by rw [hroots, hcard, hdeg]), hroots ▸ hnd, ?_⟩
+  intro r hr
+  obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.1 (hroots ▸ hr)
+  have := hGbounds x hx
+  exact div_neg_of_neg_of_pos (by linarith) (by linarith)
 
 end
 
