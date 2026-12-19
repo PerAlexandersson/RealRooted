@@ -420,7 +420,7 @@ private lemma factorialHadamardProduct_isPF_of_lower_degree
     hu hder hF hD
 
 /-- The interlacing step follows from PF preservation and lower-degree deleted factors. -/
-private lemma factorialHadamardProduct_interl_of_lower_degree
+private theorem factorialHadamardProduct_interl_of_lower_degree
     {n : ℕ} {f g p : ℝ[X]} (hf : IsPFPolynomial f) (hg : IsPFPolynomial g)
     (hp : IsPFPolynomial p) (hfg : Interl f g)
     (hmeasure : g.natDegree + p.natDegree = n)
@@ -437,60 +437,38 @@ private lemma factorialHadamardProduct_interl_of_lower_degree
     Interl (factorialHadamardProduct f p) (factorialHadamardProduct g p) := by
   rcases hfg with hf0 | hg0 | hstrict
   · rw [hf0, factorialHadamardProduct_zero_left]
-    exact interl_zero_left (factorialHadamardProduct g p)
+    exact interl_zero_left _
   · rw [hg0, factorialHadamardProduct_zero_left]
-    exact interl_zero_right (factorialHadamardProduct f p)
+    exact interl_zero_right _
   by_cases hpdeg0 : p.natDegree = 0
   · exact factorialHadamardProduct_interl_of_right_natDegree_eq_zero f g p hpdeg0
   by_cases hgdeg0 : g.natDegree = 0
-  · have hfdeg0 : f.natDegree = 0 := by
-      have hstrict_le := hstrict.natDegree_le
-      lia
-    have hleftdeg := Nat.le_zero.mp
-      ((natDegree_factorialHadamardProduct_le_left f p).trans hfdeg0.le)
-    have hrightdeg := Nat.le_zero.mp
-      ((natDegree_factorialHadamardProduct_le_left g p).trans hgdeg0.le)
-    exact interl_of_natDegree_eq_zero hleftdeg hrightdeg
+  · have := hstrict.natDegree_le
+    exact interl_of_natDegree_eq_zero
+      (Nat.le_zero.mp ((natDegree_factorialHadamardProduct_le_left f p).trans (by lia)))
+      (Nat.le_zero.mp ((natDegree_factorialHadamardProduct_le_left g p).trans hgdeg0.le))
   have hgp : IsPFPolynomial (factorialHadamardProduct g p) := hA hg hp hmeasure
-  have hfpos : HasPosLeadingCoeff f :=
-    hf.hasNonnegCoeffs.pos_leadingCoeff hstrict.1.1
-  have hgpos : HasPosLeadingCoeff g :=
-    hg.hasNonnegCoeffs.pos_leadingCoeff hstrict.2.1.1
-  rcases hstrict.exists_kreinSummandExpansion hfpos hgpos with
+  rcases hstrict.exists_kreinSummandExpansion (hf.hasNonnegCoeffs.pos_leadingCoeff hstrict.1.1)
+    (hg.hasNonnegCoeffs.pos_leadingCoeff hstrict.2.1.1) with
     ⟨l, hfexp, hnonneg, hsummand, _hex⟩
-  have hdeleted :
-      ∀ (q : ℝ[X]) (u : ℝ), g = (X - C u) * q →
-        IsPFPolynomial q ∧ q.natDegree < g.natDegree := by
+  have hdeleted : ∀ (q : ℝ[X]) (u : ℝ), g = (X - C u) * q →
+      IsPFPolynomial q ∧ q.natDegree < g.natDegree := by
     intro q u hfactor
-    have hq : IsPFPolynomial q := hg.of_X_sub_C_mul_factor hfactor
     have hq0 : q ≠ 0 := by
-      intro hq0
-      rw [hfactor, hq0, mul_zero] at hstrict
+      rintro rfl
+      rw [hfactor, mul_zero] at hstrict
       exact hstrict.2.1.1 rfl
-    have hqdeg : q.natDegree < g.natDegree := by
-      rw [hfactor, natDegree_mul (X_sub_C_ne_zero u) hq0, natDegree_X_sub_C]
-      lia
-    exact ⟨hq, hqdeg⟩
+    refine ⟨hg.of_X_sub_C_mul_factor hfactor, ?_⟩
+    rw [hfactor, natDegree_mul (X_sub_C_ne_zero u) hq0, natDegree_X_sub_C]
+    lia
   exact factorialHadamardProduct_interl_of_kreinSummandExpansion_of_derivative
     hfexp hnonneg hsummand hg hgp
-    (fun q u hfactor => by
-      obtain ⟨hq, hqdeg⟩ := hdeleted q u hfactor
-      have hpD : IsPFPolynomial (derivative p) := hp.derivative
-      apply hB_lt hpD hp hq hp.derivative_interl_self
-      rw [← hmeasure]
-      lia)
-    (fun q u hfactor => by
-      obtain ⟨hq, hqdeg⟩ := hdeleted q u hfactor
-      apply hA_lt hp hq
-      rw [← hmeasure]
-      lia)
-    (fun q u hfactor => by
-      obtain ⟨hq, hqdeg⟩ := hdeleted q u hfactor
-      have hpD : IsPFPolynomial (derivative p) := hp.derivative
-      apply hA_lt hpD hq
-      have hDdeg : (derivative p).natDegree ≤ p.natDegree := by simp
-      rw [← hmeasure]
-      lia)
+    (fun q u hfactor => let h := hdeleted q u hfactor
+      hB_lt hp.derivative hp h.1 hp.derivative_interl_self (by have := h.2; lia))
+    (fun q u hfactor => let h := hdeleted q u hfactor
+      hA_lt hp h.1 (by have := h.2; lia))
+    (fun q u hfactor => let h := hdeleted q u hfactor
+      hA_lt hp.derivative h.1 (by have := h.2; have := natDegree_derivative_le p; lia))
 
 /-- Garloff--Wagner, Theorem 12, for the factorial Schur product.
 
