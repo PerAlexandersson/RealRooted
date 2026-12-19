@@ -403,26 +403,15 @@ theorem binaryRunAnchor_hasSimpleRoots {n : ℕ} {p : ℝ[X]}
     HasSimpleRoots (binaryRunAnchor n p) := by
   let f := pathMatchingPolynomial (n + 1)
   let h := binaryRunAnchor n p
-  have hfdeg : f.natDegree ≤ n := by
-    dsimp [f]
-    rw [natDegree_pathMatchingPolynomial]
-    have hlt : (n + 1) / 2 < n + 1 :=
-      Nat.div_lt_self (by lia) (by norm_num)
-    lia
-  have hfdeg0 : f.natDegree ≠ 0 := by
-    dsimp [f]
-    rw [natDegree_pathMatchingPolynomial]
-    have : 1 ≤ (n + 1) / 2 := by lia
-    lia
+  have hfd : f.natDegree = (n + 1) / 2 := natDegree_pathMatchingPolynomial _
   obtain ⟨ε, hε, hε1, hfplus, hfminus⟩ :=
-    exists_pos_pathMatchingPolynomial_add_C_splits hfdeg0
+    exists_pos_pathMatchingPolynomial_add_C_splits (by lia : f.natDegree ≠ 0)
   let c := ε * p.coeff 0
   have hc : 0 < c := mul_pos hε hp0
   have hperturbed (u : ℝ) (hu : -1 < u) (hs : (f + C u).Splits) :
-      (schurSzegoComp n (f + C u) p).Splits := by
-    rw [schurSzegoComp_comm]
-    exact (finiteSchurSzegoComposition hp hpdeg
-      (by rw [Polynomial.natDegree_add_C]; exact hfdeg) hs).resolve_left (by
+      (h + C (u * p.coeff 0)).Splits := by
+    have := (finiteSchurSzegoComposition hp hpdeg
+      (by rw [Polynomial.natDegree_add_C]; lia) hs).resolve_left (by
         intro hz
         have hz0 : p.coeff 0 * (1 + u) = 0 := by
           simpa only [f, coeff_zero_schurSzegoComp, coeff_add, coeff_C,
@@ -431,37 +420,28 @@ theorem binaryRunAnchor_hasSimpleRoots {n : ℕ} {p : ℝ[X]}
         rcases mul_eq_zero.mp hz0 with hpzero | heq
         · exact hp0.ne' hpzero
         · linarith)
-  have hplusComp := hperturbed ε (by linarith) (by simpa [f] using hfplus)
-  have hminusComp := hperturbed (-ε) (by linarith) (by simpa [f] using hfminus)
-  have hplus : (h + C c).Splits := by
-    rw [schurSzegoComp_add_C_left] at hplusComp
-    simpa [h, f, c, binaryRunAnchor] using hplusComp
+    rwa [schurSzegoComp_comm, schurSzegoComp_add_C_left] at this
+  have hplus := hperturbed ε (by linarith) (by simpa [f] using hfplus)
   have hminus : (h + C (-c)).Splits := by
-    rw [schurSzegoComp_add_C_left] at hminusComp
-    simpa [h, f, c, binaryRunAnchor] using hminusComp
+    simpa only [c, neg_mul] using hperturbed (-ε) (by linarith) (by simpa [f] using hfminus)
   have hh0 : h.coeff 0 = p.coeff 0 := by simp [h, binaryRunAnchor, coeff_zero_schurSzegoComp]
-  have hhne : h ≠ 0 := fun hz => hp0.ne' (by
-    rw [← hh0]
-    simpa using congrArg (fun q : ℝ[X] ↦ q.coeff 0) hz)
+  have hhne : h ≠ 0 := fun hz => hp0.ne' (by simpa [hh0, hz] using hh0.symm)
   by_cases hhdeg : h.natDegree ≤ 1
   · exact hasSimpleRoots_of_natDegree_le_one hhne hhdeg
   intro r hr
-  have hrh : h.eval r = 0 := by simpa [h, Polynomial.IsRoot.def] using hr
-  have hmultpos : 0 < h.rootMultiplicity r :=
-    (Polynomial.rootMultiplicity_pos hhne).2 hr
   by_contra hmult
-  have hmultTwo : 1 < h.rootMultiplicity r := by lia
-  have hderRoot : h.derivative.IsRoot r :=
-    ((Polynomial.one_lt_rootMultiplicity_iff_isRoot hhne).1 hmultTwo).2
-  have hplusEval : (h + C c).eval r ≠ 0 := by simp [hrh, hc.ne']
-  have hminusEval : (h + C (-c)).eval r ≠ 0 := by simp [hrh, hc.ne']
-  have hdegPos : 1 ≤ h.natDegree := (lt_of_not_ge hhdeg).le
-  have hplusStrict := deriv2_mul_lt_deriv_sq_at_non_root hplus
-    (by simpa using hdegPos) hplusEval
-  have hminusStrict := deriv2_mul_lt_deriv_sq_at_non_root hminus
-    (by rw [Polynomial.natDegree_add_C]; exact hdegPos) hminusEval
-  simp [Polynomial.IsRoot.def] at hderRoot
-  simp [hrh, hderRoot] at hplusStrict hminusStrict
+  have hrh : h.eval r = 0 := hr
+  have hder : h.derivative.eval r = 0 :=
+    ((Polynomial.one_lt_rootMultiplicity_iff_isRoot hhne).1 (by
+      have := (Polynomial.rootMultiplicity_pos hhne).2 hr
+      lia)).2
+  have h₁ := deriv2_mul_lt_deriv_sq_at_non_root hplus
+    (by rw [Polynomial.natDegree_add_C]; lia)
+    (by simp [hrh, hc.ne'] : (h + C c).eval r ≠ 0)
+  have h₂ := deriv2_mul_lt_deriv_sq_at_non_root hminus
+    (by rw [Polynomial.natDegree_add_C]; lia)
+    (by simp [hrh, hc.ne'] : (h + C (-c)).eval r ≠ 0)
+  simp [hrh, hder] at h₁ h₂
   linarith
 
 theorem coeff_binaryRunAnchor_of_le {n k : ℕ} (p : ℝ[X]) (hk : k ≤ n) :

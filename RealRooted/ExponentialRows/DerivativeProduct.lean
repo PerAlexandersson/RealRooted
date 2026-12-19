@@ -85,7 +85,7 @@ private lemma splits_combo {f g : ℝ[X]} (hfg : Interl f g)
     ((hfg.C_mul_left_of_nonneg ha).C_mul_right_of_nonneg hb)).splits
 
 /-- Appending the new scalar row closes the derivative-product induction. -/
-private lemma derivativeProduct_step {s c : ℝ} (hs : 0 ≤ s) (hc : 0 ≤ c)
+private theorem derivativeProduct_step {s c : ℝ} (hs : 0 ≤ s) (hc : 0 ≤ c)
     {r : ℕ → ℝ} (hr : ∀ k, 0 ≤ r k) {m n : ℕ}
     (hv : IsInterlacingSeq0NonnegRealRooted
       (List.ofFn (derivativeProductVector s c r m n))) :
@@ -94,63 +94,49 @@ private lemma derivativeProduct_step {s c : ℝ} (hs : 0 ≤ s) (hc : 0 ≤ c)
   let v := derivativeProductVector s c r m n
   let w := derivativeProductAux r m n v
   let u : Fin (m + 2) → ℝ[X] := Fin.lastCases (v (Fin.last (m + 1))) w
-  have hu := derivativeProductAux_interlacing hr (n := n) hv
-  change IsInterlacingSeq0NonnegRealRooted (List.ofFn u) at hu
+  have hu : IsInterlacingSeq0NonnegRealRooted (List.ofFn u) :=
+    derivativeProductAux_interlacing hr (n := n) hv
   have hnn (i : Fin (m + 2)) := hu.nonnegCoeffs _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
   have hsp (i : Fin (m + 2)) := hu.splits_of_mem (List.mem_ofFn.mpr ⟨i, rfl⟩)
   have hint (i j : Fin (m + 2)) (hij : i ≤ j) : Interl (u i) (u j) := by
-    rcases lt_or_eq_of_le hij with hij | rfl
-    · have h := hu.interlacingSeq0
-      rw [isInterlacingSeq0_iff_pairwise, List.pairwise_ofFn] at h
-      exact h hij
-    · exact Interl.refl (fun _ => hsp i)
+    rcases hij.eq_or_lt with rfl | h
+    · exact Interl.refl fun _ => hsp i
+    · exact List.pairwise_ofFn.mp (isInterlacingSeq0_iff_pairwise.mp hu.interlacingSeq0) h
   have hdiv : 0 ≤ c / (n + 1 : ℝ) := div_nonneg hc (by positivity)
-  have hu0 : u 0 = w 0 := by
-    change Fin.lastCases (v (Fin.last (m + 1))) w (0 : Fin (m + 1)).castSucc = w 0
-    exact Fin.lastCases_castSucc _
-  have hulast : u (Fin.last (m + 1)) = v (Fin.last (m + 1)) := by simp [u]
+  have hu0 : u 0 = w 0 := by exact Fin.lastCases_castSucc (0 : Fin (m + 1))
   have h0i (i : Fin (m + 2)) : Interl (u i) (X * w 0) := by
     simpa only [hu0] using
       interl_mul_X_of_interl (hint 0 i (Fin.zero_le i)) (hnn 0) (hnn i)
-  have hnewnn : HasNonnegCoeffs
-      (C s * v (Fin.last (m + 1)) + C (c / (n + 1)) * (X * w 0)) :=
-    ((hasNonnegCoeffs_C hs).mul (hulast ▸ hnn (Fin.last (m + 1)))).add
-      ((hasNonnegCoeffs_C hdiv).mul (hasNonnegCoeffs_X.mul (hu0 ▸ hnn 0)))
-  have hnewsp := splits_combo (h0i (Fin.last (m + 1)))
-    (hsp (Fin.last (m + 1))) ((by simp : (X : ℝ[X]).Splits).mul (hu0 ▸ hsp 0))
-    (hnn (Fin.last (m + 1))) (hasNonnegCoeffs_X.mul (hu0 ▸ hnn 0)) hs hdiv
-  refine ⟨⟨?_, ?_⟩, ?_⟩
+  have hXw : HasNonnegCoeffs (X * w 0) := hasNonnegCoeffs_X.mul (hu0 ▸ hnn 0)
+  set Z := derivativeProductVector s c r m (n + 1)
+  have hZc (i : Fin (m + 1)) : Z i.castSucc = u i.castSucc := by
+    simp [Z, derivativeProductVector, u, w, v]
+  have hZl : Z (Fin.last (m + 1)) =
+      C s * u (Fin.last (m + 1)) + C (c / (n + 1)) * (X * w 0) := by
+    simp [Z, derivativeProductVector, u, w, v]
+  have hz (i : Fin (m + 2)) : HasNonnegCoeffs (Z i) ∧ (Z i).Splits := by
+    induction i using Fin.lastCases with
+    | last =>
+      rw [hZl]
+      exact ⟨((hasNonnegCoeffs_C hs).mul (hnn _)).add ((hasNonnegCoeffs_C hdiv).mul hXw),
+        splits_combo (h0i _) (hsp _) ((by simp : (X : ℝ[X]).Splits).mul (hu0 ▸ hsp 0))
+          (hnn _) hXw hs hdiv⟩
+    | cast i => rw [hZc]; exact ⟨hnn _, hsp _⟩
+  refine ⟨⟨?_, by simpa only [List.forall_mem_ofFn_iff] using fun i => (hz i).1⟩, ?_⟩
   · rw [isInterlacingSeq0_iff_pairwise, List.pairwise_ofFn]
     intro i j hij
     induction j using Fin.lastCases with
     | cast j =>
-      obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.mpr
-        (Fin.ne_last_of_lt (lt_trans hij (Fin.castSucc_lt_last j)))
-      simpa only [derivativeProductVector, Fin.lastCases_castSucc, u, w, v] using
-        hint i.castSucc j.castSucc hij.le
+      obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.2 (Fin.ne_last_of_lt (hij.trans j.castSucc_lt_last))
+      simpa only [hZc] using hint _ _ hij.le
     | last =>
       obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.mpr (Fin.ne_last_of_lt hij)
-      have h := interl_add_right_of_common_left_of_nonneg
+      rw [hZc, hZl]
+      exact interl_add_right_of_common_left_of_nonneg
         ((hint i.castSucc (Fin.last (m + 1)) (Fin.le_last _)).C_mul_right_of_nonneg hs)
         ((h0i i.castSucc).C_mul_right_of_nonneg hdiv)
-        ((hasNonnegCoeffs_C hs).mul (hnn (Fin.last (m + 1))))
-        ((hasNonnegCoeffs_C hdiv).mul (hasNonnegCoeffs_X.mul (hu0 ▸ hnn 0)))
-      simpa only [derivativeProductVector, Fin.lastCases_castSucc, Fin.lastCases_last,
-        u, w, v] using h
-  · simp only [List.forall_mem_ofFn_iff]
-    intro i
-    induction i using Fin.lastCases with
-    | last => simpa only [derivativeProductVector, Fin.lastCases_last, v, w] using hnewnn
-    | cast i =>
-      simpa only [derivativeProductVector, Fin.lastCases_castSucc, u, w, v] using hnn i.castSucc
-  · simp only [List.forall_mem_ofFn_iff]
-    intro i hi
-    refine ⟨hi, ?_⟩
-    induction i using Fin.lastCases with
-    | last =>
-      simpa only [derivativeProductVector, Fin.lastCases_last, hulast, v, w] using hnewsp
-    | cast i =>
-      simpa only [derivativeProductVector, Fin.lastCases_castSucc, u, w, v] using hsp i.castSucc
+        ((hasNonnegCoeffs_C hs).mul (hnn _)) ((hasNonnegCoeffs_C hdiv).mul hXw)
+  · simpa only [List.forall_mem_ofFn_iff] using fun i hi => ⟨hi, (hz i).2⟩
 
 /-- All partial-product coordinates and the scalar row form an interlacing
 sequence, with nonnegative coefficients and split nonzero entries. -/

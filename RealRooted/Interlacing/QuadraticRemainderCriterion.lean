@@ -597,10 +597,11 @@ theorem NormalizedQuadraticFamily.isRealRootedIn_Ico_and_hasSimpleRoots
     IsRealRootedIn (Set.Ico (-1) 0) (normalizedQuadraticFamily y) ∧
       HasSimpleRoots (normalizedQuadraticFamily y) := by
   apply isRealRootedIn_and_hasSimpleRoots_iff.mpr
-  let b := (6 + 11 * y - 3 * y ^ 2) / 7
-  let c := (1 + 3 * y + 3 * y ^ 2) / 7
+  obtain ⟨b, hb⟩ : ∃ b : ℝ, b = (6 + 11 * y - 3 * y ^ 2) / 7 := ⟨_, rfl⟩
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = (1 + 3 * y + 3 * y ^ 2) / 7 := ⟨_, rfl⟩
   have hdisc : 0 < discrim (1 : ℝ) b c := by
-    simpa only [b, c] using normalizedQuadraticFamily_discrim_pos hy₀ hy₁
+    rw [hb, hc]
+    exact normalizedQuadraticFamily_discrim_pos hy₀ hy₁
   have hsplits : (normalizedQuadraticFamily y).Splits :=
     normalizedQuadraticFamily_splits hy₀ hy₁
   have hne : normalizedQuadraticFamily y ≠ 0 :=
@@ -608,7 +609,7 @@ theorem NormalizedQuadraticFamily.isRealRootedIn_Ico_and_hasSimpleRoots
   have hrootFormula : (normalizedQuadraticFamily y).roots =
       {(-b - Real.sqrt (b ^ 2 - 4 * c)) / 2,
         (-b + Real.sqrt (b ^ 2 - 4 * c)) / 2} := by
-    simpa [normalizedQuadraticFamily, b, c] using
+    simpa [normalizedQuadraticFamily, hb, hc] using
       roots_quadratic_posLead (a := 1) (b := b) (c := c) one_pos (by simpa [discrim] using hdisc.le)
   have hsqrt : 0 < Real.sqrt (b ^ 2 - 4 * c) := by
     apply Real.sqrt_pos.mpr
@@ -619,45 +620,24 @@ theorem NormalizedQuadraticFamily.isRealRootedIn_Ico_and_hasSimpleRoots
     simp only [Multiset.insert_eq_cons, Multiset.nodup_cons, Multiset.mem_singleton,
       Multiset.nodup_singleton, and_true]
     intro h
-    have : Real.sqrt (b ^ 2 - 4 * c) = 0 := by linarith
     linarith
-  have hbpos : 0 < b := by
-    dsimp [b]
-    nlinarith [sq_nonneg y]
-  have hcpos : 0 < c := by
-    dsimp [c]
-    nlinarith [sq_nonneg y]
+  have hbpos : 0 < b := by nlinarith [sq_nonneg y]
+  have hcpos : 0 < c := by nlinarith [sq_nonneg y]
   have hble : b ≤ 4 / 3 := by
-    have hfac : 0 ≤ (1 / 3 - y) * (10 - 3 * y) :=
-      mul_nonneg (sub_nonneg.mpr hy₁) (by nlinarith)
-    dsimp [b]
-    nlinarith
+    nlinarith [mul_nonneg (sub_nonneg.mpr hy₁) (by nlinarith : (0 : ℝ) ≤ 10 - 3 * y)]
   have hnegOne : 0 ≤ (1 : ℝ) - b + c := by
-    have heq : (1 : ℝ) - b + c = 2 * (1 - y) * (1 - 3 * y) / 7 := by
-      dsimp [b, c]
-      ring
-    rw [heq]
-    exact div_nonneg
-      (mul_nonneg (mul_nonneg (by norm_num) (by nlinarith)) (by nlinarith)) (by norm_num)
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 - y) (by linarith : (0 : ℝ) ≤ 1 - 3 * y)]
   refine ⟨hsplits, hsimple, ?_⟩
   intro r hr
   have hroot : r ^ 2 + b * r + c = 0 := by
-    have := (mem_roots hne).mp hr
-    simpa [normalizedQuadraticFamily, b, c] using this
+    simpa [normalizedQuadraticFamily, hb, hc] using (mem_roots hne).mp hr
   constructor
   · by_contra h
     push Not at h
-    have hsecond : r - 1 + b < 0 := by nlinarith
-    have hdiff : 0 < (r + 1) * (r - 1 + b) :=
-      mul_pos_of_neg_of_neg (by linarith) hsecond
-    have hid : r ^ 2 + b * r + c - ((1 : ℝ) - b + c) =
-        (r + 1) * (r - 1 + b) := by ring
-    nlinarith
+    nlinarith [mul_pos_of_neg_of_neg (by linarith : r + 1 < 0) (by linarith : r - 1 + b < 0)]
   · by_contra h
     push Not at h
-    have hnonneg : 0 ≤ r ^ 2 + b * r :=
-      add_nonneg (sq_nonneg r) (mul_nonneg hbpos.le h)
-    nlinarith
+    nlinarith [mul_nonneg hbpos.le h, sq_nonneg r]
 
 /-- On the parameter interval `[0, 1/3]`, the normalized quadratics are in oriented
 same-degree proper position exactly when the second parameter is at most the first. -/

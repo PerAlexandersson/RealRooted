@@ -366,13 +366,12 @@ theorem MvRealStableOrZero.twoCoordinateRestriction
     (c : Fin m → ℝ) (i j : Fin m) (hij : i ≠ j) :
     MvRealStableOrZero (twoCoordinateRestriction c i j p) := by
   rcases hp with rfl | hp
-  · change MvRealStableOrZero (0 : MvPolynomial (Fin 2) ℝ)
-    exact MvRealStableOrZero.zero
+  · exact Or.inl (by
+      simp [RealRooted.twoCoordinateRestriction, MvPolynomial.twoCoordinateAffineSlice])
   let l := MvPolynomial.twoCoordinateSpectators p i j
   rcases hp.specializeAtList_zero_or_general c l with hq | hq
   · left
-    apply MvPolynomial.funext
-    intro w
+    refine MvPolynomial.funext fun w => ?_
     rw [eval_twoCoordinateRestriction c i j hij]
     have heval := MvPolynomial.eval_specializeAtList_twoCoordinateSpectators
       c (fun k => if k = i then w 0 else if k = j then w 1 else 0) i j hij p
@@ -383,34 +382,23 @@ theorem MvRealStableOrZero.twoCoordinateRestriction
     intro w hw hzero
     let u : Fin m → ℂ := fun k =>
       if k = i then w 0 else if k = j then w 1 else Complex.I
-    have hu : ∀ k, 0 < (u k).im := by
-      intro k
-      by_cases hki : k = i
-      · simpa [u, hki] using hw 0
-      · by_cases hkj : k = j
-        · simpa [u, hki, hkj, Ne.symm hij] using hw 1
-        · simp [u, hki, hkj]
-    have hne := hq u hu
-    apply hne
+    have hu : ∀ k, 0 < (u k).im := fun k => by
+      simp only [u]; split_ifs <;> [exact hw 0; exact hw 1; simp]
+    apply hq u hu
     have heval := MvPolynomial.eval_specializeAtList_twoCoordinateSpectators
       (fun k => (c k : ℂ)) u i j hij (complexifyMv p)
     have hspectators :
         MvPolynomial.twoCoordinateSpectators (complexifyMv p) i j = l := by
-      dsimp [l]
-      simp [MvPolynomial.twoCoordinateSpectators, complexifyMv,
+      simp [l, MvPolynomial.twoCoordinateSpectators, complexifyMv,
         MvPolynomial.vars_map_of_injective p Complex.ofRealHom.injective]
-    have hsource :
-        MvPolynomial.eval u (complexifyMv (MvPolynomial.specializeAtList c l p)) =
-          MvPolynomial.eval
-            (Function.update (Function.update (fun k => (c k : ℂ)) i (w 0)) j (w 1))
-            (complexifyMv p) := by
+    let V : Fin m → ℂ := Function.update (Function.update (fun k => (c k : ℂ)) i (w 0)) j (w 1)
+    have hsource : MvPolynomial.eval u (complexifyMv (MvPolynomial.specializeAtList c l p)) =
+        MvPolynomial.eval V (complexifyMv p) := by
       rw [complexifyMv_specializeAtList, ← hspectators]
-      simpa [l, u, Function.update, hij, Ne.symm hij] using heval
+      simpa [l, u, V, Function.update, hij, Ne.symm hij] using heval
     have hslice :
         MvPolynomial.eval w (complexifyMv (RealRooted.twoCoordinateRestriction c i j p)) =
-          MvPolynomial.eval
-            (Function.update (Function.update (fun k => (c k : ℂ)) i (w 0)) j (w 1))
-            (complexifyMv p) := by
+          MvPolynomial.eval V (complexifyMv p) := by
       rw [show complexifyMv (RealRooted.twoCoordinateRestriction c i j p) =
           MvPolynomial.map Complex.ofRealHom
             (MvPolynomial.twoCoordinateAffineSlice
@@ -420,12 +408,9 @@ theorem MvRealStableOrZero.twoCoordinateRestriction
         MvPolynomial.eval_twoCoordinateAffineSlice
           (x := fun k => Complex.ofRealHom (Function.update (Function.update c i 0) j 0 k))
           (i := i) (j := j) (hij := hij)]
-      apply congrArg (fun f : Fin m → ℂ => MvPolynomial.eval f (complexifyMv p))
+      congr 2
       funext k
-      by_cases hki : k = i
-      · subst k
-        simp [hij]
-      · by_cases hkj : k = j <;> simp [hki, hkj]
+      by_cases hki : k = i <;> by_cases hkj : k = j <;> simp_all [V, Function.update_apply]
     rwa [hsource, ← hslice]
 
 end

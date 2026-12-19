@@ -215,23 +215,22 @@ lemma card_filter_max (P : List ℕ → Prop) [DecidablePred P] (n k : ℕ) :
       ∑ p ∈ Finset.range n,
         ((wordsF p k ×ˢ wordsF (n - 1 - p) (k + 1)).filter
           (fun x => P (x.1 ++ k :: x.2))).card := by
+  have hdec (l : List ℕ) (hk : k ∈ l) :
+      l = l.take (l.idxOf k) ++ k :: l.drop (l.idxOf k + 1) := by
+    conv_lhs => rw [← List.take_append_drop (l.idxOf k) l]
+    rw [List.drop_eq_getElem_cons (List.idxOf_lt_length_of_mem hk)]
+    exact congrArg₂ _ rfl (congrArg₂ _ (List.getElem_idxOf _) rfl)
   rw [Finset.card_eq_sum_card_fiberwise (f := fun l => l.idxOf k) (t := Finset.range n)]
-  · apply Finset.sum_congr rfl
-    intro p hp
+  · refine Finset.sum_congr rfl fun p hp => ?_
     rw [Finset.filter_filter]
     apply Finset.card_nbij' (fun l => (l.take p, l.drop (p + 1))) (fun x => x.1 ++ k :: x.2)
     · intro l hl
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF, Finset.mem_product] at hl ⊢
       obtain ⟨⟨hlen, hlt⟩, ⟨hP, hk⟩, hidx⟩ := hl
+      have hd := hdec l hk
+      rw [hidx] at hd
       have hplt : p < l.length := hidx ▸ List.idxOf_lt_length_of_mem hk
-      have hdec : l = l.take p ++ k :: l.drop (p + 1) := by
-        conv_lhs => rw [← List.take_append_drop p l]
-        rw [List.drop_eq_getElem_cons hplt]
-        congr 2
-        have := List.getElem_idxOf (List.idxOf_lt_length_of_mem hk)
-        simp only [hidx] at this
-        exact this
-      refine ⟨⟨⟨by simp; lia, fun x hx => ?_⟩, ⟨by simp; lia, fun x hx => ?_⟩⟩, ?_⟩
+      refine ⟨⟨⟨by simp; lia, fun x hx => ?_⟩, ⟨by simp; lia, fun x hx => ?_⟩⟩, hd ▸ hP⟩
       · have h1 := hlt x (List.mem_of_mem_take hx)
         have h2 : x ≠ k := by
           rintro rfl
@@ -239,7 +238,6 @@ lemma card_filter_max (P : List ℕ → Prop) [DecidablePred P] (n k : ℕ) :
           lia
         lia
       · exact hlt x (List.mem_of_mem_drop hx)
-      · rw [← hdec]; exact hP
     · intro x hx
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF, Finset.mem_product] at hx ⊢
       obtain ⟨⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩, hP⟩ := hx
@@ -255,27 +253,15 @@ lemma card_filter_max (P : List ℕ → Prop) [DecidablePred P] (n k : ℕ) :
     · intro l hl
       simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hl
       obtain ⟨_, ⟨_, hk⟩, hidx⟩ := hl
-      have hplt : p < l.length := hidx ▸ List.idxOf_lt_length_of_mem hk
-      simp only
-      conv_rhs => rw [← List.take_append_drop p l]
-      rw [List.drop_eq_getElem_cons hplt]
-      congr 2
-      have := List.getElem_idxOf (List.idxOf_lt_length_of_mem hk)
-      simp only [hidx] at this
-      exact this.symm
+      simpa only [hidx] using (hdec l hk).symm
     · intro x hx
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF, Finset.mem_product] at hx
-      obtain ⟨⟨⟨h1, _⟩, _⟩, _⟩ := hx
-      simp only
-      have e : x.1 ++ k :: x.2 = (x.1 ++ [k]) ++ x.2 := by simp
-      refine Prod.ext (List.take_left' h1) ?_
-      simp only
-      rw [e, List.drop_left' (by simp [h1])]
+      obtain ⟨⟨⟨rfl, _⟩, _⟩, _⟩ := hx
+      exact Prod.ext (by simp) (by simp)
   · intro l hl
     simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_wordsF] at hl
-    simp only [Finset.coe_range, Set.mem_Iio]
-    rw [← hl.1.1]
-    exact List.idxOf_lt_length_of_mem hl.2.2
+    simpa only [Finset.coe_range, Set.mem_Iio, ← hl.1.1] using
+      List.idxOf_lt_length_of_mem hl.2.2
 
 /-- Reversing the initial orientation reverses every step orientation. -/
 lemma orient_not (up : Bool) (L : ℕ) : orient (!up) L = !orient up L := by

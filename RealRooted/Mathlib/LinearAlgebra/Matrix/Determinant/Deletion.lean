@@ -71,7 +71,7 @@ private lemma submatrix_appendSingle_dropFirstCol {R : Type*} [CommRing R] {s : 
       Fin.snoc (α := fun _ ↦ R) (B.submatrix f Fin.succ i) _ j'.castSucc
     rw [hcast, Fin.snoc_castSucc, Fin.snoc_castSucc]; rfl
 
-private lemma det_three_term_rows {R : Type*} [CommRing R] {s : ℕ}
+private theorem det_three_term_rows {R : Type*} [CommRing R] {s : ℕ}
     (B : Matrix (Fin (s + 3)) (Fin (s + 2)) R) (q : Fin (s + 1)) :
     (B.submatrix (fun i : Fin (s + 1) ↦ i.castSucc.succ) Fin.succ).det *
         (B.submatrix q.castSucc.succ.succAbove id).det =
@@ -113,30 +113,13 @@ private lemma det_three_term_rows {R : Type*} [CommRing R] {s : ℕ}
         (fun _ ↦ by simp [p, Fin.ext_iff])]
     simpa using det_appendSingleLastCol (B.submatrix Fin.castSucc Fin.succ) q.succ
   rw [hcore, hdetM, hTL, hBL, hBR, hTR] at hDJ
-  set σ : R := (-1 : R) ^ (q.1 + (s + 1))
-  have hσ_sq : σ * σ = 1 := by dsimp [σ]; rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
-  have h1 : (-1 : R) ^ (q.1 + 1 + (s + 2)) = σ := by
-    dsimp [σ]
-    rw [show q.1 + 1 + (s + 2) = q.1 + (s + 1) + 2 by lia, pow_add, neg_one_sq, mul_one]
-  have h2 : (-1 : R) ^ (q.1 + 1 + (s + 1)) = -σ := by
-    dsimp [σ]
-    rw [show q.1 + 1 + (s + 1) = q.1 + (s + 1) + 1 by lia, pow_add, pow_one, mul_neg_one]
-  rw [h1, h2] at hDJ
-  have hmul := congrArg (σ * ·) hDJ
-  calc (B.submatrix (fun i : Fin (s + 1) ↦ i.castSucc.succ) Fin.succ).det *
-        (B.submatrix p.succAbove id).det
-      = (σ * σ) * _ := by rw [hσ_sq, one_mul]
-    _ = σ * ((B.submatrix (fun i : Fin (s + 1) ↦ i.castSucc.succ) Fin.succ).det *
-          (σ * (B.submatrix p.succAbove id).det)) := by ring
-    _ = σ * ((B.submatrix Fin.castSucc id).det *
-          (σ * ((B.submatrix Fin.succ Fin.succ).submatrix q.castSucc.succAbove id).det) -
-        (-σ * ((B.submatrix Fin.castSucc Fin.succ).submatrix q.succ.succAbove id).det) *
-          (B.submatrix Fin.succ id).det) := hmul
-    _ = (σ * σ) * ((B.submatrix Fin.castSucc id).det *
-            ((B.submatrix Fin.succ Fin.succ).submatrix q.castSucc.succAbove id).det +
-          (B.submatrix Fin.succ id).det *
-            ((B.submatrix Fin.castSucc Fin.succ).submatrix q.succ.succAbove id).det) := by ring
-    _ = _ := by rw [hσ_sq, one_mul]
+  rcases neg_one_pow_eq_or R (q.1 + (s + 1)) with h | h
+  · rw [show q.1 + 1 + (s + 2) = q.1 + (s + 1) + 1 + 1 by lia, pow_succ, pow_succ, h,
+      show q.1 + 1 + (s + 1) = q.1 + (s + 1) + 1 by lia, pow_succ, h] at hDJ
+    linear_combination hDJ
+  · rw [show q.1 + 1 + (s + 2) = q.1 + (s + 1) + 1 + 1 by lia, pow_succ, pow_succ, h,
+      show q.1 + 1 + (s + 1) = q.1 + (s + 1) + 1 by lia, pow_succ, h] at hDJ
+    linear_combination -hDJ
 
 private lemma det_submatrix_delete_three_term_zero {ι κ R : Type*} [CommRing R] {s : ℕ}
     (M : Matrix ι κ R) (rows : Fin (s + 2) → ι) (cols : Fin (s + 3) → κ) (q : Fin (s + 1)) :

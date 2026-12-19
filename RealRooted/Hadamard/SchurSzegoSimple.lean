@@ -49,46 +49,33 @@ private theorem compC_ne_zero : ∀ (n : ℕ) (Q : ℝ[X]),
     (∀ b ∈ Q.roots, b < 0) → ∀ P : ℂ[X], P.natDegree ≤ n →
     (∀ z : ℂ, 0 < z.im → P.eval z ≠ 0) → ∀ x : ℂ,
     0 < x.im → (compC n P Q).eval x ≠ 0 := by
-  intro n Q hQ0 hQn hQs hneg P hP hPH x hx
+  intro n Q hQ0 hQn hQs hneg P hP hPH x hx hzero
   obtain ⟨F, hF⟩ := RealRooted.exists_binomialLift_eq P hP
   obtain ⟨G, hG⟩ := RealRooted.exists_binomialLift_eq (Q.map Complex.ofRealHom)
     (by rw [natDegree_map_eq_of_injective Complex.ofReal_injective, hQn])
+  have hco {H R : ℂ[X]} (h : RealRooted.binomialLift n H = R) {k : ℕ} (hk : k ≤ n) :
+      (n.choose k : ℂ) * H.coeff k = R.coeff k := by
+    rw [← h, RealRooted.coeff_binomialLift, ite_eq_left hk]
   have hQ00 : (Q.map Complex.ofRealHom).coeff 0 ≠ 0 := by
-    simp only [coeff_map, Complex.ofRealHom_eq_coe, Complex.ofReal_ne_zero]
-    rw [coeff_zero_eq_eval_zero]
-    exact fun hzero => (lt_irrefl 0) (hneg 0 ((mem_roots hQ0).mpr hzero))
+    simpa [coeff_zero_eq_eval_zero] using
+      fun h : Q.eval 0 = 0 => (lt_irrefl 0) (hneg 0 ((mem_roots hQ0).mpr h))
   have htw := RealRooted.natDegree_binomialLift_apolarTwist n x hG hQ00
-  intro hzero
   have hsum : ∑ k ∈ range (n + 1),
       (n.choose k : ℂ) * F.coeff k * G.coeff k * x ^ k = 0 := by
-    have heval : (compC n P Q).eval x = ∑ k ∈ range (n + 1),
-        P.coeff k * (Q.coeff k : ℂ) / (n.choose k : ℂ) * x ^ k := by
-      simp [compC, eval_finsetSum, eval_monomial]
-    rw [heval] at hzero
+    simp only [compC, eval_finsetSum, eval_monomial] at hzero
     convert hzero using 1
-    apply Finset.sum_congr rfl
-    intro k hk
+    refine Finset.sum_congr rfl fun k hk => ?_
     have hk' : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-    have hFk : (n.choose k : ℂ) * F.coeff k = P.coeff k := by
-      simpa only [RealRooted.coeff_binomialLift, ite_eq_left hk'] using
-        congrArg (fun p => p.coeff k) hF
-    have hGk : (n.choose k : ℂ) * G.coeff k = (Q.coeff k : ℂ) := by
-      simpa only [RealRooted.coeff_binomialLift, ite_eq_left hk', coeff_map,
-        Complex.ofRealHom_eq_coe]
-        using congrArg (fun p => p.coeff k) hG
-    rw [← hFk, ← hGk]
+    have hGk : (n.choose k : ℂ) * G.coeff k = (Q.coeff k : ℂ) := by simpa using hco hG hk'
+    rw [← hco hF hk', ← hGk]
     field_simp [Nat.cast_choose_ne_zero (R := ℂ) hk']
-  have hroots : (RealRooted.binomialLift n F).RootsIn (RealRooted.lowerHalf 0) := by
-    rw [hF]
-    exact fun z hz => le_of_not_gt (fun h => hPH z h hz)
   obtain ⟨w, hwroot, hwmem⟩ := RealRooted.grace_apolarity_lowerHalf (hF ▸ hP) htw
-    ((RealRooted.areApolar_apolarTwist_iff n F G x).mpr hsum) hroots
-  have hGtop : G.coeff n = (Q.map Complex.ofRealHom).coeff n := by
-    simpa only [RealRooted.coeff_binomialLift, Nat.choose_self, Nat.cast_one, one_mul,
-      ite_eq_left le_rfl]
-      using congrArg (fun p => p.coeff n) hG
+    ((RealRooted.areApolar_apolarTwist_iff n F G x).mpr hsum)
+    (by rw [hF]; exact fun z hz => le_of_not_gt fun h => hPH z h hz)
   have hGnz : G.coeff n ≠ 0 := by
-    rw [hGtop, coeff_map, Complex.ofRealHom_eq_coe, ← hQn, coeff_natDegree]
+    have h := hco hG le_rfl
+    simp only [Nat.choose_self, Nat.cast_one, one_mul] at h
+    rw [h, coeff_map, Complex.ofRealHom_eq_coe, ← hQn, coeff_natDegree]
     exact Complex.ofReal_ne_zero.mpr (leadingCoeff_ne_zero.mpr hQ0)
   have hwne : w ≠ 0 := by
     rintro rfl
@@ -101,10 +88,9 @@ private theorem compC_ne_zero : ∀ (n : ℕ) (Q : ℝ[X]),
   have hQr := (RealRooted.isRoot_binomialLift_apolarTwist_iff n x G hwne).mp hwroot
   rw [hG] at hQr
   obtain ⟨r, hr⟩ : ∃ r : ℝ, (r : ℂ) = -x / w := hQs.mem_range_of_isRoot hQ0 hQr
-  have hrroot : Q.IsRoot r := by
+  have hrneg := hneg r ((mem_roots hQ0).mpr (by
     rw [← hr] at hQr
-    exact hQr.of_map Complex.ofReal_injective
-  have hrneg := hneg r ((mem_roots hQ0).mpr hrroot)
+    exact hQr.of_map Complex.ofReal_injective))
   have him := congrArg Complex.im ((eq_div_iff hwne).mp hr)
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
     Complex.neg_im] at him
