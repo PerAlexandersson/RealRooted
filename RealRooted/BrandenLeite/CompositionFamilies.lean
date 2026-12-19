@@ -196,46 +196,25 @@ theorem binomialCompositionRow_exact_X_power
         (PowerSeries.mk (binomialCompositionKernel d)) n ∧
       ¬X ^ (m + 1) ∣ compositionRow
         (PowerSeries.mk (binomialCompositionKernel d)) n := by
-  let m := n ⌈/⌉ (d + 1)
-  have hden : 0 < d + 1 := by positivity
-  have hnle : n ≤ (d + 1) * m :=
-    (ceilDiv_le_iff_le_mul hden).mp le_rfl
-  have hmle : m ≤ n := by
-    rw [ceilDiv_le_iff_le_mul hden]
-    simp [Nat.add_mul, Nat.add_comm]
-  have hcoeffm :
-      (compositionRow
-          (PowerSeries.mk (binomialCompositionKernel d)) n).coeff m ≠ 0 := by
-    rw [coeff_compositionRow_binomialCompositionKernel,
-      ite_eq_left hmle]
-    have hsum : n ≤ m + d * m := by
-      simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc,
-        Nat.add_mul] using hnle
-    have hchoose : Nat.choose (d * m) (n - m) ≠ 0 :=
-      Nat.choose_ne_zero_iff.mpr (Nat.sub_le_iff_le_add.mpr (by
-        simpa [Nat.add_comm] using hsum))
-    exact_mod_cast hchoose
+  intro m
+  have hm : ∀ k, m ≤ k ↔ n ≤ (d + 1) * k := fun k => ceilDiv_le_iff_le_mul (by positivity)
+  have key : ∀ k, (compositionRow
+      (PowerSeries.mk (binomialCompositionKernel d)) n).coeff k ≠ 0 ↔ k ≤ n ∧ m ≤ k := by
+    intro k
+    rw [coeff_compositionRow_binomialCompositionKernel, hm]
+    by_cases hkn : k ≤ n
+    · simp only [hkn, ite_true, true_and, ne_eq, Nat.cast_eq_zero, Nat.choose_eq_zero_iff]
+      lia
+    · simp [hkn]
   constructor
   · rw [Polynomial.X_pow_dvd_iff]
     intro k hk
-    rw [coeff_compositionRow_binomialCompositionKernel]
-    by_cases hkn : k ≤ n
-    · rw [ite_eq_left hkn, Nat.cast_eq_zero,
-        Nat.choose_eq_zero_of_lt]
-      have hprodlt : (d + 1) * k < n := by
-        by_contra hnot
-        have hnprod : n ≤ (d + 1) * k := le_of_not_gt hnot
-        have hmk : m ≤ k :=
-          (ceilDiv_le_iff_le_mul hden).mpr hnprod
-        exact (Nat.not_le_of_lt hk) hmk
-      rw [Nat.lt_sub_iff_add_lt]
-      simpa [Nat.add_mul, Nat.add_comm, Nat.add_left_comm,
-        Nat.add_assoc] using hprodlt
-    · rw [ite_eq_right hkn]
+    by_contra h
+    have := ((key k).mp h).2
+    lia
   · intro hdvd
-    have hz := (Polynomial.X_pow_dvd_iff.mp hdvd) m
-      (Nat.lt_succ_self m)
-    exact hcoeffm hz
+    exact ((key m).mpr ⟨(hm n).mpr (by nlinarith), le_rfl⟩)
+      ((Polynomial.X_pow_dvd_iff.mp hdvd) m (Nat.lt_succ_self m))
 
 /-- Binomial composition rows are PF and consecutive rows are in zero-aware
 interlacing. -/

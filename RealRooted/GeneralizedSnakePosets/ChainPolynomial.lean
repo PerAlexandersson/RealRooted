@@ -54,48 +54,32 @@ theorem chainPolynomial_image [DecidableEq β] {r : α → α → Prop} {r' : β
     chainPolynomial r' (D.image f) = chainPolynomial r D := by
   classical
   unfold chainPolynomial
-  symm
-  refine Finset.sum_nbij' (fun P => P.image f) (fun Q => D.filter fun a => f a ∈ Q)
-    ?_ ?_ ?_ ?_ ?_
+  have key : ∀ P ⊆ D, IsRelChain r' (P.image f) ↔ IsRelChain r P := fun P hPD => by
+    refine ⟨fun h a ha b hb hab => ?_, fun h x hx y hy hxy => ?_⟩
+    · exact (h _ (Finset.mem_image_of_mem f ha) _ (Finset.mem_image_of_mem f hb)
+        fun e => hab (hf (hPD ha) (hPD hb) e)).imp (hr a (hPD ha) b (hPD hb)).mp
+        (hr b (hPD hb) a (hPD ha)).mp
+    · obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+      obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
+      exact (h a ha b hb fun e => hxy (e ▸ rfl)).imp (hr a (hPD ha) b (hPD hb)).mpr
+        (hr b (hPD hb) a (hPD ha)).mpr
+  have sub : ∀ P Q : Finset α, P ⊆ D → Q ⊆ D → P.image f = Q.image f → P ⊆ Q :=
+    fun P Q hP hQ h a ha => by
+      obtain ⟨b, hb, e⟩ := Finset.mem_image.mp (h ▸ Finset.mem_image_of_mem f ha)
+      exact hf (hQ hb) (hP ha) e ▸ hb
+  refine (Finset.sum_nbij (fun P => P.image f) ?_ ?_ ?_ fun P hP => ?_).symm
   · intro P hP
-    obtain ⟨hPD, hP⟩ := mem_chains.mp hP
-    refine mem_chains.mpr ⟨Finset.image_subset_image hPD, ?_⟩
-    intro x hx y hy hxy
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
-    have hab : a ≠ b := fun h => hxy (by rw [h])
-    rcases hP a ha b hb hab with h | h
-    · exact Or.inl ((hr a (hPD ha) b (hPD hb)).mpr h)
-    · exact Or.inr ((hr b (hPD hb) a (hPD ha)).mpr h)
-  · intro Q hQ
-    obtain ⟨-, hQ⟩ := mem_chains.mp hQ
-    refine mem_chains.mpr ⟨Finset.filter_subset _ _, ?_⟩
-    intro a ha b hb hab
-    obtain ⟨haD, haQ⟩ := Finset.mem_filter.mp ha
-    obtain ⟨hbD, hbQ⟩ := Finset.mem_filter.mp hb
-    rcases hQ _ haQ _ hbQ (fun h => hab (hf haD hbD h)) with h | h
-    · exact Or.inl ((hr a haD b hbD).mp h)
-    · exact Or.inr ((hr b hbD a haD).mp h)
-  · intro P hP
+    obtain ⟨hPD, hPc⟩ := mem_chains.mp hP
+    exact mem_chains.mpr ⟨Finset.image_subset_image hPD, (key P hPD).mpr hPc⟩
+  · intro P hP Q hQ h
     have hPD := (mem_chains.mp hP).1
-    ext a
-    simp only [Finset.mem_filter, Finset.mem_image]
-    constructor
-    · rintro ⟨haD, b, hb, hba⟩
-      rwa [← hf (hPD hb) haD hba]
-    · exact fun ha => ⟨hPD ha, a, ha, rfl⟩
-  · intro Q hQ
     have hQD := (mem_chains.mp hQ).1
-    ext y
-    simp only [Finset.mem_image, Finset.mem_filter]
-    constructor
-    · rintro ⟨a, ⟨-, ha⟩, rfl⟩
-      exact ha
-    · intro hy
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp (hQD hy)
-      exact ⟨a, ⟨ha, hy⟩, rfl⟩
-  · intro P hP
-    rw [Finset.card_image_of_injOn (hf.mono (mem_chains.mp hP).1)]
+    exact (sub P Q hPD hQD h).antisymm (sub Q P hQD hPD h.symm)
+  · intro Q hQ
+    obtain ⟨hQD, hQc⟩ := mem_chains.mp hQ
+    obtain ⟨P, hPD, rfl⟩ := Finset.subset_image_iff.mp hQD
+    exact ⟨P, mem_chains.mpr ⟨hPD, (key P hPD).mp hQc⟩, rfl⟩
+  · rw [Finset.card_image_of_injOn (hf.mono (mem_chains.mp hP).1)]
 
 /-- **Product formula.** If every element of `A` lies below every element of
 `B`, then chains of `A ∪ B` are pairs of chains. -/

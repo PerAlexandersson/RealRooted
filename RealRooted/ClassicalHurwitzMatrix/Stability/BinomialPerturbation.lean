@@ -128,44 +128,28 @@ theorem binomialCoefficientPerturbation_boundary
     {z : ℂ} (hz : 0 ≤ z.re)
     (hzero : (binomialCoefficientPerturbation n c).eval z = 0) :
     z = 0 ∧ ∀ k < n, c k = if k = 0 then -1 else 0 := by
-  have hz0 : z = 0 := by
-    by_contra hne
-    exact binomialCoefficientPerturbation_eval_ne_zero_of_re_nonneg
-      n c hc hz hne hzero
+  have hz0 : z = 0 := by_contra fun hne =>
+    binomialCoefficientPerturbation_eval_ne_zero_of_re_nonneg n c hc hz hne hzero
   subst z
   have hc0 : c 0 = -1 := by
-    rw [eval_binomialCoefficientPerturbation] at hzero
-    have hsum : ∑ k ∈ Finset.range n, c k * (0 : ℂ) ^ k = c 0 := by
-      rw [Finset.sum_eq_single 0]
-      · simp
-      · intro k hk hk0
-        simp [hk0]
-      · simp [hn]
-    rw [hsum] at hzero
+    rw [eval_binomialCoefficientPerturbation,
+      Finset.sum_eq_single 0 (fun k _ hk0 => by simp [hk0]) (by simp [hn])] at hzero
     linear_combination hzero
   let term : ℕ → ℝ := fun k ↦ ‖c k‖ ^ 2 / (n.choose k : ℝ)
-  have hterm_nonneg (k : ℕ) : 0 ≤ term k := by
-    dsimp [term]
-    positivity
-  have hzero_mem : 0 ∈ Finset.range n := Finset.mem_range.mpr (Nat.pos_of_ne_zero hn)
-  have hterm_zero : term 0 = 1 := by simp [term, hc0]
-  have herase_nonneg : 0 ≤ ∑ k ∈ (Finset.range n).erase 0, term k := by
-    exact Finset.sum_nonneg fun k _ ↦ hterm_nonneg k
-  have hdecomp :
-      (∑ k ∈ (Finset.range n).erase 0, term k) + term 0 =
-        ∑ k ∈ Finset.range n, term k :=
-    Finset.sum_erase_add _ _ hzero_mem
-  have herase_zero : ∑ k ∈ (Finset.range n).erase 0, term k = 0 := by
+  have hterm (k : ℕ) : 0 ≤ term k := by dsimp [term]; positivity
+  have herase : ∑ k ∈ (Finset.range n).erase 0, term k = 0 := by
+    have h1 := Finset.sum_erase_add _ term (Finset.mem_range.mpr (Nat.pos_of_ne_zero hn))
+    have h2 := Finset.sum_nonneg fun k (_ : k ∈ (Finset.range n).erase 0) => hterm k
+    have h3 : term 0 = 1 := by simp [term, hc0]
     change ∑ k ∈ Finset.range n, term k ≤ 1 at hc
     linarith
   refine ⟨rfl, fun k hk ↦ ?_⟩
   split_ifs with hk0
   · simpa [hk0] using hc0
-  · have hkmem : k ∈ (Finset.range n).erase 0 := by simp [hk, hk0]
-    have htk : term k = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hterm_nonneg i).mp
-        herase_zero k hkmem
-    have hchoose : (n.choose k : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (Nat.le_of_lt hk)).ne'
+  · have htk : term k = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hterm i).mp herase k (by simp [hk, hk0])
+    have hchoose : (n.choose k : ℝ) ≠ 0 := by
+      exact_mod_cast (Nat.choose_pos (Nat.le_of_lt hk)).ne'
     dsimp [term] at htk
     field_simp [hchoose] at htk
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp (by simpa using htk))

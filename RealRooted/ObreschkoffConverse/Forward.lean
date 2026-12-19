@@ -84,41 +84,25 @@ private theorem allComboRealRooted_of_strictInterl_sameDegree_of_no_common
     (hfg : StrictInterl f g)
     (hdeg : f.natDegree = g.natDegree) :
     AllComboRealRooted f g := by
-  refine
-    Nat.strong_induction_on
-      (motive := fun n =>
-        ∀ {f g : ℝ[X]},
-          f.natDegree = n →
-          StrictInterl f g →
-          f.natDegree = g.natDegree →
-          AllComboRealRooted f g)
-      f.natDegree ?_ rfl hfg hdeg
-  intro n ih f g hfdeg hfg hdeg
+  induction hn : f.natDegree using Nat.strong_induction_on generalizing f g with
+  | _ n ih =>
   by_cases hno : ∀ r, f.IsRoot r → ¬ g.IsRoot r
-  · simp_all
+  · exact hstep hfg hdeg hno
   · push Not at hno
-    rcases hno with ⟨r, hrf, hrg⟩
+    obtain ⟨r, hrf, hrg⟩ := hno
     obtain ⟨qf, hqf⟩ := dvd_iff_isRoot.mpr hrf
     obtain ⟨qg, hqg⟩ := dvd_iff_isRoot.mpr hrg
-    have hqf_ne : qf ≠ 0 :=
-      right_ne_zero_of_mul (by simpa [hqf] using hfg.1.1)
-    have hqg_ne : qg ≠ 0 :=
-      right_ne_zero_of_mul (by simpa [hqg] using hfg.2.1.1)
-    have hqdeg : qf.natDegree = qg.natDegree := by
-      rw [hqf, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C,
-        hqg, natDegree_mul (X_sub_C_ne_zero r) hqg_ne, natDegree_X_sub_C] at hdeg
-      lia
-    have hqf_deg_lt : qf.natDegree < n := by
-      rw [← hfdeg, hqf, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C]
-      lia
-    have hstrictInterl_q : StrictInterl qf qg := by
+    have hqf_ne : qf ≠ 0 := right_ne_zero_of_mul (by simpa [hqf] using hfg.1.1)
+    have hqg_ne : qg ≠ 0 := right_ne_zero_of_mul (by simpa [hqg] using hfg.2.1.1)
+    have hdf : f.natDegree = qf.natDegree + 1 := by
+      rw [hqf, natDegree_mul (X_sub_C_ne_zero r) hqf_ne, natDegree_X_sub_C]; lia
+    have hdg : g.natDegree = qg.natDegree + 1 := by
+      rw [hqg, natDegree_mul (X_sub_C_ne_zero r) hqg_ne, natDegree_X_sub_C]; lia
+    have hq : StrictInterl qf qg := by
       apply StrictInterl.of_mul_X_sub_C_both (r := r)
       lia
-    have hqhall : AllComboRealRooted qf qg :=
-      ih qf.natDegree hqf_deg_lt rfl hstrictInterl_q hqdeg
-    have hmul :
-        AllComboRealRooted ((X - C r) * qf) ((X - C r) * qg) :=
-      hqhall.mul_common_factor (isRealRooted_X_sub_C r).2
+    have := (ih qf.natDegree (by lia) hq (by lia) rfl).mul_common_factor
+      (isRealRooted_X_sub_C r).2
     lia
 
 private lemma root_lt_rightmost_of_strictInterl_sameDegree_no_common

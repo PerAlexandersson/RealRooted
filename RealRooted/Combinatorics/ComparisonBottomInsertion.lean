@@ -315,41 +315,28 @@ theorem comparisonBottomInsertionCore_cons_cons
   have htail : (b :: w).Nodup := (List.nodup_cons.mp hnodup).2
   have hbnot := head_not_mem_comparisonBottomSupport htail
   have hcard := card_comparisonBottomSupport_le_length htail
+  have hmon := comparisonBottomMonomial_cons_cons (R := R) hnodup
   unfold comparisonBottomInsertionCore
   rw [comparisonBottomSupport]
   by_cases hab : a < b
-  · simp only [hab, ite_true, one_mul]
-    rw [show (a :: b :: w).length - (comparisonBottomSupport (b :: w)).card =
-        ((b :: w).length - (comparisonBottomSupport (b :: w)).card) + 1 by
-          exact Nat.succ_sub hcard,
-      Nat.cast_add, Nat.cast_one, map_add,
-      comparisonBottomMonomial_cons_cons hnodup, ite_eq_left hab]
-    simp only [map_one]
+  · simp only [hab, ite_true, one_mul] at hmon ⊢
+    rw [hmon, show (a :: b :: w).length - (comparisonBottomSupport (b :: w)).card =
+        ((b :: w).length - (comparisonBottomSupport (b :: w)).card) + 1 from
+          Nat.succ_sub hcard, Nat.cast_add, Nat.cast_one, map_add, map_one]
     ring
-  · simp only [hab, ite_false]
-    rw [Finset.card_insert_of_notMem hbnot]
-    rw [show (a :: b :: w).length - ((comparisonBottomSupport (b :: w)).card + 1) =
-        (b :: w).length - (comparisonBottomSupport (b :: w)).card by
-          exact Nat.succ_sub_succ_eq_sub _ _]
-    rw [comparisonBottomMonomial_cons_cons hnodup, ite_eq_right hab, Finset.sum_insert hbnot]
-    simp only [Finset.erase_insert_eq_erase]
-    rw [Finset.erase_eq_of_notMem hbnot]
-    have hsum :
-        (∑ x ∈ comparisonBottomSupport (b :: w),
-            MvPolynomial.finsetMonomial
-              ((insert b (comparisonBottomSupport (b :: w))).erase x) :
-              MvPolynomial Nat R) =
-          MvPolynomial.X b *
-            ∑ x ∈ comparisonBottomSupport (b :: w),
-              MvPolynomial.finsetMonomial
-                ((comparisonBottomSupport (b :: w)).erase x) := by
+  · simp only [hab, ite_false] at hmon ⊢
+    have hsum : ∑ x ∈ comparisonBottomSupport (b :: w),
+        (MvPolynomial.finsetMonomial
+          ((insert b (comparisonBottomSupport (b :: w))).erase x) : MvPolynomial Nat R) =
+        MvPolynomial.X b * ∑ x ∈ comparisonBottomSupport (b :: w),
+          MvPolynomial.finsetMonomial ((comparisonBottomSupport (b :: w)).erase x) := by
       rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro x hx
-      have hbx : b ≠ x := fun h => hbnot (h ▸ hx)
-      rw [Finset.erase_insert_of_ne hbx, MvPolynomial.finsetMonomial_insert]
-      exact fun hbErase => hbnot (Finset.mem_of_mem_erase hbErase)
-    rw [hsum, comparisonBottomMonomial]
+      refine Finset.sum_congr rfl fun x hx => ?_
+      rw [Finset.erase_insert_of_ne (ne_of_mem_of_not_mem hx hbnot).symm,
+        MvPolynomial.finsetMonomial_insert fun h => hbnot (Finset.mem_of_mem_erase h)]
+    rw [Finset.card_insert_of_notMem hbnot, hmon, Finset.sum_insert hbnot,
+      Finset.erase_insert hbnot, List.length_cons, Nat.add_sub_add_right, hsum]
+    simp only [comparisonBottomMonomial]
     ring
 
 /-- The positive-slot insertion sum is the shifted support normal form. -/

@@ -249,37 +249,24 @@ theorem coordinateDiagonalOperatorDegreeBox_preserves_stability
     change (coordinateDiagonalOperator gamma q p.1).coeff m = 0
     rw [coeff_coordinateDiagonalOperator]
     by_cases hm : m ∈ p.1.support
-    · have hmκ := (_root_.MvPolynomial.mem_degreeOfLE_iff_degreeOf p.1).mp p.2 q
-      have hmle := (_root_.MvPolynomial.degreeOf_le_iff.mp hmκ) m hm
-      have hm_d : m q ≤ d := by simpa [hκ] using hmle
+    · have hm_d : m q ≤ d := by
+        simpa [hκ] using (_root_.MvPolynomial.degreeOf_le_iff.mp
+          ((_root_.MvPolynomial.mem_degreeOfLE_iff_degreeOf p.1).mp p.2 q)) m hm
       rw [(jensenPolynomial_eq_zero_iff.mp hzero) (m q) hm_d]
       simp
-    · have hcoeff : p.1.coeff m = 0 := Finsupp.notMem_support_iff.mp hm
-      simp [hcoeff]
-  · have hsplit : (jensenPolynomial d gamma).Splits := hJ.splits
-    have hhom : MvUpperHalfPlaneStable
-        (complexifyMv ((jensenPolynomial d gamma).homogenize d)) :=
-      homogenize_stable_of_splits_nonpos_of_natDegree_le
-        (natDegree_jensenPolynomial_le d gamma) hzero hsplit hJ.roots_nonpos
-    have hJsymbol : MvUpperHalfPlaneStable (coordinateJensenSymbol d gamma q) := by
+    · simp [Finsupp.notMem_support_iff.mp hm]
+  · have hJsymbol : MvUpperHalfPlaneStable (coordinateJensenSymbol d gamma q) := by
       rw [coordinateJensenSymbol_eq_rename_complexifyMv_homogenize]
-      exact hhom.rename
-    have hspectator : MvUpperHalfPlaneStable
-        (∏ i ∈ Finset.univ.erase q,
-          (_root_.MvPolynomial.X (Sum.inl i) +
-            _root_.MvPolynomial.X (Sum.inr i)) ^ κ i) := by
-      intro z hz
-      simp only [map_prod, map_pow, map_add, MvPolynomial.eval_X]
-      exact Finset.prod_ne_zero_iff.mpr fun i _ => pow_ne_zero _
-        (ne_of_apply_ne Complex.im (ne_of_gt (by
-          simpa only [Complex.add_im] using add_pos (hz (Sum.inl i)) (hz (Sum.inr i)))))
-    have hsymbol : MvUpperHalfPlaneStable
-        (_root_.MvPolynomial.algebraicSymbol κ
-          (coordinateDiagonalOperatorDegreeBox gamma q κ)) := by
-      rw [algebraicSymbol_coordinateDiagonalOperatorDegreeBox d gamma q κ hκ]
-      exact hJsymbol.mul hspectator
-    exact finiteSymbol_preserves_stability_general κ
-      (coordinateDiagonalOperatorDegreeBox gamma q κ) hsymbol p hp
+      exact (homogenize_stable_of_splits_nonpos_of_natDegree_le
+        (natDegree_jensenPolynomial_le d gamma) hzero hJ.splits hJ.roots_nonpos).rename
+    refine finiteSymbol_preserves_stability_general κ
+      (coordinateDiagonalOperatorDegreeBox gamma q κ) ?_ p hp
+    rw [algebraicSymbol_coordinateDiagonalOperatorDegreeBox d gamma q κ hκ]
+    refine hJsymbol.mul fun z hz => ?_
+    simp only [map_prod, map_pow, map_add, MvPolynomial.eval_X]
+    exact Finset.prod_ne_zero_iff.mpr fun i _ => pow_ne_zero _
+      (ne_of_apply_ne Complex.im (ne_of_gt (by
+        simpa only [Complex.add_im] using add_pos (hz (Sum.inl i)) (hz (Sum.inr i)))))
 
 /-- A PF Jensen polynomial makes the coordinate diagonal action preserve
 upper-half-plane stability without any degree bounds on spectator variables. -/

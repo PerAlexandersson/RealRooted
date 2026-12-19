@@ -379,43 +379,29 @@ theorem cubicTransitionFamily_interl_add_three {α γ w : ℝ}
       have honeX : Interl (1 : ℝ[X]) X := by
         simpa using (interl_mul_X_of_interl IsPFPolynomial.one.interl_self
           IsPFPolynomial.one.hasNonnegCoeffs IsPFPolynomial.one.hasNonnegCoeffs)
-      have hout : Interl (1 : ℝ[X]) (C (γ ^ 3) + C w * X) :=
-        interl_add_right_of_common_left_of_nonneg (interl_C_C 1 (γ ^ 3))
-          (by simpa using honeX.C_mul_right_of_nonneg hw)
-          (hasNonnegCoeffs_C (by positivity))
-          (hasNonnegCoeffs_C_mul hw hasNonnegCoeffs_X)
-      convert hout using 1
+      convert interl_add_right_of_common_left_of_nonneg (interl_C_C 1 (γ ^ 3))
+        (by simpa using honeX.C_mul_right_of_nonneg hw)
+        (hasNonnegCoeffs_C (by positivity))
+        (hasNonnegCoeffs_C_mul hw hasNonnegCoeffs_X) using 1
       · simp [cubicTransitionFamily]
       · simp [cubicTransitionFamily, cubicTransitionIterate, cubicTransitionStep]
         ring
   | succ n =>
-      let S := cubicTransitionIterate α γ w n
       have h := cubicTransitionIterate_isOrderedPFTriple hα hγ hw n
-      have hpXq : Interl S.p (X * S.q) :=
-        interl_mul_X_of_interl h.2.2.2.1 h.1.hasNonnegCoeffs h.2.1.hasNonnegCoeffs
-      have hpXp : Interl S.p (X * S.p) :=
-        interl_mul_X_of_interl h.2.1.interl_self
-          h.2.1.hasNonnegCoeffs h.2.1.hasNonnegCoeffs
-      have hfirst :
-          Interl S.p (C (γ ^ 2) * S.r + C (w * (α + γ)) * (X * S.q)) :=
-        interl_add_right_of_common_left_of_nonneg
+      have hr := hasNonnegCoeffs_C_mul (sq_nonneg γ) h.2.2.1.hasNonnegCoeffs
+      have hq := hasNonnegCoeffs_C_mul (mul_nonneg hw (add_nonneg hα hγ))
+        h.1.X_mul.hasNonnegCoeffs
+      convert interl_add_right_of_common_left_of_nonneg
+        (interl_add_right_of_common_left_of_nonneg
           (h.2.2.2.2.2.C_mul_right_of_nonneg (sq_nonneg γ))
-          (hpXq.C_mul_right_of_nonneg (mul_nonneg hw (add_nonneg hα hγ)))
-          (hasNonnegCoeffs_C_mul (sq_nonneg γ) h.2.2.1.hasNonnegCoeffs)
-          (hasNonnegCoeffs_C_mul (mul_nonneg hw (add_nonneg hα hγ))
-            h.1.X_mul.hasNonnegCoeffs)
-      have hout :
-          Interl S.p
-            (C (γ ^ 2) * S.r + C (w * (α + γ)) * (X * S.q) + C w * (X * S.p)) :=
-        interl_add_right_of_common_left_of_nonneg hfirst
-          (hpXp.C_mul_right_of_nonneg hw)
-          ((hasNonnegCoeffs_C_mul (sq_nonneg γ) h.2.2.1.hasNonnegCoeffs).add
-            (hasNonnegCoeffs_C_mul (mul_nonneg hw (add_nonneg hα hγ))
-              h.1.X_mul.hasNonnegCoeffs))
-          (hasNonnegCoeffs_C_mul hw h.2.1.X_mul.hasNonnegCoeffs)
-      convert hout using 1
-      · simp [S, cubicTransitionFamily]
-      · simp [S, cubicTransitionFamily, cubicTransitionIterate, cubicTransitionStep]
+          ((interl_mul_X_of_interl h.2.2.2.1 h.1.hasNonnegCoeffs
+            h.2.1.hasNonnegCoeffs).C_mul_right_of_nonneg
+              (mul_nonneg hw (add_nonneg hα hγ))) hr hq)
+        ((interl_mul_X_of_interl h.2.1.interl_self h.2.1.hasNonnegCoeffs
+          h.2.1.hasNonnegCoeffs).C_mul_right_of_nonneg hw)
+        (hr.add hq) (hasNonnegCoeffs_C_mul hw h.2.1.X_mul.hasNonnegCoeffs) using 1
+      · simp [cubicTransitionFamily]
+      · simp [cubicTransitionFamily, cubicTransitionIterate, cubicTransitionStep]
         ring
 
 /-- Consecutive rows in every residue class modulo three interlace in the
