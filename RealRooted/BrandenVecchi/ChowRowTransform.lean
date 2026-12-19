@@ -487,56 +487,26 @@ private theorem chowRowTransform_endpoint_data {n : ℕ} {fs : List ℝ[X]}
         ((out.get ⟨0, by simp [out, chowRowTransform]⟩).reflect (n + 1)) ∧
       (out.get ⟨out.length - 1, by simp [out, chowRowTransform]⟩).reflect (n + 1) =
         out.get ⟨out.length - 1, by simp [out, chowRowTransform]⟩ := by
-  let out := chowRowTransform n fs
-  have hout_len : out.length = fs.length + 1 := by simp [out]
-  have hqdeg : (X * chowS n fs.sum + fs.sum).natDegree ≤ n := by
-    have halt : X * chowS n fs.sum + fs.sum =
-        chowS n fs.sum + (fs.sum).reflect n := by
-      calc
-        X * chowS n fs.sum + fs.sum =
-            chowS n fs.sum + ((X - 1) * chowS n fs.sum + fs.sum) := by ring
-        _ = chowS n fs.sum + (fs.sum).reflect n := by
-          rw [X_sub_one_mul_chowS n fs.sum hsumdeg]
-          ring
-    rw [halt]
-    exact (natDegree_add_le _ _).trans
-      (max_le (natDegree_chowS_le n fs.sum hsumdeg)
-        ((natDegree_reflect_le (N := n) (p := fs.sum)).trans
-          (max_le le_rfl hsumdeg)))
-  have hfirst_reflect : (X * chowS n fs.sum + fs.sum).reflect (n + 1) =
-      X * (X * chowS n fs.sum + fs.sum) := by
-    rw [Polynomial.reflect_succ _ hqdeg,
-      reflect_X_mul_chowS_add_self hsumdeg]
-    ring
-  have hfirst : out.get ⟨0, by simp [hout_len]⟩ =
-      X * chowS n fs.sum + fs.sum := by
-    simpa [out] using getElem_chowRowTransform
-      (n := n) (fs := fs) (k := 0) (by simp)
-  have hfirst_endpoint : StrictInterl (out.get ⟨0, by simp [hout_len]⟩)
-      ((out.get ⟨0, by simp [hout_len]⟩).reflect (n + 1)) := by
-    have href : (out.get ⟨0, by simp [hout_len]⟩).reflect (n + 1) =
-        X * out.get ⟨0, by simp [hout_len]⟩ := by
-      rw [hfirst, hfirst_reflect]
-    rw [href]
-    exact strictInterl_self_X_mul_of_nonneg
-      (hout_ne _ (List.get_mem _ _))
-      ((hout_pf _ (List.get_mem _ _)).ne_zero_and_splits
-        (hout_ne _ (List.get_mem _ _))).2
-      (hout_nn _ (List.get_mem _ _))
+  intro out
   have hSdeg : (chowS n fs.sum).natDegree ≤ n := natDegree_chowS_le n fs.sum hsumdeg
-  have hlast : out.get ⟨out.length - 1, by lia⟩ = X * chowS n fs.sum := by
-    have ilast : (⟨out.length - 1, by lia⟩ : Fin out.length) =
-        ⟨fs.length, by simp [hout_len]⟩ := by
-      ext
-      simp [hout_len]
-    rw [ilast]
-    simpa [out] using getElem_chowRowTransform
-      (n := n) (fs := fs) (k := fs.length) (by simp)
-  refine ⟨hfirst_endpoint, ?_⟩
-  rw [hlast, show n + 1 = 1 + n by lia,
-    reflect_mul X (chowS n fs.sum) natDegree_X_le hSdeg,
-    reflect_chowS n fs.sum hsumdeg]
-  simp
+  have hqdeg : (X * chowS n fs.sum + fs.sum).natDegree ≤ n := by
+    rw [show X * chowS n fs.sum + fs.sum = chowS n fs.sum + fs.sum.reflect n by
+      linear_combination X_sub_one_mul_chowS n fs.sum hsumdeg]
+    exact natDegree_add_le_of_degree_le hSdeg
+      ((natDegree_reflect_le (N := n) (p := fs.sum)).trans (max_le le_rfl hsumdeg))
+  have hfirst : out.get ⟨0, by simp [out]⟩ = X * chowS n fs.sum + fs.sum := by
+    simpa [out] using getElem_chowRowTransform (n := n) (fs := fs) (k := 0) (by simp)
+  have hlast : out.get ⟨out.length - 1, by simp [out]⟩ = X * chowS n fs.sum := by
+    simpa [out] using getElem_chowRowTransform (n := n) (fs := fs) (k := fs.length) (by simp)
+  refine ⟨?_, ?_⟩
+  · have hp := List.get_mem out ⟨0, by simp [out]⟩
+    rw [hfirst] at hp ⊢
+    rw [Polynomial.reflect_succ _ hqdeg, reflect_X_mul_chowS_add_self hsumdeg, mul_comm _ X]
+    exact strictInterl_self_X_mul_of_nonneg (hout_ne _ hp)
+      ((hout_pf _ hp).ne_zero_and_splits (hout_ne _ hp)).2 (hout_nn _ hp)
+  · rw [hlast, show n + 1 = 1 + n by lia,
+      reflect_mul X (chowS n fs.sum) natDegree_X_le hSdeg, reflect_chowS n fs.sum hsumdeg]
+    simp
 
 /-- Every member of a strict row interlaces every member of its reversed reflected row. -/
 private theorem interl_get_reflectedReverse {n : ℕ} {out : List ℝ[X]}

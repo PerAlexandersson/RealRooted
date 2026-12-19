@@ -91,6 +91,14 @@ lemma bezoutSeqEntry.coeff_mul_sub_coeff_mul {A : Type*} [CommRing A] (a b : ℕ
         not_false_eq_true, ↓reduceIte, add_tsub_cancel_right]
       rw [← bezoutSeqEntry.telescoping]
 
+/-- Shifting an index sum by one step multiplies by the variable when the top entry vanishes. -/
+private theorem sum_ite_pred_mul_pow {A : Type*} [CommRing A] (g : ℕ → A) (n : ℕ)
+    (hg : g n = 0) (t : A) :
+    ∑ i ∈ Finset.range (n + 1), (if i ≠ 0 then g (i - 1) else 0) * t ^ i =
+      t * ∑ i ∈ Finset.range (n + 1), g i * t ^ i := by
+  rw [Finset.sum_range_succ', Finset.sum_range_succ _ n, hg]
+  simp [Finset.mul_sum, pow_succ, mul_comm, mul_left_comm]
+
 lemma bezoutSeqEntry.bilinear_mul_sub {A : Type*} [CommRing A] (a b : ℕ → A)
     (n : ℕ) (t₁ t₂ : A)
     (ha : ∀ k, n < k → a k = 0) (hb : ∀ k, n < k → b k = 0) :
@@ -100,57 +108,35 @@ lemma bezoutSeqEntry.bilinear_mul_sub {A : Type*} [CommRing A] (a b : ℕ → A)
       (∑ j ∈ Finset.range (n + 1), b j * t₂ ^ j) -
     (∑ i ∈ Finset.range (n + 1), a i * t₂ ^ i) *
       (∑ j ∈ Finset.range (n + 1), b j * t₁ ^ j) := by
-  have h_eq_left (i j : ℕ) (hi : n ≤ i) : bezoutSeqEntry a b i j = 0 :=
+  have hl (i j : ℕ) (hi : n ≤ i) : bezoutSeqEntry a b i j = 0 :=
     bezoutSeqEntry.eq_zero_of_le_left a b ha hb hi
-  have h_eq_right (i j : ℕ) (hj : n ≤ j) : bezoutSeqEntry a b i j = 0 :=
+  have hr (i j : ℕ) (hj : n ≤ j) : bezoutSeqEntry a b i j = 0 :=
     bezoutSeqEntry.eq_zero_of_le_right a b ha hb hj
-  have h_telescope (i j : ℕ) :
-      a i * b j - a j * b i =
-        (if i ≠ 0 then bezoutSeqEntry a b (i - 1) j else 0) -
-          (if j ≠ 0 then bezoutSeqEntry a b i (j - 1) else 0) :=
-    bezoutSeqEntry.coeff_mul_sub_coeff_mul a b i j
-  have h_rhs :
-      (∑ i ∈ Finset.range (n + 1), a i * t₁ ^ i) *
-        (∑ j ∈ Finset.range (n + 1), b j * t₂ ^ j) -
-      (∑ i ∈ Finset.range (n + 1), a i * t₂ ^ i) *
-        (∑ j ∈ Finset.range (n + 1), b j * t₁ ^ j) =
-      ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-        (a i * b j - a j * b i) * t₁ ^ i * t₂ ^ j := by
-    have h_expand₁ :
-        (∑ i ∈ Finset.range (n + 1), a i * t₁ ^ i) *
-          (∑ j ∈ Finset.range (n + 1), b j * t₂ ^ j) =
-        ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          a i * b j * t₁ ^ i * t₂ ^ j := by
-      rw [Finset.sum_mul_sum]
-      simp only [mul_assoc, mul_left_comm]
-    have h_expand₂ :
-        (∑ i ∈ Finset.range (n + 1), a i * t₂ ^ i) *
-          (∑ j ∈ Finset.range (n + 1), b j * t₁ ^ j) =
-        ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          a j * b i * t₁ ^ i * t₂ ^ j := by
-      rw [Finset.sum_mul_sum, Finset.sum_comm]
-      simp only [mul_assoc, mul_comm, mul_left_comm]
-    simp only [h_expand₁, h_expand₂, sub_mul, Finset.sum_sub_distrib]
-  have h_rhs_sum :
-      ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-        (a i * b j - a j * b i) * t₁ ^ i * t₂ ^ j =
-      t₁ * ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range (n + 1),
-        bezoutSeqEntry a b i j * t₁ ^ i * t₂ ^ j -
-      t₂ * ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range n,
+  have h1 : ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
+      (if i ≠ 0 then bezoutSeqEntry a b (i - 1) j else 0) * t₁ ^ i * t₂ ^ j =
+      t₁ * ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
         bezoutSeqEntry a b i j * t₁ ^ i * t₂ ^ j := by
-    have h_telescope_sum :
-        ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          (a i * b j - a j * b i) * t₁ ^ i * t₂ ^ j =
-        ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          (if i ≠ 0 then bezoutSeqEntry a b (i - 1) j else 0) * t₁ ^ i * t₂ ^ j -
-        ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          (if j ≠ 0 then bezoutSeqEntry a b i (j - 1) else 0) * t₁ ^ i * t₂ ^ j := by
-      simp only [h_telescope, sub_mul, Finset.sum_sub_distrib]
-    convert h_telescope_sum using 2 <;> norm_num [Finset.sum_range_succ']
-    · simp only [pow_succ', mul_assoc, mul_add, mul_comm, mul_left_comm, Finset.mul_sum]
-    · simp only [pow_succ', mul_comm, mul_assoc, mul_left_comm, mul_add, Finset.mul_sum]
-  rw [h_rhs, h_rhs_sum]
-  simp [Finset.sum_range, Fin.sum_univ_castSucc, sub_mul, h_eq_left, h_eq_right]
+    rw [Finset.sum_comm, Finset.sum_comm
+      (f := fun i j => bezoutSeqEntry a b i j * t₁ ^ i * t₂ ^ j), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp_rw [← Finset.sum_mul]
+    rw [sum_ite_pred_mul_pow (fun i => bezoutSeqEntry a b i j) n (hl _ _ le_rfl), mul_assoc]
+  have h2 : ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
+      (if j ≠ 0 then bezoutSeqEntry a b i (j - 1) else 0) * t₁ ^ i * t₂ ^ j =
+      t₂ * ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
+        bezoutSeqEntry a b i j * t₁ ^ i * t₂ ^ j := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp_rw [mul_right_comm _ (t₁ ^ i), ← Finset.sum_mul]
+    rw [sum_ite_pred_mul_pow (fun j => bezoutSeqEntry a b i j) n (hr _ _ le_rfl), mul_assoc]
+  have hab (i j : ℕ) : a i * t₁ ^ i * (b j * t₂ ^ j) - a j * t₂ ^ j * (b i * t₁ ^ i) =
+      (a i * b j - a j * b i) * t₁ ^ i * t₂ ^ j := by ring
+  rw [Finset.sum_mul_sum, Finset.sum_mul_sum,
+    Finset.sum_comm (f := fun i j => a i * t₂ ^ i * (b j * t₁ ^ j)),
+    ← Finset.sum_sub_distrib]
+  simp only [← Finset.sum_sub_distrib, hab]
+  simp only [bezoutSeqEntry.coeff_mul_sub_coeff_mul, sub_mul, Finset.sum_sub_distrib, h1, h2]
+  simp [Finset.sum_range, Fin.sum_univ_castSucc, hl, hr]
 
 /-- The `(i,j)` coefficient of the Bezoutian
 `(p(X) q(Y) - p(Y) q(X)) / (X - Y)`.

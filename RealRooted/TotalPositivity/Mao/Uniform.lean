@@ -207,65 +207,36 @@ private lemma uniform_factorization (n : ℕ) :
 include hB_lt hP_eq hP0 hrec hβ hα in
 /-- Newton's inequality and the coefficient recurrence give strict positivity in the
 interior of a two-row minor. -/
-private lemma uniform_contiguous_two_pos_interior {n k : ℕ} (hk1 : 1 ≤ k) (hk2 : k + 1 ≤ n) :
+private theorem uniform_contiguous_two_pos_interior {n k : ℕ} (hk1 : 1 ≤ k) (hk2 : k + 1 ≤ n) :
     0 < B n k * B (n + 1) (k + 1) - B n (k + 1) * B (n + 1) k := by
   have hnewt0 := coeffUltraLogConcaveUpTo_of_natDegree_le
     (p := P n) (n := n) (by rw [uniform_natDegree hB_lt hP_eq hP0 hrec hβ hα n])
     (Or.inr (uniform_splits hB_lt hP_eq hP0 hrec hβ hα n)) k (by lia) (by lia)
-  have hnewt :
-      (((k + 1 : ℕ) : ℝ) * ((n - k + 1 : ℕ) : ℝ)) *
-          (P n).coeff (k - 1) * (P n).coeff (k + 1) ≤
-        (k : ℝ) * ((n - k : ℕ) : ℝ) * ((P n).coeff k) ^ 2 := by
-    push_cast at hnewt0 ⊢
+  simp only [uniform_coeff_eq hB_lt hP_eq n] at hnewt0
+  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (n : ℝ) - k := ⟨_, rfl⟩
+  have hKM : (k : ℝ) + 1 ≤ n := by exact_mod_cast hk2
+  have hK : (1 : ℝ) ≤ k := by exact_mod_cast hk1
+  have hnewt : ((k : ℝ) + 1) * (M + 1) * B n (k - 1) * B n (k + 1) ≤
+      (k : ℝ) * M * (B n k) ^ 2 := by
+    rw [hM]
+    push_cast [Nat.cast_sub (by lia : k ≤ n)] at hnewt0
     nlinarith only [hnewt0]
-  simp only [uniform_coeff_eq hB_lt hP_eq n] at hnewt
-  set m : ℕ := n - k with hm_def
-  have hm1 : 1 ≤ m := by lia
-  have hnk_cast : (n : ℝ) - (k : ℝ) = (m : ℝ) := by
-    have h' : (m : ℝ) + (k : ℝ) = (n : ℝ) := by exact_mod_cast (by lia : m + k = n)
-    linarith
-  have hnk1_cast : (n : ℝ) + 1 - (k : ℝ) = ((m + 1 : ℕ) : ℝ) := by push_cast; linarith
-  have hB_prev : 0 < B n (k - 1) := uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα (by lia)
-  have hB_cur : 0 < B n k := uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα (by lia)
-  have hB_next : 0 < B n (k + 1) := uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα hk2
-  have hαn : 0 < α n := hα n
-  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by lia : 0 < k)
-  have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by lia : 0 < m)
-  have hkm_pos : (0 : ℝ) < (k : ℝ) * (m : ℝ) := mul_pos hk_pos hm_pos
-  have hcoef_pos : 0 < α n + β * (m : ℝ) := by positivity
-  have hratio_lt :
-      (α n + β * ((m + 1 : ℕ) : ℝ)) * ((k : ℝ) * (m : ℝ)) <
-        (α n + β * (m : ℝ)) * (((k + 1 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ)) := by
-    have hdiff :
-        (α n + β * (m : ℝ)) * (((k + 1 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ)) -
-            (α n + β * ((m + 1 : ℕ) : ℝ)) * ((k : ℝ) * (m : ℝ)) =
-          α n * ((k : ℝ) + (m : ℝ) + 1) + β * (m : ℝ) * ((m : ℝ) + 1) := by
-      push_cast; ring
-    have hpos : 0 < α n * ((k : ℝ) + (m : ℝ) + 1) + β * (m : ℝ) * ((m : ℝ) + 1) := by positivity
-    linarith
-  have hstep1 := mul_lt_mul_of_pos_right hratio_lt (mul_pos hB_prev hB_next)
-  have hstep2 :
-      (α n + β * (m : ℝ)) * (((k + 1 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ)) *
-          (B n (k - 1) * B n (k + 1)) ≤
-        (α n + β * (m : ℝ)) * ((k : ℝ) * (m : ℝ) * (B n k) ^ 2) := by
-    have hmul := mul_le_mul_of_nonneg_left hnewt hcoef_pos.le
-    linarith
-  have hstrict :
-      (α n + β * ((m + 1 : ℕ) : ℝ)) * B n (k - 1) * B n (k + 1) <
-        (α n + β * (m : ℝ)) * (B n k) ^ 2 :=
-    lt_of_mul_lt_mul_left (by linarith :
-      ((k : ℝ) * (m : ℝ)) * ((α n + β * ((m + 1 : ℕ) : ℝ)) * B n (k - 1) * B n (k + 1)) <
-        ((k : ℝ) * (m : ℝ)) * ((α n + β * (m : ℝ)) * (B n k) ^ 2)) hkm_pos.le
-  have hexpand :
-      B n k * B (n + 1) (k + 1) - B n (k + 1) * B (n + 1) k =
-        β * B n k * B n (k + 1) + (α n + β * (m : ℝ)) * (B n k) ^ 2 -
-          (α n + β * ((m + 1 : ℕ) : ℝ)) * B n (k - 1) * B n (k + 1) := by
-    rw [uniform_entry_recurrence_succ hB_lt hP_eq hrec n k,
-      uniform_entry_recurrence_of_pos hB_lt hP_eq hrec n hk1, hnk_cast, hnk1_cast]
-    push_cast; ring
-  rw [hexpand]
-  have hlead : 0 < β * B n k * B n (k + 1) := mul_pos (mul_pos hβ hB_cur) hB_next
-  linarith
+  have hA := uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα (by lia : k - 1 ≤ n)
+  have hC := uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα hk2
+  have hB := uniform_entry_pos hB_lt hP_eq hP0 hrec hβ hα (by lia : k ≤ n)
+  have hαn := hα n
+  have hM1 : 1 ≤ M := by linarith
+  have ha : 0 < α n + β * M := by positivity
+  have hkey : ((k : ℝ) * M) * ((α n + β * (M + 1)) * (B n (k - 1) * B n (k + 1))) <
+      ((k : ℝ) * M) * ((α n + β * M) * B n k ^ 2) := by
+    have h1 : 0 < (α n * (k + M + 1) + β * M * (M + 1)) * (B n (k - 1) * B n (k + 1)) := by
+      positivity
+    nlinarith [mul_le_mul_of_nonneg_left hnewt ha.le]
+  rw [uniform_entry_recurrence_succ hB_lt hP_eq hrec n k,
+    uniform_entry_recurrence_of_pos hB_lt hP_eq hrec n hk1,
+    show (n : ℝ) + 1 - k = M + 1 by linarith, ← hM]
+  push_cast
+  nlinarith [lt_of_mul_lt_mul_left hkey (by positivity), mul_pos (mul_pos hβ hB) hC]
 
 include hB_lt hP_eq hP0 hrec hβ hα in
 private lemma uniform_contiguous_two_pos {n k : ℕ} (hk : k ≤ n) :

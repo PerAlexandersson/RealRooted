@@ -99,53 +99,27 @@ private theorem whitney_adjacent_selector_identities {q : ℕ} {ι : Type*}
       r.succ.insertNth changed base = Function.update rows r.castSucc pivot ∧
       r.castSucc.insertNth prior base = replaced := by
   classical
-  let replaced := Function.update rows r.succ pivot
-  let base := r.castSucc.removeNth replaced
+  intro replaced base
   have hpositions : r.castSucc ≠ r.succ := Fin.ne_of_lt r.castSucc_lt_succ
   have hP : Function.update base r prior = r.succ.removeNth rows := by
     ext i
-    rcases lt_trichotomy i r with hir | rfl | hri
-    · simp [base, replaced, Fin.removeNth,
-        Fin.succAbove_castSucc_of_lt _ _ hir,
-        Fin.succAbove_succ_of_le _ _ hir.le, Function.update,
-        ne_of_lt hir, ne_of_lt (Fin.castSucc_lt_succ_iff.2 hir.le)]
-    · simp [Fin.removeNth, Function.update, hprior]
-    · simp [base, replaced, Fin.removeNth,
-        Fin.succAbove_castSucc_of_le _ _ hri.le,
-        Fin.succAbove_succ_of_lt _ _ hri, Function.update, ne_of_gt hri]
+    rcases lt_trichotomy i r with h | h | h <;>
+      simp [base, replaced, Fin.removeNth, Function.update, hprior, h, h.le, ne_of_lt, ne_of_gt,
+        Fin.succAbove_castSucc_of_lt, Fin.succAbove_castSucc_of_le, Fin.succAbove_succ_of_le,
+        Fin.succAbove_succ_of_lt]
   have hE : Function.update base r changed = r.castSucc.removeNth rows := by
     ext i
-    rcases lt_trichotomy i r with hir | rfl | hri
-    · simp [base, replaced, Fin.removeNth,
-        Fin.succAbove_castSucc_of_lt _ _ hir, Function.update,
-        ne_of_lt hir, ne_of_lt (Fin.castSucc_lt_succ_iff.2 hir.le)]
-    · simp [Fin.removeNth, Function.update, hchanged]
-    · simp [base, replaced, Fin.removeNth,
-        Fin.succAbove_castSucc_of_le _ _ hri.le, Function.update, ne_of_gt hri]
-  have hDA : r.succ.insertNth changed (Function.update base r prior) = rows :=
-    Fin.insertNth_eq_iff.2 ⟨hchanged.symm, hP⟩
-  have hQ : r.succ.insertNth changed base =
-      Function.update rows r.castSucc pivot := by
-    apply Fin.insertNth_eq_iff.2
-    constructor
-    · simp [Function.update, hpositions.symm, hchanged]
-    · ext i
-      rcases lt_trichotomy i r with hir | rfl | hri
-      · simp [base, replaced, Fin.removeNth,
-          Fin.succAbove_castSucc_of_lt _ _ hir,
-          Fin.succAbove_succ_of_le _ _ hir.le, Function.update,
-          ne_of_lt hir, ne_of_lt (Fin.castSucc_lt_succ_iff.2 hir.le)]
-      · simp [base, replaced, Fin.removeNth, Function.update]
-      · simp [base, replaced, Fin.removeNth,
-          Fin.succAbove_castSucc_of_le _ _ hri.le,
-          Fin.succAbove_succ_of_lt _ _ hri, Function.update, ne_of_gt hri,
-          ne_of_gt (r.castSucc_lt_succ.trans (Fin.succ_lt_succ_iff.2 hri))]
-  have hDC : r.castSucc.insertNth prior base = replaced := by
-    apply Fin.insertNth_eq_iff.2
-    constructor
-    · simp [replaced, hpositions, hprior]
-    · rfl
-  exact ⟨hP, hE, hDA, hQ, hDC⟩
+    rcases lt_trichotomy i r with h | h | h <;>
+      simp [base, replaced, Fin.removeNth, Function.update, hchanged, h, h.le, ne_of_lt, ne_of_gt,
+        Fin.succAbove_castSucc_of_lt, Fin.succAbove_castSucc_of_le]
+  refine ⟨hP, hE, Fin.insertNth_eq_iff.2 ⟨hchanged.symm, hP⟩, ?_, ?_⟩
+  · refine Fin.insertNth_eq_iff.2 ⟨by simp [Function.update, hpositions.symm, hchanged], ?_⟩
+    ext i
+    rcases lt_trichotomy i r with h | h | h <;>
+      simp [base, replaced, Fin.removeNth, Function.update, h, h.le, ne_of_lt, ne_of_gt,
+        Fin.succAbove_castSucc_of_lt, Fin.succAbove_castSucc_of_le, Fin.succAbove_succ_of_le,
+        Fin.succAbove_succ_of_lt]
+  · exact Fin.insertNth_eq_iff.2 ⟨by simp [replaced, hpositions, hprior], rfl⟩
 
 /-- The bordered determinant acquires the expected row and column insertion
 signs.  In particular the two signs cancel when both insertions are final. -/
