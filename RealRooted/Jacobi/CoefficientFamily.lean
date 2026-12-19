@@ -157,56 +157,27 @@ theorem derivative_jacobiCoefficientPolynomial (n : ℕ) {a b : ℝ}
   by_cases hk : k ≤ n
   · rw [ite_eq_left (Nat.succ_le_succ hk), ite_eq_left hk]
     simp only [jacobiCoefficient]
-    have hnat :
-        (((k + 1 : ℕ) : ℝ) * ((n + 1).choose (k + 1) : ℝ)) =
-          ((n + 1 : ℕ) : ℝ) * (n.choose k : ℝ) := by
-      have h := congrArg (fun m : ℕ ↦ (m : ℝ))
-        (Nat.add_one_mul_choose_eq n k).symm
-      norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at h ⊢
-      nlinarith
-    have hnum := Polynomial.succ_mul_choose_succ (n + b) k
-    have hdenSucc := Polynomial.succ_mul_choose_succ (a + k) k
-    have hdenShift := Polynomial.sub_mul_choose_add_one (a + k) k
-    have hden0 : Ring.choose (a + (k + 1)) (k + 1) ≠ 0 := by
-      simpa only [Nat.cast_add, Nat.cast_one] using
+    have e1 := congrArg (Nat.cast (R := ℝ)) (Nat.add_one_mul_choose_eq n k)
+    have e2 := Polynomial.succ_mul_choose_succ (n + b) k
+    have e3 := Polynomial.succ_mul_choose_succ (a + k) k
+    have e4 := Polynomial.sub_mul_choose_add_one (a + k) k
+    have hD1 : Ring.choose (a + k + 1) (k + 1) ≠ 0 := by
+      simpa only [Nat.cast_add, Nat.cast_one, add_assoc] using
         (ring_choose_den_pos (k + 1) ha).ne'
-    have hden1 : Ring.choose (a + 1 + k) k ≠ 0 := by
-      apply (ring_choose_den_pos k (show -1 < a + 1 by linarith)).ne'
+    have hD0 : Ring.choose (a + k + 1) k ≠ 0 := by
+      rw [add_right_comm]
+      exact (ring_choose_den_pos k (by linarith : -1 < a + 1)).ne'
     have ha1 : a + 1 ≠ 0 := by linarith
-    norm_num only [Nat.cast_add, Nat.cast_one] at hnat hnum hdenSucc hdenShift ⊢
-    have hdenShift' :
-        (a + 1) * Ring.choose (a + 1 + k) k =
-          (a + k + 1) * Ring.choose (a + k) k := by
-      ring_nf at hdenShift ⊢
-      exact hdenShift
-    have hdenEq :
-        ((k : ℝ) + 1) * Ring.choose (a + (k : ℝ) + 1) (k + 1) =
-          (a + 1) * Ring.choose (a + 1 + k) k := by
-      calc
-        _ = (a + (k : ℝ) + 1) * Ring.choose (a + k) k := hdenSucc
-        _ = _ := hdenShift'.symm
-    have hproduct :
-        (((k : ℝ) + 1) * ((n + 1).choose (k + 1) : ℝ) *
-            Ring.choose (n + b + 1) (k + 1)) *
-            ((a + 1) * Ring.choose (a + 1 + k) k) =
-          ((((n : ℝ) + 1) * (n.choose k : ℝ)) *
-            ((n + b + 1) * Ring.choose (n + b) k)) *
-            Ring.choose (a + k + 1) (k + 1) := by
-      calc
-        _ = (((k : ℝ) + 1) * ((n + 1).choose (k + 1) : ℝ) *
-              Ring.choose (n + b + 1) (k + 1)) *
-              (((k : ℝ) + 1) * Ring.choose (a + k + 1) (k + 1)) := by
-            rw [hdenEq]
-        _ = ((((k : ℝ) + 1) * ((n + 1).choose (k + 1) : ℝ)) *
-              (((k : ℝ) + 1) * Ring.choose (n + b + 1) (k + 1))) *
-              Ring.choose (a + k + 1) (k + 1) := by ring
-        _ = _ := by rw [hnat, hnum]
-    field_simp [hden0, hden1, ha1]
-    convert hproduct using 1 <;> ring
-  · rw [ite_eq_right hk]
-    have hk' : ¬ k + 1 ≤ n + 1 := by lia
-    rw [ite_eq_right hk']
-    simp
+    rw [show ((n + 1 : ℕ) : ℝ) + b = n + b + 1 by push_cast; ring,
+      show a + ((k + 1 : ℕ) : ℝ) = a + k + 1 by push_cast; ring,
+      show a + 1 + (k : ℝ) = a + k + 1 by ring]
+    rw [div_mul_eq_mul_div, div_mul_div_comm _ _ _ _, div_eq_div_iff hD1 (mul_ne_zero ha1 hD0)]
+    push_cast at e1 ⊢
+    linear_combination (-((k : ℝ) + 1) * ((n + 1).choose (k + 1) : ℝ) *
+        Ring.choose (n + b + 1) (k + 1)) * (e3 - e4) -
+      Ring.choose (a + k + 1) (k + 1) * ((k : ℝ) + 1) * Ring.choose (n + b + 1) (k + 1) * e1 +
+      Ring.choose (a + k + 1) (k + 1) * ((n : ℝ) + 1) * (n.choose k : ℝ) * e2
+  · simp [hk]
 
 private lemma jacobiCoefficient_succ_rank_mul {n k : ℕ} (a b : ℝ)
     (hk : k ≤ n) :

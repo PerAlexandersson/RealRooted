@@ -92,54 +92,38 @@ theorem generalizedLaguerre_sub_prev_strict_package
   dsimp
   let p := generalizedLaguerre (n - 1) α
   let a := (n : ℝ) + α - γ
-  have hn1 : 1 ≤ n := by lia
   have hpdeg : p.natDegree = n - 1 := by simp [p]
-  have hpdegpos : 1 ≤ p.natDegree := by rw [hpdeg]; lia
+  have hnd : (generalizedLaguerre n α).natDegree = n := by simp
   have ha : 0 < a := by
+    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
     dsimp [a]
-    have hncast : (2 : ℝ) ≤ n := by exact_mod_cast hn
     linarith
-  have hstep := generalizedLaguerre_sub_prev_eq_raisingStep hn1 α γ
-  let F := generalizedLaguerre n α - C γ * generalizedLaguerre (n - 1) α
-  have hFdegree_le : F.natDegree ≤ n := by
-    dsimp [F]
-    refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
-    · simp
-    · exact (natDegree_C_mul_le γ _).trans (by simp)
-  have hFcoeff : F.coeff n = 1 := by
-    dsimp [F]
-    rw [coeff_C_mul, coeff_generalizedLaguerre,
-      ite_eq_left le_rfl, coeff_generalizedLaguerre,
-      ite_eq_right (by lia : ¬n ≤ n - 1)]
-    simp
-  have hFmonic : F.Monic :=
-    monic_of_natDegree_le_of_coeff_eq_one n hFdegree_le hFcoeff
-  have hFdegree : F.natDegree = n :=
-    natDegree_eq_of_le_of_coeff_ne_zero hFdegree_le (by simp [hFcoeff])
-  have hmonic : (laguerreRaisingStep a p).Monic := by rwa [← hstep]
+  have hstep := generalizedLaguerre_sub_prev_eq_raisingStep (by lia : 1 ≤ n) α γ
+  have hlt : (C γ * p).natDegree < (generalizedLaguerre n α).natDegree :=
+    (natDegree_C_mul_le _ _).trans_lt (by lia)
+  have hmonic : (laguerreRaisingStep a p).Monic := by
+    rw [← hstep]
+    exact (monic_generalizedLaguerre n α).sub_of_left (degree_lt_degree hlt)
   have hdegree : (laguerreRaisingStep a p).natDegree = p.natDegree + 1 := by
-    rw [← hstep, hFdegree, hpdeg]
+    rw [← hstep, natDegree_sub_eq_left_of_natDegree_lt hlt]
     lia
+  have hp0 : p.coeff 0 ≠ 0 := by
+    dsimp only [p]
+    rw [coeff_zero_eq_eval_zero, generalizedLaguerre_eval_zero]
+    exact (ascPochhammer_pos (n - 1) (α + 1) (by linarith)).ne'
   have hpair := strictInterl_and_hasSimpleRoots_of_interlaces_eval_mul_neg_succ
     (generalizedLaguerre_splits (n - 1) hα.le)
     (hasPosLeadingCoeff_of_monic (monic_generalizedLaguerre (n - 1) α))
-    (hasPosLeadingCoeff_of_monic hmonic) hpdegpos hdegree
+    (hasPosLeadingCoeff_of_monic hmonic) (by lia) hdegree
     (generalizedLaguerre_hasSimpleRoots (n - 1) hα.le)
     (u := X + C a) (v := X) (by simp [laguerreRaisingStep]; ring)
-    (by
-      intro r hr
+    (fun r hr => by
       simpa using generalizedLaguerre_roots_neg (n - 1) hα r
-        ((Polynomial.mem_roots
-          (monic_generalizedLaguerre (n - 1) α).ne_zero).mpr hr))
+        ((Polynomial.mem_roots (monic_generalizedLaguerre (n - 1) α).ne_zero).mpr hr))
   rw [hstep]
-  refine ⟨hpair.1, hpair.2, ?_⟩
-  apply roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
+  refine ⟨hpair.1, hpair.2, roots_neg_of_hasNonnegCoeffs_of_coeff_zero_ne
     (HasNonnegCoeffs.laguerreRaisingStep ha.le
-      (generalizedLaguerre_hasNonnegCoeffs (n - 1) hα.le))
-  have hp0 : p.coeff 0 ≠ 0 := by
-    dsimp [p]
-    rw [coeff_zero_eq_eval_zero, generalizedLaguerre_eval_zero]
-    exact (ascPochhammer_pos (n - 1) (α + 1) (by linarith)).ne'
+      (generalizedLaguerre_hasNonnegCoeffs (n - 1) hα.le)) ?_⟩
   rw [coeff_laguerreRaisingStep]
   norm_num
   exact ⟨ha.ne', hp0⟩

@@ -895,54 +895,30 @@ theorem acyclicSinkPolynomial_take_comp_X_add_one {q : ℝ} (hq : 0 ≤ q)
             Graph.weightedIndepPolyOn_empty]
       | succ k =>
           have hkN : k < n := Nat.lt_of_succ_le hk
-          have hkLe : k ≤ n := Nat.le_of_lt hkN
           let v : Fin n := ⟨k, hkN⟩
           let b : Data (k + 1) := a.take (k + 1) hk
-          have hbinit : b.init = a.take k hkLe :=
-            a.take_succ_init hk
-          have hleftN : a.left v ≤ n :=
-            (a.left_le v).trans (Nat.le_of_lt hkN)
           have hleftK : a.left v ≤ k := a.left_le v
-          have hleftLt : a.left v < k + 1 :=
-            lt_of_le_of_lt (a.left_le v) (Nat.lt_succ_self k)
-          have hbtake : (a.take k hkLe).take (a.left v) hleftK =
-              a.take (a.left v) hleftN := by
-            apply Data.ext
-            funext i
-            rfl
-          have hwidth : b.width (Fin.last k) = a.width v := by rfl
-          have hleftEq : b.left (Fin.last k) = a.left v := by rfl
-          have hnumerator :
-              (a.take k hkLe).suffixFactor (a.left v) q =
-                a.insertionNumerator q v := by
-            rfl
-          have ihK := ih k (Nat.lt_succ_self k) hkLe
-          have ihLeft := ih (a.left v) hleftLt hleftN
-          rw [b.acyclicSinkPolynomial_succ q, hleftEq]
-          rw [b.init.noSinkFromPolynomial_eq_suffixFactor_mul hleftK q]
-          simp only [Polynomial.add_comp, Polynomial.mul_comp,
-            Polynomial.C_comp]
-          have hshift : (X - 1 : ℝ[X]).comp (X + 1) = X := by simp
-          rw [hshift, hbinit, hwidth, hbtake, ihK, ihLeft, hnumerator]
-          rw [a.weightedIndepPolyOn_prefix_succ hkN (weight a q)]
-          dsimp only [v] at *
-          have hnorm := prefixNormalization_succ a hkN q
+          have hleftN : a.left v ≤ n := hleftK.trans hkN.le
+          have hbtake : (a.take k hkN.le).take (a.left v) hleftK = a.take (a.left v) hleftN :=
+            Data.ext (funext fun _ => rfl)
+          have hwidth : b.width (Fin.last k) = a.width v := rfl
+          have hleftEq : b.left (Fin.last k) = a.left v := rfl
+          have hnumerator : (a.take k hkN.le).suffixFactor (a.left v) q =
+              a.insertionNumerator q v := rfl
+          rw [b.acyclicSinkPolynomial_succ q, hleftEq,
+            b.init.noSinkFromPolynomial_eq_suffixFactor_mul hleftK q]
+          simp only [Polynomial.add_comp, Polynomial.mul_comp, Polynomial.C_comp]
+          rw [show (X - 1 : ℝ[X]).comp (X + 1) = X by simp, a.take_succ_init hk, hwidth, hbtake,
+            ih k (Nat.lt_succ_self k) hkN.le, ih (a.left v) (lt_of_le_of_lt hleftK k.lt_succ_self)
+              hleftN, hnumerator, a.weightedIndepPolyOn_prefix_succ hkN (weight a q)]
           have hbalance := prefixNormalization_mul_weight a hq v
-          dsimp only [v] at hbalance
-          have hcoeffScalar :
-              qNat q (a.width ⟨k, hkN⟩ + 1) *
-                  a.prefixNormalization q k * weight a q ⟨k, hkN⟩ =
-                q ^ a.width ⟨k, hkN⟩ *
-                  a.insertionNumerator q ⟨k, hkN⟩ *
-                    a.prefixNormalization q (a.left ⟨k, hkN⟩) := by
-            rwa [← hnorm]
-          have hnormC := congrArg Polynomial.C hnorm
-          have hcoeffC := congrArg Polynomial.C hcoeffScalar
-          simp only [map_mul] at hnormC hcoeffC
-          rw [hnormC]
+          rw [prefixNormalization_succ a hkN q] at hbalance ⊢
+          have hC := congrArg Polynomial.C hbalance
+          simp only [map_mul] at hC ⊢
+          dsimp only [v] at *
           linear_combination
             -(X * Graph.weightedIndepPolyOn a.graph
-              (a.prefixSupport (a.left ⟨k, hkN⟩)) (weight a q)) * hcoeffC
+              (a.prefixSupport (a.left ⟨k, hkN⟩)) (weight a q)) * hC
 
 /-- The weighted-independence closed form for the refined sink polynomial,
 written in the original sink variable. -/

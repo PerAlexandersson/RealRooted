@@ -44,56 +44,40 @@ theorem exists_ball_banded_roots {N r : ℕ} (Q : ℂ[X]) (hN : Q.natDegree = N)
         Q - C t * X ^ r = C Q.leadingCoeff * ∏ i, (X - C (z i t)) := by
   have hQ : Q ≠ 0 := by intro h; simp only [h, natDegree_zero] at hN; lia
   have ha : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hQ
-  have hsmall (t : ℂ) : (C t * X ^ r : ℂ[X]).degree < Q.degree := by
-    apply degree_lt_degree
-    have hb := natDegree_C_mul_le t (X ^ r : ℂ[X])
-    rw [natDegree_X_pow] at hb
-    lia
+  have hsmall (t : ℂ) : (C t * X ^ r : ℂ[X]).degree < Q.degree :=
+    (degree_C_mul_X_pow_le r t).trans_lt
+      (by rw [degree_eq_natDegree hQ, hN]; exact_mod_cast hr)
   let p (t : ℂ) : ℂ[X] := C Q.leadingCoeff⁻¹ * (Q - C t * X ^ r)
-  have hmon (t : ℂ) : (p t).Monic := by
-    change (p t).leadingCoeff = 1
-    simp only [p, leadingCoeff_mul, leadingCoeff_C, leadingCoeff_sub_of_degree_lt (hsmall t)]
-    exact inv_mul_cancel₀ ha
-  have hdeg (t : ℂ) : (p t).natDegree = N := by
-    dsimp only [p]
-    rw [natDegree_C_mul (inv_ne_zero ha)]
-    exact (natDegree_eq_of_degree_eq (degree_sub_eq_left_of_degree_lt (hsmall t))).trans hN
+  have hR (t : ℂ) : Q - C t * X ^ r = C Q.leadingCoeff * p t := by
+    simp only [p, ← mul_assoc, ← C_mul, mul_inv_cancel₀ ha, C_1, one_mul]
+  have hmon (t : ℂ) : (p t).Monic :=
+    monic_C_mul_of_mul_leadingCoeff_eq_one (by
+      rw [leadingCoeff_sub_of_degree_lt (hsmall t)]; exact inv_mul_cancel₀ ha)
+  have hdeg (t : ℂ) : (p t).natDegree = N :=
+    (natDegree_C_mul (inv_ne_zero ha)).trans
+      ((natDegree_eq_of_degree_eq (degree_sub_eq_left_of_degree_lt (hsmall t))).trans hN)
   let c (t : ℂ) (i : Fin N) := (p t).coeff i.val
   have hc (t : ℂ) : TauCeti.Polynomial.monicOfCoeff (c t) = p t :=
     TauCeti.Polynomial.monicOfCoeff_coeff (hmon t) (hdeg t)
-  have hc₀ : TauCeti.Polynomial.monicOfCoeff (c t₀) = ∏ i, (X - C (w i)) := by
-    rw [hc]
-    dsimp only [p]
-    rw [hf, ← mul_assoc, ← map_mul, inv_mul_cancel₀ ha, map_one, one_mul]
   obtain ⟨Ψ, hΨ₀, hΨ, hfactor⟩ :=
-    TauCeti.Polynomial.exists_analyticAt_monicOfCoeff_eq_prod_X_sub_C hinj hc₀
-  have hca : AnalyticAt ℂ c t₀ := by
-    apply AnalyticAt.pi
-    intro i
+    TauCeti.Polynomial.exists_analyticAt_monicOfCoeff_eq_prod_X_sub_C hinj
+      ((hc t₀).trans (mul_left_cancel₀ (C_ne_zero.2 ha) ((hR t₀).symm.trans hf)))
+  have hca : AnalyticAt ℂ c t₀ := AnalyticAt.pi fun i => by
     simp only [p, coeff_C_mul, coeff_sub, coeff_C_mul, coeff_X_pow]
     fun_prop
   let z (i : Fin N) (t : ℂ) := Ψ (c t) i
-  have hz (i : Fin N) : AnalyticAt ℂ (z i) t₀ := by
-    exact ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin N => ℂ) i).analyticAt
+  have hz (i : Fin N) : AnalyticAt ℂ (z i) t₀ :=
+    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin N => ℂ) i).analyticAt
       (Ψ (c t₀))).comp (f := fun t : ℂ => Ψ (c t)) (hΨ.comp hca)
-  have han : ∀ᶠ t in 𝓝 t₀, ∀ i, AnalyticAt ℂ (z i) t := by
-    rw [eventually_all]
-    exact fun i => (hz i).eventually_analyticAt
   have hfac : ∀ᶠ t in 𝓝 t₀,
       Q - C t * X ^ r = C Q.leadingCoeff * ∏ i, (X - C (z i t)) ∧
       Function.Injective (fun i => z i t) := by
     filter_upwards [hca.continuousAt.tendsto.eventually hfactor] with t ht
-    refine ⟨?_, ht.2⟩
-    have he := congrArg (fun q : ℂ[X] => C Q.leadingCoeff * q) ht.1
-    rw [hc] at he
-    dsimp only [p] at he
-    rwa [← mul_assoc, ← map_mul, mul_inv_cancel₀ ha, map_one, one_mul] at he
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp (han.and hfac)
-  refine ⟨δ, hδ, z, ?_, ?_, ?_, ?_⟩
-  · exact fun i => congrFun hΨ₀ i
-  · exact fun i t ht => (hball ht).1 i
-  · exact fun t ht => (hball ht).2.2
-  · exact fun t ht => (hball ht).2.1
+    exact ⟨(hR t).trans (congrArg _ ((hc t).symm.trans ht.1)), ht.2⟩
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp
+    ((eventually_all.2 fun i => (hz i).eventually_analyticAt).and hfac)
+  exact ⟨δ, hδ, z, fun i => congrFun hΨ₀ i, fun i t ht => (hball ht).1 i,
+    fun t ht => (hball ht).2.2, fun t ht => (hball ht).2.1⟩
 
 /-- Rewriting a complete inverse-root factorization using negative reciprocal roots.
 This normalization is algebraic and does not require distinct roots. -/

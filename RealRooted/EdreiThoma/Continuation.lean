@@ -595,60 +595,46 @@ theorem exists_exp_factorization_of_mul_neg_eq {F G Q N : ℂ → ℂ}
     (hNz : ∀ z, N z = 0 → G (-z) ≠ 0) (hQz : ∀ z, Q z = 0 → F z ≠ 0) :
     ∃ φ : ℂ → ℂ, Differentiable ℂ φ ∧ (∀ z, F z = Complex.exp (φ z) * N z) ∧
       ∀ z, G (-z) = Complex.exp (-φ z) * Q z := by
-  classical
   set K : ℂ → ℂ := fun z => if N z ≠ 0 then F z / N z else Q z / G (-z) with hKdef
   have hGm : Differentiable ℂ (fun z => G (-z)) := hG.comp differentiable_neg
-  have hFnz : ∀ z, N z ≠ 0 → F z ≠ 0 := by
-    intro z hn hf
-    apply hQz z ?_ hf
-    exact (mul_eq_zero.mp (by rw [← hFG z, hf, zero_mul])).resolve_right hn
-  have hQnz : ∀ z, N z = 0 → Q z ≠ 0 := by
-    intro z hn hq
-    have hg := hNz z hn
-    apply hQz z hq
-    exact (mul_eq_zero.mp (by rw [hFG z, hq, zero_mul])).resolve_right hg
-  have hK : Differentiable ℂ K := by
-    intro w
-    by_cases hw : N w ≠ 0
-    · have hev : ∀ᶠ z in 𝓝 w, N z ≠ 0 := (hN w).continuousAt.eventually_ne hw
-      have : K =ᶠ[𝓝 w] fun z => F z / N z := hev.mono fun z hz => by simp [K, hz]
-      exact (((hF w).div (hN w) hw)).congr_of_eventuallyEq this
-    · push Not at hw
-      have hg : G (-w) ≠ 0 := hNz w hw
-      have hev : ∀ᶠ z in 𝓝 w, G (-z) ≠ 0 := (hGm w).continuousAt.eventually_ne hg
-      have : K =ᶠ[𝓝 w] fun z => Q z / G (-z) := hev.mono fun z hz => by
-        by_cases hn : N z ≠ 0
-        · simp only [K, ite_eq_left hn]
-          rw [div_eq_div_iff hn hz, hFG z]
-        · simp [K, hn]
-      exact ((hQ w).div (hGm w) hg).congr_of_eventuallyEq this
-  have hK0 : ∀ z, K z ≠ 0 := by
-    intro z
-    by_cases hn : N z ≠ 0
-    · simp only [K, ite_eq_left hn]
-      exact div_ne_zero (hFnz z hn) hn
-    · push Not at hn
-      simp only [K, hn, ne_eq, not_true_eq_false, ite_false]
+  have hKa (z : ℂ) (hn : N z ≠ 0) : K z = F z / N z := ite_eq_left hn
+  have hKb (z : ℂ) (hn : N z = 0) : K z = Q z / G (-z) := ite_eq_right (not_not.2 hn)
+  have hFnz (z : ℂ) (hn : N z ≠ 0) : F z ≠ 0 := fun hf =>
+    hQz z ((mul_eq_zero.mp (by rw [← hFG z, hf, zero_mul])).resolve_right hn) hf
+  have hQnz (z : ℂ) (hn : N z = 0) : Q z ≠ 0 := fun hq =>
+    hQz z hq ((mul_eq_zero.mp (by rw [hFG z, hq, zero_mul])).resolve_right (hNz z hn))
+  have hK : Differentiable ℂ K := fun w => by
+    by_cases hw : N w = 0
+    · have hev : ∀ᶠ z in 𝓝 w, G (-z) ≠ 0 :=
+        (hGm w).continuousAt.eventually_ne (hNz w hw)
+      refine ((hQ w).div (hGm w) (hNz w hw)).congr_of_eventuallyEq (hev.mono fun z hz => ?_)
+      change K z = Q z / G (-z)
+      by_cases hn : N z = 0
+      · exact hKb z hn
+      · rw [hKa z hn, div_eq_div_iff hn hz, hFG z]
+    · exact ((hF w).div (hN w) hw).congr_of_eventuallyEq
+        (((hN w).continuousAt.eventually_ne hw).mono fun z hz => hKa z hz)
+  have hK0 (z : ℂ) : K z ≠ 0 := by
+    by_cases hn : N z = 0
+    · rw [hKb z hn]
       exact div_ne_zero (hQnz z hn) (hNz z hn)
+    · rw [hKa z hn]
+      exact div_ne_zero (hFnz z hn) hn
   obtain ⟨φ, hφ, hexp⟩ := hK.exists_log_of_ne_zero hK0
   refine ⟨φ, hφ, fun z => ?_, fun z => ?_⟩
   · rw [hexp z]
-    by_cases hn : N z ≠ 0
-    · simp only [K, ite_eq_left hn]; field_simp
-    · push Not at hn
-      have hg := hNz z hn
-      have : F z * G (-z) = 0 := by rw [hFG z, hn, mul_zero]
-      rw [hn, mul_zero]
-      exact (mul_eq_zero.1 this).resolve_right hg
+    by_cases hn : N z = 0
+    · rw [hn, mul_zero]
+      exact (mul_eq_zero.1 (by rw [hFG z, hn, mul_zero])).resolve_right (hNz z hn)
+    · rw [hKa z hn]
+      field_simp
   · rw [Complex.exp_neg, hexp z]
-    by_cases hn : N z ≠ 0
-    · simp only [K, ite_eq_left hn]
+    by_cases hn : N z = 0
+    · rw [hKb z hn]
+      field_simp [hQnz z hn, hNz z hn]
+    · rw [hKa z hn]
       field_simp [hFnz z hn]
       linear_combination hFG z
-    · push Not at hn
-      have hg := hNz z hn
-      simp only [K, hn, ne_eq, not_true_eq_false, ite_false]
-      field_simp [hQnz z hn]
 
 
 end RealRooted.EdreiThoma

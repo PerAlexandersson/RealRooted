@@ -235,22 +235,13 @@ lemma exists_affineDeriv_root_between_strict {f : ℝ[X]}
     (hr₂_nonpos : r₂ ≤ 0) :
     ∃ s, r₁ < s ∧ s < r₂ ∧ (C c * f + (1 - X) * f.derivative).IsRoot s := by
   let φ : ℝ → ℝ := fun x => f.eval x * (1 - x) ^ (-c)
-  have hfa : Filter.Tendsto φ (nhdsWithin r₁ (Set.Ioi r₁)) (nhds 0) := by
-    have hpow : ContinuousAt (fun x : ℝ => (1 - x) ^ (-c)) r₁ := by
-      refine (continuousAt_const.sub continuousAt_id).rpow_const (Or.inl ?_)
-      change 1 - r₁ ≠ 0
-      linarith
-    simpa only [φ, show f.eval r₁ = 0 from hr₁, zero_mul] using
-      (f.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).mul
-        (hpow.tendsto.mono_left nhdsWithin_le_nhds)
-  have hfb : Filter.Tendsto φ (nhdsWithin r₂ (Set.Iio r₂)) (nhds 0) := by
-    have hpow : ContinuousAt (fun x : ℝ => (1 - x) ^ (-c)) r₂ := by
-      refine (continuousAt_const.sub continuousAt_id).rpow_const (Or.inl ?_)
-      change 1 - r₂ ≠ 0
-      linarith
-    simpa only [φ, show f.eval r₂ = 0 from hr₂, zero_mul] using
-      (f.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).mul
-        (hpow.tendsto.mono_left nhdsWithin_le_nhds)
+  have hφ : ∀ r, f.IsRoot r → r ≤ 0 →
+      Filter.Tendsto φ (nhds r) (nhds 0) := by
+    intro r hr hr0
+    have hpow : ContinuousAt (fun x : ℝ => (1 - x) ^ (-c)) r :=
+      (continuousAt_const.sub continuousAt_id).rpow_const (Or.inl (by change 1 - r ≠ 0; linarith))
+    simpa only [φ, show f.eval r = 0 from hr, zero_mul] using
+      f.continuousAt.tendsto.mul hpow.tendsto
   have hderiv :
       ∀ x ∈ Set.Ioo r₁ r₂,
         HasDerivAt φ ((C c * f + (1 - X) * f.derivative).eval x * (1 - x) ^ (-c - 1)) x := by
@@ -262,30 +253,15 @@ lemma exists_affineDeriv_root_between_strict {f : ℝ[X]}
         HasDerivAt (fun y : ℝ => (1 - y) ^ (-c)) (c * (1 - x) ^ (-c - 1)) x := by
       convert hbase.rpow_const (p := -c) (Or.inl hx_ne) using 1
       simp
-    have hmul :
-        HasDerivAt φ
-          (f.derivative.eval x * (1 - x) ^ (-c) + f.eval x * (c * (1 - x) ^ (-c - 1))) x := by
-      simpa [φ, Pi.mul_def] using (f.hasDerivAt x).mul hpow
-    have htarget :
-        (C c * f + (1 - X) * f.derivative).eval x * (1 - x) ^ (-c - 1) =
-          f.derivative.eval x * (1 - x) ^ (-c) + f.eval x * (c * (1 - x) ^ (-c - 1)) := by
-      have hx_nonneg : 0 ≤ 1 - x := by grind
-      have hpow_shift : (1 - x) ^ (-c) = (1 - x) * (1 - x) ^ (-1 - c) := by
-        rw [show (-c : ℝ) = 1 + (-1 - c) by ring]
-        exact Real.rpow_one_add' hx_nonneg (by linarith)
-      have hneg : (-c - 1 : ℝ) = (-1 - c) := by ring
-      calc
-        (C c * f + (1 - X) * f.derivative).eval x * (1 - x) ^ (-c - 1)
-            = (c * f.eval x + (1 - x) * f.derivative.eval x) * (1 - x) ^ (-c - 1) := by
-                simp [eval_add, eval_mul, eval_C, eval_sub, eval_X]
-        _ = c * f.eval x * (1 - x) ^ (-c - 1) +
-              f.derivative.eval x * ((1 - x) * (1 - x) ^ (-1 - c)) := by grind
-        _ = c * f.eval x * (1 - x) ^ (-c - 1) +
-              f.derivative.eval x * (1 - x) ^ (-c) := by lia
-        _ = f.derivative.eval x * (1 - x) ^ (-c) +
-              f.eval x * (c * (1 - x) ^ (-c - 1)) := by ring
-    lia
-  obtain ⟨s, hs, hs0⟩ := exists_hasDerivAt_eq_zero' hlt hfa hfb hderiv
+    have hpow_shift : (1 - x) ^ (-c) = (1 - x) * (1 - x) ^ (-c - 1) := by
+      rw [← Real.rpow_one_add' (by grind) (by linarith)]
+      ring_nf
+    convert (f.hasDerivAt x).mul hpow using 1
+    simp only [eval_add, eval_mul, eval_C, eval_sub, eval_X, eval_one, hpow_shift]
+    ring
+  obtain ⟨s, hs, hs0⟩ := exists_hasDerivAt_eq_zero' hlt
+    ((hφ r₁ hr₁ (hlt.le.trans hr₂_nonpos)).mono_left nhdsWithin_le_nhds)
+    ((hφ r₂ hr₂ hr₂_nonpos).mono_left nhdsWithin_le_nhds) hderiv
   have hs_factor_ne : (1 - s) ^ (-c - 1) ≠ 0 :=
     (Real.rpow_ne_zero (by grind) (by linarith)).2 (by grind)
   exact ⟨s, hs.1, hs.2, by simp_all⟩

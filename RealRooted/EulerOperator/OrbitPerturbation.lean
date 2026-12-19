@@ -405,44 +405,25 @@ theorem centeredEulerStep_critical_values {α : ℝ} (hα : 0 < α) {p : ℝ[X]}
   have hqdeg : q.natDegree = n + 1 := by
     rw [hq, (centeredEulerStep_degree_leadingCoeff hp.1 (by positivity)).1, hdeg]
   have hqroots := centeredEulerStep_roots hα hp hsimple hpos
-  set η : ℕ → ℝ := fun i ↦ if i = 0 then -1 else if i ≤ n then ξ (i - 1) else 1 with hη
+  let η : ℕ → ℝ := fun i ↦ match i with | 0 => -1 | k + 1 => if k < n then ξ k else 1
   have hsignedq : ∀ i ≤ n + 1, 1 ≤ (-1 : ℝ) ^ (n + 1 - i) * q.eval (η i) := by
-    intro i hi
-    rcases Nat.eq_zero_or_pos i with rfl | hi0
-    · simp only [hη, ↓reduceIte, Nat.sub_zero, hq, centeredEulerStep_eval_neg_one, hmone]
-      have h2 : ((-1 : ℝ) ^ n) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-      have h3 : (-1 : ℝ) ^ (n + 1) * -(-1) ^ n = ((-1 : ℝ) ^ n) ^ 2 := by ring
-      rw [h3, h2]
-    by_cases hin : i ≤ n
-    · simp only [hη, hi0.ne', hin, ↓reduceIte]
-      rw [show n + 1 - i = n - (i - 1) by lia]
-      exact hξv (i - 1) (by lia)
-    · have : i = n + 1 := by lia
-      subst this
-      simp only [hη, show n + 1 ≠ 0 by lia, show ¬ n + 1 ≤ n by lia, ↓reduceIte, Nat.sub_self,
-        pow_zero, one_mul, hq, centeredEulerStep_eval_one, hone, le_refl]
+    rintro (_ | k) hi
+    · simp [η, hq, hmone, pow_succ, ← mul_pow]
+    · by_cases hk : k < n
+      · simpa [η, hk] using hξv k hk
+      · obtain rfl : k = n := by lia
+        simp [η, hq, hone]
   obtain ⟨halt, hprodq⟩ := alternation_of_signed hsignedq
   have hηinc : ∀ i < n + 1, η i < η (i + 1) := by
-    intro i hi
-    rcases Nat.eq_zero_or_pos i with rfl | hi0
-    · simp only [hη, ↓reduceIte, show (0 + 1 : ℕ) ≠ 0 by lia, show 0 + 1 ≤ n by lia,
-        Nat.add_sub_cancel]
-      exact hC0 ▸ (hξ 0 hn).1
-    by_cases hin : i + 1 ≤ n
-    · simp only [hη, hi0.ne', show i ≤ n by lia, hin, show i + 1 ≠ 0 by lia, ↓reduceIte,
-        Nat.add_sub_cancel]
-      have h1 := (hξ (i - 1) (by lia)).2
-      rw [show i - 1 + 1 = i by lia] at h1
-      exact h1.trans (hξ i (by lia)).1
-    · have hin' : i = n := by lia
-      subst hin'
-      simp only [hη, hi0.ne', le_refl, show ¬ i + 1 ≤ i by lia, show i + 1 ≠ 0 by lia,
-        ↓reduceIte]
-      have h1 := (hξ (i - 1) (by lia)).2
-      rwa [show i - 1 + 1 = i by lia, hCn] at h1
+    rintro (_ | k) hi
+    · simpa [η, hn, hC0] using (hξ 0 hn).1
+    · by_cases hk : k + 1 < n
+      · simpa [η, hk, show k < n by lia] using ((hξ k (by lia)).2).trans (hξ (k + 1) hk).1
+      · obtain rfl : k + 1 = n := by lia
+        simpa [η] using (hξ k (by lia)).2.trans_eq hCn
   exact Polynomial.one_le_abs_eval_critical_of_alternation (by lia) hqdeg
     (by rw [card_roots_filter_Ioo_of_isRealRootedIn hqroots.1, hqdeg]) hqroots.2.roots_nodup
-    (by simp [hη]) (by simp [hη]) hηinc halt hprodq
+    (by simp [η]) (by simp [η]) hηinc halt hprodq
 
 /-- The alternation points `-1, -5/6, -1/3, 1/3, 5/6, 1` of the degree-five row. -/
 private def fiveAlternationPoint : ℕ → ℝ

@@ -30,23 +30,15 @@ theorem MvRealStable.twoCoordinateAffineSlice_zero_or
     (hP : MvRealStable P) (x : σ → ℝ) (i j : σ) (hij : i ≠ j) :
     MvPolynomial.twoCoordinateAffineSlice x i j P = 0 ∨
       MvRealStable (MvPolynomial.twoCoordinateAffineSlice x i j P) := by
-  let l := MvPolynomial.twoCoordinateSpectators P i j
-  let Q := MvPolynomial.specializeAtList x l P
-  obtain hQ | hQ : Q = 0 ∨ MvRealStable Q := by
-    simpa only [Q, l] using hP.specializeAtList_zero_or_general x
-      (MvPolynomial.twoCoordinateSpectators P i j)
+  have key := MvPolynomial.eval_specializeAtList_twoCoordinateSpectators x
+  rcases hP.specializeAtList_zero_or_general x (MvPolynomial.twoCoordinateSpectators P i j) with
+    hQ | hQ
   · left
-    apply MvPolynomial.funext
-    intro z
-    simp only [map_zero]
-    rw [MvPolynomial.eval_twoCoordinateAffineSlice x i j hij]
-    let w : σ → ℝ := Function.update
-      (Function.update x i (x i + z 0)) j (x j + z 1)
-    have heval := MvPolynomial.eval_specializeAtList_twoCoordinateSpectators
-      x w i j hij P
-    change MvPolynomial.eval w Q = _ at heval
+    refine MvPolynomial.funext fun z => ?_
+    have heval := key (Function.update (Function.update x i (x i + z 0)) j (x j + z 1))
+      i j hij P
     rw [hQ, map_zero] at heval
-    simpa [w, hij] using heval.symm
+    simpa [MvPolynomial.eval_twoCoordinateAffineSlice x i j hij, hij] using heval.symm
   · right
     change MvUpperHalfPlaneStable
       (complexifyMv (MvPolynomial.twoCoordinateAffineSlice x i j P))
@@ -67,24 +59,19 @@ theorem MvRealStable.twoCoordinateAffineSlice_zero_or
         · subst k
           simpa [w, hki] using hz 1
         · simp [w, hki, hkj]
-    have hQw : MvPolynomial.eval w (complexifyMv Q) ≠ 0 := hQ w hw
+    have hQw := hQ w hw
     have hspectators :
         MvPolynomial.twoCoordinateSpectators (complexifyMv P) i j =
           MvPolynomial.twoCoordinateSpectators P i j := by
       simp [MvPolynomial.twoCoordinateSpectators, complexifyMv,
         MvPolynomial.vars_map_of_injective P
           Complex.ofRealHom.injective]
-    simp only [Q, l, complexifyMv_specializeAtList] at hQw
-    rw [← hspectators] at hQw
-    rw [MvPolynomial.eval_specializeAtList_twoCoordinateSpectators
-      (fun k => (x k : ℂ)) w i j hij] at hQw
-    have hwi : w i = (x i : ℂ) + z 0 := by simp [w]
-    have hwj : w j = (x j : ℂ) + z 1 := by simp [w, Ne.symm hij]
-    rw [hwi, hwj] at hQw
-    change MvPolynomial.eval
-      (Function.update
-        (Function.update (fun k => (x k : ℂ)) i ((x i : ℂ) + z 0))
-        j ((x j : ℂ) + z 1)) (complexifyMv P) ≠ 0
+    simp only [complexifyMv_specializeAtList] at hQw
+    rw [← hspectators,
+      MvPolynomial.eval_specializeAtList_twoCoordinateSpectators
+        (fun k => (x k : ℂ)) w i j hij] at hQw
+    rw [show w i = (x i : ℂ) + z 0 by simp [w],
+      show w j = (x j : ℂ) + z 1 by simp [w, Ne.symm hij]] at hQw
     exact hQw
 
 /-- The imaginary part of a real fractional-linear coefficient quotient is
