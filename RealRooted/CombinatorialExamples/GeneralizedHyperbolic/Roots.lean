@@ -272,48 +272,37 @@ private theorem polynomial_data {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (n : �
   | succ n ih =>
       obtain ⟨hd, hnn, hf0, hfs, hsimple⟩ := ih
       have hne := hsimple.ne_zero
-      have hHnn := differentialStep_nonneg (p := p) (q := q) (s := remS q n) hd hnn
       by_cases hr : remR p n = 0
       · rw [polynomial_succ_of_remR_eq_zero hr]
+        have hrd := one_le_reducedDeg_of_remR_zero_remS_zero hp hq hr
         have hH0 : 0 < (differentialStep p q (reducedDeg p q n) (remS q n)
             (polynomial p q n)).coeff 0 := by
           rw [coeff_differentialStep]
           simp only [Nat.cast_zero, mul_zero, sub_zero, zero_add, Nat.cast_one, mul_one]
-          have hfac : 0 < (remS q n : ℝ) + q * reducedDeg p q n := by
-            by_cases hs : remS q n = 0
-            · have hdp := one_le_reducedDeg_of_remR_zero_remS_zero hp hq hr hs
-              have hq' : (0 : ℝ) < q := by exact_mod_cast (by lia : 0 < q)
-              have hd' : (0 : ℝ) < reducedDeg p q n := by exact_mod_cast hdp
-              positivity
-            · have hs' : (0 : ℝ) < remS q n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hs)
-              positivity
-          exact add_pos_of_pos_of_nonneg (mul_pos hfac hf0)
-            (mul_nonneg (Nat.cast_nonneg p) (hnn 1))
-        have hHne : differentialStep p q (reducedDeg p q n) (remS q n)
-            (polynomial p q n) ≠ 0 := by intro hz; simp [hz] at hH0
+          have := hnn 1
+          rcases Nat.eq_zero_or_pos (remS q n) with hs | hs
+          · have := hrd hs; rw [hs]; positivity
+          · positivity
         have hinter := (differentialStep_interl hd
-          (IsPFPolynomial.of_realRooted_nonneg hnn hfs) hf0).toStrictInterl_of_ne hHne hne
-        refine ⟨?_, hHnn, hH0, hinter.1.2,
+          (IsPFPolynomial.of_realRooted_nonneg hnn hfs) hf0).toStrictInterl_of_ne
+            (fun hz ↦ hH0.ne' (by rw [hz, coeff_zero])) hne
+        refine ⟨?_, differentialStep_nonneg hd hnn, hH0, hinter.1.2,
           (hinter.hasSimpleRoots_of_no_common_root
             (differentialStep_no_common_root (by lia) hnn hf0 hsimple)).1⟩
         by_cases hs : remS q n = 0
-        · rw [hs, differentialStep_degree_pred (by lia) hd
-            (by have h := one_le_reducedDeg_of_remR_zero_remS_zero hp hq hr hs; lia) hnn hne,
+        · rw [hs, differentialStep_degree_pred (by lia) hd (by have := hrd hs; lia) hnn hne,
             reducedDeg_succ_zero_zero hp hq hr hs]
-        · rw [differentialStep_degree hs hd hne,
-            reducedDeg_succ_zero_pos hp hq hr (Nat.pos_of_ne_zero hs)]
+        · rw [differentialStep_degree hs hd hne, reducedDeg_succ_zero_pos hp hq hr (by lia)]
       · rw [polynomial_succ_of_remR_ne_zero hr]
         have hinter := positiveStep_interl_and_simple (q := q) (s := remS q n)
           (by lia : 0 < p) hr hd hnn hf0 hfs hsimple
         refine ⟨?_, (hasNonnegCoeffs_C_mul (Nat.cast_nonneg _) hnn).add
-          (hasNonnegCoeffs_X.mul hHnn), ?_, hinter.1.2.1.2, hinter.2⟩
+          (hasNonnegCoeffs_X.mul (differentialStep_nonneg hd hnn)), ?_, hinter.1.2.1.2, hinter.2⟩
         · rw [positiveStep_degree hr hd hnn hne]
           split_ifs with hs
-          · exact (reducedDeg_succ_pos_zero hp hq (Nat.pos_of_ne_zero hr) hs).symm
-          · exact (reducedDeg_succ_pos_pos hp hq (Nat.pos_of_ne_zero hr)
-              (Nat.pos_of_ne_zero hs)).symm
-        · simpa only [coeff_add, coeff_C_mul, coeff_X_mul_zero, add_zero] using
-            mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hr)) hf0
+          exacts [(reducedDeg_succ_pos_zero hp hq (by lia) hs).symm,
+            (reducedDeg_succ_pos_pos hp hq (by lia) (by lia)).symm]
+        · simpa using mul_pos (Nat.cast_pos.mpr (by lia)) hf0
 
 /-- The reduced univariate polynomial has the explicit degree from the paper. -/
 theorem polynomial_natDegree {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) (n : ℕ) :

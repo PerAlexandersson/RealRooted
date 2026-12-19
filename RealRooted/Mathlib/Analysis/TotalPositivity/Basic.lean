@@ -268,11 +268,10 @@ theorem isTotallyPositiveOfOrder_iff_hasPosContiguousMinorsOfOrder {m n : ℕ} (
       (fun a b hab ↦ by change j₀ + a.1 < j₀ + b.1; lia)
   · intro hcontig
     induction r with
-    | zero =>
-      intro k hk _ _ _ _
-      have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk; subst hk0; simp [det_isEmpty]
+    | zero => intro k hk; obtain rfl := Nat.eq_zero_of_le_zero hk; simp [det_isEmpty]
     | succ r ih =>
-      have hprev : A.IsTotallyPositiveOfOrder r := ih fun k hk ↦ hcontig (hk.trans (Nat.le_succ r))
+      have hprev : A.IsTotallyPositiveOfOrder r :=
+        ih fun k hk ↦ hcontig (hk.trans (Nat.le_succ r))
       intro k hk rows cols hrows hcols
       rcases lt_or_eq_of_le hk with hlt | rfl
       · exact hprev (Nat.lt_succ_iff.mp hlt) hrows hcols
@@ -289,30 +288,18 @@ theorem isTotallyPositiveOfOrder_iff_hasPosContiguousMinorsOfOrder {m n : ℕ} (
               change j₀ + a.1 < j₀ + b.1; lia))
             (fun _ _ hi hj ↦ hcontig le_rfl hi hj)
           let B : Matrix (Fin n) (Fin (s + 2)) ℝ := (A.submatrix rows id)ᵀ
-          have hB_small : ∀ ⦃c' : Fin (s + 1) → Fin n⦄ ⦃i₀ : ℕ⦄ (hi : i₀ + (s + 1) ≤ s + 2),
-              StrictMono c' →
-              0 < (B.submatrix c' (fun b : Fin (s + 1) ↦ ⟨i₀ + b.1, by lia⟩)).det := by
-            intro c' i₀ hi hc'; rw [← det_transpose]
-            have hsub : (B.submatrix c' (fun b : Fin (s + 1) ↦ ⟨i₀ + b.1, by lia⟩))ᵀ =
-                A.submatrix (fun b : Fin (s + 1) ↦ rows ⟨i₀ + b.1, by lia⟩) c' := by
-              ext a b; simp [B]
-            rw [hsub]
-            exact hprev le_rfl (hrows.comp fun a b hab ↦ by
-              change i₀ + a.1 < i₀ + b.1; lia) hc'
-          have hB_contig : ∀ ⦃j₀ i₀ : ℕ⦄ (hj : j₀ + (s + 2) ≤ n) (hi : i₀ + (s + 2) ≤ s + 2),
-              0 < (B.contiguousSubmatrix (s + 2) hj hi).det := by
-            intro j₀ i₀ hj hi; have hi0 : i₀ = 0 := by lia
-            subst hi0; rw [← det_transpose]
-            have hsub : (B.contiguousSubmatrix (s + 2) hj hi)ᵀ =
-                A.submatrix rows (fun b : Fin (s + 2) ↦ ⟨j₀ + b.1, by lia⟩) := by
-              ext a b; simp [B, contiguousSubmatrix_apply]
-            rw [hsub]; exact hstep1 hj hrows
-          have hres := fekete_rows_step hB_small hB_contig (rows := cols) (j₀ := 0)
-            (by lia) hcols
+          have hres := fekete_rows_step (A := B)
+            (fun c' i₀ hi hc' ↦ by
+              rw [← det_transpose]
+              exact hprev le_rfl (hrows.comp fun a b hab ↦ by
+                change i₀ + a.1 < i₀ + b.1; lia) hc')
+            (fun j₀ i₀ hj hi ↦ by
+              obtain rfl : i₀ = 0 := by lia
+              rw [← det_transpose]
+              convert hstep1 hj hrows using 2; ext a b; simp [B])
+            (rows := cols) (j₀ := 0) (by lia) hcols
           rw [← det_transpose] at hres
-          have hsub : (B.submatrix cols (fun b : Fin (s + 2) ↦ ⟨0 + b.1, by lia⟩))ᵀ =
-              A.submatrix rows cols := by ext a b; simp [B]
-          rwa [hsub] at hres
+          convert hres using 2; ext a b; simp [B]
 
 theorem isTotallyPositive_iff_hasPosContiguousMinors {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     A.IsTotallyPositive ↔ A.HasPosContiguousMinors := by

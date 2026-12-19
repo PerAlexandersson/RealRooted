@@ -263,60 +263,39 @@ private lemma leadingCoeff_liuWangRec_X_one_sub_X :
     (Polynomial.leadingCoeff_quadratic (a := (-1 : ℝ)) (b := (1 : ℝ)) (c := (0 : ℝ))
       (by simp))
 
-private lemma natDegree_leadingCoeff_liuWangRec_step (d n : Nat) (hn : 1 ≤ n)
+private theorem natDegree_leadingCoeff_liuWangRec_step (d n : Nat) (hn : 1 ≤ n)
     (hdeg_succ : (liuWangRec d (n + 1)).natDegree = n)
     (hlc_succ : (liuWangRec d (n + 1)).leadingCoeff = n + 1)
     (hdeg : (liuWangRec d n).natDegree = n - 1)
     (hlc : (liuWangRec d n).leadingCoeff = n) :
     (liuWangRec d (n + 2)).natDegree = n + 1 ∧
       (liuWangRec d (n + 2)).leadingCoeff = n + 2 := by
-  let A : ℝ[X] :=
-    (C (((d : ℝ) - n) / (n + 1 : ℝ)) + C (2 : ℝ) * X) * liuWangRec d (n + 1)
-  let B : ℝ[X] := (X * (1 - X)) * liuWangRec d n
-  have hA_lc_nz :
-      (C (((d : ℝ) - n) / (n + 1 : ℝ)) + C (2 : ℝ) * X).leadingCoeff *
-          (liuWangRec d (n + 1)).leadingCoeff ≠ 0 := by
-    rw [leadingCoeff_liuWangRec_affine, hlc_succ]
-    positivity
-  have hA_natDegree : A.natDegree = n + 1 := by
-    dsimp [A]
-    rw [natDegree_mul' hA_lc_nz, natDegree_liuWangRec_affine, hdeg_succ]
-    lia
-  have hA_leadingCoeff : A.leadingCoeff = 2 * (n + 1 : ℝ) := by
-    dsimp [A]
-    rw [leadingCoeff_mul' hA_lc_nz, leadingCoeff_liuWangRec_affine, hlc_succ]
-  have hB_lc_nz : (X * (1 - X : ℝ[X])).leadingCoeff * (liuWangRec d n).leadingCoeff ≠ 0 := by
-    rw [leadingCoeff_liuWangRec_X_one_sub_X, hlc]
-    positivity
-  have hB_natDegree : B.natDegree = n + 1 := by
-    dsimp [B]
-    rw [natDegree_mul' hB_lc_nz, natDegree_liuWangRec_X_one_sub_X, hdeg]
-    lia
-  have hB_leadingCoeff : B.leadingCoeff = -(n : ℝ) := by
-    dsimp [B]
-    rw [leadingCoeff_mul' hB_lc_nz, leadingCoeff_liuWangRec_X_one_sub_X, hlc]
+  have hmul : ∀ (P Q : ℝ[X]) (a b : ℕ) (u v : ℝ), P.natDegree = a → P.leadingCoeff = u →
+      Q.natDegree = b → Q.leadingCoeff = v → u * v ≠ 0 →
+      (P * Q).natDegree = a + b ∧ (P * Q).leadingCoeff = u * v := by
+    intro P Q a b u v h1 h2 h3 h4 h5
+    have h6 : P.leadingCoeff * Q.leadingCoeff ≠ 0 := by rwa [h2, h4]
+    exact ⟨by rw [natDegree_mul' h6, h1, h3], by rw [leadingCoeff_mul' h6, h2, h4]⟩
+  obtain ⟨hAd, hAl⟩ := hmul _ _ 1 n 2 _ (natDegree_liuWangRec_affine d n)
+    (leadingCoeff_liuWangRec_affine d n) hdeg_succ hlc_succ (by positivity)
+  obtain ⟨hBd, hBl⟩ := hmul _ _ 2 (n - 1) (-1) _ natDegree_liuWangRec_X_one_sub_X
+    leadingCoeff_liuWangRec_X_one_sub_X hdeg hlc (by simp; lia)
+  rw [liuWangRec_succ_succ]
+  set A := (C (((d : ℝ) - n) / (n + 1 : ℝ)) + C (2 : ℝ) * X) * liuWangRec d (n + 1)
+  set B := X * (1 - X) * liuWangRec d n
+  have hc : (A + B).coeff (n + 1) = n + 2 := by
+    have h1 : A.coeff (n + 1) = 2 * (n + 1) := by
+      rw [← hAl, ← coeff_natDegree, hAd, add_comm]
+    have h2 : B.coeff (n + 1) = -1 * n := by
+      rw [← hBl, ← coeff_natDegree, hBd]
+      congr 1
+      lia
+    rw [coeff_add, h1, h2]
     ring
-  have hA_ne : A ≠ 0 :=
-    leadingCoeff_ne_zero.mp (by simp_all)
-  have hB_ne : B ≠ 0 :=
-    leadingCoeff_ne_zero.mp (by simp_all)
-  have hA_degree : A.degree = n + 1 := by
-    rw [degree_eq_natDegree hA_ne, hA_natDegree]
-    lia
-  have hB_degree : B.degree = n + 1 := by
-    rw [degree_eq_natDegree hB_ne, hB_natDegree]
-    lia
-  have hsum_lc_ne : A.leadingCoeff + B.leadingCoeff ≠ 0 := by grind
-  have hsum_degree : (A + B).degree = n + 1 := by
-    rw [Polynomial.degree_add_eq_of_leadingCoeff_add_ne_zero hsum_lc_ne, hA_degree, hB_degree,
-      max_eq_left le_rfl]
-  have hsum_natDegree : (A + B).natDegree = n + 1 :=
-    natDegree_eq_of_degree_eq_some hsum_degree
-  have hsum_leadingCoeff : (A + B).leadingCoeff = n + 2 := by
-    rw [Polynomial.leadingCoeff_add_of_degree_eq (hA_degree.trans hB_degree.symm) hsum_lc_ne,
-      hA_leadingCoeff, hB_leadingCoeff]
-    ring
-  simpa [liuWangRec_succ_succ, A, B] using ⟨hsum_natDegree, hsum_leadingCoeff⟩
+  have hd : (A + B).natDegree = n + 1 :=
+    natDegree_eq_of_le_of_coeff_ne_zero ((natDegree_add_le _ _).trans
+      (max_le (by lia) (by lia))) (by rw [hc]; positivity)
+  exact ⟨hd, by rw [leadingCoeff, hd, hc]⟩
 
 private lemma natDegree_leadingCoeff_liuWangRec (d n : Nat) (hn : 1 ≤ n) :
     (liuWangRec d n).natDegree = n - 1 ∧
