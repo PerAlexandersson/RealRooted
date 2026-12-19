@@ -431,58 +431,43 @@ private lemma sum_Icc_shift (f : ℤ → ℝ) (p q c : ℤ) :
 
 /-! ### Lower bound -/
 
-private lemma lower_det {b : ℤ → ℝ} {μ σ η : ℝ}
+private theorem lower_det {b : ℤ → ℝ} {μ σ η : ℝ}
     (hQ : ∀ i k j, i ≤ k → k ≤ j → min (b i) (b j) ≤ b k) (hσ : 0 < σ)
     (L : ℕ) (hH : WinApprox b μ σ η) (k : ℤ) :
     φ (xs μ σ k) - 1 / (L + 1) - L / σ - η * σ / (L + 1) ≤ σ * b k := by
   have hL1 : (0 : ℝ) < L + 1 := by positivity
-  set X := φ (xs μ σ k) - L / σ
-  have hX : X ≤ 1 := by
-    have := gpdf_le_half (xs μ σ k); have : (0 : ℝ) ≤ L / σ := by positivity
-    linarith
-  -- integral lower bounds
+  have hLσ : (0 : ℝ) ≤ L / σ := by positivity
+  set X := φ (xs μ σ k) - L / σ with hXd
+  have hX : X ≤ 1 := by linarith [gpdf_le_half (xs μ σ k)]
   have hxl : xs μ σ (k - L) = xs μ σ k - L / σ := by rw [xs_sub _ _ hσ]; norm_cast
   have hxr : xs μ σ (k + L) = xs μ σ k + L / σ := by rw [xs_add _ _ hσ]; norm_cast
-  have hLσ : (0 : ℝ) ≤ L / σ := by positivity
   have Il : L / σ * X ≤ ∫ t in xs μ σ (k - L)..xs μ σ k, φ t := by
-    have := int_gpdf_lower (u := xs μ σ (k - L)) (v := xs μ σ k) (s := xs μ σ k) (w := L / σ)
-      (by rw [hxl]; linarith) (fun t ht => by
-        rw [hxl] at ht; rw [abs_le]; constructor <;> linarith [ht.1, ht.2])
-    simp only [hxl] at this ⊢; convert this using 1; ring
+    rw [hxl]
+    convert int_gpdf_lower (u := xs μ σ k - L / σ) (v := xs μ σ k) (s := xs μ σ k) (w := L / σ)
+      (by linarith) (fun t ht => abs_le.2 ⟨by linarith [ht.1], by linarith [ht.2]⟩) using 1
+    ring
   have Ir : L / σ * X ≤ ∫ t in xs μ σ k..xs μ σ (k + L), φ t := by
-    have := int_gpdf_lower (u := xs μ σ k) (v := xs μ σ (k + L)) (s := xs μ σ k) (w := L / σ)
-      (by rw [hxr]; linarith) (fun t ht => by
-        rw [hxr] at ht; rw [abs_le]; constructor <;> linarith [ht.1, ht.2])
-    simp only [hxr] at this ⊢; convert this using 1; ring
+    rw [hxr]
+    convert int_gpdf_lower (u := xs μ σ k) (v := xs μ σ k + L / σ) (s := xs μ σ k) (w := L / σ)
+      (by linarith) (fun t ht => abs_le.2 ⟨by linarith [ht.1], by linarith [ht.2]⟩) using 1
+    ring
   have Sl := hH.ge (p := k - L) (q := k) (by lia)
   have Sr := hH.ge (p := k) (q := k + L) (by lia)
-  -- the quasi-concavity step
   have hmin : min (∑ j ∈ Finset.Icc (k - L) k, b j) (∑ j ∈ Finset.Icc k (k + L), b j) ≤
       (L + 1) * b k := by
     by_contra hc
-    push Not at hc
-    have h1 : ∑ j ∈ Finset.Icc (k - L) k, b k < ∑ j ∈ Finset.Icc (k - L) k, b j := by
-      rw [Finset.sum_const, nsmul_eq_mul, card_Icc_sub]; exact (lt_min_iff.1 hc).1
-    have h2 : ∑ j ∈ Finset.Icc k (k + L), b k < ∑ j ∈ Finset.Icc k (k + L), b j := by
-      rw [Finset.sum_const, nsmul_eq_mul, card_Icc_add]; exact (lt_min_iff.1 hc).2
-    obtain ⟨i, hi, hbi⟩ := Finset.exists_lt_of_sum_lt h1
-    obtain ⟨j, hj, hbj⟩ := Finset.exists_lt_of_sum_lt h2
-    rw [Finset.mem_Icc] at hi hj
-    have := hQ i k j hi.2 hj.1
-    rcases min_choice (b i) (b j) with h | h <;> rw [h] at this <;> linarith
-  have hbound : L / σ * X - η ≤ (L + 1) * b k := by
-    rcases min_choice (∑ j ∈ Finset.Icc (k - L) k, b j) (∑ j ∈ Finset.Icc k (k + L), b j)
-      with h | h <;> rw [h] at hmin <;> linarith
-  -- arithmetic
-  have key : (L / (L + 1)) * X - η * σ / (L + 1) ≤ σ * b k := by
-    have := mul_le_mul_of_nonneg_left hbound (le_of_lt (div_pos hσ hL1))
-    have e1 : σ / (L + 1) * (L / σ * X - η) = (L / (L + 1)) * X - η * σ / (L + 1) := by field_simp
-    have e2 : σ / (L + 1) * ((L + 1) * b k) = σ * b k := by field_simp
-    linarith
-  have hX2 : X - 1 / (L + 1) ≤ (L / (L + 1)) * X := by
-    have : X - (L / (L + 1)) * X = X / (L + 1) := by field_simp; ring
-    have : X / (L + 1) ≤ 1 / (L + 1) := div_le_div_of_nonneg_right hX hL1.le
-    linarith
+    obtain ⟨hc1, hc2⟩ := lt_min_iff.1 (not_le.1 hc)
+    obtain ⟨i, hi, hbi⟩ := Finset.exists_lt_of_sum_lt (s := Finset.Icc (k - L) k)
+      (f := fun _ => b k) (g := b) (by rw [Finset.sum_const, nsmul_eq_mul, card_Icc_sub]; exact hc1)
+    obtain ⟨j, hj, hbj⟩ := Finset.exists_lt_of_sum_lt (s := Finset.Icc k (k + L))
+      (f := fun _ => b k) (g := b) (by rw [Finset.sum_const, nsmul_eq_mul, card_Icc_add]; exact hc2)
+    exact (lt_min hbi hbj).not_ge (hQ i k j (Finset.mem_Icc.1 hi).2 (Finset.mem_Icc.1 hj).1)
+  have h2 := mul_le_mul_of_nonneg_left
+    ((le_min (by linarith) (by linarith)).trans hmin : L / σ * X - η ≤ (L + 1) * b k) hσ.le
+  have e1 : σ * (L / σ * X) = L * X := by field_simp
+  rw [← mul_le_mul_iff_of_pos_right hL1]
+  have e2 : (φ (xs μ σ k) - 1 / (L + 1) - L / σ - η * σ / (L + 1)) * (L + 1) =
+      X * (L + 1) - 1 - η * σ := by rw [hXd]; field_simp; ring
   linarith
 
 /-! ### Upper bound in the central region -/

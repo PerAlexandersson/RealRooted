@@ -230,50 +230,38 @@ theorem squarefree_shiftedJacobi_iff
       (∀ m : ℕ, 2 ≤ m → m ≤ n → β ≠ -(m : ℝ)) := by
   classical
   rw [← PerfectField.separable_iff_squarefree]
-  constructor
-  · intro h
-    constructor
-    · intro m hm hmn hα
-      have hmult := rootMultiplicity_le_one_of_separable h (0 : ℝ)
-      rw [(rootMultiplicity_zero_shiftedJacobi_eq_iff n m α β hne (by lia) hmn).mpr hα]
-        at hmult
-      lia
-    · intro m hm hmn hβ
-      have hmult := rootMultiplicity_le_one_of_separable h (1 : ℝ)
-      rw [(rootMultiplicity_one_shiftedJacobi_eq_iff n m α β hne (by lia) hmn).mpr hβ]
-        at hmult
-      lia
+  refine ⟨fun h => ⟨fun m hm hmn hα => ?_, fun m hm hmn hβ => ?_⟩, ?_⟩
+  · have := (rootMultiplicity_zero_shiftedJacobi_eq_iff n m α β hne (by lia) hmn).mpr hα
+    have := rootMultiplicity_le_one_of_separable h (0 : ℝ)
+    lia
+  · have := (rootMultiplicity_one_shiftedJacobi_eq_iff n m α β hne (by lia) hmn).mpr hβ
+    have := rootMultiplicity_le_one_of_separable h (1 : ℝ)
+    lia
   · rintro ⟨hα, hβ⟩
     have hbound (r : ℝ) : (shiftedJacobi n α β).rootMultiplicity r ≤ n := by
-      have h := natDegree_le_of_dvd
-        (pow_rootMultiplicity_dvd (shiftedJacobi n α β) r) hne
-      simpa using h.trans (natDegree_shiftedJacobi_le n α β)
+      simpa using (natDegree_le_of_dvd
+        (pow_rootMultiplicity_dvd (shiftedJacobi n α β) r) hne).trans
+        (natDegree_shiftedJacobi_le n α β)
     have h0 : (shiftedJacobi n α β).rootMultiplicity 0 ≤ 1 := by
-      by_contra hm
-      have hroot := (rootMultiplicity_pos hne).mp (show
-        0 < (shiftedJacobi n α β).rootMultiplicity 0 by lia)
-      have hid := rootMultiplicity_zero_add_shiftedJacobi n α β hne hroot
+      by_contra! hm
+      have hid := rootMultiplicity_zero_add_shiftedJacobi n α β hne
+        ((rootMultiplicity_pos hne).mp (by lia))
       exact hα _ (by lia) (hbound 0) (by linarith)
     have h1 : (shiftedJacobi n α β).rootMultiplicity 1 ≤ 1 := by
-      by_contra hm
-      have hroot := (rootMultiplicity_pos hne).mp (show
-        0 < (shiftedJacobi n α β).rootMultiplicity 1 by lia)
-      have hid := rootMultiplicity_one_add_shiftedJacobi n α β hne hroot
+      by_contra! hm
+      have hid := rootMultiplicity_one_add_shiftedJacobi n α β hne
+        ((rootMultiplicity_pos hne).mp (by lia))
       exact hβ _ (by lia) (hbound 1) (by linarith)
     rw [← separable_map Complex.ofRealHom]
-    apply (nodup_roots_iff_of_splits
+    refine (nodup_roots_iff_of_splits
       ((Polynomial.map_ne_zero_iff Complex.ofReal_injective).mpr hne)
-      (IsAlgClosed.splits _)).mp
-    apply Multiset.nodup_iff_count_le_one.mpr
-    intro r
+      (IsAlgClosed.splits _)).mp (Multiset.nodup_iff_count_le_one.mpr fun r => ?_)
     rw [count_roots]
-    by_cases hr0 : r = 0
-    · subst r
-      simpa using ((eq_rootMultiplicity_map (p := shiftedJacobi n α β)
+    obtain rfl | hr0 := eq_or_ne r 0
+    · simpa using ((eq_rootMultiplicity_map (p := shiftedJacobi n α β)
         (f := Complex.ofRealHom) Complex.ofReal_injective (0 : ℝ)).ge.trans h0)
-    by_cases hr1 : r = 1
-    · subst r
-      simpa using ((eq_rootMultiplicity_map (p := shiftedJacobi n α β)
+    obtain rfl | hr1 := eq_or_ne r 1
+    · simpa using ((eq_rootMultiplicity_map (p := shiftedJacobi n α β)
         (f := Complex.ofRealHom) Complex.ofReal_injective (1 : ℝ)).ge.trans h1)
     exact rootMultiplicity_map_shiftedJacobi_le_one n α β hne r hr0 hr1
 

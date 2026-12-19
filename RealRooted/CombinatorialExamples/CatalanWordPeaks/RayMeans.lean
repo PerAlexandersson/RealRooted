@@ -156,38 +156,24 @@ private theorem near_loss_integral_bound {d : ℝ} {n : ℕ}
   have hfL : IntegrableOn f L := hf.mono_set Ioc_subset_Ioi_self
   have hfT : IntegrableOn f T := hf.mono_set (Ioi_subset_Ioi hR)
   have hLocalData := BetaMoments.near_local_integral_bound hn
-  have hg : IntegrableOn g L := hLocalData.1
   have hhFull := (BetaMoments.affine_moment (n := n) (by linarith)
     (2 * (n : ℝ) + 1) ((2 * (n : ℝ) + 1) * (n : ℝ) / 8)).1
   have hh : IntegrableOn h T :=
     (hhFull.mono_set (Ioi_subset_Ioi hR)).congr_fun (fun s _ => by dsimp [h]; ring)
       measurableSet_Ioi
-  have hcmpLocal : ∀ s ∈ L, f s ≤ g s := by
-    intro s hs
-    change s ∈ Ioc 0 (1 / 8) at hs
-    exact mul_le_mul_of_nonneg_right (nearAmplitude_local_error hd hD hS hL hs.1.le hs.2)
-      (BetaMoments.rayWeight_nonneg n hs.1.le)
-  have hcmpTail : ∀ s ∈ T, f s ≤ h s := by
-    intro s hs
-    have hs0 : 0 ≤ s := hR.trans (mem_Ioi.mp hs).le
-    exact mul_le_mul_of_nonneg_right (nearAmplitude_tail_error hd hD hS hL hs0)
-      (BetaMoments.rayWeight_nonneg n hs0)
-  have hLocalLe : (∫ s in L, f s) ≤ ∫ s in L, g s :=
-    setIntegral_mono_on hfL hg measurableSet_Ioc hcmpLocal
-  have hTailLe : (∫ s in T, f s) ≤ ∫ s in T, h s :=
-    setIntegral_mono_on hfT hh measurableSet_Ioi hcmpTail
   have hLocal : (∫ s in L, f s) / M < 71 / 100 :=
-    (div_le_div_of_nonneg_right hLocalLe hM.le).trans_lt hLocalData.2
+    (div_le_div_of_nonneg_right (setIntegral_mono_on hfL hLocalData.1 measurableSet_Ioc
+      fun s hs => mul_le_mul_of_nonneg_right
+        (nearAmplitude_local_error hd hD hS hL hs.1.le hs.2)
+        (BetaMoments.rayWeight_nonneg n hs.1.le)) hM.le).trans_lt hLocalData.2
   have hTail : (∫ s in T, f s) / M < 1 / 50 :=
-    (div_le_div_of_nonneg_right hTailLe hM.le).trans_lt (BetaMoments.near_tail_integral_bound hn)
-  have hdisj : Disjoint L T := Set.disjoint_left.mpr fun _ hs ht => (not_lt_of_ge hs.2) ht
-  have hunion : L ∪ T = Ioi 0 := Ioc_union_Ioi_eq_Ioi hR
-  have hsplit : (∫ s in Ioi (0 : ℝ), f s) = (∫ s in L, f s) + ∫ s in T, f s := by
-    calc
-      _ = ∫ s in L ∪ T, f s := by rw [hunion]
-      _ = _ := setIntegral_union hdisj measurableSet_Ioi hfL hfT
+    (div_le_div_of_nonneg_right (setIntegral_mono_on hfT hh measurableSet_Ioi fun s (hs : s ∈ T) =>
+      mul_le_mul_of_nonneg_right (nearAmplitude_tail_error hd hD hS hL (hR.trans hs.le))
+        (BetaMoments.rayWeight_nonneg n (hR.trans hs.le))) hM.le).trans_lt
+      (BetaMoments.near_tail_integral_bound hn)
   change (∫ s in Ioi (0 : ℝ), f s) / M < _
-  rw [hsplit, add_div]
+  rw [← Ioc_union_Ioi_eq_Ioi hR, setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
+    hfL hfT, add_div]
   exact (add_lt_add hLocal hTail).trans_le (by norm_num)
 
 /-- The checked near-ray mean lies within `73/100` of one in the interior

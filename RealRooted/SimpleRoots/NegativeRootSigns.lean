@@ -148,57 +148,40 @@ The converse requires additional hypotheses because `StrictInterl` allows shared
 theorem StrictInterlaces.toStrictInterl {f g : Polynomial ℝ}
     (h : StrictInterlaces f g) : StrictInterl f g := by
   obtain ⟨hflc, hglc, rf, rg, hrf, hrg, hfroot, hgroot, hshape⟩ := h
-  have hf0 := Polynomial.leadingCoeff_ne_zero.mp hflc.ne'
-  have hg0 := Polynomial.leadingCoeff_ne_zero.mp hglc.ne'
-  have hfs : f.Splits := by
-    rw [Polynomial.splits_eq_C_mul_prod hf0 rfl rf hfroot hrf.injective]
-    exact Polynomial.Splits.mul (Polynomial.Splits.C _)
-      (Polynomial.Splits.prod fun i _ => Polynomial.Splits.X_sub_C (rf i))
-  have hgs : g.Splits := by
-    rw [Polynomial.splits_eq_C_mul_prod hg0 rfl rg hgroot hrg.injective]
-    exact Polynomial.Splits.mul (Polynomial.Splits.C _)
-      (Polynomial.Splits.prod fun i _ => Polynomial.Splits.X_sub_C (rg i))
-  have hfr : (↑(List.ofFn rf) : Multiset ℝ) = f.roots := by
-    rw [List.ofFn_eq_map, ← Polynomial.roots_sort_eq_of_isRoot hf0 rfl rf hfroot hrf,
-      Multiset.sort_eq]
-  have hgr : (↑(List.ofFn rg) : Multiset ℝ) = g.roots := by
-    rw [List.ofFn_eq_map, ← Polynomial.roots_sort_eq_of_isRoot hg0 rfl rg hgroot hrg,
-      Multiset.sort_eq]
+  have key : ∀ {P : Polynomial ℝ} {r : Fin P.natDegree → ℝ}, 0 < P.leadingCoeff → StrictMono r →
+      (∀ i, P.eval (r i) = 0) → P ≠ 0 ∧ P.Splits ∧ (↑(List.ofFn r) : Multiset ℝ) = P.roots := by
+    intro P r hlc hr hroot
+    have hP := Polynomial.leadingCoeff_ne_zero.mp hlc.ne'
+    refine ⟨hP, ?_, ?_⟩
+    · rw [Polynomial.splits_eq_C_mul_prod hP rfl r hroot hr.injective]
+      exact Polynomial.Splits.mul (Polynomial.Splits.C _)
+        (Polynomial.Splits.prod fun i _ => Polynomial.Splits.X_sub_C (r i))
+    · rw [List.ofFn_eq_map, ← Polynomial.roots_sort_eq_of_isRoot hP rfl r hroot hr,
+        Multiset.sort_eq]
+  have hget : ∀ {n : ℕ} (r : Fin n → ℝ) {i : ℕ} (hi : i < n), (List.ofFn r).getD i 0 = r ⟨i, hi⟩ :=
+    fun r i hi => by simp [List.getD_eq_getElem?_getD, hi]
+  obtain ⟨hf0, hfs, hfr⟩ := key hflc hrf hfroot
+  obtain ⟨hg0, hgs, hgr⟩ := key hglc hrg hgroot
   refine ⟨⟨hf0, hfs⟩, ⟨hg0, hgs⟩, List.ofFn rf, List.ofFn rg,
     List.pairwise_ofFn.mpr (fun _ _ hij => (hrf hij).le),
     List.pairwise_ofFn.mpr (fun _ _ hij => (hrg hij).le), hfr, hgr, ?_⟩
   rcases hshape with ⟨hd, hlo, hhi⟩ | ⟨hd, hlo, hhi⟩
-  · left
-    have hlen : (List.ofFn rf).length + 1 = (List.ofFn rg).length := by
-      simpa only [List.length_ofFn] using hd.symm
-    refine ⟨hlen, listInterlaces_of_getD_bounds _ _ hlen ?_ ?_⟩
-    · intro i hi
-      have hif : i < f.natDegree := by simpa only [List.length_ofFn] using hi
-      have hig : i < (List.ofFn rg).length := by simp only [List.length_ofFn]; lia
-      simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hig,
-        List.getElem_ofFn, Fin.cast_mk, Fin.castSucc_mk, Fin.succ_mk] using (hlo ⟨i, hif⟩).le
-    · intro i hi
-      have hif : i < f.natDegree := by simpa only [List.length_ofFn] using hi
-      have hig : i + 1 < (List.ofFn rg).length := by simp only [List.length_ofFn]; lia
-      simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hig,
-        List.getElem_ofFn, Fin.cast_mk, Fin.castSucc_mk, Fin.succ_mk] using (hhi ⟨i, hif⟩).le
-  · right
-    have hlen : (List.ofFn rf).length = (List.ofFn rg).length := by
-      simpa only [List.length_ofFn] using hd.symm
-    refine ⟨hlen, listAlternates_of_getD_bounds _ _ hlen ?_ ?_⟩
-    · intro i hi
-      have hif : i < f.natDegree := by simpa only [List.length_ofFn] using hi
-      have hig : i < (List.ofFn rg).length := by lia
-      simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hig,
-        List.getElem_ofFn, Fin.cast_mk, Fin.castSucc_mk, Fin.succ_mk] using (hlo ⟨i, hif⟩).le
-    · intro i hi
-      have hif : i + 1 < f.natDegree := by simpa only [List.length_ofFn] using hi
-      have hig : i < (List.ofFn rg).length := by lia
-      have hif' : i + 1 < (List.ofFn rf).length := hi
-      rw [List.getD_eq_getElem _ _ hif', List.getD_eq_getElem _ _ hig,
-        List.getElem_ofFn, List.getElem_ofFn]
-      convert (hhi ⟨i, by lia⟩ ⟨i + 1, hif⟩ rfl).le using 1
-      congr 1
+  · have hlen : (List.ofFn rf).length + 1 = (List.ofFn rg).length := by simpa using hd.symm
+    refine Or.inl ⟨hlen, listInterlaces_of_getD_bounds _ _ hlen (fun i hi => ?_) fun i hi => ?_⟩
+    · have hif : i < f.natDegree := by simpa using hi
+      rw [hget rf hif, hget rg (by lia)]
+      exact (hlo ⟨i, hif⟩).le
+    · have hif : i < f.natDegree := by simpa using hi
+      rw [hget rf hif, hget rg (by lia)]
+      exact (hhi ⟨i, hif⟩).le
+  · have hlen : (List.ofFn rf).length = (List.ofFn rg).length := by simpa using hd.symm
+    refine Or.inr ⟨hlen, listAlternates_of_getD_bounds _ _ hlen (fun i hi => ?_) fun i hi => ?_⟩
+    · have hif : i < f.natDegree := by simpa using hi
+      rw [hget rf hif, hget rg (by lia)]
+      exact (hlo ⟨i, hif⟩).le
+    · have hif : i + 1 < f.natDegree := by simpa using hi
+      rw [hget rf hif, hget rg (by lia)]
+      exact (hhi ⟨i, by lia⟩ ⟨i + 1, hif⟩ rfl).le
 
 /-- A constant with positive leading coefficient has an empty root list. -/
 theorem HasSimpleNegativeRoots.of_natDegree_eq_zero {P : Polynomial ℝ}

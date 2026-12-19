@@ -227,44 +227,24 @@ theorem strictInterl_quadraticInterlacingTangent_pencil
   rcases ha.eq_or_lt with rfl | ha
   · simpa [quadraticInterlacingTangent, quadraticInterlacingPencil] using hGH
   by_cases hHdeg : H.natDegree = 0
-  · have hGdeg : G.natDegree = 0 := by
-      exact Nat.eq_zero_of_le_zero (by simpa [hHdeg] using hGH.natDegree_le)
-    have hFdeg : F.natDegree = 0 :=
-      Nat.eq_zero_of_le_zero (by simpa [hGdeg] using hFG.natDegree_le)
-    have hFne : F ≠ 0 := hFG.1.1
+  · have hGdeg : G.natDegree = 0 := by lia [hGH.natDegree_le]
+    have hFdeg : F.natDegree = 0 := by lia [hFG.natDegree_le]
     have hGne : G ≠ 0 := hFG.2.1.1
     have hHne : H ≠ 0 := hGH.2.1.1
-    have hAnn : HasNonnegCoeffs (quadraticInterlacingTangent F G a) :=
-      hG.add (hasNonnegCoeffs_C_mul ha.le hF)
-    have hAne : quadraticInterlacingTangent F G a ≠ 0 := by
-      simpa [quadraticInterlacingTangent, add_comm] using
-        add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-          (hasNonnegCoeffs_C_mul ha.le hF) hG hGne
-    have hAdeg : (quadraticInterlacingTangent F G a).natDegree = 0 := by
-      apply Nat.eq_zero_of_le_zero
-      calc
-        (quadraticInterlacingTangent F G a).natDegree ≤
-            max G.natDegree (C a * F).natDegree := by
-          simpa [quadraticInterlacingTangent] using
-            natDegree_add_le G (C a * F)
-        _ ≤ max 0 0 := max_le hGdeg.le
-          ((natDegree_C_mul_le a F).trans hFdeg.le)
-        _ = 0 := by simp
+    have hAne := quadraticInterlacingTangent_ne_zero_of_nonneg hF hG hGne ha
+    have hAdeg : (quadraticInterlacingTangent F G a).natDegree = 0 :=
+      Nat.eq_zero_of_le_zero ((natDegree_add_le _ _).trans
+        (max_le hGdeg.le ((natDegree_C_mul_le _ _).trans hFdeg.le)))
     have hQne : quadraticInterlacingPencil F G H a ≠ 0 := by
       have hsum : C (2 * a) * G + C (a ^ 2) * F + H ≠ 0 :=
         add_ne_zero_of_hasNonnegCoeffs_of_right_ne_zero
-          ((hasNonnegCoeffs_C_mul (mul_nonneg (by norm_num) ha.le) hG).add
+          ((hasNonnegCoeffs_C_mul (by positivity) hG).add
             (hasNonnegCoeffs_C_mul (sq_nonneg a) hF)) hH hHne
-      simpa [quadraticInterlacingPencil, add_comm, add_left_comm,
-        add_assoc] using hsum
-    have hQdeg : (quadraticInterlacingPencil F G H a).natDegree = 0 := by
-      have hFleH : F.natDegree ≤ H.natDegree := by simp [hFdeg, hHdeg]
-      have hGleH : G.natDegree ≤ H.natDegree := by simp [hGdeg, hHdeg]
-      exact (natDegree_quadraticInterlacingPencil_eq
-        hF hG hH hHne hFleH hGleH ha.le).trans hHdeg
+      simpa [quadraticInterlacingPencil, add_comm, add_left_comm, add_assoc] using hsum
     exact StrictInterl.of_degree_zero_degree_zero hAne
-      (isRealRooted_of_deg_zero hAne hAdeg).2 hQne (hsplits a ha.le)
-      hAdeg hQdeg
+      (isRealRooted_of_deg_zero hAne hAdeg).2 hQne (hsplits a ha.le) hAdeg
+      ((natDegree_quadraticInterlacingPencil_eq hF hG hH hHne (by lia) (by lia) ha.le).trans
+        hHdeg)
   · exact strictInterl_quadraticInterlacingTangent_pencil_of_pos_natDegree
       hF hG hH hFG hGH hsplits hHdeg ha
 

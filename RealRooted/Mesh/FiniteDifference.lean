@@ -929,48 +929,31 @@ theorem meshDifference_meshGE_one {p : ℝ[X]} {α β : ℝ}
   have hlam_gt (k : ℕ) : 1 < lam k := by
     norm_num [lam]
     positivity
-  have hlam_pos (k : ℕ) : 0 < lam k := lt_trans zero_lt_one (hlam_gt k)
-  have hlam_ne (k : ℕ) : lam k ≠ 1 := ne_of_gt (hlam_gt k)
   have hlam_lim : Filter.Tendsto lam Filter.atTop (nhds 1) := by
     simpa [lam] using (tendsto_const_nhds (x := (1 : ℝ))).add
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   let F : ℕ → ℝ[X] := fun k => meshDifference α (lam k) p
   let G : ℕ → ℝ[X] := fun k => (F k).comp (X - C β)
-  have hβ : 0 < β := lt_of_lt_of_le hα hαβ
   have hstable (k : ℕ) : IsUpperHalfPlaneStablePencil (G k) (F k) := by
-    have hmesh : (F k).MeshGE β :=
-      meshDifference_meshGE_of_ne_one hα (hlam_pos k) (hlam_ne k) hp hαβ
-    have hF0 : F k ≠ 0 := by
-      intro hz
-      have hlc := meshDifference_leadingCoeff_of_ne_one p α (lam k) (hlam_ne k)
-      rw [← show F k = meshDifference α (lam k) p from rfl, hz,
-        leadingCoeff_zero] at hlc
-      exact (mul_ne_zero (sub_ne_zero.mpr (Ne.symm (hlam_ne k)))
+    have hF0 : F k ≠ 0 := fun hz => by
+      have hlc := meshDifference_leadingCoeff_of_ne_one p α (lam k) (hlam_gt k).ne'
+      rw [← show F k = meshDifference α (lam k) p from rfl, hz, leadingCoeff_zero] at hlc
+      exact (mul_ne_zero (sub_ne_zero.mpr (hlam_gt k).ne)
         (leadingCoeff_ne_zero.mpr hp0)) hlc.symm
-    exact (((Polynomial.MeshGE.iff_eq_zero_or_stablePencil hβ).1 hmesh).resolve_left
-      hF0)
+    exact (((Polynomial.MeshGE.iff_eq_zero_or_stablePencil (hα.trans_le hαβ)).1
+      (meshDifference_meshGE_of_ne_one hα (zero_lt_one.trans (hlam_gt k)) (hlam_gt k).ne'
+        hp hαβ)).resolve_left hF0)
   have hFdeg (k : ℕ) : (F k).natDegree ≤ p.natDegree :=
     meshDifference_natDegree_le p α (lam k)
-  have hGdeg (k : ℕ) : (G k).natDegree ≤ p.natDegree := by
-    calc
-      (G k).natDegree ≤ (F k).natDegree * (X - C β : ℝ[X]).natDegree :=
-        natDegree_comp_le
-      _ = (F k).natDegree := by simp
-      _ ≤ p.natDegree := hFdeg k
   have hFeval (z : ℂ) : Filter.Tendsto
       (fun k => (complexify (F k)).eval z) Filter.atTop
         (nhds ((complexify (meshDifference α 1 p)).eval z)) :=
     meshDifference_tendsto_eval_complexify p α hlam_lim z
-  have hGeval (z : ℂ) : Filter.Tendsto
-      (fun k => (complexify (G k)).eval z) Filter.atTop
-        (nhds ((complexify ((meshDifference α 1 p).comp (X - C β))).eval z)) := by
-    simpa [G, F, eval_complexify_comp_X_sub_C] using
-      hFeval (z - (β : ℂ))
-  have hlim : IsUpperHalfPlaneStablePencil
-      ((meshDifference α 1 p).comp (X - C β)) (meshDifference α 1 p) :=
-    IsUpperHalfPlaneStablePencil.of_tendsto_eval_of_natDegree_le hstable hGdeg hFdeg
-      hGeval hFeval hT0
-  exact (Polynomial.MeshGE.iff_eq_zero_or_stablePencil hβ).2 (Or.inr hlim)
+  exact (Polynomial.MeshGE.iff_eq_zero_or_stablePencil (hα.trans_le hαβ)).2 (Or.inr
+    (IsUpperHalfPlaneStablePencil.of_tendsto_eval_of_natDegree_le hstable
+      (fun k => (natDegree_comp_le.trans (by simp)).trans (hFdeg k)) hFdeg
+      (fun z => by simpa [G, F, eval_complexify_comp_X_sub_C] using hFeval (z - (β : ℂ)))
+      hFeval hT0))
 
 /-- Brändén--Krasikov--Shapiro Theorem 2: a positive finite difference preserves
 every mesh lower bound at least as large as its step. -/

@@ -56,39 +56,21 @@ theorem natDegree_le_finrank_ker_sylvesterMap_of_dvd
   have ha0 : a ≠ 0 := by intro h; exact hp (by rw [ha, h, mul_zero])
   have hdeg : g.natDegree + a.natDegree = n := by rw [← natDegree_mul hg ha0, ← ha, hn]
   have hd : g.natDegree ≤ n := by lia
-  have haDeg : a.natDegree ≤ n - g.natDegree := by lia
   have hbDeg : b.natDegree ≤ n - g.natDegree := by
     by_cases hz : b = 0
     · simp only [hz, natDegree_zero, Nat.zero_le]
     · have h := hq
       rw [hb, natDegree_mul hg hz] at h
       lia
-  let S := sylvesterMap p q hn.le hq
-  let F : K[X]_g.natDegree →ₗ[K] LinearMap.ker S :=
-    { toFun := fun h =>
-        ⟨(⟨a * h.val, mul_mem_degreeLT_of_natDegree_le hd a haDeg h⟩,
-          ⟨-(b * h.val), Submodule.neg_mem _
-            (mul_mem_degreeLT_of_natDegree_le hd b hbDeg h)⟩), by
-          apply Subtype.ext
-          change p * (-(b * h.val)) + q * (a * h.val) = 0
-          rw [ha, hb]
-          ring⟩
-      map_add' := by
-        intro x y
-        apply Subtype.ext
-        apply Prod.ext <;> apply Subtype.ext
-        · change a * (x.val + y.val) = a * x.val + a * y.val
-          exact mul_add _ _ _
-        · change -(b * (x.val + y.val)) = -(b * x.val) + -(b * y.val)
-          rw [mul_add, neg_add_rev, add_comm]
-      map_smul' := by
-        intro c x
-        apply Subtype.ext
-        apply Prod.ext <;> apply Subtype.ext
-        · change a * (c • x.val) = c • (a * x.val)
-          exact mul_smul_comm _ _ _
-        · change -(b * (c • x.val)) = c • (-(b * x.val))
-          rw [mul_smul_comm, smul_neg] }
+  let ψ (c : K[X]) (hc : c.natDegree ≤ n - g.natDegree) : K[X]_g.natDegree →ₗ[K] K[X]_n :=
+    LinearMap.codRestrict _ (LinearMap.mulLeft K c ∘ₗ (degreeLT K _).subtype)
+      fun h => mul_mem_degreeLT_of_natDegree_le hd c hc h
+  let F := LinearMap.codRestrict (LinearMap.ker (sylvesterMap p q hn.le hq))
+    ((ψ a (by lia)).prod (-ψ b hbDeg)) fun h => by
+      apply Subtype.ext
+      change p * (-(b * h.val)) + q * (a * h.val) = 0
+      rw [ha, hb]
+      ring
   have hF : Function.Injective F := by
     intro x y h
     apply Subtype.ext

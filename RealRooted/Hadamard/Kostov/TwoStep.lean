@@ -82,51 +82,34 @@ lemma two_double_root_degree (F : ℝ[X]) (hF : F ≠ 0) (h0 : F.eval 0 = 0) (h1
     (k : ℕ) (halt : Alt F k) : k + 6 ≤ F.natDegree := by
   have hcop : ∀ a b : ℝ, a ≠ b → IsCoprime (X - C a) (X - C b) := fun a b hab =>
     isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.mpr hab).isUnit
-  have d0 : X - C 0 ∣ F := dvd_iff_isRoot.mpr h0
-  have d1 : X - C 1 ∣ F := dvd_iff_isRoot.mpr h1
-  have dt := sq_dvd_of_eval_deriv F t hFt hF't
-  have ds := sq_dvd_of_eval_deriv F s hFs hF's
-  have c01 := hcop 0 1 (by norm_num)
-  have c0t := (hcop 0 t ht0.ne).pow_right (n := 2)
-  have c0s := (hcop 0 s hs0.ne).pow_right (n := 2)
-  have c1t := (hcop 1 t ht1.ne').pow_right (n := 2)
-  have c1s := (hcop 1 s hs1.ne').pow_right (n := 2)
-  have cts := (hcop t s hts).pow (m := 2) (n := 2)
-  have hdvd : (X - C 0) * (X - C 1) * (X - C t) ^ 2 * (X - C s) ^ 2 ∣ F := by
-    exact IsCoprime.mul_dvd ((c0s.mul_left c1s).mul_left cts)
-      (IsCoprime.mul_dvd (c0t.mul_left c1t) (IsCoprime.mul_dvd c01 d0 d1) dt) ds
-  obtain ⟨F4, hFeq'⟩ := hdvd
+  obtain ⟨F4, hFeq'⟩ : (X - C 0) * (X - C 1) * (X - C t) ^ 2 * (X - C s) ^ 2 ∣ F :=
+    IsCoprime.mul_dvd
+      (((hcop 0 s hs0.ne).pow_right.mul_left (hcop 1 s hs1.ne').pow_right).mul_left
+        ((hcop t s hts).pow (m := 2) (n := 2)))
+      (IsCoprime.mul_dvd ((hcop 0 t ht0.ne).pow_right.mul_left (hcop 1 t ht1.ne').pow_right)
+        (IsCoprime.mul_dvd (hcop 0 1 (by norm_num)) (dvd_iff_isRoot.mpr h0)
+          (dvd_iff_isRoot.mpr h1))
+        (sq_dvd_of_eval_deriv F t hFt hF't))
+      (sq_dvd_of_eval_deriv F s hFs hF's)
   have hF4ne : F4 ≠ 0 := by rintro rfl; simp_all
-  have hmon : ((X - C 0) * (X - C 1) * (X - C t) ^ 2 * (X - C s) ^ 2 : ℝ[X]).Monic :=
-    (((monic_X_sub_C 0).mul (monic_X_sub_C 1)).mul ((monic_X_sub_C t).pow 2)).mul
-      ((monic_X_sub_C s).pow 2)
-  have hdeg6 : ((X - C 0) * (X - C 1) * (X - C t) ^ 2 * (X - C s) ^ 2 : ℝ[X]).natDegree = 6 := by
-    rw [natDegree_mul (by exact (((monic_X_sub_C 0).mul (monic_X_sub_C 1)).mul
-        ((monic_X_sub_C t).pow 2)).ne_zero) ((monic_X_sub_C s).pow 2).ne_zero,
-      natDegree_mul (by exact ((monic_X_sub_C 0).mul (monic_X_sub_C 1)).ne_zero)
-        ((monic_X_sub_C t).pow 2).ne_zero,
-      natDegree_mul (monic_X_sub_C 0).ne_zero (monic_X_sub_C 1).ne_zero, natDegree_pow,
-      natDegree_pow, natDegree_X_sub_C, natDegree_X_sub_C, natDegree_X_sub_C, natDegree_X_sub_C]
-  have hdeg : F.natDegree = 6 + F4.natDegree := by rw [hFeq', hmon.natDegree_mul' hF4ne, hdeg6]
+  have hdeg : F.natDegree = 6 + F4.natDegree := by
+    rw [hFeq', natDegree_mul (left_ne_zero_of_mul (hFeq' ▸ hF)) hF4ne]
+    congr 1
+    compute_degree!
   obtain ⟨p, hp0, hp1, hinc, halt⟩ := halt
   have hpin : ∀ i ≤ k, 0 < p i ∧ p i < 1 := fun i hi =>
     ⟨lt_of_lt_of_le hp0 (chain_le hinc 0 i (Nat.zero_le _) hi),
       lt_of_le_of_lt (chain_le hinc i k hi le_rfl) hp1⟩
-  have hw : ∀ i ≤ k, (p i - 0) * (p i - 1) * (p i - t) ^ 2 * (p i - s) ^ 2 ≤ 0 := by
-    intro i hi; obtain ⟨a1, a2⟩ := hpin i hi
-    have : (p i - 0) * (p i - 1) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
-    exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg this (sq_nonneg _))
-      (sq_nonneg _)
+  have hw : ∀ i ≤ k, (p i - 0) * (p i - 1) * (p i - t) ^ 2 * (p i - s) ^ 2 ≤ 0 := fun i hi => by
+    obtain ⟨a1, a2⟩ := hpin i hi
+    nlinarith [mul_nonneg (mul_nonneg a1.le (sub_nonneg.2 a2.le))
+      (mul_nonneg (sq_nonneg (p i - t)) (sq_nonneg (p i - s)))]
   have hk := le_natDegree_of_alt F4 hF4ne p k hinc (fun i hi => by
     have := halt i hi
     rw [hFeq'] at this
     simp only [eval_mul, eval_X, eval_sub, eval_C, eval_pow] at this
     by_contra hge; push Not at hge
-    have : 0 ≤ ((p i - 0) * (p i - 1) * (p i - t) ^ 2 * (p i - s) ^ 2) *
-        ((p (i + 1) - 0) * (p (i + 1) - 1) * (p (i + 1) - t) ^ 2 * (p (i + 1) - s) ^ 2) *
-        (F4.eval (p i) * F4.eval (p (i + 1))) :=
-      mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (hw i hi.le) (hw (i + 1) hi)) hge
-    linarith)
+    nlinarith [mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (hw i hi.le) (hw (i + 1) hi)) hge])
   lia
 
 /-- Reflection of double roots: if `P(1 - y) = e P(y)` and `P` has a double zero at `t`, it has a

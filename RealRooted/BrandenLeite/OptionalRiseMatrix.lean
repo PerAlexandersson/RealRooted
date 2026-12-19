@@ -256,51 +256,22 @@ theorem optionalRiseMatrix_apply
       else 0 := by
   induction as generalizing i j with
   | nil =>
-      rw [optionalRiseMatrix_nil]
-      by_cases hij : i = j
-      · subst j
-        simp
-      · have hval : i.val ≠ j.val := fun h => hij (Fin.ext h)
-        rcases lt_or_gt_of_ne hval with hijlt | hjilt
-        · rw [ite_eq_right (Nat.not_le_of_lt hijlt)]
-          simp [hij]
-        · rw [ite_eq_left (Nat.le_of_lt hjilt)]
-          have hsub : 0 < i.val - j.val := Nat.sub_pos_of_lt hjilt
-          obtain ⟨q, hq⟩ := Nat.exists_eq_succ_of_ne_zero hsub.ne'
-          rw [hq]
-          simp [hij, orderedOptionalRiseCoefficient]
+    rw [optionalRiseMatrix_nil, Matrix.one_apply]
+    rcases lt_trichotomy i.val j.val with h | h | h
+    · simp [Fin.ext_iff, h.ne, Nat.not_le_of_lt h]
+    · simp [Fin.ext_iff, h]
+    · obtain ⟨m, hm⟩ : ∃ m, i.val - j.val = m + 1 := ⟨i.val - j.val - 1, by lia⟩
+      simp [Fin.ext_iff, h.le, h.ne', hm, orderedOptionalRiseCoefficient]
   | cons a as ih =>
-      rw [optionalRiseMatrix_cons,
-        optionalRiseMatrixFactor_mul_apply]
-      by_cases hji : j.val ≤ i.val
-      · rw [ite_eq_left hji]
-        by_cases hij : i = j
-        · subst j
-          rw [ih, ite_eq_left (le_refl i.val)]
-          by_cases hi : 0 < i.val
-          · rw [ite_eq_left hi, ih, ite_eq_right (by simp; lia)]
-            simp
-          · rw [ite_eq_right hi]
-            simp
-        · have hji' : j.val < i.val := lt_of_le_of_ne hji (Ne.symm
-            (fun h => hij (Fin.ext h)))
-          have hi : 0 < i.val := lt_of_le_of_lt (Nat.zero_le j.val) hji'
-          let p : Fin (N + 1) := ⟨i.val - 1, by lia⟩
-          have hjp : j.val ≤ p.val := by simp only [p]; lia
-          rw [ite_eq_left hi, ih, ih, ite_eq_left hji, ite_eq_left hjp]
-          have hlag : i.val - j.val = (i.val - j.val - 1) + 1 := by lia
-          rw [hlag, orderedOptionalRiseCoefficient]
-          congr 2
-          · lia
-      · rw [ite_eq_right hji]
-        have hijlt : i.val < j.val := Nat.lt_of_not_ge hji
-        rw [ih, ite_eq_right (Nat.not_le_of_lt hijlt)]
-        by_cases hi : 0 < i.val
-        · rw [ite_eq_left hi, ih, ite_eq_right]
-          · simp
-          · simp
-            lia
-        · rw [ite_eq_right hi, add_zero]
+    rw [optionalRiseMatrix_cons, optionalRiseMatrixFactor_mul_apply, ih, ih]
+    have hcond : (0 < i.val ∧ j.val ≤ i.val - 1) ↔ j.val < i.val := by lia
+    simp only [mul_ite, mul_zero, ← ite_and, hcond]
+    rcases lt_trichotomy i.val j.val with h | h | h
+    · simp [Nat.not_le_of_lt h, Nat.not_lt_of_gt h]
+    · simp [h]
+    · rw [ite_eq_left h.le, ite_eq_left h.le, ite_eq_left h,
+        show i.val - j.val = (i.val - j.val - 1) + 1 by lia, orderedOptionalRiseCoefficient,
+        ite_eq_left (by lia), show i.val - 1 - j.val = i.val - j.val - 1 by lia]
 
 @[simp]
 theorem optionalRiseMatrix_apply_self

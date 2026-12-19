@@ -39,7 +39,7 @@ private lemma strictMono_val_ge {N s : ℕ} {f : Fin s → Fin N} (hf : StrictMo
     change (f 0).1 + (a.1 - 0) ≤ (f a).1 at hstep
     lia
 
-private lemma admissible_minor_pos_contiguous_cols {N r s : ℕ} {M : Matrix (Fin N) (Fin N) ℝ}
+private theorem admissible_minor_pos_contiguous_cols {N r s : ℕ} {M : Matrix (Fin N) (Fin N) ℝ}
     (hs1 : 1 ≤ s) (hsr : s ≤ r)
     (hprev : ∀ ⦃t : ℕ⦄, t < s → ∀ ⦃rows cols : Fin t → Fin N⦄,
       StrictMono rows → StrictMono cols → IsAdmissibleMinor rows cols →
@@ -53,46 +53,31 @@ private lemma admissible_minor_pos_contiguous_cols {N r s : ℕ} {M : Matrix (Fi
   let A : Matrix (Fin (N - k₀)) (Fin s) ℝ :=
     M.submatrix (fun i : Fin (N - k₀) ↦ ⟨k₀ + i.1, by lia⟩)
       (fun j : Fin s ↦ ⟨k₀ + j.1, by lia⟩)
+  have h0 : ∀ a : Fin s, (rows ⟨0, by lia⟩).1 ≤ (rows a).1 :=
+    fun a ↦ hrows.monotone (Nat.zero_le a.1)
   have hA_prev : ∀ ⦃r' : Fin (s - 1) → Fin (N - k₀)⦄, StrictMono r' →
-      0 < (A.submatrix r' (fun j : Fin (s - 1) ↦ ⟨j.1, by lia⟩)).det := by
-    intro r' hr'
-    let rowsM : Fin (s - 1) → Fin N := fun a ↦ ⟨k₀ + (r' a).1, by lia⟩
-    let colsM : Fin (s - 1) → Fin N := fun b ↦ ⟨k₀ + b.1, by lia⟩
-    have hsub : A.submatrix r' (fun j : Fin (s - 1) ↦ ⟨j.1, by lia⟩) =
-        M.submatrix rowsM colsM := by
-      ext a b; rfl
-    rw [hsub]
-    refine hprev (by lia) ?_ ?_ ?_
-    · intro a b hab; exact Nat.add_lt_add_left (hr' hab) k₀
-    · intro a b hab; exact Nat.add_lt_add_left hab k₀
-    · intro a
-      have hge := strictMono_val_ge hr' a
-      change k₀ + a.1 ≤ k₀ + (r' a).1
-      lia
+      0 < (A.submatrix r' (fun j : Fin (s - 1) ↦ ⟨j.1, by lia⟩)).det := fun r' hr' ↦
+    hprev (by lia) (rows := fun a ↦ ⟨k₀ + (r' a).1, by lia⟩) (cols := fun b ↦ ⟨k₀ + b.1, by lia⟩)
+      (fun a b hab ↦ Nat.add_lt_add_left (hr' hab) k₀) (fun a b hab ↦ Nat.add_lt_add_left hab k₀)
+      fun a ↦ by
+        have := strictMono_val_ge hr' a
+        change k₀ + a.1 ≤ k₀ + (r' a).1
+        lia
   have hA_contig : ∀ ⦃i₀ : ℕ⦄ (hi : i₀ + s ≤ N - k₀),
-      0 < (A.submatrix (fun a : Fin s ↦ ⟨i₀ + a.1, by lia⟩) id).det := by
-    intro i₀ hi
-    have hsub : A.submatrix (fun a : Fin s ↦ ⟨i₀ + a.1, by lia⟩) id =
-        M.submatrix (fun a : Fin s ↦ ⟨(k₀ + i₀) + a.1, by lia⟩)
-          (fun b : Fin s ↦ ⟨k₀ + b.1, by lia⟩) := by
-      ext a b; simp only [A, submatrix_apply, id_eq]; congr 1; ext; dsimp; lia
-    rw [hsub]
-    exact hcontig hs1 hsr (by lia) (by lia)
-  let rowsA : Fin s → Fin (N - k₀) := fun a ↦ ⟨(rows a).1 - k₀, by lia⟩
-  have hrowsA : StrictMono rowsA := by
-    intro a b hab
-    have hlt : (rows a).1 < (rows b).1 := hrows hab
-    have h0a : (rows ⟨0, by lia⟩).1 ≤ (rows a).1 := hrows.monotone (Nat.zero_le a.1)
-    change (rows a).1 - k₀ < (rows b).1 - k₀
-    lia
-  have hmat : M.submatrix rows (fun b : Fin s ↦ ⟨k₀ + b.1, by lia⟩) =
-      A.submatrix rowsA id := by
-    ext a b
-    have h0a : (rows ⟨0, by lia⟩).1 ≤ (rows a).1 := hrows.monotone (Nat.zero_le a.1)
-    simp only [A, rowsA, submatrix_apply, id_eq]
-    congr 1; ext; dsimp; lia
-  rw [hmat]
-  exact det_submatrix_pos_of_fekete hA_prev hA_contig hrowsA
+      0 < (A.submatrix (fun a : Fin s ↦ ⟨i₀ + a.1, by lia⟩) id).det := fun i₀ hi ↦ by
+    convert hcontig hs1 hsr (n₀ := k₀ + i₀) (k₀ := k₀) (by lia) (by lia) using 2
+    ext a b; simp only [A, submatrix_apply, id_eq]; congr 1; ext; dsimp; lia
+  have hrowsA : StrictMono (fun a : Fin s ↦ (⟨(rows a).1 - k₀, by lia⟩ : Fin (N - k₀))) :=
+    fun a b hab ↦ by
+      have := Fin.lt_def.mp (hrows hab)
+      have := h0 a
+      change (rows a).1 - k₀ < (rows b).1 - k₀
+      lia
+  convert det_submatrix_pos_of_fekete hA_prev hA_contig hrowsA using 2
+  ext a b
+  have := h0 a
+  simp only [A, submatrix_apply, id_eq]
+  congr 1; ext; dsimp; lia
 
 /-- Inserting an interior column preserves admissibility when there is no zero cut. -/
 private lemma inserted_columns_le_rows {N t : ℕ} {rows cols : Fin (t + 2) → Fin N}

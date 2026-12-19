@@ -131,30 +131,17 @@ theorem not_isRoot_hessenbergVector_succ_zero (hA : A.IsTP2)
     rw [hr', hr.eq_zero, mul_zero, add_zero] at h1
     rw [h1]
     exact Finset.sum_congr rfl fun j _ => by rw [hrow (Fin.zero_le j)]
-  have hzero : ∀ j, (f j).eval r = 0 := by
-    rcases lt_or_gt_of_ne hder with hneg | hpos
-    · have hnn : ∀ j, 0 ≤ (f j).eval r := fun j => by
-        nlinarith [hsign j]
-      intro j
-      have := (Finset.sum_eq_zero_iff_of_nonneg fun j _ => mul_nonneg (hc j).le (hnn j)).mp hsum j
-        (Finset.mem_univ j)
-      exact (mul_eq_zero.mp this).resolve_left (hc j).ne'
-    · have hnp : ∀ j, (f j).eval r ≤ 0 := fun j => by
-        nlinarith [hsign j]
-      intro j
-      have := (Finset.sum_eq_zero_iff_of_nonpos fun j _ =>
-        mul_nonpos_of_nonneg_of_nonpos (hc j).le (hnp j)).mp hsum j (Finset.mem_univ j)
-      exact (mul_eq_zero.mp this).resolve_left (hc j).ne'
-  have hvec := eval_hessenbergVector A r k
-  have hzero' : (A + r • runJ n ℝ) ^ k *ᵥ (fun _ => (1 : ℝ)) = 0 := by
-    rw [← hvec]
-    funext j
-    exact hzero j
+  have hsum' : ∑ j, A j j * ((f j).eval r * (f 0).derivative.eval r) = 0 := by
+    simpa [← mul_assoc, ← Finset.sum_mul] using congrArg (· * (f 0).derivative.eval r) hsum
+  have hzero : ∀ j, (f j).eval r = 0 := fun j => by
+    have := (Finset.sum_eq_zero_iff_of_nonpos fun j _ =>
+      mul_nonpos_of_nonneg_of_nonpos (hc j).le (hsign j)).mp hsum' j (Finset.mem_univ j)
+    exact (mul_eq_zero.mp ((mul_eq_zero.mp this).resolve_left (hc j).ne')).resolve_right hder
   have hdetM : ((A + r • runJ n ℝ) ^ k).det ≠ 0 := by
     rw [Matrix.det_pow, det_add_smul_runJ_eq hn hrow]
     exact pow_ne_zero _ hdet.ne'
-  have := Matrix.eq_zero_of_mulVec_eq_zero hdetM hzero'
-  exact one_ne_zero (congrFun this 0)
+  exact one_ne_zero (congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdetM
+    ((eval_hessenbergVector A r k).symm.trans (funext hzero))) 0)
 
 /-- The first coordinate of every stage has simple roots. -/
 theorem hasSimpleRoots_hessenbergVector_zero (hA : A.IsTP2)

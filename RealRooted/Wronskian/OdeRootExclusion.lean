@@ -134,46 +134,29 @@ theorem isRoot_lt_of_second_order_ode_of_leadingCoeff_pos
     (hU_sign :
       0 < 2 * a.eval U * p.derivative.eval U + b.eval U * p.eval U) :
     r < L := by
-  have hp_ne : p ≠ 0 := by
-    intro hp_zero
-    subst p
-    simp at hpos
-  have hode' :
-      a * p.derivative.derivative + b * p.derivative + (-C lam) * p = 0 := by
+  have hp_ne : p ≠ 0 := leadingCoeff_ne_zero.1 hpos.ne'
+  have hode' : a * p.derivative.derivative + b * p.derivative + (-C lam) * p = 0 := by
     simpa only [sub_eq_add_neg, neg_mul] using hode
   have hder_ne : p.derivative.eval r ≠ 0 :=
     Polynomial.eval_derivative_ne_zero_of_second_order_ode hp_ne hode' hr har.ne
   have hmult : p.rootMultiplicity r = 1 := by
-    have hmult_pos : 0 < p.rootMultiplicity r :=
-      (rootMultiplicity_pos hp_ne).mpr hr
-    have hmult_le : p.rootMultiplicity r ≤ 1 := by
-      by_contra hle
-      have hmultiple : 1 < p.rootMultiplicity r := by lia
-      have hder_root :=
-        ((one_lt_rootMultiplicity_iff_isRoot hp_ne).mp hmultiple).2
-      exact hder_ne hder_root.eq_zero
+    have := (rootMultiplicity_pos hp_ne).mpr hr
+    have := not_lt.1 fun h =>
+      hder_ne ((one_lt_rootMultiplicity_iff_isRoot hp_ne).mp h).2.eq_zero
     lia
-  have hr_mem : r ∈ p.roots := (mem_roots hp_ne).mpr hr
   have hcount : p.roots.count r = 1 := by rwa [count_roots]
   have hder_pos : 0 < p.derivative.eval r := by
-    rw [hp.eval_derivative_at_root_of_roots_count_one r hr_mem hcount]
-    apply mul_pos hpos
-    apply Multiset.prod_pos
-    intro y hy
+    rw [hp.eval_derivative_at_root_of_roots_count_one r ((mem_roots hp_ne).mpr hr) hcount]
+    refine mul_pos hpos (Multiset.prod_pos fun y hy => ?_)
     obtain ⟨s, hs, rfl⟩ := Multiset.mem_map.mp hy
-    have hs_mem : s ∈ p.roots := Multiset.mem_of_mem_erase hs
-    have hsr : s ≤ r := hrightmost s ((mem_roots hp_ne).mp hs_mem)
-    have hsr_ne : s ≠ r := by
-      intro hsr_eq
-      subst s
-      have hcount_pos : 0 < (p.roots.erase r).count r :=
-        Multiset.count_pos.mpr hs
-      rw [Multiset.count_erase_self, hcount] at hcount_pos
-      norm_num at hcount_pos
-    exact sub_pos.mpr (lt_of_le_of_ne hsr hsr_ne)
-  apply isRoot_lt_of_second_order_ode hp hode hr hrightmost hrU hdisc
-  · nlinarith
-  · exact hU_sign
+    refine sub_pos.mpr (lt_of_le_of_ne
+      (hrightmost s ((mem_roots hp_ne).mp (Multiset.mem_of_mem_erase hs))) fun h => ?_)
+    subst h
+    have := Multiset.count_pos.mpr hs
+    rw [Multiset.count_erase_self, hcount] at this
+    norm_num at this
+  refine isRoot_lt_of_second_order_ode hp hode hr hrightmost hrU hdisc ?_ hU_sign
+  nlinarith
 
 /-- Every root lies to the left of `L` if all roots are at most `U`, `a` is
 negative at any root in `[L, U]`, the ODE discriminant is positive throughout

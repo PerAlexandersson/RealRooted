@@ -99,37 +99,25 @@ private theorem quartic_add_two_no_common_root {a b c : ℝ}
   let R := insertionRow (markedBlockWeights (C a * X ^ 2 + C b * X ^ 3 + C c * X ^ 4))
   have hnn := hasNonnegCoeffs_insertionRow_quartic ha hb hc
   have href := strictInterl_mul_X_of_strictInterl_of_nonneg hnext (hnn (n + 2)) (hnn (n + 3))
-  have h₀ := hold.toInterl.mul_X_both
-  have h₁ := hprev.toInterl.mul_X_both
   intro x hx
-  have hxzero : (R (n + 2)).eval x = 0 := hx.1.eq_zero
-  have hx' : (X * R (n + 2)).IsRoot x := by simp [IsRoot.def, hxzero]
+  have hxzero := hx.1.eq_zero
   have hne : (R (n + 3)).eval x ≠ 0 := fun hz => hno x ⟨hx.1, hz⟩
   have hright := (hnn (n + 3)).pos_leadingCoeff hnext.2.1.1
-  have hsign₀ : 0 ≤ (X * R n).eval x * (R (n + 3)).eval x := by
-    exact eval_mul_eval_nonneg_of_strictInterl_right
-      (h₀.toStrictInterl_of_ne (mul_ne_zero X_ne_zero hold.1.1)
-        (mul_ne_zero X_ne_zero hold.2.1.1)) href
-      ((hnn n).X_mul.pos_leadingCoeff (mul_ne_zero X_ne_zero hold.1.1)) hright hx'
-  have hsign₁ : 0 ≤ (X * R (n + 1)).eval x * (R (n + 3)).eval x := by
-    exact eval_mul_eval_nonneg_of_strictInterl_right
-      (h₁.toStrictInterl_of_ne (mul_ne_zero X_ne_zero hprev.1.1)
-        (mul_ne_zero X_ne_zero hprev.2.1.1)) href
-      ((hnn (n + 1)).X_mul.pos_leadingCoeff (mul_ne_zero X_ne_zero hprev.1.1)) hright hx'
-  have hpos := mul_self_pos.mpr hne
+  have hsign (m : ℕ) (hm : StrictInterl (R m) (R (n + 2))) :
+      0 ≤ x * (R m).eval x * (R (n + 3)).eval x := by
+    simpa using eval_mul_eval_nonneg_of_strictInterl_right
+      (hm.toInterl.mul_X_both.toStrictInterl_of_ne (mul_ne_zero X_ne_zero hm.1.1)
+        (mul_ne_zero X_ne_zero hm.2.1.1)) href
+      ((hnn m).X_mul.pos_leadingCoeff (mul_ne_zero X_ne_zero hm.1.1)) hright
+      (root_mul.mpr (Or.inr hx.1))
   have heq := hx.2.eq_zero
   rw [insertionRow_quartic_add_four] at heq
-  change (R (n + 3) + C (2 * a * (n + 3)) * X * R (n + 2) +
-    C (3 * b * (n + 3) * (n + 2)) * X * R (n + 1) +
-    C (4 * c * (n + 3) * (n + 2) * (n + 1)) * X * R n).eval x = 0 at heq
   simp only [eval_add, eval_mul, eval_C, eval_X, hxzero, mul_zero, add_zero] at heq
-  have hsum := congrArg (fun y : ℝ => y * (R (n + 3)).eval x) heq
-  have hterm₀ := mul_nonneg
-    (show 0 ≤ 4 * c * (n + 3 : ℝ) * (n + 2) * (n + 1) by positivity) hsign₀
-  have hterm₁ := mul_nonneg
-    (show 0 ≤ 3 * b * (n + 3 : ℝ) * (n + 2) by positivity) hsign₁
-  simp only [eval_mul, eval_X] at hterm₀ hterm₁
-  nlinarith only [hsum, hpos, hterm₀, hterm₁]
+  have h₀ := mul_nonneg (show 0 ≤ 4 * c * (n + 3 : ℝ) * (n + 2) * (n + 1) by positivity)
+    (hsign _ hold)
+  have h₁ := mul_nonneg (show 0 ≤ 3 * b * (n + 3 : ℝ) * (n + 2) by positivity) (hsign _ hprev)
+  nlinarith only [congrArg (fun y : ℝ => y * (R (n + 3)).eval x) heq, mul_self_pos.mpr hne,
+    h₀, h₁]
 
 /-- Genuine strict adjacency implies genuine strict distance-two alternation for
 quartic rows. The adjacent hypothesis is the remaining target in the square region. -/
