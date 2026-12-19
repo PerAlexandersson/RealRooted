@@ -42,44 +42,30 @@ theorem sum_abs_coeff_inv_le {C : PowerSeries ℝ} (h0 : PowerSeries.constantCoe
     ∑ k ∈ Finset.range (n + 1), |PowerSeries.coeff k C⁻¹| ≤ 2 - (1 / 2) ^ n := by
   obtain ⟨b, hb⟩ : ∃ b : ℕ → ℝ, ∀ k, b k = PowerSeries.coeff k C⁻¹ := ⟨_, fun _ => rfl⟩
   obtain ⟨a, ha⟩ : ∃ a : ℕ → ℝ, ∀ k, a k = PowerSeries.coeff k C := ⟨_, fun _ => rfl⟩
-  simp only [← hb]
+  simp only [← hb, ← ha] at hH ⊢
   have hb0 : b 0 = 1 := by simp [hb, PowerSeries.coeff_zero_eq_constantCoeff_apply, h0]
-  have hrec : ∀ n, b (n + 1) = -∑ ℓ ∈ Finset.range (n + 1), a (ℓ + 1) * b (n - ℓ) := by
-    intro n; simp only [hb, ha]; exact coeff_succ_inv_eq h0 n
-  simp only [← ha] at hH
-  have hmono : ∀ m n, m ≤ n →
-      ∑ k ∈ Finset.range (m + 1), |b k| ≤ ∑ k ∈ Finset.range (n + 1), |b k| :=
-    fun m n h => Finset.sum_le_sum_of_subset_of_nonneg
-      (Finset.range_subset_range.mpr (by lia)) fun _ _ _ => abs_nonneg _
+  have hrec : ∀ n, b (n + 1) = -∑ ℓ ∈ Finset.range (n + 1), a (ℓ + 1) * b (n - ℓ) :=
+    fun n => by simp only [hb, ha]; exact coeff_succ_inv_eq h0 n
   induction n with
   | zero => norm_num [hb0]
   | succ n ih =>
-    have hstep : ∀ k, |b (k + 1)| ≤ ∑ ℓ ∈ Finset.range (k + 1), |a (ℓ + 1)| * |b (k - ℓ)| := by
-      intro k
-      rw [hrec, abs_neg]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-      exact Finset.sum_congr rfl fun ℓ _ => abs_mul _ _
-    have hflip := Finset.sum_range_diag_flip (n + 1) (fun ℓ m => |a (ℓ + 1)| * |b m|)
     have h1 : ∑ k ∈ Finset.range (n + 1), |b (k + 1)| ≤
         ∑ ℓ ∈ Finset.range (n + 1), |a (ℓ + 1)| * ∑ k ∈ Finset.range (n + 1), |b k| := by
       calc _ ≤ ∑ k ∈ Finset.range (n + 1), ∑ ℓ ∈ Finset.range (k + 1), |a (ℓ + 1)| * |b (k - ℓ)| :=
-            Finset.sum_le_sum fun k _ => hstep k
-        _ = ∑ ℓ ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (n + 1 - ℓ), |a (ℓ + 1)| * |b k| := hflip
-        _ ≤ _ := by
-          refine Finset.sum_le_sum fun ℓ hℓ => ?_
+            Finset.sum_le_sum fun k _ => by
+              rw [hrec, abs_neg]
+              exact (Finset.abs_sum_le_sum_abs _ _).trans_eq
+                (Finset.sum_congr rfl fun ℓ _ => abs_mul _ _)
+        _ = ∑ ℓ ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (n + 1 - ℓ), |a (ℓ + 1)| * |b k| :=
+            Finset.sum_range_diag_flip (n + 1) (fun ℓ m => |a (ℓ + 1)| * |b m|)
+        _ ≤ _ := Finset.sum_le_sum fun ℓ _ => by
           rw [← Finset.mul_sum]
-          refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-          have := hmono (n - ℓ) n (by lia)
-          have e : n + 1 - ℓ = n - ℓ + 1 := by have := Finset.mem_range.mp hℓ; lia
-          rw [e]; exact this
+          exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
+            (Finset.range_subset_range.mpr (by lia)) fun _ _ _ => abs_nonneg _) (abs_nonneg _)
     rw [← Finset.sum_mul] at h1
-    have h2 := hH (n + 1)
-    have h3 : ∑ k ∈ Finset.range (n + 1), |b (k + 1)| ≤
-        (1 / 2) * ∑ k ∈ Finset.range (n + 1), |b k| :=
-      h1.trans (mul_le_mul_of_nonneg_right h2 (Finset.sum_nonneg fun _ _ => abs_nonneg _))
-    rw [Finset.sum_range_succ', hb0, abs_one]
-    have : (1 / 2 : ℝ) ^ (n + 1) = (1 / 2) ^ n / 2 := by ring
-    rw [this]
+    have h3 := h1.trans
+      (mul_le_mul_of_nonneg_right (hH (n + 1)) (Finset.sum_nonneg fun _ _ => abs_nonneg _))
+    rw [Finset.sum_range_succ', hb0, abs_one, pow_succ]
     linarith
 
 

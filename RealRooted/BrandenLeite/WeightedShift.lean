@@ -286,42 +286,23 @@ theorem weightedLowerChipPrefix_apply
       else (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) i j := by
   induction k generalizing i j with
   | zero =>
-      rw [weightedLowerChipPrefix]
-      by_cases hi : i.val ≤ 0
-      · have hi0 : i.val = 0 := by lia
-        rw [ite_eq_left hi]
-        by_cases hij : i = j
-        · subst j
-          simp
-        · have hjpos : 0 < j.val := by
-            have hval : i.val ≠ j.val := fun h => hij (Fin.ext h)
-            lia
-          rw [weightedGreenKernel_apply_eq_zero_of_lt b N
-            (Fin.mk_lt_mk.mpr (by lia))]
-          simp [hij]
-      · rw [ite_eq_right hi]
+    rw [weightedLowerChipPrefix]
+    by_cases hij : i = j
+    · subst hij
+      split_ifs <;> simp
+    · split_ifs with hi
+      · rw [weightedGreenKernel_apply_eq_zero_of_lt b N (Fin.lt_def.2 (by lia))]
+        simp [hij]
+      · rfl
   | succ k ih =>
-      have hkN : k < N := Nat.lt_of_succ_le hk
-      rw [weightedLowerChipPrefix, dite_eq_left hkN,
-        weightedLowerChip_mul_apply]
-      let s : Fin N := ⟨k, hkN⟩
-      by_cases his : i = s.succ
-      · rw [ite_eq_left his]
-        subst i
-        have hs_le : s.succ.val ≤ k + 1 := by simp [s]
-        rw [ite_eq_left hs_le, ih (Nat.le_of_lt hkN),
-          ih (Nat.le_of_lt hkN)]
-        simp only [s, Fin.val_succ, Fin.val_castSucc]
-        rw [ite_eq_right (by lia), ite_eq_left (by lia), Matrix.one_apply]
-        simpa [s] using (weightedGreenKernel_apply_succ b s j).symm
-      · rw [ite_eq_right his, ih (Nat.le_of_lt hkN)]
-        by_cases hik : i.val ≤ k
-        · rw [ite_eq_left hik, ite_eq_left (by lia)]
-        · have hnext : ¬i.val ≤ k + 1 := by
-            intro hle
-            have hieq : i.val = k + 1 := by lia
-            exact his (Fin.ext (by simpa [s] using hieq))
-          rw [ite_eq_right hik, ite_eq_right hnext]
+    have hkN : k < N := hk
+    have ih' := ih hkN.le
+    rw [weightedLowerChipPrefix, dite_eq_left hkN, weightedLowerChip_mul_apply, ih', ih']
+    by_cases his : i = (⟨k, hkN⟩ : Fin N).succ
+    · subst his
+      simpa [Matrix.one_apply] using (weightedGreenKernel_apply_succ b ⟨k, hkN⟩ j).symm
+    · simp only [his, ite_false]
+      split_ifs <;> first | rfl | lia
 
 /-- Every bounded elementary-chip prefix is totally nonnegative. -/
 theorem weightedLowerChipPrefix_isTotallyNonneg

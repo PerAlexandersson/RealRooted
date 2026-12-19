@@ -42,34 +42,13 @@ theorem wangYeh_triangularRows_pf
     (hrb : a * s ≤ r * b)
     (hboundary : (a + c) * s ≤ (r + s + t) * b) :
     ∀ n, IsPFPolynomial (P n) := by
-  intro n
-  induction n with
-  | zero => simpa [hbase] using IsPFPolynomial.one
-  | succ n ih =>
-      let A : ℝ := r * (n + 1 : ℝ) + s + t
-      let B : ℝ := a * (n + 1 : ℝ) + c
-      have hstep :
-          P (n + 1) =
-            bidiagonalOperator (fun k => B + b * (k : ℝ))
-              (fun k => A + s * (k : ℝ)) (P n) := by
-        ext (_ | k)
-        · rw [hzero]
-          simp [A, B]
-        · rw [hsucc]
-          simp only [coeff_bidiagonalOperator_succ]
-          dsimp [A, B]
-          push_cast
-          ring
-      have hdet : B * s ≤ A * b := by
-        have hn : 0 ≤ (n : ℝ) := by positivity
-        have hscaled :
-            0 ≤ (n : ℝ) * (r * b - a * s) :=
-          mul_nonneg hn (sub_nonneg.mpr hrb)
-        dsimp [A, B]
-        linarith
-      rw [hstep]
-      apply ih.wangYeh_bidiagonal hdet
-      rw [← hstep]
-      exact hnonneg (n + 1)
+  refine fun n => n.rec (by simpa [hbase] using IsPFPolynomial.one) fun n ih => ?_
+  have hstep : P (n + 1) = bidiagonalOperator (fun k => a * (n + 1 : ℝ) + c + b * (k : ℝ))
+      (fun k => r * (n + 1 : ℝ) + s + t + s * (k : ℝ)) (P n) := by
+    ext (_ | k) <;> simp [hzero, hsucc, coeff_bidiagonalOperator_succ]
+    ring
+  rw [hstep]
+  exact ih.wangYeh_bidiagonal (by nlinarith [mul_nonneg n.cast_nonneg (sub_nonneg.2 hrb)])
+    (hstep ▸ hnonneg _)
 
 end RealRooted

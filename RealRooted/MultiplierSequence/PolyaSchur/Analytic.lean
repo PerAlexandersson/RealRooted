@@ -119,43 +119,20 @@ private theorem tendstoUniformlyOn_rescaledJensenPolynomial_complex_finset
         ((rescaledJensenPolynomial n gamma).coeff k : ℂ) * z ^ k)
       (fun z => ∑ k ∈ t, ((gamma k / k.factorial : ℝ) : ℂ) * z ^ k)
       atTop (Metric.closedBall 0 R) := by
-  rw [Metric.tendstoUniformlyOn_iff]
-  intro ε hε
-  have hterm (k : ℕ) : Tendsto
-      (fun n => ‖((rescaledJensenPolynomial n gamma).coeff k - gamma k / k.factorial : ℝ)‖ * R ^ k)
-      atTop (𝓝 0) := by
-    have hzero : Tendsto
-        (fun n => ‖(rescaledJensenPolynomial n gamma).coeff k - gamma k / k.factorial‖)
-        atTop (𝓝 0) := by
-      simpa only [Function.comp_def, sub_self, norm_zero] using
-        (tendsto_norm.comp ((tendsto_coeff_rescaledJensenPolynomial gamma k).sub
-          (tendsto_const_nhds : Tendsto (fun _ : ℕ => gamma k / k.factorial) atTop
-            (𝓝 (gamma k / k.factorial)))))
-    simpa using hzero.mul_const (R ^ k)
   have hsum : Tendsto (fun n => ∑ k ∈ t,
       ‖((rescaledJensenPolynomial n gamma).coeff k - gamma k / k.factorial : ℝ)‖ * R ^ k)
       atTop (𝓝 0) := by
-    simpa using tendsto_finsetSum t fun k _ => hterm k
-  rw [Metric.tendsto_nhds] at hsum
-  filter_upwards [hsum ε hε] with n hn z hz
-  have hzR : ‖z‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hz
+    simpa using tendsto_finsetSum t fun k _ => (tendsto_zero_iff_norm_tendsto_zero.1
+      (tendsto_sub_nhds_zero_iff.2 (tendsto_coeff_rescaledJensenPolynomial gamma k))).mul_const
+      (R ^ k)
+  refine Metric.tendstoUniformlyOn_iff.2 fun ε hε => ?_
+  filter_upwards [Metric.tendsto_nhds.1 hsum ε hε] with n hn z hz
+  rw [dist_zero_right, Real.norm_of_nonneg (by positivity)] at hn
   rw [dist_eq_norm, ← Finset.sum_sub_distrib]
-  calc
-    _ ≤ ∑ k ∈ t, ‖((gamma k / k.factorial : ℝ) : ℂ) * z ^ k -
-        ((rescaledJensenPolynomial n gamma).coeff k : ℂ) * z ^ k‖ := norm_sum_le _ _
-    _ ≤ ∑ k ∈ t,
-        ‖((rescaledJensenPolynomial n gamma).coeff k - gamma k / k.factorial : ℝ)‖ * R ^ k := by
-      gcongr with k hk
-      rw [show ((gamma k / k.factorial : ℝ) : ℂ) * z ^ k -
-          ((rescaledJensenPolynomial n gamma).coeff k : ℂ) * z ^ k =
-          -(((rescaledJensenPolynomial n gamma).coeff k - gamma k / k.factorial : ℝ) : ℂ) * z ^ k by
-            push_cast
-            ring,
-        norm_mul, norm_neg, Complex.norm_real]
-      exact mul_le_mul_of_nonneg_left
-        (by simpa only [norm_pow] using pow_le_pow_left₀ (norm_nonneg z) hzR k) (norm_nonneg _)
-    _ < ε := by
-      rwa [dist_zero_right, Real.norm_of_nonneg (by positivity)] at hn
+  refine lt_of_le_of_lt ((norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)) hn
+  rw [← sub_mul, ← Complex.ofReal_sub, norm_mul, Complex.norm_real, norm_sub_rev, norm_pow]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg z) (by simpa using hz) k)
+    (norm_nonneg _)
 
 /-- On every complex closed disk with a summable exponential-generating
 majorant, the complexifications of the rescaled Jensen polynomials converge

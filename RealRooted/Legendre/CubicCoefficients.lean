@@ -75,44 +75,28 @@ theorem transformedSection_eval_eq_coeff (m j : ℕ) {u : ℝ} (hu0 : 0 < u) (hu
     (((transformedSection (m + j) j).eval u : ℝ) : ℂ) =
       (-Complex.I * (Real.sqrt (u * (1 - u)) : ℂ)) ^ j *
         ((laplaceKernel (1 - 2 * u) (2 * Real.sqrt (u * (1 - u)))) ^ m).coeff (m + j) := by
-  let r := Real.sqrt (u * (1 - u))
-  let z : ℂ := Complex.I * r
-  let q : ℝ[X] := (C (1 - u) + C (-u) * X) * (1 + X)
+  rw [transformedSection, eval_mul, eval_C, mobiusTransform_binomialSection_eval]
+  set r := Real.sqrt (u * (1 - u))
+  set z : ℂ := Complex.I * r with hzdef
+  set q : ℝ[X] := (C (1 - u) + C (-u) * X) * (1 + X)
   have hr : r ^ 2 = u * (1 - u) := Real.sq_sqrt (by positivity)
-  have hr0 : 0 < r := Real.sqrt_pos.mpr (by positivity)
-  have hz : z ≠ 0 := mul_ne_zero Complex.I_ne_zero (by exact_mod_cast hr0.ne')
+  have hz : z ≠ 0 :=
+    mul_ne_zero Complex.I_ne_zero (by exact_mod_cast (Real.sqrt_pos.2 (by positivity)).ne')
   have hzz : z ^ 2 = -(u : ℂ) * (1 - u) := by
-    dsimp [z]
-    rw [mul_pow, Complex.I_sq]
-    have he : (r : ℂ) ^ 2 = (u : ℂ) * (1 - u) := by exact_mod_cast hr
-    rw [he]
+    rw [hzdef, mul_pow, Complex.I_sq, ← Complex.ofReal_pow, hr]
+    push_cast
     ring
-  have hpoly := laplaceKernel_eq_comp (ne_of_lt hu1) hz hzz
   have hkernel : laplaceKernel (1 - 2 * u) (2 * r) =
       C (z / (1 - (u : ℂ))) *
         (q.map (Complex.ofRealHom)).comp (C ((1 - (u : ℂ)) / z) * X) := by
-    convert hpoly using 1 <;>
-      simp only [laplaceKernel, q, Polynomial.map_mul, Polynomial.map_add,
-        Polynomial.map_C, Polynomial.map_one, Polynomial.map_X, Complex.ofReal_mul,
-        Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_ofNat]
-    · congr 2
-      dsimp [z]
-      ring
-    · simp [Complex.ofRealHom]
+    simpa [laplaceKernel, q, z] using laplaceKernel_eq_comp hu1.ne hz hzz
   have hc := congrArg (fun p : ℂ[X] => (p ^ m).coeff (m + j)) hkernel
   rw [mul_pow, ← C_pow, ← pow_comp, coeff_C_mul, comp_C_mul_X_coeff,
-    ← Polynomial.map_pow, Polynomial.coeff_map] at hc
-  have hq := congrArg (fun x : ℝ => (x : ℂ)) (mobiusTransform_binomialSection_eval m j u)
-  simp only [Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_sub,
-    Complex.ofReal_one] at hq
-  rw [transformedSection, eval_mul, eval_C, Complex.ofReal_mul, Complex.ofReal_pow,
-    Complex.ofReal_neg, Complex.ofReal_one, hq, hc]
-  change (-1 : ℂ) ^ j * ((1 - (u : ℂ)) ^ j * ((q ^ m).coeff (m + j) : ℂ)) = _
-  have hu' : 1 - (u : ℂ) ≠ 0 := by exact_mod_cast (sub_ne_zero.mpr (ne_of_gt hu1))
-  dsimp [r] at *
-  rw [show -Complex.I * (Real.sqrt (u * (1 - u)) : ℂ) = -z by dsimp [z, r]; ring,
-    pow_add, div_pow, div_pow]
-  rw [neg_pow z j]
+    ← Polynomial.map_pow, Polynomial.coeff_map,
+    Complex.ofRealHom_eq_coe] at hc
+  have hu' : 1 - (u : ℂ) ≠ 0 := by exact_mod_cast (sub_pos.2 hu1).ne'
+  rw [hc, show -Complex.I * (r : ℂ) = -z by rw [hzdef]; ring, neg_pow z j, pow_add]
+  push_cast
   simp only [div_pow]
   field_simp
 
