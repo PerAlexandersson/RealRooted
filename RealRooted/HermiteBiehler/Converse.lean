@@ -104,39 +104,22 @@ theorem im_ratio_nonpos_general {f g : ℝ[X]}
     · obtain ⟨r, hrf, hrg⟩ := hcom
       have hrfroot : f.IsRoot r := isRoot_of_mem_roots hrf
       have hrgroot : g.IsRoot r := isRoot_of_mem_roots hrg
-      have hzr : z ≠ (r : ℂ) := by intro h; simp_all
-      rw [← ratio_cofactor_eq hrfroot hrgroot hzr]
-      have hpq₁ : StrictInterl (g /ₘ (X - C r)) (f /ₘ (X - C r)) :=
-        hpq.cofactor_of_common_root hrfroot hrgroot
-      have hf₁ : HasPosLeadingCoeff (f /ₘ (X - C r)) :=
-        hf.divByMonic_X_sub_C hrfroot
-      have hg₁ : HasPosLeadingCoeff (g /ₘ (X - C r)) :=
-        hg.divByMonic_X_sub_C hrgroot
+      rw [← ratio_cofactor_eq hrfroot hrgroot (by rintro rfl; simp_all)]
+      have hpq₁ := hpq.cofactor_of_common_root hrfroot hrgroot
       have hf₁deg : (f /ₘ (X - C r)).natDegree < f.natDegree := by
         rw [natDegree_divByMonic_X_sub_C]
         lia
       by_cases hd₁ : 1 ≤ (f /ₘ (X - C r)).natDegree
-      · exact ih _ hf₁deg hf₁ hg₁ hpq₁ hd₁ rfl
-      · push Not at hd₁
-        have hf₁deg₀ : (f /ₘ (X - C r)).natDegree = 0 := by lia
-        have hg₁deg₀ : (g /ₘ (X - C r)).natDegree = 0 := by
-          have hg₁_le := hpq₁.natDegree_le
-          lia
-        have hf₁c : complexify (f /ₘ (X - C r)) = C ((f /ₘ (X - C r)).coeff 0 : ℂ) := by
-          rw [complexify, eq_C_of_natDegree_eq_zero hf₁deg₀]; simp
-        have hg₁c : complexify (g /ₘ (X - C r)) = C ((g /ₘ (X - C r)).coeff 0 : ℂ) := by
-          rw [complexify, eq_C_of_natDegree_eq_zero hg₁deg₀]; simp
-        simp [*]
-    · push Not at hcom
-      have hfnd : f.roots.Nodup := by
-        by_contra hnd
-        obtain ⟨r, hrf, hrg⟩ := exists_common_root_of_not_nodup hpq hnd
-        simp_all
-      have hgnd : g.roots.Nodup := by
-        by_contra hnd
-        obtain ⟨r, hrf, hrg⟩ := exists_common_root_of_not_nodup_g hpq hnd
-        simp_all
-      exact im_ratio_nonpos hpq hf hg hfnd hgnd (fun s hsf hsg ↦ hcom s hsf hsg) h_deg₁ hz
+      · exact ih _ hf₁deg (hf.divByMonic_X_sub_C hrfroot) (hg.divByMonic_X_sub_C hrgroot)
+          hpq₁ hd₁ rfl
+      · have hg₁le := hpq₁.natDegree_le
+        rw [eq_C_of_natDegree_eq_zero (show (f /ₘ (X - C r)).natDegree = 0 by lia),
+          eq_C_of_natDegree_eq_zero (show (g /ₘ (X - C r)).natDegree = 0 by lia)]
+        simp [complexify, ← Complex.ofReal_div]
+    · exact im_ratio_nonpos hpq hf hg
+        (not_not.1 (mt (exists_common_root_of_not_nodup hpq) hcom))
+        (not_not.1 (mt (exists_common_root_of_not_nodup_g hpq) hcom))
+        (fun s hsf hsg ↦ hcom ⟨s, hsf, hsg⟩) h_deg₁ hz
 
 theorem strictInterl_of_stable_general {f g : ℝ[X]}
     (hf : HasPosLeadingCoeff f) (hg : HasPosLeadingCoeff g)

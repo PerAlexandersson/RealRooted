@@ -192,44 +192,33 @@ theorem intervalOperator_roots_mem_Icc {ell : ℝ} (hell : 0 < ell) {p : ℝ[X]}
   · rw [eq_C_of_natDegree_eq_zero
       ((intervalOperator_natDegree hell (leadingCoeff_ne_zero.mp hp.ne')).trans hzero)]
     simp
-  have hdp : HasPosLeadingCoeff p.derivative :=
-    HasPosLeadingCoeff.derivative hp hzero
+  have hdp : HasPosLeadingCoeff p.derivative := HasPosLeadingCoeff.derivative hp hzero
   have hdr : ∀ r ∈ p.derivative.roots, r ∈ Set.Icc (-1 : ℝ) 0 := by
-    by_cases htwo : 2 ≤ p.natDegree
+    rcases le_or_gt 2 p.natDegree with htwo | htwo
     · exact roots_derivative_mem_Icc_of_roots_mem_Icc hs htwo hr
     · rw [eq_C_of_natDegree_eq_zero
         (show p.derivative.natDegree = 0 by rw [natDegree_derivative]; lia)]
       simp
   intro x hx
-  have heval : 4 * x * (1 + x) * p.derivative.derivative.eval x +
-      (4 + (4 * ell + 6) * x) * p.derivative.eval x + 2 * ell * p.eval x = 0 := by
-    simpa only [IsRoot, intervalOperator, eval_add, eval_mul, eval_C, eval_X, eval_ofNat,
-      eval_one] using (isRoot_of_mem_roots hx)
-  constructor
-  · by_contra hbad
-    have hlt : x < -1 := lt_of_not_ge hbad
-    have h₀ := neg_one_pow_mul_eval_pos_of_roots_ge hs hp (fun r hr' => (hr r hr').1) hlt
-    have h₁ := derivative_neg_one_pow_mul_eval_nonneg_of_roots_ge hs hp
-      (fun r hr' => (hr r hr').1) hlt
+  have heval := isRoot_of_mem_roots hx
+  simp only [IsRoot, intervalOperator, eval_add, eval_mul, eval_C, eval_X, eval_ofNat,
+    eval_one] at heval
+  refine ⟨not_lt.1 fun hl => ?_, not_lt.1 fun hl => ?_⟩
+  · have h₀ := neg_one_pow_mul_eval_pos_of_roots_ge hs hp (fun r h => (hr r h).1) hl
+    have h₁ := derivative_neg_one_pow_mul_eval_nonneg_of_roots_ge hs hp (fun r h => (hr r h).1) hl
     have h₂ := derivative_neg_one_pow_mul_eval_nonneg_of_roots_ge hs.derivative hdp
-      (fun r hr' => (hdr r hr').1) hlt
+      (fun r h => (hdr r h).1) hl
     rw [natDegree_derivative, Nat.sub_add_cancel (by lia)] at h₂
     rw [pow_succ] at h₁
-    have hA : 0 ≤ 4 * x * (1 + x) := by nlinarith
-    have hB : 0 ≤ -(4 + (4 * ell + 6) * x) := by nlinarith
     have hprod := congrArg (fun y : ℝ => (-1 : ℝ) ^ p.natDegree * y) heval
-    nlinarith [mul_nonneg hA h₂, mul_nonneg hB h₁,
+    nlinarith [mul_nonneg (show 0 ≤ 4 * x * (1 + x) by nlinarith) h₂,
+      mul_nonneg (show 0 ≤ -(4 + (4 * ell + 6) * x) by nlinarith) h₁,
       mul_pos (show 0 < 2 * ell by positivity) h₀]
-  · by_contra hbad
-    have hlt : 0 < x := lt_of_not_ge hbad
-    have h₀ := eval_pos_of_roots_le hs hp (fun r hr' => (hr r hr').2) hlt
-    have h₁ := derivative_eval_nonneg_of_roots_le hs hp (fun r hr' => (hr r hr').2) hlt
+  · have h₀ := eval_pos_of_roots_le hs hp (fun r h => (hr r h).2) hl
+    have h₁ := derivative_eval_nonneg_of_roots_le hs hp (fun r h => (hr r h).2) hl
     have h₂ := derivative_eval_nonneg_of_roots_le hs.derivative hdp
-      (fun r hr' => (hdr r hr').2) hlt
-    have hA : 0 ≤ 4 * x * (1 + x) := by positivity
-    have hB : 0 ≤ 4 + (4 * ell + 6) * x := by positivity
-    nlinarith [mul_nonneg hA h₂, mul_nonneg hB h₁,
-      mul_pos (show 0 < 2 * ell by positivity) h₀]
+      (fun r h => (hdr r h).2) hl
+    exact ne_of_gt (by positivity) heval
 
 /-- The interval operator is linear under negation. -/
 theorem intervalOperator_neg (ell : ℝ) (p : ℝ[X]) :

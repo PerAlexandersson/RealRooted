@@ -522,40 +522,24 @@ lemma exists_strictMono_u_of_bounds {α : Type*} [LinearOrder α] {n : ℕ} (hn 
       (∀ i : Fin n, u i.castSucc < s i) ∧
       (∀ i : Fin n, s i < u i.succ) ∧
       (∀ i : Fin (n + 1), P (u i)) := by
-  let u : Fin (n + 1) → α := fun i ↦
-    if h0 : i.val = 0 then xl
-    else if hn' : i.val = n then xh
-    else xb ⟨i.val - 1, by lia⟩
-  have hu_hi (i : Fin (n + 1)) (hi : i.val < n) : u i < s ⟨i.val, hi⟩ := by
-    simp only [u]
-    split_ifs with h₀ hn'
-    · have : i = ⟨0, by lia⟩ := Fin.ext h₀
-      subst this
-      exact h_xl_lt
-    · lia
-    · have h_lt_n₁ : i.val - 1 < n - 1 := by lia
-      have hb := h_xb_hi ⟨i.val - 1, h_lt_n₁⟩
-      have heq : (⟨i.val - 1 + 1, by lia⟩ : Fin n) = ⟨i.val, hi⟩ := Fin.ext (by lia)
-      rwa [heq] at hb
-  have hu_lo (i : Fin (n + 1)) (hi : 0 < i.val) : s ⟨i.val - 1, by lia⟩ < u i := by
-    simp only [u]
-    split_ifs with h₀ hn'
-    · lia
-    · have : i = ⟨n, by lia⟩ := Fin.ext hn'
-      subst this
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+  let u : Fin (m + 2) → α := Fin.cons xl (Fin.snoc xb xh)
+  have hlo (i : Fin (m + 1)) : u i.castSucc < s i := by
+    refine Fin.cases ?_ (fun j => ?_) i
+    · exact h_xl_lt
+    · simp only [u, ← Fin.succ_castSucc, Fin.cons_succ, Fin.snoc_castSucc]
+      exact h_xb_hi j
+  have hhi (i : Fin (m + 1)) : s i < u i.succ := by
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · simp only [u, Fin.cons_succ, Fin.snoc_last]
       exact h_xh_gt
-    · exact h_xb_lo ⟨i.val - 1, by lia⟩
-  have hu_mono : StrictMono u :=
-    strictMono_of_lt_and_lt u s (fun i ↦ hu_hi i.castSucc i.isLt)
-      (fun i ↦ hu_lo i.succ (by simp))
-  refine
-    ⟨u, hu_mono, fun i ↦ hu_hi i.castSucc i.isLt,
-      fun i ↦ hu_lo i.succ (by simp), fun i ↦ ?_⟩
-  simp only [u]
-  split_ifs with h₀ hn'
-  · exact h_xl_P
-  · exact h_xh_P
-  · exact h_xb_P ⟨i.val - 1, by lia⟩
+    · simp only [u, Fin.cons_succ, Fin.snoc_castSucc]
+      exact h_xb_lo j
+  refine ⟨u, strictMono_of_lt_and_lt u s hlo hhi, hlo, hhi, fun i => ?_⟩
+  refine Fin.cases h_xl_P (fun j => ?_) i
+  refine Fin.lastCases ?_ (fun k => ?_) j
+  · simpa only [u, Fin.cons_succ, Fin.snoc_last] using h_xh_P
+  · simpa only [u, Fin.cons_succ, Fin.snoc_castSucc] using h_xb_P k
 
 lemma strictInterl_of_wronskian_pos_succ {n : ℕ}
     {p q : ℝ[X]} (hp_pos : HasPosLeadingCoeff p) (hq_pos : HasPosLeadingCoeff q)
