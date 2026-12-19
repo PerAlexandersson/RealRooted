@@ -93,64 +93,45 @@ lemma abs_cotTau_le (y : ℝ) (hy : |y| ≤ 1 / 12) (p : ℕ × ℕ) :
   have hb : |(1 / 4 + ((n : ℝ) + 1))| = n + 5 / 4 := by rw [abs_of_pos (by linarith)]; ring
   rcases k with _ | k
   · simp only [pow_zero, one_mul, zero_add, pow_one]
-    have hne1 : (1 / 4 - ((n : ℝ) + 1)) ≠ 0 := by intro h; linarith
-    have hne2 : (1 / 4 + ((n : ℝ) + 1)) ≠ 0 := by intro h; linarith
-    have : (1 / 4 - ((n : ℝ) + 1))⁻¹ + (1 / 4 + ((n : ℝ) + 1))⁻¹ =
-        (1 / 2) / ((1 / 4 - ((n : ℝ) + 1)) * (1 / 4 + ((n : ℝ) + 1))) := by
-      rw [inv_add_inv hne1 hne2]; congr 1; ring
-    rw [this, abs_div, abs_mul, ha, hb]
-    have h1 : (0 : ℝ) < (n + 1) ^ 2 := by positivity
-    rw [show (4 : ℝ) * 1 * (1 / ((n : ℝ) + 1) ^ 2) = 4 / (n + 1) ^ 2 by ring,
-      abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-    rw [div_le_div_iff₀ (by positivity) h1]
-    norm_num
+    have hne1 : (1 / 4 - ((n : ℝ) + 1)) ≠ 0 := (by linarith : (1 / 4 - ((n : ℝ) + 1)) < 0).ne
+    have hne2 : (1 / 4 + ((n : ℝ) + 1)) ≠ 0 :=
+      (by linarith : (0 : ℝ) < 1 / 4 + ((n : ℝ) + 1)).ne'
+    rw [inv_add_inv hne1 hne2, abs_div, abs_mul, ha, hb, div_le_iff₀ (by positivity)]
+    rw [abs_of_pos (by linarith : (0 : ℝ) < 1 / 4 - ((n : ℝ) + 1) + (1 / 4 + ((n : ℝ) + 1))) ]
+    rw [show (4 : ℝ) * 1 * (1 / ((n : ℝ) + 1) ^ 2) * (((n : ℝ) + 3 / 4) * (n + 5 / 4)) =
+      4 * (((n : ℝ) + 3 / 4) * (n + 5 / 4)) / (n + 1) ^ 2 by ring, le_div_iff₀ (by positivity)]
     nlinarith
-  · -- k + 1 ≥ 1
-    have hA : |(1 / 4 - ((n : ℝ) + 1))⁻¹| ≤ (4 / 3) * (1 / ((n : ℝ) + 1)) := by
+  · have hu1 : 1 / ((n : ℝ) + 1) ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+    have hA : |(1 / 4 - ((n : ℝ) + 1))⁻¹| ≤ 4 / 3 * (1 / ((n : ℝ) + 1)) := by
       rw [abs_inv, ha, inv_le_iff_one_le_mul₀ (by positivity)]
       field_simp
       linarith
-    have hB : |(1 / 4 + ((n : ℝ) + 1))⁻¹| ≤ (4 / 3) * (1 / ((n : ℝ) + 1)) := by
+    have hB : |(1 / 4 + ((n : ℝ) + 1))⁻¹| ≤ 4 / 3 * (1 / ((n : ℝ) + 1)) := by
       rw [abs_inv, hb, inv_le_iff_one_le_mul₀ (by positivity)]
       field_simp
       linarith
-    have hu_le : 1 / ((n : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      linarith
-    have hA' : |(1 / 4 - ((n : ℝ) + 1))⁻¹| ≤ 4 / 3 := hA.trans (by nlinarith)
-    have hB' : |(1 / 4 + ((n : ℝ) + 1))⁻¹| ≤ 4 / 3 := hB.trans (by nlinarith)
-    set u := 1 / ((n : ℝ) + 1) with hu
-    have hu0 : 0 ≤ u := by positivity
-    -- bound for |a|^(k+2) with |a| ≤ 4/3 u, |a| ≤ 4/3
-    have key : ∀ a : ℝ, |a| ≤ 4 / 3 * u → |a| ≤ 4 / 3 →
-        |a| ^ (k + 1 + 1) ≤ (4 / 3) ^ (k + 2) * u ^ 2 := by
-      intro a h1 h2
-      have : |a| ^ (k + 1 + 1) = |a| ^ k * |a| ^ 2 := by ring
-      rw [this]
-      have e1 : |a| ^ k ≤ (4 / 3) ^ k := pow_le_pow_left₀ (abs_nonneg _) h2 k
-      have e2 : |a| ^ 2 ≤ (4 / 3 * u) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h1 2
-      calc |a| ^ k * |a| ^ 2 ≤ (4 / 3) ^ k * (4 / 3 * u) ^ 2 :=
-            mul_le_mul e1 e2 (by positivity) (by positivity)
-        _ = (4 / 3) ^ (k + 2) * u ^ 2 := by ring
+    have key {a : ℝ} (h : |a| ≤ 4 / 3 * (1 / ((n : ℝ) + 1))) :
+        |a| ^ (k + 2) ≤ (4 / 3) ^ (k + 2) * (1 / ((n : ℝ) + 1)) ^ 2 :=
+      (pow_le_pow_left₀ (abs_nonneg _) h _).trans <| by
+        rw [mul_pow]
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by positivity) hu1 (by lia))
+          (by positivity)
     rw [abs_mul, abs_pow]
     calc |y| ^ (k + 1) * |(1 / 4 - ((n : ℝ) + 1))⁻¹ ^ (k + 1 + 1) +
           (1 / 4 + ((n : ℝ) + 1))⁻¹ ^ (k + 1 + 1)|
-        ≤ |y| ^ (k + 1) * (2 * ((4 / 3) ^ (k + 2) * u ^ 2)) := by
-          apply mul_le_mul_of_nonneg_left _ (by positivity)
+        ≤ (1 / 12) ^ (k + 1) * (2 * ((4 / 3) ^ (k + 2) * (1 / ((n : ℝ) + 1)) ^ 2)) := by
+          gcongr
           refine (abs_add_le _ _).trans ?_
           rw [abs_pow, abs_pow]
-          have := key _ hA hA'
-          have := key _ hB hB'
-          linarith
-      _ ≤ (1 / 12) ^ (k + 1) * (2 * ((4 / 3) ^ (k + 2) * u ^ 2)) := by
-          apply mul_le_mul_of_nonneg_right _ (by positivity)
-          exact pow_le_pow_left₀ (abs_nonneg _) hy _
-      _ = (8 / 3) * ((1 / 12) ^ (k + 1) * (4 / 3) ^ (k + 1)) * u ^ 2 := by ring
-      _ = (8 / 3) * (1 / 9) ^ (k + 1) * u ^ 2 := by
-          rw [← mul_pow]; norm_num
-      _ ≤ 4 * (1 / 9 : ℝ) ^ (k + 1) * (1 / ((n : ℝ) + 1) ^ 2) := by
-          have hu2 : u ^ 2 = 1 / ((n : ℝ) + 1) ^ 2 := by rw [hu, div_pow, one_pow]
-          rw [hu2]
+          linarith [key hA, key hB]
+      _ = (8 / 3) * (1 / 9) ^ (k + 1) * (1 / ((n : ℝ) + 1)) ^ 2 := by
+          have : (1 / 12 : ℝ) ^ (k + 1) * (4 / 3) ^ (k + 1) = (1 / 9) ^ (k + 1) := by
+            rw [← mul_pow]; norm_num
+          rw [pow_succ (4 / 3 : ℝ) (k + 1)]
+          linear_combination (8 / 3 * (1 / ((n : ℝ) + 1)) ^ 2) * this
+      _ ≤ _ := by
+          have h2 : (1 / ((n : ℝ) + 1)) ^ 2 = 1 / ((n : ℝ) + 1) ^ 2 := by rw [div_pow, one_pow]
+          rw [h2]
           have : (0 : ℝ) ≤ (1 / 9) ^ (k + 1) * (1 / ((n : ℝ) + 1) ^ 2) := by positivity
           nlinarith
 

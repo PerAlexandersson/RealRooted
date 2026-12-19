@@ -132,42 +132,10 @@ theorem det_ordered_delete_column_plucker
   have h01 : (A.submatrix Fin.succ Fin.castSucc).det =
       (M.submatrix id Fin.castSucc).det := by
     congr 1
-  rw [hA, hInterior, h00, h01,
-    det_prependRow_single_castSucc M b, det_prependRow_single_succ M b] at h
-  have hs : (-1 : R) ^ ((b : ℕ) + 1) = -(-1 : R) ^ (b : ℕ) := by
-    rw [pow_succ]
-    ring
-  rw [hs] at h
+  rw [hA, hInterior, h00, h01, det_prependRow_single_castSucc M b,
+    det_prependRow_single_succ M b, pow_succ] at h
+  rw [Fin.succAbove_last]
   apply mul_left_cancel₀ (a := -(-1 : R) ^ (b : ℕ)) (by simp)
-  calc
-    -(-1 : R) ^ (b : ℕ) *
-          ((M.submatrix id b.castSucc.succ.succAbove).det *
-            (M.submatrix Fin.castSucc
-              (fun j : Fin (q + 1) ↦ j.castSucc.succ)).det) =
-        (-(-1 : R) ^ (b : ℕ) *
-          (M.submatrix id b.castSucc.succ.succAbove).det) *
-            (M.submatrix Fin.castSucc
-              (fun j : Fin (q + 1) ↦ j.castSucc.succ)).det := by ring
-    _ = (M.submatrix id Fin.succ).det *
-          (-(-1 : R) ^ (b : ℕ) *
-            (M.submatrix Fin.castSucc
-              (fun j ↦ (b.succ.succAbove j).castSucc)).det) -
-        (M.submatrix id Fin.castSucc).det *
-          ((-1 : R) ^ (b : ℕ) *
-            (M.submatrix Fin.castSucc
-              (fun j ↦ (b.castSucc.succAbove j).succ)).det) := h
-    _ = -(-1 : R) ^ (b : ℕ) *
-        ((M.submatrix id (Fin.last (q + 2)).succAbove).det *
-            (M.submatrix Fin.castSucc
-              (fun j ↦ (b.castSucc.succAbove j).succ)).det +
-          (M.submatrix id (0 : Fin (q + 3)).succAbove).det *
-            (M.submatrix Fin.castSucc
-              (fun j ↦ (b.succ.succAbove j).castSucc)).det) := by
-      have hzero :
-          (M.submatrix id (0 : Fin (q + 3)).succAbove).det =
-            (M.submatrix id Fin.succ).det := by
-        congr 1
-      rw [Fin.succAbove_last, hzero]
-      ring
+  linear_combination h
 
 end Matrix

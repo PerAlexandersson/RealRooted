@@ -402,58 +402,28 @@ theorem comparisonWord_step_congr {w v : List Nat}
           cases v with
           | nil => simp at hlen
           | cons b v =>
+              have hlenT : w.length = v.length := by simpa using hlen
+              have hstep := ih (fun x hx => hw x (by simp [hx])) (fun x hx => hv x (by simp [hx]))
+                hlenT (by cases w <;> cases v <;> simp_all [comparisonWord]) (by simpa using hr)
               rw [step_succ, step_succ]
-              have hwTail : IsPositive w := by exact fun x hx => hw x (by simp [hx])
-              have hvTail : IsPositive v := by exact fun x hx => hv x (by simp [hx])
-              have hlenTail : w.length = v.length := by simpa using hlen
-              have hrTail : r ≤ w.length := by simpa using hr
-              have hcompTail : comparisonWord w = comparisonWord v := by
-                cases w with
-                | nil =>
-                    have hvNil : v = [] :=
-                      List.eq_nil_of_length_eq_zero hlenTail.symm
-                    subst v
-                    rfl
-                | cons c w =>
-                    cases v with
-                    | nil => simp at hlenTail
-                    | cons d v =>
-                        simp only [comparisonWord] at hcomp
-                        exact List.cons.inj hcomp |>.2
-              have hstep := ih hwTail hvTail hlenTail hcompTail hrTail
-              cases r with
-              | zero =>
-                  cases w with
-                  | nil =>
-                      have hvNil : v = [] :=
-                        List.eq_nil_of_length_eq_zero hlenTail.symm
-                      subst v
-                      rfl
-                  | cons c w =>
-                      cases v with
-                      | nil => simp at hlenTail
-                      | cons d v =>
-                          have hc := hwTail c (by simp)
-                          have hd := hvTail d (by simp)
-                          simp only [step, raise, List.map_cons,
-                            List.insertIdx_zero, comparisonWord]
-                          have hraise : comparisonWord (raise (c :: w)) =
-                              comparisonWord (raise (d :: v)) := by
-                            rwa [comparisonWord_raise, comparisonWord_raise]
-                          simpa [raise, hc, hd] using
-                            congrArg (fun z => false :: true :: z) hraise
-              | succ r =>
-                  cases w with
-                  | nil => simp at hrTail
-                  | cons c w =>
-                      cases v with
-                      | nil => simp at hlenTail
-                      | cons d v =>
-                          simp only [step_succ, comparisonWord,
-                            Nat.add_lt_add_iff_right]
+              cases w with
+              | nil =>
+                  obtain rfl : v = [] := List.length_eq_zero_iff.mp hlenT.symm
+                  obtain rfl : r = 0 := by simpa using hr
+                  simp [step, raise, comparisonWord]
+              | cons c w =>
+                  cases v with
+                  | nil => simp at hlenT
+                  | cons d v =>
+                      cases r with
+                      | zero =>
+                          simp only [step, raise, List.map_cons, List.insertIdx_zero,
+                            comparisonWord] at hstep ⊢
+                          simpa using hstep
+                      | succ r =>
+                          simp only [step_succ, comparisonWord, Nat.add_lt_add_iff_right]
                           simp only [comparisonWord] at hcomp
-                          exact congrArg₂ List.cons (List.cons.inj hcomp |>.1)
-                            hstep
+                          exact congrArg₂ List.cons (List.cons.inj hcomp |>.1) hstep
 
 /-- The local normal and exceptional two-step words have the same complete
 comparison word. -/

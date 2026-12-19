@@ -197,65 +197,38 @@ private theorem exists_fPolynomial_preimage_row
   intro n
   induction n with
   | zero =>
-      refine ⟨fun _ => 1, ?_, ?_, ?_⟩
+      refine ⟨fun _ => 1, fun j hj => by simp, ⟨⟨by simp [IsInterlacingSeq0], ?_⟩, ?_⟩, ?_⟩
+      · intro p hp
+        obtain rfl : p = 1 := by simpa using hp
+        exact hasNonnegCoeffs_one
+      · intro p hp hp_ne
+        obtain rfl : p = 1 := by simpa using hp
+        exact ⟨one_ne_zero, Polynomial.Splits.one⟩
       · intro j hj
-        simp
-      · refine ⟨⟨by simp [IsInterlacingSeq0], ?_⟩, ?_⟩
-        · intro p hp
-          have hp1 : p = 1 := by simpa using hp
-          subst p
-          exact hasNonnegCoeffs_one
-        · intro p hp hp_ne
-          have hp1 : p = 1 := by simpa using hp
-          subst p
-          exact ⟨one_ne_zero, Polynomial.Splits.one⟩
-      · intro j hj
-        have hj0 : j = 0 := by lia
-        subst j
+        obtain rfl : j = 0 := by lia
         rw [resolution.diagonal, subdivisionOperator_X_pow]
         simp [fPolynomial]
   | succ n ih =>
       rcases ih with ⟨h, hdeg, hrow, heq⟩
       let w : ℕ → ℝ[X] := fun j => C (resolution.lambda n j) * h j
-      let h' : ℕ → ℝ[X] := fun k =>
-        staircaseSum ((List.range (n + 1)).map w) k
-      have hwdeg : ∀ j, j < n + 1 → (w j).natDegree ≤ n := by
-        intro j hj
-        dsimp only [w]
-        exact (Polynomial.natDegree_C_mul_le _ _).trans
-          (hdeg j (Nat.le_of_lt_succ hj))
-      have hwrow :
-          IsInterlacingSeq0NonnegRealRooted ((List.range (n + 1)).map w) :=
+      have hwdeg : ∀ j, j < n + 1 → (w j).natDegree ≤ n := fun j hj =>
+        (Polynomial.natDegree_C_mul_le _ _).trans (hdeg j (Nat.le_of_lt_succ hj))
+      have hwrow : IsInterlacingSeq0NonnegRealRooted ((List.range (n + 1)).map w) :=
         scale_range_interlacing hrow fun j hj =>
           resolution.lambda_nonneg n j (Nat.le_of_lt_succ hj)
-      have hh'row :
-          IsInterlacingSeq0NonnegRealRooted ((List.range (n + 2)).map h') := by
-        dsimp only [h']
-        rw [← matPolyAction_thresholdOne_eq_staircaseSums]
+      refine ⟨fun k => staircaseSum ((List.range (n + 1)).map w) k, fun k hk =>
+        natDegree_staircaseSum_le (fun p hp => by
+          rcases List.mem_map.mp hp with ⟨j, hj, rfl⟩
+          exact hwdeg j (by simpa using hj)) k, ?_, fun k hk => ?_⟩
+      · rw [← matPolyAction_thresholdOne_eq_staircaseSums]
         exact thresholdOneMatrix_preserves_interlacing_weak
           ((List.range (n + 1)).map w) rfl hwrow
-      refine ⟨h', ?_, hh'row, ?_⟩
-      · intro k hk
-        exact natDegree_staircaseSum_le
-          (fun p hp => by
-            rcases List.mem_map.mp hp with ⟨j, hj, rfl⟩
-            exact hwdeg j (by simpa using hj)) k
-      · intro k hk
-        rw [subdivisionOperator_resolution_recurrence resolution hk,
+      · rw [subdivisionOperator_resolution_recurrence resolution hk,
           fPolynomial_staircaseSum_range_map w hk hwdeg]
-        apply congrArg₂ (· + ·)
-        · apply congrArg (X * ·)
-          apply Finset.sum_congr rfl
-          intro j hj
-          dsimp only [w]
-          have hjk : j < k := Finset.mem_range.mp hj
-          rw [fPolynomial_C_mul, ← heq j (by lia)]
-        · apply congrArg ((1 + X) * ·)
-          apply Finset.sum_congr rfl
-          intro j hj
-          dsimp only [w]
-          have hjn : j < n + 1 := (Finset.mem_Ico.mp hj).2
-          rw [fPolynomial_C_mul, ← heq j (by lia)]
+        refine congrArg₂ (· + ·) (congrArg (X * ·) ?_) (congrArg ((1 + X) * ·) ?_) <;>
+          refine Finset.sum_congr rfl fun j hj => ?_ <;>
+          rw [fPolynomial_C_mul,
+            ← heq j (by simp only [Finset.mem_range, Finset.mem_Ico] at hj; lia)]
 
 /-- Conditional Brändén--Saud Leite Theorem 3.6: every resolving row,
 after applying the subdivision operator, is a weak zero-aware interlacing

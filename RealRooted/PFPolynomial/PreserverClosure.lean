@@ -34,66 +34,17 @@ theorem tendsto_coeff_linearMap_apply_of_coeff_tendsto
       (𝓝 (p₀.coeff i))) :
     ∀ j, Tendsto (fun n => (T (p n)).coeff j) atTop (𝓝 ((T p₀).coeff j)) := by
   have hdeg₀ : p₀.natDegree ≤ d := by
-    apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
-    intro i hi
-    have hzero : ∀ n, (p n).coeff i = 0 := by
-      intro n
-      exact Polynomial.coeff_eq_zero_of_natDegree_lt
-        (lt_of_le_of_lt (hdeg n) hi)
-    exact tendsto_nhds_unique (hcoeff i) (by simp [hzero])
-  have hexpand {q : ℝ[X]} (hq : q.natDegree ≤ d) :
-      q = ∑ i ∈ Finset.range (d + 1), C (q.coeff i) * X ^ i := by
-    exact q.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hq)
-  have hterm (i j : ℕ) :
-      Tendsto (fun n => (T (C ((p n).coeff i) * X ^ i)).coeff j) atTop
-        (𝓝 ((T (C (p₀.coeff i) * X ^ i)).coeff j)) := by
-    have hrewrite :
-        (fun n => (T (C ((p n).coeff i) * X ^ i)).coeff j) =
-          fun n => (p n).coeff i * (T (X ^ i)).coeff j := by
-      funext n
-      rw [← Polynomial.smul_eq_C_mul, T.map_smul]
-      simp
-    have hrewrite₀ :
-        (T (C (p₀.coeff i) * X ^ i)).coeff j =
-          p₀.coeff i * (T (X ^ i)).coeff j := by
-      rw [← Polynomial.smul_eq_C_mul, T.map_smul]
-      simp
-    rw [hrewrite, hrewrite₀]
-    exact (hcoeff i).mul_const _
+    refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun i hi => ?_
+    refine tendsto_nhds_unique (hcoeff i) ?_
+    simp [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hdeg _) hi)]
   intro j
-  have hsum :
-      Tendsto
-        (fun n => ∑ i ∈ Finset.range (d + 1),
-          (T (C ((p n).coeff i) * X ^ i)).coeff j) atTop
-        (𝓝 (∑ i ∈ Finset.range (d + 1),
-          (T (C (p₀.coeff i) * X ^ i)).coeff j)) := by
-    exact tendsto_finsetSum _ fun i _ => hterm i j
-  rw [show (fun n => (T (p n)).coeff j) =
-      fun n => ∑ i ∈ Finset.range (d + 1),
-        (T (C ((p n).coeff i) * X ^ i)).coeff j by
-    funext n
-    calc
-      (T (p n)).coeff j =
-          (T (∑ i ∈ Finset.range (d + 1),
-            C ((p n).coeff i) * X ^ i)).coeff j :=
-        congrArg (fun r => (T r).coeff j) (hexpand (q := p n) (hdeg n))
-      _ = ∑ i ∈ Finset.range (d + 1),
-          (T (C ((p n).coeff i) * X ^ i)).coeff j := by
-        rw [map_sum]
-        let f : ℕ → ℝ[X] := fun i => T (C ((p n).coeff i) * X ^ i)
-        exact Polynomial.finsetSum_coeff (Finset.range (d + 1)) f j]
-  rw [show (T p₀).coeff j =
-      ∑ i ∈ Finset.range (d + 1), (T (C (p₀.coeff i) * X ^ i)).coeff j by
-    calc
-      (T p₀).coeff j =
-          (T (∑ i ∈ Finset.range (d + 1), C (p₀.coeff i) * X ^ i)).coeff j :=
-        congrArg (fun r => (T r).coeff j) (hexpand (q := p₀) hdeg₀)
-      _ = ∑ i ∈ Finset.range (d + 1),
-          (T (C (p₀.coeff i) * X ^ i)).coeff j := by
-        rw [map_sum]
-        let f : ℕ → ℝ[X] := fun i => T (C (p₀.coeff i) * X ^ i)
-        exact Polynomial.finsetSum_coeff (Finset.range (d + 1)) f j]
-  exact hsum
+  have key {q : ℝ[X]} (hq : q.natDegree ≤ d) : (T q).coeff j =
+      ∑ i ∈ Finset.range (d + 1), q.coeff i * (T (X ^ i)).coeff j := by
+    conv_lhs => rw [q.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le hq)]
+    simp [map_sum, ← Polynomial.smul_eq_C_mul]
+  rw [show (fun n => (T (p n)).coeff j) = fun n => ∑ i ∈ Finset.range (d + 1),
+    (p n).coeff i * (T (X ^ i)).coeff j from funext fun n => key (hdeg n), key hdeg₀]
+  exact tendsto_finsetSum _ fun i _ => (hcoeff i).mul_const _
 
 /-- A negative-simple polynomial is Pólya-frequency. -/
 theorem IsNegativeSimple.isPFPolynomial {p : ℝ[X]}

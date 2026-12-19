@@ -94,18 +94,19 @@ theorem norm_le_perronRoot_of_eigenvalue [Nonempty n] {A : Matrix n n ℝ}
 
 omit [DecidableEq n] in
 /-- Positive perturbation gives uniformly bounded Perron data in the standard simplex. -/
-private lemma exists_perturbed_perron_data [Nonempty n] {A : Matrix n n ℝ}
+private theorem exists_perturbed_perron_data [Nonempty n] {A : Matrix n n ℝ}
     (hA_nonneg : ∀ i j, 0 ≤ A i j) (k : ℕ) :
     ∃ (r : ℝ) (v : n → ℝ), v ∈ RealRooted.standardSimplex ℝ n ∧
       perronRoot A ≤ r ∧ r ≤ ∑ i : n, ∑ j : n, (A i j + 1) ∧
       ∀ i, (A *ᵥ v) i + ((k : ℝ) + 1)⁻¹ = r * v i := by
   classical
   set J : Matrix n n ℝ := of fun _ _ => (1 : ℝ) with hJ
-  have hAk_pos : ∀ i j, 0 < (A + ((k : ℝ) + 1)⁻¹ • J) i j := by
-    intro i j
-    have h1 : (0 : ℝ) < ((k : ℝ) + 1)⁻¹ := by positivity
-    simpa [hJ] using add_pos_of_nonneg_of_pos (hA_nonneg i j) h1
   set Ak : Matrix n n ℝ := A + ((k : ℝ) + 1)⁻¹ • J with hAk
+  have hε : 0 < ((k : ℝ) + 1)⁻¹ := by positivity
+  have hε1 : ((k : ℝ) + 1)⁻¹ ≤ 1 :=
+    inv_le_one_of_one_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) k])
+  have hent (i j : n) : Ak i j = A i j + ((k : ℝ) + 1)⁻¹ := by simp [hAk, hJ]
+  have hAk_pos : ∀ i j, 0 < Ak i j := fun i j => by linarith [hent i j, hA_nonneg i j]
   have hAk_nonneg : ∀ i j, 0 ≤ Ak i j := fun i j => (hAk_pos i j).le
   obtain ⟨r, w, -, hw_pos, h_eig, h_perron⟩ :=
     perron_root_eq_positive_eigenvalue (isIrreducible_of_pos hAk_pos) hAk_nonneg
@@ -120,49 +121,27 @@ private lemma exists_perturbed_perron_data [Nonempty n] {A : Matrix n n ℝ}
   have h_eig_v : Ak *ᵥ v = r • v := by rw [hv, mulVec_smul, h_eig, smul_comm]
   have h_ge : perronRoot A ≤ r := by
     rw [← h_perron]
-    exact perronRoot_le_perronRoot_of_le hA_nonneg hAk_nonneg
-      (fun i j => by
-        have h1 : (0 : ℝ) ≤ ((k : ℝ) + 1)⁻¹ := by positivity
-        simp [hAk, hJ]
-        linarith)
-  have hv_le_one : ∀ j, v j ≤ 1 := by
-    intro j
-    calc v j ≤ ∑ i, v i :=
-          Finset.single_le_sum (fun i _ => hv_mem.1 i) (Finset.mem_univ j)
-      _ = 1 := hv_mem.2
+    exact perronRoot_le_perronRoot_of_le hA_nonneg hAk_nonneg fun i j => by linarith [hent i j]
   have h_le : r ≤ ∑ i : n, ∑ j : n, (A i j + 1) := by
     have h_sum : r = ∑ i, (Ak *ᵥ v) i := by
       rw [h_eig_v]
       simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, hv_mem.2, mul_one]
     rw [h_sum]
-    apply Finset.sum_le_sum
-    intro i _
+    refine Finset.sum_le_sum fun i _ => ?_
     simp only [mulVec, dotProduct]
-    apply Finset.sum_le_sum
-    intro j _
-    have h1 : Ak i j ≤ A i j + 1 := by
-      have h2 : ((k : ℝ) + 1)⁻¹ ≤ 1 := by
-        rw [inv_le_one_iff₀]
-        right
-        linarith [Nat.cast_nonneg (α := ℝ) k]
-      simp [hAk, hJ]
-      linarith
-    calc Ak i j * v j ≤ (A i j + 1) * v j :=
-          mul_le_mul_of_nonneg_right h1 (hv_mem.1 j)
-      _ ≤ (A i j + 1) * 1 := by
-          have := hA_nonneg i j
-          exact mul_le_mul_of_nonneg_left (hv_le_one j) (by linarith)
+    refine Finset.sum_le_sum fun j _ => ?_
+    have hv1 : v j ≤ 1 :=
+      hv_mem.2 ▸ Finset.single_le_sum (fun i _ => hv_mem.1 i) (Finset.mem_univ j)
+    calc Ak i j * v j ≤ (A i j + 1) * 1 :=
+          mul_le_mul (by linarith [hent i j]) hv1 (hv_mem.1 j) (by linarith [hA_nonneg i j])
       _ = A i j + 1 := mul_one _
   refine ⟨r, v, hv_mem, h_ge, h_le, fun i => ?_⟩
-  have h1 : (Ak *ᵥ v) i = (A *ᵥ v) i + ((k : ℝ) + 1)⁻¹ := by
-    rw [hAk, add_mulVec, smul_mulVec]
-    have hJv : (J *ᵥ v) i = 1 := by
-      simp only [hJ, mulVec, dotProduct, of_apply, one_mul]
-      exact hv_mem.2
-    simp [hJv]
+  have hJv : (J *ᵥ v) i = 1 := by
+    simp only [hJ, mulVec, dotProduct, of_apply, one_mul]
+    exact hv_mem.2
   have h2 := congrFun h_eig_v i
-  simp only [Pi.smul_apply, smul_eq_mul] at h2
-  rw [← h1, h2]
+  simpa only [hAk, add_mulVec, smul_mulVec, Pi.add_apply, Pi.smul_apply, hJv, smul_eq_mul,
+    mul_one] using h2
 
 omit [DecidableEq n] in
 /-- **Perron-Frobenius for general nonnegative matrices.**  A nonnegative real

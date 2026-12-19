@@ -86,49 +86,23 @@ private theorem resolvedChowRow_endpoint_reflection_relations
   have hcross := (List.pairwise_append.mp hpairwise).2.2
   have hmem : ∀ j, j ≤ n → d j ∈ resolvedChowRow resolution n :=
     fun j hj => List.mem_map.mpr ⟨j, by simpa using hj, rfl⟩
-  have hrefmem : ∀ j, j ≤ n →
-      (d j).reflect n ∈
-        ((resolvedChowRow resolution n).map fun p => p.reflect n).reverse := by
-    intro j hj
-    rw [List.mem_reverse]
-    exact List.mem_map.mpr ⟨d j, hmem j hj, rfl⟩
-  have hdnn : ∀ j, j ≤ n → HasNonnegCoeffs (d j) :=
-    fun _ hj => resolvedChowDerangement_nonnegCoeffs resolution hj
-  have hdpf : ∀ j, j ≤ n → IsPFPolynomial (d j) :=
-    fun j hj => IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits (hdnn j hj)
+  have hdpf (j : ℕ) (hj : j ≤ n) : IsPFPolynomial (d j) :=
+    IsPFPolynomial.of_nonnegCoeffs_eq_zero_or_splits
+      (resolvedChowDerangement_nonnegCoeffs resolution hj)
       (resolvedChowDerangement_eq_zero_or_splits resolution hj)
   have hddeg : ∀ j, j ≤ n → (d j).natDegree ≤ n :=
     fun j hj => hrow.natDegree_le (hmem j hj)
-  have hdself : ∀ j, j ≤ n → Interl (d j) (d j) :=
-    fun j hj => (hdpf j hj).interl_self
-  have hleft : ∀ j, j ≤ n → Interl (d 0) (d j) := by
-    intro j hj
-    rcases eq_or_lt_of_le (Nat.zero_le j) with rfl | hjpos
-    · exact hdself 0 (Nat.zero_le n)
-    · let first : Fin (resolvedChowRow resolution n).length := ⟨0, by simp⟩
-      let current : Fin (resolvedChowRow resolution n).length :=
-        ⟨j, by simpa using hj⟩
-      simpa [first, current, d, resolvedChowRow] using
-        hdirect.rel_get_of_lt (a := first) (b := current) hjpos
-  have hright : ∀ j, j ≤ n → Interl (d j) (d n) := by
-    intro j hj
-    by_cases heq : j = n
-    · subst j
-      exact hdself n le_rfl
-    · have hjlt : j < n := Nat.lt_of_le_of_ne hj heq
-      let current : Fin (resolvedChowRow resolution n).length :=
-        ⟨j, by simpa using hj⟩
-      let last : Fin (resolvedChowRow resolution n).length := ⟨n, by simp⟩
-      simpa [current, last, d, resolvedChowRow] using
-        hdirect.rel_get_of_lt (a := current) (b := last) hjlt
-  refine ⟨?_, ?_, ?_⟩
-  · exact fun i hi j hj => hcross (d i) (hmem i hi) ((d j).reflect n) (hrefmem j hj)
-  · intro j hj
-    exact reciprocalShift_reverses_interl (hdpf 0 (Nat.zero_le n))
-      (hdpf j hj) (hddeg 0 (Nat.zero_le n)) (hddeg j hj) (hleft j hj)
-  · intro j hj
-    exact reciprocalShift_reverses_interl (hdpf j hj) (hdpf n le_rfl)
-      (hddeg j hj) (hddeg n le_rfl) (hright j hj)
+  have hrel (i j : ℕ) (hij : i ≤ j) (hj : j ≤ n) : Interl (d i) (d j) := by
+    rcases hij.eq_or_lt with rfl | hlt
+    · exact (hdpf i hj).interl_self
+    · simpa [d, resolvedChowRow] using hdirect.rel_get_of_lt
+        (a := ⟨i, by simp; lia⟩) (b := ⟨j, by simpa using hj⟩) hlt
+  refine ⟨fun i hi j hj => hcross _ (hmem i hi) _
+      (List.mem_reverse.mpr (List.mem_map_of_mem (hmem j hj))), fun j hj => ?_, fun j hj => ?_⟩
+  · exact reciprocalShift_reverses_interl (hdpf 0 (Nat.zero_le n)) (hdpf j hj)
+      (hddeg 0 (Nat.zero_le n)) (hddeg j hj) (hrel 0 j (Nat.zero_le j) hj)
+  · exact reciprocalShift_reverses_interl (hdpf j hj) (hdpf n le_rfl)
+      (hddeg j hj) (hddeg n le_rfl) (hrel j n hj le_rfl)
 
 /-- Endpoint and self-reflection relations pass to a nonnegative weighted row sum. -/
 private theorem weightedSum_reflection_relations

@@ -148,59 +148,28 @@ theorem skewness_sq_le (s : Finset ι) (f : ι → ℝ) :
         ((#s : ℝ) * ∑ i ∈ s, f i ^ 2 - (∑ i ∈ s, f i) ^ 2) ^ 3 := by
   by_cases hs : 2 ≤ #s
   · set n : ℝ := (#s : ℝ) with hn
-    set A := ∑ i ∈ s, f i with hA
-    set μ := A / n with hμ
-    have hn' : (2 : ℝ) ≤ n := by rw [hn]; exact_mod_cast hs
-    have hn0 : n ≠ 0 := by positivity
-    have hcenter : ∑ i ∈ s, (f i - μ) = 0 := by
-      rw [sum_sub_distrib, sum_const, nsmul_eq_mul, ← hn, hμ, hA]
-      field_simp
+    have hn0 : n ≠ 0 := by
+      have : (2 : ℝ) ≤ n := by rw [hn]; exact_mod_cast hs
+      positivity
+    obtain ⟨μ, hμ⟩ : ∃ μ : ℝ, ∑ i ∈ s, f i = n * μ := ⟨(∑ i ∈ s, f i) / n, by field_simp⟩
+    have e1 : ∑ i ∈ s, (f i - μ) = 0 := by
+      simp only [sum_sub_distrib, hμ, sum_const, nsmul_eq_mul, ← hn, sub_self]
+    have e2 : ∑ i ∈ s, (f i - μ) ^ 2 = ∑ i ∈ s, f i ^ 2 - n * μ ^ 2 := by
+      have h : ∀ i, (f i - μ) ^ 2 = f i ^ 2 - (2 * μ) * f i + μ ^ 2 := fun i ↦ by ring
+      simp only [h, sum_add_distrib, sum_sub_distrib, ← mul_sum, hμ, sum_const, nsmul_eq_mul,
+        ← hn]
       ring
-    have h₂ : n * ∑ i ∈ s, (f i - μ) ^ 2 =
-        n * ∑ i ∈ s, f i ^ 2 - A ^ 2 := by
-      calc
-        n * ∑ i ∈ s, (f i - μ) ^ 2 =
-            ∑ i ∈ s, (n * f i ^ 2 - 2 * n * μ * f i + n * μ ^ 2) := by
-              rw [mul_sum]
-              apply sum_congr rfl
-              intro i _
-              ring
-        _ = n * ∑ i ∈ s, f i ^ 2 - 2 * n * μ * A + n ^ 2 * μ ^ 2 := by
-          rw [sum_add_distrib, sum_sub_distrib, ← mul_sum, ← mul_sum, sum_const,
-            nsmul_eq_mul, ← hn, hA]
-          ring
-        _ = n * ∑ i ∈ s, f i ^ 2 - A ^ 2 := by
-          rw [hμ]
-          field_simp
-          ring
-    have h₃ : n ^ 2 * ∑ i ∈ s, (f i - μ) ^ 3 =
-        n ^ 2 * ∑ i ∈ s, f i ^ 3 -
-          3 * n * A * (∑ i ∈ s, f i ^ 2) + 2 * A ^ 3 := by
-      calc
-        n ^ 2 * ∑ i ∈ s, (f i - μ) ^ 3 =
-            ∑ i ∈ s, (n ^ 2 * f i ^ 3 - 3 * n ^ 2 * μ * f i ^ 2 +
-              3 * n ^ 2 * μ ^ 2 * f i - n ^ 2 * μ ^ 3) := by
-                rw [mul_sum]
-                apply sum_congr rfl
-                intro i _
-                ring
-        _ = n ^ 2 * ∑ i ∈ s, f i ^ 3 -
-              3 * n ^ 2 * μ * (∑ i ∈ s, f i ^ 2) +
-              3 * n ^ 2 * μ ^ 2 * A - n ^ 3 * μ ^ 3 := by
-          rw [sum_sub_distrib, sum_add_distrib, sum_sub_distrib, ← mul_sum, ← mul_sum,
-            ← mul_sum, sum_const, nsmul_eq_mul, ← hn, hA]
-          ring
-        _ = n ^ 2 * ∑ i ∈ s, f i ^ 3 -
-              3 * n * A * (∑ i ∈ s, f i ^ 2) + 2 * A ^ 3 := by
-          rw [hμ]
-          field_simp
-          ring
-    have hb := sq_sum_pow_three_le_of_sum_eq_zero (s := s) (f := fun i ↦ f i - μ)
-      hcenter
-    have hn3 : 0 ≤ n ^ 3 := by positivity
-    have hscaled := mul_le_mul_of_nonneg_left hb hn3
-    rw [← h₂, ← h₃]
-    nlinarith
+    have e3 : ∑ i ∈ s, (f i - μ) ^ 3 = ∑ i ∈ s, f i ^ 3 - 3 * μ * ∑ i ∈ s, f i ^ 2 +
+        2 * n * μ ^ 3 := by
+      have h : ∀ i, (f i - μ) ^ 3 =
+          f i ^ 3 - (3 * μ) * f i ^ 2 + (3 * μ ^ 2) * f i - μ ^ 3 := fun i ↦ by ring
+      simp only [h, sum_add_distrib, sum_sub_distrib, ← mul_sum, hμ, sum_const, nsmul_eq_mul,
+        ← hn]
+      ring
+    have hb := sq_sum_pow_three_le_of_sum_eq_zero (s := s) (f := fun i ↦ f i - μ) e1
+    rw [e2, e3, ← hn] at hb
+    rw [hμ]
+    nlinarith [mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ n ^ 3)]
   · have hs' : #s = 0 ∨ #s = 1 := by lia
     rcases hs' with hs' | hs'
     · rw [card_eq_zero.mp hs']
