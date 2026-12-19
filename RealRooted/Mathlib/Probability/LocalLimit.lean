@@ -600,19 +600,16 @@ private theorem desc_det {b : ℤ → ℝ} {μ σ η y : ℝ}
   have hgap := gpdf_strictAnti (s := y - 3 / 2) (t := y - 5 / 4) (by linarith) (by linarith)
   nlinarith [mul_le_mul_of_nonneg_right hLσ' (by linarith : 0 ≤ φ (y - 3 / 2) - φ (y - 5 / 4))]
 
-private lemma rtail_det {b : ℤ → ℝ} {μ σ η y : ℝ}
+private theorem rtail_det {b : ℤ → ℝ} {μ σ η y : ℝ}
     (hdesc : ∀ j, y ≤ xs μ σ j → b (j + 1) ≤ b j) (hσ : 1 ≤ σ) (hy : 0 ≤ y)
     (hH : WinApprox b μ σ η) (k : ℤ) (hk : y + 1 ≤ xs μ σ k) :
     σ * b k ≤ φ y + η := by
   have hσ0 : 0 < σ := by linarith
-  have hanti : ∀ m : ℕ, ∀ i, y ≤ xs μ σ i → b (i + m) ≤ b i := by
-    intro m
+  have hanti (i : ℤ) (hi : y ≤ xs μ σ i) (m : ℕ) : b (i + m) ≤ b i := by
     induction m with
-    | zero => intro i _; simp
+    | zero => simp
     | succ m ih =>
-      intro i hi
-      have h1 := hdesc (i + m) (hi.trans (xs_mono μ σ hσ0 (by lia)))
-      have h2 := ih i hi
+      have := hdesc (i + m) (hi.trans (xs_mono μ σ hσ0 (by lia)))
       push_cast; rw [← add_assoc]; linarith
   set L : ℕ := ⌊σ⌋₊
   have hLa : (L : ℝ) ≤ σ := Nat.floor_le hσ0.le
@@ -620,33 +617,24 @@ private lemma rtail_det {b : ℤ → ℝ} {μ σ η y : ℝ}
   have e1 : xs μ σ (k - L) = xs μ σ k - L / σ := by rw [xs_sub _ _ hσ0]; norm_cast
   have hLσ : (L : ℝ) / σ ≤ 1 := by rw [div_le_one hσ0]; exact hLa
   have hxL : y ≤ xs μ σ (k - L) := by rw [e1]; linarith
-  have hbk : ∀ i ∈ Finset.Icc (k - L) k, b k ≤ b i := by
-    intro i hi
-    rw [Finset.mem_Icc] at hi
-    have := hanti (k - i).toNat i (hxL.trans (xs_mono μ σ hσ0 hi.1))
-    rwa [show i + ((k - i).toNat : ℤ) = k by lia] at this
   have hsum : (L + 1) * b k ≤ ∑ i ∈ Finset.Icc (k - L) k, b i := by
-    have := Finset.sum_le_sum hbk
+    have := Finset.sum_le_sum fun i (hi : i ∈ Finset.Icc (k - L) k) => by
+      have hi' := Finset.mem_Icc.1 hi
+      have := hanti i (hxL.trans (xs_mono μ σ hσ0 hi'.1)) (k - i).toNat
+      rwa [show i + ((k - i).toNat : ℤ) = k by lia] at this
     rwa [Finset.sum_const, nsmul_eq_mul, card_Icc_sub] at this
   have hS := hH.le (p := k - L) (q := k) (by lia)
   have hI : ∫ t in xs μ σ (k - L)..xs μ σ k, φ t ≤ L / σ * φ y := by
     have h := int_gpdf_upper_anti (hy.trans hxL) (xs_mono μ σ hσ0 (by lia : k - L ≤ k))
-    have hlen : xs μ σ k - xs μ σ (k - L) = L / σ := by rw [e1]; ring
-    rw [hlen] at h
+    rw [show xs μ σ k - xs μ σ (k - L) = L / σ by rw [e1]; ring] at h
     nlinarith [gpdf_antitone hy hxL, show (0 : ℝ) ≤ L / σ by positivity]
   have hη := hH.nonneg
-  have hL1 : (0 : ℝ) < L + 1 := by positivity
   have h1 : (L + 1) * b k ≤ L / σ * φ y + η := by linarith
-  calc
-    σ * b k ≤ σ / (L + 1) * (L / σ * φ y + η) := by
-      have := mul_le_mul_of_nonneg_left h1 (le_of_lt (div_pos hσ0 hL1))
-      calc σ * b k = σ / (L + 1) * ((L + 1) * b k) := by field_simp
-        _ ≤ _ := this
-    _ = L / (L + 1) * φ y + σ / (L + 1) * η := by field_simp
-    _ ≤ φ y + η := by
-      have hL : (L : ℝ) / (L + 1) ≤ 1 := by rw [div_le_one hL1]; linarith
-      have hσ : σ / (L + 1) ≤ 1 := by rw [div_le_one hL1]; linarith
-      nlinarith [gpdf_pos y]
+  have h2 : (L + 1) * (σ * b k) ≤ (L + 1) * (φ y + η) := by
+    have := mul_le_mul_of_nonneg_left h1 hσ0.le
+    have e : σ * (L / σ * φ y) = L * φ y := by field_simp
+    nlinarith [gpdf_pos y, mul_le_mul_of_nonneg_right hLb.le hη]
+  exact le_of_mul_le_mul_left h2 (by positivity)
 
 /-- Hypotheses of the abstract local limit theorem for a family of sequences on `ℤ`. -/
 private structure LLTData (b : ℕ → ℤ → ℝ) (μ σ : ℕ → ℝ) : Prop where

@@ -199,9 +199,6 @@ theorem weightPolynomial_eq {r n i : ℕ} (hr : 1 ≤ r) (hi : 1 ≤ i) (hn : r 
     weightPolynomial r n i =
       ∑ p ∈ range r, C (magicCoeff r n i p) * (X ^ p * (1 + X) ^ (r - 1 - p)) := by
   obtain ⟨d, rfl⟩ : ∃ d, r = d + 1 := ⟨r - 1, by lia⟩
-  have e1 : ∀ s, d + 1 - s - 1 = d - s := fun s => by lia
-  have e2 : ∀ p, d + 1 - 1 - p = d - p := fun p => by lia
-  have e3 : ∀ p, d + 1 - p - 1 = d - p := fun p => by lia
   have hw : ∀ s, (weight (d + 1) n i s : ℝ) = ∑ l ∈ Icc 1 (n - (d + 1) - i + 1),
       (((n - (d + 1) - l).choose (i - 1) : ℕ) : ℝ) *
         (((n.choose s * (n - s - l).choose (d - s) : ℕ)) : ℝ) := by
@@ -210,38 +207,20 @@ theorem weightPolynomial_eq {r n i : ℕ} (hr : 1 ≤ r) (hi : 1 ≤ i) (hn : r 
     push_cast
     rw [mul_sum]
     refine sum_congr rfl fun l _ => ?_
-    rw [e1]
+    rw [show d + 1 - s - 1 = d - s by lia]
     ring
+  have h : ∀ (a : ℕ → ℝ) (g : ℕ → ℕ → ℝ) (u : ℕ → ℝ[X]),
+      ∑ s ∈ range (d + 1), C (∑ l ∈ Icc 1 (n - (d + 1) - i + 1), a l * g s l) * u s =
+        ∑ l ∈ Icc 1 (n - (d + 1) - i + 1), C (a l) * ∑ s ∈ range (d + 1), C (g s l) * u s := by
+    intro a g u
+    simp only [map_sum, sum_mul, mul_sum, map_mul, mul_assoc]
+    rw [sum_comm]
   unfold weightPolynomial magicCoeff
-  simp only [hw, e2, e3]
-  have hper : ∀ l ∈ Icc 1 (n - (d + 1) - i + 1),
-      ∑ s ∈ range (d + 1), C (((n.choose s * (n - s - l).choose (d - s) : ℕ)) : ℝ) * X ^ s =
-        ∑ p ∈ range (d + 1),
-          C ((((n - l - p).choose (d - p) * (l - 1 + p).choose p : ℕ)) : ℝ) *
-            (X ^ p * (1 + X) ^ (d - p)) := by
-    intro l hl
-    rw [mem_Icc] at hl
-    exact sum_choose_X_pow_eq_of_le hl.1 (by lia)
-  calc ∑ s ∈ range (d + 1), C (∑ l ∈ Icc 1 (n - (d + 1) - i + 1),
-        (((n - (d + 1) - l).choose (i - 1) : ℕ) : ℝ) *
-          (((n.choose s * (n - s - l).choose (d - s) : ℕ)) : ℝ)) * X ^ s
-      = ∑ l ∈ Icc 1 (n - (d + 1) - i + 1), C (((n - (d + 1) - l).choose (i - 1) : ℕ) : ℝ) *
-          ∑ s ∈ range (d + 1),
-            C (((n.choose s * (n - s - l).choose (d - s) : ℕ)) : ℝ) * X ^ s := by
-        simp only [map_sum, sum_mul, mul_sum, map_mul]
-        rw [sum_comm]
-        refine sum_congr rfl fun l _ => sum_congr rfl fun s _ => ?_
-        ring
-    _ = ∑ l ∈ Icc 1 (n - (d + 1) - i + 1), C (((n - (d + 1) - l).choose (i - 1) : ℕ) : ℝ) *
-          ∑ p ∈ range (d + 1),
-            C ((((n - l - p).choose (d - p) * (l - 1 + p).choose p : ℕ)) : ℝ) *
-              (X ^ p * (1 + X) ^ (d - p)) := by
-        exact sum_congr rfl fun l hl => by rw [hper l hl]
-    _ = _ := by
-        simp only [map_sum, sum_mul, mul_sum, map_mul]
-        rw [sum_comm]
-        refine sum_congr rfl fun p _ => sum_congr rfl fun l _ => ?_
-        ring
+  simp only [hw, show ∀ p, d + 1 - 1 - p = d - p by lia, show ∀ p, d + 1 - p - 1 = d - p by lia]
+  refine (h _ _ _).trans (Eq.trans ?_ (h _ _ _).symm)
+  refine sum_congr rfl fun l hl => ?_
+  rw [mem_Icc] at hl
+  rw [sum_choose_X_pow_eq_of_le hl.1 (by lia)]
 
 /-! ## The deranged map and Theorem 1.4 -/
 

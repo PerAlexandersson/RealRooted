@@ -418,44 +418,31 @@ private theorem weightedSupportClawFreeInvariants_card
         WeightedSupportSimplicialPairCompatible G wt S ∧
           WeightedSupportSimplicialXCompatible G wt S ∧
             WeightedSupportVertexDeletionCompatible G wt S := by
-  intro n
-  refine Nat.strongRecOn n ?_
-  intro n ih S hcard
+  refine fun n ↦ Nat.strongRecOn n fun n ih S hcard ↦ ?_
   have hsmall (T : Finset V) (hT : T.card < S.card) :=
     ih T.card (hcard ▸ hT) T rfl
-  have hSplitSmall (T : Finset V) (hT : T.card < S.card) :=
-    (hsmall T hT).1 T Subset.rfl
+  have hSplitSmall (T : Finset V) (hT : T.card < S.card) := (hsmall T hT).1 T Subset.rfl
   have hPairSmall (T : Finset V) (hT : T.card < S.card) :
       WeightedSupportSimplicialPairCompatible G wt T := (hsmall T hT).2.1
   have hXSmall (T : Finset V) (hT : T.card < S.card) :
       WeightedSupportSimplicialXCompatible G wt T := (hsmall T hT).2.2.1
-  have hVertexSmall (T : Finset V) (hT : T.card < S.card) :
-      WeightedSupportVertexDeletionCompatible G wt T := (hsmall T hT).2.2.2
   have hVertex : WeightedSupportVertexDeletionCompatible G wt S :=
-    weightedSupportVertexDeletionCompatible_of_smaller
-      hG wt (fun v _hv ↦ hwt v) hSplitSmall hPairSmall hVertexSmall
-  have hSplitSelf : (weightedIndepPolyOn G S wt).Splits := by
-    by_cases hS_empty : S = ∅
-    · subst hS_empty
-      exact weightedIndepPolyOn_empty_splits G wt
-    · rcases Finset.nonempty_iff_ne_empty.mpr hS_empty with ⟨v, hvS⟩
-      have hsum_ne := weightedIndepPolyOn_ne_zero G S wt
-      rw [weightedIndepPolyOn_erase G wt hvS, mul_assoc] at hsum_ne ⊢
-      exact Compatible.splits_add_C_mul (hVertex hvS) (hwt v) hsum_ne
+    weightedSupportVertexDeletionCompatible_of_smaller hG wt (fun v _ ↦ hwt v)
+      hSplitSmall hPairSmall fun T hT => (hsmall T hT).2.2.2
   have hSplit : WeightedSupportIndepPolySplits G wt S := by
     intro T hTS
-    by_cases hTS_eq : T = S
-    · simp_all
-    · have hproper : T ⊂ S :=
-        Finset.ssubset_iff_subset_ne.mpr ⟨hTS, hTS_eq⟩
-      exact hSplitSmall T (Finset.card_lt_card hproper)
-  have hPair : WeightedSupportSimplicialPairCompatible G wt S :=
-    weightedSupportSimplicialPairCompatible_of_smaller
-      hG wt (fun v _hv ↦ hwt v) hSplit hPairSmall hXSmall
-  have hX : WeightedSupportSimplicialXCompatible G wt S :=
-    weightedSupportSimplicialXCompatible_of_smaller
-      hG wt (fun v _hv ↦ hwt v) hSplit hPairSmall hXSmall
-  exact ⟨hSplit, hPair, hX, hVertex⟩
+    rcases hTS.eq_or_ssubset with rfl | h
+    · rcases T.eq_empty_or_nonempty with rfl | ⟨v, hvS⟩
+      · exact weightedIndepPolyOn_empty_splits G wt
+      · have hsum_ne := weightedIndepPolyOn_ne_zero G T wt
+        rw [weightedIndepPolyOn_erase G wt hvS, mul_assoc] at hsum_ne ⊢
+        exact Compatible.splits_add_C_mul (hVertex hvS) (hwt v) hsum_ne
+    · exact hSplitSmall T (Finset.card_lt_card h)
+  exact ⟨hSplit,
+    weightedSupportSimplicialPairCompatible_of_smaller hG wt (fun v _ ↦ hwt v)
+      hSplit hPairSmall hXSmall,
+    weightedSupportSimplicialXCompatible_of_smaller hG wt (fun v _ ↦ hwt v)
+      hSplit hPairSmall hXSmall, hVertex⟩
 
 /-- For a claw-free graph with nonnegative vertex weights, the splitting,
 simplicial-pair, simplicial-shift, and vertex-deletion invariants hold

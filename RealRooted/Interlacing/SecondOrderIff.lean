@@ -237,42 +237,31 @@ private theorem secondOrderThresholdDatum_mono
     w₁ ≤ w₂ := by
   have hdiffsq : (u₁ - v₁) ^ 2 ≤ (u₂ - v₂) ^ 2 := by
     nlinarith [sq_nonneg (u₁ + v₁), sq_nonneg (u₂ + v₂)]
-  have habs : |u₁ - v₁| ≤ |u₂ - v₂| := by
-    nlinarith [sq_abs (u₁ - v₁), sq_abs (u₂ - v₂),
-      abs_nonneg (u₁ - v₁), abs_nonneg (u₂ - v₂)]
+  have habs : |u₁ - v₁| ≤ |u₂ - v₂| := sq_le_sq.mp hdiffsq
   have hsumprod₁ : (u₁ + v₁) ^ 2 = (u₁ - v₁) ^ 2 + 4 * P := by nlinarith
   have hsumprod₂ : (u₂ + v₂) ^ 2 = (u₂ - v₂) ^ 2 + 4 * P := by nlinarith
-  have hmax₁ : 2 * max u₁ v₁ = u₁ + v₁ + |u₁ - v₁| := by
-    rcases le_total u₁ v₁ with huv | hvu
-    · rw [max_eq_right huv, abs_of_nonpos (sub_nonpos.mpr huv)]
+  have hmx (u v : ℝ) : 2 * max u v = u + v + |u - v| := by
+    rcases le_total u v with h | h
+    · rw [max_eq_right h, abs_of_nonpos (sub_nonpos.mpr h)]
       ring
-    · rw [max_eq_left hvu, abs_of_nonneg (sub_nonneg.mpr hvu)]
+    · rw [max_eq_left h, abs_of_nonneg (sub_nonneg.mpr h)]
       ring
-  have hmax₂ : 2 * max u₂ v₂ = u₂ + v₂ + |u₂ - v₂| := by
-    rcases le_total u₂ v₂ with huv | hvu
-    · rw [max_eq_right huv, abs_of_nonpos (sub_nonpos.mpr huv)]
-      ring
-    · rw [max_eq_left hvu, abs_of_nonneg (sub_nonneg.mpr hvu)]
-      ring
+  have hmax₁ := hmx u₁ v₁
+  have hmax₂ := hmx u₂ v₂
   have hmax : max u₁ v₁ ≤ max u₂ v₂ := by nlinarith
-  rcases h₁ with hmiddle₁ | houtside₁ <;>
-    rcases h₂ with hmiddle₂ | houtside₂
+  rcases h₁ with hmiddle₁ | ⟨_, hw₁, hsq₁⟩ <;> rcases h₂ with hmiddle₂ | ⟨_, hw₂, hsq₂⟩
   · nlinarith
   · rcases hmiddle₁ with ⟨hdiff₁, rfl⟩
-    rcases houtside₂ with ⟨hdiff₂, hw₂, hsq₂⟩
     have hsumdiff₁ : (u₁ + v₁) ^ 2 ≤ K ^ 2 + 4 * P := by
       have := (sq_le_sq₀ (abs_nonneg (u₁ - v₁)) hK.le).2 hdiff₁
       nlinarith [sq_abs (u₁ - v₁)]
     have hmaxlarge : K + u₁ + v₁ ≤ 2 * max u₂ v₂ := by nlinarith [abs_nonneg (u₂ - v₂)]
     nlinarith [sq_nonneg (K + u₁ + v₁)]
-  · rcases houtside₁ with ⟨_, hw₁, hsq₁⟩
-    rcases hmiddle₂ with ⟨_, rfl⟩
+  · rcases hmiddle₂ with ⟨_, rfl⟩
     have hsquare : 4 * w₁ ^ 2 ≤ (K + u₁ + v₁) ^ 2 := by
       nlinarith [sq_nonneg (|u₁ - v₁| - K), sq_abs (u₁ - v₁)]
     nlinarith
-  · rcases houtside₁ with ⟨_, hw₁, hsq₁⟩
-    rcases houtside₂ with ⟨_, hw₂, hsq₂⟩
-    nlinarith
+  · nlinarith
 
 /-- Each indexed threshold has the fixed-product core used by the monotonicity
 argument. -/
