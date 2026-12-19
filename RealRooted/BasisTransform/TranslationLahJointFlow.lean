@@ -76,7 +76,9 @@ private theorem translationLahEGFSeries_joint_ode (a b : ℝ) {L : PowerSeries �
       linear_combination ((PowerSeries.exp ℝ).subst L) * hode
     have hm := congrArg (PowerSeries.map C) hs
     simp only [map_add, map_mul, PowerSeries.map_C, PowerSeries.map_X] at hm
-    rwa [← RealRooted.TuranHurwitz.derivative_map C S] at hm
+    have hd : PowerSeries.derivative (S.map C) = (PowerSeries.derivative S).map C := by
+      ext n; simp [PowerSeries.coeff_derivative, PowerSeries.coeff_map]
+    rwa [← hd] at hm
   have hK : PowerSeries.derivative K = PowerSeries.C X * K +
       PowerSeries.C (C b * X) * PowerSeries.mapDerivation D K +
       PowerSeries.C (C b) * (PowerSeries.X * PowerSeries.derivative K) := by
