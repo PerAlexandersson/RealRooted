@@ -434,20 +434,15 @@ private lemma growingZeroFamily_coeff_zero_of_integer_le
 
 /-- If all rows are PF and `a` is integral, positivity of `r` forces `r` to
 be a positive integer. -/
-private lemma exists_pos_nat_eq_of_growingZeroFamily_pf
+private theorem exists_pos_nat_eq_of_growingZeroFamily_pf
     (A : ℕ) {r b c : ℝ} (hr : 0 < r) (hb : r ≤ b) (hc : 0 < c)
     (hall : ∀ n, IsPFPolynomial (growingZeroFamily A r b c n)) :
     ∃ R : ℕ, 0 < R ∧ r = R := by
-  have hA0pos := growingZeroFamily_coeff_zero_pos_to_integer A r b c A le_rfl
   have hA1pos : 0 < (growingZeroFamily A r b c (A + 1)).coeff 1 := by
-    rw [growingZeroFamily_coeff_one_succ]
-    have hfirst : 0 ≤ r * (growingZeroFamily A r b c A).coeff 1 :=
-      mul_nonneg hr.le ((hall A).hasNonnegCoeffs 1)
-    have hfactor : 0 < b * (A : ℝ) + c := by
-      have hb0 : 0 ≤ b := le_trans hr.le hb
-      positivity
-    norm_num
-    nlinarith
+    rw [growingZeroFamily_coeff_one_succ, sub_self, zero_add]
+    exact add_pos_of_nonneg_of_pos (mul_nonneg hr.le ((hall A).hasNonnegCoeffs 1))
+      (mul_pos (by have := hr.le.trans hb; positivity)
+        (growingZeroFamily_coeff_zero_pos_to_integer A r b c A le_rfl))
   have hone_rec : ∀ n, A + 1 ≤ n →
       (growingZeroFamily A r b c (n + 1)).coeff 1 =
         ((A : ℝ) + r - n) * (growingZeroFamily A r b c n).coeff 1 := by
@@ -455,40 +450,22 @@ private lemma exists_pos_nat_eq_of_growingZeroFamily_pf
     rw [growingZeroFamily_coeff_one_succ,
       growingZeroFamily_coeff_zero_of_integer_le A r b c n hn, mul_zero, add_zero]
     ring
-  let R := ⌊r⌋₊
-  have hR_le : (R : ℝ) ≤ r := Nat.floor_le hr.le
-  by_cases hrR : r = (R : ℝ)
-  · refine ⟨R, ?_, hrR⟩
-    exact Nat.pos_of_ne_zero fun hzero => by
-      rw [hzero] at hrR
-      norm_num at hrR
-      linarith
-  · have hR_lt : (R : ℝ) < r := lt_of_le_of_ne hR_le (Ne.symm hrR)
-    have hcoeff_pos : ∀ k, k ≤ R →
+  rcases (Nat.floor_le hr.le).eq_or_lt with hrR | hR_lt
+  · exact ⟨⌊r⌋₊, Nat.cast_pos.1 (hrR ▸ hr), hrR.symm⟩
+  · have hcoeff_pos : ∀ k, k ≤ ⌊r⌋₊ →
         0 < (growingZeroFamily A r b c (A + 1 + k)).coeff 1 := by
       intro k hk
       induction k with
       | zero => simpa using hA1pos
       | succ k ih =>
-          rw [show A + 1 + (k + 1) = (A + 1 + k) + 1 by lia,
-            hone_rec (A + 1 + k) (by lia)]
-          apply mul_pos
-          · have hkR : k + 1 ≤ R := hk
-            have hkR' : ((k + 1 : ℕ) : ℝ) ≤ R := by exact_mod_cast hkR
-            have hkr : ((k + 1 : ℕ) : ℝ) < r := hkR'.trans_lt hR_lt
-            have hfactor : (A : ℝ) + r - (A + 1 + k : ℕ) =
-                r - (k + 1 : ℕ) := by
-              push_cast
-              ring
-            rw [hfactor]
-            exact sub_pos.mpr hkr
-          · exact ih (by lia)
-    have hnonneg := (hall (A + R + 2)).hasNonnegCoeffs 1
-    rw [show A + R + 2 = (A + 1 + R) + 1 by lia,
-      hone_rec (A + 1 + R) (by lia)] at hnonneg
-    have hr_lt : r < (R : ℝ) + 1 := Nat.lt_floor_add_one r
+          rw [show A + 1 + (k + 1) = (A + 1 + k) + 1 by lia, hone_rec _ (by lia)]
+          have : ((k + 1 : ℕ) : ℝ) ≤ ⌊r⌋₊ := by exact_mod_cast hk
+          exact mul_pos (by push_cast at this ⊢; linarith) (ih (by lia))
+    have hnonneg := (hall (A + 1 + ⌊r⌋₊ + 1)).hasNonnegCoeffs 1
+    rw [hone_rec _ (by lia)] at hnonneg
+    have hr_lt : r < (⌊r⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one r
     push_cast at hnonneg
-    nlinarith [hcoeff_pos R le_rfl]
+    nlinarith [hcoeff_pos _ le_rfl]
 
 /-- All rows of the affine family are PF exactly for a nonnegative integer
 initial parameter and a positive integer derivative parameter. -/

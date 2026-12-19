@@ -52,52 +52,30 @@ lemma exists_insert_strictMono {m s : ℕ} {f : Fin (s + 2) → Fin m}
     by_contra hall
     push Not at hall
     have hle : ∀ t : ℕ, (ht : t ≤ s + 1) → (f ⟨t, by lia⟩).1 ≤ (f 0).1 + t := by
-      intro t ht
+      intro t
       induction t with
       | zero => simp
       | succ t ih =>
+        intro ht
         have hstep := hall ⟨t, by lia⟩
         have hprev := ih (by lia)
         change (f ⟨t + 1, by lia⟩).1 ≤ (f ⟨t, by lia⟩).1 + 1 at hstep
         lia
-    have hlast := hle (s + 1) le_rfl
-    change (f (Fin.last (s + 1))).1 ≤ (f 0).1 + (s + 1) at hlast
+    have hlast : (f (Fin.last (s + 1))).1 ≤ (f 0).1 + (s + 1) := hle (s + 1) le_rfl
     lia
   obtain ⟨q, hq⟩ := hgap
-  let f' : Fin (s + 3) → Fin m := fun i ↦
-    if hlt : i.1 < q.1 + 1 then f ⟨i.1, by lia⟩
-    else if heq : i.1 = q.1 + 1 then ⟨(f q.castSucc).1 + 1, by lia⟩
-    else f ⟨i.1 - 1, by lia⟩
-  have hmono : StrictMono f' := fun i j hij ↦ by
-    have hval : i.1 < j.1 := hij
-    simp only [f']
-    split_ifs with hi1 hj1 hj2 hi2 hj3 hj4
-    · exact hf (show (⟨i.1, _⟩ : Fin (s + 2)) < ⟨j.1, _⟩ from hval)
-    · have : (f ⟨i.1, by lia⟩).1 ≤ (f q.castSucc).1 :=
-        hf.monotone (Nat.le_of_lt_succ hi1)
-      change (f ⟨i.1, by lia⟩).1 < (f q.castSucc).1 + 1; lia
-    · exact hf (show (⟨i.1, _⟩ : Fin (s + 2)) < ⟨j.1 - 1, _⟩ by change i.1 < j.1 - 1; lia)
-    · lia
-    · lia
-    · have := hf.monotone (show q.succ ≤ (⟨j.1 - 1, by lia⟩ : Fin (s + 2)) by
-        change q.1 + 1 ≤ j.1 - 1; lia)
-      change (f q.castSucc).1 + 1 < (f ⟨j.1 - 1, by lia⟩).1; lia
-    · lia
-    · lia
-    · exact hf (show (⟨i.1 - 1, _⟩ : Fin (s + 2)) < ⟨j.1 - 1, _⟩ by
-        change i.1 - 1 < j.1 - 1; lia)
-  refine ⟨f', q, hmono, by simp [f'], ?_, ?_⟩
-  · simp only [f', Fin.val_last]
-    rw [dite_eq_right (by lia), dite_eq_right (by lia)]; rfl
-  · ext i
-    simp only [Function.comp_apply, f']
-    by_cases hlt : i.castSucc < q.castSucc.succ
-    · have hval : i.1 < q.1 + 1 := hlt
-      rw [Fin.succAbove_of_castSucc_lt _ _ hlt]; simp [hval]
-    · have hge : q.castSucc.succ ≤ i.castSucc := not_lt.mp hlt
-      rw [Fin.succAbove_of_le_castSucc _ _ hge]
-      have hval : q.1 + 1 ≤ i.1 := hge
-      rw [dite_eq_right (by simp; lia), dite_eq_right (by simp; lia)]; simp
+  obtain ⟨x, hx⟩ : ∃ x : Fin m, x.1 = (f q.castSucc).1 + 1 :=
+    ⟨⟨_, by have := (f q.succ).2; lia⟩, rfl⟩
+  have hcomp : Fin.insertNth (α := fun _ ↦ Fin m) q.castSucc.succ x f ∘
+      q.castSucc.succ.succAbove = f := funext fun i ↦ Fin.insertNth_apply_succAbove _ _ _ i
+  refine ⟨_, q, (Fin.strictMono_insertNth_iff _ _ _).2 ⟨hf, fun i hi ↦ ?_, fun i hi ↦ ?_⟩,
+    ?_, ?_, hcomp⟩
+  · have := hf.monotone (show i ≤ q.castSucc from Fin.le_def.2 (Nat.le_of_lt_succ hi))
+    rw [Fin.lt_def]; lia
+  · have := hf.monotone (show q.succ ≤ i from hi)
+    rw [Fin.lt_def]; lia
+  · simpa using congrFun hcomp 0
+  · simpa using congrFun hcomp (Fin.last (s + 1))
 
 /-- An increasing tuple with minimal span consists of consecutive indices. -/
 lemma strictMono_contiguous_of_span_le {m s : ℕ} {f : Fin (s + 2) → Fin m}

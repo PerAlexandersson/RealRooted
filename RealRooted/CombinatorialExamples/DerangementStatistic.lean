@@ -111,61 +111,49 @@ private lemma card_excQ {n : ℕ} (k : ℕ) (τ : Equiv.Perm (Fin n)) :
       lia
     · simp [h1, h2]
 
-private lemma card_fix {n : ℕ} (k : ℕ) (q : Fin (n + 1)) :
+private theorem card_fix {n : ℕ} (k : ℕ) (q : Fin (n + 1)) :
     (univ.filter fun τ : Equiv.Perm (Fin (n + 1)) =>
       τ q = q ∧ (∀ x, τ x = x → x = q) ∧ τ.excedanceCount = k).card = D n k := by
   have hA : ∀ (σ : Equiv.Perm (Fin n)) i,
-      σ.extendDomain (finSuccAboveEquiv q) (q.succAbove i) = q.succAbove (σ i) := by
-    intro σ i
-    have h := Equiv.Perm.extendDomain_apply_image σ (finSuccAboveEquiv q) i
-    simpa [finSuccAboveEquiv_apply] using h
+      σ.extendDomain (finSuccAboveEquiv q) (q.succAbove i) = q.succAbove (σ i) := fun σ i => by
+    simpa [finSuccAboveEquiv_apply] using
+      Equiv.Perm.extendDomain_apply_image σ (finSuccAboveEquiv q) i
   have hB : ∀ (σ : Equiv.Perm (Fin n)),
       σ.extendDomain (finSuccAboveEquiv q) q = q := fun σ =>
     Equiv.Perm.extendDomain_apply_not_subtype σ _ (by simp)
   have hexc : ∀ σ : Equiv.Perm (Fin n),
-      (σ.extendDomain (finSuccAboveEquiv q)).excedanceCount = σ.excedanceCount := by
-    intro σ
+      (σ.extendDomain (finSuccAboveEquiv q)).excedanceCount = σ.excedanceCount := fun σ => by
     rw [Equiv.Perm.excedanceCount, Equiv.Perm.excedanceCount,
       Equiv.Perm.excedanceSet, Equiv.Perm.excedanceSet, card_filter, card_filter,
       Fin.sum_univ_succAbove _ q, hB]
     simp [hA, Fin.succAbove_lt_succAbove_iff]
-  rw [D]
-  symm
+  rw [D, eq_comm]
   refine card_bij (fun σ _ => σ.extendDomain (finSuccAboveEquiv q)) ?_ ?_ ?_
   · intro σ hσ
     simp only [mem_filter, mem_univ, true_and] at hσ ⊢
-    refine ⟨hB σ, ?_, by rw [hexc, hσ.2]⟩
-    intro x hx
+    refine ⟨hB σ, fun x hx => ?_, by rw [hexc, hσ.2]⟩
     by_contra hxq
     obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hxq
-    rw [hA] at hx
-    exact hσ.1 i (Fin.succAbove_right_injective hx)
+    exact hσ.1 i (Fin.succAbove_right_injective (hA σ i ▸ hx))
   · exact fun σ₁ _ σ₂ _ h => Equiv.Perm.extendDomainHom_injective (finSuccAboveEquiv q) h
   · intro τ hτ
-    simp only [mem_filter, mem_univ, true_and] at hτ
-    obtain ⟨hq, hfix, hk⟩ := hτ
-    have hiff : ∀ x, τ x ≠ q ↔ x ≠ q := by
-      intro x
-      refine ⟨fun h e => h (e ▸ hq), fun h e => h (τ.injective (e.trans hq.symm))⟩
+    obtain ⟨hq, hfix, hk⟩ := (mem_filter.1 hτ).2
+    have hiff : ∀ x, τ x ≠ q ↔ x ≠ q :=
+      fun x => ⟨fun h e => h (e ▸ hq), fun h e => h (τ.injective (e.trans hq.symm))⟩
     let σ : Equiv.Perm (Fin n) :=
       (finSuccAboveEquiv q).symm.permCongr (τ.subtypePerm hiff)
-    have hσ : ∀ i, q.succAbove (σ i) = τ (q.succAbove i) := by
-      intro i
+    have hσ : ∀ i, q.succAbove (σ i) = τ (q.succAbove i) := fun i => by
       have h : (finSuccAboveEquiv q (σ i) : Fin (n + 1)) = τ (q.succAbove i) := by
         simp [σ, Equiv.permCongr_apply, finSuccAboveEquiv_apply]
       simpa [finSuccAboveEquiv_apply] using h
     have hext : σ.extendDomain (finSuccAboveEquiv q) = τ := by
       ext x
-      by_cases hxq : x = q
-      · subst hxq
-        rw [hB, hq]
-      · obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hxq
-        rw [hA, hσ]
-    refine ⟨σ, ?_, hext⟩
-    simp only [mem_filter, mem_univ, true_and]
-    refine ⟨fun i hi => ?_, by rw [← hexc, hext, hk]⟩
-    have h1 := hfix (q.succAbove i) (by rw [← hσ, hi])
-    exact Fin.succAbove_ne q i h1
+      refine Fin.succAboveCases q ?_ (fun i => ?_) x
+      · rw [hB, hq]
+      · rw [hA, hσ]
+    exact ⟨σ, mem_filter.2 ⟨mem_univ _,
+      fun i hi => Fin.succAbove_ne q i (hfix _ (by rw [← hσ, hi])),
+      by rw [← hexc, hext, hk]⟩, hext⟩
 
 private lemma step1 (n k : ℕ) : D (n + 2) (k + 1) = ∑ q : Fin (n + 1),
     (univ.filter fun τ : Equiv.Perm (Fin (n + 1)) =>

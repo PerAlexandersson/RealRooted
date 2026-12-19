@@ -331,54 +331,42 @@ theorem _root_.exists_finset_zeros_of_sign_changes {D : ℝ → ℝ} (hD : Conti
     ∃ Z : Finset ℝ, Z.card = N + 2 ∧ ∀ z ∈ Z, τ 0 < z ∧ z < τ N ∧ D z = 0 := by
   have hmono : ∀ a b, a ≤ b → b ≤ N → τ a ≤ τ b := fun a b hab hb =>
     (strictMonoOn_Iic_of_lt_succ hτ).monotoneOn (hab.trans hb) hb hab
-  have hex : ∀ i < N, ∃ y ∈ Ioo (τ i) (τ (i + 1)), D y = 0 :=
-    fun i hi ↦ exists_Ioo_eq_zero_of_mul_neg hD (hτ i hi) (hsign i hi)
-  choose! z hz hz0 using hex
+  choose! z hz hz0 using fun i (hi : i < N) ↦
+    exists_Ioo_eq_zero_of_mul_neg hD (hτ i hi) (hsign i hi)
   let I := (Finset.range N).erase k
+  have hI (i : ℕ) (hi : i ∈ I) : i ≠ k ∧ i < N := by simpa [I] using hi
+  let W : Finset ℝ := {w₁, t, w₂}
+  have hW : ∀ y ∈ W, τ k < y ∧ y < τ (k + 1) ∧ D y = 0 := by
+    simp only [W, Finset.mem_insert, Finset.mem_singleton]
+    rintro y (rfl | rfl | rfl) <;> exact ⟨by linarith, by linarith, by assumption⟩
   have hinj : Set.InjOn z I := by
     intro i hi j hj hij
-    have hi' : i < N := Finset.mem_range.mp (Finset.mem_of_mem_erase hi)
-    have hj' : j < N := Finset.mem_range.mp (Finset.mem_of_mem_erase hj)
+    obtain ⟨-, hi'⟩ := hI i hi
+    obtain ⟨-, hj'⟩ := hI j hj
     by_contra hne
     rcases Nat.lt_or_gt_of_ne hne with h | h
-    · have := (hz i hi').2.trans_le (hmono (i + 1) j h (by lia))
-      linarith [(hz j hj').1]
-    · have := (hz j hj').2.trans_le (hmono (j + 1) i h (by lia))
-      linarith [(hz i hi').1]
-  let W : Finset ℝ := {w₁, t, w₂}
-  have hW : W.card = 3 := by
-    simp only [W]
-    rw [Finset.card_insert_of_notMem (by simp; constructor <;> linarith),
-      Finset.card_pair (by linarith)]
-  have hdisj : Disjoint (I.image z) W := by
-    rw [Finset.disjoint_left]
-    intro y hy hyW
+    · linarith [(hz i hi').2, hmono (i + 1) j h (by lia), (hz j hj').1]
+    · linarith [(hz j hj').2, hmono (j + 1) i h (by lia), (hz i hi').1]
+  have hdisj : Disjoint (I.image z) W := Finset.disjoint_left.2 fun y hy hyW => by
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-    have hik : i ≠ k := Finset.ne_of_mem_erase hi
-    have hi' : i < N := Finset.mem_range.mp (Finset.mem_of_mem_erase hi)
-    have hwin : τ k < z i ∧ z i < τ (k + 1) := by
-      simp only [W, Finset.mem_insert, Finset.mem_singleton] at hyW
-      rcases hyW with h | h | h <;> rw [h] <;> constructor <;> linarith
+    obtain ⟨hik, hi'⟩ := hI i hi
+    have := hW _ hyW
     rcases Nat.lt_or_gt_of_ne hik with h | h
-    · linarith [(hz i hi').2, hmono (i + 1) k h hk.le]
-    · linarith [(hz i hi').1, hmono (k + 1) i h hi'.le]
-  refine ⟨I.image z ∪ W, ?_, ?_⟩
-  · rw [Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injOn hinj, hW,
+    · linarith [(hz i hi').2, hmono (i + 1) k h hk.le, this.1]
+    · linarith [(hz i hi').1, hmono (k + 1) i h hi'.le, this.2.1]
+  refine ⟨I.image z ∪ W, ?_, fun y hy => ?_⟩
+  · rw [Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injOn hinj,
+      Finset.card_eq_three.2 ⟨w₁, t, w₂, h₁.ne, (h₁.trans h₂).ne, h₂.ne, rfl⟩,
       Finset.card_erase_of_mem (Finset.mem_range.mpr hk), Finset.card_range]
     lia
-  · intro y hy
-    rcases Finset.mem_union.mp hy with hy | hy
+  · rcases Finset.mem_union.mp hy with hy | hy
     · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
-      have hi' : i < N := Finset.mem_range.mp (Finset.mem_of_mem_erase hi)
+      obtain ⟨-, hi'⟩ := hI i hi
       exact ⟨(hmono 0 i (Nat.zero_le _) hi'.le).trans_lt (hz i hi').1,
         (hz i hi').2.trans_le (hmono (i + 1) N hi' le_rfl), hz0 i hi'⟩
-    · have hk0 := hmono 0 k (Nat.zero_le _) hk.le
-      have hkN := hmono (k + 1) N hk le_rfl
-      simp only [W, Finset.mem_insert, Finset.mem_singleton] at hy
-      rcases hy with rfl | rfl | rfl
-      · exact ⟨by linarith, by linarith, hw₁⟩
-      · exact ⟨by linarith, by linarith, ht⟩
-      · exact ⟨by linarith, by linarith, hw₂⟩
+    · obtain ⟨h1, h2, h3⟩ := hW y hy
+      exact ⟨(hmono 0 k (Nat.zero_le _) hk.le).trans_lt h1,
+        h2.trans_le (hmono (k + 1) N hk le_rfl), h3⟩
 
 /-- The alternation points in angle coordinates: `τ 0 = 0 < τ 1 < ⋯ < τ (2 n) = 2 π`, where
 `τ i = arccos (C (n - i))` for `i ≤ n` and `τ i = 2 π - arccos (C (i - n))` otherwise; the values

@@ -53,31 +53,19 @@ theorem shiftedJacobi_collocationMatrix_offdiag
   let s := x i - x j
   let σ := x i * (1 - x i)
   let ρ := α + 1 - (α + β + 2) * x i
-  let e := τ * (eigenvalue (α + β + 2) q -
-    eigenvalue (α + β + 2) (q - 1))
+  let e := τ * (eigenvalue (α + β + 2) q - eigenvalue (α + β + 2) (q - 1))
   have hv : v = quasiJacobiPolynomial q α β τ :=
-    nodal_eq_quasiJacobiPolynomial (by have := i.isLt; lia)
-      hα hβ x hx hroot
+    nodal_eq_quasiJacobiPolynomial (by have := i.isLt; lia) hα hβ x hx hroot
   have hs : s ≠ 0 := sub_ne_zero.mpr (fun h ↦ hij (hx h))
   have hdj : d j ≠ 0 := Lagrange.eval_derivative_nodal_ne_zero x hx j
-  have hb1 := Lagrange.eval_derivative_basis_of_ne x hx hij
-  change (Lagrange.basis Finset.univ x j).derivative.eval (x i) =
-    d i / (s * d j) at hb1
-  have hb2 := Lagrange.eval_derivative_derivative_basis_of_ne x hx hij
-  change (Lagrange.basis Finset.univ x j).derivative.derivative.eval (x i) =
-    (v.derivative.derivative.eval (x i) - 2 * d i / s) / (s * d j) at hb2
-  have hdiff :
-      -(σ * v.derivative.derivative.eval (x i) + ρ * d i) =
-        e * p.eval (x i) := by
-    calc
-      -(σ * v.derivative.derivative.eval (x i) + ρ * d i) =
-          (positiveJacobiOperator α β v).eval (x i) := by
-        symm
-        exact eval_positiveJacobiOperator α β (x i) v
-      _ = (positiveJacobiOperator α β
-          (quasiJacobiPolynomial q α β τ)).eval (x i) := by rw [hv]
-      _ = e * p.eval (x i) :=
-        eval_positiveJacobiOperator_quasiJacobiPolynomial_at_root (hroot i)
+  have hb1 : (Lagrange.basis Finset.univ x j).derivative.eval (x i) = d i / (s * d j) :=
+    Lagrange.eval_derivative_basis_of_ne x hx hij
+  have hb2 : (Lagrange.basis Finset.univ x j).derivative.derivative.eval (x i) =
+      (v.derivative.derivative.eval (x i) - 2 * d i / s) / (s * d j) :=
+    Lagrange.eval_derivative_derivative_basis_of_ne x hx hij
+  have hdiff : -(σ * v.derivative.derivative.eval (x i) + ρ * d i) = e * p.eval (x i) :=
+    (eval_positiveJacobiOperator α β (x i) v).symm.trans
+      (by rw [hv]; exact eval_positiveJacobiOperator_quasiJacobiPolynomial_at_root (hroot i))
   rw [Lagrange.collocationMatrix, eval_positiveJacobiOperator, hb1, hb2, ← hv]
   change -(σ * ((v.derivative.derivative.eval (x i) - 2 * d i / s) /
       (s * d j)) + ρ * (d i / (s * d j))) =

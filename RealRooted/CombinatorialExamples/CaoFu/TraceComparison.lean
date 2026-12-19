@@ -59,53 +59,40 @@ private theorem two_mul_traceSeries_subst (N : ℕ) :
       Matrix.trace (minimumMatrix N ^ r))).subst (4 * sinS ^ 2) =
       tangentProduct (2 * (N : ℝ) + 1) - tangentProduct 1 := by
   let P : ℝ⟦X⟧ := traceDenominator N
-  let T : ℝ⟦X⟧ := PowerSeries.mk (fun r => if r = 0 then 0 else
-    Matrix.trace (minimumMatrix N ^ r))
   let z : ℝ⟦X⟧ := 4 * sinS ^ 2
   let F : ℝ⟦X⟧ := P.subst z
   have hz0 : constantCoeff z = 0 := by simp [z, constantCoeff_sinS]
   have hz := hasSubst_of_cc_zero hz0
   have hn := Matrix.det_mul_powerTraceSeries (minimumMatrix N)
   rw [det_one_sub_X_smul_minimumMatrix] at hn
-  change P * T = -X * derivative P at hn
   have hnew := congrArg (substAlgHom hz) hn
   simp only [map_mul, map_neg, substAlgHom_X, coe_substAlgHom] at hnew
-  change F * T.subst z = -z * (derivative P).subst z at hnew
   have hcos : F * cosS = rescale (2 * (N : ℝ) + 1) cosS := by
     simpa only [F, P, subst_coe hz, Polynomial.aeval_def, PowerSeries.algebraMap_eq, z] using
       traceDenominator_eval_sinS_sq_mul_cosS N
   have dz : derivative z = 8 * sinS * cosS := by
-    dsimp [z]
-    rw [show (4 : ℝ⟦X⟧) = C (4 : ℝ) by norm_num only [map_ofNat], derivative.leibniz,
+    rw [show z = C (4 : ℝ) * sinS ^ 2 by simp only [z, map_ofNat], derivative.leibniz,
       derivative_C, derivative_pow, derivative_sinS]
-    norm_num [smul_eq_mul, map_ofNat]
+    simp only [smul_eq_mul, map_ofNat]
     ring
   have hd := congrArg derivative hcos
   simp only [derivative.leibniz, smul_eq_mul, derivative_cosS,
     derivative_rescale_cosS] at hd
-  rw [show derivative F = (derivative P).subst z * derivative z by
-    exact derivative_subst hz, dz] at hd
+  rw [show derivative F = (derivative P).subst z * derivative z from
+    derivative_subst hz, dz] at hd
   have hfm : F * cosS ^ 2 * tangentProduct (2 * (N : ℝ) + 1) =
       C (2 * (N : ℝ) + 1) * sinS * rescale (2 * (N : ℝ) + 1) sinS := by
     simpa only [F, P, subst_coe hz, Polynomial.aeval_def, PowerSeries.algebraMap_eq, z] using
       determinant_mul_cosine_squared_mul_tangentProduct N
-  have hF : F ≠ 0 := by
-    intro h
+  have hF : F ≠ 0 := fun h => by
     have h0 := congrArg constantCoeff h
     rw [show constantCoeff F = 1 by
-      change constantCoeff (PowerSeries.subst z (traceDenominator N : ℝ⟦X⟧)) = 1
-      rw [constantCoeff_subst_eq hz0, Polynomial.constantCoeff_coe]
+      rw [show F = PowerSeries.subst z (traceDenominator N : ℝ⟦X⟧) from rfl,
+        constantCoeff_subst_eq hz0, Polynomial.constantCoeff_coe]
       exact traceDenominator_coeff_zero N] at h0
     norm_num at h0
-  have hC : cosS ≠ 0 := by
-    intro h
-    have h0 := congrArg constantCoeff h
-    rw [constantCoeff_cosS] at h0
-    norm_num at h0
-  apply mul_left_cancel₀ (mul_ne_zero hF (pow_ne_zero _ hC))
-  change (F * cosS ^ 2) * (2 * T.subst z) =
-    (F * cosS ^ 2) * (tangentProduct (2 * (N : ℝ) + 1) - tangentProduct 1)
-  change F * T.subst z = -(4 * sinS ^ 2) * (derivative P).subst z at hnew
+  have hC : cosS ≠ 0 := fun h => by simpa [constantCoeff_cosS] using congrArg constantCoeff h
+  apply mul_left_cancel₀ (mul_ne_zero hF (pow_ne_zero 2 hC))
   linear_combination 2 * cosS ^ 2 * hnew - sinS * hd - hfm +
     F * cosine_squared_mul_tangentProduct_one
 

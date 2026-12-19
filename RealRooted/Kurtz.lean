@@ -162,59 +162,36 @@ lemma alternating_sum_reflect (m : ℕ → ℝ) (j : ℕ) :
   intro i hi
   rw [← mul_assoc, neg_one_pow_mul_neg_one_pow_sub (Finset.mem_range.mp hi), neg_mul]
 
-private lemma sign_alternating_of_unimodal {m : ℕ → ℝ} {n j : ℕ}
+private theorem sign_alternating_of_unimodal {m : ℕ → ℝ} {n j : ℕ}
     (hj₀ : 1 ≤ j) (hjn : j ≤ n)
     (hnonneg : ∀ i, 0 ≤ m i)
     (hup : ∀ i, 1 ≤ i → i ≤ j → m (i - 1) < m i)
     (hdown : ∀ i, j ≤ i → i < n → m (i + 1) < m i)
     (hkey : m (j - 1) + (if j < n then m (j + 1) else 0) < m j) :
     0 < (-1 : ℝ) ^ j * ∑ i ∈ Finset.range (n + 1), (-1 : ℝ) ^ i * m i := by
-  have hdec (s t : ℕ) (hjs : j ≤ s) (hst : s ≤ t) (htn : t ≤ n) : m t ≤ m s :=
-    antitone_of_succ_lt hdown s t hjs hst htn
-  have hincr (s t : ℕ) (hst : s ≤ t) (htj : t ≤ j) : m s ≤ m t :=
-    monotone_of_succ_gt hup s t hst htj
-  have : n + 1 = j + (n + 1 - j) := by lia
-  have : ∑ i ∈ Finset.range (n + 1), (-1 : ℝ) ^ i * m i
-      = (∑ i ∈ Finset.range j, (-1 : ℝ) ^ i * m i)
-        + ∑ i ∈ Finset.range (n + 1 - j), (-1 : ℝ) ^ (j + i) * m (j + i) := by
-    conv_lhs => rw [this]
-    rw [Finset.sum_range_add (fun i => (-1 : ℝ) ^ i * m i) j (n + 1 - j)]
-  rw [this, mul_add]
-  set sa := ∑ i ∈ Finset.range j, (-1 : ℝ) ^ i * m i with hsa
-  set sb := ∑ i ∈ Finset.range (n + 1 - j), (-1 : ℝ) ^ (j + i) * m (j + i) with hsb
-  set cu : ℕ → ℝ := fun i ↦ m (min (j + i) n) with hcu
-  have hcu_agree (i : ℕ) (hi : i < n + 1 - j) : cu i = m (j + i) :=
-    congrArg m (min_eq_left (by lia))
-  have hcu_anti : Antitone cu := antitone_capped_of_antitone hjn hdec
-  have hsb_val : (-1 : ℝ) ^ j * sb
-      = ∑ i ∈ Finset.range (n + 1 - j), (-1 : ℝ) ^ i * cu i := by
-    rw [hsb, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [← hcu_agree i (Finset.mem_range.mp hi), ← mul_assoc, neg_one_pow_mul_neg_one_pow_add]
-  have : m j - (if j < n then m (j + 1) else 0) ≤ (-1 : ℝ) ^ j * sb := by
-    rw [hsb_val]
+  have hsb : (-1 : ℝ) ^ j * ∑ i ∈ Finset.range (n + 1 - j), (-1 : ℝ) ^ (j + i) * m (j + i)
+      = ∑ i ∈ Finset.range (n + 1 - j), (-1 : ℝ) ^ i * m (min (j + i) n) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [min_eq_left (by have := Finset.mem_range.mp hi; lia), ← mul_assoc,
+      neg_one_pow_mul_neg_one_pow_add]
+  have hb : m j - (if j < n then m (j + 1) else 0) ≤
+      (-1 : ℝ) ^ j * ∑ i ∈ Finset.range (n + 1 - j), (-1 : ℝ) ^ (j + i) * m (j + i) := by
+    rw [hsb]
     by_cases hjlt : j < n
-    · have : n + 1 - j = (n - j) + 1 := by lia
-      rw [this, ite_eq_left hjlt]
-      have : cu 0 - cu 1 ≤ ∑ i ∈ Finset.range (n - j + 1), (-1 : ℝ) ^ i * cu i :=
-        alternating_sum_ge (fun i ↦ hnonneg (min (j + i) n)) hcu_anti (n - j)
-      rw [hcu] at this
-      simp only [add_zero, min_eq_left hjn, min_eq_left (Nat.succ_le_of_lt hjlt)] at this
-      dsimp only [cu]
-      exact this
-    · simp [Nat.le_antisymm hjn (not_lt.mp hjlt), hcu]
-  set cd : ℕ → ℝ := fun i ↦ m (j - 1 - i) with hcd
-  have hcd_anti : Antitone cd := antitone_rev_of_monotone hincr
-  have hsa_val : (-1 : ℝ) ^ j * sa
-      = - ∑ i ∈ Finset.range j, (-1 : ℝ) ^ i * cd i := by
-    rw [hsa, alternating_sum_reflect m j]
-  have : -m (j - 1) ≤ (-1 : ℝ) ^ j * sa := by
-    rw [hsa_val, ← Nat.sub_add_cancel hj₀]
-    have : ∑ i ∈ Finset.range (j - 1 + 1), (-1 : ℝ) ^ i * cd i ≤ cd 0 :=
-      (alternating_sum_bounds (fun i ↦ hnonneg _) hcd_anti ((j - 1) + 1)).2
-    dsimp [cd] at this ⊢
+    · have := alternating_sum_ge (c := fun i ↦ m (min (j + i) n))
+        (fun i ↦ hnonneg _) (antitone_capped_of_antitone hjn (antitone_of_succ_lt hdown)) (n - j)
+      rw [show n + 1 - j = n - j + 1 by lia, ite_eq_left hjlt]
+      simpa only [add_zero, min_eq_left hjn, min_eq_left (Nat.succ_le_of_lt hjlt)] using this
+    · simp [Nat.le_antisymm hjn (not_lt.mp hjlt)]
+  have ha : -m (j - 1) ≤ (-1 : ℝ) ^ j * ∑ i ∈ Finset.range j, (-1 : ℝ) ^ i * m i := by
+    have := (alternating_sum_bounds (c := fun i ↦ m (j - 1 - i)) (fun i ↦ hnonneg _)
+      (antitone_rev_of_monotone (monotone_of_succ_gt hup)) (j - 1 + 1)).2
+    rw [Nat.sub_add_cancel hj₀] at this
+    rw [alternating_sum_reflect]
+    simp only [Nat.sub_zero] at this
     linarith
+  rw [show n + 1 = j + (n + 1 - j) by lia, Finset.sum_range_add, mul_add]
   linarith
 
 lemma lt_sqrt_mul_and_lt_of_lt {x y : ℝ} (hx : 0 < x) (hxy : x < y) :

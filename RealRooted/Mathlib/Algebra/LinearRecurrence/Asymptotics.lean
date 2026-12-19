@@ -137,47 +137,17 @@ theorem variance_ratio_tendsto {A B α β γ δ η θ κ ζ ξ χ r m c σ : ℝ
         ((((α * (n : ℝ) + β) + (γ * (n : ℝ) + δ) * r ^ n) /
           (A + B * r ^ n)) ^ 2) - σ * (n : ℝ)) atTop
       (𝓝 (κ / A + c - c ^ 2)) := by
-  let M : ℕ → ℝ := fun n =>
-    ((α * (n : ℝ) + β) + (γ * (n : ℝ) + δ) * r ^ n) /
-      (A + B * r ^ n)
-  let Q : ℕ → ℝ := fun n =>
-    ((η * (n : ℝ) ^ 2 + θ * (n : ℝ) + κ) +
-        (ζ * (n : ℝ) ^ 2 + ξ * (n : ℝ) + χ) * r ^ n) /
-      (A + B * r ^ n)
-  let X : ℕ → ℝ := fun n => M n - m * (n : ℝ)
-  let Y : ℕ → ℝ := fun n => Q n - (η / A) * (n : ℝ) ^ 2 -
-    (θ / A) * (n : ℝ)
-  have hX : Tendsto X atTop (𝓝 c) := by
-    have h := linear_ratio_tendsto (A := A) (B := B) (α := α) (β := β)
-      (γ := γ) (δ := δ) (r := r) hA hr
-    simpa only [X, M, hm, hc] using h
-  have hY : Tendsto Y atTop (𝓝 (κ / A)) := by
-    have h := quadratic_ratio_tendsto (A := A) (B := B) (η := η) (θ := θ)
-      (κ := κ) (ζ := ζ) (ξ := ξ) (χ := χ) (r := r) hA hr
-    simpa only [Y, Q] using h
-  have hrate : Tendsto (fun n : ℕ => (n : ℝ) * (X n - c)) atTop (𝓝 0) := by
-    have h := linear_ratio_remainder_mul_tendsto (A := A) (B := B) (α := α)
-      (β := β) (γ := γ) (δ := δ) (r := r) hA hr
-    simpa only [X, M, hm, hc] using h
-  have hXsq : Tendsto (fun n : ℕ => X n ^ 2) atTop (𝓝 (c ^ 2)) := by
-    simpa only [pow_two] using hX.mul hX
-  have hmc : Tendsto (fun n : ℕ =>
-      (2 * m) * ((n : ℝ) * (X n - c))) atTop (𝓝 0) := by
-    simpa only [mul_zero] using
-      (tendsto_const_nhds (f := atTop) (x := 2 * m)).mul hrate
-  have hrest : Tendsto (fun n : ℕ =>
-      Y n + X n - X n ^ 2 - (2 * m) * ((n : ℝ) * (X n - c)))
-      atTop (𝓝 (κ / A + c - c ^ 2)) := by
-    simpa only [sub_zero, add_zero] using ((hY.add hX).sub hXsq).sub hmc
-  have halg : ∀ n : ℕ, Q n + M n - M n ^ 2 - σ * (n : ℝ) =
-      Y n + X n - X n ^ 2 - (2 * m) * ((n : ℝ) * (X n - c)) := by
-    intro n
-    dsimp [X, Y]
-    rw [hquad, hsigma]
-    ring
-  change Tendsto (fun n : ℕ => Q n + M n - M n ^ 2 - σ * (n : ℝ)) atTop
-    (𝓝 (κ / A + c - c ^ 2))
-  exact hrest.congr' <| Filter.Eventually.of_forall fun n => (halg n).symm
+  subst hm hc hsigma
+  have hX := linear_ratio_tendsto (B := B) (γ := γ) (δ := δ) (α := α) (β := β) hA hr
+  have hY := quadratic_ratio_tendsto (B := B) (η := η) (θ := θ) (κ := κ) (ζ := ζ)
+    (ξ := ξ) (χ := χ) hA hr
+  have hrate := linear_ratio_remainder_mul_tendsto (B := B) (γ := γ) (δ := δ) (α := α)
+    (β := β) hA hr
+  have h := ((hY.add hX).sub (hX.pow 2)).sub (hrate.const_mul (2 * (α / A)))
+  rw [mul_zero, sub_zero] at h
+  refine h.congr fun n => ?_
+  rw [hquad]
+  ring
 
 
 /-- Divide a sequence with a linear asymptotic by its index. -/

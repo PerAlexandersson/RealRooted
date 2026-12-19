@@ -245,51 +245,30 @@ theorem chowS_eq_zero_or_hasPosLeadingCoeff
   | ind n ih =>
     by_cases hcoeff0 : f.coeff 0 = 0
     · have hfne : f ≠ 0 := hstrictInterl.1.1
-      have hg_ne : f.reflect n ≠ 0 := hstrictInterl.2.1.1
-      have href_degree_le : (f.reflect n).natDegree ≤ n :=
-        Polynomial.natDegree_reflect_le.trans (by simp [hdegree])
-      have href_degree_ne : (f.reflect n).natDegree ≠ n := by
-        intro heq
-        have hlc_ne := Polynomial.leadingCoeff_ne_zero.mpr hg_ne
-        apply hlc_ne
-        rw [Polynomial.leadingCoeff, heq, Polynomial.coeff_reflect,
-          Polynomial.revAt_le le_rfl, Nat.sub_self]
+      have hfdegree_lt : f.natDegree < n := by
+        refine lt_of_le_of_lt hstrictInterl.natDegree_le (lt_of_le_of_ne
+          (Polynomial.natDegree_reflect_le.trans (by simp [hdegree])) fun heq => ?_)
+        refine Polynomial.leadingCoeff_ne_zero.mpr hstrictInterl.2.1.1 ?_
+        rw [Polynomial.leadingCoeff, heq, Polynomial.coeff_reflect, Polynomial.revAt_le le_rfl,
+          Nat.sub_self]
         exact hcoeff0
-      have hfdegree_lt : f.natDegree < n :=
-        lt_of_le_of_lt hstrictInterl.natDegree_le
-          (lt_of_le_of_ne href_degree_le href_degree_ne)
       have hfactor : f = X * f.divX :=
         DegreeDropReversal.eq_X_mul_divX_of_coeff_zero hcoeff0
       have hreflect :=
         reflect_eq_X_mul_reflect_divX_of_coeff_zero_of_natDegree_lt
           hfne hcoeff0 hfdegree_lt
-      have hdivne : f.divX ≠ 0 := by
-        intro hzero
-        rw [hfactor, hzero, mul_zero] at hfne
-        exact hfne rfl
-      have hn : 2 ≤ n := by
-        have hfdeg_pos : 0 < f.natDegree := by
-          rw [hfactor, Polynomial.natDegree_X_mul hdivne]
-          exact Nat.succ_pos _
-        lia
-      have hdiv_le : f.divX.natDegree ≤ n - 2 := by
-        rw [Polynomial.natDegree_divX_eq_natDegree_tsub_one]
-        lia
+      have hdivne : f.divX ≠ 0 := fun hzero => hfne (by rw [hfactor, hzero, mul_zero])
+      have hdeg1 : f.natDegree = f.divX.natDegree + 1 :=
+        (congrArg Polynomial.natDegree hfactor).trans (Polynomial.natDegree_X_mul hdivne)
       have hdivStrictInterl : StrictInterl f.divX (f.divX.reflect (n - 2)) := by
         apply StrictInterl.of_mul_X_sub_C_both (r := 0)
-        have hstrictInterl' : StrictInterl (X * f.divX) (X * f.divX.reflect (n - 2)) := by
-          rwa [← hfactor, ← hreflect]
-        simpa using hstrictInterl'
-      have hrec := ih (n - 2) (by lia) hdiv_le hfnn.divX hdivStrictInterl
+        simpa using (by rwa [← hfactor, ← hreflect] :
+          StrictInterl (X * f.divX) (X * f.divX.reflect (n - 2)))
       have hchow :=
         chowS_eq_X_mul_chowS_divX_of_coeff_zero_of_natDegree_lt
           hfne hcoeff0 hfdegree_lt
-      rcases hrec with hzero | hpos
-      · left
-        rw [hchow, hzero, mul_zero]
-      · right
-        rw [hchow]
-        exact hpos.X_mul
+      exact (ih (n - 2) (by lia) (by lia) hfnn.divX hdivStrictInterl).imp
+        (fun h => by rw [hchow, h, mul_zero]) (fun h => by rw [hchow]; exact h.X_mul)
     · exact chowS_eq_zero_or_hasPosLeadingCoeff_of_coeff_zero_ne
         hdegree hfnn hcoeff0 hstrictInterl
 

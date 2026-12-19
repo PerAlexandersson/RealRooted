@@ -435,46 +435,30 @@ theorem shiftedJacobiMonic_strictInterl_alpha_add_of_no_crossing
   | succ n =>
       let f := shiftedJacobiMonic (n + 1) α β
       let p : ℝ → ℝ[X] := fun s ↦ shiftedJacobiMonic (n + 1) (α + s) β
+      have hmon (s : ℝ) (hs : 0 ≤ s) : HasPosLeadingCoeff (p s) :=
+        hasPosLeadingCoeff_of_monic (monic_shiftedJacobiMonic (n + 1) (by linarith) hβ)
+      have hdeg (s : ℝ) (hs : 0 ≤ s) : (p s).natDegree = n + 1 :=
+        natDegree_shiftedJacobiMonic (n + 1) (by linarith) hβ
       have hf_pos : HasPosLeadingCoeff f :=
         hasPosLeadingCoeff_of_monic (monic_shiftedJacobiMonic (n + 1) hα hβ)
       have hf_deg : f.natDegree = n + 1 :=
         natDegree_shiftedJacobiMonic (n + 1) hα hβ
-      have hder_pos : HasPosLeadingCoeff f.derivative :=
-        hf_pos.derivative (by rw [hf_deg]; lia)
-      have hinter : Interlaces f.derivative f :=
-        interlaces_derivative_of_pos_natDegree hf_pos.ne_zero
-          (shiftedJacobiMonic_splits (n + 1) hα hβ) hf_pos (by rw [hf_deg]; lia)
-      have hpt_pos : HasPosLeadingCoeff (p t) :=
-        hasPosLeadingCoeff_of_monic
-          (monic_shiftedJacobiMonic (n + 1) (by linarith) hβ)
-      have hpt_deg : (p t).natDegree = f.natDegree := by
-        dsimp only [p, f]
-        rw [natDegree_shiftedJacobiMonic (n + 1) (by linarith) hβ,
-          natDegree_shiftedJacobiMonic (n + 1) hα hβ]
-      have htwo_pos : HasPosLeadingCoeff (p 2) :=
-        hasPosLeadingCoeff_of_monic
-          (monic_shiftedJacobiMonic (n + 1) (by linarith) hβ)
       have hendpoint : StrictInterlSameDegree f (p 2) := by
         simpa only [f, p] using
           shiftedJacobiMonic_strictInterlSameDegree_alpha_add_two (n + 1) hα hβ
-      apply strictInterl_of_interlaces_endpoint_sign_of_no_crossing
-        hinter hder_pos hpt_pos hpt_deg ht_two
+      refine strictInterl_of_interlaces_endpoint_sign_of_no_crossing (p := p) (a := t) (b := 2)
+        (interlaces_derivative_of_pos_natDegree hf_pos.ne_zero
+          (shiftedJacobiMonic_splits (n + 1) hα hβ) hf_pos (by rw [hf_deg]; lia))
+        (hf_pos.derivative (by rw [hf_deg]; lia)) (hmon t ht_pos.le)
+        ((hdeg t ht_pos.le).trans hf_deg.symm) ht_two ?_ ?_ ?_
+      · exact fun r _ => (continuousOn_shiftedJacobiMonic_eval_alpha (n + 1) β r
+          (a := α + t) (b := α + 2) (by linarith) hβ).comp
+          (continuous_const.add continuous_id : Continuous fun s : ℝ => α + s).continuousOn
+          fun s hs => ⟨by linarith [hs.1], by linarith [hs.2]⟩
+      · exact fun r hr s hs => (Polynomial.not_isRoot_iff_eval_ne_zero _ _).mp (hno r hr s hs)
       · intro r hr
-        have hbase := continuousOn_shiftedJacobiMonic_eval_alpha
-          (n + 1) β r (a := α + t) (b := α + 2) (by linarith) hβ
-        apply hbase.comp (continuous_const.add continuous_id).continuousOn
-        intro s hs
-        change α + s ∈ Set.Icc (α + t) (α + 2)
-        exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
-      · intro r hr s hs
-        exact (Polynomial.not_isRoot_iff_eval_ne_zero _ _).mp
-          (hno r hr s hs)
-      · intro r hr
-        have hsign := hendpoint.derivative_mul_eval_neg
-          hf_pos htwo_pos hf_deg (by
-            dsimp only [p]
-            exact natDegree_shiftedJacobiMonic (n + 1) (by linarith) hβ) hr
-        simpa only [mul_comm] using hsign
+        simpa only [mul_comm] using hendpoint.derivative_mul_eval_neg
+          hf_pos (hmon 2 (by norm_num)) hf_deg (hdeg 2 (by norm_num)) hr
 
 /-- Every positive beta-one first-parameter shift of at most two puts the
 lower-parameter shifted Jacobi polynomial in an interlacing relation before the
