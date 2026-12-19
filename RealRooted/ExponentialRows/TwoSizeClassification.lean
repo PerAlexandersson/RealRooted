@@ -406,47 +406,36 @@ private theorem ordered_shifted_pf {s b d : ℝ}
     (h0 : R 0 = 1) (h1 : R 1 = C s + C b * X)
     (hrec : ∀ n, R (n + 2) = (C s + C b * X) * R (n + 1) + C d * (X * R n)) :
     ∀ n, IsPFPolynomial (R n) ∧ IsPFPolynomial (R (n + 1)) ∧ Interl (R n) (R (n + 1)) := by
-  have hp : IsPFPolynomial (C s + C b * X) := by
-    apply IsPFPolynomial.of_realRooted_nonneg
-      ((hasNonnegCoeffs_C hs).add (hasNonnegCoeffs_C_mul hb hasNonnegCoeffs_X))
-    exact Splits.of_natDegree_le_one (by compute_degree)
+  have step : ∀ q : ℝ[X], q.Splits → HasNonnegCoeffs q →
+      Interl q (C s * q + C b * (X * q)) := fun q hq hq' => by
+    have hself : Interl q q := Interl.refl fun _ => hq
+    exact interl_add_right_of_common_left_of_nonneg (hself.C_mul_right_of_nonneg hs)
+      ((interl_mul_X_of_interl hself hq' hq').C_mul_right_of_nonneg hb)
+      (hasNonnegCoeffs_C_mul hs hq') (hasNonnegCoeffs_C_mul hb hq'.X_mul)
   intro n
   induction n with
   | zero =>
     rw [h0, h1]
-    refine ⟨IsPFPolynomial.one, hp, ?_⟩
-    have hself : Interl (1 : ℝ[X]) 1 := Interl.refl (fun _ => Splits.one)
-    have hx := interl_mul_X_of_interl hself hasNonnegCoeffs_one hasNonnegCoeffs_one
-    have H := interl_add_right_of_common_left_of_nonneg
-      (hself.C_mul_right_of_nonneg hs) (hx.C_mul_right_of_nonneg hb)
-      ((hasNonnegCoeffs_C hs).mul hasNonnegCoeffs_one)
-      (hasNonnegCoeffs_C_mul hb (hasNonnegCoeffs_X.mul hasNonnegCoeffs_one))
-    simpa only [mul_one] using H
+    exact ⟨IsPFPolynomial.one, IsPFPolynomial.of_realRooted_nonneg
+      ((hasNonnegCoeffs_C hs).add (hasNonnegCoeffs_C_mul hb hasNonnegCoeffs_X))
+      (Splits.of_natDegree_le_one (by compute_degree)),
+      by simpa only [mul_one] using step 1 Splits.one hasNonnegCoeffs_one⟩
   | succ n ih =>
     have hn := ih.1.hasNonnegCoeffs
     have hn' := ih.2.1.hasNonnegCoeffs
-    have hself : Interl (R (n + 1)) (R (n + 1)) := Interl.refl (fun _ => ih.2.1.splits)
-    have hxself := interl_mul_X_of_interl hself hn' hn'
-    have hx := interl_mul_X_of_interl ih.2.2 hn hn'
-    have hsum := interl_add_right_of_common_left_of_nonneg
-      (hself.C_mul_right_of_nonneg hs) (hxself.C_mul_right_of_nonneg hb)
-      (hasNonnegCoeffs_C_mul hs hn') (hasNonnegCoeffs_C_mul hb hn'.X_mul)
-    have hnn := ((hasNonnegCoeffs_C_mul hs hn').add
-      (hasNonnegCoeffs_C_mul hb hn'.X_mul)).add (hasNonnegCoeffs_C_mul hd hn.X_mul)
-    have hout := interl_add_right_of_common_left_of_nonneg hsum
-      (hx.C_mul_right_of_nonneg hd)
-      ((hasNonnegCoeffs_C_mul hs hn').add (hasNonnegCoeffs_C_mul hb hn'.X_mul))
+    have hA := (hasNonnegCoeffs_C_mul hs hn').add (hasNonnegCoeffs_C_mul hb hn'.X_mul)
+    have hout := interl_add_right_of_common_left_of_nonneg (step _ ih.2.1.splits hn')
+      ((interl_mul_X_of_interl ih.2.2 hn hn').C_mul_right_of_nonneg hd) hA
       (hasNonnegCoeffs_C_mul hd hn.X_mul)
     have hform : C s * R (n + 1) + C b * (X * R (n + 1)) + C d * (X * R n) =
         R (n + 2) := by rw [hrec]; ring
-    rw [hform] at hout hnn
-    refine ⟨ih.2.1, IsPFPolynomial.of_realRooted_nonneg hnn ?_, hout⟩
+    rw [hform] at hout
+    refine ⟨ih.2.1, IsPFPolynomial.of_realRooted_nonneg (hform ▸ hA.add
+      (hasNonnegCoeffs_C_mul hd hn.X_mul)) ?_, hout⟩
     by_cases hcur : R (n + 1) = 0
-    · rw [hrec, hcur, mul_zero, zero_add]
-      exact ih.1.X_mul.splits.C_mul d
+    · rw [hrec, hcur, mul_zero, zero_add]; exact ih.1.X_mul.splits.C_mul d
     by_cases hnew : R (n + 2) = 0
-    · rw [hnew]
-      exact Splits.zero
+    · exact hnew ▸ Splits.zero
     exact (hout.toStrictInterl_of_ne hcur hnew).2.1.2
 
 /-- Every affine ordered two-size recurrence splits throughout `ad ≥ bc`.
