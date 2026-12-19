@@ -163,6 +163,6 @@ theorem all_evenBinomPolyReal_add_eq_zero_or_splits_iff_le
       fun h0 => hqn (h0 ▸ Splits.zero)) (dvd_mul_left _ _))
   · intro hMalpha h hdegree hcoeff
     exact (evenBinomPolyReal_add_isPFPolynomial_of_coeff_bound
-      (by lia) halpha hM hMalpha hdegree hcoeff).eq_zero_or_splits
+      (by lia) halpha hMalpha hdegree hcoeff).eq_zero_or_splits
 
 end RealRooted

@@ -51,45 +51,35 @@ theorem exists_translationLahParameters_moments_tendsto
       (∀ M, TranslationLahParameters β (atoms M)) ∧
       ∀ j, Tendsto (fun M => ((atoms M).map fun ua => ua.2 * ua.1 ^ j).sum)
         atTop (𝓝 (∫ u : ℝ, u ^ j ∂ν)) := by
-  classical
   have hz : (0 : ℝ) ∈ Icc 0 β := ⟨le_rfl, hβ⟩
   let f (M : ℕ) : SimpleFunc ℝ ℝ :=
     SimpleFunc.approxOn id measurable_id (Icc 0 β) 0 ⟨le_rfl, hβ⟩ M
   let atoms (M : ℕ) := ((f M).range.sort (· ≥ ·)).map
     fun u => (u, ν.real (f M ⁻¹' {u}))
-  have hmem (M : ℕ) {u : ℝ} (hu : u ∈ (f M).range) : u ∈ Icc 0 β := by
-    obtain ⟨x, rfl⟩ := SimpleFunc.mem_range.mp hu
-    exact SimpleFunc.approxOn_mem (f := id) measurable_id hz M x
-  refine ⟨atoms, fun M => ?_, fun j => ?_⟩
-  · apply translationLahParameters_of_pairwise hβ
-    · intro ua hua
-      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hua
-      exact ⟨(hmem M ((mem_sort _).mp hu)).1, ENNReal.toReal_nonneg⟩
-    · exact (List.pairwise_map.mpr ((f M).range.pairwise_sort (· ≥ ·)))
-    · intro ua hua
-      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hua
-      exact (hmem M ((mem_sort _).mp hu)).2
-  · have hsum (M : ℕ) : ((atoms M).map fun ua => ua.2 * ua.1 ^ j).sum =
-        ∫ u, f M u ^ j ∂ν := by
-      rw [integral_pow_simpleFunc]
-      dsimp only [atoms]
-      rw [List.map_map]
-      change (((f M).range.sort (· ≥ ·)).map
-        (fun u => ν.real (f M ⁻¹' {u}) * u ^ j)).sum = _
-      rw [((f M).range.sort_perm_toList (· ≥ ·)).map _ |>.sum_eq]
-      exact Finset.sum_map_toList _ _
-    simp_rw [hsum]
-    apply tendsto_integral_of_dominated_convergence (fun _ => β ^ j)
-    · exact fun M => ((f M).measurable.pow_const j).aestronglyMeasurable
-    · exact integrable_const _
-    · intro M
-      exact ae_of_all _ fun u => by
-        have hu := SimpleFunc.approxOn_mem (f := id) measurable_id hz M u
-        rw [Real.norm_eq_abs, abs_pow, abs_of_nonneg hu.1]
-        exact pow_le_pow_left₀ hu.1 hu.2 j
-    · filter_upwards [hsupport] with u hu
-      exact (SimpleFunc.tendsto_approxOn (f := id) measurable_id hz
-        (subset_closure hu)).pow j
+  have hfmem (M : ℕ) (x : ℝ) : f M x ∈ Icc 0 β :=
+    SimpleFunc.approxOn_mem (f := id) measurable_id hz M x
+  have hA (M : ℕ) (ua : ℝ × ℝ) (hua : ua ∈ atoms M) : ua.1 ∈ Icc 0 β ∧ 0 ≤ ua.2 := by
+    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hua
+    obtain ⟨x, rfl⟩ := SimpleFunc.mem_range.mp ((mem_sort _).mp hu)
+    exact ⟨hfmem M x, ENNReal.toReal_nonneg⟩
+  refine ⟨atoms, fun M => translationLahParameters_of_pairwise hβ
+    (fun ua hua => ⟨(hA M ua hua).1.1, (hA M ua hua).2⟩)
+    (List.pairwise_map.mpr ((f M).range.pairwise_sort (· ≥ ·)))
+    (fun ua hua => (hA M ua hua).1.2), fun j => ?_⟩
+  have hsum (M : ℕ) : ((atoms M).map fun ua => ua.2 * ua.1 ^ j).sum =
+      ∫ u, f M u ^ j ∂ν := by
+    rw [integral_pow_simpleFunc]
+    simp only [atoms, List.map_map]
+    rw [← Multiset.sum_coe, ← Multiset.map_coe, Finset.sort_eq]
+    exact (Finset.sum_eq_multiset_sum _ _).symm
+  simp_rw [hsum]
+  refine tendsto_integral_of_dominated_convergence (fun _ => β ^ j)
+    (fun M => ((f M).measurable.pow_const j).aestronglyMeasurable) (integrable_const _)
+    (fun M => ae_of_all _ fun u => by
+      simpa [abs_of_nonneg (hfmem M u).1] using
+        pow_le_pow_left₀ (hfmem M u).1 (hfmem M u).2 j) ?_
+  filter_upwards [hsupport] with u hu
+  exact (SimpleFunc.tendsto_approxOn (f := id) measurable_id hz (subset_closure hu)).pow j
 
 end
 end RealRooted

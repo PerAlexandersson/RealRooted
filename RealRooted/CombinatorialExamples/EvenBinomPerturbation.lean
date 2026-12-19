@@ -309,7 +309,7 @@ theorem evenBinomPolyReal_add_exists_roots_in_tangent_intervals
 polynomial; degree drops and repeated roots are allowed. -/
 theorem evenBinomPolyReal_add_isPFPolynomial_of_coeff_bound
     {h : ℝ[X]} {d : ℕ} {alpha M : ℝ}
-    (hd : 0 < d) (halpha : 0 < alpha) (hM : 0 ≤ M) (hMalpha : M ≤ alpha)
+    (hd : 0 < d) (halpha : 0 < alpha) (hMalpha : M ≤ alpha)
     (hdegree : h.natDegree ≤ d)
     (hcoeff : ∀ k ≤ d, |h.coeff k| ≤ M * d.choose k) :
     IsPFPolynomial (C alpha * BigDescents.evenBinomPolyReal (2 * d) + h) := by
@@ -322,37 +322,23 @@ theorem evenBinomPolyReal_add_isPFPolynomial_of_coeff_bound
   have hlam_lt_one (n : ℕ) : lam n < 1 := by
     dsimp [lam]
     rw [div_lt_one (by positivity : (0 : ℝ) < n + 1)]
-    norm_num
-  have hstrict (n : ℕ) : lam n * M < alpha := by
-    by_cases hM0 : M = 0
-    · simp [hM0, halpha]
-    · have hMpos : 0 < M := lt_of_le_of_ne hM (Ne.symm hM0)
-      exact (mul_lt_of_lt_one_left hMpos (hlam_lt_one n)).trans_le hMalpha
+    linarith
   have hp (n : ℕ) : IsPFPolynomial (p n) := by
-    have hscaledDegree : (C (lam n) * h).natDegree ≤ d := by
-      exact (natDegree_mul_le.trans (by simpa using hdegree))
-    have hscaledCoeff : ∀ k ≤ d,
-        |(C (lam n) * h).coeff k| ≤ (lam n * M) * d.choose k := by
-      intro k hk
-      rw [coeff_C_mul, abs_mul, abs_of_nonneg (hlam_nonneg n)]
-      calc
-        lam n * |h.coeff k| ≤ lam n * (M * d.choose k) :=
-          mul_le_mul_of_nonneg_left (hcoeff k hk) (hlam_nonneg n)
-        _ = (lam n * M) * d.choose k := by ring
     apply IsNegativeSimple.isPFPolynomial
-    simpa [p] using evenBinomPolyReal_add_isNegativeSimple
-      hd halpha (hstrict n) hscaledDegree hscaledCoeff
+    simpa [p] using evenBinomPolyReal_add_isNegativeSimple hd halpha
+      (by nlinarith [mul_nonneg (hlam_nonneg n) (sub_nonneg.2 hMalpha),
+        mul_pos (sub_pos.2 (hlam_lt_one n)) halpha] : lam n * M < alpha)
+      (natDegree_C_mul_le _ _ |>.trans hdegree)
+      fun k hk => by
+        rw [coeff_C_mul, abs_mul, abs_of_nonneg (hlam_nonneg n), mul_assoc]
+        exact mul_le_mul_of_nonneg_left (hcoeff k hk) (hlam_nonneg n)
   apply IsPFPolynomial.of_coeff_tendsto hp
   intro i
   have hlam : Tendsto lam atTop (nhds 1) := by
     simpa [lam] using tendsto_natCast_div_add_atTop (1 : ℝ)
-  have hmain :
-      Tendsto (fun _ : ℕ => alpha * (BigDescents.evenBinomPolyReal (2 * d)).coeff i)
-        atTop
-        (nhds (alpha * (BigDescents.evenBinomPolyReal (2 * d)).coeff i)) :=
-    tendsto_const_nhds
-  have hlim := hmain.add (hlam.mul_const (h.coeff i))
-  simpa [p, coeff_add, coeff_C_mul] using hlim
+  simpa [p, coeff_add, coeff_C_mul] using
+    (tendsto_const_nhds (x := alpha * (BigDescents.evenBinomPolyReal (2 * d)).coeff i)).add
+      (hlam.mul_const (h.coeff i))
 
 /-- For positive degree, the closed coefficient bound guarantees every perturbation is
 Pólya-frequency exactly when `M ≤ alpha`. -/
@@ -375,7 +361,7 @@ theorem all_evenBinomPolyReal_add_isPFPolynomial_iff_le
     simpa [BigDescents.coeff_evenBinomPolyReal] using hnonneg
   · intro hMalpha h hdegree hcoeff
     exact evenBinomPolyReal_add_isPFPolynomial_of_coeff_bound
-      hd halpha hM hMalpha hdegree hcoeff
+      hd halpha hMalpha hdegree hcoeff
 
 /-- In degree two, the alternating binomial perturbation ceases to split as soon as
 `M > alpha`; its discriminant is `32 * alpha * (alpha - M)`. -/

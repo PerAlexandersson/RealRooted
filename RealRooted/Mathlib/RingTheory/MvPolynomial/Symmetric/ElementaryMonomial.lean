@@ -263,38 +263,23 @@ theorem msymmCoeff_esymmPart_conjugate_self
     rw [← hprod]
     exact leadingCoeff_esymmAlgHomMonomial t le_rfl
   let d : Fin q →₀ ℕ := ofLex (supDegree toLex E)
-  have hdeg : ∀ i : Fin q, d i = lambda.part i := by
-    have hd := supDegree_esymmAlgHomMonomial
-      (m := q) (n := q) (r := (1 : R)) one_ne_zero t le_rfl
-    rw [hprod] at hd
-    intro i
-    change (ofLex (supDegree toLex E)) i = lambda.part i
-    exact congrFun hd i |>.trans
-      (accumulate_esymmColumnMultiplicity_conjugate_parts
-        lambda hlambda i)
-  have hsumPart : ∑ i : Fin q, lambda.part i = n := by
-    have hp := Nat.Partition.prefixSum_eq_sum_take_sort_parts lambda q
-    rw [List.take_of_length_le (by simpa using hlambda)] at hp
-    rw [Fin.sum_univ_eq_sum_range, show ∑ i ∈ Finset.range q,
-      lambda.part i = lambda.prefixSum q by rfl, hp, ← Multiset.sum_coe,
-      Multiset.sort_eq, lambda.parts_sum]
-  have hdSum : d.sum (fun _ e => e) = n := by
-    rw [Finsupp.sum_fintype d (fun _ e => e) (by simp)]
-    rw [Finset.sum_congr rfl (fun i _ ↦ hdeg i), hsumPart]
-  let s : Sym (Fin q) n :=
-    ⟨Finsupp.toMultiset d,
-      Finsupp.card_toMultiset d |>.trans hdSum⟩
-  have hsCount (i : Fin q) : s.1.count i = lambda.part i := by simp [s, hdeg]
+  have hcd : E.coeff d = 1 := by rw [← hlead, leadingCoeff_toLex]
+  have hd := supDegree_esymmAlgHomMonomial
+    (m := q) (n := q) (r := (1 : R)) one_ne_zero t le_rfl
+  rw [hprod] at hd
+  have hdeg (i : Fin q) : d i = lambda.part i :=
+    (congrFun hd i).trans (accumulate_esymmColumnMultiplicity_conjugate_parts lambda hlambda i)
+  have hdSum : d.sum (fun _ e => e) = n :=
+    (isHomogeneous_esymmPart lambda.conjugate).degree_eq_sum_deg_support
+      (mem_support_iff.mpr (by rw [hcd]; exact one_ne_zero)) |>.symm
+  let s : Sym (Fin q) n := ⟨Finsupp.toMultiset d, (Finsupp.card_toMultiset d).trans hdSum⟩
   have hsShape : Nat.Partition.ofSym s = lambda :=
-    ofSym_eq_of_count_eq_part lambda hlambda s hsCount
+    ofSym_eq_of_count_eq_part lambda hlambda s fun i ↦ by simp [s, hdeg]
   have hcoeff := msymmCoeff_eq_coeff
     (isSymmetric_esymmPart (R := R) (σ := Fin q) lambda.conjugate) s
   rw [hsShape] at hcoeff
-  calc
-    msymmCoeff E lambda = E.coeff s.1.toFinsupp := hcoeff
-    _ = E.coeff d := by simp [s]
-    _ = leadingCoeff toLex E := by rw [leadingCoeff_toLex]
-    _ = 1 := hlead
+  rw [hcoeff]
+  simpa [s] using hcd
 
 /-- The monomial-symmetric coefficient of an elementary product vanishes
 outside its dominance downset. -/

@@ -50,48 +50,28 @@ theorem roots_sum_betaProduct_self_quadratic {β : ℝ} (hβ : 0 < β)
     {g : ℝ[X]} (hd : g.natDegree = 2) (hs : (betaProduct β g g).Splits) :
     g.coeff 2 * (β + 3) * (betaProduct β g g).roots.sum =
       -(2 * g.coeff 1 * (β + 1) + 4 * g.coeff 2) := by
+  have hg : g ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by lia)
   have hA : g.coeff 2 ≠ 0 := by
     rw [← hd, coeff_natDegree]
-    exact leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt (n := 0) (by lia))
-  have heq := eq_quadratic_of_degree_le_two (degree_le_of_natDegree_le hd.le)
+    exact leadingCoeff_ne_zero.mpr hg
   have hprod := betaProduct_quadratic_self β (g.coeff 2) (g.coeff 1) (g.coeff 0)
-  rw [← heq] at hprod
-  have hc4 : (betaProduct β g g).coeff 4 =
-      (g.coeff 2) ^ 2 * (β + 2) * (β + 3) / (β * (β + 1)) := by
-    rw [hprod]
-    norm_num only [coeff_add, coeff_C_mul_X_pow, coeff_C_mul_X, coeff_C,
-      ite_true, ite_false, add_zero, zero_add]
-    field_simp
-    ring
-  have hc3 : (betaProduct β g g).coeff 3 =
-      (2 * g.coeff 2 * g.coeff 1 * (β + 1) + 4 * (g.coeff 2) ^ 2) *
-        (β + 2) / (β * (β + 1)) := by
-    rw [hprod]
-    norm_num only [coeff_add, coeff_C_mul_X_pow, coeff_C_mul_X, coeff_C,
-      ite_true, ite_false, add_zero, zero_add]
-    field_simp
-    ring
+  rw [← eq_quadratic_of_degree_le_two (degree_le_of_natDegree_le hd.le)] at hprod
   have hd4 : (betaProduct β g g).natDegree = 4 := by
     rw [betaProduct, natDegree_derivProduct natDegree_X_mul_X_add_one_le
       (by rw [coeff_two_X_mul_X_add_one]; exact zero_le_one) (betaCoeff_zero β)
-      (betaCoeff_nonneg hβ) (ne_zero_of_natDegree_gt (n := 0) (by lia))
-      (ne_zero_of_natDegree_gt (n := 0) (by lia)), hd]
-  have hc4ne : (betaProduct β g g).coeff 4 ≠ 0 := by
-    rw [hc4]
-    positivity
+      (betaCoeff_nonneg hβ) hg hg, hd]
   have hsum := hs.nextCoeff_eq_neg_sum_roots_mul_leadingCoeff
-  rw [nextCoeff, hd4, ite_eq_right (by norm_num : ¬ (4 : ℕ) = 0)] at hsum
-  have hroot : (betaProduct β g g).roots.sum =
-      -(betaProduct β g g).coeff 3 / (betaProduct β g g).coeff 4 := by
-    apply (eq_div_iff hc4ne).mpr
-    rw [leadingCoeff, hd4] at hsum
-    norm_num only at hsum
-    linarith
-  rw [hroot, hc4, hc3]
+  rw [nextCoeff, leadingCoeff, hd4, ite_eq_right (by norm_num : ¬ (4 : ℕ) = 0)] at hsum
+  generalize (betaProduct β g g).roots.sum = S at hsum ⊢
+  rw [hprod] at hsum
+  norm_num only [coeff_add, coeff_C_mul_X_pow, coeff_C_mul_X, coeff_C,
+    ite_true, ite_false, add_zero, zero_add] at hsum
   have hb1 : β + 1 ≠ 0 := by positivity
   have hb2 : β + 2 ≠ 0 := by positivity
-  have hb3 : β + 3 ≠ 0 := by positivity
-  field_simp
+  have hb3 : β ≠ 0 := hβ.ne'
+  field_simp at hsum
+  refine mul_left_cancel₀ hb2 ?_
+  linear_combination hsum
 
 private theorem roots_sum_ge_neg_three {p : ℝ[X]} (hp : IsRealRootedIn (Icc (-1) 0) p)
     (hd : p.natDegree = 4) (hz : p.IsRoot 0) : -3 ≤ p.roots.sum := by

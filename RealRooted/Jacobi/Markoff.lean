@@ -601,21 +601,13 @@ theorem jacobiBetaOneInner_rootQuotient_eq_eval_mul {n : ℕ} {α r : ℝ}
   let s := (h - C (h.eval r)) /ₘ (X - C r)
   have hp_factor : (X - C r) * q = p :=
     Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hr
-  have ht_root : (h - C (h.eval r)).IsRoot r := by simp [Polynomial.IsRoot.def]
   have ht_factor : (X - C r) * s = h - C (h.eval r) :=
-    Polynomial.mul_divByMonic_eq_iff_isRoot.mpr ht_root
-  have hn : 1 ≤ n := by lia
-  have htdeg : (h - C (h.eval r)).natDegree < n :=
-    (natDegree_sub_le h (C (h.eval r))).trans_lt
-      (max_lt hh (by rw [natDegree_C]; exact hn))
-  have hsdeg : s.natDegree < n := by
-    rw [show s.natDegree = (h - C (h.eval r)).natDegree -
-      (X - C r).natDegree by
-        simpa [natDegree_X_sub_C] using
-          natDegree_divByMonic_X_sub_C (h - C (h.eval r)) r]
-    exact (Nat.sub_le _ _).trans_lt htdeg
+    Polynomial.mul_divByMonic_eq_iff_isRoot.mpr (by simp [Polynomial.IsRoot.def])
   have horth : jacobiBetaOneInner α p s = 0 :=
-    shiftedJacobiMonic_betaOneInner_eq_zero hα s hsdeg
+    shiftedJacobiMonic_betaOneInner_eq_zero hα s (by
+      change ((h - C (h.eval r)) /ₘ (X - C r)).natDegree < n
+      rw [natDegree_divByMonic_X_sub_C, natDegree_sub_C]
+      lia)
   have hcross : jacobiBetaOneInner α ((X - C r) * s) q =
       jacobiBetaOneInner α p s := by
     simp only [jacobiBetaOneInner]
@@ -625,16 +617,9 @@ theorem jacobiBetaOneInner_rootQuotient_eq_eval_mul {n : ℕ} {α r : ℝ}
   have hdecomp : h = C (h.eval r) * 1 + (X - C r) * s := by
     rw [ht_factor]
     ring
-  change jacobiBetaOneInner α h q =
-    h.eval r * jacobiBetaOneInner α 1 q
-  calc
-    jacobiBetaOneInner α h q =
-        jacobiBetaOneInner α
-          (C (h.eval r) * 1 + (X - C r) * s) q :=
-      congrArg (fun u => jacobiBetaOneInner α u q) hdecomp
-    _ = h.eval r * jacobiBetaOneInner α 1 q := by
-      rw [jacobiBetaOneInner_add_left,
-        jacobiBetaOneInner_C_mul_left, hcross, horth, add_zero]
+  change jacobiBetaOneInner α h q = h.eval r * jacobiBetaOneInner α 1 q
+  conv_lhs => rw [hdecomp]
+  rw [jacobiBetaOneInner_add_left, jacobiBetaOneInner_C_mul_left, hcross, horth, add_zero]
 
 /-- At every root, the first-parameter derivative and the spatial derivative
 of the monic beta-one shifted Jacobi family have opposite signs. -/

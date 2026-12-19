@@ -442,34 +442,22 @@ private theorem finiteRoot_interlacing_jPolynomialRoot
       jPolynomialRoot m ε i ≤
         orderedRoot (rPolynomial m ε d) (m - 1 + 1) i.succ := by
   have hJData := jPolynomial_intervalRootData m ε hm
-  constructor
-  · intro i
-    rw [orderedRoot_finite_eq_signedDiagonalRoot m ε d hm hd i]
-    by_cases hdZero : d = 0
-    · subst d
-      simp [signedDiagonalRoot, jPolynomialRoot, signedTriangleFamily]
-    · exact (signedDiagonalRoot_interlacing_jPolynomialRoot
-        m ε d hm (Nat.pos_of_ne_zero hdZero) hd).1 i |>.le
-  · intro i
-    by_cases hi : i.val + 1 < m - 1
-    · let k : Fin (m - 1) := ⟨i.val + 1, hi⟩
-      have hright : jPolynomialRoot m ε i ≤ signedDiagonalRoot m ε d k := by
-        by_cases hdZero : d = 0
-        · subst d
-          rw [show signedDiagonalRoot m ε 0 k = jPolynomialRoot m ε k by
-            simp [signedDiagonalRoot, jPolynomialRoot, signedTriangleFamily]]
-          have hik : i < k := by
-            change i.val < k.val
-            simp [k]
-          exact (hJData.strictMono_orderedRoot hik).le
-        · exact (signedDiagonalRoot_interlacing_jPolynomialRoot
-            m ε d hm (Nat.pos_of_ne_zero hdZero) hd).2 i k
-              (by change i.val < k.val; simp [k]) |>.le
-      rw [← orderedRoot_finite_eq_signedDiagonalRoot m ε d hm hd k] at hright
-      have hik : i.succ = k.castSucc := by
-        apply Fin.ext
-        simp [k]
-      simpa [hik] using hright
+  have key : (∀ i : Fin (m - 1), signedDiagonalRoot m ε d i ≤ jPolynomialRoot m ε i) ∧
+      ∀ i k : Fin (m - 1), i < k → jPolynomialRoot m ε i ≤ signedDiagonalRoot m ε d k := by
+    rcases Nat.eq_zero_or_pos d with rfl | hd0
+    · refine ⟨fun i => ?_, fun i k hik => ?_⟩
+      · simp [signedDiagonalRoot, jPolynomialRoot, signedTriangleFamily]
+      · simpa [signedDiagonalRoot, jPolynomialRoot, signedTriangleFamily] using
+          (hJData.strictMono_orderedRoot hik).le
+    · have h := signedDiagonalRoot_interlacing_jPolynomialRoot m ε d hm hd0 hd
+      exact ⟨fun i => (h.1 i).le, fun i k hik => (h.2 i k hik).le⟩
+  refine ⟨fun i => ?_, fun i => ?_⟩
+  · rw [orderedRoot_finite_eq_signedDiagonalRoot m ε d hm hd i]
+    exact key.1 i
+  · by_cases hi : i.val + 1 < m - 1
+    · have h := key.2 i ⟨i.val + 1, hi⟩ (by simp [Fin.lt_def])
+      rw [← orderedRoot_finite_eq_signedDiagonalRoot m ε d hm hd ⟨i.val + 1, hi⟩] at h
+      exact h
     · have hiLast : i.val = m - 2 := by lia
       have hroot := hJData.roots_mem_Ioo
         (jPolynomialRoot m ε i)

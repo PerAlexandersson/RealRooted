@@ -275,44 +275,28 @@ theorem natDegree_lt_of_full_coprime_mul_generatingSeries_eq
     (hDgen : (D : PowerSeries K) * PowerSeries.mk P = (N : PowerSeries K))
     (hQgen : (Q : PowerSeries K) * PowerSeries.mk P = (M : PowerSeries K)) :
     q < Q.natDegree := by
-  have hle : q ≤ Q.natDegree := by
-    rw [← hDdeg]
-    exact natDegree_le_of_coprime_mul_generatingSeries_eq
-      P D N Q M hcoprime hQ0 hDgen hQgen
-  apply hle.lt_of_ne
-  intro hdegree
-  have hQdeg : Q.natDegree = q := hdegree.symm
-  have hDdvdQ := denominator_dvd_of_coprime_mul_generatingSeries_eq
+  refine (hDdeg ▸ natDegree_le_of_coprime_mul_generatingSeries_eq
+    P D N Q M hcoprime hQ0 hDgen hQgen).lt_of_ne fun hdegree => ?_
+  obtain ⟨C, hQC⟩ := denominator_dvd_of_coprime_mul_generatingSeries_eq
     P D N Q M hcoprime hDgen hQgen
-  obtain ⟨C, hQC⟩ := hDdvdQ
   have hDne : D ≠ 0 := by
-    intro hD
-    rw [hD, coeff_zero] at hD0
-    exact zero_ne_one hD0
-  have hQne : Q ≠ 0 := by
-    intro hQ
-    rw [hQ, coeff_zero] at hQ0
-    exact zero_ne_one hQ0
+    rintro rfl
+    simp at hD0
   have hCne : C ≠ 0 := by
-    intro hC
-    apply hQne
-    rw [hQC, hC, mul_zero]
+    rintro rfl
+    simp [hQC] at hQ0
   have hCdeg : C.natDegree = 0 := by
     have hmul := Polynomial.natDegree_mul hDne hCne
-    rw [← hQC, hQdeg, hDdeg] at hmul
+    rw [← hQC] at hmul
     lia
   have hC0 : C.coeff 0 = 1 := by
     have hcoeff := congrArg (fun f : K[X] => f.coeff 0) hQC
-    rw [mul_coeff_zero, hQ0, hD0, one_mul] at hcoeff
-    exact hcoeff.symm
-  have hC : C = 1 := by rw [eq_C_of_natDegree_eq_zero hCdeg, hC0, C_1]
-  have hQD : Q = D := by rw [hQC, hC, mul_one]
-  rw [hQD] at hQgen
-  have hMNPowerSeries : (M : PowerSeries K) = (N : PowerSeries K) :=
-    hQgen.symm.trans hDgen
-  have hMN : M = N := Polynomial.coe_injective K hMNPowerSeries
+    simpa [hQ0, hD0] using hcoeff.symm
+  rw [eq_C_of_natDegree_eq_zero hCdeg, hC0, C_1, mul_one] at hQC
+  subst hQC
+  have hMN : M = N := Polynomial.coe_injective K (hQgen.symm.trans hDgen)
   rw [hMN, hNdeg, ← hdegree] at hMdeg
-  exact Nat.lt_irrefl q hMdeg
+  exact Nat.lt_irrefl _ hMdeg
 
 /-- A coprime polynomial-denominator identity gives a lower bound on every
 all-index pure-lag recurrence order. -/
