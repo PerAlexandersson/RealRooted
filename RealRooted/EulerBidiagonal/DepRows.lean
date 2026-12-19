@@ -55,9 +55,8 @@ theorem generalRowsDep_spec (κ a b : ℝ) (u : ℕ → ℝ) (v s : ℝ) (hκ : 
       ∀ r, ¬ ((generalRowsDep κ a b u v n).IsRoot r ∧
         (generalRowsDep κ a b u v (n + 1)).IsRoot r) := by
   have hone : IsNegativeSimple (1 : ℝ[X]) := by
-    refine ⟨by norm_num, Splits.one, ?_, hasPosLeadingCoeff_one, ?_⟩
-    · exact fun r hr => absurd hr (by simp)
-    · exact fun r hr => absurd hr (by simp)
+    refine ⟨by norm_num, Splits.one, ?_, hasPosLeadingCoeff_one, ?_⟩ <;>
+      exact fun r hr => absurd hr (by simp)
   have hnext : ∀ n : ℕ, IsNegativeSimple (generalRowsDep κ a b u v n) →
       (generalRowsDep κ a b u v n).natDegree = n →
       IsNegativeSimple (generalRowsDep κ a b u v (n + 1)) ∧
@@ -81,38 +80,21 @@ theorem generalRowsDep_spec (κ a b : ℝ) (u : ℕ → ℝ) (v s : ℝ) (hκ : 
       have hlc : (generalRowsDep κ a b u v (n + 1)).leadingCoeff =
           (u n + v * n) * (generalRowsDep κ a b u v n).leadingCoeff :=
         leadingCoeff_generalStep_of_natDegree κ a b (u n) v _ n h2 h6
-      have hlead : 0 < (u n + v * ((n : ℝ) + 1)) *
-            (generalRowsDep κ a b u v (n + 1)).leadingCoeff +
-          s * (u n + v * (n : ℝ)) * (generalRowsDep κ a b u v n).leadingCoeff := by
-        have hpos : 0 < u (n + 1) + v * ((n + 1 : ℕ) : ℝ) := hell (n + 1) (n + 1) le_rfl
-        have hshift' := hshift n
-        push_cast at hpos
-        have hn : 0 < u n + v * (n : ℝ) := hell n n le_rfl
-        have hlc0 : 0 < (generalRowsDep κ a b u v n).leadingCoeff := h1.2.2.2.1
-        rw [hlc]
-        have : (u n + v * ((n : ℝ) + 1)) * ((u n + v * n) *
-            (generalRowsDep κ a b u v n).leadingCoeff) +
-            s * (u n + v * (n : ℝ)) * (generalRowsDep κ a b u v n).leadingCoeff =
-            (u (n + 1) + v * ((n : ℝ) + 1)) * ((u n + v * n) *
-              (generalRowsDep κ a b u v n).leadingCoeff) := by
-          rw [hshift']
-          ring
-        rw [this]
-        exact mul_pos hpos (mul_pos hn hlc0)
       have hcone := strictInterl_generalStep_add_C_mul_X_mul_of_strictInterl κ a b (u n) v s
         (generalRowsDep κ a b u v n) (generalRowsDep κ a b u v (n + 1)) n h1 h5 h2 h6 h3
-        (fun r hr hr' => h4 r ⟨hr, hr'⟩) hκ ha hb (fun k hk => hell n k hk) hlead (hQ n)
+        (fun r hr hr' => h4 r ⟨hr, hr'⟩) hκ ha hb (fun k hk => hell n k hk) (by
+          have hpos := hell (n + 1) (n + 1) le_rfl
+          rw [hshift n] at hpos
+          push_cast at hpos
+          rw [hlc]
+          nlinarith [mul_pos (mul_pos (hell n n le_rfl) h1.2.2.2.1) hpos]) (hQ n)
       have hrow : generalRowsDep κ a b u v (n + 2) =
           generalStep κ a b (u n) v (generalRowsDep κ a b u v (n + 1)) +
             C s * (X * generalStep κ a b (u n) v (generalRowsDep κ a b u v n)) := by
         rw [generalRowsDep, hshift n, generalStep_add_left]
         rfl
-      refine ⟨h5, h6, ?_, ?_⟩
-      · rw [hrow]
-        exact hcone.1
-      · intro r hr
-        rw [hrow] at hr
-        exact hcone.2 r hr.1 hr.2
+      rw [hrow]
+      exact ⟨h5, h6, hcone.1, fun r hr => hcone.2 r hr.1 hr.2⟩
 
 /-- A sequence with `P 0 = 1` whose recurrence is the general Euler step is `generalRowsDep`. -/
 theorem eq_generalRowsDep_of_rec {P : ℕ → ℝ[X]} {κ a b v : ℝ} {u : ℕ → ℝ} (h0 : P 0 = 1)

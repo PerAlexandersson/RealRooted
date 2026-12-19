@@ -167,29 +167,24 @@ private theorem posMean_F_le {g F P Q : ℂ → ℂ} (hg : Differentiable ℂ g)
     (fun z => by simp only [K]; rw [heq z]; ring)
   refine ⟨3 * C + |(g 0).re| + 2 + |C₀|, by positivity, fun r hr => ?_⟩
   have hr0 : 0 < r := by linarith
-  have h1 := hC₀ r hr
+  have hcont : Continuous fun z => |(g z).re| :=
+    continuous_abs.comp (continuous_re.comp hg.continuous)
   have hKb : circleAverage (fun z => log⁺ ‖K z‖) 0 r ≤
-      circleAverage (fun z => |(g z).re| / 2 + (2 * C * (1 + r) ^ 2 + Real.log 2)) 0 r := by
+      circleAverage (fun z => 1 / 2 * |(g z).re| + (2 * C * (1 + r) ^ 2 + Real.log 2)) 0 r := by
     apply circleAverage_mono
     · exact MeromorphicOn.circleIntegrable_posLog_norm
         (fun z _ => (hK.analyticAt z).meromorphicAt)
-    · exact circleIntegrable_of_continuous
-        (((continuous_abs.comp (continuous_re.comp hg.continuous)).div_const _).add
-          continuous_const) r
+    · exact circleIntegrable_of_continuous ((hcont.const_mul _).add continuous_const) r
     · intro z hz
       rw [mem_sphere_zero_iff_norm, abs_of_pos hr0] at hz
       have e1 := posLog_norm_mul_le (Complex.exp (g z / 2)) (P z)
       have e2 := posLog_norm_mul_le (Complex.exp (-(g z) / 2)) (P (-z))
       have e3 := posLog_norm_add_le (Complex.exp (g z / 2) * P z)
         (Complex.exp (-(g z) / 2) * P (-z))
-      rw [posLog_norm_exp] at e1 e2
       have p1 := posLog_norm_le_of_exp_bound hC hPb z
       have p2 := posLog_norm_le_of_exp_bound hC hPb (-z)
-      rw [norm_neg, hz] at p2
-      rw [hz] at p1
-      have hre1 : (g z / 2).re = (g z).re / 2 := by simp
-      have hre2 : (-(g z) / 2).re = -(g z).re / 2 := by simp
-      rw [hre1] at e1; rw [hre2] at e2
+      rw [posLog_norm_exp] at e1 e2
+      simp only [norm_neg, hz, Complex.div_ofNat_re, Complex.neg_re] at e1 e2 p1 p2
       have := max_half_add_max_neg_half (g z).re
       simp only [K]
       linarith
@@ -202,24 +197,15 @@ private theorem posMean_F_le {g F P Q : ℂ → ℂ} (hg : Differentiable ℂ g)
     rw [hz] at p1
     have : log⁺ ‖(2:ℂ)‖ = Real.log 2 := by rw [posLog_eq_log (by norm_num)]; simp
     linarith
-  have hKavg : circleAverage (fun z => |(g z).re| / 2 + (2 * C * (1 + r) ^ 2 + Real.log 2)) 0 r
-      = (2 * posMean g r - (g 0).re) / 2 + (2 * C * (1 + r) ^ 2 + Real.log 2) := by
-    rw [circleAverage_fun_add, circleAverage_const, ← circleAverage_abs_re hg r]
-    · rw [show (fun z => |(g z).re| / 2) = fun z => (1 / 2 : ℝ) • |(g z).re| by
-        funext z; simp; ring, circleAverage_fun_smul]
-      simp; ring
-    · exact circleIntegrable_of_continuous
-        ((continuous_abs.comp (continuous_re.comp hg.continuous)).div_const _) r
-    · exact circleIntegrable_const _ _ _
-  rw [hKavg] at hKb
-  have hlog2 : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
+  rw [circleAverage_fun_add (circleIntegrable_of_continuous (hcont.const_mul _) r)
+    (circleIntegrable_const _ _ _), circleAverage_const] at hKb
+  have := circleAverage_fun_smul (c := 0) (R := r) (a := (1 / 2 : ℝ)) (f := fun z => |(g z).re|)
+  simp only [smul_eq_mul, circleAverage_abs_re hg r] at this
+  rw [this] at hKb
   have hsq : 1 ≤ (1 + r) ^ 2 := by nlinarith
-  have ha : -(g 0).re ≤ |(g 0).re| := neg_le_abs _
-  have hc : C₀ ≤ |C₀| := le_abs_self _
-  have h2 := mul_le_mul_of_nonneg_left hsq (abs_nonneg (g 0).re)
-  have h3 := mul_le_mul_of_nonneg_left hsq (abs_nonneg C₀)
-  have h4 : |(g 0).re| / 2 ≤ |(g 0).re| := by linarith [abs_nonneg (g 0).re]
-  linarith
+  nlinarith [hC₀ r hr, Real.log_two_lt_d9, neg_le_abs (g 0).re, le_abs_self C₀,
+    abs_nonneg (g 0).re, abs_nonneg C₀, mul_le_mul_of_nonneg_left hsq (abs_nonneg (g 0).re),
+    mul_le_mul_of_nonneg_left hsq (abs_nonneg C₀)]
 
 /-- The Wronskian-type combination `M`. -/
 private def wM (g F P Q : ℂ → ℂ) (z : ℂ) : ℂ :=

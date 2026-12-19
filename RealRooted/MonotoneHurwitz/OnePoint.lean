@@ -346,15 +346,10 @@ private theorem eval_onePointHurwitz_add_two (g n : ℕ) {t : ℝ} (ht : t ≠ 1
       | n + 2 =>
         have hJ := congrArg (eval ((t + 1) / (t - 1))) (onePointTransformed_zero_add_two n)
         simp only [eval_mul, eval_sub, eval_C, eval_X] at hJ
-        rw [show n + 2 + 2 = n + 1 + 3 from rfl, onePointHurwitz_zero_add_three]
+        rw [onePointHurwitz_zero_add_three]
         simp only [eval_sub, eval_mul, eval_add, eval_pow, eval_C, eval_X, eval_one]
-        rw [ih (n + 1) (by lia), show n + 1 + 1 = n + 2 from rfl, ih n (by lia)]
-        have hn4 : (n : ℝ) + 4 ≠ 0 := by positivity
-        rw [show (J 0 (n + 2)).eval ((t + 1) / (t - 1)) =
-            ((2 * (n : ℝ) + 5) * ((t + 1) / (t - 1)) * (J 0 (n + 1)).eval ((t + 1) / (t - 1)) -
-              ((n : ℝ) + 1) * (J 0 n).eval ((t + 1) / (t - 1))) / ((n : ℝ) + 4) by
-          rw [eq_div_iff hn4]
-          linarith]
+        rw [ih (n + 1) (by lia), ih n (by lia),
+          (eq_div_iff (by positivity : (n : ℝ) + 4 ≠ 0)).mpr ((mul_comm _ _).trans hJ)]
         push_cast
         field_simp
         ring
@@ -377,19 +372,10 @@ private theorem eval_onePointHurwitz_add_two (g n : ℕ) {t : ℝ} (ht : t ≠ 1
       | n + 2 =>
         have hJ := congrArg (eval ((t + 1) / (t - 1))) (onePointTransformed_succ_add_two g n)
         simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X] at hJ
-        rw [show n + 2 + 2 = n + 1 + 3 from rfl, onePointHurwitz_succ_add_three]
+        rw [onePointHurwitz_succ_add_three]
         simp only [eval_add, eval_sub, eval_mul, eval_pow, eval_C, eval_X, eval_one]
-        rw [ih (n + 1) (by lia), show n + 1 + 1 = n + 2 from rfl, ih n (by lia),
-          show n + 1 + 3 = n + 2 + 2 from rfl, ihg (n + 2)]
-        have hn4 : (n : ℝ) + 4 ≠ 0 := by positivity
-        rw [show (J (g + 1) (n + 2)).eval ((t + 1) / (t - 1)) =
-            ((2 * (n : ℝ) + 5) * ((t + 1) / (t - 1)) *
-                (J (g + 1) (n + 1)).eval ((t + 1) / (t - 1)) -
-              ((n : ℝ) + 1) * (J (g + 1) n).eval ((t + 1) / (t - 1)) +
-              ((n : ℝ) + 4) * ((n : ℝ) + 3) ^ 2 * (J g (n + 2)).eval ((t + 1) / (t - 1))) /
-                ((n : ℝ) + 4) by
-          rw [eq_div_iff hn4]
-          linarith]
+        rw [ih (n + 1) (by lia), ih n (by lia), ihg (n + 2),
+          (eq_div_iff (by positivity : (n : ℝ) + 4 ≠ 0)).mpr ((mul_comm _ _).trans hJ)]
         push_cast
         field_simp
         ring

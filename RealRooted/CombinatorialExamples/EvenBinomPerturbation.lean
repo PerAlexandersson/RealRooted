@@ -94,66 +94,38 @@ theorem evenBinomPolyReal_add_grid_sign {h : ℝ[X]} {d : ℕ} {alpha M : ℝ}
       (C alpha * BigDescents.evenBinomPolyReal (2 * d) + h).eval
         (-(Real.tan (((k : ℝ) * Real.pi) / (2 * (d : ℝ)))) ^ 2) := by
   let theta := ((k : ℝ) * Real.pi) / (2 * (d : ℝ))
-  have hdR : (0 : ℝ) < d := by positivity
-  have htheta0 : 0 ≤ theta := by
-    dsimp [theta]
-    positivity
   have hthetalt : theta < Real.pi / 2 := by
     dsimp [theta]
-    rw [div_lt_iff₀ (by positivity : 0 < 2 * (d : ℝ))]
-    have hkR : (k : ℝ) < d := by exact_mod_cast hk
-    nlinarith [Real.pi_pos]
+    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [Real.pi_pos, (by exact_mod_cast hk : (k : ℝ) < d)]
+  have htheta0 : 0 ≤ theta := by dsimp [theta]; positivity
   have hcos : 0 < Real.cos theta :=
     Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hthetalt⟩
-  have htan : 0 ≤ Real.tan theta ^ 2 := sq_nonneg _
-  have hbound := abs_eval_neg_le_binomial_bound hdegree htan hcoeff
+  have hbound := abs_eval_neg_le_binomial_bound hdegree (sq_nonneg (Real.tan theta)) hcoeff
   have hone : (1 + Real.tan theta ^ 2) * Real.cos theta ^ 2 = 1 := by
     rw [Real.tan_eq_sin_div_cos]
     field_simp [hcos.ne']
     nlinarith [Real.sin_sq_add_cos_sq theta]
   have hcosPow : 0 < Real.cos theta ^ (2 * d) := pow_pos hcos _
-  have hperturb :
-      |h.eval (-(Real.tan theta) ^ 2) * Real.cos theta ^ (2 * d)| ≤ M := by
-    rw [abs_mul, abs_of_pos hcosPow]
-    calc
-      |h.eval (-(Real.tan theta) ^ 2)| * Real.cos theta ^ (2 * d) ≤
-          (M * (1 + Real.tan theta ^ 2) ^ d) * Real.cos theta ^ (2 * d) :=
-        mul_le_mul_of_nonneg_right hbound hcosPow.le
-      _ = M := by
-        rw [show Real.cos theta ^ (2 * d) = (Real.cos theta ^ 2) ^ d by
-          rw [← pow_mul]]
-        rw [show (M * (1 + Real.tan theta ^ 2) ^ d) *
-            (Real.cos theta ^ 2) ^ d =
-              M * ((1 + Real.tan theta ^ 2) * Real.cos theta ^ 2) ^ d by
-                rw [mul_assoc, ← mul_pow]]
-        rw [hone, one_pow, mul_one]
-  have heven := BigDescents.evenBinomPolyReal_eval_neg_tan_sq_mul_cos_pow
-    (2 * d) theta hcos.ne'
-  have hphase : (2 * (d : ℝ)) * theta = (k : ℝ) * Real.pi := by
+  have hperturb : |h.eval (-(Real.tan theta) ^ 2) * Real.cos theta ^ (2 * d)| ≤ M := by
+    rw [abs_mul, abs_of_pos hcosPow, pow_mul]
+    calc _ ≤ M * (1 + Real.tan theta ^ 2) ^ d * (Real.cos theta ^ 2) ^ d :=
+          mul_le_mul_of_nonneg_right hbound (pow_pos (by positivity) d).le
+      _ = M := by rw [mul_assoc, ← mul_pow, hone, one_pow, mul_one]
+  have heven := BigDescents.evenBinomPolyReal_eval_neg_tan_sq_mul_cos_pow (2 * d) theta hcos.ne'
+  have hphase : ((2 * d : ℕ) : ℝ) * theta = (k : ℝ) * Real.pi := by
     dsimp [theta]
+    push_cast
     field_simp
-  have hcast : ((2 * d : ℕ) : ℝ) = 2 * (d : ℝ) := by norm_num
-  rw [hcast, hphase, Real.cos_nat_mul_pi] at heven
-  have heq :
-      (C alpha * BigDescents.evenBinomPolyReal (2 * d) + h).eval
-          (-(Real.tan theta) ^ 2) * Real.cos theta ^ (2 * d) =
-        alpha * (-1 : ℝ) ^ k +
-          h.eval (-(Real.tan theta) ^ 2) * Real.cos theta ^ (2 * d) := by
+  rw [hphase, Real.cos_nat_mul_pi] at heven
+  have heq : (C alpha * BigDescents.evenBinomPolyReal (2 * d) + h).eval
+        (-(Real.tan theta) ^ 2) * Real.cos theta ^ (2 * d) =
+      alpha * (-1 : ℝ) ^ k + h.eval (-(Real.tan theta) ^ 2) * Real.cos theta ^ (2 * d) := by
     rw [eval_add, eval_mul, eval_C, add_mul, mul_assoc, heven]
-  let e := h.eval (-(Real.tan theta) ^ 2) * Real.cos theta ^ (2 * d)
-  have herr : -M ≤ (-1 : ℝ) ^ k * e := by
-    have habs : |(-1 : ℝ) ^ k * e| ≤ M := by
-      simpa only [e, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul] using hperturb
-    exact (abs_le.mp habs).1
-  have hsquare : ((-1 : ℝ) ^ k) ^ 2 = 1 := by
-    rw [← pow_mul, Nat.mul_comm k 2, pow_mul]
-    norm_num
-  have hid : (-1 : ℝ) ^ k * (alpha * (-1 : ℝ) ^ k + e) =
-      alpha + (-1 : ℝ) ^ k * e := by
-    linear_combination alpha * hsquare
+  have he := abs_le.mp hperturb
   apply (mul_pos_iff_of_pos_right hcosPow).mp
-  rw [mul_assoc, heq, hid]
-  linarith
+  rw [mul_assoc, heq]
+  rcases neg_one_pow_eq_or ℝ k with hs | hs <;> rw [hs] <;> linarith [he.1, he.2]
 
 /-- A strict binomial coefficient bound gives the perturbed polynomial exact degree and
 strictly positive coefficients throughout its support. -/

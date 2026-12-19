@@ -205,22 +205,15 @@ theorem EulerAmplitudeBound.propagate
         (g.derivative.eval x * f.eval x - g.eval x * f.derivative.eval x) <
       h.derivative.eval x * g.eval x - h.eval x * g.derivative.eval x := by
   have hgn := (hfg.hasSimpleRoots_of_isCoprime hc).2.roots_nodup
-  have hsign0 : ∀ r, g.IsRoot r → h.eval r * g.derivative.eval r < 0 := by
-    intro r hr
-    simpa only [C_0, zero_mul, add_zero] using hsign r hr 0 (by norm_num)
   have hgh := (strictInterl_isCoprime_iff_eval_mul_derivative_neg hg hfg.2.1.2 hgn hh
-    (by lia) (by lia)).mpr hsign0
-  have hsimple := (hgh.1.hasSimpleRoots_of_isCoprime hgh.2).2
-  have hnegative := roots_neg_of_interlaces_of_eval_zero_pos
-    (hgh.1.toInterlaces (by lia)) hh hh0 hgneg
-  have hpdeg : (h + C (3 / 2 : ℝ) * f).natDegree = h.natDegree := by
-    apply natDegree_add_eq_left_of_natDegree_lt
-    exact (natDegree_C_mul_le _ _).trans_lt (by lia)
+    (by lia) (by lia)).mpr fun r hr => by
+      simpa only [C_0, zero_mul, add_zero] using hsign r hr 0 (by norm_num)
+  have hlow : (C (3 / 2 : ℝ) * f).natDegree < h.natDegree :=
+    (natDegree_C_mul_le _ _).trans_lt (by lia)
+  have hpdeg := natDegree_add_eq_left_of_natDegree_lt hlow
   have hppos : HasPosLeadingCoeff (h + C (3 / 2 : ℝ) * f) := by
     change 0 < (h + C (3 / 2 : ℝ) * f).leadingCoeff
-    rw [leadingCoeff_add_of_degree_lt']
-    · exact hh
-    · exact degree_lt_degree ((natDegree_C_mul_le (3 / 2 : ℝ) f).trans_lt (by lia))
+    rwa [leadingCoeff_add_of_degree_lt' (degree_lt_degree hlow)]
   have hgp := (strictInterl_isCoprime_iff_eval_mul_derivative_neg hg hfg.2.1.2 hgn
     hppos (by lia) (by lia)).mpr (fun r hr => hsign r hr (3 / 2) (by norm_num))
   have hW (x : ℝ) :
@@ -232,25 +225,15 @@ theorem EulerAmplitudeBound.propagate
       (fun r hr hgr => hgp.2.not_isRoot_right hgr hr) x
     simp only [derivative_add, derivative_C_mul, eval_add, eval_mul, eval_C] at hw
     linarith
-  refine ⟨hgh.1, hgh.2, hsimple, hnegative, ?_, hW⟩
+  refine ⟨hgh.1, hgh.2, (hgh.1.hasSimpleRoots_of_isCoprime hgh.2).2,
+    roots_neg_of_interlaces_of_eval_zero_pos (hgh.1.toInterlaces (by lia)) hh hh0 hgneg, ?_, hW⟩
   intro t ht
-  have ht0 := hI t ht
   have hclear := hfg.eval_mul_sub_mul_wronskian_ge hf hg hfgdeg hc hfneg hf0 (-t)
-  have hk : m ≤ g.eval 0 / f.eval 0 := (le_div_iff₀ hf0).mpr hg0
-  have hmul := mul_le_mul_of_nonneg_right hk (sq_nonneg (f.eval (-t)))
-  have hclear' :
-      m * ((1 + t) * f.eval (-t)) ^ 2 -
-          t * (1 + t) ^ 2 *
-            (g.derivative.eval (-t) * f.eval (-t) -
-              g.eval (-t) * f.derivative.eval (-t)) ≤
-        ((1 + t) * g.eval (-t)) * ((1 + t) * f.eval (-t)) := by
-    have h := mul_le_mul_of_nonneg_left (hmul.trans hclear) (sq_nonneg (1 + t))
-    nlinarith only [h]
-  exact euler_polynomial_budget_step (hD t ht) (hD' t ht) hβ hmβ (hratio t ht)
-    (hbound t ht) hclear' (by
-      have h := mul_lt_mul_of_pos_left (hW (-t))
-        (mul_pos ht0 (sq_pos_of_pos (by linarith : 0 < 1 + t)))
-      nlinarith only [h])
+  have hmul := mul_le_mul_of_nonneg_right ((le_div_iff₀ hf0).mpr hg0) (sq_nonneg (f.eval (-t)))
+  exact euler_polynomial_budget_step (hD t ht) (hD' t ht) hβ hmβ (hratio t ht) (hbound t ht)
+    (by nlinarith only [mul_le_mul_of_nonneg_left (hmul.trans hclear) (sq_nonneg (1 + t))]) (by
+      nlinarith only [mul_lt_mul_of_pos_left (hW (-t))
+        (mul_pos (hI t ht) (sq_pos_of_pos (by linarith [hI t ht] : 0 < 1 + t)))])
 
 /-- A polynomially forced Euler step preserves strict negative-root interlacing
 and propagates its amplitude bound when the domain covers all current roots. -/

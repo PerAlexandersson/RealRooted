@@ -55,74 +55,40 @@ theorem orderTwoBasis_eval_zero (a b c s : ℝ) (n : ℕ) :
       rw [ih₀, ih₁]
       ring
 
+/-- A nonnegative real sequence cannot decrease by at least `ε > 0` at every step. -/
+private theorem no_nonneg_of_step_le {a : ℕ → ℝ} {ε : ℝ} (hε : 0 < ε)
+    (hstep : ∀ n, a (n + 1) ≤ a n - ε) (h : ∀ n, 0 ≤ a n) : False := by
+  obtain ⟨n, hn⟩ := exists_nat_gt (a 0 / ε)
+  have hk (k : ℕ) : a k ≤ a 0 - k * ε := by
+    induction k with
+    | zero => simp
+    | succ k ih => push_cast; linarith [hstep k]
+  rw [div_lt_iff₀ hε] at hn
+  linarith [h n, hk n]
+
 private theorem not_forall_nonneg_of_normalized_quadratic
     {t : ℝ} (ht : t < 2) {u : ℕ → ℝ}
     (hu0 : 0 < u 0) (hrec : ∀ n, u (n + 2) = t * u (n + 1) - u n) :
     ¬∀ n, 0 ≤ u n := by
   intro hu
-  let d : ℕ → ℝ := fun n => u (n + 1) - u n
+  obtain ⟨d, hd⟩ : ∃ d : ℕ → ℝ, ∀ n, d n = u (n + 1) - u n := ⟨_, fun _ => rfl⟩
+  have h2t : 0 < 2 - t := by linarith
   have hdstep (n : ℕ) : d (n + 1) = d n - (2 - t) * u (n + 1) := by
-    dsimp [d]
-    rw [hrec]
+    rw [hd, hd, hrec]
     ring
-  have hdanti : Antitone d := by
-    intro m n hmn
-    induction n, hmn using Nat.le_induction with
-    | base => exact le_rfl
-    | succ n hmn ih =>
-        rw [hdstep]
-        exact sub_le_self _ (mul_nonneg (by linarith) (hu _)) |>.trans ih
+  have hdanti : Antitone d := antitone_nat_of_succ_le fun n => by
+    linarith [hdstep n, mul_nonneg h2t.le (hu (n + 1))]
   have hdnonneg (n : ℕ) : 0 ≤ d n := by
     by_contra hn
-    have hneg : d n < 0 := lt_of_not_ge hn
-    have hbound (k : ℕ) : u (n + k) ≤ u n + (k : ℝ) * d n := by
-      induction k with
-      | zero => simp
-      | succ k ih =>
-          calc
-            u (n + (k + 1)) = u (n + k) + d (n + k) := by
-              rw [show n + (k + 1) = n + k + 1 by lia]
-              dsimp [d]
-              ring
-            _ ≤ u (n + k) + d n := by
-              gcongr
-              exact hdanti (Nat.le_add_right n k)
-            _ ≤ u n + (k : ℝ) * d n + d n := by linarith
-            _ = u n + ((k + 1 : ℕ) : ℝ) * d n := by
-              push_cast
-              ring
-    obtain ⟨k : ℕ, hk⟩ := exists_nat_gt (u n / (-d n))
-    have : u n + (k : ℝ) * d n < 0 := by
-      have hdpos : 0 < -d n := by linarith
-      have := mul_lt_mul_of_pos_right hk hdpos
-      rw [div_mul_cancel₀ _ (ne_of_gt hdpos)] at this
-      nlinarith
-    linarith [hu (n + k), hbound k]
-  have hu0le (n : ℕ) : u 0 ≤ u n := by
-    induction n with
-    | zero => exact le_rfl
-    | succ n ih =>
-        dsimp [d] at hdnonneg
-        linarith [hdnonneg n]
-  let eps : ℝ := (2 - t) * u 0
-  have heps : 0 < eps := mul_pos (by linarith) hu0
-  obtain ⟨n : ℕ, hn⟩ := exists_nat_gt (d 0 / eps)
-  have hdrop (k : ℕ) : d k ≤ d 0 - (k : ℝ) * eps := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-        rw [hdstep]
-        have hmul : eps ≤ (2 - t) * u (k + 1) := by
-          dsimp [eps]
-          gcongr
-          exact hu0le (k + 1)
-        push_cast
-        nlinarith
-  have hright : d 0 - (n : ℝ) * eps < 0 := by
-    have := mul_lt_mul_of_pos_right hn heps
-    rw [div_mul_cancel₀ _ (ne_of_gt heps)] at this
-    linarith
-  linarith [hdnonneg n, hdrop n]
+    refine no_nonneg_of_step_le (a := fun k => u (n + k)) (ε := -d n) (by linarith)
+      (fun k => ?_) fun k => hu _
+    have := hdanti (Nat.le_add_right n k)
+    rw [← add_assoc]
+    linarith [hd (n + k)]
+  have hmono : Monotone u := monotone_nat_of_le_succ fun n => by linarith [hdnonneg n, hd n]
+  refine no_nonneg_of_step_le (a := d) (ε := (2 - t) * u 0) (mul_pos h2t hu0) (fun k => ?_)
+    hdnonneg
+  nlinarith [hdstep k, mul_le_mul_of_nonneg_left (hmono (Nat.zero_le (k + 1))) h2t.le]
 
 private theorem orderTwoConstants_discriminant_nonneg
     {a c s : ℝ} (ha : 0 ≤ a) (hall : ∀ n, 0 ≤ orderTwoConstants a c s n) :
@@ -193,40 +159,13 @@ private theorem orderTwoConstants_lower_root_le_initial
     simpa [orderTwoConstants] using
       LinearRecurrence.quadratic_telescope hvsol hsum hprod n
   by_contra hnot
-  change ¬h ≤ s at hnot
-  have hsh : s - h < 0 := by exact sub_neg.mpr (lt_of_not_ge hnot)
   have hhk : h ≤ k := by dsimp [h, k]; linarith
-  let w : ℕ → ℝ := fun n => orderTwoConstants a c s n / k ^ n
-  have hw (n : ℕ) : 0 ≤ w n :=
-    div_nonneg (hall n) (pow_nonneg hk.le n)
-  have hwstep (n : ℕ) : w (n + 1) ≤ w n + (s - h) / k := by
-    have hpow : k ^ n ≠ 0 := pow_ne_zero n hk.ne'
-    have htel := htelescope n
-    have hweq : w (n + 1) = (h / k) * w n + (s - h) / k := by
-      dsimp [w]
-      rw [pow_succ]
-      field_simp [hk.ne', hpow]
-      nlinarith
-    rw [hweq]
-    have hratio : h / k ≤ 1 := (div_le_one hk).2 hhk
-    have := mul_le_mul_of_nonneg_right hratio (hw n)
-    nlinarith
-  have hwbound (n : ℕ) : w n ≤ 1 + (n : ℝ) * ((s - h) / k) := by
-    induction n with
-    | zero => simp [w, orderTwoConstants]
-    | succ n ih =>
-        have hstep := hwstep n
-        push_cast
-        nlinarith
-  have hslope : 0 < -(s - h) / k := div_pos (neg_pos.mpr hsh) hk
-  obtain ⟨n : ℕ, hn⟩ := exists_nat_gt (1 / (-(s - h) / k))
-  have hneg : 1 + (n : ℝ) * ((s - h) / k) < 0 := by
-    have hmul := mul_lt_mul_of_pos_right hn hslope
-    rw [div_mul_cancel₀ _ hslope.ne'] at hmul
-    have hid : -(s - h) / k = -((s - h) / k) := by ring
-    rw [hid] at hmul
-    nlinarith
-  linarith [hw n, hwbound n]
+  refine no_nonneg_of_step_le (a := fun n => orderTwoConstants a c s n / k ^ n)
+    (ε := (h - s) / k) (div_pos (sub_pos.2 (lt_of_not_ge hnot)) hk) (fun n => ?_)
+    fun n => div_nonneg (hall n) (pow_nonneg hk.le n)
+  rw [pow_succ]
+  field_simp
+  nlinarith [mul_le_mul_of_nonneg_right hhk (hall n), htelescope n]
 
 /-- Nonnegativity of the recurrence terms from nonnegative roots `h ≤ s` and `k`. -/
 private theorem orderTwoConstants_nonneg_of_roots {a c s h k : ℝ} (hh : 0 ≤ h) (hk : 0 ≤ k)

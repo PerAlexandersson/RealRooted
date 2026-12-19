@@ -67,25 +67,19 @@ theorem coeff_coeff_subst_affine_binomialSeries
   let a : Fin 2 → PowerSeries (Polynomial R) := fun s =>
     if s = 0 then C Polynomial.X * map Polynomial.C V else map Polynomial.C U
   let x : MvPowerSeries (Fin 2) R := MvPowerSeries.X 0 + MvPowerSeries.X 1
+  have hmap (W : PowerSeries R) (h : constantCoeff W = 0) :
+      constantCoeff (map Polynomial.C W) = 0 := by
+    rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply, h,
+      map_zero]
   have ha : MvPowerSeries.HasSubst a := by
-    apply MvPowerSeries.hasSubst_of_constantCoeff_zero
-    intro s
-    change constantCoeff (a s) = 0
-    rw [← coeff_zero_eq_constantCoeff_apply]
+    refine MvPowerSeries.hasSubst_of_constantCoeff_zero fun s => ?_
     fin_cases s
-    · change coeff 0 (C Polynomial.X * map Polynomial.C V) = 0
-      rw [coeff_C_mul, coeff_map, coeff_zero_eq_constantCoeff_apply,
-        hV, map_zero, mul_zero]
-    · change coeff 0 (map Polynomial.C U) = 0
-      rw [coeff_map, coeff_zero_eq_constantCoeff_apply, hU, map_zero]
-  have hx : HasSubst x := HasSubst.of_constantCoeff_zero (by
-    simp [x])
+    · change constantCoeff (C Polynomial.X * map Polynomial.C V) = 0
+      rw [map_mul, hmap V hV, mul_zero]
+    · exact hmap U hU
+  have hx : HasSubst x := HasSubst.of_constantCoeff_zero (by simp [x])
   have hb : HasSubst (map Polynomial.C U + C Polynomial.X * map Polynomial.C V) :=
-    HasSubst.of_constantCoeff_zero' (by
-      rw [← coeff_zero_eq_constantCoeff_apply]
-      simp only [map_add, coeff_C_mul, coeff_map]
-      simp only [coeff_zero_eq_constantCoeff_apply, hU, hV, map_zero,
-        mul_zero, add_zero])
+    HasSubst.of_constantCoeff_zero' (by simp [hmap U hU, hmap V hV])
   have hbin : binomialSeries (Polynomial R) r =
       map (algebraMap R (Polynomial R)) (binomialSeries R r) := by
     ext j
@@ -97,14 +91,10 @@ theorem coeff_coeff_subst_affine_binomialSeries
     change subst (R := R) (MvPowerSeries.subst a x) (binomialSeries R r) = _
     have hxmap : MvPowerSeries.subst a x =
         map Polynomial.C U + C Polynomial.X * map Polynomial.C V := by
-      simp only [x, MvPowerSeries.subst_add ha,
-        MvPowerSeries.subst_X ha]
-      simp [a, add_comm]
+      simp [x, MvPowerSeries.subst_add ha, MvPowerSeries.subst_X ha, a, add_comm]
     rw [hxmap, hbin, subst_map_algebraMap _ hb]
   rw [← hcomp, coeff_coeff_subst_affine U V hU hV]
   have hU' : HasSubst U := HasSubst.of_constantCoeff_zero' hU
-  have hrhs := coeff_mul_subst_eq_finsum
-    (C (Ring.choose r k) * V ^ k) U (binomialSeries R (r - (k : R))) hU' n
   have he (m : ℕ) :
       MvPowerSeries.coeff (Finsupp.single 0 k + Finsupp.single 1 m)
         (subst x (binomialSeries R r)) =
@@ -113,17 +103,9 @@ theorem coeff_coeff_subst_affine_binomialSeries
       coeff_subst_add_binomialSeries]
     simp
   simp_rw [he]
-  rw [show C (Ring.choose r k) * V ^ k *
-      subst U (binomialSeries R (r - (k : R))) =
-      C (Ring.choose r k) * (V ^ k *
-        subst U (binomialSeries R (r - (k : R)))) by ring,
-    coeff_C_mul] at hrhs
-  rw [hrhs]
-  apply finsum_congr
-  intro m
-  simp only [binomialSeries_coeff, smul_eq_mul, mul_one]
-  rw [show C (Ring.choose r k) * V ^ k * U ^ m =
-    C (Ring.choose r k) * (V ^ k * U ^ m) by ring, coeff_C_mul]
+  rw [← coeff_C_mul, ← mul_assoc, coeff_mul_subst_eq_finsum _ _ _ hU']
+  refine finsum_congr fun m => ?_
+  simp only [binomialSeries_coeff, smul_eq_mul, mul_one, mul_assoc, coeff_C_mul]
   ring
 
 end PowerSeries

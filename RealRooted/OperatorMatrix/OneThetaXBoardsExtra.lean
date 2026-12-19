@@ -198,65 +198,41 @@ theorem mem_oneThetaRectangleBoards_iff {m n : ℕ} (L : Fin m → Fin n → Let
     rcases Finset.mem_image.mp hmem with ⟨p, _, rfl⟩
     have halpha : IsOneThetaMatrix (oneThetaBoardOf p) := by
       intro i j
-      cases p with
-      | none => exact Or.inr rfl
-      | some p =>
-          rcases p with ⟨a, c⟩
-          simp only [oneThetaBoardOf]
-          split <;> simp_all
+      rcases p with _ | ⟨a, c⟩
+      · exact Or.inr rfl
+      · simp only [oneThetaBoardOf]
+        split <;> simp_all
     refine ⟨halpha, (PreservesOrderedPF.one_theta_iff_upperRightRectangle
       (oneThetaBoardOf p) hm hn halpha).mpr ?_⟩
-    cases p with
-      | none =>
-          refine ⟨0, Nat.zero_le m, 0, Nat.zero_le n, ?_⟩
-          intro i j
-          simp [oneThetaBoardOf]
-      | some p =>
-          rcases p with ⟨a, c⟩
-          refine ⟨a.1 + 1, a.2, c.1, c.2.le, ?_⟩
-          intro i j
-          by_cases h : i.1 < a.1 + 1 ∧ c.1 ≤ j.1
-          · exact ⟨fun _ => h, fun _ => ite_eq_left h⟩
-          · exact ⟨fun hone => False.elim (Letter.noConfusion
-              ((ite_eq_right h).symm.trans hone)), fun hregion => False.elim (h hregion)⟩
+    rcases p with _ | ⟨a, c⟩
+    · exact ⟨0, Nat.zero_le m, 0, Nat.zero_le n, fun i j => by simp [oneThetaBoardOf]⟩
+    · refine ⟨a.1 + 1, a.2, c.1, c.2.le, fun i j => ?_⟩
+      simp only [oneThetaBoardOf]
+      split_ifs <;> simp_all
   · rintro ⟨halpha, hpres⟩
     obtain ⟨r, hr, c, hc, hrect⟩ :=
       (PreservesOrderedPF.one_theta_iff_upperRightRectangle L hm hn halpha).mp hpres
     rw [oneThetaRectangleBoards, Finset.mem_image]
+    have key (p) (h : ∀ i j, oneThetaBoardOf p i j = L i j) :
+        ∃ a ∈ Finset.univ, oneThetaBoardOf a = L :=
+      ⟨p, Finset.mem_univ _, funext fun i => funext (h i)⟩
     by_cases hr0 : r = 0
-    · refine ⟨none, Finset.mem_univ none, ?_⟩
-      funext i j
+    · refine key none fun i j => ?_
+      have := hrect i j
+      have := halpha i j
       simp only [oneThetaBoardOf]
-      rcases halpha i j with hij | hij
-      · have hregion := (hrect i j).mp hij
-        exact False.elim (Nat.not_lt_zero i.1 (hr0 ▸ hregion.1))
-      · exact hij.symm
+      grind
     by_cases hcn : c = n
-    · refine ⟨none, Finset.mem_univ none, ?_⟩
-      funext i j
+    · refine key none fun i j => ?_
+      have := hrect i j
+      have := halpha i j
       simp only [oneThetaBoardOf]
-      rcases halpha i j with hij | hij
-      · have hregion := (hrect i j).mp hij
-        exact False.elim (not_le_of_gt j.2 (hcn ▸ hregion.2))
-      · exact hij.symm
-    · let a : Fin m := ⟨r - 1, by lia⟩
-      let d : Fin n := ⟨c, by lia⟩
-      refine ⟨some (a, d), Finset.mem_univ _, ?_⟩
-      funext i j
-      by_cases hregion : i.1 < r ∧ c ≤ j.1
-      · have hij : L i j = .one := (hrect i j).mpr hregion
-        have hencoded : i.1 < a.1 + 1 ∧ d.1 ≤ j.1 := by
-          simp only [a, d]
-          constructor <;> lia
-        exact (ite_eq_left hencoded).trans hij.symm
-      · have hij_ne : L i j ≠ .one := fun hij => hregion ((hrect i j).mp hij)
-        have hij : L i j = .theta := (halpha i j).resolve_left hij_ne
-        have hencoded : ¬ (i.1 < a.1 + 1 ∧ d.1 ≤ j.1) := by
-          simp only [a, d]
-          intro h
-          apply hregion
-          constructor <;> lia
-        exact (ite_eq_right hencoded).trans hij.symm
+      grind
+    · refine key (some (⟨r - 1, by lia⟩, ⟨c, by lia⟩)) fun i j => ?_
+      have := hrect i j
+      have := halpha i j
+      simp only [oneThetaBoardOf]
+      split_ifs <;> grind
 
 /-- The `{θ, X}` board encoded either by a row cut, or by a nonconstant column cut. -/
 def thetaXBoardOf {m n : ℕ} : (Fin (n + 1) ⊕ Fin (m - 1)) → Fin m → Fin n → Letter
@@ -349,59 +325,39 @@ theorem mem_thetaXCutBoards_iff {m n : ℕ} (L : Fin m → Fin n → Letter)
       (thetaXBoardOf p) hm hn halpha).mpr ?_⟩
     cases p with
     | inl c =>
-        left
-        refine ⟨c.1, by lia, ?_⟩
-        intro i j
-        by_cases h : j.1 < c.1
-        · exact ⟨fun _ => h, fun _ => ite_eq_left h⟩
-        · exact ⟨fun hx => False.elim (Letter.noConfusion
-            ((ite_eq_right h).symm.trans hx)), fun hjc => False.elim (h hjc)⟩
+        exact Or.inl ⟨c.1, by lia, fun i j => by
+          simp only [thetaXBoardOf]; split_ifs <;> simp_all⟩
     | inr s =>
-        right
-        refine ⟨s.1 + 1, by have := s.2; lia, ?_⟩
-        intro i j
-        by_cases h : s.1 + 1 ≤ i.1
-        · exact ⟨fun _ => h, fun _ => ite_eq_left h⟩
-        · exact ⟨fun hx => False.elim (Letter.noConfusion
-            ((ite_eq_right h).symm.trans hx)), fun hsi => False.elim (h hsi)⟩
+        exact Or.inr ⟨s.1 + 1, by have := s.2; lia, fun i j => by
+          simp only [thetaXBoardOf]; split_ifs <;> simp_all⟩
   · rintro ⟨halpha, hpres⟩
-    have hshape := (PreservesOrderedPF.theta_x_iff_rowCut_or_columnCut
-      L hm hn halpha).mp hpres
     rw [thetaXCutBoards, Finset.mem_image]
-    rcases hshape with ⟨c, hc, hcut⟩ | ⟨r, hr, hcut⟩
-    · let d : Fin (n + 1) := ⟨c, by lia⟩
-      refine ⟨Sum.inl d, Finset.mem_univ _, ?_⟩
-      funext i j
-      by_cases hjc : j.1 < c
-      · have hij : L i j = .x := (hcut i j).mpr hjc
-        exact (ite_eq_left (by simpa only [d] using hjc)).trans hij.symm
-      · have hij_ne : L i j ≠ .x := fun hij => hjc ((hcut i j).mp hij)
-        have hij : L i j = .theta := (halpha i j).resolve_right hij_ne
-        exact (ite_eq_right (by simpa only [d] using hjc)).trans hij.symm
+    have key (p) (h : ∀ i j, thetaXBoardOf p i j = L i j) :
+        ∃ a ∈ Finset.univ, thetaXBoardOf a = L :=
+      ⟨p, Finset.mem_univ _, funext fun i => funext (h i)⟩
+    rcases (PreservesOrderedPF.theta_x_iff_rowCut_or_columnCut L hm hn halpha).mp hpres with
+      ⟨c, hc, hcut⟩ | ⟨r, hr, hcut⟩
+    · refine key (Sum.inl ⟨c, by lia⟩) fun i j => ?_
+      have := hcut i j
+      have := halpha i j
+      simp only [thetaXBoardOf]
+      split_ifs <;> grind
     · by_cases hr0 : r = 0
-      · let d : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
-        refine ⟨Sum.inl d, Finset.mem_univ _, ?_⟩
-        funext i j
-        have hij : L i j = .x := (hcut i j).mpr (by simp only [hr0, Nat.zero_le])
-        exact (ite_eq_left (by simpa only [d] using j.2)).trans hij.symm
+      · refine key (Sum.inl ⟨n, Nat.lt_succ_self n⟩) fun i j => ?_
+        have := hcut i j
+        have := halpha i j
+        simp only [thetaXBoardOf]
+        split_ifs <;> grind
       by_cases hrm : r = m
-      · let d : Fin (n + 1) := ⟨0, Nat.zero_lt_succ n⟩
-        refine ⟨Sum.inl d, Finset.mem_univ _, ?_⟩
-        funext i j
-        have hij_ne : L i j ≠ .x := by exact fun hij => (not_le_of_gt i.2) (hrm ▸ (hcut i j).mp hij)
-        have hij : L i j = .theta := (halpha i j).resolve_right hij_ne
-        exact (ite_eq_right (by
-          simp only [d, Nat.not_lt_zero, not_false_eq_true])).trans hij.symm
-      · let s : Fin (m - 1) := ⟨r - 1, by lia⟩
-        refine ⟨Sum.inr s, Finset.mem_univ _, ?_⟩
-        funext i j
-        by_cases hri : r ≤ i.1
-        · have hij : L i j = .x := (hcut i j).mpr hri
-          have hencoded : s.1 + 1 ≤ i.1 := by simp only [s]; lia
-          exact (ite_eq_left hencoded).trans hij.symm
-        · have hij_ne : L i j ≠ .x := fun hij => hri ((hcut i j).mp hij)
-          have hij : L i j = .theta := (halpha i j).resolve_right hij_ne
-          have hencoded : ¬ s.1 + 1 ≤ i.1 := by simp only [s]; lia
-          exact (ite_eq_right hencoded).trans hij.symm
+      · refine key (Sum.inl ⟨0, Nat.zero_lt_succ n⟩) fun i j => ?_
+        have := hcut i j
+        have := halpha i j
+        simp only [thetaXBoardOf]
+        split_ifs <;> grind
+      · refine key (Sum.inr ⟨r - 1, by lia⟩) fun i j => ?_
+        have := hcut i j
+        have := halpha i j
+        simp only [thetaXBoardOf]
+        split_ifs <;> grind
 
 end RealRooted.OperatorMatrix

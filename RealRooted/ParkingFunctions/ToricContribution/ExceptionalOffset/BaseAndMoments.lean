@@ -623,70 +623,31 @@ private theorem exceptionalEndpointNumerator_eval_neg_nat
     (m ε r : ℕ) (hr : r ≤ m) :
     (exceptionalEndpointNumerator m ε).eval (-(r : ℝ)) =
       (exceptionalEndpointClosedNumerator m ε).eval (-(r : ℝ)) := by
-  let c : ℝ := ε + 1 / 2
-  have hc : 0 < c := by
-    dsimp only [c]
-    positivity
-  have hnum :
-      (exceptionalEndpointNumerator m ε).eval (-(r : ℝ)) =
-        exceptionalBaseCoeff m ε r * (-(r : ℝ)) *
-          ((-1 : ℝ) ^ r * r.factorial * (m - r).factorial) := by
-    rw [exceptionalEndpointNumerator_eval, Finset.sum_eq_single r]
-    · rw [show ∏ l ∈ (Finset.range (m + 1)).erase r,
-          (-(r : ℝ) + l) =
-        ∏ l ∈ (Finset.range (m + 1)).erase r,
-          ((l : ℝ) - r) by
-            apply Finset.prod_congr rfl
-            intro l hl
-            ring,
-        prod_range_erase_natCast_sub m r hr]
-    · intro k hk hkr
-      have hrmem : r ∈ (Finset.range (m + 1)).erase k := by simp [hr, hkr.symm]
-      rw [Finset.prod_eq_zero hrmem (by ring), mul_zero]
-    · simp_all
-  have hclosed :
-      (exceptionalEndpointClosedNumerator m ε).eval (-(r : ℝ)) =
-        (realRisingFactorial (-(m : ℝ)) m /
-            realRisingFactorial c m) *
-          (-(r : ℝ)) *
-            ((-1 : ℝ) ^ m * realRisingFactorial (c + r) m) := by
-    rw [exceptionalEndpointClosedNumerator_eval]
-    rw [show ∏ j ∈ Finset.range m,
-          (-(r : ℝ) - ((ε : ℝ) + 1 / 2 + j)) =
-        ∏ j ∈ Finset.range m, (-((c + r) + j)) by
-          apply Finset.prod_congr rfl
-          intro j hj
-          dsimp only [c]
-          ring]
-    change
-      (realRisingFactorial (-(m : ℝ)) m /
-            realRisingFactorial c m) *
-          (-(r : ℝ)) *
-            (∏ j ∈ Finset.range m, (-((c + r) + j))) = _
-    rw [prod_range_neg_add_eq_realRisingFactorial]
-  rw [hnum, hclosed, exceptionalBaseCoeff]
-  rw [exceptional_realRisingFactorial_neg_nat_eq_factorial_div m r hr,
+  have hc : (0 : ℝ) < (ε : ℝ) + 1 / 2 := by positivity
+  have hp1 : ∏ l ∈ (Finset.range (m + 1)).erase r, (-(r : ℝ) + l) =
+      (-1 : ℝ) ^ r * r.factorial * (m - r).factorial := by
+    simpa only [neg_add_eq_sub] using prod_range_erase_natCast_sub m r hr
+  have hp2 : ∏ j ∈ Finset.range m, (-(r : ℝ) - ((ε : ℝ) + 1 / 2 + j)) =
+      (-1 : ℝ) ^ m * realRisingFactorial ((ε : ℝ) + 1 / 2 + r) m := by
+    rw [← prod_range_neg_add_eq_realRisingFactorial]
+    exact Finset.prod_congr rfl fun j _ => by ring
+  rw [exceptionalEndpointNumerator_eval, Finset.sum_eq_single r,
+    exceptionalEndpointClosedNumerator_eval, hp1, hp2, exceptionalBaseCoeff,
+    exceptional_realRisingFactorial_neg_nat_eq_factorial_div m r hr,
     exceptional_realRisingFactorial_neg_nat_eq_factorial_div m m le_rfl]
-  have hcr : 0 < realRisingFactorial c r :=
-    realRisingFactorial_pos r hc
-  have hcm : 0 < realRisingFactorial c m :=
-    realRisingFactorial_pos m hc
-  have hfactorialR : (0 : ℝ) < r.factorial := by positivity
-  have hfactorialSub : (0 : ℝ) < (m - r).factorial := by positivity
-  have hshift := realRisingFactorial_shift_mul c m r
-  have hratio :
-      realRisingFactorial (c + m) r / realRisingFactorial c r =
-        realRisingFactorial (c + r) m / realRisingFactorial c m := by
-    field_simp [hcr.ne', hcm.ne']
-    linarith [hshift]
-  dsimp only [c] at hshift hratio ⊢
-  simp only [Nat.sub_self, Nat.factorial_zero, Nat.cast_one, div_one]
-  field_simp [hcr.ne', hcm.ne', hfactorialR.ne', hfactorialSub.ne']
-  ring_nf at hshift hratio ⊢
-  have hsignR : (-1 : ℝ) ^ (r * 2) = 1 := by rw [pow_mul, Parity.neg_one_pow_sq]
-  have hsignM : (-1 : ℝ) ^ (m * 2) = 1 := by rw [pow_mul, Parity.neg_one_pow_sq]
-  rw [hsignR, hsignM, mul_one] at ⊢
-  nlinarith [hratio]
+  · have hcr := realRisingFactorial_pos r hc
+    have hcm := realRisingFactorial_pos m hc
+    have hshift := realRisingFactorial_shift_mul ((ε : ℝ) + 1 / 2) m r
+    have hfr : (0 : ℝ) < r.factorial := by positivity
+    have hfs : (0 : ℝ) < (m - r).factorial := by positivity
+    generalize (ε : ℝ) + 1 / 2 = c at *
+    simp only [Nat.sub_self, Nat.factorial_zero, Nat.cast_one, div_one]
+    field_simp
+    simp only [Parity.neg_one_pow_sq]
+    linear_combination (r : ℝ) * hshift
+  · intro k hk hkr
+    rw [Finset.prod_eq_zero (i := r) (by simp [hr, hkr.symm]) (by ring), mul_zero]
+  · simp_all
 
 private theorem exceptionalEndpointNumerator_eval_baseParameter
     (m ε : ℕ) :
