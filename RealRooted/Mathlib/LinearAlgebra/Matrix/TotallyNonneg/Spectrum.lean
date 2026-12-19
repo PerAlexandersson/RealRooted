@@ -161,40 +161,28 @@ private theorem exists_rank_spectral_parameters
       ∀ i : Fin n, (i : ℕ) < r → μC i = (μ i : ℂ) := by
   let R : ℕ → ℝ := fun q =>
     if q = 0 then 1 else CollatzWielandt.perronRoot (compound q A)
-  have hRpos : ∀ q, q ≤ r → 0 < R q := by
+  have hR : ∀ q, q ≤ r → 0 < R q ∧ ∏ i ∈ rankPrefix n q, μC i = ((R q : ℝ) : ℂ) := by
     intro q hqr
     rcases Nat.eq_zero_or_pos q with rfl | hq1
-    · simp [R]
-    · have hqn : q ≤ n := hqr.trans hrn
-      let _ : Nonempty (Set.powersetCard (Fin n) q) :=
-        ⟨⟨rankPrefix n q, Set.powersetCard.mem_iff.mpr (rankPrefix_card hqn)⟩⟩
+    · simp [R, rankPrefix_zero]
+    · let _ : Nonempty (Set.powersetCard (Fin n) q) :=
+        ⟨⟨rankPrefix n q, Set.powersetCard.mem_iff.mpr (rankPrefix_card (hqr.trans hrn))⟩⟩
       simp only [R, ite_eq_right hq1.ne']
-      exact perronRoot_pos_of_irreducible
-        (hprim q hq1 hqr).isIrreducible (hprim q hq1 hqr).nonneg
-  have hprodR : ∀ q, q ≤ r →
-      ∏ i ∈ rankPrefix n q, μC i = ((R q : ℝ) : ℂ) := by
-    intro q hqr
-    rcases Nat.eq_zero_or_pos q with rfl | hq1
-    · simp [rankPrefix_zero, R]
-    · rw [hkey q hq1 hqr]
-      simp only [R, ite_eq_right hq1.ne']
+      exact ⟨perronRoot_pos_of_irreducible
+        (hprim q hq1 hqr).isIrreducible (hprim q hq1 hqr).nonneg, hkey q hq1 hqr⟩
   let μ : Fin n → ℝ := fun i =>
     if hi : (i : ℕ) < r then R ((i : ℕ) + 1) / R (i : ℕ) else 0
-  have hμpos : ∀ i : Fin n, (i : ℕ) < r → 0 < μ i := by
-    intro i hi
-    simp only [μ, dite_eq_left hi]
-    exact div_pos (hRpos _ hi) (hRpos _ hi.le)
-  have hμzero : ∀ i : Fin n, r ≤ (i : ℕ) → μ i = 0 := by
-    intro i hi
-    simp only [μ, dite_eq_right (Nat.not_lt.mpr hi)]
-  refine ⟨R, μ, hRpos, hprodR, hμpos, hμzero, fun i hi => ?_⟩
-  obtain ⟨hinsert, hnot⟩ := rankPrefix_succ (hi.trans_le hrn)
-  have hnext := hprodR ((i : ℕ) + 1) hi
-  have hprev := hprodR (i : ℕ) hi.le
-  rw [hinsert, Finset.prod_insert hnot, hprev] at hnext
-  simp only [μ, dite_eq_left hi]
-  push_cast
-  exact (eq_div_iff (Complex.ofReal_ne_zero.mpr (hRpos _ hi.le).ne')).mpr hnext
+  have hμ : ∀ i : Fin n, i.1 < r → μ i = R (i.1 + 1) / R i.1 := fun _ hi => dite_eq_left hi
+  refine ⟨R, μ, fun q hq => (hR q hq).1, fun q hq => (hR q hq).2, fun i hi => ?_,
+    fun i hi => dite_eq_right (by lia), fun i hi => ?_⟩
+  · rw [hμ i hi]
+    exact div_pos (hR _ hi).1 (hR _ hi.le).1
+  · obtain ⟨hinsert, hnot⟩ := rankPrefix_succ (hi.trans_le hrn)
+    have hnext := (hR ((i : ℕ) + 1) hi).2
+    rw [hinsert, Finset.prod_insert hnot, (hR (i : ℕ) hi.le).2] at hnext
+    rw [hμ i hi]
+    push_cast
+    exact (eq_div_iff (Complex.ofReal_ne_zero.mpr (hR _ hi.le).1.ne')).mpr hnext
 
 /-- Every norm-ordered eigenvalue beyond the matrix rank is zero. -/
 private theorem ordered_eigenvalue_eq_zero_of_rank_le

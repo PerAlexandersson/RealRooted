@@ -788,48 +788,26 @@ theorem hasDerivAt_shiftedJacobiMonicRoot_alpha
           (shiftedJacobiMonicRoot n i α 1)) /
         (shiftedJacobiMonic n α 1).derivative.eval
           (shiftedJacobiMonicRoot n i α 1)) α := by
-  let r : Fin n → ℝ := fun j => shiftedJacobiMonicRoot n j α 1
-  have hr_root : ∀ j, (shiftedJacobiMonic n α 1).IsRoot (r j) :=
-    fun j => shiftedJacobiMonicRoot_isRoot n j hα (by norm_num)
-  have hbranch : ∀ j : Fin n, ∃ ρ : ℝ → ℝ,
-      HasDerivAt ρ
-        (-((shiftedJacobiMonicAlphaDeriv n α 1).eval (r j)) /
-          (shiftedJacobiMonic n α 1).derivative.eval (r j)) α ∧
-      ρ α = r j ∧
-      ∀ᶠ a in 𝓝 α, (shiftedJacobiMonic n a 1).IsRoot (ρ a) :=
-    fun j => exists_hasDerivAt_shiftedJacobiMonic_root_alpha n hα (hr_root j)
-  choose ρ hρderiv hρbase hρroot using hbranch
-  have hall_roots : ∀ᶠ a in 𝓝 α, ∀ j : Fin n,
-      (shiftedJacobiMonic n a 1).IsRoot (ρ j a) := by
-    rwa [Filter.eventually_all]
-  have hall_order : ∀ᶠ a in 𝓝 α, StrictMono (fun j : Fin n => ρ j a) := by
-    change ∀ᶠ a in 𝓝 α, ∀ ⦃j k : Fin n⦄, j < k → ρ j a < ρ k a
-    rw [Filter.eventually_all]
-    intro j
-    rw [Filter.eventually_all]
-    intro k
-    by_cases hjk : j < k
-    · have hbase : ρ j α < ρ k α := by
-        rw [hρbase j, hρbase k]
+  choose ρ hρderiv hρbase hρroot using fun j : Fin n =>
+    exists_hasDerivAt_shiftedJacobiMonic_root_alpha n hα
+      (shiftedJacobiMonicRoot_isRoot n j hα (by norm_num : (-1 : ℝ) < 1))
+  have hall_order : ∀ᶠ a in 𝓝 α, StrictMono (fun j : Fin n => ρ j a) :=
+    Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun k => by
+      rcases lt_or_ge j k with hjk | hjk
+      · refine ((hρderiv j).continuousAt.eventually_lt (hρderiv k).continuousAt ?_).mono
+          fun _ h _ => h
+        rw [hρbase, hρbase]
         exact strictMono_shiftedJacobiMonicRoot n hα (by norm_num) hjk
-      exact ((hρderiv j).continuousAt.eventually_lt
-        (hρderiv k).continuousAt hbase).mono fun _ h _ => h
-    · exact Filter.Eventually.of_forall fun _ h => (hjk h).elim
-  have hparam : ∀ᶠ a in 𝓝 α, -1 < a := Ioi_mem_nhds hα
-  have hall_eq : ∀ᶠ a in 𝓝 α, ∀ j : Fin n,
-      shiftedJacobiMonicRoot n j a 1 = ρ j a := by
-    filter_upwards [hall_roots, hall_order, hparam] with a ha_roots ha_order ha
-    intro j
-    have hsort := Polynomial.roots_sort_eq_of_isRoot
-      (shiftedJacobiMonic_ne_zero n ha (by norm_num))
-      (natDegree_shiftedJacobiMonic n ha (by norm_num))
-      (fun k : Fin n => ρ k a) ha_roots ha_order
-    rw [shiftedJacobiMonicRoot, hsort,
-      List.getD_eq_getElem _ _ (by simp : j.val < (List.map (fun k : Fin n => ρ k a)
-        (List.finRange n)).length)]
-    simp
-  apply (hρderiv i).congr_of_eventuallyEq
-  exact hall_eq.mono fun _ h => h i
+      · exact Filter.Eventually.of_forall fun _ h => (hjk.not_gt h).elim
+  refine (hρderiv i).congr_of_eventuallyEq ?_
+  filter_upwards [Filter.eventually_all.2 hρroot, hall_order, Ioi_mem_nhds hα] with a hr ho ha
+  have hsort := Polynomial.roots_sort_eq_of_isRoot
+    (shiftedJacobiMonic_ne_zero n ha (by norm_num))
+    (natDegree_shiftedJacobiMonic n ha (by norm_num)) (fun k : Fin n => ρ k a) hr ho
+  rw [shiftedJacobiMonicRoot, hsort,
+    List.getD_eq_getElem _ _ (by simp : i.val < (List.map (fun k : Fin n => ρ k a)
+      (List.finRange n)).length)]
+  simp
 
 theorem shiftedJacobiMonicRoot_alpha_deriv_pos
     (n : ℕ) (i : Fin n) {α : ℝ} (hα : -1 < α) :
